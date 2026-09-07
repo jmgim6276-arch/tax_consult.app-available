@@ -1,0 +1,46 @@
+# Build outputs
+build/
+out/
+debug/
+release/
+excel-parser/target/
+pdf-parser/target/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Qt and IDE state
+.qmake.stash
+*.pro.user
+*.pro.user.*
+*.user
+*.user.*
+.vs/
+.vscode/
+.idea/
+.impeccable/config.local.json
+.impeccable/questions/
+
+# Generated reports and runtime logs
+report/
+syylog/
+*.log
+
+# Original source archives remain local behavioral evidence
+/财报分析相关代码.zip
+/岁月财税专家算税代码.zip
+
+# Generated Python files
+__pycache__/
+*.py[cod]
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Operating-system files
+Thumbs.db
+Desktop.ini
+.DS_Store

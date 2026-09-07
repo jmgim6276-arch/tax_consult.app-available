@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-02T11:12:35.2742136+08:00",
+  "title": "Design System: 财税分析工具 UI 壳",
+  "extensions": {
+    "colorMeta": {
+      "primary-blue": {
+        "role": "primary",
+        "displayName": "操作蓝",
+        "canonical": "#1F6FEB"
+      },
+      "secondary-blue": {
+        "role": "primary",
+        "displayName": "次级操作蓝",
+        "canonical": "#185FAF"
+      },
+      "app-ground": {
+        "role": "neutral",
+        "displayName": "应用浅灰",
+        "canonical": "#F3F5F7"
+      },
+      "sidebar-surface": {
+        "role": "neutral",
+        "displayName": "侧栏雾灰",
+        "canonical": "#F8F9FB"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "内容白",
+        "canonical": "#FFFFFF"
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "正文墨灰",
+        "canonical": "#1F2933"
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "说明灰",
+        "canonical": "#596572"
+      },
+      "selection-blue": {
+        "role": "secondary",
+        "displayName": "选择浅蓝",
+        "canonical": "#E8F1FF"
+      },
+      "success-surface": {
+        "role": "tertiary",
+        "displayName": "成功浅绿",
+        "canonical": "#F1FAF4"
+      },
+      "warning-surface": {
+        "role": "tertiary",
+        "displayName": "等待浅黄",
+        "canonical": "#FFF9EB"
+      },
+      "error-surface": {
+        "role": "tertiary",
+        "displayName": "错误浅红",
+        "canonical": "#FFF4F3"
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "页面标题",
+        "purpose": "当前分析模块的最高层级标题。"
+      },
+      "product-title": {
+        "displayName": "功能性产品名",
+        "purpose": "侧栏顶部的临时功能名称。"
+      },
+      "file-title": {
+        "displayName": "文件类型标题",
+        "purpose": "区分两个并列输入位。"
+      },
+      "action": {
+        "displayName": "主动作",
+        "purpose": "生成报告按钮和需要明确行动的文字。"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "页面说明、模块导航和文件名。"
+      },
+      "supporting": {
+        "displayName": "辅助文字",
+        "purpose": "输入要求与次级按钮。"
+      },
+      "caption": {
+        "displayName": "状态细节",
+        "purpose": "状态说明和侧栏复核提示。"
+      }
+    },
+    "motion": [
+      {
+        "name": "state-fade",
+        "value": "180ms QEasingCurve::OutCubic",
+        "purpose": "状态条内容变化，以及生成按钮从禁用进入可用时的透明度淡入。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "校验通过后用于生成报告的唯一强主动作。",
+      "html": "<button class=\"ds-primary-button\">生成报告</button>",
+      "css": ".ds-primary-button { min-width: 168px; min-height: 46px; padding: 10px 22px; color: #FFFFFF; background: #1F6FEB; border: 1px solid #1F6FEB; border-radius: 7px; font-family: 'Microsoft YaHei UI'; font-size: 15px; font-weight: 700; } .ds-primary-button:hover { background: #195FC9; border-color: #195FC9; } .ds-primary-button:active { background: #124D9E; border-color: #124D9E; } .ds-primary-button:focus-visible { border: 2px solid #0E4C98; padding: 9px 21px; outline: none; } .ds-primary-button:disabled { color: #7B8590; background: #E1E5EA; border-color: #D4D9DF; }"
+    },
+    {
+      "name": "Secondary File Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "文件位中的选择或重新选择动作。",
+      "html": "<button class=\"ds-secondary-button\">选择文件</button>",
+      "css": ".ds-secondary-button { min-width: 112px; min-height: 38px; padding: 7px 16px; color: #185FAF; background: #FFFFFF; border: 1px solid #8EB6E5; border-radius: 7px; font-family: 'Microsoft YaHei UI'; font-size: 13px; font-weight: 600; } .ds-secondary-button:hover { background: #EFF6FF; border-color: #4C8DD9; } .ds-secondary-button:active { background: #DDEEFF; } .ds-secondary-button:focus-visible { border: 2px solid #4C8DD9; padding: 6px 15px; outline: none; }"
+    },
+    {
+      "name": "Selected Module Navigation",
+      "kind": "nav",
+      "refersTo": "module-navigation-selected",
+      "description": "固定侧栏中当前分析模块的选中项。",
+      "html": "<div class=\"ds-module-selected\" tabindex=\"0\">财务报表分析</div>",
+      "css": ".ds-module-selected { min-height: 56px; padding: 0 14px; display: flex; align-items: center; color: #145EB7; background: #E8F1FF; border: 1px solid #C9DEFF; border-radius: 8px; font-family: 'Microsoft YaHei UI'; font-size: 15px; font-weight: 600; } .ds-module-selected:focus-visible { border-color: #75AFFF; outline: none; }"
+    },
+    {
+      "name": "Ready File Slot",
+      "kind": "card",
+      "refersTo": "file-card",
+      "description": "显示文件类型、已选文件名、就绪状态和重选动作的输入位。",
+      "html": "<section class=\"ds-file-slot ds-filled\"><h3>资产负债表</h3><p class=\"ds-file-hint\">支持 Excel 或 PDF，需与利润表报告期间一致</p><div class=\"ds-file-name\">资产负债表_2026年7月.xlsx</div><p class=\"ds-file-state\">已选择，等待内容校验</p><button class=\"ds-file-action\">重新选择</button></section>",
+      "css": ".ds-file-slot { min-height: 240px; padding: 22px 24px; color: #1F2933; background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 12px; font-family: 'Microsoft YaHei UI'; } .ds-file-slot:hover { border-color: #A8BED7; background: #FBFCFD; } .ds-file-slot.ds-filled { border-color: #8FB6E8; background: #F8FBFF; } .ds-file-slot h3 { margin: 0 0 10px; color: #1E2935; font-size: 18px; font-weight: 700; } .ds-file-hint { margin: 0 0 20px; color: #687481; font-size: 13px; } .ds-file-name { padding: 12px 14px; color: #23303D; background: #FFFFFF; border: 1px solid #C9D9EB; border-radius: 7px; font-size: 15px; font-weight: 600; } .ds-file-state { margin: 10px 0 20px; color: #5F6B77; font-size: 12px; } .ds-file-action { min-width: 112px; min-height: 38px; padding: 7px 16px; color: #185FAF; background: #FFFFFF; border: 1px solid #8EB6E5; border-radius: 7px; font-size: 13px; font-weight: 600; } .ds-file-action:hover { background: #EFF6FF; border-color: #4C8DD9; } .ds-file-action:focus-visible { border: 2px solid #4C8DD9; padding: 6px 15px; outline: none; }"
+    },
+    {
+      "name": "Success Status Banner",
+      "kind": "custom",
+      "refersTo": "status-banner-success",
+      "description": "文件校验通过后给出结论和下一步的固定反馈区域。",
+      "html": "<section class=\"ds-status-success\"><strong>文件校验通过</strong><span>期间一致 · 校验通过</span></section>",
+      "css": ".ds-status-success { min-height: 76px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; gap: 3px; color: #176B35; background: #F1FAF4; border: 1px solid #9DCEAB; border-radius: 9px; font-family: 'Microsoft YaHei UI'; } .ds-status-success strong { font-size: 14px; font-weight: 700; } .ds-status-success span { color: #5F6B77; font-size: 12px; font-weight: 400; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "专业财税操作面",
+    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，补齐两份来源文件，查看校验状态，再主动生成报告。它采用财税从业者熟悉的 Windows 企业软件语法，但只保留完成任务所需的信息，不引入企业档案、企业切换、指标看板或装饰性数据展示。\n\n整体气质专业、克制、清晰。浅灰应用底与白色内容面建立稳定分区，深色中文保证长时间阅读，蓝色只负责选中、焦点、流程进度和主动作；成功、警告、错误使用独立且低饱和的状态面。正式产品名称和品牌资产尚未确定，因此当前界面只使用功能性名称，不制造 Logo 或品牌主张。",
+    "keyCharacteristics": [
+      "固定侧栏与单一主内容面，模块选择和文件任务始终分离。",
+      "两个来源文件等宽并列，缺失、就绪、错误与移除状态直接可读。",
+      "“生成报告”是每个界面的唯一强主动作，校验通过前保持禁用。",
+      "以浅色面、细边框和状态色表达层级，不依赖装饰性阴影。",
+      "中文文案直接说明输入要求、当前状态与下一步。"
+    ],
+    "rules": [
+      {
+        "name": "The One Primary Voice Rule",
+        "body": "同一视图只有“生成报告”使用饱和操作蓝；选择文件、移除与导航不得与它争夺主动作层级。",
+        "section": "colors"
+      },
+      {
+        "name": "The State Means State Rule",
+        "body": "绿、黄、红只表达成功、等待和错误，不把普通信息包装成风险警报。",
+        "section": "colors"
+      },
+      {
+        "name": "The Functional Name Rule",
+        "body": "正式品牌未确定前，“财税分析工具”始终按功能性标题处理，不将其扩张为品牌标识或营销口号。",
+        "section": "typography"
+      },
+      {
+        "name": "The Direct Path Rule",
+        "body": "首屏只服务“选模块—补文件—看校验—生成报告”，不得在这条路径中插入企业选择、摘要指标或报告结果预览。",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-by-Default Rule",
+        "body": "静态界面保持平面；交互反馈通过颜色、边框和短暂透明度变化完成，不添加投影或悬浮层级。",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Pill Rule",
+        "body": "不使用全圆角胶囊按钮、标签或导航；操作控件必须保持 Windows 桌面工具的矩形轮廓。",
+        "section": "shapes"
+      },
+      {
+        "name": "The File Convergence Rule",
+        "body": "两个所需文件必须各自有独立状态，只有全部就绪且校验通过后，流程、状态条和主按钮才共同进入完成态。",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do 保持两个分析模块在左侧固定导航中直接可见，并让新增模块复用同一文件—校验—生成结构。",
+      "Do 让每个文件位明确显示类型、格式要求、文件名、当前状态、选择/重选和移除动作。",
+      "Do 使用状态条解释按钮为何可用或不可用，并在生成中、成功和失败时更新同一位置。",
+      "Do 保持风险文案为需要专业复核的提示，不把界面颜色当作违法结论。",
+      "Do 保留键盘焦点、可访问名称、工具提示和长文件名中部省略行为。"
+    ],
+    "donts": [
+      "Don't 增加企业档案、企业切换或企业选择流程；当前产品由用户直接上传文件生成报告。",
+      "Don't 把主界面改造成 KPI 看板、图表墙、营销页或报告结果页。",
+      "Don't 在同一视图增加第二个饱和主按钮，或让“选择文件”与“生成报告”等权。",
+      "Don't 使用渐变、玻璃拟态、霓虹、3D、装饰插画、照片或大量投影。",
+      "Don't 虚构正式产品名、Logo、企业名称、客户案例、效果数据或商业承诺。"
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+#include "nativereportrenderer.h"
+
+#include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QTemporaryDir>
+#include <QTextStream>
+
+QDateTime g_timeStart = QDateTime::currentDateTime();
+
+namespace
+{
+void AddBalanceRow(CWBB& report, const QString& name, double opening, double closing)
+{
+    ZCFZB_Item item;
+    item.strName = name;
+    item.dqc = opening;
+    item.dqm = closing;
+    report.zcfzb.vecItem.push_back(item);
+}
+
+int CountOccurrences(const QString& text, const QString& needle)
+{
+    int count = 0;
+    int position = 0;
+    while ((position = text.indexOf(needle, position)) >= 0)
+    {
+        ++count;
+        position += needle.length();
+    }
+    return count;
+}
+}
+
+int main(int argc, char* argv[])
+{
+    QApplication application(argc, argv);
+    QTemporaryDir outputRoot;
+    if (!outputRoot.isValid())
+        return 1;
+    QString requestedOutputRoot = outputRoot.path();
+    if (application.arguments().count() > 1)
+    {
+        requestedOutputRoot = application.arguments().at(1);
+        if (!QDir().mkpath(requestedOutputRoot))
+            return 1;
+    }
+
+    CWBB report;
+    report.zcfzb.strGS = QStringLiteral("匿名测试企业");
+    report.zcfzb.dateSSQStart = QDate(2026, 1, 1);
+    report.zcfzb.dateSSQEnd = QDate(2026, 6, 30);
+    report.zcfzb.strQCName = QStringLiteral("期初金额");
+    report.zcfzb.strQMName = QStringLiteral("期末金额");
+    report.zcfzb.strDW = QStringLiteral("元");
+    AddBalanceRow(report, QStringLiteral("货币资金"), 200000.0, 260000.0);
+    AddBalanceRow(report, QStringLiteral("应收账款"), 120000.0, 150000.0);
+    AddBalanceRow(report, QStringLiteral("预付账款"), 20000.0, 18000.0);
+    AddBalanceRow(report, QStringLiteral("存货"), 80000.0, 72000.0);
+    AddBalanceRow(report, QStringLiteral("流动资产合计"), 420000.0, 500000.0);
+    AddBalanceRow(report, QStringLiteral("固定资产"), 280000.0, 260000.0);
+    AddBalanceRow(report, QStringLiteral("无形资产"), 30000.0, 25000.0);
+    AddBalanceRow(report, QStringLiteral("非流动资产合计"), 330000.0, 300000.0);
+    AddBalanceRow(report, QStringLiteral("资产合计"), 750000.0, 800000.0);
+    AddBalanceRow(report, QStringLiteral("短期借款"), 100000.0, 90000.0);
+    AddBalanceRow(report, QStringLiteral("应付账款"), 70000.0, 88000.0);
+    AddBalanceRow(report, QStringLiteral("应交税费"), 18000.0, 21000.0);
+    AddBalanceRow(report, QStringLiteral("其他应付款"), 12000.0, 9000.0);
+    AddBalanceRow(report, QStringLiteral("流动负债合计"), 240000.0, 250000.0);
+    AddBalanceRow(report, QStringLiteral("非流动负债合计"), 60000.0, 50000.0);
+    AddBalanceRow(report, QStringLiteral("负债合计"), 300000.0, 300000.0);
+    AddBalanceRow(report, QStringLiteral("实收资本"), 300000.0, 300000.0);
+    AddBalanceRow(report, QStringLiteral("未分配利润"), 150000.0, 200000.0);
+    AddBalanceRow(report, QStringLiteral("所有者权益合计"), 450000.0, 500000.0);
+
+    // Match the parser's grouped model: detail rows belong to the following
+    // subtotal. The historical renderer reads these groups via Get_xm().
+    std::vector<ZCFZB_Item> grouped, details;
+    for (ZCFZB_Item item : report.zcfzb.vecItem)
+    {
+        if (!item.strName.contains(QStringLiteral("合计")))
+            details.push_back(item);
+        else
+        {
+            item.vecSubItem = details;
+            details.clear();
+            grouped.push_back(item);
+        }
+    }
+    report.zcfzb.vecItem = grouped;
+
+    report.lrb.strBQName = QStringLiteral("本期金额");
+    report.lrb.strSQName = QStringLiteral("上期金额");
+    report.lrb.strDW = QStringLiteral("元");
+    report.lrb.bNB = false;
+    report.lrb.dyysr_bq = 1200000.0;
+    report.lrb.dyysr_sq = 1000000.0;
+    report.lrb.dyycb_bq = 720000.0;
+    report.lrb.dyycb_sq = 650000.0;
+    report.lrb.dsjjfj_bq = 18000.0;
+    report.lrb.dsjjfj_sq = 15000.0;
+    report.lrb.dxsfy_bq = 90000.0;
+    report.lrb.dxsfy_sq = 80000.0;
+    report.lrb.dglfy_bq = 110000.0;
+    report.lrb.dglfy_sq = 100000.0;
+    report.lrb.dyffy_bq = 60000.0;
+    report.lrb.dyffy_sq = 45000.0;
+    report.lrb.dcwfy_bq = 12000.0;
+    report.lrb.dcwfy_sq = 14000.0;
+    report.lrb.dyylr_bq = 190000.0;
+    report.lrb.dyylr_sq = 130000.0;
+    report.lrb.dlrze_bq = 195000.0;
+    report.lrb.dlrze_sq = 132000.0;
+    report.lrb.dsdsfy_bq = 32000.0;
+    report.lrb.dsdsfy_sq = 22000.0;
+    report.lrb.djlr_bq = 163000.0;
+    report.lrb.djlr_sq = 110000.0;
+
+    SWFX_RESULT result;
+    result.nfs = 42;
+    result.strFSTitle = QStringLiteral("需关注若干财税指标");
+    result.strFSMS = QStringLiteral("请结合账簿与申报资料复核");
+
+    SWFX_MS risk;
+    risk.epart = eswfx_part_srcbfy;
+    risk.strTitle = QStringLiteral("测试风险提示");
+    risk.strMS = QStringLiteral("用于验证 HTML 特殊字符转义：<script>");
+    result.vecWeak.push_back(risk);
+
+    SWFX_MS positive;
+    positive.epart = eswfx_part_sflzb;
+    positive.strTitle = QStringLiteral("测试积极信号");
+    positive.strMS = QStringLiteral("用于验证正向结果分组");
+    result.vecAdv.push_back(positive);
+
+    CWZT_RESULT financialResult;
+    financialResult.strListAdv.append(QStringLiteral("测试财务优势"));
+    financialResult.strListAdvMS.append(QStringLiteral("用于验证财务优势分组"));
+    financialResult.strListWeak.append(QStringLiteral("测试财务风险"));
+    financialResult.strListWeakMS.append(QStringLiteral("用于验证财务风险分组"));
+    financialResult.strListYD.append(QStringLiteral("测试财务建议"));
+    financialResult.strListYDMS.append(QStringLiteral("用于验证财务建议分组"));
+    financialResult.strEnding = QStringLiteral("用于验证综合分析结论");
+
+    QString outputDirectory;
+    QString errorMessage;
+    if (!NativeReportRenderer::RenderReportPackage(
+            report,
+            financialResult,
+            result,
+            QStringLiteral("业务参数：测试"),
+            outputDirectory,
+            errorMessage,
+            requestedOutputRoot))
+    {
+        QTextStream(stderr) << errorMessage << endl;
+        return 2;
+    }
+
+    const QString financialHtmlPath = outputDirectory + QStringLiteral("/财务分析报告.html");
+    const QString financialPptxPath = outputDirectory + QStringLiteral("/财务分析报告.pptx");
+    const QString taxHtmlPath = outputDirectory + QStringLiteral("/税务风险分析报告.html");
+    const QString taxPptxPath = outputDirectory + QStringLiteral("/税务风险分析报告.pptx");
+    QFile financialHtmlFile(financialHtmlPath);
+    QFile taxHtmlFile(taxHtmlPath);
+    if (!financialHtmlFile.open(QIODevice::ReadOnly | QIODevice::Text)
+            || !taxHtmlFile.open(QIODevice::ReadOnly | QIODevice::Text))
+        return 3;
+    const QString financialHtml = QString::fromUtf8(financialHtmlFile.readAll());
+    const QString taxHtml = QString::fromUtf8(taxHtmlFile.readAll());
+    if (!financialHtml.contains(QStringLiteral("1、资产负债表分析"))
+            || !financialHtml.contains(QStringLiteral("2026年二季度财务分析报告"))
+            || !financialHtml.contains(QStringLiteral("1.1、资产端："))
+            || !financialHtml.contains(QStringLiteral("1.2、负债端："))
+            || !financialHtml.contains(QStringLiteral("1.3、所有者权益："))
+            || !financialHtml.contains(QStringLiteral("2、利润表分析"))
+            || !financialHtml.contains(QStringLiteral("3、关键财务指标分析"))
+            || !financialHtml.contains(QStringLiteral("4、总结"))
+            || CountOccurrences(financialHtml, QStringLiteral("<table")) < 7
+            || CountOccurrences(financialHtml, QStringLiteral("class=\"chart-container\"")) != 11
+            || !financialHtml.contains(QStringLiteral("assets/historical/echarts.min.js"))
+            || !QFileInfo(outputDirectory + QStringLiteral("/assets/historical/echarts.min.js")).isFile()
+            || !financialHtml.contains(financialResult.strEnding)
+            || !taxHtml.contains(QStringLiteral("收入、成本、费用相关税务风险分析"))
+            || !taxHtml.contains(QStringLiteral("税负率相关指标分析"))
+            || !taxHtml.contains(QStringLiteral("所有者权益相关税务风险分析"))
+            || !taxHtml.contains(QStringLiteral("应交税费税务风险分析"))
+            || !taxHtml.contains(QStringLiteral("资产类科目税务风险分析"))
+            || !taxHtml.contains(QStringLiteral("企业往来款项税务风险分析"))
+            || !taxHtml.contains(QStringLiteral("不构成违法、补税或处罚结论"))
+            || financialHtml.contains(QStringLiteral("<script src=\"http"))
+            || taxHtml.contains(QStringLiteral("<script"))
+            || !QFileInfo(financialPptxPath).isFile()
+            || QFileInfo(financialPptxPath).size() == 0
+            || !QFileInfo(taxPptxPath).isFile()
+            || QFileInfo(taxPptxPath).size() == 0)
+        return 4;
+
+    QTextStream(stdout) << "PASS: full native financial/tax HTML/PPTX report package smoke test." << endl;
+    return 0;
+}

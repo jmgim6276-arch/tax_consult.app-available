@@ -1,0 +1,55 @@
+name: Source checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression-checks:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check include syntax
+        shell: pwsh
+        run: ./tests/header-syntax-regression.ps1
+
+      - name: Check Python reference cleanup
+        shell: pwsh
+        run: ./tests/python-reference-regression.ps1
+
+      - name: Check report-period safeguards
+        shell: pwsh
+        run: ./tests/report-period-regression.ps1
+
+      - name: Check report output path ownership
+        shell: pwsh
+        run: ./tests/report-output-path-regression.ps1
+
+      - name: Check business Adapter wiring
+        shell: pwsh
+        run: ./tests/business-adapter-regression.ps1
+
+      - name: Check PDF and invoice input wiring
+        shell: pwsh
+        run: ./tests/input-pipeline-regression.ps1
+
+      - name: Check Excel parser build isolation
+        shell: pwsh
+        run: ./tests/excel-parser-build-regression.ps1
+
+      - name: Test Calamine parser worker
+        shell: pwsh
+        run: |
+          cargo test --locked --manifest-path excel-parser/Cargo.toml
+          cargo build --locked --release --manifest-path excel-parser/Cargo.toml
+          ./tests/excel-parser-contract.ps1
+
+      - name: Check modular UI shell
+        shell: pwsh
+        run: ./tests/ui-shell-regression.ps1

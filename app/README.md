@@ -1,0 +1,43 @@
+# Qt 桌面应用
+
+此目录提供 Qt Widgets 主窗口、分析模块工作区和业务适配层。默认构建是安全 UI 壳；启用 `business_engine` 后，财务报表模块调用仓库中的真实解析、风险规则和报告生成代码。不可用的模块会返回明确错误，不生成模拟报告。
+
+## 模块与线程边界
+
+`MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
+
+- `ValidationRequested`
+- `GenerationRequested`
+
+控制器把任务排入工作线程，再通过 `SetValidationResult`、`SetReportReady` 或 `SetModuleError` 回写 UI。每次请求携带递增的 `requestId`，工作区会丢弃用户换文件后到达的旧结果。
+
+每轮分析还必须选择行业、纳税人类型、企业规模和地区。四项参数作为不可变快照随验证与生成请求一起进入 Adapter；文件或参数变化都会使旧请求失效。参数区默认展开，填写完整后可折叠查看摘要；完成一份报告后，首次修改文件会清空全部旧参数，首次修改参数则只保留本次明确改动、清空其余未重新确认项。
+
+`BusinessAnalysisAdapter` 是新增业务模块的统一边界。`LegacyBusinessAnalysisAdapter` 通过 `BusinessWorkbookReader` 分派财务输入：XLS/XLSX 调用独立 Calamine worker，文本型 PDF 调用独立 PDFium worker；两者恢复为同一种 `FinancialWorkbook`。进销项模块通过 `InvoiceImportController` 读取一份进项和一份销项 XLS/XLSX，再由 `InvoiceReportRenderer` 生成独立报告。扫描件 PDF、缺失文件及不支持的扩展名会显式失败。
+
+财务模块在“生成报告”旁提供独立的“财务 HTML 主题”：活泼、暗黑、正式、复古、简洁、随机。外观偏好跨启动保存，并随本轮请求形成快照；切换主题使旧校验失效，但不清空四项业务参数，生成期间不可切换。它不控制税务 HTML 或 PPTX 的外观。
+
+`LegacyFinancialAnalysisEngine` 将归档中恢复的 `CWTJ_ZB` 约束在结构化 `CWZT_RESULT` 边界内；`SWTJ_ZB` 继续产出 `SWFX_RESULT`。`NativeReportRenderer` 输出财务/税务各一份 HTML 和 PPTX。财务 HTML 通过 `HistoricalFinancialRenderer` 恢复原版模板与 ECharts 图表；税务 HTML 和两类 PPTX 仍从 `AnalysisReportComposer` 获取通用内容。生产报告链不执行 Python，也不加载 pyecharts 包。
+
+HTML 的脚本、字体和样式使用随报告保存的本地 `assets`，移动报告时须一起保留。财务 HTML 保留原版随机选择和各主题展示差异；阶段 1 的对照证据、原版疑点及本地候选程序入口见[阶段 1 记录](../docs/original-financial-html-20260907.md)。税务与 PPT 原版恢复、严格跨格式内容一致性继续按[恢复计划](../docs/original-report-restoration-plan.md)验收。
+
+## 构建
+
+以下命令均从仓库根目录运行。安全 UI 壳：
+
+```powershell
+./scripts/build-ui-shell.ps1 -Configuration release -Deploy
+```
+
+财务业务版：
+
+```powershell
+./scripts/build-ui-shell.ps1 -Configuration release -Clean -Deploy `
+    -EnableBusinessEngine
+```
+
+业务构建会使用 `excel-parser/target/release/excel-parser.exe`；若它不存在，则调用 `PATH` 中的 Rust 1.88+ Cargo 构建。PDF 入口需要 `pdf-parser.exe` 和同目录的 `pdfium.dll`，可通过 `-PdfParserPath`、`-PdfiumDllPath` 指定已验证文件。若 Qt 工具链不在 `PATH`，同时传入 `-QtRoot` 和 `-MingwRoot`。输出分别位于 `build/ui-shell/deploy/release/` 和 `build/business-engine/deploy/release/`。
+
+业务版不需要 LibXL 授权或 Python 环境。业务参数直接在每轮分析的界面中选择，不从进程环境变量读取。
+
+`--demo-ready-state` 仅用于 UI 视觉检查，不会调用真实业务逻辑。

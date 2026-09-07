@@ -1,0 +1,184 @@
+#include "mainwindow.h"
+
+#include "analysisworkspace.h"
+#include "modulecatalog.h"
+
+#include <QAbstractItemView>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QListWidget>
+#include <QListWidgetItem>
+#include <QScrollArea>
+#include <QStackedWidget>
+#include <QStyle>
+#include <QVBoxLayout>
+
+MainWindow::MainWindow(QWidget* parent)
+    : QMainWindow(parent),
+      m_moduleList(0),
+      m_workspaceStack(0)
+{
+    setObjectName("mainWindow");
+    setWindowTitle(QStringLiteral("财税分析工具"));
+    setMinimumSize(1120, 720);
+    resize(1360, 860);
+
+    QWidget* centralWidget = new QWidget(this);
+    centralWidget->setObjectName("appRoot");
+    setCentralWidget(centralWidget);
+
+    QHBoxLayout* shellLayout = new QHBoxLayout(centralWidget);
+    shellLayout->setContentsMargins(0, 0, 0, 0);
+    shellLayout->setSpacing(0);
+
+    QFrame* sidebar = new QFrame(centralWidget);
+    sidebar->setObjectName("sidebar");
+    sidebar->setFixedWidth(248);
+
+    QVBoxLayout* sidebarLayout = new QVBoxLayout(sidebar);
+    sidebarLayout->setContentsMargins(18, 26, 18, 22);
+    sidebarLayout->setSpacing(0);
+
+    QLabel* productLabel = new QLabel(QStringLiteral("财税分析工具"), sidebar);
+    productLabel->setObjectName("productName");
+    QLabel* productDescription = new QLabel(QStringLiteral("风险与分析报告"), sidebar);
+    productDescription->setObjectName("productDescription");
+
+    m_moduleList = new QListWidget(sidebar);
+    m_moduleList->setObjectName("moduleList");
+    m_moduleList->setFrameShape(QFrame::NoFrame);
+    m_moduleList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_moduleList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    m_moduleList->setFocusPolicy(Qt::StrongFocus);
+    m_moduleList->setAccessibleName(QStringLiteral("分析模块导航"));
+
+    QFrame* sidebarDivider = new QFrame(sidebar);
+    sidebarDivider->setObjectName("sidebarDivider");
+    sidebarDivider->setFrameShape(QFrame::HLine);
+
+    QLabel* usageHint = new QLabel(
+        QStringLiteral("选择分析模块后上传文件。报告结论需结合专业判断复核。"),
+        sidebar);
+    usageHint->setObjectName("sidebarHint");
+    usageHint->setWordWrap(true);
+
+    sidebarLayout->addWidget(productLabel);
+    sidebarLayout->addSpacing(4);
+    sidebarLayout->addWidget(productDescription);
+    sidebarLayout->addSpacing(28);
+    sidebarLayout->addWidget(m_moduleList, 1);
+    sidebarLayout->addWidget(sidebarDivider);
+    sidebarLayout->addSpacing(16);
+    sidebarLayout->addWidget(usageHint);
+
+    m_workspaceStack = new QStackedWidget(centralWidget);
+    m_workspaceStack->setObjectName("workspaceStack");
+
+    shellLayout->addWidget(sidebar);
+    shellLayout->addWidget(m_workspaceStack, 1);
+
+    const QList<AnalysisModuleDefinition> modules = ModuleCatalog::DefaultModules();
+    for (const AnalysisModuleDefinition& definition : modules)
+        RegisterModule(definition);
+
+    connect(m_moduleList, &QListWidget::currentRowChanged,
+            this, &MainWindow::ActivateModule);
+
+    if (m_moduleList->count() > 0)
+        m_moduleList->setCurrentRow(0);
+}
+
+void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
+{
+    if (definition.id.isEmpty() || definition.title.isEmpty() || m_workspaces.contains(definition.id))
+        return;
+
+    QScrollArea* scrollArea = new QScrollArea(m_workspaceStack);
+    scrollArea->setObjectName("analysisScrollArea");
+    scrollArea->setFrameShape(QFrame::NoFrame);
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scrollArea->setWidgetResizable(true);
+
+    AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
+    scrollArea->setWidget(workspace);
+    m_workspaces.insert(definition.id, workspace);
+    m_workspacePages.insert(definition.id, scrollArea);
+    m_workspaceStack->addWidget(scrollArea);
+
+    QListWidgetItem* item = new QListWidgetItem(definition.title, m_moduleList);
+    item->setData(Qt::UserRole, definition.id);
+    item->setSizeHint(QSize(0, 56));
+    item->setToolTip(definition.description);
+    item->setIcon(style()->standardIcon(
+        definition.id == "financial-statements"
+            ? QStyle::SP_FileDialogDetailedView
+            : QStyle::SP_FileDialogListView));
+
+    connect(workspace, &AnalysisWorkspace::ValidationRequested,
+            this, &MainWindow::ValidationRequested);
+    connect(workspace, &AnalysisWorkspace::GenerationRequested,
+            this, &MainWindow::GenerationRequested);
+}
+
+void MainWindow::ShowPreviewReadyState()
+{
+    AnalysisWorkspace* finance = FindWorkspace("financial-statements");
+    if (!finance)
+        return;
+
+    finance->SetPreviewReadyState(QStringList()
+        << QStringLiteral("C:/演示数据/资产负债表_2026年7月.xlsx")
+        << QStringLiteral("C:/演示数据/利润表_2026年7月.xlsx"));
+}
+
+void MainWindow::SetValidationResult(const QString& moduleId,
+                                     quint64 requestId,
+                                     bool passed,
+                                     const QString& message)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(moduleId);
+    if (workspace)
+        workspace->SetValidationResult(requestId, passed, message);
+}
+
+void MainWindow::SetGenerating(const QString& moduleId, quint64 requestId, bool generating)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(moduleId);
+    if (workspace)
+        workspace->SetGenerating(requestId, generating);
+}
+
+void MainWindow::SetReportReady(const QString& moduleId,
+                                quint64 requestId,
+                                const QString& reportPath)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(moduleId);
+    if (workspace)
+        workspace->SetReportReady(requestId, reportPath);
+}
+
+void MainWindow::SetModuleError(const QString& moduleId,
+                                quint64 requestId,
+                                const QString& message)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(moduleId);
+    if (workspace)
+        workspace->SetModuleError(requestId, message);
+}
+
+void MainWindow::ActivateModule(int row)
+{
+    if (row < 0 || row >= m_moduleList->count())
+        return;
+
+    const QString moduleId = m_moduleList->item(row)->data(Qt::UserRole).toString();
+    QWidget* page = m_workspacePages.value(moduleId, 0);
+    if (page)
+        m_workspaceStack->setCurrentWidget(page);
+}
+
+AnalysisWorkspace* MainWindow::FindWorkspace(const QString& moduleId) const
+{
+    return m_workspaces.value(moduleId, 0);
+}

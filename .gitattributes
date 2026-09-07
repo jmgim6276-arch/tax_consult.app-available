@@ -1,0 +1,9 @@
+# Preserve the byte representation of the legacy C++ snapshot.
+*.cpp -text
+*.h -text
+*.zip binary
+
+# Keep repository documentation consistent.
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

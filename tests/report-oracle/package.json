@@ -1,0 +1,6 @@
+{
+  "name": "historical-report-oracle-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": { "acorn": "8.15.0" }
+}

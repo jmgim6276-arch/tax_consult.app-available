@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a reproducible defect in parsing, analysis, or report generation.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Observed outcome
+      description: Describe what happened and why it is incorrect.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected outcome
+      description: Describe the correct result.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide minimal steps with anonymized data. Do not attach taxpayer, company, invoice, or credential data.
+    validations:
+      required: true
+  - type: input
+    id: period
+    attributes:
+      label: Report period
+      description: State the annual/quarterly period when relevant.
+  - type: input
+    id: units
+    attributes:
+      label: Units
+      description: State yuan, ten-thousand yuan, or the source report unit.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Technical evidence
+      description: Add sanitized logs, code references, or screenshots.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Data handling
+      options:
+        - label: I removed taxpayer identifiers, company names, invoice data, and credentials.
+          required: true

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "case-0-1-0",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "f877e10dc6425a62de800b4674b86b386c8a4efe2849325de5dbb36971c93cef",
+    "specSha256": "2c9d5d93216fbc90fc6281f809de7df779c39ab367c8413cda85248114726213"
+  },
+  {
+    "name": "case-0-1-1",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "0ce410d8e7e1cf63e9d4501470ab005084e15b78c6d0c5015d9c534f38a8823f",
+    "specSha256": "a33317333449b3346c2281ecc30d30bf627b6a292c4a5485a5f988de813ebb15"
+  },
+  {
+    "name": "case-0-1-2",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "1f2f68fb275117e73cb2abb03e206b6acef47ae08f611e6526a7631876e0208a",
+    "specSha256": "6006e4ae5d9e28c649ee0d3540604feed25adf6b93774382932d8d4a8f88ec3b"
+  },
+  {
+    "name": "case-0-1-3",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "a43c2d319b9a1e81e5084ee1c28692d4b772d97b5aadf2427ee65ebf320b228d",
+    "specSha256": "6d9549230e6945a2aa95916c5a7ef66e214c072257f87208cadffbfc1737d704"
+  },
+  {
+    "name": "case-0-1-4",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "a448d6db5ee9a0bebabdd7bc2be48f8e2dda635b6308d0dc1055fe18ee53f68f",
+    "specSha256": "ab37321375f276917bb3ca8c79f801c2e915f063c66e8efa0f1b90851efb4438"
+  },
+  {
+    "name": "case-0-1-5",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "85df43279425bd3ec3bee378a660f62a16441a631d4f1eebf407597ec56ff79e",
+    "specSha256": "577d7e5b45ce2764789db800e948dc51ad1ac3427af129cb0821e548d01b3127"
+  },
+  {
+    "name": "case-0-2-0",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "72badd4ac9809cb0a7a57abd7f9701bfe86c35cefc9692bb30c8062e7689deb5",
+    "specSha256": "8728c2c9e78cac461cdd458bb16ac3288e23318069ebb5e07e77789bd72e8031"
+  },
+  {
+    "name": "case-0-3-0",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "ad16ed514ccbaadfb1b9292c39272b45d4e78114e8d72a5969d1c5c27c627335",
+    "specSha256": "bce552ba2cea17e60b78d1780829c3f61d911c31d87ec0c215c22cbe62375a0c"
+  },
+  {
+    "name": "case-1-1-0",
+    "source": "archived cwtjdccw.cpp + pyecharts 2.0.8; synthetic fixture",
+    "sourceSha256": "5c69dd29527cf3092d92fd959a4170a66dca9ce48e93affa6ddaf7a60bee63b8",
+    "specSha256": "9ef6af06d9780310ba65ec891b7e5ebf8399e6f05155b7dbda1aafee75a38dec"
+  }
+]

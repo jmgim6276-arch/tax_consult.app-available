@@ -1,0 +1,56 @@
+name: Tax-rule change
+description: Propose or correct a tax-risk rule, threshold, classification, or explanation.
+title: "[Tax rule]: "
+labels: []
+body:
+  - type: textarea
+    id: rule
+    attributes:
+      label: Rule statement
+      description: State the rule in domain language, independently of the current implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: basis
+    attributes:
+      label: Authoritative basis
+      description: Cite the regulation, official guidance, or approved accounting policy, including publication and effective dates.
+    validations:
+      required: true
+  - type: input
+    id: effective_date
+    attributes:
+      label: Effective date
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: List affected industries, enterprise types, enterprise sizes, regions, report periods, and units.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Boundary examples
+      description: Give anonymized below-boundary, exact-boundary, and above-boundary examples with expected risk levels.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Historical compatibility
+      description: Explain how reports before the effective date should behave.
+    validations:
+      required: true
+  - type: checkboxes
+    id: review
+    attributes:
+      label: Review readiness
+      options:
+        - label: The examples contain no taxpayer, company, invoice, or credential data.
+          required: true
+        - label: The proposal distinguishes a risk indication from a finding of non-compliance.
+          required: true

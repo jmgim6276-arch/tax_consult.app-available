@@ -1,0 +1,81 @@
+#ifndef INVOICEIMPORTCONTROLLER_H
+#define INVOICEIMPORTCONTROLLER_H
+
+#include <QMap>
+#include <QString>
+#include <QStringList>
+#include <QVector>
+
+struct InvoiceRecord
+{
+    QString invoiceCode;
+    QString invoiceNumber;
+    QString digitalNumber;
+    QString sellerTaxId;
+    QString sellerName;
+    QString buyerTaxId;
+    QString buyerName;
+    QString issueDate;
+    QString taxClassCode;
+    QString businessType;
+    QString productName;
+    QString specification;
+    QString unit;
+    double quantity;
+    double unitPrice;
+    double amount;
+    double taxRate;
+    double taxAmount;
+    double totalAmount;
+    QString source;
+    QString invoiceType;
+    QString status;
+    QString positive;
+    QString riskLevel;
+    QString issuer;
+    QString remarks;
+
+    InvoiceRecord();
+    QString Identity() const;
+};
+
+struct InvoiceDirectionSummary
+{
+    int rowCount;
+    int invoiceCount;
+    int negativeCount;
+    int voidCount;
+    int riskCount;
+    int exceptionRowCount;
+    double amount;
+    double taxAmount;
+    double totalAmount;
+    QMap<QString, double> counterparties;
+    QMap<QString, double> products;
+
+    InvoiceDirectionSummary();
+};
+
+struct InvoiceAnalysisResult
+{
+    QString companyName;
+    QString contextSummary;
+    QVector<InvoiceRecord> purchaseRecords;
+    QVector<InvoiceRecord> salesRecords;
+    InvoiceDirectionSummary purchase;
+    InvoiceDirectionSummary sales;
+    QStringList findings;
+    QStringList recommendations;
+};
+
+class InvoiceImportController
+{
+public:
+    bool ImportAndAnalyze(const QString& purchasePath,
+                          const QString& salesPath,
+                          const QString& contextSummary,
+                          InvoiceAnalysisResult& result,
+                          QString& errorMessage) const;
+};
+
+#endif // INVOICEIMPORTCONTROLLER_H

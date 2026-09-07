@@ -1,0 +1,218 @@
+[
+  {
+    "file": "echarts-gl.min.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/echarts-gl.min.js",
+    "bytes": 640602,
+    "sha256": "1c757f1cf9ba6d23237ded823c73e42ebfb0dafa3aff636554a753abb1829a6f"
+  },
+  {
+    "file": "echarts-liquidfill.min.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/echarts-liquidfill.min.js",
+    "bytes": 7980,
+    "sha256": "7925141a342a2e92fb6223d94a47d8d39534cb40d70f1b28410e9933a8ac840b"
+  },
+  {
+    "file": "echarts-wordcloud.min.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/echarts-wordcloud.min.js",
+    "bytes": 16552,
+    "sha256": "7b6f0d55971d9de5913120c7ce6342f3551efd00b4a1df8a50f08385bb25f155"
+  },
+  {
+    "file": "echarts.min.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/echarts.min.js",
+    "bytes": 1029203,
+    "sha256": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946"
+  },
+  {
+    "file": "fontawesome/css/all.min.css",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+    "bytes": 102025,
+    "sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+  },
+  {
+    "file": "fontawesome/webfonts/fa-brands-400.ttf",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.ttf",
+    "bytes": 187208,
+    "sha256": "20c4a58bc9d1d69e935d06f1528923646a715be5e218665655cade8f5f1b8c00"
+  },
+  {
+    "file": "fontawesome/webfonts/fa-brands-400.woff2",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2",
+    "bytes": 108020,
+    "sha256": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+  },
+  {
+    "file": "fontawesome/webfonts/fa-regular-400.ttf",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-regular-400.ttf",
+    "bytes": 63952,
+    "sha256": "528d022dce6725f8a0811fd91d8e6513445c81ef33353a5c3234eab932551abf"
+  },
+  {
+    "file": "fontawesome/webfonts/fa-regular-400.woff2",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-regular-400.woff2",
+    "bytes": 24948,
+    "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+  },
+  {
+    "file": "fontawesome/webfonts/fa-solid-900.ttf",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.ttf",
+    "bytes": 394628,
+    "sha256": "67a65763c7f80903d81603bbeb9049fc2bf28508479b83ed011fe24c71fa950a"
+  },
+  {
+    "file": "fontawesome/webfonts/fa-solid-900.woff2",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2",
+    "bytes": 150124,
+    "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+  },
+  {
+    "file": "fontawesome/webfonts/fa-v4compatibility.ttf",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-v4compatibility.ttf",
+    "bytes": 10172,
+    "sha256": "0515a423f828ce4e6accf92a2ea0b03d19d31cc86d9af0373291e1fd4db5f348"
+  },
+  {
+    "file": "fontawesome/webfonts/fa-v4compatibility.woff2",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-v4compatibility.woff2",
+    "bytes": 4564,
+    "sha256": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d"
+  },
+  {
+    "file": "licenses/echarts-gl.txt",
+    "url": "https://unpkg.com/echarts-gl@2.0.9/LICENSE",
+    "bytes": 1510,
+    "sha256": "55ea01207028f76d844678511f29fc800f8a1e67a8a0fe80470128677847ad32"
+  },
+  {
+    "file": "licenses/echarts-liquidfill.txt",
+    "url": "https://unpkg.com/echarts-liquidfill@3.1.0/license.md",
+    "bytes": 1510,
+    "sha256": "7fdf029806a89db319a8f2a68b3cac9f36fc798b3207037152a38a2031fa4d05"
+  },
+  {
+    "file": "licenses/echarts-NOTICE.txt",
+    "url": "https://raw.githubusercontent.com/apache/echarts/5.5.0/NOTICE",
+    "bytes": 168,
+    "sha256": "fa99ac3af859d0e13166906dc53a73ad34a08898da7e8ae83407275496e9e30c"
+  },
+  {
+    "file": "licenses/echarts-wordcloud-package.json",
+    "url": "https://unpkg.com/echarts-wordcloud@2.1.0/package.json",
+    "bytes": 675,
+    "sha256": "c66092bcfa8ab8f29f6ea8eaa5c287627bcae9585bf5edb5076149c546e5fb2b"
+  },
+  {
+    "file": "licenses/echarts.txt",
+    "url": "https://raw.githubusercontent.com/apache/echarts/5.5.0/LICENSE",
+    "bytes": 11990,
+    "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+  },
+  {
+    "file": "licenses/fontawesome.txt",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.4.0/LICENSE.txt",
+    "bytes": 7427,
+    "sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c"
+  },
+  {
+    "file": "licenses/pyecharts-assets.txt",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/LICENSE",
+    "bytes": 1074,
+    "sha256": "10af4809dd2226ad857a57e625f00dfa3b2dde3a5bcccec990f2e8b811aa25e2"
+  },
+  {
+    "file": "licenses/pyecharts.txt",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts/v2.0.8/LICENSE",
+    "bytes": 1075,
+    "sha256": "968c2c1fca46516f46af882530c605057c73ef336e8d7c324f8d52e5a05f3ea2"
+  },
+  {
+    "file": "licenses/tailwindcss.txt",
+    "url": "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE",
+    "bytes": 1071,
+    "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+  },
+  {
+    "file": "licenses/wordcloud2.txt",
+    "url": "https://raw.githubusercontent.com/timdream/wordcloud2.js/gh-pages/LICENSE",
+    "bytes": 1090,
+    "sha256": "0dc2d5907eae01b9564ad667a29f246e6274b11f827dfd8059cf34f35d406ad4"
+  },
+  {
+    "file": "tailwind.js",
+    "url": "https://cdn.tailwindcss.com/3.4.17",
+    "bytes": 407279,
+    "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+  },
+  {
+    "file": "themes/chalk.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/chalk.js",
+    "bytes": 4719,
+    "sha256": "565afb94544500ed86d35f9c81b6814e262cbd70df0317142dbbe60bca574590"
+  },
+  {
+    "file": "themes/essos.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/essos.js",
+    "bytes": 4748,
+    "sha256": "1899a8d18d941f4f3de2004b81cbde7c160876411dd845717fb2e20124b2d3d7"
+  },
+  {
+    "file": "themes/infographic.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/infographic.js",
+    "bytes": 2007,
+    "sha256": "99f04b597bf5964202309df2cbef5cdc947a57d287d6a89e9846305df3018f84"
+  },
+  {
+    "file": "themes/macarons.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/macarons.js",
+    "bytes": 2027,
+    "sha256": "c88754d6996291c638d7dc0270fdbcd0baed662c14944ee3a2d29463c765c3e6"
+  },
+  {
+    "file": "themes/purple-passion.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/purple-passion.js",
+    "bytes": 4740,
+    "sha256": "476bdf8858e85a66bd16b0a8fde180e61057a5beba2d9ede223328c083fd51b2"
+  },
+  {
+    "file": "themes/roma.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/roma.js",
+    "bytes": 1835,
+    "sha256": "753ffb1a2d5c3fffaa7cf023a65538db55170926692d9a2476c049a7adcc907e"
+  },
+  {
+    "file": "themes/romantic.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/romantic.js",
+    "bytes": 4782,
+    "sha256": "842268332a524a4c0e3d8540a3afe51ce916c0f5a5a59ea27df4975a0f4b625d"
+  },
+  {
+    "file": "themes/shine.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/shine.js",
+    "bytes": 1507,
+    "sha256": "4be17be2aa804195080ce4b7105086337645a8311b4653585a6a1c9cd1ba3794"
+  },
+  {
+    "file": "themes/vintage.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/vintage.js",
+    "bytes": 521,
+    "sha256": "adb2e0e237df8a6cc6061a12e7d742a5d46b9839b98b39ac02315fee6a5fc9e3"
+  },
+  {
+    "file": "themes/walden.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/walden.js",
+    "bytes": 4707,
+    "sha256": "316bd36ce8a02cbef627f706a95df6f400e0451aad2d99527c418e30cbcce516"
+  },
+  {
+    "file": "themes/westeros.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/westeros.js",
+    "bytes": 4703,
+    "sha256": "281054673e7c8fe97c8ec910fb880c92ca1b57e82ee01bc7a80b3cd3484cbe31"
+  },
+  {
+    "file": "themes/wonderland.js",
+    "url": "https://raw.githubusercontent.com/pyecharts/pyecharts-assets/master/assets/v5/themes/wonderland.js",
+    "bytes": 4720,
+    "sha256": "9979c1a80d7412b3617d6c4e569da15704520224194dd1f68773d4206401101d"
+  }
+]

@@ -1,0 +1,140 @@
+# Windows 构建与验证
+
+## 结论
+
+仓库现在能生成两种 Windows release 目录：安全 UI 壳，以及接入真实财务 XLS/XLSX、文本型 PDF、进销项 XLS/XLSX 分析链和原生报告包的业务版。两者都不是客户安装包；业务版仍需补齐脱敏样本门槛、同输入报告等价验收、第三方许可审查、代码签名安装器和干净 Windows 验收。
+
+验证基线为 Qt 5.9.0 / MinGW GCC 5.3.0 i686 主程序、Rust 1.88+ 构建的 Calamine 独立 worker，以及通过 C API 动态加载 PDFium 的 Qt 独立 worker。2026-09-03 的本机 Calamine worker 为 x64 静态运行时，因此这一组合当前要求 64 位 Windows。历史产品中的 LibXL、Python/openpyxl/pyecharts 和 Poppler 均不进入当前业务版。
+
+若本机 PowerShell 执行策略阻止直接运行 `.ps1`，使用 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <脚本路径>` 调用同一脚本；这只影响当前进程，不修改系统执行策略。
+
+## 构建 UI 壳
+
+```powershell
+./scripts/build-ui-shell.ps1 -Configuration release -Clean -Deploy `
+    -QtRoot C:\Users\<用户名>\Qt\5.9\mingw53_32 `
+    -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
+```
+
+输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。该版本不调用真实解析器；业务请求会明确返回不可用。
+
+## 构建财务业务版
+
+先在 `excel-parser/` 中构建固定依赖版本的 worker，或让业务构建脚本自动调用 `PATH` 中的 Rust 1.88+ Cargo。若仓库路径含中文，给 Cargo 指定 ASCII 输出目录：
+
+```powershell
+Push-Location ./excel-parser
+$env:CARGO_TARGET_DIR = 'C:\build\caishui-excel-parser'
+cargo test --locked
+cargo build --locked --release
+Pop-Location
+```
+
+然后构建业务版：
+
+```powershell
+./scripts/build-ui-shell.ps1 -Configuration release -Clean -Deploy `
+    -EnableBusinessEngine `
+    -QtRoot C:\Users\<用户名>\Qt\5.9\mingw53_32 `
+    -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
+```
+
+也可传入 `-ExcelParserPath <excel-parser.exe>`，或在调试运行时使用 `SYY_EXCEL_PARSER_PATH`。PDF 路径还可传入 `-PdfParserPath <pdf-parser.exe>` 与 `-PdfiumDllPath <pdfium.dll>`；脚本会构建或复制 worker、PDFium 及其许可材料到主程序目录。为避开旧 MinGW 对中文长路径的目录遍历问题，业务构建会把明确列出的输入复制到经校验的临时 ASCII 目录，成功或失败后均清理该目录。
+
+业务版支持：
+
+- 上传一份包含资产负债表和利润表的 `.xls`/`.xlsx`，必要时再选择第二份补充文件；
+- 上传记账软件导出的文本型财务 `.pdf`；隔离 worker 设有 15 秒超时、50 MB 文件、200 页、200 万字符和 32 MB 响应上限，无文本或扫描件会返回需要 OCR 的明确错误；
+- 分别上传一份税务平台导出的进项与销项 `.xls`/`.xlsx`，识别汇总表、字段别名、金额税额、购销双方、发票去重、异常状态、往来方及商品，并生成发票分析 HTML/PPTX；
+- 通过 JSON 契约调用隔离的 Calamine 进程；30 秒超时、64 MB 响应上限及工作表/行列/单元格限制由双方校验；
+- 每轮分析在界面选择行业、纳税人类型、企业规模和地区，参数与文件作为同一请求快照；
+- `ParseCWTJ` 解析和合并标准财报模型，并把 `元至角分` 等单位标签规范化为规则引擎可识别的 `元`/`万元`；
+- `CWTJ_ZB` 生成历史财务分析结论，`SWTJ_ZB::GetZHFXZB` 生成税务风险结果；
+- 在“文档\财税分析报告\时间戳”下原子生成财务/税务各一份 UTF-8 HTML 和 PPTX，并保存本地样式、字体与图表资源；发票模块生成独立的发票 HTML/PPTX。
+
+财务 HTML 已接入原版模板、图表分支与六主题入口；税务 HTML 和两类 PPTX 仍使用通用内容。当前范围及适用检查见 [report-parity.md](report-parity.md)，本地候选程序和阶段验证见[阶段 1 记录](original-financial-html-20260907.md)。
+
+2026-09-04 的干净业务版构建仍有 632 条历史告警：211 条未使用变量、168 条未使用参数、163 条赋值后未使用、76 条未穷举 `switch`、14 条有符号/无符号比较。已优先修完缺少返回值、格式串和条件优先级告警（这三类均为 0）；余项属于后续受测试保护的规则核心清理范围，不能为了降低数字而批量删改业务分支。
+
+运行不需要解析器授权密钥。以下业务参数由界面必填，不使用 `SYY_ANALYSIS_*` 环境变量：
+
+| 参数 | 可选值 |
+| --- | --- |
+| 行业 | 消费品及零售、制造业、房地产、建筑工程、软件与互联网、生活服务、现代服务、医疗、金融、其他行业 |
+| 纳税人类型 | 小规模纳税人、一般纳税人 |
+| 企业规模 | 小微企业、高新技术企业、一般企业 |
+| 地区 | 城区、乡镇、其他地区 |
+
+没有完整、有效的参数时不会开始文件校验或生成报告，也不会悄悄套用“其他行业”。完成一份报告后，首次修改文件会清空全部旧参数；若先修改某项参数，则保留该项明确选择并清空其余旧参数，避免不同企业串用分析上下文。
+
+## 自动检查
+
+```powershell
+Get-ChildItem ./tests/*-regression.ps1 | ForEach-Object { & $_.FullName }
+```
+
+当前检查覆盖头文件语法、历史 Python 引用、报表期间、金额单位、报告路径副作用、UI 工作流、业务 Adapter 接线、PDF/发票输入路由、原生报告包和 Calamine JSON 契约。契约测试包含正常四表、损坏 ZIP、加密 OOXML 容器签名和恶意超大稀疏范围。
+
+用一份财务工作簿和一组进销项样本同时验证新增入口：
+
+```powershell
+./tests/run-input-business-smoke.ps1 `
+    -WorkbookPath <脱敏财务工作簿.xlsx> `
+    -PurchasePath <脱敏进项发票.xlsx> `
+    -SalesPath <脱敏销项发票.xlsx> `
+    -QtRoot C:\Users\<用户名>\Qt\5.9\mingw53_32 `
+    -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
+```
+
+该测试由财务工作簿生成文本型 PDF，再实际执行“PDFium → `FinancialWorkbook` → `ParseCWTJ`”以及“两份发票 → `InvoiceImportController` → 原生发票报告”。它不伪造扫描件成功，也不替代更多供应商格式的样本验收。
+
+用本地脱敏样本验证当前技术链：
+
+```powershell
+./tests/run-financial-business-smoke.ps1 `
+    -WorkbookPath <脱敏财务工作簿.xlsx> `
+    -QtRoot C:\Users\<用户名>\Qt\5.9\mingw53_32 `
+    -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
+```
+
+该测试实际执行“Calamine → ParseCWTJ → CWTJ_ZB/SWTJ_ZB → 完整原生报告包”，默认输出只写入自动清理的临时目录；传入 `-OutputRoot <目录>` 可保留验收成品。`tests/native-report-smoke.pro` 另行覆盖原版财务章节、本地图表资源、特殊字符转义、免责声明和非空 PPTX。发布候选还需 HTML 离线视觉核对，以及原版 PPTX 的内容与逐页视觉验收。
+
+需要复跑历史配置时，可在指定 `-OutputRoot` 的同时传入 `-Industry`（0～9）、`-TaxpayerType`（0～1）、`-EnterpriseSize`（0～2）和 `-Region`（0～2）。当前本地旧版证据对应 `9/1/0/0`；这些数字只是测试入口，正式 UI 始终显示中文选项。
+
+以下脚本保留前阶段通用 PNG 报告基线，仅用于复查相应旧产物，不适用于当前财务 HTML：
+
+```powershell
+./tests/report-parity-diff.ps1 `
+    -ReferenceFinancialHtml <旧财务报告.html> `
+    -ReferenceTaxHtml <旧税务报告.html> `
+    -CandidateDirectory <本次报告目录>
+```
+
+该脚本要求 PNG 图表、固定最低表数、两份 PPTX 并禁止脚本，尚待迁移到当前 ECharts 架构。财务 HTML 使用 [report-oracle](../tests/report-oracle/README.md) 的受控对照；当前跨格式内容门槛和脚本限制见 [report-parity.md](report-parity.md)。
+
+完成报告后的跨企业参数隔离由可执行的 Qt 状态回归测试覆盖：
+
+```powershell
+./tests/run-analysis-workspace-state-test.ps1 `
+    -QtRoot C:\Users\<用户名>\Qt\5.9\mingw53_32 `
+    -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
+```
+
+该测试覆盖跨企业业务参数隔离，并验证财务 HTML 六主题、偏好保存、生成快照、过期请求拒绝和生成期间禁用。外观偏好可保存，四项业务参数仍须按本轮请求确认。
+
+## 仍未接入或未关闭
+
+- 扫描型财务 PDF 的 OCR；当前产品假设记账软件导出的是文本型 PDF，遇到无文本文件会明确拒绝；
+- 更多记账软件 PDF 版式与税务平台发票导出变体的样本门槛；
+- 税务 HTML、两类原版 PPTX 与跨格式内容的同一输入、同一参数等价验收；
+- 登录、账号和最多四设备并发后台；
+- 报告详情/编辑、正式图标、版本资源和安装器；
+- 至少 10 份额外脱敏金蝶、云账房和旧版 XLS 的会计核准基准。
+
+文本型 PDF 与发票导入的剩余格式矩阵、许可及干净 Windows 验收由 Issue #14 跟踪；完整报告等价仍由 Issue #13 跟踪。
+
+根目录的 `func.*` 和历史发票路径仍引用 Python 及缺失的 MD5、AES、Base64、`CountCtrl` 等内部依赖；当前财务业务版通过 `analysishelpers.*` 避开这些无关依赖，不用空实现改变授权或加密行为。
+
+## 发布门槛
+
+发布前必须通过 `docs/excel-parser-migration-gate.md`：以会计核准清单核对企业、期间、表型、关键科目与合计值；确认安装目录不含 `libxl.dll` 和 Python；审查并随包提供 Calamine、PDFium 及传递依赖许可；对主程序与两个 worker 签名；再在没有 Qt/MinGW/Rust/Python 的干净 64 位 Windows 上测试覆盖安装、登录、两个分析模块、HTML/PPTX 打开、升级回滚和卸载。

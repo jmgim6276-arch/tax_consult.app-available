@@ -1,0 +1,46 @@
+#include "modulecatalog.h"
+
+QList<AnalysisModuleDefinition> ModuleCatalog::DefaultModules()
+{
+    const QStringList financialExtensions = QStringList() << "xlsx" << "xls" << "pdf";
+    const QStringList invoiceExtensions = QStringList() << "xlsx" << "xls";
+
+    QList<FileRequirement> financialFiles;
+    financialFiles.append(FileRequirement(
+        "financial-statements",
+        QStringLiteral("财务报表文件"),
+        QStringLiteral("可选择一份同时包含资产负债表和利润表的 Excel 或文本型 PDF"),
+        financialExtensions));
+    financialFiles.append(FileRequirement(
+        "supplemental-statements",
+        QStringLiteral("补充财务报表（可选）"),
+        QStringLiteral("两张报表分开导出时，再选择第二份同期间文件"),
+        financialExtensions,
+        false));
+
+    QList<FileRequirement> invoiceFiles;
+    invoiceFiles.append(FileRequirement(
+        "purchase-invoices",
+        QStringLiteral("进项发票"),
+        QStringLiteral("上传税务平台导出的进项发票明细 Excel"),
+        invoiceExtensions));
+    invoiceFiles.append(FileRequirement(
+        "sales-invoices",
+        QStringLiteral("销项发票"),
+        QStringLiteral("上传税务平台导出的销项发票明细 Excel"),
+        invoiceExtensions));
+
+    QList<AnalysisModuleDefinition> modules;
+    modules.append(AnalysisModuleDefinition(
+        "financial-statements",
+        QStringLiteral("财务报表分析"),
+        QStringLiteral("上传包含资产负债表和利润表的 Excel 或 PDF，校验后生成风险分析报告"),
+        financialFiles));
+    modules.append(AnalysisModuleDefinition(
+        "purchase-sales-invoices",
+        QStringLiteral("进销项发票分析"),
+        QStringLiteral("分别上传进项发票和销项发票，校验后生成发票分析报告"),
+        invoiceFiles));
+
+    return modules;
+}
