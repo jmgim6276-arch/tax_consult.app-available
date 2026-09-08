@@ -19,7 +19,7 @@ The invoice flow intentionally has a narrower model: `InvoiceImportController` c
 
 The default build uses `UnavailableBusinessAnalysisAdapter`, so a UI-only artifact cannot fake a successful report.
 
-The independent Smart Tax workflow is also registered in the default build. `SmartTaxWorkspace` owns scenario input, immutable request dispatch, stale-result rejection, and local HTML calculation slips. `SmartTaxEngine` exposes scenario metadata and structured results; `historicaltaxcalculations.*` isolates the recovered numerical functions from legacy dialogs, accounts, and global preferences. The current 26 scenarios and the archive's remaining migration work are recorded in [smart-tax-integration.md](smart-tax-integration.md). This adds an executable calculation module, not full recovery of all archived dialogs.
+The independent Smart Tax workflow is also registered in the default build. `SmartTaxWorkspace` owns scenario input, immutable request dispatch, stale-result rejection, and local HTML calculation slips. `SmartTaxEngine` exposes scenario metadata and structured results; `historicaltaxcalculations.*` isolates the recovered numerical functions from legacy dialogs, accounts, and global preferences. The current 28 scenarios and the archive's remaining migration work are recorded in [smart-tax-integration.md](smart-tax-integration.md). Two newly supplied report cores are connected through `SmartTaxReports`: one-level equity design and manual-balance closure analysis, with self-contained offline HTML. The common report dependencies are declared in `app/smarttaxreports.pri` for both build variants. This adds executable calculations and reports, not full recovery of all archived dialogs.
 
 ## Main modules
 

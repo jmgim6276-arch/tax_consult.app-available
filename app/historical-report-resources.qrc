@@ -1,4 +1,6 @@
 <RCC><qresource prefix="/historical">
+<file alias="bootstrap.min.css">report-assets/bootstrap.min.css</file>
+<file alias="bootstrap-LICENSE.txt">report-assets/bootstrap-LICENSE.txt</file>
 <file alias="historical-chart-schema.json">historical-chart-schema.json</file>
 <file alias="echarts-gl.min.js">report-assets/echarts-gl.min.js</file>
 <file alias="echarts-liquidfill.min.js">report-assets/echarts-liquidfill.min.js</file>

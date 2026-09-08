@@ -29,6 +29,12 @@ struct SmartTaxRequest
     enum Unit { Yuan, TenThousandYuan };
     Unit unit = Yuan;
     QMap<QString, double> values;
+    struct Shareholder {
+        int type = 0; // natural person, limited company, sole proprietorship, partnership
+        double share = 0; // percentage points, exactly two decimal places
+        bool generalPartner = false;
+    };
+    QList<Shareholder> shareholders;
 };
 
 struct SmartTaxRow
@@ -46,6 +52,7 @@ struct SmartTaxResult
     QList<SmartTaxRow> rows;
     // Immutable, normalized inputs make a saved result independently reviewable.
     QMap<QString, double> inputsInYuan;
+    QString reportHtml; // Full historical report; empty for numerical scenarios.
 };
 
 class SmartTaxEngine

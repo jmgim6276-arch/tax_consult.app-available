@@ -11,6 +11,9 @@ class QLineEdit;
 class QPushButton;
 class QTextBrowser;
 class SmartTaxCalculationThread;
+class QTableWidget;
+class QTemporaryDir;
+class QScrollArea;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -29,6 +32,9 @@ private slots:
     void CalculationFinished();
     void Reset();
     void Export();
+    void OpenReport();
+    void AddShareholder();
+    void UpdateShareholderRoles();
 
 private:
     SmartTaxScenario CurrentScenario() const;
@@ -41,7 +47,11 @@ private:
     QFormLayout* m_form;
     QMap<QString,QWidget*> m_inputs;
     QTextBrowser* m_result;
-    QPushButton *m_calculate, *m_export, *m_copy;
+    QPushButton *m_calculate, *m_export, *m_copy, *m_openReport;
+    QTableWidget* m_shareholders;
+    QLabel* m_shareTotal;
+    QTemporaryDir* m_previewDirectory;
+    QScrollArea* m_inputScroll;
     SmartTaxCalculationThread* m_worker;
     quint64 m_revision, m_runningRevision;
     SmartTaxRequest::Unit m_currentUnit;

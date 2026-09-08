@@ -2,6 +2,8 @@
 
 此目录提供 Qt Widgets 主窗口、文件分析工作区、智能算税工作区和业务适配层。默认构建包含可独立运行的智能算税，文件分析返回明确不可用状态；启用 `business_engine` 后接入真实文件解析、风险规则和报告生成代码。不生成模拟报告。
 
+智能算税现有 28 个入口，包含新补齐的一层股权设计及手工余额注销清账报告；两个构建均通过 `smarttaxreports.pri` 引用完整离线 HTML 依赖，不需要原算税 ZIP、Python 或 LibXL。范围与复核方法见 [两专题接入记录](../docs/smart-tax-equity-closure-20260908.md)。
+
 ## 模块与线程边界
 
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：

@@ -2,6 +2,10 @@
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
 #include "mainwindow.h"
+#include "historicalequitysource.h"
+#include "historicalclosuresource.h"
+#include "historicalchartcompiler.h"
+#include "historicalhtmlrenderer.h"
 
 #include <QtTest>
 #include <QApplication>
@@ -17,6 +21,9 @@
 #include <QScrollArea>
 #include <QTextBrowser>
 #include <QTemporaryDir>
+#include <QTableWidget>
+#include <QCryptographicHash>
+#include <QRegularExpression>
 #include <cmath>
 #include <limits>
 
@@ -29,6 +36,9 @@ SmartTaxRequest Example(QString id)
         for(const SmartTaxField& f : s.fields) request.values[f.id]=f.hasDefault ? f.defaultValue : 100000;
     if(id=="allocation") { request.values["gross"]=240000; request.values["deductions"]=72000; }
     if(id=="individual-fixed") request.values["assessedMonthly"]=30000;
+    if(id=="equity-structure") {
+        SmartTaxRequest::Shareholder a,b; a.share=60; b.share=40; request.shareholders<<a<<b;
+    }
     return request;
 }
 double Value(const SmartTaxResult& r, QString id)
@@ -48,6 +58,8 @@ private slots:
     void calculationExamples();
     void boundaryAndValidation();
     void uiLifecycleAndCapture();
+    void reportSourceOracle();
+    void reportValidation();
 };
 
 void SmartTaxTest::sourceOracle()
@@ -224,9 +236,19 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QWidget* field=workspace->findChild<QWidget*>("smartTaxInput_"+f.id); QVERIFY(field);
             if(QLineEdit* edit=qobject_cast<QLineEdit*>(field)) edit->setText(QString::number(example.values[f.id],'f',2));
         }
+        if(s.id=="equity-structure") {
+            QTableWidget* table=workspace->findChild<QTableWidget*>("smartTaxShareholders"); QVERIFY(table);
+            qobject_cast<QLineEdit*>(table->cellWidget(0,1))->setText("60");
+            qobject_cast<QLineEdit*>(table->cellWidget(1,1))->setText("40");
+        }
         calculate->click(); QTRY_VERIFY(calculate->isEnabled()); QVERIFY2(save->isEnabled(),qPrintable(s.id));
         QScrollArea* page=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());
         QVERIFY(page); QVERIFY2(workspace->width()<=page->viewport()->width(),qPrintable(s.id+" horizontal clipping"));
+        if(s.id=="equity-structure" || s.id=="company-closure") {
+            QTest::qWait(30); QVERIFY(window.grab().save(capture+"/"+s.id+"-1120.png"));
+            QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
+            QPushButton* open=workspace->findChild<QPushButton*>("smartTaxOpenReport"); QVERIFY(open && open->isEnabled());
+        }
         if(s.id=="property-rental") {
             QTest::qWait(20); QVERIFY(window.grab().save(capture+"/property-rental-1120-top.png"));
             QScrollArea* scroll=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());
@@ -237,6 +259,76 @@ void SmartTaxTest::uiLifecycleAndCapture()
     scenario->setCurrentIndex(scenario->findData("allocation")); input("gross")->setText("10000000"); input("deductions")->setText("60000");
     calculate->click(); scenario->setCurrentIndex(scenario->findData("bonus")); QTRY_VERIFY(calculate->isEnabled());
     QVERIFY(workspace->ResultHtml().isEmpty());
+}
+
+void SmartTaxTest::reportSourceOracle()
+{
+    QFile input(QFINDTESTDATA("smart-tax-reports/cases.json")), baseline(QFINDTESTDATA("smart-tax-reports/oracle.json"));
+    QVERIFY(input.open(QIODevice::ReadOnly)); QVERIFY(baseline.open(QIODevice::ReadOnly));
+    const QJsonArray cases=QJsonDocument::fromJson(input.readAll()).array(), oracle=QJsonDocument::fromJson(baseline.readAll()).array();
+    QCOMPARE(cases.size(),oracle.size()); QCOMPARE(cases.size(),269);
+    const QString output=QDir::current().filePath("report-oracle-output"); QVERIFY(QDir().mkpath(output));
+    auto hash=[](QString text) { return QString::fromLatin1(QCryptographicHash::hash(text.trimmed().toUtf8(),QCryptographicHash::Sha256).toHex()); };
+    const char* keys[]={"cash","receivables","inventory","fixedAssets","intangibles","otherReceivables","shortLoans","longLoans",
+        "payables","payroll","taxPayable","otherPayables","capital","capitalReserve","surplusReserve","retainedProfit","totalAssets","totalLiabilities"};
+    for(int n=0;n<cases.size();++n) {
+        const QJsonObject c=cases[n].toObject(), expected=oracle[n].toObject(); const QString id=c["id"].toString();
+        QString charts,body,error; bool ok=false; SmartTaxRequest request;
+        if(c["kind"]=="equity") {
+            request=Example("equity-structure"); request.shareholders.clear(); request.values["targetType"]=c["companyRules"].toBool()?0:1;
+            vector<COLLIDES_IMAGE_INFO> owners; vector<int> indices;
+            for(const QJsonValue& value:c["owners"].toArray()) {
+                const QJsonObject o=value.toObject(); COLLIDES_IMAGE_INFO item;
+                item.eGDType=static_cast<ENUM_GD_TYPE>(o["type"].toInt()); item.dbl=o["share"].toDouble(); item.bGP=o["gp"].toBool();
+                item.nIndex=owners.size(); indices.push_back(owners.size()); owners.push_back(item);
+                SmartTaxRequest::Shareholder owner; owner.type=item.eGDType; owner.share=item.dbl; owner.generalPartner=item.bGP; request.shareholders<<owner;
+            }
+            HistoricalEquitySource source; ok=source.GenerateReport(owners,indices,c["companyRules"].toBool(),charts,body,error);
+        } else {
+            request=Example("company-closure"); QJsonArray values=c["balances"].toArray(); double b[18];
+            for(int i=0;i<18;++i) { b[i]=values[i].toDouble(); request.values[keys[i]]=b[i]; }
+            request.values["taxpayer"]=c["taxpayer"].toInt(); request.values["enterprise"]=c["enterprise"].toInt(); request.values["region"]=c["region"].toInt();
+            HistoricalClosureSource source;
+            ok=source.GenerateReport(b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],b[9],b[10],b[11],b[12],b[13],b[14],b[15],b[16],b[17],
+                static_cast<ENUM_CWBB_QYLX>(c["taxpayer"].toInt()),static_cast<ENUM_CWBB_QYSX>(c["enterprise"].toInt()),
+                static_cast<ENUM_CWBB_DQ>(c["region"].toInt()),charts,body,error);
+        }
+        QVERIFY2(ok,qPrintable(id+": "+error));
+        QString normalized=charts; normalized.replace(QRegularExpression("#[0-9a-fA-F]{6}"),"#RANDOM");
+        QVERIFY2(hash(normalized)==expected["chartsSha256"].toString(),qPrintable(id+" chart notation differs"));
+        QVERIFY2(hash(body)==expected["templateSha256"].toString(),qPrintable(id+" template differs"));
+        QFile schema(":/historical/historical-chart-schema.json"); QVERIFY(schema.open(QIODevice::ReadOnly));
+        QList<HistoricalChart> compiled; QMap<QString,QString> fragments; QString expanded;
+        QVERIFY2(HistoricalChartCompiler::Compile(charts,schema.readAll(),compiled,fragments,error),qPrintable(id+": "+error));
+        QVERIFY2(HistoricalHtmlRenderer::ExpandTemplate(body,fragments,expanded,error),qPrintable(id+": "+error));
+        QJsonArray options; for(const HistoricalChart& chart:compiled) options<<QJsonObject::fromVariantMap(chart.option);
+        QFile evidence(output+"/"+id+".json"); QVERIFY(evidence.open(QIODevice::WriteOnly));
+        evidence.write(QJsonDocument(QJsonObject{{"id",id},{"options",options},{"expandedTemplate",expanded}}).toJson(QJsonDocument::Compact));
+        if(c["kind"]=="equity" || (request.values["totalAssets"]>0 && request.values["totalLiabilities"]>0)) {
+            const SmartTaxResult result=SmartTaxEngine::Calculate(request); QVERIFY2(result.ok,qPrintable(id+": "+result.error));
+            QVERIFY(!result.reportHtml.isEmpty());
+            QFile report(output+"/"+id+".html"); QVERIFY(report.open(QIODevice::WriteOnly)); report.write(result.reportHtml.toUtf8());
+        }
+    }
+    qInfo("Compared 269 independently generated equity/closure report templates and chart programs");
+}
+
+void SmartTaxTest::reportValidation()
+{
+    SmartTaxRequest r=Example("equity-structure");
+    r.shareholders[0].share=33.33; r.shareholders[1].share=66.67; QVERIFY(SmartTaxEngine::Calculate(r).ok);
+    r.shareholders[0].share=33.331; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r.shareholders[0].share=0; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r.shareholders[0].share=std::numeric_limits<double>::quiet_NaN(); QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r=Example("equity-structure"); r.shareholders[0].type=4; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r=Example("equity-structure"); r.shareholders.clear(); QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r=Example("equity-structure"); r.values["targetType"]=1;
+    QVERIFY(!SmartTaxEngine::Calculate(r).notes.isEmpty());
+    r.shareholders[0].generalPartner=true; QVERIFY(SmartTaxEngine::Calculate(r).ok);
+    r=Example("company-closure"); r.values["totalLiabilities"]=0; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r=Example("company-closure"); r.values["cash"]=-0.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r=Example("company-closure"); r.values["cash"]=10000000.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r=Example("company-closure"); r.values["receivables"]=-10; QVERIFY(SmartTaxEngine::Calculate(r).ok);
 }
 
 int main(int argc,char** argv)

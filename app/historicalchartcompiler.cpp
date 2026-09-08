@@ -592,8 +592,9 @@ private:
                 const QString key = OptionKey(it.key());
                 if (key == "color")
                 {
-                    if (type == "Pie") option["color"] = it.value();
-                    else if (type == "Liquid") series["color"] = it.value();
+                    // Pie.add(color=...) uses Chart._append_color in pyecharts
+                    // 2.0.8, including a nested value when the caller passes a list.
+                    if (type == "Liquid") series["color"] = it.value();
                     else if (chart.value("init").toMap().value("theme", "white").toString() == "white")
                     {
                         List colors = option.value("color").toList();

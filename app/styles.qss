@@ -399,10 +399,16 @@ QWidget#smartTaxWorkspace QLineEdit:focus, QWidget#smartTaxWorkspace QComboBox:f
     border: 2px solid #4C8DD9; padding: 0 8px;
 }
 QTextBrowser#smartTaxResult { background: #FFFFFF; color: #24313E; border: none; }
-QPushButton#smartTaxReset, QPushButton#smartTaxCopy, QPushButton#smartTaxExport {
+QPushButton#smartTaxReset, QPushButton#smartTaxCopy, QPushButton#smartTaxExport,
+QPushButton#smartTaxOpenReport, QPushButton#smartTaxAddShareholder, QPushButton#smartTaxRemoveShareholder {
     min-height: 30px; padding: 3px 10px; color: #185FAF;
     background: #FFFFFF; border: 1px solid #8EB6E5; border-radius: 5px; font-size: 13px;
 }
-QPushButton#smartTaxReset:hover, QPushButton#smartTaxCopy:hover, QPushButton#smartTaxExport:hover { background: #EFF6FF; }
-QPushButton#smartTaxReset:focus, QPushButton#smartTaxCopy:focus, QPushButton#smartTaxExport:focus { border: 2px solid #4C8DD9; padding: 2px 9px; }
-QPushButton#smartTaxCopy:disabled, QPushButton#smartTaxExport:disabled { color: #65717F; background: #EEF1F5; border-color: #D6DCE3; }
+QPushButton#smartTaxReset:hover, QPushButton#smartTaxCopy:hover, QPushButton#smartTaxExport:hover,
+QPushButton#smartTaxOpenReport:hover, QPushButton#smartTaxAddShareholder:hover, QPushButton#smartTaxRemoveShareholder:hover { background: #EFF6FF; }
+QPushButton#smartTaxReset:focus, QPushButton#smartTaxCopy:focus, QPushButton#smartTaxExport:focus,
+QPushButton#smartTaxOpenReport:focus, QPushButton#smartTaxAddShareholder:focus, QPushButton#smartTaxRemoveShareholder:focus { border: 2px solid #4C8DD9; padding: 2px 9px; }
+QPushButton#smartTaxCopy:disabled, QPushButton#smartTaxExport:disabled, QPushButton#smartTaxOpenReport:disabled { color: #65717F; background: #EEF1F5; border-color: #D6DCE3; }
+QScrollArea#smartTaxInputScroll, QScrollArea#smartTaxInputScroll > QWidget > QWidget { background: #FFFFFF; }
+QTableWidget#smartTaxShareholders { background: #FFFFFF; border: 1px solid #BFC9D5; gridline-color: #D6DCE3; }
+QTableWidget#smartTaxShareholders QHeaderView::section { background: #F3F6FA; padding: 5px 2px; border: 0; color: #24313E; }

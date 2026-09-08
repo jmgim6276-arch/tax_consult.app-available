@@ -1,5 +1,6 @@
 #include "smarttaxengine.h"
 #include "historicaltaxcalculations.h"
+#include "smarttaxreports.h"
 
 #include <QtGlobal>
 #include <cmath>
@@ -231,6 +232,26 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
         Choice("outputRate", "合同增值税税率", "13%|9%|6%|5%|3%|1%", {13,9,6,5,3,1}, 9),
         Number("feeRate", "合同管理费比例（%）", 0, 100, 3), Number("burden", "增值税税负率（%）", 0, 100, 3),
         Number("incomeBurden", "所得税税负率（%）", 0, 100, 1), Money("other", "其他税费", "", true)});
+    result << Scenario("equity-structure", "股权与注销", "股权设计分析", "填写股东身份与持股比例，生成原版股权结构、控制权及股东身份分析报告。",
+        "分析一层直接持股关系，最多 10 位股东，比例合计须为 100%。保留原版判断及建议，不等同于公司章程或个案法律意见。",
+        "cwtjgq.cpp::GenerateReport / qgqsjdlg.cpp::on_pushButton_assess_clicked",
+        {Choice("targetType", "被投资主体", "有限公司|合伙企业", {0,1})});
+    QList<SmartTaxField> closure={
+        Choice("taxpayer", "增值税纳税人类型", "小规模纳税人|一般纳税人", {0,1}),
+        Choice("enterprise", "企业所得税口径", "符合条件的小型微利企业|符合条件的高新技术企业|一般企业", {0,1,2}), Region()};
+    const char* keys[]={"cash","receivables","inventory","fixedAssets","intangibles","otherReceivables","shortLoans","longLoans",
+        "payables","payroll","taxPayable","otherPayables","capital","capitalReserve","surplusReserve","retainedProfit","totalAssets","totalLiabilities"};
+    const char* labels[]={"货币资金","应收账款","存货","固定资产","无形资产","其他应收款","短期借款","长期借款","应付账款",
+        "应付职工薪酬","应交税费","其他应付款","实收资本","资本公积","盈余公积","未分配利润","资产合计","负债合计"};
+    for(int i=0;i<18;++i) {
+        SmartTaxField f=Money(keys[i],labels[i],"注销时点的期末余额；单科目最大 1,000 万元",i<16);
+        f.maximum=10000000;
+        if(i==1 || i==5 || i==8 || i==10 || i==11 || i==15) f.minimum=-f.maximum;
+        closure<<f;
+    }
+    result << Scenario("company-closure", "股权与注销", "企业注销清账分析", "填写注销时点的资产负债余额，按科目生成原版清账方案与税额示例。",
+        "金额按元传入原版报告。处置价格、回收比例等部分参数是原版构造的示例，各方案税额不能相加为最终应缴税额。原版要求资产、负债合计均大于 0；本入口暂支持手工录入。",
+        "cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked",closure);
     return result;
 }
 
@@ -261,6 +282,7 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
     }
     r.inputsInYuan=v;
     const QString id=scenario.id;
+    if(id=="equity-structure" || id=="company-closure") return SmartTaxReports::Generate(request,r);
     if (id=="salary" || id=="salary-bonus") {
         const double months=v["months"], gross=v["salary"]*months;
         const double paid=(v["social"]+v["fund"])*months;

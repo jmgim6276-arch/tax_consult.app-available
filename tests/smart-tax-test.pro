@@ -22,4 +22,5 @@ HEADERS += ../app/smarttaxworkspace.h \
     ../app/fileslotwidget.h \
     ../app/stepindicator.h
 RESOURCES += ../app/resources.qrc
+include(../app/smarttaxreports.pri)
 win32-g++ { QMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8 }

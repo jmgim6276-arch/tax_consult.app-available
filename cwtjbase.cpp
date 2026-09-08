@@ -8,6 +8,8 @@
 #include "analysishelpers.h"
 #include <QRegularExpression>
 #include <QTextStream>
+#include <QMutex>
+#include <QMutexLocker>
 
 using LegacyAnalysisHelpers::CutDoubleStringTailZero;
 
@@ -755,6 +757,9 @@ QString CWTJ_Base::GetTheme(ENUM_Report_Theme etheme)
 
 int CWTJ_Base::GetRandomInt(int nMax)
 {
+    // Smart Tax and financial reports may request palette colors concurrently.
+    static QMutex randomMutex;
+    QMutexLocker lock(&randomMutex);
     /*static std::random_device rd;
     static std::mt19937 gen(rd());
     std::uniform_int_distribution<> dist(0, nMax);

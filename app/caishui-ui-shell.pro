@@ -37,9 +37,9 @@ HEADERS += \
     stepindicator.h
 
 RESOURCES += resources.qrc
+include(smarttaxreports.pri)
 
 contains(CONFIG, business_engine) {
-    RESOURCES += historical-report-resources.qrc
     QT += printsupport
     DEFINES += CAISHUI_BUSINESS_ENGINE
 
@@ -57,14 +57,10 @@ contains(CONFIG, business_engine) {
         analysisreportcomposer.cpp \
         nativereportrenderer.cpp \
         historicalfinancialrenderer.cpp \
-        historicalhtmlrenderer.cpp \
         historicaltaxrenderer.cpp \
         historicaltaxsource.cpp \
         historicalfinancialsource.cpp \
-        historicalchartcompiler.cpp \
         nativepresentationwriter.cpp \
-        ../analysishelpers.cpp \
-        ../cwtjbase.cpp \
         ../cwtjms.cpp \
         ../cwtjzb.cpp \
         ../parsecwtj.cpp \
