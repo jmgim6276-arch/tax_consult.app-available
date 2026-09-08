@@ -49,9 +49,7 @@ contains(CONFIG, business_engine) {
         legacybusinessanalysisadapter.cpp \
         legacyfinancialanalysisengine.cpp \
         businessworkbookreader.cpp \
-        calamineprocessworkbookreader.cpp \
         pdfiumfinancialworkbookreader.cpp \
-        financialworkbook.cpp \
         invoiceimportcontroller.cpp \
         invoicereportrenderer.cpp \
         analysisreportcomposer.cpp \

@@ -11,6 +11,7 @@ class QLineEdit;
 class QPushButton;
 class QTextBrowser;
 class SmartTaxCalculationThread;
+class SmartTaxRecordImportThread;
 class QTableWidget;
 class QTemporaryDir;
 class QScrollArea;
@@ -23,6 +24,7 @@ public:
     ~SmartTaxWorkspace();
     QString ResultHtml() const;
     bool SaveResult(const QString& path, QString* error = 0) const;
+    bool StartRecordImport(const QString& path);
 
 private slots:
     void ChangeScenario();
@@ -35,6 +37,8 @@ private slots:
     void OpenReport();
     void AddShareholder();
     void UpdateShareholderRoles();
+    void UpdateConditionalFields();
+    void AddRecord();
 
 private:
     SmartTaxScenario CurrentScenario() const;
@@ -49,10 +53,14 @@ private:
     QTextBrowser* m_result;
     QPushButton *m_calculate, *m_export, *m_copy, *m_openReport;
     QTableWidget* m_shareholders;
+    QTableWidget* m_records;
     QLabel* m_shareTotal;
     QTemporaryDir* m_previewDirectory;
     QScrollArea* m_inputScroll;
     SmartTaxCalculationThread* m_worker;
+    SmartTaxRecordImportThread* m_importWorker = nullptr;
+    QPushButton* m_recordImport = nullptr;
+    QPushButton* m_sourceHelp = nullptr;
     quint64 m_revision, m_runningRevision;
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;

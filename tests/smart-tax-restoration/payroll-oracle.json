@@ -1,0 +1,4768 @@
+[
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "00f916fdcf0046271fbfbd1f51301cca57ad52685add5b0b7b2e98c90c697dfd",
+        "table": [
+            [
+                "13000元",
+                "小微企业",
+                "650元(5%)",
+                "2470元",
+                "3120元",
+                "24%"
+            ],
+            [
+                "13000元",
+                "高新企业",
+                "1950元(15%)",
+                "2210元",
+                "4160元",
+                "32%"
+            ],
+            [
+                "13000元",
+                "一般企业",
+                "3250元(25%)",
+                "1950元",
+                "5200元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "ab44d800d7a96902409c0d2703faf4d132149a56ef2cc003bd5c32bdfe3e83d8",
+        "table": [
+            [
+                "105000元",
+                "小微企业",
+                "5250元(5%)",
+                "19950元",
+                "25200元",
+                "24%"
+            ],
+            [
+                "105000元",
+                "高新企业",
+                "15750元(15%)",
+                "17850元",
+                "33600元",
+                "32%"
+            ],
+            [
+                "105000元",
+                "一般企业",
+                "26250元(25%)",
+                "15750元",
+                "42000元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "dd8113e90f3b181de0a7c7d10ff3eb3eaaaa778f0103a03e48e4e7761d6feb14",
+        "table": [
+            [
+                "303000元",
+                "小微企业",
+                "15150元(5%)",
+                "57570元",
+                "72720元",
+                "24%"
+            ],
+            [
+                "303000元",
+                "高新企业",
+                "45450元(15%)",
+                "51510元",
+                "96960元",
+                "32%"
+            ],
+            [
+                "303000元",
+                "一般企业",
+                "75750元(25%)",
+                "45450元",
+                "121200元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "6801ae25b06935843cecb8b65fb4aaff34b8e71d0dc6459698c8868918e2b243",
+        "table": [
+            [
+                "1003000元",
+                "小微企业",
+                "50150元(5%)",
+                "190570元",
+                "240720元",
+                "24%"
+            ],
+            [
+                "1003000元",
+                "高新企业",
+                "150450元(15%)",
+                "170510元",
+                "320960元",
+                "32%"
+            ],
+            [
+                "1003000元",
+                "一般企业",
+                "250750元(25%)",
+                "150450元",
+                "401200元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "df1caecbdea36670bd9a7247a29d93dc3ad2b2270f76ad493ca693be147c748d",
+        "table": [
+            [
+                "28000元",
+                "小微企业",
+                "1400元(5%)",
+                "5320元",
+                "6720元",
+                "24%"
+            ],
+            [
+                "28000元",
+                "高新企业",
+                "4200元(15%)",
+                "4760元",
+                "8960元",
+                "32%"
+            ],
+            [
+                "28000元",
+                "一般企业",
+                "7000元(25%)",
+                "4200元",
+                "11200元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "8f68d26332eb3618c414de1ae248c2e87c322eb7e155f661587e5c26b54aa546",
+        "table": [
+            [
+                "120000元",
+                "小微企业",
+                "6000元(5%)",
+                "22800元",
+                "28800元",
+                "24%"
+            ],
+            [
+                "120000元",
+                "高新企业",
+                "18000元(15%)",
+                "20400元",
+                "38400元",
+                "32%"
+            ],
+            [
+                "120000元",
+                "一般企业",
+                "30000元(25%)",
+                "18000元",
+                "48000元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "83a12da95072ea07793ce3f1f8cad4bf8fdd2bf44e75ecf8e97017294bc60c03",
+        "table": [
+            [
+                "318000元",
+                "小微企业",
+                "15900元(5%)",
+                "60420元",
+                "76320元",
+                "24%"
+            ],
+            [
+                "318000元",
+                "高新企业",
+                "47700元(15%)",
+                "54060元",
+                "101760元",
+                "32%"
+            ],
+            [
+                "318000元",
+                "一般企业",
+                "79500元(25%)",
+                "47700元",
+                "127200元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "cd7af39532bd3dbed24fd3e8b473654b4cddfd06da8703354190541a6bdb2e79",
+        "table": [
+            [
+                "1018000元",
+                "小微企业",
+                "50900元(5%)",
+                "193420元",
+                "244320元",
+                "24%"
+            ],
+            [
+                "1018000元",
+                "高新企业",
+                "152700元(15%)",
+                "173060元",
+                "325760元",
+                "32%"
+            ],
+            [
+                "1018000元",
+                "一般企业",
+                "254500元(25%)",
+                "152700元",
+                "407200元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "总收入不足以负担社保和公积金",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "d4eff70882d2f972daf2e0242685d48b2eeb191597e1c6ea0ca722e3675c26b3",
+        "table": [
+            [
+                "138000元",
+                "小微企业",
+                "6900元(5%)",
+                "26220元",
+                "33120元",
+                "24%"
+            ],
+            [
+                "138000元",
+                "高新企业",
+                "20700元(15%)",
+                "23460元",
+                "44160元",
+                "32%"
+            ],
+            [
+                "138000元",
+                "一般企业",
+                "34500元(25%)",
+                "20700元",
+                "55200元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "49f53e8857e65df1eae051d3262f824d3a723f2e51bfa9a7c7b9b2718fee08c6",
+        "table": [
+            [
+                "336000元",
+                "小微企业",
+                "16800元(5%)",
+                "63840元",
+                "80640元",
+                "24%"
+            ],
+            [
+                "336000元",
+                "高新企业",
+                "50400元(15%)",
+                "57120元",
+                "107520元",
+                "32%"
+            ],
+            [
+                "336000元",
+                "一般企业",
+                "84000元(25%)",
+                "50400元",
+                "134400元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 0,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "3764df3365522e05436acbef08221a2c5b4e1edfa265479c6afa83dbdcbc3191",
+        "table": [
+            [
+                "1036000元",
+                "小微企业",
+                "51800元(5%)",
+                "196840元",
+                "248640元",
+                "24%"
+            ],
+            [
+                "1036000元",
+                "高新企业",
+                "155400元(15%)",
+                "176120元",
+                "331520元",
+                "32%"
+            ],
+            [
+                "1036000元",
+                "一般企业",
+                "259000元(25%)",
+                "155400元",
+                "414400元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "ba1181406e8b25837ba917e139036480340d9a17ba19ec30c1e266e381e843c2",
+        "table": [
+            [
+                "12613.13元",
+                "小微企业",
+                "630.66元(5%)",
+                "2396.49元",
+                "3027.15元",
+                "24%"
+            ],
+            [
+                "12613.13元",
+                "高新企业",
+                "1891.97元(15%)",
+                "2144.23元",
+                "4036.2元",
+                "32%"
+            ],
+            [
+                "12613.13元",
+                "一般企业",
+                "3153.28元(25%)",
+                "1891.97元",
+                "5045.25元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "d7992d568634c5efa415ccde4a7937367bc77b028041e9a96049e24b70b69bcc",
+        "table": [
+            [
+                "110375元",
+                "小微企业",
+                "5518.75元(5%)",
+                "20971.25元",
+                "26490元",
+                "24%"
+            ],
+            [
+                "110375元",
+                "高新企业",
+                "16556.25元(15%)",
+                "18763.75元",
+                "35320元",
+                "32%"
+            ],
+            [
+                "110375元",
+                "一般企业",
+                "27593.75元(25%)",
+                "16556.25元",
+                "44150元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "c08ea7f5eb4e51f86f357b652c58eefd01340035f09405fdbd6c4f43db5b7a75",
+        "table": [
+            [
+                "308375元",
+                "小微企业",
+                "15418.75元(5%)",
+                "58591.25元",
+                "74010元",
+                "24%"
+            ],
+            [
+                "308375元",
+                "高新企业",
+                "46256.25元(15%)",
+                "52423.75元",
+                "98680元",
+                "32%"
+            ],
+            [
+                "308375元",
+                "一般企业",
+                "77093.75元(25%)",
+                "46256.25元",
+                "123350元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "3c8b7755c113153d025ac64ec604fe8ec300dd0eda869e3b1345d58a8cd7cf42",
+        "table": [
+            [
+                "1008375元",
+                "小微企业",
+                "50418.75元(5%)",
+                "191591.25元",
+                "242010元",
+                "24%"
+            ],
+            [
+                "1008375元",
+                "高新企业",
+                "151256.25元(15%)",
+                "171423.75元",
+                "322680元",
+                "32%"
+            ],
+            [
+                "1008375元",
+                "一般企业",
+                "252093.75元(25%)",
+                "151256.25元",
+                "403350元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "6079c22102ba97e56fd1e55d75722e0ed861a2a08567226071435287a441b46e",
+        "table": [
+            [
+                "20875元",
+                "小微企业",
+                "1043.75元(5%)",
+                "3966.25元",
+                "5010元",
+                "24%"
+            ],
+            [
+                "20875元",
+                "高新企业",
+                "3131.25元(15%)",
+                "3548.75元",
+                "6680元",
+                "32%"
+            ],
+            [
+                "20875元",
+                "一般企业",
+                "5218.75元(25%)",
+                "3131.25元",
+                "8350元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "c7b13cbc5f6e45bc833a3e42ac7229aaeed2610dbbba597ba7412130de68f63a",
+        "table": [
+            [
+                "117678.75元",
+                "小微企业",
+                "5883.94元(5%)",
+                "22358.96元",
+                "28242.9元",
+                "24%"
+            ],
+            [
+                "117678.75元",
+                "高新企业",
+                "17651.81元(15%)",
+                "20005.39元",
+                "37657.2元",
+                "32%"
+            ],
+            [
+                "117678.75元",
+                "一般企业",
+                "29419.69元(25%)",
+                "17651.81元",
+                "47071.5元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "37c696a6d6e70c70f58514da3b88615659fe7e5098b6430158b123c8388ff967",
+        "table": [
+            [
+                "343950元",
+                "小微企业",
+                "17197.5元(5%)",
+                "65350.5元",
+                "82548元",
+                "24%"
+            ],
+            [
+                "343950元",
+                "高新企业",
+                "51592.5元(15%)",
+                "58471.5元",
+                "110064元",
+                "32%"
+            ],
+            [
+                "343950元",
+                "一般企业",
+                "85987.5元(25%)",
+                "51592.5元",
+                "137580元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "450415fad65fbe761e7694d5d3725673ca995edbaa26c8d5e8e63f87ecd07756",
+        "table": [
+            [
+                "1050250元",
+                "小微企业",
+                "52512.5元(5%)",
+                "199547.5元",
+                "252060元",
+                "24%"
+            ],
+            [
+                "1050250元",
+                "高新企业",
+                "157537.5元(15%)",
+                "178542.5元",
+                "336080元",
+                "32%"
+            ],
+            [
+                "1050250元",
+                "一般企业",
+                "262562.5元(25%)",
+                "157537.5元",
+                "420100元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "40f49720775467772fd292e0ae563817c8df1c0c7ecf8f5a19ff30cbb8c5af7d",
+        "table": [
+            [
+                "31750元",
+                "小微企业",
+                "1587.5元(5%)",
+                "6032.5元",
+                "7620元",
+                "24%"
+            ],
+            [
+                "31750元",
+                "高新企业",
+                "4762.5元(15%)",
+                "5397.5元",
+                "10160元",
+                "32%"
+            ],
+            [
+                "31750元",
+                "一般企业",
+                "7937.5元(25%)",
+                "4762.5元",
+                "12700元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "81b150ad055b3c7b777aaa614fb823c2693a7b85dce72091437ee527a296eec5",
+        "table": [
+            [
+                "133357.5元",
+                "小微企业",
+                "6667.88元(5%)",
+                "25337.93元",
+                "32005.8元",
+                "24%"
+            ],
+            [
+                "133357.5元",
+                "高新企业",
+                "20003.63元(15%)",
+                "22670.78元",
+                "42674.4元",
+                "32%"
+            ],
+            [
+                "133357.5元",
+                "一般企业",
+                "33339.38元(25%)",
+                "20003.63元",
+                "53343元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "31431f0a29691ea2fbccc2fcc18dfbb1616f60ef3a7c35fce403b1fa623a4307",
+        "table": [
+            [
+                "346950元",
+                "小微企业",
+                "17347.5元(5%)",
+                "65920.5元",
+                "83268元",
+                "24%"
+            ],
+            [
+                "346950元",
+                "高新企业",
+                "52042.5元(15%)",
+                "58981.5元",
+                "111024元",
+                "32%"
+            ],
+            [
+                "346950元",
+                "一般企业",
+                "86737.5元(25%)",
+                "52042.5元",
+                "138780元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 1,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "a4098afeea01f5ab852759036324ba634454aafee578a6f235a4a9bae2d3992a",
+        "table": [
+            [
+                "1100500元",
+                "小微企业",
+                "55025元(5%)",
+                "209095元",
+                "264120元",
+                "24%"
+            ],
+            [
+                "1100500元",
+                "高新企业",
+                "165075元(15%)",
+                "187085元",
+                "352160元",
+                "32%"
+            ],
+            [
+                "1100500元",
+                "一般企业",
+                "275125元(25%)",
+                "165075元",
+                "440200元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "9533afd59b85b07e14ddaef7f60dbd5b60b1d5cb202125a59d96a8fbf0b73453",
+        "table": [
+            [
+                "12560.25元",
+                "小微企业",
+                "628.01元(5%)",
+                "2386.45元",
+                "3014.46元",
+                "24%"
+            ],
+            [
+                "12560.25元",
+                "高新企业",
+                "1884.04元(15%)",
+                "2135.24元",
+                "4019.28元",
+                "32%"
+            ],
+            [
+                "12560.25元",
+                "一般企业",
+                "3140.06元(25%)",
+                "1884.04元",
+                "5024.1元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "07125842a69f361cf477d12d7e288a485816c9affb55927582c78d52a7ee0a24",
+        "table": [
+            [
+                "104560.25元",
+                "小微企业",
+                "5228.01元(5%)",
+                "19866.45元",
+                "25094.46元",
+                "24%"
+            ],
+            [
+                "104560.25元",
+                "高新企业",
+                "15684.04元(15%)",
+                "17775.24元",
+                "33459.28元",
+                "32%"
+            ],
+            [
+                "104560.25元",
+                "一般企业",
+                "26140.06元(25%)",
+                "15684.04元",
+                "41824.1元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "bf9d676f4c87ba632333c75267263b1a0725c2d309a1df027a0d28ab2a8987a8",
+        "table": [
+            [
+                "309975元",
+                "小微企业",
+                "15498.75元(5%)",
+                "58895.25元",
+                "74394元",
+                "24%"
+            ],
+            [
+                "309975元",
+                "高新企业",
+                "46496.25元(15%)",
+                "52695.75元",
+                "99192元",
+                "32%"
+            ],
+            [
+                "309975元",
+                "一般企业",
+                "77493.75元(25%)",
+                "46496.25元",
+                "123990元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 1,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "18b25d3df9f924bcd01ef59a90d7c0d4e2ba110015d8ed0e04ac60de7729a928",
+        "table": [
+            [
+                "1009975元",
+                "小微企业",
+                "50498.75元(5%)",
+                "191895.25元",
+                "242394元",
+                "24%"
+            ],
+            [
+                "1009975元",
+                "高新企业",
+                "151496.25元(15%)",
+                "171695.75元",
+                "323192元",
+                "32%"
+            ],
+            [
+                "1009975元",
+                "一般企业",
+                "252493.75元(25%)",
+                "151496.25元",
+                "403990元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "167da78c0e0f8ef7fcc248280cd39b9ccd1270a5648d6fda75b68157e17170f6",
+        "table": [
+            [
+                "18925元",
+                "小微企业",
+                "946.25元(5%)",
+                "3595.75元",
+                "4542元",
+                "24%"
+            ],
+            [
+                "18925元",
+                "高新企业",
+                "2838.75元(15%)",
+                "3217.25元",
+                "6056元",
+                "32%"
+            ],
+            [
+                "18925元",
+                "一般企业",
+                "4731.25元(25%)",
+                "2838.75元",
+                "7570元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "1e3be6cc194682b5c57d60aa625b394434f60a9c359261a41c3c3416563e9395",
+        "table": [
+            [
+                "117361.5元",
+                "小微企业",
+                "5868.08元(5%)",
+                "22298.68元",
+                "28166.76元",
+                "24%"
+            ],
+            [
+                "117361.5元",
+                "高新企业",
+                "17604.22元(15%)",
+                "19951.46元",
+                "37555.68元",
+                "32%"
+            ],
+            [
+                "117361.5元",
+                "一般企业",
+                "29340.38元(25%)",
+                "17604.23元",
+                "46944.6元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "17f812a2365e809d55dcfa3089b04efc859798187e922193ee5dbb4000fb06bc",
+        "table": [
+            [
+                "315361.5元",
+                "小微企业",
+                "15768.08元(5%)",
+                "59918.68元",
+                "75686.76元",
+                "24%"
+            ],
+            [
+                "315361.5元",
+                "高新企业",
+                "47304.22元(15%)",
+                "53611.45元",
+                "100915.68元",
+                "32%"
+            ],
+            [
+                "315361.5元",
+                "一般企业",
+                "78840.38元(25%)",
+                "47304.23元",
+                "126144.6元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 6,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "58b5813f8b7f6cbdd2c3d324b337b0465423eae115366a91e3766b3e2ba36f7e",
+        "table": [
+            [
+                "1059850元",
+                "小微企业",
+                "52992.5元(5%)",
+                "201371.5元",
+                "254364元",
+                "24%"
+            ],
+            [
+                "1059850元",
+                "高新企业",
+                "158977.5元(15%)",
+                "180174.5元",
+                "339152元",
+                "32%"
+            ],
+            [
+                "1059850元",
+                "一般企业",
+                "264962.5元(25%)",
+                "158977.5元",
+                "423940元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 10000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "522576b9a3a48d6a3f30184afed319492ef69b097ba2d55cd0acf6328a21c6cd",
+        "table": [
+            [
+                "27850元",
+                "小微企业",
+                "1392.5元(5%)",
+                "5291.5元",
+                "6684元",
+                "24%"
+            ],
+            [
+                "27850元",
+                "高新企业",
+                "4177.5元(15%)",
+                "4734.5元",
+                "8912元",
+                "32%"
+            ],
+            [
+                "27850元",
+                "一般企业",
+                "6962.5元(25%)",
+                "4177.5元",
+                "11140元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 102000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "942c85de6fff6b17a61c0aa7eca4ee3855f04153417ce816131383f11b99b1d1",
+        "table": [
+            [
+                "132723元",
+                "小微企业",
+                "6636.15元(5%)",
+                "25217.37元",
+                "31853.52元",
+                "24%"
+            ],
+            [
+                "132723元",
+                "高新企业",
+                "19908.45元(15%)",
+                "22562.91元",
+                "42471.36元",
+                "32%"
+            ],
+            [
+                "132723元",
+                "一般企业",
+                "33180.75元(25%)",
+                "19908.45元",
+                "53089.2元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 300000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "e720ab7ab99216c971900e8d1d165b4797c58f9d7e9235edabcb23bd2ac55f8f",
+        "table": [
+            [
+                "330723元",
+                "小微企业",
+                "16536.15元(5%)",
+                "62837.37元",
+                "79373.52元",
+                "24%"
+            ],
+            [
+                "330723元",
+                "高新企业",
+                "49608.45元(15%)",
+                "56222.91元",
+                "105831.36元",
+                "32%"
+            ],
+            [
+                "330723元",
+                "一般企业",
+                "82680.75元(25%)",
+                "49608.45元",
+                "132289.2元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "extraFundRate": 2,
+            "fund": 500,
+            "fundMax": 30000,
+            "fundMin": 2500,
+            "fundRate": 5,
+            "gross": 1000000,
+            "linked": 2,
+            "medicalRate": 2,
+            "months": 12,
+            "pensionRate": 8,
+            "social": 1000,
+            "socialMax": 30000,
+            "socialMin": 5000,
+            "special": 2000,
+            "unemploymentRate": 0.5
+        },
+        "scenario": "annual-planning",
+        "sha256": "b0b1419ef2b64164cc50b7f284088cde55e6d5ffa3e538f167a387fe7c509798",
+        "table": [
+            [
+                "1119700元",
+                "小微企业",
+                "55985元(5%)",
+                "212743元",
+                "268728元",
+                "24%"
+            ],
+            [
+                "1119700元",
+                "高新企业",
+                "167955元(15%)",
+                "190349元",
+                "358304元",
+                "32%"
+            ],
+            [
+                "1119700元",
+                "一般企业",
+                "279925元(25%)",
+                "167955元",
+                "447880元",
+                "40%"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 1,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "588c5eeaf1413a8037b911eacb0b18a32a7a5511fa7b4e3d1cfbc7ce63f442d6",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "113950",
+                "36000",
+                "9105",
+                "6.07%",
+                "139345",
+                "152950"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "114050",
+                "36000",
+                "9105",
+                "6.07%",
+                "139365",
+                "153205"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "228000",
+                "72000",
+                "18210",
+                "6.07%",
+                "278710",
+                "306155"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 1,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "d26055d38a0cd605dda85056c326607ee5d1970822a13aff21b514d659369c4e",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "355950",
+                "144000",
+                "69132.5",
+                "13.83%",
+                "429317.5",
+                "502950"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "356050",
+                "144000",
+                "69132.5",
+                "13.83%",
+                "429337.5",
+                "503205"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "712000",
+                "288000",
+                "138265",
+                "13.83%",
+                "858655",
+                "1006155"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 6,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "5292f5d34c635d7b17124b0eafffabcd91b469550f4dc3114c89aee48c95f421",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "18950",
+                "36000",
+                "4830",
+                "3.23%",
+                "135870",
+                "167700"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "19050",
+                "36000",
+                "4830",
+                "3.21%",
+                "135990",
+                "169230"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "38000",
+                "72000",
+                "9660",
+                "3.22%",
+                "271860",
+                "336930"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 6,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "bd603c245c23571b6e1e4c13b41139b9bdd89bd75f8db542b3358fb0d07d72e8",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "59300",
+                "143900",
+                "58460",
+                "11.7%",
+                "432240",
+                "517700"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "59400",
+                "143900",
+                "58460",
+                "11.68%",
+                "432360",
+                "519230"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "118700",
+                "287800",
+                "116920",
+                "11.69%",
+                "864600",
+                "1036930"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 12,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "4bf3e866beec2bd20dab8fb3dfa3cd65d3e2e9ff3ebe4db265cb56c9ca6e77be",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "9450",
+                "36000",
+                "1422",
+                "0.95%",
+                "129978",
+                "185400"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "9550",
+                "36000",
+                "1422",
+                "0.94%",
+                "130218",
+                "188460"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "19000",
+                "72000",
+                "2844",
+                "0.95%",
+                "260196",
+                "373860"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 12,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "2873cd7f6d3ff1c5d34f0d6a8029c7588ef264facdfa5747b1a23433071384bb",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "29650",
+                "143600",
+                "47990",
+                "9.61%",
+                "433410",
+                "535400"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "29750",
+                "143600",
+                "47990",
+                "9.59%",
+                "433650",
+                "538460"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "59400",
+                "287200",
+                "95980",
+                "9.6%",
+                "867060",
+                "1073860"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 1,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "588c5eeaf1413a8037b911eacb0b18a32a7a5511fa7b4e3d1cfbc7ce63f442d6",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "63900",
+                "36000",
+                "4100",
+                "4.1%",
+                "94300",
+                "102900"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "64000",
+                "36000",
+                "4100",
+                "4.1%",
+                "94320",
+                "103155"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "64100",
+                "36000",
+                "4100",
+                "4.1%",
+                "94340",
+                "103410"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "192000",
+                "108000",
+                "12300",
+                "4.1%",
+                "282960",
+                "309465"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 1,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "d26055d38a0cd605dda85056c326607ee5d1970822a13aff21b514d659369c4e",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "189250",
+                "143983.33",
+                "33418.33",
+                "10.03%",
+                "298315",
+                "336233.33"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "189350",
+                "143983.33",
+                "33418.33",
+                "10.03%",
+                "298335",
+                "336488.33"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "189450",
+                "143983.33",
+                "33418.33",
+                "10.02%",
+                "298355",
+                "336743.33"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "568050",
+                "431950",
+                "100255",
+                "10.03%",
+                "895005",
+                "1009465"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 6,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "5292f5d34c635d7b17124b0eafffabcd91b469550f4dc3114c89aee48c95f421",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "10600",
+                "35800",
+                "1452",
+                "1.46%",
+                "88948",
+                "117400"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "10700",
+                "35800",
+                "1452",
+                "1.45%",
+                "89068",
+                "118930"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "10800",
+                "35800",
+                "1452",
+                "1.44%",
+                "89188",
+                "120460"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "32100",
+                "107400",
+                "4356",
+                "1.45%",
+                "267204",
+                "356790"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 6,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "bd603c245c23571b6e1e4c13b41139b9bdd89bd75f8db542b3358fb0d07d72e8",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "31500",
+                "143733.33",
+                "25443.33",
+                "7.65%",
+                "298290",
+                "350733.33"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "31600",
+                "143733.33",
+                "25443.33",
+                "7.63%",
+                "298410",
+                "352263.33"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "31700",
+                "143733.33",
+                "25443.33",
+                "7.62%",
+                "298530",
+                "353793.33"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "94800",
+                "431200",
+                "76330",
+                "7.63%",
+                "895230",
+                "1056790"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 12,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "4bf3e866beec2bd20dab8fb3dfa3cd65d3e2e9ff3ebe4db265cb56c9ca6e77be",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "8252.91",
+                "0",
+                "0",
+                "0%",
+                "81034.88",
+                "135034.88"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "8350",
+                "0",
+                "0",
+                "0%",
+                "81240",
+                "138060"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "8447.09",
+                "0",
+                "0",
+                "0%",
+                "81445.12",
+                "141085.12"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "25050",
+                "0",
+                "0",
+                "0%",
+                "243720",
+                "414180"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 12,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "2873cd7f6d3ff1c5d34f0d6a8029c7588ef264facdfa5747b1a23433071384bb",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "15700",
+                "143733.33",
+                "20283.33",
+                "6.11%",
+                "293850",
+                "368133.33"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "15800",
+                "143733.33",
+                "20283.33",
+                "6.08%",
+                "294090",
+                "371193.33"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "15900",
+                "143733.33",
+                "20283.33",
+                "6.06%",
+                "294330",
+                "374253.33"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "47400",
+                "431200",
+                "60850",
+                "6.08%",
+                "882270",
+                "1113580"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 1,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "588c5eeaf1413a8037b911eacb0b18a32a7a5511fa7b4e3d1cfbc7ce63f442d6",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "38850",
+                "36000",
+                "1990.5",
+                "2.66%",
+                "71359.5",
+                "77850"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "38950",
+                "36000",
+                "1990.5",
+                "2.66%",
+                "71379.5",
+                "78105"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "39050",
+                "36000",
+                "1990.5",
+                "2.65%",
+                "71399.5",
+                "78360"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "39150",
+                "36000",
+                "1990.5",
+                "2.65%",
+                "71419.5",
+                "78615"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "156000",
+                "144000",
+                "7962",
+                "2.65%",
+                "285558",
+                "312930"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 1,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "d26055d38a0cd605dda85056c326607ee5d1970822a13aff21b514d659369c4e",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "105850",
+                "144000",
+                "21405",
+                "8.57%",
+                "226945",
+                "252850"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "105950",
+                "144000",
+                "21405",
+                "8.56%",
+                "226965",
+                "253105"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "106050",
+                "144000",
+                "21405",
+                "8.56%",
+                "226985",
+                "253360"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "106150",
+                "144000",
+                "21405",
+                "8.56%",
+                "227005",
+                "253615"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "424000",
+                "576000",
+                "85620",
+                "8.56%",
+                "907900",
+                "1012930"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 6,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "5292f5d34c635d7b17124b0eafffabcd91b469550f4dc3114c89aee48c95f421",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "8500",
+                "23100",
+                "693",
+                "0.94%",
+                "64407",
+                "92100"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "8600",
+                "23100",
+                "693",
+                "0.93%",
+                "64527",
+                "93630"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "8700",
+                "23100",
+                "693",
+                "0.92%",
+                "64647",
+                "95160"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "8800",
+                "23100",
+                "693",
+                "0.91%",
+                "64767",
+                "96690"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "34600",
+                "92400",
+                "2772",
+                "0.92%",
+                "258348",
+                "377580"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 6,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "bd603c245c23571b6e1e4c13b41139b9bdd89bd75f8db542b3358fb0d07d72e8",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "35550",
+                "35800",
+                "16614",
+                "6.67%",
+                "223486",
+                "267100"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "35650",
+                "35800",
+                "16614",
+                "6.65%",
+                "223606",
+                "268630"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "35750",
+                "35800",
+                "16614",
+                "6.64%",
+                "223726",
+                "270160"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "35850",
+                "35800",
+                "16614",
+                "6.62%",
+                "223846",
+                "271690"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "142800",
+                "143200",
+                "66456",
+                "6.65%",
+                "894664",
+                "1077580"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 12,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "4bf3e866beec2bd20dab8fb3dfa3cd65d3e2e9ff3ebe4db265cb56c9ca6e77be",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "6141.62",
+                "0",
+                "0",
+                "0%",
+                "55699.42",
+                "109699.42"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "6213.87",
+                "0",
+                "0",
+                "0%",
+                "55606.47",
+                "112426.47"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "6286.13",
+                "0",
+                "0",
+                "0%",
+                "55513.53",
+                "115153.53"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "6358.38",
+                "0",
+                "0",
+                "0%",
+                "55420.58",
+                "117880.58"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "25000",
+                "0",
+                "0",
+                "0%",
+                "222240",
+                "455160"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 12,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "2873cd7f6d3ff1c5d34f0d6a8029c7588ef264facdfa5747b1a23433071384bb",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "17700",
+                "35800",
+                "9594",
+                "3.87%",
+                "220606",
+                "284200"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "17800",
+                "35800",
+                "9594",
+                "3.85%",
+                "220846",
+                "287260"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "17900",
+                "35800",
+                "9594",
+                "3.83%",
+                "221086",
+                "290320"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "18000",
+                "35800",
+                "9594",
+                "3.81%",
+                "221326",
+                "293380"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "71400",
+                "143200",
+                "38376",
+                "3.84%",
+                "883864",
+                "1155160"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 1,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            },
+            {
+                "fund": 620,
+                "social": 1200,
+                "special": 2080
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "588c5eeaf1413a8037b911eacb0b18a32a7a5511fa7b4e3d1cfbc7ce63f442d6",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "23800",
+                "36000",
+                "1539",
+                "2.57%",
+                "56761",
+                "62800"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "23900",
+                "36000",
+                "1539",
+                "2.57%",
+                "56781",
+                "63055"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "24000",
+                "36000",
+                "1539",
+                "2.56%",
+                "56801",
+                "63310"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "24100",
+                "36000",
+                "1539",
+                "2.56%",
+                "56821",
+                "63565"
+            ],
+            [
+                "5",
+                "1200.00",
+                "620.00",
+                "2080.00",
+                "24200",
+                "36000",
+                "1539",
+                "2.56%",
+                "56841",
+                "63820"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "120000",
+                "180000",
+                "7695",
+                "2.56%",
+                "284005",
+                "316550"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 1,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            },
+            {
+                "fund": 620,
+                "social": 1200,
+                "special": 2080
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "d26055d38a0cd605dda85056c326607ee5d1970822a13aff21b514d659369c4e",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "163800",
+                "36000",
+                "15220",
+                "7.62%",
+                "183080",
+                "202800"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "163900",
+                "36000",
+                "15220",
+                "7.61%",
+                "183100",
+                "203055"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "164000",
+                "36000",
+                "15220",
+                "7.61%",
+                "183120",
+                "203310"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "164100",
+                "36000",
+                "15220",
+                "7.61%",
+                "183140",
+                "203565"
+            ],
+            [
+                "5",
+                "1200.00",
+                "620.00",
+                "2080.00",
+                "164200",
+                "36000",
+                "15220",
+                "7.6%",
+                "183160",
+                "203820"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "820000",
+                "180000",
+                "76100",
+                "7.61%",
+                "915600",
+                "1016550"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 6,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            },
+            {
+                "fund": 620,
+                "social": 1200,
+                "special": 2080
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "5292f5d34c635d7b17124b0eafffabcd91b469550f4dc3114c89aee48c95f421",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "8500",
+                "7800",
+                "234",
+                "0.4%",
+                "49566",
+                "76800"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "8600",
+                "7800",
+                "234",
+                "0.39%",
+                "49686",
+                "78330"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "8700",
+                "7800",
+                "234",
+                "0.39%",
+                "49806",
+                "79860"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "8800",
+                "7800",
+                "234",
+                "0.39%",
+                "49926",
+                "81390"
+            ],
+            [
+                "5",
+                "1200.00",
+                "620.00",
+                "2080.00",
+                "8900",
+                "7800",
+                "234",
+                "0.38%",
+                "50046",
+                "82920"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "43500",
+                "39000",
+                "1170",
+                "0.39%",
+                "249030",
+                "399300"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 6,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            },
+            {
+                "fund": 620,
+                "social": 1200,
+                "special": 2080
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "bd603c245c23571b6e1e4c13b41139b9bdd89bd75f8db542b3358fb0d07d72e8",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "27150",
+                "35900",
+                "9747",
+                "4.9%",
+                "180053",
+                "216800"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "27250",
+                "35900",
+                "9747",
+                "4.89%",
+                "180173",
+                "218330"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "27350",
+                "35900",
+                "9747",
+                "4.87%",
+                "180293",
+                "219860"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "27450",
+                "35900",
+                "9747",
+                "4.86%",
+                "180413",
+                "221390"
+            ],
+            [
+                "5",
+                "1200.00",
+                "620.00",
+                "2080.00",
+                "27550",
+                "35900",
+                "9747",
+                "4.84%",
+                "180533",
+                "222920"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "136750",
+                "179500",
+                "48735",
+                "4.87%",
+                "901465",
+                "1099300"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "months": 12,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            },
+            {
+                "fund": 620,
+                "social": 1200,
+                "special": 2080
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "4bf3e866beec2bd20dab8fb3dfa3cd65d3e2e9ff3ebe4db265cb56c9ca6e77be",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "4885.06",
+                "0",
+                "0",
+                "0%",
+                "40620.69",
+                "94620.69"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "4942.53",
+                "0",
+                "0",
+                "0%",
+                "40350.34",
+                "97170.34"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "5000",
+                "0",
+                "0",
+                "0%",
+                "40080",
+                "99720"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "5057.47",
+                "0",
+                "0",
+                "0%",
+                "39809.66",
+                "102269.66"
+            ],
+            [
+                "5",
+                "1200.00",
+                "620.00",
+                "2080.00",
+                "5114.94",
+                "0",
+                "0",
+                "0%",
+                "39539.31",
+                "104819.31"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "25000",
+                "0",
+                "0",
+                "0%",
+                "200400",
+                "498600"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "months": 12,
+            "social": 1000,
+            "special": 2000
+        },
+        "records": [
+            {
+                "fund": 500,
+                "social": 1000,
+                "special": 2000
+            },
+            {
+                "fund": 530,
+                "social": 1050,
+                "special": 2020
+            },
+            {
+                "fund": 560,
+                "social": 1100,
+                "special": 2040
+            },
+            {
+                "fund": 590,
+                "social": 1150,
+                "special": 2060
+            },
+            {
+                "fund": 620,
+                "social": 1200,
+                "special": 2080
+            }
+        ],
+        "scenario": "people-planning",
+        "sha256": "2873cd7f6d3ff1c5d34f0d6a8029c7588ef264facdfa5747b1a23433071384bb",
+        "table": [
+            [
+                "1",
+                "1000.00",
+                "500.00",
+                "2000.00",
+                "13500",
+                "35600",
+                "4548",
+                "2.3%",
+                "175052",
+                "233600"
+            ],
+            [
+                "2",
+                "1050.00",
+                "530.00",
+                "2020.00",
+                "13600",
+                "35600",
+                "4548",
+                "2.29%",
+                "175292",
+                "236660"
+            ],
+            [
+                "3",
+                "1100.00",
+                "560.00",
+                "2040.00",
+                "13700",
+                "35600",
+                "4548",
+                "2.27%",
+                "175532",
+                "239720"
+            ],
+            [
+                "4",
+                "1150.00",
+                "590.00",
+                "2060.00",
+                "13800",
+                "35600",
+                "4548",
+                "2.26%",
+                "175772",
+                "242780"
+            ],
+            [
+                "5",
+                "1200.00",
+                "620.00",
+                "2080.00",
+                "13900",
+                "35600",
+                "4548",
+                "2.25%",
+                "176012",
+                "245840"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "68500",
+                "178000",
+                "22740",
+                "2.27%",
+                "877660",
+                "1198600"
+            ]
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 0,
+            "social": 0,
+            "special": 0
+        },
+        "ok": false,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 0,
+            "social": 0,
+            "special": 2000
+        },
+        "ok": false,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 0,
+            "social": 1000,
+            "special": 0
+        },
+        "ok": false,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 0,
+            "social": 1000,
+            "special": 2000
+        },
+        "ok": false,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 17999.99,
+            "social": 0,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500,
+            0,
+            0,
+            0,
+            11999.990000000002
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 17999.99,
+            "social": 0,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500,
+            0,
+            0,
+            0,
+            11999.990000000002
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 17999.99,
+            "social": 1000,
+            "special": 0
+        },
+        "ok": false,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 17999.99,
+            "social": 1000,
+            "special": 2000
+        },
+        "ok": false,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 18000,
+            "social": 0,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500,
+            0,
+            0,
+            0,
+            12000
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 18000,
+            "social": 0,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500,
+            0,
+            0,
+            0,
+            12000
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 18000,
+            "social": 1000,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500,
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 18000,
+            "social": 1000,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500,
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 18000.01,
+            "social": 0,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500.0008333333333,
+            0,
+            0,
+            0,
+            12000.009999999998
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 18000.01,
+            "social": 0,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500.0008333333333,
+            0,
+            0,
+            0,
+            12000.009999999998
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 18000.01,
+            "social": 1000,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500.0008333333333,
+            0,
+            0,
+            0,
+            0.00999999999839929
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 18000.01,
+            "social": 1000,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            1500.0008333333333,
+            0,
+            0,
+            0,
+            0.00999999999839929
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 102000,
+            "social": 0,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            5500,
+            36000,
+            1080,
+            1.0588235294117647,
+            94920
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 102000,
+            "social": 0,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            7500,
+            12000,
+            360,
+            0.35294117647058826,
+            95640
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 102000,
+            "social": 1000,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            6500,
+            24000,
+            720,
+            0.7058823529411765,
+            83280
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 102000,
+            "social": 1000,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            8500,
+            0,
+            0,
+            0,
+            84000
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "social": 0,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            13000,
+            144000,
+            20670,
+            6.890000000000001,
+            273330
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "social": 0,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            13000,
+            144000,
+            18270,
+            6.09,
+            275730
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "social": 1000,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            13000,
+            144000,
+            19470,
+            6.49,
+            262530
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 300000,
+            "social": 1000,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            22000,
+            36000,
+            16560,
+            5.52,
+            265440
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "social": 0,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            58350,
+            299800,
+            195890,
+            19.589000000000002,
+            798110
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "social": 0,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            58350,
+            299800,
+            188690,
+            18.869,
+            805310
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "social": 1000,
+            "special": 0
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            58350,
+            299800,
+            192290,
+            19.229,
+            789710
+        ]
+    },
+    {
+        "error": "",
+        "input": {
+            "fund": 500,
+            "gross": 1000000,
+            "social": 1000,
+            "special": 2000
+        },
+        "ok": true,
+        "scenario": "batch-planning",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "values": [
+            58350,
+            299800,
+            185090,
+            18.509,
+            796910
+        ]
+    }
+]

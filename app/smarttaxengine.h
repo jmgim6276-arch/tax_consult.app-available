@@ -7,11 +7,12 @@
 
 struct SmartTaxField
 {
-    enum Kind { Money, Number, Choice };
+    enum Kind { Money, Number, Choice, Date };
     QString id, label, hint;
     Kind kind;
     double minimum, maximum, defaultValue;
     bool hasDefault;
+    bool integer = false;
     QStringList options;
     QList<double> optionValues;
 };
@@ -20,6 +21,7 @@ struct SmartTaxScenario
 {
     QString id, category, title, description, basis, source;
     QList<SmartTaxField> fields;
+    QList<SmartTaxField> recordColumns;
 };
 
 struct SmartTaxRequest
@@ -35,6 +37,8 @@ struct SmartTaxRequest
         bool generalPartner = false;
     };
     QList<Shareholder> shareholders;
+    QList<QMap<QString,double>> records;
+    QStringList recordNames;
 };
 
 struct SmartTaxRow
@@ -52,7 +56,10 @@ struct SmartTaxResult
     QList<SmartTaxRow> rows;
     // Immutable, normalized inputs make a saved result independently reviewable.
     QMap<QString, double> inputsInYuan;
+    QList<QMap<QString,double>> recordsInYuan;
+    QStringList recordNames;
     QString reportHtml; // Full historical report; empty for numerical scenarios.
+    QString detailHtml; // Original active calculation explanation, including all branches.
 };
 
 class SmartTaxEngine

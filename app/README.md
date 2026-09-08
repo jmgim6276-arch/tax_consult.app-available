@@ -2,7 +2,7 @@
 
 此目录提供 Qt Widgets 主窗口、文件分析工作区、智能算税工作区和业务适配层。默认构建包含可独立运行的智能算税，文件分析返回明确不可用状态；启用 `business_engine` 后接入真实文件解析、风险规则和报告生成代码。不生成模拟报告。
 
-智能算税现有 28 个入口，包含新补齐的一层股权设计及手工余额注销清账报告；两个构建均通过 `smarttaxreports.pri` 引用完整离线 HTML 依赖，不需要原算税 ZIP、Python 或 LibXL。范围与复核方法见 [两专题接入记录](../docs/smart-tax-equity-closure-20260908.md)。
+智能算税现有 52 个场景，包含一层股权设计、手工余额注销清账、工资批量／多人、采购／减资表格及完整原版说明。两个构建通过 `smarttaxreports.pri` 引用离线 HTML 和共用 Excel 读取模块；运行计算不需要原 ZIP、Python 或 LibXL，导入 XLS/XLSX 需要随包的 `excel-parser.exe`。当前范围见[细节补全记录](../docs/smart-tax-restoration-20260908.md)。
 
 ## 模块与线程边界
 
@@ -25,7 +25,7 @@
 
 ## 构建
 
-“智能算税”使用 `SmartTaxWorkspace` 和 `SmartTaxEngine`，通过 `AnalysisModuleDefinition::SmartTax` 注册，不进入文件上传流程。它以不可变请求在有界工作线程计算，提供元/万元输入、明细、复制与 UTF-8 HTML 输出；输入或场景变化会使旧结果失效。当前接入 28 个入口（26 个数值测算和两个完整报告专题），完整清单、原版边界行为和未迁移功能见[智能算税接入记录](../docs/smart-tax-integration.md)。2026-09-08 用户验收通过的交付版本与启动入口见[验收记录](../docs/smart-tax-equity-closure-20260908.md#本地交付与验收)。这不是整个 88 文件归档的全量功能恢复。
+“智能算税”使用 `SmartTaxWorkspace` 和 `SmartTaxEngine`，通过 `AnalysisModuleDefinition::SmartTax` 注册。计算和表格读取均使用后台线程；输入或场景变化会使旧结果失效。当前 52 场景支持元／万元、日期、行表、HTML 与 CSV 输出，完整清单和边界见[细节补全记录](../docs/smart-tax-restoration-20260908.md)。原先通过用户验收的是 28 场景交付版本，本次新版仍待用户验收；不将完整账号产品或缺失逐月算法算作已恢复。
 
 计算与界面回归：`tests/run-smart-tax-test.ps1 -QtRoot <Qt kit> -MingwRoot <MinGW kit>`。常规测试使用仓库内固定的合成基准，不依赖私人 ZIP 或 Python；重新生成原版基准才需要开发用 Python 和原归档。
 

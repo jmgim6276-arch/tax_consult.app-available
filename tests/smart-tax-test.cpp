@@ -6,6 +6,9 @@
 #include "historicalclosuresource.h"
 #include "historicalchartcompiler.h"
 #include "historicalhtmlrenderer.h"
+#include "historicalsmarttaxflows.h"
+#include "historicalsmarttaxpayroll.h"
+#include "smarttaxtabulario.h"
 
 #include <QtTest>
 #include <QApplication>
@@ -34,6 +37,10 @@ SmartTaxRequest Example(QString id)
     SmartTaxRequest request; request.scenarioId=id;
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) if(s.id==id)
         for(const SmartTaxField& f : s.fields) request.values[f.id]=f.hasDefault ? f.defaultValue : 100000;
+    for(const SmartTaxScenario& s:SmartTaxEngine::Scenarios())if(s.id==id && !s.recordColumns.isEmpty()){
+        QMap<QString,double> record;for(const auto& f:s.recordColumns)record[f.id]=f.defaultValue;
+        request.records<<record<<record;
+    }
     if(id=="allocation") { request.values["gross"]=240000; request.values["deductions"]=72000; }
     if(id=="individual-fixed") request.values["assessedMonthly"]=30000;
     if(id=="equity-structure") {
@@ -54,6 +61,12 @@ class SmartTaxTest : public QObject
 private slots:
     void sourceOracle();
     void dialogOracle();
+    void restoredDialogOracle();
+    void restoredWorkerOracle();
+    void restoredTableOracle();
+    void restoredPayrollOracle();
+    void tabularImportExport();
+    void excelRecordImport();
     void scenarioContracts();
     void calculationExamples();
     void boundaryAndValidation();
@@ -103,9 +116,10 @@ void SmartTaxTest::scenarioContracts()
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) {
         QVERIFY(!ids.contains(s.id)); ids.insert(s.id); QVERIFY(!s.source.isEmpty()); QVERIFY(!s.basis.isEmpty());
         SmartTaxRequest request=Example(s.id); SmartTaxResult yuan=SmartTaxEngine::Calculate(request);
-        QVERIFY2(yuan.ok,qPrintable(s.id+": "+yuan.error)); QVERIFY(!yuan.rows.isEmpty());
+        QVERIFY2(yuan.ok,qPrintable(s.id+": "+yuan.error)); QVERIFY(!yuan.rows.isEmpty() || !yuan.detailHtml.isEmpty());
         request.unit=SmartTaxRequest::TenThousandYuan;
         for(const SmartTaxField& f : s.fields) if(f.kind==SmartTaxField::Money) request.values[f.id]/=10000;
+        for(auto& record:request.records)for(const auto& f:s.recordColumns)if(f.kind==SmartTaxField::Money)record[f.id]/=10000;
         SmartTaxResult wan=SmartTaxEngine::Calculate(request); QVERIFY2(wan.ok,qPrintable(s.id+": "+wan.error));
         QCOMPARE(wan.rows.size(),yuan.rows.size());
         for(int i=0;i<yuan.rows.size();++i) QVERIFY(std::abs(wan.rows[i].value-yuan.rows[i].value)<0.000001);
@@ -118,6 +132,8 @@ void SmartTaxTest::scenarioContracts()
         }
     }
     qInfo("Exercised %d scenario contracts, amount units and invalid inputs",ids.size());
+    QJsonArray registry;for(const auto& s:SmartTaxEngine::Scenarios())registry<<QJsonObject{{"id",s.id},{"category",s.category},{"title",s.title},{"source",s.source}};
+    QFile manifest("scenario-registry.json");QVERIFY(manifest.open(QIODevice::WriteOnly));manifest.write(QJsonDocument(registry).toJson());
 }
 
 void SmartTaxTest::dialogOracle()
@@ -134,6 +150,121 @@ void SmartTaxTest::dialogOracle()
                 qPrintable(request.scenarioId+" case "+QString::number(i)+" field "+it.key()+" actual "+QString::number(Value(r,it.key()),'g',17)+" expected "+QString::number(it.value().toDouble(),'g',17)));
     }
     qInfo("Compared %d original dialog cases",cases.size());
+}
+
+void SmartTaxTest::restoredDialogOracle()
+{
+    QFile file(QFINDTESTDATA("smart-tax-restoration/dialog-oracle.json")); QVERIFY(file.open(QIODevice::ReadOnly));
+    const QJsonArray cases=QJsonDocument::fromJson(file.readAll()).array(); QVERIFY(cases.size()>=495);
+    for(int i=0;i<cases.size();++i) {
+        const QJsonObject c=cases[i].toObject(), input=c["input"].toObject();
+        SmartTaxRequest request=Example(c["scenario"].toString());
+        for(auto it=input.begin();it!=input.end();++it) request.values[it.key()]=it.value().toDouble();
+        const SmartTaxResult r=SmartTaxEngine::Calculate(request);
+        QVERIFY2(r.ok,qPrintable(request.scenarioId+": "+r.error));
+        const QString narrative=r.detailHtml.mid(r.detailHtml.indexOf(QStringLiteral("<h3>原版计算过程与说明</h3>")));
+        const int start=narrative.indexOf("'>")+2;
+        const QString originalText=narrative.mid(start,narrative.size()-start-6);
+        const QString digest=QString::fromLatin1(QCryptographicHash::hash(originalText.toUtf8(),QCryptographicHash::Sha256).toHex());
+        if(digest!=c["sha256"].toString()) { QFile debug("restored-mismatch.html"); debug.open(QIODevice::WriteOnly); debug.write(originalText.toUtf8()); }
+        QVERIFY2(digest==c["sha256"].toString(),qPrintable(request.scenarioId+" complete output case "+QString::number(i)));
+    }
+    qInfo("Compared %d complete original dialog outputs",cases.size());
+}
+
+void SmartTaxTest::restoredWorkerOracle()
+{
+    QFile file(QFINDTESTDATA("smart-tax-restoration/worker-oracle.json"));QVERIFY(file.open(QIODevice::ReadOnly));
+    const QJsonArray cases=QJsonDocument::fromJson(file.readAll()).array();QVERIFY(cases.size()>400);
+    for(int i=0;i<cases.size();++i){const auto c=cases[i].toObject();const auto input=c["input"].toObject();SmartTaxRequest request=Example(c["scenario"].toString());
+        for(auto it=input.begin();it!=input.end();++it)request.values[it.key()]=it.value().toDouble();
+        const auto r=SmartTaxEngine::Calculate(request);
+        if(!c["error"].toString().isEmpty()){QVERIFY(!r.ok);QCOMPARE(r.error,c["error"].toString());continue;}
+        QVERIFY2(r.ok,qPrintable(request.scenarioId+": "+r.error));
+        const int start=r.detailHtml.indexOf("'>")+2;const QString output=r.detailHtml.mid(start,r.detailHtml.size()-start-6);
+        const QString digest=QString::fromLatin1(QCryptographicHash::hash(output.toUtf8(),QCryptographicHash::Sha256).toHex());
+        QVERIFY2(digest==c["sha256"].toString(),qPrintable(request.scenarioId+" complete optimizer output "+QString::number(i)));
+    }
+    qInfo("Compared %d original optimizer/dialog outputs",cases.size());
+}
+
+void SmartTaxTest::restoredTableOracle()
+{
+    QFile file(QFINDTESTDATA("smart-tax-restoration/table-oracle.json"));QVERIFY(file.open(QIODevice::ReadOnly));
+    const auto cases=QJsonDocument::fromJson(file.readAll()).array();QVERIFY(cases.size()>800);
+    for(int i=0;i<cases.size();++i){const auto c=cases[i].toObject(),input=c["input"].toObject();const QString id=c["scenario"].toString();
+        QMap<QString,double> v;for(auto it=input.begin();it!=input.end();++it)v[it.key()]=it.value().toDouble();
+        QString error;QList<QStringList> table;
+        if(id=="business-entity"){
+            QStringList output;HistoricalSmartTaxFlows::BusinessEntity(v,output,error);
+            QCOMPARE(error,c["error"].toString());if(!error.isEmpty())continue;
+            const QString hash=QString::fromLatin1(QCryptographicHash::hash(output.join("\n").toUtf8(),QCryptographicHash::Sha256).toHex());
+            QVERIFY2(hash==c["sha256"].toString(),qPrintable(id+" original industry output "+QString::number(i)));continue;
+        }
+        if(id=="procurement"){int best=0;HistoricalSmartTaxFlows::Procurement(v,table,best);}
+        else {QList<QMap<QString,double>> records;for(auto record:c["records"].toArray()){QMap<QString,double> r;const auto obj=record.toObject();for(auto it=obj.begin();it!=obj.end();++it)r[it.key()]=it.value().toDouble();records<<r;}HistoricalSmartTaxFlows::CapitalReduction(v,records,table,error);}
+        QCOMPARE(error,c["error"].toString());if(!error.isEmpty())continue;
+        const auto expected=c["table"].toArray();QCOMPARE(table.size(),expected.size());
+        for(int row=0;row<table.size();++row)for(int col=0;col<table[row].size();++col)
+            QVERIFY2(table[row][col]==expected[row].toArray()[col].toString(),qPrintable(id+" original table case "+QString::number(i)+" cell "+QString::number(row)+","+QString::number(col)+" actual="+table[row][col]+" expected="+expected[row].toArray()[col].toString()));
+    }
+    qInfo("Compared %d original industry/table outputs",cases.size());
+}
+
+void SmartTaxTest::restoredPayrollOracle()
+{
+    QFile file(QFINDTESTDATA("smart-tax-restoration/payroll-oracle.json"));QVERIFY(file.open(QIODevice::ReadOnly));
+    const auto cases=QJsonDocument::fromJson(file.readAll()).array();QVERIFY(cases.size()>=88);
+    for(int index=0;index<cases.size();++index){const auto c=cases[index].toObject(),input=c["input"].toObject();QMap<QString,double> v;
+        for(auto it=input.begin();it!=input.end();++it)v[it.key()]=it.value().toDouble();
+        if(c["scenario"]=="batch-planning"){
+            double salary=0,bonus=0,tax=0,burden=0,net=0;const bool ok=HistoricalSmartTaxPayroll::Batch(v["gross"],v["social"],v["fund"],v["special"],salary,bonus,tax,burden,net);QCOMPARE(ok,c["ok"].toBool());
+            const double values[]={salary,bonus,tax,burden,net};const auto expected=c["values"].toArray();for(int i=0;i<5;++i)QVERIFY(std::abs(values[i]-expected[i].toDouble())<0.000001);continue;
+        }
+        QList<QMap<QString,double>> records;for(const auto value:c["records"].toArray()){QMap<QString,double> record;const auto object=value.toObject();for(auto it=object.begin();it!=object.end();++it)record[it.key()]=it.value().toDouble();records<<record;}
+        QList<QStringList> table;QStringList text;QMap<QString,double> adjusted;QString error;
+        if(c["scenario"]=="annual-planning")HistoricalSmartTaxPayroll::Annual(v,records,table,text,adjusted,error);
+        else HistoricalSmartTaxPayroll::People(v,records,table,text,adjusted,error);
+        QCOMPARE(error,c["error"].toString());if(!error.isEmpty())continue;
+        const QString digest=QString::fromLatin1(QCryptographicHash::hash(text.join("\n").toUtf8(),QCryptographicHash::Sha256).toHex());
+        QVERIFY2(digest==c["sha256"].toString(),qPrintable(c["scenario"].toString()+" narrative "+QString::number(index)));
+        const auto expected=c["table"].toArray();QCOMPARE(table.size(),expected.size());
+        for(int row=0;row<table.size();++row){const auto cells=expected[row].toArray();QCOMPARE(table[row].size(),cells.size());for(int col=0;col<cells.size();++col)QVERIFY2(table[row][col]==cells[col].toString(),qPrintable(c["scenario"].toString()+QString(" case %1 row %2 col %3").arg(index).arg(row).arg(col)));}
+    }
+    qInfo("Compared %d complete original payroll/table cases",cases.size());
+}
+
+void SmartTaxTest::tabularImportExport()
+{
+    SmartTaxScenario scenario;for(const auto& s:SmartTaxEngine::Scenarios())if(s.id=="batch-planning")scenario=s;
+    QTemporaryDir directory;QVERIFY(directory.isValid());const QString path=directory.filePath("input.csv");
+    auto write=[&](QByteArray bytes){QFile file(path);if(!file.open(QIODevice::WriteOnly))return false;return file.write(bytes)==bytes.size();};
+    QList<QMap<QString,double>> records;QStringList names;QString error;
+    QVERIFY(write(SmartTaxTabularIo::Template(scenario)));QVERIFY2(SmartTaxTabularIo::Read(path,scenario,records,names,error),qPrintable(error));QCOMPARE(records.size(),1);QCOMPARE(records[0]["gross"],300000.0);
+    QVERIFY(write(QStringLiteral("姓名,每月专项附加扣除总额(选填),税前年总收入(必填),每月公积金个人承担金额(选填),每月社保个人承担金额(选填)\r\n\"示例,甲\",2000,300000,500,1000\r\n示例乙,,102000,,\r\n").toUtf8()));
+    QVERIFY2(SmartTaxTabularIo::Read(path,scenario,records,names,error),qPrintable(error));QCOMPARE(records.size(),2);QCOMPARE(names[0],QStringLiteral("示例,甲"));QCOMPARE(records[1]["social"],0.0);
+    const auto previous=records;QVERIFY(write("gross,social,fund,special\n300000,invalid,500,2000\n"));QVERIFY(!SmartTaxTabularIo::Read(path,scenario,records,names,error));QCOMPARE(records,previous);
+    QVERIFY(write("gross,social,fund,special\n300000.001,1000,500,2000\n"));QVERIFY(!SmartTaxTabularIo::Read(path,scenario,records,names,error));
+    QVERIFY(write("gross,gross,social,fund,special\n1,1,0,0,0\n"));QVERIFY(!SmartTaxTabularIo::Read(path,scenario,records,names,error));
+    QVERIFY(write(QStringLiteral("金额单位：万元\ngross,social,fund,special\n30,1,1,1\n").toUtf8()));QVERIFY(!SmartTaxTabularIo::Read(path,scenario,records,names,error));
+    QVERIFY(write("gross,social,fund,special\n\"300000,1000,500,2000\n"));QVERIFY(!SmartTaxTabularIo::Read(path,scenario,records,names,error));
+    const auto csv=SmartTaxTabularIo::ResultCsv("<table><tr><th>Name</th><th>Value</th></tr><tr><td>=1+1</td><td>-100.25</td></tr><tr><td>A,B</td><td>100.01</td></tr></table>");
+    QVERIFY(csv.startsWith(QByteArray::fromHex("efbbbf")));QVERIFY(csv.contains("\"'=1+1\""));QVERIFY(csv.contains("\"-100.25\""));QVERIFY(csv.contains("\"A,B\""));
+    QVERIFY(write(SmartTaxTabularIo::Template(scenario)));MainWindow window;window.findChild<QListWidget*>("moduleList")->setCurrentRow(2);auto workspace=window.findChild<SmartTaxWorkspace*>();auto select=workspace->findChild<QComboBox*>("smartTaxScenario");select->setCurrentIndex(select->findData("batch-planning"));
+    QVERIFY(workspace->StartRecordImport(path));QVERIFY(!workspace->StartRecordImport(path));auto button=workspace->findChild<QPushButton*>("smartTaxImport");QTRY_VERIFY(button->isEnabled());auto table=workspace->findChild<QTableWidget*>("smartTaxRecords");QCOMPARE(table->rowCount(),1);QCOMPARE(table->item(0,0)->text().toDouble(),300000.0);
+    QVERIFY(workspace->StartRecordImport(path));table->item(0,0)->setText("400000");QTRY_VERIFY(button->isEnabled());QCOMPARE(table->item(0,0)->text(),QString("400000"));
+}
+
+void SmartTaxTest::excelRecordImport()
+{
+    if(qgetenv("SYY_EXCEL_PARSER_PATH").isEmpty())QSKIP("Set SYY_EXCEL_PARSER_PATH to exercise the installed Excel worker.");
+    SmartTaxScenario scenario;for(const auto& s:SmartTaxEngine::Scenarios())if(s.id=="batch-planning")scenario=s;
+    for(const char* file:{"smart-tax-restoration/fixtures/payroll-reordered.xlsx","smart-tax-restoration/fixtures/payroll-reordered.xls","smart-tax-restoration/fixtures/payroll-extra-empty.xlsx"}){
+        QList<QMap<QString,double>> records;QStringList names;QString error;
+        QVERIFY2(SmartTaxTabularIo::Read(QFINDTESTDATA(file),scenario,records,names,error),qPrintable(error));QCOMPARE(records.size(),2);QCOMPARE(records[0]["gross"],300000.0);QCOMPARE(records[0]["social"],1000.0);QCOMPARE(names[1],QString("Synthetic B"));
+    }
+    QList<QMap<QString,double>> records;QStringList names;QString error;
+    QVERIFY(!SmartTaxTabularIo::Read(QFINDTESTDATA("smart-tax-restoration/fixtures/payroll-ambiguous.xlsx"),scenario,records,names,error));
 }
 
 void SmartTaxTest::calculationExamples()
@@ -183,6 +314,9 @@ void SmartTaxTest::boundaryAndValidation()
     request=Example("vat-sales"); request.values["burden"]=13; QVERIFY(!SmartTaxEngine::Calculate(request).ok);
     request.unit=static_cast<SmartTaxRequest::Unit>(55); QVERIFY(!SmartTaxEngine::Calculate(request).ok);
     request.scenarioId="missing"; QVERIFY(!SmartTaxEngine::Calculate(request).ok);
+    request=Example("loan-corporate");request.values["chargeInterest"]=0;request.values["lpr"]=0;
+    const auto unknownLpr=SmartTaxEngine::Calculate(request);QVERIFY(unknownLpr.ok);QVERIFY(!unknownLpr.notes.isEmpty());
+    for(const auto& row:unknownLpr.rows)QVERIFY(row.id!="vat" && row.id!="deemedInterest");
 }
 
 void SmartTaxTest::uiLifecycleAndCapture()
@@ -244,7 +378,8 @@ void SmartTaxTest::uiLifecycleAndCapture()
         calculate->click(); QTRY_VERIFY(calculate->isEnabled()); QVERIFY2(save->isEnabled(),qPrintable(s.id));
         QScrollArea* page=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());
         QVERIFY(page); QVERIFY2(workspace->width()<=page->viewport()->width(),qPrintable(s.id+" horizontal clipping"));
-        if(s.id=="equity-structure" || s.id=="company-closure") {
+        QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
+        if(s.id=="equity-structure" || s.id=="company-closure" || s.id=="capital-reduction" || s.id=="procurement" || s.id=="income-forms" || s.id=="internet-labor" || s.id=="business-entity") {
             QTest::qWait(30); QVERIFY(window.grab().save(capture+"/"+s.id+"-1120.png"));
             QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
             QPushButton* open=workspace->findChild<QPushButton*>("smartTaxOpenReport"); QVERIFY(open && open->isEnabled());
@@ -256,6 +391,23 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QVERIFY(window.grab().save(capture+"/property-rental-1120-bottom.png"));
         }
     }
+    scenario->setCurrentIndex(scenario->findData("capital-reduction"));
+    QTableWidget* records=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(records);QCOMPARE(records->rowCount(),2);
+    QVERIFY(records->isColumnHidden(3));
+    workspace->findChild<QComboBox*>("smartTaxInput_reductionMode")->setCurrentIndex(1);QVERIFY(!records->isColumnHidden(3));
+    records->item(0,3)->setText("150000.01");calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(save->isEnabled());
+    QVERIFY(workspace->ResultHtml().contains("150000.01"));
+    records->item(0,3)->setText("150000.02");QVERIFY(!save->isEnabled());QVERIFY(workspace->ResultHtml().isEmpty());
+    unit->setCurrentIndex(1);QCOMPARE(records->item(0,3)->text(),QString("15.000002"));
+    unit->setCurrentIndex(0);QCOMPARE(records->item(0,3)->text(),QString("150000.02"));
+    records->item(0,3)->setText("invalid");unit->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),0);
+    records->item(0,3)->setText("150000.02");
+    workspace->findChild<QPushButton*>("smartTaxAddRecord")->click();QCOMPARE(records->rowCount(),3);
+    records->setCurrentCell(2,1);workspace->findChild<QPushButton*>("smartTaxRemoveRecord")->click();QCOMPARE(records->rowCount(),2);
+    records->item(0,2)->setText("600000");calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(!save->isEnabled());
+    unit->setCurrentIndex(1);scenario->setCurrentIndex(scenario->findData("invoice-uplift"));
+    QCOMPARE(input("gross")->text().toDouble(),10.0);unit->setCurrentIndex(0);
+    scenario->setCurrentIndex(scenario->findData("intermediary"));QCOMPARE(input("assessedRate")->text().toDouble(),1.5);
     scenario->setCurrentIndex(scenario->findData("allocation")); input("gross")->setText("10000000"); input("deductions")->setText("60000");
     calculate->click(); scenario->setCurrentIndex(scenario->findData("bonus")); QTRY_VERIFY(calculate->isEnabled());
     QVERIFY(workspace->ResultHtml().isEmpty());

@@ -1,9 +1,12 @@
 #include "smarttaxengine.h"
 #include "historicaltaxcalculations.h"
 #include "smarttaxreports.h"
+#include "smarttaxrestoration.h"
+#include <QDate>
 
 #include <QtGlobal>
 #include <cmath>
+#include <limits>
 
 namespace {
 using namespace HistoricalTaxCalculations;
@@ -123,14 +126,19 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
         Money("social", "每月个人社保", "", true), Money("fund", "每月个人公积金", "", true),
         Money("special", "每月专项附加扣除", "", true), Region()});
     QList<SmartTaxField> loan={Money("principal", "借款本金"), Number("annualRate", "约定年利率（%）", 0, 100, 4),
-        Number("months", "利息支付周期（月）", 1, 12, 12)};
+        Number("months", "利息支付周期（月）", 1, 12, 12),
+        Choice("chargeInterest","是否实际收取利息","不收取利息|收取约定利息",{0,1},1),
+        Choice("capitalPaid","借款企业注册资本","已全部实缴|存在未实缴出资",{1,0},1),
+        Money("unpaidCapital","尚未实缴出资金额","已全部实缴时不参与计算",true),
+        Number("lpr","同期 LPR（%）",0,100,0)};
+    loan.last().hint=QStringLiteral("按本次借款适用时点填写；0 表示尚未提供，只计算已知税费并说明扣除额度不可用。");
     QList<SmartTaxField> personalLoan=loan; personalLoan << Region();
     result << Scenario("loan-personal", "个人收入", "个人借款利息", "测算个人借款给企业，一次收取利息对应的税费。",
-        "沿用原版单次利息 1% 增值税、附加税减半和利息个税 20% 的口径。未评价未实缴出资、关联借款及借款企业税前扣除限额。",
+        "保留原版个人收息及无偿借款分支；输入同期 LPR 后同时计算未实缴出资影响和借款企业利息扣除额度。",
         "qjklxdlg.cpp::on_pushButton_calc_gr_clicked", personalLoan);
     loan << Choice("vatRate", "出借企业纳税口径", "一般纳税人 6%|小规模纳税人 1%", {6,1}, 6);
     result << Scenario("loan-corporate", "经营所得", "企业借款利息增值税", "计算企业借款利息及其增值税。",
-        "只恢复原版实际计算的利息及增值税；小规模分支固定按 1% 计算，未自动应用普票季度免税。附加税、所得税及借款方扣除限额未包含在此结果中。",
+        "保留原版企业收息、无偿借款视同收入及借款方扣除说明；同期 LPR 由本次参数提供。原版小规模固定按 1%，未自动应用普票季度免税。",
         "qjklxdlg.cpp::on_pushButton_calc_qy_clicked", loan);
     SmartTaxField taxable=Money("taxable", "全年应纳税所得额", "已经减除成本、费用和适用扣除；亏损可输入负数");
     taxable.minimum=-amountLimit;
@@ -174,7 +182,8 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
     purchase << Choice("newCar", "车辆类型", "新车|二手车", {1,0}, 1)
         << Choice("specialInvoice", "购车发票", "专用发票|普通发票", {1,0}, 1)
         << Number("years", "超过500万时折旧年限", 1, 100, 4)
-        << Money("residual", "折旧期满预计残值", "计税基础不超过500万元时，此项不参与计算", true);
+        << Money("residual", "折旧期满预计残值", "计税基础不超过500万元时，此项不参与计算", true)
+        << Money("annualVehicleCosts","全年养车报销费用","保险、保养、维修、油电、过路停车等；原版汇总将该费用与抵税项相加，费用本身不等于税额",true);
     result << Scenario("vehicle-purchase", "房屋与车辆", "公司购车抵税测算", "计算原版模型下的进项抵扣和所得税影响。",
         "一般纳税人购买新车并取得专票按 13% 抵扣；原版二手车分支不抵扣。计税基础不超过 500 万元采用一次性扣除，超过则按输入年限折旧。抵税效果还取决于实际应纳税额和适用资格。",
         "qmmcdlg.cpp::on_pushButton_calc_mr_clicked", purchase);
@@ -186,9 +195,15 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
         "沿用原版已抵扣/未抵扣及小规模发票分支；未抵扣并不当然符合简易计税条件。小规模普票未自动减免季度免税额，所得税基数未扣附加税。",
         "qmmcdlg.cpp::on_pushButton_calc_mc_clicked", sale);
     result << Scenario("vehicle-rental", "房屋与车辆", "个人租车给公司", "已签租车协议时，按财产租赁所得测算个人税费。",
-        "沿用原版单次收款的财产租赁所得口径；未签租车协议的工资或劳务分支不属于本场景。原版低金额收据情形仍在算式中计算印花税。",
-        "qzcdlg.cpp::on_pushButton_calc_clicked（已签租车协议分支）", {Money("rent", "含税月租金"),
-        Number("months", "租金支付周期（月）", 1, 12, 1), Region()});
+        "保留原版实际启用分支：签协议按租赁测算；未签协议的内部员工按全年工资比较；外部人员显示原版补签说明。原低金额收据算式仍计算印花税。",
+        "qzcdlg.cpp::on_pushButton_calc_clicked（全部启用分支）", {Money("rent", "含税月租金"),
+        Number("months", "租金支付周期（月）", 1, 12, 1), Region(),
+        Choice("agreement","是否签订租车协议","未签订|已签订",{0,1},1),
+        Choice("employee","车主是否为内部员工","外部人员|内部员工",{0,1}),
+        Money("salary","车主每月工资","未签协议的内部员工分支使用",true),
+        Money("social","每月个人社保","未签协议的内部员工分支使用",true),
+        Money("fund","每月个人公积金","未签协议的内部员工分支使用",true),
+        Money("special","每月专项附加扣除","未签协议的内部员工分支使用",true)});
     result << Scenario("property-rental", "房屋与车辆", "个人出租房屋", "按住宅类型、税费承担方式和个税征收口径计算租金税费。",
         "沿用原版 2026 年租房模型：住宅增值税 1.5%、非住宅 3%，普票输入月租金不超过 10 万元免增值税；各税费基数及倒算边界按原版处理。收据选项仅在月租金低于 1,010 元时按月测算。",
         "qzfdlg.cpp::on_pushButton_calc_clicked / ReCaclSL", {Money("rent", "约定月租金"),
@@ -252,6 +267,7 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
     result << Scenario("company-closure", "股权与注销", "企业注销清账分析", "填写注销时点的资产负债余额，按科目生成原版清账方案与税额示例。",
         "金额按元传入原版报告。处置价格、回收比例等部分参数是原版构造的示例，各方案税额不能相加为最终应缴税额。原版要求资产、负债合计均大于 0；本入口暂支持手工录入。",
         "cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked",closure);
+    result.append(SmartTaxRestoration::Scenarios());
     return result;
 }
 
@@ -275,14 +291,35 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         }
         bool valid=std::isfinite(value) && value>=f.minimum && value<=f.maximum;
         if (f.kind==SmartTaxField::Choice) valid=std::isfinite(value) && f.optionValues.contains(value);
-        if (f.id=="months") valid=valid && value==std::floor(value);
+        if (f.id=="months" || f.integer) valid=valid && value==std::floor(value);
+        if (valid && f.kind==SmartTaxField::Date) { const int n=int(value); valid=value==n && QDate(n/10000,n/100%100,n%100).isValid(); }
         if (!valid) { r.errorField=f.id; r.error=QStringLiteral("%1超出允许范围或选项无效。%2").arg(f.label,
             f.kind==SmartTaxField::Money ? QStringLiteral("允许 %1 至 %2 元。").arg(f.minimum,0,'f',2).arg(f.maximum,0,'f',2) : f.hint); return r; }
         v.insert(f.id,value);
     }
     r.inputsInYuan=v;
+    if(!scenario.recordColumns.isEmpty()) {
+        if(!request.recordNames.isEmpty() && request.recordNames.size()!=request.records.size()){r.error=QStringLiteral("人员或股东名称数量与数据行不一致。");return r;}
+        for(const QString& name:request.recordNames)if(name.size()>100){r.error=QStringLiteral("人员或股东名称最多 100 个字符。");return r;}
+        r.recordNames=request.recordNames;
+        if(request.records.isEmpty() || request.records.size()>100) {r.error=QStringLiteral("请填写 1 至 100 行完整数据。");return r;}
+        for(int i=0;i<request.records.size();++i) {
+            QMap<QString,double> record;
+            for(const SmartTaxField& f:scenario.recordColumns) {
+                double value=request.records[i].value(f.id,std::numeric_limits<double>::quiet_NaN());
+                if(f.kind==SmartTaxField::Money && request.unit==SmartTaxRequest::TenThousandYuan)value*=10000;
+                bool valid=std::isfinite(value) && value>=f.minimum && value<=f.maximum;
+                if(f.kind==SmartTaxField::Choice)valid=std::isfinite(value) && f.optionValues.contains(value);
+                if(f.kind==SmartTaxField::Money)valid=valid && std::abs(value*100-std::round(value*100))<0.0001;
+                if(!valid){r.error=QStringLiteral("第 %1 行“%2”无效；金额须在允许范围内并精确到分。").arg(i+1).arg(f.label);return r;}
+                record[f.id]=value;
+            }
+            r.recordsInYuan<<record;
+        }
+    }
     const QString id=scenario.id;
     if(id=="equity-structure" || id=="company-closure") return SmartTaxReports::Generate(request,r);
+    if(SmartTaxRestoration::Calculate(id,v,r.recordsInYuan,r)) return r;
     if (id=="salary" || id=="salary-bonus") {
         const double months=v["months"], gross=v["salary"]*months;
         const double paid=(v["social"]+v["fund"])*months;
@@ -355,8 +392,10 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         Row(r,"net","到手收入（原版）",salary+v["gross"]-vat-surcharge-combined-paid);
         r.notes << scenario.basis;
     } else if (id=="loan-personal" || id=="loan-corporate") {
-        double interest=v["principal"]*v["annualRate"]/100/12*v["months"];
-        Row(r,"interest","每周期含税利息",interest,"借款本金 × 年利率 ÷ 12 × 支付周期月数");
+        const bool charged=v["chargeInterest"]==1 && v["annualRate"]>0;
+        v["chargeInterest"]=charged?1:0;
+        double interest=charged?v["principal"]*v["annualRate"]/100/12*v["months"]:0;
+        Row(r,"interest","每周期实际含税利息",interest,"实际计息时：借款本金 × 年利率 ÷ 12 × 支付周期月数");
         if(id=="loan-personal") {
             double taxable=0,expense=0,vat=0,surcharge=0,ignored=0;
             GetLWBC_yjse(interest,int(v["region"]),taxable,expense,vat,surcharge,ignored);
@@ -364,8 +403,21 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
             Row(r,"vat","增值税",vat); Row(r,"surcharge","附加税",surcharge); Row(r,"incomeTax","利息个人所得税",tax);
             Row(r,"tax","利息税费合计",vat+surcharge+tax); Row(r,"net","税后利息",interest-vat-surcharge-tax);
         } else {
+            if(!charged && v["lpr"]<=0) {
+                r.notes<<QStringLiteral("本次为无偿借款且尚未提供同期 LPR，视同利息及对应增值税暂不能确定。");
+            } else {
+            if(!charged) {
+                interest=v["principal"]*v["lpr"]/100;
+                Row(r,"deemedInterest","无偿借款全年视同利息（原版）",interest,"原版按本金 × 同期 LPR；不是实际收款");
+            }
             double vat=interest/(1+v["vatRate"]/100)*v["vatRate"]/100;
             Row(r,"vat","利息增值税（原版）",vat); Row(r,"excludingVat","不含增值税利息",interest-vat);
+            }
+        }
+        if(charged && v["lpr"]>0) {
+            const double principal=qMax(0.0,v["principal"]-(v["capitalPaid"]==0?v["unpaidCapital"]:0));
+            Row(r,"deductibleInterest","借款企业利息税前扣除额度（原版）",principal*qMin(v["annualRate"],v["lpr"])/100/12*v["months"],
+                "可扣除本金 × 约定利率与同期 LPR 较低值 ÷ 12 × 周期月数");
         }
     } else if (id.startsWith("individual-")) {
         double gross=v["gross"], quarters=v["quarters"], vat=0;
@@ -413,6 +465,17 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         Row(r,"tax","企业所得税",tax,"正的应纳税所得额 × 所选有效税率");
         Row(r,"balance","所得额减税后余额",v["taxable"]-tax,"不是会计净利润或股东可分配利润");
     } else if (id=="vehicle-rental") {
+        if(v["agreement"]==0) {
+            if(v["employee"]==1) {
+                if(v["salary"]<=0) return Error(r,"salary","请填写内部员工在本公司的月工资。");
+                const double deduction=(5000+v["social"]+v["fund"]+v["special"])*12;
+                const double before=GetGZGS(v["salary"]*12-deduction),after=GetGZGS((v["salary"]+v["rent"])*12-deduction);
+                Row(r,"beforeTax","原工资全年个税",before); Row(r,"afterTax","并入租金后全年个税",after);
+                Row(r,"tax","租金并入工资增加的全年个税",after-before);
+                Row(r,"net","全年租金到手",v["rent"]*12-(after-before));
+                Row(r,"burden","租金增量税负率",v["rent"]>0?(after-before)/(v["rent"]*12)*100:0,"增加的年个税 ÷ 全年租金",true);
+            } else r.conclusion=QStringLiteral("原版要求外部车主先补签租车协议，再按租赁所得测算。");
+        } else {
         double gross=v["rent"]*v["months"], taxable=0,expense=0,vat=0,surcharge=0,ignored=0;
         GetLWBC_yjse(gross,int(v["region"]),taxable,expense,vat,surcharge,ignored);
         double stamp=(gross-vat)*0.001/2;
@@ -422,6 +485,7 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         Row(r,"gross","每期含税租金",gross); Row(r,"vat","增值税",vat); Row(r,"surcharge","附加税",surcharge);
         Row(r,"stamp","印花税（原版）",stamp); Row(r,"incomeTax","财产租赁个税",income);
         Row(r,"tax","税费合计",vat+surcharge+stamp+income); Row(r,"net","每期到手租金",gross-vat-surcharge-stamp-income);
+        }
     } else if (id=="property-rental") {
         double rent=v["rent"], months=v["months"], gross=rent*months;
         // These were double members on the original dialog. Preserve their
@@ -511,6 +575,10 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
             Row(r,"credit","可抵进项税额（原版）",vat); Row(r,"surchargeReduction","附加税影响测算",surcharge);
             Row(r,"basis","购车计税基础",basis); Row(r,"deduction","本次所得税扣除基数",deduction);
             Row(r,"incomeReduction","所得税影响测算",income);
+            Row(r,"annualVehicleCosts","全年养车报销费用",v["annualVehicleCosts"],"费用入账金额，本身不等于节省的税额");
+            Row(r,"totalTaxReduction","原三项抵税影响合计",vat+surcharge+income);
+            Row(r,"legacyCombinedBenefit","原版整体抵汇总（含报销费用）",vat+surcharge+income+v["annualVehicleCosts"],"保留原版相加方式；该值混合抵税测算与费用报销，不是税额合计");
+            if(gross>0) Row(r,"legacyDiscount","原版剩余支出比例（%）",(gross-vat-surcharge-income-v["annualVehicleCosts"])/gross*100,"原版折扣表达对应的比例",true);
             r.conclusion=basis>5000000 ? QStringLiteral("按年折旧口径，所得税影响为每年测算值") : QStringLiteral("原版采用一次性税前扣除口径");
         } else {
             bool general=v["general"]==1;
@@ -596,10 +664,16 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         Row(r,"profit","倒算利润",profit); Row(r,"costExcludingVat","不含税成本",cost);
         Row(r,"cost","含税成本",cost+credit); Row(r,"net","合同扣款后余款",v["gross"]-deduction);
         Row(r,"difference","余款与含税成本差额",v["gross"]-deduction-cost-credit);
+        if(v["gross"]>0) {
+            Row(r,"feeRatio","合计扣款占合同含税价（%）",deduction/v["gross"]*100,"合计扣款 ÷ 合同含税金额",true);
+            Row(r,"creditRatio","进项税占合同含税价（%）",credit/v["gross"]*100,"进项税 ÷ 合同含税金额",true);
+            Row(r,"costRatio","含税成本占合同含税价（%）",(cost+credit)/v["gross"]*100,"含税成本 ÷ 合同含税金额",true);
+        }
     } else return Error(r,"", "此场景尚未接入计算。");
     for(const SmartTaxRow& row : r.rows)
         if(!std::isfinite(row.value)) return Error(r,"", "计算结果超出数值范围，请检查输入。");
     r.ok=true;
+    SmartTaxRestoration::AddDetails(id,v,r);
     if(r.conclusion.isEmpty()) r.conclusion=QStringLiteral("计算完成");
     return r;
 }

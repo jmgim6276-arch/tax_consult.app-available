@@ -391,7 +391,7 @@ QLabel#smartTaxSectionTitle { font-size: 18px; font-weight: 700; color: #17212B;
 QLabel#smartTaxFieldLabel { font-size: 13px; color: #3D4854; }
 QLabel#smartTaxMuted, QLabel#smartTaxStatus { font-size: 12px; color: #596572; }
 QLabel#smartTaxBasis { font-size: 13px; color: #596572; padding: 14px; background: #F7F9FC; border-radius: 6px; }
-QWidget#smartTaxWorkspace QLineEdit, QWidget#smartTaxWorkspace QComboBox {
+QWidget#smartTaxWorkspace QLineEdit, QWidget#smartTaxWorkspace QComboBox, QWidget#smartTaxWorkspace QDateEdit {
     min-height: 34px; padding: 0 9px; background: #FFFFFF;
     border: 1px solid #BFC9D5; border-radius: 5px; color: #24313E; font-size: 13px;
 }
@@ -400,6 +400,7 @@ QWidget#smartTaxWorkspace QLineEdit:focus, QWidget#smartTaxWorkspace QComboBox:f
 }
 QTextBrowser#smartTaxResult { background: #FFFFFF; color: #24313E; border: none; }
 QPushButton#smartTaxReset, QPushButton#smartTaxCopy, QPushButton#smartTaxExport,
+QPushButton#smartTaxSourceHelp, QPushButton#smartTaxImport, QPushButton#smartTaxTemplate, QPushButton#smartTaxAddRecord, QPushButton#smartTaxRemoveRecord,
 QPushButton#smartTaxOpenReport, QPushButton#smartTaxAddShareholder, QPushButton#smartTaxRemoveShareholder {
     min-height: 30px; padding: 3px 10px; color: #185FAF;
     background: #FFFFFF; border: 1px solid #8EB6E5; border-radius: 5px; font-size: 13px;
@@ -410,5 +411,5 @@ QPushButton#smartTaxReset:focus, QPushButton#smartTaxCopy:focus, QPushButton#sma
 QPushButton#smartTaxOpenReport:focus, QPushButton#smartTaxAddShareholder:focus, QPushButton#smartTaxRemoveShareholder:focus { border: 2px solid #4C8DD9; padding: 2px 9px; }
 QPushButton#smartTaxCopy:disabled, QPushButton#smartTaxExport:disabled, QPushButton#smartTaxOpenReport:disabled { color: #65717F; background: #EEF1F5; border-color: #D6DCE3; }
 QScrollArea#smartTaxInputScroll, QScrollArea#smartTaxInputScroll > QWidget > QWidget { background: #FFFFFF; }
-QTableWidget#smartTaxShareholders { background: #FFFFFF; border: 1px solid #BFC9D5; gridline-color: #D6DCE3; }
+QTableWidget#smartTaxShareholders, QTableWidget#smartTaxRecords { background: #FFFFFF; border: 1px solid #BFC9D5; gridline-color: #D6DCE3; }
 QTableWidget#smartTaxShareholders QHeaderView::section { background: #F3F6FA; padding: 5px 2px; border: 0; color: #24313E; }
