@@ -17,4 +17,4 @@ The full local characterization additionally exercised **48** combinations: 2 fi
 
 `export-chart-schema.py` reproduces the option defaults and keyword paths with pyecharts 2.0.8 installed in a separate development environment. Its synthetic x/1 defaults are embedded as `app/historical-chart-schema.json`; no Python package or interpreter is required by the product.
 
-The oracle proves preservation of the covered source behavior, not independent accounting correctness or equivalence of the still-pending tax/PPT renderers. Historical quirks and stage boundaries are recorded in `docs/original-financial-html-20260907.md`.
+The oracle proves preservation of the covered financial source behavior, not independent accounting correctness. Tax HTML and Smart Tax reports have separate oracles; original PPT restoration remains pending. Current format boundaries are recorded in [report parity](../../docs/report-parity.md), and historical financial quirks in `docs/original-financial-html-20260907.md`.

@@ -16,7 +16,7 @@
     -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
 ```
 
-输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。该版本不调用真实解析器，文件分析请求会明确返回不可用；2026-09-08 新增的智能算税模块可独立计算，不需要解析器或私人源码压缩包。其 26 个已接入场景和归档中未迁移部分见[智能算税接入记录](smart-tax-integration.md)。
+输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。该版本不调用真实解析器，文件分析请求会明确返回不可用；智能算税的 28 个入口可独立运行，包括 26 个数值测算和股权设计、手工余额注销清账报告，不需要解析器或私人源码压缩包。接入范围见[智能算税接入记录](smart-tax-integration.md)，2026-09-08 已验收的业务包与启动入口见[两专题验收记录](smart-tax-equity-closure-20260908.md#本地交付与验收)。
 
 ## 构建财务业务版
 

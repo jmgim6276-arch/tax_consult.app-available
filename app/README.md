@@ -21,11 +21,11 @@
 
 `LegacyFinancialAnalysisEngine` 将归档中恢复的 `CWTJ_ZB` 约束在结构化 `CWZT_RESULT` 边界内；`SWTJ_ZB` 继续产出 `SWFX_RESULT`。`NativeReportRenderer` 输出财务/税务各一份 HTML 和 PPTX。财务 HTML 通过 `HistoricalFinancialRenderer` 恢复原版模板与 ECharts 图表；税务 HTML 通过 `HistoricalTaxRenderer` 恢复原版模板、ECharts 与 Chart.js 图表。两类 PPTX 仍从 `AnalysisReportComposer` 获取通用内容。生产报告链不执行 Python，也不加载 pyecharts 包。
 
-HTML 的脚本、字体和样式使用随报告保存的本地 `assets`，移动报告时须一起保留。财务 HTML 保留原版随机选择和各主题展示差异；阶段 1 的对照证据与原版疑点见[阶段 1 记录](../docs/original-financial-html-20260907.md)。税务 HTML 于 2026-09-08 通过用户验收；240 组对照及当前本地交付入口见[阶段 2 记录](../docs/original-tax-html-20260907.md)；原版 PPT 和严格跨格式内容一致性继续按[恢复计划](../docs/original-report-restoration-plan.md)验收。
+财务、税务 HTML 的脚本、字体和样式使用随报告保存的本地 `assets`，移动报告时须一起保留；智能算税的专题 HTML 则内嵌资源，可单文件保存。财务 HTML 保留原版随机选择和各主题展示差异；阶段 1 的对照证据与原版疑点见[阶段 1 记录](../docs/original-financial-html-20260907.md)。税务 HTML 于 2026-09-08 通过用户验收；240 组对照及阶段交付入口见[阶段 2 记录](../docs/original-tax-html-20260907.md)；原版 PPT 和严格跨格式内容一致性继续按[恢复计划](../docs/original-report-restoration-plan.md)验收。
 
 ## 构建
 
-“智能算税”使用 `SmartTaxWorkspace` 和 `SmartTaxEngine`，通过 `AnalysisModuleDefinition::SmartTax` 注册，不进入文件上传流程。它以不可变请求在有界工作线程计算，提供元/万元输入、明细、复制与 UTF-8 HTML 测算单；输入或场景变化会使旧结果失效。当前接入 26 个场景，完整清单、原版边界行为和未迁移功能见[智能算税接入记录](../docs/smart-tax-integration.md)。这不是整个 88 文件归档的全量功能恢复。
+“智能算税”使用 `SmartTaxWorkspace` 和 `SmartTaxEngine`，通过 `AnalysisModuleDefinition::SmartTax` 注册，不进入文件上传流程。它以不可变请求在有界工作线程计算，提供元/万元输入、明细、复制与 UTF-8 HTML 输出；输入或场景变化会使旧结果失效。当前接入 28 个入口（26 个数值测算和两个完整报告专题），完整清单、原版边界行为和未迁移功能见[智能算税接入记录](../docs/smart-tax-integration.md)。2026-09-08 用户验收通过的交付版本与启动入口见[验收记录](../docs/smart-tax-equity-closure-20260908.md#本地交付与验收)。这不是整个 88 文件归档的全量功能恢复。
 
 计算与界面回归：`tests/run-smart-tax-test.ps1 -QtRoot <Qt kit> -MingwRoot <MinGW kit>`。常规测试使用仓库内固定的合成基准，不依赖私人 ZIP 或 Python；重新生成原版基准才需要开发用 Python 和原归档。
 

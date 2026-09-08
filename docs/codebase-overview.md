@@ -2,7 +2,7 @@
 
 ## Scope
 
-This repository is a recovered C++/Qt product slice, not yet a customer-ready application. The Qt desktop shell, Excel/text-PDF financial-statement paths, and purchase/sales Excel invoice path are buildable together. Account services, full report equivalence, installer packaging, and clean-Windows validation remain separate work.
+This repository is a recovered C++/Qt product slice, not yet a customer-ready application. The Qt desktop shell, Excel/text-PDF financial-statement paths, purchase/sales Excel invoice path, and independent Smart Tax workflow are buildable together. Account services, full report equivalence, installer packaging, and clean-Windows validation remain separate work.
 
 ## Active financial flow
 
@@ -17,7 +17,7 @@ This repository is a recovered C++/Qt product slice, not yet a customer-ready ap
 
 The invoice flow intentionally has a narrower model: `InvoiceImportController` consumes one purchase and one sales XLS/XLSX, normalizes tax-platform headers and identities, summarizes invoices/counterparties/products/risks, and hands the result to `InvoiceReportRenderer`. It does not reuse the missing Python-based legacy workbook mutator.
 
-The default build uses `UnavailableBusinessAnalysisAdapter`, so a UI-only artifact cannot fake a successful report.
+The default build uses `UnavailableBusinessAnalysisAdapter` for file analysis, which returns an explicit unavailable result. Smart Tax calculations and reports run independently in that build.
 
 The independent Smart Tax workflow is also registered in the default build. `SmartTaxWorkspace` owns scenario input, immutable request dispatch, stale-result rejection, and local HTML calculation slips. `SmartTaxEngine` exposes scenario metadata and structured results; `historicaltaxcalculations.*` isolates the recovered numerical functions from legacy dialogs, accounts, and global preferences. The current 28 scenarios and the archive's remaining migration work are recorded in [smart-tax-integration.md](smart-tax-integration.md). Two newly supplied report cores are connected through `SmartTaxReports`: one-level equity design and manual-balance closure analysis, with self-contained offline HTML. The common report dependencies are declared in `app/smarttaxreports.pri` for both build variants. This adds executable calculations and reports, not full recovery of all archived dialogs.
 
@@ -26,6 +26,8 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | Path | Role |
 | --- | --- |
 | `app/` | Qt entry point, module catalog, workflows, Adapter/controller boundary, native report renderer |
+| `app/smarttaxworkspace.*`, `app/smarttaxengine.*`, `app/historicaltaxcalculations.*` | Scenario inputs, immutable calculation requests, validation and recovered numerical functions |
+| `app/smarttaxreports.*`, `app/historicalequitysource.*`, `app/historicalclosuresource.*`, `app/historicalsmarttaxsupport.*` | Equity/closure report validation, supplied original templates and narrow formatting helpers; shared dependencies in `smarttaxreports.pri` |
 | `app/financialworkbook.*` | Vendor-neutral workbook model and reader Interface |
 | `app/calamineprocessworkbookreader.*` | QProcess Adapter for the isolated parser worker |
 | `excel-parser/` | Rust/Calamine XLS/XLSX worker and resource-limit preflight |
