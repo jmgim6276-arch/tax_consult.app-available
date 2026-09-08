@@ -2,6 +2,7 @@
 
 #include "analysisworkspace.h"
 #include "modulecatalog.h"
+#include "smarttaxworkspace.h"
 
 #include <QAbstractItemView>
 #include <QFrame>
@@ -42,7 +43,7 @@ MainWindow::MainWindow(QWidget* parent)
 
     QLabel* productLabel = new QLabel(QStringLiteral("财税分析工具"), sidebar);
     productLabel->setObjectName("productName");
-    QLabel* productDescription = new QLabel(QStringLiteral("风险与分析报告"), sidebar);
+    QLabel* productDescription = new QLabel(QStringLiteral("风险分析与智能算税"), sidebar);
     productDescription->setObjectName("productDescription");
 
     m_moduleList = new QListWidget(sidebar);
@@ -58,7 +59,7 @@ MainWindow::MainWindow(QWidget* parent)
     sidebarDivider->setFrameShape(QFrame::HLine);
 
     QLabel* usageHint = new QLabel(
-        QStringLiteral("选择分析模块后上传文件。报告结论需结合专业判断复核。"),
+        QStringLiteral("选择模块开始分析或测算。结果需结合实际业务与专业判断复核。"),
         sidebar);
     usageHint->setObjectName("sidebarHint");
     usageHint->setWordWrap(true);
@@ -91,7 +92,7 @@ MainWindow::MainWindow(QWidget* parent)
 
 void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
 {
-    if (definition.id.isEmpty() || definition.title.isEmpty() || m_workspaces.contains(definition.id))
+    if (definition.id.isEmpty() || definition.title.isEmpty() || m_workspacePages.contains(definition.id))
         return;
 
     QScrollArea* scrollArea = new QScrollArea(m_workspaceStack);
@@ -100,9 +101,17 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scrollArea->setWidgetResizable(true);
 
-    AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
-    scrollArea->setWidget(workspace);
-    m_workspaces.insert(definition.id, workspace);
+    if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
+        scrollArea->setWidget(new SmartTaxWorkspace(scrollArea));
+    } else {
+        AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
+        scrollArea->setWidget(workspace);
+        m_workspaces.insert(definition.id, workspace);
+        connect(workspace, &AnalysisWorkspace::ValidationRequested,
+                this, &MainWindow::ValidationRequested);
+        connect(workspace, &AnalysisWorkspace::GenerationRequested,
+                this, &MainWindow::GenerationRequested);
+    }
     m_workspacePages.insert(definition.id, scrollArea);
     m_workspaceStack->addWidget(scrollArea);
 
@@ -115,10 +124,6 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
             ? QStyle::SP_FileDialogDetailedView
             : QStyle::SP_FileDialogListView));
 
-    connect(workspace, &AnalysisWorkspace::ValidationRequested,
-            this, &MainWindow::ValidationRequested);
-    connect(workspace, &AnalysisWorkspace::GenerationRequested,
-            this, &MainWindow::GenerationRequested);
 }
 
 void MainWindow::ShowPreviewReadyState()

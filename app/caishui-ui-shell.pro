@@ -14,6 +14,9 @@ SOURCES += \
     businessanalysisadapter.cpp \
     businessanalysiscontroller.cpp \
     modulecatalog.cpp \
+    smarttaxengine.cpp \
+    historicaltaxcalculations.cpp \
+    smarttaxworkspace.cpp \
     analysisworkspace.cpp \
     fileslotwidget.cpp \
     stepindicator.cpp
@@ -26,6 +29,9 @@ HEADERS += \
     businessanalysiscontroller.h \
     moduledefinition.h \
     modulecatalog.h \
+    smarttaxengine.h \
+    historicaltaxcalculations.h \
+    smarttaxworkspace.h \
     analysisworkspace.h \
     fileslotwidget.h \
     stepindicator.h

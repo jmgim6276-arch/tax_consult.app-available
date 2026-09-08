@@ -1,6 +1,6 @@
 # Qt 桌面应用
 
-此目录提供 Qt Widgets 主窗口、分析模块工作区和业务适配层。默认构建是安全 UI 壳；启用 `business_engine` 后，财务报表模块调用仓库中的真实解析、风险规则和报告生成代码。不可用的模块会返回明确错误，不生成模拟报告。
+此目录提供 Qt Widgets 主窗口、文件分析工作区、智能算税工作区和业务适配层。默认构建包含可独立运行的智能算税，文件分析返回明确不可用状态；启用 `business_engine` 后接入真实文件解析、风险规则和报告生成代码。不生成模拟报告。
 
 ## 模块与线程边界
 
@@ -13,7 +13,7 @@
 
 每轮分析还必须选择行业、纳税人类型、企业规模和地区。四项参数作为不可变快照随验证与生成请求一起进入 Adapter；文件或参数变化都会使旧请求失效。参数区默认展开，填写完整后可折叠查看摘要；完成一份报告后，首次修改文件会清空全部旧参数，首次修改参数则只保留本次明确改动、清空其余未重新确认项。
 
-`BusinessAnalysisAdapter` 是新增业务模块的统一边界。`LegacyBusinessAnalysisAdapter` 通过 `BusinessWorkbookReader` 分派财务输入：XLS/XLSX 调用独立 Calamine worker，文本型 PDF 调用独立 PDFium worker；两者恢复为同一种 `FinancialWorkbook`。进销项模块通过 `InvoiceImportController` 读取一份进项和一份销项 XLS/XLSX，再由 `InvoiceReportRenderer` 生成独立报告。扫描件 PDF、缺失文件及不支持的扩展名会显式失败。
+`BusinessAnalysisAdapter` 是文件分析模块的边界。`LegacyBusinessAnalysisAdapter` 通过 `BusinessWorkbookReader` 分派财务输入：XLS/XLSX 调用独立 Calamine worker，文本型 PDF 调用独立 PDFium worker；两者恢复为同一种 `FinancialWorkbook`。进销项模块通过 `InvoiceImportController` 读取一份进项和一份销项 XLS/XLSX，再由 `InvoiceReportRenderer` 生成独立报告。扫描件 PDF、缺失文件及不支持的扩展名会显式失败。
 
 财务模块在“生成报告”旁提供独立的“财务 HTML 主题”和“税务 HTML 主题”，各有活泼、暗黑、正式、复古、简洁、随机六种选择。外观偏好跨启动保存，并随本轮请求形成快照；切换主题使旧校验失效，但不清空四项业务参数，生成期间不可切换。两种主题分别控制对应 HTML，不控制 PPTX 的外观。
 
@@ -22,6 +22,10 @@
 HTML 的脚本、字体和样式使用随报告保存的本地 `assets`，移动报告时须一起保留。财务 HTML 保留原版随机选择和各主题展示差异；阶段 1 的对照证据与原版疑点见[阶段 1 记录](../docs/original-financial-html-20260907.md)。税务 HTML 于 2026-09-08 通过用户验收；240 组对照及当前本地交付入口见[阶段 2 记录](../docs/original-tax-html-20260907.md)；原版 PPT 和严格跨格式内容一致性继续按[恢复计划](../docs/original-report-restoration-plan.md)验收。
 
 ## 构建
+
+“智能算税”使用 `SmartTaxWorkspace` 和 `SmartTaxEngine`，通过 `AnalysisModuleDefinition::SmartTax` 注册，不进入文件上传流程。它以不可变请求在有界工作线程计算，提供元/万元输入、明细、复制与 UTF-8 HTML 测算单；输入或场景变化会使旧结果失效。当前接入 26 个场景，完整清单、原版边界行为和未迁移功能见[智能算税接入记录](../docs/smart-tax-integration.md)。这不是整个 88 文件归档的全量功能恢复。
+
+计算与界面回归：`tests/run-smart-tax-test.ps1 -QtRoot <Qt kit> -MingwRoot <MinGW kit>`。常规测试使用仓库内固定的合成基准，不依赖私人 ZIP 或 Python；重新生成原版基准才需要开发用 Python 和原归档。
 
 以下命令均从仓库根目录运行。安全 UI 壳：
 

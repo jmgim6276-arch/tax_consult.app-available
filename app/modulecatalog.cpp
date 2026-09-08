@@ -42,5 +42,12 @@ QList<AnalysisModuleDefinition> ModuleCatalog::DefaultModules()
         QStringLiteral("分别上传进项发票和销项发票，校验后生成发票分析报告"),
         invoiceFiles));
 
+    modules.append(AnalysisModuleDefinition(
+        "smart-tax",
+        QStringLiteral("智能算税"),
+        QStringLiteral("按业务场景计算税费，查看明细与计税口径"),
+        QList<FileRequirement>(),
+        AnalysisModuleDefinition::SmartTax));
+
     return modules;
 }

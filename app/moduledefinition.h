@@ -34,23 +34,28 @@ struct FileRequirement
 
 struct AnalysisModuleDefinition
 {
+    enum Workflow { FileAnalysis, SmartTax };
     QString id;
     QString title;
     QString description;
     QList<FileRequirement> files;
+    Workflow workflow;
 
     AnalysisModuleDefinition()
+        : workflow(FileAnalysis)
     {
     }
 
     AnalysisModuleDefinition(const QString& moduleId,
                              const QString& moduleTitle,
                              const QString& moduleDescription,
-                             const QList<FileRequirement>& fileRequirements)
+                             const QList<FileRequirement>& fileRequirements,
+                             Workflow moduleWorkflow = FileAnalysis)
         : id(moduleId),
           title(moduleTitle),
           description(moduleDescription),
-          files(fileRequirements)
+          files(fileRequirements),
+          workflow(moduleWorkflow)
     {
     }
 };

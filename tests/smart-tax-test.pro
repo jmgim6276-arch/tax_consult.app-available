@@ -1,0 +1,25 @@
+QT += core gui widgets testlib
+TEMPLATE = app
+TARGET = smart-tax-test
+CONFIG += console c++11
+CONFIG -= app_bundle
+INCLUDEPATH += ../app
+SOURCES += smart-tax-test.cpp \
+    ../app/historicaltaxcalculations.cpp \
+    ../app/smarttaxengine.cpp \
+    ../app/smarttaxworkspace.cpp \
+    ../app/mainwindow.cpp \
+    ../app/modulecatalog.cpp \
+    ../app/analysisparameters.cpp \
+    ../app/analysisparameterswidget.cpp \
+    ../app/analysisworkspace.cpp \
+    ../app/fileslotwidget.cpp \
+    ../app/stepindicator.cpp
+HEADERS += ../app/smarttaxworkspace.h \
+    ../app/mainwindow.h \
+    ../app/analysisparameterswidget.h \
+    ../app/analysisworkspace.h \
+    ../app/fileslotwidget.h \
+    ../app/stepindicator.h
+RESOURCES += ../app/resources.qrc
+win32-g++ { QMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8 }

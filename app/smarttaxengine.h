@@ -1,0 +1,58 @@
+#ifndef SMARTTAXENGINE_H
+#define SMARTTAXENGINE_H
+
+#include <QList>
+#include <QMap>
+#include <QStringList>
+
+struct SmartTaxField
+{
+    enum Kind { Money, Number, Choice };
+    QString id, label, hint;
+    Kind kind;
+    double minimum, maximum, defaultValue;
+    bool hasDefault;
+    QStringList options;
+    QList<double> optionValues;
+};
+
+struct SmartTaxScenario
+{
+    QString id, category, title, description, basis, source;
+    QList<SmartTaxField> fields;
+};
+
+struct SmartTaxRequest
+{
+    QString scenarioId;
+    // Monetary fields are in the selected unit. Rates are percentage points.
+    enum Unit { Yuan, TenThousandYuan };
+    Unit unit = Yuan;
+    QMap<QString, double> values;
+};
+
+struct SmartTaxRow
+{
+    QString id, label, explanation;
+    double value;
+    bool percent = false;
+};
+
+struct SmartTaxResult
+{
+    bool ok = false;
+    QString error, errorField, title, conclusion, basis, source;
+    QStringList notes;
+    QList<SmartTaxRow> rows;
+    // Immutable, normalized inputs make a saved result independently reviewable.
+    QMap<QString, double> inputsInYuan;
+};
+
+class SmartTaxEngine
+{
+public:
+    static QList<SmartTaxScenario> Scenarios();
+    static SmartTaxResult Calculate(const SmartTaxRequest& request);
+};
+
+#endif
