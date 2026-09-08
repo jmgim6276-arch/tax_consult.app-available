@@ -16,7 +16,11 @@ public:
                                     QString& errorMessage,
                                     const QString& outputRoot = QString(),
                                     ENUM_CWTJ_HY industry = ehy_QT,
-                                    ENUM_Report_Theme financialHtmlTheme = etheme_random);
+                                    ENUM_Report_Theme financialHtmlTheme = etheme_random,
+                                    ENUM_Report_Theme taxHtmlTheme = etheme_random,
+                                    ENUM_CWBB_QYLX taxpayerType = eqylx_xgm,
+                                    ENUM_CWBB_QYSX enterpriseSize = eqysx_xwqy,
+                                    ENUM_CWBB_DQ region = edq_sq);
 };
 
 #endif // NATIVEREPORTRENDERER_H

@@ -37,4 +37,17 @@
 <file alias="themes/westeros.js">report-assets/themes/westeros.js</file>
 <file alias="themes/wonderland.js">report-assets/themes/wonderland.js</file>
 <file alias="provenance.json">report-assets/provenance.json</file>
+<file alias="chart.umd.js">report-assets/chart.umd.js</file>
+<file alias="licenses/chart.js.txt">report-assets/licenses/chart.js.txt</file>
+<file alias="chartjs-plugin-datalabels.min.js">report-assets/chartjs-plugin-datalabels.min.js</file>
+<file alias="licenses/chartjs-plugin-datalabels.txt">report-assets/licenses/chartjs-plugin-datalabels.txt</file>
+<file alias="fontawesome4/css/font-awesome.min.css">report-assets/fontawesome4/css/font-awesome.min.css</file>
+<file alias="fontawesome4/fonts/fontawesome-webfont.eot">report-assets/fontawesome4/fonts/fontawesome-webfont.eot</file>
+<file alias="fontawesome4/fonts/fontawesome-webfont.svg">report-assets/fontawesome4/fonts/fontawesome-webfont.svg</file>
+<file alias="fontawesome4/fonts/fontawesome-webfont.ttf">report-assets/fontawesome4/fonts/fontawesome-webfont.ttf</file>
+<file alias="fontawesome4/fonts/fontawesome-webfont.woff">report-assets/fontawesome4/fonts/fontawesome-webfont.woff</file>
+<file alias="fontawesome4/fonts/fontawesome-webfont.woff2">report-assets/fontawesome4/fonts/fontawesome-webfont.woff2</file>
+<file alias="fontawesome4/fonts/FontAwesome.otf">report-assets/fontawesome4/fonts/FontAwesome.otf</file>
+<file alias="licenses/fontawesome4-README.md">report-assets/licenses/fontawesome4-README.md</file>
+<file alias="licenses/fontawesome4-OFL.txt">report-assets/licenses/fontawesome4-OFL.txt</file>
 </qresource></RCC>

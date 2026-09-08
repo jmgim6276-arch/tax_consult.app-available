@@ -29,6 +29,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
       m_statusDetail(0),
       m_generateButton(0),
       m_htmlThemeCombo(0),
+      m_taxHtmlThemeCombo(0),
       m_statusAnimation(0),
       m_generateAnimation(0),
       m_validationPassed(false),
@@ -149,6 +150,21 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         actionLayout->addWidget(m_htmlThemeCombo);
         connect(m_htmlThemeCombo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
                 this, &AnalysisWorkspace::HandleReportThemeChanged);
+        QLabel* taxThemeLabel = new QLabel(QStringLiteral("税务 HTML 主题"), this);
+        m_taxHtmlThemeCombo = new QComboBox(this);
+        m_taxHtmlThemeCombo->setObjectName("taxHtmlThemeCombo");
+        m_taxHtmlThemeCombo->setAccessibleName(taxThemeLabel->text());
+        taxThemeLabel->setBuddy(m_taxHtmlThemeCombo);
+        for (const AnalysisParameterOption& option : FinancialHtmlThemeOptions())
+            m_taxHtmlThemeCombo->addItem(option.label, option.value);
+        const QString taxSaved = settings.value(QStringLiteral("reports/taxHtmlTheme"), QStringLiteral("random")).toString();
+        const int taxSelected = m_taxHtmlThemeCombo->findData(taxSaved);
+        m_taxHtmlThemeCombo->setCurrentIndex(taxSelected >= 0 ? taxSelected : m_taxHtmlThemeCombo->findData(QStringLiteral("random")));
+        m_taxHtmlThemeCombo->setMinimumWidth(120);
+        actionLayout->addWidget(taxThemeLabel);
+        actionLayout->addWidget(m_taxHtmlThemeCombo);
+        connect(m_taxHtmlThemeCombo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+                this, &AnalysisWorkspace::HandleReportThemeChanged);
     }
     actionLayout->addStretch();
     actionLayout->addWidget(m_generateButton);
@@ -191,6 +207,8 @@ AnalysisParameters AnalysisWorkspace::SelectedParameters() const
     AnalysisParameters parameters = m_parametersWidget->Parameters();
     if (m_htmlThemeCombo)
         parameters.reportAppearance.financialHtmlTheme = m_htmlThemeCombo->currentData().toString();
+    if (m_taxHtmlThemeCombo)
+        parameters.reportAppearance.taxHtmlTheme = m_taxHtmlThemeCombo->currentData().toString();
     return parameters;
 }
 
@@ -199,6 +217,8 @@ void AnalysisWorkspace::HandleReportThemeChanged()
     if (!m_htmlThemeCombo || m_generating) return;
     QSettings settings;
     settings.setValue(QStringLiteral("reports/financialHtmlTheme"), m_htmlThemeCombo->currentData());
+    if (m_taxHtmlThemeCombo)
+        settings.setValue(QStringLiteral("reports/taxHtmlTheme"), m_taxHtmlThemeCombo->currentData());
     // A presentation preference does not start a new company's analysis or
     // clear its four business parameters. The request snapshot still changes.
     InvalidateAnalysisState();
@@ -480,6 +500,7 @@ void AnalysisWorkspace::UpdateWorkflowState()
 void AnalysisWorkspace::RefreshGenerateButton()
 {
     if (m_htmlThemeCombo) m_htmlThemeCombo->setEnabled(!m_generating);
+    if (m_taxHtmlThemeCombo) m_taxHtmlThemeCombo->setEnabled(!m_generating);
     const bool enabled = m_parametersWidget->IsComplete()
         && m_validationPassed
         && !m_generating;

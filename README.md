@@ -7,7 +7,7 @@
 - `app/` 已提供可独立构建的 Qt Widgets 桌面界面、异步业务 Adapter 和模块注册机制。
 - 财务报表的 XLS/XLSX 路径已接入独立 Calamine worker；文本型 PDF 路径已接入隔离的 PDFium worker。两条路径统一进入真实 `ParseCWTJ`、历史 `CWTJ_ZB` 财务规则、`SWTJ_ZB` 税务规则及原生 HTML/PPTX 报告器；扫描件 PDF 会明确提示需要 OCR，首版不内置 OCR。
 - 进销项模块已接入原始发票导入控制器：分别读取税务平台导出的进项和销项 XLS/XLSX，完成字段别名、金额/税额、购销双方身份、发票去重、异常行、主要往来方和商品汇总，再生成原生 HTML/PPTX 报告。
-- 财务 HTML 已恢复原版章节、图形分支和六种主题，并完成本地对照。税务 HTML 和两类 PPTX 仍使用通用输出，原版恢复按阶段继续；详见[阶段 1 交付与验证](docs/original-financial-html-20260907.md)。
+- 财务、税务 HTML 均已恢复各自原版章节、图形分支和六种主题，并完成本地对照；税务阶段 2 已于 2026-09-08 通过用户验收。两类 PPTX 仍使用通用输出，详见[财务阶段 1](docs/original-financial-html-20260907.md)与[税务阶段 2](docs/original-tax-html-20260907.md)。
 - 业务版不再链接或部署 LibXL，也不携带 Python。2026-09-04 已用一份脱敏的单工作簿四表样本、由该样本生成的文本型 PDF 及一组脱敏进销项文件完成真实链路与 PDF 渲染验证；这仍不是 10～20 份客户格式的迁移门槛。
 - 尚缺至少 10 份脱敏金蝶、云账房及旧版 XLS 的会计核准基准，也未完成签名安装器和干净 Windows 验收，因此当前产物不是客户安装包。
 - 登录/四设备账号后台、报告详情页、安装器和自动更新尚未接入。
@@ -27,7 +27,8 @@ CWTJ_ZB 财务规则 + SWTJ_ZB 税务规则
 NativeReportRenderer 组织输出
         ↓
 财务 HTML → HistoricalFinancialRenderer（原版六主题）
-税务 HTML、两类 PPTX → AnalysisReportComposer（通用内容）
+税务 HTML → HistoricalTaxRenderer（原版六主题）
+两类 PPTX → AnalysisReportComposer（通用内容）
 ```
 
 进销项模块使用另一条窄链路：两份税务平台 XLS/XLSX → `InvoiceImportController` → 原生发票 HTML/PPTX 报告。两条链路都由业务线程执行，不阻塞 UI。
@@ -40,14 +41,14 @@ NativeReportRenderer 组织输出
 - `docs/codebase-overview.md`：代码边界、调用链与缺口。
 - `docs/build-windows.md`：UI 壳和财务业务版的构建、验证命令。
 - `docs/report-parity.md`：历史报告等价恢复的已完成范围、证据与剩余门槛。
-- [原版恢复计划](docs/original-report-restoration-plan.md)：财务 HTML 已完成；税务 HTML、原版 PPTX 及缺失模板的后续顺序。
+- [原版恢复计划](docs/original-report-restoration-plan.md)：两类 HTML 已完成本地对照；原版 PPTX 及缺失模板的后续顺序。
 - `docs/secrets-setup.md`：当前无解析器密钥的约束，以及历史 LibXL 密钥处置要求。
 - `AGENTS.md`：开发者与代理工作约定。
 - `app/README.md`：桌面模块与 Adapter 接口。
 
 ## GitHub
 
-- 本阶段源码快照仓库：<https://github.com/jmgim6276-arch/tax_consult.app-available>（私有）。包含当前源码、回归测试、文档和离线资源；原始压缩包、客户报表和构建缓存保留在本机。
+- 本阶段源码快照仓库：<https://github.com/jmgim6276-arch/tax_consult.app-available>（私有）。截至 2026-09-08 远端仍为财务 HTML 阶段 1（`a5acd6f`）；税务 HTML 阶段 2 已在本地验收，远端同步待做。原始压缩包、客户报表和构建缓存保留在本机。
 - 开发历史与现有问题追踪：<https://github.com/jmgim6276-arch/caishui-suiyue/issues>。文档中的历史 Issue 编号指向此仓库，快照提交不代表关闭这些任务或发布客户安装包。
 
 新仓库从当前阶段快照开始，不复制旧 Git 历史；原开发仓库与本地交付程序继续保留。克隆快照后按 [Windows 构建说明](docs/build-windows.md)构建，原始压缩包不是现役构建依赖。
@@ -55,7 +56,7 @@ NativeReportRenderer 组织输出
 ## 下一步
 
 1. 收集并核准至少 10 份脱敏金蝶、云账房和旧版 XLS 样本，完成 Issue #12 的解析门槛。
-2. 按原版恢复计划先完成税务 HTML，再恢复独立 PPT 主题和原模板；继续完成 Issue #13 的会计核准、规则 ID 和跨格式内容验收。
+2. 按恢复计划恢复独立 PPT 主题和原模板；继续完成 Issue #13 的会计核准、规则 ID 和跨格式内容验收。
 3. 按 Issue #14 用更多记账软件导出的文本型 PDF 和税务平台发票文件补齐格式矩阵；仅在真实客户样本证明有需要时再评估 OCR。
 4. 完成登录/四设备账号后台、报告结果页与自动更新机制。
 5. 制作带版本号和代码签名的覆盖安装包，并在无开发工具链的干净 Windows 上验收。

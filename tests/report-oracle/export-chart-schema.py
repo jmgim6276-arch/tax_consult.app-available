@@ -42,7 +42,7 @@ def keyword_paths(cls):
     return paths
 
 schema = {'factories': {}, 'charts': {}}
-for name in ['InitOpts','TitleOpts','LegendOpts','TooltipOpts','ToolboxOpts','LabelOpts','AxisOpts','Axis3DOpts','GridOpts','Grid3DOpts','VisualMapOpts','ItemStyleOpts','LineStyleOpts','AreaStyleOpts','TextStyleOpts','AxisLineOpts','AxisTickOpts','SplitAreaOpts','SplitLineOpts','EffectOpts']:
+for name in ['InitOpts','TitleOpts','LegendOpts','TooltipOpts','ToolboxOpts','LabelOpts','AxisOpts','Axis3DOpts','GridOpts','Grid3DOpts','VisualMapOpts','ItemStyleOpts','LineStyleOpts','AreaStyleOpts','TextStyleOpts','AxisLineOpts','AxisTickOpts','SplitAreaOpts','SplitLineOpts','EffectOpts','MarkAreaOpts','GraphicText','GraphicItem','GraphicTextStyleOpts','GraphicBasicStyleOpts']:
     cls = getattr(opts, name)
     schema['factories'][name] = {'defaults':clean(cls()), 'paths':keyword_paths(cls)}
 

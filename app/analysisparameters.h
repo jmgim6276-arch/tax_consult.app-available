@@ -30,6 +30,7 @@ QList<AnalysisParameterOption> FinancialHtmlThemeOptions();
 struct ReportAppearance
 {
     QString financialHtmlTheme = QStringLiteral("random");
+    QString taxHtmlTheme = QStringLiteral("random");
 };
 
 struct AnalysisParameters

@@ -51,6 +51,9 @@ contains(CONFIG, business_engine) {
         analysisreportcomposer.cpp \
         nativereportrenderer.cpp \
         historicalfinancialrenderer.cpp \
+        historicalhtmlrenderer.cpp \
+        historicaltaxrenderer.cpp \
+        historicaltaxsource.cpp \
         historicalfinancialsource.cpp \
         historicalchartcompiler.cpp \
         nativepresentationwriter.cpp \
@@ -73,6 +76,9 @@ contains(CONFIG, business_engine) {
         analysisreportcomposer.h \
         nativereportrenderer.h \
         historicalfinancialrenderer.h \
+        historicalhtmlrenderer.h \
+        historicaltaxrenderer.h \
+        historicaltaxsource.h \
         historicalfinancialsource.h \
         historicalchartcompiler.h \
         ../analysishelpers.h \

@@ -97,7 +97,8 @@ bool AnalysisParameters::operator==(const AnalysisParameters& other) const
         && taxpayerType == other.taxpayerType
         && enterpriseSize == other.enterpriseSize
         && region == other.region
-        && reportAppearance.financialHtmlTheme == other.reportAppearance.financialHtmlTheme;
+        && reportAppearance.financialHtmlTheme == other.reportAppearance.financialHtmlTheme
+        && reportAppearance.taxHtmlTheme == other.reportAppearance.taxHtmlTheme;
 }
 
 bool AnalysisParameters::operator!=(const AnalysisParameters& other) const

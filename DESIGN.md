@@ -243,7 +243,7 @@ components:
 
 ### Report Appearance
 
-财务模块在底部主动作区显示“财务 HTML 主题”下拉框，复用现有字段、焦点和禁用样式。它属于可保存的外观偏好；四项业务参数仍遵守本轮请求边界。主题选项、请求快照及当前恢复范围以 [app/README.md](app/README.md) 为准。
+财务模块在底部主动作区显示独立的“财务 HTML 主题”和“税务 HTML 主题”下拉框，复用现有字段、焦点和禁用样式。它属于可保存的外观偏好；四项业务参数仍遵守本轮请求边界。主题选项、请求快照及当前恢复范围以 [app/README.md](app/README.md) 为准。
 
 本文件约束桌面操作界面；输出报告的布局、图形和配色按[原版恢复计划](docs/original-report-restoration-plan.md)处理。
 

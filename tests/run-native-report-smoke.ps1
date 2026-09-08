@@ -58,14 +58,26 @@ try {
         'app\nativereportrenderer.cpp', 'app\nativereportrenderer.h',
             'app\nativepresentationwriter.cpp', 'app\nativepresentationwriter.h',
         'app\analysisreportcomposer.cpp', 'app\analysisreportcomposer.h',
+        'app\historicalfinancialrenderer.cpp', 'app\historicalfinancialrenderer.h',
+        'app\historicalfinancialsource.cpp', 'app\historicalfinancialsource.h',
+        'app\historicaltaxrenderer.cpp', 'app\historicaltaxrenderer.h',
+        'app\historicaltaxsource.cpp', 'app\historicaltaxsource.h',
+        'app\historicalhtmlrenderer.cpp', 'app\historicalhtmlrenderer.h',
+        'app\historicalchartcompiler.cpp', 'app\historicalchartcompiler.h',
+        'app\historical-chart-schema.json', 'app\historical-report-resources.qrc',
+        'app\financialworkbook.h',
         'tests\native-report-smoke.cpp', 'tests\native-report-smoke.pro',
-        'cwtjbase.h')) {
+        'analysishelpers.cpp', 'analysishelpers.h', 'parsecwtj.h',
+        'cwtjbase.cpp', 'cwtjbase.h', 'cwtjms.cpp', 'cwtjms.h',
+        'cwtjzb.cpp', 'cwtjzb.h', 'swtjzb.cpp', 'swtjzb.h')) {
         $sourcePath = Join-Path $repoRoot $relativePath
         if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
             throw "Native report smoke input is missing: $relativePath"
         }
         Copy-Item -LiteralPath $sourcePath -Destination (Join-Path $stageRepo $relativePath)
     }
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'app\report-assets') `
+        -Destination (Join-Path $stageRepo 'app') -Recurse
 
     [void](New-Item -ItemType Directory -Path $buildDir)
     $env:Path = "$(Split-Path -Parent $make);$qtBin;$originalToolPath"

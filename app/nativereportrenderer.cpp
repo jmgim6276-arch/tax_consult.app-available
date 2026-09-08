@@ -1,5 +1,6 @@
 #include "nativereportrenderer.h"
 #include "historicalfinancialrenderer.h"
+#include "historicaltaxrenderer.h"
 
 #include "analysisreportcomposer.h"
 #include "nativepresentationwriter.h"
@@ -555,7 +556,11 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
                                                QString& errorMessage,
                                                const QString& outputRoot,
                                                ENUM_CWTJ_HY industry,
-                                               ENUM_Report_Theme financialHtmlTheme)
+                                               ENUM_Report_Theme financialHtmlTheme,
+                                               ENUM_Report_Theme taxHtmlTheme,
+                                               ENUM_CWBB_QYLX taxpayerType,
+                                               ENUM_CWBB_QYSX enterpriseSize,
+                                               ENUM_CWBB_DQ region)
 {
     QString documents = outputRoot;
     if (documents.isEmpty())
@@ -587,7 +592,8 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
             report, financialResult, result, contextSummary);
     const QString financialPptxContent = BuildFinancialHtml(document);
     QString financialHtml;
-    const QString taxHtml = BuildTaxHtml(document);
+    const QString taxPptxContent = BuildTaxHtml(document);
+    QString taxHtml;
 
     const QString financialHtmlPath = root.filePath(QStringLiteral("财务分析报告.html"));
     const QString financialPptxPath = root.filePath(QStringLiteral("财务分析报告.pptx"));
@@ -597,12 +603,14 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
     QMap<QString, PresentationChart> chartData;
     if (!HistoricalFinancialRenderer::Build(report, financialResult, industry,
                 financialHtmlTheme, financialHtml, errorMessage)
+            || !HistoricalTaxRenderer::Build(report, result, industry, taxHtmlTheme,
+                taxpayerType, enterpriseSize, region, taxHtml, errorMessage)
             || !HistoricalFinancialRenderer::WriteAssets(runDirectory, errorMessage)
             || !CreateCharts(document, runDirectory, errorMessage, chartData)
             || !WriteHtml(financialHtmlPath, financialHtml, errorMessage)
             || !WriteHtml(taxHtmlPath, taxHtml, errorMessage)
             || !NativePresentationWriter::Write(financialPptxPath, financialPptxContent, chartData, errorMessage)
-            || !NativePresentationWriter::Write(taxPptxPath, taxHtml, chartData, errorMessage))
+            || !NativePresentationWriter::Write(taxPptxPath, taxPptxContent, chartData, errorMessage))
     {
         QDir failedRun(runDirectory);
         failedRun.removeRecursively();

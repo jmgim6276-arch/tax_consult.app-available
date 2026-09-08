@@ -15,11 +15,11 @@
 
 `BusinessAnalysisAdapter` 是新增业务模块的统一边界。`LegacyBusinessAnalysisAdapter` 通过 `BusinessWorkbookReader` 分派财务输入：XLS/XLSX 调用独立 Calamine worker，文本型 PDF 调用独立 PDFium worker；两者恢复为同一种 `FinancialWorkbook`。进销项模块通过 `InvoiceImportController` 读取一份进项和一份销项 XLS/XLSX，再由 `InvoiceReportRenderer` 生成独立报告。扫描件 PDF、缺失文件及不支持的扩展名会显式失败。
 
-财务模块在“生成报告”旁提供独立的“财务 HTML 主题”：活泼、暗黑、正式、复古、简洁、随机。外观偏好跨启动保存，并随本轮请求形成快照；切换主题使旧校验失效，但不清空四项业务参数，生成期间不可切换。它不控制税务 HTML 或 PPTX 的外观。
+财务模块在“生成报告”旁提供独立的“财务 HTML 主题”和“税务 HTML 主题”，各有活泼、暗黑、正式、复古、简洁、随机六种选择。外观偏好跨启动保存，并随本轮请求形成快照；切换主题使旧校验失效，但不清空四项业务参数，生成期间不可切换。两种主题分别控制对应 HTML，不控制 PPTX 的外观。
 
-`LegacyFinancialAnalysisEngine` 将归档中恢复的 `CWTJ_ZB` 约束在结构化 `CWZT_RESULT` 边界内；`SWTJ_ZB` 继续产出 `SWFX_RESULT`。`NativeReportRenderer` 输出财务/税务各一份 HTML 和 PPTX。财务 HTML 通过 `HistoricalFinancialRenderer` 恢复原版模板与 ECharts 图表；税务 HTML 和两类 PPTX 仍从 `AnalysisReportComposer` 获取通用内容。生产报告链不执行 Python，也不加载 pyecharts 包。
+`LegacyFinancialAnalysisEngine` 将归档中恢复的 `CWTJ_ZB` 约束在结构化 `CWZT_RESULT` 边界内；`SWTJ_ZB` 继续产出 `SWFX_RESULT`。`NativeReportRenderer` 输出财务/税务各一份 HTML 和 PPTX。财务 HTML 通过 `HistoricalFinancialRenderer` 恢复原版模板与 ECharts 图表；税务 HTML 通过 `HistoricalTaxRenderer` 恢复原版模板、ECharts 与 Chart.js 图表。两类 PPTX 仍从 `AnalysisReportComposer` 获取通用内容。生产报告链不执行 Python，也不加载 pyecharts 包。
 
-HTML 的脚本、字体和样式使用随报告保存的本地 `assets`，移动报告时须一起保留。财务 HTML 保留原版随机选择和各主题展示差异；阶段 1 的对照证据、原版疑点及本地候选程序入口见[阶段 1 记录](../docs/original-financial-html-20260907.md)。税务与 PPT 原版恢复、严格跨格式内容一致性继续按[恢复计划](../docs/original-report-restoration-plan.md)验收。
+HTML 的脚本、字体和样式使用随报告保存的本地 `assets`，移动报告时须一起保留。财务 HTML 保留原版随机选择和各主题展示差异；阶段 1 的对照证据与原版疑点见[阶段 1 记录](../docs/original-financial-html-20260907.md)。税务 HTML 于 2026-09-08 通过用户验收；240 组对照及当前本地交付入口见[阶段 2 记录](../docs/original-tax-html-20260907.md)；原版 PPT 和严格跨格式内容一致性继续按[恢复计划](../docs/original-report-restoration-plan.md)验收。
 
 ## 构建
 

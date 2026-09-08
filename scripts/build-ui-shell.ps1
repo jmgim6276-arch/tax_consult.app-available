@@ -358,13 +358,16 @@ if ($Deploy) {
     $deployedExePath = Join-Path $deployDir 'caishui-ui-shell.exe'
     Copy-Item -LiteralPath $exePath -Destination $deployedExePath
     if ($EnableBusinessEngine) {
-        Copy-Item -LiteralPath $resolvedExcelParserPath `
+        # Inputs may come from a previous deployment. Use the copies already
+        # staged beside the built EXE, which survive replacing deployDir.
+        $businessRuntimeDirectory = Split-Path -Parent $exePath
+        Copy-Item -LiteralPath (Join-Path $businessRuntimeDirectory 'excel-parser.exe') `
             -Destination (Join-Path $deployDir 'excel-parser.exe') `
             -Force
-        Copy-Item -LiteralPath $resolvedPdfParserPath `
+        Copy-Item -LiteralPath (Join-Path $businessRuntimeDirectory 'pdf-parser.exe') `
             -Destination (Join-Path $deployDir 'pdf-parser.exe') `
             -Force
-        Copy-Item -LiteralPath $resolvedPdfiumDllPath `
+        Copy-Item -LiteralPath (Join-Path $businessRuntimeDirectory 'pdfium.dll') `
             -Destination (Join-Path $deployDir 'pdfium.dll') `
             -Force
 

@@ -165,7 +165,8 @@ QComboBox#analysisIndustrySelect,
 QComboBox#analysisTaxpayerTypeSelect,
 QComboBox#analysisEnterpriseSizeSelect,
 QComboBox#analysisRegionSelect,
-QComboBox#financialHtmlThemeCombo {
+QComboBox#financialHtmlThemeCombo,
+QComboBox#taxHtmlThemeCombo {
     min-height: 34px;
     padding: 0 10px;
     color: #1F2933;
@@ -179,7 +180,8 @@ QComboBox#analysisIndustrySelect:hover,
 QComboBox#analysisTaxpayerTypeSelect:hover,
 QComboBox#analysisEnterpriseSizeSelect:hover,
 QComboBox#analysisRegionSelect:hover,
-QComboBox#financialHtmlThemeCombo:hover {
+QComboBox#financialHtmlThemeCombo:hover,
+QComboBox#taxHtmlThemeCombo:hover {
     border-color: #C9DEFF;
 }
 
@@ -187,7 +189,8 @@ QComboBox#analysisIndustrySelect:focus,
 QComboBox#analysisTaxpayerTypeSelect:focus,
 QComboBox#analysisEnterpriseSizeSelect:focus,
 QComboBox#analysisRegionSelect:focus,
-QComboBox#financialHtmlThemeCombo:focus {
+QComboBox#financialHtmlThemeCombo:focus,
+QComboBox#taxHtmlThemeCombo:focus {
     border: 2px solid #4C8DD9;
     padding: 0 9px;
 }
@@ -196,7 +199,8 @@ QComboBox#analysisIndustrySelect::drop-down,
 QComboBox#analysisTaxpayerTypeSelect::drop-down,
 QComboBox#analysisEnterpriseSizeSelect::drop-down,
 QComboBox#analysisRegionSelect::drop-down,
-QComboBox#financialHtmlThemeCombo::drop-down {
+QComboBox#financialHtmlThemeCombo::drop-down,
+QComboBox#taxHtmlThemeCombo::drop-down {
     border: none;
     width: 24px;
 }

@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QTextStream>
 
@@ -29,7 +30,7 @@ int main(int argc, char* argv[])
 {
     QApplication application(argc, argv);
     const QStringList arguments = application.arguments();
-    if (arguments.count() != 3 && arguments.count() != 4 && arguments.count() != 8 && arguments.count() != 9)
+    if (arguments.count() != 3 && arguments.count() != 4 && arguments.count() != 8 && arguments.count() != 9 && arguments.count() != 10)
     {
         return Fail(QStringLiteral(
             "expected <workbook-path> <excel-parser-path> "
@@ -161,7 +162,9 @@ int main(int argc, char* argv[])
             renderError,
             outputRootPath,
             industry,
-            arguments.count() == 9 ? static_cast<ENUM_Report_Theme>(arguments[8].toInt()) : etheme_random))
+            arguments.count() >= 9 ? static_cast<ENUM_Report_Theme>(arguments[8].toInt()) : etheme_random,
+            arguments.count() >= 10 ? static_cast<ENUM_Report_Theme>(arguments[9].toInt()) : etheme_random,
+            taxpayerType, enterpriseSize, region))
     {
         return Fail(renderError, 7);
     }
@@ -177,8 +180,12 @@ int main(int argc, char* argv[])
         return Fail(QStringLiteral("financial or tax HTML report is missing"), 8);
     const QString financialHtml = QString::fromUtf8(financialHtmlFile.readAll());
     const QString taxHtml = QString::fromUtf8(taxHtmlFile.readAll());
+    const QRegularExpression scorePattern(QStringLiteral("id=\"overallScore\"[^>]*>(-?\\d+)</span>"));
+    const QRegularExpressionMatch scoreMatch = scorePattern.match(taxHtml);
+    if (!scoreMatch.hasMatch() || scoreMatch.captured(1).toInt() != riskResult.nfs)
+        return Fail(QStringLiteral("tax HTML score differs from the analysis result"), 9);
     if (!financialHtml.contains(QStringLiteral("关键财务指标分析"))
-            || !taxHtml.contains(QStringLiteral("不构成违法、补税或处罚结论"))
+            || !taxHtml.contains(QStringLiteral("税务健康度得分"))
             || !QFileInfo(financialPptxPath).isFile()
             || QFileInfo(financialPptxPath).size() == 0
             || !QFileInfo(taxPptxPath).isFile()

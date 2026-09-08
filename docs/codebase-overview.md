@@ -13,7 +13,7 @@ This repository is a recovered C++/Qt product slice, not yet a customer-ready ap
 5. `ParseCWTJ` reads the vendor-neutral `FinancialWorkbook` interface and produces one `CWBB` model.
 6. `LegacyFinancialAnalysisEngine` runs the recovered `CWTJ_ZB` financial rules, while `SWTJ_ZB::GetZHFXZB` applies tax rules with industry, taxpayer-type, enterprise-size, and region context.
 7. `AnalysisReportComposer` creates a renderer-neutral document from balances, income values, `CWZT_RESULT`, and `SWFX_RESULT`.
-8. `NativeReportRenderer` writes financial/tax HTML and PPTX packages. Financial HTML passes the original data and findings to `HistoricalFinancialRenderer`; tax HTML and both PPTX files still use the earlier generic composer. PDF remains an input format, not the requested report output.
+8. `NativeReportRenderer` writes financial/tax HTML and PPTX packages. Financial HTML passes the original data and findings to `HistoricalFinancialRenderer`; tax HTML uses `HistoricalTaxRenderer` with the same immutable business context. Both PPTX files still use the earlier generic composer. PDF remains an input format, not the requested report output.
 
 The invoice flow intentionally has a narrower model: `InvoiceImportController` consumes one purchase and one sales XLS/XLSX, normalizes tax-platform headers and identities, summarizes invoices/counterparties/products/risks, and hands the result to `InvoiceReportRenderer`. It does not reuse the missing Python-based legacy workbook mutator.
 
@@ -38,9 +38,10 @@ The default build uses `UnavailableBusinessAnalysisAdapter`, so a UI-only artifa
 | `swtjzb.*` | Tax-risk scoring and findings |
 | `app/legacyfinancialanalysisengine.*` | Compatibility boundary that converts `CWTJ_ZB` output to `CWZT_RESULT` |
 | `app/analysisreportcomposer.*` | Renderer-neutral report rows, indicators, and findings |
-| `app/nativereportrenderer.*` | HTML/PPTX package orchestration and generic tax/PPT content |
+| `app/nativereportrenderer.*` | HTML/PPTX package orchestration and generic PPT content |
 | `app/historicalfinancialsource.*` | Archived financial template, chart branches, wording and calculations with an adapted output boundary |
-| `app/historicalfinancialrenderer.*`, `app/historicalchartcompiler.*` | Restricted native conversion of original chart notation into offline ECharts HTML |
+| `app/historicaltaxsource.*`, `app/historicaltaxrenderer.*` | Original tax template, chart branches and score presentation with explicit business context |
+| `app/historicalfinancialrenderer.*`, `app/historicalhtmlrenderer.*`, `app/historicalchartcompiler.*` | Restricted native conversion and shared offline HTML resources; tax pages also retain original Chart.js programs |
 | `app/nativepresentationwriter.*` | Editable native OOXML tables, text and charts; original PPT templates remain pending |
 | `analysishelpers.*` | Minimal date, numeric, and logging helpers for the active financial build |
 | `parsecwtjpdf.*` | Legacy Poppler-based financial PDF parser; retained as evidence, not in the active build |
@@ -60,7 +61,7 @@ Financial HTML stage 1 is active as of 2026-09-07: the original financial genera
 
 The local oracle compared 48 synthetic combinations with identical input, business context, theme and controlled random choices. Archived/adapted chart notation and HTML templates matched; chart options matched actual pyecharts 2.0.8 serialization, with only bounded word-cloud RGB randomness normalized. Nine representative chart fixtures are retained in tests/report-oracle. Six real-sample theme outputs initialized all 11 charts offline without JavaScript errors, and their tax scores remained 72. See [stage 1 evidence and known original quirks](original-financial-html-20260907.md).
 
-This does not certify every accounting rule or full-product equivalence. Tax HTML and both PPTX outputs still use the earlier generic layout and metric presentation. Original tax themes, original PPT templates, and strict HTML/PPTX content parity remain pending. The financial HTML's restored quick-ratio formula also exposes a known difference from the generic tax/PPT table. Do not describe the package as fully restored or its formats as fully equivalent. Follow [the staged restoration plan](original-report-restoration-plan.md).
+This does not certify every accounting rule or full-product equivalence. Tax HTML stage 2 now preserves the original tax layout and six themes. Its 240 synthetic cases cover 1,116 ECharts instances with zero option differences, independent Python f-string/Chart.js browser comparisons, zero/negative values, annual periods and yuan/wan-yuan inputs. The real-workbook six-theme outputs all score 72. See [stage 2 evidence](original-tax-html-20260907.md); the user accepted this scope on 2026-09-08. Both PPTX outputs still use the earlier generic layout, so original PPT templates and strict HTML/PPTX content parity remain pending. The financial HTML's restored quick-ratio formula also exposes a known difference from the generic PPT table. Do not describe the package as fully restored or its formats as fully equivalent. Follow [the staged restoration plan](original-report-restoration-plan.md).
 
 ## Design constraints
 

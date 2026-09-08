@@ -31,6 +31,10 @@ jobs:
         shell: pwsh
         run: ./tests/report-output-path-regression.ps1
 
+      - name: Check pinned offline report resources
+        shell: pwsh
+        run: ./tests/report-assets-regression.ps1
+
       - name: Check business Adapter wiring
         shell: pwsh
         run: ./tests/business-adapter-regression.ps1

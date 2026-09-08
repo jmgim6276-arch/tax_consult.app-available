@@ -169,6 +169,31 @@ int main(int argc, char* argv[])
         return 3;
     const QString financialHtml = QString::fromUtf8(financialHtmlFile.readAll());
     const QString taxHtml = QString::fromUtf8(taxHtmlFile.readAll());
+    // The archived s_nMSType == 1 branch omits the asset and liability detail
+    // tables together, independently of the selected theme. Keep the five
+    // mandatory tables and require a complete optional pair in other branches.
+    const QStringList requiredTableCaptions = QStringList()
+            << QStringLiteral("指标数据说明")
+            << QStringLiteral("所有者权益关键项目变动情况说明")
+            << QStringLiteral("收入项目变动情况说明")
+            << QStringLiteral("成本项目变动情况说明")
+            << QStringLiteral("关键财务指标");
+    for (const QString& caption : requiredTableCaptions)
+    {
+        if (!financialHtml.contains(caption))
+        {
+            QTextStream(stderr) << "Missing financial table: " << caption << endl;
+            return 4;
+        }
+    }
+    const bool hasAssetTable = financialHtml.contains(QStringLiteral("资产类关键项目变动情况说明"));
+    const bool hasLiabilityTable = financialHtml.contains(QStringLiteral("负债类关键项目变动情况说明"));
+    if (hasAssetTable != hasLiabilityTable
+            || CountOccurrences(financialHtml, QStringLiteral("<table")) != (hasAssetTable ? 7 : 5))
+    {
+        QTextStream(stderr) << "Financial tables do not match an archived layout branch." << endl;
+        return 4;
+    }
     if (!financialHtml.contains(QStringLiteral("1、资产负债表分析"))
             || !financialHtml.contains(QStringLiteral("2026年二季度财务分析报告"))
             || !financialHtml.contains(QStringLiteral("1.1、资产端："))
@@ -177,7 +202,6 @@ int main(int argc, char* argv[])
             || !financialHtml.contains(QStringLiteral("2、利润表分析"))
             || !financialHtml.contains(QStringLiteral("3、关键财务指标分析"))
             || !financialHtml.contains(QStringLiteral("4、总结"))
-            || CountOccurrences(financialHtml, QStringLiteral("<table")) < 7
             || CountOccurrences(financialHtml, QStringLiteral("class=\"chart-container\"")) != 11
             || !financialHtml.contains(QStringLiteral("assets/historical/echarts.min.js"))
             || !QFileInfo(outputDirectory + QStringLiteral("/assets/historical/echarts.min.js")).isFile()
@@ -188,9 +212,10 @@ int main(int argc, char* argv[])
             || !taxHtml.contains(QStringLiteral("应交税费税务风险分析"))
             || !taxHtml.contains(QStringLiteral("资产类科目税务风险分析"))
             || !taxHtml.contains(QStringLiteral("企业往来款项税务风险分析"))
-            || !taxHtml.contains(QStringLiteral("不构成违法、补税或处罚结论"))
+            || !taxHtml.contains(QStringLiteral("税务健康度得分"))
             || financialHtml.contains(QStringLiteral("<script src=\"http"))
-            || taxHtml.contains(QStringLiteral("<script"))
+            || taxHtml.contains(QStringLiteral("<script src=\"http"))
+            || !taxHtml.contains(QStringLiteral("assets/historical/chart.umd.js"))
             || !QFileInfo(financialPptxPath).isFile()
             || QFileInfo(financialPptxPath).size() == 0
             || !QFileInfo(taxPptxPath).isFile()

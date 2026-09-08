@@ -109,7 +109,8 @@ QString OptionKey(const QString& key)
         {"pos_top", "top"}, {"pos_bottom", "bottom"},
         {"word_size_range", "sizeRange"}, {"word_gap", "girdSize"},
         {"rotate_step", "rotationStep"}, {"is_symbol_show", "showSymbol"},
-        {"is_smooth", "smooth"}, {"is_clip", "clip"}
+        {"is_smooth", "smooth"}, {"is_clip", "clip"},
+        {"markarea_opts", "markArea"}, {"graphic_opts", "graphic"}
     };
     return aliases.value(key, Camel(key));
 }
@@ -398,6 +399,18 @@ private:
             Map paths = definition.value("paths").toMap();
             for (auto it = kwargs.begin(); it != kwargs.end(); ++it)
             {
+                // These archived graphic factories flatten a supplied options
+                // object; their Python constructors do not use literal paths.
+                if ((type == "GraphicText" && it.key() == "graphic_item")
+                        || (type == "GraphicTextStyleOpts" && it.key() == "graphic_basicstyle_opts"))
+                {
+                    Map merged=result.toMap(), extra=it.value().toMap();
+                    for (auto field=extra.begin(); field!=extra.end(); ++field) merged[field.key()]=field.value();
+                    result=merged;
+                    continue;
+                }
+                if (type == "GraphicText" && it.key() == "graphic_textstyle_opts")
+                { Map merged=result.toMap(); merged["style"]=it.value(); result=merged; continue; }
                 if (!paths.contains(it.key())) Fail(QStringLiteral("unsupported %1 option: %2").arg(type, it.key()));
                 result = SetPath(result, paths.value(it.key()).toList(), it.value());
             }

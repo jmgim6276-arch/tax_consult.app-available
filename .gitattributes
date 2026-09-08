@@ -7,3 +7,9 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+
+# Vendored report resources are hash-pinned to upstream bytes.
+app/report-assets/** -text
+
+# Oracle hashes describe the captured fixture bytes on every platform.
+tests/tax-report-oracle/fixtures/** -text

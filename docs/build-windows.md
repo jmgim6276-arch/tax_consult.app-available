@@ -52,7 +52,7 @@ Pop-Location
 - `CWTJ_ZB` 生成历史财务分析结论，`SWTJ_ZB::GetZHFXZB` 生成税务风险结果；
 - 在“文档\财税分析报告\时间戳”下原子生成财务/税务各一份 UTF-8 HTML 和 PPTX，并保存本地样式、字体与图表资源；发票模块生成独立的发票 HTML/PPTX。
 
-财务 HTML 已接入原版模板、图表分支与六主题入口；税务 HTML 和两类 PPTX 仍使用通用内容。当前范围及适用检查见 [report-parity.md](report-parity.md)，本地候选程序和阶段验证见[阶段 1 记录](original-financial-html-20260907.md)。
+财务和税务 HTML 已分别接入原版模板、图表分支与独立六主题入口；两类 PPTX 仍使用通用内容。当前范围及适用检查见 [report-parity.md](report-parity.md)，各阶段验证与当前交付入口见[财务阶段 1](original-financial-html-20260907.md)和[税务阶段 2](original-tax-html-20260907.md)。
 
 2026-09-04 的干净业务版构建仍有 632 条历史告警：211 条未使用变量、168 条未使用参数、163 条赋值后未使用、76 条未穷举 `switch`、14 条有符号/无符号比较。已优先修完缺少返回值、格式串和条件优先级告警（这三类均为 0）；余项属于后续受测试保护的规则核心清理范围，不能为了降低数字而批量删改业务分支。
 
@@ -97,11 +97,11 @@ Get-ChildItem ./tests/*-regression.ps1 | ForEach-Object { & $_.FullName }
     -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
 ```
 
-该测试实际执行“Calamine → ParseCWTJ → CWTJ_ZB/SWTJ_ZB → 完整原生报告包”，默认输出只写入自动清理的临时目录；传入 `-OutputRoot <目录>` 可保留验收成品。`tests/native-report-smoke.pro` 另行覆盖原版财务章节、本地图表资源、特殊字符转义、免责声明和非空 PPTX。发布候选还需 HTML 离线视觉核对，以及原版 PPTX 的内容与逐页视觉验收。
+该测试实际执行“Calamine → ParseCWTJ → CWTJ_ZB/SWTJ_ZB → 完整原生报告包”，默认输出只写入自动清理的临时目录；传入 `-OutputRoot <目录>` 可保留验收成品。`tests/native-report-smoke.pro` 另行覆盖原版财务/税务章节、财务五张必需表与成对可选明细表、本地图表资源和非空 PPTX。发布候选还需 HTML 离线视觉核对，以及原版 PPTX 的内容与逐页视觉验收。
 
-需要复跑历史配置时，可在指定 `-OutputRoot` 的同时传入 `-Industry`（0～9）、`-TaxpayerType`（0～1）、`-EnterpriseSize`（0～2）和 `-Region`（0～2）。当前本地旧版证据对应 `9/1/0/0`；这些数字只是测试入口，正式 UI 始终显示中文选项。
+需要复跑历史配置时，可在指定 `-OutputRoot` 的同时传入 `-Industry`（0～9）、`-TaxpayerType`（0～1）、`-EnterpriseSize`（0～2）和 `-Region`（0～2）。当前本地旧版证据对应 `9/1/0/0`；这些数字只是测试入口，正式 UI 始终显示中文选项。`-FinancialHtmlTheme` 与 `-TaxHtmlTheme` 可独立指定 0～5（活泼、暗黑、正式、复古、简洁、随机）。
 
-以下脚本保留前阶段通用 PNG 报告基线，仅用于复查相应旧产物，不适用于当前财务 HTML：
+以下脚本保留前阶段通用 PNG 报告基线，仅用于复查相应旧产物，不适用于当前财务或税务 HTML：
 
 ```powershell
 ./tests/report-parity-diff.ps1 `
@@ -120,13 +120,13 @@ Get-ChildItem ./tests/*-regression.ps1 | ForEach-Object { & $_.FullName }
     -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
 ```
 
-该测试覆盖跨企业业务参数隔离，并验证财务 HTML 六主题、偏好保存、生成快照、过期请求拒绝和生成期间禁用。外观偏好可保存，四项业务参数仍须按本轮请求确认。
+该测试覆盖跨企业业务参数隔离，并验证财务/税务 HTML 独立六主题、偏好保存、生成快照、过期请求拒绝和生成期间禁用。外观偏好可保存，四项业务参数仍须按本轮请求确认。
 
 ## 仍未接入或未关闭
 
 - 扫描型财务 PDF 的 OCR；当前产品假设记账软件导出的是文本型 PDF，遇到无文本文件会明确拒绝；
 - 更多记账软件 PDF 版式与税务平台发票导出变体的样本门槛；
-- 税务 HTML、两类原版 PPTX 与跨格式内容的同一输入、同一参数等价验收；
+- 两类原版 PPTX 与跨格式内容的同一输入、同一参数等价验收（税务 HTML 阶段 2 已于 2026-09-08 通过用户验收）；
 - 登录、账号和最多四设备并发后台；
 - 报告详情/编辑、正式图标、版本资源和安装器；
 - 至少 10 份额外脱敏金蝶、云账房和旧版 XLS 的会计核准基准。

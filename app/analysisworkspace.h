@@ -67,6 +67,7 @@ private:
     QLabel* m_statusDetail;
     QPushButton* m_generateButton;
     QComboBox* m_htmlThemeCombo;
+    QComboBox* m_taxHtmlThemeCombo;
     QPropertyAnimation* m_statusAnimation;
     QPropertyAnimation* m_generateAnimation;
     bool m_validationPassed;

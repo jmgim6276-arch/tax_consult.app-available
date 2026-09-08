@@ -70,14 +70,17 @@ int main(int argc, char* argv[])
     QComboBox* region = workspace.findChild<QComboBox*>("analysisRegionSelect");
     QPushButton* generate = workspace.findChild<QPushButton*>("primaryButton");
     QComboBox* theme = workspace.findChild<QComboBox*>("financialHtmlThemeCombo");
+    QComboBox* taxTheme = workspace.findChild<QComboBox*>("taxHtmlThemeCombo");
     QToolButton* parameterToggle = workspace.findChild<QToolButton*>("analysisParametersToggle");
     QWidget* parameterBody = workspace.findChild<QWidget*>("analysisParametersBody");
     QLabel* parameterSummary = workspace.findChild<QLabel*>("analysisParametersSummary");
-    if (!industry || !taxpayer || !size || !region || !generate || !theme
+    if (!industry || !taxpayer || !size || !region || !generate || !theme || !taxTheme
             || !parameterToggle || !parameterBody || !parameterSummary)
         return Fail(QStringLiteral("未找到分析参数或生成按钮"));
     if (theme->count() != 6 || theme->currentData().toString() != QStringLiteral("random"))
         return Fail(QStringLiteral("原版六种主题或默认值错误"));
+    if (taxTheme->count() != 6 || taxTheme->currentData().toString() != QStringLiteral("random"))
+        return Fail(QStringLiteral("税务六种主题或默认值错误"));
 
     parameterToggle->setChecked(false);
     if (!parameterToggle->isChecked() || parameterBody->isHidden())
@@ -168,6 +171,18 @@ int main(int argc, char* argv[])
     if (generate->isEnabled()) return Fail(QStringLiteral("过期主题校验错误启用了生成按钮"));
     workspace.SetValidationResult(validationRequestId, true, QStringLiteral("主题校验通过"));
 
+    const quint64 beforeTaxThemeChange = validationRequestId;
+    const AnalysisParameters beforeTaxTheme = workspace.SelectedParameters();
+    if (!SelectValue(taxTheme, QStringLiteral("official"))
+            || validationRequestId == beforeTaxThemeChange
+            || workspace.SelectedParameters() == beforeTaxTheme
+            || !workspace.SelectedParameters().IsComplete()
+            || validationSnapshot.reportAppearance.taxHtmlTheme != QStringLiteral("official")
+            || validationSnapshot.reportAppearance.financialHtmlTheme != QStringLiteral("dark"))
+        return Fail(QStringLiteral("税务主题未独立更新请求快照"));
+    workspace.SetValidationResult(beforeTaxThemeChange, true, QStringLiteral("过期税务主题校验"));
+    if (generate->isEnabled()) return Fail(QStringLiteral("过期税务主题校验错误启用了生成按钮"));
+    workspace.SetValidationResult(validationRequestId, true, QStringLiteral("税务主题校验通过"));
     generate->click();
     if (generationRequestId == 0)
         return Fail(QStringLiteral("第一轮未发起生成请求"));
@@ -175,6 +190,8 @@ int main(int argc, char* argv[])
         return Fail(QStringLiteral("生成请求未携带已校验的参数快照"));
     if (generationSnapshot.reportAppearance.financialHtmlTheme != QStringLiteral("dark") || theme->isEnabled())
         return Fail(QStringLiteral("生成时主题未冻结在请求快照中"));
+    if (generationSnapshot.reportAppearance.taxHtmlTheme != QStringLiteral("official") || taxTheme->isEnabled())
+        return Fail(QStringLiteral("生成时税务主题未冻结在请求快照中"));
     workspace.SetReportReady(generationRequestId, QStringLiteral("C:/anonymous/report"));
     if (!theme->isEnabled() || !SelectValue(theme, QStringLiteral("retro"))
             || !workspace.SelectedParameters().IsComplete()
@@ -188,6 +205,9 @@ int main(int argc, char* argv[])
     QComboBox* restoredTheme = restored.findChild<QComboBox*>("financialHtmlThemeCombo");
     if (!restoredTheme || restoredTheme->currentData().toString() != QStringLiteral("retro"))
         return Fail(QStringLiteral("新窗口未恢复主题偏好"));
+    QComboBox* restoredTaxTheme = restored.findChild<QComboBox*>("taxHtmlThemeCombo");
+    if (!taxTheme->isEnabled() || !restoredTaxTheme || restoredTaxTheme->currentData().toString() != QStringLiteral("official"))
+        return Fail(QStringLiteral("新窗口未恢复独立税务主题偏好"));
 
     // Reproduce the review finding: the operator edits one parameter before
     // replacing a completed report's file. Unchanged parameters from company A

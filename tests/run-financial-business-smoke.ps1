@@ -14,18 +14,26 @@ param(
     [ValidateRange(0, 2)]
     [int]$EnterpriseSize = 0,
     [ValidateRange(0, 2)]
-    [int]$Region = 0
+    [int]$Region = 0,
+    [ValidateRange(0, 5)]
+    [int]$FinancialHtmlTheme = 5,
+    [ValidateRange(0, 5)]
+    [int]$TaxHtmlTheme = 5
 )
 
 $ErrorActionPreference = 'Stop'
 
 if (-not $OutputRoot -and
-        ($Industry -ne 4 -or $TaxpayerType -ne 0 -or $EnterpriseSize -ne 0 -or $Region -ne 0)) {
+        ($Industry -ne 4 -or $TaxpayerType -ne 0 -or $EnterpriseSize -ne 0 -or $Region -ne 0 -or
+         $FinancialHtmlTheme -ne 5 -or $TaxHtmlTheme -ne 5)) {
     throw 'Custom analysis context requires -OutputRoot so the generated comparison artifact is retained.'
 }
 
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $buildDir = [IO.Path]::GetFullPath((Join-Path $repoRoot 'build\financial-business-smoke'))
+if ($OutputRoot) {
+    $OutputRoot = [IO.Path]::GetFullPath($OutputRoot)
+}
 
 function Resolve-ToolPath {
     param([string]$Name, [string]$PreferredPath)
@@ -175,7 +183,9 @@ try {
                     [string]$Industry,
                     [string]$TaxpayerType,
                     [string]$EnterpriseSize,
-                    [string]$Region)
+                    [string]$Region,
+                    [string]$FinancialHtmlTheme,
+                    [string]$TaxHtmlTheme)
             }
             & $testExe @testArguments
             if ($LASTEXITCODE -ne 0) {

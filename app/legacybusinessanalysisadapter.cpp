@@ -249,6 +249,11 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Generate(
         if (themeOptions[index].value == parameters.reportAppearance.financialHtmlTheme) financialTheme = index;
     if (financialTheme < 0)
         return AnalysisGenerationResult(false, QString(), QStringLiteral("财务 HTML 主题无效，请重新选择"));
+    int taxTheme = -1;
+    for (int index = 0; index < themeOptions.size(); ++index)
+        if (themeOptions[index].value == parameters.reportAppearance.taxHtmlTheme) taxTheme = index;
+    if (taxTheme < 0)
+        return AnalysisGenerationResult(false, QString(), QStringLiteral("税务 HTML 主题无效，请重新选择"));
     if (!NativeReportRenderer::RenderReportPackage(
             m_impl->validatedReport,
             financialResult,
@@ -258,7 +263,9 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Generate(
             renderError,
             QString(),
             m_impl->context.industry,
-            static_cast<ENUM_Report_Theme>(financialTheme)))
+            static_cast<ENUM_Report_Theme>(financialTheme),
+            static_cast<ENUM_Report_Theme>(taxTheme),
+            m_impl->context.taxpayerType, m_impl->context.enterpriseSize, m_impl->context.region))
     {
         return AnalysisGenerationResult(false, QString(), renderError);
     }
