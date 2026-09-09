@@ -5,7 +5,7 @@
 ## 当前状态
 
 - `app/` 已提供可独立构建的 Qt Widgets 桌面界面、异步业务 Adapter 和模块注册机制。
-- 现有三个模块：财务报表分析、进销项发票分析、智能算税。智能算税包含 26 个数值测算和股权设计、企业注销清账两个 HTML 报告入口；2026-09-08 用户确认新版验收通过。[当前交付与验收记录](docs/smart-tax-equity-closure-20260908.md#本地交付与验收)列明启动入口、版本及剩余范围。
+- 现有三个模块：财务报表分析、进销项发票分析、智能算税。智能算税已补至 52 个场景，包含工资批量／多人、采购、减资、互联网劳务和两个原版报告专题。旧 28 场景包于 2026-09-08 通过用户验收，52 场景包仍待验收。[当前交付与续做记录](docs/smart-tax-restoration-20260908.md#本地交付与续做)列明启动入口、版本及剩余范围。
 - 财务报表的 XLS/XLSX 路径已接入独立 Calamine worker；文本型 PDF 路径已接入隔离的 PDFium worker。两条路径统一进入真实 `ParseCWTJ`、历史 `CWTJ_ZB` 财务规则、`SWTJ_ZB` 税务规则及原生 HTML/PPTX 报告器；扫描件 PDF 会明确提示需要 OCR，首版不内置 OCR。
 - 进销项模块已接入原始发票导入控制器：分别读取税务平台导出的进项和销项 XLS/XLSX，完成字段别名、金额/税额、购销双方身份、发票去重、异常行、主要往来方和商品汇总，再生成原生 HTML/PPTX 报告。
 - 财务、税务 HTML 均已恢复各自原版章节、图形分支和六种主题，并完成本地对照；税务阶段 2 已于 2026-09-08 通过用户验收。两类 PPTX 仍使用通用输出，详见[财务阶段 1](docs/original-financial-html-20260907.md)与[税务阶段 2](docs/original-tax-html-20260907.md)。
@@ -34,7 +34,7 @@ NativeReportRenderer 组织输出
 
 进销项模块使用另一条窄链路：两份税务平台 XLS/XLSX → `InvoiceImportController` → 原生发票 HTML/PPTX 报告。两条链路都由业务线程执行，不阻塞 UI。
 
-智能算税直接填写场景参数，经 `SmartTaxEngine` 计算并输出测算单；股权设计和注销清账由 `SmartTaxReports` 生成完整离线 HTML。该模块不经过文件上传流程，注销余额自动导入尚未接入。
+智能算税填写场景参数，经 `SmartTaxEngine` 计算并输出 HTML 测算单及 CSV 表格；工资批量／多人／减资支持 Excel、CSV 行数据导入。股权设计和注销清账由 `SmartTaxReports` 生成完整离线 HTML，注销余额自动导入尚未接入。
 
 业务线程通过 `BusinessAnalysisAdapter` 与 UI 隔离。解析或生成不可用时会明确失败，不用模拟数据伪造成功。
 
@@ -44,7 +44,7 @@ NativeReportRenderer 组织输出
 - `docs/codebase-overview.md`：代码边界、调用链与缺口。
 - `docs/build-windows.md`：UI 壳和财务业务版的构建、验证命令。
 - `docs/report-parity.md`：历史报告等价恢复的已完成范围、证据与剩余门槛。
-- [智能算税接入范围](docs/smart-tax-integration.md)、[股权与注销验收记录](docs/smart-tax-equity-closure-20260908.md)、[缺件与未迁移功能](docs/smart-tax-source-inventory-20260908.md)：28 个现役入口与后续恢复边界。
+- [智能算税当前覆盖与交付](docs/smart-tax-restoration-20260908.md)、[接入约束](docs/smart-tax-integration.md)、[缺件与资料清单](docs/smart-tax-source-inventory-20260908.md)；旧版验收范围保留在[股权与注销阶段记录](docs/smart-tax-equity-closure-20260908.md)。
 - [原版恢复计划](docs/original-report-restoration-plan.md)：两类 HTML 已完成本地对照；原版 PPTX 及缺失模板的后续顺序。
 - `docs/secrets-setup.md`：当前无解析器密钥的约束，以及历史 LibXL 密钥处置要求。
 - `AGENTS.md`：开发者与代理工作约定。
@@ -52,14 +52,14 @@ NativeReportRenderer 组织输出
 
 ## GitHub
 
-- 本阶段源码快照仓库：<https://github.com/jmgim6276-arch/tax_consult.app-available>（私有）。2026-09-08 只读复核远端仍为财务 HTML 阶段 1（`a5acd6f`）；税务 HTML 阶段 2 和 28 入口智能算税已在本地验收，远端同步待做。智能算税交付源码为 `aa557d0`，工作分支为 `add-smart-tax-20260908`。原始压缩包、客户报表和构建缓存保留在本机。
+- 本阶段源码快照仓库：<https://github.com/jmgim6276-arch/tax_consult.app-available>（私有）。2026-09-09 只读复核远端仍为财务 HTML 阶段 1（`a5acd6f`）；税务 HTML 阶段 2、已验收的旧 28 场景包及待验收的 52 场景包均保留在本地，尚未同步远端。交付源码版本与现役工作树统一见[续做记录](docs/smart-tax-restoration-20260908.md#本地交付与续做)。原始压缩包、客户报表和构建缓存保留在本机。
 - 开发历史与现有问题追踪：<https://github.com/jmgim6276-arch/caishui-suiyue/issues>。文档中的历史 Issue 编号指向此仓库，快照提交不代表关闭这些任务或发布客户安装包。
 
 新仓库从当前阶段快照开始，不复制旧 Git 历史；原开发仓库与本地交付程序继续保留。克隆快照后按 [Windows 构建说明](docs/build-windows.md)构建，原始压缩包不是现役构建依赖。
 
 ## 下一步
 
-智能算税的注销余额自动导入、批量工资及其他归档功能继续按[接入范围](docs/smart-tax-integration.md#尚未迁移与外部缺件)推进，关联 Issue #10；已补齐的 `cwtjgq.*`、`cwtjzx.*` 不再列为阻塞项。以下产品发布门槛仍未完成。
+智能算税先验收 52 场景包；注销余额自动导入、合同自动填写及逐月专用源码缺件继续按[当前覆盖与边界](docs/smart-tax-restoration-20260908.md)推进，关联 Issue #10。已接入的批量工资、`cwtjgq.*`、`cwtjzx.*` 不再列为缺失功能。以下产品发布门槛仍未完成。
 
 1. 收集并核准至少 10 份脱敏金蝶、云账房和旧版 XLS 样本，完成 Issue #12 的解析门槛。
 2. 按恢复计划恢复独立 PPT 主题和原模板；继续完成 Issue #13 的会计核准、规则 ID 和跨格式内容验收。

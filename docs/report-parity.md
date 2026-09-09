@@ -11,14 +11,16 @@
 | 财务、税务 PPTX | 通用输出可运行，原版模板与跨格式内容验收待做 | 恢复计划阶段 3；原彩色模板仍缺两份 |
 | 发票 HTML/PPTX | 独立原生输出链路 | 不属于财务 HTML 阶段 1 的原版等价结论 |
 | 智能算税股权、注销 HTML | 2026-09-08 用户验收通过；原版正文与图表对照完成 | [两专题记录](smart-tax-equity-closure-20260908.md)；269 组正文、116 图配置，267 份有效输入报告离线浏览器通过；只交付 HTML |
+| 智能算税细节补全 HTML／CSV | 52 场景本地对照通过，新交付包待用户验收 | [当前覆盖与交付](smart-tax-restoration-20260908.md)；新增 2,733 组完整输出／表格基准；原窗口、全部辅助说明及现行政策适用性不属于已核准范围 |
 
-交付格式为 HTML/PPTX；PDF 是受支持的输入格式。金额单位修正的依据和 33 组回归见[输出与单位记录](report-output-20260907.md)。架构以 [codebase-overview.md](codebase-overview.md) 为准；接入顺序、原版保留原则与资源缺件以[恢复计划](original-report-restoration-plan.md)为准。
+文件分析交付格式为 HTML/PPTX，智能算税为 HTML／CSV；PDF 是文件分析支持的输入格式。金额单位修正的依据和 33 组回归见[输出与单位记录](report-output-20260907.md)。架构以 [codebase-overview.md](codebase-overview.md) 为准；接入顺序、原版保留原则与资源缺件以[恢复计划](original-report-restoration-plan.md)为准。
 
 ## 选择验证工具
 
 - 财务 HTML 原版图表：使用 [tests/report-oracle](../tests/report-oracle/README.md) 的九组合成基线；阶段 1 的完整本地对照另覆盖 48 组受控输入。测试控制随机入口，生产保留随机行为。
 - 税务 HTML 原版对照：使用 [tests/tax-report-oracle](../tests/tax-report-oracle/README.md) 的 16 组日常回归与 240 组完整矩阵；Chart.js 配置、正文、表格和评分通过独立原版 HTML 与浏览器对照。离线资源用 `tests/report-assets-regression.ps1` 校验。
 - 智能算税股权、注销 HTML：使用 [tests/smart-tax-reports](../tests/smart-tax-reports/README.md) 的独立原版生成器及合成基准；不以财务报表或税务风险报告基准替代专题验证。
+- 智能算税其他完整说明与表格：使用 [tests/smart-tax-restoration](../tests/smart-tax-restoration/README.md) 的原方法基准、Qt 表单／文件流程和离线浏览器检查；原数值函数继续使用 [tests/smart-tax](../tests/smart-tax/README.md) 的 12,309 组基准。
 - 当前生成与 UI 请求边界：使用 `tests/native-report-smoke.pro`、`tests/run-financial-business-smoke.ps1` 和 `tests/run-analysis-workspace-state-test.ps1`，命令见 [Windows 构建说明](build-windows.md)。
 - PPTX：`tests/pptx-package-contract.py <报告目录>` 默认包含内容覆盖检查。当前财务 HTML 已恢复、PPTX 尚未恢复，严格跨格式验收仍未通过；显式 `--package-only` 仅验证包结构，不能替代内容或 Office 逐页视觉验收。该脚本按 PNG 计数的图表检查也须在跨格式阶段适配 ECharts。
 - `tests/report-parity-diff.ps1` 保留前阶段通用 PNG 报告的结构基线：它要求固定最低表数、PNG 图表且禁止脚本，**不适用于当前原版财务或税务 HTML**。其迁移仍待处理；不能删除断言或降低阈值来冒充恢复验收。

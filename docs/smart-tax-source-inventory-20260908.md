@@ -1,14 +1,14 @@
 # 智能算税缺件、可复用资料与启动核查
 
-核查日期：2026-09-08。关联 Issue #10；本次结果用于补齐原算税工程，并修正验收网页无法启动程序的问题。
+原目录核查日期：2026-09-08；资料接入状态于 2026-09-09 对照当前代码和交付包更新。关联 Issue #10。本页维护文件级缺件与来源，业务覆盖和验收状态统一见[细节补全记录](smart-tax-restoration-20260908.md)。原扫描数量描述当时的查找范围，本次未重新扫描整台电脑。
 
 ## 核查结论
 
 - 已检索 `C:/Users/Public/syycszj` 中的 25,726 个文件，检查 33 个 ZIP 的成员清单；未发现嵌套压缩包。另一个 7z 已确认只是 7-Zip 工具分发包。
 - 跳过 `.git`、`node_modules`、`.venv`、`venv`、`__pycache__` 目录及目录链接；没有读取客户数据库、账号配置内容或上传资料。
 - 原 ZIP 88 个源文件直接引用的非 Qt/Windows/标准库头文件中，81 个不在原 ZIP 内；最初在本目录找到 4 个，用户随后在桌面补齐 `cwtjgq.h/.cpp`、`cwtjzx.h/.cpp`，当前共有 6 个直接依赖头文件可用，另外 75 个未找到。40 个原界面的 `.ui` 和生成头文件均未找到。
-- 已找到 4 份直接引用的 Excel 模板、9 份合同/收据模板包、旧程序运行库，以及 24 个内嵌图片的 Qt 资源名称。不能把这些统称为“没有资料”。
-- 现已接入 28 个场景：原有 26 个测算入口，加股权设计、企业注销清账报告。剩余原版功能既包括已有源码尚未迁移的工作，也包括确实缺业务源码的路径。
+- 已找到 4 份直接引用的 Excel 模板，另有逐月工资模板，共 5 份 XLS；9 份合同/收据包实为 DOCX。这 14 份模板均随新版交付，自动填写合同尚未接入。原目录 `seps` 中的 7 张创业类型 PNG 已嵌入应用；另有 24 个旧 EXE 内嵌图片资源名称，资源名称不等于图片已提取。
+- 当前已接入 52 个场景。逐月专用 `qgzzycsdlg.h/.cpp` 仍缺；注销自动回填、合同自动填写和部分帮助／外部数据组件仍未接入。缺旧工程文件不等于当前程序无法运行。
 
 这是对现有 88 个文件的直接依赖盘点。未知缺失文件自身的进一步依赖无法在没有源码时穷举；Qt 资源名称匹配也不等同于图片已经完整提取。
 
@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | `cwtjgq.h/.cpp` | 用户已补至 `C:/Users/10255/Desktop/财税岁月代码` | 已接入一层直接持股的股权设计分析报告 |
 | `cwtjzx.h/.cpp` | 用户已补至 `C:/Users/10255/Desktop/财税岁月代码` | 已接入手工余额的注销清账报告；自动导入表格尚未迁移 |
-| `tlssubwidget.h/.cpp` 等原版公共控件 | 未找到 | 原界面不能直接编译；当前 28 场景已使用新界面，不受此项阻塞 |
+| `tlssubwidget.h/.cpp` 等原版公共控件 | 未找到 | 原界面不能直接编译；当前 52 场景已使用新界面，不受此项阻塞 |
 | 原始 `.pro` / `main.cpp` / `.qrc` | 没找到能对应这套旧算税界面的完整原工程 | 当前 `app/` 已有可构建入口，不能因此声称原始工程已寻回 |
 | 40 个 `.ui` | 均未找到 | 可以依源码重建；不是所有计算迁移都必须等待它们 |
 
@@ -164,12 +164,13 @@
 
 | 位置（相对 `C:/Users/Public/syycszj`） | 内容 | 当前状态 |
 | --- | --- | --- |
-| `hts/gzplcl.xls` | 工资批量处理模板 | 文件存在，原 `qgzplchdlg.cpp` 直接引用；尚未迁移批量流程 |
-| `hts/lwbc.xls` | 劳务报酬模板 | 文件存在，原 `qlwbchlwdlg.cpp` 直接引用 |
-| `hts/jz.xls` | 减资模板 | 文件存在，原 `qjzdlg.cpp` 直接引用 |
-| `hts/gk.xls` | 工程费用模板 | 文件存在，原 `qgkdlg.cpp` 直接引用 |
-| `hts/gzzycs.xls` | 工资相关模板 | 文件存在；辅助源 `qgzzycsdlg.*` 缺失 |
-| `hts/ldht.zip`、`lwht.zip`、`jjht.zip`、`jkht.zip`、`xsht.zip`、`kpjdht.zip`、`zcht.zip`、`zfht.zip`、`singlesj.zip` | 劳动、劳务、居间、借款、销售、开票加点、租车、租房合同及收据模板包 | ZIP 内存在 Word 文档 XML 结构；模板文件找到，填充/生成逻辑仍需接入 |
+| `hts/gzplcl.xls` | 工资批量处理模板 | 已随包提供；批量年薪流程已接入，可按原表头导入并保存 HTML／CSV |
+| `hts/lwbc.xls` | 劳务报酬模板 | 已随包提供；互联网劳务月明细及年度汇算已接入，未复刻原 XLS 版式 |
+| `hts/jz.xls` | 减资模板 | 已随包提供；减资行表可按原表头导入，输出 HTML／CSV |
+| `hts/gk.xls` | 工程费用模板 | 已随包提供；当前挂靠测算及比例输出使用表单和 HTML／CSV |
+| `hts/gzzycs.xls` | 工资相关模板 | 已随包提供并标“仅原模板，算法缺源”；`qgzzycsdlg.*` 仍缺 |
+| `hts/ldht.zip`、`lwht.zip`、`jjht.zip`、`jkht.zip`、`xsht.zip`、`kpjdht.zip`、`zcht.zip`、`zfht.zip`、`singlesj.zip` | 劳动、劳务、居间、借款、销售、开票加点、租车、租房合同及收据模板包 | 保留原字节，以 9 个 `.docx` 名称随包提供；界面可打开模板目录，自动填写尚未接入 |
+| `seps/hdgth`、`czgth`、`grdzqy`、`hhqy`、`1ryxgs`、`xgmyxgs`、`ybryxgs` | 无扩展名的 7 张 PNG | 原字节已复制至 `app/assets/smart-tax/*.png` 并嵌入 QRC；创业类型报告离线展示 |
 | `csyh.zip` | 785 个目录/文件项，主要为图片及文本资料 | 未找到 `.h/.cpp/.ui/.pro/.qrc`，不是工程源包 |
 | `libxl.dll`、`ForQTNew.dll`、`python3.dll`、`python38.dll`、`Qt5*.dll`、`3810/` | 原程序运行库与 Python 环境 | 二进制存在；不等于 SDK、源代码或新版程序可以直接使用；未复制到新程序 |
 | `bsyycw.ini`、`bsyycw.db`、`cities.dll` 等 | 原版配置、数据库与地区数据候选 | 只确认文件存在，未读取账号、企业资料或断言地区/LPR 数据的有效日期 |
@@ -178,7 +179,7 @@
 
 ## 6. 图片和帮助资源（全部已识别的静态引用）
 
-对本目录内 3 份原 `bsyycw.exe` 做只读字节检查。下面的“内嵌名称存在”要求 UTF-16BE 名称前的 Qt 长度字段匹配；它是资源目录线索，不代表已取出图片内容、验证原始路径或完成接入。
+原扫描对 3 份 `bsyycw.exe` 做只读字节检查。“内嵌名称存在”要求 UTF-16BE 名称前的 Qt 长度字段匹配，只是资源目录线索。下面 7 张创业类型原图已从独立 `seps` 文件找到并接入，其余名称线索仍不等于图片已提取。另已从 37 个原页面提取 421 条静态文字提示，提供“查看原版操作说明”；这不代表帮助动画和所有公式弹窗已恢复。
 
 | 源码资源引用 | 本次找到什么 |
 | --- | --- |
@@ -210,37 +211,26 @@
 | `:/new/prefix1/img/gr.png` | 原 EXE 内嵌 Qt 资源名称存在，尚未提取图片 |
 | `:/new/prefix1/img/gs.png` | 原 EXE 内嵌 Qt 资源名称存在，尚未提取图片 |
 | `/hts/jz.xls` | 独立文件存在：`C:\Users\Public\syycszj\hts\jz.xls` |
-| `<img>:/report/rep/hdgth.png` | 没有找到独立文件或原 EXE 中的同名 Qt 资源名称 |
-| `<img>:/report/rep/czgth.png` | 没有找到独立文件或原 EXE 中的同名 Qt 资源名称 |
-| `<img>:/report/rep/grdzqy.png` | 没有找到独立文件或原 EXE 中的同名 Qt 资源名称 |
-| `<img>:/report/rep/hhqy.png` | 没有找到独立文件或原 EXE 中的同名 Qt 资源名称 |
-| `<img>:/report/rep/xgmyxgs.png` | 没有找到独立文件或原 EXE 中的同名 Qt 资源名称 |
-| `<img>:/report/rep/ybryxgs.png` | 没有找到独立文件或原 EXE 中的同名 Qt 资源名称 |
-| `<img>:/report/rep/1ryxgs.png` | 没有找到独立文件或原 EXE 中的同名 Qt 资源名称 |
+| `<img>:/report/rep/hdgth.png` | 已找到独立 `seps/hdgth` PNG；原字节嵌入 `app/assets/smart-tax/hdgth.png`，离线报告可用 |
+| `<img>:/report/rep/czgth.png` | 已找到独立 `seps/czgth` PNG；原字节嵌入 `app/assets/smart-tax/czgth.png`，离线报告可用 |
+| `<img>:/report/rep/grdzqy.png` | 已找到独立 `seps/grdzqy` PNG；原字节嵌入 `app/assets/smart-tax/grdzqy.png`，离线报告可用 |
+| `<img>:/report/rep/hhqy.png` | 已找到独立 `seps/hhqy` PNG；原字节嵌入 `app/assets/smart-tax/hhqy.png`，离线报告可用 |
+| `<img>:/report/rep/xgmyxgs.png` | 已找到独立 `seps/xgmyxgs` PNG；原字节嵌入 `app/assets/smart-tax/xgmyxgs.png`，离线报告可用 |
+| `<img>:/report/rep/ybryxgs.png` | 已找到独立 `seps/ybryxgs` PNG；原字节嵌入 `app/assets/smart-tax/ybryxgs.png`，离线报告可用 |
+| `<img>:/report/rep/1ryxgs.png` | 已找到独立 `seps/1ryxgs` PNG；原字节嵌入 `app/assets/smart-tax/1ryxgs.png`，离线报告可用 |
 | `/hts/lwbc.xls` | 独立文件存在：`C:\Users\Public\syycszj\hts\lwbc.xls` |
 | `<img>:/report/rep/zx_gdzc.png` | 原 EXE 内嵌 Qt 资源名称存在，尚未提取图片 |
 | `<img>:/report/rep/zx_gdzc_sds.png` | 原 EXE 内嵌 Qt 资源名称存在，尚未提取图片 |
 
-## 7. 已有源码但尚未全部接入的功能
+## 7. 功能迁移状态的权威入口
 
-| 功能 | 原 ZIP 中的源码 | 尚未完成的部分 |
-| --- | --- | --- |
-| 工资与奖金筹划 | `qgschdlg`、`qgsdbcsdlg`、`qgzchdlg`、`qgzchdrdlg`、`qgzchmultidlg`、`qgzplchdlg`、`qnzjchdlg` | 多方案、多人、批量导入导出和原版专门页面；不能用现有单人分配代替全部功能 |
-| 个体户/公司/老板工资比较 | `qgthvsgsdlg`、`qgthvsgsthread`、`qkgsdlg`、`qlblgzdlg`、`qlblgzthread` | 主体选择与综合方案比较；基础征收场景已接入 |
-| 居间费比较 | `qjjfdlg`、`qjjfthread` | 工资/劳务/经营主体多方案及原报告 |
-| 劳务扩展 | `qlwbcdlg`、`qlwbchlwdlg` | 原界面的更多税前税后、互联网劳务和表格流程；预缴与原版汇算场景已接入 |
-| 股权、资本 | `qgqdlg`、`qgqsjdlg`、`qgqfhzrjsdlg`、`qjzdlg`、`qczdlg` | 个人分红及新补齐的一层股权设计报告已接入；股权转让、多层持股树、减资和出资的其余流程仍需迁移 |
-| 个人卖房给公司 | `qmfdlg` | 个人将名下房屋出售给公司的税费及条件分支；原 `qmfdlg.cpp:71` 明确交易方向 |
-| 养老金、离职补偿 | `qyljdlg`、`qlzbcjdlg` | 退休年龄/养老金、补偿测算及地区工资、参数选择；缓存和辅助页面缺失 |
-| 采购报价、开票加点 | `qcgbjdlg`、`qkpjddlg` | 报价、毛利、税负与开票加点专门流程；一般/小规模开票已接入 |
-| 注销与清算 | `qzxchdlg`、`qzxdlg`、`qzxnewdlg` | 新版 `cwtjzx.*` 核心报告及手工录入已接入；自动导入和其他注销/清算路径仍需迁移 |
-| 房屋、车辆、费用附属流程 | `qzfdlg`、`qzcdlg`、`qmmcdlg`、`qgkdlg` | 已有基础测算；合同、收据、代开发票说明和旧表格/报告未全部迁移 |
-| 原帮助页面 | `djzlcdlg`、`qgthcbdlg`、`qgzvslwbcdlg`、`qgzzcdlg` 及其他缺失辅助对话框 | 流程图、税率/优惠说明、动画和资料展示 |
-| 原生成器和账号组件 | 多个对话框、`func.*` | Word/Excel 填充、计数、账号和旧主界面依赖；没有用空实现冒充完成 |
+工资多方案／多人／批量、个体／公司／老板比较、居间费、互联网劳务、分红转让、减资／出资、售房、退休／养老金、补偿金、采购和开票加点均已接入当前版本，不再沿用补全前的“尚未迁移”表。每类业务的已接入分支、手工输入要求及剩余边界统一维护在[24 类业务覆盖表](smart-tax-restoration-20260908.md#24-类业务的当前覆盖)。
 
-详细的 28 个已接入入口和验证边界以 `docs/smart-tax-integration.md`、`docs/smart-tax-equity-closure-20260908.md` 为准。本次不修改税率、计算公式或原资料。
+原窗口拖拽画布、帮助动画和部分独立弹窗未完整恢复；旧账号／计数、Word 自动填写及注销 Excel／PDF 自动回填仍有未接入路径。多层股权不能由现有一层实现推定完成；逐月工资 XLS 也不能替代缺失的专用算法。本文件中的 75 个头文件及 40 个 `.ui` 清单用于后续寻源，不用于判断 52 场景包是否通过用户验收。
 
 ## 8. 验收打不开的核查
+
+以下为 2026-09-08 早期入口故障的复现与修复记录；当前交付路径、版本及启动复核见[本地交付与续做](smart-tax-restoration-20260908.md#本地交付与续做)，不将历史进程存活当作现在仍在运行。
 
 - 直接启动交付目录下的 `程序/caishui-ui-shell.exe`：到达 UI 空闲状态、进程存活且响应正常，SHA-256 与上轮交付一致。
 - 实际用 Edge 点击原验收页“打开程序”：捕获到下载事件，下载名是 `caishui-ui-shell.exe`。该链接不能直接启动完整程序包；孤立下载的 EXE 也没有附带 Qt 运行库。

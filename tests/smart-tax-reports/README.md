@@ -2,7 +2,7 @@
 
 Issue [#10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10). All 269 fixtures are synthetic. Normal application and Qt tests require neither the private source files nor Python.
 
-Run `tests/run-smart-tax-test.ps1` with the project's Qt and MinGW roots. It checks the existing 12,309 numerical cases, 28 scenario contracts, UI request lifecycle, and the original report fingerprints in `oracle.json`. It emits native reports/options under `build/smart-tax-test/report-oracle-output/` for optional browser verification.
+Run `tests/run-smart-tax-test.ps1` with the project's Qt and MinGW roots. It checks the existing 12,309 numerical cases, all 52 scenario contracts, UI request lifecycle, and the original report fingerprints in `oracle.json`. The additional full-output/table cases and Excel-worker setup are documented in the [restoration tests](../smart-tax-restoration/README.md). It emits native reports/options under `build/smart-tax-test/report-oracle-output/` for optional browser verification.
 
 ## Regenerate the independent reference
 
