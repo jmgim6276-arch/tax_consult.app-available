@@ -38,7 +38,7 @@ Windows desktop (Qt Widgets), with an online backend for account and customer-da
 ## Capabilities and Constraints
 
 - 当前业务范围包含财务报表分析、进销项发票分析和智能算税；智能算税的 52 个场景与剩余边界见[细节补全记录](docs/smart-tax-restoration-20260908.md)。
-- 智能算税通过 24 个业务分类承接 52 个场景，首页支持搜索、键盘导航及返回当前分类；最新界面交付见[分类界面记录](docs/smart-tax-catalog-ui-20260909.md)。
+- 智能算税通过 24 个业务分类承接 52 个场景，首页与软件保持浅色统一；详情使用一行场景页签，各功能分别组织输入分组、宽表与结果。首页支持搜索、键盘导航及返回当前分类；最新界面交付见[逐场景适配记录](docs/smart-tax-adaptive-ui-20260909.md)。
 - 财务报表分析必须区分并校验报告期间，不能用报送日期覆盖有效报告期间。
 - 税务风险是需要进一步核验的异常或不一致提示，不等同于违法结论。
 - 风险等级沿用无风险、低风险和高风险。

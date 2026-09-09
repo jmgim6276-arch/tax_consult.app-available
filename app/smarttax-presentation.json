@@ -1,0 +1,1636 @@
+{
+  "salary": {
+    "tabTitle": "工资个税",
+    "layout": "compact",
+    "inputTitle": "工资与扣除",
+    "resultTitle": "累计个税与到手收入",
+    "sections": [
+      {
+        "title": "工资收入",
+        "columns": 2,
+        "fields": [
+          "salary",
+          "months"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ]
+  },
+  "bonus": {
+    "tabTitle": "年终奖",
+    "layout": "compact",
+    "inputTitle": "全年一次性奖金",
+    "resultTitle": "奖金税额与到手金额",
+    "sections": [
+      {
+        "title": "奖金收入",
+        "columns": 2,
+        "fields": [
+          "bonus"
+        ]
+      }
+    ]
+  },
+  "salary-bonus": {
+    "tabTitle": "合并比较",
+    "layout": "comparison",
+    "inputTitle": "共同收入与扣除",
+    "resultTitle": "合并与单独计税比较",
+    "sections": [
+      {
+        "title": "工资与奖金",
+        "columns": 3,
+        "fields": [
+          "salary",
+          "months",
+          "bonus"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ]
+  },
+  "allocation": {
+    "tabTitle": "薪奖分配",
+    "layout": "comparison",
+    "inputTitle": "全年分配条件",
+    "resultTitle": "工资奖金分配方案",
+    "sections": [
+      {
+        "title": "全年预算与扣除",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "deductions",
+          "months"
+        ]
+      }
+    ]
+  },
+  "labor": {
+    "tabTitle": "劳务预缴",
+    "layout": "compact",
+    "inputTitle": "单次劳务收入",
+    "resultTitle": "单次预缴税费",
+    "sections": [
+      {
+        "title": "收入与地区",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "region"
+        ]
+      },
+      {
+        "title": "附加税条件",
+        "columns": 2,
+        "fields": [
+          "surchargeFactor"
+        ]
+      }
+    ]
+  },
+  "labor-settlement": {
+    "tabTitle": "工资劳务汇算",
+    "layout": "comparison",
+    "inputTitle": "工资劳务与扣除",
+    "resultTitle": "预缴与汇算测算比较",
+    "sections": [
+      {
+        "title": "收入与地区",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "salaryAnnual",
+          "region"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ]
+  },
+  "loan-personal": {
+    "tabTitle": "个人借款",
+    "layout": "report",
+    "inputTitle": "个人出借条件",
+    "resultTitle": "利息税费与企业扣除说明",
+    "sections": [
+      {
+        "title": "借款与收息",
+        "columns": 2,
+        "fields": [
+          "principal",
+          "annualRate",
+          "months",
+          "chargeInterest"
+        ]
+      },
+      {
+        "title": "借款企业出资与扣除",
+        "columns": 3,
+        "fields": [
+          "capitalPaid",
+          "unpaidCapital",
+          "lpr"
+        ]
+      },
+      {
+        "title": "出借人地区",
+        "columns": 2,
+        "fields": [
+          "region"
+        ]
+      }
+    ]
+  },
+  "loan-corporate": {
+    "tabTitle": "企业借款",
+    "layout": "report",
+    "inputTitle": "企业借贷条件",
+    "resultTitle": "利息增值税与扣除说明",
+    "sections": [
+      {
+        "title": "借款与收息",
+        "columns": 2,
+        "fields": [
+          "principal",
+          "annualRate",
+          "months",
+          "chargeInterest"
+        ]
+      },
+      {
+        "title": "借款企业出资与扣除",
+        "columns": 3,
+        "fields": [
+          "capitalPaid",
+          "unpaidCapital",
+          "lpr"
+        ]
+      },
+      {
+        "title": "出借方计税口径",
+        "columns": 2,
+        "fields": [
+          "vatRate"
+        ]
+      }
+    ]
+  },
+  "business-income": {
+    "tabTitle": "经营所得",
+    "layout": "compact",
+    "inputTitle": "年度经营所得",
+    "resultTitle": "经营所得个税",
+    "sections": [
+      {
+        "title": "所得与主体",
+        "columns": 2,
+        "fields": [
+          "taxable",
+          "individual"
+        ]
+      }
+    ]
+  },
+  "individual-profit": {
+    "tabTitle": "应税所得率",
+    "layout": "compact",
+    "inputTitle": "核定应税所得率条件",
+    "resultTitle": "核定经营税费",
+    "sections": [
+      {
+        "title": "收入与期间",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "quarters",
+          "timing",
+          "region"
+        ]
+      },
+      {
+        "title": "核定参数",
+        "columns": 2,
+        "fields": [
+          "profitRate"
+        ]
+      }
+    ]
+  },
+  "individual-levy": {
+    "tabTitle": "核定附征率",
+    "layout": "compact",
+    "inputTitle": "核定附征率条件",
+    "resultTitle": "核定经营税费",
+    "sections": [
+      {
+        "title": "收入与期间",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "quarters",
+          "timing",
+          "region"
+        ]
+      },
+      {
+        "title": "核定参数",
+        "columns": 2,
+        "fields": [
+          "levyRate"
+        ]
+      }
+    ]
+  },
+  "individual-fixed": {
+    "tabTitle": "定期定额",
+    "layout": "report",
+    "inputTitle": "收入与定额条件",
+    "resultTitle": "定期定额税费明细",
+    "sections": [
+      {
+        "title": "收入与期间",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "quarters",
+          "timing",
+          "region"
+        ]
+      },
+      {
+        "title": "月度核定参数",
+        "columns": 3,
+        "fields": [
+          "assessedMonthly",
+          "exemptMonthly",
+          "levyRate"
+        ]
+      }
+    ]
+  },
+  "individual-books": {
+    "tabTitle": "查账征收",
+    "layout": "report",
+    "inputTitle": "经营收支与个人扣除",
+    "resultTitle": "查账征收税费明细",
+    "sections": [
+      {
+        "title": "经营收支",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "cost",
+          "individual"
+        ]
+      },
+      {
+        "title": "收入期间与地区",
+        "columns": 3,
+        "fields": [
+          "quarters",
+          "timing",
+          "region"
+        ]
+      },
+      {
+        "title": "个人扣除条件",
+        "columns": 2,
+        "fields": [
+          "deduct"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ]
+  },
+  "corporate-income": {
+    "tabTitle": "企业所得税",
+    "layout": "compact",
+    "inputTitle": "年度所得与企业口径",
+    "resultTitle": "企业所得税与税后余额",
+    "sections": [
+      {
+        "title": "计税条件",
+        "columns": 2,
+        "fields": [
+          "taxable",
+          "incomeRate"
+        ]
+      }
+    ]
+  },
+  "dividend": {
+    "tabTitle": "个人分红",
+    "layout": "compact",
+    "inputTitle": "个人股东分红",
+    "resultTitle": "分红个税与到手金额",
+    "sections": [
+      {
+        "title": "分红收入",
+        "columns": 2,
+        "fields": [
+          "gross"
+        ]
+      }
+    ]
+  },
+  "vehicle-purchase": {
+    "tabTitle": "公司购车",
+    "layout": "report",
+    "inputTitle": "购车与折旧条件",
+    "resultTitle": "购车抵扣与所得税影响",
+    "sections": [
+      {
+        "title": "购车交易",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "newCar",
+          "specialInvoice"
+        ]
+      },
+      {
+        "title": "企业计税条件",
+        "columns": 3,
+        "fields": [
+          "general",
+          "incomeRate",
+          "region"
+        ]
+      },
+      {
+        "title": "折旧与年度养车费用",
+        "columns": 3,
+        "fields": [
+          "years",
+          "residual",
+          "annualVehicleCosts"
+        ]
+      }
+    ]
+  },
+  "vehicle-sale": {
+    "tabTitle": "公司售车",
+    "layout": "report",
+    "inputTitle": "售车与抵扣条件",
+    "resultTitle": "车辆转让税费明细",
+    "sections": [
+      {
+        "title": "车辆转让金额",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "residual"
+        ]
+      },
+      {
+        "title": "企业计税条件",
+        "columns": 3,
+        "fields": [
+          "general",
+          "incomeRate",
+          "region"
+        ]
+      },
+      {
+        "title": "历史抵扣与销项发票",
+        "columns": 2,
+        "fields": [
+          "credited",
+          "invoiceType"
+        ]
+      }
+    ]
+  },
+  "vehicle-rental": {
+    "tabTitle": "个人租车",
+    "layout": "report",
+    "inputTitle": "租车约定与车主信息",
+    "resultTitle": "租赁税费与适用分支说明",
+    "sections": [
+      {
+        "title": "租赁金额与周期",
+        "columns": 3,
+        "fields": [
+          "rent",
+          "months",
+          "region"
+        ]
+      },
+      {
+        "title": "协议与车主身份",
+        "columns": 2,
+        "fields": [
+          "agreement",
+          "employee"
+        ]
+      },
+      {
+        "title": "内部员工工资与扣除",
+        "columns": 2,
+        "fields": [
+          "salary",
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ]
+  },
+  "property-rental": {
+    "tabTitle": "房屋出租",
+    "layout": "report",
+    "inputTitle": "房屋与租金约定",
+    "resultTitle": "房屋租赁税费明细",
+    "sections": [
+      {
+        "title": "房屋与租期",
+        "columns": 3,
+        "fields": [
+          "residential",
+          "months",
+          "region"
+        ]
+      },
+      {
+        "title": "租金与税费承担",
+        "columns": 2,
+        "fields": [
+          "rent",
+          "landlordPays"
+        ]
+      },
+      {
+        "title": "发票与个税征收",
+        "columns": 2,
+        "fields": [
+          "ordinaryInvoice",
+          "assessed",
+          "levyRate",
+          "receipt"
+        ]
+      }
+    ]
+  },
+  "vat-cost": {
+    "tabTitle": "增税倒成本",
+    "layout": "compact",
+    "inputTitle": "销售与目标税负",
+    "resultTitle": "对应进项与采购成本",
+    "sections": [
+      {
+        "title": "收入与目标",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "burden"
+        ]
+      },
+      {
+        "title": "销项与进项税率",
+        "columns": 2,
+        "fields": [
+          "outputRate",
+          "inputRate"
+        ]
+      }
+    ]
+  },
+  "income-cost": {
+    "tabTitle": "所得税倒成本",
+    "layout": "compact",
+    "inputTitle": "销售与所得税目标",
+    "resultTitle": "对应成本费用",
+    "sections": [
+      {
+        "title": "收入与目标",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "burden"
+        ]
+      },
+      {
+        "title": "计税口径",
+        "columns": 3,
+        "fields": [
+          "outputRate",
+          "inputRate",
+          "incomeRate"
+        ]
+      }
+    ]
+  },
+  "vat-sales": {
+    "tabTitle": "进项倒销售",
+    "layout": "compact",
+    "inputTitle": "已有进项与目标税负",
+    "resultTitle": "对应销售额",
+    "sections": [
+      {
+        "title": "倒算条件",
+        "columns": 2,
+        "fields": [
+          "credit",
+          "outputRate",
+          "burden"
+        ]
+      }
+    ]
+  },
+  "vat-credit": {
+    "tabTitle": "销售倒进项",
+    "layout": "compact",
+    "inputTitle": "销售额与目标税负",
+    "resultTitle": "对应进项税额",
+    "sections": [
+      {
+        "title": "倒算条件",
+        "columns": 2,
+        "fields": [
+          "sales",
+          "outputRate",
+          "burden"
+        ]
+      }
+    ]
+  },
+  "invoice-general": {
+    "tabTitle": "一般纳税人",
+    "layout": "report",
+    "inputTitle": "单笔销售与采购",
+    "resultTitle": "开票税费与税后利润",
+    "sections": [
+      {
+        "title": "销售与采购金额",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "cost",
+          "expenses"
+        ]
+      },
+      {
+        "title": "销项与进项凭证",
+        "columns": 2,
+        "fields": [
+          "outputRate",
+          "inputType"
+        ]
+      },
+      {
+        "title": "企业与地区",
+        "columns": 2,
+        "fields": [
+          "incomeRate",
+          "region"
+        ]
+      }
+    ]
+  },
+  "invoice-small": {
+    "tabTitle": "小规模",
+    "layout": "report",
+    "inputTitle": "单笔销售与采购",
+    "resultTitle": "开票税费与税后利润",
+    "sections": [
+      {
+        "title": "销售与采购金额",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "cost",
+          "expenses"
+        ]
+      },
+      {
+        "title": "发票与企业口径",
+        "columns": 3,
+        "fields": [
+          "invoiceType",
+          "incomeRate",
+          "region"
+        ]
+      }
+    ]
+  },
+  "affiliation": {
+    "tabTitle": "合同费用",
+    "layout": "compact",
+    "inputTitle": "合同金额与扣费条件",
+    "resultTitle": "合同扣款与余款",
+    "sections": [
+      {
+        "title": "合同金额与税率",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "outputRate"
+        ]
+      },
+      {
+        "title": "费用与目标税负",
+        "columns": 2,
+        "fields": [
+          "feeRate",
+          "burden",
+          "incomeBurden",
+          "other"
+        ]
+      }
+    ]
+  },
+  "equity-structure": {
+    "tabTitle": "股权设计",
+    "layout": "report",
+    "inputTitle": "主体与股东结构",
+    "resultTitle": "股权结构分析报告",
+    "sections": [
+      {
+        "title": "被投资主体",
+        "columns": 2,
+        "fields": [
+          "targetType"
+        ]
+      }
+    ],
+    "shareholderGrid": {
+      "title": "股东身份与持股比例",
+      "placement": "afterSectionsBeforeActions",
+      "width": "full",
+      "fields": [
+        "type",
+        "share",
+        "generalPartner"
+      ]
+    }
+  },
+  "company-closure": {
+    "tabTitle": "注销清账",
+    "layout": "report",
+    "inputTitle": "注销时点资产负债",
+    "resultTitle": "企业注销清账分析报告",
+    "sections": [
+      {
+        "title": "企业计税条件",
+        "columns": 3,
+        "fields": [
+          "taxpayer",
+          "enterprise",
+          "region"
+        ]
+      },
+      {
+        "title": "资产余额",
+        "columns": 3,
+        "fields": [
+          "cash",
+          "receivables",
+          "inventory",
+          "fixedAssets",
+          "intangibles",
+          "otherReceivables"
+        ]
+      },
+      {
+        "title": "负债余额",
+        "columns": 3,
+        "fields": [
+          "shortLoans",
+          "longLoans",
+          "payables",
+          "payroll",
+          "taxPayable",
+          "otherPayables"
+        ]
+      },
+      {
+        "title": "所有者权益余额",
+        "columns": 2,
+        "fields": [
+          "capital",
+          "capitalReserve",
+          "surplusReserve",
+          "retainedProfit"
+        ]
+      },
+      {
+        "title": "报表合计",
+        "columns": 2,
+        "fields": [
+          "totalAssets",
+          "totalLiabilities"
+        ]
+      }
+    ]
+  },
+  "equity-income": {
+    "tabTitle": "分红与转让",
+    "layout": "report",
+    "inputTitle": "投资关系与股权所得",
+    "resultTitle": "股权所得税费说明",
+    "sections": [
+      {
+        "title": "所得类型与金额",
+        "columns": 2,
+        "fields": [
+          "mode",
+          "gross"
+        ]
+      },
+      {
+        "title": "投资关系与计税口径",
+        "columns": 3,
+        "fields": [
+          "investor",
+          "target",
+          "incomeRate"
+        ]
+      }
+    ],
+    "description": "选择分红或转让，再填写投资者与被投资主体，查看对应税费和原版分析。"
+  },
+  "capital-assessment": {
+    "tabTitle": "出资评估",
+    "layout": "report",
+    "inputTitle": "个人股东出资",
+    "resultTitle": "出资方式评估说明",
+    "sections": [
+      {
+        "title": "出资资产与价值",
+        "columns": 2,
+        "fields": [
+          "capitalKind",
+          "capitalValue"
+        ]
+      }
+    ],
+    "description": "选择出资资产的类型，按该资产的出资条件查看原版评估。"
+  },
+  "invoice-uplift": {
+    "tabTitle": "开票加点",
+    "layout": "comparison",
+    "inputTitle": "销售报价与采购加点",
+    "resultTitle": "开票加点与报价结果",
+    "sections": [
+      {
+        "title": "原报价与采购加点",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "supplierUplift"
+        ]
+      },
+      {
+        "title": "销售方计税条件",
+        "columns": 3,
+        "fields": [
+          "general",
+          "incomeRate",
+          "region"
+        ]
+      },
+      {
+        "title": "发票与税负口径",
+        "columns": 2,
+        "fields": [
+          "invoiceType",
+          "burden"
+        ]
+      }
+    ],
+    "description": "先确定企业与票种，再比较供应商加点后的报价、毛利或税负。"
+  },
+  "labor-net": {
+    "tabTitle": "劳务倒算",
+    "layout": "compact",
+    "inputTitle": "要求到手金额",
+    "resultTitle": "劳务税前金额与税费",
+    "sections": [
+      {
+        "title": "到手目标与地区",
+        "columns": 2,
+        "fields": [
+          "net",
+          "region"
+        ]
+      }
+    ],
+    "description": "从约定到手金额倒算劳务税前收入，并列明相关税费。"
+  },
+  "personal-business": {
+    "tabTitle": "经营代开",
+    "layout": "report",
+    "inputTitle": "经营收入与成本口径",
+    "resultTitle": "经营所得代开税费",
+    "sections": [
+      {
+        "title": "本期收入与地区",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "region"
+        ]
+      },
+      {
+        "title": "成本确定条件",
+        "columns": 3,
+        "fields": [
+          "assessed",
+          "costOrProfitRate",
+          "profitRate"
+        ]
+      },
+      {
+        "title": "本年前期税额",
+        "columns": 2,
+        "fields": [
+          "prepaid"
+        ]
+      }
+    ],
+    "description": "按实际成本或核定利润填写经营收入，核对代开税费及前期已缴税。"
+  },
+  "internet-labor": {
+    "tabTitle": "逐月劳务",
+    "layout": "ledger",
+    "inputTitle": "全年平台收入台账",
+    "resultTitle": "逐月预扣与年度汇算",
+    "sections": [
+      {
+        "title": "任职与地区",
+        "columns": 3,
+        "fields": [
+          "employed",
+          "salaryAnnual",
+          "region"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "第一季度平台收入",
+        "columns": 3,
+        "fields": [
+          "month1",
+          "month2",
+          "month3"
+        ]
+      },
+      {
+        "title": "第二季度平台收入",
+        "columns": 3,
+        "fields": [
+          "month4",
+          "month5",
+          "month6"
+        ]
+      },
+      {
+        "title": "第三季度平台收入",
+        "columns": 3,
+        "fields": [
+          "month7",
+          "month8",
+          "month9"
+        ]
+      },
+      {
+        "title": "第四季度平台收入",
+        "columns": 3,
+        "fields": [
+          "month10",
+          "month11",
+          "month12"
+        ]
+      }
+    ],
+    "gridNote": "The four quarter groups form one full-width ordered 12-month ledger; preserve month labels and ordering.",
+    "description": "按季度填写 12 个月的平台收入，结合工资与扣除查看逐月预扣和年度汇算。"
+  },
+  "retirement-age": {
+    "tabTitle": "退休年月",
+    "layout": "timeline",
+    "inputTitle": "出生与退休类别",
+    "resultTitle": "退休年龄与年月推算",
+    "sections": [
+      {
+        "title": "退休类别与测算时点",
+        "columns": 2,
+        "fields": [
+          "retirementType",
+          "asOfDate"
+        ]
+      },
+      {
+        "title": "出生年月",
+        "columns": 2,
+        "fields": [
+          "birthYear",
+          "birthMonth"
+        ]
+      }
+    ],
+    "description": "填写原退休类别和出生年月，查看延迟退休后的年龄与年月。"
+  },
+  "pension": {
+    "tabTitle": "养老金",
+    "layout": "timeline",
+    "inputTitle": "退休与参保条件",
+    "resultTitle": "退休年月与养老金预测",
+    "sections": [
+      {
+        "title": "退休类别与测算时点",
+        "columns": 2,
+        "fields": [
+          "retirementType",
+          "asOfDate"
+        ]
+      },
+      {
+        "title": "出生年月",
+        "columns": 2,
+        "fields": [
+          "birthYear",
+          "birthMonth"
+        ]
+      },
+      {
+        "title": "参保与地区计发基数",
+        "columns": 3,
+        "fields": [
+          "insuredYears",
+          "contributionBase",
+          "localBase"
+        ]
+      }
+    ],
+    "description": "先确定退休时间，再填写参保年限、缴费基数和地区计发基数，查看养老金预测。"
+  },
+  "property-sale": {
+    "tabTitle": "个人卖房",
+    "layout": "report",
+    "inputTitle": "房屋持有与转让条件",
+    "resultTitle": "个人卖房税费明细",
+    "sections": [
+      {
+        "title": "房屋与个人条件",
+        "columns": 3,
+        "fields": [
+          "propertyType",
+          "onlyHome",
+          "region"
+        ]
+      },
+      {
+        "title": "购入与转让时点",
+        "columns": 2,
+        "fields": [
+          "purchaseDate",
+          "asOfDate"
+        ]
+      },
+      {
+        "title": "交易金额与原价证明",
+        "columns": 3,
+        "fields": [
+          "salePrice",
+          "priceProof",
+          "originalPrice"
+        ]
+      },
+      {
+        "title": "已缴契税与核定参数",
+        "columns": 2,
+        "fields": [
+          "deedTax",
+          "assessedRate"
+        ]
+      }
+    ],
+    "description": "按房屋类型、购入时间和原价凭证填写交易资料，查看个人卖给公司的税费。"
+  },
+  "salary-raise": {
+    "tabTitle": "年中涨薪",
+    "layout": "comparison",
+    "inputTitle": "现有薪酬与涨薪计划",
+    "resultTitle": "涨薪与年终奖规划比较",
+    "sections": [
+      {
+        "title": "涨薪前薪酬",
+        "columns": 2,
+        "fields": [
+          "salary",
+          "bonus"
+        ]
+      },
+      {
+        "title": "涨薪计划",
+        "columns": 2,
+        "fields": [
+          "raiseMonth",
+          "raise"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "description": "分别填写涨薪前后的工资与发放月份，比较年中涨薪和年终奖分配。"
+  },
+  "severance": {
+    "tabTitle": "离职补偿",
+    "layout": "report",
+    "inputTitle": "离职情形与工资依据",
+    "resultTitle": "离职补偿与个税说明",
+    "sections": [
+      {
+        "title": "离职情形与任职期间",
+        "columns": 3,
+        "fields": [
+          "departure",
+          "employmentDate",
+          "asOfDate"
+        ]
+      },
+      {
+        "title": "工资与地区基准",
+        "columns": 3,
+        "fields": [
+          "averageSalary",
+          "lastSalary",
+          "localAverage"
+        ]
+      }
+    ],
+    "description": "选择离职情形，填写补偿金额与当地工资水平；需要时补充离职前工资。"
+  },
+  "personal-business-net": {
+    "tabTitle": "经营倒算",
+    "layout": "report",
+    "inputTitle": "经营到手目标与成本",
+    "resultTitle": "经营税前金额与税费",
+    "sections": [
+      {
+        "title": "到手目标与地区",
+        "columns": 2,
+        "fields": [
+          "net",
+          "region"
+        ]
+      },
+      {
+        "title": "成本确定条件",
+        "columns": 3,
+        "fields": [
+          "assessed",
+          "costOrProfitRate",
+          "profitRate"
+        ]
+      },
+      {
+        "title": "本年前期税额",
+        "columns": 2,
+        "fields": [
+          "prepaid"
+        ]
+      }
+    ],
+    "description": "从经营到手金额倒算税前收入，实际成本与核定利润分别填写。"
+  },
+  "business-entity": {
+    "tabTitle": "主体选择",
+    "layout": "report",
+    "inputTitle": "创业组织与经营规模",
+    "resultTitle": "经营主体类型分析",
+    "sections": [
+      {
+        "title": "行业与创业组织",
+        "columns": 3,
+        "fields": [
+          "industry",
+          "founders",
+          "futureChange"
+        ]
+      },
+      {
+        "title": "预计全年经营规模",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "cost"
+        ]
+      }
+    ],
+    "description": "从行业、创业人数与未来经营变化出发，结合收入成本比较经营主体。"
+  },
+  "procurement": {
+    "tabTitle": "采购比价",
+    "layout": "ledger",
+    "inputTitle": "购买方条件与供应商报价",
+    "resultTitle": "七种采购方案对照",
+    "sections": [
+      {
+        "title": "比较方式与购买方",
+        "columns": 2,
+        "fields": [
+          "withSale",
+          "general",
+          "incomeRate",
+          "region"
+        ]
+      },
+      {
+        "title": "对外销售条件",
+        "columns": 2,
+        "fields": [
+          "salePrice",
+          "invoiceType"
+        ]
+      },
+      {
+        "title": "专用发票供应商报价",
+        "columns": 3,
+        "fields": [
+          "quote2",
+          "quote3",
+          "quote4",
+          "quote5",
+          "quote6"
+        ]
+      },
+      {
+        "title": "其他采购凭证报价",
+        "columns": 2,
+        "fields": [
+          "quote7",
+          "quote8"
+        ]
+      }
+    ],
+    "gridNote": "Quotation fields belong in a full-width labelled quotation matrix; the seven-alternative result must never share its horizontal space with inputs.",
+    "description": "比较供应商含税报价；有销售价时同时比较利润，无销售价时比较实际采购支出。"
+  },
+  "individual-company": {
+    "tabTitle": "个体与公司",
+    "layout": "comparison",
+    "inputTitle": "共同经营条件与领取方式",
+    "resultTitle": "个体户与公司全年缴税比较",
+    "sections": [
+      {
+        "title": "全年经营与支付",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "cost",
+          "payment",
+          "region"
+        ]
+      },
+      {
+        "title": "两类主体领取条件",
+        "columns": 2,
+        "fields": [
+          "individualSocial",
+          "companySalary"
+        ]
+      },
+      {
+        "title": "现有工资奖金",
+        "columns": 2,
+        "fields": [
+          "salary",
+          "bonus"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "description": "使用同一笔年收入，结合成本、工资、社保和支付周期，比较个体户与公司方案。"
+  },
+  "intermediary": {
+    "tabTitle": "居间费方案",
+    "layout": "comparison",
+    "inputTitle": "居间收入与六种方案条件",
+    "resultTitle": "六种领取方式比较",
+    "sections": [
+      {
+        "title": "居间收入与支付",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "region",
+          "payment",
+          "months"
+        ]
+      },
+      {
+        "title": "社保承担条件",
+        "columns": 2,
+        "fields": [
+          "socialMode",
+          "extraSocial"
+        ]
+      },
+      {
+        "title": "现有工资奖金与公司工资",
+        "columns": 3,
+        "fields": [
+          "salary",
+          "bonus",
+          "bossSalary"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "核定个体户参数",
+        "columns": 2,
+        "fields": [
+          "assessedRate",
+          "exemptAmount"
+        ]
+      },
+      {
+        "title": "查账主体成本费用",
+        "columns": 3,
+        "fields": [
+          "cost",
+          "partnershipCost",
+          "companyCost"
+        ]
+      }
+    ],
+    "description": "按共同收入和各方案的领取条件，比较工资、劳务、个体户与公司等六种方式。"
+  },
+  "boss-income": {
+    "tabTitle": "老板领取",
+    "layout": "comparison",
+    "inputTitle": "企业利润与领取人数",
+    "resultTitle": "老板领取企业利润规划",
+    "sections": [
+      {
+        "title": "企业利润与分配人数",
+        "columns": 3,
+        "fields": [
+          "profit",
+          "incomeRate",
+          "people"
+        ]
+      },
+      {
+        "title": "每人每月扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "description": "结合企业利润、老板工资与个人扣除，查看工资奖金和分红的分配方案。"
+  },
+  "capital-reduction": {
+    "tabTitle": "股东减资",
+    "layout": "ledger",
+    "inputTitle": "减资条件与股东明细",
+    "resultTitle": "逐股东减资测算",
+    "sections": [
+      {
+        "title": "企业减资条件",
+        "columns": 3,
+        "fields": [
+          "reductionMode",
+          "reductionRate",
+          "retainedProfit"
+        ]
+      }
+    ],
+    "recordColumns": {
+      "title": "各股东出资与减资明细",
+      "placement": "afterSectionsBeforeActions",
+      "width": "full",
+      "fields": [
+        "ownerType",
+        "investment",
+        "paid",
+        "reduction",
+        "received"
+      ]
+    },
+    "description": "先选等比例或不等比例减资，再逐行填写股东投资、实缴和到手金额。"
+  },
+  "bonus-planning": {
+    "tabTitle": "薪奖重分配",
+    "layout": "comparison",
+    "inputTitle": "现有薪酬与工资下限",
+    "resultTitle": "工资年终奖重新分配",
+    "sections": [
+      {
+        "title": "现有工资与奖金",
+        "columns": 3,
+        "fields": [
+          "salary",
+          "bonus",
+          "months"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "优化工资下限",
+        "columns": 2,
+        "fields": [
+          "salaryFloor",
+          "minimumSalary"
+        ]
+      }
+    ],
+    "description": "填写全年工资奖金与扣除，并设置工资下限等约束，比较重新分配方案。"
+  },
+  "multi-source-income": {
+    "tabTitle": "多来源规划",
+    "layout": "comparison",
+    "inputTitle": "全年收入与分配约束",
+    "resultTitle": "工资奖金劳务规划比较",
+    "sections": [
+      {
+        "title": "全年收入与劳务发放",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "region",
+          "laborPayment"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "优化工资下限",
+        "columns": 2,
+        "fields": [
+          "salaryFloor",
+          "minimumSalary"
+        ]
+      }
+    ],
+    "description": "填写全年总收入和扣除，设置工资下限与劳务比例，规划多来源收入的分配。"
+  },
+  "annual-planning": {
+    "tabTitle": "年薪规划",
+    "layout": "comparison",
+    "inputTitle": "年薪与社保公积金联动",
+    "resultTitle": "年薪分配与联动结果",
+    "sections": [
+      {
+        "title": "全年收入与发放",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "months"
+        ]
+      },
+      {
+        "title": "现有每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "社保公积金联动方式",
+        "columns": 2,
+        "fields": [
+          "linked"
+        ]
+      },
+      {
+        "title": "社保缴费基数范围",
+        "columns": 2,
+        "fields": [
+          "socialMin",
+          "socialMax"
+        ]
+      },
+      {
+        "title": "社保个人缴费比例",
+        "columns": 3,
+        "fields": [
+          "pensionRate",
+          "medicalRate",
+          "unemploymentRate"
+        ]
+      },
+      {
+        "title": "公积金缴费基数范围",
+        "columns": 2,
+        "fields": [
+          "fundMin",
+          "fundMax"
+        ]
+      },
+      {
+        "title": "公积金个人缴费比例",
+        "columns": 2,
+        "fields": [
+          "fundRate",
+          "extraFundRate"
+        ]
+      }
+    ],
+    "description": "先填年收入与个人扣除，再按需要展开社保、公积金的缴费基数和联动比例。"
+  },
+  "people-planning": {
+    "tabTitle": "多人领取",
+    "layout": "ledger",
+    "inputTitle": "共同年收入与领取人明细",
+    "resultTitle": "单人与多人领取方案对照",
+    "sections": [
+      {
+        "title": "待分配的共同收入",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "months"
+        ]
+      },
+      {
+        "title": "单人对照方案每月扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "recordColumns": {
+      "title": "多人方案各领取人的每月扣除",
+      "placement": "afterSectionsBeforeActions",
+      "width": "full",
+      "fields": [
+        "social",
+        "fund",
+        "special"
+      ]
+    },
+    "description": "填写共同收入和单人对照扣除，再逐行填写多位领取人的扣除资料。"
+  },
+  "batch-planning": {
+    "tabTitle": "批量年薪",
+    "layout": "ledger",
+    "inputTitle": "工资期间与人员年薪台账",
+    "resultTitle": "逐人年薪规划与汇总",
+    "sections": [
+      {
+        "title": "统一工资发放期间",
+        "columns": 2,
+        "fields": [
+          "months"
+        ]
+      }
+    ],
+    "recordColumns": {
+      "title": "每位人员独立年收入与扣除",
+      "placement": "afterSectionsBeforeActions",
+      "width": "full",
+      "fields": [
+        "gross",
+        "social",
+        "fund",
+        "special"
+      ]
+    },
+    "description": "每行独立填写一人的全年收入与扣除，可导入表格后逐人规划并汇总。"
+  },
+  "income-forms": {
+    "tabTitle": "收入形式对比",
+    "layout": "comparison",
+    "inputTitle": "共同收入与四种领取条件",
+    "resultTitle": "工资劳务与两类个体户对照",
+    "sections": [
+      {
+        "title": "全年收入与地区",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "region"
+        ]
+      },
+      {
+        "title": "职工每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "不同方案的社保承担",
+        "columns": 2,
+        "fields": [
+          "socialMode",
+          "extraSocial"
+        ]
+      },
+      {
+        "title": "劳务支付条件",
+        "columns": 2,
+        "fields": [
+          "laborPayment"
+        ]
+      },
+      {
+        "title": "核定个体户参数",
+        "columns": 2,
+        "fields": [
+          "assessedRate",
+          "exemptAmount"
+        ]
+      },
+      {
+        "title": "查账个体户成本",
+        "columns": 2,
+        "fields": [
+          "cost"
+        ]
+      }
+    ],
+    "description": "用同一笔收入分别填写工资、劳务、核定个体户和查账个体户条件，比较四种领取方式。"
+  }
+}

@@ -5,7 +5,9 @@
 #include <QWidget>
 
 class QComboBox;
-class QFormLayout;
+class QVBoxLayout;
+class QBoxLayout;
+class QTabBar;
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -14,7 +16,6 @@ class SmartTaxCalculationThread;
 class SmartTaxRecordImportThread;
 class QTableWidget;
 class QTemporaryDir;
-class QScrollArea;
 class QGridLayout;
 class QResizeEvent;
 
@@ -55,6 +56,8 @@ private:
     void ShowError(const QString& message, const QString& field = QString());
     void OpenCategory(int index);
     void ScrollToTop();
+    void ArrangeFields();
+    void RefreshFormGeometry();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QLineEdit* m_search;
@@ -65,9 +68,15 @@ private:
     int m_gridColumns = 4;
 
     QList<SmartTaxScenario> m_scenarios;
-    QComboBox *m_scenario, *m_unit;
+    QTabBar* m_scenario;
+    QComboBox* m_unit;
     QLabel *m_description, *m_basis, *m_status;
-    QFormLayout* m_form;
+    QVBoxLayout* m_form;
+    QBoxLayout* m_body;
+    QLabel *m_inputTitle, *m_resultTitle;
+    QMap<QString,QWidget*> m_fieldCells;
+    QMap<QString,QLabel*> m_fieldLabels;
+    QList<QGridLayout*> m_fieldGrids;
     QMap<QString,QWidget*> m_inputs;
     QTextBrowser* m_result;
     QPushButton *m_calculate, *m_export, *m_copy, *m_openReport;
@@ -75,7 +84,7 @@ private:
     QTableWidget* m_records;
     QLabel* m_shareTotal;
     QTemporaryDir* m_previewDirectory;
-    QScrollArea* m_inputScroll;
+    QWidget* m_inputForm;
     SmartTaxCalculationThread* m_worker;
     SmartTaxRecordImportThread* m_importWorker = nullptr;
     QPushButton* m_recordImport = nullptr;

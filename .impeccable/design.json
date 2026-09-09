@@ -1,104 +1,299 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-09T11:39:47+08:00",
+  "generatedAt": "2026-09-09T14:34:12.5758670+08:00",
   "title": "Design System: 财税分析工具 UI 壳",
   "extensions": {
     "colorMeta": {
       "primary-blue": {
         "role": "primary",
         "displayName": "操作蓝",
-        "canonical": "#1F6FEB"
+        "canonical": "#1F6FEB",
+        "tonalRamp": [
+          "oklch(15.00% 0.2023 259.67)",
+          "oklch(26.43% 0.2023 259.67)",
+          "oklch(37.86% 0.2023 259.67)",
+          "oklch(49.29% 0.2023 259.67)",
+          "oklch(60.71% 0.2023 259.67)",
+          "oklch(72.14% 0.2023 259.67)",
+          "oklch(83.57% 0.2023 259.67)",
+          "oklch(95.00% 0.2023 259.67)"
+        ]
       },
       "secondary-blue": {
         "role": "primary",
         "displayName": "次级操作蓝",
-        "canonical": "#185FAF"
+        "canonical": "#185FAF",
+        "tonalRamp": [
+          "oklch(15.00% 0.1443 255.02)",
+          "oklch(26.43% 0.1443 255.02)",
+          "oklch(37.86% 0.1443 255.02)",
+          "oklch(49.29% 0.1443 255.02)",
+          "oklch(60.71% 0.1443 255.02)",
+          "oklch(72.14% 0.1443 255.02)",
+          "oklch(83.57% 0.1443 255.02)",
+          "oklch(95.00% 0.1443 255.02)"
+        ]
       },
       "app-ground": {
         "role": "neutral",
         "displayName": "应用浅灰",
-        "canonical": "#F3F5F7"
+        "canonical": "#F3F5F7",
+        "tonalRamp": [
+          "oklch(15.00% 0.0034 247.86)",
+          "oklch(26.43% 0.0034 247.86)",
+          "oklch(37.86% 0.0034 247.86)",
+          "oklch(49.29% 0.0034 247.86)",
+          "oklch(60.71% 0.0034 247.86)",
+          "oklch(72.14% 0.0034 247.86)",
+          "oklch(83.57% 0.0034 247.86)",
+          "oklch(95.00% 0.0034 247.86)"
+        ]
       },
       "sidebar-surface": {
         "role": "neutral",
         "displayName": "侧栏雾灰",
-        "canonical": "#F8F9FB"
+        "canonical": "#F8F9FB",
+        "tonalRamp": [
+          "oklch(15.00% 0.0029 264.54)",
+          "oklch(26.43% 0.0029 264.54)",
+          "oklch(37.86% 0.0029 264.54)",
+          "oklch(49.29% 0.0029 264.54)",
+          "oklch(60.71% 0.0029 264.54)",
+          "oklch(72.14% 0.0029 264.54)",
+          "oklch(83.57% 0.0029 264.54)",
+          "oklch(95.00% 0.0029 264.54)"
+        ]
       },
       "surface": {
         "role": "neutral",
         "displayName": "内容白",
-        "canonical": "#FFFFFF"
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 0.00)",
+          "oklch(26.43% 0.0000 0.00)",
+          "oklch(37.86% 0.0000 0.00)",
+          "oklch(49.29% 0.0000 0.00)",
+          "oklch(60.71% 0.0000 0.00)",
+          "oklch(72.14% 0.0000 0.00)",
+          "oklch(83.57% 0.0000 0.00)",
+          "oklch(95.00% 0.0000 0.00)"
+        ]
       },
       "text-primary": {
         "role": "neutral",
         "displayName": "正文墨灰",
-        "canonical": "#1F2933"
+        "canonical": "#1F2933",
+        "tonalRamp": [
+          "oklch(15.00% 0.0233 248.68)",
+          "oklch(26.43% 0.0233 248.68)",
+          "oklch(37.86% 0.0233 248.68)",
+          "oklch(49.29% 0.0233 248.68)",
+          "oklch(60.71% 0.0233 248.68)",
+          "oklch(72.14% 0.0233 248.68)",
+          "oklch(83.57% 0.0233 248.68)",
+          "oklch(95.00% 0.0233 248.68)"
+        ]
       },
       "text-muted": {
         "role": "neutral",
         "displayName": "说明灰",
-        "canonical": "#596572"
+        "canonical": "#596572",
+        "tonalRamp": [
+          "oklch(15.00% 0.0255 250.44)",
+          "oklch(26.43% 0.0255 250.44)",
+          "oklch(37.86% 0.0255 250.44)",
+          "oklch(49.29% 0.0255 250.44)",
+          "oklch(60.71% 0.0255 250.44)",
+          "oklch(72.14% 0.0255 250.44)",
+          "oklch(83.57% 0.0255 250.44)",
+          "oklch(95.00% 0.0255 250.44)"
+        ]
       },
       "selection-blue": {
         "role": "secondary",
         "displayName": "选择浅蓝",
-        "canonical": "#E8F1FF"
+        "canonical": "#E8F1FF",
+        "tonalRamp": [
+          "oklch(15.00% 0.0212 259.19)",
+          "oklch(26.43% 0.0212 259.19)",
+          "oklch(37.86% 0.0212 259.19)",
+          "oklch(49.29% 0.0212 259.19)",
+          "oklch(60.71% 0.0212 259.19)",
+          "oklch(72.14% 0.0212 259.19)",
+          "oklch(83.57% 0.0212 259.19)",
+          "oklch(95.00% 0.0212 259.19)"
+        ]
       },
       "success-surface": {
         "role": "tertiary",
         "displayName": "成功浅绿",
-        "canonical": "#F1FAF4"
+        "canonical": "#F1FAF4",
+        "tonalRamp": [
+          "oklch(15.00% 0.0123 157.01)",
+          "oklch(26.43% 0.0123 157.01)",
+          "oklch(37.86% 0.0123 157.01)",
+          "oklch(49.29% 0.0123 157.01)",
+          "oklch(60.71% 0.0123 157.01)",
+          "oklch(72.14% 0.0123 157.01)",
+          "oklch(83.57% 0.0123 157.01)",
+          "oklch(95.00% 0.0123 157.01)"
+        ]
       },
       "warning-surface": {
         "role": "tertiary",
         "displayName": "等待浅黄",
-        "canonical": "#FFF9EB"
+        "canonical": "#FFF9EB",
+        "tonalRamp": [
+          "oklch(15.00% 0.0195 87.51)",
+          "oklch(26.43% 0.0195 87.51)",
+          "oklch(37.86% 0.0195 87.51)",
+          "oklch(49.29% 0.0195 87.51)",
+          "oklch(60.71% 0.0195 87.51)",
+          "oklch(72.14% 0.0195 87.51)",
+          "oklch(83.57% 0.0195 87.51)",
+          "oklch(95.00% 0.0195 87.51)"
+        ]
       },
       "error-surface": {
         "role": "tertiary",
         "displayName": "错误浅红",
-        "canonical": "#FFF4F3"
-      },
-      "catalog-ground": {
-        "role": "neutral",
-        "displayName": "目录炭灰",
-        "canonical": "#2C2F39"
+        "canonical": "#FFF4F3",
+        "tonalRamp": [
+          "oklch(15.00% 0.0119 23.70)",
+          "oklch(26.43% 0.0119 23.70)",
+          "oklch(37.86% 0.0119 23.70)",
+          "oklch(49.29% 0.0119 23.70)",
+          "oklch(60.71% 0.0119 23.70)",
+          "oklch(72.14% 0.0119 23.70)",
+          "oklch(83.57% 0.0119 23.70)",
+          "oklch(95.00% 0.0119 23.70)"
+        ]
       },
       "catalog-card-title": {
         "role": "neutral",
         "displayName": "目录标题墨灰",
-        "canonical": "#252B36"
+        "canonical": "#252B36",
+        "tonalRamp": [
+          "oklch(15.00% 0.0219 262.50)",
+          "oklch(26.43% 0.0219 262.50)",
+          "oklch(37.86% 0.0219 262.50)",
+          "oklch(49.29% 0.0219 262.50)",
+          "oklch(60.71% 0.0219 262.50)",
+          "oklch(72.14% 0.0219 262.50)",
+          "oklch(83.57% 0.0219 262.50)",
+          "oklch(95.00% 0.0219 262.50)"
+        ]
       },
       "catalog-card-count": {
         "role": "neutral",
         "displayName": "目录项目数灰",
-        "canonical": "#606B7A"
+        "canonical": "#606B7A",
+        "tonalRamp": [
+          "oklch(15.00% 0.0272 256.17)",
+          "oklch(26.43% 0.0272 256.17)",
+          "oklch(37.86% 0.0272 256.17)",
+          "oklch(49.29% 0.0272 256.17)",
+          "oklch(60.71% 0.0272 256.17)",
+          "oklch(72.14% 0.0272 256.17)",
+          "oklch(83.57% 0.0272 256.17)",
+          "oklch(95.00% 0.0272 256.17)"
+        ]
       },
-      "catalog-supporting": {
+      "catalog-card-surface": {
         "role": "neutral",
-        "displayName": "目录说明浅灰",
-        "canonical": "#C6CBD5"
+        "displayName": "目录浅灰",
+        "canonical": "#F8FAFC",
+        "tonalRamp": [
+          "oklch(15.00% 0.0034 247.86)",
+          "oklch(26.43% 0.0034 247.86)",
+          "oklch(37.86% 0.0034 247.86)",
+          "oklch(49.29% 0.0034 247.86)",
+          "oklch(60.71% 0.0034 247.86)",
+          "oklch(72.14% 0.0034 247.86)",
+          "oklch(83.57% 0.0034 247.86)",
+          "oklch(95.00% 0.0034 247.86)"
+        ]
       },
-      "catalog-card-hover": {
+      "catalog-icon-blue": {
         "role": "secondary",
-        "displayName": "目录悬停浅蓝",
-        "canonical": "#F2F6FD"
+        "displayName": "业务图标蓝",
+        "canonical": "#397ACC",
+        "tonalRamp": [
+          "oklch(15.00% 0.1429 255.59)",
+          "oklch(26.43% 0.1429 255.59)",
+          "oklch(37.86% 0.1429 255.59)",
+          "oklch(49.29% 0.1429 255.59)",
+          "oklch(60.71% 0.1429 255.59)",
+          "oklch(72.14% 0.1429 255.59)",
+          "oklch(83.57% 0.1429 255.59)",
+          "oklch(95.00% 0.1429 255.59)"
+        ]
       },
-      "catalog-card-pressed": {
+      "interaction-hover": {
         "role": "secondary",
-        "displayName": "目录按下浅蓝",
-        "canonical": "#E4EDFA"
+        "displayName": "交互悬停浅蓝",
+        "canonical": "#EFF6FF",
+        "tonalRamp": [
+          "oklch(15.00% 0.0142 254.60)",
+          "oklch(26.43% 0.0142 254.60)",
+          "oklch(37.86% 0.0142 254.60)",
+          "oklch(49.29% 0.0142 254.60)",
+          "oklch(60.71% 0.0142 254.60)",
+          "oklch(72.14% 0.0142 254.60)",
+          "oklch(83.57% 0.0142 254.60)",
+          "oklch(95.00% 0.0142 254.60)"
+        ]
       },
-      "catalog-focus": {
+      "interaction-pressed": {
         "role": "secondary",
-        "displayName": "目录焦点蓝",
-        "canonical": "#85B5FF"
+        "displayName": "交互按下浅蓝",
+        "canonical": "#DDEEFF",
+        "tonalRamp": [
+          "oklch(15.00% 0.0293 248.14)",
+          "oklch(26.43% 0.0293 248.14)",
+          "oklch(37.86% 0.0293 248.14)",
+          "oklch(49.29% 0.0293 248.14)",
+          "oklch(60.71% 0.0293 248.14)",
+          "oklch(72.14% 0.0293 248.14)",
+          "oklch(83.57% 0.0293 248.14)",
+          "oklch(95.00% 0.0293 248.14)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "输入边框灰",
+        "canonical": "#BFC9D5",
+        "tonalRamp": [
+          "oklch(15.00% 0.0201 252.90)",
+          "oklch(26.43% 0.0201 252.90)",
+          "oklch(37.86% 0.0201 252.90)",
+          "oklch(49.29% 0.0201 252.90)",
+          "oklch(60.71% 0.0201 252.90)",
+          "oklch(72.14% 0.0201 252.90)",
+          "oklch(83.57% 0.0201 252.90)",
+          "oklch(95.00% 0.0201 252.90)"
+        ]
+      },
+      "tab-surface": {
+        "role": "neutral",
+        "displayName": "页签浅灰",
+        "canonical": "#F3F6FA",
+        "tonalRamp": [
+          "oklch(15.00% 0.0062 255.47)",
+          "oklch(26.43% 0.0062 255.47)",
+          "oklch(37.86% 0.0062 255.47)",
+          "oklch(49.29% 0.0062 255.47)",
+          "oklch(60.71% 0.0062 255.47)",
+          "oklch(72.14% 0.0062 255.47)",
+          "oklch(83.57% 0.0062 255.47)",
+          "oklch(95.00% 0.0062 255.47)"
+        ]
       }
     },
     "typographyMeta": {
       "page-title": {
         "displayName": "页面标题",
-        "purpose": "当前分析模块的最高层级标题。"
+        "purpose": "文件分析与智能算税工作面的最高层级标题。"
       },
       "product-title": {
         "displayName": "功能性产品名",
@@ -124,13 +319,13 @@
         "displayName": "状态细节",
         "purpose": "状态说明和侧栏复核提示。"
       },
-      "catalog-title": {
-        "displayName": "智能算税目录标题",
-        "purpose": "目录首页27px标题，仅用于本目录。"
-      },
       "catalog-card-title": {
         "displayName": "业务分类标题",
         "purpose": "24张原生卡片的16px半粗中文标题，允许换行。"
+      },
+      "field-group-title": {
+        "displayName": "业务字段组标题",
+        "purpose": "每个场景中14px半粗的语义分组标题。"
       }
     },
     "motion": [
@@ -193,9 +388,9 @@
       "name": "Smart Tax Category Card",
       "kind": "card",
       "refersTo": "catalog-card",
-      "description": "原生Qt目录卡片的面板预览；标题、项目数、彩色本地FontAwesome4图标组成入口，默认白底，悬停/按下浅蓝、3px焦点描边。SVG路径取自工程现有同名字体资源；不是新增交付资产。",
+      "description": "原生 Qt 分类卡片的预览：浅灰卡片、左侧蓝色本地图标、右侧标题与项目数；悬停和按下变为浅蓝，焦点使用 2px 蓝色描边。SVG 路径来自已有 Font Awesome 4 资源。",
       "html": "<div class=\"ds-catalog-ground\"><button class=\"ds-catalog-card\" aria-label=\"工资个税规划，13 个测算项目\"><span class=\"ds-catalog-name\">工资个税规划</span><span class=\"ds-catalog-count\">13 个测算项目</span><svg class=\"ds-catalog-icon\" viewBox=\"0 0 1792 1792\" aria-hidden=\"true\"><path transform=\"translate(0 1536) scale(1 -1)\" d=\"M768 384h384v96h-128v448h-114l-148 -137l77 -80q42 37 55 57h2v-288h-128v-96zM1280 640q0 -70 -21 -142t-59.5 -134t-101.5 -101t-138 -39t-138 39t-101.5 101t-59.5 134t-21 142t21 142t59.5 134t101.5 101t138 39t138 -39t101.5 -101t59.5 -134t21 -142zM1792 384 v512q-106 0 -181 75t-75 181h-1152q0 -106 -75 -181t-181 -75v-512q106 0 181 -75t75 -181h1152q0 106 75 181t181 75zM1920 1216v-1152q0 -26 -19 -45t-45 -19h-1792q-26 0 -45 19t-19 45v1152q0 26 19 45t45 19h1792q26 0 45 -19t19 -45z\"/></svg></button></div>",
-      "css": ".ds-catalog-ground { padding: 18px; background: #2C2F39; } .ds-catalog-card { display: block; position: relative; width: 250px; min-width: 170px; height: 94px; padding: 0; background: #FFFFFF; border: 1px solid #FFFFFF; border-radius: 10px; text-align: left; font-family: \"Microsoft YaHei UI\"; cursor: pointer; } .ds-catalog-card:hover { background: #F2F6FD; border-color: #F2F6FD; } .ds-catalog-card:active { background: #E4EDFA; border-color: #E4EDFA; } .ds-catalog-card:focus-visible { outline: 3px solid #85B5FF; outline-offset: -3px; } .ds-catalog-name { position: absolute; left: 18px; right: 18px; top: 13px; color: #252B36; font-size: 16px; font-weight: 600; } .ds-catalog-count { position: absolute; left: 18px; top: 64px; color: #606B7A; font-size: 12px; font-weight: 400; } .ds-catalog-icon { position: absolute; right: 19px; bottom: 10px; width: 29px; height: 29px; fill: #C8750D; }"
+      "css": ".ds-catalog-ground { padding: 18px; background: #FFFFFF; } .ds-catalog-card { display: block; position: relative; width: 250px; min-width: 170px; height: 94px; padding: 0; background: #F8FAFC; border: 1px solid #D6DCE3; border-radius: 8px; text-align: left; font-family: \"Microsoft YaHei UI\"; cursor: pointer; } .ds-catalog-card:hover { background: #EFF6FF; } .ds-catalog-card:active { background: #DDEEFF; } .ds-catalog-card:focus-visible { outline: 2px solid #4C8DD9; outline-offset: -2px; } .ds-catalog-name { position: absolute; left: 56px; right: 16px; top: 15px; color: #252B36; font-size: 16px; font-weight: 600; } .ds-catalog-count { position: absolute; left: 56px; top: 65px; color: #606B7A; font-size: 12px; font-weight: 400; } .ds-catalog-icon { position: absolute; left: 16px; top: 18px; width: 28px; height: 32px; fill: #397ACC; }"
     },
     {
       "name": "Smart Tax Catalog Search",
@@ -203,24 +398,40 @@
       "refersTo": "catalog-search",
       "description": "原生QLineEdit的搜索预览；分类与项目名匹配、清除和输入法沿用原生行为。Qt5.9空框提示以不透明#596572绘制，组合输入期间隐藏。无匹配时显示换关键词或清除搜索提示。",
       "html": "<div class=\"ds-catalog-search-ground\"><input class=\"ds-catalog-search\" type=\"search\" aria-label=\"搜索算税业务或测算项目\" placeholder=\"搜索业务或测算项目\" maxlength=\"80\"></div>",
-      "css": ".ds-catalog-search-ground { padding: 18px; background: #2C2F39; } .ds-catalog-search { width: 232px; height: 38px; padding: 0 12px; background: #FFFFFF; color: #24313E; border: 2px solid #FFFFFF; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-catalog-search::placeholder { color: #596572; opacity: 1; } .ds-catalog-search:hover { background: #FFFFFF; } .ds-catalog-search:focus-visible { border-color: #85B5FF; outline: none; }"
+      "css": ".ds-catalog-search-ground { padding: 18px; background: #FFFFFF; } .ds-catalog-search { width: 232px; height: 38px; padding: 0 12px; background: #FFFFFF; color: #24313E; border: 2px solid #BFC9D5; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-catalog-search::placeholder { color: #596572; opacity: 1; } .ds-catalog-search:hover { background: #FFFFFF; } .ds-catalog-search:focus-visible { border-color: #4C8DD9; outline: none; }"
+    },
+    {
+      "name": "Smart Tax Scenario Tabs",
+      "kind": "nav",
+      "refersTo": "scenario-tab",
+      "description": "非等宽单行场景页签，选中项浅蓝面与蓝底线；完整文字通过横向滚动保持可选，单场景分类隐藏导航行。预览用原生横向滚动表达 Qt 箭头溢出行为。",
+      "html": "<div class=\"ds-scenario-tabs\" role=\"tablist\" aria-label=\"计算场景\"><button class=\"ds-scenario-tab ds-selected\" role=\"tab\" aria-selected=\"true\">工资个税</button><button class=\"ds-scenario-tab\" role=\"tab\" aria-selected=\"false\">年终奖</button><button class=\"ds-scenario-tab\" role=\"tab\" aria-selected=\"false\">工资与奖金对比</button></div>",
+      "css": ".ds-scenario-tabs { display: flex; overflow-x: auto; background: #FFFFFF; border-bottom: 1px solid #D6DCE3; } .ds-scenario-tab { flex: none; min-height: 36px; padding: 0 12px; margin-right: 2px; color: #3D4854; background: #F3F6FA; border: 1px solid #D6DCE3; border-bottom: 2px solid #D6DCE3; font-family: 'Microsoft YaHei UI'; font-size: 13px; white-space: nowrap; } .ds-scenario-tab.ds-selected { color: #185FAF; background: #E8F1FF; border-bottom-color: #1F6FEB; } .ds-scenario-tab:hover { background: #EFF6FF; } .ds-scenario-tab:focus-visible { border: 2px solid #4C8DD9; padding: 0 11px; outline: none; }"
+    },
+    {
+      "name": "Smart Tax Labeled Input",
+      "kind": "input",
+      "refersTo": "smart-tax-field",
+      "description": "业务字段的标签位于控件上方，支持换行；不透明说明灰占位提示保留可读性，焦点强化边框且保持几何。",
+      "html": "<label class=\"ds-tax-field\"><span>月工资（元）</span><input class=\"ds-tax-input\" placeholder=\"请输入金额\" inputmode=\"decimal\"></label>",
+      "css": ".ds-tax-field { display: flex; flex-direction: column; gap: 6px; min-width: 160px; color: #3D4854; font-family: 'Microsoft YaHei UI'; font-size: 13px; } .ds-tax-input { min-height: 34px; padding: 0 9px; color: #24313E; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 5px; font-family: 'Microsoft YaHei UI'; font-size: 13px; } .ds-tax-input::placeholder { color: #596572; opacity: 1; } .ds-tax-input:focus-visible { border: 2px solid #4C8DD9; padding: 0 8px; outline: none; }"
     }
   ],
   "narrative": {
     "northStar": "专业财税操作面",
-    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，补齐两份来源文件，查看校验状态，再主动生成报告。它采用财税从业者熟悉的 Windows 企业软件语法，但只保留完成任务所需的信息，不引入企业档案、企业切换、指标看板或装饰性数据展示。\n\n整体气质专业、克制、清晰。浅灰应用底与白色内容面建立稳定分区，深色中文保证长时间阅读，蓝色只负责选中、焦点、流程进度和主动作；成功、警告、错误使用独立且低饱和的状态面。正式产品名称和品牌资产尚未确定，因此当前界面只使用功能性名称，不制造 Logo 或品牌主张。\n\n智能算税分类首页在同一侧栏旁使用炭灰底与白色业务卡片，作为先选业务再测算的入口；进入分类后回到既有浅色参数与结果工作面。这是 Windows Qt Widgets 的局部导航模式，颜色和卡片规则仅适用于该目录，其他模块继续沿用现有浅色面。",
+    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，补齐当前模块的必需文件，查看校验状态，再主动生成报告。它采用财税从业者熟悉的 Windows 企业软件语法，但只保留完成任务所需的信息，不引入企业档案、企业切换、指标看板或装饰性数据展示。\n\n整体气质专业、克制、清晰。浅灰应用底与白色内容面建立稳定分区，深色中文保证长时间阅读，蓝色只负责选中、焦点、流程进度和主动作；成功、警告、错误使用独立且低饱和的状态面。正式产品名称和品牌资产尚未确定，因此当前界面只使用功能性名称，不制造 Logo 或品牌主张。\n\n智能算税分类首页延续同一白色工作面，以浅灰卡片、蓝色业务图标和深色标题组织入口。详情用一行页签直接呈现本类场景，参数按业务含义分组；简单测算并列展示输入和结果，比较、专题、行表与退休类使用完整宽度。各模块共用稳定的侧栏与操作色，输入结构服从各自业务。",
     "keyCharacteristics": [
       "固定侧栏与单一主内容面，模块选择和文件任务始终分离。",
-      "两个来源文件等宽并列，缺失、就绪、错误与移除状态直接可读。",
-      "“生成报告”是每个界面的唯一强主动作，校验通过前保持禁用。",
+      "两个文件位等宽并列；财务模块第一份工作簿必需、第二份为可选补充，发票模块按各自规则校验，缺失、就绪、错误与移除状态直接可读。",
+      "文件分析以“生成报告”为唯一强主动作，校验通过前保持禁用；智能算税对应“开始计算”或“生成分析报告”。",
       "以浅色面、细边框和状态色表达层级，不依赖装饰性阴影。",
       "中文文案直接说明输入要求、当前状态与下一步。",
-      "智能算税以 24 类有序业务卡片组织 52 个测算项目，搜索与返回操作保持当前任务的连续性。"
+      "智能算税以 24 类有序业务卡片组织 52 个测算项目，一行场景页签与逐业务输入分组帮助用户直接选择和填写。"
     ],
     "rules": [
       {
         "name": "The One Primary Voice Rule",
-        "body": "同一视图只有“生成报告”使用饱和操作蓝；选择文件、移除与导航不得与它争夺主动作层级。",
+        "body": "同一视图以“生成报告”“开始计算”或“生成分析报告”中的当前主动作使用饱和操作蓝；选择文件、移除、保存与导航保持次级层级。",
         "section": "colors"
       },
       {
@@ -250,7 +461,12 @@
       },
       {
         "name": "The File Convergence Rule",
-        "body": "两个所需文件必须各自有独立状态，只有全部就绪且校验通过后，流程、状态条和主按钮才共同进入完成态。",
+        "body": "每个文件位必须有独立状态；只有当前模块的必需文件全部就绪且校验通过后，流程、状态条和主按钮才共同进入完成态，可选补充文件不得单独阻塞财务分析。",
+        "section": "components"
+      },
+      {
+        "name": "The Request Context Rule",
+        "body": "分析参数是请求级上下文，不得演变为企业档案、企业切换器或隐式持久化配置。",
         "section": "components"
       }
     ],
@@ -258,8 +474,10 @@
       "Do 保持财务报表分析、进销项发票分析和智能算税三个模块在左侧导航中直接可见；各模块使用适合其输入的工作区。",
       "Do 让每个文件位明确显示类型、格式要求、文件名、当前状态、选择/重选和移除动作。",
       "Do 使用状态条解释按钮为何可用或不可用，并在生成中、成功和失败时更新同一位置。",
+      "Do 在参数未完整时保持参数区展开，并让“生成报告”继续禁用。",
       "Do 保持风险文案为需要专业复核的提示，不把界面颜色当作违法结论。",
-      "Do 保留键盘焦点、可访问名称、工具提示和长文件名中部省略行为。"
+      "Do 保留键盘焦点、可访问名称、工具提示和长文件名中部省略行为。",
+      "Do 让智能算税入口融入白色工作面，以一行页签显示本类场景，并按业务含义组织字段和宽表。"
     ],
     "donts": [
       "Don't 增加企业档案、企业切换或企业选择流程；当前产品由用户直接上传文件生成报告。",
