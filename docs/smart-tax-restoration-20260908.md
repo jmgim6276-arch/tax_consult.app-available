@@ -76,7 +76,9 @@
 - 新版状态为 **pending，待用户验收**。本次 `$neat-freak` 是知识收尾请求，不登记为验收通过。旧包与其验收证据见[28 场景阶段记录](smart-tax-equity-closure-20260908.md#本地交付与验收)。
 - 人工续做入口为 `build/RESUME.md`，`build/smart-tax-package.json` 指向最新交付。`build/smart-tax-reports/package.json` 与 `build/smart-tax-detail-audit-20260908/package.json` 保留细节补全阶段包；更早的包指针保留在 `build/smart-tax-detail-audit-20260908/previous-package.json`。
 
-## 知识收尾核验（2026-09-09）
+## 细节补全阶段的知识收尾快照（2026-09-09）
+
+以下核验、文件数、工作树状态和“未推送”均描述浅色界面适配之前的收尾现场，不是当前状态。最新包、GitHub 同步与清场预览统一见[当前收尾记录](smart-tax-adaptive-ui-20260909.md#当前知识收尾与-github-同步2026-09-09)。
 
 关联 Issue #10，消除 README／产品／构建／测试说明仍把旧 28 场景当现役、已接入功能仍列待办、7 张创业类型原图仍列未找到等矛盾。本页维护业务覆盖与交付状态；[资料清单](smart-tax-source-inventory-20260908.md)只维护文件级来源和缺件；补全前审计和旧验收记录明确限定为历史快照。
 

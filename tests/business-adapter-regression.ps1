@@ -14,6 +14,7 @@ $requiredFiles = @(
     'app\legacybusinessanalysisadapter.cpp',
     'app\legacyfinancialanalysisengine.h',
     'app\legacyfinancialanalysisengine.cpp',
+    'app\smarttaxreports.pri',
     'app\financialworkbook.h',
     'app\financialworkbook.cpp',
     'app\calamineprocessworkbookreader.h',
@@ -51,6 +52,7 @@ if ($failures.Count -eq 0) {
     $calamineAdapter = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'app\calamineprocessworkbookreader.cpp')
     $calamineWorker = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'excel-parser\src\main.rs')
     $project = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'app\caishui-ui-shell.pro')
+    $sharedProject = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'app\smarttaxreports.pri')
     $buildScript = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'scripts\build-ui-shell.ps1')
 
     foreach ($factoryGuard in @('CAISHUI_BUSINESS_ENGINE', 'LegacyBusinessAnalysisAdapter', 'UnavailableBusinessAnalysisAdapter')) {
@@ -124,12 +126,18 @@ if ($failures.Count -eq 0) {
             $failures.Add("Financial parser does not normalize legacy currency units: $unitGuard")
         }
     }
-    foreach ($projectGuard in @('contains(CONFIG, business_engine)', 'QT += printsupport', 'calamineprocessworkbookreader.cpp', 'financialworkbook.cpp', 'legacyfinancialanalysisengine.cpp', '../cwtjzb.cpp', '../swtjzb.cpp')) {
+    foreach ($projectGuard in @('contains(CONFIG, business_engine)', 'QT += printsupport', 'include(smarttaxreports.pri)', 'legacyfinancialanalysisengine.cpp', '../cwtjzb.cpp', '../swtjzb.cpp')) {
         if ($project -notmatch [regex]::Escape($projectGuard)) {
             $failures.Add("qmake business-engine configuration is missing: $projectGuard")
         }
     }
-    if ($project -match 'LIBXL_ROOT|-lxl' -or $buildScript -match 'SYY_LIBXL|libxl\.dll|LibXLRoot') {
+    # Excel readers are shared by the UI shell and business build through this include.
+    foreach ($sharedGuard in @('$$PWD/calamineprocessworkbookreader.cpp', '$$PWD/financialworkbook.cpp')) {
+        if ($sharedProject -notmatch [regex]::Escape($sharedGuard)) {
+            $failures.Add("Shared qmake workbook configuration is missing: $sharedGuard")
+        }
+    }
+    if ($project -match 'LIBXL_ROOT|-lxl' -or $sharedProject -match 'LIBXL_ROOT|-lxl' -or $buildScript -match 'SYY_LIBXL|libxl\.dll|LibXLRoot') {
         $failures.Add('Business build or deployment still carries a LibXL dependency.')
     }
     foreach ($buildGuard in @('EnableBusinessEngine', 'ExcelParserPath', 'SYY_EXCEL_PARSER_PATH', 'cargo.exe', 'excel-parser.exe', '"build\$buildVariant"')) {

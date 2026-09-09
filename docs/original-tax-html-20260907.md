@@ -76,7 +76,7 @@
 
 Git 审计发现税务夹具逐字节校验哈希，但尚未禁用平台换行转换；已在 `.gitattributes` 对 `tests/tax-report-oracle/fixtures/**` 设置 `-text`，与离线资源的处理一致。通过开启 `core.autocrlf` 的暂存区导出核对捕获哈希，防止后续 Windows checkout 把已通过的夹具变成哈希误报。
 
-发布状态为“本地交付已验收、知识已收尾、本地提交已保存”。2026-09-08 只读查询确认快照仓库远端仍为阶段 1 的 `a5acd6f32f26763992603bed6106261efd9b49e9`，Issue #13 仍为 OPEN。`pending`：阶段 2 远端源码同步、Issue 进度及 HTML/PPTX 交付口径同步；本次没有对外提交消息或关闭 Issue。原 Issue 的 HTML/PDF 表述早于用户 2026-09-07 的 HTML/PPTX 要求，以[当前验收范围](report-parity.md)记录用户已确认的覆盖关系。待发布的脱敏进度草稿保存在本地 `build/issue-13-stage2-20260908.md`。
+该阶段在 2026-09-08 的状态为“本地交付已验收、知识已收尾、本地提交已保存”；当时快照远端仍为阶段 1 的 `a5acd6f32f26763992603bed6106261efd9b49e9`。阶段 2 源码现已纳入后续智能算税分支，GitHub 同步统一见[2026-09-09 当前收尾记录](smart-tax-adaptive-ui-20260909.md#当前知识收尾与-github-同步2026-09-09)。`pending` 仍包含 Issue #13 的进度及 HTML/PPTX 交付口径同步；未对外提交消息或关闭 Issue。原 Issue 的 HTML/PDF 表述早于用户 2026-09-07 的 HTML/PPTX 要求，以[当前验收范围](report-parity.md)记录用户已确认的覆盖关系。待发布的脱敏进度草稿保存在本地 `build/issue-13-stage2-20260908.md`。
 
 `out-of-scope`：原版 PPTX、彩色模板缺件、会计核准规则/样本、签名安装器与干净 Windows 验收。保留 warning：原版低对比度和 3D 标签遮挡、构建说明中有日期边界的历史编译告警，以及非 C++/非资源文本的 Git LF→CRLF 提示。完整暂存区 `git diff --check` 还报告了上游 Font Awesome SVG 和原版捕获夹具共 33 个文件的空白/CRLF 告警；这些文件须按已核验哈希保存原字节，未为消除提示修改捕获内容。排除这两类固定字节文件后，自有代码与文档的空白检查通过；未把完整检查写成零告警。
 

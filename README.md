@@ -52,7 +52,7 @@ NativeReportRenderer 组织输出
 
 ## GitHub
 
-- 本阶段源码快照仓库：<https://github.com/jmgim6276-arch/tax_consult.app-available>（私有）。2026-09-09 只读复核远端仍为财务 HTML 阶段 1（`a5acd6f`）；税务 HTML 阶段 2、已验收的旧 28 场景包及待验收的 52 场景包均保留在本地，尚未同步远端。交付源码版本与现役工作树统一见[续做记录](docs/smart-tax-adaptive-ui-20260909.md)。原始压缩包、客户报表和构建缓存保留在本机。
+- 本阶段源码快照仓库：<https://github.com/jmgim6276-arch/tax_consult.app-available>（私有），交付分支为 `main`。源码包含已验收的税务 HTML 阶段 2，以及智能算税 24 类／52 场景、浅色首页和逐场景适配。程序及源码 ZIP 固定于 `4c847f8`，新版仍待用户验收；后续收尾提交维护检查和文档。交付入口、版本与同步凭证统一见[续做记录](docs/smart-tax-adaptive-ui-20260909.md)。原始压缩包、客户报表、EXE 验收包和构建缓存保留在本机。
 - 开发历史与现有问题追踪：<https://github.com/jmgim6276-arch/caishui-suiyue/issues>。文档中的历史 Issue 编号指向此仓库，快照提交不代表关闭这些任务或发布客户安装包。
 
 新仓库从当前阶段快照开始，不复制旧 Git 历史；原开发仓库与本地交付程序继续保留。克隆快照后按 [Windows 构建说明](docs/build-windows.md)构建，原始压缩包不是现役构建依赖。

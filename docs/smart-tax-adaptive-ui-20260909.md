@@ -22,3 +22,26 @@
 本轮实际回归为 **18 通过、0 失败、0 跳过**，包含实际 XLS／XLSX 导入。界面检查补入连续键盘切换、各条件选项的展开／收起、字段与动作按钮不得重叠，以及空结果两个段落不得叠印。参数区使用普通父布局随外层页面滚动；不再手工锁定内层滚动视口高度。金额与股东比例空白提示使用不透明文字，保持可读性。
 
 **状态：待用户验收。** 前版深色目录已被本次修正替代；旧包保留为历史证据。逐月专用源码仍缺，不能将本次界面适配当作缺失算法恢复。
+
+## 当前知识收尾与 GitHub 同步（2026-09-09）
+
+用户要求 `$neat-freak` 完成后提交到 GitHub。本页作为当前交付和续做入口；此前 28 场景、52 场景细节补全和深色目录的日期记录只保留各自阶段证据。源码交付使用私有仓库 [tax_consult.app-available 的 main](https://github.com/jmgim6276-arch/tax_consult.app-available/tree/main)，Issue #10／#13 继续在原开发仓库跟踪。
+
+程序与源码 ZIP 的固定提交为 `4c847f88e05b72a9047cb1c9549a1cb708877ab4`，本次收尾未更换交付文件。EXE SHA-256 为 `a339b82764c1f6bb9fadc525ca62ab72ccdbd04028097cf5d835fdb25e2b6cd7`，ZIP SHA-256 为 `075c4a2a6762ff8f3f7883c901cae43104d764a5b9b782f0d61a5607ed526914`。源码 ZIP 保留交付时文档；GitHub 后续提交中的收尾状态与检查修订以仓库为准。
+
+| 事实面 | 状态 | 当前证据与处置 |
+| --- | --- | --- |
+| 代码与检查 | `changed-and-verified` | 52 个唯一场景；源码 ZIP 的 377 个文件与固定提交的原始 Git blob 一致。修正旧静态检查只读取 `.pro` 的误报：现在同时确认 `smarttaxreports.pri` 被引入，以及两个共用 Excel 源文件仍在其中；保留 LibXL 禁入检查 |
+| 本地运行态 | `verified-current` | 重新按包内快捷方式目标启动，UI 空闲且响应正常，7 个 Qt／MinGW 模块来自包内；仅关闭本次自建探测进程。验收页在 Edge 离线打开，无脚本错误、远程请求或缺图；197 个文件中，清单覆盖其余 196 个且全部哈希一致 |
+| 文档 | `changed-and-verified` | README、当前入口及税务恢复指针统一到本版；旧阶段的未推送和工作树状态明确限定为历史。Markdown 本地路径、标题锚点和规则引用已检查 |
+| 规则 | `verified-current` | 机械盘点当前项目的非构建／依赖文件与 34 份 Markdown；仅根 AGENTS.md 为项目规则，无子规则、override、CLAUDE 镜像或软链。规则引用有效，本次不改规则或业务源码编码 |
+| 记忆 | `not-applicable` | 未发现本项目获准维护的记忆入口；宿主生成历史保持只读。人工续做文件 `build/RESUME.md` 按项目文档更新 |
+| 工作区 | `verified-current` | 当前分支保存收尾提交；另外两个旧工作树只读核对，其中桌面源码工作树仍有 111 项状态记录。未把其内容判定为冗余，也未清场 |
+
+本轮重新执行包哈希、源码字节、启动、离线入口、文档链接与 9 项静态回归。前述 18 项 Qt 测试、全部场景计算和两个构建取自本版交付日志核验，未将日志复核写成重新编译。GitHub 的 [Source checks](https://github.com/jmgim6276-arch/tax_consult.app-available/actions/workflows/source-checks.yml) 是静态检查及 Calamine worker 测试，不等同于 Qt 界面验收。推送后的远端 HEAD、CI 结果和本次核验凭证保存在本地 `build/neat-smart-tax-ui-20260909/closeout-receipt.json`。
+
+**Pending**：新版用户验收、逐月专用源码、注销余额自动回填和合同自动填写；详细业务缺口见[覆盖表](smart-tax-restoration-20260908.md#24-类业务的当前覆盖)。**Out-of-scope**：原版 PPTX、会计核准样本、账号后台、签名安装器、干净 Windows 验收、原开发仓库的 Issue 改写／关闭、全局记忆和其他项目内容。GitHub 源码同步不表示客户安装包发布。
+
+**Warning**：交付构建仍有 `smarttaxworkspace.cpp` 的未使用变量告警；原版模型局限、HTML／PPTX 差异及哈希固定资源的历史空白告警保留。包内 9 份原版 DOCX、5 份 XLS 之外还有一个 Office `~$` 临时文件，已列作本地残留而非模板功能；本次不向 GitHub 上传验收包。
+
+清场仅预览：`build/smart-tax-test/release` 为约 38.3 MiB 可重建测试产物，`build/neat-whitespace.log` 为约 3.9 MiB 历史检查日志；原始资料、源码 ZIP、EXE、验证证据和全部分支／工作树继续保留。复核现场仍保留，等待用户确认后清场。
