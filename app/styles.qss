@@ -386,6 +386,20 @@ QToolTip {
 }
 
 QWidget#smartTaxWorkspace { background: #FFFFFF; color: #24313E; }
+QFrame#smartTaxHome { background: #2C2F39; border: none; }
+QLabel#smartTaxHomeTitle { color: #FFFFFF; font-size: 27px; font-weight: 700; }
+QLabel#smartTaxCatalogStatus { color: #C6CBD5; font-size: 13px; }
+QWidget#smartTaxWorkspace QLineEdit#smartTaxSearch {
+    min-height: 38px; padding: 0 12px; color: #24313E;
+    background: #FFFFFF; border: 2px solid #FFFFFF; border-radius: 7px; font-size: 13px;
+}
+QWidget#smartTaxWorkspace QLineEdit#smartTaxSearch:focus { border-color: #85B5FF; }
+QPushButton#smartTaxBack {
+    min-height: 30px; padding: 3px 12px; color: #185FAF;
+    background: #FFFFFF; border: 1px solid #8EB6E5; border-radius: 5px; font-size: 13px;
+}
+QPushButton#smartTaxBack:hover { background: #EFF6FF; }
+QPushButton#smartTaxBack:focus { border: 2px solid #4C8DD9; padding: 2px 11px; }
 QFrame#smartTaxPanel { background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 9px; }
 QLabel#smartTaxSectionTitle { font-size: 18px; font-weight: 700; color: #17212B; }
 QLabel#smartTaxFieldLabel { font-size: 13px; color: #3D4854; }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-02T11:12:35.2742136+08:00",
+  "generatedAt": "2026-09-09T11:39:47+08:00",
   "title": "Design System: 财税分析工具 UI 壳",
   "extensions": {
     "colorMeta": {
@@ -58,6 +58,41 @@
         "role": "tertiary",
         "displayName": "错误浅红",
         "canonical": "#FFF4F3"
+      },
+      "catalog-ground": {
+        "role": "neutral",
+        "displayName": "目录炭灰",
+        "canonical": "#2C2F39"
+      },
+      "catalog-card-title": {
+        "role": "neutral",
+        "displayName": "目录标题墨灰",
+        "canonical": "#252B36"
+      },
+      "catalog-card-count": {
+        "role": "neutral",
+        "displayName": "目录项目数灰",
+        "canonical": "#606B7A"
+      },
+      "catalog-supporting": {
+        "role": "neutral",
+        "displayName": "目录说明浅灰",
+        "canonical": "#C6CBD5"
+      },
+      "catalog-card-hover": {
+        "role": "secondary",
+        "displayName": "目录悬停浅蓝",
+        "canonical": "#F2F6FD"
+      },
+      "catalog-card-pressed": {
+        "role": "secondary",
+        "displayName": "目录按下浅蓝",
+        "canonical": "#E4EDFA"
+      },
+      "catalog-focus": {
+        "role": "secondary",
+        "displayName": "目录焦点蓝",
+        "canonical": "#85B5FF"
       }
     },
     "typographyMeta": {
@@ -88,6 +123,14 @@
       "caption": {
         "displayName": "状态细节",
         "purpose": "状态说明和侧栏复核提示。"
+      },
+      "catalog-title": {
+        "displayName": "智能算税目录标题",
+        "purpose": "目录首页27px标题，仅用于本目录。"
+      },
+      "catalog-card-title": {
+        "displayName": "业务分类标题",
+        "purpose": "24张原生卡片的16px半粗中文标题，允许换行。"
       }
     },
     "motion": [
@@ -95,6 +138,13 @@
         "name": "state-fade",
         "value": "180ms QEasingCurve::OutCubic",
         "purpose": "状态条内容变化，以及生成按钮从禁用进入可用时的透明度淡入。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "smart-tax-catalog-four-columns",
+        "value": "860px",
+        "purpose": "Qt网格可用宽度达到860px时四列，否则三列；窗口1360×860四列，1120×720三列并纵向滚动。"
       }
     ]
   },
@@ -138,17 +188,34 @@
       "description": "文件校验通过后给出结论和下一步的固定反馈区域。",
       "html": "<section class=\"ds-status-success\"><strong>文件校验通过</strong><span>期间一致 · 校验通过</span></section>",
       "css": ".ds-status-success { min-height: 76px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; gap: 3px; color: #176B35; background: #F1FAF4; border: 1px solid #9DCEAB; border-radius: 9px; font-family: 'Microsoft YaHei UI'; } .ds-status-success strong { font-size: 14px; font-weight: 700; } .ds-status-success span { color: #5F6B77; font-size: 12px; font-weight: 400; }"
+    },
+    {
+      "name": "Smart Tax Category Card",
+      "kind": "card",
+      "refersTo": "catalog-card",
+      "description": "原生Qt目录卡片的面板预览；标题、项目数、彩色本地FontAwesome4图标组成入口，默认白底，悬停/按下浅蓝、3px焦点描边。SVG路径取自工程现有同名字体资源；不是新增交付资产。",
+      "html": "<div class=\"ds-catalog-ground\"><button class=\"ds-catalog-card\" aria-label=\"工资个税规划，13 个测算项目\"><span class=\"ds-catalog-name\">工资个税规划</span><span class=\"ds-catalog-count\">13 个测算项目</span><svg class=\"ds-catalog-icon\" viewBox=\"0 0 1792 1792\" aria-hidden=\"true\"><path transform=\"translate(0 1536) scale(1 -1)\" d=\"M768 384h384v96h-128v448h-114l-148 -137l77 -80q42 37 55 57h2v-288h-128v-96zM1280 640q0 -70 -21 -142t-59.5 -134t-101.5 -101t-138 -39t-138 39t-101.5 101t-59.5 134t-21 142t21 142t59.5 134t101.5 101t138 39t138 -39t101.5 -101t59.5 -134t21 -142zM1792 384 v512q-106 0 -181 75t-75 181h-1152q0 -106 -75 -181t-181 -75v-512q106 0 181 -75t75 -181h1152q0 106 75 181t181 75zM1920 1216v-1152q0 -26 -19 -45t-45 -19h-1792q-26 0 -45 19t-19 45v1152q0 26 19 45t45 19h1792q26 0 45 -19t19 -45z\"/></svg></button></div>",
+      "css": ".ds-catalog-ground { padding: 18px; background: #2C2F39; } .ds-catalog-card { display: block; position: relative; width: 250px; min-width: 170px; height: 94px; padding: 0; background: #FFFFFF; border: 1px solid #FFFFFF; border-radius: 10px; text-align: left; font-family: \"Microsoft YaHei UI\"; cursor: pointer; } .ds-catalog-card:hover { background: #F2F6FD; border-color: #F2F6FD; } .ds-catalog-card:active { background: #E4EDFA; border-color: #E4EDFA; } .ds-catalog-card:focus-visible { outline: 3px solid #85B5FF; outline-offset: -3px; } .ds-catalog-name { position: absolute; left: 18px; right: 18px; top: 13px; color: #252B36; font-size: 16px; font-weight: 600; } .ds-catalog-count { position: absolute; left: 18px; top: 64px; color: #606B7A; font-size: 12px; font-weight: 400; } .ds-catalog-icon { position: absolute; right: 19px; bottom: 10px; width: 29px; height: 29px; fill: #C8750D; }"
+    },
+    {
+      "name": "Smart Tax Catalog Search",
+      "kind": "input",
+      "refersTo": "catalog-search",
+      "description": "原生QLineEdit的搜索预览；分类与项目名匹配、清除和输入法沿用原生行为。Qt5.9空框提示以不透明#596572绘制，组合输入期间隐藏。无匹配时显示换关键词或清除搜索提示。",
+      "html": "<div class=\"ds-catalog-search-ground\"><input class=\"ds-catalog-search\" type=\"search\" aria-label=\"搜索算税业务或测算项目\" placeholder=\"搜索业务或测算项目\" maxlength=\"80\"></div>",
+      "css": ".ds-catalog-search-ground { padding: 18px; background: #2C2F39; } .ds-catalog-search { width: 232px; height: 38px; padding: 0 12px; background: #FFFFFF; color: #24313E; border: 2px solid #FFFFFF; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-catalog-search::placeholder { color: #596572; opacity: 1; } .ds-catalog-search:hover { background: #FFFFFF; } .ds-catalog-search:focus-visible { border-color: #85B5FF; outline: none; }"
     }
   ],
   "narrative": {
     "northStar": "专业财税操作面",
-    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，补齐两份来源文件，查看校验状态，再主动生成报告。它采用财税从业者熟悉的 Windows 企业软件语法，但只保留完成任务所需的信息，不引入企业档案、企业切换、指标看板或装饰性数据展示。\n\n整体气质专业、克制、清晰。浅灰应用底与白色内容面建立稳定分区，深色中文保证长时间阅读，蓝色只负责选中、焦点、流程进度和主动作；成功、警告、错误使用独立且低饱和的状态面。正式产品名称和品牌资产尚未确定，因此当前界面只使用功能性名称，不制造 Logo 或品牌主张。",
+    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，补齐两份来源文件，查看校验状态，再主动生成报告。它采用财税从业者熟悉的 Windows 企业软件语法，但只保留完成任务所需的信息，不引入企业档案、企业切换、指标看板或装饰性数据展示。\n\n整体气质专业、克制、清晰。浅灰应用底与白色内容面建立稳定分区，深色中文保证长时间阅读，蓝色只负责选中、焦点、流程进度和主动作；成功、警告、错误使用独立且低饱和的状态面。正式产品名称和品牌资产尚未确定，因此当前界面只使用功能性名称，不制造 Logo 或品牌主张。\n\n智能算税分类首页在同一侧栏旁使用炭灰底与白色业务卡片，作为先选业务再测算的入口；进入分类后回到既有浅色参数与结果工作面。这是 Windows Qt Widgets 的局部导航模式，颜色和卡片规则仅适用于该目录，其他模块继续沿用现有浅色面。",
     "keyCharacteristics": [
       "固定侧栏与单一主内容面，模块选择和文件任务始终分离。",
       "两个来源文件等宽并列，缺失、就绪、错误与移除状态直接可读。",
       "“生成报告”是每个界面的唯一强主动作，校验通过前保持禁用。",
       "以浅色面、细边框和状态色表达层级，不依赖装饰性阴影。",
-      "中文文案直接说明输入要求、当前状态与下一步。"
+      "中文文案直接说明输入要求、当前状态与下一步。",
+      "智能算税以 24 类有序业务卡片组织 52 个测算项目，搜索与返回操作保持当前任务的连续性。"
     ],
     "rules": [
       {
@@ -168,7 +235,7 @@
       },
       {
         "name": "The Direct Path Rule",
-        "body": "首屏只服务“选模块—补文件—看校验—生成报告”，不得在这条路径中插入企业选择、摘要指标或报告结果预览。",
+        "body": "文件分析首屏服务“选模块—填本轮参数—补文件—看校验—生成报告”，不得在这条路径中插入企业选择、摘要指标或报告结果预览。智能算税使用“选分类—选本类场景—填参数—测算—查看及保存结果”，不要求无关的文件上传。",
         "section": "layout"
       },
       {
@@ -188,7 +255,7 @@
       }
     ],
     "dos": [
-      "Do 保持两个分析模块在左侧固定导航中直接可见，并让新增模块复用同一文件—校验—生成结构。",
+      "Do 保持财务报表分析、进销项发票分析和智能算税三个模块在左侧导航中直接可见；各模块使用适合其输入的工作区。",
       "Do 让每个文件位明确显示类型、格式要求、文件名、当前状态、选择/重选和移除动作。",
       "Do 使用状态条解释按钮为何可用或不可用，并在生成中、成功和失败时更新同一位置。",
       "Do 保持风险文案为需要专业复核的提示，不把界面颜色当作违法结论。",

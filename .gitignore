@@ -21,6 +21,7 @@ Makefile
 .idea/
 .impeccable/config.local.json
 .impeccable/questions/
+.impeccable/review/
 
 # Generated reports and runtime logs
 report/

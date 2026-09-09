@@ -6,6 +6,8 @@
 
 ## 模块与线程边界
 
+智能算税首页按原版截图组织为 24 个业务分类，覆盖全部 52 个场景；支持搜索、键盘选卡及返回当前分类。分类内部选择具体测算项目，返回后重进同一项目保留输入与结果。界面、验证和最新交付见[分类界面记录](../docs/smart-tax-catalog-ui-20260909.md)。
+
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
 
 - `ValidationRequested`

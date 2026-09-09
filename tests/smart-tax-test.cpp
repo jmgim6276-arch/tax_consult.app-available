@@ -22,6 +22,9 @@
 #include <QListWidget>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QLabel>
+#include <QSet>
 #include <QTextBrowser>
 #include <QTemporaryDir>
 #include <QTableWidget>
@@ -70,6 +73,7 @@ private slots:
     void scenarioContracts();
     void calculationExamples();
     void boundaryAndValidation();
+    void catalogNavigationAndCapture();
     void uiLifecycleAndCapture();
     void reportSourceOracle();
     void reportValidation();
@@ -250,7 +254,7 @@ void SmartTaxTest::tabularImportExport()
     QVERIFY(write("gross,social,fund,special\n\"300000,1000,500,2000\n"));QVERIFY(!SmartTaxTabularIo::Read(path,scenario,records,names,error));
     const auto csv=SmartTaxTabularIo::ResultCsv("<table><tr><th>Name</th><th>Value</th></tr><tr><td>=1+1</td><td>-100.25</td></tr><tr><td>A,B</td><td>100.01</td></tr></table>");
     QVERIFY(csv.startsWith(QByteArray::fromHex("efbbbf")));QVERIFY(csv.contains("\"'=1+1\""));QVERIFY(csv.contains("\"-100.25\""));QVERIFY(csv.contains("\"A,B\""));
-    QVERIFY(write(SmartTaxTabularIo::Template(scenario)));MainWindow window;window.findChild<QListWidget*>("moduleList")->setCurrentRow(2);auto workspace=window.findChild<SmartTaxWorkspace*>();auto select=workspace->findChild<QComboBox*>("smartTaxScenario");select->setCurrentIndex(select->findData("batch-planning"));
+    QVERIFY(write(SmartTaxTabularIo::Template(scenario)));MainWindow window;window.findChild<QListWidget*>("moduleList")->setCurrentRow(2);auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("batch-planning"));
     QVERIFY(workspace->StartRecordImport(path));QVERIFY(!workspace->StartRecordImport(path));auto button=workspace->findChild<QPushButton*>("smartTaxImport");QTRY_VERIFY(button->isEnabled());auto table=workspace->findChild<QTableWidget*>("smartTaxRecords");QCOMPARE(table->rowCount(),1);QCOMPARE(table->item(0,0)->text().toDouble(),300000.0);
     QVERIFY(workspace->StartRecordImport(path));table->item(0,0)->setText("400000");QTRY_VERIFY(button->isEnabled());QCOMPARE(table->item(0,0)->text(),QString("400000"));
 }
@@ -319,12 +323,83 @@ void SmartTaxTest::boundaryAndValidation()
     for(const auto& row:unknownLpr.rows)QVERIFY(row.id!="vat" && row.id!="deemedInterest");
 }
 
+void SmartTaxTest::catalogNavigationAndCapture()
+{
+    MainWindow window; window.resize(1360,860);
+    window.findChild<QListWidget*>("moduleList")->setCurrentRow(2);
+    window.show(); window.activateWindow(); QTest::qWait(100);
+    auto workspace=window.findChild<SmartTaxWorkspace*>(); QVERIFY(workspace);
+    auto home=workspace->findChild<QWidget*>("smartTaxHome");
+    auto detail=workspace->findChild<QWidget*>("smartTaxDetail");
+    auto grid=workspace->findChild<QWidget*>("smartTaxCategoryGrid");
+    auto cards=grid->findChildren<QPushButton*>(QString(),Qt::FindDirectChildrenOnly);
+    auto search=workspace->findChild<QLineEdit*>("smartTaxSearch");
+    auto back=workspace->findChild<QPushButton*>("smartTaxBack");
+    auto scenario=workspace->findChild<QComboBox*>("smartTaxScenario");
+    auto scroll=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());
+    QVERIFY(home->isVisible()); QVERIFY(detail->isHidden()); QCOMPARE(cards.size(),24);
+    QSet<QString> reached, expected;
+    for(const auto& item:SmartTaxEngine::Scenarios()) expected.insert(item.id);
+    for(auto card:cards) {
+        QVERIFY(card->property("iconAvailable").toBool());
+        const auto ids=card->property("scenarioIds").toStringList();
+        card->click(); QVERIFY(detail->isVisible()); QVERIFY(home->isHidden());
+        QCOMPARE(scenario->count(),ids.size());
+        for(int i=0;i<ids.size();++i) {
+            QVERIFY(!reached.contains(ids[i])); reached.insert(ids[i]);
+            QCOMPARE(scenario->itemData(i).toString(),ids[i]);
+            scenario->setCurrentIndex(i); // The actual in-category selector remains operable.
+            QCOMPARE(scenario->currentData().toString(),ids[i]);
+        }
+        back->click(); QCoreApplication::processEvents();
+    }
+    QCOMPARE(reached,expected); QCOMPARE(reached.size(),52);
+    QVERIFY(!workspace->OpenScenario("unknown")); QVERIFY(home->isVisible());
+    const QString capture=QDir::current().filePath("capture"); QDir().mkpath(capture);
+    search->setFocus(); scroll->verticalScrollBar()->setValue(0); QTest::qWait(100);
+    QCOMPARE(cards[0]->y(),cards[3]->y()); QVERIFY(cards[4]->y()>cards[0]->y());
+    QVERIFY(workspace->width()<=scroll->viewport()->width());
+    QVERIFY(window.grab().save(capture+"/catalog-1360.png"));
+    window.resize(1120,720); QTest::qWait(100);
+    QCOMPARE(cards[0]->y(),cards[2]->y()); QVERIFY(cards[3]->y()>cards[0]->y());
+    QVERIFY(workspace->width()<=scroll->viewport()->width());
+    QVERIFY(window.grab().save(capture+"/catalog-1120.png"));
+    cards[0]->setFocus(); QTest::keyClick(cards[0],Qt::Key_Right); QCOMPARE(QApplication::focusWidget(),cards[1]);
+    QTest::keyClick(cards[1],Qt::Key_Down); QCOMPARE(QApplication::focusWidget(),cards[4]);
+    QTest::keyClick(cards[4],Qt::Key_Return); QVERIFY(detail->isVisible());
+    QCOMPARE(scenario->currentData().toString(),QString("individual-fixed"));
+    back->click(); QTest::qWait(50); QTRY_COMPARE(QApplication::focusWidget(),cards[4]);
+    scroll->ensureWidgetVisible(cards.last(),0,20); QTest::qWait(50);
+    const QRect lastRect(cards.last()->mapTo(scroll->viewport(),QPoint(0,0)),cards.last()->size());
+    QVERIFY(scroll->viewport()->rect().contains(lastRect));
+    QVERIFY(window.grab().save(capture+"/catalog-1120-bottom.png"));
+    scroll->verticalScrollBar()->setValue(0);
+    search->setText(QStringLiteral("补偿")); QTest::qWait(50);
+    int visible=0; for(auto card:cards) if(!card->isHidden()) ++visible;
+    QCOMPARE(visible,1); QVERIFY(!cards[0]->isHidden());
+    QVERIFY(window.grab().save(capture+"/catalog-search-1120.png"));
+    QTest::keyClick(search,Qt::Key_Return); QVERIFY(detail->isVisible());
+    QCOMPARE(scenario->currentData().toString(),QString("severance"));
+    back->click(); search->setText("no-such-scenario"); QTest::qWait(50);
+    QVERIFY(grid->isHidden()); QVERIFY(workspace->findChild<QLabel*>("smartTaxCatalogStatus")->text().contains(QStringLiteral("没有找到")));
+    QTest::keyClick(search,Qt::Key_Return); QVERIFY(home->isVisible());
+    QVERIFY(window.grab().save(capture+"/catalog-empty-1120.png"));
+    search->clear(); cards[0]->click();
+    scenario->setCurrentIndex(scenario->findData("salary"));
+    auto salary=workspace->findChild<QLineEdit*>("smartTaxInput_salary"); salary->setText("10000");
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton"); calculate->click();
+    QTRY_VERIFY(calculate->isEnabled()); const QString result=workspace->ResultHtml(); QVERIFY(!result.isEmpty());
+    back->click(); cards[0]->click(); QCOMPARE(salary->text(),QString("10000")); QCOMPARE(workspace->ResultHtml(),result);
+    back->click(); cards[1]->click(); QVERIFY(workspace->ResultHtml().isEmpty());
+}
+
 void SmartTaxTest::uiLifecycleAndCapture()
 {
     MainWindow window;
     QListWidget* nav=window.findChild<QListWidget*>("moduleList"); QVERIFY(nav); QCOMPARE(nav->count(),3);
     nav->setCurrentRow(2); window.show(); QTest::qWait(50);
     SmartTaxWorkspace* workspace=window.findChild<SmartTaxWorkspace*>(); QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("salary"));
     auto input=[&](QString id) { return workspace->findChild<QLineEdit*>("smartTaxInput_"+id); };
     QPushButton* calculate=workspace->findChild<QPushButton*>("primaryButton"); QVERIFY(calculate);
     QPushButton* save=workspace->findChild<QPushButton*>("smartTaxExport"); QVERIFY(save); QVERIFY(!save->isEnabled());
@@ -354,7 +429,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
     QCOMPARE(unit->currentIndex(),0); QCOMPARE(input("salary")->text(),QString("0.001"));
     input("salary")->setText("<script>bad</script>"); calculate->click(); QVERIFY(workspace->ResultHtml().isEmpty());
     QComboBox* scenario=workspace->findChild<QComboBox*>("smartTaxScenario"); QVERIFY(scenario);
-    scenario->setCurrentIndex(scenario->findData("salary-bonus"));
+    QVERIFY(workspace->OpenScenario("salary-bonus"));
     input("salary")->setText("20000"); input("social")->setText("2000"); input("fund")->setText("1000");
     input("special")->setText("2000"); input("bonus")->setText("36000");
     calculate->click(); QTRY_VERIFY(calculate->isEnabled()); QVERIFY(save->isEnabled());
@@ -365,7 +440,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
     QVERIFY(workspace->SaveResult(capture+"/smart-tax-example.html",&exportError));
     // Every registered scenario must have its inputs and produce a result from the visible form.
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) {
-        scenario->setCurrentIndex(scenario->findData(s.id)); SmartTaxRequest example=Example(s.id);
+        QVERIFY(workspace->OpenScenario(s.id)); SmartTaxRequest example=Example(s.id);
         for(const SmartTaxField& f : s.fields) {
             QWidget* field=workspace->findChild<QWidget*>("smartTaxInput_"+f.id); QVERIFY(field);
             if(QLineEdit* edit=qobject_cast<QLineEdit*>(field)) edit->setText(QString::number(example.values[f.id],'f',2));
@@ -391,7 +466,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QVERIFY(window.grab().save(capture+"/property-rental-1120-bottom.png"));
         }
     }
-    scenario->setCurrentIndex(scenario->findData("capital-reduction"));
+    QVERIFY(workspace->OpenScenario("capital-reduction"));
     QTableWidget* records=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(records);QCOMPARE(records->rowCount(),2);
     QVERIFY(records->isColumnHidden(3));
     workspace->findChild<QComboBox*>("smartTaxInput_reductionMode")->setCurrentIndex(1);QVERIFY(!records->isColumnHidden(3));
@@ -405,11 +480,11 @@ void SmartTaxTest::uiLifecycleAndCapture()
     workspace->findChild<QPushButton*>("smartTaxAddRecord")->click();QCOMPARE(records->rowCount(),3);
     records->setCurrentCell(2,1);workspace->findChild<QPushButton*>("smartTaxRemoveRecord")->click();QCOMPARE(records->rowCount(),2);
     records->item(0,2)->setText("600000");calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(!save->isEnabled());
-    unit->setCurrentIndex(1);scenario->setCurrentIndex(scenario->findData("invoice-uplift"));
+    unit->setCurrentIndex(1);QVERIFY(workspace->OpenScenario("invoice-uplift"));
     QCOMPARE(input("gross")->text().toDouble(),10.0);unit->setCurrentIndex(0);
-    scenario->setCurrentIndex(scenario->findData("intermediary"));QCOMPARE(input("assessedRate")->text().toDouble(),1.5);
-    scenario->setCurrentIndex(scenario->findData("allocation")); input("gross")->setText("10000000"); input("deductions")->setText("60000");
-    calculate->click(); scenario->setCurrentIndex(scenario->findData("bonus")); QTRY_VERIFY(calculate->isEnabled());
+    QVERIFY(workspace->OpenScenario("intermediary"));QCOMPARE(input("assessedRate")->text().toDouble(),1.5);
+    QVERIFY(workspace->OpenScenario("allocation")); input("gross")->setText("10000000"); input("deductions")->setText("60000");
+    calculate->click(); QVERIFY(workspace->OpenScenario("bonus")); QTRY_VERIFY(calculate->isEnabled());
     QVERIFY(workspace->ResultHtml().isEmpty());
 }
 
