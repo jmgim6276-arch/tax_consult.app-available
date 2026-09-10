@@ -2,7 +2,7 @@
 
 Original Office bytes are preserved; misleading .xml/.zip Office extensions are
 corrected in the output name only. Article source ZIPs are retained, but an
-article is marked readable only when an exported HTML file is supplied.
+article is marked readable only when an exported HTML or PDF file is supplied.
 """
 import argparse
 import hashlib
@@ -184,6 +184,14 @@ def migrate(source, downloads, output, decoded=None):
                 if file.is_file():
                     write('articles/' + filename + '/' + file.relative_to(exported).as_posix(), file.read_bytes())
             item.update(status='ready', sha256=files[html_path], note='原版文章，按原文口径阅读。')
+        elif exported and (exported / 'index.pdf').is_file():
+            data = (exported / 'index.pdf').read_bytes()
+            if not data.startswith(b'%PDF-'):
+                raise ValueError('Article export is not a PDF: ' + filename)
+            pdf_path = 'articles/' + filename + '/index.pdf'
+            write(pdf_path, data)
+            item.update(path=pdf_path, format='PDF', status='ready', sha256=files[pdf_path],
+                        note='原软件导出的 PDF 正文；通过本机 PDF 阅读器打开，文字和图片保留原样。')
         entries.append(item)
 
     related = {

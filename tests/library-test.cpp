@@ -39,6 +39,7 @@ private slots:
     void loadErrorSurvivesFiltering_data();
     void loadErrorSurvivesFiltering();
     void readableArticleNavigation();
+    void pdfArticleOpenAndCopy();
     void browseSearchAndOpen();
 };
 
@@ -198,6 +199,33 @@ void LibraryTest::readableArticleNavigation()
     QVERIFY(files->isVisibleTo(&workspace));
     QCOMPARE(search->text(), QStringLiteral("合成")); QCOMPARE(workspace.VisibleEntryCount(), 1);
     QCOMPARE(files->currentItem()->data(0, Qt::UserRole).toString(), QString("article-sample"));
+}
+
+void LibraryTest::pdfArticleOpenAndCopy()
+{
+    QTemporaryDir temporary; QVERIFY(temporary.isValid());
+    const LibraryPathOverride configured(temporary.path());
+    QFile pdf(QDir(temporary.path()).filePath("sample.pdf")); QVERIFY(pdf.open(QIODevice::WriteOnly));
+    // This fixture verifies routing and byte preservation, not PDF rendering.
+    const QByteArray bytes("%PDF-1.4\n% synthetic routing fixture\n");
+    QCOMPARE(pdf.write(bytes), qint64(bytes.size())); pdf.close();
+    QJsonObject item; item["id"] = "article-pdf"; item["title"] = QStringLiteral("合成 PDF 正文");
+    item["collection"] = "articles"; item["path"] = "sample.pdf"; item["format"] = "PDF"; item["status"] = "ready";
+    QJsonArray entries; entries.append(item);
+    QJsonObject root; root["schemaVersion"] = 1; root["entries"] = entries;
+    QFile index(QDir(temporary.path()).filePath("index.json")); QVERIFY(index.open(QIODevice::WriteOnly));
+    index.write(QJsonDocument(root).toJson()); index.close();
+    LibraryWorkspace workspace("articles");
+    QTreeWidget* files = workspace.findChild<QTreeWidget*>("libraryFiles"); QVERIFY(files);
+    QCOMPARE(files->topLevelItemCount(), 1); files->setCurrentItem(files->topLevelItem(0));
+    OpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
+    workspace.findChild<QPushButton*>("primaryButton")->click();
+    QDesktopServices::unsetUrlHandler("file");
+    QCOMPARE(recorder.opened, QUrl::fromLocalFile(pdf.fileName()));
+    QVERIFY(files->isVisibleTo(&workspace));
+    const QString destination = QDir(temporary.path()).filePath(QStringLiteral("正文副本.pdf"));
+    QString error; QVERIFY2(LibraryCatalog::SaveCopy(pdf.fileName(), destination, &error), qPrintable(error));
+    QFile copy(destination); QVERIFY(copy.open(QIODevice::ReadOnly)); QCOMPARE(copy.readAll(), bytes);
 }
 
 void LibraryTest::browseSearchAndOpen()

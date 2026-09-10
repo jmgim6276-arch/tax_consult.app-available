@@ -227,7 +227,7 @@ void LibraryWorkspace::OpenEntry()
     const LibraryEntry* entry = SelectedEntry();
     if (!entry || !m_catalog.IsAvailable(*entry)) return;
     const QString path = m_catalog.FilePath(entry->path);
-    if (entry->collection == "articles") {
+    if (entry->collection == "articles" && QFileInfo(path).suffix().compare("html", Qt::CaseInsensitive) == 0) {
         m_readerTitle->setText(entry->title);
         m_reader->setSource(QUrl::fromLocalFile(path)); m_pages->setCurrentIndex(1);
         m_reader->setFocus(); m_reader->verticalScrollBar()->setValue(0);
