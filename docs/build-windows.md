@@ -16,7 +16,7 @@
     -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
 ```
 
-输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。文件分析请求会明确返回不可用；智能算税的 52 个场景可独立计算和生成报告，不需要私人源码压缩包。智能算税的 XLS/XLSX 行表导入会调用真实 Calamine worker，CSV 导入不需要它。当前 UI 壳构建脚本只部署 Qt；需要 Excel 导入时另将已构建的 `excel-parser.exe` 及许可材料放在 EXE 旁，或用 `SYY_EXCEL_PARSER_PATH` 指向 worker。下面的业务版构建会自动部署该 worker。当前交付包及验收状态见[细节补全记录](smart-tax-restoration-20260908.md#本地交付与续做)。
+输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。文件分析请求会明确返回不可用；智能算税的 52 个场景可独立计算和生成报告，不需要私人源码压缩包。智能算税的 XLS/XLSX 行表导入会调用真实 Calamine worker，CSV 导入不需要它。当前 UI 壳构建脚本只部署 Qt；需要 Excel 导入时另将已构建的 `excel-parser.exe` 及许可材料放在 EXE 旁，或用 `SYY_EXCEL_PARSER_PATH` 指向 worker。下面的业务版构建会自动部署该 worker。智能算税阶段验收见[细节补全记录](smart-tax-restoration-20260908.md#本地交付与续做)，当前含完整文库的本机业务版入口见[正文复核记录](article-batch-audit-20260910.md)。
 
 ## 构建财务业务版
 
@@ -52,7 +52,7 @@ Pop-Location
 - `CWTJ_ZB` 生成历史财务分析结论，`SWTJ_ZB::GetZHFXZB` 生成税务风险结果；
 - 在“文档\财税分析报告\时间戳”下原子生成财务/税务各一份 UTF-8 HTML 和 PPTX，并保存本地样式、字体与图表资源；发票模块生成独立的发票 HTML/PPTX。
 
-财务和税务 HTML 已分别接入原版模板、图表分支与独立六主题入口；两类 PPTX 仍使用通用内容。当前范围及适用检查见 [report-parity.md](report-parity.md)，各阶段验证与当前交付入口见[财务阶段 1](original-financial-html-20260907.md)和[税务阶段 2](original-tax-html-20260907.md)。
+财务和税务 HTML 已分别接入原版模板、图表分支与独立六主题入口；两类 PPTX 仍使用通用内容。当前范围及适用检查见 [report-parity.md](report-parity.md)，各报告阶段的验证与独立交付入口见[财务阶段 1](original-financial-html-20260907.md)和[税务阶段 2](original-tax-html-20260907.md)。
 
 2026-09-04 的干净业务版构建仍有 632 条历史告警：211 条未使用变量、168 条未使用参数、163 条赋值后未使用、76 条未穷举 `switch`、14 条有符号/无符号比较。已优先修完缺少返回值、格式串和条件优先级告警（这三类均为 0）；余项属于后续受测试保护的规则核心清理范围，不能为了降低数字而批量删改业务分支。
 

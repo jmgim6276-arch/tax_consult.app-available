@@ -2,7 +2,7 @@
 
 此目录提供 Qt Widgets 主窗口、文件分析工作区、智能算税工作区和业务适配层。默认构建包含可独立运行的智能算税，文件分析返回明确不可用状态；启用 `business_engine` 后接入真实文件解析、风险规则和报告生成代码。不生成模拟报告。
 
-另有“财税文库”和“合同下载”资料模块。`LibraryCatalog` 读取 EXE 同目录 `library/index.json`，`LibraryWorkspace` 管理分类、搜索、打开与另存；可用 `SYY_LIBRARY_PATH` 指定资料目录。当前迁入 1,506 项合同／模板资料，149 篇文库保留目录和加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。HTML 在内置阅读器显示，PDF 通过本机文件关联打开，实际验证见[批量复核记录](../docs/article-batch-audit-20260910.md)。算税详情通过具体文件和分类链接访问相关资料；[迁移记录](../docs/original-library-migration-20260909.md)列明来源、数量与缺件。
+另有“财税文库”和“合同下载”资料模块。`LibraryCatalog` 读取 EXE 同目录 `library/index.json`，`LibraryWorkspace` 管理分类、搜索、打开与另存；可用 `SYY_LIBRARY_PATH` 指定资料目录。当前迁入 1,506 项合同／模板资料，149 篇文库保留目录和加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。HTML 在内置阅读器显示，PDF 通过本机文件关联打开，实际验证见[批量复核记录](../docs/article-batch-audit-20260910.md)。算税详情通过具体文件和分类链接访问相关资料；[迁移说明](../docs/original-library-migration-20260909.md)列明来源、格式约定与复现命令。
 
 智能算税现有 52 个场景，包含一层股权设计、手工余额注销清账、工资批量／多人、采购／减资表格及已接入场景的原版说明。两个构建通过 `smarttaxreports.pri` 引用离线 HTML 和共用 Excel 读取模块；运行计算不需要原 ZIP、Python 或 LibXL，导入 XLS/XLSX 需要 `excel-parser.exe`。业务版构建自动部署 worker，UI 壳构建需另行放置 worker 及许可材料或设置 `SYY_EXCEL_PARSER_PATH`，见[构建说明](../docs/build-windows.md#构建-ui-壳)。当前范围见[细节补全记录](../docs/smart-tax-restoration-20260908.md)。
 
