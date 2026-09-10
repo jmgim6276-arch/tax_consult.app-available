@@ -9,6 +9,8 @@
 #include "historicalsmarttaxflows.h"
 #include "historicalsmarttaxpayroll.h"
 #include "smarttaxtabulario.h"
+#include "libraryworkspace.h"
+#include "librarycatalog.h"
 
 #include <QtTest>
 #include <QApplication>
@@ -27,6 +29,9 @@
 #include <QLabel>
 #include <QSet>
 #include <QTextBrowser>
+#include <QDesktopServices>
+#include <QTreeWidget>
+#include <QUrl>
 #include <QTextBlock>
 #include <QAbstractTextDocumentLayout>
 #include <QTemporaryDir>
@@ -37,6 +42,15 @@
 #include <limits>
 
 using namespace HistoricalTaxCalculations;
+
+class MaterialOpenRecorder : public QObject
+{
+    Q_OBJECT
+public:
+    QUrl opened;
+public slots:
+    void Capture(const QUrl& value) { opened = value; }
+};
 namespace {
 SmartTaxRequest Example(QString id)
 {
@@ -65,6 +79,7 @@ class SmartTaxTest : public QObject
 {
     Q_OBJECT
 private slots:
+    void materialLinksAndLibraryNavigation();
     void sourceOracle();
     void dialogOracle();
     void restoredDialogOracle();
@@ -82,6 +97,36 @@ private slots:
     void reportSourceOracle();
     void reportValidation();
 };
+
+void SmartTaxTest::materialLinksAndLibraryNavigation()
+{
+    if (qgetenv("SYY_LIBRARY_PATH").isEmpty()) QSKIP("Set SYY_LIBRARY_PATH to exercise the migrated original materials.");
+    LibraryCatalog catalog; QVERIFY(catalog.Load());
+    MainWindow window; window.resize(1360, 860); window.show(); QTest::qWait(100);
+    SmartTaxWorkspace* smart = window.findChild<SmartTaxWorkspace*>(); QVERIFY(smart);
+    QListWidget* menu = window.findChild<QListWidget*>("moduleList"); QVERIFY(menu);
+    QCOMPARE(menu->count(), 5); menu->setCurrentRow(2);
+    QVERIFY(smart->OpenScenario("loan-personal")); QTest::qWait(100);
+    const QList<QPushButton*> links = smart->findChildren<QPushButton*>("smartTaxMaterialLink");
+    QCOMPARE(links.size(), 1); QVERIFY(links.first()->isEnabled());
+    MaterialOpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
+    links.first()->click(); QDesktopServices::unsetUrlHandler("file");
+    QCOMPARE(recorder.opened.toLocalFile(), catalog.FilePath(catalog.Related("loan-personal").first().path));
+    QLineEdit* edited = 0;
+    for (QLineEdit* input : smart->findChildren<QLineEdit*>())
+        if (input->objectName().startsWith("smartTaxInput_") && input->isVisible()) { edited = input; break; }
+    QVERIFY(edited); edited->setText("12345");
+    QDir().mkpath("capture"); QVERIFY(window.grab().save("capture/materials-loan-1360.png"));
+    QPushButton* category = smart->findChild<QPushButton*>("smartTaxMaterialCategory"); QVERIFY(category);
+    category->click(); QCOMPARE(menu->currentItem()->data(Qt::UserRole).toString(), QString("contract-library"));
+    QTest::qWait(100); QVERIFY(window.grab().save("capture/library-main-1360.png"));
+    window.resize(1120, 720); QTest::qWait(100); QVERIFY(window.grab().save("capture/library-main-1120.png"));
+    menu->setCurrentRow(2); QCOMPARE(edited->text(), QString("12345"));
+    QVERIFY(window.grab().save("capture/materials-loan-1120.png"));
+    QVERIFY(smart->OpenScenario("capital-reduction")); QTest::qWait(100);
+    QVERIFY(!smart->findChildren<QPushButton*>("smartTaxMaterialLink").isEmpty());
+    QVERIFY(window.grab().save("capture/materials-reduction-1120.png"));
+}
 
 void SmartTaxTest::sourceOracle()
 {
@@ -389,7 +434,7 @@ void SmartTaxTest::catalogNavigationAndCapture()
     QVERIFY(workspace->width()<=scroll->viewport()->width());
     QVERIFY(window.grab().save(capture+"/catalog-1360.png"));
     window.resize(1120,720); QTest::qWait(100);
-    QCOMPARE(cards[0]->y(),cards[2]->y()); QVERIFY(cards[3]->y()>cards[0]->y());
+    QTRY_COMPARE(cards[0]->y(),cards[2]->y()); QTRY_VERIFY(cards[3]->y()>cards[0]->y());
     QVERIFY(workspace->width()<=scroll->viewport()->width());
     QVERIFY(window.grab().save(capture+"/catalog-1120.png"));
     cards[0]->click(); scenario->setFocus(); scenario->setCurrentIndex(0);
@@ -436,7 +481,7 @@ void SmartTaxTest::catalogNavigationAndCapture()
 void SmartTaxTest::uiLifecycleAndCapture()
 {
     MainWindow window;
-    QListWidget* nav=window.findChild<QListWidget*>("moduleList"); QVERIFY(nav); QCOMPARE(nav->count(),3);
+    QListWidget* nav=window.findChild<QListWidget*>("moduleList"); QVERIFY(nav); QCOMPARE(nav->count(),5);
     nav->setCurrentRow(2); window.show(); QTest::qWait(50);
     SmartTaxWorkspace* workspace=window.findChild<SmartTaxWorkspace*>(); QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("salary"));

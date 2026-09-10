@@ -295,12 +295,12 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_unit->addItems({QStringLiteral("元"),QStringLiteral("万元")});
     detailHeader->addWidget(unitLabel); detailHeader->addWidget(m_unit);
     root->addWidget(m_scenario);
-    const QString templates=QDir(QCoreApplication::applicationDirPath()).filePath("templates");
-    if(QDir(templates).exists()){
-        QPushButton* openTemplates=new QPushButton(QStringLiteral("打开原版合同与表格模板"),this);openTemplates->setObjectName("smartTaxSourceHelp");root->addWidget(openTemplates,0,Qt::AlignLeft);
-        connect(openTemplates,&QPushButton::clicked,this,[templates](){QDesktopServices::openUrl(QUrl::fromLocalFile(templates));});
-    }
     m_description=Label(QString(),"pageDescription",this); root->addWidget(m_description);
+    m_materialCatalog.Load();
+    m_materialLinks = new QWidget(this); m_materialLinks->setObjectName("smartTaxMaterialLinks");
+    m_materialGrid = new QGridLayout(m_materialLinks); m_materialGrid->setContentsMargins(0, 0, 0, 0);
+    m_materialGrid->setHorizontalSpacing(16); m_materialGrid->setVerticalSpacing(3);
+    root->addWidget(m_materialLinks);
 
     QBoxLayout* body=new QBoxLayout(QBoxLayout::LeftToRight); m_body=body;
     body->setSpacing(22); body->setAlignment(Qt::AlignTop);
@@ -499,6 +499,7 @@ void SmartTaxWorkspace::ChangeScenario()
         delete item;
     }
     const SmartTaxScenario scenario=CurrentScenario();
+    UpdateMaterialLinks();
     m_description->setText(Presentation(scenario.id).value("description").toString(scenario.description));
     m_sourceHelp->setVisible(!SourceHelpHtml(scenario).isEmpty());
     m_basis->setText(QStringLiteral("计税口径\n")+scenario.basis);
@@ -589,6 +590,41 @@ void SmartTaxWorkspace::ChangeScenario()
     m_form->invalidate(); m_form->activate();
     RefreshFormGeometry();
     Invalidate();
+}
+
+void SmartTaxWorkspace::UpdateMaterialLinks()
+{
+    while (m_materialGrid->count()) {
+        QLayoutItem* item = m_materialGrid->takeAt(0);
+        delete item->widget(); delete item;
+    }
+    const QString scenario = CurrentScenario().id;
+    const QList<LibraryEntry> documents = m_materialCatalog.Related(scenario);
+    const QStringList categories = m_materialCatalog.RelatedCategories(scenario);
+    m_materialLinks->setVisible(!documents.isEmpty() || !categories.isEmpty());
+    if (documents.isEmpty() && categories.isEmpty()) return;
+    m_materialGrid->addWidget(Label(QStringLiteral("本场景资料"), "smartTaxGroupTitle", m_materialLinks), 0, 0, 1, 2);
+    int index = 0;
+    for (const LibraryEntry& entry : documents) {
+        QPushButton* link = new QPushButton(entry.title, m_materialLinks);
+        link->setObjectName("smartTaxMaterialLink"); link->setProperty("resourceId", entry.id);
+        link->setIcon(style()->standardIcon(QStyle::SP_FileIcon)); link->setToolTip(entry.note);
+        link->setCursor(Qt::PointingHandCursor); link->setEnabled(m_materialCatalog.IsAvailable(entry));
+        connect(link, &QPushButton::clicked, this, [this, entry]() {
+            const QString file = m_materialCatalog.FilePath(entry.path);
+            if (file.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(file)))
+                ShowError(QStringLiteral("文件未能打开，请从“合同下载”另存为副本，或检查对应的文档软件。"));
+        });
+        m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
+    }
+    for (const QString& category : categories) {
+        const QString title = category.contains(QStringLiteral("】")) ? category.mid(category.indexOf(QStringLiteral("】")) + 1) : category;
+        QPushButton* link = new QPushButton(QStringLiteral("浏览") + title, m_materialLinks);
+        link->setObjectName("smartTaxMaterialCategory"); link->setProperty("resourceCategory", category);
+        link->setIcon(style()->standardIcon(QStyle::SP_DirOpenIcon)); link->setCursor(Qt::PointingHandCursor);
+        connect(link, &QPushButton::clicked, this, [this, category]() { emit BrowseMaterialsRequested(category); });
+        m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
+    }
 }
 
 void SmartTaxWorkspace::ArrangeFields()

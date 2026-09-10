@@ -6,6 +6,7 @@ param(
     [string]$ExcelParserPath = '',
     [string]$PdfParserPath = '',
     [string]$PdfiumDllPath = '',
+    [string]$LibraryPath = '',
     [switch]$EnableBusinessEngine,
     [switch]$Deploy,
     [switch]$Clean
@@ -23,6 +24,24 @@ $resolvedPdfParserPath = $null
 $resolvedPdfiumDllPath = $null
 $buildPdfParser = $false
 $cargoTargetDirectory = $null
+$resolvedLibraryPath = $null
+if (-not $LibraryPath) { $LibraryPath = $env:SYY_LIBRARY_PATH }
+if ($LibraryPath) {
+    $resolvedLibraryPath = [IO.Path]::GetFullPath($LibraryPath)
+    if (-not (Test-Path -LiteralPath (Join-Path $resolvedLibraryPath 'index.json') -PathType Leaf)) {
+        throw 'LibraryPath must point to an imported library directory containing index.json.'
+    }
+}
+
+function Copy-LibraryAssets([string]$destinationRoot) {
+    if (-not $resolvedLibraryPath) { return }
+    $targetLibrary = [IO.Path]::GetFullPath((Join-Path $destinationRoot 'library'))
+    if ([StringComparer]::OrdinalIgnoreCase.Equals($targetLibrary.TrimEnd('\'), $resolvedLibraryPath.TrimEnd('\'))) { return }
+    [void](New-Item -ItemType Directory -Force -Path $targetLibrary)
+    Get-ChildItem -LiteralPath $resolvedLibraryPath | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $targetLibrary -Recurse -Force
+    }
+}
 
 if (-not (Test-Path -LiteralPath $projectFile)) {
     throw "UI shell project is missing: $projectFile"
@@ -337,6 +356,9 @@ if ($EnableBusinessEngine) {
         -Force
 }
 
+Copy-LibraryAssets (Split-Path -Parent $exePath)
+if ($resolvedLibraryPath) { $resolvedLibraryPath = Join-Path (Split-Path -Parent $exePath) 'library' }
+
 if ($Deploy) {
     $deployTool = Join-Path $qtBin 'windeployqt.exe'
     if (-not (Test-Path -LiteralPath $deployTool)) {
@@ -395,6 +417,7 @@ if ($Deploy) {
         $env:Path = $originalDeployPath
     }
 
+    Copy-LibraryAssets $deployDir
     $exePath = $deployedExePath
 }
 

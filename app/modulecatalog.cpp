@@ -49,5 +49,12 @@ QList<AnalysisModuleDefinition> ModuleCatalog::DefaultModules()
         QList<FileRequirement>(),
         AnalysisModuleDefinition::SmartTax));
 
+    modules.append(AnalysisModuleDefinition(
+        "tax-library", QStringLiteral("财税文库"), QStringLiteral("按原版分类查找和阅读财税文章"),
+        QList<FileRequirement>(), AnalysisModuleDefinition::ResourceLibrary));
+    modules.append(AnalysisModuleDefinition(
+        "contract-library", QStringLiteral("合同下载"), QStringLiteral("查找合同、制度、股权资料及原版报表模板"),
+        QList<FileRequirement>(), AnalysisModuleDefinition::ResourceLibrary));
+
     return modules;
 }

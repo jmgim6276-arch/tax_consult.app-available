@@ -38,6 +38,7 @@ HEADERS += \
 
 RESOURCES += resources.qrc
 include(smarttaxreports.pri)
+include(library.pri)
 
 contains(CONFIG, business_engine) {
     QT += printsupport

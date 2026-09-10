@@ -2,6 +2,8 @@
 
 此目录提供 Qt Widgets 主窗口、文件分析工作区、智能算税工作区和业务适配层。默认构建包含可独立运行的智能算税，文件分析返回明确不可用状态；启用 `business_engine` 后接入真实文件解析、风险规则和报告生成代码。不生成模拟报告。
 
+另有“财税文库”和“合同下载”资料模块。`LibraryCatalog` 读取 EXE 同目录 `library/index.json`，`LibraryWorkspace` 管理分类、搜索、打开与另存；可用 `SYY_LIBRARY_PATH` 指定资料目录。当前迁入 1,506 项合同／模板资料，149 篇文库只有目录和加密原包，正文尚缺。算税详情通过具体文件和分类链接访问相关资料；[迁移记录](../docs/original-library-migration-20260909.md)列明来源、数量与缺件。
+
 智能算税现有 52 个场景，包含一层股权设计、手工余额注销清账、工资批量／多人、采购／减资表格及已接入场景的原版说明。两个构建通过 `smarttaxreports.pri` 引用离线 HTML 和共用 Excel 读取模块；运行计算不需要原 ZIP、Python 或 LibXL，导入 XLS/XLSX 需要 `excel-parser.exe`。业务版构建自动部署 worker，UI 壳构建需另行放置 worker 及许可材料或设置 `SYY_EXCEL_PARSER_PATH`，见[构建说明](../docs/build-windows.md#构建-ui-壳)。当前范围见[细节补全记录](../docs/smart-tax-restoration-20260908.md)。
 
 ## 模块与线程边界
@@ -47,5 +49,7 @@
 业务构建会使用 `excel-parser/target/release/excel-parser.exe`；若它不存在，则调用 `PATH` 中的 Rust 1.88+ Cargo 构建。PDF 入口需要 `pdf-parser.exe` 和同目录的 `pdfium.dll`，可通过 `-PdfParserPath`、`-PdfiumDllPath` 指定已验证文件。若 Qt 工具链不在 `PATH`，同时传入 `-QtRoot` 和 `-MingwRoot`。输出分别位于 `build/ui-shell/deploy/release/` 和 `build/business-engine/deploy/release/`。
 
 业务版不需要 LibXL 授权或 Python 环境。业务参数直接在每轮分析的界面中选择，不从进程环境变量读取。
+
+两个构建均支持 `-LibraryPath <已导入资料目录>`，将独立的 `library` 数据复制到 EXE 与部署目录旁。原版私有文档不进入 Git；克隆源码后没有资料时，界面会明确提示资料包缺失。迁移脚本与资料回归命令见[迁移记录](../docs/original-library-migration-20260909.md)。
 
 `--demo-ready-state` 仅用于 UI 视觉检查，不会调用真实业务逻辑。

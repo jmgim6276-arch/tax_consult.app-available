@@ -1,6 +1,6 @@
 ---
 name: "财税分析工具 UI 壳"
-description: "面向财税从业者的文件分析、场景算税与报告生成操作界面"
+description: "面向财税从业者的文件分析、场景算税、报告生成与资料查阅操作界面"
 colors:
   primary-blue: "#1F6FEB"
   primary-blue-hover: "#195FC9"
@@ -38,6 +38,9 @@ colors:
   interaction-pressed: "#DDEEFF"
   field-border: "#BFC9D5"
   tab-surface: "#F3F6FA"
+  library-border: "#E1E6EB"
+  library-disabled-surface: "#EEF1F5"
+  library-disabled-text: "#65717F"
 typography:
   page-title:
     fontFamily: "Microsoft YaHei UI"
@@ -79,8 +82,14 @@ typography:
     fontFamily: "Microsoft YaHei UI"
     fontSize: "14px"
     fontWeight: 600
+  library-body:
+    fontFamily: "Microsoft YaHei UI"
+    fontSize: "14px"
+    fontWeight: 400
 rounded:
+  text-link: "4px"
   compact-control: "5px"
+  library-panel: "6px"
   control: "7px"
   navigation: "8px"
   status: "9px"
@@ -167,6 +176,32 @@ components:
     rounded: "{rounded.compact-control}"
     padding: "0 9px"
     height: "34px"
+  library-search:
+    backgroundColor: "{colors.surface}"
+    textColor: "#24313E"
+    typography: "{typography.library-body}"
+    rounded: "{rounded.compact-control}"
+    padding: "0 10px"
+    height: "36px"
+  library-categories:
+    backgroundColor: "{colors.catalog-card-surface}"
+    typography: "{typography.supporting}"
+    rounded: "{rounded.library-panel}"
+  library-files:
+    backgroundColor: "{colors.surface}"
+    textColor: "#24313E"
+    typography: "{typography.library-body}"
+    rounded: "{rounded.library-panel}"
+  library-save-disabled:
+    backgroundColor: "{colors.library-disabled-surface}"
+    textColor: "{colors.library-disabled-text}"
+    rounded: "{rounded.control}"
+  material-link:
+    backgroundColor: "transparent"
+    textColor: "{colors.secondary-blue}"
+    typography: "{typography.supporting}"
+    rounded: "{rounded.text-link}"
+    padding: "5px 6px"
 ---
 
 # Design System: 财税分析工具 UI 壳
@@ -181,6 +216,8 @@ components:
 
 智能算税分类首页延续同一白色工作面，以浅灰卡片、蓝色业务图标和深色标题组织入口。详情用一行页签直接呈现本类场景，参数按业务含义分组；简单测算并列展示输入和结果，比较、专题、行表与退休类使用完整宽度。各模块共用稳定的侧栏与操作色，输入结构服从各自业务。
 
+财税文库与合同下载延续现有白灰蓝工作区，用原版分类树、资料名称列表及原生文件动作组织查阅。真实文件名称与可用状态优先于格式信息；原版文档缩略图只在实际存在时显示。场景内的资料链接保持次级层级，供用户在填写参数时直接打开模板或进入相关分类。
+
 **Key Characteristics:**
 
 - 固定侧栏与单一主内容面，模块选择和文件任务始终分离。
@@ -189,6 +226,7 @@ components:
 - 以浅色面、细边框和状态色表达层级，不依赖装饰性阴影。
 - 中文文案直接说明输入要求、当前状态与下一步。
 - 智能算税以 24 类有序业务卡片组织 52 个测算项目，一行场景页签与逐业务输入分组帮助用户直接选择和填写。
+- 五个模块在固定侧栏直接可见；资料列表区分可打开文件与待接入正文，动作状态与实际可用性一致。
 
 ## Colors
 
@@ -221,8 +259,9 @@ components:
 - **结构细线**（`border`、`divider`）：用于文件卡片、区域边界与分隔，不制造重型框架。
 - **目录浅灰**（`catalog-card-surface`）：用于白色工作面上的业务卡片，卡片通过细边框与页面区分。
 - **目录文字**（`catalog-card-title`、`catalog-card-count`）：分别承载卡片标题与项目数；搜索占位提示复用不透明的 `text-muted`。
+- **资料边界与禁用灰**（`library-border`、`library-disabled-surface`、`library-disabled-text`）：用于资料分类／阅读区域的细边框及不可用的次级保存动作；场景资料链接也复用禁用文字色。
 
-**The One Primary Voice Rule.** 同一视图以“生成报告”“开始计算”或“生成分析报告”中的当前主动作使用饱和操作蓝；选择文件、移除、保存与导航保持次级层级。
+**The One Primary Voice Rule.** 同一视图由当前主动作使用饱和操作蓝：文件分析生成报告、智能算税计算或生成分析报告、资料模块打开文件或阅读原文；选择文件、移除、保存与导航保持次级层级。
 
 **The State Means State Rule.** 绿、黄、红只表达成功、等待和错误，不把普通信息包装成风险警报。
 
@@ -248,13 +287,15 @@ components:
 
 ## Layout
 
-应用采用横向双区结构：左侧导航固定为 248px，右侧是单一白色工作面，覆盖文件分析、智能算税分类与算税详情。窗口默认 1360×860，最小尺寸 1120×720；高度不足以容纳完整流程时仅工作面出现纵向滚动，侧栏和横向结构保持稳定。侧栏内边距为左右 18px、上 26px、下 22px，文件分析面内边距为左右 48px、上 38px、下 36px。
+应用采用横向双区结构：左侧导航固定为 248px，右侧是单一白色工作面，覆盖文件分析、智能算税分类与详情、财税文库及合同下载。窗口默认 1360×860，最小尺寸 1120×720；高度不足以容纳完整流程时仅工作面出现纵向滚动，侧栏和横向结构保持稳定。侧栏内边距为左右 18px、上 26px、下 22px，文件分析面内边距为左右 48px、上 38px、下 36px。
 
 标题、说明、分析参数、三步流程、文件区、状态条和右对齐主动作自上而下形成唯一阅读路径。分析参数使用单行四列紧凑布局，默认展开；两个文件卡片使用等宽双列网格，列间距 22px，单卡最小高度 240px；状态条最小高度 76px，主按钮最小尺寸 168×46px。页面大间距使用 `section`、`grid`、`card` 与 `page` 节奏，控件内部使用 `compact`、`control` 与 `content` 节奏。
 
 智能算税目录内边距为左右 32px、上 28px、下 30px，标题与固定宽 260px 的搜索框同排；下方状态说明与卡片网格之间使用 18px 垂直节奏。卡片网格间距 14px，每卡固定高 94px、最小宽 170px。网格可用宽度达到 860px 时四列，否则三列；实际窗口 1360×860 为四列六行，1120×720 为三列八行并纵向滚动。筛选后保留原顺序并连续排布。详情内边距为左右 36px、上 30px、下 28px，顶部同排提供“全部分类”、分类名称和金额单位，下一行显示本类场景页签。
 
 详情以业务字段组作为表单单元：组间距 20px，组内横向间距 20px、纵向间距 14px，标签与控件间距 6px。14 个紧凑测算使用输入与结果 5:6 的左右布局，字段单列；12 个比较、19 个专题、5 个行表及 2 个时间类场景使用全宽上下布局，字段按各组配置排为一至三列。表格在对应参数下占满输入面，计算与重置动作跟随表单；参数由普通容器原生布局，随外层页面统一滚动。
+
+资料工作区内边距为左右 32px、上 28px、下 24px，主布局间距 16px。标题、说明、带明确标签的搜索行及计数依次排列，下方由可拖动的横向分隔器组织分类树与资料列表；分类树宽度限制为 165–310px，初始分配 215px，分隔柄宽 14px，两区均不可折叠。资料名称列占剩余宽度，格式／状态列固定 72px；列表最小高 220px，行高提示 38px。树与列表分别原生滚动，说明及动作位于列表下方。说明允许多行并获得所需最小高度；无预览时不保留缩略图占位。
 
 **The Direct Path Rule.** 文件分析首屏服务“选模块—填本轮参数—补文件—看校验—生成报告”，不得在这条路径中插入企业选择、摘要指标或报告结果预览。智能算税使用“选分类—选本类场景—填参数—测算—查看及保存结果”，不要求无关的文件上传。
 
@@ -272,6 +313,8 @@ components:
 
 智能算税目录卡片复用 8px 圆角，搜索框使用 7px 圆角；“全部分类”返回按钮与输入字段复用 5px 的紧凑矩形控件。场景页签使用矩形轮廓和底部选中线。
 
+资料分类树与文件列表采用 6px 圆角，搜索框沿用 5px 紧凑控件；场景资料文字按钮采用 4px 圆角透明底，仅在悬停或焦点时显示浅蓝反馈。
+
 **The No-Pill Rule.** 不使用全圆角胶囊按钮、标签或导航；操作控件必须保持 Windows 桌面工具的矩形轮廓。
 
 ## Components
@@ -281,6 +324,7 @@ components:
 - **Primary:** 白字操作蓝，15px/700，7px 圆角，10px 22px 内边距；最小 168×46px。悬停和按下逐级加深，键盘焦点使用深蓝 2px 边框并补偿内边距。
 - **Disabled:** 校验未通过时使用灰色面与灰字，不响应生成动作。
 - **Secondary:** 白底蓝字细蓝边框，13px/600，7px 圆角，7px 16px 内边距；最小高 38px、最小宽 112px。悬停转为浅蓝底，焦点使用 2px 蓝边框。
+- **Library secondary disabled:** 资料未选中、缺失或正文待接入时，“另存为…”使用资料禁用灰面、灰字与结构灰边框；不得继续显示可操作的蓝色状态。
 - **Remove:** 透明小型文字工具按钮；只有悬停时使用浅红底与红字，避免平时制造危险感。
 
 ### Cards / Containers
@@ -347,17 +391,36 @@ components:
 
 业务图标来自工程已有 `:/historical/fontawesome4/fonts/fontawesome-webfont.ttf`，本界面没有新增栅格视觉资产。业务分类与逐场景布局见[适配记录](docs/smart-tax-adaptive-ui-20260909.md)及[方向约定](.impeccable/surfaces/app-smarttaxworkspace-cpp.md)。
 
+### Resource Library
+
+- **Category and search:** 原生分类树保持原版分类及计数；合同下载按资料组展开分类，文库直接列文章分类。可见分类名省去原编号前缀，完整分类留在工具提示。搜索明确标注“搜索资料”，在当前分类中匹配标题和分类名，去除首尾空白并忽略大小写；“查看全部”清空查询并恢复全部分类。
+- **Document list:** 名称与格式／状态分列，长标题保留完整文字工具提示；格式／状态列保持 72px，名称列伸展。白色列表和浅灰分类面使用细边框，行选中为浅蓝底蓝字，键盘焦点显示蓝边框。列表字号沿用 `library-body`，分类与条目说明采用辅助字号，表头使用细节字号。
+- **Selection detail:** 说明以可选择的纯文本展示完整标题、分类和原版注释，允许换行并为多行分配高度。仅有实际缩略图时显示 114×138px 预览框，图像保持宽高比；无选中项、无结果或没有预览时恢复紧凑的左对齐说明与动作。
+- **Availability:** 未选中、文件缺失或正文待接入时，主动作和“另存为…”同时禁用。可用合同通过双击、回车或“打开文件”交给本机默认程序，“另存为…”调用原生保存对话框生成工作副本；打不开时在说明区给出检查文档软件或保存副本的下一步。
+- **Pending articles and reader:** 当前正文待接入时，页面说明明确“暂不能阅读”，列表显示“待接入”及可打开／待接入数量。已具备的正文阅读页由返回列表按钮、21px 半粗标题和本地阅读区域构成；只有可用正文才允许进入。此组件描述不表示当前已有可读文章，实际资料覆盖见 `PRODUCT.md`。
+- **Recovery:** 无搜索结果时保留搜索与“查看全部”，计数位置提示缩短关键词或查看全部。资料目录不可读或文件缺失时说明重新复制完整资料包；状态文案保持可见，不以缩略图或空白区域替代。
+
+### Contextual Material Links
+
+智能算税在参数表单前用“本场景资料”组织两列次级文字链接：具体文档显示真实标题及原生文件图标，相关分类以“浏览”加分类名呈现。透明底蓝字，悬停浅蓝底并加下划线，键盘焦点显示 1px 蓝边框；缺失文档链接使用灰色禁用态。没有关联资料时隐藏整组。
+
+具体文件调用本机默认程序打开；分类链接进入合同下载并选中对应原版分类。模块切换保留原智能算税工作区，因此返回后当前输入与计算结果继续保留；不同场景及跨启动行为仍遵守智能算税的现有边界。资料工作区和关联路径见[方向约定](.impeccable/surfaces/app-libraryworkspace-cpp.md)，样式以 `app/styles.qss` 和原生 Qt 控件为准。
+
+**The Resource Availability Rule.** 资料标题、缩略图和压缩包的存在不等于正文可读；可用状态决定打开、阅读与保存动作，未接入正文必须给出明确说明。
+
 ## Do's and Don'ts
+
 
 ### Do:
 
-- **Do** 保持财务报表分析、进销项发票分析和智能算税三个模块在左侧导航中直接可见；各模块使用适合其输入的工作区。
+- **Do** 保持财务报表分析、进销项发票分析、智能算税、财税文库和合同下载五个模块在左侧导航中直接可见；各模块使用适合其任务的工作区。
 - **Do** 让每个文件位明确显示类型、格式要求、文件名、当前状态、选择/重选和移除动作。
 - **Do** 使用状态条解释按钮为何可用或不可用，并在生成中、成功和失败时更新同一位置。
 - **Do** 在参数未完整时保持参数区展开，并让“生成报告”继续禁用。
 - **Do** 保持风险文案为需要专业复核的提示，不把界面颜色当作违法结论。
 - **Do** 保留键盘焦点、可访问名称、工具提示和长文件名中部省略行为。
 - **Do** 让智能算税入口融入白色工作面，以一行页签显示本类场景，并按业务含义组织字段和宽表。
+- **Do** 让资料名称占列表主要宽度，完整显示多行状态说明，并使打开与保存的视觉状态符合实际可用性。
 
 ### Don't:
 

@@ -437,3 +437,28 @@ QPushButton#smartTaxCopy:disabled, QPushButton#smartTaxExport:disabled, QPushBut
 QWidget#smartTaxInputForm { background: #FFFFFF; }
 QTableWidget#smartTaxShareholders, QTableWidget#smartTaxRecords { background: #FFFFFF; border: 1px solid #BFC9D5; gridline-color: #D6DCE3; }
 QTableWidget#smartTaxShareholders QHeaderView::section { background: #F3F6FA; padding: 5px 2px; border: 0; color: #24313E; }
+
+QWidget#libraryWorkspace { background: #FFFFFF; color: #24313E; }
+QWidget#libraryWorkspace QPushButton#secondaryButton:disabled { color: #65717F; background: #EEF1F5; border-color: #D6DCE3; }
+QLabel#libraryFieldLabel { font-size: 14px; color: #3D4854; }
+QLabel#libraryCount, QLabel#libraryNote { font-size: 13px; color: #596572; }
+QLabel#libraryReaderTitle { font-size: 21px; font-weight: 600; color: #17212B; }
+QLineEdit#librarySearch { padding: 0 10px; border: 1px solid #BFC9D5; border-radius: 5px; background: #FFFFFF; color: #24313E; font-size: 14px; }
+QLineEdit#librarySearch:focus { border: 2px solid #4C8DD9; padding: 0 9px; }
+QSplitter#librarySplitter::handle { width: 14px; background: #FFFFFF; }
+QTreeWidget#libraryCategories { background: #F8FAFC; border: 1px solid #E1E6EB; border-radius: 6px; font-size: 13px; color: #344250; outline: none; }
+QTreeWidget#libraryCategories::item { padding: 7px 3px; border: 1px solid transparent; }
+QTreeWidget#libraryCategories::item:hover { background: #EDF3FA; }
+QTreeWidget#libraryCategories::item:selected { background: #E8F1FF; color: #145EB7; }
+QTreeWidget#libraryCategories::item:selected:focus { border-color: #4C8DD9; }
+QTreeWidget#libraryFiles { background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 6px; font-size: 14px; color: #24313E; outline: none; }
+QTreeWidget#libraryFiles::item { padding: 5px; border-bottom: 1px solid #EDF0F3; }
+QTreeWidget#libraryFiles::item:hover { background: #F2F6FB; }
+QTreeWidget#libraryFiles::item:selected { background: #E8F1FF; color: #145EB7; }
+QTreeWidget#libraryFiles::item:selected:focus { border: 1px solid #4C8DD9; }
+QTreeWidget#libraryFiles QHeaderView::section { background: #F5F7FA; color: #596572; border: none; border-bottom: 1px solid #D6DCE3; padding: 9px 8px; font-size: 12px; }
+QTextBrowser#libraryReader { background: #FFFFFF; color: #24313E; border: 1px solid #E1E6EB; padding: 12px; }
+QPushButton#smartTaxMaterialLink, QPushButton#smartTaxMaterialCategory { border: 1px solid transparent; border-radius: 4px; background: transparent; color: #185FAF; padding: 5px 6px; font-size: 13px; text-align: left; }
+QPushButton#smartTaxMaterialLink:hover, QPushButton#smartTaxMaterialCategory:hover { background: #EFF6FF; text-decoration: underline; }
+QPushButton#smartTaxMaterialLink:focus, QPushButton#smartTaxMaterialCategory:focus { border: 1px solid #4C8DD9; background: #EFF6FF; }
+QPushButton#smartTaxMaterialLink:disabled { color: #65717F; background: #F3F5F7; }

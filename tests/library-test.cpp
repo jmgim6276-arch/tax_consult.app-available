@@ -1,0 +1,248 @@
+#include "librarycatalog.h"
+#include "libraryworkspace.h"
+
+#include <QtTest>
+#include <QApplication>
+#include <QCryptographicHash>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFile>
+#include <QImage>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QTextBrowser>
+#include <QTextDocument>
+#include <QTreeWidget>
+#include <QUrl>
+
+class OpenRecorder : public QObject
+{
+    Q_OBJECT
+public:
+    QUrl opened;
+public slots:
+    void Capture(const QUrl& value) { opened = value; }
+};
+
+class LibraryTest : public QObject
+{
+    Q_OBJECT
+private slots:
+    void fullMigrationIntegrity();
+    void safePathsAndCopy();
+    void missingAndInvalidCatalog();
+    void loadErrorSurvivesFiltering_data();
+    void loadErrorSurvivesFiltering();
+    void readableArticleNavigation();
+    void browseSearchAndOpen();
+};
+
+class LibraryPathOverride
+{
+public:
+    explicit LibraryPathOverride(const QString& path)
+        : previous(qgetenv("SYY_LIBRARY_PATH")), wasSet(qEnvironmentVariableIsSet("SYY_LIBRARY_PATH"))
+    { qputenv("SYY_LIBRARY_PATH", path.toLocal8Bit()); }
+    ~LibraryPathOverride()
+    { if (wasSet) qputenv("SYY_LIBRARY_PATH", previous); else qunsetenv("SYY_LIBRARY_PATH"); }
+private:
+    QByteArray previous;
+    bool wasSet;
+};
+
+void LibraryTest::fullMigrationIntegrity()
+{
+    LibraryCatalog catalog; QString error; QVERIFY2(catalog.Load(&error), qPrintable(error));
+    QFile index(QDir(catalog.Directory()).filePath("index.json")); QVERIFY(index.open(QIODevice::ReadOnly));
+    const QJsonObject root = QJsonDocument::fromJson(index.readAll()).object();
+    const QJsonObject files = root.value("files").toObject();
+    int contracts = 0, articles = 0, templates = 0;
+    for (const LibraryEntry& entry : catalog.Entries()) {
+        if (entry.collection == "contracts") { ++contracts; QVERIFY2(catalog.IsAvailable(entry), qPrintable(entry.title)); }
+        else { ++articles; QCOMPARE(catalog.IsAvailable(entry), entry.status == "ready"); }
+        if (entry.group == QStringLiteral("原版模板")) ++templates;
+    }
+    QCOMPARE(contracts, 1506); QCOMPARE(articles, 149); QCOMPARE(templates, 64);
+    for (auto it = files.begin(); it != files.end(); ++it) {
+        const QString path = catalog.FilePath(it.key()); QVERIFY2(!path.isEmpty(), qPrintable(it.key()));
+        QFile file(path); QVERIFY(file.open(QIODevice::ReadOnly));
+        QCryptographicHash hash(QCryptographicHash::Sha256); QVERIFY(hash.addData(&file));
+        QCOMPARE(QString::fromLatin1(hash.result().toHex()), it.value().toString());
+    }
+    qInfo() << "Verified" << files.size() << "source document and image hashes";
+    const QStringList linkedScenarios = QStringList() << "loan-personal" << "property-rental" << "vehicle-rental" << "capital-reduction" << "batch-planning";
+    for (const QString& scenario : linkedScenarios) {
+        QVERIFY(!catalog.Related(scenario).isEmpty());
+        for (const LibraryEntry& entry : catalog.Related(scenario)) QVERIFY(catalog.IsAvailable(entry));
+    }
+}
+
+void LibraryTest::safePathsAndCopy()
+{
+    LibraryCatalog catalog; QVERIFY(catalog.Load());
+    QVERIFY(catalog.FilePath("../outside.docx").isEmpty());
+    QVERIFY(catalog.FilePath("C:/outside.docx").isEmpty());
+    QVERIFY(catalog.FilePath("contracts\\outside.docx").isEmpty());
+    QVERIFY(catalog.FilePath("file:///outside.docx").isEmpty());
+    QVERIFY(catalog.FilePath("not-present.docx").isEmpty());
+    const LibraryEntry item = catalog.Related("loan-personal").first();
+    const QString source = catalog.FilePath(item.path);
+    QString error; QVERIFY(!LibraryCatalog::SaveCopy(source, source, &error)); QVERIFY(!error.isEmpty());
+    QTemporaryDir temporary; QVERIFY(temporary.isValid());
+    const QString destination = QDir(temporary.path()).filePath(QStringLiteral("借款合同副本.docx"));
+    QVERIFY(LibraryCatalog::SaveCopy(source, destination, &error));
+    QFile original(source), copy(destination); QVERIFY(original.open(QIODevice::ReadOnly)); QVERIFY(copy.open(QIODevice::ReadOnly));
+    QCOMPARE(copy.readAll(), original.readAll());
+    LibraryEntry unsafe = item; unsafe.path = "tool.exe"; QVERIFY(!catalog.IsAvailable(unsafe));
+}
+
+void LibraryTest::missingAndInvalidCatalog()
+{
+    QTemporaryDir temporary; QVERIFY(temporary.isValid()); LibraryCatalog catalog(temporary.path());
+    QString error; QVERIFY(!catalog.Load(&error)); QVERIFY(!error.isEmpty());
+    QFile index(QDir(temporary.path()).filePath("index.json")); QVERIFY(index.open(QIODevice::WriteOnly)); index.write("{broken"); index.close();
+    QVERIFY(!catalog.Load(&error)); QVERIFY(catalog.Entries().isEmpty());
+    QVERIFY(index.open(QIODevice::WriteOnly));
+    index.write("{\"schemaVersion\":1,\"entries\":[{\"id\":\"same\",\"title\":\"A\",\"collection\":\"contracts\"},{\"id\":\"same\",\"title\":\"B\",\"collection\":\"contracts\"}]}"); index.close();
+    QVERIFY(!catalog.Load(&error)); QVERIFY(catalog.Entries().isEmpty());
+}
+
+void LibraryTest::loadErrorSurvivesFiltering_data()
+{
+    QTest::addColumn<QString>("collection");
+    QTest::addColumn<QByteArray>("indexBytes");
+    const QStringList collections = QStringList() << "contracts" << "articles";
+    for (const QString& collection : collections) {
+        QTest::newRow(qPrintable(collection + "-missing")) << collection << QByteArray();
+        QTest::newRow(qPrintable(collection + "-broken")) << collection << QByteArray("{broken");
+        QTest::newRow(qPrintable(collection + "-duplicate")) << collection << QByteArray(
+            "{\"schemaVersion\":1,\"entries\":[{\"id\":\"same\",\"title\":\"A\",\"collection\":\"contracts\"},"
+            "{\"id\":\"same\",\"title\":\"B\",\"collection\":\"contracts\"}]}");
+    }
+}
+
+void LibraryTest::loadErrorSurvivesFiltering()
+{
+    QFETCH(QString, collection);
+    QFETCH(QByteArray, indexBytes);
+    QTemporaryDir temporary; QVERIFY(temporary.isValid());
+    if (!indexBytes.isEmpty()) {
+        QFile index(QDir(temporary.path()).filePath("index.json"));
+        QVERIFY(index.open(QIODevice::WriteOnly)); QCOMPARE(index.write(indexBytes), qint64(indexBytes.size()));
+    }
+    const LibraryPathOverride configured(temporary.path());
+    LibraryCatalog catalog; QString expected;
+    QVERIFY(!catalog.Load(&expected)); QVERIFY(!expected.isEmpty());
+    LibraryWorkspace workspace(collection);
+    QLabel* count = workspace.findChild<QLabel*>("libraryCount"); QVERIFY(count);
+    QLineEdit* search = workspace.findChild<QLineEdit*>("librarySearch"); QVERIFY(search);
+    QCOMPARE(count->text(), expected);
+    search->setText(QStringLiteral("合同"));
+    QCOMPARE(count->text(), expected);
+    search->clear();
+    QCOMPARE(count->text(), expected);
+    search->setText(QStringLiteral("不存在的资料"));
+    QPushButton* all = 0;
+    for (QPushButton* button : workspace.findChildren<QPushButton*>())
+        if (button->text() == QStringLiteral("查看全部")) all = button;
+    QVERIFY(all); all->click();
+    QVERIFY(search->text().isEmpty()); QCOMPARE(count->text(), expected);
+    workspace.ShowCategory(QStringLiteral("不存在的分类"));
+    QCOMPARE(count->text(), expected); QCOMPARE(workspace.VisibleEntryCount(), 0);
+    for (QPushButton* button : workspace.findChildren<QPushButton*>())
+        if (button->text() == QStringLiteral("打开文件") || button->text() == QStringLiteral("阅读原文") ||
+            button->text() == QStringLiteral("另存为…")) QVERIFY(!button->isEnabled());
+}
+
+void LibraryTest::readableArticleNavigation()
+{
+    QTemporaryDir temporary; QVERIFY(temporary.isValid());
+    const LibraryPathOverride configured(temporary.path());
+    const QString articleDirectory = QDir(temporary.path()).filePath("articles/sample");
+    QVERIFY(QDir().mkpath(articleDirectory));
+    QImage picture(4, 4, QImage::Format_RGB32); picture.fill(Qt::blue);
+    QVERIFY(picture.save(QDir(articleDirectory).filePath("figure.png")));
+    QFile html(QDir(articleDirectory).filePath("index.html")); QVERIFY(html.open(QIODevice::WriteOnly));
+    html.write(QStringLiteral("<html><head><meta charset=\"utf-8\"></head><body><h1>合成阅读样例</h1>"
+                              "<p>仅用于正文与本地图片的导航回归。</p><img src=\"figure.png\"></body></html>").toUtf8());
+    html.close();
+    QJsonObject item; item["id"] = "article-sample"; item["title"] = QStringLiteral("合成阅读样例");
+    item["collection"] = "articles"; item["category"] = QStringLiteral("测试分类");
+    item["path"] = "articles/sample/index.html"; item["format"] = "HTML"; item["status"] = "ready";
+    QJsonArray entries; entries.append(item);
+    QJsonObject root; root["schemaVersion"] = 1; root["entries"] = entries;
+    QFile index(QDir(temporary.path()).filePath("index.json")); QVERIFY(index.open(QIODevice::WriteOnly));
+    index.write(QJsonDocument(root).toJson()); index.close();
+    LibraryWorkspace workspace("articles");
+    workspace.ShowCategory(QStringLiteral("测试分类"));
+    QLineEdit* search = workspace.findChild<QLineEdit*>("librarySearch"); QVERIFY(search);
+    search->setText(QStringLiteral("合成")); QCOMPARE(workspace.VisibleEntryCount(), 1);
+    QTreeWidget* files = workspace.findChild<QTreeWidget*>("libraryFiles"); QVERIFY(files);
+    files->setCurrentItem(files->topLevelItem(0));
+    QPushButton* open = workspace.findChild<QPushButton*>("primaryButton"); QVERIFY(open); QVERIFY(open->isEnabled());
+    open->click();
+    QTextBrowser* reader = workspace.findChild<QTextBrowser*>("libraryReader"); QVERIFY(reader);
+    QVERIFY(reader->isVisibleTo(&workspace));
+    QCOMPARE(reader->source(), QUrl::fromLocalFile(html.fileName()));
+    QVERIFY(reader->toPlainText().contains(QStringLiteral("仅用于正文与本地图片的导航回归。")));
+    QVERIFY(!reader->document()->resource(QTextDocument::ImageResource, QUrl("figure.png")).isNull());
+    QPushButton* back = 0;
+    for (QPushButton* button : workspace.findChildren<QPushButton*>())
+        if (button->text() == QStringLiteral("返回文章列表")) back = button;
+    QVERIFY(back); back->click();
+    QVERIFY(files->isVisibleTo(&workspace));
+    QCOMPARE(search->text(), QStringLiteral("合成")); QCOMPARE(workspace.VisibleEntryCount(), 1);
+    QCOMPARE(files->currentItem()->data(0, Qt::UserRole).toString(), QString("article-sample"));
+}
+
+void LibraryTest::browseSearchAndOpen()
+{
+    QDir().mkpath("capture");
+    LibraryWorkspace contracts("contracts"); contracts.resize(1112, 860); contracts.show(); QTest::qWait(150);
+    QCOMPARE(contracts.VisibleEntryCount(), 1506);
+    QVERIFY(contracts.grab().save("capture/contracts-1360.png"));
+    contracts.ShowCategory(QStringLiteral("【合同协议】借款协议")); QVERIFY(contracts.VisibleEntryCount() >= 15);
+    QLineEdit* search = contracts.findChild<QLineEdit*>("librarySearch"); QVERIFY(search);
+    search->setText(QStringLiteral("公司向个人借款")); QCOMPARE(contracts.VisibleEntryCount(), 1);
+    QTreeWidget* files = contracts.findChild<QTreeWidget*>("libraryFiles"); QVERIFY(files);
+    files->setCurrentItem(files->topLevelItem(0));
+    OpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
+    files->setFocus(); QTest::keyClick(files, Qt::Key_Return);
+    QVERIFY(recorder.opened.isLocalFile()); QVERIFY(recorder.opened.toLocalFile().endsWith(QStringLiteral("公司向个人借款合同.docx")));
+    QDesktopServices::unsetUrlHandler("file");
+    contracts.resize(872, 720); QTest::qWait(120); QVERIFY(contracts.grab().save("capture/contracts-loan-1120.png"));
+    search->setText(QStringLiteral("不存在的资料关键词")); QCOMPARE(contracts.VisibleEntryCount(), 0);
+    QTest::qWait(100);
+    QVERIFY(!contracts.findChild<QPushButton*>("primaryButton")->isEnabled());
+    QVERIFY(contracts.grab().save("capture/contracts-empty-1120.png"));
+    contracts.ShowCategory(QStringLiteral("原版合同与报表模板")); QCOMPARE(contracts.VisibleEntryCount(), 64);
+    QTest::qWait(100);
+    QVERIFY(contracts.grab().save("capture/templates-1120.png"));
+
+    LibraryWorkspace articles("articles"); articles.resize(872, 720); articles.show(); QTest::qWait(120);
+    QCOMPARE(articles.VisibleEntryCount(), 149);
+    QTreeWidget* articleFiles = articles.findChild<QTreeWidget*>("libraryFiles"); QVERIFY(articleFiles);
+    articleFiles->setCurrentItem(articleFiles->topLevelItem(0));
+    QTest::qWait(100);
+    LibraryCatalog catalog; QVERIFY(catalog.Load()); const LibraryEntry* first = catalog.Find(articleFiles->topLevelItem(0)->data(0,Qt::UserRole).toString()); QVERIFY(first);
+    QCOMPARE(articles.findChild<QPushButton*>("primaryButton")->isEnabled(), first->status == "ready");
+    QLabel* note = articles.findChild<QLabel*>("libraryNote"); QVERIFY(note);
+    QVERIFY(note->text().contains(first->note));
+    QVERIFY(note->height() >= note->heightForWidth(note->width()));
+    QCOMPARE(articleFiles->columnWidth(1), 72);
+    QVERIFY(articles.grab().save("capture/articles-1120.png"));
+}
+
+int main(int argc, char** argv)
+{
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QApplication app(argc, argv); app.setStyle("Fusion"); app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));
+    QFile style(":/styles/styles.qss"); if (style.open(QIODevice::ReadOnly)) app.setStyleSheet(QString::fromUtf8(style.readAll()));
+    LibraryTest test; return QTest::qExec(&test, argc, argv);
+}
+#include "library-test.moc"

@@ -3,6 +3,7 @@
 #include "analysisworkspace.h"
 #include "modulecatalog.h"
 #include "smarttaxworkspace.h"
+#include "libraryworkspace.h"
 
 #include <QAbstractItemView>
 #include <QFrame>
@@ -95,6 +96,16 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     if (definition.id.isEmpty() || definition.title.isEmpty() || m_workspacePages.contains(definition.id))
         return;
 
+    if (definition.workflow == AnalysisModuleDefinition::ResourceLibrary) {
+        LibraryWorkspace* library = new LibraryWorkspace(definition.id == "tax-library" ? "articles" : "contracts", m_workspaceStack);
+        m_workspacePages.insert(definition.id, library);
+        m_workspaceStack->addWidget(library);
+        QListWidgetItem* item = new QListWidgetItem(definition.title, m_moduleList);
+        item->setData(Qt::UserRole, definition.id); item->setSizeHint(QSize(0, 56)); item->setToolTip(definition.description);
+        item->setIcon(style()->standardIcon(QStyle::SP_DirOpenIcon));
+        return;
+    }
+
     QScrollArea* scrollArea = new QScrollArea(m_workspaceStack);
     scrollArea->setObjectName("analysisScrollArea");
     scrollArea->setFrameShape(QFrame::NoFrame);
@@ -102,7 +113,15 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     scrollArea->setWidgetResizable(true);
 
     if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
-        scrollArea->setWidget(new SmartTaxWorkspace(scrollArea));
+        SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
+        scrollArea->setWidget(smartTax);
+        connect(smartTax, &SmartTaxWorkspace::BrowseMaterialsRequested, this, [this](const QString& category) {
+            LibraryWorkspace* library = qobject_cast<LibraryWorkspace*>(m_workspacePages.value("contract-library"));
+            if (!library) return;
+            library->ShowCategory(category);
+            for (int row = 0; row < m_moduleList->count(); ++row)
+                if (m_moduleList->item(row)->data(Qt::UserRole).toString() == "contract-library") m_moduleList->setCurrentRow(row);
+        });
     } else {
         AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
         scrollArea->setWidget(workspace);

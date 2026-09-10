@@ -26,6 +26,8 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | Path | Role |
 | --- | --- |
 | `app/` | Qt entry point, module catalog, workflows, Adapter/controller boundary, native report renderer |
+| `app/librarycatalog.*`, `app/libraryworkspace.*`, `app/library.pri` | External local resource index, original document browsing/open/copy, and pending article state; scenario links preserve Smart Tax input |
+| `scripts/migrate-original-library.py` | Read-only import of original document folders and library metadata; preserves file hashes, original archives and categories without importing account data |
 | `app/smarttaxworkspace.*`, `app/smarttaxengine.*`, `app/historicaltaxcalculations.*` | Scenario inputs, immutable calculation requests, validation and recovered numerical functions |
 | `app/smarttaxreports.*`, `app/historicalequitysource.*`, `app/historicalclosuresource.*`, `app/historicalsmarttaxsupport.*` | Equity/closure report validation, supplied original templates and narrow formatting helpers; shared dependencies in `smarttaxreports.pri` |
 | `app/financialworkbook.*` | Vendor-neutral workbook model and reader Interface |

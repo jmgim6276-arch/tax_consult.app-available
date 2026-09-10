@@ -1,0 +1,41 @@
+#ifndef LIBRARYWORKSPACE_H
+#define LIBRARYWORKSPACE_H
+
+#include "librarycatalog.h"
+#include <QWidget>
+
+class QLabel;
+class QLineEdit;
+class QPushButton;
+class QStackedWidget;
+class QTextBrowser;
+class QTreeWidget;
+
+class LibraryWorkspace : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit LibraryWorkspace(const QString& collection, QWidget* parent = 0);
+    void ShowCategory(const QString& category);
+    int VisibleEntryCount() const;
+
+private slots:
+    void Filter();
+    void SelectEntry();
+    void OpenEntry();
+    void SaveEntry();
+    void ShowList();
+
+private:
+    const LibraryEntry* SelectedEntry() const;
+    LibraryCatalog m_catalog;
+    QString m_collection;
+    QString m_loadError;
+    QTreeWidget *m_categories, *m_files;
+    QLineEdit* m_search;
+    QLabel *m_count, *m_note, *m_preview, *m_readerTitle;
+    QPushButton *m_open, *m_save;
+    QStackedWidget* m_pages;
+    QTextBrowser* m_reader;
+};
+#endif

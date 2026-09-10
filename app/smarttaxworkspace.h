@@ -2,6 +2,7 @@
 #define SMARTTAXWORKSPACE_H
 
 #include "smarttaxengine.h"
+#include "librarycatalog.h"
 #include <QWidget>
 
 class QComboBox;
@@ -29,6 +30,9 @@ public:
     bool SaveResult(const QString& path, QString* error = 0) const;
     bool StartRecordImport(const QString& path);
     bool OpenScenario(const QString& id);
+
+signals:
+    void BrowseMaterialsRequested(const QString& category);
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
@@ -58,6 +62,7 @@ private:
     void ScrollToTop();
     void ArrangeFields();
     void RefreshFormGeometry();
+    void UpdateMaterialLinks();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QLineEdit* m_search;
@@ -92,5 +97,8 @@ private:
     quint64 m_revision, m_runningRevision;
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
+    LibraryCatalog m_materialCatalog;
+    QWidget* m_materialLinks = nullptr;
+    QGridLayout* m_materialGrid = nullptr;
 };
 #endif
