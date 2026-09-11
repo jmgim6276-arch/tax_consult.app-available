@@ -9,7 +9,7 @@
 - 原版资料迁移已接入 1,506 项合同／模板资料和对应算税链接；财税文库保留 149 篇目录及加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。资料使用独立的本地 `library` 包，不提交到 Git。当前验收包与核验范围统一见[149 篇正文复核记录](docs/article-batch-audit-20260910.md)，迁移命令见[迁移说明](docs/original-library-migration-20260909.md)。
 - 财务报表的 XLS/XLSX 路径已接入独立 Calamine worker；文本型 PDF 路径已接入隔离的 PDFium worker。两条路径统一进入真实 `ParseCWTJ`、历史 `CWTJ_ZB` 财务规则、`SWTJ_ZB` 税务规则及原生 HTML/PPTX 报告器；扫描件 PDF 会明确提示需要 OCR，首版不内置 OCR。
 - 进销项模块已接入原始发票导入控制器：分别读取税务平台导出的进项和销项 XLS/XLSX，完成字段别名、金额/税额、购销双方身份、发票去重、异常行、主要往来方和商品汇总，再生成原生 HTML/PPTX 报告。
-- 财务、税务 HTML 均已恢复各自原版章节、图形分支和六种主题，并完成本地对照；税务阶段 2 已于 2026-09-08 通过用户验收。两类 PPTX 仍使用通用输出，详见[财务阶段 1](docs/original-financial-html-20260907.md)与[税务阶段 2](docs/original-tax-html-20260907.md)。
+- 财务、税务 HTML 均已恢复各自原版章节、图形分支和六种主题，并完成本地对照；财务 HTML 已获用户验收通过（2026-09-11 再次确认），税务阶段 2 于 2026-09-08 通过用户验收。财务和税务 PPTX 仍使用通用输出，原版样式及 HTML/PPTX 跨格式内容验收均未完成，详见[财务阶段 1](docs/original-financial-html-20260907.md)与[税务阶段 2](docs/original-tax-html-20260907.md)。
 - 业务版不再链接或部署 LibXL，也不携带 Python。2026-09-04 已用一份脱敏的单工作簿四表样本、由该样本生成的文本型 PDF 及一组脱敏进销项文件完成真实链路与 PDF 渲染验证；这仍不是 10～20 份客户格式的迁移门槛。
 - 尚缺至少 10 份脱敏金蝶、云账房及旧版 XLS 的会计核准基准，也未完成签名安装器和干净 Windows 验收，因此当前产物不是客户安装包。
 - 登录/四设备账号后台、报告详情页、安装器和自动更新尚未接入。
@@ -46,7 +46,7 @@ NativeReportRenderer 组织输出
 - `docs/build-windows.md`：UI 壳和财务业务版的构建、验证命令。
 - `docs/report-parity.md`：历史报告等价恢复的已完成范围、证据与剩余门槛。
 - [智能算税当前覆盖与交付](docs/smart-tax-restoration-20260908.md)、[接入约束](docs/smart-tax-integration.md)、[缺件与资料清单](docs/smart-tax-source-inventory-20260908.md)；旧版验收范围保留在[股权与注销阶段记录](docs/smart-tax-equity-closure-20260908.md)。
-- [原版恢复计划](docs/original-report-restoration-plan.md)：两类 HTML 已完成本地对照；原版 PPTX 及缺失模板的后续顺序。
+- [原版恢复计划](docs/original-report-restoration-plan.md)：两类 HTML 已通过对应阶段用户验收；财务、税务 PPTX 与 HTML 的关联、原版样式恢复及缺失模板的后续顺序。
 - `docs/secrets-setup.md`：当前无解析器密钥的约束，以及历史 LibXL 密钥处置要求。
 - `AGENTS.md`：开发者与代理工作约定。
 - `app/README.md`：桌面模块与 Adapter 接口。
