@@ -66,7 +66,7 @@ Excel/PDF 解析、已验收 HTML 和税务规则未在这次适配中改动。�
 | 记忆 | `out-of-scope` | 未发现本项目可维护的记忆入口；未写平台或生成记忆 |
 | 工作区集成/清场 | `pending` | 本次改动未提交，工作树保留唯一改动；旧程序仍有运行窗口，未删除或停止 |
 
-本地续做位于 `migrate-resource-library-20260909` 工作树，HEAD 为 `0cc5c58`；它不是本次未提交改动的版本证明，应以源码文件清单与上述 EXE 哈希对应本地验证。快照远端 `available/main` 于 2026-09-11 只读核对仍为 `fdef13c`，Issue #13 仍为 open，旧议题中的运行依赖与输出格式计划尚未同步用户后续决定。本轮未推送、未发布外部消息，也未合并或关闭 Issue。完整盘点及本机核验凭证保留在交付目录的 `neat-inventory.json`、`neat-closeout.json`。
+2026-09-11 该阶段续做位于 `migrate-resource-library-20260909` 工作树，HEAD 为 `0cc5c58`；它不是当时未提交改动的版本证明，应以源码文件清单与上述 EXE 哈希对应本地验证。当时快照远端 `available/main` 仍为 `fdef13c`，Issue #13 为 open，该阶段没有推送、合并或关闭 Issue。完整盘点及本机核验凭证保留在交付目录的 `neat-inventory.json`、`neat-closeout.json`。2026-09-18 已补整体源码快照和草稿 PR，见[当前开发快照记录](development-checkpoint-20260918.md)；这不补足之前缺失的逐功能提交历史。
 
 仍为 `pending`：完整 HTML/PPTX 指标/内容对照、全部固定模板逐页视觉矩阵、会计核准规则/样本和分发许可。客户独立安装包、签名/干净 Windows 验收、其他模块与其他工作树的集成/清理属于本轮 `out-of-scope`。
 

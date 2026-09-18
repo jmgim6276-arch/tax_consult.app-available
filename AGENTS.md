@@ -15,6 +15,9 @@
 3. Add characterization tests around current behavior before restructuring parsing or risk-analysis code.
 4. Keep parsing, financial data, tax decisions, and report rendering distinguishable in new code.
 5. Preserve Chinese source text and existing source-file byte encoding. Keep formatting changes limited to touched logic.
+6. Before the next independent feature, commit each completed, verified change separately, push it, and create or update its corresponding PR. This includes documentation and rule changes; the user's standing authorization covers these commits, pushes and PR submissions.
+7. Before reporting completion, verify the remote PR head matches the delivered commit and report the PR URL, commit SHA and actual check status. If submission fails, report the blocker; a local commit or source archive alone is not a submitted PR.
+8. Preserve these stage commits as rollback points. Read `docs/agents/issue-tracker.md` before starting or closing a stage for repository routing, PR scope, recovery and submission checks. Current versions are internal development only; customer distribution requires an explicit change of scope.
 
 ## Verification
 

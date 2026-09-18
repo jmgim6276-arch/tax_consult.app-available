@@ -4,6 +4,7 @@
 
 ## 当前状态
 
+- 当前全部版本仅供内部开发，不向客户分发。源码已通过[草稿 PR #1](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/1)保存；当前快照、回溯边界和阶段收尾见[开发快照记录](docs/development-checkpoint-20260918.md)。
 - `app/` 已提供可独立构建的 Qt Widgets 桌面界面、异步业务 Adapter 和模块注册机制。
 - 现有五个模块：财务报表分析、进销项发票分析、智能算税、财税文库和合同下载。智能算税已补至 52 个场景，包含工资批量／多人、采购、减资、互联网劳务和两个原版报告专题。旧 28 场景包于 2026-09-08 通过用户验收，52 场景包仍待验收。[界面阶段记录](docs/smart-tax-adaptive-ui-20260909.md)保留该阶段入口与版本。
 - 原版资料迁移已接入 1,506 项合同／模板资料和对应算税链接；财税文库保留 149 篇目录及加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。资料使用独立的本地 `library` 包，不提交到 Git。文库阶段验收包与核验范围见[149 篇正文复核记录](docs/article-batch-audit-20260910.md)，迁移命令见[迁移说明](docs/original-library-migration-20260909.md)。
@@ -62,7 +63,7 @@ NativeReportRenderer 生成所选报告并交给默认程序打开
 
 ## GitHub
 
-- 源码快照仓库：<https://github.com/jmgim6276-arch/tax_consult.app-available>（私有），远端 `main` 于 2026-09-14 只读核对仍为 `fdef13c`，保留此前智能算税浅色／52 场景阶段。现役工作区位于本地 `migrate-resource-library-20260909` 分支，HEAD 为 `0cc5c58`；后续简报、PPT 修复、安装打包与自动更新等改动尚未提交、推送。当前交付及知识收尾见[A 阶段记录](docs/auto-update-phase-a-20260914.md)，各业务阶段的独立验收继续由对应记录承接。原始资料、客户报表、EXE 验收包和构建缓存保留在本机。
+- 源码快照仓库：<https://github.com/jmgim6276-arch/tax_consult.app-available>（私有）。2026-09-18 当前源码已推送至 `checkpoint/internal-development-20260918` 并创建[草稿 PR #1](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/1)，尚未合并。后续按[提交与 PR 规则](docs/agents/issue-tracker.md#pull-requests-and-stage-completion)逐阶段保留提交并送审；各业务验收范围继续由对应阶段记录承接。原始资料、客户报表、EXE 验收包和构建缓存保留在本机。
 - 开发历史与现有问题追踪：<https://github.com/jmgim6276-arch/caishui-suiyue/issues>。文档中的历史 Issue 编号指向此仓库，快照提交不代表关闭这些任务或发布客户安装包。
 
 新仓库从当前阶段快照开始，不复制旧 Git 历史；原开发仓库与本地交付程序继续保留。克隆快照后按 [Windows 构建说明](docs/build-windows.md)构建，原始压缩包不是现役构建依赖。

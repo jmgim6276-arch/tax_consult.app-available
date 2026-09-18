@@ -81,7 +81,7 @@
 | 记忆 | `out-of-scope` | 未发现本项目需要维护的独立记忆文件；未编辑宿主生成记忆或其他项目记忆 |
 | 工作区 | `pending` | 已按汇报后的用户确认清理下列 5 个中间目录；唯一未提交源码与最终复核产物保留，未提交、推送或合并；其他 worktree 仅核对登记，不裁决删除 |
 
-源码现役位置为 `C:\Users\Public\syycszj\.scratch\original-tax-20260907`，分支 `migrate-resource-library-20260909`，HEAD `0cc5c5885631ad03f05f575343ae5be82427f493`；本会话环境给出的 `bighorn-portal` 是旧 UI 工作树。2026-09-14 只读核对远端：`origin/main` 为 `d6e3fecde7b95fa7e40cc70e60adeb519d3414b0`，`available/main` 为 `fdef13c0a298ecf482fdf48739023ed418e01e12`。当前更新实现及后续业务改动仍包含未提交/未推送内容，不能删除现役分支或工作树。
+2026-09-14 核对时，源码位于 `C:\Users\Public\syycszj\.scratch\original-tax-20260907`，分支 `migrate-resource-library-20260909`，HEAD `0cc5c5885631ad03f05f575343ae5be82427f493`；会话给出的 `bighorn-portal` 是旧 UI 工作树。当时 `origin/main` 为 `d6e3fecde7b95fa7e40cc70e60adeb519d3414b0`，`available/main` 为 `fdef13c0a298ecf482fdf48739023ed418e01e12`，更新与后续业务改动尚未提交/推送。2026-09-18 已保存整体源码快照并提交草稿 PR，当前状态及回溯边界统一见[开发快照记录](development-checkpoint-20260918.md)；本节保留当时证据。
 
 未关闭事项：
 

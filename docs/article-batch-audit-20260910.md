@@ -14,7 +14,7 @@
 
 ## 当前入口与知识收尾（2026-09-11 复核）
 
-现役工作树为 `C:/Users/Public/syycszj/.scratch/original-tax-20260907`，分支 `migrate-resource-library-20260909`。会话默认的 `bighorn-portal` 仍在旧基线 `d6e3fec`，不能以该树判断本版功能或继续覆盖修改。源码、验收包和文档版本分别记录：
+该阶段工作树为 `C:/Users/Public/syycszj/.scratch/original-tax-20260907`，当时分支为 `migrate-resource-library-20260909`。会话默认的 `bighorn-portal` 仍在旧基线 `d6e3fec`，不能以该树判断本版功能或继续覆盖修改。2026-09-18 的提交及 PR 状态见[开发快照记录](development-checkpoint-20260918.md)。以下分别保留当时的源码、验收包和文档版本：
 
 - 149 篇包内 `完整文库版工程源码.zip` 固定于 `5d2d96d5464bcd45f0e69286359a924b002242bf`，390 个文件；后续知识收尾只改当前工作树的说明，不改写该快照或验收包。
 - EXE 沿用 `22d3cfe3a02d1037deb1ee1cfeb6a8a441cf62a5` 的 PDF 接入版，SHA-256 为 `40d6277634733f88d768005f5e45f06557bc4fb94b8b965f787ce6ef0ec925ee`。虽名为 `caishui-ui-shell.exe`，本包是启用业务引擎的构建。
