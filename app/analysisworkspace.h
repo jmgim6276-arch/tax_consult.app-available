@@ -2,6 +2,7 @@
 #define ANALYSISWORKSPACE_H
 
 #include "analysisparameters.h"
+#include "analysisreview.h"
 #include "moduledefinition.h"
 
 #include <QWidget>
@@ -14,6 +15,8 @@ class QPushButton;
 class QPropertyAnimation;
 class StepIndicator;
 class QComboBox;
+class QStackedWidget;
+class AnalysisResultWidget;
 
 class AnalysisWorkspace : public QWidget
 {
@@ -32,6 +35,8 @@ public slots:
     void SetGenerating(quint64 requestId, bool generating);
     void SetReportReady(quint64 requestId, const QString& reportPath);
     void SetModuleError(quint64 requestId, const QString& message);
+    void SetAnalysisReady(quint64 requestId, const AnalysisSummary& summary);
+    void SetExportReady(quint64 requestId, const QString& path);
 
 signals:
     void ValidationRequested(const QString& moduleId,
@@ -42,12 +47,18 @@ signals:
                              quint64 requestId,
                              const QStringList& filePaths,
                              const AnalysisParameters& parameters);
+    void ReviewRequested(const QString& moduleId, quint64 requestId, const QStringList& files,
+                         const AnalysisParameters& parameters);
+    void ExportRequested(const QString& moduleId, quint64 requestId, const AnalysisExportRequest& request);
 
 private slots:
     void HandleFileChanged();
     void HandleParametersChanged();
     void HandleGenerateClicked();
     void HandleReportThemeChanged();
+    void HandleExportClicked();
+    void UpdateExportAppearance();
+    void OpenGeneratedReport();
 
 private:
     bool AllFilesSelected() const;
@@ -68,6 +79,8 @@ private:
     QPushButton* m_generateButton;
     QComboBox* m_htmlThemeCombo;
     QComboBox* m_taxHtmlThemeCombo;
+    QComboBox* m_financialPptThemeCombo;
+    QComboBox* m_taxPptThemeCombo;
     QPropertyAnimation* m_statusAnimation;
     QPropertyAnimation* m_generateAnimation;
     bool m_validationPassed;
@@ -81,6 +94,14 @@ private:
     quint64 m_activeValidationRequest;
     quint64 m_generationSequence;
     quint64 m_activeGenerationRequest;
+    QStackedWidget* m_pages;
+    QWidget* m_uploadPage;
+    QWidget* m_themesPanel;
+    AnalysisResultWidget* m_resultPage;
+    QString m_analysisId;
+    QString m_generatedFile;
+    QString m_pendingFormat;
+    bool m_exporting;
 };
 
 #endif // ANALYSISWORKSPACE_H

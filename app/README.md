@@ -13,19 +13,23 @@
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
 
 - `ValidationRequested`
-- `GenerationRequested`
+- `ReviewRequested`：财务报表分析，返回 APP 简报
+- `ExportRequested`：从缓存分析按所选类型／格式导出
+- `GenerationRequested`：既有发票整包生成
 
-控制器把任务排入工作线程，再通过 `SetValidationResult`、`SetReportReady` 或 `SetModuleError` 回写 UI。每次请求携带递增的 `requestId`，工作区会丢弃用户换文件后到达的旧结果。
+控制器把任务排入工作线程，再通过 `SetValidationResult`、`SetAnalysisReady`、`SetExportReady`、`SetReportReady` 或 `SetModuleError` 回写 UI。每次请求携带递增的 `requestId`，工作区会丢弃用户换文件后到达的旧结果。
 
 每轮分析还必须选择行业、纳税人类型、企业规模和地区。四项参数作为不可变快照随验证与生成请求一起进入 Adapter；文件或参数变化都会使旧请求失效。参数区默认展开，填写完整后可折叠查看摘要；完成一份报告后，首次修改文件会清空全部旧参数，首次修改参数则只保留本次明确改动、清空其余未重新确认项。
 
 `BusinessAnalysisAdapter` 是文件分析模块的边界。`LegacyBusinessAnalysisAdapter` 通过 `BusinessWorkbookReader` 分派财务输入：XLS/XLSX 调用独立 Calamine worker，文本型 PDF 调用独立 PDFium worker；两者恢复为同一种 `FinancialWorkbook`。进销项模块通过 `InvoiceImportController` 读取一份进项和一份销项 XLS/XLSX，再由 `InvoiceReportRenderer` 生成独立报告。扫描件 PDF、缺失文件及不支持的扩展名会显式失败。
 
-财务模块在“生成报告”旁提供独立的“财务 HTML 主题”和“税务 HTML 主题”，各有活泼、暗黑、正式、复古、简洁、随机六种选择。外观偏好跨启动保存，并随本轮请求形成快照；切换主题使旧校验失效，但不清空四项业务参数，生成期间不可切换。两种主题分别控制对应 HTML，不控制 PPTX 的外观。
+财务模块首次点击“生成报告”运行原规则并进入 `AnalysisResultWidget` 简报页；`AnalysisSummary` 与导出共享缓存结果。页面下方选择财务／税务、HTML／PPTX，只显示当前选项对应的主题。两类 HTML 各有活泼、暗黑、正式、复古、简洁、随机六种选择，偏好分别跨启动保存。分析后切换主题不使简报失效；导出时冻结当前选项并锁定控件。
 
-`LegacyFinancialAnalysisEngine` 将归档中恢复的 `CWTJ_ZB` 约束在结构化 `CWZT_RESULT` 边界内；`SWTJ_ZB` 继续产出 `SWFX_RESULT`。`NativeReportRenderer` 输出财务/税务各一份 HTML 和 PPTX。财务 HTML 通过 `HistoricalFinancialRenderer` 恢复原版模板与 ECharts 图表；税务 HTML 通过 `HistoricalTaxRenderer` 恢复原版模板、ECharts 与 Chart.js 图表。两类 PPTX 仍从 `AnalysisReportComposer` 获取通用内容。生产报告链不执行 Python，也不加载 pyecharts 包。
+启用原版 PPT 复用并选择 PPTX 格式后，显示所选报告对应的“财务 PPTX 模板”或“税务 PPTX 模板”，各有商业、暗黑、红色、绿色、白色五套原模板及“彩色（混合）”，共六项。首次从程序配置读取默认值，之后分别记住界面选择，并随本次请求冻结；财务与税务可以选择不同模板。“彩色（混合）”按不同页面循环使用上述五套原配色，完整保留每页对应的原模板样式与图表；该模式复用五套模板，无需独立彩色模板文件。
 
-财务、税务 HTML 的脚本、字体和样式使用随报告保存的本地 `assets`，移动报告时须一起保留；智能算税的专题 HTML 则内嵌资源，可单文件保存。财务 HTML 保留原版随机选择和各主题展示差异；阶段 1 的对照证据与原版疑点见[阶段 1 记录](../docs/original-financial-html-20260907.md)。税务 HTML 于 2026-09-08 通过用户验收；240 组对照及阶段交付入口见[阶段 2 记录](../docs/original-tax-html-20260907.md)；原版 PPT 和严格跨格式内容一致性继续按[恢复计划](../docs/original-report-restoration-plan.md)验收。
+`LegacyFinancialAnalysisEngine` 将归档中恢复的 `CWTJ_ZB` 约束在结构化 `CWZT_RESULT` 边界内；`SWTJ_ZB` 继续产出 `SWFX_RESULT`。`NativeReportRenderer` 接收 `ReportOutputSelection`，从简报页仅输出所选的一份 HTML 或 PPTX；兼容旧整包调用的默认四份输出。`SetExportReady` 返回实际文件路径，由 `QDesktopServices` 交给默认浏览器／演示程序打开，并提供“再次打开报告”。财务 HTML 通过 `HistoricalFinancialRenderer` 恢复原版模板与 ECharts 图表；税务 HTML 通过 `HistoricalTaxRenderer` 恢复原版模板、ECharts 与 Chart.js 图表。默认两类 PPTX 从 `AnalysisReportComposer` 获取通用内容。配置 `legacy-ppt.ini` 后，`LegacyPresentationRenderer` 调用原 PPT 生成器，通过独立 Python 进程调用环境与模板；专用安装包已随包提供该环境并使用相对路径，源码开发也可显式配置外部环境。配置、阶段验证和适用范围见[原版 PPT 复用记录](../docs/legacy-ppt-reuse-20260911.md)。HTML 单独生成不读取 PPT 配置，不依赖 Python。简报与按需导出验证见[流程记录](../docs/analysis-result-flow-20260911.md)。
+
+财务、税务 HTML 的脚本、字体和样式使用随报告保存的本地 `assets`，移动报告时须一起保留；智能算税的专题 HTML 则内嵌资源，可单文件保存。财务 HTML 保留原版随机选择和各主题展示差异；阶段 1 的对照证据与原版疑点见[阶段 1 记录](../docs/original-financial-html-20260907.md)。税务 HTML 于 2026-09-08 通过用户验收；240 组对照及阶段交付入口见[阶段 2 记录](../docs/original-tax-html-20260907.md)；原版 PPT 本地复用版于 2026-09-11 获用户验收；完整跨格式内容及全部固定模板逐页核对仍按[恢复计划](../docs/original-report-restoration-plan.md)推进。
 
 ## 构建
 
@@ -46,10 +50,16 @@
     -EnableBusinessEngine
 ```
 
-业务构建会使用 `excel-parser/target/release/excel-parser.exe`；若它不存在，则调用 `PATH` 中的 Rust 1.88+ Cargo 构建。PDF 入口需要 `pdf-parser.exe` 和同目录的 `pdfium.dll`，可通过 `-PdfParserPath`、`-PdfiumDllPath` 指定已验证文件。若 Qt 工具链不在 `PATH`，同时传入 `-QtRoot` 和 `-MingwRoot`。输出分别位于 `build/ui-shell/deploy/release/` 和 `build/business-engine/deploy/release/`。
+业务构建会使用 `excel-parser/target/release/excel-parser.exe`；若它不存在，则调用 `PATH` 中的 Rust 1.88+ Cargo 构建。PDF 入口需要 `pdf-parser.exe` 和同目录的 `pdfium.dll`，可通过 `-PdfParserPath`、`-PdfiumDllPath` 指定已验证文件。若 Qt 工具链不在 `PATH`，同时传入 `-QtRoot` 和 `-MingwRoot`。输出分别位于 `build/ui-shell/deploy/release/` 和 `build/business-engine/deploy/release/`。`-ApplicationVersion <四段版本号>` 同时生成 qmake 文件版本和界面版本。
 
-业务版不需要 LibXL 授权或 Python 环境。业务参数直接在每轮分析的界面中选择，不从进程环境变量读取。
+业务版不需要 LibXL 授权；默认报告模式不需要 Python。原版 PPT 需要 Python 环境及模板：普通业务构建不会自动打包，专用安装流程已提供并配置。业务参数直接在每轮分析的界面中选择，不从进程环境变量读取。
 
 两个构建均支持 `-LibraryPath <已导入资料目录>`，将独立的 `library` 数据复制到 EXE 与部署目录旁。原版私有文档不进入 Git；克隆源码后没有资料时，界面会明确提示资料包缺失。迁移脚本与资料回归命令见[迁移记录](../docs/original-library-migration-20260909.md)。
 
 `--demo-ready-state` 仅用于 UI 视觉检查，不会调用真实业务逻辑。
+
+## 安装与自动更新
+
+现役验证版的固定桌面入口为 `Launcher.exe`。`UpdateClient` 在后台查询/准备更新，Qt 主程序持有运行锁，退出后由启动器在下次打开时切换完整版本目录；直接打开主程序也受运行锁保护。启动自检覆盖 Qt/PPT，失败保留旧版。
+
+验证包已经包含 Python/PPT、模板及完整本地资料库。当前源为包内本机签名源，用户已确认第二版更新成功；该安装中的 0.2.1.914 没有账号限制。独立 0.3.1.918 账号版通过“我的”完成后台已开通手机号的注册和登录，并保留五模块鉴权、设备管理和 DPAPI，见[手机号账号说明](../docs/phone-account-20260918.md)及 [C 阶段记录](../docs/desktop-account-phase-c-20260914.md)。正式 HTTPS 服务、账号版客户分发和启动器自身升级尚未交付。原安装入口见[A 阶段记录](../docs/auto-update-phase-a-20260914.md)，构建与发布命令见[更新器说明](../updater/README.md)。

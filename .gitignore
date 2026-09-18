@@ -4,6 +4,7 @@ out/
 debug/
 release/
 excel-parser/target/
+updater/target/
 pdf-parser/target/
 CMakeFiles/
 CMakeCache.txt

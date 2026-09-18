@@ -1,0 +1,8 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+<p>客户由手机号识别。开户不需要客户密码；客户在软件“我的 → 注册”自行设置，后台只显示是否已设置。</p>
+{{ block.super }}
+{% endblock %}
+{% block object-tools-items %}
+{% if can_operate %}<li><a href="{% url 'admin:customer_create' %}" class="addlink">客户开户</a></li>{% endif %}
+{% endblock %}

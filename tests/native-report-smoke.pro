@@ -6,6 +6,7 @@ CONFIG += console c++11
 CONFIG -= app_bundle
 
 INCLUDEPATH += ../app ..
+include(../app/legacy-ppt.pri)
 
 SOURCES += \
     native-report-smoke.cpp \

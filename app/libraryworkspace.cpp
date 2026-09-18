@@ -224,6 +224,7 @@ void LibraryWorkspace::SelectEntry()
 
 void LibraryWorkspace::OpenEntry()
 {
+    if (m_authorization && !m_authorization->Allows(m_collection == "articles" ? "tax-library" : "contract-library")) return;
     const LibraryEntry* entry = SelectedEntry();
     if (!entry || !m_catalog.IsAvailable(*entry)) return;
     const QString path = m_catalog.FilePath(entry->path);
@@ -238,6 +239,7 @@ void LibraryWorkspace::OpenEntry()
 
 void LibraryWorkspace::SaveEntry()
 {
+    if (m_authorization && !m_authorization->Allows(m_collection == "articles" ? "tax-library" : "contract-library")) return;
     const LibraryEntry* entry = SelectedEntry();
     if (!entry || !m_catalog.IsAvailable(*entry)) return;
     const QString source = m_catalog.FilePath(entry->path);

@@ -1,6 +1,8 @@
 param(
     [ValidateSet('debug', 'release')]
     [string]$Configuration = 'release',
+    [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')]
+    [string]$ApplicationVersion = '0.2.0.914',
     [string]$QtRoot = '',
     [string]$MingwRoot = '',
     [string]$ExcelParserPath = '',
@@ -269,6 +271,7 @@ try {
     Push-Location $effectiveBuildDir
     try {
         $qmakeArguments = @($effectiveProjectFile, "CONFIG+=$Configuration")
+        $qmakeArguments += "CAISHUI_APP_VERSION=$ApplicationVersion"
         if ($EnableBusinessEngine) {
             $qmakeArguments += 'CONFIG+=business_engine'
         }

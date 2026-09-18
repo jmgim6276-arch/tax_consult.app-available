@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/styles">
         <file>styles.qss</file>
+        <file>icons/report-select-chevron.svg</file>
     </qresource>
 </RCC>

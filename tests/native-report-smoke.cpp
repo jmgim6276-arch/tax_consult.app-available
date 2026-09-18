@@ -145,6 +145,18 @@ int main(int argc, char* argv[])
 
     QString outputDirectory;
     QString errorMessage;
+    ReportOutputSelection selection;
+    const QString selectedType = application.arguments().value(4);
+    const QString selectedFormat = application.arguments().value(5);
+    if (!selectedType.isEmpty() || !selectedFormat.isEmpty())
+    {
+        if ((selectedType != "financial" && selectedType != "tax")
+                || (selectedFormat != "html" && selectedFormat != "pptx")) return 8;
+        selection.financial = selectedType == "financial";
+        selection.tax = !selection.financial;
+        selection.html = selectedFormat == "html";
+        selection.pptx = !selection.html;
+    }
     if (!NativeReportRenderer::RenderReportPackage(
             report,
             financialResult,
@@ -152,10 +164,26 @@ int main(int argc, char* argv[])
             QStringLiteral("业务参数：测试"),
             outputDirectory,
             errorMessage,
-            requestedOutputRoot))
+            requestedOutputRoot, ehy_QT, etheme_random, etheme_random,
+            eqylx_xgm, eqysx_xwqy, edq_sq,
+            application.arguments().value(2), application.arguments().value(3), selection))
     {
         QTextStream(stderr) << errorMessage << endl;
         return 2;
+    }
+
+    if (!selectedType.isEmpty())
+    {
+        const QString expected = (selection.financial ? QStringLiteral("财务分析报告.")
+                                                       : QStringLiteral("税务风险分析报告.")) + selectedFormat;
+        const QStringList actual = QDir(outputDirectory).entryList(QStringList() << "*.html" << "*.pptx", QDir::Files);
+        if (actual != (QStringList() << expected)) return 9;
+        QFile output(QDir(outputDirectory).filePath(expected));
+        if (!output.open(QIODevice::ReadOnly) || output.size() < 1024) return 10;
+        if (selection.pptx && output.read(4) != QByteArray("PK\003\004", 4)) return 11;
+        if (selection.html && !QFileInfo(QDir(outputDirectory).filePath("assets/historical/echarts.min.js")).isFile()) return 12;
+        QTextStream(stdout) << "PASS: selected " << selectedType << " " << selectedFormat << "; only requested report exists: " << outputDirectory << endl;
+        return 0;
     }
 
     const QString financialHtmlPath = outputDirectory + QStringLiteral("/财务分析报告.html");

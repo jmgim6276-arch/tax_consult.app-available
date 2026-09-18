@@ -3,6 +3,7 @@
 
 #include "smarttaxengine.h"
 #include "librarycatalog.h"
+#include "workauthorization.h"
 #include <QWidget>
 
 class QComboBox;
@@ -30,6 +31,7 @@ public:
     bool SaveResult(const QString& path, QString* error = 0) const;
     bool StartRecordImport(const QString& path);
     bool OpenScenario(const QString& id);
+    void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
 
 signals:
     void BrowseMaterialsRequested(const QString& category);
@@ -100,5 +102,6 @@ private:
     LibraryCatalog m_materialCatalog;
     QWidget* m_materialLinks = nullptr;
     QGridLayout* m_materialGrid = nullptr;
+    WorkAuthorization* m_authorization = nullptr;
 };
 #endif

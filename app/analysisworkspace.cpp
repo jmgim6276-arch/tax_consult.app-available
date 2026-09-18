@@ -3,6 +3,7 @@
 #include "analysisparameterswidget.h"
 #include "fileslotwidget.h"
 #include "stepindicator.h"
+#include "analysisresultwidget.h"
 
 #include <QEasingCurve>
 #include <QFrame>
@@ -17,6 +18,12 @@
 #include <QVBoxLayout>
 #include <QComboBox>
 #include <QSettings>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QStackedWidget>
+#include <QDesktopServices>
+#include <QUrl>
 
 AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition, QWidget* parent)
     : QWidget(parent),
@@ -30,6 +37,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
       m_generateButton(0),
       m_htmlThemeCombo(0),
       m_taxHtmlThemeCombo(0),
+      m_financialPptThemeCombo(0),
+      m_taxPptThemeCombo(0),
       m_statusAnimation(0),
       m_generateAnimation(0),
       m_validationPassed(false),
@@ -39,11 +48,19 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
       m_validationSequence(0),
       m_activeValidationRequest(0),
       m_generationSequence(0),
-      m_activeGenerationRequest(0)
+      m_activeGenerationRequest(0),
+      m_pages(0), m_uploadPage(0), m_themesPanel(0), m_resultPage(0), m_exporting(false)
 {
     setObjectName("analysisWorkspace");
 
-    QVBoxLayout* rootLayout = new QVBoxLayout(this);
+    QVBoxLayout* outerLayout = new QVBoxLayout(this);
+    outerLayout->setContentsMargins(0, 0, 0, 0);
+    m_pages = new QStackedWidget(this);
+    m_pages->setObjectName("analysisPages");
+    outerLayout->addWidget(m_pages);
+    m_uploadPage = new QWidget(m_pages);
+    m_pages->addWidget(m_uploadPage);
+    QVBoxLayout* rootLayout = new QVBoxLayout(m_uploadPage);
     rootLayout->setContentsMargins(48, 38, 48, 36);
     rootLayout->setSpacing(0);
 
@@ -134,6 +151,11 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     actionLayout->setSpacing(10);
     if (m_definition.id == QStringLiteral("financial-statements"))
     {
+        m_themesPanel = new QWidget(this);
+        QGridLayout* themesLayout = new QGridLayout(m_themesPanel);
+        themesLayout->setContentsMargins(0, 0, 0, 0);
+        themesLayout->setHorizontalSpacing(10);
+        themesLayout->setVerticalSpacing(8);
         QLabel* themeLabel = new QLabel(QStringLiteral("财务 HTML 主题"), this);
         m_htmlThemeCombo = new QComboBox(this);
         m_htmlThemeCombo->setObjectName("financialHtmlThemeCombo");
@@ -146,8 +168,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         const int selected = m_htmlThemeCombo->findData(saved);
         m_htmlThemeCombo->setCurrentIndex(selected >= 0 ? selected : m_htmlThemeCombo->findData(QStringLiteral("random")));
         m_htmlThemeCombo->setMinimumWidth(120);
-        actionLayout->addWidget(themeLabel);
-        actionLayout->addWidget(m_htmlThemeCombo);
+        themesLayout->addWidget(themeLabel, 0, 0);
+        themesLayout->addWidget(m_htmlThemeCombo, 0, 1);
         connect(m_htmlThemeCombo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
                 this, &AnalysisWorkspace::HandleReportThemeChanged);
         QLabel* taxThemeLabel = new QLabel(QStringLiteral("税务 HTML 主题"), this);
@@ -161,13 +183,54 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         const int taxSelected = m_taxHtmlThemeCombo->findData(taxSaved);
         m_taxHtmlThemeCombo->setCurrentIndex(taxSelected >= 0 ? taxSelected : m_taxHtmlThemeCombo->findData(QStringLiteral("random")));
         m_taxHtmlThemeCombo->setMinimumWidth(120);
-        actionLayout->addWidget(taxThemeLabel);
-        actionLayout->addWidget(m_taxHtmlThemeCombo);
+        themesLayout->addWidget(taxThemeLabel, 0, 2);
+        themesLayout->addWidget(m_taxHtmlThemeCombo, 0, 3);
         connect(m_taxHtmlThemeCombo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
                 this, &AnalysisWorkspace::HandleReportThemeChanged);
+        const QString overridePath = QString::fromLocal8Bit(qgetenv("SYY_LEGACY_PPT_CONFIG"));
+        const QString configPath = overridePath.isEmpty()
+                ? QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("legacy-ppt.ini"))
+                : overridePath;
+        if (!overridePath.isEmpty() || QFileInfo::exists(configPath))
+        {
+            QSettings configuration(configPath, QSettings::IniFormat);
+            configuration.setIniCodec("UTF-8");
+            const auto addPptTheme = [&](const QString& label, const char* objectName,
+                                         const QString& preference, const QString& configKey, int column) {
+                QLabel* fieldLabel = new QLabel(label, this);
+                QComboBox* combo = new QComboBox(this);
+                combo->setObjectName(objectName);
+                combo->setAccessibleName(label);
+                fieldLabel->setBuddy(combo);
+                combo->setMinimumWidth(120);
+                for (const AnalysisParameterOption& option : PresentationThemeOptions())
+                    combo->addItem(option.label, option.value);
+                const QString configured = configuration.value(configKey, QStringLiteral("commercial")).toString();
+                const QString savedTheme = settings.value(preference, configured).toString();
+                int index = combo->findData(savedTheme);
+                if (index < 0) index = combo->findData(configured);
+                combo->setCurrentIndex(index >= 0 ? index : 0);
+                themesLayout->addWidget(fieldLabel, 1, column);
+                themesLayout->addWidget(combo, 1, column + 1);
+                connect(combo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+                        this, &AnalysisWorkspace::HandleReportThemeChanged);
+                return combo;
+            };
+            m_financialPptThemeCombo = addPptTheme(QStringLiteral("财务 PPTX 模板"), "financialPptThemeCombo",
+                    QStringLiteral("reports/financialPptTheme"), QStringLiteral("themes/financial"), 0);
+            m_taxPptThemeCombo = addPptTheme(QStringLiteral("税务 PPTX 模板"), "taxPptThemeCombo",
+                    QStringLiteral("reports/taxPptTheme"), QStringLiteral("themes/tax"), 2);
+        }
+        m_resultPage = new AnalysisResultWidget(m_themesPanel, m_pages);
+        m_pages->addWidget(m_resultPage);
+        connect(m_resultPage, &AnalysisResultWidget::ExportClicked, this, &AnalysisWorkspace::HandleExportClicked);
+        connect(m_resultPage, &AnalysisResultWidget::SelectionChanged, this, &AnalysisWorkspace::UpdateExportAppearance);
+        connect(m_resultPage, &AnalysisResultWidget::OpenClicked, this, &AnalysisWorkspace::OpenGeneratedReport);
+        connect(m_resultPage, &AnalysisResultWidget::BackClicked, this, [this]() { m_pages->setCurrentWidget(m_uploadPage); });
+        UpdateExportAppearance();
     }
     actionLayout->addStretch();
-    actionLayout->addWidget(m_generateButton);
+    actionLayout->addWidget(m_generateButton, 0, Qt::AlignBottom);
 
     rootLayout->addWidget(titleLabel);
     rootLayout->addSpacing(8);
@@ -209,6 +272,10 @@ AnalysisParameters AnalysisWorkspace::SelectedParameters() const
         parameters.reportAppearance.financialHtmlTheme = m_htmlThemeCombo->currentData().toString();
     if (m_taxHtmlThemeCombo)
         parameters.reportAppearance.taxHtmlTheme = m_taxHtmlThemeCombo->currentData().toString();
+    if (m_financialPptThemeCombo)
+        parameters.reportAppearance.financialPptTheme = m_financialPptThemeCombo->currentData().toString();
+    if (m_taxPptThemeCombo)
+        parameters.reportAppearance.taxPptTheme = m_taxPptThemeCombo->currentData().toString();
     return parameters;
 }
 
@@ -219,6 +286,11 @@ void AnalysisWorkspace::HandleReportThemeChanged()
     settings.setValue(QStringLiteral("reports/financialHtmlTheme"), m_htmlThemeCombo->currentData());
     if (m_taxHtmlThemeCombo)
         settings.setValue(QStringLiteral("reports/taxHtmlTheme"), m_taxHtmlThemeCombo->currentData());
+    if (m_financialPptThemeCombo)
+        settings.setValue(QStringLiteral("reports/financialPptTheme"), m_financialPptThemeCombo->currentData());
+    if (m_taxPptThemeCombo)
+        settings.setValue(QStringLiteral("reports/taxPptTheme"), m_taxPptThemeCombo->currentData());
+    if (!m_analysisId.isEmpty()) return;
     // A presentation preference does not start a new company's analysis or
     // clear its four business parameters. The request snapshot still changes.
     InvalidateAnalysisState();
@@ -285,8 +357,9 @@ void AnalysisWorkspace::SetGenerating(quint64 requestId, bool generating)
     {
         m_stepIndicator->SetStage(2);
         SetStatus("info",
-                  QStringLiteral("正在生成报告"),
-                  QStringLiteral("请保持软件运行，完成后会在此处提示"));
+                  m_resultPage ? QStringLiteral("正在分析报表") : QStringLiteral("正在生成报告"),
+                  m_resultPage ? QStringLiteral("完成后进入分析简报，再选择需要的详细报告")
+                               : QStringLiteral("请保持软件运行，完成后会在此处提示"));
     }
     else if (m_validationPassed)
     {
@@ -323,6 +396,15 @@ void AnalysisWorkspace::SetModuleError(quint64 requestId, const QString& message
 
     m_activeGenerationRequest = 0;
     m_generating = false;
+    if (m_exporting && m_resultPage)
+    {
+        m_exporting = false;
+        m_resultPage->SetBusy(false);
+        m_resultPage->SetExportStatus(message.isEmpty() ? QStringLiteral("报告生成失败，请重试") : message,
+                                    !m_generatedFile.isEmpty());
+        RefreshGenerateButton();
+        return;
+    }
     m_reportReady = false;
     m_stepIndicator->SetStage(m_validationPassed ? 2 : 1);
     SetStatus("error",
@@ -374,8 +456,19 @@ void AnalysisWorkspace::HandleGenerateClicked()
     if (!m_validationPassed || !m_parametersWidget->IsComplete() || m_generating)
         return;
 
+    if (m_resultPage && !m_analysisId.isEmpty())
+    {
+        m_pages->setCurrentWidget(m_resultPage);
+        return;
+    }
+
     m_activeGenerationRequest = ++m_generationSequence;
     SetGenerating(m_activeGenerationRequest, true);
+    if (m_resultPage)
+    {
+        emit ReviewRequested(m_definition.id, m_activeGenerationRequest, SelectedFiles(), SelectedParameters());
+        return;
+    }
     emit GenerationRequested(m_definition.id,
                              m_activeGenerationRequest,
                              SelectedFiles(),
@@ -401,6 +494,12 @@ bool AnalysisWorkspace::AllFilesSelected() const
 
 void AnalysisWorkspace::InvalidateAnalysisState()
 {
+    m_analysisId.clear();
+    m_generatedFile.clear();
+    m_pendingFormat.clear();
+    m_exporting = false;
+    if (m_resultPage) m_resultPage->SetBusy(false);
+    if (m_pages) m_pages->setCurrentWidget(m_uploadPage);
     m_validationPassed = false;
     m_generating = false;
     m_reportReady = false;
@@ -501,14 +600,17 @@ void AnalysisWorkspace::RefreshGenerateButton()
 {
     if (m_htmlThemeCombo) m_htmlThemeCombo->setEnabled(!m_generating);
     if (m_taxHtmlThemeCombo) m_taxHtmlThemeCombo->setEnabled(!m_generating);
+    if (m_financialPptThemeCombo) m_financialPptThemeCombo->setEnabled(!m_generating);
+    if (m_taxPptThemeCombo) m_taxPptThemeCombo->setEnabled(!m_generating);
     const bool enabled = m_parametersWidget->IsComplete()
         && m_validationPassed
         && !m_generating;
     const bool wasEnabled = m_generateButton->isEnabled();
     m_generateButton->setEnabled(enabled);
-    m_generateButton->setText(m_generating ? QStringLiteral("正在生成…")
+    m_generateButton->setText(m_generating ? (m_resultPage ? QStringLiteral("正在分析…") : QStringLiteral("正在生成…"))
+                                           : (!m_analysisId.isEmpty() ? QStringLiteral("查看分析简报")
                                            : (m_reportReady ? QStringLiteral("重新生成报告")
-                                                            : QStringLiteral("生成报告")));
+                                                            : QStringLiteral("生成报告"))));
     m_generateButton->setAccessibleDescription(
         enabled ? QStringLiteral("开始生成当前模块的分析报告")
                 : (m_generating ? QStringLiteral("报告正在生成")
@@ -527,4 +629,92 @@ void AnalysisWorkspace::RefreshGenerateButton()
     {
         m_generateButton->graphicsEffect()->setProperty("opacity", 1.0);
     }
+}
+
+void AnalysisWorkspace::SetAnalysisReady(quint64 requestId, const AnalysisSummary& summary)
+{
+    if (!m_resultPage || requestId == 0 || requestId != m_activeGenerationRequest || m_exporting) return;
+    if (summary.analysisId.isEmpty())
+    {
+        SetModuleError(requestId, QStringLiteral("分析未返回有效结果，请重试"));
+        return;
+    }
+    m_activeGenerationRequest = 0;
+    m_generating = false;
+    m_reportReady = true;
+    m_freshParametersRequired = true;
+    m_completedReportParameters = SelectedParameters();
+    m_analysisId = summary.analysisId;
+    m_generatedFile.clear();
+    m_resultPage->SetSummary(summary);
+    m_stepIndicator->SetStage(3);
+    SetStatus("success", QStringLiteral("分析已完成"), QStringLiteral("可查看简报并选择需要的详细报告"));
+    RefreshGenerateButton();
+    UpdateExportAppearance();
+    m_pages->setCurrentWidget(m_resultPage);
+}
+
+void AnalysisWorkspace::UpdateExportAppearance()
+{
+    if (!m_resultPage || !m_themesPanel) return;
+    QComboBox* active = 0;
+    const bool financial = m_resultPage->ReportType() == QStringLiteral("financial");
+    if (m_resultPage->Format() == QStringLiteral("html"))
+        active = financial ? m_htmlThemeCombo : m_taxHtmlThemeCombo;
+    else active = financial ? m_financialPptThemeCombo : m_taxPptThemeCombo;
+    for (QComboBox* combo : {m_htmlThemeCombo, m_taxHtmlThemeCombo, m_financialPptThemeCombo, m_taxPptThemeCombo})
+        if (combo) combo->setVisible(combo == active);
+    for (QLabel* label : m_themesPanel->findChildren<QLabel*>())
+        label->setVisible(label->buddy() == active && active);
+    m_themesPanel->setVisible(active != 0);
+}
+
+void AnalysisWorkspace::HandleExportClicked()
+{
+    if (!m_resultPage || m_generating || m_analysisId.isEmpty()) return;
+    AnalysisExportRequest request;
+    request.analysisId = m_analysisId;
+    request.reportType = m_resultPage->ReportType();
+    request.format = m_resultPage->Format();
+    request.appearance = SelectedParameters().reportAppearance;
+    m_pendingFormat = request.format;
+    m_activeGenerationRequest = ++m_generationSequence;
+    m_exporting = true;
+    m_generating = true;
+    m_resultPage->SetBusy(true);
+    m_resultPage->SetExportStatus(QStringLiteral("正在生成所选报告，完成后自动打开…"), false);
+    RefreshGenerateButton();
+    emit ExportRequested(m_definition.id, m_activeGenerationRequest, request);
+}
+
+void AnalysisWorkspace::SetExportReady(quint64 requestId, const QString& path)
+{
+    if (!m_exporting || requestId == 0 || requestId != m_activeGenerationRequest) return;
+    const QFileInfo file(path);
+    if (!file.isFile() || file.suffix().toLower() != m_pendingFormat)
+    {
+        SetModuleError(requestId, QStringLiteral("未找到生成的报告文件，请重试"));
+        return;
+    }
+    m_activeGenerationRequest = 0;
+    m_generating = false;
+    m_exporting = false;
+    m_generatedFile = file.absoluteFilePath();
+    m_resultPage->SetBusy(false);
+    RefreshGenerateButton();
+    OpenGeneratedReport();
+}
+
+void AnalysisWorkspace::OpenGeneratedReport()
+{
+    if (!m_resultPage || m_generatedFile.isEmpty() || m_generating) return;
+    if (!QFileInfo::exists(m_generatedFile))
+    {
+        m_resultPage->SetExportStatus(QStringLiteral("报告文件已移动或删除，请重新生成"), false);
+        return;
+    }
+    if (QDesktopServices::openUrl(QUrl::fromLocalFile(m_generatedFile)))
+        m_resultPage->SetExportStatus(QStringLiteral("已生成并调用默认程序打开：%1").arg(QFileInfo(m_generatedFile).fileName()), true);
+    else
+        m_resultPage->SetExportStatus(QStringLiteral("报告已生成，未能打开。请检查 HTML 或 PPTX 的默认程序后点击“再次打开报告”。"), true);
 }

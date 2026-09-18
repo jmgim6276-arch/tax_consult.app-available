@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/legacy-ppt">
+        <file alias="mixpresentations.py">legacy-ppt/mixpresentations.py</file>
+    </qresource>
+</RCC>

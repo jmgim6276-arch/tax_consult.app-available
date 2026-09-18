@@ -2,6 +2,7 @@
 #define LIBRARYWORKSPACE_H
 
 #include "librarycatalog.h"
+#include "workauthorization.h"
 #include <QWidget>
 
 class QLabel;
@@ -18,6 +19,7 @@ public:
     explicit LibraryWorkspace(const QString& collection, QWidget* parent = 0);
     void ShowCategory(const QString& category);
     int VisibleEntryCount() const;
+    void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
 
 private slots:
     void Filter();
@@ -37,5 +39,6 @@ private:
     QPushButton *m_open, *m_save;
     QStackedWidget* m_pages;
     QTextBrowser* m_reader;
+    WorkAuthorization* m_authorization = nullptr;
 };
 #endif

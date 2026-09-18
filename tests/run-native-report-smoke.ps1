@@ -78,6 +78,11 @@ try {
     }
     Copy-Item -LiteralPath (Join-Path $repoRoot 'app\report-assets') `
         -Destination (Join-Path $stageRepo 'app') -Recurse
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'app\legacy-ppt') `
+        -Destination (Join-Path $stageRepo 'app') -Recurse
+    foreach ($legacyPptInput in @('analysisparameters.h', 'legacy-ppt.pri', 'legacy-ppt.qrc', 'legacypresentationrenderer.cpp', 'legacypresentationrenderer.h')) {
+        Copy-Item -LiteralPath (Join-Path $repoRoot "app\$legacyPptInput") -Destination (Join-Path $stageRepo 'app')
+    }
 
     [void](New-Item -ItemType Directory -Path $buildDir)
     $env:Path = "$(Split-Path -Parent $make);$qtBin;$originalToolPath"

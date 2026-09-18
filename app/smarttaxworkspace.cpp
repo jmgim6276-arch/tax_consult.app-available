@@ -611,6 +611,9 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
         link->setIcon(style()->standardIcon(QStyle::SP_FileIcon)); link->setToolTip(entry.note);
         link->setCursor(Qt::PointingHandCursor); link->setEnabled(m_materialCatalog.IsAvailable(entry));
         connect(link, &QPushButton::clicked, this, [this, entry]() {
+            if (m_authorization && !m_authorization->Allows("contract-library")) {
+                ShowError(QStringLiteral("合同资料尚未开通或权限已失效，请在“账号与设备”中查看。")); return;
+            }
             const QString file = m_materialCatalog.FilePath(entry.path);
             if (file.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(file)))
                 ShowError(QStringLiteral("文件未能打开，请从“合同下载”另存为副本，或检查对应的文档软件。"));
@@ -727,6 +730,7 @@ void SmartTaxWorkspace::AddRecord()
 
 bool SmartTaxWorkspace::StartRecordImport(const QString& path)
 {
+    if (m_authorization && !m_authorization->Allows("smart-tax")) return false;
     if(m_importWorker || !m_records)return false;
     Invalidate();const quint64 revision=m_revision;const auto scenario=CurrentScenario();
     m_importWorker=new SmartTaxRecordImportThread(path,scenario,this);if(m_recordImport)m_recordImport->setEnabled(false);
@@ -822,6 +826,9 @@ void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
 
 void SmartTaxWorkspace::Calculate()
 {
+    if (m_authorization && !m_authorization->Allows("smart-tax")) {
+        ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
+    }
     if(m_worker) return;
     Invalidate();
     SmartTaxRequest request; request.scenarioId=CurrentScenario().id; request.unit=m_currentUnit;

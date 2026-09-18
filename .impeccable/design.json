@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-09T10:21:11.248174+00:00",
+  "generatedAt": "2026-09-18T07:47:07Z",
   "title": "Design System: 财税分析工具 UI 壳",
   "extensions": {
     "colorMeta": {
@@ -381,7 +381,7 @@
       {
         "name": "state-fade",
         "value": "180ms QEasingCurve::OutCubic",
-        "purpose": "状态条内容变化，以及生成按钮从禁用进入可用时的透明度淡入。"
+        "purpose": "文件分析状态条内容变化，以及生成按钮从禁用进入可用时的透明度淡入；账号页未新增动画。"
       }
     ],
     "breakpoints": [
@@ -480,11 +480,34 @@
       "description": "算税表单前的真实文档与相关分类入口；文字按钮保持次级层级，缺失文件禁用。HTML 仅预览原生 Qt 控件样式。",
       "html": "<section class=\"ds-materials\"><strong>本场景资料</strong><div class=\"ds-material-grid\"><button class=\"ds-material-link\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M4 2h8l4 4v12H4V2zm8 0v5h4M7 10h6M7 13h6\"/></svg>借款合同</button><button class=\"ds-material-link\">浏览借款协议</button></div></section>",
       "css": ".ds-materials { padding: 16px; background: #FFFFFF; color: #24313E; font-family: \"Microsoft YaHei UI\"; } .ds-materials strong { font-size: 14px; font-weight: 600; } .ds-material-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; } .ds-material-link { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 5px 6px; color: #185FAF; background: transparent; border: 1px solid transparent; border-radius: 4px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; text-align: left; cursor: pointer; } .ds-material-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1; } .ds-material-link:hover { background: #EFF6FF; text-decoration: underline; } .ds-material-link:focus-visible { border-color: #4C8DD9; background: #EFF6FF; outline: none; } .ds-material-link:disabled { color: #65717F; background: #F3F5F7; cursor: default; }"
+    },
+    {
+      "name": "Report Export Controls",
+      "kind": "custom",
+      "description": "原生 Qt 分析简报底部的导出区样式预览，以税务 PPTX 成功状态为例；报告类型、格式和当前主题均保留可见的下拉箭头。实际 APP 只显示当前组合对应的主题，生成时锁定选择与动作，完成后提供次级再次打开，并可继续导出同一简报。HTML/CSS 仅呈现控件外观，不执行报告导出；来源为 app/analysisresultwidget.cpp、app/analysisworkspace.cpp、app/styles.qss 和 app/icons/report-select-chevron.svg。",
+      "html": "<section class=\"ds-report-export\" aria-label=\"生成详细报告\"><strong class=\"ds-report-title\">生成详细报告</strong><div class=\"ds-report-choices\"><label class=\"ds-report-field\"><span>报告类型</span><span class=\"ds-report-select-shell\"><select class=\"ds-report-select\" aria-label=\"报告类型\"><option>财务分析报告</option><option selected>税务风险分析报告</option></select><svg viewBox=\"0 0 12 8\" aria-hidden=\"true\"><path d=\"M1 1.5 6 6.5 11 1.5\" fill=\"none\" stroke=\"#52606D\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></label><label class=\"ds-report-field\"><span>文件格式</span><span class=\"ds-report-select-shell\"><select class=\"ds-report-select\" aria-label=\"文件格式\"><option>HTML 网页</option><option selected>PPTX 演示文稿</option></select><svg viewBox=\"0 0 12 8\" aria-hidden=\"true\"><path d=\"M1 1.5 6 6.5 11 1.5\" fill=\"none\" stroke=\"#52606D\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></label></div><div class=\"ds-report-actions\"><label class=\"ds-report-field\"><span>税务 PPTX 模板</span><span class=\"ds-report-select-shell\"><select class=\"ds-report-select\" aria-label=\"税务 PPTX 模板\"><option>商业</option><option>暗黑</option><option>红色</option><option>绿色</option><option>白色</option><option selected>彩色（混合）</option></select><svg viewBox=\"0 0 12 8\" aria-hidden=\"true\"><path d=\"M1 1.5 6 6.5 11 1.5\" fill=\"none\" stroke=\"#52606D\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></label><span class=\"ds-report-spacer\"></span><button class=\"ds-report-secondary\">再次打开报告</button><button class=\"ds-report-primary\">生成并打开</button></div><p class=\"ds-report-status\">已生成并调用默认程序打开。</p></section>",
+      "css": ".ds-report-export { padding: 16px 18px; color: #1F2933; background: #F5F8FC; border: 1px solid #D6DCE3; border-radius: 8px; font-family: \"Microsoft YaHei UI\"; } .ds-report-title { display: block; font-size: 14px; font-weight: 700; margin-bottom: 10px; } .ds-report-choices, .ds-report-actions { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .ds-report-field { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap; } .ds-report-select-shell { display: inline-flex; align-items: center; position: relative; } .ds-report-select { appearance: none; min-width: 150px; min-height: 34px; padding: 0 30px 0 10px; color: #1F2933; background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 5px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-report-actions .ds-report-select { min-width: 120px; } .ds-report-select-shell svg { position: absolute; right: 6px; width: 12px; height: 8px; pointer-events: none; } .ds-report-select:hover { border-color: #C9DEFF; } .ds-report-select:focus-visible { border: 2px solid #4C8DD9; padding: 0 29px 0 9px; outline: none; } .ds-report-spacer { flex: 1; } .ds-report-primary { min-width: 156px; min-height: 42px; padding: 10px 22px; color: #FFFFFF; background: #1F6FEB; border: 1px solid #1F6FEB; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 15px; font-weight: 700; white-space: nowrap; } .ds-report-primary:hover { background: #195FC9; border-color: #195FC9; } .ds-report-primary:active { background: #124D9E; border-color: #124D9E; } .ds-report-primary:focus-visible { border: 2px solid #0E4C98; padding: 9px 21px; outline: none; } .ds-report-primary:disabled { color: #7B8590; background: #E1E5EA; border-color: #D4D9DF; } .ds-report-secondary { min-width: 112px; padding: 7px 16px; color: #185FAF; background: #FFFFFF; border: 1px solid #8EB6E5; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; font-weight: 600; white-space: nowrap; } .ds-report-secondary:hover { background: #EFF6FF; border-color: #4C8DD9; } .ds-report-secondary:active { background: #DDEEFF; } .ds-report-secondary:focus-visible { border: 2px solid #4C8DD9; padding: 6px 15px; outline: none; } .ds-report-secondary:disabled { color: #65717F; background: #EEF1F5; border-color: #D6DCE3; } .ds-report-status { margin: 0; color: #596572; font-size: 12px; overflow-wrap: anywhere; }"
+    },
+    {
+      "name": "Account Login Controls",
+      "kind": "custom",
+      "refersTo": "account-primary",
+      "description": "原生 Windows Qt“我的”登录表单的 QSS 外观预览，内容最大宽 660px。实际原生页签为登录（手机号／密码）、注册（手机号／自设密码／确认）、重置密码（手机号／管理员重置凭证／新密码／确认）；首次注册要求后台已开户且当前授权有效，不需要激活凭证。登录不提供设备名输入，默认“我的电脑”；注册成功返回预填手机号的登录页。登录后显示有效期、手机号、模块与设备。现有 17bdec5c1533 证据含两种尺寸的 8 张截图及 42 PASS，视觉复核仍为 fix：手机号占位文字对比度 3.059:1 待修正，追加视觉轮次尚未获准。HTML 仅预览 QSS，不复现原生页签或认证，不是 Qt 验证证据。来源：app/accountwidget.cpp、app/accountclient.cpp、app/styles.qss；当前流程见 docs/phone-account-20260918.md。",
+      "html": "<section class=\"ds-account-controls\"><p class=\"ds-account-description\">请使用后台已开通的手机号注册，自行设置密码后登录。</p><p class=\"ds-account-status\">已有账号请登录，首次使用请先注册。</p><form class=\"ds-account-form\"><label for=\"ds-account-phone\">手机号</label><input id=\"ds-account-phone\" class=\"ds-account-field\" type=\"tel\" inputmode=\"numeric\" maxlength=\"11\" autocomplete=\"username\" placeholder=\"请输入 11 位手机号\"><label for=\"ds-account-password\">密码</label><input id=\"ds-account-password\" class=\"ds-account-field\" type=\"password\" autocomplete=\"current-password\"><span></span><button class=\"ds-account-primary\" type=\"button\">登录</button><span></span><p class=\"ds-account-description\">忘记密码？请联系管理员获取重置凭证。</p></form><div class=\"ds-account-recovery\"><button class=\"ds-account-secondary\" type=\"button\">重新连接</button><button class=\"ds-account-secondary\" type=\"button\">打开本地文件…</button></div><p class=\"ds-account-description\">财务报表、发票和已导出的报告保存在这台电脑。账号登录不会将这些文件上传，也不会同步到其他电脑。</p></section>",
+      "css": ".ds-account-controls { max-width: 660px; color: #1F2933; background: #FFFFFF; font-family: \"Microsoft YaHei UI\"; font-size: 15px; } .ds-account-status { padding: 14px 18px; color: #17212B; background: #F3F7FC; border: 1px solid #CEDDEC; border-radius: 7px; font-size: 14px; overflow-wrap: anywhere; } .ds-account-form { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 16px; padding: 24px 20px; } .ds-account-field { min-width: 0; min-height: 38px; padding: 2px 10px; color: #1F2933; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 5px; font-family: \"Microsoft YaHei UI\"; font-size: 15px; } .ds-account-field:focus-visible { border: 2px solid #4C8DD9; padding: 1px 9px; outline: none; } .ds-account-primary { padding: 10px 22px; color: #FFFFFF; background: #1F6FEB; border: 2px solid #1F6FEB; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 15px; font-weight: 700; } .ds-account-primary:hover { background: #195FC9; } .ds-account-primary:active { background: #124D9E; } .ds-account-primary:focus-visible { border-color: #17212B; outline: none; } .ds-account-primary:disabled { color: #596572; background: #E1E5EA; border-color: #E1E5EA; } .ds-account-recovery { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; } .ds-account-description { color: #596572; font-size: 14px; overflow-wrap: anywhere; } .ds-account-secondary { padding: 8px 14px; color: #185FAF; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-account-secondary:hover { background: #EFF6FF; } .ds-account-secondary.ds-account-current { color: #185FAF; background: #E8F1FF; border-color: #4C8DD9; } .ds-account-secondary:active { background: #DDEEFF; } .ds-account-secondary:focus-visible { border: 2px solid #4C8DD9; padding: 7px 13px; outline: none; } .ds-account-secondary:disabled { color: #596572; background: #EEF1F5; }"
+    },
+    {
+      "name": "Account Navigation and Device Actions",
+      "kind": "nav",
+      "refersTo": "account-secondary-selected",
+      "description": "“我的”页清除所有业务模块选中并勾选“我的”按钮，进入获准模块取消勾选；拒绝或失效返回账号入口。此片段只预览选中、次级及禁用样式，不运行设备动作。原生设备列表高 120–200px、行高提示 36px，当前设备标“（本机）”；释放其他设备默认否并固定确认目标，释放本机复用退出确认（先保存，重新登录或切换账号须重启软件）。来源：app/mainwindow.cpp、app/accountwidget.cpp、app/styles.qss；没有新增动效或素材。",
+      "html": "<div class=\"ds-account-actions\"><button class=\"ds-account-secondary ds-account-current\" type=\"button\" aria-pressed=\"true\">我的</button><button class=\"ds-account-secondary\" type=\"button\" disabled>释放所选设备</button><button class=\"ds-account-secondary\" type=\"button\">退出并释放本机</button></div>",
+      "css": ".ds-account-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; background: #FFFFFF; } .ds-account-secondary { padding: 8px 14px; color: #185FAF; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-account-secondary:hover { background: #EFF6FF; } .ds-account-secondary.ds-account-current { color: #185FAF; background: #E8F1FF; border-color: #4C8DD9; } .ds-account-secondary:active { background: #DDEEFF; } .ds-account-secondary:focus-visible { border: 2px solid #4C8DD9; padding: 7px 13px; outline: none; } .ds-account-secondary:disabled { color: #596572; background: #EEF1F5; }"
     }
   ],
   "narrative": {
     "northStar": "专业财税操作面",
-    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，补齐当前模块的必需文件，查看校验状态，再主动生成报告。它采用财税从业者熟悉的 Windows 企业软件语法，但只保留完成任务所需的信息，不引入企业档案、企业切换、指标看板或装饰性数据展示。\n\n整体气质专业、克制、清晰。浅灰应用底与白色内容面建立稳定分区，深色中文保证长时间阅读，蓝色只负责选中、焦点、流程进度和主动作；成功、警告、错误使用独立且低饱和的状态面。正式产品名称和品牌资产尚未确定，因此当前界面只使用功能性名称，不制造 Logo 或品牌主张。\n\n智能算税分类首页延续同一白色工作面，以浅灰卡片、蓝色业务图标和深色标题组织入口。详情用一行页签直接呈现本类场景，参数按业务含义分组；简单测算并列展示输入和结果，比较、专题、行表与退休类使用完整宽度。各模块共用稳定的侧栏与操作色，输入结构服从各自业务。\n\n财税文库与合同下载延续现有白灰蓝工作区，用原版分类树、资料名称列表及原生文件动作组织查阅。真实文件名称与可用状态优先于格式信息；原版文档缩略图只在实际存在时显示。场景内的资料链接保持次级层级，供用户在填写参数时直接打开模板或进入相关分类。",
+    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，补齐当前模块的必需文件，查看校验状态，再主动生成报告。它采用财税从业者熟悉的 Windows 企业软件语法，但只保留完成任务所需的信息，不引入企业档案、企业切换、指标看板或装饰性数据展示。\n\n整体气质专业、克制、清晰。浅灰应用底与白色内容面建立稳定分区，深色中文保证长时间阅读，蓝色只负责选中、焦点、流程进度和主动作；成功、警告、错误使用独立且低饱和的状态面。正式产品名称和品牌资产尚未确定，因此当前界面只使用功能性名称，不制造 Logo 或品牌主张。\n\n智能算税分类首页延续同一白色工作面，以浅灰卡片、蓝色业务图标和深色标题组织入口。详情用一行页签直接呈现本类场景，参数按业务含义分组；简单测算并列展示输入和结果，比较、专题、行表与退休类使用完整宽度。各模块共用稳定的侧栏与操作色，输入结构服从各自业务。\n\n财税文库与合同下载延续现有白灰蓝工作区，用原版分类树、资料名称列表及原生文件动作组织查阅。真实文件名称与可用状态优先于格式信息；原版文档缩略图只在实际存在时显示。场景内的资料链接保持次级层级，供用户在填写参数时直接打开模板或进入相关分类。\n\n账号入口延续同一白灰蓝操作面，以带标签的原生表单完成手机号注册、登录和密码重置，以状态说明、模块摘要和设备列表交代可用范围。账号与业务模块共用一个当前导航位置；账号页不增加独立视觉主题、动效或素材。",
     "keyCharacteristics": [
       "固定侧栏与单一主内容面，模块选择和文件任务始终分离。",
       "两个文件位等宽并列；财务模块第一份工作簿必需、第二份为可选补充，发票模块按各自规则校验，缺失、就绪、错误与移除状态直接可读。",
@@ -492,12 +515,13 @@
       "以浅色面、细边框和状态色表达层级，不依赖装饰性阴影。",
       "中文文案直接说明输入要求、当前状态与下一步。",
       "智能算税以 24 类有序业务卡片组织 52 个测算项目，一行场景页签与逐业务输入分组帮助用户直接选择和填写。",
-      "五个模块在固定侧栏直接可见；资料列表区分可打开文件与待接入正文，动作状态与实际可用性一致。"
+      "五个模块在固定侧栏直接可见；资料列表区分可打开文件与待接入正文，动作状态与实际可用性一致。",
+      "账号版在侧栏底部提供“我的”；当前账号页与业务模块只有一处选中，状态与动作说明登录、授权及设备使用边界。"
     ],
     "rules": [
       {
         "name": "The One Primary Voice Rule",
-        "body": "同一视图由当前主动作使用饱和操作蓝：文件分析生成报告、智能算税计算或生成分析报告、资料模块打开文件或阅读原文；选择文件、移除、保存与导航保持次级层级。",
+        "body": "同一视图由当前主动作使用饱和操作蓝：文件分析生成报告、智能算税计算或生成分析报告、资料模块打开文件或阅读原文、账号表单登录、注册或重置密码；选择文件、移除、保存与导航保持次级层级。",
         "section": "colors"
       },
       {
@@ -549,7 +573,8 @@
       "Do 保持风险文案为需要专业复核的提示，不把界面颜色当作违法结论。",
       "Do 保留键盘焦点、可访问名称、工具提示和长文件名中部省略行为。",
       "Do 让智能算税入口融入白色工作面，以一行页签显示本类场景，并按业务含义组织字段和宽表。",
-      "Do 让资料名称占列表主要宽度，完整显示多行状态说明，并使打开与保存的视觉状态符合实际可用性。"
+      "Do 让资料名称占列表主要宽度，完整显示多行状态说明，并使打开与保存的视觉状态符合实际可用性。",
+      "Do 让账号页与业务模块保持单一当前导航状态，并在设备释放、退出和重新登录前说明实际后果与下一步。"
     ],
     "donts": [
       "Don't 增加企业档案、企业切换或企业选择流程；当前产品由用户直接上传文件生成报告。",

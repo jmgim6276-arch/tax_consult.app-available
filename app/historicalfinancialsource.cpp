@@ -1,6 +1,7 @@
 // Adapted from 财报分析相关代码.zip/cwtjdccw.cpp.
 // Report calculations, branch conditions, wording and themes are preserved.
 #include "historicalfinancialsource.h"
+#include "equityreportsection.h"
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QDir>
@@ -2115,11 +2116,11 @@ void HistoricalFinancialSource::AddSRCBItem(CWBB& cwbb, QString strName, bool bS
 bool HistoricalFinancialSource::GetZCFZB_syzqybh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 {
     vector<ZCFZB_Item> vecsyzqyxm;
-    cwbb.zcfzb.Get_xm(vecsyzqyxm, ezcfz_syzqy);
+    EquityReportSection::Items(cwbb.zcfzb, vecsyzqyxm);
     if (vecsyzqyxm.empty()) // 这种情况应该是不可能发生的
     {
-        strError = "资产负债表中未解析到任何所有者权益项目";
-        return false;
+        EquityReportSection::HtmlNotice(cwbb.zcfzb, vecAllLine);
+        return true;
     }
 
     // 有可能出现：实收资本（或股本）/减：已归还投资/实收资本（或股本）净额的模式
@@ -2173,8 +2174,8 @@ bool HistoricalFinancialSource::GetZCFZB_syzqybh(CWBB &cwbb, vector<QString> &ve
     }
     if (vecsyzqyxm.empty()) // 这种情况应该是不可能发生的
     {
-        strError = "资产负债表中未解析到任何有效的所有者权益项目";
-        return false;
+        EquityReportSection::HtmlNotice(cwbb.zcfzb, vecAllLine);
+        return true;
     }
 
     double dsyzqyhj_qc = cwbb.zcfzb.GetValue("所有者权益(或股东权益)合计", true);
@@ -2310,11 +2311,10 @@ bool HistoricalFinancialSource::GetZCFZB_syzqybh(CWBB &cwbb, vector<QString> &ve
 bool HistoricalFinancialSource::GetZCFZB_syzqybh_gjxm(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 {
     vector<ZCFZB_Item> vecsyzqyxm;
-    cwbb.zcfzb.Get_xm(vecsyzqyxm, ezcfz_syzqy);
+    EquityReportSection::Items(cwbb.zcfzb, vecsyzqyxm);
     if (vecsyzqyxm.empty()) // 这种情况应该是不可能发生的
     {
-        strError = "资产负债表中未解析到任何所有者权益项目";
-        return false;
+        return true; // The preceding equity section already explains missing detail.
     }
 
     // 有可能出现：实收资本（或股本）/减：已归还投资/实收资本（或股本）净额的模式
@@ -2350,8 +2350,7 @@ bool HistoricalFinancialSource::GetZCFZB_syzqybh_gjxm(CWBB &cwbb, vector<QString
     } // 把全部为0的去除掉
     if (vecsyzqyxm.empty()) // 这种情况应该是不可能发生的
     {
-        strError = "资产负债表中未解析到任何有效的所有者权益项目";
-        return false;
+        return true;
     }
 
     QList<QString> lstxm = {"实收资本", "实收资本(或股本)", "实收资本(或股本)净额", "未分配利润", "其他综合收益", "专项储备"};

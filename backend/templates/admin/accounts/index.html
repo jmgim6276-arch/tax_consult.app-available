@@ -1,0 +1,12 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<section class="module" aria-labelledby="customer-opening-title">
+  <h2 id="customer-opening-title">给客户开通软件</h2>
+  <p>用手机号开户，再设置使用期限和模块。客户在软件“我的 → 注册”自行设置密码，你无需提供或知道客户密码。</p>
+  {% if perms.accounts.operate_customers %}
+  <p><a href="{% url 'admin:customer_create' %}">用手机号开户</a> · <a href="{% url 'admin:accounts_customer_changelist' %}">客户列表与使用权限</a></p>
+  {% endif %}
+  <p>“后台管理员”管理你们内部操作人员；“管理员登录安全”保护后台登录。客户开通无需增加管理员或验证码设备。</p>
+</section>
+{{ block.super }}
+{% endblock %}

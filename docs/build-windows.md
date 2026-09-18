@@ -2,9 +2,9 @@
 
 ## 结论
 
-仓库现在能生成两种 Windows release 目录：安全 UI 壳，以及接入真实财务 XLS/XLSX、文本型 PDF、进销项 XLS/XLSX 分析链和原生报告包的业务版。两者都不是客户安装包；业务版仍需补齐脱敏样本门槛、同输入报告等价验收、第三方许可审查、代码签名安装器和干净 Windows 验收。
+仓库能生成默认 UI 壳、包含真实解析/分析/报告链的业务版，以及独立的账号业务验证版。普通 UI 壳和业务构建没有账号限制，不可作为受后台约束的客户版本；账号版使用 `scripts/build-account-client.ps1`，构建参数与实测范围见 [C 阶段](desktop-account-phase-c-20260914.md)。这些 release 目录本身不是客户安装器；2026-09-14 的专用[自动更新验证安装包](auto-update-phase-a-20260914.md)已实现并获用户更新验收；业务版仍需补齐脱敏样本门槛、同输入报告等价验收、第三方许可审查、代码签名安装器和干净 Windows 验收。
 
-验证基线为 Qt 5.9.0 / MinGW GCC 5.3.0 i686 主程序、Rust 1.88+ 构建的 Calamine 独立 worker，以及通过 C API 动态加载 PDFium 的 Qt 独立 worker。2026-09-03 的本机 Calamine worker 为 x64 静态运行时，因此这一组合当前要求 64 位 Windows。历史产品中的 LibXL、Python/openpyxl/pyecharts 和 Poppler 均不进入当前业务版。
+验证基线为 Qt 5.9.0 / MinGW GCC 5.3.0 i686 主程序、Rust 1.88+ 构建的 Calamine 独立 worker，以及通过 C API 动态加载 PDFium 的 Qt 独立 worker。2026-09-03 的本机 Calamine worker 为 x64 静态运行时，因此这一组合当前要求 64 位 Windows。当前业务版不链接或部署 LibXL 或 Poppler，主程序不链接 CPython。原版 PPT 通过独立 Python 进程生成；普通构建脚本不携带该运行环境与原模板，专用安装打包流程已将其纳入完整版本目录并配置相对路径。
 
 若本机 PowerShell 执行策略阻止直接运行 `.ps1`，使用 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <脚本路径>` 调用同一脚本；这只影响当前进程，不修改系统执行策略。
 
@@ -16,9 +16,11 @@
     -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
 ```
 
-输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。文件分析请求会明确返回不可用；智能算税的 52 个场景可独立计算和生成报告，不需要私人源码压缩包。智能算税的 XLS/XLSX 行表导入会调用真实 Calamine worker，CSV 导入不需要它。当前 UI 壳构建脚本只部署 Qt；需要 Excel 导入时另将已构建的 `excel-parser.exe` 及许可材料放在 EXE 旁，或用 `SYY_EXCEL_PARSER_PATH` 指向 worker。下面的业务版构建会自动部署该 worker。智能算税阶段验收见[细节补全记录](smart-tax-restoration-20260908.md#本地交付与续做)，当前含完整文库的本机业务版入口见[正文复核记录](article-batch-audit-20260910.md)。
+输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。文件分析请求会明确返回不可用；智能算税的 52 个场景可独立计算和生成报告，不需要私人源码压缩包。智能算税的 XLS/XLSX 行表导入会调用真实 Calamine worker，CSV 导入不需要它。当前 UI 壳构建脚本只部署 Qt；需要 Excel 导入时另将已构建的 `excel-parser.exe` 及许可材料放在 EXE 旁，或用 `SYY_EXCEL_PARSER_PATH` 指向 worker。下面的业务版构建会自动部署该 worker。智能算税阶段验收见[细节补全记录](smart-tax-restoration-20260908.md#本地交付与续做)，文库阶段验证见[正文复核记录](article-batch-audit-20260910.md)，当前交付入口见[A 阶段记录](auto-update-phase-a-20260914.md)。
 
 ## 构建财务业务版
+
+业务版支持通过 `legacy-ppt.ini` 调用独立 Python 进程生成两类原版 PPT，各有五套固定模板及跨页“彩色（混合）”。本地复用版本于 2026-09-11 获用户验收；开发配置、依赖和阶段验证见[运行环境复用](legacy-ppt-reuse-20260911.md)。构建成功不代表已配置旧运行环境或完成客户安装包验收。
 
 先在 `excel-parser/` 中构建固定依赖版本的 worker，或让业务构建脚本自动调用 `PATH` 中的 Rust 1.88+ Cargo。若仓库路径含中文，给 Cargo 指定 ASCII 输出目录：
 
@@ -50,9 +52,9 @@ Pop-Location
 - 每轮分析在界面选择行业、纳税人类型、企业规模和地区，参数与文件作为同一请求快照；
 - `ParseCWTJ` 解析和合并标准财报模型，并把 `元至角分` 等单位标签规范化为规则引擎可识别的 `元`/`万元`；
 - `CWTJ_ZB` 生成历史财务分析结论，`SWTJ_ZB::GetZHFXZB` 生成税务风险结果；
-- 在“文档\财税分析报告\时间戳”下原子生成财务/税务各一份 UTF-8 HTML 和 PPTX，并保存本地样式、字体与图表资源；发票模块生成独立的发票 HTML/PPTX。
+- 财务分析完成后先在 APP 显示简报，再按所选财务／税务与 HTML／PPTX 在“文档\财税分析报告\时间戳”下生成一份报告并调用默认程序打开；HTML 同时保存本地样式、字体与图表资源。旧整包入口及发票模块保留各自输出。
 
-财务和税务 HTML 已分别接入原版模板、图表分支与独立六主题入口；两类 PPTX 仍使用通用内容。当前范围及适用检查见 [report-parity.md](report-parity.md)，各报告阶段的验证与独立交付入口见[财务阶段 1](original-financial-html-20260907.md)和[税务阶段 2](original-tax-html-20260907.md)。
+财务和税务 HTML 已分别接入原版模板、图表分支与独立六主题入口；两类 PPTX 在原版复用配置启用时使用原生成器及模板，未配置时使用通用内容。当前范围及适用检查见 [report-parity.md](report-parity.md)，各报告阶段的验证与独立交付入口见[财务阶段 1](original-financial-html-20260907.md)和[税务阶段 2](original-tax-html-20260907.md)。
 
 2026-09-04 的干净业务版构建仍有 632 条历史告警：211 条未使用变量、168 条未使用参数、163 条赋值后未使用、76 条未穷举 `switch`、14 条有符号/无符号比较。已优先修完缺少返回值、格式串和条件优先级告警（这三类均为 0）；余项属于后续受测试保护的规则核心清理范围，不能为了降低数字而批量删改业务分支。
 
@@ -122,13 +124,15 @@ Get-ChildItem ./tests/*-regression.ps1 | ForEach-Object { & $_.FullName }
 
 该测试覆盖跨企业业务参数隔离，并验证财务/税务 HTML 独立六主题、偏好保存、生成快照、过期请求拒绝和生成期间禁用。外观偏好可保存，四项业务参数仍须按本轮请求确认。
 
+简报与按需导出另由 `tests/analysis-result-flow-test.pro`、`tests/analysis-review-integration.pro` 及报告器四种组合覆盖，构建／参数见[流程验证记录](analysis-result-flow-20260911.md)。其中默认程序调用的自动测试与实际 WPS／浏览器打开分开记证。
+
 ## 仍未接入或未关闭
 
 - 扫描型财务 PDF 的 OCR；当前产品假设记账软件导出的是文本型 PDF，遇到无文本文件会明确拒绝；
 - 更多记账软件 PDF 版式与税务平台发票导出变体的样本门槛；
 - 两类原版 PPTX 与跨格式内容的同一输入、同一参数等价验收（税务 HTML 阶段 2 已于 2026-09-08 通过用户验收）；
-- 登录、账号和最多四设备并发后台；
-- 报告详情/编辑、正式图标、版本资源和安装器；
+- 账号后台与桌面联网鉴权已实现并通过本机检查，正式部署、容量达标、离线政策和账号版客户发布仍未完成；
+- 报告编辑、正式品牌图标与代码签名；APP 简报结果页、统一版本资源及验证安装器已接入，正式 HTTPS 更新服务和启动器自身升级待完成；
 - 至少 10 份额外脱敏金蝶、云账房和旧版 XLS 的会计核准基准。
 
 文本型 PDF 与发票导入的剩余格式矩阵、许可及干净 Windows 验收由 Issue #14 跟踪；完整报告等价仍由 Issue #13 跟踪。
@@ -137,4 +141,10 @@ Get-ChildItem ./tests/*-regression.ps1 | ForEach-Object { & $_.FullName }
 
 ## 发布门槛
 
-发布前必须通过 `docs/excel-parser-migration-gate.md`：以会计核准清单核对企业、期间、表型、关键科目与合计值；确认安装目录不含 `libxl.dll` 和 Python；审查并随包提供 Calamine、PDFium 及传递依赖许可；对主程序与两个 worker 签名；再在没有 Qt/MinGW/Rust/Python 的干净 64 位 Windows 上测试覆盖安装、登录、两个分析模块、HTML/PPTX 打开、升级回滚和卸载。
+正式发布前必须完成[解析器发布门槛](excel-parser-migration-gate.md)：以会计核准清单核对企业、期间、表型、关键科目与合计值；确认无 LibXL，解析器不依赖 Python，PPT 专用运行环境来自明确清单且与客户文件隔离；审查并随包提供全部依赖许可；对安装器、启动器、主程序与 workers 完成代码签名；再在没有预装 Qt/MinGW/Rust/Python 的干净 64 位 Windows 上测试覆盖安装、登录、分析、HTML/PPTX 打开、升级回滚和卸载。现有 `Stage Release` 脚本仍会全目录禁止 Python，尚待按已授权的 PPT 打包边界适配；本轮没有改脚本，也未宣称通过该门禁。
+
+## 自动更新验证版构建与复验
+
+Qt 构建可传 `-ApplicationVersion <四段版本号>`，由同一参数生成界面与 PE 文件版本。独立 Rust 更新器使用 `scripts/build-updater.ps1`，本机演练构建显式启用 `-LocalPreview`；正式构建仅允许 HTTPS 更新源。Windows GNU 工具链可显式传 `-LlvmBin <LLVM bin 目录>`，完整命令和发布工具边界见[更新器说明](../updater/README.md)。
+
+`scripts/prepare-update-preview.py` 与 `packaging/update-preview.iss` 负责签名文件清单、配套环境和安装器；`tests/verify-auto-update.py` 验证实际安装、更新、报告、回退与卸载。最终交付、11 项自动化测试和用户确认统一见[A 阶段记录](auto-update-phase-a-20260914.md)。本次知识收尾只复核现有证据、安装状态与文档，没有重新编译或重装。

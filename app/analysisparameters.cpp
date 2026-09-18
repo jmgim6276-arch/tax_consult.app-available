@@ -98,10 +98,23 @@ bool AnalysisParameters::operator==(const AnalysisParameters& other) const
         && enterpriseSize == other.enterpriseSize
         && region == other.region
         && reportAppearance.financialHtmlTheme == other.reportAppearance.financialHtmlTheme
-        && reportAppearance.taxHtmlTheme == other.reportAppearance.taxHtmlTheme;
+        && reportAppearance.taxHtmlTheme == other.reportAppearance.taxHtmlTheme
+        && reportAppearance.financialPptTheme == other.reportAppearance.financialPptTheme
+        && reportAppearance.taxPptTheme == other.reportAppearance.taxPptTheme;
 }
 
 bool AnalysisParameters::operator!=(const AnalysisParameters& other) const
 {
     return !(*this == other);
+}
+
+QList<AnalysisParameterOption> PresentationThemeOptions()
+{
+    return QList<AnalysisParameterOption>()
+        << AnalysisParameterOption(QStringLiteral("commercial"), QStringLiteral("商业"))
+        << AnalysisParameterOption(QStringLiteral("dark"), QStringLiteral("暗黑"))
+        << AnalysisParameterOption(QStringLiteral("red"), QStringLiteral("红色"))
+        << AnalysisParameterOption(QStringLiteral("green"), QStringLiteral("绿色"))
+        << AnalysisParameterOption(QStringLiteral("white"), QStringLiteral("白色"))
+        << AnalysisParameterOption(QStringLiteral("color"), QStringLiteral("彩色（混合）"));
 }

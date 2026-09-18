@@ -202,6 +202,38 @@ components:
     typography: "{typography.supporting}"
     rounded: "{rounded.text-link}"
     padding: "5px 6px"
+  account-primary:
+    backgroundColor: "{colors.primary-blue}"
+    textColor: "{colors.surface}"
+    typography: "{typography.action}"
+    rounded: "{rounded.control}"
+    padding: "10px 22px"
+  account-primary-disabled:
+    backgroundColor: "{colors.disabled-surface}"
+    textColor: "{colors.text-muted}"
+  account-secondary:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary-blue}"
+    typography: "{typography.supporting}"
+    rounded: "{rounded.control}"
+    padding: "8px 14px"
+  account-secondary-selected:
+    backgroundColor: "{colors.selection-blue}"
+    textColor: "{colors.secondary-blue}"
+  account-secondary-disabled:
+    backgroundColor: "{colors.library-disabled-surface}"
+    textColor: "{colors.text-muted}"
+  account-field:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.compact-control}"
+    padding: "2px 10px"
+    height: "38px"
+  account-status:
+    backgroundColor: "{colors.info-surface}"
+    textColor: "{colors.text-strong}"
+    rounded: "{rounded.control}"
+    padding: "14px 18px"
 ---
 
 # Design System: 财税分析工具 UI 壳
@@ -218,6 +250,8 @@ components:
 
 财税文库与合同下载延续现有白灰蓝工作区，用原版分类树、资料名称列表及原生文件动作组织查阅。真实文件名称与可用状态优先于格式信息；原版文档缩略图只在实际存在时显示。场景内的资料链接保持次级层级，供用户在填写参数时直接打开模板或进入相关分类。
 
+账号入口延续同一白灰蓝操作面，以带标签的原生表单完成手机号注册、登录和密码重置，以状态说明、模块摘要和设备列表交代可用范围。账号与业务模块共用一个当前导航位置；账号页不增加独立视觉主题、动效或素材。
+
 **Key Characteristics:**
 
 - 固定侧栏与单一主内容面，模块选择和文件任务始终分离。
@@ -227,6 +261,7 @@ components:
 - 中文文案直接说明输入要求、当前状态与下一步。
 - 智能算税以 24 类有序业务卡片组织 52 个测算项目，一行场景页签与逐业务输入分组帮助用户直接选择和填写。
 - 五个模块在固定侧栏直接可见；资料列表区分可打开文件与待接入正文，动作状态与实际可用性一致。
+- 账号版在侧栏底部提供“我的”；当前账号页与业务模块只有一处选中，状态与动作说明登录、授权及设备使用边界。
 
 ## Colors
 
@@ -261,7 +296,7 @@ components:
 - **目录文字**（`catalog-card-title`、`catalog-card-count`）：分别承载卡片标题与项目数；搜索占位提示复用不透明的 `text-muted`。
 - **资料边界与禁用灰**（`library-border`、`library-disabled-surface`、`library-disabled-text`）：用于资料分类／阅读区域的细边框及不可用的次级保存动作；场景资料链接也复用禁用文字色。
 
-**The One Primary Voice Rule.** 同一视图由当前主动作使用饱和操作蓝：文件分析生成报告、智能算税计算或生成分析报告、资料模块打开文件或阅读原文；选择文件、移除、保存与导航保持次级层级。
+**The One Primary Voice Rule.** 同一视图由当前主动作使用饱和操作蓝：文件分析生成报告、智能算税计算或生成分析报告、资料模块打开文件或阅读原文、账号表单登录、注册或重置密码；选择文件、移除、保存与导航保持次级层级。
 
 **The State Means State Rule.** 绿、黄、红只表达成功、等待和错误，不把普通信息包装成风险警报。
 
@@ -297,13 +332,17 @@ components:
 
 资料工作区内边距为左右 32px、上 28px、下 24px，主布局间距 16px。标题、说明、带明确标签的搜索行及计数依次排列，下方由可拖动的横向分隔器组织分类树与资料列表；分类树宽度限制为 165–310px，初始分配 215px，分隔柄宽 14px，两区均不可折叠。资料名称列占剩余宽度，格式／状态列固定 72px；列表最小高 220px，行高提示 38px。树与列表分别原生滚动，说明及动作位于列表下方。说明允许多行并获得所需最小高度；无预览时不保留缩略图占位。
 
+账号页外边距为左右 48px、上 36px、下 32px，纵向间距 20px。标题、说明和状态先行，下面的表单／会话内容左对齐且最大宽度 660px；表单内边距为左右 20px、上下 24px，字段间距 16px。已登录时改为账号摘要、设备列表和次级动作，列表高限制为 120–200px、设备项高提示 36px。账号页沿用原生可伸缩 `QScrollArea`；当前手机号版已有 1120×720 与 1360×860 的真实 Qt 截图，视觉复核仍待完成；不新增移动端断点。
+
 **The Direct Path Rule.** 文件分析首屏服务“选模块—填本轮参数—补文件—看校验—生成报告”，不得在这条路径中插入企业选择、摘要指标或报告结果预览。智能算税使用“选分类—选本类场景—填参数—测算—查看及保存结果”，不要求无关的文件上传。
 
 ## Elevation & Depth
 
-当前系统不使用阴影。深度完全由 `app-ground`、`sidebar-surface`、`surface` 的色面差和 1px 结构边框建立；文件卡片悬停或就绪时只改变边框与浅色背景。状态条和主按钮在状态切换时使用 180ms、OutCubic 的透明度淡入，动画只说明状态变化，不模拟浮起。
+当前系统不使用阴影。深度完全由 `app-ground`、`sidebar-surface`、`surface` 的色面差和 1px 结构边框建立；文件卡片悬停或就绪时只改变边框与浅色背景。文件分析状态条和生成主按钮在状态切换时使用 180ms、OutCubic 的透明度淡入，动画只说明状态变化，不模拟浮起。
 
 智能算税目录用白色工作面与浅灰卡片的细微色差、1px 边框建立层级；卡片悬停、按下仅换底色，焦点使用 2px 蓝色描边。分类、场景与返回直接切换，不加入入场动画或阴影。
+
+账号页、原生页签和设备列表直接更新状态；本轮账号功能没有新增动画、阴影、图标或栅格资产。
 
 **The Flat-by-Default Rule.** 静态界面保持平面；交互反馈通过颜色、边框和短暂透明度变化完成，不添加投影或悬浮层级。
 
@@ -336,7 +375,21 @@ components:
 ### Navigation
 
 - **Module List:** 15px 中文、56px 项高，导航项左右 14px 内边距、8px 圆角。默认透明，悬停浅灰，选中使用浅蓝面、蓝色文字和 1px 浅蓝边；键盘焦点将边框强化为亮蓝。
-- **Sidebar:** 固定 248px，顶部为功能性名称和一句用途说明，底部只保留专业复核提示。
+- **Sidebar:** 固定 248px，顶部为功能性名称和一句用途说明，底部保留专业复核提示；启用账号客户端的构建在其下提供“我的”次级按钮。
+- **Account selection:** 账号页显示时清除业务模块选中，并将账号按钮设为浅蓝选中态；进入已获准模块时取消账号按钮选中。未授权模块或当前授权失效返回账号页，导航与当前页面保持一致。
+
+### Account and Devices
+
+- **Forms:** 侧栏入口与页面标题均为“我的”。原生 `QTabWidget` 分为“登录 / 注册 / 重置密码”三个页签：登录只填手机号和密码，注册填手机号、设置密码和确认密码，重置填手机号、管理员提供的重置凭证、设置密码和确认密码。当前表单只有对应的“登录”“注册”或“重置密码”一个蓝色主动作；不显示本机名称输入，登录使用默认设备名“我的电脑”。输入框最小高 38px，白底、细灰边、5px 圆角；焦点为 2px 蓝边框并补偿内边距。字段保留可见标签及可访问名称，密码与重置凭证使用原生隐藏输入。
+- **Registration and reset:** 手机号限定 11 位中国大陆号码。只有后台先开户、当前授权有效且尚未设置密码的手机号可首次注册；注册自行设置至少 12 位密码，无需激活凭证，不自动开通模块。成功后回到“登录”、带入手机号并聚焦密码。忘记密码时联系管理员取得一次性重置凭证，已有账号不能通过再次注册修改密码；当前没有短信验证码。
+- **Account actions:** 账号主按钮复用 15px/700、7px 圆角及操作蓝，使用恒定 2px 边框；焦点边框为深色，禁用为灰底和说明灰文字。账号次级按钮为 13px、7px 圆角、8px 14px 内边距，焦点加粗蓝边框并补偿内边距；选中为浅蓝面，禁用为浅灰面和说明灰文字。它们不继承文件分析主按钮的最小宽度。
+- **Status and entitlement:** 账号状态始终位于表单上方，使用信息浅蓝面、细边框、7px 圆角和 14px 文字；允许换行，错误与恢复办法在同一位置说明。成功登录后，状态给出后台返回的有效期（转为本地时间），下方摘要显示手机号与已开通模块；表单由会话内容替换。请求期间禁用相关动作；密码不一致时说明原因并将焦点移到确认密码。空重置凭证单独提示“请输入管理员提供的重置凭证。”，已由无截图功能回归验证。
+- **Devices and confirmation:** “已登记设备（最多 4 台）”下方使用原生列表，当前设备追加“（本机）”，所选设备为浅蓝底蓝字；无选中项时禁用释放。释放其他设备先以原生确认框说明需要重新登录且本地文件不受影响，默认选择“否”；确认目标在打开对话框前固定，期间列表刷新不改变该目标。释放本机复用“退出并释放本机”的确认，提示先保存，并说明重新登录或切换账号需关闭后重新打开软件。
+- **Recovery and local files:** “重新连接”和“打开本地文件…”保持次级层级；后者调用原生文件选择框和本机默认程序。页面底部说明财务文件与报告保存在本机，登录不上传或跨电脑同步文件。退出后保留本地文件入口，表单与重新连接禁用，等待重新启动。
+
+关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)，当前流程见[手机号注册记录](docs/phone-account-20260918.md)，原账号基础与运行边界见 [C 阶段记录](docs/desktop-account-phase-c-20260914.md)，视觉证据及轮次见[账号表面约定](.impeccable/surfaces/app-accountwidget-cpp.md)。本实现为 Windows Qt Widgets；Impeccable 平台枚举未覆盖 Windows Qt，HTML/CSS 组件片段只预览 QSS 外观，不代表网页实现，也不作为原生布局、页签或确认框的验证证据。
+
+**Current review status · 2026-09-18:** 视觉证据为 `build/desktop-account-verification/17bdec5c1533/` 的登录、注册、重置与会话共 8 张 Qt 截图（两种窗口尺寸）及 42 PASS。finish review 判定仍为 `fix`：截图中的手机号占位文字对白底实测对比度 3.059:1，低于 4.5:1，尚未修改或完成视觉复核。两轮自动视觉检查已使用，追加轮次已请求但尚未获准；文档同步不代表界面验收通过。空重置凭证提示已修正，`build/desktop-account-verification/efb86c148770/` 的无截图功能回归为 43 PASS，未增加视觉轮次。
 
 ### Step Indicator
 
@@ -355,9 +408,13 @@ components:
 
 ### Report Appearance
 
-财务模块在底部主动作区显示独立的“财务 HTML 主题”和“税务 HTML 主题”下拉框，复用现有字段、焦点和禁用样式。它属于可保存的外观偏好；四项业务参数仍遵守本轮请求边界。主题选项、请求快照及当前恢复范围以 [app/README.md](app/README.md) 为准。
+财务报表分析完成后进入“分析简报”：顶部为标题、企业／期间、本轮参数和次级“返回文件”；白底简报区独立滚动，底部浅蓝灰导出区固定可见。正文沿用原版摘要、现有中文层级、细边框和轻圆角。
 
-本文件约束桌面操作界面；输出报告的布局、图形和配色按[原版恢复计划](docs/original-report-restoration-plan.md)处理。
+“报告类型”和“文件格式”并排，下方只显示当前财务／税务、HTML／PPTX 组合的主题。四类偏好独立保存；原版 PPT 配置启用后提供商业、暗黑、红色、绿色、白色五套模板及“彩色（混合）”，按页循环原配色。下拉框保留蓝色焦点与灰色线形 [SVG 箭头](app/icons/report-select-chevron.svg)，无新增栅格资产。
+
+“生成并打开”为唯一蓝色主动作，交给默认浏览器或演示程序；成功后显示次级“再次打开报告”，同一简报可继续导出。生成中显示“正在生成…”，锁定选择与动作；状态说明持续可见，页面不增加文件夹操作。
+
+关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)，见[界面约定](.impeccable/surfaces/app-analysisresultwidget-cpp.md)及[完成复核](.impeccable/review/analysis-result-20260911/finish-verdict.md)。本节约束桌面界面；输出报告的布局、图形和配色按[原版恢复计划](docs/original-report-restoration-plan.md)处理。
 
 ### Smart Tax
 
@@ -421,6 +478,7 @@ components:
 - **Do** 保留键盘焦点、可访问名称、工具提示和长文件名中部省略行为。
 - **Do** 让智能算税入口融入白色工作面，以一行页签显示本类场景，并按业务含义组织字段和宽表。
 - **Do** 让资料名称占列表主要宽度，完整显示多行状态说明，并使打开与保存的视觉状态符合实际可用性。
+- **Do** 让账号页与业务模块保持单一当前导航状态，并在设备释放、退出和重新登录前说明实际后果与下一步。
 
 ### Don't:
 

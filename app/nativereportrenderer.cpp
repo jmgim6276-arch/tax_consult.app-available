@@ -4,6 +4,7 @@
 
 #include "analysisreportcomposer.h"
 #include "nativepresentationwriter.h"
+#include "legacypresentationrenderer.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -560,8 +561,17 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
                                                ENUM_Report_Theme taxHtmlTheme,
                                                ENUM_CWBB_QYLX taxpayerType,
                                                ENUM_CWBB_QYSX enterpriseSize,
-                                               ENUM_CWBB_DQ region)
+                                               ENUM_CWBB_DQ region,
+                                               const QString& financialPptTheme,
+                                               const QString& taxPptTheme,
+                                               const ReportOutputSelection& selection)
 {
+    outputDirectory.clear();
+    if ((!selection.financial && !selection.tax) || (!selection.html && !selection.pptx))
+    {
+        errorMessage = QStringLiteral("请选择报告类型和文件格式");
+        return false;
+    }
     QString documents = outputRoot;
     if (documents.isEmpty())
         documents = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
@@ -600,17 +610,34 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
     const QString taxHtmlPath = root.filePath(QStringLiteral("税务风险分析报告.html"));
     const QString taxPptxPath = root.filePath(QStringLiteral("税务风险分析报告.pptx"));
 
+    LegacyPresentationOptions legacyOptions;
+    bool legacyEnabled = false;
     QMap<QString, PresentationChart> chartData;
-    if (!HistoricalFinancialRenderer::Build(report, financialResult, industry,
-                financialHtmlTheme, financialHtml, errorMessage)
-            || !HistoricalTaxRenderer::Build(report, result, industry, taxHtmlTheme,
-                taxpayerType, enterpriseSize, region, taxHtml, errorMessage)
-            || !HistoricalFinancialRenderer::WriteAssets(runDirectory, errorMessage)
-            || !CreateCharts(document, runDirectory, errorMessage, chartData)
-            || !WriteHtml(financialHtmlPath, financialHtml, errorMessage)
-            || !WriteHtml(taxHtmlPath, taxHtml, errorMessage)
-            || !NativePresentationWriter::Write(financialPptxPath, financialPptxContent, chartData, errorMessage)
-            || !NativePresentationWriter::Write(taxPptxPath, taxPptxContent, chartData, errorMessage))
+    const auto render = [&]() -> bool {
+        if (selection.html)
+        {
+            if (!HistoricalFinancialRenderer::WriteAssets(runDirectory, errorMessage)) return false;
+            if (selection.financial && (!HistoricalFinancialRenderer::Build(report, financialResult, industry,
+                    financialHtmlTheme, financialHtml, errorMessage)
+                    || !WriteHtml(financialHtmlPath, financialHtml, errorMessage))) return false;
+            if (selection.tax && (!HistoricalTaxRenderer::Build(report, result, industry, taxHtmlTheme,
+                    taxpayerType, enterpriseSize, region, taxHtml, errorMessage)
+                    || !WriteHtml(taxHtmlPath, taxHtml, errorMessage))) return false;
+        }
+        if (!selection.pptx) return true;
+        if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage,
+                selection.financial ? financialPptTheme : QString(),
+                selection.tax ? taxPptTheme : QString())) return false;
+        if (legacyEnabled)
+            return LegacyPresentationRenderer::Render(report, financialResult, result, industry,
+                    taxpayerType, enterpriseSize, region, legacyOptions,
+                    selection.financial ? financialPptxPath : QString(),
+                    selection.tax ? taxPptxPath : QString(), errorMessage);
+        if (!CreateCharts(document, runDirectory, errorMessage, chartData)) return false;
+        return (!selection.financial || NativePresentationWriter::Write(financialPptxPath, financialPptxContent, chartData, errorMessage))
+                && (!selection.tax || NativePresentationWriter::Write(taxPptxPath, taxPptxContent, chartData, errorMessage));
+    };
+    if (!render())
     {
         QDir failedRun(runDirectory);
         failedRun.removeRecursively();

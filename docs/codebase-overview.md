@@ -2,18 +2,18 @@
 
 ## Scope
 
-This repository is a recovered C++/Qt product slice, not yet a customer-ready application. The Qt desktop shell, Excel/text-PDF financial-statement paths, purchase/sales Excel invoice path, and independent Smart Tax workflow are buildable together. Account services, full report equivalence, installer packaging, and clean-Windows validation remain separate work.
+This repository is a recovered C++/Qt product slice, not yet a customer-ready application. The Qt desktop shell, Excel/text-PDF financial-statement paths, purchase/sales Excel invoice path, and independent Smart Tax workflow are buildable together. The independent Django account backend implements phase B's manual account/entitlement operations and device/session API. The separate phase C account build implements desktop activation/login, WinHTTP, DPAPI and five-module authorization; 32 integrated checks include local financial HTML/PPTX exports. See [phase B](backend-phase-b-20260914.md) and [phase C](desktop-account-phase-c-20260914.md) for verified scope. Production deployment, capacity acceptance, full report equivalence, signed release packaging, and clean-Windows validation remain open. The [30,000-account local capacity precheck](backend-capacity-20260914.md) did not meet full-device targets. The local-source auto-update rehearsal was confirmed successful by the user on 2026-09-14; its installed version and evidence remain in [phase A](auto-update-phase-a-20260914.md). This does not establish production or clean-Windows readiness.
 
 ## Active financial flow
 
 1. `AnalysisWorkspace` collects one required financial workbook or text PDF and an optional supplemental file.
-2. `BusinessAnalysisController` queues validation and generation away from the UI thread.
+2. `BusinessAnalysisController` queues validation, brief analysis, and selected export away from the UI thread.
 3. `LegacyBusinessAnalysisAdapter` checks explicit analysis context and invokes the legacy core.
 4. `BusinessWorkbookReader` selects `CalamineProcessWorkbookReader` for XLS/XLSX or `PdfiumFinancialWorkbookReader` for text PDF. Both invoke isolated workers with versioned JSON requests, timeouts, correlation IDs, and resource limits.
 5. `ParseCWTJ` reads the vendor-neutral `FinancialWorkbook` interface and produces one `CWBB` model.
 6. `LegacyFinancialAnalysisEngine` runs the recovered `CWTJ_ZB` financial rules, while `SWTJ_ZB::GetZHFXZB` applies tax rules with industry, taxpayer-type, enterprise-size, and region context.
-7. `AnalysisReportComposer` creates a renderer-neutral document from balances, income values, `CWZT_RESULT`, and `SWFX_RESULT`.
-8. `NativeReportRenderer` writes financial/tax HTML and PPTX packages. Financial HTML passes the original data and findings to `HistoricalFinancialRenderer`; tax HTML uses `HistoricalTaxRenderer` with the same immutable business context. Both PPTX files still use the earlier generic composer. PDF remains an input format, not the requested report output.
+7. `LegacyBusinessAnalysisAdapter::Review` caches the model/context and both source-rule results under an analysis ID; `AnalysisResultWidget` displays `AnalysisSummary` in the app before any report output. `AnalysisReportComposer` supplies company/period metadata and renderer-neutral documents.
+8. The user selects financial/tax, HTML/PPTX and the relevant appearance. `Export` checks the analysis ID and passes `ReportOutputSelection` to `NativeReportRenderer`, which writes only that selected report. `AnalysisWorkspace` opens its actual file URL through the default Windows application. Legacy package callers retain their four-file default. Financial HTML passes the original data and findings to `HistoricalFinancialRenderer`; tax HTML uses `HistoricalTaxRenderer` with the same immutable business context. Both PPTX files use `LegacyPresentationRenderer` when an explicit `legacy-ppt.ini` configuration is present, and the generic composer otherwise. Financial/tax PPT choices are independent immutable appearance fields. PDF remains an input format, not the requested report output.
 
 The invoice flow intentionally has a narrower model: `InvoiceImportController` consumes one purchase and one sales XLS/XLSX, normalizes tax-platform headers and identities, summarizes invoices/counterparties/products/risks, and hands the result to `InvoiceReportRenderer`. It does not reuse the missing Python-based legacy workbook mutator.
 
@@ -26,6 +26,7 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | Path | Role |
 | --- | --- |
 | `app/` | Qt entry point, module catalog, workflows, Adapter/controller boundary, native report renderer |
+| `app/analysisreview.h`, `app/analysisresultwidget.*` | Source-derived in-app brief and report type/format selection; values cross the worker boundary without UI-owned tax calculations |
 | `app/librarycatalog.*`, `app/libraryworkspace.*`, `app/library.pri` | External local resource index, document browsing/open/copy, in-app HTML reader and external PDF opening; missing articles remain explicit, and scenario links preserve Smart Tax input |
 | `scripts/migrate-original-library.py` | Read-only import of original document folders and library metadata; preserves file hashes, original archives and categories without importing account data |
 | `app/smarttaxworkspace.*`, `app/smarttaxengine.*`, `app/historicaltaxcalculations.*` | Scenario inputs, immutable calculation requests, validation and recovered numerical functions |
@@ -33,6 +34,11 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | `app/financialworkbook.*` | Vendor-neutral workbook model and reader Interface |
 | `app/calamineprocessworkbookreader.*` | QProcess Adapter for the isolated parser worker |
 | `excel-parser/` | Rust/Calamine XLS/XLSX worker and resource-limit preflight |
+| `updater/` | Issue #10 standalone Windows x64 launcher/updater, signed per-file releases, HTTPS transport, activation locks and startup recovery; offline publisher stays off customer machines |
+| `backend/` | Issue #10 independent Django account/entitlement service, internal operations admin, four-device transaction boundary and session lifecycle; stores no customer financial files, and is not bundled into the Windows app |
+| `app/updateclient.*` | Background update status UI, direct-app shared lock and Qt/PPT startup self-test; activation is delegated to the launcher on the next start |
+| `app/accountclient.*`, `app/accounttransport.*`, `app/accountstore.*`, `app/accountwidget.*` | Optional account build: session lifecycle, background WinHTTP, current-user DPAPI and account/device UI; account requests never receive financial inputs |
+| `app/workauthorization.h` | Shared thread-safe, monotonic authorization deadline and module grants; controllers/workers and local resource entry points check before starting work |
 | `app/businessworkbookreader.*` | Financial input dispatcher shared by validation and generation |
 | `app/pdfiumfinancialworkbookreader.*` | QProcess Adapter that restores spatial PDF text as a workbook |
 | `pdf-parser/` | Qt console worker that dynamically loads the PDFium C API |
@@ -48,7 +54,8 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | `app/historicalfinancialsource.*` | Archived financial template, chart branches, wording and calculations with an adapted output boundary |
 | `app/historicaltaxsource.*`, `app/historicaltaxrenderer.*` | Original tax template, chart branches and score presentation with explicit business context |
 | `app/historicalfinancialrenderer.*`, `app/historicalhtmlrenderer.*`, `app/historicalchartcompiler.*` | Restricted native conversion and shared offline HTML resources; tax pages also retain original Chart.js programs |
-| `app/nativepresentationwriter.*` | Editable native OOXML tables, text and charts; original PPT templates remain pending |
+| `app/nativepresentationwriter.*` | Editable native OOXML tables, text and charts for generic output |
+| `app/legacypresentationrenderer.*`, `app/legacy-ppt/`, `app/legacy-ppt.pri` | Opt-in original financial/tax PPT generation through an isolated external Python process; five fixed styles and user-defined page-wise mixed color |
 | `analysishelpers.*` | Minimal date, numeric, and logging helpers for the active financial build |
 | `parsecwtjpdf.*` | Legacy Poppler-based financial PDF parser; retained as evidence, not in the active build |
 | `cjxxtj.*` | Legacy invoice analysis/report code; retained as evidence and not used by the new native importer |
@@ -57,9 +64,11 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 
 ## Dependency boundary
 
-The active business build requires Qt Core/Gui/Widgets/PrintSupport, the separately built Calamine worker, and an adjacent PDFium DLL loaded only by the PDF worker. The UI executable never links Rust, Calamine, or PDFium ABI types: the process boundary is the stable Seam, and JSON is its Interface. The active build contains neither LibXL nor an embedded Python runtime. The recovered `cwtjzb.cpp` was adapted to the narrow `analysishelpers.*` dependency and does not pull the broad `func.*` cluster into the product.
+The active business build requires Qt Core/Gui/Widgets/PrintSupport, the separately built Calamine worker, and an adjacent PDFium DLL loaded only by the PDF worker. The UI executable never links Rust, Calamine, or PDFium ABI types: the process boundary is the stable Seam, and JSON is its Interface. The active build has no LibXL or in-process CPython ABI dependency. Optional original PPT generation invokes an isolated Python process. The ordinary build does not bundle that environment; dedicated customer/rehearsal packaging includes Python, its dependencies and the original templates under relative paths in each complete version directory. HTML, invoice and Smart Tax generation keep their native runtime boundaries. HTML-only export bypasses PPT configuration entirely. See [PPT reuse configuration](legacy-ppt-reuse-20260911.md) and [brief/export flow](analysis-result-flow-20260911.md). The recovered `cwtjzb.cpp` was adapted to the narrow `analysishelpers.*` dependency and does not pull the broad `func.*` cluster into the product.
 
 The inactive legacy paths still refer to Poppler Qt5, CPython/openpyxl/pyecharts, `md5.h`, `aes256.h`, `base64.h`, `countctrl.h`, and possibly an internal `ForQTNew.dll` interface. They remain evidence only; do not replace missing security or licensing components with stubs.
+
+The account variant adds Windows system libraries WinHTTP, Crypt32 and BCrypt, not a Qt TLS dependency. `CONFIG+=account_client` requires a fixed service origin; production requires HTTPS. Only the explicit local rehearsal accepts loopback HTTP. Default shell/business builds remain unauthenticated development builds. Authorization gates task entry without changing parsing or tax decisions; already exported files remain local and are not deleted on logout. The account verification main is a separate test executable, not a runtime bypass in the customer app.
 
 ## Report fidelity boundary
 
@@ -67,7 +76,7 @@ Financial HTML stage 1 is active as of 2026-09-07: the original financial genera
 
 The local oracle compared 48 synthetic combinations with identical input, business context, theme and controlled random choices. Archived/adapted chart notation and HTML templates matched; chart options matched actual pyecharts 2.0.8 serialization, with only bounded word-cloud RGB randomness normalized. Nine representative chart fixtures are retained in tests/report-oracle. Six real-sample theme outputs initialized all 11 charts offline without JavaScript errors, and their tax scores remained 72. See [stage 1 evidence and known original quirks](original-financial-html-20260907.md).
 
-This does not certify every accounting rule or full-product equivalence. Tax HTML stage 2 now preserves the original tax layout and six themes. Its 240 synthetic cases cover 1,116 ECharts instances with zero option differences, independent Python f-string/Chart.js browser comparisons, zero/negative values, annual periods and yuan/wan-yuan inputs. The real-workbook six-theme outputs all score 72. See [stage 2 evidence](original-tax-html-20260907.md); the user accepted this scope on 2026-09-08. Both PPTX outputs still use the earlier generic layout, so original PPT templates and strict HTML/PPTX content parity remain pending. The financial HTML's restored quick-ratio formula also exposes a known difference from the generic PPT table. Do not describe the package as fully restored or its formats as fully equivalent. Follow [the staged restoration plan](original-report-restoration-plan.md).
+This does not certify every accounting rule or full-product equivalence. Tax HTML stage 2 now preserves the original tax layout and six themes. Its 240 synthetic cases cover 1,116 ECharts instances with zero option differences, independent Python f-string/Chart.js browser comparisons, zero/negative values, annual periods and yuan/wan-yuan inputs. The real-workbook six-theme outputs all score 72. See [stage 2 evidence](original-tax-html-20260907.md); the user accepted this scope on 2026-09-08. The user accepted the local original-PPT reuse version on 2026-09-11, including five fixed templates per report and mixed color across pages. Commercial and mixed-color samples were opened in PowerPoint and all 40 pages of each pair were inspected; all five fixed styles passed generation/package checks. Strict HTML/PPTX content parity and full per-page inspection of every fixed style remain pending. The known quick-ratio difference applies to the unconfigured generic PPT table; the configured original generator uses its original formula. Do not describe the package as fully restored or its formats as fully equivalent. Follow [the staged restoration plan](original-report-restoration-plan.md).
 
 ## Design constraints
 
@@ -82,3 +91,5 @@ This does not certify every accounting rule or full-product equivalence. Tax HTM
 On 2026-09-04 the validation host compiled the Rust/Calamine worker from source and exercised a supplied anonymized single-workbook sample containing four financial sheets through `Calamine -> ParseCWTJ -> CWTJ_ZB/SWTJ_ZB -> AnalysisReportComposer -> HTML/PDF`. The same source data was emitted as a text PDF and read back through `PDFium -> FinancialWorkbook -> ParseCWTJ`; a supplied purchase/sales pair also passed the native invoice import and report path. Report unit labels such as `元至角分` are normalized before legacy rules run, preventing 10,000-fold narrative amount errors. Generated PDFs were rendered and inspected for Chinese text, spacing, tables, charts, findings, and disclaimers.
 
 This is not proof that arbitrary customer workbooks parse correctly or that full historical report parity is complete. At least 10 additional anonymized Kingdee, Yunzhangfang, and legacy XLS samples still need accounting-approved expected manifests; the real-workbook accounting baseline still needs a reviewed fact/rule-ID oracle in addition to the completed synthetic financial-chart oracle; and the signed installer still needs clean-Windows testing. See `docs/excel-parser-migration-gate.md`, `docs/report-parity.md`, and `docs/build-windows.md`.
+
+The customer feedback repair adds a presentation-only app/equityreportsection.h helper shared by financial HTML/PPT. It reads existing equity groups, supports the shareholder-equity label, and provides a missing-detail section with recognized totals. Parser models and tax rules remain unchanged. Installer PPT paths are now relative to the configuration file; see [repair evidence](customer-feedback-fix1-20260914.md).

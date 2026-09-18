@@ -38,6 +38,12 @@ int main(int argc, char* argv[])
     application.setApplicationName(QStringLiteral("WorkspaceThemeState"));
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsRoot.path());
+    const QString pptConfigPath = settingsRoot.path() + QStringLiteral("/legacy-ppt.ini");
+    QSettings pptConfig(pptConfigPath, QSettings::IniFormat);
+    pptConfig.setValue(QStringLiteral("themes/financial"), QStringLiteral("green"));
+    pptConfig.setValue(QStringLiteral("themes/tax"), QStringLiteral("red"));
+    pptConfig.sync();
+    qputenv("SYY_LEGACY_PPT_CONFIG", pptConfigPath.toLocal8Bit());
 
     AnalysisParameters invalidParameters;
     invalidParameters.industry = QStringLiteral("not-a-real-industry");
@@ -71,6 +77,8 @@ int main(int argc, char* argv[])
     QPushButton* generate = workspace.findChild<QPushButton*>("primaryButton");
     QComboBox* theme = workspace.findChild<QComboBox*>("financialHtmlThemeCombo");
     QComboBox* taxTheme = workspace.findChild<QComboBox*>("taxHtmlThemeCombo");
+    QComboBox* financialPpt = workspace.findChild<QComboBox*>("financialPptThemeCombo");
+    QComboBox* taxPpt = workspace.findChild<QComboBox*>("taxPptThemeCombo");
     QToolButton* parameterToggle = workspace.findChild<QToolButton*>("analysisParametersToggle");
     QWidget* parameterBody = workspace.findChild<QWidget*>("analysisParametersBody");
     QLabel* parameterSummary = workspace.findChild<QLabel*>("analysisParametersSummary");
@@ -81,6 +89,12 @@ int main(int argc, char* argv[])
         return Fail(QStringLiteral("原版六种主题或默认值错误"));
     if (taxTheme->count() != 6 || taxTheme->currentData().toString() != QStringLiteral("random"))
         return Fail(QStringLiteral("税务六种主题或默认值错误"));
+    if (!financialPpt || !taxPpt || financialPpt->count() != 6 || taxPpt->count() != 6
+            || financialPpt->findData(QStringLiteral("color")) < 0
+            || taxPpt->findData(QStringLiteral("color")) < 0
+            || financialPpt->currentData().toString() != QStringLiteral("green")
+            || taxPpt->currentData().toString() != QStringLiteral("red"))
+        return Fail(QStringLiteral("PPT 五套固定模板及彩色混配选项未正确继承配置"));
 
     parameterToggle->setChecked(false);
     if (!parameterToggle->isChecked() || parameterBody->isHidden())
@@ -129,7 +143,7 @@ int main(int argc, char* argv[])
         });
     QObject::connect(
         &workspace,
-        &AnalysisWorkspace::GenerationRequested,
+        &AnalysisWorkspace::ReviewRequested,
         [&](const QString&, quint64 requestId, const QStringList&, const AnalysisParameters& parameters) {
             generationRequestId = requestId;
             generationSnapshot = parameters;
@@ -183,6 +197,26 @@ int main(int argc, char* argv[])
     workspace.SetValidationResult(beforeTaxThemeChange, true, QStringLiteral("过期税务主题校验"));
     if (generate->isEnabled()) return Fail(QStringLiteral("过期税务主题校验错误启用了生成按钮"));
     workspace.SetValidationResult(validationRequestId, true, QStringLiteral("税务主题校验通过"));
+    const quint64 beforePptChange = validationRequestId;
+    const AnalysisParameters beforePpt = workspace.SelectedParameters();
+    if (!SelectValue(financialPpt, QStringLiteral("dark"))
+            || validationRequestId == beforePptChange || workspace.SelectedParameters() == beforePpt
+            || !workspace.SelectedParameters().IsComplete()
+            || validationSnapshot.reportAppearance.financialPptTheme != QStringLiteral("dark")
+            || validationSnapshot.reportAppearance.taxPptTheme != QStringLiteral("red")
+            || validationSnapshot.reportAppearance.taxHtmlTheme != QStringLiteral("official"))
+        return Fail(QStringLiteral("财务 PPT 模板未独立更新快照"));
+    const quint64 beforeTaxPptChange = validationRequestId;
+    const AnalysisParameters beforeTaxPpt = workspace.SelectedParameters();
+    if (!SelectValue(taxPpt, QStringLiteral("color"))
+            || validationRequestId == beforeTaxPptChange || workspace.SelectedParameters() == beforeTaxPpt
+            || validationSnapshot.reportAppearance.taxPptTheme != QStringLiteral("color")
+            || validationSnapshot.reportAppearance.financialPptTheme != QStringLiteral("dark")
+            || validationSnapshot.reportAppearance.financialHtmlTheme != QStringLiteral("dark"))
+        return Fail(QStringLiteral("税务 PPT 模板未独立更新快照"));
+    workspace.SetValidationResult(beforeTaxPptChange, true, QStringLiteral("过期 PPT 模板校验"));
+    if (generate->isEnabled()) return Fail(QStringLiteral("过期 PPT 模板校验错误启用了生成按钮"));
+    workspace.SetValidationResult(validationRequestId, true, QStringLiteral("PPT 模板校验通过"));
     generate->click();
     if (generationRequestId == 0)
         return Fail(QStringLiteral("第一轮未发起生成请求"));
@@ -192,6 +226,10 @@ int main(int argc, char* argv[])
         return Fail(QStringLiteral("生成时主题未冻结在请求快照中"));
     if (generationSnapshot.reportAppearance.taxHtmlTheme != QStringLiteral("official") || taxTheme->isEnabled())
         return Fail(QStringLiteral("生成时税务主题未冻结在请求快照中"));
+    if (financialPpt->isEnabled() || taxPpt->isEnabled()
+            || generationSnapshot.reportAppearance.financialPptTheme != QStringLiteral("dark")
+            || generationSnapshot.reportAppearance.taxPptTheme != QStringLiteral("color"))
+        return Fail(QStringLiteral("生成时 PPT 模板未冻结在请求快照中"));
     workspace.SetReportReady(generationRequestId, QStringLiteral("C:/anonymous/report"));
     if (!theme->isEnabled() || !SelectValue(theme, QStringLiteral("retro"))
             || !workspace.SelectedParameters().IsComplete()
@@ -208,6 +246,27 @@ int main(int argc, char* argv[])
     QComboBox* restoredTaxTheme = restored.findChild<QComboBox*>("taxHtmlThemeCombo");
     if (!taxTheme->isEnabled() || !restoredTaxTheme || restoredTaxTheme->currentData().toString() != QStringLiteral("official"))
         return Fail(QStringLiteral("新窗口未恢复独立税务主题偏好"));
+    QComboBox* restoredFinancialPpt = restored.findChild<QComboBox*>("financialPptThemeCombo");
+    QComboBox* restoredTaxPpt = restored.findChild<QComboBox*>("taxPptThemeCombo");
+    if (!financialPpt->isEnabled() || !taxPpt->isEnabled() || !restoredFinancialPpt || !restoredTaxPpt
+            || restoredFinancialPpt->currentData().toString() != QStringLiteral("dark")
+            || restoredTaxPpt->currentData().toString() != QStringLiteral("color"))
+        return Fail(QStringLiteral("新窗口未恢复分别保存的 PPT 模板偏好"));
+
+    // Invalid old preferences recover to configured themes; color is now a valid choice.
+    settings.setValue(QStringLiteral("reports/financialPptTheme"), QStringLiteral("unknown-color"));
+    settings.setValue(QStringLiteral("reports/taxPptTheme"), QStringLiteral("unknown"));
+    AnalysisWorkspace recovered(AnalysisModuleDefinition(QStringLiteral("financial-statements"),
+        QStringLiteral("财务报表分析"), QStringLiteral("模板偏好恢复测试"), requirements));
+    if (recovered.SelectedParameters().reportAppearance.financialPptTheme != QStringLiteral("green")
+            || recovered.SelectedParameters().reportAppearance.taxPptTheme != QStringLiteral("red"))
+        return Fail(QStringLiteral("失效的 PPT 偏好未恢复为已配置模板"));
+    qunsetenv("SYY_LEGACY_PPT_CONFIG");
+    AnalysisWorkspace unconfigured(AnalysisModuleDefinition(QStringLiteral("financial-statements"),
+        QStringLiteral("财务报表分析"), QStringLiteral("通用模式测试"), requirements));
+    if (unconfigured.findChild<QComboBox*>("financialPptThemeCombo")
+            || !unconfigured.SelectedParameters().reportAppearance.financialPptTheme.isEmpty())
+        return Fail(QStringLiteral("通用模式错误显示原版 PPT 模板选择"));
 
     // Reproduce the review finding: the operator edits one parameter before
     // replacing a completed report's file. Unchanged parameters from company A
@@ -230,6 +289,6 @@ int main(int argc, char* argv[])
     if (generate->isEnabled())
         return Fail(QStringLiteral("新一轮参数未确认时生成按钮仍可用"));
 
-    qInfo("PASS: six themes, persistence, immutable request snapshots, stale validation and next-company parameter reset");
+    qInfo("PASS: HTML themes, five fixed PPT templates plus mixed-color mode, configuration defaults, persistence, immutable snapshots, stale validation and next-company reset");
     return 0;
 }

@@ -26,11 +26,23 @@ QList<AnalysisParameterOption> AnalysisTaxpayerTypeOptions();
 QList<AnalysisParameterOption> AnalysisEnterpriseSizeOptions();
 QList<AnalysisParameterOption> AnalysisRegionOptions();
 QList<AnalysisParameterOption> FinancialHtmlThemeOptions();
+QList<AnalysisParameterOption> PresentationThemeOptions();
 
 struct ReportAppearance
 {
     QString financialHtmlTheme = QStringLiteral("random");
     QString taxHtmlTheme = QStringLiteral("random");
+    // Empty values use the program configuration (or the generic PPT mode).
+    QString financialPptTheme;
+    QString taxPptTheme;
+};
+
+struct ReportOutputSelection
+{
+    bool financial = true;
+    bool tax = true;
+    bool html = true;
+    bool pptx = true;
 };
 
 struct AnalysisParameters

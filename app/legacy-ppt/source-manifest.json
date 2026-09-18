@@ -1,0 +1,20 @@
+{
+  "issue": 13,
+  "source": "user supplied financial source archive",
+  "sha256": {
+    "cwtjdccwppt.cpp": "9174dd98e7f669931ed09b0ff38171305c1471d29d0c8494699b762d8cd1c2d8",
+    "cwtjdccwppt.h": "074b782f6d148da172a4bddbde2d98dd851aa0a1f5358840eaba443bf2456bba",
+    "cwtjdcswppt.cpp": "05db4d4b4ae6d784b75b0236fed4694741bb03b8a9cc915daeada8bb468eefb8",
+    "cwtjdcswppt.h": "941994dbd9fe9953ecef812f6308c36455075c7ca0d1cd6f0050dc4ab3a2052c",
+    "cwtjbaseppt.cpp": "9bfd8fb5aa1c5c35cd55bebcc858c0c8613b489c3a00b067397e9a93649a868b",
+    "cwtjbaseppt.h": "3f31b51c033608e5fa04ad17ec7c003bf325345cee8f851537366f675785c125"
+  },
+  "adaptations": [
+    "replace broad func.h with narrow runtime helpers",
+    "redirect application-relative paths into a private report job",
+    "collect original Matplotlib scripts for one external Python process",
+    "remove embedded CPython and obsolete uncalled snapshot helper",
+    "preserve calculation, drawing, template filling and page-selection bodies",
+    "add adapter-only color composition: user-directed page cycling across the five original styles; archive has no recovered mixing algorithm"
+  ]
+}

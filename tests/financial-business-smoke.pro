@@ -1,6 +1,7 @@
 QT += core gui widgets printsupport
 
 TEMPLATE = app
+include(../app/legacy-ppt.pri)
 TARGET = financial-business-smoke
 CONFIG += console c++11
 CONFIG -= app_bundle

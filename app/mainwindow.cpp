@@ -4,6 +4,12 @@
 #include "modulecatalog.h"
 #include "smarttaxworkspace.h"
 #include "libraryworkspace.h"
+#ifdef CAISHUI_ACCOUNT_CLIENT
+#include "accountclient.h"
+#include "accountwidget.h"
+#include <QPushButton>
+#include <QTimer>
+#endif
 
 #include <QAbstractItemView>
 #include <QFrame>
@@ -14,12 +20,14 @@
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QStyle>
+#include <QPushButton>
 #include <QVBoxLayout>
 
-MainWindow::MainWindow(QWidget* parent)
+MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     : QMainWindow(parent),
       m_moduleList(0),
-      m_workspaceStack(0)
+      m_workspaceStack(0),
+      m_authorization(authorization)
 {
     setObjectName("mainWindow");
     setWindowTitle(QStringLiteral("财税分析工具"));
@@ -86,6 +94,9 @@ MainWindow::MainWindow(QWidget* parent)
 
     connect(m_moduleList, &QListWidget::currentRowChanged,
             this, &MainWindow::ActivateModule);
+    connect(m_moduleList, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
+        ActivateModule(m_moduleList->row(item));
+    });
 
     if (m_moduleList->count() > 0)
         m_moduleList->setCurrentRow(0);
@@ -98,6 +109,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
 
     if (definition.workflow == AnalysisModuleDefinition::ResourceLibrary) {
         LibraryWorkspace* library = new LibraryWorkspace(definition.id == "tax-library" ? "articles" : "contracts", m_workspaceStack);
+        library->SetAuthorization(m_authorization);
         m_workspacePages.insert(definition.id, library);
         m_workspaceStack->addWidget(library);
         QListWidgetItem* item = new QListWidgetItem(definition.title, m_moduleList);
@@ -114,8 +126,13 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
 
     if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
         SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
+        smartTax->SetAuthorization(m_authorization);
         scrollArea->setWidget(smartTax);
         connect(smartTax, &SmartTaxWorkspace::BrowseMaterialsRequested, this, [this](const QString& category) {
+            if (m_authorization && !m_authorization->Allows("contract-library")) {
+                ShowAccountPage();
+                return;
+            }
             LibraryWorkspace* library = qobject_cast<LibraryWorkspace*>(m_workspacePages.value("contract-library"));
             if (!library) return;
             library->ShowCategory(category);
@@ -130,6 +147,8 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
                 this, &MainWindow::ValidationRequested);
         connect(workspace, &AnalysisWorkspace::GenerationRequested,
                 this, &MainWindow::GenerationRequested);
+        connect(workspace, &AnalysisWorkspace::ReviewRequested, this, &MainWindow::ReviewRequested);
+        connect(workspace, &AnalysisWorkspace::ExportRequested, this, &MainWindow::ExportRequested);
     }
     m_workspacePages.insert(definition.id, scrollArea);
     m_workspaceStack->addWidget(scrollArea);
@@ -182,6 +201,18 @@ void MainWindow::SetReportReady(const QString& moduleId,
         workspace->SetReportReady(requestId, reportPath);
 }
 
+void MainWindow::SetAnalysisReady(const QString& moduleId, quint64 requestId, const AnalysisSummary& summary)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(moduleId);
+    if (workspace) workspace->SetAnalysisReady(requestId, summary);
+}
+
+void MainWindow::SetExportReady(const QString& moduleId, quint64 requestId, const QString& path)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(moduleId);
+    if (workspace) workspace->SetExportReady(requestId, path);
+}
+
 void MainWindow::SetModuleError(const QString& moduleId,
                                 quint64 requestId,
                                 const QString& message)
@@ -197,10 +228,51 @@ void MainWindow::ActivateModule(int row)
         return;
 
     const QString moduleId = m_moduleList->item(row)->data(Qt::UserRole).toString();
+    if (m_authorization && !m_authorization->Allows(moduleId)) {
+        ShowAccountPage();
+        return;
+    }
     QWidget* page = m_workspacePages.value(moduleId, 0);
-    if (page)
+    if (page) {
         m_workspaceStack->setCurrentWidget(page);
+        if (m_accountButton) m_accountButton->setChecked(false);
+    }
 }
+
+void MainWindow::ShowAccountPage()
+{
+    if (!m_accountPage) return;
+    m_workspaceStack->setCurrentWidget(m_accountPage);
+    m_moduleList->setCurrentRow(-1);
+    if (m_accountButton) m_accountButton->setChecked(true);
+}
+
+#ifdef CAISHUI_ACCOUNT_CLIENT
+void MainWindow::SetAccountClient(AccountClient* client)
+{
+    QScrollArea* scroll = new QScrollArea(m_workspaceStack);
+    scroll->setFrameShape(QFrame::NoFrame); scroll->setWidgetResizable(true);
+    scroll->setWidget(new AccountWidget(client, scroll));
+    m_accountPage = scroll; m_workspaceStack->addWidget(scroll);
+    QPushButton* accountButton = new QPushButton(QStringLiteral("我的"), m_moduleList->parentWidget());
+    m_accountButton = accountButton; accountButton->setCheckable(true);
+    accountButton->setObjectName("accountSecondary");
+    qobject_cast<QVBoxLayout*>(m_moduleList->parentWidget()->layout())->addWidget(accountButton);
+    connect(accountButton, &QPushButton::clicked, this, &MainWindow::ShowAccountPage);
+    auto apply = [this]() {
+        for (auto it = m_workspacePages.constBegin(); it != m_workspacePages.constEnd(); ++it) {
+            const bool allowed = m_authorization && m_authorization->Allows(it.key());
+            it.value()->setEnabled(allowed);
+            if (!allowed && m_workspaceStack->currentWidget() == it.value())
+                ShowAccountPage();
+        }
+    };
+    connect(client, &AccountClient::Changed, this, apply);
+    QTimer* clock = new QTimer(this); clock->setInterval(1000);
+    connect(clock, &QTimer::timeout, this, apply); clock->start();
+    apply(); ShowAccountPage();
+}
+#endif
 
 AnalysisWorkspace* MainWindow::FindWorkspace(const QString& moduleId) const
 {
