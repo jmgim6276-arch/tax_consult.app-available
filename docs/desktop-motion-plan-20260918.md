@@ -2,6 +2,8 @@
 
 状态：**待用户确认的策划稿，尚未实施**。关联 [Issue #15](https://github.com/jmgim6276-arch/caishui-suiyue/issues/15)。源码基线：`1d83e7c4033bffbb2b1667165f4bb2d6411f96a9`；依赖 [内部开发快照 PR #1](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/1)。
 
+用户随后明确要求基于源码先审阅前端设计架构，再确认是否实施。整体范围、现役 Qt/富文本/HTML/PPTX 链路及页面改写方案见[前端设计架构方案](frontend-design-architecture-plan-20260918.md)；本文继续作为动效细则，不代表已批准改动。
+
 本轮按用户要求调用 impeccable 的 shape / animate 指引，检查现有代码和已有界面证据后形成方案。用户已明确要策划 App 内部动效；“反馈优先、财务分析闭环先做”为当前推荐，优先级提问尚未获得答复。下文的时长、效果和实施次序均为建议，不是已确认或已实现的行为。
 
 ## 1. 设计目标
