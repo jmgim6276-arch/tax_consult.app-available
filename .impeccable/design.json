@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-18T07:47:07Z",
+  "generatedAt": "2026-09-18T11:25:39Z",
   "title": "Design System: 财税分析工具 UI 壳",
   "extensions": {
     "colorMeta": {
@@ -375,6 +375,18 @@
       "library-body": {
         "displayName": "资料检索与名称",
         "purpose": "14px 普通字重用于资料搜索和文件名称列表。"
+      },
+      "reading-body": {
+        "displayName": "简报正文",
+        "purpose": "财务分析简报的 12pt 基础正文，块行高 150%，按 80%–200% 阅读缩放；密度待用户试读。"
+      },
+      "reading-chapter": {
+        "displayName": "简报主章节",
+        "purpose": "财务／税务章节，16.5pt、600；使用内部锚点定位。"
+      },
+      "reading-subsection": {
+        "displayName": "简报子标题",
+        "purpose": "简报原有条目分组与税务标题，13.5pt、600；随正文等比缩放。"
       }
     },
     "motion": [
@@ -503,6 +515,14 @@
       "description": "“我的”页清除所有业务模块选中并勾选“我的”按钮，进入获准模块取消勾选；拒绝或失效返回账号入口。此片段只预览选中、次级及禁用样式，不运行设备动作。原生设备列表高 120–200px、行高提示 36px，当前设备标“（本机）”；释放其他设备默认否并固定确认目标，释放本机复用退出确认（先保存，重新登录或切换账号须重启软件）。来源：app/mainwindow.cpp、app/accountwidget.cpp、app/styles.qss；没有新增动效或素材。",
       "html": "<div class=\"ds-account-actions\"><button class=\"ds-account-secondary ds-account-current\" type=\"button\" aria-pressed=\"true\">我的</button><button class=\"ds-account-secondary\" type=\"button\" disabled>释放所选设备</button><button class=\"ds-account-secondary\" type=\"button\">退出并释放本机</button></div>",
       "css": ".ds-account-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; background: #FFFFFF; } .ds-account-secondary { padding: 8px 14px; color: #185FAF; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-account-secondary:hover { background: #EFF6FF; } .ds-account-secondary.ds-account-current { color: #185FAF; background: #E8F1FF; border-color: #4C8DD9; } .ds-account-secondary:active { background: #DDEEFF; } .ds-account-secondary:focus-visible { border: 2px solid #4C8DD9; padding: 7px 13px; outline: none; } .ds-account-secondary:disabled { color: #596572; background: #EEF1F5; }"
+    },
+    {
+      "name": "Brief Reading Tools and Body",
+      "kind": "custom",
+      "refersTo": "brief-reading-body",
+      "description": "原生 Windows Qt 财务分析简报阅读层的静态外观示例。仅财务样板已接入：12pt 正文、16.5pt 主章节、13.5pt 子标题、150% 行高，正文控件约 840px 居中；字面查找、上下处循环、阅读区 Ctrl+F／Esc、80%–200% 缩放／重置、章节锚点与同一 identity+HTML 保位由 app/readingview.cpp 实现。只保存字号偏好，导出链路不变；智能算税与文库待首批试读后接入。示例不包含客户数据，不执行查找或 Qt 行为。现有默认／1.25／1.5 功能测试各 10 PASS，不等于视觉通过；历史两轮已用，追加两轮尚未获答复，待用户密度试读。来源：app/readingview.cpp、app/analysisresultwidget.cpp、app/analysisworkspace.cpp、app/styles.qss；HTML/CSS 不是 Qt 验证证据。",
+      "html": "<section class=\"ds-reading\" aria-label=\"分析简报阅读工具示例\"><div class=\"ds-reading-tools\"><div><button class=\"ds-reading-tool\" type=\"button\">财务分析</button><button class=\"ds-reading-tool\" type=\"button\">税务分析</button></div><div><button class=\"ds-reading-tool\" type=\"button\">查找正文</button><button class=\"ds-reading-tool\" type=\"button\" aria-label=\"缩小正文字号\">−</button><button class=\"ds-reading-tool\" type=\"button\" aria-label=\"恢复默认正文字号\">100%</button><button class=\"ds-reading-tool\" type=\"button\" aria-label=\"放大正文字号\">＋</button></div></div><div class=\"ds-reading-find\"><label for=\"ds-reading-query\">查找</label><input id=\"ds-reading-query\" class=\"ds-reading-query\" aria-label=\"查找正文中的文字或金额\"><button class=\"ds-reading-tool\" type=\"button\" disabled>上一处</button><button class=\"ds-reading-tool\" type=\"button\" disabled>下一处</button><button class=\"ds-reading-tool\" type=\"button\">关闭</button><p>输入文字或金额，按 Enter 查找下一处</p></div><article class=\"ds-reading-body\" tabindex=\"0\"><div class=\"ds-reading-document\"><h2>财务分析</h2><h3>经营优势</h3><p>本次分析未列出该类事项</p></div></article></section>",
+      "css": ".ds-reading { color: #24313E; background: #FFFFFF; font-family: \"Microsoft YaHei UI\"; } .ds-reading-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 8px; } .ds-reading-tools > div { display: flex; gap: 4px; } .ds-reading-tool { min-height: 32px; padding: 0 8px; color: #185FAF; background: #FFFFFF; border: 1px solid transparent; border-radius: 4px; font-family: \"Microsoft YaHei UI\"; font-size: 14px; } .ds-reading-tool:hover { background: #EFF6FF; border-color: #8EB6E5; } .ds-reading-tool:focus-visible { background: #EFF6FF; border-color: #185FAF; outline: none; } .ds-reading-tool:active { background: #DCEBFF; } .ds-reading-tool:disabled { color: #596572; background: #F3F5F7; } .ds-reading-find { display: grid; grid-template-columns: max-content minmax(70px, 1fr) repeat(3, max-content); gap: 4px 6px; align-items: center; margin-bottom: 8px; color: #465563; font-size: 14px; } .ds-reading-query { min-width: 70px; padding: 5px 8px; color: #24313E; background: #FFFFFF; border: 1px solid #8B99A8; border-radius: 4px; font-family: \"Microsoft YaHei UI\"; font-size: 14px; } .ds-reading-query:focus-visible { border-color: #185FAF; outline: none; } .ds-reading-find p { grid-column: 2 / -1; margin: 0; } .ds-reading-body { max-width: 840px; min-height: 160px; margin: 0 auto; padding: 4px; color: #24313E; background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 5px; font-size: 12pt; line-height: 1.5; } .ds-reading-body:focus-visible { border-color: #185FAF; outline: none; } .ds-reading-document { padding: 18px; } .ds-reading-document h2 { margin: 26px 0 14px; color: #17212B; font-size: 16.5pt; font-weight: 600; } .ds-reading-document h2:first-child { margin-top: 0; } .ds-reading-document h3 { margin: 20px 0 10px; color: #24313E; font-size: 13.5pt; font-weight: 600; } .ds-reading-document p { margin: 0 0 12px; } .ds-reading-document ::selection { color: #24313E; background: #DCEBFF; }"
     }
   ],
   "narrative": {

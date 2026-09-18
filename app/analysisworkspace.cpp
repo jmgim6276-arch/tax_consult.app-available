@@ -25,6 +25,24 @@
 #include <QDesktopServices>
 #include <QUrl>
 
+namespace {
+// QScrollArea queries the outer layout's height-for-width. Only the visible
+// page may contribute; QStackedLayout also measures hidden upload controls.
+class AnalysisPageLayout : public QVBoxLayout
+{
+public:
+    explicit AnalysisPageLayout(QWidget* parent) : QVBoxLayout(parent) {}
+    QStackedWidget* pages = 0;
+    int heightForWidth(int width) const override
+    {
+        if (!pages || !pages->currentWidget()) return QVBoxLayout::heightForWidth(width);
+        QWidget* page = pages->currentWidget();
+        return page->hasHeightForWidth() ? page->heightForWidth(width) : page->minimumSizeHint().height();
+    }
+    int minimumHeightForWidth(int width) const override { return heightForWidth(width); }
+};
+}
+
 AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition, QWidget* parent)
     : QWidget(parent),
       m_definition(definition),
@@ -53,10 +71,19 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
 {
     setObjectName("analysisWorkspace");
 
-    QVBoxLayout* outerLayout = new QVBoxLayout(this);
+    AnalysisPageLayout* outerLayout = new AnalysisPageLayout(this);
     outerLayout->setContentsMargins(0, 0, 0, 0);
     m_pages = new QStackedWidget(this);
+    outerLayout->pages = m_pages;
     m_pages->setObjectName("analysisPages");
+    // Hidden upload controls must not impose their minimum height on the reader.
+    connect(m_pages, &QStackedWidget::currentChanged, this, [this](int current) {
+        for (int i = 0; i < m_pages->count(); ++i) {
+            const QSizePolicy::Policy policy = i == current ? QSizePolicy::Preferred : QSizePolicy::Ignored;
+            m_pages->widget(i)->setSizePolicy(policy, policy);
+        }
+        m_pages->updateGeometry();
+    });
     outerLayout->addWidget(m_pages);
     m_uploadPage = new QWidget(m_pages);
     m_pages->addWidget(m_uploadPage);

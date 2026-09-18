@@ -1,5 +1,9 @@
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
+#include "readingview.h"
+#include <QLineEdit>
+#include <QScrollBar>
+#include <QToolButton>
 #include "fileslotwidget.h"
 #include <QApplication>
 #include <QComboBox>
@@ -84,6 +88,23 @@ int main(int argc, char** argv)
     workspace.SetAnalysisReady(reviewId, summary);
     if (pages->currentWidget() != result || !generate->isEnabled()) return fail("analysis did not open result page");
     if (!workspace.findChild<QLabel*>("summaryCompany")->text().contains("<")) return fail("company plain text lost");
+    // Reading controls must not request new analysis or alter the export snapshot.
+    workspace.resize(1040, 820);
+    workspace.show();
+    QApplication::processEvents();
+    ReadingView* reader = result->findChild<ReadingView*>();
+    QTextBrowser* body = result->findChild<QTextBrowser*>("analysisSummaryBrowser");
+    const QString plain = body->toPlainText();
+    reader->SetZoomPercent(200);
+    reader->findChild<QToolButton*>("readingFind")->click();
+    reader->findChild<QLineEdit*>("readingQuery")->setText(QStringLiteral("税务"));
+    body->verticalScrollBar()->setValue(body->verticalScrollBar()->maximum());
+    const int readingPosition = body->verticalScrollBar()->value();
+    result->findChild<QPushButton*>("secondaryButton")->click();
+    analyze->click();
+    if (reviews != 1 || pages->currentWidget() != result || body->toPlainText() != plain
+            || body->verticalScrollBar()->value() != readingPosition)
+        return fail("reading operations or return invalidated the completed analysis");
     const quint64 stableReview = reviewId;
     workspace.findChild<QComboBox*>("financialHtmlThemeCombo")->setCurrentIndex(0);
     if (reviews != 1 || !workspace.SelectedParameters().IsComplete() || pages->currentWidget() != result)

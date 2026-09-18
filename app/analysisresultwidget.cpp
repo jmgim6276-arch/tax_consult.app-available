@@ -1,4 +1,5 @@
 #include "analysisresultwidget.h"
+#include "readingview.h"
 
 #include <QComboBox>
 #include <QFrame>
@@ -31,7 +32,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
 {
     setObjectName("analysisResultPage");
     QVBoxLayout* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(48, 32, 48, 28);
+    layout->setContentsMargins(32, 24, 32, 24);
     layout->setSpacing(12);
     QHBoxLayout* heading = new QHBoxLayout;
     QLabel* title = new QLabel(QStringLiteral("分析简报"), this);
@@ -56,10 +57,10 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_summary = new QTextBrowser(this);
     m_summary->setObjectName("analysisSummaryBrowser");
     m_summary->setAccessibleName(QStringLiteral("财务与税务分析简报"));
-    m_summary->setOpenLinks(false);
-    m_summary->setOpenExternalLinks(false);
-    m_summary->setMinimumHeight(200);
-    layout->addWidget(m_summary, 1);
+    m_reading = new ReadingView(m_summary, this);
+    m_reading->AddSection(QStringLiteral("财务分析"), QStringLiteral("financial"));
+    m_reading->AddSection(QStringLiteral("税务分析"), QStringLiteral("tax"));
+    layout->addWidget(m_reading, 1);
 
     QFrame* exportPanel = new QFrame(this);
     exportPanel->setObjectName("reportExportPanel");
@@ -118,18 +119,17 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
 {
     m_company->setText(summary.company + QStringLiteral("  ·  ") + summary.period);
     m_context->setText(summary.context);
-    QString html = QStringLiteral("<h2>财务分析</h2>")
+    QString html = QStringLiteral("<h2><a name=\"financial\"></a>财务分析</h2>")
             + List(QStringLiteral("经营优势"), summary.financialAdvantages)
             + List(QStringLiteral("需关注的问题"), summary.financialRisks)
             + List(QStringLiteral("应对建议"), summary.financialActions)
             + Paragraph(summary.financialConclusion)
-            + QStringLiteral("<h2>税务分析 · %1 分</h2>").arg(summary.taxScore)
+            + QStringLiteral("<h2><a name=\"tax\"></a>税务分析 · %1 分</h2>").arg(summary.taxScore)
             + QStringLiteral("<h3>%1</h3>").arg(summary.taxTitle.toHtmlEscaped())
             + Paragraph(summary.taxConclusion)
             + List(QStringLiteral("表现较好的方面"), summary.taxAdvantages)
             + List(QStringLiteral("需关注的方面"), summary.taxRisks);
-    m_summary->setHtml(html);
-    m_summary->moveCursor(QTextCursor::Start);
+    m_reading->SetHtml(html, summary.analysisId);
     SetBusy(false);
     SetExportStatus(QStringLiteral("选择需要的报告与格式，生成完成后自动打开。"), false);
 }
