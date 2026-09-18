@@ -8,6 +8,7 @@ class QLabel;
 class QComboBox;
 class QPushButton;
 class QTextBrowser;
+class ReadingView;
 
 class AnalysisResultWidget : public QWidget
 {
@@ -30,6 +31,7 @@ private:
     QLabel* m_company;
     QLabel* m_context;
     QTextBrowser* m_summary;
+    ReadingView* m_reading;
     QComboBox* m_reportType;
     QComboBox* m_format;
     QWidget* m_appearancePanel;

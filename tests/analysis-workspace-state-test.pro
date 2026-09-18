@@ -1,4 +1,5 @@
 QT += core gui widgets
+include(../app/reading.pri)
 
 TEMPLATE = app
 TARGET = analysis-workspace-state-test

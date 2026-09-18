@@ -86,6 +86,19 @@ typography:
     fontFamily: "Microsoft YaHei UI"
     fontSize: "14px"
     fontWeight: 400
+  reading-body:
+    fontFamily: "Microsoft YaHei UI"
+    fontSize: "12pt"
+    fontWeight: 400
+    lineHeight: 1.5
+  reading-chapter:
+    fontFamily: "Microsoft YaHei UI"
+    fontSize: "16.5pt"
+    fontWeight: 600
+  reading-subsection:
+    fontFamily: "Microsoft YaHei UI"
+    fontSize: "13.5pt"
+    fontWeight: 600
 rounded:
   text-link: "4px"
   compact-control: "5px"
@@ -234,6 +247,18 @@ components:
     textColor: "{colors.text-strong}"
     rounded: "{rounded.control}"
     padding: "14px 18px"
+  brief-reading-body:
+    backgroundColor: "{colors.surface}"
+    textColor: "#24313E"
+    typography: "{typography.reading-body}"
+    rounded: "{rounded.compact-control}"
+    padding: "4px"
+  reading-tool:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary-blue}"
+    rounded: "{rounded.text-link}"
+    padding: "0 8px"
+    height: "32px"
 ---
 
 # Design System: 财税分析工具 UI 壳
@@ -318,6 +343,8 @@ components:
 - **Supporting / Caption**（400，`supporting` / `caption`）：13px 输入提示与次级按钮；12px 状态细节和侧栏说明。
 - **Catalog Card / Field Group Title**（600，`catalog-card-title` / `field-group-title`）：16px 分类卡片标题与 14px 业务字段组标题；卡片项目数沿用 12px 辅助层级，卡片标题和字段标签允许换行。智能算税页面标题复用 30px 页面层级。
 
+- **Brief Reading**（`reading-body` / `reading-chapter` / `reading-subsection`）：简报使用 12pt 正文、16.5pt 主章节与 13.5pt 子标题，沿用 Microsoft YaHei UI。正文块行高为 150%；正文、标题字号及段落上下间距共同随阅读缩放变化。此层级目前只接入财务分析简报，阅读密度待用户试读。
+
 **The Functional Name Rule.** 正式品牌未确定前，“财税分析工具”始终按功能性标题处理，不将其扩张为品牌标识或营销口号。
 
 ## Layout
@@ -333,6 +360,8 @@ components:
 资料工作区内边距为左右 32px、上 28px、下 24px，主布局间距 16px。标题、说明、带明确标签的搜索行及计数依次排列，下方由可拖动的横向分隔器组织分类树与资料列表；分类树宽度限制为 165–310px，初始分配 215px，分隔柄宽 14px，两区均不可折叠。资料名称列占剩余宽度，格式／状态列固定 72px；列表最小高 220px，行高提示 38px。树与列表分别原生滚动，说明及动作位于列表下方。说明允许多行并获得所需最小高度；无预览时不保留缩略图占位。
 
 账号页外边距为左右 48px、上 36px、下 32px，纵向间距 20px。标题、说明和状态先行，下面的表单／会话内容左对齐且最大宽度 660px；表单内边距为左右 20px、上下 24px，字段间距 16px。已登录时改为账号摘要、设备列表和次级动作，列表高限制为 120–200px、设备项高提示 36px。账号页沿用原生可伸缩 `QScrollArea`；当前手机号版已有 1120×720 与 1360×860 的真实 Qt 截图，视觉复核仍待完成；不新增移动端断点。
+
+分析简报以正文作为主要纵向滚动区，阅读工具和底部导出区独立排列。正文控件在宽工作区以约 840px 为限居中，窄区随可用宽度伸展；这不是文本视口宽度，内部仍包含 4px 控件内边距与 18px 文档边距。工具总宽度不足时换为两行；查找行另占一行，阅读区最小高 160px。外层布局仅由当前页参与尺寸计算，隐藏上传页的最小尺寸和按宽度计算的高度不再把简报撑出外层滚动。1120×720、1360×860 的功能几何检查已通过，实际视觉与阅读密度尚待复核。
 
 **The Direct Path Rule.** 文件分析首屏服务“选模块—填本轮参数—补文件—看校验—生成报告”，不得在这条路径中插入企业选择、摘要指标或报告结果预览。智能算税使用“选分类—选本类场景—填参数—测算—查看及保存结果”，不要求无关的文件上传。
 
@@ -408,13 +437,23 @@ components:
 
 ### Report Appearance
 
-财务报表分析完成后进入“分析简报”：顶部为标题、企业／期间、本轮参数和次级“返回文件”；白底简报区独立滚动，底部浅蓝灰导出区固定可见。正文沿用原版摘要、现有中文层级、细边框和轻圆角。
+财务报表分析完成后进入“分析简报”：顶部为标题、企业／期间、本轮参数和次级“返回文件”；白底简报区独立滚动，底部浅蓝灰导出区固定可见。正文内容沿用原版摘要，保持细边框和轻圆角；新增阅读排版与工具见下方 Brief Reading。
 
 “报告类型”和“文件格式”并排，下方只显示当前财务／税务、HTML／PPTX 组合的主题。四类偏好独立保存；原版 PPT 配置启用后提供商业、暗黑、红色、绿色、白色五套模板及“彩色（混合）”，按页循环原配色。下拉框保留蓝色焦点与灰色线形 [SVG 箭头](app/icons/report-select-chevron.svg)，无新增栅格资产。
 
 “生成并打开”为唯一蓝色主动作，交给默认浏览器或演示程序；成功后显示次级“再次打开报告”，同一简报可继续导出。生成中显示“正在生成…”，锁定选择与动作；状态说明持续可见，页面不增加文件夹操作。
 
-关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)，见[界面约定](.impeccable/surfaces/app-analysisresultwidget-cpp.md)及[完成复核](.impeccable/review/analysis-result-20260911/finish-verdict.md)。本节约束桌面界面；输出报告的布局、图形和配色按[原版恢复计划](docs/original-report-restoration-plan.md)处理。
+关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)，见[界面约定](.impeccable/surfaces/app-analysisresultwidget-cpp.md)及[2026-09-11 导出流程历史复核](.impeccable/review/analysis-result-20260911/finish-verdict.md)。本节约束桌面界面；输出报告的布局、图形和配色按[原版恢复计划](docs/original-report-restoration-plan.md)处理。
+
+### Brief Reading
+
+- **Scope:** 财务报表分析的“分析简报”新增阅读层，保留原有财务与税务章节、评分、条目、空项说明和原文转义。智能算税与文库本轮未接入；后续按[已确认方案](docs/in-app-reading-plan-20260918.md)在首批试读后推进。
+- **Typography and rhythm:** 字号使用 `reading-body`、`reading-chapter`、`reading-subsection`。段后 12px；主章节前后 26px／14px，子标题前后 20px／10px，首块取消顶部间距。150% 行高与逐段排版作用于显示文档；白底、深色正文和原有蓝色交互保留，不新增动画、阴影或栅格素材。
+- **Navigation and find:** “财务分析 / 税务分析”以原生次级工具按钮跳转内部锚点并把焦点和键盘光标移至对应章节。“查找正文”或阅读区内 Ctrl+F 打开带可见标签的查找行；普通文本查找，不执行正则。Enter／Shift+Enter 和“下一处／上一处”定位并循环，无匹配与循环均有说明。只对当前匹配项使用临时浅黄高亮，选中复制仍保留原文。Esc 关闭并清空查找，将焦点还给正文；阅读区外不拦截 Ctrl+F。
+- **Zoom and continuity:** 按 10% 步进缩放至 80%–200%，百分比按钮恢复 100%，边界处禁用对应缩放按钮。缩放保存段落附近的位置；同一非空分析标识且 HTML 完全相同时不重建正文，保留阅读位置和当前查找。标识或内容变化重置位置、查找与高亮。只将字号偏好保存到本机，不持久化正文、公司标识或查询词。
+- **Controls and export:** 阅读工具采用 14px 字号、4px 圆角、最小高 32px 的次级控件，保留悬停、按下、焦点与禁用反馈。导出区继续使用既有报告类型、格式、主题及“生成并打开”主动作；显示排版、搜索高亮和字号偏好不回写业务结果或导出渲染器。
+
+当前实现与功能验证见[首批阅读记录](docs/brief-reading-20260918.md)及[结果页表面约定](.impeccable/surfaces/app-analysisresultwidget-cpp.md)。默认及 1.25／1.5 缩放配置的 QtTest 各为 10 PASS（含初始化／清理）；这是功能、内容与几何证据，不是新视觉通过。结果页历史两轮自动视觉复核已用完，追加两轮已询问但未获答复；本轮未捕图、未运行 web detector，尚待视觉授权与用户阅读密度试用。Windows Qt 的原生排版不能由 sidecar HTML 预览验证。
 
 ### Smart Tax
 

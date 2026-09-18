@@ -1,4 +1,5 @@
 QT += core gui widgets
+include(../app/reading.pri)
 TEMPLATE = app
 TARGET = analysis-result-flow-test
 CONFIG += console c++11

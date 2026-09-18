@@ -503,8 +503,45 @@ QWidget#analysisResultPage QComboBox::down-arrow {
     width: 12px;
     height: 8px;
 }
+QWidget#readingView QToolButton[readingControl="true"] {
+    background: #FFFFFF;
+    color: #185FAF;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 0 8px;
+    font-size: 14px;
+}
+QWidget#readingView QToolButton[readingControl="true"]:hover {
+    background: #EFF6FF;
+    border-color: #8EB6E5;
+}
+QWidget#readingView QToolButton[readingControl="true"]:focus {
+    background: #EFF6FF;
+    border-color: #185FAF;
+}
+QWidget#readingView QToolButton[readingControl="true"]:pressed {
+    background: #DCEBFF;
+}
+QWidget#readingView QToolButton[readingControl="true"]:disabled {
+    color: #596572;
+    background: #F3F5F7;
+}
+QLineEdit#readingQuery {
+    color: #24313E;
+    background: #FFFFFF;
+    border: 1px solid #8B99A8;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 14px;
+    selection-background-color: #DCEBFF;
+    selection-color: #24313E;
+}
+QLineEdit#readingQuery:focus { border-color: #185FAF; }
+QWidget#readingFindRow QLabel { color: #465563; font-size: 14px; }
+QTextBrowser#analysisSummaryBrowser:focus { border-color: #185FAF; }
+
 QLabel#summaryCompany { color: #24313E; font-size: 16px; font-weight: 600; }
-QTextBrowser#analysisSummaryBrowser { background: #FFFFFF; color: #1F2933; border: 1px solid #D6DCE3; border-radius: 5px; padding: 14px; font-size: 14px; selection-background-color: #DCEBFF; }
+QTextBrowser#analysisSummaryBrowser { background: #FFFFFF; color: #24313E; border: 1px solid #D6DCE3; border-radius: 5px; padding: 4px; font-size: 16px; selection-background-color: #DCEBFF; selection-color: #24313E; }
 QFrame#reportExportPanel { background: #F5F8FC; border: 1px solid #D6DCE3; border-radius: 8px; }
 /* Account entry inherits the desktop operating palette (Issue #10). */
 QWidget#accountWorkspace { background: #FFFFFF; }
