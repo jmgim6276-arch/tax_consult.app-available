@@ -1,0 +1,2426 @@
+{
+  "schema_version": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/17",
+  "inventory_baseline": "10794584cee493d64bc030a2935a922e7ce326b8",
+  "implementation_baseline": "1202683fa60ae9810a74e0ae6df0ff67929e532b",
+  "inspection_date": "2026-09-20",
+  "start_row": 1,
+  "count": 37,
+  "decoder": "Pillow 12.3.0",
+  "method": "全部帧在内存中解码并累计时长；静态整图及每段动画六个时间样本的画面/OCR/顺序核对；另查旧按钮源码及当前场景注册。不是原程序点击运行验收。",
+  "private_evidence": "原文件与抽帧/OCR仅保存在私有资料区；使用文件哈希、零基帧号及时间可重新定位，不提交图片或全文 OCR。",
+  "old_runtime_status": "not-run",
+  "approved_rule_count": 0,
+  "newly_restored_function_count": 0,
+  "source_files": [
+    {
+      "path": "岁月财税专家算税代码/qczdlg.cpp",
+      "sha256": "2632e8149dd60d229c2c27d604def0855cf359bfa9b6afaebfc19efde30178b7"
+    },
+    {
+      "path": "岁月财税专家算税代码/qgqdlg.cpp",
+      "sha256": "cbe9047fb08c3f09d3b5c98dbcb229c10c20315542b57feedc7bf57862306626"
+    },
+    {
+      "path": "岁月财税专家算税代码/qgqfhzrjsdlg.cpp",
+      "sha256": "d76005dca8a04b496b204bbc673a4e9fbac58bafbac7a5706cf23be52b73f2e6"
+    },
+    {
+      "path": "岁月财税专家算税代码/qgqsjdlg.cpp",
+      "sha256": "43583c22dde042609b3b634b221991a1e6520fc279eea69194331ae89730aed3"
+    },
+    {
+      "path": "岁月财税专家算税代码/qgthdlg.cpp",
+      "sha256": "c34d347c1fbcb3bb4c6e0bf537ce080a0fdd8c685967d47446f0d0c7cd938e6b"
+    },
+    {
+      "path": "岁月财税专家算税代码/qgthvsgsdlg.cpp",
+      "sha256": "70e7ed33dea105bf98492f4a6c3ea34126bd3f8ef8ae3e2d74ab0626310fa9ed"
+    },
+    {
+      "path": "岁月财税专家算税代码/qjjfdlg.cpp",
+      "sha256": "2bc8cf9d15e0cd9143f7546f4a7f5e777bcbde5d69ad3904b5aef6ace942d6d6"
+    },
+    {
+      "path": "岁月财税专家算税代码/qjklxdlg.cpp",
+      "sha256": "92d72db86b9836c1e6b1443cfe8f7dbf5cc2e323900d4428c13642a61e580bcd"
+    },
+    {
+      "path": "岁月财税专家算税代码/qjzdlg.cpp",
+      "sha256": "caec6e927c89f91a34d758a5e1f859b936a04d576dc8babc492a93de179eb7c8"
+    },
+    {
+      "path": "岁月财税专家算税代码/qkgsdlg.cpp",
+      "sha256": "118c4f9baa183aefbaf771354ab82713a2bc29b2edda882f0d7031cc0e9c18ab"
+    },
+    {
+      "path": "岁月财税专家算税代码/qlzbcjdlg.cpp",
+      "sha256": "9bd99c1578a58898bc79e4d1967c7ba7de391ae159658839bc17b2a872a15d4d"
+    },
+    {
+      "path": "岁月财税专家算税代码/qyljdlg.cpp",
+      "sha256": "da1145439ff0b0708e6f31a22a7a78b4a220db0e1e0dc35681d1192489a6bbdb"
+    },
+    {
+      "path": "岁月财税专家算税代码/qzxdlg.cpp",
+      "sha256": "54fd1da6141306117041bed2e13cb586f73118c7b122d4e2bc770b5220d2ada8"
+    },
+    {
+      "path": "岁月财税专家算税代码/qzxnewdlg.cpp",
+      "sha256": "51ab3ea3dbd2f1d490dd7d971607746c4ad0f96afbed24eb3f455cfb286e9615"
+    }
+  ],
+  "missing_sources": [
+    "qdhdlg.cpp",
+    "qdhdlg.h",
+    "qgqzrjsdlg.cpp",
+    "qgqsmxdlg.cpp",
+    "qgrjkggsdlg.cpp",
+    "widget.cpp"
+  ],
+  "items": [
+    {
+      "row": 1,
+      "evidence_id": "P0-A001",
+      "sha256": "b975e15ded5d60ab33dea7d4af07ee656173ccab061a7c2d1367e2bbe8bb8e95",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 572,
+      "height": 540,
+      "frame_count": 150,
+      "duration_ms": 4500,
+      "timeline_sha256": "bd02d14fd318bb64aa3695a91d04bf2c86b395a0506aefd91168b6d4a6264b4d",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "0ccb36864fd98f9356cdf224f7db3bc51445148f88cfae2e226d104a9ba57f7b"
+        },
+        {
+          "frame": 30,
+          "start_ms": 900,
+          "duration_ms": 30,
+          "pixel_sha256": "4eb84b50789807d5b654afbbf501a364d10bb01f0cbed7c9c3356a2f29bb9216"
+        },
+        {
+          "frame": 60,
+          "start_ms": 1800,
+          "duration_ms": 30,
+          "pixel_sha256": "2ef879b46ef3a4f8ec525227fa64bb4aae2e0ad63091e0ebda9b360adb192774"
+        },
+        {
+          "frame": 89,
+          "start_ms": 2670,
+          "duration_ms": 30,
+          "pixel_sha256": "1f6e99a379bd38219ba50f2121d2525b57b56233834c7849f7f3281f36a32c71"
+        },
+        {
+          "frame": 119,
+          "start_ms": 3570,
+          "duration_ms": 30,
+          "pixel_sha256": "348aedf3db07f667f942733878df10792660aa54faf6a71b41b679201157777e"
+        },
+        {
+          "frame": 149,
+          "start_ms": 4470,
+          "duration_ms": 30,
+          "pixel_sha256": "62b15e413582afe479772121ab885886bdcb665d3246a780f17bb8aef41a1e0a"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "0yzg",
+      "category": "business-help",
+      "purpose": "零价股权转让的情形说明",
+      "observed_sequence": [
+        "空白开始",
+        "特定身份关系、政策调整、章程文件说明逐项出现",
+        "未实缴股权、置换、捐赠、亏损情形补齐"
+      ],
+      "current_scenarios": [
+        "equity-income"
+      ],
+      "current_coverage": "股权分红与转让测算已注册；未接入本图的七项说明与上下文链接。",
+      "legacy_source_references": [
+        "qgqdlg.cpp:1452-1455"
+      ],
+      "legacy_entry": "零元转股按钮调用 StartMovie(edh_0yzg)；QDHDlg 与枚举到文件映射缺失。",
+      "semantic_group": "equity-zero-transfer",
+      "disposition": "P5/P7：核准后改写为可检索的股权转让帮助。",
+      "rule_review": "R01"
+    },
+    {
+      "row": 2,
+      "evidence_id": "P0-A002",
+      "sha256": "98b19cf9708a8a357f0b56b4e5954bb7692e99c8cbf848a75792b0e18672b4b7",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 855,
+      "height": 558,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "59587c6ef0a2c39d9f5f725d8c6ac89801b5ed4a6c8a3e3703e7f76a24317be1",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "c9c35401f9f1776d5dce1245a6b22b2ca3a011b5695c63bf4a3166ca5d4d7d3c"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "1ryxgs",
+      "category": "business-help",
+      "purpose": "一人有限责任公司的定义、税种、优势和限制",
+      "observed_sequence": [
+        "静态整图：定义",
+        "增值税与所得税表、分红税说明",
+        "四项优势和四项问题"
+      ],
+      "current_scenarios": [
+        "business-entity"
+      ],
+      "current_coverage": "创业经营主体类型报告已嵌入同哈希 PNG；正文仍为图片，当前规则适用性与可检索重排未验收。",
+      "legacy_source_references": [
+        "qkgsdlg.cpp:59-69",
+        "qkgsdlg.cpp:1034-1037"
+      ],
+      "legacy_entry": "初始化资源路径；单股东分支向报告追加对应说明图。",
+      "semantic_group": "business-entity-cards",
+      "disposition": "P5/P7：复用已有入口，核准后重排为可搜索文字，不重复恢复图片。",
+      "rule_review": "R02"
+    },
+    {
+      "row": 3,
+      "evidence_id": "P0-A003",
+      "sha256": "d3ea961c51154201e1fc7a16881af7f590ca6d58af886ad62b9903f537a6f053",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 656,
+      "height": 583,
+      "frame_count": 256,
+      "duration_ms": 7680,
+      "timeline_sha256": "90bff83bf315df95994078b31b274b1bfc0f4493f1321c206a9df3ca0b232d2d",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "2f203d3babdfe19799cafc02932cb501ae7bf8a7b73569274491d593dfb56135"
+        },
+        {
+          "frame": 51,
+          "start_ms": 1530,
+          "duration_ms": 30,
+          "pixel_sha256": "c6c608392bf0a5b2f029e2d3e925b07d5461f043bf48c6e41c743484f2dbff74"
+        },
+        {
+          "frame": 102,
+          "start_ms": 3060,
+          "duration_ms": 30,
+          "pixel_sha256": "daaa19d40d6fa3df7eff67be2c1ffb7c92e135e18fe0a188a3d7a336a862cb27"
+        },
+        {
+          "frame": 153,
+          "start_ms": 4590,
+          "duration_ms": 30,
+          "pixel_sha256": "84d0ad53d4732c515b83e8dbdcb6ca45492135b9e86e6eb1660cd697ab8acbc2"
+        },
+        {
+          "frame": 204,
+          "start_ms": 6120,
+          "duration_ms": 30,
+          "pixel_sha256": "479126b2aeb657b3c786eb271be2b338aea361ba48a578f6cfe786fc16e81ffd"
+        },
+        {
+          "frame": 255,
+          "start_ms": 7650,
+          "duration_ms": 30,
+          "pixel_sha256": "39cb32a370c69927d0bd681a2819c5d94fbb18b73bc21ec07e18033207c5c5bf"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bcjmgs",
+      "category": "business-help",
+      "purpose": "离职补偿金免税区间、超额计税和示例说明",
+      "observed_sequence": [
+        "空白开始",
+        "免税区间及上下界出现",
+        "超出部分计税说明",
+        "示例和税率表",
+        "计算式与多次领取说明"
+      ],
+      "current_scenarios": [
+        "severance"
+      ],
+      "current_coverage": "离职补偿金测算已注册；该分步说明未接入。",
+      "legacy_source_references": [
+        "qlzbcjdlg.cpp:926-929"
+      ],
+      "legacy_entry": "补偿金免个税按钮调用 StartMovie(edh_bcj_mgs)，缺通用播放映射。",
+      "semantic_group": "severance-help",
+      "disposition": "P5/P7：先核准图内矛盾和适用口径，再作为补偿金上下文帮助。",
+      "rule_review": "R03"
+    },
+    {
+      "row": 4,
+      "evidence_id": "P0-A004",
+      "sha256": "cb8f7feca50989e717d68cce8058456dacf6a71a08e2a76d691e83e887da42cf",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 249,
+      "height": 185,
+      "frame_count": 60,
+      "duration_ms": 1800,
+      "timeline_sha256": "e39757a8a7bc5372be634fc6bc843d69dae3a3317b658bd013da0e5215ed1c8a",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "689e7c883eb008fcc67bf10fdb0363b069db3c521058dbfd2933123e310827b1"
+        },
+        {
+          "frame": 12,
+          "start_ms": 360,
+          "duration_ms": 30,
+          "pixel_sha256": "e6bf4b2cc2252d7043c7294442b9234cfcb20c8d047c1737fb59db95bc20c2de"
+        },
+        {
+          "frame": 24,
+          "start_ms": 720,
+          "duration_ms": 30,
+          "pixel_sha256": "baf12890e2bcf1baa362633014c242b7dcc4bf86ea812072af5271f6b73b1e0d"
+        },
+        {
+          "frame": 35,
+          "start_ms": 1050,
+          "duration_ms": 30,
+          "pixel_sha256": "1ed1ae834fa339901e7e62d6f1d0e3738bb54efa6935a499aea8f1d25a92e25b"
+        },
+        {
+          "frame": 47,
+          "start_ms": 1410,
+          "duration_ms": 30,
+          "pixel_sha256": "a5bac019dd4131b80f7554b86a710167933422a71fa33e893b7030cfb4efbf5d"
+        },
+        {
+          "frame": 59,
+          "start_ms": 1770,
+          "duration_ms": 30,
+          "pixel_sha256": "0761ca60ff59a0632613d9d2c75cd870fd3a15790ae055c7334449748d17ea0d"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bfbblue",
+      "category": "visual-only",
+      "purpose": "净利率环形扫色动画",
+      "observed_sequence": [
+        "灰色圆环",
+        "彩色弧线增长且标签逐字出现",
+        "弧线回退至灰环，未展示业务百分比"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "财务结果已有快照指标；这段固定动画不提供计算或实际数据。",
+      "legacy_source_references": [],
+      "legacy_entry": "素材中可见标签；未找到旧顶层界面绑定源码，未验证运行入口。",
+      "semantic_group": "financial-ratio-animation",
+      "disposition": "排除旧装饰；保留指标语义到 #21 内容清单，真实数值使用现有分析结果。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 5,
+      "evidence_id": "P0-A005",
+      "sha256": "9819a946f82bf816fec56fc5d60dabbfbcd83ac41a4bd80aa9f3452b3bea176d",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 249,
+      "height": 185,
+      "frame_count": 60,
+      "duration_ms": 1800,
+      "timeline_sha256": "35c61146e39a0708027cfc3ecae8f53aed3cda72c845b6be247ab72392451afd",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "127dda78347a2d332750b56cda99dcf67def83532630ef054b5e836d03dc21ad"
+        },
+        {
+          "frame": 12,
+          "start_ms": 360,
+          "duration_ms": 30,
+          "pixel_sha256": "73dca4f02524dc946f82a8a1a82d069d7439e8af864fcd165a130e62fdfefc8c"
+        },
+        {
+          "frame": 24,
+          "start_ms": 720,
+          "duration_ms": 30,
+          "pixel_sha256": "eb5f85b6d37a4f9ce713ee889a763bb0c5325d21f6896c28d8ba924cf0e98772"
+        },
+        {
+          "frame": 35,
+          "start_ms": 1050,
+          "duration_ms": 30,
+          "pixel_sha256": "d4440683933079db33a49f42d2d8805ec8f07e0c43033638cf44451fe0d5dd98"
+        },
+        {
+          "frame": 47,
+          "start_ms": 1410,
+          "duration_ms": 30,
+          "pixel_sha256": "469f893d9ae2e83d2a00fb957143b24449bff3cc235dc3c615bfbae53b295f98"
+        },
+        {
+          "frame": 59,
+          "start_ms": 1770,
+          "duration_ms": 30,
+          "pixel_sha256": "f3e4f0b8ec4bc7f232714f531767a64c518440aebfca013359bf0ead516cea1c"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bfbgreen",
+      "category": "visual-only",
+      "purpose": "利润率环形扫色动画",
+      "observed_sequence": [
+        "灰色圆环",
+        "彩色弧线增长且标签逐字出现",
+        "弧线回退至灰环，未展示业务百分比"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "财务结果已有快照指标；这段固定动画不提供计算或实际数据。",
+      "legacy_source_references": [],
+      "legacy_entry": "素材中可见标签；未找到旧顶层界面绑定源码，未验证运行入口。",
+      "semantic_group": "financial-ratio-animation",
+      "disposition": "排除旧装饰；保留指标语义到 #21 内容清单，真实数值使用现有分析结果。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 6,
+      "evidence_id": "P0-A006",
+      "sha256": "34d8037fc7caf84175927b83ee0e6f1d91936acff2c2bb970346f0ca0e96907f",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 249,
+      "height": 185,
+      "frame_count": 60,
+      "duration_ms": 1800,
+      "timeline_sha256": "5fd6dc57e32b662d3ea84f7be78382a57b57741da6ed5d51ff951bb51a250d6e",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "9954f4eddb210244c910fa46be16e8e1b3340230daad6ec56cc41c67c7168998"
+        },
+        {
+          "frame": 12,
+          "start_ms": 360,
+          "duration_ms": 30,
+          "pixel_sha256": "06bbf5d889d787b536e4707df184610bf96d63e53af05cac1c257bf06f50b78f"
+        },
+        {
+          "frame": 24,
+          "start_ms": 720,
+          "duration_ms": 30,
+          "pixel_sha256": "d3fe96ba5ccee4ba5a1ac5dcd6db5be5bf7bf77a56d0eda572b210efbc3f9c51"
+        },
+        {
+          "frame": 35,
+          "start_ms": 1050,
+          "duration_ms": 30,
+          "pixel_sha256": "b7d7b448355c48c884292e1176a74a4a983733a624767f1763c34a4198205286"
+        },
+        {
+          "frame": 47,
+          "start_ms": 1410,
+          "duration_ms": 30,
+          "pixel_sha256": "4b914399642b8d3f21383ae9255d0da9afb84b4f8b00b3bf96169bd2f8269bc1"
+        },
+        {
+          "frame": 59,
+          "start_ms": 1770,
+          "duration_ms": 30,
+          "pixel_sha256": "2893c4adfe401e76ebc10e9b93ab15d1ffa3129f6f817bf8f2319de5d582c24c"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bfbyellow",
+      "category": "visual-only",
+      "purpose": "毛利率环形扫色动画",
+      "observed_sequence": [
+        "灰色圆环",
+        "彩色弧线增长且标签逐字出现",
+        "弧线回退至灰环，未展示业务百分比"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "财务结果已有快照指标；这段固定动画不提供计算或实际数据。",
+      "legacy_source_references": [],
+      "legacy_entry": "素材中可见标签；未找到旧顶层界面绑定源码，未验证运行入口。",
+      "semantic_group": "financial-ratio-animation",
+      "disposition": "排除旧装饰；保留指标语义到 #21 内容清单，真实数值使用现有分析结果。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 7,
+      "evidence_id": "P0-A007",
+      "sha256": "7a3b29d03cfc31bc6fb0d5cc9bd064f3b5e45eb618fa24498bfaa41999e2faae",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 1070,
+      "height": 422,
+      "frame_count": 119,
+      "duration_ms": 3570,
+      "timeline_sha256": "ecd57e4b4bbabdfb0214276848b1b4668b810e97d59d62a4129952bf74d16b4e",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "510f08df60153c395049cba28ac1598c0afa759daba2d57dac67bba45153aef3"
+        },
+        {
+          "frame": 24,
+          "start_ms": 720,
+          "duration_ms": 30,
+          "pixel_sha256": "6db3f707fbee7eb232274a45ba9973b7fcb18abe9154895c6fc3fa3d3923a0a0"
+        },
+        {
+          "frame": 47,
+          "start_ms": 1410,
+          "duration_ms": 30,
+          "pixel_sha256": "f1219f41547604882a802bda397467d8f56246a003d7f75d02c6b0254b24a826"
+        },
+        {
+          "frame": 71,
+          "start_ms": 2130,
+          "duration_ms": 30,
+          "pixel_sha256": "c9c43c1c3e9eb81e3d4407806500d08e7b09c6a2c99ac48678e1052401fa862c"
+        },
+        {
+          "frame": 94,
+          "start_ms": 2820,
+          "duration_ms": 30,
+          "pixel_sha256": "f620ae98bb8b3d60c552d0831bf0aedecb9da6ffab3bc3257601fbb04beb02d2"
+        },
+        {
+          "frame": 118,
+          "start_ms": 3540,
+          "duration_ms": 30,
+          "pixel_sha256": "6ecfa202b0a560cfd25977b4a2c3514c707fdddba3f6d274aeecde3f647bb6b9"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bfgzzjsb",
+      "category": "business-help",
+      "purpose": "只缴社保不发工资的两类情形说明",
+      "observed_sequence": [
+        "左侧真实劳动关系说明出现",
+        "劳动报酬条款及处罚段落",
+        "右侧无真实劳动关系说明",
+        "参保与处罚说明补齐"
+      ],
+      "current_scenarios": [
+        "retirement-age",
+        "pension",
+        "annual-planning"
+      ],
+      "current_coverage": "养老金及工资场景已注册，未接入此双栏法律说明。",
+      "legacy_source_references": [
+        "qyljdlg.cpp:1106-1109"
+      ],
+      "legacy_entry": "不发工资只交社保按钮调用 StartMovie(edh_bfgz_zjsb)，缺播放映射。",
+      "semantic_group": "social-fund-help",
+      "disposition": "P5/P7：核对劳动关系和参保规则后提供情形帮助。",
+      "rule_review": "R04"
+    },
+    {
+      "row": 8,
+      "evidence_id": "P0-A008",
+      "sha256": "4c878f004b378f0f2a6b290ff20f86d2772aaab2bd40051662772614042412ec",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 530,
+      "height": 517,
+      "frame_count": 49,
+      "duration_ms": 1470,
+      "timeline_sha256": "d16393cc51a06e709bd2fd114e8b38d3136238e9cf75c3d5b058929b481d1f46",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "eb3cb4e1be2829de00a10c80853932b54c3fe0e8a80dc687aaeb5c698db65a5a"
+        },
+        {
+          "frame": 10,
+          "start_ms": 300,
+          "duration_ms": 30,
+          "pixel_sha256": "8d207e2e73a665b11bb9efd2b2b5a453c36e1f0565df4935a725f4a778edbe05"
+        },
+        {
+          "frame": 19,
+          "start_ms": 570,
+          "duration_ms": 30,
+          "pixel_sha256": "1988758ae798c24c30050d0e558b33102895c75adca1314d43a747419ce41f28"
+        },
+        {
+          "frame": 29,
+          "start_ms": 870,
+          "duration_ms": 30,
+          "pixel_sha256": "f284c0b1a9b81181a391bfeaead51b1f1eb22168961e921b274158530be5d5ec"
+        },
+        {
+          "frame": 38,
+          "start_ms": 1140,
+          "duration_ms": 30,
+          "pixel_sha256": "de4fff1165ed9c802e4c1c7302309ba110434b92c4b416b286054bcb88f22c52"
+        },
+        {
+          "frame": 48,
+          "start_ms": 1440,
+          "duration_ms": 30,
+          "pixel_sha256": "e395bcc2cddbf6625b10404415d2873c9440384ea4b0669398b3e6e40238feb7"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bnjz",
+      "category": "business-help",
+      "purpose": "减资限制的法律行业条件及经营影响",
+      "observed_sequence": [
+        "空白开始",
+        "法律法规及行业限制板块",
+        "企业自身状况板块",
+        "经济纠纷、最低规模、经营影响补齐"
+      ],
+      "current_scenarios": [
+        "capital-reduction"
+      ],
+      "current_coverage": "逐股东减资测算已注册；不能减资的背景说明未接入。",
+      "legacy_source_references": [
+        "qjzdlg.cpp:1541-1544"
+      ],
+      "legacy_entry": "不能减资按钮调用 StartMovie(edh_jz_bnjz)，缺播放映射。",
+      "semantic_group": "capital-reduction-help",
+      "disposition": "P5/P7：作为减资前的适用条件帮助候选，不能直接用图片限制计算。",
+      "rule_review": "R05"
+    },
+    {
+      "row": 9,
+      "evidence_id": "P0-A009",
+      "sha256": "ee71796f1a696b8882838e328faebde418b6df515e59593cc84f4c02a2021401",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 702,
+      "height": 452,
+      "frame_count": 44,
+      "duration_ms": 1320,
+      "timeline_sha256": "537e87036440d109deb0571697370c5ec5a3c6656c1ea4fc30a3f175d79590a1",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "fdf508868ce7a734e035337f47f1076114a4602f9c18607ac7ca9830520cc907"
+        },
+        {
+          "frame": 9,
+          "start_ms": 270,
+          "duration_ms": 30,
+          "pixel_sha256": "c128cb77f4935794db9d88a29e8d35c8d0b97ee0a024b1bc61e71bd8118e47ce"
+        },
+        {
+          "frame": 17,
+          "start_ms": 510,
+          "duration_ms": 30,
+          "pixel_sha256": "25437c4d0f2984e76a956b9171e679fdc3682b94fa89b0bf45543929e858640f"
+        },
+        {
+          "frame": 26,
+          "start_ms": 780,
+          "duration_ms": 30,
+          "pixel_sha256": "fc4077df1f98cf8f1dc8966732d042e7c1298cdccad8051a1085092e4a82fc07"
+        },
+        {
+          "frame": 34,
+          "start_ms": 1020,
+          "duration_ms": 30,
+          "pixel_sha256": "5a4bedeacb9e87af9a50a35e20119c46e05d792e78a1b2265283bf18febe95a8"
+        },
+        {
+          "frame": 43,
+          "start_ms": 1290,
+          "duration_ms": 30,
+          "pixel_sha256": "3e518d8be49f45a734f6f345afd60f136449453fe4a8b8eadf7ac1ce33be8bb9"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bnzcgth",
+      "category": "business-help",
+      "purpose": "个体工商户行业限制候选列表",
+      "observed_sequence": [
+        "空白开始",
+        "行业名称逐项加入",
+        "红蓝两色行业词云铺满"
+      ],
+      "current_scenarios": [
+        "individual-books",
+        "individual-company",
+        "business-entity"
+      ],
+      "current_coverage": "已有个体户与企业主体场景；该行业词云未变成有来源的可查询限制清单。",
+      "legacy_source_references": [
+        "qgthdlg.cpp:1602-1605"
+      ],
+      "legacy_entry": "不能注册个体户按钮调用 StartMovie(edh_gth_bnzchy)，缺播放映射。",
+      "semantic_group": "individual-registration-help",
+      "disposition": "P5/P7：逐行业核准后转为可检索列表；不从颜色推导禁止程度。",
+      "rule_review": "R06"
+    },
+    {
+      "row": 10,
+      "evidence_id": "P0-A010",
+      "sha256": "0dac3d70e9089e9e43c763502b9993244b2df909c239d42e60bfc6516a4a3c93",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 519,
+      "height": 599,
+      "frame_count": 195,
+      "duration_ms": 5850,
+      "timeline_sha256": "239e0870edab88c0e0a370247b1ec0db2d8b4ce0526872de4c97f8e173e31bd8",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "111babaa5a219313c9262c81ba6ee96772b69e0b99beded227f0731f9b97c0c2"
+        },
+        {
+          "frame": 39,
+          "start_ms": 1170,
+          "duration_ms": 30,
+          "pixel_sha256": "812e3b0c0d292a1e37be459ab24f650a7ada67fc1008594f35325695b8598708"
+        },
+        {
+          "frame": 78,
+          "start_ms": 2340,
+          "duration_ms": 30,
+          "pixel_sha256": "1be726ec68f30a634493c9aeac8c070bee362088013039be1a25033510310b0c"
+        },
+        {
+          "frame": 116,
+          "start_ms": 3480,
+          "duration_ms": 30,
+          "pixel_sha256": "cb0d6cea228c05c6b1990491130a470e6e759bb6855d4ae825c2f2eeb362069c"
+        },
+        {
+          "frame": 155,
+          "start_ms": 4650,
+          "duration_ms": 30,
+          "pixel_sha256": "35d0a3cbd385af014472c60987f929fee97711fc55791d41760494b6f4e07096"
+        },
+        {
+          "frame": 194,
+          "start_ms": 5820,
+          "duration_ms": 30,
+          "pixel_sha256": "5414570716b5a4e8a054c2a3723c9b4320bf0df586074a8c83c74b2619517471"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bnzcgthdr",
+      "category": "business-help",
+      "purpose": "个体工商户登记人员资格限制候选说明",
+      "observed_sequence": [
+        "空白开始",
+        "行为能力与刑罚状态条目",
+        "破产责任及债务条目",
+        "公职人员和其他限制条目"
+      ],
+      "current_scenarios": [
+        "individual-books",
+        "individual-company",
+        "business-entity"
+      ],
+      "current_coverage": "对应主体选择与个体户场景存在；未实现此资格条件帮助。",
+      "legacy_source_references": [
+        "qgthdlg.cpp:1607-1610"
+      ],
+      "legacy_entry": "不能注册的人按钮调用 StartMovie(edh_gth_bnzcdr)，缺播放映射。",
+      "semantic_group": "individual-registration-help",
+      "disposition": "P5/P7：核准人员资格适用范围后重排；不作为自动拒绝登记规则。",
+      "rule_review": "R06"
+    },
+    {
+      "row": 11,
+      "evidence_id": "P0-A011",
+      "sha256": "026b4aac75b3da15af99daeb61f3f61d4e2d019f1bcf3c0d81441f0ec0036024",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 929,
+      "height": 257,
+      "frame_count": 106,
+      "duration_ms": 3180,
+      "timeline_sha256": "80d0d8375a3b25280c3820ff1ace14d3ae8fd9ac9cf10236b21a2c03eaa17795",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "0658d39d7047f4cbfbc47303e181745235afe74c88388ddb745eec8186cf8450"
+        },
+        {
+          "frame": 21,
+          "start_ms": 630,
+          "duration_ms": 30,
+          "pixel_sha256": "b3eae1cee0d77ccd21f728d564a017edfed5c2e2cf34f36359c418a60f165211"
+        },
+        {
+          "frame": 42,
+          "start_ms": 1260,
+          "duration_ms": 30,
+          "pixel_sha256": "7706f4bcb6f703ba15c7af26401fdd467eb93fc9842f9513f6731351a7d866b6"
+        },
+        {
+          "frame": 63,
+          "start_ms": 1890,
+          "duration_ms": 30,
+          "pixel_sha256": "532c6f88be68fda0aaf255e2fb1e47dd5dc0796fda47db731740770571faac8f"
+        },
+        {
+          "frame": 84,
+          "start_ms": 2520,
+          "duration_ms": 30,
+          "pixel_sha256": "d0acd7852e19596be41768885c70996204cfc6e5bd57b6fff8b78e148da69774"
+        },
+        {
+          "frame": 105,
+          "start_ms": 3150,
+          "duration_ms": 30,
+          "pixel_sha256": "06835636a1a99e2c0b2ffe131c6179aaebb2bd4776d3be264aabc2638ca2b9c9"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bsjhg",
+      "category": "business-help",
+      "purpose": "未实缴出资的责任及后果说明",
+      "observed_sequence": [
+        "空白开始",
+        "股东影响与违约责任",
+        "催缴失权",
+        "行政处罚",
+        "刑事风险"
+      ],
+      "current_scenarios": [
+        "capital-assessment"
+      ],
+      "current_coverage": "出资方式评估已注册；本图五栏说明没有独立帮助入口。",
+      "legacy_source_references": [
+        "qczdlg.cpp:566-569"
+      ],
+      "legacy_entry": "不实缴后果按钮调用 StartMovie(edh_bsjhg)，缺播放映射。",
+      "semantic_group": "capital-contribution-help",
+      "disposition": "P5/P7：核准后关联出资方式帮助，保留不同责任条件。",
+      "rule_review": "R07"
+    },
+    {
+      "row": 12,
+      "evidence_id": "P0-A012",
+      "sha256": "c38c113384ba9034cc4fbc7923f8424b5a2342a9c1353423c45b80300a16b6b6",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 292,
+      "height": 403,
+      "frame_count": 90,
+      "duration_ms": 2700,
+      "timeline_sha256": "6577c5681730fd874946406cf2ce5002342e3ce4eaa0d28f628e92153d87ed72",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "e7a48f3c35b7094621fe9447b51f3c274ba6a3eeb5e8fbf2f00fed8fb94c790f"
+        },
+        {
+          "frame": 18,
+          "start_ms": 540,
+          "duration_ms": 30,
+          "pixel_sha256": "e919f2beaa827c26566fbd1acee2aa7cfb067cc6ca7c2b733302c78d37399795"
+        },
+        {
+          "frame": 36,
+          "start_ms": 1080,
+          "duration_ms": 30,
+          "pixel_sha256": "1b8643140ad5a79a93cb10ce7343ae8ed554a074e4ccb32b65f5160a47c8e111"
+        },
+        {
+          "frame": 53,
+          "start_ms": 1590,
+          "duration_ms": 30,
+          "pixel_sha256": "b5c64926e9a255d7b10c9f991b44186ab2cf14a7a6d619618ff5f25dabc9e298"
+        },
+        {
+          "frame": 71,
+          "start_ms": 2130,
+          "duration_ms": 30,
+          "pixel_sha256": "0bace7e2c90e2eb7f7975761601c0022afffeb23cdbb2799a8af76402945ab12"
+        },
+        {
+          "frame": 89,
+          "start_ms": 2670,
+          "duration_ms": 30,
+          "pixel_sha256": "e7a48f3c35b7094621fe9447b51f3c274ba6a3eeb5e8fbf2f00fed8fb94c790f"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bwload",
+      "category": "visual-only",
+      "purpose": "旧标识与正在加载文字的动画",
+      "observed_sequence": [
+        "灰色底板",
+        "旧标识分层运动并出现加载文字",
+        "标识与文字消失回到底板"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "当前 App 使用自身忙碌反馈；无需恢复此品牌动画。",
+      "legacy_source_references": [],
+      "legacy_entry": "画面证明是加载视觉；原运行入口缺源码证据。",
+      "semantic_group": "legacy-brand-animation",
+      "disposition": "排除旧品牌和装饰，不列作缺失业务功能。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 13,
+      "evidence_id": "P0-A013",
+      "sha256": "b4c6c3a89cc8f610c3eb702a6ad3ed885bfced26440de8364e21c24bbf6300e8",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 113,
+      "height": 99,
+      "frame_count": 95,
+      "duration_ms": 2850,
+      "timeline_sha256": "1229602ac148205479e66767ff12bac612e9de4f2e29e1018e76a8fad4909b3b",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "1fb1ccf8ac1ceb7d4eb7620eea5c8591db9c883b732ceab3d27ed47547426058"
+        },
+        {
+          "frame": 19,
+          "start_ms": 570,
+          "duration_ms": 30,
+          "pixel_sha256": "1fb1ccf8ac1ceb7d4eb7620eea5c8591db9c883b732ceab3d27ed47547426058"
+        },
+        {
+          "frame": 38,
+          "start_ms": 1140,
+          "duration_ms": 30,
+          "pixel_sha256": "a543f035ad0f47c39768794ee2b5d83b611059e98d7c8de14657ce8b4c52b579"
+        },
+        {
+          "frame": 56,
+          "start_ms": 1680,
+          "duration_ms": 30,
+          "pixel_sha256": "78a42417837c9d97b44daa5a93b231cbb62b1d0737bc37efbce9377825f2b6af"
+        },
+        {
+          "frame": 75,
+          "start_ms": 2250,
+          "duration_ms": 30,
+          "pixel_sha256": "d67b11064b291f730ceb30dce65ebf045cf1ef95836d73e3a603ce41372cef38"
+        },
+        {
+          "frame": 94,
+          "start_ms": 2820,
+          "duration_ms": 30,
+          "pixel_sha256": "3fa51b8aabb71d61761501832002259d14b3dafcf939ff33008a4fe1e281cf7d"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bwlogin",
+      "category": "visual-only",
+      "purpose": "旧标识分层运动动画",
+      "observed_sequence": [
+        "旧标识",
+        "图层分离与合拢",
+        "回到旧标识；没有用户名或登录操作画面"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "已有账号流程；此文件不是账号登录功能或教程。",
+      "legacy_source_references": [],
+      "legacy_entry": "仅文件名含 login；无法据此证明原登录页面绑定。",
+      "semantic_group": "legacy-brand-animation",
+      "disposition": "排除旧品牌和装饰；不把文件名当登录行为证据。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 14,
+      "evidence_id": "P0-A014",
+      "sha256": "776d7cc9ea1753b7c05624c2401b7cd68912f61f5c3a2c46a751d103599b1173",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 3089,
+      "height": 1475,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "f25278581e92b8106921cd41a5c091232809cefcd11dcedd750bcb8e09873f3b",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "9babf125e1cde654bc80f01a0aae1f0830b92a6f5004048e81afb3f50aa1ef7e"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bxdh",
+      "category": "document-layout",
+      "purpose": "横向费用报销单完整表",
+      "observed_sequence": [
+        "申请人与部门、申请与核定金额、收款银行账号",
+        "发票张数、项目、事由",
+        "横向四角色审批区"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "当前源码未发现该报销单自动填写/预览/另存入口；已有文库费用报销文章不等于制单功能。",
+      "legacy_source_references": [],
+      "legacy_entry": "已核对为空白版式；无旧调用源码证据，不推定打印拼接顺序或自动填写行为。",
+      "semantic_group": "expense-form",
+      "disposition": "P5/P7：独立重建报销单辅助填写候选；先验证字段、明细跨页、审批区拼接及另存样例。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 15,
+      "evidence_id": "P0-A015",
+      "sha256": "27e5317caa59ff04386374937a138cafbde20333a1e5985cd92651aed0426c9b",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 3103,
+      "height": 1789,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "c36a12f398e645dcd7be8b7714fce3e77877d511ea6d6c0ecac05c54117c6469",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "e6d7a87544b1cb7bfb647bbb4d493e18120e0dda5f3f18439b116d39a3d0f8fe"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bxdhmx",
+      "category": "document-layout",
+      "purpose": "横向费用报销单及明细完整表",
+      "observed_sequence": [
+        "报销与收款信息",
+        "并排两组项目、发票号码、价税合计明细",
+        "本页汇总及四角色审批区"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "当前源码未发现该报销单自动填写/预览/另存入口；已有文库费用报销文章不等于制单功能。",
+      "legacy_source_references": [],
+      "legacy_entry": "已核对为空白版式；无旧调用源码证据，不推定打印拼接顺序或自动填写行为。",
+      "semantic_group": "expense-detail-form",
+      "disposition": "P5/P7：独立重建报销单辅助填写候选；先验证字段、明细跨页、审批区拼接及另存样例。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 16,
+      "evidence_id": "P0-A016",
+      "sha256": "3d484d77660d7797e2a541f390c120806946ee07405932293eb3121921a919aa",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 2030,
+      "height": 1145,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "eaab72cd5ad46a08a018344544665a9aad5f52332be82648f6c7e2cd34d9cf67",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "14fad2ba2c0e920c842d8725aa650f58f0fe9dac6b66ba5b71c4ac4c50a6bc08"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bxdv1",
+      "category": "document-layout",
+      "purpose": "纵向费用报销单的基本信息区",
+      "observed_sequence": [
+        "报销人和部门",
+        "申请与核定金额、收款银行账号",
+        "发票张数、项目、事由；不含审批区"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "当前源码未发现该报销单自动填写/预览/另存入口；已有文库费用报销文章不等于制单功能。",
+      "legacy_source_references": [],
+      "legacy_entry": "已核对为空白版式；无旧调用源码证据，不推定打印拼接顺序或自动填写行为。",
+      "semantic_group": "expense-form",
+      "disposition": "P5/P7：独立重建报销单辅助填写候选；先验证字段、明细跨页、审批区拼接及另存样例。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 17,
+      "evidence_id": "P0-A017",
+      "sha256": "173d31183052567f1b49190a65db9d0029944e9330d087572abb0df7df0eea0b",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 2030,
+      "height": 923,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "1a561687c16c3d43bf80b0e3f64900c9cecc53fd540109c0f238b453cb893641",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "ebfa94130cea27d06223e1d5b0431680af3fae0c8482ef4b1250e871fa525806"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bxdv2",
+      "category": "document-layout",
+      "purpose": "纵向费用报销单的审批区",
+      "observed_sequence": [
+        "领导审批、分管领导",
+        "总经理、财务部；二乘二布局"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "当前源码未发现该报销单自动填写/预览/另存入口；已有文库费用报销文章不等于制单功能。",
+      "legacy_source_references": [],
+      "legacy_entry": "已核对为空白版式；无旧调用源码证据，不推定打印拼接顺序或自动填写行为。",
+      "semantic_group": "expense-approval",
+      "disposition": "P5/P7：独立重建报销单辅助填写候选；先验证字段、明细跨页、审批区拼接及另存样例。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 18,
+      "evidence_id": "P0-A018",
+      "sha256": "f32a93190830b004d6f165762e67829ddcd51156b88e46b56f4f26e26d205125",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 2030,
+      "height": 569,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "46aac2719e5076a9f095fb8e1dbcec5139340b5d6ae83892252427b4324f1c5f",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "69952ac6a491476dbafedeced75c532a2f1c559756761233eb5db58268de5622"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bxdvmx1",
+      "category": "document-layout",
+      "purpose": "纵向费用报销明细单的表头区",
+      "observed_sequence": [
+        "报销人和部门",
+        "申请与核定金额、收款银行账号",
+        "事由；不含明细行和审批区"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "当前源码未发现该报销单自动填写/预览/另存入口；已有文库费用报销文章不等于制单功能。",
+      "legacy_source_references": [],
+      "legacy_entry": "已核对为空白版式；无旧调用源码证据，不推定打印拼接顺序或自动填写行为。",
+      "semantic_group": "expense-detail-form",
+      "disposition": "P5/P7：独立重建报销单辅助填写候选；先验证字段、明细跨页、审批区拼接及另存样例。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 19,
+      "evidence_id": "P0-A019",
+      "sha256": "9c59b0a923b132234ab2728e313a25739b26195f5f8d31a2e53799a9e4243ac4",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 2030,
+      "height": 1587,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "d06e49611a463a87d9a6e74bfc35d9ba3346bd26b1406d5fa49a2abf5980f1ac",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "6fa6c3b9cc9374ba1199daa91b00d87d0ca30cd19e48711d40cb5b79a8e59694"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bxdvmx2",
+      "category": "document-layout",
+      "purpose": "纵向费用报销明细单的行表区",
+      "observed_sequence": [
+        "报销项目、发票号码、价税合计三列",
+        "空白多行",
+        "本页报销金额汇总"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "当前源码未发现该报销单自动填写/预览/另存入口；已有文库费用报销文章不等于制单功能。",
+      "legacy_source_references": [],
+      "legacy_entry": "已核对为空白版式；无旧调用源码证据，不推定打印拼接顺序或自动填写行为。",
+      "semantic_group": "expense-detail-form",
+      "disposition": "P5/P7：独立重建报销单辅助填写候选；先验证字段、明细跨页、审批区拼接及另存样例。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 20,
+      "evidence_id": "P0-A020",
+      "sha256": "b1ff5ba1c11f3d4b03923f925b7ccaa16e20768fe9234cc8795fe16c25b07a0d",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 2030,
+      "height": 802,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "430067ad012a2399c673348032a3482c8cff5a4b57a90983cdf3b1cf4498eea4",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "ff4431860721b5a1c2e6689975346fe88ebf9d536ba83af2c59c84b89ceb06c6"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "bxdvmx3",
+      "category": "document-layout",
+      "purpose": "纵向费用报销明细单的审批区",
+      "observed_sequence": [
+        "领导审批、分管领导",
+        "总经理、财务部；二乘二布局"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "当前源码未发现该报销单自动填写/预览/另存入口；已有文库费用报销文章不等于制单功能。",
+      "legacy_source_references": [],
+      "legacy_entry": "已核对为空白版式；无旧调用源码证据，不推定打印拼接顺序或自动填写行为。",
+      "semantic_group": "expense-approval",
+      "disposition": "P5/P7：独立重建报销单辅助填写候选；先验证字段、明细跨页、审批区拼接及另存样例。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 21,
+      "evidence_id": "P0-A021",
+      "sha256": "9315712209bd09fd541b465c34211628b1cc95a074294322406cdd1c00bd18c1",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 1091,
+      "height": 197,
+      "frame_count": 153,
+      "duration_ms": 4590,
+      "timeline_sha256": "0a4c9fe977e31ba4992bbfbf29fbac50cd8a80bca2b51ccd91248d1725ebc3e8",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "c80d2f92e1a49954a4e3171459ba9a0aedb9d2e08cd7e140bc23f5da058400c2"
+        },
+        {
+          "frame": 30,
+          "start_ms": 900,
+          "duration_ms": 30,
+          "pixel_sha256": "25bb56140c169b7869d9969cdd84ac0ad6b2bfebc9ddb559279716e841d39c4b"
+        },
+        {
+          "frame": 61,
+          "start_ms": 1830,
+          "duration_ms": 30,
+          "pixel_sha256": "be7762dc1155c427a030627372051a28ed02ea14655c0378e42b715b1470678e"
+        },
+        {
+          "frame": 91,
+          "start_ms": 2730,
+          "duration_ms": 30,
+          "pixel_sha256": "1f24f371d138c38791ac26f9d0e9742da815fe3877a2d8e73ce2f49f75af0513"
+        },
+        {
+          "frame": 122,
+          "start_ms": 3660,
+          "duration_ms": 30,
+          "pixel_sha256": "d34b938af6cf0d1f8d8baa19903da1c75269cb515b46d24b9e650a16a1ec8ee7"
+        },
+        {
+          "frame": 152,
+          "start_ms": 4560,
+          "duration_ms": 30,
+          "pixel_sha256": "882d6fa4334f5d7e67be4ffe9d127a3e8d1eb50b6f75ca0fee01beed516636d2"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "chsx",
+      "category": "business-help",
+      "purpose": "债务清偿顺序的七段流程图",
+      "observed_sequence": [
+        "空白开始",
+        "破产费用和原图称公益债务的板块",
+        "工资、社保、法定补偿金",
+        "税款、普通债权补齐"
+      ],
+      "current_scenarios": [
+        "company-closure"
+      ],
+      "current_coverage": "企业注销清账报告已存在；破产清偿顺序不能由普通注销报告验收推定通过。",
+      "legacy_source_references": [
+        "qzxdlg.cpp:1380-1383",
+        "qzxnewdlg.cpp:737-740"
+      ],
+      "legacy_entry": "两代注销页面调用 StartMovie(edh_zx_zwchsx)，缺播放映射。",
+      "semantic_group": "closure-debt-help",
+      "disposition": "P6/P7：区分破产与注销适用范围，核准后转为可定位说明。",
+      "rule_review": "R08"
+    },
+    {
+      "row": 22,
+      "evidence_id": "P0-A022",
+      "sha256": "d2484fb3fc1870315180359ced120b2d3b3e012c748277fef3036a2026e5292f",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 1015,
+      "height": 185,
+      "frame_count": 50,
+      "duration_ms": 2000,
+      "timeline_sha256": "71a0cb100ecf49de9a68860a7d711e9541d57feae1ffd8baff8bc55154da3ed4",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 40,
+          "pixel_sha256": "c1b66f7392e36b896412b1d8eadb50a45b1e2b49744956af239622f584a945cc"
+        },
+        {
+          "frame": 10,
+          "start_ms": 400,
+          "duration_ms": 40,
+          "pixel_sha256": "6da73780a3755e96063364ead670e0ca1499fc5546873381d9eec793d80d19e2"
+        },
+        {
+          "frame": 20,
+          "start_ms": 800,
+          "duration_ms": 40,
+          "pixel_sha256": "dc9269211e27d08ad68e33db39244318d27981b3378eef0125c757a077924818"
+        },
+        {
+          "frame": 29,
+          "start_ms": 1160,
+          "duration_ms": 40,
+          "pixel_sha256": "b89908a316405b571b972cb77ee0e84c3b20237bc14c4a3adb8a2bd2ac53de35"
+        },
+        {
+          "frame": 39,
+          "start_ms": 1560,
+          "duration_ms": 40,
+          "pixel_sha256": "1dc0a95fb2783c4503939b9e4d289ed4a308a6d616ba88a22d2d2c6271edfeec"
+        },
+        {
+          "frame": 49,
+          "start_ms": 1960,
+          "duration_ms": 40,
+          "pixel_sha256": "a7ccde5ffe697ff0d1301221ba914b9a2c66623a627cc59b18ae5abffdbec18e"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "cwtj",
+      "category": "visual-only",
+      "purpose": "收入、成本、税金、费用四张卡片的波形装饰",
+      "observed_sequence": [
+        "四张卡片与标题已出现",
+        "波形周期变化",
+        "标题保持，无数值、鼠标操作或报表导入步骤"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "财务首页已有最近成功概览和新表单；指标口径及明细由 #21/#22 核对。",
+      "legacy_source_references": [],
+      "legacy_entry": "素材画面不是财务分析操作教程；旧顶层绑定源码未提供。",
+      "semantic_group": "financial-amount-animation",
+      "disposition": "排除波形装饰；将四类指标语义关联 #21，不按演示教程迁移。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 23,
+      "evidence_id": "P0-A023",
+      "sha256": "d992fcdbbb8dcc803ee8badf8e50c4e132e6f157b83ebfeedbe218691ec31d37",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 635,
+      "height": 495,
+      "frame_count": 141,
+      "duration_ms": 4230,
+      "timeline_sha256": "96b12aed716bf590a71851a7ee4d18f1d53fa8527e498f90761a8ff30cbde914",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "c0281c2d33af4e53c30beae31096a9af397d1fb29649fed3a4c7c74d3a7b5dbc"
+        },
+        {
+          "frame": 28,
+          "start_ms": 840,
+          "duration_ms": 30,
+          "pixel_sha256": "9741f3e37e1e47203cbc4b6df37b73ff628a3f0bdf014b2473cd56abd557ad46"
+        },
+        {
+          "frame": 56,
+          "start_ms": 1680,
+          "duration_ms": 30,
+          "pixel_sha256": "84bd689aba78c8c971acdad9bb742ff7dc71078247191e9607815fb992c2a8f6"
+        },
+        {
+          "frame": 84,
+          "start_ms": 2520,
+          "duration_ms": 30,
+          "pixel_sha256": "8788237c1fe9856a6be75539fc63ab840e40d498cc313a958e9e27e58c82274b"
+        },
+        {
+          "frame": 112,
+          "start_ms": 3360,
+          "duration_ms": 30,
+          "pixel_sha256": "21d510f0595661b89705847752c18a2e68eee21de127a7698bc807860046e4d6"
+        },
+        {
+          "frame": 140,
+          "start_ms": 4200,
+          "duration_ms": 30,
+          "pixel_sha256": "196f629bca2335e8b6daca4b26fe3ea4b7a68f845841de8eaf6b35ed0d7716d3"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "cygthorgs",
+      "category": "business-help",
+      "purpose": "创业选择个体户或公司的五类考量",
+      "observed_sequence": [
+        "行业限制",
+        "人数与核定政策",
+        "未来发展",
+        "经营风险及责任形式"
+      ],
+      "current_scenarios": [
+        "individual-company",
+        "business-entity"
+      ],
+      "current_coverage": "主体选择与全年税费比较已注册；本图的综合选型说明未接入。",
+      "legacy_source_references": [
+        "qgthvsgsdlg.cpp:1014-1017"
+      ],
+      "legacy_entry": "创业个体或公司按钮调用 StartMovie(edh_gth_cygthgs)，缺播放映射。",
+      "semantic_group": "business-entity-selection",
+      "disposition": "P5/P7：核准后关联主体比较帮助；不把建议变成无条件注册规则。",
+      "rule_review": "R09"
+    },
+    {
+      "row": 24,
+      "evidence_id": "P0-A024",
+      "sha256": "80bb1b5868062e0c23e4feb2a3ead9ec17e86e2f475d7b9eb08ff126561a70f7",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 855,
+      "height": 665,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "9f63f5a67a1d8ae10191538e35958e8e3b2818473809443566db736381c8dc5e",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "9c275307333c3845bad37a4e15a7b0c7149e1b46769ddf086634864a334f7e73"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "czgth",
+      "category": "business-help",
+      "purpose": "查账征收个体户的定义、税种、优势和限制",
+      "observed_sequence": [
+        "静态整图：定义",
+        "税种及分档表",
+        "四项优势",
+        "经营、行业和责任限制"
+      ],
+      "current_scenarios": [
+        "business-entity",
+        "individual-books"
+      ],
+      "current_coverage": "主体选择报告已嵌入同哈希图，查账测算已注册；搜索文字及规则日期未核准。",
+      "legacy_source_references": [
+        "qkgsdlg.cpp:59-69",
+        "qkgsdlg.cpp:330-335"
+      ],
+      "legacy_entry": "单股东、收入及行业分支向主体选择报告追加说明图。",
+      "semantic_group": "business-entity-cards",
+      "disposition": "P5/P7：复用现有报告和测算，核准后重排文字。",
+      "rule_review": "R02"
+    },
+    {
+      "row": 25,
+      "evidence_id": "P0-A025",
+      "sha256": "367de207eb9d8136de2397810135d5c7481966e3004cf4fe051ddd9fdf2ac930",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 569,
+      "height": 443,
+      "frame_count": 147,
+      "duration_ms": 4410,
+      "timeline_sha256": "bc53be810f16c6303d4b4f3af083c1b37bab9cfe06c221fa29130794ca74525d",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "02f88ebede7fa98b97cb7a548fa148ac12a3b632156ef51f48df0521c1e40ef9"
+        },
+        {
+          "frame": 29,
+          "start_ms": 870,
+          "duration_ms": 30,
+          "pixel_sha256": "50e0ff971037e30c988918660a19f8fc046f10f3e0874c56d544c2d434347e3c"
+        },
+        {
+          "frame": 58,
+          "start_ms": 1740,
+          "duration_ms": 30,
+          "pixel_sha256": "d8aeeea890999157b5051751027dcd5429e19a1badb2a46dc6373ecfa42d74ee"
+        },
+        {
+          "frame": 88,
+          "start_ms": 2640,
+          "duration_ms": 30,
+          "pixel_sha256": "278f310ecf063f6eda083b9f3ab00432a65fd38692ee8493c67af8d54ba11dbe"
+        },
+        {
+          "frame": 117,
+          "start_ms": 3510,
+          "duration_ms": 30,
+          "pixel_sha256": "649af8ab45a881e5bbe7dfddb057eda2a004eeba8ebefef97ccf1880019d3884"
+        },
+        {
+          "frame": 146,
+          "start_ms": 4380,
+          "duration_ms": 30,
+          "pixel_sha256": "4ff6b686db4ddf1c987e91145061381d0fe85a83a94a666c8f92a519a43fa648"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "czzsss",
+      "category": "business-help",
+      "purpose": "查账个体户经营所得计算的分步图",
+      "observed_sequence": [
+        "收入、成本费用与扣除项目",
+        "经营所得计税式",
+        "五档税率表",
+        "优惠范围与截止日期文字"
+      ],
+      "current_scenarios": [
+        "individual-books"
+      ],
+      "current_coverage": "查账征收测算存在；本动画的步骤帮助未接入。",
+      "legacy_source_references": [
+        "qgthdlg.cpp:1564-1566"
+      ],
+      "legacy_entry": "相关按钮当前旧源码调用 ShowTxt(2,9)；没有证据证明这个按钮播放本文件。",
+      "semantic_group": "individual-books-calculation",
+      "disposition": "P5/P7：核准利润/应纳税所得额与扣除口径后制作分步帮助。",
+      "rule_review": "R10"
+    },
+    {
+      "row": 26,
+      "evidence_id": "P0-A026",
+      "sha256": "9101edf8d319faf38cfb23c50e1dabbf8fb9615bdfaff7f09b3c86f0bf1f63dd",
+      "decode": "native",
+      "decoded_format": "GIF",
+      "width": 220,
+      "height": 30,
+      "frame_count": 117,
+      "duration_ms": 3510,
+      "timeline_sha256": "1c77bad766c0d726078437927ac9d3abcfbdd9ab1f40814551ad327967b88fe0",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "49f7cd3ae0cffeab0577ed2dc054b800e2fa7a653b8af7fe5c3006ccd4bcb6ce"
+        },
+        {
+          "frame": 23,
+          "start_ms": 690,
+          "duration_ms": 30,
+          "pixel_sha256": "f447f73fcda297df1c8716ab9969e4c766deba51a8df5d504c33ea225cb57122"
+        },
+        {
+          "frame": 46,
+          "start_ms": 1380,
+          "duration_ms": 30,
+          "pixel_sha256": "9f404d7d69a2cb9f570516ce20a31f4a278608aa4f003ba482b6bacef680ab1e"
+        },
+        {
+          "frame": 70,
+          "start_ms": 2100,
+          "duration_ms": 30,
+          "pixel_sha256": "50c97f0b4465a440fe41667e6fd4ae7af5418310c9d322fb69def57972ae6956"
+        },
+        {
+          "frame": 93,
+          "start_ms": 2790,
+          "duration_ms": 30,
+          "pixel_sha256": "e3d15a306ca5026b0c6feb923fee0e345f3d875910bbd401720ad6ec1db82c42"
+        },
+        {
+          "frame": 116,
+          "start_ms": 3480,
+          "duration_ms": 30,
+          "pixel_sha256": "e3d15a306ca5026b0c6feb923fee0e345f3d875910bbd401720ad6ec1db82c42"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "dccwtj",
+      "category": "visual-only",
+      "purpose": "生成财务状况分析报告按钮的扫光动画",
+      "observed_sequence": [
+        "按钮文案已存在",
+        "白色高光横向扫过",
+        "恢复底色；没有文件生成过程或格式内容"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "结果页已有报告类型、格式选择、生成及打开操作。",
+      "legacy_source_references": [],
+      "legacy_entry": "文案与按钮外观可见；旧顶层点击处理和运行行为未取得证据。",
+      "semantic_group": "report-action-animation",
+      "disposition": "排除旧颜色与扫光；保留生成报告这个动作到现有入口验收。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 27,
+      "evidence_id": "P0-A027",
+      "sha256": "b03ac033c67756bb94397f16fbdb30019b15f5aa24e243a77d4616d46e884f4f",
+      "decode": "native",
+      "decoded_format": "GIF",
+      "width": 220,
+      "height": 30,
+      "frame_count": 117,
+      "duration_ms": 3510,
+      "timeline_sha256": "fc39bb9ac253a6caadcaa6a478d922690b8410acb2c98cb0a337e85ecbffeac1",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "1d6b07fa85bfdceb319927f73655a1464c458428ef16911e7a5c5732098734db"
+        },
+        {
+          "frame": 23,
+          "start_ms": 690,
+          "duration_ms": 30,
+          "pixel_sha256": "be13a5913f921f08fed38c8c15ed64804a7fcc154d6c3f04b3c6ea40ccba18ab"
+        },
+        {
+          "frame": 46,
+          "start_ms": 1380,
+          "duration_ms": 30,
+          "pixel_sha256": "2b95d2318d0c1dc12cd7d58eb5a6afd0c7df5773819bc0f7f6bd871a8117c0ec"
+        },
+        {
+          "frame": 70,
+          "start_ms": 2100,
+          "duration_ms": 30,
+          "pixel_sha256": "f83b7c31a27e703be0e5dcb2fcf2b4a2178e03426934884d5909b107275803ce"
+        },
+        {
+          "frame": 93,
+          "start_ms": 2790,
+          "duration_ms": 30,
+          "pixel_sha256": "96dd261edb00eb2cab69e9b25cf5ac8e588e543ad5307a557cdf437043bf976e"
+        },
+        {
+          "frame": 116,
+          "start_ms": 3480,
+          "duration_ms": 30,
+          "pixel_sha256": "96dd261edb00eb2cab69e9b25cf5ac8e588e543ad5307a557cdf437043bf976e"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "not-applicable",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "dcswtj",
+      "category": "visual-only",
+      "purpose": "生成税务风险评估报告按钮的扫光动画",
+      "observed_sequence": [
+        "按钮文案已存在",
+        "白色高光横向扫过",
+        "恢复底色；没有文件生成过程或格式内容"
+      ],
+      "current_scenarios": [],
+      "current_coverage": "结果页已有报告类型、格式选择、生成及打开操作。",
+      "legacy_source_references": [],
+      "legacy_entry": "文案与按钮外观可见；旧顶层点击处理和运行行为未取得证据。",
+      "semantic_group": "report-action-animation",
+      "disposition": "排除旧颜色与扫光；保留生成报告这个动作到现有入口验收。",
+      "rule_review": "not-applicable"
+    },
+    {
+      "row": 28,
+      "evidence_id": "P0-A028",
+      "sha256": "5e2ee08a319170e6ceaa39fc321349895d181a9d899a8b1f30e07c47a19d58a1",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 889,
+      "height": 212,
+      "frame_count": 262,
+      "duration_ms": 7860,
+      "timeline_sha256": "24de6ddebe3046d38b2716a53b7485d62ea7df00215d6879c1b8cabe360292c0",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "57790ff91fee2a20839ac38dc4d94a8b5e27aa89abc5e25d419f90935afd4713"
+        },
+        {
+          "frame": 52,
+          "start_ms": 1560,
+          "duration_ms": 30,
+          "pixel_sha256": "c0b22c65d268699aa6b3132850c47a30879c5c81b2f0563ac4931285f4814475"
+        },
+        {
+          "frame": 104,
+          "start_ms": 3120,
+          "duration_ms": 30,
+          "pixel_sha256": "c7b1a08362aacc1957803e1eb809b21429d673d7184a19e5cdc010a144220de9"
+        },
+        {
+          "frame": 157,
+          "start_ms": 4710,
+          "duration_ms": 30,
+          "pixel_sha256": "00d044304571beadba98383a35ff88125e7a5c0036b981eb403dfd3f000c19dc"
+        },
+        {
+          "frame": 209,
+          "start_ms": 6270,
+          "duration_ms": 30,
+          "pixel_sha256": "84754f87f0255622f9cb870b6fc4fb2a541283052d8aaec918fa705b4463a870"
+        },
+        {
+          "frame": 261,
+          "start_ms": 7830,
+          "duration_ms": 30,
+          "pixel_sha256": "2827d1849778b2e43a4e875423f22c62c7572b8cdae057d22ebfbbd218cfd69d"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "dejjf",
+      "category": "business-help",
+      "purpose": "大额居间费的多主体资金与股权关系示意",
+      "observed_sequence": [
+        "工程款支付",
+        "管理公司与运营公司分红关系",
+        "另一公司投资",
+        "居间人或代理人出资",
+        "股比及实际控制关系补齐"
+      ],
+      "current_scenarios": [
+        "intermediary"
+      ],
+      "current_coverage": "居间费六种领取方式比较存在；不覆盖图中的多主体结构设计或合法性判断。",
+      "legacy_source_references": [
+        "qjjfdlg.cpp:2128-2131"
+      ],
+      "legacy_entry": "大额居间费按钮调用 StartMovie(edh_jjf_cde)，缺播放映射。",
+      "semantic_group": "intermediary-structure",
+      "disposition": "P5/P7：仅列待核准说明候选；不得自动输出图片中的筹划方案。",
+      "rule_review": "R11"
+    },
+    {
+      "row": 29,
+      "evidence_id": "P0-A029",
+      "sha256": "564338203e68c2de7bc1beb0ac873c0e41c1e0c5e58b25de748d3b9a0bac8a9e",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 691,
+      "height": 502,
+      "frame_count": 74,
+      "duration_ms": 2220,
+      "timeline_sha256": "caba6bb761d79455cca22d3daa8d6b50f83e91f0fe8d148372e40b4a8b4f6d25",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "213f526489b4320214ed52bffc7e6a7f778faf44a440d3a24c5f9e1795b7ae58"
+        },
+        {
+          "frame": 15,
+          "start_ms": 450,
+          "duration_ms": 30,
+          "pixel_sha256": "1925bdad9ea1d735d5cc19f72d947b970f535630c1e13c0aa1d61c4cc7e919ab"
+        },
+        {
+          "frame": 29,
+          "start_ms": 870,
+          "duration_ms": 30,
+          "pixel_sha256": "b1b7ee4f300b7337a7f5d00076455496741ae9f756106f7e946b176936cfdf02"
+        },
+        {
+          "frame": 44,
+          "start_ms": 1320,
+          "duration_ms": 30,
+          "pixel_sha256": "3492250fb79cb10163053a548d5e08d30c9aa23ba3c0c8f2204b88a59f673c29"
+        },
+        {
+          "frame": 58,
+          "start_ms": 1740,
+          "duration_ms": 30,
+          "pixel_sha256": "c02a41c4efbb6cce9bcfb291599a9ef34e2cc2dc4acfa5cb296efed9fd45188d"
+        },
+        {
+          "frame": 73,
+          "start_ms": 2190,
+          "duration_ms": 30,
+          "pixel_sha256": "ae5dbe8ff9bc8049f29c8cb89633c405f4e97e904e7ded932eaa02fa955bc427"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "fhzysx",
+      "category": "business-help",
+      "purpose": "分红条件、程序、公积金和责任的十二项说明",
+      "observed_sequence": [
+        "条件、比例、程序、时间",
+        "不分红、权利转让、违法情形与责任",
+        "利润顺序、公积金及转增限制"
+      ],
+      "current_scenarios": [
+        "equity-income",
+        "dividend"
+      ],
+      "current_coverage": "分红测算已注册；十二项治理说明没有对应帮助入口。",
+      "legacy_source_references": [
+        "qgqdlg.cpp:1462-1465"
+      ],
+      "legacy_entry": "分红注意事项按钮调用 StartMovie(edh_gq_fhzysx)，缺播放映射。",
+      "semantic_group": "dividend-governance",
+      "disposition": "P5/P7：逐条核准适用主体与时点后建立分红帮助章节。",
+      "rule_review": "R12"
+    },
+    {
+      "row": 30,
+      "evidence_id": "P0-A030",
+      "sha256": "c764fb39cdc33000f2030945783364bab638ba9ac5629fb37959c5efc4a9230e",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 551,
+      "height": 305,
+      "frame_count": 135,
+      "duration_ms": 4050,
+      "timeline_sha256": "bbc8279eab4dbb79d39cb052b88525c8b5393d523cbf98bfcb09803f31fc23f1",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "4ef96023924ea2d3293eb4538a70bc7db91805260dfece6fee725d8bc6540c13"
+        },
+        {
+          "frame": 27,
+          "start_ms": 810,
+          "duration_ms": 30,
+          "pixel_sha256": "666607e8a8c53b0114b853ddb5c1037e89dea6300078b9285bfb4a5a9067a56d"
+        },
+        {
+          "frame": 54,
+          "start_ms": 1620,
+          "duration_ms": 30,
+          "pixel_sha256": "69711b905ddf9f123fcfb3808e069eff862474cb058330ffff24052b2ae06b2b"
+        },
+        {
+          "frame": 80,
+          "start_ms": 2400,
+          "duration_ms": 30,
+          "pixel_sha256": "e2ca373f807be31bd1c28e7aa07cf2399e740924f387dde148232349f9591eee"
+        },
+        {
+          "frame": 107,
+          "start_ms": 3210,
+          "duration_ms": 30,
+          "pixel_sha256": "56b8a429b9bfec9cd8091a62a2d2f1691aeb850c27cbad5d05d4816b8daab0b2"
+        },
+        {
+          "frame": 134,
+          "start_ms": 4020,
+          "duration_ms": 30,
+          "pixel_sha256": "7b20b32e3cd765f07cda962dd7b2129ddda3290fa66bc146fab751bc343b81e3"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "gjjqzjn",
+      "category": "business-help",
+      "purpose": "公积金登记、账户、缴存与处理方式说明",
+      "observed_sequence": [
+        "登记及账户设立",
+        "缴存义务",
+        "未登记或未设户说明",
+        "逾期不缴、少缴说明"
+      ],
+      "current_scenarios": [
+        "retirement-age",
+        "pension",
+        "annual-planning"
+      ],
+      "current_coverage": "养老和工资中的相关参数存在；本说明未接入。",
+      "legacy_source_references": [
+        "qyljdlg.cpp:1077-1080"
+      ],
+      "legacy_entry": "公积金强制缴纳按钮调用 StartMovie(edh_gjj_qzjn)，缺播放映射。",
+      "semantic_group": "social-fund-help",
+      "disposition": "P5/P7：核准账户、单位义务与处理条件后关联参数帮助。",
+      "rule_review": "R13"
+    },
+    {
+      "row": 31,
+      "evidence_id": "P0-A031",
+      "sha256": "d2e0971710495f2b23233d57708d3ca9080b18215cbf0789dd0b8f61d4a0a56f",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 554,
+      "height": 242,
+      "frame_count": 100,
+      "duration_ms": 3000,
+      "timeline_sha256": "93a3685e380299a97694eea9bb2a1cf6f57cb69fa49afc147232da3f96042ea2",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "e93422cc9d916371952f7d8d38e972cc4d59e40dc9a713c219610cbccb1efc92"
+        },
+        {
+          "frame": 20,
+          "start_ms": 600,
+          "duration_ms": 30,
+          "pixel_sha256": "23e206e7fd5f4d86cdedc15d256ad29b84889fc113c55822f57f083a53927ebc"
+        },
+        {
+          "frame": 40,
+          "start_ms": 1200,
+          "duration_ms": 30,
+          "pixel_sha256": "90c8a36430c523a5ba3ce3dee9b14e119cdbb2801c0cab9bb7674b55388423ec"
+        },
+        {
+          "frame": 59,
+          "start_ms": 1770,
+          "duration_ms": 30,
+          "pixel_sha256": "aaa3e316aaad59de578e70e90c8a080800f758a672fa9027b16f5a48d7d47b59"
+        },
+        {
+          "frame": 79,
+          "start_ms": 2370,
+          "duration_ms": 30,
+          "pixel_sha256": "8e661ead684c50c656012ba270074d93d052989ee7021eca7a32e841905af11c"
+        },
+        {
+          "frame": 99,
+          "start_ms": 2970,
+          "duration_ms": 30,
+          "pixel_sha256": "3ac0bcc08e58af55907b5cbcaddd483b2e66eed2b79d5c05b9512f7f57141887"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "gqfhjs",
+      "category": "business-help",
+      "purpose": "混合持股取得分红的主体关系与税目说明",
+      "observed_sequence": [
+        "底部被投资公司",
+        "公司、个人、合伙、个人独资四类中间主体",
+        "上层投资人",
+        "箭头及税率、先分后税等标签"
+      ],
+      "current_scenarios": [
+        "equity-income",
+        "dividend"
+      ],
+      "current_coverage": "分红测算存在；本动画及末帧工具提示没有恢复为可定位帮助。",
+      "legacy_source_references": [
+        "qgqdlg.cpp:1407-1409",
+        "qgqfhzrjsdlg.cpp:93-145",
+        "qgqfhzrjsdlg.cpp:148-158",
+        "qgqfhzrjsdlg.cpp:185-204"
+      ],
+      "legacy_entry": "按钮调用专用窗口；StartMovie 直接加载 seps/gqfhjs；末帧停止并显示标签，重播隐藏标签，关闭释放播放器。缺 .ui/TlsQMovie，未运行旧窗口。",
+      "semantic_group": "mixed-ownership-diagrams",
+      "disposition": "P5/P7：保留分层解释和重播的必要语义，核准后重建文字/示意帮助；与转让图不能合并为同一结论。",
+      "rule_review": "R14"
+    },
+    {
+      "row": 32,
+      "evidence_id": "P0-A032",
+      "sha256": "c34aee1af00e9937ccf94d9b768a1d221c66b10c8912a9b3c19768a1678477c8",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 328,
+      "height": 409,
+      "frame_count": 311,
+      "duration_ms": 9330,
+      "timeline_sha256": "fe96314f5774a839236f49817cd662f9f64be7fd643152b14e7ec5cdb56bdd76",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "b4e191f948d1194738338c589755d9749c4917bcd34fd9908d2490e05b9fcc9e"
+        },
+        {
+          "frame": 62,
+          "start_ms": 1860,
+          "duration_ms": 30,
+          "pixel_sha256": "6caeb2204548921d4222a585fe4b316aeeedc1a6d2e9d4bebd615a910ea52417"
+        },
+        {
+          "frame": 124,
+          "start_ms": 3720,
+          "duration_ms": 30,
+          "pixel_sha256": "3ac5f93eaf98424a9f688fd3fd0973abd7fbd67f6c0f8ac4f68c507045ae53f6"
+        },
+        {
+          "frame": 186,
+          "start_ms": 5580,
+          "duration_ms": 30,
+          "pixel_sha256": "314297f5115ae1d01fb09032e89f03d439e595746ae1c2cb2fa55fe01ec35967"
+        },
+        {
+          "frame": 248,
+          "start_ms": 7440,
+          "duration_ms": 30,
+          "pixel_sha256": "33283102ab82d252ac849eebf97fb8a716055d200b1f7f45b30103dc5d821aa5"
+        },
+        {
+          "frame": 310,
+          "start_ms": 9300,
+          "duration_ms": 30,
+          "pixel_sha256": "983e1a39631eed9d91a669915014b7dac627cff34c8ad08d4f8e914e703957f6"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "gqgg",
+      "category": "business-help",
+      "purpose": "直接持股与经中间公司持股的出资对照",
+      "observed_sequence": [
+        "个人直接持有目标公司",
+        "直接出资示例",
+        "切换到两层持股结构",
+        "中间公司关系及出资示例"
+      ],
+      "current_scenarios": [
+        "equity-structure"
+      ],
+      "current_coverage": "现有股权报告只验过一层结构；此图不能证明多层测算已接入。",
+      "legacy_source_references": [
+        "qgqsjdlg.cpp:702-705"
+      ],
+      "legacy_entry": "股权杠杆按钮调用 StartMovie(edh_gq_gg)，缺播放映射。",
+      "semantic_group": "equity-control-help",
+      "disposition": "P6/P7：仅作为两层结构的对标候选；复杂结构需独立证据与规则核准。",
+      "rule_review": "R15"
+    },
+    {
+      "row": 33,
+      "evidence_id": "P0-A033",
+      "sha256": "91bb6f62d730a35b60912e9678bc9f8a7248fd31da7fc7e164d2db87ebf81478",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 625,
+      "height": 799,
+      "frame_count": 121,
+      "duration_ms": 3630,
+      "timeline_sha256": "b2533a706677a61eff77b7e0c49c5e33d4ccb2506a5e0521cff717298b010c7f",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "af320529c422f80e15773904aec5954a24b2b880ca7bf48b3fa912896fab5520"
+        },
+        {
+          "frame": 24,
+          "start_ms": 720,
+          "duration_ms": 30,
+          "pixel_sha256": "fa79cef91c4926b6b61e063cafe08ce7c6bafdfac6f77f06a0231942da9af899"
+        },
+        {
+          "frame": 48,
+          "start_ms": 1440,
+          "duration_ms": 30,
+          "pixel_sha256": "e7a3970ff419c57a40260fe000202baa126465f1ee21e4622b8bd42253e44b56"
+        },
+        {
+          "frame": 72,
+          "start_ms": 2160,
+          "duration_ms": 30,
+          "pixel_sha256": "9765e4bf686b2beac6d0e5e3726a3dfffafc96218f9a9349b12df061caf13d2b"
+        },
+        {
+          "frame": 96,
+          "start_ms": 2880,
+          "duration_ms": 30,
+          "pixel_sha256": "d660fb8f222a4d275e5d1d6201a981cfa084791924765fd6dcd8d43e0d497ee7"
+        },
+        {
+          "frame": 120,
+          "start_ms": 3600,
+          "duration_ms": 30,
+          "pixel_sha256": "ceefb2b6aeaff16342741fbb5b8e33185f1832c2d6b0a33c545fc20917e69e36"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "gqsjywt",
+      "category": "business-help",
+      "purpose": "六种股权结构问题的定义与说明",
+      "observed_sequence": [
+        "均分型",
+        "吃独食型与博弈型",
+        "绑架型",
+        "散沙型",
+        "争议型"
+      ],
+      "current_scenarios": [
+        "equity-structure"
+      ],
+      "current_coverage": "现有股权报告含结构问题分析；尚未逐段比较本图的六类正文与当前各分支。",
+      "legacy_source_references": [
+        "qgqsjdlg.cpp:707-709"
+      ],
+      "legacy_entry": "旧按钮名 5wt 与枚举 5lwt，但实际画面有六类；缺播放映射，不按名称少算一类。",
+      "semantic_group": "equity-structure-problems",
+      "disposition": "P6/P7：六类逐项对照后关联报告帮助，保持一层结构边界。",
+      "rule_review": "R16"
+    },
+    {
+      "row": 34,
+      "evidence_id": "P0-A034",
+      "sha256": "dfa590a175d6a56914d82f463d5c9791c6803d9d07eddcb95e011244b2f1cf1c",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 703,
+      "height": 572,
+      "frame_count": 95,
+      "duration_ms": 2850,
+      "timeline_sha256": "4821dfcbd8fded0cd32c734ed6049853b8def7ae474a95b564a0dfd7fcad0672",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "34b307a9a470c3d4e047bc3f8ad7c12fd83b7e4a5e6989380f534c384fce7f67"
+        },
+        {
+          "frame": 19,
+          "start_ms": 570,
+          "duration_ms": 30,
+          "pixel_sha256": "92d24183378cc8fd0b5d39b52ceb6179b1c9ac64c85b2f6c2e43068c7027a135"
+        },
+        {
+          "frame": 38,
+          "start_ms": 1140,
+          "duration_ms": 30,
+          "pixel_sha256": "5e662132b2d5dff744c23bafa0614056dbc8462756c909b16a08583722f4d8b7"
+        },
+        {
+          "frame": 56,
+          "start_ms": 1680,
+          "duration_ms": 30,
+          "pixel_sha256": "a9493a4d82845e38e4820efdedb396dce56782ee8c4c0b45d5b27bbc9d3628c4"
+        },
+        {
+          "frame": 75,
+          "start_ms": 2250,
+          "duration_ms": 30,
+          "pixel_sha256": "c9a0d4e0476762f3fef7eb586589ff35e1104e22eda74fd616779bdbdbc55902"
+        },
+        {
+          "frame": 94,
+          "start_ms": 2820,
+          "duration_ms": 30,
+          "pixel_sha256": "ad9851bca2b68ce96db567114b016a4f61f6a212855e67f0142bad6719114eb0"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "gqsmx",
+      "category": "business-help",
+      "purpose": "不同持股比例与权利关系的九条示意线",
+      "observed_sequence": [
+        "坐标轴",
+        "条形长度及数字逐步变化",
+        "九个比例和权利标签",
+        "上市公司相关条目标注"
+      ],
+      "current_scenarios": [
+        "equity-structure"
+      ],
+      "current_coverage": "现有股权报告包含控制权说明；九条线与上市/非上市适用范围未逐项验收。",
+      "legacy_source_references": [
+        "qgqsjdlg.cpp:697-700"
+      ],
+      "legacy_entry": "股权比例按钮调用专用 GQSMX 窗口；专用实现缺失。",
+      "semantic_group": "equity-control-help",
+      "disposition": "P6/P7：逐条核准后用于比例字段帮助；动画中间帧不是规则边界。",
+      "rule_review": "R16"
+    },
+    {
+      "row": 35,
+      "evidence_id": "P0-A035",
+      "sha256": "c59a19cbf4c20b911c7992aae23b7f8b1681da4f423536c9cbaaa7de7100ab49",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 554,
+      "height": 242,
+      "frame_count": 126,
+      "duration_ms": 3780,
+      "timeline_sha256": "b5f8d8c211de42c9eaadb108787041abad3ee52a9cc06ad27d60ae1b844356f2",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "e93422cc9d916371952f7d8d38e972cc4d59e40dc9a713c219610cbccb1efc92"
+        },
+        {
+          "frame": 25,
+          "start_ms": 750,
+          "duration_ms": 30,
+          "pixel_sha256": "bab7267ded7ea1dfc214bd20d2404075f9c47e3941f6dd489be520c8dcfd1555"
+        },
+        {
+          "frame": 50,
+          "start_ms": 1500,
+          "duration_ms": 30,
+          "pixel_sha256": "b1041fc946beb3216ee69d35bfced362fec56ef7ed951e29ad169d3547ff2674"
+        },
+        {
+          "frame": 75,
+          "start_ms": 2250,
+          "duration_ms": 30,
+          "pixel_sha256": "1838875ea95a01c1669f87491f6006257d6f5ae7924e8ba6ff3a97e2f4026e31"
+        },
+        {
+          "frame": 100,
+          "start_ms": 3000,
+          "duration_ms": 30,
+          "pixel_sha256": "d19ce124fc3ec7b38947e7acbdcabf10549136070119dc6972924c30ff123907"
+        },
+        {
+          "frame": 125,
+          "start_ms": 3750,
+          "duration_ms": 30,
+          "pixel_sha256": "c67574dfa46bbb32fe7acfe36f63851de834a6a97cebd16bc7b5a16f1365b0f8"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "gqzrjs",
+      "category": "business-help",
+      "purpose": "混合持股转让时的主体关系与税目说明",
+      "observed_sequence": [
+        "底部被投资公司",
+        "四类中间主体及上层投资人",
+        "转让箭头",
+        "税率、不可转让等标签"
+      ],
+      "current_scenarios": [
+        "equity-income"
+      ],
+      "current_coverage": "股权转让测算存在；该多主体解释图与适用条件尚未接入。",
+      "legacy_source_references": [
+        "qgqdlg.cpp:1457-1460"
+      ],
+      "legacy_entry": "转让按钮调用专用 QGQZRJSDlg；专用实现缺失，不能沿用分红窗口的播放结论。",
+      "semantic_group": "mixed-ownership-diagrams",
+      "disposition": "P5/P7：转让条件独立核准；与分红图共用结构不代表税目相同。",
+      "rule_review": "R14"
+    },
+    {
+      "row": 36,
+      "evidence_id": "P0-A036",
+      "sha256": "054a222708678c3e74068c0c2c8672edfb5dc92bb083cd99e612acfee9899790",
+      "decode": "native",
+      "decoded_format": "PNG",
+      "width": 855,
+      "height": 618,
+      "frame_count": 1,
+      "duration_ms": 0,
+      "timeline_sha256": "88ac058bdbd9b4d162114584ad7cfa98a5d97ebfdb296657742f99c68a0a88b9",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 0,
+          "pixel_sha256": "acf65bf21e371d8a179140fe631777c7f5b4abbc415005ac967cf60c40de12ab"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "grdzqy",
+      "category": "business-help",
+      "purpose": "个人独资企业的定义、税种、优势和限制",
+      "observed_sequence": [
+        "静态整图：自然人投资与责任定义",
+        "税种及分档表",
+        "四项优势",
+        "规模、财务和决策问题"
+      ],
+      "current_scenarios": [
+        "business-entity"
+      ],
+      "current_coverage": "主体选择报告已嵌入同哈希图；未完成可搜索文字和时效核准。",
+      "legacy_source_references": [
+        "qkgsdlg.cpp:59-69",
+        "qkgsdlg.cpp:480-483"
+      ],
+      "legacy_entry": "单股东与收入分支向主体选择报告追加该图。",
+      "semantic_group": "business-entity-cards",
+      "disposition": "P5/P7：复用已有入口，核准后重排，不能与一人公司混为同一主体。",
+      "rule_review": "R02"
+    },
+    {
+      "row": 37,
+      "evidence_id": "P0-A037",
+      "sha256": "35d7da1590d3c145b3ab0020114c316cda12f281cadd53033849403a2870d4f2",
+      "decode": "replace-PPPPPP-with-GIF89a-in-memory",
+      "decoded_format": "GIF",
+      "width": 372,
+      "height": 557,
+      "frame_count": 117,
+      "duration_ms": 3510,
+      "timeline_sha256": "f87a03e89aeb54faefb9a0426324606b98d4963d1df1264bf49aa30e01042c97",
+      "reviewed_frames": [
+        {
+          "frame": 0,
+          "start_ms": 0,
+          "duration_ms": 30,
+          "pixel_sha256": "14726dad2749b21bbd4161ebd60a6caf9a70c7029322ac517d7f429115b9dfed"
+        },
+        {
+          "frame": 23,
+          "start_ms": 690,
+          "duration_ms": 30,
+          "pixel_sha256": "6ba12ac5af5915f570b9defe837c5186942df9d0542d6c68d559e69eb8b58542"
+        },
+        {
+          "frame": 46,
+          "start_ms": 1380,
+          "duration_ms": 30,
+          "pixel_sha256": "b187aa361b4663942e996050531d7f9012f245339e43c2d0567baa5d65a94d83"
+        },
+        {
+          "frame": 70,
+          "start_ms": 2100,
+          "duration_ms": 30,
+          "pixel_sha256": "00c8cc0887a9c8f7f516bb894f7f9fae2540c9c557b980176b96a977547f733d"
+        },
+        {
+          "frame": 93,
+          "start_ms": 2790,
+          "duration_ms": 30,
+          "pixel_sha256": "82a3c7baa45dead92559b89d49bcf9af60749fa2b64ae293a8f2224f7a5e40f3"
+        },
+        {
+          "frame": 116,
+          "start_ms": 3480,
+          "duration_ms": 30,
+          "pixel_sha256": "9d42df84484e1cd5ead2d00482cf1cc43f159edef7ec102cffc9a0e6559f7ab8"
+        }
+      ],
+      "legacy_runtime_status": "not-run",
+      "rule_status": "unapproved",
+      "review_status": "content-and-disposition-reviewed; source/runtime/rule-gaps-explicit",
+      "asset": "grjkggs",
+      "category": "business-help",
+      "purpose": "个人及股东借款给公司的四组问答",
+      "observed_sequence": [
+        "收息条件与无偿借款问答",
+        "个人借款利率说明",
+        "股东借款利率说明",
+        "四组问答全部显示"
+      ],
+      "current_scenarios": [
+        "loan-personal"
+      ],
+      "current_coverage": "已有个人借款、是否收息、实缴状态、同期 LPR 等输入；本图问答未接入，LPR 仍需按适用时点填写。",
+      "legacy_source_references": [
+        "qjklxdlg.cpp:496-499"
+      ],
+      "legacy_entry": "个人年利率按钮调用 GRJKGGS 专用窗口，专用实现缺失。",
+      "semantic_group": "personal-loan-help",
+      "disposition": "P5/P7：核准利率与税前扣除边界后关联字段帮助；不由图片替代版本化参数。",
+      "rule_review": "R17"
+    }
+  ]
+}
