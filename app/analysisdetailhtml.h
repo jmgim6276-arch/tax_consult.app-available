@@ -5,12 +5,15 @@
 
 namespace AnalysisDetailHtml
 {
-inline QString Sections(const QVector<AnalysisDetailSection>& sections)
+inline QString Sections(const QVector<AnalysisDetailSection>& sections, bool showTitles = true)
 {
     QString html;
     for (const auto& section : sections) {
-        html+=QStringLiteral("<h3><a name=\"%1\"></a>%2</h3><p>%3 · 单位：%4</p><p>%5</p>")
-            .arg(section.id.toHtmlEscaped(),section.title.toHtmlEscaped(),section.period.toHtmlEscaped(),
+        if (showTitles)
+            html+=QStringLiteral("<h3><a name=\"%1\"></a>%2</h3>")
+                .arg(section.id.toHtmlEscaped(),section.title.toHtmlEscaped());
+        html+=QStringLiteral("<p>%1%2 · 单位：%3</p><p>%4</p>")
+            .arg(showTitles ? QString() : QStringLiteral("<a name=\"%1\"></a>").arg(section.id.toHtmlEscaped()),section.period.toHtmlEscaped(),
                 section.unit.isEmpty() ? QStringLiteral("待核对") : section.unit.toHtmlEscaped(),section.comparisonBasis.toHtmlEscaped());
         html+=QStringLiteral("<table width=\"100%\" cellspacing=\"0\" cellpadding=\"5\"><tr><th align=\"left\">项目</th><th align=\"left\">%1</th><th align=\"left\">%2</th></tr>")
             .arg(section.previousColumn.toHtmlEscaped(),section.currentColumn.toHtmlEscaped());

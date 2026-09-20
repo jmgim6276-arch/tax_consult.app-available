@@ -236,6 +236,24 @@ void ReadingTests::balanceDetails()
     QCOMPARE(browser->verticalScrollBar()->value(),position);
     widget.findChild<ReadingView*>()->SetZoomPercent(200);
     QCOMPARE(browser->toPlainText(),content);
+    widget.findChild<QToolButton*>("readingFind")->click();
+    auto* query=widget.findChild<QLineEdit*>("readingQuery");
+    query->setText(QStringLiteral("合成长期明细项目 99"));
+    widget.findChild<ReadingView*>()->SetZoomPercent(100);
+    widget.findChild<ReadingView*>()->SetZoomPercent(200);
+    QTest::qWait(50);
+    QCOMPARE(browser->extraSelections().size(),1);
+    const auto match=browser->extraSelections().first().cursor;
+    QTextCursor start=match; start.setPosition(match.selectionStart());
+    QVERIFY(browser->cursorRect(start).top()>=0);
+    QVERIFY(browser->cursorRect(match).bottom()<browser->viewport()->height());
+    QCOMPARE(browser->horizontalScrollBar()->maximum(),0);
+    // A pending reveal must not undo an explicit chapter jump.
+    query->setText(QStringLiteral("合成长期明细项目 98"));
+    browser->anchorClicked(QUrl("#tax"));
+    QTest::qWait(50);
+    QVERIFY(browser->textCursor().block().text().startsWith(QStringLiteral("税务分析")));
+    QVERIFY(browser->cursorRect(browser->textCursor()).top()>=0);
     summary.analysisId="next-details"; summary.balanceDetails.clear();
     widget.SetSummary(summary);
     QCOMPARE(browser->verticalScrollBar()->value(),0);
