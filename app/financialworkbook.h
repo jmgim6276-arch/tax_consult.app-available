@@ -22,6 +22,7 @@ struct FinancialCell
     QString text;
     double number;
     bool boolean;
+    QString location;
 
     FinancialCell()
         : type(FinancialCellEmpty),
@@ -43,6 +44,9 @@ public:
     FinancialCellType cellType(int row, int column) const;
     QString readText(int row, int column) const;
     double readNumber(int row, int column) const;
+    QString Location(int row, int column) const;
+    void SetSource(const QString& fileName, bool excelCells);
+    QString SourceFileName() const;
     void SetCell(int row, int column, const FinancialCell& cell);
 
 private:
@@ -54,6 +58,8 @@ private:
     int m_rowCount;
     int m_columnCount;
     QHash<quint64, FinancialCell> m_cells;
+    QString m_sourceFileName;
+    bool m_excelCells = false;
 };
 
 class FinancialWorkbook

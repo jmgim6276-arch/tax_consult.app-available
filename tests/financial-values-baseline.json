@@ -1,0 +1,584 @@
+{
+  "A.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "A.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "B-mixed.pdf": {
+    "amounts": [
+      30,
+      21,
+      1,
+      -1.5
+    ],
+    "parsed": true,
+    "score": 98,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "万元"
+    ]
+  },
+  "B-mixed.xlsx": {
+    "amounts": [
+      30,
+      21,
+      1,
+      -1.5
+    ],
+    "parsed": true,
+    "score": 98,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "万元"
+    ]
+  },
+  "B-yuan.pdf": {
+    "amounts": [
+      300000,
+      210000,
+      10000,
+      -15000
+    ],
+    "parsed": true,
+    "score": 98,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "B-yuan.xlsx": {
+    "amounts": [
+      300000,
+      210000,
+      10000,
+      -15000
+    ],
+    "parsed": true,
+    "score": 98,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "B.pdf": {
+    "amounts": [
+      30,
+      21,
+      1,
+      -1.5
+    ],
+    "parsed": true,
+    "score": 98,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "万元",
+      "万元"
+    ]
+  },
+  "B.xlsx": {
+    "amounts": [
+      30,
+      21,
+      1,
+      -1.5
+    ],
+    "parsed": true,
+    "score": 98,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "万元",
+      "万元"
+    ]
+  },
+  "absent-unit.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "absent-unit.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "blank.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "blank.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "damaged.pdf": {
+    "parsed": false,
+    "succeeded": false
+  },
+  "damaged.xlsx": {
+    "parsed": false,
+    "succeeded": false
+  },
+  "dash.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "dash.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "encrypted.pdf": {
+    "parsed": false,
+    "succeeded": false
+  },
+  "invalid.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "invalid.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "missing-sheet.pdf": {
+    "parsed": false,
+    "succeeded": false
+  },
+  "missing-sheet.xlsx": {
+    "parsed": false,
+    "succeeded": false
+  },
+  "missing.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "missing.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "profit-zero.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      0
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "profit-zero.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      0
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "reordered.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "reordered.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "revenue-zero.pdf": {
+    "amounts": [
+      0,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 84,
+    "succeeded": true,
+    "taxRisks": [
+      "成本费用列支"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "revenue-zero.xlsx": {
+    "amounts": [
+      0,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 84,
+    "succeeded": true,
+    "taxRisks": [
+      "成本费用列支"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "scanned.pdf": {
+    "parsed": false,
+    "succeeded": false
+  },
+  "unknown-unit.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "unknown-unit.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "zero.pdf": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "zero.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      0,
+      120000
+    ],
+    "parsed": true,
+    "score": 96,
+    "succeeded": true,
+    "taxRisks": [
+      "税负率指标",
+      "应交税费相关"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  }
+}

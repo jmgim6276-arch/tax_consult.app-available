@@ -274,6 +274,9 @@ FinancialWorksheet BuildWorksheet(const QString& pageText,
             if (text.isEmpty())
                 continue;
             FinancialCell cell;
+            cell.location = QStringLiteral("PDF 第 %1 页，文本框 (%2, %3)-(%4, %5)")
+                .arg(pageNumber).arg(segment.left,0,'f',2).arg(segment.bottom,0,'f',2)
+                .arg(segment.right,0,'f',2).arg(segment.top,0,'f',2);
             double number = 0.0;
             const bool numeric = ParseNumericText(text, number);
             if (numeric)
@@ -437,8 +440,11 @@ bool PdfiumFinancialWorkbookReader::Read(const QString& filePath,
             }
             segments.append(segment);
         }
-        if (!segments.isEmpty())
-            workbook.AddSheet(BuildWorksheet(pageText, pageNumber, segments));
+        if (!segments.isEmpty()) {
+            auto sheet = BuildWorksheet(pageText, pageNumber, segments);
+            sheet.SetSource(QFileInfo(filePath).fileName(), false);
+            workbook.AddSheet(sheet);
+        }
     }
 
     if (workbook.SheetCount() == 0)

@@ -1,5 +1,7 @@
 #include "parsecwtj.h"
 #include "analysishelpers.h"
+#include "app/financialsourcecapture.h"
+#include <QMap>
 #include <QDebug>
 
 #include <memory>
@@ -838,6 +840,22 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
         }
     } // 做了防止合计部分没有值，自动取子科目的值相加
 
+    zcfzb.values = FinancialSourceCapture::Statement(sheet, QStringLiteral("资产负债表"),
+        GetReportPeriodText(GetReportPeriod(zcfzb)), titleRow, zcfzb.strQMName, zcfzb.strQCName);
+    const auto captureSide = [&](const vector<ZCFZB_Item>& items, int labelColumn, int qmColumn, int qcColumn) {
+        QString group;
+        for (const auto& item : items) {
+            if (item.rectThis.top()!=labelColumn) continue;
+            const QString name=sheet->readText(item.rectThis.left(), labelColumn).trimmed();
+            if (name.endsWith(':') || name.endsWith(QStringLiteral("："))) { group=name; continue; }
+            auto row=FinancialSourceCapture::Row(sheet, name, name, item.rectThis.left(), labelColumn, qmColumn, qcColumn);
+            row.group=group;
+            zcfzb.values.rows.append(row);
+        }
+    };
+    captureSide(veczc_Item, rectzc.ncol, rectqmleft.ncol, rectqcleft.ncol);
+    captureSide(vecfzhsyzqy_Item, rectfzhsyzqy.ncol, rectqmright.ncol, rectqcright.ncol);
+
     if (zcfzb.strDW.isEmpty())
         zcfzb.strDW = QStringLiteral("元");
     return true;
@@ -1658,6 +1676,7 @@ bool ParseCWTJ::GetExcelDate(QString strValue, QDate &date)
 
 bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString &strError)
 {
+    QMap<int,int> itemColumns;
     QString strValue;
     double dValue = 0.0f;
     int nTotalRow = sheet->lastRow();
@@ -1728,56 +1747,56 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
                 continue;
 
             if (strValue.indexOf("营业收入") >= 0)
-                nyysr_row = i;
+                { nyysr_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("营业成本") >= 0)
-                nyycb_row = i;
+                { nyycb_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("税金及附加") >= 0)
-                nsjjfj_row = i;
+                { nsjjfj_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("城市维护建设税") >= 0)
             {
                 lrb.bHaveCSWHJSS = true;
-                ncswhjss_row = i;
+                { ncswhjss_row = i; itemColumns[i] = j; }
             }
             else if (strValue.indexOf("销售费用")>=0 || strValue.indexOf("营业费用")>=0)
-                nxsfy_row = i;
+                { nxsfy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("管理费用") >= 0)
-                nglfy_row = i;
+                { nglfy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("业务招待费") >= 0)
-                nywzdf_row = i;
+                { nywzdf_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("研发费用")>=0 || strValue.indexOf("研究费用")>=0)
-                nyffy_row = i;
+                { nyffy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("财务费用") >= 0)
-                ncwfy_row = i;
+                { ncwfy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("利息费用") >= 0)
-                nlxfy_row = i;
+                { nlxfy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("利息收入") >= 0)
-                nlxsr_row = i;
+                { nlxsr_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("投资收益")>=0 && strValue.indexOf("企业")<0) // 有可能出现这样的科目：其中：对联营企业和合营企业的投资收益
-                ntzsy_row = i;
+                { ntzsy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("其他收益") >= 0)
-                nqtsy_row = i;
+                { nqtsy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("净敞口套期收益") >= 0)
-                njcktqsy_row = i;
+                { njcktqsy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("公允价值变动收益") >= 0)
-                ngyjzbdsy_row = i;
+                { ngyjzbdsy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("信用减值损失") >= 0)
-                nxyjzss_row = i;
+                { nxyjzss_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("资产减值损失") >= 0)
-                nzcjzss_row = i;
+                { nzcjzss_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("资产处置收益") >= 0)
-                nzcczsy_row = i;
+                { nzcczsy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("营业利润") >= 0)
-                nyylr_row = i;
+                { nyylr_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("营业外收入") >= 0)
-                nyywsr_row = i;
+                { nyywsr_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("营业外支出") >= 0)
-                nyywzc_row = i;
+                { nyywzc_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("利润总额") >= 0)
-                nlrze_row = i;
+                { nlrze_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("所得税费用")>=0 || strValue.right(3)=="所得税")
-                nsdsfy_row = i;
+                { nsdsfy_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("净利润")>=0 && strValue.indexOf("经营")<0) // 有可能出现这样的科目： （一）持续经营净利润（净亏损以“-”号填列）
-                njlr_row = i;
+                { njlr_row = i; itemColumns[i] = j; }
             else if (strValue.indexOf("项目")==0 || strValue.indexOf("科目")==0)
                 ntitle_row = i;
         }
@@ -1813,7 +1832,7 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
                     continue;
 
                 if (strValue.indexOf("利润总额")>=0 && i<njlr_row)
-                    nlrze_row = i;
+                    { nlrze_row = i; itemColumns[i] = j; }
             }
         }
     }
@@ -1848,9 +1867,9 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
                     continue;
 
                 if (strValue.indexOf("主营业务收入") >= 0)
-                    nyysr_row = i;
+                    { nyysr_row = i; itemColumns[i] = j; }
                 else if (strValue.indexOf("主营业务成本") >= 0)
-                    nyycb_row = i;
+                    { nyycb_row = i; itemColumns[i] = j; }
             }
         }
     }
@@ -2356,6 +2375,57 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
             }
         }
     }
+
+    lrb.values = FinancialSourceCapture::Statement(sheet, QStringLiteral("利润表"),
+        GetReportPeriodText(GetReportPeriod(lrb)), ntitle_row, lrb.strBQName, lrb.strSQName);
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dyysr"), QStringLiteral("营业收入"),
+        nyysr_row, itemColumns.value(nyysr_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dyycb"), QStringLiteral("营业成本"),
+        nyycb_row, itemColumns.value(nyycb_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dsjjfj"), QStringLiteral("税金及附加"),
+        nsjjfj_row, itemColumns.value(nsjjfj_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dcswhjss"), QStringLiteral("城市维护建设税"),
+        ncswhjss_row, itemColumns.value(ncswhjss_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dxsfy"), QStringLiteral("销售费用"),
+        nxsfy_row, itemColumns.value(nxsfy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dglfy"), QStringLiteral("管理费用"),
+        nglfy_row, itemColumns.value(nglfy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dywzdf"), QStringLiteral("业务招待费"),
+        nywzdf_row, itemColumns.value(nywzdf_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dyffy"), QStringLiteral("研发费用"),
+        nyffy_row, itemColumns.value(nyffy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dcwfy"), QStringLiteral("财务费用"),
+        ncwfy_row, itemColumns.value(ncwfy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dlxfy"), QStringLiteral("利息费用"),
+        nlxfy_row, itemColumns.value(nlxfy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dlxsr"), QStringLiteral("利息收入"),
+        nlxsr_row, itemColumns.value(nlxsr_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dtzsy"), QStringLiteral("投资收益"),
+        ntzsy_row, itemColumns.value(ntzsy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dqtsy"), QStringLiteral("其他收益"),
+        nqtsy_row, itemColumns.value(nqtsy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("djcktqsy"), QStringLiteral("净敞口套期收益"),
+        njcktqsy_row, itemColumns.value(njcktqsy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dgyjzbdsy"), QStringLiteral("公允价值变动收益"),
+        ngyjzbdsy_row, itemColumns.value(ngyjzbdsy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dxyjzss"), QStringLiteral("信用减值损失"),
+        nxyjzss_row, itemColumns.value(nxyjzss_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dzcjzss"), QStringLiteral("资产减值损失"),
+        nzcjzss_row, itemColumns.value(nzcjzss_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dzcczsy"), QStringLiteral("资产处置收益"),
+        nzcczsy_row, itemColumns.value(nzcczsy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dyylr"), QStringLiteral("营业利润"),
+        nyylr_row, itemColumns.value(nyylr_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dyywsr"), QStringLiteral("营业外收入"),
+        nyywsr_row, itemColumns.value(nyywsr_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dyywzc"), QStringLiteral("营业外支出"),
+        nyywzc_row, itemColumns.value(nyywzc_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dlrze"), QStringLiteral("利润总额"),
+        nlrze_row, itemColumns.value(nlrze_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("dsdsfy"), QStringLiteral("所得税费用"),
+        nsdsfy_row, itemColumns.value(nsdsfy_row, -1), nbq_col, nsq_col));
+    lrb.values.rows.append(FinancialSourceCapture::Row(sheet, QStringLiteral("djlr"), QStringLiteral("净利润"),
+        njlr_row, itemColumns.value(njlr_row, -1), nbq_col, nsq_col));
 
     if (lrb.strDW.isEmpty())
         lrb.strDW = QStringLiteral("元");

@@ -2,6 +2,7 @@
 #define ANALYSISREVIEW_H
 
 #include "analysisparameters.h"
+#include "financialvalues.h"
 #include <QStringList>
 #include <QDateTime>
 #include <QSharedPointer>
@@ -32,6 +33,8 @@ struct AnalysisSummary
     QString context;
     QDateTime analyzedAt;
     QVector<AnalysisDisplayMetric> metrics;
+    FinancialStatementValues balanceValues;
+    FinancialStatementValues incomeValues;
     QSharedPointer<const AnalysisSnapshot> snapshot;
     QStringList financialAdvantages;
     QStringList financialRisks;

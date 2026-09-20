@@ -40,38 +40,42 @@ struct FinancialSnapshot : AnalysisSnapshot
 QVector<AnalysisDisplayMetric> OverviewMetrics(const CWBB& report)
 {
     QVector<AnalysisDisplayMetric> metrics;
-    const QString unit = report.lrb.strDW.trimmed();
-    const bool knownUnit = unit == QStringLiteral("元") || unit == QStringLiteral("万元");
-    const auto amount = [&](const QString& label, double value) {
+    const auto& values = report.lrb.values;
+    const auto amount = [&](const QString& key, const QString& label) {
         AnalysisDisplayMetric metric;
+        const auto row = values.Row(key);
         metric.label = label;
-        metric.unit = knownUnit ? unit : QString();
-        metric.basis = report.lrb.strBQName.isEmpty() ? QStringLiteral("利润表本期金额") : report.lrb.strBQName;
-        metric.source = QStringLiteral("利润表 / %1 / %2").arg(metric.basis, label);
-        if (!knownUnit) metric.unavailableReason = QStringLiteral("利润表单位未识别，请核对源表");
-        else if (!qIsFinite(value)) metric.unavailableReason = QStringLiteral("源数据不是有效金额");
-        else if (value == 0.0) metric.unavailableReason = QStringLiteral("该项可能为零或缺失，请核对源表后确认");
-        else metric.value = QString::number(value, 'f', 2);
+        metric.unit = values.unit;
+        metric.basis = values.currentColumn;
+        metric.source = values.SourceText(row);
+        metric.unavailableReason = values.Reason(row.current);
+        if (metric.unavailableReason.isEmpty()) metric.value = QString::number(row.current.value, 'f', 2);
         metrics.append(metric);
     };
-    amount(QStringLiteral("营业收入"), report.lrb.dyysr_bq);
-    amount(QStringLiteral("营业成本"), report.lrb.dyycb_bq);
-    amount(QStringLiteral("销售费用"), report.lrb.dxsfy_bq);
-    amount(QStringLiteral("管理费用"), report.lrb.dglfy_bq);
-    amount(QStringLiteral("研发费用"), report.lrb.dyffy_bq);
-    amount(QStringLiteral("财务费用"), report.lrb.dcwfy_bq);
-    amount(QStringLiteral("税金及附加"), report.lrb.dsjjfj_bq);
-    amount(QStringLiteral("净利润"), report.lrb.djlr_bq);
+    amount(QStringLiteral("dyysr"), QStringLiteral("营业收入"));
+    amount(QStringLiteral("dyycb"), QStringLiteral("营业成本"));
+    amount(QStringLiteral("dxsfy"), QStringLiteral("销售费用"));
+    amount(QStringLiteral("dglfy"), QStringLiteral("管理费用"));
+    amount(QStringLiteral("dyffy"), QStringLiteral("研发费用"));
+    amount(QStringLiteral("dcwfy"), QStringLiteral("财务费用"));
+    amount(QStringLiteral("dsjjfj"), QStringLiteral("税金及附加"));
+    amount(QStringLiteral("djlr"), QStringLiteral("净利润"));
     AnalysisDisplayMetric ratio;
     ratio.label = QStringLiteral("净利率");
     ratio.unit = QStringLiteral("%");
     ratio.basis = QStringLiteral("本期净利润 ÷ 本期营业收入 × 100%");
-    ratio.source = QStringLiteral("利润表 / 净利润、营业收入");
-    if (!knownUnit || !qIsFinite(report.lrb.djlr_bq) || !qIsFinite(report.lrb.dyysr_bq)
-            || report.lrb.djlr_bq == 0.0 || report.lrb.dyysr_bq == 0.0)
-        ratio.unavailableReason = QStringLiteral("收入或净利润的单位、零值或缺项尚需核对");
+    const auto profit = values.Row(QStringLiteral("djlr"));
+    const auto revenue = values.Row(QStringLiteral("dyysr"));
+    ratio.source = values.SourceText(profit) + QStringLiteral("；") + values.SourceText(revenue);
+    QStringList reasons;
+    for (const auto& row : { profit, revenue }) {
+        const QString reason = values.Reason(row.current);
+        if (!reason.isEmpty()) reasons << row.label + QStringLiteral("：") + reason;
+    }
+    if (!reasons.isEmpty()) ratio.unavailableReason = reasons.join(QStringLiteral("；"));
+    else if (revenue.current.value == 0.0) ratio.unavailableReason = QStringLiteral("营业收入为零，净利率不可计算");
     else {
-        const double value = report.lrb.djlr_bq / report.lrb.dyysr_bq * 100.0;
+        const double value = profit.current.value / revenue.current.value * 100.0;
         if (qIsFinite(value)) ratio.value = QString::number(value, 'f', 2);
         else ratio.unavailableReason = QStringLiteral("比率超出可显示范围");
     }
@@ -379,6 +383,8 @@ AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
     summary.snapshot = snapshot;
     summary.analyzedAt = QDateTime::currentDateTime();
     summary.metrics = OverviewMetrics(snapshot->report);
+    summary.balanceValues = snapshot->report.zcfzb.values;
+    summary.incomeValues = snapshot->report.lrb.values;
     summary.company = document.company;
     summary.period = document.period;
     summary.context = m_impl->context.summary;
