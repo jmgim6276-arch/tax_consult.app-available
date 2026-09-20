@@ -46,6 +46,9 @@ HEADERS += \
     financialvalues.h \
     analysisdetailhtml.h \
     analysisdetailcomposer.h \
+    analysisbasiscomposer.h \
+    analysisbasishtml.h \
+    financialrulereferences.h \
     fileslotwidget.h \
     stepindicator.h
 

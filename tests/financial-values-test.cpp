@@ -73,12 +73,27 @@ int main(int argc, char** argv)
             item["income"]=Statement(review.summary.incomeValues);
             item["balanceDetails"]=Details(review.summary.balanceDetails);
             item["incomeDetails"]=Details(review.summary.incomeDetails);
+            QJsonArray findings;
+            for (const auto& finding : review.summary.financialFindings) {
+                QJsonArray evidence;
+                for (const auto& link : finding.evidence)
+                    evidence.append(QJsonObject{{"target",link.targetId},{"label",link.label},{"values",link.values}});
+                findings.append(QJsonObject{{"id",finding.id},{"rule",finding.ruleId},{"kind",finding.kind},
+                    {"title",finding.title},{"explanation",finding.explanation},{"period",finding.period},
+                    {"context",finding.context},{"calculation",finding.calculation},{"source",finding.behaviorSource},
+                    {"status",finding.approvalStatus},{"gap",finding.approvalGap},{"evidence",evidence}});
+            }
+            item["findings"]=findings;
+            item["advantages"]=QJsonArray::fromStringList(review.summary.financialAdvantages);
+            item["risks"]=QJsonArray::fromStringList(review.summary.financialRisks);
+            item["actions"]=QJsonArray::fromStringList(review.summary.financialActions);
+            item["conclusion"]=review.summary.financialConclusion;
             item["score"]=review.summary.taxScore;
             item["taxTitle"]=review.summary.taxTitle;
             item["taxRisks"]=QJsonArray::fromStringList(review.summary.taxRisks);
             QJsonArray metrics;
             for (const auto& m : review.summary.metrics)
-                metrics.append(QJsonObject{{"label",m.label},{"value",m.value},{"unit",m.unit},
+                metrics.append(QJsonObject{{"id",m.id},{"label",m.label},{"value",m.value},{"unit",m.unit},
                     {"source",m.source},{"reason",m.unavailableReason}});
             item["metrics"]=metrics;
             const QJsonObject retained=Statement(review.summary.incomeValues);

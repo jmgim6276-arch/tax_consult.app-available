@@ -1,6 +1,7 @@
 #include "analysisresultwidget.h"
 #include "readingview.h"
 #include "analysisdetailhtml.h"
+#include "analysisbasishtml.h"
 
 #include <QComboBox>
 #include <QFrame>
@@ -18,12 +19,19 @@ QString Paragraph(const QString& text)
     return QStringLiteral("<p>%1</p>").arg(text.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")));
 }
 
-QString List(const QString& title, const QStringList& items)
+QString List(const QString& title, const QStringList& items,
+             const QVector<AnalysisFinding>& findings = {}, const QString& kind = QString())
 {
     QString html = QStringLiteral("<h3>%1</h3>").arg(title.toHtmlEscaped());
     if (items.isEmpty()) return html + Paragraph(QStringLiteral("本次分析未列出该类事项"));
     html += QStringLiteral("<ul>");
-    for (const QString& item : items) html += QStringLiteral("<li>%1</li>").arg(item.toHtmlEscaped());
+    QStringList anchors;
+    for (const auto& finding : findings) if (finding.kind==kind) anchors.append(finding.id);
+    for (int i=0;i<items.size();++i) {
+        const QString text=items[i].toHtmlEscaped();
+        html += QStringLiteral("<li>%1</li>").arg(i<anchors.size()
+            ? QStringLiteral("<a href=\"#%1\">%2</a>").arg(anchors[i].toHtmlEscaped(),text) : text);
+    }
     return html + QStringLiteral("</ul>");
 }
 }
@@ -33,7 +41,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
 {
     setObjectName("analysisResultPage");
     QVBoxLayout* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(32, 24, 32, 24);
+    layout->setContentsMargins(32, 18, 32, 18);
     layout->setSpacing(12);
     QHBoxLayout* heading = new QHBoxLayout;
     QLabel* title = new QLabel(QStringLiteral("分析简报"), this);
@@ -63,6 +71,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_reading->AddSection(QStringLiteral("财务分析"), QStringLiteral("financial"));
     m_reading->AddSection(QStringLiteral("资产负债明细"), QStringLiteral("balance"));
     m_reading->AddSection(QStringLiteral("收入利润明细"), QStringLiteral("income"));
+    m_reading->AddSection(QStringLiteral("依据"), QStringLiteral("basis"));
     m_reading->AddSection(QStringLiteral("税务分析"), QStringLiteral("tax"));
     layout->addWidget(m_reading, 1);
 
@@ -138,17 +147,23 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
     QString html = QStringLiteral("<h2><a name=\"metrics\"></a>关键指标</h2>")
         + (summary.metrics.isEmpty() ? Paragraph(QStringLiteral("本次结果未提供可核准指标。"))
                                      : MetricsHtml(summary.metrics, true));
+    for (const auto& finding : summary.financialFindings) if (finding.kind=="metric")
+        html+=QStringLiteral("<p><a href=\"#%1\">%2</a></p>").arg(finding.id.toHtmlEscaped(),finding.title.toHtmlEscaped());
     html += QStringLiteral("<h2><a name=\"financial\"></a>财务分析</h2>")
-            + List(QStringLiteral("经营优势"), summary.financialAdvantages)
-            + List(QStringLiteral("需关注的问题"), summary.financialRisks)
-            + List(QStringLiteral("应对建议"), summary.financialActions)
+            + List(QStringLiteral("经营优势"), summary.financialAdvantages, summary.financialFindings, "advantage")
+            + List(QStringLiteral("需关注的问题"), summary.financialRisks, summary.financialFindings, "risk")
+            + List(QStringLiteral("应对建议"), summary.financialActions, summary.financialFindings, "action")
             + Paragraph(summary.financialConclusion)
+            + (summary.financialFindings.isEmpty() ? QString() : QStringLiteral("<p><a href=\"#basis\">查看结论、建议与指标依据</a></p>"))
             + QStringLiteral("<h2><a name=\"balance\"></a>资产、负债与所有者权益明细</h2>")
             + (summary.balanceDetails.isEmpty() ? Paragraph(QStringLiteral("本次结果未提供明细来源记录"))
                                                 : AnalysisDetailHtml::Sections(summary.balanceDetails))
             + QStringLiteral("<h2><a name=\"income\"></a>收入、成本、费用与利润明细</h2>")
             + (summary.incomeDetails.isEmpty() ? Paragraph(QStringLiteral("本次结果未提供利润表明细来源记录"))
                                                : AnalysisDetailHtml::Sections(summary.incomeDetails))
+            + QStringLiteral("<h2><a name=\"basis\"></a>明细与依据</h2>")
+            + (summary.financialFindings.isEmpty() ? Paragraph(QStringLiteral("本次结果未记录依据关联，待核准。"))
+                                                   : AnalysisBasisHtml::Sections(summary.financialFindings))
             + QStringLiteral("<h2><a name=\"tax\"></a>税务分析 · %1 分</h2>").arg(summary.taxScore)
             + QStringLiteral("<h3>%1</h3>").arg(summary.taxTitle.toHtmlEscaped())
             + Paragraph(summary.taxConclusion)

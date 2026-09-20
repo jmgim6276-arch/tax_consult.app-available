@@ -2,6 +2,7 @@
 #include "analysisworkspace.h"
 #include "readingview.h"
 #include "analysisdetailcomposer.h"
+#include "analysisbasiscomposer.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
@@ -56,7 +57,104 @@ private slots:
     void longDocument();
     void balanceDetails();
     void incomeDetails();
+    void findingBasis();
 };
+
+void ReadingTests::findingBasis()
+{
+    AnalysisSummary summary=Example(false);
+    FinancialStatementValues source;
+    source.statement=QStringLiteral("利润表"); source.period=summary.period;
+    source.unit=QStringLiteral("元"); source.unitState=FinancialUnitState::Known;
+    source.currentColumn=QStringLiteral("本期金额"); source.comparisonColumn=QStringLiteral("上期金额");
+    source.fileName="synthetic.xlsx"; source.sheetName=source.statement;
+    // Every declared legacy rule must have an explicit registry entry. Supply
+    // all income dependencies and leave balance dependencies missing on purpose.
+    QSet<QString> keys;
+    QSet<QString> ruleIds;
+    for (int rule=ecwbb_adv_jlrgmd;rule<=ecwbb_weak_qtfldjrzc;++rule) {
+        const auto reference=FinancialRuleReferenceFor(rule);
+        QVERIFY(!reference.id.isEmpty()); QVERIFY(!ruleIds.contains(reference.id));
+        ruleIds.insert(reference.id);
+        for (const auto& key : reference.income) keys.insert(key);
+    }
+    for (const auto& key : keys) {
+        FinancialValueRow row; row.key=key; row.label=row.originalItem=key;
+        row.current.state=row.comparison.state=FinancialValueState::Present;
+        row.current.value=key=="dyysr" ? 1200000 : key=="djlr" ? 120000 : 0;
+        row.current.location="C4"; row.comparison.location="D4"; source.rows.append(row);
+    }
+    summary.incomeValues=source;
+    summary.incomeDetails=AnalysisDetailComposer::Income(source,false);
+    source.statement=QStringLiteral("资产负债表"); source.rows.clear();
+    summary.balanceValues=source;
+    summary.balanceDetails=AnalysisDetailComposer::Balance(source);
+    CWZT_RESULT result;
+    for (int rule=ecwbb_adv_jlrgmd;rule<=ecwbb_weak_qtfldjrzc;++rule) {
+        result.weaknessRuleIds.push_back(rule);
+        result.strListWeak << QStringLiteral("合成规则 %1 <原文> & 保留").arg(rule);
+        result.strListWeakMS << QStringLiteral("仅验证关联、缺项与核准状态，不作为新规则。");
+        result.strListYD << QStringLiteral("合成建议 %1").arg(rule);
+        result.strListYDMS << QStringLiteral("建议原文 %1").arg(rule);
+    }
+    result.strEnding=summary.financialConclusion;
+    result.weaknessRuleIds.push_back(-1);
+    result.strListWeak << QStringLiteral("缺原始规则来源的合成记录");
+    result.strListWeakMS << QStringLiteral("此记录只验证未知来源不会被伪装成已核准。");
+    summary.financialRisks=result.strListWeak; summary.financialActions=result.strListYD;
+    AnalysisDisplayMetric metric; metric.id="metric-net-margin"; metric.value="10.00"; metric.unit="%";
+    metric.basis=QStringLiteral("本期净利润 ÷ 本期营业收入 × 100%"); summary.metrics.append(metric);
+    summary.financialFindings=AnalysisBasisComposer::Compose(summary,result);
+    QCOMPARE(summary.financialFindings.last().explanation,QStringLiteral("10.00%"));
+    QVERIFY(FinancialRuleReferenceFor(-1).id.isEmpty());
+    AnalysisResultWidget widget(new QWidget); widget.resize(1040,820); widget.show(); widget.SetSummary(summary);
+    QApplication::processEvents();
+    auto* browser=widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
+    auto* back=widget.findChild<QToolButton*>("readingBack");
+    const QString text=browser->toPlainText();
+    QVERIFY(text.contains(QStringLiteral("待核准")) && text.contains(QStringLiteral("源表未识别到该项目行")));
+    QSet<QString> anchors, links;
+    for (QTextBlock block=browser->document()->begin();block.isValid();block=block.next())
+        for (auto it=block.begin();!it.atEnd();++it) {
+            const auto format=it.fragment().charFormat();
+            for (const auto& anchor : format.anchorNames()) anchors.insert(anchor);
+            if (!format.anchorHref().isEmpty()) links.insert(format.anchorHref());
+        }
+    for (const auto& link : links) QVERIFY2(link.startsWith('#') && anchors.contains(link.mid(1)),qPrintable(link));
+    for (const auto& finding : summary.financialFindings) {
+        QVERIFY(anchors.contains(finding.id));
+        if (finding.ruleId.startsWith("untracked-")) {
+            QVERIFY(finding.evidence.isEmpty());
+            QCOMPARE(finding.approvalStatus,QStringLiteral("待核准"));
+            QVERIFY(finding.calculation.contains(QStringLiteral("未记录")));
+        } else QVERIFY(!finding.evidence.isEmpty());
+        QVERIFY(!finding.period.isEmpty() && !finding.context.isEmpty());
+    }
+    QVERIFY(!back->isEnabled());
+    QVERIFY(browser->find(QStringLiteral("合成规则 0")));
+    const int start=browser->verticalScrollBar()->value();
+    const int cursor=browser->textCursor().position();
+    // The signal used by both keyboard and mouse activation invokes the real
+    // internal-link handler, without relying on screen coordinates.
+    browser->anchorClicked(QUrl("#basis-net-margin"));
+    QVERIFY(browser->textCursor().block().text().contains(QStringLiteral("净利率取数")));
+    const int basisPosition=browser->verticalScrollBar()->value();
+    browser->anchorClicked(QUrl("#fin.is.djlr"));
+    QVERIFY(browser->textCursor().block().text().contains("djlr"));
+    widget.SetSummary(summary); // same snapshot retains nested navigation history
+    back->click(); QCOMPARE(browser->verticalScrollBar()->value(),basisPosition);
+    back->click(); QCOMPARE(browser->verticalScrollBar()->value(),start);
+    QCOMPARE(browser->textCursor().position(),cursor); QVERIFY(!back->isEnabled());
+    browser->anchorClicked(QUrl("#missing-target")); QVERIFY(!back->isEnabled());
+    browser->anchorClicked(QUrl("https://example.invalid/#fin.is.djlr")); QVERIFY(!back->isEnabled());
+    const int block=browser->cursorForPosition(QPoint(4,4)).blockNumber();
+    browser->anchorClicked(QUrl("#basis-net-margin"));
+    widget.findChild<ReadingView*>()->SetZoomPercent(200);
+    back->click(); QVERIFY(qAbs(browser->cursorForPosition(QPoint(4,4)).blockNumber()-block)<=1);
+    QCOMPARE(browser->toPlainText(),text);
+    browser->anchorClicked(QUrl("#basis-net-margin"));
+    summary.analysisId="next-basis"; widget.SetSummary(summary); QVERIFY(!back->isEnabled());
+}
 
 void ReadingTests::incomeDetails()
 {
@@ -239,7 +337,7 @@ void ReadingTests::identityAndSections()
     QTextBrowser* browser = widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
     ReadingView* reader = widget.findChild<ReadingView*>();
     const QList<QToolButton*> sections = widget.findChildren<QToolButton*>("readingSection");
-    QCOMPARE(sections.size(), 5);
+    QCOMPARE(sections.size(), 6);
     sections.first()->click();
     QVERIFY(browser->textCursor().block().text().startsWith(QStringLiteral("关键指标")));
     sections.last()->click();

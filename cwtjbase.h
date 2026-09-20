@@ -46,6 +46,9 @@ typedef struct _SWFX_MS
 
 typedef struct _CWZT_RESULT
 {
+    // Values of ENUM_CWBB_TD (declared below); selection order matches titles.
+    vector<int> advantageRuleIds;
+    vector<int> weaknessRuleIds;
     QStringList strListAdv;
     QStringList strListWeak;
     QStringList strListYD;
