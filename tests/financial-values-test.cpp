@@ -54,6 +54,17 @@ int main(int argc, char** argv)
         if (review.succeeded) {
             item["balance"]=Statement(review.summary.balanceValues);
             item["income"]=Statement(review.summary.incomeValues);
+            QJsonArray sections;
+            for (const auto& section : review.summary.balanceDetails) {
+                QJsonArray rows;
+                for (const auto& row : section.rows)
+                    rows.append(QJsonObject{{"id",row.id},{"label",row.label},{"originalItem",row.originalItem},
+                        {"previous",row.previousValue},{"current",row.currentValue},{"previousSource",row.previousSource},
+                        {"currentSource",row.currentSource},{"difference",row.difference},{"changeRate",row.changeRate},
+                        {"changeReason",row.changeReason}});
+                sections.append(QJsonObject{{"id",section.id},{"unit",section.unit},{"rows",rows}});
+            }
+            item["balanceDetails"]=sections;
             item["score"]=review.summary.taxScore;
             item["taxTitle"]=review.summary.taxTitle;
             item["taxRisks"]=QJsonArray::fromStringList(review.summary.taxRisks);

@@ -6,6 +6,7 @@
 #include "legacyfinancialanalysisengine.h"
 #include "nativereportrenderer.h"
 #include "analysisreportcomposer.h"
+#include "analysisdetailcomposer.h"
 #include "parsecwtj.h"
 #include "swtjzb.h"
 
@@ -385,6 +386,7 @@ AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
     summary.metrics = OverviewMetrics(snapshot->report);
     summary.balanceValues = snapshot->report.zcfzb.values;
     summary.incomeValues = snapshot->report.lrb.values;
+    summary.balanceDetails = AnalysisDetailComposer::Balance(summary.balanceValues);
     summary.company = document.company;
     summary.period = document.period;
     summary.context = m_impl->context.summary;

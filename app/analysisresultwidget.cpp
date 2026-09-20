@@ -1,5 +1,6 @@
 #include "analysisresultwidget.h"
 #include "readingview.h"
+#include "analysisdetailhtml.h"
 
 #include <QComboBox>
 #include <QFrame>
@@ -60,6 +61,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_reading = new ReadingView(m_summary, this);
     m_reading->AddSection(QStringLiteral("关键指标"), QStringLiteral("metrics"));
     m_reading->AddSection(QStringLiteral("财务分析"), QStringLiteral("financial"));
+    m_reading->AddSection(QStringLiteral("资产负债明细"), QStringLiteral("balance"));
     m_reading->AddSection(QStringLiteral("税务分析"), QStringLiteral("tax"));
     layout->addWidget(m_reading, 1);
 
@@ -140,6 +142,9 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
             + List(QStringLiteral("需关注的问题"), summary.financialRisks)
             + List(QStringLiteral("应对建议"), summary.financialActions)
             + Paragraph(summary.financialConclusion)
+            + QStringLiteral("<h2><a name=\"balance\"></a>资产、负债与所有者权益明细</h2>")
+            + (summary.balanceDetails.isEmpty() ? Paragraph(QStringLiteral("本次结果未提供明细来源记录"))
+                                                : AnalysisDetailHtml::Sections(summary.balanceDetails))
             + QStringLiteral("<h2><a name=\"tax\"></a>税务分析 · %1 分</h2>").arg(summary.taxScore)
             + QStringLiteral("<h3>%1</h3>").arg(summary.taxTitle.toHtmlEscaped())
             + Paragraph(summary.taxConclusion)

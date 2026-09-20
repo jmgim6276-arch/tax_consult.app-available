@@ -842,19 +842,30 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
 
     zcfzb.values = FinancialSourceCapture::Statement(sheet, QStringLiteral("资产负债表"),
         GetReportPeriodText(GetReportPeriod(zcfzb)), titleRow, zcfzb.strQMName, zcfzb.strQCName);
-    const auto captureSide = [&](const vector<ZCFZB_Item>& items, int labelColumn, int qmColumn, int qcColumn) {
+    // Preserve every text item in the identified statement columns. The legacy
+    // IsChineseStr filter drops names containing digits; this evidence path must
+    // retain them without changing the legacy numeric model or risk inputs.
+    const auto captureSide = [&](int firstRow, int labelColumn, int qmColumn, int qcColumn) {
         QString group;
-        for (const auto& item : items) {
-            if (item.rectThis.top()!=labelColumn) continue;
-            const QString name=sheet->readText(item.rectThis.left(), labelColumn).trimmed();
-            if (name.endsWith(':') || name.endsWith(QStringLiteral("："))) { group=name; continue; }
-            auto row=FinancialSourceCapture::Row(sheet, name, name, item.rectThis.left(), labelColumn, qmColumn, qcColumn);
+        for (int rowIndex=firstRow; rowIndex<nTotalRow; ++rowIndex) {
+            if (sheet->cellType(rowIndex,labelColumn)!=FinancialCellText) continue;
+            const QString name=sheet->readText(rowIndex,labelColumn).trimmed();
+            if (name.isEmpty()) continue;
+            const QStringList headings={QStringLiteral("流动资产"),QStringLiteral("非流动资产"),
+                QStringLiteral("流动负债"),QStringLiteral("非流动负债"),QStringLiteral("短期负债"),
+                QStringLiteral("长期负债"),QStringLiteral("所有者权益"),QStringLiteral("股东权益")};
+            if (sheet->readText(rowIndex,qmColumn).trimmed().isEmpty()
+                    && sheet->readText(rowIndex,qcColumn).trimmed().isEmpty()
+                    && (name.endsWith(':') || name.endsWith(QStringLiteral("：")) || headings.contains(name))) {
+                group=name; continue;
+            }
+            auto row=FinancialSourceCapture::Row(sheet, name, name, rowIndex, labelColumn, qmColumn, qcColumn);
             row.group=group;
             zcfzb.values.rows.append(row);
         }
     };
-    captureSide(veczc_Item, rectzc.ncol, rectqmleft.ncol, rectqcleft.ncol);
-    captureSide(vecfzhsyzqy_Item, rectfzhsyzqy.ncol, rectqmright.ncol, rectqcright.ncol);
+    captureSide(rectldzc.nrow, rectzc.ncol, rectqmleft.ncol, rectqcleft.ncol);
+    captureSide(rectldfz.nrow, rectfzhsyzqy.ncol, rectqmright.ncol, rectqcright.ncol);
 
     if (zcfzb.strDW.isEmpty())
         zcfzb.strDW = QStringLiteral("元");

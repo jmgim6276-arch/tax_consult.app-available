@@ -1,0 +1,66 @@
+{
+  "balance-long.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "balance-missing.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "balance-zero.xlsx": {
+    "amounts": [
+      1200000,
+      840000,
+      20000,
+      120000
+    ],
+    "parsed": true,
+    "score": 100,
+    "succeeded": true,
+    "taxRisks": [
+      "应交税费相关",
+      "资产类"
+    ],
+    "taxTitle": "税务健康状况良好",
+    "units": [
+      "元",
+      "元"
+    ]
+  },
+  "damaged.xlsx": {
+    "parsed": false,
+    "succeeded": false
+  }
+}

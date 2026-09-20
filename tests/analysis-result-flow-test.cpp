@@ -1,6 +1,7 @@
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
 #include "readingview.h"
+#include "analysisdetailcomposer.h"
 #include <QLineEdit>
 #include <QScrollBar>
 #include <QScrollArea>
@@ -75,6 +76,17 @@ int main(int argc, char** argv)
     if (reviews != 1 || packages || exports || !urls.opened.isEmpty()) return fail("first click must only analyze once");
     AnalysisSummary summary;
     summary.analysisId = "snapshot-one";
+    FinancialStatementValues balance;
+    balance.statement=QStringLiteral("资产负债表"); balance.period=QStringLiteral("2025年度");
+    balance.unit=QStringLiteral("元"); balance.unitState=FinancialUnitState::Known;
+    balance.currentColumn=QStringLiteral("期末余额"); balance.comparisonColumn=QStringLiteral("年初余额");
+    FinancialValueRow cash;
+    cash.label=cash.key=QStringLiteral("货币资金"); cash.originalItem=cash.label;
+    cash.current.state=cash.comparison.state=FinancialValueState::Present;
+    cash.current.value=123.45; cash.comparison.value=100;
+    cash.current.location="C5"; cash.comparison.location="D5";
+    balance.rows.append(cash);
+    summary.balanceDetails=AnalysisDetailComposer::Balance(balance);
     summary.analyzedAt = QDateTime(QDate(2026, 9, 20), QTime(10, 30));
     AnalysisDisplayMetric metric;
     metric.label = QStringLiteral("营业收入"); metric.value = "123.45";
