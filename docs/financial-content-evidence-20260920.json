@@ -1,0 +1,3057 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/21",
+  "capture_date": "2026-09-20",
+  "content_records": 95,
+  "toolchain": "Qt 5.9 / MinGW 5.3 / Calamine worker / configured legacy Python PPT runtime",
+  "verification_scope": "Real parser and generators; semantic HTML tables, PPT active slides, tables and editable income chart caches. Not visual, rule approval, external opening or PDF acceptance.",
+  "provenance": {
+    "archived_sources": {
+      "cwtjdccw.cpp": "f1319d4b22f34ffc099c0da34178c3957ed369988ad1e8d3948a3c8e98670f78",
+      "cwtjdccw.h": "daa0a0b9ff445885ad31877009e622e693c3a2eaa7a5b9dd3a3872dfddf01097"
+    },
+    "active_sources": {
+      "cwtjbase.cpp": "a161975f91fc29101f8531ea018aa41af18426f8b33430998c05ec85dbcba437",
+      "cwtjms.cpp": "6f100bd8c6adc3335abe7c0afc8abd83bfe8cd2d22d607344c4b61359d1b5989",
+      "cwtjzb.cpp": "9a0ad9cc29ae044c4cd2d542d631758a55e5140bc9802ed2d581ade23aa4eb94",
+      "app/historicalfinancialsource.cpp": "f9d9e9e4f079e1be23a79fb04554fa2a0a6d85f8008c66937a375fe30bf3c8c3",
+      "app/analysisreportcomposer.cpp": "22b793b1d14f20643995976af8dc9d470658adb3dce5d5749abd2267091b886f",
+      "app/legacybusinessanalysisadapter.cpp": "99d102fe039deaca97783b52e5e7555df31a829e1d58acbb89f8076089bdd9b4",
+      "app/analysisreview.h": "354d88270e242552acbb0ff658b33d759b3ca948c0436da4fa1df5a976406d87",
+      "app/legacy-ppt/cwtjdccwppt.cpp": "f86289b3cd8c53d95f875dc7641b1bdf94b29aef8b289ba8e2e7b802b2a84526",
+      "app/legacypresentationrenderer.cpp": "dfb6a004f0bfcd1e47b1f702611355a698fe5eefa32f5cd35f3bf9b57091594d",
+      "parsecwtj.cpp": "97ed6574aeea04af4fa4f54a312487fe0831647a64809704362d1e2a25726810",
+      "tests/financial-content-audit.cpp": "ffda03f677e4dca4a01bb3469ffd41ef4a56c4b3dfc22ca691c6c6c9532df36f",
+      "tests/verify-financial-content-audit.py": "6e07155c9682a169595808963fba90e79570acf2733e7c9e4effbe17ce330b19"
+    },
+    "instrumentation": [
+      "shared seeded random entry in Base/MS/ZB",
+      "two time-seeded shuffles per renderer",
+      "archived func.h replaced by narrow analysishelpers.h"
+    ],
+    "production_modified": false
+  },
+  "fixtures": [
+    {
+      "case": "A",
+      "period": "2025年1月1日至2025年12月31日",
+      "balance_unit": "元",
+      "income_unit": "元",
+      "balance_assets": [
+        [
+          "货币资金",
+          300000,
+          400000
+        ],
+        [
+          "应收账款",
+          200000,
+          250000
+        ],
+        [
+          "预付账款",
+          50000,
+          50000
+        ],
+        [
+          "存货",
+          450000,
+          500000
+        ],
+        [
+          "流动资产合计",
+          1000000,
+          1200000
+        ],
+        [
+          "固定资产",
+          600000,
+          600000
+        ],
+        [
+          "无形资产",
+          150000,
+          150000
+        ],
+        [
+          "长期待摊费用",
+          50000,
+          50000
+        ],
+        [
+          "非流动资产合计",
+          800000,
+          800000
+        ],
+        [
+          "资产合计",
+          1800000,
+          2000000
+        ]
+      ],
+      "balance_liabilities_equity": [
+        [
+          "短期借款",
+          200000,
+          200000
+        ],
+        [
+          "应付账款",
+          200000,
+          250000
+        ],
+        [
+          "应交税费",
+          50000,
+          50000
+        ],
+        [
+          "其他应付款",
+          50000,
+          100000
+        ],
+        [
+          "流动负债合计",
+          500000,
+          600000
+        ],
+        [
+          "长期借款",
+          200000,
+          200000
+        ],
+        [
+          "非流动负债合计",
+          200000,
+          200000
+        ],
+        [
+          "负债合计",
+          700000,
+          800000
+        ],
+        [
+          "实收资本",
+          1000000,
+          1000000
+        ],
+        [
+          "未分配利润",
+          100000,
+          200000
+        ],
+        [
+          "所有者权益合计",
+          1100000,
+          1200000
+        ],
+        [
+          "负债和所有者权益合计",
+          1800000,
+          2000000
+        ]
+      ],
+      "income": [
+        {
+          "label": "一、营业收入",
+          "current": 1200000,
+          "previous": 1000000
+        },
+        {
+          "label": "减：营业成本",
+          "current": 840000,
+          "previous": 700000
+        },
+        {
+          "label": "税金及附加",
+          "current": 20000,
+          "previous": 15000
+        },
+        {
+          "label": "销售费用",
+          "current": 60000,
+          "previous": 60000
+        },
+        {
+          "label": "管理费用",
+          "current": 50000,
+          "previous": 50000
+        },
+        {
+          "label": "研发费用",
+          "current": 60000,
+          "previous": 50000
+        },
+        {
+          "label": "财务费用",
+          "current": 20000,
+          "previous": 25000
+        },
+        {
+          "label": "二、营业利润",
+          "current": 150000,
+          "previous": 100000
+        },
+        {
+          "label": "加：营业外收入",
+          "current": 0,
+          "previous": 0
+        },
+        {
+          "label": "减：营业外支出",
+          "current": 0,
+          "previous": 0
+        },
+        {
+          "label": "三、利润总额",
+          "current": 150000,
+          "previous": 100000
+        },
+        {
+          "label": "减：所得税费用",
+          "current": 30000,
+          "previous": 20000
+        },
+        {
+          "label": "四、净利润",
+          "current": 120000,
+          "previous": 80000
+        }
+      ],
+      "omitted_income_fields": [
+        "城市维护建设税",
+        "业务招待费",
+        "利息费用",
+        "利息收入",
+        "投资收益",
+        "其他收益",
+        "净敞口套期收益",
+        "公允价值变动收益",
+        "信用减值损失",
+        "资产减值损失",
+        "资产处置收益"
+      ],
+      "missing_policy": "Listed omitted fields are absent, not asserted zero; current parser defaults them to zero. No cash-flow statement supplied.",
+      "note": "Stock balances are specified independently; retained earnings movement does not claim a cash-flow or dividend reconciliation."
+    },
+    {
+      "case": "B",
+      "period": "2026年4月1日至2026年6月30日",
+      "balance_unit": "万元",
+      "income_unit": "万元",
+      "balance_assets": [
+        [
+          "货币资金",
+          300000,
+          400000
+        ],
+        [
+          "应收账款",
+          200000,
+          250000
+        ],
+        [
+          "预付账款",
+          50000,
+          50000
+        ],
+        [
+          "存货",
+          450000,
+          500000
+        ],
+        [
+          "流动资产合计",
+          1000000,
+          1200000
+        ],
+        [
+          "固定资产",
+          600000,
+          600000
+        ],
+        [
+          "无形资产",
+          150000,
+          150000
+        ],
+        [
+          "长期待摊费用",
+          50000,
+          50000
+        ],
+        [
+          "非流动资产合计",
+          800000,
+          800000
+        ],
+        [
+          "资产合计",
+          1800000,
+          2000000
+        ]
+      ],
+      "balance_liabilities_equity": [
+        [
+          "短期借款",
+          200000,
+          200000
+        ],
+        [
+          "应付账款",
+          200000,
+          250000
+        ],
+        [
+          "应交税费",
+          50000,
+          50000
+        ],
+        [
+          "其他应付款",
+          50000,
+          100000
+        ],
+        [
+          "流动负债合计",
+          500000,
+          600000
+        ],
+        [
+          "长期借款",
+          200000,
+          200000
+        ],
+        [
+          "非流动负债合计",
+          200000,
+          200000
+        ],
+        [
+          "负债合计",
+          700000,
+          800000
+        ],
+        [
+          "实收资本",
+          1000000,
+          1000000
+        ],
+        [
+          "未分配利润",
+          100000,
+          200000
+        ],
+        [
+          "所有者权益合计",
+          1100000,
+          1200000
+        ],
+        [
+          "负债和所有者权益合计",
+          1800000,
+          2000000
+        ]
+      ],
+      "income": [
+        {
+          "label": "一、营业收入",
+          "current": 30,
+          "previous": 25
+        },
+        {
+          "label": "减：营业成本",
+          "current": 21,
+          "previous": 17
+        },
+        {
+          "label": "税金及附加",
+          "current": 0.5,
+          "previous": 0.4
+        },
+        {
+          "label": "销售费用",
+          "current": 4,
+          "previous": 2
+        },
+        {
+          "label": "管理费用",
+          "current": 3,
+          "previous": 2
+        },
+        {
+          "label": "研发费用",
+          "current": 2,
+          "previous": 1
+        },
+        {
+          "label": "财务费用",
+          "current": 1,
+          "previous": 0.6
+        },
+        {
+          "label": "二、营业利润",
+          "current": -1.5,
+          "previous": 2
+        },
+        {
+          "label": "加：营业外收入",
+          "current": 0,
+          "previous": 0
+        },
+        {
+          "label": "减：营业外支出",
+          "current": 0,
+          "previous": 0
+        },
+        {
+          "label": "三、利润总额",
+          "current": -1.5,
+          "previous": 2
+        },
+        {
+          "label": "减：所得税费用",
+          "current": 0,
+          "previous": 0.5
+        },
+        {
+          "label": "四、净利润",
+          "current": -1.5,
+          "previous": 1.5
+        }
+      ],
+      "omitted_income_fields": [
+        "城市维护建设税",
+        "业务招待费",
+        "利息费用",
+        "利息收入",
+        "投资收益",
+        "其他收益",
+        "净敞口套期收益",
+        "公允价值变动收益",
+        "信用减值损失",
+        "资产减值损失",
+        "资产处置收益"
+      ],
+      "missing_policy": "Listed omitted fields are absent, not asserted zero; current parser defaults them to zero. No cash-flow statement supplied.",
+      "note": "Stock balances are specified independently; retained earnings movement does not claim a cash-flow or dividend reconciliation."
+    },
+    {
+      "case": "B-yuan",
+      "period": "2026年4月1日至2026年6月30日",
+      "balance_unit": "元",
+      "income_unit": "元",
+      "balance_assets": [
+        [
+          "货币资金",
+          300000,
+          400000
+        ],
+        [
+          "应收账款",
+          200000,
+          250000
+        ],
+        [
+          "预付账款",
+          50000,
+          50000
+        ],
+        [
+          "存货",
+          450000,
+          500000
+        ],
+        [
+          "流动资产合计",
+          1000000,
+          1200000
+        ],
+        [
+          "固定资产",
+          600000,
+          600000
+        ],
+        [
+          "无形资产",
+          150000,
+          150000
+        ],
+        [
+          "长期待摊费用",
+          50000,
+          50000
+        ],
+        [
+          "非流动资产合计",
+          800000,
+          800000
+        ],
+        [
+          "资产合计",
+          1800000,
+          2000000
+        ]
+      ],
+      "balance_liabilities_equity": [
+        [
+          "短期借款",
+          200000,
+          200000
+        ],
+        [
+          "应付账款",
+          200000,
+          250000
+        ],
+        [
+          "应交税费",
+          50000,
+          50000
+        ],
+        [
+          "其他应付款",
+          50000,
+          100000
+        ],
+        [
+          "流动负债合计",
+          500000,
+          600000
+        ],
+        [
+          "长期借款",
+          200000,
+          200000
+        ],
+        [
+          "非流动负债合计",
+          200000,
+          200000
+        ],
+        [
+          "负债合计",
+          700000,
+          800000
+        ],
+        [
+          "实收资本",
+          1000000,
+          1000000
+        ],
+        [
+          "未分配利润",
+          100000,
+          200000
+        ],
+        [
+          "所有者权益合计",
+          1100000,
+          1200000
+        ],
+        [
+          "负债和所有者权益合计",
+          1800000,
+          2000000
+        ]
+      ],
+      "income": [
+        {
+          "label": "一、营业收入",
+          "current": 300000,
+          "previous": 250000
+        },
+        {
+          "label": "减：营业成本",
+          "current": 210000,
+          "previous": 170000
+        },
+        {
+          "label": "税金及附加",
+          "current": 5000.0,
+          "previous": 4000.0
+        },
+        {
+          "label": "销售费用",
+          "current": 40000,
+          "previous": 20000
+        },
+        {
+          "label": "管理费用",
+          "current": 30000,
+          "previous": 20000
+        },
+        {
+          "label": "研发费用",
+          "current": 20000,
+          "previous": 10000
+        },
+        {
+          "label": "财务费用",
+          "current": 10000,
+          "previous": 6000.0
+        },
+        {
+          "label": "二、营业利润",
+          "current": -15000.0,
+          "previous": 20000
+        },
+        {
+          "label": "加：营业外收入",
+          "current": 0,
+          "previous": 0
+        },
+        {
+          "label": "减：营业外支出",
+          "current": 0,
+          "previous": 0
+        },
+        {
+          "label": "三、利润总额",
+          "current": -15000.0,
+          "previous": 20000
+        },
+        {
+          "label": "减：所得税费用",
+          "current": 0,
+          "previous": 5000.0
+        },
+        {
+          "label": "四、净利润",
+          "current": -15000.0,
+          "previous": 15000.0
+        }
+      ],
+      "omitted_income_fields": [
+        "城市维护建设税",
+        "业务招待费",
+        "利息费用",
+        "利息收入",
+        "投资收益",
+        "其他收益",
+        "净敞口套期收益",
+        "公允价值变动收益",
+        "信用减值损失",
+        "资产减值损失",
+        "资产处置收益"
+      ],
+      "missing_policy": "Listed omitted fields are absent, not asserted zero; current parser defaults them to zero. No cash-flow statement supplied.",
+      "note": "Stock balances are specified independently; retained earnings movement does not claim a cash-flow or dividend reconciliation."
+    },
+    {
+      "case": "B-mixed",
+      "period": "2026年4月1日至2026年6月30日",
+      "balance_unit": "元",
+      "income_unit": "万元",
+      "balance_assets": [
+        [
+          "货币资金",
+          300000,
+          400000
+        ],
+        [
+          "应收账款",
+          200000,
+          250000
+        ],
+        [
+          "预付账款",
+          50000,
+          50000
+        ],
+        [
+          "存货",
+          450000,
+          500000
+        ],
+        [
+          "流动资产合计",
+          1000000,
+          1200000
+        ],
+        [
+          "固定资产",
+          600000,
+          600000
+        ],
+        [
+          "无形资产",
+          150000,
+          150000
+        ],
+        [
+          "长期待摊费用",
+          50000,
+          50000
+        ],
+        [
+          "非流动资产合计",
+          800000,
+          800000
+        ],
+        [
+          "资产合计",
+          1800000,
+          2000000
+        ]
+      ],
+      "balance_liabilities_equity": [
+        [
+          "短期借款",
+          200000,
+          200000
+        ],
+        [
+          "应付账款",
+          200000,
+          250000
+        ],
+        [
+          "应交税费",
+          50000,
+          50000
+        ],
+        [
+          "其他应付款",
+          50000,
+          100000
+        ],
+        [
+          "流动负债合计",
+          500000,
+          600000
+        ],
+        [
+          "长期借款",
+          200000,
+          200000
+        ],
+        [
+          "非流动负债合计",
+          200000,
+          200000
+        ],
+        [
+          "负债合计",
+          700000,
+          800000
+        ],
+        [
+          "实收资本",
+          1000000,
+          1000000
+        ],
+        [
+          "未分配利润",
+          100000,
+          200000
+        ],
+        [
+          "所有者权益合计",
+          1100000,
+          1200000
+        ],
+        [
+          "负债和所有者权益合计",
+          1800000,
+          2000000
+        ]
+      ],
+      "income": [
+        {
+          "label": "一、营业收入",
+          "current": 30,
+          "previous": 25
+        },
+        {
+          "label": "减：营业成本",
+          "current": 21,
+          "previous": 17
+        },
+        {
+          "label": "税金及附加",
+          "current": 0.5,
+          "previous": 0.4
+        },
+        {
+          "label": "销售费用",
+          "current": 4,
+          "previous": 2
+        },
+        {
+          "label": "管理费用",
+          "current": 3,
+          "previous": 2
+        },
+        {
+          "label": "研发费用",
+          "current": 2,
+          "previous": 1
+        },
+        {
+          "label": "财务费用",
+          "current": 1,
+          "previous": 0.6
+        },
+        {
+          "label": "二、营业利润",
+          "current": -1.5,
+          "previous": 2
+        },
+        {
+          "label": "加：营业外收入",
+          "current": 0,
+          "previous": 0
+        },
+        {
+          "label": "减：营业外支出",
+          "current": 0,
+          "previous": 0
+        },
+        {
+          "label": "三、利润总额",
+          "current": -1.5,
+          "previous": 2
+        },
+        {
+          "label": "减：所得税费用",
+          "current": 0,
+          "previous": 0.5
+        },
+        {
+          "label": "四、净利润",
+          "current": -1.5,
+          "previous": 1.5
+        }
+      ],
+      "omitted_income_fields": [
+        "城市维护建设税",
+        "业务招待费",
+        "利息费用",
+        "利息收入",
+        "投资收益",
+        "其他收益",
+        "净敞口套期收益",
+        "公允价值变动收益",
+        "信用减值损失",
+        "资产减值损失",
+        "资产处置收益"
+      ],
+      "missing_policy": "Listed omitted fields are absent, not asserted zero; current parser defaults them to zero. No cash-flow statement supplied.",
+      "note": "Stock balances are specified independently; retained earnings movement does not claim a cash-flow or dividend reconciliation."
+    }
+  ],
+  "cases": [
+    {
+      "case": "A-1",
+      "narrativeVariant": 2,
+      "period": "2025年",
+      "parameters": "分析参数：制造业 / 一般纳税人 / 小微企业 / 城区",
+      "units": [
+        "元",
+        "元"
+      ],
+      "archived_chart_source_equal": true,
+      "archived_template_equal": true,
+      "detail_coverage": {
+        "total": 5,
+        "html": 5,
+        "generic_ppt": 5,
+        "legacy_ppt": 5
+      },
+      "artifact_sha256": {
+        "财务分析报告.html": "2fb0219feb58595e5b01f9567919ad7513f6bf13ac6ce627e17ea62550f44dad",
+        "财务分析报告.pptx": "e7c81dea43feb9fe300d946a61433ae50e70e3abab9c3dc69b83ff62d7369252",
+        "legacy.pptx": "12045d7b51b7988c301ac1570ca62d9de5637bc8e7faffe418a23e022a47ac36"
+      },
+      "brief_metrics": [
+        {
+          "label": "营业收入",
+          "value": "1200000.00",
+          "unit": "元"
+        },
+        {
+          "label": "营业成本",
+          "value": "840000.00",
+          "unit": "元"
+        },
+        {
+          "label": "销售费用",
+          "value": "60000.00",
+          "unit": "元"
+        },
+        {
+          "label": "管理费用",
+          "value": "50000.00",
+          "unit": "元"
+        },
+        {
+          "label": "研发费用",
+          "value": "60000.00",
+          "unit": "元"
+        },
+        {
+          "label": "财务费用",
+          "value": "20000.00",
+          "unit": "元"
+        },
+        {
+          "label": "税金及附加",
+          "value": "20000.00",
+          "unit": "元"
+        },
+        {
+          "label": "净利润",
+          "value": "120000.00",
+          "unit": "元"
+        },
+        {
+          "label": "净利率",
+          "value": "10.00",
+          "unit": "%"
+        }
+      ],
+      "generic_income": [
+        {
+          "label": "营业收入",
+          "previous": 100,
+          "current": 120
+        },
+        {
+          "label": "营业成本",
+          "previous": 70,
+          "current": 84
+        },
+        {
+          "label": "营业利润",
+          "previous": 10,
+          "current": 15
+        },
+        {
+          "label": "利润总额",
+          "previous": 10,
+          "current": 15
+        },
+        {
+          "label": "净利润",
+          "previous": 8,
+          "current": 12
+        }
+      ],
+      "generic_metrics": [
+        {
+          "label": "资产负债率",
+          "formula": "负债合计 ÷ 资产合计",
+          "value": 0.4
+        },
+        {
+          "label": "流动比率",
+          "formula": "流动资产 ÷ 流动负债",
+          "value": 2
+        },
+        {
+          "label": "速动比率",
+          "formula": "（流动资产 - 存货） ÷ 流动负债",
+          "value": 1.1666666666666667
+        },
+        {
+          "label": "毛利率",
+          "formula": "（营业收入 - 营业成本） ÷ 营业收入",
+          "value": 0.3
+        },
+        {
+          "label": "营业利润率",
+          "formula": "营业利润 ÷ 营业收入",
+          "value": 0.125
+        },
+        {
+          "label": "净利率",
+          "formula": "净利润 ÷ 营业收入",
+          "value": 0.1
+        },
+        {
+          "label": "期间费用率",
+          "formula": "（销售+管理+研发+财务费用） ÷ 营业收入",
+          "value": 0.15833333333333333
+        }
+      ],
+      "html_metric_table": [
+        [
+          "指标",
+          "本年累计值",
+          "上年值",
+          "变动趋势"
+        ],
+        [
+          "流动比率",
+          "2.00",
+          "2.00",
+          "0.00%"
+        ],
+        [
+          "速动比率",
+          "1.08",
+          "1.00",
+          "↑8.33%"
+        ],
+        [
+          "资产负债率",
+          "40%",
+          "38.89%",
+          "↑2.86%"
+        ],
+        [
+          "毛利率",
+          "30%",
+          "30%",
+          "0.00%"
+        ],
+        [
+          "利润率",
+          "12.5%",
+          "10%",
+          "↑25.00%"
+        ],
+        [
+          "净利率",
+          "10%",
+          "8%",
+          "↑25.00%"
+        ],
+        [
+          "净资产收益率",
+          "6.32%",
+          "4.21%",
+          "↑50.00%"
+        ],
+        [
+          "应收账款周转率",
+          "5.33",
+          "4.44",
+          "↑20.00%"
+        ],
+        [
+          "存货周转率",
+          "1.77",
+          "1.47",
+          "↑20.00%"
+        ],
+        [
+          "营业费用率",
+          "10.83%",
+          "13.5%",
+          "↓19.75%"
+        ],
+        [
+          "费用收入比",
+          "80.83%",
+          "83.5%",
+          "↓3.19%"
+        ]
+      ],
+      "tables_and_active_slides": {
+        "html_tables": 7,
+        "generic_slides": 28,
+        "legacy_slides": 17
+      },
+      "generic_income_chart": [
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "100",
+            "70",
+            "10",
+            "10",
+            "8"
+          ]
+        },
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "120",
+            "84",
+            "15",
+            "15",
+            "12"
+          ]
+        }
+      ],
+      "html_first_chart_series": [
+        {
+          "type": "bar",
+          "data": [
+            180,
+            100,
+            80
+          ]
+        },
+        {
+          "type": "bar",
+          "data": [
+            200,
+            120,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "case": "A-5",
+      "narrativeVariant": 1,
+      "period": "2025年",
+      "parameters": "分析参数：制造业 / 一般纳税人 / 小微企业 / 城区",
+      "units": [
+        "元",
+        "元"
+      ],
+      "archived_chart_source_equal": true,
+      "archived_template_equal": true,
+      "detail_coverage": {
+        "total": 5,
+        "html": 5,
+        "generic_ppt": 5,
+        "legacy_ppt": 5
+      },
+      "artifact_sha256": {
+        "财务分析报告.html": "c0bd37141d65676d9fd472b87e3a1a7b55d2776e83600f424175de43ad2b1977",
+        "财务分析报告.pptx": "ace26accb4b0dd4b5d8a0987977beab23398228417133f19126c51b4045ae350",
+        "legacy.pptx": "92352c2f47e56715046a9c3fc565311124dd480fc311321b42872d59070d753a"
+      },
+      "brief_metrics": [
+        {
+          "label": "营业收入",
+          "value": "1200000.00",
+          "unit": "元"
+        },
+        {
+          "label": "营业成本",
+          "value": "840000.00",
+          "unit": "元"
+        },
+        {
+          "label": "销售费用",
+          "value": "60000.00",
+          "unit": "元"
+        },
+        {
+          "label": "管理费用",
+          "value": "50000.00",
+          "unit": "元"
+        },
+        {
+          "label": "研发费用",
+          "value": "60000.00",
+          "unit": "元"
+        },
+        {
+          "label": "财务费用",
+          "value": "20000.00",
+          "unit": "元"
+        },
+        {
+          "label": "税金及附加",
+          "value": "20000.00",
+          "unit": "元"
+        },
+        {
+          "label": "净利润",
+          "value": "120000.00",
+          "unit": "元"
+        },
+        {
+          "label": "净利率",
+          "value": "10.00",
+          "unit": "%"
+        }
+      ],
+      "generic_income": [
+        {
+          "label": "营业收入",
+          "previous": 100,
+          "current": 120
+        },
+        {
+          "label": "营业成本",
+          "previous": 70,
+          "current": 84
+        },
+        {
+          "label": "营业利润",
+          "previous": 10,
+          "current": 15
+        },
+        {
+          "label": "利润总额",
+          "previous": 10,
+          "current": 15
+        },
+        {
+          "label": "净利润",
+          "previous": 8,
+          "current": 12
+        }
+      ],
+      "generic_metrics": [
+        {
+          "label": "资产负债率",
+          "formula": "负债合计 ÷ 资产合计",
+          "value": 0.4
+        },
+        {
+          "label": "流动比率",
+          "formula": "流动资产 ÷ 流动负债",
+          "value": 2
+        },
+        {
+          "label": "速动比率",
+          "formula": "（流动资产 - 存货） ÷ 流动负债",
+          "value": 1.1666666666666667
+        },
+        {
+          "label": "毛利率",
+          "formula": "（营业收入 - 营业成本） ÷ 营业收入",
+          "value": 0.3
+        },
+        {
+          "label": "营业利润率",
+          "formula": "营业利润 ÷ 营业收入",
+          "value": 0.125
+        },
+        {
+          "label": "净利率",
+          "formula": "净利润 ÷ 营业收入",
+          "value": 0.1
+        },
+        {
+          "label": "期间费用率",
+          "formula": "（销售+管理+研发+财务费用） ÷ 营业收入",
+          "value": 0.15833333333333333
+        }
+      ],
+      "html_metric_table": [
+        [
+          "指标",
+          "本年累计值",
+          "上年值",
+          "变动趋势"
+        ],
+        [
+          "流动比率",
+          "2.00",
+          "2.00",
+          "0.00%"
+        ],
+        [
+          "速动比率",
+          "1.08",
+          "1.00",
+          "↑8.33%"
+        ],
+        [
+          "资产负债率",
+          "40%",
+          "38.89%",
+          "↑2.86%"
+        ],
+        [
+          "毛利率",
+          "30%",
+          "30%",
+          "0.00%"
+        ],
+        [
+          "利润率",
+          "12.5%",
+          "10%",
+          "↑25.00%"
+        ],
+        [
+          "净利率",
+          "10%",
+          "8%",
+          "↑25.00%"
+        ],
+        [
+          "净资产收益率",
+          "6.32%",
+          "4.21%",
+          "↑50.00%"
+        ],
+        [
+          "应收账款周转率",
+          "5.33",
+          "4.44",
+          "↑20.00%"
+        ],
+        [
+          "存货周转率",
+          "1.77",
+          "1.47",
+          "↑20.00%"
+        ],
+        [
+          "营业费用率",
+          "10.83%",
+          "13.5%",
+          "↓19.75%"
+        ],
+        [
+          "费用收入比",
+          "80.83%",
+          "83.5%",
+          "↓3.19%"
+        ]
+      ],
+      "tables_and_active_slides": {
+        "html_tables": 5,
+        "generic_slides": 28,
+        "legacy_slides": 17
+      },
+      "generic_income_chart": [
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "100",
+            "70",
+            "10",
+            "10",
+            "8"
+          ]
+        },
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "120",
+            "84",
+            "15",
+            "15",
+            "12"
+          ]
+        }
+      ],
+      "html_first_chart_series": [
+        {
+          "type": "bar3D",
+          "data": [
+            [
+              0,
+              0,
+              200
+            ],
+            [
+              0,
+              1,
+              180
+            ],
+            [
+              1,
+              0,
+              120
+            ],
+            [
+              1,
+              1,
+              100
+            ],
+            [
+              2,
+              0,
+              80
+            ],
+            [
+              2,
+              1,
+              80
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "B-1",
+      "narrativeVariant": 2,
+      "period": "2026年二季度",
+      "parameters": "分析参数：制造业 / 一般纳税人 / 小微企业 / 城区",
+      "units": [
+        "万元",
+        "万元"
+      ],
+      "archived_chart_source_equal": true,
+      "archived_template_equal": true,
+      "detail_coverage": {
+        "total": 4,
+        "html": 4,
+        "generic_ppt": 4,
+        "legacy_ppt": 4
+      },
+      "artifact_sha256": {
+        "财务分析报告.html": "261b0ba11f930aa5e5b7c0a2a9823a2b2c350aee839dd16a38e6233d83f172ed",
+        "财务分析报告.pptx": "79c05e4546794a7c2b391edef263f6b77d468aec5c7142a49dc28bf146e16525",
+        "legacy.pptx": "0ef19e79fbcdfa84fd80a1147d654693e307635ff3608a539316e9bc0e5d0954"
+      },
+      "brief_metrics": [
+        {
+          "label": "营业收入",
+          "value": "30.00",
+          "unit": "万元"
+        },
+        {
+          "label": "营业成本",
+          "value": "21.00",
+          "unit": "万元"
+        },
+        {
+          "label": "销售费用",
+          "value": "4.00",
+          "unit": "万元"
+        },
+        {
+          "label": "管理费用",
+          "value": "3.00",
+          "unit": "万元"
+        },
+        {
+          "label": "研发费用",
+          "value": "2.00",
+          "unit": "万元"
+        },
+        {
+          "label": "财务费用",
+          "value": "1.00",
+          "unit": "万元"
+        },
+        {
+          "label": "税金及附加",
+          "value": "0.50",
+          "unit": "万元"
+        },
+        {
+          "label": "净利润",
+          "value": "-1.50",
+          "unit": "万元"
+        },
+        {
+          "label": "净利率",
+          "value": "-5.00",
+          "unit": "%"
+        }
+      ],
+      "generic_income": [
+        {
+          "label": "营业收入",
+          "previous": 25,
+          "current": 30
+        },
+        {
+          "label": "营业成本",
+          "previous": 17,
+          "current": 21
+        },
+        {
+          "label": "营业利润",
+          "previous": 2,
+          "current": -1.5
+        },
+        {
+          "label": "利润总额",
+          "previous": 2,
+          "current": -1.5
+        },
+        {
+          "label": "净利润",
+          "previous": 1.5,
+          "current": -1.5
+        }
+      ],
+      "generic_metrics": [
+        {
+          "label": "资产负债率",
+          "formula": "负债合计 ÷ 资产合计",
+          "value": 0.4
+        },
+        {
+          "label": "流动比率",
+          "formula": "流动资产 ÷ 流动负债",
+          "value": 2
+        },
+        {
+          "label": "速动比率",
+          "formula": "（流动资产 - 存货） ÷ 流动负债",
+          "value": 1.1666666666666667
+        },
+        {
+          "label": "毛利率",
+          "formula": "（营业收入 - 营业成本） ÷ 营业收入",
+          "value": 0.3
+        },
+        {
+          "label": "营业利润率",
+          "formula": "营业利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "净利率",
+          "formula": "净利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "期间费用率",
+          "formula": "（销售+管理+研发+财务费用） ÷ 营业收入",
+          "value": 0.3333333333333333
+        }
+      ],
+      "html_metric_table": [
+        [
+          "指标",
+          "本期值",
+          "上年同期值",
+          "变动趋势"
+        ],
+        [
+          "流动比率",
+          "2.00",
+          "2.00",
+          "0.00%"
+        ],
+        [
+          "速动比率",
+          "1.08",
+          "1.00",
+          "↑8.33%"
+        ],
+        [
+          "资产负债率",
+          "40%",
+          "38.89%",
+          "↑2.86%"
+        ],
+        [
+          "毛利率",
+          "30%",
+          "32%",
+          "↓6.25%"
+        ],
+        [
+          "利润率",
+          "-5%",
+          "8%",
+          "↓162.50%"
+        ],
+        [
+          "净利率",
+          "-5%",
+          "6%",
+          "↓183.33%"
+        ],
+        [
+          "净资产收益率",
+          "-0.79%",
+          "0.79%",
+          "↓200.00%"
+        ],
+        [
+          "应收账款周转率",
+          "1.33",
+          "1.11",
+          "↑20.00%"
+        ],
+        [
+          "存货周转率",
+          "0.44",
+          "0.36",
+          "↑23.53%"
+        ],
+        [
+          "营业费用率",
+          "26.67%",
+          "18.4%",
+          "↑44.93%"
+        ],
+        [
+          "费用收入比",
+          "96.67%",
+          "86.4%",
+          "↑11.88%"
+        ]
+      ],
+      "tables_and_active_slides": {
+        "html_tables": 7,
+        "generic_slides": 28,
+        "legacy_slides": 17
+      },
+      "generic_income_chart": [
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "25",
+            "17",
+            "2",
+            "2",
+            "1.5"
+          ]
+        },
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "30",
+            "21",
+            "-1.5",
+            "-1.5",
+            "-1.5"
+          ]
+        }
+      ],
+      "html_first_chart_series": [
+        {
+          "type": "bar",
+          "data": [
+            180,
+            100,
+            80
+          ]
+        },
+        {
+          "type": "bar",
+          "data": [
+            200,
+            120,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "case": "B-5",
+      "narrativeVariant": 1,
+      "period": "2026年二季度",
+      "parameters": "分析参数：制造业 / 一般纳税人 / 小微企业 / 城区",
+      "units": [
+        "万元",
+        "万元"
+      ],
+      "archived_chart_source_equal": true,
+      "archived_template_equal": true,
+      "detail_coverage": {
+        "total": 4,
+        "html": 4,
+        "generic_ppt": 4,
+        "legacy_ppt": 4
+      },
+      "artifact_sha256": {
+        "财务分析报告.html": "9f13db2b92c9bd0a1bdb487740df25b8931218181e3130e164995fc961405d7b",
+        "财务分析报告.pptx": "65dddd805ba3afec5f1c799fd82d669f9d1a0e8d67a79497de28fe70456212da",
+        "legacy.pptx": "8301b374274701f440ee4a42b48ebf13733265b873648b1db5cf34824870e788"
+      },
+      "brief_metrics": [
+        {
+          "label": "营业收入",
+          "value": "30.00",
+          "unit": "万元"
+        },
+        {
+          "label": "营业成本",
+          "value": "21.00",
+          "unit": "万元"
+        },
+        {
+          "label": "销售费用",
+          "value": "4.00",
+          "unit": "万元"
+        },
+        {
+          "label": "管理费用",
+          "value": "3.00",
+          "unit": "万元"
+        },
+        {
+          "label": "研发费用",
+          "value": "2.00",
+          "unit": "万元"
+        },
+        {
+          "label": "财务费用",
+          "value": "1.00",
+          "unit": "万元"
+        },
+        {
+          "label": "税金及附加",
+          "value": "0.50",
+          "unit": "万元"
+        },
+        {
+          "label": "净利润",
+          "value": "-1.50",
+          "unit": "万元"
+        },
+        {
+          "label": "净利率",
+          "value": "-5.00",
+          "unit": "%"
+        }
+      ],
+      "generic_income": [
+        {
+          "label": "营业收入",
+          "previous": 25,
+          "current": 30
+        },
+        {
+          "label": "营业成本",
+          "previous": 17,
+          "current": 21
+        },
+        {
+          "label": "营业利润",
+          "previous": 2,
+          "current": -1.5
+        },
+        {
+          "label": "利润总额",
+          "previous": 2,
+          "current": -1.5
+        },
+        {
+          "label": "净利润",
+          "previous": 1.5,
+          "current": -1.5
+        }
+      ],
+      "generic_metrics": [
+        {
+          "label": "资产负债率",
+          "formula": "负债合计 ÷ 资产合计",
+          "value": 0.4
+        },
+        {
+          "label": "流动比率",
+          "formula": "流动资产 ÷ 流动负债",
+          "value": 2
+        },
+        {
+          "label": "速动比率",
+          "formula": "（流动资产 - 存货） ÷ 流动负债",
+          "value": 1.1666666666666667
+        },
+        {
+          "label": "毛利率",
+          "formula": "（营业收入 - 营业成本） ÷ 营业收入",
+          "value": 0.3
+        },
+        {
+          "label": "营业利润率",
+          "formula": "营业利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "净利率",
+          "formula": "净利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "期间费用率",
+          "formula": "（销售+管理+研发+财务费用） ÷ 营业收入",
+          "value": 0.3333333333333333
+        }
+      ],
+      "html_metric_table": [
+        [
+          "指标",
+          "本期值",
+          "上年同期值",
+          "变动趋势"
+        ],
+        [
+          "流动比率",
+          "2.00",
+          "2.00",
+          "0.00%"
+        ],
+        [
+          "速动比率",
+          "1.08",
+          "1.00",
+          "↑8.33%"
+        ],
+        [
+          "资产负债率",
+          "40%",
+          "38.89%",
+          "↑2.86%"
+        ],
+        [
+          "毛利率",
+          "30%",
+          "32%",
+          "↓6.25%"
+        ],
+        [
+          "利润率",
+          "-5%",
+          "8%",
+          "↓162.50%"
+        ],
+        [
+          "净利率",
+          "-5%",
+          "6%",
+          "↓183.33%"
+        ],
+        [
+          "净资产收益率",
+          "-0.79%",
+          "0.79%",
+          "↓200.00%"
+        ],
+        [
+          "应收账款周转率",
+          "1.33",
+          "1.11",
+          "↑20.00%"
+        ],
+        [
+          "存货周转率",
+          "0.44",
+          "0.36",
+          "↑23.53%"
+        ],
+        [
+          "营业费用率",
+          "26.67%",
+          "18.4%",
+          "↑44.93%"
+        ],
+        [
+          "费用收入比",
+          "96.67%",
+          "86.4%",
+          "↑11.88%"
+        ]
+      ],
+      "tables_and_active_slides": {
+        "html_tables": 5,
+        "generic_slides": 28,
+        "legacy_slides": 17
+      },
+      "generic_income_chart": [
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "25",
+            "17",
+            "2",
+            "2",
+            "1.5"
+          ]
+        },
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "30",
+            "21",
+            "-1.5",
+            "-1.5",
+            "-1.5"
+          ]
+        }
+      ],
+      "html_first_chart_series": [
+        {
+          "type": "bar3D",
+          "data": [
+            [
+              0,
+              0,
+              200
+            ],
+            [
+              0,
+              1,
+              180
+            ],
+            [
+              1,
+              0,
+              120
+            ],
+            [
+              1,
+              1,
+              100
+            ],
+            [
+              2,
+              0,
+              80
+            ],
+            [
+              2,
+              1,
+              80
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "B-yuan-1",
+      "narrativeVariant": 2,
+      "period": "2026年二季度",
+      "parameters": "分析参数：制造业 / 一般纳税人 / 小微企业 / 城区",
+      "units": [
+        "元",
+        "元"
+      ],
+      "archived_chart_source_equal": true,
+      "archived_template_equal": true,
+      "detail_coverage": {
+        "total": 4,
+        "html": 4,
+        "generic_ppt": 4,
+        "legacy_ppt": 4
+      },
+      "artifact_sha256": {
+        "财务分析报告.html": "4490e24e9119003443819cd0ccbcc7a472e98ace5c81db09c6b4c7bfac4ad33a",
+        "财务分析报告.pptx": "9326f03a5e267bf1bcaac675a7943aa4927e3e5dc52e93017874bf193138a9e7",
+        "legacy.pptx": "f8e7d57e6b07dbcb0ae7b957485752bf6c77f047371f861e8bf1de5299a65755"
+      },
+      "brief_metrics": [
+        {
+          "label": "营业收入",
+          "value": "300000.00",
+          "unit": "元"
+        },
+        {
+          "label": "营业成本",
+          "value": "210000.00",
+          "unit": "元"
+        },
+        {
+          "label": "销售费用",
+          "value": "40000.00",
+          "unit": "元"
+        },
+        {
+          "label": "管理费用",
+          "value": "30000.00",
+          "unit": "元"
+        },
+        {
+          "label": "研发费用",
+          "value": "20000.00",
+          "unit": "元"
+        },
+        {
+          "label": "财务费用",
+          "value": "10000.00",
+          "unit": "元"
+        },
+        {
+          "label": "税金及附加",
+          "value": "5000.00",
+          "unit": "元"
+        },
+        {
+          "label": "净利润",
+          "value": "-15000.00",
+          "unit": "元"
+        },
+        {
+          "label": "净利率",
+          "value": "-5.00",
+          "unit": "%"
+        }
+      ],
+      "generic_income": [
+        {
+          "label": "营业收入",
+          "previous": 25,
+          "current": 30
+        },
+        {
+          "label": "营业成本",
+          "previous": 17,
+          "current": 21
+        },
+        {
+          "label": "营业利润",
+          "previous": 2,
+          "current": -1.5
+        },
+        {
+          "label": "利润总额",
+          "previous": 2,
+          "current": -1.5
+        },
+        {
+          "label": "净利润",
+          "previous": 1.5,
+          "current": -1.5
+        }
+      ],
+      "generic_metrics": [
+        {
+          "label": "资产负债率",
+          "formula": "负债合计 ÷ 资产合计",
+          "value": 0.4
+        },
+        {
+          "label": "流动比率",
+          "formula": "流动资产 ÷ 流动负债",
+          "value": 2
+        },
+        {
+          "label": "速动比率",
+          "formula": "（流动资产 - 存货） ÷ 流动负债",
+          "value": 1.1666666666666667
+        },
+        {
+          "label": "毛利率",
+          "formula": "（营业收入 - 营业成本） ÷ 营业收入",
+          "value": 0.3
+        },
+        {
+          "label": "营业利润率",
+          "formula": "营业利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "净利率",
+          "formula": "净利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "期间费用率",
+          "formula": "（销售+管理+研发+财务费用） ÷ 营业收入",
+          "value": 0.3333333333333333
+        }
+      ],
+      "html_metric_table": [
+        [
+          "指标",
+          "本期值",
+          "上年同期值",
+          "变动趋势"
+        ],
+        [
+          "流动比率",
+          "2.00",
+          "2.00",
+          "0.00%"
+        ],
+        [
+          "速动比率",
+          "1.08",
+          "1.00",
+          "↑8.33%"
+        ],
+        [
+          "资产负债率",
+          "40%",
+          "38.89%",
+          "↑2.86%"
+        ],
+        [
+          "毛利率",
+          "30%",
+          "32%",
+          "↓6.25%"
+        ],
+        [
+          "利润率",
+          "-5%",
+          "8%",
+          "↓162.50%"
+        ],
+        [
+          "净利率",
+          "-5%",
+          "6%",
+          "↓183.33%"
+        ],
+        [
+          "净资产收益率",
+          "-0.79%",
+          "0.79%",
+          "↓200.00%"
+        ],
+        [
+          "应收账款周转率",
+          "1.33",
+          "1.11",
+          "↑20.00%"
+        ],
+        [
+          "存货周转率",
+          "0.44",
+          "0.36",
+          "↑23.53%"
+        ],
+        [
+          "营业费用率",
+          "26.67%",
+          "18.4%",
+          "↑44.93%"
+        ],
+        [
+          "费用收入比",
+          "96.67%",
+          "86.4%",
+          "↑11.88%"
+        ]
+      ],
+      "tables_and_active_slides": {
+        "html_tables": 7,
+        "generic_slides": 28,
+        "legacy_slides": 17
+      },
+      "generic_income_chart": [
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "25",
+            "17",
+            "2",
+            "2",
+            "1.5"
+          ]
+        },
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "30",
+            "21",
+            "-1.5",
+            "-1.5",
+            "-1.5"
+          ]
+        }
+      ],
+      "html_first_chart_series": [
+        {
+          "type": "bar",
+          "data": [
+            180,
+            100,
+            80
+          ]
+        },
+        {
+          "type": "bar",
+          "data": [
+            200,
+            120,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "case": "B-yuan-5",
+      "narrativeVariant": 1,
+      "period": "2026年二季度",
+      "parameters": "分析参数：制造业 / 一般纳税人 / 小微企业 / 城区",
+      "units": [
+        "元",
+        "元"
+      ],
+      "archived_chart_source_equal": true,
+      "archived_template_equal": true,
+      "detail_coverage": {
+        "total": 4,
+        "html": 4,
+        "generic_ppt": 4,
+        "legacy_ppt": 4
+      },
+      "artifact_sha256": {
+        "财务分析报告.html": "ab179bca5746e27545540e8d6af6750258aa4e7044629e9e6587b3c673605b38",
+        "财务分析报告.pptx": "c825b264b8218c9359ea098e2599fe13a671a7358472befe6cf3dcc2ef83d177",
+        "legacy.pptx": "f0af534dcb6155aaab01f9a9cf7490b2a6f519f6095a2659cd1f5a732575f5b5"
+      },
+      "brief_metrics": [
+        {
+          "label": "营业收入",
+          "value": "300000.00",
+          "unit": "元"
+        },
+        {
+          "label": "营业成本",
+          "value": "210000.00",
+          "unit": "元"
+        },
+        {
+          "label": "销售费用",
+          "value": "40000.00",
+          "unit": "元"
+        },
+        {
+          "label": "管理费用",
+          "value": "30000.00",
+          "unit": "元"
+        },
+        {
+          "label": "研发费用",
+          "value": "20000.00",
+          "unit": "元"
+        },
+        {
+          "label": "财务费用",
+          "value": "10000.00",
+          "unit": "元"
+        },
+        {
+          "label": "税金及附加",
+          "value": "5000.00",
+          "unit": "元"
+        },
+        {
+          "label": "净利润",
+          "value": "-15000.00",
+          "unit": "元"
+        },
+        {
+          "label": "净利率",
+          "value": "-5.00",
+          "unit": "%"
+        }
+      ],
+      "generic_income": [
+        {
+          "label": "营业收入",
+          "previous": 25,
+          "current": 30
+        },
+        {
+          "label": "营业成本",
+          "previous": 17,
+          "current": 21
+        },
+        {
+          "label": "营业利润",
+          "previous": 2,
+          "current": -1.5
+        },
+        {
+          "label": "利润总额",
+          "previous": 2,
+          "current": -1.5
+        },
+        {
+          "label": "净利润",
+          "previous": 1.5,
+          "current": -1.5
+        }
+      ],
+      "generic_metrics": [
+        {
+          "label": "资产负债率",
+          "formula": "负债合计 ÷ 资产合计",
+          "value": 0.4
+        },
+        {
+          "label": "流动比率",
+          "formula": "流动资产 ÷ 流动负债",
+          "value": 2
+        },
+        {
+          "label": "速动比率",
+          "formula": "（流动资产 - 存货） ÷ 流动负债",
+          "value": 1.1666666666666667
+        },
+        {
+          "label": "毛利率",
+          "formula": "（营业收入 - 营业成本） ÷ 营业收入",
+          "value": 0.3
+        },
+        {
+          "label": "营业利润率",
+          "formula": "营业利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "净利率",
+          "formula": "净利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "期间费用率",
+          "formula": "（销售+管理+研发+财务费用） ÷ 营业收入",
+          "value": 0.3333333333333333
+        }
+      ],
+      "html_metric_table": [
+        [
+          "指标",
+          "本期值",
+          "上年同期值",
+          "变动趋势"
+        ],
+        [
+          "流动比率",
+          "2.00",
+          "2.00",
+          "0.00%"
+        ],
+        [
+          "速动比率",
+          "1.08",
+          "1.00",
+          "↑8.33%"
+        ],
+        [
+          "资产负债率",
+          "40%",
+          "38.89%",
+          "↑2.86%"
+        ],
+        [
+          "毛利率",
+          "30%",
+          "32%",
+          "↓6.25%"
+        ],
+        [
+          "利润率",
+          "-5%",
+          "8%",
+          "↓162.50%"
+        ],
+        [
+          "净利率",
+          "-5%",
+          "6%",
+          "↓183.33%"
+        ],
+        [
+          "净资产收益率",
+          "-0.79%",
+          "0.79%",
+          "↓200.00%"
+        ],
+        [
+          "应收账款周转率",
+          "1.33",
+          "1.11",
+          "↑20.00%"
+        ],
+        [
+          "存货周转率",
+          "0.44",
+          "0.36",
+          "↑23.53%"
+        ],
+        [
+          "营业费用率",
+          "26.67%",
+          "18.4%",
+          "↑44.93%"
+        ],
+        [
+          "费用收入比",
+          "96.67%",
+          "86.4%",
+          "↑11.88%"
+        ]
+      ],
+      "tables_and_active_slides": {
+        "html_tables": 5,
+        "generic_slides": 28,
+        "legacy_slides": 17
+      },
+      "generic_income_chart": [
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "25",
+            "17",
+            "2",
+            "2",
+            "1.5"
+          ]
+        },
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "30",
+            "21",
+            "-1.5",
+            "-1.5",
+            "-1.5"
+          ]
+        }
+      ],
+      "html_first_chart_series": [
+        {
+          "type": "bar3D",
+          "data": [
+            [
+              0,
+              0,
+              200
+            ],
+            [
+              0,
+              1,
+              180
+            ],
+            [
+              1,
+              0,
+              120
+            ],
+            [
+              1,
+              1,
+              100
+            ],
+            [
+              2,
+              0,
+              80
+            ],
+            [
+              2,
+              1,
+              80
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "B-mixed-1",
+      "narrativeVariant": 2,
+      "period": "2026年二季度",
+      "parameters": "分析参数：制造业 / 一般纳税人 / 小微企业 / 城区",
+      "units": [
+        "元",
+        "万元"
+      ],
+      "archived_chart_source_equal": true,
+      "archived_template_equal": true,
+      "detail_coverage": {
+        "total": 4,
+        "html": 4,
+        "generic_ppt": 4,
+        "legacy_ppt": 4
+      },
+      "artifact_sha256": {
+        "财务分析报告.html": "9e8203512f807628157e17d1d2d2e331cbfe6f024374cca627fee7f6b1e147bc",
+        "财务分析报告.pptx": "c6990da5541eef2e95082b1155415a91a8d4c12df62e0e1bdd87c61d14dd3e8e",
+        "legacy.pptx": "93870a2a58ae1f94e81f7b98b641d8e566468ce281bdbcf73134431d2596d2be"
+      },
+      "brief_metrics": [
+        {
+          "label": "营业收入",
+          "value": "30.00",
+          "unit": "万元"
+        },
+        {
+          "label": "营业成本",
+          "value": "21.00",
+          "unit": "万元"
+        },
+        {
+          "label": "销售费用",
+          "value": "4.00",
+          "unit": "万元"
+        },
+        {
+          "label": "管理费用",
+          "value": "3.00",
+          "unit": "万元"
+        },
+        {
+          "label": "研发费用",
+          "value": "2.00",
+          "unit": "万元"
+        },
+        {
+          "label": "财务费用",
+          "value": "1.00",
+          "unit": "万元"
+        },
+        {
+          "label": "税金及附加",
+          "value": "0.50",
+          "unit": "万元"
+        },
+        {
+          "label": "净利润",
+          "value": "-1.50",
+          "unit": "万元"
+        },
+        {
+          "label": "净利率",
+          "value": "-5.00",
+          "unit": "%"
+        }
+      ],
+      "generic_income": [
+        {
+          "label": "营业收入",
+          "previous": 0.0025,
+          "current": 0.003
+        },
+        {
+          "label": "营业成本",
+          "previous": 0.0017,
+          "current": 0.0021
+        },
+        {
+          "label": "营业利润",
+          "previous": 0.0002,
+          "current": -0.00015
+        },
+        {
+          "label": "利润总额",
+          "previous": 0.0002,
+          "current": -0.00015
+        },
+        {
+          "label": "净利润",
+          "previous": 0.00015,
+          "current": -0.00015
+        }
+      ],
+      "generic_metrics": [
+        {
+          "label": "资产负债率",
+          "formula": "负债合计 ÷ 资产合计",
+          "value": 0.4
+        },
+        {
+          "label": "流动比率",
+          "formula": "流动资产 ÷ 流动负债",
+          "value": 2
+        },
+        {
+          "label": "速动比率",
+          "formula": "（流动资产 - 存货） ÷ 流动负债",
+          "value": 1.1666666666666667
+        },
+        {
+          "label": "毛利率",
+          "formula": "（营业收入 - 营业成本） ÷ 营业收入",
+          "value": 0.3
+        },
+        {
+          "label": "营业利润率",
+          "formula": "营业利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "净利率",
+          "formula": "净利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "期间费用率",
+          "formula": "（销售+管理+研发+财务费用） ÷ 营业收入",
+          "value": 0.3333333333333333
+        }
+      ],
+      "html_metric_table": [
+        [
+          "指标",
+          "本期值",
+          "上年同期值",
+          "变动趋势"
+        ],
+        [
+          "流动比率",
+          "2.00",
+          "2.00",
+          "0.00%"
+        ],
+        [
+          "速动比率",
+          "1.08",
+          "1.00",
+          "↑8.33%"
+        ],
+        [
+          "资产负债率",
+          "40%",
+          "38.89%",
+          "↑2.86%"
+        ],
+        [
+          "毛利率",
+          "30%",
+          "32%",
+          "↓6.25%"
+        ],
+        [
+          "利润率",
+          "-5%",
+          "8%",
+          "↓162.50%"
+        ],
+        [
+          "净利率",
+          "-5%",
+          "6%",
+          "↓183.33%"
+        ],
+        [
+          "净资产收益率",
+          "-0%",
+          "0%",
+          "↓200.00%"
+        ],
+        [
+          "应收账款周转率",
+          "0.00",
+          "0.00",
+          "↑20.00%"
+        ],
+        [
+          "存货周转率",
+          "0.00",
+          "0.00",
+          "↑23.53%"
+        ],
+        [
+          "营业费用率",
+          "26.67%",
+          "18.4%",
+          "↑44.93%"
+        ],
+        [
+          "费用收入比",
+          "96.67%",
+          "86.4%",
+          "↑11.88%"
+        ]
+      ],
+      "tables_and_active_slides": {
+        "html_tables": 7,
+        "generic_slides": 28,
+        "legacy_slides": 17
+      },
+      "generic_income_chart": [
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "0.0025",
+            "0.0017",
+            "0.0002",
+            "0.0002",
+            "0.00015"
+          ]
+        },
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "0.003",
+            "0.0021",
+            "-0.00015",
+            "-0.00015",
+            "-0.00015"
+          ]
+        }
+      ],
+      "html_first_chart_series": [
+        {
+          "type": "bar",
+          "data": [
+            180,
+            100,
+            80
+          ]
+        },
+        {
+          "type": "bar",
+          "data": [
+            200,
+            120,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "case": "B-mixed-5",
+      "narrativeVariant": 1,
+      "period": "2026年二季度",
+      "parameters": "分析参数：制造业 / 一般纳税人 / 小微企业 / 城区",
+      "units": [
+        "元",
+        "万元"
+      ],
+      "archived_chart_source_equal": true,
+      "archived_template_equal": true,
+      "detail_coverage": {
+        "total": 4,
+        "html": 4,
+        "generic_ppt": 4,
+        "legacy_ppt": 4
+      },
+      "artifact_sha256": {
+        "财务分析报告.html": "e4c0a8fb0fa93e9e9b18b45408ff9044714b8a6684dd00c30dc939e337672419",
+        "财务分析报告.pptx": "d9e0cb0a2eb196773bfb0d946e4874f40b22a2e35dab4b42e63561a3ff5a8352",
+        "legacy.pptx": "b8fc322db359b3207a79575d6ed97ff3ccaae37c1ffcd129298130ed3e6c608f"
+      },
+      "brief_metrics": [
+        {
+          "label": "营业收入",
+          "value": "30.00",
+          "unit": "万元"
+        },
+        {
+          "label": "营业成本",
+          "value": "21.00",
+          "unit": "万元"
+        },
+        {
+          "label": "销售费用",
+          "value": "4.00",
+          "unit": "万元"
+        },
+        {
+          "label": "管理费用",
+          "value": "3.00",
+          "unit": "万元"
+        },
+        {
+          "label": "研发费用",
+          "value": "2.00",
+          "unit": "万元"
+        },
+        {
+          "label": "财务费用",
+          "value": "1.00",
+          "unit": "万元"
+        },
+        {
+          "label": "税金及附加",
+          "value": "0.50",
+          "unit": "万元"
+        },
+        {
+          "label": "净利润",
+          "value": "-1.50",
+          "unit": "万元"
+        },
+        {
+          "label": "净利率",
+          "value": "-5.00",
+          "unit": "%"
+        }
+      ],
+      "generic_income": [
+        {
+          "label": "营业收入",
+          "previous": 0.0025,
+          "current": 0.003
+        },
+        {
+          "label": "营业成本",
+          "previous": 0.0017,
+          "current": 0.0021
+        },
+        {
+          "label": "营业利润",
+          "previous": 0.0002,
+          "current": -0.00015
+        },
+        {
+          "label": "利润总额",
+          "previous": 0.0002,
+          "current": -0.00015
+        },
+        {
+          "label": "净利润",
+          "previous": 0.00015,
+          "current": -0.00015
+        }
+      ],
+      "generic_metrics": [
+        {
+          "label": "资产负债率",
+          "formula": "负债合计 ÷ 资产合计",
+          "value": 0.4
+        },
+        {
+          "label": "流动比率",
+          "formula": "流动资产 ÷ 流动负债",
+          "value": 2
+        },
+        {
+          "label": "速动比率",
+          "formula": "（流动资产 - 存货） ÷ 流动负债",
+          "value": 1.1666666666666667
+        },
+        {
+          "label": "毛利率",
+          "formula": "（营业收入 - 营业成本） ÷ 营业收入",
+          "value": 0.3
+        },
+        {
+          "label": "营业利润率",
+          "formula": "营业利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "净利率",
+          "formula": "净利润 ÷ 营业收入",
+          "value": -0.05
+        },
+        {
+          "label": "期间费用率",
+          "formula": "（销售+管理+研发+财务费用） ÷ 营业收入",
+          "value": 0.3333333333333333
+        }
+      ],
+      "html_metric_table": [
+        [
+          "指标",
+          "本期值",
+          "上年同期值",
+          "变动趋势"
+        ],
+        [
+          "流动比率",
+          "2.00",
+          "2.00",
+          "0.00%"
+        ],
+        [
+          "速动比率",
+          "1.08",
+          "1.00",
+          "↑8.33%"
+        ],
+        [
+          "资产负债率",
+          "40%",
+          "38.89%",
+          "↑2.86%"
+        ],
+        [
+          "毛利率",
+          "30%",
+          "32%",
+          "↓6.25%"
+        ],
+        [
+          "利润率",
+          "-5%",
+          "8%",
+          "↓162.50%"
+        ],
+        [
+          "净利率",
+          "-5%",
+          "6%",
+          "↓183.33%"
+        ],
+        [
+          "净资产收益率",
+          "-0%",
+          "0%",
+          "↓200.00%"
+        ],
+        [
+          "应收账款周转率",
+          "0.00",
+          "0.00",
+          "↑20.00%"
+        ],
+        [
+          "存货周转率",
+          "0.00",
+          "0.00",
+          "↑23.53%"
+        ],
+        [
+          "营业费用率",
+          "26.67%",
+          "18.4%",
+          "↑44.93%"
+        ],
+        [
+          "费用收入比",
+          "96.67%",
+          "86.4%",
+          "↑11.88%"
+        ]
+      ],
+      "tables_and_active_slides": {
+        "html_tables": 5,
+        "generic_slides": 28,
+        "legacy_slides": 17
+      },
+      "generic_income_chart": [
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "0.0025",
+            "0.0017",
+            "0.0002",
+            "0.0002",
+            "0.00015"
+          ]
+        },
+        {
+          "name": "",
+          "categories": [
+            "营业收入",
+            "营业成本",
+            "营业利润",
+            "利润总额",
+            "净利润"
+          ],
+          "values": [
+            "0.003",
+            "0.0021",
+            "-0.00015",
+            "-0.00015",
+            "-0.00015"
+          ]
+        }
+      ],
+      "html_first_chart_series": [
+        {
+          "type": "bar3D",
+          "data": [
+            [
+              0,
+              0,
+              200
+            ],
+            [
+              0,
+              1,
+              180
+            ],
+            [
+              1,
+              0,
+              120
+            ],
+            [
+              1,
+              1,
+              100
+            ],
+            [
+              2,
+              0,
+              80
+            ],
+            [
+              2,
+              1,
+              80
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
