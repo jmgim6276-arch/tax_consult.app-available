@@ -49,8 +49,9 @@ def main():
         summary = json.loads(evidence.read_text(encoding='utf-8'))
         metrics = {m['label']: m for m in summary['metrics']}
         if name == 'zero':
-            for label in ['营业收入', '净利润', '净利率']:
-                assert not metrics[label]['value'] and metrics[label]['unavailableReason']
+            for label in ['营业收入', '净利润']:
+                assert metrics[label]['value'] == '0.00' and not metrics[label]['unavailableReason']
+            assert not metrics['净利率']['value'] and metrics['净利率']['unavailableReason']
         else:
             assert metrics['营业收入']['value'] == f'{revenue:.2f}'
             assert metrics['净利润']['value'] == f'{profit:.2f}'
@@ -58,7 +59,10 @@ def main():
             assert metrics['净利润']['unit'] == unit
             assert metrics['净利率']['value'] == '-5.00'
             assert metrics['净利率']['unit'] == '%'
-        assert not metrics['财务费用']['value'] and metrics['财务费用']['unavailableReason']
+        if omit_expense:
+            assert not metrics['财务费用']['value'] and metrics['财务费用']['unavailableReason']
+        else:
+            assert metrics['财务费用']['value'] == '0.00' and not metrics['财务费用']['unavailableReason']
         assert all(m['basis'] and m['source'] for m in metrics.values())
         print(f'PASS: overview {name}')
 

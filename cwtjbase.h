@@ -2,6 +2,7 @@
 #define CWTJBASE_H
 
 #include <QString>
+#include "app/financialvalues.h"
 #include <QColor>
 #include <QDate>
 #include <vector>
@@ -739,6 +740,7 @@ public:
 
 typedef struct _ZCFZB_New
 {
+    FinancialStatementValues values;
     bool bNB;
     QString strGS;      // 公司名称
     QString strQCName;
@@ -899,6 +901,7 @@ public:
 // bq存放的是本期数据、sq存放的是本年累计数据
 typedef struct _LRB
 {
+    FinancialStatementValues values;
     bool bNB;         // 默认是年报
     bool bSQIsBNLJ;   // 上期指的是本年累计：在Q1的季报里面，上期指的上年同期；但除此以外，季报里面的上期其实是本年累计
     bool bHaveCSWHJSS; // 是否有城市维护建设税这个项目

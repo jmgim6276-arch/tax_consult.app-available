@@ -61,6 +61,27 @@ void FinancialWorksheet::SetCell(int row, int column, const FinancialCell& cell)
     m_cells.insert(CellKey(row, column), cell);
 }
 
+void FinancialWorksheet::SetSource(const QString& fileName, bool excelCells)
+{
+    m_sourceFileName = fileName;
+    m_excelCells = excelCells;
+}
+
+QString FinancialWorksheet::SourceFileName() const { return m_sourceFileName; }
+
+QString FinancialWorksheet::Location(int row, int column) const
+{
+    if (row < 0 || column < 0 || row >= m_rowCount || column >= m_columnCount) return QString();
+    if (m_excelCells) {
+        QString letters;
+        for (int n = column + 1; n > 0; n = (n-1)/26)
+            letters.prepend(QChar('A' + (n-1)%26));
+        return letters + QString::number(row+1);
+    }
+    const auto* cell = CellAt(row, column);
+    return cell ? cell->location : QString();
+}
+
 quint64 FinancialWorksheet::CellKey(int row, int column)
 {
     return (quint64(quint32(row)) << 32) | quint32(column);

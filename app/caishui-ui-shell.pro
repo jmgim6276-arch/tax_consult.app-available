@@ -43,6 +43,7 @@ HEADERS += \
     analysisworkspace.h \
     analysisresultwidget.h \
     analysisreview.h \
+    financialvalues.h \
     fileslotwidget.h \
     stepindicator.h
 
@@ -97,6 +98,7 @@ contains(CONFIG, business_engine) {
         calamineprocessworkbookreader.h \
         pdfiumfinancialworkbookreader.h \
         financialworkbook.h \
+        financialsourcecapture.h \
         invoiceimportcontroller.h \
         invoicereportrenderer.h \
         analysisreportcomposer.h \

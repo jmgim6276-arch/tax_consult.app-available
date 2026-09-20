@@ -177,6 +177,7 @@ bool CalamineProcessWorkbookReader::Read(const QString& filePath,
         }
 
         FinancialWorksheet sheet(name, rowCount, columnCount);
+        sheet.SetSource(QFileInfo(filePath).fileName(), true);
         const QJsonArray cells = sheetObject.value(QStringLiteral("cells")).toArray();
         totalCells += cells.count();
         if (totalCells > kMaximumCells)
