@@ -620,9 +620,29 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
             if (selection.financial && (!HistoricalFinancialRenderer::Build(report, financialResult, industry,
                     financialHtmlTheme, financialHtml, errorMessage)
                     || !WriteHtml(financialHtmlPath, financialHtml, errorMessage))) return false;
-            if (selection.tax && (!HistoricalTaxRenderer::Build(report, result, industry, taxHtmlTheme,
-                    taxpayerType, enterpriseSize, region, taxHtml, errorMessage)
-                    || !WriteHtml(taxHtmlPath, taxHtml, errorMessage))) return false;
+            if (selection.tax)
+            {
+                // Invalid request parameters are not a rendering failure.
+                if (taxHtmlTheme < etheme_lively || taxHtmlTheme > etheme_random)
+                {
+                    errorMessage = QStringLiteral("税务 HTML 主题无效，请重新选择");
+                    return false;
+                }
+                QString historicalError;
+                if (!HistoricalTaxRenderer::Build(report, result, industry, taxHtmlTheme,
+                        taxpayerType, enterpriseSize, region, taxHtml, historicalError))
+                {
+                    // Reuse the composed snapshot; never re-run tax evaluation on fallback.
+                    if (!CreateCharts(document, runDirectory, errorMessage, chartData)) return false;
+                    taxHtml = taxPptxContent;
+                    const int bodyEnd = taxHtml.indexOf('>', taxHtml.indexOf(QStringLiteral("<body")));
+                    taxHtml.insert(bodyEnd + 1, QStringLiteral(
+                            "<p class=\"notice\" data-report-fallback=\"historical-tax\">"
+                            "原版税务版式生成失败，本报告使用通用版式。原因：%1</p>")
+                            .arg(Escape(historicalError)));
+                }
+                if (!WriteHtml(taxHtmlPath, taxHtml, errorMessage)) return false;
+            }
         }
         if (!selection.pptx) return true;
         if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage,

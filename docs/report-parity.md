@@ -19,6 +19,8 @@
 
 ## 选择验证工具
 
+2026-09-20 税务接入复核及通用 HTML 回退见[本轮记录](tax-html-verification-20260920.md)。240 组源码/配置对照与六主题浏览器对照已复跑；回退报告有明确标记，不属于原版等价结果。
+
 - 财务 HTML 原版图表：使用 [tests/report-oracle](../tests/report-oracle/README.md) 的九组合成基线；阶段 1 的完整本地对照另覆盖 48 组受控输入。测试控制随机入口，生产保留随机行为。
 - 税务 HTML 原版对照：使用 [tests/tax-report-oracle](../tests/tax-report-oracle/README.md) 的 16 组日常回归与 240 组完整矩阵；Chart.js 配置、正文、表格和评分通过独立原版 HTML 与浏览器对照。离线资源用 `tests/report-assets-regression.ps1` 校验。
 - 智能算税股权、注销 HTML：使用 [tests/smart-tax-reports](../tests/smart-tax-reports/README.md) 的独立原版生成器及合成基准；不以财务报表或税务风险报告基准替代专题验证。
