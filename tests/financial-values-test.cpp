@@ -28,6 +28,23 @@ QJsonObject Statement(const FinancialStatementValues& values)
         {"unitLocation",values.unitLocation},{"rows",rows}};
 }
 
+QJsonArray Details(const QVector<AnalysisDetailSection>& details)
+{
+    QJsonArray sections;
+    for (const auto& section : details) {
+        QJsonArray rows;
+        for (const auto& row : section.rows)
+            rows.append(QJsonObject{{"id",row.id},{"label",row.label},{"originalItem",row.originalItem},
+                {"previous",row.previousValue},{"current",row.currentValue},{"previousSource",row.previousSource},
+                {"currentSource",row.currentSource},{"difference",row.difference},{"changeRate",row.changeRate},
+                {"changeReason",row.changeReason}});
+        sections.append(QJsonObject{{"id",section.id},{"unit",section.unit},{"rows",rows},
+            {"previousColumn",section.previousColumn},{"currentColumn",section.currentColumn},
+            {"basis",section.comparisonBasis},{"period",section.period}});
+    }
+    return sections;
+}
+
 int main(int argc, char** argv)
 {
     QApplication app(argc, argv);
@@ -54,17 +71,8 @@ int main(int argc, char** argv)
         if (review.succeeded) {
             item["balance"]=Statement(review.summary.balanceValues);
             item["income"]=Statement(review.summary.incomeValues);
-            QJsonArray sections;
-            for (const auto& section : review.summary.balanceDetails) {
-                QJsonArray rows;
-                for (const auto& row : section.rows)
-                    rows.append(QJsonObject{{"id",row.id},{"label",row.label},{"originalItem",row.originalItem},
-                        {"previous",row.previousValue},{"current",row.currentValue},{"previousSource",row.previousSource},
-                        {"currentSource",row.currentSource},{"difference",row.difference},{"changeRate",row.changeRate},
-                        {"changeReason",row.changeReason}});
-                sections.append(QJsonObject{{"id",section.id},{"unit",section.unit},{"rows",rows}});
-            }
-            item["balanceDetails"]=sections;
+            item["balanceDetails"]=Details(review.summary.balanceDetails);
+            item["incomeDetails"]=Details(review.summary.incomeDetails);
             item["score"]=review.summary.taxScore;
             item["taxTitle"]=review.summary.taxTitle;
             item["taxRisks"]=QJsonArray::fromStringList(review.summary.taxRisks);

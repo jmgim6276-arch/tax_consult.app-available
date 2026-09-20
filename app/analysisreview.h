@@ -63,6 +63,7 @@ struct AnalysisSummary
     FinancialStatementValues balanceValues;
     FinancialStatementValues incomeValues;
     QVector<AnalysisDetailSection> balanceDetails;
+    QVector<AnalysisDetailSection> incomeDetails;
     QSharedPointer<const AnalysisSnapshot> snapshot;
     QStringList financialAdvantages;
     QStringList financialRisks;

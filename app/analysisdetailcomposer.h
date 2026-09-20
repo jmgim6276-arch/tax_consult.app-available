@@ -99,6 +99,22 @@ inline QVector<AnalysisDetailSection> Balance(const FinancialStatementValues& st
     if (sections.last().rows.isEmpty()) sections.removeLast();
     return sections;
 }
+
+inline QVector<AnalysisDetailSection> Income(const FinancialStatementValues& statement, bool comparisonIsCumulative)
+{
+    if (statement.statement.isEmpty()) return {};
+    AnalysisDetailSection section;
+    section.id="income-details"; section.title=QStringLiteral("收入、成本、费用与利润");
+    section.period=statement.period; section.unit=statement.unit;
+    section.previousColumn=QStringLiteral("比较期 / ")+statement.comparisonColumn;
+    section.currentColumn=QStringLiteral("本期 / ")+statement.currentColumn;
+    section.comparisonBasis=QStringLiteral("差额 = 本期 − 比较期；变动率 = (本期 − 比较期) ÷ |比较期| × 100%。金额保留本表单位；缺项不作为零参与计算。");
+    if (comparisonIsCumulative)
+        section.comparisonBasis+=QStringLiteral("比较列为本年累计口径，所列差额和变动率不代表同比或环比。");
+    for (const auto& row : statement.rows)
+        section.rows.append(Comparison(statement,row,"fin.is."+row.key));
+    return {section};
+}
 }
 
 #endif

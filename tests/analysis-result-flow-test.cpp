@@ -87,6 +87,12 @@ int main(int argc, char** argv)
     cash.current.location="C5"; cash.comparison.location="D5";
     balance.rows.append(cash);
     summary.balanceDetails=AnalysisDetailComposer::Balance(balance);
+    FinancialStatementValues income=balance;
+    income.statement=QStringLiteral("利润表"); income.currentColumn=QStringLiteral("本期金额");
+    income.comparisonColumn=QStringLiteral("上年同期金额");
+    income.rows[0].key="dyysr"; income.rows[0].label=QStringLiteral("营业收入");
+    income.rows[0].originalItem=income.rows[0].label;
+    summary.incomeDetails=AnalysisDetailComposer::Income(income,false);
     summary.analyzedAt = QDateTime(QDate(2026, 9, 20), QTime(10, 30));
     AnalysisDisplayMetric metric;
     metric.label = QStringLiteral("营业收入"); metric.value = "123.45";
