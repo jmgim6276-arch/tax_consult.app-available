@@ -11,7 +11,7 @@
 int main(int argc, char** argv)
 {
     QApplication app(argc, argv);
-    if (app.arguments().size() != 4) return 1;
+    if (app.arguments().size() != 4 && app.arguments().size() != 5) return 1;
     qputenv("SYY_EXCEL_PARSER_PATH", QFile::encodeName(app.arguments().at(2)));
     LegacyBusinessAnalysisAdapter adapter;
     AnalysisParameters parameters;
@@ -27,6 +27,11 @@ int main(int argc, char** argv)
         return 2;
     }
     const AnalysisSummary& summary = review.summary;
+    if (summary.snapshot.isNull() || !summary.analyzedAt.isValid() || summary.metrics.size() != 9) return 11;
+    for (const AnalysisDisplayMetric& metric : summary.metrics) {
+        if (metric.label.isEmpty() || metric.source.isEmpty() || metric.basis.isEmpty()
+                || (metric.value.isEmpty() && metric.unavailableReason.isEmpty())) return 12;
+    }
     QJsonObject json;
     json["company"] = summary.company;
     json["period"] = summary.period;
@@ -40,9 +45,19 @@ int main(int argc, char** argv)
     json["taxConclusion"] = summary.taxConclusion;
     json["taxAdvantages"] = QJsonArray::fromStringList(summary.taxAdvantages);
     json["taxRisks"] = QJsonArray::fromStringList(summary.taxRisks);
+    QJsonArray metrics;
+    for (const AnalysisDisplayMetric& metric : summary.metrics) {
+        QJsonObject item;
+        item["label"] = metric.label; item["value"] = metric.value;
+        item["unit"] = metric.unit; item["basis"] = metric.basis;
+        item["source"] = metric.source; item["unavailableReason"] = metric.unavailableReason;
+        metrics.append(item);
+    }
+    json["metrics"] = metrics;
     QFile summaryFile(app.arguments().at(3));
     if (!summaryFile.open(QIODevice::WriteOnly)) return 3;
     summaryFile.write(QJsonDocument(json).toJson()); summaryFile.close();
+    if (app.arguments().value(4) == "--metrics-only") return 0;
     // Visiting invoice validation must not replace this financial analysis snapshot.
     AnalysisParameters invoiceParameters = parameters;
     invoiceParameters.industry = "construction";
@@ -76,7 +91,23 @@ int main(int argc, char** argv)
     const AnalysisGenerationResult taxExport = adapter.Export("financial-statements", request);
     if (!taxExport.succeeded) return 8;
     adapter.Validate("financial-statements", QStringList() << "missing.xlsx", parameters);
-    if (adapter.Export("financial-statements", request).succeeded) return 9;
-    QTextStream(stdout) << "PASS: real workbook -> cached source brief -> independent HTML exports; invalid selection and stale analysis rejected; tax score=" << summary.taxScore << endl;
+    if (!adapter.Export("financial-statements", request).succeeded) return 9;
+    const AnalysisReviewResult failed = adapter.Review("financial-statements", QStringList() << "missing.xlsx", parameters);
+    if (failed.succeeded || !adapter.Export("financial-statements", request).succeeded) return 13;
+    QString discardedId;
+    {
+        const AnalysisReviewResult next = adapter.Review("financial-statements", files, parameters);
+        if (!next.succeeded || next.summary.analysisId == summary.analysisId) return 14;
+        discardedId = next.summary.analysisId;
+        // A newer callback may be stale to the UI. Its creation must not evict the displayed result.
+        if (!adapter.Export("financial-statements", request).succeeded) return 15;
+    }
+    AnalysisExportRequest discardedRequest = request;
+    discardedRequest.analysisId = discardedId;
+    if (adapter.Export("financial-statements", discardedRequest).succeeded) return 16;
+    adapter.ClearSession();
+    if (adapter.Export("financial-statements", request).succeeded) return 17;
+    if (!QFileInfo::exists(exported.reportPath)) return 18;
+    QTextStream(stdout) << "PASS: real workbook -> retained immutable brief -> independent HTML exports; failed validation/review retains success; discarded callback releases snapshot; session clear invalidates cache without deleting files" << endl;
     return 0;
 }

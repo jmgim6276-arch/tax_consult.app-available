@@ -29,6 +29,56 @@ struct BusinessContext
     QString summary;
 };
 
+struct FinancialSnapshot : AnalysisSnapshot
+{
+    CWBB report;
+    BusinessContext context;
+    CWZT_RESULT financial;
+    SWFX_RESULT tax;
+};
+
+QVector<AnalysisDisplayMetric> OverviewMetrics(const CWBB& report)
+{
+    QVector<AnalysisDisplayMetric> metrics;
+    const QString unit = report.lrb.strDW.trimmed();
+    const bool knownUnit = unit == QStringLiteral("元") || unit == QStringLiteral("万元");
+    const auto amount = [&](const QString& label, double value) {
+        AnalysisDisplayMetric metric;
+        metric.label = label;
+        metric.unit = knownUnit ? unit : QString();
+        metric.basis = report.lrb.strBQName.isEmpty() ? QStringLiteral("利润表本期金额") : report.lrb.strBQName;
+        metric.source = QStringLiteral("利润表 / %1 / %2").arg(metric.basis, label);
+        if (!knownUnit) metric.unavailableReason = QStringLiteral("利润表单位未识别，请核对源表");
+        else if (!qIsFinite(value)) metric.unavailableReason = QStringLiteral("源数据不是有效金额");
+        else if (value == 0.0) metric.unavailableReason = QStringLiteral("该项可能为零或缺失，请核对源表后确认");
+        else metric.value = QString::number(value, 'f', 2);
+        metrics.append(metric);
+    };
+    amount(QStringLiteral("营业收入"), report.lrb.dyysr_bq);
+    amount(QStringLiteral("营业成本"), report.lrb.dyycb_bq);
+    amount(QStringLiteral("销售费用"), report.lrb.dxsfy_bq);
+    amount(QStringLiteral("管理费用"), report.lrb.dglfy_bq);
+    amount(QStringLiteral("研发费用"), report.lrb.dyffy_bq);
+    amount(QStringLiteral("财务费用"), report.lrb.dcwfy_bq);
+    amount(QStringLiteral("税金及附加"), report.lrb.dsjjfj_bq);
+    amount(QStringLiteral("净利润"), report.lrb.djlr_bq);
+    AnalysisDisplayMetric ratio;
+    ratio.label = QStringLiteral("净利率");
+    ratio.unit = QStringLiteral("%");
+    ratio.basis = QStringLiteral("本期净利润 ÷ 本期营业收入 × 100%");
+    ratio.source = QStringLiteral("利润表 / 净利润、营业收入");
+    if (!knownUnit || !qIsFinite(report.lrb.djlr_bq) || !qIsFinite(report.lrb.dyysr_bq)
+            || report.lrb.djlr_bq == 0.0 || report.lrb.dyysr_bq == 0.0)
+        ratio.unavailableReason = QStringLiteral("收入或净利润的单位、零值或缺项尚需核对");
+    else {
+        const double value = report.lrb.djlr_bq / report.lrb.dyysr_bq * 100.0;
+        if (qIsFinite(value)) ratio.value = QString::number(value, 'f', 2);
+        else ratio.unavailableReason = QStringLiteral("比率超出可显示范围");
+    }
+    metrics.append(ratio);
+    return metrics;
+}
+
 bool LoadBusinessContext(const AnalysisParameters& parameters,
                          BusinessContext& context,
                          QString& errorMessage)
@@ -94,11 +144,7 @@ public:
     CWBB validatedReport;
     InvoiceAnalysisResult validatedInvoices;
     BusinessContext context;
-    QString analysisId;
-    CWBB reviewedReport;
-    BusinessContext reviewedContext;
-    CWZT_RESULT reviewedFinancial;
-    SWFX_RESULT reviewedTax;
+    QMap<QString, QWeakPointer<const FinancialSnapshot>> reviews;
 };
 
 LegacyBusinessAnalysisAdapter::LegacyBusinessAnalysisAdapter()
@@ -111,13 +157,17 @@ LegacyBusinessAnalysisAdapter::~LegacyBusinessAnalysisAdapter()
     delete m_impl;
 }
 
+void LegacyBusinessAnalysisAdapter::ClearSession()
+{
+    delete m_impl;
+    m_impl = new Impl;
+}
+
 AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
     const QString& moduleId,
     const QStringList& filePaths,
     const AnalysisParameters& parameters)
 {
-    if (moduleId == QStringLiteral("financial-statements"))
-        m_impl->analysisId.clear();
     m_impl->validatedModuleId.clear();
     m_impl->validatedFiles.clear();
     m_impl->validatedParameters = AnalysisParameters();
@@ -288,7 +338,6 @@ AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
     const QString& moduleId, const QStringList& files, const AnalysisParameters& parameters)
 {
     AnalysisReviewResult review;
-    m_impl->analysisId.clear();
     if (moduleId != QStringLiteral("financial-statements"))
     {
         review.message = QStringLiteral("该模块不支持财务简报");
@@ -312,15 +361,24 @@ AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
     if (!LegacyFinancialAnalysisEngine::Analyze(m_impl->validatedReport,
             m_impl->context.industry, financial, review.message)) return review;
 
-    m_impl->reviewedReport = m_impl->validatedReport;
-    m_impl->reviewedContext = m_impl->context;
-    m_impl->reviewedFinancial = financial;
-    m_impl->reviewedTax = tax;
-    m_impl->analysisId = QUuid::createUuid().toString();
+    QSharedPointer<FinancialSnapshot> snapshot(new FinancialSnapshot);
+    snapshot->report = m_impl->validatedReport;
+    snapshot->context = m_impl->context;
+    snapshot->financial = financial;
+    snapshot->tax = tax;
+    for (auto it = m_impl->reviews.begin(); it != m_impl->reviews.end();) {
+        if (it.value().isNull()) it = m_impl->reviews.erase(it);
+        else ++it;
+    }
+    const QString analysisId = QUuid::createUuid().toString();
+    m_impl->reviews.insert(analysisId, snapshot.toWeakRef());
     const AnalysisReportDocument document = AnalysisReportComposer::Compose(
             m_impl->validatedReport, financial, tax, m_impl->context.summary);
     AnalysisSummary& summary = review.summary;
-    summary.analysisId = m_impl->analysisId;
+    summary.analysisId = analysisId;
+    summary.snapshot = snapshot;
+    summary.analyzedAt = QDateTime::currentDateTime();
+    summary.metrics = OverviewMetrics(snapshot->report);
     summary.company = document.company;
     summary.period = document.period;
     summary.context = m_impl->context.summary;
@@ -340,9 +398,10 @@ AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
 AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Export(
     const QString& moduleId, const AnalysisExportRequest& request)
 {
+    const QSharedPointer<const FinancialSnapshot> snapshot = m_impl->reviews.value(request.analysisId).toStrongRef();
     if (moduleId != QStringLiteral("financial-statements")
             || request.analysisId.isEmpty()
-            || request.analysisId != m_impl->analysisId)
+            || snapshot.isNull())
         return AnalysisGenerationResult(false, QString(), QStringLiteral("分析结果已失效，请返回文件页重新分析"));
     if ((request.reportType != QStringLiteral("financial") && request.reportType != QStringLiteral("tax"))
             || (request.format != QStringLiteral("html") && request.format != QStringLiteral("pptx")))
@@ -366,11 +425,11 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Export(
         else taxTheme = theme;
     }
     QString directory, error;
-    if (!NativeReportRenderer::RenderReportPackage(m_impl->reviewedReport,
-            m_impl->reviewedFinancial, m_impl->reviewedTax, m_impl->reviewedContext.summary,
-            directory, error, QString(), m_impl->reviewedContext.industry,
+    if (!NativeReportRenderer::RenderReportPackage(snapshot->report,
+            snapshot->financial, snapshot->tax, snapshot->context.summary,
+            directory, error, QString(), snapshot->context.industry,
             static_cast<ENUM_Report_Theme>(financialTheme), static_cast<ENUM_Report_Theme>(taxTheme),
-            m_impl->reviewedContext.taxpayerType, m_impl->reviewedContext.enterpriseSize, m_impl->reviewedContext.region,
+            snapshot->context.taxpayerType, snapshot->context.enterpriseSize, snapshot->context.region,
             request.appearance.financialPptTheme, request.appearance.taxPptTheme, selection))
         return AnalysisGenerationResult(false, QString(), error);
     const QString name = selection.financial ? QStringLiteral("财务分析报告") : QStringLiteral("税务风险分析报告");

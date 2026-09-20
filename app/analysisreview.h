@@ -3,6 +3,25 @@
 
 #include "analysisparameters.h"
 #include <QStringList>
+#include <QDateTime>
+#include <QSharedPointer>
+#include <QVector>
+
+// The UI owns a lifetime handle, never the financial model or calculations.
+struct AnalysisSnapshot
+{
+    virtual ~AnalysisSnapshot() {}
+};
+
+struct AnalysisDisplayMetric
+{
+    QString label;
+    QString value;
+    QString unit;
+    QString basis;
+    QString source;
+    QString unavailableReason;
+};
 
 // Display data comes from one completed analysis; exports refer to that snapshot.
 struct AnalysisSummary
@@ -11,6 +30,9 @@ struct AnalysisSummary
     QString company;
     QString period;
     QString context;
+    QDateTime analyzedAt;
+    QVector<AnalysisDisplayMetric> metrics;
+    QSharedPointer<const AnalysisSnapshot> snapshot;
     QStringList financialAdvantages;
     QStringList financialRisks;
     QStringList financialActions;

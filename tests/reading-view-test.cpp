@@ -150,7 +150,9 @@ void ReadingTests::identityAndSections()
     QTextBrowser* browser = widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
     ReadingView* reader = widget.findChild<ReadingView*>();
     const QList<QToolButton*> sections = widget.findChildren<QToolButton*>("readingSection");
-    QCOMPARE(sections.size(), 2);
+    QCOMPARE(sections.size(), 3);
+    sections.first()->click();
+    QVERIFY(browser->textCursor().block().text().startsWith(QStringLiteral("关键指标")));
     sections.last()->click();
     QVERIFY(browser->textCursor().block().text().startsWith(QStringLiteral("税务分析")));
     QVERIFY(browser->verticalScrollBar()->value() > 0);
@@ -218,8 +220,23 @@ void ReadingTests::workspaceGeometry()
     AnalysisResultWidget* result = workspace->findChild<AnalysisResultWidget*>();
     AnalysisSummary summary = Example();
     if (longCompany) summary.company = QStringLiteral("用于验证换行的超长企业名称（合成数据）").repeated(4);
-    result->SetSummary(summary);
-    workspace->findChild<QStackedWidget*>("analysisPages")->setCurrentWidget(result);
+    summary.analyzedAt = QDateTime::currentDateTime();
+    for (int i = 0; i < 9; ++i) {
+        AnalysisDisplayMetric metric;
+        metric.label = QStringLiteral("合成指标 %1").arg(i);
+        metric.value = "-1234567.89"; metric.unit = QStringLiteral("万元");
+        metric.basis = QStringLiteral("利润表本期金额"); metric.source = QStringLiteral("利润表 / 本期金额 / 合成项目");
+        if (i == 8) { metric.value.clear(); metric.unavailableReason = QStringLiteral("源模型未区分真实零值与缺项，请核对源表"); }
+        summary.metrics.append(metric);
+    }
+    quint64 reviewId = 0;
+    QObject::connect(workspace, &AnalysisWorkspace::ReviewRequested,
+        [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) { reviewId = id; });
+    workspace->SetPreviewReadyState({"synthetic.xlsx"});
+    workspace->findChild<QPushButton*>("primaryButton")->click();
+    QVERIFY(reviewId > 0);
+    workspace->SetAnalysisReady(reviewId, summary);
+    result->SetExportStatus(QStringLiteral("合成报告已生成"), true);
     window.resize(size);
     window.show();
     QApplication::processEvents();
@@ -239,6 +256,15 @@ void ReadingTests::workspaceGeometry()
     QVERIFY(result->findChild<QPushButton*>("exportReportButton")->isVisible());
     QVERIFY(result->findChild<QLineEdit*>("readingQuery")->width() >= 70);
     result->findChild<ReadingView*>()->SetZoomPercent(100);
+    result->findChild<QPushButton*>("secondaryButton")->click();
+    QApplication::processEvents();
+    QCOMPARE(scroll->horizontalScrollBar()->maximum(), 0);
+    QVERIFY(workspace->findChild<QLabel*>("recentAnalysisMetadata")->text().contains(summary.company));
+    QVERIFY(workspace->findChild<QPushButton*>("openRecentAnalysisButton")->isVisible());
+    scroll->verticalScrollBar()->setValue(scroll->verticalScrollBar()->maximum());
+    QPushButton* analyze = workspace->findChild<QPushButton*>("primaryButton");
+    const QRect buttonRect(analyze->mapTo(scroll->viewport(), QPoint()), analyze->size());
+    QVERIFY(scroll->viewport()->rect().contains(buttonRect));
 }
 
 void ReadingTests::longDocument()

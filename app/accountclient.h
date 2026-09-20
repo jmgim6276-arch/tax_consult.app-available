@@ -32,6 +32,7 @@ public:
     void Release(const QString& deviceId);
     static QString StateDirectory(const QUrl& origin);
 signals:
+    void SessionEnding();
     void Changed();
     void Registered(const QString& phone);
 private:

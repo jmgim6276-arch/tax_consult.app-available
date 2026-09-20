@@ -42,8 +42,10 @@ public slots:
                         const QString& message);
     void SetAnalysisReady(const QString& moduleId, quint64 requestId, const AnalysisSummary& summary);
     void SetExportReady(const QString& moduleId, quint64 requestId, const QString& path);
+    void ClearAnalysisSession();
 
 signals:
+    void AnalysisSessionCleared();
     void ValidationRequested(const QString& moduleId,
                              quint64 requestId,
                              const QStringList& filePaths,
@@ -71,6 +73,7 @@ private:
     WorkAuthorization* m_authorization;
     QWidget* m_accountPage = nullptr;
     QPushButton* m_accountButton = nullptr;
+    QString m_analysisSessionAccount;
 };
 
 #endif // MAINWINDOW_H

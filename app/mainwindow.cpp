@@ -259,7 +259,12 @@ void MainWindow::SetAccountClient(AccountClient* client)
     accountButton->setObjectName("accountSecondary");
     qobject_cast<QVBoxLayout*>(m_moduleList->parentWidget()->layout())->addWidget(accountButton);
     connect(accountButton, &QPushButton::clicked, this, &MainWindow::ShowAccountPage);
-    auto apply = [this]() {
+    auto apply = [this, client]() {
+        const QString account = client->HasSession() ? client->Username() : QString();
+        if (account != m_analysisSessionAccount) {
+            ClearAnalysisSession();
+            m_analysisSessionAccount = account;
+        }
         for (auto it = m_workspacePages.constBegin(); it != m_workspacePages.constEnd(); ++it) {
             const bool allowed = m_authorization && m_authorization->Allows(it.key());
             it.value()->setEnabled(allowed);
@@ -268,6 +273,7 @@ void MainWindow::SetAccountClient(AccountClient* client)
         }
     };
     connect(client, &AccountClient::Changed, this, apply);
+    connect(client, &AccountClient::SessionEnding, this, &MainWindow::ClearAnalysisSession);
     QTimer* clock = new QTimer(this); clock->setInterval(1000);
     connect(clock, &QTimer::timeout, this, apply); clock->start();
     apply(); ShowAccountPage();
@@ -277,4 +283,10 @@ void MainWindow::SetAccountClient(AccountClient* client)
 AnalysisWorkspace* MainWindow::FindWorkspace(const QString& moduleId) const
 {
     return m_workspaces.value(moduleId, 0);
+}
+
+void MainWindow::ClearAnalysisSession()
+{
+    for (AnalysisWorkspace* workspace : m_workspaces) workspace->ClearSession();
+    emit AnalysisSessionCleared();
 }
