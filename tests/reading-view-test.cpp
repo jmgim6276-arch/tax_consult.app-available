@@ -55,7 +55,48 @@ private slots:
     void workspaceGeometry();
     void longDocument();
     void balanceDetails();
+    void incomeDetails();
 };
+
+void ReadingTests::incomeDetails()
+{
+    FinancialStatementValues source;
+    source.statement=QStringLiteral("利润表"); source.period=QStringLiteral("2026年第二季度");
+    source.unit=QStringLiteral("万元"); source.unitState=FinancialUnitState::Known;
+    source.currentColumn=QStringLiteral("本期金额"); source.comparisonColumn=QStringLiteral("本年累计金额");
+    source.fileName="synthetic.xlsx"; source.sheetName=source.statement;
+    const QStringList keys={"dyysr","djlr","dcwfy","dyffy"};
+    const QStringList labels={QStringLiteral("营业收入"),QStringLiteral("净利润"),QStringLiteral("财务费用"),QStringLiteral("研发费用")};
+    for (int i=0;i<keys.size();++i) {
+        FinancialValueRow row;
+        row.key=keys[i]; row.label=row.originalItem=labels[i];
+        row.current.state=row.comparison.state=FinancialValueState::Present;
+        row.current.value=i==0 ? 30 : i==1 ? -1.5 : 0;
+        row.comparison.value=i==0 ? 55 : 0;
+        row.current.location=QStringLiteral("C%1").arg(i+4); row.comparison.location=QStringLiteral("D%1").arg(i+4);
+        if (i==3) { row.current.state=FinancialValueState::MissingRow; row.current.location.clear(); }
+        source.rows.append(row);
+    }
+    AnalysisSummary summary=Example(false);
+    summary.incomeDetails=AnalysisDetailComposer::Income(source,true);
+    AnalysisResultWidget widget(new QWidget);
+    widget.resize(1040,820); widget.show(); widget.SetSummary(summary);
+    QApplication::processEvents();
+    auto* browser=widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
+    const QString content=browser->toPlainText();
+    QVERIFY(content.contains(QStringLiteral("比较期 / 本年累计金额")));
+    QVERIFY(content.contains(QStringLiteral("不代表同比或环比")));
+    QVERIFY(content.contains("30.00") && content.contains("-1.50") && content.contains("0.00"));
+    QVERIFY(content.contains(QStringLiteral("源表未识别到该项目行")));
+    for (auto* button : widget.findChildren<QToolButton*>("readingSection"))
+        if (button->text()==QStringLiteral("收入利润明细")) button->click();
+    QVERIFY(browser->textCursor().block().text().contains(QStringLiteral("收入、成本、费用与利润明细")));
+    QVERIFY(browser->find(QStringLiteral("-1.50")));
+    browser->copy(); QCOMPARE(QApplication::clipboard()->text(),QStringLiteral("-1.50"));
+    const int position=browser->verticalScrollBar()->value();
+    widget.SetSummary(summary); QCOMPARE(browser->verticalScrollBar()->value(),position);
+    widget.findChild<ReadingView*>()->SetZoomPercent(200); QCOMPARE(browser->toPlainText(),content);
+}
 
 void ReadingTests::balanceDetails()
 {
@@ -198,7 +239,7 @@ void ReadingTests::identityAndSections()
     QTextBrowser* browser = widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
     ReadingView* reader = widget.findChild<ReadingView*>();
     const QList<QToolButton*> sections = widget.findChildren<QToolButton*>("readingSection");
-    QCOMPARE(sections.size(), 4);
+    QCOMPARE(sections.size(), 5);
     sections.first()->click();
     QVERIFY(browser->textCursor().block().text().startsWith(QStringLiteral("关键指标")));
     sections.last()->click();

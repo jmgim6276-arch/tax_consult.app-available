@@ -25,9 +25,10 @@ inline QString Sections(const QVector<AnalysisDetailSection>& sections)
             if (!row.originalItem.isEmpty() && row.originalItem!=row.label)
                 html+=QStringLiteral("<tr><td colspan=\"3\">原项目：%1</td></tr>").arg(row.originalItem.toHtmlEscaped());
             const QString change=row.changeRate.isEmpty() ? row.changeReason : row.changeRate;
-            html+=QStringLiteral("<tr><td colspan=\"3\">差额：%1；变动率：%2<br>期初来源：%3<br>期末来源：%4</td></tr>")
+            html+=QStringLiteral("<tr><td colspan=\"3\">差额：%1；变动率：%2<br>%3来源：%4<br>%5来源：%6</td></tr>")
                 .arg(row.difference.isEmpty() ? QStringLiteral("不可计算") : row.difference.toHtmlEscaped(),change.toHtmlEscaped(),
-                     row.previousSource.toHtmlEscaped(),row.currentSource.toHtmlEscaped());
+                     section.previousColumn.toHtmlEscaped(),row.previousSource.toHtmlEscaped(),
+                     section.currentColumn.toHtmlEscaped(),row.currentSource.toHtmlEscaped());
         }
         html+=QStringLiteral("</table>");
     }

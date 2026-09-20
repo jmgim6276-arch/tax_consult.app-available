@@ -62,6 +62,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_reading->AddSection(QStringLiteral("关键指标"), QStringLiteral("metrics"));
     m_reading->AddSection(QStringLiteral("财务分析"), QStringLiteral("financial"));
     m_reading->AddSection(QStringLiteral("资产负债明细"), QStringLiteral("balance"));
+    m_reading->AddSection(QStringLiteral("收入利润明细"), QStringLiteral("income"));
     m_reading->AddSection(QStringLiteral("税务分析"), QStringLiteral("tax"));
     layout->addWidget(m_reading, 1);
 
@@ -145,6 +146,9 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
             + QStringLiteral("<h2><a name=\"balance\"></a>资产、负债与所有者权益明细</h2>")
             + (summary.balanceDetails.isEmpty() ? Paragraph(QStringLiteral("本次结果未提供明细来源记录"))
                                                 : AnalysisDetailHtml::Sections(summary.balanceDetails))
+            + QStringLiteral("<h2><a name=\"income\"></a>收入、成本、费用与利润明细</h2>")
+            + (summary.incomeDetails.isEmpty() ? Paragraph(QStringLiteral("本次结果未提供利润表明细来源记录"))
+                                               : AnalysisDetailHtml::Sections(summary.incomeDetails))
             + QStringLiteral("<h2><a name=\"tax\"></a>税务分析 · %1 分</h2>").arg(summary.taxScore)
             + QStringLiteral("<h3>%1</h3>").arg(summary.taxTitle.toHtmlEscaped())
             + Paragraph(summary.taxConclusion)

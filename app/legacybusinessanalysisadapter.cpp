@@ -387,6 +387,7 @@ AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
     summary.balanceValues = snapshot->report.zcfzb.values;
     summary.incomeValues = snapshot->report.lrb.values;
     summary.balanceDetails = AnalysisDetailComposer::Balance(summary.balanceValues);
+    summary.incomeDetails = AnalysisDetailComposer::Income(summary.incomeValues, snapshot->report.lrb.bSQIsBNLJ);
     summary.company = document.company;
     summary.period = document.period;
     summary.context = m_impl->context.summary;
