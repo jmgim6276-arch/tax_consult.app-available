@@ -109,6 +109,12 @@ int main(int argc, char** argv)
     summary.financialRisks << QStringLiteral("应收账款回收需持续关注");
     summary.financialActions << QStringLiteral("跟踪账龄及收款进度");
     summary.financialConclusion = QStringLiteral("此处为流程验证使用的合成简报。");
+    AnalysisFinding basis;
+    basis.id="basis-flow"; basis.ruleId="synthetic-flow"; basis.kind="advantage";
+    basis.title=summary.financialAdvantages.first(); basis.explanation=QStringLiteral("合成依据原文，不可因导航而变化。");
+    basis.approvalStatus=QStringLiteral("待核准");
+    basis.evidence={{"fin.is.dyysr",QStringLiteral("营业收入"),QStringLiteral("123.45 万元")}};
+    summary.financialFindings.append(basis);
     summary.taxScore = 96;
     summary.taxTitle = QStringLiteral("税务健康状况良好");
     summary.taxConclusion = QStringLiteral("以上为合成数据，用于检查结果页与导出流程。");
@@ -126,6 +132,12 @@ int main(int argc, char** argv)
     ReadingView* reader = result->findChild<ReadingView*>();
     QTextBrowser* body = result->findChild<QTextBrowser*>("analysisSummaryBrowser");
     const QString plain = body->toPlainText();
+    const quint64 beforeNavigation=reviewId;
+    body->anchorClicked(QUrl("#basis-flow"));
+    body->anchorClicked(QUrl("#fin.is.dyysr"));
+    reader->findChild<QToolButton*>("readingBack")->click();
+    reader->findChild<QToolButton*>("readingBack")->click();
+    if (reviewId!=beforeNavigation || body->toPlainText()!=plain) return fail("basis navigation changed analysis or content");
     reader->SetZoomPercent(200);
     reader->findChild<QToolButton*>("readingFind")->click();
     reader->findChild<QLineEdit*>("readingQuery")->setText(QStringLiteral("税务"));

@@ -7,6 +7,7 @@
 #include "nativereportrenderer.h"
 #include "analysisreportcomposer.h"
 #include "analysisdetailcomposer.h"
+#include "analysisbasiscomposer.h"
 #include "parsecwtj.h"
 #include "swtjzb.h"
 
@@ -44,6 +45,7 @@ QVector<AnalysisDisplayMetric> OverviewMetrics(const CWBB& report)
     const auto& values = report.lrb.values;
     const auto amount = [&](const QString& key, const QString& label) {
         AnalysisDisplayMetric metric;
+        metric.id = "metric-" + key;
         const auto row = values.Row(key);
         metric.label = label;
         metric.unit = values.unit;
@@ -62,6 +64,7 @@ QVector<AnalysisDisplayMetric> OverviewMetrics(const CWBB& report)
     amount(QStringLiteral("dsjjfj"), QStringLiteral("税金及附加"));
     amount(QStringLiteral("djlr"), QStringLiteral("净利润"));
     AnalysisDisplayMetric ratio;
+    ratio.id = "metric-net-margin";
     ratio.label = QStringLiteral("净利率");
     ratio.unit = QStringLiteral("%");
     ratio.basis = QStringLiteral("本期净利润 ÷ 本期营业收入 × 100%");
@@ -395,6 +398,7 @@ AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
     summary.financialRisks = financial.strListWeak;
     summary.financialActions = financial.strListYD;
     summary.financialConclusion = financial.strEnding;
+    summary.financialFindings = AnalysisBasisComposer::Compose(summary, financial);
     summary.taxScore = tax.nfs;
     summary.taxTitle = tax.strFSTitle;
     summary.taxConclusion = tax.strFSMS;

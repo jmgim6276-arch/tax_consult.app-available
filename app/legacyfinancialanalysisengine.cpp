@@ -40,11 +40,13 @@ bool LegacyFinancialAnalysisEngine::Analyze(const CWBB& report,
 
     for (const ENUM_CWBB_TD item : advantages)
     {
+        result.advantageRuleIds.push_back(item);
         result.strListAdv.append(engine.GetAdvJJMS(normalizedReport, item, industry));
         result.strListAdvMS.append(engine.GetAdvMS(normalizedReport, item, industry));
     }
     for (const ENUM_CWBB_TD item : weaknesses)
     {
+        result.weaknessRuleIds.push_back(item);
         result.strListWeak.append(engine.GetWeakJJMS(normalizedReport, item, industry));
         result.strListWeakMS.append(engine.GetWeakMS(normalizedReport, item, industry));
         result.strListYD.append(engine.GetWeakYDJJMS(normalizedReport, item, industry));

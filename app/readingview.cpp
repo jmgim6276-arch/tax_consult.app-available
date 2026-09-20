@@ -56,6 +56,11 @@ ReadingView::ReadingView(QTextBrowser* browser, QWidget* parent)
     QHBoxLayout* tools = new QHBoxLayout(m_tools);
     tools->setContentsMargins(0, 0, 0, 0);
     tools->setSpacing(4);
+    m_back = Button(QStringLiteral("返回阅读位置"), "readingBack", m_tools);
+    m_back->setToolTip(QStringLiteral("返回跳转前的正文位置（Alt+左箭头）"));
+    m_back->setEnabled(false);
+    tools->addWidget(m_back);
+    connect(m_back, &QToolButton::clicked, this, &ReadingView::GoBack);
     QToolButton* find = Button(QStringLiteral("查找正文"), "readingFind", m_tools);
     find->setToolTip(QStringLiteral("查找正文（Ctrl+F）"));
     tools->addWidget(find);
@@ -112,6 +117,9 @@ ReadingView::ReadingView(QTextBrowser* browser, QWidget* parent)
 
     m_browser->setOpenLinks(false);
     m_browser->setOpenExternalLinks(false);
+    connect(m_browser, &QTextBrowser::anchorClicked, this, [this](const QUrl& url) {
+        if (url.isRelative() && url.path().isEmpty() && !url.hasQuery() && !url.fragment().isEmpty()) JumpTo(url.fragment());
+    });
     m_browser->setUndoRedoEnabled(false);
     m_browser->setTabChangesFocus(true);
     m_browser->document()->setDefaultFont(QFont(QStringLiteral("Microsoft YaHei UI"), 12));
@@ -131,6 +139,9 @@ ReadingView::ReadingView(QTextBrowser* browser, QWidget* parent)
     QShortcut* findShortcut = new QShortcut(QKeySequence::Find, this);
     findShortcut->setContext(Qt::WidgetWithChildrenShortcut);
     connect(findShortcut, &QShortcut::activated, this, &ReadingView::OpenFind);
+    QShortcut* backShortcut = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_Left), this);
+    backShortcut->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(backShortcut, &QShortcut::activated, this, &ReadingView::GoBack);
     QShortcut* escape = new QShortcut(QKeySequence(Qt::Key_Escape), this);
     escape->setContext(Qt::WidgetWithChildrenShortcut);
     connect(escape, &QShortcut::activated, this, &ReadingView::CloseFind);
@@ -170,6 +181,8 @@ void ReadingView::SetHtml(const QString& html, const QString& identity)
     if (!identity.isEmpty() && identity == m_identity && html == m_html) return;
     m_identity = identity;
     m_html = html;
+    m_history.clear();
+    m_back->setEnabled(false);
     m_match = QTextCursor();
     m_query->clear();
     m_findRow->hide();
@@ -307,12 +320,15 @@ void ReadingView::Find(bool backwards, bool restart)
 
 void ReadingView::JumpTo(const QString& anchor)
 {
-    m_browser->scrollToAnchor(anchor);
-    m_browser->setFocus(Qt::ShortcutFocusReason);
     // Move the keyboard caret to the section, without selecting text or rebuilding it.
     for (QTextBlock block = m_browser->document()->begin(); block.isValid(); block = block.next()) {
         for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
             if (it.fragment().charFormat().anchorNames().contains(anchor)) {
+                const QTextCursor top=m_browser->cursorForPosition(QPoint(4,4));
+                m_history.append({m_browser->textCursor(),top,m_browser->cursorRect(top).top(),m_browser->horizontalScrollBar()->value()});
+                if (m_history.size()>32) m_history.removeFirst();
+                m_back->setEnabled(true);
+                m_browser->setFocus(Qt::ShortcutFocusReason);
                 QTextCursor cursor(m_browser->document());
                 cursor.setPosition(it.fragment().position());
                 m_browser->setTextCursor(cursor);
@@ -321,6 +337,18 @@ void ReadingView::JumpTo(const QString& anchor)
             }
         }
     }
+}
+
+void ReadingView::GoBack()
+{
+    if (m_history.isEmpty()) return;
+    const Location location=m_history.takeLast();
+    m_browser->setFocus(Qt::ShortcutFocusReason);
+    m_browser->setTextCursor(location.cursor);
+    m_browser->verticalScrollBar()->setValue(m_browser->verticalScrollBar()->value()
+        + m_browser->cursorRect(location.top).top() - location.offset);
+    m_browser->horizontalScrollBar()->setValue(location.horizontal);
+    m_back->setEnabled(!m_history.isEmpty());
 }
 
 bool ReadingView::eventFilter(QObject* watched, QEvent* event)

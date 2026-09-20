@@ -31,6 +31,7 @@ protected:
 private:
     struct Run { int start; int length; QTextCharFormat format; qreal points; };
     struct Block { int start; QTextBlockFormat format; };
+    struct Location { QTextCursor cursor; QTextCursor top; int offset; int horizontal; };
     void OpenFind();
     void CloseFind();
     void Find(bool backwards, bool restart = false);
@@ -38,6 +39,7 @@ private:
     void ApplyZoom();
     void UpdateTools();
     void JumpTo(const QString& anchor);
+    void GoBack();
     QToolButton* Button(const QString& text, const char* name, QWidget* parent);
 
     QTextBrowser* m_browser;
@@ -54,6 +56,8 @@ private:
     QToolButton* m_reset;
     QToolButton* m_previous;
     QToolButton* m_next;
+    QToolButton* m_back;
+    QVector<Location> m_history;
     QTextCursor m_match;
     QVector<Run> m_runs;
     QVector<Block> m_blocks;

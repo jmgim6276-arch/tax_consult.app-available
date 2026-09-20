@@ -15,6 +15,8 @@ related_targets: ["app/readingview.h","app/readingview.cpp","app/analysisresultw
 
 Mode: Read. The financial brief is the reading surface; surrounding return, report selection and export controls retain their Operate role. The user approved the reading plan with “好的我确认”.
 
+2026-09-20 / Issue #25: inherit this Read surface for rule evidence and internal amount links. Preserve selected finding text and source snapshots; show pending approval separately from behavior references. One new basis section and a bounded reading-back control retain cursor/paragraph position. Adjust only outer vertical margins to 18px to preserve minimum-window geometry with expanded search and long company names. Functional evidence and the separate rule-review candidates are recorded in `docs/financial-finding-basis-20260920.md`. Visual/finish acceptance remains pending at 2/2; no new capture or pass claim.
+
 ## Direction contract
 
 THESIS: Let the user read, locate and copy the existing financial and tax findings before generating a chosen detailed report; preserve every source-derived value and conclusion.
