@@ -24,6 +24,33 @@ struct AnalysisDisplayMetric
     QString unavailableReason;
 };
 
+struct AnalysisDetailRow
+{
+    QString id;
+    QString label;
+    QString group;
+    QString originalItem;
+    QString previousValue;
+    QString currentValue;
+    QString previousSource;
+    QString currentSource;
+    QString difference;
+    QString changeRate;
+    QString changeReason;
+};
+
+struct AnalysisDetailSection
+{
+    QString id;
+    QString title;
+    QString period;
+    QString unit;
+    QString previousColumn;
+    QString currentColumn;
+    QString comparisonBasis;
+    QVector<AnalysisDetailRow> rows;
+};
+
 // Display data comes from one completed analysis; exports refer to that snapshot.
 struct AnalysisSummary
 {
@@ -35,6 +62,7 @@ struct AnalysisSummary
     QVector<AnalysisDisplayMetric> metrics;
     FinancialStatementValues balanceValues;
     FinancialStatementValues incomeValues;
+    QVector<AnalysisDetailSection> balanceDetails;
     QSharedPointer<const AnalysisSnapshot> snapshot;
     QStringList financialAdvantages;
     QStringList financialRisks;

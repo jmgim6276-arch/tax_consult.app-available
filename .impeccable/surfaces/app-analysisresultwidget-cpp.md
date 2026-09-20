@@ -7,6 +7,8 @@ related_targets: ["app/readingview.h","app/readingview.cpp","app/analysisresultw
 
 # Financial analysis result and export
 
+2026-09-20 / Issue #23: extend the existing Read surface with one balance-detail chapter, using three amount columns and source/change text below each item. Assets, liabilities and equity inherit the existing typography and reading controls. The Adapter owns source/value formatting and arithmetic; the widget only renders escaped text. Keep the system and report paths unchanged. Functional evidence and pending native visual acceptance: `docs/financial-balance-details-20260920.md`. No additional captures; shared budget remains exhausted at 2/2.
+
 2026-09-20 extension: inherit the same native white/gray/blue surface. Add a key-metrics section before findings, with explicit units/source/missing reasons; preserve the reader when returning through the recent-success overview. Export actions add folder opening and cancellation. The export theme occupies a separate row so file actions remain reachable. Runtime and geometry evidence, limitations and the unchanged exhausted visual budget are recorded in `docs/recent-analysis-20260920.md`. No new screenshots or visual-pass claim.
 
 Mode: Read. The financial brief is the reading surface; surrounding return, report selection and export controls retain their Operate role. The user approved the reading plan with “好的我确认”.

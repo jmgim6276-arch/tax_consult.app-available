@@ -1,6 +1,7 @@
 #include "analysisresultwidget.h"
 #include "analysisworkspace.h"
 #include "readingview.h"
+#include "analysisdetailcomposer.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
@@ -53,7 +54,54 @@ private slots:
     void workspaceGeometry_data();
     void workspaceGeometry();
     void longDocument();
+    void balanceDetails();
 };
+
+void ReadingTests::balanceDetails()
+{
+    FinancialStatementValues source;
+    source.statement=QStringLiteral("资产负债表"); source.period=QStringLiteral("2025年度");
+    source.unit=QStringLiteral("元"); source.unitState=FinancialUnitState::Known;
+    source.currentColumn=QStringLiteral("期末余额"); source.comparisonColumn=QStringLiteral("年初余额");
+    source.fileName="synthetic.xlsx"; source.sheetName=source.statement;
+    for (int i=0;i<100;++i) {
+        FinancialValueRow row;
+        row.label=row.key=QStringLiteral("合成长期明细项目 %1 <原名> & 核对").arg(i);
+        row.originalItem=row.label; row.group=QStringLiteral("非流动资产");
+        row.current.state=row.comparison.state=FinancialValueState::Present;
+        row.current.value=i; row.comparison.value=0;
+        row.current.location=QStringLiteral("C%1").arg(i+5); row.comparison.location=QStringLiteral("D%1").arg(i+5);
+        source.rows.append(row);
+    }
+    AnalysisSummary summary=Example(false);
+    summary.balanceDetails=AnalysisDetailComposer::Balance(source);
+    AnalysisResultWidget widget(new QWidget);
+    widget.resize(1040,820); widget.show(); widget.SetSummary(summary);
+    QApplication::processEvents();
+    auto* browser=widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
+    const QString content=browser->toPlainText();
+    QVERIFY(content.contains(QStringLiteral("合成长期明细项目 99 <原名> & 核对")));
+    QVERIFY(content.contains(QStringLiteral("期初金额 / 年初余额")));
+    QVERIFY(content.contains(QStringLiteral("期末金额 / 期末余额")));
+    QVERIFY(content.contains(QStringLiteral("源表未识别到该项目行")));
+    QVERIFY(content.contains(QStringLiteral("比较基数为零，变动率不可计算")));
+    QVERIFY(content.contains("C104") && content.contains("D104"));
+    for (auto* button : widget.findChildren<QToolButton*>("readingSection"))
+        if (button->text()==QStringLiteral("资产负债明细")) button->click();
+    QVERIFY(browser->textCursor().block().text().contains(QStringLiteral("资产、负债与所有者权益明细")));
+    QVERIFY(browser->find(QStringLiteral("合成长期明细项目 99")));
+    browser->copy();
+    QCOMPARE(QApplication::clipboard()->text(),QStringLiteral("合成长期明细项目 99"));
+    const int position=browser->verticalScrollBar()->value();
+    widget.SetSummary(summary);
+    QCOMPARE(browser->verticalScrollBar()->value(),position);
+    widget.findChild<ReadingView*>()->SetZoomPercent(200);
+    QCOMPARE(browser->toPlainText(),content);
+    summary.analysisId="next-details"; summary.balanceDetails.clear();
+    widget.SetSummary(summary);
+    QCOMPARE(browser->verticalScrollBar()->value(),0);
+    QVERIFY(!browser->toPlainText().contains(QStringLiteral("合成长期明细项目 99")));
+}
 
 void ReadingTests::contentsAndZoom()
 {
@@ -150,7 +198,7 @@ void ReadingTests::identityAndSections()
     QTextBrowser* browser = widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
     ReadingView* reader = widget.findChild<ReadingView*>();
     const QList<QToolButton*> sections = widget.findChildren<QToolButton*>("readingSection");
-    QCOMPARE(sections.size(), 3);
+    QCOMPARE(sections.size(), 4);
     sections.first()->click();
     QVERIFY(browser->textCursor().block().text().startsWith(QStringLiteral("关键指标")));
     sections.last()->click();
