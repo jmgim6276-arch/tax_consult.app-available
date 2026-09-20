@@ -34,11 +34,11 @@ QJsonArray Details(const QVector<AnalysisDetailSection>& details)
     for (const auto& section : details) {
         QJsonArray rows;
         for (const auto& row : section.rows)
-            rows.append(QJsonObject{{"id",row.id},{"label",row.label},{"originalItem",row.originalItem},
+            rows.append(QJsonObject{{"id",row.id},{"label",row.label},{"originalItem",row.originalItem},{"group",row.group},
                 {"previous",row.previousValue},{"current",row.currentValue},{"previousSource",row.previousSource},
                 {"currentSource",row.currentSource},{"difference",row.difference},{"changeRate",row.changeRate},
                 {"changeReason",row.changeReason}});
-        sections.append(QJsonObject{{"id",section.id},{"unit",section.unit},{"rows",rows},
+        sections.append(QJsonObject{{"id",section.id},{"title",section.title},{"unit",section.unit},{"rows",rows},
             {"previousColumn",section.previousColumn},{"currentColumn",section.currentColumn},
             {"basis",section.comparisonBasis},{"period",section.period}});
     }
@@ -69,6 +69,7 @@ int main(int argc, char** argv)
             item["units"]=QJsonArray{r.zcfzb.strDW,r.lrb.strDW};
         }
         if (review.succeeded) {
+            item["company"]=review.summary.company; item["period"]=review.summary.period; item["context"]=review.summary.context;
             item["balance"]=Statement(review.summary.balanceValues);
             item["income"]=Statement(review.summary.incomeValues);
             item["balanceDetails"]=Details(review.summary.balanceDetails);
@@ -90,11 +91,13 @@ int main(int argc, char** argv)
             item["conclusion"]=review.summary.financialConclusion;
             item["score"]=review.summary.taxScore;
             item["taxTitle"]=review.summary.taxTitle;
+            item["taxConclusion"]=review.summary.taxConclusion;
+            item["taxAdvantages"]=QJsonArray::fromStringList(review.summary.taxAdvantages);
             item["taxRisks"]=QJsonArray::fromStringList(review.summary.taxRisks);
             QJsonArray metrics;
             for (const auto& m : review.summary.metrics)
                 metrics.append(QJsonObject{{"id",m.id},{"label",m.label},{"value",m.value},{"unit",m.unit},
-                    {"source",m.source},{"reason",m.unavailableReason}});
+                    {"source",m.source},{"basis",m.basis},{"reason",m.unavailableReason}});
             item["metrics"]=metrics;
             const QJsonObject retained=Statement(review.summary.incomeValues);
             p.industry="construction";

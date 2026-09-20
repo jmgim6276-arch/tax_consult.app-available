@@ -1,6 +1,7 @@
 #include "readingview.h"
 
 #include <QGridLayout>
+#include <QAbstractTextDocumentLayout>
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
@@ -11,6 +12,7 @@
 #include <QTextBlock>
 #include <QTextBrowser>
 #include <QTextDocument>
+#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -121,6 +123,7 @@ ReadingView::ReadingView(QTextBrowser* browser, QWidget* parent)
         if (url.isRelative() && url.path().isEmpty() && !url.hasQuery() && !url.fragment().isEmpty()) JumpTo(url.fragment());
     });
     m_browser->setUndoRedoEnabled(false);
+    m_browser->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     m_browser->setTabChangesFocus(true);
     m_browser->document()->setDefaultFont(QFont(QStringLiteral("Microsoft YaHei UI"), 12));
     m_browser->document()->setDocumentMargin(18);
@@ -179,6 +182,7 @@ void ReadingView::SetHtml(const QString& html, const QString& identity)
 {
     // A duplicate delivery or a return to the same immutable result is not a new document.
     if (!identity.isEmpty() && identity == m_identity && html == m_html) return;
+    ++m_locationRevision;
     m_identity = identity;
     m_html = html;
     m_history.clear();
@@ -261,8 +265,30 @@ void ReadingView::ApplyZoom()
         edit.setBlockFormat(format);
     }
     edit.endEditBlock();
+    // Force rich-text tables to finish reflowing before restoring a document position.
+    m_browser->document()->documentLayout()->documentSize();
     m_browser->verticalScrollBar()->setValue(m_browser->verticalScrollBar()->value()
         + m_browser->cursorRect(top).top() - topOffset);
+    if (!m_match.isNull()) RevealMatch();
+}
+
+void ReadingView::RevealMatch()
+{
+    const auto reveal = [this]() {
+        if (m_match.isNull()) return;
+        m_browser->document()->documentLayout()->documentSize();
+        QTextCursor start = m_match;
+        start.setPosition(m_match.selectionStart());
+        m_browser->verticalScrollBar()->setValue(m_browser->verticalScrollBar()->value()
+            + m_browser->cursorRect(start).top() - 24);
+    };
+    reveal();
+    // Showing the find row can resize the viewport after the current event.
+    // Explicit navigation or replacing the document invalidates this queued reveal.
+    const quint64 revision = ++m_locationRevision;
+    QTimer::singleShot(0, this, [this, revision, reveal]() {
+        if (revision == m_locationRevision) reveal();
+    });
 }
 
 void ReadingView::OpenFind()
@@ -282,6 +308,7 @@ void ReadingView::CloseFind()
 
 void ReadingView::Find(bool backwards, bool restart)
 {
+    ++m_locationRevision;
     const QString query = m_query->text();
     m_previous->setEnabled(!query.isEmpty());
     m_next->setEnabled(!query.isEmpty());
@@ -309,8 +336,7 @@ void ReadingView::Find(bool backwards, bool restart)
         selection.format.setBackground(QColor("#FFF0B3"));
         selection.format.setForeground(QColor("#24313E"));
         highlights.append(selection);
-        const QRect rect = m_browser->cursorRect(match);
-        m_browser->verticalScrollBar()->setValue(m_browser->verticalScrollBar()->value() + rect.top() - 24);
+        RevealMatch();
         m_matchStatus->setText(wrapped ? QStringLiteral("已循环到另一端的匹配项") : QStringLiteral("已找到；Enter 下一处，Shift+Enter 上一处"));
     } else {
         m_matchStatus->setText(QStringLiteral("未找到匹配内容"));
@@ -324,6 +350,7 @@ void ReadingView::JumpTo(const QString& anchor)
     for (QTextBlock block = m_browser->document()->begin(); block.isValid(); block = block.next()) {
         for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
             if (it.fragment().charFormat().anchorNames().contains(anchor)) {
+                ++m_locationRevision;
                 const QTextCursor top=m_browser->cursorForPosition(QPoint(4,4));
                 m_history.append({m_browser->textCursor(),top,m_browser->cursorRect(top).top(),m_browser->horizontalScrollBar()->value()});
                 if (m_history.size()>32) m_history.removeFirst();
@@ -342,6 +369,7 @@ void ReadingView::JumpTo(const QString& anchor)
 void ReadingView::GoBack()
 {
     if (m_history.isEmpty()) return;
+    ++m_locationRevision;
     const Location location=m_history.takeLast();
     m_browser->setFocus(Qt::ShortcutFocusReason);
     m_browser->setTextCursor(location.cursor);

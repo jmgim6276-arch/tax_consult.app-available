@@ -14,4 +14,4 @@
 - 阅读测试在默认、125%、150% 配置各 12 PASS，包含查找负金额、复制、200% 缩放、同一结果返回保持位置，以及既有两种窗口几何。结果流程测试携带资产负债及利润明细验证失败/取消保留、陈旧回调、替换与退出清理，通过。
 - 证据：忽略目录 `build/income-details/`。准备样例：`python tests/prepare-income-details.py build/financial-values/fixtures build/income-details/fixtures`；运行 `financial-values-test` 输出基础/额外 JSON 后，通过 `tests/verify-financial-values.py` 和 `tests/verify-income-details.py` 复核。源代码 CI 状态以远端 PR 为准。
 
-当前是功能验证范围。原生 Qt 视觉额度仍为 2/2，无新增截图或 finish review；长文密度与真实 Windows DPI 视觉验收待补，PR 保持 Draft。没有新安装包、合并或客户发布。#25 接下来补结论说明、真实规则标识与明细/指标依据跳转。
+首次提交是功能验证范围，视觉额度 2/2，无新增截图，该 PR 保持 Draft。#25 已独立接入依据跳转；用户随后批准的 #23–#25 追加两轮检查见[统一复核](financial-visual-review-20260920.md)。重复利润标题、缩放查找及横向溢出已修正，整体因资产首屏密度仍为 `fix`，不宣称所有真实 Windows DPI 通过。没有新安装包、合并或客户发布。

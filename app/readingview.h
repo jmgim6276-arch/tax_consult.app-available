@@ -37,6 +37,7 @@ private:
     void Find(bool backwards, bool restart = false);
     void RememberFormats();
     void ApplyZoom();
+    void RevealMatch();
     void UpdateTools();
     void JumpTo(const QString& anchor);
     void GoBack();
@@ -64,6 +65,7 @@ private:
     QString m_identity;
     QString m_html;
     int m_zoom;
+    quint64 m_locationRevision = 0;
     bool m_compact = false;
 };
 #endif

@@ -82,7 +82,10 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     exportLayout->setSpacing(8);
     QLabel* exportTitle = new QLabel(QStringLiteral("生成详细报告"), exportPanel);
     exportTitle->setObjectName("statusTitle");
-    exportLayout->addWidget(exportTitle);
+    QHBoxLayout* actions = new QHBoxLayout;
+    actions->addWidget(exportTitle);
+    actions->addStretch();
+    exportLayout->addLayout(actions);
     QHBoxLayout* choices = new QHBoxLayout;
     const auto addChoice = [&](const QString& label, const char* name) {
         QLabel* fieldLabel = new QLabel(label, exportPanel);
@@ -103,9 +106,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_format->addItem(QStringLiteral("PPTX 演示文稿"), QStringLiteral("pptx"));
     choices->addStretch();
     exportLayout->addLayout(choices);
-    QHBoxLayout* actions = new QHBoxLayout;
     exportLayout->addWidget(appearancePanel);
-    actions->addStretch();
     m_open = new QPushButton(QStringLiteral("再次打开报告"), exportPanel);
     m_open->setObjectName("openGeneratedReportButton");
     m_open->setVisible(false);
@@ -123,8 +124,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_generate = new QPushButton(QStringLiteral("生成并打开"), exportPanel);
     m_generate->setObjectName("exportReportButton");
     m_generate->setMinimumSize(156, 42);
-    actions->addWidget(m_generate);
-    exportLayout->addLayout(actions);
+    choices->addWidget(m_generate);
     m_exportStatus = new QLabel(QStringLiteral("HTML 将用默认浏览器打开，PPTX 将用默认演示文稿程序打开。"), exportPanel);
     m_exportStatus->setObjectName("statusDetail");
     m_exportStatus->setTextFormat(Qt::PlainText);
@@ -160,7 +160,7 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
                                                 : AnalysisDetailHtml::Sections(summary.balanceDetails))
             + QStringLiteral("<h2><a name=\"income\"></a>收入、成本、费用与利润明细</h2>")
             + (summary.incomeDetails.isEmpty() ? Paragraph(QStringLiteral("本次结果未提供利润表明细来源记录"))
-                                               : AnalysisDetailHtml::Sections(summary.incomeDetails))
+                                               : AnalysisDetailHtml::Sections(summary.incomeDetails, summary.incomeDetails.size() > 1))
             + QStringLiteral("<h2><a name=\"basis\"></a>明细与依据</h2>")
             + (summary.financialFindings.isEmpty() ? Paragraph(QStringLiteral("本次结果未记录依据关联，待核准。"))
                                                    : AnalysisBasisHtml::Sections(summary.financialFindings))
