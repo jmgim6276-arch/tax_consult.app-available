@@ -42,6 +42,7 @@ public:
     virtual ~BusinessAnalysisAdapter()
     {
     }
+    virtual void ClearSession() {}
 
     virtual AnalysisValidationResult Validate(const QString& moduleId,
                                                const QStringList& filePaths,

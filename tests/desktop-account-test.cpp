@@ -19,6 +19,7 @@
 #include <QLabel>
 #ifdef CAISHUI_ACCOUNT_CLIENT
 #include "mainwindow.h"
+#include "analysisworkspace.h"
 #include "businessanalysiscontroller.h"
 #include "smarttaxworkspace.h"
 #include "fileslotwidget.h"
@@ -185,7 +186,20 @@ int main(int argc, char** argv)
         passed &= Check(restored.HasSession() && policy.Allows("smart-tax"), "restart rotates persisted refresh");
         AccountStore store(stateDir); QJsonObject first; store.Read(&first);
         const QString refresh = first.value("refresh_token").toString();
-        restored.Logout(); Wait(restored);
+#ifdef CAISHUI_ACCOUNT_CLIENT
+        MainWindow sessionWindow(nullptr, &policy);
+        sessionWindow.SetAccountClient(&restored);
+        auto* fileWorkspace = sessionWindow.findChild<AnalysisWorkspace*>();
+        fileWorkspace->SetPreviewReadyState({"SYNTHETIC_SESSION.xlsx"});
+        int cleared = 0;
+        QObject::connect(&sessionWindow, &MainWindow::AnalysisSessionCleared, [&]() { ++cleared; });
+#endif
+        restored.Logout();
+#ifdef CAISHUI_ACCOUNT_CLIENT
+        passed &= Check(cleared > 0 && fileWorkspace->SelectedFiles().isEmpty()
+                        && !fileWorkspace->SelectedParameters().IsComplete(), "logout immediately clears financial session before network reply");
+#endif
+        Wait(restored);
         passed &= Check(!restored.HasSession() && !policy.Allows("smart-tax") && restored.MustReopen(), "logout revokes session and blocks account reuse");
         QJsonObject after; store.Read(&after);
         passed &= Check(!after.contains("refresh_token") && !refresh.isEmpty(), "logout forgets refresh");
@@ -239,8 +253,9 @@ int main(int argc, char** argv)
         passed &= Check(policy.Allows("financial-statements"), "full account grants financial module");
         BusinessAnalysisWorker worker(CreateBusinessAnalysisAdapter()); worker.SetAuthorization(&policy);
         bool valid = false; QString analysisId; QStringList reportPaths;
+        AnalysisSummary retainedSummary;
         QObject::connect(&worker,&BusinessAnalysisWorker::ValidationFinished,[&](const QString&,quint64,bool ok,const QString&) { valid=ok; });
-        QObject::connect(&worker,&BusinessAnalysisWorker::AnalysisReady,[&](const QString&,quint64,const AnalysisSummary& result) { analysisId=result.analysisId; });
+        QObject::connect(&worker,&BusinessAnalysisWorker::AnalysisReady,[&](const QString&,quint64,const AnalysisSummary& result) { retainedSummary=result; analysisId=result.analysisId; });
         QObject::connect(&worker,&BusinessAnalysisWorker::ExportReady,[&](const QString&,quint64,const QString& path) { reportPaths << path; });
         AnalysisParameters parameters;
         parameters.industry="manufacturing"; parameters.taxpayerType="general"; parameters.enterpriseSize="small-micro"; parameters.region="urban";

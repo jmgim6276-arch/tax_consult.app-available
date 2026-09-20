@@ -37,7 +37,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     QHBoxLayout* heading = new QHBoxLayout;
     QLabel* title = new QLabel(QStringLiteral("分析简报"), this);
     title->setObjectName("pageTitle");
-    m_back = new QPushButton(QStringLiteral("返回文件"), this);
+    m_back = new QPushButton(QStringLiteral("返回首页 / 新分析"), this);
     m_back->setObjectName("secondaryButton");
     heading->addWidget(title);
     heading->addStretch();
@@ -58,6 +58,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_summary->setObjectName("analysisSummaryBrowser");
     m_summary->setAccessibleName(QStringLiteral("财务与税务分析简报"));
     m_reading = new ReadingView(m_summary, this);
+    m_reading->AddSection(QStringLiteral("关键指标"), QStringLiteral("metrics"));
     m_reading->AddSection(QStringLiteral("财务分析"), QStringLiteral("financial"));
     m_reading->AddSection(QStringLiteral("税务分析"), QStringLiteral("tax"));
     layout->addWidget(m_reading, 1);
@@ -65,8 +66,8 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     QFrame* exportPanel = new QFrame(this);
     exportPanel->setObjectName("reportExportPanel");
     QVBoxLayout* exportLayout = new QVBoxLayout(exportPanel);
-    exportLayout->setContentsMargins(18, 16, 18, 16);
-    exportLayout->setSpacing(10);
+    exportLayout->setContentsMargins(18, 12, 18, 12);
+    exportLayout->setSpacing(8);
     QLabel* exportTitle = new QLabel(QStringLiteral("生成详细报告"), exportPanel);
     exportTitle->setObjectName("statusTitle");
     exportLayout->addWidget(exportTitle);
@@ -91,12 +92,22 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     choices->addStretch();
     exportLayout->addLayout(choices);
     QHBoxLayout* actions = new QHBoxLayout;
-    actions->addWidget(appearancePanel);
+    exportLayout->addWidget(appearancePanel);
     actions->addStretch();
     m_open = new QPushButton(QStringLiteral("再次打开报告"), exportPanel);
     m_open->setObjectName("openGeneratedReportButton");
     m_open->setVisible(false);
     actions->addWidget(m_open);
+    m_folder = new QPushButton(QStringLiteral("打开所在文件夹"), exportPanel);
+    m_folder->setObjectName("openReportFolderButton");
+    m_folder->setProperty("secondaryAction", true);
+    m_folder->setVisible(false);
+    actions->addWidget(m_folder);
+    m_cancel = new QPushButton(QStringLiteral("取消本次导出"), exportPanel);
+    m_cancel->setObjectName("cancelReportExportButton");
+    m_cancel->setProperty("secondaryAction", true);
+    m_cancel->hide();
+    actions->addWidget(m_cancel);
     m_generate = new QPushButton(QStringLiteral("生成并打开"), exportPanel);
     m_generate->setObjectName("exportReportButton");
     m_generate->setMinimumSize(156, 42);
@@ -111,6 +122,8 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     connect(m_generate, &QPushButton::clicked, this, &AnalysisResultWidget::ExportClicked);
     connect(m_back, &QPushButton::clicked, this, &AnalysisResultWidget::BackClicked);
     connect(m_open, &QPushButton::clicked, this, &AnalysisResultWidget::OpenClicked);
+    connect(m_folder, &QPushButton::clicked, this, &AnalysisResultWidget::OpenFolderClicked);
+    connect(m_cancel, &QPushButton::clicked, this, &AnalysisResultWidget::CancelClicked);
     connect(m_reportType, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &AnalysisResultWidget::SelectionChanged);
     connect(m_format, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &AnalysisResultWidget::SelectionChanged);
 }
@@ -119,7 +132,10 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
 {
     m_company->setText(summary.company + QStringLiteral("  ·  ") + summary.period);
     m_context->setText(summary.context);
-    QString html = QStringLiteral("<h2><a name=\"financial\"></a>财务分析</h2>")
+    QString html = QStringLiteral("<h2><a name=\"metrics\"></a>关键指标</h2>")
+        + (summary.metrics.isEmpty() ? Paragraph(QStringLiteral("本次结果未提供可核准指标。"))
+                                     : MetricsHtml(summary.metrics, true));
+    html += QStringLiteral("<h2><a name=\"financial\"></a>财务分析</h2>")
             + List(QStringLiteral("经营优势"), summary.financialAdvantages)
             + List(QStringLiteral("需关注的问题"), summary.financialRisks)
             + List(QStringLiteral("应对建议"), summary.financialActions)
@@ -146,10 +162,29 @@ void AnalysisResultWidget::SetBusy(bool busy)
     m_appearancePanel->setEnabled(!busy);
     m_back->setEnabled(!busy);
     m_open->setEnabled(!busy);
+    m_folder->setEnabled(!busy);
+    m_cancel->setVisible(busy);
 }
 
 void AnalysisResultWidget::SetExportStatus(const QString& message, bool canOpen)
 {
     m_exportStatus->setText(message);
     m_open->setVisible(canOpen);
+    m_folder->setVisible(canOpen);
+}
+
+QString AnalysisResultWidget::MetricsHtml(const QVector<AnalysisDisplayMetric>& metrics, bool details)
+{
+    QString html = QStringLiteral("<table width=\"100%\" cellspacing=\"0\" cellpadding=\"5\"><tr><th align=\"left\">指标</th><th align=\"left\">本次结果</th>");
+    if (details) html += QStringLiteral("<th align=\"left\">口径与来源</th>");
+    html += QStringLiteral("</tr>");
+    for (const AnalysisDisplayMetric& metric : metrics) {
+        const QString value = metric.unavailableReason.isEmpty() && !metric.value.isEmpty()
+                ? metric.value + QStringLiteral(" ") + metric.unit
+                : (metric.unavailableReason.isEmpty() ? QStringLiteral("未提供可核准值") : metric.unavailableReason);
+        html += QStringLiteral("<tr><td>%1</td><td>%2</td>").arg(metric.label.toHtmlEscaped(), value.toHtmlEscaped());
+        if (details) html += QStringLiteral("<td>%1<br>%2</td>").arg(metric.basis.toHtmlEscaped(), metric.source.toHtmlEscaped());
+        html += QStringLiteral("</tr>");
+    }
+    return html + QStringLiteral("</table>");
 }

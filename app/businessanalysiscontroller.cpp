@@ -14,6 +14,11 @@ BusinessAnalysisWorker::~BusinessAnalysisWorker()
     delete m_adapter;
 }
 
+void BusinessAnalysisWorker::ClearSession()
+{
+    m_adapter->ClearSession();
+}
+
 void BusinessAnalysisWorker::Validate(const QString& moduleId,
                                       quint64 requestId,
                                       const QStringList& filePaths,
@@ -79,6 +84,8 @@ BusinessAnalysisController::BusinessAnalysisController(MainWindow* window,
     m_worker->SetAuthorization(window->Authorization());
     qRegisterMetaType<AnalysisExportRequest>("AnalysisExportRequest");
     m_worker->moveToThread(&m_workerThread);
+    connect(window, &MainWindow::AnalysisSessionCleared,
+            m_worker, &BusinessAnalysisWorker::ClearSession, Qt::QueuedConnection);
 
     connect(&m_workerThread, &QThread::finished,
             m_worker, &QObject::deleteLater);

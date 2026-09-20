@@ -191,6 +191,7 @@ void AccountClient::Logout()
     m_authorization->Deny();
     m_state.remove("refresh_token");
     if (!Save()) return;
+    emit SessionEnding();
     Send("logout", "/api/v1/auth/logout/");
 }
 

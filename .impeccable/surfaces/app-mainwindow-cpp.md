@@ -7,6 +7,8 @@ related_targets: ["app/mainwindow.h","app/analysisparameterswidget.cpp","app/ana
 
 # 桌面应用主界面
 
+2026-09-20 用户批准的局部扩展：财务首页在新分析表单上方独立显示本次运行的最近成功结果，企业/期间/分析时间与新任务分开，使用现有白灰蓝和原生滚动区；不是企业档案或跨启动看板。无结果、成功、新任务失败/取消、退出账号清空分别实现；依据和未决验收见 `docs/recent-analysis-20260920.md`。历史视觉额度不重置。
+
 - Scope: `app/mainwindow.cpp` 及其配套 Qt Widgets 应用壳和账号导航；报告结果详情另见 `app-analysisresultwidget-cpp.md`。
 - Visitor mode: Operate。
 - Audience/job: 财税代账与咨询从业者选择文件分析或场景算税，核验输入并生成报告；本机联网账号版在“我的”接入后台预开通手机号的注册、自设密码登录、授权和设备管理，当前视觉复核与生产部署仍待完成。

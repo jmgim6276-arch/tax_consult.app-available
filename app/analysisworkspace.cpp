@@ -257,11 +257,56 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         UpdateExportAppearance();
     }
     actionLayout->addStretch();
+    m_cancelButton = new QPushButton(QStringLiteral("取消本次任务"), this);
+    m_cancelButton->setObjectName("cancelAnalysisButton");
+    m_cancelButton->setProperty("secondaryAction", true);
+    m_cancelButton->setVisible(false);
+    connect(m_cancelButton, &QPushButton::clicked, this, &AnalysisWorkspace::CancelCurrentTask);
+    actionLayout->addWidget(m_cancelButton);
     actionLayout->addWidget(m_generateButton, 0, Qt::AlignBottom);
 
     rootLayout->addWidget(titleLabel);
     rootLayout->addSpacing(8);
     rootLayout->addWidget(descriptionLabel);
+    if (m_resultPage) {
+        m_recentPanel = new QFrame(m_uploadPage);
+        m_recentPanel->setObjectName("recentAnalysisPanel");
+        QVBoxLayout* recentLayout = new QVBoxLayout(m_recentPanel);
+        recentLayout->setContentsMargins(16, 14, 16, 14);
+        recentLayout->setSpacing(10);
+        QLabel* heading = new QLabel(QStringLiteral("最近一次成功分析"), m_recentPanel);
+        heading->setObjectName("statusTitle");
+        recentLayout->addWidget(heading);
+        m_recentMetadata = new QLabel(m_recentPanel);
+        m_recentMetadata->setObjectName("recentAnalysisMetadata");
+        m_recentMetadata->setTextFormat(Qt::PlainText);
+        m_recentMetadata->setWordWrap(true);
+        m_recentMetadata->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+        recentLayout->addWidget(m_recentMetadata);
+        m_recentMetrics = new QLabel(m_recentPanel);
+        m_recentMetrics->setObjectName("recentAnalysisMetrics");
+        m_recentMetrics->setTextFormat(Qt::RichText);
+        m_recentMetrics->setWordWrap(true);
+        m_recentMetrics->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+        recentLayout->addWidget(m_recentMetrics);
+        m_recentButton = new QPushButton(QStringLiteral("查看上次结果与导出"), m_recentPanel);
+        m_recentButton->setObjectName("openRecentAnalysisButton");
+        m_recentButton->setProperty("secondaryAction", true);
+        recentLayout->addWidget(m_recentButton, 0, Qt::AlignLeft);
+        connect(m_recentButton, &QPushButton::clicked, this, [this]() {
+            if (!m_generating && !m_recentSummary.analysisId.isEmpty())
+                m_pages->setCurrentWidget(m_resultPage);
+        });
+        connect(m_resultPage, &AnalysisResultWidget::OpenFolderClicked, this, &AnalysisWorkspace::OpenReportFolder);
+        connect(m_resultPage, &AnalysisResultWidget::CancelClicked, this, &AnalysisWorkspace::CancelCurrentTask);
+        rootLayout->addSpacing(20);
+        rootLayout->addWidget(m_recentPanel);
+        QLabel* newTitle = new QLabel(QStringLiteral("新分析"), m_uploadPage);
+        newTitle->setObjectName("statusTitle");
+        rootLayout->addSpacing(24);
+        rootLayout->addWidget(newTitle);
+        UpdateRecentOverview();
+    }
     rootLayout->addSpacing(14);
     rootLayout->addWidget(m_parametersWidget);
     rootLayout->addSpacing(20);
@@ -317,7 +362,7 @@ void AnalysisWorkspace::HandleReportThemeChanged()
         settings.setValue(QStringLiteral("reports/financialPptTheme"), m_financialPptThemeCombo->currentData());
     if (m_taxPptThemeCombo)
         settings.setValue(QStringLiteral("reports/taxPptTheme"), m_taxPptThemeCombo->currentData());
-    if (!m_analysisId.isEmpty()) return;
+    if (!m_recentSummary.analysisId.isEmpty()) return;
     // A presentation preference does not start a new company's analysis or
     // clear its four business parameters. The request snapshot still changes.
     InvalidateAnalysisState();
@@ -351,7 +396,7 @@ void AnalysisWorkspace::SetValidationResult(quint64 requestId,
         return;
 
     m_activeValidationRequest = 0;
-    m_generating = false;
+    if (!m_exporting) m_generating = false;
     m_reportReady = false;
     m_validationPassed = passed && AllFilesSelected();
 
@@ -427,8 +472,10 @@ void AnalysisWorkspace::SetModuleError(quint64 requestId, const QString& message
     {
         m_exporting = false;
         m_resultPage->SetBusy(false);
-        m_resultPage->SetExportStatus(message.isEmpty() ? QStringLiteral("报告生成失败，请重试") : message,
-                                    !m_generatedFile.isEmpty());
+        QString detail = message.isEmpty() ? QStringLiteral("报告生成失败，请重试") : message;
+        if (!m_generatedFile.isEmpty())
+            detail += QStringLiteral("\n可再次打开上次成功文件：%1").arg(QFileInfo(m_generatedFile).fileName());
+        m_resultPage->SetExportStatus(detail, !m_generatedFile.isEmpty());
         RefreshGenerateButton();
         return;
     }
@@ -521,8 +568,9 @@ bool AnalysisWorkspace::AllFilesSelected() const
 
 void AnalysisWorkspace::InvalidateAnalysisState()
 {
+    if (m_exporting && m_resultPage)
+        m_resultPage->SetExportStatus(QStringLiteral("本次导出已取消；上次生成的文件仍可打开。"), !m_generatedFile.isEmpty());
     m_analysisId.clear();
-    m_generatedFile.clear();
     m_pendingFormat.clear();
     m_exporting = false;
     if (m_resultPage) m_resultPage->SetBusy(false);
@@ -625,6 +673,8 @@ void AnalysisWorkspace::UpdateWorkflowState()
 
 void AnalysisWorkspace::RefreshGenerateButton()
 {
+    if (m_recentButton) m_recentButton->setEnabled(!m_generating);
+    if (m_cancelButton) m_cancelButton->setVisible(m_generating && !m_exporting);
     if (m_htmlThemeCombo) m_htmlThemeCombo->setEnabled(!m_generating);
     if (m_taxHtmlThemeCombo) m_taxHtmlThemeCombo->setEnabled(!m_generating);
     if (m_financialPptThemeCombo) m_financialPptThemeCombo->setEnabled(!m_generating);
@@ -672,8 +722,10 @@ void AnalysisWorkspace::SetAnalysisReady(quint64 requestId, const AnalysisSummar
     m_freshParametersRequired = true;
     m_completedReportParameters = SelectedParameters();
     m_analysisId = summary.analysisId;
+    m_recentSummary = summary;
     m_generatedFile.clear();
     m_resultPage->SetSummary(summary);
+    UpdateRecentOverview();
     m_stepIndicator->SetStage(3);
     SetStatus("success", QStringLiteral("分析已完成"), QStringLiteral("可查看简报并选择需要的详细报告"));
     RefreshGenerateButton();
@@ -698,9 +750,9 @@ void AnalysisWorkspace::UpdateExportAppearance()
 
 void AnalysisWorkspace::HandleExportClicked()
 {
-    if (!m_resultPage || m_generating || m_analysisId.isEmpty()) return;
+    if (!m_resultPage || m_generating || m_recentSummary.analysisId.isEmpty()) return;
     AnalysisExportRequest request;
-    request.analysisId = m_analysisId;
+    request.analysisId = m_recentSummary.analysisId;
     request.reportType = m_resultPage->ReportType();
     request.format = m_resultPage->Format();
     request.appearance = SelectedParameters().reportAppearance;
@@ -744,4 +796,68 @@ void AnalysisWorkspace::OpenGeneratedReport()
         m_resultPage->SetExportStatus(QStringLiteral("已生成并调用默认程序打开：%1").arg(QFileInfo(m_generatedFile).fileName()), true);
     else
         m_resultPage->SetExportStatus(QStringLiteral("报告已生成，未能打开。请检查 HTML 或 PPTX 的默认程序后点击“再次打开报告”。"), true);
+}
+
+void AnalysisWorkspace::OpenReportFolder()
+{
+    if (!m_resultPage || m_generatedFile.isEmpty() || m_generating) return;
+    const QFileInfo file(m_generatedFile);
+    if (!file.isFile()) {
+        m_resultPage->SetExportStatus(QStringLiteral("报告文件已移动或删除，请重新生成"), false);
+        return;
+    }
+    const bool opened = QDesktopServices::openUrl(QUrl::fromLocalFile(file.absolutePath()));
+    m_resultPage->SetExportStatus(opened ? QStringLiteral("已调用系统打开报告所在文件夹")
+            : QStringLiteral("报告已生成，未能打开文件夹。保存位置：%1").arg(file.absolutePath()), true);
+}
+
+void AnalysisWorkspace::UpdateRecentOverview()
+{
+    if (!m_recentPanel) return;
+    const bool available = !m_recentSummary.analysisId.isEmpty();
+    m_recentMetadata->setText(available
+        ? QStringLiteral("企业：%1\n报告期间：%2\n分析时间：%3\n%4")
+            .arg(m_recentSummary.company, m_recentSummary.period,
+                 m_recentSummary.analyzedAt.isValid() ? m_recentSummary.analyzedAt.toLocalTime().toString("yyyy-MM-dd HH:mm:ss")
+                                                     : QStringLiteral("未提供"), m_recentSummary.context)
+        : QStringLiteral("本次运行尚无成功分析。请在下方填写新分析。"));
+    m_recentMetrics->setText(available && !m_recentSummary.metrics.isEmpty()
+        ? AnalysisResultWidget::MetricsHtml(m_recentSummary.metrics, false) : QString());
+    m_recentMetrics->setVisible(available && !m_recentSummary.metrics.isEmpty());
+    m_recentButton->setVisible(available);
+}
+
+void AnalysisWorkspace::CancelCurrentTask()
+{
+    if (!m_generating) return;
+    // Background work may finish, but its callback can no longer mutate this UI.
+    m_activeGenerationRequest = 0;
+    m_generating = false;
+    m_exporting = false;
+    if (m_resultPage) {
+        m_resultPage->SetBusy(false);
+        m_resultPage->SetExportStatus(QStringLiteral("已取消本次任务；上次成功结果仍可查看。"), !m_generatedFile.isEmpty());
+    }
+    SetStatus("info", QStringLiteral("已取消本次任务"), QStringLiteral("上次成功结果保留，可重新开始分析。"));
+    RefreshGenerateButton();
+}
+
+void AnalysisWorkspace::ClearSession()
+{
+    InvalidateAnalysisState();
+    m_recentSummary = AnalysisSummary();
+    m_generatedFile.clear();
+    m_completedReportParameters = AnalysisParameters();
+    m_freshParametersRequired = false;
+    {
+        QSignalBlocker blocker(m_parametersWidget);
+        m_parametersWidget->Clear();
+    }
+    for (FileSlotWidget* slot : m_fileSlots) {
+        QSignalBlocker blocker(slot);
+        slot->SetFilePath(QString());
+    }
+    if (m_resultPage) m_resultPage->SetSummary(AnalysisSummary());
+    UpdateRecentOverview();
+    UpdateWorkflowState();
 }

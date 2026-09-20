@@ -20,11 +20,14 @@ public:
     void SetExportStatus(const QString& message, bool canOpen);
     QString ReportType() const;
     QString Format() const;
+    static QString MetricsHtml(const QVector<AnalysisDisplayMetric>& metrics, bool details);
 
 signals:
     ExportClicked();
     BackClicked();
     OpenClicked();
+    OpenFolderClicked();
+    CancelClicked();
     SelectionChanged();
 
 private:
@@ -39,5 +42,7 @@ private:
     QPushButton* m_generate;
     QPushButton* m_back;
     QPushButton* m_open;
+    QPushButton* m_folder;
+    QPushButton* m_cancel;
 };
 #endif

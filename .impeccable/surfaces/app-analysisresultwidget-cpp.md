@@ -7,6 +7,8 @@ related_targets: ["app/readingview.h","app/readingview.cpp","app/analysisresultw
 
 # Financial analysis result and export
 
+2026-09-20 extension: inherit the same native white/gray/blue surface. Add a key-metrics section before findings, with explicit units/source/missing reasons; preserve the reader when returning through the recent-success overview. Export actions add folder opening and cancellation. The export theme occupies a separate row so file actions remain reachable. Runtime and geometry evidence, limitations and the unchanged exhausted visual budget are recorded in `docs/recent-analysis-20260920.md`. No new screenshots or visual-pass claim.
+
 Mode: Read. The financial brief is the reading surface; surrounding return, report selection and export controls retain their Operate role. The user approved the reading plan with “好的我确认”.
 
 ## Direction contract

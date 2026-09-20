@@ -37,6 +37,7 @@ public slots:
     void SetModuleError(quint64 requestId, const QString& message);
     void SetAnalysisReady(quint64 requestId, const AnalysisSummary& summary);
     void SetExportReady(quint64 requestId, const QString& path);
+    void ClearSession();
 
 signals:
     void ValidationRequested(const QString& moduleId,
@@ -59,6 +60,8 @@ private slots:
     void HandleExportClicked();
     void UpdateExportAppearance();
     void OpenGeneratedReport();
+    void OpenReportFolder();
+    void CancelCurrentTask();
 
 private:
     bool AllFilesSelected() const;
@@ -66,6 +69,7 @@ private:
     void SetStatus(const QString& state, const QString& title, const QString& detail);
     void UpdateWorkflowState();
     void RefreshGenerateButton();
+    void UpdateRecentOverview();
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -102,6 +106,12 @@ private:
     QString m_generatedFile;
     QString m_pendingFormat;
     bool m_exporting;
+    AnalysisSummary m_recentSummary;
+    QFrame* m_recentPanel = nullptr;
+    QLabel* m_recentMetadata = nullptr;
+    QLabel* m_recentMetrics = nullptr;
+    QPushButton* m_recentButton = nullptr;
+    QPushButton* m_cancelButton = nullptr;
 };
 
 #endif // ANALYSISWORKSPACE_H

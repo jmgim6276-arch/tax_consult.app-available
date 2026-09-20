@@ -20,6 +20,7 @@ public:
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
 
 public slots:
+    void ClearSession();
     void Validate(const QString& moduleId,
                   quint64 requestId,
                   const QStringList& filePaths,
