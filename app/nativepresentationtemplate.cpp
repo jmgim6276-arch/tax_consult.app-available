@@ -218,6 +218,31 @@ public:
         return true;
     }
 
+    bool SetRowHeight(const PresentationTemplateRowHeight& operation, QString& error)
+    {
+        if (operation.height <= 0 || operation.height > 100000000)
+            return Fail(error, QStringLiteral("无效表格行高"));
+        QDomDocument* doc;
+        if (!Slide(operation.slide, doc, error)) return false;
+        int index = 0;
+        for (const auto& frame : Children(Child(Child(doc->documentElement(), "cSld"), "spTree"), "graphicFrame"))
+        {
+            auto table = Child(Child(Child(frame, "graphic"), "graphicData"), "tbl");
+            if (table.isNull()) continue;
+            if (index++ != operation.table) continue;
+            const auto rows = Children(table, "tr");
+            const qint64 total = rows.size() * operation.height;
+            auto extent = Child(Child(frame, "xfrm"), "ext");
+            if (rows.isEmpty() || extent.isNull() || total > 100000000)
+                return Fail(error, QStringLiteral("表格尺寸无效或过大"));
+            for (auto row : rows) row.setAttribute("h", QString::number(operation.height));
+            // python-pptx row.height also notifies its graphic frame of the sum.
+            extent.setAttribute("cy", QString::number(total));
+            return true;
+        }
+        return Fail(error, QStringLiteral("找不到指定表格"));
+    }
+
     bool ReplaceCell(const PresentationTemplateCell& operation, QString& error)
     {
         QDomDocument* doc;
@@ -445,6 +470,7 @@ bool NativePresentationTemplate::Write(const QString& templatePath, const QStrin
     for (const auto& operation : plan.replacements) if (!package.Replace(operation, error)) return false;
     for (const auto& operation : plan.tables) if (!package.FillTable(operation, error)) return false;
     for (const auto& operation : plan.cells) if (!package.ReplaceCell(operation, error)) return false;
+    for (const auto& operation : plan.rowHeights) if (!package.SetRowHeight(operation, error)) return false;
     for (const auto& operation : plan.images) if (!package.InsertImage(operation, error)) return false;
     return package.Delete(plan.deletedSlides, error) && package.Save(outputPath, error);
 }

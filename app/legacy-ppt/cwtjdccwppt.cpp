@@ -4271,7 +4271,8 @@ bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine
                              + s_cwztresult.strListWeakMS.at(i) + "。\"}");
         vecAllLine.push_back(CWTJ_Base_ppt::ReplaceText(strSlideName, "replace_map_weak"));
     }
-    if (!s_cwztresult.strListWeak.empty() && s_cwztresult.strListWeak.count()<3)
+    // Clear empty groups as well: otherwise visible template keys survive.
+    if (s_cwztresult.strListWeak.count()<3)
     {
         for (int i=s_cwztresult.strListWeak.count(); i<3; ++i)
         {
@@ -4290,7 +4291,7 @@ bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine
                              + s_cwztresult.strListYDMS.at(i) + "。\"}");
         vecAllLine.push_back(CWTJ_Base_ppt::ReplaceText(strSlideName, "replace_map_yd"));
     }
-    if (!s_cwztresult.strListYD.empty() && s_cwztresult.strListYD.count()<3)
+    if (s_cwztresult.strListYD.count()<3)
     {
         for (int i=s_cwztresult.strListYD.count(); i<3; ++i)
         {
