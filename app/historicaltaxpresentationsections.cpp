@@ -3,6 +3,44 @@
 #include <locale>
 #include <sstream>
 
+bool HistoricalTaxPresentationSections::RiskConclusion(const QString& paragraphs,ENUM_SW_FXDJ level,int firstSlide,
+                                                       PresentationTemplatePlan& plan,QString& error)
+{
+    error.clear();
+    if(!QVector<int>{5,23,36,52,65,79,92}.contains(firstSlide)
+            || (level!=efx_nofx && level!=efx_dfx && level!=efx_gfx))
+    {error=QStringLiteral("税务风险结论模板或等级无效");return false;}
+    const bool two=firstSlide==65;
+    const QString separator=QStringLiteral("</p>\n                <p class=\"text-gray-600 text-lg\">");
+    // Preserve the original SplitFX boundary behavior (including a leading separator).
+    QString remaining=paragraphs;QStringList parts;int index=remaining.indexOf(separator);
+    while(index>0){parts<<remaining.left(index);remaining=remaining.mid(index+separator.size());index=remaining.indexOf(separator);}
+    if(!remaining.isEmpty())parts<<remaining;
+    if(level!=efx_nofx && (parts.isEmpty() || parts.size()>5))
+    {error=QStringLiteral("税务风险结论缺失或超过原模板四条容量，不能省略后继续导出");return false;}
+    PresentationTemplateReplacement replacement;int offset=0;
+    auto put=[&](const QString& key,const QString& text,int size){PresentationTemplateText value;value.text=text;value.fontSize=size;replacement.values.insert(key,value);};
+    if(level==efx_nofx || parts.size()==1)
+    {
+        QString plain=paragraphs;plain.remove(separator);
+        const bool longText=two && plain.size()>250;
+        QString text=paragraphs;text.replace(separator,longText?QStringLiteral("\n"):QString());
+        offset=longText?1:0;put("suggest",text+QStringLiteral("。"),0);
+    }
+    else
+    {
+        const int bullets=parts.size()-1;
+        offset=(two?2:1)+(level==efx_gfx?4:0)+bullets-1;
+        const bool smaller=bullets==1 && parts.last().size()>150;
+        for(int i=0;i<bullets;++i)put(QString::number(i+1),parts[i],smaller?1200:0);
+        put("suggest",parts.last()+QStringLiteral("。"),smaller?1100:0);
+    }
+    replacement.slide=firstSlide+offset;
+    plan.replacements.append(replacement);
+    for(int i=0;i<(two?10:9);++i)if(i!=offset)plan.deletedSlides.append(firstSlide+i);
+    return true;
+}
+
 namespace {
 QString Trim(double value)
 {

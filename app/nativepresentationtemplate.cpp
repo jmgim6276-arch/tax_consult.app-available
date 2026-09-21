@@ -8,6 +8,8 @@
 #include <QSaveFile>
 #include <QSet>
 #include <QRegularExpression>
+#include <QXmlInputSource>
+#include <QXmlSimpleReader>
 #include <QtGui/private/qzipreader_p.h>
 #include <QtGui/private/qzipwriter_p.h>
 #include <algorithm>
@@ -98,8 +100,15 @@ public:
     bool ReadXml(const QString& name, QDomDocument& doc, QString& error) const
     {
         const QByteArray bytes = files.value(name);
+        QXmlInputSource source;source.setData(bytes);
+        QXmlSimpleReader reader;
+        reader.setFeature(QStringLiteral("http://xml.org/sax/features/namespaces"),false);
+        reader.setFeature(QStringLiteral("http://xml.org/sax/features/namespace-prefixes"),true);
+        // QDomDocument's byte-array overload discards whitespace-only a:t runs.
+        // These spaces are report text, not insignificant XML indentation.
+        reader.setFeature(QStringLiteral("http://qt-project.org/xml/features/report-whitespace-only-CharData"),true);
         if (bytes.isEmpty() || bytes.contains("<!DOCTYPE") || bytes.contains("<!ENTITY")
-                || !doc.setContent(bytes, false))
+                || !doc.setContent(&source,&reader))
             return Fail(error, QStringLiteral("无效 XML 部件：%1").arg(name));
         return true;
     }
