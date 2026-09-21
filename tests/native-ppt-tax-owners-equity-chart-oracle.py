@@ -84,17 +84,22 @@ for case in sorted(root.glob('case-*')):
                     assert line.get_marker() == 'o' and line.get_zorder() == 2
                     values = list(line.get_ydata()); colors = [to_hex(line.get_color())]*n
                     for i, (value, label) in enumerate(zip(values, texts)):
+                        zero_pair = value == 0 and model['series'][1-j]['values'][i] == 0
                         x, y = label.get_position()
                         assert math.isclose(x, i+(1 if j else -1)*model['labelOffsetX'], abs_tol=1e-10)
-                        assert math.isclose(y, value+model['labelOffsetsData'][j], abs_tol=1e-10)
-                        assert label.get_verticalalignment() == 'baseline' and to_hex(label.get_color()) == colors[i]
+                        assert math.isclose(y, 0 if zero_pair else value+model['labelOffsetsData'][j], abs_tol=1e-10)
+                        assert label.get_verticalalignment() == ('bottom' if zero_pair else 'baseline') and to_hex(label.get_color()) == colors[i]
+                        delta = label.get_transform().transform((x,y))-ax.transData.transform((x,y))
+                        assert math.isclose(delta[0], 0, abs_tol=1e-10)
+                        assert math.isclose(delta[1], (36 if j else 8)*100/72 if zero_pair else 0, abs_tol=1e-10)
                 else:
                     group = ax.containers[j]; values = list(group.datavalues); colors = [to_hex(p.get_facecolor()) for p in group.patches]
                     for i, (p, label) in enumerate(zip(group.patches, texts)):
+                        zero_pair = values[i] == 0 and model['series'][1-j]['values'][i] == 0
                         assert math.isclose(p.get_width(), .25) and p.get_zorder() == 1
                         assert math.isclose(label.xy[0], i+(.125 if j else -.125), abs_tol=1e-10)
                         assert math.isclose(label.xy[1], values[i], abs_tol=1e-10)
-                        assert label.get_position() == ((1 if j else -1)*model['labelOffsetPoints'], 0)
+                        assert label.get_position() == ((1 if j else -1)*model['labelOffsetPoints'], (36 if j else 8) if zero_pair else 0)
                         assert label.get_verticalalignment() == 'bottom'
                         assert to_hex(label.get_color()) == ('#d9d9d9' if model['theme'] == 7 else '#1b2940')
                 assert all(t.get_fontsize() == 10 for t in texts)

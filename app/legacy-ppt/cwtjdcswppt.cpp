@@ -2016,7 +2016,6 @@ bool CWTJ_DC_SW_ppt::GenSYZPng(CWBB &cwbb, vector<QStringList>& vecTContent,
                                   "    ax.tick_params(axis='y', colors='white')\n"
                                   "    ax.spines['left'].set_color('white')\n"
                                   "    ax.spines['bottom'].set_color('white')");
-        vecAllChart.push_back("    plt.tight_layout()");
         break;
     case 1:
         vecAllChart.push_back("    fig, ax = plt.subplots(figsize=(7, 6))\n"
@@ -2044,10 +2043,25 @@ bool CWTJ_DC_SW_ppt::GenSYZPng(CWBB &cwbb, vector<QStringList>& vecTContent,
                                   "    ax.tick_params(axis='y', colors='white')\n"
                                   "    ax.spines['left'].set_color('white')\n"
                                   "    ax.spines['bottom'].set_color('white')");
-        vecAllChart.push_back("    plt.tight_layout()");
     default:
         break;
     }
+
+    // Keep amounts intact when two tiny values both round to zero. Separate
+    // their two-line annotations with point offsets before tight_layout.
+    vecAllChart.push_back("    from matplotlib.transforms import ScaledTranslation\n"
+                          "    for period in range(2):\n"
+                          "        for i in range(len(syz_categories)):\n"
+                          "            if syz_data_sq[i] == 0 and syz_data_bq[i] == 0:\n"
+                          "                text = ax.texts[period * len(syz_categories) + i]\n"
+                          "                offset = 36 if period else 8\n");
+    if (s_intTX_syz == 0)
+        vecAllChart.push_back("                text.set_position((text.get_position()[0], offset))");
+    else
+        vecAllChart.push_back("                text.set_position((text.get_position()[0], 0))\n"
+                              "                text.set_transform(ax.transData + ScaledTranslation(0, offset / 72, fig.dpi_scale_trans))\n"
+                              "                text.set_verticalalignment('bottom')");
+    vecAllChart.push_back("    plt.tight_layout()");
 
     return CWTJ_Base_ppt::GenMatlibPngPython(vecAllChart, strError, "syz.png");
 }
