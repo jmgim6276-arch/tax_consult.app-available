@@ -17,6 +17,7 @@ foreach($view in @([Microsoft.Win32.RegistryView]::Registry32,[Microsoft.Win32.R
 @{progId='PowerPoint.Application';registeredServers=$servers;capturedAt=(Get-Date).ToString('o')} |
     ConvertTo-Json -Depth 5 | Set-Content (Join-Path $destination 'visual-renderer.json') -Encoding UTF8
 $holder=$application.Presentations.Add(0);$count=0;$records=New-Object System.Collections.Generic.List[object]
+$frames=New-Object System.Collections.Generic.List[object]
 try {
     foreach($case in $cases) {
         foreach($kind in @('native','reference')) {
@@ -34,6 +35,13 @@ try {
                         $shape=$slide.Shapes.Item($index)
                         if($shape.HasTable -ne -1){continue}
                         $table=$shape.Table
+                        $totalHeight=0.0;$totalWidth=0.0
+                        for($row=1;$row -le $table.Rows.Count;$row++){$totalHeight+=$table.Rows.Item($row).Height}
+                        for($column=1;$column -le $table.Columns.Count;$column++){$totalWidth+=$table.Columns.Item($column).Width}
+                        $right=$shape.Left+$totalWidth;$bottom=$shape.Top+$totalHeight
+                        $frames.Add([pscustomobject]@{file=$case.case;page=$page;shape=$index;top=$shape.Top;left=$shape.Left;
+                            right=$right;bottom=$bottom;pageWidth=$deck.PageSetup.SlideWidth;pageHeight=$deck.PageSetup.SlideHeight;
+                            failed=($shape.Left -lt -0.5 -or $shape.Top -lt -0.5 -or $right -gt $deck.PageSetup.SlideWidth+0.5 -or $bottom -gt $deck.PageSetup.SlideHeight+0.5)})
                         for($row=1;$row -le $table.Rows.Count;$row++){for($column=1;$column -le $table.Columns.Count;$column++) {
                             $cell=$table.Cell($row,$column).Shape;$frame=$cell.TextFrame;$text=$frame.TextRange
                             $availableHeight=$cell.Height-$frame.MarginTop-$frame.MarginBottom
@@ -50,8 +58,12 @@ try {
     }
 } finally {$holder.Close();try{$application.Quit()}catch{}}
 $failures=@($records | Where-Object failed)
+$frameFailures=@($frames | Where-Object failed)
+@{reports=$cases.Count;tables=$frames.Count;failures=$frameFailures.Count;records=$frames.ToArray()} | ConvertTo-Json -Depth 6 |
+    Set-Content (Join-Path $destination 'table-frames.json') -Encoding UTF8
 @{screens=$count;cells=$records.Count;failures=$failures.Count;records=$records.ToArray()} | ConvertTo-Json -Depth 8 |
     Set-Content (Join-Path $destination 'table-layout.json') -Encoding UTF8
 $expected=2*($cases | Measure-Object -Property pages -Sum).Sum
 if($count -ne $expected){throw "Incomplete rendering: $count / $expected"}
 Write-Output "Rendered $count complete-report pages; $($failures.Count) cell-bound findings in $($records.Count) cells."
+Write-Output "$($frameFailures.Count) off-page table frames in $($frames.Count) tables."

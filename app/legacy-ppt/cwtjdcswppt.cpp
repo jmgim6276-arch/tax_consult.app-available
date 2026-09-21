@@ -1,4 +1,7 @@
 #include "cwtjdcswppt.h"
+#include "../assetdetailpagination.h"
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QDir>
@@ -3027,71 +3030,14 @@ bool CWTJ_DC_SW_ppt::GenZC(CWBB &cwbb, vector<QStringList> &vecTContent,
         vecTContent.push_back(lstTable);
     }
 
-    int nTable1Count = 5;
-    if (nTotalXMCount <= 5)
-        nTable1Count = nTotalXMCount;
-    else if (nTotalXMCount <= 8)
-        nTable1Count = 4;
-    else
-        nTable1Count = 5;
-
-    strLine = "    zc_table1_data = [";
-    for (int i=0; i<nTable1Count; ++i)
-    {
-        lstTable = vecTContent.at(i);
-        strTemp = "[\"" + lstTable.at(0) + "\", \"" + lstTable.at(1) + "\", \"" + lstTable.at(2) + "\", \"" + lstTable.at(3) + "\", \"" + lstTable.at(4) + "\"], ";
-        strLine += strTemp;
-    }
-    if (strLine.right(2) == ", ")
-        strLine = strLine.left(strLine.length()-2);
-    strLine += "]";
-    vecAllLine.push_back(strLine);
-    vecAllLine.push_back("    insert_table_data(prs, 62, zc_table1_data)");
-
-    if (nTotalXMCount > nTable1Count)
-    {
-        int nTable2Count = nTotalXMCount - nTable1Count;
-        if (nTable2Count > 5)
-            nTable2Count = 5;
-
-        strLine = "    zc_table2_data = [";
-        for (int i=nTable1Count; i<nTable1Count+nTable2Count; ++i)
-        {
-            lstTable = vecTContent.at(i);
-            strTemp = "[\"" + lstTable.at(0) + "\", \"" + lstTable.at(1) + "\", \"" + lstTable.at(2) + "\", \"" + lstTable.at(3) + "\", \"" + lstTable.at(4) + "\"], ";
-            strLine += strTemp;
-        }
-        if (strLine.right(2) == ", ")
-            strLine = strLine.left(strLine.length()-2);
-        strLine += "]";
-        vecAllLine.push_back(strLine);
-        vecAllLine.push_back("    insert_table_data(prs, 63, zc_table2_data)");
-
-        if (nTotalXMCount > nTable1Count+nTable2Count)
-        {
-            int nTable3Count = nTotalXMCount-nTable1Count-nTable2Count;
-
-            strLine = "    zc_table3_data = [";
-            for (int i=nTable1Count+nTable2Count; i<nTotalXMCount; ++i)
-            {
-                lstTable = vecTContent.at(i);
-                strTemp = "[\"" + lstTable.at(0) + "\", \"" + lstTable.at(1) + "\", \"" + lstTable.at(2) + "\", \"" + lstTable.at(3) + "\", \"" + lstTable.at(4) + "\"], ";
-                strLine += strTemp;
-            }
-            if (strLine.right(2) == ", ")
-                strLine = strLine.left(strLine.length()-2);
-            strLine += "]";
-            vecAllLine.push_back(strLine);
-            vecAllLine.push_back("    insert_table_data(prs, 64, zc_table3_data)");
-        }
-        else
-            vecDeletePage.push_back(64);
-    }
-    else
-    {
-        vecDeletePage.push_back(63);
-        vecDeletePage.push_back(64);
-    }
+    QVector<QStringList> detailRows;
+    for(auto row:vecTContent){for(QString& cell:row)cell.replace("\\n","\n");detailRows<<row;}
+    QVector<QVector<QStringList>> detailPages;
+    if(!AssetDetailPagination::Build(detailRows,detailPages,strError))return false;
+    QJsonArray groups;
+    for(const auto& page:detailPages){QJsonArray rows;for(const auto& row:page)rows<<QJsonArray::fromStringList(row);groups<<rows;}
+    vecAllLine.push_back("    queue_tax_asset_detail_pages(prs, "+QString::fromUtf8(QJsonDocument(groups).toJson(QJsonDocument::Compact))+", insert_table_data)");
+    for(int index=detailPages.size();index<3;++index)vecDeletePage.push_back(62+index);
 
     ENUM_SW_FXDJ efxdj = efx_nofx;
     SWTJ_ZB swtjzb;

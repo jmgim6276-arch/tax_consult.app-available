@@ -1,4 +1,5 @@
 INCLUDEPATH += $$PWD/legacy-ppt
+HEADERS += $$PWD/assetdetailpagination.h
 RESOURCES += $$PWD/legacy-ppt.qrc
 SOURCES += $$PWD/legacypresentationrenderer.cpp \
     $$PWD/legacy-ppt/legacypptruntime.cpp \

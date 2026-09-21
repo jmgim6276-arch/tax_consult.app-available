@@ -1,5 +1,7 @@
 # 税务整份原生 PPT 候选与组合验收
 
+本文保留 PR #60 的修正前证据。资产风险长表及可见文字越界已在[后续独立修复](tax-assets-detail-pagination-20260922.md)中验收；整报告其他余项仍未关闭。
+
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)。依赖 PR #59，起点 `5d25c14ec29fdb7a525427d76d4f6452d2fcfa6d`；其两项 Source checks 已通过。
 
 ## 实现
