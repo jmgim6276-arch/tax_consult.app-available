@@ -597,7 +597,9 @@ QString CWTJ_Base::GetStrDouble(double dValue)
 
 QString CWTJ_Base::GetLocaleDouble(double dValue)
 {
-    QLocale locale = QLocale::system();
+    // Reports use ASCII digits, comma grouping and a dot decimal separator.
+    // System native-digit overrides can corrupt Qt 5.9 formatted amounts.
+    const QLocale locale(QLocale::English, QLocale::UnitedStates);
     QString strFormat = locale.toString(dValue, 'f', 2);
     return strFormat;
 }
