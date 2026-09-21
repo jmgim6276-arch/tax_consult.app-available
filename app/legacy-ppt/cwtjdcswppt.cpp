@@ -1357,8 +1357,8 @@ bool CWTJ_DC_SW_ppt::GenSRCBFYPng(CWBB &cwbb, vector<ENUM_CWBB_SRCB_SWFX>& vecZB
         lstTable.append(CWTJ_Base::GetZCFZB_SQName(cwbb.lrb.strBQName) + "金额（万元）");
         lstTable.append("变动率");
     }
-    if (dyysr != 0.0f)
-        lstTable.append("占收入比");
+    // Both expense templates contain this column even when revenue is zero.
+    lstTable.append("占收入比");
     vecTTable2.push_back(lstTable);
     int nTemp = lstTable.count();
     lstTable.clear();
@@ -1615,6 +1615,8 @@ void CWTJ_DC_SW_ppt::GetWL_Data(QString strName, bool bYuan, bool bSQIsBNLJ, dou
         lstTable.push_back(CWTJ_Base::GetBFB(dValue, dyysr));
         strBFB += CWTJ_Base::GetBFB(dValue, dyysr).remove("%") + ", ";
     }
+    else
+        lstTable.push_back("收入为0");
     vecTContent.push_back(lstTable);
     lstTable.clear();
 }
