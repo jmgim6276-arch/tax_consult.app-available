@@ -53,7 +53,7 @@ for path in sorted(root.glob('case-*.json')):
     assert data['success'],path
     code=textwrap.dedent('\n'.join(data['lines']))
     slides=Slides();tables=[];continuations=[];cells=[];heights=[]
-    def table(prs,page,values):tables.append({'slide':page,'rows':values})
+    def table(prs,page,values,contain_punctuation=False):tables.append({'slide':page,'rows':values,'containPunctuation':contain_punctuation})
     def cell(prs,slide,table,row,column,text,color):
         cells.append({'slide':slide,'table':table,'row':row,'column':column,'text':text,'color':str(color)})
     def height(prs,page_index,new_height_inches):
