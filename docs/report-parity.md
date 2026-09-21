@@ -19,6 +19,8 @@
 
 ## 选择验证工具
 
+- 税务指定枚举与有/无扣分状态：使用 [tests/report-oracle/tax](../tests/report-oracle/tax/README.md) 的 96 组定向矩阵与 21 组固定捕获，覆盖高毛利低费用高税负、低毛利高费用低税负及零收入高成本；候选 HTML 经过 `HistoricalTaxRenderer::Build`，原有 240 组覆盖继续保留。
+
 2026-09-20 税务接入复核及通用 HTML 回退见[本轮记录](tax-html-verification-20260920.md)。240 组源码/配置对照与六主题浏览器对照已复跑；回退报告有明确标记，不属于原版等价结果。
 
 - 财务 HTML 原版图表：使用 [tests/report-oracle](../tests/report-oracle/README.md) 的九组合成基线；阶段 1 的完整本地对照另覆盖 48 组受控输入。测试控制随机入口，生产保留随机行为。

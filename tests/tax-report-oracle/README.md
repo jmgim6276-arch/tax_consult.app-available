@@ -6,6 +6,8 @@ The 16 retained fixtures are synthetic. Their reference options were captured by
 
 ## Routine chart regression
 
+The focused enum/state baseline is in [tests/report-oracle/tax](../report-oracle/tax/README.md): 96 controlled cases and 21 hash-pinned captures. Both matrices now generate candidate HTML through the real `HistoricalTaxRenderer::Build` public interface; the test-only source hook observes its DSL/template without an extra generator invocation. The default 240-case matrix remains unchanged.
+
 Build `tests/historical-chart-compiler.pro` with the repository Qt toolchain. Put the Qt runtime DLL directory on `PATH`, then run from the repository root:
 
 ```powershell

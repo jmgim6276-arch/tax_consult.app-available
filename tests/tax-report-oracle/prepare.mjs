@@ -37,11 +37,20 @@ static QString GetCutZeroDouble(double value) {
 `;
 archived=archived.replace('#include "swtjzb.h"','#include "swtjzb.h"\n'+helper);
 save('archivedtaxsource.cpp','unsigned OracleSeed();\n'+archived.replaceAll(clock,'OracleSeed()'));
-save('controlled-native.cpp','unsigned OracleSeed();\n'+read(path.join(root,'app/historicaltaxsource.cpp')).replaceAll(clock,'OracleSeed()'));
+const native=read(path.join(root,'app/historicaltaxsource.cpp')).replaceAll(clock,'OracleSeed()');
+const returnBoundary=native.indexOf('    return true;');
+if(returnBoundary<0)throw Error('Missing native source capture boundary');
+save('controlled-native.cpp','#include <QString>\nunsigned OracleSeed();\nvoid OracleCapture(const QString&,const QString&);\n'
+ +native.slice(0,returnBoundary)+'    OracleCapture(strPyPath,strHtmlPath);\n'+native.slice(returnBoundary));
 for(const [file,cls] of [['cwtjbase.cpp','CWTJ_Base'],['cwtjms.cpp','CWTJ_MS'],['cwtjzb.cpp','CWTJ_ZB'],['swtjzb.cpp','SWTJ_ZB']]){
  const source=read(path.join(root,file)),start=source.indexOf('int '+cls+'::GetRandomInt(int nMax)'),end=source.indexOf('\n}',start)+2;
  if(start<0||end<2)throw Error('Missing random boundary: '+file);
- save('controlled-'+file,'int OracleInt(int);\n'+source.slice(0,start)+'int '+cls+'::GetRandomInt(int nMax) { return OracleInt(nMax); }'+source.slice(end));
+ let controlled='int OracleInt(int);\n'+source.slice(0,start)+'int '+cls+'::GetRandomInt(int nMax) { return OracleInt(nMax); }'+source.slice(end);
+ if(file==='swtjzb.cpp') {
+  // Observe actual rule branches in the test copy; do not force findings.
+  controlled='void OracleEnum(int);\n'+controlled.replace(/(vec(?:SFLZB|SRCBFY)_FX\.push_back\((eswfx_\w+)\);)/g,'$1 OracleEnum($2);');
+ }
+ save('controlled-'+file,controlled);
 }
 save('main.cpp',read(path.join(import.meta.dirname,'paired.cpp')));
 const relative=path.relative(out,root).replaceAll('\\','/');
@@ -50,7 +59,7 @@ TEMPLATE = app
 TARGET = tax-paired
 CONFIG += console c++11
 INCLUDEPATH += "${relative}" "${relative}/app"
-SOURCES += main.cpp archivedtaxsource.cpp controlled-native.cpp controlled-cwtjbase.cpp controlled-cwtjms.cpp controlled-cwtjzb.cpp controlled-swtjzb.cpp "${relative}/analysishelpers.cpp" "${relative}/app/historicalchartcompiler.cpp" "${relative}/app/historicalhtmlrenderer.cpp"
+SOURCES += main.cpp archivedtaxsource.cpp controlled-native.cpp controlled-cwtjbase.cpp controlled-cwtjms.cpp controlled-cwtjzb.cpp controlled-swtjzb.cpp "${relative}/analysishelpers.cpp" "${relative}/app/historicalchartcompiler.cpp" "${relative}/app/historicalhtmlrenderer.cpp" "${relative}/app/historicaltaxrenderer.cpp"
 RESOURCES += "${relative}/app/historical-report-resources.qrc"
 win32-g++ { QMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8 }
 `);
