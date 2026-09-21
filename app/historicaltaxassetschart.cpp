@@ -124,10 +124,12 @@ bool HistoricalTaxAssetsChart::Render(const HistoricalTaxAssetsChartData& data,Q
     {
         const double x=xRatio(i+(chart.lines?(j?1:-1)*data.labelOffsetX:(j?.125:-.125)))*542.5+
             (chart.lines?0:(j?1:-1)*chart.labelOffsetPoints*100/72);
-        const double y=yRatio(chart.series[j].values[i]+(chart.lines?chart.labelOffsetsData[j]:0))*462;
+        const bool zeroPair=chart.series[0].values[i]==0&&chart.series[1].values[i]==0;
+        const double y=zeroPair?yRatio(0)*462+(j?36:8)*100/72.0:
+            yRatio(chart.series[j].values[i]+(chart.lines?chart.labelOffsetsData[j]:0))*462;
         double width=0;for(const QString& line:chart.series[j].labels[i].split('\n'))width=qMax(width,metrics.width(line));
         leftExtra=qMax(leftExtra,width/2-x);rightExtra=qMax(rightExtra,x+width/2-542.5);
-        topExtra=qMax(topExtra,y+(chart.lines?30.4:34.4)-462);bottomExtra=qMax(bottomExtra,-y+(chart.lines?4:0));
+        topExtra=qMax(topExtra,y+(chart.lines&&!zeroPair?30.4:34.4)-462);bottomExtra=qMax(bottomExtra,-y+(chart.lines&&!zeroPair?4:0));
     }
     for(int i=0;i<count;++i){const double x=xRatio(i)*542.5,width=metrics.width(chart.categories[i]);
         leftExtra=qMax(leftExtra,width/2-x);rightExtra=qMax(rightExtra,x+width/2-542.5);}
@@ -171,9 +173,12 @@ bool HistoricalTaxAssetsChart::Render(const HistoricalTaxAssetsChartData& data,Q
     {
         const auto& series=chart.series[j];QPointF anchor=point(i+(chart.lines?(j?1:-1)*data.labelOffsetX:(j?.125:-.125)),
             series.values[i]+(chart.lines?chart.labelOffsetsData[j]:0));
+        const bool zeroPair=chart.series[0].values[i]==0&&chart.series[1].values[i]==0;
+        // Separate annotations in physical points; keep the rounded data intact.
+        if(zeroPair)anchor.setY(point(0,0).y()-(j?36:8)*100/72.0);
         if(!chart.lines)anchor.rx()+=(j?1:-1)*chart.labelOffsetPoints*100/72;
         painter.setPen(chart.lines?series.colors[i]:chart.dark?QColor("#d9d9d9"):QColor("#1B2940"));
-        double baseline=anchor.y()-(chart.lines?0:descent);const QStringList lines=series.labels[i].split('\n');
+        double baseline=anchor.y()-(chart.lines&&!zeroPair?0:descent);const QStringList lines=series.labels[i].split('\n');
         QRectF label;
         for(int line=lines.size()-1;line>=0;--line){const QPointF origin(anchor.x()-metrics.width(lines[line])/2,baseline);painter.drawText(origin,lines[line]);
             const QRectF box=metrics.tightBoundingRect(lines[line]);label=label.united(box.translated(origin));baseline-=qMax(-box.top(),-fontBox.top())*1.2+qMax(descent,box.bottom());}
