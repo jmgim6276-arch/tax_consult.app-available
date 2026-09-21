@@ -1,4 +1,6 @@
 #include "historicaltaxpresentationsections.h"
+#include "historicaltaxpresentationcharts.h"
+#include "legacy-ppt/legacypptruntime.h"
 #include "legacy-ppt/cwtjdcswppt.h"
 #include "legacy-ppt/cwtjbaseppt.h"
 #include <QApplication>
@@ -40,7 +42,8 @@ SWFX_RESULT Sample(int variant,bool seven)
 int main(int argc,char** argv)
 {
     QApplication app(argc,argv);
-    if(app.arguments().size()!=3) return 1;
+    if(app.arguments().size()!=3 && app.arguments().size()!=4) return 1;
+    const bool gauges=app.arguments().size()==4;
     const QDir templates(app.arguments()[1]); const QString output=QDir(app.arguments()[2]).absolutePath();
     if(!QDir().mkpath(output))return 2;
     QFile file(output+"/oracle.py");if(!file.open(QIODevice::WriteOnly))return 3;
@@ -56,6 +59,18 @@ int main(int argc,char** argv)
         for(int i=0;i<107;++i) if(i!=101 && i!=detail && !plan.deletedSlides.contains(i))plan.deletedSlides.append(i);
         std::sort(plan.deletedSlides.begin(),plan.deletedSlides.end());
         const QString name=QString("%1-%2-%3").arg(variant).arg(seven?7:6).arg(themes[theme]);
+        if(gauges)
+        {
+            const QString chart=QDir(app.arguments()[3]).absoluteFilePath(QString("case-%1-%2-%3").arg(variant).arg(seven?7:6).arg(theme+6));
+            QFile png(chart+"/gauge-native.png");if(!png.open(QIODevice::ReadOnly))return 14;
+            if(!HistoricalTaxPresentationCharts::AppendGauge(png.readAll(),plan,error))return 15;
+            const QString job=output+"/reference-"+name;
+            if(!QDir().mkpath(job+"/report/pic"))return 16;
+            QFile original(chart+"/report/pic/fs.png"),copy(job+"/report/pic/fs.png");
+            if(!original.open(QIODevice::ReadOnly)||!copy.open(QIODevice::WriteOnly))return 17;
+            const QByteArray image=original.readAll();if(copy.write(image)!=image.size())return 18;copy.close();
+            LegacyPptRuntime::Begin(job);
+        }
         const QString source=templates.absoluteFilePath("sw_"+themes[theme]+".pptx");
         if(!NativePresentationTemplate::Write(source,output+"/"+name+"-native.pptx",plan,error))
         {QTextStream(stderr)<<error<<endl;return 5;}
