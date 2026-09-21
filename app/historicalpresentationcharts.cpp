@@ -120,6 +120,13 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
     if (count < 1 || count > 32 || chart.series.size() != 2 || chart.size.width() < 400 || chart.size.height() < 300
             || chart.size.width() > 4096 || chart.size.height() > 4096 || chart.labelOffsetsData.size() != 2)
     { error = QStringLiteral("图表结构或尺寸无效"); return false; }
+    for(double points:{chart.titlePointSize,chart.categoryPointSize,chart.labelPointSize})
+        if(!std::isfinite(points)||points<1||points>36)
+        {error=QStringLiteral("图表字号无效");return false;}
+    if(!std::isfinite(chart.axisPointSize)||chart.axisPointSize<0||chart.axisPointSize>36
+            ||(chart.axisPointSize>0&&chart.axisPointSize<1)
+            ||!std::isfinite(chart.plotTop)||chart.plotTop<0||chart.plotTop>chart.size.height()/2)
+    {error=QStringLiteral("图表标题布局无效");return false;}
     QVector<double> values;
     for (const auto& series : chart.series)
     {
@@ -153,8 +160,9 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setFont(Font(10));
     const QFontMetricsF metrics(painter.font());
+    const QFontMetricsF labelValidationMetrics(Font(chart.labelPointSize));
     for (const auto& series : chart.series) for (const QString& label : series.labels)
-        for (const QString& line : label.split('\n')) if (metrics.width(line)>480)
+        for (const QString& line : label.split('\n')) if (labelValidationMetrics.width(line)>480)
         { error=QStringLiteral("图表标注过长，无法完整绘制"); return false; }
     // Match the original AutoLocator's 1/2/2.5/5 step family and cap of nine
     // intervals; its vertical tick spacing is two nominal ten-point labels.
@@ -179,10 +187,10 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
         tickLabels << QString::number(value,'f',decimals);
         tickWidth = qMax(tickWidth,metrics.width(tickLabels.last()));
     }
-    const double left = (chart.lines ? 48 : 45)+tickWidth;
-    const double top = chart.lines ? 52 : 37;
+    const double left = (chart.lines ? 48 : 45)+tickWidth+(chart.axisPointSize>0?(chart.axisPointSize-10)*100/72.0:0);
+    const double top = chart.plotTop>0?chart.plotTop:(chart.lines ? 52 : 37);
     const double right = chart.size.width()-(chart.lines ? 64 : 15);
-    const QRectF plot(left,top,right-left,chart.size.height()-41-top);
+    const QRectF plot(left,top,right-left,chart.size.height()-41-top-qMax(0.0,chart.categoryPointSize-10)*1.4);
     const double xSpan = chart.lines ? qMax(1,count-1)*1.1 : (count-1+0.7)*1.1;
     const double xLo = chart.lines ? -(count-1)*0.05 : -0.35-(count-1+0.7)*0.05;
     auto x = [&](double value) { return plot.left()+(value-xLo)/xSpan*plot.width(); };
@@ -223,22 +231,25 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
         painter.drawLine(QPointF(plot.left()-5,y(value)),QPointF(plot.left(),y(value)));
         painter.drawText(QRectF(25,y(value)-metrics.height()/2,plot.left()-34,metrics.height()),Qt::AlignRight|Qt::AlignVCenter,tickLabels[index]);
     }
+    painter.setFont(Font(chart.categoryPointSize));
+    const QFontMetricsF categoryMetrics(painter.font());
     for (int i = 0; i < count; ++i)
     {
         painter.drawLine(QPointF(x(i),plot.bottom()),QPointF(x(i),plot.bottom()+5));
-        painter.drawText(QRectF(x(i)-120,plot.bottom()+8,240,metrics.height()*1.4),Qt::AlignHCenter|Qt::AlignTop,chart.categories[i]);
+        painter.drawText(QRectF(x(i)-120,plot.bottom()+8,240,categoryMetrics.height()*1.4),Qt::AlignHCenter|Qt::AlignTop,chart.categories[i]);
     }
     painter.save();
-    painter.setFont(Font(chart.lines ? 12 : 10));
-    const QString axisTitle=QStringLiteral("金额（万元）");
+    painter.setFont(Font(chart.axisPointSize>0?chart.axisPointSize:(chart.lines ? 12 : 10)));
+    const QString axisTitle=chart.yAxisTitle.isEmpty()?QStringLiteral("金额（万元）"):chart.yAxisTitle;
     const QFontMetricsF titleMetrics(painter.font());
     // Tight-layout leaves 15 nominal pixels before the ylabel's glyph bounds,
     // not before an arbitrary rotated text rectangle. This also fixes PNG crop.
     painter.translate(15-titleMetrics.tightBoundingRect(axisTitle).top(),plot.center().y()); painter.rotate(-90);
     painter.drawText(QPointF(-titleMetrics.width(axisTitle)/2,0),axisTitle); painter.restore();
     if (!chart.title.isEmpty())
-    { painter.setFont(Font(12)); painter.drawText(QRectF(plot.left(),8,plot.width(),25),Qt::AlignCenter,chart.title); }
-    painter.setFont(Font(10));
+    { painter.setFont(Font(chart.titlePointSize)); painter.drawText(QRectF(plot.left(),8,plot.width(),25),Qt::AlignCenter,chart.title); }
+    painter.setFont(Font(chart.labelPointSize));
+    const QFontMetricsF labelMetrics(painter.font());
     for (int series = 0; series < 2; ++series)
     {
         const auto& data = chart.series[series];
@@ -252,13 +263,13 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
             // annotations use a bottom anchor. Aligning both to a Qt rectangle
             // bottom shifts the line's amount above its original data position.
             const QStringList lines=data.labels[i].split('\n');
-            const QRectF fontBox=metrics.tightBoundingRect(QStringLiteral("lp"));
+            const QRectF fontBox=labelMetrics.tightBoundingRect(QStringLiteral("lp"));
             const double descent=qMax(0.0,fontBox.bottom());
             double baseline=vertical-(chart.lines?0:descent);
             for(int line=lines.size()-1;line>=0;--line)
             {
-                const QRectF box=metrics.tightBoundingRect(lines[line]);
-                painter.drawText(QPointF(horizontal-metrics.width(lines[line])/2,baseline),lines[line]);
+                const QRectF box=labelMetrics.tightBoundingRect(lines[line]);
+                painter.drawText(QPointF(horizontal-labelMetrics.width(lines[line])/2,baseline),lines[line]);
                 baseline-=qMax(-box.top(),-fontBox.top())*1.2+qMax(descent,box.bottom());
             }
         }
