@@ -23,5 +23,7 @@ public:
                       TaxPresentationChartModel& model,QString& error);
     static bool Gauge(const TaxPresentationChartModel& model,QByteArray& png,QString& error);
     static bool AppendGauge(const QByteArray& png,PresentationTemplatePlan& plan,QString& error);
+    static bool Radar(const TaxPresentationChartModel& model,QByteArray& png,QString& error);
+    static bool AppendRadar(const QByteArray& png,bool seven,PresentationTemplatePlan& plan,QString& error);
 };
 #endif

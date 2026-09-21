@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QTextStream>
 #include <algorithm>
 #include <limits>
@@ -54,6 +55,16 @@ int main(int argc,char** argv)
     for(int variant=0;variant<6;++variant) for(bool seven:{false,true}) for(int theme=0;theme<5;++theme)
     {
         SWFX_RESULT result=Sample(variant,seven);PresentationTemplatePlan plan;QString error;
+        const QString chart=gauges?QDir(app.arguments()[3]).absoluteFilePath(QString("case-%1-%2-%3").arg(variant).arg(seven?7:6).arg(theme+6)):QString();
+        if(gauges)
+        {
+            QFile input(chart+"/input.json");if(!input.open(QIODevice::ReadOnly))return 19;
+            const QJsonObject data=QJsonDocument::fromJson(input.readAll()).object();
+            const QJsonArray values=data.value("values").toArray();if(values.size()!=(seven?7:6))return 20;
+            SWFX_UNIT* units[]={&result.sflzb,&result.wl,&result.srcbfy,&result.syzqy,&result.zc,&result.yjsf,&result.lrsyzb};
+            for(int i=0;i<values.size();++i)units[i]->dfs=values[i].toDouble();
+            result.nfs=data.value("score").toInt();
+        }
         if(!HistoricalTaxPresentationSections::Summary(result,plan,error))return 4;
         const int detail=seven?103:102;
         for(int i=0;i<107;++i) if(i!=101 && i!=detail && !plan.deletedSlides.contains(i))plan.deletedSlides.append(i);
@@ -61,14 +72,19 @@ int main(int argc,char** argv)
         const QString name=QString("%1-%2-%3").arg(variant).arg(seven?7:6).arg(themes[theme]);
         if(gauges)
         {
-            const QString chart=QDir(app.arguments()[3]).absoluteFilePath(QString("case-%1-%2-%3").arg(variant).arg(seven?7:6).arg(theme+6));
             QFile png(chart+"/gauge-native.png");if(!png.open(QIODevice::ReadOnly))return 14;
             if(!HistoricalTaxPresentationCharts::AppendGauge(png.readAll(),plan,error))return 15;
+            QFile radar(chart+"/radar-native.png");if(!radar.open(QIODevice::ReadOnly))return 21;
+            if(!HistoricalTaxPresentationCharts::AppendRadar(radar.readAll(),seven,plan,error))return 22;
             const QString job=output+"/reference-"+name;
             if(!QDir().mkpath(job+"/report/pic"))return 16;
             QFile original(chart+"/report/pic/fs.png"),copy(job+"/report/pic/fs.png");
             if(!original.open(QIODevice::ReadOnly)||!copy.open(QIODevice::WriteOnly))return 17;
             const QByteArray image=original.readAll();if(copy.write(image)!=image.size())return 18;copy.close();
+            QFile sourceRadar(chart+"/report/pic/radar.png"),copyRadar(job+"/report/pic/radar.png");
+            if(!sourceRadar.open(QIODevice::ReadOnly)||!copyRadar.open(QIODevice::WriteOnly))return 23;
+            const QByteArray radarBytes=sourceRadar.readAll();if(copyRadar.write(radarBytes)!=radarBytes.size())return 24;
+            copyRadar.close();
             LegacyPptRuntime::Begin(job);
         }
         const QString source=templates.absoluteFilePath("sw_"+themes[theme]+".pptx");

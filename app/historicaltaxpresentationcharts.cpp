@@ -95,3 +95,59 @@ bool HistoricalTaxPresentationCharts::AppendGauge(const QByteArray& png,Presenta
     gauge.width=qRound64(double(gauge.height)*image.width()/image.height());
     plan.images.append(gauge);return true;
 }
+
+bool HistoricalTaxPresentationCharts::Radar(const TaxPresentationChartModel& model,QByteArray& output,QString& error)
+{
+    error.clear();const int count=model.radarValues.size();
+    if((count!=6 && count!=7) || model.radarLabels.size()!=count || !model.radarColor.isValid() || !model.textColor.isValid())
+    {error=QStringLiteral("税务雷达图模型无效");return false;}
+    for(double value:model.radarValues)if(!std::isfinite(value) || value<0 || value>10)
+    {error=QStringLiteral("税务雷达分项得分无效");return false;}
+    // Frozen layout from the corrected original's 600x500 canvas, fixed Chinese
+    // labels and Microsoft YaHei. Six/seven dimensions have different tight layouts.
+    const double radius=count==6?235.0:212.86944527924128;
+    const QPointF center(count==6?306.9375:299.87152777777777,250);
+    auto point=[&](int i,double score){const double angle=2*M_PI*i/count;
+        return center+QPointF(std::cos(angle),-std::sin(angle))*(score*radius/10.5);};
+    QImage image(600,500,QImage::Format_ARGB32_Premultiplied);image.fill(Qt::transparent);
+    QPainter painter(&image);painter.setRenderHints(QPainter::Antialiasing|QPainter::TextAntialiasing);
+    QPolygonF polygon;for(int i=0;i<count;++i)polygon<<point(i,model.radarValues[i]);
+    QColor fill=model.radarColor;fill.setAlphaF(.5);
+    painter.setPen(Qt::NoPen);painter.setBrush(fill);painter.drawPolygon(polygon);
+    QColor grid("#f0f0f0");grid.setAlphaF(.5);painter.setPen(QPen(grid,.8*100/72));painter.setBrush(Qt::NoBrush);
+    for(int score=2;score<=10;score+=2)painter.drawEllipse(center,radius*score/10.5,radius*score/10.5);
+    for(int i=0;i<count;++i)painter.drawLine(center,point(i,10.5));
+    painter.setPen(QPen(model.radarColor,1.5*100/72));painter.drawPolygon(polygon);
+    QColor spine("#c7c7c7");spine.setAlphaF(.5);painter.setPen(QPen(spine,100.0/72));painter.drawEllipse(center,radius,radius);
+    QRectF bounds(center-QPointF(radius,radius),QSizeF(radius*2,radius*2));
+    auto label=[&](const QString& text,const QPointF& location,int size){
+        QFont font(QStringLiteral("Microsoft YaHei"));font.setPixelSize(size);painter.setFont(font);painter.setPen(model.textColor);
+        const QRectF glyph=QFontMetricsF(font).tightBoundingRect(text);
+        const QPointF baseline=location-glyph.center();
+        bounds=bounds.united(glyph.translated(baseline));painter.drawText(baseline,text);
+    };
+    for(int i=0;i<count;++i)
+    {
+        label(model.radarLabels[i],point(i,10.5*(radius+19.4444444444)/radius),qRound(10*100.0/72));
+        QString value=QString::number(model.radarValues[i],'f',2);
+        if(value.endsWith('0'))value.chop(1); // Python float annotations retain at least one decimal.
+        label(value,point(i,qMax(2.0,model.radarValues[i]+.3)),qRound(12*100.0/72));
+    }
+    painter.end();const QRect crop=bounds.adjusted(-10,-10,10,10).toAlignedRect();
+    if(!image.rect().contains(crop)){error=QStringLiteral("税务雷达图文字超出画布");return false;}
+    QImage cropped=image.copy(crop);cropped.setDotsPerMeterX(3937);cropped.setDotsPerMeterY(3937);
+    QByteArray png;QBuffer buffer(&png);
+    if(!buffer.open(QIODevice::WriteOnly)||!cropped.save(&buffer,"PNG")){error=QStringLiteral("无法编码税务雷达图");return false;}
+    output=png;return true;
+}
+
+bool HistoricalTaxPresentationCharts::AppendRadar(const QByteArray& png,bool seven,PresentationTemplatePlan& plan,QString& error)
+{
+    error.clear();const QImage image=QImage::fromData(png,"PNG");
+    if(image.isNull() || image.width()>650 || image.height()>550 || image.width()<400 || image.height()<400)
+    {error=QStringLiteral("税务雷达图尺寸无效");return false;}
+    PresentationTemplateImage radar;radar.slide=seven?103:102;radar.name=QStringLiteral("radar.png");radar.png=png;
+    radar.x=112*3600;radar.y=(seven?523:548)*3600;radar.height=(seven?1195:1071)*3600;
+    radar.width=qRound64(double(radar.height)*image.width()/image.height());
+    plan.images.append(radar);return true;
+}

@@ -1,5 +1,7 @@
 # 报告等价恢复
 
+2026-09-21 视觉工具来源更正：本机 `PowerPoint.Application` 的实际 COM 服务端确认为 WPS 演示。仅凭此接口名称形成的“PowerPoint”截图记录不能证明 Microsoft PowerPoint 兼容性；未记录提供者的历史批次保留为具体演示软件待核实。图片和数据对照仍按原范围有效，不扩大软件兼容性结论，详见[来源证据与新检查](native-ppt-tax-radar-20260921.md)。
+
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)。本页维护当前验收范围；各阶段的详细证据分别留在阶段记录中。
 
 ## 当前验收范围
