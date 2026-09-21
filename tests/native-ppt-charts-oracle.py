@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import runpy
 import sys
+import math
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -38,6 +39,10 @@ for case in sorted(root.glob("case-*")):
                               "labels": [text.get_text() for text in ax.texts], "ylabel": ax.get_ylabel(),
                               "ylim": list(ax.get_ylim()), "xlim": list(ax.get_xlim()),
                               "axesBounds": list(ax.get_position().bounds)}
+                    visible = [(float(value),text.get_text()) for value,text in zip(ax.get_yticks(),ax.get_yticklabels())
+                               if ax.get_ylim()[0]-1e-9 <= value <= ax.get_ylim()[1]+1e-9]
+                    record["visibleTicks"] = [value for value,text in visible]
+                    record["visibleTickLabels"] = [text for value,text in visible]
                     # Offset annotations are in points for bars; line labels
                     # are ordinary Text objects positioned in data coordinates.
                     record["positions"] = [list(text.get_position()) for text in ax.texts]
@@ -55,6 +60,18 @@ for case in sorted(root.glob("case-*")):
         assert actual["categories"] == model["categories"], (case.name,kind,"categories")
         assert actual["title"] == model["title"] and actual["ylabel"] == "金额（万元）", (case.name,kind,"title/unit")
         assert actual["size"] == [model["width"],model["height"]], (case.name,kind,"figure size")
+        assert "renderLayout" in model, (case.name,kind,"missing actual render layout; rebuild the current harness")
+        if "renderLayout" in model:
+            layout = model["renderLayout"]
+            assert all(math.isclose(a,b,rel_tol=1e-9,abs_tol=1e-12) for a,b in zip(actual["ylim"],[layout["yMinimum"],layout["yMaximum"]])), (case.name,kind,"y limits")
+            assert len(actual["visibleTicks"]) == len(layout["ticks"]), (case.name,kind,"tick count")
+            assert all(math.isclose(a,b,rel_tol=1e-9,abs_tol=1e-12) for a,b in zip(actual["visibleTicks"],layout["ticks"])), (case.name,kind,"tick values")
+            assert actual["visibleTickLabels"] == layout["tickLabels"], (case.name,kind,"tick labels",actual["visibleTickLabels"],layout["tickLabels"])
+            left,bottom,width,height = actual["axesBounds"]
+            expected_plot = [left*model["width"],(1-bottom-height)*model["height"],width*model["width"],height*model["height"]]
+            # Qt and Agg use distinct text metrics/rasterizers. This bound is
+            # only for the nominal axes rectangle, not whole-image parity.
+            assert all(abs(a-b)<=2.0 for a,b in zip(expected_plot,layout["plot"])), (case.name,kind,"axes rectangle",expected_plot,layout["plot"])
         assert len(actual["series"]) == len(model["series"]) == 2
         for a,b in zip(actual["series"],model["series"]):
             assert a["values"] == b["values"] and a["colors"] == b["colors"], (case.name,kind,"data/colors")
@@ -72,4 +89,4 @@ for case in sorted(root.glob("case-*")):
         count += 1
     print("PASS actual Matplotlib data/labels/palette/offsets:",case.name,flush=True)
 assert count == 90,count
-print("PASS 90 actual original/native overview chart models; PNG visual comparison is separate")
+print("PASS 90 actual original/native chart models; limits/ticks/labels match and axes rectangles are within 2 nominal pixels; PNG visual comparison is separate")

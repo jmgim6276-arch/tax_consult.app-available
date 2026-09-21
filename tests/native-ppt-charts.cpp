@@ -72,7 +72,8 @@ int main(int argc,char** argv)
             if(!HistoricalPresentationCharts::BuildOverview(report,static_cast<HistoricalOverviewChart>(kind),appearance,colors,chart,error))
             { QTextStream(stderr)<<error<<endl; return 5; }
             QByteArray png;
-            if(!HistoricalPresentationCharts::Render(chart,png,error)) {QTextStream(stderr)<<error<<endl;return 6;}
+            PresentationChartLayout layout;
+            if(!HistoricalPresentationCharts::Render(chart,png,error,&layout)) {QTextStream(stderr)<<error<<endl;return 6;}
             QJsonArray series;
             for(const auto& item:chart.series)
             {
@@ -84,6 +85,10 @@ int main(int argc,char** argv)
             QJsonArray offsets; for(double value:chart.labelOffsetsData) offsets.append(value);
             QJsonObject model{{"lines",chart.lines},{"dark",chart.dark},{"title",chart.title},{"categories",QJsonArray::fromStringList(chart.categories)},
                 {"width",chart.size.width()},{"height",chart.size.height()},{"series",series},{"labelOffsetPoints",chart.labelOffsetPoints},{"labelOffsetsData",offsets}};
+            QJsonArray ticks; for(double tick:layout.ticks) ticks.append(tick);
+            model["renderLayout"]=QJsonObject{{"ticks",ticks},{"tickLabels",QJsonArray::fromStringList(layout.tickLabels)},
+                {"yMinimum",layout.yMinimum},{"yMaximum",layout.yMaximum},
+                {"plot",QJsonArray{layout.plot.x(),layout.plot.y(),layout.plot.width(),layout.plot.height()}}};
             const QString stem=job+QString("/native-%1").arg(kind);
             if(!Save(stem+".png",png) || !Save(stem+".json",QJsonDocument(model).toJson()))return 7;
         }
@@ -94,6 +99,8 @@ int main(int argc,char** argv)
     if(HistoricalPresentationCharts::BuildOverview(invalid,HistoricalOverviewChart::Profit,etheme_ppt_dark,{"red","blue","green","yellow"},chart,error)
             || error.isEmpty() || chart.title!="unchanged") return 8;
     QByteArray previous="previous";
-    if(HistoricalPresentationCharts::Render(chart,previous,error) || error.isEmpty() || previous!="previous")return 9;
+    PresentationChartLayout previousLayout; previousLayout.tickLabels << "unchanged";
+    if(HistoricalPresentationCharts::Render(chart,previous,error,&previousLayout) || error.isEmpty() || previous!="previous"
+            || previousLayout.tickLabels!=QStringList{"unchanged"})return 9;
     return 0;
 }

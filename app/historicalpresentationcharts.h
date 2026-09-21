@@ -6,6 +6,7 @@
 #include <QByteArray>
 #include <QColor>
 #include <QSize>
+#include <QRectF>
 #include <QVector>
 
 enum class HistoricalOverviewChart { Assets, Liabilities, Profit };
@@ -30,6 +31,15 @@ struct PresentationCartesianChart
     QVector<double> labelOffsetsData;
 };
 
+// Geometry actually used by the painter, available for independent acceptance.
+struct PresentationChartLayout
+{
+    QRectF plot;
+    double yMinimum = 0, yMaximum = 0;
+    QVector<double> ticks;
+    QStringList tickLabels;
+};
+
 class HistoricalPresentationCharts
 {
 public:
@@ -38,7 +48,8 @@ public:
     static bool BuildOverview(CWBB& report, HistoricalOverviewChart kind, ENUM_Report_Theme theme,
                               const QStringList& palette, PresentationCartesianChart& chart, QString& error);
     // Qt-only transparent PNG. No Python, Office, browser or external process.
-    static bool Render(const PresentationCartesianChart& chart, QByteArray& png, QString& error);
+    static bool Render(const PresentationCartesianChart& chart, QByteArray& png, QString& error,
+                       PresentationChartLayout* layout = nullptr);
     // Original slide index and centimetre rounding; append only after PNG validation.
     static bool AppendOverviewImage(HistoricalOverviewChart kind, const QByteArray& png,
                                     PresentationTemplatePlan& plan, QString& error);
