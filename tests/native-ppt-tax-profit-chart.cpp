@@ -27,12 +27,62 @@ QJsonObject Model(const HistoricalTaxProfitChartData& data,const PresentationCha
         {"size",QJsonArray{chart.size.width(),chart.size.height()}},{"limits",QJsonArray{layout.yMinimum,layout.yMaximum}},{"ticks",ticks},{"tickLabels",QJsonArray::fromStringList(layout.tickLabels)},
         {"plot",QJsonArray{layout.plot.x(),layout.plot.y(),layout.plot.width(),layout.plot.height()}}};
 }
+int VerifyBounds(const HistoricalTaxProfitChartData& data,const PresentationChartLayout& layout,const QVector<QRectF>& amounts)
+{
+    const auto& chart=data.chart;const int count=chart.categories.size();
+        for(auto box:amounts)if(box.left()<layout.plot.left()||box.right()>layout.plot.right()||box.top()<9.999||box.bottom()>layout.plot.bottom())return 17;
+        if(chart.lines)
+        {
+            const double span=count-1,low=-span*.05,high=count-1+span*.05;
+            auto point=[&](int i,double value){return QPointF(layout.plot.left()+(i-low)/(high-low)*layout.plot.width(),
+                layout.plot.bottom()-(value-layout.yMinimum)/(layout.yMaximum-layout.yMinimum)*layout.plot.height());};
+            for(auto box:amounts)for(const auto& series:chart.series)
+            {
+                for(int i=0;i<count;++i){const auto marker=point(i,series.values[i]);
+                    if(box.adjusted(-2,-2,2,2).intersects(QRectF(marker-QPointF(7,7),QSizeF(14,14))))return 18;}
+                for(int i=0;i+1<count;++i){const auto a=point(i,series.values[i]),b=point(i+1,series.values[i+1]);
+                    const double left=qMax(a.x(),box.left()-2),right=qMin(b.x(),box.right()+2);if(right<=left)continue;
+                    const double y1=a.y()+(b.y()-a.y())*(left-a.x())/(b.x()-a.x()),y2=a.y()+(b.y()-a.y())*(right-a.x())/(b.x()-a.x());
+                    if(box.adjusted(-2,-2,2,2).intersects(QRectF(left,qMin(y1,y2)-3,right-left,std::abs(y2-y1)+6)))return 19;}
+            }
+        }
+    return 0;
+}
+int CheckSavedCharts(const QDir& root)
+{
+    int count=0;
+    for(const auto& name:root.entryList({"case-*"},QDir::Dirs|QDir::NoDotAndDotDot))
+    {
+        const QDir directory(root.absoluteFilePath(name));QFile input(directory.absoluteFilePath("native.json"));
+        if(!input.open(QIODevice::ReadOnly))return 20;const auto model=QJsonDocument::fromJson(input.readAll()).object();
+        HistoricalTaxProfitChartData data;data.visible=true;auto& chart=data.chart;chart.size=QSize(700,600);
+        chart.lines=model["line"].toBool();chart.dark=model["dark"].toBool();chart.yAxisTitle=model["axisTitle"].toString();
+        data.labelOffsetX=model["labelOffsetX"].toDouble();chart.labelOffsetPoints=model["labelOffsetPoints"].toDouble();
+        for(auto item:model["categories"].toArray())chart.categories<<item.toString();
+        for(auto item:model["labelOffsetsData"].toArray())chart.labelOffsetsData<<item.toDouble();
+        for(auto item:model["series"].toArray()){
+            const auto object=item.toObject();PresentationChartSeries series;
+            for(auto v:object["values"].toArray())series.values<<v.toDouble();
+            for(auto v:object["colors"].toArray())series.colors<<QColor(v.toString());
+            for(auto v:object["labels"].toArray())series.labels<<v.toString();chart.series<<series;}
+        QByteArray png;QString error;PresentationChartLayout layout;QVector<QRectF> amounts,categories;
+        if(!HistoricalTaxProfitChart::Render(data,png,error,&layout,&amounts,&categories))return 21;
+        QFile image(directory.absoluteFilePath("report/pic/lrcs.png"));if(!image.open(QIODevice::ReadOnly)||image.readAll()!=png)return 22;
+        const int result=VerifyBounds(data,layout,amounts);if(result){QTextStream(stderr)<<name<<": bounds "<<result<<endl;return result;}
+        for(const auto& boxes:{amounts,categories})for(int i=0;i<boxes.size();++i)for(int j=i+1;j<boxes.size();++j)
+        {const auto overlap=boxes[i].intersected(boxes[j]);if(overlap.width()>2&&overlap.height()>2){QTextStream(stderr)<<name<<": text overlap"<<endl;return 23;}}
+        ++count;
+    }
+    if(count!=320)return 24;QTextStream(stdout)<<"PASS 320 identical re-rendered PNGs; label, category, marker and line bounds"<<endl;return 0;
+}
 int main(int argc,char** argv)
 {
     QApplication app(argc,argv);if(app.arguments().size()!=3&&app.arguments().size()!=4)return 1;
     const bool negativeOnly=app.arguments().size()==4&&app.arguments()[3]=="--negative-only";
-    if(app.arguments().size()==4&&!negativeOnly)return 1;
+    const bool boundsOnly=app.arguments().size()==4&&app.arguments()[3]=="--bounds-only";
+    if(app.arguments().size()==4&&!negativeOnly&&!boundsOnly)return 1;
     QDir templates(app.arguments()[1]),root(QDir(app.arguments()[2]).absolutePath());QDir().mkpath(root.absolutePath());
+    if(boundsOnly)return CheckSavedCharts(root);
     Save(root.absoluteFilePath("table-helper.py"),(CWTJ_Base_ppt::InsertTableFun()+"\n"+CWTJ_Base_ppt::ReplaceTableContent()+"\n"+CWTJ_Base_ppt::AdjustTableRowHeights()).toUtf8());
     const QStringList themes={"commercial","dark","red","green","white"};int cases=0;
     for(int count:{1,2,3,5,7})for(int mode=0;mode<4;++mode)for(bool cumulative:{false,true})for(bool lines:{false,true})for(int theme=6;theme<=10;++theme)
@@ -76,6 +126,7 @@ int main(int argc,char** argv)
         auto inspect=[&](const QVector<QRectF>& boxes,const QString& name){for(int i=0;i<boxes.size();++i)for(int j=i+1;j<boxes.size();++j){auto overlap=boxes[i].intersected(boxes[j]);
             if(overlap.width()>2&&overlap.height()>2)findings.append(QJsonObject{{"kind",name},{"first",i},{"second",j},{"width",overlap.width()},{"height",overlap.height()}});}};
         inspect(amounts,"amount");inspect(categories,"category");
+        const int boundsResult=VerifyBounds(chart,layout,amounts);if(boundsResult)return boundsResult;
         auto model=Model(chart,layout,script,"lrcs.png");model["theme"]=theme;model["lines"]=code;model["deleted"]=pages;model["nativeIntersections"]=findings;
         Save(directory+"/native.json",QJsonDocument(model).toJson());
         for(int page=1;page<107;++page)if(page<88||page>100)plan.deletedSlides<<page;
