@@ -51,7 +51,7 @@ for path in sorted(root.glob('case-*.json')):
         cells.append({'slide':slide,'table':table,'row':row,'column':column,'text':text,'color':str(color)})
     def height(prs,page_index,new_height_inches):
         heights.append({'slide':page_index,'height':int(Inches(new_height_inches))})
-    def assets(prs,rows,insert):
+    def assets(prs,rows,insert,chart_paths=None):
         tables.append({'slide':61,'rows':rows[:5]})
         for start in range(5,len(rows),5):continuations.append({'source':61,'after':61,'values':{},'rows':rows[start:start+5]})
     def queue(prs,template,first,level,two,paragraphs):

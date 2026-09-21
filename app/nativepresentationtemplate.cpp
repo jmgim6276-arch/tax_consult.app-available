@@ -529,6 +529,7 @@ public:
         if(operations.isEmpty())return true;
         if(operations.size()>1000)return Fail(error,QStringLiteral("续页数量超过限制"));
         const int originalCount=slides.size();
+        QVector<PresentationTemplateImage> images;
         QDomDocument presentation,rels,types;
         if(!ReadXml(presentationName,presentation,error) || !ReadXml(Relationships(presentationName),rels,error)
                 || !ReadXml("[Content_Types].xml",types,error))return false;
@@ -571,6 +572,13 @@ public:
             }
             for(auto cell:operation.cells){cell.slide=slides.size()-1;if(!ReplaceCell(cell,error))return false;}
             for(auto edit:operation.shapeEdits){edit.slide=slides.size()-1;if(!EditShape(edit,error))return false;}
+            if(operation.replaceImages)
+            {
+                QDomDocument* doc;if(!Slide(slides.size()-1,doc,error))return false;
+                auto tree=Child(Child(doc->documentElement(),"cSld"),"spTree");
+                for(auto picture:Children(tree,"pic"))tree.removeChild(picture);
+            }
+            for(auto image:operation.images){image.slide=slides.size()-1;images.append(image);}
             number=1;QString id;
             do{id=QStringLiteral("rId%1").arg(number++);}while(ids.contains(id));ids.insert(id);
             auto rel=Add(rels,rels.documentElement(),"Relationship");
@@ -584,6 +592,9 @@ public:
         presentation.documentElement().setAttribute("xmlns:p",nsP);presentation.documentElement().setAttribute("xmlns:r",nsR);
         files[presentationName]=presentation.toByteArray(-1);
         files[Relationships(presentationName)]=rels.toByteArray(-1);files["[Content_Types].xml"]=types.toByteArray(-1);
+        // Register image content types after saving the new slide overrides.
+        // Otherwise this local types document would overwrite the PNG default.
+        for(const auto& image:images)if(!InsertImage(image,error))return false;
         return true;
     }
 

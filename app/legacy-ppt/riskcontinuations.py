@@ -86,13 +86,23 @@ def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
     prs._risk_queue=queue
 
 
-def queue_tax_asset_pages(prs, rows, insert_table_data):
-    """Keep all overview columns, five assets per page, with repeated headers/chart."""
+def queue_tax_asset_pages(prs, rows, insert_table_data, chart_paths=None):
+    """Keep five assets per group; pair each chart with its own detail rows."""
     if not rows or len(rows)>15 or any(len(row)!=5 for row in rows):
         raise ValueError('invalid asset overview rows')
     slide=prs.slides[61];part=slide.part.partname.lstrip('/')
     tree=slide.shapes._spTree;original=copy.deepcopy(tree)
     wide=any(len(value)>8 for row in rows for value in row[1:])
+    if chart_paths is not None:
+        if len(chart_paths)!=(len(rows)+4)//5 or any(not Path(path).is_file() for path in chart_paths):
+            raise ValueError('missing asset group chart')
+        pictures=[shape for shape in slide.shapes if shape.shape_type==13]
+        if len(pictures)!=1:raise ValueError('missing asset chart placement')
+        left,top,height=pictures[0].left,pictures[0].top,pictures[0].height
+    def chart(index):
+        for shape in list(slide.shapes):
+            if shape.shape_type==13:tree.remove(shape._element)
+        slide.shapes.add_picture(str(chart_paths[index]),left,top,height=height)
     def layout(chart_only):
         shapes={shape.shape_id:shape for shape in slide.shapes}
         removed=(9,3,5) if chart_only else (8,6)
@@ -113,6 +123,11 @@ def queue_tax_asset_pages(prs, rows, insert_table_data):
     try:
         for start in range(0,len(rows),5):
             tree[:]=[copy.deepcopy(child) for child in original]
+            if chart_paths is not None:
+                chart(start//5)
+                if wide:
+                    layout(True);prepared.append(_risk_bytes(slide._element))
+                    tree[:]=[copy.deepcopy(child) for child in original]
             group=rows[start:start+5]
             if not insert_table_data(prs,61,group):raise ValueError('missing asset overview table')
             table=next(shape.table for shape in slide.shapes if shape.has_table)
@@ -122,10 +137,10 @@ def queue_tax_asset_pages(prs, rows, insert_table_data):
                 layout(False)
             table.rows[0].height=table.rows[0].height # refresh graphic-frame height
             prepared.append(_risk_bytes(slide._element))
-        first=original if wide else _risk_xml(prepared[0]).find('{'+_RP+'}cSld/{'+_RP+'}spTree')
+        first=original if wide and chart_paths is None else _risk_xml(prepared[0]).find('{'+_RP+'}cSld/{'+_RP+'}spTree')
         tree[:]=[copy.deepcopy(child) for child in first]
-        if wide:layout(True)
-        remaining=prepared if wide else prepared[1:]
+        if wide and chart_paths is None:layout(True)
+        remaining=prepared if wide and chart_paths is None else prepared[1:]
         if remaining:
             queue=getattr(prs,'_risk_queue', [])
             if len(queue)+len(remaining)>1000:raise ValueError('too many continuation pages')

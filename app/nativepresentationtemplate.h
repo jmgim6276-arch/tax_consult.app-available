@@ -91,6 +91,9 @@ struct PresentationTemplatePlan
         QVector<PresentationTemplateTable> tables;
         QVector<PresentationTemplateCell> cells;
         QVector<PresentationTemplateShapeEdit> shapeEdits;
+        // Replace copied top-level pictures with this page's own chart group.
+        bool replaceImages = false;
+        QVector<PresentationTemplateImage> images;
     };
     QVector<Continuation> continuations;
 };
