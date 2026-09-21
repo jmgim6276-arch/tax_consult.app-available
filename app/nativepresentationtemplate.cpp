@@ -218,6 +218,30 @@ public:
         return true;
     }
 
+    bool SetShapeWidth(const PresentationTemplateShapeWidth& operation, QString& error)
+    {
+        if(operation.shapeId==0 || operation.width<0 || operation.width>100000000)
+            return Fail(error,QStringLiteral("无效形状宽度或编号"));
+        QDomDocument* doc;
+        if(!Slide(operation.slide,doc,error)) return false;
+        QDomElement target;
+        for(const auto& shape:Children(Child(Child(doc->documentElement(),"cSld"),"spTree"),"sp"))
+        {
+            const auto identity=Child(Child(shape,"nvSpPr"),"cNvPr");
+            if(identity.attribute("id").toUInt()!=operation.shapeId) continue;
+            if(!target.isNull()) return Fail(error,QStringLiteral("目标形状编号重复"));
+            target=shape;
+        }
+        if(target.isNull()) return Fail(error,QStringLiteral("找不到指定形状"));
+        const auto properties=Child(target,"spPr");
+        if(!operation.expectedPreset.isEmpty() && Child(properties,"prstGeom").attribute("prst")!=operation.expectedPreset)
+            return Fail(error,QStringLiteral("目标形状类型与原模板不符"));
+        auto extent=Child(Child(properties,"xfrm"),"ext");
+        if(extent.isNull()) return Fail(error,QStringLiteral("目标形状没有尺寸"));
+        extent.setAttribute("cx",QString::number(operation.width));
+        return true;
+    }
+
     bool SetRowHeight(const PresentationTemplateRowHeight& operation, QString& error)
     {
         if (operation.height <= 0 || operation.height > 100000000)
@@ -471,6 +495,7 @@ bool NativePresentationTemplate::Write(const QString& templatePath, const QStrin
     for (const auto& operation : plan.tables) if (!package.FillTable(operation, error)) return false;
     for (const auto& operation : plan.cells) if (!package.ReplaceCell(operation, error)) return false;
     for (const auto& operation : plan.rowHeights) if (!package.SetRowHeight(operation, error)) return false;
+    for (const auto& operation : plan.shapeWidths) if (!package.SetShapeWidth(operation, error)) return false;
     for (const auto& operation : plan.images) if (!package.InsertImage(operation, error)) return false;
     return package.Delete(plan.deletedSlides, error) && package.Save(outputPath, error);
 }
