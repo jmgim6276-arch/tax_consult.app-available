@@ -25,6 +25,9 @@ struct PresentationCartesianChart
     bool dark = false;
     QSize size;
     QString title;
+    QString yAxisTitle; // empty preserves historical financial amount axis
+    double titlePointSize=12, categoryPointSize=10, labelPointSize=10;
+    double axisPointSize=0, plotTop=0; // zero uses the existing overview layout
     QStringList categories;
     QVector<PresentationChartSeries> series;
     double labelOffsetPoints = 0;
