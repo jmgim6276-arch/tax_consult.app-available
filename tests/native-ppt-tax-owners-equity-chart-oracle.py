@@ -1,0 +1,149 @@
+"""Run actual GenSYZPng Matplotlib programs and original GenSYZ PPT instructions."""
+from pathlib import Path
+from zipfile import ZipFile
+import copy
+import json
+import math
+import os
+import posixpath
+import re
+import runpy
+import sys
+import textwrap
+import xml.etree.ElementTree as ET
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.colors import to_hex
+import numpy as np
+from PIL import Image
+from pptx import Presentation
+from pptx.util import Pt, Cm, Inches
+from pptx.dml.color import RGBColor
+from pptx.oxml import parse_xml
+
+root, templates = (Path(p).resolve() for p in sys.argv[1:])
+helper = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'app/legacy-ppt/riskcontinuations.py'))
+ns = {'p': 'http://schemas.openxmlformats.org/presentationml/2006/main',
+      'a': 'http://schemas.openxmlformats.org/drawingml/2006/main',
+      'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
+def canonical(n):
+    return n.tag, sorted(n.attrib.items()), n.text, n.tail, [canonical(c) for c in n]
+def constant_lines(path, colors):
+    with Image.open(path) as image:
+        pixels = np.asarray(image.convert('RGBA'))
+    for color in colors:
+        rgb = [int(color[i:i+2], 16) for i in (1, 3, 5)]
+        mask = np.all(pixels[:, :, :3] == rgb, axis=2) & (pixels[:, :, 3] == 255)
+        row = mask[np.argmax(mask.sum(axis=1))]
+        edges = np.diff(np.r_[False, row, False].astype(int))
+        starts, ends = np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)
+        assert len(starts) and max(ends-starts) >= pixels.shape[1]*.6, (path, color, 'constant line interrupted')
+        height = int(mask.sum(axis=0).max())
+        assert 9 <= height <= 14, (path, color, 'eight-point marker with one-point edge', height)
+def read(path):
+    pages = []
+    with ZipFile(path) as z:
+        assert z.testzip() is None
+        rels = {r.attrib['Id']: r.attrib['Target'] for r in ET.fromstring(z.read('ppt/_rels/presentation.xml.rels'))}
+        for page in ET.fromstring(z.read('ppt/presentation.xml')).findall('p:sldIdLst/p:sldId', ns):
+            part = posixpath.normpath('ppt/' + rels[page.attrib['{' + ns['r'] + '}id']])
+            tree = ET.fromstring(z.read(part)); chart = None
+            if len(pages) == 1:
+                shapes = tree.find('p:cSld/p:spTree', ns); picture = list(shapes)[-1]
+                assert picture.tag == '{' + ns['p'] + '}pic'
+                geometry = {c.tag.split('}')[-1]: dict(c.attrib) for c in picture.find('p:spPr/a:xfrm', ns)}
+                rid = picture.find('p:blipFill/a:blip', ns).attrib['{' + ns['r'] + '}embed']
+                links = {r.attrib['Id']: r.attrib['Target'] for r in ET.fromstring(z.read(posixpath.dirname(part) + '/_rels/' + posixpath.basename(part) + '.rels'))}
+                chart = geometry, z.read(posixpath.normpath(posixpath.dirname(part) + '/' + links[rid]))
+                shapes.remove(picture)
+            pages.append((canonical(tree), chart))
+    return pages
+
+close = plt.close; count = 0; raster_cases = 0; differences = []
+for case in sorted(root.glob('case-*')):
+    model = json.loads((case / 'native.json').read_text(encoding='utf8')); records = []
+    def inspect(figure=None):
+        if plt.get_fignums() and plt.gcf().axes:
+            fig = plt.gcf(); ax = fig.axes[0]; lines = bool(ax.lines)
+            assert ax.get_legend() is None and ax.get_axisbelow() == 'line'
+            record = {'line': lines, 'title': ax.get_title(), 'axisTitle': ax.get_ylabel(),
+                      'categories': [t.get_text() for t in ax.get_xticklabels()],
+                      'limits': list(ax.get_ylim()), 'bounds': list(ax.get_position().bounds),
+                      'size': list(fig.get_size_inches() * 100), 'series': []}
+            visible = [(float(value), label.get_text()) for value, label in zip(ax.get_yticks(), ax.get_yticklabels())
+                       if record['limits'][0]-1e-10 <= value <= record['limits'][1]+1e-10]
+            record['ticks'] = [v for v, _ in visible]; record['tickLabels'] = [t for _, t in visible]
+            n = len(record['categories'])
+            assert len(ax.texts) == n*2
+            for j in range(2):
+                texts = ax.texts[j*n:(j+1)*n]
+                if lines:
+                    line = ax.lines[j]
+                    assert line.get_linewidth() == 3.5 and line.get_markersize() == 8 and line.get_markeredgewidth() == 1
+                    assert line.get_marker() == 'o' and line.get_zorder() == 2
+                    values = list(line.get_ydata()); colors = [to_hex(line.get_color())]*n
+                    for i, (value, label) in enumerate(zip(values, texts)):
+                        x, y = label.get_position()
+                        assert math.isclose(x, i+(1 if j else -1)*model['labelOffsetX'], abs_tol=1e-10)
+                        assert math.isclose(y, value+model['labelOffsetsData'][j], abs_tol=1e-10)
+                        assert label.get_verticalalignment() == 'baseline' and to_hex(label.get_color()) == colors[i]
+                else:
+                    group = ax.containers[j]; values = list(group.datavalues); colors = [to_hex(p.get_facecolor()) for p in group.patches]
+                    for i, (p, label) in enumerate(zip(group.patches, texts)):
+                        assert math.isclose(p.get_width(), .25) and p.get_zorder() == 1
+                        assert math.isclose(label.xy[0], i+(.125 if j else -.125), abs_tol=1e-10)
+                        assert math.isclose(label.xy[1], values[i], abs_tol=1e-10)
+                        assert label.get_position() == ((1 if j else -1)*model['labelOffsetPoints'], 0)
+                        assert label.get_verticalalignment() == 'bottom'
+                        assert to_hex(label.get_color()) == ('#d9d9d9' if model['theme'] == 7 else '#1b2940')
+                assert all(t.get_fontsize() == 10 for t in texts)
+                record['series'].append({'values': values, 'colors': colors, 'labels': [t.get_text() for t in texts]})
+            records.append(record)
+        close(figure)
+    plt.close = inspect
+    try:
+        runpy.run_path(model['script'], run_name='__main__')
+    finally:
+        plt.close = close
+    assert len(records) == 1, (case, len(records))
+    actual = records[0]
+    for key in ('line', 'title', 'axisTitle', 'categories', 'series', 'tickLabels'):
+        assert actual[key] == model[key], (case, key, actual[key], model[key])
+    for key in ('limits', 'size', 'ticks'):
+        assert len(actual[key]) == len(model[key]) and all(math.isclose(a, b, abs_tol=1e-10) for a, b in zip(actual[key], model[key])), (case, key, actual[key], model[key])
+    if case.name.startswith('case-2-2-1-'):
+        colors = [s['colors'][0] for s in model['series']]
+        constant_lines(Path(model['script']).parent/'report/pic/syz.png', colors)
+        constant_lines(case/'report/pic/native.png', colors)
+        raster_cases += 2
+    left, bottom, width, height = actual['bounds']; w, h = model['size']
+    actual['plot'] = [left*w, (1-bottom-height)*h, width*w, height*h]
+    actual['nativePlotDifference'] = [a-b for a, b in zip(model['plot'], actual['plot'])]
+    differences.append({'case': case.name, 'difference': actual['nativePlotDifference']})
+    (case / 'original.json').write_text(json.dumps(actual, ensure_ascii=False, indent=2), encoding='utf8')
+    assert all(abs(delta) <= 2 for delta in actual['nativePlotDifference']), (case, 'axes geometry exceeds 2px', actual['nativePlotDifference'])
+    theme = ('commercial', 'dark', 'red', 'green', 'white')[model['theme']-6]
+    template = templates / ('sw_'+theme+'.pptx'); code = textwrap.dedent('\n'.join(model['lines']))
+    for kind in ('original', 'same-image'):
+        prs = Presentation(str(template))
+        scope = dict(helper, prs=prs, input_ppt=str(template), os=os, Pt=Pt, Cm=Cm, Inches=Inches, copy=copy, RGBColor=RGBColor, parse_xml=parse_xml)
+        exec((root / 'table-helper.py').read_text(encoding='utf8'), scope)
+        program = code if kind == 'original' else re.sub(r'^syz_png_path = .*$', lambda _: 'syz_png_path = '+repr(str(case/'report/pic/native.png')), code, flags=re.M)
+        exec(program, scope)
+        for index in sorted(set(model['deleted']) | set(range(1, 45)) | set(range(61, 107)), reverse=True):
+            page = prs.slides._sldIdLst[index]; prs.part.drop_rel(page.rId); prs.slides._sldIdLst.remove(page)
+        reference = case / (kind+'.pptx'); helper['save_tax_presentation'](prs, str(reference))
+        native, original = read(case/'native.pptx'), read(reference)
+        assert [p[0] for p in native] == [p[0] for p in original], (case, 'editable chapter XML')
+        a, b = native[1][1], original[1][1]
+        assert a[0]['off'] == b[0]['off'] and a[0]['ext']['cy'] == b[0]['ext']['cy'], (case, 'image position/height')
+        if kind == 'same-image':
+            assert a == b, (case, 'same-image geometry/media')
+        else:
+            assert a[1] != b[1], (case, 'independent rendering')
+    count += 1
+    print('PASS original chart and chapter:', case.name, flush=True)
+assert count == 240 and raster_cases == 10, (count, raster_cases)
+(root/'layout-differences.json').write_text(json.dumps(differences, indent=2), encoding='utf8')
+print('PASS 240 actual Matplotlib models, 480 chapter/reference pairs and 10 constant-line raster checks; axes within 2px, not full pixel parity')
