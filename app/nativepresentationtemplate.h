@@ -40,6 +40,7 @@ struct PresentationTemplateTable
     int table = 0; // top-level tables only, matching the original helper
     int firstRow = 1;
     QVector<QStringList> rows;
+    bool replaceRows = false; // remove old trailing rows and refresh frame height
 };
 
 struct PresentationTemplateImage
@@ -67,12 +68,17 @@ struct PresentationTemplatePlan
     QVector<PresentationTemplateImage> images;
     QVector<PresentationTemplateShapeWidth> shapeWidths;
     QVector<int> deletedSlides;
-    // Fresh original-template slides inserted after a retained original page.
+    // Copies inserted after a retained original page; pristine by default.
     // Values belong only to the copy; all existing indices remain unchanged.
     struct Continuation
     {
         int sourceSlide = 0, afterSlide = 0;
         QMap<QString, PresentationTemplateText> values;
+        // Table continuations inherit the already filled page (including images
+        // and headers), then replace its rows. Original-template risk pages keep
+        // the default false value.
+        bool copyEditedSource = false;
+        QVector<PresentationTemplateTable> tables;
     };
     QVector<Continuation> continuations;
 };

@@ -36,5 +36,5 @@ try {
         Write-Output "Rendered assets text pages: $theme"
     }
 } finally {$holder.Close();try{$application.Quit()}catch{}}
-if($count -ne 300){throw "Incomplete output: $count"}
-Write-Output 'Rendered 300 assets text/reference pages. Chart rendering is outside this check.'
+if($count -ne 380){throw "Incomplete output: $count"}
+Write-Output 'Rendered 380 assets text/reference pages. Chart rendering is outside this check.'

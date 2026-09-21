@@ -39,10 +39,15 @@ bool HistoricalTaxAssetsChapter::BuildText(CWBB& report,ENUM_CWTJ_HY industry,EN
         QStringList numbered;for(int j=0;j<paragraphs.size();++j)numbered<<QString::number(j+1)+QStringLiteral("）")+paragraphs[j];
         data.details<<QStringList{data.names[i],opening,ending,a!=0?CWTJ_Base::GetChangeBFB(b,a):(b>0?QStringLiteral("+100%"):QStringLiteral("-100%")),numbered.join('\n')};
     }
-    PresentationTemplateTable overview;overview.slide=61;overview.rows=data.table.mid(1);local.tables<<overview;
+    PresentationTemplateTable overview;overview.slide=61;overview.rows=data.table.mid(1,5);overview.replaceRows=true;local.tables<<overview;
+    for(int offset=6;offset<data.table.size();offset+=5)
+    {
+        PresentationTemplatePlan::Continuation continuation;continuation.sourceSlide=continuation.afterSlide=61;
+        continuation.copyEditedSource=true;PresentationTemplateTable table;table.rows=data.table.mid(offset,5);table.replaceRows=true;
+        continuation.tables<<table;local.continuations<<continuation;
+    }
     for(int column=1;column<=2;++column){PresentationTemplateCell cell;cell.slide=61;cell.column=column;cell.fallbackColor="FFFFFF";
         cell.text=data.table[0][column];cell.text.chop(4);local.cells<<cell;}
-    if(data.table.size()>6){PresentationTemplateRowHeight height;height.slide=61;height.height=qRound64((data.table.size()>8?.5:data.table.size()>7?.6:.7)*914400);local.rowHeights<<height;}
     const int total=data.details.size(),first=total<=5?total:total<=8?4:5;int offset=0;
     for(int page=62;page<=64;++page)
     {

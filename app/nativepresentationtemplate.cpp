@@ -388,6 +388,15 @@ public:
                 Text(*doc, first, operation.rows[r][c]);
             }
         }
+        if(operation.replaceRows)
+        {
+            while(rows.size()>operation.firstRow+operation.rows.size())table.removeChild(rows.takeLast());
+            qint64 total=0;for(const auto& row:rows)total+=row.attribute("h").toLongLong();
+            const auto frame=table.parentNode().parentNode().parentNode().toElement();
+            auto extent=Child(Child(frame,"xfrm"),"ext");
+            if(extent.isNull() || total<=0 || total>100000000)return Fail(error,QStringLiteral("表格尺寸无效或过大"));
+            extent.setAttribute("cy",QString::number(total));
+        }
         return true;
     }
 
@@ -507,7 +516,7 @@ public:
             const QString source=slides[operation.sourceSlide],anchor=slides[operation.afterSlide];
             if(QFileInfo(source).path()!=QStringLiteral("ppt/slides"))return Fail(error,QStringLiteral("续页仅支持标准幻灯片部件目录"));
             if(!anchors.contains(anchor))return Fail(error,QStringLiteral("续页锚点已删除"));
-            const QByteArray sourceRels=originals.value(Relationships(source));
+            const QByteArray sourceRels=operation.copyEditedSource?files.value(Relationships(source)):originals.value(Relationships(source));
             if(!sourceRels.isEmpty())
             {
                 QDomDocument relationships;if(!relationships.setContent(sourceRels,false))return Fail(error,QStringLiteral("续页关系无效"));
@@ -520,11 +529,16 @@ public:
             }
             int number=1;QString name;
             do{name=QStringLiteral("ppt/slides/native-continuation-%1.xml").arg(number++);}while(files.contains(name));
-            files[name]=originals.value(source);
+            files[name]=operation.copyEditedSource?(documents.contains(source)?documents.value(source).toByteArray(-1):files.value(source)):originals.value(source);
             if(!sourceRels.isEmpty())files[Relationships(name)]=sourceRels;
             slides.append(name);
             PresentationTemplateReplacement replacement;replacement.slide=slides.size()-1;replacement.values=operation.values;
-            if(!Replace(replacement,error))return false;
+            if(!replacement.values.isEmpty() && !Replace(replacement,error))return false;
+            for(auto table:operation.tables)
+            {
+                table.slide=slides.size()-1;
+                if(!FillTable(table,error))return false;
+            }
             number=1;QString id;
             do{id=QStringLiteral("rId%1").arg(number++);}while(ids.contains(id));ids.insert(id);
             auto rel=Add(rels,rels.documentElement(),"Relationship");

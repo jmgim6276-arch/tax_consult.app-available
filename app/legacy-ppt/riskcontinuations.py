@@ -4,6 +4,7 @@ Keep original slide indices stable while the C++ generator fills/deletes pages.
 Only publish a complete package after inserting all queued continuation pages.
 """
 import copy
+import io
 import os
 from pathlib import Path
 import posixpath
@@ -85,6 +86,35 @@ def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
     prs._risk_queue=queue
 
 
+def queue_tax_asset_pages(prs, rows, insert_table_data):
+    """Keep all overview columns, five assets per page, with repeated headers/chart."""
+    if not rows or len(rows)>15 or any(len(row)!=5 for row in rows):
+        raise ValueError('invalid asset overview rows')
+    slide=prs.slides[61];part=slide.part.partname.lstrip('/')
+    tree=slide.shapes._spTree;original=copy.deepcopy(tree)
+    prepared=[]
+    try:
+        for start in range(0,len(rows),5):
+            tree[:]=[copy.deepcopy(child) for child in original]
+            group=rows[start:start+5]
+            if not insert_table_data(prs,61,group):raise ValueError('missing asset overview table')
+            table=next(shape.table for shape in slide.shapes if shape.has_table)
+            while len(table.rows)>len(group)+1:table._tbl.remove(table.rows[-1]._tr)
+            table.rows[0].height=table.rows[0].height # refresh graphic-frame height
+            prepared.append(_risk_bytes(slide._element))
+        first=_risk_xml(prepared[0]).find('{'+_RP+'}cSld/{'+_RP+'}spTree')
+        tree[:]=[copy.deepcopy(child) for child in first]
+        if len(prepared)>1:
+            queue=getattr(prs,'_risk_queue', [])
+            if len(queue)+len(prepared)-1>1000:raise ValueError('too many continuation pages')
+            snapshot=io.BytesIO();prs.save(snapshot);snapshot.seek(0);source=_risk_read(snapshot)
+            if not hasattr(prs,'_risk_source'):prs._risk_source=source
+            queue.extend((part,part,blob,source) for blob in prepared[1:]);prs._risk_queue=queue
+    except Exception:
+        tree[:]=[copy.deepcopy(child) for child in original]
+        raise
+
+
 def save_tax_presentation(prs, output):
     queue=getattr(prs,'_risk_queue', [])
     if not queue:
@@ -130,7 +160,13 @@ def save_tax_presentation(prs, output):
             entries[destination]=source[part];content_type(destination,part);copied[part]=destination
             return destination
 
-        for anchor,part,blob in queue:
+        for item in queue:
+            anchor,part,blob=item[:3]
+            source=item[3] if len(item)==4 else prs._risk_source
+            source_types=_risk_xml(source['[Content_Types].xml'])
+            overrides={n.get('PartName').lstrip('/'):n.get('ContentType') for n in source_types if n.tag=='{'+_RCT+'}Override'}
+            defaults={n.get('Extension'):n.get('ContentType') for n in source_types if n.tag=='{'+_RCT+'}Default'}
+            copied={}
             if anchor not in anchors:raise ValueError('risk continuation anchor was deleted')
             destination=unique('ppt/slides','xml');entries[destination]=blob;content_type(destination,part)
             relations=_risk_xml(source[_risk_rels(part)])
