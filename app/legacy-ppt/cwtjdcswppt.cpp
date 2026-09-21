@@ -4003,6 +4003,7 @@ bool CWTJ_DC_SW_ppt::GenEnding_RadarPng(CWBB &cwbb, SWFX_RESULT &swfxresult,
     vecAllChart.push_back("    fig, ax = plt.subplots(figsize=(6, 5), subplot_kw=dict(polar=True))");
     vecAllChart.push_back("    ax.fill(angles_closed, values_closed, color='" + strColor1 + "', alpha=0.5)\n"
                           "    ax.plot(angles_closed, values_closed, color='" + strColor1 + "', linewidth=1.5)\n"
+                          "    ax.set_ylim(0, max(max_values) + 0.5)\n"
                           "    ax.set_yticklabels([])\n"
                           "    ax.set_xticks(angles)\n"
                           "    ax.set_xticklabels(labels, color='" + strTextColor + "', fontsize=10)\n"
@@ -4011,7 +4012,7 @@ bool CWTJ_DC_SW_ppt::GenEnding_RadarPng(CWBB &cwbb, SWFX_RESULT &swfxresult,
                           "    ax.spines['polar'].set_alpha(0.5)\n"
                           "    ax.spines['polar'].set_linewidth(1)\n"
                           "    for angle, value in zip(angles, values):\n"
-                          "        ax.text(angle, value + 0.3, f'{value}', ha='center', va='center', fontsize=12, color=\"" + strTextColor + "\")\n"
+                          "        ax.text(angle, max(2.0, value + 0.3), f'{value}', ha='center', va='center', fontsize=12, color=\"" + strTextColor + "\")\n"
                           "    plt.tight_layout()");
     return CWTJ_Base_ppt::GenMatlibPngPython(vecAllChart, strError, "radar.png");
 }
