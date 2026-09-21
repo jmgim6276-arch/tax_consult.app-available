@@ -50,6 +50,14 @@ struct PresentationTemplateImage
     qint64 x = 0, y = 0, width = 0, height = 0;
 };
 
+struct PresentationTemplateShapeWidth
+{
+    int slide = 0;
+    uint shapeId = 0;
+    qint64 width = 0; // zero is a valid empty score bar
+    QString expectedPreset; // fail if the template's target shape has changed
+};
+
 struct PresentationTemplatePlan
 {
     QVector<PresentationTemplateReplacement> replacements;
@@ -57,6 +65,7 @@ struct PresentationTemplatePlan
     QVector<PresentationTemplateCell> cells;
     QVector<PresentationTemplateRowHeight> rowHeights;
     QVector<PresentationTemplateImage> images;
+    QVector<PresentationTemplateShapeWidth> shapeWidths;
     QVector<int> deletedSlides;
 };
 
