@@ -9,6 +9,15 @@
 #include "legacypptruntime.h"
 #include <QRegularExpression>
 #include <QTextStream>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+
+QString CWTJ_Base_ppt::RiskContinuationFunctions()
+{
+    QFile file(QStringLiteral(":/legacy-ppt/riskcontinuations.py"));
+    return file.open(QIODevice::ReadOnly)?QString::fromUtf8(file.readAll()):QString();
+}
 
 QString CWTJ_Base_ppt::DeletePage(int nIndex)
 {
@@ -166,6 +175,16 @@ QStringList CWTJ_Base_ppt::SplitFX(QString &strMS)
 
 void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, int nFirstPageIndex, vector<QString> &vecAllLine, vector<int> &vecDeletePage, bool bHaveTwoNoFX)
 {
+    const QStringList overflow=SplitFX(strFx);
+    if((efxdj==efx_dfx || efxdj==efx_gfx) && overflow.size()>5)
+    {
+        const QString values=QString::fromUtf8(QJsonDocument(QJsonArray::fromStringList(overflow)).toJson(QJsonDocument::Compact));
+        vecAllLine.push_back(QStringLiteral("    queue_tax_risk_pages(prs, input_ppt, %1, %2, %3, %4)")
+                            .arg(nFirstPageIndex).arg(int(efxdj)).arg(bHaveTwoNoFX?"True":"False").arg(values));
+        const int selected=(bHaveTwoNoFX?2:1)+(efxdj==efx_gfx?4:0)+3;
+        for(int i=0;i<(bHaveTwoNoFX?10:9);++i)if(i!=selected)vecDeletePage.push_back(nFirstPageIndex+i);
+        return;
+    }
     QStringList lstFX;
     QString strPage, strTemp;
     switch (efxdj)

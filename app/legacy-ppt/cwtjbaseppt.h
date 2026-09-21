@@ -13,6 +13,7 @@ using namespace std;
 class CWTJ_Base_ppt
 {
 public:
+    static QString RiskContinuationFunctions();
     static QString InsertTableFun();
 
     static QString ReplaceTableContent();

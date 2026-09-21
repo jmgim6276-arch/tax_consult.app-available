@@ -1,0 +1,165 @@
+"""Deferred risk continuations for the explicitly enabled legacy PPT runtime.
+
+Keep original slide indices stable while the C++ generator fills/deletes pages.
+Only publish a complete package after inserting all queued continuation pages.
+"""
+import copy
+import os
+from pathlib import Path
+import posixpath
+import tempfile
+import zipfile
+from lxml import etree as ET
+
+_RP = 'http://schemas.openxmlformats.org/presentationml/2006/main'
+_RA = 'http://schemas.openxmlformats.org/drawingml/2006/main'
+_RR = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+_RREL = 'http://schemas.openxmlformats.org/package/2006/relationships'
+_RCT = 'http://schemas.openxmlformats.org/package/2006/content-types'
+
+
+def _risk_xml(data):
+    return ET.fromstring(data, ET.XMLParser(resolve_entities=False, no_network=True))
+
+
+def _risk_bytes(element):
+    return ET.tostring(element, xml_declaration=True, encoding='UTF-8', standalone=True)
+
+
+def _risk_rels(part):
+    return posixpath.join(posixpath.dirname(part), '_rels', posixpath.basename(part)+'.rels')
+
+
+def _risk_target(owner, target):
+    value=posixpath.normpath(target.lstrip('/') if target.startswith('/') else posixpath.join(posixpath.dirname(owner), target))
+    if value.startswith('../'):raise ValueError('invalid risk package target')
+    return value
+
+
+def _risk_read(path):
+    with zipfile.ZipFile(path) as archive:
+        if archive.testzip() is not None or len(set(archive.namelist()))!=len(archive.namelist()):
+            raise ValueError('invalid risk source package')
+        return {name:archive.read(name) for name in archive.namelist()}
+
+
+def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
+    if level not in (1,2) or len(paragraphs)<6:raise ValueError('invalid risk continuation request')
+    source=getattr(prs, '_risk_source', None)
+    if source is None:
+        source=_risk_read(template);prs._risk_source=source
+    queue=getattr(prs, '_risk_queue', [])
+    if len(queue)+(len(paragraphs)-2)//4>1000:raise ValueError('too many risk continuation pages')
+    risks,advice=paragraphs[:-1],paragraphs[-1]
+    anchor_index=first+(2 if two else 1)+(4 if level==2 else 0)+3
+    anchor=prs.slides[anchor_index].part.partname.lstrip('/')
+    prepared=[]
+    for start in range(0,len(risks),4):
+        group=risks[start:start+4]
+        selected=first+(2 if two else 1)+(4 if level==2 else 0)+len(group)-1
+        slide=prs.slides[selected]
+        # Capture original content before the first four-risk page is filled.
+        part=slide.part.partname.lstrip('/')
+        element=_risk_xml(source[part])
+        values={str(i+1):text for i,text in enumerate(group)};values['suggest']=advice+'。'
+        small=len(group)==1 and len(advice.encode('utf-16-le'))//2>150
+        found=set()
+        for run in element.iter('{'+_RA+'}r'):
+            text=run.find('{'+_RA+'}t')
+            if text is None:continue
+            key=(text.text or '').strip()
+            if key not in values:continue
+            text.text=values[key];found.add(key)
+            if small:
+                props=run.find('{'+_RA+'}rPr')
+                if props is None:props=ET.Element('{'+_RA+'}rPr');run.insert(0,props)
+                props.set('sz','1100' if key=='suggest' else '1200')
+        if found!=set(values):raise ValueError('missing risk template placeholders')
+        prepared.append((slide,part,element))
+    # Replace the existing page's XML in place; do not append/reorder slides yet.
+    original=prepared[0][0]._element
+    original[:]=[copy.deepcopy(child) for child in prepared[0][2]]
+    original.attrib.clear();original.attrib.update(prepared[0][2].attrib)
+    original.text=prepared[0][2].text
+    queue.extend((anchor,part,_risk_bytes(element)) for _,part,element in prepared[1:])
+    prs._risk_queue=queue
+
+
+def save_tax_presentation(prs, output):
+    queue=getattr(prs,'_risk_queue', [])
+    if not queue:
+        prs.save(output);return
+    output=Path(output);temporary=[]
+    try:
+        handle,name=tempfile.mkstemp(prefix='.tax-risk-',suffix='.pptx',dir=str(output.parent));os.close(handle);temporary.append(name)
+        prs.save(name)
+        entries=_risk_read(name);source=prs._risk_source
+        presentation=_risk_xml(entries['ppt/presentation.xml'])
+        rels=_risk_xml(entries['ppt/_rels/presentation.xml.rels'])
+        types=_risk_xml(entries['[Content_Types].xml'])
+        source_types=_risk_xml(source['[Content_Types].xml'])
+        overrides={n.get('PartName').lstrip('/'):n.get('ContentType') for n in source_types if n.tag=='{'+_RCT+'}Override'}
+        defaults={n.get('Extension'):n.get('ContentType') for n in source_types if n.tag=='{'+_RCT+'}Default'}
+        output_defaults={n.get('Extension'):n.get('ContentType') for n in types if n.tag=='{'+_RCT+'}Default'}
+        by_id={r.get('Id'):_risk_target('ppt/presentation.xml',r.get('Target')) for r in rels}
+        pages=presentation.find('{'+_RP+'}sldIdLst')
+        anchors={by_id[p.get('{'+_RR+'}id')]:p for p in pages}
+        slide_id=max(int(p.get('id')) for p in pages);used={r.get('Id') for r in rels};copied={}
+
+        def unique(directory,extension):
+            index=1
+            while True:
+                part=directory+'/risk-continuation-%d.%s'%(index,extension)
+                if part not in entries:return part
+                index+=1
+
+        def content_type(destination,original):
+            if original in overrides:
+                ET.SubElement(types,'{'+_RCT+'}Override',PartName='/'+destination,ContentType=overrides[original])
+            else:
+                extension=original.rsplit('.',1)[-1];value=defaults[extension]
+                if extension in output_defaults and output_defaults[extension]!=value:raise ValueError('conflicting risk resource type')
+                if extension not in output_defaults:
+                    ET.SubElement(types,'{'+_RCT+'}Default',Extension=extension,ContentType=value);output_defaults[extension]=value
+
+        def resource(part):
+            if part in copied:return copied[part]
+            if _risk_rels(part) in source:raise ValueError('unsupported nested risk resource relationships')
+            if part in entries and entries[part]==source[part]:return part
+            destination=unique(posixpath.dirname(part),part.rsplit('.',1)[-1])
+            entries[destination]=source[part];content_type(destination,part);copied[part]=destination
+            return destination
+
+        for anchor,part,blob in queue:
+            if anchor not in anchors:raise ValueError('risk continuation anchor was deleted')
+            destination=unique('ppt/slides','xml');entries[destination]=blob;content_type(destination,part)
+            relations=_risk_xml(source[_risk_rels(part)])
+            for relation in relations:
+                kind=relation.get('Type')
+                if kind not in tuple(_RR+'/'+suffix for suffix in ('slideLayout','image','tags','hyperlink')):
+                    raise ValueError('unsupported risk slide relationship')
+                if relation.get('TargetMode')=='External':continue
+                target=_risk_target(part,relation.get('Target'))
+                if kind==_RR+'/slideLayout':
+                    if target not in entries:raise ValueError('missing risk slide layout')
+                else:target=resource(target)
+                relation.set('Target',posixpath.relpath(target,posixpath.dirname(destination)))
+            entries[_risk_rels(destination)]=_risk_bytes(relations)
+            index=1
+            while 'rIdRisk%d'%index in used:index+=1
+            rid='rIdRisk%d'%index;used.add(rid)
+            ET.SubElement(rels,'{'+_RREL+'}Relationship',Id=rid,Type=_RR+'/slide',Target=posixpath.relpath(destination,'ppt'))
+            slide_id+=1
+            if slide_id>=2**31:raise ValueError('risk slide ID exhausted')
+            entry=ET.Element('{'+_RP+'}sldId',id=str(slide_id),attrib={'{'+_RR+'}id':rid})
+            pages.insert(pages.index(anchors[anchor])+1,entry);anchors[anchor]=entry
+        entries['ppt/presentation.xml']=_risk_bytes(presentation)
+        entries['ppt/_rels/presentation.xml.rels']=_risk_bytes(rels)
+        entries['[Content_Types].xml']=_risk_bytes(types)
+        handle,ready=tempfile.mkstemp(prefix='.tax-risk-ready-',suffix='.pptx',dir=str(output.parent));os.close(handle);temporary.append(ready)
+        with zipfile.ZipFile(ready,'w',compression=zipfile.ZIP_DEFLATED) as archive:
+            for part,blob in entries.items():archive.writestr(part,blob)
+        os.replace(ready,str(output))
+    finally:
+        for name in temporary:
+            if os.path.exists(name):os.unlink(name)
