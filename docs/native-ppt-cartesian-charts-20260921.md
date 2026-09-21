@@ -31,7 +31,7 @@ Qt 绘制不启动 Python、Office、浏览器或其他进程。独立 `.pri` �
 
 - 字体度量、留白、图例尺寸及标注基线与原版不同，不能宣称像素一致或外观验收通过。
 - 负值折线中原版图例已遮挡末端标注；候选也有遮挡且程度不同。需要单列显示问题核准，不能静默更改原版再称完全恢复。
-- 未完成全部 90 张图片人工审阅，未将图片放入十套模板检查实际幻灯片缩放。
+- 未完成全部 90 张图片人工审阅。下文新增五套财务模板的三页插图检查；十套完整报告仍未验收。
 
 原版完整代码、模板、生成图片、参考程序和对照页留在本地 `build/chart-reviewed/`，不提交 Git。
 
@@ -54,4 +54,31 @@ python tests/native-ppt-charts-images.py build/chart-reviewed
 
 ## 后续验收门槛
 
-继续校准三图布局并记录原版已有遮挡问题；随后接入实际原版幻灯片并核对缩放、位置与暗色背景。其余财务图型、税务图型、完整业务章节、产品导出入口、HTML/PPTX 内容对照和完整十套模板视觉验收仍未完成。本阶段不能关闭 Issue #13。
+继续校准三图布局并处理原版已有遮挡问题；三页业务正文仍须适配。其余财务图型、税务图型、完整业务章节、产品导出入口、HTML/PPTX 内容对照和完整十套模板视觉验收仍未完成。本阶段不能关闭 Issue #13。
+
+## 追加：实际模板插图验证
+
+新增 `AppendOverviewImage`，将三图写入原财务模板第 2、8、19 页，沿用原版固定高度和实际 PNG 宽高比。只追加图片操作；解码失败不改调用方计划。模板中的分析正文占位符有意保留以隔离插图检查，**这些三页样例不是可交付业务报告**。
+
+对照暴露了两个换算细节：Qt 将 `2.94` 解析成 double 后截断到 EMU 会少 1；`1.245` 在原编译路径和内联常量折叠路径出现不同两位小数结果。最终直接采用原 `InsertPng` 实际输出的厘米百分位：柱图 `(2.94,3.04,10.08)`，折线 `(1.24,3.24,14.94)`，整数转 EMU；不以宽松误差阈值绕过检查。
+
+Qt 5.9 / MinGW 实际编译 `tests/native-ppt-chart-slides.pro` 并生成 60 份候选；用原 `InsertPng`/`DeletePage` 生成程序，现有 python-pptx 实际生成 60 份原版参考。6 输入 × 5 主题分别执行同图定位组和 Qt 图候选组：
+
+- 30 对同图文件：插图位置、宽高、媒体字节、模板文字和三页顺序检查通过。
+- 30 对候选文件：实际 Qt 图片、原版位置/高度、模板文字和三页顺序检查通过；宽度由候选图片比例决定，不要求等同原版不同尺寸图片。
+- 五主题普通输入及商业主题负值输入，经 PowerPoint 实际渲染 54 页；18 对同图页面的 1280×720 像素完全相同。其余 18 页是 Qt 图候选，未声称像素等价。
+- 已查看商业主题资产图、暗色主题利润图、商业主题负值利润图。图片在模板内可见，透明背景正确；暗色随机红字对比度、负值图例遮挡与底部标注靠近坐标轴仍需后续处理。各页数字 `1`–`4` 是未适配的正文占位符，不误报为正文已恢复。
+
+复跑（先完成前述图表参考生成）：
+
+```text
+qmake ../../tests/native-ppt-chart-slides.pro
+mingw32-make -j4
+release/native-ppt-chart-slides.exe <原模板目录> ../chart-reviewed ../chart-slides
+<existing-oracle-python> -I -X utf8 build/chart-slides/oracle.py
+python tests/native-ppt-chart-slides-package.py build/chart-slides
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/native-ppt-chart-slides-visual.ps1 -ReportDirectory build/chart-slides -OutputDirectory build/chart-slides-visual
+python tests/native-ppt-chart-slides-pixels.py build/chart-slides-visual
+```
+
+前两条在独立构建目录运行，后三类脚本在仓库根目录运行。原模板、报告和渲染图不提交。

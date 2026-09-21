@@ -2,6 +2,7 @@
 #define HISTORICALPRESENTATIONCHARTS_H
 
 #include "cwtjbase.h"
+#include "nativepresentationtemplate.h"
 #include <QByteArray>
 #include <QColor>
 #include <QSize>
@@ -38,6 +39,9 @@ public:
                               const QStringList& palette, PresentationCartesianChart& chart, QString& error);
     // Qt-only transparent PNG. No Python, Office, browser or external process.
     static bool Render(const PresentationCartesianChart& chart, QByteArray& png, QString& error);
+    // Original slide index and centimetre rounding; append only after PNG validation.
+    static bool AppendOverviewImage(HistoricalOverviewChart kind, const QByteArray& png,
+                                    PresentationTemplatePlan& plan, QString& error);
 };
 
 #endif

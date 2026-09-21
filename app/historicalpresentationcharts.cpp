@@ -273,3 +273,31 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
     output = png;
     return true;
 }
+
+bool HistoricalPresentationCharts::AppendOverviewImage(HistoricalOverviewChart kind, const QByteArray& png,
+                                                       PresentationTemplatePlan& plan, QString& error)
+{
+    error.clear();
+    if (kind != HistoricalOverviewChart::Assets && kind != HistoricalOverviewChart::Liabilities
+            && kind != HistoricalOverviewChart::Profit)
+    { error = QStringLiteral("未知原版概览图类型"); return false; }
+    QImage image;
+    if (!image.loadFromData(png, "PNG") || image.width() <= 0 || image.height() <= 0)
+    { error = QStringLiteral("原版概览图 PNG 无效"); return false; }
+    const bool profit = kind == HistoricalOverviewChart::Profit;
+    // Centimetre hundredths emitted by the original InsertPng calls:
+    // (118,122,405) -> (2.94,3.04,10.08); (50,130,600) -> (1.24,3.24,14.94).
+    // Keep the captured coordinates explicit: x87/constant folding can round
+    // 1.245 differently, and parsing 2.94 then truncating loses one EMU in Qt.
+    PresentationTemplateImage placed;
+    placed.slide = profit ? 18 : kind == HistoricalOverviewChart::Assets ? 1 : 7;
+    placed.name = profit ? QStringLiteral("lrbwhole.png") : kind == HistoricalOverviewChart::Assets
+            ? QStringLiteral("zzcbh.png") : QStringLiteral("zfzbh.png");
+    placed.png = png;
+    placed.x = (profit ? 124 : 294)*3600;
+    placed.y = (profit ? 324 : 304)*3600;
+    placed.height = (profit ? 1494 : 1008)*3600;
+    placed.width = qRound64(double(placed.height)*image.width()/image.height());
+    plan.images.append(placed);
+    return true;
+}
