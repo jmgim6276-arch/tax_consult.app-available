@@ -41,3 +41,5 @@ python tests/native-ppt-tax-income-cost-chart-pixels.py build/native-tax-income-
 ```
 
 测试程序的 `--models-only` 仅刷新模型/PNG，不刷新 PPT，不可用于宣称整章验收；`--empty-only` 只重跑 20 个空明细章节。完整验收需使用全量输出并运行对照脚本。所有私有模板、合成文件、原脚本及截图保留在忽略的 `build/`。
+
+后续独立修复已解决上述费用标签横向越界及与纵轴刻度交叠，见[边缘标签修复记录](tax-expense-label-bounds-20260921.md)。本文保留 PR #48 的原阶段证据，其他报告级边界继续有效。

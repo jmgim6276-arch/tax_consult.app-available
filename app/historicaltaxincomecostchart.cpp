@@ -108,7 +108,7 @@ bool HistoricalTaxIncomeCostChart::Build(const HistoricalTaxIncomeCostData& subj
 }
 
 bool HistoricalTaxIncomeCostChart::Render(const HistoricalTaxIncomeCostChartData& data,QByteArray& output,QString& error,
-    PresentationChartLayout* result)
+    PresentationChartLayout* result,QVector<QRectF>* labelBounds)
 {
     if(data.chart.categories.isEmpty()&&data.visible&&data.chart.lines)
     {
@@ -124,7 +124,7 @@ bool HistoricalTaxIncomeCostChart::Render(const HistoricalTaxIncomeCostChartData
         painter.drawText(QRectF(0,182,523,40),Qt::AlignCenter,QStringLiteral("当前展示条件下无费用明细"));painter.end();
         QByteArray png;QBuffer buffer(&png);if(!buffer.open(QIODevice::WriteOnly)||!image.save(&buffer,"PNG"))
         {error=QStringLiteral("空费用图表编码失败");return false;}
-        output=png;if(result)*result=PresentationChartLayout();error.clear();return true;
+        output=png;if(result)*result=PresentationChartLayout();if(labelBounds)labelBounds->clear();error.clear();return true;
     }
     error.clear();PresentationChartLayout layout;if(!Scale(data,layout,error))return false;
     const auto& chart=data.chart;const int count=chart.categories.size();const QFontMetricsF metrics(Font(8)),ticksMetrics(Font(10));
@@ -189,13 +189,37 @@ bool HistoricalTaxIncomeCostChart::Render(const HistoricalTaxIncomeCostChartData
     const QFontMetricsF titleMetrics(painter.font());
     painter.drawText(QPointF(chart.lines?plot.center().x()-titleMetrics.width(chart.title)/2:plot.left(),plot.top()-20*100/72.0),chart.title);
     painter.setFont(Font(8));const QRectF fontBox=metrics.tightBoundingRect(QStringLiteral("lp"));const double descent=qMax(0.0,fontBox.bottom());
+    QVector<double> horizontalOffsets(count*chart.series.size(),0);
+    if(chart.lines)for(int i=0;i<count;++i)
+    {
+        double left=1e100,right=-1e100;QVector<double> periodLeft,periodRight;
+        for(int j=0;j<chart.series.size();++j)
+        {
+            const double x=point(i+(j?1:-1)*data.labelOffsetX,0).x();
+            double a=1e100,b=-1e100;
+            for(const QString& line:chart.series[j].labels[i].split('\n'))
+            {
+                const QRectF box=metrics.tightBoundingRect(line);const double origin=x-metrics.width(line)/2;
+                a=qMin(a,origin+box.left());b=qMax(b,origin+box.right());
+            }
+            periodLeft<<a;periodRight<<b;left=qMin(left,a);right=qMax(right,b);
+        }
+        for(int j=0;j<chart.series.size();++j)
+        {
+            const bool together=right-left<=plot.width()-6;
+            const double a=together?left:periodLeft[j],b=together?right:periodRight[j];
+            if(b-a>plot.width()-6){error=QStringLiteral("费用标注超出绘图区宽度");return false;}
+            horizontalOffsets[j*count+i]=qBound(plot.left()+3-a,0.0,plot.right()-3-b);
+        }
+    }
     QVector<QRectF> bounds;
     for(int j=0;j<chart.series.size();++j)for(int i=0;i<count;++i)
     {
         const auto& series=chart.series[j];QPointF anchor=point(i+(chart.lines?(j?1:-1)*data.labelOffsetX:(chart.series.size()==1?0:(j?.125:-.125))),
             series.values[i]+(chart.lines?chart.labelOffsetsData[j]:0));
         const bool zeroPair=false;
-        // Income/cost preserves the original label positions, including zeros.
+        // Shift each expense category's periods together; never change data or vertical placement.
+        anchor.rx()+=horizontalOffsets[j*count+i];
         if(zeroPair)anchor.setY(point(0,0).y()-(j?36:8)*100/72.0);
         if(!chart.lines)anchor.rx()+=(j?1:-1)*chart.labelOffsetPoints*100/72;
         painter.setPen(chart.lines?series.colors[i]:chart.dark?QColor("#d9d9d9"):QColor("#1B2940"));
@@ -211,7 +235,7 @@ bool HistoricalTaxIncomeCostChart::Render(const HistoricalTaxIncomeCostChartData
     if(minX<=10||minY<=10||maxX>=image.width()-11||maxY>=image.height()-11){error=QStringLiteral("收入成本费用图表标注超出画布");return false;}
     image=image.copy(QRect(QPoint(minX-10,minY-10),QPoint(maxX+10,maxY+10)));QByteArray png;QBuffer buffer(&png);
     if(!buffer.open(QIODevice::WriteOnly)||!image.save(&buffer,"PNG")){error=QStringLiteral("收入成本费用图表编码失败");return false;}
-    output=png;if(result)*result=layout;return true;
+    output=png;if(result)*result=layout;if(labelBounds)*labelBounds=bounds;return true;
 }
 
 bool HistoricalTaxIncomeCostChart::AppendChapter(CWBB& report,ENUM_CWTJ_HY industry,ENUM_CWBB_QYLX taxpayer,
