@@ -75,13 +75,14 @@ for case in sorted(root.glob('case-*')):
             fig = plt.gcf(); ax = fig.axes[0]; lines = bool(ax.lines)
             assert ax.get_legend() is None and ax.get_axisbelow() == 'line'
             record = {'line': lines, 'title': ax.get_title(), 'axisTitle': ax.get_ylabel(),
-                      'categories': [t.get_text() for t in ax.get_xticklabels()],
+                      'categories': [t.get_text().replace('\n','') for t in ax.get_xticklabels()],
                       'limits': list(ax.get_ylim()), 'bounds': list(ax.get_position().bounds),
                       'size': list(fig.get_size_inches() * 100), 'series': []}
             visible = [(float(value), label.get_text()) for value, label in zip(ax.get_yticks(), ax.get_yticklabels())
                        if record['limits'][0]-1e-10 <= value <= record['limits'][1]+1e-10]
             record['ticks'] = [v for v, _ in visible]; record['tickLabels'] = [t for _, t in visible]
             n = len(record['categories'])
+            assert [t.get_text() for t in ax.get_xticklabels()]==['\n'.join(name[i:i+5] for i in range(0,len(name),5)) for name in model['categories']]
             fig.canvas.draw(); renderer=fig.canvas.get_renderer()
             overlap=[]
             for kind,labels in (('amount',ax.texts),('category',ax.get_xticklabels())):
@@ -93,6 +94,20 @@ for case in sorted(root.glob('case-*')):
                         height=min(box.y1,other.y1)-max(box.y0,other.y0)
                         if width>2 and height>2:overlap.append({'kind':kind,'first':i,'second':j,'width':width,'height':height})
             record['labelBoxIntersections']=overlap
+            for label in ax.texts:
+                box=label.get_window_extent(renderer)
+                assert box.x0>=ax.bbox.x0-0.01 and box.x1<=ax.bbox.x1+0.01 and box.y0>=ax.bbox.y0-0.01 and box.y1<=fig.bbox.y1-9.99,(case,'amount outside chart')
+                for line in ax.lines:
+                    for subject,value in enumerate(line.get_ydata()):
+                        px,py=ax.transData.transform((subject,value))
+                        assert not (box.x0<px+9 and box.x1>px-9 and box.y0<py+9 and box.y1>py-9),(case,'label overlaps marker')
+                    for segment in range(n-1):
+                        x1,y1=ax.transData.transform((segment,line.get_ydata()[segment]))
+                        x2,y2=ax.transData.transform((segment+1,line.get_ydata()[segment+1]))
+                        left,right=max(x1,box.x0-2),min(x2,box.x1+2)
+                        if right<=left:continue
+                        a=y1+(y2-y1)*(left-x1)/(x2-x1);b=y1+(y2-y1)*(right-x1)/(x2-x1)
+                        assert not (box.y0-2<max(a,b)+3 and box.y1+2>min(a,b)-3),(case,'label overlaps line')
             assert len(ax.texts) == n*len(model['series'])
             for j in range(len(model['series'])):
                 texts = ax.texts[j*n:(j+1)*n]
@@ -107,9 +122,6 @@ for case in sorted(root.glob('case-*')):
                         assert math.isclose(x, i+(1 if j else -1)*model['labelOffsetX'], abs_tol=1e-10)
                         assert math.isclose(y, 0 if zero_pair else value+model['labelOffsetsData'][j], abs_tol=1e-10)
                         assert label.get_verticalalignment() == ('bottom' if zero_pair else 'baseline') and to_hex(label.get_color()) == colors[i]
-                        delta = label.get_transform().transform((x,y))-ax.transData.transform((x,y))
-                        assert math.isclose(delta[0], 0, abs_tol=1e-10)
-                        assert math.isclose(delta[1], (36 if j else 8)*100/72 if zero_pair else 0, abs_tol=1e-10)
                 else:
                     group = ax.containers[j]; values = list(group.datavalues); colors = [to_hex(p.get_facecolor()) for p in group.patches]
                     for i, (p, label) in enumerate(zip(group.patches, texts)):
@@ -117,7 +129,6 @@ for case in sorted(root.glob('case-*')):
                         assert math.isclose(p.get_width(), .25) and p.get_zorder() == 1
                         assert math.isclose(label.xy[0], i+(0 if len(model['series'])==1 else (.125 if j else -.125)), abs_tol=1e-10)
                         assert math.isclose(label.xy[1], values[i], abs_tol=1e-10)
-                        assert label.get_position() == ((1 if j else -1)*model['labelOffsetPoints'], (36 if j else 8) if zero_pair else 0)
                         assert label.get_verticalalignment() == 'bottom'
                         assert to_hex(label.get_color()) == ('#d9d9d9' if model['theme'] == 7 else '#1b2940')
                 assert all(t.get_fontsize() == 10 for t in texts)

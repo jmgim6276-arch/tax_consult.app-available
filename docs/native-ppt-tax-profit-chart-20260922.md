@@ -1,5 +1,7 @@
 # 税务利润收益原生图文章节候选
 
+本文保留 PR #58 的修正前证据。其 575 条标签相交记录已在[后续独立显示修复](tax-profit-chart-labels-20260922.md)中归零；完整报告级余项仍未关闭。
+
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)。基线为 PR #57 的 `e7334886380e5e6c0fd5fa4b04b009a9c39b5b62`；其两项远端 Source checks 已通过。图表接入 `HistoricalTaxProfitAdjustments` 的文字层，填充原模板第 88 页（零基索引）的图表区。
 
 ## 原版映射与边界

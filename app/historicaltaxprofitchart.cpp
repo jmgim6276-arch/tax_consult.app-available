@@ -18,6 +18,8 @@ QString Number(double value,bool grouped)
     if(value==0&&std::signbit(value))return QStringLiteral("-0.0");
     QString result=QString::number(value,'g',15);if(!result.contains('.')&&!result.contains('e'))result+=".0";return result;
 }
+QStringList Wrapped(const QString& name)
+{QStringList lines;for(int i=0;i<name.size();i+=5)lines<<name.mid(i,5);return lines;}
 qint64 Coordinate(double value)
 {return qRound64(QString::number(12.45*value/500.0,'f',2).toDouble()*360000);}
 bool Scale(const HistoricalTaxProfitChartData& data,PresentationChartLayout& layout,QString& error)
@@ -113,7 +115,8 @@ bool HistoricalTaxProfitChart::Render(const HistoricalTaxProfitChartData& data,Q
     if(xMin==xMax){xMin-=.05;xMax+=.05;}const double span=xMax-xMin;xMin-=span*.05;xMax+=span*.05;
     auto xRatio=[&](double value){return (value-xMin)/(xMax-xMin);};
     auto yRatio=[&](double value){return (value-layout.yMinimum)/(layout.yMaximum-layout.yMinimum);};
-    double left=46.7777777778+tickWidth+(chart.lines?2.0:0),right=15,top=15,bottom=40.7222222222;
+    int categoryLines=1;for(const auto& name:chart.categories)categoryLines=qMax(categoryLines,Wrapped(name).size());
+    double left=46.7777777778+tickWidth+(chart.lines?2.0:0),right=15,top=15,bottom=40.7222222222+(categoryLines-1)*18.4;
     // One original tight_layout pass starts from Matplotlib's default axes.
     // Reserve the annotations' extents, including the two-line amount labels.
     double leftExtra=0,rightExtra=0,topExtra=0,bottomExtra=0;
@@ -126,7 +129,8 @@ bool HistoricalTaxProfitChart::Render(const HistoricalTaxProfitChartData& data,Q
         leftExtra=qMax(leftExtra,width/2-x);rightExtra=qMax(rightExtra,x+width/2-542.5);
         topExtra=qMax(topExtra,y+(chart.lines?30.4:34.4)-462);bottomExtra=qMax(bottomExtra,-y+(chart.lines?4:0));
     }
-    for(int i=0;i<count;++i){const double x=xRatio(i)*542.5,width=metrics.width(chart.categories[i]);
+    for(int i=0;i<count;++i){const double x=xRatio(i)*542.5;double width=0;
+        for(const auto& line:Wrapped(chart.categories[i]))width=qMax(width,metrics.width(line));
         leftExtra=qMax(leftExtra,width/2-x);rightExtra=qMax(rightExtra,x+width/2-542.5);}
     for(double tick:layout.ticks){const double y=yRatio(tick)*462;topExtra=qMax(topExtra,y+6-462);bottomExtra=qMax(bottomExtra,10-y);}
     left=qMax(left,15+leftExtra);right+=rightExtra;top+=topExtra;bottom=qMax(bottom,15+bottomExtra);
@@ -157,26 +161,68 @@ bool HistoricalTaxProfitChart::Render(const HistoricalTaxProfitChartData& data,Q
     painter.drawLine(plot.bottomLeft(),plot.topLeft());painter.drawLine(plot.bottomLeft(),plot.bottomRight());
     QVector<QRectF> categories;
     for(int i=0;i<count;++i){const double x=point(i,0).x();painter.drawLine(QPointF(x,plot.bottom()),QPointF(x,plot.bottom()+5));
-        const QPointF origin(x-metrics.width(chart.categories[i])/2,plot.bottom()+10+metrics.ascent());
-        painter.drawText(origin,chart.categories[i]);categories<<metrics.tightBoundingRect(chart.categories[i]).translated(origin);}
+        double baseline=plot.bottom()+10+metrics.ascent();QRectF box;
+        for(const auto& line:Wrapped(chart.categories[i])){const QPointF origin(x-metrics.width(line)/2,baseline);
+            painter.drawText(origin,line);box=box.united(metrics.tightBoundingRect(line).translated(origin));baseline+=18.4;}
+        categories<<box;}
     for(int i=0;i<layout.ticks.size();++i){const double y=point(0,layout.ticks[i]).y();painter.drawLine(QPointF(plot.left()-5,y),QPointF(plot.left(),y));
         painter.drawText(QPointF(plot.left()-10-metrics.width(layout.tickLabels[i]),y+(metrics.ascent()-metrics.descent())/2),layout.tickLabels[i]);}
     painter.save();painter.setFont(Font(chart.lines?12:10));const QFontMetricsF axisFont(painter.font());
     painter.translate(15-axisFont.tightBoundingRect(chart.yAxisTitle).top(),plot.center().y());painter.rotate(-90);
     painter.drawText(QPointF(-axisFont.width(chart.yAxisTitle)/2,0),chart.yAxisTitle);painter.restore();
     painter.setFont(Font(10));const QRectF fontBox=metrics.tightBoundingRect(QStringLiteral("lp"));const double descent=qMax(0.0,fontBox.bottom());
-    QVector<QRectF> bounds;
+    QVector<QRectF> bounds;QVector<QPointF> anchors;
     for(int j=0;j<chart.series.size();++j)for(int i=0;i<count;++i)
     {
         const auto& series=chart.series[j];QPointF anchor=point(i+(chart.lines?(j?1:-1)*data.labelOffsetX:(chart.series.size()==1?0:(j?.125:-.125))),
             series.values[i]+(chart.lines?chart.labelOffsetsData[j]:0));
         if(!chart.lines)anchor.rx()+=(j?1:-1)*chart.labelOffsetPoints*100/72;
-        painter.setPen(chart.lines?series.colors[i]:chart.dark?QColor("#d9d9d9"):QColor("#1B2940"));
         double baseline=anchor.y()-(chart.lines?0:descent);const QStringList lines=series.labels[i].split('\n');
         QRectF label;
-        for(int line=lines.size()-1;line>=0;--line){const QPointF origin(anchor.x()-metrics.width(lines[line])/2,baseline);painter.drawText(origin,lines[line]);
+        for(int line=lines.size()-1;line>=0;--line){const QPointF origin(anchor.x()-metrics.width(lines[line])/2,baseline);
             const QRectF box=metrics.tightBoundingRect(lines[line]);label=label.united(box.translated(origin));baseline-=qMax(-box.top(),-fontBox.top())*1.2+qMax(descent,box.bottom());}
-        bounds<<label;
+        bounds<<label;anchors<<anchor;
+    }
+    QVector<QRectF> placed;
+    for(int i=0;i<count;++i)for(int j=0;j<chart.series.size();++j)
+    {
+        const int index=j*count+i;const QRectF old=bounds[index];QRectF box=old;
+        if(box.width()>plot.width()-6){error=QStringLiteral("利润收益标签超出绘图区宽度");return false;}
+        box.moveLeft(qBound(plot.left()+3,box.left(),plot.right()-3-box.width()));
+        const double wanted=qBound(10.0,box.top(),plot.bottom()-3-box.height());
+        QVector<QRectF> obstacles=placed;
+        if(chart.lines)for(const auto& series:chart.series)
+        {
+            for(int subject=0;subject<count;++subject){const auto marker=point(subject,series.values[subject]);
+                obstacles<<QRectF(marker-QPointF(7,7),QSizeF(14,14));}
+            for(int segment=0;segment+1<count;++segment)
+            {
+                const auto a=point(segment,series.values[segment]),b=point(segment+1,series.values[segment+1]);
+                const double l=qMax(a.x(),box.left()-2),r=qMin(b.x(),box.right()+2);if(r<=l)continue;
+                const double y1=a.y()+(b.y()-a.y())*(l-a.x())/(b.x()-a.x()),y2=a.y()+(b.y()-a.y())*(r-a.x())/(b.x()-a.x());
+                obstacles<<QRectF(l,qMin(y1,y2)-3,r-l,std::abs(y2-y1)+6);
+            }
+        }
+        QVector<double> candidates{wanted};for(auto obstacle:obstacles)candidates<<obstacle.top()-4-box.height()<<obstacle.bottom()+4;
+        bool found=false;double best=0,distance=0;
+        for(double top:candidates)
+        {
+            if(top<10-1e-7||top+box.height()>plot.bottom()-3+1e-7)continue;
+            QRectF proposed=box;proposed.moveTop(top);bool clear=true;
+            for(auto obstacle:obstacles)if(proposed.adjusted(-2,-2,2,2).intersects(obstacle)){clear=false;break;}
+            const double delta=std::abs(top-wanted);
+            if(clear&&(!found||delta<distance||(delta==distance&&top<best))){found=true;best=top;distance=delta;}
+        }
+        if(!found){error=QStringLiteral("利润收益金额标签没有足够间距");return false;}box.moveTop(best);
+        anchors[index]+=box.topLeft()-old.topLeft();bounds[index]=box;placed<<box;
+    }
+    for(int j=0;j<chart.series.size();++j)for(int i=0;i<count;++i)
+    {
+        const auto& series=chart.series[j];const QPointF anchor=anchors[j*count+i];
+        painter.setPen(chart.lines?series.colors[i]:chart.dark?QColor("#d9d9d9"):QColor("#1B2940"));
+        double baseline=anchor.y()-(chart.lines?0:descent);const auto lines=series.labels[i].split('\n');
+        for(int line=lines.size()-1;line>=0;--line){painter.drawText(QPointF(anchor.x()-metrics.width(lines[line])/2,baseline),lines[line]);
+            const auto box=metrics.tightBoundingRect(lines[line]);baseline-=qMax(-box.top(),-fontBox.top())*1.2+qMax(descent,box.bottom());}
     }
     painter.end();int minX=image.width(),minY=image.height(),maxX=-1,maxY=-1;
     for(int y=0;y<image.height();++y){const QRgb* pixels=reinterpret_cast<const QRgb*>(image.constScanLine(y));for(int x=0;x<image.width();++x)if(qAlpha(pixels[x]))
