@@ -112,7 +112,8 @@ bool HistoricalPresentationCharts::BuildOverview(CWBB& report, HistoricalOvervie
     return true;
 }
 
-bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& chart, QByteArray& output, QString& error)
+bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& chart, QByteArray& output, QString& error,
+                                          PresentationChartLayout* layout)
 {
     error.clear();
     const int count = chart.categories.size();
@@ -166,12 +167,17 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
     for (double multiplier : {1.0,2.0,2.5,5.0,10.0})
         if (multiplier*power >= ideal) { step=multiplier*power; break; }
     QVector<double> ticks;
+    QStringList tickLabels;
     double tickWidth = 0;
+    int decimals=0;
+    while(decimals<12 && std::abs(step*std::pow(10.0,decimals)-std::round(step*std::pow(10.0,decimals)))>1e-8)
+        ++decimals;
     for (double value = std::ceil(lo/step)*step; value <= hi+step*1e-9 && ticks.size() < 64; value += step)
     {
         if (std::abs(value) < step*1e-9) value = 0;
         ticks << value;
-        tickWidth = qMax(tickWidth,metrics.width(QString::number(value,'g',6)));
+        tickLabels << QString::number(value,'f',decimals);
+        tickWidth = qMax(tickWidth,metrics.width(tickLabels.last()));
     }
     const double left = (chart.lines ? 48 : 45)+tickWidth;
     const double top = chart.lines ? 52 : 37;
@@ -211,19 +217,25 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
     painter.restore();
     painter.setPen(QPen(axes,0.8*100/72.0));
     painter.drawLine(plot.bottomLeft(),plot.topLeft()); painter.drawLine(plot.bottomLeft(),plot.bottomRight());
-    for (double value : ticks)
+    for (int index=0; index<ticks.size(); ++index)
     {
+        const double value=ticks[index];
         painter.drawLine(QPointF(plot.left()-5,y(value)),QPointF(plot.left(),y(value)));
-        painter.drawText(QRectF(25,y(value)-metrics.height()/2,plot.left()-34,metrics.height()),Qt::AlignRight|Qt::AlignVCenter,QString::number(value,'g',6));
+        painter.drawText(QRectF(25,y(value)-metrics.height()/2,plot.left()-34,metrics.height()),Qt::AlignRight|Qt::AlignVCenter,tickLabels[index]);
     }
     for (int i = 0; i < count; ++i)
     {
         painter.drawLine(QPointF(x(i),plot.bottom()),QPointF(x(i),plot.bottom()+5));
         painter.drawText(QRectF(x(i)-120,plot.bottom()+8,240,metrics.height()*1.4),Qt::AlignHCenter|Qt::AlignTop,chart.categories[i]);
     }
-    painter.save(); painter.translate(15,plot.center().y()); painter.rotate(-90);
+    painter.save();
     painter.setFont(Font(chart.lines ? 12 : 10));
-    painter.drawText(QRectF(-150,-12,300,24),Qt::AlignCenter,QStringLiteral("金额（万元）")); painter.restore();
+    const QString axisTitle=QStringLiteral("金额（万元）");
+    const QFontMetricsF titleMetrics(painter.font());
+    // Tight-layout leaves 15 nominal pixels before the ylabel's glyph bounds,
+    // not before an arbitrary rotated text rectangle. This also fixes PNG crop.
+    painter.translate(15-titleMetrics.tightBoundingRect(axisTitle).top(),plot.center().y()); painter.rotate(-90);
+    painter.drawText(QPointF(-titleMetrics.width(axisTitle)/2,0),axisTitle); painter.restore();
     if (!chart.title.isEmpty())
     { painter.setFont(Font(12)); painter.drawText(QRectF(plot.left(),8,plot.width(),25),Qt::AlignCenter,chart.title); }
     painter.setFont(Font(10));
@@ -236,23 +248,37 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
                 : x(i+(series ? 0.175 : -0.175)) + (series ? 1 : -1)*chart.labelOffsetPoints*100/72.0;
             const double vertical = y(data.values[i]+(chart.lines ? chart.labelOffsetsData[series] : 0));
             painter.setPen(chart.lines ? data.colors[i] : chart.dark ? QColor("#d9d9d9") : QColor("#1B2940"));
-            painter.drawText(QRectF(horizontal-250,vertical-metrics.height()*2.2,500,metrics.height()*2.2),Qt::AlignHCenter|Qt::AlignBottom,
-                             data.labels[i]);
+            // Matplotlib line labels use a baseline anchor, whereas bar
+            // annotations use a bottom anchor. Aligning both to a Qt rectangle
+            // bottom shifts the line's amount above its original data position.
+            const QStringList lines=data.labels[i].split('\n');
+            const QRectF fontBox=metrics.tightBoundingRect(QStringLiteral("lp"));
+            const double descent=qMax(0.0,fontBox.bottom());
+            double baseline=vertical-(chart.lines?0:descent);
+            for(int line=lines.size()-1;line>=0;--line)
+            {
+                const QRectF box=metrics.tightBoundingRect(lines[line]);
+                painter.drawText(QPointF(horizontal-metrics.width(lines[line])/2,baseline),lines[line]);
+                baseline-=qMax(-box.top(),-fontBox.top())*1.2+qMax(descent,box.bottom());
+            }
         }
     }
     if (chart.lines)
     {
-        const double width = qMax(metrics.width(chart.series[0].name),metrics.width(chart.series[1].name))+65;
-        QRectF legend(chart.size.width()*0.97-width-8,chart.size.height()*0.05+8,width,metrics.height()*2+14);
+        const double point=100.0/72.0;
+        const double width = qMax(metrics.width(chart.series[0].name),metrics.width(chart.series[1].name))+36*point;
+        const double lineHeight=qMax(metrics.tightBoundingRect(QStringLiteral("lp")).height(),
+                qMax(metrics.tightBoundingRect(chart.series[0].name).height(),metrics.tightBoundingRect(chart.series[1].name).height()));
+        QRectF legend(chart.size.width()*0.97-width-5*point,chart.size.height()*0.05+5*point,width,lineHeight*2+13*point);
         painter.setPen(QColor("#cccccc")); painter.setBrush(QColor(255,255,255,204)); painter.drawRoundedRect(legend,3,3);
         for (int series = 0; series < 2; ++series)
         {
-            const double center = legend.top()+7+metrics.height()*(series+0.5);
+            const double center = legend.top()+4*point+lineHeight/2+series*(lineHeight+5*point);
             painter.setPen(QPen(chart.series[series].colors[0],3.5*100/72.0));
-            painter.drawLine(QPointF(legend.left()+8,center),QPointF(legend.left()+35,center));
+            painter.drawLine(QPointF(legend.left()+4*point,center),QPointF(legend.left()+24*point,center));
             painter.setBrush(chart.series[series].colors[0]);
-            painter.drawEllipse(QPointF(legend.left()+21.5,center),4*100/72.0,4*100/72.0);
-            painter.setPen(Qt::black); painter.drawText(QRectF(legend.left()+43,center-metrics.height()/2,width-48,metrics.height()),Qt::AlignLeft|Qt::AlignVCenter,chart.series[series].name);
+            painter.drawEllipse(QPointF(legend.left()+14*point,center),4*point,4*point);
+            painter.setPen(Qt::black); painter.drawText(QRectF(legend.left()+32*point,center-metrics.height()/2,width-36*point,metrics.height()),Qt::AlignLeft|Qt::AlignVCenter,chart.series[series].name);
         }
     }
     painter.end();
@@ -271,6 +297,11 @@ bool HistoricalPresentationCharts::Render(const PresentationCartesianChart& char
     if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer,"PNG"))
     { error = QStringLiteral("无法编码原生图表 PNG"); return false; }
     output = png;
+    if(layout)
+    {
+        layout->plot=plot; layout->yMinimum=lo; layout->yMaximum=hi;
+        layout->ticks=ticks; layout->tickLabels=tickLabels;
+    }
     return true;
 }
 
