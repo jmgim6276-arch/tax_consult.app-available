@@ -27,6 +27,7 @@ bool HistoricalTaxAssetsChapter::BuildText(CWBB& report,ENUM_CWTJ_HY industry,EN
     }
     if(data.names.isEmpty()){for(int page=61;page<=74;++page)local.deletedSlides<<page;plan.deletedSlides+=local.deletedSlides;output=data;return true;}
     data.visible=true;
+    data.periods<<CWTJ_Base::GetZCFZB_SQName(report.zcfzb.strQCName)<<CWTJ_Base::GetZCFZB_SQName(report.zcfzb.strQMName);
     data.table<<QStringList{QStringLiteral("资产项目"),CWTJ_Base::GetZCFZB_SQName(report.zcfzb.strQCName)+QStringLiteral("余额(万元)"),
         CWTJ_Base::GetZCFZB_SQName(report.zcfzb.strQMName)+QStringLiteral("余额(万元)"),QStringLiteral("变动金额(万元)"),QStringLiteral("变动幅度")};
     SWTJ_ZB rules;
