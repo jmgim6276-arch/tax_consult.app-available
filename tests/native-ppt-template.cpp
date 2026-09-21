@@ -1,4 +1,5 @@
 #include "nativepresentationtemplate.h"
+#include "nativepresentationwriter.h"
 #include <QGuiApplication>
 #include <QBuffer>
 #include <QDir>
@@ -58,12 +59,27 @@ int main(int argc, char** argv)
             // A duplicate must never shift indices or delete a neighboring page.
             plan.deletedSlides = {2, 3, 3};
             const QString output = QDir(root).filePath(name + "-edited.pptx");
-            if (!NativePresentationTemplate::Write(source, output, plan, error))
+            if (!NativePresentationWriter::Write(output, templates, kind == "sw",
+                    static_cast<ENUM_Report_Theme>(etheme_ppt_commercial + QStringList{"commercial","dark","red","green","white"}.indexOf(theme)), plan, error))
             { QTextStream(stderr) << name << ": " << error << endl; return 5; }
             // Invalid operations must not replace an already-created report.
             QFile written(output); written.open(QIODevice::ReadOnly); const auto original = written.readAll(); written.close();
+            const ENUM_Report_Theme selected = static_cast<ENUM_Report_Theme>(etheme_ppt_commercial
+                    + QStringList{"commercial","dark","red","green","white"}.indexOf(theme));
+            if (NativePresentationWriter::Write(output,templates,kind == "sw",etheme_ppt_color,plan,error)
+                    || error.isEmpty()) return 30;
+            if (NativePresentationWriter::Write(output,templates,kind == "sw",etheme_lively,plan,error)
+                    || error.isEmpty()) return 31;
+            if (NativePresentationWriter::Write(output,templates + "/missing",kind == "sw",selected,plan,error)
+                    || error.isEmpty()) return 32;
+            written.open(QIODevice::ReadOnly); if (written.readAll() != original) return 33; written.close();
+            QFile resource(QDir(root).filePath("resources/" + name + ".pptx"));
+            QFile originalTemplate(source);
+            if (!resource.open(QIODevice::ReadOnly) || !originalTemplate.open(QIODevice::ReadOnly)
+                    || resource.readAll() != originalTemplate.readAll()) return 34;
+            resource.close(); originalTemplate.close();
             plan.replacements[0].values["missing-placeholder"].text = "must fail";
-            if (NativePresentationTemplate::Write(source, output, plan, error) || error.isEmpty()) return 6;
+            if (NativePresentationWriter::Write(output,templates,kind == "sw",selected,plan,error) || error.isEmpty()) return 6;
             written.open(QIODevice::ReadOnly); if (written.readAll() != original) return 7; written.close();
             plan.replacements[0].values.remove("missing-placeholder");
             // Exercise extension beyond the original fourteen-row appendix.

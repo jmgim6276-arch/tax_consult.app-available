@@ -276,7 +276,8 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Generate(
             static_cast<ENUM_Report_Theme>(financialTheme),
             static_cast<ENUM_Report_Theme>(taxTheme),
             m_impl->context.taxpayerType, m_impl->context.enterpriseSize, m_impl->context.region,
-            parameters.reportAppearance.financialPptTheme, parameters.reportAppearance.taxPptTheme))
+            parameters.reportAppearance.pptTheme.isEmpty() ? parameters.reportAppearance.financialPptTheme : parameters.reportAppearance.pptTheme,
+            parameters.reportAppearance.pptTheme.isEmpty() ? parameters.reportAppearance.taxPptTheme : parameters.reportAppearance.pptTheme))
     {
         return AnalysisGenerationResult(false, QString(), renderError);
     }
@@ -371,7 +372,8 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Export(
             directory, error, QString(), m_impl->reviewedContext.industry,
             static_cast<ENUM_Report_Theme>(financialTheme), static_cast<ENUM_Report_Theme>(taxTheme),
             m_impl->reviewedContext.taxpayerType, m_impl->reviewedContext.enterpriseSize, m_impl->reviewedContext.region,
-            request.appearance.financialPptTheme, request.appearance.taxPptTheme, selection))
+            request.appearance.pptTheme.isEmpty() ? request.appearance.financialPptTheme : request.appearance.pptTheme,
+            request.appearance.pptTheme.isEmpty() ? request.appearance.taxPptTheme : request.appearance.pptTheme, selection))
         return AnalysisGenerationResult(false, QString(), error);
     const QString name = selection.financial ? QStringLiteral("财务分析报告") : QStringLiteral("税务风险分析报告");
     return AnalysisGenerationResult(true, QDir(directory).filePath(name + QLatin1Char('.') + request.format));

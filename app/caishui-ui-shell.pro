@@ -64,6 +64,7 @@ contains(CONFIG, account_client) {
 
 contains(CONFIG, business_engine) {
     include(legacy-ppt.pri)
+    include(historicaltaxpresentation.pri)
     QT += printsupport
     DEFINES += CAISHUI_BUSINESS_ENGINE
     SOURCES += installverification.cpp

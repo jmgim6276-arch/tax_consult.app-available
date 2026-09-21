@@ -50,3 +50,5 @@ win32-g++ {
 RESOURCES += ../app/historical-report-resources.qrc
 
 SOURCES += ../app/historicalhtmlrenderer.cpp ../app/historicaltaxrenderer.cpp ../app/historicaltaxsource.cpp
+
+include(../app/historicaltaxpresentation.pri)
