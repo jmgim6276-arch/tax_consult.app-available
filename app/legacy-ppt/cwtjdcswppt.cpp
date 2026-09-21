@@ -71,6 +71,9 @@ bool CWTJ_DC_SW_ppt::GenerateReport(CWBB &cwbb, SWFX_RESULT& swfxresult, bool bH
 
     QString strLine;
     vector<QString> vecLastContent;
+    const QString riskFunctions=CWTJ_Base_ppt::RiskContinuationFunctions();
+    if(riskFunctions.isEmpty()){strError=QStringLiteral("税务风险续页资源缺失");return false;}
+    vecLastContent.push_back(riskFunctions);
     vecLastContent.push_back("from pptx import Presentation\n"
                              "import os\n"
                              "from pptx.oxml.ns import nsdecls\n"
@@ -198,7 +201,7 @@ bool CWTJ_DC_SW_ppt::GenerateReport(CWBB &cwbb, SWFX_RESULT& swfxresult, bool bH
         vecLastContent.push_back("");
     }
 
-    vecLastContent.push_back("    prs.save(output_ppt)");
+    vecLastContent.push_back("    save_tax_presentation(prs, output_ppt)");
     vecLastContent.push_back("if __name__ == \"__main__\":");
     vecLastContent.push_back("    generate_webpage()");
 

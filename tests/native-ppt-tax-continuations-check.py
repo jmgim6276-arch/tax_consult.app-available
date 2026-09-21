@@ -1,6 +1,6 @@
 """Compare each continuation to actual original FXCL on its complete chunk.
 
-Unmodified FXCL on the entire input is also executed to characterize its loss.
+Whole-input legacy pagination is checked by legacy-ppt-tax-continuations.py.
 """
 from io import BytesIO
 import json
@@ -23,14 +23,9 @@ def execute(lines,prs):
 def selected(lines):
     scope=execute(lines,SimpleNamespace(slides=[SimpleNamespace(index=i,shapes=[]) for i in range(107)]))
     return next(v.index for k,v in scope.items() if k.startswith('slide'))
-cache={};files=0;losses=0
+cache={};files=0
 for manifest in sorted(root.glob('case-*.json')):
     data=json.loads(manifest.read_text(encoding='utf-8'))
-    if 'originalWhole' in data:
-        old=execute(data['originalWhole'],SimpleNamespace(slides=[SimpleNamespace(index=i,shapes=[]) for i in range(107)]))['risk_map']
-        old_text=[v if isinstance(v,str) else v['text'] for v in old.values()]
-        assert data['risks'][4] not in old_text,manifest
-        losses+=1
     for theme in ('commercial','dark','red','green','white'):
         name=manifest.stem+'-'+theme
         template_bytes=(templates/('sw_'+theme+'.pptx')).read_bytes()
@@ -74,5 +69,5 @@ for manifest in sorted(root.glob('case-*.json')):
                     assert resolved in names,(name,part,'missing target',resolved)
         files+=1
     print('PASS continuation case:',manifest.stem,flush=True)
-assert files==125 and losses==24,(files,losses)
-print('PASS 125 continuation decks: no lost/duplicate risks, original chunk styles, order, media relationships; 24 original truncations reproduced')
+assert files==125,files
+print('PASS 125 continuation decks: no lost/duplicate risks, original chunk styles, order, media relationships')
