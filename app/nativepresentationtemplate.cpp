@@ -200,7 +200,20 @@ public:
         for (const auto& shape : Children(Child(Child(doc->documentElement(), "cSld"), "spTree"), "sp"))
         {
             // Original ReplaceText only sees text frames on top-level shapes.
-            for (const auto& paragraph : Children(Child(shape, "txBody"), "p"))
+            // python-pptx materializes this empty body when text_frame is read
+            // from an auto-shape that has no text body in the source template.
+            QDomElement body = Child(shape, "txBody");
+            if (body.isNull())
+            {
+                body = doc->createElement("p:txBody");
+                QDomElement editableShape = shape;
+                const QDomElement extensions = Child(shape, "extLst");
+                if (extensions.isNull()) editableShape.appendChild(body);
+                else editableShape.insertBefore(body, extensions);
+                Add(*doc, body, "a:bodyPr");
+                Add(*doc, body, "a:p");
+            }
+            for (const auto& paragraph : Children(body, "p"))
                 for (const auto& run : Children(paragraph, "r"))
                 {
                     QDomElement text = Child(run, "t");
