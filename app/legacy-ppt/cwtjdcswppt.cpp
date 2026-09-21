@@ -2584,10 +2584,6 @@ bool CWTJ_DC_SW_ppt::GenZCPng(CWBB &cwbb, vector<QStringList>& vecTContent,
 
     QString strColor1, strColor2, strColor3, strColor4;
     CWTJ_Base::GetRandom4ColorStr(strColor1, strColor2, strColor3, strColor4, etheme==etheme_ppt_dark);
-    vector<QString> vecAllChart;
-    vecAllChart.push_back(strLabel);
-    vecAllChart.push_back(strQCData);
-    vecAllChart.push_back(strQMData);
 
     static int s_intTX_zc = CWTJ_Base::GetRandomInt(1);
     ++s_intTX_zc;
@@ -2599,7 +2595,24 @@ bool CWTJ_DC_SW_ppt::GenZCPng(CWBB &cwbb, vector<QStringList>& vecTContent,
         strTextColor = "#d9d9d9";
     else
         strTextColor = "#1B2940";
-    double dDif = GetMaxMinDif(vecShowData);
+    bool bWide = false;
+    for (size_t row=1; row<vecTContent.size(); ++row)
+        for (int column=1; column<5; ++column) if (vecTContent[row][column].size()>8) bWide=true;
+    for (int offset=0; offset<int(vecTContent.size())-1; offset+=5)
+    {
+    const int count=qMin(5,int(vecTContent.size())-1-offset);
+    vector<QString> vecAllChart;
+    strLabel="    zcfx_categories = [";strQCData="    zcfx_qcdata = [";strQMData="    zcfx_qmdata = [";
+    vector<double> groupValues;
+    for (int i=offset; i<offset+count; ++i)
+    {
+        strLabel += "\""+vecTContent[i+1][0]+"\", ";
+        strQCData += CWTJ_Base::GetStrDouble(vecShowData[i*2]/(bYuan?10000.0:1.0))+", ";
+        strQMData += CWTJ_Base::GetStrDouble(vecShowData[i*2+1]/(bYuan?10000.0:1.0))+", ";
+        groupValues.push_back(vecShowData[i*2]);groupValues.push_back(vecShowData[i*2+1]);
+    }
+    vecAllChart.push_back(strLabel+"]");vecAllChart.push_back(strQCData+"]");vecAllChart.push_back(strQMData+"]");
+    double dDif = GetMaxMinDif(groupValues);
     QString strLineVSepQC, strLineVSepQM;
     strLineVSepQC.sprintf("%.2f", (bYuan?dDif/10000.0f:dDif)/30.0f);
     strLineVSepQM.sprintf("%.2f", (bYuan?dDif/10000.0f:dDif)/15.0f);
@@ -2644,11 +2657,11 @@ bool CWTJ_DC_SW_ppt::GenZCPng(CWBB &cwbb, vector<QStringList>& vecTContent,
                               "    ax.plot(x, zcfx_qcdata, color=\"" + strColor1 + "\", linewidth=3.5, marker='o', markersize=8)\n"
                               "    ax.plot(x, zcfx_qmdata, color=\"" + strColor2 + "\", linewidth=3.5, marker='o', markersize=8)\n"
                               "    for i, v in enumerate(zcfx_qcdata):\n"
-                              "        ax.text(i-" + (QString)((vecTContent.size()>4)?"0.2":"0.05") + ", v + " + strLineVSepQC + ", f'"
+                              "        ax.text(i-" + (QString)((count>3)?"0.2":"0.05") + ", v + " + strLineVSepQC + ", f'"
                               + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQCName) + "\\n{v}万', "
                               "ha='center', fontsize=10, color=\"" + strColor1 + "\")\n"
                               "    for i, v in enumerate(zcfx_qmdata):\n"
-                              "        ax.text(i+" + (QString)((vecTContent.size()>4)?"0.2":"0.05") + ", v - " + strLineVSepQM + ", f'"
+                              "        ax.text(i+" + (QString)((count>3)?"0.2":"0.05") + ", v - " + strLineVSepQM + ", f'"
                               + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQMName) + "\\n{v}万', "
                               "ha='center', fontsize=10, color=\"" + strColor2 + "\")\n"
                               "    ax.set_title('', pad=0, fontsize=14)\n"
@@ -2685,7 +2698,64 @@ bool CWTJ_DC_SW_ppt::GenZCPng(CWBB &cwbb, vector<QStringList>& vecTContent,
                               "                text.set_verticalalignment('bottom')");
     vecAllChart.push_back("    plt.tight_layout()");
 
-    return CWTJ_Base_ppt::GenMatlibPngPython(vecAllChart, strError, "zc.png");
+    vecAllChart.push_back("    fig.canvas.draw()\n"
+                          "    renderer = fig.canvas.get_renderer()\n"
+                          "    n = len(zcfx_categories)\n"
+                          "    placed = {}\n"
+                          "    for i in range(n):\n"
+                          "        for period in range(2):\n"
+                          "            label = ax.texts[period*n+i]\n"
+                          "            box = label.get_window_extent(renderer)\n"
+                          "            left = ax.transData.transform((i-.5, 0))[0] if i else ax.bbox.x0\n"
+                          "            right = ax.transData.transform((i+.5, 0))[0] if i+1<n else ax.bbox.x1\n"
+                          "            if box.width > right-left-6:\n"
+                          "                raise ValueError('asset amount label exceeds group column')\n"
+                          "            x0 = ax.transData.transform((0, 0))[0]-box.width/2 if n==1 else box.x0\n"
+                          "            x0 = max(left+3, min(x0, right-3-box.width))\n"
+                          "            wanted = max(ax.bbox.y0+3, min(box.y0, fig.bbox.y1-10-box.height))\n"
+                          "            obstacles = [placed[i]] if period else []\n"
+                          "            if ax.lines:\n"
+                          "                from matplotlib.transforms import Bbox\n"
+                          "                for line in ax.lines[:2]:\n"
+                          "                    px, py = ax.transData.transform((i, line.get_ydata()[i]))\n"
+                          "                    obstacles.append(Bbox.from_bounds(px-7, py-7, 14, 14))\n"
+                          "                    for segment in range(n-1):\n"
+                          "                        ax0, ay0 = ax.transData.transform((segment, line.get_ydata()[segment]))\n"
+                          "                        bx0, by0 = ax.transData.transform((segment+1, line.get_ydata()[segment+1]))\n"
+                          "                        left_x, right_x = max(ax0, x0-2), min(bx0, x0+box.width+2)\n"
+                          "                        if right_x <= left_x:\n"
+                          "                            continue\n"
+                          "                        y1 = ay0+(by0-ay0)*(left_x-ax0)/(bx0-ax0)\n"
+                          "                        y2 = ay0+(by0-ay0)*(right_x-ax0)/(bx0-ax0)\n"
+                          "                        obstacles.append(Bbox.from_bounds(left_x, min(y1,y2)-3, right_x-left_x, abs(y2-y1)+6))\n"
+                          "            candidates = [wanted]\n"
+                          "            for obstacle in obstacles:\n"
+                          "                candidates.extend((obstacle.y1+4, obstacle.y0-4-box.height))\n"
+                          "            valid = []\n"
+                          "            for bottom in candidates:\n"
+                          "                if bottom < ax.bbox.y0+3-1e-7 or bottom+box.height > fig.bbox.y1-10+1e-7:\n"
+                          "                    continue\n"
+                          "                if any(x0 < obstacle.x1+2 and x0+box.width > obstacle.x0-2 and bottom < obstacle.y1+2 and bottom+box.height > obstacle.y0-2 for obstacle in obstacles):\n"
+                          "                    continue\n"
+                          "                valid.append(bottom)\n"
+                          "            if not valid:\n"
+                          "                raise ValueError('asset amount labels have insufficient spacing')\n"
+                          "            y0 = min(valid, key=lambda value: (abs(value-wanted), -value))\n"
+                          "            dx, dy = x0-box.x0, y0-box.y0\n"
+                          "            if ax.lines:\n"
+                          "                label.set_transform(label.get_transform()+ScaledTranslation(dx/fig.dpi, dy/fig.dpi, fig.dpi_scale_trans))\n"
+                          "            else:\n"
+                          "                x, y = label.get_position()\n"
+                          "                label.set_position((x+dx*72/fig.dpi, y+dy*72/fig.dpi))\n"
+                          "            placed[period*n+i] = box.translated(dx, dy)\n");
+    for (QString& line:vecAllChart)
+    {
+        if (bWide) line.replace("figsize=(7, 6)","figsize=(12, 6)");
+        line.replace("ax.set_xticklabels(zcfx_categories)","ax.set_xticklabels(['\\n'.join(name[i:i+8] for i in range(0,len(name),8)) for name in zcfx_categories])");
+    }
+    if (!CWTJ_Base_ppt::GenMatlibPngPython(vecAllChart, strError, offset?QString("zc-%1.png").arg(offset/5+1):QString("zc.png"))) return false;
+    }
+    return true;
 }
 
 void CWTJ_DC_SW_ppt::GetZC_Data(QString strName, bool bYuan, double dqc, double dqm, vector<double>& vecShowData,
@@ -2792,7 +2862,8 @@ bool CWTJ_DC_SW_ppt::GenZC(CWBB &cwbb, vector<QStringList> &vecTContent,
     vecAllLine.push_back(strLine);
     vecAllLine.push_back("    replace_table_cell_text(prs, 61, 0, 0, 2, table_cell_zczb2, defaultcolor_zczb)");
 
-    vecAllLine.push_back("    queue_tax_asset_pages(prs, zc_table_zb_data, insert_table_data)");
+    vecAllLine.push_back("    zc_chart_paths = [zc_png_path] + [os.path.join(os.path.dirname(zc_png_path), 'zc-%d.png' % (i+1)) for i in range(1, (len(zc_table_zb_data)+4)//5)]");
+    vecAllLine.push_back("    queue_tax_asset_pages(prs, zc_table_zb_data, insert_table_data, zc_chart_paths if os.path.exists(zc_png_path) else None)");
 
     // 1）存货的税务风险
     double dch_qm = cwbb.zcfzb.GetValue("存货", false);

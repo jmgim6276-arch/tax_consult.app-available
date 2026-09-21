@@ -12,7 +12,7 @@ controls=0
 def overlap(a,b):
     x,y,w,h=a; u,v,s,t=b
     return min(x+w,u+s)>max(x,u) and min(y+h,v+t)>max(y,v)
-for case in sorted(root.glob('case-*')):
+for case in sorted(root.glob('case-*-group*')):
     model=json.loads((case/'model.json').read_text(encoding='utf8')); records=[]
     def inspect(figure=None):
         if plt.get_fignums() and plt.gcf().axes:
@@ -45,7 +45,7 @@ for case in sorted(root.glob('case-*')):
             controls+=1
 (root/'collisions.json').write_text(json.dumps(bad),encoding='utf8')
 print('cases=',count,'overlapping_zero_label_pairs=',len(bad),flush=True)
-assert count==180 and not bad, bad[:8]
+assert count==300 and not bad, bad[:8]
 if baseline:
-    assert controls==60,controls
-    print('PASS 180 unchanged series and 60 unchanged original/native control bounds')
+    assert controls==100,controls
+    print('PASS 300 unchanged series and 100 unchanged original/native control bounds')

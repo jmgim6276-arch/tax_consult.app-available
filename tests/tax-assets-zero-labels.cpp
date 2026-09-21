@@ -30,16 +30,22 @@ int main(int argc,char** argv)
             if(program.contains("ax.plot(")==lines)break;if(attempt==1)return 4;}
         QStringList palette;QRegularExpression expression(program.contains("ax.plot(")?"ax\\.plot\\([^\\n]+color=\"([^\"]+)\"":"color_[sb]q = \"([^\"]+)\"");
         auto matches=expression.globalMatch(program);while(matches.hasNext())palette<<matches.next().captured(1);if(palette.size()!=2)return 5;
-        HistoricalTaxAssetsData subjects;PresentationTemplatePlan text;HistoricalTaxAssetsChartData chart;QByteArray png;QVector<QRectF> bounds;
+        HistoricalTaxAssetsData subjects;PresentationTemplatePlan text;QVector<HistoricalTaxAssetsChartData> groups;
         if(!HistoricalTaxAssetsChapter::BuildText(report,ehy_QT,eqylx_ybnsr,eqysx_ybqy,subjects,text,error)||
-           !HistoricalTaxAssetsChart::Build(subjects,true,appearance,lines?HistoricalTaxAssetsChart::Lines:HistoricalTaxAssetsChart::Bars,palette,chart,error)||
-           !HistoricalTaxAssetsChart::Render(chart,png,error,nullptr,&bounds))return 6;
+           !HistoricalTaxAssetsChart::BuildPages(subjects,true,appearance,lines?HistoricalTaxAssetsChart::Lines:HistoricalTaxAssetsChart::Bars,palette,groups,error))return 6;
+        for(int group=0;group<groups.size();++group)
+        {
+        const auto& chart=groups[group];const int count=chart.chart.categories.size();QByteArray png;QVector<QRectF> bounds;
+        if(!HistoricalTaxAssetsChart::Render(chart,png,error,nullptr,&bounds))return 6;
+        const QString output=path+QString("-group%1").arg(group);QDir().mkpath(output);
+        const QString groupScript=QFileInfo(script).dir().absoluteFilePath(QString("chart-%1.py").arg(group+1));
         if(bounds.size()!=2*count)return 7;QJsonArray boxes,series;for(auto box:bounds)boxes.append(QJsonArray{box.x(),box.y(),box.width(),box.height()});
         for(int i=0;i<count;++i)if(chart.chart.series[0].values[i]==0&&chart.chart.series[1].values[i]==0&&bounds[i].intersects(bounds[count+i]))++collisions;
         for(const auto& item:chart.chart.series){QJsonArray values;for(double value:item.values)values<<value;
             series.append(QJsonObject{{"values",values},{"labels",QJsonArray::fromStringList(item.labels)}});}
-        if(!Save(path+"/native.png",png)||!Save(path+"/model.json",QJsonDocument(QJsonObject{{"script",script},{"line",chart.chart.lines},{"series",series},{"bounds",boxes}}).toJson()))return 8;
+        if(!Save(output+"/native.png",png)||!Save(output+"/model.json",QJsonDocument(QJsonObject{{"script",groupScript},{"line",chart.chart.lines},{"series",series},{"bounds",boxes}}).toJson()))return 8;
         ++cases;
+        }
     }
     QTextStream(stdout)<<"cases="<<cases<<" overlapping_zero_label_pairs="<<collisions<<endl;return collisions?9:0;
 }
