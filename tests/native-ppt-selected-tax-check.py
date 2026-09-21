@@ -20,7 +20,7 @@ for theme in ('commercial', 'dark', 'red', 'green', 'white'):
                 assert candidate.read(part) == source.read(part), (theme, part)
         statements = []
         for part in ('ppt/slides/slide105.xml', 'ppt/slides/slide106.xml'):
-            # Templates may split a title into differently styled runs; compare paragraphs. 
+            # Templates may split a title into differently styled runs; compare paragraphs.
             texts = [''.join(t.text or '' for t in paragraph.findall('.//a:t', ns))
                      for paragraph in ET.fromstring(candidate.read(part)).findall('.//a:p', ns)]
             statements.append(texts)
