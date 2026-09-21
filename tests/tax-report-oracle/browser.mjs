@@ -38,6 +38,13 @@ async function inspect(name){
  const data=await page.evaluate(()=>({
   title:document.title,text:document.body.innerText.replace(/\s+/g,' ').trim(),
   tables:[...document.querySelectorAll('table')].map(t=>t.outerHTML),
+  headings:[...document.querySelectorAll('h1,h2,h3')].map(e=>[e.tagName,e.textContent.trim()]),
+  sections:document.querySelectorAll('.section').length,
+  tableHeaders:[...document.querySelectorAll('table')].map(t=>[...t.querySelectorAll('th')].map(e=>e.textContent.trim())),
+  styles:[...document.querySelectorAll('style')].map(e=>e.textContent),
+  appearance:[...document.querySelectorAll('body,.section,th,#overallScore')].map(e=>{
+   const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,font:s.fontFamily,size:s.fontSize};
+  }),
   inlineScripts:[...document.scripts].filter(s=>!s.src&&!s.textContent.includes('window.historicalReportCharts=')).map(s=>s.textContent),
   chartjs:window.__chartInputs,
   echarts:window.historicalReportCharts.map(c=>({width:c.getWidth(),height:c.getHeight(),series:c.getOption().series.map(s=>s.type)})),

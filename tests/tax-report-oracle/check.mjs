@@ -7,10 +7,13 @@ import crypto from 'node:crypto';
 
 const compiler=path.resolve(process.argv[2]||'build/chart-compiler/release/historical-chart-compiler.exe');
 const root=path.resolve(process.argv[3]||path.join(import.meta.dirname,'fixtures'));
-const full=Boolean(process.argv[3]);
+const mode=process.argv[4]||'default';
+if(!['default','focused','retained'].includes(mode))throw Error('Unknown check mode');
+const focused=mode==='focused';
+const full=Boolean(process.argv[3])&&mode!=='retained';
 const manifest=full?null:JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
 const files=fs.readdirSync(root).filter(name=>name.endsWith('.spec')).sort();
-const expected=full?240:manifest.cases.length;
+const expected=full?(focused?96:240):manifest.cases.length;
 if(files.length!==expected||expected===0)throw Error('Unexpected tax oracle case count');
 const repo=path.resolve(import.meta.dirname,'../..'),schema=path.join(repo,'app/historical-chart-schema.json');
 const output=path.join(repo,'build/tax-chart-contract-'+Date.now());fs.mkdirSync(output,{recursive:true});
@@ -45,10 +48,10 @@ for(const file of files){
  scores.set(name,meta.score);
 }
 for(const type of ['bar','bar3D','line','pie'])if(!types.has(type))throw Error('Missing tax chart coverage: '+type);
-if(full)for(let sample=0;sample<5;++sample)for(let seed=0;seed<8;++seed){
+if(full)for(let sample=0;sample<(focused?4:5);++sample)for(let seed=0;seed<(focused?4:8);++seed){
  const group=Array.from({length:6},(_,theme)=>scores.get(`case-${sample}-${seed}-${theme}`));
  if(group.some(score=>!Number.isFinite(score))||new Set(group).size!==1)throw Error('Theme score mismatch: '+sample+'/'+seed);
- if(sample===4&&group[0]!==scores.get(`case-0-${seed}-0`))throw Error('Yuan/wan-yuan scoring mismatch: '+seed);
+ if(!focused&&sample===4&&group[0]!==scores.get(`case-0-${seed}-0`))throw Error('Yuan/wan-yuan scoring mismatch: '+seed);
 }
 const summary={cases:files.length,charts,types:[...types].sort(),differences:differences.length,fullMatrix:full};
 fs.writeFileSync(path.join(output,'result.json'),JSON.stringify({...summary,examples:differences.slice(0,50)},null,2));

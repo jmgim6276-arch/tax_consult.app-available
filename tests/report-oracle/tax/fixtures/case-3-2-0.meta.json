@@ -1,0 +1,15 @@
+{
+    "enums": [
+        18,
+        54,
+        55,
+        56,
+        57
+    ],
+    "publicRenderer": true,
+    "risk": true,
+    "sample": 3,
+    "score": 83,
+    "seed": 2,
+    "theme": 0
+}

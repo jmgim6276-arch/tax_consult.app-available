@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * {{margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif;}}
+        body {{background: #f5f7fa; line-height: 1.6;}}
+        .container {{max-width: 1440px; margin: 0 auto; padding: 2rem;}}
+        .header {{text-align: center; background: #ffffff; padding: 2.5rem; border-radius: 1.25rem; margin-bottom: 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.06); transition: transform 0.3s ease;}}
+        .header:hover {{transform: translateY(-8px);}}
+        .logo {{font-size: 2.25rem; color: #2563eb; font-weight: 600; margin-bottom: 0.75rem; letter-spacing: -0.5px;}}
+        .report-title {{font-size: 1.5rem; color: #1d2939; font-weight: 500;}}
+        .section {{display:flex; flex-direction:column; background:#ffffff; padding:2.5rem; border-radius:1rem; margin-bottom:1rem; box-shadow:0 2px 8px rgba(0,0,0,0.04); gap:0.3rem; transition:transform 0.3s ease;}}
+        .section:hover {{transform: translateY(-8px);}}
+        .chart-container {{height: 400px; margin: 15px auto; width: 100%; max-width: 1200px; border-radius: 0.75rem; overflow: hidden; box-shadow: 0 6px 18px rgba(37,99,235,0.12); transition: transform 0.3s ease;}}
+        .chart-container:hover {{transform: translateY(-8px);}}
+        .table-container {{overflow-x: auto; margin-bottom: 1.5rem; border-radius: 0.75rem; background: #fff;}}
+        table {{width: 100%; border-collapse: collapse; min-width: 600px;}}
+        th, td {{padding: 1rem; text-align: left; border-bottom: 1px solid #e5e7eb;}}
+        td {{color: #5d5d5d;}}
+        th {{background: #f3f4f6; color: #2563eb; font-weight: 500; position: sticky; top: 0;}}
+        .data-metric {{display: flex; width: 100%; max-width: 1000px; justify-content: center; margin: 30px auto; padding: 0; gap: 15px;}}
+        .data-card {{text-align: center; padding: 15px; background: #f8f0fc; color:#0b2643; border-radius: 8px; flex: 1; box-shadow: 0 3px 6px rgba(0,0,0,0.1); box-sizing: border-box; transition: all 0.3s ease;}}
+        .data-card span {{font-size: 2.0em; font-weight: bold; display: block; margin-bottom: 5px;}}
+        .data-card small {{font-size: 0.8em;}}
+        .data-card:hover {{transform: translateY(-4px); box-shadow: 0 10px 20px rgba(37,99,235,0.18);}}
+        .highlight-green {{color: #28a745;}}
+        .highlight-red {{color: #dc3545;}}
+        .sub-title {{font-size: 1.125rem; margin-bottom: 0.5rem; color: #6b7280; font-weight: 400;}}
+        .highlight {{color: #dc2626; font-weight: 500; font-size: 1.25rem;}}
+        .blue-rounded-box {{background-color: #e7f5ff; border-radius: 0.5rem; padding: 1rem;}}
+        .list-disc {{list-style-type: disc;}}
+        .list-inside {{list-style-position: inside;}}
+        .space-y-1 > :not([hidden]) ~ :not([hidden]) {{--tw-space-y-reverse: 0; margin-top: calc(0.25rem * calc(1 - var(--tw-space-y-reverse))); margin-bottom: calc(0.25rem * var(--tw-space-y-reverse));}}
+        .text-gray-700 {{color: #4b5563;}}
+        .list-disc li {{text-indent: 0.2rem;}}
+        .cy {{width: 1000px; max-width: 100%; background-color: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin: 0 auto;}}
+        .good {{border-left: 4px solid #4CAF50;}}
+        .risk {{border-left: 4px solid #f44336;}}
+        .suggestion {{border-left: 4px solid #2196F3;}}
+        .cy ul {{list-style-type: none; padding-left: 0;}}
+        .cy li {{padding: 8px 0; border-bottom: 1px solid #eee;}}
+        .cy li:last-child {{border-bottom: none;}}
+        .cy-h-container {{display: flex; gap: 20px; margin: 0 auto; width: 1100px; max-width: 100%;}}
+        .cy-h-container section {{width: calc(100% - 0px); box-sizing: border-box; background-color: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border: 1px solid #e5e7eb;}}
+        .risk-safe {{background-color: #edffed; border-left: 4px solid #6bcc69; border-radius: 8px; padding: 1.5rem; margin-top: 0.1rem; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);transition: transform 0.6s ease, box-shadow 0.6s ease;}}
+        .risk-safe:hover {{transform: translateY(-5px);box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);}}
+        .risk-safe h2 {{font-size: 1.1rem; color: #333; margin-bottom: 0.75rem;}}
+        .risk-safe p {{color: #666; line-height: 1.4; font-size: 0.9rem;}}
+        .risk-alert {{background-color: #fffbe6; border-left: 4px solid #ffbc52; border-radius: 8px; padding: 1.5rem; margin-top: 0.1rem; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);transition: transform 0.6s ease, box-shadow 0.6s ease;}}
+        .risk-alert:hover {{transform: translateY(-5px);box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);}}
+        .risk-alert h2 {{font-size: 1.1rem; color: #333; margin-bottom: 0.75rem;}}
+        .risk-alert p {{color: #666; line-height: 1.4; font-size: 0.9rem;}}
+        .risk-danger {{background-color: #fdebea; border-left: 4px solid #e53c2f; border-radius: 8px; padding: 1.5rem; margin-top: 0.1rem; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);transition: transform 0.6s ease, box-shadow 0.6s ease;}}
+        .risk-danger:hover {{transform: translateY(-5px);box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);}}
+        .risk-danger h2 {{font-size: 1.1rem; color: #333; margin-bottom: 0.75rem;}}
+        .risk-danger p {{color: #666; line-height: 1.4; font-size: 0.9rem;}}
+        .gradient-underline {{position: relative; display: inline-block;}}
+        .gradient-underline::after {{content: ''; position: absolute; left: 0; bottom: 4px; width: 100%; height: 1px; background: linear-gradient(to right, #2c9bfc, #c229b9);}}
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script>
+        tailwind.config = {{
+            theme: {{
+                extend: {{
+                    colors: {{
+                        primary: '#3B82F6',
+                        secondary: '#6366F1',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        info: '#06B6D4',
+                        dark: '#1F2937',
+                        light: '#e2effb',
+                        neutral: '#86909C',
+                        normal: '#64748b',
+                        tt1: '#316BF3',
+                        tt2: '#2EA3BF',
+                        tt3: '#95b20b',
+                        tt4: '#EF4444',
+                        tt5: '#800080',
+                        tt6: '#ea50f0',
+                        tt7: '#0C4C8A',
+                        tt8: '#F59E0B',
+                        tt9: '#0bc325',
+                        tt10: '#4b2ff2',
+                        tt11: '#8f40f2',
+                        tt12: '#036d64',
+                        tt13: '#9a5f0a',
+                        tt14: '#a22200',
+                        tt15: '#2196f3',
+                    }},
+                    fontFamily: {{
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }},
+                }}
+            }}
+        }}
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {{
+            .card-bor1 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(49, 107, 243, 0.3);}}
+            .card-bor2 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(46, 163, 191, 0.3);}}
+            .card-bor3 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(149, 178, 11, 0.3);}}
+            .card-bor4 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(239, 68, 68, 0.3);}}
+            .card-bor5 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(128, 0, 128, 0.3);}}
+            .card-bor6 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(234, 80, 240, 0.3);}}
+            .card-bor7 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(12, 76, 138, 0.3);}}
+            .card-bor8 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(245, 158, 11, 0.3);}}
+            .card-bor9 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(11, 195, 37, 0.3);}}
+            .card-bor10 {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.00), 0 0 0 1px rgba(75, 47, 242, 0.3);}}
+            .progress-bar {{height: 8px; border-radius: 4px; background-color: #E5E6EB; overflow: hidden;}}
+            .progress-value {{height: 100%; border-radius: 4px; transition: width 1s ease-in-out;}}
+            .score-green {{filter: drop-shadow(0 0 8px rgba(22, 93, 255, 0.3));}}
+            .score-yellow {{filter: drop-shadow(0 0 8px rgba(229, 92, 9, 0.3));}}
+            .score-red {{filter: drop-shadow(0 0 8px rgba(126, 45, 143, 0.3));}}
+            .card-header-1 {{background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-2 {{background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-3 {{background: linear-gradient(135deg, #EC4899 0%, #F472B6 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-4 {{background: linear-gradient(135deg, #10B981 0%, #34D399 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-5 {{background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-6 {{background: linear-gradient(135deg, #EF4444 0%, #F87171 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-7 {{background: linear-gradient(135deg, #06B6D4 0%, #22D3EE 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-8 {{background: linear-gradient(135deg, #84CC16 0%, #A3E635 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-9 {{background: linear-gradient(135deg, #D946EF 0%, #F0ABFC 100%); padding: 0.8rem 1.3rem;}}
+            .card-header-10 {{background: linear-gradient(135deg, #6366F1 0%, #818CF8 100%); padding: 0.8rem 1.3rem;}}
+            .content-auto {{content-visibility: auto;}}
+            .gradient-bg {{background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);}}
+            .stat-item {{transition: all 0.3s ease; position: relative; overflow: hidden;}}
+            .stat-item::after {{content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 5px; transition: width 0.3s ease;}}
+            .stat-item:hover::after {{width: 100%;}}
+            .stat-1::after {{ background-color: #316BF3; }}
+            .stat-2::after {{ background-color: #2EA3BF; }}
+            .stat-3::after {{ background-color: #95b20b; }}
+            .stat-4::after {{ background-color: #EF4444; }}
+            .stat-5::after {{ background-color: #800080; }}
+            .stat-6::after {{ background-color: #ea50f0; }}
+            .stat-7::after {{ background-color: #0C4C8A; }}
+            .stat-8::after {{ background-color: #F59E0B; }}
+            .stat-9::after {{ background-color: #0bc325; }}
+            .stat-10::after {{ background-color: #4b2ff2; }}
+            .stat-11::after {{ background-color: #8f40f2; }}
+            .stat-12::after {{ background-color: #036d64; }}
+            .stat-13::after {{ background-color: #9a5f0a; }}
+            .stat-14::after {{ background-color: #a22200; }}
+            .stat-15::after {{ background-color: #2196f3; }}
+            .divider-vertical {{position: relative;}}
+            .divider-vertical::before {{content: ''; position: absolute; top: 10%; bottom: 10%; left: 0; width: 1px; opacity: 0.3;}}
+            .divider-warning::before {{ background-color: #f59e0b; }}
+            .divider-primary::before {{ background-color: #1e40af; }}
+            .divider-accent::before {{ background-color: #60a5fa; }}
+            .divider-danger::before {{ background-color: #ef4444; }}
+            .divider-secondary::before {{ background-color: #3b82f6; }}
+            .divider-1::before {{ background-color: #316BF3; }}
+            .divider-2::before {{ background-color: #2EA3BF; }}
+            .divider-3::before {{ background-color: #95b20b; }}
+            .divider-4::before {{ background-color: #EF4444; }}
+            .divider-5::before {{ background-color: #800080; }}
+            .divider-6::before {{ background-color: #ea50f0; }}
+            .divider-7::before {{ background-color: #0C4C8A; }}
+            .divider-8::before {{ background-color: #F59E0B; }}
+            .divider-9::before {{ background-color: #0bc325; }}
+            .divider-10::before {{ background-color: #4b2ff2; }}
+            .divider-11::before {{ background-color: #8f40f2; }}
+            .divider-12::before {{ background-color: #036d64; }}
+            .divider-13::before {{ background-color: #9a5f0a; }}
+            .divider-14::before {{ background-color: #a22200; }}
+            .divider-15::before {{ background-color: #2196f3; }}
+            .hover-lift {{ transition: transform 0.3s ease, box-shadow 0.3s ease; }}
+            .hover-lift:hover {{ transform: translateY(-5px); box-shadow: 0 12px 20px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.08);}}
+            .hover-container {{position: relative;}}
+            .hover-container:hover .hover-animate-title::before {{width: 100%;}}
+            .hover-animate-title {{ position: relative; overflow: hidden; background-color: transparent !important; z-index: 1;}}
+            .hover-animate-title::before {{content:'';position:absolute;top:0;left:0;width:0;height:100%;transition:width 0.3s ease;z-index:-1;opacity:0.5;}}
+            .hover-animate-title.wl1::before {{background-color: #316BF3;}}
+            .hover-animate-title.wl2::before {{background-color: #2EA3BF;}}
+            .hover-animate-title.wl3::before {{background-color: #95b20b;}}
+            .hover-animate-title.wl4::before {{background-color: #EF4444;}}
+            .hover-animate-title.wl5::before {{background-color: #800080;}}
+            .hover-animate-title.wl6::before {{background-color: #ea50f0;}}
+            .hover-animate-title.wl7::before {{background-color: #0C4C8A;}}
+            .hover-animate-title.wl8::before {{background-color: #F59E0B;}}
+            .hover-animate-title.wl9::before {{background-color: #0bc325;}}
+            .hover-animate-title.wl10::before {{background-color: #4b2ff2;}}
+            .hover-animate-title.wl11::before {{background-color: #8f40f2;}}
+            .hover-animate-title.wl12::before {{background-color: #036d64;}}
+            .hover-animate-title.wl13::before {{background-color: #9a5f0a;}}
+            .hover-animate-title.wl14::before {{background-color: #a22200;}}
+            .hover-animate-title.wl15::before {{background-color: #2196f3;}}
+            .hover-animate-title::after {{content:'';position:absolute;top:0;left:0;width:100%;height:100%;z-index:-2;opacity:0.1;}}
+            .hover-animate-title.wl1::after {{background-color: #316BF3;}}
+            .hover-animate-title.wl2::after {{background-color: #2EA3BF;}}
+            .hover-animate-title.wl3::after {{background-color: #95b20b;}}
+            .hover-animate-title.wl4::after {{background-color: #EF4444;}}
+            .hover-animate-title.wl5::after {{background-color: #800080;}}
+            .hover-animate-title.wl6::after {{background-color: #ea50f0;}}
+            .hover-animate-title.wl7::after {{background-color: #0C4C8A;}}
+            .hover-animate-title.wl8::after {{background-color: #F59E0B;}}
+            .hover-animate-title.wl9::after {{background-color: #0bc325;}}
+            .hover-animate-title.wl10::after {{background-color: #4b2ff2;}}
+            .hover-animate-title.wl11::after {{background-color: #8f40f2;}}
+            .hover-animate-title.wl12::after {{background-color: #036d64;}}
+            .hover-animate-title.wl13::after {{background-color: #9a5f0a;}}
+            .hover-animate-title.wl14::after {{background-color: #a22200;}}
+            .hover-animate-title.wl15::after {{background-color: #2196f3;}}
+            .hover-animate-title.wl1:hover::before {{width: 100%;}}
+            .hover-animate-title.wl2:hover::before {{width: 100%;}}
+            .hover-animate-title.wl3:hover::before {{width: 100%;}}
+            .hover-animate-title.wl4:hover::before {{width: 100%;}}
+            .hover-animate-title.wl5:hover::before {{width: 100%;}}
+            .hover-animate-title.wl6:hover::before {{width: 100%;}}
+            .hover-animate-title.wl7:hover::before {{width: 100%;}}
+            .hover-animate-title.wl8:hover::before {{width: 100%;}}
+            .hover-animate-title.wl9:hover::before {{width: 100%;}}
+            .hover-animate-title.wl10:hover::before {{width: 100%;}}
+            .hover-animate-title.wl11:hover::before {{width: 100%;}}
+            .hover-animate-title.wl12:hover::before {{width: 100%;}}
+            .hover-animate-title.wl13:hover::before {{width: 100%;}}
+            .hover-animate-title.wl14:hover::before {{width: 100%;}}
+            .hover-animate-title.wl15:hover::before {{width: 100%;}}
+            .hover-animate-title:hover {{color: white;}}
+            .card-shadow {{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);}}
+            .card-hover {{transition: transform 0.3s ease, box-shadow 0.3s ease;}}
+            .card-hover:hover {{transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);}}
+            .progress-ring-circle {{transition: stroke-dashoffset 0.5s ease; transform: rotate(-90deg); transform-origin: 50% 50%;}}
+            .chart-container {{position: relative;}}
+            .chart-loading {{position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+                background-color: rgba(255, 255, 255, 0.8); z-index: 10; opacity: 0; transition: opacity 0.3s ease;}}
+            .chart-loading.active {{opacity: 1;}}
+            .spinner {{width: 30px; height: 30px; border: 3px solid rgba(59, 130, 246, 0.3); border-radius: 50%;
+                border-top-color: #3B82F6; animation: spin 1s linear infinite;}}
+            .rounded-title {{border-radius: 0.375rem; }}
+            @keyframes spin {{to {{transform: rotate(360deg);}}}}
+        }}
+    </style>
+    <title>2026-06-30税务风险分析报告</title>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">匿名测试企业</div>
+            <div class="report-title">2026年二季度税务风险分析报告</div>
+            <p class="sub-title">—— 精准剖析税务风险，筑牢企业合规根基 ——</p>
+        </div>
+
+        <div class="section">
+            <h1 class="text-[clamp(1rem,2vw,2rem)] font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fa fa-exchange text-primary mr-3"></i>企业往来款项税务风险分析
+            </h1>
+            <p class="text-gray-600 text-lg">往来款项明细</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="stat-item stat-1 bg-white p-5 rounded-xl shadow-sm hover:shadow-md" style="border: 1px solid rgba(218, 218, 218, 0.7);">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(49, 107, 243, 0.1);">
+                            <i class="fa fa-credit-card text-tt1"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-700">应收账款</h3>
+                    </div>
+                    <p class="text-4xl font-bold text-tt1 mb-2">〈「.〇〇万元</p>
+                    <p class="text-sm text-gray-600">应收未收的销售款项</p>
+                </div>
+
+                <div class="stat-item stat-8 bg-white p-5 rounded-xl shadow-sm hover:shadow-md" style="border: 1px solid rgba(218, 218, 218, 0.7);">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(245, 158, 11, 0.1);">
+                            <i class="fa fa-cc-discover text-tt8"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-700">预付账款</h3>
+                    </div>
+                    <p class="text-4xl font-bold text-tt8 mb-2">〈.』〇万元</p>
+                    <p class="text-sm text-gray-600">预先支付的采购款项</p>
+                </div>
+
+                <div class="stat-item stat-9 bg-white p-5 rounded-xl shadow-sm hover:shadow-md" style="border: 1px solid rgba(218, 218, 218, 0.7);">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(11, 195, 37, 0.1);">
+                            <i class="fa fa-cc-mastercard text-tt9"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-700">应付账款</h3>
+                    </div>
+                    <p class="text-4xl font-bold text-tt9 mb-2">』.』〇万元</p>
+                    <p class="text-sm text-gray-600">应付未付的采购款项</p>
+                </div>
+
+                <div class="stat-item stat-4 bg-white p-5 rounded-xl shadow-sm hover:shadow-md" style="border: 1px solid rgba(218, 218, 218, 0.7);">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(239, 68, 68, 0.1);">
+                            <i class="fa fa-dollar text-tt4"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-700">其他应付款</h3>
+                    </div>
+                    <p class="text-4xl font-bold text-tt4 mb-2">〇.【〇万元</p>
+                    <p class="text-sm text-gray-600">非采购业务的应付款项</p>
+                </div>
+
+            </div>
+            {wlfx_html}
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 pb-6 gradient-underline">
+                <i class="fa fa-exclamation-triangle text-warning mr-2"></i>税务风险分析
+            </h2>
+            <div class="bg-white rounded-xl shadow-md overflow-hidden card-shadow p-4 space-y-6">
+                <div class="overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-6 py-4 text-tt12 font-semibold border-b-2 border-tt7">科目名称</th>
+                                <th class="px-6 py-4 text-tt12 font-semibold border-b-2 border-tt7">金额(万元)</th>
+                                <th class="px-6 py-4 text-tt12 font-semibold border-b-2 border-tt7">主要风险点</th>
+                                <th class="px-6 py-4 text-tt12 font-semibold border-b-2 border-tt7">应对措施</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 font-medium text-tt1" style="border-bottom: 1px solid #83afda;">应收账款</td>
+                                <td class="px-6 py-4 font-medium text-tt1" style="border-bottom: 1px solid #83afda;">〈「.〇〇</td>
+                                <td class="px-6 py-4" style="border-bottom: 1px solid #83afda;">
+                                    <ul style="font-size: 0.95rem;" class="list-disc pl-5 space-y-1 text-gray-600">
+                                        <li>销售收入计入应收账款贷方长期挂账，或账外隐匿收入风险</li>
+                                        <li>坏账税前扣除不合规，可能面临纳税调增</li>
+                                        <li>收入缴税在先，坏账后增值税无法退回</li>
+                                    </ul>
+                                </td>
+                                <td class="px-6 py-4" style="border-bottom: 1px solid #83afda;">
+                                    <ul style="font-size: 0.95rem;" class="list-disc pl-5 space-y-1 text-gray-600">
+                                        <li>定期对账并获取对方确认凭证，保证交易真实可靠</li>
+                                        <li>按会计准则计提坏账，同时留存配套证据材料</li>
+                                        <li>对长期未收回款项（如3年以上），及时收集无法收回的凭据</li>
+                                        <li>关联方应收账款需保证交易价格公允，留存交易合同及定价依据</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 font-medium text-tt8" style="border-bottom: 1px solid #83afda;">预付账款</td>
+                                <td class="px-6 py-4 font-medium text-tt8" style="border-bottom: 1px solid #83afda;">〈.』〇</td>
+                                <td class="px-6 py-4" style="border-bottom: 1px solid #83afda;">
+                                    <ul style="font-size: 0.95rem;" class="list-disc pl-5 space-y-1 text-gray-600">
+                                        <li>预付账款若无真实交易背景，可能被认定为虚构支出，面临应纳税所得额调增</li>
+                                        <li>长期未结算的预付账款，易被税务机关认定为不合理支出，可能需补缴税款</li>
+                                        <li>预付账款对应成本费用提前税前扣除，违配比原则，可能引发税务调整</li>
+                                        <li>关联方预付账款定价不公允，可能被认定为转移利润，面临税务稽查</li>
+                                    </ul>
+                                </td>
+                                <td class="px-6 py-4" style="border-bottom: 1px solid #83afda;">
+                                    <ul style="font-size: 0.95rem;" class="list-disc pl-5 space-y-1 text-gray-600">
+                                        <li>确保预付账款对应真实交易，留存合同、物流等佐证材料</li>
+                                        <li>定期清理长期挂账预付账款，及时结算或核销并留存依据</li>
+                                        <li>依配比原则扣除预付账款对应成本，避免超前税前扣除</li>
+                                        <li>关联方预付账款定价需公允，留存定价合理性依据</li>
+                                        <li>及时取得预付账款合规凭证（如发票），确保支出可税前扣除</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 font-medium text-tt9" style="border-bottom: 1px solid #83afda;">应付账款</td>
+                                <td class="px-6 py-4 font-medium text-tt9" style="border-bottom: 1px solid #83afda;">』.』〇</td>
+                                <td class="px-6 py-4" style="border-bottom: 1px solid #83afda;">
+                                    <ul style="font-size: 0.95rem;" class="list-disc pl-5 space-y-1 text-gray-600">
+                                        <li>长期未支付且无合理解释，可能被认定为“无法支付的应付款项”需确认收入</li>
+                                        <li>对应采购无合规发票，或存虚增成本风险</li>
+                                    </ul>
+                                </td>
+                                <td class="px-6 py-4" style="border-bottom: 1px solid #83afda;">
+                                    <ul style="font-size: 0.95rem;" class="list-disc pl-5 space-y-1 text-gray-600">
+                                        <li>查明长期未支付款项原因，及时与供应商沟通付款计划</li>
+                                        <li>确保采购业务取得合规发票，优化付款审批流程</li>
+                                        <li>对确无法支付的应付款项，按税法规定及时确认应税收入</li>
+                                        <li>建立应付账款账龄分析制度，定期清理逾期款</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 font-medium text-tt4" style="border-bottom: 1px solid #83afda;">其他应付款</td>
+                                <td class="px-6 py-4 font-medium text-tt4" style="border-bottom: 1px solid #83afda;">〇.【〇</td>
+                                <td class="px-6 py-4" style="border-bottom: 1px solid #83afda;">
+                                    <ul style="font-size: 0.95rem;" class="list-disc pl-5 space-y-1 text-gray-600">
+                                        <li>可能隐瞒收入，将销售收入长期挂账为 “其他应付款”</li>
+                                        <li>关联方资金占用未支付利息，可能被核定利息支出不可税前扣除</li>
+                                        <li>若为个人借款并支付利息，或存在未代扣代缴个人所得税问题</li>
+                                    </ul>
+                                </td>
+                                <td class="px-6 py-4" style="border-bottom: 1px solid #83afda;">
+                                    <ul style="font-size: 0.95rem;" class="list-disc pl-5 space-y-1 text-gray-600">
+                                        <li>逐笔核查款项性质，确认是否属真实应付款项</li>
+                                        <li>关联方借款需签订合同，按规定支付利息，取得合规票据</li>
+                                        <li>对确实属于收入的款项及时转入收入科目并申报纳税</li>
+                                        <li>清理无需支付的款项，依规确认为应税收入</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="risk-safe" style="margin-top: 30px;">
+                <div class="gradient-underline">
+                    <h2><i class="fa fa-leaf mr-2" style="color: #16a113;"></i>税务风险等级：健康</h2>
+                </div>
+                <p class="text-gray-600 text-lg">总体而言，企业往来款项指标较合理，一般意味着资金流转与业务实质匹配度较高，税务机关关注的隐匿收入、虚增成本等常见风险点发生可能性低，整体税务风险因而相对可控；企业应持续监控往来款项变动，定期核查业务真实性与合规性，规范账务处理和税会衔接，以此保持往来款项合理状态及整体税务风险可控。</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h1 class="text-[clamp(1rem,2vw,2rem)] font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fa fa-bank text-primary mr-3"></i>资产类科目税务风险分析
+            </h1>
+            {zcfx_html}
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-neutral uppercase tracking-wider">资产项目</th>
+                            <th class="px-6 py-4 text-right text-neutral uppercase tracking-wider">期初余额(万元)</th>
+                            <th class="px-6 py-4 text-right text-neutral uppercase tracking-wider">期末余额(万元)</th>
+                            <th class="px-6 py-4 text-right text-neutral uppercase tracking-wider">变动金额(万元)</th>
+                            <th class="px-6 py-4 text-right text-neutral uppercase tracking-wider">变动幅度</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr class="hover:bg-light/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">存货</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right">』.〇〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right">『.〉〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-danger">-〇.』〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-danger">-10.00%</td>
+                        </tr>
+                        <tr class="hover:bg-light/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">固定资产</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right">〉』.〇〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right">〉」.〇〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-danger">-〉.〇〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-danger">-7.14%</td>
+                        </tr>
+                        <tr class="hover:bg-light/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">无形资产</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right">《.〇〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right">〉.「〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-danger">-〇.「〇</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-danger">-16.67%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+			<h2 class="text-xl font-bold text-primary mt-4 mb-3 flex items-center">
+                <i class="fa fa-exclamation-triangle mr-3 text-xl text-primary"></i>资产类税务风险分析
+			</h2>
+			<div class="grid md:grid-cols-2 gap-6">
+			    <div class="bg-white rounded-xl p-5 card-shadow hover-lift">
+			        <div class="flex items-center mb-4">
+			            <div class="w-12 h-12 rounded-full bg-tt3/10 flex items-center justify-center text-tt3 mr-4">
+			                <i class="fa fa-cubes text-xl"></i>
+			            </div>
+			            <h3 class="text-xl font-semibold text-gray-600 ">存货</h3>
+			        </div>
+			        <div class="mb-4">
+			            <div class="flex justify-between items-center mb-2">
+			                <span class="text-neutral">变动幅度</span>
+			                <span class="text-2xl font-bold text-danger">-10.00%</span>
+			            </div>
+			            <div class="w-full bg-gray-200 rounded-full h-2.5">
+			                <div class="bg-danger h-2.5 rounded-full" style="width: 10%"></div>
+			            </div>
+			            <div class="flex justify-between text-xs text-neutral mt-1">
+			                <span>期初: 』.〇〇万</span>
+			                <span>期末: 『.〉〇万</span>
+			            </div>
+			        </div>
+			        <h4 class="font-medium text-dark mb-3 flex items-center">
+			            <i class="fa fa-exclamation-circle text-tt3 mr-2"></i>主要税务风险
+			        </h4>
+			        <ul style="font-size: 0.95rem;" class="space-y-2 text-gray-600">
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt3 mt-1 mr-2"></i>
+			                <span>存货减少 〇.』〇 万金额有限，营收未增长，或被认定为通过 “体外循环” 销售货物（发出未开票记账），存在销售收入被查风险。</span>
+			            </li>
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt3 mt-1 mr-2"></i>
+			                <span>2026 年 1 月 1 日新《中华人民共和国增值税法》实施后，企业因给员工发放福利等非销售原因导致存货减少，对于用于福利的购进存货，无需视同销售缴纳增值税，同时该批存货购进时的进项税额，也不能从当期销项税额中抵扣；另外如果是自行生产的货物用于给员工发福利，则需要视同销售，正常缴纳增值税。</span>
+			            </li>
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt3 mt-1 mr-2"></i>
+			                <span>需确认存货减少是否涉及处置损益，若处置价格明显偏低且无正当理由，可能被税务机关视为不合理交易，存在调整应税收入的风险。</span>
+			            </li>
+			        </ul>
+			    </div>
+			    <div class="bg-white rounded-xl p-5 card-shadow hover-lift">
+			        <div class="flex items-center mb-4">
+			            <div class="w-12 h-12 rounded-full bg-tt7/10 flex items-center justify-center text-tt7 mr-4">
+			                <i class="fa fa-building text-xl"></i>
+			            </div>
+			            <h3 class="text-xl font-semibold text-gray-600 ">固定资产</h3>
+			        </div>
+			        <div class="mb-4">
+			            <div class="flex justify-between items-center mb-2">
+			                <span class="text-neutral">变动幅度</span>
+			                <span class="text-2xl font-bold text-danger">-7.14%</span>
+			            </div>
+			            <div class="w-full bg-gray-200 rounded-full h-2.5">
+			                <div class="bg-danger h-2.5 rounded-full" style="width: 7.14%"></div>
+			            </div>
+			            <div class="flex justify-between text-xs text-neutral mt-1">
+			                <span>期初: 〉』.〇〇万</span>
+			                <span>期末: 〉」.〇〇万</span>
+			            </div>
+			        </div>
+			        <h4 class="font-medium text-dark mb-3 flex items-center">
+			            <i class="fa fa-exclamation-circle text-tt7 mr-2"></i>主要税务风险
+			        </h4>
+			        <ul style="font-size: 0.95rem;" class="space-y-2 text-gray-600">
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt7 mt-1 mr-2"></i>
+			                <span>资产减值与关联方交易相关（如低价转让），价格显著低于公允价，或被认定为转移利润。</span>
+			            </li>
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt7 mt-1 mr-2"></i>
+			                <span>若减少源于折旧计提，折旧年限、方法或残值率的税会差异（如会计加速折旧未获税法认可）可能导致税前扣除金额不准确，若未按税法纳税调整易引发应税所得计算错误。</span>
+			            </li>
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt7 mt-1 mr-2"></i>
+			                <span>处置报废、毁损资产，需留存税法要求的证据，否则可能因损失真实性无法证明，导致不能扣除或被认定为虚增损失。</span>
+			            </li>
+			        </ul>
+			    </div>
+			    <div class="bg-white rounded-xl p-5 card-shadow hover-lift md:col-span-2">
+			        <div class="flex items-center mb-4">
+			            <div class="w-12 h-12 rounded-full bg-tt13/10 flex items-center justify-center text-tt13 mr-4">
+			                <i class="fa fa-clone text-xl"></i>
+			            </div>
+			            <h3 class="text-xl font-semibold text-gray-600 ">无形资产</h3>
+			        </div>
+			        <div class="mb-4">
+			            <div class="flex justify-between items-center mb-2">
+			                <span class="text-neutral">变动幅度</span>
+			                <span class="text-2xl font-bold text-danger">-16.67%</span>
+			            </div>
+			            <div class="w-full bg-gray-200 rounded-full h-2.5">
+			                <div class="bg-danger h-2.5 rounded-full" style="width: 16.67%"></div>
+			            </div>
+			            <div class="flex justify-between text-xs text-neutral mt-1">
+			                <span>期初: 《.〇〇万</span>
+			                <span>期末: 〉.「〇万</span>
+			            </div>
+			        </div>
+			        <h4 class="font-medium text-dark mb-3 flex items-center">
+			            <i class="fa fa-exclamation-circle text-tt13 mr-2"></i>主要税务风险
+			        </h4>
+			        <ul style="font-size: 0.95rem;" class="space-y-2 text-gray-600">
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt13 mt-1 mr-2"></i>
+			                <span>未经税务机关认可擅自扣除无形资产减值损失，或被要求调增应纳税所得额并补缴企业所得税。</span>
+			            </li>
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt13 mt-1 mr-2"></i>
+			                <span>以无形资产减值申报资产损失，若资料不齐或不符要求，可能无法扣除且被追税。</span>
+			            </li>
+			            <li class="flex items-start">
+			                <i class="fa fa-angle-right text-tt13 mt-1 mr-2"></i>
+			                <span>关联方之间人为促成无形资产减值以转移利润，可能被认定为不合理商业安排，面临特别纳税调整。</span>
+			            </li>
+			        </ul>
+			    </div>
+            </div>
+            <div class="risk-safe" style="margin-top: 20px;">
+                <div class="gradient-underline">
+                    <h2><i class="fa fa-leaf mr-2" style="color: #16a113;"></i>税务风险等级：健康</h2>
+                </div>
+                <p class="text-gray-600 text-lg">资产类应重点关注的科目中，期末余额均相对较小，且期初期末有变动的项目变动金额都较小，这通常说明相关资产在会计期间的增减变动及后续计量（如折旧、摊销、减值等）环节稳定。</p>
+                <p class="text-gray-600 text-lg">从税务风险管理看，此时因核算不规范（如计量错误、分类偏差等）引发税务风险的概率较低，对税额计算影响有限，相关风险基本可排除。</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h1 class="text-[clamp(1rem,2vw,2rem)] font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fa fa-line-chart text-primary mr-3"></i>税负率相关指标分析
+            </h1>
+            <p class="text-gray-600 text-lg">本期的营业收入为0，暂无法进行税务风险关键指标分析</p>
+        </div>
+
+        <div class="section">
+            <h1 class="text-[clamp(1rem,2vw,2rem)] font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fa fa-external-link-square text-primary mr-3"></i>应交税费税务风险分析
+            </h1>
+            <section class="mb-2">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center">
+                    <i class="fa fa-flag text-primary mr-3"></i>核心数据概览
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-xl p-6 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-gray-500 font-medium">期末应交税费</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-1">¥〈.〉〇万</h3>
+                            </div>
+                            <div class="bg-tt8/10 p-3 rounded-lg">
+                                <i class="fa fa-area-chart text-tt8 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-medium flex items-center">
+                                <i class="fa fa-ellipsis-h mr-1"></i>0%
+                            </span>
+                            <span class="text-gray-500 text-sm ml-2">较期初持平</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-gray-500 font-medium">本期营业收入</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-1">¥〇.〇〇万</h3>
+                            </div>
+                            <div class="bg-tt7/10 p-3 rounded-lg">
+                                <i class="fa fa-check-square-o text-tt7 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-medium flex items-center">
+                                <i class="fa fa-ellipsis-h mr-1"></i>0
+                            </span>
+                            <span class="text-gray-500 text-sm ml-2">较上期持平</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-gray-500 font-medium">税金及附加</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-1">¥〈.』〇万</h3>
+                            </div>
+                            <div class="bg-tt1/10 p-3 rounded-lg">
+                                <i class="fa fa-calculator text-tt1 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-success font-medium flex items-center">
+                                <i class="fa fa-arrow-up mr-1"></i>20%
+                            </span>
+                            <span class="text-gray-500 text-sm ml-2">较上期上升</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-gray-500 font-medium">所得税费用</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-1">¥〈.』〇万</h3>
+                            </div>
+                            <div class="bg-tt4/10 p-3 rounded-lg">
+                                <i class="fa fa-random text-tt4 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-danger font-medium flex items-center">
+                                <i class="fa fa-arrow-down mr-1"></i>18.18%
+                            </span>
+                            <span class="text-gray-500 text-sm ml-2">较上期下降</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="mb-2">
+                <h2 class="text-2xl font-bold mb-2 mt-6 text-gray-800 flex items-center">
+                    <i class="fa fa-area-chart text-primary mr-3"></i>相关数据变动分析
+                </h2>
+                {yjsf_html}
+            </section>
+            <div class="risk-safe" style="margin-top: 20px;">
+                <div class="gradient-underline">
+                    <h2><i class="fa fa-leaf mr-2" style="color: #16a113;"></i>税务风险等级：健康</h2>
+                </div>
+                <p class="text-gray-600 text-lg">由于利润表中营业收入为 0，而应交税费的计量与营业收入存在密切联系：增值税等以营业收入为计税基础，企业所得税也与收入形成的利润直接相关。</p>
+                <p class="text-gray-600 text-lg">缺少这一核心数据，就无法通过收入与税费的配比情况、税负水平等关键指标判断税费计提的合理性，故而暂难以对应交税费的税务风险作出准确评估。</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h1 class="text-[clamp(1rem,2vw,2rem)] font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fa fa-address-card-o text-primary mr-3"></i>所有者权益相关税务风险分析
+            </h1>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-xl p-5 card-shadow">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fa fa-line-chart text-primary mr-2"></i>变动趋势分析（单位：万元）
+                    </h2>
+                    <div class="h-80">
+                        <canvas id="SYZ_qcqm"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-5 card-shadow">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fa fa-table text-primary mr-2"></i>详细数据（单位：万元）
+                    </h2>
+                    <div class="h-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b border-gray-200">
+                                    <th class="py-3 text-left text-sm font-medium text-neutral">科目名称</th>
+                                    <th class="py-3 text-right text-sm font-medium text-neutral">期初金额</th>
+                                    <th class="py-3 text-right text-sm font-medium text-neutral">期末金额</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="py-3 text-sm text-gray-800">实收资本</td>
+                                    <td class="py-3 text-sm text-right text-gray-800 number-format">《〇.〇〇</td>
+                                    <td class="py-3 text-sm text-right text-gray-800 number-format">《〇.〇〇</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="py-3 text-sm text-gray-800">未分配利润</td>
+                                    <td class="py-3 text-sm text-right text-gray-800 number-format">〈「.〇〇</td>
+                                    <td class="py-3 text-sm text-right text-gray-800 number-format">〉〇.〇〇</td>
+                                </tr>
+                                <tr class="bg-gray-50 font-medium">
+                                    <td class="py-3 text-sm text-gray-800">所有者权益合计</td>
+                                    <td class="py-3 text-sm text-right text-gray-800 number-format">》「.〇〇</td>
+                                    <td class="py-3 text-sm text-right text-gray-800 number-format">「〇.〇〇</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <section class="mb-2">
+                <h3 class="text-xl font-bold mt-4 mb-2 flex items-center text-gray-800">
+                    <i class="fa fa-exclamation-triangle text-warning mr-2"></i>相关税务风险
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-1 gap-6">
+                    <div class="bg-white rounded-xl card-shadow p-6 hover-lift border-t-4 border-tt6">
+                        <div class="flex items-start mb-4">
+                            <div class="bg-tt6/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-cc-jcb text-tt6 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-gray-800 mb-1">未分配利润上升的风险</h4>
+                                <p class="text-neutral text-sm">未分配利润由 〈「.〇〇 万增至 〉〇.〇〇 万，增加幅度 33.33%，需留意：</p>
+                            </div>
+                        </div>
+                        <ul class="text-sm grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <li class="flex items-start text-gray-600">
+                                <i class="fa fa-angle-right text-tt6 mt-1 mr-2"></i>
+                                <span>若企业以报销费用等方式变相分配利润，会存在隐匿分红款从而偷逃个人所得税的风险</span>
+                            </li>
+                            <li class="flex items-start text-gray-600">
+                                <i class="fa fa-angle-right text-tt6 mt-1 mr-2"></i>
+                                <span>未分配利润增长会推高净资产，股东转让股权若定价低于净资产，税务机关可能重新核定转让收入并要求补缴个人所得税</span>
+                            </li>
+                            <li class="flex items-start text-gray-600">
+                                <i class="fa fa-angle-right text-tt6 mt-1 mr-2"></i>
+                                <span>需按要求提取盈余公积，不然将面临合规方面的风险</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            <div class="risk-safe" style="margin-top: 20px;">
+                <div class="gradient-underline">
+                    <h2><i class="fa fa-leaf mr-2" style="color: #16a113;"></i>税务风险等级：健康</h2>
+                </div>
+                <p class="text-gray-600 text-lg">未分配利润期初期末的金额产生了一定的变动，且变动幅度相对有限，从税务视角而言，其引发重大风险的概率较低。</p>
+                <p class="text-gray-600 text-lg">但值得注意的是，即便变动金额处于较低水平，仍需对其涉及的税务合规性保持审慎态度 —— 需严格依据税收法律法规的要求，对变动事项中涉及的应税情形进行准确判定与核算，确保应纳税款足额、及时缴纳。</p>
+                <p class="text-gray-600 text-lg">此举不仅是防范因税务处理不当导致的违规风险，更是维护企业税务信用、保障财务运营合规性的必要举措，避免因小失大，引发后续税务检查中的潜在问题。</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h1 class="text-[clamp(1rem,2vw,2rem)] font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fa fa-tasks text-primary mr-3"></i>收入、成本、费用相关税务风险分析
+            </h1>
+            {grid_srcbfx_html}
+            <div class="mb-3">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="flex flex-col h-full">
+                        <div class="overflow-x-auto h-full flex flex-col p-3 rounded">
+                            <table class="min-w-full border-collapse text-base flex-grow">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th class="py-2 px-3 border border-gray-200 text-left">项目</th>
+                                        <th class="py-2 px-3 border border-gray-200 text-right">上期金额（万元）</th>
+                                        <th class="py-2 px-3 border border-gray-200 text-right">本期金额（万元）</th>
+                                        <th class="py-2 px-3 border border-gray-200 text-right">变动率</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="py-2 px-3 border border-gray-200 text-left font-medium">营业收入</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">〇.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">〇.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right text-red-500">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 border border-gray-200 text-left font-medium">营业成本</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">」「.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">『〉.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right text-red-500">+10.77%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 border border-gray-200 text-left font-medium">收入成本率</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">--</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">--</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right text-red-500">--</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="flex flex-col h-full">
+                        <div class="overflow-x-auto h-full flex flex-col p-3 rounded">
+                            <table class="min-w-full border-collapse text-base flex-grow">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th class="py-2 px-3 border border-gray-200 text-left">项目</th>
+                                        <th class="py-2 px-3 border border-gray-200 text-right">上期金额（万元）</th>
+                                        <th class="py-2 px-3 border border-gray-200 text-right">本期金额（万元）</th>
+                                        <th class="py-2 px-3 border border-gray-200 text-right">变动率</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="py-2 px-3 border border-gray-200 text-left font-medium">销售费用</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">』.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">【.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right text-red-500">+12.50%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 border border-gray-200 text-left font-medium">管理费用</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">〈〇.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">〈〈.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right text-red-500">+10.00%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 border border-gray-200 text-left font-medium">财务费用</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">〈.》〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">〈.〉〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right text-red-500">-14.29%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 border border-gray-200 text-left font-medium">研发费用</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">》.「〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right font-medium">」.〇〇</td>
+                                        <td class="py-2 px-3 border border-gray-200 text-right text-red-500">+33.33%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <p class="text-base text-gray-800 mb-1 flex items-start">
+                        <i class="fa fa-exclamation-triangle text-tt7 mr-2 mt-0.5"></i>
+                        <span>inf% 的成本率处于较正常区间</span>
+                    </p>
+                    <p class="text-base text-gray-800 mb-1 flex items-start">
+                        <i class="fa fa-exclamation-triangle text-tt7 mr-2 mt-0.5"></i>
+                        <span>管理费用增加 〈.〇〇 万元，增长幅度达 +10.00%，其费用合理性值得关注</span>
+                    </p>
+                </div>
+            </div>
+            <div class="mb-3">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div style="background-color: #fafaf7; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 0.5rem; border: 1px solid #bdaca4; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.05);">
+                <h3 style="color: #1e40af; font-weight: 600; font-size: 1.0rem; margin-bottom: 1rem; display: flex; align-items: center;">
+                    <i class="fa fa-search text-primary mr-2" style="font-size: 1.2rem;"></i>需核查事项
+                </h3>
+                <div style="padding-left: 0.25rem;">
+                    <div style="display: flex; margin-bottom: 0.75rem; line-height: 1.5; font-size: 0.9rem;">
+                        <span class="flex-shrink-0 w-5 h-5 bg-primary text-white rounded-full flex items-center justify-center mr-2 mt-0.5 text-xs">1</span>
+                        <p style="margin: 0; color: #374151; font-size: 0.95rem;">企业成本率在正常区间内说明其税务端该指标风险较小</p>
+                    </div>
+                    <div style="display: flex; margin-bottom: 0.75rem; line-height: 1.5; font-size: 0.9rem;">
+                        <span class="flex-shrink-0 w-5 h-5 bg-primary text-white rounded-full flex items-center justify-center mr-2 mt-0.5 text-xs">2</span>
+                        <p style="margin: 0; color: #374151; font-size: 0.95rem;">成本率处于正常区间说明企业该指标涉及的成本核算费用配比及经营逻辑符合行业常规或税务监管预期</p>
+                    </div>
+                </div>
+            </div>
+            <div style="background-color: #fafaf7; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 0.5rem; border: 1px solid #bdaca4; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.05);">
+                <h3 style="color: #1e40af; font-weight: 600; font-size: 1.0rem; margin-bottom: 1rem; display: flex; align-items: center;">
+                    <i class="fa fa-search text-primary mr-2" style="font-size: 1.2rem;"></i>需核查事项
+                </h3>
+                <div style="padding-left: 0.25rem;">
+                    <div style="display: flex; margin-bottom: 0.75rem; line-height: 1.5; font-size: 0.9rem;">
+                        <span class="flex-shrink-0 w-5 h-5 bg-primary text-white rounded-full flex items-center justify-center mr-2 mt-0.5 text-xs">1</span>
+                        <p style="margin: 0; color: #374151; font-size: 0.95rem;">管理费用增长，应核查费用的真实性，尤其是大额的咨询费、服务费等支出是否取得合规发票，是否存在列支与生产经营无关的支出（如股东个人消费）的情况，避免面临税前扣除风险</p>
+                    </div>
+                    <div style="display: flex; margin-bottom: 0.75rem; line-height: 1.5; font-size: 0.9rem;">
+                        <span class="flex-shrink-0 w-5 h-5 bg-primary text-white rounded-full flex items-center justify-center mr-2 mt-0.5 text-xs">2</span>
+                        <p style="margin: 0; color: #374151; font-size: 0.95rem;">当增长涉及关联方管理费支付且定价未遵循独立交易原则时，可能被税务机关调整，需补缴税款</p>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+            <div class="risk-danger" style="margin-top: 15px;">
+                <div class="gradient-underline">
+                    <h2><i class="fa fa-ambulance mr-2" style="color: #d21e10;"></i>税务风险等级：高风险</h2>
+                </div>
+                <p class="text-gray-600 text-lg">零营收时产生大额营业成本，税务风险显著提高：成本真实性易被税务机关质疑，可能被视作虚列或与生产经营无关（如提前结转、混入非经营成本等）而无法税前扣除，面临补税、罚款等；</p>
+                <p class="text-gray-600 text-lg">应对需确保成本与产品生产等经营行为直接相关，详细归集成本构成（如人工成本、制造费用等具体内容），留存完整采购合同、生产记录及核算凭证，通过充分举证证明合理性与必要性，减少被重点核查风险。</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="text-xl md:text-2xl font-semibold text-gray-800 mb-6 flex items-center pb-6 gradient-underline">
+                <i class="fa fa-tachometer text-primary mr-2"></i> 税务健康度得分
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                <div class="col-span-1 flex flex-col items-center">
+                    <div class="relative inline-block score-green">
+                        <canvas id="overallScoreChart" width="260" height="260"></canvas>
+                        <div class="absolute inset-0 flex flex-col justify-center items-center">
+                            <span id="overallScore" class="text-6xl md:text-6xl font-bold text-success">83</span>
+                            <span class="text-neutral text-sm mt-1">满分100分</span>
+                        </div>
+                    </div>
+                    <div class="mt-12 w-full">
+                        <h4 class="font-semibold text-green-800 text-lg">税务健康状况良好</h4>
+                        <div class="my-2 h-px bg-green-200"></div>
+                        <p class="text-green-700 text-sm">公司整体税务风险程度不高，各维度统筹表现出色，须持续维系现有合规管理体系，稳固税务健康基石。</p>
+                    </div>
+                </div>
+                <div class="col-span-1 lg:col-span-2 space-y-3 p-6 rounded-xl card-shadow">
+                    <div>
+                        <h3 class="font-medium text-warning flex items-center text-lg mb-2">
+                            <i class="fa fa-arrow-down mr-2"></i> 需要关注的维度
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex flex-col p-3 bg-white rounded-lg border border border-danger/50 hover:border-danger/100 transition-all duration-300 md:col-span-2">
+                                <div class="flex items-center mb-2">
+                                    <i class="fa fa-tasks text-red-500 text-xl mr-2"></i>
+                                    <span class="text-danger font-medium">成本费用列支</span>
+                                </div>
+                                <p class="text-gray-600 text-sm">需重视成本费用列支合理性指标反映的潜在风险，建议结合业务场景分析列支异常的关键因素，重点核查票据有效性、费用与经营的相关性及金额核算合规性，防范因列支不合规引发税务核查。</p>
+                            </div>
+                       </div>
+                   </div>
+                   <div>
+                       <h3 class="font-medium text-green-600 flex items-center text-lg mb-2">
+                           <i class="fa fa-arrow-up mr-2"></i> 表现优秀的维度
+                       </h3>
+                       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex flex-col p-3 bg-white rounded-lg border border-success/50 hover:border-success/100 transition-all duration-300">
+                                <div class="flex items-center mb-2">
+                                    <i class="fa fa-external-link-square text-green-500 text-xl mr-2"></i>
+                                    <span class="text-green-500 font-medium">应交税费相关</span>
+                                </div>
+                                <p class="text-gray-600 text-sm">应交税费相关科目状态较为合理，表明企业各税种计税依据核算精准，税款计提与实际业务匹配度高，且已依申报期限完成纳税申报、足额缴纳税款，发生计税偏差、申报滞后或税款缴纳不足等问题的可能性较低。</p>
+                            </div>
+                            <div class="flex flex-col p-3 bg-white rounded-lg border border-success/50 hover:border-success/100 transition-all duration-300">
+                                <div class="flex items-center mb-2">
+                                    <i class="fa fa-bank text-green-500 text-xl mr-2"></i>
+                                    <span class="text-green-500 font-medium">资产类</span>
+                                </div>
+                                <p class="text-gray-600 text-sm">资产类相关科目状态较为合理，表明企业资产核算与实际持有情况匹配度高，计税基础确认符合税法规定，出现计税依据偏差、违规扣除或资产处置未足额缴税等问题的概率较低。</p>
+                            </div>
+                            <div class="flex flex-col p-3 bg-white rounded-lg border border-success/50 hover:border-success/100 transition-all duration-300">
+                                <div class="flex items-center mb-2">
+                                    <i class="fa fa-address-card-o text-green-500 text-xl mr-2"></i>
+                                    <span class="text-green-500 font-medium">所有者权益</span>
+                                </div>
+                                <p class="text-gray-600 text-sm">所有者权益相关科目变动指标处于较合理区间，表明影响所有者权益变动的业务大概率均按实际经营实质开展，且已按税法规定完成个税、印花税等相关税费申报，税务风险相对较低。</p>
+                            </div>
+                            <div class="flex flex-col p-3 bg-white rounded-lg border border-success/50 hover:border-success/100 transition-all duration-300">
+                                <div class="flex items-center mb-2">
+                                    <i class="fa fa-exchange text-green-500 text-xl mr-2"></i>
+                                    <span class="text-green-500 font-medium">往来款项</span>
+                                </div>
+                                <p class="text-gray-600 text-sm">往来款项相关指标保持在合理区间，税务风险整体可控且较低，反映出企业在往来款项核算、业务收支匹配及税务合规管理等相关工作中流程规范，管理成效较好。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h2 class="text-xl md:text-2xl font-semibold text-gray-800 mb-6 flex items-center pb-6 gradient-underline">
+                <i class="fa fa-pie-chart text-primary mr-2"></i> 各维度分值分布
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-1 bg-white rounded-xl p-6 card-shadow">
+                    <h3 class="text-lg font-medium text-gray-800 mb-4">各维度得分分布</h3>
+                    <div class="aspect-square">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 bg-white rounded-xl p-6 card-shadow">
+                    <h3 class="text-lg font-medium text-gray-800 mb-6">详细得分情况</h3>
+                    <div class="space-y-8">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-tt5 mr-2"></span>
+                                    <h4 class="font-medium text-gray-800">1. 往来款风险</h4>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-sm font-bold text-tt5">得分：10/10</span>
+                                    <span class="text-xs bg-tt5/10 text-tt5 px-2 py-1 rounded-full">权重：20%</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-tt5" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-tt8 mr-2"></span>
+                                    <h4 class="font-medium text-gray-800">2. 资产类风险</h4>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-sm font-bold text-tt8">得分：10/10</span>
+                                    <span class="text-xs bg-tt8/10 text-tt8 px-2 py-1 rounded-full">权重：10%</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-tt8" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-tt9 mr-2"></span>
+                                    <h4 class="font-medium text-gray-800">3. 税负率相关指标</h4>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-sm font-bold text-tt9">得分：7/10</span>
+                                    <span class="text-xs bg-tt9/10 text-tt9 px-2 py-1 rounded-full">权重：30%</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-tt9" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-tt6 mr-2"></span>
+                                    <h4 class="font-medium text-gray-800">4. 应交税费风险</h4>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-sm font-bold text-tt6">得分：10/10</span>
+                                    <span class="text-xs bg-tt6/10 text-tt6 px-2 py-1 rounded-full">权重：15%</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-tt6" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-tt2 mr-2"></span>
+                                    <h4 class="font-medium text-gray-800">5. 所有者权益风险</h4>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-sm font-bold text-tt2">得分：10/10</span>
+                                    <span class="text-xs bg-tt2/10 text-tt2 px-2 py-1 rounded-full">权重：10%</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-tt2" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-tt3 mr-2"></span>
+                                    <h4 class="font-medium text-gray-800">6. 成本费用列支风险</h4>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-sm font-bold text-tt3">得分：5.1/10</span>
+                                    <span class="text-xs bg-tt3/10 text-tt3 px-2 py-1 rounded-full">权重：15%</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-tt3" style="width: 51%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 text-center">
+            <div class="w-full h-1 bg-gradient-to-r from-success via-primary to-danger rounded-full"></div>
+            <p class="text-gray-400 text-sm mt-4">税务风险分析报告 &copy; 2026 | 本测评结果基于企业提供的财务数据及既定AI模型生成，仅供税务风险管理参考，不构成税务鉴证意见</p>
+        </div>
+    </div>
+    <script>
+        const SYZ_qcqm_temp = document.getElementById('SYZ_qcqm').getContext('2d');
+        new Chart(SYZ_qcqm_temp, {{type: 'bar',
+            data: {{labels: [
+				'实收资本', '未分配利润'],
+                datasets: [
+					{{label: '期初', data: [30.00, 15.00],
+                        backgroundColor: 'rgba(46, 199, 201, 0.7)',
+                        borderWidth: 0, borderRadius: {{topLeft: 8, topRight: 8, bottomLeft: 0, bottomRight: 0}}, barPercentage: 0.5, categoryPercentage: 0.6}},
+					{{label: '期末', data: [30.00, 20.00],
+                        backgroundColor: 'rgba(234, 124, 204, 0.7)',
+                        borderWidth: 0, borderRadius: {{topLeft: 8, topRight: 8, bottomLeft: 0, bottomRight: 0}}, barPercentage: 0.5, categoryPercentage: 0.6}},
+						]}},
+           options: {{responsive: true, maintainAspectRatio: false,
+               plugins: {{legend: {{position: 'top', labels: {{boxWidth: 12, font: {{size: 13}}}}}},
+                   tooltip: {{callbacks: {{label: function(context) {{let label = context.dataset.label || '';
+                       if (label) {{label += ': ';}}
+                       if (context.parsed.y !== null) {{label += new Intl.NumberFormat('zh-CN', {{style: 'currency', currency: 'CNY', minimumFractionDigits: 2}}).format(context.parsed.y);}}
+                       return label;}}}}}},
+                   datalabels: {{color: '#333', font: {{size: 13, weight: 'bold'}},
+                   formatter: function(value) {{return value.toFixed(2) + '万';}},
+                       anchor: 'end', align: 'top', padding: {{top: 2, right: 2}}}}}},
+               scales: {{y: {{beginAtZero: true, ticks: {{callback: function(value) {{
+                       return value.toFixed(2) + '万';}}, font: {{size: 13}}, color: '#474d55'}}, grid:{{color: 'rgba(203, 206, 208, 0.8)'}}}},
+                   x: {{ticks: {{font: {{size: 13}}, color: '#474d55'}}, grid:{{color: 'rgba(203, 206, 208, 0.8)'}}}}}}
+           }},
+           plugins: [ChartDataLabels]
+       }});
+	</script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {{
+            const overallScoreCtx = document.getElementById('overallScoreChart').getContext('2d');
+            const gradient = overallScoreCtx.createLinearGradient(0, 0, 200, 200);
+            gradient.addColorStop(0, '#165DFF');
+            gradient.addColorStop(1, '#36CFC9');
+            const overallScoreChart = new Chart(overallScoreCtx, {{type: 'doughnut',
+                data: {{datasets: [{{data: [83.03, 16.97],
+                    backgroundColor: [gradient, '#F2F3F5'], borderWidth: 0, cutout: '75%', hoverOffset: 10}}]}},
+                options: {{responsive: true, maintainAspectRatio: true,
+                    plugins: {{legend: {{display: false}}, tooltip: {{enabled: false}}}},
+                    animation: {{animateRotate: true, animateScale: true, duration: 2000, easing: 'easeOutQuart'}}}}}});
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            const radarChart = new Chart(radarCtx, {{type: 'radar',data: {{
+                labels: ['往来款风险', '资产类风险', '税负率相关指标', '应交税费风险', '所有者权益风险', '成本费用列支风险'],
+                datasets: [{{label: '维度得分',
+                    data: [10, 10, 7, 10, 10, 5.1],
+                    backgroundColor: 'rgba(12, 76, 138, 0.2)', borderColor: '#0C4C8A', pointBackgroundColor: '#0C4C8A', pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff', pointHoverBorderColor: '#0C4C8A', pointRadius: 4, pointHoverRadius: 6}}]}},
+                options: {{scales: {{r:{{pointLabels:{{font:{{size:12}}}}, grid:{{color: 'rgba(203, 206, 208, 0.8)'}}, angleLines: {{display: true, color: 'rgba(0, 0, 0, 0.05)'}},
+                        suggestedMin: 0, suggestedMax: 10, ticks: {{stepSize: 2, backdropColor: 'transparent'}}}}}},
+                    plugins: {{legend: {{display: false}}}},
+                    animation: {{duration: 2000, easing: 'easeOutQuart'}}}}}});
+            const progressBars = document.querySelectorAll('.progress-value');
+            setTimeout(() => {{progressBars.forEach(bar => {{bar.style.width = bar.style.width;}});}}, 300);}});
+    </script>
+</body>
+</html>

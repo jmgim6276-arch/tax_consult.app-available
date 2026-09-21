@@ -1,15 +1,22 @@
 import json
 import sys
+from importlib.metadata import version
 from pathlib import Path
 from pyecharts import options as opts
 from pyecharts.charts import Bar, Line, Pie, Grid, Scatter, Liquid, Gauge, Radar, Tree, TreeMap, WordCloud, Bar3D
 from pyecharts.commons.utils import JsCode
 from pyecharts.charts.base import Base
 
+if version('pyecharts') != '2.0.8':
+    raise RuntimeError('The approved reference serializer is pyecharts 2.0.8')
+
 root = Path(sys.argv[1]).resolve()
 files = sorted(root.glob('*.archived-spec'))
-if len(files) != 240:
-    raise RuntimeError(f'Expected 240 archived specifications, found {len(files)}')
+expected = 96 if len(sys.argv) == 3 and sys.argv[2] == '--focused' else 240
+if len(sys.argv) > 2 and sys.argv[2] != '--focused':
+    raise RuntimeError('Unknown capture mode')
+if len(files) != expected:
+    raise RuntimeError(f'Expected {expected} archived specifications, found {len(files)}')
 for file in files:
     captures = []
     def capture(chart, *args, **kwargs):
