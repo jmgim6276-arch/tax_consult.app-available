@@ -13,6 +13,7 @@ root=Path(sys.argv[1]).resolve()
 original_close=plt.close
 count=0
 for case in sorted(root.glob("case-*")):
+    if not case.is_dir():continue
     for kind in ("gauge","radar"):
         captured=[]
         def capture(figure=None):

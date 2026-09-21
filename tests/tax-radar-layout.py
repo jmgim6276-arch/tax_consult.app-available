@@ -19,6 +19,7 @@ root = Path(sys.argv[1]).resolve()
 original_close = plt.close
 records = []
 for case in sorted(root.glob("case-*")):
+    if not case.is_dir():continue
     expected = json.loads((case / "native.json").read_text(encoding="utf-8"))
     captured = []
 

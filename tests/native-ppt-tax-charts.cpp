@@ -38,6 +38,8 @@ int main(int argc,char** argv)
         if(!HistoricalTaxPresentationCharts::Build(result,static_cast<ENUM_Report_Theme>(theme),match.captured(1),native,error))return 7;
         QByteArray png;if(!HistoricalTaxPresentationCharts::Gauge(native,png,error))return 8;
         QFile image(directory+"/gauge-native.png");if(!image.open(QIODevice::WriteOnly)||image.write(png)!=png.size())return 9;
+        if(!HistoricalTaxPresentationCharts::Radar(native,png,error)){QTextStream(stderr)<<error<<endl;return 14;}
+        QFile radarImage(directory+"/radar-native.png");if(!radarImage.open(QIODevice::WriteOnly)||radarImage.write(png)!=png.size())return 15;
         QJsonArray radar;for(double value:native.radarValues)radar.append(value);
         QFile evidence(directory+"/native.json");if(!evidence.open(QIODevice::WriteOnly))return 10;
         evidence.write(QJsonDocument(QJsonObject{{"score",native.score},{"needleAngle",native.needleAngle},{"needleColor",native.needleColor.name()},
@@ -49,6 +51,15 @@ int main(int argc,char** argv)
     if(HistoricalTaxPresentationCharts::Build(bad,etheme_ppt_commercial,"red",invalid,error)||error.isEmpty()||invalid.score!=17)return 12;
     PresentationTemplatePlan plan;PresentationTemplateImage marker;marker.name="previous";plan.images.append(marker);
     if(HistoricalTaxPresentationCharts::AppendGauge("invalid",plan,error)||error.isEmpty()||plan.images.size()!=1||plan.images[0].name!="previous")return 13;
-    QTextStream(stdout)<<"PASS 60 original tax chart programs, native gauges and score models"<<endl;
+    if(HistoricalTaxPresentationCharts::Radar(invalid,previous,error)||error.isEmpty()||previous!="previous")return 16;
+    if(HistoricalTaxPresentationCharts::AppendRadar("invalid",false,plan,error)||error.isEmpty()||plan.images.size()!=1)return 17;
+    invalid.radarLabels=QStringList{"a","b","c","d","e","f"};invalid.radarValues=QVector<double>(6,0);
+    invalid.radarColor=Qt::red;invalid.textColor=Qt::black;
+    for(double value:{-1.0,10.01,std::numeric_limits<double>::quiet_NaN()})
+    {
+        invalid.radarValues[0]=value;
+        if(HistoricalTaxPresentationCharts::Radar(invalid,previous,error)||error.isEmpty()||previous!="previous")return 18;
+    }
+    QTextStream(stdout)<<"PASS 60 original tax chart programs, native gauges/radars and score models"<<endl;
     return 0;
 }
