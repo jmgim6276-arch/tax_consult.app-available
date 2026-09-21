@@ -345,6 +345,27 @@ public:
         return true;
     }
 
+    bool EditShape(const PresentationTemplateShapeEdit& operation,QString& error)
+    {
+        if(!operation.shapeId || operation.x < -1 || operation.x>100000000 || operation.width < -1 || operation.width==0 || operation.width>100000000)
+            return Fail(error,QStringLiteral("无效形状编辑参数"));
+        QDomDocument* doc;if(!Slide(operation.slide,doc,error))return false;
+        auto tree=Child(Child(doc->documentElement(),"cSld"),"spTree");
+        for(auto node=tree.firstChild();!node.isNull();node=node.nextSibling())
+        {
+            auto shape=node.toElement();QVector<QDomElement> ids;Descendants(shape,"cNvPr",ids);
+            if(ids.size()!=1 || ids[0].attribute("id").toUInt()!=operation.shapeId)continue;
+            if(operation.remove){tree.removeChild(node);return true;}
+            auto transform=Child(shape,"xfrm");if(transform.isNull())transform=Child(Child(shape,"spPr"),"xfrm");
+            auto offset=Child(transform,"off"),extent=Child(transform,"ext");
+            if(offset.isNull()||extent.isNull())return Fail(error,QStringLiteral("形状缺少位置或尺寸"));
+            if(operation.x>=0)offset.setAttribute("x",QString::number(operation.x));
+            if(operation.width>=0)extent.setAttribute("cx",QString::number(operation.width));
+            return true;
+        }
+        return !operation.required || Fail(error,QStringLiteral("找不到指定形状"));
+    }
+
     bool FillTable(const PresentationTemplateTable& operation, QString& error)
     {
         QDomDocument* doc;
@@ -362,6 +383,15 @@ public:
         const int columns = Children(Child(table, "tblGrid"), "gridCol").size();
         if (operation.firstRow < 0 || operation.firstRow >= rows.size() || operation.rows.size() > 10000)
             return Fail(error, QStringLiteral("表格模板行无效"));
+        if(!operation.columnWidths.isEmpty())
+        {
+            if(operation.columnWidths.size()!=columns)return Fail(error,QStringLiteral("表格列宽数量不符"));
+            qint64 total=0;for(qint64 width:operation.columnWidths){if(width<=0||width>100000000)return Fail(error,QStringLiteral("无效表格列宽"));total+=width;}
+            const auto frame=table.parentNode().parentNode().parentNode().toElement();auto extent=Child(Child(frame,"xfrm"),"ext");
+            if(total>100000000||extent.isNull())return Fail(error,QStringLiteral("表格宽度无效"));
+            auto grid=Children(Child(table,"tblGrid"),"gridCol");for(int i=0;i<columns;++i)grid[i].setAttribute("w",QString::number(operation.columnWidths[i]));
+            extent.setAttribute("cx",QString::number(total));
+        }
         for (const auto& row : operation.rows)
             if (row.size() != columns) return Fail(error, QStringLiteral("表格数据列数与模板不符"));
         // Clone the original style row before changing any of its values.
@@ -539,6 +569,8 @@ public:
                 table.slide=slides.size()-1;
                 if(!FillTable(table,error))return false;
             }
+            for(auto cell:operation.cells){cell.slide=slides.size()-1;if(!ReplaceCell(cell,error))return false;}
+            for(auto edit:operation.shapeEdits){edit.slide=slides.size()-1;if(!EditShape(edit,error))return false;}
             number=1;QString id;
             do{id=QStringLiteral("rId%1").arg(number++);}while(ids.contains(id));ids.insert(id);
             auto rel=Add(rels,rels.documentElement(),"Relationship");
@@ -590,6 +622,7 @@ bool NativePresentationTemplate::Write(const QString& templatePath, const QStrin
     for (const auto& operation : plan.cells) if (!package.ReplaceCell(operation, error)) return false;
     for (const auto& operation : plan.rowHeights) if (!package.SetRowHeight(operation, error)) return false;
     for (const auto& operation : plan.shapeWidths) if (!package.SetShapeWidth(operation, error)) return false;
+    for (const auto& operation : plan.shapeEdits) if (!package.EditShape(operation, error)) return false;
     for (const auto& operation : plan.images) if (!package.InsertImage(operation, error)) return false;
     return package.Delete(plan.deletedSlides, error) && package.Continue(plan.continuations,error) && package.Save(outputPath, error);
 }

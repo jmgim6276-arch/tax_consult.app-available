@@ -92,6 +92,23 @@ def queue_tax_asset_pages(prs, rows, insert_table_data):
         raise ValueError('invalid asset overview rows')
     slide=prs.slides[61];part=slide.part.partname.lstrip('/')
     tree=slide.shapes._spTree;original=copy.deepcopy(tree)
+    wide=any(len(value)>8 for row in rows for value in row[1:])
+    def layout(chart_only):
+        shapes={shape.shape_id:shape for shape in slide.shapes}
+        removed=(9,3,5) if chart_only else (8,6)
+        if not all(key in shapes for key in removed):raise ValueError('missing asset layout shapes')
+        for key in removed:tree.remove(shapes[key]._element)
+        if chart_only:
+            if 4 in shapes:tree.remove(shapes[4]._element)
+            shapes[8].width=11477625
+            for shape in slide.shapes:
+                if shape.shape_type==13:shape.left=(prs.slide_width-shape.width)//2
+        else:
+            shapes[9].left=361950;shapes[9].width=11477625
+            shapes[3].left=546100;shapes[5].left=500380
+            if 4 in shapes:shapes[4].left=546100;shapes[4].width=11118215
+            for shape in list(slide.shapes):
+                if shape.shape_type==13:tree.remove(shape._element)
     prepared=[]
     try:
         for start in range(0,len(rows),5):
@@ -100,16 +117,21 @@ def queue_tax_asset_pages(prs, rows, insert_table_data):
             if not insert_table_data(prs,61,group):raise ValueError('missing asset overview table')
             table=next(shape.table for shape in slide.shapes if shape.has_table)
             while len(table.rows)>len(group)+1:table._tbl.remove(table.rows[-1]._tr)
+            if wide:
+                for column,width in zip(table.columns,(2540000,2286000,2286000,2286000,1722120)):column.width=width
+                layout(False)
             table.rows[0].height=table.rows[0].height # refresh graphic-frame height
             prepared.append(_risk_bytes(slide._element))
-        first=_risk_xml(prepared[0]).find('{'+_RP+'}cSld/{'+_RP+'}spTree')
+        first=original if wide else _risk_xml(prepared[0]).find('{'+_RP+'}cSld/{'+_RP+'}spTree')
         tree[:]=[copy.deepcopy(child) for child in first]
-        if len(prepared)>1:
+        if wide:layout(True)
+        remaining=prepared if wide else prepared[1:]
+        if remaining:
             queue=getattr(prs,'_risk_queue', [])
-            if len(queue)+len(prepared)-1>1000:raise ValueError('too many continuation pages')
+            if len(queue)+len(remaining)>1000:raise ValueError('too many continuation pages')
             snapshot=io.BytesIO();prs.save(snapshot);snapshot.seek(0);source=_risk_read(snapshot)
             if not hasattr(prs,'_risk_source'):prs._risk_source=source
-            queue.extend((part,part,blob,source) for blob in prepared[1:]);prs._risk_queue=queue
+            queue.extend((part,part,blob,source) for blob in remaining);prs._risk_queue=queue
     except Exception:
         tree[:]=[copy.deepcopy(child) for child in original]
         raise
