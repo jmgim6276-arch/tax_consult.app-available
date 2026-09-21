@@ -428,7 +428,7 @@ bool CWTJ_DC_SW_ppt::GenSFLPng(CWBB &cwbb, bool& bHaveZZSSFL, double& dmll, doub
                           "    ax.spines['top'].set_visible(False)\n"
                           "    ax.spines['right'].set_visible(False)");
     if (etheme == etheme_ppt_dark)
-        vecAllChart.push_back("    ax.set_ylabel('金额（万元）', color='white')\n"
+        vecAllChart.push_back("    ax.set_ylabel('百分比（%）', color='white')\n"
                               "    ax.tick_params(axis='x', colors='white')\n"
                               "    ax.tick_params(axis='y', colors='white')\n"
                               "    ax.spines['left'].set_color('white')\n"
