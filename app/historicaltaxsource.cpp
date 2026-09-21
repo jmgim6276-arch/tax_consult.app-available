@@ -17,6 +17,17 @@
 #include "swtjzb.h"
 using LegacyAnalysisHelpers::CutDoubleStringTailZero;
 
+// Plain result fields enter an HTML text node inside the archived f-string
+// template. Escape both boundaries, without touching source-owned rich markup.
+static QString TaxTemplateText(const QString& value)
+{
+    QString escaped = value.toHtmlEscaped();
+    escaped.replace("\\", "\\\\");
+    escaped.replace("{", "{{");
+    escaped.replace("}", "}}");
+    return escaped;
+}
+
 // Archived func.cpp formatting, without its unrelated application dependencies.
 static QString GetCutZeroDouble(double value)
 {
@@ -108,7 +119,7 @@ bool HistoricalTaxSource::GenerateReport(CWBB &cwbb, SWFX_RESULT& swfxresult, bo
 
 #if 1
     vecAllLine.push_back("        <div class=\"header\">");
-    vecAllLine.push_back("            <div class=\"logo\">" + strGS + "</div>");
+    vecAllLine.push_back("            <div class=\"logo\">" + TaxTemplateText(strGS) + "</div>");
     vecAllLine.push_back("            <div class=\"report-title\">" + strBGQ + "税务风险分析报告" + "</div>");
     vecAllLine.push_back("            <p class=\"sub-title\">—— " + cwtjms.GetSWSlogon() + " ——</p>");
     vecAllLine.push_back("        </div>");
@@ -4948,17 +4959,17 @@ void HistoricalTaxSource::GetEnding(CWBB &cwbb, vector<QString> &vecAllChart, ve
     else
         vecAllLine.push_back("                    <div class=\"mt-12 w-full\">");
     if (swfxresult.nfs >= 80)
-        vecAllLine.push_back("                        <h4 class=\"font-semibold text-green-800 text-lg\">" + swfxresult.strFSTitle + "</h4>\n"
+        vecAllLine.push_back("                        <h4 class=\"font-semibold text-green-800 text-lg\">" + TaxTemplateText(swfxresult.strFSTitle) + "</h4>\n"
                              "                        <div class=\"my-2 h-px bg-green-200\"></div>\n"
-                             "                        <p class=\"text-green-700 text-sm\">" + swfxresult.strFSMS + "。</p>");
+                             "                        <p class=\"text-green-700 text-sm\">" + TaxTemplateText(swfxresult.strFSMS) + "。</p>");
     else if (swfxresult.nfs >= 60)
-        vecAllLine.push_back("                        <h4 class=\"font-semibold text-yellow-800 text-lg\">" + swfxresult.strFSTitle + "</h4>\n"
+        vecAllLine.push_back("                        <h4 class=\"font-semibold text-yellow-800 text-lg\">" + TaxTemplateText(swfxresult.strFSTitle) + "</h4>\n"
                              "                        <div class=\"my-2 h-px bg-yellow-200\"></div>\n"
-                             "                        <p class=\"text-yellow-700 text-sm\">" + swfxresult.strFSMS + "。</p>");
+                             "                        <p class=\"text-yellow-700 text-sm\">" + TaxTemplateText(swfxresult.strFSMS) + "。</p>");
     else
-        vecAllLine.push_back("                        <h4 class=\"font-semibold text-red-800 text-lg\">" + swfxresult.strFSTitle + "</h4>\n"
+        vecAllLine.push_back("                        <h4 class=\"font-semibold text-red-800 text-lg\">" + TaxTemplateText(swfxresult.strFSTitle) + "</h4>\n"
                              "                        <div class=\"my-2 h-px bg-red-200\"></div>\n"
-                             "                        <p class=\"text-red-700 text-sm\">" + swfxresult.strFSMS + "。</p>");
+                             "                        <p class=\"text-red-700 text-sm\">" + TaxTemplateText(swfxresult.strFSMS) + "。</p>");
     vecAllLine.push_back("                    </div>\n"
                          "                </div>");
     if (etheme == etheme_dark)
@@ -4999,10 +5010,10 @@ void HistoricalTaxSource::GetEnding(CWBB &cwbb, vector<QString> &vecAllChart, ve
         }
         vecAllLine.push_back("                                <div class=\"flex items-center mb-2\">\n"
                              "                                    <i class=\"fa fa-" + GetEnding_Fa(swfxresult.vecWeak.at(i).epart) + " text-red-500 text-xl mr-2\"></i>\n"
-                             "                                    <span class=\"text-danger font-medium\">" + swfxresult.vecWeak.at(i).strTitle + "</span>\n"
+                             "                                    <span class=\"text-danger font-medium\">" + TaxTemplateText(swfxresult.vecWeak.at(i).strTitle) + "</span>\n"
                              "                                </div>\n"
                              "                                <p class=\"text-gray-" + (QString)((etheme==etheme_dark)?"300":"600") + " text-sm\">"
-                             + swfxresult.vecWeak.at(i).strMS + "。</p>\n"
+                             + TaxTemplateText(swfxresult.vecWeak.at(i).strMS) + "。</p>\n"
                              "                            </div>");
     }
     vecAllLine.push_back("                       </div>\n"
@@ -5043,10 +5054,10 @@ void HistoricalTaxSource::GetEnding(CWBB &cwbb, vector<QString> &vecAllChart, ve
         }
         vecAllLine.push_back("                                <div class=\"flex items-center mb-2\">\n"
                              "                                    <i class=\"fa fa-" + GetEnding_Fa(swfxresult.vecAdv.at(i).epart) + " text-green-500 text-xl mr-2\"></i>\n"
-                             "                                    <span class=\"text-green-500 font-medium\">" + swfxresult.vecAdv.at(i).strTitle + "</span>\n"
+                             "                                    <span class=\"text-green-500 font-medium\">" + TaxTemplateText(swfxresult.vecAdv.at(i).strTitle) + "</span>\n"
                              "                                </div>\n"
                              "                                <p class=\"text-gray-" + (QString)((etheme==etheme_dark)?"300":"600") + " text-sm\">"
-                             + swfxresult.vecAdv.at(i).strMS + "。</p>\n"
+                             + TaxTemplateText(swfxresult.vecAdv.at(i).strMS) + "。</p>\n"
                              "                            </div>");
     }
     vecAllLine.push_back("                        </div>\n"

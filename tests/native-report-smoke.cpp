@@ -126,7 +126,7 @@ int main(int argc, char* argv[])
     SWFX_MS risk;
     risk.epart = eswfx_part_srcbfy;
     risk.strTitle = QStringLiteral("测试风险提示");
-    risk.strMS = QStringLiteral("用于验证 HTML 特殊字符转义：<script>");
+    risk.strMS = QStringLiteral("用于验证 HTML 特殊字符转义：<script>window.reportTextExecuted=true</script> & {value} \\n");
     result.vecWeak.push_back(risk);
 
     SWFX_MS positive;
@@ -205,6 +205,12 @@ int main(int argc, char* argv[])
         return 3;
     const QString financialHtml = QString::fromUtf8(financialHtmlFile.readAll());
     const QString taxHtml = QString::fromUtf8(taxHtmlFile.readAll());
+    if (!taxHtml.contains(risk.strMS.toHtmlEscaped())
+            || taxHtml.contains(QStringLiteral("<script>window.reportTextExecuted=true</script>")))
+    {
+        QTextStream(stderr) << "Tax narrative must remain literal text" << endl;
+        return 15;
+    }
     // The archived s_nMSType == 1 branch omits the asset and liability detail
     // tables together, independently of the selected theme. Keep the five
     // mandatory tables and require a complete optional pair in other branches.
