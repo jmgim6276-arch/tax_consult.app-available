@@ -3230,7 +3230,7 @@ bool CWTJ_DC_SW_ppt::GenYJSF(CWBB &cwbb,
         }
         else if (dyjsf_qm < dyjsf_qc)
         {
-            strBD = "↓" + strValue.remove("-");
+            strBD = "↓" + QString(strValue).remove("-");
             strBJ = "较" + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQCName) + "减少";
         }
     }
@@ -3348,7 +3348,7 @@ void CWTJ_DC_SW_ppt::GetYJSF_Card(CWBB &cwbb, int nIndex, bool bYuan, double dVa
             }
             else if (dbq < dsq)
             {
-                strBD = "↓" + strValue.remove("-");
+                strBD = "↓" + QString(strValue).remove("-");
                 strBJ = "较" + CWTJ_Base::GetZCFZB_SQName(cwbb.lrb.strSQName) + "减少";
             }
             else
