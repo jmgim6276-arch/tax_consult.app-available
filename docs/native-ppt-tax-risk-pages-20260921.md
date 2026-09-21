@@ -1,5 +1,7 @@
 # 税务风险结论原生选页候选
 
+后续更新：原生路径已在[风险续页候选](native-ppt-tax-risk-continuations-20260921.md)中支持超过四条的完整分页。下文拒绝超容量输入的描述保留为本阶段历史边界；旧复用路径仍待同步修复。
+
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)。基线为 PR #29 的 `35012bdd2a9d55ddf35c9e384abbccd2af7417ca`。本阶段适配七个税务板块共用的 `CWTJ_Base_ppt::FXCL` 选页与文字填充能力；不修改风险判断，不切换完整报告入口。
 
 ## 范围
