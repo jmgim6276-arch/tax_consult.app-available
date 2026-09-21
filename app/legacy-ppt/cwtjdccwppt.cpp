@@ -4219,8 +4219,10 @@ bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine
 
     if (s_cwztresult.strListAdv.empty() && s_cwztresult.strListWeak.empty() && s_cwztresult.strListYD.empty())
     {
-        vecDeletePage.push_back(24);
-        vecDeletePage.push_back(25);
+        // Original template summary variants are 35/36. Indices 24/25 belong
+        // to income/cost analysis and may already be scheduled for deletion.
+        vecDeletePage.push_back(35);
+        vecDeletePage.push_back(36);
         return true;
     }
 
