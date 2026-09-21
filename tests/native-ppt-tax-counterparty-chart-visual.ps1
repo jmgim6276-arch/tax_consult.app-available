@@ -17,7 +17,7 @@ foreach($view in @([Microsoft.Win32.RegistryView]::Registry32,[Microsoft.Win32.R
 $holder=$application.Presentations.Add(0);$count=0
 try {
     foreach($theme in 6..10) {
-        foreach($sample in @('1-1-1','4-1-0','6-0-1','9-1-0')) {
+        foreach($sample in @('1-1-1','2-1-1','4-1-0','6-0-1','9-1-0')) {
             $case="case-$sample-$theme"
             foreach($kind in @('native','original','same-image')) {
                 $path=Join-Path (Join-Path $reports $case) "$kind.pptx"
@@ -33,5 +33,5 @@ try {
         Write-Output "Rendered native/original/same-image chapter overviews: $theme"
     }
 } finally {$holder.Close();try{$application.Quit()}catch{}}
-if($count -ne 60){throw "Incomplete output: $count"}
-Write-Output 'Rendered 60 chapter overview pages; original PNG parity requires separate visual inspection.'
+if($count -ne 75){throw "Incomplete output: $count"}
+Write-Output 'Rendered 75 chapter overview pages; original PNG parity requires separate visual inspection.'

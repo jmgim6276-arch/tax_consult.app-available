@@ -10,5 +10,5 @@ for path in root.glob('*-native.png'):
     original=Image.open(path.with_name(path.name.replace('-native.png','-original.png'))).convert('RGB')
     assert original.size==a.size
     count+=1
-assert count==20,count
-print('PASS 20 same-PNG original/native page pairs; actual Matplotlib/Qt raster differences are not ignored')
+assert count==25,count
+print('PASS 25 same-PNG original/native page pairs; actual Matplotlib/Qt raster differences are not ignored')

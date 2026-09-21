@@ -15,6 +15,8 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.colors import to_hex
+import numpy as np
+from PIL import Image
 from pptx import Presentation
 from pptx.util import Pt, Cm
 from pptx.dml.color import RGBColor
@@ -27,6 +29,19 @@ ns = {'p': 'http://schemas.openxmlformats.org/presentationml/2006/main',
       'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
 def canonical(n):
     return n.tag, sorted(n.attrib.items()), n.text, n.tail, [canonical(c) for c in n]
+def inspect_constant_line(path, color):
+    with Image.open(path) as image:
+        pixels = np.asarray(image.convert('RGBA'))
+    rgb = [int(color[i:i+2], 16) for i in (1, 3, 5)]
+    mask = np.all(pixels[:, :, :3] == rgb, axis=2) & (pixels[:, :, 3] == 255)
+    row = mask[np.argmax(mask.sum(axis=1))]
+    edges = np.diff(np.r_[False, row, False].astype(int))
+    starts, ends = np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)
+    longest = max(ends-starts) if len(starts) else 0
+    assert longest >= pixels.shape[1] * .6, (path, 'grid painted over constant line', longest)
+    height = int(mask.sum(axis=0).max())
+    # Count fully opaque pixels only; each rasterizer has different edge AA.
+    assert 6 <= height <= 10, (path, 'six-point marker with one-point edge', height)
 def read(path):
     pages = []
     with ZipFile(path) as z:
@@ -46,13 +61,14 @@ def read(path):
             pages.append((canonical(tree), chart))
     return pages
 
-close = plt.close; count = 0; differences = []
+close = plt.close; count = 0; raster_cases = 0; differences = []
 for case in sorted(root.glob('case-*')):
     model = json.loads((case / 'native.json').read_text(encoding='utf8')); records = []
     def inspect(figure=None):
         if plt.get_fignums() and plt.gcf().axes:
             fig = plt.gcf(); ax = fig.axes[0]; horizontal = model['horizontal']
             lines = bool(ax.lines)
+            assert ax.get_axisbelow() == 'line' and ax.xaxis.get_zorder() == ax.yaxis.get_zorder() == 1.5
             categories = [t.get_text() for t in (ax.get_yticklabels() if horizontal else ax.get_xticklabels())]
             record = {'line': lines, 'title': ax.get_title(),
                       'axisTitle': ax.get_xlabel() if horizontal else ax.get_ylabel(),
@@ -69,9 +85,12 @@ for case in sorted(root.glob('case-*')):
             if lines:
                 record.update(values=list(ax.lines[0].get_ydata()), lineColor=to_hex(ax.lines[0].get_color()))
                 assert ax.lines[0].get_marker() == 'o' and ax.lines[0].get_linewidth() == 3.5
+                assert ax.lines[0].get_markersize() == 6 and ax.lines[0].get_markeredgewidth() == 1
+                assert ax.lines[0].get_zorder() == 2
             else:
                 group = ax.containers[0]
                 assert group.orientation == ('horizontal' if horizontal else 'vertical')
+                assert all(p.get_zorder() == 1 for p in group.patches)
                 record.update(values=list(group.datavalues), colors=[to_hex(p.get_facecolor()) for p in group.patches])
                 assert all(math.isclose(p.get_height() if horizontal else p.get_width(), .3) for p in group.patches)
             records.append(record)
@@ -89,12 +108,17 @@ for case in sorted(root.glob('case-*')):
         assert all(math.isclose(a, b, abs_tol=1e-10) for a, b in zip(actual[key], model[key])), (case, key, actual[key], model[key])
     assert actual['tickLabels'] == model['tickLabels'], (case, 'visible tick labels', actual['tickLabels'], model['tickLabels'])
     assert len(actual['ticks']) == len(model['ticks']) and all(math.isclose(a, b, abs_tol=1e-10) for a, b in zip(actual['ticks'], model['ticks'])), (case, 'visible ticks')
+    if model['line'] and len(model['values']) == 2 and model['values'][0] == model['values'][1]:
+        inspect_constant_line(Path(model['script']).parent / 'report/pic/wl.png', model['lineColor'])
+        inspect_constant_line(case / 'report/pic/native.png', model['lineColor'])
+        raster_cases += 2
     for value, position in zip(model['values'], actual['labelPositions']):
         expected = value + model['labelOffset'] if model['line'] else value if model['horizontal'] else max(0, value)
         assert math.isclose(position[0 if model['horizontal'] else 1], expected, abs_tol=1e-10), (case, 'label position')
     left, bottom, width, height = actual['bounds']; w, h = model['size']
     actual['plot'] = [left*w, (1-bottom-height)*h, width*w, height*h]
     actual['nativePlotDifference'] = [a-b for a, b in zip(model['plot'], actual['plot'])]
+    assert all(abs(delta) <= 2 for delta in actual['nativePlotDifference']), (case, 'axes geometry exceeds 2px', actual['nativePlotDifference'])
     differences.append({'case': case.name, 'difference': actual['nativePlotDifference']})
     (case / 'original.json').write_text(json.dumps(actual, ensure_ascii=False, indent=2), encoding='utf8')
     theme = ('commercial', 'dark', 'red', 'green', 'white')[model['theme'] - 6]
@@ -118,6 +142,6 @@ for case in sorted(root.glob('case-*')):
             assert a[1] != b[1], (case, 'independent rendering')
     count += 1
     print('PASS original chart and chapter:', case.name, flush=True)
-assert count == 180, count
+assert count == 180 and raster_cases == 10, (count, raster_cases)
 (root / 'layout-differences.json').write_text(json.dumps(differences, indent=2), encoding='utf8')
-print('PASS 180 actual Matplotlib models and 360 chapter/reference pairs; axes differences recorded, not accepted as pixel parity')
+print('PASS 180 actual Matplotlib models, 360 chapter/reference pairs and 10 constant-line raster checks; axes within 2px, not full pixel parity')

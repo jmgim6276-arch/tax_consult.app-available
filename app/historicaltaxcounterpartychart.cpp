@@ -114,6 +114,10 @@ bool HistoricalTaxCounterpartyChart::Render(const HistoricalTaxCounterpartyChart
     // 3.5 pt tick padding. Vertical labels add 4 pt (bars) / 10 pt (line).
     const double left=data.horizontal?24.7222222222+categoryWidth:48.2777777778+(chart.lines?8.3333333333:0)+tickWidth;
     const double top=data.horizontal?54.7777777778:59.7777777778,bottom=chart.size.height()-(data.horizontal?62.2777777778:40.7222222222);
+    double catMin=chart.lines?0:-.15,catMax=chart.lines?count-1:count-1+.15;
+    if(catMin==catMax){catMin-=.05;catMax+=.05;}
+    const double catSpan=catMax-catMin;catMin-=catSpan*.05;catMax+=catSpan*.05;
+    auto category=[&](double value){return (value-catMin)/(catMax-catMin);};
     double width=chart.size.width()-left-15;
     if(data.horizontal)
     {
@@ -131,13 +135,21 @@ bool HistoricalTaxCounterpartyChart::Render(const HistoricalTaxCounterpartyChart
             width=chart.size.width()-left-15-overhang;
         }
     }
+    else
+    {
+        // The original single tight_layout pass also reserves right margin
+        // for a centered amount/category extending past the initial axes.
+        double overhang=0;
+        for(int i=0;i<count;++i)
+        {
+            const double halfWidth=qMax(tickFont.width(chart.categories[i]),labelFont.width(series.labels[i]))/2;
+            overhang=qMax(overhang,(category(i)-1)*chart.size.width()*.775+halfWidth);
+        }
+        width-=overhang;
+    }
     if(width<100){error=QStringLiteral("往来款项图表标注没有足够空间");return false;}
     layout.plot=QRectF(left,top,width,bottom-top);
     const QRectF plot=layout.plot;
-    double catMin=chart.lines?0:-.15,catMax=chart.lines?count-1:count-1+.15;
-    if(catMin==catMax){catMin-=.05;catMax+=.05;}
-    const double catSpan=catMax-catMin;catMin-=catSpan*.05;catMax+=catSpan*.05;
-    auto category=[&](double value){return (value-catMin)/(catMax-catMin);};
     auto amount=[&](double value){return (value-layout.yMinimum)/(layout.yMaximum-layout.yMinimum);};
     auto point=[&](double index,double value){return data.horizontal?QPointF(plot.left()+amount(value)*plot.width(),plot.bottom()-category(index)*plot.height()):
         QPointF(plot.left()+category(index)*plot.width(),plot.bottom()-amount(value)*plot.height());};
@@ -146,20 +158,28 @@ bool HistoricalTaxCounterpartyChart::Render(const HistoricalTaxCounterpartyChart
     QPainter painter(&image);painter.translate(256,128);painter.setRenderHints(QPainter::Antialiasing|QPainter::TextAntialiasing);
     const QColor axes=chart.dark?QColor(Qt::white):QColor(Qt::black);
     painter.save();painter.setClipRect(plot);
+    auto drawGrid=[&]()
+    {
+        QPen grid(QColor(176,176,176,178),.8*100/72);grid.setDashPattern(QVector<qreal>{3.7,1.6});painter.setPen(grid);
+        for(double value:layout.ticks)
+        {
+            const QPointF p=point(0,value);
+            if(data.horizontal)painter.drawLine(QPointF(p.x(),plot.top()),QPointF(p.x(),plot.bottom()));
+            else painter.drawLine(QPointF(plot.left(),p.y()),QPointF(plot.right(),p.y()));
+        }
+    };
+    // Original axisbelow='line': grid above bars, below lines and markers.
+    if(chart.lines)drawGrid();
     if(chart.lines)
     {
         QPainterPath path;path.moveTo(point(0,series.values[0]));for(int i=1;i<count;++i)path.lineTo(point(i,series.values[i]));
         painter.setPen(QPen(data.lineColor,3.5*100/72));painter.drawPath(path);painter.setBrush(data.lineColor);
+        // Matplotlib's default marker edge is 1 pt, independent of line width.
+        painter.setPen(QPen(data.lineColor,100/72.0));
         for(int i=0;i<count;++i)painter.drawEllipse(point(i,series.values[i]),3*100/72.0,3*100/72.0);
     }
     else for(int i=0;i<count;++i)painter.fillRect(QRectF(point(i-.15,0),point(i+.15,series.values[i])).normalized(),series.colors[i]);
-    QPen grid(QColor(176,176,176,178),.8*100/72);grid.setDashPattern(QVector<qreal>{3.7,1.6});painter.setPen(grid);
-    for(double value:layout.ticks)
-    {
-        const QPointF p=point(0,value);
-        if(data.horizontal)painter.drawLine(QPointF(p.x(),plot.top()),QPointF(p.x(),plot.bottom()));
-        else painter.drawLine(QPointF(plot.left(),p.y()),QPointF(plot.right(),p.y()));
-    }
+    if(!chart.lines)drawGrid();
     painter.restore();painter.setPen(QPen(axes,.8*100/72));painter.setFont(Font(10));
     painter.drawLine(plot.bottomLeft(),plot.topLeft());painter.drawLine(plot.bottomLeft(),plot.bottomRight());
     auto xLabel=[&](double x,const QString& text){painter.drawLine(QPointF(x,plot.bottom()),QPointF(x,plot.bottom()+5));painter.drawText(QPointF(x-tickFont.width(text)/2,plot.bottom()+10+tickFont.ascent()),text);};
