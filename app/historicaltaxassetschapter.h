@@ -6,6 +6,7 @@ struct HistoricalTaxAssetsData
 {
     bool visible=false;
     QStringList names;
+    QStringList periods; // original short names, without table-specific units
     QVector<double> opening,ending;
     QVector<QStringList> table,details;
 };
