@@ -95,7 +95,7 @@ for case in sorted(root.glob('case-*')):
                     assert line.get_marker() == 'o' and line.get_zorder() == 2
                     values = list(line.get_ydata()); colors = [to_hex(line.get_color())]*n
                     for i, (value, label) in enumerate(zip(values, texts)):
-                        zero_pair = False
+                        zero_pair = model['series'][0]['values'][i] == model['series'][1]['values'][i] == 0
                         x, y = label.get_position()
                         assert math.isclose(x, i+(1 if j else -1)*model['labelOffsetX'], abs_tol=1e-10)
                         assert math.isclose(y, 0 if zero_pair else value+model['labelOffsetsData'][j], abs_tol=1e-10)
@@ -106,7 +106,7 @@ for case in sorted(root.glob('case-*')):
                 else:
                     group = ax.containers[j]; values = list(group.datavalues); colors = [to_hex(p.get_facecolor()) for p in group.patches]
                     for i, (p, label) in enumerate(zip(group.patches, texts)):
-                        zero_pair = False
+                        zero_pair = model['series'][0]['values'][i] == model['series'][1]['values'][i] == 0
                         assert math.isclose(p.get_width(), .25) and p.get_zorder() == 1
                         assert math.isclose(label.xy[0], i+(.125 if j else -.125), abs_tol=1e-10)
                         assert math.isclose(label.xy[1], values[i], abs_tol=1e-10)
