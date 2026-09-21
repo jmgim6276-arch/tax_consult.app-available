@@ -1,0 +1,56 @@
+#ifndef NATIVEPRESENTATIONTEMPLATE_H
+#define NATIVEPRESENTATIONTEMPLATE_H
+
+#include <QByteArray>
+#include <QMap>
+#include <QStringList>
+#include <QVector>
+
+// All slide indices refer to the original template, even after conditional
+// deletion. Coordinates and sizes use OOXML EMUs (914400 per inch).
+struct PresentationTemplateText
+{
+    QString text;
+    int fontSize = 0; // hundredths of a point; zero preserves the template
+};
+
+struct PresentationTemplateReplacement
+{
+    int slide = 0;
+    QMap<QString, PresentationTemplateText> values; // exact trimmed run text
+};
+
+struct PresentationTemplateTable
+{
+    int slide = 0;
+    int table = 0; // top-level tables only, matching the original helper
+    int firstRow = 1;
+    QVector<QStringList> rows;
+};
+
+struct PresentationTemplateImage
+{
+    int slide = 0;
+    QString name;
+    QByteArray png;
+    qint64 x = 0, y = 0, width = 0, height = 0;
+};
+
+struct PresentationTemplatePlan
+{
+    QVector<PresentationTemplateReplacement> replacements;
+    QVector<PresentationTemplateTable> tables;
+    QVector<PresentationTemplateImage> images;
+    QVector<int> deletedSlides;
+};
+
+class NativePresentationTemplate
+{
+public:
+    // Edits a copy in memory, preserving every untouched package part. Commits
+    // atomically only after the entire plan succeeds; never rewrites the source.
+    static bool Write(const QString& templatePath, const QString& outputPath,
+                      const PresentationTemplatePlan& plan, QString& error);
+};
+
+#endif
