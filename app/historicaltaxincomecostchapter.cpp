@@ -53,7 +53,12 @@ bool Read(CWBB& report,ENUM_CWTJ_HY industry,HistoricalTaxIncomeCostData& data,Q
     if(second==esrcb_swfx_sjjfjnot0)expense(QStringLiteral("税金及附加"),l.dsjjfj_sq,l.dsjjfj_bq);
     if(second==esrcb_swfx_yywzcnot0)expense(QStringLiteral("营业外支出"),l.dyywzc_sq,l.dyywzc_bq);
     if(second==esrcb_swfx_lxsrnot0)expense(QStringLiteral("利息收入"),l.dlxsr_sq,l.dlxsr_bq);
-    if(data.expenseTable.size()<2){error=QStringLiteral("成本费用列支分析数据错误2");return false;}
+    if(data.expenseTable.size()==1)
+    {
+        QStringList emptyRow{QStringLiteral("无可展示明细")};
+        while(emptyRow.size()<data.expenseTable[0].size())emptyRow<<QStringLiteral("--");
+        data.expenseTable<<emptyRow;
+    }
     data.incomeSlide=data.cumulative?33:32;data.expenseSlide=data.cumulative?35:34;data.visible=true;return true;
 }
 void Table(const QVector<QStringList>& rows,int slide,bool expense,PresentationTemplatePlan& plan)

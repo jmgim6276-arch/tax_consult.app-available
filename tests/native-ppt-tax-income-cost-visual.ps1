@@ -17,7 +17,7 @@ foreach($view in @([Microsoft.Win32.RegistryView]::Registry32,[Microsoft.Win32.R
 $holder=$application.Presentations.Add(0);$count=0
 try {
     foreach($theme in @('commercial','dark','red','green','white')) {
-        foreach($case in @('case-0-0-0-0','case-1-0-0-0','case-4-0-0-0','case-19-0-0-0','case-39-0-0-0','case-39-1-0-0','case-43-0-0-0','case-43-1-0-0')) {
+        foreach($case in @('case-0-0-0-0','case-1-0-0-0','case-4-0-0-0','case-19-0-0-0','case-39-0-0-0','case-39-1-0-0','case-42-0-0-0','case-42-1-0-0','case-43-0-0-0','case-43-1-0-0')) {
             $name="$case-$theme";$metadata=Get-Content (Join-Path $reports "$case.json") -Raw -Encoding UTF8 | ConvertFrom-Json
             $kept=@(32..44 | Where-Object {$metadata.deleted -notcontains $_});$expected=1+$kept.Count+$metadata.continuations.Count
             foreach($kind in @('native','reference')) {
@@ -36,5 +36,5 @@ try {
         Write-Output "Rendered income-cost text pages: $theme"
     }
 } finally {$holder.Close();try{$application.Quit()}catch{}}
-if($count -ne 220){throw "Incomplete output: $count"}
-Write-Output 'Rendered 220 income-cost text/reference pages. Chart rendering is outside this check.'
+if($count -ne 280){throw "Incomplete output: $count"}
+Write-Output 'Rendered 280 income-cost text/reference pages. Chart rendering is outside this check.'

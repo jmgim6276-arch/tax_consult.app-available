@@ -41,3 +41,5 @@ python tests/native-ppt-tax-income-cost-pixels.py build/native-tax-income-cost-v
 ```
 
 先等待 C++ 用例生成全部完成，再执行对照脚本。Qt DLL/MinGW 需在 PATH。Python 仅用于原版 QA；私有模板、报告、截图和受控规则副本保留在忽略的 `build/`。
+
+后续独立修复：本文记录的 332 组空费用明细错误见[修复与回归记录](tax-empty-expense-detail-20260921.md)。本文数字保留 PR #46 原验收范围；后续脚本加入空明细成功、额外五主题页面及失败数为零断言。

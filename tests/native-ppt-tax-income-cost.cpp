@@ -100,7 +100,7 @@ int main(int argc,char** argv)
         for(const auto& item:plan.cells)cells.append(QJsonObject{{"slide",item.slide},{"table",item.table},{"row",item.row},{"column",item.column},{"text",item.text},{"color",item.fallbackColor}});
         for(const auto& item:plan.rowHeights)heights.append(QJsonObject{{"slide",item.slide},{"height",double(item.height)}});
         for(const auto& item:plan.continuations)continuations.append(QJsonObject{{"source",item.sourceSlide},{"after",item.afterSlide},{"values",Values(item.values)}});
-        const bool decks=seed==0&&!yuan&&QSet<int>{0,1,2,4,5,13,19,22,26,33,38,39,43}.contains(scenario);
+        const bool decks=seed==0&&!yuan&&QSet<int>{0,1,2,4,5,13,19,22,26,33,38,39,42,43}.contains(scenario);
         Save(root.absoluteFilePath(name+".json"),QJsonDocument(QJsonObject{{"success",true},{"lines",instructions},{"originalDeleted",oldDeleted},{"deleted",newDeleted},
             {"replacements",replacements},{"tables",tables},{"cells",cells},{"rowHeights",heights},{"continuations",continuations},{"decks",decks}}).toJson());
         if(decks){for(int page=1;page<107;++page)if(page<32||page>44)plan.deletedSlides<<page;
