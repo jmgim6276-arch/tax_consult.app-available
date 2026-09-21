@@ -1,0 +1,43 @@
+#ifndef HISTORICALPRESENTATIONCHARTS_H
+#define HISTORICALPRESENTATIONCHARTS_H
+
+#include "cwtjbase.h"
+#include <QByteArray>
+#include <QColor>
+#include <QSize>
+#include <QVector>
+
+enum class HistoricalOverviewChart { Assets, Liabilities, Profit };
+
+struct PresentationChartSeries
+{
+    QString name;
+    QVector<double> values;
+    QVector<QColor> colors;
+    QStringList labels;
+};
+
+struct PresentationCartesianChart
+{
+    bool lines = false;
+    bool dark = false;
+    QSize size;
+    QString title;
+    QStringList categories;
+    QVector<PresentationChartSeries> series;
+    double labelOffsetPoints = 0;
+    QVector<double> labelOffsetsData;
+};
+
+class HistoricalPresentationCharts
+{
+public:
+    // Empty palette uses the original random selector. Explicit palettes allow
+    // an oracle to compare the same random choices without changing production.
+    static bool BuildOverview(CWBB& report, HistoricalOverviewChart kind, ENUM_Report_Theme theme,
+                              const QStringList& palette, PresentationCartesianChart& chart, QString& error);
+    // Qt-only transparent PNG. No Python, Office, browser or external process.
+    static bool Render(const PresentationCartesianChart& chart, QByteArray& png, QString& error);
+};
+
+#endif
