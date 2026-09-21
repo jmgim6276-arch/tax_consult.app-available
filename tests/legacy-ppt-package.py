@@ -63,6 +63,9 @@ def check(path, template):
     assert images > original_images, "No generated charts were embedded"
     text = "\n".join(text for _, _, texts in slides for text in texts)
     assert "suggest" not in text and "replace_map" not in text, "Unresolved script placeholders"
+    # Exact synthetic amounts from legacy-ppt-reuse.cpp, in the native tables.
+    for amount in ("1,200,000.00", "720,000.00"):
+        assert amount in text, "Unreadable or altered report amount"
     if path.parent.name == "special":
         assert '匿名"A"\\测试{1+2}' in text, "Spreadsheet text was interpreted as Python"
         if path.stem == "financial":

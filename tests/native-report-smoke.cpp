@@ -214,6 +214,17 @@ int main(int argc, char* argv[])
             return 4;
         }
     }
+    // These synthetic amounts must survive both report writers as readable
+    // ASCII decimal text, regardless of Windows native-digit overrides.
+    for (const QString& html : {financialHtml, taxHtml})
+    {
+        if (!html.contains(QStringLiteral(">120.00</td>"))
+                || !html.contains(QStringLiteral(">72.00</td>")))
+        {
+            QTextStream(stderr) << "Report amount formatting changed" << endl;
+            return 13;
+        }
+    }
     const bool hasAssetTable = financialHtml.contains(QStringLiteral("资产类关键项目变动情况说明"));
     const bool hasLiabilityTable = financialHtml.contains(QStringLiteral("负债类关键项目变动情况说明"));
     if (hasAssetTable != hasLiabilityTable
