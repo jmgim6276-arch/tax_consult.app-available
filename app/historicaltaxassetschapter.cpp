@@ -1,4 +1,5 @@
 #include "historicaltaxassetschapter.h"
+#include "assetdetailpagination.h"
 #include "historicaltaxpresentationsections.h"
 #include "swtjzb.h"
 #include <cmath>
@@ -66,13 +67,17 @@ bool HistoricalTaxAssetsChapter::BuildText(CWBB& report,ENUM_CWTJ_HY industry,EN
         }
         continuation.tables<<table;local.continuations<<continuation;
     }
-    const int total=data.details.size(),first=total<=5?total:total<=8?4:5;int offset=0;
-    for(int page=62;page<=64;++page)
+    QVector<QVector<QStringList>> pages;
+    if(!AssetDetailPagination::Build(data.details,pages,error))return false;
+    for(int index=0;index<pages.size();++index)
     {
-        const int count=page==62?first:qMin(5,total-offset);
-        if(count){PresentationTemplateTable table;table.slide=page;table.rows=data.details.mid(offset,count);local.tables<<table;offset+=count;}
-        else local.deletedSlides<<page;
+        PresentationTemplateTable table;table.slide=qMin(64,62+index);table.rows=pages[index];
+        table.replaceRows=true;table.containPunctuation=true;
+        if(index<3)local.tables<<table;
+        else{PresentationTemplatePlan::Continuation continuation;continuation.sourceSlide=continuation.afterSlide=64;
+            continuation.tables<<table;local.continuations<<continuation;}
     }
+    for(int index=pages.size();index<3;++index)local.deletedSlides<<62+index;
     ENUM_SW_FXDJ level=efx_nofx;const QString conclusion=rules.GetZC_ZHFX(report,level,industry,taxpayer,enterprise);
     if(!HistoricalTaxPresentationSections::RiskConclusion(conclusion,level,65,local,error))return false;
     plan.tables+=local.tables;plan.cells+=local.cells;plan.rowHeights+=local.rowHeights;plan.replacements+=local.replacements;

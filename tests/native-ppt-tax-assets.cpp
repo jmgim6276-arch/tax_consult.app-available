@@ -2,11 +2,23 @@
 #include "native-ppt-tax-income-cost.cpp"
 #undef main
 #include "historicaltaxassetschapter.h"
+#include "assetdetailpagination.h"
 #include <QBuffer>
 #include <QImage>
 int main(int argc,char** argv)
 {
-    QApplication app(argc,argv);if(app.arguments().size()!=3)return 1;QDir templates(app.arguments()[1]),root(QDir(app.arguments()[2]).absolutePath());QDir().mkpath(root.absolutePath());
+    QApplication app(argc,argv);
+    if(app.arguments().size()==2&&app.arguments()[1]=="--pagination-guards")
+    {
+        QVector<QVector<QStringList>> pages;pages<<QVector<QStringList>{QStringList{"previous"}};const auto previous=pages;
+        QString error;QVector<QStringList> rows{QStringList{"wrong-column-count"}};
+        if(AssetDetailPagination::Build(rows,pages,error)||pages!=previous||error.isEmpty())return 12;
+        rows={QStringList{"asset","1","2","100%",QString(50000,QChar(0x8d22))}};
+        if(AssetDetailPagination::Build(rows,pages,error)||pages!=previous||error.isEmpty())return 13;
+        rows.clear();if(AssetDetailPagination::Build(rows,pages,error)||pages!=previous||error.isEmpty())return 14;
+        QTextStream(stdout)<<"PASS malformed, empty and oversized asset detail guards preserve the prior page plan"<<endl;return 0;
+    }
+    if(app.arguments().size()!=3)return 1;QDir templates(app.arguments()[1]),root(QDir(app.arguments()[2]).absolutePath());QDir().mkpath(root.absolutePath());
     Save(root.absoluteFilePath("table-helper.py"),(CWTJ_Base_ppt::InsertTableFun()+"\n"+CWTJ_Base_ppt::ReplaceTableContent()+"\n"+CWTJ_Base_ppt::AdjustTableRowHeights()).toUtf8());
     const QStringList names={"存货","固定资产","无形资产","递延所得税资产","长期股权投资","交易性金融资产","以公允价值计量且其变动计入当期损益的金融资产",
         "债权投资","其他债权投资","其他权益工具投资","衍生金融资产","应收股利","应收利息","其他非流动金融资产","可供出售金融资产"};
@@ -40,7 +52,7 @@ int main(int argc,char** argv)
         for(const auto& item:plan.cells)cells.append(QJsonObject{{"slide",item.slide},{"table",item.table},{"row",item.row},{"column",item.column},{"text",item.text},{"color",item.fallbackColor}});
         for(const auto& item:plan.rowHeights)heights.append(QJsonObject{{"slide",item.slide},{"height",double(item.height)}});
         for(const auto& item:plan.continuations){QJsonObject entry{{"source",item.sourceSlide},{"after",item.afterSlide},{"values",Values(item.values)}};
-            if(item.copyEditedSource){QJsonArray rows;for(const auto& row:item.tables[0].rows)rows<<QJsonArray::fromStringList(row);entry["rows"]=rows;}continuations.append(entry);}
+            if(!item.tables.isEmpty()){QJsonArray rows;for(const auto& row:item.tables[0].rows)rows<<QJsonArray::fromStringList(row);entry["rows"]=rows;}continuations.append(entry);}
         const bool decks=seed==0&&!yuan&&((mode==0&&QSet<int>{0,1,4,5,6,8,9,10,11,15}.contains(count))||
             (count==2&&(mode==5||mode==7||mode==8))||(count==15&&(mode==1||mode==6||mode==9)));
         Save(root.absoluteFilePath(name+".json"),QJsonDocument(QJsonObject{{"success",true},{"lines",instructions},{"originalDeleted",oldDeleted},{"deleted",newDeleted},

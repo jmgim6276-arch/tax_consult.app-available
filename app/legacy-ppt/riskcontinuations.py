@@ -152,6 +152,40 @@ def queue_tax_asset_pages(prs, rows, insert_table_data, chart_paths=None):
         raise
 
 
+def queue_tax_asset_detail_pages(prs, pages, insert_table_data):
+    """Use content-measured page groups; retain every asset row and its style."""
+    if (not pages or len(pages)>15 or sum(map(len,pages))>15
+            or any(not page or len(page)>5 or any(len(row)!=5 for row in page) for page in pages)):
+        raise ValueError('invalid asset detail pages')
+    slides=[prs.slides[index] for index in (62,63,64)]
+    originals=[copy.deepcopy(slide.shapes._spTree) for slide in slides]
+    prepared=[]
+    try:
+        for index,rows in enumerate(pages):
+            slot=min(index,2);slide=slides[slot];tree=slide.shapes._spTree
+            tree[:]=[copy.deepcopy(child) for child in originals[slot]]
+            if not insert_table_data(prs,62+slot,rows,contain_punctuation=True):
+                raise ValueError('missing asset detail table')
+            table=next(shape.table for shape in slide.shapes if shape.has_table)
+            while len(table.rows)>len(rows)+1:table._tbl.remove(table.rows[-1]._tr)
+            table.rows[0].height=table.rows[0].height
+            prepared.append(_risk_bytes(slide._element))
+        if len(pages)>3:
+            tree=slides[2].shapes._spTree
+            first=_risk_xml(prepared[2]).find('{'+_RP+'}cSld/{'+_RP+'}spTree')
+            tree[:]=[copy.deepcopy(child) for child in first]
+            queue=getattr(prs,'_risk_queue',[])
+            if len(queue)+len(pages)-3>1000:raise ValueError('too many continuation pages')
+            snapshot=io.BytesIO();prs.save(snapshot);snapshot.seek(0);source=_risk_read(snapshot)
+            if not hasattr(prs,'_risk_source'):prs._risk_source=source
+            part=slides[2].part.partname.lstrip('/')
+            queue.extend((part,part,blob,source) for blob in prepared[3:]);prs._risk_queue=queue
+    except Exception:
+        for slide,original in zip(slides,originals):
+            slide.shapes._spTree[:]=[copy.deepcopy(child) for child in original]
+        raise
+
+
 def save_tax_presentation(prs, output):
     queue=getattr(prs,'_risk_queue', [])
     if not queue:

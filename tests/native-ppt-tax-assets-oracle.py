@@ -54,6 +54,10 @@ for path in sorted(root.glob('case-*.json')):
     def assets(prs,rows,insert,chart_paths=None):
         tables.append({'slide':61,'rows':rows[:5]})
         for start in range(5,len(rows),5):continuations.append({'source':61,'after':61,'values':{},'rows':rows[start:start+5]})
+    def details(prs,pages,insert):
+        for index,rows in enumerate(pages):
+            if index<3:tables.append({'slide':62+index,'rows':rows})
+            else:continuations.append({'source':64,'after':64,'values':{},'rows':rows})
     def queue(prs,template,first,level,two,paragraphs):
         assert first==65 and two and level in (1,2)
         risks,advice=paragraphs[:-1],paragraphs[-1];anchor=first+2+(4 if level==2 else 0)+3
@@ -67,7 +71,8 @@ for path in sorted(root.glob('case-*.json')):
                 for run in slides[page].runs:
                     if run.key in result:run.text=result[run.key]['text'];run.font.size=Pt(result[run.key]['fontSize']/100) if small else None
     scope={'prs':SimpleNamespace(slides=slides),'os':os,'Pt':Pt,'Cm':Cm,'RGBColor':RGBColor,'insert_table_data':table,
-           'replace_table_cell_text':cell,'adjust_table_row_heights':height,'queue_tax_risk_pages':queue,'queue_tax_asset_pages':assets,'input_ppt':''}
+           'replace_table_cell_text':cell,'adjust_table_row_heights':height,'queue_tax_risk_pages':queue,'queue_tax_asset_pages':assets,
+           'queue_tax_asset_detail_pages':details,'input_ppt':''}
     exec(code,scope)
     actual={index:{r.key:{'text':r.text,'fontSize':int(r.font.size.pt*100) if r.font.size else 0} for r in page.runs if r.changed} for index,page in slides.pages.items() if any(r.changed for r in page.runs)}
     expected={r['slide']:r['values'] for r in data['replacements']}

@@ -55,6 +55,8 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | `app/historicaltaxsource.*`, `app/historicaltaxrenderer.*` | Original tax template, chart branches and score presentation with explicit business context |
 | `app/historicalfinancialrenderer.*`, `app/historicalhtmlrenderer.*`, `app/historicalchartcompiler.*` | Restricted native conversion and shared offline HTML resources; tax pages also retain original Chart.js programs |
 | `app/nativepresentationwriter.*` | Editable native OOXML tables, text and charts for generic output |
+| `app/historicaltaxpresentation.*`, `app/nativepresentationtemplate.*`, `app/historicaltax*chapter.*`, `app/historicaltax*chart.*` | Independent whole-tax-PPT candidate, assembling the original five templates with native charts and editable chapter content; not yet the product default. Evidence: [whole report](native-tax-presentation-20260922.md) |
+| `app/assetdetailpagination.h` | Display-only asset-risk table pagination shared by the legacy and native renderers; preserves domain rows and uses a fixed-template layout profile, with actual WPS bounds checks |
 | `app/legacypresentationrenderer.*`, `app/legacy-ppt/`, `app/legacy-ppt.pri` | Opt-in original financial/tax PPT generation through an isolated external Python process; five fixed styles and user-defined page-wise mixed color |
 | `analysishelpers.*` | Minimal date, numeric, and logging helpers for the active financial build |
 | `parsecwtjpdf.*` | Legacy Poppler-based financial PDF parser; retained as evidence, not in the active build |
