@@ -7,6 +7,7 @@
 #include <QImage>
 #include <QSaveFile>
 #include <QSet>
+#include <QRegularExpression>
 #include <QtGui/private/qzipreader_p.h>
 #include <QtGui/private/qzipwriter_p.h>
 #include <algorithm>
@@ -212,8 +213,62 @@ public:
                     found.insert(key);
                 }
         }
-        if (found.size() != operation.values.size())
+        if (operation.required && found.size() != operation.values.size())
             return Fail(error, QStringLiteral("第 %1 页缺少文字替换目标").arg(operation.slide + 1));
+        return true;
+    }
+
+    bool ReplaceCell(const PresentationTemplateCell& operation, QString& error)
+    {
+        QDomDocument* doc;
+        if (!Slide(operation.slide, doc, error)) return false;
+        QVector<QDomElement> tables;
+        for (const auto& frame : Children(Child(Child(doc->documentElement(), "cSld"), "spTree"), "graphicFrame"))
+        {
+            const auto table = Child(Child(Child(frame, "graphic"), "graphicData"), "tbl");
+            if (!table.isNull()) tables.append(table);
+        }
+        if (operation.table < 0 || operation.table >= tables.size())
+            return Fail(error, QStringLiteral("找不到指定表格"));
+        const auto rows = Children(tables[operation.table], "tr");
+        if (operation.row < 0 || operation.row >= rows.size())
+            return Fail(error, QStringLiteral("表格单元格行号越界"));
+        const auto cells = Children(rows[operation.row], "tc");
+        if (operation.column < 0 || operation.column >= cells.size())
+            return Fail(error, QStringLiteral("表格单元格列号越界"));
+        if (!QRegularExpression("^[0-9A-Fa-f]{6}$").match(operation.fallbackColor).hasMatch())
+            return Fail(error, QStringLiteral("无效单元格备用颜色"));
+        auto body = Child(cells[operation.column], "txBody");
+        if (body.isNull()) return Fail(error, QStringLiteral("表格缺少文字框"));
+        auto paragraph = Child(body, "p");
+        if (paragraph.isNull()) paragraph = Add(*doc, body, "a:p");
+        auto run = Child(paragraph, "r");
+        const bool existed = !run.isNull();
+        if (run.isNull()) run = Add(*doc, paragraph, "a:r");
+        auto text = Child(run, "t");
+        if (text.isNull()) text = Add(*doc, run, "a:t");
+        Text(*doc, text, operation.text);
+        // Match original replace_table_cell_text: only the first run changes.
+        // An explicit RGB survives; inherited/theme color becomes the supplied
+        // fallback, while a newly added run retains the cell's inherited style.
+        if (existed)
+        {
+            auto properties = Child(run, "rPr");
+            if (properties.isNull())
+            {
+                properties = doc->createElement("a:rPr");
+                run.insertBefore(properties, run.firstChild());
+            }
+            auto fill = Child(properties, "solidFill");
+            if (Child(fill, "srgbClr").isNull())
+            {
+                for (const QString& type : {QString("solidFill"), QString("noFill"), QString("gradFill"), QString("pattFill"), QString("blipFill"), QString("grpFill")})
+                    for (auto node : Children(properties, type)) properties.removeChild(node);
+                fill = doc->createElement("a:solidFill");
+                properties.insertBefore(fill, properties.firstChild());
+                Add(*doc, fill, "a:srgbClr").setAttribute("val", operation.fallbackColor.toUpper());
+            }
+        }
         return true;
     }
 
@@ -389,6 +444,7 @@ bool NativePresentationTemplate::Write(const QString& templatePath, const QStrin
     if (!package.Load(templatePath, error)) return false;
     for (const auto& operation : plan.replacements) if (!package.Replace(operation, error)) return false;
     for (const auto& operation : plan.tables) if (!package.FillTable(operation, error)) return false;
+    for (const auto& operation : plan.cells) if (!package.ReplaceCell(operation, error)) return false;
     for (const auto& operation : plan.images) if (!package.InsertImage(operation, error)) return false;
     return package.Delete(plan.deletedSlides, error) && package.Save(outputPath, error);
 }
