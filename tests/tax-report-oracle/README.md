@@ -47,3 +47,7 @@ The harness creates a fresh `SWFX_RESULT` for every case and checks rule evaluat
 The browser defaults to installed Windows Edge; `BROWSER_EXECUTABLE` may select another installed Chromium executable. For a resumed batch, `TAX_CASE_PREFIX` can filter case names and `TAX_EXPECTED_CASES` must state the exact batch count. A subset is evidence only for that subset. The September 7 run used 144 initial cases and 96 additional cases; the first 144 source templates and chart specifications were verified byte-identical after extending the harness.
 
 Generated Python, reference HTML, screenshots, binaries and real-workbook evidence stay under ignored `build/`. Do not place customer workbooks, company names, identifiers or reports in fixtures. The oracle establishes covered historical behavior, not independent accounting correctness or original PPTX parity.
+
+## Literal narrative regression
+
+After generating a fresh synthetic package with `tests/native-report-smoke.pro`, run `node tests/tax-report-oracle/text.mjs OUTPUT_ROOT [SCREENSHOT_DIRECTORY]`. This separate browser test requires the script-like narrative to remain visible text, rejects execution/network/JavaScript failures, and checks that the score and radar charts still initialize. Its intentional escaping correction is distinct from the ordinary 96-case historical-template comparison.
