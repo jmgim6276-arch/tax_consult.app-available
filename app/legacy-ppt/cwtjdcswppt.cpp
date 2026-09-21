@@ -629,7 +629,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dyszk_qm) > dMax)
+        {
+            dMax = qAbs(dyszk_qm);
             strMaxName = "应收账款";
+        }
         vecShowData.push_back(dyszk_qm);
     }
     if (dyspj_qm != 0.0f)
@@ -640,7 +643,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dyspj_qm) > dMax)
+        {
+            dMax = qAbs(dyspj_qm);
             strMaxName = "应收票据";
+        }
         vecShowData.push_back(dyspj_qm);
     }
     if (dyufzk_qm != 0.0f)
@@ -651,7 +657,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dyufzk_qm) > dMax)
+        {
+            dMax = qAbs(dyufzk_qm);
             strMaxName = "预付账款";
+        }
         vecShowData.push_back(dyufzk_qm);
     }
     if (dqtysk_qm != 0.0f)
@@ -662,7 +671,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dqtysk_qm) > dMax)
+        {
+            dMax = qAbs(dqtysk_qm);
             strMaxName = "其他应收款";
+        }
         vecShowData.push_back(dqtysk_qm);
     }
     if (dyfzk_qm != 0.0f)
@@ -673,7 +685,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dyfzk_qm) > dMax)
+        {
+            dMax = qAbs(dyfzk_qm);
             strMaxName = "应付账款";
+        }
         vecShowData.push_back(dyfzk_qm);
     }
     if (dyfpj_qm != 0.0f)
@@ -684,7 +699,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dyfpj_qm) > dMax)
+        {
+            dMax = qAbs(dyfpj_qm);
             strMaxName = "应付票据";
+        }
         vecShowData.push_back(dyfpj_qm);
     }
     if (dyuszk_qm != 0.0f)
@@ -695,7 +713,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dyuszk_qm) > dMax)
+        {
+            dMax = qAbs(dyuszk_qm);
             strMaxName = "预收账款";
+        }
         vecShowData.push_back(dyuszk_qm);
     }
     if (dqtyfk_qm != 0.0f)
@@ -706,7 +727,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dqtyfk_qm) > dMax)
+        {
+            dMax = qAbs(dqtyfk_qm);
             strMaxName = "其他应付款";
+        }
         vecShowData.push_back(dqtyfk_qm);
     }
     if (dhtfz_qm != 0.0f)
@@ -717,7 +741,10 @@ bool CWTJ_DC_SW_ppt::GenWLPng(CWBB &cwbb, int& nNotZeroCount, QString& strMaxNam
         vecUseIndex.push_back(nNotZeroCount);
 
         if (qAbs(dhtfz_qm) > dMax)
+        {
+            dMax = qAbs(dhtfz_qm);
             strMaxName = "合同负债";
+        }
         vecShowData.push_back(dhtfz_qm);
     }
 
@@ -1046,7 +1073,17 @@ bool CWTJ_DC_SW_ppt::GenWL(CWBB &cwbb, int &nNotZeroCount, QString &strMaxName, 
     {
         ++nIndex;
         strIndex.sprintf("%d", nIndex);
-        strTemp = "\"" + strIndex + "-1\": \"关键指标\", \"" + strIndex + "-2\": \"" + strMaxName + "占比突出\", \"" + strIndex + "-3\": \"绝对金额超过其他往来款项\"";
+        double dLargest = 0.0;
+        int nLargestCount = 0;
+        for (double dValue : vecAllData)
+        {
+            const double dMagnitude = qAbs(dValue);
+            if (dMagnitude > dLargest) { dLargest = dMagnitude; nLargestCount = 1; }
+            else if (dMagnitude == dLargest) ++nLargestCount;
+        }
+        const QString strRank = nLargestCount > 1 ? "并列最大" : "占比突出";
+        const QString strDetail = nLargestCount > 1 ? "绝对金额与其他最大科目相同" : "绝对金额超过其他往来款项";
+        strTemp = "\"" + strIndex + "-1\": \"关键指标\", \"" + strIndex + "-2\": \"" + strMaxName + strRank + "\", \"" + strIndex + "-3\": \"" + strDetail + "\"";
         if (nIndex > 1)
             strLine += ", " + strTemp;
         else
@@ -1054,6 +1091,17 @@ bool CWTJ_DC_SW_ppt::GenWL(CWBB &cwbb, int &nNotZeroCount, QString &strMaxName, 
     }
     strLine += "}";
     vecAllLine.push_back(strLine);
+    if (nNotZeroCount >= 7 && strMaxName.size() > 4)
+    {
+        // The 7/9-account templates have 211.4 pt available for this title.
+        // Nine Chinese glyphs at the original 24 pt wrap into the description.
+        vecAllLine.push_back("    for shape in " + strSlideName + ".shapes:\n"
+                             "        if shape.has_text_frame:\n"
+                             "            for para in shape.text_frame.paragraphs:\n"
+                             "                for run in para.runs:\n"
+                             "                    if run.text.strip() == \"" + QString::number(nIndex) + "-2\":\n"
+                             "                        run.font.size = Pt(22)");
+    }
     vecAllLine.push_back(CWTJ_Base_ppt::ReplaceText(strSlideName, "replace_map_wl_zb"));
 
     int nTable1Count = 5;
