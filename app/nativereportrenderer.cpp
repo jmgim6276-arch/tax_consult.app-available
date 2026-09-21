@@ -1,4 +1,6 @@
 #include "nativereportrenderer.h"
+#include "historicaltaxpresentation.h"
+#include <QCoreApplication>
 #include "historicalfinancialrenderer.h"
 #include "historicaltaxrenderer.h"
 
@@ -645,6 +647,23 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
             }
         }
         if (!selection.pptx) return true;
+        // Native fixed-template tax export consumes the same cached result.
+        // Financial chapter assembly is still pending; its configured original
+        // generator remains authoritative rather than emitting incomplete pages.
+        const QString resources = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("resources/ppt"));
+        if (!selection.financial && selection.tax && !taxPptTheme.isEmpty()
+                && QDir(resources).exists())
+        {
+            const QStringList names = {QStringLiteral("commercial"), QStringLiteral("dark"),
+                QStringLiteral("red"), QStringLiteral("green"), QStringLiteral("white")};
+            const int index = names.indexOf(taxPptTheme);
+            if (index < 0) { errorMessage = QStringLiteral("原生 PPT 模板选择无效"); return false; }
+            HistoricalTaxPresentationParameters p;
+            p.industry = industry; p.taxpayer = taxpayerType;
+            p.enterprise = enterpriseSize; p.region = region;
+            p.theme = static_cast<ENUM_Report_Theme>(etheme_ppt_commercial + index);
+            return HistoricalTaxPresentation::Write(resources,taxPptxPath,report,result,p,errorMessage);
+        }
         if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage,
                 selection.financial ? financialPptTheme : QString(),
                 selection.tax ? taxPptTheme : QString())) return false;

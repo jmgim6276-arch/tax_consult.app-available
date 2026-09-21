@@ -3,3 +3,5 @@
 QT += xml gui-private
 HEADERS += $$PWD/nativepresentationtemplate.h
 SOURCES += $$PWD/nativepresentationtemplate.cpp
+SOURCES += $$PWD/nativepresentationwriter_template.cpp
+INCLUDEPATH += $$PWD/..

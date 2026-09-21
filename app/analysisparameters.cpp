@@ -99,6 +99,7 @@ bool AnalysisParameters::operator==(const AnalysisParameters& other) const
         && region == other.region
         && reportAppearance.financialHtmlTheme == other.reportAppearance.financialHtmlTheme
         && reportAppearance.taxHtmlTheme == other.reportAppearance.taxHtmlTheme
+        && reportAppearance.pptTheme == other.reportAppearance.pptTheme
         && reportAppearance.financialPptTheme == other.reportAppearance.financialPptTheme
         && reportAppearance.taxPptTheme == other.reportAppearance.taxPptTheme;
 }
@@ -115,6 +116,5 @@ QList<AnalysisParameterOption> PresentationThemeOptions()
         << AnalysisParameterOption(QStringLiteral("dark"), QStringLiteral("暗黑"))
         << AnalysisParameterOption(QStringLiteral("red"), QStringLiteral("红色"))
         << AnalysisParameterOption(QStringLiteral("green"), QStringLiteral("绿色"))
-        << AnalysisParameterOption(QStringLiteral("white"), QStringLiteral("白色"))
-        << AnalysisParameterOption(QStringLiteral("color"), QStringLiteral("彩色（混合）"));
+        << AnalysisParameterOption(QStringLiteral("white"), QStringLiteral("白色"));
 }

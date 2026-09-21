@@ -33,6 +33,7 @@ struct ReportAppearance
     QString financialHtmlTheme = QStringLiteral("random");
     QString taxHtmlTheme = QStringLiteral("random");
     // Empty values use the program configuration (or the generic PPT mode).
+    QString pptTheme; // Shared fixed-template preference, independent of HTML.
     QString financialPptTheme;
     QString taxPptTheme;
 };

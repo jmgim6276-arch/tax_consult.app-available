@@ -55,8 +55,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
       m_generateButton(0),
       m_htmlThemeCombo(0),
       m_taxHtmlThemeCombo(0),
-      m_financialPptThemeCombo(0),
-      m_taxPptThemeCombo(0),
+      m_pptThemeCombo(0),
       m_statusAnimation(0),
       m_generateAnimation(0),
       m_validationPassed(false),
@@ -214,40 +213,20 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         themesLayout->addWidget(m_taxHtmlThemeCombo, 0, 3);
         connect(m_taxHtmlThemeCombo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
                 this, &AnalysisWorkspace::HandleReportThemeChanged);
-        const QString overridePath = QString::fromLocal8Bit(qgetenv("SYY_LEGACY_PPT_CONFIG"));
-        const QString configPath = overridePath.isEmpty()
-                ? QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("legacy-ppt.ini"))
-                : overridePath;
-        if (!overridePath.isEmpty() || QFileInfo::exists(configPath))
-        {
-            QSettings configuration(configPath, QSettings::IniFormat);
-            configuration.setIniCodec("UTF-8");
-            const auto addPptTheme = [&](const QString& label, const char* objectName,
-                                         const QString& preference, const QString& configKey, int column) {
-                QLabel* fieldLabel = new QLabel(label, this);
-                QComboBox* combo = new QComboBox(this);
-                combo->setObjectName(objectName);
-                combo->setAccessibleName(label);
-                fieldLabel->setBuddy(combo);
-                combo->setMinimumWidth(120);
-                for (const AnalysisParameterOption& option : PresentationThemeOptions())
-                    combo->addItem(option.label, option.value);
-                const QString configured = configuration.value(configKey, QStringLiteral("commercial")).toString();
-                const QString savedTheme = settings.value(preference, configured).toString();
-                int index = combo->findData(savedTheme);
-                if (index < 0) index = combo->findData(configured);
-                combo->setCurrentIndex(index >= 0 ? index : 0);
-                themesLayout->addWidget(fieldLabel, 1, column);
-                themesLayout->addWidget(combo, 1, column + 1);
-                connect(combo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
-                        this, &AnalysisWorkspace::HandleReportThemeChanged);
-                return combo;
-            };
-            m_financialPptThemeCombo = addPptTheme(QStringLiteral("财务 PPTX 模板"), "financialPptThemeCombo",
-                    QStringLiteral("reports/financialPptTheme"), QStringLiteral("themes/financial"), 0);
-            m_taxPptThemeCombo = addPptTheme(QStringLiteral("税务 PPTX 模板"), "taxPptThemeCombo",
-                    QStringLiteral("reports/taxPptTheme"), QStringLiteral("themes/tax"), 2);
-        }
+        QLabel* pptLabel = new QLabel(QStringLiteral("PPTX 模板"), this);
+        m_pptThemeCombo = new QComboBox(this);
+        m_pptThemeCombo->setObjectName("pptThemeCombo");
+        m_pptThemeCombo->setAccessibleName(pptLabel->text());
+        pptLabel->setBuddy(m_pptThemeCombo);
+        for (const AnalysisParameterOption& option : PresentationThemeOptions())
+            m_pptThemeCombo->addItem(option.label, option.value);
+        const QString savedPpt = settings.value(QStringLiteral("reports/pptTheme"), QStringLiteral("commercial")).toString();
+        const int pptIndex = m_pptThemeCombo->findData(savedPpt);
+        m_pptThemeCombo->setCurrentIndex(pptIndex >= 0 ? pptIndex : 0);
+        themesLayout->addWidget(pptLabel, 1, 0);
+        themesLayout->addWidget(m_pptThemeCombo, 1, 1);
+        connect(m_pptThemeCombo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+                this, &AnalysisWorkspace::HandleReportThemeChanged);
         m_resultPage = new AnalysisResultWidget(m_themesPanel, m_pages);
         m_pages->addWidget(m_resultPage);
         connect(m_resultPage, &AnalysisResultWidget::ExportClicked, this, &AnalysisWorkspace::HandleExportClicked);
@@ -299,10 +278,8 @@ AnalysisParameters AnalysisWorkspace::SelectedParameters() const
         parameters.reportAppearance.financialHtmlTheme = m_htmlThemeCombo->currentData().toString();
     if (m_taxHtmlThemeCombo)
         parameters.reportAppearance.taxHtmlTheme = m_taxHtmlThemeCombo->currentData().toString();
-    if (m_financialPptThemeCombo)
-        parameters.reportAppearance.financialPptTheme = m_financialPptThemeCombo->currentData().toString();
-    if (m_taxPptThemeCombo)
-        parameters.reportAppearance.taxPptTheme = m_taxPptThemeCombo->currentData().toString();
+    if (m_pptThemeCombo)
+        parameters.reportAppearance.pptTheme = m_pptThemeCombo->currentData().toString();
     return parameters;
 }
 
@@ -313,10 +290,8 @@ void AnalysisWorkspace::HandleReportThemeChanged()
     settings.setValue(QStringLiteral("reports/financialHtmlTheme"), m_htmlThemeCombo->currentData());
     if (m_taxHtmlThemeCombo)
         settings.setValue(QStringLiteral("reports/taxHtmlTheme"), m_taxHtmlThemeCombo->currentData());
-    if (m_financialPptThemeCombo)
-        settings.setValue(QStringLiteral("reports/financialPptTheme"), m_financialPptThemeCombo->currentData());
-    if (m_taxPptThemeCombo)
-        settings.setValue(QStringLiteral("reports/taxPptTheme"), m_taxPptThemeCombo->currentData());
+    if (m_pptThemeCombo)
+        settings.setValue(QStringLiteral("reports/pptTheme"), m_pptThemeCombo->currentData());
     if (!m_analysisId.isEmpty()) return;
     // A presentation preference does not start a new company's analysis or
     // clear its four business parameters. The request snapshot still changes.
@@ -627,8 +602,7 @@ void AnalysisWorkspace::RefreshGenerateButton()
 {
     if (m_htmlThemeCombo) m_htmlThemeCombo->setEnabled(!m_generating);
     if (m_taxHtmlThemeCombo) m_taxHtmlThemeCombo->setEnabled(!m_generating);
-    if (m_financialPptThemeCombo) m_financialPptThemeCombo->setEnabled(!m_generating);
-    if (m_taxPptThemeCombo) m_taxPptThemeCombo->setEnabled(!m_generating);
+    if (m_pptThemeCombo) m_pptThemeCombo->setEnabled(!m_generating);
     const bool enabled = m_parametersWidget->IsComplete()
         && m_validationPassed
         && !m_generating;
@@ -688,8 +662,8 @@ void AnalysisWorkspace::UpdateExportAppearance()
     const bool financial = m_resultPage->ReportType() == QStringLiteral("financial");
     if (m_resultPage->Format() == QStringLiteral("html"))
         active = financial ? m_htmlThemeCombo : m_taxHtmlThemeCombo;
-    else active = financial ? m_financialPptThemeCombo : m_taxPptThemeCombo;
-    for (QComboBox* combo : {m_htmlThemeCombo, m_taxHtmlThemeCombo, m_financialPptThemeCombo, m_taxPptThemeCombo})
+    else active = m_pptThemeCombo;
+    for (QComboBox* combo : {m_htmlThemeCombo, m_taxHtmlThemeCombo, m_pptThemeCombo})
         if (combo) combo->setVisible(combo == active);
     for (QLabel* label : m_themesPanel->findChildren<QLabel*>())
         label->setVisible(label->buddy() == active && active);
