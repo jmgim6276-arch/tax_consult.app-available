@@ -1,5 +1,7 @@
 # 税务 PPT 资产正文候选与长表验收发现
 
+本页保留 PR #50 的失败基线。后续已修复概览长表分页，当前结果与复跑方法见[资产概览分页验收](tax-assets-pagination-20260921.md)；以下原命令及数量对应修复前提交，不作为当前断言。
+
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)，基线 PR #49 `207a5afc698791e10fc1fc8103125b30fccc8378`。
 
 ## 交付范围
@@ -45,4 +47,4 @@ python tests/native-ppt-tax-assets-pixels.py build/native-tax-assets-visual
 python tests/tax-assets-table-bounds.py build/native-tax-assets
 ```
 
-最后一条当前预期失败，记录的是未修缺陷。Python 仅用于 QA；私有模板、生成文件、截图及边界 JSON 保存在忽略的 `build/`。
+最后一条在 PR #50 基线预期失败；后续分页修复后预期通过。私有模板、生成文件、截图及边界 JSON 保存在忽略的 `build/`。原生候选不依赖 Python；原版对照与已授权的旧复用路径仍使用原运行环境。

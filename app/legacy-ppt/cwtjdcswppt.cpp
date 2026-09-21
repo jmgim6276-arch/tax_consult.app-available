@@ -2759,7 +2759,6 @@ bool CWTJ_DC_SW_ppt::GenZC(CWBB &cwbb, vector<QStringList> &vecTContent,
         strLine = strLine.left(strLine.length()-2);
     strLine += "]";
     vecAllLine.push_back(strLine);
-    vecAllLine.push_back("    insert_table_data(prs, 61, zc_table_zb_data)");
 
     vecAllLine.push_back("    defaultcolor_zczb = RGBColor(255, 255, 255)");
     strLine = "    table_cell_zczb1 = ";
@@ -2779,12 +2778,7 @@ bool CWTJ_DC_SW_ppt::GenZC(CWBB &cwbb, vector<QStringList> &vecTContent,
     vecAllLine.push_back(strLine);
     vecAllLine.push_back("    replace_table_cell_text(prs, 61, 0, 0, 2, table_cell_zczb2, defaultcolor_zczb)");
 
-    if (vecTContent.size() > 8)
-        vecAllLine.push_back("    adjust_table_row_heights(prs=prs, page_index=61, new_height_inches=0.5)");
-    else if (vecTContent.size() > 7)
-        vecAllLine.push_back("    adjust_table_row_heights(prs=prs, page_index=61, new_height_inches=0.6)");
-    else if (vecTContent.size() > 6)
-        vecAllLine.push_back("    adjust_table_row_heights(prs=prs, page_index=61, new_height_inches=0.7)");
+    vecAllLine.push_back("    queue_tax_asset_pages(prs, zc_table_zb_data, insert_table_data)");
 
     // 1）存货的税务风险
     double dch_qm = cwbb.zcfzb.GetValue("存货", false);
