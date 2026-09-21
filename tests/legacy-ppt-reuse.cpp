@@ -106,6 +106,7 @@ int main(int argc, char** argv) {
  if(!LegacyFinancialAnalysisEngine::Analyze(report,ehy_QT,financial,error))return 3;
  SWTJ_ZB rules;
  rules.GetZHFXZB(report,tax,ehy_QT,eqylx_ybnsr,eqysx_ybqy,edq_sq);
+ if(mode==QStringLiteral("empty-summary")) financial=CWZT_RESULT();
  if(mode==QStringLiteral("special")) {
   report.zcfzb.strGS=QStringLiteral("匿名\"A\"\\测试{1+2}");
   financial.strEnding=QStringLiteral("引号'与\"及{1+2}\n第二行");
