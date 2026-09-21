@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QRegularExpression>
 
 QDateTime g_timeStart = QDateTime::currentDateTime();
 
@@ -170,6 +171,13 @@ int main(int argc, char* argv[])
     {
         QTextStream(stderr) << errorMessage << endl;
         return 2;
+    }
+
+    if (!QRegularExpression(QStringLiteral("^[0-9]{8}_[0-9]{6}_[0-9]{3}(_[0-9]+)?$")).match(
+            QFileInfo(outputDirectory).fileName()).hasMatch())
+    {
+        QTextStream(stderr) << "Report directory timestamp must use ASCII digits" << endl;
+        return 14;
     }
 
     if (!selectedType.isEmpty())

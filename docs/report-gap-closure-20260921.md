@@ -59,3 +59,8 @@ python tests/legacy-ppt-summary-package.py <输出根> <原模板目录>
 - 报告输出目录时间戳也受到系统 native-digit 影响（`QDateTime::toString`）；不影响本轮金额修复，但须在输出路径格式项中固定 ASCII 时间戳并验证文件重开。不要以修改系统地区设置规避。
 
 剩余原定四项继续推进；新增上述两项验收发现单列，不把它们隐藏在“金额修复完成”的结论中。生成报告、字体和原模板未提交。
+## 输出目录时间戳修复
+
+验收中新发现的目录问题已单独修复：`NativeReportRenderer` 改用显式 `QLocale::c()` 格式化时间戳，保持原 `yyyyMMdd_HHmmss_zzz` 及冲突后缀规则。原有导出目录不改名，用户文件不移动，系统设置不改。
+
+实际 Qt 5.9 / MinGW 编译与 `native-report-smoke` 通过；新增断言目录名只含 ASCII 日期、时间、毫秒和可选数字后缀。本机保留原 native-digit 设置，生成目录实测为 `20260921_104145_243`，两份 HTML 重新以 UTF-8 读取、两份 PPTX 重新打开 ZIP/CRC 检查均通过。此项只验收新建目录及文件重开，不扩张为税务特殊字符或客户发布验收。

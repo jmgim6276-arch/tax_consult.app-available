@@ -586,7 +586,7 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
         return false;
     }
 
-    const QString runPrefix = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss_zzz"));
+    const QString runPrefix = QLocale::c().toString(QDateTime::currentDateTime(), QStringLiteral("yyyyMMdd_HHmmss_zzz"));
     QString runFolder = runPrefix;
     int suffix = 1;
     while (root.exists(runFolder))
