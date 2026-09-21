@@ -107,7 +107,7 @@ bool HistoricalTaxOwnersEquityChart::Build(const HistoricalTaxOwnersEquityData& 
 }
 
 bool HistoricalTaxOwnersEquityChart::Render(const HistoricalTaxOwnersEquityChartData& data,QByteArray& output,QString& error,
-    PresentationChartLayout* result)
+    PresentationChartLayout* result,QVector<QRectF>* labelBounds)
 {
     error.clear();PresentationChartLayout layout;if(!Scale(data,layout,error))return false;
     const auto& chart=data.chart;const int count=chart.categories.size();const QFontMetricsF metrics(Font(10));
@@ -124,10 +124,12 @@ bool HistoricalTaxOwnersEquityChart::Render(const HistoricalTaxOwnersEquityChart
     {
         const double x=xRatio(i+(chart.lines?(j?1:-1)*data.labelOffsetX:(j?.125:-.125)))*542.5+
             (chart.lines?0:(j?1:-1)*chart.labelOffsetPoints*100/72);
-        const double y=yRatio(chart.series[j].values[i]+(chart.lines?chart.labelOffsetsData[j]:0))*462;
+        const bool zeroPair=chart.series[0].values[i]==0&&chart.series[1].values[i]==0;
+        const double y=zeroPair?yRatio(0)*462+(j?36:8)*100/72.0:
+            yRatio(chart.series[j].values[i]+(chart.lines?chart.labelOffsetsData[j]:0))*462;
         double width=0;for(const QString& line:chart.series[j].labels[i].split('\n'))width=qMax(width,metrics.width(line));
         leftExtra=qMax(leftExtra,width/2-x);rightExtra=qMax(rightExtra,x+width/2-542.5);
-        topExtra=qMax(topExtra,y+(chart.lines?30.4:34.4)-462);bottomExtra=qMax(bottomExtra,-y+(chart.lines?4:0));
+        topExtra=qMax(topExtra,y+(chart.lines&&!zeroPair?30.4:34.4)-462);bottomExtra=qMax(bottomExtra,-y+(chart.lines&&!zeroPair?4:0));
     }
     for(int i=0;i<count;++i){const double x=xRatio(i)*542.5,width=metrics.width(chart.categories[i]);
         leftExtra=qMax(leftExtra,width/2-x);rightExtra=qMax(rightExtra,x+width/2-542.5);}
@@ -166,15 +168,22 @@ bool HistoricalTaxOwnersEquityChart::Render(const HistoricalTaxOwnersEquityChart
     painter.translate(15-axisFont.tightBoundingRect(chart.yAxisTitle).top(),plot.center().y());painter.rotate(-90);
     painter.drawText(QPointF(-axisFont.width(chart.yAxisTitle)/2,0),chart.yAxisTitle);painter.restore();
     painter.setFont(Font(10));const QRectF fontBox=metrics.tightBoundingRect(QStringLiteral("lp"));const double descent=qMax(0.0,fontBox.bottom());
+    QVector<QRectF> bounds;
     for(int j=0;j<2;++j)for(int i=0;i<count;++i)
     {
         const auto& series=chart.series[j];QPointF anchor=point(i+(chart.lines?(j?1:-1)*data.labelOffsetX:(j?.125:-.125)),
             series.values[i]+(chart.lines?chart.labelOffsetsData[j]:0));
+        const bool zeroPair=chart.series[0].values[i]==0&&chart.series[1].values[i]==0;
+        // Zero-rounded pairs share a data point. Stack their two-line labels
+        // using physical point offsets; never perturb the plotted amounts.
+        if(zeroPair)anchor.setY(point(0,0).y()-(j?36:8)*100/72.0);
         if(!chart.lines)anchor.rx()+=(j?1:-1)*chart.labelOffsetPoints*100/72;
         painter.setPen(chart.lines?series.colors[i]:chart.dark?QColor("#d9d9d9"):QColor("#1B2940"));
-        double baseline=anchor.y()-(chart.lines?0:descent);const QStringList lines=series.labels[i].split('\n');
-        for(int line=lines.size()-1;line>=0;--line){painter.drawText(QPointF(anchor.x()-metrics.width(lines[line])/2,baseline),lines[line]);
-            const QRectF box=metrics.tightBoundingRect(lines[line]);baseline-=qMax(-box.top(),-fontBox.top())*1.2+qMax(descent,box.bottom());}
+        double baseline=anchor.y()-(chart.lines&&!zeroPair?0:descent);const QStringList lines=series.labels[i].split('\n');
+        QRectF label;
+        for(int line=lines.size()-1;line>=0;--line){const QPointF origin(anchor.x()-metrics.width(lines[line])/2,baseline);painter.drawText(origin,lines[line]);
+            const QRectF box=metrics.tightBoundingRect(lines[line]);label=label.united(box.translated(origin));baseline-=qMax(-box.top(),-fontBox.top())*1.2+qMax(descent,box.bottom());}
+        bounds<<label;
     }
     painter.end();int minX=image.width(),minY=image.height(),maxX=-1,maxY=-1;
     for(int y=0;y<image.height();++y){const QRgb* pixels=reinterpret_cast<const QRgb*>(image.constScanLine(y));for(int x=0;x<image.width();++x)if(qAlpha(pixels[x]))
@@ -182,7 +191,7 @@ bool HistoricalTaxOwnersEquityChart::Render(const HistoricalTaxOwnersEquityChart
     if(minX<=10||minY<=10||maxX>=image.width()-11||maxY>=image.height()-11){error=QStringLiteral("所有者权益图表标注超出画布");return false;}
     image=image.copy(QRect(QPoint(minX-10,minY-10),QPoint(maxX+10,maxY+10)));QByteArray png;QBuffer buffer(&png);
     if(!buffer.open(QIODevice::WriteOnly)||!image.save(&buffer,"PNG")){error=QStringLiteral("所有者权益图表编码失败");return false;}
-    output=png;if(result)*result=layout;return true;
+    output=png;if(result)*result=layout;if(labelBounds)*labelBounds=bounds;return true;
 }
 
 bool HistoricalTaxOwnersEquityChart::AppendChapter(CWBB& report,ENUM_CWTJ_HY industry,ENUM_CWBB_QYLX taxpayer,
