@@ -95,6 +95,14 @@ int main(int argc, char** argv)
             invalid.cells[0].column = 1; invalid.cells[0].fallbackColor = "invalid";
             if (NativePresentationTemplate::Write(source, output, invalid, error)) return 16;
             written.open(QIODevice::ReadOnly); if (written.readAll() != original) return 17; written.close();
+            invalid.cells.clear();
+            PresentationTemplateRowHeight height;
+            height.slide = table.slide; height.height = 0;
+            invalid.rowHeights.append(height);
+            if (NativePresentationTemplate::Write(source, output, invalid, error)) return 18;
+            invalid.rowHeights[0].height = 914400; invalid.rowHeights[0].table = 999;
+            if (NativePresentationTemplate::Write(source, output, invalid, error)) return 19;
+            written.open(QIODevice::ReadOnly); if (written.readAll() != original) return 20; written.close();
             QTextStream(stdout) << "PASS native template operations and atomic failures: " << name << endl;
         }
     return 0;

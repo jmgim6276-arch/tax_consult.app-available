@@ -1,6 +1,89 @@
 #include "historicalpresentationsections.h"
 #include <set>
 
+bool HistoricalPresentationSections::FinancialSummary(const CWZT_RESULT& result, PresentationTemplatePlan& plan, QString& error)
+{
+    error.clear();
+    const QStringList titles[] = {result.strListAdv, result.strListWeak, result.strListYD};
+    const QStringList details[] = {result.strListAdvMS, result.strListWeakMS, result.strListYDMS};
+    for (int group = 0; group < 3; ++group)
+        if (titles[group].size() > 3 || titles[group].size() != details[group].size())
+        { error = QStringLiteral("总结标题与说明数量不匹配或超过原模板容量"); return false; }
+    if (titles[0].isEmpty() && titles[1].isEmpty() && titles[2].isEmpty())
+    {
+        plan.deletedSlides << 35 << 36;
+        return true;
+    }
+    const int slide = titles[0].isEmpty() ? 36 : 35;
+    plan.deletedSlides << (slide == 35 ? 36 : 35);
+    PresentationTemplateReplacement text;
+    text.slide = slide;
+    for (int group = 0; group < 3; ++group)
+    {
+        // Page 36 has no advantage group. Risk/advice slots do exist on both
+        // variants and must be cleared even when their input lists are empty.
+        if (group == 0 && titles[group].isEmpty()) continue;
+        for (int row = 0; row < 3; ++row)
+        {
+            const QString prefix = QString::number(group+1) + '-';
+            text.values[prefix + QString::number(row*2+1)].text = row < titles[group].size() ? titles[group][row] : QString();
+            text.values[prefix + QString::number(row*2+2)].text = row < titles[group].size() ? details[group][row] + QStringLiteral("。") : QString();
+        }
+    }
+    text.values["end"].text = result.strEnding.isEmpty() ? QString() : result.strEnding + QStringLiteral("。");
+    plan.replacements.append(text);
+    return true;
+}
+
+bool HistoricalPresentationSections::FinancialIndicatorsTable(const CWBB& report, const std::vector<QStringList>& rows,
+                                                               PresentationTemplatePlan& plan, QString& error)
+{
+    error.clear();
+    if (rows.empty() || rows.size() > 10000 || (rows[0].size() != 4 && rows[0].size() != 6))
+    { error = QStringLiteral("财务指标数据为空、超过大小限制或列数异常"); return false; }
+    const bool single = rows[0].size() == 4;
+    for (const auto& row : rows)
+        if (row.size() != rows[0].size())
+        { error = QStringLiteral("财务指标数据列数不一致"); return false; }
+    PresentationTemplateTable table;
+    table.slide = single ? 33 : 34;
+    const int half = single ? 4 : 5;
+    for (size_t index = 0; index < rows.size(); index += 2)
+    {
+        QStringList output;
+        for (size_t item = index; item < index+2; ++item)
+        {
+            if (item >= rows.size()) { for (int c = 0; c < half; ++c) output.append(QString()); continue; }
+            const auto& row = rows[item];
+            if (single) output << row[0] << row[1] << row[2] << row[3];
+            else output << row[0] << row[2] << row[1] << row[4] << row[5];
+        }
+        table.rows.append(output);
+    }
+    plan.tables.append(table);
+    plan.deletedSlides << (single ? 34 : 33);
+    auto header = [&](int column, const QString& name) {
+        PresentationTemplateCell cell;
+        cell.slide = table.slide; cell.column = column;
+        cell.text = CWTJ_Base::GetZCFZB_SQName(name); cell.fallbackColor = "FFFFFF";
+        plan.cells.append(cell);
+    };
+    if (single) { header(1, report.lrb.strBQName); header(5, report.lrb.strBQName); }
+    else
+    {
+        header(1, report.lrb.strSQName); header(6, report.lrb.strSQName);
+        header(2, report.lrb.strBQName); header(7, report.lrb.strBQName);
+    }
+    if (rows.size() >= 9 && rows.size() <= 12)
+    {
+        PresentationTemplateRowHeight height;
+        height.slide = table.slide;
+        height.height = rows.size() <= 10 ? 914400 : 822960;
+        plan.rowHeights.append(height);
+    }
+    return true;
+}
+
 namespace {
 void Cell(PresentationTemplatePlan& plan, int slide, int row, int column, const QString& text, ENUM_Report_Theme theme)
 {

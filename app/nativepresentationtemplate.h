@@ -28,6 +28,12 @@ struct PresentationTemplateCell
     QString fallbackColor; // RRGGBB, used when the original run has no RGB color
 };
 
+struct PresentationTemplateRowHeight
+{
+    int slide = 0, table = 0;
+    qint64 height = 0; // EMUs, applied to every row including the header
+};
+
 struct PresentationTemplateTable
 {
     int slide = 0;
@@ -49,6 +55,7 @@ struct PresentationTemplatePlan
     QVector<PresentationTemplateReplacement> replacements;
     QVector<PresentationTemplateTable> tables;
     QVector<PresentationTemplateCell> cells;
+    QVector<PresentationTemplateRowHeight> rowHeights;
     QVector<PresentationTemplateImage> images;
     QVector<int> deletedSlides;
 };
