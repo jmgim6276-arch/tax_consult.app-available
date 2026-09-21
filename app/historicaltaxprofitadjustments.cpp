@@ -113,7 +113,7 @@ bool HistoricalTaxProfitAdjustments::BuildText(CWBB& report,ENUM_CWTJ_HY industr
     if(data.names.isEmpty())
     {for(int page=88;page<=100;++page)local.deletedSlides<<page;plan.deletedSlides+=local.deletedSlides;output=data;return true;}
     data.visible=true;data.table<<QStringList{QStringLiteral("合计"),CWTJ_Base::GetLocaleDouble(totalPrevious/divisor),CWTJ_Base::GetLocaleDouble(totalCurrent/divisor)};
-    PresentationTemplateTable overview;overview.slide=88;overview.rows=data.table.mid(1);local.tables<<overview;
+    PresentationTemplateTable overview;overview.slide=88;overview.rows=data.table.mid(1);overview.containPunctuation=true;local.tables<<overview;
     for(int column=1;column<=2;++column){PresentationTemplateCell cell;cell.slide=88;cell.column=column;
         cell.text=data.table[0][column];cell.fallbackColor="FFFFFF";local.cells<<cell;}
     if(data.table.size()>6){PresentationTemplateRowHeight height;height.slide=88;
@@ -124,7 +124,7 @@ bool HistoricalTaxProfitAdjustments::BuildText(CWBB& report,ENUM_CWTJ_HY industr
     for(int part=0;part<3;++part)
     {
         const int slide=89+part;if(part*3>=data.details.size()){local.deletedSlides<<slide;continue;}
-        PresentationTemplateTable table;table.slide=slide;table.rows=data.details.mid(part*3,3);local.tables<<table;
+        PresentationTemplateTable table;table.slide=slide;table.rows=data.details.mid(part*3,3);table.containPunctuation=true;local.tables<<table;
         for(int column=1;column<=2;++column){PresentationTemplateCell cell;cell.slide=slide;cell.column=column;
             cell.text=(data.cumulative==(column==1))?l.strSQName:l.strBQName;cell.fallbackColor="FFFFFF";local.cells<<cell;}
     }

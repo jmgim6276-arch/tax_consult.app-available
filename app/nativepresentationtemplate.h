@@ -41,6 +41,7 @@ struct PresentationTemplateTable
     int firstRow = 1;
     QVector<QStringList> rows;
     bool replaceRows = false; // remove old trailing rows and refresh frame height
+    bool containPunctuation = false; // disable punctuation hanging outside data-cell margins
     QVector<qint64> columnWidths; // empty preserves the template, otherwise EMUs
 };
 

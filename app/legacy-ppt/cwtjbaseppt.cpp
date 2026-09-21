@@ -686,7 +686,7 @@ QString CWTJ_Base_ppt::InsertTableFun()
 {
     QString strReturn;
 
-    strReturn = "def insert_table_data(prs, slide_index, table_data, template_row_index=1, table_idx=0):\n"
+    strReturn = "def insert_table_data(prs, slide_index, table_data, template_row_index=1, table_idx=0, contain_punctuation=False):\n"
                 "    if len(prs.slides) <= slide_index:\n"
                 "        return False\n"
                 "    slide = prs.slides[slide_index]\n"
@@ -808,6 +808,11 @@ QString CWTJ_Base_ppt::InsertTableFun()
                 "                        new_run.font.color.rgb = RGBColor(0, 0, 0)\n"
                 "\n"
                 "                    new_run.text = text\n"
+                "    if contain_punctuation:\n"
+                "        for row_index in range(template_row_index, template_row_index + len(table_data)):\n"
+                "            for cell in table.rows[row_index].cells:\n"
+                "                for paragraph in cell.text_frame.paragraphs:\n"
+                "                    paragraph._p.get_or_add_pPr().set('hangingPunct', '0')\n"
                 "    return True";
 
     return strReturn;

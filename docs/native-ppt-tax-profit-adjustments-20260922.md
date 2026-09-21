@@ -1,5 +1,7 @@
 # 税务利润收益与损失：原生文字层
 
+本页记录 PR #56 的恢复基线；其中 280 条水平边界问题已由后续[标点悬挂修复](tax-profit-text-bounds-20260922.md)实测归零。原始失败记录仍保留，图表及完整章节验收仍未完成。
+
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)。本阶段基于 PR #55 的 `f0499859ba6f365e5a0293c89e9591cd7866ba21`；其两项远端 Source checks 已通过。新增独立候选 `HistoricalTaxProfitAdjustments`，尚不切换产品导出入口。
 
 ## 原版映射

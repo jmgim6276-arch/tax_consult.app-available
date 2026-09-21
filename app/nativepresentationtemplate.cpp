@@ -416,6 +416,14 @@ public:
                 for (auto text : textNodes)
                     if (text != first) text.parentNode().removeChild(text);
                 Text(*doc, first, operation.rows[r][c]);
+                if(operation.containPunctuation)
+                    for(auto paragraph:Children(body,"p"))
+                    {
+                        auto properties=Child(paragraph,"pPr");
+                        if(properties.isNull())
+                        {properties=doc->createElement("a:pPr");paragraph.insertBefore(properties,paragraph.firstChild());}
+                        properties.setAttribute("hangingPunct","0");
+                    }
             }
         }
         if(operation.replaceRows)

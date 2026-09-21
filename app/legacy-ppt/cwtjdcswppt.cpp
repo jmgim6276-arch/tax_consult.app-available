@@ -3796,7 +3796,7 @@ bool CWTJ_DC_SW_ppt::GenLRCS(CWBB &cwbb, vector<QStringList> &vecTContent,
         strLine = strLine.left(strLine.length()-2);
     strLine += "]";
     vecAllLine.push_back(strLine);
-    vecAllLine.push_back("    insert_table_data(prs, 88, lrcs_table_zb_data)");
+    vecAllLine.push_back("    insert_table_data(prs, 88, lrcs_table_zb_data, contain_punctuation=True)");
 
     vecAllLine.push_back("    defaultcolor_lrcszb = RGBColor(255, 255, 255)");
     strLine = "    table_cell_lrcszb1 = ";
@@ -3852,7 +3852,7 @@ bool CWTJ_DC_SW_ppt::GenLRCS(CWBB &cwbb, vector<QStringList> &vecTContent,
         strLine = strLine.left(strLine.length()-2);
     strLine += "]";
     vecAllLine.push_back(strLine);
-    vecAllLine.push_back("    insert_table_data(prs, 89, lrcs_table1_data)");
+    vecAllLine.push_back("    insert_table_data(prs, 89, lrcs_table1_data, contain_punctuation=True)");
 
     strLine = "    table1_cell_lrcsfx1 = ";
     strTemp = (cwbb.lrb.bSQIsBNLJ?cwbb.lrb.strSQName:cwbb.lrb.strBQName);
@@ -3883,7 +3883,7 @@ bool CWTJ_DC_SW_ppt::GenLRCS(CWBB &cwbb, vector<QStringList> &vecTContent,
             strLine = strLine.left(strLine.length()-2);
         strLine += "]";
         vecAllLine.push_back(strLine);
-        vecAllLine.push_back("    insert_table_data(prs, 90, lrcs_table2_data)");
+        vecAllLine.push_back("    insert_table_data(prs, 90, lrcs_table2_data, contain_punctuation=True)");
 
         strLine = "    table2_cell_lrcsfx1 = ";
         strTemp = (cwbb.lrb.bSQIsBNLJ?cwbb.lrb.strSQName:cwbb.lrb.strBQName);
@@ -3914,7 +3914,7 @@ bool CWTJ_DC_SW_ppt::GenLRCS(CWBB &cwbb, vector<QStringList> &vecTContent,
                 strLine = strLine.left(strLine.length()-2);
             strLine += "]";
             vecAllLine.push_back(strLine);
-            vecAllLine.push_back("    insert_table_data(prs, 91, lrcs_table3_data)");
+            vecAllLine.push_back("    insert_table_data(prs, 91, lrcs_table3_data, contain_punctuation=True)");
 
             strLine = "    table3_cell_lrcsfx1 = ";
             strTemp = (cwbb.lrb.bSQIsBNLJ?cwbb.lrb.strSQName:cwbb.lrb.strBQName);
