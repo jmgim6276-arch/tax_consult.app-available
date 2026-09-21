@@ -1584,6 +1584,23 @@ bool CWTJ_DC_SW_ppt::GenSRCBFYPng(CWBB &cwbb, vector<ENUM_CWBB_SRCB_SWFX>& vecZB
         vecAllChart.push_back("    ax.set_axis_off()\n"
                               "    ax.text(0.5, 0.5, '当前展示条件下无费用明细', transform=ax.transAxes, ha='center', va='center', color='"
                               + strTextColor + "')");
+    else
+        vecAllChart.push_back("    from matplotlib.transforms import ScaledTranslation\n"
+                              "    fig.canvas.draw()\n"
+                              "    renderer = fig.canvas.get_renderer()\n"
+                              "    plot_bounds = ax.get_window_extent(renderer)\n"
+                              "    for index in range(len(srcbfx_fy_categories)):\n"
+                              "        labels = ax.texts[index::len(srcbfx_fy_categories)]\n"
+                              "        bounds = [label.get_window_extent(renderer) for label in labels]\n"
+                              "        left = min(box.x0 for box in bounds)\n"
+                              "        right = max(box.x1 for box in bounds)\n"
+                              "        together = right - left <= plot_bounds.width - 6\n"
+                              "        for label, box in zip(labels, bounds):\n"
+                              "            a, b = (left, right) if together else (box.x0, box.x1)\n"
+                              "            if b - a > plot_bounds.width - 6:\n"
+                              "                raise ValueError('expense label exceeds plot width')\n"
+                              "            shift = max(plot_bounds.x0 + 3 - a, min(0, plot_bounds.x1 - 3 - b))\n"
+                              "            label.set_transform(label.get_transform() + ScaledTranslation(shift / fig.dpi, 0, fig.dpi_scale_trans))");
     return CWTJ_Base_ppt::GenMatlibPngPython(vecAllChart, strError, "srcbfy2.png");
 }
 

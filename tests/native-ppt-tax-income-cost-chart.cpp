@@ -36,10 +36,11 @@ int main(int argc,char** argv)
         QJsonArray models;
         for(int part=0;part<2;++part)
         {
-            QByteArray png;PresentationChartLayout layout;if(!HistoricalTaxIncomeCostChart::Render(charts[part],png,error,&layout)){QTextStream(stderr)<<directory<<": "<<error<<endl;return 8;}
+            QByteArray png;PresentationChartLayout layout;QVector<QRectF> bounds;if(!HistoricalTaxIncomeCostChart::Render(charts[part],png,error,&layout,&bounds)){QTextStream(stderr)<<directory<<": "<<error<<endl;return 8;}
             Save(directory+QString("/native-%1.png").arg(part),png);const auto& chart=charts[part].chart;QJsonArray series;
             for(const auto& item:chart.series){QJsonArray colors;for(auto color:item.colors)colors<<color.name();series.append(QJsonObject{{"values",Numbers(item.values)},{"colors",colors},{"labels",QJsonArray::fromStringList(item.labels)}});}
-            models.append(QJsonObject{{"line",chart.lines},{"series",series},{"title",chart.title},{"axisTitle",chart.yAxisTitle},{"categories",QJsonArray::fromStringList(chart.categories)},
+            QJsonArray boxes;for(const auto& box:bounds)boxes<<QJsonArray{box.x(),box.y(),box.width(),box.height()};
+            models.append(QJsonObject{{"labelBounds",boxes},{"line",chart.lines},{"series",series},{"title",chart.title},{"axisTitle",chart.yAxisTitle},{"categories",QJsonArray::fromStringList(chart.categories)},
                 {"offsetX",charts[part].labelOffsetX},{"offsets",Numbers(chart.labelOffsetsData)},{"limits",QJsonArray{layout.yMinimum,layout.yMaximum}},{"ticks",Numbers(layout.ticks)},
                 {"tickLabels",QJsonArray::fromStringList(layout.tickLabels)},{"plot",QJsonArray{layout.plot.x(),layout.plot.y(),layout.plot.width(),layout.plot.height()}}});
         }
@@ -56,5 +57,11 @@ int main(int argc,char** argv)
     if(HistoricalTaxIncomeCostChart::Render(invalid,png,error)||png!="unchanged"||error.isEmpty())return 12;
     invalid.visible=true;invalid.chart.lines=true;
     if(HistoricalTaxIncomeCostChart::Render(invalid,png,error)||png!="unchanged"||error.isEmpty())return 13;
+    HistoricalTaxIncomeCostData wide;wide.visible=true;wide.incomeNames=QStringList{"income","cost"};wide.incomeComparison=wide.incomeCurrent={1000,700};
+    wide.expenseNames=QStringList{"expense"};wide.expenseComparison=wide.expenseCurrent={123456.78};QVector<HistoricalTaxIncomeCostChartData> wideCharts;
+    if(!HistoricalTaxIncomeCostChart::Build(wide,false,{QStringLiteral("上年同期金额"),QStringLiteral("本期金额")},etheme_ppt_dark,{},wideCharts,error))return 14;
+    PresentationChartLayout wideLayout;QVector<QRectF> wideBounds;
+    if(!HistoricalTaxIncomeCostChart::Render(wideCharts[1],png,error,&wideLayout,&wideBounds)||wideBounds.size()!=2)return 15;
+    for(const auto& box:wideBounds)if(box.left()<wideLayout.plot.left()+3-1e-6||box.right()>wideLayout.plot.right()-3+1e-6)return 16;
     QTextStream(stdout)<<"PASS "<<cases<<(modelsOnly?" chart models only; PPT files not refreshed":" two-chart chapters and empty/failure guards")<<endl;
 }
