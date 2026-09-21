@@ -91,6 +91,7 @@ for path in sorted(root.glob('case-*.json')):
     print('PASS saved income-cost chapter:',path.stem,flush=True)
 coverage=json.loads((root/'coverage.json').read_text())
 assert cases+failures==coverage['cases']==5632 and files==coverage['files'] and failures==coverage['failures'],(cases,files,failures)
+assert failures==0,'valid empty expense details must not fail chapter generation'
 assert set(coverage['first'])==set(range(13)),coverage['first']
 assert set(coverage['second'])==set(range(13,37)),coverage['second']
 print('PASS',cases,'actual instruction cases;',rows,'detail rows;',continued,'continuations;',files,'whole chapter XML pairs;',failures,'matched empty-expense failures')

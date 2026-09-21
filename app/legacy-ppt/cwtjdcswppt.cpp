@@ -1424,6 +1424,15 @@ bool CWTJ_DC_SW_ppt::GenSRCBFYPng(CWBB &cwbb, vector<ENUM_CWBB_SRCB_SWFX>& vecZB
                    lstTable, vecTTable2, strBFB);
     }
 
+    if (vecTTable2.size() == 1)
+    {
+        QStringList emptyRow;
+        emptyRow << "无可展示明细";
+        while (emptyRow.size() < vecTTable2.at(0).size())
+            emptyRow << "--";
+        vecTTable2.push_back(emptyRow);
+    }
+
     QString strParaName, strParaValue;
     vector<QString> vecAllChart;
     strParaName  = "    srcbfx_categories = [\"营业收入\", \"营业成本\"";
@@ -1571,6 +1580,10 @@ bool CWTJ_DC_SW_ppt::GenSRCBFYPng(CWBB &cwbb, vector<ENUM_CWBB_SRCB_SWFX>& vecZB
                               "    ax.spines['left'].set_color('white')\n"
                               "    ax.spines['bottom'].set_color('white')");
     vecAllChart.push_back("    plt.tight_layout()");
+    if (lstLabels.isEmpty())
+        vecAllChart.push_back("    ax.set_axis_off()\n"
+                              "    ax.text(0.5, 0.5, '当前展示条件下无费用明细', transform=ax.transAxes, ha='center', va='center', color='"
+                              + strTextColor + "')");
     return CWTJ_Base_ppt::GenMatlibPngPython(vecAllChart, strError, "srcbfy2.png");
 }
 

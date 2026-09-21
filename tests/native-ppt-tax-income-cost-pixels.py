@@ -8,5 +8,5 @@ for path in root.glob('*-native-*.png'):
     assert a.size==b.size==(1280,720)
     assert ImageChops.difference(a,b).getbbox() is None,(path,'income-cost text page mismatch')
     count+=1
-assert count==110,count
-print('PASS 110 identical text/reference pages; charts and full reports are not covered')
+assert count==140,count
+print('PASS 140 identical text/reference pages; charts and full reports are not covered')
