@@ -16,8 +16,27 @@ bool HistoricalTaxPresentationSections::RiskConclusion(const QString& paragraphs
     QString remaining=paragraphs;QStringList parts;int index=remaining.indexOf(separator);
     while(index>0){parts<<remaining.left(index);remaining=remaining.mid(index+separator.size());index=remaining.indexOf(separator);}
     if(!remaining.isEmpty())parts<<remaining;
-    if(level!=efx_nofx && (parts.isEmpty() || parts.size()>5))
-    {error=QStringLiteral("税务风险结论缺失或超过原模板四条容量，不能省略后继续导出");return false;}
+    if(level!=efx_nofx && parts.isEmpty())
+    {error=QStringLiteral("税务风险结论缺失");return false;}
+    if(level!=efx_nofx && parts.size()>5)
+    {
+        PresentationTemplatePlan combined;int anchor=-1;
+        for(int start=0;start<parts.size()-1;start+=4)
+        {
+            QStringList page=parts.mid(start,qMin(4,parts.size()-1-start));page<<parts.last();
+            PresentationTemplatePlan chunk;
+            if(!RiskConclusion(page.join(separator),level,firstSlide,chunk,error))return false;
+            if(start==0){combined=chunk;anchor=chunk.replacements[0].slide;}
+            else
+            {
+                PresentationTemplatePlan::Continuation continuation;
+                continuation.sourceSlide=chunk.replacements[0].slide;continuation.afterSlide=anchor;
+                continuation.values=chunk.replacements[0].values;combined.continuations.append(continuation);
+            }
+        }
+        plan.replacements+=combined.replacements;plan.deletedSlides+=combined.deletedSlides;plan.continuations+=combined.continuations;
+        return true;
+    }
     PresentationTemplateReplacement replacement;int offset=0;
     auto put=[&](const QString& key,const QString& text,int size){PresentationTemplateText value;value.text=text;value.fontSize=size;replacement.values.insert(key,value);};
     if(level==efx_nofx || parts.size()==1)

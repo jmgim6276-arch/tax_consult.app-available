@@ -67,6 +67,14 @@ struct PresentationTemplatePlan
     QVector<PresentationTemplateImage> images;
     QVector<PresentationTemplateShapeWidth> shapeWidths;
     QVector<int> deletedSlides;
+    // Fresh original-template slides inserted after a retained original page.
+    // Values belong only to the copy; all existing indices remain unchanged.
+    struct Continuation
+    {
+        int sourceSlide = 0, afterSlide = 0;
+        QMap<QString, PresentationTemplateText> values;
+    };
+    QVector<Continuation> continuations;
 };
 
 class NativePresentationTemplate

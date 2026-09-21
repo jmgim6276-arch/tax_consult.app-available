@@ -94,6 +94,7 @@ class Package
 {
 public:
     QMap<QString, QByteArray> files;
+    QMap<QString, QByteArray> originals;
     QMap<QString, QDomDocument> documents;
     QVector<QString> slides;
 
@@ -168,6 +169,7 @@ public:
             used.insert(name);
         }
         if (slides.isEmpty()) return Fail(error, QStringLiteral("模板没有幻灯片"));
+        originals=files;
         return true;
     }
 
@@ -470,6 +472,62 @@ public:
         return true;
     }
 
+    bool Continue(const QVector<PresentationTemplatePlan::Continuation>& operations,QString& error)
+    {
+        if(operations.isEmpty())return true;
+        if(operations.size()>1000)return Fail(error,QStringLiteral("续页数量超过限制"));
+        const int originalCount=slides.size();
+        QDomDocument presentation,rels,types;
+        if(!ReadXml(presentationName,presentation,error) || !ReadXml(Relationships(presentationName),rels,error)
+                || !ReadXml("[Content_Types].xml",types,error))return false;
+        auto list=Child(presentation.documentElement(),"sldIdLst");
+        QMap<QString,QString> targets;QSet<QString> ids;quint32 slideId=255;
+        for(const auto& rel:Children(rels.documentElement(),"Relationship"))
+        {ids.insert(rel.attribute("Id"));targets.insert(rel.attribute("Id"),Target(presentationName,rel.attribute("Target")));}
+        QMap<QString,QDomElement> anchors;
+        for(const auto& entry:Children(list,"sldId"))
+        {anchors.insert(targets.value(entry.attribute("r:id")),entry);slideId=qMax(slideId,entry.attribute("id").toUInt());}
+        for(const auto& operation:operations)
+        {
+            if(operation.sourceSlide<0 || operation.sourceSlide>=originalCount || operation.afterSlide<0 || operation.afterSlide>=originalCount)
+                return Fail(error,QStringLiteral("续页原模板页码越界"));
+            const QString source=slides[operation.sourceSlide],anchor=slides[operation.afterSlide];
+            if(QFileInfo(source).path()!=QStringLiteral("ppt/slides"))return Fail(error,QStringLiteral("续页仅支持标准幻灯片部件目录"));
+            if(!anchors.contains(anchor))return Fail(error,QStringLiteral("续页锚点已删除"));
+            const QByteArray sourceRels=originals.value(Relationships(source));
+            if(!sourceRels.isEmpty())
+            {
+                QDomDocument relationships;if(!relationships.setContent(sourceRels,false))return Fail(error,QStringLiteral("续页关系无效"));
+                for(const auto& rel:Children(relationships.documentElement(),"Relationship"))
+                {
+                    const QString type=rel.attribute("Type");
+                    if(type!=nsR+"/slideLayout" && type!=nsR+"/image" && type!=nsR+"/tags" && type!=nsR+"/hyperlink")
+                        return Fail(error,QStringLiteral("续页含尚不支持复制的关系：%1").arg(type));
+                }
+            }
+            int number=1;QString name;
+            do{name=QStringLiteral("ppt/slides/native-continuation-%1.xml").arg(number++);}while(files.contains(name));
+            files[name]=originals.value(source);
+            if(!sourceRels.isEmpty())files[Relationships(name)]=sourceRels;
+            slides.append(name);
+            PresentationTemplateReplacement replacement;replacement.slide=slides.size()-1;replacement.values=operation.values;
+            if(!Replace(replacement,error))return false;
+            number=1;QString id;
+            do{id=QStringLiteral("rId%1").arg(number++);}while(ids.contains(id));ids.insert(id);
+            auto rel=Add(rels,rels.documentElement(),"Relationship");
+            rel.setAttribute("Id",id);rel.setAttribute("Type",nsR+"/slide");rel.setAttribute("Target",name.mid(4));
+            if(slideId>=0x7fffffffU)return Fail(error,QStringLiteral("续页编号耗尽"));
+            auto entry=presentation.createElement("p:sldId");entry.setAttribute("id",++slideId);entry.setAttribute("r:id",id);
+            list.insertAfter(entry,anchors.value(anchor));anchors[anchor]=entry;
+            auto content=Add(types,types.documentElement(),"Override");content.setAttribute("PartName","/"+name);
+            content.setAttribute("ContentType","application/vnd.openxmlformats-officedocument.presentationml.slide+xml");
+        }
+        presentation.documentElement().setAttribute("xmlns:p",nsP);presentation.documentElement().setAttribute("xmlns:r",nsR);
+        files[presentationName]=presentation.toByteArray(-1);
+        files[Relationships(presentationName)]=rels.toByteArray(-1);files["[Content_Types].xml"]=types.toByteArray(-1);
+        return true;
+    }
+
     bool Save(const QString& path, QString& error)
     {
         for (auto it = documents.constBegin(); it != documents.constEnd(); ++it) files[it.key()] = it.value().toByteArray(-1);
@@ -506,5 +564,5 @@ bool NativePresentationTemplate::Write(const QString& templatePath, const QStrin
     for (const auto& operation : plan.rowHeights) if (!package.SetRowHeight(operation, error)) return false;
     for (const auto& operation : plan.shapeWidths) if (!package.SetShapeWidth(operation, error)) return false;
     for (const auto& operation : plan.images) if (!package.InsertImage(operation, error)) return false;
-    return package.Delete(plan.deletedSlides, error) && package.Save(outputPath, error);
+    return package.Delete(plan.deletedSlides, error) && package.Continue(plan.continuations,error) && package.Save(outputPath, error);
 }

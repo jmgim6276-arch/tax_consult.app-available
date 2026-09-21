@@ -52,10 +52,8 @@ int main(int argc,char** argv)
         }
     }
     PresentationTemplatePlan unchanged;PresentationTemplateReplacement marker;marker.slide=77;unchanged.replacements.append(marker);QString error;
-    QStringList tooMany;for(int i=0;i<6;++i)tooMany<<QStringLiteral("合成段落%1").arg(i);
-    for(const QString& text:{QString(),tooMany.join(separator)})
-        if(HistoricalTaxPresentationSections::RiskConclusion(text,efx_gfx,5,unchanged,error)||error.isEmpty()||unchanged.replacements.size()!=1||!unchanged.deletedSlides.isEmpty())return 6;
+    if(HistoricalTaxPresentationSections::RiskConclusion(QString(),efx_gfx,5,unchanged,error)||error.isEmpty()||unchanged.replacements.size()!=1||!unchanged.deletedSlides.isEmpty())return 6;
     if(HistoricalTaxPresentationSections::RiskConclusion("x",static_cast<ENUM_SW_FXDJ>(99),5,unchanged,error)||error.isEmpty())return 7;
     if(HistoricalTaxPresentationSections::RiskConclusion("x",efx_nofx,0,unchanged,error)||error.isEmpty())return 8;
-    QTextStream(stdout)<<"PASS "<<cases<<" risk plans and "<<files<<" native template files; invalid/overflow preserves plan"<<endl;
+    QTextStream(stdout)<<"PASS "<<cases<<" risk plans and "<<files<<" native template files; invalid input preserves plan"<<endl;
 }
