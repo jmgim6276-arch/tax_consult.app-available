@@ -200,7 +200,8 @@ bool HistoricalTaxAssetsChart::AppendChapter(CWBB& report,ENUM_CWTJ_HY industry,
         PresentationTemplateImage placed;placed.slide=61;placed.name=QStringLiteral("zc.png");placed.png=png;
         placed.x=Coordinate(47);placed.y=Coordinate(178);placed.height=Coordinate(520);
         placed.width=qRound64(double(placed.height)*image.width()/image.height());local.images<<placed;
+        if(subjects.wideOverview)local.images.last().x=(12192000-placed.width)/2;
     }
     plan.replacements+=local.replacements;plan.tables+=local.tables;plan.cells+=local.cells;plan.rowHeights+=local.rowHeights;
-    plan.deletedSlides+=local.deletedSlides;plan.continuations+=local.continuations;plan.images+=local.images;return true;
+    plan.deletedSlides+=local.deletedSlides;plan.continuations+=local.continuations;plan.images+=local.images;plan.shapeEdits+=local.shapeEdits;return true;
 }

@@ -97,6 +97,7 @@ int main(int argc,char** argv)
             series.append(QJsonObject{{"values",values},{"colors",colors},{"labels",QJsonArray::fromStringList(item.labels)}});}
         const auto& chart=data.chart;
         QJsonObject model{{"theme",theme},{"script",script},{"lines",code},{"deleted",pages},{"line",chart.lines},{"series",series},
+            {"wideOverview",subjects.wideOverview},
             {"title",chart.title},{"axisTitle",chart.yAxisTitle},{"categories",QJsonArray::fromStringList(chart.categories)},
             {"labelOffsetX",data.labelOffsetX},{"labelOffsetPoints",chart.labelOffsetPoints},{"labelOffsetsData",QJsonArray{chart.labelOffsetsData[0],chart.labelOffsetsData[1]}},
             {"size",QJsonArray{700,600}},{"limits",QJsonArray{layout.yMinimum,layout.yMaximum}},{"ticks",ticks},{"tickLabels",QJsonArray::fromStringList(layout.tickLabels)},

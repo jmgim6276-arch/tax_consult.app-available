@@ -41,6 +41,15 @@ struct PresentationTemplateTable
     int firstRow = 1;
     QVector<QStringList> rows;
     bool replaceRows = false; // remove old trailing rows and refresh frame height
+    QVector<qint64> columnWidths; // empty preserves the template, otherwise EMUs
+};
+
+struct PresentationTemplateShapeEdit
+{
+    int slide = 0;
+    uint shapeId = 0;
+    bool remove = false, required = true;
+    qint64 x = -1, width = -1; // -1 preserves the existing horizontal geometry
 };
 
 struct PresentationTemplateImage
@@ -67,6 +76,7 @@ struct PresentationTemplatePlan
     QVector<PresentationTemplateRowHeight> rowHeights;
     QVector<PresentationTemplateImage> images;
     QVector<PresentationTemplateShapeWidth> shapeWidths;
+    QVector<PresentationTemplateShapeEdit> shapeEdits;
     QVector<int> deletedSlides;
     // Copies inserted after a retained original page; pristine by default.
     // Values belong only to the copy; all existing indices remain unchanged.
@@ -79,6 +89,8 @@ struct PresentationTemplatePlan
         // the default false value.
         bool copyEditedSource = false;
         QVector<PresentationTemplateTable> tables;
+        QVector<PresentationTemplateCell> cells;
+        QVector<PresentationTemplateShapeEdit> shapeEdits;
     };
     QVector<Continuation> continuations;
 };

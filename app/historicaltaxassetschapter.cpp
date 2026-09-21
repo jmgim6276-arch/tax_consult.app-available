@@ -40,15 +40,32 @@ bool HistoricalTaxAssetsChapter::BuildText(CWBB& report,ENUM_CWTJ_HY industry,EN
         QStringList numbered;for(int j=0;j<paragraphs.size();++j)numbered<<QString::number(j+1)+QStringLiteral("）")+paragraphs[j];
         data.details<<QStringList{data.names[i],opening,ending,a!=0?CWTJ_Base::GetChangeBFB(b,a):(b>0?QStringLiteral("+100%"):QStringLiteral("-100%")),numbered.join('\n')};
     }
-    PresentationTemplateTable overview;overview.slide=61;overview.rows=data.table.mid(1,5);overview.replaceRows=true;local.tables<<overview;
-    for(int offset=6;offset<data.table.size();offset+=5)
+    // The narrow original amount column fits eight characters at 12 pt.
+    // Keep longer numeric tokens intact on full-width pages, without shrinking.
+    for(const auto& row:data.table.mid(1))for(int column=1;column<row.size();++column)if(row[column].size()>8)data.wideOverview=true;
+    auto edit=[](uint id,bool remove,qint64 x=-1,qint64 width=-1,bool required=true){PresentationTemplateShapeEdit value;value.slide=61;value.shapeId=id;value.remove=remove;value.x=x;value.width=width;value.required=required;return value;};
+    if(data.wideOverview)
+    {
+        for(uint id:{9u,3u,5u})local.shapeEdits<<edit(id,true);
+        local.shapeEdits<<edit(4,true,-1,-1,false)<<edit(8,false,-1,11477625);
+    }
+    else {PresentationTemplateTable overview;overview.slide=61;overview.rows=data.table.mid(1,5);overview.replaceRows=true;local.tables<<overview;}
+    QVector<PresentationTemplateCell> headers;
+    for(int column=1;column<=2;++column){PresentationTemplateCell cell;cell.slide=61;cell.column=column;cell.fallbackColor="FFFFFF";
+        cell.text=data.table[0][column];cell.text.chop(4);headers<<cell;}
+    if(!data.wideOverview)local.cells+=headers;
+    for(int offset=data.wideOverview?1:6;offset<data.table.size();offset+=5)
     {
         PresentationTemplatePlan::Continuation continuation;continuation.sourceSlide=continuation.afterSlide=61;
-        continuation.copyEditedSource=true;PresentationTemplateTable table;table.rows=data.table.mid(offset,5);table.replaceRows=true;
+        continuation.copyEditedSource=!data.wideOverview;PresentationTemplateTable table;table.rows=data.table.mid(offset,5);table.replaceRows=true;
+        if(data.wideOverview)
+        {
+            table.columnWidths={2540000,2286000,2286000,2286000,1722120};continuation.cells=headers;
+            continuation.shapeEdits<<edit(8,true)<<edit(6,true)<<edit(9,false,361950,11477625)
+                <<edit(4,false,546100,11118215,false)<<edit(3,false,546100)<<edit(5,false,500380);
+        }
         continuation.tables<<table;local.continuations<<continuation;
     }
-    for(int column=1;column<=2;++column){PresentationTemplateCell cell;cell.slide=61;cell.column=column;cell.fallbackColor="FFFFFF";
-        cell.text=data.table[0][column];cell.text.chop(4);local.cells<<cell;}
     const int total=data.details.size(),first=total<=5?total:total<=8?4:5;int offset=0;
     for(int page=62;page<=64;++page)
     {
@@ -59,5 +76,5 @@ bool HistoricalTaxAssetsChapter::BuildText(CWBB& report,ENUM_CWTJ_HY industry,EN
     ENUM_SW_FXDJ level=efx_nofx;const QString conclusion=rules.GetZC_ZHFX(report,level,industry,taxpayer,enterprise);
     if(!HistoricalTaxPresentationSections::RiskConclusion(conclusion,level,65,local,error))return false;
     plan.tables+=local.tables;plan.cells+=local.cells;plan.rowHeights+=local.rowHeights;plan.replacements+=local.replacements;
-    plan.deletedSlides+=local.deletedSlides;plan.continuations+=local.continuations;output=data;return true;
+    plan.deletedSlides+=local.deletedSlides;plan.continuations+=local.continuations;plan.shapeEdits+=local.shapeEdits;output=data;return true;
 }

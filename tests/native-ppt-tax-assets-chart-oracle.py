@@ -49,7 +49,7 @@ def read(path):
         for page in ET.fromstring(z.read('ppt/presentation.xml')).findall('p:sldIdLst/p:sldId', ns):
             part = posixpath.normpath('ppt/' + rels[page.attrib['{' + ns['r'] + '}id']])
             tree = ET.fromstring(z.read(part)); chart = None
-            if 1 <= len(pages) <= (len(model['categories'])+4)//5:
+            if len(pages)==1 or (not model.get('wideOverview',False) and 1 <= len(pages) <= (len(model['categories'])+4)//5):
                 shapes = tree.find('p:cSld/p:spTree', ns); picture = list(shapes)[-1]
                 assert picture.tag == '{' + ns['p'] + '}pic'
                 geometry = {c.tag.split('}')[-1]: dict(c.attrib) for c in picture.find('p:spPr/a:xfrm', ns)}
@@ -152,9 +152,13 @@ for case in sorted(root.glob('case-*')):
         reference = case / (kind+'.pptx'); helper['save_tax_presentation'](prs, str(reference))
         native, original = read(case/'native.pptx'), read(reference)
         assert [p[0] for p in native] == [p[0] for p in original], (case, 'editable chapter XML')
-        for page in range(1,(len(model['categories'])+4)//5+1):
+        for page in range(1,2 if model.get('wideOverview',False) else (len(model['categories'])+4)//5+1):
             a, b = native[page][1], original[page][1]
-            assert a[0]['off'] == b[0]['off'] and a[0]['ext']['cy'] == b[0]['ext']['cy'], (case, 'image position/height')
+            assert a[0]['ext']['cy'] == b[0]['ext']['cy'], (case, 'image height')
+            if model.get('wideOverview',False):
+                assert a[0]['off']['y']==b[0]['off']['y']
+                for image in (a,b):assert int(image[0]['off']['x'])==(12192000-int(image[0]['ext']['cx']))//2,(case,'centered overview chart')
+            else:assert a[0]['off']==b[0]['off'],(case,'image position')
             if kind == 'same-image':
                 assert a == b, (case, 'same-image geometry/media')
             else:

@@ -1,5 +1,7 @@
 # 税务 PPT 资产图文章节候选
 
+本页保留 PR #52 的对照与失败基线。后续长金额概览已增加宽表布局，见[宽表修复与验收](tax-assets-wide-amounts-20260921.md)；图表标签重叠仍未修复。本文截图数量及旧复跑命令对应 PR #52 提交。
+
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)，依赖 PR #51，基线 `e8eb3bc3fa7ddde48e937946432e6cb046a5cc65`。
 
 ## 实现范围
