@@ -84,6 +84,17 @@ int main(int argc, char** argv)
             chart.png = "not PNG"; invalid.images.append(chart);
             if (NativePresentationTemplate::Write(source, output, invalid, error)) return 12;
             written.open(QIODevice::ReadOnly); if (written.readAll() != original) return 13; written.close();
+            invalid.images.clear();
+            PresentationTemplateCell cell;
+            cell.slide = table.slide; cell.row = 500; cell.column = 1;
+            cell.text = "must fail"; cell.fallbackColor = "0070C0";
+            invalid.cells.append(cell);
+            if (NativePresentationTemplate::Write(source, output, invalid, error)) return 14;
+            invalid.cells[0].row = 1; invalid.cells[0].column = 500;
+            if (NativePresentationTemplate::Write(source, output, invalid, error)) return 15;
+            invalid.cells[0].column = 1; invalid.cells[0].fallbackColor = "invalid";
+            if (NativePresentationTemplate::Write(source, output, invalid, error)) return 16;
+            written.open(QIODevice::ReadOnly); if (written.readAll() != original) return 17; written.close();
             QTextStream(stdout) << "PASS native template operations and atomic failures: " << name << endl;
         }
     return 0;

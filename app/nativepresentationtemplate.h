@@ -18,6 +18,14 @@ struct PresentationTemplateReplacement
 {
     int slide = 0;
     QMap<QString, PresentationTemplateText> values; // exact trimmed run text
+    bool required = true; // false only for known optional template decorations
+};
+
+struct PresentationTemplateCell
+{
+    int slide = 0, table = 0, row = 0, column = 0;
+    QString text;
+    QString fallbackColor; // RRGGBB, used when the original run has no RGB color
 };
 
 struct PresentationTemplateTable
@@ -40,6 +48,7 @@ struct PresentationTemplatePlan
 {
     QVector<PresentationTemplateReplacement> replacements;
     QVector<PresentationTemplateTable> tables;
+    QVector<PresentationTemplateCell> cells;
     QVector<PresentationTemplateImage> images;
     QVector<int> deletedSlides;
 };
