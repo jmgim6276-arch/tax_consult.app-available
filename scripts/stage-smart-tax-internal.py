@@ -22,6 +22,11 @@ def stage(args):
     manifest = json.loads((base / 'manifest.json').read_text(encoding='utf-8-sig'))
     sources = {}
     names = set()
+    excluded = []
+    # Qt 5.9 windeployqt supports --no-angle --no-opengl-sw
+    # --no-system-d3d-compiler. Current QWidget surfaces use raster painting.
+    optional_graphics = {'program/d3dcompiler_47.dll', 'program/libegl.dll',
+                        'program/libglesv2.dll', 'program/opengl32sw.dll'}
     for entry in manifest['files']:
         name = entry['path']
         relative = Path(name)
@@ -44,6 +49,9 @@ def stage(args):
                 raise ValueError('Dependency hash mismatch: ' + name)
         if not source.is_file() or source.is_symlink():
             raise ValueError('Regular file required: ' + name)
+        if args.raster_widgets and name.lower() in optional_graphics:
+            excluded.append({'path': name, 'reason': 'Unused optional OpenGL/ANGLE runtime'})
+            continue
         sources[name] = source
     for name in ('caishui-ui-shell.exe', 'excel-parser.exe', 'pdf-parser.exe', 'pdfium.dll',
                  'library/index.json', 'runtime/python/python.exe', 'legacy-ppt.ini'):
@@ -61,6 +69,8 @@ def stage(args):
     result = {'schemaVersion': 1, 'scope': 'internal validation only',
               'sourceCommit': args.source_commit, 'baseSourceCommit': manifest['sourceCommit'],
               'baseManifestSha256': digest(base / 'manifest.json'),
+              'graphicsProfile': 'raster-widgets' if args.raster_widgets else 'original-delivery',
+              'excludedOptionalFiles': excluded,
               'cleanWindowsTested': False, 'files': files}
     (output / 'manifest.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     incomplete.unlink()
@@ -74,4 +84,6 @@ if __name__ == '__main__':
     parser.add_argument('--excel-worker', type=Path, required=True)
     parser.add_argument('--source-commit', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--raster-widgets', action='store_true',
+                        help='Omit optional OpenGL/ANGLE libraries for this QWidget-only application')
     stage(parser.parse_args())
