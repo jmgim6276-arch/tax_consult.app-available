@@ -130,9 +130,10 @@ int main(int argc, char* argv[])
     if (!QDir().mkpath(arguments.at(7)))
         return Fail(QStringLiteral("output root cannot be created"), 2);
 
-    qputenv("SYY_EXCEL_PARSER_PATH", QFileInfo(arguments.at(4)).absoluteFilePath().toUtf8());
-    qputenv("SYY_PDF_PARSER_PATH", QFileInfo(arguments.at(5)).absoluteFilePath().toUtf8());
-    qputenv("SYY_PDFIUM_PATH", QFileInfo(arguments.at(6)).absoluteFilePath().toUtf8());
+    // Worker configuration is read with QString::fromLocal8Bit on Windows.
+    qputenv("SYY_EXCEL_PARSER_PATH", QFileInfo(arguments.at(4)).absoluteFilePath().toLocal8Bit());
+    qputenv("SYY_PDF_PARSER_PATH", QFileInfo(arguments.at(5)).absoluteFilePath().toLocal8Bit());
+    qputenv("SYY_PDFIUM_PATH", QFileInfo(arguments.at(6)).absoluteFilePath().toLocal8Bit());
 
     CalamineProcessWorkbookReader excelReader(arguments.at(4));
     FinancialWorkbook source;
