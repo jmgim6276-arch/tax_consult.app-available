@@ -130,6 +130,10 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         smartTax->SetAuthorization(m_authorization);
         QGZCHDlg* annualPlanning = new QGZCHDlg(this);
         annualPlanning->SetAuthorization(m_authorization);
+        connect(annualPlanning,&QGZCHDlg::MonthlyPayrollRequested,this,[this,smartTax,annualPlanning]() {
+            if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+            if(smartTax->OpenScenario("monthly-payroll"))annualPlanning->hide();
+        });
         connect(smartTax, &SmartTaxWorkspace::CalculatorDialogRequested, this,
                 [this, annualPlanning](const QString& id) {
             if (id != "qgzch") return;

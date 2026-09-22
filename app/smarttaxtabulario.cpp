@@ -45,14 +45,16 @@ bool Convert(const QList<QStringList>& rows,const SmartTaxScenario& scenario,QLi
     for(int row=header+1;row<rows.size();++row){bool any=false;for(int column:columns)any=any || !rows[row].value(column).trimmed().isEmpty();if(!any)continue;
         QMap<QString,double> record;
         for(int c=0;c<columns.size();++c){const auto& f=scenario.recordColumns[c];QString text=rows[row].value(columns[c]).trimmed();double value=0;bool valid=true;
+            if(scenario.id=="monthly-payroll" && text.isEmpty()){error=QStringLiteral("第 %1 行“%2”缺项；无金额请明确填 0。").arg(row+1).arg(f.label);return false;}
             if(f.kind==SmartTaxField::Choice){int option=f.options.indexOf(text);if(option>=0)value=f.optionValues[option];else value=text.toDouble(&valid);valid=valid && f.optionValues.contains(value);}
             else if(!text.isEmpty())value=text.toDouble(&valid);
             valid=valid && std::isfinite(value) && value>=f.minimum && value<=f.maximum;
+            if(f.integer)valid=valid && value==std::floor(value);
             if(f.kind==SmartTaxField::Money)valid=valid && std::abs(value*100-std::round(value*100))<0.0001;
             if(!valid){error=QStringLiteral("第 %1 行“%2”无效，请检查数值、选项及金额小数位。").arg(row+1).arg(f.label);return false;}record[f.id]=value;
         }
         const QString name=rows[row].value(nameColumn);if(name.size()>100){error=QStringLiteral("第 %1 行名称超过 100 个字符。").arg(row+1);return false;}
-        parsed<<record;parsedNames<<name;if(parsed.size()>(scenario.id=="people-planning"?5:100)){error=QStringLiteral("导入行数超过当前场景限制。");return false;}
+        parsed<<record;parsedNames<<name;if(parsed.size()>(scenario.id=="monthly-payroll"?12:scenario.id=="people-planning"?5:100)){error=QStringLiteral("导入行数超过当前场景限制。");return false;}
     }
     if(parsed.isEmpty()){error=QStringLiteral("表格没有可导入的输入行。");return false;}records=parsed;names=parsedNames;return true;
 }

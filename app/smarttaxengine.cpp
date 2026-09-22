@@ -2,6 +2,7 @@
 #include "historicaltaxcalculations.h"
 #include "smarttaxreports.h"
 #include "smarttaxrestoration.h"
+#include "monthlypayrolladapter.h"
 #include <QDate>
 
 #include <QtGlobal>
@@ -268,6 +269,7 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
         "金额按元传入原版报告。处置价格、回收比例等部分参数是原版构造的示例，各方案税额不能相加为最终应缴税额。原版要求资产、负债合计均大于 0；本入口暂支持手工录入。",
         "cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked",closure);
     result.append(SmartTaxRestoration::Scenarios());
+    result.append(MonthlyPayrollAdapter::Scenario());
     return result;
 }
 
@@ -310,6 +312,7 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
                 if(f.kind==SmartTaxField::Money && request.unit==SmartTaxRequest::TenThousandYuan)value*=10000;
                 bool valid=std::isfinite(value) && value>=f.minimum && value<=f.maximum;
                 if(f.kind==SmartTaxField::Choice)valid=std::isfinite(value) && f.optionValues.contains(value);
+                if(f.integer)valid=valid && value==std::floor(value);
                 if(f.kind==SmartTaxField::Money)valid=valid && std::abs(value*100-std::round(value*100))<0.0001;
                 if(!valid){r.error=QStringLiteral("第 %1 行“%2”无效；金额须在允许范围内并精确到分。").arg(i+1).arg(f.label);return r;}
                 record[f.id]=value;
@@ -318,6 +321,7 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         }
     }
     const QString id=scenario.id;
+    if(id=="monthly-payroll") { MonthlyPayrollAdapter::Calculate(v,r.recordsInYuan,r);return r; }
     if(id=="equity-structure" || id=="company-closure") return SmartTaxReports::Generate(request,r);
     if(SmartTaxRestoration::Calculate(id,v,r.recordsInYuan,r)) return r;
     if (id=="salary" || id=="salary-bonus") {

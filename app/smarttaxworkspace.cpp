@@ -82,7 +82,7 @@ struct TaxCategory
 
 // Presentation grouping only: each engine scenario belongs to exactly one card.
 const TaxCategory categories[] = {
-    {"salary", "工资个税规划", "salary|bonus|salary-bonus|allocation|annual-planning|batch-planning|bonus-planning|salary-raise|boss-income|multi-source-income|people-planning|income-forms|severance", 0xf0d6, "#C8750D"},
+    {"salary", "工资个税规划", "salary|bonus|salary-bonus|allocation|annual-planning|monthly-payroll|batch-planning|bonus-planning|salary-raise|boss-income|multi-source-income|people-planning|income-forms|severance", 0xf0d6, "#C8750D"},
     {"retirement", "退休年龄 / 养老金", "retirement-age|pension", 0xf017, "#D45D57"},
     {"personal-invoice", "个人代开发票算税", "labor|labor-settlement|labor-net|personal-business|personal-business-net", 0xf15c, "#397ACC"},
     {"internet-labor", "劳务报酬算税（互联网）", "internet-labor", 0xf0ac, "#6B61C9"},
@@ -558,8 +558,9 @@ void SmartTaxWorkspace::ChangeScenario()
         m_records=new QTableWidget(0,scenario.recordColumns.size()+1,panel);m_records->setObjectName("smartTaxRecords");
         m_records->setMinimumHeight(250); m_records->horizontalHeader()->setStretchLastSection(true);m_records->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
         QStringList headers;for(const auto& f:scenario.recordColumns)headers<<f.label;headers<<QStringLiteral("名称（选填）");m_records->setHorizontalHeaderLabels(headers);
+        if(scenario.id=="monthly-payroll")m_records->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
         layout->addWidget(m_records);QHBoxLayout* actions=new QHBoxLayout;
-        QPushButton* add=new QPushButton(scenario.id=="capital-reduction"?QStringLiteral("添加股东"):QStringLiteral("添加人员"),panel);add->setObjectName("smartTaxAddRecord");
+        QPushButton* add=new QPushButton(scenario.id=="monthly-payroll"?QStringLiteral("添加月份"):scenario.id=="capital-reduction"?QStringLiteral("添加股东"):QStringLiteral("添加人员"),panel);add->setObjectName("smartTaxAddRecord");
         QPushButton* remove=new QPushButton(QStringLiteral("删除选中行"),panel);remove->setObjectName("smartTaxRemoveRecord");actions->addWidget(add);actions->addWidget(remove);actions->addStretch();layout->addLayout(actions);
         m_form->addWidget(panel);connect(add,&QPushButton::clicked,this,&SmartTaxWorkspace::AddRecord);
         connect(remove,&QPushButton::clicked,this,[this](){const int row=m_records->currentRow();if(row>=0){m_records->removeRow(row);Invalidate();}});
@@ -567,7 +568,7 @@ void SmartTaxWorkspace::ChangeScenario()
         QPushButton* download=new QPushButton(QStringLiteral("下载表格模板"),panel);download->setObjectName("smartTaxTemplate");
         m_recordImport=new QPushButton(QStringLiteral("导入 Excel / CSV"),panel);m_recordImport->setObjectName("smartTaxImport");m_recordImport->setEnabled(!m_importWorker);
         QHBoxLayout* files=new QHBoxLayout;files->addWidget(download);files->addWidget(m_recordImport);files->addStretch();layout->addLayout(files);
-        layout->addWidget(Label(QStringLiteral("导入金额固定为元；支持本页模板及原版批量工资、减资模板。"),"smartTaxMuted",panel));
+        layout->addWidget(Label(scenario.id=="monthly-payroll"?QStringLiteral("导入金额固定为元；按本页模板填写同一员工的连续月份（最多 12 行）。无金额请填 0，月份不能缺失或重复。前期累计金额在上方填写。"):QStringLiteral("导入金额固定为元；支持本页模板及原版批量工资、减资模板。"),"smartTaxMuted",panel));
         connect(download,&QPushButton::clicked,this,[this](){const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存输入模板（元）"),CurrentScenario().title+QStringLiteral("_模板_元.csv"),"CSV (*.csv)");if(path.isEmpty())return;QSaveFile file(path);const auto bytes=SmartTaxTabularIo::Template(CurrentScenario());if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())ShowError(QStringLiteral("模板保存失败：")+file.errorString());});
         connect(m_recordImport,&QPushButton::clicked,this,[this](){const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("导入输入表（金额单位：元）"),QString(),"Excel / CSV (*.xlsx *.xls *.csv)");if(!path.isEmpty())StartRecordImport(path);});
     }
@@ -729,12 +730,17 @@ void SmartTaxWorkspace::UpdateConditionalFields()
 
 void SmartTaxWorkspace::AddRecord()
 {
-    if(!m_records || m_records->rowCount()>=(CurrentScenario().id=="people-planning"?5:100))return;
+    if(!m_records || m_records->rowCount()>=(CurrentScenario().id=="monthly-payroll"?12:CurrentScenario().id=="people-planning"?5:100))return;
     const int row=m_records->rowCount();m_records->insertRow(row);
     const auto columns=CurrentScenario().recordColumns;
     for(int col=0;col<columns.size();++col){const auto& f=columns[col];
         if(f.kind==SmartTaxField::Choice){QComboBox* combo=new QComboBox(m_records);for(int i=0;i<f.options.size();++i)combo->addItem(f.options[i],f.optionValues[i]);combo->setCurrentIndex(f.optionValues.indexOf(f.defaultValue));m_records->setCellWidget(row,col,combo);connect(combo,SIGNAL(currentIndexChanged(int)),this,SLOT(Invalidate()));}
-        else m_records->setItem(row,col,new QTableWidgetItem(QString::number(f.defaultValue/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),'f',m_currentUnit==SmartTaxRequest::Yuan?2:6)));
+        else {
+            double value=f.defaultValue;
+            if(CurrentScenario().id=="monthly-payroll" && f.id=="month")value=row+1;
+            const double scale=f.kind==SmartTaxField::Money && m_currentUnit==SmartTaxRequest::TenThousandYuan?10000:1;
+            m_records->setItem(row,col,new QTableWidgetItem(QString::number(value/scale,'f',f.integer?0:m_currentUnit==SmartTaxRequest::Yuan?2:6)));
+        }
     }
     m_records->setItem(row,columns.size(),new QTableWidgetItem);
     Invalidate();
@@ -932,7 +938,8 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result) const
     }
     html+=QStringLiteral("</table>");
     if(!result.recordsInYuan.isEmpty()){
-        html+=QStringLiteral("<h3>本次人员／股东参数（元）</h3><table width='1000' border='1' cellspacing='0' cellpadding='6'><tr><th>序号</th><th>名称</th>");
+        html+=CurrentScenario().id=="monthly-payroll"?QStringLiteral("<h3>本次月度参数（金额：元）</h3>"):QStringLiteral("<h3>本次人员／股东参数（元）</h3>");
+        html+=QStringLiteral("<table width='1000' border='1' cellspacing='0' cellpadding='6'><tr><th>序号</th><th>名称</th>");
         for(const auto& f:CurrentScenario().recordColumns)html+="<th>"+f.label.toHtmlEscaped()+"</th>";html+="</tr>";
         for(int i=0;i<result.recordsInYuan.size();++i){html+="<tr><td>"+QString::number(i+1)+"</td><td>"+result.recordNames.value(i).toHtmlEscaped()+"</td>";for(const auto& f:CurrentScenario().recordColumns){const double v=result.recordsInYuan[i][f.id];html+="<td>"+(f.kind==SmartTaxField::Choice?f.options.value(f.optionValues.indexOf(v)):Amount(v)).toHtmlEscaped()+"</td>";}html+="</tr>";}html+="</table>";
     }

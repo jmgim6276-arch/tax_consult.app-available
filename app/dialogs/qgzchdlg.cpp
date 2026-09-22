@@ -15,6 +15,10 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
     m_controller(new AnnualPlanningController(this)), m_timer(new QTimer(this))
 {
     ui->setupUi(this);
+    QPushButton* monthly=new QPushButton(QStringLiteral("打开逐月工资（另填月度数据）"),this);
+    monthly->setObjectName("pushButton_month");
+    ui->verticalLayout->addWidget(monthly);
+    connect(monthly,&QPushButton::clicked,this,&QGZCHDlg::MonthlyPayrollRequested);
     setObjectName("qgzchDialog");
     setStyleSheet("QDialog {background:#f5f7fa;color:#24313e;} QLineEdit,QPlainTextEdit,QTableWidget {background:white;color:#24313e;} QLabel {color:#24313e;} QPushButton {padding:7px 14px;}");
     m_fields.insert("gross",ui->lineEdit_zsr);

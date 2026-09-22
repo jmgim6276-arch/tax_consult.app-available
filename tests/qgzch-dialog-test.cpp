@@ -16,6 +16,8 @@
 #include "dialogs/stepplaintext.h"
 #include "mainwindow.h"
 #include "modulecatalog.h"
+#include "smarttaxworkspace.h"
+#include <QTabBar>
 
 namespace {
 QMap<QString,double> Inputs(const QJsonObject& item)
@@ -129,7 +131,11 @@ private slots:
         social->click(); QVERIFY(social->isChecked());
         both->click(); QVERIFY(both->isChecked()); QVERIFY(!social->isChecked());
         social->click(); QVERIFY(social->isChecked()); QVERIFY(!both->isChecked());
-        dialog->close();
+        auto monthly=dialog->findChild<QPushButton*>("pushButton_month");QVERIFY(monthly);monthly->click();
+        QVERIFY(!dialog->isVisible());
+        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        auto tabs=workspace->findChild<QTabBar*>();QVERIFY(tabs);
+        QCOMPARE(tabs->tabData(tabs->currentIndex()).toString(),QString("monthly-payroll"));
     }
     void stepText() {
         QPlainTextEdit output; int line=0,character=0;
