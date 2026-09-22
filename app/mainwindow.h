@@ -56,6 +56,9 @@ signals:
                          const AnalysisParameters& parameters);
     void ExportRequested(const QString& moduleId, quint64 requestId, const AnalysisExportRequest& request);
 
+protected:
+    void changeEvent(QEvent* event) override;
+
 private slots:
     void ActivateModule(int row);
 
