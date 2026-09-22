@@ -20,6 +20,7 @@ class QTableWidget;
 class QTemporaryDir;
 class QGridLayout;
 class QResizeEvent;
+class ScenarioHelpDialog;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -66,6 +67,7 @@ private:
     void ArrangeFields();
     void RefreshFormGeometry();
     void UpdateMaterialLinks();
+    void OpenHelp(const SmartTaxScenario& scenario,const QString& anchor = QString());
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QLineEdit* m_search;
@@ -104,5 +106,6 @@ private:
     QWidget* m_materialLinks = nullptr;
     QGridLayout* m_materialGrid = nullptr;
     WorkAuthorization* m_authorization = nullptr;
+    QMap<QString,ScenarioHelpDialog*> m_helpDialogs;
 };
 #endif

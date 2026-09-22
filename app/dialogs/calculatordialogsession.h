@@ -25,5 +25,6 @@ private:
     WorkAuthorization* m_authorization = nullptr;
     void Invalidate(Page* page);
     void Calculate(Page* page);
+    void OpenHelp(Page* page,const QString& anchor = QString());
     void Show(Page* page,const SmartTaxResult& result);
 };
