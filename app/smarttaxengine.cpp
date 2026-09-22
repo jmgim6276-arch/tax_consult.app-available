@@ -126,6 +126,10 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
         "qlwbcdlg.cpp::on_pushButton_hsqj_clicked", {Money("gross", "单次含税劳务收入"), Money("salaryAnnual", "全年工资收入", "", true),
         Money("social", "每月个人社保", "", true), Money("fund", "每月个人公积金", "", true),
         Money("special", "每月专项附加扣除", "", true), Region()});
+    SmartTaxField payments=Number("payments","等额发放笔数（原版对照）",1,100,1);payments.integer=true;
+    result << Scenario("labor-payments","个人收入","劳务等额多笔预缴（原版）","按原版先以总金额除笔数，再计算各笔税费并汇总。",
+        "仅对照原版等额多笔计算；各笔是否属于独立一次劳务应按业务事实与规定核对，不能通过拆分同一劳务改变按次认定。本结果为旧版预缴口径，不代表年度汇算。",
+        "qlwbcdlg.cpp::on_pushButton_dcjs_clicked",{Money("gross","等额多笔含税劳务总额"),payments,Region(),Choice("surchargeFactor","附加税减免","符合减半条件|不享受减半",{0.5,1},0.5)});
     QList<SmartTaxField> loan={Money("principal", "借款本金"), Number("annualRate", "约定年利率（%）", 0, 100, 4),
         Number("months", "利息支付周期（月）", 1, 12, 12),
         Choice("chargeInterest","是否实际收取利息","不收取利息|收取约定利息",{0,1},1),
@@ -372,9 +376,17 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         Row(r,"afterTax","扣税后预算余额",v["gross"]-tax,"尚未减去个人实际缴纳的社保、公积金");
         r.conclusion=merged ? QStringLiteral("候选方案采用合并计税") : QStringLiteral("候选方案采用单独计税");
         r.notes << QStringLiteral("按原版每月工资 50 元步长选取首次税额较低方案；未计入未输入的收入、扣除和优惠。");
-    } else if (id=="labor") {
+    } else if (id=="labor" || id=="labor-payments") {
         double taxable=0,expense=0,vat=0,surcharge=0,tax=0;
-        GetLWBC_yjse(v["gross"],int(v["region"]),taxable,expense,vat,surcharge,tax,v["surchargeFactor"]);
+        const double payments=id=="labor-payments"?v["payments"]:1;
+        if(id=="labor-payments" && v["gross"]<=0)return Error(r,"gross","请填写大于 0 的劳务总额。");
+        GetLWBC_yjse(v["gross"]/payments,int(v["region"]),taxable,expense,vat,surcharge,tax,v["surchargeFactor"]);
+        if(id=="labor-payments") {
+            Row(r,"perGross","每笔含税金额",v["gross"]/payments);Row(r,"perVat","每笔增值税",vat);
+            Row(r,"perSurcharge","每笔附加税",surcharge);Row(r,"perIncomeTax","每笔预缴个税",tax);
+            Row(r,"perTaxable","每笔预扣应纳税所得额",taxable);Row(r,"perExpense","每笔预扣费用减除额",expense);
+            vat*=payments;surcharge*=payments;tax*=payments;taxable*=payments;expense*=payments;
+        }
         Row(r,"vat","增值税",vat); Row(r,"surcharge","附加税",surcharge);
         Row(r,"expense","预扣费用减除额",expense,"原版固定 800 元或不含增值税收入的 20%");
         Row(r,"taxable","预扣应纳税所得额",taxable); Row(r,"incomeTax","预缴个税",tax);

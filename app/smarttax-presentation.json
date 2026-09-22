@@ -1,4 +1,8 @@
 {
+  "labor-payments": {
+    "tabTitle": "等额多笔", "layout": "compact", "inputTitle": "劳务总额与笔数", "resultTitle": "每笔与汇总税费",
+    "sections": [{"title": "等额发放（原版对照）", "columns": 2, "fields": ["gross", "payments", "region", "surchargeFactor"]}]
+  },
   "monthly-payroll": {
     "tabTitle": "逐月工资", "layout": "ledger", "inputTitle": "任职与前期累计", "resultTitle": "逐月预扣与到手收入",
     "recordColumns": {"title": "同一员工的月度发放表（连续月份，无金额填0）", "fields": ["month", "direction", "amount", "exempt", "social", "special", "other", "relief"]},

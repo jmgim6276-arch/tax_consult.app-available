@@ -85,7 +85,7 @@ struct TaxCategory
 const TaxCategory categories[] = {
     {"salary", "工资个税规划", "salary|bonus|salary-bonus|allocation|annual-planning|monthly-payroll|batch-planning|bonus-planning|salary-raise|boss-income|multi-source-income|people-planning|income-forms|severance", 0xf0d6, "#C8750D"},
     {"retirement", "退休年龄 / 养老金", "retirement-age|pension", 0xf017, "#D45D57"},
-    {"personal-invoice", "个人代开发票算税", "labor|labor-settlement|labor-net|personal-business|personal-business-net", 0xf15c, "#397ACC"},
+    {"personal-invoice", "个人代开发票算税", "labor|labor-payments|labor-settlement|labor-net|personal-business|personal-business-net", 0xf15c, "#397ACC"},
     {"internet-labor", "劳务报酬算税（互联网）", "internet-labor", 0xf0ac, "#6B61C9"},
     {"individual", "个体户算税", "individual-fixed|individual-profit|individual-levy|individual-books|business-income", 0xf007, "#448C64"},
     {"business-comparison", "个体 / 公司缴税对比", "individual-company", 0xf24e, "#318BA2"},
