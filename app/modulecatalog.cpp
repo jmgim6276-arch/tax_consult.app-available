@@ -4,7 +4,8 @@ QList<QPair<QString, QString>> ModuleCatalog::CalculatorDialogs()
 {
     return {qMakePair(QString("qgzch"), QStringLiteral("工资综合计税 · 年薪规划")),
         qMakePair(QString("qlwbc"),QStringLiteral("劳务报酬 · 正算与倒算")),
-        qMakePair(QString("qgth"),QStringLiteral("个体户 · 四类征收方式"))};
+        qMakePair(QString("qgth"),QStringLiteral("个体户 · 四类征收方式")),
+        qMakePair(QString("qkpjs"),QStringLiteral("开票计税 · 一般与小规模"))};
 }
 
 QList<AnalysisModuleDefinition> ModuleCatalog::DefaultModules()
