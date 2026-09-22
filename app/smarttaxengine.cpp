@@ -270,7 +270,7 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
         closure<<f;
     }
     result << Scenario("company-closure", "股权与注销", "企业注销清账分析", "填写注销时点的资产负债余额，按科目生成原版清账方案与税额示例。",
-        "金额按元传入原版报告。处置价格、回收比例等部分参数是原版构造的示例，各方案税额不能相加为最终应缴税额。原版要求资产、负债合计均大于 0；本入口暂支持手工录入。",
+        "金额按元传入原版报告。处置价格、回收比例等部分参数是原版构造的示例，各方案税额不能相加为最终应缴税额。原版要求资产、负债合计均大于 0；支持手工录入或从财报核对期末余额后回填。",
         "cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked",closure);
     result.append(SmartTaxRestoration::Scenarios());
     result.append(MonthlyPayrollAdapter::Scenario());

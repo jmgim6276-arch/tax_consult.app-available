@@ -75,8 +75,6 @@ contains(CONFIG, business_engine) {
     SOURCES += \
         legacybusinessanalysisadapter.cpp \
         legacyfinancialanalysisengine.cpp \
-        businessworkbookreader.cpp \
-        pdfiumfinancialworkbookreader.cpp \
         invoiceimportcontroller.cpp \
         invoicereportrenderer.cpp \
         analysisreportcomposer.cpp \
@@ -94,9 +92,7 @@ contains(CONFIG, business_engine) {
     HEADERS += \
         legacybusinessanalysisadapter.h \
         legacyfinancialanalysisengine.h \
-        businessworkbookreader.h \
         calamineprocessworkbookreader.h \
-        pdfiumfinancialworkbookreader.h \
         financialworkbook.h \
         invoiceimportcontroller.h \
         invoicereportrenderer.h \

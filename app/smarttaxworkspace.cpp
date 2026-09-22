@@ -1,6 +1,7 @@
 #include "smarttaxworkspace.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
+#include "dialogs/closurebalanceimportdialog.h"
 #include <QToolButton>
 #include "modulecatalog.h"
 #include "smarttaxtabulario.h"
@@ -554,6 +555,22 @@ void SmartTaxWorkspace::ChangeScenario()
         m_inputs.insert(f.id,input); m_fieldCells.insert(f.id,cell); m_fieldLabels.insert(f.id,label);
     }
     ArrangeFields();
+    if(scenario.id=="company-closure"){
+        auto import=new QPushButton(QStringLiteral("从财报核对并回填期末余额"),m_inputForm);import->setObjectName("closureImportBalances");m_form->addWidget(import);
+        connect(import,&QPushButton::clicked,this,[this](){
+            if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+            const auto revision=m_revision;
+            ClosureBalanceImportDialog dialog(this);dialog.SetAuthorization(m_authorization);
+            if(dialog.exec()!=QDialog::Accepted)return;
+            if(revision!=m_revision || CurrentScenario().id!="company-closure" || (m_authorization && !m_authorization->Allows("smart-tax"))){ShowError(QStringLiteral("当前任务或权限已变化，请重新导入核对。"));return;}
+            const auto values=dialog.Values();
+            for(const auto& field:CurrentScenario().fields)if(field.kind==SmartTaxField::Money){
+                auto edit=qobject_cast<QLineEdit*>(m_inputs.value(field.id));if(!edit)continue;
+                edit->setText(values.contains(field.id)?QString::number(values[field.id]/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),'f',m_currentUnit==SmartTaxRequest::Yuan?2:6):QString());
+            }
+            Invalidate();m_status->setText(QStringLiteral("已回填 %1 项；未映射项已清空，请补齐并核对后再分析。").arg(values.size()));
+        });
+    }
     if(!scenario.recordColumns.isEmpty()) {
         QWidget* panel=new QWidget(this);QVBoxLayout* layout=new QVBoxLayout(panel);layout->setContentsMargins(0,0,0,0);
         layout->addWidget(Label(Presentation(scenario.id).value("recordColumns").toObject().value("title").toString(),"smartTaxGroupTitle",panel));

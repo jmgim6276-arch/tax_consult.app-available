@@ -16,3 +16,5 @@ HEADERS += $$PWD/qkpjsdlg.h
 FORMS += $$PWD/qkpjsdlg.ui
 SOURCES += $$PWD/scenariohelpdialog.cpp
 HEADERS += $$PWD/scenariohelpdialog.h
+SOURCES += $$PWD/closurebalanceimportdialog.cpp $$PWD/../closurebalanceimport.cpp $$PWD/../businessworkbookreader.cpp $$PWD/../pdfiumfinancialworkbookreader.cpp
+HEADERS += $$PWD/closurebalanceimportdialog.h $$PWD/../closurebalanceimport.h $$PWD/../businessworkbookreader.h $$PWD/../pdfiumfinancialworkbookreader.h

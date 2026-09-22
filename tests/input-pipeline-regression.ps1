@@ -7,6 +7,7 @@ $catalogPath = Join-Path $repoRoot 'app\modulecatalog.cpp'
 
 $adapter = Get-Content -Raw -LiteralPath $adapterPath
 $project = Get-Content -Raw -LiteralPath $projectPath
+$project += Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'app\dialogs\dialogs.pri')
 $catalog = Get-Content -Raw -LiteralPath $catalogPath
 $failures = [Collections.Generic.List[string]]::new()
 
