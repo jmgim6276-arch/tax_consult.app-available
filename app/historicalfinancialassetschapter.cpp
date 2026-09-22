@@ -106,7 +106,12 @@ bool HistoricalFinancialAssetsChapter::Build(CWBB& cwbb, ENUM_CWTJ_HY ehy,
                 CWTJ_Base::GetLocaleDouble(bYuan?item.dqc/10000.0:item.dqc)+QStringLiteral("万"),
                 cwbb.zcfzb.strQMName,CWTJ_Base::GetLocaleDouble(bYuan?item.dqm/10000.0:item.dqm)+QStringLiteral("万"),
                 QStringLiteral("变动幅度"),change,cwtjzb.GetZCZBFX(cwbb,item,ehy)};
-            for (int i=0;i<values.size();++i) replacement.values[prefix+QString::number(i+1)].text=values[i];
+            // The original four-card slide has no change-caption/value placeholders.
+            // Original ReplaceText ignores these two unused map entries.
+            for (int i=0;i<values.size();++i) {
+                if (count==4 && (i==5 || i==6)) continue;
+                replacement.values[prefix+QString::number(i+1)].text=values[i];
+            }
         }
         plan.replacements.append(replacement);
     } else {

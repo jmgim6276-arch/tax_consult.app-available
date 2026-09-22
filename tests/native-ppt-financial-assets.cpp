@@ -55,6 +55,12 @@ bool Compare(const std::vector<QString>& lines,const PresentationTemplatePlan& p
             for(const auto& r:d.array()){QStringList row;for(const auto& v:r.toArray())row.append(v.toString());rows.append(row);}
         }
     }
+    // Archived four-card templates omit keys n-6/n-7. Its Python helper
+    // ignores these map entries; compare every field that exists on that page.
+    if(plan.replacements.size()==1 && plan.replacements[0].slide==5) {
+        if(values.size()!=32 || plan.replacements[0].values.size()!=24)return false;
+        for(int item=1;item<=4;++item)for(int field:{6,7})values.remove(QString::number(item)+"-"+QString::number(field));
+    }
     QMap<QString,QString> actual;for(const auto& r:plan.replacements)for(auto it=r.values.begin();it!=r.values.end();++it)actual[it.key()]=it.value().text;
     if(values!=actual){for(auto it=values.begin();it!=values.end();++it) if(actual.value(it.key())!=it.value()) QTextStream(stderr)<<it.key()<<" original="<<it.value()<<" native="<<actual.value(it.key())<<endl;return false;}
     return rows.isEmpty()?plan.tables.isEmpty():plan.tables.size()==1&&rows==plan.tables[0].rows;
@@ -102,7 +108,7 @@ int main(int argc,char** argv)
             QTextStream(stderr)<<name<<": "<<error<<endl;return 15;
         }
         ++comparisons;
-        if((count!=5&&count!=9)||unit!=1||variant!=1||seed!=7)continue;
+        if(!count||unit!=1||variant!=1||seed!=7)continue;
         if(!HistoricalFinancialAssetsChapter::AppendImage(chart,png,plan,error)){QTextStream(stderr)<<error<<endl;return 10;}
         QFile image(job+"/report/pic/zcgjxm.png");image.open(QIODevice::WriteOnly);image.write(png);image.close();
         HistoricalPresentationSections::Cover(report,false,false,plan);
