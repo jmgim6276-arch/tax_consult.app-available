@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>QGTHDlg</class><widget class="QDialog" name="QGTHDlg">
+<property name="windowTitle"><string>个体户计税</string></property>
+<property name="geometry"><rect><x>0</x><y>0</y><width>940</width><height>680</height></rect></property>
+<layout class="QVBoxLayout" name="verticalLayout">
+<item><widget class="QLabel" name="intro"><property name="text"><string>定期定额、核定应税所得率、核定附征率与查账征收分别填写。金额单位为元，核定参数按实际核定结果填写；跨季度估算模型不能代替分期申报。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+<item><widget class="QTabWidget" name="tabs"/></item>
+<item><widget class="QLabel" name="missingHelp"><property name="text"><string>辅助功能待恢复：地方核定额度查询、经营风险及征收方式讲解、原版操作演示。未连接旧版网络下载和账号目录；可查询已收录扣除标准，其余参数请手工核对。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+<item><layout class="QHBoxLayout" name="actions"><item><widget class="QPushButton" name="parameters"><property name="text"><string>查询扣除标准与地区参数</string></property></widget></item><item><widget class="QPushButton" name="close"><property name="text"><string>返回算税工具</string></property></widget></item></layout></item>
+</layout></widget><resources/><connections/></ui>

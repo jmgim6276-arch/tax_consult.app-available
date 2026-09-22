@@ -8,3 +8,6 @@ RESOURCES += $$PWD/../taxparameters.qrc
 SOURCES += $$PWD/calculatorcontroller.cpp $$PWD/calculatordialogsession.cpp $$PWD/qlwbcdlg.cpp
 HEADERS += $$PWD/calculatorcontroller.h $$PWD/calculatordialogsession.h $$PWD/qlwbcdlg.h
 FORMS += $$PWD/qlwbcdlg.ui
+SOURCES += $$PWD/qgthdlg.cpp
+HEADERS += $$PWD/qgthdlg.h
+FORMS += $$PWD/qgthdlg.ui
