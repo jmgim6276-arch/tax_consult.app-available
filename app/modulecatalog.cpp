@@ -1,5 +1,10 @@
 #include "modulecatalog.h"
 
+QList<QPair<QString, QString>> ModuleCatalog::CalculatorDialogs()
+{
+    return {qMakePair(QString("qgzch"), QStringLiteral("工资综合计税 · 年薪规划"))};
+}
+
 QList<AnalysisModuleDefinition> ModuleCatalog::DefaultModules()
 {
     const QStringList financialExtensions = QStringList() << "xlsx" << "xls" << "pdf";

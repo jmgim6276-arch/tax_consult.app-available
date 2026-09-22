@@ -140,3 +140,5 @@ contains(CONFIG, account_verification) {
 }
 
 include(taxcalculators.pri)
+
+include(dialogs/dialogs.pri)

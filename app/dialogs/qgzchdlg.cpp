@@ -1,0 +1,201 @@
+#include "qgzchdlg.h"
+#include "ui_qgzchdlg.h"
+#include "annualplanningcontroller.h"
+#include "stepplaintext.h"
+#include "workauthorization.h"
+#include <QCloseEvent>
+#include <QHeaderView>
+#include <QRegularExpression>
+#include <QTextDocument>
+#include <QTextTable>
+#include <QTimer>
+#include <limits>
+
+QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
+    m_controller(new AnnualPlanningController(this)), m_timer(new QTimer(this))
+{
+    ui->setupUi(this);
+    setObjectName("qgzchDialog");
+    setStyleSheet("QDialog {background:#f5f7fa;color:#24313e;} QLineEdit,QPlainTextEdit,QTableWidget {background:white;color:#24313e;} QLabel {color:#24313e;} QPushButton {padding:7px 14px;}");
+    m_fields.insert("gross",ui->lineEdit_zsr);
+    m_fields.insert("social",ui->lineEdit_sb);
+    m_fields.insert("fund",ui->lineEdit_gjj);
+    m_fields.insert("special",ui->lineEdit_zxfjkc);
+    const char* parameters[] = {"socialMin","socialMax","pensionRate","medicalRate","unemploymentRate","fundMin","fundMax","fundRate","extraFundRate"};
+    for (const char* id : parameters) m_fields.insert(id,findChild<QLineEdit*>("lineEdit_"+QString::fromLatin1(id)));
+    for (int month=1;month<=12;++month) ui->comboBox->addItem(QString::number(month));
+    ui->comboBox->setCurrentIndex(11);
+    for (auto it=m_fields.begin();it!=m_fields.end();++it) {
+        it.value()->setMaxLength(20);
+        if (it.key()!="gross") it.value()->setText("0");
+        connect(it.value(),&QLineEdit::textChanged,this,&QGZCHDlg::Invalidate);
+    }
+    ui->lineEdit_zsr->setToolTip(QStringLiteral("全年税前总收入，包括工资、年终奖及计入个税的提成、福利。最高支持 500 万元。"));
+    ui->lineEdit_sb->setToolTip(QStringLiteral("每月个人承担的社保金额，不含单位承担部分。"));
+    ui->lineEdit_gjj->setToolTip(QStringLiteral("每月个人承担的公积金金额，不含单位承担部分。"));
+    ui->lineEdit_zxfjkc->setToolTip(QStringLiteral("每月专项附加扣除总额。"));
+    connect(ui->comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&QGZCHDlg::Invalidate);
+    connect(ui->pushButton_showAll,&QPushButton::clicked,this,&QGZCHDlg::ShowAll);
+    connect(m_timer,&QTimer::timeout,this,&QGZCHDlg::AdvanceText);
+    connect(m_controller,&AnnualPlanningController::Completed,this,&QGZCHDlg::ShowResult);
+    connect(m_controller,&AnnualPlanningController::BusyChanged,this,[this](bool busy) {
+        ui->pushButton_calc->setEnabled(!busy);
+        if (busy) ui->status->setText(QStringLiteral("正在测算…"));
+    });
+    ui->tableWidget->verticalHeader()->hide();
+    ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    ui->tableWidget->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+    QTimer* authorizationTimer = new QTimer(this);
+    connect(authorizationTimer,&QTimer::timeout,this,[this]() {
+        if (m_authorization && !m_authorization->Allows("smart-tax")) {
+            m_updating=true;
+            for (QLineEdit* field:m_fields) field->clear();
+            ui->checkBox_sb_change->setChecked(false);
+            ui->checkBox_sbgjj_change->setChecked(false);
+            ui->comboBox->setCurrentIndex(11);
+            m_updating=false;
+            Invalidate(); UpdateMode();
+            if (isVisible()) close();
+        }
+    });
+    authorizationTimer->start(250);
+    UpdateMode();
+    Invalidate();
+}
+QGZCHDlg::~QGZCHDlg() { delete ui; }
+void QGZCHDlg::SetAuthorization(WorkAuthorization* authorization)
+{
+    m_authorization=authorization;
+    m_controller->SetAuthorization(authorization);
+}
+QMap<QString,double> QGZCHDlg::Values() const
+{
+    QMap<QString,double> values;
+    for (auto it=m_fields.begin();it!=m_fields.end();++it) {
+        bool valid=false;
+        const QString text=it.value()->text().trimmed();
+        const double amount=text.toDouble(&valid);
+        // Original optional deduction boxes may be blank. Malformed values must not become zero.
+        values[it.key()]=valid ? amount : (text.isEmpty() && it.key()!="gross" ? 0 : std::numeric_limits<double>::quiet_NaN());
+    }
+    values["months"]=ui->comboBox->currentIndex()+1;
+    values["linked"]=ui->checkBox_sbgjj_change->isChecked()?2:ui->checkBox_sb_change->isChecked()?1:0;
+    return values;
+}
+void QGZCHDlg::SetValues(const QMap<QString,double>& values)
+{
+    m_updating=true;
+    for (auto it=m_fields.begin();it!=m_fields.end();++it)
+        if (values.contains(it.key())) it.value()->setText(QString::number(values[it.key()],'g',15));
+    if (values.contains("months")) ui->comboBox->setCurrentIndex(int(values["months"])-1);
+    ui->checkBox_sb_change->setChecked(values.value("linked")==1);
+    ui->checkBox_sbgjj_change->setChecked(values.value("linked")==2);
+    m_updating=false;
+    UpdateMode();
+    Invalidate();
+}
+QString QGZCHDlg::ResultText() const { return ui->plainTextEdit->toPlainText(); }
+void QGZCHDlg::Invalidate()
+{
+    if (m_updating) return;
+    m_controller->Invalidate(); m_timer->stop(); m_text.clear(); m_line=0; m_character=0;
+    ui->plainTextEdit->clear(); ui->tableWidget->clear(); ui->tableWidget->hide();
+    ui->pushButton_showAll->setEnabled(false);
+    ui->status->clear();
+}
+void QGZCHDlg::on_pushButton_reset_clicked() { Invalidate(); }
+void QGZCHDlg::on_pushButton_calc_clicked()
+{
+    if (m_controller->IsBusy()) return;
+    Invalidate();
+    if (!m_controller->Start(Values())) ui->status->setText(QStringLiteral("当前账号无智能算税权限。"));
+}
+void QGZCHDlg::on_checkBox_sb_change_clicked()
+{
+    if (ui->checkBox_sb_change->isChecked()) ui->checkBox_sbgjj_change->setChecked(false);
+    UpdateMode(); Invalidate();
+}
+void QGZCHDlg::on_checkBox_sbgjj_change_clicked()
+{
+    if (ui->checkBox_sbgjj_change->isChecked()) ui->checkBox_sb_change->setChecked(false);
+    UpdateMode(); Invalidate();
+}
+void QGZCHDlg::UpdateMode()
+{
+    ui->linkedParameters->setVisible(ui->checkBox_sb_change->isChecked() || ui->checkBox_sbgjj_change->isChecked());
+    const bool fund=ui->checkBox_sbgjj_change->isChecked();
+    for (const char* id : {"fundMin","fundMax","fundRate","extraFundRate"}) {
+        m_fields[id]->setEnabled(fund);
+        findChild<QLabel*>("label_"+QString::fromLatin1(id))->setEnabled(fund);
+    }
+}
+void QGZCHDlg::ShowResult(const SmartTaxResult& result)
+{
+    if (!result.ok) {
+        ui->status->setText(result.error);
+        if (m_fields.contains(result.errorField)) m_fields[result.errorField]->setFocus();
+        return;
+    }
+    // Parse only the existing renderer's presentation; no tax formulas in the dialog.
+    const int container=result.detailHtml.indexOf("<div ");
+    const int begin=result.detailHtml.indexOf('>',container)+1;
+    const QString narrative=result.detailHtml.mid(begin,result.detailHtml.indexOf("</div>",begin)-begin);
+    const QRegularExpression paragraphs("<p>.*?</p>",QRegularExpression::DotMatchesEverythingOption);
+    auto matches=paragraphs.globalMatch(narrative);
+    int end=0;
+    while (matches.hasNext()) {
+        const auto match=matches.next();
+        QString paragraph=match.captured();
+        paragraph.remove(QRegularExpression(" style=\"[^\"]*\""));
+        m_text.append(paragraph);
+        end=match.capturedEnd();
+    }
+    // The original label_tip1/2/3 are unwrapped text after the five result paragraphs.
+    const QString labels=narrative.mid(end).trimmed();
+    if (!labels.isEmpty()) m_text.append("<p>"+labels+"</p>");
+    QTextDocument document;
+    document.setHtml(result.detailHtml);
+    for (QTextFrame* frame:document.rootFrame()->childFrames()) {
+        QTextTable* table=qobject_cast<QTextTable*>(frame);
+        if (!table) continue;
+        ui->tableWidget->setColumnCount(table->columns());
+        ui->tableWidget->setRowCount(table->rows()-1);
+        for (int row=0;row<table->rows();++row) for (int column=0;column<table->columns();++column) {
+            const QTextTableCell cell=table->cellAt(row,column);
+            QTextCursor cursor=cell.firstCursorPosition();
+            cursor.setPosition(cell.lastCursorPosition().position(),QTextCursor::KeepAnchor);
+            const QString text=cursor.selectedText().replace(QChar::ParagraphSeparator,'\n');
+            if (row==0) ui->tableWidget->setHorizontalHeaderItem(column,new QTableWidgetItem(text));
+            else ui->tableWidget->setItem(row-1,column,new QTableWidgetItem(text));
+        }
+        ui->tableWidget->resizeRowsToContents();
+    }
+    m_updating=true;
+    for (const SmartTaxRow& row:result.rows) {
+        if (row.id=="adjustedSocial") ui->lineEdit_sb->setText(QString::number(row.value,'f',2));
+        if (row.id=="adjustedFund") ui->lineEdit_gjj->setText(QString::number(row.value,'f',2));
+    }
+    m_updating=false;
+    ui->status->setText(QStringLiteral("测算完成，正在逐字展示。原版计算口径未作政策更新。"));
+    ui->pushButton_showAll->setEnabled(true);
+    m_timer->start(20);
+    emit CalculationShown();
+}
+void QGZCHDlg::AdvanceText()
+{
+    if (StepShowPlainText(m_line,m_character,ui->plainTextEdit,m_text)) ShowAll();
+}
+void QGZCHDlg::ShowAll()
+{
+    m_timer->stop(); ui->plainTextEdit->clear();
+    for (const QString& paragraph:m_text) ui->plainTextEdit->appendHtml(paragraph);
+    ui->plainTextEdit->moveCursor(QTextCursor::Start);
+    ui->tableWidget->setVisible(!m_text.isEmpty());
+    ui->pushButton_showAll->setEnabled(false);
+    if (!m_text.isEmpty()) ui->status->setText(QStringLiteral("测算完成。清除结果会保留本次输入。"));
+}
+void QGZCHDlg::closeEvent(QCloseEvent* event)
+{
+    Invalidate();
+    QDialog::closeEvent(event);
+}

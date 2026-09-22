@@ -34,6 +34,7 @@ public:
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
 
 signals:
+    void CalculatorDialogRequested(const QString& id);
     void BrowseMaterialsRequested(const QString& category);
 
 protected:
