@@ -11,3 +11,6 @@ FORMS += $$PWD/qlwbcdlg.ui
 SOURCES += $$PWD/qgthdlg.cpp
 HEADERS += $$PWD/qgthdlg.h
 FORMS += $$PWD/qgthdlg.ui
+SOURCES += $$PWD/qkpjsdlg.cpp
+HEADERS += $$PWD/qkpjsdlg.h
+FORMS += $$PWD/qkpjsdlg.ui

@@ -97,6 +97,8 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
         tabs->addTab(widget,scenario.title);
     }
     connect(tabs,&QTabWidget::currentChanged,this,[this](){CancelPending();});
+    // QLineEdit owns Return-to-calculate. A dialog auto-default Close button must not also run.
+    if(auto root=qobject_cast<QWidget*>(parent))for(auto button:root->findChildren<QPushButton*>()){button->setAutoDefault(false);button->setDefault(false);}
     auto authorizationTimer=new QTimer(this);authorizationTimer->setInterval(100);
     connect(authorizationTimer,&QTimer::timeout,this,[this](){if(m_authorization && !m_authorization->Allows("smart-tax"))for(auto page:m_pages){
         Invalidate(page);for(auto field:page->fields)if(auto edit=qobject_cast<QLineEdit*>(field))edit->clear();
@@ -127,6 +129,8 @@ void CalculatorDialogSession::Calculate(Page* page){
     Invalidate(page);SmartTaxRequest request;request.scenarioId=page->scenario.id;request.values=Values(request.scenarioId);
     // Unlike legacy implicit zero conversion, every visible numeric field must be explicit.
     if(request.values.size()!=page->scenario.fields.size()){page->status->setText(QStringLiteral("请完整填写数值；没有金额请明确填 0。"));return;}
+    const auto primary=page->scenario.fields.first();
+    if((primary.id=="gross" || primary.id=="net") && request.values[primary.id]<=0){page->status->setText(QStringLiteral("请填写大于 0 的收入或到手金额。"));return;}
     if(page->controller->Start(request))page->status->setText(QStringLiteral("正在测算…"));
     else page->status->setText(QStringLiteral("当前账号无算税权限。"));
 }

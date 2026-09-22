@@ -533,7 +533,7 @@ void SmartTaxTest::catalogNavigationAndCapture()
         }
         back->click(); QCoreApplication::processEvents();
     }
-    QCOMPARE(reached,expected); QCOMPARE(reached.size(),52);
+    QCOMPARE(reached,expected); QCOMPARE(reached.size(),SmartTaxEngine::Scenarios().size());
     QVERIFY(!workspace->OpenScenario("unknown")); QVERIFY(home->isVisible());
     const QString capture=QDir::current().filePath("capture"); QDir().mkpath(capture);
     search->setFocus(); scroll->verticalScrollBar()->setValue(0); QTest::qWait(100);
