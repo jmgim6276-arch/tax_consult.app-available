@@ -31,7 +31,9 @@ SmartTaxField Integer(const char* id,const char* label,int value,int minimum,int
 }
 SmartTaxField Date(const char* id,const char* label,int value=0)
 {
-    SmartTaxField f=Number(id,label,value?value:QDate::currentDate().toString("yyyyMMdd").toInt());
+    // Dates are numeric request values, never a round-trip through localized digits.
+    const QDate today=QDate::currentDate();
+    SmartTaxField f=Number(id,label,value?value:today.year()*10000+today.month()*100+today.day());
     f.kind=SmartTaxField::Date; f.minimum=19000101; f.maximum=21001231; f.integer=true; return f;
 }
 SmartTaxField Enterprise() { return Choice("incomeRate","企业所得税口径","一般企业 25%|高新企业 15%|小型微利企业 5%",{25,15,5},25); }

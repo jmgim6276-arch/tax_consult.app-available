@@ -530,6 +530,7 @@ void SmartTaxWorkspace::ChangeScenario()
             connect(combo,SIGNAL(currentIndexChanged(int)),this,SLOT(Invalidate())); input=combo;
         } else if(f.kind==SmartTaxField::Date) {
             QDateEdit* edit=new QDateEdit(this); const int date=int(f.defaultValue);
+            edit->setLocale(QLocale(QLocale::Chinese,QLocale::China));
             edit->setDateRange(QDate(1900,1,1),QDate(2100,12,31)); edit->setCalendarPopup(true); edit->setDisplayFormat("yyyy-MM-dd");
             edit->setDate(QDate(date/10000,date/100%100,date%100));
             connect(edit,&QDateEdit::dateChanged,this,&SmartTaxWorkspace::Invalidate); input=edit;
@@ -846,7 +847,10 @@ void SmartTaxWorkspace::Calculate()
     for(const SmartTaxField& f : CurrentScenario().fields) {
         QWidget* input=m_inputs.value(f.id);
         if(QComboBox* combo=qobject_cast<QComboBox*>(input)) request.values.insert(f.id,combo->currentData().toDouble());
-        else if(QDateEdit* date=qobject_cast<QDateEdit*>(input)) request.values.insert(f.id,date->date().toString("yyyyMMdd").toInt());
+        else if(QDateEdit* date=qobject_cast<QDateEdit*>(input)) {
+            const QDate value=date->date();
+            request.values.insert(f.id,value.year()*10000+value.month()*100+value.day());
+        }
         else {
             QLineEdit* edit=qobject_cast<QLineEdit*>(input); bool ok=false;
             const QString text=edit->text().trimmed(); const double value=text.toDouble(&ok);
@@ -902,7 +906,7 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result) const
 {
     QString html=QStringLiteral("<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>智能算税测算单</title></head><body style='font-family:Microsoft YaHei, sans-serif;color:#24313E;font-size:14px;max-width:960px;margin:0;padding:0'>");
     html+=QStringLiteral("<h2 style='font-size:21px;color:#17212B'>%1</h2><p style='color:#185FAF'>%2</p><p style='color:#596572;font-size:12px'>测算时间：%3 · 金额单位：元</p>")
-        .arg(result.title.toHtmlEscaped(),result.conclusion.toHtmlEscaped(),QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss"));
+        .arg(result.title.toHtmlEscaped(),result.conclusion.toHtmlEscaped(),QLocale::c().toString(QDateTime::currentDateTime(),"yyyy-MM-dd HH:mm:ss"));
     for(const SmartTaxRow& row : result.rows) if(row.id=="tax") {
         html+=QStringLiteral("<p style='color:#596572;margin-bottom:4px'>%1</p><p style='font-size:28px;font-weight:700;color:#185FAF;margin-top:0'>%2 <span style='font-size:13px'>元</span></p>")
             .arg(row.label.toHtmlEscaped(),Amount(row.value));
@@ -923,7 +927,7 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result) const
         QString displayed=f.kind==SmartTaxField::Choice ? f.options.value(f.optionValues.indexOf(value)) :
             (f.kind==SmartTaxField::Money ? Amount(value)+QStringLiteral(" 元") : QString::number(value));
         if(f.kind==SmartTaxField::Choice)if(QComboBox* combo=qobject_cast<QComboBox*>(m_inputs.value(f.id)))displayed=combo->itemText(combo->findData(value));
-        if(f.kind==SmartTaxField::Date) { const int date=int(value); displayed=QDate(date/10000,date/100%100,date%100).toString("yyyy-MM-dd"); }
+        if(f.kind==SmartTaxField::Date) { const int date=int(value); displayed=QDate(date/10000,date/100%100,date%100).toString(Qt::ISODate); }
         html+=QStringLiteral("<tr><td>%1</td><td align='right'>%2</td></tr>").arg(f.label.toHtmlEscaped(),displayed.toHtmlEscaped());
     }
     html+=QStringLiteral("</table>");
@@ -957,7 +961,7 @@ void SmartTaxWorkspace::Export()
 {
     if(m_resultHtml.isEmpty()) return;
     const QString html=m_resultHtml;
-    const QString name=QStringLiteral("智能算税_%1_%2.html").arg(CurrentScenario().title,QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss"));
+    const QString name=QStringLiteral("智能算税_%1_%2.html").arg(CurrentScenario().title,QLocale::c().toString(QDateTime::currentDateTime(),"yyyyMMdd_HHmmss"));
     const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存测算单"),
         QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(name),QStringLiteral("HTML 完整测算单 (*.html);;CSV 表格数据 (*.csv)"));
     if(path.isEmpty()) return;

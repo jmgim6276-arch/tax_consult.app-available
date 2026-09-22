@@ -15,6 +15,7 @@
 #include <QtTest>
 #include <QApplication>
 #include <QComboBox>
+#include <QDateEdit>
 #include <QTabBar>
 #include <QDir>
 #include <QFile>
@@ -89,6 +90,7 @@ private slots:
     void tabularImportExport();
     void excelRecordImport();
     void scenarioContracts();
+    void retirementDateRegression();
     void calculationExamples();
     void boundaryAndValidation();
     void presentationContracts();
@@ -161,6 +163,37 @@ void SmartTaxTest::sourceOracle()
         ++count;
     }
     qInfo("Compared %d independently generated original-function cases",count);
+}
+
+void SmartTaxTest::retirementDateRegression()
+{
+    SmartTaxRequest request=Example("retirement-age");
+    const QDate today=QDate::currentDate();
+    QCOMPARE(request.values["asOfDate"],double(today.year()*10000+today.month()*100+today.day()));
+    const auto result=SmartTaxEngine::Calculate(request);
+    QVERIFY2(result.ok,qPrintable(result.errorField));
+    for (int date:{20240228,20240229,20240301,20260922}) {
+        request.values["asOfDate"]=date;
+        QVERIFY(SmartTaxEngine::Calculate(request).ok);
+    }
+    for (int date:{0,-1,20230229,20261301}) {
+        request.values["asOfDate"]=date;
+        const auto invalid=SmartTaxEngine::Calculate(request);
+        QVERIFY(!invalid.ok); QCOMPARE(invalid.errorField,QString("asOfDate"));
+    }
+    MainWindow window; window.show();
+    window.findChild<QListWidget*>("moduleList")->setCurrentRow(2);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();
+    QVERIFY(workspace->OpenScenario("retirement-age"));
+    auto date=workspace->findChild<QDateEdit*>("smartTaxInput_asOfDate"); QVERIFY(date);
+    date->setDate(QDate(2024,2,29));
+    QCOMPARE(date->text(),QString("2024-02-29"));
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton"); QVERIFY(calculate);
+    calculate->click(); QTRY_VERIFY(calculate->isEnabled());
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->ResultHtml().contains("2024-02-29"));
+    QDir().mkpath("capture");
+    QVERIFY(window.grab().save("capture/retirement-date-fixed.png"));
 }
 
 void SmartTaxTest::scenarioContracts()
