@@ -100,6 +100,24 @@ int main(int argc, char** argv) {
     report.lrb.djlr_sq = 110000.0;
 
 
+ // Dense fixture exercises the original nine-subject financial table and chart.
+ if(mode==QStringLiteral("dense")) {
+  const QStringList names={QStringLiteral("其他应收款"),QStringLiteral("长期待摊费用"),
+                          QStringLiteral("长期股权投资"),QStringLiteral("债权投资")};
+  double opening=0,closing=0;
+  for(int i=0;i<names.size();++i){ZCFZB_Item item;item.strName=names[i];
+   item.dqc=10000.0*(i+1);item.dqm=12000.0*(i+1);
+   report.zcfzb.vecItem[0].vecSubItem.push_back(item);opening+=item.dqc;closing+=item.dqm;}
+  report.zcfzb.vecItem[0].dqc+=opening;report.zcfzb.vecItem[0].dqm+=closing;
+  for(auto& item:report.zcfzb.vecItem) {
+   if(item.strName==QStringLiteral("资产合计")||item.strName==QStringLiteral("所有者权益合计")){
+    item.dqc+=opening;item.dqm+=closing;
+    for(auto& detail:item.vecSubItem)if(detail.strName==QStringLiteral("未分配利润")){
+     detail.dqc+=opening;detail.dqm+=closing;
+    }
+   }
+  }
+ }
  CWZT_RESULT financial;
  SWFX_RESULT tax;
  QString error;

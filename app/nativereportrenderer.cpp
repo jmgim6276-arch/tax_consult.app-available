@@ -647,6 +647,18 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
             }
         }
         if (!selection.pptx) return true;
+        // Explicit original-runtime configuration takes precedence over native candidates.
+        if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage)) return false;
+        if (legacyEnabled)
+        {
+            if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage,
+                    selection.financial ? financialPptTheme : QString(),
+                    selection.tax ? taxPptTheme : QString())) return false;
+            return LegacyPresentationRenderer::Render(report, financialResult, result, industry,
+                    taxpayerType, enterpriseSize, region, legacyOptions,
+                    selection.financial ? financialPptxPath : QString(),
+                    selection.tax ? taxPptxPath : QString(), errorMessage);
+        }
         // Native fixed-template tax export consumes the same cached result.
         // Financial chapter assembly is still pending; its configured original
         // generator remains authoritative rather than emitting incomplete pages.
@@ -667,11 +679,6 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
         if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage,
                 selection.financial ? financialPptTheme : QString(),
                 selection.tax ? taxPptTheme : QString())) return false;
-        if (legacyEnabled)
-            return LegacyPresentationRenderer::Render(report, financialResult, result, industry,
-                    taxpayerType, enterpriseSize, region, legacyOptions,
-                    selection.financial ? financialPptxPath : QString(),
-                    selection.tax ? taxPptxPath : QString(), errorMessage);
         if (!CreateCharts(document, runDirectory, errorMessage, chartData)) return false;
         return (!selection.financial || NativePresentationWriter::Write(financialPptxPath, financialPptxContent, chartData, errorMessage))
                 && (!selection.tax || NativePresentationWriter::Write(taxPptxPath, taxPptxContent, chartData, errorMessage));
