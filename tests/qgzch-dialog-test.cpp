@@ -1,0 +1,147 @@
+#include <QtTest>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QCryptographicHash>
+#include <QPushButton>
+#include <QLineEdit>
+#include <QLabel>
+#include <QCheckBox>
+#include <QTableWidget>
+#include <QListWidget>
+#include <QPlainTextEdit>
+#include <QTextDocument>
+#include "dialogs/qgzchdlg.h"
+#include "dialogs/annualplanningcontroller.h"
+#include "dialogs/stepplaintext.h"
+#include "mainwindow.h"
+#include "modulecatalog.h"
+
+namespace {
+QMap<QString,double> Inputs(const QJsonObject& item)
+{
+    QMap<QString,double> values;
+    const auto object=item["input"].toObject();
+    for (auto it=object.begin();it!=object.end();++it) values[it.key()]=it.value().toDouble();
+    return values;
+}
+QString Narrative(const SmartTaxResult& result)
+{
+    const int start=result.detailHtml.indexOf("<div ");
+    const int body=result.detailHtml.indexOf('>',start)+1;
+    return result.detailHtml.mid(body,result.detailHtml.indexOf("</div>",body)-body);
+}
+}
+class QGZCHDialogTest : public QObject
+{
+    Q_OBJECT
+    QJsonArray m_oracle;
+private slots:
+    void initTestCase() {
+        QFile file(QFINDTESTDATA("smart-tax-restoration/payroll-oracle.json"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        m_oracle=QJsonDocument::fromJson(file.readAll()).array();
+        QVERIFY(!m_oracle.isEmpty());
+    }
+    void originalThreeModes() {
+        QSet<int> modes;
+        for (const auto& value:m_oracle) {
+            const auto item=value.toObject();
+            if (item["scenario"]!="annual-planning" || !item["error"].toString().isEmpty()) continue;
+            const auto inputs=Inputs(item);
+            const int mode=int(inputs["linked"]);
+            if (modes.contains(mode) || inputs["gross"]<300000 || inputs["months"]!=12) continue;
+            AnnualPlanningController controller;
+            SmartTaxResult result; bool finished=false;
+            connect(&controller,&AnnualPlanningController::Completed,this,[&](const SmartTaxResult& r){result=r;finished=true;});
+            QVERIFY(controller.Start(inputs));
+            QVERIFY(!controller.Start(inputs));
+            QTRY_VERIFY(finished); QVERIFY2(result.ok,qPrintable(result.error));
+            QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(Narrative(result).toUtf8(),QCryptographicHash::Sha256).toHex()),item["sha256"].toString());
+            QGZCHDlg dialog; dialog.SetValues(inputs); dialog.show();
+            QSignalSpy shown(&dialog,SIGNAL(CalculationShown()));
+            dialog.findChild<QPushButton*>("pushButton_calc")->click();
+            QTRY_COMPARE(shown.count(),1);
+            dialog.findChild<QPushButton*>("pushButton_showAll")->click();
+            QTextDocument expected; expected.setHtml(Narrative(result));
+            QCOMPARE(dialog.ResultText(),expected.toPlainText());
+            auto table=dialog.findChild<QTableWidget*>("tableWidget");
+            const auto expectedTable=item["table"].toArray();
+            QCOMPARE(table->rowCount(),expectedTable.size()); QCOMPARE(table->columnCount(),6);
+            for (int row=0;row<expectedTable.size();++row) {
+                const auto cells=expectedTable[row].toArray();
+                for(int column=0;column<cells.size();++column) {
+                    QVERIFY(table->item(row,column));
+                    QCOMPARE(table->item(row,column)->text(),cells[column].toString());
+                }
+            }
+            QDir().mkpath("capture");
+            dialog.resize(940,680); QTest::qWait(30);
+            QVERIFY(dialog.grab().save(QString("capture/qgzch-mode-%1-940.png").arg(mode)));
+            dialog.resize(740,600); QTest::qWait(30);
+            QVERIFY(dialog.grab().save(QString("capture/qgzch-mode-%1-740.png").arg(mode)));
+            QVERIFY(dialog.findChild<QPushButton*>("pushButton_calc")->isVisible());
+            const QString gross=dialog.findChild<QLineEdit*>("lineEdit_zsr")->text();
+            dialog.findChild<QPushButton*>("pushButton_reset")->click();
+            QVERIFY(dialog.ResultText().isEmpty());
+            QCOMPARE(dialog.findChild<QLineEdit*>("lineEdit_zsr")->text(),gross);
+            modes.insert(mode);
+        }
+        QCOMPARE(modes,QSet<int>({0,1,2}));
+    }
+    void invalidationAndAuthorization() {
+        auto inputs=Inputs(m_oracle[0].toObject());
+        AnnualPlanningController controller;
+        int completed=0;
+        connect(&controller,&AnnualPlanningController::Completed,this,[&](const SmartTaxResult&){++completed;});
+        QVERIFY(controller.Start(inputs)); controller.Invalidate();
+        QTRY_VERIFY(!controller.IsBusy()); QCOMPARE(completed,0);
+        WorkAuthorization authorization;
+        controller.SetAuthorization(&authorization);
+        QVERIFY(!controller.Start(inputs));
+        authorization.Grant(QSet<QString>{"smart-tax"},10000);
+        QVERIFY(controller.Start(inputs)); authorization.Deny();
+        QTRY_VERIFY(!controller.IsBusy()); QCOMPARE(completed,0);
+        QGZCHDlg dialog; dialog.SetValues(inputs); dialog.show();
+        QSignalSpy shown(&dialog,SIGNAL(CalculationShown()));
+        dialog.findChild<QPushButton*>("pushButton_calc")->click();
+        dialog.findChild<QLineEdit*>("lineEdit_zsr")->setText("bad-input");
+        QTRY_VERIFY(dialog.findChild<QPushButton*>("pushButton_calc")->isEnabled());
+        QCOMPARE(shown.count(),0); QVERIFY(dialog.ResultText().isEmpty());
+        dialog.findChild<QPushButton*>("pushButton_calc")->click();
+        QTRY_VERIFY(!dialog.findChild<QLabel*>("status")->text().contains(QStringLiteral("正在")));
+        QVERIFY(!dialog.findChild<QLabel*>("status")->text().isEmpty());
+        QVERIFY(dialog.ResultText().isEmpty());
+        dialog.SetAuthorization(&authorization);
+        QTRY_VERIFY(!dialog.isVisible());
+        QVERIFY(dialog.findChild<QLineEdit*>("lineEdit_zsr")->text().isEmpty());
+    }
+    void entryAndModes() {
+        QCOMPARE(ModuleCatalog::DefaultModules().size(),5);
+        QVERIFY(ModuleCatalog::CalculatorDialogs().first().first=="qgzch");
+        MainWindow window; window.show();
+        window.findChild<QListWidget*>("moduleList")->setCurrentRow(2);
+        auto entry=window.findChild<QPushButton*>("calculatorDialog_qgzch"); QVERIFY(entry);
+        entry->click();
+        auto dialog=window.findChild<QGZCHDlg*>(); QVERIFY(dialog); QVERIFY(dialog->isVisible());
+        auto social=dialog->findChild<QCheckBox*>("checkBox_sb_change");
+        auto both=dialog->findChild<QCheckBox*>("checkBox_sbgjj_change");
+        social->click(); QVERIFY(social->isChecked());
+        both->click(); QVERIFY(both->isChecked()); QVERIFY(!social->isChecked());
+        social->click(); QVERIFY(social->isChecked()); QVERIFY(!both->isChecked());
+        dialog->close();
+    }
+    void stepText() {
+        QPlainTextEdit output; int line=0,character=0;
+        QStringList text={"<p>工资<strong>100</strong>元</p>","","<p>税额0元</p>"};
+        QVERIFY(!StepShowPlainText(line,character,&output,text));
+        QCOMPARE(output.toPlainText(),QStringLiteral("工"));
+        int iterations=0;
+        while (!StepShowPlainText(line,character,&output,text)) QVERIFY(++iterations<100);
+        QVERIFY(output.toPlainText().contains(QStringLiteral("税额0元")));
+        text.clear(); line=0; character=0;
+        QVERIFY(StepShowPlainText(line,character,&output,text));
+    }
+};
+QTEST_MAIN(QGZCHDialogTest)
+#include "qgzch-dialog-test.moc"

@@ -31,3 +31,4 @@ include(../app/taxcalculators.pri)
 SOURCES += ../app/analysisresultwidget.cpp
 HEADERS += ../app/analysisresultwidget.h
 include(../app/reading.pri)
+include(../app/dialogs/dialogs.pri)

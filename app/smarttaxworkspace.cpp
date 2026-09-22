@@ -1,4 +1,5 @@
 #include "smarttaxworkspace.h"
+#include "modulecatalog.h"
 #include "smarttaxtabulario.h"
 #include <QFileInfo>
 #include <QDateEdit>
@@ -256,6 +257,16 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     home->addLayout(homeHeader);
     m_catalogStatus=Label(QStringLiteral("选择业务分类，进入对应测算。"),"smartTaxCatalogStatus",m_home);
     home->addWidget(m_catalogStatus);
+    for (const auto& tool : ModuleCatalog::CalculatorDialogs()) {
+        QPushButton* entry = new QPushButton(tool.second, m_home);
+        entry->setObjectName("calculatorDialog_" + tool.first);
+        entry->setToolTip(QStringLiteral("打开按原版源码重建的年薪规划窗口"));
+        home->addWidget(entry);
+        connect(entry, &QPushButton::clicked, this, [this, tool]() {
+            if (!m_authorization || m_authorization->Allows("smart-tax"))
+                emit CalculatorDialogRequested(tool.first);
+        });
+    }
     m_categoryGrid=new QWidget(m_home); m_categoryGrid->setObjectName("smartTaxCategoryGrid");
     m_grid=new QGridLayout(m_categoryGrid); m_grid->setContentsMargins(0,0,0,0); m_grid->setSpacing(14);
     for(int index=0;index<categoryCount;++index) {

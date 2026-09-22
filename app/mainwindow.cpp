@@ -3,6 +3,7 @@
 #include "analysisworkspace.h"
 #include "modulecatalog.h"
 #include "smarttaxworkspace.h"
+#include "dialogs/qgzchdlg.h"
 #include "libraryworkspace.h"
 #ifdef CAISHUI_ACCOUNT_CLIENT
 #include "accountclient.h"
@@ -127,6 +128,14 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
         SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
         smartTax->SetAuthorization(m_authorization);
+        QGZCHDlg* annualPlanning = new QGZCHDlg(this);
+        annualPlanning->SetAuthorization(m_authorization);
+        connect(smartTax, &SmartTaxWorkspace::CalculatorDialogRequested, this,
+                [this, annualPlanning](const QString& id) {
+            if (id != "qgzch") return;
+            if (m_authorization && !m_authorization->Allows("smart-tax")) return;
+            annualPlanning->show(); annualPlanning->raise(); annualPlanning->activateWindow();
+        });
         scrollArea->setWidget(smartTax);
         connect(smartTax, &SmartTaxWorkspace::BrowseMaterialsRequested, this, [this](const QString& category) {
             if (m_authorization && !m_authorization->Allows("contract-library")) {
