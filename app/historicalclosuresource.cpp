@@ -3901,9 +3901,10 @@ bool HistoricalClosureSource::DealPositiveYJSF(vector<QString> &vecAllChart, vec
                          "                        <h3 class=\"font-medium text-primary mb-2 flex items-center\">\n"
                          "                            <i class=\"fa fa-book mr-2\"></i>会计分录（补提遗漏税费）\n"
                          "                        </h3>");
-    double dzzs = m_dyjsf * 0.6;
-    int nzzs = findNumberWithSameFirstDigit(dzzs);
-    dzzs = nzzs; // 应交税费中包含的增值税部分
+    // Preserve the original x87 product before integer truncation (Issue #38).
+    // Storing the product as double can round it up across an integer boundary.
+    int nzzs = findNumberWithSameFirstDigit(static_cast<long double>(m_dyjsf) * 0.6);
+    double dzzs = nzzs; // 应交税费中包含的增值税部分
     double dcjs    = dzzs*strcjs.toInt()/100.0f;
     double djyffj  = dzzs*0.03;
     double ddfjyfj = dzzs*0.02;
@@ -3947,9 +3948,8 @@ bool HistoricalClosureSource::DealPositiveYJSF(vector<QString> &vecAllChart, vec
                          "                            </div>\n"
                          "                            <div>\n"
                          "                                <h4 class=\"font-medium text-primary mb-2\">会计分录（按税种拆分）</h4>");
-    double dsds = m_dyjsf * 0.3;
-    int nsds = findNumberWithSameFirstDigit(dsds, 2);
-    dsds = nsds;
+    int nsds = findNumberWithSameFirstDigit(static_cast<long double>(m_dyjsf) * 0.3, 2);
+    double dsds = nsds;
     double dfjs      = m_dyjsf-dzzs-dsds;
     double dcjssl    = strcjs.toInt();
     double djfyfjsl  = 3;

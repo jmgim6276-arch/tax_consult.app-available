@@ -105,6 +105,7 @@ private slots:
     void uiLifecycleAndCapture();
     void reportSourceOracle();
     void reportValidation();
+    void historicalIntegerTruncation();
 };
 
 void SmartTaxTest::materialLinksAndLibraryNavigation()
@@ -750,6 +751,10 @@ void SmartTaxTest::reportSourceOracle()
         QVERIFY2(ok,qPrintable(id+": "+error));
         QString normalized=charts; normalized.replace(QRegularExpression("#[0-9a-fA-F]{6}"),"#RANDOM");
         QVERIFY2(hash(normalized)==expected["chartsSha256"].toString(),qPrintable(id+" chart notation differs"));
+        if(hash(body)!=expected["templateSha256"].toString()) {
+            QFile mismatch(output+"/"+id+"-actual-template.html");
+            QVERIFY(mismatch.open(QIODevice::WriteOnly));mismatch.write(body.toUtf8());
+        }
         QVERIFY2(hash(body)==expected["templateSha256"].toString(),qPrintable(id+" template differs"));
         QFile schema(":/historical/historical-chart-schema.json"); QVERIFY(schema.open(QIODevice::ReadOnly));
         QList<HistoricalChart> compiled; QMap<QString,QString> fragments; QString expanded;
@@ -765,6 +770,21 @@ void SmartTaxTest::reportSourceOracle()
         }
     }
     qInfo("Compared 269 independently generated equity/closure report templates and chart programs");
+}
+
+void SmartTaxTest::historicalIntegerTruncation()
+{
+    // Independently captured original output: 10 * binary64(0.6) truncates to 5
+    // before the leading-digit helper. Do not replace this with decimal rounding.
+    using HistoricalSmartTaxSupport::transformNumber1dot1;
+    QCOMPARE(transformNumber1dot1(9,0.6),5);
+    QCOMPARE(transformNumber1dot1(10,0.6),5);
+    QCOMPARE(transformNumber1dot1(11,0.6),6);
+    QCOMPARE(transformNumber1dot1(0,0.6),0);
+    QCOMPARE(transformNumber1dot1(-1,0.6),0);
+    SmartTaxRequest request=Example("company-closure");request.values["taxPayable"]=9000;
+    const auto result=SmartTaxEngine::Calculate(request);QVERIFY(result.ok);
+    QVERIFY(result.reportHtml.contains(QStringLiteral("企业所得税2,600.00元、附加税费1,400.00元")));
 }
 
 void SmartTaxTest::reportValidation()
