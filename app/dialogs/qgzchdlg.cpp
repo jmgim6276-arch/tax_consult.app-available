@@ -2,6 +2,7 @@
 #include "ui_qgzchdlg.h"
 #include "annualplanningcontroller.h"
 #include "stepplaintext.h"
+#include "taxparameterdialog.h"
 #include "workauthorization.h"
 #include <QCloseEvent>
 #include <QHeaderView>
@@ -19,6 +20,12 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
     monthly->setObjectName("pushButton_month");
     ui->verticalLayout->addWidget(monthly);
     connect(monthly,&QPushButton::clicked,this,&QGZCHDlg::MonthlyPayrollRequested);
+    auto parameterQuery=new QPushButton(QStringLiteral("查询扣除标准与地区参数"),this);
+    parameterQuery->setObjectName("pushButton_parameters");ui->verticalLayout->addWidget(parameterQuery);
+    connect(parameterQuery,&QPushButton::clicked,this,[this](){
+        if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+        TaxParameterDialog dialog(this);dialog.exec();
+    });
     setObjectName("qgzchDialog");
     setStyleSheet("QDialog {background:#f5f7fa;color:#24313e;} QLineEdit,QPlainTextEdit,QTableWidget {background:white;color:#24313e;} QLabel {color:#24313e;} QPushButton {padding:7px 14px;}");
     m_fields.insert("gross",ui->lineEdit_zsr);

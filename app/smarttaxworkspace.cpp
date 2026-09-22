@@ -1,4 +1,5 @@
 #include "smarttaxworkspace.h"
+#include "dialogs/taxparameterdialog.h"
 #include "modulecatalog.h"
 #include "smarttaxtabulario.h"
 #include <QFileInfo>
@@ -331,6 +332,11 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     QPushButton* reset=new QPushButton(QStringLiteral("重置"),inputPanel); reset->setObjectName("smartTaxReset");
     m_calculate->setFixedWidth(180); actions->addWidget(m_calculate); actions->addWidget(reset); actions->addStretch(); inputLayout->addLayout(actions);
     m_sourceHelp=new QPushButton(QStringLiteral("查看原版操作说明"),inputPanel);m_sourceHelp->setObjectName("smartTaxSourceHelp");inputLayout->addWidget(m_sourceHelp,0,Qt::AlignLeft);
+    auto parameters=new QPushButton(QStringLiteral("查询扣除标准与地区参数"),inputPanel);parameters->setObjectName("smartTaxParameters");inputLayout->addWidget(parameters,0,Qt::AlignLeft);
+    connect(parameters,&QPushButton::clicked,this,[this](){
+        if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+        TaxParameterDialog dialog(this);dialog.exec();
+    });
     connect(m_sourceHelp,&QPushButton::clicked,this,[this](){const QString html=SourceHelpHtml(CurrentScenario());if(html.isEmpty())return;if(!m_previewDirectory)m_previewDirectory=new QTemporaryDir(QDir::tempPath()+"/caishui-smart-tax-XXXXXX");if(!m_previewDirectory->isValid()){ShowError(QStringLiteral("无法创建说明预览目录。"));return;}const QString path=m_previewDirectory->filePath("source-help.html");QSaveFile file(path);const auto bytes=html.toUtf8();if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){ShowError(QStringLiteral("无法保存说明预览。"));return;}QDesktopServices::openUrl(QUrl::fromLocalFile(path));});
     m_status=Label(QStringLiteral("填写收入等必填金额后开始计算。"),"smartTaxStatus",inputPanel);
     m_status->setAccessibleName(QStringLiteral("计算状态")); inputLayout->addWidget(m_status);
