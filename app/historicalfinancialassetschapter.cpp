@@ -188,17 +188,20 @@ bool HistoricalFinancialAssetsChapter::Render(const FinancialAssetsChartData& ch
     QPainter painter(&image); painter.setRenderHint(QPainter::Antialiasing);
     QFont font(QStringLiteral("Microsoft YaHei")); font.setPixelSize(14); painter.setFont(font);
     const QFontMetricsF metrics(font);
-    double categoryWidth=0, amountWidth=0, lo=0, hi=0;
+    double categoryWidth=0, amountWidth=0, amountInkHeight=0, lo=0, hi=0;
     const auto amount=[](double value) { return QString::number(value,'f',2)+QStringLiteral("万"); };
     for(int i=0;i<count;++i) {
         categoryWidth=qMax(categoryWidth,metrics.width(chart.categories[i]));
         for(double value : {chart.opening[i],chart.closing[i]}) {
             if(!std::isfinite(value)) { error=QStringLiteral("资产图表金额不是有限数值"); return false; }
             lo=qMin(lo,value); hi=qMax(hi,value); amountWidth=qMax(amountWidth,metrics.width(amount(value)));
+            amountInkHeight=qMax(amountInkHeight,metrics.tightBoundingRect(amount(value)).height());
         }
     }
     const QRectF plot(categoryWidth+18,82,650-categoryWidth-amountWidth-48,510);
-    if(plot.width()<180 || plot.height()/count*0.35<metrics.height())
+    // Adjacent labels need their visible glyph bounds plus a two-pixel gap.
+    // Font line height includes unused leading and rejected a readable nine-row plot.
+    if(plot.width()<180 || plot.height()/count*0.35<amountInkHeight+2.0)
     { error=QStringLiteral("原版资产图表空间不足，需单独验收分页方案"); return false; }
     if(lo==hi) {lo=-0.05;hi=0.05;}
     const double span=hi-lo; lo-=span*0.05; hi+=span*0.05;
