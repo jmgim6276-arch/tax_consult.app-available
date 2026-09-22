@@ -26,3 +26,6 @@ HEADERS += \
     ../app/fileslotwidget.h \
     ../app/moduledefinition.h \
     ../app/stepindicator.h
+
+SOURCES += ../app/inlinepreviewwidget.cpp
+HEADERS += ../app/inlinepreviewwidget.h

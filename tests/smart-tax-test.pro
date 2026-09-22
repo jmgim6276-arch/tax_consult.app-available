@@ -32,3 +32,6 @@ SOURCES += ../app/analysisresultwidget.cpp
 HEADERS += ../app/analysisresultwidget.h
 include(../app/reading.pri)
 include(../app/dialogs/dialogs.pri)
+
+SOURCES += ../app/inlinepreviewwidget.cpp
+HEADERS += ../app/inlinepreviewwidget.h

@@ -17,6 +17,7 @@ class StepIndicator;
 class QComboBox;
 class QStackedWidget;
 class AnalysisResultWidget;
+class InlinePreviewWidget;
 
 class AnalysisWorkspace : public QWidget
 {
@@ -66,6 +67,7 @@ private:
     void SetStatus(const QString& state, const QString& title, const QString& detail);
     void UpdateWorkflowState();
     void RefreshGenerateButton();
+    void StartExport(bool inlinePreview);
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -88,7 +90,6 @@ private:
     bool m_freshParametersRequired;
     QStringList m_lastValidationRequest;
     AnalysisParameters m_lastValidationParameters;
-    AnalysisParameters m_completedReportParameters;
     quint64 m_validationSequence;
     quint64 m_activeValidationRequest;
     quint64 m_generationSequence;
@@ -97,10 +98,13 @@ private:
     QWidget* m_uploadPage;
     QWidget* m_themesPanel;
     AnalysisResultWidget* m_resultPage;
+    InlinePreviewWidget* m_inlinePreview;
     QString m_analysisId;
     QString m_generatedFile;
     QString m_pendingFormat;
     bool m_exporting;
+    bool m_inlineExport;
+    int m_uploadScrollPosition = 0;
 };
 
 #endif // ANALYSISWORKSPACE_H

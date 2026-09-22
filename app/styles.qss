@@ -490,6 +490,18 @@ QPushButton#smartTaxMaterialLink:focus, QPushButton#smartTaxMaterialCategory:foc
 QPushButton#smartTaxMaterialLink:disabled { color: #65717F; background: #F3F5F7; }
 
 QWidget#analysisResultPage { background: #FFFFFF; }
+QPushButton#openInvoiceReportButton { color: #185FAF; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 5px; padding: 8px 14px; font-size: 13px; }
+QPushButton#openInvoiceReportButton:hover { background: #EFF6FF; }
+QPushButton#openInvoiceReportButton:focus { border-color: #185FAF; }
+QFrame#inlinePreview { background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 9px; }
+QFrame#inlinePreviewHeader { background: #F8F9FB; border: none; border-bottom: 1px solid #E2E6EB; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+QLabel#inlinePreviewTitle { color: #17212B; font-size: 15px; font-weight: 600; }
+QLabel#inlinePreviewHint { color: #596572; font-size: 13px; }
+QTextBrowser#inlinePreviewBrowser { color: #24313E; background: #FFFFFF; border: 1px solid #E2E6EB; border-radius: 4px; padding: 8px; font-size: 14px; selection-background-color: #DCEBFF; selection-color: #24313E; }
+QFrame#inlinePreview QPushButton, QToolButton#inlinePreviewToggle { color: #185FAF; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 4px; padding: 4px 8px; font-size: 13px; }
+QFrame#inlinePreview QPushButton:hover, QToolButton#inlinePreviewToggle:hover { background: #EFF6FF; border-color: #4C8DD9; }
+QFrame#inlinePreview QPushButton:focus, QToolButton#inlinePreviewToggle:focus, QTextBrowser#inlinePreviewBrowser:focus { border-color: #185FAF; }
+QFrame#inlinePreview QPushButton:pressed, QToolButton#inlinePreviewToggle:pressed { background: #DDEEFF; }
 QWidget#analysisResultPage QComboBox { padding-right: 30px; }
 QWidget#analysisResultPage QComboBox:focus { padding-right: 29px; }
 QWidget#analysisResultPage QComboBox::drop-down {

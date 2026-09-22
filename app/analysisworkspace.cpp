@@ -4,6 +4,7 @@
 #include "fileslotwidget.h"
 #include "stepindicator.h"
 #include "analysisresultwidget.h"
+#include "inlinepreviewwidget.h"
 
 #include <QEasingCurve>
 #include <QFrame>
@@ -22,10 +23,19 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QStackedWidget>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QTimer>
 #include <QDesktopServices>
 #include <QUrl>
 
 namespace {
+QScrollArea* WorkspaceScrollArea(QWidget* workspace)
+{
+    for (QWidget* parent = workspace->parentWidget(); parent; parent = parent->parentWidget())
+        if (QScrollArea* area = qobject_cast<QScrollArea*>(parent)) return area;
+    return 0;
+}
 // QScrollArea queries the outer layout's height-for-width. Only the visible
 // page may contribute; QStackedLayout also measures hidden upload controls.
 class AnalysisPageLayout : public QVBoxLayout
@@ -66,7 +76,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
       m_activeValidationRequest(0),
       m_generationSequence(0),
       m_activeGenerationRequest(0),
-      m_pages(0), m_uploadPage(0), m_themesPanel(0), m_resultPage(0), m_exporting(false)
+      m_pages(0), m_uploadPage(0), m_themesPanel(0), m_resultPage(0), m_inlinePreview(0),
+      m_exporting(false), m_inlineExport(false)
 {
     setObjectName("analysisWorkspace");
 
@@ -227,14 +238,35 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         themesLayout->addWidget(m_pptThemeCombo, 1, 1);
         connect(m_pptThemeCombo, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
                 this, &AnalysisWorkspace::HandleReportThemeChanged);
-        m_resultPage = new AnalysisResultWidget(m_themesPanel, m_pages);
-        m_pages->addWidget(m_resultPage);
-        connect(m_resultPage, &AnalysisResultWidget::ExportClicked, this, &AnalysisWorkspace::HandleExportClicked);
-        connect(m_resultPage, &AnalysisResultWidget::SelectionChanged, this, &AnalysisWorkspace::UpdateExportAppearance);
-        connect(m_resultPage, &AnalysisResultWidget::OpenClicked, this, &AnalysisWorkspace::OpenGeneratedReport);
-        connect(m_resultPage, &AnalysisResultWidget::BackClicked, this, [this]() { m_pages->setCurrentWidget(m_uploadPage); });
-        UpdateExportAppearance();
     }
+    m_resultPage = new AnalysisResultWidget(m_themesPanel, m_pages);
+    m_pages->addWidget(m_resultPage);
+    connect(m_resultPage, &AnalysisResultWidget::ExportClicked, this, &AnalysisWorkspace::HandleExportClicked);
+    connect(m_resultPage, &AnalysisResultWidget::SelectionChanged, this, &AnalysisWorkspace::UpdateExportAppearance);
+    connect(m_resultPage, &AnalysisResultWidget::OpenClicked, this, &AnalysisWorkspace::OpenGeneratedReport);
+    connect(m_resultPage, &AnalysisResultWidget::BackClicked, this, [this] {
+        m_pages->setCurrentWidget(m_uploadPage);
+        if (QScrollArea* area = WorkspaceScrollArea(this))
+        {
+            const int position = m_uploadScrollPosition;
+            QTimer::singleShot(0, this, [this, area, position] {
+                if (m_pages->currentWidget() == m_uploadPage) area->verticalScrollBar()->setValue(position);
+            });
+        }
+    });
+    UpdateExportAppearance();
+    m_inlinePreview = new InlinePreviewWidget(m_uploadPage);
+    connect(m_inlinePreview, &InlinePreviewWidget::FullViewRequested, this, [this] {
+        if (QScrollArea* area = WorkspaceScrollArea(this)) m_uploadScrollPosition = area->verticalScrollBar()->value();
+        m_pages->setCurrentWidget(m_resultPage);
+    });
+    connect(m_inlinePreview, &InlinePreviewWidget::OpenRequested, this, [this] {
+        const QString path = m_inlinePreview->ReportPath();
+        if (!QFileInfo(path).isFile())
+            SetStatus("warning", QStringLiteral("报告文件不可用"), QStringLiteral("文件已移动或删除，请重新生成报告。"));
+        else if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+            SetStatus("warning", QStringLiteral("未能打开浏览器"), QStringLiteral("报告已保存，请检查默认浏览器后重试。"));
+    });
     actionLayout->addStretch();
     actionLayout->addWidget(m_generateButton, 0, Qt::AlignBottom);
 
@@ -251,6 +283,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     rootLayout->addWidget(m_statusBanner);
     rootLayout->addSpacing(20);
     rootLayout->addLayout(actionLayout);
+    rootLayout->addSpacing(16);
+    rootLayout->addWidget(m_inlinePreview);
 
     UpdateWorkflowState();
 }
@@ -359,8 +393,8 @@ void AnalysisWorkspace::SetGenerating(quint64 requestId, bool generating)
     {
         m_stepIndicator->SetStage(2);
         SetStatus("info",
-                  m_resultPage ? QStringLiteral("正在分析报表") : QStringLiteral("正在生成报告"),
-                  m_resultPage ? QStringLiteral("完成后进入分析简报，再选择需要的详细报告")
+                  m_themesPanel ? QStringLiteral("正在分析报表") : QStringLiteral("正在生成报告"),
+                  m_themesPanel ? QStringLiteral("完成后在下方显示报告预览，可继续调整参数")
                                : QStringLiteral("请保持软件运行，完成后会在此处提示"));
     }
     else if (m_validationPassed)
@@ -382,12 +416,21 @@ void AnalysisWorkspace::SetReportReady(quint64 requestId, const QString& reportP
     m_generating = false;
     m_reportReady = true;
     m_freshParametersRequired = true;
-    m_completedReportParameters = SelectedParameters();
     m_stepIndicator->SetStage(3);
     SetStatus("success",
               QStringLiteral("报告已生成"),
               reportPath.isEmpty() ? QStringLiteral("报告已经可以查看或导出")
                                    : QStringLiteral("保存位置：%1").arg(reportPath));
+    const QString htmlPath = QFileInfo(reportPath).isDir()
+            ? QDir(reportPath).filePath(QStringLiteral("发票分析报告.html")) : reportPath;
+    QString error;
+    if (m_inlinePreview->LoadReport(htmlPath, error))
+    {
+        m_generatedFile = m_inlinePreview->ReportPath();
+        m_resultPage->SetDocument(m_inlinePreview->PreviewHtml(), m_generatedFile);
+    }
+    else
+        SetStatus("warning", QStringLiteral("报告预览不可用"), error);
     RefreshGenerateButton();
 }
 
@@ -404,6 +447,13 @@ void AnalysisWorkspace::SetModuleError(quint64 requestId, const QString& message
         m_resultPage->SetBusy(false);
         m_resultPage->SetExportStatus(message.isEmpty() ? QStringLiteral("报告生成失败，请重试") : message,
                                     !m_generatedFile.isEmpty());
+        if (m_inlineExport)
+        {
+            m_inlineExport = false;
+            m_reportReady = false;
+            SetStatus("error", QStringLiteral("报告预览生成失败"),
+                      message.isEmpty() ? QStringLiteral("请点击生成报告重试。") : message);
+        }
         RefreshGenerateButton();
         return;
     }
@@ -422,7 +472,6 @@ void AnalysisWorkspace::HandleFileChanged()
     if (startsNewAnalysis)
     {
         m_freshParametersRequired = false;
-        m_completedReportParameters = AnalysisParameters();
         QSignalBlocker blocker(m_parametersWidget);
         m_parametersWidget->Clear();
     }
@@ -431,24 +480,8 @@ void AnalysisWorkspace::HandleFileChanged()
 
 void AnalysisWorkspace::HandleParametersChanged()
 {
-    if (m_freshParametersRequired)
-    {
-        const AnalysisParameters selected = SelectedParameters();
-        AnalysisParameters freshParameters;
-        if (selected.industry != m_completedReportParameters.industry)
-            freshParameters.industry = selected.industry;
-        if (selected.taxpayerType != m_completedReportParameters.taxpayerType)
-            freshParameters.taxpayerType = selected.taxpayerType;
-        if (selected.enterpriseSize != m_completedReportParameters.enterpriseSize)
-            freshParameters.enterpriseSize = selected.enterpriseSize;
-        if (selected.region != m_completedReportParameters.region)
-            freshParameters.region = selected.region;
-
-        m_freshParametersRequired = false;
-        m_completedReportParameters = AnalysisParameters();
-        QSignalBlocker blocker(m_parametersWidget);
-        m_parametersWidget->SetParameters(freshParameters);
-    }
+    // Preserve other choices while adjusting the same input. File replacement
+    // still clears company parameters, even if a parameter was edited first.
     InvalidateAnalysisState();
     UpdateWorkflowState();
 }
@@ -458,15 +491,17 @@ void AnalysisWorkspace::HandleGenerateClicked()
     if (!m_validationPassed || !m_parametersWidget->IsComplete() || m_generating)
         return;
 
-    if (m_resultPage && !m_analysisId.isEmpty())
+    if (m_themesPanel && !m_analysisId.isEmpty())
     {
-        m_pages->setCurrentWidget(m_resultPage);
+        StartExport(true);
         return;
     }
 
     m_activeGenerationRequest = ++m_generationSequence;
+    m_inlinePreview->ClearReport();
+    m_generatedFile.clear();
     SetGenerating(m_activeGenerationRequest, true);
-    if (m_resultPage)
+    if (m_themesPanel)
     {
         emit ReviewRequested(m_definition.id, m_activeGenerationRequest, SelectedFiles(), SelectedParameters());
         return;
@@ -500,6 +535,8 @@ void AnalysisWorkspace::InvalidateAnalysisState()
     m_generatedFile.clear();
     m_pendingFormat.clear();
     m_exporting = false;
+    m_inlineExport = false;
+    if (m_inlinePreview) m_inlinePreview->ClearReport();
     if (m_resultPage) m_resultPage->SetBusy(false);
     if (m_pages) m_pages->setCurrentWidget(m_uploadPage);
     m_validationPassed = false;
@@ -608,10 +645,9 @@ void AnalysisWorkspace::RefreshGenerateButton()
         && !m_generating;
     const bool wasEnabled = m_generateButton->isEnabled();
     m_generateButton->setEnabled(enabled);
-    m_generateButton->setText(m_generating ? (m_resultPage ? QStringLiteral("正在分析…") : QStringLiteral("正在生成…"))
-                                           : (!m_analysisId.isEmpty() ? QStringLiteral("查看分析简报")
+    m_generateButton->setText(m_generating ? QStringLiteral("正在生成…")
                                            : (m_reportReady ? QStringLiteral("重新生成报告")
-                                                            : QStringLiteral("生成报告"))));
+                                                            : QStringLiteral("生成报告")));
     m_generateButton->setAccessibleDescription(
         enabled ? QStringLiteral("开始生成当前模块的分析报告")
                 : (m_generating ? QStringLiteral("报告正在生成")
@@ -634,7 +670,7 @@ void AnalysisWorkspace::RefreshGenerateButton()
 
 void AnalysisWorkspace::SetAnalysisReady(quint64 requestId, const AnalysisSummary& summary)
 {
-    if (!m_resultPage || requestId == 0 || requestId != m_activeGenerationRequest || m_exporting) return;
+    if (!m_themesPanel || requestId == 0 || requestId != m_activeGenerationRequest || m_exporting) return;
     if (summary.analysisId.isEmpty())
     {
         SetModuleError(requestId, QStringLiteral("分析未返回有效结果，请重试"));
@@ -644,7 +680,6 @@ void AnalysisWorkspace::SetAnalysisReady(quint64 requestId, const AnalysisSummar
     m_generating = false;
     m_reportReady = true;
     m_freshParametersRequired = true;
-    m_completedReportParameters = SelectedParameters();
     m_analysisId = summary.analysisId;
     m_generatedFile.clear();
     m_resultPage->SetSummary(summary);
@@ -652,7 +687,7 @@ void AnalysisWorkspace::SetAnalysisReady(quint64 requestId, const AnalysisSummar
     SetStatus("success", QStringLiteral("分析已完成"), QStringLiteral("可查看简报并选择需要的详细报告"));
     RefreshGenerateButton();
     UpdateExportAppearance();
-    m_pages->setCurrentWidget(m_resultPage);
+    StartExport(true);
 }
 
 void AnalysisWorkspace::UpdateExportAppearance()
@@ -672,18 +707,29 @@ void AnalysisWorkspace::UpdateExportAppearance()
 
 void AnalysisWorkspace::HandleExportClicked()
 {
+    StartExport(false);
+}
+
+void AnalysisWorkspace::StartExport(bool inlinePreview)
+{
     if (!m_resultPage || m_generating || m_analysisId.isEmpty()) return;
     AnalysisExportRequest request;
     request.analysisId = m_analysisId;
-    request.reportType = m_resultPage->ReportType();
-    request.format = m_resultPage->Format();
+    request.reportType = inlinePreview ? QStringLiteral("financial") : m_resultPage->ReportType();
+    request.format = inlinePreview ? QStringLiteral("html") : m_resultPage->Format();
     request.appearance = SelectedParameters().reportAppearance;
     m_pendingFormat = request.format;
     m_activeGenerationRequest = ++m_generationSequence;
     m_exporting = true;
+    m_inlineExport = inlinePreview;
     m_generating = true;
     m_resultPage->SetBusy(true);
     m_resultPage->SetExportStatus(QStringLiteral("正在生成所选报告，完成后自动打开…"), false);
+    if (inlinePreview)
+    {
+        m_inlinePreview->ClearReport();
+        SetStatus("info", QStringLiteral("正在生成报告预览"), QStringLiteral("完成后自动展开，可在工作区继续查看参数与文件。"));
+    }
     RefreshGenerateButton();
     emit ExportRequested(m_definition.id, m_activeGenerationRequest, request);
 }
@@ -702,8 +748,21 @@ void AnalysisWorkspace::SetExportReady(quint64 requestId, const QString& path)
     m_exporting = false;
     m_generatedFile = file.absoluteFilePath();
     m_resultPage->SetBusy(false);
+    const bool inlineExport = m_inlineExport;
+    m_inlineExport = false;
+    if (m_pendingFormat == QStringLiteral("html"))
+    {
+        QString error;
+        m_reportReady = m_inlinePreview->LoadReport(m_generatedFile, error);
+        SetStatus(m_reportReady ? "success" : "warning",
+                  m_reportReady ? QStringLiteral("报告已生成") : QStringLiteral("报告预览不可用"),
+                  m_reportReady ? QStringLiteral("下方可快速预览；全屏查看简报与导出选项，浏览器查看完整图表。") : error);
+        if (inlineExport)
+            m_resultPage->SetExportStatus(m_reportReady
+                ? QStringLiteral("财务 HTML 已生成。可继续选择其他报告与格式。") : error, m_reportReady);
+    }
     RefreshGenerateButton();
-    OpenGeneratedReport();
+    if (!inlineExport) OpenGeneratedReport();
 }
 
 void AnalysisWorkspace::OpenGeneratedReport()

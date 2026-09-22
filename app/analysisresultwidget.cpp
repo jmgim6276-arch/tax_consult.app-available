@@ -3,11 +3,15 @@
 
 #include <QComboBox>
 #include <QFrame>
+#include <QFileInfo>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QScrollBar>
+#include <QTimer>
 #include <QTextBrowser>
+#include <QUrl>
 #include <QVBoxLayout>
 
 namespace
@@ -35,12 +39,19 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     layout->setContentsMargins(32, 24, 32, 24);
     layout->setSpacing(12);
     QHBoxLayout* heading = new QHBoxLayout;
-    QLabel* title = new QLabel(QStringLiteral("分析简报"), this);
+    QLabel* title = new QLabel(appearancePanel ? QStringLiteral("分析简报") : QStringLiteral("票据分析报告"), this);
     title->setObjectName("pageTitle");
     m_back = new QPushButton(QStringLiteral("返回文件"), this);
     m_back->setObjectName("secondaryButton");
     heading->addWidget(title);
     heading->addStretch();
+    if (!appearancePanel)
+    {
+        QPushButton* open = new QPushButton(QStringLiteral("在浏览器中打开"), this);
+        open->setObjectName("openInvoiceReportButton");
+        heading->addWidget(open);
+        connect(open, &QPushButton::clicked, this, &AnalysisResultWidget::OpenClicked);
+    }
     heading->addWidget(m_back);
     layout->addLayout(heading);
     m_company = new QLabel(this);
@@ -56,10 +67,16 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
 
     m_summary = new QTextBrowser(this);
     m_summary->setObjectName("analysisSummaryBrowser");
-    m_summary->setAccessibleName(QStringLiteral("财务与税务分析简报"));
+    m_summary->setAccessibleName(appearancePanel ? QStringLiteral("财务与税务分析简报") : QStringLiteral("票据分析报告"));
     m_reading = new ReadingView(m_summary, this);
-    m_reading->AddSection(QStringLiteral("财务分析"), QStringLiteral("financial"));
-    m_reading->AddSection(QStringLiteral("税务分析"), QStringLiteral("tax"));
+    if (!appearancePanel)
+        m_summary->document()->setDefaultStyleSheet(m_summary->document()->defaultStyleSheet()
+            + QStringLiteral("td, th { padding: 5px; } th { background-color: #F3F5F7; }"));
+    if (appearancePanel)
+    {
+        m_reading->AddSection(QStringLiteral("财务分析"), QStringLiteral("financial"));
+        m_reading->AddSection(QStringLiteral("税务分析"), QStringLiteral("tax"));
+    }
     layout->addWidget(m_reading, 1);
 
     QFrame* exportPanel = new QFrame(this);
@@ -91,7 +108,7 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     choices->addStretch();
     exportLayout->addLayout(choices);
     QHBoxLayout* actions = new QHBoxLayout;
-    actions->addWidget(appearancePanel);
+    if (appearancePanel) actions->addWidget(appearancePanel);
     actions->addStretch();
     m_open = new QPushButton(QStringLiteral("再次打开报告"), exportPanel);
     m_open->setObjectName("openGeneratedReportButton");
@@ -108,8 +125,13 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_exportStatus->setWordWrap(true);
     exportLayout->addWidget(m_exportStatus);
     layout->addWidget(exportPanel);
+    exportPanel->setVisible(appearancePanel != 0);
     connect(m_generate, &QPushButton::clicked, this, &AnalysisResultWidget::ExportClicked);
-    connect(m_back, &QPushButton::clicked, this, &AnalysisResultWidget::BackClicked);
+    connect(m_back, &QPushButton::clicked, this, [this] {
+        m_readingPosition = m_summary->verticalScrollBar()->value();
+        m_restoreReadingPosition = true;
+        emit BackClicked();
+    });
     connect(m_open, &QPushButton::clicked, this, &AnalysisResultWidget::OpenClicked);
     connect(m_reportType, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &AnalysisResultWidget::SelectionChanged);
     connect(m_format, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &AnalysisResultWidget::SelectionChanged);
@@ -117,6 +139,8 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
 
 void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
 {
+    m_readingPosition = 0;
+    m_restoreReadingPosition = false;
     m_company->setText(summary.company + QStringLiteral("  ·  ") + summary.period);
     m_context->setText(summary.context);
     QString html = QStringLiteral("<h2><a name=\"financial\"></a>财务分析</h2>")
@@ -143,7 +167,7 @@ void AnalysisResultWidget::SetBusy(bool busy)
     m_generate->setText(busy ? QStringLiteral("正在生成…") : QStringLiteral("生成并打开"));
     m_reportType->setEnabled(!busy);
     m_format->setEnabled(!busy);
-    m_appearancePanel->setEnabled(!busy);
+    if (m_appearancePanel) m_appearancePanel->setEnabled(!busy);
     m_back->setEnabled(!busy);
     m_open->setEnabled(!busy);
 }
@@ -151,5 +175,28 @@ void AnalysisResultWidget::SetBusy(bool busy)
 void AnalysisResultWidget::SetExportStatus(const QString& message, bool canOpen)
 {
     m_exportStatus->setText(message);
+    if (!m_appearancePanel) m_context->setText(message);
     m_open->setVisible(canOpen);
+}
+
+void AnalysisResultWidget::SetDocument(const QString& html, const QString& path)
+{
+    m_readingPosition = 0;
+    m_restoreReadingPosition = false;
+    m_company->setText(QFileInfo(path).fileName());
+    m_context->setText(QStringLiteral("文字和表格视图；完整图表请在浏览器中查看。HTML 和 PPTX 已保存在同一报告目录。"));
+    m_summary->document()->setBaseUrl(QUrl::fromLocalFile(path));
+    m_reading->SetHtml(html, path);
+}
+
+void AnalysisResultWidget::showEvent(QShowEvent* event)
+{
+    QWidget::showEvent(event);
+    if (!m_restoreReadingPosition) return;
+    m_restoreReadingPosition = false;
+    // Switching the stack can temporarily resize the reader to the upload
+    // page's height. Restore only after the visible page has been laid out.
+    QTimer::singleShot(0, this, [this] {
+        m_summary->verticalScrollBar()->setValue(m_readingPosition);
+    });
 }

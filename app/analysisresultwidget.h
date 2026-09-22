@@ -16,6 +16,7 @@ class AnalysisResultWidget : public QWidget
 public:
     explicit AnalysisResultWidget(QWidget* appearancePanel, QWidget* parent = 0);
     void SetSummary(const AnalysisSummary& summary);
+    void SetDocument(const QString& html, const QString& path);
     void SetBusy(bool busy);
     void SetExportStatus(const QString& message, bool canOpen);
     QString ReportType() const;
@@ -26,6 +27,9 @@ signals:
     BackClicked();
     OpenClicked();
     SelectionChanged();
+
+protected:
+    void showEvent(QShowEvent* event) override;
 
 private:
     QLabel* m_company;
@@ -39,5 +43,7 @@ private:
     QPushButton* m_generate;
     QPushButton* m_back;
     QPushButton* m_open;
+    int m_readingPosition = 0;
+    bool m_restoreReadingPosition = false;
 };
 #endif

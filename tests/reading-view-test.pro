@@ -9,3 +9,6 @@ SOURCES += reading-view-test.cpp ../app/analysisresultwidget.cpp ../app/analysis
 HEADERS += ../app/analysisresultwidget.h ../app/analysisreview.h ../app/analysisworkspace.h ../app/analysisparameters.h ../app/analysisparameterswidget.h ../app/fileslotwidget.h ../app/stepindicator.h
 RESOURCES += ../app/resources.qrc
 win32-g++: QMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8
+
+SOURCES += ../app/inlinepreviewwidget.cpp
+HEADERS += ../app/inlinepreviewwidget.h

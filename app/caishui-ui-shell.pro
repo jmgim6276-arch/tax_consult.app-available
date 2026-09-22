@@ -24,6 +24,7 @@ SOURCES += \
     historicaltaxcalculations.cpp \
     smarttaxworkspace.cpp \
     analysisworkspace.cpp \
+    inlinepreviewwidget.cpp \
     analysisresultwidget.cpp \
     fileslotwidget.cpp \
     stepindicator.cpp
@@ -41,6 +42,7 @@ HEADERS += \
     historicaltaxcalculations.h \
     smarttaxworkspace.h \
     analysisworkspace.h \
+    inlinepreviewwidget.h \
     analysisresultwidget.h \
     analysisreview.h \
     fileslotwidget.h \

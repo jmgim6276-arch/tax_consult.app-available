@@ -437,7 +437,7 @@ components:
 
 ### Report Appearance
 
-财务报表分析完成后进入“分析简报”：顶部为标题、企业／期间、本轮参数和次级“返回文件”；白底简报区独立滚动，底部浅蓝灰导出区固定可见。正文内容沿用原版摘要，保持细边框和轻圆角；新增阅读排版与工具见下方 Brief Reading。
+财务体检完成后先在原工作区展开 HTML 预览；用户点击“全屏查看”进入现有“分析简报”：顶部为标题、企业／期间、本轮参数和次级“返回文件”；白底简报区独立滚动，底部浅蓝灰导出区固定可见。正文内容沿用原版摘要，保持细边框和轻圆角；新增阅读排版与工具见下方 Brief Reading。
 
 “报告类型”和“文件格式”并排，下方只显示当前财务／税务、HTML／PPTX 组合的主题。四类偏好独立保存；原版 PPT 配置启用后提供商业、暗黑、红色、绿色、白色五套模板及“彩色（混合）”，按页循环原配色。下拉框保留蓝色焦点与灰色线形 [SVG 箭头](app/icons/report-select-chevron.svg)，无新增栅格资产。
 
@@ -446,6 +446,8 @@ components:
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)，见[界面约定](.impeccable/surfaces/app-analysisresultwidget-cpp.md)及[2026-09-11 导出流程历史复核](.impeccable/review/analysis-result-20260911/finish-verdict.md)。本节约束桌面界面；输出报告的布局、图形和配色按[原版恢复计划](docs/original-report-restoration-plan.md)处理。
 
 ### Brief Reading
+
+工作区底部新增的预览见 [Inline Report Preview](#inline-report-preview)，完整页的既有阅读约定仍如下。
 
 - **Scope:** 财务报表分析的“分析简报”新增阅读层，保留原有财务与税务章节、评分、条目、空项说明和原文转义。智能算税与文库本轮未接入；后续按[已确认方案](docs/in-app-reading-plan-20260918.md)在首批试读后推进。
 - **Typography and rhythm:** 字号使用 `reading-body`、`reading-chapter`、`reading-subsection`。段后 12px；主章节前后 26px／14px，子标题前后 20px／10px，首块取消顶部间距。150% 行高与逐段排版作用于显示文档；白底、深色正文和原有蓝色交互保留，不新增动画、阴影或栅格素材。
@@ -540,3 +542,9 @@ components:
 - **Don't** 在同一视图增加第二个饱和主按钮，或让“选择文件”与“生成报告”等权。
 - **Don't** 使用渐变、玻璃拟态、霓虹、3D、装饰插画、照片或大量投影。
 - **Don't** 虚构正式产品名、Logo、企业名称、客户案例、效果数据或商业承诺。
+
+### Inline Report Preview
+
+按 2026-09-22 用户要求，生成后留在文件工作区，在状态横幅与生成按钮下方自动展开报告预览。`inlinePreview` 为白底、1px `#D6DCE3` 边框、9px 圆角；头部 `#F8F9FB`，内边距 10px 14px、底边 `#E2E6EB`。标题、全屏按钮、文字加箭头折叠按钮形成约 52px 标题栏。正文为 300–500px 高的独立滚动 QTextBrowser，上方说明图表限制并提供浏览器入口；主体以 200ms InOutCubic 调整 maximumHeight，连续切换可中断。
+
+初始隐藏，HTML 读取成功自动展开；未找到或空文件清空旧文档并在工作区显示错误。同文件改参保留其余选择；换企业清空参数与旧预览。财务全屏进入既有简报／导出页，票据进入同一组件的文档模式。完整图表仍由浏览器呈现，不改变原报告字节。实现、测试与边界见[流程记录](docs/inline-report-preview-20260922.md)。

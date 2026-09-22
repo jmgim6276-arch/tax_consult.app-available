@@ -114,7 +114,7 @@ if ($failures.Count -eq 0) {
     if ($workspace -notmatch 'parameters\s*!=\s*m_lastValidationParameters') {
         $failures.Add('Parameter changes do not invalidate the previous validation request.')
     }
-    if ($workspace -notmatch 'm_freshParametersRequired[\s\S]*?m_completedReportParameters') {
+    if ($workspace -notmatch 'startsNewAnalysis\s*=\s*m_freshParametersRequired[\s\S]*?m_parametersWidget->Clear\(\)') {
         $failures.Add('Completed-report parameter isolation has no durable lifecycle state.')
     }
     foreach ($stateTransitionEvidence in @(
