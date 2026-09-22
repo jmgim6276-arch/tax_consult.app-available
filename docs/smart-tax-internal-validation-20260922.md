@@ -1,5 +1,7 @@
 # 算税迁移内部验收进度
 
+本页保留 `24f3216…` 业务基线的验收证据；此后侧栏完整包和提交检查点统一见[当前版本与下次续做](current-version.md)。回退时按源码与包清单分别定位。
+
 关联 [Issue #39](https://github.com/jmgim6276-arch/caishui-suiyue/issues/39)、[总任务 #16](https://github.com/jmgim6276-arch/caishui-suiyue/issues/16)。程序基线 `24f3216c809524c2283821f4055fcef97df73ae7`（PR #80），内部开发范围。
 
 ## 当前已验证范围
