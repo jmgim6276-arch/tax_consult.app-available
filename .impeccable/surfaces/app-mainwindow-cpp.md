@@ -43,3 +43,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 本次局部 refinement 沿用既有主界面：智能算税、财务体检、票据分析、财税文库、合同下载依次显示，默认智能算税。按用户指定复用 FontAwesome 4，图标字形、颜色、24px 逻辑尺寸及调色板行为见 [DESIGN.md](../../DESIGN.md#sidebar-module-icons)。不新增栅格资产或整款应用的深色主题开关。
 
 业务构建和 UI 静态回归通过。`build/sidebar-icons-verification/round1-scale1` 与 `round1-scale2` 保存最终八张 Qt 渲染截图（1360×860、1120×720；100%/200%；浅色及侧栏暗色覆盖）和各 36 项通过记录。第 1 轮因 offscreen 未加载 Windows 中文字体被判 `recapture`；修正截图工具加载系统雅黑后，第 2/2 轮 finish review 为 `ship`，应用字体设置未变。该结论仅覆盖侧栏图标，独立账号及报告旧阶段验收边界保持原状。完整运行包与源码身份统一见[当前版本入口](../../docs/current-version.md)。
+
+## Inline report preview · 2026-09-22
+
+本次独立局部扩展按用户指定布局，在 AnalysisWorkspace 底部增加初始隐藏、成功后展开的报告预览；不自动跳页。沿用上述企业软件方向、中文字体和表面配色，无新品牌、栅格素材或依赖。预览标题栏、正文滚动、200ms 折叠及完整页／浏览器入口以 [DESIGN](../../DESIGN.md#inline-report-preview) 和[流程记录](../../docs/inline-report-preview-20260922.md)为准。
+
+本次视觉复核范围仅为新预览及往返页面，既有账号、阅读界面和报告等价阶段的未验结论不因此变成已验收。证据在 `build/inline-preview-verification/round1`，默认与最小窗口均使用实际 Qt 渲染、原业务适配器和合成工作簿；票据原报告时间戳字形问题沿用已记录的范围外缺口。
+
+本任务第 1 轮复核为 `fix`（新票据全文表格间距和可访问名称）；修复后第 2/2 轮为 `ship`，仅覆盖所列修复，未新增历史阶段验收结论。最终图仍在上述 `round1`，首轮图另存 `round1-before-fixes`。四组 Qt 测试最终全通过。

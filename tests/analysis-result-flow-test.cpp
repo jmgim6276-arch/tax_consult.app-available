@@ -1,8 +1,10 @@
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
+#include "inlinepreviewwidget.h"
 #include "readingview.h"
 #include <QLineEdit>
 #include <QScrollBar>
+#include <QScrollArea>
 #include <QToolButton>
 #include "fileslotwidget.h"
 #include <QApplication>
@@ -43,7 +45,10 @@ int main(int argc, char** argv)
     qputenv("SYY_LEGACY_PPT_CONFIG", config.toLocal8Bit());
     QList<FileRequirement> files;
     files << FileRequirement("financial-statements", QStringLiteral("财务报表文件"), QString(), QStringList() << "xlsx");
+    QScrollArea window;
+    window.setWidgetResizable(true);
     AnalysisWorkspace workspace(AnalysisModuleDefinition("financial-statements", QStringLiteral("财务报表分析"), QString(), files));
+    window.setWidget(&workspace);
     QObject::connect(&workspace, &AnalysisWorkspace::ValidationRequested, &workspace,
             [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) {
         workspace.SetValidationResult(id, true, QStringLiteral("校验通过"));
@@ -65,6 +70,8 @@ int main(int argc, char** argv)
     QPushButton* generate = workspace.findChild<QPushButton*>("exportReportButton");
     QStackedWidget* pages = workspace.findChild<QStackedWidget*>("analysisPages");
     AnalysisResultWidget* result = workspace.findChild<AnalysisResultWidget*>();
+    InlinePreviewWidget* preview = workspace.findChild<InlinePreviewWidget*>();
+    if (!preview || !preview->isHidden()) return fail("preview must start hidden");
     QComboBox* type = workspace.findChild<QComboBox*>("reportTypeSelect");
     QComboBox* format = workspace.findChild<QComboBox*>("reportFormatSelect");
     analyze->click(); analyze->click();
@@ -86,11 +93,29 @@ int main(int argc, char** argv)
     workspace.SetAnalysisReady(reviewId + 1, summary);
     if (pages->currentWidget() == result) return fail("stale analysis switched page");
     workspace.SetAnalysisReady(reviewId, summary);
-    if (pages->currentWidget() != result || !generate->isEnabled()) return fail("analysis did not open result page");
+    if (pages->currentWidget() == result || exports != 1 || generate->isEnabled()
+            || snapshot.analysisId != summary.analysisId || snapshot.reportType != "financial" || snapshot.format != "html")
+        return fail("analysis must request inline financial HTML without leaving the workspace");
+    const QString previewPath = temp.path() + QStringLiteral("/中文 预览.html");
+    QFile previewFile(previewPath);
+    if (!previewFile.open(QIODevice::WriteOnly)) return fail("preview fixture creation");
+    previewFile.write("<html><body><h1>Preview</h1><table><tr><td>123.45</td></tr></table><canvas></canvas></body></html>");
+    previewFile.close();
+    workspace.SetExportReady(exportId + 1, previewPath);
+    if (!preview->isHidden()) return fail("stale preview was displayed");
+    workspace.SetExportReady(exportId, previewPath);
+    if (preview->isHidden() || !preview->IsExpanded() || !urls.opened.isEmpty()
+            || pages->currentWidget() == result || !analyze->isEnabled())
+        return fail("generated report must expand inline without opening another page or browser");
+    preview->findChild<QPushButton*>("inlinePreviewOpen")->click();
+    if (urls.opened.size() != 1 || urls.opened.last().toLocalFile() != previewPath)
+        return fail("inline browser action must open its own HTML");
+    preview->findChild<QPushButton*>("inlinePreviewFullView")->click();
+    if (pages->currentWidget() != result || !generate->isEnabled()) return fail("full-view action failed");
     if (!workspace.findChild<QLabel*>("summaryCompany")->text().contains("<")) return fail("company plain text lost");
     // Reading controls must not request new analysis or alter the export snapshot.
-    workspace.resize(1040, 820);
-    workspace.show();
+    window.resize(1040, 820);
+    window.show();
     QApplication::processEvents();
     ReadingView* reader = result->findChild<ReadingView*>();
     QTextBrowser* body = result->findChild<QTextBrowser*>("analysisSummaryBrowser");
@@ -98,13 +123,17 @@ int main(int argc, char** argv)
     reader->SetZoomPercent(200);
     reader->findChild<QToolButton*>("readingFind")->click();
     reader->findChild<QLineEdit*>("readingQuery")->setText(QStringLiteral("税务"));
-    body->verticalScrollBar()->setValue(body->verticalScrollBar()->maximum());
+    body->verticalScrollBar()->setValue(body->verticalScrollBar()->maximum() / 2);
     const int readingPosition = body->verticalScrollBar()->value();
     result->findChild<QPushButton*>("secondaryButton")->click();
-    analyze->click();
+    preview->findChild<QPushButton*>("inlinePreviewFullView")->click();
+    QApplication::processEvents();
     if (reviews != 1 || pages->currentWidget() != result || body->toPlainText() != plain
             || body->verticalScrollBar()->value() != readingPosition)
+    {
+        qInfo("return reviews=%d page=%d same=%d scroll=%d/%d expected=%d size=%dx%d", reviews, pages->currentIndex(), body->toPlainText() == plain, body->verticalScrollBar()->value(), body->verticalScrollBar()->maximum(), readingPosition, body->width(), body->height());
         return fail("reading operations or return invalidated the completed analysis");
+    }
     const quint64 stableReview = reviewId;
     workspace.findChild<QComboBox*>("financialHtmlThemeCombo")->setCurrentIndex(0);
     if (reviews != 1 || !workspace.SelectedParameters().IsComplete() || pages->currentWidget() != result)
@@ -131,6 +160,8 @@ int main(int argc, char** argv)
             if (urls.opened.size() != openedBefore + 1 || urls.opened.last().toLocalFile() != path
                     || !generate->isEnabled() || pages->currentWidget() != result)
                 return fail("chosen file not opened automatically");
+            if (!fileFormat && preview->ReportPath() != path) return fail("new HTML export did not refresh preview");
+            if (fileFormat && preview->ReportPath().endsWith("pptx")) return fail("PPTX replaced the HTML preview");
         }
     generate->click();
     workspace.SetModuleError(exportId, QStringLiteral("测试失败，请重试"));
@@ -146,8 +177,28 @@ int main(int argc, char** argv)
     workspace.SetExportReady(staleExport, temp.path() + QStringLiteral("/中文 报告.pptx"));
     if (urls.opened.size() != beforeMissing || pages->currentWidget() == result || workspace.SelectedParameters().IsComplete())
         return fail("new input retained prior company or opened stale output");
+    if (!preview->isHidden() || !preview->ReportPath().isEmpty()) return fail("new company retained old preview");
+
+    workspace.SetPreviewReadyState(QStringList() << "third-company.xlsx");
+    analyze->click();
+    summary.analysisId = "snapshot-three";
+    workspace.SetAnalysisReady(reviewId, summary);
+    workspace.SetModuleError(exportId, QStringLiteral("合成预览失败"));
+    if (!analyze->isEnabled() || !preview->isHidden() || pages->currentWidget() == result)
+        return fail("inline export failure must stay in workspace and allow retry");
+    const int beforeRetry = exports;
+    analyze->click();
+    if (exports != beforeRetry + 1 || snapshot.analysisId != summary.analysisId)
+        return fail("inline retry must reuse the completed analysis");
+    const quint64 invalidatedPreview = exportId;
+    QComboBox* industry = workspace.findChild<QComboBox*>("analysisIndustrySelect");
+    industry->setCurrentIndex(industry->findData("modern-services"));
+    if (!workspace.SelectedParameters().IsComplete() || !preview->isHidden())
+        return fail("same-file parameter edit lost unrelated choices or retained stale preview");
+    workspace.SetExportReady(invalidatedPreview, previewPath);
+    if (!preview->isHidden()) return fail("late preview survived a parameter change");
     QDesktopServices::unsetUrlHandler("file");
-    qInfo("PASS: two-stage analysis; four selected exports; immutable snapshot; auto-open Unicode file URLs; stale/busy/error/next-company safeguards");
+    qInfo("PASS: inline auto-export; explicit full-page/browser; four selected exports; immutable snapshot; stale/busy/retry/parameter-edit/next-company safeguards");
     return 0;
 }
 
