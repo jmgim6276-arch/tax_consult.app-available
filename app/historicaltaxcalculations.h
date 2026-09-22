@@ -1,20 +1,18 @@
 #ifndef HISTORICALTAXCALCULATIONS_H
 #define HISTORICALTAXCALCULATIONS_H
+#include "taxcalculators.h"
 
-// Internal compatibility functions. Public callers use SmartTaxEngine.
+// Source compatibility for existing application callers. One implementation only.
 namespace HistoricalTaxCalculations {
-double GetGZGS(double taxable);
-double GetNZJGS(double bonus);
-double GetCZGTH_GS(double taxable);
-int GetLWBC_yjse(double gross, int region, double& taxable, double& expense,
-                 double& vat, double& surcharge, double& tax, double surchargeFactor = 0.5);
-bool GetGZOptgs(double salaryTaxable, double bonus, double& salaryTax,
-               double& bonusTax, double& mergedTax, double& minimumTax, bool onlySeparate = false);
-bool GetMingsGZNZJ(double gross, double deductions, int months, double& salary,
-                  double& bonus, double& minimumTax, double& salaryTax);
-void GetGZSL_KCS(double taxable, int& rate, int& deduction);
-void GetNZJSL_KCS(double bonus, int& rate, int& deduction);
-void GetLWBCSL_KCS(double taxable, int& rate, int& deduction);
-void GetGTHSL_KCS(double taxable, int& rate, int& deduction);
+using ::GetGZGS;
+using ::GetNZJGS;
+using ::GetCZGTH_GS;
+using ::GetLWBC_yjse;
+using ::GetGZOptgs;
+using ::GetMingsGZNZJ;
+using ::GetGZSL_KCS;
+using ::GetNZJSL_KCS;
+using ::GetLWBCSL_KCS;
+using ::GetGTHSL_KCS;
 }
 #endif

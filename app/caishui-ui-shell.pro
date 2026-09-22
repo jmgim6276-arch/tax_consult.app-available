@@ -138,3 +138,5 @@ contains(CONFIG, account_verification) {
     SOURCES -= main.cpp
     SOURCES += $$PWD/../tests/desktop-account-test.cpp
 }
+
+include(taxcalculators.pri)

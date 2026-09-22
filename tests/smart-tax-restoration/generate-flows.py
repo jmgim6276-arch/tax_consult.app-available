@@ -20,8 +20,8 @@ def main():
     industries=list(dict.fromkeys(re.findall(r'strHY\s*==\s*"([^"]+)"',funcs)+re.findall(r'strHY\s*!=\s*"([^"]+)"',entity)))
     functions.append('QStringList Industries(){return QString::fromUtf8("'+'|'.join(industries)+'").split(\'|\');}')
     declarations.append('QStringList Industries();')
-    functions.append('static '+funcs)
-    functions.append('static '+g.function(ROOT/'func.cpp','GetGTHSL_KCS'))
+    # Calculation definitions are shared through taxcalculators, not emitted again.
+
     g.NUM.update({'lineEdit_xse':'gross','lineEdit_cbfy':'cost'})
     g.FLAGS['checkBox_wl']='v["futureChange"]==1'
     def entity_adapt(t):
