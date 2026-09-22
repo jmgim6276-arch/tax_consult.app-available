@@ -148,3 +148,8 @@ Get-ChildItem ./tests/*-regression.ps1 | ForEach-Object { & $_.FullName }
 Qt 构建可传 `-ApplicationVersion <四段版本号>`，由同一参数生成界面与 PE 文件版本。独立 Rust 更新器使用 `scripts/build-updater.ps1`，本机演练构建显式启用 `-LocalPreview`；正式构建仅允许 HTTPS 更新源。Windows GNU 工具链可显式传 `-LlvmBin <LLVM bin 目录>`，完整命令和发布工具边界见[更新器说明](../updater/README.md)。
 
 `scripts/prepare-update-preview.py` 与 `packaging/update-preview.iss` 负责签名文件清单、配套环境和安装器；`tests/verify-auto-update.py` 验证实际安装、更新、报告、回退与卸载。最终交付、11 项自动化测试和用户确认统一见[A 阶段记录](auto-update-phase-a-20260914.md)。本次知识收尾只复核现有证据、安装状态与文档，没有重新编译或重装。
+
+
+## 独立算税计算模块
+
+纯计算函数已接入 Qt Core 模块 taxcalculators；构建命令、原版对照、2024 工资税率验证及基线遗留失败见[提取验收记录](tax-calculators-extraction-20260922.md)。根目录 func.cpp 不加入业务构建。

@@ -25,3 +25,9 @@ RESOURCES += ../app/resources.qrc
 include(../app/smarttaxreports.pri)
 include(../app/library.pri)
 win32-g++ { QMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8 }
+
+include(../app/taxcalculators.pri)
+# Keep the historical integration test target aligned with the current result UI.
+SOURCES += ../app/analysisresultwidget.cpp
+HEADERS += ../app/analysisresultwidget.h
+include(../app/reading.pri)
