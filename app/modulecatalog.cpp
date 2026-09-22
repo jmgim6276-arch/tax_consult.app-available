@@ -2,7 +2,8 @@
 
 QList<QPair<QString, QString>> ModuleCatalog::CalculatorDialogs()
 {
-    return {qMakePair(QString("qgzch"), QStringLiteral("工资综合计税 · 年薪规划"))};
+    return {qMakePair(QString("qgzch"), QStringLiteral("工资综合计税 · 年薪规划")),
+        qMakePair(QString("qlwbc"),QStringLiteral("劳务报酬 · 正算与倒算"))};
 }
 
 QList<AnalysisModuleDefinition> ModuleCatalog::DefaultModules()

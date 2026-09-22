@@ -4,6 +4,7 @@
 #include "modulecatalog.h"
 #include "smarttaxworkspace.h"
 #include "dialogs/qgzchdlg.h"
+#include "dialogs/qlwbcdlg.h"
 #include "libraryworkspace.h"
 #ifdef CAISHUI_ACCOUNT_CLIENT
 #include "accountclient.h"
@@ -130,15 +131,16 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         smartTax->SetAuthorization(m_authorization);
         QGZCHDlg* annualPlanning = new QGZCHDlg(this);
         annualPlanning->SetAuthorization(m_authorization);
+        QLWBCDlg* labor=new QLWBCDlg(this);labor->SetAuthorization(m_authorization);
         connect(annualPlanning,&QGZCHDlg::MonthlyPayrollRequested,this,[this,smartTax,annualPlanning]() {
             if(m_authorization && !m_authorization->Allows("smart-tax"))return;
             if(smartTax->OpenScenario("monthly-payroll"))annualPlanning->hide();
         });
         connect(smartTax, &SmartTaxWorkspace::CalculatorDialogRequested, this,
-                [this, annualPlanning](const QString& id) {
-            if (id != "qgzch") return;
+                [this, annualPlanning, labor](const QString& id) {
             if (m_authorization && !m_authorization->Allows("smart-tax")) return;
-            annualPlanning->show(); annualPlanning->raise(); annualPlanning->activateWindow();
+            QDialog* dialog=id=="qgzch"?static_cast<QDialog*>(annualPlanning):id=="qlwbc"?static_cast<QDialog*>(labor):nullptr;
+            if(dialog){dialog->show();dialog->raise();dialog->activateWindow();}
         });
         scrollArea->setWidget(smartTax);
         connect(smartTax, &SmartTaxWorkspace::BrowseMaterialsRequested, this, [this](const QString& category) {

@@ -5,3 +5,6 @@ FORMS += $$PWD/qgzchdlg.ui
 SOURCES += $$PWD/taxparameterdialog.cpp $$PWD/../taxparametercatalog.cpp
 HEADERS += $$PWD/taxparameterdialog.h $$PWD/../taxparametercatalog.h
 RESOURCES += $$PWD/../taxparameters.qrc
+SOURCES += $$PWD/calculatorcontroller.cpp $$PWD/calculatordialogsession.cpp $$PWD/qlwbcdlg.cpp
+HEADERS += $$PWD/calculatorcontroller.h $$PWD/calculatordialogsession.h $$PWD/qlwbcdlg.h
+FORMS += $$PWD/qlwbcdlg.ui
