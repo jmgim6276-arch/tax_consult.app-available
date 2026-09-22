@@ -2,6 +2,7 @@
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
 #include "dialogs/closurebalanceimportdialog.h"
+#include "dialogs/contracttemplatedialog.h"
 #include <QToolButton>
 #include "modulecatalog.h"
 #include "smarttaxtabulario.h"
@@ -655,6 +656,19 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
                 ShowError(QStringLiteral("文件未能打开，请从“合同下载”另存为副本，或检查对应的文档软件。"));
         });
         m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
+        const auto path=m_materialCatalog.FilePath(entry.path);
+        if(m_materialCatalog.IsAvailable(entry) && ContractTemplate::IsSupported(path)){
+            auto fill=new QPushButton(QStringLiteral("填写%1…").arg(entry.title),m_materialLinks);
+            fill->setObjectName("smartTaxFillTemplate");fill->setProperty("resourceId",entry.id);
+            connect(fill,&QPushButton::clicked,this,[this,path](){
+                if(m_authorization && !m_authorization->Allows("contract-library")){ShowError(QStringLiteral("合同资料权限已失效，请重新登录。"));return;}
+                auto& dialog=m_contractDialogs[path];
+                if(dialog && !dialog->SourceCurrent()){delete dialog;dialog=nullptr;}
+                if(!dialog)dialog=new ContractTemplateDialog(path,m_materialCatalog.Directory(),m_authorization,this);
+                dialog->SetAuthorization(m_authorization);dialog->exec();
+            });
+            m_materialGrid->addWidget(fill,1+index/2,index%2,Qt::AlignLeft);++index;
+        }
     }
     for (const QString& category : categories) {
         const QString title = category.contains(QStringLiteral("】")) ? category.mid(category.indexOf(QStringLiteral("】")) + 1) : category;

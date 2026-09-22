@@ -21,6 +21,7 @@ class QTemporaryDir;
 class QGridLayout;
 class QResizeEvent;
 class ScenarioHelpDialog;
+class ContractTemplateDialog;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -107,5 +108,6 @@ private:
     QGridLayout* m_materialGrid = nullptr;
     WorkAuthorization* m_authorization = nullptr;
     QMap<QString,ScenarioHelpDialog*> m_helpDialogs;
+    QMap<QString,ContractTemplateDialog*> m_contractDialogs;
 };
 #endif
