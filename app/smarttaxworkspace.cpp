@@ -12,6 +12,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
+#include <QCheckBox>
 #include <QTabBar>
 #include <QDateTime>
 #include <QDir>
@@ -468,6 +469,12 @@ void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
 
 bool SmartTaxWorkspace::eventFilter(QObject* watched, QEvent* event)
 {
+    if(m_shareholders && event->type()==QEvent::FocusIn) {
+        for(int row=0;row<m_shareholders->rowCount();++row)
+            for(int column=0;column<m_shareholders->columnCount();++column)
+                if(m_shareholders->cellWidget(row,column)==watched)
+                    m_shareholders->setCurrentCell(row,column);
+    }
     QPushButton* button=qobject_cast<QPushButton*>(watched);
     if(button && event->type()==QEvent::KeyPress && m_home->isVisible()) {
         const int key=static_cast<QKeyEvent*>(event)->key();
@@ -503,7 +510,7 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
-    m_shareholders=0; m_shareTotal=0; m_records=0; m_recordImport=0;
+    m_shareholders=0; m_shareTotal=0; m_ownershipConfirmed=nullptr; m_records=0; m_recordImport=0;
     m_inputs.clear(); m_fieldCells.clear(); m_fieldLabels.clear(); m_fieldGrids.clear();
     while(m_form->count()) {
         QLayoutItem* item=m_form->takeAt(0);
@@ -612,7 +619,11 @@ void SmartTaxWorkspace::ChangeScenario()
         QPushButton* add=new QPushButton(QStringLiteral("添加股东"),panel); add->setObjectName("smartTaxAddShareholder");
         QPushButton* remove=new QPushButton(QStringLiteral("删除选中股东"),panel); remove->setObjectName("smartTaxRemoveShareholder");
         actions->addWidget(add); actions->addWidget(remove); actions->addStretch(); layout->addLayout(actions);
-        m_shareTotal=Label(QString(),"smartTaxShareTotal",panel); layout->addWidget(m_shareTotal);
+        m_shareTotal=Label(QString(),"smartTaxShareTotal",panel); m_shareTotal->setWordWrap(true); layout->addWidget(m_shareTotal);
+        m_ownershipConfirmed=new QCheckBox(QStringLiteral("已核对本次股东身份、比例及合伙角色"),panel);
+        m_ownershipConfirmed->setObjectName("smartTaxOwnershipConfirmed");
+        m_ownershipConfirmed->setEnabled(false);layout->addWidget(m_ownershipConfirmed);
+        connect(m_ownershipConfirmed,&QCheckBox::toggled,this,[this](){InvalidateResult();});
         m_form->addWidget(panel);
         connect(add,&QPushButton::clicked,this,&SmartTaxWorkspace::AddShareholder);
         connect(remove,&QPushButton::clicked,this,[this]() {
@@ -814,6 +825,7 @@ void SmartTaxWorkspace::AddShareholder()
     QComboBox* role=new QComboBox(m_shareholders); role->addItems({QStringLiteral("LP"),QStringLiteral("GP")});
     role->setToolTip(QStringLiteral("GP：普通合伙人；LP：有限合伙人")); role->setAccessibleName(QStringLiteral("合伙人角色")); role->setMinimumWidth(0);
     m_shareholders->setCellWidget(row,0,type); m_shareholders->setCellWidget(row,1,share); m_shareholders->setCellWidget(row,2,role);
+    type->installEventFilter(this);share->installEventFilter(this);role->installEventFilter(this);
     connect(type,SIGNAL(currentIndexChanged(int)),this,SLOT(Invalidate()));
     connect(role,SIGNAL(currentIndexChanged(int)),this,SLOT(Invalidate()));
     connect(share,&QLineEdit::textChanged,this,&SmartTaxWorkspace::Invalidate);
@@ -859,13 +871,41 @@ void SmartTaxWorkspace::ChangeUnit(int index)
 void SmartTaxWorkspace::Invalidate()
 {
     if(m_shareholders && m_shareTotal) {
-        double total=0; bool valid=true;
+        qint64 total=0;QString error;int generalPartners=0;
+        const int count=m_shareholders->rowCount();
+        const bool partnership=qobject_cast<QComboBox*>(m_inputs.value("targetType"))->currentData().toInt()==1;
+        if(count<1 || count>10)error=QStringLiteral("请填写 1 至 10 位股东。");
+        else if(partnership && count<2)error=QStringLiteral("合伙企业请填写至少两位合伙人。");
         for(int i=0;i<m_shareholders->rowCount();++i) {
             bool ok=false; const double share=qobject_cast<QLineEdit*>(m_shareholders->cellWidget(i,1))->text().toDouble(&ok);
-            valid=valid && ok && std::isfinite(share); if(ok && std::isfinite(share)) total+=share;
+            if(!ok || !std::isfinite(share) || share<=0 || share>100 || std::abs(share*100-std::round(share*100))>0.000001) {
+                if(error.isEmpty())error=QStringLiteral("第 %1 位股东比例须大于 0、不超过 100%，最多两位小数。").arg(i+1);
+            } else total+=qRound64(share*100);
+            if(qobject_cast<QComboBox*>(m_shareholders->cellWidget(i,2))->currentIndex()==1)++generalPartners;
         }
-        m_shareTotal->setText(valid?QStringLiteral("当前合计：%1%（须为 100%）").arg(total,0,'f',2):QStringLiteral("请填完各股东持股比例，合计须为 100%。"));
+        const bool valid=error.isEmpty() && total==10000;
+        QString summary=error;
+        if(error.isEmpty()) {
+            summary=QStringLiteral("%1 位股东，持股合计 %2%。").arg(count).arg(total/100.0,0,'f',2);
+            if(total<10000)summary+=QStringLiteral("还差 %1%，请核对后调整。").arg((10000-total)/100.0,0,'f',2);
+            else if(total>10000)summary+=QStringLiteral("超出 %1%，请核对后调整。").arg((total-10000)/100.0,0,'f',2);
+            else summary+=QStringLiteral("仅分析一层直接持股关系。");
+            if(partnership) {
+                summary+=QStringLiteral(" GP 普通合伙人 %1 位，LP 有限合伙人 %2 位。").arg(generalPartners).arg(count-generalPartners);
+                if(generalPartners==0)summary+=QStringLiteral("全部为 LP 时沿用原版公司分析分支，不代表该合伙结构有效。");
+            }
+        }
+        m_shareTotal->setText(summary);
+        if(m_ownershipConfirmed) {
+            QSignalBlocker block(m_ownershipConfirmed);
+            m_ownershipConfirmed->setChecked(false);m_ownershipConfirmed->setEnabled(valid);
+        }
     }
+    InvalidateResult();
+}
+
+void SmartTaxWorkspace::InvalidateResult()
+{
     m_openReport->setEnabled(false);
     ++m_revision; m_resultHtml.clear(); m_export->setEnabled(false); m_copy->setEnabled(false);
     m_result->setHtml(QStringLiteral("<p style='color:#596572;margin-bottom:10px'>尚无当前参数的计算结果。</p><p style='color:#596572'>填写本页参数后，点击“%1”。</p>").arg(m_calculate->text().toHtmlEscaped()));
@@ -893,7 +933,7 @@ void SmartTaxWorkspace::Calculate()
         ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
     }
     if(m_worker) return;
-    Invalidate();
+    InvalidateResult();
     SmartTaxRequest request; request.scenarioId=CurrentScenario().id; request.unit=m_currentUnit;
     for(const SmartTaxField& f : CurrentScenario().fields) {
         QWidget* input=m_inputs.value(f.id);
@@ -916,6 +956,10 @@ void SmartTaxWorkspace::Calculate()
         if(!ok || !std::isfinite(owner.share)) { ShowError(QStringLiteral("请为第 %1 号股东填写有效持股比例。").arg(i+1)); share->setFocus(); return; }
         owner.generalPartner=request.values.value("targetType")==1 && qobject_cast<QComboBox*>(m_shareholders->cellWidget(i,2))->currentIndex()==1;
         request.shareholders<<owner;
+    }
+    if(m_ownershipConfirmed && (!m_ownershipConfirmed->isEnabled() || !m_ownershipConfirmed->isChecked())) {
+        ShowError(QStringLiteral("请先修正并核对股东信息，勾选本次确认后生成报告。"));
+        m_ownershipConfirmed->setFocus();return;
     }
     if(m_records) {
         const auto columns=CurrentScenario().recordColumns;

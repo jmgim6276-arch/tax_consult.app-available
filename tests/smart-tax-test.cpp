@@ -3,6 +3,7 @@
 #include "smarttaxworkspace.h"
 #include "mainwindow.h"
 #include "historicalequitysource.h"
+#include <QCheckBox>
 #include "historicalclosuresource.h"
 #include "historicalchartcompiler.h"
 #include "historicalhtmlrenderer.h"
@@ -656,6 +657,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QTableWidget* table=workspace->findChild<QTableWidget*>("smartTaxShareholders"); QVERIFY(table);
             qobject_cast<QLineEdit*>(table->cellWidget(0,1))->setText("60");
             qobject_cast<QLineEdit*>(table->cellWidget(1,1))->setText("40");
+            auto confirmed=workspace->findChild<QCheckBox*>("smartTaxOwnershipConfirmed");QVERIFY(confirmed);confirmed->setChecked(true);
         }
         calculate->click(); QTRY_VERIFY(calculate->isEnabled()); QVERIFY2(save->isEnabled(),qPrintable(s.id));
         QScrollArea* page=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());
