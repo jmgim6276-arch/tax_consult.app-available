@@ -19,6 +19,7 @@ public:
     QString ResultText() const;
 signals:
     void CalculationShown();
+    void MonthlyPayrollRequested();
 private slots:
     void on_pushButton_calc_clicked();
     void on_pushButton_reset_clicked();

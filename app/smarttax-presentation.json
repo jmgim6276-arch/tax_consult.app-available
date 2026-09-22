@@ -1,4 +1,13 @@
 {
+  "monthly-payroll": {
+    "tabTitle": "逐月工资", "layout": "ledger", "inputTitle": "任职与前期累计", "resultTitle": "逐月预扣与到手收入",
+    "recordColumns": {"title": "同一员工的月度发放表（连续月份，无金额填0）", "fields": ["month", "direction", "amount", "exempt", "social", "special", "other", "relief"]},
+    "sections": [
+      {"title": "适用年度与减除费用", "columns": 2, "fields": ["year", "entryMonth", "deductionMode"]},
+      {"title": "本单位起算月之前的累计金额（没有则明确填 0）", "columns": 2, "fields": ["priorGross", "priorExempt", "priorSocial", "priorSpecial", "priorOther", "priorRelief", "priorPaid"]}
+    ]
+  },
+
   "salary": {
     "tabTitle": "工资个税",
     "layout": "compact",

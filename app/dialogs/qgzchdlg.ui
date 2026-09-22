@@ -32,5 +32,5 @@
 <item><widget class="QLabel" name="status"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
 <item><widget class="QPlainTextEdit" name="plainTextEdit"><property name="readOnly"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>140</height></size></property></widget></item>
 <item><widget class="QTableWidget" name="tableWidget"><property name="minimumSize"><size><width>0</width><height>115</height></size></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property></widget></item>
-<item><widget class="QLabel" name="missingHelp"><property name="text"><string>辅助功能待恢复：专项扣除查询、社保地区查询、工资/年终奖讲解、入职流程、工资合规、收入组成、工资发放、企业涉险、劳动合同填写、逐月工资。当前可手工填写扣除及联动参数。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+<item><widget class="QLabel" name="missingHelp"><property name="text"><string>辅助功能待恢复：专项扣除查询、社保地区查询、工资/年终奖讲解、入职流程、工资合规、收入组成、工资发放、企业涉险、劳动合同填写。当前可手工填写扣除及联动参数。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
 </layout></widget><resources/><connections/></ui>
