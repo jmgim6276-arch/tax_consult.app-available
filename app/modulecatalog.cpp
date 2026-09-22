@@ -40,22 +40,21 @@ QList<AnalysisModuleDefinition> ModuleCatalog::DefaultModules()
 
     QList<AnalysisModuleDefinition> modules;
     modules.append(AnalysisModuleDefinition(
-        "financial-statements",
-        QStringLiteral("财务报表分析"),
-        QStringLiteral("上传包含资产负债表和利润表的 Excel 或 PDF，校验后生成风险分析报告"),
-        financialFiles));
-    modules.append(AnalysisModuleDefinition(
-        "purchase-sales-invoices",
-        QStringLiteral("进销项发票分析"),
-        QStringLiteral("分别上传进项发票和销项发票，校验后生成发票分析报告"),
-        invoiceFiles));
-
-    modules.append(AnalysisModuleDefinition(
         "smart-tax",
         QStringLiteral("智能算税"),
         QStringLiteral("按业务场景计算税费，查看明细与计税口径"),
         QList<FileRequirement>(),
         AnalysisModuleDefinition::SmartTax));
+    modules.append(AnalysisModuleDefinition(
+        "financial-statements",
+        QStringLiteral("财务体检"),
+        QStringLiteral("上传资产负债表和利润表，校验后生成财务体检报告"),
+        financialFiles));
+    modules.append(AnalysisModuleDefinition(
+        "purchase-sales-invoices",
+        QStringLiteral("票据分析"),
+        QStringLiteral("分别上传进项发票和销项发票，校验后生成发票分析报告"),
+        invoiceFiles));
 
     modules.append(AnalysisModuleDefinition(
         "tax-library", QStringLiteral("财税文库"), QStringLiteral("按原版分类查找和阅读财税文章"),

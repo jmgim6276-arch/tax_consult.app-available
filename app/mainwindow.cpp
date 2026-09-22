@@ -180,7 +180,11 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     item->setIcon(style()->standardIcon(
         definition.id == "financial-statements"
             ? QStyle::SP_FileDialogDetailedView
-            : QStyle::SP_FileDialogListView));
+        : definition.id == "smart-tax"
+            ? QStyle::SP_ComputerIcon
+        : definition.id == "purchase-sales-invoices"
+            ? QStyle::SP_FileDialogListView
+        : QStyle::SP_DirOpenIcon));
 
 }
 
