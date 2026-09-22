@@ -99,28 +99,31 @@ int main(int argc,char** argv)
         }
         QByteArray png;
         if(count && !HistoricalFinancialAssetsChapter::Render(chart,png,error)) {
-            if(count!=9 || error.isEmpty() || !png.isEmpty()) {
-                QTextStream(stderr)<<name<<": "<<error<<endl;return 15;
-            }
+            QTextStream(stderr)<<name<<": "<<error<<endl;return 15;
         }
         ++comparisons;
-        if(count!=5||unit!=1||variant!=1||seed!=7)continue;
+        if((count!=5&&count!=9)||unit!=1||variant!=1||seed!=7)continue;
         if(!HistoricalFinancialAssetsChapter::AppendImage(chart,png,plan,error)){QTextStream(stderr)<<error<<endl;return 10;}
         QFile image(job+"/report/pic/zcgjxm.png");image.open(QIODevice::WriteOnly);image.write(png);image.close();
         HistoricalPresentationSections::Cover(report,false,false,plan);
-        plan.deletedSlides.clear();for(int i=1;i<40;++i)if(i!=6)plan.deletedSlides.append(i);
+        plan.deletedSlides.clear();for(int i=1;i<40;++i)if(i!=qMin(count+1,6))plan.deletedSlides.append(i);
         const QString output=root+"/"+name+"-native.pptx";
         if(!NativePresentationWriter::Write(output,templates,false,appearance,plan,error)){QTextStream(stderr)<<error<<endl;return 11;}
         std::vector<QString> cover;CWTJ_DC_CW_ppt::GenTitle(report,false,cover,error);
-        script<<"def case_"<<theme<<"():\n    prs = Presentation("<<Literal(QDir(templates).filePath(NativePresentationWriter::TemplateFileName(false,appearance)))<<")\n";
+        script<<"def case_"<<count<<"_"<<theme<<"():\n    prs = Presentation("<<Literal(QDir(templates).filePath(NativePresentationWriter::TemplateFileName(false,appearance)))<<")\n";
         for(const QString& line:cover)script<<line<<"\n";for(const QString& line:lines)script<<line<<"\n";
         for(auto it=plan.deletedSlides.rbegin();it!=plan.deletedSlides.rend();++it)script<<CWTJ_Base_ppt::DeletePage(*it)<<"\n";
-        script<<"    prs.save("<<Literal(root+"/"+name+"-reference.pptx")<<")\ncase_"<<theme<<"()\n";
+        script<<"    prs.save("<<Literal(root+"/"+name+"-reference.pptx")<<")\ncase_"<<count<<"_"<<theme<<"()\n";
         ++packages;
     }
     CWBB invalid=Sample(1,true,0);invalid.zcfzb.vecItem[0].vecSubItem[0].dqm=std::numeric_limits<double>::infinity();
     FinancialAssetsChartData chart;chart.title="sentinel";PresentationTemplatePlan plan;plan.deletedSlides.append(39);QString error;
     if(HistoricalFinancialAssetsChapter::Build(invalid,ehy_QT,etheme_ppt_commercial,{},chart,plan,error)||chart.title!="sentinel"||plan.deletedSlides!=QVector<int>{39})return 12;
+    FinancialAssetsChartData crowded;
+    crowded.openingColor=Qt::blue;crowded.closingColor=Qt::red;
+    for(int i=0;i<30;++i){crowded.categories.append(QStringLiteral("资产"));crowded.opening.append(0);crowded.closing.append(0);}
+    QByteArray unchanged("sentinel");
+    if(HistoricalFinancialAssetsChapter::Render(crowded,unchanged,error)||error.isEmpty()||unchanged!="sentinel")return 16;
     QTextStream(stdout)<<"PASS "<<comparisons<<" original chapter/data comparisons; "<<packages<<" native chapter decks; nonfinite rollback"<<endl;
     return 0;
 }
