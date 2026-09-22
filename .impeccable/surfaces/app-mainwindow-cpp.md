@@ -37,3 +37,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 ## Current account extension · 2026-09-18
 
 “我的”替代旧入口名称；后台已开户且当前授权有效的手机号可注册、自设密码并登录。保留单一导航选中、原生 Qt 滚动区及两种窗口尺寸，不改业务模块布局。当前 `build/desktop-account-verification/17bdec5c1533/` 有登录／注册／重置／会话共 8 张 Qt 截图和 42 PASS；finish review 仍为 `fix`，手机号占位文字对比度待修正，空重置凭证提示已改源码但复测待记录。两轮自动视觉检查已使用，追加轮次尚未获准，不能视为完成交付。详情见[账号表面约定](app-accountwidget-cpp.md)和[手机号注册记录](../../docs/phone-account-20260918.md)。
+
+## Sidebar module icons · 2026-09-22
+
+本次局部 refinement 沿用既有主界面：智能算税、财务体检、票据分析、财税文库、合同下载依次显示，默认智能算税。按用户指定复用 FontAwesome 4，图标字形、颜色、24px 逻辑尺寸及调色板行为见 [DESIGN.md](../../DESIGN.md#sidebar-module-icons)。不新增栅格资产或整款应用的深色主题开关。
+
+业务构建和 UI 静态回归通过。`build/sidebar-icons-verification/round1-scale1` 与 `round1-scale2` 保存最终八张 Qt 渲染截图（1360×860、1120×720；100%/200%；浅色及侧栏暗色覆盖）和各 36 项通过记录。第 1 轮因 offscreen 未加载 Windows 中文字体被判 `recapture`；修正截图工具加载系统雅黑后，第 2/2 轮 finish review 为 `ship`，应用字体设置未变。该结论仅覆盖侧栏图标，独立账号及报告旧阶段验收边界保持原状。完整运行包与源码身份统一见[当前版本入口](../../docs/current-version.md)。

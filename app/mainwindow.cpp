@@ -16,16 +16,63 @@
 #endif
 
 #include <QAbstractItemView>
+#include <QEvent>
+#include <QFontDatabase>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
 #include <QListWidgetItem>
+#include <QPainter>
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QStyle>
 #include <QPushButton>
 #include <QVBoxLayout>
+
+namespace {
+QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style)
+{
+    static const QMap<QString, QPair<ushort, QString>> icons = {
+        {"smart-tax", {0xf1ec, "#397ACC"}},               // calculator
+        {"financial-statements", {0xf080, "#C8750D"}},    // bar-chart
+        {"purchase-sales-invoices", {0xf0f6, "#448C64"}}, // file-text-o
+        {"tax-library", {0xf02d, "#6257BE"}},             // book
+        {"contract-library", {0xf15c, "#318BA2"}}         // file-text
+    };
+    static const int fontId = QFontDatabase::addApplicationFont(
+        ":/historical/fontawesome4/fonts/fontawesome-webfont.ttf");
+    static const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
+    const auto icon = icons.constFind(moduleId);
+    if (families.isEmpty() || icon == icons.constEnd())
+        return style->standardIcon(QStyle::SP_FileIcon);
+
+    QColor color(icon->second);
+    if (palette.color(QPalette::Window).lightness() < 128)
+        color = color.lighter(150);
+
+    QFont font(families.first());
+    font.setPixelSize(20);
+    QIcon result;
+    // Keep a 24px logical box and sharp glyphs at common Windows scale factors.
+    for (int scale : {1, 2, 3}) {
+        QPixmap pixmap(24 * scale, 24 * scale);
+        pixmap.setDevicePixelRatio(scale);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::TextAntialiasing);
+        painter.setFont(font);
+        painter.setPen(color);
+        painter.drawText(QRect(0, 0, 24, 24), Qt::AlignCenter, QString(QChar(icon->first)));
+        painter.end();
+        // Explicit selected/active pixmaps prevent the style from recoloring them.
+        result.addPixmap(pixmap, QIcon::Normal);
+        result.addPixmap(pixmap, QIcon::Active);
+        result.addPixmap(pixmap, QIcon::Selected);
+    }
+    return result;
+}
+}
 
 MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     : QMainWindow(parent),
@@ -62,6 +109,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     m_moduleList = new QListWidget(sidebar);
     m_moduleList->setObjectName("moduleList");
     m_moduleList->setFrameShape(QFrame::NoFrame);
+    m_moduleList->setIconSize(QSize(24, 24));
     m_moduleList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_moduleList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     m_moduleList->setFocusPolicy(Qt::StrongFocus);
@@ -118,7 +166,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         m_workspaceStack->addWidget(library);
         QListWidgetItem* item = new QListWidgetItem(definition.title, m_moduleList);
         item->setData(Qt::UserRole, definition.id); item->setSizeHint(QSize(0, 56)); item->setToolTip(definition.description);
-        item->setIcon(style()->standardIcon(QStyle::SP_DirOpenIcon));
+        item->setIcon(ModuleIcon(definition.id, m_moduleList->palette(), style()));
         return;
     }
 
@@ -177,15 +225,19 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     item->setData(Qt::UserRole, definition.id);
     item->setSizeHint(QSize(0, 56));
     item->setToolTip(definition.description);
-    item->setIcon(style()->standardIcon(
-        definition.id == "financial-statements"
-            ? QStyle::SP_FileDialogDetailedView
-        : definition.id == "smart-tax"
-            ? QStyle::SP_ComputerIcon
-        : definition.id == "purchase-sales-invoices"
-            ? QStyle::SP_FileDialogListView
-        : QStyle::SP_DirOpenIcon));
+    item->setIcon(ModuleIcon(definition.id, m_moduleList->palette(), style()));
 
+}
+
+void MainWindow::changeEvent(QEvent* event)
+{
+    QMainWindow::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange && m_moduleList) {
+        for (int row = 0; row < m_moduleList->count(); ++row) {
+            QListWidgetItem* item = m_moduleList->item(row);
+            item->setIcon(ModuleIcon(item->data(Qt::UserRole).toString(), palette(), style()));
+        }
+    }
 }
 
 void MainWindow::ShowPreviewReadyState()
