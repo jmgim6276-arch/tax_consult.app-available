@@ -7,6 +7,7 @@
 #include <QWidget>
 
 class QComboBox;
+class QCheckBox;
 class QVBoxLayout;
 class QBoxLayout;
 class QTabBar;
@@ -69,6 +70,7 @@ private:
     void RefreshFormGeometry();
     void UpdateMaterialLinks();
     void OpenHelp(const SmartTaxScenario& scenario,const QString& anchor = QString());
+    void InvalidateResult();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QLineEdit* m_search;
@@ -94,6 +96,7 @@ private:
     QTableWidget* m_shareholders;
     QTableWidget* m_records;
     QLabel* m_shareTotal;
+    QCheckBox* m_ownershipConfirmed = nullptr;
     QTemporaryDir* m_previewDirectory;
     QWidget* m_inputForm;
     SmartTaxCalculationThread* m_worker;
