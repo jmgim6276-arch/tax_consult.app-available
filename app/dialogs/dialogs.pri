@@ -14,3 +14,5 @@ FORMS += $$PWD/qgthdlg.ui
 SOURCES += $$PWD/qkpjsdlg.cpp
 HEADERS += $$PWD/qkpjsdlg.h
 FORMS += $$PWD/qkpjsdlg.ui
+SOURCES += $$PWD/scenariohelpdialog.cpp
+HEADERS += $$PWD/scenariohelpdialog.h

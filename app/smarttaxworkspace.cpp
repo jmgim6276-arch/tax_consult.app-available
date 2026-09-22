@@ -1,5 +1,7 @@
 #include "smarttaxworkspace.h"
 #include "dialogs/taxparameterdialog.h"
+#include "dialogs/scenariohelpdialog.h"
+#include <QToolButton>
 #include "modulecatalog.h"
 #include "smarttaxtabulario.h"
 #include <QFileInfo>
@@ -228,15 +230,6 @@ QString Amount(double value)
     // Normalize sub-cent negative zero without changing calculation values.
     return QLocale(QLocale::English).toString(std::abs(value)<0.0005 ? 0 : value,'f',2);
 }
-QString SourceHelpHtml(const SmartTaxScenario& scenario)
-{
-    QFile file(":/smart-tax/source-help.json");if(!file.open(QIODevice::ReadOnly))return QString();
-    const auto tips=QJsonDocument::fromJson(file.readAll()).object();const QString stem=QRegularExpression("(q\\w+)\\.cpp").match(scenario.source).captured(1);
-    if(!tips.contains(stem))return QString();
-    QString html=QStringLiteral("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>原版操作说明</title><body style='max-width:900px;margin:40px auto;padding:0 24px;font:16px/1.8 Microsoft YaHei,sans-serif;color:#24313e'><h1>%1 · 原版操作说明</h1><p>以下保留该原版页面的输入提示与解释，适用口径以原文为准。</p>").arg(scenario.title.toHtmlEscaped());
-    for(const auto tip:tips[stem].toArray())html+="<p style='border-top:1px solid #ddd;padding-top:20px;white-space:pre-wrap'>"+tip.toString().toHtmlEscaped()+"</p>";
-    return html+"</body></html>";
-}
 }
 
 SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
@@ -331,13 +324,13 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_calculate->setAccessibleName(QStringLiteral("开始计算"));
     QPushButton* reset=new QPushButton(QStringLiteral("重置"),inputPanel); reset->setObjectName("smartTaxReset");
     m_calculate->setFixedWidth(180); actions->addWidget(m_calculate); actions->addWidget(reset); actions->addStretch(); inputLayout->addLayout(actions);
-    m_sourceHelp=new QPushButton(QStringLiteral("查看原版操作说明"),inputPanel);m_sourceHelp->setObjectName("smartTaxSourceHelp");inputLayout->addWidget(m_sourceHelp,0,Qt::AlignLeft);
+    m_sourceHelp=new QPushButton(QStringLiteral("操作与计税帮助"),inputPanel);m_sourceHelp->setObjectName("smartTaxSourceHelp");inputLayout->addWidget(m_sourceHelp,0,Qt::AlignLeft);
     auto parameters=new QPushButton(QStringLiteral("查询扣除标准与地区参数"),inputPanel);parameters->setObjectName("smartTaxParameters");inputLayout->addWidget(parameters,0,Qt::AlignLeft);
     connect(parameters,&QPushButton::clicked,this,[this](){
         if(m_authorization && !m_authorization->Allows("smart-tax"))return;
         TaxParameterDialog dialog(this);dialog.exec();
     });
-    connect(m_sourceHelp,&QPushButton::clicked,this,[this](){const QString html=SourceHelpHtml(CurrentScenario());if(html.isEmpty())return;if(!m_previewDirectory)m_previewDirectory=new QTemporaryDir(QDir::tempPath()+"/caishui-smart-tax-XXXXXX");if(!m_previewDirectory->isValid()){ShowError(QStringLiteral("无法创建说明预览目录。"));return;}const QString path=m_previewDirectory->filePath("source-help.html");QSaveFile file(path);const auto bytes=html.toUtf8();if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){ShowError(QStringLiteral("无法保存说明预览。"));return;}QDesktopServices::openUrl(QUrl::fromLocalFile(path));});
+    connect(m_sourceHelp,&QPushButton::clicked,this,[this](){OpenHelp(CurrentScenario());});
     m_status=Label(QStringLiteral("填写收入等必填金额后开始计算。"),"smartTaxStatus",inputPanel);
     m_status->setAccessibleName(QStringLiteral("计算状态")); inputLayout->addWidget(m_status);
     body->addWidget(inputPanel, 5);
@@ -518,7 +511,7 @@ void SmartTaxWorkspace::ChangeScenario()
     const SmartTaxScenario scenario=CurrentScenario();
     UpdateMaterialLinks();
     m_description->setText(Presentation(scenario.id).value("description").toString(scenario.description));
-    m_sourceHelp->setVisible(!SourceHelpHtml(scenario).isEmpty());
+    m_sourceHelp->setVisible(true);
     m_basis->setText(QStringLiteral("计税口径\n")+scenario.basis);
     const bool report=scenario.id=="equity-structure" || scenario.id=="company-closure";
     m_calculate->setText(report?QStringLiteral("生成分析报告"):QStringLiteral("开始计算"));
@@ -554,7 +547,10 @@ void SmartTaxWorkspace::ChangeScenario()
         label->setBuddy(input);
         QWidget* cell=new QWidget(m_inputForm); cell->setObjectName("smartTaxField_"+f.id);
         QVBoxLayout* cellLayout=new QVBoxLayout(cell); cellLayout->setContentsMargins(0,0,0,0); cellLayout->setSpacing(6);
-        cellLayout->addWidget(label); cellLayout->addWidget(input); cellLayout->addStretch();
+        cellLayout->addWidget(label);
+        auto inputRow=new QHBoxLayout;inputRow->addWidget(input,1);
+        auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);help->setAccessibleName(QStringLiteral("查看%1帮助").arg(f.label));help->setToolTip(help->accessibleName());inputRow->addWidget(help);
+        connect(help,&QToolButton::clicked,this,[this,scenario,f](){OpenHelp(scenario,"field-"+f.id);});cellLayout->addLayout(inputRow);cellLayout->addStretch();
         m_inputs.insert(f.id,input); m_fieldCells.insert(f.id,cell); m_fieldLabels.insert(f.id,label);
     }
     ArrangeFields();
@@ -565,7 +561,11 @@ void SmartTaxWorkspace::ChangeScenario()
         m_records->setMinimumHeight(250); m_records->horizontalHeader()->setStretchLastSection(true);m_records->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
         QStringList headers;for(const auto& f:scenario.recordColumns)headers<<f.label;headers<<QStringLiteral("名称（选填）");m_records->setHorizontalHeaderLabels(headers);
         if(scenario.id=="monthly-payroll")m_records->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-        layout->addWidget(m_records);QHBoxLayout* actions=new QHBoxLayout;
+        layout->addWidget(m_records);
+        auto tableHelp=new QPushButton(QStringLiteral("表格填写帮助"),panel);tableHelp->setObjectName("smartTaxRecordHelp");layout->addWidget(tableHelp,0,Qt::AlignLeft);
+        connect(tableHelp,&QPushButton::clicked,this,[this,scenario](){OpenHelp(scenario,"record-"+scenario.recordColumns.first().id);});
+        connect(m_records->horizontalHeader(),&QHeaderView::sectionDoubleClicked,this,[this,scenario](int column){if(column<scenario.recordColumns.size())OpenHelp(scenario,"record-"+scenario.recordColumns[column].id);});
+        QHBoxLayout* actions=new QHBoxLayout;
         QPushButton* add=new QPushButton(scenario.id=="monthly-payroll"?QStringLiteral("添加月份"):scenario.id=="capital-reduction"?QStringLiteral("添加股东"):QStringLiteral("添加人员"),panel);add->setObjectName("smartTaxAddRecord");
         QPushButton* remove=new QPushButton(QStringLiteral("删除选中行"),panel);remove->setObjectName("smartTaxRemoveRecord");actions->addWidget(add);actions->addWidget(remove);actions->addStretch();layout->addLayout(actions);
         m_form->addWidget(panel);connect(add,&QPushButton::clicked,this,&SmartTaxWorkspace::AddRecord);
@@ -846,6 +846,14 @@ void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
     m_status->setText(message);
     m_result->setHtml(QStringLiteral("<p style='color:#A32920'>%1</p>").arg(message.toHtmlEscaped()));
     QWidget* input=m_inputs.value(field,0); if(input) input->setFocus();
+}
+
+void SmartTaxWorkspace::OpenHelp(const SmartTaxScenario& scenario,const QString& anchor)
+{
+    if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+    auto& dialog=m_helpDialogs[scenario.id];
+    if(!dialog)dialog=new ScenarioHelpDialog(scenario,this);
+    dialog->Open(anchor);
 }
 
 void SmartTaxWorkspace::Calculate()

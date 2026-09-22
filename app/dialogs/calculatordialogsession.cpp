@@ -2,6 +2,8 @@
 #include "calculatorcontroller.h"
 #include "stepplaintext.h"
 #include "taxparameterdialog.h"
+#include "scenariohelpdialog.h"
+#include <QToolButton>
 #include "workauthorization.h"
 #include <QTabWidget>
 #include <QScrollArea>
@@ -22,6 +24,7 @@
 struct CalculatorDialogSession::Page
 {
     SmartTaxScenario scenario;
+    ScenarioHelpDialog* help = nullptr;
     QMap<QString,QWidget*> fields;
     CalculatorController* controller;
     QTimer* timer;
@@ -63,9 +66,14 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
             }
             input->setObjectName("calculatorInput_"+id+"_"+field.id);input->setToolTip(field.hint);input->setAccessibleName(field.label);input->setMinimumHeight(28);
             page->fields[field.id]=input;
-            auto label=new QLabel(field.label+(field.kind==SmartTaxField::Money?QStringLiteral("（元）"):QString()),formWidget);label->setWordWrap(true);label->setMinimumWidth(180);label->setMaximumWidth(220);label->setBuddy(input);form->addRow(label,input);
+            auto row=new QWidget(formWidget);auto rowLayout=new QHBoxLayout(row);rowLayout->setContentsMargins(0,0,0,0);rowLayout->addWidget(input,1);
+            auto help=new QToolButton(row);help->setText("?");help->setObjectName("calculatorFieldHelp_"+id+"_"+field.id);help->setAccessibleName(QStringLiteral("查看%1帮助").arg(field.label));help->setToolTip(help->accessibleName());rowLayout->addWidget(help);
+            connect(help,&QToolButton::clicked,this,[this,page,field](){OpenHelp(page,"field-"+field.id);});
+            auto label=new QLabel(field.label+(field.kind==SmartTaxField::Money?QStringLiteral("（元）"):QString()),formWidget);label->setWordWrap(true);label->setMinimumWidth(180);label->setMaximumWidth(220);label->setBuddy(input);form->addRow(label,row);
         }
         auto basis=new QLabel(QStringLiteral("计税口径：")+scenario.basis,formWidget);basis->setWordWrap(true);basis->setTextInteractionFlags(Qt::TextSelectableByMouse);form->addRow(basis);
+        auto help=new QPushButton(QStringLiteral("操作与计税帮助"),formWidget);help->setObjectName("calculatorHelp_"+id);form->addRow(help);
+        connect(help,&QPushButton::clicked,this,[this,page](){OpenHelp(page);});
         auto actions=new QHBoxLayout;layout->addLayout(actions);
         page->calculate=new QPushButton(QStringLiteral("测算"),widget);page->calculate->setObjectName("calculatorCalculate_"+id);actions->addWidget(page->calculate);
         page->calculate->setProperty("primary",true);
@@ -105,7 +113,12 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
         page->status->setText(QStringLiteral("当前账号无算税权限，请重新登录。"));
     }});authorizationTimer->start();
 }
-CalculatorDialogSession::~CalculatorDialogSession(){for(auto page:m_pages){delete page->timer;delete page->controller;delete page;}}
+CalculatorDialogSession::~CalculatorDialogSession(){for(auto page:m_pages){delete page->help;delete page->timer;delete page->controller;delete page;}}
+void CalculatorDialogSession::OpenHelp(Page* page,const QString& anchor){
+    if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+    if(!page->help)page->help=new ScenarioHelpDialog(page->scenario,m_tabs);
+    page->help->Open(anchor);
+}
 void CalculatorDialogSession::SetAuthorization(WorkAuthorization* authorization){m_authorization=authorization;for(auto page:m_pages)page->controller->SetAuthorization(authorization);}
 void CalculatorDialogSession::CancelPending(){for(auto page:m_pages){if(page->controller->IsBusy())Invalidate(page);page->timer->stop();}}
 bool CalculatorDialogSession::Activate(const QString& scenario){for(int i=0;i<m_pages.size();++i)if(m_pages[i]->scenario.id==scenario){m_tabs->setCurrentIndex(i);return true;}return false;}

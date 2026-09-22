@@ -3,6 +3,7 @@
 #include "annualplanningcontroller.h"
 #include "stepplaintext.h"
 #include "taxparameterdialog.h"
+#include "scenariohelpdialog.h"
 #include "workauthorization.h"
 #include <QCloseEvent>
 #include <QHeaderView>
@@ -25,6 +26,13 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
     connect(parameterQuery,&QPushButton::clicked,this,[this](){
         if(m_authorization && !m_authorization->Allows("smart-tax"))return;
         TaxParameterDialog dialog(this);dialog.exec();
+    });
+    auto help=new QPushButton(QStringLiteral("操作与计税帮助"),this);help->setObjectName("calculatorHelp_annual-planning");help->setAutoDefault(false);ui->verticalLayout->addWidget(help);
+    connect(help,&QPushButton::clicked,this,[this](){
+        if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+        auto dialog=findChild<ScenarioHelpDialog*>("scenarioHelp_annual-planning");
+        if(!dialog)for(const auto& scenario:SmartTaxEngine::Scenarios())if(scenario.id=="annual-planning")dialog=new ScenarioHelpDialog(scenario,this);
+        if(dialog)dialog->Open();
     });
     setObjectName("qgzchDialog");
     setStyleSheet("QDialog {background:#f5f7fa;color:#24313e;} QLineEdit,QPlainTextEdit,QTableWidget {background:white;color:#24313e;} QLabel {color:#24313e;} QPushButton {padding:7px 14px;}");
