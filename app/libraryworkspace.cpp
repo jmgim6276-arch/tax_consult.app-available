@@ -1,4 +1,5 @@
 #include "libraryworkspace.h"
+#include "dialogs/contracttemplatedialog.h"
 
 #include <QDesktopServices>
 #include <QDir>
@@ -143,7 +144,8 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent)
     m_open = new QPushButton(articles ? QStringLiteral("阅读原文") : QStringLiteral("打开文件"), listPage);
     m_open->setObjectName("primaryButton"); m_open->setMinimumWidth(118);
     m_save = new QPushButton(QStringLiteral("另存为…"), listPage); m_save->setObjectName("secondaryButton");
-    buttons->addWidget(m_open); buttons->addWidget(m_save); buttons->addStretch();
+    m_fill = new QPushButton(QStringLiteral("填写模板…"), listPage); m_fill->setObjectName("libraryFillTemplate");m_fill->setVisible(!articles);m_fill->setEnabled(false);
+    buttons->addWidget(m_open); buttons->addWidget(m_save);buttons->addWidget(m_fill); buttons->addStretch();
     actions->addLayout(buttons); detail->addLayout(actions, 1); list->addLayout(detail);
     m_pages->addWidget(listPage);
 
@@ -165,6 +167,14 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent)
     connect(m_files, &QTreeWidget::itemActivated, this, &LibraryWorkspace::OpenEntry);
     connect(m_open, &QPushButton::clicked, this, &LibraryWorkspace::OpenEntry);
     connect(m_save, &QPushButton::clicked, this, &LibraryWorkspace::SaveEntry);
+    connect(m_fill,&QPushButton::clicked,this,[this](){
+        if(m_authorization && !m_authorization->Allows("contract-library"))return;
+        const auto entry=SelectedEntry();if(!entry || !m_catalog.IsAvailable(*entry))return;
+        const auto path=m_catalog.FilePath(entry->path);auto& dialog=m_contractDialogs[path];
+        if(dialog && !dialog->SourceCurrent()){delete dialog;dialog=nullptr;}
+        if(!dialog)dialog=new ContractTemplateDialog(path,m_catalog.Directory(),m_authorization,this);
+        dialog->SetAuthorization(m_authorization);dialog->exec();
+    });
     connect(back, &QPushButton::clicked, this, &LibraryWorkspace::ShowList);
     connect(all, &QPushButton::clicked, this, [this, allItem]() { m_search->clear(); m_categories->setCurrentItem(allItem); ShowList(); });
     connect(m_reader, &QTextBrowser::anchorClicked, this, [this](const QUrl& url) {
@@ -211,6 +221,7 @@ void LibraryWorkspace::SelectEntry()
     const LibraryEntry* entry = SelectedEntry();
     const bool ready = entry && m_catalog.IsAvailable(*entry);
     m_open->setEnabled(ready); m_save->setEnabled(ready); m_preview->hide();
+    m_fill->setEnabled(ready && m_collection=="contracts" && ContractTemplate::IsSupported(m_catalog.FilePath(entry->path)));
     if (!entry) { m_note->setText(QStringLiteral("选择文件后查看说明。")); return; }
     m_note->setText(entry->title + "\n" + CategoryLabel(entry->category) +
                     (entry->note.isEmpty() ? QString() : "\n" + entry->note));

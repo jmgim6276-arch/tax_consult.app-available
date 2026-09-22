@@ -4,6 +4,7 @@
 #include "librarycatalog.h"
 #include "workauthorization.h"
 #include <QWidget>
+#include <QMap>
 
 class QLabel;
 class QLineEdit;
@@ -11,6 +12,7 @@ class QPushButton;
 class QStackedWidget;
 class QTextBrowser;
 class QTreeWidget;
+class ContractTemplateDialog;
 
 class LibraryWorkspace : public QWidget
 {
@@ -36,9 +38,10 @@ private:
     QTreeWidget *m_categories, *m_files;
     QLineEdit* m_search;
     QLabel *m_count, *m_note, *m_preview, *m_readerTitle;
-    QPushButton *m_open, *m_save;
+    QPushButton *m_open, *m_save, *m_fill;
     QStackedWidget* m_pages;
     QTextBrowser* m_reader;
     WorkAuthorization* m_authorization = nullptr;
+    QMap<QString,ContractTemplateDialog*> m_contractDialogs;
 };
 #endif
