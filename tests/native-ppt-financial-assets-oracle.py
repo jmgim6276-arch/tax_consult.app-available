@@ -60,5 +60,5 @@ for native in sorted(root.glob('*-native.pptx')):
     for page, (a, b) in enumerate(zip(actual, expected)):
         assert a == b, (native.name, page)
     count += 1
-assert count == 10, count
-print('PASS five/nine asset counts / five themes / twenty page pairs: editable XML, original order, image geometry and same-PNG bytes')
+assert count == 45, count
+print('PASS nine asset counts / five themes / ninety page pairs: editable XML, original order, image geometry and same-PNG bytes')
