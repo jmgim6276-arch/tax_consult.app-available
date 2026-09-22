@@ -11,6 +11,9 @@
 #include "smarttaxtabulario.h"
 #include "libraryworkspace.h"
 #include "librarycatalog.h"
+#include "dialogs/taxparameterdialog.h"
+#include <QTimer>
+#include <QClipboard>
 
 #include <QtTest>
 #include <QApplication>
@@ -90,6 +93,7 @@ private slots:
     void restoredPayrollOracle();
     void tabularImportExport();
     void monthlyPayrollWorkflow();
+    void parameterLookupUi();
     void excelRecordImport();
     void scenarioContracts();
     void retirementDateRegression();
@@ -341,6 +345,31 @@ void SmartTaxTest::tabularImportExport()
     QVERIFY(write(SmartTaxTabularIo::Template(scenario)));MainWindow window;window.findChild<QListWidget*>("moduleList")->setCurrentRow(2);auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("batch-planning"));
     QVERIFY(workspace->StartRecordImport(path));QVERIFY(!workspace->StartRecordImport(path));auto button=workspace->findChild<QPushButton*>("smartTaxImport");QTRY_VERIFY(button->isEnabled());auto table=workspace->findChild<QTableWidget*>("smartTaxRecords");QCOMPARE(table->rowCount(),1);QCOMPARE(table->item(0,0)->text().toDouble(),300000.0);
     QVERIFY(workspace->StartRecordImport(path));table->item(0,0)->setText("400000");QTRY_VERIFY(button->isEnabled());QCOMPARE(table->item(0,0)->text(),QString("400000"));
+}
+
+void SmartTaxTest::parameterLookupUi()
+{
+    TaxParameterDialog dialog;dialog.show();
+    auto parameter=dialog.findChild<QComboBox*>("parameterId");auto region=dialog.findChild<QComboBox*>("parameterRegion");
+    auto date=dialog.findChild<QDateEdit*>("parameterDate");auto result=dialog.findChild<QTextBrowser*>("parameterResult");
+    QVERIFY(parameter && region && date && result);
+    parameter->setCurrentIndex(parameter->findData("childEducation"));date->setDate(QDate(2023,1,1));
+    QVERIFY(result->toPlainText().contains("2000.00"));QVERIFY(result->toPlainText().contains("https://"));
+    QVERIFY(!result->toPlainText().contains("%10"));
+    dialog.findChild<QPushButton*>("parameterCopy")->click();QCOMPARE(QApplication::clipboard()->text(),result->toPlainText());
+    QDir().mkpath("capture");
+    for(const QSize size:{QSize(780,640),QSize(640,480)}){dialog.resize(size);QTest::qWait(50);QVERIFY(dialog.grab().save(QString("capture/parameters-%1.png").arg(size.width())));}
+    region->setEditText(QStringLiteral("北京"));QVERIFY(result->toPlainText().contains(QStringLiteral("未收录")));QVERIFY(!result->toPlainText().contains("2000.00"));
+    region->setEditText(QStringLiteral("上海"));parameter->setCurrentIndex(parameter->findData("socialMin"));date->setDate(QDate(2025,7,1));
+    QVERIFY(result->toPlainText().contains("7460.00"));date->setDate(QDate(2026,1,1));QVERIFY(result->toPlainText().contains(QStringLiteral("未收录")));
+    dialog.close();
+    MainWindow window;window.show();window.findChild<QListWidget*>("moduleList")->setCurrentRow(2);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("salary"));
+    auto input=workspace->findChild<QLineEdit*>("smartTaxInput_salary");input->setText("12345.67");
+    bool opened=false;QTimer::singleShot(50,&window,[&](){
+        auto lookup=window.findChild<TaxParameterDialog*>();opened=lookup && lookup->isVisible();if(lookup)lookup->reject();
+    });
+    workspace->findChild<QPushButton*>("smartTaxParameters")->click();QVERIFY(opened);QCOMPARE(input->text(),QString("12345.67"));
 }
 
 void SmartTaxTest::monthlyPayrollWorkflow()

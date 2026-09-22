@@ -1,0 +1,9 @@
+QT = core testlib
+TEMPLATE = app
+TARGET = tax-parameter-test
+CONFIG += console c++11
+CONFIG -= app_bundle
+INCLUDEPATH += ../app
+SOURCES += tax-parameter-test.cpp ../app/taxparametercatalog.cpp
+HEADERS += ../app/taxparametercatalog.h
+RESOURCES += ../app/taxparameters.qrc

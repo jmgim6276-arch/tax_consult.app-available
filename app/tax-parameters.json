@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "g2018": {
+      "title": "国发〔2018〕41号",
+      "url": "https://www.chinatax.gov.cn/chinatax/n810219/n810744/n3752930/n3752974/c3963375/content.html"
+    },
+    "g2022": {
+      "title": "国发〔2022〕8号",
+      "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5209849/content.html"
+    },
+    "g2023": {
+      "title": "国发〔2023〕13号",
+      "url": "https://shanghai.chinatax.gov.cn/zcfw/zcfgk/grsds/202309/t468511.html"
+    },
+    "sh2025": {
+      "title": "上海市人社局：本市调整2025年度社保缴费基数上下限（2025-09-18）",
+      "url": "https://rsj.sh.gov.cn/tgsgg_17341/20250918/t0035_1435637.html"
+    }
+  },
+  "versions": [
+    {
+      "id": "childEducation",
+      "label": "子女教育定额",
+      "value": 1000,
+      "unit": "元/月",
+      "conditions": "每名子女每月标准，适用于符合条件的学前及全日制学历教育；父母一方100%或双方各50%，年度内方式不得变更。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "2022-12-31",
+      "coveredThrough": "2022-12-31",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "childEducation",
+      "label": "子女教育定额",
+      "value": 2000,
+      "unit": "元/月",
+      "conditions": "每名子女每月标准，适用于符合条件的学前及全日制学历教育；父母一方100%或双方各50%，年度内方式不得变更。",
+      "region": "全国",
+      "effectiveFrom": "2023-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2023"
+    },
+    {
+      "id": "elderOnly",
+      "label": "赡养老人（独生子女）",
+      "value": 2000,
+      "unit": "元/月",
+      "conditions": "符合条件的独生子女赡养老人月定额，不因赡养多位老人而加倍。被赡养人须满足年龄及亲属条件。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "2022-12-31",
+      "coveredThrough": "2022-12-31",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "elderOnly",
+      "label": "赡养老人（独生子女）",
+      "value": 3000,
+      "unit": "元/月",
+      "conditions": "符合条件的独生子女赡养老人月定额，不因赡养多位老人而加倍。被赡养人须满足年龄及亲属条件。",
+      "region": "全国",
+      "effectiveFrom": "2023-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2023"
+    },
+    {
+      "id": "elderShared",
+      "label": "赡养老人（非独生子女个人上限）",
+      "value": 1000,
+      "unit": "元/月",
+      "conditions": "这是个人分摊上限，不是自动扣除额；需在兄弟姐妹间约定分摊，实际扣除以合法分摊额为准。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "2022-12-31",
+      "coveredThrough": "2022-12-31",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "elderShared",
+      "label": "赡养老人（非独生子女个人上限）",
+      "value": 1500,
+      "unit": "元/月",
+      "conditions": "这是个人分摊上限，不是自动扣除额；需在兄弟姐妹间约定分摊，实际扣除以合法分摊额为准。",
+      "region": "全国",
+      "effectiveFrom": "2023-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2023"
+    },
+    {
+      "id": "infant",
+      "label": "3岁以下婴幼儿照护",
+      "value": 1000,
+      "unit": "元/人/月",
+      "conditions": "每名未满3岁婴幼儿每月标准；父母一方100%或双方各50%，年度内方式不得变更，与子女教育的适用年龄区分。",
+      "region": "全国",
+      "effectiveFrom": "2022-01-01",
+      "effectiveTo": "2022-12-31",
+      "coveredThrough": "2022-12-31",
+      "checkedOn": "2026-09-22",
+      "source": "g2022"
+    },
+    {
+      "id": "infant",
+      "label": "3岁以下婴幼儿照护",
+      "value": 2000,
+      "unit": "元/人/月",
+      "conditions": "每名未满3岁婴幼儿每月标准；父母一方100%或双方各50%，年度内方式不得变更，与子女教育的适用年龄区分。",
+      "region": "全国",
+      "effectiveFrom": "2023-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2023"
+    },
+    {
+      "id": "degree",
+      "label": "学历继续教育",
+      "value": 400,
+      "unit": "元/月",
+      "conditions": "中国境内学历（学位）继续教育，在读期间扣除；同一学历最长48个月。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "certificate",
+      "label": "职业资格继续教育",
+      "value": 3600,
+      "unit": "元/年",
+      "conditions": "符合目录条件的技能人员或专业技术人员职业资格证书，在取得证书当年扣除；不得当作每月扣除额。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "mortgage",
+      "label": "首套住房贷款利息",
+      "value": 1000,
+      "unit": "元/月",
+      "conditions": "符合首套住房贷款条件且实际发生利息，最长240个月；夫妻分配按规定。同一年度不能同时享受住房租金扣除。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "rent1500",
+      "label": "住房租金：第一档",
+      "value": 1500,
+      "unit": "元/月",
+      "conditions": "直辖市、省会（首府）、计划单列及国务院确定的其他城市；本人和配偶在主要工作城市无自有住房，夫妻同城仅一方扣除；不得同年与房贷利息同时享受。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "rent1100",
+      "label": "住房租金：第二档",
+      "value": 1100,
+      "unit": "元/月",
+      "conditions": "除第一档城市外，市辖区户籍人口超过100万；核对工作城市及租房资格，不能用全市常住人口替代该口径。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "rent800",
+      "label": "住房租金：第三档",
+      "value": 800,
+      "unit": "元/月",
+      "conditions": "除第一档城市外，市辖区户籍人口不超过100万；核对工作城市及租房资格，不得同年与房贷利息同时享受。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "medicalFloor",
+      "label": "大病医疗个人负担起扣额",
+      "value": 15000,
+      "unit": "元/年",
+      "conditions": "扣除医保报销后医保目录范围内的个人自付累计超过该金额的部分，年度汇算时据实扣除；不是工资月度固定扣除。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "medicalCap",
+      "label": "大病医疗扣除限额",
+      "value": 80000,
+      "unit": "元/年",
+      "conditions": "年度汇算中符合条件的个人自付累计减去15000元后据实扣除，以上限为限；本人、配偶或未成年子女的扣除按规定分别核算，不是月度定额。",
+      "region": "全国",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": "",
+      "coveredThrough": "2026-09-22",
+      "checkedOn": "2026-09-22",
+      "source": "g2018"
+    },
+    {
+      "id": "socialMin",
+      "label": "社保缴费基数下限",
+      "value": 7460,
+      "unit": "元/月",
+      "conditions": "上海2025年度社保缴费基数下限；此处仅收录2025年7—12月核对片段，不能据此推断2026年的现行值或个人费率。",
+      "region": "上海",
+      "effectiveFrom": "2025-07-01",
+      "effectiveTo": "",
+      "coveredThrough": "2025-12-31",
+      "checkedOn": "2026-09-22",
+      "source": "sh2025"
+    },
+    {
+      "id": "socialMax",
+      "label": "社保缴费基数上限",
+      "value": 37302,
+      "unit": "元/月",
+      "conditions": "上海2025年度社保缴费基数上限；此处仅收录2025年7—12月核对片段，不能据此推断2026年的现行值或个人费率。",
+      "region": "上海",
+      "effectiveFrom": "2025-07-01",
+      "effectiveTo": "",
+      "coveredThrough": "2025-12-31",
+      "checkedOn": "2026-09-22",
+      "source": "sh2025"
+    }
+  ]
+}
