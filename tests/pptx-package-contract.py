@@ -60,7 +60,11 @@ def check(path, package_only=False):
         texts.extend(node.text or '' for node in tree.iter(A+'t'))
         table_count += len(list(tree.iter(A+'tbl')))
         for off in tree.iter(A+'off'):
-            assert int(off.get('x')) >= 0 and int(off.get('y')) >= 0, name
+            x, y = int(off.get('x')), int(off.get('y'))
+            # Original templates include intentional bleed decorations. This is
+            # a visual/layout concern, not an invalid OOXML package coordinate.
+            if not package_only:
+                assert x >= 0 and y >= 0, name
         for node in tree.iter(A+'graphicData'):
             assert node.get('uri') in ('http://schemas.openxmlformats.org/drawingml/2006/table',
                                       'http://schemas.openxmlformats.org/drawingml/2006/chart'), name
@@ -70,21 +74,21 @@ def check(path, package_only=False):
             categories = list(series.find(C+'cat').iter(C+'pt'))
             values = list(series.find(C+'val').iter(C+'pt'))
             assert len(categories) == len(values) > 0, name
-    source = Visible()
-    source.feed(path.with_suffix('.html').read_text(encoding='utf-8'))
-    corpus = re.sub(r'\s+', '', ''.join(texts))
-    missing = []
-    for part in source.parts:
-        value = re.sub(r'\s+', '', part)
-        # Page titles may repeat, but no HTML value or conclusion may disappear.
-        if value and value not in corpus: missing.append(value[:80])
     if not package_only:
+        source = Visible()
+        source.feed(path.with_suffix('.html').read_text(encoding='utf-8'))
+        corpus = re.sub(r'\s+', '', ''.join(texts))
+        missing = []
+        for part in source.parts:
+            value = re.sub(r'\s+', '', part)
+            # Page titles may repeat, but no HTML value or conclusion may disappear.
+            if value and value not in corpus: missing.append(value[:80])
         assert not missing, ('HTML content omitted from PPTX', missing)
         assert len(charts) == source.charts, (len(charts), source.charts)
     assert table_count > 0
     assert not path.with_suffix('.pdf').exists(), 'PDF output is no longer requested'
     scope = 'package structure only; HTML/PPTX parity NOT checked' if package_only else 'HTML text covered'
-    print('PASS:', path.name, len(slides), 'slides,', table_count, 'editable tables,', len(charts), 'editable charts;', scope)
+    print('PASS:', path.name, len(slides), 'slide XML parts,', table_count, 'editable tables,', len(charts), 'editable charts;', scope)
 
 paths = list(pathlib.Path(sys.argv[1]).rglob('*.pptx'))
 assert paths, 'No PPTX output'
