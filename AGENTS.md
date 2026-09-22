@@ -2,6 +2,7 @@
 
 ## Read first
 
+- Read `docs/current-version.md` before choosing a worktree/base, building a delivery, opening a PR, resuming work or rolling back; compare its checkpoint with Git and the actual package manifest.
 - Read `CONTEXT.md` when a task changes financial-statement terms, tax-risk rules, thresholds, or report wording.
 - Read `docs/codebase-overview.md` before moving files, changing dependencies, or separating modules.
 - Read `docs/original-report-restoration-plan.md` before changing report appearance, themes, or output formats; use `docs/report-parity.md` to select the applicable evidence and tests.
@@ -17,7 +18,7 @@
 5. Preserve Chinese source text and existing source-file byte encoding. Keep formatting changes limited to touched logic.
 6. Before the next independent feature, commit each completed, verified change separately, push it, and create or update its corresponding PR. This includes documentation and rule changes; the user's standing authorization covers these commits, pushes and PR submissions.
 7. Before reporting completion, verify the remote PR head matches the delivered commit and report the PR URL, commit SHA and actual check status. If submission fails, report the blocker; a local commit or source archive alone is not a submitted PR.
-8. Preserve these stage commits as rollback points. Read `docs/agents/issue-tracker.md` before starting or closing a stage for repository routing, PR scope, recovery and submission checks. Current versions are internal development only; customer distribution requires an explicit change of scope.
+8. Mark every new commit with a checkpoint tag, base/runtime/rollback references and a next-step hint, including documentation-only commits. Follow `docs/agents/issue-tracker.md` before starting or closing a stage; update `docs/current-version.md` and verify the remote tag and PR head before handoff. Current versions are internal development only; customer distribution requires an explicit change of scope.
 
 ## Verification
 

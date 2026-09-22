@@ -1,14 +1,16 @@
 # Qt 桌面应用
 
+选择开发基线或打开验收程序前，先读[当前版本与下次续做](../docs/current-version.md)。该入口记录完整业务包、源码／清单哈希和回退点；下方普通构建命令不自动提供完整资料与 PPT 环境。
+
 此目录提供 Qt Widgets 主窗口、文件分析工作区、智能算税工作区和业务适配层。默认构建包含可独立运行的智能算税，文件分析返回明确不可用状态；启用 `business_engine` 后接入真实文件解析、风险规则和报告生成代码。不生成模拟报告。
 
 另有“财税文库”和“合同下载”资料模块。`LibraryCatalog` 读取 EXE 同目录 `library/index.json`，`LibraryWorkspace` 管理分类、搜索、打开与另存；可用 `SYY_LIBRARY_PATH` 指定资料目录。当前迁入 1,506 项合同／模板资料，149 篇文库保留目录和加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。HTML 在内置阅读器显示，PDF 通过本机文件关联打开，实际验证见[批量复核记录](../docs/article-batch-audit-20260910.md)。算税详情通过具体文件和分类链接访问相关资料；[迁移说明](../docs/original-library-migration-20260909.md)列明来源、格式约定与复现命令。
 
-智能算税现有 52 个场景，包含一层股权设计、手工余额注销清账、工资批量／多人、采购／减资表格及已接入场景的原版说明。两个构建通过 `smarttaxreports.pri` 引用离线 HTML 和共用 Excel 读取模块；运行计算不需要原 ZIP、Python 或 LibXL，导入 XLS/XLSX 需要 `excel-parser.exe`。业务版构建自动部署 worker，UI 壳构建需另行放置 worker 及许可材料或设置 `SYY_EXCEL_PARSER_PATH`，见[构建说明](../docs/build-windows.md#构建-ui-壳)。当前范围见[细节补全记录](../docs/smart-tax-restoration-20260908.md)。
+智能算税包含一层股权设计、注销清账及余额导入、工资批量／多人／逐月、采购／减资表格及已接入场景的原版说明。场景数量和迁移验收统一见[9 月 22 日记录](../docs/smart-tax-internal-validation-20260922.md)。两个构建通过 `smarttaxreports.pri` 引用离线 HTML 和共用 Excel 读取模块；运行计算不需要原 ZIP、Python 或 LibXL，导入 XLS/XLSX 需要 `excel-parser.exe`。业务版构建自动部署 worker，UI 壳构建需另行放置 worker 及许可材料或设置 `SYY_EXCEL_PARSER_PATH`，见[构建说明](../docs/build-windows.md#构建-ui-壳)。
 
 ## 模块与线程边界
 
-智能算税首页使用与软件一致的白／灰／蓝配色，24 个业务分类覆盖全部 52 个场景；支持搜索、键盘选卡及返回当前分类。详情使用一行横向场景页签，按业务逐项配置字段分组、表格和结果宽度；返回后重进同一项目保留输入与结果。界面、验证和最新交付见[逐场景适配记录](../docs/smart-tax-adaptive-ui-20260909.md)。
+智能算税首页使用与软件一致的白／灰／蓝配色；支持按业务分类浏览、搜索、键盘选卡及返回当前分类。详情使用一行横向场景页签，按业务逐项配置字段分组、表格和结果宽度；返回后重进同一项目保留输入与结果。[逐场景适配记录](../docs/smart-tax-adaptive-ui-20260909.md)保留当时界面验证，当前交付见[版本入口](../docs/current-version.md)。
 
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
 
@@ -33,7 +35,7 @@
 
 ## 构建
 
-“智能算税”使用 `SmartTaxWorkspace` 和 `SmartTaxEngine`，通过 `AnalysisModuleDefinition::SmartTax` 注册。计算和表格读取均使用后台线程；输入或场景变化会使旧结果失效。当前 52 场景支持元／万元、日期、行表、HTML 与 CSV 输出，完整清单和边界见[细节补全记录](../docs/smart-tax-restoration-20260908.md)。原先通过用户验收的是 28 场景交付版本，本次新版仍待用户验收；不将完整账号产品或缺失逐月算法算作已恢复。
+“智能算税”使用 `SmartTaxWorkspace` 和 `SmartTaxEngine`，通过 `AnalysisModuleDefinition::SmartTax` 注册。计算和表格读取均使用后台线程；输入或场景变化会使旧结果失效。场景支持元／万元、日期、行表、HTML 与 CSV 输出，当前完整清单和验证边界见[迁移验收记录](../docs/smart-tax-internal-validation-20260922.md)。本机内部验证与客户业务核准、完整账号产品验收分别记录。
 
 计算与界面回归：`tests/run-smart-tax-test.ps1 -QtRoot <Qt kit> -MingwRoot <MinGW kit>`。常规测试使用仓库内固定的合成基准，不依赖私人 ZIP 或 Python；重新生成原版基准才需要开发用 Python 和原归档。
 
@@ -60,6 +62,6 @@
 
 ## 安装与自动更新
 
-现役验证版的固定桌面入口为 `Launcher.exe`。`UpdateClient` 在后台查询/准备更新，Qt 主程序持有运行锁，退出后由启动器在下次打开时切换完整版本目录；直接打开主程序也受运行锁保护。启动自检覆盖 Qt/PPT，失败保留旧版。
+2026-09-14 自动更新演练版的固定桌面入口为 `Launcher.exe`；当前内部业务包入口另见[版本记录](../docs/current-version.md)。`UpdateClient` 在后台查询/准备更新，Qt 主程序持有运行锁，退出后由启动器在下次打开时切换完整版本目录；直接打开主程序也受运行锁保护。启动自检覆盖 Qt/PPT，失败保留旧版。
 
 验证包已经包含 Python/PPT、模板及完整本地资料库。当前源为包内本机签名源，用户已确认第二版更新成功；该安装中的 0.2.1.914 没有账号限制。独立 0.3.1.918 账号版通过“我的”完成后台已开通手机号的注册和登录，并保留五模块鉴权、设备管理和 DPAPI，见[手机号账号说明](../docs/phone-account-20260918.md)及 [C 阶段记录](../docs/desktop-account-phase-c-20260914.md)。正式 HTTPS 服务、账号版客户分发和启动器自身升级尚未交付。原安装入口见[A 阶段记录](../docs/auto-update-phase-a-20260914.md)，构建与发布命令见[更新器说明](../updater/README.md)。

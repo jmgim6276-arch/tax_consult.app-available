@@ -1,5 +1,7 @@
 # 内部开发快照 · 2026-09-18
 
+这是 2026-09-18 的历史快照，不是当前版本入口。继续开发、启动完整业务包或回退前，请先读[当前版本与下次续做](current-version.md)。下文 PR 与验收状态均保留当时口径。
+
 关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10) 与 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)。用户明确：当前所有版本均不发给客户；需要通过提交及 PR 保留开发进度，后续继续其他版本。
 
 ## 快照范围

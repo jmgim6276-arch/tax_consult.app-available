@@ -1,5 +1,7 @@
 # Windows 构建与验证
 
+选源码或构建验收包前先核对[当前版本入口](current-version.md)。完整包按源码 SHA、清单 SHA256、资源基线和编译参数识别；普通构建输出不等于该包。复现已验版本时沿用其清单记录的参数（包括额外编译选项），并携带资料库、workers、原版 PPT 模板及运行环境，重新运行包级验收。
+
 ## 结论
 
 仓库能生成默认 UI 壳、包含真实解析/分析/报告链的业务版，以及独立的账号业务验证版。普通 UI 壳和业务构建没有账号限制，不可作为受后台约束的客户版本；账号版使用 `scripts/build-account-client.ps1`，构建参数与实测范围见 [C 阶段](desktop-account-phase-c-20260914.md)。这些 release 目录本身不是客户安装器；2026-09-14 的专用[自动更新验证安装包](auto-update-phase-a-20260914.md)已实现并获用户更新验收；业务版仍需补齐脱敏样本门槛、同输入报告等价验收、第三方许可审查、代码签名安装器和干净 Windows 验收。
@@ -16,7 +18,7 @@
     -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
 ```
 
-输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。文件分析请求会明确返回不可用；智能算税的 52 个场景可独立计算和生成报告，不需要私人源码压缩包。智能算税的 XLS/XLSX 行表导入会调用真实 Calamine worker，CSV 导入不需要它。当前 UI 壳构建脚本只部署 Qt；需要 Excel 导入时另将已构建的 `excel-parser.exe` 及许可材料放在 EXE 旁，或用 `SYY_EXCEL_PARSER_PATH` 指向 worker。下面的业务版构建会自动部署该 worker。智能算税阶段验收见[细节补全记录](smart-tax-restoration-20260908.md#本地交付与续做)，文库阶段验证见[正文复核记录](article-batch-audit-20260910.md)，当前交付入口见[A 阶段记录](auto-update-phase-a-20260914.md)。
+输出：`build/ui-shell/deploy/release/caishui-ui-shell.exe`。文件分析请求会明确返回不可用；智能算税可独立计算和生成报告，不需要私人源码压缩包。智能算税的 XLS/XLSX 行表导入会调用真实 Calamine worker，CSV 导入不需要它。当前 UI 壳构建脚本只部署 Qt；需要 Excel 导入时另将已构建的 `excel-parser.exe` 及许可材料放在 EXE 旁，或用 `SYY_EXCEL_PARSER_PATH` 指向 worker。下面的业务版构建会自动部署该 worker。智能算税当前范围见[迁移验收记录](smart-tax-internal-validation-20260922.md)，文库阶段验证见[正文复核记录](article-batch-audit-20260910.md)，完整交付入口见[版本记录](current-version.md)。两个构建都需显式传入 `-LibraryPath <资料目录>` 才会部署本地资料；原版 PPT 环境另行打包。
 
 ## 构建财务业务版
 
