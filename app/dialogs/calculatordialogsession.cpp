@@ -34,6 +34,8 @@ struct CalculatorDialogSession::Page
     QPlainTextEdit* output;
     QString html;
     QStringList text;
+    QStringList context, requestContext;
+    std::function<QString()> preflight;
     int line=0,character=0;
     void ShowAll() {
         timer->stop();QTextDocument document;document.setHtml(html);
@@ -108,9 +110,12 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
     // QLineEdit owns Return-to-calculate. A dialog auto-default Close button must not also run.
     if(auto root=qobject_cast<QWidget*>(parent))for(auto button:root->findChildren<QPushButton*>()){button->setAutoDefault(false);button->setDefault(false);}
     auto authorizationTimer=new QTimer(this);authorizationTimer->setInterval(100);
-    connect(authorizationTimer,&QTimer::timeout,this,[this](){if(m_authorization && !m_authorization->Allows("smart-tax"))for(auto page:m_pages){
+    connect(authorizationTimer,&QTimer::timeout,this,[this](){if(m_authorization && !m_authorization->Allows("smart-tax")){
+      for(auto page:m_pages){
         Invalidate(page);for(auto field:page->fields)if(auto edit=qobject_cast<QLineEdit*>(field))edit->clear();
         page->status->setText(QStringLiteral("当前账号无算税权限，请重新登录。"));
+      }
+      emit AccessDenied();
     }});authorizationTimer->start();
 }
 CalculatorDialogSession::~CalculatorDialogSession(){for(auto page:m_pages){delete page->help;delete page->timer;delete page->controller;delete page;}}
@@ -140,16 +145,19 @@ bool CalculatorDialogSession::SaveResult(const QString& id,const QString& path,Q
 void CalculatorDialogSession::Calculate(Page* page){
     if(page->controller->IsBusy())return;
     Invalidate(page);SmartTaxRequest request;request.scenarioId=page->scenario.id;request.values=Values(request.scenarioId);
+    if(page->preflight){const QString error=page->preflight();if(!error.isEmpty()){page->status->setText(error);return;}}
     // Unlike legacy implicit zero conversion, every visible numeric field must be explicit.
     if(request.values.size()!=page->scenario.fields.size()){page->status->setText(QStringLiteral("请完整填写数值；没有金额请明确填 0。"));return;}
     const auto primary=page->scenario.fields.first();
     if((primary.id=="gross" || primary.id=="net") && request.values[primary.id]<=0){page->status->setText(QStringLiteral("请填写大于 0 的收入或到手金额。"));return;}
+    page->requestContext=page->context;
     if(page->controller->Start(request))page->status->setText(QStringLiteral("正在测算…"));
     else page->status->setText(QStringLiteral("当前账号无算税权限。"));
 }
 void CalculatorDialogSession::Show(Page* page,const SmartTaxResult& result){
     if(!result.ok){page->status->setText(result.error);return;}
     QString body="<h1>"+result.title.toHtmlEscaped()+"</h1><p>"+result.basis.toHtmlEscaped()+"</p>";
+    for(const QString& line:page->requestContext)body+="<p>"+line.toHtmlEscaped()+"</p>";
     for(const auto& row:result.rows)body+="<p>"+row.label.toHtmlEscaped()+"："+QString::number(row.value,'f',2)+(row.percent?"%":QStringLiteral(" 元"))+"</p>";
     body+=result.detailHtml;
     for(const auto& note:result.notes)body+="<p>"+note.toHtmlEscaped()+"</p>";
@@ -160,4 +168,16 @@ void CalculatorDialogSession::Show(Page* page,const SmartTaxResult& result){
     QTextDocument plain;plain.setHtml(body);page->text.clear();
     for(const auto& line:plain.toPlainText().split('\n'))page->text<<("<p>"+line.toHtmlEscaped()+"</p>");
     page->line=page->character=0;page->timer->start();page->save->setEnabled(true);page->status->setText(QStringLiteral("计算完成；可显示全文或另存结果。"));emit CalculationShown(page->scenario.id);
+}
+
+void CalculatorDialogSession::SetPreflight(const QString& id, const std::function<QString()>& check)
+{
+    for(auto page:m_pages)if(page->scenario.id==id)page->preflight=check;
+}
+
+void CalculatorDialogSession::SetContext(const QString& id, const QStringList& context)
+{
+    for(auto page:m_pages)if(page->scenario.id==id && page->context!=context){
+        Invalidate(page);page->context=context;page->requestContext.clear();
+    }
 }

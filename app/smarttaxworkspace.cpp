@@ -419,6 +419,10 @@ void SmartTaxWorkspace::OpenCategory(int index)
             if(found) break;
         }
     }
+    if (target == "equity-income" || target == "dividend") {
+        if (!m_authorization || m_authorization->Allows("smart-tax")) emit CalculatorDialogRequested(target);
+        return;
+    }
     OpenScenario(target);
 }
 

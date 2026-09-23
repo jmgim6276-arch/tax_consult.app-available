@@ -10,6 +10,8 @@
 
 ## 模块与线程边界
 
+“股权分红转让算税”卡片打开独立 `QGQDlg`，复用 CalculatorDialogSession、CalculatorController 与 StepPlainText。本次转让价格减对应实缴成本传入原溢价所得模型；比例、双方与关联关系仅作复核记录，见[迁移记录](../docs/equity-income-dialog-20260923.md)。
+
 智能算税首页使用与软件一致的白／灰／蓝配色；支持按业务分类浏览、搜索、键盘选卡及返回当前分类。详情使用一行横向场景页签，按业务逐项配置字段分组、表格和结果宽度；返回后重进同一项目保留输入与结果。[逐场景适配记录](../docs/smart-tax-adaptive-ui-20260909.md)保留当时界面验证，当前交付见[版本入口](../docs/current-version.md)。
 
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
@@ -25,7 +27,7 @@
 
 `BusinessAnalysisAdapter` 是文件分析模块的边界。`LegacyBusinessAnalysisAdapter` 通过 `BusinessWorkbookReader` 分派财务输入：XLS/XLSX 调用独立 Calamine worker，文本型 PDF 调用独立 PDFium worker；两者恢复为同一种 `FinancialWorkbook`。进销项模块通过 `InvoiceImportController` 读取一份进项和一份销项 XLS/XLSX，再由 `InvoiceReportRenderer` 生成独立报告。扫描件 PDF、缺失文件及不支持的扩展名会显式失败。
 
-财务模块首次点击“生成报告”运行原规则并进入 `AnalysisResultWidget` 简报页；`AnalysisSummary` 与导出共享缓存结果。页面下方选择财务／税务、HTML／PPTX，只显示当前选项对应的主题。两类 HTML 各有活泼、暗黑、正式、复古、简洁、随机六种选择，偏好分别跨启动保存。分析后切换主题不使简报失效；导出时冻结当前选项并锁定控件。
+财务模块首次点击“生成报告”运行原规则并自动生成财务 HTML，在原工作区展开预览；显式“全屏查看”进入 `AnalysisResultWidget` 简报页，`AnalysisSummary` 与导出共享缓存结果。完整页下方选择财务／税务、HTML／PPTX，只显示当前选项对应的主题。两类 HTML 各有活泼、暗黑、正式、复古、简洁、随机六种选择，偏好分别跨启动保存。分析后切换主题不使简报失效；导出时冻结当前选项并锁定控件。
 
 启用原版 PPT 复用并选择 PPTX 格式后，显示所选报告对应的“财务 PPTX 模板”或“税务 PPTX 模板”，各有商业、暗黑、红色、绿色、白色五套原模板及“彩色（混合）”，共六项。首次从程序配置读取默认值，之后分别记住界面选择，并随本次请求冻结；财务与税务可以选择不同模板。“彩色（混合）”按不同页面循环使用上述五套原配色，完整保留每页对应的原模板样式与图表；该模式复用五套模板，无需独立彩色模板文件。
 
