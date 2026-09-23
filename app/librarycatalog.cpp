@@ -80,9 +80,13 @@ QStringList LibraryCatalog::RelatedCategories(const QString& scenario) const
 
 QString LibraryCatalog::FilePath(const QString& relative) const
 {
+    return FilePath(relative, QFileInfo(m_directory).canonicalFilePath());
+}
+
+QString LibraryCatalog::FilePath(const QString& relative, const QString& root) const
+{
     if (relative.isEmpty() || QDir::isAbsolutePath(relative) || relative.contains(':') ||
         relative.contains('\\') || relative.split('/').contains("..")) return QString();
-    const QString root = QFileInfo(m_directory).canonicalFilePath();
     const QFileInfo file(QDir(m_directory).filePath(relative));
     const QString canonical = file.canonicalFilePath();
     if (root.isEmpty() || !file.isFile() || !canonical.startsWith(root + '/', Qt::CaseInsensitive)) return QString();
@@ -91,8 +95,24 @@ QString LibraryCatalog::FilePath(const QString& relative) const
 
 bool LibraryCatalog::IsAvailable(const LibraryEntry& entry) const
 {
+    return IsAvailable(entry, QFileInfo(m_directory).canonicalFilePath());
+}
+
+bool LibraryCatalog::IsAvailable(const LibraryEntry& entry, const QString& root) const
+{
     static const QSet<QString> extensions = {"docx", "doc", "xlsx", "xls", "pptx", "ppt", "wps", "pdf", "zip", "html"};
-    return entry.status == "ready" && extensions.contains(QFileInfo(entry.path).suffix().toLower()) && !FilePath(entry.path).isEmpty();
+    return entry.status == "ready" && extensions.contains(QFileInfo(entry.path).suffix().toLower()) && !FilePath(entry.path, root).isEmpty();
+}
+
+QSet<QString> LibraryCatalog::AvailableIds(const QList<LibraryEntry>& entries) const
+{
+    QSet<QString> result;
+    if (entries.isEmpty()) return result;
+    // Resolve the same directory once per list refresh, never cache file availability.
+    const QString root = QFileInfo(m_directory).canonicalFilePath();
+    for (const LibraryEntry& entry : entries)
+        if (IsAvailable(entry, root)) result.insert(entry.id);
+    return result;
 }
 
 bool LibraryCatalog::SaveCopy(const QString& source, const QString& destination, QString* error)

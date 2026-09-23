@@ -35,6 +35,8 @@ class LibraryTest : public QObject
 private slots:
     void fullMigrationIntegrity();
     void safePathsAndCopy();
+    void availabilityRefreshesAfterFileChanges();
+    void deferredListingLoadsOnFirstShow();
     void missingAndInvalidCatalog();
     void loadErrorSurvivesFiltering_data();
     void loadErrorSurvivesFiltering();
@@ -100,6 +102,49 @@ void LibraryTest::safePathsAndCopy()
     QFile original(source), copy(destination); QVERIFY(original.open(QIODevice::ReadOnly)); QVERIFY(copy.open(QIODevice::ReadOnly));
     QCOMPARE(copy.readAll(), original.readAll());
     LibraryEntry unsafe = item; unsafe.path = "tool.exe"; QVERIFY(!catalog.IsAvailable(unsafe));
+}
+
+void LibraryTest::availabilityRefreshesAfterFileChanges()
+{
+    QTemporaryDir directory; QVERIFY(directory.isValid());
+    LibraryCatalog catalog(directory.path());
+    const QString path = QDir(directory.path()).filePath("sample.pdf");
+    QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("synthetic fixture"); file.close();
+    LibraryEntry valid; valid.id = "valid"; valid.path = "sample.pdf"; valid.status = "ready";
+    LibraryEntry missing = valid; missing.id = "missing"; missing.path = "absent.pdf";
+    LibraryEntry escape = valid; escape.id = "escape"; escape.path = "../outside.pdf";
+    LibraryEntry pending = valid; pending.id = "pending"; pending.status = "legacy-archive";
+    const QList<LibraryEntry> entries = {valid, missing, escape, pending};
+    for (const LibraryEntry& entry : entries)
+        QCOMPARE(catalog.AvailableIds(entries).contains(entry.id), catalog.IsAvailable(entry));
+    QCOMPARE(catalog.AvailableIds(entries), QSet<QString>() << "valid");
+    QVERIFY(QFile::remove(path));
+    QVERIFY(catalog.AvailableIds(entries).isEmpty()); QVERIFY(!catalog.IsAvailable(valid));
+    QVERIFY(file.open(QIODevice::WriteOnly)); file.write("replacement fixture"); file.close();
+    QVERIFY(catalog.AvailableIds(entries).contains("valid"));
+}
+
+void LibraryTest::deferredListingLoadsOnFirstShow()
+{
+    LibraryWorkspace contracts("contracts", nullptr, true);
+    QCOMPARE(contracts.VisibleEntryCount(), 0);
+    contracts.show();
+    QCOMPARE(contracts.VisibleEntryCount(), 1506);
+    contracts.ShowCategory(QStringLiteral("原版合同与报表模板"));
+    QCOMPARE(contracts.VisibleEntryCount(), 64);
+    contracts.hide(); contracts.show();
+    QCOMPARE(contracts.VisibleEntryCount(), 64);
+
+    LibraryWorkspace articles("articles", nullptr, true);
+    QCOMPARE(articles.VisibleEntryCount(), 0);
+    articles.show();
+    QCOMPARE(articles.VisibleEntryCount(), 149);
+
+    LibraryWorkspace related("contracts", nullptr, true);
+    related.ShowCategory(QStringLiteral("原版合同与报表模板"));
+    QCOMPARE(related.VisibleEntryCount(), 64);
+    related.show();
+    QCOMPARE(related.VisibleEntryCount(), 64);
 }
 
 void LibraryTest::missingAndInvalidCatalog()

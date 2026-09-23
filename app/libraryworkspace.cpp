@@ -16,6 +16,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QShowEvent>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStandardPaths>
@@ -55,16 +56,16 @@ protected:
 };
 }
 
-LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent)
-    : QWidget(parent), m_collection(collection)
+LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, bool deferListing)
+    : QWidget(parent), m_collection(collection), m_listingPending(deferListing)
 {
     setObjectName("libraryWorkspace");
     QVBoxLayout* root = new QVBoxLayout(this); root->setContentsMargins(32, 28, 32, 24); root->setSpacing(16);
     const bool articles = collection == "articles";
     m_catalog.Load(&m_loadError);
     bool hasReadableArticle = false;
-    for (const LibraryEntry& entry : m_catalog.Entries())
-        if (entry.collection == "articles" && m_catalog.IsAvailable(entry)) hasReadableArticle = true;
+    if (articles) for (const LibraryEntry& entry : m_catalog.Entries())
+        if (entry.collection == "articles" && m_catalog.IsAvailable(entry)) { hasReadableArticle = true; break; }
     root->addWidget(Text(articles ? QStringLiteral("财税文库") : QStringLiteral("合同下载"), "pageTitle", this));
     root->addWidget(Text(articles ? (!m_loadError.isEmpty() ? QStringLiteral("按原版分类查找财税文章。") :
                         hasReadableArticle ? QStringLiteral("按原版分类查找财税文章，选择已接入条目阅读正文。") :
@@ -161,6 +162,7 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent)
     split->addWidget(m_categories); split->addWidget(m_pages); split->setSizes(QList<int>() << 215 << 760);
     split->setStretchFactor(0, 0); split->setStretchFactor(1, 1); root->addWidget(split, 1);
 
+    m_categories->setCurrentItem(allItem);
     connect(m_search, &QLineEdit::textChanged, this, &LibraryWorkspace::Filter);
     connect(m_categories, &QTreeWidget::currentItemChanged, this, &LibraryWorkspace::Filter);
     connect(m_files, &QTreeWidget::currentItemChanged, this, &LibraryWorkspace::SelectEntry);
@@ -180,27 +182,40 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent)
     connect(m_reader, &QTextBrowser::anchorClicked, this, [this](const QUrl& url) {
         if (url.isRelative() && url.path().isEmpty()) m_reader->scrollToAnchor(url.fragment());
     });
-    m_categories->setCurrentItem(allItem); Filter();
+    if (!m_listingPending) Filter();
+}
+
+void LibraryWorkspace::showEvent(QShowEvent* event)
+{
+    // Hidden sidebar pages need their full list only when the user opens them.
+    if (m_listingPending) Filter();
+    QWidget::showEvent(event);
 }
 
 void LibraryWorkspace::Filter()
 {
+    m_listingPending = false;
     m_pages->setCurrentIndex(0); m_files->clear();
     QTreeWidgetItem* node = m_categories->currentItem();
     const QString mode = node ? node->data(0, Qt::UserRole).toString() : "all";
     const QString selected = node ? node->data(0, Qt::UserRole + 1).toString() : QString();
     const QString query = m_search->text().trimmed();
     int ready = 0;
+    QList<LibraryEntry> matches;
     for (const LibraryEntry& entry : m_catalog.Entries()) {
         if (entry.collection != m_collection || (mode == "category" && entry.category != selected) ||
             (mode == "group" && entry.group != selected)) continue;
         if (!query.isEmpty() && !(entry.title + " " + entry.category).contains(query, Qt::CaseInsensitive)) continue;
+        matches.append(entry);
+    }
+    const QSet<QString> available = m_catalog.AvailableIds(matches);
+    for (const LibraryEntry& entry : matches) {
         QTreeWidgetItem* row = new QTreeWidgetItem(m_files, QStringList() << entry.title <<
-            (m_collection == "articles" ? (m_catalog.IsAvailable(entry) ? QStringLiteral("可阅读") : QStringLiteral("待接入")) : entry.format));
+            (m_collection == "articles" ? (available.contains(entry.id) ? QStringLiteral("可阅读") : QStringLiteral("待接入")) : entry.format));
         row->setData(0, Qt::UserRole, entry.id); row->setToolTip(0, entry.title + "\n" + CategoryLabel(entry.category));
         row->setSizeHint(0, QSize(0, 38));
         row->setIcon(0, style()->standardIcon(entry.format == "ZIP" ? QStyle::SP_DirIcon : QStyle::SP_FileIcon));
-        if (m_catalog.IsAvailable(entry)) ++ready;
+        if (available.contains(entry.id)) ++ready;
     }
     const int count = m_files->topLevelItemCount();
     if (!m_loadError.isEmpty()) m_count->setText(m_loadError);

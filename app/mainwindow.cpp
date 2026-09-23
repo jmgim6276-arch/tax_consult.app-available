@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "startupappearance.h"
 
 #include "analysisworkspace.h"
 #include "modulecatalog.h"
@@ -84,6 +85,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
 {
     setObjectName("mainWindow");
     setWindowTitle(QStringLiteral("财税分析工具"));
+    setWindowIcon(StartupAppearance::WindowIcon());
     setMinimumSize(1120, 720);
     resize(1360, 860);
 
@@ -162,7 +164,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         return;
 
     if (definition.workflow == AnalysisModuleDefinition::ResourceLibrary) {
-        LibraryWorkspace* library = new LibraryWorkspace(definition.id == "tax-library" ? "articles" : "contracts", m_workspaceStack);
+        LibraryWorkspace* library = new LibraryWorkspace(definition.id == "tax-library" ? "articles" : "contracts", m_workspaceStack, true);
         library->SetAuthorization(m_authorization);
         m_workspacePages.insert(definition.id, library);
         m_workspaceStack->addWidget(library);

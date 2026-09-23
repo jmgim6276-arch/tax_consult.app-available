@@ -3,6 +3,7 @@
 #include "mainwindow.h"
 #include "updateclient.h"
 #include "caishui-version.h"
+#include "startupappearance.h"
 #ifdef CAISHUI_ACCOUNT_CLIENT
 #include "accountclient.h"
 #include "account-endpoint.h"
@@ -12,11 +13,15 @@
 #endif
 
 #include <QApplication>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFont>
 #include <QMetaType>
 #include <QMessageBox>
+#include <QScreen>
+#include <QSplashScreen>
 #include <QStringList>
+#include <QTimer>
 
 int main(int argc, char* argv[])
 {
@@ -30,6 +35,7 @@ int main(int argc, char* argv[])
     application.setOrganizationName(QStringLiteral("Caishui Analysis"));
     application.setStyle("Fusion");
     application.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));
+    application.setWindowIcon(StartupAppearance::WindowIcon());
 
     QFile styleFile(":/styles/styles.qss");
     if (styleFile.open(QIODevice::ReadOnly | QIODevice::Text))
@@ -49,7 +55,23 @@ int main(int argc, char* argv[])
         return RunInstallVerification(application.arguments());
 #endif
 
+    const QScreen* screen = application.primaryScreen();
+    QSplashScreen splash(StartupAppearance::SplashPixmap(screen ? screen->devicePixelRatio() : 1));
+    splash.setObjectName("startupSplash");
+    splash.setWindowTitle(QStringLiteral("财税分析工具 · 正在启动"));
+    splash.setAccessibleName(QStringLiteral("财税分析工具启动进度"));
+    splash.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));
+    QElapsedTimer startupTime;
+    startupTime.start();
+    splash.show();
+    auto showStartupMessage = [&application, &splash](const QString& message) {
+        splash.showMessage(message, Qt::AlignBottom | Qt::AlignHCenter, Qt::white);
+        application.processEvents();
+    };
+    showStartupMessage(QStringLiteral("正在加载分析引擎…"));
+
 #ifdef CAISHUI_ACCOUNT_CLIENT
+    showStartupMessage(QStringLiteral("正在准备账号服务…"));
     WorkAuthorization authorization;
     const QUrl accountOrigin(QString::fromLatin1(CAISHUI_ACCOUNT_ORIGIN));
 #ifdef CAISHUI_ACCOUNT_LOCAL_REHEARSAL
@@ -59,11 +81,14 @@ int main(int argc, char* argv[])
 #endif
     AccountClient accountClient(accountOrigin, AccountClient::StateDirectory(accountOrigin), allowLoopback, &authorization);
     if (!accountClient.Start()) {
+        splash.hide();
         QMessageBox::information(nullptr, QStringLiteral("账号服务"), accountClient.Message()); return 28;
     }
+    showStartupMessage(QStringLiteral("正在加载工作区与资料目录…"));
     MainWindow window(nullptr, &authorization);
     window.SetAccountClient(&accountClient);
 #else
+    showStartupMessage(QStringLiteral("正在加载工作区与资料目录…"));
     MainWindow window;
 #endif
     UpdateClient updateClient(&window);
@@ -72,7 +97,12 @@ int main(int argc, char* argv[])
         CreateBusinessAnalysisAdapter());
     if (application.arguments().contains("--demo-ready-state"))
         window.ShowPreviewReadyState();
-    window.show();
+    showStartupMessage(QStringLiteral("准备就绪，正在打开工作区…"));
+    // Include initialization in the minimum display time, then finish once the window is exposed.
+    QTimer::singleShot(qMax(0, 1500 - int(startupTime.elapsed())), &window, [&window, &splash] {
+        window.show();
+        splash.finish(&window);
+    });
 
     return application.exec();
 }

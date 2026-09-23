@@ -407,6 +407,12 @@ components:
 - **Sidebar:** 固定 248px，顶部为功能性名称和一句用途说明，底部保留专业复核提示；启用账号客户端的构建在其下提供“我的”次级按钮。
 - **Account selection:** 账号页显示时清除业务模块选中，并将账号按钮设为浅蓝选中态；进入已获准模块时取消账号按钮选中。未授权模块或当前授权失效返回账号页，导航与当前页面保持一致。
 
+### Startup Appearance
+
+按用户指定，启动画面为 480×300 逻辑像素的纯操作蓝色块，白色 Microsoft YaHei UI 文字依次呈现“财税分析工具”“风险分析与智能算税”和底部当前加载阶段。标题使用 28pt 粗体、副标题 13pt、状态 10pt；按设备像素比绘制，100% 与 200% 保持相同逻辑布局。最短显示目标为 1.5 秒，初始化计入该时间，并为主窗口曝光留出余量；整体体验目标为 1.5–2 秒，硬件负载或初始化较慢时可延长，不能提前关闭到空窗，也不能宣称严格两秒内关闭。
+
+运行时窗口图标复用现有 FontAwesome 4 柱状图字形（f080），白图形置于蓝色圆底，提供 32px 和 64px 像素图；字体加载失败时使用“财税”文字。该图标仅识别程序，不建立新 Logo。第 2/2 轮视觉复核为 `ship`，范围仅为启动画面、原生标题栏和大小 HICON；不包含 Explorer 中 EXE 资源图标的验收。另行无截图功能测量已通过：本机两种缩放的启动画面 Hide 为 1813ms／1666ms；该结果不代表所有硬件的时长保证，主窗口 Show 与启动画面 Hide 仍须分别记录。证据与边界见[表面约定](.impeccable/surfaces/app-startupappearance-h.md)。
+
 ### Account and Devices
 
 - **Forms:** 侧栏入口与页面标题均为“我的”。原生 `QTabWidget` 分为“登录 / 注册 / 重置密码”三个页签：登录只填手机号和密码，注册填手机号、设置密码和确认密码，重置填手机号、管理员提供的重置凭证、设置密码和确认密码。当前表单只有对应的“登录”“注册”或“重置密码”一个蓝色主动作；不显示本机名称输入，登录使用默认设备名“我的电脑”。输入框最小高 38px，白底、细灰边、5px 圆角；焦点为 2px 蓝边框并补偿内边距。字段保留可见标签及可访问名称，密码与重置凭证使用原生隐藏输入。
@@ -443,7 +449,7 @@ components:
 
 “生成并打开”为唯一蓝色主动作，交给默认浏览器或演示程序；成功后显示次级“再次打开报告”，同一简报可继续导出。生成中显示“正在生成…”，锁定选择与动作；状态说明持续可见，页面不增加文件夹操作。
 
-关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)，见[界面约定](.impeccable/surfaces/app-analysisresultwidget-cpp.md)及[2026-09-11 导出流程历史复核](.impeccable/review/analysis-result-20260911/finish-verdict.md)。本节约束桌面界面；输出报告的布局、图形和配色按[原版恢复计划](docs/original-report-restoration-plan.md)处理。
+关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)，见[界面约定](.impeccable/surfaces/app-analysisresultwidget-cpp.md)及[2026-09-11 导出流程验证记录](docs/analysis-result-flow-20260911.md)。本节约束桌面界面；输出报告的布局、图形和配色按[原版恢复计划](docs/original-report-restoration-plan.md)处理。
 
 ### Brief Reading
 
