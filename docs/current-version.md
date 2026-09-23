@@ -1,6 +1,20 @@
 # 当前版本与下次续做
 
-## 手机号审批账号候选
+## 当前交付：账号试用版 Windows 安装器
+
+2026-09-23 按 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10) 和 [Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40)，从账号完整业务候选 `f3ab3806f364364c5d593079d86604db0ea6b68f` 构建单文件安装器。当前源码分支为 `codex/hosted-account-latest`，本阶段基点 `7cf3da5d05e0c8eb33e5bd6235b9fbfaf80749c0`，检查点 `checkpoint/20260923-hosted-installer-delivery`。交付时须核对[PR #88](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/88) 的远端 head 与检查状态。账号服务 PR #41 和启动画面 PR #87 是分别维护的依赖。
+
+| 对象 | 固定身份 |
+| --- | --- |
+| 当前给用户测试的入口 | `C:\Users\10255\Documents\财税分析工具验收\账号审批单设备_20260923_安装器构建_3\delivery\CaishuiAnalysis-Hosted-Preview-20260923-Setup.exe`（安装器，不是直接启动的程序 EXE） |
+| 安装器 SHA256 / 大小 | `FB702FB253E64C156CD70302BF61453E8B767F14C4D9D0CB3C6CC2FEB237D969`；见同目录 `installer-identity.json` |
+| 包内源码 / 清单 | `f3ab3806f364364c5d593079d86604db0ea6b68f`；`B9EB1800C00AC7F6370B41DA25B5C3EB96F0D2A0D75DE96A0DBC537936F78BBD`；5518 个程序文件 |
+| 编译配置 | Qt 5.9.0、MinGW 5.3.0 i686、release `business_engine`、`-ffloat-store`、`hosted_account_client`；含完整依赖和资料 |
+| 回退点 | `checkpoint/20260923-hosted-account-latest-candidate`（上一阶段账号候选文档）；原候选目录和启动画面基线继续保留 |
+
+构建前逐一核验了包内清单，Windows 无界面健康检查通过，旧的未登录报告命令被登录入口拦住。安装器包含手机号加密码登录、后台开通、一账号一会话；详情见[账号候选记录](hosted-account-preview-20260923.md)。本机隔离安装、可见登录窗口、随包 Qt/Python 与卸载通过，结果见安装器构建目录 `verification/installed-local-1/installer-result.json`。实际干净 Windows、已登录后的全部模块与四种报告、签名和正式客户发布仍待验收。下次先在另一台没有开发工具的 64 位 Windows 10/11 上安装该完整安装器，使用已开通试用账号核对登录、模块、报告和卸载；任何新包都重新计算并记录安装器哈希。
+
+## 历史记录：手机号审批账号候选与未登录启动画面业务包
 
 2026-09-23 从下述已验证启动画面完整业务版派生了单会话账号候选，源码 `f3ab3806f364364c5d593079d86604db0ea6b68f`，包入口 `C:\Users\10255\Documents\财税分析工具验收\账号审批单设备_20260923_完整业务版_候选\START.cmd`。账号服务来自 caishui-suiyue PR #41，本次桌面适配独立于启动画面 PR #87；完整身份、已运行检查与剩余验收见[账号候选记录](hosted-account-preview-20260923.md)。以下原记录仍是未登录完整业务版 `_2` 的已验证身份，不代表账号候选通过客户发布验收。
 

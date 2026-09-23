@@ -4,7 +4,25 @@
 
 ## 结论
 
-仓库能生成默认 UI 壳、包含真实解析/分析/报告链的业务版，以及独立的账号业务验证版。普通 UI 壳和业务构建没有账号限制，不可作为受后台约束的客户版本；账号版使用 `scripts/build-account-client.ps1`，构建参数与实测范围见 [C 阶段](desktop-account-phase-c-20260914.md)。这些 release 目录本身不是客户安装器；2026-09-14 的专用[自动更新验证安装包](auto-update-phase-a-20260914.md)已实现并获用户更新验收；业务版仍需补齐脱敏样本门槛、同输入报告等价验收、第三方许可审查、代码签名安装器和干净 Windows 验收。
+仓库能生成默认 UI 壳、包含真实解析/分析/报告链的业务版，以及独立的账号业务验证版。普通 UI 壳和业务构建没有账号限制，不可作为受后台约束的客户版本；账号版使用 `scripts/build-account-client.ps1`，构建参数与实测范围见 [C 阶段](desktop-account-phase-c-20260914.md)。客户试用交付入口是下述完整业务账号安装器；release 目录和单独的程序 EXE 仅供内部构建与验收。2026-09-14 的专用[自动更新验证安装包](auto-update-phase-a-20260914.md)已实现并获用户更新验收；本轮账号安装器仍需补齐脱敏样本门槛、同输入报告等价验收、第三方许可审查、代码签名和干净 Windows 验收。
+
+## 账号试用版安装器
+
+先按[当前版本入口](current-version.md)核对完整账号业务包的源码 SHA、`manifest.json` SHA256 和 5518 个文件。交付单文件安装器，包含程序、Qt/MinGW/Python 运行时、Excel/PDF worker、资料和 PPT 模板；支持 64 位 Windows 10/11，目标电脑无需开发工具。安装器只复制已验证完整包并创建快捷方式，不修改包内相对路径配置。安装与卸载采用当前用户权限。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-hosted-customer-installer.ps1 `
+    -PackageRoot <已验完整账号业务包目录> -OutputRoot <新的构建输出目录> `
+    -ExpectedSourceCommit <包的完整源码 SHA> -ExpectedManifestSha256 <manifest.json SHA256> `
+    -InnoCompiler <Inno Setup 7 ISCC.exe 路径> `
+    -ChineseMessages <Inno Setup ChineseSimplified.isl 路径>
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-HostedCustomerInstaller.ps1 `
+    -InstallerPath <输出目录\delivery\CaishuiAnalysis-Hosted-Preview-20260923-Setup.exe> `
+    -EvidenceRoot <新的安装验证目录>
+```
+
+构建脚本先逐个验证包内文件、排除清单以外的程序文件并只允许三份固定哈希的合成示例，再执行 Windows 无界面健康检查和未登录拦截；编译后写 `installer-identity.json` 与安装器 SHA256。安装器测试在本机隔离目录静默安装，核对清单、Qt 启动与模块来源、可见登录窗口、随包 Python、桌面快捷方式、未登录拦截和卸载；它不等于一台未安装开发工具的全新 Windows。实际干净机器上还需用已开通账号核对登录、模块与四种报告，再记录系统版本、安装结果和卸载结果。没有这项证据时将 `cleanWindowsTested` 保持为 `false`，不要宣称正式客户发布通过。
 
 验证基线为 Qt 5.9.0 / MinGW GCC 5.3.0 i686 主程序、Rust 1.88+ 构建的 Calamine 独立 worker，以及通过 C API 动态加载 PDFium 的 Qt 独立 worker。2026-09-03 的本机 Calamine worker 为 x64 静态运行时，因此这一组合当前要求 64 位 Windows。当前业务版不链接或部署 LibXL 或 Poppler，主程序不链接 CPython。原版 PPT 通过独立 Python 进程生成；普通构建脚本不携带该运行环境与原模板，专用安装打包流程已将其纳入完整版本目录并配置相对路径。
 
@@ -133,7 +151,7 @@ Get-ChildItem ./tests/*-regression.ps1 | ForEach-Object { & $_.FullName }
 - 扫描型财务 PDF 的 OCR；当前产品假设记账软件导出的是文本型 PDF，遇到无文本文件会明确拒绝；
 - 更多记账软件 PDF 版式与税务平台发票导出变体的样本门槛；
 - 两类原版 PPTX 与跨格式内容的同一输入、同一参数等价验收（税务 HTML 阶段 2 已于 2026-09-08 通过用户验收）；
-- 账号后台与桌面联网鉴权已实现并通过本机检查，正式部署、容量达标、离线政策和账号版客户发布仍未完成；
+- 单会话账号服务已部署，桌面联网鉴权通过本机检查；容量达标、离线政策、账号试用版完整业务验收和正式客户发布仍未完成；
 - 报告编辑、正式品牌图标与代码签名；APP 简报结果页、统一版本资源及验证安装器已接入，正式 HTTPS 更新服务和启动器自身升级待完成；
 - 至少 10 份额外脱敏金蝶、云账房和旧版 XLS 的会计核准基准。
 
