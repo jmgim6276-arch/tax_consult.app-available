@@ -1,22 +1,33 @@
 # 当前版本与下次续做
 
-## 修订中：客户自主设置密码
+## 当前交付：客户自主设密 Windows 安装器
 
-2026-09-23 按 [Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40) 修订账号入口文案：客户在软件中自行设置密码，后台只按手机号开通权限。源码起点 `3880efe1ef0baf9970f21945c44f45a7ed6a3bb8`，本次检查点 `checkpoint/20260923-hosted-phone-only-ui`。新业务程序已用 Qt 5.9.0 / MinGW 5.3.0 i686、`business_engine`、`-ffloat-store`、`hosted_account_client` 编译，EXE SHA256 为 `9373049D0A0B2727E487ED8E296B9FCEE6465AADE807033014EE97DE87BBAC5F`；完整安装器尚待重新组包和验收，运行身份为 `pending:checkpoint/20260923-hosted-phone-only-ui`。回退到 `checkpoint/20260923-hosted-installer-delivery` 及下方旧安装器。下一步用本检查点源码组装 5518 文件完整包、构建新安装器并运行隔离安装／卸载验证，旧安装器在此之前不代表本次修订。
-
-## 当前交付：账号试用版 Windows 安装器
-
-2026-09-23 按 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10) 和 [Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40)，从账号完整业务候选 `f3ab3806f364364c5d593079d86604db0ea6b68f` 构建单文件安装器。当前源码分支为 `codex/hosted-account-latest`，本阶段基点 `7cf3da5d05e0c8eb33e5bd6235b9fbfaf80749c0`，检查点 `checkpoint/20260923-hosted-installer-delivery`。交付时须核对[PR #88](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/88) 的远端 head 与检查状态。账号服务 PR #41 和启动画面 PR #87 是分别维护的依赖。
+2026-09-23 按 [Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40) 和 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)，客户在软件中自行设置密码，后台只按手机号开通权限。应用源码 `65679dfdfeb76ebd77e468cf8e9114e1168fd3b0`，起点 `3880efe1ef0baf9970f21945c44f45a7ed6a3bb8`，应用检查点 `checkpoint/20260923-hosted-phone-only-ui`，本交付记录检查点 `checkpoint/20260923-hosted-phone-only-installer-delivery`。账号服务见 [PR #41](https://github.com/jmgim6276-arch/caishui-suiyue/pull/41)，桌面源码见 [PR #88](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/88)。
 
 | 对象 | 固定身份 |
 | --- | --- |
-| 当前给用户测试的入口 | `C:\Users\10255\Documents\财税分析工具验收\账号审批单设备_20260923_安装器构建_3\delivery\CaishuiAnalysis-Hosted-Preview-20260923-Setup.exe`（安装器，不是直接启动的程序 EXE） |
+| 当前给用户测试的入口 | `C:\Users\10255\Documents\财税分析工具验收\账号审批单设备_20260923_客户自主设密_安装器构建\delivery\CaishuiAnalysis-Hosted-Preview-20260923-Setup.exe` |
+| 安装器 SHA256 / 大小 | `136AD41E66AA4D7A78563A0BF6200277D020643FC1273484177FB2B83D8DACAA` / 252758463 字节；同目录 `installer-identity.json` |
+| 包内源码 / 清单 | `65679dfdfeb76ebd77e468cf8e9114e1168fd3b0` / `EB6E25BA6F14C788E9873EC821076CB81C4AD5DB5D17A871CBE39C77B5FB7B4F`；5518 个程序文件 |
+| 程序 EXE SHA256 | `9373049D0A0B2727E487ED8E296B9FCEE6465AADE807033014EE97DE87BBAC5F` |
+| 编译配置 | Qt 5.9.0、MinGW 5.3.0 i686、release `business_engine`、`-ffloat-store`、`hosted_account_client`；账号地址 `https://cwbg.tcintelligence.com` |
+| 资源基线 / 回退 | 前一账号完整业务候选 `f3ab3806f364364c5d593079d86604db0ea6b68f`；回退 `checkpoint/20260923-hosted-installer-delivery` 及下方旧安装器 |
+
+新完整包通过 5518 文件哈希、Windows 无界面健康检查及未登录拦截。本机隔离安装、安装文件哈希、可见登录窗口、随包 Qt/Python、桌面快捷方式和卸载均通过；证据为构建目录 `verification/installed-local-1/installer-result.json`。服务端已部署手机号预建与客户首次自行设密流程，线上一次性账号验证待开通、开通、双登录互斥和停用。干净 Windows、安装后的已开通账号完整业务操作、四种报告及签名仍待验收。下一步把**本节固定哈希的新安装器**拿到无开发工具的 64 位 Windows 10/11 上测试注册、后台按手机号开通、登录、业务模块和卸载，并记录结果。交付前核对 PR #88 远端 head 与检查状态。
+
+## 历史交付：上一账号试用版 Windows 安装器
+
+2026-09-23 按 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10) 和 [Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40)，从账号完整业务候选 `f3ab3806f364364c5d593079d86604db0ea6b68f` 构建首个单文件安装器。当时源码分支为 `codex/hosted-account-latest`，本阶段基点 `7cf3da5d05e0c8eb33e5bd6235b9fbfaf80749c0`，检查点 `checkpoint/20260923-hosted-installer-delivery`。账号服务 PR #41 和启动画面 PR #87 是分别维护的依赖。
+
+| 对象 | 固定身份 |
+| --- | --- |
+| 当时给用户测试的入口 | `C:\Users\10255\Documents\财税分析工具验收\账号审批单设备_20260923_安装器构建_3\delivery\CaishuiAnalysis-Hosted-Preview-20260923-Setup.exe`（已由本页首节新安装器替代） |
 | 安装器 SHA256 / 大小 | `FB702FB253E64C156CD70302BF61453E8B767F14C4D9D0CB3C6CC2FEB237D969`；见同目录 `installer-identity.json` |
 | 包内源码 / 清单 | `f3ab3806f364364c5d593079d86604db0ea6b68f`；`B9EB1800C00AC7F6370B41DA25B5C3EB96F0D2A0D75DE96A0DBC537936F78BBD`；5518 个程序文件 |
 | 编译配置 | Qt 5.9.0、MinGW 5.3.0 i686、release `business_engine`、`-ffloat-store`、`hosted_account_client`；含完整依赖和资料 |
 | 回退点 | `checkpoint/20260923-hosted-account-latest-candidate`（上一阶段账号候选文档）；原候选目录和启动画面基线继续保留 |
 
-构建前逐一核验了包内清单，Windows 无界面健康检查通过，旧的未登录报告命令被登录入口拦住。安装器包含手机号加密码登录、后台开通、一账号一会话；详情见[账号候选记录](hosted-account-preview-20260923.md)。本机隔离安装、可见登录窗口、随包 Qt/Python 与卸载通过，结果见安装器构建目录 `verification/installed-local-1/installer-result.json`。实际干净 Windows、已登录后的全部模块与四种报告、签名和正式客户发布仍待验收。下次先在另一台没有开发工具的 64 位 Windows 10/11 上安装该完整安装器，使用已开通试用账号核对登录、模块、报告和卸载；任何新包都重新计算并记录安装器哈希。
+构建前逐一核验了包内清单，Windows 无界面健康检查通过，旧的未登录报告命令被登录入口拦住。安装器包含手机号加密码登录、后台开通、一账号一会话；详情见[账号候选记录](hosted-account-preview-20260923.md)。本机隔离安装、可见登录窗口、随包 Qt/Python 与卸载通过，结果见旧安装器构建目录 `verification/installed-local-1/installer-result.json`。此段保留历史证据；当前试用与下一步以本页首节为准。
 
 ## 历史记录：手机号审批账号候选与未登录启动画面业务包
 

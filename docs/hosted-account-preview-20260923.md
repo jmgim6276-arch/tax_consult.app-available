@@ -2,7 +2,9 @@
 
 需求来源：[Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40)。账号服务由[账号服务 PR #41](https://github.com/jmgim6276-arch/caishui-suiyue/pull/41)提供；本次桌面适配从[启动画面与图标 PR #87](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/87)的 `48ea0be9f9c8991a52fe403f181bf005c2e3ffff` 开始，未改动该分支。
 
-## 交付身份
+本页下方的包身份是首次账号候选的历史记录。当前客户自主设密安装器的源码、清单、SHA256 和测试入口统一见[当前版本](current-version.md)。
+
+## 首次候选交付身份（历史）
 
 | 对象 | 固定值 |
 | --- | --- |
@@ -15,7 +17,7 @@
 
 包内 5518 个程序文件已逐一按新清单核验。暂不使用旧账号 ZIP、旧 UI 壳或 PR #87 的未登录 EXE 来代表本候选。客户财务文件和报告仍存于本机，不发送给账号服务。
 
-2026-09-23 已将此完整包制成账号试用版 Windows 安装器。当前交付入口、安装器哈希、检查点和下一步统一以[当前版本入口](current-version.md)为准；包目录的 `START.cmd` 只供内部核验。安装器使用当前用户权限，固定安装到本地程序目录，并含 Windows 桌面快捷方式、使用说明和卸载入口。
+2026-09-23 曾将此完整包制成首个账号试用版 Windows 安装器，随后修订客户自主设密流程并重新打包。当前交付入口、安装器哈希、检查点和下一步统一以[当前版本入口](current-version.md)为准；包目录的 `START.cmd` 只供内部核验。安装器使用当前用户权限，固定安装到本地程序目录，并含 Windows 桌面快捷方式、使用说明和卸载入口。
 
 ## 行为
 
