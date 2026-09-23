@@ -69,3 +69,5 @@
 2026-09-14 自动更新演练版的固定桌面入口为 `Launcher.exe`；当前内部业务包入口另见[版本记录](../docs/current-version.md)。`UpdateClient` 在后台查询/准备更新，Qt 主程序持有运行锁，退出后由启动器在下次打开时切换完整版本目录；直接打开主程序也受运行锁保护。启动自检覆盖 Qt/PPT，失败保留旧版。
 
 验证包已经包含 Python/PPT、模板及完整本地资料库。当前源为包内本机签名源，用户已确认第二版更新成功；该安装中的 0.2.1.914 没有账号限制。独立 0.3.1.918 账号版通过“我的”完成后台已开通手机号的注册和登录，并保留五模块鉴权、设备管理和 DPAPI，见[手机号账号说明](../docs/phone-account-20260918.md)及 [C 阶段记录](../docs/desktop-account-phase-c-20260914.md)。正式 HTTPS 服务、账号版客户分发和启动器自身升级尚未交付。原安装入口见[A 阶段记录](../docs/auto-update-phase-a-20260914.md)，构建与发布命令见[更新器说明](../updater/README.md)。
+
+2026-09-23 的手机号审批试用版使用独立配置 `CONFIG+=hosted_account_client` 和 `CAISHUI_HOSTED_ACCOUNT_URL=https://cwbg.tcintelligence.com`，必须同时启用 `CONFIG+=business_engine` 才是完整业务版。它在主窗口创建前要求登录和管理员开通，服务端只保留一个有效会话；运行中每五秒检查一次，财务分析请求还在校验、生成和导出前后检查。源代码和完整包的关系见[账号适配记录](../docs/hosted-account-preview-20260923.md)。旧 `account_client` 使用另一套四设备协议，不能与新后台混用。
