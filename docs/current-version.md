@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 手机号审批账号候选
+
+2026-09-23 从下述已验证启动画面完整业务版派生了单会话账号候选，源码 `f3ab3806f364364c5d593079d86604db0ea6b68f`，包入口 `C:\Users\10255\Documents\财税分析工具验收\账号审批单设备_20260923_完整业务版_候选\START.cmd`。账号服务来自 caishui-suiyue PR #41，本次桌面适配独立于启动画面 PR #87；完整身份、已运行检查与剩余验收见[账号候选记录](hosted-account-preview-20260923.md)。以下原记录仍是未登录完整业务版 `_2` 的已验证身份，不代表账号候选通过客户发布验收。
+
 核对日期：2026-09-23。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
 ## 固定身份
