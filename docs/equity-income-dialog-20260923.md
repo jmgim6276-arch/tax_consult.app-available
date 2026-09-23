@@ -32,3 +32,5 @@ MainWindow 只创建一个实例，以 qgq、equity-income、dividend 注册；�
 起点 `46c1d1a03b0d5004bd66304b7bc74bd6373b8957`，依赖 [PR #85](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/85)。资源基线为已验“报告内嵌预览_20260922_完整业务版”，必须保留 149 篇文库、1506 项合同资料、workers 和 PPT 环境；构建目录不可替代完整交付。应用源码、清单、入口与回退统一见[当前版本](current-version.md)。
 
 后续按用户指定继续其他对话框，先核对标签与完整包。不改变历史报告问题、独立账号阶段结论，也不代表干净 Windows、真实断网、生产账号、客户业务核准或客户发布。
+
+完整包收尾：应用源码 `f55ce769cd5160af3536435b01016ce524d15ca2`，清单 SHA256 `7ed487409cdf20bd0e656779afd734aeff48f6e969293fa34700e57aae1e5987`。5518 文件哈希、Windows 启动、149/1506 资料及四份财务／税务 HTML/PPTX 均通过；除 EXE 外 5517 依赖与基线一致。新股权测试在 Windows 平台、随包 Qt 库下再次 6 PASS，测试专用 Qt5Test.dll 位于 acceptance，黄金数据仍来自本机仓库；首次缺测试 DLL 的失败日志保留。包内测试日志和截图不能解除上述视觉 `fix`，PR #86 保持草稿。
