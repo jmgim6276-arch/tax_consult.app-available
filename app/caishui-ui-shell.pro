@@ -65,6 +65,18 @@ contains(CONFIG, account_client) {
     LIBS += -lwinhttp -lcrypt32 -lbcrypt
 }
 
+contains(CONFIG, hosted_account_client) {
+    contains(CONFIG, account_client): error(Choose one account service)
+    !win32: error(Hosted account client requires Windows)
+    isEmpty(CAISHUI_HOSTED_ACCOUNT_URL): error(CAISHUI_HOSTED_ACCOUNT_URL is required)
+    DEFINES += CAISHUI_HOSTED_ACCOUNT_CLIENT
+    HOSTED_ACCOUNT_HEADER_CONTENT = "static const char CAISHUI_ACCOUNT_API_ORIGIN[] = \"$$CAISHUI_HOSTED_ACCOUNT_URL\";"
+    write_file($$OUT_PWD/hostedaccountorigin.h, HOSTED_ACCOUNT_HEADER_CONTENT)
+    SOURCES += hostedaccountclient.cpp hostedlogindialog.cpp hostedauthorizedadapter.cpp
+    HEADERS += hostedaccountclient.h hostedlogindialog.h hostedauthorizedadapter.h workauthorization.h $$OUT_PWD/hostedaccountorigin.h
+    LIBS += -lwinhttp
+}
+
 contains(CONFIG, business_engine) {
     include(legacy-ppt.pri)
     include(historicaltaxpresentation.pri)

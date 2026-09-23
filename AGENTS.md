@@ -27,6 +27,7 @@
 - State report parity separately for each report type and format. Require a same-input/same-parameter oracle and follow the verified scope in `docs/report-parity.md`.
 - Exercise parser changes with anonymized Excel/PDF fixtures covering annual and quarterly periods, missing sheets, reordered rows, negative values, and unit differences.
 - Exercise tax-rule changes at the lower bound, exact boundary, upper bound, zero, negative values, and yuan/ten-thousand-yuan units.
+- Deliver trial builds as a self-contained Windows installer with bundled runtime; verify install, launch and uninstall, and label clean-machine testing separately. Use `docs/build-windows.md` for the release command and acceptance scope.
 
 ## Sensitive data
 

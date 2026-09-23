@@ -52,9 +52,10 @@ def verify(args):
     environment['QT_LOGGING_TO_CONSOLE'] = '1'
     environment['QT_FORCE_STDERR_LOGGING'] = '1'
     application = root / 'program/caishui-ui-shell.exe'
-    steps = [('health', [str(application), '--update-health-check', '0.2.0.914']),
-             ('four-reports', [str(application), '--verify-install', str(workbook),
-                               str(evidence / 'reports.json')])]
+    steps = [('health', [str(application), '--update-health-check', '0.2.0.914'])]
+    if not args.account_gated:
+        steps.append(('four-reports', [str(application), '--verify-install', str(workbook),
+                                       str(evidence / 'reports.json')]))
     save()
     for step, command in steps:
         result = subprocess.run(command, cwd=evidence, env=environment, capture_output=True,
@@ -76,6 +77,12 @@ def verify(args):
                 raise AssertionError('Expected Qt platform plugin load was not recorded')
         print(step + ': passed', flush=True)
         save()
+    if args.account_gated:
+        outcome['reportOutputs'] = 'not_run_account_gate_requires_approved_login'
+        outcome['status'] = 'passed_hash_and_health_only'
+        save()
+        print('Account-gated package hashes and health passed; reports and login are untested.', flush=True)
+        return
     reports = json.loads((evidence / 'reports.json').read_text(encoding='utf-8'))
     expected = {(kind, format_) for kind in ('financial', 'tax') for format_ in ('html', 'pptx')}
     if reports['status'] != 'passed' or {(r['type'], r['format']) for r in reports['reports']} != expected:
@@ -92,4 +99,6 @@ if __name__ == '__main__':
     for name in ('package', 'evidence', 'workbook'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--platform', choices=('windows', 'offscreen'), default='windows')
+    parser.add_argument('--account-gated', action='store_true',
+                        help='Check hashes and headless health; do not run the unauthenticated report command')
     verify(parser.parse_args())

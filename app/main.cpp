@@ -8,6 +8,11 @@
 #include "accountclient.h"
 #include "account-endpoint.h"
 #endif
+#ifdef CAISHUI_HOSTED_ACCOUNT_CLIENT
+#include "hostedaccountclient.h"
+#include "hostedauthorizedadapter.h"
+#include "hostedlogindialog.h"
+#endif
 #ifdef CAISHUI_BUSINESS_ENGINE
 #include "installverification.h"
 #endif
@@ -50,7 +55,7 @@ int main(int argc, char* argv[])
         QMessageBox::information(0, QStringLiteral("财税分析工具"), QStringLiteral("软件正在切换版本，请稍后重新打开。"));
         return 27;
     }
-#if defined(CAISHUI_BUSINESS_ENGINE) && !defined(CAISHUI_ACCOUNT_CLIENT)
+#if defined(CAISHUI_BUSINESS_ENGINE) && !defined(CAISHUI_ACCOUNT_CLIENT) && !defined(CAISHUI_HOSTED_ACCOUNT_CLIENT)
     if (application.arguments().contains("--verify-install"))
         return RunInstallVerification(application.arguments());
 #endif
@@ -70,7 +75,20 @@ int main(int argc, char* argv[])
     };
     showStartupMessage(QStringLiteral("正在加载分析引擎…"));
 
-#ifdef CAISHUI_ACCOUNT_CLIENT
+#ifdef CAISHUI_HOSTED_ACCOUNT_CLIENT
+    splash.hide();
+    HostedAccountClient hostedClient;
+    HostedLoginDialog login(&hostedClient);
+    if (login.exec() != QDialog::Accepted)
+        return 0;
+    startupTime.restart();
+    splash.show();
+    showStartupMessage(QStringLiteral("正在加载工作区与资料目录…"));
+    WorkAuthorization authorization;
+    HostedAccessGate accessGate(&authorization);
+    accessGate.Renew();
+    MainWindow window(nullptr, &authorization);
+#elif defined(CAISHUI_ACCOUNT_CLIENT)
     showStartupMessage(QStringLiteral("正在准备账号服务…"));
     WorkAuthorization authorization;
     const QUrl accountOrigin(QString::fromLatin1(CAISHUI_ACCOUNT_ORIGIN));
@@ -94,7 +112,28 @@ int main(int argc, char* argv[])
     UpdateClient updateClient(&window);
     BusinessAnalysisController analysisController(
         &window,
+#ifdef CAISHUI_HOSTED_ACCOUNT_CLIENT
+        new HostedAuthorizedAdapter(&hostedClient, &accessGate, CreateBusinessAnalysisAdapter()));
+#else
         CreateBusinessAnalysisAdapter());
+#endif
+#ifdef CAISHUI_HOSTED_ACCOUNT_CLIENT
+    QTimer sessionTimer;
+    QObject::connect(&sessionTimer, &QTimer::timeout, [&]() {
+        QString status;
+        QString error;
+        if (!hostedClient.CheckAccess(&status, &error) || !accessGate.Renew()) {
+            accessGate.Revoke();
+            sessionTimer.stop();
+            window.setEnabled(false);
+            splash.hide();
+            QMessageBox::warning(&window, QStringLiteral("账号权限已失效"), error);
+            application.quit();
+            return;
+        }
+    });
+    sessionTimer.start(5000);
+#endif
     if (application.arguments().contains("--demo-ready-state"))
         window.ShowPreviewReadyState();
     showStartupMessage(QStringLiteral("准备就绪，正在打开工作区…"));
@@ -104,5 +143,10 @@ int main(int argc, char* argv[])
         splash.finish(&window);
     });
 
-    return application.exec();
+    const int exitCode = application.exec();
+#ifdef CAISHUI_HOSTED_ACCOUNT_CLIENT
+    accessGate.Revoke();
+    hostedClient.Logout();
+#endif
+    return exitCode;
 }
