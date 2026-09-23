@@ -39,3 +39,7 @@
 从已验股权完整包复制依赖，仅替换新主程序，使用 `scripts/stage-smart-tax-internal.py` 绑定源码 SHA。再运行 `tests/verify-smart-tax-internal.py --package <新包> --workbook <新包>/samples/synthetic-financial.xlsx --evidence <新包>/acceptance/bundled-windows --platform windows`，核对清单、Windows 自检和财务／税务 HTML／PPTX。实际包结论、清单哈希及 PR head 登记到当前版本入口。
 
 收尾事实面：代码与局部文档 changed-and-verified；规则 verified-current，沿用逐提交检查点流程；宿主记忆 not-applicable，未改写；运行包与远端提交按当前版本记录；生产部署、客户分发 out-of-scope。旧运行包、分支、worktree、调试和失败证据均保留，不执行清场。
+
+## 最终交付实测
+
+最终应用源码 a9c58625d78dbdd47d92f61505bf9f3fe60418d3 的完整业务版 _2：直接启动包内 EXE，Windows 原生事件观测 Show 1530ms、Splash Hide 1826ms；大小图标句柄存在，非工具窗口，可在任务栏显示；无界面健康检查期间 0 个可见窗口，退出码均为 0。5518 文件哈希、149／1506 资料、四份报告均通过，5517 个依赖／资源与股权基线一致。包内 `acceptance/startup/packaged-window-events.json` 与 `acceptance/bundled-windows/result.json` 为对应实物证据。当前身份、完整清单哈希与入口见当前版本，首轮包保留为被替代候选。
