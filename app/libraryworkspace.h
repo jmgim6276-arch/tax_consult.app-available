@@ -18,10 +18,13 @@ class LibraryWorkspace : public QWidget
 {
     Q_OBJECT
 public:
-    explicit LibraryWorkspace(const QString& collection, QWidget* parent = 0);
+    explicit LibraryWorkspace(const QString& collection, QWidget* parent = 0, bool deferListing = false);
     void ShowCategory(const QString& category);
     int VisibleEntryCount() const;
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
+
+protected:
+    void showEvent(QShowEvent* event) override;
 
 private slots:
     void Filter();
@@ -35,6 +38,7 @@ private:
     LibraryCatalog m_catalog;
     QString m_collection;
     QString m_loadError;
+    bool m_listingPending;
     QTreeWidget *m_categories, *m_files;
     QLineEdit* m_search;
     QLabel *m_count, *m_note, *m_preview, *m_readerTitle;

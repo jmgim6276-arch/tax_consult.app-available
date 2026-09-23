@@ -30,6 +30,7 @@ SOURCES += \
     stepindicator.cpp
 
 HEADERS += \
+    startupappearance.h \
     updateclient.h \
     mainwindow.h \
     analysisparameters.h \

@@ -1,43 +1,44 @@
 # 当前版本与下次续做
 
-核对日期：2026-09-23。关联 [Issue #16](https://github.com/jmgim6276-arch/caishui-suiyue/issues/16) 和 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
+核对日期：2026-09-23。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
 ## 固定身份
 
 | 对象 | 身份与用途 |
 | --- | --- |
-| 本次交付记录检查点 | checkpoint/20260923-equity-dialog-delivery；分支 feat/equity-transfer-dialog-20260923；本提交只登记运行包 |
-| 已验证应用源码 | f55ce769cd5160af3536435b01016ce524d15ca2；checkpoint/20260923-equity-dialog |
-| 本次运行状态 | verified:f55ce769cd5160af3536435b01016ce524d15ca2；本机功能与完整依赖已验，外观剩余项见下文 |
-| 源码起点／回退 | 46c1d1a03b0d5004bd66304b7bc74bd6373b8957；checkpoint/20260922-inline-preview-delivery |
-| PR 依赖 | 目标 feat/inline-report-preview-20260922，依赖 [PR #85](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/85) 及前序 PR |
-| 已验完整包／资源基线 | 用户文档目录 财税分析工具验收/报告内嵌预览_20260922_完整业务版；入口 START.cmd |
-| 基线应用源码 | 1022097f2f9bb6700ef6100edae0678e850b7b35；checkpoint/20260922-inline-preview |
-| 基线 manifest.json SHA256 | e51866fbbcb438416df7a851f781e1cf9f7b42bf3cb8f347ecad9d5e4d68fd01；5518 个程序文件 |
-| 新完整运行包 | 用户文档目录 财税分析工具验收/股权转让对话框_20260923_完整业务版；双击 START.cmd |
-| 新包 manifest.json SHA256 | 7ed487409cdf20bd0e656779afd734aeff48f6e969293fa34700e57aae1e5987；sourceCommit 为上述应用源码，共 5518 文件 |
-| 新 EXE SHA256 | 9e82973e8791118f42a63a7a86d511273fd1b4e207767c4f0ecf8e8f8eb27460 |
+| 本次交付记录检查点 | checkpoint/20260923-startup-splash-icon-delivery；分支 feat/startup-splash-icon-20260923；本提交只登记运行包 |
+| 已验证应用源码 | a9c58625d78dbdd47d92f61505bf9f3fe60418d3；checkpoint/20260923-startup-dialog-lazy |
+| 本次运行状态 | verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3；完整依赖、原生启动与四种报告已验 |
+| 功能起点／整体回退 | 4f1fd048f98b0572f716d6d897e14590ffdb9afe；checkpoint/20260923-equity-dialog-delivery |
+| PR 依赖／目标分支 | feat/equity-transfer-dialog-20260923；依赖 [PR #86](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/86) 及前序 PR |
+| 完整包／资源基线 | 用户文档目录 财税分析工具验收/股权转让对话框_20260923_完整业务版；基线应用 f55ce769cd5160af3536435b01016ce524d15ca2 |
+| 基线 manifest.json SHA256 | 7ed487409cdf20bd0e656779afd734aeff48f6e969293fa34700e57aae1e5987；5518 个程序文件 |
+| 当前完整运行包 | 用户文档目录 财税分析工具验收/启动画面与窗口图标_20260923_完整业务版_2；入口 START.cmd；包内标记 STARTUP-20260923-02 |
+| 当前 manifest.json SHA256 | 90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f；sourceCommit 为上述应用源码，5518 文件 |
+| 当前 EXE SHA256 | 1db920b2fc9bfeba6124a420e70f5b521911184741be7d5c2a007b3c962c78bc |
 | 编译配置 | Qt 5.9.0、MinGW GCC 5.3.0 i686、release business_engine、-ffloat-store、raster-widgets |
 
-源码 PR 远端为 jmgim6276-arch/tax_consult.app-available（本机 available），Issue 留在 caishui-suiyue。[PR #86](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/86) 为 OPEN / DRAFT，待外观剩余项决定；实时核对状态、checks 与 head。
+源码 PR 远端为 jmgim6276-arch/tax_consult.app-available（本机 available），Issue 留在 caishui-suiyue。[PR #87](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/87) 为 OPEN / 非 DRAFT；交付时核对远端 head、checks 和固定标签。基线 PR #86 仍 OPEN / DRAFT，股权表单背景额外复核待用户答复；本阶段启动画面通过不改变该结论。
 
-**辨认要点**：窗口仍为 v0.2.0.914，不能仅凭版本号、EXE 名称或时间戳选包，须核对实际路径、源码 SHA、清单。此前文库缺失来自误开 UI 壳；完整包的 **149 篇文库、1506 项合同资料、54 个算税场景** 保留。library、Excel/PDF workers、PPT 模板及环境必须一起交付。
+**辨认要点**：窗口仍为 v0.2.0.914，不能仅凭版本号、EXE 名称或时间戳选包，须核对实际路径、源码 SHA、清单。当前入口目录带 **完整业务版_2**。此前文库缺失来自误开 UI 壳；本包保留 **149 篇文库、1506 项合同资料、54 个算税场景**。library、Excel/PDF workers、PPT 模板及环境一起交付。
 
 ## 本次改变与验证
 
-- 股权卡片和分红搜索入口打开独立 QGQDlg，含主体、双方、价格、对应实缴投资、比例与关联关系。金额按本次转让部分填写，不重复乘比例；原计算规则和说明未改，见[迁移记录](equity-income-dialog-20260923.md)。
-- 实际业务构建、新股权 6 PASS（含 162 组原文基准）、劳务 4 PASS、个体户 3 PASS、开票 3 PASS、工资综合 5 PASS、UI 壳静态回归通过。PASS 数含初始化／清理；旧对话框只运行相关功能槽。证据在忽略目录 build/equity-dialog-verification。
-- 两轮新对话框 Qt 截图覆盖 940×760、720×520，合成输入、几何零失败、Consolas 13px。最终复核 **fix**：页签工作面已白，输入滚动表单仍暖灰。额外一轮已询问但未获答复，暂停该外观修正与捕图；功能、包验收独立继续，不标为视觉通过。
-- 新完整包已通过 5518 文件哈希、Windows 启动、149/1506 资料及四份财务／税务 HTML/PPTX，开发工具从验收进程 PATH 移除。5517 个依赖与资源基线逐一哈希一致，只有主程序改变；结果位于包内 acceptance/bundled-windows/result.json。
-- 新股权 QtTest 又在 Windows 平台、随包 Qt 运行库下通过 6 PASS；测试程序额外使用 acceptance 下单独的 Qt5Test.dll，仍读取本机仓库黄金数据，并非纯客户环境验收。首次因测试专用 DLL 缺失未启动，补齐后通过，原日志保留；产品不依赖 Qt5Test.dll。截图和测试证据位于包内 acceptance。
-- 既有票据时间戳字形和历史彩色 PPT 页数问题见[报告缺口](report-gap-closure-20260921.md)，本次不改原报告。独立账号／旧阅读界面的结论不扩张；干净 Windows、断网、硬件 DPI、生产账号、会计核准样本和客户发布未验。
+- 蓝色 QSplashScreen、现有字体生成的 32／64px 蓝圆柱状图图标；最短显示 1.5 秒，工作区准备好后关闭。无新品牌资产，账号连接不变。见[本阶段记录](startup-splash-icon-20260923.md)。
+- 资料模块消除重复列表和重复根目录解析，首次打开时填充列表；计税对话框首次点击创建后复用。完整资料、路径与权限检查、股权／分红别名及月薪入口保持。
+- 业务程序实际编译成功；可选账号入口编译成功（不代表生产账号验收）；资料 QtTest 15 PASS、2962 资料／图片哈希；股权及五类按需创建 7 PASS；劳务 4、个体户 3、开票 3、工资综合 5 PASS（PASS 含初始化／清理，旧套件选功能槽）；UI 静态与修改文档链接检查通过。
+- 直接启动当前完整包 EXE，以 Windows 原生窗口事件观测：主窗口在 1530ms 出现、启动画面在 **1826ms 完全隐藏**；大／小原生图标均存在且窗口可出现在任务栏。无界面健康检查观测到 0 个可见窗口。证据：包内 acceptance/startup/packaged-window-events.json。
+- 两轮视觉预算内，最终有效证据覆盖 480×300／960×600、原生标题栏和大小 HICON；独立视觉结论 **ship**。后续仅优化初始化，无新视觉改动。硬件 DPI、Explorer 文件资源图标及旧固定快捷方式未验。慢硬件／并发负载可能延长启动时长，保留各次失败观测。
+- 当前完整包通过 5518 文件哈希、Windows 自检、149／1506 资料及四份财务／税务 HTML／PPTX；开发工具从验收进程 PATH 移除。5517 个依赖和资源与股权基线哈希一致，只有主程序改变。证据：包内 acceptance/bundled-windows/result.json。
+- 首轮候选（目录不带 _2）对应 f37eefb8c542cdf59de09ceaa396362be95fe692、manifest 904f23b666628bb4ebeb2fcf9a1a9f8ee760992f4c3c0b35ef9c962c72cffa12，实包启动 2244ms；已被当前包替代，保留供回溯。
+- 基线股权外观仍为 `fix`，见[股权迁移记录](equity-income-dialog-20260923.md)。历史票据时间戳字形和 PPT 页数问题见[报告缺口](report-gap-closure-20260921.md)。干净 Windows、断网、生产账号、会计核准样本和客户发布未验。
 
 ## 下一次与回退
 
-1. 核对本次标签、PR head、PR #85 依赖及完整包清单；勿打开同版本号的旧壳。
-2. 从上述新完整包 START.cmd 打开智能算税的股权卡片试用；本机旧窗口不自动切到新 EXE。外观追加轮次待用户答复；拟在控件创建及命名完成后应用局部样式，再仅复核背景。其他对话框按用户后续指定继续。
+1. 核对本次交付标签、PR #87 head／checks、PR #86 依赖和当前完整包清单；从带 _2 目录的 START.cmd 打开。旧窗口不会自动切换程序。
+2. 本阶段可试用蓝色启动画面、窗口图标及五类计算器；财税文库和合同下载首次进入时装入完整列表。股权表单额外视觉轮次仍待用户答复，不擅自扩张复核预算。
 3. 每次提交仍需 Checkpoint、Base-Commit、Runtime、Rollback、Next-Step 及固定标签。合并、生产部署和客户分发未授权。
 
-回退对话框：另建 worktree 指向 checkpoint/20260922-inline-preview-delivery，运行整套“报告内嵌预览”基线包。更早 checkpoint/20260922-sidebar-icons-delivery 对应“侧栏彩色图标”包，应用源码 2336058c0f3ff0df5056229585b96c6f7412b897，清单 SHA256 9c673c72f461a87a4daa4cc1f5e19d2533286c49e80a9d648a76c8613c93cbd7。
+回退交付记录：checkpoint/20260923-startup-dialog-lazy（应用源码不变）。回退整个启动功能：另建 worktree 指向 checkpoint/20260923-equity-dialog-delivery，运行整套“股权转让对话框”基线包；只替换 EXE 不构成完整回退。
 
-当前代码、设计及流程记录随阶段同步；未新增权限要求或宿主记忆。旧包、worktree、失败证据和构建文件均保留。
+代码、运行包和本次局部文档 changed-and-verified；规则 verified-current，沿用现有逐提交流程；宿主记忆 not-applicable，未改写。生产／客户发布 out-of-scope。旧包、worktree、失败证据和构建文件均保留，未清场。
