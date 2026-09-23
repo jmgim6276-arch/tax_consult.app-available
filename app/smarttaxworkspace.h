@@ -20,6 +20,7 @@ class SmartTaxRecordImportThread;
 class QTableWidget;
 class QTemporaryDir;
 class QGridLayout;
+class QHBoxLayout;
 class QResizeEvent;
 class ScenarioHelpDialog;
 class ContractTemplateDialog;
@@ -59,6 +60,7 @@ private slots:
     void AddRecord();
     void ShowCategories();
     void FilterCategories();
+    void ToggleFavorite(int index);
 
 private:
     SmartTaxScenario CurrentScenario() const;
@@ -71,12 +73,23 @@ private:
     void UpdateMaterialLinks();
     void OpenHelp(const SmartTaxScenario& scenario,const QString& anchor = QString());
     void InvalidateResult();
+    void RecordRecent(const QString& id);
+    void RefreshRecent();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QLineEdit* m_search;
     QLabel *m_catalogStatus, *m_categoryTitle;
     QGridLayout* m_grid;
     QList<QPushButton*> m_categoryButtons;
+    QList<QLabel*> m_groupTitles;
+    QList<QPushButton*> m_groupFilters;
+    QList<int> m_displayOrder;
+    QHBoxLayout* m_recentLinks = nullptr;
+    QLabel* m_recentEmpty = nullptr;
+    QStringList m_favorites;
+    QStringList m_recentRecords;
+    int m_activeGroup = -1;
+    bool m_trackRecent = false;
     int m_categoryIndex = -1;
     int m_gridColumns = 4;
 

@@ -107,12 +107,21 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     shellLayout->setSpacing(0);
 
     QFrame* sidebar = new QFrame(centralWidget);
+    m_sidebar = sidebar;
     sidebar->setObjectName("sidebar");
-    sidebar->setFixedWidth(248);
+    sidebar->setFixedWidth(224);
 
     QVBoxLayout* sidebarLayout = new QVBoxLayout(sidebar);
-    sidebarLayout->setContentsMargins(18, 26, 18, 22);
+    sidebarLayout->setContentsMargins(12, 20, 12, 18);
     sidebarLayout->setSpacing(0);
+
+    m_sidebarToggle = new QPushButton(sidebar);
+    m_sidebarToggle->setObjectName("sidebarToggle");
+    m_sidebarToggle->setIcon(style()->standardIcon(QStyle::SP_ArrowLeft));
+    m_sidebarToggle->setAccessibleName(QStringLiteral("收起导航"));
+    m_sidebarToggle->setToolTip(m_sidebarToggle->accessibleName());
+    m_sidebarToggle->setFixedSize(36, 36);
+    sidebarLayout->addWidget(m_sidebarToggle, 0, Qt::AlignRight);
 
     QLabel* productLabel = new QLabel(QStringLiteral("财税分析工具"), sidebar);
     productLabel->setObjectName("productName");
@@ -142,25 +151,89 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     sidebarLayout->addSpacing(4);
     sidebarLayout->addWidget(productDescription);
     sidebarLayout->addSpacing(28);
-    sidebarLayout->addWidget(m_moduleList, 1);
+    sidebarLayout->addWidget(m_moduleList);
+    m_courseButton = new QPushButton(QStringLiteral("视频课程"), sidebar);
+    m_courseButton->setObjectName("secondaryNavigation");
+    m_courseButton->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
+    m_courseButton->setCheckable(true);
+    m_courseButton->setAccessibleName(QStringLiteral("视频课程，当前未提供课程资源"));
+    sidebarLayout->addWidget(m_courseButton);
+    m_accountButton = new QPushButton(QStringLiteral("我的"), sidebar);
+    m_accountButton->setObjectName("secondaryNavigation");
+    m_accountButton->setIcon(style()->standardIcon(QStyle::SP_FileDialogInfoView));
+    m_accountButton->setCheckable(true);
+    sidebarLayout->addWidget(m_accountButton);
+    sidebarLayout->addStretch(1);
     sidebarLayout->addWidget(sidebarDivider);
     sidebarLayout->addSpacing(16);
     sidebarLayout->addWidget(usageHint);
 
-    m_workspaceStack = new QStackedWidget(centralWidget);
+    QWidget* content = new QWidget(centralWidget);
+    content->setObjectName("contentColumn");
+    QVBoxLayout* contentLayout = new QVBoxLayout(content);
+    contentLayout->setContentsMargins(0, 0, 0, 0);
+    contentLayout->setSpacing(0);
+    QFrame* header = new QFrame(content);
+    header->setObjectName("workspaceHeader");
+    QHBoxLayout* headerLayout = new QHBoxLayout(header);
+    headerLayout->setContentsMargins(30, 0, 30, 0);
+    m_headerTitle = new QLabel(QStringLiteral("智能算税"), header);
+    m_headerTitle->setObjectName("workspaceHeaderTitle");
+    headerLayout->addWidget(m_headerTitle);
+    headerLayout->addStretch();
+    contentLayout->addWidget(header);
+    m_workspaceStack = new QStackedWidget(content);
     m_workspaceStack->setObjectName("workspaceStack");
+    contentLayout->addWidget(m_workspaceStack, 1);
 
     shellLayout->addWidget(sidebar);
-    shellLayout->addWidget(m_workspaceStack, 1);
+    shellLayout->addWidget(content, 1);
 
     const QList<AnalysisModuleDefinition> modules = ModuleCatalog::DefaultModules();
     for (const AnalysisModuleDefinition& definition : modules)
         RegisterModule(definition);
+    m_moduleList->setFixedHeight(m_moduleList->count() * 56 + 8);
+
+    m_coursePage = new QWidget(m_workspaceStack);
+    m_coursePage->setObjectName("courseUnavailablePage");
+    QVBoxLayout* courseLayout = new QVBoxLayout(m_coursePage);
+    courseLayout->setContentsMargins(40, 36, 40, 36);
+    courseLayout->setSpacing(12);
+    QLabel* courseTitle = new QLabel(QStringLiteral("视频课程"), m_coursePage);
+    courseTitle->setObjectName("pageTitle");
+    courseLayout->addWidget(courseTitle);
+    QLabel* courseMessage = new QLabel(QStringLiteral("当前安装包未提供可核实的课程资源或播放器，此入口暂不可用。"), m_coursePage);
+    courseMessage->setObjectName("courseUnavailableMessage");
+    courseMessage->setWordWrap(true);
+    courseLayout->addWidget(courseMessage);
+    courseLayout->addStretch();
+    m_workspaceStack->addWidget(m_coursePage);
+#ifndef CAISHUI_ACCOUNT_CLIENT
+    m_accountPage = new QWidget(m_workspaceStack);
+    m_accountPage->setObjectName("accountUnavailablePage");
+    QVBoxLayout* accountLayout = new QVBoxLayout(m_accountPage);
+    accountLayout->setContentsMargins(40, 36, 40, 36);
+    accountLayout->setSpacing(12);
+    QLabel* accountTitle = new QLabel(QStringLiteral("我的"), m_accountPage);
+    accountTitle->setObjectName("pageTitle");
+    accountLayout->addWidget(accountTitle);
+    QLabel* accountMessage = new QLabel(QStringLiteral("当前 UI 壳构建未接入账号服务；账号与设备功能须在专用账号构建中使用。"), m_accountPage);
+    accountMessage->setObjectName("accountUnavailableMessage");
+    accountMessage->setWordWrap(true);
+    accountLayout->addWidget(accountMessage);
+    accountLayout->addStretch();
+    m_workspaceStack->addWidget(m_accountPage);
+#endif
 
     connect(m_moduleList, &QListWidget::currentRowChanged,
             this, &MainWindow::ActivateModule);
     connect(m_moduleList, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
         ActivateModule(m_moduleList->row(item));
+    });
+    connect(m_courseButton, &QPushButton::clicked, this, &MainWindow::ShowCoursesPage);
+    connect(m_accountButton, &QPushButton::clicked, this, &MainWindow::ShowAccountPage);
+    connect(m_sidebarToggle, &QPushButton::clicked, this, [this]() {
+        SetSidebarCollapsed(m_sidebar->width() > 100);
     });
 
     if (m_moduleList->count() > 0)
@@ -177,8 +250,10 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         library->SetAuthorization(m_authorization);
         m_workspacePages.insert(definition.id, library);
         m_workspaceStack->addWidget(library);
-        QListWidgetItem* item = new QListWidgetItem(definition.title, m_moduleList);
+        const QString title = definition.title;
+        QListWidgetItem* item = new QListWidgetItem(title, m_moduleList);
         item->setData(Qt::UserRole, definition.id); item->setSizeHint(QSize(0, 56)); item->setToolTip(definition.description);
+        item->setData(Qt::UserRole + 1, title);
         item->setIcon(ModuleIcon(definition.id, m_moduleList->palette(), style()));
         return;
     }
@@ -247,8 +322,11 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     m_workspacePages.insert(definition.id, scrollArea);
     m_workspaceStack->addWidget(scrollArea);
 
-    QListWidgetItem* item = new QListWidgetItem(definition.title, m_moduleList);
+    const QString displayTitle = definition.id == "financial-statements" ? QStringLiteral("财税体检") :
+        definition.id == "purchase-sales-invoices" ? QStringLiteral("票据处理") : definition.title;
+    QListWidgetItem* item = new QListWidgetItem(displayTitle, m_moduleList);
     item->setData(Qt::UserRole, definition.id);
+    item->setData(Qt::UserRole + 1, displayTitle);
     item->setSizeHint(QSize(0, 56));
     item->setToolTip(definition.description);
     item->setIcon(ModuleIcon(definition.id, m_moduleList->palette(), style()));
@@ -337,8 +415,19 @@ void MainWindow::ActivateModule(int row)
     QWidget* page = m_workspacePages.value(moduleId, 0);
     if (page) {
         m_workspaceStack->setCurrentWidget(page);
-        if (m_accountButton) m_accountButton->setChecked(false);
+        m_headerTitle->setText(m_moduleList->item(row)->data(Qt::UserRole + 1).toString());
+        m_courseButton->setChecked(false);
+        m_accountButton->setChecked(false);
     }
+}
+
+void MainWindow::ShowCoursesPage()
+{
+    m_workspaceStack->setCurrentWidget(m_coursePage);
+    m_moduleList->setCurrentRow(-1);
+    m_headerTitle->setText(QStringLiteral("视频课程"));
+    m_courseButton->setChecked(true);
+    m_accountButton->setChecked(false);
 }
 
 void MainWindow::ShowAccountPage()
@@ -346,7 +435,28 @@ void MainWindow::ShowAccountPage()
     if (!m_accountPage) return;
     m_workspaceStack->setCurrentWidget(m_accountPage);
     m_moduleList->setCurrentRow(-1);
-    if (m_accountButton) m_accountButton->setChecked(true);
+    m_headerTitle->setText(QStringLiteral("我的"));
+    m_courseButton->setChecked(false);
+    m_accountButton->setChecked(true);
+}
+
+void MainWindow::SetSidebarCollapsed(bool collapsed)
+{
+    m_sidebar->setFixedWidth(collapsed ? 64 : 224);
+    for (const char* name : {"productName", "productDescription", "sidebarHint"})
+        if (QLabel* label = m_sidebar->findChild<QLabel*>(name)) label->setVisible(!collapsed);
+    for (int row = 0; row < m_moduleList->count(); ++row) {
+        QListWidgetItem* item = m_moduleList->item(row);
+        item->setText(collapsed ? QString() : item->data(Qt::UserRole + 1).toString());
+        item->setToolTip(item->data(Qt::UserRole + 1).toString());
+    }
+    m_courseButton->setText(collapsed ? QString() : QStringLiteral("视频课程"));
+    m_accountButton->setText(collapsed ? QString() : QStringLiteral("我的"));
+    m_courseButton->setToolTip(QStringLiteral("视频课程（当前未提供资源）"));
+    m_accountButton->setToolTip(QStringLiteral("我的"));
+    m_sidebarToggle->setIcon(style()->standardIcon(collapsed ? QStyle::SP_ArrowRight : QStyle::SP_ArrowLeft));
+    m_sidebarToggle->setAccessibleName(collapsed ? QStringLiteral("展开导航") : QStringLiteral("收起导航"));
+    m_sidebarToggle->setToolTip(m_sidebarToggle->accessibleName());
 }
 
 #ifdef CAISHUI_ACCOUNT_CLIENT
@@ -356,11 +466,6 @@ void MainWindow::SetAccountClient(AccountClient* client)
     scroll->setFrameShape(QFrame::NoFrame); scroll->setWidgetResizable(true);
     scroll->setWidget(new AccountWidget(client, scroll));
     m_accountPage = scroll; m_workspaceStack->addWidget(scroll);
-    QPushButton* accountButton = new QPushButton(QStringLiteral("我的"), m_moduleList->parentWidget());
-    m_accountButton = accountButton; accountButton->setCheckable(true);
-    accountButton->setObjectName("accountSecondary");
-    qobject_cast<QVBoxLayout*>(m_moduleList->parentWidget()->layout())->addWidget(accountButton);
-    connect(accountButton, &QPushButton::clicked, this, &MainWindow::ShowAccountPage);
     auto apply = [this]() {
         for (auto it = m_workspacePages.constBegin(); it != m_workspacePages.constEnd(); ++it) {
             const bool allowed = m_authorization && m_authorization->Allows(it.key());

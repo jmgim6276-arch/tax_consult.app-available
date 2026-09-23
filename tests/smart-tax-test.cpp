@@ -35,6 +35,9 @@
 #include <QLabel>
 #include <QSet>
 #include <QTextBrowser>
+#include <QToolButton>
+#include <QStackedWidget>
+#include <QFrame>
 #include <QDesktopServices>
 #include <QTreeWidget>
 #include <QUrl>
@@ -119,6 +122,7 @@ private slots:
     void boundaryAndValidation();
     void presentationContracts();
     void catalogNavigationAndCapture();
+    void shellNavigationAndHomeFeatures();
     void uiLifecycleAndCapture();
     void reportSourceOracle();
     void reportValidation();
@@ -651,6 +655,43 @@ void SmartTaxTest::catalogNavigationAndCapture()
     QTRY_VERIFY(calculate->isEnabled()); const QString result=workspace->ResultHtml(); QVERIFY(!result.isEmpty());
     back->click(); cards[0]->click(); QCOMPARE(salary->text(),QString("10000")); QCOMPARE(workspace->ResultHtml(),result);
     back->click(); cards[1]->click(); QVERIFY(workspace->ResultHtml().isEmpty());
+}
+
+void SmartTaxTest::shellNavigationAndHomeFeatures()
+{
+    MainWindow window; window.resize(1360,860); window.show(); QTest::qWait(50);
+    auto menu=window.findChild<QListWidget*>("moduleList"); QVERIFY(menu);
+    QCOMPARE(menu->count(),5);
+    const QStringList moduleIds={"smart-tax","financial-statements","purchase-sales-invoices","tax-library","contract-library"};
+    for(const QString& id:moduleIds) QVERIFY(ModuleRow(menu,id)>=0);
+    auto stack=window.findChild<QStackedWidget*>("workspaceStack"); QVERIFY(stack);
+    auto secondary=window.findChildren<QPushButton*>("secondaryNavigation"); QCOMPARE(secondary.size(),2);
+    secondary[0]->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("courseUnavailablePage"));
+    secondary[1]->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("accountUnavailablePage"));
+    menu->setCurrentRow(ModuleRow(menu,"smart-tax"));
+    auto workspace=window.findChild<SmartTaxWorkspace*>(); QVERIFY(workspace);
+    auto card=workspace->findChild<QPushButton*>("smartTaxCategory_invoice-uplift"); QVERIFY(card);
+    auto favorite=card->findChild<QToolButton*>("smartTaxFavorite"); QVERIFY(favorite);
+    if(favorite->isChecked()) favorite->click();
+    favorite->click(); QVERIFY(favorite->isChecked());
+    QVERIFY(workspace->findChild<QWidget*>("smartTaxHome")->isVisible());
+    auto filters=workspace->findChildren<QPushButton*>("smartTaxGroupFilter"); QCOMPARE(filters.size(),7);
+    filters[6]->click(); QVERIFY(!card->isHidden());
+    int visible=0;
+    for(auto item:workspace->findChild<QWidget*>("smartTaxCategoryGrid")->findChildren<QPushButton*>(QString(),Qt::FindDirectChildrenOnly))
+        if(!item->isHidden()) ++visible;
+    QVERIFY(visible>=1);
+    filters[0]->click(); favorite->click(); QVERIFY(!favorite->isChecked());
+    card->click(); QVERIFY(workspace->findChild<QWidget*>("smartTaxDetail")->isVisible());
+    workspace->findChild<QPushButton*>("smartTaxBack")->click();
+    QVERIFY(!workspace->findChildren<QPushButton*>("smartTaxRecentLink").isEmpty());
+    auto sidebar=window.findChild<QFrame*>("sidebar"); QVERIFY(sidebar);
+    auto toggle=window.findChild<QPushButton*>("sidebarToggle"); QVERIFY(toggle);
+    toggle->click(); QTest::qWait(50); QCOMPARE(sidebar->width(),64);
+    for(int i=0;i<menu->count();++i) QVERIFY(menu->item(i)->text().isEmpty());
+    QDir().mkpath("capture"); QVERIFY(window.grab().save("capture/shell-collapsed-1360.png"));
+    toggle->click(); QCOMPARE(sidebar->width(),224);
+    for(int i=0;i<menu->count();++i) QVERIFY(!menu->item(i)->text().isEmpty());
 }
 
 void SmartTaxTest::uiLifecycleAndCapture()

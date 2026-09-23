@@ -2,9 +2,13 @@
 
 核对日期：2026-09-23。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
-## UI 重设计 U0 源码检查点（待提交标签）
+## UI 重设计 U1 检查点（待提交标签）
 
-关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42)。本轮开发工作树分支 `feat/qt-ui-redesign-u0-u2-20260923` 以 `48ea0be9f9c8991a52fe403f181bf005c2e3ffff` / `checkpoint/20260923-startup-splash-icon-delivery` 为起点。U0 预定检查点 `checkpoint/20260923-ui-redesign-u0`：只记录真实 Qt 基线、测试导航定位修正、54 场景清单与原版截图，不改变应用运行源码。运行包继续是下文 `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3` 对应的完整业务版 `_2`，清单 SHA256 仍为 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`。整体回退参考 `checkpoint/20260923-startup-splash-icon-delivery`；下一步实施 U1 主框架与首页，再做 U2 两样板并等待视觉确认。当前普通 UI 壳构建不是该完整运行包。
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。本次 U1 从 `ed2d73a4b13bd7c6367058f96fe3125d9341e0a5` / `checkpoint/20260923-ui-redesign-u0` 出发，新增 Qt 主框架的七项导航语义和 24 场景分组首页。预定标签 `checkpoint/20260923-ui-redesign-u1`。UI 壳实际 release 部署构建与算税回归已通过；完整业务包继续使用下文 `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3`，尚未由本分支重建。回退 U1 使用 U0 标签，整体回退使用 `checkpoint/20260923-startup-splash-icon-delivery`。下一步只做 `invoice-uplift` 和 `annual-planning` 两个 U2 样板，随后等待视觉确认。
+
+## UI 重设计 U0 源码检查点
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42)。本轮开发工作树分支 `feat/qt-ui-redesign-u0-u2-20260923` 以 `48ea0be9f9c8991a52fe403f181bf005c2e3ffff` / `checkpoint/20260923-startup-splash-icon-delivery` 为起点。U0 提交 `ed2d73a4b13bd7c6367058f96fe3125d9341e0a5`，检查点 `checkpoint/20260923-ui-redesign-u0`：只记录真实 Qt 基线、测试导航定位修正、54 场景清单与原版截图，不改变应用运行源码。运行包继续是下文 `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3` 对应的完整业务版 `_2`，清单 SHA256 仍为 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`。整体回退参考 `checkpoint/20260923-startup-splash-icon-delivery`；当前普通 UI 壳构建不是该完整运行包。
 
 ## 固定身份
 

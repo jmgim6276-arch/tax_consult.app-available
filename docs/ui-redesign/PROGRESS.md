@@ -5,7 +5,7 @@
 | 阶段 | 状态 | 证据 | 后续 |
 | --- | --- | --- | --- |
 | U0 真实工程核验 | 已完成 | `BASELINE.md`、`SCENARIOS.json`、`NAVIGATION_MAP.md`、`GAPS.md`、`baseline/`、`logs/u0-*`；原算税测试 21 Pass、0 Fail、2 Skip | 进入 U1；Excel worker 专项另验 |
-| U1 主框架与首页 | 未开始 | — | 七项显示映射、分组搜索、收藏与最近使用 |
+| U1 主框架与首页 | 已完成 | `screenshots/u1-*.png`、`logs/u1-*`；七项导航、24 入口分组搜索、收藏和最近使用；算税测试 22 Pass、0 Fail、2 Skip | 进入 U2 两个样板 |
 | U2 两个真实样板 | 未开始 | — | `invoice-uplift`、`annual-planning`；截图与回归后停在视觉验收点 |
 | U3–U7 | 未开始 | — | 等待 U2 视觉确认，不自动启动 |
 

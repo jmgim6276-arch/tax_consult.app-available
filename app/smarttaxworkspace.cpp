@@ -36,6 +36,8 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalBlocker>
+#include <QSettings>
+#include <QCoreApplication>
 #include <QSet>
 #include <QImage>
 #include <QJsonDocument>
@@ -114,6 +116,10 @@ const TaxCategory categories[] = {
     {"vehicle-trade", "买车 / 卖车算税", "vehicle-purchase|vehicle-sale", 0xf0ec, "#6B61C9"}
 };
 const int categoryCount = sizeof(categories) / sizeof(categories[0]);
+const QStringList groupNames = {QStringLiteral("个人与薪酬"), QStringLiteral("经营与主体"),
+    QStringLiteral("股权与退出"), QStringLiteral("发票与税负"), QStringLiteral("房产与车辆")};
+const QList<QList<int>> groupCategories = {{0,1,2,3}, {4,5,8,12}, {6,7,9,10,11},
+    {13,14,15,16,17,18,19}, {20,21,22,23}};
 
 QStringList CategoryScenarios(int index)
 {
@@ -147,8 +153,21 @@ public:
         setCursor(Qt::PointingHandCursor);
         setFocusPolicy(Qt::StrongFocus);
         setAccessibleName(text() + QStringLiteral("，%1 个测算项目").arg(count));
+        m_favorite = new QToolButton(this);
+        m_favorite->setObjectName("smartTaxFavorite");
+        m_favorite->setText(QStringLiteral("收藏"));
+        m_favorite->setCheckable(true);
+        m_favorite->setCursor(Qt::PointingHandCursor);
+        m_favorite->setFixedSize(54, 28);
+        m_favorite->setAccessibleName(text() + QStringLiteral("，收藏"));
     }
+    QToolButton* favoriteButton() const { return m_favorite; }
 protected:
+    void resizeEvent(QResizeEvent* event) override
+    {
+        QPushButton::resizeEvent(event);
+        m_favorite->move(width()-64, height()-37);
+    }
     void paintEvent(QPaintEvent*) override
     {
         QPainter painter(this);
@@ -179,6 +198,7 @@ private:
     const ushort m_glyph;
     const QColor m_color;
     QString m_iconFamily;
+    QToolButton* m_favorite = nullptr;
 };
 
 class HintLineEdit : public QLineEdit
@@ -247,25 +267,55 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     home->setContentsMargins(32,28,32,30); home->setSpacing(18);
     QHBoxLayout* homeHeader=new QHBoxLayout;
     homeHeader->addWidget(Label(QStringLiteral("智能算税"),"smartTaxHomeTitle",m_home),1);
-    m_search=new HintLineEdit(QStringLiteral("搜索业务或测算项目"),m_home); m_search->setObjectName("smartTaxSearch");
+    m_search=new HintLineEdit(QStringLiteral("搜索算税场景"),m_home); m_search->setObjectName("smartTaxSearch");
     m_search->setAccessibleName(QStringLiteral("搜索算税业务或测算项目"));
     m_search->setClearButtonEnabled(true); m_search->setFixedWidth(260); m_search->setMaxLength(80);
     homeHeader->addWidget(m_search);
     home->addLayout(homeHeader);
-    m_catalogStatus=Label(QStringLiteral("选择业务分类，进入对应测算。"),"smartTaxCatalogStatus",m_home);
-    home->addWidget(m_catalogStatus);
-    for (const auto& tool : ModuleCatalog::CalculatorDialogs()) {
-        QPushButton* entry = new QPushButton(tool.second, m_home);
-        entry->setObjectName("calculatorDialog_" + tool.first);
-        entry->setToolTip(QStringLiteral("打开按原版源码重建的年薪规划窗口"));
-        home->addWidget(entry);
-        connect(entry, &QPushButton::clicked, this, [this, tool]() {
-            if (!m_authorization || m_authorization->Allows("smart-tax"))
-                emit CalculatorDialogRequested(tool.first);
+    QLabel* homeIntroduction=Label(QStringLiteral("从业务场景出发，填写参数并查看税费明细。"),"smartTaxHomeIntroduction",m_home);
+    home->addWidget(homeIntroduction);
+    QHBoxLayout* recentHeader=new QHBoxLayout;
+    recentHeader->addWidget(Label(QStringLiteral("最近使用"),"smartTaxHomeSection",m_home));
+    recentHeader->addStretch();
+    home->addLayout(recentHeader);
+    QWidget* recentContainer=new QWidget(m_home);
+    recentContainer->setObjectName("smartTaxRecent");
+    m_recentLinks=new QHBoxLayout(recentContainer);
+    m_recentLinks->setContentsMargins(0,0,0,0);
+    m_recentLinks->setSpacing(10);
+    m_recentEmpty=Label(QStringLiteral("暂无最近使用的测算场景。"),"smartTaxRecentEmpty",recentContainer);
+    home->addWidget(recentContainer);
+    if(!QCoreApplication::organizationName().isEmpty() && !QCoreApplication::applicationName().isEmpty()) {
+        QSettings settings;
+        m_favorites=settings.value("ui/smart-tax/favorites").toStringList();
+        m_recentRecords=settings.value("ui/smart-tax/recent").toStringList();
+    }
+    RefreshRecent();
+    QHBoxLayout* groupFilterLayout=new QHBoxLayout;
+    groupFilterLayout->setSpacing(8);
+    const QStringList filterNames={QStringLiteral("全部"),groupNames[0],groupNames[1],groupNames[2],groupNames[3],groupNames[4],QStringLiteral("已收藏")};
+    for(int filter=0;filter<filterNames.size();++filter) {
+        QPushButton* choice=new QPushButton(filterNames[filter],m_home);
+        choice->setObjectName("smartTaxGroupFilter");
+        choice->setCheckable(true);
+        choice->setChecked(filter==0);
+        choice->setProperty("filterIndex",filter);
+        choice->setAccessibleName(filterNames[filter]+QStringLiteral("场景筛选"));
+        groupFilterLayout->addWidget(choice);
+        m_groupFilters<<choice;
+        connect(choice,&QPushButton::clicked,this,[this,filter](){
+            m_activeGroup=filter==0?-1:filter==6?-2:filter-1;
+            for(int i=0;i<m_groupFilters.size();++i) m_groupFilters[i]->setChecked(i==filter);
+            FilterCategories(); ScrollToTop();
         });
     }
+    groupFilterLayout->addStretch();
+    home->addLayout(groupFilterLayout);
+    m_catalogStatus=Label(QStringLiteral("选择业务分类，进入对应测算。"),"smartTaxCatalogStatus",m_home);
+    home->addWidget(m_catalogStatus);
     m_categoryGrid=new QWidget(m_home); m_categoryGrid->setObjectName("smartTaxCategoryGrid");
     m_grid=new QGridLayout(m_categoryGrid); m_grid->setContentsMargins(0,0,0,0); m_grid->setSpacing(14);
+    for(const QString& title:groupNames) m_groupTitles<<Label(title,"smartTaxGroupTitle",m_categoryGrid);
     for(int index=0;index<categoryCount;++index) {
         const QStringList ids=CategoryScenarios(index);
         CategoryButton* button=new CategoryButton(categories[index],ids.size(),m_categoryGrid);
@@ -275,10 +325,36 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
         for(const QString& id:ids) for(const SmartTaxScenario& scenario:m_scenarios)
             if(scenario.id==id) titles<<scenario.title;
         button->setToolTip(titles.join('\n')); button->setAccessibleDescription(titles.join(QStringLiteral("、")));
+        QStringList searchable=titles;
+        for(const QString& id:ids) for(const SmartTaxScenario& scenario:m_scenarios)
+            if(scenario.id==id) searchable<<scenario.description;
+        button->setProperty("searchCorpus",searchable.join(QStringLiteral(" ")));
         button->installEventFilter(this); m_categoryButtons<<button;
         connect(button,&QPushButton::clicked,this,[this,index](){OpenCategory(index);});
+        QToolButton* favorite=button->favoriteButton();
+        favorite->setChecked(m_favorites.contains(ids.first()));
+        favorite->setText(favorite->isChecked()?QStringLiteral("已收藏"):QStringLiteral("收藏"));
+        connect(favorite,&QToolButton::clicked,this,[this,index](){ToggleFavorite(index);});
     }
-    home->addWidget(m_categoryGrid); home->addStretch();
+    home->addWidget(m_categoryGrid);
+    QFrame* legacyTools=new QFrame(m_home);
+    legacyTools->setObjectName("smartTaxLegacyTools");
+    QVBoxLayout* legacyLayout=new QVBoxLayout(legacyTools);
+    legacyLayout->setContentsMargins(0,16,0,0);
+    legacyLayout->addWidget(Label(QStringLiteral("专项规划工具"),"smartTaxHomeSection",legacyTools));
+    QHBoxLayout* legacyButtons=new QHBoxLayout;
+    for (const auto& tool : ModuleCatalog::CalculatorDialogs()) {
+        QPushButton* entry = new QPushButton(tool.second, legacyTools);
+        entry->setObjectName("calculatorDialog_" + tool.first);
+        entry->setToolTip(QStringLiteral("打开现有专项规划窗口"));
+        legacyButtons->addWidget(entry);
+        connect(entry, &QPushButton::clicked, this, [this, tool]() {
+            if (!m_authorization || m_authorization->Allows("smart-tax")) emit CalculatorDialogRequested(tool.first);
+        });
+    }
+    legacyButtons->addStretch();
+    legacyLayout->addLayout(legacyButtons);
+    home->addWidget(legacyTools); home->addStretch();
     pages->addWidget(m_home,1);
     m_detail=new QWidget(this); m_detail->setObjectName("smartTaxDetail");
     pages->addWidget(m_detail,1);
@@ -363,7 +439,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     connect(back,&QPushButton::clicked,this,&SmartTaxWorkspace::ShowCategories);
     connect(m_search,&QLineEdit::textChanged,this,[this](){FilterCategories();ScrollToTop();});
     connect(m_search,&QLineEdit::returnPressed,this,[this](){
-        for(int i=0;i<m_categoryButtons.size();++i) if(!m_categoryButtons[i]->isHidden()) {OpenCategory(i);break;}
+        if(!m_displayOrder.isEmpty()) OpenCategory(m_displayOrder.first());
     });
     connect(m_unit, SIGNAL(currentIndexChanged(int)), this, SLOT(ChangeUnit(int)));
     connect(m_calculate,&QPushButton::clicked,this,&SmartTaxWorkspace::Calculate);
@@ -375,6 +451,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     });
     OpenScenario("salary");
     ShowCategories();
+    m_trackRecent=true;
 }
 
 bool SmartTaxWorkspace::OpenScenario(const QString& id)
@@ -401,6 +478,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     m_categoryTitle->setText(QString::fromUtf8(categories[category].title));
     m_home->hide(); m_detail->show();
     if(changed) ChangeScenario();
+    RecordRecent(id);
     if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
     else findChild<QPushButton*>("smartTaxBack")->setFocus(Qt::OtherFocusReason);
     ScrollToTop();
@@ -415,12 +493,16 @@ void SmartTaxWorkspace::OpenCategory(int index)
     if(!query.isEmpty() && !QString::fromUtf8(categories[index].title).contains(query,Qt::CaseInsensitive)) {
         for(const QString& id:ids) {
             bool found=false;
-            for(const SmartTaxScenario& scenario:m_scenarios) if(scenario.id==id && scenario.title.contains(query,Qt::CaseInsensitive)) {target=id;found=true;break;}
+            for(const SmartTaxScenario& scenario:m_scenarios) if(scenario.id==id &&
+                (scenario.title.contains(query,Qt::CaseInsensitive) || scenario.description.contains(query,Qt::CaseInsensitive))) {target=id;found=true;break;}
             if(found) break;
         }
     }
     if (target == "equity-income" || target == "dividend") {
-        if (!m_authorization || m_authorization->Allows("smart-tax")) emit CalculatorDialogRequested(target);
+        if (!m_authorization || m_authorization->Allows("smart-tax")) {
+            RecordRecent(target);
+            emit CalculatorDialogRequested(target);
+        }
         return;
     }
     OpenScenario(target);
@@ -450,19 +532,101 @@ void SmartTaxWorkspace::ScrollToTop()
 void SmartTaxWorkspace::FilterCategories()
 {
     while(QLayoutItem* item=m_grid->takeAt(0)) delete item;
-    m_gridColumns=m_categoryGrid->width()>=860 ? 4 : 3;
+    m_gridColumns=m_categoryGrid->width()>=860 ? 4 : m_categoryGrid->width()>=620 ? 3 : 2;
     for(int i=0;i<4;++i) m_grid->setColumnStretch(i,i<m_gridColumns?1:0);
     const QString query=m_search->text().trimmed();
     int shown=0;
-    for(int i=0;i<categoryCount;++i) {
-        QPushButton* button=m_categoryButtons[i];
-        const bool matches=query.isEmpty() || button->text().contains(query,Qt::CaseInsensitive) || button->accessibleDescription().contains(query,Qt::CaseInsensitive);
-        button->setVisible(matches);
-        if(matches) {m_grid->addWidget(button,shown/m_gridColumns,shown%m_gridColumns);++shown;}
+    int row=0;
+    m_displayOrder.clear();
+    for(int group=0;group<groupNames.size();++group) {
+        int groupShown=0;
+        for(int index:groupCategories[group]) {
+            QPushButton* button=m_categoryButtons[index];
+            const bool matchGroup=m_activeGroup==-1 || m_activeGroup==group ||
+                (m_activeGroup==-2 && m_favorites.contains(CategoryScenarios(index).first()));
+            const bool matchQuery=query.isEmpty() || button->text().contains(query,Qt::CaseInsensitive) ||
+                button->property("searchCorpus").toString().contains(query,Qt::CaseInsensitive);
+            const bool matches=matchGroup && matchQuery;
+            button->setVisible(matches);
+            if(!matches) continue;
+            if(groupShown==0) {
+                m_groupTitles[group]->show();
+                m_grid->addWidget(m_groupTitles[group],row++,0,1,m_gridColumns);
+            }
+            m_grid->addWidget(button,row+groupShown/m_gridColumns,groupShown%m_gridColumns);
+            m_displayOrder<<index;
+            ++groupShown; ++shown;
+        }
+        if(groupShown) row+=(groupShown+m_gridColumns-1)/m_gridColumns;
+        else m_groupTitles[group]->hide();
     }
-    m_catalogStatus->setText(query.isEmpty()?QStringLiteral("选择业务分类，进入对应测算。"):
-        shown?QStringLiteral("找到 %1 类业务，点击卡片查看测算项目。").arg(shown):QStringLiteral("没有找到对应业务，请换个关键词或清除搜索。"));
+    m_catalogStatus->setText(shown?QStringLiteral("共 %1 类业务场景，选择后填写参数进行测算。").arg(shown):
+        m_activeGroup==-2?QStringLiteral("还没有收藏的场景。可在场景卡片上点击“收藏”。"):
+        QStringLiteral("没有找到对应业务，请换个关键词或清除筛选。"));
     m_categoryGrid->setVisible(shown>0);
+}
+
+void SmartTaxWorkspace::ToggleFavorite(int index)
+{
+    const QString id=CategoryScenarios(index).first();
+    if(m_favorites.contains(id)) m_favorites.removeAll(id);
+    else m_favorites<<id;
+    if(!QCoreApplication::organizationName().isEmpty() && !QCoreApplication::applicationName().isEmpty()) {
+        QSettings settings;
+        settings.setValue("ui/smart-tax/favorites",m_favorites);
+    }
+    QToolButton* favorite=static_cast<CategoryButton*>(m_categoryButtons[index])->favoriteButton();
+    favorite->setChecked(m_favorites.contains(id));
+    favorite->setText(favorite->isChecked()?QStringLiteral("已收藏"):QStringLiteral("收藏"));
+    FilterCategories();
+}
+
+void SmartTaxWorkspace::RecordRecent(const QString& id)
+{
+    if(!m_trackRecent) return;
+    bool known=false;
+    for(const SmartTaxScenario& scenario:m_scenarios) if(scenario.id==id) {known=true;break;}
+    if(!known) return;
+    for(int i=m_recentRecords.size()-1;i>=0;--i)
+        if(m_recentRecords[i].section('|',0,0)==id) m_recentRecords.removeAt(i);
+    m_recentRecords.prepend(id+"|"+QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+    while(m_recentRecords.size()>8) m_recentRecords.removeLast();
+    if(!QCoreApplication::organizationName().isEmpty() && !QCoreApplication::applicationName().isEmpty()) {
+        QSettings settings;
+        settings.setValue("ui/smart-tax/recent",m_recentRecords);
+    }
+    RefreshRecent();
+}
+
+void SmartTaxWorkspace::RefreshRecent()
+{
+    while(QLayoutItem* item=m_recentLinks->takeAt(0)) {
+        if(item->widget() && item->widget()!=m_recentEmpty) item->widget()->deleteLater();
+        delete item;
+    }
+    int shown=0;
+    for(const QString& record:m_recentRecords) {
+        const QString id=record.section('|',0,0);
+        for(const SmartTaxScenario& scenario:m_scenarios) if(scenario.id==id) {
+            QPushButton* recent=new QPushButton(scenario.title,m_home);
+            recent->setObjectName("smartTaxRecentLink");
+            recent->setToolTip(QStringLiteral("最近使用：")+scenario.title);
+            m_recentLinks->addWidget(recent);
+            connect(recent,&QPushButton::clicked,this,[this,id](){
+                if(id=="equity-income" || id=="dividend") {
+                    if(!m_authorization || m_authorization->Allows("smart-tax")) {
+                        RecordRecent(id); emit CalculatorDialogRequested(id);
+                    }
+                } else OpenScenario(id);
+            });
+            ++shown;
+            break;
+        }
+        if(shown==4) break;
+    }
+    m_recentEmpty->setVisible(shown==0);
+    if(shown==0) m_recentLinks->addWidget(m_recentEmpty);
+    m_recentLinks->addStretch();
 }
 
 void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
@@ -485,7 +649,7 @@ bool SmartTaxWorkspace::eventFilter(QObject* watched, QEvent* event)
         const int step=key==Qt::Key_Right?1:key==Qt::Key_Left?-1:key==Qt::Key_Down?m_gridColumns:key==Qt::Key_Up?-m_gridColumns:0;
         if(step) {
             QList<QPushButton*> visible;
-            for(QPushButton* candidate:m_categoryButtons) if(!candidate->isHidden()) visible<<candidate;
+            for(int category:m_displayOrder) visible<<m_categoryButtons[category];
             const int index=visible.indexOf(button), next=index+step;
             if(index>=0 && next>=0 && next<visible.size()) {
                 visible[next]->setFocus(Qt::OtherFocusReason);
