@@ -15,6 +15,8 @@ class QStackedWidget;
 class QPushButton;
 class QFrame;
 class QLabel;
+class QLineEdit;
+class SmartTaxWorkspace;
 
 class MainWindow : public QMainWindow
 {
@@ -75,6 +77,8 @@ private:
     QStackedWidget* m_workspaceStack;
     QFrame* m_sidebar = nullptr;
     QLabel* m_headerTitle = nullptr;
+    QLineEdit* m_headerSearch = nullptr;
+    SmartTaxWorkspace* m_smartTax = nullptr;
     QPushButton* m_sidebarToggle = nullptr;
     QPushButton* m_courseButton = nullptr;
     QWidget* m_coursePage = nullptr;

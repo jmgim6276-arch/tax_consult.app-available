@@ -24,6 +24,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QPainter>
@@ -46,11 +47,11 @@ Dialog* CreateCalculatorDialog(QWidget* parent, WorkAuthorization* authorization
 QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style)
 {
     static const QMap<QString, QPair<ushort, QString>> icons = {
-        {"smart-tax", {0xf1ec, "#397ACC"}},               // calculator
-        {"financial-statements", {0xf080, "#C8750D"}},    // bar-chart
-        {"purchase-sales-invoices", {0xf0f6, "#448C64"}}, // file-text-o
-        {"tax-library", {0xf02d, "#6257BE"}},             // book
-        {"contract-library", {0xf15c, "#318BA2"}}         // file-text
+        {"smart-tax", {0xf1ec, "#B72BDD"}},               // calculator
+        {"financial-statements", {0xf080, "#B9B9BD"}},    // bar-chart
+        {"purchase-sales-invoices", {0xf0f6, "#B9B9BD"}}, // file-text-o
+        {"tax-library", {0xf02d, "#B9B9BD"}},             // book
+        {"contract-library", {0xf15c, "#B9B9BD"}}         // file-text
     };
     static const int fontId = QFontDatabase::addApplicationFont(
         ":/historical/fontawesome4/fonts/fontawesome-webfont.ttf");
@@ -93,7 +94,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
       m_authorization(authorization)
 {
     setObjectName("mainWindow");
-    setWindowTitle(QStringLiteral("财税分析工具"));
+    setWindowTitle(QStringLiteral("凯旋创智财税专家v3."));
     setWindowIcon(StartupAppearance::WindowIcon());
     setMinimumSize(1120, 720);
     resize(1360, 860);
@@ -102,17 +103,48 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     centralWidget->setObjectName("appRoot");
     setCentralWidget(centralWidget);
 
-    QHBoxLayout* shellLayout = new QHBoxLayout(centralWidget);
+    QVBoxLayout* windowLayout = new QVBoxLayout(centralWidget);
+    windowLayout->setContentsMargins(0, 0, 0, 0);
+    windowLayout->setSpacing(0);
+    QFrame* header = new QFrame(centralWidget);
+    header->setObjectName("workspaceHeader");
+    QHBoxLayout* headerLayout = new QHBoxLayout(header);
+    headerLayout->setContentsMargins(14, 0, 16, 0);
+    headerLayout->setSpacing(5);
+    QLabel* brandIcon=new QLabel(QString(QChar(0xf0ac)),header);
+    static const int brandFontId=QFontDatabase::addApplicationFont(":/historical/fontawesome4/fonts/fontawesome-webfont.ttf");
+    const QStringList brandFamilies=QFontDatabase::applicationFontFamilies(brandFontId);
+    if(!brandFamilies.isEmpty()) {QFont iconFont(brandFamilies.first());iconFont.setPixelSize(24);brandIcon->setFont(iconFont);}
+    brandIcon->setObjectName("workspaceBrandIcon");
+    brandIcon->setFixedWidth(36);
+    headerLayout->addWidget(brandIcon);
+    QLabel* brand = new QLabel(QStringLiteral("凯旋创智财税专家v3."), header);
+    brand->setObjectName("workspaceBrand");
+    brand->setMinimumWidth(145);
+    headerLayout->addWidget(brand);
+    m_headerSearch = new QLineEdit(header);
+    m_headerSearch->setObjectName("workspaceSearch");
+    m_headerSearch->setPlaceholderText(QStringLiteral("搜索算税场景"));
+    m_headerSearch->setAccessibleName(QStringLiteral("搜索算税场景"));
+    m_headerSearch->setMaxLength(80);
+    m_headerSearch->setClearButtonEnabled(true);
+    headerLayout->addWidget(m_headerSearch);
+    headerLayout->addStretch();
+    m_headerTitle = new QLabel(header);
+    m_headerTitle->hide();
+    windowLayout->addWidget(header);
+    QHBoxLayout* shellLayout = new QHBoxLayout;
     shellLayout->setContentsMargins(0, 0, 0, 0);
     shellLayout->setSpacing(0);
+    windowLayout->addLayout(shellLayout, 1);
 
     QFrame* sidebar = new QFrame(centralWidget);
     m_sidebar = sidebar;
     sidebar->setObjectName("sidebar");
-    sidebar->setFixedWidth(224);
+    sidebar->setFixedWidth(190);
 
     QVBoxLayout* sidebarLayout = new QVBoxLayout(sidebar);
-    sidebarLayout->setContentsMargins(12, 20, 12, 18);
+    sidebarLayout->setContentsMargins(10, 12, 10, 18);
     sidebarLayout->setSpacing(0);
 
     m_sidebarToggle = new QPushButton(sidebar);
@@ -127,6 +159,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     productLabel->setObjectName("productName");
     QLabel* productDescription = new QLabel(QStringLiteral("风险分析与智能算税"), sidebar);
     productDescription->setObjectName("productDescription");
+    productLabel->hide(); productDescription->hide(); m_sidebarToggle->hide();
 
     m_moduleList = new QListWidget(sidebar);
     m_moduleList->setObjectName("moduleList");
@@ -146,11 +179,12 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
         sidebar);
     usageHint->setObjectName("sidebarHint");
     usageHint->setWordWrap(true);
+    usageHint->hide(); sidebarDivider->hide();
 
     sidebarLayout->addWidget(productLabel);
     sidebarLayout->addSpacing(4);
     sidebarLayout->addWidget(productDescription);
-    sidebarLayout->addSpacing(28);
+    sidebarLayout->addSpacing(8);
     sidebarLayout->addWidget(m_moduleList);
     m_courseButton = new QPushButton(QStringLiteral("视频课程"), sidebar);
     m_courseButton->setObjectName("secondaryNavigation");
@@ -173,15 +207,6 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     QVBoxLayout* contentLayout = new QVBoxLayout(content);
     contentLayout->setContentsMargins(0, 0, 0, 0);
     contentLayout->setSpacing(0);
-    QFrame* header = new QFrame(content);
-    header->setObjectName("workspaceHeader");
-    QHBoxLayout* headerLayout = new QHBoxLayout(header);
-    headerLayout->setContentsMargins(30, 0, 30, 0);
-    m_headerTitle = new QLabel(QStringLiteral("智能算税"), header);
-    m_headerTitle->setObjectName("workspaceHeaderTitle");
-    headerLayout->addWidget(m_headerTitle);
-    headerLayout->addStretch();
-    contentLayout->addWidget(header);
     m_workspaceStack = new QStackedWidget(content);
     m_workspaceStack->setObjectName("workspaceStack");
     contentLayout->addWidget(m_workspaceStack, 1);
@@ -192,7 +217,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     const QList<AnalysisModuleDefinition> modules = ModuleCatalog::DefaultModules();
     for (const AnalysisModuleDefinition& definition : modules)
         RegisterModule(definition);
-    m_moduleList->setFixedHeight(m_moduleList->count() * 56 + 8);
+    m_moduleList->setFixedHeight(m_moduleList->count() * 54 + 8);
 
     m_coursePage = new QWidget(m_workspaceStack);
     m_coursePage->setObjectName("courseUnavailablePage");
@@ -229,6 +254,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
             this, &MainWindow::ActivateModule);
     connect(m_moduleList, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
         ActivateModule(m_moduleList->row(item));
+        if(item->data(Qt::UserRole).toString()=="smart-tax" && m_smartTax) m_smartTax->ShowHome();
     });
     connect(m_courseButton, &QPushButton::clicked, this, &MainWindow::ShowCoursesPage);
     connect(m_accountButton, &QPushButton::clicked, this, &MainWindow::ShowAccountPage);
@@ -259,13 +285,16 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     }
 
     QScrollArea* scrollArea = new QScrollArea(m_workspaceStack);
-    scrollArea->setObjectName("analysisScrollArea");
+    scrollArea->setObjectName(definition.workflow == AnalysisModuleDefinition::SmartTax ?
+        "smartTaxScrollArea" : "analysisScrollArea");
     scrollArea->setFrameShape(QFrame::NoFrame);
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scrollArea->setWidgetResizable(true);
 
     if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
         SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
+        m_smartTax=smartTax;
+        connect(m_headerSearch,&QLineEdit::textChanged,smartTax,&SmartTaxWorkspace::SetSearchQuery);
         smartTax->SetAuthorization(m_authorization);
         const QMap<QString, std::function<QDialog*()>> calculatorFactories = {
             {"qgzch", [this, smartTax]() {
@@ -327,7 +356,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     QListWidgetItem* item = new QListWidgetItem(displayTitle, m_moduleList);
     item->setData(Qt::UserRole, definition.id);
     item->setData(Qt::UserRole + 1, displayTitle);
-    item->setSizeHint(QSize(0, 56));
+    item->setSizeHint(QSize(0, 54));
     item->setToolTip(definition.description);
     item->setIcon(ModuleIcon(definition.id, m_moduleList->palette(), style()));
 
@@ -416,6 +445,7 @@ void MainWindow::ActivateModule(int row)
     if (page) {
         m_workspaceStack->setCurrentWidget(page);
         m_headerTitle->setText(m_moduleList->item(row)->data(Qt::UserRole + 1).toString());
+        m_headerSearch->setEnabled(moduleId=="smart-tax");
         m_courseButton->setChecked(false);
         m_accountButton->setChecked(false);
     }
@@ -424,8 +454,9 @@ void MainWindow::ActivateModule(int row)
 void MainWindow::ShowCoursesPage()
 {
     m_workspaceStack->setCurrentWidget(m_coursePage);
-    m_moduleList->setCurrentRow(-1);
+    m_moduleList->clearSelection();
     m_headerTitle->setText(QStringLiteral("视频课程"));
+    m_headerSearch->setEnabled(false);
     m_courseButton->setChecked(true);
     m_accountButton->setChecked(false);
 }
@@ -434,17 +465,18 @@ void MainWindow::ShowAccountPage()
 {
     if (!m_accountPage) return;
     m_workspaceStack->setCurrentWidget(m_accountPage);
-    m_moduleList->setCurrentRow(-1);
+    m_moduleList->clearSelection();
     m_headerTitle->setText(QStringLiteral("我的"));
+    m_headerSearch->setEnabled(false);
     m_courseButton->setChecked(false);
     m_accountButton->setChecked(true);
 }
 
 void MainWindow::SetSidebarCollapsed(bool collapsed)
 {
-    m_sidebar->setFixedWidth(collapsed ? 64 : 224);
+    m_sidebar->setFixedWidth(collapsed ? 64 : 190);
     for (const char* name : {"productName", "productDescription", "sidebarHint"})
-        if (QLabel* label = m_sidebar->findChild<QLabel*>(name)) label->setVisible(!collapsed);
+        if (QLabel* label = m_sidebar->findChild<QLabel*>(name)) label->hide();
     for (int row = 0; row < m_moduleList->count(); ++row) {
         QListWidgetItem* item = m_moduleList->item(row);
         item->setText(collapsed ? QString() : item->data(Qt::UserRole + 1).toString());

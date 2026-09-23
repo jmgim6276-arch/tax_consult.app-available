@@ -5,7 +5,7 @@ QWidget#appRoot {
 }
 
 QFrame#sidebar {
-    background: #F8F9FB;
+    background: #FFFFFF;
     border: none;
     border-right: 1px solid #DDE2E8;
 }
@@ -17,18 +17,24 @@ QPushButton#sidebarToggle:hover, QPushButton#sidebarToggle:focus {
     background: #E8F1FF; border-color: #75AFFF;
 }
 QPushButton#secondaryNavigation {
-    min-height: 44px; padding: 0 14px; text-align: left;
-    color: #3D4854; background: transparent; border: 1px solid transparent;
+    min-height: 48px; padding: 0 16px; text-align: left;
+    color: #303139; background: transparent; border: 1px solid transparent;
     border-radius: 8px; font-size: 15px;
 }
 QPushButton#secondaryNavigation:hover, QPushButton#secondaryNavigation:checked {
-    color: #145EB7; background: #E8F1FF; border-color: #C9DEFF;
+    color: #24232C; background: #EBD7FF; border-color: #EBD7FF;
 }
 QFrame#workspaceHeader {
-    min-height: 52px; max-height: 52px; background: #FFFFFF;
-    border-bottom: 1px solid #DDE2E8;
+    min-height: 40px; max-height: 40px; background: #2D2D37;
+    border: none;
 }
-QLabel#workspaceHeaderTitle { color: #26313C; font-size: 15px; font-weight: 600; }
+QLabel#workspaceBrand { color: #FFFFFF; font-size: 14px; font-weight: 600; }
+QLabel#workspaceBrandIcon { color: #27A8DA; font-size: 24px; }
+QLineEdit#workspaceSearch {
+    min-width: 250px; max-width: 350px; min-height: 26px;
+    background: transparent; color: #FFFFFF; border: none; padding: 0 12px; font-size: 13px;
+}
+QLineEdit#workspaceSearch:focus { border: none; }
 QWidget#courseUnavailablePage, QWidget#accountUnavailablePage { background: #FFFFFF; }
 QLabel#courseUnavailableMessage, QLabel#accountUnavailableMessage {
     color: #596572; font-size: 14px;
@@ -49,14 +55,14 @@ QListWidget#moduleList {
     background: transparent;
     border: none;
     outline: none;
-    color: #3D4854;
+    color: #34343C;
     font-size: 15px;
 }
 
 QListWidget#moduleList::item {
     border: 1px solid transparent;
     border-radius: 8px;
-    margin: 3px 0;
+    margin: 7px 0;
     padding: 0 14px;
 }
 
@@ -66,9 +72,9 @@ QListWidget#moduleList::item:hover {
 }
 
 QListWidget#moduleList::item:selected {
-    background: #E8F1FF;
-    border-color: #C9DEFF;
-    color: #145EB7;
+    background: #EBD7FF;
+    border-color: #EBD7FF;
+    color: #25232D;
     font-weight: 600;
 }
 
@@ -444,6 +450,11 @@ QLabel#smartTaxRecentEmpty { color: #66717D; font-size: 13px; padding: 9px 0; }
 QPushButton#smartTaxRecentLink {
     min-height: 34px; padding: 0 12px; color: #185FAF;
     background: #F4F8FD; border: 1px solid #C9DEFF; border-radius: 6px;
+}
+QScrollArea#smartTaxScrollArea,
+QScrollArea#smartTaxScrollArea > QWidget > QWidget {
+    background: #2D2D37;
+    border: none;
 }
 QPushButton#smartTaxRecentLink:hover, QPushButton#smartTaxRecentLink:focus { background: #E8F1FF; border-color: #4C8DD9; }
 QPushButton#smartTaxGroupFilter {

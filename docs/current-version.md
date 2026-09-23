@@ -2,6 +2,10 @@
 
 核对日期：2026-09-23。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
+## U2 录屏视觉纠偏检查点（待用户验收）
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 U2 `1204560e900e756799f50217b5fcb975f29e2fc8` / `checkpoint/20260923-ui-redesign-u2` 出发，按用户最新要求使用原始录屏而非执行包浅色稿作为可见界面参照。本次检查点标签 `checkpoint/20260923-ui-redesign-u2-visual-replica`：Qt 首页为 24 张原序卡片，两个样板显示录屏中的初始字段状态与结果布局；`SmartTaxEngine`、税率、授权及字段含义未改。Qt 5.9 release UI 壳和业务版源码实际编译部署成功；完整算税回归 23 Pass、0 Fail、2 Skip，两个 Skip 为无显式资料/Excel worker 环境的专项测试。真 Qt `MainWindow::grab()` 截图、计算哈希对照和日志见 [U2 纠偏验收](ui-redesign/TEST_RESULTS.md)；本轮没有重新验证四种财税报告、生产账号或完整包。当前已验完整业务运行包仍是下文 `_2`，源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`、manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`，本候选不是该运行包。源码回退到 `checkpoint/20260923-ui-redesign-u2`；完整包回退仍按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步请用户直接在聊天中核对三张主画面及两张计算画面，确认 U2 后再定 U3，不自动迁移其他场景。
+
 ## UI 重设计 U2 源码检查点（待提交标签，等待视觉确认）
 
 关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 U1 `226e040ae9029cfd1c0cce78b99cb3fa44a986b3` / `checkpoint/20260923-ui-redesign-u1` 出发，只完成 `invoice-uplift`、`annual-planning` 两个 Qt 样板。预定标签 `checkpoint/20260923-ui-redesign-u2`；release UI 壳、业务版源码和账号版本地演练配置均实际编译成功，Qt 算税回归 23 Pass、0 Fail、2 Skip。完整 HTML 输出与原引擎哈希对照，真实 Qt 截图在 `docs/ui-redesign/screenshots/`，验收记录在 `docs/ui-redesign/TEST_RESULTS.md`。当前完整业务运行包仍是下文 `_2` / `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3`；本分支业务构建尚未做整包四报告和账号运行验收。U2 源码回退到 U1 标签；整体回退到 `checkpoint/20260923-startup-splash-icon-delivery`。下一步等待用户确认样板视觉方向，不自动进入 U3。

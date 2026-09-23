@@ -36,6 +36,8 @@ public:
     bool SaveResult(const QString& path, QString* error = 0) const;
     bool StartRecordImport(const QString& path);
     bool OpenScenario(const QString& id);
+    void SetSearchQuery(const QString& query);
+    void ShowHome();
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
 
 signals:
@@ -105,6 +107,9 @@ private:
     QTabBar* m_scenario;
     QComboBox* m_unit;
     QLabel *m_description, *m_basis, *m_status, *m_breadcrumb = nullptr;
+    QLabel* m_unitLabel = nullptr;
+    QLabel* m_resultUnitLabel = nullptr;
+    QWidget* m_introSpacer = nullptr;
     QVBoxLayout* m_form;
     QSplitter* m_body;
     QLabel *m_inputTitle, *m_resultTitle;
@@ -119,6 +124,8 @@ private:
     QTextBrowser* m_result;
     QPushButton *m_calculate, *m_export, *m_copy, *m_openReport;
     QPushButton* m_clearResult = nullptr;
+    QWidget* m_actionLead = nullptr;
+    QWidget* m_actionGap = nullptr;
     QTableWidget* m_shareholders;
     QTableWidget* m_records;
     QLabel* m_shareTotal;
