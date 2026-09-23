@@ -34,6 +34,39 @@ class EquityIncomeDialogTests : public QObject
 {
     Q_OBJECT
 private slots:
+    void dialogsCreatedOnDemand() {
+        WorkAuthorization authorization;
+        MainWindow window(nullptr, &authorization); window.show();
+        auto workspace = window.findChild<SmartTaxWorkspace*>(); QVERIFY(workspace);
+        QVERIFY(window.findChildren<QDialog*>(QString(), Qt::FindDirectChildrenOnly).isEmpty());
+        QVERIFY(QMetaObject::invokeMethod(workspace, "CalculatorDialogRequested", Q_ARG(QString, QString("qgq"))));
+        QVERIFY(window.findChildren<QDialog*>(QString(), Qt::FindDirectChildrenOnly).isEmpty());
+        authorization.Grant({"smart-tax"}, 60000);
+        const QMap<QString, QString> classes = {{"qgzch", "QGZCHDlg"}, {"qlwbc", "QLWBCDlg"},
+            {"qgth", "QGTHDlg"}, {"qkpjs", "QKPJSDlg"}, {"qgq", "QGQDlg"}};
+        int count = 0;
+        for (auto it = classes.constBegin(); it != classes.constEnd(); ++it) {
+            QVERIFY(QMetaObject::invokeMethod(workspace, "CalculatorDialogRequested", Q_ARG(QString, it.key())));
+            const auto dialogs = window.findChildren<QDialog*>(QString(), Qt::FindDirectChildrenOnly);
+            QCOMPARE(dialogs.size(), ++count);
+            QDialog* opened = nullptr;
+            for (auto dialog : dialogs) if (dialog->isVisible()) opened = dialog;
+            QVERIFY(opened); QCOMPARE(QString(opened->metaObject()->className()), it.value());
+            opened->close();
+            QVERIFY(QMetaObject::invokeMethod(workspace, "CalculatorDialogRequested", Q_ARG(QString, it.key())));
+            QVERIFY(opened->isVisible());
+            QCOMPARE(window.findChildren<QDialog*>(QString(), Qt::FindDirectChildrenOnly).size(), count);
+            opened->close();
+        }
+        auto equity = window.findChild<QGQDlg*>(); QVERIFY(equity);
+        QVERIFY(QMetaObject::invokeMethod(workspace, "CalculatorDialogRequested", Q_ARG(QString, QString("dividend"))));
+        QVERIFY(equity->isVisible()); QCOMPARE(equity->findChild<QTabWidget*>()->currentIndex(), 1);
+        QCOMPARE(window.findChildren<QDialog*>(QString(), Qt::FindDirectChildrenOnly).size(), 5);
+        equity->close(); authorization.Deny();
+        QVERIFY(QMetaObject::invokeMethod(workspace, "CalculatorDialogRequested", Q_ARG(QString, QString("qgq"))));
+        QVERIFY(!equity->isVisible());
+    }
+
     void originalOracle() {
         QFile file(QFINDTESTDATA("smart-tax-restoration/dialog-oracle.json")); QVERIFY(file.open(QIODevice::ReadOnly));
         const auto cases = QJsonDocument::fromJson(file.readAll()).array();

@@ -26,6 +26,12 @@
 
 两档缩放是本机 `QT_SCALE_FACTOR=1/2`，不代表更换物理显示器的 DPI 验收。原生 WM_GETICON 检查提供 Windows 窗口／任务栏使用的大小图标，未对已固定旧快捷方式作承诺。既有股权输入表单暖灰外观仍待用户同意额外复核，属于前序 PR #86；本次未修改。
 
+## 首轮实包后的启动收敛
+
+首轮源码 f37eefb8c542cdf59de09ceaa396362be95fe692 的完整包通过 5518 文件哈希、Windows 自检、149／1506 资料及四份报告，但原生窗口事件观测的 Splash 总显示为 2244ms。进一步定位：智能算税注册时提前构建五个未显示对话框，额外约 1 秒。改为首次请求时创建并复用实例，仍先检查授权；股权／分红别名共用 QGQDlg，工资综合到逐月工资的连接在创建时建立。未改变对话框绘制、布局或计算逻辑。
+
+补充 Windows 功能验证：股权套件 7 PASS，包含五类按需创建、重复打开、别名和权限检查，原 162 组黄金输出仍通过；劳务 4、个体户 3、开票 3、工资综合 5 PASS，仅运行相关功能槽，均含初始化／清理。重新编译后，无截图探针 scale 1 在独立运行时 Show／Hide 为 1525／1712ms，scale 2 为 1510／1676ms。scale 1 与其他测试编译并发时曾为 3032／3325ms，保留该测量并纠正时长测试的资源竞争；不能用并发负载测量证明普通启动时长，亦不能承诺任意负载都两秒内就绪。最终实包数值以当前版本入口及包内事件日志为准。原视觉绘制未变，不新增视觉轮次。
+
 ## 复现与交付
 
 业务构建遵循 [app/README.md](../app/README.md)。资料功能测试从新构建目录运行 `qmake tests/library-test.pro CONFIG+=release CONFIG-=debug` 与 `mingw32-make`（项目路径按工作目录调整），设置 `SYY_LIBRARY_PATH` 到完整包的 `program/library`；本次执行槽为 `fullMigrationIntegrity safePathsAndCopy availabilityRefreshesAfterFileChanges deferredListingLoadsOnFirstShow missingAndInvalidCatalog loadErrorSurvivesFiltering readableArticleNavigation pdfArticleOpenAndCopy`，未重新运行带旧资料截图的 `browseSearchAndOpen`。

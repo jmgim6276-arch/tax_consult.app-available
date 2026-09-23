@@ -32,8 +32,17 @@
 #include <QStyle>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <functional>
 
 namespace {
+template <typename Dialog>
+Dialog* CreateCalculatorDialog(QWidget* parent, WorkAuthorization* authorization)
+{
+    Dialog* dialog = new Dialog(parent);
+    dialog->SetAuthorization(authorization);
+    return dialog;
+}
+
 QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style)
 {
     static const QMap<QString, QPair<ushort, QString>> icons = {
@@ -183,24 +192,34 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
         SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
         smartTax->SetAuthorization(m_authorization);
-        QGZCHDlg* annualPlanning = new QGZCHDlg(this);
-        annualPlanning->SetAuthorization(m_authorization);
-        QLWBCDlg* labor=new QLWBCDlg(this);labor->SetAuthorization(m_authorization);
-        QGTHDlg* individual=new QGTHDlg(this);individual->SetAuthorization(m_authorization);
-        QKPJSDlg* invoiceTax=new QKPJSDlg(this);invoiceTax->SetAuthorization(m_authorization);
-        QGQDlg* equityTax=new QGQDlg(this);equityTax->SetAuthorization(m_authorization);
-        connect(annualPlanning,&QGZCHDlg::MonthlyPayrollRequested,this,[this,smartTax,annualPlanning]() {
-            if(m_authorization && !m_authorization->Allows("smart-tax"))return;
-            if(smartTax->OpenScenario("monthly-payroll"))annualPlanning->hide();
-        });
-        const QMap<QString,QDialog*> calculatorDialogs={{"qgzch",annualPlanning},{"qlwbc",labor},{"qgth",individual},{"qkpjs",invoiceTax},
-            {"qgq",equityTax},{"equity-income",equityTax},{"dividend",equityTax}};
+        const QMap<QString, std::function<QDialog*()>> calculatorFactories = {
+            {"qgzch", [this, smartTax]() {
+                auto dialog = CreateCalculatorDialog<QGZCHDlg>(this, m_authorization);
+                connect(dialog, &QGZCHDlg::MonthlyPayrollRequested, this, [this, smartTax, dialog]() {
+                    if (m_authorization && !m_authorization->Allows("smart-tax")) return;
+                    if (smartTax->OpenScenario("monthly-payroll")) dialog->hide();
+                });
+                return dialog;
+            }},
+            {"qlwbc", [this]() { return CreateCalculatorDialog<QLWBCDlg>(this, m_authorization); }},
+            {"qgth", [this]() { return CreateCalculatorDialog<QGTHDlg>(this, m_authorization); }},
+            {"qkpjs", [this]() { return CreateCalculatorDialog<QKPJSDlg>(this, m_authorization); }},
+            {"qgq", [this]() { return CreateCalculatorDialog<QGQDlg>(this, m_authorization); }}
+        };
+        QMap<QString, QDialog*> calculatorDialogs;
         connect(smartTax, &SmartTaxWorkspace::CalculatorDialogRequested, this,
-                [this, calculatorDialogs, equityTax](const QString& id) {
+                [this, calculatorFactories, calculatorDialogs](const QString& id) mutable {
             if (m_authorization && !m_authorization->Allows("smart-tax")) return;
-            QDialog* dialog=calculatorDialogs.value(id);
-            if(dialog==equityTax)equityTax->Session()->Activate(id=="dividend"?"dividend":"equity-income");
-            if(dialog){dialog->show();dialog->raise();dialog->activateWindow();}
+            const QString key = id == "equity-income" || id == "dividend" ? "qgq" : id;
+            const auto factory = calculatorFactories.constFind(key);
+            if (factory == calculatorFactories.constEnd()) return;
+            QDialog* dialog = calculatorDialogs.value(key);
+            if (!dialog) {
+                dialog = factory.value()();
+                calculatorDialogs.insert(key, dialog);
+            }
+            if (key == "qgq") static_cast<QGQDlg*>(dialog)->Session()->Activate(id == "dividend" ? "dividend" : "equity-income");
+            dialog->show(); dialog->raise(); dialog->activateWindow();
         });
         scrollArea->setWidget(smartTax);
         connect(smartTax, &SmartTaxWorkspace::BrowseMaterialsRequested, this, [this](const QString& category) {

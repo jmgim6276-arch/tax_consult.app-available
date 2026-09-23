@@ -35,3 +35,5 @@ FORM: 用户指定的局部扩展，继承既有 seed `42aa4989`；无新概念�
 当前实现已将最短显示时间从 1800ms 调为 1500ms 并重新编译。最新无截图功能验证在 `build/startup-verification/timing-accepted`：`result-1.json` 的 Show 为 1623ms、Hide 为 1813ms；`result-2.json` 的 Show 为 1505ms、Hide 为 1666ms，均 `splashClosed=true`、`failures=0`。本机本轮验证达到 1.5–2 秒体验目标，不宣传所有硬件均在两秒内完成。此项只调整启动时序，不改变已复核的绘制布局，也未新增视觉轮次。
 
 既有股权表单底色的额外复核仍待用户答复，本任务不消耗或扩张其预算，也不改变其 `fix` 结论。
+
+首轮实包额外观测为 2244ms，随后将五个计税对话框改为按需创建，原绘制与布局无变更。新代码独立测量 scale 1 Show／Hide 为 1525／1712ms，scale 2 为 1510／1676ms；并发编译时 3325ms 失败另保留。最终完整包的事件验证见当前版本入口和包内 acceptance/startup，不新增视觉轮次。
