@@ -1,6 +1,7 @@
 #pragma once
 #include "smarttaxengine.h"
 #include <QObject>
+#include <functional>
 class WorkAuthorization;
 class QTabWidget;
 class CalculatorDialogSession : public QObject
@@ -16,8 +17,11 @@ public:
     QMap<QString,double> Values(const QString& scenario) const;
     QString ResultHtml(const QString& scenario) const;
     bool SaveResult(const QString& scenario,const QString& path,QString& error) const;
+    void SetPreflight(const QString& scenario, const std::function<QString()>& check);
+    void SetContext(const QString& scenario, const QStringList& context);
 signals:
     void CalculationShown(const QString& scenario);
+    void AccessDenied();
 private:
     struct Page;
     QList<Page*> m_pages;
