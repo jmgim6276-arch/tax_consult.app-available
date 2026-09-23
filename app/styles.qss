@@ -437,6 +437,7 @@ QToolTip {
 QWidget#smartTaxWorkspace { background: #FFFFFF; color: #24313E; }
 QFrame#smartTaxHome { background: #FFFFFF; border: none; }
 QLabel#smartTaxHomeTitle { color: #17212B; font-size: 30px; font-weight: 700; }
+QLabel#smartTaxBreadcrumb { color: #66717D; font-size: 12px; }
 QLabel#smartTaxHomeIntroduction { color: #596572; font-size: 14px; }
 QLabel#smartTaxHomeSection { color: #17212B; font-size: 17px; font-weight: 600; }
 QLabel#smartTaxRecentEmpty { color: #66717D; font-size: 13px; padding: 9px 0; }
@@ -479,9 +480,12 @@ QPushButton#smartTaxBack {
 QPushButton#smartTaxBack:hover { background: #EFF6FF; }
 QPushButton#smartTaxBack:focus { border: 2px solid #4C8DD9; padding: 2px 11px; }
 QFrame#smartTaxPanel { background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 9px; }
+QSplitter#smartTaxBodySplitter::handle { background: #F3F5F7; }
+QSplitter#smartTaxBodySplitter::handle:hover { background: #D6E7FB; }
 QLabel#smartTaxSectionTitle { font-size: 18px; font-weight: 700; color: #17212B; }
 QLabel#smartTaxFieldLabel { font-size: 13px; color: #3D4854; }
 QLabel#smartTaxMuted, QLabel#smartTaxStatus { font-size: 12px; color: #596572; }
+QLabel#smartTaxInlineError { color: #A32920; font-size: 12px; }
 QLabel#smartTaxBasis { font-size: 13px; color: #596572; padding: 14px; background: #F7F9FC; border-radius: 6px; }
 QWidget#smartTaxWorkspace QLineEdit, QWidget#smartTaxWorkspace QComboBox, QWidget#smartTaxWorkspace QDateEdit {
     min-height: 34px; padding: 0 9px; background: #FFFFFF;
@@ -490,8 +494,11 @@ QWidget#smartTaxWorkspace QLineEdit, QWidget#smartTaxWorkspace QComboBox, QWidge
 QWidget#smartTaxWorkspace QLineEdit:focus, QWidget#smartTaxWorkspace QComboBox:focus {
     border: 2px solid #4C8DD9; padding: 0 8px;
 }
+QWidget#smartTaxWorkspace QLineEdit[inputError="true"], QWidget#smartTaxWorkspace QComboBox[inputError="true"] {
+    border: 2px solid #C84B42;
+}
 QTextBrowser#smartTaxResult { background: #FFFFFF; color: #24313E; border: none; }
-QPushButton#smartTaxReset, QPushButton#smartTaxCopy, QPushButton#smartTaxExport,
+QPushButton#smartTaxReset, QPushButton#smartTaxCopy, QPushButton#smartTaxExport, QPushButton#smartTaxClearResult,
 QPushButton#smartTaxSourceHelp, QPushButton#smartTaxImport, QPushButton#smartTaxTemplate, QPushButton#smartTaxAddRecord, QPushButton#smartTaxRemoveRecord,
 QPushButton#smartTaxOpenReport, QPushButton#smartTaxAddShareholder, QPushButton#smartTaxRemoveShareholder {
     min-height: 30px; padding: 3px 10px; color: #185FAF;

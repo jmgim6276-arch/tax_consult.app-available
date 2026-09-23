@@ -2,9 +2,13 @@
 
 核对日期：2026-09-23。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
-## UI 重设计 U1 检查点（待提交标签）
+## UI 重设计 U2 源码检查点（待提交标签，等待视觉确认）
 
-关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。本次 U1 从 `ed2d73a4b13bd7c6367058f96fe3125d9341e0a5` / `checkpoint/20260923-ui-redesign-u0` 出发，新增 Qt 主框架的七项导航语义和 24 场景分组首页。预定标签 `checkpoint/20260923-ui-redesign-u1`。UI 壳实际 release 部署构建与算税回归已通过；完整业务包继续使用下文 `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3`，尚未由本分支重建。回退 U1 使用 U0 标签，整体回退使用 `checkpoint/20260923-startup-splash-icon-delivery`。下一步只做 `invoice-uplift` 和 `annual-planning` 两个 U2 样板，随后等待视觉确认。
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 U1 `226e040ae9029cfd1c0cce78b99cb3fa44a986b3` / `checkpoint/20260923-ui-redesign-u1` 出发，只完成 `invoice-uplift`、`annual-planning` 两个 Qt 样板。预定标签 `checkpoint/20260923-ui-redesign-u2`；release UI 壳、业务版源码和账号版本地演练配置均实际编译成功，Qt 算税回归 23 Pass、0 Fail、2 Skip。完整 HTML 输出与原引擎哈希对照，真实 Qt 截图在 `docs/ui-redesign/screenshots/`，验收记录在 `docs/ui-redesign/TEST_RESULTS.md`。当前完整业务运行包仍是下文 `_2` / `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3`；本分支业务构建尚未做整包四报告和账号运行验收。U2 源码回退到 U1 标签；整体回退到 `checkpoint/20260923-startup-splash-icon-delivery`。下一步等待用户确认样板视觉方向，不自动进入 U3。
+
+## UI 重设计 U1 检查点
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。本次 U1 从 `ed2d73a4b13bd7c6367058f96fe3125d9341e0a5` / `checkpoint/20260923-ui-redesign-u0` 出发，提交 `226e040ae9029cfd1c0cce78b99cb3fa44a986b3` / `checkpoint/20260923-ui-redesign-u1`，新增 Qt 主框架的七项导航语义和 24 场景分组首页。UI 壳实际 release 部署构建与算税回归已通过；完整业务包继续使用下文 `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3`。回退 U1 使用 U0 标签，整体回退使用 `checkpoint/20260923-startup-splash-icon-delivery`。
 
 ## UI 重设计 U0 源码检查点
 

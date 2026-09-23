@@ -5,11 +5,12 @@
 #include "librarycatalog.h"
 #include "workauthorization.h"
 #include <QWidget>
+#include <QVariant>
 
 class QComboBox;
 class QCheckBox;
 class QVBoxLayout;
-class QBoxLayout;
+class QSplitter;
 class QTabBar;
 class QLabel;
 class QLineEdit;
@@ -75,6 +76,12 @@ private:
     void InvalidateResult();
     void RecordRecent(const QString& id);
     void RefreshRecent();
+    bool IsSampleScenario(const QString& id) const;
+    QVariantMap CaptureSampleDraft(const QString& id) const;
+    QVariantMap DefaultSampleDraft(const SmartTaxScenario& scenario) const;
+    void RestoreSampleDraft(const QString& id, bool invoiceTypeOnly);
+    void UpdateBodyLayout();
+    void ClearFieldErrors();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QLineEdit* m_search;
@@ -92,20 +99,26 @@ private:
     bool m_trackRecent = false;
     int m_categoryIndex = -1;
     int m_gridColumns = 4;
+    int m_homeScrollPosition = 0;
 
     QList<SmartTaxScenario> m_scenarios;
     QTabBar* m_scenario;
     QComboBox* m_unit;
-    QLabel *m_description, *m_basis, *m_status;
+    QLabel *m_description, *m_basis, *m_status, *m_breadcrumb = nullptr;
     QVBoxLayout* m_form;
-    QBoxLayout* m_body;
+    QSplitter* m_body;
     QLabel *m_inputTitle, *m_resultTitle;
     QMap<QString,QWidget*> m_fieldCells;
     QMap<QString,QLabel*> m_fieldLabels;
     QList<QGridLayout*> m_fieldGrids;
     QMap<QString,QWidget*> m_inputs;
+    QMap<QString,QLabel*> m_fieldErrors;
+    QMap<QString,QVariantMap> m_sampleDrafts;
+    QString m_formScenarioId;
+    bool m_skipDraftSnapshot = false;
     QTextBrowser* m_result;
     QPushButton *m_calculate, *m_export, *m_copy, *m_openReport;
+    QPushButton* m_clearResult = nullptr;
     QTableWidget* m_shareholders;
     QTableWidget* m_records;
     QLabel* m_shareTotal;
@@ -117,6 +130,7 @@ private:
     QPushButton* m_recordImport = nullptr;
     QPushButton* m_sourceHelp = nullptr;
     quint64 m_revision, m_runningRevision;
+    QString m_runningScenarioId;
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
     LibraryCatalog m_materialCatalog;
