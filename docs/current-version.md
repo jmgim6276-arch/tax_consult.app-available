@@ -1,6 +1,12 @@
 # 当前版本与下次续做
 
-## 当前交付：客户自主设密 Windows 安装器
+## 当前候选：注册即用的一天试用安装器
+
+2026-09-23 按 [Issue #43](https://github.com/jmgim6276-arch/caishui-suiyue/issues/43) 更新桌面登录：客户以手机号和自设密码首次注册，服务端立即开通 24 小时，桌面端自动登录并进入完整业务主窗口；登录与注册入口分明，密码可点眼睛或按 Alt+V 查看。后台服务已部署并完成一次性账号线上验证。桌面源码本次起点 `b3e90d4a3440b67c5ed9a44f29146322b70b6c54`，预定检查点 `checkpoint/20260923-one-day-trial-desktop`。桌面候选源码 `pending`，当前已完成 Qt 5.9 完整业务目标编译和独立对话框功能检查；完整包、安装器及隔离安装验证待本次构建。运行包仍以本页下一节原安装器为已固定历史交付，不可用它代表新试用界面。依赖服务端 [PR #41](https://github.com/jmgim6276-arch/caishui-suiyue/pull/41)，桌面源码在 [PR #88](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/88)。
+
+回退源码为 `checkpoint/20260923-hosted-phone-only-installer-delivery`，回退完整包为下一节固定 SHA 的旧安装器。下一步：为本候选构建含 5518 个程序文件的完整 Windows 安装器，核对清单、未登录拦截、隔离安装和卸载，再更新本节为固定 SHA 与测试证据。干净 Windows 10/11、已安装软件的真实客户业务操作与报告核准仍待验。
+
+## 历史交付：客户自主设密 Windows 安装器
 
 2026-09-23 按 [Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40) 和 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)，客户在软件中自行设置密码，后台只按手机号开通权限。应用源码 `65679dfdfeb76ebd77e468cf8e9114e1168fd3b0`，起点 `3880efe1ef0baf9970f21945c44f45a7ed6a3bb8`，应用检查点 `checkpoint/20260923-hosted-phone-only-ui`，本交付记录检查点 `checkpoint/20260923-hosted-phone-only-installer-delivery`。账号服务见 [PR #41](https://github.com/jmgim6276-arch/caishui-suiyue/pull/41)，桌面源码见 [PR #88](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/88)。
 

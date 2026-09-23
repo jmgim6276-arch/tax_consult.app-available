@@ -238,7 +238,7 @@ bool HostedAccountClient::Request(const QByteArray& method, const QString& path,
     if (serverError == QStringLiteral("invalid_credentials"))
         *error = QStringLiteral("手机号或密码错误");
     else if (serverError == QStringLiteral("account_exists"))
-        *error = QStringLiteral("该手机号已注册，请直接登录");
+        *error = QStringLiteral("该手机号已注册，请切换到“已有账号登录”；忘记密码请联系管理员");
     else if (serverError == QStringLiteral("weak_password"))
         *error = QStringLiteral("密码至少 10 位，不能使用常见或纯数字密码");
     else if (serverError == QStringLiteral("invalid_phone"))
@@ -289,7 +289,7 @@ QString HostedAccountClient::StateMessage(const QString& status) const
     if (status == QStringLiteral("disabled"))
         return QStringLiteral("账号已停用，请联系管理员");
     if (status == QStringLiteral("expired"))
-        return QStringLiteral("账号权限已到期，请联系管理员");
+        return QStringLiteral("试用或使用期限已到，请联系管理员继续开通");
     return QStringLiteral("账号权限不可用");
 }
 
