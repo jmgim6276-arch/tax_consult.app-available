@@ -1,0 +1,51 @@
+powershell.exe : Project MESSAGE: This project is using private headers and will therefore be tied to this specific Qt
+module build version.
+At line:2 char:1
++ & 'C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe' -NoProf ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Project MESSAGE... build version.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Project MESSAGE: Running this project against other versions of the Qt modules may crash at any arbitrary point.
+Project MESSAGE: This is not a bug, but a result of using Qt internals. You have been warned!
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/smart-tax-test'
+mingw32-make[1]: Nothing to be done for 'first'.
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/smart-tax-test'
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+SKIP   : SmartTaxTest::materialLinksAndLibraryNavigation() Set SYY_LIBRARY_PATH to exercise the migrated original materials.
+..\..\tests\smart-tax-test.cpp(130) : failure location
+QINFO  : SmartTaxTest::sourceOracle() Compared 3564 independently generated original-function cases
+PASS   : SmartTaxTest::sourceOracle()
+QINFO  : SmartTaxTest::dialogOracle() Compared 8745 original dialog cases
+PASS   : SmartTaxTest::dialogOracle()
+QINFO  : SmartTaxTest::restoredDialogOracle() Compared 1307 complete original dialog outputs
+PASS   : SmartTaxTest::restoredDialogOracle()
+QINFO  : SmartTaxTest::restoredWorkerOracle() Compared 414 original optimizer/dialog outputs
+PASS   : SmartTaxTest::restoredWorkerOracle()
+QINFO  : SmartTaxTest::restoredTableOracle() Compared 924 original industry/table outputs
+PASS   : SmartTaxTest::restoredTableOracle()
+QINFO  : SmartTaxTest::restoredPayrollOracle() Compared 88 complete original payroll/table cases
+PASS   : SmartTaxTest::restoredPayrollOracle()
+PASS   : SmartTaxTest::tabularImportExport()
+PASS   : SmartTaxTest::monthlyPayrollWorkflow()
+PASS   : SmartTaxTest::parameterLookupUi()
+SKIP   : SmartTaxTest::excelRecordImport() Set SYY_EXCEL_PARSER_PATH to exercise the installed Excel worker.
+..\..\tests\smart-tax-test.cpp(476) : failure location
+QINFO  : SmartTaxTest::scenarioContracts() Exercised 54 scenario contracts, amount units and invalid inputs
+PASS   : SmartTaxTest::scenarioContracts()
+PASS   : SmartTaxTest::retirementDateRegression()
+PASS   : SmartTaxTest::calculationExamples()
+PASS   : SmartTaxTest::boundaryAndValidation()
+PASS   : SmartTaxTest::presentationContracts()
+PASS   : SmartTaxTest::catalogNavigationAndCapture()
+PASS   : SmartTaxTest::uiLifecycleAndCapture()
+QINFO  : SmartTaxTest::reportSourceOracle() Compared 269 independently generated equity/closure report templates and chart programs
+PASS   : SmartTaxTest::reportSourceOracle()
+PASS   : SmartTaxTest::reportValidation()
+PASS   : SmartTaxTest::historicalIntegerTruncation()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 21 passed, 0 failed, 2 skipped, 0 blacklisted, 62332ms
+********* Finished testing of SmartTaxTest *********

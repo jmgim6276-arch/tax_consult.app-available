@@ -1,0 +1,8256 @@
+[
+  {
+    "basis": "居民个人工资薪金；按所选月数累计减除每月 5,000 元及输入扣除。结果为累计税额，非本月补扣额。",
+    "category": "工资与奖金",
+    "description": "计算工资累计个税、到手收入与平均税负。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "salary",
+        "integer": false,
+        "kind": 0,
+        "label": "税前月平均工资",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": false,
+        "kind": 1,
+        "label": "发放月数",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "个人实际承担金额",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "个人实际承担金额",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "符合条件的扣除合计",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "salary",
+    "recordColumns": [],
+    "source": "qgscsdlg.cpp::on_pushButton_gz_clicked / func.cpp::GetGZGS",
+    "title": "工资个税",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "工资收入",
+        "columns": 2,
+        "fields": [
+          "salary",
+          "months"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "居民个人符合全年一次性奖金条件的收入；2023 年第 30 号公告政策延续至 2027 年底。一个纳税年度内只能使用一次。",
+    "category": "工资与奖金",
+    "description": "查看一次性奖金税额及税率跳档影响。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "bonus",
+        "integer": false,
+        "kind": 0,
+        "label": "全年一次性奖金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "bonus",
+    "recordColumns": [],
+    "source": "qgscsdlg.cpp::on_pushButton_nzj_clicked / func.cpp::GetNZJGS",
+    "title": "年终奖单独计税",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "奖金收入",
+        "columns": 2,
+        "fields": [
+          "bonus"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "居民个人工资薪金；按所选月数累计减除每月 5,000 元及输入扣除。结果为累计税额，非本月补扣额。",
+    "category": "工资与奖金",
+    "description": "用同一组收入比较合并计税和单独计税。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "salary",
+        "integer": false,
+        "kind": 0,
+        "label": "税前月平均工资",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": false,
+        "kind": 1,
+        "label": "发放月数",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "个人实际承担金额",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "个人实际承担金额",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "符合条件的扣除合计",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "bonus",
+        "integer": false,
+        "kind": 0,
+        "label": "全年一次性奖金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "salary-bonus",
+    "recordColumns": [],
+    "source": "qgscsdlg.cpp::on_pushButton_hbjs_clicked",
+    "title": "工资与年终奖比较",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "工资与奖金",
+        "columns": 3,
+        "fields": [
+          "salary",
+          "months",
+          "bonus"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "全年扣除总额须包括基本减除费用、专项扣除及专项附加扣除；原版离散搜索不保证任意金额下的全局最优。单次预算上限 1,000 万元。",
+    "category": "工资与奖金",
+    "description": "按原版 50 元月工资步长搜索税额较低的分配方案。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "全年工资奖金总预算",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "包含基本减除费用、社保、公积金等全部适用扣除",
+        "id": "deductions",
+        "integer": false,
+        "kind": 0,
+        "label": "全年扣除总额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": false,
+        "kind": 1,
+        "label": "工资发放月数",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "allocation",
+    "recordColumns": [],
+    "source": "func.cpp::GetMingsGZNZJ / GetGZOptgs",
+    "title": "工资奖金分配",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "全年预算与扣除",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "deductions",
+          "months"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按原版 2026-02-18 的单次自然人劳务口径；不含互联网平台按月累计预扣。费用减除按 800 元或收入的 20%；年度汇算另算。",
+    "category": "个人收入",
+    "description": "分项计算单次劳务报酬的增值税、附加税和预缴个税。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "单次含税劳务收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0.5,
+        "hasDefault": true,
+        "hint": "",
+        "id": "surchargeFactor",
+        "integer": false,
+        "kind": 2,
+        "label": "附加税减免",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0.5,
+          1
+        ],
+        "options": [
+          "符合减半条件",
+          "不享受减半"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "labor",
+    "recordColumns": [],
+    "source": "func.cpp::GetLWBC_yjse",
+    "title": "劳务报酬预缴",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "收入与地区",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "region"
+        ]
+      },
+      {
+        "title": "附加税条件",
+        "columns": 2,
+        "fields": [
+          "surchargeFactor"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "原版把劳务预扣应纳税所得额并入综合所得，仅用于核对旧版结果；与法定年度劳务收入额口径可能不同，不能作为申报汇算税额。输入劳务为一次收入，工资为全年收入。",
+    "category": "个人收入",
+    "description": "按原版模型比较工资、单次劳务预缴额与汇算测算额。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "单次含税劳务收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salaryAnnual",
+        "integer": false,
+        "kind": 0,
+        "label": "全年工资收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "labor-settlement",
+    "recordColumns": [],
+    "source": "qlwbcdlg.cpp::on_pushButton_hsqj_clicked",
+    "title": "工资劳务汇算测算（原版）",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "收入与地区",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "salaryAnnual",
+          "region"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "仅对照原版等额多笔计算；各笔是否属于独立一次劳务应按业务事实与规定核对，不能通过拆分同一劳务改变按次认定。本结果为旧版预缴口径，不代表年度汇算。",
+    "category": "个人收入",
+    "description": "按原版先以总金额除笔数，再计算各笔税费并汇总。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "等额多笔含税劳务总额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "payments",
+        "integer": true,
+        "kind": 1,
+        "label": "等额发放笔数（原版对照）",
+        "maximum": 100,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0.5,
+        "hasDefault": true,
+        "hint": "",
+        "id": "surchargeFactor",
+        "integer": false,
+        "kind": 2,
+        "label": "附加税减免",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0.5,
+          1
+        ],
+        "options": [
+          "符合减半条件",
+          "不享受减半"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "labor-payments",
+    "recordColumns": [],
+    "source": "qlwbcdlg.cpp::on_pushButton_dcjs_clicked",
+    "title": "劳务等额多笔预缴（原版）",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "等额发放（原版对照）",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "payments",
+          "region",
+          "surchargeFactor"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "保留原版个人收息及无偿借款分支；输入同期 LPR 后同时计算未实缴出资影响和借款企业利息扣除额度。",
+    "category": "个人收入",
+    "description": "测算个人借款给企业，一次收取利息对应的税费。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "principal",
+        "integer": false,
+        "kind": 0,
+        "label": "借款本金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 4,
+        "hasDefault": true,
+        "hint": "",
+        "id": "annualRate",
+        "integer": false,
+        "kind": 1,
+        "label": "约定年利率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": false,
+        "kind": 1,
+        "label": "利息支付周期（月）",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "chargeInterest",
+        "integer": false,
+        "kind": 2,
+        "label": "是否实际收取利息",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "不收取利息",
+          "收取约定利息"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "capitalPaid",
+        "integer": false,
+        "kind": 2,
+        "label": "借款企业注册资本",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "已全部实缴",
+          "存在未实缴出资"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "已全部实缴时不参与计算",
+        "id": "unpaidCapital",
+        "integer": false,
+        "kind": 0,
+        "label": "尚未实缴出资金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "按本次借款适用时点填写；0 表示尚未提供，只计算已知税费并说明扣除额度不可用。",
+        "id": "lpr",
+        "integer": false,
+        "kind": 1,
+        "label": "同期 LPR（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "loan-personal",
+    "recordColumns": [],
+    "source": "qjklxdlg.cpp::on_pushButton_calc_gr_clicked",
+    "title": "个人借款利息",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "借款与收息",
+        "columns": 2,
+        "fields": [
+          "principal",
+          "annualRate",
+          "months",
+          "chargeInterest"
+        ]
+      },
+      {
+        "title": "借款企业出资与扣除",
+        "columns": 3,
+        "fields": [
+          "capitalPaid",
+          "unpaidCapital",
+          "lpr"
+        ]
+      },
+      {
+        "title": "出借人地区",
+        "columns": 2,
+        "fields": [
+          "region"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "保留原版企业收息、无偿借款视同收入及借款方扣除说明；同期 LPR 由本次参数提供。原版小规模固定按 1%，未自动应用普票季度免税。",
+    "category": "经营所得",
+    "description": "计算企业借款利息及其增值税。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "principal",
+        "integer": false,
+        "kind": 0,
+        "label": "借款本金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 4,
+        "hasDefault": true,
+        "hint": "",
+        "id": "annualRate",
+        "integer": false,
+        "kind": 1,
+        "label": "约定年利率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": false,
+        "kind": 1,
+        "label": "利息支付周期（月）",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "chargeInterest",
+        "integer": false,
+        "kind": 2,
+        "label": "是否实际收取利息",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "不收取利息",
+          "收取约定利息"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "capitalPaid",
+        "integer": false,
+        "kind": 2,
+        "label": "借款企业注册资本",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "已全部实缴",
+          "存在未实缴出资"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "已全部实缴时不参与计算",
+        "id": "unpaidCapital",
+        "integer": false,
+        "kind": 0,
+        "label": "尚未实缴出资金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "按本次借款适用时点填写；0 表示尚未提供，只计算已知税费并说明扣除额度不可用。",
+        "id": "lpr",
+        "integer": false,
+        "kind": 1,
+        "label": "同期 LPR（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 6,
+        "hasDefault": true,
+        "hint": "",
+        "id": "vatRate",
+        "integer": false,
+        "kind": 2,
+        "label": "出借企业纳税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          6,
+          1
+        ],
+        "options": [
+          "一般纳税人 6%",
+          "小规模纳税人 1%"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "loan-corporate",
+    "recordColumns": [],
+    "source": "qjklxdlg.cpp::on_pushButton_calc_qy_clicked",
+    "title": "企业借款利息增值税",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "借款与收息",
+        "columns": 2,
+        "fields": [
+          "principal",
+          "annualRate",
+          "months",
+          "chargeInterest"
+        ]
+      },
+      {
+        "title": "借款企业出资与扣除",
+        "columns": 3,
+        "fields": [
+          "capitalPaid",
+          "unpaidCapital",
+          "lpr"
+        ]
+      },
+      {
+        "title": "出借方计税口径",
+        "columns": 2,
+        "fields": [
+          "vatRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "个体工商户选择减半时，200 万元以内部分减半，未叠加其他个税减免；适用期为 2023—2027 年。个人独资及合伙企业投资者选择一般经营所得。",
+    "category": "经营所得",
+    "description": "按年度应纳税所得额计算经营所得税。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "已经减除成本、费用和适用扣除；亏损可输入负数",
+        "id": "taxable",
+        "integer": false,
+        "kind": 0,
+        "label": "全年应纳税所得额",
+        "maximum": 1000000000,
+        "minimum": -1000000000,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "individual",
+        "integer": false,
+        "kind": 2,
+        "label": "经营主体口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "个体工商户：200 万以内减半",
+          "一般经营所得：不享受该减半"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "business-income",
+    "recordColumns": [],
+    "source": "func.cpp::GetCZGTH_GS / qgthdlg.cpp::on_pushButton_calcczzs_clicked",
+    "title": "经营所得个税",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "所得与主体",
+        "columns": 2,
+        "fields": [
+          "taxable",
+          "individual"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "沿用原版小规模普通发票模型。跨季度选项假定前面季度按每季 30 万元享受免税，实际各期收入分布会影响增值税；此累计估算不能代替分期申报。核定参数须来自实际核定结果。",
+    "category": "经营所得",
+    "description": "按核定应税所得率计算增值税、附加税及经营所得税。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "测算期间含税总收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 4,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quarters",
+        "integer": false,
+        "kind": 2,
+        "label": "测算截至季度",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "options": [
+          "第一季度",
+          "第二季度",
+          "第三季度",
+          "第四季度（全年）"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "timing",
+        "integer": false,
+        "kind": 2,
+        "label": "收入取得方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "同一季度集中取得",
+          "原版跨季度累计模型"
+        ]
+      },
+      {
+        "defaultValue": 10,
+        "hasDefault": true,
+        "hint": "",
+        "id": "profitRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定应税所得率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "individual-profit",
+    "recordColumns": [],
+    "source": "qgthdlg.cpp::on_pushButton_calchdlrl_clicked",
+    "title": "个体户核定应税所得率",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "收入与期间",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "quarters",
+          "timing",
+          "region"
+        ]
+      },
+      {
+        "title": "核定参数",
+        "columns": 2,
+        "fields": [
+          "profitRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "沿用原版小规模普通发票模型。跨季度选项假定前面季度按每季 30 万元享受免税，实际各期收入分布会影响增值税；此累计估算不能代替分期申报。核定参数须来自实际核定结果。",
+    "category": "经营所得",
+    "description": "按核定附征率计算原版模型下的各项税费。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "测算期间含税总收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 4,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quarters",
+        "integer": false,
+        "kind": 2,
+        "label": "测算截至季度",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "options": [
+          "第一季度",
+          "第二季度",
+          "第三季度",
+          "第四季度（全年）"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "timing",
+        "integer": false,
+        "kind": 2,
+        "label": "收入取得方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "同一季度集中取得",
+          "原版跨季度累计模型"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "levyRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定附征率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "individual-levy",
+    "recordColumns": [],
+    "source": "qgthdlg.cpp::on_pushButton_calchdfzl_clicked",
+    "title": "个体户核定附征率",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "收入与期间",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "quarters",
+          "timing",
+          "region"
+        ]
+      },
+      {
+        "title": "核定参数",
+        "columns": 2,
+        "fields": [
+          "levyRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "沿用原版小规模普通发票模型。跨季度选项假定前面季度按每季 30 万元享受免税，实际各期收入分布会影响增值税；此累计估算不能代替分期申报。核定参数须来自实际核定结果。",
+    "category": "经营所得",
+    "description": "根据月核定额度和免征额度计算原版税费。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "测算期间含税总收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 4,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quarters",
+        "integer": false,
+        "kind": 2,
+        "label": "测算截至季度",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "options": [
+          "第一季度",
+          "第二季度",
+          "第三季度",
+          "第四季度（全年）"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "timing",
+        "integer": false,
+        "kind": 2,
+        "label": "收入取得方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "同一季度集中取得",
+          "原版跨季度累计模型"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "核定与免征额度至少填写一项",
+        "id": "assessedMonthly",
+        "integer": false,
+        "kind": 0,
+        "label": "每月核定额度",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "核定与免征额度至少填写一项",
+        "id": "exemptMonthly",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个税免征额度",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "levyRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定个税税率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "individual-fixed",
+    "recordColumns": [],
+    "source": "qgthdlg.cpp::on_pushButton_calcdqde_clicked",
+    "title": "个体户定期定额",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "收入与期间",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "quarters",
+          "timing",
+          "region"
+        ]
+      },
+      {
+        "title": "月度核定参数",
+        "columns": 3,
+        "fields": [
+          "assessedMonthly",
+          "exemptMonthly",
+          "levyRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "沿用原版小规模普通发票模型。跨季度选项假定前面季度按每季 30 万元享受免税，实际各期收入分布会影响增值税；此累计估算不能代替分期申报。核定参数须来自实际核定结果。",
+    "category": "经营所得",
+    "description": "根据收入、成本及个人扣除计算原版经营税费。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "测算期间含税总收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 4,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quarters",
+        "integer": false,
+        "kind": 2,
+        "label": "测算截至季度",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "options": [
+          "第一季度",
+          "第二季度",
+          "第三季度",
+          "第四季度（全年）"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "timing",
+        "integer": false,
+        "kind": 2,
+        "label": "收入取得方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "同一季度集中取得",
+          "原版跨季度累计模型"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "cost",
+        "integer": false,
+        "kind": 0,
+        "label": "测算期间成本费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "individual",
+        "integer": false,
+        "kind": 2,
+        "label": "经营主体",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "个体工商户：200 万以内减半",
+          "一般经营所得：不享受该减半"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "deduct",
+        "integer": false,
+        "kind": 2,
+        "label": "经营所得扣除项",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "不计入个人扣除",
+          "计入下列个人扣除"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "individual-books",
+    "recordColumns": [],
+    "source": "qgthdlg.cpp::on_pushButton_calcczzs_clicked",
+    "title": "个体户查账征收",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "经营收支",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "cost",
+          "individual"
+        ]
+      },
+      {
+        "title": "收入期间与地区",
+        "columns": 3,
+        "fields": [
+          "quarters",
+          "timing",
+          "region"
+        ]
+      },
+      {
+        "title": "个人扣除条件",
+        "columns": 2,
+        "fields": [
+          "deduct"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "输入为税务调整后的年度应纳税所得额；企业资质需已满足所选优惠条件。小型微利企业按 5% 有效税率，年度应纳税所得额不得超过 300 万元。",
+    "category": "经营所得",
+    "description": "对已确认的应纳税所得额测算所得税及税后余额。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "已经减除成本、费用和适用扣除；亏损可输入负数",
+        "id": "taxable",
+        "integer": false,
+        "kind": 0,
+        "label": "全年应纳税所得额",
+        "maximum": 1000000000,
+        "minimum": -1000000000,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "符合条件的高新企业 15%",
+          "符合条件的小型微利企业 5%"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "corporate-income",
+    "recordColumns": [],
+    "source": "qkpjsdlg.cpp::Calc（所得税分支）",
+    "title": "企业所得税",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "计税条件",
+        "columns": 2,
+        "fields": [
+          "taxable",
+          "incomeRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按个人利息、股息、红利所得 20% 测算；不适用于上市公司差别化政策、法人股东或特殊免税情形。",
+    "category": "个人收入",
+    "description": "测算个人股东取得非上市公司现金分红的个税。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "个人取得的税前分红",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "dividend",
+    "recordColumns": [],
+    "source": "qgqdlg.cpp（个人股东分红分支）",
+    "title": "个人股东分红",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "分红收入",
+        "columns": 2,
+        "fields": [
+          "gross"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "一般纳税人购买新车并取得专票按 13% 抵扣；原版二手车分支不抵扣。计税基础不超过 500 万元采用一次性扣除，超过则按输入年限折旧。抵税效果还取决于实际应纳税额和适用资格。",
+    "category": "房屋与车辆",
+    "description": "计算原版模型下的进项抵扣和所得税影响。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "车辆含税价格",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "general",
+        "integer": false,
+        "kind": 2,
+        "label": "纳税人类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "一般纳税人",
+          "小规模纳税人"
+        ]
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "符合条件的高新企业 15%",
+          "符合条件的小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "newCar",
+        "integer": false,
+        "kind": 2,
+        "label": "车辆类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "新车",
+          "二手车"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "specialInvoice",
+        "integer": false,
+        "kind": 2,
+        "label": "购车发票",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "专用发票",
+          "普通发票"
+        ]
+      },
+      {
+        "defaultValue": 4,
+        "hasDefault": true,
+        "hint": "",
+        "id": "years",
+        "integer": false,
+        "kind": 1,
+        "label": "超过500万时折旧年限",
+        "maximum": 100,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "计税基础不超过500万元时，此项不参与计算",
+        "id": "residual",
+        "integer": false,
+        "kind": 0,
+        "label": "折旧期满预计残值",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "保险、保养、维修、油电、过路停车等；原版汇总将该费用与抵税项相加，费用本身不等于税额",
+        "id": "annualVehicleCosts",
+        "integer": false,
+        "kind": 0,
+        "label": "全年养车报销费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "vehicle-purchase",
+    "recordColumns": [],
+    "source": "qmmcdlg.cpp::on_pushButton_calc_mr_clicked",
+    "title": "公司购车抵税测算",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "购车交易",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "newCar",
+          "specialInvoice"
+        ]
+      },
+      {
+        "title": "企业计税条件",
+        "columns": 3,
+        "fields": [
+          "general",
+          "incomeRate",
+          "region"
+        ]
+      },
+      {
+        "title": "折旧与年度养车费用",
+        "columns": 3,
+        "fields": [
+          "years",
+          "residual",
+          "annualVehicleCosts"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "沿用原版已抵扣/未抵扣及小规模发票分支；未抵扣并不当然符合简易计税条件。小规模普票未自动减免季度免税额，所得税基数未扣附加税。",
+    "category": "房屋与车辆",
+    "description": "计算车辆转让的增值税、附加税与所得税。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "车辆含税价格",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "general",
+        "integer": false,
+        "kind": 2,
+        "label": "纳税人类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "一般纳税人",
+          "小规模纳税人"
+        ]
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "符合条件的高新企业 15%",
+          "符合条件的小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "卖出时的剩余账面价值",
+        "id": "residual",
+        "integer": false,
+        "kind": 0,
+        "label": "车辆账面净值",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "credited",
+        "integer": false,
+        "kind": 2,
+        "label": "一般纳税人购入时抵扣",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "已抵扣",
+          "未抵扣（原版简易计税）"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "invoiceType",
+        "integer": false,
+        "kind": 2,
+        "label": "小规模销项发票口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "options": [
+          "3%普票减按2%",
+          "1%普票",
+          "3%专票",
+          "1%专票"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "vehicle-sale",
+    "recordColumns": [],
+    "source": "qmmcdlg.cpp::on_pushButton_calc_mc_clicked",
+    "title": "公司售车税费测算",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "车辆转让金额",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "residual"
+        ]
+      },
+      {
+        "title": "企业计税条件",
+        "columns": 3,
+        "fields": [
+          "general",
+          "incomeRate",
+          "region"
+        ]
+      },
+      {
+        "title": "历史抵扣与销项发票",
+        "columns": 2,
+        "fields": [
+          "credited",
+          "invoiceType"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "保留原版实际启用分支：签协议按租赁测算；未签协议的内部员工按全年工资比较；外部人员显示原版补签说明。原低金额收据算式仍计算印花税。",
+    "category": "房屋与车辆",
+    "description": "已签租车协议时，按财产租赁所得测算个人税费。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "rent",
+        "integer": false,
+        "kind": 0,
+        "label": "含税月租金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": false,
+        "kind": 1,
+        "label": "租金支付周期（月）",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "agreement",
+        "integer": false,
+        "kind": 2,
+        "label": "是否签订租车协议",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "未签订",
+          "已签订"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "employee",
+        "integer": false,
+        "kind": 2,
+        "label": "车主是否为内部员工",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "外部人员",
+          "内部员工"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "未签协议的内部员工分支使用",
+        "id": "salary",
+        "integer": false,
+        "kind": 0,
+        "label": "车主每月工资",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "未签协议的内部员工分支使用",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "未签协议的内部员工分支使用",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "未签协议的内部员工分支使用",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "vehicle-rental",
+    "recordColumns": [],
+    "source": "qzcdlg.cpp::on_pushButton_calc_clicked（全部启用分支）",
+    "title": "个人租车给公司",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "租赁金额与周期",
+        "columns": 3,
+        "fields": [
+          "rent",
+          "months",
+          "region"
+        ]
+      },
+      {
+        "title": "协议与车主身份",
+        "columns": 2,
+        "fields": [
+          "agreement",
+          "employee"
+        ]
+      },
+      {
+        "title": "内部员工工资与扣除",
+        "columns": 2,
+        "fields": [
+          "salary",
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "沿用原版 2026 年租房模型：住宅增值税 1.5%、非住宅 3%，普票输入月租金不超过 10 万元免增值税；各税费基数及倒算边界按原版处理。收据选项仅在月租金低于 1,010 元时按月测算。",
+    "category": "房屋与车辆",
+    "description": "按住宅类型、税费承担方式和个税征收口径计算租金税费。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "rent",
+        "integer": false,
+        "kind": 0,
+        "label": "约定月租金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": false,
+        "kind": 1,
+        "label": "租金支付周期（月）",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "residential",
+        "integer": false,
+        "kind": 2,
+        "label": "房屋类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "住宅",
+          "非住宅"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "ordinaryInvoice",
+        "integer": false,
+        "kind": 2,
+        "label": "发票类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "普通发票",
+          "专用发票"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "landlordPays",
+        "integer": false,
+        "kind": 2,
+        "label": "约定租金与税费",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          0
+        ],
+        "options": [
+          "含税租金：房东承担税费",
+          "净收租金：承租方承担税费"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "assessed",
+        "integer": false,
+        "kind": 2,
+        "label": "个人所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "据实征收",
+          "核定征收"
+        ]
+      },
+      {
+        "defaultValue": 2,
+        "hasDefault": true,
+        "hint": "",
+        "id": "levyRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定个税税率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "receipt",
+        "integer": false,
+        "kind": 2,
+        "label": "低金额收据模式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "不采用",
+          "按原版低金额收据模式"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "property-rental",
+    "recordColumns": [],
+    "source": "qzfdlg.cpp::on_pushButton_calc_clicked / ReCaclSL",
+    "title": "个人出租房屋",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "房屋与租期",
+        "columns": 3,
+        "fields": [
+          "residential",
+          "months",
+          "region"
+        ]
+      },
+      {
+        "title": "租金与税费承担",
+        "columns": 2,
+        "fields": [
+          "rent",
+          "landlordPays"
+        ]
+      },
+      {
+        "title": "发票与个税征收",
+        "columns": 2,
+        "fields": [
+          "ordinaryInvoice",
+          "assessed",
+          "levyRate",
+          "receipt"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "一般纳税人的数学倒算；税负率以不含税销售收入为分母，不代表允许新增或虚构进项发票。",
+    "category": "开票与税负",
+    "description": "由含税销售收入和目标税负推算进项税额及含税成本。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "含税销售收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 13,
+        "hasDefault": true,
+        "hint": "",
+        "id": "outputRate",
+        "integer": false,
+        "kind": 2,
+        "label": "销项增值税税率",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          13,
+          9,
+          6
+        ],
+        "options": [
+          "13%",
+          "9%",
+          "6%"
+        ]
+      },
+      {
+        "defaultValue": 13,
+        "hasDefault": true,
+        "hint": "",
+        "id": "inputRate",
+        "integer": false,
+        "kind": 2,
+        "label": "进项增值税税率",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          13,
+          9,
+          6
+        ],
+        "options": [
+          "13%",
+          "9%",
+          "6%"
+        ]
+      },
+      {
+        "defaultValue": 3,
+        "hasDefault": true,
+        "hint": "",
+        "id": "burden",
+        "integer": false,
+        "kind": 1,
+        "label": "目标增值税税负率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "vat-cost",
+    "recordColumns": [],
+    "source": "qsfldsdlg.cpp::on_pushButton_calc1_clicked",
+    "title": "增值税税负倒算成本",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "收入与目标",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "burden"
+        ]
+      },
+      {
+        "title": "销项与进项税率",
+        "columns": 2,
+        "fields": [
+          "outputRate",
+          "inputRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "采用原版收入、成本和所得税率的数学关系；不包含纳税调整及其他税费。优惠资质须自行确认。",
+    "category": "开票与税负",
+    "description": "由目标所得税税负推算对应的成本费用金额。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "含税销售收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 13,
+        "hasDefault": true,
+        "hint": "",
+        "id": "outputRate",
+        "integer": false,
+        "kind": 2,
+        "label": "销项增值税税率",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          13,
+          9,
+          6
+        ],
+        "options": [
+          "13%",
+          "9%",
+          "6%"
+        ]
+      },
+      {
+        "defaultValue": 13,
+        "hasDefault": true,
+        "hint": "",
+        "id": "inputRate",
+        "integer": false,
+        "kind": 2,
+        "label": "进项增值税税率",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          13,
+          9,
+          6
+        ],
+        "options": [
+          "13%",
+          "9%",
+          "6%"
+        ]
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "符合条件的高新企业 15%",
+          "符合条件的小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "burden",
+        "integer": false,
+        "kind": 1,
+        "label": "目标所得税税负率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "income-cost",
+    "recordColumns": [],
+    "source": "qsfldsdlg.cpp::on_pushButton_calc2_clicked",
+    "title": "所得税税负倒算成本",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "收入与目标",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "burden"
+        ]
+      },
+      {
+        "title": "计税口径",
+        "columns": 3,
+        "fields": [
+          "outputRate",
+          "inputRate",
+          "incomeRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "数学倒算，目标税负率须小于销项税率；计算不构成开票额度或开票依据。",
+    "category": "开票与税负",
+    "description": "由已有进项税额与目标税负推算销售额。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "credit",
+        "integer": false,
+        "kind": 0,
+        "label": "已有进项税额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 13,
+        "hasDefault": true,
+        "hint": "",
+        "id": "outputRate",
+        "integer": false,
+        "kind": 2,
+        "label": "销项增值税税率",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          13,
+          9,
+          6
+        ],
+        "options": [
+          "13%",
+          "9%",
+          "6%"
+        ]
+      },
+      {
+        "defaultValue": 3,
+        "hasDefault": true,
+        "hint": "",
+        "id": "burden",
+        "integer": false,
+        "kind": 1,
+        "label": "目标增值税税负率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "vat-sales",
+    "recordColumns": [],
+    "source": "qsflkzdlg.cpp::on_pushButton_calc1_clicked",
+    "title": "由进项倒算销售额",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "倒算条件",
+        "columns": 2,
+        "fields": [
+          "credit",
+          "outputRate",
+          "burden"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "数学倒算，实际抵扣仍以真实交易及合规凭证为准。",
+    "category": "开票与税负",
+    "description": "由不含税销售额和目标税负推算所需进项税额。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "sales",
+        "integer": false,
+        "kind": 0,
+        "label": "不含税销售额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 13,
+        "hasDefault": true,
+        "hint": "",
+        "id": "outputRate",
+        "integer": false,
+        "kind": 2,
+        "label": "销项增值税税率",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          13,
+          9,
+          6
+        ],
+        "options": [
+          "13%",
+          "9%",
+          "6%"
+        ]
+      },
+      {
+        "defaultValue": 3,
+        "hasDefault": true,
+        "hint": "",
+        "id": "burden",
+        "integer": false,
+        "kind": 1,
+        "label": "目标增值税税负率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "vat-credit",
+    "recordColumns": [],
+    "source": "qsflkzdlg.cpp::on_pushButton_calc2_clicked",
+    "title": "由销售额倒算进项",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "倒算条件",
+        "columns": 2,
+        "fields": [
+          "sales",
+          "outputRate",
+          "burden"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按原版单笔开票模型，含买卖合同印花税和税后利润全部分红的个税；印花税沿用含税价基数，未考虑教育费附加的额外减免。需按实际合同与申报口径复核。",
+    "category": "开票与税负",
+    "description": "分项显示销项、进项、附加税、所得税及分红税。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "销售开票含税金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "cost",
+        "integer": false,
+        "kind": 0,
+        "label": "采购成本含税金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "原版不考虑费用对应的进项抵扣",
+        "id": "expenses",
+        "integer": false,
+        "kind": 0,
+        "label": "其他入账费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "符合条件的高新企业 15%",
+          "符合条件的小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 13,
+        "hasDefault": true,
+        "hint": "",
+        "id": "outputRate",
+        "integer": false,
+        "kind": 2,
+        "label": "销项增值税税率",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          13,
+          9,
+          6
+        ],
+        "options": [
+          "13%",
+          "9%",
+          "6%"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "inputType",
+        "integer": false,
+        "kind": 2,
+        "label": "采购凭证及进项口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "options": [
+          "13%专票",
+          "9%专票",
+          "6%专票",
+          "3%专票",
+          "1%专票",
+          "不抵扣",
+          "农产品免税发票 9%",
+          "农产品3%专票按9%抵扣"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "invoice-general",
+    "recordColumns": [],
+    "source": "qkpjsdlg.cpp::Calc（一般纳税人分支）",
+    "title": "一般纳税人开票测算",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "销售与采购金额",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "cost",
+          "expenses"
+        ]
+      },
+      {
+        "title": "销项与进项凭证",
+        "columns": 2,
+        "fields": [
+          "outputRate",
+          "inputType"
+        ]
+      },
+      {
+        "title": "企业与地区",
+        "columns": 2,
+        "fields": [
+          "incomeRate",
+          "region"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按原版单笔开票模型，含买卖合同印花税和税后利润全部分红的个税；印花税沿用含税价基数，未考虑教育费附加的额外减免。需按实际合同与申报口径复核。",
+    "category": "开票与税负",
+    "description": "按所选发票类型计算单笔收入的税费。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "销售开票含税金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "cost",
+        "integer": false,
+        "kind": 0,
+        "label": "采购成本含税金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "原版不考虑费用对应的进项抵扣",
+        "id": "expenses",
+        "integer": false,
+        "kind": 0,
+        "label": "其他入账费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "符合条件的高新企业 15%",
+          "符合条件的小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "invoiceType",
+        "integer": false,
+        "kind": 2,
+        "label": "销项发票口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "options": [
+          "普票：季度未超30万元",
+          "普票：季度已超30万元",
+          "3%专票",
+          "1%专票"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "invoice-small",
+    "recordColumns": [],
+    "source": "qkpjsdlg.cpp::Calc（小规模纳税人分支）",
+    "title": "小规模纳税人开票测算",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "销售与采购金额",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "cost",
+          "expenses"
+        ]
+      },
+      {
+        "title": "发票与企业口径",
+        "columns": 3,
+        "fields": [
+          "invoiceType",
+          "incomeRate",
+          "region"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "纯数学测算；原版固定使用市区 12% 附加率、双份买卖合同印花税率和 25% 所得税率倒算利润，须确认适用交易口径。",
+    "category": "开票与税负",
+    "description": "按原版挂靠费模型计算合同扣款、成本与余款。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "合同含税金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 9,
+        "hasDefault": true,
+        "hint": "",
+        "id": "outputRate",
+        "integer": false,
+        "kind": 2,
+        "label": "合同增值税税率",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          13,
+          9,
+          6,
+          5,
+          3,
+          1
+        ],
+        "options": [
+          "13%",
+          "9%",
+          "6%",
+          "5%",
+          "3%",
+          "1%"
+        ]
+      },
+      {
+        "defaultValue": 3,
+        "hasDefault": true,
+        "hint": "",
+        "id": "feeRate",
+        "integer": false,
+        "kind": 1,
+        "label": "合同管理费比例（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 3,
+        "hasDefault": true,
+        "hint": "",
+        "id": "burden",
+        "integer": false,
+        "kind": 1,
+        "label": "增值税税负率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeBurden",
+        "integer": false,
+        "kind": 1,
+        "label": "所得税税负率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "other",
+        "integer": false,
+        "kind": 0,
+        "label": "其他税费",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "affiliation",
+    "recordColumns": [],
+    "source": "qgkdlg.cpp::on_pushButton_calc_clicked",
+    "title": "工程合同费用测算",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "合同金额与税率",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "outputRate"
+        ]
+      },
+      {
+        "title": "费用与目标税负",
+        "columns": 2,
+        "fields": [
+          "feeRate",
+          "burden",
+          "incomeBurden",
+          "other"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "分析一层直接持股关系，最多 10 位股东，比例合计须为 100%。保留原版判断及建议，不等同于公司章程或个案法律意见。",
+    "category": "股权与注销",
+    "description": "填写股东身份与持股比例，生成原版股权结构、控制权及股东身份分析报告。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "targetType",
+        "integer": false,
+        "kind": 2,
+        "label": "被投资主体",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "有限公司",
+          "合伙企业"
+        ]
+      }
+    ],
+    "hasHistoricalReport": true,
+    "hasStructuredRows": true,
+    "id": "equity-structure",
+    "recordColumns": [],
+    "source": "cwtjgq.cpp::GenerateReport / qgqsjdlg.cpp::on_pushButton_assess_clicked",
+    "title": "股权设计分析",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "被投资主体",
+        "columns": 2,
+        "fields": [
+          "targetType"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "金额按元传入原版报告。处置价格、回收比例等部分参数是原版构造的示例，各方案税额不能相加为最终应缴税额。原版要求资产、负债合计均大于 0；支持手工录入或从财报核对期末余额后回填。",
+    "category": "股权与注销",
+    "description": "填写注销时点的资产负债余额，按科目生成原版清账方案与税额示例。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "taxpayer",
+        "integer": false,
+        "kind": 2,
+        "label": "增值税纳税人类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "小规模纳税人",
+          "一般纳税人"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "enterprise",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "符合条件的小型微利企业",
+          "符合条件的高新技术企业",
+          "一般企业"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "cash",
+        "integer": false,
+        "kind": 0,
+        "label": "货币资金",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "receivables",
+        "integer": false,
+        "kind": 0,
+        "label": "应收账款",
+        "maximum": 10000000,
+        "minimum": -10000000,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "inventory",
+        "integer": false,
+        "kind": 0,
+        "label": "存货",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "fixedAssets",
+        "integer": false,
+        "kind": 0,
+        "label": "固定资产",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "intangibles",
+        "integer": false,
+        "kind": 0,
+        "label": "无形资产",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "otherReceivables",
+        "integer": false,
+        "kind": 0,
+        "label": "其他应收款",
+        "maximum": 10000000,
+        "minimum": -10000000,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "shortLoans",
+        "integer": false,
+        "kind": 0,
+        "label": "短期借款",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "longLoans",
+        "integer": false,
+        "kind": 0,
+        "label": "长期借款",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "payables",
+        "integer": false,
+        "kind": 0,
+        "label": "应付账款",
+        "maximum": 10000000,
+        "minimum": -10000000,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "payroll",
+        "integer": false,
+        "kind": 0,
+        "label": "应付职工薪酬",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "taxPayable",
+        "integer": false,
+        "kind": 0,
+        "label": "应交税费",
+        "maximum": 10000000,
+        "minimum": -10000000,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "otherPayables",
+        "integer": false,
+        "kind": 0,
+        "label": "其他应付款",
+        "maximum": 10000000,
+        "minimum": -10000000,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "capital",
+        "integer": false,
+        "kind": 0,
+        "label": "实收资本",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "capitalReserve",
+        "integer": false,
+        "kind": 0,
+        "label": "资本公积",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "surplusReserve",
+        "integer": false,
+        "kind": 0,
+        "label": "盈余公积",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "retainedProfit",
+        "integer": false,
+        "kind": 0,
+        "label": "未分配利润",
+        "maximum": 10000000,
+        "minimum": -10000000,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "totalAssets",
+        "integer": false,
+        "kind": 0,
+        "label": "资产合计",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "注销时点的期末余额；单科目最大 1,000 万元",
+        "id": "totalLiabilities",
+        "integer": false,
+        "kind": 0,
+        "label": "负债合计",
+        "maximum": 10000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": true,
+    "hasStructuredRows": true,
+    "id": "company-closure",
+    "recordColumns": [],
+    "source": "cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked",
+    "title": "企业注销清账分析",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "企业计税条件",
+        "columns": 3,
+        "fields": [
+          "taxpayer",
+          "enterprise",
+          "region"
+        ]
+      },
+      {
+        "title": "资产余额",
+        "columns": 3,
+        "fields": [
+          "cash",
+          "receivables",
+          "inventory",
+          "fixedAssets",
+          "intangibles",
+          "otherReceivables"
+        ]
+      },
+      {
+        "title": "负债余额",
+        "columns": 3,
+        "fields": [
+          "shortLoans",
+          "longLoans",
+          "payables",
+          "payroll",
+          "taxPayable",
+          "otherPayables"
+        ]
+      },
+      {
+        "title": "所有者权益余额",
+        "columns": 2,
+        "fields": [
+          "capital",
+          "capitalReserve",
+          "surplusReserve",
+          "retainedProfit"
+        ]
+      },
+      {
+        "title": "报表合计",
+        "columns": 2,
+        "fields": [
+          "totalAssets",
+          "totalLiabilities"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "股权分红转让算税",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "mode",
+        "integer": false,
+        "kind": 2,
+        "label": "所得类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "股权分红",
+          "股权转让溢价所得"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "investor",
+        "integer": false,
+        "kind": 2,
+        "label": "投资者身份",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "options": [
+          "自然人",
+          "有限公司",
+          "个人独资企业",
+          "合伙企业"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "target",
+        "integer": false,
+        "kind": 2,
+        "label": "被投资主体",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "有限公司",
+          "合伙企业",
+          "个人独资企业（仅自然人）"
+        ]
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "高新企业 15%",
+          "小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "分红收入或转让溢价所得",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "equity-income",
+    "recordColumns": [],
+    "source": "qgqdlg.cpp::on_pushButton_calc_clicked",
+    "title": "股权分红与转让",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "所得类型与金额",
+        "columns": 2,
+        "fields": [
+          "mode",
+          "gross"
+        ]
+      },
+      {
+        "title": "投资关系与计税口径",
+        "columns": 3,
+        "fields": [
+          "investor",
+          "target",
+          "incomeRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "出资方式评估",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "capitalKind",
+        "integer": false,
+        "kind": 2,
+        "label": "出资方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "options": [
+          "货币",
+          "债权",
+          "房屋",
+          "车辆",
+          "厂房",
+          "生产设备",
+          "原材料",
+          "产成品",
+          "商标",
+          "专利",
+          "软件著作权",
+          "特许经营权",
+          "非专利技术",
+          "集成电路布图设计权",
+          "植物新品种权",
+          "生物医药新品种"
+        ]
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "capitalValue",
+        "integer": false,
+        "kind": 0,
+        "label": "出资价值",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "capital-assessment",
+    "recordColumns": [],
+    "source": "qczdlg.cpp::on_pushButton_calc_clicked / HBCZ / ZQCZ / FZ / CF / CZ / SBCZ / WXZCCZ",
+    "title": "个人股东出资方式评估",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "出资资产与价值",
+        "columns": 2,
+        "fields": [
+          "capitalKind",
+          "capitalValue"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "开票加点测算",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "未加点前的原销售价格",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "general",
+        "integer": false,
+        "kind": 2,
+        "label": "销售方纳税人类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "小规模纳税人",
+          "一般纳税人"
+        ]
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "高新企业 15%",
+          "小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "invoiceType",
+        "integer": false,
+        "kind": 2,
+        "label": "销项发票选项",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "options": [
+          "一般：13% / 小规模：普票未超限",
+          "一般：9% / 小规模：普票已超限",
+          "一般：6% / 小规模：3%专票",
+          "小规模：1%专票",
+          "小规模：免税发票"
+        ]
+      },
+      {
+        "defaultValue": 3,
+        "hasDefault": true,
+        "hint": "",
+        "id": "burden",
+        "integer": false,
+        "kind": 1,
+        "label": "一般纳税人税负率 / 小规模毛利率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "supplierUplift",
+        "integer": false,
+        "kind": 1,
+        "label": "采购供应商加点（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "invoice-uplift",
+    "recordColumns": [],
+    "source": "qkpjddlg.cpp::Calc",
+    "title": "开票加点与报价",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "原报价与采购加点",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "supplierUplift"
+        ]
+      },
+      {
+        "title": "销售方计税条件",
+        "columns": 3,
+        "fields": [
+          "general",
+          "incomeRate",
+          "region"
+        ]
+      },
+      {
+        "title": "发票与税负口径",
+        "columns": 2,
+        "fields": [
+          "invoiceType",
+          "burden"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "个人代开发票算税",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "net",
+        "integer": false,
+        "kind": 0,
+        "label": "单次要求到手金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "labor-net",
+    "recordColumns": [],
+    "source": "qlwbcdlg.cpp::on_pushButton_dcsqje_clicked",
+    "title": "劳务到手金额倒算税前",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "compact",
+    "sections": [
+      {
+        "title": "到手目标与地区",
+        "columns": 2,
+        "fields": [
+          "net",
+          "region"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "个人代开发票算税",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "本期经营所得含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "assessed",
+        "integer": false,
+        "kind": 2,
+        "label": "成本确定方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "实际成本",
+          "核定利润率"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "costOrProfitRate",
+        "integer": false,
+        "kind": 0,
+        "label": "实际成本（元）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 10,
+        "hasDefault": true,
+        "hint": "",
+        "id": "profitRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定利润率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "prepaid",
+        "integer": false,
+        "kind": 0,
+        "label": "本年前期已缴经营所得税",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "personal-business",
+    "recordColumns": [],
+    "source": "qlwbcdlg.cpp::JYSDSS",
+    "title": "个人经营所得代开测算",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "本期收入与地区",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "region"
+        ]
+      },
+      {
+        "title": "成本确定条件",
+        "columns": 3,
+        "fields": [
+          "assessed",
+          "costOrProfitRate",
+          "profitRate"
+        ]
+      },
+      {
+        "title": "本年前期税额",
+        "columns": 2,
+        "fields": [
+          "prepaid"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "劳务报酬算税（互联网）",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "employed",
+        "integer": false,
+        "kind": 2,
+        "label": "是否同时在其他单位领工资",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "只有互联网劳务",
+          "同时领取工资"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salaryAnnual",
+        "integer": false,
+        "kind": 0,
+        "label": "全年工资收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month1",
+        "integer": false,
+        "kind": 0,
+        "label": "1 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month2",
+        "integer": false,
+        "kind": 0,
+        "label": "2 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month3",
+        "integer": false,
+        "kind": 0,
+        "label": "3 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month4",
+        "integer": false,
+        "kind": 0,
+        "label": "4 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month5",
+        "integer": false,
+        "kind": 0,
+        "label": "5 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month6",
+        "integer": false,
+        "kind": 0,
+        "label": "6 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month7",
+        "integer": false,
+        "kind": 0,
+        "label": "7 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month8",
+        "integer": false,
+        "kind": 0,
+        "label": "8 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month9",
+        "integer": false,
+        "kind": 0,
+        "label": "9 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month10",
+        "integer": false,
+        "kind": 0,
+        "label": "10 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month11",
+        "integer": false,
+        "kind": 0,
+        "label": "11 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month12",
+        "integer": false,
+        "kind": 0,
+        "label": "12 月平台含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "internet-labor",
+    "recordColumns": [],
+    "source": "qlwbchlwdlg.cpp::CalcYJ / on_pushButton_yj_clicked / on_pushButton_hsqj_clicked",
+    "title": "互联网劳务逐月与汇算",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "ledger",
+    "sections": [
+      {
+        "title": "任职与地区",
+        "columns": 3,
+        "fields": [
+          "employed",
+          "salaryAnnual",
+          "region"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "第一季度平台收入",
+        "columns": 3,
+        "fields": [
+          "month1",
+          "month2",
+          "month3"
+        ]
+      },
+      {
+        "title": "第二季度平台收入",
+        "columns": 3,
+        "fields": [
+          "month4",
+          "month5",
+          "month6"
+        ]
+      },
+      {
+        "title": "第三季度平台收入",
+        "columns": 3,
+        "fields": [
+          "month7",
+          "month8",
+          "month9"
+        ]
+      },
+      {
+        "title": "第四季度平台收入",
+        "columns": 3,
+        "fields": [
+          "month10",
+          "month11",
+          "month12"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "退休年龄/养老金",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "retirementType",
+        "integer": false,
+        "kind": 2,
+        "label": "原法定退休类别",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "男性（原 60 岁）",
+          "女干部（原 55 岁）",
+          "女工人（原 50 岁）"
+        ]
+      },
+      {
+        "defaultValue": 1970,
+        "hasDefault": true,
+        "hint": "",
+        "id": "birthYear",
+        "integer": true,
+        "kind": 1,
+        "label": "出生年份",
+        "maximum": 2100,
+        "minimum": 1900,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "birthMonth",
+        "integer": true,
+        "kind": 1,
+        "label": "出生月份",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 20260923,
+        "hasDefault": true,
+        "hint": "",
+        "id": "asOfDate",
+        "integer": true,
+        "kind": 3,
+        "label": "测算日期",
+        "maximum": 21001231,
+        "minimum": 19000101,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "retirement-age",
+    "recordColumns": [],
+    "source": "qyljdlg.cpp::on_pushButton_calc_txnl_clicked",
+    "title": "延迟退休年龄与年月",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "timeline",
+    "sections": [
+      {
+        "title": "退休类别与测算时点",
+        "columns": 2,
+        "fields": [
+          "retirementType",
+          "asOfDate"
+        ]
+      },
+      {
+        "title": "出生年月",
+        "columns": 2,
+        "fields": [
+          "birthYear",
+          "birthMonth"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "原版预测模型：计发基数每年增长 3%，个人账户估算乘 0.87；地区上年计发基数由本次输入确定。输出为预测值。",
+    "category": "退休年龄/养老金",
+    "description": "填入地区上年计发基数，按原版推算退休年月、基础养老金和个人账户养老金。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "retirementType",
+        "integer": false,
+        "kind": 2,
+        "label": "原法定退休类别",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "男性（原 60 岁）",
+          "女干部（原 55 岁）",
+          "女工人（原 50 岁）"
+        ]
+      },
+      {
+        "defaultValue": 1970,
+        "hasDefault": true,
+        "hint": "",
+        "id": "birthYear",
+        "integer": true,
+        "kind": 1,
+        "label": "出生年份",
+        "maximum": 2100,
+        "minimum": 1900,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "birthMonth",
+        "integer": true,
+        "kind": 1,
+        "label": "出生月份",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 20260923,
+        "hasDefault": true,
+        "hint": "",
+        "id": "asOfDate",
+        "integer": true,
+        "kind": 3,
+        "label": "测算日期",
+        "maximum": 21001231,
+        "minimum": 19000101,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 20,
+        "hasDefault": true,
+        "hint": "",
+        "id": "insuredYears",
+        "integer": true,
+        "kind": 1,
+        "label": "已经参保年限",
+        "maximum": 80,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 6000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "contributionBase",
+        "integer": false,
+        "kind": 0,
+        "label": "个人当前缴费基数",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "请填写实际地区和对应年度的计发基数；此处不预设地区数据。",
+        "id": "localBase",
+        "integer": false,
+        "kind": 0,
+        "label": "所选地区上年平均养老金计发基数",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "pension",
+    "recordColumns": [],
+    "source": "qyljdlg.cpp::on_pushButton_calc_ylj_clicked / InitJFYS",
+    "title": "退休养老金预测",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "timeline",
+    "sections": [
+      {
+        "title": "退休类别与测算时点",
+        "columns": 2,
+        "fields": [
+          "retirementType",
+          "asOfDate"
+        ]
+      },
+      {
+        "title": "出生年月",
+        "columns": 2,
+        "fields": [
+          "birthYear",
+          "birthMonth"
+        ]
+      },
+      {
+        "title": "参保与地区计发基数",
+        "columns": 3,
+        "fields": [
+          "insuredYears",
+          "contributionBase",
+          "localBase"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "个人卖房算税",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "propertyType",
+        "integer": false,
+        "kind": 2,
+        "label": "房产类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "住宅",
+          "非住宅"
+        ]
+      },
+      {
+        "defaultValue": 20200101,
+        "hasDefault": true,
+        "hint": "",
+        "id": "purchaseDate",
+        "integer": true,
+        "kind": 3,
+        "label": "个人购房日期",
+        "maximum": 21001231,
+        "minimum": 19000101,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 20260923,
+        "hasDefault": true,
+        "hint": "",
+        "id": "asOfDate",
+        "integer": true,
+        "kind": 3,
+        "label": "卖房测算日期",
+        "maximum": 21001231,
+        "minimum": 19000101,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "onlyHome",
+        "integer": false,
+        "kind": 2,
+        "label": "个人名下唯一住房",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "否",
+          "是"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "priceProof",
+        "integer": false,
+        "kind": 2,
+        "label": "房屋原价证明",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "能提供购房发票",
+          "经主管税务机关确认的评估价",
+          "没有购房发票且未评估"
+        ]
+      },
+      {
+        "defaultValue": 2000000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salePrice",
+        "integer": false,
+        "kind": 0,
+        "label": "卖给公司的价格",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1200000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "originalPrice",
+        "integer": false,
+        "kind": 0,
+        "label": "购房发票原价或确认的评估价",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 36000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "deedTax",
+        "integer": false,
+        "kind": 0,
+        "label": "购房时已缴契税",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 5,
+        "hasDefault": true,
+        "hint": "",
+        "id": "assessedRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定土地增值税税率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "property-sale",
+    "recordColumns": [],
+    "source": "qmfdlg.cpp::on_pushButton_calc_clicked",
+    "title": "个人卖房给公司",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "房屋与个人条件",
+        "columns": 3,
+        "fields": [
+          "propertyType",
+          "onlyHome",
+          "region"
+        ]
+      },
+      {
+        "title": "购入与转让时点",
+        "columns": 2,
+        "fields": [
+          "purchaseDate",
+          "asOfDate"
+        ]
+      },
+      {
+        "title": "交易金额与原价证明",
+        "columns": 3,
+        "fields": [
+          "salePrice",
+          "priceProof",
+          "originalPrice"
+        ]
+      },
+      {
+        "title": "已缴契税与核定参数",
+        "columns": 2,
+        "fields": [
+          "deedTax",
+          "assessedRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 7,
+        "hasDefault": true,
+        "hint": "",
+        "id": "raiseMonth",
+        "integer": true,
+        "kind": 1,
+        "label": "开始涨薪月份",
+        "maximum": 12,
+        "minimum": 2,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salary",
+        "integer": false,
+        "kind": 0,
+        "label": "涨薪前月工资",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "raise",
+        "integer": false,
+        "kind": 0,
+        "label": "计划每月涨薪额度",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 36000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "bonus",
+        "integer": false,
+        "kind": 0,
+        "label": "原计划年终奖",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "salary-raise",
+    "recordColumns": [],
+    "source": "qzxchdlg.cpp::on_pushButton_calc_clicked",
+    "title": "年中涨薪与年终奖规划",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "涨薪前薪酬",
+        "columns": 2,
+        "fields": [
+          "salary",
+          "bonus"
+        ]
+      },
+      {
+        "title": "涨薪计划",
+        "columns": 2,
+        "fields": [
+          "raiseMonth",
+          "raise"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "departure",
+        "integer": false,
+        "kind": 2,
+        "label": "离职情形",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "options": [
+          "主动辞职",
+          "被动辞职",
+          "单位提出协商解除",
+          "员工提出协商解除",
+          "过错性辞退",
+          "非过错性辞退",
+          "经济性裁员"
+        ]
+      },
+      {
+        "defaultValue": 20200101,
+        "hasDefault": true,
+        "hint": "",
+        "id": "employmentDate",
+        "integer": true,
+        "kind": 3,
+        "label": "入职日期",
+        "maximum": 21001231,
+        "minimum": 19000101,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 20260923,
+        "hasDefault": true,
+        "hint": "",
+        "id": "asOfDate",
+        "integer": true,
+        "kind": 3,
+        "label": "离职日期",
+        "maximum": 21001231,
+        "minimum": 19000101,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "averageSalary",
+        "integer": false,
+        "kind": 0,
+        "label": "员工过去 12 个月平均月工资",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "lastSalary",
+        "integer": false,
+        "kind": 0,
+        "label": "员工上月工资（N+1 使用）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": false,
+        "hint": "",
+        "id": "localAverage",
+        "integer": false,
+        "kind": 0,
+        "label": "所在地区上年度职工月平均工资",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "severance",
+    "recordColumns": [],
+    "source": "qlzbcjdlg.cpp::on_pushButton_calc_clicked",
+    "title": "离职补偿金与个税",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "离职情形与任职期间",
+        "columns": 3,
+        "fields": [
+          "departure",
+          "employmentDate",
+          "asOfDate"
+        ]
+      },
+      {
+        "title": "工资与地区基准",
+        "columns": 3,
+        "fields": [
+          "averageSalary",
+          "lastSalary",
+          "localAverage"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "个人代开发票算税",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "net",
+        "integer": false,
+        "kind": 0,
+        "label": "本期要求到手金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "assessed",
+        "integer": false,
+        "kind": 2,
+        "label": "成本确定方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "实际成本",
+          "核定利润率"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "costOrProfitRate",
+        "integer": false,
+        "kind": 0,
+        "label": "实际成本",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 10,
+        "hasDefault": true,
+        "hint": "",
+        "id": "profitRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定利润率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "prepaid",
+        "integer": false,
+        "kind": 0,
+        "label": "本年前期已缴经营所得税",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "personal-business-net",
+    "recordColumns": [],
+    "source": "qlwbcdlg.cpp::JYSDJSDS / JYSDHDDS",
+    "title": "经营所得到手倒算税前",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "到手目标与地区",
+        "columns": 2,
+        "fields": [
+          "net",
+          "region"
+        ]
+      },
+      {
+        "title": "成本确定条件",
+        "columns": 3,
+        "fields": [
+          "assessed",
+          "costOrProfitRate",
+          "profitRate"
+        ]
+      },
+      {
+        "title": "本年前期税额",
+        "columns": 2,
+        "fields": [
+          "prepaid"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "开公司类型选择",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "industry",
+        "integer": false,
+        "kind": 2,
+        "label": "从事行业",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "options": [
+          "畜牧业",
+          "种植业",
+          "水产养殖",
+          "动物医学",
+          "农产品质量检测",
+          "专用设备制造",
+          "专用机械制造",
+          "造纸及纸制品业",
+          "塑料制品业",
+          "化学原料制造",
+          "通用设备制造",
+          "电子设备制造",
+          "饮料制造",
+          "食品制造",
+          "农副食品加工",
+          "木材加工",
+          "木/竹/藤/棕/草制品业",
+          "工艺品制造",
+          "家具制造",
+          "建筑材料制造",
+          "纺织业",
+          "金属制品业",
+          "非金属矿物制品",
+          "废旧材料加工",
+          "医药及医疗器械制造",
+          "电气机械制造",
+          "电力、热力生产供应",
+          "其他制造业",
+          "技术服务",
+          "计算机服务",
+          "咨询服务",
+          "商务服务",
+          "批发业",
+          "零售业",
+          "农林牧渔服务业",
+          "居民生活服务",
+          "道路运输",
+          "物业服务",
+          "房屋建筑",
+          "土木工程",
+          "建筑安装",
+          "室内设计",
+          "动产租赁",
+          "不动产租赁",
+          "房地产业",
+          "金融业",
+          "医疗及医疗器械制造"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "founders",
+        "integer": false,
+        "kind": 2,
+        "label": "创业人数",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          1,
+          2
+        ],
+        "options": [
+          "1 个人",
+          "多个人"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "futureChange",
+        "integer": false,
+        "kind": 2,
+        "label": "未来股东人数是否可能变化",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "预计不变",
+          "可能变化"
+        ]
+      },
+      {
+        "defaultValue": 500000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "预计全年销售额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 200000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "cost",
+        "integer": false,
+        "kind": 0,
+        "label": "全年有票成本费用及人员工资",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "business-entity",
+    "recordColumns": [],
+    "source": "qkgsdlg.cpp::on_pushButton_calc_clicked / CalcXGMZZS / CalcYBRZZS",
+    "title": "创业经营主体类型选择",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "report",
+    "sections": [
+      {
+        "title": "行业与创业组织",
+        "columns": 3,
+        "fields": [
+          "industry",
+          "founders",
+          "futureChange"
+        ]
+      },
+      {
+        "title": "预计全年经营规模",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "cost"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "采购比价",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "withSale",
+        "integer": false,
+        "kind": 2,
+        "label": "比较方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "无销售价：比较实际采购支出",
+          "有销售价：比较利润与老板到手"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "general",
+        "integer": false,
+        "kind": 2,
+        "label": "购买方纳税人类型",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "小规模纳税人",
+          "一般纳税人"
+        ]
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "高新企业 15%",
+          "小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 150000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salePrice",
+        "integer": false,
+        "kind": 0,
+        "label": "对外含税销售价格",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "invoiceType",
+        "integer": false,
+        "kind": 2,
+        "label": "对外销售发票",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "options": [
+          "13% / 小规模普票未超限",
+          "9% / 小规模普票已超限",
+          "6% / 小规模3%专票",
+          "免税 / 小规模1%专票",
+          "小规模免税"
+        ]
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quote2",
+        "integer": false,
+        "kind": 0,
+        "label": "13%专票供应商报价（0 表示无此报价）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quote3",
+        "integer": false,
+        "kind": 0,
+        "label": "9%专票供应商报价（0 表示无此报价）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quote4",
+        "integer": false,
+        "kind": 0,
+        "label": "6%专票供应商报价（0 表示无此报价）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quote5",
+        "integer": false,
+        "kind": 0,
+        "label": "3%专票供应商报价（0 表示无此报价）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quote6",
+        "integer": false,
+        "kind": 0,
+        "label": "1%专票供应商报价（0 表示无此报价）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quote7",
+        "integer": false,
+        "kind": 0,
+        "label": "普通发票供应商报价（0 表示无此报价）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "quote8",
+        "integer": false,
+        "kind": 0,
+        "label": "无发票供应商报价（0 表示无此报价）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "procurement",
+    "recordColumns": [],
+    "source": "qcgbjdlg.cpp::UpdateNoPrice / UpdateNoPriceItem / UpdatePrice / UpdatePriceItem",
+    "title": "不同发票与采购报价比较",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "ledger",
+    "sections": [
+      {
+        "title": "比较方式与购买方",
+        "columns": 2,
+        "fields": [
+          "withSale",
+          "general",
+          "incomeRate",
+          "region"
+        ]
+      },
+      {
+        "title": "对外销售条件",
+        "columns": 2,
+        "fields": [
+          "salePrice",
+          "invoiceType"
+        ]
+      },
+      {
+        "title": "专用发票供应商报价",
+        "columns": 3,
+        "fields": [
+          "quote2",
+          "quote3",
+          "quote4",
+          "quote5",
+          "quote6"
+        ]
+      },
+      {
+        "title": "其他采购凭证报价",
+        "columns": 2,
+        "fields": [
+          "quote7",
+          "quote8"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "个体/公司缴税对比",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 300000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "本年含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "cost",
+        "integer": false,
+        "kind": 0,
+        "label": "本年成本费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "payment",
+        "integer": false,
+        "kind": 2,
+        "label": "收入支付方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "一次取得",
+          "分季度取得"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "individualSocial",
+        "integer": false,
+        "kind": 2,
+        "label": "个体户社保方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "本单位交社保公积金",
+          "未在其他单位任职且不缴社保",
+          "在其他单位任职并缴社保"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "companySalary",
+        "integer": false,
+        "kind": 2,
+        "label": "公司老板领取方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "本公司固定工资奖金",
+          "本公司优化工资奖金并缴社保",
+          "其他单位领工资缴社保"
+        ]
+      },
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salary",
+        "integer": false,
+        "kind": 0,
+        "label": "每月工资（当前公司固定工资或其他单位工资）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 36000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "bonus",
+        "integer": false,
+        "kind": 0,
+        "label": "年终奖",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "individual-company",
+    "recordColumns": [],
+    "source": "qgthvsgsdlg.cpp::on_pushButton_calc_clicked / qgthvsgsthread.cpp",
+    "title": "个体户与有限公司全年缴税对比",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "全年经营与支付",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "cost",
+          "payment",
+          "region"
+        ]
+      },
+      {
+        "title": "两类主体领取条件",
+        "columns": 2,
+        "fields": [
+          "individualSocial",
+          "companySalary"
+        ]
+      },
+      {
+        "title": "现有工资奖金",
+        "columns": 2,
+        "fields": [
+          "salary",
+          "bonus"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "居间费算税",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "居间费含税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "payment",
+        "integer": false,
+        "kind": 2,
+        "label": "支付方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "一次支付",
+          "按季度分次支付"
+        ]
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": true,
+        "kind": 1,
+        "label": "领取月份数",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2,
+        "hasDefault": true,
+        "hint": "",
+        "id": "socialMode",
+        "integer": false,
+        "kind": 2,
+        "label": "社保公积金承担方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "在其他单位领工资并交社保",
+          "由灵活就业转至本公司缴纳",
+          "无其他单位工资社保"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "extraSocial",
+        "integer": false,
+        "kind": 2,
+        "label": "单位社保公积金是否在居间费外承担",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "包含在居间费中",
+          "在居间费以外额外承担"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "bossSalary",
+        "integer": false,
+        "kind": 0,
+        "label": "公司方案固定月工资（0 自动优化）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1.5,
+        "hasDefault": true,
+        "hint": "",
+        "id": "assessedRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定个体户征收率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "exemptAmount",
+        "integer": false,
+        "kind": 0,
+        "label": "核定个体户月个税免税额度",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "cost",
+        "integer": false,
+        "kind": 0,
+        "label": "查账个体户成本费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "partnershipCost",
+        "integer": false,
+        "kind": 0,
+        "label": "个独及合伙企业成本费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "companyCost",
+        "integer": false,
+        "kind": 0,
+        "label": "有限公司成本费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salary",
+        "integer": false,
+        "kind": 0,
+        "label": "每月工资（当前公司固定工资或其他单位工资）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 36000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "bonus",
+        "integer": false,
+        "kind": 0,
+        "label": "年终奖",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "intermediary",
+    "recordColumns": [],
+    "source": "qjjfdlg.cpp::CalcGZ / CalcLWBC / CalcHDGTH / CalcCZGTH / CalcGDHH / qjjfthread.cpp",
+    "title": "居间费六种领取方式比较",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "居间收入与支付",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "region",
+          "payment",
+          "months"
+        ]
+      },
+      {
+        "title": "社保承担条件",
+        "columns": 2,
+        "fields": [
+          "socialMode",
+          "extraSocial"
+        ]
+      },
+      {
+        "title": "现有工资奖金与公司工资",
+        "columns": 3,
+        "fields": [
+          "salary",
+          "bonus",
+          "bossSalary"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "核定个体户参数",
+        "columns": 2,
+        "fields": [
+          "assessedRate",
+          "exemptAmount"
+        ]
+      },
+      {
+        "title": "查账主体成本费用",
+        "columns": 3,
+        "fields": [
+          "cost",
+          "partnershipCost",
+          "companyCost"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 300000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "profit",
+        "integer": false,
+        "kind": 0,
+        "label": "公司预计全年利润",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 25,
+        "hasDefault": true,
+        "hint": "",
+        "id": "incomeRate",
+        "integer": false,
+        "kind": 2,
+        "label": "企业所得税口径",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          25,
+          15,
+          5
+        ],
+        "options": [
+          "一般企业 25%",
+          "高新企业 15%",
+          "小型微利企业 5%"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "people",
+        "integer": true,
+        "kind": 1,
+        "label": "领取人数",
+        "maximum": 20,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每人每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每人每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每人每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "boss-income",
+    "recordColumns": [],
+    "source": "qlblgzdlg.cpp::on_pushButton_calc_clicked / qlblgzthread.cpp",
+    "title": "老板领取企业利润规划",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "企业利润与分配人数",
+        "columns": 3,
+        "fields": [
+          "profit",
+          "incomeRate",
+          "people"
+        ]
+      },
+      {
+        "title": "每人每月扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "企业减资算税",
+    "description": "逐行填写股东投资、实缴及到手金额。等比例模式按统一比例生成减资额；不等比例模式使用每行减资额。",
+    "fields": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "reductionMode",
+        "integer": false,
+        "kind": 2,
+        "label": "减资方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "等比例减资",
+          "不等比例减资"
+        ]
+      },
+      {
+        "defaultValue": 20,
+        "hasDefault": true,
+        "hint": "",
+        "id": "reductionRate",
+        "integer": false,
+        "kind": 1,
+        "label": "统一减资比例（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "retainedProfit",
+        "integer": false,
+        "kind": 0,
+        "label": "账面未分配利润",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "capital-reduction",
+    "recordColumns": [
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "ownerType",
+        "integer": false,
+        "kind": 2,
+        "label": "股东身份",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "个人",
+          "公司"
+        ]
+      },
+      {
+        "defaultValue": 500000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "investment",
+        "integer": false,
+        "kind": 0,
+        "label": "投资额",
+        "maximum": 1000000000,
+        "minimum": 0.01,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "paid",
+        "integer": false,
+        "kind": 0,
+        "label": "实缴额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "reduction",
+        "integer": false,
+        "kind": 0,
+        "label": "减资额（不等比例）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 100000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "received",
+        "integer": false,
+        "kind": 0,
+        "label": "实际到手",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "source": "qjzdlg.cpp::CalcTZBL / CalcJZJE / on_pushButton_calc_clicked",
+    "title": "企业减资逐股东测算",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "ledger",
+    "sections": [
+      {
+        "title": "企业减资条件",
+        "columns": 3,
+        "fields": [
+          "reductionMode",
+          "reductionRate",
+          "retainedProfit"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salary",
+        "integer": false,
+        "kind": 0,
+        "label": "每月工资（当前公司固定工资或其他单位工资）",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 36000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "bonus",
+        "integer": false,
+        "kind": 0,
+        "label": "年终奖",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": true,
+        "kind": 1,
+        "label": "本年工资发放月数",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salaryFloor",
+        "integer": false,
+        "kind": 2,
+        "label": "优化后的月工资下限",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "个人社保公积金合计",
+          "所在地区最低工资",
+          "自定义下限"
+        ]
+      },
+      {
+        "defaultValue": 2500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "minimumSalary",
+        "integer": false,
+        "kind": 0,
+        "label": "地区最低工资或自定义月工资下限",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "bonus-planning",
+    "recordColumns": [],
+    "source": "qnzjchdlg.cpp::on_pushButton_calc_clicked",
+    "title": "年终奖与工资重新分配",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "现有工资与奖金",
+        "columns": 3,
+        "fields": [
+          "salary",
+          "bonus",
+          "months"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "优化工资下限",
+        "columns": 2,
+        "fields": [
+          "salaryFloor",
+          "minimumSalary"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 300000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "全年工资、奖金及劳务总收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "laborPayment",
+        "integer": false,
+        "kind": 2,
+        "label": "劳务发放方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "一次性发放",
+          "按月分批发放"
+        ]
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "salaryFloor",
+        "integer": false,
+        "kind": 2,
+        "label": "优化后的月工资下限",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "个人社保公积金合计",
+          "所在地区最低工资",
+          "自定义下限"
+        ]
+      },
+      {
+        "defaultValue": 2500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "minimumSalary",
+        "integer": false,
+        "kind": 0,
+        "label": "地区最低工资或自定义月工资下限",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "multi-source-income",
+    "recordColumns": [],
+    "source": "qgzchmultidlg.cpp::on_pushButton_calc_clicked",
+    "title": "工资、奖金与劳务多来源规划",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "全年收入与劳务发放",
+        "columns": 3,
+        "fields": [
+          "gross",
+          "region",
+          "laborPayment"
+        ]
+      },
+      {
+        "title": "每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "优化工资下限",
+        "columns": 2,
+        "fields": [
+          "salaryFloor",
+          "minimumSalary"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 300000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "全年税前总收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": true,
+        "kind": 1,
+        "label": "工资发放月数",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "linked",
+        "integer": false,
+        "kind": 2,
+        "label": "社保公积金是否随工资变化",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "固定金额",
+          "仅社保随工资变化",
+          "社保和公积金都随工资变化"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "socialMin",
+        "integer": false,
+        "kind": 0,
+        "label": "社保缴费基数下限",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "socialMax",
+        "integer": false,
+        "kind": 0,
+        "label": "社保缴费基数上限",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "pensionRate",
+        "integer": false,
+        "kind": 1,
+        "label": "养老保险个人比例（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "medicalRate",
+        "integer": false,
+        "kind": 1,
+        "label": "医疗保险个人比例（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "unemploymentRate",
+        "integer": false,
+        "kind": 1,
+        "label": "失业保险个人比例（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fundMin",
+        "integer": false,
+        "kind": 0,
+        "label": "公积金缴费基数下限",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fundMax",
+        "integer": false,
+        "kind": 0,
+        "label": "公积金缴费基数上限",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fundRate",
+        "integer": false,
+        "kind": 1,
+        "label": "公积金个人比例（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "extraFundRate",
+        "integer": false,
+        "kind": 1,
+        "label": "补充公积金个人比例（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "annual-planning",
+    "recordColumns": [],
+    "source": "qgzchdlg.cpp::on_pushButton_calc_clicked",
+    "title": "年薪规划与社保联动",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "全年收入与发放",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "months"
+        ]
+      },
+      {
+        "title": "现有每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "社保公积金联动方式",
+        "columns": 2,
+        "fields": [
+          "linked"
+        ]
+      },
+      {
+        "title": "社保缴费基数范围",
+        "columns": 2,
+        "fields": [
+          "socialMin",
+          "socialMax"
+        ]
+      },
+      {
+        "title": "社保个人缴费比例",
+        "columns": 3,
+        "fields": [
+          "pensionRate",
+          "medicalRate",
+          "unemploymentRate"
+        ]
+      },
+      {
+        "title": "公积金缴费基数范围",
+        "columns": 2,
+        "fields": [
+          "fundMin",
+          "fundMax"
+        ]
+      },
+      {
+        "title": "公积金个人缴费比例",
+        "columns": 2,
+        "fields": [
+          "fundRate",
+          "extraFundRate"
+        ]
+      }
+    ],
+    "conditionalRulesSource": "app/smarttaxworkspace.cpp::UpdateConditionalFields",
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "填写同一笔年收入和 2—5 位领取人的扣除信息。上方社保、公积金及专项扣除用于单人领取的对比方案。",
+    "fields": [
+      {
+        "defaultValue": 300000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "全年税前总收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": true,
+        "kind": 1,
+        "label": "工资发放月数",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "people-planning",
+    "recordColumns": [
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "source": "qgzchdrdlg.cpp::on_pushButton_calc_clicked / CalcDR",
+    "title": "多人领取收入规划",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "ledger",
+    "sections": [
+      {
+        "title": "待分配的共同收入",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "months"
+        ]
+      },
+      {
+        "title": "单人对照方案每月扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "每行独立规划一人的全年工资与年终奖，并汇总税额和到手金额；最多 100 行。",
+    "fields": [
+      {
+        "defaultValue": 12,
+        "hasDefault": true,
+        "hint": "",
+        "id": "months",
+        "integer": true,
+        "kind": 1,
+        "label": "全年工资发放月数（原版固定 12）",
+        "maximum": 12,
+        "minimum": 12,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "batch-planning",
+    "recordColumns": [
+      {
+        "defaultValue": 300000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "个人年收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "source": "qgzplchdlg.cpp::CalcGZGS",
+    "title": "批量年薪规划",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "ledger",
+    "sections": [
+      {
+        "title": "统一工资发放期间",
+        "columns": 2,
+        "fields": [
+          "months"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+    "category": "工资个税规划",
+    "description": "选择实际业务条件，查看原版完整计算过程和说明。",
+    "fields": [
+      {
+        "defaultValue": 300000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "gross",
+        "integer": false,
+        "kind": 0,
+        "label": "全年税前总收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "region",
+        "integer": false,
+        "kind": 2,
+        "label": "所在地区",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "市区",
+          "县城、镇",
+          "其他地区"
+        ]
+      },
+      {
+        "defaultValue": 1000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "每月职工个人社保",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 500,
+        "hasDefault": true,
+        "hint": "",
+        "id": "fund",
+        "integer": false,
+        "kind": 0,
+        "label": "每月职工个人公积金",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 2000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "每月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "socialMode",
+        "integer": false,
+        "kind": 2,
+        "label": "劳务及个体户的社保公积金方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "不缴纳",
+          "个人承担全部（社保 3.5 倍、公积金 2 倍）",
+          "只承担个人部分"
+        ]
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "extraSocial",
+        "integer": false,
+        "kind": 2,
+        "label": "工资方案单位社保公积金",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "包含在收入预算内",
+          "在收入预算外额外承担"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "laborPayment",
+        "integer": false,
+        "kind": 2,
+        "label": "劳务发放方式",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "一次性发放",
+          "按月分批发放"
+        ]
+      },
+      {
+        "defaultValue": 1.5,
+        "hasDefault": true,
+        "hint": "",
+        "id": "assessedRate",
+        "integer": false,
+        "kind": 1,
+        "label": "核定个体户征收率（%）",
+        "maximum": 100,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 20000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "exemptAmount",
+        "integer": false,
+        "kind": 0,
+        "label": "核定个体户月个税免税额度",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "cost",
+        "integer": false,
+        "kind": 0,
+        "label": "查账个体户全年成本费用",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": false,
+    "id": "income-forms",
+    "recordColumns": [],
+    "source": "qgsdbcsdlg.cpp::CalcGZ / CalcLWBC / CalcHDGTH / CalcCZGTH",
+    "title": "工资、劳务与两类个体户对比",
+    "sourceFile": "app/smarttaxrestoration.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "comparison",
+    "sections": [
+      {
+        "title": "全年收入与地区",
+        "columns": 2,
+        "fields": [
+          "gross",
+          "region"
+        ]
+      },
+      {
+        "title": "职工每月个人扣除",
+        "columns": 3,
+        "fields": [
+          "social",
+          "fund",
+          "special"
+        ]
+      },
+      {
+        "title": "不同方案的社保承担",
+        "columns": 2,
+        "fields": [
+          "socialMode",
+          "extraSocial"
+        ]
+      },
+      {
+        "title": "劳务支付条件",
+        "columns": 2,
+        "fields": [
+          "laborPayment"
+        ]
+      },
+      {
+        "title": "核定个体户参数",
+        "columns": 2,
+        "fields": [
+          "assessedRate",
+          "exemptAmount"
+        ]
+      },
+      {
+        "title": "查账个体户成本",
+        "columns": 2,
+        "fields": [
+          "cost"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  },
+  {
+    "basis": "2018年第61号：累计预扣，负余额暂不退税。2020年第13号：当年首次取得工资，是指当年首次任职前没有取得工资薪金，也未按累计预扣法预扣连续性劳务报酬；此前偶然取得的按次劳务报酬不影响资格。2020年第19号：须上年度1月至12月均在同一单位任职且由该单位申报工资薪金个税，上年工资薪金收入（含全年一次性奖金等）不超过6万元，本年1月起仍在该单位任职并取得工资，才可自1月减除全年6万元。选择优惠即确认已核对这些资格。本次为居民个人预扣测算，不含非居民、年终奖单独计税和汇算退税。金额四舍五入到分。规则核查截至2026-09-22。",
+    "category": "工资个税规划",
+    "description": "同一居民个人、同一单位、同一年度，按月连续填写；无发放月份明确填零。社保公积金为个人实际扣款。前期累计只填本单位起算月之前的数据，不能跨单位相加。到手倒算逐月回代到分。",
+    "fields": [
+      {
+        "defaultValue": 2026,
+        "hasDefault": true,
+        "hint": "",
+        "id": "year",
+        "integer": true,
+        "kind": 1,
+        "label": "纳税年度",
+        "maximum": 2026,
+        "minimum": 2019,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "entryMonth",
+        "integer": true,
+        "kind": 1,
+        "label": "本年度在本单位开始任职月份",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "2018年第61号：累计预扣，负余额暂不退税。2020年第13号：当年首次取得工资，是指当年首次任职前没有取得工资薪金，也未按累计预扣法预扣连续性劳务报酬；此前偶然取得的按次劳务报酬不影响资格。2020年第19号：须上年度1月至12月均在同一单位任职且由该单位申报工资薪金个税，上年工资薪金收入（含全年一次性奖金等）不超过6万元，本年1月起仍在该单位任职并取得工资，才可自1月减除全年6万元。选择优惠即确认已核对这些资格。本次为居民个人预扣测算，不含非居民、年终奖单独计税和汇算退税。金额四舍五入到分。规则核查截至2026-09-22。",
+        "id": "deductionMode",
+        "integer": true,
+        "kind": 2,
+        "label": "减除费用口径（选择即确认符合条件）",
+        "maximum": 2,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1,
+          2
+        ],
+        "options": [
+          "普通：按本单位任职月份",
+          "符合当年首次取得工资条件",
+          "符合全年6万元预扣优化条件"
+        ]
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "priorGross",
+        "integer": false,
+        "kind": 0,
+        "label": "前期累计税前收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "priorExempt",
+        "integer": false,
+        "kind": 0,
+        "label": "前期累计免税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "priorSocial",
+        "integer": false,
+        "kind": 0,
+        "label": "前期累计社保公积金个人扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "priorSpecial",
+        "integer": false,
+        "kind": 0,
+        "label": "前期累计专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "priorOther",
+        "integer": false,
+        "kind": 0,
+        "label": "前期累计其他依法扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "priorRelief",
+        "integer": false,
+        "kind": 0,
+        "label": "前期累计减免税额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "priorPaid",
+        "integer": false,
+        "kind": 0,
+        "label": "前期累计已预扣税额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "hasHistoricalReport": false,
+    "hasStructuredRows": true,
+    "id": "monthly-payroll",
+    "recordColumns": [
+      {
+        "defaultValue": 1,
+        "hasDefault": true,
+        "hint": "",
+        "id": "month",
+        "integer": true,
+        "kind": 1,
+        "label": "月份",
+        "maximum": 12,
+        "minimum": 1,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "direction",
+        "integer": true,
+        "kind": 2,
+        "label": "计算方向",
+        "maximum": 1,
+        "minimum": 0,
+        "optionValues": [
+          0,
+          1
+        ],
+        "options": [
+          "税前正算",
+          "到手倒算"
+        ]
+      },
+      {
+        "defaultValue": 10000,
+        "hasDefault": true,
+        "hint": "",
+        "id": "amount",
+        "integer": false,
+        "kind": 0,
+        "label": "本月税前或目标到手金额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "exempt",
+        "integer": false,
+        "kind": 0,
+        "label": "本月免税收入",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "social",
+        "integer": false,
+        "kind": 0,
+        "label": "本月个人社保公积金扣款",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "special",
+        "integer": false,
+        "kind": 0,
+        "label": "本月专项附加扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "other",
+        "integer": false,
+        "kind": 0,
+        "label": "本月其他依法扣除",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      },
+      {
+        "defaultValue": 0,
+        "hasDefault": true,
+        "hint": "",
+        "id": "relief",
+        "integer": false,
+        "kind": 0,
+        "label": "本月新增减免税额",
+        "maximum": 1000000000,
+        "minimum": 0,
+        "optionValues": [],
+        "options": []
+      }
+    ],
+    "source": "STA-2018-61 / STA-2020-13 / STA-2020-19; independent rebuild (QGZMonthDlg source unavailable)",
+    "title": "逐月工资累计预扣与到手倒算",
+    "sourceFile": "app/smarttaxengine.cpp",
+    "presentationFile": "app/smarttax-presentation.json",
+    "layout": "ledger",
+    "sections": [
+      {
+        "title": "适用年度与减除费用",
+        "columns": 2,
+        "fields": [
+          "year",
+          "entryMonth",
+          "deductionMode"
+        ]
+      },
+      {
+        "title": "本单位起算月之前的累计金额（没有则明确填 0）",
+        "columns": 2,
+        "fields": [
+          "priorGross",
+          "priorExempt",
+          "priorSocial",
+          "priorSpecial",
+          "priorOther",
+          "priorRelief",
+          "priorPaid"
+        ]
+      }
+    ],
+    "conditionalRulesSource": null,
+    "baselineSample": "tests/smart-tax-test.cpp::Example",
+    "baselineSampleStatus": "Qt test executed; see U0 test log"
+  }
+]

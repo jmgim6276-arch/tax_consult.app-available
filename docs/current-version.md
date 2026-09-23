@@ -2,6 +2,10 @@
 
 核对日期：2026-09-23。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
+## UI 重设计 U0 源码检查点（待提交标签）
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42)。本轮开发工作树分支 `feat/qt-ui-redesign-u0-u2-20260923` 以 `48ea0be9f9c8991a52fe403f181bf005c2e3ffff` / `checkpoint/20260923-startup-splash-icon-delivery` 为起点。U0 预定检查点 `checkpoint/20260923-ui-redesign-u0`：只记录真实 Qt 基线、测试导航定位修正、54 场景清单与原版截图，不改变应用运行源码。运行包继续是下文 `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3` 对应的完整业务版 `_2`，清单 SHA256 仍为 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`。整体回退参考 `checkpoint/20260923-startup-splash-icon-delivery`；下一步实施 U1 主框架与首页，再做 U2 两样板并等待视觉确认。当前普通 UI 壳构建不是该完整运行包。
+
 ## 固定身份
 
 | 对象 | 身份与用途 |
