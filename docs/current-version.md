@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 修订中：客户自主设置密码
+
+2026-09-23 按 [Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40) 修订账号入口文案：客户在软件中自行设置密码，后台只按手机号开通权限。源码起点 `3880efe1ef0baf9970f21945c44f45a7ed6a3bb8`，本次检查点 `checkpoint/20260923-hosted-phone-only-ui`。新业务程序已用 Qt 5.9.0 / MinGW 5.3.0 i686、`business_engine`、`-ffloat-store`、`hosted_account_client` 编译，EXE SHA256 为 `9373049D0A0B2727E487ED8E296B9FCEE6465AADE807033014EE97DE87BBAC5F`；完整安装器尚待重新组包和验收，运行身份为 `pending:checkpoint/20260923-hosted-phone-only-ui`。回退到 `checkpoint/20260923-hosted-installer-delivery` 及下方旧安装器。下一步用本检查点源码组装 5518 文件完整包、构建新安装器并运行隔离安装／卸载验证，旧安装器在此之前不代表本次修订。
+
 ## 当前交付：账号试用版 Windows 安装器
 
 2026-09-23 按 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10) 和 [Issue #40](https://github.com/jmgim6276-arch/caishui-suiyue/issues/40)，从账号完整业务候选 `f3ab3806f364364c5d593079d86604db0ea6b68f` 构建单文件安装器。当前源码分支为 `codex/hosted-account-latest`，本阶段基点 `7cf3da5d05e0c8eb33e5bd6235b9fbfaf80749c0`，检查点 `checkpoint/20260923-hosted-installer-delivery`。交付时须核对[PR #88](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/88) 的远端 head 与检查状态。账号服务 PR #41 和启动画面 PR #87 是分别维护的依赖。

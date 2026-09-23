@@ -33,7 +33,7 @@ HostedLoginDialog::HostedLoginDialog(HostedAccountClient* client, QWidget* paren
     fields->addRow(QStringLiteral("密码"), m_password);
 
     QPushButton* login = new QPushButton(QStringLiteral("登录"), this);
-    QPushButton* registration = new QPushButton(QStringLiteral("注册并等待开通"), this);
+    QPushButton* registration = new QPushButton(QStringLiteral("设置密码并注册"), this);
     m_refresh->setEnabled(false);
     connect(login, &QPushButton::clicked, this, &HostedLoginDialog::SubmitLogin);
     connect(registration, &QPushButton::clicked, this, &HostedLoginDialog::SubmitRegistration);
@@ -48,6 +48,10 @@ HostedLoginDialog::HostedLoginDialog(HostedAccountClient* client, QWidget* paren
     layout->setContentsMargins(24, 24, 24, 24);
     layout->setSpacing(14);
     layout->addWidget(new QLabel(QStringLiteral("请登录后使用分析模块"), this));
+    QLabel* passwordHelp = new QLabel(
+        QStringLiteral("密码由你自己设置并保管；管理员只按手机号开通权限，不需要知道密码。"), this);
+    passwordHelp->setWordWrap(true);
+    layout->addWidget(passwordHelp);
     layout->addLayout(fields);
     layout->addLayout(actions);
     layout->addWidget(m_refresh);
@@ -61,7 +65,7 @@ void HostedLoginDialog::SubmitRegistration()
                                             m_password->text(), &error);
     m_password->clear();
     m_message->setText(created
-        ? QStringLiteral("注册成功。请联系管理员确认身份并开通权限，然后登录。")
+        ? QStringLiteral("注册成功。请用刚设置的密码登录；若显示待开通，请联系管理员按手机号开通。")
         : error);
 }
 
