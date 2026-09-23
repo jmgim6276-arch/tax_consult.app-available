@@ -2,9 +2,18 @@
 
 ## 当前候选：注册即用的一天试用安装器
 
-2026-09-23 按 [Issue #43](https://github.com/jmgim6276-arch/caishui-suiyue/issues/43) 更新桌面登录：客户以手机号和自设密码首次注册，服务端立即开通 24 小时，桌面端自动登录并进入完整业务主窗口；登录与注册入口分明，密码可点眼睛或按 Alt+V 查看。后台服务已部署并完成一次性账号线上验证。桌面源码本次起点 `b3e90d4a3440b67c5ed9a44f29146322b70b6c54`，预定检查点 `checkpoint/20260923-one-day-trial-desktop`。桌面候选源码 `pending`，当前已完成 Qt 5.9 完整业务目标编译和独立对话框功能检查；完整包、安装器及隔离安装验证待本次构建。运行包仍以本页下一节原安装器为已固定历史交付，不可用它代表新试用界面。依赖服务端 [PR #41](https://github.com/jmgim6276-arch/caishui-suiyue/pull/41)，桌面源码在 [PR #88](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/88)。
+2026-09-23 按 [Issue #43](https://github.com/jmgim6276-arch/caishui-suiyue/issues/43) 更新桌面登录：客户以手机号和自设密码首次注册，服务端立即开通 24 小时，桌面端自动登录并进入完整业务主窗口；登录与注册入口分明，密码可点眼睛或按 Alt+V 查看。后台服务已部署并完成一次性账号线上验证。桌面源码本次起点 `b3e90d4a3440b67c5ed9a44f29146322b70b6c54`，应用源码 `19d3df3d4e34ec2a457158da6d5c27f034f9706b`，应用检查点 `checkpoint/20260923-one-day-trial-desktop`，交付记录检查点 `checkpoint/20260923-one-day-trial-installer-delivery`。依赖服务端 [PR #41](https://github.com/jmgim6276-arch/caishui-suiyue/pull/41)，桌面源码在 [PR #88](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/88)。
 
-回退源码为 `checkpoint/20260923-hosted-phone-only-installer-delivery`，回退完整包为下一节固定 SHA 的旧安装器。下一步：为本候选构建含 5518 个程序文件的完整 Windows 安装器，核对清单、未登录拦截、隔离安装和卸载，再更新本节为固定 SHA 与测试证据。干净 Windows 10/11、已安装软件的真实客户业务操作与报告核准仍待验。
+| 对象 | 固定身份 |
+| --- | --- |
+| 给用户测试的安装器 | `C:\Users\10255\Documents\财税分析工具验收\账号一天试用_20260923_安装器构建\delivery\CaishuiAnalysis-Hosted-Preview-20260923-Setup.exe` |
+| 安装器 SHA256 / 大小 | `ADBE86D44C6B123D2E63F724CC2279DC17E60A086FCAE04DA660BE7C62A441B7` / 252757980 字节；同目录 `installer-identity.json` |
+| 包内源码 / 清单 | `19d3df3d4e34ec2a457158da6d5c27f034f9706b` / `A5E28BDDE1F06AA84CFBDD32FDA400BF867A72CCD2362D27D30F4EB28566971F`；5518 个程序文件 |
+| 程序 EXE SHA256 | `69E4511B74A6937561FC7D81ACAF877FC137B35149E064C3DFD6B4BD82674CAA` |
+| 编译配置 | Qt 5.9.0、MinGW 5.3.0 i686、release `business_engine`、`-ffloat-store`、`hosted_account_client`；账号地址 `https://cwbg.tcintelligence.com` |
+| 资源基线 / 回退 | 前一客户自主设密完整包 `65679dfdfeb76ebd77e468cf8e9114e1168fd3b0`；回退 `checkpoint/20260923-hosted-phone-only-installer-delivery` 及下一节旧安装器 |
+
+新完整包通过 5518 文件哈希、Windows 无界面健康检查及未登录拦截。Qt 独立对话框验证了注册后自动登录和眼睛切换；本机隔离安装、安装文件哈希、可见登录窗口、随包 Qt/Python、桌面快捷方式和卸载均通过，证据为构建目录 `verification/installed-local-1/installer-result.json`。服务端一次性账号线上验证了 24 小时试用、到期、续期、单会话、停用和重设密码，测试账号已删除。干净 Windows、安装后的真实客户完整业务操作、四种报告及签名仍待验收。下一步：将**本节固定哈希的新安装器**拿到无开发工具的 64 位 Windows 10/11 测试注册、登录、试用到期提示、业务模块和卸载，并记录结果。交付前核对 PR #88 远端 head 与检查状态。
 
 ## 历史交付：客户自主设密 Windows 安装器
 
@@ -12,14 +21,14 @@
 
 | 对象 | 固定身份 |
 | --- | --- |
-| 当前给用户测试的入口 | `C:\Users\10255\Documents\财税分析工具验收\账号审批单设备_20260923_客户自主设密_安装器构建\delivery\CaishuiAnalysis-Hosted-Preview-20260923-Setup.exe` |
+| 当时给用户测试的入口 | `C:\Users\10255\Documents\财税分析工具验收\账号审批单设备_20260923_客户自主设密_安装器构建\delivery\CaishuiAnalysis-Hosted-Preview-20260923-Setup.exe` |
 | 安装器 SHA256 / 大小 | `136AD41E66AA4D7A78563A0BF6200277D020643FC1273484177FB2B83D8DACAA` / 252758463 字节；同目录 `installer-identity.json` |
 | 包内源码 / 清单 | `65679dfdfeb76ebd77e468cf8e9114e1168fd3b0` / `EB6E25BA6F14C788E9873EC821076CB81C4AD5DB5D17A871CBE39C77B5FB7B4F`；5518 个程序文件 |
 | 程序 EXE SHA256 | `9373049D0A0B2727E487ED8E296B9FCEE6465AADE807033014EE97DE87BBAC5F` |
 | 编译配置 | Qt 5.9.0、MinGW 5.3.0 i686、release `business_engine`、`-ffloat-store`、`hosted_account_client`；账号地址 `https://cwbg.tcintelligence.com` |
 | 资源基线 / 回退 | 前一账号完整业务候选 `f3ab3806f364364c5d593079d86604db0ea6b68f`；回退 `checkpoint/20260923-hosted-installer-delivery` 及下方旧安装器 |
 
-新完整包通过 5518 文件哈希、Windows 无界面健康检查及未登录拦截。本机隔离安装、安装文件哈希、可见登录窗口、随包 Qt/Python、桌面快捷方式和卸载均通过；证据为构建目录 `verification/installed-local-1/installer-result.json`。服务端已部署手机号预建与客户首次自行设密流程，线上一次性账号验证待开通、开通、双登录互斥和停用。干净 Windows、安装后的已开通账号完整业务操作、四种报告及签名仍待验收。下一步把**本节固定哈希的新安装器**拿到无开发工具的 64 位 Windows 10/11 上测试注册、后台按手机号开通、登录、业务模块和卸载，并记录结果。交付前核对 PR #88 远端 head 与检查状态。
+此历史完整包通过当时的 5518 文件哈希、Windows 无界面健康检查、未登录拦截和本机隔离安装／卸载；证据为其构建目录 `verification/installed-local-1/installer-result.json`。它对应注册后等待后台开通的旧流程。现行的一天试用以本页首节的安装器和 SHA 为准。
 
 ## 历史交付：上一账号试用版 Windows 安装器
 
