@@ -229,7 +229,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     QLabel* courseTitle = new QLabel(QStringLiteral("视频课程"), m_coursePage);
     courseTitle->setObjectName("pageTitle");
     courseLayout->addWidget(courseTitle);
-    QLabel* courseMessage = new QLabel(QStringLiteral("当前安装包未提供可核实的课程资源或播放器，此入口暂不可用。"), m_coursePage);
+    QLabel* courseMessage = new QLabel(QStringLiteral("当前安装包没有可核实的课程素材。\n课程播放接口也尚未接入；有素材后再开放课程列表与播放。"), m_coursePage);
     courseMessage->setObjectName("courseUnavailableMessage");
     courseMessage->setWordWrap(true);
     courseLayout->addWidget(courseMessage);

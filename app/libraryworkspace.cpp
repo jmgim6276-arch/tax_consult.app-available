@@ -70,12 +70,12 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     root->addWidget(Text(articles ? (!m_loadError.isEmpty() ? QStringLiteral("按原版分类查找财税文章。") :
                         hasReadableArticle ? QStringLiteral("按原版分类查找财税文章，选择已接入条目阅读正文。") :
                         QStringLiteral("原版分类目录已保存；文章正文待接入，暂不能阅读。")) :
-                        QStringLiteral("合同、制度、股权与财务资料；双击文件打开，或另存为工作副本。"), "pageDescription", this));
+                        QStringLiteral("合同、制度、股权与财务资料；用系统默认程序预览原文件，或下载工作副本。"), "pageDescription", this));
 
     QHBoxLayout* searchRow = new QHBoxLayout;
-    searchRow->addWidget(Text(QStringLiteral("搜索资料"), "libraryFieldLabel", this));
+    searchRow->addWidget(Text(QStringLiteral("搜索标题与分类"), "libraryFieldLabel", this));
     m_search = new QLineEdit(this); m_search->setObjectName("librarySearch");
-    m_search->setAccessibleName(QStringLiteral("按标题搜索资料")); m_search->setClearButtonEnabled(true);
+    m_search->setAccessibleName(QStringLiteral("按标题与分类搜索资料，正文全文索引尚未接入")); m_search->setClearButtonEnabled(true);
     m_search->setMinimumHeight(36); searchRow->addWidget(m_search, 1);
     QPushButton* all = new QPushButton(QStringLiteral("查看全部"), this); all->setObjectName("secondaryButton");
     searchRow->addWidget(all); root->addLayout(searchRow);
@@ -142,9 +142,9 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     m_note->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
     m_note->setTextInteractionFlags(Qt::TextSelectableByMouse); actions->addWidget(m_note);
     QHBoxLayout* buttons = new QHBoxLayout;
-    m_open = new QPushButton(articles ? QStringLiteral("阅读原文") : QStringLiteral("打开文件"), listPage);
+    m_open = new QPushButton(articles ? QStringLiteral("阅读原文") : QStringLiteral("系统程序预览"), listPage);
     m_open->setObjectName("primaryButton"); m_open->setMinimumWidth(118);
-    m_save = new QPushButton(QStringLiteral("另存为…"), listPage); m_save->setObjectName("secondaryButton");
+    m_save = new QPushButton(articles ? QStringLiteral("另存为…") : QStringLiteral("下载工作副本…"), listPage); m_save->setObjectName("secondaryButton");
     m_fill = new QPushButton(QStringLiteral("填写模板…"), listPage); m_fill->setObjectName("libraryFillTemplate");m_fill->setVisible(!articles);m_fill->setEnabled(false);
     buttons->addWidget(m_open); buttons->addWidget(m_save);buttons->addWidget(m_fill); buttons->addStretch();
     actions->addLayout(buttons); detail->addLayout(actions, 1); list->addLayout(detail);
@@ -189,6 +189,7 @@ void LibraryWorkspace::showEvent(QShowEvent* event)
 {
     // Hidden sidebar pages need their full list only when the user opens them.
     if (m_listingPending) Filter();
+    else SelectEntry();
     QWidget::showEvent(event);
 }
 
@@ -235,12 +236,15 @@ void LibraryWorkspace::SelectEntry()
 {
     const LibraryEntry* entry = SelectedEntry();
     const bool ready = entry && m_catalog.IsAvailable(*entry);
-    m_open->setEnabled(ready); m_save->setEnabled(ready); m_preview->hide();
-    m_fill->setEnabled(ready && m_collection=="contracts" && ContractTemplate::IsSupported(m_catalog.FilePath(entry->path)));
+    const bool allowed = !m_authorization || m_authorization->Allows(m_collection == "articles" ? "tax-library" : "contract-library");
+    m_open->setEnabled(ready && allowed); m_save->setEnabled(ready && allowed); m_preview->hide();
+    m_fill->setEnabled(ready && allowed && m_collection=="contracts" && ContractTemplate::IsSupported(m_catalog.FilePath(entry->path)));
     if (!entry) { m_note->setText(QStringLiteral("选择文件后查看说明。")); return; }
     m_note->setText(entry->title + "\n" + CategoryLabel(entry->category) +
                     (entry->note.isEmpty() ? QString() : "\n" + entry->note));
     if (entry->status == "ready" && !ready) m_note->setText(m_note->text() + QStringLiteral("\n文件缺失，请重新复制完整资料包。"));
+    else if (!ready) m_note->setText(m_note->text() + QStringLiteral("\n原文资源尚未接入，当前无法打开或下载。"));
+    if (!allowed) m_note->setText(m_note->text() + QStringLiteral("\n当前账号无此资料权限，请在“我的”核对授权。"));
     const QString preview = m_catalog.FilePath(entry->preview);
     if (!preview.isEmpty()) {
         const QPixmap picture(preview);
@@ -250,7 +254,7 @@ void LibraryWorkspace::SelectEntry()
 
 void LibraryWorkspace::OpenEntry()
 {
-    if (m_authorization && !m_authorization->Allows(m_collection == "articles" ? "tax-library" : "contract-library")) return;
+    if (m_authorization && !m_authorization->Allows(m_collection == "articles" ? "tax-library" : "contract-library")) { SelectEntry(); return; }
     const LibraryEntry* entry = SelectedEntry();
     if (!entry || !m_catalog.IsAvailable(*entry)) return;
     const QString path = m_catalog.FilePath(entry->path);
@@ -265,7 +269,7 @@ void LibraryWorkspace::OpenEntry()
 
 void LibraryWorkspace::SaveEntry()
 {
-    if (m_authorization && !m_authorization->Allows(m_collection == "articles" ? "tax-library" : "contract-library")) return;
+    if (m_authorization && !m_authorization->Allows(m_collection == "articles" ? "tax-library" : "contract-library")) { SelectEntry(); return; }
     const LibraryEntry* entry = SelectedEntry();
     if (!entry || !m_catalog.IsAvailable(*entry)) return;
     const QString source = m_catalog.FilePath(entry->path);
@@ -298,3 +302,9 @@ void LibraryWorkspace::ShowCategory(const QString& category)
 }
 
 int LibraryWorkspace::VisibleEntryCount() const { return m_files->topLevelItemCount(); }
+
+void LibraryWorkspace::SetAuthorization(WorkAuthorization* authorization)
+{
+    m_authorization = authorization;
+    if (!m_listingPending) SelectEntry();
+}

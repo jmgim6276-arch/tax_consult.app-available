@@ -29,7 +29,8 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | --- | --- |
 | `app/` | Qt entry point, module catalog, workflows, Adapter/controller boundary, native report renderer |
 | `app/analysisreview.h`, `app/analysisresultwidget.*` | Source-derived in-app brief and report type/format selection; values cross the worker boundary without UI-owned tax calculations |
-| `app/librarycatalog.*`, `app/libraryworkspace.*`, `app/library.pri` | External local resource index, document browsing/open/copy, in-app HTML reader and external PDF opening; missing articles remain explicit, and scenario links preserve Smart Tax input |
+| `app/librarycatalog.*`, `app/libraryworkspace.*`, `app/library.pri` | External local resource index, title/category search, document browsing/open/copy, in-app HTML reader and external PDF opening; there is no full-text body index. Missing articles and authorization denial have distinct states; scenario links preserve Smart Tax input |
+| `app/dialogs/sourceinfodialog.*`, `app/assets/smart-tax/source-info.json` | Read-only original source tooltips for two of five historical help entrances and explicit missing-resource states for three animation-only entrances; never used by calculations |
 | `scripts/migrate-original-library.py` | Read-only import of original document folders and library metadata; preserves file hashes, original archives and categories without importing account data |
 | `app/smarttaxworkspace.*`, `app/smarttaxengine.*`, `app/historicaltaxcalculations.*` | Scenario inputs, immutable calculation requests, validation and recovered numerical functions |
 | `app/smarttaxreports.*`, `app/historicalequitysource.*`, `app/historicalclosuresource.*`, `app/historicalsmarttaxsupport.*` | Equity/closure report validation, supplied original templates and narrow formatting helpers; shared dependencies in `smarttaxreports.pri` |

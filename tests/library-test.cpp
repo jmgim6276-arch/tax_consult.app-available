@@ -201,8 +201,8 @@ void LibraryTest::loadErrorSurvivesFiltering()
     workspace.ShowCategory(QStringLiteral("不存在的分类"));
     QCOMPARE(count->text(), expected); QCOMPARE(workspace.VisibleEntryCount(), 0);
     for (QPushButton* button : workspace.findChildren<QPushButton*>())
-        if (button->text() == QStringLiteral("打开文件") || button->text() == QStringLiteral("阅读原文") ||
-            button->text() == QStringLiteral("另存为…")) QVERIFY(!button->isEnabled());
+        if (button->text() == QStringLiteral("系统程序预览") || button->text() == QStringLiteral("阅读原文") ||
+            button->text() == QStringLiteral("另存为…") || button->text() == QStringLiteral("下载工作副本…")) QVERIFY(!button->isEnabled());
 }
 
 void LibraryTest::readableArticleNavigation()
@@ -228,6 +228,10 @@ void LibraryTest::readableArticleNavigation()
     workspace.ShowCategory(QStringLiteral("测试分类"));
     QLineEdit* search = workspace.findChild<QLineEdit*>("librarySearch"); QVERIFY(search);
     search->setText(QStringLiteral("合成")); QCOMPARE(workspace.VisibleEntryCount(), 1);
+    search->setText(QStringLiteral("测试分类")); QCOMPARE(workspace.VisibleEntryCount(), 1);
+    search->setText(QStringLiteral("仅用于正文")); QCOMPARE(workspace.VisibleEntryCount(), 0);
+    search->clear(); QCOMPARE(workspace.VisibleEntryCount(), 1);
+    search->setText(QStringLiteral("合成")); QCOMPARE(workspace.VisibleEntryCount(), 1);
     QTreeWidget* files = workspace.findChild<QTreeWidget*>("libraryFiles"); QVERIFY(files);
     files->setCurrentItem(files->topLevelItem(0));
     QPushButton* open = workspace.findChild<QPushButton*>("primaryButton"); QVERIFY(open); QVERIFY(open->isEnabled());
@@ -244,6 +248,13 @@ void LibraryTest::readableArticleNavigation()
     QVERIFY(files->isVisibleTo(&workspace));
     QCOMPARE(search->text(), QStringLiteral("合成")); QCOMPARE(workspace.VisibleEntryCount(), 1);
     QCOMPARE(files->currentItem()->data(0, Qt::UserRole).toString(), QString("article-sample"));
+    WorkAuthorization denied;
+    workspace.SetAuthorization(&denied);
+    QVERIFY(!open->isEnabled());
+    QVERIFY(workspace.findChild<QLabel*>("libraryNote")->text().contains(QStringLiteral("无此资料权限")));
+    denied.Grant(QSet<QString>() << "tax-library", 60000);
+    workspace.SetAuthorization(&denied);
+    QVERIFY(open->isEnabled());
 }
 
 void LibraryTest::pdfArticleOpenAndCopy()
@@ -284,6 +295,11 @@ void LibraryTest::browseSearchAndOpen()
     search->setText(QStringLiteral("公司向个人借款")); QCOMPARE(contracts.VisibleEntryCount(), 1);
     QTreeWidget* files = contracts.findChild<QTreeWidget*>("libraryFiles"); QVERIFY(files);
     files->setCurrentItem(files->topLevelItem(0));
+    QCOMPARE(contracts.findChild<QPushButton*>("primaryButton")->text(), QStringLiteral("系统程序预览"));
+    bool saveFound = false;
+    for (QPushButton* button : contracts.findChildren<QPushButton*>())
+        if (button->text() == QStringLiteral("下载工作副本…")) saveFound = button->isEnabled();
+    QVERIFY(saveFound);
     OpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
     files->setFocus(); QTest::keyClick(files, Qt::Key_Return);
     QVERIFY(recorder.opened.isLocalFile()); QVERIFY(recorder.opened.toLocalFile().endsWith(QStringLiteral("公司向个人借款合同.docx")));
