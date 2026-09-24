@@ -128,6 +128,7 @@ private slots:
     void catalogNavigationAndCapture();
     void shellNavigationAndHomeFeatures();
     void samplePagesAndCapture();
+    void sessionDraftsAcrossTemplates();
     void uiLifecycleAndCapture();
     void reportSourceOracle();
     void reportValidation();
@@ -630,9 +631,9 @@ void SmartTaxTest::catalogNavigationAndCapture()
     const int actionTop=workspace->findChild<QPushButton*>("primaryButton")->mapTo(workspace,QPoint()).y();
     for(auto field:workspace->findChildren<QWidget*>(QRegularExpression("^smartTaxField_")))
         if(field->isVisible()) QVERIFY2(field->mapTo(workspace,QPoint(0,field->height())).y()<actionTop,qPrintable("rapid switch overlaps action: "+field->objectName()));
-    auto document=workspace->findChild<QTextBrowser*>("smartTaxResult")->document();
-    QCOMPARE(document->blockCount(),2);
-    QVERIFY(document->documentLayout()->blockBoundingRect(document->begin()).bottom()<document->documentLayout()->blockBoundingRect(document->begin().next()).top());
+    auto emptyResult=workspace->findChild<QTextBrowser*>("smartTaxResult");
+    QVERIFY(emptyResult->accessibleDescription().contains(QStringLiteral("尚未测算")));
+    QVERIFY(emptyResult->toPlainText().isEmpty());
     back->click(); window.activateWindow(); QTest::qWait(50);
     cards[0]->setFocus(); QTest::keyClick(cards[0],Qt::Key_Right);
     QTRY_COMPARE(QApplication::focusWidget(),static_cast<QWidget*>(cards[1]));
@@ -714,6 +715,57 @@ void SmartTaxTest::shellNavigationAndHomeFeatures()
     QDir().mkpath("capture"); QVERIFY(window.grab().save("capture/shell-collapsed-1360.png"));
     toggle->click(); QCOMPARE(sidebar->width(),190);
     for(int i=0;i<menu->count();++i) QVERIFY(!menu->item(i)->text().isEmpty());
+}
+
+void SmartTaxTest::sessionDraftsAcrossTemplates()
+{
+    SmartTaxWorkspace workspace;
+    workspace.resize(1120, 720);
+    QVERIFY(workspace.OpenScenario("salary"));
+    auto salary=workspace.findChild<QLineEdit*>("smartTaxInput_salary");
+    QVERIFY(salary);
+    salary->setText("12000.50");
+    auto unit=workspace.findChild<QComboBox*>("smartTaxUnit");
+    QVERIFY(unit);
+    unit->setCurrentIndex(1);
+    QCOMPARE(salary->text(),QString("1.200050"));
+
+    QVERIFY(workspace.OpenScenario("capital-reduction"));
+    auto table=workspace.findChild<QTableWidget*>("smartTaxRecords");
+    QVERIFY(table);
+    auto mode=workspace.findChild<QComboBox*>("smartTaxInput_reductionMode");
+    QVERIFY(mode);
+    mode->setCurrentIndex(1);
+    const int nameColumn=table->columnCount()-1;
+    table->item(0,nameColumn)->setText(QStringLiteral("合成股东甲"));
+    table->item(0,2)->setText("600000.25");
+    workspace.findChild<QPushButton*>("smartTaxAddRecord")->click();
+    QCOMPARE(table->rowCount(),3);
+    QVERIFY(workspace.OpenScenario("salary"));
+    QCOMPARE(unit->currentIndex(),1);
+    QCOMPARE(workspace.findChild<QLineEdit*>("smartTaxInput_salary")->text(),QString("1.200050"));
+    QVERIFY(workspace.OpenScenario("capital-reduction"));
+    table=workspace.findChild<QTableWidget*>("smartTaxRecords");
+    QCOMPARE(unit->currentIndex(),0);
+    QCOMPARE(workspace.findChild<QComboBox*>("smartTaxInput_reductionMode")->currentData().toInt(),1);
+    QCOMPARE(table->rowCount(),3);
+    QCOMPARE(table->item(0,nameColumn)->text(),QStringLiteral("合成股东甲"));
+    QCOMPARE(table->item(0,2)->text(),QString("600000.25"));
+
+    QVERIFY(workspace.OpenScenario("equity-structure"));
+    auto owners=workspace.findChild<QTableWidget*>("smartTaxShareholders");
+    QVERIFY(owners);
+    qobject_cast<QLineEdit*>(owners->cellWidget(0,1))->setText("60");
+    qobject_cast<QLineEdit*>(owners->cellWidget(1,1))->setText("40");
+    QCOMPARE(workspace.findChild<QLabel*>("smartTaxShareTotal")->text().contains("100.00%"),true);
+    auto preview=workspace.findChild<QWidget*>("smartTaxOwnershipPreview");
+    QVERIFY(preview && preview->accessibleDescription().contains("60%"));
+    QVERIFY(workspace.OpenScenario("salary"));
+    QVERIFY(workspace.OpenScenario("equity-structure"));
+    owners=workspace.findChild<QTableWidget*>("smartTaxShareholders");
+    QCOMPARE(qobject_cast<QLineEdit*>(owners->cellWidget(0,1))->text(),QString("60"));
+    QCOMPARE(qobject_cast<QLineEdit*>(owners->cellWidget(1,1))->text(),QString("40"));
+    QVERIFY(workspace.findChild<QWidget*>("smartTaxOwnershipPreview")->accessibleDescription().contains("40%"));
 }
 
 void SmartTaxTest::samplePagesAndCapture()
@@ -954,12 +1006,9 @@ void SmartTaxTest::uiLifecycleAndCapture()
             if(auto widget=workspace->findChild<QWidget*>(name)) if(widget->isVisible()) QTRY_VERIFY2(contained(widget),qPrintable(s.id+" clipped control "+name));
         QVERIFY2(!inputForm->findChild<QScrollArea*>(),qPrintable(s.id+" nested parameter scrolling"));
         QVERIFY2(inputForm->mapTo(workspace,QPoint(0,inputForm->height())).y()<calculate->mapTo(workspace,QPoint()).y(),qPrintable(s.id+" form overlaps actions"));
-        auto detail=workspace->findChild<QWidget*>("smartTaxDetail");
-        const bool compact=detail->property("layoutMode").toString()=="compact";
         auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");
         if(s.id=="invoice-uplift" || s.id=="annual-planning")
             QVERIFY2(result->width()>=inputForm->width()-2,qPrintable(s.id+" result narrower than form"));
-        else if(compact) QVERIFY(result->mapTo(workspace,QPoint()).x()>inputForm->mapTo(workspace,QPoint()).x());
         else QVERIFY2(result->width()>workspace->width()*0.8,qPrintable(s.id+" result not full width"));
         page->verticalScrollBar()->setValue(0); QTest::qWait(30);
         QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));

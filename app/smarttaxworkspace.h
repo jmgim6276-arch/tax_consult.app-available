@@ -80,9 +80,10 @@ private:
     void RecordRecent(const QString& id);
     void RefreshRecent();
     bool IsSampleScenario(const QString& id) const;
-    QVariantMap CaptureSampleDraft(const QString& id) const;
+    QVariantMap CaptureDraft(const QString& id) const;
     QVariantMap DefaultSampleDraft(const SmartTaxScenario& scenario) const;
-    void RestoreSampleDraft(const QString& id, bool invoiceTypeOnly);
+    void RestoreDraft(const QString& id, bool invoiceTypeOnly);
+    void RestoreTableDraft(const QString& id);
     void UpdateBodyLayout();
     void ClearFieldErrors();
 
@@ -123,7 +124,8 @@ private:
     QList<QGridLayout*> m_fieldGrids;
     QMap<QString,QWidget*> m_inputs;
     QMap<QString,QLabel*> m_fieldErrors;
-    QMap<QString,QVariantMap> m_sampleDrafts;
+    QMap<QString,QVariantMap> m_drafts;
+    QMap<QString,QVariantMap> m_initialDrafts;
     QString m_formScenarioId;
     bool m_skipDraftSnapshot = false;
     QTextBrowser* m_result;
@@ -132,6 +134,7 @@ private:
     QWidget* m_actionLead = nullptr;
     QWidget* m_actionGap = nullptr;
     QTableWidget* m_shareholders;
+    QWidget* m_ownershipPreview = nullptr;
     QTableWidget* m_records;
     QLabel* m_shareTotal;
     QCheckBox* m_ownershipConfirmed = nullptr;

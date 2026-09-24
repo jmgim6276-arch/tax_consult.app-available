@@ -70,3 +70,16 @@
 | Qt 5.9 release 业务源码 | 同脚本加 `-EnableBusinessEngine`，使用已验 `_2` 包的 Excel/PDF workers、PDFium 和 library，退出 0 | `logs/blue-b-result-state-business-build.log`；未重做完整包的四报告、PPT 运行环境及账号运行验收 |
 
 原录屏首页和两个样板的其余可见差异继续列于 `GAPS.md`；本次按用户反馈仅调整结果空状态。U2 继续等待验收，不进入 U3。
+
+## 2026-09-24 U3 场景迁移检查点（逐页视觉待验）
+
+用户随后明确授权启动 U3 及后续阶段；本节接续 U2 历史记录。原始 4 分 41 秒录屏继续作可见结构参照，用户选定的 B 蓝白色用于当前 Qt 界面。通用 52 页已换为紧凑行式参数、下方独立结果区；未计算／参数失效／错误使用白底提示，成功显示真实引擎内容，保存仍使用原 HTML。场景切换在本次工作区会话内恢复字段真值、金额单位、记录表／名称和股东表；股权设计表格增加同状态只读预览。`SmartTaxEngine`、Restoration、税率、授权和业务报告生成代码未修改。
+
+| 核对 | 实际结果 | 证据与限制 |
+| --- | --- | --- |
+| Qt 全场景与原引擎 | `tests/run-smart-tax-test.ps1`，实际设置 `_2` 包的 `SYY_LIBRARY_PATH`、`SYY_EXCEL_PARSER_PATH` 与 `SYY_NO_CLIPBOARD=1`；26 Pass、0 Fail、0 Skip；`scenarioContracts` 54 场景请求和结果、`uiLifecycleAndCapture` 54 场景真实 Qt 表单计算／保存，新增 `sessionDraftsAcrossTemplates` 验证金额单位、记录表、Choice 和股东表切换恢复 | `logs/u3-full-with-resources-test.log`。本桌面会话剪贴板不可用，复制断言显式跳过并有 QWARN；既有 U2 通过记录见 `logs/replica-full-smart-tax-test.log`。本测试不能证明税法时效或每页与录屏一致 |
+| 真实 Qt 画面 | `MainWindow::grab()`，1120×720，测试合成值；工资、借款、居间费、逐月工资、股权设计及房屋租赁 | `screenshots/u3-*-1120.png`；构建目录另有 54 场景 `adaptive-<scenarioId>-1120.png`。可见通用表单已收紧；字段多时仍需滚动；居间费原录屏六结果框、独立股权对话框及其余页面逐页外观待核对 |
+| UI 壳 release 构建 | `scripts/build-ui-shell.ps1 -Configuration release -Deploy`，Qt 5.9 / MinGW 5.3 i686 | `logs/u3-final-shell-build.log`，退出 0；只证明可独立运行的 UI 壳 |
+| 业务版源码 release 构建 | 同脚本加 `-EnableBusinessEngine`，传入 `_2` 包实际 Excel/PDF workers、PDFium 和 library | `logs/u3-final-business-build.log`；本分支未形成带原 PPT 环境的已验完整业务包，也未重做四报告同输入包级验收 |
+
+`U3_LEDGER.md` 逐项记录真实 54 个场景、五个迁移批次、自动结果通过和逐页视觉缺口。自动计算与 Qt 页面可运行是本检查点的验证范围；U3 视觉验收仍待继续，不标记为完整完成。

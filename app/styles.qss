@@ -440,7 +440,7 @@ QToolTip {
     padding: 5px 7px;
 }
 
-QWidget#smartTaxWorkspace { background: #FFFFFF; color: #24313E; }
+QWidget#smartTaxWorkspace { background: #FFFFFF; color: #163A5F; }
 QFrame#smartTaxHome { background: #FFFFFF; border: none; }
 QLabel#smartTaxHomeTitle { color: #17212B; font-size: 30px; font-weight: 700; }
 QLabel#smartTaxBreadcrumb { color: #66717D; font-size: 12px; }
@@ -474,12 +474,13 @@ QWidget#smartTaxWorkspace QLineEdit#smartTaxSearch {
     background: #FFFFFF; border: 2px solid #BFC9D5; border-radius: 7px; font-size: 13px;
 }
 QWidget#smartTaxWorkspace QLineEdit#smartTaxSearch:focus { border-color: #4C8DD9; }
-QTabBar#smartTaxScenario { background: #FFFFFF; border-bottom: 1px solid #D6DCE3; }
+QWidget#smartTaxDetail { background: #EDF4FB; color: #163A5F; }
+QTabBar#smartTaxScenario { background: #FFFFFF; border-bottom: 1px solid #C7D9EE; }
 QTabBar#smartTaxScenario::tab {
-    min-height: 36px; padding: 0 12px; margin-right: 2px; color: #3D4854;
-    background: #F3F6FA; border: 1px solid #D6DCE3; border-bottom: 2px solid #D6DCE3; font-size: 13px;
+    min-height: 36px; padding: 0 12px; margin-right: 2px; color: #164B82;
+    background: #F7FBFF; border: 1px solid #C7D9EE; border-bottom: 2px solid #C7D9EE; font-size: 13px;
 }
-QTabBar#smartTaxScenario::tab:selected { color: #185FAF; background: #E8F1FF; border-bottom: 2px solid #1F6FEB; }
+QTabBar#smartTaxScenario::tab:selected { color: #FFFFFF; background: #1768B3; border-bottom: 2px solid #8EC9FF; }
 QTabBar#smartTaxScenario::tab:hover { background: #EFF6FF; }
 QTabBar#smartTaxScenario::tab:selected:focus { border: 2px solid #4C8DD9; padding: 0 11px; }
 QTabBar#smartTaxScenario QToolButton { background: #FFFFFF; border: 1px solid #8EB6E5; min-width: 22px; }
@@ -490,12 +491,12 @@ QPushButton#smartTaxBack {
 }
 QPushButton#smartTaxBack:hover { background: #EFF6FF; }
 QPushButton#smartTaxBack:focus { border: 2px solid #4C8DD9; padding: 2px 11px; }
-QFrame#smartTaxPanel { background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 9px; }
-QSplitter#smartTaxBodySplitter::handle { background: #F3F5F7; }
-QSplitter#smartTaxBodySplitter::handle:hover { background: #D6E7FB; }
-QLabel#smartTaxSectionTitle { font-size: 18px; font-weight: 700; color: #17212B; }
-QLabel#smartTaxFieldLabel { font-size: 13px; color: #3D4854; }
-QLabel#smartTaxMuted, QLabel#smartTaxStatus { font-size: 12px; color: #596572; }
+QFrame#smartTaxPanel { background: #FFFFFF; border: 1px solid #C7D9EE; border-radius: 9px; }
+QSplitter#smartTaxBodySplitter::handle { background: #EDF4FB; }
+QSplitter#smartTaxBodySplitter::handle:hover { background: #DDEBFA; }
+QLabel#smartTaxSectionTitle { font-size: 18px; font-weight: 700; color: #164B82; }
+QLabel#smartTaxFieldLabel { font-size: 13px; color: #163A5F; }
+QLabel#smartTaxMuted, QLabel#smartTaxStatus { font-size: 12px; color: #4E7399; }
 QLabel#smartTaxInlineError { color: #A32920; font-size: 12px; }
 QLabel#smartTaxBasis { font-size: 13px; color: #596572; padding: 14px; background: #F7F9FC; border-radius: 6px; }
 QWidget#smartTaxWorkspace QLineEdit, QWidget#smartTaxWorkspace QComboBox, QWidget#smartTaxWorkspace QDateEdit {
@@ -508,7 +509,7 @@ QWidget#smartTaxWorkspace QLineEdit:focus, QWidget#smartTaxWorkspace QComboBox:f
 QWidget#smartTaxWorkspace QLineEdit[inputError="true"], QWidget#smartTaxWorkspace QComboBox[inputError="true"] {
     border: 2px solid #C84B42;
 }
-QTextBrowser#smartTaxResult { background: #FFFFFF; color: #24313E; border: none; }
+QTextBrowser#smartTaxResult { background: #FFFFFF; color: #163A5F; border: 1px solid #C7D9EE; }
 QPushButton#smartTaxReset, QPushButton#smartTaxCopy, QPushButton#smartTaxExport, QPushButton#smartTaxClearResult,
 QPushButton#smartTaxSourceHelp, QPushButton#smartTaxImport, QPushButton#smartTaxTemplate, QPushButton#smartTaxAddRecord, QPushButton#smartTaxRemoveRecord,
 QPushButton#smartTaxOpenReport, QPushButton#smartTaxAddShareholder, QPushButton#smartTaxRemoveShareholder {

@@ -6,7 +6,7 @@
 
 - 当前全部版本仅供内部开发，不向客户分发。选择源码、启动完整业务包、续做或回退前，先读[当前版本与下次续做](docs/current-version.md)，核对检查点和包清单；[9 月 18 日快照](docs/development-checkpoint-20260918.md)仅保留历史边界。
 - `app/` 已提供可独立构建的 Qt Widgets 桌面界面、异步业务 Adapter 和模块注册机制。
-- 侧栏依次为智能算税、财务体检、票据分析、财税文库、合同下载，默认选中智能算税。算税迁移及内部验证范围见[9 月 22 日验收记录](docs/smart-tax-internal-validation-20260922.md)；当前完整包身份和侧栏验证见[当前版本入口](docs/current-version.md)。
+- 当前 Qt 主框架显示智能算税、财税体检、票据处理、财税文库、合同下载、视频课程、我的七项语义，默认选中智能算税；普通 UI 壳对无课程资源、无账号服务给出明确状态。算税真实 54 场景及 U3 进度见[逐场景台账](docs/ui-redesign/U3_LEDGER.md)；当前完整包身份见[版本入口](docs/current-version.md)。
 - 原版资料迁移已接入 1,506 项合同／模板资料和对应算税链接；财税文库保留 149 篇目录及加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。资料使用独立的本地 `library` 包，不提交到 Git。文库阶段验收包与核验范围见[149 篇正文复核记录](docs/article-batch-audit-20260910.md)，迁移命令见[迁移说明](docs/original-library-migration-20260909.md)。
 - 财务报表的 XLS/XLSX 路径已接入独立 Calamine worker；文本型 PDF 路径已接入隔离的 PDFium worker。两条路径统一进入真实 `ParseCWTJ`、历史 `CWTJ_ZB` 财务规则、`SWTJ_ZB` 税务规则及原生 HTML/PPTX 报告器；扫描件 PDF 会明确提示需要 OCR，首版不内置 OCR。
 - 进销项模块已接入原始发票导入控制器：分别读取税务平台导出的进项和销项 XLS/XLSX，完成字段别名、金额/税额、购销双方身份、发票去重、异常行、主要往来方和商品汇总，再生成原生 HTML/PPTX 报告。
