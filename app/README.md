@@ -43,6 +43,8 @@
 
 U5 资料入口使用已导入的 `library`：文库可按标题/分类查找，已接入 HTML 正文在 Qt 内读取，PDF 与合同由系统默认程序打开；合同“下载工作副本”调用原有文件复制。当前无正文全文索引。课程素材/播放器未接入时显示空态；普通 UI 壳的“我的”没有账号服务，账号版仍由 `CONFIG+=account_client` 接入现有组件。五个历史说明入口的数据来源、三处缺失动画与验证范围见 [U5 台账](../docs/ui-redesign/U5_LEDGER.md)。
 
+U6 的 `-ffloat-store` 完整依赖内部候选入口、manifest、四报告自检和整目录回退见 [运行说明](../docs/ui-redesign/RUNBOOK.md)；55 项逐条验收有未完成项，见 [最终报告](../docs/ui-redesign/FINAL_REPORT.md)。普通构建命令仍不自动生成该内部候选。
+
 “智能算税”使用 `SmartTaxWorkspace` 和 `SmartTaxEngine`，通过 `AnalysisModuleDefinition::SmartTax` 注册。计算和表格读取均使用后台线程；输入或场景变化会使旧结果失效。场景支持元／万元、日期、行表、HTML 与 CSV 输出，当前完整清单和验证边界见[迁移验收记录](../docs/smart-tax-internal-validation-20260922.md)。本机内部验证与客户业务核准、完整账号产品验收分别记录。
 
 计算与界面回归：`tests/run-smart-tax-test.ps1 -QtRoot <Qt kit> -MingwRoot <MinGW kit>`。常规测试使用仓库内固定的合成基准，不依赖私人 ZIP 或 Python；重新生成原版基准才需要开发用 Python 和原归档。
