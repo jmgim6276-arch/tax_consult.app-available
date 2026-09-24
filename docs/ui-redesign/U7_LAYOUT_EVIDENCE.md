@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-09-24 续做：股权提示词与 CI 静态规则
+
+从 `6d804db4c4895633c9e3631c0eea1206b960725e` / `checkpoint/20260924-qt-equity-drag-board` 继续，预定标签 `checkpoint/20260924-qt-equity-ci-guard`。远端三项源码检查均在 `tests/ui-shell-regression.ps1` 报“Enterprise-management concept leaked into UI shell: smarttaxworkspace.cpp”；定位到股权页悬停提示的“切换企业”连续字样。原规则用于阻止无关的企业管理工作台，股权页控件实际只切换本次评估的企业形式。仅把悬停提示改为“双击在有限公司与合伙企业之间切换”，不改可见画面、交互、引擎或报告。相同静态脚本本机复跑通过，见 [回归日志](logs/u7-119-ui-shell-regression.log)；完整 Qt 回归与两种 Release 构建仍以上一节原生证据为准。远端检查状态以 PR 实际运行结果为准。
+
 ## 2026-09-24 续做：股权架构原图与拖放席位
 
 从 `39adb0b7312d351ccd980557a4d880c3e3652a3c` / `checkpoint/20260924-qt-tax-burden-dual-panel` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-equity-drag-board`。原视频 `full-84.png`（空态）和 `full-88.png`（已放股东）为视觉基准，色彩沿用用户选定 B 蓝白。四张股东身份图取自用户提供的原程序内嵌 PNG；录屏的白线席位在白色主题中采用白底浅灰边框标识输入，蓝线结果只显示现有引擎实算，完整报告另开。

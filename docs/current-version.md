@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 股权页 CI 静态词误报修正（源码候选，待逐页确认）
+
+2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `6d804db4c4895633c9e3631c0eea1206b960725e` / `checkpoint/20260924-qt-equity-drag-board` 继续，本提交预定标签 `checkpoint/20260924-qt-equity-ci-guard`。股权页新增的悬停提示包含“切换企业”连续字样，被 `tests/ui-shell-regression.ps1` 判作企业管理工作台概念；实际控件仅切换本次股权评估的企业形式。悬停提示改为同义且更明确的“双击在有限公司与合伙企业之间切换”，界面、字段、计算和报告行为均不变。静态回归与上一个检查点的完整 Qt 回归/构建证据见 [U7 记录](ui-redesign/U7_LAYOUT_EVIDENCE.md)。
+
+已验完整运行包仍是 U6 `_2`：`C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`、包内源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`；本提交未重新打包。源码回退用 `checkpoint/20260924-qt-equity-drag-board`，运行回退用 U6 整目录。下一步仍需核对原文章目标与其他场景逐页位置、功能；Draft PR 不合并、部署或客户分发。
+
 ## U7 股权架构原版拖放席位（源码候选，待逐页确认）
 
 2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `39adb0b7312d351ccd980557a4d880c3e3652a3c` / `checkpoint/20260924-qt-tax-burden-dual-panel` 继续，本提交预定标签 `checkpoint/20260924-qt-equity-drag-board`。对照原录屏 1:24 空态与 1:28 已放股东画面，恢复四张原程序内嵌的股东身份图、十个白线输入席位及连接线、居中双击切换的企业形式卡片、相同位置的“开始评估”“重置”按钮及下方蓝线结果；Qt 拖放、双击比例编辑、右键或拖出方框删除、真实引擎评估和独立 HTML 报告已接通。结果文字渐显，1248×828 首屏零可见滚动；31 项算税/Qt 回归、UI 壳和 `business_engine` Release 构建通过。截图、日志和逐项差异见 [U7 记录](ui-redesign/U7_LAYOUT_EVIDENCE.md)。公式、税率、授权、字段语义及保存的 HTML 未改。

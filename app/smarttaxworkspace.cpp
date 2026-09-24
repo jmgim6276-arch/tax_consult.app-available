@@ -531,7 +531,7 @@ public:
         setObjectName("smartTaxEquityTargetChoice");
         setFixedSize(396,52);
         setCursor(Qt::PointingHandCursor);
-        setToolTip(QStringLiteral("双击切换企业形式；键盘按空格或回车也可切换"));
+        setToolTip(QStringLiteral("双击在有限公司与合伙企业之间切换；键盘按空格或回车也可切换"));
         SetPartnership(false);
     }
     void SetPartnership(bool partnership) {
