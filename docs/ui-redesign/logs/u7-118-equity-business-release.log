@@ -1,0 +1,180 @@
+powershell : Project MESSAGE: This project is using private headers and will therefore be tied to this specific Qt module
+build version.
+At line:3 char:1
++ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-u ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Project MESSAGE... build version.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Project MESSAGE: Running this project against other versions of the Qt modules may crash at any arbitrary point.
+Project MESSAGE: This is not a bug, but a result of using Qt internals. You have been warned!
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine'
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxworkspace.o ..\..\app\smarttaxworkspace.cpp
+g++ -Wl,-s -Wl,-subsystem,windows -mthreads -o release\caishui-ui-shell.exe object_script.caishui-ui-shell.Release  -lmingw32 -LC:\Users\10255\Qt\5.9\mingw53_32\lib C:\Users\10255\Qt\5.9\mingw53_32\lib\libqtmain.a -LC:\utils\my_sql\my_sql\lib -LC:\utils\postgresql\pgsql\lib -lshell32 C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5PrintSupport.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Widgets.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Gui.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Xml.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Core.a release\caishui-ui-shell_resource_res.o
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine'
+C:\Users\10255\.paseo\worktrees\1j4cssp1\melodic-tiger\build\business-engine\deploy\release\caishui-ui-shell.exe 32 bit, release executable
+Adding Qt5Svg for qsvgicon.dll
+Direct dependencies: Qt5Core Qt5Gui Qt5Widgets Qt5Xml
+All dependencies   : Qt5Core Qt5Gui Qt5Widgets Qt5Xml
+To be deployed     : Qt5Core Qt5Gui Qt5Svg Qt5Widgets Qt5Xml
+Updating Qt5Core.dll.
+Updating Qt5Gui.dll.
+Updating Qt5Svg.dll.
+Updating Qt5Widgets.dll.
+Updating Qt5Xml.dll.
+Updating libGLESV2.dll.
+Updating libEGL.dll.
+Updating D3Dcompiler_47.dll.
+Updating opengl32sw.dll.
+Updating libgcc_s_dw2-1.dll.
+Updating libstdc++-6.dll.
+Updating libwinpthread-1.dll.
+Patching Qt5Core.dll...
+Creating directory C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine/deploy/release/iconengines.
+Updating qsvgicon.dll.
+Creating directory C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine/deploy/release/imageformats.
+Updating qgif.dll.
+Updating qicns.dll.
+Updating qico.dll.
+Updating qjpeg.dll.
+Updating qsvg.dll.
+Updating qtga.dll.
+Updating qtiff.dll.
+Updating qwbmp.dll.
+Updating qwebp.dll.
+Creating directory C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine/deploy/release/platforms.
+Updating qwindows.dll.
+PASS: UI shell built at C:\Users\10255\.paseo\worktrees\1j4cssp1\melodic-tiger\build\business-engine\deploy\release\caishui-ui-shell.exe

@@ -1,5 +1,17 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-09-24 续做：股权架构原图与拖放席位
+
+从 `39adb0b7312d351ccd980557a4d880c3e3652a3c` / `checkpoint/20260924-qt-tax-burden-dual-panel` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-equity-drag-board`。原视频 `full-84.png`（空态）和 `full-88.png`（已放股东）为视觉基准，色彩沿用用户选定 B 蓝白。四张股东身份图取自用户提供的原程序内嵌 PNG；录屏的白线席位在白色主题中采用白底浅灰边框标识输入，蓝线结果只显示现有引擎实算，完整报告另开。
+
+| 核验 | 真实 Qt 结果与边界 | 证据 |
+| --- | --- | --- |
+| 空态和位置 | 1248×828；四张原身份图、十个白底浅灰边席位和下方连接线、居中企业形式卡片均同屏，顶部提示恢复录屏原句；完整报告入口在实算前隐藏。按钮左上约 `(552,625)` / `(756,625)`，原视频约 `(552,625)` / `(758,625)`；蓝色结果区上沿 `670`，原视频约 `670`。可见横纵滚动最大值为 0 | [空态原生图](screenshots/u7-84-equity-drag-empty-1248.png)、[全量回归](logs/u7-116-equity-smart-tax-full.log) |
+| 拖放、编辑和实算 | Qt 拖放将自然人与有限公司加入席位 1、2，白线输入 60%／40%；原 `equity-structure` 引擎生成分析，蓝框文字渐显。双击已占席位设置比例、双击中央卡片切换有限公司/合伙企业并改写原 `targetType`，右键或拖出方框可删股东，右键可调整合伙人 LP/GP；“重置”恢复空席位。实算后“完整报告”入口出现在蓝色结果区右上角；`QDesktopServices` 另开本地 HTML，测试逐字比对 `ResultHtml()` | [实算原生图](screenshots/u7-84-equity-drag-result-1248.png)、[31 项回归](logs/u7-116-equity-smart-tax-full.log)、[重点页](logs/u7-115-equity-focused.log) |
+| 构建 | Qt 5.9 / MinGW 5.3 i686 的 UI 壳和 `business_engine` Release 实际编译、部署通过；业务构建沿用 U6 已验 Excel/PDF worker 和 PDFium。测试程序和源码构建不等于新完整运行包 | [UI 壳日志](logs/u7-117-equity-ui-release.log)、[业务源码日志](logs/u7-118-equity-business-release.log) |
+
+当前拖到非连续空席位会明确拒绝并提示从左到右，原版可任意放置。底部三篇说明文章尚无逐一核实的原版目标：本机资料库有同名“股权9条生命线”PDF，但未证实它是录屏按钮实际打开的文件；另外两篇名称与现存资料未匹配。不设置假链接。蓝色结果区右上角的完整报告入口是可用功能，位置不同于原版底部说明。没有完成 125%／150% DPI、完整包及其报告四格式同输入复验，也不据本页推断其他场景逐页一致。
+
 ## 2026-09-24 续做：税负率控制双场景同屏
 
 从 `33ff2d314e4c8b46f3f2d4685fb428d8902ddaf6` / `checkpoint/20260924-qt-property-sale-recording-geometry` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-tax-burden-dual-panel`。对照原视频 `full-160.png`：白线为输入、蓝线为只读输出；上下两组分别用原有 `vat-sales` 与 `vat-credit` 请求实算，测算/清空彼此独立，参数变更使两组旧结果失效，两个完整报告分别另开。未改引擎公式、税率、授权、字段语义及原有报告输出。

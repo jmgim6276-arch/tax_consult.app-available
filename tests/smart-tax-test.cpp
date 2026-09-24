@@ -53,6 +53,9 @@
 #include <QTemporaryDir>
 #include <QTableWidget>
 #include <QHeaderView>
+#include <QMimeData>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QCryptographicHash>
 #include <QRegularExpression>
 #include <cmath>
@@ -141,6 +144,7 @@ private slots:
     void nativeWindowSizesAndDpi();
     void recordingViewportAndResultReveal();
     void recordingTaxBurdenDual();
+    void recordingEquityDrag();
 };
 
 void SmartTaxTest::recordingTaxBurdenDual()
@@ -226,6 +230,80 @@ void SmartTaxTest::recordingTaxBurdenDual()
         QCOMPARE(form->verticalScrollBar()->maximum(),0);
         QVERIFY(window.grab().save(QString("capture/recording-%1-dual-result-1248.png").arg(current)));
     }
+}
+
+void SmartTaxTest::recordingEquityDrag()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("equity-structure"));QTest::qWait(60);
+    auto table=workspace->findChild<QTableWidget*>("smartTaxShareholders");QVERIFY(table);
+    QCOMPARE(table->rowCount(),0);
+    const auto sources=workspace->findChildren<QPushButton*>("smartTaxEquityKind");
+    const auto ownerSlots=workspace->findChildren<QPushButton*>("smartTaxEquitySlot");
+    QCOMPARE(sources.size(),4);QCOMPARE(ownerSlots.size(),10);
+    auto targetChoice=workspace->findChild<QPushButton*>("smartTaxEquityTargetChoice");
+    QVERIFY(targetChoice && targetChoice->isVisible());
+    auto targetType=workspace->findChild<QComboBox*>("smartTaxInput_targetType");
+    QVERIFY(targetType);
+    QCOMPARE(targetType->currentIndex(),0);
+    QTest::mouseDClick(targetChoice,Qt::LeftButton);
+    QCOMPARE(targetType->currentIndex(),1);
+    QTest::mouseDClick(targetChoice,Qt::LeftButton);
+    QCOMPARE(targetType->currentIndex(),0);
+    QVERIFY(!QPixmap(":/smart-tax/equity-natural").isNull());
+    QVERIFY(!QPixmap(":/smart-tax/equity-partnership").isNull());
+    auto report=workspace->findChild<QPushButton*>("smartTaxOpenReport");QVERIFY(report);
+    QVERIFY(!report->isVisible());
+    QDir().mkpath("capture");
+    QVERIFY(window.grab().save("capture/recording-equity-drag-empty-1248.png"));
+    QMimeData outOfOrder;outOfOrder.setData("application/x-smart-tax-equity-kind","2");
+    QDropEvent rejected(ownerSlots[5]->rect().center(),Qt::CopyAction,&outOfOrder,
+        Qt::LeftButton,Qt::NoModifier);
+    QApplication::sendEvent(ownerSlots[5],&rejected);
+    QVERIFY(!rejected.isAccepted());QCOMPARE(table->rowCount(),0);
+    for(int index=0;index<2;++index) {
+        QMimeData data;data.setData("application/x-smart-tax-equity-kind",QByteArray::number(index));
+        QDragEnterEvent enter(ownerSlots[index]->rect().center(),Qt::CopyAction,&data,
+            Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(ownerSlots[index],&enter);QVERIFY(enter.isAccepted());
+        QDropEvent drop(ownerSlots[index]->rect().center(),Qt::CopyAction,&data,
+            Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(ownerSlots[index],&drop);QVERIFY(drop.isAccepted());
+    }
+    QCOMPARE(table->rowCount(),2);
+    QCOMPARE(qobject_cast<QComboBox*>(table->cellWidget(0,0))->currentIndex(),0);
+    QCOMPARE(qobject_cast<QComboBox*>(table->cellWidget(1,0))->currentIndex(),1);
+    qobject_cast<QLineEdit*>(table->cellWidget(0,1))->setText("60");
+    qobject_cast<QLineEdit*>(table->cellWidget(1,1))->setText("40");
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result->isReadOnly());
+    QTRY_COMPARE(result->property("revealProgress").toInt(),100);
+    QVERIFY(window.grab().save("capture/recording-equity-drag-result-1248.png"));
+    for(QAbstractScrollArea* area:workspace->findChildren<QAbstractScrollArea*>())if(area->isVisible()) {
+        QCOMPARE(area->verticalScrollBar()->maximum(),0);
+        QCOMPARE(area->horizontalScrollBar()->maximum(),0);
+    }
+    QVERIFY(report->isVisible() && report->isEnabled());
+    QVERIFY(result->isAncestorOf(report));
+    MaterialOpenRecorder recorder;
+    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+    report->click();
+    QDesktopServices::unsetUrlHandler("file");
+    QVERIFY(recorder.opened.isLocalFile());
+    QFile opened(recorder.opened.toLocalFile());QVERIFY(opened.open(QIODevice::ReadOnly));
+    QCOMPARE(QString::fromUtf8(opened.readAll()),workspace->ResultHtml());
+    auto reset=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(reset && reset->isEnabled());
+    QCOMPARE(reset->text(),QStringLiteral("重置"));
+    QTimer::singleShot(0,[](){
+        if(QMessageBox* dialog=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
+            dialog->button(QMessageBox::Yes)->click();
+    });
+    reset->click();
+    QCOMPARE(workspace->findChild<QTableWidget*>("smartTaxShareholders")->rowCount(),0);
+    QVERIFY(workspace->ResultHtml().isEmpty());
 }
 
 void SmartTaxTest::nativeWindowSizesAndDpi()
@@ -366,7 +444,9 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QCOMPARE(ownerSlots.size(),10);
     auto ownerShare=workspace->findChild<QLineEdit*>("smartTaxEquityShare"); QVERIFY(ownerShare);
     auto owners=workspace->findChild<QTableWidget*>("smartTaxShareholders"); QVERIFY(owners);
-    ownerSlots[2]->click(); QCOMPARE(owners->rowCount(),3);
+    QCOMPARE(owners->rowCount(),0);
+    ownerSlots[0]->click();ownerSlots[1]->click();ownerSlots[2]->click();
+    QCOMPARE(owners->rowCount(),3);
     ownerShare->setText("10");
     QCOMPARE(qobject_cast<QLineEdit*>(owners->cellWidget(2,1))->text(),QString("10"));
     workspace->findChild<QPushButton*>("smartTaxRemoveShareholder")->click();
@@ -1129,6 +1209,8 @@ void SmartTaxTest::sessionDraftsAcrossTemplates()
     QVERIFY(workspace.OpenScenario("equity-structure"));
     auto owners=workspace.findChild<QTableWidget*>("smartTaxShareholders");
     QVERIFY(owners);
+    auto addOwner=workspace.findChild<QPushButton*>("smartTaxAddShareholder");QVERIFY(addOwner);
+    addOwner->click();addOwner->click();
     qobject_cast<QLineEdit*>(owners->cellWidget(0,1))->setText("60");
     qobject_cast<QLineEdit*>(owners->cellWidget(1,1))->setText("40");
     QCOMPARE(workspace.findChild<QLabel*>("smartTaxShareTotal")->text().contains("100.00%"),true);
@@ -1345,8 +1427,12 @@ void SmartTaxTest::uiLifecycleAndCapture()
         auto fieldsFit=[&](){
             auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
             const int top=calculate->mapTo(workspace,QPoint()).y();
-            if(s.id=="vat-sales" || s.id=="vat-credit")
-                return formScroll && formScroll->verticalScrollBar()->maximum()==0;
+            if(s.id=="vat-sales" || s.id=="vat-credit" || s.id=="equity-structure") {
+                auto fieldCell=workspace->findChild<QWidget*>("smartTaxField_targetType");
+                return formScroll && formScroll->verticalScrollBar()->maximum()==0 &&
+                    (s.id!="equity-structure" || (fieldCell &&
+                        fieldCell->mapTo(workspace,QPoint(0,fieldCell->height())).y()<=top));
+            }
             if(s.id=="multi-source-income") {
                 auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields");
                 return formScroll && fields &&
@@ -1370,6 +1456,8 @@ void SmartTaxTest::uiLifecycleAndCapture()
         }
         if(s.id=="equity-structure") {
             QTableWidget* table=workspace->findChild<QTableWidget*>("smartTaxShareholders"); QVERIFY(table);
+            auto addOwner=workspace->findChild<QPushButton*>("smartTaxAddShareholder");QVERIFY(addOwner);
+            addOwner->click();addOwner->click();
             qobject_cast<QLineEdit*>(table->cellWidget(0,1))->setText("60");
             qobject_cast<QLineEdit*>(table->cellWidget(1,1))->setText("40");
             auto confirmed=workspace->findChild<QCheckBox*>("smartTaxOwnershipConfirmed");QVERIFY(confirmed);confirmed->setChecked(true);
@@ -1401,8 +1489,9 @@ void SmartTaxTest::uiLifecycleAndCapture()
         auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll"); QVERIFY(formScroll);
         if(s.id=="vat-sales" || s.id=="vat-credit") {
             QVERIFY2(formScroll->verticalScrollBar()->maximum()==0,qPrintable(s.id+" dual panel scrolls"));
-        } else if(s.id=="multi-source-income") {
-            auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields"); QVERIFY(fields);
+        } else if(s.id=="multi-source-income" || s.id=="equity-structure") {
+            auto fields=workspace->findChild<QWidget*>(s.id=="equity-structure"?
+                "smartTaxEquityFrame":"smartTaxMultiSourceFields"); QVERIFY(fields);
             QVERIFY2(fields->mapTo(workspace,QPoint(0,fields->height())).y()<=calculate->mapTo(workspace,QPoint()).y(),
                 qPrintable(s.id+" fields overlap actions"));
         } else QVERIFY2(formScroll->mapTo(workspace,QPoint(0,formScroll->height())).y()<calculate->mapTo(workspace,QPoint()).y(),qPrintable(s.id+" form viewport overlaps actions"));
