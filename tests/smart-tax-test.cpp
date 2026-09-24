@@ -35,6 +35,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QScreen>
 #include <QLabel>
 #include <QSet>
 #include <QTextBrowser>
@@ -136,7 +137,28 @@ private slots:
     void reportValidation();
     void historicalIntegerTruncation();
     void sourceInfoDialog();
+    void nativeWindowSizesAndDpi();
 };
+
+void SmartTaxTest::nativeWindowSizesAndDpi()
+{
+    QScreen* screen = QGuiApplication::primaryScreen(); QVERIFY(screen);
+    qInfo().noquote() << "NATIVE_SCREEN geometry=" << screen->geometry()
+                      << "available=" << screen->availableGeometry()
+                      << "logicalDpi=" << screen->logicalDotsPerInch()
+                      << "devicePixelRatio=" << screen->devicePixelRatio();
+    MainWindow window; window.show();
+    QDir().mkpath("capture");
+    const QList<QSize> sizes = {QSize(1248, 828), QSize(1366, 768), QSize(1920, 1080)};
+    for (const QSize& requested : sizes) {
+        window.resize(requested); QTest::qWait(90);
+        const QPixmap shot = window.grab(); QVERIFY(!shot.isNull());
+        const QString path = QString("capture/u6-native-%1x%2.png").arg(requested.width()).arg(requested.height());
+        QVERIFY2(shot.save(path), qPrintable(path));
+        qInfo().noquote() << "NATIVE_WINDOW requested=" << requested
+                          << "actual=" << window.size() << "grab=" << shot.size();
+    }
+}
 
 void SmartTaxTest::sourceInfoDialog()
 {

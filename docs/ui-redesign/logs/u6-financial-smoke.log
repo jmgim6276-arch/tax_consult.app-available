@@ -1,0 +1,15 @@
+powershell.exe : Project MESSAGE: This project is using private headers and will therefore be tied to this specific Qt
+module build version.
+At line:2 char:161
++ ... 2/program'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Project MESSAGE... build version.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Project MESSAGE: Running this project against other versions of the Qt modules may crash at any arbitrary point.
+Project MESSAGE: This is not a bug, but a result of using Qt internals. You have been warned!
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/financial-business-smoke'
+mingw32-make[1]: Nothing to be done for 'first'.
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/financial-business-smoke'
+PASS: one-workbook Calamine -> financial/tax analysis -> full native HTML/PPTX package smoke test.

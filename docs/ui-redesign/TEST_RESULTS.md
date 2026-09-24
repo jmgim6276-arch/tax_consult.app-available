@@ -113,3 +113,19 @@
 | 原生 Qt 画面 | `MainWindow::grab()` 合同主窗、课程空态、普通壳“我的”；`LibraryWorkspace::grab()` 选中合同；`SourceInfoDialog::grab()` 原文说明 | `screenshots/u5-library-main-1360.png`、`u5-contract-selected-1120.png`、`u5-course-empty-1360.png`、`u5-account-shell-1360.png`、`u5-source-info-cost-760.png`。组件图按组件标注；实际分辨率 1360×860、1112×860/872×720 与 760×600，系统 DPI 比例未测，不冒充 100/125/150% 验收 |
 
 未执行：全库逐份默认程序实际打开、真实保存对话框取消及目标不可写桌面路径、生产账号连接/授权、正文全文搜索、课程播放、三份缺失动画以及 10 个无内容弹窗。具体来源、源码 SHA256 和状态见 `U5_LEDGER.md`。U3 视觉和 U4 缺接口仍是现有缺口，当前源码构建不是新完整业务交付包。
+
+## 2026-09-24 U6 内部候选及逐项验收
+
+关联 [Issue #47](https://github.com/jmgim6276-arch/caishui-suiyue/issues/47)。U6 执行包 `ACCEPTANCE.md` 的 A01–F08 共 55 项已逐项登记：44 Pass、0 Fail、8 Blocked、2 NotApplicable、1 NotRun；具体步骤/证据/原因见 `U6_ACCEPTANCE.md`，阶段结论为部分完成。源代码从 U5 `074b117969d80b6091c74a8ed62ac4d90838ba6f` 出发；本轮无计算、税率、授权或报告正文代码更改，受保护路径差异见 `logs/u6-protected-diff.log`。
+
+| 本轮检查 | 实际命令/结果 | 证据与限定 |
+| --- | --- | --- |
+| 与已验包同参数业务编译 | Qt 5.9.0 / MinGW 5.3 i686 下，`qmake app/caishui-ui-shell.pro "CONFIG+=release business_engine" "QMAKE_CXXFLAGS+=-ffloat-store"`、`mingw32-make`，退出 0 | `logs/u6-floatstore-build.log`；原历史文件有未使用变量 warning，未改业务公式 |
+| 候选清单整理 | 从未改 `_2` 完整包复制 manifest 所列 5518 程序/资源文件及 `START.cmd`，不复制 `syylog`；`scripts/finalize-ui-redesign-candidate.py` 校验未变文件、替换 U5 源码的 `-ffloat-store` EXE，退出 0 | `logs/u6-finalize-package.log`；manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，EXE SHA256 `a6a7ca455bf9441c5f6599fb46d4ef9fbc2f94ffd8b539b2d3ee268fff7fe1a6` |
+| 包级 Windows 自检与四报告 | `python tests/verify-smart-tax-internal.py --package build/u6-internal-candidate --evidence build/u6-internal-acceptance --workbook build/u4-financial-fixture.xlsx --platform windows`，退出 0；清除开发工具 PATH/环境覆盖，5518 哈希、Windows Qt 插件、149 文库/1506 合同通过，财务/税务 HTML/PPTX 四实物生成 | `logs/u6-bundled-windows.log`、`evidence/u6-internal-report-summary.json`。包级 Pass 不代表干净 Windows、原版严格报告等价、生产账号或客户发布 |
+| 中文路径测试与最终入口 | 将同一候选复制至文档下 `U6_内部候选_20260924_蓝白界面` 并在该中文路径以同一包级脚本、另一全新 evidence 目录复跑，退出 0；随后按 manifest 5518 条逐件校验复制至 `U6_蓝白界面_内部候选_2`，清单 SHA256 相同且无运行日志；最终入口为保持无日志未再次启动 | `logs/u6-documents-bundled-windows.log`、`logs/u6-final-handoff.log`、`evidence/u6-documents-result.json`；原测试副本因启动产生单个日志而保留，不作为交付入口。最终入口路径见 `RUNBOOK.md` |
+| 54 场景及原版基准 | 已验 `_2` 资料与 Excel worker、`SYY_NO_CLIPBOARD=1`，`tests/run-smart-tax-test.ps1`，退出 0：28 Pass、0 Fail、0 Skip | `logs/u6-smart-tax-test.log`；新增真实 Qt 三尺寸/DPI 槽，剪贴板断言因当前桌面会话不可用显式跳过 |
+| 财税请求/票据回归 | `tests/run-analysis-workspace-state-test.ps1` 退出 0；合成双表 `tests/run-financial-business-smoke.ps1` 退出 0；U4 发票测试可执行文件用匿名 XLSX 重跑退出 0 | `logs/u6-analysis-state.log`、`logs/u6-financial-smoke.log`、`logs/u6-invoice-integration.log`；进销项缺字段/企业识别号冲突/损坏/不存在/不可写目标拒绝，三票据页签仍缺接口 |
+| Windows 原生画面 | Qt `MainWindow::grab()` 在系统屏幕 2560×1440、逻辑 96 DPI、DPR 1 下，实际窗口和截图分别 1248×828、1366×768、1920×1080；三张真实 PNG 已检查 | `screenshots/u6-native-*.png`、`logs/u6-smart-tax-test.log`；首页未见裁切，1920 留白较多。125%/150% 系统缩放未实测，不能借窗口尺寸替代 DPI |
+
+当前内部候选入口、原包身份、重建及整目录回退见 `RUNBOOK.md`。已有报告 parity 范围见 `docs/report-parity.md`；U3 逐页视觉、U4 缺接口和 U5 缺资源仍在 `GAPS.md`，不因 U6 内部包验证通过而转为完整交付。

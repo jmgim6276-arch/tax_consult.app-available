@@ -1,0 +1,16 @@
+{
+  "sourceCommit": "074b117969d80b6091c74a8ed62ac4d90838ba6f",
+  "graphicsProfile": "raster-widgets",
+  "manifestSha256": "fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233",
+  "fileHashes": "passed",
+  "cleanWindowsTested": false,
+  "developmentToolsRemovedFromPath": true,
+  "qtPlatform": "windows",
+  "productionAccountTested": false,
+  "networkDisconnected": false,
+  "status": "passed",
+  "healthExitCode": 0,
+  "four-reportsExitCode": 0,
+  "articles": 149,
+  "contracts": 1506
+}
