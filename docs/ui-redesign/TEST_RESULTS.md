@@ -57,3 +57,16 @@
 | Qt 5.9 release 业务源码 | `scripts/build-ui-shell.ps1 -Configuration release -EnableBusinessEngine -Deploy`，使用已验完整包的 Excel/PDF workers、PDFium 和 library，退出 0 | `logs/blue-b-business-build.log`；未重做完整包四报告、原 PPT 环境和账号运行验收 |
 
 此配色变更只覆盖统一主框架、首页和 `invoice-uplift`／`annual-planning` 两个 U2 样板；其余场景未批量迁移。完整财务／税务 HTML、PPTX 报告的原版等价状态仍按 `docs/report-parity.md` 分别沿用，未因本次 Qt 样板回归扩大验收结论。U2 画面待用户确认，U3–U7 未启动。
+
+## 2026-09-24 结果空状态与独立深蓝结果框
+
+用户指出未测算时深蓝底色覆盖大块白色区域，像渲染失败。本次只改 `invoice-uplift`、`annual-planning` 两页的 Qt 结果呈现：无结果时在白底顶部显示 64px 浅蓝边框提示，成功计算后才显示有边框的深蓝结果框；清空、参数失效及错误提示分别呈现。提示不参与 QTextBrowser 文档排版，避免年薪页结果栏被推到视窗下方。`SmartTaxEngine`、公式、税率、授权、字段语义和导出 HTML 均未改。
+
+| 核对 | 实际结果 | 证据与限制 |
+| --- | --- | --- |
+| 真实 Qt 截图 | 两页 1360×860 和 1248×828 的空状态／真实计算成功画面，另存两页错误、参数失效的 1360×860 画面；均由 `MainWindow::grab()` 取得，使用 `baseline/sample-contracts.json` 合成输入 | `screenshots/blue-b-result-state-invoice-uplift-{empty,success}-{1248,1360}.png`、`screenshots/blue-b-result-state-annual-planning-{empty,success}-{1248,1360}.png`、`screenshots/blue-b-result-state-*-{error,stale}-1360.png` |
+| 算税与状态回归 | 23 Pass、0 Fail、2 Skip；新增断言核对未测算提示可见、空／错误／清空／失效状态不显示深蓝、成功结果完整处于面板与 1360 视窗内；两样板原引擎 `detailHtml` SHA256 和保存 HTML 与既有基准一致 | `logs/blue-b-result-state-smart-tax-test.log`；Skip 为未配置资料目录与 Excel worker 专项。此桌面会话剪贴板不可用，显式 `SYY_NO_CLIPBOARD=1` 跳过复制断言，前次通过证据见 `logs/replica-full-smart-tax-test.log` |
+| Qt 5.9 release UI 壳 | `scripts/build-ui-shell.ps1 -Configuration release -Deploy`，退出 0 | `logs/blue-b-result-state-shell-build.log` |
+| Qt 5.9 release 业务源码 | 同脚本加 `-EnableBusinessEngine`，使用已验 `_2` 包的 Excel/PDF workers、PDFium 和 library，退出 0 | `logs/blue-b-result-state-business-build.log`；未重做完整包的四报告、PPT 运行环境及账号运行验收 |
+
+原录屏首页和两个样板的其余可见差异继续列于 `GAPS.md`；本次按用户反馈仅调整结果空状态。U2 继续等待验收，不进入 U3。

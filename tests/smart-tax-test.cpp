@@ -739,6 +739,10 @@ void SmartTaxTest::samplePagesAndCapture()
         QTest::qWait(80);
         QCOMPARE(unit->currentIndex(),0);
         QVERIFY(workspace->ResultHtml().isEmpty()); QVERIFY(!copy->isEnabled());
+        QVERIFY(result->accessibleDescription().contains(QStringLiteral("尚未测算")));
+        QVERIFY(!result->toHtml().contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
+        QVERIFY2(result->mapTo(&window,QPoint()).y()<window.height()-100,
+            "sample empty result notice must be visible without scrolling");
         QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_gross")->text(),QString());
         if(id=="invoice-uplift") {
             QCOMPARE(workspace->findChild<QComboBox*>("smartTaxInput_incomeRate")->currentData().toInt(),5);
@@ -774,6 +778,7 @@ void SmartTaxTest::samplePagesAndCapture()
             auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");
             gross->clear(); calculate->click();
             QVERIFY(workspace->ResultHtml().isEmpty());
+            QVERIFY(!result->toHtml().contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
             auto inlineError=workspace->findChild<QWidget*>("smartTaxField_gross")->findChild<QLabel*>("smartTaxInlineError");
             QVERIFY(inlineError && inlineError->isVisible());
             QVERIFY(window.grab().save(capture+"/u2-"+id+"-error-1360.png"));
@@ -795,6 +800,10 @@ void SmartTaxTest::samplePagesAndCapture()
         QVERIFY(previewHtml.contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
         QVERIFY(!previewHtml.contains(QStringLiteral("#050f28"),Qt::CaseInsensitive));
         QVERIFY(!previewHtml.contains(QStringLiteral("#e8e810"),Qt::CaseInsensitive));
+        QVERIFY2(result->parentWidget()->height()>=result->height(),
+            "calculated sample result must fit inside its panel");
+        QVERIFY2(result->mapTo(&window,QPoint(0,result->height())).y()<=window.height(),
+            "calculated sample result must be visible in the 1360-pixel window");
         QVERIFY(workspace->ResultHtml().contains(QStringLiteral("#050f28"),Qt::CaseInsensitive));
         QVERIFY(copy->isEnabled()); QVERIFY(clear->isEnabled());
         copy->click();
@@ -812,12 +821,15 @@ void SmartTaxTest::samplePagesAndCapture()
         window.resize(1360,860); QTest::qWait(80);
         auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross"); QVERIFY(gross);
         clear->click(); QVERIFY(workspace->ResultHtml().isEmpty());
+        QVERIFY(result->accessibleDescription().contains(QStringLiteral("结果已清空")));
+        QVERIFY(!result->toHtml().contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
         QCOMPARE(gross->text(),QString::number(values.value("gross").toDouble(),'f',2));
         calculate->click(); QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY(!workspace->ResultHtml().isEmpty());
         gross->setText("123456.00");
         QVERIFY(workspace->ResultHtml().isEmpty()); QVERIFY(!copy->isEnabled());
-        QVERIFY(result->toPlainText().contains(QStringLiteral("已失效")));
+        QVERIFY(result->accessibleDescription().contains(QStringLiteral("已失效")));
+        QVERIFY(!result->toHtml().contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
         QVERIFY(window.grab().save(capture+"/u2-"+id+"-stale-1360.png"));
         unit->setCurrentIndex(1); QCOMPARE(gross->text(),QString("12.345600"));
         unit->setCurrentIndex(0); QCOMPARE(gross->text(),QString("123456.00"));
@@ -836,7 +848,7 @@ void SmartTaxTest::samplePagesAndCapture()
             workspace->findChild<QLineEdit*>("smartTaxInput_gross")->setText("300000.00");
             calculate->click(); QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
             QVERIFY(workspace->ResultHtml().isEmpty());
-            QVERIFY(result->toPlainText().contains(QStringLiteral("社保联动")));
+            QVERIFY(result->accessibleDescription().contains(QStringLiteral("社保联动")));
             QVERIFY(window.grab().save(capture+"/u2-"+id+"-error-1360.png"));
             linked->setCurrentIndex(0);
             QVERIFY(workspace->findChild<QWidget*>("smartTaxField_fundMin")->isHidden());

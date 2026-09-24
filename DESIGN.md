@@ -47,6 +47,8 @@ colors:
   u2-brand-primary: "#1768B3"
   u2-brand-clear: "#EEF5FC"
   u2-brand-result: "#103D6B"
+  u2-brand-result-empty: "#F7FBFF"
+  u2-brand-result-empty-border: "#C7D9EE"
   u2-brand-text: "#163A5F"
   u2-brand-border: "#C7D9EE"
   u2-brand-result-text: "#F7FBFF"
