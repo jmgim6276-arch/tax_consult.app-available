@@ -172,17 +172,22 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll"); QVERIFY(form);
     auto result=workspace->findChild<QTextBrowser*>("smartTaxResult"); QVERIFY(result);
     QDir().mkpath("capture");
-    for(const QString& id:{"invoice-uplift","annual-planning","salary","intermediary","monthly-payroll","equity-structure"}) {
+    for(const QString& id:{"invoice-uplift","annual-planning","salary","intermediary","monthly-payroll","equity-structure","income-forms"}) {
         QVERIFY2(workspace->OpenScenario(id),qPrintable(id));
         QTest::qWait(70);
+        QWidget* visibleResult=(id=="intermediary" || id=="income-forms") ?
+            workspace->findChild<QWidget*>("smartTaxModeCards") : static_cast<QWidget*>(result);
+        QVERIFY(visibleResult && visibleResult->isVisible());
         qInfo().noquote() << "RECORDING_PAGE" << id
                           << "outerScroll=" << outer->verticalScrollBar()->maximum()
                           << "formScroll=" << form->verticalScrollBar()->maximum()
-                          << "resultTop=" << result->mapTo(&window,QPoint()).y()
-                          << "resultBottom=" << result->mapTo(&window,QPoint(0,result->height())).y();
+                          << "resultTop=" << visibleResult->mapTo(&window,QPoint()).y()
+                          << "resultBottom=" << visibleResult->mapTo(&window,QPoint(0,visibleResult->height())).y();
+        QVERIFY(visibleResult->mapTo(&window,QPoint(0,visibleResult->height())).y()<=window.height());
         QVERIFY(window.grab().save(QString("capture/recording-%1-1248.png").arg(id)));
     }
     auto calculate=workspace->findChild<QPushButton*>("primaryButton"); QVERIFY(calculate);
+    QVERIFY(workspace->OpenScenario("equity-structure"));
     const auto ownerSlots=workspace->findChildren<QPushButton*>("smartTaxEquitySlot");
     QCOMPARE(ownerSlots.size(),10);
     auto ownerShare=workspace->findChild<QLineEdit*>("smartTaxEquityShare"); QVERIFY(ownerShare);
@@ -209,6 +214,19 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QVERIFY(!workspace->ResultHtml().isEmpty());
     QTRY_COMPARE(result->property("revealProgress").toInt(),100);
     QVERIFY(window.grab().save("capture/recording-monthly-result-1248.png"));
+    QVERIFY(workspace->OpenScenario("income-forms"));
+    auto formCards=workspace->findChild<QWidget*>("smartTaxModeCards"); QVERIFY(formCards && formCards->isVisible());
+    QList<QTextBrowser*> formResults;
+    for(int index=0;index<4;++index) {
+        auto browser=formCards->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));
+        QVERIFY(browser);formResults<<browser;
+    }
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    for(QTextBrowser* browser:formResults) QVERIFY(!browser->toPlainText().trimmed().isEmpty());
+    QTRY_COMPARE(formResults.first()->property("revealProgress").toInt(),100);
+    QCOMPARE(form->verticalScrollBar()->maximum(),0);
+    QVERIFY(window.grab().save("capture/recording-income-forms-result-1248.png"));
     QVERIFY(workspace->OpenScenario("intermediary"));
     auto modeCards=workspace->findChild<QWidget*>("smartTaxModeCards"); QVERIFY(modeCards && modeCards->isVisible());
     QList<QTextBrowser*> modeResults;
@@ -1178,7 +1196,8 @@ void SmartTaxTest::uiLifecycleAndCapture()
         auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");
         if(s.id=="invoice-uplift" || s.id=="annual-planning")
             QVERIFY2(result->width()>=inputForm->width()-2,qPrintable(s.id+" result narrower than form"));
-        else if(s.id=="intermediary") QVERIFY2(modeCards->width()>workspace->width()*0.8,qPrintable(s.id+" six results not full width"));
+        else if(s.id=="intermediary" || s.id=="income-forms")
+            QVERIFY2(modeCards->width()>workspace->width()*0.8,qPrintable(s.id+" result cards not full width"));
         else QVERIFY2(result->width()>workspace->width()*0.8,qPrintable(s.id+" result not full width"));
         page->verticalScrollBar()->setValue(0); QTest::qWait(30);
         QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));

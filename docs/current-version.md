@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## U7 续做：收入形式四象限（源码候选，待逐页视觉确认）
+
+2026-09-24，仍关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)。从 U7 首个源码检查点 `fd66abc50bc790f57947442b8a66d3a575139717` / `checkpoint/20260924-qt-recording-layout-results` 继续；本提交预定标签 `checkpoint/20260924-qt-income-forms-quadrants`。恢复 `income-forms` 录屏的上方共同条件与四象限结构，各区域显示原引擎对应的真实计算说明，字段和导出 HTML 未改。Qt 空态/实算截图、54 场景零整页/表单滚动、算税回归及最终源码构建见 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。仍是源码候选，U6 完整运行包、manifest 和 149/1506 资料基线均未变；详细包身份见下一节。源码回退到 U7 首个标签，完整运行回退仍使用 U6 整目录。下一步请用户核对原生截图，再按录屏继续处理税负双场景、原股权拖拽及其他逐页视觉差异；Draft PR 不合并/部署/客户分发。
+
 ## U7 录屏尺寸、首屏布局与结果动效（源码候选，待用户确认）
 
 2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)。分支 `feat/qt-recording-layout-results-20260924` 从 U6 `0c2fb3e2b49fa63ae1ef416bc5fa9b3441b6586d` / `checkpoint/20260924-ui-redesign-u6-internal-acceptance` 出发；本次预定标签 `checkpoint/20260924-qt-recording-layout-results`。Windows Qt 主窗口初始及最小尺寸 1248×828，54 个真实算税场景的原引擎计算、Qt 保存、整页和表单零滚动断言均通过；年薪、居间费六卡、逐月工资和股权席位等页面的真实 Qt 截图、蓝底文字与约 0.8 秒展示动效见 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。UI 壳和 `business_engine` release 编译退出 0；算税/Qt 29 Pass、0 Fail、0 Skip。引擎公式、税率、授权、字段语义和保存的业务 HTML 未改。

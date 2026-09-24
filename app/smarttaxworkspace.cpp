@@ -1130,24 +1130,26 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     const bool sample=IsSampleScenario(CurrentScenario().id);
     const bool annual=CurrentScenario().id=="annual-planning";
     const bool sixModes=CurrentScenario().id=="intermediary";
+    const bool fourForms=CurrentScenario().id=="income-forms";
     const bool records=!CurrentScenario().recordColumns.isEmpty();
     const int fields=CurrentScenario().fields.size();
-    const bool longForm=!sample && !sixModes && !records && fields>=10 &&
+    const bool longForm=!sample && !sixModes && !fourForms && !records && fields>=10 &&
         CurrentScenario().id!="equity-structure";
-    const bool smallForm=!sample && !sixModes && CurrentScenario().fields.size()<=6 &&
+    const bool smallForm=!sample && !sixModes && !fourForms && CurrentScenario().fields.size()<=6 &&
         !records && CurrentScenario().id!="equity-structure";
     if(m_body->orientation()!=Qt::Vertical) m_body->setOrientation(Qt::Vertical);
     m_body->setMinimumHeight(0);
     m_body->setMaximumHeight(QWIDGETSIZE_MAX);
-    m_body->widget(0)->setMinimumHeight(records || CurrentScenario().id=="equity-structure"?475:sixModes?265:longForm?465:
+    m_body->widget(0)->setMinimumHeight(records || CurrentScenario().id=="equity-structure"?475:sixModes?265:fourForms?245:longForm?465:
         smallForm?365:!sample && fields>=7?405:sample?165:195);
-    m_body->widget(0)->setMaximumHeight(annual?260:sample?310:sixModes?280:QWIDGETSIZE_MAX);
-    m_body->widget(1)->setMinimumHeight(records?145:sixModes?365:longForm?160:annual?155:sample?180:205);
+    m_body->widget(0)->setMaximumHeight(annual?260:sample?310:sixModes?280:fourForms?265:QWIDGETSIZE_MAX);
+    m_body->widget(1)->setMinimumHeight(records?145:sixModes?365:fourForms?365:longForm?160:annual?155:sample?180:205);
     m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
     m_resultSpacer->setVisible(annual);
-    m_body->setStretchFactor(0,sixModes?1:annual?3:2);
-    m_body->setStretchFactor(1,sixModes?2:1);
+    m_body->setStretchFactor(0,sixModes || fourForms?1:annual?3:2);
+    m_body->setStretchFactor(1,sixModes || fourForms?2:1);
     if(sixModes) m_body->setSizes({275,375});
+    else if(fourForms) m_body->setSizes({255,385});
     else if(records) m_body->setSizes({490,155});
 }
 
@@ -1267,6 +1269,8 @@ void SmartTaxWorkspace::ChangeScenario()
     m_sourceHelp->setToolTip(scenario.basis);
     const bool sample=IsSampleScenario(scenario.id);
     const bool sixModes=scenario.id=="intermediary";
+    const bool fourForms=scenario.id=="income-forms";
+    const bool comparison=sixModes || fourForms;
     const bool records=!scenario.recordColumns.isEmpty();
     const bool annualSample=scenario.id=="annual-planning";
     m_annualFrameOuter->setVisible(annualSample);
@@ -1345,15 +1349,15 @@ void SmartTaxWorkspace::ChangeScenario()
         m_calculate->setFixedWidth(annual?145:120);
         m_clearResult->setFixedWidth(annual?145:120);
     } else m_calculate->setFixedWidth(180);
-    m_inputTitle->setVisible(!sample && !records && !(scenario.fields.size()>=10 && !sixModes));
+    m_inputTitle->setVisible(!sample && !records && !(scenario.fields.size()>=10 && !comparison));
     m_resultTitle->setVisible(!sample);
     m_resultUnitLabel->setVisible(!sample);
-    m_status->setVisible(!sample && !sixModes);
-    m_resultCards->setVisible(sixModes);
-    m_result->setVisible(!sixModes);
+    m_status->setVisible(!sample && !comparison);
+    m_resultCards->setVisible(comparison);
+    m_result->setVisible(!comparison);
     m_body->widget(1)->setVisible(!records && scenario.id!="equity-structure");
-    m_resultTitle->setVisible(!sample && !sixModes && scenario.id!="equity-structure");
-    m_resultUnitLabel->setVisible(!sample && !sixModes && scenario.id!="equity-structure");
+    m_resultTitle->setVisible(!sample && !comparison && scenario.id!="equity-structure");
+    m_resultUnitLabel->setVisible(!sample && !comparison && scenario.id!="equity-structure");
     const bool report=scenario.id=="equity-structure" || scenario.id=="company-closure";
     m_calculate->setText(sample?(scenario.id=="annual-planning"?QStringLiteral("测 算"):QStringLiteral("计 算")):
         report?QStringLiteral("生成分析报告"):QStringLiteral("开始计算"));
@@ -1739,6 +1743,69 @@ void SmartTaxWorkspace::ArrangeFields()
             m_fieldCells[ids[i]]->show();
         }
         m_form->addWidget(fields);fields->show();m_fieldGrids<<grid;
+        return;
+    }
+    if(scenario.id=="income-forms") {
+        // The historical page compares four complete branches in a 2x2 result grid.
+        // Keep every existing input widget and the original engine request unchanged.
+        m_inputTitle->setText(QStringLiteral("四种收入方式的共同条件"));
+        m_form->setSpacing(4);
+        const QStringList shared={"gross","region","social","fund","special","socialMode"};
+        const QMap<QString,QString> labels={
+            {"gross",QStringLiteral("全年收入")},{"region",QStringLiteral("所在地区")},
+            {"social",QStringLiteral("每月社保")},{"fund",QStringLiteral("每月公积金")},
+            {"special",QStringLiteral("每月专项扣除")},
+            {"socialMode",QStringLiteral("社保公积金方式")},
+            {"extraSocial",QStringLiteral("单位社保负担")},
+            {"laborPayment",QStringLiteral("劳务发放方式")},
+            {"assessedRate",QStringLiteral("个税征收率")},
+            {"exemptAmount",QStringLiteral("月免税额度")},
+            {"cost",QStringLiteral("全年成本费用")}};
+        QWidget* fields=new QWidget(m_inputForm);
+        fields->setProperty("fieldIds",shared);fields->setProperty("columns",3);
+        QGridLayout* sharedGrid=new QGridLayout(fields);
+        sharedGrid->setContentsMargins(0,0,0,0);
+        sharedGrid->setHorizontalSpacing(8);sharedGrid->setVerticalSpacing(4);
+        for(int index=0;index<shared.size();++index) {
+            const QString id=shared[index];
+            m_fieldLabels.value(id)->setText(labels.value(id));
+            m_fieldLabels.value(id)->setFixedWidth(92);
+            m_inputs.value(id)->setMinimumWidth(110);
+            sharedGrid->addWidget(m_fieldCells.value(id),index/3,index%3);
+        }
+        m_form->addWidget(fields);m_fieldGrids<<sharedGrid;
+        const QStringList titles={QStringLiteral("工资与年终奖"),QStringLiteral("劳务报酬"),
+            QStringLiteral("核定征收个体户"),QStringLiteral("查账征收个体户")};
+        const QList<QStringList> modeFields={{"extraSocial"},{"laborPayment"},
+            {"assessedRate","exemptAmount"},{"cost"}};
+        QGridLayout* cards=qobject_cast<QGridLayout*>(m_resultCards->layout());
+        for(int index=0;index<titles.size();++index) {
+            QFrame* card=new QFrame(m_resultCards);card->setObjectName("smartTaxModeCard");
+            QVBoxLayout* layout=new QVBoxLayout(card);
+            layout->setContentsMargins(6,2,6,3);layout->setSpacing(2);
+            layout->addWidget(Label(titles[index],"smartTaxModeTitle",card));
+            QWidget* options=new QWidget(card);
+            QHBoxLayout* row=new QHBoxLayout(options);
+            row->setContentsMargins(0,0,0,0);row->setSpacing(5);
+            for(const QString& id:modeFields[index]) {
+                m_fieldLabels.value(id)->setText(labels.value(id));
+                m_fieldLabels.value(id)->setFixedWidth(index==2?74:108);
+                m_inputs.value(id)->setMinimumWidth(index==2?64:100);
+                row->addWidget(m_fieldCells.value(id),1);
+            }
+            layout->addWidget(options);
+            ResultBrowser* browser=new ResultBrowser(card);
+            browser->setObjectName("smartTaxModeResult"+QString::number(index));
+            browser->setAccessibleName(titles[index]+QStringLiteral("测算结果"));
+            browser->setFont(m_result->font());browser->setMinimumHeight(40);
+            browser->SetNotice(QStringLiteral("尚未测算"));SetResultAppearance(browser,false);
+            layout->addWidget(browser,1);
+            m_resultCardBrowsers<<browser;
+            cards->addWidget(card,index/2,index%2);
+        }
+        for(int axis=0;axis<2;++axis){cards->setRowStretch(axis,1);cards->setColumnStretch(axis,1);}
+        cards->setRowStretch(2,0);
+        m_detail->setProperty("layoutMode","four-forms");
         return;
     }
     if(scenario.id=="intermediary") {
@@ -2300,10 +2367,14 @@ void SmartTaxWorkspace::CalculationFinished()
         } else m_result->setHtml(BlueSamplePreview(summary));
         m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     }
-    if(CurrentScenario().id=="intermediary" && m_resultCardBrowsers.size()==6) {
-        const QStringList titles={QStringLiteral("工资奖金"),QStringLiteral("劳务报酬"),
+    const bool sixModes=CurrentScenario().id=="intermediary" && m_resultCardBrowsers.size()==6;
+    const bool fourForms=CurrentScenario().id=="income-forms" && m_resultCardBrowsers.size()==4;
+    if(sixModes || fourForms) {
+        const QStringList titles=sixModes ? QStringList{QStringLiteral("工资奖金"),QStringLiteral("劳务报酬"),
             QStringLiteral("核定个体户"),QStringLiteral("查账个体户"),
-            QStringLiteral("个独及合伙企业"),QStringLiteral("有限公司")};
+            QStringLiteral("个独及合伙企业"),QStringLiteral("有限公司")} :
+            QStringList{QStringLiteral("工资与年终奖"),QStringLiteral("劳务报酬"),
+            QStringLiteral("核定征收个体户"),QStringLiteral("查账征收个体户")};
         QRegularExpression heading(QStringLiteral("<h3[^>]*>([^<]*)</h3>"),QRegularExpression::CaseInsensitiveOption);
         const QString detail=result.detailHtml;
         QList<QRegularExpressionMatch> matches;
