@@ -2,6 +2,7 @@
 #define STEPINDICATOR_H
 
 #include <QWidget>
+#include <QStringList>
 
 class StepIndicator : public QWidget
 {
@@ -11,6 +12,7 @@ public:
     explicit StepIndicator(QWidget* parent = 0);
 
     void SetStage(int stage);
+    void SetLabels(const QStringList& labels);
     int Stage() const;
 
 protected:
@@ -18,6 +20,7 @@ protected:
 
 private:
     int m_stage;
+    QStringList m_labels;
 };
 
 #endif // STEPINDICATOR_H

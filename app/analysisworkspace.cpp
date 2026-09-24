@@ -23,6 +23,9 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QStackedWidget>
+#include <QTabWidget>
+#include <QTableWidget>
+#include <QHeaderView>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QTimer>
@@ -109,6 +112,9 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     descriptionLabel->setWordWrap(true);
 
     m_stepIndicator = new StepIndicator(this);
+    if (m_definition.id == QStringLiteral("financial-statements"))
+        m_stepIndicator->SetLabels(QStringList() << QStringLiteral("导入") << QStringLiteral("核对")
+                                              << QStringLiteral("分析") << QStringLiteral("报告"));
 
     m_parametersWidget = new AnalysisParametersWidget(this);
     connect(m_parametersWidget, &AnalysisParametersWidget::ParametersChanged,
@@ -274,17 +280,77 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     rootLayout->addSpacing(8);
     rootLayout->addWidget(descriptionLabel);
     rootLayout->addSpacing(14);
-    rootLayout->addWidget(m_parametersWidget);
-    rootLayout->addSpacing(20);
-    rootLayout->addWidget(m_stepIndicator);
-    rootLayout->addSpacing(22);
-    rootLayout->addLayout(filesLayout, 1);
-    rootLayout->addSpacing(20);
-    rootLayout->addWidget(m_statusBanner);
-    rootLayout->addSpacing(20);
-    rootLayout->addLayout(actionLayout);
-    rootLayout->addSpacing(16);
-    rootLayout->addWidget(m_inlinePreview);
+
+    QVBoxLayout* workflowLayout = rootLayout;
+    if (m_definition.id == QStringLiteral("purchase-sales-invoices"))
+    {
+        m_invoiceTabs = new QTabWidget(m_uploadPage);
+        m_invoiceTabs->setObjectName("invoiceWorkflowTabs");
+        const auto addUnavailableTab = [this](const QString& title, const QString& explanation) {
+            QWidget* tab = new QWidget(m_invoiceTabs);
+            QVBoxLayout* tabLayout = new QVBoxLayout(tab);
+            tabLayout->setContentsMargins(24, 28, 24, 28);
+            QFrame* notice = new QFrame(tab);
+            notice->setObjectName("invoiceUnavailableNotice");
+            QVBoxLayout* noticeLayout = new QVBoxLayout(notice);
+            noticeLayout->setContentsMargins(20, 18, 20, 18);
+            QLabel* heading = new QLabel(title, notice);
+            heading->setObjectName("invoiceUnavailableTitle");
+            QLabel* detail = new QLabel(explanation, notice);
+            detail->setObjectName("invoiceUnavailableDetail");
+            detail->setWordWrap(true);
+            noticeLayout->addWidget(heading);
+            noticeLayout->addSpacing(10);
+            noticeLayout->addWidget(detail);
+            tabLayout->addWidget(notice);
+            tabLayout->addStretch();
+            m_invoiceTabs->addTab(tab, title);
+        };
+        addUnavailableTab(QStringLiteral("票据批量处理"),
+                          QStringLiteral("当前工程没有 PDF/OFD 合并、报销单、格式转换或批量导出接口。此页暂不能处理文件。"));
+        QWidget* analysisTab = new QWidget(m_invoiceTabs);
+        workflowLayout = new QVBoxLayout(analysisTab);
+        workflowLayout->setContentsMargins(14, 18, 14, 18);
+        workflowLayout->setSpacing(0);
+        m_invoiceTabs->addTab(analysisTab, QStringLiteral("进销项分析"));
+        addUnavailableTab(QStringLiteral("传统电票生成"),
+                          QStringLiteral("当前工程没有正式电子发票开具接口。已有报表模板不能作为开票凭证。"));
+        addUnavailableTab(QStringLiteral("发放工资条"),
+                          QStringLiteral("当前工程没有工资条导入、列校验或发送接口。此页暂不能导入或发送工资条。"));
+        m_invoiceTabs->setCurrentWidget(analysisTab);
+        rootLayout->addWidget(m_invoiceTabs);
+
+        m_invoiceFileTable = new QTableWidget(m_definition.files.count(), 4, analysisTab);
+        m_invoiceFileTable->setObjectName("invoiceSelectedFilesTable");
+        m_invoiceFileTable->setHorizontalHeaderLabels(QStringList()
+            << QStringLiteral("类别") << QStringLiteral("文件名")
+            << QStringLiteral("格式") << QStringLiteral("状态"));
+        m_invoiceFileTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+        m_invoiceFileTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+        m_invoiceFileTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+        m_invoiceFileTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
+        m_invoiceFileTable->verticalHeader()->hide();
+        m_invoiceFileTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        m_invoiceFileTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+        m_invoiceFileTable->setFixedHeight(113);
+    }
+
+    workflowLayout->addWidget(m_parametersWidget);
+    workflowLayout->addSpacing(20);
+    workflowLayout->addWidget(m_stepIndicator);
+    workflowLayout->addSpacing(22);
+    workflowLayout->addLayout(filesLayout, 1);
+    if (m_invoiceFileTable)
+    {
+        workflowLayout->addSpacing(18);
+        workflowLayout->addWidget(m_invoiceFileTable);
+    }
+    workflowLayout->addSpacing(20);
+    workflowLayout->addWidget(m_statusBanner);
+    workflowLayout->addSpacing(20);
+    workflowLayout->addLayout(actionLayout);
+    workflowLayout->addSpacing(16);
+    workflowLayout->addWidget(m_inlinePreview);
 
     UpdateWorkflowState();
 }
@@ -414,23 +480,24 @@ void AnalysisWorkspace::SetReportReady(quint64 requestId, const QString& reportP
 
     m_activeGenerationRequest = 0;
     m_generating = false;
-    m_reportReady = true;
-    m_freshParametersRequired = true;
-    m_stepIndicator->SetStage(3);
-    SetStatus("success",
-              QStringLiteral("报告已生成"),
-              reportPath.isEmpty() ? QStringLiteral("报告已经可以查看或导出")
-                                   : QStringLiteral("保存位置：%1").arg(reportPath));
+    m_reportReady = false;
     const QString htmlPath = QFileInfo(reportPath).isDir()
             ? QDir(reportPath).filePath(QStringLiteral("发票分析报告.html")) : reportPath;
     QString error;
     if (m_inlinePreview->LoadReport(htmlPath, error))
     {
+        m_reportReady = true;
+        m_freshParametersRequired = true;
+        m_stepIndicator->SetStage(3);
         m_generatedFile = m_inlinePreview->ReportPath();
         m_resultPage->SetDocument(m_inlinePreview->PreviewHtml(), m_generatedFile);
+        SetStatus("success", QStringLiteral("报告已生成"), QStringLiteral("保存位置：%1").arg(reportPath));
     }
     else
-        SetStatus("warning", QStringLiteral("报告预览不可用"), error);
+    {
+        m_stepIndicator->SetStage(m_validationPassed ? 2 : 1);
+        SetStatus("error", QStringLiteral("报告文件不可用"), error);
+    }
     RefreshGenerateButton();
 }
 
@@ -637,6 +704,7 @@ void AnalysisWorkspace::UpdateWorkflowState()
 
 void AnalysisWorkspace::RefreshGenerateButton()
 {
+    UpdateInvoiceFileTable();
     if (m_htmlThemeCombo) m_htmlThemeCombo->setEnabled(!m_generating);
     if (m_taxHtmlThemeCombo) m_taxHtmlThemeCombo->setEnabled(!m_generating);
     if (m_pptThemeCombo) m_pptThemeCombo->setEnabled(!m_generating);
@@ -665,6 +733,34 @@ void AnalysisWorkspace::RefreshGenerateButton()
     else
     {
         m_generateButton->graphicsEffect()->setProperty("opacity", 1.0);
+    }
+}
+
+void AnalysisWorkspace::UpdateInvoiceFileTable()
+{
+    if (!m_invoiceFileTable) return;
+    for (int row = 0; row < m_fileSlots.size(); ++row)
+    {
+        const QString path = m_fileSlots.at(row)->FilePath();
+        const QFileInfo file(path);
+        const QStringList values = QStringList()
+            << m_definition.files.at(row).title
+            << (path.isEmpty() ? QStringLiteral("尚未选择") : file.fileName())
+            << (path.isEmpty() ? QStringLiteral("—") : file.suffix().toUpper())
+            << (path.isEmpty() ? QStringLiteral("未导入")
+                : (m_validationPassed ? QStringLiteral("校验通过")
+                    : (m_statusBanner->property("state").toString() == QStringLiteral("error")
+                        ? QStringLiteral("校验未通过") : QStringLiteral("待校验"))));
+        for (int column = 0; column < values.size(); ++column)
+        {
+            QTableWidgetItem* cell = m_invoiceFileTable->item(row, column);
+            if (!cell)
+            {
+                cell = new QTableWidgetItem();
+                m_invoiceFileTable->setItem(row, column, cell);
+            }
+            cell->setText(values.at(column));
+        }
     }
 }
 
@@ -747,6 +843,7 @@ void AnalysisWorkspace::SetExportReady(quint64 requestId, const QString& path)
     m_generating = false;
     m_exporting = false;
     m_generatedFile = file.absoluteFilePath();
+    if (m_themesPanel) m_stepIndicator->SetStage(4);
     m_resultPage->SetBusy(false);
     const bool inlineExport = m_inlineExport;
     m_inlineExport = false;

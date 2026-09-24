@@ -5,7 +5,8 @@
 
 StepIndicator::StepIndicator(QWidget* parent)
     : QWidget(parent),
-      m_stage(0)
+      m_stage(0),
+      m_labels(QStringList() << QStringLiteral("上传文件") << QStringLiteral("数据校验") << QStringLiteral("生成报告"))
 {
     setMinimumHeight(78);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -15,12 +16,21 @@ StepIndicator::StepIndicator(QWidget* parent)
 
 void StepIndicator::SetStage(int stage)
 {
-    const int boundedStage = qBound(0, stage, 3);
+    const int boundedStage = qBound(0, stage, m_labels.size());
     if (m_stage == boundedStage)
         return;
 
     m_stage = boundedStage;
-    setAccessibleDescription(QStringLiteral("当前进度：%1/3").arg(m_stage));
+    setAccessibleDescription(QStringLiteral("当前进度：%1/%2").arg(m_stage).arg(m_labels.size()));
+    update();
+}
+
+void StepIndicator::SetLabels(const QStringList& labels)
+{
+    if (labels.size() < 2 || labels == m_labels) return;
+    m_labels = labels;
+    m_stage = qMin(m_stage, m_labels.size());
+    setAccessibleDescription(QStringLiteral("当前进度：%1/%2").arg(m_stage).arg(m_labels.size()));
     update();
 }
 
@@ -33,12 +43,6 @@ void StepIndicator::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event)
 
-    static const QString labels[] = {
-        QStringLiteral("上传文件"),
-        QStringLiteral("数据校验"),
-        QStringLiteral("生成报告")
-    };
-
     const QColor accent("#1F6FEB");
     const QColor text("#3E4854");
     const QColor muted("#9AA3AE");
@@ -47,12 +51,12 @@ void StepIndicator::paintEvent(QPaintEvent* event)
     const int centerY = 23;
     const int leftInset = 44;
     const int rightInset = 44;
-    const qreal interval = (width() - leftInset - rightInset) / 2.0;
+    const qreal interval = (width() - leftInset - rightInset) / qreal(m_labels.size() - 1);
 
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
 
-    for (int index=0; index<2; ++index)
+    for (int index=0; index<m_labels.size()-1; ++index)
     {
         const QPointF start(leftInset + interval * index + circleRadius + 8, centerY);
         const QPointF end(leftInset + interval * (index + 1) - circleRadius - 8, centerY);
@@ -67,11 +71,11 @@ void StepIndicator::paintEvent(QPaintEvent* event)
     labelFont.setPixelSize(14);
     labelFont.setBold(true);
 
-    for (int index=0; index<3; ++index)
+    for (int index=0; index<m_labels.size(); ++index)
     {
         const QPointF center(leftInset + interval * index, centerY);
         const bool completed = index < m_stage;
-        const bool active = index == qMin(m_stage, 2);
+        const bool active = index == qMin(m_stage, m_labels.size()-1);
 
         painter.setPen(QPen(completed || active ? accent : muted, 2));
         painter.setBrush(completed ? accent : QColor("#FFFFFF"));
@@ -93,6 +97,6 @@ void StepIndicator::paintEvent(QPaintEvent* event)
                                 interval,
                                 26),
                          Qt::AlignHCenter | Qt::AlignTop,
-                         labels[index]);
+                         m_labels.at(index));
     }
 }

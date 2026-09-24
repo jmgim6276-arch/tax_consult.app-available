@@ -257,6 +257,44 @@ QFrame#fileSlot {
     border-radius: 12px;
 }
 
+QTabWidget#invoiceWorkflowTabs::pane {
+    border: 1px solid #C9D9EB;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
+
+QTabWidget#invoiceWorkflowTabs QTabBar::tab {
+    color: #315270;
+    background: #EFF5FC;
+    border: 1px solid #C9D9EB;
+    border-bottom: none;
+    padding: 9px 16px;
+    margin-right: 4px;
+}
+
+QTabWidget#invoiceWorkflowTabs QTabBar::tab:selected {
+    color: #FFFFFF;
+    background: #185FAF;
+    border-color: #185FAF;
+}
+
+QLabel#invoiceUnavailableTitle { color: #173B60; font-size: 21px; font-weight: 700; }
+QLabel#invoiceUnavailableDetail { color: #52687D; font-size: 14px; }
+QFrame#invoiceUnavailableNotice { background: #F8FBFF; border: 1px solid #C9D9EB; border-radius: 8px; }
+QTableWidget#invoiceSelectedFilesTable {
+    color: #173B60;
+    background: #FFFFFF;
+    gridline-color: #DBE6F1;
+    border: 1px solid #C9D9EB;
+}
+QTableWidget#invoiceSelectedFilesTable QHeaderView::section {
+    color: #FFFFFF;
+    background: #185FAF;
+    border: none;
+    padding: 5px 8px;
+    font-weight: 700;
+}
+
 QFrame#fileSlot:hover {
     border-color: #A8BED7;
     background: #FBFCFD;

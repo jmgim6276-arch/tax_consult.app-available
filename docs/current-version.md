@@ -2,6 +2,12 @@
 
 核对日期：2026-09-24。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
+## U4 财税体检与票据能力检查点（源码候选，缺接口明确）
+
+关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45)，依赖 [U3 Draft PR #90](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/90)。起点 `2611918a47bb21cfce348f8e49e74e072ca12c3b` / `checkpoint/20260924-ui-redesign-u3-layout-drafts`，预定标签 `checkpoint/20260924-ui-redesign-u4-financial-invoice-shell`。财税体检按导入—核对—分析—报告显示四阶段，现有参数、异步请求及报告选择不变；票据处理在 B 蓝白 Qt 页面保留四个录屏页签，只有真实进销项 Excel 分析可操作，其余三个页签说明当前缺失的 PDF/OFD 批量处理、电票开具和工资条接口。进销项文件表只显示所选文件真值；无实际 HTML 输出时保持错误状态和可重试操作。解析器、业务规则、税率、评分、授权与报告正文未改。具体能力见 [U4 台账](ui-redesign/U4_LEDGER.md)。
+
+Qt 5.9 release UI 壳及业务源码构建退出 0；匿名双财务报表经 Calamine 生成财务/税务 HTML/PPTX 四份实物，跨期间输入被拒绝；匿名进销项 XLSX 经现有 worker 生成 HTML/PPTX，缺表头、冲突、损坏/缺文件及不可写输出被拒绝；Qt 状态回归通过，主窗口/算税回归 26 Pass、0 Fail、0 Skip 并捕获财税与票据全窗口图。命令、日志、截图和未验项见 [U4 实测记录](ui-redesign/TEST_RESULTS.md)。本分支不是已验完整业务包；当前完整包继续是 `C:\Users\10255\Documents\财税分析工具验收\启动画面与窗口图标_20260923_完整业务版_2`，入口 `START.cmd`，源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`，manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`，含 149 篇文库、1506 项合同、Excel/PDF workers 和原 PPT 环境。源码回退到 `checkpoint/20260924-ui-redesign-u3-layout-drafts`；完整包回退按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步在单独 Issue 进入 U5，核对文库/合同/课程/账号与说明来源；U3 逐页视觉和 U4 缺接口仍在 Draft，不随阶段推进自动标记完成。
+
 ## U3 场景展示与会话草稿检查点（源码候选，逐页视觉待验）
 
 关联 [Issue #44](https://github.com/jmgim6276-arch/caishui-suiyue/issues/44)，依赖 [U2 Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 `3feeef2ef2232536e14375dcb5b446f5bb2be749` / `checkpoint/20260924-ui-redesign-u2-result-state` 出发，预定标签 `checkpoint/20260924-ui-redesign-u3-layout-drafts`。用户 2026-09-24 明确授权开始 U3 及后续阶段；本检查点在真实 Qt 工作区为 54 场景统一 B 蓝白显示、紧凑行式参数、输入下方的独立结果框及空／错／失效提示，并让字段、金额单位、记录表及股东表在场景切换后按真值恢复。`equity-structure` 的股东表与只读预览共用一份状态；引擎公式、税率、授权和保存的业务 HTML 未改。原始录屏是视觉参照，但通用页尚未逐页验收，居间费六结果框与独立股权对话框仍有差异；逐场景状态见 [U3 台账](ui-redesign/U3_LEDGER.md) 与 [缺口](ui-redesign/GAPS.md)。

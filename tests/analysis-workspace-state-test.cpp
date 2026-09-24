@@ -1,8 +1,12 @@
 #include "analysisparameterswidget.h"
 #include "analysisworkspace.h"
 #include "fileslotwidget.h"
+#include "inlinepreviewwidget.h"
+#include "stepindicator.h"
 
 #include <QApplication>
+#include <QDir>
+#include <QFile>
 #include <QComboBox>
 #include <QLabel>
 #include <QPushButton>
@@ -10,6 +14,10 @@
 #include <QTemporaryDir>
 #include <QStringList>
 #include <QToolButton>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QTabWidget>
+#include <QTableWidget>
 
 namespace
 {
@@ -75,6 +83,7 @@ int main(int argc, char* argv[])
     QComboBox* size = workspace.findChild<QComboBox*>("analysisEnterpriseSizeSelect");
     QComboBox* region = workspace.findChild<QComboBox*>("analysisRegionSelect");
     QPushButton* generate = workspace.findChild<QPushButton*>("primaryButton");
+    StepIndicator* financialSteps = workspace.findChild<StepIndicator*>();
     QComboBox* theme = workspace.findChild<QComboBox*>("financialHtmlThemeCombo");
     QComboBox* taxTheme = workspace.findChild<QComboBox*>("taxHtmlThemeCombo");
     QComboBox* financialPpt = workspace.findChild<QComboBox*>("pptThemeCombo");
@@ -84,6 +93,8 @@ int main(int argc, char* argv[])
     if (!industry || !taxpayer || !size || !region || !generate || !theme || !taxTheme
             || !parameterToggle || !parameterBody || !parameterSummary)
         return Fail(QStringLiteral("未找到分析参数或生成按钮"));
+    if (!financialSteps || !financialSteps->accessibleDescription().contains(QStringLiteral("/4")))
+        return Fail(QStringLiteral("财税体检未显示导入、核对、分析、报告四阶段"));
     if (theme->count() != 6 || theme->currentData().toString() != QStringLiteral("random"))
         return Fail(QStringLiteral("原版六种主题或默认值错误"));
     if (taxTheme->count() != 6 || taxTheme->currentData().toString() != QStringLiteral("random"))
@@ -217,7 +228,13 @@ int main(int argc, char* argv[])
     if (financialPpt->isEnabled()
             || generationSnapshot.reportAppearance.pptTheme != QStringLiteral("dark"))
         return Fail(QStringLiteral("生成时 PPT 模板未冻结在请求快照中"));
-    workspace.SetReportReady(generationRequestId, QStringLiteral("C:/anonymous/report"));
+    const QString completedReport = settingsRoot.path() + QStringLiteral("/completed-report.html");
+    QFile completedFile(completedReport);
+    if (!completedFile.open(QIODevice::WriteOnly)
+            || completedFile.write("<html><body>Anonymous report</body></html>") <= 0)
+        return Fail(QStringLiteral("无法创建回归所需的匿名 HTML 文件"));
+    completedFile.close();
+    workspace.SetReportReady(generationRequestId, completedReport);
     if (!theme->isEnabled() || !SelectValue(theme, QStringLiteral("retro"))
             || !workspace.SelectedParameters().IsComplete()
             || generationSnapshot.reportAppearance.financialHtmlTheme != QStringLiteral("dark"))
@@ -266,6 +283,114 @@ int main(int argc, char* argv[])
     if (generate->isEnabled())
         return Fail(QStringLiteral("新一轮参数未确认时生成按钮仍可用"));
 
-    qInfo("PASS: HTML themes, five fixed PPT templates, unsupported-color recovery, persistence, immutable snapshots, stale validation and next-company reset");
+    QList<FileRequirement> invoiceRequirements;
+    invoiceRequirements << FileRequirement(QStringLiteral("purchase-invoices"), QStringLiteral("进项发票"),
+                                           QStringLiteral("Excel"), QStringList() << QStringLiteral("xlsx"))
+                        << FileRequirement(QStringLiteral("sales-invoices"), QStringLiteral("销项发票"),
+                                           QStringLiteral("Excel"), QStringList() << QStringLiteral("xlsx"));
+    AnalysisWorkspace invoice(AnalysisModuleDefinition(QStringLiteral("purchase-sales-invoices"),
+        QStringLiteral("票据处理"), QStringLiteral("进销项 Excel 分析"), invoiceRequirements));
+    QTabWidget* invoiceTabs = invoice.findChild<QTabWidget*>("invoiceWorkflowTabs");
+    QTableWidget* invoiceFiles = invoice.findChild<QTableWidget*>("invoiceSelectedFilesTable");
+    if (!invoiceTabs || invoiceTabs->count() != 4 || invoiceTabs->currentIndex() != 1
+            || invoiceTabs->tabText(0) != QStringLiteral("票据批量处理")
+            || invoiceTabs->tabText(1) != QStringLiteral("进销项分析")
+            || invoiceTabs->tabText(2) != QStringLiteral("传统电票生成")
+            || invoiceTabs->tabText(3) != QStringLiteral("发放工资条")
+            || !invoiceFiles || invoiceFiles->rowCount() != 2)
+        return Fail(QStringLiteral("票据四页签或真实进销项文件表缺失"));
+    for (int index : {0, 2, 3})
+    {
+        if (invoiceTabs->widget(index)->findChildren<QPushButton*>().size() != 0
+                || invoiceTabs->widget(index)->findChild<QLabel*>("invoiceUnavailableDetail") == 0)
+            return Fail(QStringLiteral("缺失票据能力显示了可执行按钮或未解释缺口"));
+    }
+    quint64 invoiceRequestId = 0;
+    QObject::connect(&invoice, &AnalysisWorkspace::ValidationRequested,
+                     [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) {
+                         invoiceRequestId = id;
+                     });
+    AnalysisParameters invoiceParameters;
+    invoiceParameters.industry = QStringLiteral("manufacturing");
+    invoiceParameters.taxpayerType = QStringLiteral("general");
+    invoiceParameters.enterpriseSize = QStringLiteral("small-micro");
+    invoiceParameters.region = QStringLiteral("urban");
+    invoice.findChild<AnalysisParametersWidget*>()->SetParameters(invoiceParameters);
+    QList<FileSlotWidget*> invoiceSlots = invoice.findChildren<FileSlotWidget*>();
+    if (invoiceSlots.size() != 2) return Fail(QStringLiteral("进销项文件位数量错误"));
+    invoiceSlots.at(0)->SetFilePath(QStringLiteral("C:/anonymous/purchase.xlsx"));
+    invoiceSlots.at(1)->SetFilePath(QStringLiteral("C:/anonymous/sales.xlsx"));
+    if (invoiceRequestId == 0 || invoiceFiles->item(0, 1)->text() != QStringLiteral("purchase.xlsx")
+            || invoiceFiles->item(1, 1)->text() != QStringLiteral("sales.xlsx"))
+        return Fail(QStringLiteral("进销项文件列表未反映实际已选文件"));
+    const quint64 beforeDuplicateSelection = invoiceRequestId;
+    invoiceSlots.at(1)->SetFilePath(QStringLiteral("C:/anonymous/sales.xlsx"));
+    if (invoiceRequestId != beforeDuplicateSelection)
+        return Fail(QStringLiteral("重复选择同一文件重复发起校验"));
+    invoice.SetValidationResult(invoiceRequestId, false, QStringLiteral("字段缺失"));
+    if (invoiceFiles->item(0, 3)->text() != QStringLiteral("校验未通过")
+            || invoice.findChild<QPushButton*>("primaryButton")->isEnabled())
+        return Fail(QStringLiteral("失败校验错误显示成功或开放报告生成"));
+
+    const QString captureDir = QString::fromLocal8Bit(qgetenv("SYY_CAPTURE_DIR"));
+    if (!captureDir.isEmpty())
+    {
+        QDir().mkpath(captureDir);
+        QFile styleFile(QDir::current().absoluteFilePath(QStringLiteral("../../app/styles.qss")));
+        if (styleFile.open(QIODevice::ReadOnly)) application.setStyleSheet(QString::fromUtf8(styleFile.readAll()));
+        AnalysisWorkspace financialCapture(AnalysisModuleDefinition(QStringLiteral("financial-statements"),
+            QStringLiteral("财税体检"), QStringLiteral("导入财务报表，核对后分析并生成报告"), requirements));
+        QScrollArea financialFrame;
+        financialFrame.setWidgetResizable(true);
+        financialFrame.setWidget(&financialCapture);
+        financialFrame.resize(1120, 720);
+        financialFrame.show();
+        application.processEvents();
+        financialFrame.grab().save(QDir(captureDir).filePath(QStringLiteral("u4-financial-import-1120.png")));
+        const QString actualReport = QString::fromLocal8Bit(qgetenv("SYY_REPORT_CAPTURE_PATH"));
+        if (!actualReport.isEmpty())
+        {
+            QString previewError;
+            InlinePreviewWidget preview;
+            if (!preview.LoadReport(actualReport, previewError))
+                return Fail(QStringLiteral("真实报告无法加载到 Qt 预览：%1").arg(previewError));
+            preview.SetExpanded(true, false);
+            preview.resize(1120, 620);
+            preview.show();
+            application.processEvents();
+            preview.grab().save(QDir(captureDir).filePath(QStringLiteral("u4-report-preview-component-1120.png")));
+        }
+        financialFrame.takeWidget();
+        QScrollArea invoiceFrame;
+        invoiceFrame.setWidgetResizable(true);
+        invoiceFrame.setWidget(&invoice);
+        invoiceFrame.resize(1120, 720);
+        invoiceFrame.show();
+        application.processEvents();
+        invoiceFrame.verticalScrollBar()->setValue(invoiceFrame.verticalScrollBar()->maximum());
+        application.processEvents();
+        invoiceFrame.grab().save(QDir(captureDir).filePath(QStringLiteral("u4-invoice-validation-error-1120.png")));
+        invoiceTabs->setCurrentIndex(0);
+        invoiceFrame.verticalScrollBar()->setValue(0);
+        application.processEvents();
+        invoiceFrame.grab().save(QDir(captureDir).filePath(QStringLiteral("u4-invoice-unavailable-1120.png")));
+        invoiceFrame.takeWidget();
+    }
+
+    quint64 invoiceGenerationId = 0;
+    QObject::connect(&invoice, &AnalysisWorkspace::GenerationRequested,
+                     [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) {
+                         invoiceGenerationId = id;
+                     });
+    invoiceSlots.at(1)->SetFilePath(QStringLiteral("C:/anonymous/sales-again.xlsx"));
+    invoice.SetValidationResult(invoiceRequestId, true, QStringLiteral("测试校验通过"));
+    invoice.findChild<QPushButton*>("primaryButton")->click();
+    if (invoiceGenerationId == 0) return Fail(QStringLiteral("有效票据文件未进入现有生成链路"));
+    invoice.SetReportReady(invoiceGenerationId, QStringLiteral("C:/anonymous/no-output"));
+    if (invoice.findChild<QPushButton*>("primaryButton")->text() != QStringLiteral("生成报告")
+            || invoice.findChild<QFrame*>("statusBanner")->property("state").toString() != QStringLiteral("error"))
+        return Fail(QStringLiteral("无实际输出时错误显示报告已生成"));
+
+    qInfo("PASS: financial lifecycle, four invoice tabs, real file list and unavailable capability state");
     return 0;
 }

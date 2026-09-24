@@ -23,6 +23,7 @@
 #include <QDateEdit>
 #include <QDialog>
 #include <QTabBar>
+#include <QTabWidget>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -674,6 +675,17 @@ void SmartTaxTest::shellNavigationAndHomeFeatures()
     const QStringList moduleIds={"smart-tax","financial-statements","purchase-sales-invoices","tax-library","contract-library"};
     for(const QString& id:moduleIds) QVERIFY(ModuleRow(menu,id)>=0);
     auto stack=window.findChild<QStackedWidget*>("workspaceStack"); QVERIFY(stack);
+    QDir().mkpath("capture");
+    window.resize(1120,720);
+    menu->setCurrentRow(ModuleRow(menu,"financial-statements")); QTest::qWait(60);
+    QVERIFY(window.grab().save("capture/u4-main-financial-import-1120.png"));
+    menu->setCurrentRow(ModuleRow(menu,"purchase-sales-invoices")); QTest::qWait(60);
+    auto invoiceTabs=window.findChild<QTabWidget*>("invoiceWorkflowTabs"); QVERIFY(invoiceTabs);
+    QCOMPARE(invoiceTabs->count(),4);
+    QVERIFY(window.grab().save("capture/u4-main-invoice-analysis-1120.png"));
+    invoiceTabs->setCurrentIndex(0); QTest::qWait(40);
+    QVERIFY(window.grab().save("capture/u4-main-invoice-unavailable-1120.png"));
+    window.resize(1360,860);
     auto secondary=window.findChildren<QPushButton*>("secondaryNavigation"); QCOMPARE(secondary.size(),2);
     QPushButton* course=nullptr;QPushButton* account=nullptr;
     for(QPushButton* button:secondary) {
