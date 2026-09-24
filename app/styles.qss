@@ -547,6 +547,32 @@ QWidget#smartTaxWorkspace QLineEdit:focus, QWidget#smartTaxWorkspace QComboBox:f
 QWidget#smartTaxWorkspace QLineEdit[inputError="true"], QWidget#smartTaxWorkspace QComboBox[inputError="true"] {
     border: 2px solid #C84B42;
 }
+QWidget#smartTaxWorkspace QWidget#smartTaxIntermediaryCommon QLineEdit,
+QWidget#smartTaxWorkspace QWidget#smartTaxIntermediaryCommon QComboBox {
+    min-height: 22px; max-height: 26px; padding: 0 4px;
+    border-color: #BFC9D5;
+}
+QWidget#smartTaxWorkspace QWidget#smartTaxMultiSourceFields QLineEdit,
+QWidget#smartTaxWorkspace QWidget#smartTaxMultiSourceFields QComboBox {
+    min-height: 22px; max-height: 26px; padding: 0 5px;
+    border-color: #BFC9D5;
+}
+QWidget#smartTaxWorkspace QWidget#smartTaxIncomeFormCommon QLineEdit,
+QWidget#smartTaxWorkspace QWidget#smartTaxIncomeFormCommon QComboBox {
+    min-height: 22px; max-height: 26px; padding: 0 4px;
+    border-color: #BFC9D5;
+}
+QWidget#smartTaxWorkspace QWidget#smartTaxPeopleCommon QLineEdit,
+QWidget#smartTaxWorkspace QWidget#smartTaxPeopleCommon QComboBox {
+    min-height: 22px; max-height: 26px; padding: 0 4px;
+    border-color: #BFC9D5;
+}
+QWidget#smartTaxWorkspace QWidget#smartTaxPropertySaleCommon QLineEdit,
+QWidget#smartTaxWorkspace QWidget#smartTaxPropertySaleCommon QComboBox,
+QWidget#smartTaxWorkspace QWidget#smartTaxPropertySaleCommon QDateEdit {
+    min-height: 22px; max-height: 26px; padding: 0 4px;
+    border-color: #BFC9D5;
+}
 QTextBrowser#smartTaxResult { background: #FFFFFF; color: #163A5F; border: 1px solid #C7D9EE; }
 QFrame#smartTaxModeCard { background: #FFFFFF; border: 1px solid #C7D9EE; border-radius: 4px; }
 QLabel#smartTaxModeTitle { color: #164B82; font-size: 13px; font-weight: 700; }

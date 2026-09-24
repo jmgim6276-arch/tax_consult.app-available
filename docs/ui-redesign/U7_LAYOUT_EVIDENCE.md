@@ -1,5 +1,25 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-09-24 续做：录屏输入/输出分区和固定首屏
+
+本次从 `7dc3586e130ed4da4059f68868bd79db401d2110` / `checkpoint/20260924-qt-income-forms-quadrants` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-recording-input-output-parity`。按用户明确的录屏语义核对：白线框供用户输入，蓝线框展示计算结果，完整报告在另一界面打开。B 蓝白方案只替换配色；未改 `SmartTaxEngine`、历史公式、税率、授权或保存的 HTML 字节。
+
+| 页面/行为 | 真实 Qt 结果 | 截图或测试 |
+| --- | --- | --- |
+| 工资页签 | 原录屏 11 个名称与顺序均一致、无页签滚动和可见尾项；额外 3 个原工程场景保留在页签右键菜单，打开后不再插入第 12 个页签 | [年薪空态](screenshots/u7-11-annual-empty-1248.png)、`catalogNavigationAndCapture` |
+| 年薪 | 测算按钮左上 `(476,451)`、蓝框上沿 `512`；录屏约 `(475,447)`、`511`。蓝框渐显原引擎月工资、年终奖及税额摘要，完整结果另开报告 | [空态](screenshots/u7-11-annual-empty-1248.png)、[渐显过程](screenshots/u7-11-annual-reveal-1248.png)、[计算态](screenshots/u7-11-annual-result-1248.png) |
+| 多地收入 | 按录屏单列顺序放工资下限、总收入、三项月扣除、地区及发放方式；按钮 `(483,408)`，结果上沿 `526` | [空态](screenshots/u7-11-multi-source-1248.png) |
+| 多人收入 | 总收入和月份在上，单人扣除在单人标题下；单人蓝线结果框上沿约 `285`（录屏 `286`），实算后显示原引擎的单人方案摘要。多人表恢复 10 列同表排布：序号、3 列白底扣除输入、6 列浅蓝只读结果；6 列结果逐格显示原引擎生成的表格数值，改输入即清空。表格上沿约 `485`（录屏 `482`），底部测算按钮上沿约 `744`（录屏 `744`）；模板导入与可选人员名称仍可在表格右键使用 | [空态](screenshots/u7-11-people-1248.png)、[计算态](screenshots/u7-11-people-result-1248.png) |
+| 居间费 | 发放方式在标题行；四项共同输入在上方，六种模式的输入在各自标题行、蓝线结果框内只显示原引擎说明；补充条件仍可编辑。按钮 `(491,169)`，结果组上沿 `221`；录屏约 `(486,166)`，首框蓝线上沿 `241` | [空态](screenshots/u7-11-intermediary-empty-1248.png)、[计算态](screenshots/u7-11-intermediary-result-1248.png)、[补充条件](screenshots/u7-11-intermediary-extras-1050.png) |
+| 四种收入方式 | 共同输入为录屏三行次序；四个模式输入在各框标题行，独立蓝线框展示原引擎四段输出 | [空态](screenshots/u7-11-income-forms-empty-1248.png)、[计算态](screenshots/u7-11-income-forms-result-1248.png) |
+| 个人卖房 | 原录屏主要交易字段与按钮 `(521,362)`、结果上沿 `434` 同屏；额外测算日期、契税和核定税率进入可编辑的补充条件窗 | [空态](screenshots/u7-11-property-sale-empty-1248.png)、[补充条件](screenshots/u7-11-property-sale-extras-1050.png) |
+| 零滚动与报告 | 54 场景真实计算、保存测算单后，所有可见 `QAbstractScrollArea` 横纵滚动最大值均为 0；10 张录屏重点页空态也为 0。完整报告按钮由 `QDesktopServices` 打开独立本地 HTML，测试拦截 URL 并逐字节比对 `ResultHtml()`。结果动效与参数失效回归均通过 | [完整算税日志](logs/u7-30-smart-tax-final.log)、[重点页日志](logs/u7-30-focused.log) |
+| 源码构建 | Qt 5.9 / MinGW 5.3 i686 release UI 壳和 `business_engine` 均实际编译部署成功；构建产物不是完整业务验收包 | [UI 壳构建](logs/u7-30-ui-shell-final.log)、[业务源码构建](logs/u7-30-business-final.log) |
+
+**当前还不等同于逐页原样复刻。** 多人页已恢复 10 列输入/结果，但录屏空态还显示五个固定序号和汇总行，当前只显示两名实际参与计算的人员；多地收入按钮、结果框分别比录屏约早 31 像素、晚 50 像素；个人卖房按钮约早 16 像素。部分未在上述关键帧出现的场景仍沿用通用字段编组。录屏的原说明链接、股权拖放和税负双场景专属结构也未完全恢复。上述均在 [缺口](GAPS.md) 保持开放，不把无滚动测试视为逐页视觉等价。
+
+已验完整运行包继续是 U6 `_2`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，包内源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`。本节全部截图来自本分支 Qt 测试程序，不冒充 U6 包或客户安装版；匿名合成金额不含客户资料。
+
 ## 2026-09-24 续做：收入形式四象限
 
 用户允许继续逐页修正后，从本轮首个检查点 `fd66abc50bc790f57947442b8a66d3a575139717` 出发，预定 `checkpoint/20260924-qt-income-forms-quadrants`。`income-forms` 已将共同条件、工资与年终奖、劳务报酬、核定个体户和查账个体户恢复为录屏中的上方条件加四象限结构；每张卡的结果片段直接提取自原引擎四个 `<h3>` 分支，字段仍写回同一请求。真实 Qt [空态](screenshots/u7-income-forms-empty-1248.png)与[计算态](screenshots/u7-income-forms-result-1248.png)均为 1248×828，计算态可在卡内滚动。最终回归和构建日志分别见 `logs/u7-income-smart-tax-final.log`、`logs/u7-income-ui-shell-build.log`、`logs/u7-income-business-build.log`；旧证据保留作为前一检查点记录。

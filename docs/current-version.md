@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 录屏输入、结果与页签排版（源码候选，待逐页确认）
+
+2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `7dc3586e130ed4da4059f68868bd79db401d2110` / `checkpoint/20260924-qt-income-forms-quadrants` 继续；本提交预定标签 `checkpoint/20260924-qt-recording-input-output-parity`。按用户指定录屏保留工资页 11 个原名页签并去掉可见的多余尾项；原引擎额外三场景可经页签右键访问，打开后仍维持 11 个页签。年薪、多人、多地、多形式、居间费和个人卖房等可见页把共同输入、模式输入、按钮与独立结果框放回录屏对应区域。多人页恢复同表 10 列输入/真实结果，标题和按钮位置贴近录屏。白边输入保持可编辑，蓝边结果只展示原引擎真实输出，计算后约 0.8 秒逐步显现；完整 HTML 报告经默认浏览器另开，字节未改。记录表分页及精简结果使 54 场景在 1248×828 下的整页、表单、可见表格和结果区横纵滚动最大值为 0。Qt 原生空态、计算态、补充条件截图、构建和回归证据见 [U7 本次记录](ui-redesign/U7_LAYOUT_EVIDENCE.md)。
+
+**运行包仍未更新**：已验完整内部候选仍是 `C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，包内 `sourceCommit=074b117969d80b6091c74a8ed62ac4d90838ba6f`，149 篇文库、1506 项合同及原 workers/PPT 环境未变。本检查点是源码和 Qt 测试画面，不是新的完整交付包；报告四格式等价、生产账号和 125%/150% DPI 未重验。源码回退到 `checkpoint/20260924-qt-income-forms-quadrants`；运行回退使用 U6 整目录。下一步按录屏继续补齐多人表空态固定行/汇总行、多地及个人卖房按钮与结果坐标，再逐页核对其余专属场景；用户逐页确认前 PR 保持 Draft，不合并、部署或客户分发。
+
 ## U7 续做：收入形式四象限（源码候选，待逐页视觉确认）
 
 2026-09-24，仍关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)。从 U7 首个源码检查点 `fd66abc50bc790f57947442b8a66d3a575139717` / `checkpoint/20260924-qt-recording-layout-results` 继续；本提交预定标签 `checkpoint/20260924-qt-income-forms-quadrants`。恢复 `income-forms` 录屏的上方共同条件与四象限结构，各区域显示原引擎对应的真实计算说明，字段和导出 HTML 未改。Qt 空态/实算截图、54 场景零整页/表单滚动、算税回归及最终源码构建见 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。仍是源码候选，U6 完整运行包、manifest 和 149/1506 资料基线均未变；详细包身份见下一节。源码回退到 U7 首个标签，完整运行回退仍使用 U6 整目录。下一步请用户核对原生截图，再按录屏继续处理税负双场景、原股权拖拽及其他逐页视觉差异；Draft PR 不合并/部署/客户分发。

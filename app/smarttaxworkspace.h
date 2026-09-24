@@ -1,5 +1,6 @@
 #ifndef SMARTTAXWORKSPACE_H
 #define SMARTTAXWORKSPACE_H
+#include <QToolButton>
 
 #include "smarttaxengine.h"
 #include "librarycatalog.h"
@@ -27,6 +28,7 @@ class QResizeEvent;
 class QScrollArea;
 class ScenarioHelpDialog;
 class ContractTemplateDialog;
+class QDialog;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -86,6 +88,7 @@ private:
     QVariantMap DefaultSampleDraft(const SmartTaxScenario& scenario) const;
     void RestoreDraft(const QString& id, bool invoiceTypeOnly);
     void RestoreTableDraft(const QString& id);
+    void RefreshRecordPage();
     void UpdateBodyLayout();
     void ClearFieldErrors();
 
@@ -94,6 +97,7 @@ private:
     QFrame* m_annualFrameInner = nullptr;
     QLineEdit* m_search;
     QLabel *m_catalogStatus, *m_categoryTitle;
+    QLabel* m_recordingCategory = nullptr;
     QGridLayout* m_grid;
     QList<QPushButton*> m_categoryButtons;
     QList<QLabel*> m_groupTitles;
@@ -111,6 +115,7 @@ private:
 
     QList<SmartTaxScenario> m_scenarios;
     QTabBar* m_scenario;
+    QToolButton* m_moreScenarios = nullptr;
     QComboBox* m_unit;
     QLabel *m_description, *m_basis, *m_status, *m_breadcrumb = nullptr;
     QLabel* m_unitLabel = nullptr;
@@ -121,6 +126,8 @@ private:
     QVBoxLayout* m_form;
     QSplitter* m_body;
     QWidget* m_resultSpacer = nullptr;
+    QHBoxLayout* m_resultHeaderLayout = nullptr;
+    QHBoxLayout* m_resultActionsLayout = nullptr;
     QLabel *m_inputTitle, *m_resultTitle;
     QMap<QString,QWidget*> m_fieldCells;
     QMap<QString,QLabel*> m_fieldLabels;
@@ -130,9 +137,13 @@ private:
     QMap<QString,QVariantMap> m_drafts;
     QMap<QString,QVariantMap> m_initialDrafts;
     QString m_formScenarioId;
+    QString m_activeScenarioId;
     bool m_skipDraftSnapshot = false;
     QTextBrowser* m_result;
     QWidget* m_resultCards = nullptr;
+    QWidget* m_intermediaryPaymentHost = nullptr;
+    QDialog* m_extraFields = nullptr;
+    QPushButton* m_extraFieldsButton = nullptr;
     QList<QTextBrowser*> m_resultCardBrowsers;
     QPushButton *m_calculate, *m_export, *m_copy, *m_openReport;
     QPushButton* m_clearResult = nullptr;
@@ -145,6 +156,10 @@ private:
     QComboBox* m_equityRole = nullptr;
     QWidget* m_ownershipPreview = nullptr;
     QTableWidget* m_records;
+    int m_recordPage = 0;
+    QPushButton* m_recordPrevious = nullptr;
+    QPushButton* m_recordNext = nullptr;
+    QLabel* m_recordPageLabel = nullptr;
     QLabel* m_shareTotal;
     QCheckBox* m_ownershipConfirmed = nullptr;
     QTemporaryDir* m_previewDirectory;
