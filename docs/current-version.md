@@ -2,6 +2,12 @@
 
 核对日期：2026-09-24。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
+## U3 场景展示与会话草稿检查点（源码候选，逐页视觉待验）
+
+关联 [Issue #44](https://github.com/jmgim6276-arch/caishui-suiyue/issues/44)，依赖 [U2 Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 `3feeef2ef2232536e14375dcb5b446f5bb2be749` / `checkpoint/20260924-ui-redesign-u2-result-state` 出发，预定标签 `checkpoint/20260924-ui-redesign-u3-layout-drafts`。用户 2026-09-24 明确授权开始 U3 及后续阶段；本检查点在真实 Qt 工作区为 54 场景统一 B 蓝白显示、紧凑行式参数、输入下方的独立结果框及空／错／失效提示，并让字段、金额单位、记录表及股东表在场景切换后按真值恢复。`equity-structure` 的股东表与只读预览共用一份状态；引擎公式、税率、授权和保存的业务 HTML 未改。原始录屏是视觉参照，但通用页尚未逐页验收，居间费六结果框与独立股权对话框仍有差异；逐场景状态见 [U3 台账](ui-redesign/U3_LEDGER.md) 与 [缺口](ui-redesign/GAPS.md)。
+
+Qt 5.9 release UI 壳和业务版源码构建实际退出 0；设置已验 `_2` 包 library 与 Excel worker 的完整算税测试 26 Pass、0 Fail、0 Skip，剪贴板断言因本机桌面会话不可用而显式跳过。命令、日志和真实 Qt 截图见 [U3 实测记录](ui-redesign/TEST_RESULTS.md)。本分支仍不是已验完整业务包；当前完整包继续是 `C:\Users\10255\Documents\财税分析工具验收\启动画面与窗口图标_20260923_完整业务版_2`，入口 `START.cmd`，源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`，manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`，资源含 149 篇文库、1506 项合同、Excel/PDF workers 与原 PPT 环境。源码回退到 `checkpoint/20260924-ui-redesign-u2-result-state`；完整包回退仍按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步先核对 U3 的独立股权对话框与录屏差异，再为 U4 建立 Issue 并继续财税体检与票据工作区；U3 逐页视觉未完成须保持 Draft。
+
 ## U2 结果空状态检查点（待用户验收）
 
 关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 `e2a81221dda3565638333898d97d6a6671d74700` / `checkpoint/20260924-ui-redesign-u2-brand-blue` 继续；预定标签 `checkpoint/20260924-ui-redesign-u2-result-state`。按用户最新反馈，两处 U2 样板未测算、清空、参数失效和错误时显示白底浅蓝边框提示，实际成功结果才显示带边框的 `#103D6B` 深蓝计算明细；年薪页的空状态与成功态结果位置保持一致。`SmartTaxEngine`、公式、税率、授权、字段语义及导出 HTML 未变。Qt 5.9 release UI 壳和业务源码构建退出 0；完整算税回归 23 Pass、0 Fail、2 Skip，真实 Qt 截图与日志见 [U2 实测记录](ui-redesign/TEST_RESULTS.md)。两个 Skip 为未配置资料目录与 Excel worker 的专项测试；当前 Windows 桌面会话剪贴板不可用，复制断言显式跳过，历史通过记录仍在。此源码候选不是已验完整业务包；该包仍是 `_2`，源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`，manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`。源码回退到 `checkpoint/20260924-ui-redesign-u2-brand-blue`，完整包回退仍按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步请用户在聊天中核对两页空状态与实际计算截图；确认前保持 Draft，不进入 U3。
