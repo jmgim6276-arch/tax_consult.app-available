@@ -3,4 +3,32 @@
         <file>styles.qss</file>
         <file>icons/report-select-chevron.svg</file>
     </qresource>
+    <qresource prefix="/smart-tax">
+        <file alias="catalog-reference.jpg">assets/original-tax-cards/catalog-reference.jpg</file>
+        <file alias="retirement-normal.png">assets/original-tax-cards/retirement-normal.png</file>
+        <file alias="hover-salary.png">assets/original-tax-cards/hover-salary.png</file>
+        <file alias="hover-retirement.png">assets/original-tax-cards/hover-retirement.png</file>
+        <file alias="hover-personal-invoice.png">assets/original-tax-cards/hover-personal-invoice.png</file>
+        <file alias="hover-internet-labor.png">assets/original-tax-cards/hover-internet-labor.png</file>
+        <file alias="hover-individual.png">assets/original-tax-cards/hover-individual.png</file>
+        <file alias="hover-business-comparison.png">assets/original-tax-cards/hover-business-comparison.png</file>
+        <file alias="hover-equity-structure.png">assets/original-tax-cards/hover-equity-structure.png</file>
+        <file alias="hover-equity-income.png">assets/original-tax-cards/hover-equity-income.png</file>
+        <file alias="hover-business-entity.png">assets/original-tax-cards/hover-business-entity.png</file>
+        <file alias="hover-capital.png">assets/original-tax-cards/hover-capital.png</file>
+        <file alias="hover-reduction.png">assets/original-tax-cards/hover-reduction.png</file>
+        <file alias="hover-closure.png">assets/original-tax-cards/hover-closure.png</file>
+        <file alias="hover-intermediary.png">assets/original-tax-cards/hover-intermediary.png</file>
+        <file alias="hover-invoice-uplift.png">assets/original-tax-cards/hover-invoice-uplift.png</file>
+        <file alias="hover-tax-burden.png">assets/original-tax-cards/hover-tax-burden.png</file>
+        <file alias="hover-tax-cost.png">assets/original-tax-cards/hover-tax-cost.png</file>
+        <file alias="hover-invoice-tax.png">assets/original-tax-cards/hover-invoice-tax.png</file>
+        <file alias="hover-procurement.png">assets/original-tax-cards/hover-procurement.png</file>
+        <file alias="hover-loan.png">assets/original-tax-cards/hover-loan.png</file>
+        <file alias="hover-construction.png">assets/original-tax-cards/hover-construction.png</file>
+        <file alias="hover-property-sale.png">assets/original-tax-cards/hover-property-sale.png</file>
+        <file alias="hover-property-rental.png">assets/original-tax-cards/hover-property-rental.png</file>
+        <file alias="hover-vehicle-rental.png">assets/original-tax-cards/hover-vehicle-rental.png</file>
+        <file alias="hover-vehicle-trade.png">assets/original-tax-cards/hover-vehicle-trade.png</file>
+    </qresource>
 </RCC>

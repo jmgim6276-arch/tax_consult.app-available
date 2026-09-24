@@ -453,7 +453,7 @@ QPushButton#smartTaxRecentLink {
 }
 QScrollArea#smartTaxScrollArea,
 QScrollArea#smartTaxScrollArea > QWidget > QWidget {
-    background: #2D2D37;
+    background: #FFFFFF;
     border: none;
 }
 QPushButton#smartTaxRecentLink:hover, QPushButton#smartTaxRecentLink:focus { background: #E8F1FF; border-color: #4C8DD9; }

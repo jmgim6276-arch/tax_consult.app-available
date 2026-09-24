@@ -48,10 +48,12 @@ QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style
 {
     static const QMap<QString, QPair<ushort, QString>> icons = {
         {"smart-tax", {0xf1ec, "#B72BDD"}},               // calculator
-        {"financial-statements", {0xf080, "#B9B9BD"}},    // bar-chart
-        {"purchase-sales-invoices", {0xf0f6, "#B9B9BD"}}, // file-text-o
+        {"financial-statements", {0xf21e, "#B9B9BD"}},    // heartbeat
+        {"purchase-sales-invoices", {0xf145, "#B9B9BD"}}, // ticket
         {"tax-library", {0xf02d, "#B9B9BD"}},             // book
-        {"contract-library", {0xf15c, "#B9B9BD"}}         // file-text
+        {"contract-library", {0xf006, "#B9B9BD"}},        // star-o
+        {"video-courses", {0xf16a, "#B9B9BD"}},           // youtube-play
+        {"account", {0xf007, "#B9B9BD"}}                  // user
     };
     static const int fontId = QFontDatabase::addApplicationFont(
         ":/historical/fontawesome4/fonts/fontawesome-webfont.ttf");
@@ -188,13 +190,13 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     sidebarLayout->addWidget(m_moduleList);
     m_courseButton = new QPushButton(QStringLiteral("视频课程"), sidebar);
     m_courseButton->setObjectName("secondaryNavigation");
-    m_courseButton->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
+    m_courseButton->setIcon(ModuleIcon("video-courses",m_courseButton->palette(),style()));
     m_courseButton->setCheckable(true);
     m_courseButton->setAccessibleName(QStringLiteral("视频课程，当前未提供课程资源"));
     sidebarLayout->addWidget(m_courseButton);
     m_accountButton = new QPushButton(QStringLiteral("我的"), sidebar);
     m_accountButton->setObjectName("secondaryNavigation");
-    m_accountButton->setIcon(style()->standardIcon(QStyle::SP_FileDialogInfoView));
+    m_accountButton->setIcon(ModuleIcon("account",m_accountButton->palette(),style()));
     m_accountButton->setCheckable(true);
     sidebarLayout->addWidget(m_accountButton);
     sidebarLayout->addStretch(1);

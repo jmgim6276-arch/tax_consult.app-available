@@ -22,6 +22,7 @@ class QTableWidget;
 class QTemporaryDir;
 class QGridLayout;
 class QHBoxLayout;
+class QFrame;
 class QResizeEvent;
 class ScenarioHelpDialog;
 class ContractTemplateDialog;
@@ -86,6 +87,8 @@ private:
     void ClearFieldErrors();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
+    QFrame* m_annualFrameOuter = nullptr;
+    QFrame* m_annualFrameInner = nullptr;
     QLineEdit* m_search;
     QLabel *m_catalogStatus, *m_categoryTitle;
     QGridLayout* m_grid;
@@ -110,6 +113,8 @@ private:
     QLabel* m_unitLabel = nullptr;
     QLabel* m_resultUnitLabel = nullptr;
     QWidget* m_introSpacer = nullptr;
+    QWidget* m_bodyLead = nullptr;
+    QWidget* m_bodyTrail = nullptr;
     QVBoxLayout* m_form;
     QSplitter* m_body;
     QLabel *m_inputTitle, *m_resultTitle;

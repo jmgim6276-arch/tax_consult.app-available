@@ -1,6 +1,10 @@
 # 当前版本与下次续做
 
-核对日期：2026-09-23。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
+核对日期：2026-09-24。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
+
+## U2 原始录屏唯一视觉基准检查点（待用户验收）
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。本次从 `b06eb292d6335d3961ae18e788302f01ef23130e` / `checkpoint/20260923-ui-redesign-u2-visual-replica` 继续；用户在 2026-09-24 确认 4 分 41 秒原录屏为唯一视觉基准。预定标签 `checkpoint/20260924-ui-redesign-u2-original-recording`。Qt 首页采用原程序卡片图，两个样板补正工作区边界与年薪内框／页签；引擎公式、税率、授权和字段语义未改。Qt 5.9 release UI 壳部署构建及业务源码增量编译通过，算税回归 23 Pass、0 Fail、2 Skip；本机剪贴板当前不可用，本轮显式跳过复制断言，前一检查点已通过该断言。原画面与当前 Qt 截图、构建／回归日志见 [U2 记录](ui-redesign/TEST_RESULTS.md)；剩余可见差异见 [缺口](ui-redesign/GAPS.md)。当前已验完整业务包仍是下文 `_2`：源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`、manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`，本候选不是该运行包；回退源码到 `checkpoint/20260923-ui-redesign-u2-visual-replica`，完整包仍按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步请用户直接核对聊天内首页及两张样板的空白／计算截图，确认或指出 U2 可见差异；确认前保持 Draft，不进入 U3。
 
 ## U2 录屏视觉纠偏检查点（待用户验收）
 

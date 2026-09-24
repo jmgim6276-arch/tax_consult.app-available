@@ -30,4 +30,17 @@
 | release UI 壳 | 实际编译并部署，退出 0 | `logs/replica-shell-build.log` |
 | release 业务版源码 | 使用本工作树已有 worker／PDFium／library 构建并部署，退出 0；未复跑四报告或账号运行验收 | `logs/replica-business-build.log` |
 
-可见差异仍包括原卡片专用图标和字体、录屏中的文章链接、年薪页内层装饰框；执行包未提供可核验原资产和链接目标。`docs/ui-redesign/GAPS.md` 继续跟踪。此阶段仍待用户视觉确认，不代表逐像素一致，也不进入 U3。
+该次截图仍缺原卡片图和年薪页内框；随后在原安装程序中找到了卡片资源并做了下节校正。文章链接目标仍未找到可靠映射。最新缺口见 `docs/ui-redesign/GAPS.md`；U2 仍待用户确认，不进入 U3。
+
+## 2026-09-24 原始录屏作为唯一视觉基准
+
+用户明确选择 4 分 41 秒原应用录屏，不以执行包 HTML 稿判断外观。本轮从已提交的 U2 录屏纠偏检查点继续，仍只处理首页、开票加点、年薪规划。`bsyycw.exe` 中找到 41 张原首页卡片 PNG，覆盖 24 类及部分状态变体；普通态不足的卡片使用执行包留存的录屏首页原帧相应区域。原 Qt 卡片按钮、24 类与 54 个引擎场景的映射保持。样板结果仍来自未改动的 `SmartTaxEngine`。
+
+| 核对 | 实际结果 | 证据与限制 |
+| --- | --- | --- |
+| 首页、开票页、年薪页 | 原卡片图、白色外边距、年薪页深蓝内框和左侧页签已进入真实 Qt 截图；两样板开页字段与录屏可见状态对照 | `screenshots/replica-catalog-1248.png`、`screenshots/replica-u2-*-empty-1248.png`；卡片在其他尺寸缩放 |
+| 两页真实计算 | 合成输入调用两个原 ID 的引擎，输出 HTML 与保存文件、原引擎基线哈希一致；错误、清空、重置、金额单位和条件字段回归 | `screenshots/replica-u2-*-success-1248.png`、`logs/video-source-full-test.log`：23 Pass、0 Fail、2 Skip；成功截图的输入为回归样本，并非录屏原输入 |
+| 剪贴板 | 本机此轮 Windows 原生 `Set-Clipboard` 和 Qt `OleSetClipboard` 均失败；通过显式 `SYY_NO_CLIPBOARD=1` 仅跳过 `parameterLookupUi` 和两样板中的复制断言，日志逐项提示；以前 `logs/replica-full-smart-tax-test.log` 已通过复制断言 | 当前回归不能单独证明剪贴板；两个专项 Skip 仍为未设资料目录与 Excel worker |
+| release 构建 | Qt 5.9/MinGW UI 壳部署构建退出 0；业务源码增量编译退出 0 | `logs/video-source-shell-build.log`、`logs/video-source-business-build.log`；未生成新的已验完整业务包 |
+
+与录屏的余下差异：顶部搜索仅查算税场景，故文案不同；侧栏图标形状、两页文章链接、年薪页部分页签名称与原画面仍不同。文章目标缺少可靠映射，不以不可点击装饰冒充链接。两样板的真实计算和画面仍待用户验收；U3–U7 未启动。

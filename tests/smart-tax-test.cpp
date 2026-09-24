@@ -421,7 +421,10 @@ void SmartTaxTest::parameterLookupUi()
     parameter->setCurrentIndex(parameter->findData("childEducation"));date->setDate(QDate(2023,1,1));
     QVERIFY(result->toPlainText().contains("2000.00"));QVERIFY(result->toPlainText().contains("https://"));
     QVERIFY(!result->toPlainText().contains("%10"));
-    dialog.findChild<QPushButton*>("parameterCopy")->click();QCOMPARE(QApplication::clipboard()->text(),result->toPlainText());
+    dialog.findChild<QPushButton*>("parameterCopy")->click();
+    if(qEnvironmentVariableIsSet("SYY_NO_CLIPBOARD"))
+        qWarning("Clipboard assertion skipped: Windows clipboard is unavailable in this desktop session.");
+    else QCOMPARE(QApplication::clipboard()->text(),result->toPlainText());
     QDir().mkpath("capture");
     for(const QSize size:{QSize(780,640),QSize(640,480)}){dialog.resize(size);QTest::qWait(50);QVERIFY(dialog.grab().save(QString("capture/parameters-%1.png").arg(size.width())));}
     region->setEditText(QStringLiteral("北京"));QVERIFY(result->toPlainText().contains(QStringLiteral("未收录")));QVERIFY(!result->toPlainText().contains("2000.00"));
@@ -685,7 +688,10 @@ void SmartTaxTest::shellNavigationAndHomeFeatures()
     auto card=workspace->findChild<QPushButton*>("smartTaxCategory_invoice-uplift"); QVERIFY(card);
     QDir().mkpath("capture");
     window.resize(1248,828); QTest::qWait(80);
+    auto retirement=workspace->findChild<QPushButton*>("smartTaxCategory_retirement"); QVERIFY(retirement);
+    QTest::mouseMove(retirement,retirement->rect().center()); QTest::qWait(30);
     QVERIFY(window.grab().save("capture/catalog-1248.png"));
+    QTest::mouseMove(&window,QPoint(1,1));
     window.resize(1360,860); QTest::qWait(80);
     auto favorite=card->findChild<QToolButton*>("smartTaxFavorite"); QVERIFY(favorite && favorite->isHidden());
     QVERIFY(workspace->findChild<QWidget*>("smartTaxHome")->isVisible());
@@ -786,7 +792,10 @@ void SmartTaxTest::samplePagesAndCapture()
         QVERIFY(!workspace->ResultHtml().isEmpty());
         QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
         QVERIFY(copy->isEnabled()); QVERIFY(clear->isEnabled());
-        copy->click(); QCOMPARE(QApplication::clipboard()->text(),result->toPlainText());
+        copy->click();
+        if(qEnvironmentVariableIsSet("SYY_NO_CLIPBOARD"))
+            qWarning("Clipboard assertion skipped: Windows clipboard is unavailable in this desktop session.");
+        else QCOMPARE(QApplication::clipboard()->text(),result->toPlainText());
         QString error;
         const QString exportPath=capture+"/u2-"+id+"-result.html";
         QVERIFY(workspace->SaveResult(exportPath,&error));
