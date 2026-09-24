@@ -18,6 +18,8 @@ class QComboBox;
 class QStackedWidget;
 class AnalysisResultWidget;
 class InlinePreviewWidget;
+class QTableWidget;
+class QTabWidget;
 
 class AnalysisWorkspace : public QWidget
 {
@@ -68,6 +70,7 @@ private:
     void UpdateWorkflowState();
     void RefreshGenerateButton();
     void StartExport(bool inlinePreview);
+    void UpdateInvoiceFileTable();
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -99,6 +102,8 @@ private:
     QWidget* m_themesPanel;
     AnalysisResultWidget* m_resultPage;
     InlinePreviewWidget* m_inlinePreview;
+    QTableWidget* m_invoiceFileTable = 0;
+    QTabWidget* m_invoiceTabs = 0;
     QString m_analysisId;
     QString m_generatedFile;
     QString m_pendingFormat;

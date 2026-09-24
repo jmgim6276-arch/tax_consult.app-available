@@ -83,3 +83,18 @@
 | 业务版源码 release 构建 | 同脚本加 `-EnableBusinessEngine`，传入 `_2` 包实际 Excel/PDF workers、PDFium 和 library | `logs/u3-final-business-build.log`；本分支未形成带原 PPT 环境的已验完整业务包，也未重做四报告同输入包级验收 |
 
 `U3_LEDGER.md` 逐项记录真实 54 个场景、五个迁移批次、自动结果通过和逐页视觉缺口。自动计算与 Qt 页面可运行是本检查点的验证范围；U3 视觉验收仍待继续，不标记为完整完成。
+
+## 2026-09-24 U4 财税体检与票据能力检查点
+
+关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45)。依赖 U3 源码 `2611918a47bb21cfce348f8e49e74e072ca12c3b`。UI 更改仅在 `AnalysisWorkspace`、`StepIndicator` 与 QSS；进销项导入、报表规则、报告渲染器和授权文件未改。生成文件仅用匿名合成数据，留于忽略的 `build/u4-*`，不作为客户交付包。
+
+| 核对 | 实际结果 | 日志／图片及限制 |
+| --- | --- | --- |
+| 财税体检真实输入/输出 | `python tests/u4-financial-fixture.py build/u4-financial-fixture.xlsx`；`tests/run-financial-business-smoke.ps1 -WorkbookPath <该文件> -ParserPath <已验包 Excel worker> -OutputRoot build/u4-financial-output -QtRoot <Qt5.9> -MingwRoot <MinGW5.3>`，退出 0。经 Calamine、原财务/税务规则生成财务与税务 HTML/PPTX 四份文件 | `logs/u4-financial-smoke.log`；是合成双报表有效路径，不是四格式原版同输入 parity 或完整包验收 |
+| 期间冲突 | 合成利润表日期改为 2024-12-31、资产负债表仍 2025-12-31；直接运行已编译 smoke 可执行文件，预期退出 3，明确拒绝同文件期间不匹配 | `logs/u4-financial-mismatch.log`；不保存具体客户信息 |
+| 进销项真实输入/输出 | `python tests/u4-invoice-fixtures.py build/u4-invoice-fixtures`；Qt 5.9 编译运行 `tests/u4-invoice-integration.pro`，设置 `SYY_EXCEL_PARSER_PATH` 为已验 worker，退出 0。金额 10000/20000 与来源一致，实际写出发票 HTML/PPTX；缺表头、企业识别号冲突、损坏/缺文件、不可写目录均拒绝 | `logs/u4-invoice-integration.log`、`logs/u4-invoice-build.log`。测试不验证正式发票开具、PDF/OFD 或发送服务 |
+| 工作区状态 | `tests/run-analysis-workspace-state-test.ps1`，退出 0。验证财务四阶段、票据四页签、禁用页无假按钮、文件表真值、重复选择不重复请求、失败与无输出不冒充成功；原有异步快照、过期请求及换企业参数回归继续通过 | `logs/u4-analysis-state.log`；测试对无输出采用合成路径，UI 拒绝误报成功 |
+| 主窗口与 Qt 图像 | 设置 `_2` 包 library、Excel worker、`SYY_NO_CLIPBOARD=1` 后重跑 `tests/run-smart-tax-test.ps1`，26 Pass、0 Fail、0 Skip；`MainWindow::grab()` 取得财税体检、进销项分析及缺接口页三张 1120×720 全窗口图。另以 `QScrollArea::grab()` 捕获文件校验失败，1120×720；实际财务 HTML 在原生 `InlinePreviewWidget` 加载并 `grab()`，为 1120×429 组件图 | `logs/u4-mainwindow-full-test.log`、`screenshots/u4-main-*.png`、`u4-invoice-validation-error-1120.png`、`u4-report-preview-component-1120.png`。组件图未冒充端到端应用操作；剪贴板断言因桌面会话不可用显式跳过，QWARN 仍在日志 |
+| release 编译 | `scripts/build-ui-shell.ps1 -Configuration release` 与加 `-EnableBusinessEngine`、已验 Excel/PDF workers、PDFium、library 的源码构建均退出 0 | `logs/u4-final-shell-build.log`、`logs/u4-final-business-build.log`；不是带原 PPT 环境、授权及完整资料的已验新安装包 |
+
+取消文件对话框、无权限启动、取消导出、默认程序打开报告、任务中关闭页面、目标 DPI、财务 PDF 正例及四报告同输入内容 oracle 本轮未执行。完整能力与缺口逐项见 `U4_LEDGER.md`；无源的三个票据页签保持不可用，U3 逐页视觉仍待继续。
