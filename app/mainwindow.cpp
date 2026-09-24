@@ -98,8 +98,8 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     setObjectName("mainWindow");
     setWindowTitle(QStringLiteral("凯旋创智财税专家v3."));
     setWindowIcon(StartupAppearance::WindowIcon());
-    setMinimumSize(1120, 720);
-    resize(1360, 860);
+    setMinimumSize(1248, 828);
+    resize(1248, 828);
 
     QWidget* centralWidget = new QWidget(this);
     centralWidget->setObjectName("appRoot");

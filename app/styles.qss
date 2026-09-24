@@ -548,6 +548,8 @@ QWidget#smartTaxWorkspace QLineEdit[inputError="true"], QWidget#smartTaxWorkspac
     border: 2px solid #C84B42;
 }
 QTextBrowser#smartTaxResult { background: #FFFFFF; color: #163A5F; border: 1px solid #C7D9EE; }
+QFrame#smartTaxModeCard { background: #FFFFFF; border: 1px solid #C7D9EE; border-radius: 4px; }
+QLabel#smartTaxModeTitle { color: #164B82; font-size: 13px; font-weight: 700; }
 QPushButton#smartTaxReset, QPushButton#smartTaxCopy, QPushButton#smartTaxExport, QPushButton#smartTaxClearResult,
 QPushButton#smartTaxSourceHelp, QPushButton#smartTaxImport, QPushButton#smartTaxTemplate, QPushButton#smartTaxAddRecord, QPushButton#smartTaxRemoveRecord,
 QPushButton#smartTaxOpenReport, QPushButton#smartTaxAddShareholder, QPushButton#smartTaxRemoveShareholder {
@@ -562,6 +564,24 @@ QPushButton#smartTaxCopy:disabled, QPushButton#smartTaxExport:disabled, QPushBut
 QWidget#smartTaxInputForm { background: #FFFFFF; }
 QTableWidget#smartTaxShareholders, QTableWidget#smartTaxRecords { background: #FFFFFF; border: 1px solid #BFC9D5; gridline-color: #D6DCE3; }
 QTableWidget#smartTaxShareholders QHeaderView::section { background: #F3F6FA; padding: 5px 2px; border: 0; color: #24313E; }
+QWidget#smartTaxEquityBoard { background: #FFFFFF; }
+QPushButton#smartTaxEquityKind {
+    color: #164B82; background: #EDF5FD; border: 1px solid #8EB6E5;
+    border-radius: 5px; font-size: 14px; font-weight: 600;
+}
+QPushButton#smartTaxEquityKind:hover, QPushButton#smartTaxEquityKind:focus {
+    color: #FFFFFF; background: #1768B3; border-color: #1768B3;
+}
+QPushButton#smartTaxEquitySlot {
+    color: #4E7399; background: #F7FBFF; border: 1px solid #C7D9EE;
+    border-radius: 4px; font-size: 13px; text-align: center;
+}
+QPushButton#smartTaxEquitySlot[occupied="true"] { color: #164B82; background: #E8F2FB; border-color: #8EB6E5; }
+QPushButton#smartTaxEquitySlot[selected="true"], QPushButton#smartTaxEquitySlot:focus {
+    color: #FFFFFF; background: #1768B3; border: 2px solid #164B82;
+}
+QPushButton#smartTaxEquitySlot:disabled { color: #8DA7BF; background: #F7FBFF; }
+QLabel#smartTaxShareTotal { color: #164B82; font-size: 12px; }
 
 QWidget#libraryWorkspace { background: #FFFFFF; color: #24313E; }
 QWidget#libraryWorkspace QPushButton#secondaryButton:disabled,

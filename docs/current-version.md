@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 录屏尺寸、首屏布局与结果动效（源码候选，待用户确认）
+
+2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)。分支 `feat/qt-recording-layout-results-20260924` 从 U6 `0c2fb3e2b49fa63ae1ef416bc5fa9b3441b6586d` / `checkpoint/20260924-ui-redesign-u6-internal-acceptance` 出发；本次预定标签 `checkpoint/20260924-qt-recording-layout-results`。Windows Qt 主窗口初始及最小尺寸 1248×828，54 个真实算税场景的原引擎计算、Qt 保存、整页和表单零滚动断言均通过；年薪、居间费六卡、逐月工资和股权席位等页面的真实 Qt 截图、蓝底文字与约 0.8 秒展示动效见 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。UI 壳和 `business_engine` release 编译退出 0；算税/Qt 29 Pass、0 Fail、0 Skip。引擎公式、税率、授权、字段语义和保存的业务 HTML 未改。
+
+**运行包未更新**：当前可验的完整内部候选仍是 `C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，实际 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，包内 `sourceCommit=074b117969d80b6091c74a8ed62ac4d90838ba6f`；本次改动仅存在于新源码构建和 Qt 测试画面，不能把 U6 包当成本次新画面。资料基线仍是该包的 149 篇文库、1506 项合同及原 workers/PPT 环境。源码回退至上述 U6 标签；运行回退使用 U6 **整个目录**。下一步先让用户在聊天中检查 U7 原生截图，再按录屏逐页标出剩余专属编组、插图和交互差异；PR 保持 Draft，不合并、部署或客户分发。125%／150% DPI、四报告严格同输入等价与 U6 的未完成项继续待验。
+
 核对日期：2026-09-24。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
 ## U6 内部候选包与逐项验收检查点（部分完成，待用户确认）
