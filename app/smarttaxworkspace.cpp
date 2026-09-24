@@ -1344,10 +1344,10 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     m_body->setMinimumHeight(0);
     m_body->setMaximumHeight(QWIDGETSIZE_MAX);
     m_body->widget(0)->setMinimumHeight(CurrentScenario().id=="salary"?300:
-        records || CurrentScenario().id=="equity-structure"?475:sixModes?117:fourForms?130:multiSource?0:propertySale?260:longForm?465:
+        records || CurrentScenario().id=="equity-structure"?475:sixModes?117:fourForms?130:multiSource?0:propertySale?270:longForm?465:
         smallForm?365:!sample && fields>=7?405:sample?165:195);
     m_body->widget(0)->setMaximumHeight(CurrentScenario().id=="salary"?300:
-        annual?246:sample?310:sixModes?117:fourForms?130:multiSource?QWIDGETSIZE_MAX:propertySale?260:QWIDGETSIZE_MAX);
+        annual?246:sample?310:sixModes?117:fourForms?130:multiSource?QWIDGETSIZE_MAX:propertySale?270:QWIDGETSIZE_MAX);
     m_body->widget(1)->setMinimumHeight(records?145:sixModes?365:fourForms?365:longForm?160:annual?155:sample?180:205);
     m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
     m_resultSpacer->setVisible(annual);
@@ -1357,7 +1357,7 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     else if(sixModes) m_body->setSizes({117,1});
     else if(fourForms) m_body->setSizes({130,1});
     else if(multiSource) m_body->setSizes({320,1});
-    else if(propertySale) m_body->setSizes({260,1});
+    else if(propertySale) m_body->setSizes({270,1});
     else if(records) m_body->setSizes({490,155});
 }
 
@@ -1516,14 +1516,14 @@ void SmartTaxWorkspace::ChangeScenario()
     m_bodyTrail->setFixedWidth(annualSample?66:0);
     for(int panel=0;panel<2;++panel)
         if(QVBoxLayout* layout=qobject_cast<QVBoxLayout*>(m_body->widget(panel)->layout())) {
-            layout->setContentsMargins(sample || (sixModes && panel==1)?0:10,
-                sample || fourForms?0:sixModes?5:10,
-                sample || (sixModes && panel==1)?0:10,
+            layout->setContentsMargins(sample || (sixModes && panel==1) || (propertySale && panel==1)?0:10,
+                sample || fourForms || (propertySale && panel==1)?0:sixModes?5:10,
+                sample || (sixModes && panel==1)?0:propertySale && panel==1?16:10,
                 sample || fourForms?0:sixModes?5:scenario.id=="people-planning" && panel==0?16:10);
             layout->setSpacing(sample?(scenario.id=="annual-planning"?6:12):sixModes?4:6);
         }
-    m_body->setHandleWidth(sample?(scenario.id=="annual-planning"?4:15):fourForms || sixModes?2:12);
-    m_introSpacer->setFixedHeight(sample && scenario.id=="annual-planning"?79:propertySale?44:0);
+    m_body->setHandleWidth(sample?(scenario.id=="annual-planning"?4:15):fourForms || sixModes || propertySale?2:12);
+    m_introSpacer->setFixedHeight(sample && scenario.id=="annual-planning"?79:propertySale?50:0);
     m_introSpacer->setVisible((sample && scenario.id=="annual-planning") || propertySale);
     const bool people=scenario.id=="people-planning";
     m_description->setAlignment(sample || scenario.id=="salary" || fourForms || multiSource || people || propertySale?Qt::AlignHCenter:Qt::AlignLeft);

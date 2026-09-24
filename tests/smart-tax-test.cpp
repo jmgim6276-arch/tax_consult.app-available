@@ -201,6 +201,11 @@ void SmartTaxTest::recordingViewportAndResultReveal()
             QVERIFY(std::abs(visibleResult->mapTo(&window,QPoint()).y()-476)<=10);
             QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
         }
+        if(id=="property-sale") {
+            QCOMPARE(action->mapTo(&window,QPoint()),QPoint(521,378));
+            QCOMPARE(clear->mapTo(&window,QPoint()),QPoint(758,378));
+            QCOMPARE(visibleResult->mapTo(&window,QPoint()).y(),430);
+        }
         QVERIFY(action->mapTo(&window,QPoint(0,action->height())).y()<=window.height());
         QVERIFY(clear->mapTo(&window,QPoint(0,clear->height())).y()<=window.height());
         QVERIFY(visibleResult->mapTo(&window,QPoint(0,visibleResult->height())).y()<=window.height());
@@ -264,6 +269,11 @@ void SmartTaxTest::recordingViewportAndResultReveal()
         QVERIFY2(workspace->findChild<QWidget*>("smartTaxInput_"+id)->isVisible(),qPrintable(id));
     QVERIFY(saleExtras->grab().save("capture/recording-property-sale-extras-1050.png"));
     saleExtras->hide();
+    auto saleCalculate=workspace->findChild<QPushButton*>("primaryButton");
+    saleCalculate->click();QTRY_VERIFY_WITH_TIMEOUT(saleCalculate->isEnabled(),30000);
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    QTRY_COMPARE(result->property("revealProgress").toInt(),100);
+    QVERIFY(window.grab().save("capture/recording-property-sale-result-1248.png"));
     auto calculate=workspace->findChild<QPushButton*>("primaryButton"); QVERIFY(calculate);
     QVERIFY(workspace->OpenScenario("equity-structure"));
     const auto ownerSlots=workspace->findChildren<QPushButton*>("smartTaxEquitySlot");

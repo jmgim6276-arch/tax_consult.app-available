@@ -1,5 +1,18 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-09-24 续做：个人卖房录屏坐标
+
+从 `8b980ec457b6ed08751ed85b6433a545d6e55860` / `checkpoint/20260924-qt-people-visible-five-rows` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-property-sale-recording-geometry`。录屏参照 `full-204.png`。只调整 Qt 显示层的顶部间距、上下区域高度、分隔距离和结果内边距；原房产字段及补充条件、原引擎计算和保存 HTML 均未改变。
+
+| 核验 | 本轮结果 | 证据 |
+| --- | --- | --- |
+| 原生空态 | 测算 `(521,378)`、清空 `(758,378)`、结果上沿 y=`430`，与录屏对应位置一致；结果左右边框约 x=`212/1199`，录屏约 `213/1199`。整页和表单无滚动 | [Qt 空态](screenshots/u7-49-property-sale-empty-1248.png)、[重点页日志](logs/u7-49-focused.log) |
+| 原生实算 | 原引擎计算文字逐步呈现在深蓝结果区，保存测算单和完整报告仍由原路径处理 | [Qt 实算](screenshots/u7-49-property-sale-result-1248.png)、[重点页日志](logs/u7-49-focused.log) |
+| 全量检查 | 54 个场景的原引擎计算与可见横纵滚动为 0；29 项算税/Qt 测试 0 Fail、0 Skip | [完整回归](logs/u7-49-smart-tax-final.log) |
+| 构建 | Qt 5.9 / MinGW 5.3 i686 UI 壳与 `business_engine` release 均编译部署通过；业务构建显式沿用 U6 已验 worker/PDFium | [UI 壳](logs/u7-49-ui-shell-final.log)、[业务源码](logs/u7-49-business-final.log) |
+
+此页的文字和可见按钮已贴近录屏，仍未做 125%/150% DPI、全部历史文章链接和产品运行包级验收。更多页面与历史资源缺口见 [GAPS](GAPS.md)。
+
 ## 2026-09-24 续做：多人收入五行与汇总
 
 从 `0e58557eff5bf0cb7abf25ec0e61a9bf74cad61c` / `checkpoint/20260924-qt-multi-source-single-panel` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-people-visible-five-rows`。原录屏 `full-024.png` 的表格是五个人员位置加一条汇总，白线输入与蓝线结果并列。当前 Qt 表格固定显示序号 1–5 和汇总，蓝色列只读；实际参与计算的默认仍是两位人员，后三行为空白视觉位置，双击才新增为真实人员。右键可编辑名称或删除一人，最少保留两人；“当前人数”随实际人员变化。空白行和汇总不会传入 `SmartTaxEngine`。结果汇总直接取原引擎 HTML 表格最后一行，和人员结果逐步显现；输入更改后旧结果清空。
