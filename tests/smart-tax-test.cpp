@@ -791,6 +791,11 @@ void SmartTaxTest::samplePagesAndCapture()
         calculate->click(); QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY(!workspace->ResultHtml().isEmpty());
         QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
+        const QString previewHtml=result->toHtml();
+        QVERIFY(previewHtml.contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
+        QVERIFY(!previewHtml.contains(QStringLiteral("#050f28"),Qt::CaseInsensitive));
+        QVERIFY(!previewHtml.contains(QStringLiteral("#e8e810"),Qt::CaseInsensitive));
+        QVERIFY(workspace->ResultHtml().contains(QStringLiteral("#050f28"),Qt::CaseInsensitive));
         QVERIFY(copy->isEnabled()); QVERIFY(clear->isEnabled());
         copy->click();
         if(qEnvironmentVariableIsSet("SYY_NO_CLIPBOARD"))

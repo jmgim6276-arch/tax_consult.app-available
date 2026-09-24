@@ -47,13 +47,13 @@ Dialog* CreateCalculatorDialog(QWidget* parent, WorkAuthorization* authorization
 QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style)
 {
     static const QMap<QString, QPair<ushort, QString>> icons = {
-        {"smart-tax", {0xf1ec, "#B72BDD"}},               // calculator
-        {"financial-statements", {0xf21e, "#B9B9BD"}},    // heartbeat
-        {"purchase-sales-invoices", {0xf145, "#B9B9BD"}}, // ticket
-        {"tax-library", {0xf02d, "#B9B9BD"}},             // book
-        {"contract-library", {0xf006, "#B9B9BD"}},        // star-o
-        {"video-courses", {0xf16a, "#B9B9BD"}},           // youtube-play
-        {"account", {0xf007, "#B9B9BD"}}                  // user
+        {"smart-tax", {0xf1ec, "#1768B3"}},               // calculator
+        {"financial-statements", {0xf21e, "#91A8BF"}},    // heartbeat
+        {"purchase-sales-invoices", {0xf145, "#91A8BF"}}, // ticket
+        {"tax-library", {0xf02d, "#91A8BF"}},             // book
+        {"contract-library", {0xf006, "#91A8BF"}},        // star-o
+        {"video-courses", {0xf16a, "#91A8BF"}},           // youtube-play
+        {"account", {0xf007, "#91A8BF"}}                  // user
     };
     static const int fontId = QFontDatabase::addApplicationFont(
         ":/historical/fontawesome4/fonts/fontawesome-webfont.ttf");

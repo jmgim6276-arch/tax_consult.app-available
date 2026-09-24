@@ -52,6 +52,7 @@
 #include <QRegularExpression>
 #include <QGridLayout>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPixmap>
 #include <QFontDatabase>
 #include <QKeyEvent>
@@ -149,8 +150,7 @@ class CategoryButton : public QPushButton
 public:
     CategoryButton(const TaxCategory& category, int count, int index, QWidget* parent)
         : QPushButton(QString::fromUtf8(category.title), parent), m_count(count),
-          m_glyph(category.glyph), m_color(category.color), m_index(index),
-          m_hoverPixmap(QStringLiteral(":/smart-tax/hover-%1.png").arg(QString::fromLatin1(category.id)))
+          m_glyph(category.glyph), m_color(category.color), m_index(index)
     {
         static const int fontId = QFontDatabase::addApplicationFont(":/historical/fontawesome4/fonts/fontawesome-webfont.ttf");
         const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
@@ -186,25 +186,29 @@ protected:
         static const QPixmap retirement(QStringLiteral(":/smart-tax/retirement-normal.png"));
         if(!catalog.isNull()) {
             painter.setRenderHint(QPainter::SmoothPixmapTransform);
-            if((underMouse() || isDown()) && !m_hoverPixmap.isNull())
-                painter.drawPixmap(rect(),m_hoverPixmap,m_hoverPixmap.rect());
-            else if(m_index==1 && !retirement.isNull())
-                painter.drawPixmap(rect(),retirement,retirement.rect());
+            const QRect card=rect().adjusted(1,1,-1,-1);
+            QPainterPath shape;
+            shape.addRoundedRect(QRectF(card),8,8);
+            painter.setClipPath(shape);
+            if(m_index==1 && !retirement.isNull())
+                painter.drawPixmap(card,retirement,retirement.rect());
             else {
                 static const int left[]={275,499,724,948};
                 static const int top[]={135,238,341,443,546,649};
-                painter.drawPixmap(rect(),catalog,QRect(left[m_index%4],top[m_index/4],204,80));
+                // Crop the recording's dark surround while retaining its card art.
+                painter.drawPixmap(card,catalog,QRect(left[m_index%4]+3,top[m_index/4]+3,198,74));
             }
-            if(m_keyboardFocus) {
-                painter.setPen(QPen(QColor("#8E5ADC"),2));
-                painter.setBrush(Qt::NoBrush);
-                painter.drawRoundedRect(rect().adjusted(2,2,-2,-2),9,9);
-            }
+            painter.setClipping(false);
+            if(underMouse() || isDown()) painter.fillPath(shape,QColor(221,235,250,isDown()?110:60));
+            painter.setPen(QPen(QColor(m_keyboardFocus || underMouse() || isDown()?"#1768B3":"#C7D9EE"),
+                m_keyboardFocus?2:1));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawPath(shape);
             return;
         }
-        const QColor background = isDown() ? QColor("#E9DCFF") : underMouse() ? QColor("#F3E9FF") : QColor("#FFFFFF");
+        const QColor background = isDown() ? QColor("#DDEBFA") : underMouse() ? QColor("#EEF5FC") : QColor("#FFFFFF");
         painter.setBrush(background);
-        painter.setPen(QPen(hasFocus() ? QColor("#8E5ADC") : QColor("#FFFFFF"), hasFocus() ? 2 : 1));
+        painter.setPen(QPen(hasFocus() ? QColor("#1768B3") : QColor("#C7D9EE"), hasFocus() ? 2 : 1));
         painter.drawRoundedRect(rect().adjusted(2,2,-2,-2), 9, 9);
         QFont titleFont = font(); titleFont.setPixelSize(18); titleFont.setWeight(QFont::DemiBold);
         painter.setFont(titleFont); painter.setPen(QColor("#202127"));
@@ -237,7 +241,6 @@ private:
     const ushort m_glyph;
     const QColor m_color;
     const int m_index;
-    const QPixmap m_hoverPixmap;
     bool m_keyboardFocus = false;
     QString m_iconFamily;
     QToolButton* m_favorite = nullptr;
@@ -315,6 +318,19 @@ QString SampleFieldLabel(const QString& scenarioId,const SmartTaxField& field)
     }
     return field.label;
 }
+QString BlueSamplePreview(QString html)
+{
+    // Recolor only the in-app preview. The engine HTML and saved report remain byte-for-byte intact.
+    const QPair<const char*,const char*> colors[]={
+        {"#050f28","#103D6B"}, {"#F0F0F0","#F7FBFF"},
+        {"#e8e810","#FFFFFF"}, {"#01c5e0","#A8D7FF"},
+        {"#d87819","#DDEBFA"}, {"#f4550c","#8EC9FF"},
+        {"#e3dfdc","#F7FBFF"}, {"#ef63fc","#B8DFFF"}
+    };
+    for(const auto& color:colors)
+        html.replace(QLatin1String(color.first),QLatin1String(color.second),Qt::CaseInsensitive);
+    return html;
+}
 }
 
 SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
@@ -323,10 +339,10 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     setObjectName("smartTaxWorkspace");
     m_scenarios=SmartTaxEngine::Scenarios();
     QVBoxLayout* pages=new QVBoxLayout(this);
-    // The recording keeps a narrow white gutter around the dark workspace.
+    // Keep the recording's narrow white gutter around the recolored workspace.
     pages->setContentsMargins(1,10,10,10); pages->setSpacing(0);
     m_home=new QFrame(this); m_home->setObjectName("smartTaxHome");
-    m_home->setStyleSheet(QStringLiteral("QFrame#smartTaxHome{background:#2D2D37;border:0;border-radius:8px;}"
+    m_home->setStyleSheet(QStringLiteral("QFrame#smartTaxHome{background:#EDF4FB;border:0;border-radius:8px;}"
         "QWidget#smartTaxCategoryGrid{background:transparent;}"));
     QVBoxLayout* home=new QVBoxLayout(m_home);
     home->setContentsMargins(86,49,86,59); home->setSpacing(0);
@@ -432,11 +448,11 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     pages->addWidget(m_detail,1);
     m_annualFrameOuter=new QFrame(m_detail);
     m_annualFrameOuter->setObjectName("annualFrameOuter");
-    m_annualFrameOuter->setStyleSheet(QStringLiteral("QFrame#annualFrameOuter{background:transparent;border:1px solid #BEC4CD;}"));
+    m_annualFrameOuter->setStyleSheet(QStringLiteral("QFrame#annualFrameOuter{background:transparent;border:1px solid #C7D9EE;}"));
     m_annualFrameOuter->setAttribute(Qt::WA_TransparentForMouseEvents);
     m_annualFrameInner=new QFrame(m_detail);
     m_annualFrameInner->setObjectName("annualFrameInner");
-    m_annualFrameInner->setStyleSheet(QStringLiteral("QFrame#annualFrameInner{background:#0E172B;border:1px solid #485166;}"));
+    m_annualFrameInner->setStyleSheet(QStringLiteral("QFrame#annualFrameInner{background:#FFFFFF;border:1px solid #C7D9EE;}"));
     m_annualFrameInner->setAttribute(Qt::WA_TransparentForMouseEvents);
     m_annualFrameOuter->hide(); m_annualFrameInner->hide();
     m_detail->installEventFilter(this);
@@ -991,32 +1007,28 @@ void SmartTaxWorkspace::ChangeScenario()
     m_introSpacer->setFixedHeight(sample && scenario.id=="annual-planning"?80:0);
     m_introSpacer->setVisible(sample && scenario.id=="annual-planning");
     m_description->setAlignment(sample?Qt::AlignHCenter:Qt::AlignLeft);
-    QString sampleStyle=QStringLiteral(
-        "QWidget#smartTaxDetail{background:#2D2D37;color:#F4F4F5;border-radius:8px;}"
-        "QFrame#smartTaxPanel{background:#2D2D37;border:0;border-radius:0;}"
-        "QLabel#pageDescription{color:#F6EE24;font-size:20px;font-weight:700;}"
-        "QLabel#smartTaxSectionTitle{color:#5BF04F;font-size:15px;font-weight:600;}"
-        "QLabel#smartTaxFieldLabel,QLabel#smartTaxSampleUnit{color:#F4F4F5;font-size:14px;}"
-        "QLabel#smartTaxInlineError{color:#FF7777;font-size:12px;}"
-        "QLabel#smartTaxStatus{color:#F4D463;font-size:12px;}"
-        "QWidget#smartTaxInputForm{background:#2D2D37;}"
-        "QLineEdit,QComboBox{background:#2D2D37;color:#FFFFFF;border:1px solid #AAB4C7;border-radius:3px;min-height:25px;padding:0 5px;font-size:14px;}"
-        "QRadioButton,QCheckBox{color:#F4F4F5;font-size:14px;spacing:5px;}"
-        "QRadioButton::indicator,QCheckBox::indicator{width:12px;height:12px;border:1px solid #4A8ED3;background:#2D2D37;}"
+    const QString sampleStyle=QStringLiteral(
+        "QWidget#smartTaxDetail{background:#EDF4FB;color:#163A5F;border-radius:8px;}"
+        "QFrame#smartTaxPanel{background:#FFFFFF;border:0;border-radius:0;}"
+        "QLabel#pageDescription{color:#164B82;font-size:20px;font-weight:700;}"
+        "QLabel#smartTaxSectionTitle{color:#1768B3;font-size:15px;font-weight:600;}"
+        "QLabel#smartTaxFieldLabel,QLabel#smartTaxSampleUnit{color:#163A5F;font-size:14px;}"
+        "QLabel#smartTaxInlineError{color:#B4233F;font-size:12px;}"
+        "QLabel#smartTaxStatus{color:#4E7399;font-size:12px;}"
+        "QWidget#smartTaxInputForm{background:#FFFFFF;}"
+        "QLineEdit,QComboBox{background:#FFFFFF;color:#163A5F;border:1px solid #C7D9EE;border-radius:3px;min-height:25px;padding:0 5px;font-size:14px;}"
+        "QLineEdit:focus,QComboBox:focus{border:2px solid #1768B3;padding:0 4px;}"
+        "QRadioButton,QCheckBox{color:#163A5F;font-size:14px;spacing:5px;}"
+        "QRadioButton::indicator,QCheckBox::indicator{width:12px;height:12px;border:1px solid #1768B3;background:#FFFFFF;}"
         "QRadioButton::indicator{border-radius:7px;}"
-        "QRadioButton::indicator:checked,QCheckBox::indicator:checked{background:#317BD1;border-color:#9FC4F2;}"
-        "QTabBar#smartTaxScenario{background:#2D2D37;border:0;}"
-        "QTabBar#smartTaxScenario::tab{background:#2D4C67;color:#F4F4F5;border:1px solid #42556B;min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
-        "QTabBar#smartTaxScenario::tab:selected{background:#3A6886;color:#FFFFFF;border-bottom:2px solid #E2C356;}"
-        "QPushButton#primaryButton{background:#2497DF;color:#FFFFFF;border:1px solid #3CA9EA;border-radius:4px;min-height:29px;padding:0 16px;font-size:15px;}"
-        "QPushButton#smartTaxClearResult{background:#A89A27;color:#FFFFFF;border:1px solid #C3AF39;border-radius:4px;min-height:29px;padding:0 16px;font-size:15px;}"
-        "QTextBrowser#smartTaxResult{background:#0E172B;color:#F4F4F5;border:1px solid #5381B5;border-radius:2px;}"
-        "QSplitter#smartTaxBodySplitter::handle{background:#2D2D37;}"
-    );
-    if(annualSample) sampleStyle+=QStringLiteral(
-        "QFrame#smartTaxPanel,QWidget#smartTaxInputForm,QTabBar#smartTaxScenario{background:#0E172B;}"
-        "QLineEdit,QComboBox{background:#0E172B;}"
-        "QSplitter#smartTaxBodySplitter::handle{background:#0E172B;}"
+        "QRadioButton::indicator:checked,QCheckBox::indicator:checked{background:#1768B3;border-color:#1768B3;}"
+        "QTabBar#smartTaxScenario{background:#FFFFFF;border:0;}"
+        "QTabBar#smartTaxScenario::tab{background:#EDF4FB;color:#164B82;border:1px solid #C7D9EE;min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
+        "QTabBar#smartTaxScenario::tab:selected{background:#1768B3;color:#FFFFFF;border-bottom:2px solid #8EC9FF;}"
+        "QPushButton#primaryButton{background:#1768B3;color:#FFFFFF;border:1px solid #1768B3;border-radius:4px;min-height:29px;padding:0 16px;font-size:15px;}"
+        "QPushButton#smartTaxClearResult{background:#EEF5FC;color:#1768B3;border:1px solid #C7D9EE;border-radius:4px;min-height:29px;padding:0 16px;font-size:15px;}"
+        "QTextBrowser#smartTaxResult{background:#103D6B;color:#F7FBFF;border:1px solid #1768B3;border-radius:2px;}"
+        "QSplitter#smartTaxBodySplitter::handle{background:#FFFFFF;}"
     );
     m_detail->setStyleSheet(sample?sampleStyle:QString());
     m_breadcrumb->hide();
@@ -1551,7 +1563,7 @@ void SmartTaxWorkspace::InvalidateResult()
     m_clearResult->setEnabled(false);
     m_result->setHtml(IsSampleScenario(CurrentScenario().id) && !hadResult ? QString() :
         hadResult && IsSampleScenario(CurrentScenario().id) ?
-        QStringLiteral("<p style='color:#F4D463;margin-bottom:10px'>参数已变更，之前的计算结果已失效。请重新计算。</p>") :
+        QStringLiteral("<p style='color:#B8DFFF;margin-bottom:10px'>参数已变更，之前的计算结果已失效。请重新计算。</p>") :
         QStringLiteral("<p style='color:#596572;margin-bottom:10px'>尚无当前参数的计算结果。</p><p style='color:#596572'>填写本页参数后，点击“%1”。</p>").arg(m_calculate->text().toHtmlEscaped()));
     m_status->setText(m_worker ? QStringLiteral("参数已更改，正在完成的旧计算将被忽略。") : QStringLiteral("参数已更新，请开始计算。"));
 }
@@ -1560,7 +1572,8 @@ void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
 {
     ClearFieldErrors();
     m_status->setText(message);
-    m_result->setHtml(QStringLiteral("<p style='color:#A32920'>%1</p>").arg(message.toHtmlEscaped()));
+    m_result->setHtml(QStringLiteral("<p style='color:%1'>%2</p>")
+        .arg(IsSampleScenario(CurrentScenario().id)?QStringLiteral("#FFD2DC"):QStringLiteral("#A32920"),message.toHtmlEscaped()));
     QWidget* input=m_inputs.value(field,0);
     if(input && IsSampleScenario(CurrentScenario().id)) {
         if(QLabel* error=m_fieldErrors.value(field)) {error->setText(message);error->show();}
@@ -1644,7 +1657,7 @@ void SmartTaxWorkspace::CalculationFinished()
     if(IsSampleScenario(CurrentScenario().id)) {
         QString preview=result.detailHtml;
         preview.remove(QRegularExpression(QStringLiteral("<h3[^>]*>原版计算过程与说明</h3>")));
-        m_result->setHtml(preview);
+        m_result->setHtml(BlueSamplePreview(preview));
         m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     } else m_result->setHtml(summary);
     m_openReport->setEnabled(true);

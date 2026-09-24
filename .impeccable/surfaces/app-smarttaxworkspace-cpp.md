@@ -7,21 +7,21 @@ related_targets: ["app/smarttaxworkspace.h","app/styles.qss"]
 
 # 智能算税分类入口
 
-- Scope: 智能算税首页、场景页签及全部 52 个功能的表单与结果空间适配；保留计算、输入校验、文件流程和其他模块。
+- Scope: 当前 U2 只覆盖智能算税首页与 `invoice-uplift`、`annual-planning` 两张真实计算样板；24 卡映射实际 54 个场景，其余 52 个场景不批量迁移。保留计算、输入校验、文件流程和其他模块。
 - Visitor mode: Operate。
-- Reference: 用户修正前版：原截图只提供业务分类参考，不再约束黑色底。视觉以本软件现有浅色工作区、蓝色交互、原生字体和控件为准。
-- Path: 用户已指定的局部导航改造，直接沿用原生 Qt 控件实现，无概念竞选；字体与图标使用现有本地资源。
+- Reference: 用户确认 4 分 41 秒原始录屏为 U2 布局与内容基准，随后从色板中选择 B「稳重品牌蓝」替换界面颜色；所有原有控件和状态保留。
+- Path: 沿用原生 Qt 控件与原卡片图案，Qt 绘制裁掉素材旧深灰边缘，悬停和焦点换蓝；引擎及导出 HTML 原文不改。
 
 ## Direction contract
 
-THESIS: 分类入口融入本软件；场景直接平铺选择，输入与结果的结构服从每项业务。
+THESIS: 录屏决定首页与两张样板的结构，B 蓝白色决定顶栏、工作区、选中、按钮及结果预览的呈现。
 
-OWN-WORLD: 白色工作面、浅灰业务入口、蓝色图标与明确焦点，沿用 Microsoft YaHei UI 和应用侧栏；取消独立的深色目录世界。
+OWN-WORLD: `#164B82` 顶栏、`#EDF4FB` 工作区、白色卡片／表单、`#1768B3` 主动作和 `#103D6B` 结果区；保留原卡片图案与可见状态，沿用 Microsoft YaHei UI 和应用侧栏。
 
 STORY: 查找业务、打开分类、选择子项、填写并计算；返回分类保留本次输入和结果。
 
-FIRST VIEWPORT: 24 类入口沿用四／三列；详情顶部为返回与分类名称、金额单位，下面为一行场景页签，多项溢出时提供横向滚动。52 项均有明确业务字段分组；普通小型算税左右布局，比价／多人／股东／注销等宽内容上下布局，退休类突出日期和参保条件。整个参数区随页面滚动，宽表不再压进窄左栏。签名交互保留分类返回的焦点和当前数据。
+FIRST VIEWPORT: 首页 24 类按录屏顺序在 1248px 四列展示，窄窗口三列并滚动。两张 U2 样板保持录屏中的单列输入、下方全宽结果和年薪页双层细框；场景页签横向溢出时可滚动。其他场景保持现有布局。分类返回仍保留当前数据与焦点。
 
-FORM: 已建立视觉体系内的明确布局修正；seed 不适用，原生 Qt 实现。功能差异记录在逐场景展示配置，不修改计算元数据。
+FORM: 已有 Qt 结构的定向调色；数字与说明来自未改动的原计算引擎，Qt 预览单独换色，保存 HTML 保留原文。
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: `docs/ui-redesign/TEST_RESULTS.md` 留存构建、回归和真实 Qt 截图；用户确认 U2 前保持 Draft，不进入 U3。

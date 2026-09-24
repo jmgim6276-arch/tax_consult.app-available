@@ -44,3 +44,16 @@
 | release 构建 | Qt 5.9/MinGW UI 壳部署构建退出 0；业务源码增量编译退出 0 | `logs/video-source-shell-build.log`、`logs/video-source-business-build.log`；未生成新的已验完整业务包 |
 
 与录屏的余下差异：顶部搜索仅查算税场景，故文案不同；侧栏图标形状、两页文章链接、年薪页部分页签名称与原画面仍不同。文章目标缺少可靠映射，不以不可点击装饰冒充链接。两样板的真实计算和画面仍待用户验收；U3–U7 未启动。
+
+## 2026-09-24 用户选择 B「稳重品牌蓝」
+
+用户在四列颜色对比图中选 B，并明确原紫色选中态、黄绿标题、金色清空按钮等均只换色、不移除控件。录屏的结构和字段继续沿用。原录屏卡片图案在 Qt 中绘制时裁掉旧深灰边缘；悬停／焦点改蓝，不使用紫色状态图。两个样板的引擎结果、导出 HTML 和数字不变，仅 Qt 结果预览做颜色映射。
+
+| 核对 | 实际结果 | 证据与限制 |
+| --- | --- | --- |
+| 首页与两样板 | 真实 Qt `MainWindow::grab()` 截图，1248×828；首页 24 卡，样板空白与合成计算成功页，另保留错误页 | `screenshots/blue-b-catalog-1248.png`、`screenshots/blue-b-invoice-uplift-{empty,success}-1248.png`、`screenshots/blue-b-annual-planning-{empty,success}-1248.png`、两张 `blue-b-*-error-1360.png`。截图中顶栏像素 `#164B82`、工作区 `#EDF4FB`、结果区 `#103D6B` |
+| 算税回归 | 23 Pass、0 Fail、2 Skip；两个样板的 `detailHtml` SHA256 与固定原引擎基准一致，导出内容等于 `ResultHtml()`；新断言核对 Qt 预览含 B 结果底色且不含旧底色／黄色高亮 | `logs/blue-b-smart-tax-test.log`；两个 Skip 为未设资料目录和 Excel worker 的专项测试。本机剪贴板不可用，`SYY_NO_CLIPBOARD=1` 显式跳过复制断言，原有通过证据沿用前次日志 |
+| Qt 5.9 release UI 壳 | `scripts/build-ui-shell.ps1 -Configuration release -Deploy`，退出 0 | `logs/blue-b-shell-build.log` |
+| Qt 5.9 release 业务源码 | `scripts/build-ui-shell.ps1 -Configuration release -EnableBusinessEngine -Deploy`，使用已验完整包的 Excel/PDF workers、PDFium 和 library，退出 0 | `logs/blue-b-business-build.log`；未重做完整包四报告、原 PPT 环境和账号运行验收 |
+
+此配色变更只覆盖统一主框架、首页和 `invoice-uplift`／`annual-planning` 两个 U2 样板；其余场景未批量迁移。完整财务／税务 HTML、PPTX 报告的原版等价状态仍按 `docs/report-parity.md` 分别沿用，未因本次 Qt 样板回归扩大验收结论。U2 画面待用户确认，U3–U7 未启动。
