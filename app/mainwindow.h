@@ -13,6 +13,10 @@ class AnalysisWorkspace;
 class QListWidget;
 class QStackedWidget;
 class QPushButton;
+class QFrame;
+class QLabel;
+class QLineEdit;
+class SmartTaxWorkspace;
 
 class MainWindow : public QMainWindow
 {
@@ -61,14 +65,23 @@ protected:
 
 private slots:
     void ActivateModule(int row);
+    void ShowCoursesPage();
 
 private:
     AnalysisWorkspace* FindWorkspace(const QString& moduleId) const;
     void ShowAccountPage();
+    void SetSidebarCollapsed(bool collapsed);
 
 private:
     QListWidget* m_moduleList;
     QStackedWidget* m_workspaceStack;
+    QFrame* m_sidebar = nullptr;
+    QLabel* m_headerTitle = nullptr;
+    QLineEdit* m_headerSearch = nullptr;
+    SmartTaxWorkspace* m_smartTax = nullptr;
+    QPushButton* m_sidebarToggle = nullptr;
+    QPushButton* m_courseButton = nullptr;
+    QWidget* m_coursePage = nullptr;
     QMap<QString, AnalysisWorkspace*> m_workspaces;
     QMap<QString, QWidget*> m_workspacePages;
     WorkAuthorization* m_authorization;

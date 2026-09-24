@@ -1,6 +1,34 @@
 # 当前版本与下次续做
 
-核对日期：2026-09-23。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
+核对日期：2026-09-24。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
+
+## U2 结果空状态检查点（待用户验收）
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 `e2a81221dda3565638333898d97d6a6671d74700` / `checkpoint/20260924-ui-redesign-u2-brand-blue` 继续；预定标签 `checkpoint/20260924-ui-redesign-u2-result-state`。按用户最新反馈，两处 U2 样板未测算、清空、参数失效和错误时显示白底浅蓝边框提示，实际成功结果才显示带边框的 `#103D6B` 深蓝计算明细；年薪页的空状态与成功态结果位置保持一致。`SmartTaxEngine`、公式、税率、授权、字段语义及导出 HTML 未变。Qt 5.9 release UI 壳和业务源码构建退出 0；完整算税回归 23 Pass、0 Fail、2 Skip，真实 Qt 截图与日志见 [U2 实测记录](ui-redesign/TEST_RESULTS.md)。两个 Skip 为未配置资料目录与 Excel worker 的专项测试；当前 Windows 桌面会话剪贴板不可用，复制断言显式跳过，历史通过记录仍在。此源码候选不是已验完整业务包；该包仍是 `_2`，源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`，manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`。源码回退到 `checkpoint/20260924-ui-redesign-u2-brand-blue`，完整包回退仍按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步请用户在聊天中核对两页空状态与实际计算截图；确认前保持 Draft，不进入 U3。
+
+## U2「稳重品牌蓝」配色检查点（待用户验收）
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 `4e117720caaa0175d8b5670289c4e5d6ded9e789` / `checkpoint/20260924-ui-redesign-u2-original-recording` 继续；用户在 2026-09-24 从三套色板中选择 B「稳重品牌蓝」，并明确原有元素、状态和功能只换颜色、不移除。预定标签 `checkpoint/20260924-ui-redesign-u2-brand-blue`。录屏继续约束首页 24 卡顺序和两个样板的结构／字段；顶栏 `#164B82`、工作区 `#EDF4FB`、选中态 `#DDEBFA`、主按钮 `#1768B3`、结果区 `#103D6B`。卡片原图案保留，Qt 绘制裁掉旧深灰边缘，悬停和键盘焦点改蓝；原结果计算过程只在 Qt 预览换色，`SmartTaxEngine` 及保存的 HTML 原文不变。真实 Qt 截图、构建和回归见 [U2 实测记录](ui-redesign/TEST_RESULTS.md)。Qt 5.9 release UI 壳及业务源码部署构建退出 0，算税回归 23 Pass、0 Fail、2 Skip；本机剪贴板仍不可用，显式跳过本轮复制断言，历史 `replica-full-smart-tax-test.log` 已通过该断言。本候选不是已验完整业务包；该包仍为 `_2`，源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`，manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`。源码回退到 `checkpoint/20260924-ui-redesign-u2-original-recording`，完整包回退仍按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步请用户直接在聊天中核对首页和两样板空白／计算截图；确认前 PR 保持 Draft，不进入 U3。
+
+## U2 原始录屏唯一视觉基准检查点（待用户验收）
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。本次从 `b06eb292d6335d3961ae18e788302f01ef23130e` / `checkpoint/20260923-ui-redesign-u2-visual-replica` 继续；用户在 2026-09-24 确认 4 分 41 秒原录屏为唯一视觉基准。预定标签 `checkpoint/20260924-ui-redesign-u2-original-recording`。Qt 首页采用原程序卡片图，两个样板补正工作区边界与年薪内框／页签；引擎公式、税率、授权和字段语义未改。Qt 5.9 release UI 壳部署构建及业务源码增量编译通过，算税回归 23 Pass、0 Fail、2 Skip；本机剪贴板当前不可用，本轮显式跳过复制断言，前一检查点已通过该断言。原画面与当前 Qt 截图、构建／回归日志见 [U2 记录](ui-redesign/TEST_RESULTS.md)；剩余可见差异见 [缺口](ui-redesign/GAPS.md)。当前已验完整业务包仍是下文 `_2`：源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`、manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`，本候选不是该运行包；回退源码到 `checkpoint/20260923-ui-redesign-u2-visual-replica`，完整包仍按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步请用户直接核对聊天内首页及两张样板的空白／计算截图，确认或指出 U2 可见差异；确认前保持 Draft，不进入 U3。
+
+## U2 录屏视觉纠偏检查点（待用户验收）
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 U2 `1204560e900e756799f50217b5fcb975f29e2fc8` / `checkpoint/20260923-ui-redesign-u2` 出发，按用户最新要求使用原始录屏而非执行包浅色稿作为可见界面参照。本次检查点标签 `checkpoint/20260923-ui-redesign-u2-visual-replica`：Qt 首页为 24 张原序卡片，两个样板显示录屏中的初始字段状态与结果布局；`SmartTaxEngine`、税率、授权及字段含义未改。Qt 5.9 release UI 壳和业务版源码实际编译部署成功；完整算税回归 23 Pass、0 Fail、2 Skip，两个 Skip 为无显式资料/Excel worker 环境的专项测试。真 Qt `MainWindow::grab()` 截图、计算哈希对照和日志见 [U2 纠偏验收](ui-redesign/TEST_RESULTS.md)；本轮没有重新验证四种财税报告、生产账号或完整包。当前已验完整业务运行包仍是下文 `_2`，源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`、manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`，本候选不是该运行包。源码回退到 `checkpoint/20260923-ui-redesign-u2`；完整包回退仍按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步请用户直接在聊天中核对三张主画面及两张计算画面，确认 U2 后再定 U3，不自动迁移其他场景。
+
+## UI 重设计 U2 源码检查点（待提交标签，等待视觉确认）
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。从 U1 `226e040ae9029cfd1c0cce78b99cb3fa44a986b3` / `checkpoint/20260923-ui-redesign-u1` 出发，只完成 `invoice-uplift`、`annual-planning` 两个 Qt 样板。预定标签 `checkpoint/20260923-ui-redesign-u2`；release UI 壳、业务版源码和账号版本地演练配置均实际编译成功，Qt 算税回归 23 Pass、0 Fail、2 Skip。完整 HTML 输出与原引擎哈希对照，真实 Qt 截图在 `docs/ui-redesign/screenshots/`，验收记录在 `docs/ui-redesign/TEST_RESULTS.md`。当前完整业务运行包仍是下文 `_2` / `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3`；本分支业务构建尚未做整包四报告和账号运行验收。U2 源码回退到 U1 标签；整体回退到 `checkpoint/20260923-startup-splash-icon-delivery`。下一步等待用户确认样板视觉方向，不自动进入 U3。
+
+## UI 重设计 U1 检查点
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42) 与 [Draft PR #89](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/89)。本次 U1 从 `ed2d73a4b13bd7c6367058f96fe3125d9341e0a5` / `checkpoint/20260923-ui-redesign-u0` 出发，提交 `226e040ae9029cfd1c0cce78b99cb3fa44a986b3` / `checkpoint/20260923-ui-redesign-u1`，新增 Qt 主框架的七项导航语义和 24 场景分组首页。UI 壳实际 release 部署构建与算税回归已通过；完整业务包继续使用下文 `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3`。回退 U1 使用 U0 标签，整体回退使用 `checkpoint/20260923-startup-splash-icon-delivery`。
+
+## UI 重设计 U0 源码检查点
+
+关联 [Issue #42](https://github.com/jmgim6276-arch/caishui-suiyue/issues/42)。本轮开发工作树分支 `feat/qt-ui-redesign-u0-u2-20260923` 以 `48ea0be9f9c8991a52fe403f181bf005c2e3ffff` / `checkpoint/20260923-startup-splash-icon-delivery` 为起点。U0 提交 `ed2d73a4b13bd7c6367058f96fe3125d9341e0a5`，检查点 `checkpoint/20260923-ui-redesign-u0`：只记录真实 Qt 基线、测试导航定位修正、54 场景清单与原版截图，不改变应用运行源码。运行包继续是下文 `verified:a9c58625d78dbdd47d92f61505bf9f3fe60418d3` 对应的完整业务版 `_2`，清单 SHA256 仍为 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`。整体回退参考 `checkpoint/20260923-startup-splash-icon-delivery`；当前普通 UI 壳构建不是该完整运行包。
 
 ## 固定身份
 

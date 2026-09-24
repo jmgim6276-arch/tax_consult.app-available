@@ -14,7 +14,7 @@
 
 “股权分红转让算税”卡片打开独立 `QGQDlg`，复用 CalculatorDialogSession、CalculatorController 与 StepPlainText。本次转让价格减对应实缴成本传入原溢价所得模型；比例、双方与关联关系仅作复核记录，见[迁移记录](../docs/equity-income-dialog-20260923.md)。
 
-智能算税首页使用与软件一致的白／灰／蓝配色；支持按业务分类浏览、搜索、键盘选卡及返回当前分类。详情使用一行横向场景页签，按业务逐项配置字段分组、表格和结果宽度；返回后重进同一项目保留输入与结果。[逐场景适配记录](../docs/smart-tax-adaptive-ui-20260909.md)保留当时界面验证，当前交付见[版本入口](../docs/current-version.md)。
+智能算税首页沿用原始录屏的四列白色卡片和 24 类真实业务入口，顶栏可搜索场景；用户选定的 B「稳重品牌蓝」仅调整主框架、首页和两处 U2 样板的显示颜色。两处样板仍使用录屏中的单列输入与下方结果框；未测算、清空、失效和错误时显示白底提示，成功后才显示深蓝计算过程，完整导出保留引擎原文。其他 52 个场景仍沿用原有分组、表格和结果布局；返回后重进同一项目保留输入与结果。[逐场景适配记录](../docs/smart-tax-adaptive-ui-20260909.md)保留当时界面验证，当前交付见[版本入口](../docs/current-version.md)。
 
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
 

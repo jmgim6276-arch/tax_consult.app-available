@@ -1,0 +1,46 @@
+powershell.exe : Project MESSAGE: This project is using private headers and will therefore be tied to this specific Qt
+module build version.
+At line:2 char:1
++ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\bui ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Project MESSAGE... build version.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Project MESSAGE: Running this project against other versions of the Qt modules may crash at any arbitrary point.
+Project MESSAGE: This is not a bug, but a result of using Qt internals. You have been warned!
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/ui-shell'
+mingw32-make[1]: Nothing to be done for 'first'.
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/ui-shell'
+C:\Users\10255\.paseo\worktrees\1j4cssp1\melodic-tiger\build\ui-shell\deploy\release\caishui-ui-shell.exe 32 bit, release executable
+Adding Qt5Svg for qsvgicon.dll
+Direct dependencies: Qt5Core Qt5Gui Qt5Widgets
+All dependencies   : Qt5Core Qt5Gui Qt5Widgets
+To be deployed     : Qt5Core Qt5Gui Qt5Svg Qt5Widgets
+Updating Qt5Core.dll.
+Updating Qt5Gui.dll.
+Updating Qt5Svg.dll.
+Updating Qt5Widgets.dll.
+Updating libGLESV2.dll.
+Updating libEGL.dll.
+Updating D3Dcompiler_47.dll.
+Updating opengl32sw.dll.
+Updating libgcc_s_dw2-1.dll.
+Updating libstdc++-6.dll.
+Updating libwinpthread-1.dll.
+Patching Qt5Core.dll...
+Creating directory C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/ui-shell/deploy/release/iconengines.
+Updating qsvgicon.dll.
+Creating directory C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/ui-shell/deploy/release/imageformats.
+Updating qgif.dll.
+Updating qicns.dll.
+Updating qico.dll.
+Updating qjpeg.dll.
+Updating qsvg.dll.
+Updating qtga.dll.
+Updating qtiff.dll.
+Updating qwbmp.dll.
+Updating qwebp.dll.
+Creating directory C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/ui-shell/deploy/release/platforms.
+Updating qwindows.dll.
+PASS: UI shell built at C:\Users\10255\.paseo\worktrees\1j4cssp1\melodic-tiger\build\ui-shell\deploy\release\caishui-ui-shell.exe

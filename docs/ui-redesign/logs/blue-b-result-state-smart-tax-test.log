@@ -1,0 +1,138 @@
+powershell.exe : Project MESSAGE: This project is using private headers and will therefore be tied to this specific Qt
+module build version.
+At line:2 char:28
++ ... PBOARD='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Project MESSAGE... build version.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Project MESSAGE: Running this project against other versions of the Qt modules may crash at any arbitrary point.
+Project MESSAGE: This is not a bug, but a result of using Qt internals. You have been warned!
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/smart-tax-test'
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_TESTLIB_LIB -DQT_CORE_LIB -DQT_TESTCASE_BUILDDIR="\"C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/smart-tax-test\"" -I..\..\tests -I. -I..\..\app -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtTest -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxworkspace.o ..\..\app\smarttaxworkspace.cpp
+g++ -Wl,-s -Wl,-subsystem,console -mthreads -o release\smart-tax-test.exe object_script.smart-tax-test.Release  -LC:\Users\10255\Qt\5.9\mingw53_32\lib C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Widgets.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Gui.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Test.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Core.a
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/smart-tax-test'
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+SKIP   : SmartTaxTest::materialLinksAndLibraryNavigation() Set SYY_LIBRARY_PATH to exercise the migrated original materials.
+..\..\tests\smart-tax-test.cpp(139) : failure location
+QINFO  : SmartTaxTest::sourceOracle() Compared 3564 independently generated original-function cases
+PASS   : SmartTaxTest::sourceOracle()
+QINFO  : SmartTaxTest::dialogOracle() Compared 8745 original dialog cases
+PASS   : SmartTaxTest::dialogOracle()
+QINFO  : SmartTaxTest::restoredDialogOracle() Compared 1307 complete original dialog outputs
+PASS   : SmartTaxTest::restoredDialogOracle()
+QINFO  : SmartTaxTest::restoredWorkerOracle() Compared 414 original optimizer/dialog outputs
+PASS   : SmartTaxTest::restoredWorkerOracle()
+QINFO  : SmartTaxTest::restoredTableOracle() Compared 924 original industry/table outputs
+PASS   : SmartTaxTest::restoredTableOracle()
+QINFO  : SmartTaxTest::restoredPayrollOracle() Compared 88 complete original payroll/table cases
+PASS   : SmartTaxTest::restoredPayrollOracle()
+PASS   : SmartTaxTest::tabularImportExport()
+PASS   : SmartTaxTest::monthlyPayrollWorkflow()
+QWARN  : SmartTaxTest::parameterLookupUi() Clipboard assertion skipped: Windows clipboard is unavailable in this desktop session.
+PASS   : SmartTaxTest::parameterLookupUi()
+SKIP   : SmartTaxTest::excelRecordImport() Set SYY_EXCEL_PARSER_PATH to exercise the installed Excel worker.
+..\..\tests\smart-tax-test.cpp(488) : failure location
+QINFO  : SmartTaxTest::scenarioContracts() Exercised 54 scenario contracts, amount units and invalid inputs
+PASS   : SmartTaxTest::scenarioContracts()
+PASS   : SmartTaxTest::retirementDateRegression()
+PASS   : SmartTaxTest::calculationExamples()
+PASS   : SmartTaxTest::boundaryAndValidation()
+PASS   : SmartTaxTest::presentationContracts()
+PASS   : SmartTaxTest::catalogNavigationAndCapture()
+PASS   : SmartTaxTest::shellNavigationAndHomeFeatures()
+QWARN  : SmartTaxTest::samplePagesAndCapture() Clipboard assertion skipped: Windows clipboard is unavailable in this desktop session.
+QWARN  : SmartTaxTest::samplePagesAndCapture() Clipboard assertion skipped: Windows clipboard is unavailable in this desktop session.
+PASS   : SmartTaxTest::samplePagesAndCapture()
+PASS   : SmartTaxTest::uiLifecycleAndCapture()
+QINFO  : SmartTaxTest::reportSourceOracle() Compared 269 independently generated equity/closure report templates and chart programs
+PASS   : SmartTaxTest::reportSourceOracle()
+PASS   : SmartTaxTest::reportValidation()
+PASS   : SmartTaxTest::historicalIntegerTruncation()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 23 passed, 0 failed, 2 skipped, 0 blacklisted, 75018ms
+********* Finished testing of SmartTaxTest *********
