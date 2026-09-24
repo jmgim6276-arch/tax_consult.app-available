@@ -98,3 +98,18 @@
 | release 编译 | `scripts/build-ui-shell.ps1 -Configuration release` 与加 `-EnableBusinessEngine`、已验 Excel/PDF workers、PDFium、library 的源码构建均退出 0 | `logs/u4-final-shell-build.log`、`logs/u4-final-business-build.log`；不是带原 PPT 环境、授权及完整资料的已验新安装包 |
 
 取消文件对话框、无权限启动、取消导出、默认程序打开报告、任务中关闭页面、目标 DPI、财务 PDF 正例及四报告同输入内容 oracle 本轮未执行。完整能力与缺口逐项见 `U4_LEDGER.md`；无源的三个票据页签保持不可用，U3 逐页视觉仍待继续。
+
+## 2026-09-24 U5 资料、账号与原版说明
+
+关联 [Issue #46](https://github.com/jmgim6276-arch/caishui-suiyue/issues/46)。当前工作树基于 U4 `9fd99b27f3deb912afa25f445f1735be90e4780c`；原始 `_2` 完整包 manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f` 实际重核与记录一致，包内 `sourceCommit=a9c58625d78dbdd47d92f61505bf9f3fe60418d3`。本轮开发工具链为 Qt 5.9.0 / MinGW 5.3 i686；截图来自 Qt `grab()`，不是网页拼接。
+
+| 核对 | 实际命令/结果 | 证据与限制 |
+| --- | --- | --- |
+| 资料目录、原文与权限 | 已验 `_2` 包 `program/library` 作为 `SYY_LIBRARY_PATH`；`tests/library-test.pro` 经 qmake、mingw32-make release 构建，`library-test.exe` 退出 0：16 Pass、0 Fail、0 Skip | `logs/u5-library-build.log`、`logs/u5-library-test.log`；149 篇文章、1506 合同索引及文件哈希、分类与标题搜索、HTML 正文、PDF 默认程序 URL 路由、字节复制、缺文件/无权限状态。正文全文检索不存在，不记通过 |
+| 算税与说明入口 | `_2` 资料与 Excel worker、`SYY_NO_CLIPBOARD=1`；`tests/run-smart-tax-test.ps1 -QtRoot C:\Users\10255\Qt\5.9\mingw53_32 -MingwRoot C:\Users\10255\Qt\Tools\mingw530_32`，退出 0：27 Pass、0 Fail、0 Skip | `logs/u5-verified-smart-tax-test.log`；54 场景、原报告 oracle、说明正文、搜索/关闭和五入口可达。剪贴板在当前桌面会话不可用，断言显式跳过并记 QWARN；已有早期通过记录。独立大尺寸测试窗口有系统几何 QWARN，不是主窗口截图 |
+| UI 壳 release | `scripts/build-ui-shell.ps1 -Configuration release`，Qt/MinGW 路径同上，退出 0 | `logs/u5-verified-shell-build.log`；普通开发壳，不是完整业务包 |
+| 业务版源码 release | 同脚本加 `-EnableBusinessEngine`，`-ExcelParserPath`、`-PdfParserPath`、`-PdfiumDllPath`、`-LibraryPath` 指向上述 `_2` 包，退出 0 | `logs/u5-verified-business-build.log`；源构建不含新完整包的原 PPT 环境/生产账号/四报告包级复验 |
+| 账号版本地演练编译 | `scripts/build-account-client.ps1 -ApiOrigin http://127.0.0.1 -LocalRehearsal -QtRoot ... -MingwRoot ...`，退出 0 | `logs/u5-verified-account-build.log`；只证明既有账号组件可条件编译，不代表生产服务连接或授权验收 |
+| 原生 Qt 画面 | `MainWindow::grab()` 合同主窗、课程空态、普通壳“我的”；`LibraryWorkspace::grab()` 选中合同；`SourceInfoDialog::grab()` 原文说明 | `screenshots/u5-library-main-1360.png`、`u5-contract-selected-1120.png`、`u5-course-empty-1360.png`、`u5-account-shell-1360.png`、`u5-source-info-cost-760.png`。组件图按组件标注；实际分辨率 1360×860、1112×860/872×720 与 760×600，系统 DPI 比例未测，不冒充 100/125/150% 验收 |
+
+未执行：全库逐份默认程序实际打开、真实保存对话框取消及目标不可写桌面路径、生产账号连接/授权、正文全文搜索、课程播放、三份缺失动画以及 10 个无内容弹窗。具体来源、源码 SHA256 和状态见 `U5_LEDGER.md`。U3 视觉和 U4 缺接口仍是现有缺口，当前源码构建不是新完整业务交付包。

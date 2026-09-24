@@ -1,6 +1,7 @@
 #include "smarttaxworkspace.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
+#include "dialogs/sourceinfodialog.h"
 #include "dialogs/closurebalanceimportdialog.h"
 #include "dialogs/contracttemplatedialog.h"
 #include <QToolButton>
@@ -588,6 +589,29 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     actions->addWidget(m_actionGap); actions->addWidget(m_clearResult); actions->addWidget(reset); actions->addStretch(); inputLayout->addLayout(actions);
     m_actionLead->hide();m_actionGap->hide();
     m_sourceHelp=new QPushButton(QStringLiteral("操作与计税帮助"),inputPanel);m_sourceHelp->setObjectName("smartTaxSourceHelp");inputLayout->addWidget(m_sourceHelp,0,Qt::AlignLeft);
+    m_sourceInfoRow = new QWidget(inputPanel); m_sourceInfoRow->setObjectName("smartTaxSourceInfoRow");
+    auto sourceInfoLayout = new QHBoxLayout(m_sourceInfoRow);
+    sourceInfoLayout->setContentsMargins(0,0,0,0); sourceInfoLayout->setSpacing(8);
+    const QMap<QString,QString> infoTitles = {
+        {"qgthcbdlg", QStringLiteral("个体户成本说明")},
+        {"qgzvslwbcdlg", QStringLiteral("工资与劳务差异")},
+        {"qgzzcdlg", QStringLiteral("工资组成")},
+        {"djzlcdlg", QStringLiteral("减资流程")},
+        {"qgqfhzrjsdlg", QStringLiteral("混合持股分红汇总")}
+    };
+    for (auto it=infoTitles.constBegin();it!=infoTitles.constEnd();++it) {
+        auto button=new QPushButton(it.value(),m_sourceInfoRow);
+        button->setObjectName("sourceInfo_"+it.key());
+        button->setAccessibleName(QStringLiteral("查看原版历史说明：")+it.value());
+        button->setVisible(false); sourceInfoLayout->addWidget(button);
+        m_sourceInfoButtons.insert(it.key(),button);
+        const QString id=it.key();
+        connect(button,&QPushButton::clicked,this,[this,id](){
+            if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+            SourceInfoDialog dialog(id,this);dialog.exec();
+        });
+    }
+    sourceInfoLayout->addStretch(); inputLayout->addWidget(m_sourceInfoRow);
     auto parameters=new QPushButton(QStringLiteral("查询扣除标准与地区参数"),inputPanel);parameters->setObjectName("smartTaxParameters");inputLayout->addWidget(parameters,0,Qt::AlignLeft);
     connect(parameters,&QPushButton::clicked,this,[this](){
         if(m_authorization && !m_authorization->Allows("smart-tax"))return;
@@ -1130,6 +1154,17 @@ void SmartTaxWorkspace::ChangeScenario()
     UpdateMaterialLinks();
     m_description->setText(Presentation(scenario.id).value("description").toString(scenario.description));
     m_sourceHelp->setVisible(true);
+    for(auto it=m_sourceInfoButtons.constBegin();it!=m_sourceInfoButtons.constEnd();++it)it.value()->setVisible(false);
+    if(scenario.id.startsWith("individual-") || scenario.id=="business-income")m_sourceInfoButtons.value("qgthcbdlg")->setVisible(true);
+    if(scenario.id=="salary" || scenario.id=="labor" || scenario.id=="labor-settlement"){
+        m_sourceInfoButtons.value("qgzvslwbcdlg")->setVisible(true);
+        m_sourceInfoButtons.value("qgzzcdlg")->setVisible(true);
+    }
+    if(scenario.id=="capital-reduction")m_sourceInfoButtons.value("djzlcdlg")->setVisible(true);
+    if(scenario.id=="equity-structure")m_sourceInfoButtons.value("qgqfhzrjsdlg")->setVisible(true);
+    m_sourceInfoRow->setVisible(scenario.id.startsWith("individual-") || scenario.id=="business-income" ||
+        scenario.id=="salary" || scenario.id=="labor" || scenario.id=="labor-settlement" ||
+        scenario.id=="capital-reduction" || scenario.id=="equity-structure");
     m_basis->setText(QStringLiteral("计税口径\n")+scenario.basis);
     const bool sample=IsSampleScenario(scenario.id);
     const bool annualSample=scenario.id=="annual-planning";
@@ -1191,6 +1226,7 @@ void SmartTaxWorkspace::ChangeScenario()
     m_basis->setVisible(!sample);
     m_materialLinks->setVisible(!sample && !m_materialLinks->isHidden());
     m_sourceHelp->setVisible(!sample);
+    if(sample)m_sourceInfoRow->hide();
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->setVisible(!sample);
     m_copy->setVisible(!sample);m_export->setVisible(!sample);

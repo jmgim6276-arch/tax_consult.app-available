@@ -13,6 +13,7 @@
 #include "smarttaxtabulario.h"
 #include "libraryworkspace.h"
 #include "librarycatalog.h"
+#include "dialogs/sourceinfodialog.h"
 #include "dialogs/taxparameterdialog.h"
 #include <QTimer>
 #include <QClipboard>
@@ -134,7 +135,40 @@ private slots:
     void reportSourceOracle();
     void reportValidation();
     void historicalIntegerTruncation();
+    void sourceInfoDialog();
 };
+
+void SmartTaxTest::sourceInfoDialog()
+{
+    const QString cost = SourceInfoDialog::Html("qgthcbdlg");
+    QVERIFY(cost.contains(QStringLiteral("原版历史说明")));
+    QVERIFY(cost.contains(QStringLiteral("原版提示 1")));
+    QVERIFY(cost.contains(QStringLiteral("从事生产加工或贸易的个体户")));
+    const QString dividend = SourceInfoDialog::Html("qgqfhzrjsdlg");
+    QVERIFY(dividend.contains(QStringLiteral("原版提示 1")));
+    for (const QString& id : {"qgzvslwbcdlg", "qgzzcdlg", "djzlcdlg"}) {
+        const QString html = SourceInfoDialog::Html(id);
+        QVERIFY(html.contains(QStringLiteral("没有可提取的文字正文")));
+        QVERIFY(html.contains(QStringLiteral("动画资源未随当前工程提供")));
+    }
+    SourceInfoDialog dialog("qgthcbdlg"); dialog.show(); QTest::qWait(80);
+    auto search = dialog.findChild<QLineEdit*>("sourceInfoSearch"); QVERIFY(search);
+    auto body = dialog.findChild<QTextBrowser*>("sourceInfoText"); QVERIFY(body);
+    QDir().mkpath("capture"); QVERIFY(dialog.grab().save("capture/source-info-cost-760.png"));
+    search->setText(QStringLiteral("原材料")); QTest::keyClick(search, Qt::Key_Return);
+    QVERIFY(body->textCursor().hasSelection());
+    QTest::keyClick(&dialog, Qt::Key_Escape); QVERIFY(!dialog.isVisible());
+    SmartTaxWorkspace workspace; workspace.show();
+    QVERIFY(workspace.OpenScenario("individual-fixed"));
+    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgthcbdlg")->isHidden());
+    QVERIFY(workspace.OpenScenario("salary"));
+    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzvslwbcdlg")->isHidden());
+    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzzcdlg")->isHidden());
+    QVERIFY(workspace.OpenScenario("capital-reduction"));
+    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_djzlcdlg")->isHidden());
+    QVERIFY(workspace.OpenScenario("equity-structure"));
+    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgqfhzrjsdlg")->isHidden());
+}
 
 void SmartTaxTest::materialLinksAndLibraryNavigation()
 {
@@ -694,7 +728,9 @@ void SmartTaxTest::shellNavigationAndHomeFeatures()
     }
     QVERIFY(course && account);
     course->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("courseUnavailablePage"));
+    QVERIFY(window.grab().save("capture/u5-course-empty-1360.png"));
     account->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("accountUnavailablePage"));
+    QVERIFY(window.grab().save("capture/u5-account-shell-1360.png"));
     QTest::mouseClick(menu->viewport(),Qt::LeftButton,Qt::NoModifier,
         menu->visualItemRect(menu->item(ModuleRow(menu,"smart-tax"))).center());
     auto workspace=window.findChild<SmartTaxWorkspace*>(); QVERIFY(workspace);

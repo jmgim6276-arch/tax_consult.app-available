@@ -1,11 +1,14 @@
 #include "qgqdlg.h"
 #include "ui_qgqdlg.h"
 #include "calculatordialogsession.h"
+#include "sourceinfodialog.h"
 #include <QDoubleValidator>
 #include <QFontDatabase>
 #include <QFormLayout>
+#include <QHBoxLayout>
 #include <QHideEvent>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QRegularExpression>
 #include <QScrollArea>
 #include <QSignalBlocker>
@@ -42,6 +45,13 @@ QGQDlg::QGQDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGQDlg)
         "QPushButton[primary=\"true\"]:hover {background:#195FC9;}"
         "QPushButton:disabled {color:#596572;background:#E1E5EA;border-color:#D6DCE3;}"));
     m_session = new CalculatorDialogSession(ui->tabs, {"equity-income", "dividend"}, this);
+    auto dividendInfo = new QPushButton(QStringLiteral("混合持股分红汇总 · 原版说明"), this);
+    dividendInfo->setObjectName("sourceInfo_qgqfhzrjsdlg");
+    dividendInfo->setAccessibleName(QStringLiteral("查看原版混合持股分红汇总历史说明"));
+    ui->footer->insertWidget(1, dividendInfo);
+    connect(dividendInfo, &QPushButton::clicked, this, [this] {
+        SourceInfoDialog dialog("qgqfhzrjsdlg", this); dialog.exec();
+    });
     m_mode = findChild<QComboBox*>("calculatorInput_equity-income_mode");
     m_gross = findChild<QLineEdit*>("calculatorInput_equity-income_gross");
     for (auto scroll : ui->tabs->findChildren<QScrollArea*>()) scroll->widget()->setObjectName("equityInputForm");

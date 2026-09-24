@@ -144,6 +144,8 @@ private:
     SmartTaxRecordImportThread* m_importWorker = nullptr;
     QPushButton* m_recordImport = nullptr;
     QPushButton* m_sourceHelp = nullptr;
+    QWidget* m_sourceInfoRow = nullptr;
+    QMap<QString,QPushButton*> m_sourceInfoButtons;
     quint64 m_revision, m_runningRevision;
     QString m_runningScenarioId;
     SmartTaxRequest::Unit m_currentUnit;

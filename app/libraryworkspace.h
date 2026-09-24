@@ -21,7 +21,7 @@ public:
     explicit LibraryWorkspace(const QString& collection, QWidget* parent = 0, bool deferListing = false);
     void ShowCategory(const QString& category);
     int VisibleEntryCount() const;
-    void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
+    void SetAuthorization(WorkAuthorization* authorization);
 
 protected:
     void showEvent(QShowEvent* event) override;

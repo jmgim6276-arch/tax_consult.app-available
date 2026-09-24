@@ -2,6 +2,12 @@
 
 核对日期：2026-09-24。关联 [Issue #10](https://github.com/jmgim6276-arch/caishui-suiyue/issues/10)。按[检查点流程](agents/issue-tracker.md#commit-checkpoints-and-next-session-hints)核对远端与实物；全部版本限内部开发。
 
+## U5 资料与原版说明检查点（源码候选，缺资源明确）
+
+关联 [Issue #46](https://github.com/jmgim6276-arch/caishui-suiyue/issues/46)，依赖 [U4 Draft PR #91](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/91)。起点 `9fd99b27f3deb912afa25f445f1735be90e4780c` / `checkpoint/20260924-ui-redesign-u4-financial-invoice-shell`，预定标签 `checkpoint/20260924-ui-redesign-u5-resource-help`。文库和合同沿用既有 `LibraryCatalog`，界面明确“标题与分类”搜索、系统默认程序预览、真实文件副本与无权限/缺文件状态；没有正文全文索引不宣称全文搜索。课程缺素材与播放器均明示；普通壳“我的”明示缺账号服务，专用账号版继续使用原 `AccountWidget` 与授权，不产生假账号信息。五个原版说明入口按实际源码接入：两处有 16/11 条原文，三处只有缺失动画引用，窗口给出缺资源状态；十个其他弹窗只登记。原文/哈希、入口和未实现能力见 [U5 台账](ui-redesign/U5_LEDGER.md)。计算、税率、授权逻辑、字段语义和报告正文未改。
+
+Qt 5.9 release UI 壳、业务源码及账号本地演练版编译退出 0；已验 `_2` 资料目录下资料测试 16 Pass、0 Fail、0 Skip，算税/Qt 27 Pass、0 Fail、0 Skip，原版说明搜索/关闭与 54 场景保持回归。实际命令、日志及原生 Qt 截图见 [实测记录](ui-redesign/TEST_RESULTS.md)。本分支仍不是已验完整业务包；当前完整包继续是 `C:\Users\10255\Documents\财税分析工具验收\启动画面与窗口图标_20260923_完整业务版_2`，入口 `START.cmd`，包内源码 `a9c58625d78dbdd47d92f61505bf9f3fe60418d3`，manifest SHA256 `90ec1c02ec780aee5a89c987ebc8a2fa5ac3c462825af68b81629027f3f11e3f`，149 篇文库、1506 项合同、Excel/PDF workers/PDFium 与原 PPT 环境不变。源码回退到 `checkpoint/20260924-ui-redesign-u4-financial-invoice-shell`；完整包回退按 `checkpoint/20260923-startup-splash-icon-delivery`。下一步另建 U6 Issue，按执行包 ACCEPTANCE 逐项记录真实 Pass/Fail/Blocked/NotApplicable/NotRun；U3 逐页视觉、U4 缺接口和 U5 缺资源仍保持 Draft，U7 等 U0–U6 可用验收后再定。
+
 ## U4 财税体检与票据能力检查点（源码候选，缺接口明确）
 
 关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45)，依赖 [U3 Draft PR #90](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/90)。起点 `2611918a47bb21cfce348f8e49e74e072ca12c3b` / `checkpoint/20260924-ui-redesign-u3-layout-drafts`，预定标签 `checkpoint/20260924-ui-redesign-u4-financial-invoice-shell`。财税体检按导入—核对—分析—报告显示四阶段，现有参数、异步请求及报告选择不变；票据处理在 B 蓝白 Qt 页面保留四个录屏页签，只有真实进销项 Excel 分析可操作，其余三个页签说明当前缺失的 PDF/OFD 批量处理、电票开具和工资条接口。进销项文件表只显示所选文件真值；无实际 HTML 输出时保持错误状态和可重试操作。解析器、业务规则、税率、评分、授权与报告正文未改。具体能力见 [U4 台账](ui-redesign/U4_LEDGER.md)。
