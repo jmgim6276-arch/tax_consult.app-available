@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 多人收入五行与汇总（源码候选，待逐页确认）
+
+2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `0e58557eff5bf0cb7abf25ec0e61a9bf74cad61c` / `checkpoint/20260924-qt-multi-source-single-panel` 继续，本提交预定标签 `checkpoint/20260924-qt-people-visible-five-rows`。按录屏在多人收入表中显示 1–5 行和底部汇总：前两行仍是现有实际参与计算的人，后续空行仅作可双击新增的输入位置，不进入请求；原引擎计算的每人输出与合计逐步显示在浅蓝只读列。Qt 表格与录屏均在约 y=485–715 区间，首屏无滚动。29 项算税/Qt 回归与 UI 壳、`business_engine` release 构建通过；原生空态/实算图和日志见 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。引擎公式、税率、授权、字段语义和保存 HTML 未改。
+
+已验完整运行包仍是 U6 `_2`，入口 `C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，包内源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`；本轮只是源码构建，不是新完整包。源码回退到 `checkpoint/20260924-qt-multi-source-single-panel`，运行回退用 U6 整目录。下一步核对个人卖房按钮/结果位置与其余录屏专属场景文字、链接和交互；PR 保持 Draft，不合并/部署/客户分发。
+
 ## U7 多地收入单页输入与结果（源码候选，待逐页确认）
 
 2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `0b41d050aee049fb380f8b01b37de2a1e3bdf10f` / `checkpoint/20260924-qt-recording-input-output-parity` 继续；本提交预定标签 `checkpoint/20260924-qt-multi-source-single-panel`。按原录屏把“多地领收入”的白框输入、测算/清空按钮、蓝框结果连续放在同一面板：按钮横坐标为 `(467,830)`，录屏约 `(467,831)`；结果上沿 `484`，录屏约 `476`。自定义最低工资分支显示附加字段时，自动压缩结果框以维持 1248×828 无滚动；计算结果来自原引擎并渐显，完整报告从独立本地 HTML 打开。修复连续场景切换时移动布局导致的崩溃。29 项算税/Qt 回归通过，54 场景的可见滚动最大值为 0；Qt UI 壳与 `business_engine` release 构建通过。实图、日志及仍存在的录屏差异见 [U7 本轮证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。公式、税率、授权、字段语义、保存的 HTML 未改。

@@ -1,5 +1,18 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-09-24 续做：多人收入五行与汇总
+
+从 `0e58557eff5bf0cb7abf25ec0e61a9bf74cad61c` / `checkpoint/20260924-qt-multi-source-single-panel` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-people-visible-five-rows`。原录屏 `full-024.png` 的表格是五个人员位置加一条汇总，白线输入与蓝线结果并列。当前 Qt 表格固定显示序号 1–5 和汇总，蓝色列只读；实际参与计算的默认仍是两位人员，后三行为空白视觉位置，双击才新增为真实人员。右键可编辑名称或删除一人，最少保留两人；“当前人数”随实际人员变化。空白行和汇总不会传入 `SmartTaxEngine`。结果汇总直接取原引擎 HTML 表格最后一行，和人员结果逐步显现；输入更改后旧结果清空。
+
+| 核验 | 本轮结果 | 证据 |
+| --- | --- | --- |
+| 原生空态 | 表头约 y=485，五行加汇总至约 y=715；录屏表头约 y=482、汇总下沿约 y=717。默认仅两位真实人员，额外行是视觉占位 | [Qt 空态](screenshots/u7-47-people-five-rows-empty-1248.png) |
+| 原生实算 | 两位人员的六列输出来自原引擎、只读且渐显；汇总由原引擎合计行提供，不在 Qt 中另算税额 | [Qt 实算](screenshots/u7-47-people-five-rows-result-1248.png)、[重点页日志](logs/u7-47-focused.log) |
+| 功能与回归 | 双击空白位置新增实际人员，清空恢复默认两人；54 场景真实计算与可见区零横纵滚动，29 Pass、0 Fail、0 Skip | [全量回归](logs/u7-47-smart-tax-final.log) |
+| 构建 | Qt 5.9 / MinGW 5.3 i686 UI 壳和 `business_engine` release 编译部署成功；业务构建显式沿用 U6 已验 worker/PDFium | [UI 壳](logs/u7-47-ui-shell-final.log)、[业务源码](logs/u7-47-business-final.log) |
+
+录屏空态为“当前人数 1 人”，当前引擎要求 2–5 位实际人员，因此 Qt 空态显示“当前人数 2 人”。原视频的单人信息自动同步勾选与提示文案等仍未完全复刻；详见 [GAPS](GAPS.md)，不能把本轮视为全部页面验收通过。
+
 ## 2026-09-24 续做：多地收入白框输入、蓝框结果同屏
 
 从 `0b41d050aee049fb380f8b01b37de2a1e3bdf10f` / `checkpoint/20260924-qt-recording-input-output-parity` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-multi-source-single-panel`。原视频 `full-016.png` 为 1248×828：白线框是输入，蓝线框是结果，完整报告另开。Qt 页面把原有 7 项可见输入及条件显示的工资下限保留在同一白面板，测算和清空置于输入后、蓝线结果前；空态白底蓝边，计算后深蓝底高对比文字逐步显现。移动按钮布局一度造成连续切换崩溃，已改为可移动控件并通过同一路径复测。

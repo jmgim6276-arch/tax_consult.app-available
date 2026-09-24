@@ -69,6 +69,7 @@
 #include <QInputMethodEvent>
 #include <QTimer>
 #include <cmath>
+#include <functional>
 
 class SmartTaxCalculationThread : public QThread
 {
@@ -278,6 +279,65 @@ protected:
     }
 private:
     bool m_composing;
+};
+
+class PeopleRecordTable : public QTableWidget
+{
+public:
+    explicit PeopleRecordTable(QWidget* parent):QTableWidget(0,11,parent) {}
+    void SetSummary(const QStringList& summary) {m_summary=summary;viewport()->update();}
+    void SetAddPerson(std::function<void()> addPerson) {m_addPerson=addPerson;}
+protected:
+    void paintEvent(QPaintEvent* event) override
+    {
+        QTableWidget::paintEvent(event);
+        QPainter painter(viewport());
+        const int height=verticalHeader()->defaultSectionSize();
+        const int first=rowCount()?visualRect(model()->index(rowCount()-1,10)).bottom()+1:0;
+        for(int row=rowCount();row<=5;++row) {
+            const int top=first+(row-rowCount())*height;
+            if(top>=viewport()->height())break;
+            for(int visual=0;visual<horizontalHeader()->count();++visual) {
+                const int column=horizontalHeader()->logicalIndex(visual);
+                if(horizontalHeader()->isSectionHidden(column))continue;
+                const QRect cell(horizontalHeader()->sectionViewportPosition(column),top,
+                    horizontalHeader()->sectionSize(column),height);
+                painter.fillRect(cell,row==5?QColor("#DDEBFA"):
+                    column>=4 && column<=9?QColor("#EDF5FE"):QColor("#FFFFFF"));
+                painter.setPen(QColor("#C8DCF2"));
+                painter.drawRect(cell.adjusted(0,0,-1,-1));
+                QString value;
+                if(column==10)value=row==5?QStringLiteral("汇总"):QString::number(row+1);
+                else if(row==5) {
+                    if(m_summary.size()==10)value=m_summary.value(column<3?column+1:column);
+                    else if(column<3) {
+                        double total=0;
+                        for(int source=0;source<rowCount();++source)
+                            if(QTableWidgetItem* item=this->item(source,column))total+=item->text().toDouble();
+                        value=QString::number(total,'f',2);
+                    }
+                }
+                if(!value.isEmpty()) {
+                    QFont display=font();display.setBold(row==5);painter.setFont(display);
+                    painter.setPen(QColor("#164B82"));
+                    painter.drawText(cell.adjusted(3,0,-3,0),Qt::AlignCenter,
+                        QFontMetrics(display).elidedText(value,Qt::ElideRight,cell.width()-6));
+                }
+            }
+        }
+    }
+    void mouseDoubleClickEvent(QMouseEvent* event) override
+    {
+        if(!indexAt(event->pos()).isValid() && event->pos().y()<5*verticalHeader()->defaultSectionSize() && m_addPerson) {
+            m_addPerson();
+            if(rowCount()>0) {setCurrentCell(rowCount()-1,0);editItem(item(rowCount()-1,0));}
+            return;
+        }
+        QTableWidget::mouseDoubleClickEvent(event);
+    }
+private:
+    QStringList m_summary;
+    std::function<void()> m_addPerson;
 };
 
 class ResultBrowser : public QTextBrowser
@@ -1757,7 +1817,9 @@ void SmartTaxWorkspace::ChangeScenario()
             recordTitle->setStyleSheet(QStringLiteral("color:#164B82;font-size:16px;font-weight:600;padding-top:0;"));
             peopleHeading->addWidget(recordTitle);
         } else layout->addWidget(recordTitle);
-        m_records=new QTableWidget(0,peopleRecords?11:scenario.recordColumns.size()+1,panel);m_records->setObjectName("smartTaxRecords");
+        m_records=peopleRecords?static_cast<QTableWidget*>(new PeopleRecordTable(panel)):
+            new QTableWidget(0,scenario.recordColumns.size()+1,panel);
+        m_records->setObjectName("smartTaxRecords");
         m_records->setFixedHeight(scenario.id=="people-planning"?235:120);
         m_records->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
         m_records->horizontalHeader()->setMinimumSectionSize(40);
@@ -1765,6 +1827,8 @@ void SmartTaxWorkspace::ChangeScenario()
         m_records->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         QStringList headers;
         if(peopleRecords) {
+            m_records->verticalHeader()->setDefaultSectionSize(35);
+            static_cast<PeopleRecordTable*>(m_records)->SetAddPerson([this](){AddRecord();});
             headers=QStringList{QStringLiteral("月社保"),QStringLiteral("月公积金"),QStringLiteral("月附加扣除"),
                 QStringLiteral("人员名称"),QStringLiteral("发月工资"),QStringLiteral("发年终奖"),
                 QStringLiteral("缴个税金额"),QStringLiteral("税负率"),QStringLiteral("税后到手"),
@@ -1778,12 +1842,15 @@ void SmartTaxWorkspace::ChangeScenario()
                 const int row=m_records->rowAt(point.y());
                 QMenu menu(m_records);
                 QAction* rename=menu.addAction(QStringLiteral("编辑人员名称"));rename->setEnabled(row>=0);
+                QAction* removeOne=menu.addAction(QStringLiteral("删除此人"));
+                removeOne->setEnabled(row>=0 && m_records->rowCount()>2);
                 menu.addSeparator();
                 QAction* templateAction=menu.addAction(QStringLiteral("下载表格模板"));
                 QAction* importAction=menu.addAction(QStringLiteral("导入 Excel / CSV"));
                 QAction* chosen=menu.exec(m_records->viewport()->mapToGlobal(point));
                 if(chosen==templateAction) {if(QPushButton* button=findChild<QPushButton*>("smartTaxTemplate"))button->click();return;}
                 if(chosen==importAction) {if(m_recordImport)m_recordImport->click();return;}
+                if(chosen==removeOne) {m_records->removeRow(row);RefreshRecordPage();Invalidate();return;}
                 if(chosen!=rename)return;
                 bool accepted=false;
                 const QString value=QInputDialog::getText(this,QStringLiteral("人员名称"),
@@ -1805,7 +1872,18 @@ void SmartTaxWorkspace::ChangeScenario()
             add->setFixedWidth(85);remove->setFixedWidth(95);
             actions->addWidget(add);actions->addSpacing(34);actions->addWidget(remove);actions->addStretch();
             layout->insertLayout(0,actions);
-            layout->insertSpacing(1,15);
+            QWidget* guidance=new QWidget(panel);guidance->setFixedHeight(15);
+            QHBoxLayout* guidanceRow=new QHBoxLayout(guidance);
+            guidanceRow->setContentsMargins(0,0,0,0);guidanceRow->setSpacing(0);
+            QLabel* hint=Label(QStringLiteral("双击空白行可新增人员；右键可编辑名称或删除人员（至少保留 2 人）"),
+                "smartTaxPeopleHint",guidance);
+            hint->setStyleSheet(QStringLiteral("color:#1768B3;font-size:12px;"));
+            guidanceRow->addWidget(hint);
+            QLabel* count=Label(QString(),"smartTaxPeopleCount",guidance);
+            count->setStyleSheet(QStringLiteral("color:#164B82;font-size:12px;font-weight:600;"));
+            count->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
+            guidanceRow->addWidget(count,1);
+            layout->insertWidget(1,guidance);
         } else {actions->addWidget(add);actions->addWidget(remove);actions->addWidget(tableHelp);}
         QHBoxLayout* secondary=peopleRecords?new QHBoxLayout:actions;
         m_recordPrevious=new QPushButton(QStringLiteral("上一页"),panel);
@@ -2565,6 +2643,8 @@ void SmartTaxWorkspace::RefreshRecordPage()
         const QSignalBlocker blocker(m_records);
         for(int row=0;row<m_records->rowCount();++row)
             if(QTableWidgetItem* number=m_records->item(row,10))number->setText(QString::number(row+1));
+        if(QLabel* count=m_records->parentWidget()->findChild<QLabel*>("smartTaxPeopleCount"))
+            count->setText(QStringLiteral("当前人数：%1 人").arg(m_records->rowCount()));
     }
     const int pageSize=CurrentScenario().id=="people-planning"?5:2;
     const int pages=qMax(1,(m_records->rowCount()+pageSize-1)/pageSize);
@@ -2750,6 +2830,7 @@ void SmartTaxWorkspace::InvalidateResult()
     const bool hadResult=!m_resultHtml.isEmpty();
     if(CurrentScenario().id=="people-planning" && m_records) {
         const QSignalBlocker blocker(m_records);
+        static_cast<PeopleRecordTable*>(m_records)->SetSummary(QStringList());
         for(int row=0;row<m_records->rowCount();++row)
             for(int col=4;col<10;++col) if(QTableWidgetItem* item=m_records->item(row,col))item->setText(QString());
     }
@@ -2905,12 +2986,23 @@ void SmartTaxWorkspace::CalculationFinished()
             QRegularExpression::DotMatchesEverythingOption|QRegularExpression::CaseInsensitiveOption);
         int row=0;
         auto rows=rowPattern.globalMatch(tableMatch.captured(1));
-        while(rows.hasNext() && row<m_records->rowCount()) {
+        while(rows.hasNext()) {
             const auto record=rows.next();
             QStringList cells;
             auto values=cellPattern.globalMatch(record.captured(1));
             while(values.hasNext())cells<<QTextDocumentFragment::fromHtml(values.next().captured(1)).toPlainText();
             if(cells.size()!=10)continue; // Skip the header and preserve an empty output on format mismatch.
+            if(cells.first()==QStringLiteral("合计")) {
+                const quint64 revision=m_revision;
+                const auto revealSummary=[this,cells,revision](){
+                    if(revision==m_revision && CurrentScenario().id=="people-planning" && m_records)
+                        static_cast<PeopleRecordTable*>(m_records)->SetSummary(cells);
+                };
+                if(qgetenv("SYY_REDUCE_MOTION")=="1")revealSummary();
+                else QTimer::singleShot(360,this,revealSummary);
+                continue;
+            }
+            if(row>=m_records->rowCount())continue;
             for(int col=4;col<10;++col) {
                 const QString value=cells[col];
                 const quint64 revision=m_revision;

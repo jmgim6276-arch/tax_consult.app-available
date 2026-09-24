@@ -219,6 +219,8 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QVERIFY(window.grab().save("capture/recording-multi-source-result-1248.png"));
     QVERIFY(workspace->OpenScenario("people-planning"));
     auto peopleTable=workspace->findChild<QTableWidget*>("smartTaxRecords"); QVERIFY(peopleTable);
+    auto peopleCount=workspace->findChild<QLabel*>("smartTaxPeopleCount"); QVERIFY(peopleCount);
+    QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：2 人"));
     QCOMPARE(peopleTable->columnCount(),11);
     QCOMPARE(peopleTable->horizontalHeader()->logicalIndex(0),10);
     QVERIFY(peopleTable->isColumnHidden(3));
@@ -237,6 +239,15 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     peopleTable->item(0,0)->setText("1200.00");
     QVERIFY(workspace->ResultHtml().isEmpty());
     QVERIFY(peopleTable->item(0,4)->text().isEmpty());
+    QCOMPARE(peopleTable->rowCount(),2); // Blank visual rows must not enter the calculation request.
+    const int placeholderY=peopleTable->visualRect(peopleTable->model()->index(1,10)).bottom()+10;
+    QTest::mouseDClick(peopleTable->viewport(),Qt::LeftButton,Qt::NoModifier,
+        QPoint(peopleTable->horizontalHeader()->sectionViewportPosition(0)+10,placeholderY));
+    QCOMPARE(peopleTable->rowCount(),3);
+    QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：3 人"));
+    workspace->findChild<QPushButton*>("smartTaxRemoveRecord")->click();
+    QCOMPARE(peopleTable->rowCount(),2);
+    QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：2 人"));
     QVERIFY(workspace->OpenScenario("intermediary"));
     auto extras=workspace->findChild<QDialog*>("smartTaxIntermediaryExtrasDialog"); QVERIFY(extras);
     extras->show(); QTest::qWait(30);
