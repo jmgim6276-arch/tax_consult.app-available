@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 税负率双场景同屏（源码候选，待逐页确认）
+
+2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `33ff2d314e4c8b46f3f2d4685fb428d8902ddaf6` / `checkpoint/20260924-qt-property-sale-recording-geometry` 继续，本提交预定标签 `checkpoint/20260924-qt-tax-burden-dual-panel`。原录屏的两种税负倒算已同屏显示：白线框可编辑、蓝线框只读；各自调用现有 `vat-sales` / `vat-credit` 引擎、独立测算和清空、结果渐显，完整报告各自另开。结果框 x=321；正向入口第一框上沿 y=423、第二框 y=693，与录屏主要坐标吻合。54 场景零可见滚动，30 项算税/Qt 回归和 UI 壳、`business_engine` release 构建通过；证据见 [U7 记录](ui-redesign/U7_LAYOUT_EVIDENCE.md)。引擎公式、税率、授权、字段语义、原 HTML 保存未改。
+
+已验完整运行包仍是 U6 `_2`：`C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`、包内源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`。此检查点是源码及测试程序 Qt 图，并非新完整包。源码回退用 `checkpoint/20260924-qt-property-sale-recording-geometry`，运行回退用 U6 整目录。录屏第一场景另有“可选进项不含税金额”字段，现有引擎合同只有进项税额；为遵守不改公式/字段语义，本轮未造新计算字段。下一步继续逐页核对股权设计拖拽、说明链接和标题文字位置；PR 保持 Draft，不合并、部署或客户分发。
+
 ## U7 个人卖房录屏坐标（源码候选，待逐页确认）
 
 2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `8b980ec457b6ed08751ed85b6433a545d6e55860` / `checkpoint/20260924-qt-people-visible-five-rows` 继续，本提交预定标签 `checkpoint/20260924-qt-property-sale-recording-geometry`。按原视频修正个人卖房页的标题/字段区、测算与清空按钮、蓝线结果框：按钮左上 `(521,378)` 和 `(758,378)`、结果上沿 `430`，与录屏对应测量一致；结果左右边框也回到约 x=212/1199。保留原 Qt 可编辑字段和补充条件，实算蓝框使用原引擎输出，完整报告另开。54 场景零可见滚动及 29 项算税/Qt 回归、UI 壳和 `business_engine` release 构建见 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。公式、税率、授权、字段语义及保存 HTML 未改。

@@ -72,7 +72,7 @@ private slots:
 
 private:
     SmartTaxScenario CurrentScenario() const;
-    QString RenderResult(const SmartTaxResult& result) const;
+    QString RenderResult(const SmartTaxResult& result,const SmartTaxScenario* reportScenario=nullptr) const;
     void ShowError(const QString& message, const QString& field = QString());
     void OpenCategory(int index);
     void ScrollToTop();
@@ -142,6 +142,10 @@ private:
     bool m_skipDraftSnapshot = false;
     QTextBrowser* m_result;
     QWidget* m_resultCards = nullptr;
+    QTextBrowser* m_dualResult = nullptr;
+    QPushButton* m_dualCalculate = nullptr;
+    QPushButton* m_dualReport = nullptr;
+    QString m_dualResultHtml;
     QWidget* m_intermediaryPaymentHost = nullptr;
     QDialog* m_extraFields = nullptr;
     QPushButton* m_extraFieldsButton = nullptr;

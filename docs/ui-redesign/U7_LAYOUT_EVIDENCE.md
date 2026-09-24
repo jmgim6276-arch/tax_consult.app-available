@@ -1,5 +1,17 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-09-24 续做：税负率控制双场景同屏
+
+从 `33ff2d314e4c8b46f3f2d4685fb428d8902ddaf6` / `checkpoint/20260924-qt-property-sale-recording-geometry` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-tax-burden-dual-panel`。对照原视频 `full-160.png`：白线为输入、蓝线为只读输出；上下两组分别用原有 `vat-sales` 与 `vat-credit` 请求实算，测算/清空彼此独立，参数变更使两组旧结果失效，两个完整报告分别另开。未改引擎公式、税率、授权、字段语义及原有报告输出。
+
+| 核验 | Qt 结果与限制 | 证据 |
+| --- | --- | --- |
+| 原生空态与实算 | 1248×828；两组蓝框左边 x=321。`vat-sales` 入口的蓝框上沿 y=423/693，原视频约 423/693；反向入口第一框 y=415。原视频按钮横坐标约 x=447/882，Qt 两组均约 x=447/882。表单、结果和整页无横纵滚动 | [正向空态](screenshots/u7-71-vat-sales-empty-1248.png)、[正向实算](screenshots/u7-71-vat-sales-result-1248.png)、[反向空态](screenshots/u7-71-vat-credit-empty-1248.png)、[反向实算](screenshots/u7-71-vat-credit-result-1248.png) |
+| 功能与回归 | 白框可编辑、蓝框只读；两组结果取各自原引擎，文字逐步显现；两份完整报告各自打开独立 HTML，测试比较主报告原文并检查另一份不同；独立清空和切换场景无遗留按钮。54 场景回归、30 Pass、0 Fail、0 Skip | [重点页日志](logs/u7-70-focused.log)、[完整回归](logs/u7-71-smart-tax-full.log) |
+| 构建 | Qt 5.9 / MinGW 5.3 i686 UI 壳与 `business_engine` release 实际编译部署成功；业务版使用 U6 已验 Excel/PDF worker 和 PDFium | [UI 壳](logs/u7-72-ui-release.log)、[业务源码](logs/u7-73-business-release.log) |
+
+录屏场景一另有“当月准备抵扣的进项发票不含税金额（选填）”；当前原引擎只接受进项税额。该输入没有可保持原语义的计算映射，本轮未添加假字段或改公式。顶部标题比原视频约高 15 像素，反向入口第一框高约 8 像素；录屏底部两篇说明文章缺对应内容/链接，当前底部是明确标注场景的完整报告入口。以上仍是待验收差异，不能称逐像素或功能完全一致；源码图也不是新的完整运行包。
+
 ## 2026-09-24 续做：个人卖房录屏坐标
 
 从 `8b980ec457b6ed08751ed85b6433a545d6e55860` / `checkpoint/20260924-qt-people-visible-five-rows` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-property-sale-recording-geometry`。录屏参照 `full-204.png`。只调整 Qt 显示层的顶部间距、上下区域高度、分隔距离和结果内边距；原房产字段及补充条件、原引擎计算和保存 HTML 均未改变。

@@ -140,7 +140,93 @@ private slots:
     void sourceInfoDialog();
     void nativeWindowSizesAndDpi();
     void recordingViewportAndResultReveal();
+    void recordingTaxBurdenDual();
 };
+
+void SmartTaxTest::recordingTaxBurdenDual()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QDir().mkpath("capture");
+    for(const QString& current:QStringList{"vat-sales","vat-credit"}) {
+        QVERIFY(workspace->OpenScenario(current));QTest::qWait(50);
+        auto tabs=workspace->findChild<QTabBar*>("smartTaxScenario");QVERIFY(tabs && !tabs->isVisible());
+        auto credit=workspace->findChild<QLineEdit*>("smartTaxInput_credit");QVERIFY(credit);
+        auto sales=workspace->findChild<QLineEdit*>("smartTaxInput_sales");QVERIFY(sales);
+        auto burden=workspace->findChild<QLineEdit*>("smartTaxInput_burden");QVERIFY(burden);
+        auto outputRate=workspace->findChild<QComboBox*>("smartTaxInput_outputRate");QVERIFY(outputRate);
+        credit->setText("100000.00");sales->setText("1000000.00");burden->setText("3");
+        outputRate->setCurrentIndex(outputRate->findData(13));
+        auto primary=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(primary);
+        auto secondary=workspace->findChild<QTextBrowser*>("smartTaxDualResult");QVERIFY(secondary);
+        QVERIFY(!credit->isReadOnly() && !sales->isReadOnly() && !burden->isReadOnly());
+        QVERIFY(primary->isReadOnly() && secondary->isReadOnly());
+        QTextBrowser* salesResult=current=="vat-sales"?primary:secondary;
+        QTextBrowser* creditResult=current=="vat-credit"?primary:secondary;
+        QCOMPARE(salesResult->mapTo(&window,QPoint()).x(),321);
+        QCOMPARE(creditResult->mapTo(&window,QPoint()).x(),321);
+        QVERIFY(std::abs(salesResult->mapTo(&window,QPoint()).y()-423)<=10);
+        QVERIFY(std::abs(creditResult->mapTo(&window,QPoint()).y()-693)<=4);
+        auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        auto calculateOther=workspace->findChild<QPushButton*>("smartTaxDualCalculate");QVERIFY(calculateOther);
+        QVERIFY(window.grab().save(QString("capture/recording-%1-dual-empty-1248.png").arg(current)));
+        calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+        QVERIFY(!workspace->ResultHtml().isEmpty());
+        const QString primaryHtml=workspace->ResultHtml();
+        calculateOther->click();
+        QVERIFY(!secondary->toPlainText().isEmpty());
+        QCOMPARE(workspace->ResultHtml(),primaryHtml);
+        QTRY_COMPARE(primary->property("revealProgress").toInt(),100);
+        QTRY_COMPARE(secondary->property("revealProgress").toInt(),100);
+        auto alternateReport=workspace->findChild<QPushButton*>("smartTaxDualOpenReport");
+        QVERIFY(alternateReport && alternateReport->isEnabled());
+        QCOMPARE(workspace->findChildren<QPushButton*>("smartTaxDualOpenReport").size(),1);
+        MaterialOpenRecorder reportRecorder;
+        QDesktopServices::setUrlHandler("file",&reportRecorder,"Capture");
+        alternateReport->click();
+        QDesktopServices::unsetUrlHandler("file");
+        QVERIFY(reportRecorder.opened.isLocalFile());
+        QFile preview(reportRecorder.opened.toLocalFile());QVERIFY(preview.open(QIODevice::ReadOnly));
+        const QString otherHtml=QString::fromUtf8(preview.readAll());
+        QVERIFY(otherHtml.contains(current=="vat-sales"?QStringLiteral("由销售额倒算进项"):
+            QStringLiteral("由进项倒算销售额")));
+        QVERIFY(otherHtml!=primaryHtml);
+        auto primaryReport=workspace->findChild<QPushButton*>("smartTaxOpenReport");
+        QVERIFY(primaryReport && primaryReport->isEnabled());
+        QDesktopServices::setUrlHandler("file",&reportRecorder,"Capture");
+        primaryReport->click();
+        QDesktopServices::unsetUrlHandler("file");
+        QFile primaryPreview(reportRecorder.opened.toLocalFile());
+        QVERIFY(primaryPreview.open(QIODevice::ReadOnly));
+        QCOMPARE(QString::fromUtf8(primaryPreview.readAll()),primaryHtml);
+        auto primaryClear=workspace->findChild<QPushButton*>("smartTaxClearResult");
+        auto otherClear=workspace->findChild<QPushButton*>("smartTaxDualClear");
+        QVERIFY(primaryClear && otherClear);
+        primaryClear->click();
+        QVERIFY(workspace->ResultHtml().isEmpty());
+        QVERIFY(alternateReport->isEnabled());
+        QVERIFY(!secondary->toPlainText().isEmpty());
+        calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+        QVERIFY(!workspace->ResultHtml().isEmpty());
+        otherClear->click();
+        QVERIFY(!alternateReport->isEnabled());
+        QVERIFY(!workspace->ResultHtml().isEmpty());
+        QVERIFY(primaryReport->isEnabled());
+        calculateOther->click();
+        QVERIFY(alternateReport->isEnabled());
+        QTRY_COMPARE(primary->property("revealProgress").toInt(),100);
+        QTRY_COMPARE(secondary->property("revealProgress").toInt(),100);
+        auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+        auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
+        for(QAbstractScrollArea* area:workspace->findChildren<QAbstractScrollArea*>())if(area->isVisible()) {
+            QCOMPARE(area->verticalScrollBar()->maximum(),0);
+            QCOMPARE(area->horizontalScrollBar()->maximum(),0);
+        }
+        QCOMPARE(outer->verticalScrollBar()->maximum(),0);
+        QCOMPARE(form->verticalScrollBar()->maximum(),0);
+        QVERIFY(window.grab().save(QString("capture/recording-%1-dual-result-1248.png").arg(current)));
+    }
+}
 
 void SmartTaxTest::nativeWindowSizesAndDpi()
 {
@@ -855,7 +941,7 @@ void SmartTaxTest::catalogNavigationAndCapture()
         QList<QString> visibleIds=ids;
         if(ids.contains("annual-planning")) visibleIds=ids.mid(0,11);
         QCOMPARE(scenario->count(),visibleIds.size());
-        QCOMPARE(scenario->isVisible(),ids.size()>1);
+        QCOMPARE(scenario->isVisible(),ids.size()>1 && !ids.contains("vat-sales"));
         QVERIFY(!workspace->findChild<QComboBox*>("smartTaxScenario"));
         for(int i=0;i<visibleIds.size();++i) {
             QVERIFY(!reached.contains(visibleIds[i])); reached.insert(visibleIds[i]);
@@ -1259,6 +1345,8 @@ void SmartTaxTest::uiLifecycleAndCapture()
         auto fieldsFit=[&](){
             auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
             const int top=calculate->mapTo(workspace,QPoint()).y();
+            if(s.id=="vat-sales" || s.id=="vat-credit")
+                return formScroll && formScroll->verticalScrollBar()->maximum()==0;
             if(s.id=="multi-source-income") {
                 auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields");
                 return formScroll && fields &&
@@ -1311,7 +1399,9 @@ void SmartTaxTest::uiLifecycleAndCapture()
             if(auto widget=workspace->findChild<QWidget*>(name)) if(widget->isVisible()) QTRY_VERIFY2(contained(widget),qPrintable(s.id+" clipped control "+name));
         QVERIFY2(!inputForm->findChild<QScrollArea*>(),qPrintable(s.id+" nested parameter scrolling"));
         auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll"); QVERIFY(formScroll);
-        if(s.id=="multi-source-income") {
+        if(s.id=="vat-sales" || s.id=="vat-credit") {
+            QVERIFY2(formScroll->verticalScrollBar()->maximum()==0,qPrintable(s.id+" dual panel scrolls"));
+        } else if(s.id=="multi-source-income") {
             auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields"); QVERIFY(fields);
             QVERIFY2(fields->mapTo(workspace,QPoint(0,fields->height())).y()<=calculate->mapTo(workspace,QPoint()).y(),
                 qPrintable(s.id+" fields overlap actions"));
@@ -1339,6 +1429,9 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QVERIFY2(result->width()>=inputForm->width()-2,qPrintable(s.id+" result narrower than form"));
         else if(s.id=="intermediary" || s.id=="income-forms")
             QVERIFY2(modeCards->width()>workspace->width()*0.8,qPrintable(s.id+" result cards not full width"));
+        else if(s.id=="vat-sales" || s.id=="vat-credit")
+            QVERIFY2(result->width()>=780 && result->width()<=810,
+                qPrintable(s.id+" result does not match the recording's two blue output frames"));
         else QVERIFY2(result->width()>workspace->width()*0.8,qPrintable(s.id+" result not full width"));
         page->verticalScrollBar()->setValue(0); QTest::qWait(30);
         QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));
