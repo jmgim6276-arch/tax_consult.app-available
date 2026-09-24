@@ -1,5 +1,18 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-09-24 续做：多地收入白框输入、蓝框结果同屏
+
+从 `0b41d050aee049fb380f8b01b37de2a1e3bdf10f` / `checkpoint/20260924-qt-recording-input-output-parity` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-multi-source-single-panel`。原视频 `full-016.png` 为 1248×828：白线框是输入，蓝线框是结果，完整报告另开。Qt 页面把原有 7 项可见输入及条件显示的工资下限保留在同一白面板，测算和清空置于输入后、蓝线结果前；空态白底蓝边，计算后深蓝底高对比文字逐步显现。移动按钮布局一度造成连续切换崩溃，已改为可移动控件并通过同一路径复测。
+
+| 核验 | 本轮结果 | 证据 |
+| --- | --- | --- |
+| 原生空态 | 测算按钮 `(467,431)`、清空 `(830,432)`、结果上沿 `484`、下沿 `766`；录屏分别约 `(467,439)`、`(831,439)`、`476`、`758`。横坐标吻合，纵坐标尚差约 8 像素；不是逐像素验收完成 | [Qt 空态](screenshots/u7-43-multi-source-empty-1248.png)、[重点页日志](logs/u7-43-focused.log) |
+| 原生实算 | 样本用原引擎产生劳务报酬金额和税额，蓝框输出可读；完整报告按钮可见、可点击，并按原 `ResultHtml()` 另开 HTML；输入变化使旧结果失效 | [Qt 实算](screenshots/u7-43-multi-source-result-1248.png)、[重点页日志](logs/u7-43-focused.log) |
+| 条件字段与切换 | 工资下限选项展开时不压住按钮，表单和整页均无滚动；连续走遍 54 场景并计算没有再崩溃 | [完整回归](logs/u7-43-smart-tax-final.log)：29 Pass、0 Fail、0 Skip |
+| 构建 | Qt 5.9 / MinGW 5.3 i686 UI 壳与 `business_engine` release 编译部署通过。业务构建显式使用 U6 已验 Excel/PDF worker 与 PDFium | [UI 壳](logs/u7-43-ui-shell-final.log)、[业务源码](logs/u7-43-business-final.log) |
+
+这批图仍是源码 Qt 测试程序，不是已验 U6 完整运行包的新版本。U6 manifest 实际 SHA256 仍为 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。录屏底部文章链接、多人页空态固定行和汇总、个人卖房等仍见 [缺口](GAPS.md)；不能以零滚动替代逐页文字/功能对齐。
+
 ## 2026-09-24 续做：录屏输入/输出分区和固定首屏
 
 本次从 `7dc3586e130ed4da4059f68868bd79db401d2110` / `checkpoint/20260924-qt-income-forms-quadrants` 继续，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，预定标签 `checkpoint/20260924-qt-recording-input-output-parity`。按用户明确的录屏语义核对：白线框供用户输入，蓝线框展示计算结果，完整报告在另一界面打开。B 蓝白方案只替换配色；未改 `SmartTaxEngine`、历史公式、税率、授权或保存的 HTML 字节。

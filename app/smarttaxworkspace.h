@@ -124,6 +124,7 @@ private:
     QWidget* m_bodyLead = nullptr;
     QWidget* m_bodyTrail = nullptr;
     QVBoxLayout* m_form;
+    QWidget* m_actionRowHost = nullptr;
     QSplitter* m_body;
     QWidget* m_resultSpacer = nullptr;
     QHBoxLayout* m_resultHeaderLayout = nullptr;

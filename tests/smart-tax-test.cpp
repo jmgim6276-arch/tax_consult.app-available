@@ -194,11 +194,29 @@ void SmartTaxTest::recordingViewportAndResultReveal()
         qInfo().noquote() << "ACTION_GEOMETRY" << id
                           << "calculate=" << action->mapTo(&window,QPoint())
                           << "clear=" << clear->mapTo(&window,QPoint());
+        if(id=="multi-source-income") {
+            QVERIFY(std::abs(action->mapTo(&window,QPoint()).x()-467)<=4);
+            QVERIFY(std::abs(clear->mapTo(&window,QPoint()).x()-830)<=4);
+            QVERIFY(std::abs(action->mapTo(&window,QPoint()).y()-439)<=10);
+            QVERIFY(std::abs(visibleResult->mapTo(&window,QPoint()).y()-476)<=10);
+            QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
+        }
         QVERIFY(action->mapTo(&window,QPoint(0,action->height())).y()<=window.height());
         QVERIFY(clear->mapTo(&window,QPoint(0,clear->height())).y()<=window.height());
         QVERIFY(visibleResult->mapTo(&window,QPoint(0,visibleResult->height())).y()<=window.height());
         QVERIFY(window.grab().save(QString("capture/recording-%1-1248.png").arg(id)));
     }
+    QVERIFY(workspace->OpenScenario("multi-source-income"));
+    auto multiCalculate=workspace->findChild<QPushButton*>("primaryButton");
+    multiCalculate->click();QTRY_VERIFY_WITH_TIMEOUT(multiCalculate->isEnabled(),30000);
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    QTRY_COMPARE(result->property("revealProgress").toInt(),100);
+    QVERIFY(result->toPlainText().contains(QStringLiteral("劳务报酬")));
+    QCOMPARE(result->verticalScrollBar()->maximum(),0);
+    auto multiReport=workspace->findChild<QPushButton*>("smartTaxOpenReport"); QVERIFY(multiReport);
+    QVERIFY(multiReport->isVisible() && multiReport->isEnabled());
+    QVERIFY(multiReport->mapTo(&window,QPoint(0,multiReport->height())).y()<=window.height());
+    QVERIFY(window.grab().save("capture/recording-multi-source-result-1248.png"));
     QVERIFY(workspace->OpenScenario("people-planning"));
     auto peopleTable=workspace->findChild<QTableWidget*>("smartTaxRecords"); QVERIFY(peopleTable);
     QCOMPARE(peopleTable->columnCount(),11);
@@ -1220,6 +1238,12 @@ void SmartTaxTest::uiLifecycleAndCapture()
         auto fieldsFit=[&](){
             auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
             const int top=calculate->mapTo(workspace,QPoint()).y();
+            if(s.id=="multi-source-income") {
+                auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields");
+                return formScroll && fields &&
+                    fields->mapTo(workspace,QPoint(0,fields->height())).y()<=top &&
+                    formScroll->verticalScrollBar()->maximum()==0;
+            }
             return formScroll && formScroll->viewport()->mapTo(workspace,
                 QPoint(0,formScroll->viewport()->height())).y()<=top;
         };
@@ -1266,7 +1290,11 @@ void SmartTaxTest::uiLifecycleAndCapture()
             if(auto widget=workspace->findChild<QWidget*>(name)) if(widget->isVisible()) QTRY_VERIFY2(contained(widget),qPrintable(s.id+" clipped control "+name));
         QVERIFY2(!inputForm->findChild<QScrollArea*>(),qPrintable(s.id+" nested parameter scrolling"));
         auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll"); QVERIFY(formScroll);
-        QVERIFY2(formScroll->mapTo(workspace,QPoint(0,formScroll->height())).y()<calculate->mapTo(workspace,QPoint()).y(),qPrintable(s.id+" form viewport overlaps actions"));
+        if(s.id=="multi-source-income") {
+            auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields"); QVERIFY(fields);
+            QVERIFY2(fields->mapTo(workspace,QPoint(0,fields->height())).y()<=calculate->mapTo(workspace,QPoint()).y(),
+                qPrintable(s.id+" fields overlap actions"));
+        } else QVERIFY2(formScroll->mapTo(workspace,QPoint(0,formScroll->height())).y()<calculate->mapTo(workspace,QPoint()).y(),qPrintable(s.id+" form viewport overlaps actions"));
         qInfo().noquote() << "SCENARIO_VIEWPORT" << s.id
                           << "outer=" << page->verticalScrollBar()->maximum()
                           << "fields=" << formScroll->verticalScrollBar()->maximum();
