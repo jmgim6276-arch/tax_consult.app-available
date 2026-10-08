@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 资料字条修正独立完整内部候选 `_4`（包级已验，修正后视觉待核）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从源码 `583c924508e214ec09b5de9f163d6577f26e78f8` / `checkpoint/20261008-u7-footer-visual-fix` 出发，本次只登记独立包与核验实物，文档检查点预定 `checkpoint/20261008-u7-footer-postfix-package`。**最新可测试入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_4\START.cmd`。manifest SHA256 `a73533b33693e1dbf1c405326c9385a1e4baf05a19c808b780e30a5566e6e9e4`，EXE SHA256 `d7015d7c5cbc9e89825b9481eb736f486d607bf3d0833658494f4420af499471`。从 U6 已验基线按哈希复制 5518 文件，含 149 篇文库、1506 份合同、Excel/PDF workers、PDFium、Qt 和原 PPT 环境；Qt 5.9/MinGW `business_engine` Release 使用 `-ffloat-store`。[打包记录](ui-redesign/logs/u7-155-footer-postfix-package-stage.log)。
+
+本机隔离开发 PATH 的 Windows Qt 子进程通过 5518 文件清单哈希、平台启动自检、同一匿名合成财报的财务/税务 HTML 和 PPTX 四实物生成；[包级日志](ui-redesign/logs/u7-156-footer-postfix-package-verify.log)、[结果 JSON](ui-redesign/evidence/u7-footer-postfix-package-result.json)。这是**内部测试候选**。上节六张截图是 `_3` **修正前**画面，`_4` 尚无自动截图；本轮获准视觉轮次已用完，不能把非截图回归称为修正后视觉通过。仍未做原版四报告严格同输入等价、125%/150% DPI、生产账号和干净 Windows。上一节“没有新完整包”是打包前状态，以本节 `_4` 为最新包。旧 `_3`、`_2` 和用户已确认显示 149 篇文库的 U6 `_2` 均未覆盖。运行回退用 U6 `_2` 整目录，源码回退用 `checkpoint/20261008-u7-footer-visual-fix`。下一步若用户允许新的 impeccable 自动视觉轮次，再抓 `_4` 三页修正后画面；其后处理多人默认人数、居间费其它原版差异与税负业务契约缺口。PR 保持 Draft，不作客户分发。
+
 ## U7 `_3` 获准截图发现与资料字条修正（源码待独立打包及修正后视觉）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `0a27582ff7670fc95c43a36fca020cc1356b56cd` / `checkpoint/20261008-u7-footer-package-candidate` 继续，本源码检查点预定标签 `checkpoint/20261008-u7-footer-visual-fix`。用户批准一轮 `_3` 原生 Qt 批量截图，测试程序覆盖多形式、居间费、股权空态与实算，另查窗口尺寸；[完整日志](ui-redesign/logs/u7-150-footer-approved-visual.log)为 4 Pass、2 Fail、0 Skip。画面见 [U7 对照](ui-redesign/U7_LAYOUT_EVIDENCE.md)：底部标题已出现，但多形式/居间费字号小且集中左侧，居间费两处长行显示省略号；股权新增字条导致 3 像素表单滚动，并触发条件字段与按钮区域断言。截图来自与 `_3` 包**相同源码**的 Qt 测试程序，并非包内 EXE；失败不能宣称视觉通过。

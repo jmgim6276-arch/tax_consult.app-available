@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 资料字条修正后 U7 `_4` 独立内部包
+
+源码 `583c924508e214ec09b5de9f163d6577f26e78f8` / `checkpoint/20261008-u7-footer-visual-fix` 已组成独立目录 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_4\START.cmd`，不覆盖 `_3` 或 U6 `_2`。manifest SHA256 `a73533b33693e1dbf1c405326c9385a1e4baf05a19c808b780e30a5566e6e9e4`，EXE SHA256 `d7015d7c5cbc9e89825b9481eb736f486d607bf3d0833658494f4420af499471`。[打包](logs/u7-155-footer-postfix-package-stage.log)和[包级校验](logs/u7-156-footer-postfix-package-verify.log)退出 0：5518 文件哈希、Windows Qt 平台启动、149 篇文库、1506 份合同和匿名财报四实物。[结果 JSON](evidence/u7-footer-postfix-package-result.json)。本机包级成功不能证明 `_4` 修正后画面与原录屏相同；下节六张截图仍是 `_3`，视觉重新抓取须按 impeccable 技能另获许可。严格原版报告等价、125%/150% DPI、生产账号与干净 Windows 未验。
+
 ## 2026-10-08 `_3` 获准的底部资料截图与后续源码修正
 
 用户批准一次 U7 `_3` 原生 Qt 抓图轮次。以包内同源码 `201eb8ca00095721b03896c2379ccf8938b64a19` 的 Qt 测试程序，在实际 1248×828 / 96 DPI 窗口一次批量运行 `uiLifecycleAndCapture recordingViewportAndResultReveal recordingEquityDrag nativeWindowSizesAndDpi`，结果 **4 Pass、2 Fail、0 Skip**；[完整日志](logs/u7-150-footer-approved-visual.log)。测试在股权条件字段与按钮区域断言、实算后 3 像素表单滚动处失败，不能将这轮称为 U7 视觉通过。图片不是从 `_3` 包内 EXE 直接抓取。
