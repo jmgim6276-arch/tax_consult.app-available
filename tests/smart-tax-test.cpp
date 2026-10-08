@@ -144,6 +144,7 @@ private slots:
     void nativeWindowSizesAndDpi();
     void recordingViewportAndResultReveal();
     void recordingComparisonGeometry();
+    void recordingIncomeFormsSocialOption();
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
     void sidebarRecordingArticles();
@@ -170,6 +171,8 @@ void SmartTaxTest::recordingComparisonGeometry()
         QCOMPARE(form->verticalScrollBar()->maximum(),0);
         auto cards=workspace->findChild<QWidget*>("smartTaxModeCards");QVERIFY(cards);
         if(id=="income-forms") {
+            auto check=workspace->findChild<QCheckBox*>("smartTaxExtraSocialCheckbox");QVERIFY(check);
+            QVERIFY(check->isVisible() && check->height()<=26);
             auto description=workspace->findChild<QLabel*>("pageDescription");QVERIFY(description);
             QCOMPARE(description->text(),QStringLiteral("四类缴纳个税方式对比测算；这里只考虑全年只取得其中某一项收入，不考虑同时取得多种收入的组合情况"));
             QVERIFY(description->fontMetrics().width(description->text())<=description->width());
@@ -219,7 +222,7 @@ void SmartTaxTest::recordingComparisonGeometry()
             QVERIFY(qAbs(topLeft.x()-recordingLeft[index])<=4);
             QCOMPARE(browser->verticalScrollBar()->maximum(),0);
         }
-        for(const QString& field:id=="income-forms"?QStringList{"extraSocial","laborPayment","assessedRate","exemptAmount","cost"}:
+        for(const QString& field:id=="income-forms"?QStringList{"laborPayment","assessedRate","exemptAmount","cost"}:
                 QStringList{"assessedRate","exemptAmount","cost","partnershipCost","companyCost","bossSalary"}) {
             auto input=workspace->findChild<QWidget*>("smartTaxInput_"+field);QVERIFY(input);
             qInfo()<<"COMPARISON_INPUT"<<id<<field<<input->mapTo(&window,QPoint())<<input->size()
@@ -246,6 +249,37 @@ void SmartTaxTest::recordingComparisonGeometry()
             QCOMPARE(browser->accessibleDescription(),QStringLiteral("参数已变更，请重新计算"));
         }
     }
+}
+
+void SmartTaxTest::recordingIncomeFormsSocialOption()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("income-forms"));QTest::qWait(50);
+    auto check=workspace->findChild<QCheckBox*>("smartTaxExtraSocialCheckbox");QVERIFY(check);
+    auto option=workspace->findChild<QComboBox*>("smartTaxInput_extraSocial");QVERIFY(option);
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    QVERIFY(check->isVisible());QVERIFY(!option->isVisible());
+    QVERIFY(check->fontMetrics().width(check->text())+20<=check->width());
+    QVERIFY(!check->isChecked());QCOMPARE(option->currentData().toInt(),0);
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    const QString included=workspace->ResultHtml();QVERIFY(!included.isEmpty());
+    check->click();QVERIFY(check->isChecked());QCOMPARE(option->currentData().toInt(),1);
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->ResultHtml()!=included);
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->OpenScenario("income-forms"));
+    check=workspace->findChild<QCheckBox*>("smartTaxExtraSocialCheckbox");QVERIFY(check);
+    option=workspace->findChild<QComboBox*>("smartTaxInput_extraSocial");QVERIFY(option);
+    QVERIFY(check->isChecked());QCOMPARE(option->currentData().toInt(),1);
+    check->click();QVERIFY(!check->isChecked());QCOMPARE(option->currentData().toInt(),0);
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->OpenScenario("income-forms"));
+    check=workspace->findChild<QCheckBox*>("smartTaxExtraSocialCheckbox");QVERIFY(check);
+    option=workspace->findChild<QComboBox*>("smartTaxInput_extraSocial");QVERIFY(option);
+    QVERIFY(!check->isChecked());QCOMPARE(option->currentData().toInt(),0);
 }
 
 void SmartTaxTest::annualRecordingLinks()

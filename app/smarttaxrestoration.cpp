@@ -211,7 +211,7 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
     batch.recordColumns={Money("gross","个人年收入",300000),Money("social","每月个人社保",1000),Money("fund","每月个人公积金",500),Money("special","每月专项附加扣除",2000)};
     batch.description=QStringLiteral("每行独立规划一人的全年工资与年终奖，并汇总税额和到手金额；最多 100 行。");s<<batch;
     s<<Scenario("income-forms","工资个税规划","工资、劳务与两类个体户对比","qgsdbcsdlg.cpp::CalcGZ / CalcLWBC / CalcHDGTH / CalcCZGTH",
-        {Money("gross","全年税前总收入",300000),Region(),Money("social","每月职工个人社保",1000),Money("fund","每月职工个人公积金",500),Money("special","每月专项附加扣除",2000),Choice("socialMode","劳务及个体户的社保公积金方式","不缴纳|个人承担全部（社保 3.5 倍、公积金 2 倍）|只承担个人部分",{0,1,2}),Choice("extraSocial","工资方案单位社保公积金","包含在收入预算内|在收入预算外额外承担",{0,1},1),Choice("laborPayment","劳务发放方式","一次性发放|按月分批发放",{0,1}),Number("assessedRate","核定个体户征收率（%）",1.5),Money("exemptAmount","核定个体户月个税免税额度",20000),Money("cost","查账个体户全年成本费用",0)});
+        {Money("gross","全年税前总收入",300000),Region(),Money("social","每月职工个人社保",1000),Money("fund","每月职工个人公积金",500),Money("special","每月专项附加扣除",2000),Choice("socialMode","劳务及个体户的社保公积金方式","不缴纳|个人承担全部（社保 3.5 倍、公积金 2 倍）|只承担个人部分",{0,1,2}),Choice("extraSocial","工资方案单位社保公积金","包含在收入预算内|在收入预算外额外承担",{0,1},0),Choice("laborPayment","劳务发放方式","一次性发放|按月分批发放",{0,1}),Number("assessedRate","核定个体户征收率（%）",1.5),Money("exemptAmount","核定个体户月个税免税额度",20000),Money("cost","查账个体户全年成本费用",0)});
     return s;
 }
 

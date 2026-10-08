@@ -1575,6 +1575,14 @@ void SmartTaxWorkspace::RestoreDraft(const QString& id, bool invoiceTypeOnly)
         } else if(QDateEdit* date=qobject_cast<QDateEdit*>(input)) date->setDate(it.value().toDate());
         else if(QLineEdit* edit=qobject_cast<QLineEdit*>(input)) edit->setText(it.value().toString());
     }
+    if(id=="income-forms") {
+        auto option=qobject_cast<QComboBox*>(m_inputs.value("extraSocial"));
+        auto check=m_resultCards->findChild<QCheckBox*>("smartTaxExtraSocialCheckbox");
+        if(option && check) {
+            const QSignalBlocker blocker(check);
+            check->setChecked(option->currentData().toInt()==1);
+        }
+    }
 }
 
 void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
@@ -3046,7 +3054,34 @@ void SmartTaxWorkspace::ArrangeFields()
             title->setFixedWidth(title->fontMetrics().width(titles[index])+5);
             heading->addWidget(title);
             heading->addStretch();
+            if(index==0) {
+                auto option=qobject_cast<QComboBox*>(m_inputs.value("extraSocial"));
+                QWidget* unusedCell=m_fieldCells.value("extraSocial");
+                unusedCell->setParent(card); unusedCell->hide();
+                QCheckBox* check=new QCheckBox(QStringLiteral("单位额外还承担社保公积金单位方面的费用"),card);
+                check->setObjectName("smartTaxExtraSocialCheckbox");
+                check->setAccessibleName(check->text());
+                check->setToolTip(QStringLiteral("全年收入全部发给个人，单位另外支付员工社保、公积金的单位承担部分时勾选。"));
+                QFont optionFont=check->font();optionFont.setPixelSize(12);check->setFont(optionFont);
+                check->setFixedSize(check->fontMetrics().width(check->text())+24,26);
+                check->setChecked(option->currentData().toInt()==1);
+                connect(check,&QCheckBox::toggled,option,[option](bool checked){
+                    option->setCurrentIndex(option->findData(checked?1:0));
+                });
+                connect(option,QOverload<int>::of(&QComboBox::currentIndexChanged),check,[option,check](){
+                    const QSignalBlocker blocker(check);
+                    check->setChecked(option->currentData().toInt()==1);
+                });
+                heading->addWidget(check);
+                QToolButton* optionHelp=new QToolButton(card);
+                optionHelp->setObjectName("smartTaxExtraSocialHelp");
+                optionHelp->setText("?");optionHelp->setFixedSize(18,18);
+                optionHelp->setToolTip(check->toolTip());
+                connect(optionHelp,&QToolButton::clicked,this,[this,scenario](){OpenHelp(scenario,"field-extraSocial");});
+                heading->addWidget(optionHelp);
+            }
             for(const QString& id:modeFields[index]) {
+                if(index==0)continue;
                 m_fieldLabels.value(id)->setText(labels.value(id));
                 m_fieldLabels.value(id)->setFixedWidth(id=="cost"?170:
                     index==2?(id=="assessedRate"?55:90):index==0?85:95);
