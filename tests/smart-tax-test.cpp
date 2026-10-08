@@ -193,7 +193,7 @@ void SmartTaxTest::recordingComparisonGeometry()
                 <<"cell"<<input->parentWidget()->size();
             QVERIFY(input->height()<=26);
         }
-        if(capture)QVERIFY(window.grab().save(QStringLiteral("capture/u7-7-%1-empty-1248.png").arg(id)));
+        if(capture)QVERIFY(window.grab().save(QStringLiteral("capture/u7-8-%1-empty-1248.png").arg(id)));
         auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
         calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY(!workspace->ResultHtml().isEmpty());
@@ -203,7 +203,7 @@ void SmartTaxTest::recordingComparisonGeometry()
             QVERIFY(!browser->toPlainText().isEmpty());
             QCOMPARE(browser->verticalScrollBar()->maximum(),0);
         }
-        if(capture)QVERIFY(window.grab().save(QStringLiteral("capture/u7-7-%1-result-1248.png").arg(id)));
+        if(capture)QVERIFY(window.grab().save(QStringLiteral("capture/u7-8-%1-result-1248.png").arg(id)));
         QCOMPARE(outer->verticalScrollBar()->maximum(),0);
         QCOMPARE(form->verticalScrollBar()->maximum(),0);
         auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
