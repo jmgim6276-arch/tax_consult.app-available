@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_10` 四形式原名独立内部包
+
+`_10` 从应用源码 `3007c3c1d5b9e35c37e85f2ebec935d0fb2fd250` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_10\START.cmd`；manifest SHA256 `9607ccec2240bd0dc2584a96e1ac5441dd3722f65e65e0a2db866bde78967660`、EXE SHA256 `65873d70e10b9604b36378dfe7075a54f457b82b6f958a21bd3acedc8233f932`，U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-192-fourforms-original-label-package-stage.log)、[包级验证](logs/u7-193-fourforms-original-label-package-verify.log)退出 0，[结果 JSON](evidence/u7-fourforms-original-label-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动及匿名合成财报四实物。包中包含下节四形式原名修正和此前居间费年度标签；**没有本包修正后获准截图**，`_8` 图为旧文字状态。本机包级通过不代表逐页录屏或完整报告严格等价。
+
 ## 2026-10-08 四形式原帧标题和字段名：非截图修正
 
 原录屏 `full-028.png` 的四形式页面标题为“四类缴纳个税方式对比测算；这里只考虑全年只取得其中某一项收入，不考虑同时取得多种收入的组合情况”，而 `_8` 截图中为解释性改写；原 `qgsdbcsdlg.cpp` 的 `lineEdit_zsr/sb/gjj/zxfjkc` 提示确认年税前总收入和每月个人承担额。现把标题及七个明显缩写字段恢复为原帧名称，依旧使用原 `gross/social/fund/special/assessedRate/exemptAmount/cost` 字段和原引擎，不更改公式或参数值。长字段通过调整标签宽度在原结果卡同排显示。
