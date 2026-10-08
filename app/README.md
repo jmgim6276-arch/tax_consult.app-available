@@ -71,14 +71,15 @@ U6 的 `-ffloat-store` 完整依赖内部候选入口、manifest、四报告自�
 
 ```powershell
 ./scripts/build-ui-shell.ps1 -Configuration release -Clean -Deploy `
-    -EnableBusinessEngine
+    -EnableBusinessEngine `
+    -LibraryPath <已导入资料目录>
 ```
 
 业务构建会使用 `excel-parser/target/release/excel-parser.exe`；若它不存在，则调用 `PATH` 中的 Rust 1.88+ Cargo 构建。PDF 入口需要 `pdf-parser.exe` 和同目录的 `pdfium.dll`，可通过 `-PdfParserPath`、`-PdfiumDllPath` 指定已验证文件。若 Qt 工具链不在 `PATH`，同时传入 `-QtRoot` 和 `-MingwRoot`。输出分别位于 `build/ui-shell/deploy/release/` 和 `build/business-engine/deploy/release/`。`-ApplicationVersion <四段版本号>` 同时生成 qmake 文件版本和界面版本。
 
 业务版不需要 LibXL 授权；默认报告模式不需要 Python。原版 PPT 需要 Python 环境及模板：普通业务构建不会自动打包，专用安装流程已提供并配置。业务参数直接在每轮分析的界面中选择，不从进程环境变量读取。
 
-两个构建均支持 `-LibraryPath <已导入资料目录>`，将独立的 `library` 数据复制到 EXE 与部署目录旁。原版私有文档不进入 Git；克隆源码后没有资料时，界面会明确提示资料包缺失。迁移脚本与资料回归命令见[迁移记录](../docs/original-library-migration-20260909.md)。
+两个构建均支持 `-LibraryPath <已导入资料目录>`，将独立的 `library` 数据复制到 EXE 与部署目录旁。业务版执行 `-Deploy` 时必须提供该参数或 `SYY_LIBRARY_PATH`，脚本会在构建前拒绝缺资料的运行目录；只编译源码及普通 UI 壳仍可在没有资料的环境进行。原版私有文档不进入 Git；克隆源码后没有资料时，界面会明确提示资料包缺失。迁移脚本与资料回归命令见[迁移记录](../docs/original-library-migration-20260909.md)。
 
 `--demo-ready-state` 仅用于 UI 视觉检查，不会调用真实业务逻辑。
 

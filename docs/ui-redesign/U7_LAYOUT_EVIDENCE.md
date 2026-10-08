@@ -1,5 +1,13 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 续做：防止业务部署漏带文库
+
+关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，起点 `af0d4b4519fba0a9fd0095fa67464e3f06747d25`。上次 U7 测试目录因未给业务构建传 `-LibraryPath` 而出现空文库。构建脚本此前将文库复制视为可选，即使同时使用 `-EnableBusinessEngine -Deploy` 也能产生可启动但缺资料的目录。本次只对业务版部署增加前置检查：无 `-LibraryPath` 且无 `SYY_LIBRARY_PATH` 时，在编译与替换旧部署目录前报错；普通 UI 壳与不部署的源码编译保持可用。
+
+[缺资料拒绝日志](logs/u7-125-library-deploy-guard.log)：退出码 1，错误明确提示资料参数，旧部署目录时间戳不变。[两种路径预检](logs/u7-127-library-source-preflight.log)：显式参数与环境变量均通过资料检查，随后被故意指定的不存在 Excel worker 拦截，未实际编译或部署；这只证明参数路径处理，不是成功完整打包。[UI 壳静态回归](logs/u7-126-ui-shell-guard-regression.log)、[业务 Adapter 静态回归](logs/u7-128-business-build-static.log)和[Excel 构建静态回归](logs/u7-129-excel-build-static.log)通过。U6 `_2` manifest SHA256 仍为 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`；用户已在 U6 窗口确认 149 篇文章。
+
+对桌面 `codex-spec.html` / `phase1-report.html` 的 P3 再核对：原 `qgqsjdlg.cpp` 只调用一个 `GenerateReport` 评估入口，另有 `gqbl`、`gqgg`、`5wt` 三个说明按钮的回调。所引 `qgqsmxdlg`、`qdhdlg` 源文件和相应股权 GIF/视频均未在给定原源码、桌面代码包或 U6 完整包找到；嵌套公司图也没有可核实的原业务契约。股权任意席位及原报告编号已在上一节完成；说明动画与嵌套图按缺资源项登记，不用静态假图替代。此次脚本修改没有新 UI 截图和完整 U7 包验收。
+
 ## 2026-10-08 续做：文库空态定位与股权任意席位
 
 关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)，基线 `52e354cee8058dfcd278e107fa1774b18e478144`。用户反馈 U6 文库为空时，本机正在运行的一个窗口实际位于 `build/business-engine/deploy/release/caishui-ui-shell.exe`，即上次给用户的 U7 测试构建；当时该目录没有 `library/index.json`。把 Qt 文库测试指向这个目录，`browseSearchAndOpen` 得到 0 条合同（预期 1506），复现了空文库；指向真正的 U6 `_2/program/library` 则通过。U6 包内 `index.json` 有 149 篇文章和 1506 份合同，1655 个索引条目的文件全部存在，包 manifest 与 EXE SHA256 仍分别为 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`、`a6a7ca455bf9441c5f6599fb46d4ef9fbc2f94ffd8b539b2d3ee268fff7fe1a6`。用户随后在实际 U6 窗口确认文库显示 149 篇，空态问题已解决。

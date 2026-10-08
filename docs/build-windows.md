@@ -40,10 +40,11 @@ Pop-Location
 ./scripts/build-ui-shell.ps1 -Configuration release -Clean -Deploy `
     -EnableBusinessEngine `
     -QtRoot C:\Users\<用户名>\Qt\5.9\mingw53_32 `
-    -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32
+    -MingwRoot C:\Users\<用户名>\Qt\Tools\mingw530_32 `
+    -LibraryPath <已导入资料目录>
 ```
 
-也可传入 `-ExcelParserPath <excel-parser.exe>`，或在调试运行时使用 `SYY_EXCEL_PARSER_PATH`。PDF 路径还可传入 `-PdfParserPath <pdf-parser.exe>` 与 `-PdfiumDllPath <pdfium.dll>`；脚本会构建或复制 worker、PDFium 及其许可材料到主程序目录。为避开旧 MinGW 对中文长路径的目录遍历问题，业务构建会把明确列出的输入复制到经校验的临时 ASCII 目录，成功或失败后均清理该目录。
+业务版使用 `-Deploy` 时必须指定 `-LibraryPath` 或设置 `SYY_LIBRARY_PATH`；未提供资料目录会在构建前报错，以免产生打开后文库为空的运行目录。也可传入 `-ExcelParserPath <excel-parser.exe>`，或在调试运行时使用 `SYY_EXCEL_PARSER_PATH`。PDF 路径还可传入 `-PdfParserPath <pdf-parser.exe>` 与 `-PdfiumDllPath <pdfium.dll>`；脚本会构建或复制 worker、PDFium 及其许可材料到主程序目录。为避开旧 MinGW 对中文长路径的目录遍历问题，业务构建会把明确列出的输入复制到经校验的临时 ASCII 目录，成功或失败后均清理该目录。
 
 业务版支持：
 

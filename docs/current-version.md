@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 业务部署文库防漏校验（源码候选，待逐页确认）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `af0d4b4519fba0a9fd0095fa67464e3f06747d25` / `checkpoint/20261008-u7-equity-sparse-slots` 继续，本提交预定标签 `checkpoint/20261008-u7-library-deploy-guard`。此前 U7 测试构建不带 `library` 却能生成可启动的业务部署目录，用户进入文库后看到空态。现在 `scripts/build-ui-shell.ps1 -EnableBusinessEngine -Deploy` 要求 `-LibraryPath` 或 `SYY_LIBRARY_PATH` 指向含 `index.json` 的资料目录；缺省时在编译和替换部署目录前失败。只编译源码、普通 UI 壳部署不受此限制。实测缺省拦截、两种资料路径通过该预检及 UI 壳静态回归，见 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。
+
+已验完整运行包仍为 `C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，本轮复核 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，包内源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`、149 篇文章和 1506 份合同不变；用户已确认 U6 窗口显示 149 篇。U7 内部测试候选仍是上一检查点的 `caishui-ui-shell-u7-next.exe`，SHA256 `2ebf6197ccde6efa91ee98ee90ad5e360130b73a8e87f3c2eeb22f8d9959e3ad`，本轮未重建或替换它。源码回退用 `checkpoint/20261008-u7-equity-sparse-slots`，运行回退用 U6 整目录。原 `qgqsjdlg.cpp` 可核验三个说明按钮回调，但未在给定源码、桌面执行包和 U6 包中找到对应股权动画媒体与所引 `qgqsmxdlg`/`qdhdlg` 文件；按用户要求跳过缺资源的动画实现。下一步继续逐页核对录屏原文字、按钮和资料目标，补全后才可打新的 U7 验收包；本检查点不代表新的完整包或客户发布。
+
 ## U7 股权任意席位与文库测试入口修复（源码候选，待逐页确认）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `52e354cee8058dfcd278e107fa1774b18e478144` / `checkpoint/20260924-qt-equity-ci-guard` 继续，本提交预定标签 `checkpoint/20261008-u7-equity-sparse-slots`。股权页现可把四类股东卡片放入十个席位中的任意空位、在空位间移动；已占位置拒绝移动碰撞。隐藏股东表按席位顺序生成请求和预览；切换场景后恢复占用位置。请求另传可见席位号给既有报告入口，稀疏席位的报告编号与画布一致；未带席位号的旧请求仍按原顺序编号。没有改税率、公式、授权或历史报告分析函数。Qt 交互、54 场景合同、269 组历史报告和 3564 组原函数对照的证据见 [U7 记录](ui-redesign/U7_LAYOUT_EVIDENCE.md)。
