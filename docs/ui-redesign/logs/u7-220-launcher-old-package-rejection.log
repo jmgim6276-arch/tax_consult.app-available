@@ -1,0 +1,22 @@
+python : Traceback (most recent call last):
+At line:2 char:199
++ ... 内部测试候选_15'; python 
+tests/verify-smart-tax-internal.py --package $old  
+...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceb 
+   ack (most recent call last)::String) [], Remote  
+  Exception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\10255\.paseo\worktrees\1j4cssp1\mel
+odic-tiger\tests\verify-smart-tax-internal.py", 
+line 102, in <module>
+    verify(parser.parse_args())
+  File "C:\Users\10255\.paseo\worktrees\1j4cssp1\mel
+odic-tiger\tests\verify-smart-tax-internal.py", 
+line 32, in verify
+    raise ValueError('A hashed START.cmd launcher 
+is required')
+ValueError: A hashed START.cmd launcher is required

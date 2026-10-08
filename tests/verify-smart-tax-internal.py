@@ -11,6 +11,9 @@ from pathlib import Path
 import subprocess
 
 
+LAUNCHER = b'@echo off\r\ncd /d "%~dp0program"\r\nstart "" "caishui-ui-shell.exe"\r\n'
+
+
 def digest(path):
     with path.open('rb') as source:
         return hashlib.file_digest(source, 'sha256').hexdigest()
@@ -25,6 +28,8 @@ def verify(args):
     if (root / 'STAGING_INCOMPLETE.txt').exists():
         raise ValueError('Package staging is incomplete')
     manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
+    if sum(entry['path'] == 'START.cmd' for entry in manifest['files']) != 1:
+        raise ValueError('A hashed START.cmd launcher is required')
     for entry in manifest['files']:
         relative = Path(entry['path'])
         path = root / relative
@@ -32,6 +37,8 @@ def verify(args):
             raise ValueError('Manifest path escapes package')
         if not path.is_file() or digest(path).lower() != entry['sha256'].lower():
             raise ValueError('Package file missing or changed: ' + entry['path'])
+    if (root / 'START.cmd').read_bytes() != LAUNCHER:
+        raise ValueError('START.cmd does not launch the bundled Qt program')
     evidence.mkdir(parents=True)
     outcome = {'sourceCommit': manifest['sourceCommit'], 'graphicsProfile': manifest['graphicsProfile'],
                'manifestSha256': digest(root / 'manifest.json'), 'fileHashes': 'passed',
