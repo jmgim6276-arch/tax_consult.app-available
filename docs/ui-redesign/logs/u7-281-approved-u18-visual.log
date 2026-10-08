@@ -1,0 +1,57 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_SCROLL "income-forms" outer 0 form 0 viewport QSize(955, 81) contents QSize(955, 81)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_GEOMETRY "income-forms" cards QPoint(237,292) QSize(955, 475)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 0 QPoint(238,321) QSize(472, 201) card QPoint(237,292) QSize(474, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 1 QPoint(720,321) QSize(471, 201) card QPoint(719,292) QSize(473, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 2 QPoint(238,562) QSize(472, 201) card QPoint(237,533) QSize(474, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 3 QPoint(720,562) QSize(471, 201) card QPoint(719,533) QSize(473, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "laborPayment" QPoint(1028,293) QSize(139, 26) cell QSize(260, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "assessedRate" QPoint(408,534) QSize(55, 26) cell QSize(150, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "exemptAmount" QPoint(597,534) QSize(80, 26) cell QSize(205, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "cost" QPoint(1073,534) QSize(78, 26) cell QSize(290, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_SCROLL "intermediary" outer 0 form 0 viewport QSize(1005, 60) contents QSize(1005, 60)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_GEOMETRY "intermediary" cards QPoint(202,221) QSize(1025, 553)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 0 QPoint(203,243) QSize(492, 154) card QPoint(202,221) QSize(494, 180)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 1 QPoint(703,243) QSize(523, 154) card QPoint(702,221) QSize(525, 180)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 2 QPoint(203,437) QSize(492, 146) card QPoint(202,408) QSize(494, 179)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 3 QPoint(703,437) QSize(523, 146) card QPoint(702,408) QSize(525, 179)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 4 QPoint(203,623) QSize(492, 147) card QPoint(202,594) QSize(494, 180)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 5 QPoint(703,623) QSize(523, 147) card QPoint(702,594) QSize(525, 180)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "assessedRate" QPoint(387,409) QSize(50, 26) cell QSize(145, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "exemptAmount" QPoint(561,409) QSize(75, 26) cell QSize(210, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "cost" QPoint(1092,409) QSize(86, 26) cell QSize(300, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "partnershipCost" QPoint(561,595) QSize(86, 26) cell QSize(300, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "companyCost" QPoint(928,595) QSize(60, 26) cell QSize(165, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "bossSalary" QPoint(1118,595) QSize(60, 26) cell QSize(190, 26)
+PASS   : SmartTaxTest::recordingComparisonGeometry()
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE invoice-uplift outerScroll= 0 formScroll= 0 resultTop= 431 resultBottom= 750
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY invoice-uplift calculate= QPoint(459,385) clear= QPoint(780,385)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE annual-planning outerScroll= 0 formScroll= 0 resultTop= 512 resultBottom= 642
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY annual-planning calculate= QPoint(476,451) clear= QPoint(811,451)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE salary outerScroll= 0 formScroll= 0 resultTop= 483 resultBottom= 743
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY salary calculate= QPoint(483,411) clear= QPoint(840,411)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE multi-source-income outerScroll= 0 formScroll= 0 resultTop= 484 resultBottom= 766
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY multi-source-income calculate= QPoint(467,435) clear= QPoint(830,437)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() MULTI_SOURCE_FIELDS top= 202 height= 226 actionHeight= 41
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE people-planning outerScroll= 0 formScroll= 0 resultTop= 280 resultBottom= 390
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY people-planning calculate= QPoint(403,743) clear= QPoint(730,743)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE intermediary outerScroll= 0 formScroll= 0 resultTop= 221 resultBottom= 774
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY intermediary calculate= QPoint(493,169) clear= QPoint(801,169)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE property-sale outerScroll= 0 formScroll= 0 resultTop= 430 resultBottom= 743
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY property-sale calculate= QPoint(521,378) clear= QPoint(758,378)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE monthly-payroll outerScroll= 0 formScroll= 0 resultTop= 380 resultBottom= 435
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY monthly-payroll calculate= QPoint(483,726) clear= QPoint(840,726)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE equity-structure outerScroll= 0 formScroll= 0 resultTop= 667 resultBottom= 767
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY equity-structure calculate= QPoint(552,625) clear= QPoint(756,625)
+QWARN  : SmartTaxTest::recordingViewportAndResultReveal() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::recordingViewportAndResultReveal() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::recordingViewportAndResultReveal() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::recordingViewportAndResultReveal() libpng warning: iCCP: known incorrect sRGB profile
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE income-forms outerScroll= 0 formScroll= 0 resultTop= 292 resultBottom= 767
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY income-forms calculate= QPoint(483,250) clear= QPoint(840,250)
+PASS   : SmartTaxTest::recordingViewportAndResultReveal()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 17662ms
+********* Finished testing of SmartTaxTest *********

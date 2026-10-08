@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## U7 获准 `_18` 同界面源码六图对照（运行包不变）
+
+2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `ff47490c787fbc1d8037eb74027024541146e6b0` / `checkpoint/20261009-u7-ui-shell-build-boundary` 继续，本次证据检查点预定 `checkpoint/20261009-u7-approved-u18-visual`。用户批准额外一轮现役 `_18` 原生 Qt 截图；[一次批量日志](ui-redesign/logs/u7-281-approved-u18-visual.log)为 4 Pass、0 Fail、0 Skip。[六张画面及原帧差异](ui-redesign/U7_LAYOUT_EVIDENCE.md)已直接贴聊天并归档。四形式和居间费在 1248×828 内卡片、按钮、结果和资料同屏且所测状态零滚动；多地收入虽同屏实算，但录屏左栏八条、底部五条资料及最低月工资单选排版仍未复刻。截图由同界面源码的 Qt 测试程序生成，非 `_18` 包内 EXE 直接截图；本次没有改应用源码或运行包。
+
+运行入口仍是 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`，应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362`，manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`；Qt 5.9/MinGW `business_engine` Release、raster QWidget；运行状态 `unchanged:06df256915b9f083640aa9d4ba26a27f3417d362`。源码回退 `checkpoint/20261009-u7-ui-shell-build-boundary`，运行回退 `_17` 或 U6 `_2` **整目录**。下一步核对多地收入资料目标和模式交互后修正可证明差异；新增视觉核验需重新获准。PR 保持 Draft，全部场景逐页原样尚未验收。
+
 ## U7 共享报告编译规则的独立 UI 壳边界复核
 
 2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `5d4ae7bcdf2a64709311a0811aa3c59ca9f4f44f` / `checkpoint/20261009-u7-library-qt-integration` 继续，本次证据文档预定检查点 `checkpoint/20261009-u7-ui-shell-build-boundary`。按 `app/README.md` 对独立 Qt UI 壳执行本机 Qt 5.9/MinGW Release 编译，[构建日志](ui-redesign/logs/u7-279-ui-shell-build.log)退出 0，27 条 C++ 编译命令中无业务版单文件 `-fno-float-store` 覆盖；EXE SHA256 `d5bb01cb5e2a49e7310672b6dfee84528ade3dc0c5e7223aa1678986a1674c5f`。[短时启动冒烟](ui-redesign/logs/u7-280-ui-shell-smoke.log)确认该 UI 壳进程在 4 秒后仍存活，只结束本次测试 PID；未检查窗口内容或事件循环响应。此壳不含 `business_engine`，因此不提供完整财税报告、资料包或 `--update-health-check` 分支；两次误用该参数启动的本次测试进程均已按完整路径和 PID 精确结束，不能记作健康检查通过。该结果只证明独立 UI 壳可编译并短时启动，**不是完整产品或用户运行包**。

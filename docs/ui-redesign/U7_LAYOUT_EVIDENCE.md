@@ -2,6 +2,18 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 获准的 `_18` 同界面源码原生 Qt 六图
+
+用户允许一轮现役 `_18` 的四形式、居间费及多地收入空态／实算截图。一次运行 `recordingComparisonGeometry recordingViewportAndResultReveal`，[原生 Qt 日志](logs/u7-281-approved-u18-visual.log)为 4 Pass、0 Fail、0 Skip；Qt 5.9/MinGW Release 测试程序 SHA256 `704d2deae09d4d07c04573603a59cb1cb11ead8a956611ece41773335e24b77c`。截图取自同 Qt 界面源码的测试程序，**不是 `_18` 包内 EXE 的直接截图**；从 `_18` 应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362` 到本次测试提交，`app/` 无差异。测试指向 `_18` 资料目录，在 1248×828、`QT_SCALE_FACTOR=1` 下生成一次批次，六张目标图已直接贴入聊天并归档：
+
+| 场景 | 空态 | 实算 | 原录屏帧与对照结论 |
+| --- | --- | --- | --- |
+| 四形式 | [Qt 图](screenshots/u7-281-approved-u18-income-forms-empty-1248.png) | [Qt 图](screenshots/u7-281-approved-u18-income-forms-result-1248.png) | `build/recording-reference/full-028.png`：四卡两列、操作按钮和底部四条资料同屏；首结果框 `(238,321)`，原帧约 `(236,321)`。修正后的 `20000.00` 可完整显示。录屏和测试的输入值不同，故不是同输入金额对照。 |
+| 居间费 | [Qt 图](screenshots/u7-281-approved-u18-intermediary-empty-1248.png) | [Qt 图](screenshots/u7-281-approved-u18-intermediary-result-1248.png) | `build/recording-reference/full-140.png`：六卡、两枚按钮和底部五条资料同屏；首结果框 `(203,243)`，原帧约 `(200,241)`；标题单位及卡头长字段、独立单位可见。测试以 100000 元输入实算，原帧是未测算状态。 |
+| 多地收入 | [Qt 图](screenshots/u7-281-approved-u18-multi-source-empty-1248.png) | [Qt 图](screenshots/u7-281-approved-u18-multi-source-result-1248.png) | `build/recording-reference/full-016.png`：输入、按钮、结果同屏且实算可读，测算按钮 `(467,435)` 接近原帧约 `(467,439)`。**仍有明确差异**：原帧左栏八条资料及结果下方五条资料入口均未出现；原帧最低月工资模式使用同排单选项，当前为下拉框。 |
+
+两种测试都检查外层和表单竖向滚动最大值 0；多地收入结果顶部 y=484、底部 y=766；四形式、居间费各结果浏览器的内部滚动最大值也为 0。六张图能证明这些测试状态的可见布局，不能证明 54 页逐页原样、真实 Windows 125%/150% 显示缩放、动画手感、包内 EXE 直接视觉或完整报告的原版等价。多地收入缺失的资料入口和模式控件是后续 UI 修正项；本次仅归档获准的一轮画面，不改运行包。
+
 ## 2026-10-09 独立 Qt UI 壳编译与短时运行
 
 共享 `smarttaxreports.pri` 的历史注销报告单文件编译覆盖只在 `business_engine` 生效。按 `app/README.md` 用 Qt 5.9/MinGW Release 构建普通 UI 壳，[编译日志](logs/u7-279-ui-shell-build.log)退出 0；27 条 C++ 编译行无 `-fno-float-store`，输出 EXE SHA256 `d5bb01cb5e2a49e7310672b6dfee84528ade3dc0c5e7223aa1678986a1674c5f`。[启动冒烟](logs/u7-280-ui-shell-smoke.log)在 4 秒时确认 UI 壳进程存活，随后只结束该次 PID。`--update-health-check` 只在 `business_engine` 分支支持，故没有将 UI 壳的该参数误用算作健康通过。此壳不携带完整业务运行资源；`_18` 包身份及界面截图状态不变。
