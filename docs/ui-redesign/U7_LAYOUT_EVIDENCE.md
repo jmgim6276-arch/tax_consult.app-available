@@ -2,6 +2,10 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 独立 Qt UI 壳编译与短时运行
+
+共享 `smarttaxreports.pri` 的历史注销报告单文件编译覆盖只在 `business_engine` 生效。按 `app/README.md` 用 Qt 5.9/MinGW Release 构建普通 UI 壳，[编译日志](logs/u7-279-ui-shell-build.log)退出 0；27 条 C++ 编译行无 `-fno-float-store`，输出 EXE SHA256 `d5bb01cb5e2a49e7310672b6dfee84528ade3dc0c5e7223aa1678986a1674c5f`。[启动冒烟](logs/u7-280-ui-shell-smoke.log)在 4 秒时确认 UI 壳进程存活，随后只结束该次 PID。`--update-health-check` 只在 `business_engine` 分支支持，故没有将 UI 壳的该参数误用算作健康通过。此壳不携带完整业务运行资源；`_18` 包身份及界面截图状态不变。
+
 ## 2026-10-09 U6／U7 文库原生 Qt 功能回归（无截图）
 
 在现役源码的 `materialLinksAndLibraryNavigation` 增加仅供测试的 `SYY_SKIP_CAPTURE=1` 分支，默认保存图片行为不变；对真实资料目录断言 149 篇文章、1506 份合同，核对资料打开请求的真实文件路径，完成智能算税／合同模块往返，并进入财税文库核对 149 条实际列表。[Qt 构建](logs/u7-275-library-navigation-qt-build.log)退出 0；将 `SYY_LIBRARY_PATH` 分别指向 U7 `_18` [结果](logs/u7-276-library-navigation-qt-test.log)和 U6 `_2` [结果](logs/u7-277-u6-library-navigation-qt-test.log)时均 3 Pass、0 Fail、0 Skip；[输出清点](logs/u7-278-library-no-capture-inventory.log)确认 0 PNG。原测试通过 Qt 文件 URL 处理器截取请求，未实际启动外部 PDF 阅读器。此轮测试 EXE SHA256 `704d2deae09d4d07c04573603a59cb1cb11ead8a956611ece41773335e24b77c`，不是包内 EXE；运行包、资料内容和生产授权逻辑未改。

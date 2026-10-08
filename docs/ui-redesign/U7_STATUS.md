@@ -16,6 +16,8 @@
 
 **新增源码与完整包证据：**业务版全局 `-ffloat-store` 与历史注销报告的原版浮点显示有差异；仅将该报告源文件单独按 `-fno-float-store` 编译后，[269 组原版源指纹](logs/u7-267-seam-report-source-oracle.log)及[267 份展开 HTML／离线浏览器报告](logs/u7-268-seam-expanded-browser.log)零差异，116 个图表选项零差异。[同源 Qt 54 场景及十页回归](logs/u7-269-seam-calculation-layout-regression.log) 7 Pass、0 Fail；[业务版编译](logs/u7-270-report-seam-business-build.log)退出 0，且已装入上述 `_18` 完整包。所有本轮检查均无新截图；报告严格等价仅覆盖该两类 HTML 的被测合成输入与参数，见[详细边界](U7_LAYOUT_EVIDENCE.md)。
 
+独立 UI 壳也按其自身构建约定重新编译并短时启动：[构建与运行边界](U7_LAYOUT_EVIDENCE.md)证明共享报告 `.pri` 规则未使普通 Qt 工程无法构建；该壳没有完整业务资源，不能替代上面的 `_18` 包。
+
 | 项目 | 当前证据 | 尚未证明或待完成 |
 | --- | --- | --- |
 | 窗口与计算 | 主窗口最小尺寸为 1248×828；与 `_18` 同 UI 源码的[54 场景原生 Qt 无截图回归](logs/u7-269-seam-calculation-layout-regression.log)在 100% 下 7 Pass、0 Fail，逐一实算、保存并检查可见滚动区；[十页定向回归](U7_LAYOUT_EVIDENCE.md)在 100% 与 Qt 1.5 均通过，同屏位置及结果渐显已测。 | 54 页仍未逐页人工对照录屏；零滚动和实算不能证明文字、按钮原样一致。Qt 缩放覆盖参数不是 Windows 系统显示设置；真实 125%/150% 下的文字裁切与视觉尚未实测。`QT_FONT_DPI=144` 在本机探针中未生效。 |
