@@ -2064,7 +2064,7 @@ void SmartTaxWorkspace::ChangeScenario()
         QWidget* cell=new QWidget(m_inputForm); cell->setObjectName("smartTaxField_"+f.id);
         if(sample) cell->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
         QVBoxLayout* cellLayout=new QVBoxLayout(cell); cellLayout->setContentsMargins(0,0,0,0); cellLayout->setSpacing(sample?2:6);
-        auto inputRow=new QHBoxLayout; inputRow->setSpacing(sample?5:6);
+        auto inputRow=new QHBoxLayout; inputRow->setSpacing(sample?5:scenario.id=="income-forms"?2:6);
         const bool choiceGroup=sample && ((scenario.id=="invoice-uplift" && (f.id=="incomeRate" || f.id=="general")) ||
             (scenario.id=="annual-planning" && f.id=="linked"));
         if(sample) {
@@ -2112,6 +2112,23 @@ void SmartTaxWorkspace::ChangeScenario()
             label->setFixedWidth(132);
             inputRow->addWidget(label);
             inputRow->addWidget(input,1);
+            if(scenario.id=="income-forms") {
+                static const QMap<QString,QString> originalUnits={
+                    {"gross",QStringLiteral("元")},{"social",QStringLiteral("元")},
+                    {"fund",QStringLiteral("元")},{"special",QStringLiteral("元")},
+                    {"assessedRate",QStringLiteral("%")},
+                    {"exemptAmount",QStringLiteral("元/月")},{"cost",QStringLiteral("元")}};
+                const QString unitText=originalUnits.value(f.id);
+                if(!unitText.isEmpty()) {
+                    QLabel* unit=Label(unitText,"smartTaxOriginalUnit",cell);
+                    unit->setObjectName("smartTaxOriginalUnit_"+f.id);
+                    QFont font=unit->font();font.setPixelSize(12);unit->setFont(font);
+                    unit->setStyleSheet(QStringLiteral("color:#163A5F;"));
+                    unit->setWordWrap(false);unit->setFixedWidth(unit->fontMetrics().width(unitText)+2);
+                    unit->setAccessibleName(f.label+QStringLiteral("单位：")+unitText);
+                    inputRow->addWidget(unit);
+                }
+            }
         }
         auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);help->setAccessibleName(QStringLiteral("查看%1帮助").arg(f.label));help->setToolTip(help->accessibleName());
         if(sample && scenario.id=="invoice-uplift") {
@@ -3089,7 +3106,7 @@ void SmartTaxWorkspace::ArrangeFields()
                 m_inputs.value(id)->setMinimumWidth(index==2?55:75);
                 m_inputs.value(id)->setFixedHeight(26);
                 m_fieldCells.value(id)->setFixedWidth(id=="cost"?290:
-                    index==2?(id=="assessedRate"?150:190):index==0?270:260);
+                    index==2?(id=="assessedRate"?150:205):index==0?270:260);
                 heading->addWidget(m_fieldCells.value(id));
             }
             layout->addLayout(heading);
@@ -3924,8 +3941,8 @@ void SmartTaxWorkspace::CalculationFinished()
     }
     static_cast<ResultBrowser*>(m_result)->StartReveal();
     m_openReport->setEnabled(true);
-    if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="intermediary" ||
-        CurrentScenario().id=="income-forms")m_openReport->show();
+    if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="intermediary")
+        m_openReport->show();
     m_export->setEnabled(true); m_copy->setEnabled(true); m_clearResult->setEnabled(true);
     m_status->setText(QStringLiteral("计算完成；更改任一参数后需重新计算。"));
     if(IsSampleScenario(CurrentScenario().id)) UpdateBodyLayout();

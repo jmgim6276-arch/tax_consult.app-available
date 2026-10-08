@@ -188,6 +188,14 @@ void SmartTaxTest::recordingComparisonGeometry()
                 auto label=cell->findChild<QLabel*>("smartTaxFieldLabel");QVERIFY(label);
                 QCOMPARE(label->text(),it.value());
                 QVERIFY(label->fontMetrics().width(label->text())<=label->width());
+                auto unit=cell->findChild<QLabel*>("smartTaxOriginalUnit_"+it.key());QVERIFY(unit);
+                const QString expected=it.key()=="assessedRate"?QStringLiteral("%"):
+                    it.key()=="exemptAmount"?QStringLiteral("元/月"):QStringLiteral("元");
+                QCOMPARE(unit->text(),expected);
+                QVERIFY(unit->isVisible());
+                QVERIFY(unit->fontMetrics().width(unit->text())<=unit->width());
+                auto input=workspace->findChild<QWidget*>("smartTaxInput_"+it.key());QVERIFY(input);
+                QVERIFY(unit->mapTo(&window,QPoint()).x()>=input->mapTo(&window,QPoint()).x()+input->width());
             }
         }
         if(id=="intermediary") {
@@ -233,6 +241,14 @@ void SmartTaxTest::recordingComparisonGeometry()
         auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
         calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY(!workspace->ResultHtml().isEmpty());
+        auto openReport=workspace->findChild<QPushButton*>("smartTaxOpenReport");QVERIFY(openReport);
+        QVERIFY(openReport->isEnabled());
+        QCOMPARE(openReport->isVisible(),id=="intermediary");
+        if(id=="income-forms") {
+            auto firstResult=workspace->findChild<QTextBrowser*>("smartTaxModeResult0");QVERIFY(firstResult);
+            QCOMPARE(firstResult->contextMenuPolicy(),Qt::CustomContextMenu);
+            QVERIFY(firstResult->toolTip().contains(QStringLiteral("打开完整报告")));
+        }
         for(int index=0;index<count;++index) {
             auto browser=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));
             QTRY_COMPARE(browser->property("revealProgress").toInt(),100);
