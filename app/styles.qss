@@ -575,6 +575,10 @@ QWidget#smartTaxWorkspace QWidget#smartTaxPropertySaleCommon QDateEdit {
 }
 QTextBrowser#smartTaxResult { background: #FFFFFF; color: #163A5F; border: 1px solid #C7D9EE; }
 QFrame#smartTaxModeCard { background: #FFFFFF; border: 1px solid #C7D9EE; border-radius: 4px; }
+QWidget#smartTaxWorkspace QFrame#smartTaxModeCard QLineEdit,
+QWidget#smartTaxWorkspace QFrame#smartTaxModeCard QComboBox {
+    min-height: 22px; max-height: 26px; padding: 0 4px;
+}
 QLabel#smartTaxModeTitle { color: #164B82; font-size: 13px; font-weight: 700; }
 QPushButton#smartTaxReset, QPushButton#smartTaxCopy, QPushButton#smartTaxExport, QPushButton#smartTaxClearResult,
 QPushButton#smartTaxSourceHelp, QPushButton#smartTaxImport, QPushButton#smartTaxTemplate, QPushButton#smartTaxAddRecord, QPushButton#smartTaxRemoveRecord,

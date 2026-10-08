@@ -3034,7 +3034,7 @@ void SmartTaxWorkspace::ArrangeFields()
         for(int index=0;index<titles.size();++index) {
             QFrame* card=new QFrame(m_resultCards);card->setObjectName("smartTaxModeCard");
             QVBoxLayout* layout=new QVBoxLayout(card);
-            layout->setContentsMargins(6,2,6,3);layout->setSpacing(2);
+            layout->setContentsMargins(0,0,0,3);layout->setSpacing(2);
             QHBoxLayout* heading=new QHBoxLayout;
             heading->setContentsMargins(0,0,0,0);heading->setSpacing(4);
             QLabel* title=Label(titles[index],"smartTaxModeTitle",card);
@@ -3137,7 +3137,7 @@ void SmartTaxWorkspace::ArrangeFields()
             QFrame* card=new QFrame(m_resultCards);
             card->setObjectName("smartTaxModeCard");
             QVBoxLayout* layout=new QVBoxLayout(card);
-            layout->setContentsMargins(6,2,6,3); layout->setSpacing(2);
+            layout->setContentsMargins(0,0,0,3); layout->setSpacing(2);
             auto heading=new QHBoxLayout;
             heading->setContentsMargins(0,0,0,0);heading->setSpacing(5);
             QLabel* modeTitle=Label(modeTitles[index],"smartTaxModeTitle",card);
@@ -3175,7 +3175,9 @@ void SmartTaxWorkspace::ArrangeFields()
             cards->addWidget(card,index/2,index%2);
         }
         for(int row=0;row<3;++row) cards->setRowStretch(row,1);
-        for(int column=0;column<2;++column) cards->setColumnStretch(column,1);
+        cards->setHorizontalSpacing(6);
+        cards->setColumnStretch(0,485);
+        cards->setColumnStretch(1,515);
         m_detail->setProperty("layoutMode","six-modes");
         return;
     }

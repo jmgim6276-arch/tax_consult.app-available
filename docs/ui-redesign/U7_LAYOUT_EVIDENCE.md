@@ -1,5 +1,11 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 多形式与居间费结果卡非截图几何修正
+
+原帧 `full-028.png`、`full-140.png` 是未测算页；此前 `_4` 实算截图的四形式蓝框上沿约 y=333、居间费上/中/下三排约 y=245/449/635。检查 Qt 控件实测发现，卡片内原本指定 `setFixedHeight(26)` 的输入实际为 36 像素：全局 `QWidget#smartTaxWorkspace QLineEdit/QComboBox` 的 `min-height:34px` 覆盖了场景布局。仅在结果卡下把输入限制为 26 像素，卡片内部留白收紧；居间费两列宽度按录屏调整。没有改请求值、引擎或报告 HTML。
+
+在原生 Qt 1248×828、96 DPI 上执行**非截图** `recordingComparisonGeometry recordingFooterLinks sidebarRecordingArticles peopleSyncSourceBehavior scenarioContracts calculationExamples`，[Qt 构建](logs/u7-170-comparison-compact-qt-build.log)退出 0，[日志](logs/u7-171-comparison-compact-qt-tests.log) 8 Pass、0 Fail。蓝框实测左上角：四形式首排 `(238,321)`、第二排 `(238,562)`，原帧约 `(236,321)`、`(236,559)`；居间费左上 `(203,243)`、中排 `(203,437)`、下排 `(203,623)`，右列 x=`703`，原帧约左 x=`200`、右 x=`703`，三排 y=`241/433/625`。卡片输入实测 26 像素，空态卡内无滚动；实算后的资料入口和结果回归亦通过。差异现为数个像素，**尚无修正后截图，不能凭几何断言宣称视觉完全一致**。旧 `_6` 包及以下 `_5`/`_4` 图片均不含本修正；独立新包待验。
+
 ## 2026-10-08 `_6` 右下角入口完整内部包
 
 `_6` 包采用源码 `0aeb36639dd8a636309668639014e33a4bd9934b`，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_6\START.cmd`。manifest SHA256 `ff5bd5d73151d8397dc594a4280c01c1f43361bf2fa1de69c0e39151ced11dcf`、EXE SHA256 `a54ddc5ea7e32c9ecbbae6d8772b33fbfbe22585621480eb7c39c5b40eaefe08`。[业务编译](logs/u7-167-people-footer-business-build.log)、[打包](logs/u7-168-people-footer-package-stage.log)、[包级验证](logs/u7-169-people-footer-package-verify.log)退出 0，5518 文件哈希、原生 Qt 启动、匿名财报四实物、149 篇文章及 1506 份合同通过。[机器结果](evidence/u7-people-footer-package-result.json)。包内右下角入口已按录屏文字和已有文库资源接通；**没有 `_6` 修正后的自动截图**。下一节两图属于 `_5`，仅证明修正前的同步状态和差异。

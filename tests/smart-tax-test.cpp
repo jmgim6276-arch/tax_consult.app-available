@@ -143,6 +143,7 @@ private slots:
     void sourceInfoDialog();
     void nativeWindowSizesAndDpi();
     void recordingViewportAndResultReveal();
+    void recordingComparisonGeometry();
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
     void sidebarRecordingArticles();
@@ -151,6 +152,39 @@ private slots:
     void recordingEquityDrag();
     void equitySparseSlots();
 };
+
+void SmartTaxTest::recordingComparisonGeometry()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    for(const QString& id:{QStringLiteral("income-forms"),QStringLiteral("intermediary")}) {
+        QVERIFY(workspace->OpenScenario(id));QTest::qWait(70);
+        auto cards=workspace->findChild<QWidget*>("smartTaxModeCards");QVERIFY(cards);
+        qInfo()<<"COMPARISON_GEOMETRY"<<id<<"cards"<<cards->mapTo(&window,QPoint())<<cards->size();
+        const int count=id=="income-forms"?4:6;
+        const QList<int> recordingTop=id=="income-forms"?QList<int>{321,321,559,559}:
+            QList<int>{241,241,433,433,625,625};
+        const QList<int> recordingLeft=id=="income-forms"?QList<int>{236,720,236,720}:
+            QList<int>{200,703,200,703,200,703};
+        for(int index=0;index<count;++index) {
+            auto browser=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));
+            QVERIFY(browser && browser->isVisible());
+            qInfo()<<"COMPARISON_BROWSER"<<id<<index<<browser->mapTo(&window,QPoint())<<browser->size()
+                <<"card"<<browser->parentWidget()->mapTo(&window,QPoint())<<browser->parentWidget()->size();
+            const QPoint topLeft=browser->mapTo(&window,QPoint());
+            QVERIFY(qAbs(topLeft.y()-recordingTop[index])<=5);
+            QVERIFY(qAbs(topLeft.x()-recordingLeft[index])<=4);
+            QCOMPARE(browser->verticalScrollBar()->maximum(),0);
+        }
+        for(const QString& field:id=="income-forms"?QStringList{"extraSocial","laborPayment","assessedRate","exemptAmount","cost"}:
+                QStringList{"assessedRate","exemptAmount","cost","partnershipCost","companyCost","bossSalary"}) {
+            auto input=workspace->findChild<QWidget*>("smartTaxInput_"+field);QVERIFY(input);
+            qInfo()<<"COMPARISON_INPUT"<<id<<field<<input->mapTo(&window,QPoint())<<input->size()
+                <<"cell"<<input->parentWidget()->size();
+            QVERIFY(input->height()<=26);
+        }
+    }
+}
 
 void SmartTaxTest::annualRecordingLinks()
 {
