@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 左栏资料入口独立内部包（本机包级通过，视觉待核）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从源码检查点 `ec7779edd7da0ef1f361e355dec3669668e91730` / `checkpoint/20261008-u7-context-article-rail` 出发，本次仅登记独立包及核验实物，预定文档检查点为 `checkpoint/20261008-u7-sidebar-package-candidate`；应用源码未再改。**新的可测试入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_2\START.cmd`，包含年薪、多人、多形式和股权页的场景左栏资料入口。包内源码 `ec7779edd7da0ef1f361e355dec3669668e91730`，manifest SHA256 `69831c2d972b57ebf55462591cc6983bd2a1236494cecb4191393a23c66a7f53`，EXE SHA256 `b593fdf6d6a31d32bcb3965a9c743cfa4764f160c310478329bca55af8c62031`，Qt 5.9/MinGW `business_engine` Release `-ffloat-store`，5518 个清单文件含 149 篇文章、1506 份合同、Excel/PDF workers、PDFium、Qt 和原 PPT 环境。从 U6 已验包逐件核对哈希复制资源，并在隔离开发变量的 Windows Qt 子进程中完成平台启动自检及同一合成财报的财务/税务 HTML、PPTX 四实物生成，退出 0；见[打包](ui-redesign/logs/u7-141-sidebar-package-stage.log)、[包级校验](ui-redesign/logs/u7-142-sidebar-package-verify.log)、[结果 JSON](ui-redesign/evidence/u7-sidebar-package-result.json)。
+
+这是**内部测试候选**。左栏新画面还没有修正后的自动 Qt 截图；此前允许的视觉轮次已用完，因此不能宣称四页与录屏逐像素一致。多形式“核定个体户如何计算个税”仍因候选正文不唯一而禁用；其他底部资料目标、多人默认人数、居间费长结果、税负选填字段仍有差异。原版四报告严格同输入等价、125%／150% DPI、生产账号和干净 Windows 尚未验收。旧 U7 `_1` 和用户已确认显示 149 篇文库的 U6 `_2` 均不覆盖；运行回退用 U6 `_2` **整个目录**，源码回退用 `checkpoint/20261008-u7-context-article-rail`。下一步在获准的自动视觉轮次中核对 `_2` 的左栏画面，再继续逐页处理原版入口、结果内容和布局；PR 保持 Draft，不合并、生产部署或客户分发。
+
 ## U7 录屏左栏文章入口（源码已验，独立包待重建）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `47e364aa5355c8648ecad81aa57f9abb2c24aaa3` / `checkpoint/20261008-u7-postfix-visual-evidence` 继续；本源码检查点预定标签 `checkpoint/20261008-u7-context-article-rail`。原录屏年薪、多人、多形式和股权页的左栏资料标题随场景改变，当前 Qt 原先只保留了导航，文章区空白。现按录屏四页的标题与顺序恢复场景左栏，接到现有文库 PDF 与授权检查；进入首页或其他模块即隐藏。年薪 8 条、多人 6 条、股权 2 条都有可核实 PDF；多形式 6 条中 5 条有对应正文，“核定个体户如何计算个税”对应多种不同核定方式，无法确认唯一目标，故可见但禁用。未更改税率、公式、授权判断和报告正文。

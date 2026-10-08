@@ -1,5 +1,11 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 左栏入口独立 U7 内部候选包
+
+从源码 `ec7779edd7da0ef1f361e355dec3669668e91730` / `checkpoint/20261008-u7-context-article-rail` 打包至 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_2\START.cmd`，未覆盖 `_1` 或 U6 `_2`。manifest SHA256 `69831c2d972b57ebf55462591cc6983bd2a1236494cecb4191393a23c66a7f53`，EXE SHA256 `b593fdf6d6a31d32bcb3965a9c743cfa4764f160c310478329bca55af8c62031`。Qt 5.9/MinGW Release `business_engine` 用 `-ffloat-store` 编译；U6 已验 manifest 中非 EXE 资源逐件核哈希后复制，含文库 149、合同 1506、workers 和 PPT 运行环境，共 5518 文件。[打包记录](logs/u7-141-sidebar-package-stage.log)。
+
+`verify-smart-tax-internal.py` 在隔离开发环境变量的本机 Windows Qt 子进程中通过 5518 文件清单哈希、平台插件启动自检、同一合成财报的财务/税务 HTML/PPTX 四份实物生成；退出 0。[包级日志](logs/u7-142-sidebar-package-verify.log)、[结果 JSON](evidence/u7-sidebar-package-result.json)。这是本机包级运行证据，不证明新增左栏已经经过自动视觉核对，不证明原版报告严格同输入等价、125%/150% DPI、生产账号或干净 Windows。运行时可能新增清单外日志；核验只承诺清单所列 5518 文件哈希。下一步需在用户允许的新自动视觉轮次检查 `_2` 左栏画面。
+
 ## 2026-10-08 原录屏四页的左栏资料入口
 
 关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，起点 `47e364aa5355c8648ecad81aa57f9abb2c24aaa3`。对照录屏 `full-008.png`、`full-024.png`、`full-028.png`、`full-088.png`：四页左下角都有随场景变化的文章标题；旧 Qt 仅有七项模块导航，左栏资料区缺失。现恢复年薪 8 条、多人 6 条、多形式 6 条、股权 2 条。包内 `library/index.json` 的 149 篇文章中，年薪、多人、股权的目标均可找到；多形式页 6 条中 5 条可直接匹配，核定个体户文章按定期定额、核定利润率和核定附征率分成不同正文，未证明录屏那一条的实际目标，因此禁用并提示，不任选其一。年薪“专项附加扣除如何扣”指向 `article-1-14`《发工资的8项专项附加扣除》，其 PDF 首屏确有该主题；“年中更新专项附加扣除如何处理”指向 `article-1-40-1`，首屏明确讨论年中变更。场景切换、返回首页、切换模块时左栏同步更新或隐藏；打开 PDF 走原 `tax-library` 授权和资料路径检查。
