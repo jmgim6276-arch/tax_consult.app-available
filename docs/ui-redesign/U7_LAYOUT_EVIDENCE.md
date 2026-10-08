@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_12` 原版单位与报告入口完整包
+
+`_12` 从应用源码 `56e5783290e23c812341d6e52c525053a8d20f96` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_12\START.cmd`，manifest SHA256 `3f1d50929eae4529ff4de46ebd4f54cec0a76e21cf3b37e17411e2444af5cad1`、EXE SHA256 `b6c4d2a498fee9be3e61aee1acd92dfdb2f071925a9ddbb0604d3b32073d0009`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-202-original-units-package-stage.log)、[包级验证](logs/u7-203-original-units-package-verify.log)退出 0，[结果 JSON](evidence/u7-original-units-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动和匿名合成财报四实物。包内已包含下节七处单位和报告入口位置修正；**没有 `_12` 获准原生截图**，`_8` 图是旧状态。本机包级通过不代表全场景录屏一致或原版完整报告严格等价。
+
 ## 2026-10-08 四形式原版单位与底部报告入口：非截图修正
 
 录屏 `full-028.png` 显示七处金额/税率单位为输入框右侧独立文字；Qt 源码现按原帧添加“元、%、元/月”，仍按原 `extraSocial` 等字段向引擎传值。原 `qgsdbcsdlg.cpp` 只有测算/清空操作，Qt 先前实算后出现的“打开完整报告”链接占用了底部四条资料的一部分；现四形式页不显示这条额外链接，完整 HTML 报告仍通过结果框右键菜单在独立浏览器打开。居间费原 `qjjfdlg.cpp` 有报告按钮，保持其结果态入口。
