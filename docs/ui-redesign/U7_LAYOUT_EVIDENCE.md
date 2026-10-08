@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_15` 居间费原帧文字与单位完整包
+
+`_15` 从应用源码 `cd560a639887e71b0e8eaec4646420ef3fe123d3` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_15\START.cmd`，manifest SHA256 `2af849ad582079d5594829216e750efe4378d95106d9f1210427a2798fdb0c9d`、EXE SHA256 `cc71044542ae3e031be51c494ec4da67fbca01ffd095be1bbfe968e67519372a`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-218-intermediary-units-package-stage.log)、[包级验证](logs/u7-219-intermediary-units-package-verify.log)退出 0，[结果 JSON](evidence/u7-intermediary-units-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动和匿名合成财报四实物。包中已包含下节居间费文字/单位修正及 `_14` 缺省输入修正。**没有 `_15` 获准截图**，`_12` 四图仅可对照旧状态；包级通过不证明录屏逐页视觉一致或原报告严格等价。
+
 ## 2026-10-08 居间费原帧文字与单位：非截图修正
 
 对照 `build/recording-reference/full-140.png`，原标题含“（单位：元）”，核定卡写“个税免税额度”，查账及个独/合伙卡写“一年能取得的有效成本费用”，卡头输入框旁另有 `%`、`元/月` 或 `元`；`_12` 画面中的 Qt 文案缩写且无这些单位。源码已恢复标题、原文和六处独立单位，并给长文案留足同排宽度；原输入帮助仍可用，值和计算请求未变。[Qt 编译](logs/u7-215-intermediary-units-qt-build.log)、[业务编译](logs/u7-217-intermediary-units-business-build.log)退出 0，[非截图回归](logs/u7-216-intermediary-units-qt-tests.log) 8 Pass、0 Fail，检查文字和单位、控件边界、零滚动、实算及 54 场景契约。**新源码尚未独立打包，也没有获准新截图**；`_12` 旧图不能用于证明本次视觉效果。
