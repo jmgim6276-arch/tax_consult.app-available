@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 居间费缺省输入：非截图修正
+
+原程序缺省配置与执行规格的居间费收入为空、社保方式为第一项、月免税额为 20000；`_12` 获准空态图中 Qt 显示预填收入 100000、第三项及月免税额 0.00。源码已校正这三个初始值，未改字段含义和计算公式。[Qt 构建](logs/u7-210-intermediary-defaults-qt-build.log)、[业务构建](logs/u7-212-intermediary-defaults-business-build.log)退出 0，[非截图回归](logs/u7-211-intermediary-defaults-qt-tests.log) 8 Pass、0 Fail：空收入不出结果，输入 100000 后真实计算，免税额变更会清除旧结果且重算值变化，离开再返回保留输入，默认 `20000.00` 可完整容纳在输入框；几何与 54 场景契约仍通过。**`_12` 图仍是旧状态，新源码尚未独立打包或获准抓取修正后截图。**
+
 ## 2026-10-08 `_13` 月免税额宽度完整包
 
 `_13` 从应用源码 `edc309f9e10f9a36d88a32b075a5fe177704a929` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_13\START.cmd`，manifest SHA256 `c762526e6af853c56bff7d3f1ce4dba212c63126c1a995fb4b1b061d3883c019`、EXE SHA256 `b99b253b3fd3f6781bf75a12d0883dec2a4f4e9a51f8d98e9d8a14cd944e8c96`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-208-exempt-width-package-stage.log)、[包级验证](logs/u7-209-exempt-width-package-verify.log)退出 0，[结果 JSON](evidence/u7-exempt-width-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动和匿名合成财报四实物。包中已包含下节输入宽度修正；**没有 `_13` 获准截图**，`_12` 图仍为裁切前状态。本机包级通过不证明原录屏逐页一致或严格报告等价。

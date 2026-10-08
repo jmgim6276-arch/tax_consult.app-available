@@ -145,6 +145,7 @@ private slots:
     void recordingViewportAndResultReveal();
     void recordingComparisonGeometry();
     void recordingIncomeFormsSocialOption();
+    void recordingIntermediaryOriginalDefaults();
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
     void sidebarRecordingArticles();
@@ -206,6 +207,12 @@ void SmartTaxTest::recordingComparisonGeometry()
             QCOMPARE(exemptHelp->parentWidget()->objectName(),QStringLiteral("smartTaxModeCard"));
         }
         if(id=="intermediary") {
+            auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
+            QVERIFY(gross->text().isEmpty());
+            auto socialMode=workspace->findChild<QComboBox*>("smartTaxInput_socialMode");QVERIFY(socialMode);
+            QCOMPARE(socialMode->currentData().toInt(),0);
+            auto exempt=workspace->findChild<QLineEdit*>("smartTaxInput_exemptAmount");QVERIFY(exempt);
+            QCOMPARE(exempt->text(),QStringLiteral("20000.00"));
             const QMap<QString,QString> labels={{"assessedRate",QStringLiteral("个税税率")},
                 {"exemptAmount",QStringLiteral("月免税额度")},{"cost",QStringLiteral("年成本费用")},
                 {"partnershipCost",QStringLiteral("年成本费用")},{"companyCost",QStringLiteral("年成本费用")},
@@ -245,6 +252,8 @@ void SmartTaxTest::recordingComparisonGeometry()
             QVERIFY(input->height()<=26);
         }
         if(capture)QVERIFY(window.grab().save(QStringLiteral("capture/u7-8-%1-empty-1248.png").arg(id)));
+        if(id=="intermediary")
+            workspace->findChild<QLineEdit*>("smartTaxInput_gross")->setText(QStringLiteral("100000.00"));
         auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
         calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY(!workspace->ResultHtml().isEmpty());
@@ -303,6 +312,36 @@ void SmartTaxTest::recordingIncomeFormsSocialOption()
     check=workspace->findChild<QCheckBox*>("smartTaxExtraSocialCheckbox");QVERIFY(check);
     option=workspace->findChild<QComboBox*>("smartTaxInput_extraSocial");QVERIFY(option);
     QVERIFY(!check->isChecked());QCOMPARE(option->currentData().toInt(),0);
+}
+
+void SmartTaxTest::recordingIntermediaryOriginalDefaults()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("intermediary"));
+    auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
+    auto socialMode=workspace->findChild<QComboBox*>("smartTaxInput_socialMode");QVERIFY(socialMode);
+    auto exempt=workspace->findChild<QLineEdit*>("smartTaxInput_exemptAmount");QVERIFY(exempt);
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    QVERIFY(gross->text().isEmpty());QCOMPARE(socialMode->currentData().toInt(),0);
+    QCOMPARE(exempt->text(),QStringLiteral("20000.00"));
+    QVERIFY(exempt->fontMetrics().width(exempt->text())+10<=exempt->width());
+    calculate->click();QVERIFY(workspace->ResultHtml().isEmpty());
+    gross->setText(QStringLiteral("100000.00"));
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    const QString originalDefault=workspace->ResultHtml();QVERIFY(!originalDefault.isEmpty());
+    exempt->setText(QStringLiteral("0.00"));QVERIFY(workspace->ResultHtml().isEmpty());
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->ResultHtml()!=originalDefault);
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->OpenScenario("intermediary"));
+    gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
+    socialMode=workspace->findChild<QComboBox*>("smartTaxInput_socialMode");QVERIFY(socialMode);
+    exempt=workspace->findChild<QLineEdit*>("smartTaxInput_exemptAmount");QVERIFY(exempt);
+    QCOMPARE(gross->text(),QStringLiteral("100000.00"));
+    QCOMPARE(socialMode->currentData().toInt(),0);
+    QCOMPARE(exempt->text(),QStringLiteral("0.00"));
 }
 
 void SmartTaxTest::annualRecordingLinks()
@@ -500,7 +539,7 @@ void SmartTaxTest::recordingFooterLinks()
     QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/1-17/index.pdf"));
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
-    QVERIFY(report->isVisible() && report->isEnabled());
+    QVERIFY(!report->isVisible() && report->isEnabled());
     for(auto* link:links)
         QVERIFY2(link->fontMetrics().width(link->text())<=link->width()-2,
             qPrintable(QStringLiteral("测算后资料标题被截断：")+link->text()));
@@ -563,6 +602,7 @@ void SmartTaxTest::recordingFooterLinks()
         QVERIFY(links[i]->mapTo(&window,QPoint(0,links[i]->height())).y()<=window.height());
         if(i>0)QVERIFY(!links[i]->isEnabled());
     }
+    workspace->findChild<QLineEdit*>("smartTaxInput_gross")->setText(QStringLiteral("100000.00"));
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(report->isVisible() && report->isEnabled());
     for(auto* link:links)
@@ -994,6 +1034,7 @@ void SmartTaxTest::recordingViewportAndResultReveal()
         auto browser=modeCards->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));
         QVERIFY(browser); modeResults<<browser;
     }
+    workspace->findChild<QLineEdit*>("smartTaxInput_gross")->setText(QStringLiteral("100000.00"));
     calculate->click(); QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(!workspace->ResultHtml().isEmpty());
     for(QTextBrowser* browser:modeResults) QVERIFY(!browser->toPlainText().trimmed().isEmpty());
