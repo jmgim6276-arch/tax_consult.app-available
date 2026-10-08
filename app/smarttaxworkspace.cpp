@@ -1973,6 +1973,14 @@ void SmartTaxWorkspace::ChangeScenario()
     } else {
         m_resultActionsLayout->addStretch();
     }
+    if(people) {
+        QPushButton* link=footerLink(QStringLiteral("发工资的8个证据链"),
+            QStringLiteral("article-1-9"),m_actionRowHost);
+        link->setFixedWidth(151);
+        qobject_cast<QHBoxLayout*>(m_actionRowHost->layout())->addWidget(link);
+        link->show();
+        m_footerLinks<<link;
+    }
     m_clearResult->setVisible(true);
     m_actionLead->setVisible(true);m_actionGap->setVisible(true);
     if(sample) {
@@ -2267,7 +2275,7 @@ void SmartTaxWorkspace::ChangeScenario()
             QWidget* guidance=new QWidget(panel);guidance->setFixedHeight(15);
             QHBoxLayout* guidanceRow=new QHBoxLayout(guidance);
             guidanceRow->setContentsMargins(0,0,0,0);guidanceRow->setSpacing(0);
-            QLabel* hint=Label(QStringLiteral("双击空白行可新增人员；右键可编辑名称或删除人员（至少保留 2 人）"),
+            QLabel* hint=Label(QStringLiteral("注意：双击某条记录可修改人员信息，右键可删除单条记录　最多允许添加5个人员信息"),
                 "smartTaxPeopleHint",guidance);
             hint->setStyleSheet(QStringLiteral("color:#1768B3;font-size:12px;"));
             guidanceRow->addWidget(hint);

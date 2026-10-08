@@ -1,5 +1,13 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_5` 获准多人同步截图与后续右下角修正
+
+用户允许一轮 `_5` 多人页原生 Qt 自动截图。固定 `_5` 应用源码 `af31298acae49cb69f0b2022be5320ed28db17c1` 的测试程序一次批量执行 `uiLifecycleAndCapture recordingViewportAndResultReveal peopleSyncSourceBehavior`，[原生日志](logs/u7-165-people-approved-visual.log) 5 Pass、0 Fail、0 Skip、约 42 秒；含 54 场景原引擎实算及可见滚动断言。1248×828 / 96 DPI 下，[一人同步未测算](screenshots/u7-165-people-sync-planning-1248.png)和[加入第二人后的实算](screenshots/u7-165-people-sync-result-1248.png)已直接贴在聊天中。两张均为与 `_5` 包**相同应用源码**的 Qt 测试程序截图，非包内 EXE 截图；截图只能记录结果终态，动效由现有 Qt 测试单独覆盖。
+
+对照录屏 `full-024.png`：同步勾选、首行扣除、五个可见人员位置加汇总、测算与清空按钮同屏；表格上沿约 y=486（原版约 y=482），按钮上沿约 y=743（原版约 y=743），整页及可见区域滚动为 0。测试样例上方扣除 1000/500/2000 与录屏已保存的 912.9/172.8/3000 不同，因此金额值不是同输入视觉比较。`_5` 的空态用浅蓝边框明确框出，实算后深蓝底白字可读。**仍有明确差异**：录屏右下角“发工资的8个证据链”在 `_5` 中缺失，当前相近文章只在左栏且名称不同；表格提示语不同；录屏原样深色皮肤按用户选择适配为蓝白色。
+
+此后源码已补右下角原名入口，使用包内已有 `article-1-9`，并把提示改成录屏措辞；[Qt 构建](logs/u7-166-people-footer-qt-build.log)退出 0，[非截图定向测试](logs/u7-166-people-footer-functional.log) 6 Pass、0 Fail。Qt 几何断言测得入口 x=1041/y=750，原帧约 x=1052/y=753；入口可见、文字完整、资源有效，54 场景契约和多人同步回归通过。该后续源码修正**不在 `_5` 包和本节两张截图中**，实际视觉及完整包待下一步验核。以上不证明逐页原样等价、严格报告同输入等价或 125%/150% DPI。
+
 ## 2026-10-08 U7 `_5` 独立内部包与 `_4` 获准修正后截图
 
 U7 `_5` 从源码 `af31298acae49cb69f0b2022be5320ed28db17c1` 打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_5\START.cmd`，manifest SHA256 `08edb86a3bc4d20a54b33090980ce2bab41500bd7131d0bcc6585b88a681b63c`、EXE SHA256 `fb40ba3486ac5c204757f4f6c5a8e321fcbc7eafcdd4d9110a8f13a73ab934e2`；[打包](logs/u7-163-people-package-stage.log)、[包级核验](logs/u7-164-people-package-verify.log)退出 0，5518 文件、149 篇文库、1506 份合同及匿名财报四实物通过。[结果 JSON](evidence/u7-people-package-result.json)。包内多人同步功能的非截图回归见下节；**本节六张图片均来自 `_4`，不包含新多人控件**。

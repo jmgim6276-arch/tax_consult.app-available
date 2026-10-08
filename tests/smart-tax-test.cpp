@@ -281,6 +281,22 @@ void SmartTaxTest::sidebarRecordingArticles()
     QCOMPARE(links.size(),6);
     QCOMPARE(links[0]->text(),QStringLiteral("老板要给自己发工资吗?"));
     QCOMPARE(links[1]->property("resourceId").toString(),QStringLiteral("article-1-37"));
+    auto peopleFooter=workspace->findChildren<QPushButton*>("smartTaxFooterLink");
+    QCOMPARE(peopleFooter.size(),1);
+    QCOMPARE(peopleFooter[0]->text(),QStringLiteral("发工资的8个证据链"));
+    QCOMPARE(peopleFooter[0]->property("resourceId").toString(),QStringLiteral("article-1-9"));
+    QCoreApplication::processEvents();
+    qInfo()<<"PEOPLE_FOOTER"<<peopleFooter[0]->isEnabled()<<peopleFooter[0]->isVisible()
+        <<peopleFooter[0]->geometry()<<peopleFooter[0]->parentWidget()->isVisible()
+        <<peopleFooter[0]->mapTo(&window,QPoint())
+        <<peopleFooter[0]->parentWidget()->mapTo(&window,QPoint());
+    QVERIFY(peopleFooter[0]->isEnabled() && peopleFooter[0]->isVisible());
+    auto clearResult=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clearResult);
+    QVERIFY(peopleFooter[0]->mapTo(&window,QPoint()).x()>
+        clearResult->mapTo(&window,QPoint(clearResult->width(),0)).x());
+    QVERIFY(qAbs(peopleFooter[0]->mapTo(&window,QPoint()).x()-1052)<=30);
+    QVERIFY(qAbs(peopleFooter[0]->mapTo(&window,QPoint()).y()-753)<=20);
+    QVERIFY(peopleFooter[0]->fontMetrics().width(peopleFooter[0]->text())<=peopleFooter[0]->width()-2);
     QVERIFY(workspace->OpenScenario("income-forms"));
     links=sidebar->findChildren<QPushButton*>("sidebarResourceLink",Qt::FindDirectChildrenOnly);
     QCOMPARE(links.size(),6);
