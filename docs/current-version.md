@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## U7 多人同步交互源码候选（功能已验，运行包与视觉待验）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `dd17cda03a252c7668753133e1237fe8c4e07ecd` / `checkpoint/20261008-u7-people-source-audit` 出发，预定源码检查点 `checkpoint/20261008-u7-people-sync-source`。Qt 多人页按原归档交互增加同步勾选：初始勾选且表格首行来自上方单人三项扣除；编辑上方数值会更新首行，取消勾选移除首行，重新勾选插入首行，清空人员在勾选时保留首行，至多 5 人，切换单位与场景会保持同步状态。**一人仍不能测算**，添加第二人后继续由未改动的原计算引擎实算。请求字段、税率、公式、授权与保存的完整报告均未改。
+
+Qt 5.9/MinGW 测试程序编译退出 0，[定向功能回归](ui-redesign/logs/u7-158-people-sync-qt-tests.log) 5 Pass、0 Fail，含同步状态、一次一人拒绝、两人实算、单位转换、草稿恢复、满五人保护、54 场景引擎合同和算例。[UI 壳静态检查](ui-redesign/logs/u7-159-people-sync-ui-shell-static.log)通过，[`business_engine` Release `-ffloat-store` 编译](ui-redesign/logs/u7-161-people-sync-business-build.log)退出 0，EXE SHA256 `fb40ba3486ac5c204757f4f6c5a8e321fcbc7eafcdd4d9110a8f13a73ab934e2`。另试通用 `build-readiness.ps1` 时因当前环境 PATH 未包含 Qt/编译器、生成的 `caishui-version.h` 和 `account-endpoint.h` 不在源码根目录而失败，[原输出](ui-redesign/logs/u7-160-people-sync-build-readiness-failed.log)保留；它不能算通过，也不能推翻上述实际编译。此次未执行任何新的自动截图或完整包校验。
+
+最新**已验可运行完整包仍是 U7 `_4`**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_4\START.cmd`，包内源码 `583c924508e214ec09b5de9f163d6577f26e78f8`，manifest SHA256 `a73533b33693e1dbf1c405326c9385a1e4baf05a19c808b780e30a5566e6e9e4`；5518 文件含 149 篇文库、1506 份合同、workers/PPT 等，见下节包级证据。它**不含本次多人同步**；当前源码运行状态为 `pending:checkpoint/20261008-u7-people-sync-source`。源码回退用 `checkpoint/20261008-u7-people-source-audit`，运行回退用 U6 `_2` 整目录。下一步先按新源码独立打包并校验 U7 `_5`；用户明确批准新的 impeccable 自动视觉轮次后，再抓原生 Qt 修正后画面并贴在聊天中。PR 保持 Draft，不作客户分发。
+
 ## U7 多人页原版交互核实（文档检查点，运行包不变）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `790d77e2f83d8d9cc97b4197abb9b019eebcf8bc` / `checkpoint/20261008-u7-footer-postfix-package` 出发，本次只更正原版多人交互的证据解释；预定检查点 `checkpoint/20261008-u7-people-source-audit`。最新可测试包仍为 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_4\START.cmd`，包内源码 `583c924508e214ec09b5de9f163d6577f26e78f8`，manifest SHA256 `a73533b33693e1dbf1c405326c9385a1e4baf05a19c808b780e30a5566e6e9e4`；5518 文件、149 篇文库、1506 份合同、workers/PPT 和 `business_engine -ffloat-store` 构建及包级证据沿用下一节。未重新构建或抓取 `_4` 修正后画面。

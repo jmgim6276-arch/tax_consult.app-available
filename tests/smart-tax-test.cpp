@@ -147,6 +147,7 @@ private slots:
     void annualRecordingLinks();
     void sidebarRecordingArticles();
     void recordingFooterLinks();
+    void peopleSyncSourceBehavior();
     void recordingEquityDrag();
     void equitySparseSlots();
 };
@@ -183,6 +184,64 @@ void SmartTaxTest::annualRecordingLinks()
     links[0]->click();
     QCOMPARE(browse.size(),1);
     QCOMPARE(browse.first().first().toString(),QStringLiteral("【合同协议】劳务劳动合同"));
+}
+
+void SmartTaxTest::peopleSyncSourceBehavior()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("people-planning"));
+    auto table=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(table);
+    auto sync=workspace->findChild<QCheckBox*>("smartTaxPeopleSync");QVERIFY(sync);
+    auto count=workspace->findChild<QLabel*>("smartTaxPeopleCount");QVERIFY(count);
+    auto action=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(action);
+    auto add=workspace->findChild<QPushButton*>("smartTaxAddRecord");QVERIFY(add);
+    auto clear=workspace->findChild<QPushButton*>("smartTaxRemoveRecord");QVERIFY(clear);
+    auto social=workspace->findChild<QLineEdit*>("smartTaxInput_social");QVERIFY(social);
+    QCOMPARE(table->rowCount(),1);
+    QCOMPARE(count->text(),QStringLiteral("当前人数：1 人"));
+    QVERIFY(sync->isChecked());
+    QCOMPARE(table->item(0,0)->text(),social->text());
+    QVERIFY(!(table->item(0,0)->flags()&Qt::ItemIsEditable));
+    action->click();QTRY_VERIFY_WITH_TIMEOUT(action->isEnabled(),30000);
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    social->setText("1200.00");
+    QCOMPARE(table->item(0,0)->text(),QStringLiteral("1200.00"));
+    add->click();QCOMPARE(table->rowCount(),2);
+    action->click();QTRY_VERIFY_WITH_TIMEOUT(action->isEnabled(),30000);
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    sync->setChecked(false);
+    QCOMPARE(table->rowCount(),1);
+    QCOMPARE(count->text(),QStringLiteral("当前人数：1 人"));
+    QVERIFY(table->item(0,0)->flags()&Qt::ItemIsEditable);
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    sync->setChecked(true);
+    QCOMPARE(table->rowCount(),2);
+    QCOMPARE(table->item(0,0)->text(),social->text());
+    QCOMPARE(table->item(1,0)->text(),QStringLiteral("1000.00"));
+    clear->click();QCOMPARE(table->rowCount(),1);
+    QCOMPARE(table->item(0,0)->text(),social->text());
+    auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);
+    unit->setCurrentIndex(1);
+    QCOMPARE(table->item(0,0)->text(),social->text());
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->OpenScenario("people-planning"));
+    table=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(table);
+    sync=workspace->findChild<QCheckBox*>("smartTaxPeopleSync");QVERIFY(sync);
+    social=workspace->findChild<QLineEdit*>("smartTaxInput_social");QVERIFY(social);
+    QVERIFY(sync->isChecked());QCOMPARE(table->rowCount(),1);
+    QCOMPARE(table->item(0,0)->text(),social->text());
+    sync->setChecked(false);QCOMPARE(table->rowCount(),0);
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->OpenScenario("people-planning"));
+    table=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(table);
+    sync=workspace->findChild<QCheckBox*>("smartTaxPeopleSync");QVERIFY(sync);
+    QVERIFY(!sync->isChecked());QCOMPARE(table->rowCount(),0);
+    add=workspace->findChild<QPushButton*>("smartTaxAddRecord");QVERIFY(add);
+    for(int i=0;i<5;++i)add->click();
+    QCOMPARE(table->rowCount(),5);
+    sync->setChecked(true);
+    QVERIFY(!sync->isChecked());QCOMPARE(table->rowCount(),5);
 }
 
 void SmartTaxTest::sidebarRecordingArticles()
@@ -666,12 +725,13 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QVERIFY(workspace->OpenScenario("people-planning"));
     auto peopleTable=workspace->findChild<QTableWidget*>("smartTaxRecords"); QVERIFY(peopleTable);
     auto peopleCount=workspace->findChild<QLabel*>("smartTaxPeopleCount"); QVERIFY(peopleCount);
-    QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：2 人"));
+    QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：1 人"));
     QCOMPARE(peopleTable->columnCount(),11);
     QCOMPARE(peopleTable->horizontalHeader()->logicalIndex(0),10);
     QVERIFY(peopleTable->isColumnHidden(3));
     QCOMPARE(peopleTable->horizontalHeaderItem(4)->text(),QStringLiteral("发月工资"));
     auto peopleCalculate=workspace->findChild<QPushButton*>("primaryButton");
+    workspace->findChild<QPushButton*>("smartTaxAddRecord")->click();
     peopleCalculate->click(); QTRY_VERIFY_WITH_TIMEOUT(peopleCalculate->isEnabled(),30000);
     QVERIFY(!workspace->ResultHtml().isEmpty());
     QTRY_VERIFY(!peopleTable->item(0,4)->text().isEmpty());
@@ -682,7 +742,7 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QCOMPARE(result->verticalScrollBar()->maximum(),0);
     QCOMPARE(peopleTable->verticalScrollBar()->maximum(),0);
     QVERIFY(window.grab().save("capture/recording-people-result-1248.png"));
-    peopleTable->item(0,0)->setText("1200.00");
+    workspace->findChild<QLineEdit*>("smartTaxInput_social")->setText("1200.00");
     QVERIFY(workspace->ResultHtml().isEmpty());
     QVERIFY(peopleTable->item(0,4)->text().isEmpty());
     QCOMPARE(peopleTable->rowCount(),2); // Blank visual rows must not enter the calculation request.
@@ -692,8 +752,8 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QCOMPARE(peopleTable->rowCount(),3);
     QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：3 人"));
     workspace->findChild<QPushButton*>("smartTaxRemoveRecord")->click();
-    QCOMPARE(peopleTable->rowCount(),2);
-    QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：2 人"));
+    QCOMPARE(peopleTable->rowCount(),1);
+    QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：1 人"));
     QVERIFY(workspace->OpenScenario("intermediary"));
     auto extras=workspace->findChild<QDialog*>("smartTaxIntermediaryExtrasDialog"); QVERIFY(extras);
     extras->show(); QTest::qWait(30);
@@ -1731,6 +1791,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QWidget* field=workspace->findChild<QWidget*>("smartTaxInput_"+f.id); QVERIFY(field);
             if(QLineEdit* edit=qobject_cast<QLineEdit*>(field)) edit->setText(QString::number(example.values[f.id],f.kind==SmartTaxField::Money?'f':'g',f.kind==SmartTaxField::Money?2:12));
         }
+        if(s.id=="people-planning")workspace->findChild<QPushButton*>("smartTaxAddRecord")->click();
         if(s.id=="equity-structure") {
             QTableWidget* table=workspace->findChild<QTableWidget*>("smartTaxShareholders"); QVERIFY(table);
             auto addOwner=workspace->findChild<QPushButton*>("smartTaxAddShareholder");QVERIFY(addOwner);

@@ -1491,6 +1491,8 @@ QVariantMap SmartTaxWorkspace::CaptureDraft(const QString& id) const
             rows.append(values);
         }
         draft.insert("_records",rows);
+        if(id=="people-planning" && m_peopleSync)
+            draft.insert("_peopleSync",m_peopleSync->isChecked());
     }
     if(id=="vat-sales" || id=="vat-credit") {
         const QString alternate=id=="vat-sales"?QStringLiteral("sales"):QStringLiteral("credit");
@@ -1578,6 +1580,10 @@ void SmartTaxWorkspace::RestoreDraft(const QString& id, bool invoiceTypeOnly)
 void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 {
     const QVariantMap draft=m_drafts.value(id);
+    if(id=="people-planning" && m_peopleSync && draft.contains("_peopleSync")) {
+        const QSignalBlocker blocker(m_peopleSync);
+        m_peopleSync->setChecked(draft.value("_peopleSync").toBool());
+    }
     if(m_records && draft.contains("_records")) {
         const QVariantList rows=draft.value("_records").toList();
         const auto columns=CurrentScenario().recordColumns;
@@ -1596,6 +1602,10 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
             if(QTableWidgetItem* name=m_records->item(row,columns.size()))
                 name->setText(values.value("_name").toString());
         }
+    }
+    if(id=="people-planning" && m_peopleSync && m_peopleSync->isChecked()) {
+        if(m_records && m_records->rowCount()==0) AddRecord();
+        SyncPeopleDeductions();
     }
     if(m_shareholders && draft.contains("_shareholders")) {
         const QVariantList owners=draft.value("_shareholders").toList();
@@ -1764,7 +1774,7 @@ void SmartTaxWorkspace::ChangeScenario()
     m_resultCardBrowsers.clear();
     m_dualResult=nullptr;m_dualCalculate=nullptr;m_dualReport=nullptr;m_dualResultHtml.clear();
     m_shareholders=0; m_shareTotal=0; m_ownershipPreview=nullptr; m_ownershipConfirmed=nullptr;
-    m_records=0; m_recordImport=0; m_recordPage=0;
+    m_records=0; m_recordImport=0; m_recordPage=0; m_peopleSync=nullptr;
     m_recordPrevious=nullptr; m_recordNext=nullptr; m_recordPageLabel=nullptr;
     m_equitySlots.clear(); m_equityType=nullptr; m_equityShare=nullptr; m_equityRole=nullptr;
     m_inputs.clear(); m_fieldCells.clear(); m_fieldLabels.clear(); m_fieldGrids.clear(); m_fieldErrors.clear();
@@ -2159,6 +2169,13 @@ void SmartTaxWorkspace::ChangeScenario()
         resultMenu->setObjectName("smartTaxRecordResultMenu");
         if(scenario.id=="people-planning")resultMenu->setFixedSize(20,20);
         headingLayout->addWidget(resultMenu);
+        if(scenario.id=="people-planning") {
+            m_peopleSync=new QCheckBox(QStringLiteral("将这1个人的信息，自动同步到下方多人处，并显示在第1行"),resultHeading);
+            m_peopleSync->setObjectName("smartTaxPeopleSync");
+            m_peopleSync->setStyleSheet(QStringLiteral("color:#164B82;font-size:12px;"));
+            m_peopleSync->setChecked(true);
+            headingLayout->addWidget(m_peopleSync);
+        }
         if(scenario.id=="people-planning")headingLayout->addStretch();
         connect(resultMenu,&QPushButton::clicked,this,[this,resultMenu](){
             QMenu menu(resultMenu);
@@ -2218,7 +2235,7 @@ void SmartTaxWorkspace::ChangeScenario()
                 QMenu menu(m_records);
                 QAction* rename=menu.addAction(QStringLiteral("编辑人员名称"));rename->setEnabled(row>=0);
                 QAction* removeOne=menu.addAction(QStringLiteral("删除此人"));
-                removeOne->setEnabled(row>=0 && m_records->rowCount()>2);
+                removeOne->setEnabled(row>=0 && (!m_peopleSync || !m_peopleSync->isChecked() || row>0));
                 menu.addSeparator();
                 QAction* templateAction=menu.addAction(QStringLiteral("下载表格模板"));
                 QAction* importAction=menu.addAction(QStringLiteral("导入 Excel / CSV"));
@@ -2271,14 +2288,40 @@ void SmartTaxWorkspace::ChangeScenario()
         connect(m_recordPrevious,&QPushButton::clicked,this,[this](){--m_recordPage;RefreshRecordPage();});
         connect(m_recordNext,&QPushButton::clicked,this,[this](){++m_recordPage;RefreshRecordPage();});
         m_form->addWidget(panel);connect(add,&QPushButton::clicked,this,&SmartTaxWorkspace::AddRecord);
+        if(peopleRecords) {
+            connect(m_peopleSync,&QCheckBox::toggled,this,[this](bool checked){
+                if(checked) {
+                    const int previous=m_records->rowCount();
+                    if(previous>=5) {
+                        const QSignalBlocker blocker(m_peopleSync);
+                        m_peopleSync->setChecked(false);
+                        m_status->setText(QStringLiteral("最多 5 人；请先删除一人再启用同步。"));
+                        return;
+                    }
+                    AddRecord();
+                    const QSignalBlocker blocker(m_records);
+                    for(int row=previous;row>0;--row)
+                        for(int col=0;col<4;++col)
+                            m_records->item(row,col)->setText(m_records->item(row-1,col)->text());
+                    m_records->item(0,3)->setText(QString());
+                    SyncPeopleDeductions();
+                } else if(m_records->rowCount()>0) m_records->removeRow(0);
+                RefreshRecordPage();Invalidate();
+            });
+            for(const char* id:{"social","fund","special"})
+                if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(id)))
+                    connect(edit,&QLineEdit::textChanged,this,[this](){SyncPeopleDeductions();});
+        }
         connect(remove,&QPushButton::clicked,this,[this](){
             if(CurrentScenario().id=="people-planning") {
                 const QSignalBlocker blocker(m_records);
-                m_records->setRowCount(0);AddRecord();AddRecord();
+                m_records->setRowCount(m_peopleSync && m_peopleSync->isChecked()?1:0);
+                SyncPeopleDeductions();
                 RefreshRecordPage();Invalidate();
             } else {const int row=m_records->currentRow();if(row>=0){m_records->removeRow(row);RefreshRecordPage();Invalidate();}}
         });
-        connect(m_records,&QTableWidget::cellChanged,this,&SmartTaxWorkspace::Invalidate);AddRecord();AddRecord();
+        connect(m_records,&QTableWidget::cellChanged,this,&SmartTaxWorkspace::Invalidate);
+        AddRecord();if(peopleRecords)SyncPeopleDeductions();else AddRecord();
         QPushButton* download=new QPushButton(QStringLiteral("下载表格模板"),panel);download->setObjectName("smartTaxTemplate");
         m_recordImport=new QPushButton(QStringLiteral("导入 Excel / CSV"),panel);m_recordImport->setObjectName("smartTaxImport");m_recordImport->setEnabled(!m_importWorker);
         secondary->addWidget(download);secondary->addWidget(m_recordImport);secondary->addStretch();
@@ -3314,6 +3357,23 @@ void SmartTaxWorkspace::AddRecord()
     Invalidate();
 }
 
+void SmartTaxWorkspace::SyncPeopleDeductions()
+{
+    if(m_peopleSyncSuspended || !m_peopleSync || !m_peopleSync->isChecked() ||
+       !m_records || m_records->rowCount()==0 || CurrentScenario().id!="people-planning")return;
+    const QSignalBlocker blocker(m_records);
+    const char* ids[]={"social","fund","special"};
+    for(int col=0;col<3;++col) {
+        QLineEdit* input=qobject_cast<QLineEdit*>(m_inputs.value(ids[col]));
+        QTableWidgetItem* output=m_records->item(0,col);
+        if(!input || !output)continue;
+        const QString value=input->text().trimmed();
+        output->setText(value.isEmpty()?QStringLiteral("0"):value);
+        output->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+    }
+    m_records->viewport()->update();
+}
+
 void SmartTaxWorkspace::RefreshRecordPage()
 {
     if(!m_records || !m_recordPageLabel) return;
@@ -3468,6 +3528,7 @@ void SmartTaxWorkspace::ChangeUnit(int index)
             ShowError(QStringLiteral("请先修正另一场景的金额，再切换单位。"),alternateMoney);return;
         }
     }
+    m_peopleSyncSuspended=true;
     for(const SmartTaxField& f : CurrentScenario().fields) if(f.kind==SmartTaxField::Money) {
         QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(f.id));
         bool ok=false; double value=edit->text().trimmed().toDouble(&ok);
@@ -3484,7 +3545,7 @@ void SmartTaxWorkspace::ChangeUnit(int index)
             unit==SmartTaxRequest::Yuan?2:6));
     }
     if(m_records)for(int row=0;row<m_records->rowCount();++row)for(int col=0;col<CurrentScenario().recordColumns.size();++col)if(CurrentScenario().recordColumns[col].kind==SmartTaxField::Money){QTableWidgetItem* item=m_records->item(row,col);item->setText(QString::number(item->text().toDouble()*(unit==SmartTaxRequest::Yuan?10000:0.0001),'f',unit==SmartTaxRequest::Yuan?2:6));}
-    m_currentUnit=unit; Invalidate();
+    m_currentUnit=unit; m_peopleSyncSuspended=false; SyncPeopleDeductions();Invalidate();
 }
 
 void SmartTaxWorkspace::Invalidate()

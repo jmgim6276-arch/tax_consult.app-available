@@ -92,6 +92,7 @@ private:
     void RestoreDraft(const QString& id, bool invoiceTypeOnly);
     void RestoreTableDraft(const QString& id);
     void RefreshRecordPage();
+    void SyncPeopleDeductions();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void ClearFieldErrors();
@@ -167,6 +168,8 @@ private:
     QComboBox* m_equityRole = nullptr;
     QWidget* m_ownershipPreview = nullptr;
     QTableWidget* m_records;
+    QCheckBox* m_peopleSync = nullptr;
+    bool m_peopleSyncSuspended = false;
     int m_recordPage = 0;
     QPushButton* m_recordPrevious = nullptr;
     QPushButton* m_recordNext = nullptr;

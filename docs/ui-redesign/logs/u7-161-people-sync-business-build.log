@@ -1,0 +1,8 @@
+﻿U7 people sync source candidate, 2026-10-08
+Command: mingw32-make -j2 in build/u7-footer-floatstore (existing Qt 5.9 / MinGW business_engine Release -ffloat-store qmake configuration)
+Exit: 0
+Output: build/u7-footer-floatstore/release/caishui-ui-shell.exe
+Output bytes: 18729472
+EXE SHA256: FB40BA3486AC5C204757F4F6C5A8E321FCBC7EAFCDD4D9110A8F13A73AB934E2
+Raw compiler output: build/u7-footer-floatstore/u7-people-sync-business-build.txt (local ignored artifact)
+This is source compilation, not an independently verified full runtime package or visual acceptance.

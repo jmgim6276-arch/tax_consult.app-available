@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 多人同步交互源码与非截图回归
+
+Qt 多人页新增录屏同名勾选，选中时“当前人数：1 人”对应一条真实可见记录，首行社保、公积金、专项扣除从上方单人字段同步且不可直接编辑；取消同步删除首行，再选中插入首行；清空时保留已同步的首行。仍须第二条实际人员记录才可通过原引擎测算。会话草稿、元/万元切换和五人上限保持一致。改动在 `app/smarttaxworkspace.*`，测试在 `tests/smart-tax-test.cpp`；未修改历史计算函数或报告正文。[Qt 定向测试](logs/u7-158-people-sync-qt-tests.log) 5 Pass、0 Fail，[测试程序编译](logs/u7-157-people-sync-qt-build.log)与[业务版编译](logs/u7-161-people-sync-business-build.log)退出 0。[UI 壳静态检查](logs/u7-159-people-sync-ui-shell-static.log)通过；[通用 build-readiness 尝试](logs/u7-160-people-sync-build-readiness-failed.log)因开发 PATH 与生成头文件位置失败，单列而不算通过。这些都是**非截图证据**；尚无本改动的完整包及原生视觉核验，旧 `_4` 不含本改动。
+
 ## 2026-10-08 多人页录屏与原源码交互复核
 
 原帧 `build/recording-reference/full-024.png` 展示已勾选的同步项、表格第一行三项扣除及“当前人数：1 人”。原归档 `qgzchdrdlg.cpp`（SHA256 `859fe49bd0aa53fe81301fed6fe62b8f5a397f95157541969903a80d5e9bb74e`）核对结果：`on_checkBox_sync_clicked` 勾选时将上方单人扣除插入第一行、取消时移除；社保、公积金、专项附加扣除三个 `textChanged` 随勾选状态持续同步；清空人员时若已同步则保留第一行；原计算按钮在人数 ≤1 时给出至少两人的提示。人数还会由 `/grsds/dr_count` 的 INI 保存值恢复，不能把录屏这一帧当作全新安装默认值证明。当前 Qt 起始两条记录、缺同步控件，是可在不动引擎公式与至少两人校验的前提下修复的 UI 交互差异。下文较早的“不能仅改显示数字”应按此解释。此次只复查现存证据，没有新增自动截图，也未更改运行包 U7 `_4`。
