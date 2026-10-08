@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## U7 多人同步独立完整内部候选 `_5` 与 `_4` 获准视觉复核
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从源码 `af31298acae49cb69f0b2022be5320ed28db17c1` / `checkpoint/20261008-u7-people-sync-source` 出发，独立包与视觉证据文档预定检查点 `checkpoint/20261008-u7-people-package-visual-evidence`。**最新可测试入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_5\START.cmd`。包内源码仍是 `af31298acae49cb69f0b2022be5320ed28db17c1`，manifest SHA256 `08edb86a3bc4d20a54b33090980ce2bab41500bd7131d0bcc6585b88a681b63c`，EXE SHA256 `fb40ba3486ac5c204757f4f6c5a8e321fcbc7eafcdd4d9110a8f13a73ab934e2`。U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW `business_engine` Release 用 `-ffloat-store`；从已验基线逐件核哈希后复制 5518 个程序/资源文件，含 149 篇文库、1506 份合同、Excel/PDF workers、PDFium 和原 PPT 环境。[打包](ui-redesign/logs/u7-163-people-package-stage.log)、[包级验证](ui-redesign/logs/u7-164-people-package-verify.log)及[结果 JSON](ui-redesign/evidence/u7-people-package-result.json)：Windows Qt 启动自检、5518 哈希和同一匿名合成财报的财务/税务 HTML 与 PPTX 四实物均通过。**这是内部测试候选，不是客户分发版**。旧 `_4`、`_3`、U6 `_2` 没有覆盖。
+
+用户批准的 `_4` 修正后视觉轮次已在独立固定源码 `583c924508e214ec09b5de9f163d6577f26e78f8` / `checkpoint/20261008-u7-footer-visual-fix` 的 Qt 测试程序上一次批量完成；它与 `_4` 包源码相同，但**不是直接从包内 EXE 截图，更不含 `_5` 多人同步**。[构建记录](ui-redesign/logs/u7-162-postfix-visual-build.log)、[原生日志](ui-redesign/logs/u7-162-postfix-approved-visual.log)为 6 Pass、0 Fail、0 Skip：1248×828 / 96 DPI 下 54 场景原引擎实算与可见滚动检查、多形式/居间费/股权空态和实算、实际窗口尺寸。六张[修正后画面与录屏对照](ui-redesign/U7_LAYOUT_EVIDENCE.md)已直接贴在聊天：资料标题已横向分布，居间费长句完整换行，股权细滚动消失。仍有多形式蓝框约低 14 像素、居间费约低 5 像素及测算后完整报告入口位置差异；8 条资料缺唯一原正文。不能以 `_4` 图片宣称 `_5` 新同步控件视觉已验。
+
+`_5` 的一人同步、两人实算、单位切换、草稿及五人上限已在前一源码检查点通过非截图功能回归；本节包级运行不等于新多人页视觉验收。严格原版报告同输入等价、125%/150% DPI、生产账号、断网和干净 Windows 均未测试。源码回退用 `checkpoint/20261008-u7-people-sync-source`，运行回退用 U6 `_2` 整目录。下一步按用户确认的录屏继续核对剩余场景及资源；如需 `_5` 新自动截图，按 impeccable 技能另获明确许可。PR 保持 Draft，不合并、部署或客户发布。
+
 ## U7 多人同步交互源码候选（功能已验，运行包与视觉待验）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `dd17cda03a252c7668753133e1237fe8c4e07ecd` / `checkpoint/20261008-u7-people-source-audit` 出发，预定源码检查点 `checkpoint/20261008-u7-people-sync-source`。Qt 多人页按原归档交互增加同步勾选：初始勾选且表格首行来自上方单人三项扣除；编辑上方数值会更新首行，取消勾选移除首行，重新勾选插入首行，清空人员在勾选时保留首行，至多 5 人，切换单位与场景会保持同步状态。**一人仍不能测算**，添加第二人后继续由未改动的原计算引擎实算。请求字段、税率、公式、授权与保存的完整报告均未改。

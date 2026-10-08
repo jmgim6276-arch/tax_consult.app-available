@@ -1,5 +1,19 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 U7 `_5` 独立内部包与 `_4` 获准修正后截图
+
+U7 `_5` 从源码 `af31298acae49cb69f0b2022be5320ed28db17c1` 打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_5\START.cmd`，manifest SHA256 `08edb86a3bc4d20a54b33090980ce2bab41500bd7131d0bcc6585b88a681b63c`、EXE SHA256 `fb40ba3486ac5c204757f4f6c5a8e321fcbc7eafcdd4d9110a8f13a73ab934e2`；[打包](logs/u7-163-people-package-stage.log)、[包级核验](logs/u7-164-people-package-verify.log)退出 0，5518 文件、149 篇文库、1506 份合同及匿名财报四实物通过。[结果 JSON](evidence/u7-people-package-result.json)。包内多人同步功能的非截图回归见下节；**本节六张图片均来自 `_4`，不包含新多人控件**。
+
+用户批准一轮 `_4` 修正后抓图：在独立固定源码 `583c924508e214ec09b5de9f163d6577f26e78f8` 上编译 Qt 5.9 测试程序，[构建记录](logs/u7-162-postfix-visual-build.log)；一次批量运行 `uiLifecycleAndCapture recordingViewportAndResultReveal recordingEquityDrag nativeWindowSizesAndDpi`，[完整原生日志](logs/u7-162-postfix-approved-visual.log) **6 Pass、0 Fail、0 Skip**。本机 96 DPI / ratio 1，实测 1248×828、1366×828、1920×1080；其中 54 场景实算后所测整页与可见区域无横纵滚动。截图来自与 `_4` 包**相同源码**的测试程序，不是包内 EXE；一次批量抓图没有证明 125%/150% DPI 或所有录屏专属交互。图片已直接贴在聊天。
+
+| 原录屏帧 | `_4` 修正后原生 Qt 图 | 观察 |
+| --- | --- | --- |
+| 多形式 `full-028.png` | [未测算](screenshots/u7-162-postfix-recording-income-forms-1248.png)、[实算](screenshots/u7-162-postfix-recording-income-forms-result-1248.png) | 底部四条标题横向铺开且可读；蓝色结果框仍约从 y=334 开始，录屏约 y=320。实算后“打开完整报告”占底部右侧位置。 |
+| 居间费 `full-140.png` | [未测算](screenshots/u7-162-postfix-recording-intermediary-1248.png)、[实算](screenshots/u7-162-postfix-recording-intermediary-result-1248.png) | 五条标题横向分布；第一及第六结果长行已换行、画面中无省略号。蓝框约 y=245，录屏约 y=240；报告入口在算后另占底部右侧。 |
+| 股权 `full-088.png` | [空席位](screenshots/u7-162-postfix-recording-equity-drag-empty-1248.png)、[实算](screenshots/u7-162-postfix-recording-equity-drag-result-1248.png) | 三条资料标题可见，结果区和十席位同屏；右侧先前的 3 像素滚动消失，实算文字在蓝框中可读。 |
+
+此轮解决 `_3` 截图发现的标题拥挤、居间费省略与股权细滚动，但仍有上述位置差异及资料目标缺口。`_5` 新同步控件尚未获准新视觉核验，也未做严格原版报告等价、生产账号及干净 Windows 测试。
+
 ## 2026-10-08 多人同步交互源码与非截图回归
 
 Qt 多人页新增录屏同名勾选，选中时“当前人数：1 人”对应一条真实可见记录，首行社保、公积金、专项扣除从上方单人字段同步且不可直接编辑；取消同步删除首行，再选中插入首行；清空时保留已同步的首行。仍须第二条实际人员记录才可通过原引擎测算。会话草稿、元/万元切换和五人上限保持一致。改动在 `app/smarttaxworkspace.*`，测试在 `tests/smart-tax-test.cpp`；未修改历史计算函数或报告正文。[Qt 定向测试](logs/u7-158-people-sync-qt-tests.log) 5 Pass、0 Fail，[测试程序编译](logs/u7-157-people-sync-qt-build.log)与[业务版编译](logs/u7-161-people-sync-business-build.log)退出 0。[UI 壳静态检查](logs/u7-159-people-sync-ui-shell-static.log)通过；[通用 build-readiness 尝试](logs/u7-160-people-sync-build-readiness-failed.log)因开发 PATH 与生成头文件位置失败，单列而不算通过。这些都是**非截图证据**；尚无本改动的完整包及原生视觉核验，旧 `_4` 不含本改动。
