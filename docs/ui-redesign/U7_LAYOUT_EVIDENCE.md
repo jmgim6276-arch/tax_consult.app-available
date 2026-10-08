@@ -1,5 +1,11 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 四形式原帧标题和字段名：非截图修正
+
+原录屏 `full-028.png` 的四形式页面标题为“四类缴纳个税方式对比测算；这里只考虑全年只取得其中某一项收入，不考虑同时取得多种收入的组合情况”，而 `_8` 截图中为解释性改写；原 `qgsdbcsdlg.cpp` 的 `lineEdit_zsr/sb/gjj/zxfjkc` 提示确认年税前总收入和每月个人承担额。现把标题及七个明显缩写字段恢复为原帧名称，依旧使用原 `gross/social/fund/special/assessedRate/exemptAmount/cost` 字段和原引擎，不更改公式或参数值。长字段通过调整标签宽度在原结果卡同排显示。
+
+[Qt 编译](logs/u7-189-fourforms-original-label-qt-build.log)、[业务编译](logs/u7-191-fourforms-original-label-business-build.log)退出 0；[非截图 Qt 定向回归](logs/u7-190-fourforms-original-label-tests.log) 5 Pass、0 Fail：原标题与七个字段均未截断，1248×828/96 DPI 下结果卡几何仍为首框 `(238,321)`、第二排 `(238,562)`，外层/表单滚动为 0，四卡实算、居间费六卡实算及 54 场景契约通过。`_9` 包和此前 `_8` 获准截图**均不包含本次文字修正**；源码尚无新包或获准图片，不能由非截图断言宣称视觉一致。原帧独立“元/元每月”等单位显示及实算后报告入口还需继续核对。
+
 ## 2026-10-08 `_9` 居间费年度标签独立内部包
 
 从源码 `c1f584289214f0edb3e2e1ea10585d4b519471f2` 完成 `_9` 内部包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_9\START.cmd`，manifest SHA256 `0eb3795a2285798f048f08c34b942d7efb4f540129c4ddbff4871b5a0b418942`、EXE SHA256 `d7cf26b07d3fb8aa8fe26ae7c84731cdfbce157c5015501153acd293656672e6`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-187-annual-input-package-stage.log)、[包级验证](logs/u7-188-annual-input-package-verify.log)退出 0，[结果 JSON](evidence/u7-annual-input-package-result.json)记录 5518 哈希、149 篇文库、1506 份合同、Windows Qt 启动与匿名合成财报四实物。上一节年度字段更正已进入此包；**无 `_9` 新图**，不能用 `_8` 旧标签画面证明其视觉效果。本机包级通过亦非原版报告严格同输入等价。

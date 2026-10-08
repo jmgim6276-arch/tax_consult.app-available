@@ -1878,6 +1878,7 @@ void SmartTaxWorkspace::ChangeScenario()
     const bool people=scenario.id=="people-planning";
     m_description->setAlignment(sample || scenario.id=="salary" || fourForms || multiSource || people || propertySale || dualVat?Qt::AlignHCenter:Qt::AlignLeft);
     if(multiSource) m_description->setText(QStringLiteral("如果从多家公司取得收入，可以采取“工资+劳务报酬”的方式，测算整体缴税情况"));
+    if(fourForms) m_description->setText(QStringLiteral("四类缴纳个税方式对比测算；这里只考虑全年只取得其中某一项收入，不考虑同时取得多种收入的组合情况"));
     if(people) m_description->setText(QStringLiteral("年收入发放给1个人，和发给多个人，缴税情况对比分析"));
     if(propertySale) m_description->setText(QStringLiteral("个人卖房给公司要交哪些税？"));
     if(dualVat) m_description->setText(QStringLiteral("一般纳税人企业——增值税税负率控制测算"));
@@ -2999,15 +3000,15 @@ void SmartTaxWorkspace::ArrangeFields()
         m_form->setSpacing(4);
         const QStringList shared={"gross","region","social","fund","special","socialMode"};
         const QMap<QString,QString> labels={
-            {"gross",QStringLiteral("全年收入")},{"region",QStringLiteral("所在地区")},
-            {"social",QStringLiteral("每月社保")},{"fund",QStringLiteral("每月公积金")},
-            {"special",QStringLiteral("每月专项附加扣除")},
+            {"gross",QStringLiteral("税前年收入总额")},{"region",QStringLiteral("所在地区")},
+            {"social",QStringLiteral("每月社保个人承担")},{"fund",QStringLiteral("每月公积金个人承担")},
+            {"special",QStringLiteral("每月专项附加扣除金额")},
             {"socialMode",QStringLiteral("劳务报酬、个体户模式下社保/公积金缴纳方式")},
             {"extraSocial",QStringLiteral("单位社保负担")},
             {"laborPayment",QStringLiteral("劳务发放方式")},
-            {"assessedRate",QStringLiteral("个税率")},
-            {"exemptAmount",QStringLiteral("月免税额度")},
-            {"cost",QStringLiteral("全年成本费用")}};
+            {"assessedRate",QStringLiteral("个税税率")},
+            {"exemptAmount",QStringLiteral("个税免税额度")},
+            {"cost",QStringLiteral("一年能取得的有效成本费用")}};
         QWidget* fields=new QWidget(m_inputForm);
         fields->setObjectName("smartTaxIncomeFormCommon");
         fields->setProperty("fieldIds",shared);fields->setProperty("columns",3);
@@ -3017,7 +3018,8 @@ void SmartTaxWorkspace::ArrangeFields()
         for(int index=0;index<shared.size();++index) {
             const QString id=shared[index];
             m_fieldLabels.value(id)->setText(labels.value(id));
-            m_fieldLabels.value(id)->setFixedWidth(id=="socialMode"?305:92);
+            m_fieldLabels.value(id)->setFixedWidth(id=="socialMode"?305:id=="special"?155:
+                id=="fund"?140:id=="social"?128:id=="gross"?120:92);
             m_fieldLabels.value(id)->setWordWrap(false);
             m_inputs.value(id)->setMinimumWidth(100);
             m_inputs.value(id)->setFixedHeight(26);
@@ -3046,11 +3048,13 @@ void SmartTaxWorkspace::ArrangeFields()
             heading->addStretch();
             for(const QString& id:modeFields[index]) {
                 m_fieldLabels.value(id)->setText(labels.value(id));
-                m_fieldLabels.value(id)->setFixedWidth(index==2?(id=="assessedRate"?50:70):index==0?85:95);
+                m_fieldLabels.value(id)->setFixedWidth(id=="cost"?170:
+                    index==2?(id=="assessedRate"?55:90):index==0?85:95);
                 m_fieldLabels.value(id)->setWordWrap(false);
                 m_inputs.value(id)->setMinimumWidth(index==2?55:75);
                 m_inputs.value(id)->setFixedHeight(26);
-                m_fieldCells.value(id)->setFixedWidth(index==2?(id=="assessedRate"?150:190):index==0?270:260);
+                m_fieldCells.value(id)->setFixedWidth(id=="cost"?290:
+                    index==2?(id=="assessedRate"?150:190):index==0?270:260);
                 heading->addWidget(m_fieldCells.value(id));
             }
             layout->addLayout(heading);

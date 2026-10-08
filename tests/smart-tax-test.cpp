@@ -169,6 +169,24 @@ void SmartTaxTest::recordingComparisonGeometry()
         QCOMPARE(outer->verticalScrollBar()->maximum(),0);
         QCOMPARE(form->verticalScrollBar()->maximum(),0);
         auto cards=workspace->findChild<QWidget*>("smartTaxModeCards");QVERIFY(cards);
+        if(id=="income-forms") {
+            auto description=workspace->findChild<QLabel*>("pageDescription");QVERIFY(description);
+            QCOMPARE(description->text(),QStringLiteral("四类缴纳个税方式对比测算；这里只考虑全年只取得其中某一项收入，不考虑同时取得多种收入的组合情况"));
+            QVERIFY(description->fontMetrics().width(description->text())<=description->width());
+            const QMap<QString,QString> labels={{"gross",QStringLiteral("税前年收入总额")},
+                {"social",QStringLiteral("每月社保个人承担")},
+                {"fund",QStringLiteral("每月公积金个人承担")},
+                {"special",QStringLiteral("每月专项附加扣除金额")},
+                {"assessedRate",QStringLiteral("个税税率")},
+                {"exemptAmount",QStringLiteral("个税免税额度")},
+                {"cost",QStringLiteral("一年能取得的有效成本费用")}};
+            for(auto it=labels.constBegin();it!=labels.constEnd();++it) {
+                auto cell=workspace->findChild<QWidget*>("smartTaxField_"+it.key());QVERIFY(cell);
+                auto label=cell->findChild<QLabel*>("smartTaxFieldLabel");QVERIFY(label);
+                QCOMPARE(label->text(),it.value());
+                QVERIFY(label->fontMetrics().width(label->text())<=label->width());
+            }
+        }
         if(id=="intermediary") {
             const QMap<QString,QString> labels={{"assessedRate",QStringLiteral("个税税率")},
                 {"exemptAmount",QStringLiteral("月免税额度")},{"cost",QStringLiteral("年成本费用")},
