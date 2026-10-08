@@ -157,8 +157,17 @@ void SmartTaxTest::recordingComparisonGeometry()
 {
     MainWindow window;window.show();window.resize(1248,828);
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    const bool capture=qEnvironmentVariableIntValue("SYY_CAPTURE");
+    if(capture)QDir().mkpath("capture");
     for(const QString& id:{QStringLiteral("income-forms"),QStringLiteral("intermediary")}) {
         QVERIFY(workspace->OpenScenario(id));QTest::qWait(70);
+        auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+        auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
+        qInfo()<<"COMPARISON_SCROLL"<<id<<"outer"<<outer->verticalScrollBar()->maximum()
+            <<"form"<<form->verticalScrollBar()->maximum()<<"viewport"<<form->viewport()->size()
+            <<"contents"<<form->widget()->size();
+        QCOMPARE(outer->verticalScrollBar()->maximum(),0);
+        QCOMPARE(form->verticalScrollBar()->maximum(),0);
         auto cards=workspace->findChild<QWidget*>("smartTaxModeCards");QVERIFY(cards);
         qInfo()<<"COMPARISON_GEOMETRY"<<id<<"cards"<<cards->mapTo(&window,QPoint())<<cards->size();
         const int count=id=="income-forms"?4:6;
@@ -169,6 +178,7 @@ void SmartTaxTest::recordingComparisonGeometry()
         for(int index=0;index<count;++index) {
             auto browser=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));
             QVERIFY(browser && browser->isVisible());
+            QCOMPARE(browser->accessibleDescription(),QStringLiteral("尚未测算"));
             qInfo()<<"COMPARISON_BROWSER"<<id<<index<<browser->mapTo(&window,QPoint())<<browser->size()
                 <<"card"<<browser->parentWidget()->mapTo(&window,QPoint())<<browser->parentWidget()->size();
             const QPoint topLeft=browser->mapTo(&window,QPoint());
@@ -182,6 +192,25 @@ void SmartTaxTest::recordingComparisonGeometry()
             qInfo()<<"COMPARISON_INPUT"<<id<<field<<input->mapTo(&window,QPoint())<<input->size()
                 <<"cell"<<input->parentWidget()->size();
             QVERIFY(input->height()<=26);
+        }
+        if(capture)QVERIFY(window.grab().save(QStringLiteral("capture/u7-7-%1-empty-1248.png").arg(id)));
+        auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+        QVERIFY(!workspace->ResultHtml().isEmpty());
+        for(int index=0;index<count;++index) {
+            auto browser=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));
+            QTRY_COMPARE(browser->property("revealProgress").toInt(),100);
+            QVERIFY(!browser->toPlainText().isEmpty());
+            QCOMPARE(browser->verticalScrollBar()->maximum(),0);
+        }
+        if(capture)QVERIFY(window.grab().save(QStringLiteral("capture/u7-7-%1-result-1248.png").arg(id)));
+        QCOMPARE(outer->verticalScrollBar()->maximum(),0);
+        QCOMPARE(form->verticalScrollBar()->maximum(),0);
+        auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
+        gross->setText(QString::number(gross->text().toDouble()+1));
+        for(int index=0;index<count;++index) {
+            auto browser=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));
+            QCOMPARE(browser->accessibleDescription(),QStringLiteral("参数已变更，请重新计算"));
         }
     }
 }

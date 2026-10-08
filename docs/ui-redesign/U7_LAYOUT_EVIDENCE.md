@@ -1,5 +1,16 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_7` 获准原生截图与随后非截图修正
+
+用户批准一轮 `_7` 四形式、居间费的空态/实算截图。[测试程序编译](logs/u7-175-approved-comparison-build.log)退出 0；一次批量运行 [原生 Qt 日志](logs/u7-175-approved-comparison-visual.log) 3 Pass、0 Fail、0 Skip，1248×828、96 DPI；画面已直接贴在聊天中。这四张来自**与 `_7` 包相同应用源码的 Qt 测试程序，不是包内 EXE**：
+
+| 场景 | 空态 | 实算 | 对照结果 |
+| --- | --- | --- | --- |
+| 四形式 | [原生图](screenshots/u7-175-approved-income-forms-empty-1248.png) | [原生图](screenshots/u7-175-approved-income-forms-result-1248.png) | 结果卡蓝框首排 y=321，与录屏帧约 y=321 接近；顶部共同输入区右侧出现 1 像素溢出触发的竖滚动，违反无滚动要求。 |
+| 居间费 | [原生图](screenshots/u7-175-approved-intermediary-empty-1248.png) | [原生图](screenshots/u7-175-approved-intermediary-result-1248.png) | 六卡蓝框约 y=243/437/623，右列 x=703；首次切换空态误显示“参数已变更，请重新计算”，继承了前一场景的结果标记。 |
+
+[不抓图的诊断](logs/u7-176-comparison-diagnostic.log)测得四形式滚动区 81 像素、内容 82 像素，竖滚动最大值 1；居间费切换后可访问空态描述误为旧结果失效。随后把四形式网格纵向间距从 2 改为 1 像素，场景切换时清除上一场景结果标记。[修正后 Qt 功能回归](logs/u7-180-comparison-final-functional.log) 8 Pass、0 Fail：四形式滚动区和内容均 81 像素，整页/表单/卡片零滚动；居间费初开为“尚未测算”；两个场景均可实算，改参数后仍正确提示结果失效；54 场景契约和计算样例通过。[Qt 构建](logs/u7-177-comparison-final-qt-build.log)、[业务编译](logs/u7-179-comparison-business-build.log)退出 0。此次**没有抓取修正后自动图片**；本节四图只证明 `_7` 修正前状态，修正后视觉待另获许可，不宣称完整逐页录屏等价。
+
 ## 2026-10-08 `_7` 几何修正独立内部包
 
 从源码 `c67bb4042f59ba1f77fe6f08af1fdb662cebf8bb` 打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_7\START.cmd`。manifest SHA256 `54f9a565e87933ed65e8e7d8b1582f6aea91cc2b587b02e58fe2208837501f8f`、EXE SHA256 `52c9486a8db0e0e0c1927729ec67da966baca4473694cc756edb287c35b89b8a`；[业务编译](logs/u7-172-comparison-business-build.log)、[打包](logs/u7-173-comparison-package-stage.log)、[包级验证](logs/u7-174-comparison-package-verify.log)退出 0，5518 哈希、Windows Qt 启动、匿名财报四实物、149 篇文章和 1506 份合同通过。[结果 JSON](evidence/u7-comparison-package-result.json)。包级校验不等于页面视觉核验；下一节几何数据来自同源码测试程序，但**尚未抓取 `_7` 原生 Qt 修正后图片**。

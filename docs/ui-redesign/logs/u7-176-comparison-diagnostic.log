@@ -1,0 +1,23 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_SCROLL "income-forms" outer 0 form 1 viewport QSize(945, 81) contents QSize(945, 82)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_GEOMETRY "income-forms" cards QPoint(237,292) QSize(955, 475)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 0 QPoint(238,321) QSize(472, 201) card QPoint(237,292) QSize(474, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 1 QPoint(720,321) QSize(471, 201) card QPoint(719,292) QSize(473, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 2 QPoint(238,562) QSize(472, 201) card QPoint(237,533) QSize(474, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 3 QPoint(720,562) QSize(471, 201) card QPoint(719,533) QSize(473, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "extraSocial" QPoint(531,293) QSize(151, 26) cell QSize(270, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "laborPayment" QPoint(1032,293) QSize(131, 26) cell QSize(260, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "assessedRate" QPoint(422,534) QSize(66, 26) cell QSize(150, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "exemptAmount" QPoint(596,534) QSize(86, 26) cell QSize(190, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "cost" QPoint(1032,534) QSize(131, 26) cell QSize(260, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_SCROLL "intermediary" outer 0 form 0 viewport QSize(1005, 60) contents QSize(1005, 60)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_GEOMETRY "intermediary" cards QPoint(202,221) QSize(1025, 553)
+FAIL!  : SmartTaxTest::recordingComparisonGeometry() Compared values are not the same
+   Actual   (browser->accessibleDescription()): "\u53C2\u6570\u5DF2\u53D8\u66F4\uFF0C\u8BF7\u91CD\u65B0\u8BA1\u7B97"
+   Expected (QStringLiteral("尚未测算"))  : "\u5C1A\u672A\u6D4B\u7B97"
+..\..\tests\smart-tax-test.cpp(179) : failure location
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 3228ms
+********* Finished testing of SmartTaxTest *********

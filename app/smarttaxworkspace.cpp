@@ -2579,6 +2579,8 @@ void SmartTaxWorkspace::ChangeScenario()
     m_form->invalidate(); m_form->activate();
     RefreshFormGeometry();
     m_formScenarioId=scenario.id;
+    // A result belongs to the previous scenario, not to this page's empty state.
+    m_resultHtml.clear();
     Invalidate();
     if(m_ownershipConfirmed && m_drafts.value(scenario.id).value("_confirmed").toBool() &&
         m_ownershipConfirmed->isEnabled()) m_ownershipConfirmed->setChecked(true);
@@ -3011,7 +3013,7 @@ void SmartTaxWorkspace::ArrangeFields()
         fields->setProperty("fieldIds",shared);fields->setProperty("columns",3);
         QGridLayout* sharedGrid=new QGridLayout(fields);
         sharedGrid->setContentsMargins(0,0,0,0);
-        sharedGrid->setHorizontalSpacing(8);sharedGrid->setVerticalSpacing(2);
+        sharedGrid->setHorizontalSpacing(8);sharedGrid->setVerticalSpacing(1);
         for(int index=0;index<shared.size();++index) {
             const QString id=shared[index];
             m_fieldLabels.value(id)->setText(labels.value(id));
