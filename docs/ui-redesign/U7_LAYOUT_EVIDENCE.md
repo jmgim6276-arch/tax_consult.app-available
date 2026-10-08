@@ -1,5 +1,20 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 续做：用户允许的一轮逐页截图与年薪资料字条
+
+关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，起点 `4dc88958d3249ee69c0d33b71db63c11333769f1`。用户明确允许增加一轮逐页 Qt 核验。一次批量测试运行了 `uiLifecycleAndCapture`、`recordingViewportAndResultReveal`、`recordingTaxBurdenDual`、`recordingEquityDrag`、`nativeWindowSizesAndDpi`，结果 7 Pass、0 Fail、0 Skip；其中首项对 54 个场景填入合法输入并实际计算、保存，逐个检查可见滚动区。原生 1248×828、96 DPI、ratio 1；日志及截图来自**修正前源码**，存于本机 `build/smart-tax-test/capture/`，抽取的录屏原帧在 `build/recording-reference/`。这轮也查看了录屏的年薪、多人、多地、四形式、居间费、股权、税负、个人卖房等关键帧。54 个场景的零滚动测试不等于与录屏 54 页逐项等价：录屏没有展示所有 54 个场景，部分结果长内容和专属交互仍有差异。[批量原生日志](logs/u7-130-approved-visual-round.log)。
+
+| 对照页 | 已确认的情况 |
+| --- | --- |
+| 年薪 `full-008.png` | 字段、两枚按钮和结果框主要位置接近原帧；原帧结果下方六个资料标题在本轮修正前的 Qt 截图中全缺失 |
+| 多人 `full-024.png` | 当前默认 2 名真实人员，录屏默认 1 名并显示 5 行视觉占位；文字、按钮位置仍不完全相同，未改业务记录语义 |
+| 多形式 `full-028.png`、居间费 `full-140.png`、股权 `full-088.png`、税负 `full-160.png` | 输入/输出分区和主要操作同屏；原帧底部专属资料字条在现行 Qt 页仍未核实目标，不能标为逐页一致 |
+| 个人卖房 `full-204.png` | 两枚按钮与结果上沿的坐标回归保持通过；可见结果未要求整页滚动 |
+
+年薪资料字条现按录屏从左到右恢复六个标题。当前包能确认 `【合同协议】劳务劳动合同` 中三份“签订劳动合同通知书”，以及文章 `article-1-5`《工资个税如何计算》和 `article-1-6`《年终奖个税如何计算》；前者进入真实合同类别，后两者直接打开资料包 PDF，均沿用既有授权检查。其余“入职流程指引”“工资只能通过对公发放吗?”“如何合规发放工资”在 1655 项索引和提供的原源码中无同名正文，显示为禁用并解释缺失，不伪造链接。Qt 非截图回归记录资料按钮顺序、三个真实目标、结果下方位置 `top=648,bottom=709`、切页隐藏，连同 54 场景合同等为 7 Pass、0 Fail；[回归日志](logs/u7-131-annual-links-tests.log)、[静态检查](logs/u7-132-annual-links-static.log)。未取得修正后的新截图；按 impeccable 技能的本轮自动视觉核验限额，不称最终视觉通过。
+
+业务构建 `build/business-engine/release/caishui-ui-shell.exe` 已编译，部署环节因旧 U7 进程占用原部署目录 `qgif.dll` 而失败；[构建和占用记录](logs/u7-133-annual-business-deploy.log)。保留了用户当前打开的 U7 和 U6 窗口，未覆盖原目录。独立 `-ffloat-store` 业务源码编译退出 0，EXE SHA256 `606ebd436dd48cf871dbb370e242b245a0be84b827a48a4f606401af675d93d0`，见[构建摘要](logs/u7-134-annual-floatstore-build.log)；清单和包级实测仍待完成，U6 `_2` 原包不变。
+
 ## 2026-10-08 续做：防止业务部署漏带文库
 
 关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，起点 `af0d4b4519fba0a9fd0095fa67464e3f06747d25`。上次 U7 测试目录因未给业务构建传 `-LibraryPath` 而出现空文库。构建脚本此前将文库复制视为可选，即使同时使用 `-EnableBusinessEngine -Deploy` 也能产生可启动但缺资料的目录。本次只对业务版部署增加前置检查：无 `-LibraryPath` 且无 `SYY_LIBRARY_PATH` 时，在编译与替换旧部署目录前报错；普通 UI 壳与不部署的源码编译保持可用。

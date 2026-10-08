@@ -144,9 +144,44 @@ private slots:
     void nativeWindowSizesAndDpi();
     void recordingViewportAndResultReveal();
     void recordingTaxBurdenDual();
+    void annualRecordingLinks();
     void recordingEquityDrag();
     void equitySparseSlots();
 };
+
+void SmartTaxTest::annualRecordingLinks()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));QTest::qWait(50);
+    auto strip=workspace->findChild<QWidget*>("smartTaxAnnualLinks");
+    QVERIFY(strip && strip->isVisible());
+    const QStringList names={QStringLiteral("签订劳动合同"),QStringLiteral("入职流程指引"),
+        QStringLiteral("工资只能通过对公发放吗?"),QStringLiteral("工资个税如何计算"),
+        QStringLiteral("年终奖个税如何计算"),QStringLiteral("如何合规发放工资")};
+    const auto links=strip->findChildren<QPushButton*>("smartTaxAnnualLink",Qt::FindDirectChildrenOnly);
+    QCOMPARE(links.size(),names.size());
+    for(int i=0;i<links.size();++i) {
+        QCOMPARE(links[i]->text(),names[i]);
+        QCOMPARE(links[i]->isEnabled(),i==0 || i==3 || i==4);
+        QVERIFY(links[i]->isVisible());
+    }
+    const int stripTop=strip->mapTo(&window,QPoint()).y();
+    qInfo().noquote()<<"ANNUAL_LINKS top="<<stripTop<<"bottom="<<stripTop+strip->height();
+    QVERIFY(stripTop>=640 && stripTop+strip->height()<=window.height());
+    MaterialOpenRecorder recorder;
+    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+    links[3]->click();
+    QDesktopServices::unsetUrlHandler("file");
+    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/1-5/index.pdf"));
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(!strip->isVisible());
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    QSignalSpy browse(workspace,SIGNAL(BrowseMaterialsRequested(QString)));
+    links[0]->click();
+    QCOMPARE(browse.size(),1);
+    QCOMPARE(browse.first().first().toString(),QStringLiteral("【合同协议】劳务劳动合同"));
+}
 
 void SmartTaxTest::recordingTaxBurdenDual()
 {

@@ -1086,6 +1086,61 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     resultActions->addWidget(m_copy); resultActions->addWidget(m_export);
     resultActions->addWidget(m_openReport); resultActions->addStretch();
     resultLayout->addLayout(resultActions);
+    m_annualLinks=new QWidget(resultPanel);
+    m_annualLinks->setObjectName("smartTaxAnnualLinks");
+    m_annualLinks->setFixedHeight(61);
+    auto annualLinksLayout=new QHBoxLayout(m_annualLinks);
+    annualLinksLayout->setContentsMargins(0,39,0,0);
+    annualLinksLayout->setSpacing(5);
+    const QList<QPair<QString,QString>> annualLinks={
+        {QStringLiteral("签订劳动合同"),QStringLiteral("contract-category")},
+        {QStringLiteral("入职流程指引"),QString()},
+        {QStringLiteral("工资只能通过对公发放吗?"),QString()},
+        {QStringLiteral("工资个税如何计算"),QStringLiteral("article-1-5")},
+        {QStringLiteral("年终奖个税如何计算"),QStringLiteral("article-1-6")},
+        {QStringLiteral("如何合规发放工资"),QString()}
+    };
+    for(const auto& item:annualLinks) {
+        auto link=new QPushButton(item.first,m_annualLinks);
+        link->setObjectName("smartTaxAnnualLink");
+        link->setProperty("resourceId",item.second);
+        link->setCursor(Qt::PointingHandCursor);
+        link->setFocusPolicy(Qt::StrongFocus);
+        bool available=false;
+        if(item.second=="contract-category") {
+            for(const LibraryEntry& entry:m_materialCatalog.Entries())
+                if(entry.category==QStringLiteral("【合同协议】劳务劳动合同") &&
+                    entry.title.startsWith(QStringLiteral("签订劳动合同")) && m_materialCatalog.IsAvailable(entry)) {
+                    available=true;break;
+                }
+            connect(link,&QPushButton::clicked,this,[this](){
+                emit BrowseMaterialsRequested(QStringLiteral("【合同协议】劳务劳动合同"));
+            });
+        } else if(!item.second.isEmpty()) {
+            const LibraryEntry* entry=m_materialCatalog.Find(item.second);
+            available=entry && m_materialCatalog.IsAvailable(*entry);
+            const QString id=item.second;
+            connect(link,&QPushButton::clicked,this,[this,id](){
+                if(m_authorization && !m_authorization->Allows("tax-library")) {
+                    ShowError(QStringLiteral("财税文库权限未开通或已失效，请在“账号与设备”中查看。"));return;
+                }
+                const LibraryEntry* article=m_materialCatalog.Find(id);
+                const QString path=article?m_materialCatalog.FilePath(article->path):QString();
+                if(path.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+                    ShowError(QStringLiteral("文章未能打开，请检查资料包和本机 PDF 阅读器。"));
+            });
+        }
+        link->setEnabled(available);
+        link->setToolTip(available?QStringLiteral("打开原版资料"):
+            QStringLiteral("原版录屏有此入口，当前资料包未包含对应正文"));
+        annualLinksLayout->addWidget(link);
+    }
+    m_annualLinks->setStyleSheet(QStringLiteral(
+        "QPushButton#smartTaxAnnualLink{border:0;background:transparent;color:#1768B3;text-decoration:underline;font-size:13px;font-weight:600;padding:0;}"
+        "QPushButton#smartTaxAnnualLink:disabled{color:#526D88;text-decoration:none;}"
+        "QPushButton#smartTaxAnnualLink:focus{border:1px solid #1768B3;}"));
+    resultLayout->addWidget(m_annualLinks);
+    m_annualLinks->hide();
     m_resultSpacer=new QWidget(resultPanel);
     m_resultSpacer->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Expanding);
     resultLayout->addWidget(m_resultSpacer,1);
@@ -1736,6 +1791,7 @@ void SmartTaxWorkspace::ChangeScenario()
     const bool annualSample=scenario.id=="annual-planning";
     m_annualFrameOuter->setVisible(annualSample);
     m_annualFrameInner->setVisible(annualSample);
+    m_annualLinks->setVisible(annualSample);
     if(annualSample) {
         const QRect area=m_detail->rect();
         m_annualFrameOuter->setGeometry(area.adjusted(25,20,-25,-9));

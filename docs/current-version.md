@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 年薪录屏资料字条（源码检查点，独立候选待打包）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `4dc88958d3249ee69c0d33b71db63c11333769f1` / `checkpoint/20261008-u7-library-deploy-guard` 继续，本提交预定标签 `checkpoint/20261008-u7-annual-recording-links`。经用户允许的一轮批量 Qt 截图覆盖 54 个实算场景与重点空态，1248×828、96 DPI 下五项测试合计 7 Pass，所测页面滚动断言为 0。与录屏 `full-008.png` 对照，年薪页结果下方六个资料标题缺失；现按原顺序恢复，签订劳动合同进入包内合同类别，两篇同名个税文章打开真实 PDF，另三项因资料包无对应正文而保持可见但不可打开。Qt 资料入口/坐标、54 场景合同、计算样例、展示契约和股权稀疏席位测试 7 Pass；静态回归通过。原始截图是修正前，修正后尚未获新自动视觉轮次，不能宣称年薪最终视觉验收；见 [U7 本轮证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。公式、税率、授权判断和字段语义未改。
+
+业务源码构建成功，但旧 U7 窗口仍占用部署目录的 `qgif.dll`，部署覆盖失败；未关闭用户的 U7/U6 窗口。另在独立目录以 Qt 5.9/MinGW Release、`-ffloat-store` 编译成功，EXE SHA256 `606ebd436dd48cf871dbb370e242b245a0be84b827a48a4f606401af675d93d0`；完整候选打包和包级验收尚未进行，运行包标识暂为 `pending:checkpoint/20261008-u7-annual-recording-links`，**当前已验完整运行包仍是** `C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，资源基线 149 篇文章／1506 份合同、源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`。源码回退到 `checkpoint/20261008-u7-library-deploy-guard`，运行回退用 U6 整目录。下一步在独立新目录完成 U7 全依赖内部候选及清单校验，再核对其原生画面；其余录屏页的底部资料目标、专属控件和 125%／150% DPI 尚待逐页确认，PR 保持 Draft。
+
 ## U7 业务部署文库防漏校验（源码候选，待逐页确认）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `af0d4b4519fba0a9fd0095fa67464e3f06747d25` / `checkpoint/20261008-u7-equity-sparse-slots` 继续，本提交预定标签 `checkpoint/20261008-u7-library-deploy-guard`。此前 U7 测试构建不带 `library` 却能生成可启动的业务部署目录，用户进入文库后看到空态。现在 `scripts/build-ui-shell.ps1 -EnableBusinessEngine -Deploy` 要求 `-LibraryPath` 或 `SYY_LIBRARY_PATH` 指向含 `index.json` 的资料目录；缺省时在编译和替换部署目录前失败。只编译源码、普通 UI 壳部署不受此限制。实测缺省拦截、两种资料路径通过该预检及 UI 壳静态回归，见 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。

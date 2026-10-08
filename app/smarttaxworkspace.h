@@ -128,6 +128,7 @@ private:
     QWidget* m_actionRowHost = nullptr;
     QSplitter* m_body;
     QWidget* m_resultSpacer = nullptr;
+    QWidget* m_annualLinks = nullptr;
     QHBoxLayout* m_resultHeaderLayout = nullptr;
     QHBoxLayout* m_resultActionsLayout = nullptr;
     QLabel *m_inputTitle, *m_resultTitle;
