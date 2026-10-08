@@ -2,6 +2,10 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 当前 54 场景无截图同屏回归
+
+现将 `uiLifecycleAndCapture` 的截图保存设为可由 `SYY_SKIP_CAPTURE=1` 跳过，默认截图测试行为不变。本轮在 Windows Qt 5.9、1248×828 / 96 DPI 的当前源码下设此变量运行，[编译](logs/u7-224-current-54-no-capture-qt-build.log)退出 0，[测试](logs/u7-225-current-54-no-capture-qt-test.log) 3 Pass、0 Fail。测试逐一打开 54 个场景，填入合成参数、实算并保存 HTML，断言外层、表单及所有可见滚动区的横纵最大滚动值为 0；[清点](logs/u7-226-current-54-no-capture-inventory.log)是 54 个不同场景、55 个 HTML、0 张 PNG。这证明当前源码在所测尺寸的无滚动和计算路径，不是自动视觉核验，也不能由测试断言推导出与录屏逐页文字/按钮一致；`_16` 包的业务 EXE 未变。
+
 ## 2026-10-08 `_15` 居间费原帧文字与单位完整包
 
 `_15` 从应用源码 `cd560a639887e71b0e8eaec4646420ef3fe123d3` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_15\START.cmd`，manifest SHA256 `2af849ad582079d5594829216e750efe4378d95106d9f1210427a2798fdb0c9d`、EXE SHA256 `cc71044542ae3e031be51c494ec4da67fbca01ffd095be1bbfe968e67519372a`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-218-intermediary-units-package-stage.log)、[包级验证](logs/u7-219-intermediary-units-package-verify.log)退出 0，[结果 JSON](evidence/u7-intermediary-units-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动和匿名合成财报四实物。包中已包含下节居间费文字/单位修正及 `_14` 缺省输入修正。**没有 `_15` 获准截图**，`_12` 四图仅可对照旧状态；包级通过不证明录屏逐页视觉一致或原报告严格等价。

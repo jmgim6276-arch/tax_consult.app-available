@@ -1935,6 +1935,7 @@ void SmartTaxTest::samplePagesAndCapture()
 
 void SmartTaxTest::uiLifecycleAndCapture()
 {
+    const bool captureImages=!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
     MainWindow window;
     QListWidget* nav=window.findChild<QListWidget*>("moduleList"); QVERIFY(nav); QCOMPARE(nav->count(),5);
     nav->setCurrentRow(ModuleRow(nav,"smart-tax")); window.show(); QTest::qWait(50);
@@ -1975,8 +1976,10 @@ void SmartTaxTest::uiLifecycleAndCapture()
     calculate->click(); QTRY_VERIFY(calculate->isEnabled()); QVERIFY(save->isEnabled());
     nav->setCurrentRow(ModuleRow(nav,"financial-statements")); nav->setCurrentRow(ModuleRow(nav,"smart-tax")); QVERIFY(save->isEnabled());
     const QString capture=QDir::current().filePath("capture"); QDir().mkpath(capture);
-    window.resize(1360,860); QTest::qWait(50); QVERIFY(window.grab().save(capture+"/smart-tax-1360.png"));
-    window.resize(1120,720); QTest::qWait(50); QVERIFY(window.grab().save(capture+"/smart-tax-1120.png"));
+    window.resize(1360,860); QTest::qWait(50);
+    if(captureImages)QVERIFY(window.grab().save(capture+"/smart-tax-1360.png"));
+    window.resize(1120,720); QTest::qWait(50);
+    if(captureImages)QVERIFY(window.grab().save(capture+"/smart-tax-1120.png"));
     QVERIFY(workspace->SaveResult(capture+"/smart-tax-example.html",&exportError));
     // Every registered scenario must have its inputs and produce a result from the visible form.
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) {
@@ -2082,18 +2085,20 @@ void SmartTaxTest::uiLifecycleAndCapture()
                 qPrintable(s.id+" result does not match the recording's two blue output frames"));
         else QVERIFY2(result->width()>workspace->width()*0.8,qPrintable(s.id+" result not full width"));
         page->verticalScrollBar()->setValue(0); QTest::qWait(30);
-        QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));
+        if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));
         QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
         if(s.id=="equity-structure" || s.id=="company-closure" || s.id=="capital-reduction" || s.id=="procurement" || s.id=="income-forms" || s.id=="internet-labor" || s.id=="business-entity") {
-            QTest::qWait(30); QVERIFY(window.grab().save(capture+"/"+s.id+"-1120.png"));
+            QTest::qWait(30);
+            if(captureImages)QVERIFY(window.grab().save(capture+"/"+s.id+"-1120.png"));
             QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
             QPushButton* open=workspace->findChild<QPushButton*>("smartTaxOpenReport"); QVERIFY(open && open->isEnabled());
         }
         if(s.id=="property-rental") {
-            QTest::qWait(20); QVERIFY(window.grab().save(capture+"/property-rental-1120-top.png"));
+            QTest::qWait(20);
+            if(captureImages)QVERIFY(window.grab().save(capture+"/property-rental-1120-top.png"));
             QScrollArea* scroll=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());
             QVERIFY(scroll); scroll->ensureWidgetVisible(save,0,20); QTest::qWait(20);
-            QVERIFY(window.grab().save(capture+"/property-rental-1120-bottom.png"));
+            if(captureImages)QVERIFY(window.grab().save(capture+"/property-rental-1120-bottom.png"));
         }
     }
     QVERIFY(workspace->OpenScenario("monthly-payroll"));
