@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_13` 月免税额宽度完整包
+
+`_13` 从应用源码 `edc309f9e10f9a36d88a32b075a5fe177704a929` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_13\START.cmd`，manifest SHA256 `c762526e6af853c56bff7d3f1ce4dba212c63126c1a995fb4b1b061d3883c019`、EXE SHA256 `b99b253b3fd3f6781bf75a12d0883dec2a4f4e9a51f8d98e9d8a14cd944e8c96`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-208-exempt-width-package-stage.log)、[包级验证](logs/u7-209-exempt-width-package-verify.log)退出 0，[结果 JSON](evidence/u7-exempt-width-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动和匿名合成财报四实物。包中已包含下节输入宽度修正；**没有 `_13` 获准截图**，`_12` 图仍为裁切前状态。本机包级通过不证明原录屏逐页一致或严格报告等价。
+
 ## 2026-10-08 月免税额输入裁切：非截图修正
 
 上一节获准 `_12` 图中，四形式默认 `20000.00` 在狭窄输入框仅露出“000.00”。现把原帮助按钮移到核定个体户卡片标题旁，按钮仍调用原帮助锚点，输入框获更多宽度。[Qt 编译](logs/u7-205-exempt-width-qt-build.log)、[业务编译](logs/u7-207-exempt-width-business-build.log)退出 0；[非截图测试](logs/u7-206-exempt-width-qt-tests.log) 6 Pass、0 Fail，测量默认全文及内边距可容纳、按钮在标题卡片上可见、卡片位置与零滚动保持。**`_12` 包及下节四图仍为裁切前状态**；新源码尚未打独立包或取得修正后视觉许可。
