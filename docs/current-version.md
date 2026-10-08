@@ -1,6 +1,12 @@
 # 当前版本与下次续做
 
-> **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_16` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
+> **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_17` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
+
+## U7 多地收入按钮布局独立完整内部候选 `_17`
+
+2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从已编译与回归的应用源码 `ebd58570b888b1e18c03252f38217aae578cbf95` / `checkpoint/20261009-u7-multisource-height-source` 独立打包，本文档预定检查点 `checkpoint/20261009-u7-multisource-height-package`。**当前可双击测试入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_17\START.cmd`。manifest SHA256 `e48e3daadbf6b4d12d344e345bdf268a3494d9cf927ed77949b6b0f97719bdc0`，业务 EXE SHA256 `52545f5e71df92f754b73bba05cb3bbb4631ad20652baf708a4e035d8b94a3fb`，启动器 SHA256 `f73d1ac6191df15591f2c23561e313f94bd1c646d3ad7d93b6aad2a4528ec4d9`；U6 `_2` 资料/依赖基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。Qt 5.9/MinGW `business_engine` Release、`-ffloat-store`、raster QWidget；5519 个清单文件含 149 篇文库、1506 份合同、Excel/PDF workers、PDFium 和 PPT 环境。[打包](ui-redesign/logs/u7-242-multisource-package-stage.log)与[包级验证](ui-redesign/logs/u7-243-multisource-package-verify.log)退出 0；[结果 JSON](ui-redesign/evidence/u7-multisource-package-result.json)记录逐件哈希、Windows Qt 启动及匿名合成财务/税务 HTML/PPTX 四份文件输出。[启动器冒烟](ui-redesign/logs/u7-244-multisource-launcher-smoke.log)实际用 `START.cmd` 启动包内 EXE，且只结束该次测试进程。匿名工作簿由 `tests/u4-financial-fixture.py` 生成，SHA256 `fb6ec7313d4f9266489a67828afc06f3eba96b096dfd04e276bdfd7e6dc288b8`。
+
+`_17` 包含下节多地收入按钮纵坐标修正，100%/Qt 1.5 十页与 Qt 1.5 的 54 场景无截图原生回归已在同应用源码通过。四报告产物检查**不等于**原版同输入同参数严格等价；尚无 `_17` 获准新截图，真实 Windows 高 DPI、生产账号、断网和干净 Windows 未验。运行状态 `verified:ebd58570b888b1e18c03252f38217aae578cbf95`；源码回退 `checkpoint/20261009-u7-multisource-height-source`，运行回退 `_16` 或 U6 `_2` **整目录**。下一步等视觉核验许可后对 `_17` 四形式、居间费与多地收入原生画面批量抓图并直接贴聊天，PR 保持 Draft，不合并、部署或客户发布。
 
 ## U7 多地收入按钮纵坐标修正源码候选（待独立打包）
 

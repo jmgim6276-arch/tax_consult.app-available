@@ -4,21 +4,21 @@
 
 ## 用户现在可以测试什么
 
-双击 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_16\START.cmd`。`_16` 是独立内部候选，manifest SHA256 `661c39fa398f60b85c129b8bbfaec974c7e4a9c2e1b93b3fcb57f77b3e3323ee`，包含 5519 个清单文件；启动器已按清单哈希核对，并实际拉起同目录 `program/caishui-ui-shell.exe`。[包级结果](evidence/u7-launcher-package-result.json)、[验证日志](logs/u7-222-launcher-package-verify.log)和[启动记录](logs/u7-223-launcher-smoke.log)分别证明清单、Windows Qt 健康、四份匿名合成财务/税务 HTML/PPTX 输出及入口启动。业务 EXE 对应源码 `cd560a639887e71b0e8eaec4646420ef3fe123d3`；打包脚本源码为 `8e1cff29d84b94068ad748e3a7d5a17fc39555db`。多地收入高缩放按钮位置的新源码已编译和回归，**尚未进入 `_16`**；这是内部开发包，尚非客户发布。
+双击 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_17\START.cmd`。`_17` 是独立内部候选，manifest SHA256 `e48e3daadbf6b4d12d344e345bdf268a3494d9cf927ed77949b6b0f97719bdc0`，包含 5519 个清单文件；启动器已按清单哈希核对，并实际拉起同目录 `program/caishui-ui-shell.exe`。[包级结果](evidence/u7-multisource-package-result.json)、[验证日志](logs/u7-243-multisource-package-verify.log)和[启动记录](logs/u7-244-multisource-launcher-smoke.log)分别证明清单、Windows Qt 健康、四份匿名合成财务/税务 HTML/PPTX 输出及入口启动。业务 EXE 对应源码 `ebd58570b888b1e18c03252f38217aae578cbf95`，包含多地收入按钮位置修正；旧 `_16` 整目录保留为运行回退。这是内部开发包，尚非客户发布。
 
-`_13`—`_15` 旧测试目录的根目录 `START.cmd` 实际缺失，早先文档所写入口错误；它们的 EXE 直接运行和当时的包级计算结果并未因此失效。当前请只用上面的 `_16` 入口。完整运行回退用 U6 `_2` 整目录。
+`_13`—`_15` 旧测试目录的根目录 `START.cmd` 实际缺失，早先文档所写入口错误；它们的 EXE 直接运行和当时的包级计算结果并未因此失效。当前请用上面的 `_17` 入口。运行回退用 `_16` 或 U6 `_2` 整目录。
 
 ## U6 文库为何曾显示为空
 
-当时启动的是 `build/business-engine/deploy/release/caishui-ui-shell.exe` 所在的旧 U7 测试目录，而非 U6 `_2` 完整包。该目录缺少程序旁的 `library/index.json`，因此文库查询得到空结果；[复现与目录对照](U7_LAYOUT_EVIDENCE.md)已记录。`LibraryCatalog` 默认从 EXE 旁的 `library` 加载，只有设置 `SYY_LIBRARY_PATH` 才改用指定目录。正确 U6 `_2` 包含 149 篇文章和 1506 份合同，你已在实际 U6 窗口确认显示 149 篇；`_16` 包级清单再次核对这两个数量。业务部署脚本现会在缺资料目录时拒绝生成可运行包；`_16` 的资料目录随包交付。
+当时启动的是 `build/business-engine/deploy/release/caishui-ui-shell.exe` 所在的旧 U7 测试目录，而非 U6 `_2` 完整包。该目录缺少程序旁的 `library/index.json`，因此文库查询得到空结果；[复现与目录对照](U7_LAYOUT_EVIDENCE.md)已记录。`LibraryCatalog` 默认从 EXE 旁的 `library` 加载，只有设置 `SYY_LIBRARY_PATH` 才改用指定目录。正确 U6 `_2` 包含 149 篇文章和 1506 份合同，你已在实际 U6 窗口确认显示 149 篇；`_17` 包级清单再次核对这两个数量。业务部署脚本现会在缺资料目录时拒绝生成可运行包；`_17` 的资料目录随包交付。
 
 ## U7 已有证据与仍缺的证据
 
 | 项目 | 当前证据 | 尚未证明或待完成 |
 | --- | --- | --- |
-| 窗口与计算 | 主窗口最小尺寸为 1248×828；当前源码[54 场景原生 Qt 无截图回归](logs/u7-239-multisource-all54-150-qt.log)在 Qt 1.5 下 3 Pass、0 Fail，逐一实算、保存并检查可见滚动区；[十页定向回归](U7_LAYOUT_EVIDENCE.md)在 100% 与 Qt 1.5 均通过，同屏位置及结果渐显已测。四形式/居间费另有[定向回归](logs/u7-216-intermediary-units-qt-tests.log) 8 Pass、0 Fail。 | 54 页仍未逐页人工对照录屏；零滚动和实算不能证明文字、按钮原样一致。Qt 缩放覆盖参数不是 Windows 系统显示设置；真实 125%/150% 下的文字裁切与视觉尚未实测。`QT_FONT_DPI=144` 在本机探针中未生效。新多地收入布局尚未入完整包。 |
-| 四形式与居间费 | `_16` 含四形式免税额文字宽度、居间费原程序初始值、原帧字段名称及六处单位修正；[Qt 1.25](logs/u7-233-qt-scale-125-targeted.log)与[1.5](logs/u7-234-qt-scale-150-targeted.log)各 5 Pass、0 Fail，核对字段、单位、输入文字宽度、蓝框几何与实算，均未截图。[旧 `_12` 四张原生图](U7_LAYOUT_EVIDENCE.md)已直接贴聊天。 | `_12` 图拍于这些修正之前。`_16` 空态与实算尚无获准新截图；Qt 参数及几何断言不能证明真实 Windows 缩放下文字无裁切或视觉与录屏一致。 |
-| 结果呈现与报告 | Qt 预览的结果渐显、立即显示及参数变更失效已有源码和既往[实测记录](U7_LAYOUT_EVIDENCE.md)；完整 HTML 报告另开。`_16` 四份匿名合成财报文件实际生成。 | Qt 图不能证明动画手感；四份合成输出不等于原版同输入、同参数的完整报告等价，报告类型/格式须分别按[对照要求](../report-parity.md)验收。 |
+| 窗口与计算 | 主窗口最小尺寸为 1248×828；与 `_17` 同应用源码的[54 场景原生 Qt 无截图回归](logs/u7-239-multisource-all54-150-qt.log)在 Qt 1.5 下 3 Pass、0 Fail，逐一实算、保存并检查可见滚动区；[十页定向回归](U7_LAYOUT_EVIDENCE.md)在 100% 与 Qt 1.5 均通过，同屏位置及结果渐显已测。四形式/居间费另有[定向回归](logs/u7-216-intermediary-units-qt-tests.log) 8 Pass、0 Fail。 | 54 页仍未逐页人工对照录屏；零滚动和实算不能证明文字、按钮原样一致。Qt 缩放覆盖参数不是 Windows 系统显示设置；真实 125%/150% 下的文字裁切与视觉尚未实测。`QT_FONT_DPI=144` 在本机探针中未生效。 |
+| 四形式与居间费 | `_17` 含四形式免税额文字宽度、居间费原程序初始值、原帧字段名称及六处单位修正；[Qt 1.25](logs/u7-233-qt-scale-125-targeted.log)与[1.5](logs/u7-234-qt-scale-150-targeted.log)各 5 Pass、0 Fail，核对字段、单位、输入文字宽度、蓝框几何与实算，均未截图。[旧 `_12` 四张原生图](U7_LAYOUT_EVIDENCE.md)已直接贴聊天。 | `_12` 图拍于这些修正之前。`_17` 空态与实算尚无获准新截图；Qt 参数及几何断言不能证明真实 Windows 缩放下文字无裁切或视觉与录屏一致。 |
+| 结果呈现与报告 | Qt 预览的结果渐显、立即显示及参数变更失效已有源码和既往[实测记录](U7_LAYOUT_EVIDENCE.md)；完整 HTML 报告另开。`_17` 四份匿名合成财报文件实际生成。 | Qt 图不能证明动画手感；四份合成输出不等于原版同输入、同参数的完整报告等价，报告类型/格式须分别按[对照要求](../report-parity.md)验收。 |
 | 资料链接 | 文章库 149 篇、合同库 1506 份；已能证明目标的资料走本地文件与既有授权，不能证明目标的入口禁用并说明原因。 | 录屏资料条中仍有 8 条缺唯一原文或目标；不以近似文章或编造内容替代。 |
 | 股权及专用页 | 股权四类卡片、十个席位、拖放/占位冲突与原报告席位号已有测试；税负双场景和多人同步等已部分实现。 | 原媒体、嵌套图契约及其它专用页的按钮、字段分组、资料目标尚未逐项闭合；完整差异见[布局证据](U7_LAYOUT_EVIDENCE.md)。 |
 
@@ -26,12 +26,12 @@
 
 ## 下一步与状态边界
 
-`impeccable` 对同一界面的自动视觉核验轮次已用完；已向用户请求增加一轮。获准后，对与 `_16` 同应用源码的 Qt 四形式、居间费空态和实算画面一次批量抓图，直接放在聊天中并和原帧核对；未获准前不新增自动截图。随后按真实差异继续逐页修正，另行完成需要同输入 oracle 的报告验收。PR 保持 Draft，不合并、部署或客户发布。
+`impeccable` 对同一界面的自动视觉核验轮次已用完；已向用户请求增加一轮。获准后，对与 `_17` 同应用源码的 Qt 四形式、居间费及多地收入空态和实算画面一次批量抓图，直接放在聊天中并和原帧核对；未获准前不新增自动截图。随后按真实差异继续逐页修正，另行完成需要同输入 oracle 的报告验收。PR 保持 Draft，不合并、部署或客户发布。
 
 | 事实面 | 状态 | 依据 |
 | --- | --- | --- |
-| 代码 | verified-source / pending-package | 本分支 `checkpoint/20261009-u7-multisource-height-source`，十页及 54 场景无截图回归、业务版编译；新 EXE 未独立打包 |
-| 本机运行包 | verified-current | `_16` 清单、Windows Qt 健康、四报告及 `START.cmd` 冒烟；生产环境仍 pending |
+| 代码 | verified-current | 本分支 `checkpoint/20261009-u7-multisource-height-package`，十页及 54 场景无截图回归、业务版编译和 `_17` 包级检查 |
+| 本机运行包 | verified-current | `_17` 清单、Windows Qt 健康、四报告及 `START.cmd` 冒烟；生产环境仍 pending |
 | 文档 | changed-and-verified | 本页以当前包/源码为准；历史检查点只说明当时状态 |
 | Agent 规则 | verified-current | 根 `AGENTS.md` 与 Issue/PR/检查点流程均存在，未作规则更改 |
 | Agent 记忆 | out-of-scope | 未获准修改生成记忆，也未以记忆作为代码或运行证据 |

@@ -2,6 +2,10 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 多地收入按钮修正完整包 `_17`
+
+从应用源码 `ebd58570b888b1e18c03252f38217aae578cbf95` 和 U6 `_2` 已验资源基线独立打包 `_17`，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_17\START.cmd`；manifest SHA256 `e48e3daadbf6b4d12d344e345bdf268a3494d9cf927ed77949b6b0f97719bdc0`、EXE SHA256 `52545f5e71df92f754b73bba05cb3bbb4631ad20652baf708a4e035d8b94a3fb`。[打包](logs/u7-242-multisource-package-stage.log)和[包级验证](logs/u7-243-multisource-package-verify.log)退出 0，[结果](evidence/u7-multisource-package-result.json)为 5519 哈希、149 篇文章、1506 份合同、Windows Qt 健康及匿名财务/税务 HTML/PPTX 四实物；[真实启动器冒烟](logs/u7-244-multisource-launcher-smoke.log)拉起包内 EXE。这证明完整包在本机按上述合成输入可运行，不等于严格原版报告等价或客户环境验收。`_17` 仍没有获准修正后截图，不能把下节非截图几何断言说成与录屏视觉完全相同。
+
 ## 2026-10-09 多地收入按钮纵坐标与十页动效回归（源码候选）
 
 十页 `recordingViewportAndResultReveal` 现支持 `SYY_SKIP_CAPTURE=1`，默认行为仍保存截图；此轮只跑无截图模式。[修正前 Qt 1.5 失败日志](logs/u7-235-multisource-before-fix-qt.log)记录多地收入测算按钮 `(467,421)`，原帧约 `(467,439)`，超出 ±10 纵向容差，而结果上沿仍 y=484。将该页字段组最小高度定为 226 后，[Qt 构建](logs/u7-236-multisource-final-qt-build.log)退出 0；[100%](logs/u7-237-multisource-final-100-qt.log)和[Qt 1.5](logs/u7-238-multisource-final-150-qt.log)的十页布局/实算/完整报告入口/结果渐显/参数失效各 3 Pass、0 Fail，按钮 y 分别为 435/432，结果上沿仍 y=484，十页整页和表单均零滚动。[54 场景 Qt 1.5 回归](logs/u7-239-multisource-all54-150-qt.log) 3 Pass、0 Fail，逐项实算并保存 55 个合成 HTML；[清点](logs/u7-241-multisource-no-capture-inventory.log)确认各轮 0 PNG。[业务版编译](logs/u7-240-multisource-business-build.log)退出 0，使用 Qt 5.9/MinGW Release 和 `-ffloat-store`。个人卖房原 100% 坐标断言保留精确值，Qt 1.5 容许 2 像素整数舍入；没有改其 UI。新业务 EXE 尚未进入完整包，且自动断言不能证明录屏视觉或真实 Windows 高 DPI。
