@@ -197,6 +197,13 @@ void SmartTaxTest::recordingComparisonGeometry()
                 auto input=workspace->findChild<QWidget*>("smartTaxInput_"+it.key());QVERIFY(input);
                 QVERIFY(unit->mapTo(&window,QPoint()).x()>=input->mapTo(&window,QPoint()).x()+input->width());
             }
+            auto exempt=qobject_cast<QLineEdit*>(workspace->findChild<QWidget*>("smartTaxInput_exemptAmount"));
+            QVERIFY(exempt);
+            QCOMPARE(exempt->text(),QStringLiteral("20000.00"));
+            QVERIFY(exempt->fontMetrics().width(exempt->text())+10<=exempt->width());
+            auto exemptHelp=workspace->findChild<QToolButton*>("smartTaxFieldHelp_exemptAmount");
+            QVERIFY(exemptHelp && exemptHelp->isVisible());
+            QCOMPARE(exemptHelp->parentWidget()->objectName(),QStringLiteral("smartTaxModeCard"));
         }
         if(id=="intermediary") {
             const QMap<QString,QString> labels={{"assessedRate",QStringLiteral("个税税率")},

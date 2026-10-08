@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 四形式月免税额裁切修正源码候选（待独立打包）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `69293fbd29be75775e763f4ddd3918fa867e2d17` / `checkpoint/20261008-u7-u12-approved-visual` 继续，本源码预定检查点 `checkpoint/20261008-u7-exempt-input-width-source`。获准 `_12` 原生截图揭示四形式核定个体户“个税免税额度”默认 `20000.00` 在输入框只显示“000.00”。现将它原有的帮助按钮移到该结果卡标题旁，保留按钮和帮助锚点，释放输入框宽度；字段值、请求单位、公式、税率、授权和报告输出不变。[Qt 编译](ui-redesign/logs/u7-205-exempt-width-qt-build.log)、[业务编译](ui-redesign/logs/u7-207-exempt-width-business-build.log)退出 0；[非截图 Qt 测试](ui-redesign/logs/u7-206-exempt-width-qt-tests.log) 6 Pass、0 Fail，断言 `20000.00` 文本所需宽度、帮助按钮可见且位于卡头、两页零滚动、四/六卡实算与 54 场景契约。
+
+最新完整可测试包仍是 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_12\START.cmd`，包内旧源码 `56e5783290e23c812341d6e52c525053a8d20f96`，manifest SHA256 `3f1d50929eae4529ff4de46ebd4f54cec0a76e21cf3b37e17411e2444af5cad1`，U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。新源码运行状态 `pending:checkpoint/20261008-u7-exempt-input-width-source`，业务 EXE SHA256 `b99b253b3fd3f6781bf75a12d0883dec2a4f4e9a51f8d98e9d8a14cd944e8c96`；尚未独立打包或获准新截图。源码回退 `checkpoint/20261008-u7-u12-approved-visual`，运行回退 `_12` 或 U6 `_2` **整目录**。下一步独立打包验证，再单独校正居间费原源码确认的缺省月免税额；修正后自动视觉轮次须再获 impeccable 许可。PR 保持 Draft，不合并、部署或客户发布。
+
 ## U7 `_12` 获准原生画面对照（运行包不变）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `36927d896e33010c19bc5df3401677287a689823` / `checkpoint/20261008-u7-fourforms-unit-report-package` 继续，本证据文档预定检查点 `checkpoint/20261008-u7-u12-approved-visual`。用户批准的一轮 `_12` 四形式与居间费空态/实算原生 Qt 截图已一次批量完成，[日志](ui-redesign/logs/u7-204-approved-u12-visual.log) 3 Pass、0 Fail，1248×828 / 96 DPI；[四图及原帧对照](ui-redesign/U7_LAYOUT_EVIDENCE.md)已直接贴在聊天。截图来自与 `_12` 包同源码的 Qt 测试程序，**不是从包内 EXE 直接抓取**。四形式七处单位和原版复选框可见，额外报告链接不再挤进底部资料行，四形式/居间费结果区、表单及整页零滚动；但四形式默认月免税额度输入文字受宽度裁切，仅显“000.00”，原值为 20000.00。居间费默认月免税额度显示 0.00，而原 `qjjfdlg.cpp::ReadIni` 缺省配置时写入 20000；部分原帧单位仍未显示。故 `_12` 不可宣称两页视觉完全验收。

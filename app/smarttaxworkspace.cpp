@@ -3070,6 +3070,14 @@ void SmartTaxWorkspace::ArrangeFields()
             title->setWordWrap(false);
             title->setFixedWidth(title->fontMetrics().width(titles[index])+5);
             heading->addWidget(title);
+            if(index==2) {
+                QWidget* exemptCell=m_fieldCells.value("exemptAmount");
+                QToolButton* exemptHelp=exemptCell->findChild<QToolButton*>("smartTaxFieldHelp_exemptAmount");
+                auto inputRow=qobject_cast<QHBoxLayout*>(exemptCell->layout()->itemAt(0)->layout());
+                inputRow->removeWidget(exemptHelp);
+                exemptHelp->setParent(card);
+                heading->addWidget(exemptHelp);
+            }
             heading->addStretch();
             if(index==0) {
                 auto option=qobject_cast<QComboBox*>(m_inputs.value("extraSocial"));
