@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 居间费原帧文字与单位：非截图修正
+
+对照 `build/recording-reference/full-140.png`，原标题含“（单位：元）”，核定卡写“个税免税额度”，查账及个独/合伙卡写“一年能取得的有效成本费用”，卡头输入框旁另有 `%`、`元/月` 或 `元`；`_12` 画面中的 Qt 文案缩写且无这些单位。源码已恢复标题、原文和六处独立单位，并给长文案留足同排宽度；原输入帮助仍可用，值和计算请求未变。[Qt 编译](logs/u7-215-intermediary-units-qt-build.log)、[业务编译](logs/u7-217-intermediary-units-business-build.log)退出 0，[非截图回归](logs/u7-216-intermediary-units-qt-tests.log) 8 Pass、0 Fail，检查文字和单位、控件边界、零滚动、实算及 54 场景契约。**新源码尚未独立打包，也没有获准新截图**；`_12` 旧图不能用于证明本次视觉效果。
+
 ## 2026-10-08 `_14` 居间费缺省输入完整包
 
 `_14` 从应用源码 `5a95f32808a84df854f454294680ba088cd4de79` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_14\START.cmd`，manifest SHA256 `a56f27b673b769ee282223aed346064b8bddfa4d0c3dead144520987fc138925`、EXE SHA256 `c62c9cad84ea7ef45d9f5feef9c524839615f282a48fe03293ba34f7db3df0d9`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-213-intermediary-defaults-package-stage.log)、[包级验证](logs/u7-214-intermediary-defaults-package-verify.log)退出 0，[结果 JSON](evidence/u7-intermediary-defaults-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动和匿名合成财报四实物。包中已包含下节居间费初始值修正及 `_13` 四形式文字宽度修正；**没有 `_14` 获准修正后截图**，`_12` 四图是旧状态。包级通过不证明原录屏逐页一致或完整报告严格等价。

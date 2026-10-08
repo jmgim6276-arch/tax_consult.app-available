@@ -1917,7 +1917,7 @@ void SmartTaxWorkspace::ChangeScenario()
     m_detail->setStyleSheet(sample?sampleStyle:QString());
     m_breadcrumb->hide();
     const bool salaryCategory=m_categoryIndex==0;
-    m_categoryTitle->setText(sixModes?QStringLiteral("6种模式接收居间费税负水平对比"):
+    m_categoryTitle->setText(sixModes?QStringLiteral("6种模式接收居间费税负水平对比（单位：元）"):
         dualVat?QStringLiteral("一般纳税人企业——增值税税负率控制测算"):
         salaryCategory?QStringLiteral("个税测算"):QString::fromUtf8(categories[m_categoryIndex].title));
     m_categoryTitle->setStyleSheet(sixModes || dualVat?QStringLiteral("font-size:18px;font-weight:700;color:#164B82;"):
@@ -2112,13 +2112,19 @@ void SmartTaxWorkspace::ChangeScenario()
             label->setFixedWidth(132);
             inputRow->addWidget(label);
             inputRow->addWidget(input,1);
-            if(scenario.id=="income-forms") {
+            if(scenario.id=="income-forms" || scenario.id=="intermediary") {
                 static const QMap<QString,QString> originalUnits={
                     {"gross",QStringLiteral("元")},{"social",QStringLiteral("元")},
                     {"fund",QStringLiteral("元")},{"special",QStringLiteral("元")},
                     {"assessedRate",QStringLiteral("%")},
                     {"exemptAmount",QStringLiteral("元/月")},{"cost",QStringLiteral("元")}};
-                const QString unitText=originalUnits.value(f.id);
+                static const QMap<QString,QString> intermediaryUnits={
+                    {"assessedRate",QStringLiteral("%")},{"exemptAmount",QStringLiteral("元/月")},
+                    {"cost",QStringLiteral("元")},
+                    {"partnershipCost",QStringLiteral("元")},{"companyCost",QStringLiteral("元")},
+                    {"bossSalary",QStringLiteral("元")}};
+                const QString unitText=scenario.id=="intermediary"?
+                    intermediaryUnits.value(f.id):originalUnits.value(f.id);
                 if(!unitText.isEmpty()) {
                     QLabel* unit=Label(unitText,"smartTaxOriginalUnit",cell);
                     unit->setObjectName("smartTaxOriginalUnit_"+f.id);
@@ -3214,18 +3220,20 @@ void SmartTaxWorkspace::ArrangeFields()
             for(const QString& id:modeFields[index]) {
                 const QMap<QString,QString> labels={
                     {"assessedRate",QStringLiteral("个税税率")},
-                    {"exemptAmount",QStringLiteral("月免税额度")},
-                    {"cost",QStringLiteral("年成本费用")},
-                    {"partnershipCost",QStringLiteral("年成本费用")},
+                    {"exemptAmount",QStringLiteral("个税免税额度")},
+                    {"cost",QStringLiteral("一年能取得的有效成本费用")},
+                    {"partnershipCost",QStringLiteral("一年能取得的有效成本费用")},
                     {"companyCost",QStringLiteral("年成本费用")},
                     {"bossSalary",QStringLiteral("年老板工资")}};
                 m_fieldLabels.value(id)->setText(labels.value(id));
                 m_fieldLabels.value(id)->setFixedWidth(id=="bossSalary"?82:
-                    id=="exemptAmount"?65:id=="cost" || id=="partnershipCost" || id=="companyCost"?70:55);
+                    id=="exemptAmount"?85:id=="cost" || id=="partnershipCost"?160:
+                    id=="companyCost"?70:55);
                 m_fieldLabels.value(id)->setWordWrap(false);
-                m_inputs.value(id)->setMinimumWidth(index==5?60:75);
+                m_inputs.value(id)->setMinimumWidth(id=="assessedRate"?50:index==5?60:75);
                 m_inputs.value(id)->setFixedHeight(26);
-                m_fieldCells.value(id)->setFixedWidth(index==2?165:index==5?(id=="bossSalary"?190:165):185);
+                m_fieldCells.value(id)->setFixedWidth(index==2?(id=="exemptAmount"?210:145):
+                    index==3 || index==4?300:index==5?(id=="bossSalary"?190:165):185);
                 heading->addWidget(m_fieldCells.value(id));
             }
             layout->addLayout(heading);

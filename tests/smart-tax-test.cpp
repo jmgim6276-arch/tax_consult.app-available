@@ -213,15 +213,26 @@ void SmartTaxTest::recordingComparisonGeometry()
             QCOMPARE(socialMode->currentData().toInt(),0);
             auto exempt=workspace->findChild<QLineEdit*>("smartTaxInput_exemptAmount");QVERIFY(exempt);
             QCOMPARE(exempt->text(),QStringLiteral("20000.00"));
+            QCOMPARE(workspace->findChild<QLabel*>("pageTitle")->text(),
+                QStringLiteral("6种模式接收居间费税负水平对比（单位：元）"));
             const QMap<QString,QString> labels={{"assessedRate",QStringLiteral("个税税率")},
-                {"exemptAmount",QStringLiteral("月免税额度")},{"cost",QStringLiteral("年成本费用")},
-                {"partnershipCost",QStringLiteral("年成本费用")},{"companyCost",QStringLiteral("年成本费用")},
+                {"exemptAmount",QStringLiteral("个税免税额度")},{"cost",QStringLiteral("一年能取得的有效成本费用")},
+                {"partnershipCost",QStringLiteral("一年能取得的有效成本费用")},{"companyCost",QStringLiteral("年成本费用")},
                 {"bossSalary",QStringLiteral("年老板工资")}};
             for(auto it=labels.constBegin();it!=labels.constEnd();++it) {
                 auto cell=workspace->findChild<QWidget*>("smartTaxField_"+it.key());QVERIFY(cell);
                 auto label=cell->findChild<QLabel*>("smartTaxFieldLabel");QVERIFY(label);
                 QCOMPARE(label->text(),it.value());
                 QVERIFY(label->fontMetrics().width(label->text())<=label->width());
+                auto unit=cell->findChild<QLabel*>("smartTaxOriginalUnit_"+it.key());QVERIFY(unit);
+                QCOMPARE(unit->text(),it.key()=="assessedRate"?QStringLiteral("%"):
+                    it.key()=="exemptAmount"?QStringLiteral("元/月"):QStringLiteral("元"));
+                QVERIFY(unit->isVisible());
+                auto input=cell->findChild<QLineEdit*>("smartTaxInput_"+it.key());QVERIFY(input);
+                QVERIFY(input->fontMetrics().width(input->text())+10<=input->width());
+                QVERIFY(unit->mapTo(cell,QPoint(unit->width(),0)).x()<=cell->width());
+                QVERIFY(cell->mapTo(cell->parentWidget(),QPoint(cell->width(),0)).x()<=
+                    cell->parentWidget()->width());
             }
             auto boss=workspace->findChild<QLineEdit*>("smartTaxInput_bossSalary");QVERIFY(boss);
             QVERIFY(boss->accessibleName().contains(QStringLiteral("全年工资及年终奖")));
