@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_14` 居间费缺省输入完整包
+
+`_14` 从应用源码 `5a95f32808a84df854f454294680ba088cd4de79` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_14\START.cmd`，manifest SHA256 `a56f27b673b769ee282223aed346064b8bddfa4d0c3dead144520987fc138925`、EXE SHA256 `c62c9cad84ea7ef45d9f5feef9c524839615f282a48fe03293ba34f7db3df0d9`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-213-intermediary-defaults-package-stage.log)、[包级验证](logs/u7-214-intermediary-defaults-package-verify.log)退出 0，[结果 JSON](evidence/u7-intermediary-defaults-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动和匿名合成财报四实物。包中已包含下节居间费初始值修正及 `_13` 四形式文字宽度修正；**没有 `_14` 获准修正后截图**，`_12` 四图是旧状态。包级通过不证明原录屏逐页一致或完整报告严格等价。
+
 ## 2026-10-08 居间费缺省输入：非截图修正
 
 原程序缺省配置与执行规格的居间费收入为空、社保方式为第一项、月免税额为 20000；`_12` 获准空态图中 Qt 显示预填收入 100000、第三项及月免税额 0.00。源码已校正这三个初始值，未改字段含义和计算公式。[Qt 构建](logs/u7-210-intermediary-defaults-qt-build.log)、[业务构建](logs/u7-212-intermediary-defaults-business-build.log)退出 0，[非截图回归](logs/u7-211-intermediary-defaults-qt-tests.log) 8 Pass、0 Fail：空收入不出结果，输入 100000 后真实计算，免税额变更会清除旧结果且重算值变化，离开再返回保留输入，默认 `20000.00` 可完整容纳在输入框；几何与 54 场景契约仍通过。**`_12` 图仍是旧状态，新源码尚未独立打包或获准抓取修正后截图。**
