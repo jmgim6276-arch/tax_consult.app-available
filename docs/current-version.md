@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 细滚动与空态修正独立完整内部候选 `_8`
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `8dbb4c413a162024c9e0ab5ee7f598d550137cfe` / `checkpoint/20261008-u7-comparison-scroll-state-source` 独立打包；本文档预定检查点 `checkpoint/20261008-u7-comparison-scroll-state-package`。**最新可测试入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_8\START.cmd`。包内 `sourceCommit` 为上述 SHA，manifest SHA256 `12e180b9e290420702b8d8add3ef3fbbf7c64c29b3df45383b075f7363bbf56f`，业务 EXE SHA256 `f5a710e96713b6113bd5d709c0322d0534903ea7ca063696811543c3a8d18b59`。U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。Qt 5.9/MinGW `business_engine` Release、`-ffloat-store`、raster QWidget 配置；5518 文件包含 149 篇文库、1506 份合同及 Excel/PDF/PPT 运行资源。[业务构建](ui-redesign/logs/u7-179-comparison-business-build.log)、[打包](ui-redesign/logs/u7-181-scroll-state-package-stage.log)、[包级验证](ui-redesign/logs/u7-182-scroll-state-package-verify.log)退出 0，[结果 JSON](ui-redesign/evidence/u7-scroll-state-package-result.json)：全清单哈希、原生 Windows Qt 启动和同一匿名合成财报财务/税务 HTML 与 PPTX 四实物通过。仅为内部测试候选，不向客户分发。
+
+`_8` 修正 `_7` 获准截图暴露的四形式 1 像素输入滚动和跨场景“参数已变更”假空态。[修正前四张图与对照](ui-redesign/U7_LAYOUT_EVIDENCE.md)已直接贴聊天；它们**只属于 `_7` 同源码 Qt 测试程序，不能证明 `_8` 的视觉**。`_8` 源码非截图 Qt 回归 8 Pass、0 Fail，1248×828/96 DPI 下四形式和居间费整页、表单、卡片滚动值均 0，首次进入“尚未测算”、实算后改参数提示失效、54 场景契约与计算示例通过；修正后**尚无获准新原生截图**。严格原版报告同输入等价、125%/150% DPI、生产账号、断网及干净 Windows 未验，录屏全部页面也未完成逐项视觉验收；P2/P4/P5 缺原媒体或真实契约按用户要求暂跳过。源码回退 `checkpoint/20261008-u7-comparison-scroll-state-source`，运行回退 `_7` 或 U6 `_2` **整目录**。下一步如获新的 impeccable 视觉轮次许可，抓 `_8` 四形式、居间费空态和实算图直接贴聊天，再继续有证据的逐页差异；PR 保持 Draft，不合并、部署或客户发布。
+
 ## U7 `_7` 获准截图后的细滚动与跨场景空态修正源码候选
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `9ccc081f94b471ad69fedf3cca45832fed914f16` / `checkpoint/20261008-u7-comparison-package` 继续，本源码预定检查点 `checkpoint/20261008-u7-comparison-scroll-state-source`。用户批准的一轮 `_7` 原生 Qt 截图已完成：[四形式与居间费各自空态、实算图](ui-redesign/U7_LAYOUT_EVIDENCE.md)直接贴在聊天，日志 3 Pass、0 Fail。图片来自**与 `_7` 包同应用源码的 Qt 测试程序，不是包内 EXE**。对照原帧发现四形式输入区 1 像素溢出导致可见竖向滚动条；从四形式实算切到居间费时，首次进入的六个空结果框误显示“参数已变更”。因此 `_7` 的逐页无滚动和空态视觉验收未通过。

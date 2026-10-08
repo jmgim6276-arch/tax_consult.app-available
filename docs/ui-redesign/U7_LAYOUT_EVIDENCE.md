@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_8` 独立包：滚动和空态修正已验，视觉待许可
+
+源码 `8dbb4c413a162024c9e0ab5ee7f598d550137cfe` 已组成独立 `_8` 内部候选，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_8\START.cmd`；manifest SHA256 `12e180b9e290420702b8d8add3ef3fbbf7c64c29b3df45383b075f7363bbf56f`、业务 EXE SHA256 `f5a710e96713b6113bd5d709c0322d0534903ea7ca063696811543c3a8d18b59`。基线 U6 `_2` manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-181-scroll-state-package-stage.log)、[包级校验](logs/u7-182-scroll-state-package-verify.log)退出 0；[结果 JSON](evidence/u7-scroll-state-package-result.json)记录 5518 文件哈希、Windows Qt 启动、149 篇文章、1506 份合同与匿名合成财报四实物。此包包含下一节修正前图暴露的两处源码修复，但**没有修正后原生图**；本机包级和非截图 Qt 断言不等于逐页视觉验收。
+
 ## 2026-10-08 `_7` 获准原生截图与随后非截图修正
 
 用户批准一轮 `_7` 四形式、居间费的空态/实算截图。[测试程序编译](logs/u7-175-approved-comparison-build.log)退出 0；一次批量运行 [原生 Qt 日志](logs/u7-175-approved-comparison-visual.log) 3 Pass、0 Fail、0 Skip，1248×828、96 DPI；画面已直接贴在聊天中。这四张来自**与 `_7` 包相同应用源码的 Qt 测试程序，不是包内 EXE**：
