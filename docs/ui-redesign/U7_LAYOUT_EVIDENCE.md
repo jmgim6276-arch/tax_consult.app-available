@@ -1,5 +1,11 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 三页底部资料入口源码回归（修正后视觉待核）
+
+对照原录屏 `full-028.png`、`full-140.png`、`full-088.png`，多形式、居间费及股权结果下方分别恢复 4、5、3 条原文字条。已有文库可对应多形式 `article-1-17` / `article-1-16`、股权 `article-5-1`，居间费合同进入原合同资料类别；资料包找不到唯一原文的 8 条禁用并提示。多形式和居间费的“打开完整报告”在完成计算后显现，仍打开原引擎的独立 HTML；股权完整报告继续在结果框右上角。未改税率、公式、字段和报告正文。
+
+[Qt 非截图回归](logs/u7-145-footer-qt-tests.log) 10 Pass、0 Fail、0 Skip：核对三页标题、次序、状态和 PDF/合同目标；在 1248×828 窗口检查标题未截断、字条在窗口内、股权表单横纵零滚动，并重跑左栏/年薪入口、54 场景合同、算税样例及展示契约。[静态检查](logs/u7-146-footer-static.log)通过；[独立业务版编译](logs/u7-147-footer-business-build.log)退出 0。本轮**没有新自动截图**，上述几何断言不等于视觉验收。上一节的 U7 `_2` 图片均是本次修改之前；当前已验完整包仍为 `_2`，尚不含底部字条。
+
 ## 2026-10-08 四页左栏修正后的获准原生截图
 
 用户在 U7 `_2` 独立包完成本机包级检查后，批准一次新原生 Qt 截图轮次；只运行一次批量 `uiLifecycleAndCapture recordingViewportAndResultReveal recordingTaxBurdenDual recordingEquityDrag nativeWindowSizesAndDpi`。结果 7 Pass、0 Fail、0 Skip，54 场景原引擎实算与可见滚动断言为 0；当前屏幕 96 DPI / ratio 1，窗口实际 1248×828、1366×828、1920×1080。[完整日志](logs/u7-143-sidebar-approved-visual.log)。截图由当前源码的 Qt 测试程序生成，与 U7 `_2` 包内源码 `ec7779edd7da0ef1f361e355dec3669668e91730` 相同，但**不是从包内 EXE 抓图**。

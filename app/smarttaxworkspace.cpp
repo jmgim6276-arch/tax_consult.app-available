@@ -1729,6 +1729,8 @@ void SmartTaxWorkspace::ChangeScenario()
 {
     if(!m_formScenarioId.isEmpty() && !m_skipDraftSnapshot)
         m_drafts[m_formScenarioId]=CaptureDraft(m_formScenarioId);
+    for(QPushButton* link:m_footerLinks)delete link;
+    m_footerLinks.clear();
     if(m_inputForm->isAncestorOf(m_actionRowHost)) {
         QVBoxLayout* inputLayout=qobject_cast<QVBoxLayout*>(m_body->widget(0)->layout());
         inputLayout->insertWidget(2,m_actionRowHost);
@@ -1798,6 +1800,34 @@ void SmartTaxWorkspace::ChangeScenario()
     const bool dualVat=scenario.id=="vat-sales" || scenario.id=="vat-credit";
     const bool equity=scenario.id=="equity-structure";
     const bool comparison=sixModes || fourForms;
+    const auto footerLink=[this](const QString& title,const QString& resourceId,QWidget* parent) {
+        QPushButton* link=new QPushButton(title,parent);
+        link->setObjectName("smartTaxFooterLink");
+        link->setProperty("resourceId",resourceId);
+        link->setFixedHeight(22);
+        link->setCursor(Qt::PointingHandCursor);
+        link->setFocusPolicy(Qt::StrongFocus);
+        link->setStyleSheet(QStringLiteral("QPushButton#smartTaxFooterLink{background:transparent;border:0;"
+            "color:#1768B3;text-decoration:underline;font-size:%1px;padding:0 1px;}"
+            "QPushButton#smartTaxFooterLink:disabled{color:#526D88;text-decoration:none;}"
+            "QPushButton#smartTaxFooterLink:focus{border:1px solid #1768B3;}")
+            .arg(title.size()>16?11:12));
+        bool available=false;
+        if(resourceId=="contract-category") {
+            for(const LibraryEntry& entry:m_materialCatalog.Entries())
+                if(entry.category==QStringLiteral("【合同协议】居间费协议") &&
+                    m_materialCatalog.IsAvailable(entry)) {available=true;break;}
+            connect(link,&QPushButton::clicked,this,[this](){
+                emit BrowseMaterialsRequested(QStringLiteral("【合同协议】居间费协议"));
+            });
+        } else if(!resourceId.isEmpty()) {
+            available=HasLibraryArticle(resourceId);
+            connect(link,&QPushButton::clicked,this,[this,resourceId](){OpenLibraryArticle(resourceId);});
+        }
+        link->setEnabled(available);
+        link->setToolTip(available?title:QStringLiteral("当前资料包缺少原版文章：")+title);
+        return link;
+    };
     const bool records=!scenario.recordColumns.isEmpty();
     const bool annualSample=scenario.id=="annual-planning";
     m_annualFrameOuter->setVisible(annualSample);
@@ -1900,6 +1930,29 @@ void SmartTaxWorkspace::ChangeScenario()
         m_openReport->setStyleSheet(QString());
         m_openReport->setMinimumHeight(0);
         m_openReport->setMaximumHeight(QWIDGETSIZE_MAX);
+    }
+    m_resultActionsLayout->setSpacing(comparison?4:12);
+    if(comparison) {
+        const QList<QPair<QString,QString>> links=sixModes ? QList<QPair<QString,QString>>{
+            {QStringLiteral("签订居间合同"),QStringLiteral("contract-category")},
+            {QStringLiteral("居间费合法吗?"),QString()},
+            {QStringLiteral("居间费不能超过项目金额的5%?"),QString()},
+            {QStringLiteral("超大居间费如何处理"),QString()},
+            {QStringLiteral("公司接收居间费如何分配?"),QString()}}
+            : QList<QPair<QString,QString>>{
+            {QStringLiteral("工资和劳务报酬哪个更省税?"),QStringLiteral("article-1-17")},
+            {QStringLiteral("工资劳务报酬缴税对比"),QString()},
+            {QStringLiteral("工资和劳务报酬6大差异"),QStringLiteral("article-1-16")},
+            {QStringLiteral("个体户老板又在其他公司上班，个税如何缴?"),QString()}};
+        for(const auto& item:links) {
+            QPushButton* link=footerLink(item.first,item.second,m_body->widget(1));
+            m_resultActionsLayout->insertWidget(m_resultActionsLayout->indexOf(m_openReport),link);
+            m_footerLinks<<link;
+        }
+        m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;"
+            "color:#1768B3;text-decoration:underline;font-size:12px;padding:0 1px;}"));
+        m_openReport->setFixedHeight(22);
+        m_openReport->hide();
     }
     m_clearResult->setVisible(true);
     m_actionLead->setVisible(true);m_actionGap->setVisible(true);
@@ -2440,6 +2493,21 @@ void SmartTaxWorkspace::ChangeScenario()
         m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#E8F4FF;text-decoration:underline;font-size:13px;padding:0;}"));
         m_openReport->setFixedSize(176,20);
         resultOverlay->addWidget(m_openReport);
+        QWidget* links=new QWidget(m_inputForm);links->setObjectName("smartTaxEquityFooter");
+        links->setFixedHeight(36);
+        auto linkRow=new QHBoxLayout(links);
+        linkRow->setContentsMargins(90,0,90,0);linkRow->setSpacing(0);
+        const QList<QPair<QString,QString>> equityLinks={
+            {QStringLiteral("股权杠杆指什么?"),QString()},
+            {QStringLiteral("存在问题的6种股权设计模式"),QString()},
+            {QStringLiteral("股权9条生命线"),QStringLiteral("article-5-1")}};
+        for(const auto& item:equityLinks) {
+            QPushButton* link=footerLink(item.first,item.second,links);
+            linkRow->addWidget(link);
+            if(item!=equityLinks.last())linkRow->addStretch();
+        }
+        m_form->addWidget(links);
+        links->show();
     }
     if(!sample && !m_initialDrafts.contains(scenario.id))
         m_initialDrafts.insert(scenario.id,CaptureDraft(scenario.id));
@@ -3484,7 +3552,8 @@ void SmartTaxWorkspace::InvalidateResult()
     }
     ClearFieldErrors();
     m_openReport->setEnabled(false);
-    if(CurrentScenario().id=="equity-structure")m_openReport->hide();
+    if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="intermediary" ||
+        CurrentScenario().id=="income-forms")m_openReport->hide();
     ++m_revision; m_resultHtml.clear(); m_export->setEnabled(false); m_copy->setEnabled(false);
     m_clearResult->setEnabled(CurrentScenario().id=="equity-structure");
     if(IsSampleScenario(CurrentScenario().id)) {
@@ -3733,7 +3802,8 @@ void SmartTaxWorkspace::CalculationFinished()
     }
     static_cast<ResultBrowser*>(m_result)->StartReveal();
     m_openReport->setEnabled(true);
-    if(CurrentScenario().id=="equity-structure")m_openReport->show();
+    if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="intermediary" ||
+        CurrentScenario().id=="income-forms")m_openReport->show();
     m_export->setEnabled(true); m_copy->setEnabled(true); m_clearResult->setEnabled(true);
     m_status->setText(QStringLiteral("计算完成；更改任一参数后需重新计算。"));
     if(IsSampleScenario(CurrentScenario().id)) UpdateBodyLayout();

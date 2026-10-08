@@ -146,6 +146,7 @@ private slots:
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
     void sidebarRecordingArticles();
+    void recordingFooterLinks();
     void recordingEquityDrag();
     void equitySparseSlots();
 };
@@ -241,6 +242,77 @@ void SmartTaxTest::sidebarRecordingArticles()
     auto modules=window.findChild<QListWidget*>("moduleList");QVERIFY(modules);
     modules->setCurrentRow(3);
     QVERIFY(!sidebar->isVisible());
+}
+
+void SmartTaxTest::recordingFooterLinks()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    auto report=workspace->findChild<QPushButton*>("smartTaxOpenReport");QVERIFY(report);
+    QVERIFY(workspace->OpenScenario("income-forms"));
+    QCoreApplication::processEvents();
+    auto links=workspace->findChildren<QPushButton*>("smartTaxFooterLink");
+    QCOMPARE(links.size(),4);
+    const QStringList titles={QStringLiteral("工资和劳务报酬哪个更省税?"),
+        QStringLiteral("工资劳务报酬缴税对比"),QStringLiteral("工资和劳务报酬6大差异"),
+        QStringLiteral("个体户老板又在其他公司上班，个税如何缴?")};
+    for(int i=0;i<links.size();++i) {
+        QCOMPARE(links[i]->text(),titles[i]);
+        QCOMPARE(links[i]->isEnabled(),i==0 || i==2);
+        QVERIFY(links[i]->isVisible());
+        QVERIFY2(links[i]->fontMetrics().width(links[i]->text())<=links[i]->width()-2,
+            qPrintable(QStringLiteral("底部文章标题被截断：")+links[i]->text()));
+        QVERIFY(links[i]->mapTo(&window,QPoint(0,links[i]->height())).y()<=window.height());
+    }
+    QVERIFY(!report->isVisible());
+    MaterialOpenRecorder recorder;
+    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+    links[0]->click();
+    QDesktopServices::unsetUrlHandler("file");
+    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/1-17/index.pdf"));
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(report->isVisible() && report->isEnabled());
+    QVERIFY(workspace->OpenScenario("equity-structure"));
+    QCoreApplication::processEvents();
+    auto footer=workspace->findChild<QWidget*>("smartTaxEquityFooter");
+    QVERIFY(footer && footer->isVisible());
+    links=footer->findChildren<QPushButton*>("smartTaxFooterLink",Qt::FindDirectChildrenOnly);
+    QCOMPARE(links.size(),3);
+    QCOMPARE(links[2]->text(),QStringLiteral("股权9条生命线"));
+    QVERIFY(!links[0]->isEnabled() && !links[1]->isEnabled() && links[2]->isEnabled());
+    for(auto* link:links) {
+        QVERIFY(link->isVisible());
+        QVERIFY2(link->fontMetrics().width(link->text())<=link->width()-2,
+            qPrintable(QStringLiteral("底部文章标题被截断：")+link->text()));
+    }
+    QVERIFY(footer->mapTo(&window,QPoint(0,footer->height())).y()<=window.height());
+    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+    links[2]->click();
+    QDesktopServices::unsetUrlHandler("file");
+    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/5-1/index.pdf"));
+    auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+    QCOMPARE(outer->verticalScrollBar()->maximum(),0);
+    auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(formScroll);
+    QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
+    QCOMPARE(formScroll->horizontalScrollBar()->maximum(),0);
+    QVERIFY(workspace->OpenScenario("intermediary"));
+    QCoreApplication::processEvents();
+    links=workspace->findChildren<QPushButton*>("smartTaxFooterLink");
+    QCOMPARE(links.size(),5);
+    QCOMPARE(links[0]->text(),QStringLiteral("签订居间合同"));
+    QVERIFY(links[0]->isEnabled());
+    for(int i=0;i<links.size();++i) {
+        QVERIFY(links[i]->isVisible());
+        QVERIFY2(links[i]->fontMetrics().width(links[i]->text())<=links[i]->width()-2,
+            qPrintable(QStringLiteral("底部文章标题被截断：")+links[i]->text()));
+        QVERIFY(links[i]->mapTo(&window,QPoint(0,links[i]->height())).y()<=window.height());
+        if(i>0)QVERIFY(!links[i]->isEnabled());
+    }
+    QSignalSpy browse(workspace,SIGNAL(BrowseMaterialsRequested(QString)));
+    links[0]->click();
+    QCOMPARE(browse.size(),1);
+    QCOMPARE(browse.first().first().toString(),QStringLiteral("【合同协议】居间费协议"));
 }
 
 void SmartTaxTest::recordingTaxBurdenDual()

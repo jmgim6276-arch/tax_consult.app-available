@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 三页底部录屏资料字条（源码及构建已验，独立包待验）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `12b5205ebee3dd9383e0fb31bad245b635dcb072` / `checkpoint/20261008-u7-sidebar-visual-evidence` 继续，本源码检查点预定标签 `checkpoint/20261008-u7-footer-articles`。对照原录屏补回多形式 4 条、居间费 5 条、股权 3 条底部资料标题，保留测算后的完整报告入口。多形式两条、居间费合同一条、股权一条接到已有真实资料及授权路径；其余标题因原资料正文未确认而显示禁用说明。没有改变公式、税率、授权判断、请求字段或报告正文。
+
+Qt 5.9/MinGW 非截图回归 10 Pass、0 Fail、0 Skip，覆盖三页字条的顺序、可见性、标题宽度、真实 PDF/合同路由、股权表单与整页零滚动，连同 54 场景合同及计算样例；[日志](ui-redesign/logs/u7-145-footer-qt-tests.log)。[UI 壳与业务 Adapter 静态检查](ui-redesign/logs/u7-146-footer-static.log)通过。独立 `business_engine` Release `-ffloat-store` 编译退出 0，EXE SHA256 `c1c916133f96ecae620c92a988141ee4ff7bb4f99e84d57b20d91549f9eae3d1`；[构建摘要](ui-redesign/logs/u7-147-footer-business-build.log)。**新源码未自动抓图，未组成和核验新完整包**；刚获准的一轮截图已用于上一检查点 U7 `_2`。运行回退仍使用 U6 `_2` 整目录。当前可运行的完整 U7 内部候选仍是 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_2\START.cmd`，包内旧源码 `ec7779edd7da0ef1f361e355dec3669668e91730`、manifest SHA256 `69831c2d972b57ebf55462591cc6983bd2a1236494cecb4191393a23c66a7f53`，**不含本次底部字条**。本源码检查点运行状态为 `pending:checkpoint/20261008-u7-footer-articles`。下一步先以 U6 已验资源做独立 U7 `_3` 包并核验；如需再自动截图，须按 impeccable 技能另获许可。多人默认人数/同步选项、居间费长结果省略、税负原选填字段和逐页文字坐标仍未完成，PR 保持 Draft，不作客户分发。
+
 ## U7 左栏修正后获准的原生 Qt 截图（整体逐页复刻仍待继续）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `c1c88053fb7fa76bd5a61d201ad733d2869f6e13` / `checkpoint/20261008-u7-sidebar-package-candidate` 继续，本证据检查点预定标签 `checkpoint/20261008-u7-sidebar-visual-evidence`，应用源码和独立包不变。用户批准一次修正后 Qt 批量截图，运行 `uiLifecycleAndCapture`、`recordingViewportAndResultReveal`、`recordingTaxBurdenDual`、`recordingEquityDrag`、`nativeWindowSizesAndDpi`，7 Pass、0 Fail、0 Skip；54 场景实算，所测可见滚动最大值为 0；Windows Qt 实际 1248×828 / 96 DPI。[日志](ui-redesign/logs/u7-143-sidebar-approved-visual.log)。年薪、多人、多形式和股权四页的左栏标题与次序已在原生 Qt 画面中出现，且均在单页范围内；[四页截图与录屏对照](ui-redesign/U7_LAYOUT_EVIDENCE.md)。截图由与 U7 `_2` **相同源码**的 Qt 测试程序抓取，尚未从包内 EXE 单独抓取。

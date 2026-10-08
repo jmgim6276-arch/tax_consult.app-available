@@ -132,6 +132,7 @@ private:
     QSplitter* m_body;
     QWidget* m_resultSpacer = nullptr;
     QWidget* m_annualLinks = nullptr;
+    QList<QPushButton*> m_footerLinks;
     QHBoxLayout* m_resultHeaderLayout = nullptr;
     QHBoxLayout* m_resultActionsLayout = nullptr;
     QLabel *m_inputTitle, *m_resultTitle;
