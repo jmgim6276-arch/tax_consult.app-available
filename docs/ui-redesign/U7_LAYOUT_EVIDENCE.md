@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_7` 几何修正独立内部包
+
+从源码 `c67bb4042f59ba1f77fe6f08af1fdb662cebf8bb` 打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_7\START.cmd`。manifest SHA256 `54f9a565e87933ed65e8e7d8b1582f6aea91cc2b587b02e58fe2208837501f8f`、EXE SHA256 `52c9486a8db0e0e0c1927729ec67da966baca4473694cc756edb287c35b89b8a`；[业务编译](logs/u7-172-comparison-business-build.log)、[打包](logs/u7-173-comparison-package-stage.log)、[包级验证](logs/u7-174-comparison-package-verify.log)退出 0，5518 哈希、Windows Qt 启动、匿名财报四实物、149 篇文章和 1506 份合同通过。[结果 JSON](evidence/u7-comparison-package-result.json)。包级校验不等于页面视觉核验；下一节几何数据来自同源码测试程序，但**尚未抓取 `_7` 原生 Qt 修正后图片**。
+
 ## 2026-10-08 多形式与居间费结果卡非截图几何修正
 
 原帧 `full-028.png`、`full-140.png` 是未测算页；此前 `_4` 实算截图的四形式蓝框上沿约 y=333、居间费上/中/下三排约 y=245/449/635。检查 Qt 控件实测发现，卡片内原本指定 `setFixedHeight(26)` 的输入实际为 36 像素：全局 `QWidget#smartTaxWorkspace QLineEdit/QComboBox` 的 `min-height:34px` 覆盖了场景布局。仅在结果卡下把输入限制为 26 像素，卡片内部留白收紧；居间费两列宽度按录屏调整。没有改请求值、引擎或报告 HTML。
