@@ -1,5 +1,18 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 年薪修正后获准的一轮 Qt 截图
+
+关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，起点 `d44e6eb7beeef5bb4d8280c20ee1b151b0c6e8ed`。用户允许再抓取一次修正后的真实 Qt 页面。本轮仅运行一次批量 `uiLifecycleAndCapture recordingViewportAndResultReveal recordingTaxBurdenDual recordingEquityDrag nativeWindowSizesAndDpi`，7 Pass、0 Fail、0 Skip、耗时约 49 秒；其中 54 场景实际调用原引擎计算，所测可见整页、表单和结果区滚动断言为 0；本机 96 DPI、ratio 1，实际窗口分别为 1248×828、1366×828、1920×1080。[本轮完整日志](logs/u7-137-postfix-visual-round.log)。这是一轮批量截图，不是逐页人工交互验收，也没有测试 125%／150% DPI。
+
+| 录屏对照 | 修正后 Qt 画面与判定 |
+| --- | --- |
+| 年薪 `full-008.png` | [未测算](screenshots/u7-137-annual-postfix-empty-1248.png)、[实算](screenshots/u7-137-annual-postfix-result-1248.png)：六个底部资料标题按原顺序显示在结果框下方，结果区深蓝底配白字可读；主要输入、按钮和结果上沿与录屏接近。录屏左栏还有工资相关资料列表，当前左栏没有；底部六项中三项因缺原版正文禁用，因此仍非完整功能复刻。 |
+| 多人 `full-024.png` | 五行加汇总及计算按钮同屏。录屏初始仅 1 人并有将其参数同步至下方的勾选项；当前初始 2 名实际人员且无此勾选。现有多人引擎要求 2–5 名真实记录，不能直接将当前计数改为 1 而保持实算。 |
+| 居间费 `full-140.png` | 六块结果分区与共同输入在 1248×828 同屏，但长结果文字在深蓝框中被截成省略号；原视频底部五个资料入口仍缺。零滚动不代表结果全文可见。 |
+| 税负双场景 `full-160.png` | 两组白色输入/蓝色只读输出与各自测算、清空同屏。原视频场景一的选填进项发票不含税额在当前引擎没有同语义请求字段，不能补一个假计算字段；原底部两篇资料入口未恢复，当前完整报告入口位置不同。 |
+
+本轮截图为**测试程序按当前源码渲染**；独立 U7 内部测试包的源码、manifest 与上一节保持相同，但未从包内 EXE 再抓画面。动态出现效果由现有 Qt 测试的结果渐显断言覆盖，静态截图只记录最终画面。其余录屏页仍须逐项对照文字、资料目标、位置和交互；这轮视觉许可已用完，后续自动截图需再获允许。
+
 ## 2026-10-08 独立 U7 内部测试包
 
 从 `cd2d8299609931186ab6ab75834232e1fc7e3d65` / `checkpoint/20261008-u7-annual-recording-links` 打包。入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_1\START.cmd`；U6 `_2` 原包、已开启的 U6/U7 窗口未替换。Qt 5.9/MinGW Release `business_engine` 用 `-ffloat-store` 编译的 EXE SHA256 `606ebd436dd48cf871dbb370e242b245a0be84b827a48a4f606401af675d93d0`。从 U6 已验 manifest 逐个验哈希复制 5518 个程序与资料文件，U7 manifest SHA256 `a878b9920bedb1d6b015ccb541bc1c26aef5599edfaf6cca9c459045b06a1749`，`sourceCommit` 与检查点标签均为 `cd2d8299609931186ab6ab75834232e1fc7e3d65`；[打包日志](logs/u7-135-package-stage.log)。

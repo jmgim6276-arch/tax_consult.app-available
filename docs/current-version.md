@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 年薪修正后原生截图检查点（逐页复刻仍未完成）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `d44e6eb7beeef5bb4d8280c20ee1b151b0c6e8ed` / `checkpoint/20261008-u7-annual-package-candidate` 继续；本文档与证据的预定检查点为 `checkpoint/20261008-u7-postfix-visual-evidence`，不修改应用源码。用户允许修正后再做一轮原生 Qt 截图：一次批量运行覆盖 54 场景实算和年薪等重点页，7 Pass、0 Fail、0 Skip，实际窗口 1248×828 / 96 DPI，所测整页及可见区域滚动最大值为 0。[年薪未测算图](ui-redesign/screenshots/u7-137-annual-postfix-empty-1248.png)、[年薪实算图](ui-redesign/screenshots/u7-137-annual-postfix-result-1248.png)、[本轮日志](ui-redesign/logs/u7-137-postfix-visual-round.log)均来自 `cd2d8299609931186ab6ab75834232e1fc7e3d65` 源码的测试程序，不是包内 EXE 截图。年薪底部六个原名资料入口在原录屏对应结果框下方出现，蓝色实算结果可读；与原视频仍有左侧资料列表缺失及资料目标缺口。多人页默认 2 名真实人员而原视频默认 1 名；居间费长输出会被省略；税负页原版选填字段及底部两篇资料缺少可靠业务映射或资源。其余页不能凭 54 场景零滚动声称逐项复刻完成。详见 [U7 对照](ui-redesign/U7_LAYOUT_EVIDENCE.md) 和 [缺口](ui-redesign/GAPS.md)。本轮允许的自动视觉核验已使用；下一步按原视频和现有引擎契约逐页处理这些已确认差异，并在需要新的自动视觉轮次时另行取得用户许可。
+
+**运行候选未变**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_1\START.cmd`，包内源码 `cd2d8299609931186ab6ab75834232e1fc7e3d65`，manifest SHA256 `a878b9920bedb1d6b015ccb541bc1c26aef5599edfaf6cca9c459045b06a1749`，Qt 5.9 / MinGW Release `business_engine` 的 EXE SHA256 `606ebd436dd48cf871dbb370e242b245a0be84b827a48a4f606401af675d93d0`；5518 清单文件含 149 篇文章、1506 份合同和 workers/PPT 运行环境，包级本机校验记录见下一节。源码回退用 `checkpoint/20261008-u7-annual-package-candidate`，运行回退使用 U6 `_2` **整个目录**。尚未做原版四报告严格同输入等价、125%／150% DPI、生产账号、干净 Windows 测试；PR 保持 Draft，不合并或客户分发。
+
 ## U7 年薪录屏资料字条与独立内部测试包（视觉待验）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `4dc88958d3249ee69c0d33b71db63c11333769f1` / `checkpoint/20261008-u7-library-deploy-guard` 继续，本提交预定标签 `checkpoint/20261008-u7-annual-recording-links`。经用户允许的一轮批量 Qt 截图覆盖 54 个实算场景与重点空态，1248×828、96 DPI 下五项测试合计 7 Pass，所测页面滚动断言为 0。与录屏 `full-008.png` 对照，年薪页结果下方六个资料标题缺失；现按原顺序恢复，签订劳动合同进入包内合同类别，两篇同名个税文章打开真实 PDF，另三项因资料包无对应正文而保持可见但不可打开。Qt 资料入口/坐标、54 场景合同、计算样例、展示契约和股权稀疏席位测试 7 Pass；静态回归通过。原始截图是修正前，修正后尚未获新自动视觉轮次，不能宣称年薪最终视觉验收；见 [U7 本轮证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。公式、税率、授权判断和字段语义未改。
