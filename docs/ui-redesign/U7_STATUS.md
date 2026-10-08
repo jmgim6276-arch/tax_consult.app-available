@@ -10,7 +10,7 @@
 
 ## U6 文库为何曾显示为空
 
-当时启动的是 `build/business-engine/deploy/release/caishui-ui-shell.exe` 所在的旧 U7 测试目录，而非 U6 `_2` 完整包。该目录缺少程序旁的 `library/index.json`，因此文库查询得到空结果；[复现与目录对照](U7_LAYOUT_EVIDENCE.md)已记录。`LibraryCatalog` 默认从 EXE 旁的 `library` 加载，只有设置 `SYY_LIBRARY_PATH` 才改用指定目录。正确 U6 `_2` 包含 149 篇文章和 1506 份合同，你已在实际 U6 窗口确认显示 149 篇；`_18` 包级清单再次核对这两个数量。业务部署脚本现会在缺资料目录时拒绝生成可运行包；`_18` 的资料目录随包交付。
+当时启动的是 `build/business-engine/deploy/release/caishui-ui-shell.exe` 所在的旧 U7 测试目录，而非 U6 `_2` 完整包。该目录缺少程序旁的 `library/index.json`，因此文库查询得到空结果；[复现与目录对照](U7_LAYOUT_EVIDENCE.md)已记录。`LibraryCatalog` 默认从 EXE 旁的 `library` 加载，只有设置 `SYY_LIBRARY_PATH` 才改用指定目录。正确 U6 `_2` 包含 149 篇文章和 1506 份合同，你已在实际 U6 窗口确认显示 149 篇；`_18` 包级清单再次核对这两个数量。新增[原生 Qt 双目录功能回归](U7_LAYOUT_EVIDENCE.md)分别指向 U6 `_2` 和 U7 `_18` 的真实文库，均通过资料打开请求的真实文件路径、模块往返及 149 条列表断言，且未新增截图；外部 PDF 阅读器未在该测试中实际打开。业务部署脚本现会在缺资料目录时拒绝生成可运行包；`_18` 的资料目录随包交付。
 
 ## U7 已有证据与仍缺的证据
 

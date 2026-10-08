@@ -1122,7 +1122,14 @@ void SmartTaxTest::sourceInfoDialog()
 void SmartTaxTest::materialLinksAndLibraryNavigation()
 {
     if (qgetenv("SYY_LIBRARY_PATH").isEmpty()) QSKIP("Set SYY_LIBRARY_PATH to exercise the migrated original materials.");
+    const bool captureImages=!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
     LibraryCatalog catalog; QVERIFY(catalog.Load());
+    int articles=0,contracts=0;
+    for(const LibraryEntry& entry:catalog.Entries()) {
+        if(entry.collection=="articles")++articles;
+        else if(entry.collection=="contracts")++contracts;
+    }
+    QCOMPARE(articles,149);QCOMPARE(contracts,1506);
     MainWindow window; window.resize(1360, 860); window.show(); QTest::qWait(100);
     SmartTaxWorkspace* smart = window.findChild<SmartTaxWorkspace*>(); QVERIFY(smart);
     QListWidget* menu = window.findChild<QListWidget*>("moduleList"); QVERIFY(menu);
@@ -1137,16 +1144,25 @@ void SmartTaxTest::materialLinksAndLibraryNavigation()
     for (QLineEdit* input : smart->findChildren<QLineEdit*>())
         if (input->objectName().startsWith("smartTaxInput_") && input->isVisible()) { edited = input; break; }
     QVERIFY(edited); edited->setText("12345");
-    QDir().mkpath("capture"); QVERIFY(window.grab().save("capture/materials-loan-1360.png"));
+    if(captureImages) {QDir().mkpath("capture");QVERIFY(window.grab().save("capture/materials-loan-1360.png"));}
     QPushButton* category = smart->findChild<QPushButton*>("smartTaxMaterialCategory"); QVERIFY(category);
     category->click(); QCOMPARE(menu->currentItem()->data(Qt::UserRole).toString(), QString("contract-library"));
-    QTest::qWait(100); QVERIFY(window.grab().save("capture/library-main-1360.png"));
-    window.resize(1120, 720); QTest::qWait(100); QVERIFY(window.grab().save("capture/library-main-1120.png"));
+    QTest::qWait(100); if(captureImages)QVERIFY(window.grab().save("capture/library-main-1360.png"));
+    window.resize(1120, 720); QTest::qWait(100); if(captureImages)QVERIFY(window.grab().save("capture/library-main-1120.png"));
     menu->setCurrentRow(ModuleRow(menu,"smart-tax")); QCOMPARE(edited->text(), QString("12345"));
-    QVERIFY(window.grab().save("capture/materials-loan-1120.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/materials-loan-1120.png"));
     QVERIFY(smart->OpenScenario("capital-reduction")); QTest::qWait(100);
     QVERIFY(!smart->findChildren<QPushButton*>("smartTaxMaterialLink").isEmpty());
-    QVERIFY(window.grab().save("capture/materials-reduction-1120.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/materials-reduction-1120.png"));
+    menu->setCurrentRow(ModuleRow(menu,"tax-library"));QTest::qWait(100);
+    LibraryWorkspace* articlesPage=0;
+    for(LibraryWorkspace* page:window.findChildren<LibraryWorkspace*>())
+        if(page->findChild<QLabel*>("pageTitle")->text()==QStringLiteral("财税文库"))articlesPage=page;
+    QVERIFY(articlesPage);
+    auto articleList=articlesPage->findChild<QTreeWidget*>("libraryFiles");QVERIFY(articleList);
+    QCOMPARE(articleList->topLevelItemCount(),149);
+    auto articleCount=articlesPage->findChild<QLabel*>("libraryCount");QVERIFY(articleCount);
+    QVERIFY(articleCount->text().contains("149"));
 }
 
 void SmartTaxTest::sourceOracle()

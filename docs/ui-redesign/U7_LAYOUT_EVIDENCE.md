@@ -2,6 +2,10 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 U6／U7 文库原生 Qt 功能回归（无截图）
+
+在现役源码的 `materialLinksAndLibraryNavigation` 增加仅供测试的 `SYY_SKIP_CAPTURE=1` 分支，默认保存图片行为不变；对真实资料目录断言 149 篇文章、1506 份合同，核对资料打开请求的真实文件路径，完成智能算税／合同模块往返，并进入财税文库核对 149 条实际列表。[Qt 构建](logs/u7-275-library-navigation-qt-build.log)退出 0；将 `SYY_LIBRARY_PATH` 分别指向 U7 `_18` [结果](logs/u7-276-library-navigation-qt-test.log)和 U6 `_2` [结果](logs/u7-277-u6-library-navigation-qt-test.log)时均 3 Pass、0 Fail、0 Skip；[输出清点](logs/u7-278-library-no-capture-inventory.log)确认 0 PNG。原测试通过 Qt 文件 URL 处理器截取请求，未实际启动外部 PDF 阅读器。此轮测试 EXE SHA256 `704d2deae09d4d07c04573603a59cb1cb11ead8a956611ece41773335e24b77c`，不是包内 EXE；运行包、资料内容和生产授权逻辑未改。
+
 ## 2026-10-09 股权／注销报告完整内部包 `_18`
 
 从源码检查点 `06df256915b9f083640aa9d4ba26a27f3417d362` 和已验 U6 `_2` 资源基线独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`；manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，EXE SHA256 `73cfc9e501d3b4085da9e7c9760dc1e0cecfa4e9dbf9130d3f92b96918d6ef4d`。[打包](logs/u7-271-report-seam-package-stage.log)、[包级校验](logs/u7-272-report-seam-package-verify.log)、[结果 JSON](evidence/u7-report-seam-package-result.json)及[真实启动器冒烟](logs/u7-273-report-seam-launcher-smoke.log)分别证明 5519 文件哈希、Windows Qt 健康、149 篇文库、1506 份合同、匿名财务／税务 HTML/PPTX 四实物和 `START.cmd` 启动。其 Qt UI 源码与 `_17` 相同；报告编译参数边界如下一节。未新增 Qt 页面截图，包级四报告生成不能代替其它格式或包内股权／注销的同输入原版对照。

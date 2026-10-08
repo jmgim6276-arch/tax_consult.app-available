@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## U6／U7 文库原生 Qt 入口复核（运行包不变）
+
+2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `483b7a6a120c33c243a047d60368fbd296a883f5` / `checkpoint/20261009-u7-resource-skip-audit` 继续，本源码预定检查点 `checkpoint/20261009-u7-library-qt-integration`。既有 `materialLinksAndLibraryNavigation` Qt 测试增加 `SYY_SKIP_CAPTURE=1` 路径，默认抓图行为不变；并核对实际目录 149 篇文章、1506 份合同和文库页 149 条列表。Windows Qt 5.9/MinGW [测试编译](ui-redesign/logs/u7-275-library-navigation-qt-build.log)退出 0，测试 EXE SHA256 `704d2deae09d4d07c04573603a59cb1cb11ead8a956611ece41773335e24b77c`。分别指向 U7 `_18` [文库功能日志](ui-redesign/logs/u7-276-library-navigation-qt-test.log)与 U6 `_2` [文库功能日志](ui-redesign/logs/u7-277-u6-library-navigation-qt-test.log)时各 3 Pass、0 Fail、0 Skip，验证资料打开请求指向真实文件、合同模块往返和 149 条文库列表；[截图清点](ui-redesign/logs/u7-278-library-no-capture-inventory.log)为 0 PNG。外部 PDF 阅读器未在这项测试中实际打开。此为同源码 Qt 测试加载两套真实资料目录的功能回归，不能代替从两个包内 EXE 直接抓图；用户此前已在正确 U6 `_2` 窗口确认 149 篇。
+
+运行包仍为 `_18\START.cmd`，应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362`、manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW `business_engine` Release、raster QWidget；运行状态 `unchanged:06df256915b9f083640aa9d4ba26a27f3417d362`。源码回退 `checkpoint/20261009-u7-resource-skip-audit`，运行回退 `_17` 或 U6 `_2` **整目录**。下一步待额外视觉许可答复后抓现役同 UI 源码四形式、居间费和多地收入空态／实算图并直接贴聊天；PR 保持 Draft。
+
 ## U7 缺件入口与执行包跳过范围复核
 
 2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `548222aedf3f76529527eff7d154747f0f0b3048` / `checkpoint/20261009-u7-report-compiler-seam-package` 继续，本次文档检查点预定 `checkpoint/20261009-u7-resource-skip-audit`。按执行包 P2–P5 和现役 `_18` 资源索引做只读复核：[逐条结果](ui-redesign/U7_RESOURCE_AUDIT.md)确认结果区 8 条、年薪另 3 条资料标题在全部 1655 个索引项中没有精确同名目标；原始算税源码目录和 `_18/program` 未找到所需动画／视频文件，问卷题目与评分契约亦未在现有材料中取得。保留这些入口的缺件说明，继续按用户指示跳过不可证明的正文、动画、课程及问卷；没有改程序或生成新截图。此检查不代表原版软件没有这些内容。
