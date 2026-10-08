@@ -1,5 +1,26 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 续做：文库空态定位与股权任意席位
+
+关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)，基线 `52e354cee8058dfcd278e107fa1774b18e478144`。用户反馈 U6 文库为空时，本机正在运行的一个窗口实际位于 `build/business-engine/deploy/release/caishui-ui-shell.exe`，即上次给用户的 U7 测试构建；当时该目录没有 `library/index.json`。把 Qt 文库测试指向这个目录，`browseSearchAndOpen` 得到 0 条合同（预期 1506），复现了空文库；指向真正的 U6 `_2/program/library` 则通过。U6 包内 `index.json` 有 149 篇文章和 1506 份合同，1655 个索引条目的文件全部存在，包 manifest 与 EXE SHA256 仍分别为 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`、`a6a7ca455bf9441c5f6599fb46d4ef9fbc2f94ffd8b539b2d3ee268fff7fe1a6`。用户随后在实际 U6 窗口确认文库显示 149 篇，空态问题已解决。
+
+已将 U6 已验资料目录复制到 U7 测试构建旁，`index.json` SHA256 一致；Qt `browseSearchAndOpen` 与 `fullMigrationIntegrity` 共 4 Pass、0 Fail，后者核对 2962 个源文件/图片哈希，见[文库完整性日志](logs/u7-124-library-integrity.log)。旧 U7 进程是在复制之前启动，须重启才会重新加载目录。当前 U7 开发测试入口为同一部署目录的 `caishui-ui-shell-u7-next.exe`，使用同目录 Qt DLL、workers、PDFium、library；仅为源码测试构建，不是新的完整业务包或 U6 `_2` 的替换。最终业务源码编译退出 0、该 EXE 与构建输出哈希一致，SHA256 为 `2ebf6197ccde6efa91ee98ee90ad5e360130b73a8e87f3c2eeb22f8d9959e3ad`，隐藏启动存活检查通过；见 [业务构建日志](logs/u7-121-equity-sparse-business-build.log)及[运行检查](logs/u7-123-equity-candidate-smoke.log)。
+
+股权席位修正先用 Qt 交互测试复现“第 6 个空位拒绝放入”和“已占席位无法移至其他空位”；随后将隐藏股东表的每行映射到独立席位编号。四类卡片可放进任意空位，已占卡片可移到空位，目标已占时拒绝且保留原股东；删除后不再压紧其他可见席位。草稿保存席位编号，切页恢复。计算请求把画布席位号传给既有报告入口；历史 `qgqsjdlg.cpp` 同样把占用席位索引传给原 `GenerateReport`。未带席位号的旧请求沿用顺序编号。稀疏席位测试验证第 2、6 号报告文字与画布一致。[Qt 重点回归](logs/u7-120-equity-sparse-regression.log)为 8 Pass、0 Fail、0 Skip，覆盖稀疏放置/移动/碰撞/切页/真实计算、会话草稿、54 场景合同、269 组原股权/注销报告以及 3564 组原函数对照。[静态检查](logs/u7-122-ui-shell-regression.log)通过。受先前 impeccable 自动视觉核验轮次限制，此次未新增或声称逐页视觉截图验收。
+
+桌面 `codex-spec.html` 与 `phase1-report.html` 记录的是 2026-09-23 的 P0–P6 设想，不是当前源码状态；按实际资源与当前 U7 对照如下：
+
+| 桌面文档阶段 | 当前核对结果与下一步 |
+| --- | --- |
+| P0/P1 集成和字段 | 已有 Qt 模块和 54 个真实场景；文档所写 52 是旧口径。业务字段和历史规则继续以现有引擎与回归为准，不从旧示例代码重新改公式 |
+| P2 辅助弹窗 | 五个有历史来源的入口已在 U5 接入；两处文字可读，三处仅有动画引用、缺正文和媒体。另十个弹窗缺原源码/资源契约；按用户要求跳过无依据内容，不造动画或税法说明 |
+| P3 股权画布 | 四张原图、十个席位、连接线、拖放和实算已在 U7；本次补任意空位、移动/碰撞及报告席位号。原 `qgqsjdlg.cpp` 已找到：只见一个“开始评估”入口，调用已迁移的原股权报告函数；文档“五种分析模式”并非原窗口的五个选择控件。三个说明按钮确有回调，但它们依赖的动画媒体仍须逐一核验；嵌套公司图尚未证明现有源码支持，不虚构交互 |
+| P4 课程/我的 | 课程资源和播放器仍缺；普通构建无生产账号，现有账号专用构建只做本地演练。继续按真实缺口展示 |
+| P5 问卷/咨询报告 | 原问卷题目、评分契约缺失；财税报告已有真实财务/税务 HTML/PPTX 路径，但严格原版同输入等价未完成。跳过推断问卷内容 |
+| P6 结果动效 | Qt 预览已在 U7 渐显并支持立即显示，完整 HTML 报告另开且保持原字节；文档所写“一次性展示”为旧状态 |
+
+下一步是继续对照原录屏逐页核对专属文字、按钮与文章目标；完整 U7 包、125%/150% DPI、四格式报告同输入和账号环境仍未验收。现有 U6 `_2` 完整包保持原样。
+
 ## 2026-09-24 续做：股权提示词与 CI 静态规则
 
 从 `6d804db4c4895633c9e3631c0eea1206b960725e` / `checkpoint/20260924-qt-equity-drag-board` 继续，预定标签 `checkpoint/20260924-qt-equity-ci-guard`。远端三项源码检查均在 `tests/ui-shell-regression.ps1` 报“Enterprise-management concept leaked into UI shell: smarttaxworkspace.cpp”；定位到股权页悬停提示的“切换企业”连续字样。原规则用于阻止无关的企业管理工作台，股权页控件实际只切换本次评估的企业形式。仅把悬停提示改为“双击在有限公司与合伙企业之间切换”，不改可见画面、交互、引擎或报告。相同静态脚本本机复跑通过，见 [回归日志](logs/u7-119-ui-shell-regression.log)；完整 Qt 回归与两种 Release 构建仍以上一节原生证据为准。远端检查状态以 PR 实际运行结果为准。

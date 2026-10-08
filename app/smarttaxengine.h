@@ -35,6 +35,7 @@ struct SmartTaxRequest
         int type = 0; // natural person, limited company, sole proprietorship, partnership
         double share = 0; // percentage points, exactly two decimal places
         bool generalPartner = false;
+        int slotIndex = -1; // zero-based visual slot; -1 keeps legacy sequential report numbering
     };
     QList<Shareholder> shareholders;
     QList<QMap<QString,double>> records;

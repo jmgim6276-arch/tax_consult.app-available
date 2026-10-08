@@ -466,6 +466,7 @@ public:
         m_kind=kind;m_share=share;m_occupied=occupied;m_selected=selected;update();
     }
     std::function<bool(int,int)> onKindDropped;
+    std::function<bool(int,int)> onSlotDropped;
     std::function<void(int)> onEditRequested;
     std::function<void(int)> onDraggedOutside;
 protected:
@@ -485,9 +486,16 @@ protected:
             m_share.isEmpty()?QStringLiteral("双击设置比例"):m_share+QStringLiteral("%"));
     }
     void dragEnterEvent(QDragEnterEvent* event) override {
-        if(event->mimeData()->hasFormat("application/x-smart-tax-equity-kind"))event->acceptProposedAction();
+        if(event->mimeData()->hasFormat("application/x-smart-tax-equity-kind") ||
+            event->mimeData()->hasFormat("application/x-smart-tax-equity-slot"))event->acceptProposedAction();
     }
     void dropEvent(QDropEvent* event) override {
+        if(event->mimeData()->hasFormat("application/x-smart-tax-equity-slot")) {
+            bool ok=false;const int source=event->mimeData()->data("application/x-smart-tax-equity-slot").toInt(&ok);
+            if(ok && source>=0 && source<10 && onSlotDropped && onSlotDropped(source,m_index))
+                event->acceptProposedAction();
+            return;
+        }
         if(!event->mimeData()->hasFormat("application/x-smart-tax-equity-kind"))return;
         bool ok=false;const int kind=event->mimeData()->data("application/x-smart-tax-equity-kind").toInt(&ok);
         if(ok && kind>=0 && kind<4 && onKindDropped && onKindDropped(m_index,kind))
@@ -1427,6 +1435,7 @@ QVariantMap SmartTaxWorkspace::CaptureDraft(const QString& id) const
             owner.insert("type",qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,0))->currentIndex());
             owner.insert("share",qobject_cast<QLineEdit*>(m_shareholders->cellWidget(row,1))->text());
             owner.insert("role",qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,2))->currentIndex());
+            owner.insert("slot",qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,0))->property("slotIndex"));
             owners.append(owner);
         }
         draft.insert("_shareholders",owners);
@@ -1529,8 +1538,12 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
             qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,0))->setCurrentIndex(owner.value("type").toInt());
             qobject_cast<QLineEdit*>(m_shareholders->cellWidget(row,1))->setText(owner.value("share").toString());
             qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,2))->setCurrentIndex(owner.value("role").toInt());
+            const int slot=owner.value("slot",row).toInt();
+            if(slot>=0 && slot<m_equitySlots.size() && (EquityRowForSlot(slot)<0 || EquityRowForSlot(slot)==row))
+                m_shareholders->cellWidget(row,0)->setProperty("slotIndex",slot);
         }
         UpdateShareholderRoles();
+        RefreshEquityBoard();
     }
 }
 
@@ -2199,39 +2212,56 @@ void SmartTaxWorkspace::ChangeScenario()
         for(int index=0;index<10;++index) {
             auto slot=new EquitySlotButton(index,board);slot->setFixedHeight(213);
             slotLayout->addWidget(slot,1);m_equitySlots<<slot;
-            slot->onKindDropped=[this,slot](int target,int kind){
-                if(target>m_shareholders->rowCount()) {
-                    QToolTip::showText(slot->mapToGlobal(slot->rect().center()),
-                        QStringLiteral("请从左到右依次放入股东。"),slot);
+            slot->onKindDropped=[this](int target,int kind){
+                int row=EquityRowForSlot(target);
+                if(row<0) {
+                    const int before=m_shareholders->rowCount();
+                    AddShareholder();
+                    if(m_shareholders->rowCount()==before)return false;
+                    row=m_shareholders->rowCount()-1;
+                    m_shareholders->cellWidget(row,0)->setProperty("slotIndex",target);
+                }
+                qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,0))->setCurrentIndex(kind);
+                m_shareholders->setCurrentCell(row,0);RefreshEquityBoard();
+                return true;
+            };
+            slot->onSlotDropped=[this](int source,int target){
+                const int row=EquityRowForSlot(source);
+                if(row<0)return false;
+                if(source==target)return true;
+                if(EquityRowForSlot(target)>=0) {
+                    m_status->setText(QStringLiteral("该席位已有股东，请选择空位。"));
                     return false;
                 }
-                if(target==m_shareholders->rowCount())AddShareholder();
-                if(target>=m_shareholders->rowCount())return false;
-                qobject_cast<QComboBox*>(m_shareholders->cellWidget(target,0))->setCurrentIndex(kind);
-                m_shareholders->setCurrentCell(target,0);RefreshEquityBoard();
+                m_shareholders->cellWidget(row,0)->setProperty("slotIndex",target);
+                m_shareholders->setCurrentCell(row,0);
+                Invalidate();RefreshEquityBoard();
                 return true;
             };
             slot->onEditRequested=[this](int target){
-                if(target>=m_shareholders->rowCount())return;
-                auto share=qobject_cast<QLineEdit*>(m_shareholders->cellWidget(target,1));
+                const int row=EquityRowForSlot(target);
+                if(row<0)return;
+                auto share=qobject_cast<QLineEdit*>(m_shareholders->cellWidget(row,1));
                 bool ok=false;const double current=share->text().toDouble(&ok);
                 const double value=QInputDialog::getDouble(this,QStringLiteral("设置股东持股比例"),
                     QStringLiteral("第 %1 位股东持股比例（%）").arg(target+1),ok?current:0,0,100,2,&ok);
                 if(ok)share->setText(QString::number(value,'f',2));
             };
             slot->onDraggedOutside=[this](int target){
-                if(target>=m_shareholders->rowCount())return;
-                m_shareholders->removeRow(target);
+                const int row=EquityRowForSlot(target);
+                if(row<0)return;
+                m_shareholders->removeRow(row);
                 if(m_shareholders->rowCount())
-                    m_shareholders->setCurrentCell(qMin(target,m_shareholders->rowCount()-1),0);
+                    m_shareholders->setCurrentCell(qMin(row,m_shareholders->rowCount()-1),0);
                 Invalidate();RefreshEquityBoard();
             };
             slot->setContextMenuPolicy(Qt::CustomContextMenu);
             connect(slot,&QWidget::customContextMenuRequested,this,[this,index,slot](const QPoint& pos){
-                if(index>=m_shareholders->rowCount())return;
+                const int row=EquityRowForSlot(index);
+                if(row<0)return;
                 QMenu menu(slot);QAction* edit=menu.addAction(QStringLiteral("设置持股比例"));
                 QAction* roleAction=nullptr;
-                QComboBox* role=qobject_cast<QComboBox*>(m_shareholders->cellWidget(index,2));
+                QComboBox* role=qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,2));
                 if(qobject_cast<QComboBox*>(m_inputs.value("targetType"))->currentData().toInt()==1)
                     roleAction=menu.addAction(role->currentIndex()==1?
                         QStringLiteral("改为LP（有限合伙人）"):QStringLiteral("改为GP（普通合伙人）"));
@@ -2240,16 +2270,20 @@ void SmartTaxWorkspace::ChangeScenario()
                 if(chosen==edit)static_cast<EquitySlotButton*>(slot)->onEditRequested(index);
                 if(chosen==roleAction && roleAction)role->setCurrentIndex(role->currentIndex()==1?0:1);
                 if(chosen==remove) {
-                    m_shareholders->removeRow(index);
-                    if(m_shareholders->rowCount())m_shareholders->setCurrentCell(qMin(index,m_shareholders->rowCount()-1),0);
+                    m_shareholders->removeRow(row);
+                    if(m_shareholders->rowCount())m_shareholders->setCurrentCell(qMin(row,m_shareholders->rowCount()-1),0);
                     Invalidate();RefreshEquityBoard();
                 }
             });
             connect(slot,&QPushButton::clicked,this,[this,index](){
-                if(index<m_shareholders->rowCount()) m_shareholders->setCurrentCell(index,0);
-                else if(index==m_shareholders->rowCount()) {
-                    AddShareholder();m_shareholders->setCurrentCell(index,0);
+                int row=EquityRowForSlot(index);
+                if(row<0) {
+                    const int before=m_shareholders->rowCount();
+                    AddShareholder();row=m_shareholders->rowCount()-1;
+                    if(m_shareholders->rowCount()==before)return;
+                    m_shareholders->cellWidget(row,0)->setProperty("slotIndex",index);
                 }
+                if(row>=0)m_shareholders->setCurrentCell(row,0);
                 RefreshEquityBoard();
             });
         }
@@ -3177,12 +3211,26 @@ bool SmartTaxWorkspace::StartRecordImport(const QString& path)
     });m_importWorker->start();return true;
 }
 
+int SmartTaxWorkspace::EquityRowForSlot(int slot) const
+{
+    if(!m_shareholders || slot<0 || slot>=10)return -1;
+    for(int row=0;row<m_shareholders->rowCount();++row) {
+        const QWidget* type=m_shareholders->cellWidget(row,0);
+        if(type && type->property("slotIndex").toInt()==slot)return row;
+    }
+    return -1;
+}
+
 void SmartTaxWorkspace::AddShareholder()
 {
     if(!m_shareholders) return;
     if(m_shareholders->rowCount()>=10) { m_status->setText(QStringLiteral("原版最多支持 10 位股东。")); return; }
+    int slot=0;
+    while(slot<10 && EquityRowForSlot(slot)>=0)++slot;
+    if(slot>=10)return;
     const int row=m_shareholders->rowCount(); m_shareholders->insertRow(row);
     QComboBox* type=new QComboBox(m_shareholders);
+    type->setProperty("slotIndex",slot);
     type->addItems({QStringLiteral("自然人"),QStringLiteral("有限公司"),QStringLiteral("个人独资"),QStringLiteral("合伙企业")});
     type->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon); type->setMinimumContentsLength(3); type->setMinimumWidth(0);
     type->setAccessibleName(QStringLiteral("股东身份"));
@@ -3214,23 +3262,23 @@ void SmartTaxWorkspace::RefreshEquityBoard()
     const int selected=m_shareholders->currentRow();
     for(int index=0;index<m_equitySlots.size();++index) {
         QPushButton* slot=m_equitySlots[index];
-        const bool occupied=index<count && m_shareholders->cellWidget(index,0) &&
-            m_shareholders->cellWidget(index,1);
+        const int row=EquityRowForSlot(index);
+        const bool occupied=row>=0 && m_shareholders->cellWidget(row,0) &&
+            m_shareholders->cellWidget(row,1);
         QString label=QString::number(index+1);
         if(occupied) {
-            const QString type=qobject_cast<QComboBox*>(m_shareholders->cellWidget(index,0))->currentText();
-            const QString share=qobject_cast<QLineEdit*>(m_shareholders->cellWidget(index,1))->text();
+            const QString type=qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,0))->currentText();
+            const QString share=qobject_cast<QLineEdit*>(m_shareholders->cellWidget(row,1))->text();
             label+=QStringLiteral("\n\n")+type+QStringLiteral("\n")+
                 (share.isEmpty()?QStringLiteral("待填比例"):share+QStringLiteral("%"));
-        } else if(index==count) label+=QStringLiteral("\n\n＋\n添加股东");
-        else label+=QStringLiteral("\n\n空位");
+        } else label+=QStringLiteral("\n\n＋\n添加股东");
         slot->setText(label);
         static_cast<EquitySlotButton*>(slot)->SetOwner(occupied?
-            qobject_cast<QComboBox*>(m_shareholders->cellWidget(index,0))->currentIndex():0,
-            occupied?qobject_cast<QLineEdit*>(m_shareholders->cellWidget(index,1))->text():QString(),
-            occupied,occupied && index==selected);
+            qobject_cast<QComboBox*>(m_shareholders->cellWidget(row,0))->currentIndex():0,
+            occupied?qobject_cast<QLineEdit*>(m_shareholders->cellWidget(row,1))->text():QString(),
+            occupied,occupied && row==selected);
         slot->setProperty("occupied",occupied);
-        slot->setProperty("selected",occupied && index==selected);
+        slot->setProperty("selected",occupied && row==selected);
         slot->setEnabled(true);
         slot->style()->unpolish(slot);slot->style()->polish(slot);
     }
@@ -3326,12 +3374,14 @@ void SmartTaxWorkspace::Invalidate()
         if(m_ownershipPreview) {
             QStringList labels;
             QList<double> shares;
-            for(int i=0;i<m_shareholders->rowCount();++i) {
+            for(int slot=0;slot<10;++slot) {
+                const int i=EquityRowForSlot(slot);
+                if(i<0)continue;
                 const QString type=qobject_cast<QComboBox*>(m_shareholders->cellWidget(i,0))->currentText();
                 const QString role=partnership ? QStringLiteral(" / ")+
                     qobject_cast<QComboBox*>(m_shareholders->cellWidget(i,2))->currentText() : QString();
                 labels<<QStringLiteral("%1号 %2%3 %4%")
-                    .arg(i+1).arg(type,role).arg(qobject_cast<QLineEdit*>(m_shareholders->cellWidget(i,1))->text());
+                    .arg(slot+1).arg(type,role).arg(qobject_cast<QLineEdit*>(m_shareholders->cellWidget(i,1))->text());
                 shares<<qobject_cast<QLineEdit*>(m_shareholders->cellWidget(i,1))->text().toDouble();
             }
             static_cast<ShareholderPreview*>(m_ownershipPreview)->SetOwners(labels,shares,valid);
@@ -3456,12 +3506,15 @@ void SmartTaxWorkspace::Calculate()
             request.values.insert(f.id,value);
         }
     }
-    if(m_shareholders) for(int i=0;i<m_shareholders->rowCount();++i) {
+    if(m_shareholders) for(int slot=0;slot<10;++slot) {
+        const int i=EquityRowForSlot(slot);
+        if(i<0)continue;
         SmartTaxRequest::Shareholder owner; bool ok=false;
         owner.type=qobject_cast<QComboBox*>(m_shareholders->cellWidget(i,0))->currentIndex();
         QLineEdit* share=qobject_cast<QLineEdit*>(m_shareholders->cellWidget(i,1)); owner.share=share->text().toDouble(&ok);
-        if(!ok || !std::isfinite(owner.share)) { ShowError(QStringLiteral("请为第 %1 号股东填写有效持股比例。").arg(i+1)); share->setFocus(); return; }
+        if(!ok || !std::isfinite(owner.share)) { ShowError(QStringLiteral("请为第 %1 号股东填写有效持股比例。").arg(slot+1)); share->setFocus(); return; }
         owner.generalPartner=request.values.value("targetType")==1 && qobject_cast<QComboBox*>(m_shareholders->cellWidget(i,2))->currentIndex()==1;
+        owner.slotIndex=slot;
         request.shareholders<<owner;
     }
     if(CurrentScenario().id=="equity-structure" && m_ownershipConfirmed && m_ownershipConfirmed->isEnabled()) {

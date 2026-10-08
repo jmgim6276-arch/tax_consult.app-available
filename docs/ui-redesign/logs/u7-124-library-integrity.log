@@ -1,0 +1,9 @@
+********* Start testing of LibraryTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : LibraryTest::initTestCase()
+PASS   : LibraryTest::browseSearchAndOpen()
+QINFO  : LibraryTest::fullMigrationIntegrity() Verified 2962 source document and image hashes
+PASS   : LibraryTest::fullMigrationIntegrity()
+PASS   : LibraryTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 19130ms
+********* Finished testing of LibraryTest *********

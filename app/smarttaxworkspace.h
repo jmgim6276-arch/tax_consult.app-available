@@ -89,6 +89,7 @@ private:
     void RestoreDraft(const QString& id, bool invoiceTypeOnly);
     void RestoreTableDraft(const QString& id);
     void RefreshRecordPage();
+    int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void ClearFieldErrors();
 

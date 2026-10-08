@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## U7 股权任意席位与文库测试入口修复（源码候选，待逐页确认）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `52e354cee8058dfcd278e107fa1774b18e478144` / `checkpoint/20260924-qt-equity-ci-guard` 继续，本提交预定标签 `checkpoint/20261008-u7-equity-sparse-slots`。股权页现可把四类股东卡片放入十个席位中的任意空位、在空位间移动；已占位置拒绝移动碰撞。隐藏股东表按席位顺序生成请求和预览；切换场景后恢复占用位置。请求另传可见席位号给既有报告入口，稀疏席位的报告编号与画布一致；未带席位号的旧请求仍按原顺序编号。没有改税率、公式、授权或历史报告分析函数。Qt 交互、54 场景合同、269 组历史报告和 3564 组原函数对照的证据见 [U7 记录](ui-redesign/U7_LAYOUT_EVIDENCE.md)。
+
+用户反馈“U6 文库为空”后检查到当时正在运行的是 `build/business-engine/deploy/release/caishui-ui-shell.exe`（U7 测试构建），该目录因上次部署未传 `-LibraryPath` 而无 `library`；Qt 文库测试复现为 0 条。已从下述 U6 完整包复制资料到 U7 测试构建，149 篇文章、1506 份合同及 2962 个源文件/图片哈希核对通过；旧进程须重启才能重新加载目录。U6 完整包的 `program/library/index.json` 和 1655 个条目一直存在、清单与 EXE 哈希未变。用户已在实际 U6 窗口确认“显示 149 篇，已恢复”。U7 测试构建即使补齐资料，仍不等于完整验收包。
+
+已验完整运行包仍是 `C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`、包内源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`。运行回退用 U6 整目录，源码回退用 `checkpoint/20260924-qt-equity-ci-guard`。桌面 `codex-spec.html` 与 `phase1-report.html` 是 2026-09-23 的旧阶段设想：其中 P6 结果渐显及 P3 基础拖放在当前 U7 源码已有实现；原 `qgqsjdlg.cpp` 现已找到，其单个“开始评估”入口调用现有历史股权报告函数，所谓“五种分析模式”不是五个可选择按钮。P2 缺动画/正文、P4 缺课程资源、P5 缺问卷契约，不能按文档旧状态宣称全部可实施。下一步继续核对股权嵌套图及三个动画按钮的原始资源，并逐页检查其余文字、按钮、文章目标；未获完整包与逐页确认前 PR 保持 Draft，不合并、生产部署或客户分发。
+
 ## U7 股权页 CI 静态词误报修正（源码候选，待逐页确认）
 
 2026-09-24，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `6d804db4c4895633c9e3631c0eea1206b960725e` / `checkpoint/20260924-qt-equity-drag-board` 继续，本提交预定标签 `checkpoint/20260924-qt-equity-ci-guard`。股权页新增的悬停提示包含“切换企业”连续字样，被 `tests/ui-shell-regression.ps1` 判作企业管理工作台概念；实际控件仅切换本次股权评估的企业形式。悬停提示改为同义且更明确的“双击在有限公司与合伙企业之间切换”，界面、字段、计算和报告行为均不变。静态回归与上一个检查点的完整 Qt 回归/构建证据见 [U7 记录](ui-redesign/U7_LAYOUT_EVIDENCE.md)。

@@ -145,6 +145,7 @@ private slots:
     void recordingViewportAndResultReveal();
     void recordingTaxBurdenDual();
     void recordingEquityDrag();
+    void equitySparseSlots();
 };
 
 void SmartTaxTest::recordingTaxBurdenDual()
@@ -257,11 +258,6 @@ void SmartTaxTest::recordingEquityDrag()
     QVERIFY(!report->isVisible());
     QDir().mkpath("capture");
     QVERIFY(window.grab().save("capture/recording-equity-drag-empty-1248.png"));
-    QMimeData outOfOrder;outOfOrder.setData("application/x-smart-tax-equity-kind","2");
-    QDropEvent rejected(ownerSlots[5]->rect().center(),Qt::CopyAction,&outOfOrder,
-        Qt::LeftButton,Qt::NoModifier);
-    QApplication::sendEvent(ownerSlots[5],&rejected);
-    QVERIFY(!rejected.isAccepted());QCOMPARE(table->rowCount(),0);
     for(int index=0;index<2;++index) {
         QMimeData data;data.setData("application/x-smart-tax-equity-kind",QByteArray::number(index));
         QDragEnterEvent enter(ownerSlots[index]->rect().center(),Qt::CopyAction,&data,
@@ -304,6 +300,72 @@ void SmartTaxTest::recordingEquityDrag()
     reset->click();
     QCOMPARE(workspace->findChild<QTableWidget*>("smartTaxShareholders")->rowCount(),0);
     QVERIFY(workspace->ResultHtml().isEmpty());
+}
+
+void SmartTaxTest::equitySparseSlots()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("equity-structure"));
+    auto table=workspace->findChild<QTableWidget*>("smartTaxShareholders");QVERIFY(table);
+    const auto ownerSlots=workspace->findChildren<QPushButton*>("smartTaxEquitySlot");
+    QCOMPARE(ownerSlots.size(),10);
+    for(const int slotIndex:{5,1}) {
+        QMimeData data;data.setData("application/x-smart-tax-equity-kind",
+            QByteArray::number(slotIndex==5?0:1));
+        QDragEnterEvent enter(ownerSlots[slotIndex]->rect().center(),Qt::CopyAction,&data,
+            Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(ownerSlots[slotIndex],&enter);
+        QVERIFY(enter.isAccepted());
+        QDropEvent drop(ownerSlots[slotIndex]->rect().center(),Qt::CopyAction,&data,
+            Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(ownerSlots[slotIndex],&drop);
+        QVERIFY(drop.isAccepted());
+        QVERIFY(ownerSlots[slotIndex]->property("occupied").toBool());
+    }
+    QCOMPARE(table->rowCount(),2);
+    QVERIFY(!ownerSlots[0]->property("occupied").toBool());
+    for(const QPair<int,int>& move:{QPair<int,int>(5,8),QPair<int,int>(8,5)}) {
+        QMimeData data;data.setData("application/x-smart-tax-equity-slot",QByteArray::number(move.first));
+        QDragEnterEvent enter(ownerSlots[move.second]->rect().center(),Qt::MoveAction,&data,
+            Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(ownerSlots[move.second],&enter);
+        QVERIFY(enter.isAccepted());
+        QDropEvent drop(ownerSlots[move.second]->rect().center(),Qt::MoveAction,&data,
+            Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(ownerSlots[move.second],&drop);
+        QVERIFY(drop.isAccepted());
+        QVERIFY(!ownerSlots[move.first]->property("occupied").toBool());
+        QVERIFY(ownerSlots[move.second]->property("occupied").toBool());
+        QCOMPARE(table->rowCount(),2);
+    }
+    QMimeData collision;collision.setData("application/x-smart-tax-equity-slot","5");
+    QDragEnterEvent collisionEnter(ownerSlots[1]->rect().center(),Qt::MoveAction,&collision,
+        Qt::LeftButton,Qt::NoModifier);
+    QApplication::sendEvent(ownerSlots[1],&collisionEnter);
+    QDropEvent collisionDrop(ownerSlots[1]->rect().center(),Qt::MoveAction,&collision,
+        Qt::LeftButton,Qt::NoModifier);
+    QApplication::sendEvent(ownerSlots[1],&collisionDrop);
+    QVERIFY(!collisionDrop.isAccepted());
+    QVERIFY(ownerSlots[5]->property("occupied").toBool());
+    QVERIFY(ownerSlots[1]->property("occupied").toBool());
+    qobject_cast<QLineEdit*>(table->cellWidget(0,1))->setText("60");
+    qobject_cast<QLineEdit*>(table->cellWidget(1,1))->setText("40");
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->OpenScenario("equity-structure"));
+    table=workspace->findChild<QTableWidget*>("smartTaxShareholders");QVERIFY(table);
+    QCOMPARE(table->rowCount(),2);
+    const auto restored=workspace->findChildren<QPushButton*>("smartTaxEquitySlot");
+    QCOMPARE(restored.size(),10);
+    QVERIFY(restored[5]->property("occupied").toBool());
+    QVERIFY(restored[1]->property("occupied").toBool());
+    QVERIFY(!restored[0]->property("occupied").toBool());
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->ResultHtml().contains(QStringLiteral("第 6 号股东")));
+    QVERIFY(workspace->ResultHtml().contains(QStringLiteral("第 2 号股东")));
+    QVERIFY(!workspace->ResultHtml().contains(QStringLiteral("第 1 号股东")));
 }
 
 void SmartTaxTest::nativeWindowSizesAndDpi()
