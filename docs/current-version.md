@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## U7 缺件入口与执行包跳过范围复核
+
+2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `548222aedf3f76529527eff7d154747f0f0b3048` / `checkpoint/20261009-u7-report-compiler-seam-package` 继续，本次文档检查点预定 `checkpoint/20261009-u7-resource-skip-audit`。按执行包 P2–P5 和现役 `_18` 资源索引做只读复核：[逐条结果](ui-redesign/U7_RESOURCE_AUDIT.md)确认结果区 8 条、年薪另 3 条资料标题在全部 1655 个索引项中没有精确同名目标；原始算税源码目录和 `_18/program` 未找到所需动画／视频文件，问卷题目与评分契约亦未在现有材料中取得。保留这些入口的缺件说明，继续按用户指示跳过不可证明的正文、动画、课程及问卷；没有改程序或生成新截图。此检查不代表原版软件没有这些内容。
+
+运行包仍为 `_18\START.cmd`，应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362`、manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`、U6 `_2` 资料基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW `business_engine` Release、raster QWidget；运行状态 `unchanged:06df256915b9f083640aa9d4ba26a27f3417d362`。源码回退 `checkpoint/20261009-u7-report-compiler-seam-package`，运行回退 `_17` 或 U6 `_2` **整目录**。下一步等已提出的额外视觉许可答复后批量核对现役四形式、居间费及多地收入空态/实算，并直接贴聊天；PR 保持 Draft，不合并、部署或客户发布。
+
 ## U7 原版股权／注销报告编译边界完整内部候选 `_18`
 
 2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362` / `checkpoint/20261009-u7-report-compiler-seam-source` 独立打包，本文档预定检查点 `checkpoint/20261009-u7-report-compiler-seam-package`。**现在可双击测试的入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`。manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，业务 EXE SHA256 `73cfc9e501d3b4085da9e7c9760dc1e0cecfa4e9dbf9130d3f92b96918d6ef4d`，启动器 SHA256 `f73d1ac6191df15591f2c23561e313f94bd1c646d3ad7d93b6aad2a4528ec4d9`；U6 `_2` 资料/依赖基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。Qt 5.9/MinGW `business_engine` Release、全局 `-ffloat-store` 且仅历史注销报告源单独 `-fno-float-store`、raster QWidget；5519 个清单文件含 149 篇文库、1506 份合同、Excel/PDF workers、PDFium 和 PPT 环境。
