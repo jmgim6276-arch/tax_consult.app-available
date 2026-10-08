@@ -1,5 +1,18 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 四页左栏修正后的获准原生截图
+
+用户在 U7 `_2` 独立包完成本机包级检查后，批准一次新原生 Qt 截图轮次；只运行一次批量 `uiLifecycleAndCapture recordingViewportAndResultReveal recordingTaxBurdenDual recordingEquityDrag nativeWindowSizesAndDpi`。结果 7 Pass、0 Fail、0 Skip，54 场景原引擎实算与可见滚动断言为 0；当前屏幕 96 DPI / ratio 1，窗口实际 1248×828、1366×828、1920×1080。[完整日志](logs/u7-143-sidebar-approved-visual.log)。截图由当前源码的 Qt 测试程序生成，与 U7 `_2` 包内源码 `ec7779edd7da0ef1f361e355dec3669668e91730` 相同，但**不是从包内 EXE 抓图**。
+
+| 页及原录屏 | 当前原生 Qt 截图 | 结论与仍有差异 |
+| --- | --- | --- |
+| 年薪 `full-008.png` | [未测算](screenshots/u7-144-sidebar-annual-1248.png)、[实算](screenshots/u7-144-sidebar-annual-result-1248.png) | 左栏 8 条和结果下方 6 条在录屏对应区域可见；白框输入、深蓝实算输出均同屏。底部 3 条缺原版正文而禁用；录屏按钮配色已按用户确认的 B 蓝白替换。 |
+| 多人 `full-024.png` | [未测算](screenshots/u7-144-sidebar-people-1248.png) | 左栏 6 条可见，表格 5 行及汇总同屏，操作按钮在下方。原版默认 1 人并有同步勾选，当前默认 2 名真实记录且无同步勾选；原引擎要求 2–5 名输入，不能仅改显示数字。 |
+| 多形式 `full-028.png` | [未测算](screenshots/u7-144-sidebar-income-forms-1248.png)、[实算](screenshots/u7-144-sidebar-income-forms-result-1248.png) | 左栏 6 条出现，其中核定个体户链接因目标不唯一禁用；四块结果及操作同屏。原版蓝色结果框从约 y=320 起，当前从约 y=334 起；原版底部四条资料未恢复，当前为“打开完整报告”。 |
+| 股权 `full-088.png` | [空席位](screenshots/u7-144-sidebar-equity-1248.png) | 左栏 2 条出现；四类原身份图、十席位、连接线、按钮和蓝色结果框同屏。原版结果框下方三条资料仍缺，当前该处留白。 |
+
+本轮显示左栏文字未被截断、单页没有可见横纵滚动；它不证明每个页面内容和交互都与录屏一致，也不代替包内 EXE 直接截图、125%/150% DPI 或严格报告等价。此前许可的一轮已经用完，后续自动截图须再获准。
+
 ## 2026-10-08 左栏入口独立 U7 内部候选包
 
 从源码 `ec7779edd7da0ef1f361e355dec3669668e91730` / `checkpoint/20261008-u7-context-article-rail` 打包至 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_2\START.cmd`，未覆盖 `_1` 或 U6 `_2`。manifest SHA256 `69831c2d972b57ebf55462591cc6983bd2a1236494cecb4191393a23c66a7f53`，EXE SHA256 `b593fdf6d6a31d32bcb3965a9c743cfa4764f160c310478329bca55af8c62031`。Qt 5.9/MinGW Release `business_engine` 用 `-ffloat-store` 编译；U6 已验 manifest 中非 EXE 资源逐件核哈希后复制，含文库 149、合同 1506、workers 和 PPT 运行环境，共 5518 文件。[打包记录](logs/u7-141-sidebar-package-stage.log)。
