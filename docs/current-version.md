@@ -1,8 +1,14 @@
 # 当前版本与下次续做
 
-> **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_17` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
+> **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
-## U7 原版股权／注销报告编译边界源码检查点（待独立打包）
+## U7 原版股权／注销报告编译边界完整内部候选 `_18`
+
+2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362` / `checkpoint/20261009-u7-report-compiler-seam-source` 独立打包，本文档预定检查点 `checkpoint/20261009-u7-report-compiler-seam-package`。**现在可双击测试的入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`。manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，业务 EXE SHA256 `73cfc9e501d3b4085da9e7c9760dc1e0cecfa4e9dbf9130d3f92b96918d6ef4d`，启动器 SHA256 `f73d1ac6191df15591f2c23561e313f94bd1c646d3ad7d93b6aad2a4528ec4d9`；U6 `_2` 资料/依赖基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。Qt 5.9/MinGW `business_engine` Release、全局 `-ffloat-store` 且仅历史注销报告源单独 `-fno-float-store`、raster QWidget；5519 个清单文件含 149 篇文库、1506 份合同、Excel/PDF workers、PDFium 和 PPT 环境。
+
+[打包](ui-redesign/logs/u7-271-report-seam-package-stage.log)和[包级校验](ui-redesign/logs/u7-272-report-seam-package-verify.log)退出 0；[结果 JSON](ui-redesign/evidence/u7-report-seam-package-result.json)记录全部文件哈希、Windows Qt 健康和四份匿名合成财务/税务 HTML/PPTX 实物输出。[启动器冒烟](ui-redesign/logs/u7-273-report-seam-launcher-smoke.log)从真实 `START.cmd` 拉起包内 EXE，只结束该次新进程。源码级股权／注销报告严格对照见下一节；包级四报告生成不等于包内股权／注销报告的独立同输入对照，更不等于其它格式原版等价。`_18` 与 `_17` 的用户界面源码相同，仅修正上述报告编译边界；尚无 `_18` 或 `_17` 获准修正后截图，不能宣称逐页录屏视觉完成。生产账号、断网、干净 Windows、真实 Windows 125%/150% 仍未验。运行状态 `verified:06df256915b9f083640aa9d4ba26a27f3417d362`；源码回退 `checkpoint/20261009-u7-report-compiler-seam-source`，运行回退 `_17` 或 U6 `_2` **整目录**。下一步取得已申请的额外视觉许可后，对现役同 UI 源码的四形式、居间费、多地收入空态/实算原生 Qt 画面抓图并直接贴聊天；PR 保持 Draft，不合并、部署或客户发布。
+
+## U7 原版股权／注销报告编译边界源码检查点（打包前记录）
 
 2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `98212eaa3b93518f2a2c3f2da674b21d3a523f01` / `checkpoint/20261009-u7-current-report-source-oracle` 继续，本源码预定检查点 `checkpoint/20261009-u7-report-compiler-seam-source`。完整业务版的全局 `-ffloat-store` 使原版注销报告少数示例的浮点转字符串路径与独立原版基线不一致；局部 qmake 编译规则只对 `historicalclosuresource.cpp` 增加 `-fno-float-store`，其它业务源码继续使用原参数。没有改税率、公式、授权、字段语义或原版模板。原版四个报告文件 SHA256 与固定来源一致；原版环境出现的 Windows native-digit 字形问题只在隔离取证辅助程序的格式化边界处理，业务代码未因此改动。
 
@@ -10,7 +16,7 @@
 
 用户当前仍启动 `_17\START.cmd`，其应用源码 `ebd58570b888b1e18c03252f38217aae578cbf95`、manifest SHA256 `e48e3daadbf6b4d12d344e345bdf268a3494d9cf927ed77949b6b0f97719bdc0`、U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW Release、raster QWidget；新源码运行状态 `pending:checkpoint/20261009-u7-report-compiler-seam-source`。源码回退 `checkpoint/20261009-u7-current-report-source-oracle`，运行回退 `_17` 或 U6 `_2` **整目录**。下一步独立打包并核对 `_18` 的资源清单、Windows Qt 启动及四份匿名合成财税输出；`_17` 额外视觉截图许可仍待答复，PR 保持 Draft。
 
-## U7 当前包股权／注销报告原版指纹复核
+## U7 `_17` 包股权／注销报告原版指纹复核
 
 2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `a84e892495e99eb41983ba217eae6d2118d2c4b7` 继续，本次证据检查点为 `checkpoint/20261009-u7-current-report-source-oracle`；应用与完整包不变，仍用下节 `_17`，运行源码 `ebd58570b888b1e18c03252f38217aae578cbf95`、manifest SHA256 `e48e3daadbf6b4d12d344e345bdf268a3494d9cf927ed77949b6b0f97719bdc0`。与该应用源码一起编译的 Windows Qt 测试程序，在 `SYY_SKIP_CAPTURE=1` 下复跑独立原版 [269 组股权／注销报告源指纹](ui-redesign/logs/u7-245-current-report-source-oracle.log)：3 Pass、0 Fail、0 Skip；269 份图表/展开数据 JSON 与 267 份实际计算报告 HTML 已在 `build/smart-tax-test/report-oracle-output/` 生成。基准输入 `cases.json` SHA256 `7aa79f5f48b7573f2f2d0a226c7955036d4f8b1cbd330636ae6c61ac6d4f8`，独立原版指纹 `oracle.json` SHA256 `dbac1d52825bfafe6598289ad19927e123202495e6f88f84418d304f91e6361f`，测试 EXE SHA256 `5895235aeaa341390b39e75ec56131fce3dd751c103b2c37965a8bfcdd0c15e7`。该槽比较原模板正文及图表程序哈希；**未**完成展开 HTML/图表选项逐值、浏览器渲染或其它报告类型的严格等价。当前工作树无 `build/smart-tax-reports/original-output/`、Playwright 和 Acorn 本地依赖，故没有运行会额外抓图的浏览器检查器。`_17` 原生界面视觉许可仍待答复；源码回退 `checkpoint/20261009-u7-multisource-height-package`，运行回退 `_16` 或 U6 `_2` 整目录。下一步获准后抓 `_17` 四形式、居间费及多地收入原生空态/实算图，直接贴聊天。
 

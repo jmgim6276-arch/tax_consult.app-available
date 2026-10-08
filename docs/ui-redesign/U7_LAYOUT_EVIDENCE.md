@@ -2,6 +2,10 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 股权／注销报告完整内部包 `_18`
+
+从源码检查点 `06df256915b9f083640aa9d4ba26a27f3417d362` 和已验 U6 `_2` 资源基线独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`；manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，EXE SHA256 `73cfc9e501d3b4085da9e7c9760dc1e0cecfa4e9dbf9130d3f92b96918d6ef4d`。[打包](logs/u7-271-report-seam-package-stage.log)、[包级校验](logs/u7-272-report-seam-package-verify.log)、[结果 JSON](evidence/u7-report-seam-package-result.json)及[真实启动器冒烟](logs/u7-273-report-seam-launcher-smoke.log)分别证明 5519 文件哈希、Windows Qt 健康、149 篇文库、1506 份合同、匿名财务／税务 HTML/PPTX 四实物和 `START.cmd` 启动。其 Qt UI 源码与 `_17` 相同；报告编译参数边界如下一节。未新增 Qt 页面截图，包级四报告生成不能代替其它格式或包内股权／注销的同输入原版对照。
+
 ## 2026-10-09 股权／注销原版报告编译参数边界（源码候选）
 
 隔离原版 Qt 5.9 报告源文件并核对固定 SHA256 后，按固定的 269 组合成输入执行原版模板。业务版的全局 `-ffloat-store` 会改变少数注销报告示例数字的字符串，原版默认编译与强制全局参数两种矩阵无法同时作为完整业务版的唯一基准。仅将 `historicalclosuresource.cpp` 用 `-fno-float-store` 编译后，同一 Qt 业务配置通过[269 组原版源指纹](logs/u7-267-seam-report-source-oracle.log)；[展开 HTML、图表与浏览器检查](logs/u7-268-seam-expanded-browser.log)为 269 组输入、116 个 ECharts、267 份有效报告，正文和图表选项差异均 0，Edge 离线打开错误及外部请求均 0。独立原版的系统 native-digit 字形问题只在隔离取证辅助程序的格式化边界按已批准 ASCII 修复处理，原报告源文件未改。源码修改仅限 qmake 编译规则和测试证据路径开关；原引擎、模板、税率与授权未动。
