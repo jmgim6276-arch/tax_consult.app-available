@@ -1,5 +1,17 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_3` 获准的底部资料截图与后续源码修正
+
+用户批准一次 U7 `_3` 原生 Qt 抓图轮次。以包内同源码 `201eb8ca00095721b03896c2379ccf8938b64a19` 的 Qt 测试程序，在实际 1248×828 / 96 DPI 窗口一次批量运行 `uiLifecycleAndCapture recordingViewportAndResultReveal recordingEquityDrag nativeWindowSizesAndDpi`，结果 **4 Pass、2 Fail、0 Skip**；[完整日志](logs/u7-150-footer-approved-visual.log)。测试在股权条件字段与按钮区域断言、实算后 3 像素表单滚动处失败，不能将这轮称为 U7 视觉通过。图片不是从 `_3` 包内 EXE 直接抓取。
+
+| 原录屏帧 | `_3` 空态与实算截图 | 本轮看到的差异 |
+| --- | --- | --- |
+| 多形式 `full-028.png` | [空态](screenshots/u7-151-footer-recording-income-forms-1248.png)、[实算](screenshots/u7-151-footer-recording-income-forms-result-1248.png) | 原版底部四条资料在结果区下方横向铺开，当前四条虽出现但字号很小且挤在左侧；原版蓝结果框约从 y=320 起，当前约 y=334。测算后额外出现完整报告入口。 |
+| 居间费 `full-140.png` | [空态](screenshots/u7-151-footer-recording-intermediary-1248.png)、[实算](screenshots/u7-151-footer-recording-intermediary-result-1248.png) | 五条原文案出现，但挤在左侧；第一与第六结果框的长行被省略号截断。原版六个蓝框从约 y=240 起，当前约 y=245。 |
+| 股权 `full-088.png` | [空席位](screenshots/u7-151-footer-recording-equity-drag-empty-1248.png)、[实算](screenshots/u7-151-footer-recording-equity-drag-result-1248.png) | 三条资料位于结果区下方，原版位置大致对应；当前字号偏小、间距不同，右侧有可见细滚动条，实算时表单最大滚动值为 3。 |
+
+依据上述画面，后续源码修正资料字条字号和横向分布、股权底部高度，以及居间费结果卡前四条叙述的自动换行/行距。没有改公式、税率、授权判断、请求字段或独立完整报告。修正后[非截图 Qt 回归](logs/u7-152-footer-postfix-qt-tests.log) 10 Pass、0 Fail，测得居间费六卡样本不再有自动省略号和内部滚动、股权实算后可见滚动区为 0，并核对三页资料标题与真实目标；[静态检查](logs/u7-153-footer-postfix-static.log)和[业务源码构建](logs/u7-154-footer-postfix-business-build.log)通过。**本轮截图均为修正前画面**；修正后尚无自动视觉核验或新完整包，不能据几何断言宣称录屏排版已验收。刚批准的视觉轮次已经用完。
+
 ## 2026-10-08 底部资料入口 U7 `_3` 独立内部包
 
 源码 `201eb8ca00095721b03896c2379ccf8938b64a19` / `checkpoint/20261008-u7-footer-articles` 已组成独立目录 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_3\START.cmd`，不覆盖 U7 `_2` 或 U6 `_2`。manifest SHA256 `2bd90f2ab5ed0d75563a1892d9094a41e0384ee650897ed18b79dc6d09b602a5`，EXE SHA256 `c1c916133f96ecae620c92a988141ee4ff7bb4f99e84d57b20d91549f9eae3d1`。[打包](logs/u7-148-footer-package-stage.log)和[包级校验](logs/u7-149-footer-package-verify.log)均退出 0：5518 文件哈希、Windows Qt 平台启动、149 篇文库、1506 份合同，以及匿名财报生成财务/税务 HTML 和 PPTX 四实物。[结果 JSON](evidence/u7-footer-package-result.json)。这只证明本机包级路径可用；底部字条新画面尚无自动 Qt 截图，严格原版报告等价、125%/150% DPI、生产账号、干净 Windows 仍未验。

@@ -708,7 +708,7 @@ QString BlueSamplePreview(QString html)
     html.replace(QLatin1String("font-size:14px"),QLatin1String("font-size:15px"),Qt::CaseInsensitive);
     return html;
 }
-QString CompactCardPreview(const QString& source, const QFontMetrics& metrics, int width, int maxLines=4);
+QString CompactCardPreview(const QString& source, const QFontMetrics& metrics, int width, int maxLines=4, bool wrap=false);
 QString CompactResultPreview(const SmartTaxResult& result, const QFontMetrics& metrics, int width,int maxRows=3)
 {
     // The full engine output stays in ResultHtml()/the report. The fixed viewport
@@ -747,7 +747,7 @@ QString CompactResultPreview(const SmartTaxResult& result, const QFontMetrics& m
     }
     return html;
 }
-QString CompactCardPreview(const QString& source, const QFontMetrics& metrics, int width, int maxLines)
+QString CompactCardPreview(const QString& source, const QFontMetrics& metrics, int width, int maxLines, bool wrap)
 {
     QTextDocument document;
     document.setHtml(source);
@@ -761,10 +761,13 @@ QString CompactCardPreview(const QString& source, const QFontMetrics& metrics, i
         if(shown==maxLines) break;
         const QString plain=line.simplified();
         if(plain.isEmpty()) continue;
-        html+=QStringLiteral("<div style='color:%1;font-size:%2px;line-height:135%;margin:3px 6px 0'>%3</div>")
+        html+=QStringLiteral("<div style='color:%1;font-size:%2px;line-height:%3%;margin:%4px 6px 0'>%5</div>")
             .arg(shown==0?QStringLiteral("#FFFFFF"):QStringLiteral("#D6EAFF"),
                 shown==0?QStringLiteral("15"):QStringLiteral("14"),
-                metrics.elidedText(plain,Qt::ElideRight,qMax(80,width-32)).toHtmlEscaped());
+                wrap?QStringLiteral("120"):QStringLiteral("135"),
+                wrap?QStringLiteral("1"):QStringLiteral("3"),
+                wrap?plain.toHtmlEscaped():
+                    metrics.elidedText(plain,Qt::ElideRight,qMax(80,width-32)).toHtmlEscaped());
         ++shown;
     }
     return html;
@@ -1804,14 +1807,15 @@ void SmartTaxWorkspace::ChangeScenario()
         QPushButton* link=new QPushButton(title,parent);
         link->setObjectName("smartTaxFooterLink");
         link->setProperty("resourceId",resourceId);
-        link->setFixedHeight(22);
+        link->setFixedHeight(24);
+        link->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
         link->setCursor(Qt::PointingHandCursor);
         link->setFocusPolicy(Qt::StrongFocus);
         link->setStyleSheet(QStringLiteral("QPushButton#smartTaxFooterLink{background:transparent;border:0;"
-            "color:#1768B3;text-decoration:underline;font-size:%1px;padding:0 1px;}"
+            "color:#1768B3;text-decoration:underline;font-size:%1px;font-weight:600;padding:0 1px;}"
             "QPushButton#smartTaxFooterLink:disabled{color:#526D88;text-decoration:none;}"
             "QPushButton#smartTaxFooterLink:focus{border:1px solid #1768B3;}")
-            .arg(title.size()>16?11:12));
+            .arg(title.size()>16?12:14));
         bool available=false;
         if(resourceId=="contract-category") {
             for(const LibraryEntry& entry:m_materialCatalog.Entries())
@@ -1932,6 +1936,8 @@ void SmartTaxWorkspace::ChangeScenario()
         m_openReport->setMaximumHeight(QWIDGETSIZE_MAX);
     }
     m_resultActionsLayout->setSpacing(comparison?4:12);
+    if(QLayoutItem* tail=m_resultActionsLayout->itemAt(m_resultActionsLayout->count()-1))
+        if(tail->spacerItem()) {m_resultActionsLayout->takeAt(m_resultActionsLayout->count()-1);delete tail;}
     if(comparison) {
         const QList<QPair<QString,QString>> links=sixModes ? QList<QPair<QString,QString>>{
             {QStringLiteral("签订居间合同"),QStringLiteral("contract-category")},
@@ -1952,7 +1958,10 @@ void SmartTaxWorkspace::ChangeScenario()
         m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;"
             "color:#1768B3;text-decoration:underline;font-size:12px;padding:0 1px;}"));
         m_openReport->setFixedHeight(22);
+        m_openReport->setMaximumWidth(100);
         m_openReport->hide();
+    } else {
+        m_resultActionsLayout->addStretch();
     }
     m_clearResult->setVisible(true);
     m_actionLead->setVisible(true);m_actionGap->setVisible(true);
@@ -2494,9 +2503,9 @@ void SmartTaxWorkspace::ChangeScenario()
         m_openReport->setFixedSize(176,20);
         resultOverlay->addWidget(m_openReport);
         QWidget* links=new QWidget(m_inputForm);links->setObjectName("smartTaxEquityFooter");
-        links->setFixedHeight(36);
+        links->setFixedHeight(30);
         auto linkRow=new QHBoxLayout(links);
-        linkRow->setContentsMargins(90,0,90,0);linkRow->setSpacing(0);
+        linkRow->setContentsMargins(140,0,160,0);linkRow->setSpacing(0);
         const QList<QPair<QString,QString>> equityLinks={
             {QStringLiteral("股权杠杆指什么?"),QString()},
             {QStringLiteral("存在问题的6种股权设计模式"),QString()},
@@ -3794,7 +3803,7 @@ void SmartTaxWorkspace::CalculationFinished()
             }
             browser->SetNotice(QString());
             SetResultAppearance(browser,true);
-            browser->setHtml(CompactCardPreview(content,browser->fontMetrics(),browser->width()));
+            browser->setHtml(CompactCardPreview(content,browser->fontMetrics(),browser->width(),4,true));
             browser->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
             browser->verticalScrollBar()->setValue(0);
             browser->StartReveal();

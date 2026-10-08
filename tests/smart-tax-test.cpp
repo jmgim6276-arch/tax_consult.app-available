@@ -273,6 +273,10 @@ void SmartTaxTest::recordingFooterLinks()
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(report->isVisible() && report->isEnabled());
+    for(auto* link:links)
+        QVERIFY2(link->fontMetrics().width(link->text())<=link->width()-2,
+            qPrintable(QStringLiteral("测算后资料标题被截断：")+link->text()));
+    QVERIFY(links.last()->mapTo(&window,QPoint()).x()>=730);
     QVERIFY(workspace->OpenScenario("equity-structure"));
     QCoreApplication::processEvents();
     auto footer=workspace->findChild<QWidget*>("smartTaxEquityFooter");
@@ -296,6 +300,28 @@ void SmartTaxTest::recordingFooterLinks()
     auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(formScroll);
     QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
     QCOMPARE(formScroll->horizontalScrollBar()->maximum(),0);
+    auto targetType=workspace->findChild<QComboBox*>("smartTaxInput_targetType");QVERIFY(targetType);
+    auto targetCell=workspace->findChild<QWidget*>("smartTaxField_targetType");QVERIFY(targetCell);
+    for(int choice=0;choice<targetType->count();++choice) {
+        targetType->setCurrentIndex(choice);
+        QCoreApplication::processEvents();
+        QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
+        QVERIFY(targetCell->mapTo(workspace,QPoint(0,targetCell->height())).y()<=
+            calculate->mapTo(workspace,QPoint()).y());
+    }
+    targetType->setCurrentIndex(0);
+    auto owners=workspace->findChild<QTableWidget*>("smartTaxShareholders");QVERIFY(owners);
+    auto addOwner=workspace->findChild<QPushButton*>("smartTaxAddShareholder");QVERIFY(addOwner);
+    addOwner->click();addOwner->click();
+    qobject_cast<QLineEdit*>(owners->cellWidget(0,1))->setText("60");
+    qobject_cast<QLineEdit*>(owners->cellWidget(1,1))->setText("40");
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    auto equityResult=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(equityResult);
+    QTRY_COMPARE(equityResult->property("revealProgress").toInt(),100);
+    for(QAbstractScrollArea* area:workspace->findChildren<QAbstractScrollArea*>())if(area->isVisible()) {
+        QCOMPARE(area->verticalScrollBar()->maximum(),0);
+        QCOMPARE(area->horizontalScrollBar()->maximum(),0);
+    }
     QVERIFY(workspace->OpenScenario("intermediary"));
     QCoreApplication::processEvents();
     links=workspace->findChildren<QPushButton*>("smartTaxFooterLink");
@@ -309,6 +335,28 @@ void SmartTaxTest::recordingFooterLinks()
         QVERIFY(links[i]->mapTo(&window,QPoint(0,links[i]->height())).y()<=window.height());
         if(i>0)QVERIFY(!links[i]->isEnabled());
     }
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(report->isVisible() && report->isEnabled());
+    for(auto* link:links)
+        QVERIFY2(link->fontMetrics().width(link->text())<=link->width()-2,
+            qPrintable(QStringLiteral("测算后资料标题被截断：")+link->text()));
+    QVERIFY(links.last()->mapTo(&window,QPoint()).x()>=900);
+    for(int i=0;i<6;++i) {
+        auto card=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(i));
+        QVERIFY(card);
+        QTRY_COMPARE(card->property("revealProgress").toInt(),100);
+        QVERIFY2(!card->toPlainText().contains(QChar(0x2026)),
+            qPrintable(QStringLiteral("结果框仍省略原引擎文字：%1").arg(i)));
+        QCOMPARE(card->verticalScrollBar()->maximum(),0);
+        QCOMPARE(card->horizontalScrollBar()->maximum(),0);
+    }
+    QVERIFY(workspace->OpenScenario("income-forms"));
+    QCoreApplication::processEvents();
+    QCOMPARE(workspace->findChildren<QPushButton*>("smartTaxFooterLink").size(),4);
+    QVERIFY(workspace->OpenScenario("intermediary"));
+    QCoreApplication::processEvents();
+    links=workspace->findChildren<QPushButton*>("smartTaxFooterLink");
+    QCOMPARE(links.size(),5);
     QSignalSpy browse(workspace,SIGNAL(BrowseMaterialsRequested(QString)));
     links[0]->click();
     QCOMPARE(browse.size(),1);
