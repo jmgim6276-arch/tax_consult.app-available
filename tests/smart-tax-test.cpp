@@ -885,6 +885,7 @@ void SmartTaxTest::nativeWindowSizesAndDpi()
 
 void SmartTaxTest::recordingViewportAndResultReveal()
 {
+    const bool captureImages=!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
     MainWindow window; window.show();
     window.resize(1120,720);
     QCOMPARE(window.size(),QSize(1248,828));
@@ -892,7 +893,8 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea"); QVERIFY(outer);
     auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll"); QVERIFY(form);
     auto result=workspace->findChild<QTextBrowser*>("smartTaxResult"); QVERIFY(result);
-    QDir().mkpath("capture");
+    const int scaledRounding=QGuiApplication::primaryScreen()->devicePixelRatio()>1.0?2:0;
+    if(captureImages)QDir().mkpath("capture");
     for(const QString& id:{"invoice-uplift","annual-planning","salary","multi-source-income",
         "people-planning","intermediary","property-sale","monthly-payroll","equity-structure","income-forms"}) {
         QVERIFY2(workspace->OpenScenario(id),qPrintable(id));
@@ -915,6 +917,10 @@ void SmartTaxTest::recordingViewportAndResultReveal()
                           << "calculate=" << action->mapTo(&window,QPoint())
                           << "clear=" << clear->mapTo(&window,QPoint());
         if(id=="multi-source-income") {
+            auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields");QVERIFY(fields);
+            qInfo().noquote() << "MULTI_SOURCE_FIELDS top=" << fields->mapTo(&window,QPoint()).y()
+                              << "height=" << fields->height()
+                              << "actionHeight=" << action->height();
             QVERIFY(std::abs(action->mapTo(&window,QPoint()).x()-467)<=4);
             QVERIFY(std::abs(clear->mapTo(&window,QPoint()).x()-830)<=4);
             QVERIFY(std::abs(action->mapTo(&window,QPoint()).y()-439)<=10);
@@ -922,14 +928,18 @@ void SmartTaxTest::recordingViewportAndResultReveal()
             QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
         }
         if(id=="property-sale") {
-            QCOMPARE(action->mapTo(&window,QPoint()),QPoint(521,378));
-            QCOMPARE(clear->mapTo(&window,QPoint()),QPoint(758,378));
-            QCOMPARE(visibleResult->mapTo(&window,QPoint()).y(),430);
+            const QPoint actionPos=action->mapTo(&window,QPoint());
+            const QPoint clearPos=clear->mapTo(&window,QPoint());
+            QCOMPARE(actionPos.x(),521);
+            QCOMPARE(clearPos.x(),758);
+            QVERIFY(qAbs(actionPos.y()-378)<=scaledRounding);
+            QVERIFY(qAbs(clearPos.y()-378)<=scaledRounding);
+            QVERIFY(qAbs(visibleResult->mapTo(&window,QPoint()).y()-430)<=scaledRounding);
         }
         QVERIFY(action->mapTo(&window,QPoint(0,action->height())).y()<=window.height());
         QVERIFY(clear->mapTo(&window,QPoint(0,clear->height())).y()<=window.height());
         QVERIFY(visibleResult->mapTo(&window,QPoint(0,visibleResult->height())).y()<=window.height());
-        QVERIFY(window.grab().save(QString("capture/recording-%1-1248.png").arg(id)));
+        if(captureImages)QVERIFY(window.grab().save(QString("capture/recording-%1-1248.png").arg(id)));
     }
     QVERIFY(workspace->OpenScenario("multi-source-income"));
     auto multiCalculate=workspace->findChild<QPushButton*>("primaryButton");
@@ -941,7 +951,7 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     auto multiReport=workspace->findChild<QPushButton*>("smartTaxOpenReport"); QVERIFY(multiReport);
     QVERIFY(multiReport->isVisible() && multiReport->isEnabled());
     QVERIFY(multiReport->mapTo(&window,QPoint(0,multiReport->height())).y()<=window.height());
-    QVERIFY(window.grab().save("capture/recording-multi-source-result-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-multi-source-result-1248.png"));
     QVERIFY(workspace->OpenScenario("people-planning"));
     auto peopleTable=workspace->findChild<QTableWidget*>("smartTaxRecords"); QVERIFY(peopleTable);
     auto peopleCount=workspace->findChild<QLabel*>("smartTaxPeopleCount"); QVERIFY(peopleCount);
@@ -961,7 +971,7 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QVERIFY(result->toPlainText().contains(QStringLiteral("发月工资")));
     QCOMPARE(result->verticalScrollBar()->maximum(),0);
     QCOMPARE(peopleTable->verticalScrollBar()->maximum(),0);
-    QVERIFY(window.grab().save("capture/recording-people-result-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-people-result-1248.png"));
     workspace->findChild<QLineEdit*>("smartTaxInput_social")->setText("1200.00");
     QVERIFY(workspace->ResultHtml().isEmpty());
     QVERIFY(peopleTable->item(0,4)->text().isEmpty());
@@ -981,20 +991,20 @@ void SmartTaxTest::recordingViewportAndResultReveal()
         QVERIFY2(workspace->findChild<QWidget*>("smartTaxInput_"+id)->isVisible(),qPrintable(id));
     for(QAbstractScrollArea* area:extras->findChildren<QAbstractScrollArea*>())
         QVERIFY(area->verticalScrollBar()->maximum()==0 && area->horizontalScrollBar()->maximum()==0);
-    QVERIFY(extras->grab().save("capture/recording-intermediary-extras-1050.png"));
+    if(captureImages)QVERIFY(extras->grab().save("capture/recording-intermediary-extras-1050.png"));
     extras->hide();
     QVERIFY(workspace->OpenScenario("property-sale"));
     auto saleExtras=workspace->findChild<QDialog*>("smartTaxPropertySaleExtrasDialog"); QVERIFY(saleExtras);
     saleExtras->show(); QTest::qWait(30);
     for(const QString& id:{"asOfDate","deedTax","assessedRate"})
         QVERIFY2(workspace->findChild<QWidget*>("smartTaxInput_"+id)->isVisible(),qPrintable(id));
-    QVERIFY(saleExtras->grab().save("capture/recording-property-sale-extras-1050.png"));
+    if(captureImages)QVERIFY(saleExtras->grab().save("capture/recording-property-sale-extras-1050.png"));
     saleExtras->hide();
     auto saleCalculate=workspace->findChild<QPushButton*>("primaryButton");
     saleCalculate->click();QTRY_VERIFY_WITH_TIMEOUT(saleCalculate->isEnabled(),30000);
     QVERIFY(!workspace->ResultHtml().isEmpty());
     QTRY_COMPARE(result->property("revealProgress").toInt(),100);
-    QVERIFY(window.grab().save("capture/recording-property-sale-result-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-property-sale-result-1248.png"));
     auto calculate=workspace->findChild<QPushButton*>("primaryButton"); QVERIFY(calculate);
     QVERIFY(workspace->OpenScenario("equity-structure"));
     const auto ownerSlots=workspace->findChildren<QPushButton*>("smartTaxEquitySlot");
@@ -1019,12 +1029,12 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QTest::qWait(80);
     QCOMPARE(form->verticalScrollBar()->maximum(),0);
     QVERIFY(!workspace->ResultHtml().isEmpty());
-    QVERIFY(window.grab().save("capture/recording-equity-result-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-equity-result-1248.png"));
     QVERIFY(workspace->OpenScenario("monthly-payroll"));
     calculate->click(); QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(!workspace->ResultHtml().isEmpty());
     QTRY_COMPARE(result->property("revealProgress").toInt(),100);
-    QVERIFY(window.grab().save("capture/recording-monthly-result-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-monthly-result-1248.png"));
     QVERIFY(workspace->OpenScenario("income-forms"));
     auto formCards=workspace->findChild<QWidget*>("smartTaxModeCards"); QVERIFY(formCards && formCards->isVisible());
     QList<QTextBrowser*> formResults;
@@ -1037,7 +1047,7 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     for(QTextBrowser* browser:formResults) QVERIFY(!browser->toPlainText().trimmed().isEmpty());
     QTRY_COMPARE(formResults.first()->property("revealProgress").toInt(),100);
     QCOMPARE(form->verticalScrollBar()->maximum(),0);
-    QVERIFY(window.grab().save("capture/recording-income-forms-result-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-income-forms-result-1248.png"));
     QVERIFY(workspace->OpenScenario("intermediary"));
     auto modeCards=workspace->findChild<QWidget*>("smartTaxModeCards"); QVERIFY(modeCards && modeCards->isVisible());
     QList<QTextBrowser*> modeResults;
@@ -1050,7 +1060,7 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QVERIFY(!workspace->ResultHtml().isEmpty());
     for(QTextBrowser* browser:modeResults) QVERIFY(!browser->toPlainText().trimmed().isEmpty());
     QTRY_COMPARE(modeResults.first()->property("revealProgress").toInt(),100);
-    QVERIFY(window.grab().save("capture/recording-intermediary-result-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-intermediary-result-1248.png"));
     MaterialOpenRecorder reportRecorder;
     QDesktopServices::setUrlHandler("file",&reportRecorder,"Capture");
     workspace->findChild<QPushButton*>("smartTaxOpenReport")->click();
@@ -1067,11 +1077,11 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QTest::qWait(240);
     QVERIFY(result->property("revealProgress").toInt()>0);
     QVERIFY(result->property("revealProgress").toInt()<100);
-    QVERIFY(window.grab().save("capture/recording-result-reveal-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-result-reveal-1248.png"));
     QTRY_COMPARE(result->property("revealProgress").toInt(),100);
     QVERIFY(result->toPlainText().contains(QStringLiteral("月工资")));
     QCOMPARE(result->verticalScrollBar()->maximum(),0);
-    QVERIFY(window.grab().save("capture/recording-result-complete-1248.png"));
+    if(captureImages)QVERIFY(window.grab().save("capture/recording-result-complete-1248.png"));
     gross->setText("310000.00");
     QVERIFY(workspace->ResultHtml().isEmpty());
     QCOMPARE(result->property("revealProgress").toInt(),100);

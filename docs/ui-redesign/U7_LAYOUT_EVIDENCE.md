@@ -2,6 +2,10 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 多地收入按钮纵坐标与十页动效回归（源码候选）
+
+十页 `recordingViewportAndResultReveal` 现支持 `SYY_SKIP_CAPTURE=1`，默认行为仍保存截图；此轮只跑无截图模式。[修正前 Qt 1.5 失败日志](logs/u7-235-multisource-before-fix-qt.log)记录多地收入测算按钮 `(467,421)`，原帧约 `(467,439)`，超出 ±10 纵向容差，而结果上沿仍 y=484。将该页字段组最小高度定为 226 后，[Qt 构建](logs/u7-236-multisource-final-qt-build.log)退出 0；[100%](logs/u7-237-multisource-final-100-qt.log)和[Qt 1.5](logs/u7-238-multisource-final-150-qt.log)的十页布局/实算/完整报告入口/结果渐显/参数失效各 3 Pass、0 Fail，按钮 y 分别为 435/432，结果上沿仍 y=484，十页整页和表单均零滚动。[54 场景 Qt 1.5 回归](logs/u7-239-multisource-all54-150-qt.log) 3 Pass、0 Fail，逐项实算并保存 55 个合成 HTML；[清点](logs/u7-241-multisource-no-capture-inventory.log)确认各轮 0 PNG。[业务版编译](logs/u7-240-multisource-business-build.log)退出 0，使用 Qt 5.9/MinGW Release 和 `-ffloat-store`。个人卖房原 100% 坐标断言保留精确值，Qt 1.5 容许 2 像素整数舍入；没有改其 UI。新业务 EXE 尚未进入完整包，且自动断言不能证明录屏视觉或真实 Windows 高 DPI。
+
 ## 2026-10-09 四形式与居间费 Qt 缩放定向断言
 
 在上一检查点已构建的原生 Windows Qt 测试 EXE 上，`QT_SCALE_FACTOR=1.25` [日志](logs/u7-233-qt-scale-125-targeted.log)与 `1.5` [日志](logs/u7-234-qt-scale-150-targeted.log)均执行 `recordingComparisonGeometry recordingIncomeFormsSocialOption recordingIntermediaryOriginalDefaults`，各 5 Pass、0 Fail、0 PNG。测试检查四形式/居间费原帧字段文字及单位宽度、`20000.00` 输入完整宽度、两页空态结果卡坐标、所有六/四卡实算、默认值和选项变更、外层及表单零滚动；不设 `SYY_CAPTURE`。这不是自动视觉截图，无法由断言推出真实 Windows 显示缩放、字体观感或与录屏逐页一致。`_16` 业务 EXE 和包未变。

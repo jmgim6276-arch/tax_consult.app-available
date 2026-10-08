@@ -2729,6 +2729,7 @@ void SmartTaxWorkspace::ArrangeFields()
         m_inputTitle->setAlignment(Qt::AlignHCenter);
         QWidget* fields=new QWidget(m_inputForm);
         fields->setObjectName("smartTaxMultiSourceFields");
+        fields->setMinimumHeight(226);
         const QStringList ids={"salaryFloor","gross","social","fund","special","region","laborPayment","minimumSalary"};
         fields->setProperty("fieldIds",ids);fields->setProperty("columns",1);
         QGridLayout* grid=new QGridLayout(fields);

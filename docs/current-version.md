@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_16` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## U7 多地收入按钮纵坐标修正源码候选（待独立打包）
+
+2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `7f51fd9aab81bd8c6ea2ab451acfe0cd13bb50e3` / `checkpoint/20261009-u7-qt-scale-targeted` 继续，本源码预定检查点 `checkpoint/20261009-u7-multisource-height-source`。既有十页原生 Qt 回归增加 `SYY_SKIP_CAPTURE=1` 路径，默认截图行为不变；在 Qt 缩放因子 1.5 下首先发现多地收入测算按钮 y=421，原帧约 y=439，超过原测试 ±10 容差。最小字段组高度调至 226 后，100% 按钮 y=435、1.5 下 y=432，结果框 y=484 均不变。[失败与修正后日志](ui-redesign/U7_LAYOUT_EVIDENCE.md)记录实际坐标；[Qt 编译](ui-redesign/logs/u7-236-multisource-final-qt-build.log)退出 0，100% 与 1.5 的十页同屏/实算/结果渐显各 3 Pass、0 Fail，1.5 下 54 场景实算零滚动亦 3 Pass、0 Fail、55 个合成 HTML、0 PNG。[业务版编译](ui-redesign/logs/u7-240-multisource-business-build.log)退出 0，EXE SHA256 `52545f5e71df92f754b73bba05cb3bbb4631ad20652baf708a4e035d8b94a3fb`。没有改字段值、计算引擎、税率、授权或报告正文。Qt 缩放覆盖参数仍不能代替真实 Windows 125%/150% 显示设置或获准截图视觉验收。
+
+当前**完整可启动包仍是** `_16\START.cmd`，manifest SHA256 `661c39fa398f60b85c129b8bbfaec974c7e4a9c2e1b93b3fcb57f77b3e3323ee`，打包源码 `8e1cff29d84b94068ad748e3a7d5a17fc39555db`、业务 EXE 源码 `cd560a639887e71b0e8eaec4646420ef3fe123d3`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`；Qt 5.9/MinGW `business_engine` Release、`-ffloat-store`、raster QWidget。新源码运行状态 `pending:checkpoint/20261009-u7-multisource-height-source`，源码回退 `checkpoint/20261009-u7-qt-scale-targeted`，运行回退 U6 `_2` 整目录。下一步从本源码检查点独立打包 `_17` 并运行包级验证；新原生截图仍须获准，PR 保持 Draft。
+
 ## U7 两个对照页在 Qt 缩放因子下的定向回归
 
 2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `71089e67321d77e994491bb564020615285bfc39` / `checkpoint/20261009-u7-qt-scale-probe` 继续，本次文档检查点预定为 `checkpoint/20261009-u7-qt-scale-targeted`。使用该检查点已构建的 Windows Qt 测试 EXE，在 `QT_SCALE_FACTOR=1.25` 和 `1.5` 下分别执行 `recordingComparisonGeometry`、`recordingIncomeFormsSocialOption`、`recordingIntermediaryOriginalDefaults`，不设 `SYY_CAPTURE`。[1.25 日志](ui-redesign/logs/u7-233-qt-scale-125-targeted.log)和[1.5 日志](ui-redesign/logs/u7-234-qt-scale-150-targeted.log)各为 5 Pass、0 Fail，目录均 0 PNG；断言覆盖四形式/居间费的字段原文和单位、默认值、选项、关键输入文字宽度、蓝框几何、实算与零滚动。这比上一检查点的 54 场景结构回归更具体，但依然是 Qt 覆盖参数和非截图断言，不能证明真实 Windows 显示缩放或录屏视觉完全一致。
