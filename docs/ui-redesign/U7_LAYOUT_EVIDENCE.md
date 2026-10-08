@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 底部资料入口 U7 `_3` 独立内部包
+
+源码 `201eb8ca00095721b03896c2379ccf8938b64a19` / `checkpoint/20261008-u7-footer-articles` 已组成独立目录 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_3\START.cmd`，不覆盖 U7 `_2` 或 U6 `_2`。manifest SHA256 `2bd90f2ab5ed0d75563a1892d9094a41e0384ee650897ed18b79dc6d09b602a5`，EXE SHA256 `c1c916133f96ecae620c92a988141ee4ff7bb4f99e84d57b20d91549f9eae3d1`。[打包](logs/u7-148-footer-package-stage.log)和[包级校验](logs/u7-149-footer-package-verify.log)均退出 0：5518 文件哈希、Windows Qt 平台启动、149 篇文库、1506 份合同，以及匿名财报生成财务/税务 HTML 和 PPTX 四实物。[结果 JSON](evidence/u7-footer-package-result.json)。这只证明本机包级路径可用；底部字条新画面尚无自动 Qt 截图，严格原版报告等价、125%/150% DPI、生产账号、干净 Windows 仍未验。
+
 ## 2026-10-08 三页底部资料入口源码回归（修正后视觉待核）
 
 对照原录屏 `full-028.png`、`full-140.png`、`full-088.png`，多形式、居间费及股权结果下方分别恢复 4、5、3 条原文字条。已有文库可对应多形式 `article-1-17` / `article-1-16`、股权 `article-5-1`，居间费合同进入原合同资料类别；资料包找不到唯一原文的 8 条禁用并提示。多形式和居间费的“打开完整报告”在完成计算后显现，仍打开原引擎的独立 HTML；股权完整报告继续在结果框右上角。未改税率、公式、字段和报告正文。

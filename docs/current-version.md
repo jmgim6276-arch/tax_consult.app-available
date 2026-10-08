@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## U7 底部资料入口独立完整内部候选 `_3`（包级已验，修正后视觉待核）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从源码 `201eb8ca00095721b03896c2379ccf8938b64a19` / `checkpoint/20261008-u7-footer-articles` 出发，本次只登记独立包与核验实物，文档检查点预定 `checkpoint/20261008-u7-footer-package-candidate`。**新可测试入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_3\START.cmd`。manifest SHA256 `2bd90f2ab5ed0d75563a1892d9094a41e0384ee650897ed18b79dc6d09b602a5`，EXE SHA256 `c1c916133f96ecae620c92a988141ee4ff7bb4f99e84d57b20d91549f9eae3d1`。从 U6 已验包按清单复制，含 5518 文件、149 篇文库、1506 份合同、Excel/PDF workers、PDFium、Qt 和原 PPT 运行环境；Qt 5.9/MinGW `business_engine` Release 使用 `-ffloat-store`。[打包记录](ui-redesign/logs/u7-148-footer-package-stage.log)。
+
+本机隔离开发 PATH 的 Windows Qt 子进程通过清单哈希、平台启动自检、同一匿名合成财报的财务/税务 HTML 和 PPTX 四份实物生成；[包级日志](ui-redesign/logs/u7-149-footer-package-verify.log)、[结果 JSON](ui-redesign/evidence/u7-footer-package-result.json)。这是**内部测试候选**，尚未从包内 EXE 抓新画面，也未完成原版四报告严格同输入等价、125%/150% DPI、生产账号或干净 Windows 验收。上一节中“新源码未组成新完整包”描述的是打包前的源码检查点；现在以本节 `_3` 为最新包。U7 `_2` 和用户已确认文库 149 篇的 U6 `_2` 均未覆盖。运行回退用 U6 `_2` 整目录，源码回退用 `checkpoint/20261008-u7-footer-articles`。下一步在**取得新的 impeccable 自动视觉轮次许可后**，从 `_3` 对照录屏核验底部字条，再处理多人、长结果、税负缺口；PR 保持 Draft，不合并或客户分发。
+
 ## U7 三页底部录屏资料字条（源码及构建已验，独立包待验）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `12b5205ebee3dd9383e0fb31bad245b635dcb072` / `checkpoint/20261008-u7-sidebar-visual-evidence` 继续，本源码检查点预定标签 `checkpoint/20261008-u7-footer-articles`。对照原录屏补回多形式 4 条、居间费 5 条、股权 3 条底部资料标题，保留测算后的完整报告入口。多形式两条、居间费合同一条、股权一条接到已有真实资料及授权路径；其余标题因原资料正文未确认而显示禁用说明。没有改变公式、税率、授权判断、请求字段或报告正文。
