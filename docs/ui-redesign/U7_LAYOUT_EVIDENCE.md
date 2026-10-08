@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 多人页录屏与原源码交互复核
+
+原帧 `build/recording-reference/full-024.png` 展示已勾选的同步项、表格第一行三项扣除及“当前人数：1 人”。原归档 `qgzchdrdlg.cpp`（SHA256 `859fe49bd0aa53fe81301fed6fe62b8f5a397f95157541969903a80d5e9bb74e`）核对结果：`on_checkBox_sync_clicked` 勾选时将上方单人扣除插入第一行、取消时移除；社保、公积金、专项附加扣除三个 `textChanged` 随勾选状态持续同步；清空人员时若已同步则保留第一行；原计算按钮在人数 ≤1 时给出至少两人的提示。人数还会由 `/grsds/dr_count` 的 INI 保存值恢复，不能把录屏这一帧当作全新安装默认值证明。当前 Qt 起始两条记录、缺同步控件，是可在不动引擎公式与至少两人校验的前提下修复的 UI 交互差异。下文较早的“不能仅改显示数字”应按此解释。此次只复查现存证据，没有新增自动截图，也未更改运行包 U7 `_4`。
+
 ## 2026-10-08 资料字条修正后 U7 `_4` 独立内部包
 
 源码 `583c924508e214ec09b5de9f163d6577f26e78f8` / `checkpoint/20261008-u7-footer-visual-fix` 已组成独立目录 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_4\START.cmd`，不覆盖 `_3` 或 U6 `_2`。manifest SHA256 `a73533b33693e1dbf1c405326c9385a1e4baf05a19c808b780e30a5566e6e9e4`，EXE SHA256 `d7015d7c5cbc9e89825b9481eb736f486d607bf3d0833658494f4420af499471`。[打包](logs/u7-155-footer-postfix-package-stage.log)和[包级校验](logs/u7-156-footer-postfix-package-verify.log)退出 0：5518 文件哈希、Windows Qt 平台启动、149 篇文库、1506 份合同和匿名财报四实物。[结果 JSON](evidence/u7-footer-postfix-package-result.json)。本机包级成功不能证明 `_4` 修正后画面与原录屏相同；下节六张截图仍是 `_3`，视觉重新抓取须按 impeccable 技能另获许可。严格原版报告等价、125%/150% DPI、生产账号与干净 Windows 未验。

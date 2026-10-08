@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## U7 多人页原版交互核实（文档检查点，运行包不变）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `790d77e2f83d8d9cc97b4197abb9b019eebcf8bc` / `checkpoint/20261008-u7-footer-postfix-package` 出发，本次只更正原版多人交互的证据解释；预定检查点 `checkpoint/20261008-u7-people-source-audit`。最新可测试包仍为 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_4\START.cmd`，包内源码 `583c924508e214ec09b5de9f163d6577f26e78f8`，manifest SHA256 `a73533b33693e1dbf1c405326c9385a1e4baf05a19c808b780e30a5566e6e9e4`；5518 文件、149 篇文库、1506 份合同、workers/PPT 和 `business_engine -ffloat-store` 构建及包级证据沿用下一节。未重新构建或抓取 `_4` 修正后画面。
+
+原录屏 `full-024.png` 的“当前人数：1 人”同时有**选中的同步勾选**，第一行的社保、公积金、专项扣除来自上方单人输入。原归档 `qgzchdrdlg.cpp` SHA256 `859fe49bd0aa53fe81301fed6fe62b8f5a397f95157541969903a80d5e9bb74e` 的 `on_checkBox_sync_clicked` 在勾选时把单人输入插为第一行、人数加一，取消时删第一行、人数减一；三个单人字段的 `textChanged` 会继续同步。`on_pushButton_calc_clicked` 则明确拒绝人数 ≤1。故录屏的一人**未测算态**与至少两人才可测算完全兼容；此前“无法显示一人而保持引擎实算”的判断过强，已在 [U7 证据](ui-redesign/U7_LAYOUT_EVIDENCE.md) 和 [缺口](ui-redesign/GAPS.md) 更正。录屏人数可能取自 INI 保存值，不能据该帧推断原程序所有新安装默认人数。Qt 当前仍以两条实际记录起步且无同步控件，功能差异尚未修正。
+
+文档核验仅使用已存原帧、原归档源码、当前 Qt 源码和现有引擎的至少两人校验；它不是新的自动视觉轮次或运行验收。运行回退继续用 U6 `_2` 整目录，源码回退用 `checkpoint/20261008-u7-footer-postfix-package`。下一步在用户明确批准 `_4` 新视觉轮次后批量核对修正后画面，再按上述真实交互完成多人同步与一人未测算态，单独构建和回归；PR 保持 Draft，不作客户分发。
+
 ## U7 资料字条修正独立完整内部候选 `_4`（包级已验，修正后视觉待核）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从源码 `583c924508e214ec09b5de9f163d6577f26e78f8` / `checkpoint/20261008-u7-footer-visual-fix` 出发，本次只登记独立包与核验实物，文档检查点预定 `checkpoint/20261008-u7-footer-postfix-package`。**最新可测试入口**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_4\START.cmd`。manifest SHA256 `a73533b33693e1dbf1c405326c9385a1e4baf05a19c808b780e30a5566e6e9e4`，EXE SHA256 `d7015d7c5cbc9e89825b9481eb736f486d607bf3d0833658494f4420af499471`。从 U6 已验基线按哈希复制 5518 文件，含 149 篇文库、1506 份合同、Excel/PDF workers、PDFium、Qt 和原 PPT 环境；Qt 5.9/MinGW `business_engine` Release 使用 `-ffloat-store`。[打包记录](ui-redesign/logs/u7-155-footer-postfix-package-stage.log)。
