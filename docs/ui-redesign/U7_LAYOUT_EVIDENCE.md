@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_11` 四形式原版复选框完整包
+
+`_11` 从应用源码 `55d83c5c2f9dfb18b14cc69cf6604777e0734379` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_11\START.cmd`，manifest SHA256 `79e5d061fbf98f41157bc538774f222345ca0565ee84d2523a7b9495d4197d37`、EXE SHA256 `3f41de87b9a6c944dc8b18bcab3c2627a69001923130e83686cd492ee86714a0`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-197-fourforms-social-checkbox-package-stage.log)、[包级验证](logs/u7-198-fourforms-social-checkbox-package-verify.log)退出 0，[结果 JSON](evidence/u7-fourforms-social-checkbox-package-result.json)证明 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动与匿名合成财报四实物。包中已包含下节原版复选框修正及 `_10` 字段原名；**没有 `_11` 获准截图**，`_8` 图仍是旧控件。本机包级通过不能证明逐页录屏一致或原版完整报告严格等价。
+
 ## 2026-10-08 四形式第一卡复选框：非截图修正
 
 原录屏 `full-028.png` 的第一卡在卡头显示“单位额外还承担社保公积金单位方面的费用”复选框；原 `qgsdbcsdlg.cpp` 从 INI 布尔值恢复选中状态，缺键时为未选中，`CalcGZ` 依据它分支。Qt 现用相同文案和可见勾选，继续写入既有 `extraSocial` 0/1 请求字段，缺省从旧 Qt 的 1 改回原版的 0；默认计算因此会变化，两种取值的字段语义、公式和税率不变。原源码 SHA256 和回退点见 [当前版本](../current-version.md)。
