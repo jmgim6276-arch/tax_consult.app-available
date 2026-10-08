@@ -3074,7 +3074,7 @@ void SmartTaxWorkspace::ArrangeFields()
         // The original field widgets are moved into each pane; request values and saved HTML stay intact.
         const QStringList shared={"gross","region","socialMode","special"};
         const QMap<QString,QString> shortLabels={
-            {"gross",QStringLiteral("居间总金额")},{"region",QStringLiteral("所在地")},
+            {"gross",QStringLiteral("居间总金额")},{"region",QStringLiteral("所在地区")},
             {"payment",QStringLiteral("发放方式")},{"months",QStringLiteral("领取月份")},
             {"socialMode",QStringLiteral("个人以前社保公积金缴纳模式")},{"extraSocial",QStringLiteral("社保额外承担")},
             {"salary",QStringLiteral("原月工资")},{"bonus",QStringLiteral("原年终奖")},
@@ -3149,14 +3149,15 @@ void SmartTaxWorkspace::ArrangeFields()
             if(!modeFields[index].isEmpty()) heading->addStretch();
             for(const QString& id:modeFields[index]) {
                 const QMap<QString,QString> labels={
-                    {"assessedRate",QStringLiteral("个税率")},
-                    {"exemptAmount",QStringLiteral("月免税额")},
-                    {"cost",QStringLiteral("成本费用")},
-                    {"partnershipCost",QStringLiteral("成本费用")},
-                    {"companyCost",QStringLiteral("成本费用")},
-                    {"bossSalary",QStringLiteral("老板月工资")}};
+                    {"assessedRate",QStringLiteral("个税税率")},
+                    {"exemptAmount",QStringLiteral("月免税额度")},
+                    {"cost",QStringLiteral("年成本费用")},
+                    {"partnershipCost",QStringLiteral("年成本费用")},
+                    {"companyCost",QStringLiteral("年成本费用")},
+                    {"bossSalary",QStringLiteral("年老板工资")}};
                 m_fieldLabels.value(id)->setText(labels.value(id));
-                m_fieldLabels.value(id)->setFixedWidth(id=="bossSalary"?82:id=="exemptAmount"?65:55);
+                m_fieldLabels.value(id)->setFixedWidth(id=="bossSalary"?82:
+                    id=="exemptAmount"?65:id=="cost" || id=="partnershipCost" || id=="companyCost"?70:55);
                 m_fieldLabels.value(id)->setWordWrap(false);
                 m_inputs.value(id)->setMinimumWidth(index==5?60:75);
                 m_inputs.value(id)->setFixedHeight(26);

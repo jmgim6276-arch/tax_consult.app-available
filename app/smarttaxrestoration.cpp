@@ -183,7 +183,9 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
     QList<SmartTaxField> comparison={Money("gross","本年含税收入",300000),Money("cost","本年成本费用",100000),Region(),Choice("payment","收入支付方式","一次取得|分季度取得",{0,1}),Choice("individualSocial","个体户社保方式","本单位交社保公积金|未在其他单位任职且不缴社保|在其他单位任职并缴社保",{0,1,2}),Choice("companySalary","公司老板领取方式","本公司固定工资奖金|本公司优化工资奖金并缴社保|其他单位领工资缴社保",{0,1,2},1)};
     comparison.append(payroll);
     s<<Scenario("individual-company","个体/公司缴税对比","个体户与有限公司全年缴税对比","qgthvsgsdlg.cpp::on_pushButton_calc_clicked / qgthvsgsthread.cpp",comparison);
-    QList<SmartTaxField> intermediary={Money("gross","居间费含税收入",100000),Region(),Choice("payment","支付方式","一次支付|按季度分次支付",{0,1}),Integer("months","领取月份数",12,1,12),Choice("socialMode","社保公积金承担方式","在其他单位领工资并交社保|由灵活就业转至本公司缴纳|无其他单位工资社保",{0,1,2},2),Choice("extraSocial","单位社保公积金是否在居间费外承担","包含在居间费中|在居间费以外额外承担",{0,1}),Money("bossSalary","公司方案固定月工资（0 自动优化）",0),Number("assessedRate","核定个体户征收率（%）",1.5),Money("exemptAmount","核定个体户月个税免税额度",0),Money("cost","查账个体户成本费用",0),Money("partnershipCost","个独及合伙企业成本费用",0),Money("companyCost","有限公司成本费用",0)};
+    QList<SmartTaxField> intermediary={Money("gross","居间费含税收入",100000),Region(),Choice("payment","支付方式","一次支付|按季度分次支付",{0,1}),Integer("months","领取月份数",12,1,12),Choice("socialMode","社保公积金承担方式","在其他单位领工资并交社保|由灵活就业转至本公司缴纳|无其他单位工资社保",{0,1,2},2),Choice("extraSocial","单位社保公积金是否在居间费外承担","包含在居间费中|在居间费以外额外承担",{0,1}),Money("bossSalary","公司方案全年工资及年终奖（0 自动优化）",0),Number("assessedRate","核定个体户征收率（%）",1.5),Money("exemptAmount","核定个体户月个税免税额度",0),Money("cost","查账个体户全年成本费用",0),Money("partnershipCost","个独及合伙企业全年成本费用",0),Money("companyCost","有限公司全年成本费用",0)};
+    for(SmartTaxField& field:intermediary) if(field.id=="bossSalary")
+        field.hint=QStringLiteral("给老板一整年发放的工资和年终奖总金额；填 0 时自动测算最优发放方案。");
     intermediary.append(payroll);
     s<<Scenario("intermediary","居间费算税","居间费六种领取方式比较","qjjfdlg.cpp::CalcGZ / CalcLWBC / CalcHDGTH / CalcCZGTH / CalcGDHH / qjjfthread.cpp",intermediary);
     s<<Scenario("boss-income","工资个税规划","老板领取企业利润规划","qlblgzdlg.cpp::on_pushButton_calc_clicked / qlblgzthread.cpp",

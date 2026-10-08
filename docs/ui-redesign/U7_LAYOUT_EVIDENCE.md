@@ -1,5 +1,11 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 居间费原字段年度口径核对与非截图修正
+
+对照录屏 `full-140.png`，旧 Qt 将右下“年老板工资”写成“老板月工资”。原源码 `qjjfdlg.cpp` 的 `label_lbgz_tip`（第 238—240 行）说明输入的是**老板一整年的工资和年终奖总金额**，0/留空时自动优化；`qjjfthread.cpp`（第 509—519 行）使用 `m_dlbgz/12` 得月工资，证明该参数是年度总金额。现只更正场景字段标题与帮助、右下可见标签，并把已有年度成本字段标明“年”；保持 `bossSalary` 请求值、引擎函数和报告正文不变。原文件哈希及回退信息见 [当前版本](../current-version.md)。
+
+[Qt 编译](logs/u7-184-intermediary-annual-label-qt-build.log)与[业务编译](logs/u7-186-intermediary-annual-label-business-build.log)退出 0；[非截图功能回归](logs/u7-185-intermediary-annual-label-tests.log) 5 Pass、0 Fail，覆盖原名与文字宽度、输入可访问名和全年提示、两页零滚动、原引擎实算、54 场景契约和计算样例。此源码**未进入 `_8` 包**；上一节 `_8` 四图仍显示旧“老板月工资”，不能作为本修正的视觉证据。新自动视觉核验需要另获许可。
+
 ## 2026-10-08 `_8` 获准原生 Qt 四图
 
 用户批准一轮 `_8` 四形式和居间费的空态/实算截图。[测试程序编译](logs/u7-183-approved-u8-build.log)退出 0，[一次批量截图日志](logs/u7-183-approved-u8-visual.log) 3 Pass、0 Fail、0 Skip，1248×828/96 DPI。图片已直接贴在聊天，并归档：

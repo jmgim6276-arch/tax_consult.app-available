@@ -169,6 +169,21 @@ void SmartTaxTest::recordingComparisonGeometry()
         QCOMPARE(outer->verticalScrollBar()->maximum(),0);
         QCOMPARE(form->verticalScrollBar()->maximum(),0);
         auto cards=workspace->findChild<QWidget*>("smartTaxModeCards");QVERIFY(cards);
+        if(id=="intermediary") {
+            const QMap<QString,QString> labels={{"assessedRate",QStringLiteral("个税税率")},
+                {"exemptAmount",QStringLiteral("月免税额度")},{"cost",QStringLiteral("年成本费用")},
+                {"partnershipCost",QStringLiteral("年成本费用")},{"companyCost",QStringLiteral("年成本费用")},
+                {"bossSalary",QStringLiteral("年老板工资")}};
+            for(auto it=labels.constBegin();it!=labels.constEnd();++it) {
+                auto cell=workspace->findChild<QWidget*>("smartTaxField_"+it.key());QVERIFY(cell);
+                auto label=cell->findChild<QLabel*>("smartTaxFieldLabel");QVERIFY(label);
+                QCOMPARE(label->text(),it.value());
+                QVERIFY(label->fontMetrics().width(label->text())<=label->width());
+            }
+            auto boss=workspace->findChild<QLineEdit*>("smartTaxInput_bossSalary");QVERIFY(boss);
+            QVERIFY(boss->accessibleName().contains(QStringLiteral("全年工资及年终奖")));
+            QVERIFY(boss->toolTip().contains(QStringLiteral("一整年")));
+        }
         qInfo()<<"COMPARISON_GEOMETRY"<<id<<"cards"<<cards->mapTo(&window,QPoint())<<cards->size();
         const int count=id=="income-forms"?4:6;
         const QList<int> recordingTop=id=="income-forms"?QList<int>{321,321,559,559}:
