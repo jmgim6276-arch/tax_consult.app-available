@@ -1,5 +1,11 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 独立 U7 内部测试包
+
+从 `cd2d8299609931186ab6ab75834232e1fc7e3d65` / `checkpoint/20261008-u7-annual-recording-links` 打包。入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_1\START.cmd`；U6 `_2` 原包、已开启的 U6/U7 窗口未替换。Qt 5.9/MinGW Release `business_engine` 用 `-ffloat-store` 编译的 EXE SHA256 `606ebd436dd48cf871dbb370e242b245a0be84b827a48a4f606401af675d93d0`。从 U6 已验 manifest 逐个验哈希复制 5518 个程序与资料文件，U7 manifest SHA256 `a878b9920bedb1d6b015ccb541bc1c26aef5599edfaf6cca9c459045b06a1749`，`sourceCommit` 与检查点标签均为 `cd2d8299609931186ab6ab75834232e1fc7e3d65`；[打包日志](logs/u7-135-package-stage.log)。
+
+`verify-smart-tax-internal.py` 在隔离 PATH、清除开发环境变量的 Windows Qt 子进程中通过清单逐件哈希、平台插件启动自检、同一合成财报的财务/税务 HTML/PPTX 四实物生成，149 篇文章和 1506 份合同均找到；[包级日志](logs/u7-136-package-verify.log)、[结果 JSON](evidence/u7-annual-package-result.json)。这证明包在本机可运行和相应合成样本路径可用，未证明四格式原版报告严格等价、真实客户输入、125%／150% DPI、生产账号或干净 Windows。包级自检在候选程序目录产生一个额外日志，不列入清单；自动审批拒绝删除，保留该文件并保持清单文件哈希不变。年薪资料字条修正后没有新的自动截图，按下节记录继续待视觉核验。
+
 ## 2026-10-08 续做：用户允许的一轮逐页截图与年薪资料字条
 
 关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，起点 `4dc88958d3249ee69c0d33b71db63c11333769f1`。用户明确允许增加一轮逐页 Qt 核验。一次批量测试运行了 `uiLifecycleAndCapture`、`recordingViewportAndResultReveal`、`recordingTaxBurdenDual`、`recordingEquityDrag`、`nativeWindowSizesAndDpi`，结果 7 Pass、0 Fail、0 Skip；其中首项对 54 个场景填入合法输入并实际计算、保存，逐个检查可见滚动区。原生 1248×828、96 DPI、ratio 1；日志及截图来自**修正前源码**，存于本机 `build/smart-tax-test/capture/`，抽取的录屏原帧在 `build/recording-reference/`。这轮也查看了录屏的年薪、多人、多地、四形式、居间费、股权、税负、个人卖房等关键帧。54 个场景的零滚动测试不等于与录屏 54 页逐项等价：录屏没有展示所有 54 个场景，部分结果长内容和专属交互仍有差异。[批量原生日志](logs/u7-130-approved-visual-round.log)。

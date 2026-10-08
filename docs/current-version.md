@@ -1,10 +1,14 @@
 # 当前版本与下次续做
 
-## U7 年薪录屏资料字条（源码检查点，独立候选待打包）
+## U7 年薪录屏资料字条与独立内部测试包（视觉待验）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 与 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `4dc88958d3249ee69c0d33b71db63c11333769f1` / `checkpoint/20261008-u7-library-deploy-guard` 继续，本提交预定标签 `checkpoint/20261008-u7-annual-recording-links`。经用户允许的一轮批量 Qt 截图覆盖 54 个实算场景与重点空态，1248×828、96 DPI 下五项测试合计 7 Pass，所测页面滚动断言为 0。与录屏 `full-008.png` 对照，年薪页结果下方六个资料标题缺失；现按原顺序恢复，签订劳动合同进入包内合同类别，两篇同名个税文章打开真实 PDF，另三项因资料包无对应正文而保持可见但不可打开。Qt 资料入口/坐标、54 场景合同、计算样例、展示契约和股权稀疏席位测试 7 Pass；静态回归通过。原始截图是修正前，修正后尚未获新自动视觉轮次，不能宣称年薪最终视觉验收；见 [U7 本轮证据](ui-redesign/U7_LAYOUT_EVIDENCE.md)。公式、税率、授权判断和字段语义未改。
 
-业务源码构建成功，但旧 U7 窗口仍占用部署目录的 `qgif.dll`，部署覆盖失败；未关闭用户的 U7/U6 窗口。另在独立目录以 Qt 5.9/MinGW Release、`-ffloat-store` 编译成功，EXE SHA256 `606ebd436dd48cf871dbb370e242b245a0be84b827a48a4f606401af675d93d0`；完整候选打包和包级验收尚未进行，运行包标识暂为 `pending:checkpoint/20261008-u7-annual-recording-links`，**当前已验完整运行包仍是** `C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，资源基线 149 篇文章／1506 份合同、源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`。源码回退到 `checkpoint/20261008-u7-library-deploy-guard`，运行回退用 U6 整目录。下一步在独立新目录完成 U7 全依赖内部候选及清单校验，再核对其原生画面；其余录屏页的底部资料目标、专属控件和 125%／150% DPI 尚待逐页确认，PR 保持 Draft。
+独立 U7 内部测试包为 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_1\START.cmd`，包内源码 `cd2d8299609931186ab6ab75834232e1fc7e3d65` / `checkpoint/20261008-u7-annual-recording-links`，manifest SHA256 `a878b9920bedb1d6b015ccb541bc1c26aef5599edfaf6cca9c459045b06a1749`，EXE SHA256 `606ebd436dd48cf871dbb370e242b245a0be84b827a48a4f606401af675d93d0`。从 U6 已验资源逐件验哈希复制 5518 文件，包含 149 篇文章、1506 份合同、Excel/PDF workers、PDFium、Qt 和原 PPT 运行环境。包级 Windows Qt 自检与同一合成财报的财务／税务 HTML、PPTX 四实物生成均退出 0；见[打包记录](ui-redesign/logs/u7-135-package-stage.log)、[包级校验](ui-redesign/logs/u7-136-package-verify.log)。这是**内部可运行测试候选**，修正后未再抓原生截图，也未做原版报告严格等价、125%／150% DPI、生产账号或干净 Windows 验收；U7 尚未完成视觉验收。包级自检在程序目录生成一个不在 manifest 的日志文件，不影响 5518 个清单文件的哈希；自动审批拒绝清理该日志，文件保留。
+
+本段包级登记为单独的文档检查点，预定标签 `checkpoint/20261008-u7-annual-package-candidate`，起点源码提交 `cd2d8299609931186ab6ab75834232e1fc7e3d65`；程序仍由该源码构建，运行回退用 U6 `_2` 整目录。下一步先取得修正后原生画面的视觉核验许可，再处理剩余录屏差异。
+
+旧 U7 进程曾占用原开发部署目录的 `qgif.dll`，因此未覆盖该目录，也未关闭用户打开的 U7/U6 窗口。**此前已验并由用户确认文库 149 篇的 U6 包仍是** `C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2\START.cmd`，manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`、源码 `074b117969d80b6091c74a8ed62ac4d90838ba6f`。本次源码回退到 `checkpoint/20261008-u7-library-deploy-guard`，运行回退用 U6 整目录。下一步在获准的后续视觉轮次核对 U7 年薪修正后画面，再逐页处理录屏资料目标、专属控件和差异；PR 保持 Draft，不合并或客户分发。
 
 ## U7 业务部署文库防漏校验（源码候选，待逐页确认）
 
