@@ -36,6 +36,41 @@
 #include <functional>
 
 namespace {
+QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
+{
+    if(id=="annual-planning") return {
+        {QStringLiteral("工资发多少可以免个税?"),QStringLiteral("article-1-1")},
+        {QStringLiteral("工资个税如何计算?"),QStringLiteral("article-1-5")},
+        {QStringLiteral("年终奖个税如何计算?"),QStringLiteral("article-1-6")},
+        {QStringLiteral("专项附加扣除如何扣?"),QStringLiteral("article-1-14")},
+        {QStringLiteral("年中更新专项附加扣除如何处理"),QStringLiteral("article-1-40-1")},
+        {QStringLiteral("发工资的证据链有哪些?"),QStringLiteral("article-1-9")},
+        {QStringLiteral("工资发放的风险有哪些?"),QStringLiteral("article-1-13")},
+        {QStringLiteral("老板要给自己发工资吗?"),QStringLiteral("article-1-32")}
+    };
+    if(id=="people-planning") return {
+        {QStringLiteral("老板要给自己发工资吗?"),QStringLiteral("article-1-32")},
+        {QStringLiteral("老板可以给家人发工资吗?"),QStringLiteral("article-1-37")},
+        {QStringLiteral("发工资的证据链有哪些?"),QStringLiteral("article-1-9")},
+        {QStringLiteral("工资发放的风险有哪些?"),QStringLiteral("article-1-13")},
+        {QStringLiteral("工资个税如何计算?"),QStringLiteral("article-1-5")},
+        {QStringLiteral("年终奖个税如何计算?"),QStringLiteral("article-1-6")}
+    };
+    if(id=="income-forms") return {
+        {QStringLiteral("工资个税如何计算?"),QStringLiteral("article-1-5")},
+        {QStringLiteral("年终奖个税如何计算?"),QStringLiteral("article-1-6")},
+        {QStringLiteral("劳务报酬个税如何计算?"),QStringLiteral("article-1-15-1")},
+        {QStringLiteral("工资和劳务报酬哪个更省税?"),QStringLiteral("article-1-17")},
+        {QStringLiteral("核定个体户如何计算个税?"),QString()},
+        {QStringLiteral("查账个体户如何计算个税?"),QStringLiteral("article-2-9")}
+    };
+    if(id=="equity-structure") return {
+        {QStringLiteral("股权9条生命线"),QStringLiteral("article-5-1")},
+        {QStringLiteral("3类有问题的股权设计"),QStringLiteral("article-5-2")}
+    };
+    return {};
+}
+
 template <typename Dialog>
 Dialog* CreateCalculatorDialog(QWidget* parent, WorkAuthorization* authorization)
 {
@@ -98,8 +133,8 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     setObjectName("mainWindow");
     setWindowTitle(QStringLiteral("凯旋创智财税专家v3."));
     setWindowIcon(StartupAppearance::WindowIcon());
-    setMinimumSize(1120, 720);
-    resize(1360, 860);
+    setMinimumSize(1248, 828);
+    resize(1248, 828);
 
     QWidget* centralWidget = new QWidget(this);
     centralWidget->setObjectName("appRoot");
@@ -200,6 +235,14 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     m_accountButton->setCheckable(true);
     sidebarLayout->addWidget(m_accountButton);
     sidebarLayout->addStretch(1);
+    m_sidebarResources = new QWidget(sidebar);
+    m_sidebarResources->setObjectName("sidebarResources");
+    m_sidebarResources->setFixedHeight(310);
+    auto sidebarResourcesLayout = new QVBoxLayout(m_sidebarResources);
+    sidebarResourcesLayout->setContentsMargins(0,0,0,0);
+    sidebarResourcesLayout->setSpacing(0);
+    m_sidebarResources->hide();
+    sidebarLayout->addWidget(m_sidebarResources);
     sidebarLayout->addWidget(sidebarDivider);
     sidebarLayout->addSpacing(16);
     sidebarLayout->addWidget(usageHint);
@@ -296,6 +339,8 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
         SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
         m_smartTax=smartTax;
+        connect(smartTax,&SmartTaxWorkspace::ScenarioChanged,this,
+            [this](const QString& id){UpdateSidebarResources(id);});
         connect(m_headerSearch,&QLineEdit::textChanged,smartTax,&SmartTaxWorkspace::SetSearchQuery);
         smartTax->SetAuthorization(m_authorization);
         const QMap<QString, std::function<QDialog*()>> calculatorFactories = {
@@ -450,6 +495,7 @@ void MainWindow::ActivateModule(int row)
         m_headerSearch->setEnabled(moduleId=="smart-tax");
         m_courseButton->setChecked(false);
         m_accountButton->setChecked(false);
+        UpdateSidebarResources(m_sidebarScenarioId);
     }
 }
 
@@ -461,6 +507,7 @@ void MainWindow::ShowCoursesPage()
     m_headerSearch->setEnabled(false);
     m_courseButton->setChecked(true);
     m_accountButton->setChecked(false);
+    UpdateSidebarResources(m_sidebarScenarioId);
 }
 
 void MainWindow::ShowAccountPage()
@@ -472,6 +519,45 @@ void MainWindow::ShowAccountPage()
     m_headerSearch->setEnabled(false);
     m_courseButton->setChecked(false);
     m_accountButton->setChecked(true);
+    UpdateSidebarResources(m_sidebarScenarioId);
+}
+
+void MainWindow::UpdateSidebarResources(const QString& scenarioId)
+{
+    m_sidebarScenarioId=scenarioId;
+    QVBoxLayout* layout=qobject_cast<QVBoxLayout*>(m_sidebarResources->layout());
+    while(QLayoutItem* item=layout->takeAt(0)) {
+        delete item->widget();
+        delete item;
+    }
+    const bool smartTaxVisible=m_smartTax &&
+        m_workspaceStack->currentWidget()==m_workspacePages.value("smart-tax");
+    const QList<QPair<QString,QString>> articles=SidebarArticlesForScenario(scenarioId);
+    if(!smartTaxVisible || m_sidebar->width()<=100 || articles.isEmpty()) {
+        m_sidebarResources->hide();
+        return;
+    }
+    for(const auto& article:articles) {
+        QPushButton* link=new QPushButton(article.first,m_sidebarResources);
+        link->setObjectName("sidebarResourceLink");
+        link->setProperty("resourceId",article.second);
+        link->setFixedHeight(36);
+        link->setCursor(Qt::PointingHandCursor);
+        link->setFocusPolicy(Qt::StrongFocus);
+        link->setToolTip(article.first);
+        link->setStyleSheet(QStringLiteral("QPushButton#sidebarResourceLink{background:transparent;border:0;"
+            "color:#17569C;text-align:left;text-decoration:underline;font-size:%1px;padding:0 3px;}"
+            "QPushButton#sidebarResourceLink:disabled{color:#667B91;text-decoration:none;}"
+            "QPushButton#sidebarResourceLink:focus{border:1px solid #1768B3;}")
+            .arg(article.first.size()>=14?11:12));
+        link->setEnabled(m_smartTax->HasLibraryArticle(article.second));
+        if(!link->isEnabled())link->setToolTip(QStringLiteral("当前资料包缺少对应文章：")+article.first);
+        const QString id=article.second;
+        connect(link,&QPushButton::clicked,m_smartTax,[this,id](){m_smartTax->OpenLibraryArticle(id);});
+        layout->addWidget(link);
+    }
+    layout->addStretch(1);
+    m_sidebarResources->show();
 }
 
 void MainWindow::SetSidebarCollapsed(bool collapsed)
@@ -491,6 +577,7 @@ void MainWindow::SetSidebarCollapsed(bool collapsed)
     m_sidebarToggle->setIcon(style()->standardIcon(collapsed ? QStyle::SP_ArrowRight : QStyle::SP_ArrowLeft));
     m_sidebarToggle->setAccessibleName(collapsed ? QStringLiteral("展开导航") : QStringLiteral("收起导航"));
     m_sidebarToggle->setToolTip(m_sidebarToggle->accessibleName());
+    UpdateSidebarResources(m_sidebarScenarioId);
 }
 
 #ifdef CAISHUI_ACCOUNT_CLIENT

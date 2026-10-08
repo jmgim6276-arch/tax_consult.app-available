@@ -1,0 +1,10 @@
+U7 footer visual correction independent internal candidate staging, 2026-10-08
+Base: C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2
+Base manifest SHA256: FE72CDC20B404F439D0D412C1A989567A8F52937545BD2A0E4CB8E8220FC6233
+Output: C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_4
+Source commit: 583c924508e214ec09b5de9f163d6577f26e78f8
+Command: python scripts/stage-smart-tax-internal.py --base <U6> --application build/u7-footer-floatstore/release/caishui-ui-shell.exe --excel-worker <U6>/program/excel-parser.exe --source-commit <above> --output <U7_4> --raster-widgets
+Exit: 0; 5518 verified program files staged. START.cmd copied from U6.
+Manifest SHA256: A73533B33693E1DBF1C405326C9385A1E4BAF05A19C808B780E30A5566E6E9E4
+EXE SHA256: D7015D7C5CBC9E89825B9481EB736F486D607BF3D0833658494F4420AF499471
+Raw stage output: build/u7-footer-postfix-package-stage.txt (local ignored artifact)

@@ -15,6 +15,8 @@
 | 智能算税股权、注销 HTML | 2026-09-08 用户验收通过；原版正文与图表对照完成 | [两专题记录](smart-tax-equity-closure-20260908.md)；269 组正文、116 图配置，267 份有效输入报告离线浏览器通过；只交付 HTML |
 | 智能算税细节补全 HTML／CSV | 52 场景本地对照通过，新交付包待用户验收 | [当前覆盖与交付](smart-tax-restoration-20260908.md)；新增 2,733 组完整输出／表格基准；原窗口、全部辅助说明及现行政策适用性不属于已核准范围 |
 
+2026-10-09 U7 `_18` 现役内部包的报告编译参数边界已单独复核：[269 组独立原版源指纹、116 图表配置、267 份展开 HTML 及 Edge 离线浏览器结果](ui-redesign/U7_LAYOUT_EVIDENCE.md)在同一合成输入与参数下零差异。此为同源码 Qt 测试程序的严格对照；[完整包校验](ui-redesign/evidence/u7-report-seam-package-result.json)另证明 `_18` 资源、Windows Qt 启动及四份匿名财税 HTML/PPTX 实物生成，未从包内股权／注销报告入口重做同输入对照。财税 HTML/PPTX、其它智能算税输出及未覆盖输入不继承这项等价结论。
+
 文件分析交付格式为 HTML/PPTX，智能算税为 HTML／CSV；PDF 是文件分析支持的输入格式。金额单位修正的依据和 33 组回归见[输出与单位记录](report-output-20260907.md)。架构以 [codebase-overview.md](codebase-overview.md) 为准；接入顺序、原版保留原则与资源缺件以[恢复计划](original-report-restoration-plan.md)为准。
 
 2026-09-11 新增 APP 简报与按需单份导出、默认程序自动打开，使用同一缓存的原规则结果；属于流程接入，不增加会计规则或跨格式等价的证明。入口和验证见[流程记录](analysis-result-flow-20260911.md)。

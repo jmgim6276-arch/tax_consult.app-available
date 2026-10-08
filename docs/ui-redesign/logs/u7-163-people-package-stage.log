@@ -1,0 +1,10 @@
+﻿U7 people sync independent internal candidate staging, 2026-10-08
+Base: C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2
+Base manifest SHA256: FE72CDC20B404F439D0D412C1A989567A8F52937545BD2A0E4CB8E8220FC6233
+Output: C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_5
+Source commit: af31298acae49cb69f0b2022be5320ed28db17c1
+Command: python scripts/stage-smart-tax-internal.py --base <U6> --application build/u7-footer-floatstore/release/caishui-ui-shell.exe --excel-worker <U6>/program/excel-parser.exe --source-commit <above> --output <U7_5> --raster-widgets
+Exit: 0; 5518 verified program files staged. START.cmd copied from U6.
+Manifest SHA256: 08EDB86A3BC4D20A54B33090980CE2BAB41500BD7131D0BCC6585B88A681B63C
+EXE SHA256: FB40BA3486AC5C204757F4F6C5A8E321FCBC7EAFCDD4D9110A8F13A73AB934E2
+Raw stage output: build/u7-people-package-stage.txt (local ignored artifact)

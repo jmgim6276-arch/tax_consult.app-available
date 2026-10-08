@@ -1,0 +1,6 @@
+pre_fix_qt_scale_1_5: multi-source calculate=(467,421), clear=(830,423), fields=(top 197,height 204), resultTop=484; 2 passed, 1 failed on calculate Y tolerance.
+post_fix_qt_scale_1_0: multi-source calculate=(467,435), clear=(830,436), fields=(top 201,height 226), resultTop=484; 10 representative pages, 3 passed, 0 failed, 0 PNG.
+post_fix_qt_scale_1_5: multi-source calculate=(467,432), clear=(830,434), fields=(top 197,height 226), resultTop=484; 10 representative pages, 3 passed, 0 failed, 0 PNG.
+post_fix_all54_qt_scale_1_5: 54 scenario viewport lines, 55 synthetic HTML, 3 passed, 0 failed, 0 PNG.
+Business EXE SHA256: 52545f5e71df92f754b73bba05cb3bbb4631ad20652baf708a4e035d8b94a3fb.
+Scope: Qt scale overrides on this host; no new visual screenshots or real Windows 125/150 percent display-setting acceptance.

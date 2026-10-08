@@ -1,0 +1,19 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+QWARN  : SmartTaxTest::equitySparseSlots() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::equitySparseSlots() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::equitySparseSlots() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::equitySparseSlots() libpng warning: iCCP: known incorrect sRGB profile
+PASS   : SmartTaxTest::equitySparseSlots()
+PASS   : SmartTaxTest::sessionDraftsAcrossTemplates()
+QINFO  : SmartTaxTest::scenarioContracts() Exercised 54 scenario contracts, amount units and invalid inputs
+PASS   : SmartTaxTest::scenarioContracts()
+PASS   : SmartTaxTest::presentationContracts()
+QINFO  : SmartTaxTest::reportSourceOracle() Compared 269 independently generated equity/closure report templates and chart programs
+PASS   : SmartTaxTest::reportSourceOracle()
+QINFO  : SmartTaxTest::sourceOracle() Compared 3564 independently generated original-function cases
+PASS   : SmartTaxTest::sourceOracle()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 14006ms
+********* Finished testing of SmartTaxTest *********

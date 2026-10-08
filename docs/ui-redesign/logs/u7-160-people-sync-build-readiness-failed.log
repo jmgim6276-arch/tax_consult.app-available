@@ -1,0 +1,6 @@
+﻿U7 people sync generic build-readiness attempt, 2026-10-08
+Command: powershell -NoProfile -ExecutionPolicy Bypass -File tests/build-readiness.ps1
+Exit: 1
+Failures reported: generated caishui-version.h and account-endpoint.h not found by source-root direct-include scan; Qt/qmake and compiler absent from that subprocess PATH.
+Raw output: build/u7-footer-floatstore/u7-people-sync-build-readiness-failed.txt (local ignored artifact)
+Separate Qt test and business_engine builds used explicit tool paths and exited 0; this check is not reported as passing.

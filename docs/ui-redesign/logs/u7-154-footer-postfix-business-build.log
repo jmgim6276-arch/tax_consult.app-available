@@ -1,0 +1,8 @@
+U7 footer visual finding correction business build, 2026-10-08
+Command: mingw32-make -j2 in the existing Qt 5.9 / MinGW business_engine Release -ffloat-store build/u7-footer-floatstore
+Exit: 0
+Output: build/u7-footer-floatstore/release/caishui-ui-shell.exe
+Output bytes: 18725376
+EXE SHA256: D7015D7C5CBC9E89825B9481EB736F486D607BF3D0833658494F4420AF499471
+Raw compiler output: build/u7-footer-floatstore/u7-footer-postfix-business-build.txt (local ignored artifact)
+This is source compilation, not an independently verified full runtime package.

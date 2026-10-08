@@ -1,0 +1,12 @@
+dpi96 scenario_lines=54 html_count=55 png_count=0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() LIFECYCLE_DPI logical= 96 ratio= 1 fontHeight= 19 available= QRect(0,0 2560x1392)
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 25371ms
+scale125 scenario_lines=54 html_count=55 png_count=0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() LIFECYCLE_DPI logical= 96 ratio= 1.25 fontHeight= 16 available= QRect(0,0 2048x1114)
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 23024ms
+scale150 scenario_lines=54 html_count=55 png_count=0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() LIFECYCLE_DPI logical= 96 ratio= 1.5 fontHeight= 16 available= QRect(0,0 1707x928)
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 24821ms
+dpi144 scenario_lines=54 html_count=55 png_count=0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() LIFECYCLE_DPI logical= 96 ratio= 1 fontHeight= 19 available= QRect(0,0 2560x1392)
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 27335ms

@@ -7,6 +7,9 @@ import re
 import shutil
 
 
+LAUNCHER = b'@echo off\r\ncd /d "%~dp0program"\r\nstart "" "caishui-ui-shell.exe"\r\n'
+
+
 def digest(path):
     with path.open('rb') as source:
         return hashlib.file_digest(source, 'sha256').hexdigest()
@@ -66,6 +69,10 @@ def stage(args):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
         files.append({'path': name, 'bytes': target.stat().st_size, 'sha256': digest(target)})
+    launcher = output / 'START.cmd'
+    launcher.write_bytes(LAUNCHER)
+    files.append({'path': 'START.cmd', 'bytes': launcher.stat().st_size,
+                  'sha256': digest(launcher)})
     result = {'schemaVersion': 1, 'scope': 'internal validation only',
               'sourceCommit': args.source_commit, 'baseSourceCommit': manifest['sourceCommit'],
               'baseManifestSha256': digest(base / 'manifest.json'),

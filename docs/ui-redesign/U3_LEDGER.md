@@ -1,5 +1,7 @@
 # U3 场景迁移台账
 
+> 本页保留 U3 当时的 54 场景计算台账。U7 当前的零滚动、页签及录屏输入/结果修正以 [U7 最新证据](U7_LAYOUT_EVIDENCE.md) 和 [当前版本入口](../current-version.md) 为准；下文“仍需滚动”等为 U3 历史判断。
+
 关联 [Issue #44](https://github.com/jmgim6276-arch/caishui-suiyue/issues/44)。来源为 U0 实际 Qt 枚举的 54 个 `scenarioId`，不是执行包声称的 52。状态“结果通过”只表示本轮原引擎有效样本、Qt 表单计算和保存流程通过；不表示逐页视觉已符合原始录屏。`invoice-uplift` 与 `annual-planning` 的 U2 样板单独记为“UI通过”。
 
 统一证据：`logs/u3-full-with-resources-test.log` 的 `scenarioContracts`、`uiLifecycleAndCapture`（26 Pass、0 Fail、0 Skip；54 场景均走真实计算），以及 `screenshots/u3-*-1120.png` 和 `build/smart-tax-test/capture/adaptive-<scenarioId>-1120.png` 原生 Qt 截图。此桌面会话的剪贴板不可用，复制断言显式跳过，日志保留 `QWARN`；此前 U2 有通过记录。测试输出目录不属于完整业务交付包。源字段和选项真值见 `SCENARIOS.json`。

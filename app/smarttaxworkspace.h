@@ -1,5 +1,6 @@
 #ifndef SMARTTAXWORKSPACE_H
 #define SMARTTAXWORKSPACE_H
+#include <QToolButton>
 
 #include "smarttaxengine.h"
 #include "librarycatalog.h"
@@ -24,8 +25,10 @@ class QGridLayout;
 class QHBoxLayout;
 class QFrame;
 class QResizeEvent;
+class QScrollArea;
 class ScenarioHelpDialog;
 class ContractTemplateDialog;
+class QDialog;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -37,6 +40,8 @@ public:
     bool SaveResult(const QString& path, QString* error = 0) const;
     bool StartRecordImport(const QString& path);
     bool OpenScenario(const QString& id);
+    bool HasLibraryArticle(const QString& id) const;
+    void OpenLibraryArticle(const QString& id);
     void SetSearchQuery(const QString& query);
     void ShowHome();
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
@@ -44,6 +49,7 @@ public:
 signals:
     void CalculatorDialogRequested(const QString& id);
     void BrowseMaterialsRequested(const QString& category);
+    void ScenarioChanged(const QString& id);
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
@@ -60,6 +66,7 @@ private slots:
     void OpenReport();
     void AddShareholder();
     void UpdateShareholderRoles();
+    void RefreshEquityBoard();
     void UpdateConditionalFields();
     void AddRecord();
     void ShowCategories();
@@ -68,7 +75,7 @@ private slots:
 
 private:
     SmartTaxScenario CurrentScenario() const;
-    QString RenderResult(const SmartTaxResult& result) const;
+    QString RenderResult(const SmartTaxResult& result,const SmartTaxScenario* reportScenario=nullptr) const;
     void ShowError(const QString& message, const QString& field = QString());
     void OpenCategory(int index);
     void ScrollToTop();
@@ -84,6 +91,9 @@ private:
     QVariantMap DefaultSampleDraft(const SmartTaxScenario& scenario) const;
     void RestoreDraft(const QString& id, bool invoiceTypeOnly);
     void RestoreTableDraft(const QString& id);
+    void RefreshRecordPage();
+    void SyncPeopleDeductions();
+    int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void ClearFieldErrors();
 
@@ -92,6 +102,7 @@ private:
     QFrame* m_annualFrameInner = nullptr;
     QLineEdit* m_search;
     QLabel *m_catalogStatus, *m_categoryTitle;
+    QLabel* m_recordingCategory = nullptr;
     QGridLayout* m_grid;
     QList<QPushButton*> m_categoryButtons;
     QList<QLabel*> m_groupTitles;
@@ -109,6 +120,7 @@ private:
 
     QList<SmartTaxScenario> m_scenarios;
     QTabBar* m_scenario;
+    QToolButton* m_moreScenarios = nullptr;
     QComboBox* m_unit;
     QLabel *m_description, *m_basis, *m_status, *m_breadcrumb = nullptr;
     QLabel* m_unitLabel = nullptr;
@@ -117,7 +129,13 @@ private:
     QWidget* m_bodyLead = nullptr;
     QWidget* m_bodyTrail = nullptr;
     QVBoxLayout* m_form;
+    QWidget* m_actionRowHost = nullptr;
     QSplitter* m_body;
+    QWidget* m_resultSpacer = nullptr;
+    QWidget* m_annualLinks = nullptr;
+    QList<QPushButton*> m_footerLinks;
+    QHBoxLayout* m_resultHeaderLayout = nullptr;
+    QHBoxLayout* m_resultActionsLayout = nullptr;
     QLabel *m_inputTitle, *m_resultTitle;
     QMap<QString,QWidget*> m_fieldCells;
     QMap<QString,QLabel*> m_fieldLabels;
@@ -127,23 +145,46 @@ private:
     QMap<QString,QVariantMap> m_drafts;
     QMap<QString,QVariantMap> m_initialDrafts;
     QString m_formScenarioId;
+    QString m_activeScenarioId;
     bool m_skipDraftSnapshot = false;
     QTextBrowser* m_result;
+    QWidget* m_resultCards = nullptr;
+    QTextBrowser* m_dualResult = nullptr;
+    QPushButton* m_dualCalculate = nullptr;
+    QPushButton* m_dualReport = nullptr;
+    QString m_dualResultHtml;
+    QWidget* m_intermediaryPaymentHost = nullptr;
+    QDialog* m_extraFields = nullptr;
+    QPushButton* m_extraFieldsButton = nullptr;
+    QList<QTextBrowser*> m_resultCardBrowsers;
     QPushButton *m_calculate, *m_export, *m_copy, *m_openReport;
     QPushButton* m_clearResult = nullptr;
     QWidget* m_actionLead = nullptr;
     QWidget* m_actionGap = nullptr;
     QTableWidget* m_shareholders;
+    QList<QPushButton*> m_equitySlots;
+    QComboBox* m_equityType = nullptr;
+    QLineEdit* m_equityShare = nullptr;
+    QComboBox* m_equityRole = nullptr;
     QWidget* m_ownershipPreview = nullptr;
     QTableWidget* m_records;
+    QCheckBox* m_peopleSync = nullptr;
+    bool m_peopleSyncSuspended = false;
+    int m_recordPage = 0;
+    QPushButton* m_recordPrevious = nullptr;
+    QPushButton* m_recordNext = nullptr;
+    QLabel* m_recordPageLabel = nullptr;
     QLabel* m_shareTotal;
     QCheckBox* m_ownershipConfirmed = nullptr;
     QTemporaryDir* m_previewDirectory;
     QWidget* m_inputForm;
+    QScrollArea* m_formScroll = nullptr;
     SmartTaxCalculationThread* m_worker;
     SmartTaxRecordImportThread* m_importWorker = nullptr;
     QPushButton* m_recordImport = nullptr;
     QPushButton* m_sourceHelp = nullptr;
+    QPushButton* m_materialMenuButton = nullptr;
+    QWidget* m_supportRow = nullptr;
     QWidget* m_sourceInfoRow = nullptr;
     QMap<QString,QPushButton*> m_sourceInfoButtons;
     quint64 m_revision, m_runningRevision;

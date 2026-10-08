@@ -71,11 +71,14 @@ private:
     AnalysisWorkspace* FindWorkspace(const QString& moduleId) const;
     void ShowAccountPage();
     void SetSidebarCollapsed(bool collapsed);
+    void UpdateSidebarResources(const QString& scenarioId);
 
 private:
     QListWidget* m_moduleList;
     QStackedWidget* m_workspaceStack;
     QFrame* m_sidebar = nullptr;
+    QWidget* m_sidebarResources = nullptr;
+    QString m_sidebarScenarioId;
     QLabel* m_headerTitle = nullptr;
     QLineEdit* m_headerSearch = nullptr;
     SmartTaxWorkspace* m_smartTax = nullptr;

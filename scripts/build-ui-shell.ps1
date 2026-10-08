@@ -34,6 +34,9 @@ if ($LibraryPath) {
         throw 'LibraryPath must point to an imported library directory containing index.json.'
     }
 }
+if ($EnableBusinessEngine -and $Deploy -and -not $resolvedLibraryPath) {
+    throw 'Business deployment requires -LibraryPath <imported library directory> or SYY_LIBRARY_PATH; refusing to create a runnable package with an empty library.'
+}
 
 function Copy-LibraryAssets([string]$destinationRoot) {
     if (-not $resolvedLibraryPath) { return }

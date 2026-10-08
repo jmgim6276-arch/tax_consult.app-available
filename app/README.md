@@ -10,11 +10,25 @@
 
 智能算税包含一层股权设计、注销清账及余额导入、工资批量／多人／逐月、采购／减资表格及已接入场景的原版说明。场景数量和迁移验收统一见[9 月 22 日记录](../docs/smart-tax-internal-validation-20260922.md)。两个构建通过 `smarttaxreports.pri` 引用离线 HTML 和共用 Excel 读取模块；运行计算不需要原 ZIP、Python 或 LibXL，导入 XLS/XLSX 需要 `excel-parser.exe`。业务版构建自动部署 worker，UI 壳构建需另行放置 worker 及许可材料或设置 `SYY_EXCEL_PARSER_PATH`，见[构建说明](../docs/build-windows.md#构建-ui-壳)。
 
+完整业务版全局保留 `-ffloat-store`；`smarttaxreports.pri` 仅对原版注销报告源码采用单文件 `-fno-float-store`，使 269 组股权／注销 HTML 与独立原版输入基准一致。[Qt、Edge 及业务构建证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)记录适用范围；该编译边界不改变计算公式。
+
 ## 模块与线程边界
 
 “股权分红转让算税”卡片打开独立 `QGQDlg`，复用 CalculatorDialogSession、CalculatorController 与 StepPlainText。本次转让价格减对应实缴成本传入原溢价所得模型；比例、双方与关联关系仅作复核记录，见[迁移记录](../docs/equity-income-dialog-20260923.md)。
 
-智能算税首页沿用原始录屏的四列白色卡片和 24 类真实业务入口，顶栏可搜索场景；B「稳重品牌蓝」用于主框架、首页和全部通用场景的 Qt 显示层。两处 U2 样板保留录屏单列输入与下方结果框；未测算、清空、失效和错误时显示白底提示，成功后才显示深蓝计算过程。其余场景采用紧凑行式字段、下方完整结果及同样的空状态，切换场景后会话内恢复字段、单位、记录表和股东表；导出继续保存引擎原文。54 场景的自动计算和视觉待验范围见[U3 台账](../docs/ui-redesign/U3_LEDGER.md)，完整包身份见[版本入口](../docs/current-version.md)。
+智能算税首页沿用原始录屏的四列白色卡片和 24 类真实业务入口，顶栏可搜索场景；B「稳重品牌蓝」用于主框架、首页和全部通用场景的 Qt 显示层。两处 U2 样板保留录屏单列输入与下方结果框；未测算、清空、失效和错误时显示白底提示，成功后才显示深蓝计算过程。切换场景后会话内恢复字段、单位、记录表和股东表；导出继续保存引擎原文。54 场景的计算台账见[U3 台账](../docs/ui-redesign/U3_LEDGER.md)，完整包身份见[版本入口](../docs/current-version.md)。
+
+U7 源码候选把桌面窗口最小尺寸定为 1248×828；54 场景的整页、表单、可见表格和结果区均不出现横向或纵向滚动。记录表采用分页，结果区在同一页显示精简的真实计算值和说明；完整 HTML 报告由默认浏览器另开。居间费六框、收入形式四象限、年薪及多地收入等页按录屏的输入与结果位置调整，额外但仍参与原引擎计算的参数可从补充条件窗填写。股权设计显示 10 席位并用原股东表保存计算值。计算成功的深蓝预览逐步显现，滚轮、按键或点击可立即显示全部；设置 `SYY_REDUCE_MOTION=1` 直接显示。仅 Qt 预览换色和排版，保存的 HTML 不改。当前录屏仍有专属字段和表格差异，见 [U7 证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)；当前内部包身份以[版本入口](../docs/current-version.md)为准。
+
+“多地领收入”现将白框输入、测算/清空和蓝框结果连续显示于同一面板；工资下限字段条件展开时结果框收紧以保持首屏无滚动。完整报告仍打开单独 HTML，按钮、结果数值均沿用原请求和引擎。与原视频的纵向位置及文章链接差异见 [U7 证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)。
+
+“多人领收入”的表格可见五个人员位置与底部汇总：选中同步时，上方单人扣除自动进入不可直接编辑的第一行，空白位置双击可再加入人员；取消同步移除第一行，清空人员保留已同步的第一行。原引擎仍要求至少两人才能测算，计算与保存只使用实际人员；蓝色结果列和汇总取自原引擎表格，且随结果动效显示。右下角“发工资的8个证据链”使用包内 `article-1-9`，提示语已按录屏修正；该处位置通过非截图 Qt 几何测试，包含修正的独立完整包已验，修正后视觉仍待验，详见 [U7 证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)。
+
+“个人卖房算税”的测算/清空按钮和结果框按录屏坐标摆放，字段与补充条件仍可编辑，原引擎的实算文字在蓝框渐显；完整报告另开。其他场景的逐页差异继续见 [U7 证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)。
+
+“税负率控制”现在同屏展示由进项倒算销售额和由销售额倒算进项：白框是原有真实输入，两个蓝框分别显示原引擎输出；各组独立测算、清空和打开完整报告，参数变更时两组旧结果一起失效。录屏中的可选进项不含税金额在现有引擎合同中无对应字段，未伪造输入或改算式；坐标与资源差异见 [U7 证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)。
+
+“合伙创业股权评估”按录屏显示四张原版股东身份图、十个白底浅灰边输入席位及连接线，支持拖放身份、双击设置比例、双击中央卡片切换企业形式、右键或拖出方框移除、右键调整合伙人角色；“开始评估”调用原股权引擎，蓝线结果渐显，完整 HTML 报告另开。“重置”清空席位。当前只能从左到右连续添加，底部说明文章目标仍待核实，见 [U7 证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)。
 
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
 
@@ -59,14 +73,15 @@ U6 的 `-ffloat-store` 完整依赖内部候选入口、manifest、四报告自�
 
 ```powershell
 ./scripts/build-ui-shell.ps1 -Configuration release -Clean -Deploy `
-    -EnableBusinessEngine
+    -EnableBusinessEngine `
+    -LibraryPath <已导入资料目录>
 ```
 
 业务构建会使用 `excel-parser/target/release/excel-parser.exe`；若它不存在，则调用 `PATH` 中的 Rust 1.88+ Cargo 构建。PDF 入口需要 `pdf-parser.exe` 和同目录的 `pdfium.dll`，可通过 `-PdfParserPath`、`-PdfiumDllPath` 指定已验证文件。若 Qt 工具链不在 `PATH`，同时传入 `-QtRoot` 和 `-MingwRoot`。输出分别位于 `build/ui-shell/deploy/release/` 和 `build/business-engine/deploy/release/`。`-ApplicationVersion <四段版本号>` 同时生成 qmake 文件版本和界面版本。
 
 业务版不需要 LibXL 授权；默认报告模式不需要 Python。原版 PPT 需要 Python 环境及模板：普通业务构建不会自动打包，专用安装流程已提供并配置。业务参数直接在每轮分析的界面中选择，不从进程环境变量读取。
 
-两个构建均支持 `-LibraryPath <已导入资料目录>`，将独立的 `library` 数据复制到 EXE 与部署目录旁。原版私有文档不进入 Git；克隆源码后没有资料时，界面会明确提示资料包缺失。迁移脚本与资料回归命令见[迁移记录](../docs/original-library-migration-20260909.md)。
+两个构建均支持 `-LibraryPath <已导入资料目录>`，将独立的 `library` 数据复制到 EXE 与部署目录旁。业务版执行 `-Deploy` 时必须提供该参数或 `SYY_LIBRARY_PATH`，脚本会在构建前拒绝缺资料的运行目录；只编译源码及普通 UI 壳仍可在没有资料的环境进行。原版私有文档不进入 Git；克隆源码后没有资料时，界面会明确提示资料包缺失。迁移脚本与资料回归命令见[迁移记录](../docs/original-library-migration-20260909.md)。
 
 `--demo-ready-state` 仅用于 UI 视觉检查，不会调用真实业务逻辑。
 

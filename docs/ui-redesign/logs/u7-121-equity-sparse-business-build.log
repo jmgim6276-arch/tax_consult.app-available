@@ -1,0 +1,315 @@
+powershell : Project MESSAGE: This project is using private headers and will therefore be tied to this specific Qt module 
+build version.
+At line:2 char:70
++ ... 2\program'; powershell -NoProfile -ExecutionPolicy Bypass -File .\scr ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Project MESSAGE... build version.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Project MESSAGE: Running this project against other versions of the Qt modules may crash at any arbitrary point.
+Project MESSAGE: This is not a bug, but a result of using Qt internals. You have been warned!
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine'
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\mainwindow.o ..\..\app\mainwindow.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxengine.o ..\..\app\smarttaxengine.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxworkspace.o ..\..\app\smarttaxworkspace.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\monthlypayrolladapter.o ..\..\app\monthlypayrolladapter.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxtabulario.o ..\..\app\smarttaxtabulario.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxrestoration.o ..\..\app\smarttaxrestoration.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxreports.o ..\..\app\smarttaxreports.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\qgzchdlg.o ..\..\app\dialogs\qgzchdlg.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\annualplanningcontroller.o ..\..\app\dialogs\annualplanningcontroller.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\calculatorcontroller.o ..\..\app\dialogs\calculatorcontroller.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\calculatordialogsession.o ..\..\app\dialogs\calculatordialogsession.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\qlwbcdlg.o ..\..\app\dialogs\qlwbcdlg.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\qgthdlg.o ..\..\app\dialogs\qgthdlg.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\qkpjsdlg.o ..\..\app\dialogs\qkpjsdlg.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\qgqdlg.o ..\..\app\dialogs\qgqdlg.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\scenariohelpdialog.o ..\..\app\dialogs\scenariohelpdialog.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\closurebalanceimportdialog.o ..\..\app\dialogs\closurebalanceimportdialog.cpp
+C:\Users\10255\Qt\5.9\mingw53_32\bin\moc.exe -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN --include release/moc_predefs.h -IC:/Users/10255/Qt/5.9/mingw53_32/mkspecs/win32-g++ -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/legacy-ppt -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/dialogs -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/Qt/5.9/mingw53_32/include -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtPrintSupport -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtWidgets -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtANGLE -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0/QtCore -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtXml -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore -I. -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include-fixed -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++ -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/i686-w64-mingw32 -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/backward ..\..\app\smarttaxworkspace.h -o release\moc_smarttaxworkspace.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_smarttaxworkspace.o release\moc_smarttaxworkspace.cpp
+C:\Users\10255\Qt\5.9\mingw53_32\bin\moc.exe -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN --include release/moc_predefs.h -IC:/Users/10255/Qt/5.9/mingw53_32/mkspecs/win32-g++ -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/legacy-ppt -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/dialogs -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/Qt/5.9/mingw53_32/include -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtPrintSupport -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtWidgets -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtANGLE -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0/QtCore -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtXml -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore -I. -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include-fixed -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++ -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/i686-w64-mingw32 -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/backward ..\..\app\dialogs\qgzchdlg.h -o release\moc_qgzchdlg.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_qgzchdlg.o release\moc_qgzchdlg.cpp
+C:\Users\10255\Qt\5.9\mingw53_32\bin\moc.exe -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN --include release/moc_predefs.h -IC:/Users/10255/Qt/5.9/mingw53_32/mkspecs/win32-g++ -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/legacy-ppt -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/dialogs -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/Qt/5.9/mingw53_32/include -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtPrintSupport -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtWidgets -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtANGLE -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0/QtCore -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtXml -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore -I. -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include-fixed -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++ -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/i686-w64-mingw32 -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/backward ..\..\app\dialogs\annualplanningcontroller.h -o release\moc_annualplanningcontroller.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_annualplanningcontroller.o release\moc_annualplanningcontroller.cpp
+C:\Users\10255\Qt\5.9\mingw53_32\bin\moc.exe -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN --include release/moc_predefs.h -IC:/Users/10255/Qt/5.9/mingw53_32/mkspecs/win32-g++ -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/legacy-ppt -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/dialogs -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/Qt/5.9/mingw53_32/include -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtPrintSupport -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtWidgets -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtANGLE -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0/QtCore -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtXml -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore -I. -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include-fixed -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++ -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/i686-w64-mingw32 -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/backward ..\..\app\dialogs\calculatorcontroller.h -o release\moc_calculatorcontroller.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_calculatorcontroller.o release\moc_calculatorcontroller.cpp
+C:\Users\10255\Qt\5.9\mingw53_32\bin\moc.exe -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN --include release/moc_predefs.h -IC:/Users/10255/Qt/5.9/mingw53_32/mkspecs/win32-g++ -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/legacy-ppt -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/dialogs -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/Qt/5.9/mingw53_32/include -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtPrintSupport -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtWidgets -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtANGLE -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0/QtCore -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtXml -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore -I. -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include-fixed -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++ -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/i686-w64-mingw32 -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/backward ..\..\app\dialogs\calculatordialogsession.h -o release\moc_calculatordialogsession.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_calculatordialogsession.o release\moc_calculatordialogsession.cpp
+C:\Users\10255\Qt\5.9\mingw53_32\bin\moc.exe -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN --include release/moc_predefs.h -IC:/Users/10255/Qt/5.9/mingw53_32/mkspecs/win32-g++ -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/legacy-ppt -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app/dialogs -IC:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/app -IC:/Users/10255/Qt/5.9/mingw53_32/include -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtPrintSupport -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtWidgets -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui/5.9.0/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtGui -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtANGLE -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0 -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore/5.9.0/QtCore -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtXml -IC:/Users/10255/Qt/5.9/mingw53_32/include/QtCore -I. -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include -IC:/Users/10255/Qt/Tools/mingw530_32/lib/gcc/i686-w64-mingw32/5.3.0/include-fixed -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++ -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/i686-w64-mingw32 -IC:/Users/10255/Qt/Tools/mingw530_32/i686-w64-mingw32/include/c++/backward ..\..\app\dialogs\scenariohelpdialog.h -o release\moc_scenariohelpdialog.cpp
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_scenariohelpdialog.o release\moc_scenariohelpdialog.cpp
+g++ -Wl,-s -Wl,-subsystem,windows -mthreads -o release\caishui-ui-shell.exe object_script.caishui-ui-shell.Release  -lmingw32 -LC:\Users\10255\Qt\5.9\mingw53_32\lib C:\Users\10255\Qt\5.9\mingw53_32\lib\libqtmain.a -LC:\utils\my_sql\my_sql\lib -LC:\utils\postgresql\pgsql\lib -lshell32 C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5PrintSupport.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Widgets.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Gui.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Xml.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Core.a release\caishui-ui-shell_resource_res.o 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine'
+PASS: UI shell built at C:\Users\10255\.paseo\worktrees\1j4cssp1\melodic-tiger\build\business-engine\release\caishui-ui-shell.exe
+mingw32-make: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine'
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine'
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\melodic-tiger -I..\..\app\legacy-ppt -I..\..\..\melodic-tiger -I..\..\..\melodic-tiger -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxreports.o ..\..\app\smarttaxreports.cpp
+g++ -Wl,-s -Wl,-subsystem,windows -mthreads -o release\caishui-ui-shell.exe object_script.caishui-ui-shell.Release  -lmingw32 -LC:\Users\10255\Qt\5.9\mingw53_32\lib C:\Users\10255\Qt\5.9\mingw53_32\lib\libqtmain.a -LC:\utils\my_sql\my_sql\lib -LC:\utils\postgresql\pgsql\lib -lshell32 C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5PrintSupport.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Widgets.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Gui.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Xml.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Core.a release\caishui-ui-shell_resource_res.o 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine'
+mingw32-make: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/business-engine'
