@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_6` 右下角入口完整内部包
+
+`_6` 包采用源码 `0aeb36639dd8a636309668639014e33a4bd9934b`，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_6\START.cmd`。manifest SHA256 `ff5bd5d73151d8397dc594a4280c01c1f43361bf2fa1de69c0e39151ced11dcf`、EXE SHA256 `a54ddc5ea7e32c9ecbbae6d8772b33fbfbe22585621480eb7c39c5b40eaefe08`。[业务编译](logs/u7-167-people-footer-business-build.log)、[打包](logs/u7-168-people-footer-package-stage.log)、[包级验证](logs/u7-169-people-footer-package-verify.log)退出 0，5518 文件哈希、原生 Qt 启动、匿名财报四实物、149 篇文章及 1506 份合同通过。[机器结果](evidence/u7-people-footer-package-result.json)。包内右下角入口已按录屏文字和已有文库资源接通；**没有 `_6` 修正后的自动截图**。下一节两图属于 `_5`，仅证明修正前的同步状态和差异。
+
 ## 2026-10-08 `_5` 获准多人同步截图与后续右下角修正
 
 用户允许一轮 `_5` 多人页原生 Qt 自动截图。固定 `_5` 应用源码 `af31298acae49cb69f0b2022be5320ed28db17c1` 的测试程序一次批量执行 `uiLifecycleAndCapture recordingViewportAndResultReveal peopleSyncSourceBehavior`，[原生日志](logs/u7-165-people-approved-visual.log) 5 Pass、0 Fail、0 Skip、约 42 秒；含 54 场景原引擎实算及可见滚动断言。1248×828 / 96 DPI 下，[一人同步未测算](screenshots/u7-165-people-sync-planning-1248.png)和[加入第二人后的实算](screenshots/u7-165-people-sync-result-1248.png)已直接贴在聊天中。两张均为与 `_5` 包**相同应用源码**的 Qt 测试程序截图，非包内 EXE 截图；截图只能记录结果终态，动效由现有 Qt 测试单独覆盖。
