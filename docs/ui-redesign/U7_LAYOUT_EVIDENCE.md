@@ -2,6 +2,10 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 四形式与居间费 Qt 缩放定向断言
+
+在上一检查点已构建的原生 Windows Qt 测试 EXE 上，`QT_SCALE_FACTOR=1.25` [日志](logs/u7-233-qt-scale-125-targeted.log)与 `1.5` [日志](logs/u7-234-qt-scale-150-targeted.log)均执行 `recordingComparisonGeometry recordingIncomeFormsSocialOption recordingIntermediaryOriginalDefaults`，各 5 Pass、0 Fail、0 PNG。测试检查四形式/居间费原帧字段文字及单位宽度、`20000.00` 输入完整宽度、两页空态结果卡坐标、所有六/四卡实算、默认值和选项变更、外层及表单零滚动；不设 `SYY_CAPTURE`。这不是自动视觉截图，无法由断言推出真实 Windows 显示缩放、字体观感或与录屏逐页一致。`_16` 业务 EXE 和包未变。
+
 ## 2026-10-09 无截图 Qt 缩放探针
 
 `uiLifecycleAndCapture` 现输出屏幕逻辑 DPI、设备像素比例、字体高度和可用几何；[Qt 构建](logs/u7-227-qt-scale-probe-build.log)退出 0。100% / Qt 缩放因子 1.25 / 1.5 的[三份日志](logs/u7-231-qt-scale-no-capture-inventory.log)各为 54 场景、55 个合成 HTML、0 PNG、3 Pass、0 Fail；实际 `devicePixelRatio` 为 1 / 1.25 / 1.5，`logicalDotsPerInch` 均为 96。另设 `QT_FONT_DPI=144` 后测试通过，但探针仍为 96 / 1 / 字体高 19，与 100% 相同，不能把该运行算作有效 150% 字体测试。Qt 覆盖参数没有替换 Windows 系统显示缩放；这些测试只证实计算、结果保存和可见滚动条断言，不能证明文字无裁切、逐页原帧相同或真实高 DPI 已验收。运行包仍为 `_16`。

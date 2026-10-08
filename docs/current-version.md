@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_16` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## U7 两个对照页在 Qt 缩放因子下的定向回归
+
+2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `71089e67321d77e994491bb564020615285bfc39` / `checkpoint/20261009-u7-qt-scale-probe` 继续，本次文档检查点预定为 `checkpoint/20261009-u7-qt-scale-targeted`。使用该检查点已构建的 Windows Qt 测试 EXE，在 `QT_SCALE_FACTOR=1.25` 和 `1.5` 下分别执行 `recordingComparisonGeometry`、`recordingIncomeFormsSocialOption`、`recordingIntermediaryOriginalDefaults`，不设 `SYY_CAPTURE`。[1.25 日志](ui-redesign/logs/u7-233-qt-scale-125-targeted.log)和[1.5 日志](ui-redesign/logs/u7-234-qt-scale-150-targeted.log)各为 5 Pass、0 Fail，目录均 0 PNG；断言覆盖四形式/居间费的字段原文和单位、默认值、选项、关键输入文字宽度、蓝框几何、实算与零滚动。这比上一检查点的 54 场景结构回归更具体，但依然是 Qt 覆盖参数和非截图断言，不能证明真实 Windows 显示缩放或录屏视觉完全一致。
+
+业务运行包仍为 `_16\START.cmd`，manifest SHA256 `661c39fa398f60b85c129b8bbfaec974c7e4a9c2e1b93b3fcb57f77b3e3323ee`；打包源码 `8e1cff29d84b94068ad748e3a7d5a17fc39555db`、业务 EXE 源码 `cd560a639887e71b0e8eaec4646420ef3fe123d3`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW `business_engine` Release、`-ffloat-store`、raster QWidget。运行状态 `unchanged:8e1cff29d84b94068ad748e3a7d5a17fc39555db`；源码回退 `checkpoint/20261009-u7-qt-scale-probe`，运行回退 U6 `_2` 整目录。下一步仍是获准后直接贴当前四形式/居间费原生 Qt 画面，并在真实 Windows 高 DPI 环境核对；PR 保持 Draft。
+
 ## U7 Qt 缩放因子无截图回归与真实 DPI 边界
 
 2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `bbca968cb885d7acc6737fed360a2190571404f7` / `checkpoint/20261009-u7-current-54-no-capture` 继续，本检查点预定为 `checkpoint/20261009-u7-qt-scale-probe`。只在既有 54 场景无截图 Qt 测试中记录屏幕逻辑 DPI、像素比例、窗口字体高度与可用屏幕；[构建](ui-redesign/logs/u7-227-qt-scale-probe-build.log)退出 0。[100%](ui-redesign/logs/u7-228-qt-scale-100-no-capture.log)、[Qt 缩放因子 1.25](ui-redesign/logs/u7-229-qt-scale-125-no-capture.log)和[1.5](ui-redesign/logs/u7-230-qt-scale-150-no-capture.log)各自 3 Pass、0 Fail；[清点](ui-redesign/logs/u7-231-qt-scale-no-capture-inventory.log)显示每轮 54 个场景、55 个合成 HTML、0 张 PNG。1.25/1.5 的像素比例确实改变，而逻辑 DPI 仍为 96。另以 `QT_FONT_DPI=144` [运行](ui-redesign/logs/u7-232-qt-font-dpi-144-no-capture.log)同样通过，但探针显示逻辑 DPI、像素比例和字体高度与 100% 相同，**该环境变量在此进程未形成有效字体 DPI 测试**。这些结果只证明当前源码在所述 Qt 覆盖参数下的实算及被测可见区域零滚动；仍须在真实 Windows 125%/150% 显示设置下核对文字裁切和原帧布局，也须等待额外自动视觉核验许可。
