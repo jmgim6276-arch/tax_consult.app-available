@@ -1117,18 +1117,9 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
                 emit BrowseMaterialsRequested(QStringLiteral("【合同协议】劳务劳动合同"));
             });
         } else if(!item.second.isEmpty()) {
-            const LibraryEntry* entry=m_materialCatalog.Find(item.second);
-            available=entry && m_materialCatalog.IsAvailable(*entry);
+            available=HasLibraryArticle(item.second);
             const QString id=item.second;
-            connect(link,&QPushButton::clicked,this,[this,id](){
-                if(m_authorization && !m_authorization->Allows("tax-library")) {
-                    ShowError(QStringLiteral("财税文库权限未开通或已失效，请在“账号与设备”中查看。"));return;
-                }
-                const LibraryEntry* article=m_materialCatalog.Find(id);
-                const QString path=article?m_materialCatalog.FilePath(article->path):QString();
-                if(path.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
-                    ShowError(QStringLiteral("文章未能打开，请检查资料包和本机 PDF 阅读器。"));
-            });
+            connect(link,&QPushButton::clicked,this,[this,id](){OpenLibraryArticle(id);});
         }
         link->setEnabled(available);
         link->setToolTip(available?QStringLiteral("打开原版资料"):
@@ -1288,7 +1279,26 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
     else findChild<QPushButton*>("smartTaxBack")->setFocus(Qt::OtherFocusReason);
     ScrollToTop();
+    emit ScenarioChanged(id);
     return true;
+}
+
+bool SmartTaxWorkspace::HasLibraryArticle(const QString& id) const
+{
+    const LibraryEntry* article=m_materialCatalog.Find(id);
+    return article && m_materialCatalog.IsAvailable(*article);
+}
+
+void SmartTaxWorkspace::OpenLibraryArticle(const QString& id)
+{
+    if(m_authorization && !m_authorization->Allows("tax-library")) {
+        ShowError(QStringLiteral("财税文库权限未开通或已失效，请在“账号与设备”中查看。"));
+        return;
+    }
+    const LibraryEntry* article=m_materialCatalog.Find(id);
+    const QString path=article?m_materialCatalog.FilePath(article->path):QString();
+    if(path.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+        ShowError(QStringLiteral("文章未能打开，请检查资料包和本机 PDF 阅读器。"));
 }
 
 void SmartTaxWorkspace::SetSearchQuery(const QString& query)
@@ -1328,6 +1338,7 @@ void SmartTaxWorkspace::OpenCategory(int index)
 void SmartTaxWorkspace::ShowCategories()
 {
     m_detail->hide(); m_home->show(); FilterCategories();
+    emit ScenarioChanged(QString());
     QWidget* target=m_categoryIndex>=0 && !m_categoryButtons[m_categoryIndex]->isHidden()
         ? static_cast<QWidget*>(m_categoryButtons[m_categoryIndex]) : static_cast<QWidget*>(m_search);
     target->setFocus(Qt::OtherFocusReason);

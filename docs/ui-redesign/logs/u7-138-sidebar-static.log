@@ -1,0 +1,7 @@
+U7 contextual sidebar static checks
+Command: powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/ui-shell-regression.ps1
+Exit: 0
+PASS: modular Qt UI shell structure and workflow safeguards are present.
+Command: powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/business-adapter-regression.ps1
+Exit: 0
+PASS: real financial parsing, tax-risk rules, native reports, and explicit context are wired behind the Adapter.

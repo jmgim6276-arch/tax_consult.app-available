@@ -1,5 +1,11 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 原录屏四页的左栏资料入口
+
+关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，起点 `47e364aa5355c8648ecad81aa57f9abb2c24aaa3`。对照录屏 `full-008.png`、`full-024.png`、`full-028.png`、`full-088.png`：四页左下角都有随场景变化的文章标题；旧 Qt 仅有七项模块导航，左栏资料区缺失。现恢复年薪 8 条、多人 6 条、多形式 6 条、股权 2 条。包内 `library/index.json` 的 149 篇文章中，年薪、多人、股权的目标均可找到；多形式页 6 条中 5 条可直接匹配，核定个体户文章按定期定额、核定利润率和核定附征率分成不同正文，未证明录屏那一条的实际目标，因此禁用并提示，不任选其一。年薪“专项附加扣除如何扣”指向 `article-1-14`《发工资的8项专项附加扣除》，其 PDF 首屏确有该主题；“年中更新专项附加扣除如何处理”指向 `article-1-40-1`，首屏明确讨论年中变更。场景切换、返回首页、切换模块时左栏同步更新或隐藏；打开 PDF 走原 `tax-library` 授权和资料路径检查。
+
+[Qt 非截图回归](logs/u7-139-sidebar-qt-tests.log) 9 Pass、0 Fail、0 Skip：检查左栏标题/ID/可用性、实际 PDF 文件 URL、长标题字体宽度、1248×828 的 y=484–794、四种场景切换、首页和文库切换；复跑年薪底部链接、文库导航、54 场景合同、计算样例、展示契约和股权稀疏席位。[静态检查](logs/u7-138-sidebar-static.log)通过，独立 Qt 5.9/MinGW `business_engine` Release `-ffloat-store` [编译](logs/u7-140-sidebar-business-build.log)退出 0，EXE SHA256 `b593fdf6d6a31d32bcb3965a9c743cfa4764f160c310478329bca55af8c62031`。本轮没有自动截图，也未从新源码制作完整测试包；左栏最终像素位置、文字观感尚不能宣称视觉通过。旧 U7 `_1` 仍是上一个已验包，左栏变化仅在当前源码构建中。
+
 ## 2026-10-08 年薪修正后获准的一轮 Qt 截图
 
 关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)，起点 `d44e6eb7beeef5bb4d8280c20ee1b151b0c6e8ed`。用户允许再抓取一次修正后的真实 Qt 页面。本轮仅运行一次批量 `uiLifecycleAndCapture recordingViewportAndResultReveal recordingTaxBurdenDual recordingEquityDrag nativeWindowSizesAndDpi`，7 Pass、0 Fail、0 Skip、耗时约 49 秒；其中 54 场景实际调用原引擎计算，所测可见整页、表单和结果区滚动断言为 0；本机 96 DPI、ratio 1，实际窗口分别为 1248×828、1366×828、1920×1080。[本轮完整日志](logs/u7-137-postfix-visual-round.log)。这是一轮批量截图，不是逐页人工交互验收，也没有测试 125%／150% DPI。

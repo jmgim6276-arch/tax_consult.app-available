@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## U7 录屏左栏文章入口（源码已验，独立包待重建）
+
+2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `47e364aa5355c8648ecad81aa57f9abb2c24aaa3` / `checkpoint/20261008-u7-postfix-visual-evidence` 继续；本源码检查点预定标签 `checkpoint/20261008-u7-context-article-rail`。原录屏年薪、多人、多形式和股权页的左栏资料标题随场景改变，当前 Qt 原先只保留了导航，文章区空白。现按录屏四页的标题与顺序恢复场景左栏，接到现有文库 PDF 与授权检查；进入首页或其他模块即隐藏。年薪 8 条、多人 6 条、股权 2 条都有可核实 PDF；多形式 6 条中 5 条有对应正文，“核定个体户如何计算个税”对应多种不同核定方式，无法确认唯一目标，故可见但禁用。未更改税率、公式、授权判断和报告正文。
+
+Qt 5.9 / MinGW 的非截图测试 9 Pass、0 Fail、0 Skip，覆盖链接顺序/ID、实际打开 PDF、长标题不截断、切页隐藏、54 场景合同和计算样例；左栏容器在 1248×828 窗口内为 y=484–794。[Qt 日志](ui-redesign/logs/u7-139-sidebar-qt-tests.log)、[静态回归](ui-redesign/logs/u7-138-sidebar-static.log)。独立 `business_engine` Release `-ffloat-store` 编译退出 0，EXE SHA256 `b593fdf6d6a31d32bcb3965a9c743cfa4764f160c310478329bca55af8c62031`，[构建摘要](ui-redesign/logs/u7-140-sidebar-business-build.log)。**本源码修正尚未自动截图，也未组成新的完整运行包**；此前用户允许的一轮修正后截图已用完，不把非截图位置断言当作视觉验收。
+
+当前仍可测试的完整 U7 内部包为 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_1\START.cmd`，包内源码仍为 `cd2d8299609931186ab6ab75834232e1fc7e3d65`，manifest SHA256 `a878b9920bedb1d6b015ccb541bc1c26aef5599edfaf6cca9c459045b06a1749`；包含 5518 清单文件、149 篇文章、1506 份合同和 workers/PPT 运行环境。**它不含本次左栏修改。**本源码检查点的运行状态为 `pending:checkpoint/20261008-u7-context-article-rail`；下一步用独立目录制作并验核含本次修改的内部包，再按录屏核对左栏真实 Qt 画面。源码回退用 `checkpoint/20261008-u7-postfix-visual-evidence`，运行回退用 U6 `_2` 整目录。多形式底部资料、居间费长结果、多人默认人数及税负字段仍有明确差异；完整四报告原版等价、125%／150% DPI、生产账号和干净 Windows 未验，PR 保持 Draft。
+
 ## U7 年薪修正后原生截图检查点（逐页复刻仍未完成）
 
 2026-10-08，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `d44e6eb7beeef5bb4d8280c20ee1b151b0c6e8ed` / `checkpoint/20261008-u7-annual-package-candidate` 继续；本文档与证据的预定检查点为 `checkpoint/20261008-u7-postfix-visual-evidence`，不修改应用源码。用户允许修正后再做一轮原生 Qt 截图：一次批量运行覆盖 54 场景实算和年薪等重点页，7 Pass、0 Fail、0 Skip，实际窗口 1248×828 / 96 DPI，所测整页及可见区域滚动最大值为 0。[年薪未测算图](ui-redesign/screenshots/u7-137-annual-postfix-empty-1248.png)、[年薪实算图](ui-redesign/screenshots/u7-137-annual-postfix-result-1248.png)、[本轮日志](ui-redesign/logs/u7-137-postfix-visual-round.log)均来自 `cd2d8299609931186ab6ab75834232e1fc7e3d65` 源码的测试程序，不是包内 EXE 截图。年薪底部六个原名资料入口在原录屏对应结果框下方出现，蓝色实算结果可读；与原视频仍有左侧资料列表缺失及资料目标缺口。多人页默认 2 名真实人员而原视频默认 1 名；居间费长输出会被省略；税负页原版选填字段及底部两篇资料缺少可靠业务映射或资源。其余页不能凭 54 场景零滚动声称逐项复刻完成。详见 [U7 对照](ui-redesign/U7_LAYOUT_EVIDENCE.md) 和 [缺口](ui-redesign/GAPS.md)。本轮允许的自动视觉核验已使用；下一步按原视频和现有引擎契约逐页处理这些已确认差异，并在需要新的自动视觉轮次时另行取得用户许可。

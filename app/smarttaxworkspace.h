@@ -40,6 +40,8 @@ public:
     bool SaveResult(const QString& path, QString* error = 0) const;
     bool StartRecordImport(const QString& path);
     bool OpenScenario(const QString& id);
+    bool HasLibraryArticle(const QString& id) const;
+    void OpenLibraryArticle(const QString& id);
     void SetSearchQuery(const QString& query);
     void ShowHome();
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
@@ -47,6 +49,7 @@ public:
 signals:
     void CalculatorDialogRequested(const QString& id);
     void BrowseMaterialsRequested(const QString& category);
+    void ScenarioChanged(const QString& id);
 
 protected:
     void resizeEvent(QResizeEvent* event) override;

@@ -145,6 +145,7 @@ private slots:
     void recordingViewportAndResultReveal();
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
+    void sidebarRecordingArticles();
     void recordingEquityDrag();
     void equitySparseSlots();
 };
@@ -181,6 +182,65 @@ void SmartTaxTest::annualRecordingLinks()
     links[0]->click();
     QCOMPARE(browse.size(),1);
     QCOMPARE(browse.first().first().toString(),QStringLiteral("【合同协议】劳务劳动合同"));
+}
+
+void SmartTaxTest::sidebarRecordingArticles()
+{
+    MainWindow window;window.show();window.resize(1248,828);
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto sidebar=window.findChild<QWidget*>("sidebarResources");QVERIFY(sidebar && sidebar->isVisible());
+    const QStringList annualTitles={QStringLiteral("工资发多少可以免个税?"),
+        QStringLiteral("工资个税如何计算?"),QStringLiteral("年终奖个税如何计算?"),
+        QStringLiteral("专项附加扣除如何扣?"),QStringLiteral("年中更新专项附加扣除如何处理"),
+        QStringLiteral("发工资的证据链有哪些?"),QStringLiteral("工资发放的风险有哪些?"),
+        QStringLiteral("老板要给自己发工资吗?")};
+    const QStringList annualIds={"article-1-1","article-1-5","article-1-6","article-1-14",
+        "article-1-40-1","article-1-9","article-1-13","article-1-32"};
+    auto links=sidebar->findChildren<QPushButton*>("sidebarResourceLink",Qt::FindDirectChildrenOnly);
+    QCOMPARE(links.size(),annualTitles.size());
+    for(int i=0;i<links.size();++i) {
+        QCOMPARE(links[i]->text(),annualTitles[i]);
+        QCOMPARE(links[i]->property("resourceId").toString(),annualIds[i]);
+        QVERIFY(links[i]->isEnabled() && links[i]->isVisible());
+        qInfo()<<"SIDEBAR_ARTICLE_WIDTH"<<links[i]->text()<<links[i]->fontMetrics().width(links[i]->text())<<links[i]->width();
+        QVERIFY2(links[i]->fontMetrics().width(links[i]->text())<=links[i]->width()-6,
+            qPrintable(QStringLiteral("左栏文章标题被截断：")+links[i]->text()));
+    }
+    qInfo()<<"SIDEBAR_ARTICLES top="<<sidebar->mapTo(&window,QPoint()).y()
+        <<"bottom="<<sidebar->mapTo(&window,QPoint()).y()+sidebar->height();
+    QVERIFY(sidebar->mapTo(&window,QPoint()).y()>=480);
+    QVERIFY(sidebar->mapTo(&window,QPoint()).y()+sidebar->height()<=window.height());
+    MaterialOpenRecorder recorder;
+    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+    links[0]->click();
+    QDesktopServices::unsetUrlHandler("file");
+    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/1-1/index.pdf"));
+    QVERIFY(workspace->OpenScenario("people-planning"));
+    links=sidebar->findChildren<QPushButton*>("sidebarResourceLink",Qt::FindDirectChildrenOnly);
+    QCOMPARE(links.size(),6);
+    QCOMPARE(links[0]->text(),QStringLiteral("老板要给自己发工资吗?"));
+    QCOMPARE(links[1]->property("resourceId").toString(),QStringLiteral("article-1-37"));
+    QVERIFY(workspace->OpenScenario("income-forms"));
+    links=sidebar->findChildren<QPushButton*>("sidebarResourceLink",Qt::FindDirectChildrenOnly);
+    QCOMPARE(links.size(),6);
+    QCOMPARE(links[2]->property("resourceId").toString(),QStringLiteral("article-1-15-1"));
+    QVERIFY(links[2]->isEnabled());
+    QCOMPARE(links[4]->text(),QStringLiteral("核定个体户如何计算个税?"));
+    QVERIFY(!links[4]->isEnabled());
+    QVERIFY(workspace->OpenScenario("equity-structure"));
+    links=sidebar->findChildren<QPushButton*>("sidebarResourceLink",Qt::FindDirectChildrenOnly);
+    QCOMPARE(links.size(),2);
+    QCOMPARE(links[0]->property("resourceId").toString(),QStringLiteral("article-5-1"));
+    QCOMPARE(links[1]->property("resourceId").toString(),QStringLiteral("article-5-2"));
+    QVERIFY(links[0]->isEnabled() && links[1]->isEnabled());
+    workspace->ShowHome();
+    QVERIFY(!sidebar->isVisible());
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    QVERIFY(sidebar->isVisible());
+    auto modules=window.findChild<QListWidget*>("moduleList");QVERIFY(modules);
+    modules->setCurrentRow(3);
+    QVERIFY(!sidebar->isVisible());
 }
 
 void SmartTaxTest::recordingTaxBurdenDual()
