@@ -1,5 +1,16 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_12` 获准原生 Qt 四图
+
+用户批准一轮 `_12` 四形式和居间费的空态/实算截图。[一次批量原生日志](logs/u7-204-approved-u12-visual.log) 3 Pass、0 Fail、0 Skip；与 `_12` 包应用源码 `56e5783290e23c812341d6e52c525053a8d20f96` 相同的 Qt 测试程序，在 1248×828 / 96 DPI 下抓取，**不是包内 EXE 直接截图**。四图已直接贴在聊天并归档：
+
+| 场景 | 未测算 | 实算 | 对照结果 |
+| --- | --- | --- | --- |
+| 四形式 | [原生图](screenshots/u7-204-approved-u12-income-forms-empty-1248.png) | [原生图](screenshots/u7-204-approved-u12-income-forms-result-1248.png) | 七处单位后缀、第一卡复选框和完整四条底部资料可见；首蓝框 `(238,321)`，原帧约 `(236,321)`；两态均零滚动。**月免税额度输入被裁切，仅显“000.00”，实际默认值为 20000.00**，需修复。 |
+| 居间费 | [原生图](screenshots/u7-204-approved-u12-intermediary-empty-1248.png) | [原生图](screenshots/u7-204-approved-u12-intermediary-result-1248.png) | 六卡零滚动、实算文字可读；右列 x=`703` 与原帧一致。月免税额度默认显示 0.00，而原 `qjjfdlg.cpp::ReadIni` 在缺省配置时设 20000；原帧部分单位后缀未恢复。 |
+
+`_12` 包级健康、5518 清单及匿名四报告见下一节；上述四图只证明这两个场景和这一源码状态。已批准的 `_12` 自动视觉轮次用完，修正后新图须另获许可。
+
 ## 2026-10-08 `_12` 原版单位与报告入口完整包
 
 `_12` 从应用源码 `56e5783290e23c812341d6e52c525053a8d20f96` 独立打包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_12\START.cmd`，manifest SHA256 `3f1d50929eae4529ff4de46ebd4f54cec0a76e21cf3b37e17411e2444af5cad1`、EXE SHA256 `b6c4d2a498fee9be3e61aee1acd92dfdb2f071925a9ddbb0604d3b32073d0009`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-202-original-units-package-stage.log)、[包级验证](logs/u7-203-original-units-package-verify.log)退出 0，[结果 JSON](evidence/u7-original-units-package-result.json)记录 5518 文件哈希、149 篇文库、1506 份合同、Windows Qt 启动和匿名合成财报四实物。包内已包含下节七处单位和报告入口位置修正；**没有 `_12` 获准原生截图**，`_8` 图是旧状态。本机包级通过不代表全场景录屏一致或原版完整报告严格等价。
