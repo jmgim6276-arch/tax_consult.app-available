@@ -16,7 +16,7 @@
 
 | 项目 | 当前证据 | 尚未证明或待完成 |
 | --- | --- | --- |
-| 窗口与计算 | 主窗口最小尺寸为 1248×828；当前源码[54 场景原生 Qt 无截图回归](logs/u7-225-current-54-no-capture-qt-test.log) 3 Pass、0 Fail，逐一实算、保存并检查可见滚动区；[输出清点](logs/u7-226-current-54-no-capture-inventory.log)为 54 个不同场景、55 个合成 HTML、0 张 PNG。四形式/居间费另有[定向回归](logs/u7-216-intermediary-units-qt-tests.log) 8 Pass、0 Fail。 | 54 页仍未逐页人工对照录屏；零滚动和实算不能证明每页文字、按钮与原画面一致。125%/150% 系统缩放未实测。 |
+| 窗口与计算 | 主窗口最小尺寸为 1248×828；当前源码[54 场景原生 Qt 无截图回归](logs/u7-225-current-54-no-capture-qt-test.log) 3 Pass、0 Fail，逐一实算、保存并检查可见滚动区；[Qt 缩放因子 1.25/1.5 同口径运行](logs/u7-231-qt-scale-no-capture-inventory.log)每轮亦为 54 场景、3 Pass、0 Fail、0 PNG。四形式/居间费另有[定向回归](logs/u7-216-intermediary-units-qt-tests.log) 8 Pass、0 Fail。 | 54 页仍未逐页人工对照录屏；零滚动和实算不能证明文字、按钮原样一致。Qt 缩放覆盖参数不是 Windows 系统显示设置；真实 125%/150% 下的文字裁切与视觉尚未实测。`QT_FONT_DPI=144` 在本机探针中未生效。 |
 | 四形式与居间费 | `_16` 含四形式免税额文字宽度、居间费原程序初始值、原帧字段名称及六处单位修正；现行定向测试核对输入、单位、控件边界、切页保留与实算。[旧 `_12` 四张原生图](U7_LAYOUT_EVIDENCE.md)已直接贴聊天。 | `_12` 图拍于这些修正之前。`_16` 空态与实算尚无获准新截图，不能据几何断言宣称视觉一致。 |
 | 结果呈现与报告 | Qt 预览的结果渐显、立即显示及参数变更失效已有源码和既往[实测记录](U7_LAYOUT_EVIDENCE.md)；完整 HTML 报告另开。`_16` 四份匿名合成财报文件实际生成。 | Qt 图不能证明动画手感；四份合成输出不等于原版同输入、同参数的完整报告等价，报告类型/格式须分别按[对照要求](../report-parity.md)验收。 |
 | 资料链接 | 文章库 149 篇、合同库 1506 份；已能证明目标的资料走本地文件与既有授权，不能证明目标的入口禁用并说明原因。 | 录屏资料条中仍有 8 条缺唯一原文或目标；不以近似文章或编造内容替代。 |
@@ -30,7 +30,7 @@
 
 | 事实面 | 状态 | 依据 |
 | --- | --- | --- |
-| 代码 | verified-current | 本分支 `checkpoint/20261009-u7-current-54-no-capture`、54 场景 Qt 回归和打包脚本检查 |
+| 代码 | verified-current | 本分支 `checkpoint/20261009-u7-qt-scale-probe`、54 场景 Qt 回归及缩放探针；业务应用源码和包未变 |
 | 本机运行包 | verified-current | `_16` 清单、Windows Qt 健康、四报告及 `START.cmd` 冒烟；生产环境仍 pending |
 | 文档 | changed-and-verified | 本页以当前包/源码为准；历史检查点只说明当时状态 |
 | Agent 规则 | verified-current | 根 `AGENTS.md` 与 Issue/PR/检查点流程均存在，未作规则更改 |

@@ -2,6 +2,10 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 无截图 Qt 缩放探针
+
+`uiLifecycleAndCapture` 现输出屏幕逻辑 DPI、设备像素比例、字体高度和可用几何；[Qt 构建](logs/u7-227-qt-scale-probe-build.log)退出 0。100% / Qt 缩放因子 1.25 / 1.5 的[三份日志](logs/u7-231-qt-scale-no-capture-inventory.log)各为 54 场景、55 个合成 HTML、0 PNG、3 Pass、0 Fail；实际 `devicePixelRatio` 为 1 / 1.25 / 1.5，`logicalDotsPerInch` 均为 96。另设 `QT_FONT_DPI=144` 后测试通过，但探针仍为 96 / 1 / 字体高 19，与 100% 相同，不能把该运行算作有效 150% 字体测试。Qt 覆盖参数没有替换 Windows 系统显示缩放；这些测试只证实计算、结果保存和可见滚动条断言，不能证明文字无裁切、逐页原帧相同或真实高 DPI 已验收。运行包仍为 `_16`。
+
 ## 2026-10-09 当前 54 场景无截图同屏回归
 
 现将 `uiLifecycleAndCapture` 的截图保存设为可由 `SYY_SKIP_CAPTURE=1` 跳过，默认截图测试行为不变。本轮在 Windows Qt 5.9、1248×828 / 96 DPI 的当前源码下设此变量运行，[编译](logs/u7-224-current-54-no-capture-qt-build.log)退出 0，[测试](logs/u7-225-current-54-no-capture-qt-test.log) 3 Pass、0 Fail。测试逐一打开 54 个场景，填入合成参数、实算并保存 HTML，断言外层、表单及所有可见滚动区的横纵最大滚动值为 0；[清点](logs/u7-226-current-54-no-capture-inventory.log)是 54 个不同场景、55 个 HTML、0 张 PNG。这证明当前源码在所测尺寸的无滚动和计算路径，不是自动视觉核验，也不能由测试断言推导出与录屏逐页文字/按钮一致；`_16` 包的业务 EXE 未变。

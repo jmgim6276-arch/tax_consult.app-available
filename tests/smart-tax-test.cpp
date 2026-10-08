@@ -1937,6 +1937,11 @@ void SmartTaxTest::uiLifecycleAndCapture()
 {
     const bool captureImages=!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
     MainWindow window;
+    QScreen* screen=QGuiApplication::primaryScreen(); QVERIFY(screen);
+    qInfo().noquote() << "LIFECYCLE_DPI logical=" << screen->logicalDotsPerInch()
+                      << "ratio=" << screen->devicePixelRatio()
+                      << "fontHeight=" << window.fontMetrics().height()
+                      << "available=" << screen->availableGeometry();
     QListWidget* nav=window.findChild<QListWidget*>("moduleList"); QVERIFY(nav); QCOMPARE(nav->count(),5);
     nav->setCurrentRow(ModuleRow(nav,"smart-tax")); window.show(); QTest::qWait(50);
     SmartTaxWorkspace* workspace=window.findChild<SmartTaxWorkspace*>(); QVERIFY(workspace);
