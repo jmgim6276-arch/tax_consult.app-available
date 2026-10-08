@@ -2,6 +2,12 @@
 
 > 本页按检查点保留历次原生截图和差异。现役包、U6 文库原因及 U7 未完成项以 [U7 当前状态](U7_STATUS.md) 为准；旧截图不能证明后续源码画面，`_13`—`_15` 的历史 `START.cmd` 路径已证实缺失。
 
+## 2026-10-09 股权／注销原版报告编译参数边界（源码候选）
+
+隔离原版 Qt 5.9 报告源文件并核对固定 SHA256 后，按固定的 269 组合成输入执行原版模板。业务版的全局 `-ffloat-store` 会改变少数注销报告示例数字的字符串，原版默认编译与强制全局参数两种矩阵无法同时作为完整业务版的唯一基准。仅将 `historicalclosuresource.cpp` 用 `-fno-float-store` 编译后，同一 Qt 业务配置通过[269 组原版源指纹](logs/u7-267-seam-report-source-oracle.log)；[展开 HTML、图表与浏览器检查](logs/u7-268-seam-expanded-browser.log)为 269 组输入、116 个 ECharts、267 份有效报告，正文和图表选项差异均 0，Edge 离线打开错误及外部请求均 0。独立原版的系统 native-digit 字形问题只在隔离取证辅助程序的格式化边界按已批准 ASCII 修复处理，原报告源文件未改。源码修改仅限 qmake 编译规则和测试证据路径开关；原引擎、模板、税率与授权未动。
+
+[Qt 测试构建](logs/u7-266-seam-qt-test-build.log)及[完整业务版构建](logs/u7-270-report-seam-business-build.log)退出 0；后一日志中只有历史注销源一条 `-fno-float-store` 命令，其余 130 条 C++ 编译保持 `-ffloat-store`。[同源非截图回归](logs/u7-269-seam-calculation-layout-regression.log) 7 Pass、0 Fail，覆盖 3,564 组通用数值、54 个场景契约、54 场景实算及零滚动、十页结果渐显和按钮位置。未抓新图；这组报告证据不能证明 UI 与录屏视觉一致，或财务／税务 HTML、PPTX 等价。业务 EXE SHA256 `73cfc9e501d3b4085da9e7c9760dc1e0cecfa4e9dbf9130d3f92b96918d6ef4d`，此时仍待独立完整包验证。
+
 ## 2026-10-09 多地收入按钮修正完整包 `_17`
 
 从应用源码 `ebd58570b888b1e18c03252f38217aae578cbf95` 和 U6 `_2` 已验资源基线独立打包 `_17`，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_17\START.cmd`；manifest SHA256 `e48e3daadbf6b4d12d344e345bdf268a3494d9cf927ed77949b6b0f97719bdc0`、EXE SHA256 `52545f5e71df92f754b73bba05cb3bbb4631ad20652baf708a4e035d8b94a3fb`。[打包](logs/u7-242-multisource-package-stage.log)和[包级验证](logs/u7-243-multisource-package-verify.log)退出 0，[结果](evidence/u7-multisource-package-result.json)为 5519 哈希、149 篇文章、1506 份合同、Windows Qt 健康及匿名财务/税务 HTML/PPTX 四实物；[真实启动器冒烟](logs/u7-244-multisource-launcher-smoke.log)拉起包内 EXE。这证明完整包在本机按上述合成输入可运行，不等于严格原版报告等价或客户环境验收。`_17` 仍没有获准修正后截图，不能把下节非截图几何断言说成与录屏视觉完全相同。

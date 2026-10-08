@@ -10,6 +10,8 @@
 
 智能算税包含一层股权设计、注销清账及余额导入、工资批量／多人／逐月、采购／减资表格及已接入场景的原版说明。场景数量和迁移验收统一见[9 月 22 日记录](../docs/smart-tax-internal-validation-20260922.md)。两个构建通过 `smarttaxreports.pri` 引用离线 HTML 和共用 Excel 读取模块；运行计算不需要原 ZIP、Python 或 LibXL，导入 XLS/XLSX 需要 `excel-parser.exe`。业务版构建自动部署 worker，UI 壳构建需另行放置 worker 及许可材料或设置 `SYY_EXCEL_PARSER_PATH`，见[构建说明](../docs/build-windows.md#构建-ui-壳)。
 
+完整业务版全局保留 `-ffloat-store`；`smarttaxreports.pri` 仅对原版注销报告源码采用单文件 `-fno-float-store`，使 269 组股权／注销 HTML 与独立原版输入基准一致。[Qt、Edge 及业务构建证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)记录适用范围；该编译边界不改变计算公式。
+
 ## 模块与线程边界
 
 “股权分红转让算税”卡片打开独立 `QGQDlg`，复用 CalculatorDialogSession、CalculatorController 与 StepPlainText。本次转让价格减对应实缴成本传入原溢价所得模型；比例、双方与关联关系仅作复核记录，见[迁移记录](../docs/equity-income-dialog-20260923.md)。

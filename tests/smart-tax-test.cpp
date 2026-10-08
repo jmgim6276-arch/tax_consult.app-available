@@ -2153,7 +2153,9 @@ void SmartTaxTest::uiLifecycleAndCapture()
 
 void SmartTaxTest::reportSourceOracle()
 {
-    QFile input(QFINDTESTDATA("smart-tax-reports/cases.json")), baseline(QFINDTESTDATA("smart-tax-reports/oracle.json"));
+    const QByteArray oraclePath=qgetenv("SYY_REPORT_ORACLE_PATH");
+    QFile input(QFINDTESTDATA("smart-tax-reports/cases.json"));
+    QFile baseline(oraclePath.isEmpty()?QFINDTESTDATA("smart-tax-reports/oracle.json"):QString::fromLocal8Bit(oraclePath));
     QVERIFY(input.open(QIODevice::ReadOnly)); QVERIFY(baseline.open(QIODevice::ReadOnly));
     const QJsonArray cases=QJsonDocument::fromJson(input.readAll()).array(), oracle=QJsonDocument::fromJson(baseline.readAll()).array();
     QCOMPARE(cases.size(),oracle.size()); QCOMPARE(cases.size(),269);

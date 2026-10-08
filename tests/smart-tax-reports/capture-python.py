@@ -5,10 +5,11 @@ nor this capture. The original file writer is excluded from this execution.
 """
 import json
 from pathlib import Path
+import sys
 from pyecharts.charts.base import Base
 
 ROOT=Path(__file__).resolve().parents[2]
-folder=ROOT/'build/smart-tax-reports/original-output'
+folder=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'build/smart-tax-reports/original-output'
 files=sorted(folder.glob('*.py'))
 assert len(files)==269
 for file in files:
