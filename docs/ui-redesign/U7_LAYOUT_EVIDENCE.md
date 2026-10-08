@@ -1,5 +1,9 @@
 # U7 录屏尺寸与结果展示：内部源码候选
 
+## 2026-10-08 `_9` 居间费年度标签独立内部包
+
+从源码 `c1f584289214f0edb3e2e1ea10585d4b519471f2` 完成 `_9` 内部包，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_9\START.cmd`，manifest SHA256 `0eb3795a2285798f048f08c34b942d7efb4f540129c4ddbff4871b5a0b418942`、EXE SHA256 `d7cf26b07d3fb8aa8fe26ae7c84731cdfbce157c5015501153acd293656672e6`；U6 `_2` 基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。[打包](logs/u7-187-annual-input-package-stage.log)、[包级验证](logs/u7-188-annual-input-package-verify.log)退出 0，[结果 JSON](evidence/u7-annual-input-package-result.json)记录 5518 哈希、149 篇文库、1506 份合同、Windows Qt 启动与匿名合成财报四实物。上一节年度字段更正已进入此包；**无 `_9` 新图**，不能用 `_8` 旧标签画面证明其视觉效果。本机包级通过亦非原版报告严格同输入等价。
+
 ## 2026-10-08 居间费原字段年度口径核对与非截图修正
 
 对照录屏 `full-140.png`，旧 Qt 将右下“年老板工资”写成“老板月工资”。原源码 `qjjfdlg.cpp` 的 `label_lbgz_tip`（第 238—240 行）说明输入的是**老板一整年的工资和年终奖总金额**，0/留空时自动优化；`qjjfthread.cpp`（第 509—519 行）使用 `m_dlbgz/12` 得月工资，证明该参数是年度总金额。现只更正场景字段标题与帮助、右下可见标签，并把已有年度成本字段标明“年”；保持 `bossSalary` 请求值、引擎函数和报告正文不变。原文件哈希及回退信息见 [当前版本](../current-version.md)。
