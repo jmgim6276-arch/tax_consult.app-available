@@ -2,6 +2,14 @@
 
 > **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
 
+## 年薪规划：社保配置窗截图原型阶段
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 与 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。从 `53cdaeab51d3942efb132a645e7d091aa4045965` / `checkpoint/20261009-annual-v11-independent-audit` 出发，本阶段预定 `checkpoint/20261009-social-contribution-prototype`。用户新提供的 831×719 原图为字段与布局依据；只读复用 ChatGPT 项目镜像中的 38 地区录屏转录和后台原型，在本仓库新增 [独立社保配置窗口原型](../prototypes/social-contribution/README.md)。前台不设工资输入，黄色字段由后台计算接口返回，白色缴费比例可调整；“确定”只产生待 Qt 接线的配置快照，不把原型称作已嵌入的年薪功能。镜像原文件及其 8765 服务未修改。
+
+本阶段 `python -m unittest discover -s prototypes/social-contribution -p 'test_*.py' -v` 为 4 Pass、0 Fail；`node --check`、Python 编译检查通过。Edge 无头运行并按原图核对了 [831×719](../prototypes/social-contribution/evidence/front-831x719.png) 和 [1000×800](../prototypes/social-contribution/evidence/front-1000x800.png) 页面，字段和上海示例数值相符；默认配置图标仍有小幅外观差异。浏览器点击/输入自动操作、Qt 接线和完整业务 EXE 未在本阶段实测。38 地区参数来自录屏，适用期未核实，不是生产政策数据。
+
+本机现役完整包仍为 `_19`，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`；manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，包内应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。新源码运行状态 `pending:checkpoint/20261009-social-contribution-prototype`；源码回退到 `checkpoint/20261009-annual-v11-independent-audit`，运行回退仍为 `_19` 整目录。下一步按用户提供的专项扣除原图核对该窗口的字段与数据来源，再决定独立实现范围；社保原型进入 Qt 年薪页需另作接线和验收。本阶段不合并、不部署、不向客户发布。
+
 ## 年薪规划 v1.1：可独立完成项与缺源审计
 
 2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 和 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)，从 `e05052cf851940b7d075d7e7c2cd5041c739da44` / `checkpoint/20261009-annual-empty-state-source` 继续；本阶段预定 `checkpoint/20261009-annual-v11-independent-audit`。修正年薪完整结果展开后外层滚动容器仍按旧高度计算的缺陷；样例 C 的十个关键金额、底部链接可达和 11 页签点击已分别验证。原样板测试中“年薪全文始终在首屏”的旧断言按新需求改为滚动可达，无截图模式不再抓样板图片。[A01–A27 逐项状态及缺源边界](ui-redesign/ANNUAL_PLANNING_V11_AUDIT.md)区分真实完成、待原版画面对照和受阻项目。

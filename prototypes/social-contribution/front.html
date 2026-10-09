@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>社保公积金缴纳设置</title>
+  <link rel="stylesheet" href="/front.css">
+  <script src="/front.js" defer></script>
+</head>
+<body class="front-page">
+  <main class="dialog" aria-label="社保公积金缴纳设置">
+    <header class="dialog-title"><strong>选择地区、设置比例，最后点【确定】进行确认</strong><button id="close-button" type="button" aria-label="取消并关闭">×</button></header>
+    <section class="region-box" aria-label="选择地区"><div id="region-grid" class="region-grid"></div></section>
+    <div class="basis-area">
+      <button id="lookup-button" class="lookup-button" type="button" title="查看当前地区基数"><span class="lookup-icon" aria-hidden="true"></span>查社保基数</button>
+      <div class="basis-grid">
+        <div class="basis-line"><span>当地最低社保基数:</span><output id="social-min" class="readonly-value">—</output><span>元</span></div>
+        <div class="basis-line"><span>当地最低公积金基数:</span><output id="housing-min" class="readonly-value">—</output><span>元</span></div>
+        <div class="basis-line"><span>当地最高社保基数:</span><output id="social-max" class="readonly-value">—</output><span>元</span></div>
+        <div class="basis-line"><span>当地最高公积金基数:</span><output id="housing-max" class="readonly-value">—</output><span>元</span></div>
+      </div>
+    </div>
+    <p class="rule-note">注意：1）月工资&lt;最低基数，缴费基数将以最低基数为准<br>
+      <span>2）最低基数&lt;月工资&lt;最高基数，缴费基数将以月工资为准</span><br>
+      <span>3）月工资&gt;最高基数，缴费基数将以最高基数为准</span><br>
+      <span>下方的测算是以最低基数为参考，各项比例是各地的标准值，可手动调整修改</span>
+    </p>
+    <section class="contribution-card" aria-label="缴纳明细">
+      <table class="contribution-table">
+        <colgroup><col class="item-col"><col class="side-col"><col class="side-col"></colgroup>
+        <thead><tr><th scope="col">项目</th><th scope="col">个人缴纳(金额:比例)</th><th scope="col">单位缴纳(金额:比例)</th></tr></thead>
+        <tbody id="contribution-body"></tbody>
+      </table>
+      <div class="totals">
+        <span>个人社保合计 <output id="employee-social" class="readonly-value">—</output> 元</span>
+        <span>个人公积金合计 <output id="employee-housing" class="readonly-value">—</output> 元</span>
+        <span>单位合计 <output id="employer-total" class="readonly-value">—</output> 元</span>
+      </div>
+    </section>
+    <footer class="dialog-footer">
+      <div class="defaults"><button id="save-default" type="button"><span aria-hidden="true">▣</span> 存为默认配置</button><button id="load-default" type="button"><span aria-hidden="true">☑</span> 导入默认配置</button></div>
+      <div class="decision"><button id="confirm-button" class="confirm-button" type="button">确定</button><button id="cancel-button" class="cancel-button" type="button">取消</button></div>
+    </footer>
+    <p id="front-status" class="front-status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
