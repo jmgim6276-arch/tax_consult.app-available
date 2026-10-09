@@ -101,7 +101,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     m_uploadPage = new QWidget(m_pages);
     m_pages->addWidget(m_uploadPage);
     QVBoxLayout* rootLayout = new QVBoxLayout(m_uploadPage);
-    rootLayout->setContentsMargins(48, 38, 48, 36);
+    const bool invoiceWorkflow = m_definition.id == QStringLiteral("purchase-sales-invoices");
+    rootLayout->setContentsMargins(24, 18, 24, 18);
     rootLayout->setSpacing(0);
 
     QLabel* titleLabel = new QLabel(m_definition.title, this);
@@ -121,13 +122,15 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
             this, &AnalysisWorkspace::HandleParametersChanged);
 
     QGridLayout* filesLayout = new QGridLayout();
-    filesLayout->setSpacing(22);
+    filesLayout->setSpacing(10);
     for (int index=0; index<m_definition.files.count(); ++index)
     {
         const FileRequirement& requirement = m_definition.files.at(index);
-        FileSlotWidget* fileSlot = new FileSlotWidget(requirement, this);
+        FileSlotWidget* fileSlot = new FileSlotWidget(requirement, this, true);
         m_fileSlots.append(fileSlot);
-        if (m_definition.files.count() == 1)
+        if (invoiceWorkflow)
+            filesLayout->addWidget(fileSlot, index, 0, 1, 2);
+        else if (m_definition.files.count() == 1)
             filesLayout->addWidget(fileSlot, 0, 0, 1, 2);
         else
             filesLayout->addWidget(fileSlot, index / 2, index % 2);
@@ -140,7 +143,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     m_statusBanner = new QFrame(this);
     m_statusBanner->setObjectName("statusBanner");
     m_statusBanner->setProperty("state", "info");
-    m_statusBanner->setMinimumHeight(76);
+    m_statusBanner->setMinimumHeight(62);
 
     QHBoxLayout* statusLayout = new QHBoxLayout(m_statusBanner);
     statusLayout->setContentsMargins(18, 14, 18, 14);
@@ -276,33 +279,75 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     actionLayout->addStretch();
     actionLayout->addWidget(m_generateButton, 0, Qt::AlignBottom);
 
-    rootLayout->addWidget(titleLabel);
-    rootLayout->addSpacing(8);
-    rootLayout->addWidget(descriptionLabel);
-    rootLayout->addSpacing(14);
+    if (!invoiceWorkflow)
+    {
+        rootLayout->addWidget(titleLabel);
+        rootLayout->addSpacing(4);
+        rootLayout->addWidget(descriptionLabel);
+        rootLayout->addSpacing(10);
+    }
+    else
+    {
+        titleLabel->hide();
+        descriptionLabel->hide();
+    }
 
     QVBoxLayout* workflowLayout = rootLayout;
-    if (m_definition.id == QStringLiteral("purchase-sales-invoices"))
+    if (invoiceWorkflow)
     {
         m_invoiceTabs = new QTabWidget(m_uploadPage);
         m_invoiceTabs->setObjectName("invoiceWorkflowTabs");
         const auto addUnavailableTab = [this](const QString& title, const QString& explanation) {
             QWidget* tab = new QWidget(m_invoiceTabs);
             QVBoxLayout* tabLayout = new QVBoxLayout(tab);
-            tabLayout->setContentsMargins(24, 28, 24, 28);
+            tabLayout->setContentsMargins(14, 12, 14, 12);
             QFrame* notice = new QFrame(tab);
             notice->setObjectName("invoiceUnavailableNotice");
             QVBoxLayout* noticeLayout = new QVBoxLayout(notice);
-            noticeLayout->setContentsMargins(20, 18, 20, 18);
+            noticeLayout->setContentsMargins(14, 10, 14, 10);
             QLabel* heading = new QLabel(title, notice);
             heading->setObjectName("invoiceUnavailableTitle");
             QLabel* detail = new QLabel(explanation, notice);
             detail->setObjectName("invoiceUnavailableDetail");
             detail->setWordWrap(true);
             noticeLayout->addWidget(heading);
-            noticeLayout->addSpacing(10);
+            noticeLayout->addSpacing(3);
             noticeLayout->addWidget(detail);
             tabLayout->addWidget(notice);
+            if (title == QStringLiteral("票据批量处理"))
+            {
+                QTableWidget* fileList = new QTableWidget(0, 6, tab);
+                fileList->setObjectName("invoiceBatchUnavailableTable");
+                fileList->setHorizontalHeaderLabels(QStringList()
+                    << QStringLiteral("序号") << QStringLiteral("文件类型") << QStringLiteral("文件名")
+                    << QStringLiteral("页数") << QStringLiteral("文件路径") << QStringLiteral("报销状态"));
+                fileList->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+                fileList->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
+                fileList->verticalHeader()->hide();
+                fileList->setEditTriggers(QAbstractItemView::NoEditTriggers);
+                fileList->setMinimumHeight(280);
+                tabLayout->addWidget(fileList, 1);
+                QHBoxLayout* capabilities = new QHBoxLayout();
+                capabilities->setSpacing(8);
+                const QStringList names = {QStringLiteral("智能合并打印"),
+                    QStringLiteral("生成报销单"), QStringLiteral("全量导出 Excel"),
+                    QStringLiteral("批量转格式")};
+                for (const QString& name : names)
+                {
+                    QFrame* panel = new QFrame(tab);
+                    panel->setObjectName("invoiceUnavailableCapability");
+                    QVBoxLayout* panelLayout = new QVBoxLayout(panel);
+                    panelLayout->setContentsMargins(8, 8, 8, 8);
+                    QLabel* label = new QLabel(name, panel);
+                    label->setObjectName("invoiceUnavailableCapabilityTitle");
+                    panelLayout->addWidget(label);
+                    QLabel* state = new QLabel(QStringLiteral("当前包未接入"), panel);
+                    state->setObjectName("invoiceUnavailableCapabilityState");
+                    panelLayout->addWidget(state);
+                    capabilities->addWidget(panel, 1);
+                }
+                tabLayout->addLayout(capabilities);
+            }
             tabLayout->addStretch();
             m_invoiceTabs->addTab(tab, title);
         };
@@ -310,7 +355,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
                           QStringLiteral("当前工程没有 PDF/OFD 合并、报销单、格式转换或批量导出接口。此页暂不能处理文件。"));
         QWidget* analysisTab = new QWidget(m_invoiceTabs);
         workflowLayout = new QVBoxLayout(analysisTab);
-        workflowLayout->setContentsMargins(14, 18, 14, 18);
+        workflowLayout->setContentsMargins(12, 12, 12, 12);
         workflowLayout->setSpacing(0);
         m_invoiceTabs->addTab(analysisTab, QStringLiteral("进销项分析"));
         addUnavailableTab(QStringLiteral("传统电票生成"),
@@ -332,24 +377,32 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         m_invoiceFileTable->verticalHeader()->hide();
         m_invoiceFileTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
         m_invoiceFileTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-        m_invoiceFileTable->setFixedHeight(113);
+        m_invoiceFileTable->setFixedHeight(94);
     }
 
-    workflowLayout->addWidget(m_parametersWidget);
-    workflowLayout->addSpacing(20);
-    workflowLayout->addWidget(m_stepIndicator);
-    workflowLayout->addSpacing(22);
-    workflowLayout->addLayout(filesLayout, 1);
-    if (m_invoiceFileTable)
+    if (invoiceWorkflow)
     {
-        workflowLayout->addSpacing(18);
+        workflowLayout->addLayout(filesLayout);
+        workflowLayout->addSpacing(8);
         workflowLayout->addWidget(m_invoiceFileTable);
+        workflowLayout->addSpacing(8);
+        workflowLayout->addWidget(m_parametersWidget);
+        workflowLayout->addSpacing(8);
+        workflowLayout->addWidget(m_stepIndicator);
     }
-    workflowLayout->addSpacing(20);
+    else
+    {
+        workflowLayout->addWidget(m_parametersWidget);
+        workflowLayout->addSpacing(10);
+        workflowLayout->addWidget(m_stepIndicator);
+        workflowLayout->addSpacing(10);
+        workflowLayout->addLayout(filesLayout);
+    }
+    workflowLayout->addSpacing(10);
     workflowLayout->addWidget(m_statusBanner);
-    workflowLayout->addSpacing(20);
+    workflowLayout->addSpacing(10);
     workflowLayout->addLayout(actionLayout);
-    workflowLayout->addSpacing(16);
+    workflowLayout->addSpacing(8);
     workflowLayout->addWidget(m_inlinePreview);
 
     UpdateWorkflowState();

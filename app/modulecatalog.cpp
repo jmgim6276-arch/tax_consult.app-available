@@ -47,12 +47,12 @@ QList<AnalysisModuleDefinition> ModuleCatalog::DefaultModules()
         AnalysisModuleDefinition::SmartTax));
     modules.append(AnalysisModuleDefinition(
         "financial-statements",
-        QStringLiteral("财务体检"),
+        QStringLiteral("财税体检"),
         QStringLiteral("上传资产负债表和利润表，校验后生成财务体检报告"),
         financialFiles));
     modules.append(AnalysisModuleDefinition(
         "purchase-sales-invoices",
-        QStringLiteral("票据分析"),
+        QStringLiteral("票据处理"),
         QStringLiteral("分别上传进项发票和销项发票，校验后生成发票分析报告"),
         invoiceFiles));
 
