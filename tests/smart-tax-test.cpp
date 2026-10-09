@@ -1908,6 +1908,26 @@ void SmartTaxTest::annualFullInlineResult()
     result->ensureCursorVisible();
     QVERIFY(result->cursorRect(lastRow).top()>=0);
     QVERIFY(result->cursorRect(lastRow).bottom()<=result->viewport()->height());
+    auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+    auto linksHost=workspace->findChild<QWidget*>("smartTaxAnnualLinks");QVERIFY(linksHost);
+    const auto links=linksHost->findChildren<QPushButton*>("smartTaxAnnualLink");
+    QCOMPARE(links.size(),6);
+    for(const int width:{1248,1360}) {
+        window.resize(width,828);
+        QCoreApplication::processEvents();
+        result->ensureCursorVisible();
+        QVERIFY(result->cursorRect(lastRow).top()>=0);
+        QVERIFY(result->cursorRect(lastRow).bottom()<=result->viewport()->height());
+        outer->verticalScrollBar()->setValue(outer->verticalScrollBar()->maximum());
+        QCoreApplication::processEvents();
+        for(QPushButton* link:links) {
+            QVERIFY(link->isVisible());
+            QVERIFY(linksHost->rect().contains(link->geometry()));
+            QVERIFY2(link->fontMetrics().width(link->text())<=link->width(),qPrintable(link->text()));
+            const QRect visibleRect(link->mapTo(outer->viewport(),QPoint()),link->size());
+            QVERIFY2(outer->viewport()->rect().contains(visibleRect),qPrintable(link->text()));
+        }
+    }
     QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
     QVERIFY(result->minimumHeight()>130);
     QVERIFY(result->minimumHeight()<=700);
