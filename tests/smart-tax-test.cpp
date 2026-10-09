@@ -2,6 +2,8 @@
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
 #include "mainwindow.h"
+#include "analysisworkspace.h"
+#include "fileslotwidget.h"
 #include "historicalequitysource.h"
 #include <QCheckBox>
 #include <QRadioButton>
@@ -142,6 +144,7 @@ private slots:
     void historicalIntegerTruncation();
     void sourceInfoDialog();
     void nativeWindowSizesAndDpi();
+    void secondaryModuleViewport();
     void recordingViewportAndResultReveal();
     void recordingComparisonGeometry();
     void recordingIncomeFormsSocialOption();
@@ -154,6 +157,69 @@ private slots:
     void recordingEquityDrag();
     void equitySparseSlots();
 };
+
+void SmartTaxTest::secondaryModuleViewport()
+{
+    MainWindow window;
+    window.show();
+    window.resize(1248, 828);
+    auto modules = window.findChild<QListWidget*>("moduleList");
+    QVERIFY(modules);
+    for (const QString& moduleId : {QStringLiteral("financial-statements"),
+                                     QStringLiteral("purchase-sales-invoices")})
+    {
+        int row = -1;
+        for (int index = 0; index < modules->count(); ++index)
+            if (modules->item(index)->data(Qt::UserRole).toString() == moduleId) row = index;
+        QVERIFY(row >= 0);
+        modules->setCurrentRow(row);
+        QTest::qWait(50);
+        AnalysisWorkspace* workspace = nullptr;
+        for (AnalysisWorkspace* candidate : window.findChildren<AnalysisWorkspace*>())
+            if (candidate->ModuleId() == moduleId) workspace = candidate;
+        QVERIFY(workspace && workspace->isVisible());
+        QScrollArea* area = nullptr;
+        for (QWidget* parent = workspace->parentWidget(); parent; parent = parent->parentWidget())
+            if ((area = qobject_cast<QScrollArea*>(parent))) break;
+        QVERIFY(area);
+        qInfo() << "SECONDARY_MODULE_SCROLL" << moduleId
+                << area->verticalScrollBar()->maximum() << area->horizontalScrollBar()->maximum();
+        QCOMPARE(area->verticalScrollBar()->maximum(), 0);
+        QCOMPARE(area->horizontalScrollBar()->maximum(), 0);
+        for (FileSlotWidget* slot : workspace->findChildren<FileSlotWidget*>())
+        {
+            QVERIFY(slot->isVisible());
+            QVERIFY(slot->height() <= 96);
+            auto browse = slot->findChild<QPushButton*>("secondaryButton");
+            QVERIFY(browse && browse->isVisible());
+            QVERIFY(browse->mapTo(slot, QPoint(browse->width(), browse->height())).x() <= slot->width());
+        }
+        if (moduleId == QStringLiteral("financial-statements"))
+        {
+            QLabel* visibleTitle = nullptr;
+            for (QLabel* title : workspace->findChildren<QLabel*>("pageTitle"))
+                if (title->isVisible()) visibleTitle = title;
+            QVERIFY(visibleTitle);
+            QCOMPARE(visibleTitle->text(), QStringLiteral("财税体检"));
+        }
+        else
+        {
+            auto tabs = workspace->findChild<QTabWidget*>("invoiceWorkflowTabs");
+            QVERIFY(tabs && tabs->count() == 4);
+            auto batchTable = tabs->widget(0)->findChild<QTableWidget*>("invoiceBatchUnavailableTable");
+            QVERIFY(batchTable && batchTable->columnCount() == 6);
+            QCOMPARE(tabs->widget(0)->findChildren<QFrame*>("invoiceUnavailableCapability").count(), 4);
+            for (int tab = 0; tab < tabs->count(); ++tab)
+            {
+                tabs->setCurrentIndex(tab);
+                QTest::qWait(20);
+                qInfo() << "SECONDARY_INVOICE_TAB_SCROLL" << tab << area->verticalScrollBar()->maximum();
+                QCOMPARE(area->verticalScrollBar()->maximum(), 0);
+                if (tab != 1) QCOMPARE(tabs->widget(tab)->findChildren<QPushButton*>().count(), 0);
+            }
+        }
+    }
+}
 
 void SmartTaxTest::recordingComparisonGeometry()
 {

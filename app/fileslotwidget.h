@@ -17,7 +17,7 @@ class FileSlotWidget : public QFrame
     Q_OBJECT
 
 public:
-    explicit FileSlotWidget(const FileRequirement& requirement, QWidget* parent = 0);
+    explicit FileSlotWidget(const FileRequirement& requirement, QWidget* parent = 0, bool compact = false);
 
     QString FilePath() const;
     QString RequirementId() const;

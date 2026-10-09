@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## 一级板块遗漏复核与财税／票据紧凑源码候选
+
+2026-10-09，关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45)，从 `7dffb14c9b4fdc63c2d63e3ff726bfb98a0ce7c6` / `checkpoint/20261009-u7-approved-u18-visual` 继续；本次源码预定检查点 `checkpoint/20261009-secondary-modules-compact-source`。上一轮 U7 只核验智能算税的六张图；U4/U5 有功能接线，却未达到其余一级板块的录屏视觉等价。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)列明原帧、真实能力及缺口。本次源码将财税体检、票据处理的可见标题与录屏统一，压缩文件区，票据四页签前置，并给缺接口的批量处理页补六列表结构和四组不可执行的能力分区。Qt 5.9/MinGW [测试构建](ui-redesign/logs/u4-282-secondary-qt-build.log)、[1248×828 非截图几何](ui-redesign/logs/u4-283-secondary-geometry.log)和[状态回归](ui-redesign/logs/u4-284-secondary-state.log)通过；[现有算税页面非截图回归](ui-redesign/logs/u4-285-secondary-nocapture.log)为 5 Pass、0 Fail；[完整业务 EXE 编译](ui-redesign/logs/u4-286-secondary-business-build.log)退出 0，[静态检查](ui-redesign/logs/u4-287-secondary-static.log)通过。这些结果不证明原帧视觉、三项缺接口能力或财税指标总览完成。共享工作区另有未提交课程文件，未纳入此检查点；这些构建日志属于共享工作区，后续需在隔离源码状态重新构建、核验后才能打包。
+
+**当前用户运行包不变：**`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`，应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362`，manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW `business_engine` Release、raster QWidget。新源码运行状态 `pending:checkpoint/20261009-secondary-modules-compact-source`。源码回退 `checkpoint/20261009-u7-approved-u18-visual`，运行回退 `_18` 或 `_17` **整目录**。下一步用干净源码重跑 Qt 回归与业务编译，并制作独立完整候选；新视觉截图须遵守已用完的 impeccable 额外轮次许可。PR 保持 Draft，不合并、部署或客户发布。
+
 ## U7 获准 `_18` 同界面源码六图对照（运行包不变）
 
 2026-10-09，关联 [Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 和 [Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94)。从 `ff47490c787fbc1d8037eb74027024541146e6b0` / `checkpoint/20261009-u7-ui-shell-build-boundary` 继续，本次证据检查点预定 `checkpoint/20261009-u7-approved-u18-visual`。用户批准额外一轮现役 `_18` 原生 Qt 截图；[一次批量日志](ui-redesign/logs/u7-281-approved-u18-visual.log)为 4 Pass、0 Fail、0 Skip。[六张画面及原帧差异](ui-redesign/U7_LAYOUT_EVIDENCE.md)已直接贴聊天并归档。四形式和居间费在 1248×828 内卡片、按钮、结果和资料同屏且所测状态零滚动；多地收入虽同屏实算，但录屏左栏八条、底部五条资料及最低月工资单选排版仍未复刻。截图由同界面源码的 Qt 测试程序生成，非 `_18` 包内 EXE 直接截图；本次没有改应用源码或运行包。

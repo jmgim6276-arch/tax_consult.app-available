@@ -257,6 +257,18 @@ QFrame#fileSlot {
     border-radius: 12px;
 }
 
+QFrame#fileSlot[compact="true"] { border-radius: 6px; }
+QFrame#fileSlot[compact="true"] QLabel#fileSlotTitle { font-size: 14px; }
+QFrame#fileSlot[compact="true"] QLabel#fileName {
+    font-size: 13px;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+QFrame#fileSlot[compact="true"] QPushButton#secondaryButton {
+    min-width: 88px;
+    padding: 6px 10px;
+}
+
 QTabWidget#invoiceWorkflowTabs::pane {
     border: 1px solid #C9D9EB;
     border-radius: 8px;
@@ -281,6 +293,26 @@ QTabWidget#invoiceWorkflowTabs QTabBar::tab:selected {
 QLabel#invoiceUnavailableTitle { color: #173B60; font-size: 21px; font-weight: 700; }
 QLabel#invoiceUnavailableDetail { color: #52687D; font-size: 14px; }
 QFrame#invoiceUnavailableNotice { background: #F8FBFF; border: 1px solid #C9D9EB; border-radius: 8px; }
+QTableWidget#invoiceBatchUnavailableTable {
+    color: #173B60;
+    background: #FFFFFF;
+    gridline-color: #DBE6F1;
+    border: 1px solid #C9D9EB;
+}
+QTableWidget#invoiceBatchUnavailableTable QHeaderView::section {
+    color: #FFFFFF;
+    background: #185FAF;
+    border: none;
+    padding: 5px 8px;
+    font-weight: 700;
+}
+QFrame#invoiceUnavailableCapability {
+    background: #F8FBFF;
+    border: 1px solid #C9D9EB;
+    border-radius: 6px;
+}
+QLabel#invoiceUnavailableCapabilityTitle { color: #173B60; font-size: 14px; font-weight: 700; }
+QLabel#invoiceUnavailableCapabilityState { color: #52687D; font-size: 12px; }
 QTableWidget#invoiceSelectedFilesTable {
     color: #173B60;
     background: #FFFFFF;
