@@ -154,6 +154,8 @@ private slots:
     void annualInlineResult();
     void annualAdjustedDeductions();
     void annualFieldIcons();
+    void annualRecordedSampleC();
+    void annualTabLabels();
     void sidebarRecordingArticles();
     void recordingFooterLinks();
     void peopleSyncSourceBehavior();
@@ -567,6 +569,65 @@ void SmartTaxTest::annualFieldIcons()
     QVERIFY(workspace->OpenScenario("invoice-uplift"));
     QVERIFY(workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross"));
     QCOMPARE(workspace->findChild<QTextBrowser*>("smartTaxResult")->contextMenuPolicy(),Qt::CustomContextMenu);
+}
+
+void SmartTaxTest::annualRecordedSampleC()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    const QMap<QString,QString> values={{"gross","500000.00"},{"social","912.90"},
+        {"fund","172.80"},{"special","3000.00"}};
+    for(auto it=values.constBegin();it!=values.constEnd();++it) {
+        auto input=workspace->findChild<QLineEdit*>("smartTaxInput_"+it.key());QVERIFY(input);
+        input->setText(it.value());
+    }
+    auto linked=workspace->findChild<QComboBox*>("smartTaxInput_linked");QVERIFY(linked);
+    QCOMPARE(linked->currentData().toInt(),0);
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    calculate->click();
+    QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+    const QString visible=result->toPlainText();
+    for(const QString& expected:{QStringLiteral("29700.00"),QStringLiteral("25901.44"),
+        QStringLiteral("247371.60"),QStringLiteral("143600.00"),
+        QStringLiteral("46704.32"),QStringLiteral("440267.28"),
+        QStringLiteral("529460.6"),QStringLiteral("127070.54"),
+        QStringLiteral("169427.39"),QStringLiteral("211784.24")})
+        QVERIFY2(visible.contains(expected),qPrintable(QStringLiteral("主页面缺少样例 C 数值：")+expected));
+    QVERIFY(visible.contains(QStringLiteral("单独计税")));
+    auto strip=workspace->findChild<QWidget*>("smartTaxAnnualLinks");QVERIFY(strip);
+    QVERIFY(strip->mapTo(workspace,QPoint()).y()>result->mapTo(workspace,QPoint(0,result->height())).y());
+    auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+    outer->ensureWidgetVisible(strip);
+    QTRY_VERIFY(strip->mapTo(outer->viewport(),QPoint(0,strip->height())).y()<=outer->viewport()->height());
+    workspace->ShowHome();
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    QVERIFY(!workspace->ResultHtml().isEmpty());
+    outer->ensureWidgetVisible(strip);
+    QTRY_VERIFY(strip->mapTo(outer->viewport(),QPoint(0,strip->height())).y()<=outer->viewport()->height());
+}
+
+void SmartTaxTest::annualTabLabels()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto tabs=workspace->findChild<QTabBar*>("smartTaxScenario");QVERIFY(tabs);
+    const QStringList titles={QStringLiteral("年薪规划"),QStringLiteral("批量规划"),
+        QStringLiteral("个税测算"),QStringLiteral("年终奖规划"),QStringLiteral("涨薪规划"),
+        QStringLiteral("老板领收入"),QStringLiteral("多地领收入"),QStringLiteral("多人领收入"),
+        QStringLiteral("多形式领收入"),QStringLiteral("补偿金测算"),QStringLiteral("逐月测算")};
+    QCOMPARE(tabs->count(),titles.size());
+    for(int index=0;index<titles.size();++index) {
+        const QRect rect=tabs->tabRect(index);
+        QCOMPARE(tabs->tabText(index),titles[index]);
+        QVERIFY(rect.left()>=0 && rect.right()<tabs->width());
+        QVERIFY(tabs->fontMetrics().width(titles[index])<=rect.width()-18);
+        QTest::mouseClick(tabs,Qt::LeftButton,Qt::NoModifier,rect.center());
+        QCOMPARE(tabs->currentIndex(),index);
+        QCOMPARE(tabs->tabData(index).toString(),tabs->tabData(tabs->currentIndex()).toString());
+    }
 }
 
 void SmartTaxTest::peopleSyncSourceBehavior()
@@ -2003,6 +2064,9 @@ void SmartTaxTest::samplePagesAndCapture()
     auto result=workspace->findChild<QTextBrowser*>("smartTaxResult"); QVERIFY(result);
     auto unit=workspace->findChild<QComboBox*>("smartTaxUnit"); QVERIFY(unit);
     const QString capture=QDir::current().filePath("capture"); QDir().mkpath(capture);
+    const auto saveCapture=[&window,&capture](const QString& name){
+        return qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE") || window.grab().save(capture+"/"+name);
+    };
     for(const QJsonValue& caseValue:cases) {
         const QJsonObject sample=caseValue.toObject();
         const QString id=sample.value("scenarioId").toString();
@@ -2029,9 +2093,9 @@ void SmartTaxTest::samplePagesAndCapture()
             QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_fund")->text(),QString("172.8"));
             QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_special")->text(),QString("3000"));
         }
-        QVERIFY(window.grab().save(capture+"/u2-"+id+"-empty-1360.png"));
+        QVERIFY(saveCapture("u2-"+id+"-empty-1360.png"));
         window.resize(1248,828); QTest::qWait(80);
-        QVERIFY(window.grab().save(capture+"/u2-"+id+"-empty-1248.png"));
+        QVERIFY(saveCapture("u2-"+id+"-empty-1248.png"));
         window.resize(1360,860); QTest::qWait(80);
         const QJsonObject values=sample.value("values").toObject();
         SmartTaxRequest request; request.scenarioId=id;
@@ -2053,12 +2117,12 @@ void SmartTaxTest::samplePagesAndCapture()
             QVERIFY(!result->toHtml().contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
             auto inlineError=workspace->findChild<QWidget*>("smartTaxField_gross")->findChild<QLabel*>("smartTaxInlineError");
             QVERIFY(inlineError && inlineError->isVisible());
-            QVERIFY(window.grab().save(capture+"/u2-"+id+"-error-1360.png"));
+            QVERIFY(saveCapture("u2-"+id+"-error-1360.png"));
             gross->setText("-1"); calculate->click(); QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
             QVERIFY(workspace->ResultHtml().isEmpty());
             QVERIFY(inlineError->isVisible());
             QVERIFY(inlineError->text().contains(QStringLiteral("允许")));
-            QVERIFY(window.grab().save(capture+"/u2-"+id+"-engine-error-1360.png"));
+            QVERIFY(saveCapture("u2-"+id+"-engine-error-1360.png"));
             gross->setText("100000.00");
         }
         const SmartTaxResult expected=SmartTaxEngine::Calculate(request);
@@ -2074,7 +2138,19 @@ void SmartTaxTest::samplePagesAndCapture()
         QVERIFY(!previewHtml.contains(QStringLiteral("#e8e810"),Qt::CaseInsensitive));
         QVERIFY2(result->parentWidget()->height()>=result->height(),
             "calculated sample result must fit inside its panel");
-        QVERIFY2(result->mapTo(&window,QPoint(0,result->height())).y()<=window.height(),
+        if(id=="annual-planning") {
+            auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+            QTRY_VERIFY(result->height()>130);
+            auto strip=workspace->findChild<QWidget*>("smartTaxAnnualLinks");QVERIFY(strip);
+            outer->ensureWidgetVisible(strip);
+            qInfo()<<"ANNUAL_SAMPLE_SCROLL"<<result->height()<<outer->verticalScrollBar()->maximum()
+                   <<strip->mapTo(outer->viewport(),QPoint(0,strip->height())).y()
+                   <<outer->viewport()->height();
+            auto detail=workspace->findChild<QWidget*>("smartTaxDetail");
+            qInfo()<<"ANNUAL_SAMPLE_LAYOUT"<<detail->minimumHeight()<<detail->height()<<detail->sizeHint().height()
+                   <<strip->mapTo(detail,QPoint(0,strip->height())).y();
+            QTRY_VERIFY(strip->mapTo(outer->viewport(),QPoint(0,strip->height())).y()<=outer->viewport()->height());
+        } else QVERIFY2(result->mapTo(&window,QPoint(0,result->height())).y()<=window.height(),
             "calculated sample result must be visible in the 1360-pixel window");
         QVERIFY(workspace->ResultHtml().contains(QStringLiteral("#050f28"),Qt::CaseInsensitive));
         QVERIFY(copy->isEnabled()); QVERIFY(clear->isEnabled());
@@ -2087,9 +2163,9 @@ void SmartTaxTest::samplePagesAndCapture()
         QVERIFY(workspace->SaveResult(exportPath,&error));
         QFile exported(exportPath); QVERIFY(exported.open(QIODevice::ReadOnly));
         QCOMPARE(QString::fromUtf8(exported.readAll()),workspace->ResultHtml());
-        QVERIFY(window.grab().save(capture+"/u2-"+id+"-success-1360.png"));
+        QVERIFY(saveCapture("u2-"+id+"-success-1360.png"));
         window.resize(1248,828); QTest::qWait(80);
-        QVERIFY(window.grab().save(capture+"/u2-"+id+"-success-1248.png"));
+        QVERIFY(saveCapture("u2-"+id+"-success-1248.png"));
         window.resize(1360,860); QTest::qWait(80);
         auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross"); QVERIFY(gross);
         clear->click(); QVERIFY(workspace->ResultHtml().isEmpty());
@@ -2102,7 +2178,7 @@ void SmartTaxTest::samplePagesAndCapture()
         QVERIFY(workspace->ResultHtml().isEmpty()); QVERIFY(!copy->isEnabled());
         QVERIFY(result->accessibleDescription().contains(QStringLiteral("已失效")));
         QVERIFY(!result->toHtml().contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
-        QVERIFY(window.grab().save(capture+"/u2-"+id+"-stale-1360.png"));
+        QVERIFY(saveCapture("u2-"+id+"-stale-1360.png"));
         unit->setCurrentIndex(1); QCOMPARE(gross->text(),QString("12.345600"));
         unit->setCurrentIndex(0); QCOMPARE(gross->text(),QString("123456.00"));
         QVERIFY(workspace->OpenScenario(id=="invoice-uplift"?"annual-planning":"invoice-uplift"));
@@ -2121,7 +2197,7 @@ void SmartTaxTest::samplePagesAndCapture()
             calculate->click(); QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
             QVERIFY(workspace->ResultHtml().isEmpty());
             QVERIFY(result->accessibleDescription().contains(QStringLiteral("社保联动")));
-            QVERIFY(window.grab().save(capture+"/u2-"+id+"-error-1360.png"));
+            QVERIFY(saveCapture("u2-"+id+"-error-1360.png"));
             linked->setCurrentIndex(0);
             QVERIFY(workspace->findChild<QWidget*>("smartTaxField_fundMin")->isHidden());
             auto currentGross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");

@@ -1306,6 +1306,8 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
             m_homeScrollPosition=scroll->verticalScrollBar()->value();
     m_home->hide(); m_detail->show();
     if(changed) ChangeScenario();
+    else if(id=="annual-planning" && !m_resultHtml.isEmpty())
+        setMinimumHeight(m_detail->minimumHeight()+20);
     RecordRecent(id);
     if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
     else findChild<QPushButton*>("smartTaxBack")->setFocus(Qt::OtherFocusReason);
@@ -1368,6 +1370,7 @@ void SmartTaxWorkspace::OpenCategory(int index)
 
 void SmartTaxWorkspace::ShowCategories()
 {
+    setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
     emit ScenarioChanged(QString());
     QWidget* target=m_categoryIndex>=0 && !m_categoryButtons[m_categoryIndex]->isHidden()
@@ -1679,8 +1682,11 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     const bool smallForm=!sample && !sixModes && !fourForms && CurrentScenario().fields.size()<=6 &&
         !records && CurrentScenario().id!="equity-structure";
     if(m_body->orientation()!=Qt::Vertical) m_body->setOrientation(Qt::Vertical);
-    if(!annual || m_resultHtml.isEmpty()) m_body->setMinimumHeight(0);
-    if(!annual) m_detail->setMinimumHeight(0);
+    if(!annual || m_resultHtml.isEmpty()) {
+        m_body->setMinimumHeight(0);
+        m_detail->setMinimumHeight(0);
+        setMinimumHeight(0);
+    }
     m_body->setMaximumHeight(QWIDGETSIZE_MAX);
     if(dualVat) {
         m_body->widget(0)->setMinimumHeight(0);
@@ -3770,6 +3776,7 @@ void SmartTaxWorkspace::InvalidateResult()
             m_result->setMaximumHeight(130);
             m_body->widget(1)->setMinimumHeight(155);
             m_detail->setMinimumHeight(0);
+            setMinimumHeight(0);
         }
         SetResultAppearance(m_result,false);
         m_result->setHtml(QString());
@@ -4069,10 +4076,17 @@ void SmartTaxWorkspace::UpdateAnnualResultGeometry()
     m_result->setMinimumHeight(resultHeight);
     m_result->setMaximumHeight(resultHeight);
     m_body->widget(1)->setMinimumHeight(resultHeight+160);
-    m_body->setMinimumHeight(m_body->widget(0)->minimumHeight()+resultHeight+164);
+    // The annual input panel is laid out at its 246px cap. Using its lower
+    // minimum underestimates the page and can leave the footer below the
+    // outer scroll area's reachable range until a later resize.
+    m_body->setMinimumHeight(m_body->widget(0)->maximumHeight()+resultHeight+164);
     if(QVBoxLayout* layout=qobject_cast<QVBoxLayout*>(m_detail->layout())) {
         layout->activate();
-        m_detail->setMinimumHeight(qMax(720,layout->sizeHint().height()));
+        const int detailHeight=qMax(720,layout->sizeHint().height());
+        m_detail->setMinimumHeight(detailHeight);
+        // The outer QScrollArea owns this workspace, not the detail child.
+        // Propagate the content minimum so the footer is actually scrollable.
+        setMinimumHeight(detailHeight+20);
     }
 }
 
