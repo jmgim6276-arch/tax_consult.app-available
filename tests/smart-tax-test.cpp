@@ -139,6 +139,7 @@ private slots:
     void shellNavigationAndHomeFeatures();
     void samplePagesAndCapture();
     void annualFullInlineResult();
+    void annualTabsViewport();
     void annualSampleCInline();
     void annualLinkedFeedback();
     void annualOriginalHelpMedia();
@@ -1935,6 +1936,47 @@ void SmartTaxTest::annualFullInlineResult()
     QVERIFY(workspace->ResultHtml().isEmpty());
     QCOMPARE(result->minimumHeight(),130);
     QVERIFY(result->accessibleDescription().contains(QStringLiteral("已失效")));
+}
+
+void SmartTaxTest::annualTabsViewport()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto tabs=workspace->findChild<QTabBar*>("smartTaxScenario");QVERIFY(tabs);
+    const QStringList ids={"annual-planning","batch-planning","salary","bonus-planning",
+        "salary-raise","boss-income","multi-source-income","people-planning",
+        "income-forms","severance","monthly-payroll"};
+    QCOMPARE(tabs->count(),ids.size());
+    workspace->findChild<QLineEdit*>("smartTaxInput_gross")->setText("200000");
+    for(const int width:{1248,1360}) {
+        window.resize(width,828);
+        QCoreApplication::processEvents();
+        QVERIFY(tabs->isVisible());
+        QVERIFY(tabs->usesScrollButtons());
+        QSignalSpy clicks(tabs,SIGNAL(tabBarClicked(int)));
+        tabs->setFocus();
+        for(int index=0;index<tabs->count();++index) {
+            QCOMPARE(tabs->tabData(index).toString(),ids[index]);
+            if(index>0) QTest::keyClick(tabs,Qt::Key_Right);
+            QCOMPARE(tabs->currentIndex(),index);
+            const QRect tab=tabs->tabRect(index);
+            QVERIFY2(tabs->rect().contains(tab.center()),qPrintable(tabs->tabText(index)));
+            QVERIFY2(tabs->fontMetrics().width(tabs->tabText(index))<=tab.width(),
+                qPrintable(tabs->tabText(index)));
+            QTest::mouseClick(tabs,Qt::LeftButton,Qt::NoModifier,tab.center());
+            QVERIFY(!clicks.isEmpty());
+            QCOMPARE(clicks.takeLast().first().toInt(),index);
+        }
+        for(int index=tabs->count()-1;index>0;--index)
+            QTest::keyClick(tabs,Qt::Key_Left);
+        QCOMPARE(tabs->currentIndex(),0);
+        QTest::mouseClick(tabs,Qt::LeftButton,Qt::NoModifier,tabs->tabRect(0).center());
+        QVERIFY(!clicks.isEmpty());
+        QCOMPARE(clicks.takeLast().first().toInt(),0);
+        auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
+        QCOMPARE(gross->text(),QStringLiteral("200000"));
+    }
 }
 
 void SmartTaxTest::annualSampleCInline()

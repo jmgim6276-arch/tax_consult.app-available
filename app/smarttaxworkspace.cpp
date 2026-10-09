@@ -1289,6 +1289,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
         m_scenario->setVisible(m_scenario->count()>1 && category!=14);
     }
     m_activeScenarioId=id;
+    m_scenario->setUsesScrollButtons(category==0);
     m_moreScenarios->hide();
     m_scenario->setStyleSheet(category==0 ? QStringLiteral(
         "QTabBar#smartTaxScenario::tab{min-height:28px;padding:0 10px;margin-right:3px;font-size:14px;}"
