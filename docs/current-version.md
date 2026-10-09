@@ -1,6 +1,14 @@
 # 当前版本与下次续做
 
-> **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
+> **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
+
+## 财税体检／票据处理独立构建与 `_19` 内部候选
+
+2026-10-09，关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45) 和 [Draft PR #95](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/95)。从 `7944a8974811ff822a1ef1af70c6bce97e817d45` / `checkpoint/20261009-secondary-modules-compact-source` 的**干净独立检出**构建，本文档预定检查点 `checkpoint/20261009-secondary-modules-package-evidence`。当前可双击的内部测试入口：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`；manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，业务 EXE SHA256 `2b2072d40cacdd3856cd7812978116d76b534b9122e6e206e10305927e247c83`，应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。Qt 5.9/MinGW `business_engine` Release、`-ffloat-store`、raster QWidget；5519 个清单文件含 149 篇文库、1506 份合同、Excel/PDF workers、PDFium 和 PPT 环境。
+
+[独立测试构建](ui-redesign/logs/u4-288-secondary-isolated-qt-build.log)、[独立业务编译](ui-redesign/logs/u4-289-secondary-isolated-business-build.log)均退出 0；Windows Qt [财税／票据无滚动及既有算税几何](ui-redesign/logs/u4-290-secondary-isolated-geometry.log) 4 Pass、0 Fail，[算税结果单项回归](ui-redesign/logs/u4-291-secondary-isolated-result.log) 3 Pass、0 Fail，[财税请求状态](ui-redesign/logs/u4-292-secondary-isolated-state.log)通过。[包级校验](ui-redesign/logs/u4-293-secondary-package-verify.log)、[结果 JSON](ui-redesign/evidence/u4-secondary-package-result.json)证实逐件哈希、Windows Qt 启动和匿名财务／税务 HTML/PPTX 四份实际输出。首次算税**组合**回归中报告按钮断言失败，见[原始日志](ui-redesign/logs/u4-295-secondary-initial-test-failure.log)；该单项在编译任务结束后独立重跑通过，暂记时序疑点而非略去失败。一次原生 Qt 测试程序[截图批次](ui-redesign/logs/u4-294-secondary-shell-capture.log)为 3 Pass、0 Fail；[财税体检](ui-redesign/screenshots/u4-secondary-financial-1248.png)、[进销项](ui-redesign/screenshots/u4-secondary-invoice-analysis-1248.png)、[批量页](ui-redesign/screenshots/u4-secondary-invoice-batch-1248.png)来自同一隔离源码的 Qt 测试程序，不是 `_19` 包内 EXE 直接抓图。原帧比较显示仍有重大结构差异，详见[证据](ui-redesign/SECONDARY_PACKAGE.md)；此包是可测试候选，**不是录屏原样验收或客户发布**。
+
+源码回退 `checkpoint/20261009-u7-approved-u18-visual`，运行回退 `_18` **整目录**及其 `START.cmd`；不混用 EXE 与资料。下一步优先用现有财报解析值建立真实指标总览、让进销项解析明细进入原帧上下双表，再处理财税文库／合同资料视图；票据三个缺接口页和课程缺资源继续如实标明。新截图比较继续遵守 impeccable 对每个界面最多两轮自动核验的要求。PR 保持 Draft，不合并、部署或客户发布。
 
 ## 一级板块遗漏复核与财税／票据紧凑源码候选
 
