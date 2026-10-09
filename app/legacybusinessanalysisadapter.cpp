@@ -152,9 +152,35 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
         m_impl->validatedModuleId = moduleId;
         m_impl->validatedFiles = filePaths;
         m_impl->validatedParameters = parameters;
-        return AnalysisValidationResult(
+        AnalysisValidationResult validation(
             true,
             QStringLiteral("进项、销项发票字段、企业身份及金额数据校验通过"));
+        validation.invoicePreview.purchaseCount = m_impl->validatedInvoices.purchaseRecords.size();
+        validation.invoicePreview.salesCount = m_impl->validatedInvoices.salesRecords.size();
+        const auto appendPreview = [](const QVector<InvoiceRecord>& records,
+                                      QVector<QStringList>& preview, bool purchase) {
+            const int limit = qMin(records.size(), 1000);
+            preview.reserve(limit);
+            for (int index = 0; index < limit; ++index)
+            {
+                const InvoiceRecord& record = records.at(index);
+                preview.append(QStringList()
+                    << QString::number(index + 1)
+                    << (record.digitalNumber.isEmpty() ? record.invoiceNumber : record.digitalNumber)
+                    << (purchase ? record.buyerName : record.sellerName)
+                    << record.issueDate << record.productName
+                    << QString::number(record.amount, 'f', 2)
+                    << QString::number(record.taxRate, 'g', 8)
+                    << QString::number(record.taxAmount, 'f', 2)
+                    << QString::number(record.totalAmount, 'f', 2)
+                    << record.invoiceType << record.status << record.issuer);
+            }
+        };
+        appendPreview(m_impl->validatedInvoices.purchaseRecords,
+                      validation.invoicePreview.purchaseRows, true);
+        appendPreview(m_impl->validatedInvoices.salesRecords,
+                      validation.invoicePreview.salesRows, false);
+        return validation;
     }
     if (moduleId != QStringLiteral("financial-statements"))
         return AnalysisValidationResult(false, QStringLiteral("不支持的分析模块"));
@@ -334,6 +360,25 @@ AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
     summary.taxConclusion = tax.strFSMS;
     for (const SWFX_MS& finding : tax.vecAdv) summary.taxAdvantages.append(finding.strTitle);
     for (const SWFX_MS& finding : tax.vecWeak) summary.taxRisks.append(finding.strTitle);
+    summary.dashboardAmountUnit = document.amountUnit;
+    const auto addAmount = [&summary, &document](const QString& source, const QString& label) {
+        for (const ReportComparisonRow& row : document.incomeRows)
+            if (row.label == source) { summary.dashboardValues.append({label, row.currentValue, false}); return; }
+        for (const ReportComparisonRow& row : document.expenseRows)
+            if (row.label == source) { summary.dashboardValues.append({label, row.currentValue, false}); return; }
+    };
+    addAmount(QStringLiteral("营业收入"), QStringLiteral("收入金额"));
+    addAmount(QStringLiteral("营业成本"), QStringLiteral("成本金额"));
+    addAmount(QStringLiteral("税金及附加"), QStringLiteral("税金金额"));
+    double periodExpenses = 0.0;
+    for (const ReportComparisonRow& row : document.expenseRows)
+        if (row.label != QStringLiteral("税金及附加")) periodExpenses += row.currentValue;
+    summary.dashboardValues.append({QStringLiteral("费用金额（期间费用）"), periodExpenses, false});
+    addAmount(QStringLiteral("利润总额"), QStringLiteral("利润金额（利润总额）"));
+    for (const QString& label : {QStringLiteral("营业利润率"), QStringLiteral("毛利率"), QStringLiteral("净利率")})
+        for (const ReportMetric& metric : document.financialMetrics)
+            if (metric.label == label && metric.hasValue)
+                summary.dashboardValues.append({label, metric.value, true});
     review.succeeded = true;
     return review;
 }

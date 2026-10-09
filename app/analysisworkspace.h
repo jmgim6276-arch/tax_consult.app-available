@@ -40,6 +40,7 @@ public slots:
     void SetModuleError(quint64 requestId, const QString& message);
     void SetAnalysisReady(quint64 requestId, const AnalysisSummary& summary);
     void SetExportReady(quint64 requestId, const QString& path);
+    void SetInvoicePreview(quint64 requestId, const InvoicePreviewData& preview);
 
 signals:
     void ValidationRequested(const QString& moduleId,
@@ -71,6 +72,7 @@ private:
     void RefreshGenerateButton();
     void StartExport(bool inlinePreview);
     void UpdateInvoiceFileTable();
+    void UpdateInvoicePreviewPage(int direction);
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -103,6 +105,12 @@ private:
     AnalysisResultWidget* m_resultPage;
     InlinePreviewWidget* m_inlinePreview;
     QTableWidget* m_invoiceFileTable = 0;
+    QTableWidget* m_invoiceDetailTables[2] = {nullptr, nullptr};
+    QLabel* m_invoiceCounts[2] = {nullptr, nullptr};
+    QPushButton* m_invoicePrevious[2] = {nullptr, nullptr};
+    QPushButton* m_invoiceNext[2] = {nullptr, nullptr};
+    int m_invoicePages[2] = {0, 0};
+    InvoicePreviewData m_invoicePreview;
     QTabWidget* m_invoiceTabs = 0;
     QString m_analysisId;
     QString m_generatedFile;

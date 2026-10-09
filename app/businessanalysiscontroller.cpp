@@ -26,6 +26,8 @@ void BusinessAnalysisWorker::Validate(const QString& moduleId,
         moduleId,
         filePaths,
         parameters);
+    if (result.passed && moduleId == QStringLiteral("purchase-sales-invoices"))
+        emit InvoicePreviewReady(moduleId, requestId, result.invoicePreview);
     emit ValidationFinished(moduleId, requestId, result.passed, result.message);
 }
 
@@ -76,6 +78,7 @@ BusinessAnalysisController::BusinessAnalysisController(MainWindow* window,
       m_worker(new BusinessAnalysisWorker(adapter))
 {
     qRegisterMetaType<AnalysisSummary>("AnalysisSummary");
+    qRegisterMetaType<InvoicePreviewData>("InvoicePreviewData");
     m_worker->SetAuthorization(window->Authorization());
     qRegisterMetaType<AnalysisExportRequest>("AnalysisExportRequest");
     m_worker->moveToThread(&m_workerThread);
@@ -95,6 +98,8 @@ BusinessAnalysisController::BusinessAnalysisController(MainWindow* window,
     connect(m_worker, &BusinessAnalysisWorker::ValidationFinished,
             window, &MainWindow::SetValidationResult,
             Qt::QueuedConnection);
+    connect(m_worker, &BusinessAnalysisWorker::InvoicePreviewReady,
+            window, &MainWindow::SetInvoicePreview, Qt::QueuedConnection);
     connect(m_worker, &BusinessAnalysisWorker::ReportReady,
             window, &MainWindow::SetReportReady,
             Qt::QueuedConnection);

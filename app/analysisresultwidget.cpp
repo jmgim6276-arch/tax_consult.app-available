@@ -3,6 +3,7 @@
 
 #include <QComboBox>
 #include <QFrame>
+#include <QGridLayout>
 #include <QFileInfo>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -64,6 +65,14 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     m_context->setWordWrap(true);
     layout->addWidget(m_company);
     layout->addWidget(m_context);
+
+    m_dashboard = new QFrame(this);
+    m_dashboard->setObjectName("analysisDashboard");
+    QGridLayout* dashboardLayout = new QGridLayout(m_dashboard);
+    dashboardLayout->setContentsMargins(0, 0, 0, 0);
+    dashboardLayout->setSpacing(8);
+    layout->addWidget(m_dashboard);
+    m_dashboard->hide();
 
     m_summary = new QTextBrowser(this);
     m_summary->setObjectName("analysisSummaryBrowser");
@@ -143,6 +152,29 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
     m_restoreReadingPosition = false;
     m_company->setText(summary.company + QStringLiteral("  ·  ") + summary.period);
     m_context->setText(summary.context);
+    const QList<QFrame*> oldCards = m_dashboard->findChildren<QFrame*>("analysisDashboardCard", Qt::FindDirectChildrenOnly);
+    for (QFrame* card : oldCards) delete card;
+    QGridLayout* dashboardLayout = qobject_cast<QGridLayout*>(m_dashboard->layout());
+    for (int index = 0; index < summary.dashboardValues.size(); ++index)
+    {
+        const AnalysisDashboardValue& item = summary.dashboardValues.at(index);
+        QFrame* card = new QFrame(m_dashboard);
+        card->setObjectName("analysisDashboardCard");
+        QVBoxLayout* cardLayout = new QVBoxLayout(card);
+        cardLayout->setContentsMargins(12, 7, 12, 7);
+        cardLayout->setSpacing(3);
+        QLabel* label = new QLabel(item.label, card);
+        label->setObjectName("analysisDashboardLabel");
+        label->setTextFormat(Qt::PlainText);
+        QLabel* value = new QLabel(QString::number(item.percentage ? item.value * 100.0 : item.value, 'f', 2)
+                                   + (item.percentage ? QStringLiteral("%") : summary.dashboardAmountUnit), card);
+        value->setObjectName("analysisDashboardValue");
+        value->setTextFormat(Qt::PlainText);
+        cardLayout->addWidget(label);
+        cardLayout->addWidget(value);
+        dashboardLayout->addWidget(card, index / 4, index % 4);
+    }
+    m_dashboard->setVisible(!summary.dashboardValues.isEmpty());
     QString html = QStringLiteral("<h2><a name=\"financial\"></a>财务分析</h2>")
             + List(QStringLiteral("经营优势"), summary.financialAdvantages)
             + List(QStringLiteral("需关注的问题"), summary.financialRisks)
@@ -185,6 +217,7 @@ void AnalysisResultWidget::SetDocument(const QString& html, const QString& path)
     m_restoreReadingPosition = false;
     m_company->setText(QFileInfo(path).fileName());
     m_context->setText(QStringLiteral("文字和表格视图；完整图表请在浏览器中查看。HTML 和 PPTX 已保存在同一报告目录。"));
+    m_dashboard->hide();
     m_summary->document()->setBaseUrl(QUrl::fromLocalFile(path));
     m_reading->SetHtml(html, path);
 }

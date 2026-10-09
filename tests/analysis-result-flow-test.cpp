@@ -90,9 +90,16 @@ int main(int argc, char** argv)
     summary.taxConclusion = QStringLiteral("以上为合成数据，用于检查结果页与导出流程。");
     summary.taxAdvantages << QStringLiteral("资产类");
     summary.taxRisks << QStringLiteral("税负率指标");
+    summary.dashboardAmountUnit = QStringLiteral("万元");
+    summary.dashboardValues.append({QStringLiteral("收入金额"), 9.0, false});
+    summary.dashboardValues.append({QStringLiteral("毛利率"), 0.4444, true});
     workspace.SetAnalysisReady(reviewId + 1, summary);
     if (pages->currentWidget() == result) return fail("stale analysis switched page");
     workspace.SetAnalysisReady(reviewId, summary);
+    const QList<QLabel*> dashboardValues = result->findChildren<QLabel*>("analysisDashboardValue");
+    if (dashboardValues.size() != 2 || dashboardValues.at(0)->text() != QStringLiteral("9.00万元")
+            || dashboardValues.at(1)->text() != QStringLiteral("44.44%"))
+        return fail("dashboard values did not preserve source units or ratios");
     if (pages->currentWidget() == result || exports != 1 || generate->isEnabled()
             || snapshot.analysisId != summary.analysisId || snapshot.reportType != "financial" || snapshot.format != "html")
         return fail("analysis must request inline financial HTML without leaving the workspace");

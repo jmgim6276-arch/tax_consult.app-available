@@ -102,7 +102,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     m_pages->addWidget(m_uploadPage);
     QVBoxLayout* rootLayout = new QVBoxLayout(m_uploadPage);
     const bool invoiceWorkflow = m_definition.id == QStringLiteral("purchase-sales-invoices");
-    rootLayout->setContentsMargins(24, 18, 24, 18);
+    rootLayout->setContentsMargins(invoiceWorkflow ? 16 : 24, invoiceWorkflow ? 8 : 18,
+                                   invoiceWorkflow ? 16 : 24, invoiceWorkflow ? 8 : 18);
     rootLayout->setSpacing(0);
 
     QLabel* titleLabel = new QLabel(m_definition.title, this);
@@ -128,8 +129,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         const FileRequirement& requirement = m_definition.files.at(index);
         FileSlotWidget* fileSlot = new FileSlotWidget(requirement, this, true);
         m_fileSlots.append(fileSlot);
-        if (invoiceWorkflow)
-            filesLayout->addWidget(fileSlot, index, 0, 1, 2);
+        if (invoiceWorkflow) { /* Added beside the matching real-record table below. */ }
         else if (m_definition.files.count() == 1)
             filesLayout->addWidget(fileSlot, 0, 0, 1, 2);
         else
@@ -281,6 +281,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
 
     if (!invoiceWorkflow)
     {
+        titleLabel->setFixedHeight(42);
+        descriptionLabel->setFixedHeight(24);
         rootLayout->addWidget(titleLabel);
         rootLayout->addSpacing(4);
         rootLayout->addWidget(descriptionLabel);
@@ -377,18 +379,60 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         m_invoiceFileTable->verticalHeader()->hide();
         m_invoiceFileTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
         m_invoiceFileTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-        m_invoiceFileTable->setFixedHeight(94);
+        m_invoiceFileTable->hide(); // Retained for state/compatibility; visible area follows the original two-table layout.
     }
 
     if (invoiceWorkflow)
     {
-        workflowLayout->addLayout(filesLayout);
-        workflowLayout->addSpacing(8);
-        workflowLayout->addWidget(m_invoiceFileTable);
-        workflowLayout->addSpacing(8);
+        delete filesLayout;
+        QWidget* invoicePage = m_invoiceTabs->widget(1);
+        const QStringList headers = QStringList()
+            << QStringLiteral("序号") << QStringLiteral("发票号码")
+            << QStringLiteral("购方名称") << QStringLiteral("开票日期")
+            << QStringLiteral("商品名称") << QStringLiteral("金额")
+            << QStringLiteral("税率") << QStringLiteral("税额")
+            << QStringLiteral("价税合计") << QStringLiteral("票种")
+            << QStringLiteral("状态") << QStringLiteral("开票人");
+        for (int direction = 0; direction < 2; ++direction)
+        {
+            workflowLayout->addWidget(m_fileSlots.at(direction));
+            QHBoxLayout* caption = new QHBoxLayout();
+            m_invoiceCounts[direction] = new QLabel(QStringLiteral("共 0 条记录"), invoicePage);
+            m_invoiceCounts[direction]->setObjectName(direction == 0 ? "invoicePurchaseCount" : "invoiceSalesCount");
+            caption->addWidget(m_invoiceCounts[direction]);
+            caption->addStretch();
+            m_invoicePrevious[direction] = new QPushButton(QStringLiteral("上一页"), invoicePage);
+            m_invoiceNext[direction] = new QPushButton(QStringLiteral("下一页"), invoicePage);
+            for (QPushButton* button : {m_invoicePrevious[direction], m_invoiceNext[direction]})
+            {
+                button->setObjectName("invoicePageButton");
+                caption->addWidget(button);
+            }
+            connect(m_invoicePrevious[direction], &QPushButton::clicked, this, [this, direction] {
+                --m_invoicePages[direction]; UpdateInvoicePreviewPage(direction);
+            });
+            connect(m_invoiceNext[direction], &QPushButton::clicked, this, [this, direction] {
+                ++m_invoicePages[direction]; UpdateInvoicePreviewPage(direction);
+            });
+            workflowLayout->addLayout(caption);
+            QTableWidget* table = new QTableWidget(0, headers.size(), invoicePage);
+            table->setObjectName(direction == 0 ? "invoicePurchaseDetailsTable" : "invoiceSalesDetailsTable");
+            QStringList names = headers;
+            if (direction == 1) names[2] = QStringLiteral("销方名称");
+            table->setHorizontalHeaderLabels(names);
+            table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+            table->verticalHeader()->hide();
+            table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+            table->setSelectionBehavior(QAbstractItemView::SelectRows);
+            table->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            table->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            table->setFixedHeight(108);
+            m_invoiceDetailTables[direction] = table;
+            workflowLayout->addWidget(table);
+            UpdateInvoicePreviewPage(direction);
+        }
         workflowLayout->addWidget(m_parametersWidget);
-        workflowLayout->addSpacing(8);
-        workflowLayout->addWidget(m_stepIndicator);
+        m_stepIndicator->hide();
     }
     else
     {
@@ -651,6 +695,12 @@ bool AnalysisWorkspace::AllFilesSelected() const
 
 void AnalysisWorkspace::InvalidateAnalysisState()
 {
+    m_invoicePreview = InvoicePreviewData();
+    for (int direction = 0; direction < 2; ++direction)
+    {
+        m_invoicePages[direction] = 0;
+        UpdateInvoicePreviewPage(direction);
+    }
     m_analysisId.clear();
     m_generatedFile.clear();
     m_pendingFormat.clear();
@@ -666,6 +716,44 @@ void AnalysisWorkspace::InvalidateAnalysisState()
     m_lastValidationParameters = AnalysisParameters();
     m_activeValidationRequest = 0;
     m_activeGenerationRequest = 0;
+}
+
+void AnalysisWorkspace::SetInvoicePreview(quint64 requestId, const InvoicePreviewData& preview)
+{
+    if (m_definition.id != QStringLiteral("purchase-sales-invoices") || requestId == 0
+            || requestId != m_activeValidationRequest) return;
+    m_invoicePreview = preview;
+    for (int direction = 0; direction < 2; ++direction)
+    {
+        m_invoicePages[direction] = 0;
+        UpdateInvoicePreviewPage(direction);
+    }
+}
+
+void AnalysisWorkspace::UpdateInvoicePreviewPage(int direction)
+{
+    if (!m_invoiceDetailTables[direction]) return;
+    QTableWidget* table = m_invoiceDetailTables[direction];
+    const QVector<QStringList>& rows = direction == 0 ? m_invoicePreview.purchaseRows : m_invoicePreview.salesRows;
+    const int total = direction == 0 ? m_invoicePreview.purchaseCount : m_invoicePreview.salesCount;
+    const int pageSize = 3;
+    const int maxPage = rows.isEmpty() ? 0 : (rows.size() - 1) / pageSize;
+    m_invoicePages[direction] = qBound(0, m_invoicePages[direction], maxPage);
+    const int start = m_invoicePages[direction] * pageSize;
+    const int visible = qMin(pageSize, rows.size() - start);
+    table->setRowCount(visible);
+    for (int row = 0; row < visible; ++row)
+        for (int column = 0; column < table->columnCount(); ++column)
+        {
+            QTableWidgetItem* cell = new QTableWidgetItem(rows.at(start + row).value(column));
+            cell->setToolTip(cell->text());
+            table->setItem(row, column, cell);
+        }
+    m_invoiceCounts[direction]->setText(total == 0 ? QStringLiteral("共 0 条记录")
+        : QStringLiteral("共 %1 条记录 · 当前 %2–%3%4").arg(total).arg(start + 1)
+            .arg(start + visible).arg(total > rows.size() ? QStringLiteral(" · 仅预览前 1000 条") : QString()));
+    m_invoicePrevious[direction]->setEnabled(m_invoicePages[direction] > 0);
+    m_invoiceNext[direction]->setEnabled(m_invoicePages[direction] < maxPage);
 }
 
 void AnalysisWorkspace::SetStatus(const QString& state,

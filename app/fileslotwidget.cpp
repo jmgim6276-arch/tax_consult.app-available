@@ -29,8 +29,8 @@ FileSlotWidget::FileSlotWidget(const FileRequirement& requirement, QWidget* pare
     setProperty("filled", false);
     setProperty("state", "empty");
     setAcceptDrops(true);
-    setMinimumHeight(compact ? 92 : 240);
-    if (compact) setMaximumHeight(96);
+    setMinimumHeight(compact ? 64 : 240);
+    if (compact) setMaximumHeight(70);
     setAccessibleName(m_requirement.title + QStringLiteral("文件上传区域"));
 
     QLabel* iconLabel = new QLabel(this);
@@ -84,7 +84,8 @@ FileSlotWidget::FileSlotWidget(const FileRequirement& requirement, QWidget* pare
         rootLayout->addWidget(m_removeButton);
         rootLayout->addWidget(m_browseButton);
         hintLabel->hide();
-        setToolTip(m_requirement.hint);
+        m_stateLabel->hide();
+        setToolTip(m_requirement.hint + QStringLiteral("\n") + m_stateLabel->text());
         m_stateLabel->setWordWrap(false);
     }
     else
@@ -144,6 +145,7 @@ void FileSlotWidget::SetFilePath(const QString& filePath)
         m_fileNameLabel->setToolTip(QDir::toNativeSeparators(filePath));
         m_stateLabel->setText(QStringLiteral("文件格式不支持，请选择：%1")
                               .arg(m_requirement.extensions.join(", ").toUpper()));
+        if (property("compact").toBool()) setToolTip(m_stateLabel->text());
         m_browseButton->setText(QStringLiteral("选择其他文件"));
         m_removeButton->hide();
         style()->unpolish(this);
@@ -248,6 +250,7 @@ void FileSlotWidget::RefreshState()
         UpdateFileNameLabel();
         m_fileNameLabel->setToolTip(QDir::toNativeSeparators(m_filePath));
         m_stateLabel->setText(QStringLiteral("已选择，等待内容校验"));
+        if (property("compact").toBool()) setToolTip(m_requirement.hint + QStringLiteral("\n") + m_stateLabel->text());
         m_browseButton->setText(QStringLiteral("重新选择"));
         m_removeButton->show();
     }
@@ -257,6 +260,7 @@ void FileSlotWidget::RefreshState()
         m_fileNameLabel->setText(QStringLiteral("尚未选择文件"));
         m_fileNameLabel->setToolTip(QString());
         m_stateLabel->setText(QStringLiteral("可拖放文件到此处，或点击下方按钮选择"));
+        if (property("compact").toBool()) setToolTip(m_requirement.hint + QStringLiteral("\n") + m_stateLabel->text());
         m_browseButton->setText(QStringLiteral("选择文件"));
         m_removeButton->hide();
     }

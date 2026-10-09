@@ -383,6 +383,29 @@ int main(int argc, char* argv[])
                          invoiceGenerationId = id;
                      });
     invoiceSlots.at(1)->SetFilePath(QStringLiteral("C:/anonymous/sales-again.xlsx"));
+    QTableWidget* purchaseDetails = invoice.findChild<QTableWidget*>("invoicePurchaseDetailsTable");
+    QTableWidget* salesDetails = invoice.findChild<QTableWidget*>("invoiceSalesDetailsTable");
+    if (!purchaseDetails || !salesDetails || purchaseDetails->columnCount() != 12
+            || salesDetails->columnCount() != 12)
+        return Fail(QStringLiteral("进销项原版双表结构缺失"));
+    InvoicePreviewData preview;
+    preview.purchaseCount = 5;
+    preview.salesCount = 1;
+    for (int index = 0; index < 5; ++index)
+        preview.purchaseRows.append(QStringList() << QString::number(index + 1)
+            << QStringLiteral("进项-%1").arg(index + 1) << QStringLiteral("匿名企业"));
+    preview.salesRows.append(QStringList() << QStringLiteral("1")
+        << QStringLiteral("销项-1") << QStringLiteral("匿名企业"));
+    invoice.SetInvoicePreview(beforeDuplicateSelection, preview);
+    if (purchaseDetails->rowCount() != 0) return Fail(QStringLiteral("旧请求发票预览污染新文件"));
+    invoice.SetInvoicePreview(invoiceRequestId, preview);
+    if (purchaseDetails->rowCount() != 3 || salesDetails->rowCount() != 1
+            || purchaseDetails->item(0, 1)->text() != QStringLiteral("进项-1")
+            || salesDetails->item(0, 1)->text() != QStringLiteral("销项-1"))
+        return Fail(QStringLiteral("真实发票预览未进入双表"));
+    invoice.findChildren<QPushButton*>("invoicePageButton").at(1)->click();
+    if (purchaseDetails->rowCount() != 2 || purchaseDetails->item(0, 1)->text() != QStringLiteral("进项-4"))
+        return Fail(QStringLiteral("进项分页丢失记录"));
     invoice.SetValidationResult(invoiceRequestId, true, QStringLiteral("测试校验通过"));
     invoice.findChild<QPushButton*>("primaryButton")->click();
     if (invoiceGenerationId == 0) return Fail(QStringLiteral("有效票据文件未进入现有生成链路"));

@@ -1,6 +1,16 @@
 # 当前版本与下次续做
 
-> **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
+> **现役摘要：**当前供本机测试的完整业务候选是下方的 `_21`，其应用源码为 `0b5f35585e4ddd05621bb540050e3ec9edcd0a30`；`_19` 是整目录回退点。本机另有同名序列的 `_20`，其 manifest 指向其它源码，不能视为本次候选。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
+
+## 财税真实数据 `_21` 独立完整内部候选
+
+2026-10-09，关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45) 和 [Draft PR #99](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/99)。从源码 `0b5f35585e4ddd05621bb540050e3ec9edcd0a30` / `checkpoint/20261009-secondary-realdata-source` 的**干净独立检出**编译并装配；本证据提交预定检查点 `checkpoint/20261009-secondary-realdata-package`。可双击的内部测试入口：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_21\START.cmd`；manifest SHA256 `5657a19189bd01de227aadd30244cb29dde0ffc40bdeb531e8e4faa7f5743e3f`，包内业务 EXE SHA256 `d58b28ec8b463afd16f544408dbfceea5a97520d8bd00919a9ad847e682cc1a0`，资源基线 `_19` manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`。Qt 5.9/MinGW `business_engine` Release、`-ffloat-store`、raster QWidget；5519 个清单文件含 149 篇文库、1506 份合同、Excel/PDF workers、PDFium 与 PPT 环境。[独立构建、真实数据与局限](ui-redesign/SECONDARY_DATA.md)和[包级 JSON](ui-redesign/evidence/u4-realdata-package-result.json)记录 Windows Qt 启动、真实匿名 Excel 数据、四份报告实物与 1248×828 非截图几何。原版录屏总览页、完整报告页、缺接口票据页、文库与合同视图仍未对齐，**不是七板块视觉验收或客户发布**。运行状态 `verified:0b5f35585e4ddd05621bb540050e3ec9edcd0a30`；源码回退 `checkpoint/20261009-secondary-modules-package-evidence`，运行回退 `_19` **整目录**。下一步处理文库／合同资料视图的原帧布局，另跟进缺接口能力；PR 保持 Draft，不合并、部署或客户发布。
+
+## 财税真实指标与进销项真实明细源码候选
+
+2026-10-09，关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45)，从 `4b4e978e07355ac016bc5081077fd83cfec0e95b` / `checkpoint/20261009-secondary-modules-package-evidence` 继续；本次预定源码检查点 `checkpoint/20261009-secondary-realdata-source`。在独立工作树中将原 `AnalysisReportComposer` 的本期数值与现有比率传至财税结果页八卡，原 `InvoiceImportController` 校验通过后的真实进／销项行传至上下双表；每表三行分页，只预览前 1000 行并明确提示，完整报告仍使用原全部记录。未修改解析公式、税率、税务规则、授权或字段本义；对不确定的发票税率仅显示解析后的原数值，不自行改写成百分数。[范围与局限](ui-redesign/SECONDARY_DATA.md)区分已接数据和未完成的原帧排版。匿名合成 Excel 的财税／发票端到端数据检查、请求失效回归、结果页单元流程及 1248×828 零滚动几何均通过；一次额外获准的同源码 Qt 第三轮空态截图显示文件名裁切和财税顶部留白已修正，但财税指标入口与原报告页仍不等价。此处源码的正式干净重编译及完整包打包**待完成**。
+
+**当前可测试完整包仍是 `_19`**：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`，应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。新源码运行状态 `pending:checkpoint/20261009-secondary-realdata-source`。源码回退 `checkpoint/20261009-secondary-modules-package-evidence`，运行回退 `_19` 或 `_18` **整目录**。下一步从此检查点干净编译、执行真实匿名数据回归、制作并验证 `_20` 完整包，随后处理文库和合同原帧布局。PR 保持 Draft，不合并、部署或客户发布。
 
 ## 财税体检／票据处理独立构建与 `_19` 内部候选
 
