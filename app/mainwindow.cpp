@@ -2,6 +2,7 @@
 #include "startupappearance.h"
 
 #include "analysisworkspace.h"
+#include "courseworkspace.h"
 #include "modulecatalog.h"
 #include "smarttaxworkspace.h"
 #include "dialogs/qgzchdlg.h"
@@ -19,6 +20,7 @@
 #endif
 
 #include <QAbstractItemView>
+#include <QDesktopServices>
 #include <QEvent>
 #include <QFontDatabase>
 #include <QFrame>
@@ -227,7 +229,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     m_courseButton->setObjectName("secondaryNavigation");
     m_courseButton->setIcon(ModuleIcon("video-courses",m_courseButton->palette(),style()));
     m_courseButton->setCheckable(true);
-    m_courseButton->setAccessibleName(QStringLiteral("视频课程，当前未提供课程资源"));
+    m_courseButton->setAccessibleName(QStringLiteral("视频课程"));
     sidebarLayout->addWidget(m_courseButton);
     m_accountButton = new QPushButton(QStringLiteral("我的"), sidebar);
     m_accountButton->setObjectName("secondaryNavigation");
@@ -264,19 +266,12 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
         RegisterModule(definition);
     m_moduleList->setFixedHeight(m_moduleList->count() * 54 + 8);
 
-    m_coursePage = new QWidget(m_workspaceStack);
-    m_coursePage->setObjectName("courseUnavailablePage");
-    QVBoxLayout* courseLayout = new QVBoxLayout(m_coursePage);
-    courseLayout->setContentsMargins(40, 36, 40, 36);
-    courseLayout->setSpacing(12);
-    QLabel* courseTitle = new QLabel(QStringLiteral("视频课程"), m_coursePage);
-    courseTitle->setObjectName("pageTitle");
-    courseLayout->addWidget(courseTitle);
-    QLabel* courseMessage = new QLabel(QStringLiteral("当前安装包没有可核实的课程素材。\n课程播放接口也尚未接入；有素材后再开放课程列表与播放。"), m_coursePage);
-    courseMessage->setObjectName("courseUnavailableMessage");
-    courseMessage->setWordWrap(true);
-    courseLayout->addWidget(courseMessage);
-    courseLayout->addStretch();
+    CourseWorkspace* coursePage = new CourseWorkspace(m_workspaceStack);
+    m_coursePage = coursePage;
+    connect(coursePage, &CourseWorkspace::OpenRequested, this,
+            [coursePage](const QUrl& url) {
+        if (!QDesktopServices::openUrl(url)) coursePage->ShowOpenError();
+    });
     m_workspaceStack->addWidget(m_coursePage);
 #ifndef CAISHUI_ACCOUNT_CLIENT
     m_accountPage = new QWidget(m_workspaceStack);
@@ -572,7 +567,7 @@ void MainWindow::SetSidebarCollapsed(bool collapsed)
     }
     m_courseButton->setText(collapsed ? QString() : QStringLiteral("视频课程"));
     m_accountButton->setText(collapsed ? QString() : QStringLiteral("我的"));
-    m_courseButton->setToolTip(QStringLiteral("视频课程（当前未提供资源）"));
+    m_courseButton->setToolTip(QStringLiteral("视频课程"));
     m_accountButton->setToolTip(QStringLiteral("我的"));
     m_sidebarToggle->setIcon(style()->standardIcon(collapsed ? QStyle::SP_ArrowRight : QStyle::SP_ArrowLeft));
     m_sidebarToggle->setAccessibleName(collapsed ? QStringLiteral("展开导航") : QStringLiteral("收起导航"));
