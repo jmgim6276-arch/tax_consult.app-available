@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## 年薪规划 v1.1 逐项验收台账
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 和 [Draft PR #96](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/96)，从 `bf582d234873ffd1171b281ef50a6ef78d08dfd2` / `checkpoint/20261009-annual-original-help-media-source` 继续，拟标记 `checkpoint/20261009-annual-v11-status-audit`。新增[任务书 R01–R13 与 A01–A27 逐项状态](ui-redesign/ANNUAL_PLANNING_V11_STATUS.md)，把已验证、未完整实测和受原源码缺失阻断的要求分开；增加 `annualSampleCInline`，以 500000/912.9/172.8/3000 的实际 Qt 表单输入，核对月工资 29700、年终奖 143600、个税 46704.32、税后年收入 440267.28、单位支出 529460.6 及企业三行均在主页面，测试 3 Pass、0 Fail。当前结果计算和说明媒体阶段证据见下文；此台账不扩大为配置、专项扣除或逐月表已完成。下一步仍需原三组窗口源码及内部动作契约。
+
+**当前用户运行包不变：**`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`，应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362`，manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW `business_engine` Release、raster QWidget。新源码运行状态 `pending:checkpoint/20261009-annual-v11-status-audit`；源码回退 `checkpoint/20261009-annual-original-help-media-source`，运行回退 `_18` 整目录。
+
 ## 年薪规划原版动态说明媒体源码候选
 
 2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 和 [Draft PR #96](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/96)，从 `32f502b1bc8c5cd3db333d5ad496e5fa982454b9` / `checkpoint/20261009-annual-inline-feedback-source` 继续，本次拟标记 `checkpoint/20261009-annual-original-help-media-source`。从用户提供的已安装原程序 `C:\Users\Public\syycszj\seps` 引入七份**字节一致**的原版无扩展名媒体（`gzzc`、`qysx`、`rzlc`、`gzff`、`gzss`、`nzjss`、`gzhg`）；仅在内存中恢复旧格式 GIF 文件头，由 Qt `QMovie` 播放。年收入帮助现在打开六类／三类收入图文；企业类型差异结果链接和入职、工资发放、工资个税、年终奖个税、合规发工资五个底部链接分别打开对应主题。公积金、月份的多余问号和暂缺真实编辑功能的社保、专项扣除误导性问号已隐藏，待原窗口源码到位后接编辑入口。Qt 5.9/MinGW 原生 `annualOriginalHelpMedia`、`sourceInfoDialog` 和 `samplePagesAndCapture` 定向测试通过；[工资组成](ui-redesign/evidence/annual-original-help-gzzc.png)与[工资个税](ui-redesign/evidence/annual-original-help-gzss.png)最终帧为原生 Qt 窗口截图。媒体自身的内部热点／资料动作仍需原窗口源码或对应动作契约核对，不能声称 A27 完成；其它原窗口缺口沿用下节记录。下一步继续定位 `qsbgjjdlg`、`qzxfjkcdlg`、`qgzmonthdlg` 与媒体内部动作来源。

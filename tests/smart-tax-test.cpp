@@ -139,6 +139,7 @@ private slots:
     void shellNavigationAndHomeFeatures();
     void samplePagesAndCapture();
     void annualFullInlineResult();
+    void annualSampleCInline();
     void annualLinkedFeedback();
     void annualOriginalHelpMedia();
     void sessionDraftsAcrossTemplates();
@@ -1916,6 +1917,27 @@ void SmartTaxTest::annualFullInlineResult()
     QVERIFY(result->accessibleDescription().contains(QStringLiteral("已失效")));
 }
 
+void SmartTaxTest::annualSampleCInline()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    const auto set=[workspace](const char* id,const QString& value) {
+        workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id))->setText(value);
+    };
+    set("gross","500000");set("social","912.9");set("fund","172.8");set("special","3000");
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+    const QString visible=result->toPlainText();
+    for(const QString& expected:{QStringLiteral("29700.00"),QStringLiteral("25901.44"),
+        QStringLiteral("247371.60"),QStringLiteral("143600.00"),QStringLiteral("46704.32"),
+        QStringLiteral("9.34%"),QStringLiteral("440267.28"),QStringLiteral("529460.6"),
+        QStringLiteral("小微企业"),QStringLiteral("高新企业"),QStringLiteral("一般企业")})
+        QVERIFY2(visible.contains(expected),qPrintable(QStringLiteral("样例 C 内联结果缺少：")+expected));
+    QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
+}
+
 void SmartTaxTest::annualLinkedFeedback()
 {
     MainWindow window;window.resize(1248,828);window.show();
@@ -1992,6 +2014,8 @@ void SmartTaxTest::annualOriginalHelpMedia()
     QVERIFY(workspace->OpenScenario("annual-planning"));
     auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
     gross->setText("200000");
+    auto mode=workspace->findChild<QComboBox*>("smartTaxInput_linked");QVERIFY(mode);
+    const int originalMode=mode->currentData().toInt();
     auto help=workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross");QVERIFY(help);
     QVERIFY(help->isVisible());
     for(const QString& field:{"social","fund","special","months"})
@@ -2005,6 +2029,7 @@ void SmartTaxTest::annualOriginalHelpMedia()
     help->click();
     QCOMPARE(opened,QString("originalTaxMedia_gzzc"));
     QCOMPARE(gross->text(),QString("200000"));
+    QCOMPARE(mode->currentData().toInt(),originalMode);
     QVERIFY(workspace->ResultHtml().isEmpty());
     const auto links=workspace->findChildren<QPushButton*>("smartTaxAnnualLink");
     for(const QString& key:{"rzlc","gzff","gzss","nzjss","gzhg"}) {
@@ -2025,6 +2050,7 @@ void SmartTaxTest::annualOriginalHelpMedia()
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
     QVERIFY(result->toHtml().contains("annual-help:qysx"));
+    const QString completedReport=workspace->ResultHtml();
     opened.clear();
     QTimer::singleShot(0,[&opened](){
         if(QDialog* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())) {
@@ -2035,6 +2061,8 @@ void SmartTaxTest::annualOriginalHelpMedia()
         Q_ARG(QUrl,QUrl("annual-help:qysx"))));
     QCOMPARE(opened,QString("originalTaxMedia_qysx"));
     QCOMPARE(gross->text(),QString("200000"));
+    QCOMPARE(mode->currentData().toInt(),originalMode);
+    QCOMPARE(workspace->ResultHtml(),completedReport);
 }
 
 void SmartTaxTest::samplePagesAndCapture()
