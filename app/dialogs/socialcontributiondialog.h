@@ -8,6 +8,7 @@ class QLabel;
 class QLineEdit;
 class QDoubleSpinBox;
 class QPushButton;
+class QFrame;
 
 class SocialContributionDialog : public QDialog
 {
@@ -15,6 +16,8 @@ class SocialContributionDialog : public QDialog
 public:
     explicit SocialContributionDialog(const SocialContributionRules& initial, QWidget* parent = nullptr);
     SocialContributionRules Selection() const { return m_draft; }
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
 private:
     void SelectRegion(QString id, const SocialContributionRules* saved = nullptr);
     void Refresh();
@@ -33,4 +36,7 @@ private:
     QLineEdit* m_totals[3] = {};
     QPushButton* m_confirm = nullptr;
     QLabel* m_status = nullptr;
+    QFrame* m_header = nullptr;
+    QPoint m_dragOffset;
+    bool m_dragging = false;
 };

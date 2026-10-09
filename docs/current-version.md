@@ -2,6 +2,12 @@
 
 > **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
 
+## 年薪规划：社保配置弹窗布局与拖动修正
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 与 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。从 `c1cee9babead58ec0107a7a2f395ceb722256bb4` / `checkpoint/20261009-social-qt-app-integration` 出发，本阶段预定检查点 `checkpoint/20261009-social-dialog-layout-fix`。用户实际试用发现弹窗内容缺失、错乱且不能移动；重现检查确认主页面样式把 22 像素基数字段撑到 36 像素，固定坐标因此重叠，同时无边框标题栏没有拖动处理。修正后分别以年薪主页面和独立工资综合计税窗口为父级，检查地区、基数、缴费项与操作按钮边界及控件高度；标题栏拖动测试通过。使用 App 样式与真实父级抓取的[修正截图](ui-redesign/screenshots/social-contribution-qt-app-style-fixed.png)为 831×719；仍由 Qt 测试程序取得，并非部署 EXE 直接抓屏。
+
+修正后的 Qt 针对性回归为 6 Pass、0 Fail，独立年薪对话框回归为 6 Pass、0 Fail；`scripts/build-ui-shell.ps1 -Configuration release -Deploy -EnableBusinessEngine` [业务版构建](ui-redesign/logs/u8-social-dialog-layout-fix-build.log)退出 0。单独内部构建位于 `build/business-engine/deploy/release`，EXE SHA256 `c5cf8d54d9c96f00f6001b30538450776bc591e04e6ac45bf7836a9468a08de8`，地区 JSON SHA256 `77b1d85ee9f5136cc95643cfb396102fc7a59b336d4694689625418695b4166f`；文库索引、Excel/PDF worker、PDFium 均存在，启动后窗口响应。桌面试用快捷方式仍指向此内部构建。现役完整包 `_19` 保持原样（manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，包内应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`）；运行回退为 `_19` 整目录，源码回退为 `checkpoint/20261009-social-qt-app-integration`。下一步由用户在实际 App 中复试两处弹窗，再处理仍可复现的布局差异；地区政策适用期、公司成本口径与完整报告验收仍未完成。PR 保持 Draft，不合并、不向客户分发。
+
 ## 年薪规划：社保配置窗接入实际 Qt App
 
 2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 与 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。从 `7d63358464d046b7f5e174d215a36f65c715e409` / `checkpoint/20261009-social-contribution-prototype` 出发，本阶段预定检查点 `checkpoint/20261009-social-qt-app-integration`。年薪主页面社保编辑图标与独立 `QGZCHDlg` 均打开原生 Qt 配置窗，38 地区、基数、七项个人／单位比例与金额、默认配置及确认／取消均已接入。配置源是 EXE 旁版本化 `social-contribution/regions.json`；App 不需 8766 Python 服务。旧版本确认、测算和默认比例导入受校验；联动方案每个候选月工资按地区上下限和逐项分位金额计算，最终金额回填。与旧合计浮点算法的差异已先记入 Issue，历史固定／手填路径及税率／搜索未变。完整证据、单位成本口径边界和后续见 [Qt 接入记录](ui-redesign/SOCIAL_CONTRIBUTION_QT.md)。

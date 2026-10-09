@@ -1,11 +1,14 @@
 #include "socialcontributiondialog.h"
+#include <QApplication>
 #include <QDoubleSpinBox>
+#include <QEvent>
 #include <QFrame>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMouseEvent>
 #include <QPushButton>
 #include <QSettings>
 #include <QSignalBlocker>
@@ -19,7 +22,7 @@ QLineEdit* Readonly(QWidget* parent,int x,int y,int width,int height,const QStri
 {
     auto edit=new QLineEdit(parent);edit->setObjectName(name);edit->setReadOnly(true);
     edit->setGeometry(x,y,width,height);
-    edit->setStyleSheet(QStringLiteral("QLineEdit{background:#fffde2;border:1px solid #c7c7bd;border-radius:2px;color:#534f37;padding:0 5px;}"));
+    edit->setStyleSheet(QStringLiteral("QLineEdit{background:#fffde2;border:1px solid #c7c7bd;border-radius:2px;color:#534f37;padding:0 5px;min-height:0px;}"));
     return edit;
 }
 QString Money(qint64 cents)
@@ -34,12 +37,16 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
     setObjectName("socialContributionDialog");
     setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
     setFixedSize(831,719);
-    setStyleSheet(QStringLiteral("QDialog{background:#f8f8f8;color:#13284d;font-family:'Microsoft YaHei UI';font-size:13px;}"));
-    auto header=new QFrame(this);header->setGeometry(0,0,831,27);
-    header->setStyleSheet(QStringLiteral("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0755c3,stop:0.7 #6c18ba,stop:1 #df0eae);"));
-    auto title=Label(QStringLiteral("选择地区、设置比例，最后点【确定】进行确认"),header,8,0,760,27);
+    setStyleSheet(QStringLiteral("QDialog#socialContributionDialog{background:#f8f8f8;color:#13284d;font-family:'Microsoft YaHei UI';font-size:13px;}"
+        "QDialog#socialContributionDialog QPushButton{min-height:0px;padding:0px;}"
+        "QDialog#socialContributionDialog QLineEdit{min-height:0px;}"));
+    m_header=new QFrame(this);m_header->setObjectName("socialHeader");m_header->setGeometry(0,0,831,27);
+    m_header->setStyleSheet(QStringLiteral("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0755c3,stop:0.7 #6c18ba,stop:1 #df0eae);"));
+    m_header->installEventFilter(this);
+    auto title=Label(QStringLiteral("选择地区、设置比例，最后点【确定】进行确认"),m_header,8,0,760,27);
     title->setStyleSheet(QStringLiteral("color:white;font-size:16px;font-weight:bold;"));
-    auto close=new QPushButton(QStringLiteral("×"),header);close->setObjectName("socialClose");close->setGeometry(803,0,28,27);
+    title->setAttribute(Qt::WA_TransparentForMouseEvents);
+    auto close=new QPushButton(QStringLiteral("×"),m_header);close->setObjectName("socialClose");close->setGeometry(803,0,28,27);
     close->setStyleSheet(QStringLiteral("QPushButton{color:white;background:transparent;border:0;font-size:24px;}QPushButton:hover{background:#ffffff33;}"));
     connect(close,&QPushButton::clicked,this,&QDialog::reject);
 
@@ -230,4 +237,26 @@ void SocialContributionDialog::Confirm()
     QString error;
     if(!SocialContribution::IsCurrent(m_draft,&error)) {Status(error);m_confirm->setEnabled(false);return;}
     accept();
+}
+
+bool SocialContributionDialog::eventFilter(QObject* watched,QEvent* event)
+{
+    if(watched==m_header) {
+        if(event->type()==QEvent::MouseButtonPress) {
+            auto mouse=static_cast<QMouseEvent*>(event);
+            if(mouse->button()==Qt::LeftButton) {
+                m_dragging=true;
+                m_dragOffset=mouse->globalPos()-frameGeometry().topLeft();
+                return true;
+            }
+        } else if(event->type()==QEvent::MouseMove && m_dragging) {
+            auto mouse=static_cast<QMouseEvent*>(event);
+            move(mouse->globalPos()-m_dragOffset);
+            return true;
+        } else if(event->type()==QEvent::MouseButtonRelease && m_dragging) {
+            m_dragging=false;
+            return true;
+        }
+    }
+    return QDialog::eventFilter(watched,event);
 }

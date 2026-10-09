@@ -59,6 +59,7 @@
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QMimeData>
+#include <QMouseEvent>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QCryptographicHash>
@@ -159,6 +160,8 @@ private slots:
     void annualInlineResult();
     void annualAdjustedDeductions();
     void socialContributionIntegration();
+    void socialDialogCompactControls();
+    void socialDialogCanDrag();
     void annualFieldIcons();
     void annualRecordedSampleC();
     void annualTabLabels();
@@ -737,6 +740,87 @@ void SmartTaxTest::socialContributionIntegration()
     if(previous.isEmpty())qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
     else qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",previous);
     QSettings::setDefaultFormat(previousSettingsFormat);
+}
+
+void SmartTaxTest::socialDialogCompactControls()
+{
+    const QByteArray previous=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    const QString data=QFINDTESTDATA("../app/assets/social-contribution/regions.json");
+    QVERIFY(!data.isEmpty());
+    qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(data));
+    QFile style(QFINDTESTDATA("../app/styles.qss"));
+    QVERIFY(style.open(QIODevice::ReadOnly));
+    const QString previousStyle=qApp->styleSheet();
+    qApp->setStyleSheet(QString::fromUtf8(style.readAll()));
+
+    SmartTaxWorkspace workspace;workspace.show();
+    SocialContributionDialog dialog(SocialContributionRules(),&workspace);dialog.show();
+    QCoreApplication::processEvents();
+    const QString capture=QString::fromLocal8Bit(qgetenv("SYY_SOCIAL_DIALOG_APP_CAPTURE"));
+    if(!capture.isEmpty())QVERIFY(dialog.grab().save(capture));
+    auto base=dialog.findChild<QLineEdit*>("socialBase_0");QVERIFY(base);
+    auto amount=dialog.findChild<QLineEdit*>("socialAmount_0_0");QVERIFY(amount);
+    auto total=dialog.findChild<QLineEdit*>("socialTotal_0");QVERIFY(total);
+    QCOMPARE(base->height(),22);
+    QCOMPARE(amount->height(),23);
+    QCOMPARE(total->height(),23);
+    for(int i=0;i<38;++i) {
+        auto region=dialog.findChild<QPushButton*>("socialRegion_"+QString::number(i));QVERIFY(region);
+        QVERIFY(region->isVisible());
+        QCOMPARE(region->height(),23);
+        QVERIFY(region->parentWidget()->rect().contains(region->geometry()));
+    }
+    for(int i=0;i<4;++i) {
+        auto field=dialog.findChild<QLineEdit*>("socialBase_"+QString::number(i));QVERIFY(field);
+        QCOMPARE(field->height(),22);
+        QVERIFY(dialog.rect().contains(field->geometry()));
+    }
+    for(int i=0;i<7;++i)for(int side=0;side<2;++side) {
+        const QString suffix=QStringLiteral("%1_%2").arg(i).arg(side);
+        auto field=dialog.findChild<QLineEdit*>("socialAmount_"+suffix);QVERIFY(field);
+        auto rate=dialog.findChild<QDoubleSpinBox*>("socialRate_"+suffix);QVERIFY(rate);
+        if(!field->isVisible())continue;
+        QCOMPARE(field->height(),23);
+        QCOMPARE(rate->height(),23);
+        QVERIFY(field->parentWidget()->rect().contains(field->geometry()));
+        QVERIFY(rate->parentWidget()->rect().contains(rate->geometry()));
+    }
+    for(const char* name:{"socialConfirm","socialCancel","socialSaveDefault","socialLoadDefault","socialClose"}) {
+        auto button=dialog.findChild<QPushButton*>(name);QVERIFY(button);
+        QVERIFY(button->parentWidget()->rect().contains(button->geometry()));
+    }
+    dialog.close();
+
+    QGZCHDlg legacy;legacy.show();
+    SocialContributionDialog legacyDialog(SocialContributionRules(),&legacy);legacyDialog.show();
+    QCoreApplication::processEvents();
+    QCOMPARE(legacyDialog.findChild<QLineEdit*>("socialBase_0")->height(),22);
+    QCOMPARE(legacyDialog.findChild<QPushButton*>("socialConfirm")->height(),31);
+    QCOMPARE(legacyDialog.findChild<QPushButton*>("socialRegion_0")->height(),23);
+    legacyDialog.close();
+    qApp->setStyleSheet(previousStyle);
+    if(previous.isEmpty())qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    else qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",previous);
+}
+
+void SmartTaxTest::socialDialogCanDrag()
+{
+    const QByteArray previous=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    const QString data=QFINDTESTDATA("../app/assets/social-contribution/regions.json");
+    QVERIFY(!data.isEmpty());
+    qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(data));
+    SocialContributionDialog dialog{SocialContributionRules()};dialog.show();
+    QCoreApplication::processEvents();
+    auto header=dialog.findChild<QFrame*>("socialHeader");QVERIFY(header);
+    const QPoint origin=dialog.pos();
+    QTest::mousePress(header,Qt::LeftButton,Qt::NoModifier,QPoint(25,13));
+    const QPoint target(65,23);
+    QMouseEvent movement(QEvent::MouseMove,target,header->mapToGlobal(target),Qt::NoButton,Qt::LeftButton,Qt::NoModifier);
+    QCoreApplication::sendEvent(header,&movement);
+    QTest::mouseRelease(header,Qt::LeftButton,Qt::NoModifier,QPoint(65,23));
+    QCOMPARE(dialog.pos(),origin+QPoint(40,10));
+    if(previous.isEmpty())qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    else qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",previous);
 }
 
 void SmartTaxTest::annualFieldIcons()
