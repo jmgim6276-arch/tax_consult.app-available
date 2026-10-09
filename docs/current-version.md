@@ -1,6 +1,10 @@
 # 当前版本与下次续做
 
-> **现役摘要：**当前供本机测试的完整业务候选是下方的 `_21`，其应用源码为 `0b5f35585e4ddd05621bb540050e3ec9edcd0a30`；`_19` 是整目录回退点。本机另有同名序列的 `_20`，其 manifest 指向其它源码，不能视为本次候选。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
+> **现役摘要：**当前供本机测试的完整业务候选是下方的 `_22`，其应用源码为 `4a0c143800d3c18c9124f35ec1dc9ba3da63a744`；`_21` 是整目录回退点。本机 `_20` 的 manifest 指向其它源码，不能视为这条候选链。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
+
+## 文库／合同原帧资料视图 `_22` 独立完整内部候选
+
+2026-10-09，关联 [Issue #46](https://github.com/jmgim6276-arch/caishui-suiyue/issues/46) 与 [Draft PR #100](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/100)。从应用源码 `4a0c143800d3c18c9124f35ec1dc9ba3da63a744` / `checkpoint/20261009-resource-recording-source` 的**干净独立检出**重编；本证据提交预定检查点 `checkpoint/20261009-resource-recording-package`。当前可双击的内部入口：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_22\START.cmd`；manifest SHA256 `32cb8f19307762cf2a0c56e96c5f9b6add50d77a03b580dcf9d93b69da10acbb`，包内业务 EXE SHA256 `3ef5173085c427bd4ae4d91200b4da69fbee7afee52cb3b39a1b26ecba5304db`，资源基线 `_21` manifest SHA256 `5657a19189bd01de227aadd30244cb29dde0ffc40bdeb531e8e4faa7f5743e3f`。Qt 5.9/MinGW `business_engine` Release、`-ffloat-store`、raster QWidget，清单 5519 文件含 149 篇 PDF、1506 项合同、Excel/PDF workers、PDFium 和 PPT 环境。[资料结构、修正后截图与局限](ui-redesign/RESOURCE_RECORDING.md)、[包级结果 JSON](ui-redesign/evidence/u5-resource-package-result.json)及对应日志记录干净 Qt 编译、16 项资料回归、5 Pass 原生非截图几何、包内资源测试、Windows Qt 启动和四份匿名财税 HTML/PPTX 实物生成。截图来自同源码测试程序，**不是 `_22` 包内 EXE 直接抓图**；录屏全文搜索／工具栏、财税体检主总览、无接口票据三页等仍未完成，不能称七板块原样验收。运行状态 `verified:4a0c143800d3c18c9124f35ec1dc9ba3da63a744`；源码回退 `checkpoint/20261009-secondary-realdata-package`，运行回退 `_21` **整目录**。下一步继续逐模块核对剩余真实接口与原帧，先查课程／账号现有资源和财税主总览位置；PR 保持 Draft，不合并、部署或客户发布。
 
 ## 文库原文与合同缩略图源码候选
 
