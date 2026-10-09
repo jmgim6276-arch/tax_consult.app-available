@@ -319,6 +319,30 @@ QTableWidget#invoiceSelectedFilesTable {
     gridline-color: #DBE6F1;
     border: 1px solid #C9D9EB;
 }
+QTableWidget#invoicePurchaseDetailsTable, QTableWidget#invoiceSalesDetailsTable {
+    color: #173B60;
+    background: #FFFFFF;
+    gridline-color: #DBE6F1;
+    border: 1px solid #C9D9EB;
+    font-size: 11px;
+}
+QTableWidget#invoicePurchaseDetailsTable QHeaderView::section,
+QTableWidget#invoiceSalesDetailsTable QHeaderView::section {
+    color: #FFFFFF;
+    background: #185FAF;
+    border: none;
+    padding: 3px 2px;
+    font-size: 11px;
+}
+QPushButton#invoicePageButton {
+    color: #185FAF;
+    background: #FFFFFF;
+    border: 1px solid #C9D9EB;
+    border-radius: 3px;
+    padding: 2px 6px;
+    font-size: 11px;
+}
+QPushButton#invoicePageButton:disabled { color: #8FA3B8; background: #F5F8FB; }
 QTableWidget#invoiceSelectedFilesTable QHeaderView::section {
     color: #FFFFFF;
     background: #185FAF;
@@ -672,6 +696,9 @@ QPushButton#smartTaxMaterialLink:focus, QPushButton#smartTaxMaterialCategory:foc
 QPushButton#smartTaxMaterialLink:disabled { color: #65717F; background: #F3F5F7; }
 
 QWidget#analysisResultPage { background: #FFFFFF; }
+QFrame#analysisDashboardCard { background: #F7FBFF; border: 1px solid #C9D9EB; border-radius: 6px; }
+QLabel#analysisDashboardLabel { color: #52687D; font-size: 12px; }
+QLabel#analysisDashboardValue { color: #173B60; font-size: 20px; font-weight: 700; }
 QPushButton#openInvoiceReportButton { color: #185FAF; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 5px; padding: 8px 14px; font-size: 13px; }
 QPushButton#openInvoiceReportButton:hover { background: #EFF6FF; }
 QPushButton#openInvoiceReportButton:focus { border-color: #185FAF; }

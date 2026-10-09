@@ -37,6 +37,8 @@ signals:
                             quint64 requestId,
                             bool passed,
                             const QString& message);
+    void InvoicePreviewReady(const QString& moduleId, quint64 requestId,
+                             const InvoicePreviewData& preview);
     void ReportReady(const QString& moduleId,
                      quint64 requestId,
                      const QString& reportPath);
