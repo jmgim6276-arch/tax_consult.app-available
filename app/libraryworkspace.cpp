@@ -2,20 +2,27 @@
 #include "dialogs/contracttemplatedialog.h"
 
 #include <QDesktopServices>
+#include <QCoreApplication>
 #include <QDir>
+#include <QEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFont>
 #include <QHeaderView>
 #include <QHBoxLayout>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLibrary>
+#include <QListWidget>
 #include <QMap>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QScrollArea>
 #include <QShowEvent>
 #include <QSplitter>
 #include <QStackedWidget>
@@ -54,27 +61,121 @@ protected:
         return QTextBrowser::loadResource(type, name);
     }
 };
+
+#if defined(Q_OS_WIN)
+#define LIBRARY_PDF_CALL __stdcall
+#else
+#define LIBRARY_PDF_CALL
+#endif
+
+QImage RenderPdfPage(const QString& path, int pageIndex, int targetWidth, int* pageCount, QString* error)
+{
+    QString dll = QString::fromLocal8Bit(qgetenv("SYY_PDFIUM_DLL_PATH"));
+    if (dll.isEmpty()) dll = QDir(QCoreApplication::applicationDirPath()).filePath("pdfium.dll");
+    if (!QFileInfo(dll).isFile())
+        dll = QDir(LibraryCatalog::DefaultDirectory()).filePath("../pdfium.dll");
+    QLibrary library(dll);
+    if (!library.load()) {
+        if (error) *error = QStringLiteral("内嵌阅读组件不可用，可点击“阅读原文”用系统程序打开。");
+        return QImage();
+    }
+    typedef void (LIBRARY_PDF_CALL *VoidFunction)();
+    typedef void* (LIBRARY_PDF_CALL *LoadDocument)(const void*, int, const char*);
+    typedef int (LIBRARY_PDF_CALL *GetCount)(void*);
+    typedef void* (LIBRARY_PDF_CALL *LoadPage)(void*, int);
+    typedef double (LIBRARY_PDF_CALL *GetDimension)(void*);
+    typedef void* (LIBRARY_PDF_CALL *CreateBitmap)(int, int, int);
+    typedef int (LIBRARY_PDF_CALL *FillBitmap)(void*, int, int, int, int, unsigned long);
+    typedef void (LIBRARY_PDF_CALL *RenderBitmap)(void*, void*, int, int, int, int, int, int);
+    typedef void* (LIBRARY_PDF_CALL *GetBuffer)(void*);
+    typedef int (LIBRARY_PDF_CALL *GetStride)(void*);
+    typedef void (LIBRARY_PDF_CALL *CloseHandle)(void*);
+    const VoidFunction init = reinterpret_cast<VoidFunction>(library.resolve("FPDF_InitLibrary"));
+    const VoidFunction destroy = reinterpret_cast<VoidFunction>(library.resolve("FPDF_DestroyLibrary"));
+    const LoadDocument load = reinterpret_cast<LoadDocument>(library.resolve("FPDF_LoadMemDocument"));
+    const GetCount count = reinterpret_cast<GetCount>(library.resolve("FPDF_GetPageCount"));
+    const LoadPage loadPage = reinterpret_cast<LoadPage>(library.resolve("FPDF_LoadPage"));
+    const GetDimension pageWidth = reinterpret_cast<GetDimension>(library.resolve("FPDF_GetPageWidth"));
+    const GetDimension pageHeight = reinterpret_cast<GetDimension>(library.resolve("FPDF_GetPageHeight"));
+    const CreateBitmap create = reinterpret_cast<CreateBitmap>(library.resolve("FPDFBitmap_Create"));
+    const FillBitmap fill = reinterpret_cast<FillBitmap>(library.resolve("FPDFBitmap_FillRect"));
+    const RenderBitmap render = reinterpret_cast<RenderBitmap>(library.resolve("FPDF_RenderPageBitmap"));
+    const GetBuffer buffer = reinterpret_cast<GetBuffer>(library.resolve("FPDFBitmap_GetBuffer"));
+    const GetStride stride = reinterpret_cast<GetStride>(library.resolve("FPDFBitmap_GetStride"));
+    const CloseHandle closePage = reinterpret_cast<CloseHandle>(library.resolve("FPDF_ClosePage"));
+    const CloseHandle closeDocument = reinterpret_cast<CloseHandle>(library.resolve("FPDF_CloseDocument"));
+    const CloseHandle closeBitmap = reinterpret_cast<CloseHandle>(library.resolve("FPDFBitmap_Destroy"));
+    if (!init || !destroy || !load || !count || !loadPage || !pageWidth || !pageHeight ||
+        !create || !fill || !render || !buffer || !stride || !closePage || !closeDocument || !closeBitmap) {
+        if (error) *error = QStringLiteral("内嵌阅读组件版本不匹配，可用系统程序打开原文。");
+        return QImage();
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || file.size() > 16 * 1024 * 1024) {
+        if (error) *error = QStringLiteral("无法读取此原文，可用系统程序打开。");
+        return QImage();
+    }
+    const QByteArray bytes = file.readAll();
+    init();
+    void* document = load(bytes.constData(), bytes.size(), nullptr);
+    if (!document) {
+        destroy();
+        if (error) *error = QStringLiteral("原文无法在页面内显示，可用系统程序打开。");
+        return QImage();
+    }
+    const int total = count(document);
+    if (pageCount) *pageCount = total;
+    void* page = pageIndex >= 0 && pageIndex < total ? loadPage(document, pageIndex) : nullptr;
+    QImage result;
+    if (page) {
+        const double pointsWide = pageWidth(page), pointsHigh = pageHeight(page);
+        if (pointsWide > 0 && pointsHigh > 0) {
+            const int width = qBound(200, targetWidth, 1200);
+            const int height = qRound(width * pointsHigh / pointsWide);
+            if (height > 0 && height <= 2400) {
+                void* bitmap = create(width, height, 0);
+                if (bitmap) {
+                    fill(bitmap, 0, 0, width, height, 0xFFFFFFFFUL);
+                    render(bitmap, page, 0, 0, width, height, 0, 1);
+                    if (buffer(bitmap) && stride(bitmap) >= width * 4)
+                        result = QImage(static_cast<const uchar*>(buffer(bitmap)), width, height,
+                                        stride(bitmap), QImage::Format_RGB32).copy();
+                    closeBitmap(bitmap);
+                }
+            }
+        }
+        closePage(page);
+    }
+    closeDocument(document);
+    destroy();
+    if (result.isNull() && error) *error = QStringLiteral("原文此页无法显示，可用系统程序打开。");
+    return result;
+}
 }
 
 LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, bool deferListing)
     : QWidget(parent), m_collection(collection), m_listingPending(deferListing)
 {
     setObjectName("libraryWorkspace");
-    QVBoxLayout* root = new QVBoxLayout(this); root->setContentsMargins(32, 28, 32, 24); root->setSpacing(16);
+    QVBoxLayout* root = new QVBoxLayout(this); root->setContentsMargins(14, 10, 14, 10); root->setSpacing(7);
     const bool articles = collection == "articles";
     m_catalog.Load(&m_loadError);
     bool hasReadableArticle = false;
     if (articles) for (const LibraryEntry& entry : m_catalog.Entries())
         if (entry.collection == "articles" && m_catalog.IsAvailable(entry)) { hasReadableArticle = true; break; }
-    root->addWidget(Text(articles ? QStringLiteral("财税文库") : QStringLiteral("合同下载"), "pageTitle", this));
-    root->addWidget(Text(articles ? (!m_loadError.isEmpty() ? QStringLiteral("按原版分类查找财税文章。") :
+    QLabel* pageTitle = Text(articles ? QStringLiteral("财税文库") : QStringLiteral("合同下载"), "pageTitle", this);
+    root->addWidget(pageTitle); pageTitle->hide();
+    QLabel* pageDescription = Text(articles ? (!m_loadError.isEmpty() ? QStringLiteral("按原版分类查找财税文章。") :
                         hasReadableArticle ? QStringLiteral("按原版分类查找财税文章，选择已接入条目阅读正文。") :
                         QStringLiteral("原版分类目录已保存；文章正文待接入，暂不能阅读。")) :
-                        QStringLiteral("合同、制度、股权与财务资料；用系统默认程序预览原文件，或下载工作副本。"), "pageDescription", this));
+                        QStringLiteral("合同、制度、股权与财务资料；用系统默认程序预览原文件，或下载工作副本。"), "pageDescription", this);
+    root->addWidget(pageDescription); pageDescription->hide();
 
     QHBoxLayout* searchRow = new QHBoxLayout;
-    searchRow->addWidget(Text(QStringLiteral("搜索标题与分类"), "libraryFieldLabel", this));
+    QLabel* searchLabel = Text(QStringLiteral("搜索标题与分类"), "libraryFieldLabel", this);
+    searchRow->addWidget(searchLabel); searchLabel->hide();
     m_search = new QLineEdit(this); m_search->setObjectName("librarySearch");
+    m_search->setPlaceholderText(QStringLiteral("输入标题或分类关键词"));
     m_search->setAccessibleName(QStringLiteral("按标题与分类搜索资料，正文全文索引尚未接入")); m_search->setClearButtonEnabled(true);
     m_search->setMinimumHeight(36); searchRow->addWidget(m_search, 1);
     QPushButton* all = new QPushButton(QStringLiteral("查看全部"), this); all->setObjectName("secondaryButton");
@@ -117,6 +218,15 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
         it.value()->setText(0, CategoryLabel(it.key()) + QStringLiteral("（%1）").arg(categoryCounts.value(it.key())));
     for (auto it = groups.begin(); it != groups.end(); ++it)
         it.value()->setText(0, it.key() + QStringLiteral("（%1）").arg(groupCounts.value(it.key())));
+    if (articles) for (const LibraryEntry& entry : m_catalog.Entries()) {
+        if (entry.collection != "articles") continue;
+        QTreeWidgetItem* parent = categories.value(entry.category);
+        if (!parent) continue;
+        QTreeWidgetItem* article = new QTreeWidgetItem(parent, QStringList(entry.title));
+        article->setData(0, Qt::UserRole, "article");
+        article->setData(0, Qt::UserRole + 1, entry.id);
+        article->setToolTip(0, entry.title);
+    }
 
     m_pages = new QStackedWidget(split);
     QWidget* listPage = new QWidget(m_pages); QVBoxLayout* list = new QVBoxLayout(listPage);
@@ -130,10 +240,75 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     m_files->header()->setSectionResizeMode(1, QHeaderView::Fixed); m_files->setColumnWidth(1, 72);
     m_files->setMinimumHeight(220); m_files->setSelectionMode(QAbstractItemView::SingleSelection);
     m_files->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    list->addWidget(m_files, 1);
+    QHBoxLayout* pageControls = nullptr;
+    if (articles) {
+        QHBoxLayout* reading = new QHBoxLayout;
+        reading->setSpacing(7);
+        m_files->setMaximumWidth(225);
+        m_files->hide();
+        reading->addWidget(m_files);
+        QVBoxLayout* document = new QVBoxLayout;
+        QHBoxLayout* pageBar = new QHBoxLayout;
+        m_pdfStatus = Text(QStringLiteral("选择文章后显示原文"), "libraryPdfStatus", listPage);
+        m_pdfPrevious = new QPushButton(QStringLiteral("上一页"), listPage);
+        m_pdfPrevious->setObjectName("libraryPdfPrevious");
+        m_pdfNext = new QPushButton(QStringLiteral("下一页"), listPage);
+        m_pdfNext->setObjectName("libraryPdfNext");
+        pageBar->addWidget(m_pdfStatus, 1);
+        pageBar->addWidget(m_pdfPrevious);
+        pageBar->addWidget(m_pdfNext);
+        document->addLayout(pageBar);
+        m_pdfScroll = new QScrollArea(listPage);
+        m_pdfScroll->setObjectName("libraryPdfScroll");
+        m_pdfScroll->setWidgetResizable(false);
+        m_pdfScroll->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
+        m_pdfScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_pdfPage = new QLabel;
+        m_pdfPage->setObjectName("libraryPdfPage");
+        m_pdfPage->setAlignment(Qt::AlignCenter);
+        m_pdfPage->setText(QStringLiteral("从左侧列表选择文章，查看本地 PDF 原文。"));
+        m_pdfPage->setMinimumSize(360, 470);
+        m_pdfScroll->setWidget(m_pdfPage);
+        document->addWidget(m_pdfScroll, 1);
+        reading->addLayout(document, 1);
+        list->addLayout(reading, 1);
+        connect(m_pdfPrevious, &QPushButton::clicked, this, [this]() { --m_pdfPageIndex; RenderSelectedPdf(); });
+        connect(m_pdfNext, &QPushButton::clicked, this, [this]() { ++m_pdfPageIndex; RenderSelectedPdf(); });
+    } else {
+        list->addWidget(m_files, 1);
+        m_files->hide();
+        m_contractGrid = new QListWidget(listPage);
+        m_contractGrid->setObjectName("libraryContractGrid");
+        m_contractGrid->setAccessibleName(QStringLiteral("合同缩略图列表；双击可用系统程序预览"));
+        m_contractGrid->setViewMode(QListView::IconMode);
+        m_contractGrid->setMovement(QListView::Static);
+        m_contractGrid->setResizeMode(QListView::Adjust);
+        m_contractGrid->setFlow(QListView::LeftToRight);
+        m_contractGrid->setWrapping(true);
+        m_contractGrid->setWordWrap(true);
+        m_contractGrid->setTextElideMode(Qt::ElideRight);
+        m_contractGrid->setIconSize(QSize(132, 188));
+        m_contractGrid->setGridSize(QSize(148, 250));
+        m_contractGrid->setSpacing(3);
+        m_contractGrid->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_contractGrid->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_contractGrid->viewport()->installEventFilter(this);
+        list->addWidget(m_contractGrid, 1);
+        pageControls = new QHBoxLayout;
+        pageControls->addStretch();
+        m_previousPage = new QPushButton(QStringLiteral("上一页"), listPage);
+        m_previousPage->setObjectName("libraryPreviousPage");
+        m_nextPage = new QPushButton(QStringLiteral("下一页"), listPage);
+        m_nextPage->setObjectName("libraryNextPage");
+        m_pageInfo = Text(QString(), "libraryPageInfo", listPage);
+        pageControls->addWidget(m_previousPage);
+        pageControls->addWidget(m_pageInfo);
+        pageControls->addWidget(m_nextPage);
+        pageControls->addStretch();
+    }
     QHBoxLayout* detail = new QHBoxLayout;
     m_preview = new QLabel(listPage); m_preview->setObjectName("libraryPreview");
-    m_preview->setFixedSize(114, 138); m_preview->setAlignment(Qt::AlignCenter); m_preview->hide();
+    m_preview->setFixedSize(80, 92); m_preview->setAlignment(Qt::AlignCenter); m_preview->hide();
     detail->addWidget(m_preview);
     QVBoxLayout* actions = new QVBoxLayout;
     actions->setSpacing(8);
@@ -148,6 +323,7 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     m_fill = new QPushButton(QStringLiteral("填写模板…"), listPage); m_fill->setObjectName("libraryFillTemplate");m_fill->setVisible(!articles);m_fill->setEnabled(false);
     buttons->addWidget(m_open); buttons->addWidget(m_save);buttons->addWidget(m_fill); buttons->addStretch();
     actions->addLayout(buttons); detail->addLayout(actions, 1); list->addLayout(detail);
+    if (pageControls) list->addLayout(pageControls);
     m_pages->addWidget(listPage);
 
     QWidget* readerPage = new QWidget(m_pages); QVBoxLayout* readerLayout = new QVBoxLayout(readerPage);
@@ -167,6 +343,23 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     connect(m_categories, &QTreeWidget::currentItemChanged, this, &LibraryWorkspace::Filter);
     connect(m_files, &QTreeWidget::currentItemChanged, this, &LibraryWorkspace::SelectEntry);
     connect(m_files, &QTreeWidget::itemActivated, this, &LibraryWorkspace::OpenEntry);
+    if (m_contractGrid) {
+        connect(m_contractGrid, &QListWidget::currentItemChanged, this,
+                [this](QListWidgetItem* item) {
+            if (!item) return;
+            const QString id = item->data(Qt::UserRole).toString();
+            for (int row = 0; row < m_files->topLevelItemCount(); ++row) {
+                QTreeWidgetItem* file = m_files->topLevelItem(row);
+                if (file->data(0, Qt::UserRole).toString() == id) {
+                    m_files->setCurrentItem(file);
+                    return;
+                }
+            }
+        });
+        connect(m_contractGrid, &QListWidget::itemActivated, this, &LibraryWorkspace::OpenEntry);
+        connect(m_previousPage, &QPushButton::clicked, this, [this]() { --m_contractPage; ShowContractPage(); });
+        connect(m_nextPage, &QPushButton::clicked, this, [this]() { ++m_contractPage; ShowContractPage(); });
+    }
     connect(m_open, &QPushButton::clicked, this, &LibraryWorkspace::OpenEntry);
     connect(m_save, &QPushButton::clicked, this, &LibraryWorkspace::SaveEntry);
     connect(m_fill,&QPushButton::clicked,this,[this](){
@@ -191,6 +384,17 @@ void LibraryWorkspace::showEvent(QShowEvent* event)
     if (m_listingPending) Filter();
     else SelectEntry();
     QWidget::showEvent(event);
+    if (m_pdfPage && !m_pdfPath.isEmpty()) { m_pdfRenderedPage = -1; RenderSelectedPdf(); }
+}
+
+bool LibraryWorkspace::eventFilter(QObject* watched, QEvent* event)
+{
+    if (m_contractGrid && watched == m_contractGrid->viewport() && event->type() == QEvent::Resize) {
+        const int cardWidth = qMax(104, (m_contractGrid->viewport()->width() - 8) / 5);
+        m_contractGrid->setGridSize(QSize(cardWidth, 250));
+        m_contractGrid->setIconSize(QSize(cardWidth - 12, 188));
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 void LibraryWorkspace::Filter()
@@ -201,15 +405,17 @@ void LibraryWorkspace::Filter()
     const QString mode = node ? node->data(0, Qt::UserRole).toString() : "all";
     const QString selected = node ? node->data(0, Qt::UserRole + 1).toString() : QString();
     const QString query = m_search->text().trimmed();
+    if (m_pdfPage) m_files->setVisible(!query.isEmpty());
     int ready = 0;
     QList<LibraryEntry> matches;
     for (const LibraryEntry& entry : m_catalog.Entries()) {
         if (entry.collection != m_collection || (mode == "category" && entry.category != selected) ||
-            (mode == "group" && entry.group != selected)) continue;
+            (mode == "group" && entry.group != selected) || (mode == "article" && entry.id != selected)) continue;
         if (!query.isEmpty() && !(entry.title + " " + entry.category).contains(query, Qt::CaseInsensitive)) continue;
         matches.append(entry);
     }
     const QSet<QString> available = m_catalog.AvailableIds(matches);
+    if (m_contractGrid) { m_contractMatches = matches; m_contractPage = 0; }
     for (const LibraryEntry& entry : matches) {
         QTreeWidgetItem* row = new QTreeWidgetItem(m_files, QStringList() << entry.title <<
             (m_collection == "articles" ? (available.contains(entry.id) ? QStringLiteral("可阅读") : QStringLiteral("待接入")) : entry.format));
@@ -223,7 +429,40 @@ void LibraryWorkspace::Filter()
     else if (!count) m_count->setText(QStringLiteral("没有找到匹配资料。可缩短关键词，或点击“查看全部”。"));
     else if (ready < count) m_count->setText(QStringLiteral("%1 条资料 · %2 条可打开，%3 条原文待接入").arg(count).arg(ready).arg(count - ready));
     else m_count->setText(QStringLiteral("%1 份资料 · 已保存到本地，可离线打开").arg(count));
+    if (m_contractGrid) ShowContractPage();
+    else if (count) m_files->setCurrentItem(m_files->topLevelItem(0));
     SelectEntry();
+}
+
+void LibraryWorkspace::ShowContractPage()
+{
+    if (!m_contractGrid) return;
+    const int pageSize = 10;
+    const int pages = qMax(1, (m_contractMatches.size() + pageSize - 1) / pageSize);
+    m_contractPage = qBound(0, m_contractPage, pages - 1);
+    m_contractGrid->clear();
+    const int first = m_contractPage * pageSize;
+    for (int index = first; index < qMin(first + pageSize, m_contractMatches.size()); ++index) {
+        const LibraryEntry& entry = m_contractMatches.at(index);
+        QPixmap picture(m_catalog.FilePath(entry.preview));
+        if (picture.isNull()) {
+            picture = QPixmap(132, 188);
+            picture.fill(QColor("#F3F7FC"));
+            QPainter painter(&picture);
+            painter.setPen(QColor("#53708D"));
+            painter.drawRect(picture.rect().adjusted(0, 0, -1, -1));
+            painter.drawText(picture.rect(), Qt::AlignCenter, QStringLiteral("无预览\n%1").arg(entry.format));
+        }
+        QListWidgetItem* item = new QListWidgetItem(QIcon(picture), entry.title, m_contractGrid);
+        item->setData(Qt::UserRole, entry.id);
+        item->setToolTip(entry.title + QStringLiteral("\n") + entry.format);
+        item->setSizeHint(QSize(148, 250));
+        if (!m_catalog.IsAvailable(entry)) item->setForeground(QColor("#69798A"));
+    }
+    m_pageInfo->setText(QStringLiteral("%1 / %2").arg(m_contractPage + 1).arg(pages));
+    m_previousPage->setEnabled(m_contractPage > 0);
+    m_nextPage->setEnabled(m_contractPage + 1 < pages);
+    if (m_contractGrid->count()) m_contractGrid->setCurrentRow(0);
 }
 
 const LibraryEntry* LibraryWorkspace::SelectedEntry() const
@@ -239,17 +478,68 @@ void LibraryWorkspace::SelectEntry()
     const bool allowed = !m_authorization || m_authorization->Allows(m_collection == "articles" ? "tax-library" : "contract-library");
     m_open->setEnabled(ready && allowed); m_save->setEnabled(ready && allowed); m_preview->hide();
     m_fill->setEnabled(ready && allowed && m_collection=="contracts" && ContractTemplate::IsSupported(m_catalog.FilePath(entry->path)));
-    if (!entry) { m_note->setText(QStringLiteral("选择文件后查看说明。")); return; }
+    if (!entry) {
+        m_note->setText(QStringLiteral("选择文件后查看说明。"));
+        if (m_pdfPage) {
+            m_pdfPath.clear(); m_pdfPageCount = 0; m_pdfPageIndex = 0;
+            m_pdfPage->setPixmap(QPixmap());
+            m_pdfPage->setText(QStringLiteral("从左侧列表选择文章，查看本地 PDF 原文。"));
+            m_pdfStatus->setText(QStringLiteral("选择文章后显示原文"));
+            m_pdfPrevious->setEnabled(false); m_pdfNext->setEnabled(false);
+        }
+        return;
+    }
     m_note->setText(entry->title + "\n" + CategoryLabel(entry->category) +
                     (entry->note.isEmpty() ? QString() : "\n" + entry->note));
     if (entry->status == "ready" && !ready) m_note->setText(m_note->text() + QStringLiteral("\n文件缺失，请重新复制完整资料包。"));
     else if (!ready) m_note->setText(m_note->text() + QStringLiteral("\n原文资源尚未接入，当前无法打开或下载。"));
     if (!allowed) m_note->setText(m_note->text() + QStringLiteral("\n当前账号无此资料权限，请在“我的”核对授权。"));
+    if (m_pdfPage) {
+        const QString path = ready && allowed && QFileInfo(entry->path).suffix().compare("pdf", Qt::CaseInsensitive) == 0
+            ? m_catalog.FilePath(entry->path) : QString();
+        if (path != m_pdfPath) {
+            m_pdfPath = path; m_pdfPageIndex = 0; m_pdfPageCount = 0; m_pdfRenderedPage = -1;
+        }
+        if (path.isEmpty()) {
+            m_pdfPage->setPixmap(QPixmap());
+            m_pdfPage->setText(ready ? QStringLiteral("此格式请用系统程序打开原文。")
+                                      : QStringLiteral("原文资源尚未接入。"));
+            m_pdfStatus->setText(entry->title);
+            m_pdfPrevious->setEnabled(false); m_pdfNext->setEnabled(false);
+        } else RenderSelectedPdf();
+    }
     const QString preview = m_catalog.FilePath(entry->preview);
     if (!preview.isEmpty()) {
         const QPixmap picture(preview);
         if (!picture.isNull()) { m_preview->setPixmap(picture.scaled(m_preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation)); m_preview->show(); }
     }
+}
+
+void LibraryWorkspace::RenderSelectedPdf()
+{
+    if (!m_pdfPage || m_pdfPath.isEmpty()) return;
+    const int targetWidth = qMax(480, m_pdfScroll->viewport()->width() - 16);
+    if (m_pdfRenderedPage != m_pdfPageIndex || m_pdfRenderedWidth != targetWidth) {
+        QString error;
+        const QImage page = RenderPdfPage(m_pdfPath, m_pdfPageIndex, targetWidth, &m_pdfPageCount, &error);
+        m_pdfPage->setPixmap(QPixmap());
+        if (page.isNull()) {
+            m_pdfPage->setText(error);
+            m_pdfPage->resize(qMax(360, targetWidth), 470);
+        } else {
+            m_pdfPage->setText(QString());
+            m_pdfPage->setPixmap(QPixmap::fromImage(page));
+            m_pdfPage->resize(page.size());
+        }
+        m_pdfRenderedPage = m_pdfPageIndex;
+        m_pdfRenderedWidth = targetWidth;
+        m_pdfScroll->verticalScrollBar()->setValue(0);
+    }
+    const LibraryEntry* entry = SelectedEntry();
+    m_pdfStatus->setText(QStringLiteral("%1 · %2 / %3").arg(entry ? entry->title : QString())
+                         .arg(m_pdfPageIndex + 1).arg(m_pdfPageCount));
+    m_pdfPrevious->setEnabled(m_pdfPageIndex > 0);
+    m_pdfNext->setEnabled(m_pdfPageIndex + 1 < m_pdfPageCount);
 }
 
 void LibraryWorkspace::OpenEntry()

@@ -145,6 +145,7 @@ private slots:
     void sourceInfoDialog();
     void nativeWindowSizesAndDpi();
     void secondaryModuleViewport();
+    void libraryRecordingViewport();
     void recordingViewportAndResultReveal();
     void recordingComparisonGeometry();
     void recordingIncomeFormsSocialOption();
@@ -217,6 +218,48 @@ void SmartTaxTest::secondaryModuleViewport()
                 QCOMPARE(area->verticalScrollBar()->maximum(), 0);
                 if (tab != 1) QCOMPARE(tabs->widget(tab)->findChildren<QPushButton*>().count(), 0);
             }
+        }
+    }
+}
+
+void SmartTaxTest::libraryRecordingViewport()
+{
+    if (qgetenv("SYY_LIBRARY_PATH").isEmpty()) QSKIP("Set SYY_LIBRARY_PATH to exercise local materials.");
+    MainWindow window;
+    window.show(); window.resize(1248, 828);
+    QListWidget* modules = window.findChild<QListWidget*>("moduleList"); QVERIFY(modules);
+    for (const QString& id : {QStringLiteral("contract-library"), QStringLiteral("tax-library")}) {
+        modules->setCurrentRow(ModuleRow(modules, id));
+        QTest::qWait(120);
+        LibraryWorkspace* workspace = nullptr;
+        for (LibraryWorkspace* page : window.findChildren<LibraryWorkspace*>())
+            if (page->isVisible()) workspace = page;
+        QVERIFY(workspace);
+        QScrollArea* outer = nullptr;
+        for (QWidget* parent = workspace->parentWidget(); parent; parent = parent->parentWidget())
+            if ((outer = qobject_cast<QScrollArea*>(parent))) break;
+        if (outer) {
+            QCOMPARE(outer->verticalScrollBar()->maximum(), 0);
+            QCOMPARE(outer->horizontalScrollBar()->maximum(), 0);
+        }
+        if (id == QStringLiteral("contract-library")) {
+            QListWidget* grid = workspace->findChild<QListWidget*>("libraryContractGrid");
+            QVERIFY(grid && grid->isVisible());
+            QCOMPARE(grid->count(), 10);
+            QCOMPARE(grid->verticalScrollBar()->maximum(), 0);
+        } else {
+            QTreeWidget* files = workspace->findChild<QTreeWidget*>("libraryFiles");
+            QVERIFY(files && files->isHidden());
+            QCOMPARE(files->topLevelItemCount(), 149);
+            QLabel* pdf = workspace->findChild<QLabel*>("libraryPdfPage");
+            QVERIFY(pdf && pdf->isVisible() && pdf->pixmap() && !pdf->pixmap()->isNull());
+        }
+        if (qEnvironmentVariableIntValue("SYY_CAPTURE")) {
+            QDir().mkpath("capture");
+            const QString file = id == QStringLiteral("contract-library")
+                ? QStringLiteral("capture/u5-contract-recording-1248.png")
+                : QStringLiteral("capture/u5-library-recording-1248.png");
+            QVERIFY(window.grab().save(file));
         }
     }
 }
