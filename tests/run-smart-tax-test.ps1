@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$QtRoot,
-    [Parameter(Mandatory=$true)][string]$MingwRoot
+    [Parameter(Mandatory=$true)][string]$MingwRoot,
+    [string]$TestFunction
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -23,7 +24,11 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Smart-tax qmake failed.' }
         & (Join-Path $MingwRoot 'bin\mingw32-make.exe') '-j2'
         if ($LASTEXITCODE -ne 0) { throw 'Smart-tax compilation failed.' }
-        & (Join-Path $buildDir 'release\smart-tax-test.exe')
+        if ($TestFunction) {
+            & (Join-Path $buildDir 'release\smart-tax-test.exe') $TestFunction
+        } else {
+            & (Join-Path $buildDir 'release\smart-tax-test.exe')
+        }
         if ($LASTEXITCODE -ne 0) { throw 'Smart-tax tests failed.' }
     } finally { Pop-Location }
 } finally {

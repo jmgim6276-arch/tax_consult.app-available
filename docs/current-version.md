@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## 年薪规划内联结果与联动金额源码候选
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50)，以 `7944a8974811ff822a1ef1af70c6bce97e817d45` / `checkpoint/20261009-secondary-modules-compact-source` 为基线，拟标记 `checkpoint/20261009-annual-inline-feedback-source`。年薪规划现在直接在当前页展示原计算引擎的完整结果片段和三类企业表格，表格随结果区宽度排版，已移除本页“打开完整报告”；两种社保联动模式在计算完成后按引擎结果回填社保／公积金，切到仅社保模式会保留原公积金。Qt 5.9/MinGW 原生测试编译及 `annualFullInlineResult`、`annualLinkedFeedback`、`samplePagesAndCapture` 定向测试通过，样例 A/B/D 的最终回填检查分别为 `951.5/692`、`1006.5/692`、`951.5/156.8`。截图抓取时原有渐进动画仍在进行，不能据此声称最终视觉或录屏等价。年度帮助、社保／公积金原配置、专项扣除八分组、真实十二列逐月表和动态说明尚未接线：本机原始算税源码文件夹及同名 ZIP 只有 `qgzchdlg.cpp`，缺其引用的 `qsbgjjdlg`、`qzxfjkcdlg`、`qgzmonthdlg` 文件。用户另提供的已安装程序目录 `C:\Users\Public\syycszj\seps` 含无扩展名的历史说明媒体，尚未接入或验证其内容。下一步继续定位原窗口源码并核对这些媒体，再逐项完成 Issue #50 的剩余验收。
+
+**当前用户运行包不变：**`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`，应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362`，manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW `business_engine` Release、raster QWidget。年薪规划新源码运行状态 `pending:checkpoint/20261009-annual-inline-feedback-source`；源码回退 `checkpoint/20261009-secondary-modules-compact-source`，运行回退 `_18` 整目录。此候选不代表完整产品构建、打包或客户发布。
+
 ## 一级板块遗漏复核与财税／票据紧凑源码候选
 
 2026-10-09，关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45)，从 `7dffb14c9b4fdc63c2d63e3ff726bfb98a0ce7c6` / `checkpoint/20261009-u7-approved-u18-visual` 继续；本次源码预定检查点 `checkpoint/20261009-secondary-modules-compact-source`。上一轮 U7 只核验智能算税的六张图；U4/U5 有功能接线，却未达到其余一级板块的录屏视觉等价。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)列明原帧、真实能力及缺口。本次源码将财税体检、票据处理的可见标题与录屏统一，压缩文件区，票据四页签前置，并给缺接口的批量处理页补六列表结构和四组不可执行的能力分区。Qt 5.9/MinGW [测试构建](ui-redesign/logs/u4-282-secondary-qt-build.log)、[1248×828 非截图几何](ui-redesign/logs/u4-283-secondary-geometry.log)和[状态回归](ui-redesign/logs/u4-284-secondary-state.log)通过；[现有算税页面非截图回归](ui-redesign/logs/u4-285-secondary-nocapture.log)为 5 Pass、0 Fail；[完整业务 EXE 编译](ui-redesign/logs/u4-286-secondary-business-build.log)退出 0，[静态检查](ui-redesign/logs/u4-287-secondary-static.log)通过。这些结果不证明原帧视觉、三项缺接口能力或财税指标总览完成。共享工作区另有未提交课程文件，未纳入此检查点；这些构建日志属于共享工作区，后续需在隔离源码状态重新构建、核验后才能打包。

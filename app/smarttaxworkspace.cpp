@@ -708,6 +708,15 @@ QString BlueSamplePreview(QString html)
     html.replace(QLatin1String("font-size:14px"),QLatin1String("font-size:15px"),Qt::CaseInsensitive);
     return html;
 }
+QString AnnualPlanningPreview(const QString& source)
+{
+    // Keep the original result markup and values; only adapt its preview
+    // colors and fixed-width business table to the available pane width.
+    QString html=BlueSamplePreview(source);
+    html.replace(QLatin1String("<table width='1000' border='1'"),
+        QLatin1String("<table width='100%' border='1' style='background-color:#F7FBFF;color:#164B82;border-color:#7196B9'"));
+    return html;
+}
 QString CompactCardPreview(const QString& source, const QFontMetrics& metrics, int width, int maxLines=4, bool wrap=false);
 QString CompactResultPreview(const SmartTaxResult& result, const QFontMetrics& metrics, int width,int maxRows=3)
 {
@@ -1224,7 +1233,9 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
             action->setEnabled(button->isEnabled());
             QObject::connect(action,&QAction::triggered,button,&QPushButton::click);
         };
-        addButton(m_copy); addButton(m_export); addButton(m_openReport);
+        if(CurrentScenario().id!="annual-planning") {
+            addButton(m_copy); addButton(m_export); addButton(m_openReport);
+        }
         menu.addSeparator(); addButton(reset);
         menu.exec(m_result->mapToGlobal(position));
     });
@@ -1651,7 +1662,8 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     const bool smallForm=!sample && !sixModes && !fourForms && CurrentScenario().fields.size()<=6 &&
         !records && CurrentScenario().id!="equity-structure";
     if(m_body->orientation()!=Qt::Vertical) m_body->setOrientation(Qt::Vertical);
-    m_body->setMinimumHeight(0);
+    m_body->setMinimumHeight(annual && !m_resultHtml.isEmpty()?
+        246+m_result->minimumHeight()+135:0);
     m_body->setMaximumHeight(QWIDGETSIZE_MAX);
     if(dualVat) {
         m_body->widget(0)->setMinimumHeight(0);
@@ -1666,7 +1678,8 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         smallForm?365:!sample && fields>=7?405:sample?165:195);
     m_body->widget(0)->setMaximumHeight(CurrentScenario().id=="salary"?300:
         annual?246:sample?310:sixModes?117:fourForms?130:multiSource?QWIDGETSIZE_MAX:propertySale?270:QWIDGETSIZE_MAX);
-    m_body->widget(1)->setMinimumHeight(records?145:sixModes?365:fourForms?365:longForm?160:annual?155:sample?180:205);
+    m_body->widget(1)->setMinimumHeight(records?145:sixModes?365:fourForms?365:longForm?160:
+        annual?qMax(155,m_result->minimumHeight()+135):sample?180:205);
     m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
     m_resultSpacer->setVisible(annual);
     m_body->setStretchFactor(0,sixModes || fourForms?1:annual?3:2);
@@ -1943,11 +1956,9 @@ void SmartTaxWorkspace::ChangeScenario()
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison);m_export->setVisible(!sample && !comparison);
-    m_openReport->setVisible(true);
+    m_openReport->setVisible(scenario.id!="annual-planning");
     if(scenario.id=="annual-planning") {
-        m_resultHeaderLayout->addWidget(m_openReport);
-        m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-size:14px;min-height:0;max-height:20px;padding:0;}"));
-        m_openReport->setFixedHeight(20);
+        m_openReport->hide();
     } else if(!multiSource && !dualVat) {
         m_resultActionsLayout->insertWidget(2,m_openReport);
         m_openReport->setStyleSheet(QString());
@@ -2178,7 +2189,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_resultTitle->setText(scenario.id=="annual-planning"?QStringLiteral("结果："):QString());
         m_resultTitle->setVisible(scenario.id=="annual-planning");
         m_result->setMinimumHeight(scenario.id=="annual-planning"?130:160);
-        m_result->setMaximumHeight(scenario.id=="annual-planning"?130:QWIDGETSIZE_MAX);
+        m_result->setMaximumHeight(QWIDGETSIZE_MAX);
     }
     if(scenario.id=="company-closure"){
         auto import=new QPushButton(QStringLiteral("从财报核对并回填期末余额"),m_inputForm);import->setObjectName("closureImportBalances");m_form->addWidget(import);
@@ -3715,6 +3726,7 @@ void SmartTaxWorkspace::InvalidateResult()
     if(IsSampleScenario(CurrentScenario().id)) {
         SetResultAppearance(m_result,false);
         m_result->setHtml(QString());
+        if(CurrentScenario().id=="annual-planning")m_result->setMinimumHeight(130);
         static_cast<ResultBrowser*>(m_result)->SetNotice(hadResult ?
             QStringLiteral("参数已变更，之前的计算结果已失效。请重新计算。") :
             QStringLiteral("尚未测算。填写参数后，点击“%1”查看结果。").arg(m_calculate->text()));
@@ -3846,6 +3858,19 @@ void SmartTaxWorkspace::CalculationFinished()
     if(!result.ok) { ShowError(result.error,result.errorField); return; }
     const QString summary=RenderResult(result);
     m_resultHtml=result.reportHtml.isEmpty()?summary:result.reportHtml;
+    if(CurrentScenario().id=="annual-planning") {
+        const QComboBox* mode=qobject_cast<QComboBox*>(m_inputs.value("linked"));
+        const int linked=mode?mode->currentData().toInt():0;
+        for(const SmartTaxRow& row:result.rows) {
+            const QString field=row.id=="adjustedSocial" && linked>0?QStringLiteral("social"):
+                row.id=="adjustedFund" && linked==2?QStringLiteral("fund"):QString();
+            QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(field));
+            if(!edit)continue;
+            const QSignalBlocker blocker(edit);
+            const double displayed=row.value/(m_currentUnit==SmartTaxRequest::Yuan?1:10000);
+            edit->setText(QString::number(displayed,'g',15));
+        }
+    }
     if(CurrentScenario().id=="people-planning" && m_records) {
         // Read the original engine's ten-column HTML table. No per-person tax is recomputed in Qt.
         const QRegularExpression tablePattern(QStringLiteral("<table[^>]*>(.*?)</table>"),
@@ -3893,9 +3918,14 @@ void SmartTaxWorkspace::CalculationFinished()
     if(IsSampleScenario(CurrentScenario().id)) {
         static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
         SetResultAppearance(m_result,true);
-        m_result->setHtml(BlueSamplePreview(CompactResultPreview(result,m_result->fontMetrics(),m_result->width())));
+        if(CurrentScenario().id=="annual-planning") {
+            m_result->setHtml(AnnualPlanningPreview(result.detailHtml));
+            const int contentHeight=int(std::ceil(m_result->document()->size().height()))+16;
+            m_result->setMinimumHeight(qBound(310,contentHeight,700));
+            m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        } else m_result->setHtml(BlueSamplePreview(CompactResultPreview(result,m_result->fontMetrics(),m_result->width())));
         m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
-        m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        if(CurrentScenario().id!="annual-planning")m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         m_result->verticalScrollBar()->setValue(0);
         m_result->horizontalScrollBar()->setValue(0);
     } else {
