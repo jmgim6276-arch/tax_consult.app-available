@@ -2,6 +2,14 @@
 
 > **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
 
+## 年薪规划 v1.1：字段图标语义源码阶段
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50)，从 `f42bbc57f879b1a7c870c2209bd60a1518562444` / `checkpoint/20261009-annual-adjusted-deductions-source` 继续；本阶段预定 `checkpoint/20261009-annual-field-icons-source`。年薪页五行输入只显示年收入帮助、社保编辑、专项扣除编辑三个语义图标；公积金、月份和隐藏模式字段不再创建通用问号。三个缺原版资源的入口明确禁用并标出待恢复，不再触发错误的通用帮助窗口。此禁用状态不等于入口功能验收；原版帮助、地区配置和八组专项扣除仍等待真实代码／资源。缩小图标并调整年薪标签宽度，避免遮住右侧边界；其他场景原帮助逻辑不变。
+
+Qt 5.9/MinGW `smart-tax-test` Release 实际编译通过；[字段图标、联动金额、完整结果、链接及现有页面几何定向测试](ui-redesign/logs/u8-annual-field-icons.log)为 7 Pass、0 Fail、0 Skip。字段测试核对三个图标的语义、缺源状态、缺席的多余图标及可见边界；年度页面 1248×828 无表单滚动。两次自动截图观察发现原 30px 按钮挤出边界，最终 20px 图标和 164px 标签由几何断言验证，未追加第三轮自动截图；未作原录屏视觉等价声明。本阶段未编译完整业务 EXE。
+
+本机现役完整包仍为 `_19`，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`；manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，包内应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。新源码运行状态 `pending:checkpoint/20261009-annual-field-icons-source`；源码回退到 `checkpoint/20261009-annual-adjusted-deductions-source`，运行回退仍为 `_19` 整目录。下一步审计 A01–A27 的非缺源项，补足有真实数据支持的状态与回归，再尝试完整业务编译。此阶段不合并、不部署、不向客户发布。
+
 ## 年薪规划 v1.1：联动结果金额回填源码阶段
 
 2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50)，从 `a0cb6f9343683cb02610255a8d5602f6f3657838` / `checkpoint/20261009-annual-inline-result-source` 继续；本阶段预定 `checkpoint/20261009-annual-adjusted-deductions-source`。联动计算成功且请求仍有效时，直接读取现有引擎的 `adjustedSocial` / `adjustedFund` 结果行回填年薪表单；仅社保模式只更新社保，双联动更新两项。回填以信号阻断避免把已完成方案误判为输入改动；固定模式维持输入。算法、初始默认值与导出的完整 HTML 不变。

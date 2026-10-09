@@ -153,6 +153,7 @@ private slots:
     void annualRecordingLinks();
     void annualInlineResult();
     void annualAdjustedDeductions();
+    void annualFieldIcons();
     void sidebarRecordingArticles();
     void recordingFooterLinks();
     void peopleSyncSourceBehavior();
@@ -538,6 +539,29 @@ void SmartTaxTest::annualAdjustedDeductions()
     const QString finalFund=fund->text();
     linked->setCurrentIndex(linked->findData(1));
     QCOMPARE(fund->text(),finalFund);
+}
+
+void SmartTaxTest::annualFieldIcons()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
+    const QStringList ids={QStringLiteral("gross"),QStringLiteral("social"),QStringLiteral("special")};
+    for(const QString& id:ids) {
+        auto button=workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+id);QVERIFY(button);
+        QVERIFY(!button->icon().isNull());
+        QVERIFY(!button->isEnabled());
+        QVERIFY(button->accessibleDescription().contains(QStringLiteral("待恢复")));
+        QVERIFY(button->accessibleName().startsWith(id=="gross"?QStringLiteral("查看"):QStringLiteral("编辑")));
+        QVERIFY(button->mapTo(form->viewport(),QPoint(button->width(),0)).x()<=form->viewport()->width());
+    }
+    for(const QString& id:{QStringLiteral("fund"),QStringLiteral("months"),QStringLiteral("linked")})
+        QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+id));
+    const QString capture=QString::fromLocal8Bit(qgetenv("SYY_ANNUAL_CAPTURE_PATH"));
+    if(!capture.isEmpty())QVERIFY(window.grab().save(capture));
+    QVERIFY(workspace->OpenScenario("invoice-uplift"));
+    QVERIFY(workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross"));
 }
 
 void SmartTaxTest::peopleSyncSourceBehavior()

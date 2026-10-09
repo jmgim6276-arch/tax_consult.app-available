@@ -665,6 +665,31 @@ QString Amount(double value)
     // Normalize sub-cent negative zero without changing calculation values.
     return QLocale(QLocale::English).toString(std::abs(value)<0.0005 ? 0 : value,'f',2);
 }
+
+QIcon AnnualFieldIcon(bool edit)
+{
+    QPixmap pixmap(40,40);
+    pixmap.setDevicePixelRatio(2);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.scale(2,2);
+    painter.setPen(QPen(QColor("#37668F"),1.5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+    painter.setBrush(Qt::NoBrush);
+    if(edit) {
+        painter.drawRoundedRect(QRectF(2.5,2.5,11,14),1.5,1.5);
+        painter.drawLine(QPointF(5,6),QPointF(10,6));
+        painter.drawLine(QPointF(5,9),QPointF(8,9));
+        painter.drawLine(QPointF(10,15),QPointF(17,8));
+        painter.drawLine(QPointF(11.5,16.5),QPointF(18.5,9.5));
+        painter.drawLine(QPointF(10,15),QPointF(11.5,16.5));
+    } else {
+        painter.drawEllipse(QRectF(2.5,2.5,15,15));
+        QFont font=painter.font();font.setPixelSize(13);font.setBold(true);painter.setFont(font);
+        painter.drawText(QRectF(2.5,2,15,16),Qt::AlignCenter,QStringLiteral("?"));
+    }
+    return QIcon(pixmap);
+}
 QString SampleFieldLabel(const QString& scenarioId,const SmartTaxField& field)
 {
     if(scenarioId=="invoice-uplift") {
@@ -2073,7 +2098,7 @@ void SmartTaxWorkspace::ChangeScenario()
             if(f.id!="linked") {
                 if(scenario.id=="invoice-uplift" && !choiceGroup) inputRow->addSpacing(25);
                 if(scenario.id=="annual-planning") inputRow->addSpacing(14);
-                label->setFixedWidth(scenario.id=="invoice-uplift"?(choiceGroup?115:301):180);
+                label->setFixedWidth(scenario.id=="invoice-uplift"?(choiceGroup?115:301):164);
                 inputRow->addWidget(label);
             } else {label->hide();inputRow->addSpacing(80);}
             if(choiceGroup) {
@@ -2138,17 +2163,36 @@ void SmartTaxWorkspace::ChangeScenario()
                 }
             }
         }
-        auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);help->setAccessibleName(QStringLiteral("查看%1帮助").arg(f.label));help->setToolTip(help->accessibleName());
-        if(sample && scenario.id=="invoice-uplift") {
-            help->setFixedSize(17,17);
-            help->setStyleSheet(QStringLiteral("QToolButton{background:#D42B48;color:white;border:0;border-radius:8px;font-size:12px;font-weight:bold;padding:0;}"));
-            const int labelStart=choiceGroup?0:25;
-            const int labelEnd=choiceGroup?115:326;
-            const int x=qMin(labelStart+QFontMetrics(label->font()).width(display)+10,labelEnd-17);
-            help->move(x,8);help->raise();
-        } else if(!sample || f.id!="linked") inputRow->addWidget(help);
-        else help->hide();
-        connect(help,&QToolButton::clicked,this,[this,scenario,f](){OpenHelp(scenario,"field-"+f.id);});cellLayout->addLayout(inputRow);
+        const bool annualFieldAction=scenario.id=="annual-planning" &&
+            (f.id=="gross" || f.id=="social" || f.id=="special");
+        if(scenario.id!="annual-planning" || annualFieldAction) {
+            auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
+            if(annualFieldAction) {
+                const bool edit=f.id!="gross";
+                help->setText(QString());help->setIcon(AnnualFieldIcon(edit));
+                help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
+                help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
+                help->setAccessibleName((edit?QStringLiteral("编辑"):QStringLiteral("查看"))+f.label);
+                help->setAccessibleDescription(QStringLiteral("原版窗口或资料待恢复"));
+                help->setToolTip(help->accessibleName()+QStringLiteral("（原版资源待恢复）"));
+                help->setEnabled(false);
+                inputRow->addWidget(help);
+            } else {
+                help->setAccessibleName(QStringLiteral("查看%1帮助").arg(f.label));
+                help->setToolTip(help->accessibleName());
+                if(sample && scenario.id=="invoice-uplift") {
+                    help->setFixedSize(17,17);
+                    help->setStyleSheet(QStringLiteral("QToolButton{background:#D42B48;color:white;border:0;border-radius:8px;font-size:12px;font-weight:bold;padding:0;}"));
+                    const int labelStart=choiceGroup?0:25;
+                    const int labelEnd=choiceGroup?115:326;
+                    const int x=qMin(labelStart+QFontMetrics(label->font()).width(display)+10,labelEnd-17);
+                    help->move(x,8);help->raise();
+                } else if(!sample || f.id!="linked") inputRow->addWidget(help);
+                else help->hide();
+                connect(help,&QToolButton::clicked,this,[this,scenario,f](){OpenHelp(scenario,"field-"+f.id);});
+            }
+        }
+        cellLayout->addLayout(inputRow);
         if(sample && ((scenario.id=="invoice-uplift" && (f.id=="gross" || f.id=="invoiceType" || f.id=="region" || f.id=="burden")) ||
             (scenario.id=="annual-planning" && f.id=="gross"))) {
             QLabel* required=new QLabel(QStringLiteral("*"),cell);
