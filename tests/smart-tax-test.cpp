@@ -18,7 +18,9 @@
 #include "dialogs/sourceinfodialog.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/socialcontributiondialog.h"
+#include "dialogs/deductionitemsdialog.h"
 #include "dialogs/qgzchdlg.h"
+#include "dialogs/annualplanningcontroller.h"
 #include <QTimer>
 #include <QClipboard>
 
@@ -27,6 +29,7 @@
 #include <QComboBox>
 #include <QDateEdit>
 #include <QDoubleSpinBox>
+#include <QSpinBox>
 #include <QDialog>
 #include <QTabBar>
 #include <QTabWidget>
@@ -160,6 +163,10 @@ private slots:
     void annualInlineResult();
     void annualAdjustedDeductions();
     void socialContributionIntegration();
+    void deductionRulesAndPeriods();
+    void deductionDialogState();
+    void deductionAnnualBridge();
+    void deductionWorkspaceEntry();
     void socialDialogCompactControls();
     void socialDialogCanDrag();
     void annualFieldIcons();
@@ -171,6 +178,201 @@ private slots:
     void recordingEquityDrag();
     void equitySparseSlots();
 };
+
+void SmartTaxTest::deductionRulesAndPeriods()
+{
+    const QString data=QFINDTESTDATA("../app/deduction-items/rules.json");QVERIFY(!data.isEmpty());
+    qputenv("SYY_DEDUCTION_RULES_DATA",data.toLocal8Bit());
+    const DeductionRules rules=DeductionItems::Load();QVERIFY(rules.IsValid());
+    QJsonObject state=DeductionItems::DefaultState();
+    DeductionResult result=DeductionItems::Calculate(rules,state);QVERIFY(result.ok);
+    QCOMPARE(result.previewMonthlyCents,qint64(1050000));
+    QCOMPARE(result.monthlySpecialCents,qint64(890000));
+    QCOMPARE(result.monthlyOtherCents,qint64(130000));
+    QCOMPARE(result.annualCertificateCents,qint64(360000));
+    QCOMPARE(result.AnnualCents(6),qint64(6480000));
+    QCOMPARE(result.AnnualCents(12),qint64(12600000));
+    QJsonObject baby=state["baby"].toObject();baby["selected"]=false;state["baby"]=baby;
+    QCOMPARE(DeductionItems::Calculate(rules,state).previewMonthlyCents,qint64(850000));
+    baby["selected"]=true;state["baby"]=baby;
+    baby["count"]=2;baby["shared"]=true;state["baby"]=baby;
+    QCOMPARE(DeductionItems::Calculate(rules,state).previewMonthlyCents,qint64(1050000));
+    baby["count"]=0;state["baby"]=baby;QVERIFY(!DeductionItems::Calculate(rules,state).ok);
+    baby["count"]=1;baby["shared"]=false;state["baby"]=baby;
+    QJsonObject child=state["child"].toObject();child["count"]=3;child["shared"]=true;state["child"]=child;
+    QJsonObject loan=state["housing_loan"].toObject();loan["selected"]=true;loan["shared"]=true;state["housing_loan"]=loan;
+    QJsonObject rent=state["housing_rent"].toObject();rent["selected"]=false;state["housing_rent"]=rent;
+    QJsonObject medical=state["medical"].toObject();medical["annual_amount"]=4004;state["medical"]=medical;
+    QJsonObject other=state["supplements"].toObject();other["annuity_amount"]=50;
+    other["deferred_annuity_amount"]=60;state["supplements"]=other;
+    result=DeductionItems::Calculate(rules,state);QVERIFY(result.ok);
+    QCOMPARE(result.previewMonthlyCents,qint64(984367));
+    QCOMPARE(result.annualMedicalCents,qint64(400400));
+    QCOMPARE(result.AnnualCents(6)-result.WithholdingCents(6),qint64(400400));
+    QCOMPARE(result.AnnualCents(12)-result.WithholdingCents(12),qint64(400400));
+    rent["selected"]=true;state["housing_rent"]=rent;
+    QVERIFY(!DeductionItems::Calculate(rules,state).ok);
+    rent["selected"]=false;state["housing_rent"]=rent;
+    QJsonObject elderly=state["elderly"].toObject();elderly["only_child"]=false;elderly["amount"]=1500.01;state["elderly"]=elderly;
+    QVERIFY(!DeductionItems::Calculate(rules,state).ok);
+    elderly["amount"]=1500;state["elderly"]=elderly;
+    QVERIFY(DeductionItems::Calculate(rules,state).ok);
+    elderly["amount"]=-1;state["elderly"]=elderly;
+    QVERIFY(!DeductionItems::Calculate(rules,state).ok);
+    elderly["amount"]=1500;state["elderly"]=elderly;
+    other["deferred_annuity_amount"]=1000.01;state["supplements"]=other;
+    QVERIFY(!DeductionItems::Calculate(rules,state).ok);
+    other["deferred_annuity_amount"]=1000;other["health_insurance_amount"]=200.01;
+    state["supplements"]=other;QVERIFY(!DeductionItems::Calculate(rules,state).ok);
+    other["health_insurance_amount"]=200;state["supplements"]=other;
+    medical["annual_amount"]=80000;state["medical"]=medical;
+    QVERIFY(DeductionItems::Calculate(rules,state).ok);
+    medical["annual_amount"]=80000.01;state["medical"]=medical;
+    QVERIFY(!DeductionItems::Calculate(rules,state).ok);
+    state["unknown"]=true;QVERIFY(!DeductionItems::Calculate(rules,state).ok);
+    QTemporaryDir directory;QVERIFY(directory.isValid());
+    const QString updated=directory.filePath("rules.json");QVERIFY(QFile::copy(data,updated));
+    qputenv("SYY_DEDUCTION_RULES_DATA",updated.toLocal8Bit());
+    DeductionSnapshot old;old.confirmed=true;old.eligibilityReviewed=true;
+    old.rules=DeductionItems::Load();old.state=DeductionItems::DefaultState();
+    QFile source(updated);QVERIFY(source.open(QIODevice::ReadOnly));
+    QJsonObject document=QJsonDocument::fromJson(source.readAll()).object();source.close();
+    document["version"]=2;QVERIFY(source.open(QIODevice::WriteOnly|QIODevice::Truncate));
+    source.write(QJsonDocument(document).toJson());source.close();
+    QVERIFY(!DeductionItems::IsCurrent(old));
+    QCOMPARE(DeductionItems::Load().version,2);
+    DeductionItemsDialog reopened(old);
+    QVERIFY(reopened.findChild<QLabel*>("deductionStatus")->text().contains(QStringLiteral("版本")));
+    qunsetenv("SYY_DEDUCTION_RULES_DATA");
+}
+
+void SmartTaxTest::deductionDialogState()
+{
+    const QString data=QFINDTESTDATA("../app/deduction-items/rules.json");QVERIFY(!data.isEmpty());
+    qputenv("SYY_DEDUCTION_RULES_DATA",data.toLocal8Bit());
+    DeductionSnapshot empty;
+    DeductionItemsDialog dialog(empty);dialog.show();QTest::qWait(80);
+    QCOMPARE(dialog.size(),QSize(838,724));
+    QVERIFY(!(dialog.windowFlags()&Qt::FramelessWindowHint));
+    QCOMPARE(dialog.findChild<QLabel*>("deductionMonthlyTotal")->text(),QStringLiteral("10500.00"));
+    QCOMPARE(dialog.findChildren<QWidget*>(QRegularExpression("deductionRow_.*")).size(),8);
+    if(!qgetenv("SYY_DEDUCTION_SCREENSHOT_DIR").isEmpty()) {
+        const QString dir=QString::fromLocal8Bit(qgetenv("SYY_DEDUCTION_SCREENSHOT_DIR"));
+        const QString suffix=qgetenv("QT_SCALE_FACTOR").isEmpty()?QStringLiteral("838x724"):QStringLiteral("125pct");
+        QVERIFY(dialog.grab().save(dir+"/deduction-qt-"+suffix+".png"));
+    }
+    auto loan=dialog.findChild<QCheckBox*>("deduction_housing_loan.selected");QVERIFY(loan);
+    auto rent=dialog.findChild<QCheckBox*>("deduction_housing_rent.selected");QVERIFY(rent);
+    loan->click();QVERIFY(loan->isChecked());QVERIFY(!rent->isChecked());
+    rent->click();QVERIFY(rent->isChecked());QVERIFY(!loan->isChecked());
+    auto baby=dialog.findChild<QCheckBox*>("deduction_baby.selected");QVERIFY(baby);
+    baby->click();QVERIFY(!dialog.findChild<QSpinBox*>("deduction_baby_count")->isEnabled());
+    QCOMPARE(dialog.findChild<QLabel*>("deductionMonthlyTotal")->text(),QStringLiteral("8500.00"));
+    dialog.findChild<QPushButton*>("deductionCancel")->click();QCOMPARE(dialog.result(),int(QDialog::Rejected));
+    QVERIFY(!dialog.Selection().confirmed);
+    DeductionItemsDialog confirmed(empty);confirmed.show();QTest::qWait(20);
+    QTimer::singleShot(20,&confirmed,[](){
+        for(QWidget* widget:QApplication::topLevelWidgets())
+            if(auto box=qobject_cast<QMessageBox*>(widget))if(box->isVisible())box->button(QMessageBox::Yes)->click();
+    });
+    confirmed.findChild<QPushButton*>("deductionConfirm")->click();
+    QVERIFY2(confirmed.Selection().confirmed,qPrintable(confirmed.findChild<QLabel*>("deductionStatus")->text()));
+    QVERIFY(confirmed.Selection().eligibilityReviewed);
+    QVERIFY(DeductionItems::IsCurrent(confirmed.Selection()));
+    DeductionItemsDialog reopened(confirmed.Selection());
+    QCOMPARE(reopened.findChild<QLabel*>("deductionMonthlyTotal")->text(),QStringLiteral("10500.00"));
+    qunsetenv("SYY_DEDUCTION_RULES_DATA");
+}
+
+void SmartTaxTest::deductionAnnualBridge()
+{
+    const QString data=QFINDTESTDATA("../app/deduction-items/rules.json");QVERIFY(!data.isEmpty());
+    qputenv("SYY_DEDUCTION_RULES_DATA",data.toLocal8Bit());
+    DeductionSnapshot snapshot;snapshot.confirmed=true;snapshot.eligibilityReviewed=true;
+    snapshot.rules=DeductionItems::Load();
+    snapshot.state=DeductionItems::DefaultState();
+    QJsonObject medical=snapshot.state["medical"].toObject();medical["annual_amount"]=4004;
+    snapshot.state["medical"]=medical;snapshot.result=DeductionItems::Calculate(snapshot.rules,snapshot.state);
+    SmartTaxRequest request=Example("annual-planning");request.values["gross"]=300000;
+    request.values["special"]=snapshot.result.monthlySpecialCents/100.0;request.deductions=snapshot;
+    request.values["months"]=6;
+    SmartTaxResult six=SmartTaxEngine::Calculate(request);QVERIFY2(six.ok,qPrintable(six.error));
+    QCOMPARE(Value(six,"deductionAnnualMedical"),4004.0);
+    QCOMPARE(Value(six,"deductionAnnualTotal"),68804.0);
+    request.values["months"]=12;
+    SmartTaxResult twelve=SmartTaxEngine::Calculate(request);QVERIFY2(twelve.ok,qPrintable(twelve.error));
+    QCOMPARE(Value(twelve,"deductionAnnualMedical"),4004.0);
+    QCOMPARE(Value(twelve,"deductionAnnualTotal"),130004.0);
+    QVERIFY(twelve.detailHtml.contains(QStringLiteral("大病医疗仅计年度汇算")));
+    request.unit=SmartTaxRequest::TenThousandYuan;
+    for(auto it=request.values.begin();it!=request.values.end();++it)
+        for(const auto& f:SmartTaxEngine::Scenarios())if(f.id=="annual-planning")
+            for(const SmartTaxField& field:f.fields)if(field.id==it.key() && field.kind==SmartTaxField::Money)it.value()/=10000.0;
+    SmartTaxResult wan=SmartTaxEngine::Calculate(request);QVERIFY2(wan.ok,qPrintable(wan.error));
+    QCOMPARE(Value(wan,"deductionAnnualTotal"),130004.0);
+    snapshot.rules.version+=1;request.deductions=snapshot;
+    QVERIFY(!SmartTaxEngine::Calculate(request).ok);
+    snapshot.rules.version-=1;request.deductions=snapshot;
+    AnnualPlanningController controller;
+    int completed=0;
+    connect(&controller,&AnnualPlanningController::Completed,this,[&completed](const SmartTaxResult&){++completed;});
+    SmartTaxRequest queued=Example("annual-planning");queued.values["gross"]=300000;
+    queued.values["special"]=snapshot.result.monthlySpecialCents/100.0;
+    QVERIFY(controller.Start(queued.values,nullptr,&snapshot));
+    controller.Invalidate();
+    QTRY_VERIFY_WITH_TIMEOUT(!controller.IsBusy(),30000);
+    QCOMPARE(completed,0);
+    const QString socialData=QFINDTESTDATA("../app/assets/social-contribution/regions.json");
+    QVERIFY(!socialData.isEmpty());qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",socialData.toLocal8Bit());
+    QList<SocialContributionRules> regions;QString socialError;
+    QVERIFY2(SocialContribution::Load(&regions,&socialError),qPrintable(socialError));
+    SmartTaxRequest combined=Example("annual-planning");combined.values["gross"]=300000;
+    combined.values["special"]=snapshot.result.monthlySpecialCents/100.0;
+    combined.values["linked"]=2;combined.deductions=snapshot;
+    combined.hasSocialRules=true;combined.socialRules=regions.first();
+    const SmartTaxResult linked=SmartTaxEngine::Calculate(combined);QVERIFY2(linked.ok,qPrintable(linked.error));
+    QCOMPARE(Value(linked,"deductionAnnualMedical"),4004.0);
+    QVERIFY(Value(linked,"adjustedSocial")>0);
+    qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    qunsetenv("SYY_DEDUCTION_RULES_DATA");
+}
+
+void SmartTaxTest::deductionWorkspaceEntry()
+{
+    const QString data=QFINDTESTDATA("../app/deduction-items/rules.json");QVERIFY(!data.isEmpty());
+    qputenv("SYY_DEDUCTION_RULES_DATA",data.toLocal8Bit());
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto edit=workspace->findChild<QToolButton*>("smartTaxFieldHelp_special");QVERIFY(edit);
+    QVERIFY(edit->isEnabled());
+    QTimer::singleShot(0,&window,[&window](){
+        auto dialog=window.findChild<DeductionItemsDialog*>();
+        if(dialog) {
+            QTimer::singleShot(20,&window,[](){
+                for(QWidget* widget:QApplication::topLevelWidgets())
+                    if(auto box=qobject_cast<QMessageBox*>(widget))if(box->isVisible())box->button(QMessageBox::Yes)->click();
+            });
+            dialog->findChild<QPushButton*>("deductionConfirm")->click();
+        }
+    });
+    edit->click();
+    auto special=workspace->findChild<QLineEdit*>("smartTaxInput_special");QVERIFY(special);
+    QCOMPARE(special->text(),QStringLiteral("8900.00"));
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    special=workspace->findChild<QLineEdit*>("smartTaxInput_special");QVERIFY(special);
+    QCOMPARE(special->text(),QStringLiteral("8900.00"));
+    QTimer::singleShot(0,&window,[&window](){
+        auto dialog=window.findChild<DeductionItemsDialog*>();
+        if(dialog)dialog->findChild<QPushButton*>("deductionCancel")->click();
+    });
+    workspace->findChild<QToolButton*>("smartTaxFieldHelp_special")->click();
+    QCOMPARE(special->text(),QStringLiteral("8900.00"));
+    special->setText(QStringLiteral("1234.00"));
+    QCOMPARE(special->text(),QStringLiteral("1234.00"));
+    qunsetenv("SYY_DEDUCTION_RULES_DATA");
+}
 
 void SmartTaxTest::secondaryModuleViewport()
 {
@@ -833,9 +1035,10 @@ void SmartTaxTest::annualFieldIcons()
     for(const QString& id:ids) {
         auto button=workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+id);QVERIFY(button);
         QVERIFY(!button->icon().isNull());
-        QCOMPARE(button->isEnabled(),id==QStringLiteral("social"));
+        QCOMPARE(button->isEnabled(),id!=QStringLiteral("gross"));
         QVERIFY(button->accessibleDescription().contains(id==QStringLiteral("social")?
-            QStringLiteral("社保公积金配置"):QStringLiteral("待恢复")));
+            QStringLiteral("社保公积金配置"):id==QStringLiteral("special")?
+            QStringLiteral("扣除项配置"):QStringLiteral("待恢复")));
         QVERIFY(button->accessibleName().startsWith(id=="gross"?QStringLiteral("查看"):QStringLiteral("编辑")));
         QVERIFY(button->mapTo(form->viewport(),QPoint(button->width(),0)).x()<=form->viewport()->width());
     }

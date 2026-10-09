@@ -1,0 +1,37 @@
+{
+  "year": 2026,
+  "version": 1,
+  "review_status": "部分资格须人工复核",
+  "rent_tiers": [1500, 1100, 800],
+  "parameters": {
+    "baby_monthly": 2000,
+    "child_monthly": 2000,
+    "loan_monthly": 1000,
+    "elderly_only_monthly": 3000,
+    "elderly_other_max_monthly": 1500,
+    "education_monthly": 400,
+    "certificate_annual": 3600,
+    "medical_annual_max": 80000,
+    "medical_self_pay_threshold": 15000,
+    "annuity_wage_percent": 4,
+    "deferred_wage_percent": 6,
+    "deferred_monthly_max": 1000,
+    "health_monthly_max": 200
+  },
+  "sources": {
+    "family": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5213594/content.html",
+    "medical": "https://fgk.chinatax.gov.cn/zcfgk/c100024/c5237602/content.html",
+    "categories": "https://fgk.chinatax.gov.cn/zcfgk/c100010/c5194444/content.html",
+    "prototype": "read-only deduction-panel/rules.py, 2026-10-09"
+  },
+  "source_by_item": {
+    "baby": {"effective_from": "2023-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5213594/content.html"},
+    "child": {"effective_from": "2023-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5213594/content.html"},
+    "housing_loan": {"effective_from": "2019-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5209858/content.html"},
+    "housing_rent": {"effective_from": "2019-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5209858/content.html"},
+    "elderly": {"effective_from": "2023-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5213594/content.html"},
+    "education": {"effective_from": "2019-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5209858/content.html"},
+    "medical": {"effective_from": "2019-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c100024/c5237602/content.html"},
+    "supplements": {"effective_from": "须按产品及地区复核", "url": "https://fgk.chinatax.gov.cn/zcfgk/c100010/c5194444/content.html"}
+  }
+}

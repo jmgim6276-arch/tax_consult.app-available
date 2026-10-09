@@ -352,7 +352,20 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         }
         r.inputsInYuan=v;
     }
-    if(SmartTaxRestoration::Calculate(id,v,r.recordsInYuan,r,socialRules)) return r;
+    DeductionResult deductionResult;
+    const DeductionResult* deductions=nullptr;
+    if(id=="annual-planning" && request.deductions.confirmed) {
+        QString error;
+        if(!request.deductions.eligibilityReviewed)
+            return Error(r,"special","扣除项资格尚未复核，请重新打开扣除项窗口确认。");
+        if(!DeductionItems::IsCurrent(request.deductions,&error)){r.errorField="special";r.error=error;return r;}
+        deductionResult=DeductionItems::Calculate(request.deductions.rules,request.deductions.state);
+        if(!deductionResult.ok){r.errorField="special";r.error=deductionResult.error;return r;}
+        if(std::abs(v.value("special")-deductionResult.monthlySpecialCents/100.0)>0.000001)
+            return Error(r,"special","专项附加字段与已确认明细不一致，请重新打开扣除项窗口。");
+        deductions=&deductionResult;r.deductionVersion=request.deductions.rules.version;
+    }
+    if(SmartTaxRestoration::Calculate(id,v,r.recordsInYuan,r,socialRules,deductions)) return r;
     if (id=="salary" || id=="salary-bonus") {
         const double months=v["months"], gross=v["salary"]*months;
         const double paid=(v["social"]+v["fund"])*months;

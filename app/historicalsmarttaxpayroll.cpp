@@ -3,6 +3,7 @@
 #include "historicaltaxcalculations.h"
 #include "historicalsmarttaxsupport.h"
 #include "socialcontribution.h"
+#include "deductionitems.h"
 #include <cmath>
 using namespace HistoricalTaxCalculations;
 using namespace HistoricalSmartTaxSupport;
@@ -10,6 +11,7 @@ using namespace HistoricalSmartTaxSupport;
 namespace HistoricalSmartTaxPayroll {
 class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> table;QStringList m_strList;QString error;double m_dgjj=0;double m_dgzgs=0;double m_dgzynssde=0;double m_dnzjynssde=0;double m_dsb=0;double m_dygz=0;double m_dzxfjkc=0;int m_nffyf=0;
     const SocialContributionRules* socialRules=nullptr;
+    const DeductionResult* deductions=nullptr;
     double SocialForBase(double base) const {return socialRules?
         SocialContribution::Calculate(*socialRules,base).employeeSocial/100.0:
         base*v["pensionRate"]/100.0 + base*v["medicalRate"]/100.0 + base*v["unemploymentRate"]/100.0;}
@@ -26,8 +28,10 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
     double dzsr = v["gross"];    // 总收入
     double dsb  = v["social"];     // 社保
     double dgjj = v["fund"];    // 公积金
-    double dckx = v["special"]; // 扣除项
     int nffyf   = int(v["months"]);         // 工资总的发放月份
+    // The historical optimizer expects a per-pay-month equivalent. Derive it
+    // from the structured annual amount, never from the dialog's 12-month preview.
+    double dckx = deductions?deductions->AnnualCents(nffyf)/100.0/nffyf:v["special"];
 
     if (dzsr == 0.0)
     {
@@ -592,7 +596,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
 
 
     }};
-void Annual(const QMap<QString,double>& v,const QList<QMap<QString,double>>& records,QList<QStringList>& table,QStringList& text,QMap<QString,double>& adjusted,QString& error,const SocialContributionRules* socialRules){AnnualWorker w;w.v=v;w.socialRules=socialRules;for(int r=0;r<3;++r){QStringList row;for(int c=0;c<6;++c)row<<QString();w.table<<row;}w.on_pushButton_calc_clicked();table=w.table;text=w.m_strList;adjusted=w.adjusted;error=w.error;}
+void Annual(const QMap<QString,double>& v,const QList<QMap<QString,double>>& records,QList<QStringList>& table,QStringList& text,QMap<QString,double>& adjusted,QString& error,const SocialContributionRules* socialRules,const DeductionResult* deductions){AnnualWorker w;w.v=v;w.socialRules=socialRules;w.deductions=deductions;for(int r=0;r<3;++r){QStringList row;for(int c=0;c<6;++c)row<<QString();w.table<<row;}w.on_pushButton_calc_clicked();table=w.table;text=w.m_strList;if(deductions && deductions->annualMedicalCents>0 && !text.isEmpty())text[0].replace(QStringLiteral("平均每月到手："),QStringLiteral("汇算后月均到手："));adjusted=w.adjusted;error=w.error;}
 class PeopleWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> table;QStringList m_strList;QString error;double m_dallgjj=0;double m_dallkcx=0;double m_dallsb=0;double m_dgjj1=0;double m_dgjj2=0;double m_dgjj3=0;double m_dgjj4=0;double m_dgjj5=0;double m_dkcx1=0;double m_dkcx2=0;double m_dkcx3=0;double m_dkcx4=0;double m_dkcx5=0;double m_dsb1=0;double m_dsb2=0;double m_dsb3=0;double m_dsb4=0;double m_dsb5=0;double m_dzsr=0;int m_nUserCount=0;int m_nffyf=0;void on_pushButton_calc_clicked(){
     double dzsr = v["gross"];
     if (dzsr == 0.0)

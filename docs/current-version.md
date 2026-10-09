@@ -2,6 +2,14 @@
 
 > **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
 
+## 年薪规划：扣除项弹窗接入实际 Qt App
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 和 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。从 `0ddbbbe3597e9faefea47dac3a99f8a4aa9adf70` / `checkpoint/20261009-social-dialog-layout-fix` 出发，本阶段检查点为 `checkpoint/20261009-deduction-qt-app-integration`。年薪主页和独立年薪窗口均可打开 838×724 原生 Qt“扣除项”窗；八组项目、只读／可编辑字段、住房互斥、实时预览、取消不改方案和确认后当前方案保存均已接入。规则位于 EXE 旁版本化 `deduction-items/rules.json`，确认时复核版本与内容指纹；旧请求不得回填。窗口月均预览默认 `10500.00`、参考末态 `9843.67` 均由规则计算。年薪引擎收到分项规则：逐月扣除按发薪月数、证书和大病医疗按年一次；大病医疗只进年度口径，手填旧路径保留。完整实现和局限见 [Qt 接入记录](ui-redesign/DEDUCTION_ITEMS_QT.md)。
+
+[年薪及 88 组原工资回归](ui-redesign/logs/u8-deduction-final-smart-regression.log) 11 Pass、0 Fail；[独立年薪窗口回归](ui-redesign/logs/u8-deduction-qgzch-test.log) 4 Pass、0 Fail；[125% 缩放测试](ui-redesign/logs/u8-deduction-scale125.log) 3 Pass、0 Fail。[838×724](ui-redesign/screenshots/deduction-qt-838x724.png)与 [125%](ui-redesign/screenshots/deduction-qt-125pct.png)截图来自 Qt 测试程序，非部署 EXE 直接抓屏。`git diff --check` 与规则 JSON 语法检查通过；[完整业务版独立构建](ui-redesign/logs/u8-deduction-business-final-build.log)退出 0。内部部署位于 `build/business-engine/deploy/release`；EXE SHA256 `2fd5bd25c5f839941b370506bd7e47722bc67b64b533ab874f2093e67f0aff05`，随包规则 JSON SHA256 `d00dba56f51105e400b89e6ebeff4beb4d238ac01211cc2c4c7358cfb6711d5e` 与源码一致，社保源、Excel/PDF worker、PDFium 和文库目录均在；从该部署路径启动 5 秒仍运行，之后仅结束本次测试进程。
+
+**现役完整包仍为 `_19`，并未替换：**`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`；manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，包内应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`；本次内部构建为 Qt 5.9/MinGW 32 位 Release、`-ffloat-store` 业务构建。桌面 `年薪规划_扣除项_内部试用.lnk` 只指向本次内部部署目录。新源码运行状态 `pending:checkpoint/20261009-deduction-qt-app-integration`；源码回退 `checkpoint/20261009-social-dialog-layout-fix`，运行回退 `_19` 整目录。下一步核对政策资格、真实项目适用月份与用户在实际 App 中的试用；当前逐月项目暂按方案全部发薪月份适用，需人工资格复核。PR 保持 Draft，不合并、不向客户分发。
+
 ## 年薪规划：社保配置弹窗布局与拖动修正
 
 2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 与 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。从 `c1cee9babead58ec0107a7a2f395ceb722256bb4` / `checkpoint/20261009-social-qt-app-integration` 出发，本阶段预定检查点 `checkpoint/20261009-social-dialog-layout-fix`。用户实际试用发现弹窗内容缺失、错乱且不能移动；重现检查确认主页面样式把 22 像素基数字段撑到 36 像素，固定坐标因此重叠，同时无边框标题栏没有拖动处理。修正后分别以年薪主页面和独立工资综合计税窗口为父级，检查地区、基数、缴费项与操作按钮边界及控件高度；标题栏拖动测试通过。使用 App 样式与真实父级抓取的[修正截图](ui-redesign/screenshots/social-contribution-qt-app-style-fixed.png)为 831×719；仍由 Qt 测试程序取得，并非部署 EXE 直接抓屏。

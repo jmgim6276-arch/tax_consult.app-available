@@ -5,6 +5,7 @@
 #include "dialogs/closurebalanceimportdialog.h"
 #include "dialogs/contracttemplatedialog.h"
 #include "dialogs/socialcontributiondialog.h"
+#include "dialogs/deductionitemsdialog.h"
 #include <QToolButton>
 #include "modulecatalog.h"
 #include "smarttaxtabulario.h"
@@ -2186,13 +2187,18 @@ void SmartTaxWorkspace::ChangeScenario()
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
                 help->setAccessibleName((edit?QStringLiteral("编辑"):QStringLiteral("查看"))+f.label);
                 const bool socialAction=f.id=="social";
-                help->setAccessibleDescription(socialAction?QStringLiteral("打开社保公积金配置窗口"):
+                const bool deductionAction=f.id=="special";
+                help->setAccessibleDescription(socialAction?QStringLiteral("打开社保公积金配置窗口"):deductionAction?QStringLiteral("打开扣除项配置窗口"):
                     QStringLiteral("原版窗口或资料待恢复"));
-                help->setToolTip(socialAction?QStringLiteral("配置地区社保与公积金"):
+                help->setToolTip(socialAction?QStringLiteral("配置地区社保与公积金"):deductionAction?QStringLiteral("配置扣除项明细"):
                     help->accessibleName()+QStringLiteral("（原版资源待恢复）"));
-                help->setEnabled(socialAction);
+                help->setEnabled(socialAction || deductionAction);
                 inputRow->addWidget(help);
                 if(socialAction)connect(help,&QToolButton::clicked,this,&SmartTaxWorkspace::OpenSocialContribution);
+                if(deductionAction) {
+                    connect(help,&QToolButton::clicked,this,&SmartTaxWorkspace::OpenDeductionItems);
+                    connect(qobject_cast<QLineEdit*>(input),&QLineEdit::textChanged,this,[this](){m_deductions=DeductionSnapshot();});
+                }
             } else {
                 help->setAccessibleName(QStringLiteral("查看%1帮助").arg(f.label));
                 help->setToolTip(help->accessibleName());
@@ -3880,6 +3886,26 @@ void SmartTaxWorkspace::OpenSocialContribution()
         .arg(m_socialRules.regionName).arg(m_socialRules.version));
 }
 
+void SmartTaxWorkspace::OpenDeductionItems()
+{
+    if(CurrentScenario().id!="annual-planning" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    DeductionItemsDialog dialog(m_deductions,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    m_deductions=dialog.Selection();
+    if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value("special"))) {
+        const QSignalBlocker blocker(edit);
+        const double yuan=m_deductions.result.monthlySpecialCents/100.0;
+        edit->setText(QString::number(m_currentUnit==SmartTaxRequest::Yuan?yuan:yuan/10000.0,
+            'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
+    }
+    Invalidate();
+    m_status->setText(QStringLiteral("已确认扣除项 v%1：专项附加 %2 元/月；面板月均 %3 元。逐月项目暂按发薪月数适用，年度项目仅计一次，资格须复核。")
+        .arg(m_deductions.rules.version)
+        .arg(m_deductions.result.monthlySpecialCents/100.0,0,'f',2)
+        .arg(m_deductions.result.previewMonthlyCents/100.0,0,'f',2));
+}
+
 void SmartTaxWorkspace::Calculate()
 {
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
@@ -3888,6 +3914,11 @@ void SmartTaxWorkspace::Calculate()
     if(m_worker) return;
     InvalidateResult();
     SmartTaxRequest request; request.scenarioId=CurrentScenario().id; request.unit=m_currentUnit;
+    if(request.scenarioId=="annual-planning" && m_deductions.confirmed) {
+        QString error;
+        if(!DeductionItems::IsCurrent(m_deductions,&error)){ShowError(error,"special");return;}
+        request.deductions=m_deductions;
+    }
     if(request.scenarioId=="annual-planning" && !m_socialRules.regionId.isEmpty()) {
         const auto linked=qobject_cast<QComboBox*>(m_inputs.value("linked"));
         if(linked && linked->currentData().toInt()>0) {
@@ -3958,6 +3989,10 @@ void SmartTaxWorkspace::CalculationFinished()
     if(result.ok && result.contributionVersion>0) {
         QString error;
         if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ShowError(error,"social");return;}
+    }
+    if(result.ok && result.deductionVersion>0) {
+        QString error;
+        if(!DeductionItems::IsCurrent(m_deductions,&error)){ShowError(error,"special");return;}
     }
     if(!result.ok) { ShowError(result.error,result.errorField); return; }
     if(CurrentScenario().id=="annual-planning") {
@@ -4147,7 +4182,7 @@ void SmartTaxWorkspace::Reset()
                 QStringLiteral("恢复本场景的原始默认值？当前未保存的输入将清除。"),
                 QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes) return;
         m_drafts.remove(scenario.id);
-        if(scenario.id=="annual-planning")m_socialRules=SocialContributionRules();
+        if(scenario.id=="annual-planning") {m_socialRules=SocialContributionRules();m_deductions=DeductionSnapshot();}
         m_skipDraftSnapshot=true;
         m_currentUnit=SmartTaxRequest::Yuan;
         {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(0);}

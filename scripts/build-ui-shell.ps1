@@ -389,6 +389,10 @@ if ($Deploy) {
     $socialDataDirectory = Join-Path $deployDir 'social-contribution'
     [void](New-Item -ItemType Directory -Force -Path $socialDataDirectory)
     Copy-Item -LiteralPath $socialDataSource -Destination (Join-Path $socialDataDirectory 'regions.json') -Force
+    $deductionDataSource = Join-Path $repoRoot 'app\deduction-items\rules.json'
+    $deductionDataDirectory = Join-Path $deployDir 'deduction-items'
+    New-Item -ItemType Directory -Path $deductionDataDirectory -Force | Out-Null
+    Copy-Item -LiteralPath $deductionDataSource -Destination (Join-Path $deductionDataDirectory 'rules.json') -Force
     if ($EnableBusinessEngine) {
         # Inputs may come from a previous deployment. Use the copies already
         # staged beside the built EXE, which survive replacing deployDir.

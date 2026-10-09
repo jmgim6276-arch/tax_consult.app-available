@@ -98,6 +98,7 @@ private:
     void UpdateAnnualResultGeometry();
     void ClearFieldErrors();
     void OpenSocialContribution();
+    void OpenDeductionItems();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QFrame* m_annualFrameOuter = nullptr;
@@ -144,6 +145,7 @@ private:
     QList<QGridLayout*> m_fieldGrids;
     QMap<QString,QWidget*> m_inputs;
     SocialContributionRules m_socialRules;
+    DeductionSnapshot m_deductions;
     QMap<QString,QLabel*> m_fieldErrors;
     QMap<QString,QVariantMap> m_drafts;
     QMap<QString,QVariantMap> m_initialDrafts;

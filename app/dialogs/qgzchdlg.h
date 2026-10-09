@@ -34,6 +34,7 @@ protected:
 private:
     void UpdateMode();
     void OpenSocialContribution();
+    void OpenDeductionItems();
     Ui::QGZCHDlg* ui;
     AnnualPlanningController* m_controller;
     QMap<QString,QLineEdit*> m_fields;
@@ -43,4 +44,5 @@ private:
     int m_line = 0, m_character = 0;
     bool m_updating = false;
     SocialContributionRules m_socialRules;
+    DeductionSnapshot m_deductions;
 };

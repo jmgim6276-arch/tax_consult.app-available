@@ -5,6 +5,7 @@
 #include <QMap>
 #include <QStringList>
 #include "socialcontribution.h"
+#include "deductionitems.h"
 
 struct SmartTaxField
 {
@@ -34,6 +35,7 @@ struct SmartTaxRequest
     QMap<QString, double> values;
     bool hasSocialRules = false;
     SocialContributionRules socialRules;
+    DeductionSnapshot deductions;
     struct Shareholder {
         int type = 0; // natural person, limited company, sole proprietorship, partnership
         double share = 0; // percentage points, exactly two decimal places
@@ -66,6 +68,7 @@ struct SmartTaxResult
     QString detailHtml; // Original active calculation explanation, including all branches.
     QString contributionRegion;
     int contributionVersion = 0;
+    int deductionVersion = 0;
 };
 
 class SmartTaxEngine

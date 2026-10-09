@@ -12,6 +12,8 @@
 
 年薪规划的社保编辑按钮和独立 `QGZCHDlg` 共用原生“社保公积金缴纳设置”窗口。部署时 `app/assets/social-contribution/regions.json` 被复制到 EXE 旁 `social-contribution/regions.json`；App 每次打开窗口和测算前读取该文件，版本／内容过期时拒绝旧配置。技术维护页通过 `prototypes/social-contribution/server.py --data-file <部署文件路径>` 写同一文件，App 正常运行不需要启动该服务。窗口金额是最低基数预览；联动模式的正式扣除按引擎每个候选月工资和已确认规则逐项算至分。录屏整理的 38 地区尚未核实政策适用期，只用于内部候选；详细数据路径和维护步骤见[原型说明](../prototypes/social-contribution/README.md)。
 
+年薪规划两处“每月专项附加扣除”编辑入口使用原生 Qt“扣除项”窗口。部署时 `app/deduction-items/rules.json` 复制到 EXE 旁 `deduction-items/rules.json`；技术人员修改金额、租金档位或项目来源后须递增版本。窗口打开、确认、测算前核对规则内容指纹，旧确认需重新复核。用户勾选只保存在当前窗口的年薪方案内存，不写入全局规则文件或参考原型的 `current.json`。面板月均含年度项目的十二分之一，仅供配置预览；表单回填的是月度专项附加项，年薪引擎分别按发薪月数、年度一次和其他扣除处理，见[接入说明](../docs/ui-redesign/DEDUCTION_ITEMS_QT.md)。独立 UI 壳手工运行时，需把规则文件放到 EXE 同目录上述路径，或设置 `SYY_DEDUCTION_RULES_DATA` 为规则文件路径。
+
 完整业务版全局保留 `-ffloat-store`；`smarttaxreports.pri` 仅对原版注销报告源码采用单文件 `-fno-float-store`，使 269 组股权／注销 HTML 与独立原版输入基准一致。[Qt、Edge 及业务构建证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)记录适用范围；该编译边界不改变计算公式。
 
 ## 模块与线程边界

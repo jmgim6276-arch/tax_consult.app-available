@@ -12,12 +12,15 @@
 #include <QPlainTextEdit>
 #include <QTextDocument>
 #include "dialogs/qgzchdlg.h"
+#include "dialogs/deductionitemsdialog.h"
 #include "dialogs/annualplanningcontroller.h"
 #include "dialogs/stepplaintext.h"
 #include "mainwindow.h"
 #include "modulecatalog.h"
 #include "smarttaxworkspace.h"
 #include <QTabBar>
+#include <QMessageBox>
+#include <QTimer>
 
 namespace {
 QMap<QString,double> Inputs(const QJsonObject& item)
@@ -39,6 +42,29 @@ class QGZCHDialogTest : public QObject
     Q_OBJECT
     QJsonArray m_oracle;
 private slots:
+    void deductionEntry() {
+        const QString data=QFINDTESTDATA("../app/deduction-items/rules.json");QVERIFY(!data.isEmpty());
+        qputenv("SYY_DEDUCTION_RULES_DATA",data.toLocal8Bit());
+        QGZCHDlg dialog;dialog.show();
+        auto edit=dialog.findChild<QPushButton*>("deductionItemsEdit");QVERIFY(edit);
+        auto field=dialog.findChild<QLineEdit*>("lineEdit_zxfjkc");QVERIFY(field);
+        QTimer::singleShot(0,&dialog,[&dialog](){
+            if(auto popup=dialog.findChild<DeductionItemsDialog*>())
+                popup->findChild<QPushButton*>("deductionCancel")->click();
+        });
+        edit->click();QCOMPARE(field->text(),QStringLiteral("0"));
+        QTimer::singleShot(0,&dialog,[&dialog](){
+            if(auto popup=dialog.findChild<DeductionItemsDialog*>()) {
+                QTimer::singleShot(20,&dialog,[](){
+                    for(QWidget* widget:QApplication::topLevelWidgets())
+                        if(auto box=qobject_cast<QMessageBox*>(widget))if(box->isVisible())box->button(QMessageBox::Yes)->click();
+                });
+                popup->findChild<QPushButton*>("deductionConfirm")->click();
+            }
+        });
+        edit->click();QCOMPARE(field->text(),QStringLiteral("8900.00"));
+        qunsetenv("SYY_DEDUCTION_RULES_DATA");
+    }
     void initTestCase() {
         QFile file(QFINDTESTDATA("smart-tax-restoration/payroll-oracle.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));

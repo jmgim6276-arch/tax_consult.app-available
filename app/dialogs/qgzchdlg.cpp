@@ -5,6 +5,7 @@
 #include "taxparameterdialog.h"
 #include "scenariohelpdialog.h"
 #include "socialcontributiondialog.h"
+#include "deductionitemsdialog.h"
 #include "workauthorization.h"
 #include <QCloseEvent>
 #include <QHeaderView>
@@ -30,6 +31,16 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
     socialRow->addWidget(socialEdit);
     ui->inputForm->setLayout(1,QFormLayout::FieldRole,socialRow);
     connect(socialEdit,&QPushButton::clicked,this,&QGZCHDlg::OpenSocialContribution);
+    ui->inputForm->removeWidget(ui->lineEdit_zxfjkc);
+    auto deductionRow=new QHBoxLayout;
+    deductionRow->setContentsMargins(0,0,0,0);
+    deductionRow->addWidget(ui->lineEdit_zxfjkc);
+    auto deductionEdit=new QPushButton(QStringLiteral("编辑"),this);
+    deductionEdit->setObjectName("deductionItemsEdit");
+    deductionEdit->setToolTip(QStringLiteral("配置扣除项明细"));
+    deductionRow->addWidget(deductionEdit);
+    ui->inputForm->setLayout(3,QFormLayout::FieldRole,deductionRow);
+    connect(deductionEdit,&QPushButton::clicked,this,&QGZCHDlg::OpenDeductionItems);
     QPushButton* monthly=new QPushButton(QStringLiteral("打开逐月工资（另填月度数据）"),this);
     monthly->setObjectName("pushButton_month");
     ui->verticalLayout->addWidget(monthly);
@@ -62,6 +73,7 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
         if (it.key()!="gross") it.value()->setText("0");
         connect(it.value(),&QLineEdit::textChanged,this,&QGZCHDlg::Invalidate);
     }
+    connect(ui->lineEdit_zxfjkc,&QLineEdit::textChanged,this,[this](){if(!m_updating)m_deductions=DeductionSnapshot();});
     ui->lineEdit_zsr->setToolTip(QStringLiteral("全年税前总收入，包括工资、年终奖及计入个税的提成、福利。最高支持 500 万元。"));
     ui->lineEdit_sb->setToolTip(QStringLiteral("每月个人承担的社保金额，不含单位承担部分。"));
     ui->lineEdit_gjj->setToolTip(QStringLiteral("每月个人承担的公积金金额，不含单位承担部分。"));
@@ -117,6 +129,7 @@ QMap<QString,double> QGZCHDlg::Values() const
 void QGZCHDlg::SetValues(const QMap<QString,double>& values)
 {
     m_socialRules=SocialContributionRules();
+    m_deductions=DeductionSnapshot();
     m_updating=true;
     for (auto it=m_fields.begin();it!=m_fields.end();++it)
         if (values.contains(it.key())) it.value()->setText(QString::number(values[it.key()],'g',15));
@@ -146,7 +159,12 @@ void QGZCHDlg::on_pushButton_calc_clicked()
         QString error;
         if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ui->status->setText(error);return;}
     }
-    if (!m_controller->Start(Values(),linked && !m_socialRules.regionId.isEmpty()?&m_socialRules:nullptr))
+    if(m_deductions.confirmed) {
+        QString error;
+        if(!DeductionItems::IsCurrent(m_deductions,&error)){ui->status->setText(error);return;}
+    }
+    if (!m_controller->Start(Values(),linked && !m_socialRules.regionId.isEmpty()?&m_socialRules:nullptr,
+        m_deductions.confirmed?&m_deductions:nullptr))
         ui->status->setText(QStringLiteral("当前账号无智能算税权限。"));
 }
 
@@ -170,6 +188,21 @@ void QGZCHDlg::OpenSocialContribution()
     Invalidate();
     ui->status->setText(QStringLiteral("已确认 %1 参数 v%2；当前金额为最低基数预览。")
         .arg(m_socialRules.regionName).arg(m_socialRules.version));
+}
+void QGZCHDlg::OpenDeductionItems()
+{
+    if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+    DeductionItemsDialog dialog(m_deductions,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    m_deductions=dialog.Selection();
+    m_updating=true;
+    ui->lineEdit_zxfjkc->setText(QString::number(m_deductions.result.monthlySpecialCents/100.0,'f',2));
+    m_updating=false;
+    Invalidate();
+    ui->status->setText(QStringLiteral("已确认扣除项 v%1：专项附加 %2 元/月；面板月均 %3 元，年度项目按年计一次。")
+        .arg(m_deductions.rules.version)
+        .arg(m_deductions.result.monthlySpecialCents/100.0,0,'f',2)
+        .arg(m_deductions.result.previewMonthlyCents/100.0,0,'f',2));
 }
 void QGZCHDlg::on_checkBox_sb_change_clicked()
 {
@@ -195,6 +228,10 @@ void QGZCHDlg::ShowResult(const SmartTaxResult& result)
     if(result.ok && result.contributionVersion>0) {
         QString error;
         if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ui->status->setText(error);return;}
+    }
+    if(result.ok && result.deductionVersion>0) {
+        QString error;
+        if(!DeductionItems::IsCurrent(m_deductions,&error)) {ui->status->setText(error);return;}
     }
     if (!result.ok) {
         ui->status->setText(result.error);

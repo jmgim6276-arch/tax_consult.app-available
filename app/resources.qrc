@@ -3,6 +3,10 @@
         <file>styles.qss</file>
         <file>icons/report-select-chevron.svg</file>
     </qresource>
+    <qresource prefix="/deduction">
+        <file alias="check-on.svg">assets/deduction-items/check-on.svg</file>
+        <file alias="check-off.svg">assets/deduction-items/check-off.svg</file>
+    </qresource>
     <qresource prefix="/smart-tax">
         <file alias="catalog-reference.jpg">assets/original-tax-cards/catalog-reference.jpg</file>
         <file alias="retirement-normal.png">assets/original-tax-cards/retirement-normal.png</file>
