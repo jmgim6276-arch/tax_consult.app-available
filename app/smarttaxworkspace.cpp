@@ -1221,10 +1221,13 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
             return;
         }
         InvalidateResult();
-        if(IsSampleScenario(CurrentScenario().id))
+        if(IsSampleScenario(CurrentScenario().id)) {
+            const QString notice=QStringLiteral("结果已清空。输入参数仍保留，点击“%1”重新测算。")
+                .arg(m_calculate->text());
             static_cast<ResultBrowser*>(m_result)->SetNotice(
-                QStringLiteral("结果已清空。输入参数仍保留，点击“%1”重新测算。")
-                    .arg(m_calculate->text()));
+                CurrentScenario().id=="annual-planning"?QString():notice);
+            if(CurrentScenario().id=="annual-planning")m_result->setAccessibleDescription(notice);
+        }
         m_status->setText(QStringLiteral("已清空当前结果，输入参数仍保留。"));
     });
     connect(m_openReport,&QPushButton::clicked,this,&SmartTaxWorkspace::OpenReport);
@@ -1975,6 +1978,8 @@ void SmartTaxWorkspace::ChangeScenario()
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison);m_export->setVisible(!sample && !comparison);
     m_openReport->setVisible(scenario.id!="annual-planning");
+    m_result->setContextMenuPolicy(scenario.id=="annual-planning"?
+        Qt::NoContextMenu:Qt::CustomContextMenu);
     if(!multiSource && !dualVat) {
         m_resultActionsLayout->insertWidget(2,m_openReport);
         m_openReport->setStyleSheet(QString());
@@ -3768,9 +3773,12 @@ void SmartTaxWorkspace::InvalidateResult()
         }
         SetResultAppearance(m_result,false);
         m_result->setHtml(QString());
-        static_cast<ResultBrowser*>(m_result)->SetNotice(hadResult ?
+        const QString notice=hadResult ?
             QStringLiteral("参数已变更，之前的计算结果已失效。请重新计算。") :
-            QStringLiteral("尚未测算。填写参数后，点击“%1”查看结果。").arg(m_calculate->text()));
+            QStringLiteral("尚未测算。填写参数后，点击“%1”查看结果。").arg(m_calculate->text());
+        static_cast<ResultBrowser*>(m_result)->SetNotice(
+            CurrentScenario().id=="annual-planning"?QString():notice);
+        if(CurrentScenario().id=="annual-planning")m_result->setAccessibleDescription(notice);
     } else {
         SetResultAppearance(m_result,false);
         m_result->setHtml(QString());

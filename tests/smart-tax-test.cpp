@@ -467,6 +467,8 @@ void SmartTaxTest::annualInlineResult()
     auto report=workspace->findChild<QPushButton*>("smartTaxOpenReport");QVERIFY(report);
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
     QVERIFY(!report->isVisible());
+    QCOMPARE(result->contextMenuPolicy(),Qt::NoContextMenu);
+    QCOMPARE(QColor::fromRgb(result->viewport()->grab().toImage().pixel(20,20)),QColor("#FFFFFF"));
     const QMap<QString,QString> values={{"gross","300000.00"},{"social","1000.00"},
         {"fund","500.00"},{"special","2000.00"}};
     for(auto it=values.constBegin();it!=values.constEnd();++it) {
@@ -493,6 +495,8 @@ void SmartTaxTest::annualInlineResult()
     QVERIFY(workspace->ResultHtml().isEmpty());
     QCOMPARE(result->height(),130);
     QVERIFY(!result->toPlainText().contains(QStringLiteral("小微企业")));
+    QVERIFY(result->accessibleDescription().contains(QStringLiteral("已失效")));
+    QCOMPARE(QColor::fromRgb(result->viewport()->grab().toImage().pixel(20,20)),QColor("#FFFFFF"));
 }
 
 void SmartTaxTest::annualAdjustedDeductions()
@@ -562,6 +566,7 @@ void SmartTaxTest::annualFieldIcons()
     if(!capture.isEmpty())QVERIFY(window.grab().save(capture));
     QVERIFY(workspace->OpenScenario("invoice-uplift"));
     QVERIFY(workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross"));
+    QCOMPARE(workspace->findChild<QTextBrowser*>("smartTaxResult")->contextMenuPolicy(),Qt::CustomContextMenu);
 }
 
 void SmartTaxTest::peopleSyncSourceBehavior()
