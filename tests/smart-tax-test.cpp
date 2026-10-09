@@ -152,6 +152,7 @@ private slots:
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
     void annualInlineResult();
+    void annualAdjustedDeductions();
     void sidebarRecordingArticles();
     void recordingFooterLinks();
     void peopleSyncSourceBehavior();
@@ -491,6 +492,52 @@ void SmartTaxTest::annualInlineResult()
     QVERIFY(workspace->ResultHtml().isEmpty());
     QCOMPARE(result->height(),130);
     QVERIFY(!result->toPlainText().contains(QStringLiteral("小微企业")));
+}
+
+void SmartTaxTest::annualAdjustedDeductions()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto input=[workspace](const char* id){return workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));};
+    const QMap<QString,double> values={{"gross",300000},{"months",12},{"social",1000},
+        {"fund",500},{"special",2000},{"socialMin",5000},{"socialMax",30000},
+        {"pensionRate",8},{"medicalRate",2},{"unemploymentRate",0.5},
+        {"fundMin",2500},{"fundMax",30000},{"fundRate",5},{"extraFundRate",2}};
+    for(auto it=values.constBegin();it!=values.constEnd();++it) {
+        if(it.key()=="months")continue;
+        QLineEdit* edit=workspace->findChild<QLineEdit*>("smartTaxInput_"+it.key());QVERIFY(edit);
+        edit->setText(QString::number(it.value(),'f',2));
+    }
+    auto linked=workspace->findChild<QComboBox*>("smartTaxInput_linked");QVERIFY(linked);
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    auto social=input("social"), fund=input("fund");QVERIFY(social && fund);
+    for(int mode:{1,2}) {
+        social->setText("1000.00");fund->setText("500.00");
+        linked->setCurrentIndex(linked->findData(mode));
+        SmartTaxRequest request;request.scenarioId="annual-planning";request.unit=SmartTaxRequest::Yuan;
+        request.values=values;request.values["linked"]=mode;
+        const SmartTaxResult expected=SmartTaxEngine::Calculate(request);QVERIFY(expected.ok);
+        double adjustedSocial=-1,adjustedFund=-1;
+        for(const SmartTaxRow& row:expected.rows) {
+            if(row.id=="adjustedSocial")adjustedSocial=row.value;
+            if(row.id=="adjustedFund")adjustedFund=row.value;
+        }
+        QVERIFY(adjustedSocial>=0);
+        QCOMPARE(adjustedFund>=0,mode==2);
+        calculate->click();
+        QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+        QCOMPARE(social->text(),QString::number(adjustedSocial,'f',2));
+        QCOMPARE(fund->text(),mode==2?QString::number(adjustedFund,'f',2):QStringLiteral("500.00"));
+        QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
+        if(mode==1) {
+            linked->setCurrentIndex(linked->findData(2));
+            QVERIFY(workspace->ResultHtml().isEmpty());
+        }
+    }
+    const QString finalFund=fund->text();
+    linked->setCurrentIndex(linked->findData(1));
+    QCOMPARE(fund->text(),finalFund);
 }
 
 void SmartTaxTest::peopleSyncSourceBehavior()

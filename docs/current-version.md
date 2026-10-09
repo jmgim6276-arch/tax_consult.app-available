@@ -2,6 +2,14 @@
 
 > **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
 
+## 年薪规划 v1.1：联动结果金额回填源码阶段
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50)，从 `a0cb6f9343683cb02610255a8d5602f6f3657838` / `checkpoint/20261009-annual-inline-result-source` 继续；本阶段预定 `checkpoint/20261009-annual-adjusted-deductions-source`。联动计算成功且请求仍有效时，直接读取现有引擎的 `adjustedSocial` / `adjustedFund` 结果行回填年薪表单；仅社保模式只更新社保，双联动更新两项。回填以信号阻断避免把已完成方案误判为输入改动；固定模式维持输入。算法、初始默认值与导出的完整 HTML 不变。
+
+Qt 5.9/MinGW `smart-tax-test` Release 实际编译通过；[联动金额、内联结果、资料链接及现有页面几何定向测试](ui-redesign/logs/u8-annual-adjusted-deductions.log)为 6 Pass、0 Fail、0 Skip。联动测试使用原有 30 万元／12 个月样本的基数与比例，验证两种模式的引擎返回值、回填字段、旧结果失效；未获得录屏 A/B/D 的真实地区配置，故不声称数值等价。本阶段未抓新截图，未编译完整业务 EXE。
+
+本机现役完整包仍为 `_19`，入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`；manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，包内应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`。新源码运行状态 `pending:checkpoint/20261009-annual-adjusted-deductions-source`；源码回退到 `checkpoint/20261009-annual-inline-result-source`，运行回退仍为 `_19` 整目录。下一步修正年薪页字段图标及缺源入口的可见状态，再按 A01–A27 审计剩余可独立实现项。此阶段不合并、不部署、不向客户发布。
+
 ## 年薪规划 v1.1：完整结果内联源码阶段
 
 2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50)，从 `4b4e978e07355ac016bc5081077fd83cfec0e95b` / `checkpoint/20261009-secondary-modules-package-evidence` 的隔离工作树继续；本阶段预定 `checkpoint/20261009-annual-inline-result-source`。年薪规划页直接显示现有引擎的完整说明和三类企业六列表，按当前页面宽度扩展结果高度与外层滚动；仅此页隐藏原版没有的“打开完整报告”，其他场景预览与保存的 HTML 字节不改。窗口宽度变化时重新计算正文高度，参数变化或清空时恢复初始结果框。原表头只在此页呈现层换为录屏文案，不改引擎值或计算规则。

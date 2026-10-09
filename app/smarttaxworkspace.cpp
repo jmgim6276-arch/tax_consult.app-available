@@ -3853,6 +3853,20 @@ void SmartTaxWorkspace::CalculationFinished()
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
     }
     if(!result.ok) { ShowError(result.error,result.errorField); return; }
+    if(CurrentScenario().id=="annual-planning") {
+        // The historical calculation returns the final deductions separately from
+        // its configuration preview. Publish only fields adjusted by this mode.
+        for(const SmartTaxRow& row:result.rows) {
+            const QString field=row.id=="adjustedSocial"?QStringLiteral("social"):
+                row.id=="adjustedFund"?QStringLiteral("fund"):QString();
+            if(field.isEmpty())continue;
+            if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(field))) {
+                const QSignalBlocker blocker(edit);
+                edit->setText(QString::number(row.value/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),
+                    'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
+            }
+        }
+    }
     const QString summary=RenderResult(result);
     m_resultHtml=result.reportHtml.isEmpty()?summary:result.reportHtml;
     if(CurrentScenario().id=="people-planning" && m_records) {
