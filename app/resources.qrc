@@ -4,6 +4,13 @@
         <file>icons/report-select-chevron.svg</file>
     </qresource>
     <qresource prefix="/smart-tax">
+        <file alias="annual-help/gzzc.seps">assets/original-tax-help/gzzc.seps</file>
+        <file alias="annual-help/qysx.seps">assets/original-tax-help/qysx.seps</file>
+        <file alias="annual-help/rzlc.seps">assets/original-tax-help/rzlc.seps</file>
+        <file alias="annual-help/gzff.seps">assets/original-tax-help/gzff.seps</file>
+        <file alias="annual-help/gzss.seps">assets/original-tax-help/gzss.seps</file>
+        <file alias="annual-help/nzjss.seps">assets/original-tax-help/nzjss.seps</file>
+        <file alias="annual-help/gzhg.seps">assets/original-tax-help/gzhg.seps</file>
         <file alias="catalog-reference.jpg">assets/original-tax-cards/catalog-reference.jpg</file>
         <file alias="retirement-normal.png">assets/original-tax-cards/retirement-normal.png</file>
         <file alias="hover-salary.png">assets/original-tax-cards/hover-salary.png</file>
