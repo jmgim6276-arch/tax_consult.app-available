@@ -1,12 +1,14 @@
 # 当前版本与下次续做
 
-> **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
+> **现役摘要：**当前供本机测试的完整业务候选是下方的 `_20`；`_19` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
 
-## 单节飞书视频课程源码候选
+## 单节飞书视频课程 `_20` 内部候选
 
-2026-10-09，关联 [Issue #49](https://github.com/jmgim6276-arch/caishui-suiyue/issues/49)，从 `4b4e978e07355ac016bc5081077fd83cfec0e95b` / `checkpoint/20261009-secondary-modules-package-evidence` 继续；本次源码预定检查点 `checkpoint/20261009-feishu-course-source`。课程页从程序同目录的 `courses.json` 读取有效飞书 HTTPS 链接，显示已确认的单节标题“查账个体户报个税季度预缴申报实操”，点击后由系统默认浏览器打开。真实分享链接仅放在忽略的本地课程目录和内部候选包中，不进入源码、Issue 或截图。[课程范围与验证](ui-redesign/COURSE_LINK.md)记录了 Qt 页面、空态与链接边界。
+2026-10-09，关联 [Issue #49](https://github.com/jmgim6276-arch/caishui-suiyue/issues/49)。从 `4b4e978e07355ac016bc5081077fd83cfec0e95b` / `checkpoint/20261009-secondary-modules-package-evidence` 继续，应用源码 `80aaa1cf9bd86e31476fa1c487575e1444762ac4` / `checkpoint/20261009-feishu-course-source`；本次证据预定检查点 `checkpoint/20261009-feishu-course-package-evidence`。当前内部入口 `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_20\START.cmd`；manifest SHA256 `ef71177991b2e4378b8476dd5db876a6eef4a6332551c2c25a512157f4b1935b`，业务 EXE SHA256 `a8f9dc64e455dc27fc8fb44b920c7ad3cfe2ef3ecf6582c124f9a5959379b9be`，资源基线 `_19` manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`。Qt 5.9/MinGW `business_engine` Release、`-ffloat-store`、raster QWidget。
 
-Qt 5.9/MinGW 独立 UI 壳与完整 `business_engine` Release 已编译成功；隔离源码的课程链接 QtTest 为 3 Pass、0 Fail，且只接入一节课程。当前运行包仍是下方 `_19`，不含课程目录；本检查点运行状态为 `pending:checkpoint/20261009-feishu-course-source`。源码回退 `checkpoint/20261009-secondary-modules-package-evidence`，运行回退 `_19` **整目录**。下一步用本源码与 `_19` 已核验资源制作独立完整内部候选，逐件核对哈希、启动和四份匿名报告，再验证课程入口并提交独立 Draft PR。此阶段不代表飞书账号权限、课程正文或客户发布已验。
+课程页从程序同目录的 `courses.json` 读取有效飞书 HTTPS 链接，显示已确认的单节标题“查账个体户报个税季度预缴申报实操”，点击后交给系统默认浏览器。真实分享链接仅放在忽略的本地课程目录和内部候选包，不进入源码、Issue 或截图。隔离源码的课程链接 QtTest 为 3 Pass、0 Fail；完整业务 EXE 已编译。`_20` 包级核验逐件校验 5520 个文件、Windows Qt 启动、149 篇文库、1506 份合同及匿名财务／税务 HTML/PPTX 四份输出，均通过。详见[课程范围与验证](ui-redesign/COURSE_LINK.md)、[独立包证据](ui-redesign/COURSE_PACKAGE.md)与[包级结果](ui-redesign/evidence/course-package-result.json)。运行状态 `verified:80aaa1cf9bd86e31476fa1c487575e1444762ac4`，仅限上述内部验证范围。
+
+源码回退 `checkpoint/20261009-secondary-modules-package-evidence`，运行回退 `_19` **整目录**及其 `START.cmd`。下一步请用户从 `_20` 点击课程入口，确认飞书账号能够读取正文；PR 保持 Draft，不合并、部署或客户发布。截图由同源码 Qt 测试程序生成，并非 `_20` 包内 EXE 直接截图；此阶段不证明飞书账号权限、干净 Windows 或全部模块原版等价。
 
 ## 财税体检／票据处理独立构建与 `_19` 内部候选
 
