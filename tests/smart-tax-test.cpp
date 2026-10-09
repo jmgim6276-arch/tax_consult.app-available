@@ -46,6 +46,7 @@
 #include <QFrame>
 #include <QSplitter>
 #include <QMessageBox>
+#include <QMovie>
 #include <QAbstractButton>
 #include <QDesktopServices>
 #include <QTreeWidget>
@@ -139,6 +140,7 @@ private slots:
     void samplePagesAndCapture();
     void annualFullInlineResult();
     void annualLinkedFeedback();
+    void annualOriginalHelpMedia();
     void sessionDraftsAcrossTemplates();
     void uiLifecycleAndCapture();
     void reportSourceOracle();
@@ -1163,15 +1165,18 @@ void SmartTaxTest::sourceInfoDialog()
     QVERIFY(cost.contains(QStringLiteral("从事生产加工或贸易的个体户")));
     const QString dividend = SourceInfoDialog::Html("qgqfhzrjsdlg");
     QVERIFY(dividend.contains(QStringLiteral("原版提示 1")));
-    for (const QString& id : {"qgzvslwbcdlg", "qgzzcdlg", "djzlcdlg"}) {
+    for (const QString& id : {"qgzvslwbcdlg", "djzlcdlg"}) {
         const QString html = SourceInfoDialog::Html(id);
         QVERIFY(html.contains(QStringLiteral("没有可提取的文字正文")));
         QVERIFY(html.contains(QStringLiteral("动画资源未随当前工程提供")));
     }
+    QVERIFY(SourceInfoDialog::Html("qgzzcdlg").contains(QStringLiteral("已接入年薪规划")));
     SourceInfoDialog dialog("qgthcbdlg"); dialog.show(); QTest::qWait(80);
     auto search = dialog.findChild<QLineEdit*>("sourceInfoSearch"); QVERIFY(search);
     auto body = dialog.findChild<QTextBrowser*>("sourceInfoText"); QVERIFY(body);
-    QDir().mkpath("capture"); QVERIFY(dialog.grab().save("capture/source-info-cost-760.png"));
+    if(!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE")) {
+        QDir().mkpath("capture"); QVERIFY(dialog.grab().save("capture/source-info-cost-760.png"));
+    }
     search->setText(QStringLiteral("原材料")); QTest::keyClick(search, Qt::Key_Return);
     QVERIFY(body->textCursor().hasSelection());
     QTest::keyClick(&dialog, Qt::Key_Escape); QVERIFY(!dialog.isVisible());
@@ -1946,6 +1951,90 @@ void SmartTaxTest::annualLinkedFeedback()
     QVERIFY(!workspace->ResultHtml().isEmpty());
     QCOMPARE(edit("social")->text().toDouble(),951.5);
     QCOMPARE(edit("fund")->text().toDouble(),156.8);
+}
+
+void SmartTaxTest::annualOriginalHelpMedia()
+{
+    for(const QString& key:{"gzzc","qysx","rzlc","gzff","gzss","nzjss","gzhg"}) {
+        QVERIFY2(OriginalTaxMediaDialog::IsAvailable(key),key.toLatin1().constData());
+        OriginalTaxMediaDialog dialog(key);
+        QMovie* movie=dialog.findChild<QMovie*>();QVERIFY(movie);
+        QVERIFY(movie->isValid());
+        QVERIFY(movie->frameCount()>1);
+        QVERIFY(!movie->currentPixmap().isNull());
+        dialog.reject();
+        QCOMPARE(movie->state(),QMovie::NotRunning);
+    }
+    OriginalTaxMediaDialog midAnimation("rzlc");
+    QMovie* firstMovie=midAnimation.findChild<QMovie*>();QVERIFY(firstMovie);
+    midAnimation.show();QTest::qWait(120);
+    QVERIFY(firstMovie->currentFrameNumber()>0);
+    midAnimation.reject();
+    QCOMPARE(firstMovie->state(),QMovie::NotRunning);
+    OriginalTaxMediaDialog nextTopic("gzff");
+    QMovie* nextMovie=nextTopic.findChild<QMovie*>();QVERIFY(nextMovie);
+    nextTopic.show();QVERIFY(nextMovie->isValid());
+    nextTopic.reject();
+    if(qEnvironmentVariableIntValue("SYY_CAPTURE")) {
+        QDir().mkpath("capture");
+        for(const QString& key:{"gzzc","gzss"}) {
+            OriginalTaxMediaDialog dialog(key);
+            QMovie* movie=dialog.findChild<QMovie*>();QVERIFY(movie);
+            while(movie->currentFrameNumber()<movie->frameCount()-1)
+                QVERIFY(movie->jumpToNextFrame());
+            movie->setPaused(true);
+            dialog.show();QTest::qWait(60);
+            QVERIFY(dialog.grab().save("capture/annual-original-help-"+key+".png"));
+        }
+    }
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
+    gross->setText("200000");
+    auto help=workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross");QVERIFY(help);
+    QVERIFY(help->isVisible());
+    for(const QString& field:{"social","fund","special","months"})
+        QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+field)->isVisible());
+    QString opened;
+    QTimer::singleShot(0,[&opened](){
+        if(QDialog* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())) {
+            opened=dialog->objectName();dialog->reject();
+        }
+    });
+    help->click();
+    QCOMPARE(opened,QString("originalTaxMedia_gzzc"));
+    QCOMPARE(gross->text(),QString("200000"));
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    const auto links=workspace->findChildren<QPushButton*>("smartTaxAnnualLink");
+    for(const QString& key:{"rzlc","gzff","gzss","nzjss","gzhg"}) {
+        QPushButton* link=nullptr;
+        for(QPushButton* candidate:links)if(candidate->property("resourceId").toString()=="media:"+key)link=candidate;
+        QVERIFY(link);QVERIFY(link->isEnabled());
+        opened.clear();
+        QTimer::singleShot(0,[&opened](){
+            if(QDialog* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())) {
+                opened=dialog->objectName();dialog->reject();
+            }
+        });
+        link->click();
+        QCOMPARE(opened,"originalTaxMedia_"+key);
+        QCOMPARE(gross->text(),QString("200000"));
+    }
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+    QVERIFY(result->toHtml().contains("annual-help:qysx"));
+    opened.clear();
+    QTimer::singleShot(0,[&opened](){
+        if(QDialog* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())) {
+            opened=dialog->objectName();dialog->reject();
+        }
+    });
+    QVERIFY(QMetaObject::invokeMethod(result,"anchorClicked",Qt::DirectConnection,
+        Q_ARG(QUrl,QUrl("annual-help:qysx"))));
+    QCOMPARE(opened,QString("originalTaxMedia_qysx"));
+    QCOMPARE(gross->text(),QString("200000"));
 }
 
 void SmartTaxTest::samplePagesAndCapture()

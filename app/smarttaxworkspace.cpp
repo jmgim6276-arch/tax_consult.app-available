@@ -715,6 +715,8 @@ QString AnnualPlanningPreview(const QString& source)
     QString html=BlueSamplePreview(source);
     html.replace(QLatin1String("<table width='1000' border='1'"),
         QLatin1String("<table width='100%' border='1' style='background-color:#F7FBFF;color:#164B82;border-color:#7196B9'"));
+    html.replace(QLatin1String("</div><table"),
+        QLatin1String("</div><p><a href='annual-help:qysx' style='color:#9FDBFF;text-decoration:underline'>以下3种企业类型的差异</a></p><table"));
     return html;
 }
 QString CompactCardPreview(const QString& source, const QFontMetrics& metrics, int width, int maxLines=4, bool wrap=false);
@@ -1083,6 +1085,11 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     resultFont.setPixelSize(15);
     m_result->setFont(resultFont);
     m_result->setOpenLinks(false); m_result->setOpenExternalLinks(false);
+    connect(m_result,&QTextBrowser::anchorClicked,this,[this](const QUrl& url){
+        if(CurrentScenario().id!="annual-planning" || url.toString()!="annual-help:qysx" ||
+            !OriginalTaxMediaDialog::IsAvailable("qysx"))return;
+        OriginalTaxMediaDialog dialog("qysx",this);dialog.exec();
+    });
     resultLayout->addWidget(m_result,1);
     m_resultCards=new QWidget(resultPanel);
     m_resultCards->setObjectName("smartTaxModeCards");
@@ -1106,11 +1113,11 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     annualLinksLayout->setSpacing(5);
     const QList<QPair<QString,QString>> annualLinks={
         {QStringLiteral("签订劳动合同"),QStringLiteral("contract-category")},
-        {QStringLiteral("入职流程指引"),QString()},
-        {QStringLiteral("工资只能通过对公发放吗?"),QString()},
-        {QStringLiteral("工资个税如何计算"),QStringLiteral("article-1-5")},
-        {QStringLiteral("年终奖个税如何计算"),QStringLiteral("article-1-6")},
-        {QStringLiteral("如何合规发放工资"),QString()}
+        {QStringLiteral("入职流程指引"),QStringLiteral("media:rzlc")},
+        {QStringLiteral("工资只能通过对公发放吗?"),QStringLiteral("media:gzff")},
+        {QStringLiteral("工资个税如何计算"),QStringLiteral("media:gzss")},
+        {QStringLiteral("年终奖个税如何计算"),QStringLiteral("media:nzjss")},
+        {QStringLiteral("如何合规发放工资"),QStringLiteral("media:gzhg")}
     };
     for(const auto& item:annualLinks) {
         auto link=new QPushButton(item.first,m_annualLinks);
@@ -1127,6 +1134,13 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
                 }
             connect(link,&QPushButton::clicked,this,[this](){
                 emit BrowseMaterialsRequested(QStringLiteral("【合同协议】劳务劳动合同"));
+            });
+        } else if(item.second.startsWith("media:")) {
+            const QString key=item.second.mid(6);
+            available=OriginalTaxMediaDialog::IsAvailable(key);
+            connect(link,&QPushButton::clicked,this,[this,key](){
+                if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+                OriginalTaxMediaDialog dialog(key,this);dialog.exec();
             });
         } else if(!item.second.isEmpty()) {
             available=HasLibraryArticle(item.second);
@@ -2155,9 +2169,16 @@ void SmartTaxWorkspace::ChangeScenario()
             const int labelEnd=choiceGroup?115:326;
             const int x=qMin(labelStart+QFontMetrics(label->font()).width(display)+10,labelEnd-17);
             help->move(x,8);help->raise();
-        } else if(!sample || f.id!="linked") inputRow->addWidget(help);
+        } else if((!sample || f.id!="linked") &&
+            (scenario.id!="annual-planning" || f.id=="gross")) inputRow->addWidget(help);
         else help->hide();
-        connect(help,&QToolButton::clicked,this,[this,scenario,f](){OpenHelp(scenario,"field-"+f.id);});cellLayout->addLayout(inputRow);
+        connect(help,&QToolButton::clicked,this,[this,scenario,f](){
+            if(scenario.id=="annual-planning" && f.id=="gross") {
+                if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+                if(!OriginalTaxMediaDialog::IsAvailable("gzzc"))return;
+                OriginalTaxMediaDialog dialog("gzzc",this);dialog.exec();
+            } else OpenHelp(scenario,"field-"+f.id);
+        });cellLayout->addLayout(inputRow);
         if(sample && ((scenario.id=="invoice-uplift" && (f.id=="gross" || f.id=="invoiceType" || f.id=="region" || f.id=="burden")) ||
             (scenario.id=="annual-planning" && f.id=="gross"))) {
             QLabel* required=new QLabel(QStringLiteral("*"),cell);

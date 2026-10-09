@@ -2,6 +2,12 @@
 
 > **现役摘要：**先读 [U7 当前状态与 U6 文库复核](ui-redesign/U7_STATUS.md) 和下方的 `_18` 运行包检查点。更早的日期段落是当时的历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在，不是当前启动入口。
 
+## 年薪规划原版动态说明媒体源码候选
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 和 [Draft PR #96](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/96)，从 `32f502b1bc8c5cd3db333d5ad496e5fa982454b9` / `checkpoint/20261009-annual-inline-feedback-source` 继续，本次拟标记 `checkpoint/20261009-annual-original-help-media-source`。从用户提供的已安装原程序 `C:\Users\Public\syycszj\seps` 引入七份**字节一致**的原版无扩展名媒体（`gzzc`、`qysx`、`rzlc`、`gzff`、`gzss`、`nzjss`、`gzhg`）；仅在内存中恢复旧格式 GIF 文件头，由 Qt `QMovie` 播放。年收入帮助现在打开六类／三类收入图文；企业类型差异结果链接和入职、工资发放、工资个税、年终奖个税、合规发工资五个底部链接分别打开对应主题。公积金、月份的多余问号和暂缺真实编辑功能的社保、专项扣除误导性问号已隐藏，待原窗口源码到位后接编辑入口。Qt 5.9/MinGW 原生 `annualOriginalHelpMedia`、`sourceInfoDialog` 和 `samplePagesAndCapture` 定向测试通过；[工资组成](ui-redesign/evidence/annual-original-help-gzzc.png)与[工资个税](ui-redesign/evidence/annual-original-help-gzss.png)最终帧为原生 Qt 窗口截图。媒体自身的内部热点／资料动作仍需原窗口源码或对应动作契约核对，不能声称 A27 完成；其它原窗口缺口沿用下节记录。下一步继续定位 `qsbgjjdlg`、`qzxfjkcdlg`、`qgzmonthdlg` 与媒体内部动作来源。
+
+**当前用户运行包不变：**`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_18\START.cmd`，应用源码 `06df256915b9f083640aa9d4ba26a27f3417d362`，manifest SHA256 `cc825e582d36d9c4848fc05bed89cd68c66d34fdc15097b6158b42a6371412e2`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`，Qt 5.9/MinGW `business_engine` Release、raster QWidget。新源码运行状态 `pending:checkpoint/20261009-annual-original-help-media-source`；源码回退 `checkpoint/20261009-annual-inline-feedback-source`，运行回退 `_18` 整目录。未做完整产品构建或客户发布。
+
 ## 年薪规划内联结果与联动金额源码候选
 
 2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50)，以 `7944a8974811ff822a1ef1af70c6bce97e817d45` / `checkpoint/20261009-secondary-modules-compact-source` 为基线，拟标记 `checkpoint/20261009-annual-inline-feedback-source`。年薪规划现在直接在当前页展示原计算引擎的完整结果片段和三类企业表格，表格随结果区宽度排版，已移除本页“打开完整报告”；两种社保联动模式在计算完成后按引擎结果回填社保／公积金，切到仅社保模式会保留原公积金。Qt 5.9/MinGW 原生测试编译及 `annualFullInlineResult`、`annualLinkedFeedback`、`samplePagesAndCapture` 定向测试通过，样例 A/B/D 的最终回填检查分别为 `951.5/692`、`1006.5/692`、`951.5/156.8`。截图抓取时原有渐进动画仍在进行，不能据此声称最终视觉或录屏等价。年度帮助、社保／公积金原配置、专项扣除八分组、真实十二列逐月表和动态说明尚未接线：本机原始算税源码文件夹及同名 ZIP 只有 `qgzchdlg.cpp`，缺其引用的 `qsbgjjdlg`、`qzxfjkcdlg`、`qgzmonthdlg` 文件。用户另提供的已安装程序目录 `C:\Users\Public\syycszj\seps` 含无扩展名的历史说明媒体，尚未接入或验证其内容。下一步继续定位原窗口源码并核对这些媒体，再逐项完成 Issue #50 的剩余验收。
