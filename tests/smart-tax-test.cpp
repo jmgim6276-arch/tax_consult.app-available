@@ -145,6 +145,7 @@ private slots:
     void sourceInfoDialog();
     void nativeWindowSizesAndDpi();
     void secondaryModuleViewport();
+    void financialOverviewRecordingViewport();
     void libraryRecordingViewport();
     void recordingViewportAndResultReveal();
     void recordingComparisonGeometry();
@@ -1915,6 +1916,89 @@ void SmartTaxTest::sessionDraftsAcrossTemplates()
     QCOMPARE(qobject_cast<QLineEdit*>(owners->cellWidget(0,1))->text(),QString("60"));
     QCOMPARE(qobject_cast<QLineEdit*>(owners->cellWidget(1,1))->text(),QString("40"));
     QVERIFY(workspace.findChild<QWidget*>("smartTaxOwnershipPreview")->accessibleDescription().contains("40%"));
+}
+
+void SmartTaxTest::financialOverviewRecordingViewport()
+{
+    MainWindow window;
+    window.resize(1248, 828);
+    window.show();
+    QListWidget* navigation = window.findChild<QListWidget*>("moduleList");
+    QVERIFY(navigation);
+    navigation->setCurrentRow(ModuleRow(navigation, QStringLiteral("financial-statements")));
+    QTest::qWait(60);
+    AnalysisWorkspace* finance = nullptr;
+    for (AnalysisWorkspace* workspace : window.findChildren<AnalysisWorkspace*>())
+        if (workspace->ModuleId() == QStringLiteral("financial-statements")) finance = workspace;
+    QVERIFY(finance);
+    QScrollArea* area = nullptr;
+    for (QWidget* parent = finance->parentWidget(); parent; parent = parent->parentWidget())
+        if ((area = qobject_cast<QScrollArea*>(parent))) break;
+    QVERIFY(area);
+    QCOMPARE(area->verticalScrollBar()->maximum(), 0);
+    QCOMPARE(area->horizontalScrollBar()->maximum(), 0);
+    const bool capture = qEnvironmentVariableIntValue("SYY_CAPTURE_FINANCIAL");
+    if (capture)
+    {
+        QDir().mkpath(QStringLiteral("capture"));
+        QVERIFY(window.grab().save(QStringLiteral("capture/financial-overview-empty-1248.png")));
+    }
+
+    quint64 reviewId = 0, exportId = 0;
+    connect(finance, &AnalysisWorkspace::ValidationRequested, finance,
+            [finance](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) {
+        finance->SetValidationResult(id, true, QStringLiteral("匿名工作簿校验通过"));
+    });
+    connect(finance, &AnalysisWorkspace::ReviewRequested, finance,
+            [&reviewId](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) {
+        reviewId = id;
+    });
+    connect(finance, &AnalysisWorkspace::ExportRequested, finance,
+            [&exportId](const QString&, quint64 id, const AnalysisExportRequest&) { exportId = id; });
+    finance->SetPreviewReadyState(QStringList() << QStringLiteral("C:/anonymous/financial-fixture.xlsx"));
+    QPushButton* report = finance->findChild<QPushButton*>("primaryButton");
+    QVERIFY(report && report->isEnabled());
+    QTest::qWait(20);
+    const int reportCenter = report->mapTo(&window, QPoint(report->width() / 2, 0)).x();
+    const int workAreaCenter = area->mapTo(&window, QPoint(area->width() / 2, 0)).x();
+    QVERIFY2(qAbs(reportCenter - workAreaCenter) <= 15,
+             "financial report button must stay centered as in the recording");
+    report->click();
+    QVERIFY(reviewId != 0);
+    AnalysisSummary summary;
+    summary.analysisId = QStringLiteral("anonymous-financial-fixture");
+    summary.company = QStringLiteral("匿名测试企业");
+    summary.period = QStringLiteral("2025年12月");
+    summary.dashboardAmountUnit = QStringLiteral("万元");
+    summary.dashboardValues = {
+        {QStringLiteral("收入金额"), 9.0, false},
+        {QStringLiteral("成本金额"), 5.0, false},
+        {QStringLiteral("税金金额"), 0.18, false},
+        {QStringLiteral("费用金额（期间费用）"), 1.98, false},
+        {QStringLiteral("利润金额（利润总额）"), 1.84, false},
+        {QStringLiteral("营业利润率"), 0.2044, true},
+        {QStringLiteral("毛利率"), 0.4444, true},
+        {QStringLiteral("净利率"), 0.1533, true}
+    };
+    finance->SetAnalysisReady(reviewId, summary);
+    QVERIFY(exportId != 0);
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString reportPath = temp.filePath(QStringLiteral("匿名财务报告.html"));
+    QFile reportFile(reportPath);
+    QVERIFY(reportFile.open(QIODevice::WriteOnly));
+    reportFile.write("<html><body>Anonymous financial test report</body></html>");
+    reportFile.close();
+    finance->SetExportReady(exportId, reportPath);
+    QTest::qWait(60);
+    const QList<QLabel*> values = finance->findChild<QFrame*>("financialOverview")
+        ->findChildren<QLabel*>("financialOverviewValue");
+    QCOMPARE(values.size(), 8);
+    QCOMPARE(values.at(0)->text(), QStringLiteral("9.00万元"));
+    QCOMPARE(values.at(6)->text(), QStringLiteral("44.44%"));
+    QCOMPARE(area->verticalScrollBar()->maximum(), 0);
+    QCOMPARE(area->horizontalScrollBar()->maximum(), 0);
+    if (capture) QVERIFY(window.grab().save(QStringLiteral("capture/financial-overview-result-1248.png")));
 }
 
 void SmartTaxTest::samplePagesAndCapture()

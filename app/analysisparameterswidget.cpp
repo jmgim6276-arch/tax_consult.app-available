@@ -1,9 +1,12 @@
 #include "analysisparameterswidget.h"
 
 #include <QComboBox>
+#include <QButtonGroup>
+#include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QRadioButton>
 #include <QSignalBlocker>
 #include <QStringList>
 #include <QStyle>
@@ -121,6 +124,71 @@ AnalysisParametersWidget::AnalysisParametersWidget(QWidget* parent)
     UpdateSummary();
 }
 
+void AnalysisParametersWidget::UseFinancialOverviewLayout()
+{
+    if (m_financialBody) return;
+    m_financialBody = new QWidget(this);
+    m_financialBody->setObjectName("financialParameterGroups");
+    QHBoxLayout* groupsLayout = new QHBoxLayout(m_financialBody);
+    groupsLayout->setContentsMargins(0, 0, 0, 0);
+    groupsLayout->setSpacing(6);
+    const QList<QComboBox*> fields = {m_industryCombo, m_taxpayerTypeCombo,
+                                     m_enterpriseSizeCombo, m_regionCombo};
+    const QList<QList<AnalysisParameterOption>> options = {AnalysisIndustryOptions(),
+        AnalysisTaxpayerTypeOptions(), AnalysisEnterpriseSizeOptions(), AnalysisRegionOptions()};
+    const QStringList titles = {QStringLiteral("行业选择"), QStringLiteral("企业类型选择"),
+        QStringLiteral("企业属性选择"), QStringLiteral("企业地区选择")};
+    for (int field = 0; field < fields.size(); ++field)
+    {
+        QFrame* card = new QFrame(m_financialBody);
+        card->setObjectName("financialParameterGroup");
+        QVBoxLayout* cardLayout = new QVBoxLayout(card);
+        cardLayout->setContentsMargins(10, 7, 10, 7);
+        cardLayout->setSpacing(5);
+        QLabel* title = new QLabel(titles.at(field), card);
+        title->setObjectName("financialParameterTitle");
+        title->setAlignment(Qt::AlignCenter);
+        cardLayout->addWidget(title);
+        QGridLayout* choices = new QGridLayout;
+        choices->setContentsMargins(0, 0, 0, 0);
+        choices->setHorizontalSpacing(4);
+        choices->setVerticalSpacing(2);
+        QButtonGroup* group = new QButtonGroup(card);
+        group->setExclusive(true);
+        const int columns = field == 0 ? 2 : 1;
+        for (int index = 0; index < options.at(field).size(); ++index)
+        {
+            const AnalysisParameterOption& option = options.at(field).at(index);
+            QRadioButton* choice = new QRadioButton(option.label, card);
+            choice->setObjectName("financialParameterChoice");
+            choice->setProperty("parameterValue", option.value);
+            choice->setToolTip(option.label);
+            group->addButton(choice, index + 1);
+            choices->addWidget(choice, index / columns, index % columns);
+            QComboBox* combo = fields.at(field);
+            connect(choice, &QRadioButton::clicked, this, [combo, index] {
+                combo->setCurrentIndex(index + 1);
+            });
+        }
+        QComboBox* combo = fields.at(field);
+        connect(combo, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+                this, [group](int index) {
+            group->setExclusive(false);
+            for (QAbstractButton* button : group->buttons()) button->setChecked(false);
+            group->setExclusive(true);
+            if (QAbstractButton* button = group->button(index)) button->setChecked(true);
+        });
+        cardLayout->addLayout(choices);
+        cardLayout->addStretch();
+        groupsLayout->addWidget(card, 1);
+        if (QAbstractButton* selected = group->button(combo->currentIndex())) selected->setChecked(true);
+    }
+    qobject_cast<QVBoxLayout*>(layout())->addWidget(m_financialBody);
+    m_body->hide();
+    m_toggleButton->parentWidget()->hide();
+    setObjectName("financialParametersPanel");
+}
+
 AnalysisParameters AnalysisParametersWidget::Parameters() const
 {
     AnalysisParameters parameters;
@@ -179,6 +247,7 @@ void AnalysisParametersWidget::HandleSelectionChanged()
 
 void AnalysisParametersWidget::ToggleExpanded(bool expanded)
 {
+    if (m_financialBody) { m_body->hide(); return; }
     if (!expanded && !IsComplete())
     {
         QSignalBlocker blocker(m_toggleButton);

@@ -704,6 +704,22 @@ QPushButton#smartTaxMaterialLink:focus, QPushButton#smartTaxMaterialCategory:foc
 QPushButton#smartTaxMaterialLink:disabled { color: #65717F; background: #F3F5F7; }
 
 QWidget#analysisResultPage { background: #FFFFFF; }
+QFrame#financialOverview { background: #FFFFFF; border: none; }
+QFrame#financialParametersPanel { background: transparent; border: none; }
+QFrame#financialParameterGroup { background: #FFFFFF; border: 1px solid #C6D9ED; border-radius: 5px; }
+QLabel#financialParameterTitle { color: #185FAF; font-size: 13px; font-weight: 700; }
+QLabel#financialParameterNotice { color: #185FAF; font-size: 13px; font-weight: 600; }
+QRadioButton#financialParameterChoice { color: #284966; font-size: 11px; spacing: 3px; }
+QRadioButton#financialParameterChoice::indicator { width: 12px; height: 12px; }
+QLabel#financialOverviewCompany, QLabel#financialOverviewPeriod { color: #174A7A; font-size: 13px; font-weight: 600; }
+QFrame#financialOverviewCard { background: #F5F9FE; border: 1px solid #BCD4ED; border-radius: 6px; }
+QFrame#financialOverviewCard[kind="ratio"] { background: #F0F7FC; border-color: #B4D0E4; }
+QLabel#financialOverviewLabel { color: #355C7E; font-size: 13px; font-weight: 600; }
+QLabel#financialOverviewValue { color: #174A7A; font-size: 25px; font-weight: 700; }
+QLabel#financialOverviewValue[ratio="true"] { background: transparent; font-size: 17px; }
+QPushButton#financialDetailsButton { color: #185FAF; background: #FFFFFF; border: 1px solid #A9C8E8; border-radius: 5px; padding: 8px 14px; font-size: 13px; }
+QPushButton#financialDetailsButton:hover { background: #EFF6FF; }
+QPushButton#financialDetailsButton:disabled { color: #8495A7; border-color: #D6DFE8; }
 QFrame#analysisDashboardCard { background: #F7FBFF; border: 1px solid #C9D9EB; border-radius: 6px; }
 QLabel#analysisDashboardLabel { color: #52687D; font-size: 12px; }
 QLabel#analysisDashboardValue { color: #173B60; font-size: 20px; font-weight: 700; }

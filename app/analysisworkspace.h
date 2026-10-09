@@ -73,6 +73,7 @@ private:
     void StartExport(bool inlinePreview);
     void UpdateInvoiceFileTable();
     void UpdateInvoicePreviewPage(int direction);
+    void UpdateFinancialDashboard(const AnalysisSummary* summary);
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -112,6 +113,12 @@ private:
     int m_invoicePages[2] = {0, 0};
     InvoicePreviewData m_invoicePreview;
     QTabWidget* m_invoiceTabs = 0;
+    QFrame* m_financialDashboard = 0;
+    QLabel* m_financialCompany = 0;
+    QLabel* m_financialPeriod = 0;
+    QList<QLabel*> m_financialDashboardValues;
+    QList<QWidget*> m_financialRatioRings;
+    QPushButton* m_financialDetailsButton = 0;
     QString m_analysisId;
     QString m_generatedFile;
     QString m_pendingFormat;

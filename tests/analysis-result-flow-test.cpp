@@ -11,6 +11,7 @@
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QFile>
+#include <QFrame>
 #include <QLabel>
 #include <QPushButton>
 #include <QSettings>
@@ -67,11 +68,17 @@ int main(int argc, char** argv)
     const auto fail = [](const char* message) { qCritical("FAIL: %s", message); return 1; };
     workspace.SetPreviewReadyState(QStringList() << "synthetic.xlsx");
     QPushButton* analyze = workspace.findChild<QPushButton*>("primaryButton");
+    QPushButton* details = workspace.findChild<QPushButton*>("financialDetailsButton");
     QPushButton* generate = workspace.findChild<QPushButton*>("exportReportButton");
     QStackedWidget* pages = workspace.findChild<QStackedWidget*>("analysisPages");
     AnalysisResultWidget* result = workspace.findChild<AnalysisResultWidget*>();
     InlinePreviewWidget* preview = workspace.findChild<InlinePreviewWidget*>();
     if (!preview || !preview->isHidden()) return fail("preview must start hidden");
+    if (!details || details->isEnabled()) return fail("financial details must start unavailable");
+    const QList<QLabel*> overviewValues = workspace.findChild<QFrame*>("financialOverview")
+        ->findChildren<QLabel*>("financialOverviewValue");
+    if (overviewValues.size() != 8 || overviewValues.at(0)->text() != QStringLiteral("—"))
+        return fail("financial overview must show eight empty source slots");
     QComboBox* type = workspace.findChild<QComboBox*>("reportTypeSelect");
     QComboBox* format = workspace.findChild<QComboBox*>("reportFormatSelect");
     analyze->click(); analyze->click();
@@ -95,7 +102,22 @@ int main(int argc, char** argv)
     summary.dashboardValues.append({QStringLiteral("毛利率"), 0.4444, true});
     workspace.SetAnalysisReady(reviewId + 1, summary);
     if (pages->currentWidget() == result) return fail("stale analysis switched page");
+    if (overviewValues.at(0)->text() != QStringLiteral("—")) return fail("stale analysis changed overview");
     workspace.SetAnalysisReady(reviewId, summary);
+    if (!details->isEnabled() || overviewValues.at(0)->text() != QStringLiteral("9.00万元")
+            || overviewValues.at(6)->text() != QStringLiteral("44.44%")
+            || overviewValues.at(1)->text() != QStringLiteral("—"))
+        return fail("real analysis values not placed in the main financial overview");
+    window.resize(1058, 788);
+    window.show();
+    QApplication::processEvents();
+    if (window.verticalScrollBar()->maximum() != 0 || window.horizontalScrollBar()->maximum() != 0)
+    {
+        qCritical("financial scroll: vertical=%d horizontal=%d size=%dx%d",
+                  window.verticalScrollBar()->maximum(), window.horizontalScrollBar()->maximum(),
+                  window.viewport()->width(), window.viewport()->height());
+        return fail("1248x828 financial work area requires scrolling");
+    }
     const QList<QLabel*> dashboardValues = result->findChildren<QLabel*>("analysisDashboardValue");
     if (dashboardValues.size() != 2 || dashboardValues.at(0)->text() != QStringLiteral("9.00万元")
             || dashboardValues.at(1)->text() != QStringLiteral("44.44%"))
@@ -111,14 +133,14 @@ int main(int argc, char** argv)
     workspace.SetExportReady(exportId + 1, previewPath);
     if (!preview->isHidden()) return fail("stale preview was displayed");
     workspace.SetExportReady(exportId, previewPath);
-    if (preview->isHidden() || !preview->IsExpanded() || !urls.opened.isEmpty()
+    if (!preview->isHidden() || !details->isEnabled() || !urls.opened.isEmpty()
             || pages->currentWidget() == result || !analyze->isEnabled())
-        return fail("generated report must expand inline without opening another page or browser");
-    preview->findChild<QPushButton*>("inlinePreviewOpen")->click();
+        return fail("generated report must keep the main dashboard visible");
+    details->click();
+    if (pages->currentWidget() != result || !generate->isEnabled()) return fail("details action failed");
+    result->findChild<QPushButton*>("openGeneratedReportButton")->click();
     if (urls.opened.size() != 1 || urls.opened.last().toLocalFile() != previewPath)
-        return fail("inline browser action must open its own HTML");
-    preview->findChild<QPushButton*>("inlinePreviewFullView")->click();
-    if (pages->currentWidget() != result || !generate->isEnabled()) return fail("full-view action failed");
+        return fail("report browser action must open its own HTML");
     if (!workspace.findChild<QLabel*>("summaryCompany")->text().contains("<")) return fail("company plain text lost");
     // Reading controls must not request new analysis or alter the export snapshot.
     window.resize(1040, 820);
@@ -133,7 +155,7 @@ int main(int argc, char** argv)
     body->verticalScrollBar()->setValue(body->verticalScrollBar()->maximum() / 2);
     const int readingPosition = body->verticalScrollBar()->value();
     result->findChild<QPushButton*>("secondaryButton")->click();
-    preview->findChild<QPushButton*>("inlinePreviewFullView")->click();
+    details->click();
     QApplication::processEvents();
     if (reviews != 1 || pages->currentWidget() != result || body->toPlainText() != plain
             || body->verticalScrollBar()->value() != readingPosition)
@@ -184,7 +206,9 @@ int main(int argc, char** argv)
     workspace.SetExportReady(staleExport, temp.path() + QStringLiteral("/中文 报告.pptx"));
     if (urls.opened.size() != beforeMissing || pages->currentWidget() == result || workspace.SelectedParameters().IsComplete())
         return fail("new input retained prior company or opened stale output");
-    if (!preview->isHidden() || !preview->ReportPath().isEmpty()) return fail("new company retained old preview");
+    if (!preview->isHidden() || !preview->ReportPath().isEmpty() || details->isEnabled()
+            || overviewValues.at(0)->text() != QStringLiteral("—"))
+        return fail("new company retained old analysis values or preview");
 
     workspace.SetPreviewReadyState(QStringList() << "third-company.xlsx");
     analyze->click();
@@ -205,7 +229,7 @@ int main(int argc, char** argv)
     workspace.SetExportReady(invalidatedPreview, previewPath);
     if (!preview->isHidden()) return fail("late preview survived a parameter change");
     QDesktopServices::unsetUrlHandler("file");
-    qInfo("PASS: inline auto-export; explicit full-page/browser; four selected exports; immutable snapshot; stale/busy/retry/parameter-edit/next-company safeguards");
+    qInfo("PASS: main real-data overview; explicit report/browser; four selected exports; immutable snapshot; stale/busy/retry/parameter-edit/next-company safeguards");
     return 0;
 }
 

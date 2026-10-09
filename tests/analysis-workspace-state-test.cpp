@@ -10,6 +10,7 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QStringList>
@@ -90,8 +91,9 @@ int main(int argc, char* argv[])
     QToolButton* parameterToggle = workspace.findChild<QToolButton*>("analysisParametersToggle");
     QWidget* parameterBody = workspace.findChild<QWidget*>("analysisParametersBody");
     QLabel* parameterSummary = workspace.findChild<QLabel*>("analysisParametersSummary");
+    QWidget* financialGroups = workspace.findChild<QWidget*>("financialParameterGroups");
     if (!industry || !taxpayer || !size || !region || !generate || !theme || !taxTheme
-            || !parameterToggle || !parameterBody || !parameterSummary)
+            || !parameterToggle || !parameterBody || !parameterSummary || !financialGroups)
         return Fail(QStringLiteral("未找到分析参数或生成按钮"));
     if (!financialSteps || !financialSteps->accessibleDescription().contains(QStringLiteral("/4")))
         return Fail(QStringLiteral("财税体检未显示导入、核对、分析、报告四阶段"));
@@ -104,11 +106,21 @@ int main(int argc, char* argv[])
             || financialPpt->currentData().toString() != QStringLiteral("commercial"))
         return Fail(QStringLiteral("PPT must expose exactly five fixed templates"));
 
-    parameterToggle->setChecked(false);
-    if (!parameterToggle->isChecked() || parameterBody->isHidden())
-        return Fail(QStringLiteral("参数未完整时仍允许折叠必填项"));
+    if (!parameterBody->isHidden() || financialGroups->isHidden()
+            || financialGroups->findChildren<QRadioButton*>("financialParameterChoice").size() != 18)
+        return Fail(QStringLiteral("财税总览的四组原位参数未显示完整选项"));
     if (generate->isEnabled())
         return Fail(QStringLiteral("参数未完整时生成按钮已启用"));
+
+    QRadioButton* manufacturingChoice = nullptr;
+    for (QRadioButton* choice : financialGroups->findChildren<QRadioButton*>("financialParameterChoice"))
+        if (choice->property("parameterValue").toString() == QStringLiteral("manufacturing"))
+            manufacturingChoice = choice;
+    if (!manufacturingChoice) return Fail(QStringLiteral("制造业原位选项缺失"));
+    manufacturingChoice->click();
+    if (industry->currentData().toString() != QStringLiteral("manufacturing")
+            || !manufacturingChoice->isChecked())
+        return Fail(QStringLiteral("原位选项未更新原有行业字段"));
 
     if (!SelectValue(industry, QStringLiteral("manufacturing"))
             || !SelectValue(taxpayer, QStringLiteral("general"))
@@ -118,13 +130,11 @@ int main(int argc, char* argv[])
         return Fail(QStringLiteral("无法设置第一轮分析参数"));
     }
 
-    parameterToggle->setChecked(false);
-    if (!parameterBody->isHidden()
-            || !parameterSummary->text().contains(QStringLiteral("制造业")))
+    if (!parameterBody->isHidden() || !financialGroups->findChildren<QRadioButton*>("financialParameterChoice")
+            .at(1)->isChecked() || !parameterSummary->text().contains(QStringLiteral("制造业")))
     {
-        return Fail(QStringLiteral("参数完整后无法折叠并查看中文摘要"));
+        return Fail(QStringLiteral("财税总览参数选项未与原有字段同步"));
     }
-    parameterToggle->setChecked(true);
 
     FileSlotWidget* financialStatements = 0;
     FileSlotWidget* supplementalStatements = 0;

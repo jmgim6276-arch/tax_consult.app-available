@@ -1,5 +1,7 @@
 # 当前版本与下次续做
 
+> **财税总览源码候选（打包前）：**关联 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45)，从 `73a038ab822d1cba48954e928e756997e40e3515` / `checkpoint/20261009-resource-recording-package` 继续，本次预定源码检查点 `checkpoint/20261009-financial-overview-source`。将 `AnalysisSummary` 的真实八指标及企业／期间接到财税体检主工作区，四组可见单选项继续写回原参数字段；旧请求和文件变更清空卡片，简报及 HTML 导出仍走既有控制器。[范围与差异及获准截图](ui-redesign/FINANCIAL_OVERVIEW.md)明确原版导入后自动显示与独立完整报告页尚未等价。Qt 5.9 完整业务版编译、分析流程、参数状态、1248×828 原生主窗无滚动和匿名真实数据回归均通过；**独立完整包待制作**。当前可测试完整包仍是 `_22`，应用源码 `4a0c143800d3c18c9124f35ec1dc9ba3da63a744`，manifest SHA256 `32cb8f19307762cf2a0c56e96c5f9b6add50d77a03b580dcf9d93b69da10acbb`。新源码运行状态 `pending:checkpoint/20261009-financial-overview-source`；源码回退 `checkpoint/20261009-resource-recording-package`，运行回退 `_22` 整目录。下一步从源码检查点独立打包 `_23` 并做四报告和资源校验，再继续票据按钮与原报告页；PR 保持 Draft，不合并、部署或客户发布。
+
 > **现役摘要：**当前供本机测试的完整业务候选是下方的 `_22`，其应用源码为 `4a0c143800d3c18c9124f35ec1dc9ba3da63a744`；`_21` 是整目录回退点。本机 `_20` 的 manifest 指向其它源码，不能视为这条候选链。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
 
 ## 文库／合同原帧资料视图 `_22` 独立完整内部候选

@@ -1,0 +1,22 @@
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/analysis-result-flow-test'
+g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -I..\..\tests -I. -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\analysisworkspace.o ..\..\app\analysisworkspace.cpp
+g++ -Wl,-s -Wl,-subsystem,console -mthreads -o release\analysis-result-flow-test.exe object_script.analysis-result-flow-test.Release  -LC:\Users\10255\Qt\5.9\mingw53_32\lib C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Widgets.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Gui.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Core.a
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+mingw32-make[1]: Leaving directory 'C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/analysis-result-flow-test'

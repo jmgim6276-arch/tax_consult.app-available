@@ -12,6 +12,8 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPainter>
+#include <QPen>
 #include <QPropertyAnimation>
 #include <QPushButton>
 #include <QSignalBlocker>
@@ -33,6 +35,30 @@
 #include <QUrl>
 
 namespace {
+class FinancialRatioRing : public QWidget
+{
+public:
+    explicit FinancialRatioRing(QWidget* parent) : QWidget(parent)
+    {
+        setObjectName("financialRatioRing");
+        setFixedSize(116, 116);
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const QRectF circle(9, 9, width() - 18, height() - 18);
+        painter.setPen(QPen(QColor("#D4E3F1"), 10, Qt::SolidLine, Qt::RoundCap));
+        painter.drawArc(circle, 0, 360 * 16);
+        if (!property("hasValue").toBool()) return;
+        const double fraction = qBound(0.0, property("ratio").toDouble(), 1.0);
+        painter.setPen(QPen(QColor("#2A76BA"), 10, Qt::SolidLine, Qt::RoundCap));
+        painter.drawArc(circle, 90 * 16, -qRound(fraction * 360.0 * 16.0));
+    }
+};
+
 QScrollArea* WorkspaceScrollArea(QWidget* workspace)
 {
     for (QWidget* parent = workspace->parentWidget(); parent; parent = parent->parentWidget())
@@ -102,8 +128,11 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     m_pages->addWidget(m_uploadPage);
     QVBoxLayout* rootLayout = new QVBoxLayout(m_uploadPage);
     const bool invoiceWorkflow = m_definition.id == QStringLiteral("purchase-sales-invoices");
-    rootLayout->setContentsMargins(invoiceWorkflow ? 16 : 24, invoiceWorkflow ? 8 : 18,
-                                   invoiceWorkflow ? 16 : 24, invoiceWorkflow ? 8 : 18);
+    const bool financialWorkflow = m_definition.id == QStringLiteral("financial-statements");
+    rootLayout->setContentsMargins(invoiceWorkflow ? 16 : financialWorkflow ? 16 : 24,
+                                   invoiceWorkflow ? 8 : financialWorkflow ? 10 : 18,
+                                   invoiceWorkflow ? 16 : financialWorkflow ? 16 : 24,
+                                   invoiceWorkflow ? 8 : financialWorkflow ? 10 : 18);
     rootLayout->setSpacing(0);
 
     QLabel* titleLabel = new QLabel(m_definition.title, this);
@@ -119,6 +148,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
                                               << QStringLiteral("分析") << QStringLiteral("报告"));
 
     m_parametersWidget = new AnalysisParametersWidget(this);
+    if (financialWorkflow) m_parametersWidget->UseFinancialOverviewLayout();
     connect(m_parametersWidget, &AnalysisParametersWidget::ParametersChanged,
             this, &AnalysisWorkspace::HandleParametersChanged);
 
@@ -140,13 +170,77 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     filesLayout->setColumnStretch(0, 1);
     filesLayout->setColumnStretch(1, 1);
 
+    if (financialWorkflow)
+    {
+        m_financialDashboard = new QFrame(m_uploadPage);
+        m_financialDashboard->setObjectName("financialOverview");
+        QVBoxLayout* overviewLayout = new QVBoxLayout(m_financialDashboard);
+        overviewLayout->setContentsMargins(0, 0, 0, 0);
+        overviewLayout->setSpacing(7);
+        QHBoxLayout* identity = new QHBoxLayout;
+        m_financialCompany = new QLabel(m_financialDashboard);
+        m_financialCompany->setObjectName("financialOverviewCompany");
+        m_financialCompany->setTextFormat(Qt::PlainText);
+        m_financialPeriod = new QLabel(m_financialDashboard);
+        m_financialPeriod->setObjectName("financialOverviewPeriod");
+        m_financialPeriod->setTextFormat(Qt::PlainText);
+        identity->addWidget(m_financialCompany, 1);
+        identity->addWidget(m_financialPeriod, 0, Qt::AlignRight);
+        overviewLayout->addLayout(identity);
+        m_financialDashboard->setFixedHeight(380);
+        QGridLayout* cardGrid = new QGridLayout;
+        cardGrid->setContentsMargins(0, 0, 0, 0);
+        cardGrid->setSpacing(6);
+        const QStringList labels = QStringList()
+            << QStringLiteral("收入金额") << QStringLiteral("成本金额")
+            << QStringLiteral("税金金额") << QStringLiteral("费用金额（期间费用）")
+            << QStringLiteral("利润金额（利润总额）") << QStringLiteral("营业利润率")
+            << QStringLiteral("毛利率") << QStringLiteral("净利率");
+        for (int index = 0; index < labels.size(); ++index)
+        {
+            QFrame* card = new QFrame(m_financialDashboard);
+            card->setObjectName("financialOverviewCard");
+            card->setProperty("kind", index >= 5 ? "ratio" : "amount");
+            QVBoxLayout* cardLayout = new QVBoxLayout(card);
+            cardLayout->setContentsMargins(14, 9, 14, 9);
+            cardLayout->setSpacing(5);
+            QLabel* name = new QLabel(labels.at(index), card);
+            name->setObjectName("financialOverviewLabel");
+            name->setTextFormat(Qt::PlainText);
+            QLabel* value = new QLabel(card);
+            value->setObjectName("financialOverviewValue");
+            value->setTextFormat(Qt::PlainText);
+            value->setAlignment(Qt::AlignCenter);
+            cardLayout->addWidget(name);
+            if (index >= 5)
+            {
+                QWidget* ringArea = new QWidget(card);
+                QGridLayout* ringLayout = new QGridLayout(ringArea);
+                ringLayout->setContentsMargins(0, 0, 0, 0);
+                FinancialRatioRing* ring = new FinancialRatioRing(ringArea);
+                value->setProperty("ratio", true);
+                ringLayout->addWidget(ring, 0, 0, Qt::AlignCenter);
+                ringLayout->addWidget(value, 0, 0, Qt::AlignCenter);
+                cardLayout->addWidget(ringArea, 1);
+                m_financialRatioRings.append(ring);
+            }
+            else cardLayout->addWidget(value, 1);
+            cardGrid->addWidget(card, index / 4, index % 4);
+            cardGrid->setColumnStretch(index % 4, 1);
+            m_financialDashboardValues.append(value);
+        }
+        overviewLayout->addLayout(cardGrid, 1);
+        UpdateFinancialDashboard(nullptr);
+    }
+
     m_statusBanner = new QFrame(this);
     m_statusBanner->setObjectName("statusBanner");
     m_statusBanner->setProperty("state", "info");
-    m_statusBanner->setMinimumHeight(62);
+    m_statusBanner->setMinimumHeight(financialWorkflow ? 42 : 62);
 
     QHBoxLayout* statusLayout = new QHBoxLayout(m_statusBanner);
-    statusLayout->setContentsMargins(18, 14, 18, 14);
+    statusLayout->setContentsMargins(18, financialWorkflow ? 6 : 14,
+                                    18, financialWorkflow ? 6 : 14);
     statusLayout->setSpacing(14);
 
     m_statusIcon = new QLabel(m_statusBanner);
@@ -192,9 +286,10 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     connect(m_generateButton, &QPushButton::clicked,
             this, &AnalysisWorkspace::HandleGenerateClicked);
 
-    QHBoxLayout* actionLayout = new QHBoxLayout();
+    QGridLayout* actionLayout = new QGridLayout();
     actionLayout->setContentsMargins(0, 0, 0, 0);
     actionLayout->setSpacing(10);
+    for (int column = 0; column < 3; ++column) actionLayout->setColumnStretch(column, 1);
     if (m_definition.id == QStringLiteral("financial-statements"))
     {
         m_themesPanel = new QWidget(this);
@@ -265,6 +360,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     });
     UpdateExportAppearance();
     m_inlinePreview = new InlinePreviewWidget(m_uploadPage);
+    if (financialWorkflow) m_inlinePreview->hide();
     connect(m_inlinePreview, &InlinePreviewWidget::FullViewRequested, this, [this] {
         if (QScrollArea* area = WorkspaceScrollArea(this)) m_uploadScrollPosition = area->verticalScrollBar()->value();
         m_pages->setCurrentWidget(m_resultPage);
@@ -276,10 +372,27 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         else if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
             SetStatus("warning", QStringLiteral("未能打开浏览器"), QStringLiteral("报告已保存，请检查默认浏览器后重试。"));
     });
-    actionLayout->addStretch();
-    actionLayout->addWidget(m_generateButton, 0, Qt::AlignBottom);
+    if (financialWorkflow)
+    {
+        m_financialDetailsButton = new QPushButton(QStringLiteral("查看分析简报"), m_uploadPage);
+        m_financialDetailsButton->setObjectName("financialDetailsButton");
+        m_financialDetailsButton->setEnabled(false);
+        connect(m_financialDetailsButton, &QPushButton::clicked, this, [this] {
+            if (m_analysisId.isEmpty()) return;
+            m_pages->setCurrentWidget(m_resultPage);
+        });
+        actionLayout->addWidget(m_financialDetailsButton, 0, 0, Qt::AlignLeft);
+        actionLayout->addWidget(m_generateButton, 0, 1, Qt::AlignCenter);
+    }
+    else actionLayout->addWidget(m_generateButton, 0, 2, Qt::AlignRight);
 
-    if (!invoiceWorkflow)
+    if (financialWorkflow)
+    {
+        titleLabel->hide();
+        descriptionLabel->hide();
+        m_stepIndicator->hide();
+    }
+    else if (!invoiceWorkflow)
     {
         titleLabel->setFixedHeight(42);
         descriptionLabel->setFixedHeight(24);
@@ -434,6 +547,21 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         workflowLayout->addWidget(m_parametersWidget);
         m_stepIndicator->hide();
     }
+    else if (financialWorkflow)
+    {
+        workflowLayout->addLayout(filesLayout);
+        workflowLayout->addSpacing(6);
+        workflowLayout->addWidget(m_financialDashboard);
+        QLabel* parameterNotice = new QLabel(
+            QStringLiteral("请选择以下分析参数，可在出具报告前调整"), m_uploadPage);
+        parameterNotice->setObjectName("financialParameterNotice");
+        parameterNotice->setFixedHeight(24);
+        parameterNotice->setAlignment(Qt::AlignCenter);
+        workflowLayout->addWidget(parameterNotice);
+        workflowLayout->addSpacing(4);
+        m_parametersWidget->setFixedHeight(194);
+        workflowLayout->addWidget(m_parametersWidget);
+    }
     else
     {
         workflowLayout->addWidget(m_parametersWidget);
@@ -442,12 +570,16 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         workflowLayout->addSpacing(10);
         workflowLayout->addLayout(filesLayout);
     }
-    workflowLayout->addSpacing(10);
+    workflowLayout->addSpacing(financialWorkflow ? 2 : 10);
     workflowLayout->addWidget(m_statusBanner);
-    workflowLayout->addSpacing(10);
+    if (financialWorkflow) workflowLayout->addStretch(1);
+    workflowLayout->addSpacing(financialWorkflow ? 2 : 10);
     workflowLayout->addLayout(actionLayout);
-    workflowLayout->addSpacing(8);
-    workflowLayout->addWidget(m_inlinePreview);
+    if (!financialWorkflow)
+    {
+        workflowLayout->addSpacing(8);
+        workflowLayout->addWidget(m_inlinePreview);
+    }
 
     UpdateWorkflowState();
 }
@@ -695,6 +827,7 @@ bool AnalysisWorkspace::AllFilesSelected() const
 
 void AnalysisWorkspace::InvalidateAnalysisState()
 {
+    UpdateFinancialDashboard(nullptr);
     m_invoicePreview = InvoicePreviewData();
     for (int direction = 0; direction < 2; ++direction)
     {
@@ -702,6 +835,7 @@ void AnalysisWorkspace::InvalidateAnalysisState()
         UpdateInvoicePreviewPage(direction);
     }
     m_analysisId.clear();
+    if (m_financialDetailsButton) m_financialDetailsButton->setEnabled(false);
     m_generatedFile.clear();
     m_pendingFormat.clear();
     m_exporting = false;
@@ -760,6 +894,9 @@ void AnalysisWorkspace::SetStatus(const QString& state,
                                   const QString& title,
                                   const QString& detail)
 {
+    if (m_financialDashboard)
+        m_statusBanner->setVisible(state == QStringLiteral("error")
+            || state == QStringLiteral("warning") || m_generating);
     m_statusBanner->setProperty("state", state);
     m_statusTitle->setText(title);
     m_statusDetail->setText(detail);
@@ -855,8 +992,8 @@ void AnalysisWorkspace::RefreshGenerateButton()
     const bool wasEnabled = m_generateButton->isEnabled();
     m_generateButton->setEnabled(enabled);
     m_generateButton->setText(m_generating ? QStringLiteral("正在生成…")
-                                           : (m_reportReady ? QStringLiteral("重新生成报告")
-                                                            : QStringLiteral("生成报告")));
+        : (m_financialDashboard ? QStringLiteral("出具财税分析报告")
+            : (m_reportReady ? QStringLiteral("重新生成报告") : QStringLiteral("生成报告"))));
     m_generateButton->setAccessibleDescription(
         enabled ? QStringLiteral("开始生成当前模块的分析报告")
                 : (m_generating ? QStringLiteral("报告正在生成")
@@ -920,11 +1057,44 @@ void AnalysisWorkspace::SetAnalysisReady(quint64 requestId, const AnalysisSummar
     m_analysisId = summary.analysisId;
     m_generatedFile.clear();
     m_resultPage->SetSummary(summary);
+    UpdateFinancialDashboard(&summary);
+    if (m_financialDetailsButton) m_financialDetailsButton->setEnabled(true);
     m_stepIndicator->SetStage(3);
     SetStatus("success", QStringLiteral("分析已完成"), QStringLiteral("可查看简报并选择需要的详细报告"));
     RefreshGenerateButton();
     UpdateExportAppearance();
     StartExport(true);
+}
+
+void AnalysisWorkspace::UpdateFinancialDashboard(const AnalysisSummary* summary)
+{
+    if (!m_financialDashboard) return;
+    m_financialCompany->setText(summary && !summary->company.isEmpty()
+        ? QStringLiteral("企业名称：%1").arg(summary->company) : QStringLiteral("企业名称：待导入"));
+    m_financialPeriod->setText(summary && !summary->period.isEmpty()
+        ? QStringLiteral("报表所属期：%1").arg(summary->period) : QStringLiteral("报表所属期：待导入"));
+    const QList<QLabel*> names = m_financialDashboard->findChildren<QLabel*>("financialOverviewLabel");
+    for (int index = 0; index < m_financialDashboardValues.size(); ++index)
+    {
+        QLabel* value = m_financialDashboardValues.at(index);
+        value->setText(QStringLiteral("—"));
+        value->setToolTip(QString());
+        QWidget* ring = index >= 5 && index - 5 < m_financialRatioRings.size()
+            ? m_financialRatioRings.at(index - 5) : nullptr;
+        if (ring) { ring->setProperty("hasValue", false); ring->update(); }
+        if (!summary || index >= names.size()) continue;
+        for (const AnalysisDashboardValue& item : summary->dashboardValues)
+        {
+            if (item.label != names.at(index)->text()) continue;
+            const QString formatted = QString::number(item.percentage ? item.value * 100.0 : item.value, 'f', 2)
+                + (item.percentage ? QStringLiteral("%") : summary->dashboardAmountUnit);
+            value->setText(formatted);
+            value->setToolTip(formatted);
+            if (ring) { ring->setProperty("ratio", item.value);
+                        ring->setProperty("hasValue", true); ring->update(); }
+            break;
+        }
+    }
 }
 
 void AnalysisWorkspace::UpdateExportAppearance()
@@ -992,6 +1162,7 @@ void AnalysisWorkspace::SetExportReady(quint64 requestId, const QString& path)
     {
         QString error;
         m_reportReady = m_inlinePreview->LoadReport(m_generatedFile, error);
+        if (m_financialDashboard) m_inlinePreview->hide();
         SetStatus(m_reportReady ? "success" : "warning",
                   m_reportReady ? QStringLiteral("报告已生成") : QStringLiteral("报告预览不可用"),
                   m_reportReady ? QStringLiteral("下方可快速预览；全屏查看简报与导出选项，浏览器查看完整图表。") : error);
