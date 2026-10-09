@@ -13,11 +13,13 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QTextBrowser>
 #include <QTextDocument>
 #include <QTreeWidget>
+#include <QTreeWidgetItemIterator>
 #include <QUrl>
 
 class OpenRecorder : public QObject
@@ -278,7 +280,7 @@ void LibraryTest::pdfArticleOpenAndCopy()
     workspace.findChild<QPushButton*>("primaryButton")->click();
     QDesktopServices::unsetUrlHandler("file");
     QCOMPARE(recorder.opened, QUrl::fromLocalFile(pdf.fileName()));
-    QVERIFY(files->isVisibleTo(&workspace));
+    QVERIFY(files->isHidden());
     const QString destination = QDir(temporary.path()).filePath(QStringLiteral("正文副本.pdf"));
     QString error; QVERIFY2(LibraryCatalog::SaveCopy(pdf.fileName(), destination, &error), qPrintable(error));
     QFile copy(destination); QVERIFY(copy.open(QIODevice::ReadOnly)); QCOMPARE(copy.readAll(), bytes);
@@ -286,13 +288,22 @@ void LibraryTest::pdfArticleOpenAndCopy()
 
 void LibraryTest::browseSearchAndOpen()
 {
-    QDir().mkpath("capture");
+    const bool captureImages = !qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
+    if (captureImages) QDir().mkpath("capture");
     LibraryWorkspace contracts("contracts"); contracts.resize(1112, 860); contracts.show(); QTest::qWait(150);
     QCOMPARE(contracts.VisibleEntryCount(), 1506);
-    QVERIFY(contracts.grab().save("capture/contracts-1360.png"));
+    QListWidget* grid = contracts.findChild<QListWidget*>("libraryContractGrid"); QVERIFY(grid);
+    QCOMPARE(grid->count(), 10);
+    const QString firstId = grid->item(0)->data(Qt::UserRole).toString();
+    QPushButton* next = contracts.findChild<QPushButton*>("libraryNextPage"); QVERIFY(next && next->isEnabled());
+    next->click(); QCOMPARE(grid->count(), 10);
+    QVERIFY(grid->item(0)->data(Qt::UserRole).toString() != firstId);
+    QPushButton* previous = contracts.findChild<QPushButton*>("libraryPreviousPage"); QVERIFY(previous);
+    previous->click(); QCOMPARE(grid->item(0)->data(Qt::UserRole).toString(), firstId);
+    if (captureImages) QVERIFY(contracts.grab().save("capture/contracts-1360.png"));
     contracts.ShowCategory(QStringLiteral("【合同协议】借款协议")); QVERIFY(contracts.VisibleEntryCount() >= 15);
     QLineEdit* search = contracts.findChild<QLineEdit*>("librarySearch"); QVERIFY(search);
-    search->setText(QStringLiteral("公司向个人借款")); QCOMPARE(contracts.VisibleEntryCount(), 1);
+    search->setText(QStringLiteral("公司向个人借款")); QCOMPARE(contracts.VisibleEntryCount(), 1); QCOMPARE(grid->count(), 1);
     QTreeWidget* files = contracts.findChild<QTreeWidget*>("libraryFiles"); QVERIFY(files);
     files->setCurrentItem(files->topLevelItem(0));
     QCOMPARE(contracts.findChild<QPushButton*>("primaryButton")->text(), QStringLiteral("系统程序预览"));
@@ -301,30 +312,48 @@ void LibraryTest::browseSearchAndOpen()
         if (button->text() == QStringLiteral("下载工作副本…")) saveFound = button->isEnabled();
     QVERIFY(saveFound);
     OpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
-    files->setFocus(); QTest::keyClick(files, Qt::Key_Return);
+    contracts.findChild<QPushButton*>("primaryButton")->click();
     QVERIFY(recorder.opened.isLocalFile()); QVERIFY(recorder.opened.toLocalFile().endsWith(QStringLiteral("公司向个人借款合同.docx")));
     QDesktopServices::unsetUrlHandler("file");
-    contracts.resize(872, 720); QTest::qWait(120); QVERIFY(contracts.grab().save("capture/contracts-loan-1120.png"));
-    search->setText(QStringLiteral("不存在的资料关键词")); QCOMPARE(contracts.VisibleEntryCount(), 0);
+    contracts.resize(872, 720); QTest::qWait(120); if (captureImages) QVERIFY(contracts.grab().save("capture/contracts-loan-1120.png"));
+    search->setText(QStringLiteral("不存在的资料关键词")); QCOMPARE(contracts.VisibleEntryCount(), 0); QCOMPARE(grid->count(), 0);
     QTest::qWait(100);
     QVERIFY(!contracts.findChild<QPushButton*>("primaryButton")->isEnabled());
-    QVERIFY(contracts.grab().save("capture/contracts-empty-1120.png"));
+    if (captureImages) QVERIFY(contracts.grab().save("capture/contracts-empty-1120.png"));
     contracts.ShowCategory(QStringLiteral("原版合同与报表模板")); QCOMPARE(contracts.VisibleEntryCount(), 64);
+    QCOMPARE(grid->count(), 10);
     QTest::qWait(100);
-    QVERIFY(contracts.grab().save("capture/templates-1120.png"));
+    if (captureImages) QVERIFY(contracts.grab().save("capture/templates-1120.png"));
 
     LibraryWorkspace articles("articles"); articles.resize(872, 720); articles.show(); QTest::qWait(120);
     QCOMPARE(articles.VisibleEntryCount(), 149);
     QTreeWidget* articleFiles = articles.findChild<QTreeWidget*>("libraryFiles"); QVERIFY(articleFiles);
     articleFiles->setCurrentItem(articleFiles->topLevelItem(0));
     QTest::qWait(100);
+    QLabel* pdfPage = articles.findChild<QLabel*>("libraryPdfPage"); QVERIFY(pdfPage);
+    QVERIFY2(pdfPage->pixmap() && !pdfPage->pixmap()->isNull(), "Bundled PDFium did not render the actual article PDF");
+    QPushButton* nextPdf = articles.findChild<QPushButton*>("libraryPdfNext"); QVERIFY(nextPdf);
+    if (nextPdf->isEnabled()) {
+        const QImage firstPage = pdfPage->pixmap()->toImage();
+        nextPdf->click();
+        QVERIFY(pdfPage->pixmap() && !pdfPage->pixmap()->isNull());
+        QVERIFY(pdfPage->pixmap()->toImage() != firstPage);
+    }
+    QVERIFY(articleFiles->isHidden());
     LibraryCatalog catalog; QVERIFY(catalog.Load()); const LibraryEntry* first = catalog.Find(articleFiles->topLevelItem(0)->data(0,Qt::UserRole).toString()); QVERIFY(first);
     QCOMPARE(articles.findChild<QPushButton*>("primaryButton")->isEnabled(), first->status == "ready");
     QLabel* note = articles.findChild<QLabel*>("libraryNote"); QVERIFY(note);
     QVERIFY(note->text().contains(first->note));
     QVERIFY(note->height() >= note->heightForWidth(note->width()));
     QCOMPARE(articleFiles->columnWidth(1), 72);
-    QVERIFY(articles.grab().save("capture/articles-1120.png"));
+    QTreeWidget* categories = articles.findChild<QTreeWidget*>("libraryCategories"); QVERIFY(categories);
+    QTreeWidgetItemIterator item(categories);
+    while (*item && (*item)->data(0, Qt::UserRole).toString() != "article") ++item;
+    QVERIFY(*item);
+    categories->setCurrentItem(*item);
+    QCOMPARE(articles.VisibleEntryCount(), 1);
+    QVERIFY(pdfPage->pixmap() && !pdfPage->pixmap()->isNull());
+    if (captureImages) QVERIFY(articles.grab().save("capture/articles-1120.png"));
 }
 
 int main(int argc, char** argv)

@@ -1,5 +1,7 @@
 # 一级板块与原录屏差异台账
 
+2026-10-09 后续进展：财税真实指标／进销项真实行已进入 `_21` 内部包，文库双栏原文及合同真实缩略图已进入 `_22` 完整内部候选，见[资料原帧及包级核对](RESOURCE_RECORDING.md)。下表保留 `_18` 时点的起始差异，不能用它推断新候选已全数验收。
+
 2026-10-09 核对；关联 [财税体检／票据 Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45)、[资料／账号 Issue #46](https://github.com/jmgim6276-arch/caishui-suiyue/issues/46) 和 [算税布局 Issue #48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48)。原始 4 分 41 秒录屏决定文字、分区和位置；B 蓝白色是用户选定的替代配色。既有 U4/U5 台账记录功能接线，不能据此宣称七个一级板块已按录屏排版。
 
 | 一级板块 | 原帧 | 现役 `_18` 状态 | 尚缺的录屏对齐 |

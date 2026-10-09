@@ -6,7 +6,7 @@
 
 正常交互启动显示蓝色文字启动画面，初始化完成且展示至少 1.5 秒后交接主窗口；窗口显示通常使总时长接近 2 秒，较慢初始化会延长等待。窗口及运行时任务栏使用现有 FontAwesome 柱状图的蓝圆图标。无界面健康检查与安装验证不显示启动画面。五个计税对话框首次点击时创建，之后复用输入与结果。资料目录在启动时读取，文库／合同列表在首次进入模块时完成文件校验与填充；完整包仍包含全部资料，见[本次启动验证](../docs/startup-splash-icon-20260923.md)。
 
-另有“财税文库”和“合同下载”资料模块。`LibraryCatalog` 读取 EXE 同目录 `library/index.json`，`LibraryWorkspace` 管理分类、搜索、打开与另存；可用 `SYY_LIBRARY_PATH` 指定资料目录。当前迁入 1,506 项合同／模板资料，149 篇文库保留目录和加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。HTML 在内置阅读器显示，PDF 通过本机文件关联打开，实际验证见[批量复核记录](../docs/article-batch-audit-20260910.md)。算税详情通过具体文件和分类链接访问相关资料；[迁移说明](../docs/original-library-migration-20260909.md)列明来源、格式约定与复现命令。
+另有“财税文库”和“合同下载”资料模块。`LibraryCatalog` 读取 EXE 同目录 `library/index.json`，`LibraryWorkspace` 管理分类、搜索、打开与另存；可用 `SYY_LIBRARY_PATH` 指定资料目录。当前迁入 1,506 项合同／模板资料，149 篇文库保留目录和加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。HTML 在内置阅读器显示；现役完整包通过既有 PDFium 动态库在文库双栏中显示 PDF 原文并翻页，系统文件关联打开仍可用；无 PDFium 的独立壳会明确提示并保留外部打开。实际资源验证见[批量复核记录](../docs/article-batch-audit-20260910.md)，原帧布局与功能边界见[资料视图证据](../docs/ui-redesign/RESOURCE_RECORDING.md)。算税详情通过具体文件和分类链接访问相关资料；[迁移说明](../docs/original-library-migration-20260909.md)列明来源、格式约定与复现命令。
 
 智能算税包含一层股权设计、注销清账及余额导入、工资批量／多人／逐月、采购／减资表格及已接入场景的原版说明。场景数量和迁移验收统一见[9 月 22 日记录](../docs/smart-tax-internal-validation-20260922.md)。两个构建通过 `smarttaxreports.pri` 引用离线 HTML 和共用 Excel 读取模块；运行计算不需要原 ZIP、Python 或 LibXL，导入 XLS/XLSX 需要 `excel-parser.exe`。业务版构建自动部署 worker，UI 壳构建需另行放置 worker 及许可材料或设置 `SYY_EXCEL_PARSER_PATH`，见[构建说明](../docs/build-windows.md#构建-ui-壳)。
 
@@ -55,7 +55,7 @@ U7 源码候选把桌面窗口最小尺寸定为 1248×828；54 场景的整页�
 
 ## 构建
 
-U5 资料入口使用已导入的 `library`：文库可按标题/分类查找，已接入 HTML 正文在 Qt 内读取，PDF 与合同由系统默认程序打开；合同“下载工作副本”调用原有文件复制。当前无正文全文索引。课程素材/播放器未接入时显示空态；普通 UI 壳的“我的”没有账号服务，账号版仍由 `CONFIG+=account_client` 接入现有组件。五个历史说明入口的数据来源、三处缺失动画与验证范围见 [U5 台账](../docs/ui-redesign/U5_LEDGER.md)。
+U5 资料入口使用已导入的 `library`：文库可按标题/分类查找，PDF 在完整包内由 PDFium 显示原文并翻页，HTML 在 Qt 内读取；显式“阅读原文”仍调用系统默认程序。合同以真实缩略图分页，打开与“下载工作副本”沿用原有程序及文件复制。当前无正文全文索引。课程素材/播放器未接入时显示空态；普通 UI 壳的“我的”没有账号服务，账号版仍由 `CONFIG+=account_client` 接入现有组件。五个历史说明入口的数据来源、三处缺失动画与验证范围见 [U5 台账](../docs/ui-redesign/U5_LEDGER.md)。
 
 U6 的 `-ffloat-store` 完整依赖内部候选入口、manifest、四报告自检和整目录回退见 [运行说明](../docs/ui-redesign/RUNBOOK.md)；55 项逐条验收有未完成项，见 [最终报告](../docs/ui-redesign/FINAL_REPORT.md)。普通构建命令仍不自动生成该内部候选。
 

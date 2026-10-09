@@ -689,6 +689,14 @@ QTreeWidget#libraryFiles::item:hover { background: #F2F6FB; }
 QTreeWidget#libraryFiles::item:selected { background: #E8F1FF; color: #145EB7; }
 QTreeWidget#libraryFiles::item:selected:focus { border: 1px solid #4C8DD9; }
 QTreeWidget#libraryFiles QHeaderView::section { background: #F5F7FA; color: #596572; border: none; border-bottom: 1px solid #D6DCE3; padding: 9px 8px; font-size: 12px; }
+QListWidget#libraryContractGrid { background: #F5F8FC; color: #183450; border: 1px solid #D6E1EC; border-radius: 6px; outline: none; }
+QListWidget#libraryContractGrid::item { border: 1px solid transparent; border-radius: 5px; padding: 4px; }
+QListWidget#libraryContractGrid::item:hover { background: #EAF2FB; }
+QListWidget#libraryContractGrid::item:selected { background: #DCEBFA; color: #164B82; border-color: #65A0D9; }
+QLabel#libraryPageInfo { color: #164B82; font-size: 13px; }
+QLabel#libraryPdfStatus { color: #164B82; font-size: 13px; }
+QScrollArea#libraryPdfScroll { background: #E8F0F8; border: 1px solid #C9D9EB; }
+QLabel#libraryPdfPage { background: #FFFFFF; color: #52687D; }
 QTextBrowser#libraryReader { background: #FFFFFF; color: #24313E; border: 1px solid #E1E6EB; padding: 12px; }
 QPushButton#smartTaxMaterialLink, QPushButton#smartTaxMaterialCategory { border: 1px solid transparent; border-radius: 4px; background: transparent; color: #185FAF; padding: 5px 6px; font-size: 13px; text-align: left; }
 QPushButton#smartTaxMaterialLink:hover, QPushButton#smartTaxMaterialCategory:hover { background: #EFF6FF; text-decoration: underline; }
