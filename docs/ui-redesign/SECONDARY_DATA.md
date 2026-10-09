@@ -13,3 +13,9 @@
 | 已获准的额外原生 Qt 第三轮空态画面 | [截图批次](logs/u4-304-secondary-realdata-visual.log) 3 Pass、0 Fail；[财税体检](screenshots/u4-realdata-financial-1248.png)、[进销项](screenshots/u4-realdata-invoice-1248.png)、[票据批量](screenshots/u4-realdata-batch-1248.png)。来自同源码测试程序，不是新完整包 EXE 的直接截图 |
 
 现有财税总览卡位于“全屏查看”的结果页，原录屏 `frame_240` 则在导入后的主工作区；本次**没有完成这一位置对齐**，也未复刻 `frame_250` 的完整报告页。进销项空态双表与 `frame_256` 更接近，但原帧的导入／清空按钮、行业位置与真实记录展示还需视觉验收。票据批量、传统电票和工资条仍缺工程接口；文库、合同、课程和账号的录屏差异继续见[七板块台账](MODULE_PARITY_AUDIT.md)。本轮修正后截图额度已用完，后续自动视觉核验须重新获准；非截图回归不受此限制。
+
+## 独立构建与 `_21` 完整内部包
+
+从源码提交 `0b5f35585e4ddd05621bb540050e3ec9edcd0a30` 的干净独立工作树，用 Qt 5.9/MinGW、`business_engine` Release、`-ffloat-store` 编译了[测试程序](logs/u4-308-realdata-clean-qt-build.log)与[完整业务 EXE](logs/u4-309-realdata-clean-business-build.log)，两者退出码均为 0。[无截图的 1248×828 原生 Qt 回归](logs/u4-310-realdata-clean-geometry.log)为 4 Pass、0 Fail；[请求状态回归](logs/u4-311-realdata-clean-state.log)通过；[匿名 Excel 真实数据烟测](logs/u4-312-realdata-clean-data-smoke.log)通过；结果页流程测试从独立[编译日志](logs/u4-315-realdata-clean-flow-build.log)对应的 EXE 运行，退出码 0。这些是功能与几何证据，不替代录屏逐像素验收。
+
+完整包入口：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_21\START.cmd`。`manifest.json` SHA256 `5657a19189bd01de227aadd30244cb29dde0ffc40bdeb531e8e4faa7f5743e3f`，包内业务 EXE SHA256 `d58b28ec8b463afd16f544408dbfceea5a97520d8bd00919a9ad847e682cc1a0`；清单 5519 文件，资源基线 `_19` manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`。[装配日志](logs/u4-313-realdata-package-stage.log)与[包级校验](logs/u4-314-realdata-package-verify.log)均退出 0；[结果 JSON](evidence/u4-realdata-package-result.json)记录逐件哈希、Windows Qt 健康检查及匿名财务／税务 HTML、PPTX 四份实物报告。未在干净 Windows、生产账号、真实高 DPI 环境验证；四报告生成也不等于全部报告的原版同输入同参数等价。先前三张修正后图片来自**同源码测试程序**，不是 `_21` 包内 EXE 的直接截图。
