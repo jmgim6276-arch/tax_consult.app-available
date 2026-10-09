@@ -15,6 +15,7 @@ SOURCES += \
     main.cpp \
     updateclient.cpp \
     mainwindow.cpp \
+    courseworkspace.cpp \
     analysisparameters.cpp \
     analysisparameterswidget.cpp \
     businessanalysisadapter.cpp \
@@ -33,6 +34,7 @@ HEADERS += \
     startupappearance.h \
     updateclient.h \
     mainwindow.h \
+    courseworkspace.h \
     analysisparameters.h \
     analysisparameterswidget.h \
     businessanalysisadapter.h \

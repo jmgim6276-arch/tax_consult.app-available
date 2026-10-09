@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+from urllib.parse import urlsplit
 
 
 LAUNCHER = b'@echo off\r\ncd /d "%~dp0program"\r\nstart "" "caishui-ui-shell.exe"\r\n'
@@ -60,6 +61,26 @@ def stage(args):
                  'library/index.json', 'runtime/python/python.exe', 'legacy-ppt.ini'):
         if 'program/' + name not in sources:
             raise ValueError('Required dependency absent: ' + name)
+    if args.course_catalog:
+        catalog_path = args.course_catalog.resolve()
+        if not catalog_path.is_file() or catalog_path.is_symlink():
+            raise ValueError('A regular local course catalog file is required')
+        catalog = json.loads(catalog_path.read_text(encoding='utf-8-sig'))
+        lessons = catalog.get('lessons') if isinstance(catalog, dict) else None
+        if not isinstance(lessons, list) or not lessons:
+            raise ValueError('Course catalog must contain at least one lesson')
+        for lesson in lessons:
+            if not isinstance(lesson, dict) or not isinstance(lesson.get('title'), str) or not lesson['title'].strip():
+                raise ValueError('Course catalog lesson title is required')
+            raw_url = lesson.get('url')
+            if not isinstance(raw_url, str):
+                raise ValueError('Course catalog lesson URL is required')
+            url = urlsplit(raw_url)
+            host = url.hostname
+            if url.scheme != 'https' or not host or url.username or not (
+                    host == 'feishu.cn' or host.endswith('.feishu.cn')):
+                raise ValueError('Course catalog lessons require HTTPS Feishu links')
+        sources['program/courses.json'] = catalog_path
     output.mkdir(parents=True)
     incomplete = output / 'STAGING_INCOMPLETE.txt'
     incomplete.write_text('Staging has not completed. Do not distribute or use as a verified package.\n', encoding='utf-8')
@@ -93,4 +114,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--raster-widgets', action='store_true',
                         help='Omit optional OpenGL/ANGLE libraries for this QWidget-only application')
+    parser.add_argument('--course-catalog', type=Path,
+                        help='Local courses.json to include in this internal candidate')
     stage(parser.parse_args())

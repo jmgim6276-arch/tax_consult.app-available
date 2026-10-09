@@ -9,6 +9,7 @@ SOURCES += smart-tax-test.cpp \
     ../app/smarttaxengine.cpp \
     ../app/smarttaxworkspace.cpp \
     ../app/mainwindow.cpp \
+    ../app/courseworkspace.cpp \
     ../app/modulecatalog.cpp \
     ../app/analysisparameters.cpp \
     ../app/analysisparameterswidget.cpp \
@@ -17,6 +18,7 @@ SOURCES += smart-tax-test.cpp \
     ../app/stepindicator.cpp
 HEADERS += ../app/smarttaxworkspace.h \
     ../app/mainwindow.h \
+    ../app/courseworkspace.h \
     ../app/analysisparameterswidget.h \
     ../app/analysisworkspace.h \
     ../app/fileslotwidget.h \

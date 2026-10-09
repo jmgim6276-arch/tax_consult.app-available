@@ -1,9 +1,10 @@
 #include "historicaltaxcalculations.h"
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
-#include "mainwindow.h"
 #include "analysisworkspace.h"
 #include "fileslotwidget.h"
+#include "mainwindow.h"
+#include "courseworkspace.h"
 #include "historicalequitysource.h"
 #include <QCheckBox>
 #include <QRadioButton>
@@ -74,6 +75,33 @@ public slots:
     void Capture(const QUrl& value) { opened = value; }
 };
 namespace {
+bool WriteCourseFixture(const QString& path, const QString& url)
+{
+    QJsonObject lesson;
+    lesson.insert(QStringLiteral("title"), QStringLiteral("查账个体户报个税季度预缴申报实操"));
+    lesson.insert(QStringLiteral("url"), url);
+    QJsonArray lessons;
+    lessons.append(lesson);
+    QJsonObject catalog;
+    catalog.insert(QStringLiteral("lessons"), lessons);
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) &&
+        file.write(QJsonDocument(catalog).toJson()) > 0;
+}
+
+class ScopedCoursePath
+{
+public:
+    explicit ScopedCoursePath(const QString& path) : m_previous(qgetenv("SYY_COURSES_PATH"))
+    {
+        qputenv("SYY_COURSES_PATH", path.toLocal8Bit());
+    }
+    ~ScopedCoursePath() { qputenv("SYY_COURSES_PATH", m_previous); }
+
+private:
+    QByteArray m_previous;
+};
+
 SmartTaxRequest Example(QString id)
 {
     SmartTaxRequest request; request.scenarioId=id;
@@ -136,6 +164,7 @@ private slots:
     void presentationContracts();
     void catalogNavigationAndCapture();
     void shellNavigationAndHomeFeatures();
+    void courseLinkRequest();
     void samplePagesAndCapture();
     void sessionDraftsAcrossTemplates();
     void uiLifecycleAndCapture();
@@ -144,8 +173,8 @@ private slots:
     void historicalIntegerTruncation();
     void sourceInfoDialog();
     void nativeWindowSizesAndDpi();
-    void secondaryModuleViewport();
     void recordingViewportAndResultReveal();
+    void secondaryModuleViewport();
     void recordingComparisonGeometry();
     void recordingIncomeFormsSocialOption();
     void recordingIntermediaryOriginalDefaults();
@@ -157,69 +186,6 @@ private slots:
     void recordingEquityDrag();
     void equitySparseSlots();
 };
-
-void SmartTaxTest::secondaryModuleViewport()
-{
-    MainWindow window;
-    window.show();
-    window.resize(1248, 828);
-    auto modules = window.findChild<QListWidget*>("moduleList");
-    QVERIFY(modules);
-    for (const QString& moduleId : {QStringLiteral("financial-statements"),
-                                     QStringLiteral("purchase-sales-invoices")})
-    {
-        int row = -1;
-        for (int index = 0; index < modules->count(); ++index)
-            if (modules->item(index)->data(Qt::UserRole).toString() == moduleId) row = index;
-        QVERIFY(row >= 0);
-        modules->setCurrentRow(row);
-        QTest::qWait(50);
-        AnalysisWorkspace* workspace = nullptr;
-        for (AnalysisWorkspace* candidate : window.findChildren<AnalysisWorkspace*>())
-            if (candidate->ModuleId() == moduleId) workspace = candidate;
-        QVERIFY(workspace && workspace->isVisible());
-        QScrollArea* area = nullptr;
-        for (QWidget* parent = workspace->parentWidget(); parent; parent = parent->parentWidget())
-            if ((area = qobject_cast<QScrollArea*>(parent))) break;
-        QVERIFY(area);
-        qInfo() << "SECONDARY_MODULE_SCROLL" << moduleId
-                << area->verticalScrollBar()->maximum() << area->horizontalScrollBar()->maximum();
-        QCOMPARE(area->verticalScrollBar()->maximum(), 0);
-        QCOMPARE(area->horizontalScrollBar()->maximum(), 0);
-        for (FileSlotWidget* slot : workspace->findChildren<FileSlotWidget*>())
-        {
-            QVERIFY(slot->isVisible());
-            QVERIFY(slot->height() <= 96);
-            auto browse = slot->findChild<QPushButton*>("secondaryButton");
-            QVERIFY(browse && browse->isVisible());
-            QVERIFY(browse->mapTo(slot, QPoint(browse->width(), browse->height())).x() <= slot->width());
-        }
-        if (moduleId == QStringLiteral("financial-statements"))
-        {
-            QLabel* visibleTitle = nullptr;
-            for (QLabel* title : workspace->findChildren<QLabel*>("pageTitle"))
-                if (title->isVisible()) visibleTitle = title;
-            QVERIFY(visibleTitle);
-            QCOMPARE(visibleTitle->text(), QStringLiteral("财税体检"));
-        }
-        else
-        {
-            auto tabs = workspace->findChild<QTabWidget*>("invoiceWorkflowTabs");
-            QVERIFY(tabs && tabs->count() == 4);
-            auto batchTable = tabs->widget(0)->findChild<QTableWidget*>("invoiceBatchUnavailableTable");
-            QVERIFY(batchTable && batchTable->columnCount() == 6);
-            QCOMPARE(tabs->widget(0)->findChildren<QFrame*>("invoiceUnavailableCapability").count(), 4);
-            for (int tab = 0; tab < tabs->count(); ++tab)
-            {
-                tabs->setCurrentIndex(tab);
-                QTest::qWait(20);
-                qInfo() << "SECONDARY_INVOICE_TAB_SCROLL" << tab << area->verticalScrollBar()->maximum();
-                QCOMPARE(area->verticalScrollBar()->maximum(), 0);
-                if (tab != 1) QCOMPARE(tabs->widget(tab)->findChildren<QPushButton*>().count(), 0);
-            }
-        }
-    }
-}
 
 void SmartTaxTest::recordingComparisonGeometry()
 {
@@ -946,6 +912,69 @@ void SmartTaxTest::nativeWindowSizesAndDpi()
         QVERIFY2(shot.save(path), qPrintable(path));
         qInfo().noquote() << "NATIVE_WINDOW requested=" << requested
                           << "actual=" << window.size() << "grab=" << shot.size();
+    }
+}
+
+void SmartTaxTest::secondaryModuleViewport()
+{
+    MainWindow window;
+    window.show();
+    window.resize(1248, 828);
+    auto modules = window.findChild<QListWidget*>("moduleList");
+    QVERIFY(modules);
+    for (const QString& moduleId : {QStringLiteral("financial-statements"),
+                                     QStringLiteral("purchase-sales-invoices")})
+    {
+        int row = -1;
+        for (int index = 0; index < modules->count(); ++index)
+            if (modules->item(index)->data(Qt::UserRole).toString() == moduleId) row = index;
+        QVERIFY(row >= 0);
+        modules->setCurrentRow(row);
+        QTest::qWait(50);
+        AnalysisWorkspace* workspace = nullptr;
+        for (AnalysisWorkspace* candidate : window.findChildren<AnalysisWorkspace*>())
+            if (candidate->ModuleId() == moduleId) workspace = candidate;
+        QVERIFY(workspace && workspace->isVisible());
+        QScrollArea* area = nullptr;
+        for (QWidget* parent = workspace->parentWidget(); parent; parent = parent->parentWidget())
+            if ((area = qobject_cast<QScrollArea*>(parent))) break;
+        QVERIFY(area);
+        qInfo() << "SECONDARY_MODULE_SCROLL" << moduleId
+                << area->verticalScrollBar()->maximum() << area->horizontalScrollBar()->maximum();
+        QCOMPARE(area->verticalScrollBar()->maximum(), 0);
+        QCOMPARE(area->horizontalScrollBar()->maximum(), 0);
+        for (FileSlotWidget* slot : workspace->findChildren<FileSlotWidget*>())
+        {
+            QVERIFY(slot->isVisible());
+            QVERIFY(slot->height() <= 96);
+            auto browse = slot->findChild<QPushButton*>("secondaryButton");
+            QVERIFY(browse && browse->isVisible());
+            QVERIFY(browse->mapTo(slot, QPoint(browse->width(), browse->height())).x() <= slot->width());
+        }
+        if (moduleId == QStringLiteral("financial-statements"))
+        {
+            QLabel* visibleTitle = nullptr;
+            for (QLabel* title : workspace->findChildren<QLabel*>("pageTitle"))
+                if (title->isVisible()) visibleTitle = title;
+            QVERIFY(visibleTitle);
+            QCOMPARE(visibleTitle->text(), QStringLiteral("财税体检"));
+        }
+        else
+        {
+            auto tabs = workspace->findChild<QTabWidget*>("invoiceWorkflowTabs");
+            QVERIFY(tabs && tabs->count() == 4);
+            auto batchTable = tabs->widget(0)->findChild<QTableWidget*>("invoiceBatchUnavailableTable");
+            QVERIFY(batchTable && batchTable->columnCount() == 6);
+            QCOMPARE(tabs->widget(0)->findChildren<QFrame*>("invoiceUnavailableCapability").count(), 4);
+            for (int tab = 0; tab < tabs->count(); ++tab)
+            {
+                tabs->setCurrentIndex(tab);
+                QTest::qWait(20);
+                qInfo() << "SECONDARY_INVOICE_TAB_SCROLL" << tab << area->verticalScrollBar()->maximum();
+                QCOMPARE(area->verticalScrollBar()->maximum(), 0);
+                if (tab != 1) QCOMPARE(tabs->widget(tab)->findChildren<QPushButton*>().count(), 0);
+            }
+        }
     }
 }
 
@@ -1759,6 +1788,11 @@ void SmartTaxTest::catalogNavigationAndCapture()
 
 void SmartTaxTest::shellNavigationAndHomeFeatures()
 {
+    QTemporaryDir courseDir;
+    QVERIFY(courseDir.isValid());
+    const QString coursePath = courseDir.filePath(QStringLiteral("courses.json"));
+    QVERIFY(WriteCourseFixture(coursePath, QStringLiteral("https://my.feishu.cn/file/test-lesson")));
+    ScopedCoursePath coursePathOverride(coursePath);
     MainWindow window; window.resize(1360,860); window.show(); QTest::qWait(50);
     auto menu=window.findChild<QListWidget*>("moduleList"); QVERIFY(menu);
     QCOMPARE(menu->count(),5);
@@ -1783,8 +1817,11 @@ void SmartTaxTest::shellNavigationAndHomeFeatures()
         if(button->text()==QStringLiteral("我的")) account=button;
     }
     QVERIFY(course && account);
-    course->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("courseUnavailablePage"));
-    QVERIFY(window.grab().save("capture/u5-course-empty-1360.png"));
+    course->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("coursePage"));
+    window.resize(1248,828); QTest::qWait(60);
+    QVERIFY(window.grab().save("capture/course-single-1248.png"));
+    window.resize(1360,860); QTest::qWait(60);
+    QVERIFY(window.grab().save("capture/course-single-1360.png"));
     account->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("accountUnavailablePage"));
     QVERIFY(window.grab().save("capture/u5-account-shell-1360.png"));
     QTest::mouseClick(menu->viewport(),Qt::LeftButton,Qt::NoModifier,
@@ -1819,6 +1856,29 @@ void SmartTaxTest::shellNavigationAndHomeFeatures()
     QDir().mkpath("capture"); QVERIFY(window.grab().save("capture/shell-collapsed-1360.png"));
     toggle->click(); QCOMPARE(sidebar->width(),190);
     for(int i=0;i<menu->count();++i) QVERIFY(!menu->item(i)->text().isEmpty());
+}
+
+void SmartTaxTest::courseLinkRequest()
+{
+    QTemporaryDir courseDir;
+    QVERIFY(courseDir.isValid());
+    const QString coursePath = courseDir.filePath(QStringLiteral("courses.json"));
+    QVERIFY(WriteCourseFixture(coursePath, QStringLiteral("https://my.feishu.cn/file/test-lesson")));
+    CourseWorkspace workspace(nullptr, coursePath);
+    auto* title = workspace.findChild<QLabel*>("courseLessonTitle");
+    QVERIFY(title);
+    QCOMPARE(title->text(), QStringLiteral("查账个体户报个税季度预缴申报实操"));
+    auto* openButton = workspace.findChild<QPushButton*>("courseOpenButton");
+    QVERIFY(openButton);
+    QSignalSpy open(&workspace, SIGNAL(OpenRequested(QUrl)));
+    QVERIFY(open.isValid());
+    openButton->click();
+    QCOMPARE(open.size(), 1);
+    QCOMPARE(open.takeFirst().at(0).toUrl(),
+             QUrl(QStringLiteral("https://my.feishu.cn/file/test-lesson")));
+    QVERIFY(WriteCourseFixture(coursePath, QStringLiteral("file:///C:/private-course")));
+    CourseWorkspace unsafeWorkspace(nullptr, coursePath);
+    QVERIFY(!unsafeWorkspace.findChild<QPushButton*>("courseOpenButton"));
 }
 
 void SmartTaxTest::sessionDraftsAcrossTemplates()
