@@ -95,6 +95,7 @@ private:
     void SyncPeopleDeductions();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
+    void UpdateAnnualResultGeometry();
     void ClearFieldErrors();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
@@ -191,6 +192,7 @@ private:
     QString m_runningScenarioId;
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
+    int m_annualResultWidth = 0;
     LibraryCatalog m_materialCatalog;
     QWidget* m_materialLinks = nullptr;
     QGridLayout* m_materialGrid = nullptr;

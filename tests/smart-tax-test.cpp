@@ -151,6 +151,7 @@ private slots:
     void recordingIntermediaryOriginalDefaults();
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
+    void annualInlineResult();
     void sidebarRecordingArticles();
     void recordingFooterLinks();
     void peopleSyncSourceBehavior();
@@ -453,6 +454,43 @@ void SmartTaxTest::annualRecordingLinks()
     links[0]->click();
     QCOMPARE(browse.size(),1);
     QCOMPARE(browse.first().first().toString(),QStringLiteral("【合同协议】劳务劳动合同"));
+}
+
+void SmartTaxTest::annualInlineResult()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+    auto report=workspace->findChild<QPushButton*>("smartTaxOpenReport");QVERIFY(report);
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    QVERIFY(!report->isVisible());
+    const QMap<QString,QString> values={{"gross","300000.00"},{"social","1000.00"},
+        {"fund","500.00"},{"special","2000.00"}};
+    for(auto it=values.constBegin();it!=values.constEnd();++it) {
+        auto input=workspace->findChild<QLineEdit*>("smartTaxInput_"+it.key());QVERIFY(input);
+        input->setText(it.value());
+    }
+    calculate->click();
+    QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    QTRY_VERIFY(result->height()>130);
+    const QString visible=result->toPlainText();
+    QVERIFY(visible.contains(QStringLiteral("月工资")));
+    QVERIFY(visible.contains(QStringLiteral("税后")));
+    QVERIFY(visible.contains(QStringLiteral("提取利润金额")));
+    QVERIFY(visible.contains(QStringLiteral("小微企业")));
+    QVERIFY(!visible.contains(QStringLiteral("原版计算过程与说明")));
+    QVERIFY(workspace->ResultHtml().contains(QStringLiteral("提取的税前利润")));
+    QVERIFY(result->document()->size().height()<=result->height());
+    QVERIFY(!report->isVisible());
+    window.resize(1120,720);
+    QTRY_VERIFY(result->document()->size().height()<=result->height());
+    window.resize(1360,860);
+    QTRY_VERIFY(result->document()->size().height()<=result->height());
+    workspace->findChild<QLineEdit*>("smartTaxInput_gross")->setText("310000.00");
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    QCOMPARE(result->height(),130);
+    QVERIFY(!result->toPlainText().contains(QStringLiteral("小微企业")));
 }
 
 void SmartTaxTest::peopleSyncSourceBehavior()
