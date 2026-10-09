@@ -97,6 +97,7 @@ private:
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
     void ClearFieldErrors();
+    void OpenSocialContribution();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QFrame* m_annualFrameOuter = nullptr;
@@ -142,6 +143,7 @@ private:
     QMap<QString,QLabel*> m_fieldLabels;
     QList<QGridLayout*> m_fieldGrids;
     QMap<QString,QWidget*> m_inputs;
+    SocialContributionRules m_socialRules;
     QMap<QString,QLabel*> m_fieldErrors;
     QMap<QString,QVariantMap> m_drafts;
     QMap<QString,QVariantMap> m_initialDrafts;

@@ -385,6 +385,10 @@ if ($Deploy) {
 
     $deployedExePath = Join-Path $deployDir 'caishui-ui-shell.exe'
     Copy-Item -LiteralPath $exePath -Destination $deployedExePath
+    $socialDataSource = Join-Path $repoRoot 'app\assets\social-contribution\regions.json'
+    $socialDataDirectory = Join-Path $deployDir 'social-contribution'
+    [void](New-Item -ItemType Directory -Force -Path $socialDataDirectory)
+    Copy-Item -LiteralPath $socialDataSource -Destination (Join-Path $socialDataDirectory 'regions.json') -Force
     if ($EnableBusinessEngine) {
         # Inputs may come from a previous deployment. Use the copies already
         # staged beside the built EXE, which survive replacing deployDir.

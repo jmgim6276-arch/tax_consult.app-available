@@ -17,6 +17,8 @@
 #include "librarycatalog.h"
 #include "dialogs/sourceinfodialog.h"
 #include "dialogs/taxparameterdialog.h"
+#include "dialogs/socialcontributiondialog.h"
+#include "dialogs/qgzchdlg.h"
 #include <QTimer>
 #include <QClipboard>
 
@@ -24,6 +26,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDateEdit>
+#include <QDoubleSpinBox>
 #include <QDialog>
 #include <QTabBar>
 #include <QTabWidget>
@@ -60,6 +63,8 @@
 #include <QDropEvent>
 #include <QCryptographicHash>
 #include <QRegularExpression>
+#include <QSettings>
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -153,6 +158,7 @@ private slots:
     void annualRecordingLinks();
     void annualInlineResult();
     void annualAdjustedDeductions();
+    void socialContributionIntegration();
     void annualFieldIcons();
     void annualRecordedSampleC();
     void annualTabLabels();
@@ -547,6 +553,192 @@ void SmartTaxTest::annualAdjustedDeductions()
     QCOMPARE(fund->text(),finalFund);
 }
 
+void SmartTaxTest::socialContributionIntegration()
+{
+    QTemporaryDir temporary;QVERIFY(temporary.isValid());
+    const QString source=QFINDTESTDATA("../app/assets/social-contribution/regions.json");
+    QVERIFY2(!source.isEmpty(),"Missing versioned region fixture");
+    const QString data=temporary.filePath("regions.json");
+    QVERIFY(QFile::copy(source,data));
+    const QByteArray previous=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(data));
+    const auto previousSettingsFormat=QSettings::defaultFormat();
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temporary.path());
+    QList<SocialContributionRules> regions;QString error;
+    QVERIFY2(SocialContribution::Load(&regions,&error),qPrintable(error));
+    QCOMPARE(regions.size(),38);
+    SocialContributionRules shanghai=regions.first();
+    QCOMPARE(shanghai.regionName,QStringLiteral("上海"));
+    const auto minimum=SocialContribution::Calculate(shanghai,0);
+    QCOMPARE(minimum.employeeSocial,qint64(79233));
+    QCOMPARE(minimum.employeeHousing,qint64(18830));
+    QCOMPARE(minimum.employerTotal,qint64(227552));
+    QCOMPARE(SocialContribution::Calculate(shanghai,7546).socialBaseCents,qint64(754600));
+    QCOMPARE(SocialContribution::Calculate(shanghai,-1).employeeSocial,minimum.employeeSocial);
+    QCOMPARE(SocialContribution::Calculate(shanghai,7547).employeeSocial,qint64(79244));
+    QCOMPARE(SocialContribution::Calculate(shanghai,37731).socialBaseCents,qint64(3773100));
+    QCOMPARE(SocialContribution::Calculate(shanghai,50000).socialBaseCents,qint64(3773100));
+    QCOMPARE(SocialContribution::Calculate(shanghai,50000).housingBaseCents,qint64(3692100));
+    SocialContributionRules changed=shanghai;changed.rates[0].employee=9;
+    QCOMPARE(SocialContribution::Calculate(changed,0).employeeSocial,qint64(86779));
+    changed.rates[0].employee=0;
+    QVERIFY(SocialContribution::Calculate(changed,0).employeeSocial<minimum.employeeSocial);
+    changed.rates[0].employee=8.125;
+    QVERIFY(!changed.IsValid());
+
+    SocialContributionDialog direct{SocialContributionRules()};direct.show();
+    QCOMPARE(direct.Selection().regionName,QStringLiteral("上海"));
+    QCOMPARE(direct.Selection().rates[0].employee,8.0);
+    QCOMPARE(direct.Selection().rates[1].employee,2.0);
+    const QString capture=QString::fromLocal8Bit(qgetenv("SYY_SOCIAL_DIALOG_CAPTURE"));
+    if(!capture.isEmpty())QVERIFY(direct.grab().save(capture));
+    QCOMPARE(direct.findChild<QLineEdit*>("socialTotal_0")->text(),QStringLiteral("792.33"));
+    QCOMPARE(direct.findChild<QLineEdit*>("socialTotal_1")->text(),QStringLiteral("188.30"));
+    QCOMPARE(direct.findChild<QLineEdit*>("socialTotal_2")->text(),QStringLiteral("2275.52"));
+    QCOMPARE(direct.findChildren<QPushButton*>(QRegularExpression("^socialRegion_.*")).size(),38);
+    direct.findChild<QDoubleSpinBox*>("socialRate_0_0")->setValue(9);
+    QCOMPARE(direct.findChild<QLineEdit*>("socialTotal_0")->text(),QStringLiteral("867.79"));
+    direct.findChild<QPushButton*>("socialSaveDefault")->click();
+    direct.findChild<QPushButton*>("socialRegion_1")->click();
+    QCOMPARE(direct.Selection().regionName,QStringLiteral("北京"));
+    direct.findChild<QPushButton*>("socialLoadDefault")->click();
+    QCOMPARE(direct.Selection().regionName,QStringLiteral("上海"));
+    QCOMPARE(direct.findChild<QDoubleSpinBox*>("socialRate_0_0")->value(),9.0);
+    direct.findChild<QPushButton*>("socialCancel")->click();
+    QCOMPARE(direct.result(),int(QDialog::Rejected));
+
+    SmartTaxRequest request;request.scenarioId="annual-planning";request.hasSocialRules=true;
+    request.socialRules=shanghai;
+    request.values={{"gross",300000},{"months",12},{"linked",2},{"social",792.33},
+        {"fund",188.30},{"special",2000},{"socialMin",shanghai.socialMin},{"socialMax",shanghai.socialMax},
+        {"pensionRate",8},{"medicalRate",2},{"unemploymentRate",0.5},
+        {"fundMin",shanghai.housingMin},{"fundMax",shanghai.housingMax},
+        {"fundRate",7},{"extraFundRate",0}};
+    const SmartTaxResult planned=SmartTaxEngine::Calculate(request);
+    QVERIFY2(planned.ok,qPrintable(planned.error));
+    QCOMPARE(planned.contributionRegion,QStringLiteral("上海"));
+    QCOMPARE(planned.contributionVersion,shanghai.version);
+    const QRegularExpression salaryPattern(QStringLiteral("月工资：<strong[^>]*>([0-9.]+)</strong>"));
+    const auto salaryMatch=salaryPattern.match(planned.detailHtml);
+    QVERIFY(salaryMatch.hasMatch());
+    const auto actual=SocialContribution::Calculate(shanghai,salaryMatch.captured(1).toDouble());
+    QVERIFY(actual.socialBaseCents>minimum.socialBaseCents);
+    for(const SmartTaxRow& row:planned.rows) {
+        if(row.id=="adjustedSocial")QCOMPARE(row.value,actual.employeeSocial/100.0);
+        if(row.id=="adjustedFund")QCOMPARE(row.value,actual.employeeHousing/100.0);
+    }
+    request.values["linked"]=1;request.values["fund"]=500;
+    const SmartTaxResult socialOnly=SmartTaxEngine::Calculate(request);
+    QVERIFY2(socialOnly.ok,qPrintable(socialOnly.error));
+    QVERIFY(std::none_of(socialOnly.rows.begin(),socialOnly.rows.end(),[](const SmartTaxRow& row){return row.id=="adjustedFund";}));
+    QCOMPARE(socialOnly.inputsInYuan.value("fund"),500.0);
+
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto input=[workspace](const char* id){return workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));};
+    auto linked=workspace->findChild<QComboBox*>("smartTaxInput_linked");QVERIFY(linked);
+    linked->setCurrentIndex(linked->findData(1));
+    input("fund")->setText("500.00");
+    const QString before=input("social")->text();
+    auto edit=workspace->findChild<QToolButton*>("smartTaxFieldHelp_social");QVERIFY(edit);
+    QTimer::singleShot(0,[workspace](){
+        auto dialog=workspace->findChild<SocialContributionDialog*>();
+        if(dialog)dialog->findChild<QPushButton*>("socialCancel")->click();
+    });
+    edit->click();
+    QCOMPARE(input("social")->text(),before);
+    QCOMPARE(input("fund")->text(),QStringLiteral("500.00"));
+    QTimer::singleShot(0,[workspace](){
+        auto dialog=workspace->findChild<SocialContributionDialog*>();
+        if(dialog)dialog->findChild<QPushButton*>("socialConfirm")->click();
+    });
+    edit->click();
+    QCOMPARE(input("social")->text(),QStringLiteral("792.33"));
+    QCOMPARE(input("fund")->text(),QStringLiteral("500.00"));
+    input("gross")->setText("300000.00");
+    auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);
+    unit->setCurrentIndex(1);
+    QCOMPARE(input("social")->text(),QStringLiteral("0.079233"));
+    QCOMPARE(input("fund")->text(),QStringLiteral("0.050000"));
+    unit->setCurrentIndex(0);
+    QCOMPARE(input("social")->text(),QStringLiteral("792.33"));
+    QCOMPARE(input("fund")->text(),QStringLiteral("500.00"));
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    calculate->click();
+    QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+
+    QGZCHDlg legacy;legacy.show();
+    auto legacySocial=legacy.findChild<QLineEdit*>("lineEdit_sb");QVERIFY(legacySocial);
+    auto legacyFund=legacy.findChild<QLineEdit*>("lineEdit_gjj");QVERIFY(legacyFund);
+    legacyFund->setText("500.00");
+    auto onlySocial=legacy.findChild<QCheckBox*>("checkBox_sb_change");QVERIFY(onlySocial);
+    onlySocial->click();
+    auto legacyEdit=legacy.findChild<QPushButton*>("socialContributionEdit");QVERIFY(legacyEdit);
+    QTimer::singleShot(0,[&legacy](){
+        auto dialog=legacy.findChild<SocialContributionDialog*>();
+        if(dialog)dialog->findChild<QPushButton*>("socialCancel")->click();
+    });
+    legacyEdit->click();
+    QCOMPARE(legacyFund->text(),QStringLiteral("500.00"));
+    QTimer::singleShot(0,[&legacy](){
+        auto dialog=legacy.findChild<SocialContributionDialog*>();
+        if(dialog)dialog->findChild<QPushButton*>("socialConfirm")->click();
+    });
+    legacyEdit->click();
+    QCOMPARE(legacySocial->text(),QStringLiteral("792.33"));
+    QCOMPARE(legacyFund->text(),QStringLiteral("500.00"));
+
+    SocialContributionDialog staleDialog(shanghai);staleDialog.show();
+    QFile file(data);QVERIFY(file.open(QIODevice::ReadOnly));
+    QJsonObject root=QJsonDocument::fromJson(file.readAll()).object();file.close();
+    QJsonArray items=root.value("regions").toArray();
+    QJsonObject first=items.first().toObject();first.insert("version",2);
+    QJsonObject bases=first.value("bases").toObject();
+    QJsonObject socialBase=bases.value("social").toObject();socialBase.insert("min",8000);
+    bases.insert("social",socialBase);first.insert("bases",bases);
+    QJsonObject rates=first.value("rates_percent").toObject();
+    QJsonObject medical=rates.value("medical").toObject();medical.insert("employee",2.5);
+    rates.insert("medical",medical);first.insert("rates_percent",rates);
+    items.replace(0,first);
+    root.insert("regions",items);
+    QVERIFY(file.open(QIODevice::WriteOnly|QIODevice::Truncate));
+    file.write(QJsonDocument(root).toJson(QJsonDocument::Indented));file.close();
+    staleDialog.findChild<QPushButton*>("socialConfirm")->click();
+    QCOMPARE(staleDialog.result(),int(QDialog::Rejected));
+    QVERIFY(staleDialog.findChild<QLabel*>("socialStatus")->text().contains(QStringLiteral("已更新")));
+    staleDialog.findChild<QPushButton*>("socialCancel")->click();
+    SocialContributionDialog updated{SocialContributionRules()};updated.show();
+    QCOMPARE(updated.findChild<QLineEdit*>("socialBase_0")->text(),QStringLiteral("8000"));
+    QCOMPARE(updated.findChild<QLineEdit*>("socialTotal_0")->text(),QStringLiteral("880.00"));
+    updated.findChild<QPushButton*>("socialLoadDefault")->click();
+    QVERIFY(updated.findChild<QLabel*>("socialStatus")->text().contains(QStringLiteral("旧默认比例未导入")));
+    QCOMPARE(updated.findChild<QDoubleSpinBox*>("socialRate_0_0")->value(),8.0);
+    updated.findChild<QPushButton*>("socialCancel")->click();
+    input("gross")->setText("310000.00");
+    calculate->click();
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->findChild<QLabel*>("smartTaxStatus")->text().contains(QStringLiteral("已更新")));
+    QVERIFY(!SocialContribution::IsCurrent(shanghai,&error));
+    const SmartTaxResult stale=SmartTaxEngine::Calculate(request);
+    QVERIFY(!stale.ok);
+    QTimer::singleShot(0,[workspace](){
+        auto dialog=workspace->findChild<SocialContributionDialog*>();
+        if(dialog) {
+            dialog->findChild<QPushButton*>("socialRegion_1")->click();
+            dialog->findChild<QPushButton*>("socialConfirm")->click();
+        }
+    });
+    edit->click();
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    QVERIFY(input("social")->text()!=QStringLiteral("792.33"));
+    QCOMPARE(input("fund")->text(),QStringLiteral("500.00"));
+    if(previous.isEmpty())qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    else qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",previous);
+    QSettings::setDefaultFormat(previousSettingsFormat);
+}
+
 void SmartTaxTest::annualFieldIcons()
 {
     MainWindow window;window.resize(1248,828);window.show();
@@ -557,8 +749,9 @@ void SmartTaxTest::annualFieldIcons()
     for(const QString& id:ids) {
         auto button=workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+id);QVERIFY(button);
         QVERIFY(!button->icon().isNull());
-        QVERIFY(!button->isEnabled());
-        QVERIFY(button->accessibleDescription().contains(QStringLiteral("待恢复")));
+        QCOMPARE(button->isEnabled(),id==QStringLiteral("social"));
+        QVERIFY(button->accessibleDescription().contains(id==QStringLiteral("social")?
+            QStringLiteral("社保公积金配置"):QStringLiteral("待恢复")));
         QVERIFY(button->accessibleName().startsWith(id=="gross"?QStringLiteral("查看"):QStringLiteral("编辑")));
         QVERIFY(button->mapTo(form->viewport(),QPoint(button->width(),0)).x()<=form->viewport()->width());
     }

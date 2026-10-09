@@ -327,7 +327,32 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
     const QString id=scenario.id;
     if(id=="monthly-payroll") { MonthlyPayrollAdapter::Calculate(v,r.recordsInYuan,r);return r; }
     if(id=="equity-structure" || id=="company-closure") return SmartTaxReports::Generate(request,r);
-    if(SmartTaxRestoration::Calculate(id,v,r.recordsInYuan,r)) return r;
+    const SocialContributionRules* socialRules=nullptr;
+    if(id=="annual-planning" && v.value("linked")>0 && request.hasSocialRules) {
+        QString error;
+        if(!request.socialRules.IsValid() || !SocialContribution::IsCurrent(request.socialRules,&error)) {
+            r.errorField=QStringLiteral("social");
+            r.error=error.isEmpty()?QStringLiteral("社保地区配置无效，请重新确认。"):error;
+            return r;
+        }
+        socialRules=&request.socialRules;
+        r.contributionRegion=socialRules->regionName;
+        r.contributionVersion=socialRules->version;
+        const SocialContributionResult preview=SocialContribution::Calculate(*socialRules,0);
+        v["socialMin"]=socialRules->socialMin;v["socialMax"]=socialRules->socialMax;
+        v["pensionRate"]=socialRules->rates[0].employee;
+        v["medicalRate"]=socialRules->rates[1].employee;
+        v["unemploymentRate"]=socialRules->rates[2].employee;
+        v["social"]=preview.employeeSocial/100.0;
+        if(v.value("linked")==2) {
+            v["fundMin"]=socialRules->housingMin;v["fundMax"]=socialRules->housingMax;
+            v["fundRate"]=socialRules->rates[5].employee;
+            v["extraFundRate"]=socialRules->rates[6].employee;
+            v["fund"]=preview.employeeHousing/100.0;
+        }
+        r.inputsInYuan=v;
+    }
+    if(SmartTaxRestoration::Calculate(id,v,r.recordsInYuan,r,socialRules)) return r;
     if (id=="salary" || id=="salary-bonus") {
         const double months=v["months"], gross=v["salary"]*months;
         const double paid=(v["social"]+v["fund"])*months;

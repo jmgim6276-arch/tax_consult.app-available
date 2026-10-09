@@ -4,9 +4,12 @@
 #include "stepplaintext.h"
 #include "taxparameterdialog.h"
 #include "scenariohelpdialog.h"
+#include "socialcontributiondialog.h"
 #include "workauthorization.h"
 #include <QCloseEvent>
 #include <QHeaderView>
+#include <QHBoxLayout>
+#include <QSignalBlocker>
 #include <QRegularExpression>
 #include <QTextDocument>
 #include <QTextTable>
@@ -17,6 +20,16 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
     m_controller(new AnnualPlanningController(this)), m_timer(new QTimer(this))
 {
     ui->setupUi(this);
+    ui->inputForm->removeWidget(ui->lineEdit_sb);
+    auto socialRow=new QHBoxLayout;
+    socialRow->setContentsMargins(0,0,0,0);
+    socialRow->addWidget(ui->lineEdit_sb);
+    auto socialEdit=new QPushButton(QStringLiteral("编辑"),this);
+    socialEdit->setObjectName("socialContributionEdit");
+    socialEdit->setToolTip(QStringLiteral("配置地区社保与公积金"));
+    socialRow->addWidget(socialEdit);
+    ui->inputForm->setLayout(1,QFormLayout::FieldRole,socialRow);
+    connect(socialEdit,&QPushButton::clicked,this,&QGZCHDlg::OpenSocialContribution);
     QPushButton* monthly=new QPushButton(QStringLiteral("打开逐月工资（另填月度数据）"),this);
     monthly->setObjectName("pushButton_month");
     ui->verticalLayout->addWidget(monthly);
@@ -103,6 +116,7 @@ QMap<QString,double> QGZCHDlg::Values() const
 }
 void QGZCHDlg::SetValues(const QMap<QString,double>& values)
 {
+    m_socialRules=SocialContributionRules();
     m_updating=true;
     for (auto it=m_fields.begin();it!=m_fields.end();++it)
         if (values.contains(it.key())) it.value()->setText(QString::number(values[it.key()],'g',15));
@@ -127,7 +141,35 @@ void QGZCHDlg::on_pushButton_calc_clicked()
 {
     if (m_controller->IsBusy()) return;
     Invalidate();
-    if (!m_controller->Start(Values())) ui->status->setText(QStringLiteral("当前账号无智能算税权限。"));
+    const bool linked=ui->checkBox_sb_change->isChecked() || ui->checkBox_sbgjj_change->isChecked();
+    if(linked && !m_socialRules.regionId.isEmpty()) {
+        QString error;
+        if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ui->status->setText(error);return;}
+    }
+    if (!m_controller->Start(Values(),linked && !m_socialRules.regionId.isEmpty()?&m_socialRules:nullptr))
+        ui->status->setText(QStringLiteral("当前账号无智能算税权限。"));
+}
+
+void QGZCHDlg::OpenSocialContribution()
+{
+    if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+    SocialContributionDialog dialog(m_socialRules,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    m_socialRules=dialog.Selection();
+    const SocialContributionResult preview=SocialContribution::Calculate(m_socialRules,0);
+    m_updating=true;
+    const auto set=[this](const char* id,double value){m_fields[QString::fromLatin1(id)]->setText(QString::number(value,'f',2));};
+    set("social",preview.employeeSocial/100.0);
+    if(!ui->checkBox_sb_change->isChecked())set("fund",preview.employeeHousing/100.0);
+    set("socialMin",m_socialRules.socialMin);set("socialMax",m_socialRules.socialMax);
+    set("pensionRate",m_socialRules.rates[0].employee);set("medicalRate",m_socialRules.rates[1].employee);
+    set("unemploymentRate",m_socialRules.rates[2].employee);
+    set("fundMin",m_socialRules.housingMin);set("fundMax",m_socialRules.housingMax);
+    set("fundRate",m_socialRules.rates[5].employee);set("extraFundRate",m_socialRules.rates[6].employee);
+    m_updating=false;
+    Invalidate();
+    ui->status->setText(QStringLiteral("已确认 %1 参数 v%2；当前金额为最低基数预览。")
+        .arg(m_socialRules.regionName).arg(m_socialRules.version));
 }
 void QGZCHDlg::on_checkBox_sb_change_clicked()
 {
@@ -150,6 +192,10 @@ void QGZCHDlg::UpdateMode()
 }
 void QGZCHDlg::ShowResult(const SmartTaxResult& result)
 {
+    if(result.ok && result.contributionVersion>0) {
+        QString error;
+        if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ui->status->setText(error);return;}
+    }
     if (!result.ok) {
         ui->status->setText(result.error);
         if (m_fields.contains(result.errorField)) m_fields[result.errorField]->setFocus();

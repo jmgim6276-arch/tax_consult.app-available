@@ -2,6 +2,14 @@
 
 > **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
 
+## 年薪规划：社保配置窗接入实际 Qt App
+
+2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 与 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。从 `7d63358464d046b7f5e174d215a36f65c715e409` / `checkpoint/20261009-social-contribution-prototype` 出发，本阶段预定检查点 `checkpoint/20261009-social-qt-app-integration`。年薪主页面社保编辑图标与独立 `QGZCHDlg` 均打开原生 Qt 配置窗，38 地区、基数、七项个人／单位比例与金额、默认配置及确认／取消均已接入。配置源是 EXE 旁版本化 `social-contribution/regions.json`；App 不需 8766 Python 服务。旧版本确认、测算和默认比例导入受校验；联动方案每个候选月工资按地区上下限和逐项分位金额计算，最终金额回填。与旧合计浮点算法的差异已先记入 Issue，历史固定／手填路径及税率／搜索未变。完整证据、单位成本口径边界和后续见 [Qt 接入记录](ui-redesign/SOCIAL_CONTRIBUTION_QT.md)。
+
+[Qt 年薪相关回归](ui-redesign/logs/u8-social-qt-final-test.log)为 13 Pass、0 Fail、0 Skip；[对话框回归](ui-redesign/logs/u8-social-qgzch-regression.log)为 4 Pass；[三种原模式](ui-redesign/logs/u8-social-qgzch-original-modes.log)为 3 Pass；[88 个原工资基准](ui-redesign/logs/u8-social-payroll-oracle.log)为 3 Pass；原型 Python 单测 5 Pass。[完整业务版部署构建](ui-redesign/logs/u8-social-qt-business-build.log)退出 0，单独内部构建 EXE SHA256 `83e7009aab1ece9afd744c102dd956d927e34b350b316c8eb0034fd6986dd4da`，随包地区 JSON SHA256 `77b1d85ee9f5136cc95643cfb396102fc7a59b336d4694689625418695b4166f`，直接启动后 4 秒进程仍在运行。[831×719 Qt 截图](ui-redesign/screenshots/social-contribution-qt-831x719.png)来自同一控件的测试程序，非部署 EXE 直接抓屏；原图橙色微调箭头仍有外观差异。地区适用期未核，A→B 同参数录屏数字、勾选模式自动弹窗、真实单位成本入结果及完整报告／客户包未验。
+
+现役完整包仍为 `_19`：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`，包内应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`；Qt 5.9/MinGW 32 位 Release、`-ffloat-store` 业务构建。源码回退 `checkpoint/20261009-social-contribution-prototype`，运行回退仍为 `_19` 整目录。下一步取得并核实地区参数政策适用期和原版 A→B／黑龙江同条件录屏数值，再决定是否改单位成本口径及模式自动弹窗；专项扣除另阶段实施。PR 继续 Draft，不合并、不向客户分发。
+
 ## 年薪规划：社保配置窗截图原型阶段
 
 2026-10-09，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 与 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。从 `53cdaeab51d3942efb132a645e7d091aa4045965` / `checkpoint/20261009-annual-v11-independent-audit` 出发，本阶段预定 `checkpoint/20261009-social-contribution-prototype`。用户新提供的 831×719 原图为字段与布局依据；只读复用 ChatGPT 项目镜像中的 38 地区录屏转录和后台原型，在本仓库新增 [独立社保配置窗口原型](../prototypes/social-contribution/README.md)。前台不设工资输入，黄色字段由后台计算接口返回，白色缴费比例可调整；“确定”只产生待 Qt 接线的配置快照，不把原型称作已嵌入的年薪功能。镜像原文件及其 8765 服务未修改。

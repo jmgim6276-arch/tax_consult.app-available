@@ -11,7 +11,7 @@ public:
     explicit AnnualPlanningController(QObject* parent = nullptr);
     ~AnnualPlanningController();
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
-    bool Start(const QMap<QString, double>& values);
+    bool Start(const QMap<QString, double>& values, const SocialContributionRules* socialRules = nullptr);
     void Invalidate();
     bool IsBusy() const { return m_job != nullptr; }
 signals:

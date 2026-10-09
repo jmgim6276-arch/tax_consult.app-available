@@ -4,6 +4,7 @@
 #include "dialogs/sourceinfodialog.h"
 #include "dialogs/closurebalanceimportdialog.h"
 #include "dialogs/contracttemplatedialog.h"
+#include "dialogs/socialcontributiondialog.h"
 #include <QToolButton>
 #include "modulecatalog.h"
 #include "smarttaxtabulario.h"
@@ -2184,10 +2185,14 @@ void SmartTaxWorkspace::ChangeScenario()
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
                 help->setAccessibleName((edit?QStringLiteral("编辑"):QStringLiteral("查看"))+f.label);
-                help->setAccessibleDescription(QStringLiteral("原版窗口或资料待恢复"));
-                help->setToolTip(help->accessibleName()+QStringLiteral("（原版资源待恢复）"));
-                help->setEnabled(false);
+                const bool socialAction=f.id=="social";
+                help->setAccessibleDescription(socialAction?QStringLiteral("打开社保公积金配置窗口"):
+                    QStringLiteral("原版窗口或资料待恢复"));
+                help->setToolTip(socialAction?QStringLiteral("配置地区社保与公积金"):
+                    help->accessibleName()+QStringLiteral("（原版资源待恢复）"));
+                help->setEnabled(socialAction);
                 inputRow->addWidget(help);
+                if(socialAction)connect(help,&QToolButton::clicked,this,&SmartTaxWorkspace::OpenSocialContribution);
             } else {
                 help->setAccessibleName(QStringLiteral("查看%1帮助").arg(f.label));
                 help->setToolTip(help->accessibleName());
@@ -3844,6 +3849,37 @@ void SmartTaxWorkspace::OpenHelp(const SmartTaxScenario& scenario,const QString&
     dialog->Open(anchor);
 }
 
+void SmartTaxWorkspace::OpenSocialContribution()
+{
+    if(CurrentScenario().id!="annual-planning" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    SocialContributionDialog dialog(m_socialRules,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    m_socialRules=dialog.Selection();
+    const SocialContributionResult preview=SocialContribution::Calculate(m_socialRules,0);
+    const auto mode=qobject_cast<QComboBox*>(m_inputs.value("linked"));
+    const int linked=mode?mode->currentData().toInt():0;
+    auto setValue=[this](const QString& id,double yuan,bool money){
+        if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(id))) {
+            const QSignalBlocker blocker(edit);
+            edit->setText(QString::number(money && m_currentUnit==SmartTaxRequest::TenThousandYuan?
+                yuan/10000.0:yuan,'f',money?(m_currentUnit==SmartTaxRequest::Yuan?2:6):2));
+        }
+    };
+    setValue("social",preview.employeeSocial/100.0,true);
+    if(linked!=1)setValue("fund",preview.employeeHousing/100.0,true);
+    setValue("socialMin",m_socialRules.socialMin,true);setValue("socialMax",m_socialRules.socialMax,true);
+    setValue("pensionRate",m_socialRules.rates[0].employee,false);
+    setValue("medicalRate",m_socialRules.rates[1].employee,false);
+    setValue("unemploymentRate",m_socialRules.rates[2].employee,false);
+    setValue("fundMin",m_socialRules.housingMin,true);setValue("fundMax",m_socialRules.housingMax,true);
+    setValue("fundRate",m_socialRules.rates[5].employee,false);
+    setValue("extraFundRate",m_socialRules.rates[6].employee,false);
+    Invalidate();
+    m_status->setText(QStringLiteral("已确认 %1 参数 v%2；当前金额为最低基数预览，测算后按方案月工资更新。")
+        .arg(m_socialRules.regionName).arg(m_socialRules.version));
+}
+
 void SmartTaxWorkspace::Calculate()
 {
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
@@ -3852,6 +3888,14 @@ void SmartTaxWorkspace::Calculate()
     if(m_worker) return;
     InvalidateResult();
     SmartTaxRequest request; request.scenarioId=CurrentScenario().id; request.unit=m_currentUnit;
+    if(request.scenarioId=="annual-planning" && !m_socialRules.regionId.isEmpty()) {
+        const auto linked=qobject_cast<QComboBox*>(m_inputs.value("linked"));
+        if(linked && linked->currentData().toInt()>0) {
+            QString error;
+            if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ShowError(error,"social");return;}
+            request.hasSocialRules=true;request.socialRules=m_socialRules;
+        }
+    }
     for(const SmartTaxField& f : CurrentScenario().fields) {
         QWidget* input=m_inputs.value(f.id);
         if(QComboBox* combo=qobject_cast<QComboBox*>(input)) request.values.insert(f.id,combo->currentData().toDouble());
@@ -3910,6 +3954,10 @@ void SmartTaxWorkspace::CalculationFinished()
     m_worker->deleteLater(); m_worker=0; m_calculate->setEnabled(true);
     if(m_runningRevision!=m_revision || m_runningScenarioId!=CurrentScenario().id) {
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
+    }
+    if(result.ok && result.contributionVersion>0) {
+        QString error;
+        if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ShowError(error,"social");return;}
     }
     if(!result.ok) { ShowError(result.error,result.errorField); return; }
     if(CurrentScenario().id=="annual-planning") {
@@ -4099,6 +4147,7 @@ void SmartTaxWorkspace::Reset()
                 QStringLiteral("恢复本场景的原始默认值？当前未保存的输入将清除。"),
                 QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes) return;
         m_drafts.remove(scenario.id);
+        if(scenario.id=="annual-planning")m_socialRules=SocialContributionRules();
         m_skipDraftSnapshot=true;
         m_currentUnit=SmartTaxRequest::Yuan;
         {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(0);}

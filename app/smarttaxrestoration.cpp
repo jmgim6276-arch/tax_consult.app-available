@@ -217,7 +217,7 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
     return s;
 }
 
-bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>& input,const QList<QMap<QString,double>>& records,SmartTaxResult& r)
+bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>& input,const QList<QMap<QString,double>>& records,SmartTaxResult& r,const SocialContributionRules* socialRules)
 {
     using namespace HistoricalSmartTaxDialogs;
     QMap<QString,double> v=input;
@@ -259,9 +259,9 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
     else if(id=="annual-planning" || id=="people-planning") {
         if(v["gross"]>5000000){r.error=QStringLiteral("原版逐档方案搜索当前支持 500 万元以内的收入。");return true;}
         if(id=="people-planning" && (records.size()<2 || records.size()>5)){r.error=QStringLiteral("多人规划须填写 2—5 位人员。");return true;}
-        if(id=="annual-planning" && v["linked"]>0 && (v["socialMin"]<=0 || v["socialMax"]<v["socialMin"] || v["pensionRate"]+v["medicalRate"]+v["unemploymentRate"]<=0 || (v["linked"]==2 && (v["fundMin"]<=0 || v["fundMax"]<v["fundMin"] || v["fundRate"]+v["extraFundRate"]<=0)))){r.error=QStringLiteral("社保联动请填写实际地区的基数上下限和个人缴费比例。");return true;}
+        if(id=="annual-planning" && v["linked"]>0 && !socialRules && (v["socialMin"]<=0 || v["socialMax"]<v["socialMin"] || v["pensionRate"]+v["medicalRate"]+v["unemploymentRate"]<=0 || (v["linked"]==2 && (v["fundMin"]<=0 || v["fundMax"]<v["fundMin"] || v["fundRate"]+v["extraFundRate"]<=0)))){r.error=QStringLiteral("社保联动请填写实际地区的基数上下限和个人缴费比例。");return true;}
         QList<QStringList> table;QMap<QString,double> adjusted;
-        if(id=="annual-planning")HistoricalSmartTaxPayroll::Annual(v,records,table,paragraphs,adjusted,error);
+        if(id=="annual-planning")HistoricalSmartTaxPayroll::Annual(v,records,table,paragraphs,adjusted,error,socialRules);
         else HistoricalSmartTaxPayroll::People(v,records,table,paragraphs,adjusted,error);
         Details(r,paragraphs,error);if(!r.ok)return true;
         if(adjusted.contains("sb"))Row(r,"adjustedSocial",QStringLiteral("规划后每月个人社保"),adjusted["sb"]);

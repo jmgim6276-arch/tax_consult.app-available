@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 
 
 ROOT = Path(__file__).resolve().parent
-DATA_FILE = ROOT / "regions.json"
+DATA_FILE = ROOT.parents[1] / "app" / "assets" / "social-contribution" / "regions.json"
 LOCK = threading.Lock()
 STATIC = {
     "/panel.html": ("panel.html", "text/html; charset=utf-8"),
@@ -50,6 +50,12 @@ def valid_number(value, allow_none=False):
     return (allow_none and value is None) or (type(value) in (int, float) and 0 <= value <= 1000000)
 
 
+def valid_rate(value, allow_none=False):
+    return (allow_none and value is None) or (
+        valid_number(value) and value <= 100 and Decimal(str(value)) * 100 % 1 == 0
+    )
+
+
 def validate(payload):
     if not isinstance(payload, dict):
         return "请求数据必须是对象"
@@ -71,6 +77,8 @@ def validate(payload):
         values = bases.get(group)
         if not isinstance(values, dict) or not valid_number(values.get("min")) or not valid_number(values.get("max")):
             return f"{group} 基数须为非负数"
+        if any(Decimal(str(values[side])) * 100 % 1 != 0 for side in ("min", "max")):
+            return f"{group} 基数须精确到分"
         if values["min"] > values["max"]:
             return f"{group} 最低基数不能超过最高基数"
     for item in ITEMS:
@@ -79,8 +87,8 @@ def validate(payload):
             return f"缺少 {item} 比例"
         for side in ("employee", "employer"):
             value = values.get(side)
-            if not valid_number(value, allow_none=True) or (value is not None and value > 100):
-                return f"{item} 的 {side} 比例须在 0–100% 之间或留空"
+            if not valid_rate(value, allow_none=True):
+                return f"{item} 的 {side} 比例须在 0–100% 之间、最多两位小数，或留空"
     return None
 
 
@@ -104,8 +112,8 @@ def validate_calculation(payload, region):
             if region["rates_percent"][item][side] is None:
                 if value is not None:
                     return f"{item} 的 {side} 不适用，不能设置比例"
-            elif not valid_number(value) or value > 100:
-                return f"{item} 的 {side} 比例须在 0–100% 之间"
+            elif not valid_rate(value):
+                return f"{item} 的 {side} 比例须在 0–100% 之间、最多两位小数"
     return None
 
 
@@ -269,7 +277,12 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="本机地区缴费参数原型")
     parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--data-file", type=Path, default=DATA_FILE,
+                        help="App 实际读取的 regions.json；维护已部署参数时须指向该文件")
     args = parser.parse_args()
+    DATA_FILE = args.data_file.resolve()
+    if not DATA_FILE.is_file():
+        parser.error(f"地区参数文件不存在：{DATA_FILE}")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"面板：http://127.0.0.1:{args.port}/panel.html")
     print(f"前端预览：http://127.0.0.1:{args.port}/front.html")

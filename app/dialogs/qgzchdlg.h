@@ -33,6 +33,7 @@ protected:
     void closeEvent(QCloseEvent* event) override;
 private:
     void UpdateMode();
+    void OpenSocialContribution();
     Ui::QGZCHDlg* ui;
     AnnualPlanningController* m_controller;
     QMap<QString,QLineEdit*> m_fields;
@@ -41,4 +42,5 @@ private:
     QStringList m_text;
     int m_line = 0, m_character = 0;
     bool m_updating = false;
+    SocialContributionRules m_socialRules;
 };

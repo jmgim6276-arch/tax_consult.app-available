@@ -2,6 +2,8 @@
 INCLUDEPATH += $$PWD $$PWD/..
 SOURCES += $$PWD/monthlypayroll.cpp $$PWD/monthlypayrolladapter.cpp
 HEADERS += $$PWD/monthlypayroll.h $$PWD/monthlypayrolladapter.h
+SOURCES += $$PWD/socialcontribution.cpp
+HEADERS += $$PWD/socialcontribution.h
 SOURCES += $$PWD/historicalequitysource.cpp \
     $$PWD/smarttaxtabulario.cpp \
     $$PWD/financialworkbook.cpp \

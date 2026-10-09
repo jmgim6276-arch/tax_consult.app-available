@@ -1,9 +1,12 @@
 import json
 import threading
+import tempfile
 import unittest
+from pathlib import Path
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from unittest.mock import patch
 
 import server
 
@@ -99,6 +102,38 @@ class SocialContributionTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as error:
             self.post({**payload, "region_version": 0})
         self.assertEqual(error.exception.code, 409)
+
+    def test_technician_update_uses_selected_data_file_and_increments_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_file = Path(directory) / "regions.json"
+            data_file.write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
+            region = self.shanghai
+            bases = json.loads(json.dumps(region["bases"]))
+            bases["social"]["min"] = 8000
+            payload = {
+                "version": 1,
+                "effective_from": region["effective_from"],
+                "effective_to": region["effective_to"],
+                "review_status": region["review_status"],
+                "bases": bases,
+                "rates_percent": region["rates_percent"],
+            }
+            request = Request(
+                self.origin + "/api/regions/region-001",
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="PUT",
+            )
+            with patch.object(server, "DATA_FILE", data_file):
+                with urlopen(request) as response:
+                    updated = json.load(response)["region"]
+                self.assertEqual(updated["version"], 2)
+                self.assertEqual(updated["bases"]["social"]["min"], 8000)
+                self.assertEqual(server.load_data()["regions"][0]["version"], 2)
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(request)
+                self.assertEqual(error.exception.code, 409)
+            self.assertNotIn("version", self.shanghai)
 
 
 if __name__ == "__main__":

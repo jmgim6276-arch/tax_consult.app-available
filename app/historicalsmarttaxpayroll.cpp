@@ -2,12 +2,21 @@
 #include "historicalsmarttaxpayroll.h"
 #include "historicaltaxcalculations.h"
 #include "historicalsmarttaxsupport.h"
+#include "socialcontribution.h"
 #include <cmath>
 using namespace HistoricalTaxCalculations;
 using namespace HistoricalSmartTaxSupport;
 #pragma GCC optimize ("float-store")
 namespace HistoricalSmartTaxPayroll {
-class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> table;QStringList m_strList;QString error;double m_dgjj=0;double m_dgzgs=0;double m_dgzynssde=0;double m_dnzjynssde=0;double m_dsb=0;double m_dygz=0;double m_dzxfjkc=0;int m_nffyf=0;void on_pushButton_calc_clicked(){
+class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> table;QStringList m_strList;QString error;double m_dgjj=0;double m_dgzgs=0;double m_dgzynssde=0;double m_dnzjynssde=0;double m_dsb=0;double m_dygz=0;double m_dzxfjkc=0;int m_nffyf=0;
+    const SocialContributionRules* socialRules=nullptr;
+    double SocialForBase(double base) const {return socialRules?
+        SocialContribution::Calculate(*socialRules,base).employeeSocial/100.0:
+        base*v["pensionRate"]/100.0 + base*v["medicalRate"]/100.0 + base*v["unemploymentRate"]/100.0;}
+    double HousingForBase(double base) const {return socialRules?
+        SocialContribution::Calculate(*socialRules,base).employeeHousing/100.0:
+        base*v["fundRate"]/100.0 + base*v["extraFundRate"]/100.0;}
+    void on_pushButton_calc_clicked(){
     double dygz  = 0.0; // 最优月工资
     double dnzj  = 0.0; // 最优年终奖
     double dgs   = 0.0; // 最低个税
@@ -29,15 +38,15 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
     bool bhbjs = false;
     if ((v["linked"]==2))
     {
-        if (dsb==0.0 || dgjj==0.0)
+        if (!socialRules && (dsb==0.0 || dgjj==0.0))
         {
             error = QString::fromUtf8("请设置社保公积金缴纳地区和比例\n点击【每月社保个人承担金额】右侧的小按钮进行设置");
             return;
         }
 
         QString strValue; // 先看最低社保的情况
-        dsb  = v["socialMin"]*v["pensionRate"]/100.0 + v["socialMin"]*v["medicalRate"]/100.0 + v["socialMin"]*v["unemploymentRate"]/100.0;
-        dgjj = v["fundMin"]*v["fundRate"]/100.0 + v["fundMin"]*v["extraFundRate"]/100.0;
+        dsb  = SocialForBase(v["socialMin"]);
+        dgjj = HousingForBase(v["fundMin"]);
 
         double dMinKCX = 5000.0*nffyf + dckx*nffyf + dsb*nffyf + dgjj*nffyf; // 最小扣除项
         if (dzsr <= dMinKCX)
@@ -62,7 +71,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                 dsbjs = dygz;
             else
                 dsbjs = v["socialMax"];
-            dsb = dsbjs*v["pensionRate"]/100.0 + dsbjs*v["medicalRate"]/100.0 + dsbjs*v["unemploymentRate"]/100.0;
+            dsb = SocialForBase(dsbjs);
 
             double dgjjjs = 0.0;
             if (dygz < v["fundMin"])
@@ -71,7 +80,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                 dgjjjs = dygz;
             else
                 dgjjjs = v["fundMax"];
-            dgjj = dgjjjs*v["fundRate"]/100.0 + dgjjjs*v["extraFundRate"]/100.0;
+            dgjj = HousingForBase(dgjjjs);
 
             dshsr = dzsr - (dsb+dgjj)*nffyf;
             bhbjs = true;
@@ -99,7 +108,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                     dsbjs = dygzTemp;
                 else
                     dsbjs = v["socialMax"];
-                double dThisSB = dsbjs*v["pensionRate"]/100.0 + dsbjs*v["medicalRate"]/100.0 + dsbjs*v["unemploymentRate"]/100.0;
+                double dThisSB = SocialForBase(dsbjs);
 
                 double dgjjjs = 0.0;
                 if (dygzTemp < v["fundMin"])
@@ -108,7 +117,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                     dgjjjs = dygzTemp;
                 else
                     dgjjjs = v["fundMax"];
-                double dThisGJJ = dgjjjs*v["fundRate"]/100.0 + dgjjjs*v["extraFundRate"]/100.0;
+                double dThisGJJ = HousingForBase(dgjjjs);
 
                 double dAllCKX = 5000.0*nffyf + dckx*nffyf + dThisSB*nffyf + dThisGJJ*nffyf;
 
@@ -142,7 +151,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                     dsbjs = dygzTemp;
                 else
                     dsbjs = v["socialMax"];
-                double dThisSB = dsbjs*v["pensionRate"]/100.0 + dsbjs*v["medicalRate"]/100.0 + dsbjs*v["unemploymentRate"]/100.0;
+                double dThisSB = SocialForBase(dsbjs);
 
                 double dgjjjs = 0.0;
                 if (dygzTemp < v["fundMin"])
@@ -151,7 +160,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                     dgjjjs = dygzTemp;
                 else
                     dgjjjs = v["fundMax"];
-                double dThisGJJ = dgjjjs*v["fundRate"]/100.0 + dgjjjs*v["extraFundRate"]/100.0;
+                double dThisGJJ = HousingForBase(dgjjjs);
 
                 double dAllCKX = 5000.0*nffyf + dckx*nffyf + dThisSB*nffyf + dThisGJJ*nffyf;
 
@@ -194,14 +203,14 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
     }
     else if ((v["linked"]==1)) // 仅社保随工资变化
     {
-        if (dsb == 0.0)
+        if (!socialRules && dsb == 0.0)
         {
             error = QString::fromUtf8("请设置社保缴纳地区和比例\n点击【每月社保个人承担金额】右侧的小按钮进行设置");
             return;
         }
 
         QString strValue; // 先看最低社保的情况
-        dsb  = v["socialMin"]*v["pensionRate"]/100.0 + v["socialMin"]*v["medicalRate"]/100.0 + v["socialMin"]*v["unemploymentRate"]/100.0;
+        dsb  = SocialForBase(v["socialMin"]);
         dgjj = v["fund"];
 
         double dMinKCX = 5000.0*nffyf + dckx*nffyf + dsb*nffyf + dgjj*nffyf; // 最小扣除项
@@ -227,7 +236,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                 dsbjs = dygz;
             else
                 dsbjs = v["socialMax"];
-            dsb = dsbjs*v["pensionRate"]/100.0 + dsbjs*v["medicalRate"]/100.0 + dsbjs*v["unemploymentRate"]/100.0;
+            dsb = SocialForBase(dsbjs);
 
             dshsr = dzsr - (dsb+dgjj)*nffyf;
             bhbjs = true;
@@ -255,7 +264,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                     dsbjs = dygzTemp;
                 else
                     dsbjs = v["socialMax"];
-                double dThisSB = dsbjs*v["pensionRate"]/100.0 + dsbjs*v["medicalRate"]/100.0 + dsbjs*v["unemploymentRate"]/100.0;
+                double dThisSB = SocialForBase(dsbjs);
 
                 double dAllCKX = 5000.0*nffyf + dckx*nffyf + dThisSB*nffyf + dgjj*nffyf;
 
@@ -288,7 +297,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                     dsbjs = dygzTemp;
                 else
                     dsbjs = v["socialMax"];
-                double dThisSB = dsbjs*v["pensionRate"]/100.0 + dsbjs*v["medicalRate"]/100.0 + dsbjs*v["unemploymentRate"]/100.0;
+                double dThisSB = SocialForBase(dsbjs);
 
                 double dAllCKX = 5000.0*nffyf + dckx*nffyf + dThisSB*nffyf + dgjj*nffyf;
 
@@ -583,7 +592,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
 
 
     }};
-void Annual(const QMap<QString,double>& v,const QList<QMap<QString,double>>& records,QList<QStringList>& table,QStringList& text,QMap<QString,double>& adjusted,QString& error){AnnualWorker w;w.v=v;for(int r=0;r<3;++r){QStringList row;for(int c=0;c<6;++c)row<<QString();w.table<<row;}w.on_pushButton_calc_clicked();table=w.table;text=w.m_strList;adjusted=w.adjusted;error=w.error;}
+void Annual(const QMap<QString,double>& v,const QList<QMap<QString,double>>& records,QList<QStringList>& table,QStringList& text,QMap<QString,double>& adjusted,QString& error,const SocialContributionRules* socialRules){AnnualWorker w;w.v=v;w.socialRules=socialRules;for(int r=0;r<3;++r){QStringList row;for(int c=0;c<6;++c)row<<QString();w.table<<row;}w.on_pushButton_calc_clicked();table=w.table;text=w.m_strList;adjusted=w.adjusted;error=w.error;}
 class PeopleWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> table;QStringList m_strList;QString error;double m_dallgjj=0;double m_dallkcx=0;double m_dallsb=0;double m_dgjj1=0;double m_dgjj2=0;double m_dgjj3=0;double m_dgjj4=0;double m_dgjj5=0;double m_dkcx1=0;double m_dkcx2=0;double m_dkcx3=0;double m_dkcx4=0;double m_dkcx5=0;double m_dsb1=0;double m_dsb2=0;double m_dsb3=0;double m_dsb4=0;double m_dsb5=0;double m_dzsr=0;int m_nUserCount=0;int m_nffyf=0;void on_pushButton_calc_clicked(){
     double dzsr = v["gross"];
     if (dzsr == 0.0)
