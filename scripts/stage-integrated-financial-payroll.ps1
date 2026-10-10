@@ -15,6 +15,13 @@ if ($LASTEXITCODE -ne 0 -or $recordedCommit -ne $SourceCommit) { throw 'SourceCo
 $makefile = Join-Path (Split-Path (Split-Path $executable -Parent) -Parent) 'Makefile.Release'
 $flags = Get-Content -LiteralPath $makefile | Where-Object { $_ -match '^CXXFLAGS\s*=' }
 if ($flags -match '-ffloat-store' -or $flags -notmatch '-O2') { throw 'Expected the approved Release profile without -ffloat-store.' }
+$sourceFiles = @{
+    'deduction-items/rules.json' = 'app/deduction-items/rules.json'
+    'social-contribution/regions.json' = 'app/assets/social-contribution/regions.json'
+}
+foreach ($relative in $sourceFiles.Keys) {
+    if (-not (Test-Path -LiteralPath (Join-Path $repoRoot $sourceFiles[$relative]) -PathType Leaf)) { throw "Missing source data: $relative" }
+}
 $baseManifestPath = Join-Path $baseRoot 'manifest.json'
 $baseManifest = Get-Content -LiteralPath $baseManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 foreach ($entry in $baseManifest.files) {
@@ -31,7 +38,7 @@ $additional = @('deduction-items/rules.json', 'social-contribution/regions.json'
 foreach ($relative in $additional) {
     $target = Join-Path $destinationRoot "program/$relative"
     [void](New-Item -ItemType Directory -Force -Path (Split-Path $target -Parent))
-    Copy-Item -LiteralPath (Join-Path $repoRoot "app/$relative") -Destination $target
+    Copy-Item -LiteralPath (Join-Path $repoRoot $sourceFiles[$relative]) -Destination $target
 }
 $entries = @()
 foreach ($entry in $baseManifest.files) {

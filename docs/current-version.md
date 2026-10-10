@@ -1,5 +1,7 @@
 # 当前版本与下次续做
 
+> **整合装包续做：**源码整合已保存为 `3d0b42874d51a3452e66e092881884ac387623f1`／`checkpoint/20261010-financial-payroll-integrated-source`，提交 [Draft PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)。首次装包发现地区数据源实际位于 `app/assets/social-contribution/regions.json`，已修正源路径并增加复制前检查；业务代码、工资参数和数据内容不变。装包修正预定检查点 `checkpoint/20261010-integrated-package-staging`，起点上述整合 SHA；运行状态 `pending:checkpoint/20261010-integrated-package-staging`。下文待验状态保留为阶段记录。下一步重新装配新独立目录、实际验证四类导出与票据数据并记录清单；回退仍为两个原整目录，不把首次不完整暂存当成可试用包。
+
 > **2026-10-10 统一整合候选（待验证）：**关联 [Issue #52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)，在独立工作树 `C:/Users/10255/.codex/worktrees/caishui-integrated-20261010`，由财税改版 `190c643306df2e7e76e39b00cec85b029f3e1de3` 合入年度／批量规划 `6c3a2708d46a7eabdc5fe21d34222f114c4addae`，保留两条历史及现有文库／合同／票据。预定检查点 `checkpoint/20261010-financial-payroll-integrated-source`，运行状态 `pending:checkpoint/20261010-financial-payroll-integrated-source`。按用户明确选择使用 Qt 5.9 / MinGW 5.3 `business_engine` Release、不添加 `-ffloat-store`；不改工资算法及财税规则。下文均为原分支历史记录，不作为统一候选的运行入口或验证结论。源码回退财税改版检查点；运行回退原财税目录或原批量目录整包。下一步运行统一配置回归和四份实际报告，再制作独立完整包。后续模块开发建议见 [单仓模块工作流](module-development-workflow.md)，当前不移动模块文件、不新增通用税务公式、不合并远程原 PR 或客户发布。
 
 ## 统一源码验证（2026-10-10）
