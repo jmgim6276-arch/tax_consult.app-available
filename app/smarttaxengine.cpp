@@ -308,7 +308,8 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         if(!request.recordNames.isEmpty() && request.recordNames.size()!=request.records.size()){r.error=QStringLiteral("人员或股东名称数量与数据行不一致。");return r;}
         for(const QString& name:request.recordNames)if(name.size()>100){r.error=QStringLiteral("人员或股东名称最多 100 个字符。");return r;}
         r.recordNames=request.recordNames;
-        if(request.records.isEmpty() || request.records.size()>100) {r.error=QStringLiteral("请填写 1 至 100 行完整数据。");return r;}
+        const int limit=scenario.id=="batch-planning"?RecordLimit(scenario.id):100;
+        if(request.records.isEmpty() || request.records.size()>limit) {r.error=QStringLiteral("请填写 1 至 %1 行完整数据。").arg(limit);return r;}
         for(int i=0;i<request.records.size();++i) {
             QMap<QString,double> record;
             for(const SmartTaxField& f:scenario.recordColumns) {
@@ -733,4 +734,12 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
     SmartTaxRestoration::AddDetails(id,v,r);
     if(r.conclusion.isEmpty()) r.conclusion=QStringLiteral("计算完成");
     return r;
+}
+
+int SmartTaxEngine::RecordLimit(const QString& scenarioId)
+{
+    if(scenarioId=="batch-planning")return 200;
+    if(scenarioId=="monthly-payroll")return 12;
+    if(scenarioId=="people-planning")return 5;
+    return 100;
 }

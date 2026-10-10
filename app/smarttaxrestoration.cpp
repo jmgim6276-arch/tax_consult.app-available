@@ -211,7 +211,7 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
     people.description=QStringLiteral("填写同一笔年收入和 2—5 位领取人的扣除信息。上方社保、公积金及专项扣除用于单人领取的对比方案。");s<<people;
     SmartTaxScenario batch=Scenario("batch-planning","工资个税规划","批量年薪规划","qgzplchdlg.cpp::CalcGZGS",{Integer("months","全年工资发放月数（原版固定 12）",12,12,12)});
     batch.recordColumns={Money("gross","个人年收入",300000),Money("social","每月个人社保",1000),Money("fund","每月个人公积金",500),Money("special","每月专项附加扣除",2000)};
-    batch.description=QStringLiteral("每行独立规划一人的全年工资与年终奖，并汇总税额和到手金额；最多 100 行。");s<<batch;
+    batch.description=QStringLiteral("导入员工收入与扣除项，批量测算工资和年终奖方案；最多 200 人。");s<<batch;
     s<<Scenario("income-forms","工资个税规划","工资、劳务与两类个体户对比","qgsdbcsdlg.cpp::CalcGZ / CalcLWBC / CalcHDGTH / CalcCZGTH",
         {Money("gross","全年税前总收入",300000),Region(),Money("social","每月职工个人社保",1000),Money("fund","每月职工个人公积金",500),Money("special","每月专项附加扣除",2000),Choice("socialMode","劳务及个体户的社保公积金方式","不缴纳|个人承担全部（社保 3.5 倍、公积金 2 倍）|只承担个人部分",{0,1,2}),Choice("extraSocial","工资方案单位社保公积金","包含在收入预算内|在收入预算外额外承担",{0,1},0),Choice("laborPayment","劳务发放方式","一次性发放|按月分批发放",{0,1}),Number("assessedRate","核定个体户征收率（%）",1.5),Money("exemptAmount","核定个体户月个税免税额度",20000),Money("cost","查账个体户全年成本费用",0)});
     return s;
@@ -288,6 +288,9 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         QList<QStringList> table;double totals[5]={};
         for(int i=0;i<records.size();++i){const auto& p=records[i];double salary=0,bonus=0,tax=0,burden=0,net=0;
             if(p["gross"]>5000000 || !HistoricalSmartTaxPayroll::Batch(p["gross"],p["social"],p["fund"],p["special"],salary,bonus,tax,burden,net)){r.error=QStringLiteral("第 %1 行收入须大于 0、不超过 500 万元，且足够支付全年个人社保公积金。").arg(i+1);return true;}
+            BatchPlanningRowResult output;
+            output.monthlySalary=salary;output.annualBonus=bonus;output.tax=tax;
+            output.burdenPercent=burden;output.net=net;r.batchRows<<output;
             QStringList cells={r.recordNames.value(i).isEmpty()?QString::number(i+1):r.recordNames[i],MoneyText(p["gross"]),MoneyText(salary),MoneyText(bonus),MoneyText(tax),MoneyText(burden)+"%",MoneyText(net)};table<<cells;
             totals[0]+=p["gross"];totals[1]+=salary;totals[2]+=bonus;totals[3]+=tax;totals[4]+=net;
         }

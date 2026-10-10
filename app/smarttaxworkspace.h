@@ -95,6 +95,7 @@ private:
     void RestoreTableDraft(const QString& id);
     void RefreshRecordPage();
     void SyncPeopleDeductions();
+    void BuildBatchPlanningPanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
@@ -181,6 +182,9 @@ private:
     QComboBox* m_equityRole = nullptr;
     QWidget* m_ownershipPreview = nullptr;
     QTableWidget* m_records;
+    QLabel* m_batchCount = nullptr;
+    QLabel* m_batchSummary = nullptr;
+    SmartTaxResult m_batchResult;
     QCheckBox* m_peopleSync = nullptr;
     bool m_peopleSyncSuspended = false;
     int m_recordPage = 0;

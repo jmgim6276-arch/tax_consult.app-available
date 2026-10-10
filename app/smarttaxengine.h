@@ -55,6 +55,15 @@ struct SmartTaxRow
     bool percent = false;
 };
 
+struct BatchPlanningRowResult
+{
+    double monthlySalary = 0;
+    double annualBonus = 0;
+    double tax = 0;
+    double burdenPercent = 0;
+    double net = 0;
+};
+
 struct SmartTaxResult
 {
     bool ok = false;
@@ -70,6 +79,7 @@ struct SmartTaxResult
     QString contributionRegion;
     int contributionVersion = 0;
     int deductionVersion = 0;
+    QList<BatchPlanningRowResult> batchRows; // Same order as immutable recordsInYuan.
 };
 
 class SmartTaxEngine
@@ -77,6 +87,7 @@ class SmartTaxEngine
 public:
     static QList<SmartTaxScenario> Scenarios();
     static SmartTaxResult Calculate(const SmartTaxRequest& request);
+    static int RecordLimit(const QString& scenarioId);
 };
 
 #endif
