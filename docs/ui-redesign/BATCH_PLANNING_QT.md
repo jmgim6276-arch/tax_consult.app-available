@@ -1,6 +1,6 @@
 # 工资个税批量规划：Qt 接入与验收
 
-关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)。依赖年薪工作分支和 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)，起点为 `b85382391e43cfd63a8863673fb4f4a207b03021`。本阶段检查点为 `checkpoint/20261010-batch-planning-bluewhite`，内部试用，用户验收待完成。
+关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)、[Draft PR #102](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/102)。依赖年薪工作分支和 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)，起点为 `b85382391e43cfd63a8863673fb4f4a207b03021`。代码检查点为 `checkpoint/20261010-batch-planning-bluewhite`，运行交接为 `checkpoint/20261010-batch-preview-handoff`；内部试用，用户验收待完成。
 
 ## 用户确认的界面合同
 
@@ -59,3 +59,11 @@
 自动测试覆盖历史工资基准、结构化金额、真实 XLS/XLSX 导入、工作簿 XML 数值／百分比／文本安全、输出再导入、空值、200／201 人、结果失效、失败导入保留、过期响应、草稿恢复和清空确认。原生与 125% Qt 缩放画面来自同一控件的测试程序；不等于另一机器或干净 Windows 的系统 DPI 验收，也不扩大报告格式等价范围。
 
 运行入口唯一依据 [当前版本](../current-version.md)。代码回退 `checkpoint/20261010-annual-knowledge-closeout`；完整资源与运行回退保留年薪试用整目录和 `_19` 整包。旧试用、快捷方式、失败日志和其他工作树保持原样。
+
+## 独立试用与交接
+
+桌面 `批量规划_蓝白_内部试用.lnk` 和 `build/batch-preview-20261010/START.cmd` 打开同一完整资源目录。进入智能算税 → 工资个税规划 → 批量规划后试用。源码 `f5a09047bf6c36f0fbc1eba975c12eba7bac72c7`，运行交接提交不重编译或改应用逻辑。
+
+[身份凭证](evidence/u8-batch-preview-identity.json)核对全部 5521 文件：5520 继承文件不变，仅换 EXE；manifest 和 EXE 哈希在当前版本中记录。[启动凭证](evidence/u8-batch-runtime-startup.json)记录包内 EXE 存活、隐藏启动的全尺寸 Qt 窗口响应、桌面目标及测试进程关闭。隐藏启动时 Get-Process 主窗口句柄为 0 是首个探针的限制，后用 EnumWindows 与 WM_NULL 复核，没有额外捕图。
+
+最终独立只读布局审查通过：阅读顺序、同屏动作、单行人数、空页清空灰态、完整金额和早帧／终帧均符合确认合同。超长姓名提供工具提示，但没有本次独立专项截图。PR 保持 Draft OPEN，Issue 等待用户验收。

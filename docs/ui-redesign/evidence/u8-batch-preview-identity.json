@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-10",
+  "sourceCommit": "f5a09047bf6c36f0fbc1eba975c12eba7bac72c7",
+  "checkpoint": "checkpoint/20261010-batch-planning-bluewhite",
+  "runtimePath": "build/batch-preview-20261010",
+  "manifestSha256": "c4a1c40707c96fa4dd1d11b82951d403dfa77a0e3f78895a2cb75e7a8508b5b6",
+  "exeSha256": "a370d380dc6350bc598d620fe5f6deebe4c878839833fa8e403d22b41112935c",
+  "manifestFilesVerified": 5521,
+  "inheritedFilesVerified": 5520,
+  "replacedFiles": 1,
+  "missingFiles": 0,
+  "unexpectedChangedInheritedFiles": 0,
+  "baseManifestSha256": "00f6923a6e299c7d02b92ff1c2ee17be1006d3f7845381369a0dc804be562bef",
+  "resourceBaseline": "annual-preview-20261010 / U7 _19",
+  "startCmdMatchesPrevious": true,
+  "rulesMatchSource": true,
+  "build": {
+    "basis": "Qt 5.9 / MinGW 5.3 i686 Release business_engine; annual preview resources inherited from U7 _19",
+    "cxxFlags": "-fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+    "makefileSha256": "1b2de0e0dffc088e281267cd67e054cd27b81a6a3803a8b14dd54016cac49c64",
+    "floatStoreFlag": false,
+    "evidence": "docs/ui-redesign/logs/u8-batch-business-build.log"
+  },
+  "cleanWindowsTested": false,
+  "reportsGeneratedThisStage": false
+}

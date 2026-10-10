@@ -1,16 +1,19 @@
 # 当前版本与下次续做
 
-> **本分支现役答案：**批量规划开发使用下述独立分支；新试用目录在该阶段完成运行核验后交付。原年薪蓝白试用入口保留，供运行回退。`_19` 是继承的完整资源基线，不代表本机所有工作流的最新版本。下方历史阶段记录不作为当前入口。
+> **本分支现役答案：**批量规划最新试用入口为桌面 `批量规划_蓝白_内部试用.lnk`，指向 `build/batch-preview-20261010` 独立完整目录。原年薪蓝白试用入口保留，供运行回退。`_19` 是继承的完整资源基线，不代表本机所有工作流的最新版本。下方历史阶段记录不作为当前入口。
 
 ## 批量规划：十列浅蓝表与 Excel（2026-10-10）
 
-关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)。实际开发树 `build/annual-planning-worktree`，分支 `feat/qt-batch-planning-20261010`，从 `b85382391e43cfd63a8863673fb4f4a207b03021` / `checkpoint/20261010-annual-knowledge-closeout` 出发。依赖年薪 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)，批量工作另行提交依赖 PR。
+关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)、[Draft PR #102](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/102)。实际开发树 `build/annual-planning-worktree`，分支 `feat/qt-batch-planning-20261010`，从 `b85382391e43cfd63a8863673fb4f4a207b03021` / `checkpoint/20261010-annual-knowledge-closeout` 出发。PR #102 目标分支为年薪 `feat/qt-annual-planning-v11-20261009`，明确依赖 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。
 
 | 项 | 当前事实 |
 | --- | --- |
-| 本阶段源码检查点 | `checkpoint/20261010-batch-planning-bluewhite` |
-| 新运行候选 | `pending:checkpoint/20261010-batch-planning-bluewhite`；拟交付 `build/batch-preview-20261010/START.cmd`，完整清单与包内启动核验待运行阶段补齐 |
-| 当前已验证运行源 | 年薪试用 `5dd7e76a2874600808a00beac5176cdf30407085`，其入口与完整资源基线见下一节；新候选尚未替代其身份 |
+| 应用源码／运行源码 | `f5a09047bf6c36f0fbc1eba975c12eba7bac72c7` / `checkpoint/20261010-batch-planning-bluewhite` |
+| 本轮交接检查点 | `checkpoint/20261010-batch-preview-handoff`，Base 为上述源码；Runtime `unchanged:f5a09047bf6c36f0fbc1eba975c12eba7bac72c7`，仅补运行证据／文档 |
+| 当前试用入口 | `build/batch-preview-20261010/START.cmd`；桌面 `批量规划_蓝白_内部试用.lnk` 指向包内 EXE，工作目录为包内 `program`；打开智能算税 → 工资个税规划 → 批量规划 |
+| 试用 manifest SHA256 | `c4a1c40707c96fa4dd1d11b82951d403dfa77a0e3f78895a2cb75e7a8508b5b6` |
+| 试用 EXE SHA256 | `a370d380dc6350bc598d620fe5f6deebe4c878839833fa8e403d22b41112935c`，与本检查点完整业务版产物一致 |
+| 完整资源基线 | 年薪 `build/annual-preview-20261010`，manifest `00f6923a6e299c7d02b92ff1c2ee17be1006d3f7845381369a0dc804be562bef`；最终继承 `_19`，详见下一节 |
 | 实际新编译 | Qt 5.9 / MinGW 5.3 i686 Release `business_engine`、`-O2`；没有 `-ffloat-store` |
 | 源码／运行回退 | `checkpoint/20261010-annual-knowledge-closeout`；`build/annual-preview-20261010` 整目录和 `_19` 整包保留 |
 
@@ -18,9 +21,11 @@
 
 最终完整原生回归 54 Pass、0 Fail、1 Skip（按需捕图另执行）；原生及 125% Qt 布局各 3 Pass、0 Fail，实际最小逻辑窗口 1248×828，页面无纵向滚动、代表性 200 人表格无横向滚动。测试及完整业务版编译退出 0。不宣称 1120 窗口、干净 Windows 或新报告等价验收通过。
 
-下一步：将此检查点业务 EXE 放入独立完整资源试用目录，逐件核验 manifest、确认启动并提交依赖 Draft PR；保持 Issue #51 开放，等待用户实际数据试用。旧快捷方式、原始模板、失败日志、其他工作树和宿主记忆均未清理。
+[完整包身份凭证](ui-redesign/evidence/u8-batch-preview-identity.json)：5521 个清单文件逐件核验，5520 个继承文件哈希不变，仅替换 EXE；社保／扣除规则与源码一致，START 与原入口一致。文库、Excel/PDF worker、PDFium、PPT Python 和模板均继承；未因此宣称报告等价通过。[包内启动凭证](ui-redesign/evidence/u8-batch-runtime-startup.json)：以 Hidden 方式启动的测试进程在 95 秒仍存活，全尺寸 Qt 原生窗口响应 WM_NULL，快捷方式目标正确；仅结束本次测试进程。首次 Get-Process 检查因隐藏窗口句柄为 0 没有通过，随后以 EnumWindows 复核；不把该后台探针作为可见窗口抓屏证据。
 
-## 年薪规划：现役入口与知识收尾（2026-10-10）
+下一步：用户从新桌面入口打开批量页，填写或导入真实人员复试；Issue #51 保持开放。提交前后核对 PR #102 远端 head 和交接标签；检查实际状态以 PR 为准。旧快捷方式、原始模板、失败日志、其他工作树和宿主记忆均未清理。
+
+## 年薪规划：保留入口与运行回退（2026-10-10）
 
 关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50)、[Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。本轮只校正文档与运行身份，不改代码、不重编译、不重新做报告验收。
 
