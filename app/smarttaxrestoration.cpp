@@ -211,13 +211,13 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
     people.description=QStringLiteral("填写同一笔年收入和 2—5 位领取人的扣除信息。上方社保、公积金及专项扣除用于单人领取的对比方案。");s<<people;
     SmartTaxScenario batch=Scenario("batch-planning","工资个税规划","批量年薪规划","qgzplchdlg.cpp::CalcGZGS",{Integer("months","全年工资发放月数（原版固定 12）",12,12,12)});
     batch.recordColumns={Money("gross","个人年收入",300000),Money("social","每月个人社保",1000),Money("fund","每月个人公积金",500),Money("special","每月专项附加扣除",2000)};
-    batch.description=QStringLiteral("每行独立规划一人的全年工资与年终奖，并汇总税额和到手金额；最多 100 行。");s<<batch;
+    batch.description=QStringLiteral("导入员工收入与扣除项，批量测算工资和年终奖方案；最多 200 人。");s<<batch;
     s<<Scenario("income-forms","工资个税规划","工资、劳务与两类个体户对比","qgsdbcsdlg.cpp::CalcGZ / CalcLWBC / CalcHDGTH / CalcCZGTH",
         {Money("gross","全年税前总收入",300000),Region(),Money("social","每月职工个人社保",1000),Money("fund","每月职工个人公积金",500),Money("special","每月专项附加扣除",2000),Choice("socialMode","劳务及个体户的社保公积金方式","不缴纳|个人承担全部（社保 3.5 倍、公积金 2 倍）|只承担个人部分",{0,1,2}),Choice("extraSocial","工资方案单位社保公积金","包含在收入预算内|在收入预算外额外承担",{0,1},0),Choice("laborPayment","劳务发放方式","一次性发放|按月分批发放",{0,1}),Number("assessedRate","核定个体户征收率（%）",1.5),Money("exemptAmount","核定个体户月个税免税额度",20000),Money("cost","查账个体户全年成本费用",0)});
     return s;
 }
 
-bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>& input,const QList<QMap<QString,double>>& records,SmartTaxResult& r)
+bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>& input,const QList<QMap<QString,double>>& records,SmartTaxResult& r,const SocialContributionRules* socialRules,const DeductionResult* deductions)
 {
     using namespace HistoricalSmartTaxDialogs;
     QMap<QString,double> v=input;
@@ -259,11 +259,26 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
     else if(id=="annual-planning" || id=="people-planning") {
         if(v["gross"]>5000000){r.error=QStringLiteral("原版逐档方案搜索当前支持 500 万元以内的收入。");return true;}
         if(id=="people-planning" && (records.size()<2 || records.size()>5)){r.error=QStringLiteral("多人规划须填写 2—5 位人员。");return true;}
-        if(id=="annual-planning" && v["linked"]>0 && (v["socialMin"]<=0 || v["socialMax"]<v["socialMin"] || v["pensionRate"]+v["medicalRate"]+v["unemploymentRate"]<=0 || (v["linked"]==2 && (v["fundMin"]<=0 || v["fundMax"]<v["fundMin"] || v["fundRate"]+v["extraFundRate"]<=0)))){r.error=QStringLiteral("社保联动请填写实际地区的基数上下限和个人缴费比例。");return true;}
+        if(id=="annual-planning" && v["linked"]>0 && !socialRules && (v["socialMin"]<=0 || v["socialMax"]<v["socialMin"] || v["pensionRate"]+v["medicalRate"]+v["unemploymentRate"]<=0 || (v["linked"]==2 && (v["fundMin"]<=0 || v["fundMax"]<v["fundMin"] || v["fundRate"]+v["extraFundRate"]<=0)))){r.error=QStringLiteral("社保联动请填写实际地区的基数上下限和个人缴费比例。");return true;}
         QList<QStringList> table;QMap<QString,double> adjusted;
-        if(id=="annual-planning")HistoricalSmartTaxPayroll::Annual(v,records,table,paragraphs,adjusted,error);
+        if(id=="annual-planning")HistoricalSmartTaxPayroll::Annual(v,records,table,paragraphs,adjusted,error,socialRules,deductions);
         else HistoricalSmartTaxPayroll::People(v,records,table,paragraphs,adjusted,error);
         Details(r,paragraphs,error);if(!r.ok)return true;
+        if(id=="annual-planning" && deductions) {
+            const int months=int(v.value("months"));
+            Row(r,"deductionMonthlySpecial",QStringLiteral("每月专项附加扣除"),deductions->monthlySpecialCents/100.0);
+            Row(r,"deductionMonthlyOther",QStringLiteral("每月其他扣除"),deductions->monthlyOtherCents/100.0);
+            Row(r,"deductionAnnualCertificate",QStringLiteral("职业资格年度扣除"),deductions->annualCertificateCents/100.0);
+            Row(r,"deductionAnnualMedical",QStringLiteral("大病医疗年度汇算扣除"),deductions->annualMedicalCents/100.0);
+            Row(r,"deductionAnnualTotal",QStringLiteral("本方案年度扣除合计"),deductions->AnnualCents(months)/100.0);
+            r.notes<<QStringLiteral("逐月项目暂按发薪 %1 个月适用；职业资格和大病医疗只计一次。大病医疗仅用于年度汇算测算，结果不是月度预扣税额。其他扣除须核对资格及工资占比。")
+                .arg(months);
+            r.detailHtml.prepend(QStringLiteral("<p>扣除项规则：月度专项附加 %1 元、月度其他扣除 %2 元 × %3 月；职业资格 %4 元/年、大病医疗 %5 元/年。大病医疗仅计年度汇算；月度预扣税额未在此结果中单列。</p>")
+                .arg(deductions->monthlySpecialCents/100.0,0,'f',2)
+                .arg(deductions->monthlyOtherCents/100.0,0,'f',2).arg(months)
+                .arg(deductions->annualCertificateCents/100.0,0,'f',2)
+                .arg(deductions->annualMedicalCents/100.0,0,'f',2));
+        }
         if(adjusted.contains("sb"))Row(r,"adjustedSocial",QStringLiteral("规划后每月个人社保"),adjusted["sb"]);
         if(adjusted.contains("gjj"))Row(r,"adjustedFund",QStringLiteral("规划后每月个人公积金"),adjusted["gjj"]);
         if(id=="people-planning"){for(int row=4;row>=records.size();--row)table.removeAt(row);for(int row=0;row<records.size();++row)if(!r.recordNames.value(row).isEmpty())table[row][0]=r.recordNames[row];table.last()[0]=QStringLiteral("合计");}
@@ -273,6 +288,9 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         QList<QStringList> table;double totals[5]={};
         for(int i=0;i<records.size();++i){const auto& p=records[i];double salary=0,bonus=0,tax=0,burden=0,net=0;
             if(p["gross"]>5000000 || !HistoricalSmartTaxPayroll::Batch(p["gross"],p["social"],p["fund"],p["special"],salary,bonus,tax,burden,net)){r.error=QStringLiteral("第 %1 行收入须大于 0、不超过 500 万元，且足够支付全年个人社保公积金。").arg(i+1);return true;}
+            BatchPlanningRowResult output;
+            output.monthlySalary=salary;output.annualBonus=bonus;output.tax=tax;
+            output.burdenPercent=burden;output.net=net;r.batchRows<<output;
             QStringList cells={r.recordNames.value(i).isEmpty()?QString::number(i+1):r.recordNames[i],MoneyText(p["gross"]),MoneyText(salary),MoneyText(bonus),MoneyText(tax),MoneyText(burden)+"%",MoneyText(net)};table<<cells;
             totals[0]+=p["gross"];totals[1]+=salary;totals[2]+=bonus;totals[3]+=tax;totals[4]+=net;
         }

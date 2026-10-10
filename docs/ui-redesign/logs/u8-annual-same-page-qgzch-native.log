@@ -1,0 +1,11 @@
+********* Start testing of QGZCHDialogTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : QGZCHDialogTest::initTestCase()
+PASS   : QGZCHDialogTest::deductionEntry()
+PASS   : QGZCHDialogTest::originalThreeModes()
+PASS   : QGZCHDialogTest::invalidationAndAuthorization()
+PASS   : QGZCHDialogTest::entryAndModes()
+PASS   : QGZCHDialogTest::stepText()
+PASS   : QGZCHDialogTest::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 3904ms
+********* Finished testing of QGZCHDialogTest *********

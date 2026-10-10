@@ -12,7 +12,7 @@ This repository is a recovered C++/Qt product slice, not yet a customer-ready ap
 4. `BusinessWorkbookReader` selects `CalamineProcessWorkbookReader` for XLS/XLSX or `PdfiumFinancialWorkbookReader` for text PDF. Both invoke isolated workers with versioned JSON requests, timeouts, correlation IDs, and resource limits.
 5. `ParseCWTJ` reads the vendor-neutral `FinancialWorkbook` interface and produces one `CWBB` model.
 6. `LegacyFinancialAnalysisEngine` runs the recovered `CWTJ_ZB` financial rules, while `SWTJ_ZB::GetZHFXZB` applies tax rules with industry, taxpayer-type, enterprise-size, and region context.
-7. `LegacyBusinessAnalysisAdapter::Review` caches the model/context and both source-rule results under an analysis ID; `AnalysisResultWidget` retains `AnalysisSummary` for explicit full-page reading/export. The workspace automatically requests one financial HTML export and displays it through `InlinePreviewWidget`, without changing pages. `AnalysisReportComposer` supplies company/period metadata and renderer-neutral documents.
+7. Validation returns source-derived dashboard values before review through the Controller. Parameter edits invalidate the completed analysis without clearing or recalculating that preview. `LegacyBusinessAnalysisAdapter::Review` caches the model/context and both source-rule results under an analysis ID; the single financial report entrance opens `AnalysisResultWidget` with complete financial/tax narratives and visual appearance selection. It does not automatically export HTML. `AnalysisReportComposer` supplies company/period metadata and renderer-neutral documents; invoice inline previews retain their separate existing flow.
 8. The user selects financial/tax, HTML/PPTX and the relevant appearance. `Export` checks the analysis ID and passes `ReportOutputSelection` to `NativeReportRenderer`, which writes only that selected report. `AnalysisWorkspace` opens its actual file URL through the default Windows application. Legacy package callers retain their four-file default. Financial HTML passes the original data and findings to `HistoricalFinancialRenderer`; tax HTML uses `HistoricalTaxRenderer` with the same immutable business context. Both PPTX files use `LegacyPresentationRenderer` when an explicit `legacy-ppt.ini` configuration is present, and the generic composer otherwise. Financial/tax PPT choices are independent immutable appearance fields. PDF remains an input format, not the requested report output.
 
 Invoice generation returns a directory; the workspace previews its `发票分析报告.html` and uses the existing result reader for explicit full-page reading. HTML preview removes browser-only CSS/scripts in memory, shows chart placeholders, and leaves the source file unchanged. Explicit HTML exports refresh the preview; PPTX exports retain the last HTML. Same-file parameter edits preserve other choices, while replacing a completed analysis's file clears company context and stale previews.
@@ -25,6 +25,8 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 
 ## Main modules
 
+The batch-payroll panel uses `BatchPlanningTable` for editable inputs, read-only structured outputs and text reveal, and `BatchPlanningWorkbook` for actual OOXML template/result export. The immutable engine result carries each person's five output values; the UI and workbook writer share that result. `SmartTaxTabularIo` retains XLS/XLSX/CSV import and existing CSV helpers. Its batch limit is 200, without increasing other scenarios' historical engine limits. See [batch-planning Qt contract](ui-redesign/BATCH_PLANNING_QT.md).
+
 | Path | Role |
 | --- | --- |
 | `app/` | Qt entry point, module catalog, workflows, Adapter/controller boundary, native report renderer |
@@ -33,6 +35,7 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | `app/dialogs/sourceinfodialog.*`, `app/assets/smart-tax/source-info.json` | Read-only original source tooltips for two of five historical help entrances and explicit missing-resource states for three animation-only entrances; never used by calculations |
 | `scripts/migrate-original-library.py` | Read-only import of original document folders and library metadata; preserves file hashes, original archives and categories without importing account data |
 | `app/smarttaxworkspace.*`, `app/smarttaxengine.*`, `app/historicaltaxcalculations.*` | Scenario inputs, immutable calculation requests, validation and recovered numerical functions |
+| `app/batchplanningtable.*`, `app/batchplanningworkbook.*` | Batch payroll ten-column Qt table, output text animation, and native OOXML template/result writer; no separate tax calculations |
 | `app/smarttaxreports.*`, `app/historicalequitysource.*`, `app/historicalclosuresource.*`, `app/historicalsmarttaxsupport.*` | Equity/closure report validation, supplied original templates and narrow formatting helpers; shared dependencies in `smarttaxreports.pri` |
 | `app/financialworkbook.*` | Vendor-neutral workbook model and reader Interface |
 | `app/calamineprocessworkbookreader.*` | QProcess Adapter for the isolated parser worker |

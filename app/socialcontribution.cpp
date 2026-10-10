@@ -1,0 +1,152 @@
+#include "socialcontribution.h"
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDate>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QtGlobal>
+#include <cmath>
+
+namespace {
+const char* keys[] = {"pension", "medical", "unemployment", "injury", "maternity", "housing", "supplementary_housing"};
+const char* names[] = {"养老保险", "医疗保险", "失业保险", "工伤保险", "生育保险", "基本住房公积金", "补充住房公积金"};
+
+bool Number(const QJsonValue& value, double maximum, double* output)
+{
+    if(!value.isDouble() || !std::isfinite(value.toDouble()) || value.toDouble()<0 || value.toDouble()>maximum)return false;
+    *output=value.toDouble();return true;
+}
+
+bool ParseRegion(const QJsonObject& object, SocialContributionRules* region)
+{
+    region->regionId=object.value("id").toString();
+    region->regionName=object.value("name").toString();
+    region->reviewStatus=object.value("review_status").toString();
+    region->effectiveFrom=object.value("effective_from").toString();
+    region->effectiveTo=object.value("effective_to").toString();
+    if((!region->effectiveFrom.isEmpty() && !QDate::fromString(region->effectiveFrom,Qt::ISODate).isValid()) ||
+       (!region->effectiveTo.isEmpty() && !QDate::fromString(region->effectiveTo,Qt::ISODate).isValid()) ||
+       (!region->effectiveFrom.isEmpty() && !region->effectiveTo.isEmpty() && region->effectiveFrom>region->effectiveTo))return false;
+    region->version=object.value("version").toInt(1);
+    const QJsonObject bases=object.value("bases").toObject();
+    const QJsonObject social=bases.value("social").toObject();
+    const QJsonObject housing=bases.value("housing").toObject();
+    if(!Number(social.value("min"),1000000,&region->socialMin) ||
+       !Number(social.value("max"),1000000,&region->socialMax) ||
+       !Number(housing.value("min"),1000000,&region->housingMin) ||
+       !Number(housing.value("max"),1000000,&region->housingMax))return false;
+    for(double amount:{region->socialMin,region->socialMax,region->housingMin,region->housingMax})
+        if(std::abs(amount*100-std::round(amount*100))>0.000001)return false;
+    const QJsonObject rates=object.value("rates_percent").toObject();
+    for(int i=0;i<7;++i) {
+        const QJsonObject sides=rates.value(keys[i]).toObject();
+        if(!sides.contains("employee") || !sides.contains("employer"))return false;
+        region->rates[i].employeeApplicable=!sides.value("employee").isNull();
+        region->rates[i].employerApplicable=!sides.value("employer").isNull();
+        if((region->rates[i].employeeApplicable && !Number(sides.value("employee"),100,&region->rates[i].employee)) ||
+           (region->rates[i].employerApplicable && !Number(sides.value("employer"),100,&region->rates[i].employer)))return false;
+    }
+    region->sourceFingerprint=QString::fromLatin1(QCryptographicHash::hash(
+        QJsonDocument(object).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
+    return region->IsValid();
+}
+
+qint64 Cents(double yuan) { return qRound64(yuan*100); }
+qint64 Amount(qint64 baseCents, double percent)
+{
+    const qint64 basisPoints=qRound64(percent*100);
+    return (baseCents*basisPoints+5000)/10000;
+}
+}
+
+bool SocialContributionRules::IsValid() const
+{
+    if(regionId.isEmpty() || regionName.isEmpty() || version<1 ||
+       socialMin<0 || housingMin<0 || socialMin>socialMax || housingMin>housingMax ||
+       (reviewStatus!=QStringLiteral("待核实适用期") && reviewStatus!=QStringLiteral("已复核") && reviewStatus!=QStringLiteral("已停用")))return false;
+    for(const SocialContributionRate& rate:rates) {
+        if((rate.employeeApplicable && (!std::isfinite(rate.employee) || rate.employee<0 || rate.employee>100 ||
+            std::abs(rate.employee*100-std::round(rate.employee*100))>0.000001)) ||
+           (rate.employerApplicable && (!std::isfinite(rate.employer) || rate.employer<0 || rate.employer>100 ||
+            std::abs(rate.employer*100-std::round(rate.employer*100))>0.000001)))return false;
+    }
+    return true;
+}
+
+QString SocialContribution::DataPath()
+{
+    const QByteArray override=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    if(!override.isEmpty())return QFile::decodeName(override);
+    return QCoreApplication::applicationDirPath()+QStringLiteral("/social-contribution/regions.json");
+}
+
+bool SocialContribution::Load(QList<SocialContributionRules>* regions, QString* error)
+{
+    regions->clear();
+    QFile file(DataPath());
+    if(!file.open(QIODevice::ReadOnly)) {
+        if(error)*error=QStringLiteral("地区参数文件无法读取：%1").arg(file.fileName());
+        return false;
+    }
+    QJsonParseError parse;
+    const QJsonDocument document=QJsonDocument::fromJson(file.readAll(),&parse);
+    const QJsonObject root=document.object();
+    if(parse.error!=QJsonParseError::NoError || root.value("schema_version").toInt()!=1 || !root.value("regions").isArray()) {
+        if(error)*error=QStringLiteral("地区参数文件格式或版本无效。");return false;
+    }
+    for(const QJsonValue& value:root.value("regions").toArray()) {
+        SocialContributionRules region;
+        if(!value.isObject() || !ParseRegion(value.toObject(),&region)) {
+            if(error)*error=QStringLiteral("地区参数包含无效基数、比例或版本。");return false;
+        }
+        if(region.reviewStatus!=QStringLiteral("已停用"))regions->append(region);
+    }
+    if(regions->isEmpty()) {if(error)*error=QStringLiteral("没有可用的地区参数。");return false;}
+    return true;
+}
+
+bool SocialContribution::IsCurrent(const SocialContributionRules& selected, QString* error)
+{
+    QList<SocialContributionRules> regions;
+    if(!Load(&regions,error))return false;
+    for(const SocialContributionRules& current:regions)if(current.regionId==selected.regionId) {
+        if(current.version!=selected.version || current.sourceFingerprint!=selected.sourceFingerprint) {
+            if(error)*error=QStringLiteral("地区参数已更新，请重新打开社保配置窗口并确认。");
+            return false;
+        }
+        const QDate today=QDate::currentDate();
+        if((!current.effectiveFrom.isEmpty() && QDate::fromString(current.effectiveFrom,Qt::ISODate)>today) ||
+           (!current.effectiveTo.isEmpty() && QDate::fromString(current.effectiveTo,Qt::ISODate)<today)) {
+            if(error)*error=QStringLiteral("当前地区参数不在适用期内。");return false;
+        }
+        return selected.IsValid();
+    }
+    if(error)*error=QStringLiteral("所选地区已停用或移除，请重新选择。");
+    return false;
+}
+
+SocialContributionResult SocialContribution::Calculate(const SocialContributionRules& rules, double monthlySalaryYuan)
+{
+    SocialContributionResult result;
+    const qint64 salary=Cents(qMax(0.0,monthlySalaryYuan));
+    result.socialBaseCents=qBound(Cents(rules.socialMin),salary,Cents(rules.socialMax));
+    result.housingBaseCents=qBound(Cents(rules.housingMin),salary,Cents(rules.housingMax));
+    for(int i=0;i<7;++i) {
+        const qint64 base=i<5?result.socialBaseCents:result.housingBaseCents;
+        if(rules.rates[i].employeeApplicable) {
+            result.employee[i]=Amount(base,rules.rates[i].employee);
+            if(i<5)result.employeeSocial+=result.employee[i];
+            else result.employeeHousing+=result.employee[i];
+        }
+        if(rules.rates[i].employerApplicable) {
+            result.employer[i]=Amount(base,rules.rates[i].employer);
+            result.employerTotal+=result.employer[i];
+        }
+    }
+    return result;
+}
+
+QString SocialContribution::ItemKey(int index) {return QString::fromLatin1(keys[index]);}
+QString SocialContribution::ItemName(int index) {return QString::fromUtf8(names[index]);}

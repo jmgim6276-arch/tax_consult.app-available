@@ -2,6 +2,8 @@
 
 关联 [Issue #16 / P5](https://github.com/jmgim6276-arch/caishui-suiyue/issues/16)。本阶段基于 `d0d7e38455e51e2bf9d5541c8ab6f219f5a27803`（PR #68 的 taxcalculators），首先迁移优先级最高的 QGZCHDlg；不包含 QLWBCDlg、QGTHDlg、QKPJSDlg。
 
+本页是 2026-09-22 迁移历史，下面 slot 表和三种模式样例按当时状态保留。2026-10-10 两个模式勾选已接社保配置，规则确认必选，个人社保只读；地区参数隐藏但仍传给引擎。扣除项已接八组原生窗口且可选，手填保留。历史固定扣除仅保留引擎基准，不作为当前 UI 可提交方案。现役行为与入口见[年薪台账](ui-redesign/ANNUAL_PLANNING_V11_AUDIT.md)和[当前版本](current-version.md)。
+
 ## 原件与本次范围
 
 原类虽被任务称为“工资综合计税”，实际功能为工资与年终奖的年薪规划，包含固定扣除、仅社保联动、社保与公积金联动三条分支。

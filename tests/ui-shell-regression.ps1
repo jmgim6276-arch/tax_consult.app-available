@@ -118,10 +118,12 @@ if ($failures.Count -eq 0) {
         $failures.Add('Completed-report parameter isolation has no durable lifecycle state.')
     }
     foreach ($stateTransitionEvidence in @(
-        'company-a-statements.xlsx',
+        'C:/anonymous/company-a.xlsx',
         'software-internet',
-        'company-b-statements.xlsx',
-        'nextParameters.taxpayerType.isEmpty')) {
+        'C:/anonymous/company-b.xlsx',
+        'workspace.SelectedParameters().taxpayerType',
+        'small-scale',
+        'new company retained prior context or accepted stale values')) {
         if ($workspaceStateTest -notmatch [regex]::Escape($stateTransitionEvidence)) {
             $failures.Add("Runtime workspace regression is missing transition evidence: $stateTransitionEvidence")
         }

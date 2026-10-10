@@ -308,7 +308,8 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         if(!request.recordNames.isEmpty() && request.recordNames.size()!=request.records.size()){r.error=QStringLiteral("人员或股东名称数量与数据行不一致。");return r;}
         for(const QString& name:request.recordNames)if(name.size()>100){r.error=QStringLiteral("人员或股东名称最多 100 个字符。");return r;}
         r.recordNames=request.recordNames;
-        if(request.records.isEmpty() || request.records.size()>100) {r.error=QStringLiteral("请填写 1 至 100 行完整数据。");return r;}
+        const int limit=scenario.id=="batch-planning"?RecordLimit(scenario.id):100;
+        if(request.records.isEmpty() || request.records.size()>limit) {r.error=QStringLiteral("请填写 1 至 %1 行完整数据。").arg(limit);return r;}
         for(int i=0;i<request.records.size();++i) {
             QMap<QString,double> record;
             for(const SmartTaxField& f:scenario.recordColumns) {
@@ -325,9 +326,50 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         }
     }
     const QString id=scenario.id;
+    if(id=="annual-planning" && request.requireSocialConfirmation &&
+       (v.value("linked")==0 || !request.hasSocialRules))
+        return Error(r,"linked","请先选择一种社保缴费模式，并在社保配置窗口点“确定”。");
     if(id=="monthly-payroll") { MonthlyPayrollAdapter::Calculate(v,r.recordsInYuan,r);return r; }
     if(id=="equity-structure" || id=="company-closure") return SmartTaxReports::Generate(request,r);
-    if(SmartTaxRestoration::Calculate(id,v,r.recordsInYuan,r)) return r;
+    const SocialContributionRules* socialRules=nullptr;
+    if(id=="annual-planning" && v.value("linked")>0 && request.hasSocialRules) {
+        QString error;
+        if(!request.socialRules.IsValid() || !SocialContribution::IsCurrent(request.socialRules,&error)) {
+            r.errorField=QStringLiteral("social");
+            r.error=error.isEmpty()?QStringLiteral("社保地区配置无效，请重新确认。"):error;
+            return r;
+        }
+        socialRules=&request.socialRules;
+        r.contributionRegion=socialRules->regionName;
+        r.contributionVersion=socialRules->version;
+        const SocialContributionResult preview=SocialContribution::Calculate(*socialRules,0);
+        v["socialMin"]=socialRules->socialMin;v["socialMax"]=socialRules->socialMax;
+        v["pensionRate"]=socialRules->rates[0].employee;
+        v["medicalRate"]=socialRules->rates[1].employee;
+        v["unemploymentRate"]=socialRules->rates[2].employee;
+        v["social"]=preview.employeeSocial/100.0;
+        if(v.value("linked")==2) {
+            v["fundMin"]=socialRules->housingMin;v["fundMax"]=socialRules->housingMax;
+            v["fundRate"]=socialRules->rates[5].employee;
+            v["extraFundRate"]=socialRules->rates[6].employee;
+            v["fund"]=preview.employeeHousing/100.0;
+        }
+        r.inputsInYuan=v;
+    }
+    DeductionResult deductionResult;
+    const DeductionResult* deductions=nullptr;
+    if(id=="annual-planning" && request.deductions.confirmed) {
+        QString error;
+        if(!request.deductions.eligibilityReviewed)
+            return Error(r,"special","扣除项资格尚未复核，请重新打开扣除项窗口确认。");
+        if(!DeductionItems::IsCurrent(request.deductions,&error)){r.errorField="special";r.error=error;return r;}
+        deductionResult=DeductionItems::Calculate(request.deductions.rules,request.deductions.state);
+        if(!deductionResult.ok){r.errorField="special";r.error=deductionResult.error;return r;}
+        if(std::abs(v.value("special")-deductionResult.monthlySpecialCents/100.0)>0.000001)
+            return Error(r,"special","专项附加字段与已确认明细不一致，请重新打开扣除项窗口。");
+        deductions=&deductionResult;r.deductionVersion=request.deductions.rules.version;
+    }
+    if(SmartTaxRestoration::Calculate(id,v,r.recordsInYuan,r,socialRules,deductions)) return r;
     if (id=="salary" || id=="salary-bonus") {
         const double months=v["months"], gross=v["salary"]*months;
         const double paid=(v["social"]+v["fund"])*months;
@@ -692,4 +734,12 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
     SmartTaxRestoration::AddDetails(id,v,r);
     if(r.conclusion.isEmpty()) r.conclusion=QStringLiteral("计算完成");
     return r;
+}
+
+int SmartTaxEngine::RecordLimit(const QString& scenarioId)
+{
+    if(scenarioId=="batch-planning")return 200;
+    if(scenarioId=="monthly-payroll")return 12;
+    if(scenarioId=="people-planning")return 5;
+    return 100;
 }
