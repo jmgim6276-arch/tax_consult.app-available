@@ -25,6 +25,8 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 
 ## Main modules
 
+The batch-payroll panel uses `BatchPlanningTable` for editable inputs, read-only structured outputs and text reveal, and `BatchPlanningWorkbook` for actual OOXML template/result export. The immutable engine result carries each person's five output values; the UI and workbook writer share that result. `SmartTaxTabularIo` retains XLS/XLSX/CSV import and existing CSV helpers. Its batch limit is 200, without increasing other scenarios' historical engine limits. See [batch-planning Qt contract](ui-redesign/BATCH_PLANNING_QT.md).
+
 | Path | Role |
 | --- | --- |
 | `app/` | Qt entry point, module catalog, workflows, Adapter/controller boundary, native report renderer |
@@ -33,6 +35,7 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 | `app/dialogs/sourceinfodialog.*`, `app/assets/smart-tax/source-info.json` | Read-only original source tooltips for two of five historical help entrances and explicit missing-resource states for three animation-only entrances; never used by calculations |
 | `scripts/migrate-original-library.py` | Read-only import of original document folders and library metadata; preserves file hashes, original archives and categories without importing account data |
 | `app/smarttaxworkspace.*`, `app/smarttaxengine.*`, `app/historicaltaxcalculations.*` | Scenario inputs, immutable calculation requests, validation and recovered numerical functions |
+| `app/batchplanningtable.*`, `app/batchplanningworkbook.*` | Batch payroll ten-column Qt table, output text animation, and native OOXML template/result writer; no separate tax calculations |
 | `app/smarttaxreports.*`, `app/historicalequitysource.*`, `app/historicalclosuresource.*`, `app/historicalsmarttaxsupport.*` | Equity/closure report validation, supplied original templates and narrow formatting helpers; shared dependencies in `smarttaxreports.pri` |
 | `app/financialworkbook.*` | Vendor-neutral workbook model and reader Interface |
 | `app/calamineprocessworkbookreader.*` | QProcess Adapter for the isolated parser worker |

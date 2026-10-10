@@ -1,6 +1,24 @@
 # 当前版本与下次续做
 
-> **本分支现役答案：**年薪最新试用入口为桌面 `年薪规划_蓝白同屏_内部试用.lnk`，指向下表独立试用目录。`_19` 是本分支继承的完整资源基线与运行回退点，不代表本机所有工作流的最新版本。下方历史阶段记录不作为当前入口。
+> **本分支现役答案：**批量规划开发使用下述独立分支；新试用目录在该阶段完成运行核验后交付。原年薪蓝白试用入口保留，供运行回退。`_19` 是继承的完整资源基线，不代表本机所有工作流的最新版本。下方历史阶段记录不作为当前入口。
+
+## 批量规划：十列浅蓝表与 Excel（2026-10-10）
+
+关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)。实际开发树 `build/annual-planning-worktree`，分支 `feat/qt-batch-planning-20261010`，从 `b85382391e43cfd63a8863673fb4f4a207b03021` / `checkpoint/20261010-annual-knowledge-closeout` 出发。依赖年薪 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)，批量工作另行提交依赖 PR。
+
+| 项 | 当前事实 |
+| --- | --- |
+| 本阶段源码检查点 | `checkpoint/20261010-batch-planning-bluewhite` |
+| 新运行候选 | `pending:checkpoint/20261010-batch-planning-bluewhite`；拟交付 `build/batch-preview-20261010/START.cmd`，完整清单与包内启动核验待运行阶段补齐 |
+| 当前已验证运行源 | 年薪试用 `5dd7e76a2874600808a00beac5176cdf30407085`，其入口与完整资源基线见下一节；新候选尚未替代其身份 |
+| 实际新编译 | Qt 5.9 / MinGW 5.3 i686 Release `business_engine`、`-O2`；没有 `-ffloat-store` |
+| 源码／运行回退 | `checkpoint/20261010-annual-knowledge-closeout`；`build/annual-preview-20261010` 整目录和 `_19` 整包保留 |
+
+用户确认十列同表、所有输入输出格浅蓝，前五列填写、后五列只读；最多 200 人，固定 12 个月和固定月社保／公积金。结果文字 300ms 同时淡入，企业税负比较不纳入。真实 XLSX 模板／导出可再次导入；XLS/XLSX/CSV 读取继续支持。失败或过期导入不覆盖当前方案，修改输入清除旧结果。详见 [批量规划合同与证据](ui-redesign/BATCH_PLANNING_QT.md)。
+
+最终完整原生回归 54 Pass、0 Fail、1 Skip（按需捕图另执行）；原生及 125% Qt 布局各 3 Pass、0 Fail，实际最小逻辑窗口 1248×828，页面无纵向滚动、代表性 200 人表格无横向滚动。测试及完整业务版编译退出 0。不宣称 1120 窗口、干净 Windows 或新报告等价验收通过。
+
+下一步：将此检查点业务 EXE 放入独立完整资源试用目录，逐件核验 manifest、确认启动并提交依赖 Draft PR；保持 Issue #51 开放，等待用户实际数据试用。旧快捷方式、原始模板、失败日志、其他工作树和宿主记忆均未清理。
 
 ## 年薪规划：现役入口与知识收尾（2026-10-10）
 
