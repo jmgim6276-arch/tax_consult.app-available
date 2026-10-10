@@ -46,6 +46,7 @@ HEADERS += \
     inlinepreviewwidget.h \
     analysisresultwidget.h \
     analysisreview.h \
+    financialmetriccard.h \
     fileslotwidget.h \
     stepindicator.h
 

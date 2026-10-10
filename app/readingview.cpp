@@ -355,6 +355,6 @@ void ReadingView::resizeEvent(QResizeEvent* event)
                             compact ? Qt::AlignLeft : Qt::AlignRight);
     }
     // The reading column stays comfortable in a wide workspace; surrounding tools keep their width.
-    const int inset = qMax(0, (width() - 840) / 2);
+    const int inset = property("fullWidth").toBool() ? 0 : qMax(0, (width() - 840) / 2);
     m_body->setContentsMargins(inset, 0, inset, 0);
 }

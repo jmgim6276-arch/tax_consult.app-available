@@ -177,9 +177,9 @@ void ReadingTests::workspaceGeometry_data()
 {
     QTest::addColumn<QSize>("size");
     QTest::addColumn<bool>("longCompany");
-    QTest::newRow("minimum") << QSize(1120, 720) << false;
+    QTest::newRow("minimum") << QSize(1248, 828) << false;
     QTest::newRow("default") << QSize(1360, 860) << false;
-    QTest::newRow("long-company") << QSize(1120, 720) << true;
+    QTest::newRow("long-company") << QSize(1248, 828) << true;
 }
 
 void ReadingTests::emptyAndShort()
@@ -206,7 +206,7 @@ void ReadingTests::workspaceGeometry()
     QHBoxLayout* layout = new QHBoxLayout(&window);
     layout->setContentsMargins(0, 0, 0, 0);
     QWidget* sidebar = new QWidget;
-    sidebar->setFixedWidth(248);
+    sidebar->setFixedWidth(190);
     layout->addWidget(sidebar);
     QScrollArea* scroll = new QScrollArea;
     scroll->setWidgetResizable(true);
@@ -231,7 +231,7 @@ void ReadingTests::workspaceGeometry()
             << "reading viewport" << result->findChild<QTextBrowser*>()->viewport()->size();
     QCOMPARE(scroll->verticalScrollBar()->maximum(), 0);
     QVERIFY(result->findChild<QTextBrowser*>()->viewport()->height() >= 160);
-    QVERIFY(result->findChild<QTextBrowser*>()->viewport()->width() <= 840);
+    QVERIFY(result->findChild<ReadingView*>()->property("fullWidth").toBool());
     result->findChild<QToolButton*>("readingFind")->click();
     result->findChild<ReadingView*>()->SetZoomPercent(200);
     QApplication::processEvents();

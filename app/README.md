@@ -32,20 +32,20 @@ U7 源码候选把桌面窗口最小尺寸定为 1248×828；54 场景的整页�
 
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
 
-财税体检在页面上按导入、核对、分析、报告显示进度；票据页面保留票据批量处理、进销项分析、传统电票生成、发放工资条四个录屏页签。当前仅进销项 XLS/XLSX 分析连通现有业务接口，其余三个页签明确说明缺件且没有可执行假按钮。两份发票文件在只读表格中显示实际名称、格式和校验状态；无实际报告文件时不会提示生成成功。见[U4 台账](../docs/ui-redesign/U4_LEDGER.md)。
+财税体检采用单一 Excel/PDF 导入入口，校验成功即展示八个真实财务指标，金额波浪、利润示意和比率环执行一次入场动效后停在实际数值。唯一“出具财税分析报告”入口直接进入完整正文与主题选择页，不自动导出报告。票据页面保留票据批量处理、进销项分析、传统电票生成、发放工资条四个录屏页签；当前仅进销项 XLS/XLSX 分析连通现有业务接口，其余三个页签明确说明缺件且没有可执行假按钮。见[财税改版记录](../docs/ui-redesign/FINANCIAL_REVIEW_20261010.md)和[U4 台账](../docs/ui-redesign/U4_LEDGER.md)。
 
 - `ValidationRequested`
 - `ReviewRequested`：财务报表分析，返回 APP 简报
 - `ExportRequested`：从缓存分析按所选类型／格式导出
 - `GenerationRequested`：既有发票整包生成
 
-控制器把任务排入工作线程，再通过 `SetValidationResult`、`SetAnalysisReady`、`SetExportReady`、`SetReportReady` 或 `SetModuleError` 回写 UI。每次请求携带递增的 `requestId`，工作区会丢弃用户换文件后到达的旧结果。
+控制器把任务排入工作线程，再通过 `SetFinancialPreview`、`SetValidationResult`、`SetAnalysisReady`、`SetExportReady`、`SetReportReady` 或 `SetModuleError` 回写 UI。财务预览先于校验完成信号送达；每次请求携带递增的 `requestId`，工作区丢弃用户换文件后到达的旧结果。
 
-每轮分析还必须选择行业、纳税人类型、企业规模和地区。四项参数作为不可变快照随验证与生成请求一起进入 Adapter；文件或参数变化都会使旧请求失效。参数区默认展开，填写完整后可折叠查看摘要；完成一份报告后，首次修改文件会清空全部旧参数，首次修改参数则只保留本次明确改动、清空其余未重新确认项。
+财税体检四组参数预设为软件与互联网、小规模纳税人、小微企业及县城／镇，并明确要求用户核对；这是预设，不是对企业的自动分类。修改参数只使既有分析结果失效，不重新解析、清空财务指标或重播动效；点击报告入口才冻结最终参数并运行原规则。新文件清空旧指标与分析，恢复同一组预设；源文件在预览后改变则要求重新导入。票据模块的既有参数失效流程不变。
 
 `BusinessAnalysisAdapter` 是文件分析模块的边界。`LegacyBusinessAnalysisAdapter` 通过 `BusinessWorkbookReader` 分派财务输入：XLS/XLSX 调用独立 Calamine worker，文本型 PDF 调用独立 PDFium worker；两者恢复为同一种 `FinancialWorkbook`。进销项模块通过 `InvoiceImportController` 读取一份进项和一份销项 XLS/XLSX，再由 `InvoiceReportRenderer` 生成独立报告。扫描件 PDF、缺失文件及不支持的扩展名会显式失败。
 
-财务模块首次点击“生成报告”运行原规则并自动生成财务 HTML，在原工作区展开预览；显式“全屏查看”进入 `AnalysisResultWidget` 简报页，`AnalysisSummary` 与导出共享缓存结果。完整页下方选择财务／税务、HTML／PPTX，只显示当前选项对应的主题。两类 HTML 各有活泼、暗黑、正式、复古、简洁、随机六种选择，偏好分别跨启动保存。分析后切换主题不使简报失效；导出时冻结当前选项并锁定控件。
+财务模块首次点击“出具财税分析报告”运行原规则，直接进入 `AnalysisResultWidget`；上方连续展示财务与税务的原有完整条目说明，下方固定图文／PPT 模式、六张真实模板缩略图及独立财务／税务导出按钮。HTML 保留活泼、暗黑、正式、复古、简洁、随机；PPT 保留五套原模板及“多彩绚丽”按页混排，不增加第六套模板。主题切换不使分析失效；导出冻结选项并锁定控件。同一结果可反复导出，返回保留阅读位置。名称默认遮蔽，显示与导出使用副本，原始分析快照不变。分享入口明确未接入，不上传企业资料。
 
 启用原版 PPT 复用并选择 PPTX 格式后，显示所选报告对应的“财务 PPTX 模板”或“税务 PPTX 模板”，各有商业、暗黑、红色、绿色、白色五套原模板及“彩色（混合）”，共六项。首次从程序配置读取默认值，之后分别记住界面选择，并随本次请求冻结；财务与税务可以选择不同模板。“彩色（混合）”按不同页面循环使用上述五套原配色，完整保留每页对应的原模板样式与图表；该模式复用五套模板，无需独立彩色模板文件。
 

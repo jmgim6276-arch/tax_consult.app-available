@@ -7,20 +7,37 @@ related_targets: ["app/readingview.h","app/readingview.cpp","app/analysisresultw
 
 # Financial analysis result and export
 
-Mode: Read. The financial brief is the reading surface; surrounding return, report selection and export controls retain their Operate role. The user approved the reading plan with “好的我确认”.
+Mode: Read for the complete financial/tax narrative, Operate for return, privacy, modes, thumbnails and exports. The user approved the 2026-10-10 reference redesign with “确认这套方案”. The earlier reading-plan approval “好的我确认” remains historical evidence.
+
+Authority: [financial-review-20261010.md](financial-review-20261010.md) is the scoped financial override of this earlier brief and the root anti-dashboard rules. Preserve other modules and the historical records below. Current work is linked to [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45): remove stale brief/auto-export descriptions and record the shipped reference flow, without changing report values, rules or original templates.
 
 ## Direction contract
 
-THESIS: Let the user read, locate and copy the existing financial and tax findings before generating a chosen detailed report; preserve every source-derived value and conclusion.
-OWN-WORLD: Preserve the application's white/gray/blue Qt Widgets system, native fields, typography and focus states.
-STORY: Upload and analyze; read financial and tax findings; select report type, format and its existing theme; generate and automatically open that file. Repeat exports from the same analysis.
-FIRST VIEWPORT: Title and company/period at top; financial/tax section links, find and font-size tools above one scrollable brief, with a centered body width near 840px in wide workspaces. A compact export area remains below with type/format, relevant theme and primary Generate and Open action. Return to files remains visible. Tools wrap to two rows when space is limited.
-FORM: Code-led extension, fixed by the user workflow and existing source summaries; seed not applicable to this specified extension. No new brand or report artwork.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+THESIS: Read continuous, complete original financial and tax findings above fixed report selection, preserving every source value and conclusion.
+OWN-WORLD: The user's pinned white native reference: red rounded return, deep-blue company/period text, white full-width reader, six genuine thumbnails, green financial/orange tax exports. Keep Microsoft YaHei UI and native reading/keyboard behavior; darkened text and action backgrounds meet the confirmed normal-text contrast floor (4.5:1).
+STORY: Import validation automatically fills source metrics on the homepage. Its single “出具财税分析报告” action analyzes and goes directly here, without automatic export or an old brief button. Read original narrative; select 图文模式 (HTML) or PPT 模式 (PPTX) and a real thumbnail; export financial or tax independently. Return preserves parsed data and reading position for unchanged analysis.
+FIRST VIEWPORT: Company/period/back/default-checked privacy header, full-width independently scrollable financial+tax narrative, fixed mode/six-thumbnail/export controls. This instance sets `ReadingView.fullWidth=true`; the shared default elsewhere remains about 840px. Current native main window supports 1248×828 minimum and 1360×860; no new mobile or smaller-size contract.
+FORM: Code-led reproduction of user references, not a new concept, seed, comp or global visual world. Existing HTML/PPT templates and full finding descriptions remain the evidence.
+FINISH: Native capture batches used 2/2. Round 1 disposition: fix, six issues. Round 2 VERDICT disposition: ship, only for those six resolved fixes; not production/product, pixel-parity or report-parity acceptance. No new captures/renders or web detector in this documentation pass.
 
-Evidence: CWTJ_ZB GetAdvJJMS/GetWeakJJMS/GetWeakYDJJMS and CWZT_RESULT; SWTJ_ZB GetZHFXZB and SWFX_RESULT. The supplied archive does not contain a complete standalone result-page UI class. Issue #13; no tax rule changes.
+Evidence: `app/analysisresultwidget.cpp`, `app/analysisworkspace.cpp`, `app/readingview.cpp`, `app/styles.qss` and `app/assets/report-previews/provenance.json`. CWTJ_ZB/CWZT_RESULT and SWTJ_ZB/SWFX_RESULT still supply original conclusions and details. Earlier Issue #13/#15 evidence remains below; no tax rule changes.
 
-## Reading implementation · 2026-09-18
+## Current implementation · 2026-10-10
+
+- Header privacy is checked by default and synchronized with the homepage. Only display/export copies are masked; parsed company data and the immutable analysis snapshot remain unchanged.
+- Continuous text includes financial advantages, risks/challenges, advice and comprehensive analysis, followed by tax score, conclusion and complete risk/advantage descriptions; no title-only replacement.
+- Six exclusive genuine preview tiles are fixed beneath the reader. Mode switching uses the existing HTML and PPT theme options. PPT “多彩绚丽” cycles commercial/dark/red/green/white templates by page, not a sixth new template; HTML random is one illustrative outcome only.
+- Green “生成财务状况分析报告” and orange “生成税务风险评估报告” invoke separate single-report exports, then open the file with the default program; repeated exports and “再次打开报告” remain. Busy state locks choices and actions. Share is explicitly disabled and unimplemented.
+- Native reading tools, literal find, copy, scoped shortcuts, zoom and same-document continuity remain; the financial instance is full-width. Parameter changes invalidate analysis/export only, retaining parsed preview and animation; replacement input restores presets and clears prior data.
+- Twelve anonymized non-AI report rasters retain source hashes/render provenance. They illustrate existing themes, not all report pages or compatibility acceptance.
+
+## Current evidence limits · 2026-10-10
+
+Final existing native captures: `.impeccable/review/financial-review/desktop-empty-1248.png`, `desktop-imported-1248.png`, `desktop-results-html-1248.png`, `desktop-results-ppt-1248.png`, `wide-imported-1360.png` and `wide-results-ppt-1360.png`. Two batches consumed 2/2; round-one fix (six issues), round-two VERDICT ship scoped to all six resolved fixes. The earlier 2026-09 reading-stage pending acceptance below is preserved as dated evidence, not a veto on the current scoped verdict or a retroactively passed stage.
+
+Read existing `build/financial-controller-flow.log` (real anonymous workbook through the actual queued controller: 3 PASS), `build/financial-reading-tests.log` (10 PASS) and `build/financial-source-test.log` (source preview, final parameters, full findings, changed-source protection and invoice regression PASS). Parent confirms four real financial/tax HTML/PPTX exports, including mixed PPT, and final candidate package verification with packaged EXE health/integration checks passed. Detailed verification documents are owned by the parent; this does not imply production acceptance. This documenter did not compile, rerun, capture or render. Native Qt is not subject to the web detector; HTML/CSS sidecar snippets are not native evidence. No complete-product, production, exact-pixel, all-input or cross-format equivalence claim.
+
+## Historical reading implementation · 2026-09-18
 
 关联 [Issue #15](https://github.com/jmgim6276-arch/caishui-suiyue/issues/15)，沿用 Issue #13 的简报与导出基础。用户已确认[内置阅读方案](../../docs/in-app-reading-plan-20260918.md)。首批只接入财务分析简报；智能算税和文库保持原状，待财务样板试读确定密度后依方案推进。
 
@@ -30,7 +47,7 @@ Evidence: CWTJ_ZB GetAdvJJMS/GetWeakJJMS/GetWeakYDJJMS and CWZT_RESULT; SWTJ_ZB 
 - 同一非空分析标识且原始 HTML 完全相同不重建文档，保持阅读位置与当前查找；标识或内容改变则回顶部、关闭查找并清除高亮。业务工作区仍拥有结果失效与导出授权。
 - 结果页外层布局只测量活动页，隐藏上传页的最小尺寸及 height-for-width 不再撑高简报。正文是主要滚动区，工具与导出独立布局；没有推广为其他模块滚动重构。财务／税务导出渲染器、类型、格式、主题与打开行为保持原链路。
 
-## Functional evidence and pending acceptance
+## Historical functional evidence and pending acceptance · 2026-09-18
 
 证据目录：`build/brief-reading-20260918/`。`reading-view-test/test.log`、`test-1.25.log`、`test-1.5.log` 各为 10 PASS，包含初始化／清理；测试采用主程序的 Fusion 风格和 HighDpiPixmaps，覆盖原文与数值保留、查找与复制、快捷键作用域、字号边界与恢复、同文档保位／新标识重置、章节跳转、空短文、1000 段合成长文，以及 1120×720／1360×860 和最小窗口超长合成企业名的几何。打开查找并缩放至 200% 时，测试确认外层不出现额外纵向滚动、导出按钮可见。1.25／1.5 为 `QT_SCALE_FACTOR` 测试配置，不能代替 Windows 显示设置或 DPI 的视觉验收。此前一次 1.25 快捷键测试因窗口显示事件尚未处理而失败；调整测试事件顺序后，同版本三种配置全部复跑通过，产品代码未因此改动。
 

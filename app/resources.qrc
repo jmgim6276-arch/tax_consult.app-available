@@ -31,4 +31,18 @@
         <file alias="hover-vehicle-rental.png">assets/original-tax-cards/hover-vehicle-rental.png</file>
         <file alias="hover-vehicle-trade.png">assets/original-tax-cards/hover-vehicle-trade.png</file>
     </qresource>
+    <qresource prefix="/report-previews">
+        <file alias="html-lively.png">assets/report-previews/html-lively.png</file>
+        <file alias="html-dark.png">assets/report-previews/html-dark.png</file>
+        <file alias="html-official.png">assets/report-previews/html-official.png</file>
+        <file alias="html-retro.png">assets/report-previews/html-retro.png</file>
+        <file alias="html-simple.png">assets/report-previews/html-simple.png</file>
+        <file alias="html-random.png">assets/report-previews/html-random.png</file>
+        <file alias="ppt-commercial.png">assets/report-previews/ppt-commercial.png</file>
+        <file alias="ppt-dark.png">assets/report-previews/ppt-dark.png</file>
+        <file alias="ppt-red.png">assets/report-previews/ppt-red.png</file>
+        <file alias="ppt-green.png">assets/report-previews/ppt-green.png</file>
+        <file alias="ppt-white.png">assets/report-previews/ppt-white.png</file>
+        <file alias="ppt-color.png">assets/report-previews/ppt-color.png</file>
+    </qresource>
 </RCC>

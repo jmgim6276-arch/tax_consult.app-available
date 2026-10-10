@@ -1,0 +1,3831 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-10T07:55:19.142248+00:00",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/45",
+  "intendedOutcome": "Twelve genuine, anonymous theme-preview rasters for the user-approved financial-review redesign, without inventing report layouts.",
+  "baseCommit": "2af84a331fce2e5677e1de0eb1712e490b9c6a45",
+  "packageReference": {
+    "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/manifest.json",
+    "sha256": "b5dc960717f4fc123421e1026f5fac2e19caeb2fc0f58d61498ebc45d28dfe89",
+    "sourceCommit": "6a0be4d78917e42f1c91d621eeb80e2c357f039e",
+    "runtimeConfig": {
+      "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/legacy-ppt.ini",
+      "sha256": "f25ecd1d00a1f84b2c77ce3808b6a8d28889170b407f2fc4765503a13623551e"
+    }
+  },
+  "evidenceReferences": [
+    "docs/original-financial-html-20260907.md",
+    "docs/complete-original-ppt-delivery-20260922.md",
+    "docs/report-parity.md"
+  ],
+  "privacy": {
+    "syntheticCompanyOnly": "匿名测试企业",
+    "taxpayerIdentifiersIncluded": false,
+    "userScreenshotsUsed": false,
+    "nativeUiScreenshotsTaken": false,
+    "originalInputsUnmodified": true
+  },
+  "reproductionHelpers": [
+    {
+      "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/produce.py",
+      "sha256": "e5846afe824f32be1f7c2308fa81000867e90fc2e193fc014b717bcc94dc484c"
+    },
+    {
+      "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/capture-html.mjs",
+      "sha256": "400f9e102c3d23f48884c5648b35463d851691acb502b0a78f97905890b09c33"
+    }
+  ],
+  "rasters": [
+    {
+      "theme": "lively",
+      "source": {
+        "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/财务分析报告_活泼.html",
+        "sha256": "0fc17c85f63681c7cdf81d81ecab94130506625ba15f6dd0ac633a4e44159291"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/html/lively.html",
+        "sha256": "2448371505e0e584f3c004a25edbf4cad7384279f83608ea66b1aa44194ab059"
+      },
+      "themeEnum": 0,
+      "anonymization": {
+        "method": "Replace the masked company label only; preserve all report CSS, scripts, charts, amounts and narrative.",
+        "syntheticCompany": "匿名测试企业",
+        "replacements": 1
+      },
+      "resourceFiles": [
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-gl.min.js",
+          "sha256": "1c757f1cf9ba6d23237ded823c73e42ebfb0dafa3aff636554a753abb1829a6f"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-liquidfill.min.js",
+          "sha256": "7925141a342a2e92fb6223d94a47d8d39534cb40d70f1b28410e9933a8ac840b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-wordcloud.min.js",
+          "sha256": "7b6f0d55971d9de5913120c7ce6342f3551efd00b4a1df8a50f08385bb25f155"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts.min.js",
+          "sha256": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/css/all.min.css",
+          "sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.ttf",
+          "sha256": "20c4a58bc9d1d69e935d06f1528923646a715be5e218665655cade8f5f1b8c00"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.woff2",
+          "sha256": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.ttf",
+          "sha256": "528d022dce6725f8a0811fd91d8e6513445c81ef33353a5c3234eab932551abf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.woff2",
+          "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.ttf",
+          "sha256": "67a65763c7f80903d81603bbeb9049fc2bf28508479b83ed011fe24c71fa950a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.woff2",
+          "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.ttf",
+          "sha256": "0515a423f828ce4e6accf92a2ea0b03d19d31cc86d9af0373291e1fd4db5f348"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.woff2",
+          "sha256": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-gl.txt",
+          "sha256": "55ea01207028f76d844678511f29fc800f8a1e67a8a0fe80470128677847ad32"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-liquidfill.txt",
+          "sha256": "7fdf029806a89db319a8f2a68b3cac9f36fc798b3207037152a38a2031fa4d05"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-NOTICE.txt",
+          "sha256": "fa99ac3af859d0e13166906dc53a73ad34a08898da7e8ae83407275496e9e30c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-wordcloud-package.json",
+          "sha256": "c66092bcfa8ab8f29f6ea8eaa5c287627bcae9585bf5edb5076149c546e5fb2b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts.txt",
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/fontawesome.txt",
+          "sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts-assets.txt",
+          "sha256": "10af4809dd2226ad857a57e625f00dfa3b2dde3a5bcccec990f2e8b811aa25e2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts.txt",
+          "sha256": "968c2c1fca46516f46af882530c605057c73ef336e8d7c324f8d52e5a05f3ea2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/tailwindcss.txt",
+          "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/wordcloud2.txt",
+          "sha256": "0dc2d5907eae01b9564ad667a29f246e6274b11f827dfd8059cf34f35d406ad4"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/provenance.json",
+          "sha256": "5853b138642c5eebdabb0b27259073a766c4345aea375e66e12c26b1f5023d16"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/tailwind.js",
+          "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/chalk.js",
+          "sha256": "565afb94544500ed86d35f9c81b6814e262cbd70df0317142dbbe60bca574590"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/essos.js",
+          "sha256": "1899a8d18d941f4f3de2004b81cbde7c160876411dd845717fb2e20124b2d3d7"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/infographic.js",
+          "sha256": "99f04b597bf5964202309df2cbef5cdc947a57d287d6a89e9846305df3018f84"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/macarons.js",
+          "sha256": "c88754d6996291c638d7dc0270fdbcd0baed662c14944ee3a2d29463c765c3e6"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/purple-passion.js",
+          "sha256": "476bdf8858e85a66bd16b0a8fde180e61057a5beba2d9ede223328c083fd51b2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/roma.js",
+          "sha256": "753ffb1a2d5c3fffaa7cf023a65538db55170926692d9a2476c049a7adcc907e"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/romantic.js",
+          "sha256": "842268332a524a4c0e3d8540a3afe51ce916c0f5a5a59ea27df4975a0f4b625d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/shine.js",
+          "sha256": "4be17be2aa804195080ce4b7105086337645a8311b4653585a6a1c9cd1ba3794"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/vintage.js",
+          "sha256": "adb2e0e237df8a6cc6061a12e7d742a5d46b9839b98b39ac02315fee6a5fc9e3"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/walden.js",
+          "sha256": "316bd36ce8a02cbef627f706a95df6f400e0451aad2d99527c418e30cbcce516"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/westeros.js",
+          "sha256": "281054673e7c8fe97c8ec910fb880c92ca1b57e82ee01bc7a80b3cd3484cbe31"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/wonderland.js",
+          "sha256": "9979c1a80d7412b3617d6c4e569da15704520224194dd1f68773d4206401101d"
+        }
+      ],
+      "renderer": {
+        "theme": "lively",
+        "name": "Microsoft Edge headless via Playwright 1.56.1",
+        "browserVersion": "152.0.4191.66",
+        "executable": {
+          "path": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+          "sha256": "02aaed8823a4e4bae8f672c620c9356bddebd68651d5bfd141ed9e6576d5f03c"
+        },
+        "capture": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/html-lively.png",
+          "sha256": "3e4f3355f17f371a6ea5978cf49aa1367e91a568a7249d23371172f11ffc4f8a"
+        },
+        "viewport": [
+          1280,
+          1477
+        ],
+        "deviceScaleFactor": 1,
+        "scroll": [
+          0,
+          0
+        ],
+        "motion": "CSS animations/transitions disabled; ECharts animation false; fonts and charts settled before capture.",
+        "errors": [],
+        "networkRequests": [],
+        "themeEnum": "0",
+        "syntheticCompany": "匿名测试企业",
+        "title": "2026-07-31财务报表分析",
+        "bodyBackground": "rgb(245, 247, 250)",
+        "headerBackground": "rgb(255, 255, 255)",
+        "fontFamily": "\"Segoe UI\", sans-serif",
+        "charts": [
+          {
+            "id": "historical_chart_1",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              495,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_2",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              1169,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_3",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2346.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_4",
+            "seriesTypes": [
+              "scatter",
+              "liquidFill"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2920.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_5",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              3821,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_6",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4890.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_7",
+            "seriesTypes": [
+              "line",
+              "line"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              5669,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_8",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              6387,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_9",
+            "seriesTypes": [
+              "gauge",
+              "gauge",
+              "gauge"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              7482,
+              1000,
+              300
+            ]
+          },
+          {
+            "id": "historical_chart_10",
+            "seriesTypes": [
+              "tree"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              115,
+              8132,
+              1050,
+              600
+            ]
+          },
+          {
+            "id": "historical_chart_11",
+            "seriesTypes": [
+              "wordCloud"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              90,
+              9814.5,
+              1100,
+              600
+            ]
+          }
+        ],
+        "identifierPatternMatches": 0,
+        "hasMaskedCompanyLabel": false
+      },
+      "thumbnail": {
+        "method": "Lanczos downsample of the report's top viewport, with no restyling, invented content or user screenshot pixels.",
+        "sourceViewport": [
+          1280,
+          1477
+        ],
+        "crop": [
+          0,
+          0,
+          1280,
+          1477
+        ],
+        "output": [
+          260,
+          300
+        ],
+        "fullReport": false
+      },
+      "file": "html-lively.png",
+      "sha256": "f4c6e4502e039458ff455acc048bd5a8aff4785e0abcffb37e08fbc9b40ca0ca",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial-report viewport only; not a full-report or tax-report visual acceptance.",
+        "Existing 2026-09-07 anonymized sample, with the masked company label replaced by a synthetic name; not regenerated from the current _23 report data.",
+        "Original report contrast and layout are preserved."
+      ]
+    },
+    {
+      "theme": "dark",
+      "source": {
+        "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/财务分析报告_暗黑.html",
+        "sha256": "d5ceb081ec42b6241d66c829329439aa586227ba3f88b5adbb45475edbc31326"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/html/dark.html",
+        "sha256": "7c62386c293ba39c9476fded09a869fa298d718f43952dc04a6f05956b32bfc9"
+      },
+      "themeEnum": 1,
+      "anonymization": {
+        "method": "Replace the masked company label only; preserve all report CSS, scripts, charts, amounts and narrative.",
+        "syntheticCompany": "匿名测试企业",
+        "replacements": 1
+      },
+      "resourceFiles": [
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-gl.min.js",
+          "sha256": "1c757f1cf9ba6d23237ded823c73e42ebfb0dafa3aff636554a753abb1829a6f"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-liquidfill.min.js",
+          "sha256": "7925141a342a2e92fb6223d94a47d8d39534cb40d70f1b28410e9933a8ac840b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-wordcloud.min.js",
+          "sha256": "7b6f0d55971d9de5913120c7ce6342f3551efd00b4a1df8a50f08385bb25f155"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts.min.js",
+          "sha256": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/css/all.min.css",
+          "sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.ttf",
+          "sha256": "20c4a58bc9d1d69e935d06f1528923646a715be5e218665655cade8f5f1b8c00"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.woff2",
+          "sha256": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.ttf",
+          "sha256": "528d022dce6725f8a0811fd91d8e6513445c81ef33353a5c3234eab932551abf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.woff2",
+          "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.ttf",
+          "sha256": "67a65763c7f80903d81603bbeb9049fc2bf28508479b83ed011fe24c71fa950a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.woff2",
+          "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.ttf",
+          "sha256": "0515a423f828ce4e6accf92a2ea0b03d19d31cc86d9af0373291e1fd4db5f348"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.woff2",
+          "sha256": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-gl.txt",
+          "sha256": "55ea01207028f76d844678511f29fc800f8a1e67a8a0fe80470128677847ad32"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-liquidfill.txt",
+          "sha256": "7fdf029806a89db319a8f2a68b3cac9f36fc798b3207037152a38a2031fa4d05"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-NOTICE.txt",
+          "sha256": "fa99ac3af859d0e13166906dc53a73ad34a08898da7e8ae83407275496e9e30c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-wordcloud-package.json",
+          "sha256": "c66092bcfa8ab8f29f6ea8eaa5c287627bcae9585bf5edb5076149c546e5fb2b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts.txt",
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/fontawesome.txt",
+          "sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts-assets.txt",
+          "sha256": "10af4809dd2226ad857a57e625f00dfa3b2dde3a5bcccec990f2e8b811aa25e2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts.txt",
+          "sha256": "968c2c1fca46516f46af882530c605057c73ef336e8d7c324f8d52e5a05f3ea2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/tailwindcss.txt",
+          "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/wordcloud2.txt",
+          "sha256": "0dc2d5907eae01b9564ad667a29f246e6274b11f827dfd8059cf34f35d406ad4"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/provenance.json",
+          "sha256": "5853b138642c5eebdabb0b27259073a766c4345aea375e66e12c26b1f5023d16"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/tailwind.js",
+          "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/chalk.js",
+          "sha256": "565afb94544500ed86d35f9c81b6814e262cbd70df0317142dbbe60bca574590"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/essos.js",
+          "sha256": "1899a8d18d941f4f3de2004b81cbde7c160876411dd845717fb2e20124b2d3d7"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/infographic.js",
+          "sha256": "99f04b597bf5964202309df2cbef5cdc947a57d287d6a89e9846305df3018f84"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/macarons.js",
+          "sha256": "c88754d6996291c638d7dc0270fdbcd0baed662c14944ee3a2d29463c765c3e6"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/purple-passion.js",
+          "sha256": "476bdf8858e85a66bd16b0a8fde180e61057a5beba2d9ede223328c083fd51b2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/roma.js",
+          "sha256": "753ffb1a2d5c3fffaa7cf023a65538db55170926692d9a2476c049a7adcc907e"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/romantic.js",
+          "sha256": "842268332a524a4c0e3d8540a3afe51ce916c0f5a5a59ea27df4975a0f4b625d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/shine.js",
+          "sha256": "4be17be2aa804195080ce4b7105086337645a8311b4653585a6a1c9cd1ba3794"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/vintage.js",
+          "sha256": "adb2e0e237df8a6cc6061a12e7d742a5d46b9839b98b39ac02315fee6a5fc9e3"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/walden.js",
+          "sha256": "316bd36ce8a02cbef627f706a95df6f400e0451aad2d99527c418e30cbcce516"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/westeros.js",
+          "sha256": "281054673e7c8fe97c8ec910fb880c92ca1b57e82ee01bc7a80b3cd3484cbe31"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/wonderland.js",
+          "sha256": "9979c1a80d7412b3617d6c4e569da15704520224194dd1f68773d4206401101d"
+        }
+      ],
+      "renderer": {
+        "theme": "dark",
+        "name": "Microsoft Edge headless via Playwright 1.56.1",
+        "browserVersion": "152.0.4191.66",
+        "executable": {
+          "path": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+          "sha256": "02aaed8823a4e4bae8f672c620c9356bddebd68651d5bfd141ed9e6576d5f03c"
+        },
+        "capture": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/html-dark.png",
+          "sha256": "45c6e7a970b2afe5c973addf35b13be29f61f1e6d39011e33c37b166a293b405"
+        },
+        "viewport": [
+          1280,
+          1477
+        ],
+        "deviceScaleFactor": 1,
+        "scroll": [
+          0,
+          0
+        ],
+        "motion": "CSS animations/transitions disabled; ECharts animation false; fonts and charts settled before capture.",
+        "errors": [],
+        "networkRequests": [],
+        "themeEnum": "1",
+        "syntheticCompany": "匿名测试企业",
+        "title": "2026-07-31财务报表分析",
+        "bodyBackground": "rgb(18, 18, 18)",
+        "headerBackground": "rgb(35, 50, 78)",
+        "fontFamily": "\"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif",
+        "charts": [
+          {
+            "id": "historical_chart_1",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              414,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_2",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              1046,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_3",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2218.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_4",
+            "seriesTypes": [
+              "radar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2750.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_5",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              3569,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_6",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4573.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_7",
+            "seriesTypes": [
+              "line",
+              "line"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              5312,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_8",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              6012,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_9",
+            "seriesTypes": [
+              "gauge",
+              "gauge",
+              "gauge"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              6997,
+              1000,
+              300
+            ]
+          },
+          {
+            "id": "historical_chart_10",
+            "seriesTypes": [
+              "tree"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              115,
+              7623,
+              1050,
+              600
+            ]
+          },
+          {
+            "id": "historical_chart_11",
+            "seriesTypes": [
+              "wordCloud"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              90,
+              9214.5,
+              1100,
+              600
+            ]
+          }
+        ],
+        "identifierPatternMatches": 0,
+        "hasMaskedCompanyLabel": false
+      },
+      "thumbnail": {
+        "method": "Lanczos downsample of the report's top viewport, with no restyling, invented content or user screenshot pixels.",
+        "sourceViewport": [
+          1280,
+          1477
+        ],
+        "crop": [
+          0,
+          0,
+          1280,
+          1477
+        ],
+        "output": [
+          260,
+          300
+        ],
+        "fullReport": false
+      },
+      "file": "html-dark.png",
+      "sha256": "aba4eb5dc9ab13761d39739847ec3fda1b5a0cacdfb0e03e4fcb1ec65e9cde8a",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial-report viewport only; not a full-report or tax-report visual acceptance.",
+        "Existing 2026-09-07 anonymized sample, with the masked company label replaced by a synthetic name; not regenerated from the current _23 report data.",
+        "Original report contrast and layout are preserved."
+      ]
+    },
+    {
+      "theme": "official",
+      "source": {
+        "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/财务分析报告_正式.html",
+        "sha256": "b483ee25f0561f45242640cbdcdb1a55dd09cb1ebb1b23451fe420745318f7c0"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/html/official.html",
+        "sha256": "b385d856b080bd28db9478ba81fa534283583d19f3e3403f8afbf2e275909533"
+      },
+      "themeEnum": 2,
+      "anonymization": {
+        "method": "Replace the masked company label only; preserve all report CSS, scripts, charts, amounts and narrative.",
+        "syntheticCompany": "匿名测试企业",
+        "replacements": 1
+      },
+      "resourceFiles": [
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-gl.min.js",
+          "sha256": "1c757f1cf9ba6d23237ded823c73e42ebfb0dafa3aff636554a753abb1829a6f"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-liquidfill.min.js",
+          "sha256": "7925141a342a2e92fb6223d94a47d8d39534cb40d70f1b28410e9933a8ac840b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-wordcloud.min.js",
+          "sha256": "7b6f0d55971d9de5913120c7ce6342f3551efd00b4a1df8a50f08385bb25f155"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts.min.js",
+          "sha256": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/css/all.min.css",
+          "sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.ttf",
+          "sha256": "20c4a58bc9d1d69e935d06f1528923646a715be5e218665655cade8f5f1b8c00"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.woff2",
+          "sha256": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.ttf",
+          "sha256": "528d022dce6725f8a0811fd91d8e6513445c81ef33353a5c3234eab932551abf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.woff2",
+          "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.ttf",
+          "sha256": "67a65763c7f80903d81603bbeb9049fc2bf28508479b83ed011fe24c71fa950a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.woff2",
+          "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.ttf",
+          "sha256": "0515a423f828ce4e6accf92a2ea0b03d19d31cc86d9af0373291e1fd4db5f348"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.woff2",
+          "sha256": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-gl.txt",
+          "sha256": "55ea01207028f76d844678511f29fc800f8a1e67a8a0fe80470128677847ad32"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-liquidfill.txt",
+          "sha256": "7fdf029806a89db319a8f2a68b3cac9f36fc798b3207037152a38a2031fa4d05"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-NOTICE.txt",
+          "sha256": "fa99ac3af859d0e13166906dc53a73ad34a08898da7e8ae83407275496e9e30c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-wordcloud-package.json",
+          "sha256": "c66092bcfa8ab8f29f6ea8eaa5c287627bcae9585bf5edb5076149c546e5fb2b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts.txt",
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/fontawesome.txt",
+          "sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts-assets.txt",
+          "sha256": "10af4809dd2226ad857a57e625f00dfa3b2dde3a5bcccec990f2e8b811aa25e2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts.txt",
+          "sha256": "968c2c1fca46516f46af882530c605057c73ef336e8d7c324f8d52e5a05f3ea2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/tailwindcss.txt",
+          "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/wordcloud2.txt",
+          "sha256": "0dc2d5907eae01b9564ad667a29f246e6274b11f827dfd8059cf34f35d406ad4"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/provenance.json",
+          "sha256": "5853b138642c5eebdabb0b27259073a766c4345aea375e66e12c26b1f5023d16"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/tailwind.js",
+          "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/chalk.js",
+          "sha256": "565afb94544500ed86d35f9c81b6814e262cbd70df0317142dbbe60bca574590"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/essos.js",
+          "sha256": "1899a8d18d941f4f3de2004b81cbde7c160876411dd845717fb2e20124b2d3d7"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/infographic.js",
+          "sha256": "99f04b597bf5964202309df2cbef5cdc947a57d287d6a89e9846305df3018f84"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/macarons.js",
+          "sha256": "c88754d6996291c638d7dc0270fdbcd0baed662c14944ee3a2d29463c765c3e6"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/purple-passion.js",
+          "sha256": "476bdf8858e85a66bd16b0a8fde180e61057a5beba2d9ede223328c083fd51b2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/roma.js",
+          "sha256": "753ffb1a2d5c3fffaa7cf023a65538db55170926692d9a2476c049a7adcc907e"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/romantic.js",
+          "sha256": "842268332a524a4c0e3d8540a3afe51ce916c0f5a5a59ea27df4975a0f4b625d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/shine.js",
+          "sha256": "4be17be2aa804195080ce4b7105086337645a8311b4653585a6a1c9cd1ba3794"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/vintage.js",
+          "sha256": "adb2e0e237df8a6cc6061a12e7d742a5d46b9839b98b39ac02315fee6a5fc9e3"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/walden.js",
+          "sha256": "316bd36ce8a02cbef627f706a95df6f400e0451aad2d99527c418e30cbcce516"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/westeros.js",
+          "sha256": "281054673e7c8fe97c8ec910fb880c92ca1b57e82ee01bc7a80b3cd3484cbe31"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/wonderland.js",
+          "sha256": "9979c1a80d7412b3617d6c4e569da15704520224194dd1f68773d4206401101d"
+        }
+      ],
+      "renderer": {
+        "theme": "official",
+        "name": "Microsoft Edge headless via Playwright 1.56.1",
+        "browserVersion": "152.0.4191.66",
+        "executable": {
+          "path": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+          "sha256": "02aaed8823a4e4bae8f672c620c9356bddebd68651d5bfd141ed9e6576d5f03c"
+        },
+        "capture": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/html-official.png",
+          "sha256": "19f4aa29c73820f276a835e01fa8403ec782195c2174187b033e6235c6debd79"
+        },
+        "viewport": [
+          1280,
+          1477
+        ],
+        "deviceScaleFactor": 1,
+        "scroll": [
+          0,
+          0
+        ],
+        "motion": "CSS animations/transitions disabled; ECharts animation false; fonts and charts settled before capture.",
+        "errors": [],
+        "networkRequests": [],
+        "themeEnum": "2",
+        "syntheticCompany": "匿名测试企业",
+        "title": "2026-07-31财务报表分析",
+        "bodyBackground": "rgb(245, 247, 250)",
+        "headerBackground": "rgb(0, 123, 255)",
+        "fontFamily": "\"Segoe UI\", sans-serif",
+        "charts": [
+          {
+            "id": "historical_chart_1",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              348,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_2",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              980,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_3",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              1886,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_4",
+            "seriesTypes": [
+              "scatter",
+              "liquidFill"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2418,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_5",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              3236.5,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_6",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4046.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_7",
+            "seriesTypes": [
+              "line",
+              "line"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4757,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_8",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              5457,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_9",
+            "seriesTypes": [
+              "gauge",
+              "gauge",
+              "gauge"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              6422,
+              1000,
+              300
+            ]
+          },
+          {
+            "id": "historical_chart_10",
+            "seriesTypes": [
+              "tree"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              115,
+              7044,
+              1050,
+              600
+            ]
+          },
+          {
+            "id": "historical_chart_11",
+            "seriesTypes": [
+              "wordCloud"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              90,
+              8559.5,
+              1100,
+              600
+            ]
+          }
+        ],
+        "identifierPatternMatches": 0,
+        "hasMaskedCompanyLabel": false
+      },
+      "thumbnail": {
+        "method": "Lanczos downsample of the report's top viewport, with no restyling, invented content or user screenshot pixels.",
+        "sourceViewport": [
+          1280,
+          1477
+        ],
+        "crop": [
+          0,
+          0,
+          1280,
+          1477
+        ],
+        "output": [
+          260,
+          300
+        ],
+        "fullReport": false
+      },
+      "file": "html-official.png",
+      "sha256": "401962fa5c28a2185d7756260f6198244fc903b72c22f0d1d6bb293884c14962",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial-report viewport only; not a full-report or tax-report visual acceptance.",
+        "Existing 2026-09-07 anonymized sample, with the masked company label replaced by a synthetic name; not regenerated from the current _23 report data.",
+        "Original report contrast and layout are preserved."
+      ]
+    },
+    {
+      "theme": "retro",
+      "source": {
+        "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/财务分析报告_复古.html",
+        "sha256": "c64eb081e5b023cc5f396e2b52bf568ce1733d0510498b716a340fc3f60585ac"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/html/retro.html",
+        "sha256": "da11e735a8e39514c039982f981959daacbf4fceb0e73c4a099074cc0c1c6bb7"
+      },
+      "themeEnum": 3,
+      "anonymization": {
+        "method": "Replace the masked company label only; preserve all report CSS, scripts, charts, amounts and narrative.",
+        "syntheticCompany": "匿名测试企业",
+        "replacements": 1
+      },
+      "resourceFiles": [
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-gl.min.js",
+          "sha256": "1c757f1cf9ba6d23237ded823c73e42ebfb0dafa3aff636554a753abb1829a6f"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-liquidfill.min.js",
+          "sha256": "7925141a342a2e92fb6223d94a47d8d39534cb40d70f1b28410e9933a8ac840b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-wordcloud.min.js",
+          "sha256": "7b6f0d55971d9de5913120c7ce6342f3551efd00b4a1df8a50f08385bb25f155"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts.min.js",
+          "sha256": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/css/all.min.css",
+          "sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.ttf",
+          "sha256": "20c4a58bc9d1d69e935d06f1528923646a715be5e218665655cade8f5f1b8c00"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.woff2",
+          "sha256": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.ttf",
+          "sha256": "528d022dce6725f8a0811fd91d8e6513445c81ef33353a5c3234eab932551abf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.woff2",
+          "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.ttf",
+          "sha256": "67a65763c7f80903d81603bbeb9049fc2bf28508479b83ed011fe24c71fa950a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.woff2",
+          "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.ttf",
+          "sha256": "0515a423f828ce4e6accf92a2ea0b03d19d31cc86d9af0373291e1fd4db5f348"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.woff2",
+          "sha256": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-gl.txt",
+          "sha256": "55ea01207028f76d844678511f29fc800f8a1e67a8a0fe80470128677847ad32"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-liquidfill.txt",
+          "sha256": "7fdf029806a89db319a8f2a68b3cac9f36fc798b3207037152a38a2031fa4d05"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-NOTICE.txt",
+          "sha256": "fa99ac3af859d0e13166906dc53a73ad34a08898da7e8ae83407275496e9e30c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-wordcloud-package.json",
+          "sha256": "c66092bcfa8ab8f29f6ea8eaa5c287627bcae9585bf5edb5076149c546e5fb2b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts.txt",
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/fontawesome.txt",
+          "sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts-assets.txt",
+          "sha256": "10af4809dd2226ad857a57e625f00dfa3b2dde3a5bcccec990f2e8b811aa25e2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts.txt",
+          "sha256": "968c2c1fca46516f46af882530c605057c73ef336e8d7c324f8d52e5a05f3ea2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/tailwindcss.txt",
+          "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/wordcloud2.txt",
+          "sha256": "0dc2d5907eae01b9564ad667a29f246e6274b11f827dfd8059cf34f35d406ad4"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/provenance.json",
+          "sha256": "5853b138642c5eebdabb0b27259073a766c4345aea375e66e12c26b1f5023d16"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/tailwind.js",
+          "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/chalk.js",
+          "sha256": "565afb94544500ed86d35f9c81b6814e262cbd70df0317142dbbe60bca574590"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/essos.js",
+          "sha256": "1899a8d18d941f4f3de2004b81cbde7c160876411dd845717fb2e20124b2d3d7"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/infographic.js",
+          "sha256": "99f04b597bf5964202309df2cbef5cdc947a57d287d6a89e9846305df3018f84"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/macarons.js",
+          "sha256": "c88754d6996291c638d7dc0270fdbcd0baed662c14944ee3a2d29463c765c3e6"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/purple-passion.js",
+          "sha256": "476bdf8858e85a66bd16b0a8fde180e61057a5beba2d9ede223328c083fd51b2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/roma.js",
+          "sha256": "753ffb1a2d5c3fffaa7cf023a65538db55170926692d9a2476c049a7adcc907e"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/romantic.js",
+          "sha256": "842268332a524a4c0e3d8540a3afe51ce916c0f5a5a59ea27df4975a0f4b625d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/shine.js",
+          "sha256": "4be17be2aa804195080ce4b7105086337645a8311b4653585a6a1c9cd1ba3794"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/vintage.js",
+          "sha256": "adb2e0e237df8a6cc6061a12e7d742a5d46b9839b98b39ac02315fee6a5fc9e3"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/walden.js",
+          "sha256": "316bd36ce8a02cbef627f706a95df6f400e0451aad2d99527c418e30cbcce516"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/westeros.js",
+          "sha256": "281054673e7c8fe97c8ec910fb880c92ca1b57e82ee01bc7a80b3cd3484cbe31"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/wonderland.js",
+          "sha256": "9979c1a80d7412b3617d6c4e569da15704520224194dd1f68773d4206401101d"
+        }
+      ],
+      "renderer": {
+        "theme": "retro",
+        "name": "Microsoft Edge headless via Playwright 1.56.1",
+        "browserVersion": "152.0.4191.66",
+        "executable": {
+          "path": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+          "sha256": "02aaed8823a4e4bae8f672c620c9356bddebd68651d5bfd141ed9e6576d5f03c"
+        },
+        "capture": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/html-retro.png",
+          "sha256": "b1452ec242ac5a78172309017f235c9c55a84416625653b1e04cebf94c58e7b4"
+        },
+        "viewport": [
+          1280,
+          1477
+        ],
+        "deviceScaleFactor": 1,
+        "scroll": [
+          0,
+          0
+        ],
+        "motion": "CSS animations/transitions disabled; ECharts animation false; fonts and charts settled before capture.",
+        "errors": [],
+        "networkRequests": [],
+        "themeEnum": "3",
+        "syntheticCompany": "匿名测试企业",
+        "title": "2026-07-31财务报表分析",
+        "bodyBackground": "rgb(233, 228, 212)",
+        "headerBackground": "rgb(218, 203, 179)",
+        "fontFamily": "\"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif",
+        "charts": [
+          {
+            "id": "historical_chart_1",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              420,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_2",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              1052,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_3",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2175.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_4",
+            "seriesTypes": [
+              "radar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2707.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_5",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              3566,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_6",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4593.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_7",
+            "seriesTypes": [
+              "line",
+              "line"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              5346,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_8",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              6046,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_9",
+            "seriesTypes": [
+              "gauge",
+              "gauge",
+              "gauge"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              7063,
+              1000,
+              300
+            ]
+          },
+          {
+            "id": "historical_chart_10",
+            "seriesTypes": [
+              "treemap"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              7693,
+              1000,
+              610
+            ]
+          },
+          {
+            "id": "historical_chart_11",
+            "seriesTypes": [
+              "wordCloud"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              90,
+              9341.5,
+              1100,
+              600
+            ]
+          }
+        ],
+        "identifierPatternMatches": 0,
+        "hasMaskedCompanyLabel": false
+      },
+      "thumbnail": {
+        "method": "Lanczos downsample of the report's top viewport, with no restyling, invented content or user screenshot pixels.",
+        "sourceViewport": [
+          1280,
+          1477
+        ],
+        "crop": [
+          0,
+          0,
+          1280,
+          1477
+        ],
+        "output": [
+          260,
+          300
+        ],
+        "fullReport": false
+      },
+      "file": "html-retro.png",
+      "sha256": "dedbb06e236716fc98907292a82fa0fa7d290887be3bc0887ce6603337b751b7",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial-report viewport only; not a full-report or tax-report visual acceptance.",
+        "Existing 2026-09-07 anonymized sample, with the masked company label replaced by a synthetic name; not regenerated from the current _23 report data.",
+        "Original report contrast and layout are preserved."
+      ]
+    },
+    {
+      "theme": "simple",
+      "source": {
+        "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/财务分析报告_简洁.html",
+        "sha256": "4cf7072807b223121b873a92d0706bf85c70bd17d76f42292f6e8fff08c65080"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/html/simple.html",
+        "sha256": "b431a03a5be3fd800beb19e3c37c8c6470ff4856b2349fdd39604ef1fad74bc2"
+      },
+      "themeEnum": 4,
+      "anonymization": {
+        "method": "Replace the masked company label only; preserve all report CSS, scripts, charts, amounts and narrative.",
+        "syntheticCompany": "匿名测试企业",
+        "replacements": 1
+      },
+      "resourceFiles": [
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-gl.min.js",
+          "sha256": "1c757f1cf9ba6d23237ded823c73e42ebfb0dafa3aff636554a753abb1829a6f"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-liquidfill.min.js",
+          "sha256": "7925141a342a2e92fb6223d94a47d8d39534cb40d70f1b28410e9933a8ac840b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-wordcloud.min.js",
+          "sha256": "7b6f0d55971d9de5913120c7ce6342f3551efd00b4a1df8a50f08385bb25f155"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts.min.js",
+          "sha256": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/css/all.min.css",
+          "sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.ttf",
+          "sha256": "20c4a58bc9d1d69e935d06f1528923646a715be5e218665655cade8f5f1b8c00"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.woff2",
+          "sha256": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.ttf",
+          "sha256": "528d022dce6725f8a0811fd91d8e6513445c81ef33353a5c3234eab932551abf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.woff2",
+          "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.ttf",
+          "sha256": "67a65763c7f80903d81603bbeb9049fc2bf28508479b83ed011fe24c71fa950a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.woff2",
+          "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.ttf",
+          "sha256": "0515a423f828ce4e6accf92a2ea0b03d19d31cc86d9af0373291e1fd4db5f348"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.woff2",
+          "sha256": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-gl.txt",
+          "sha256": "55ea01207028f76d844678511f29fc800f8a1e67a8a0fe80470128677847ad32"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-liquidfill.txt",
+          "sha256": "7fdf029806a89db319a8f2a68b3cac9f36fc798b3207037152a38a2031fa4d05"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-NOTICE.txt",
+          "sha256": "fa99ac3af859d0e13166906dc53a73ad34a08898da7e8ae83407275496e9e30c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-wordcloud-package.json",
+          "sha256": "c66092bcfa8ab8f29f6ea8eaa5c287627bcae9585bf5edb5076149c546e5fb2b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts.txt",
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/fontawesome.txt",
+          "sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts-assets.txt",
+          "sha256": "10af4809dd2226ad857a57e625f00dfa3b2dde3a5bcccec990f2e8b811aa25e2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts.txt",
+          "sha256": "968c2c1fca46516f46af882530c605057c73ef336e8d7c324f8d52e5a05f3ea2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/tailwindcss.txt",
+          "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/wordcloud2.txt",
+          "sha256": "0dc2d5907eae01b9564ad667a29f246e6274b11f827dfd8059cf34f35d406ad4"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/provenance.json",
+          "sha256": "5853b138642c5eebdabb0b27259073a766c4345aea375e66e12c26b1f5023d16"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/tailwind.js",
+          "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/chalk.js",
+          "sha256": "565afb94544500ed86d35f9c81b6814e262cbd70df0317142dbbe60bca574590"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/essos.js",
+          "sha256": "1899a8d18d941f4f3de2004b81cbde7c160876411dd845717fb2e20124b2d3d7"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/infographic.js",
+          "sha256": "99f04b597bf5964202309df2cbef5cdc947a57d287d6a89e9846305df3018f84"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/macarons.js",
+          "sha256": "c88754d6996291c638d7dc0270fdbcd0baed662c14944ee3a2d29463c765c3e6"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/purple-passion.js",
+          "sha256": "476bdf8858e85a66bd16b0a8fde180e61057a5beba2d9ede223328c083fd51b2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/roma.js",
+          "sha256": "753ffb1a2d5c3fffaa7cf023a65538db55170926692d9a2476c049a7adcc907e"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/romantic.js",
+          "sha256": "842268332a524a4c0e3d8540a3afe51ce916c0f5a5a59ea27df4975a0f4b625d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/shine.js",
+          "sha256": "4be17be2aa804195080ce4b7105086337645a8311b4653585a6a1c9cd1ba3794"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/vintage.js",
+          "sha256": "adb2e0e237df8a6cc6061a12e7d742a5d46b9839b98b39ac02315fee6a5fc9e3"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/walden.js",
+          "sha256": "316bd36ce8a02cbef627f706a95df6f400e0451aad2d99527c418e30cbcce516"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/westeros.js",
+          "sha256": "281054673e7c8fe97c8ec910fb880c92ca1b57e82ee01bc7a80b3cd3484cbe31"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/wonderland.js",
+          "sha256": "9979c1a80d7412b3617d6c4e569da15704520224194dd1f68773d4206401101d"
+        }
+      ],
+      "renderer": {
+        "theme": "simple",
+        "name": "Microsoft Edge headless via Playwright 1.56.1",
+        "browserVersion": "152.0.4191.66",
+        "executable": {
+          "path": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+          "sha256": "02aaed8823a4e4bae8f672c620c9356bddebd68651d5bfd141ed9e6576d5f03c"
+        },
+        "capture": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/html-simple.png",
+          "sha256": "1d9f90cea164c14d4ac18d8288cbfa295dccb39e4d109ee6934e97f46376112c"
+        },
+        "viewport": [
+          1280,
+          1477
+        ],
+        "deviceScaleFactor": 1,
+        "scroll": [
+          0,
+          0
+        ],
+        "motion": "CSS animations/transitions disabled; ECharts animation false; fonts and charts settled before capture.",
+        "errors": [],
+        "networkRequests": [],
+        "themeEnum": "4",
+        "syntheticCompany": "匿名测试企业",
+        "title": "2026-07-31财务报表分析",
+        "bodyBackground": "rgb(245, 245, 245)",
+        "headerBackground": "rgba(0, 0, 0, 0)",
+        "fontFamily": "微软雅黑, sans-serif",
+        "charts": [
+          {
+            "id": "historical_chart_1",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              308,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_2",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              916,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_3",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              1927.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_4",
+            "seriesTypes": [
+              "scatter",
+              "liquidFill"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2459.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_5",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              3234,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_6",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4125.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_7",
+            "seriesTypes": [
+              "line",
+              "line"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4782,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_8",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              5482,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_9",
+            "seriesTypes": [
+              "gauge",
+              "gauge",
+              "gauge"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              6394,
+              1000,
+              300
+            ]
+          },
+          {
+            "id": "historical_chart_10",
+            "seriesTypes": [
+              "tree"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              115,
+              6970,
+              1050,
+              600
+            ]
+          },
+          {
+            "id": "historical_chart_11",
+            "seriesTypes": [
+              "wordCloud"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              90,
+              8365.5,
+              1100,
+              600
+            ]
+          }
+        ],
+        "identifierPatternMatches": 0,
+        "hasMaskedCompanyLabel": false
+      },
+      "thumbnail": {
+        "method": "Lanczos downsample of the report's top viewport, with no restyling, invented content or user screenshot pixels.",
+        "sourceViewport": [
+          1280,
+          1477
+        ],
+        "crop": [
+          0,
+          0,
+          1280,
+          1477
+        ],
+        "output": [
+          260,
+          300
+        ],
+        "fullReport": false
+      },
+      "file": "html-simple.png",
+      "sha256": "1eeaf814bf87fe5e9ed9e7865ed404ce82d5dc038e62d26850b1969376af58fa",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial-report viewport only; not a full-report or tax-report visual acceptance.",
+        "Existing 2026-09-07 anonymized sample, with the masked company label replaced by a synthetic name; not regenerated from the current _23 report data.",
+        "Original report contrast and layout are preserved."
+      ]
+    },
+    {
+      "theme": "random",
+      "source": {
+        "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/财务分析报告_随机.html",
+        "sha256": "5ad94abd0ae1a17c815ae4f964bf60994c7a80dd98a67e40403516951426a204"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/html/random.html",
+        "sha256": "4b129b97bf19e655ba518565a784731d2cebef6ceff7f485cf9692709263a5e4"
+      },
+      "themeEnum": 5,
+      "anonymization": {
+        "method": "Replace the masked company label only; preserve all report CSS, scripts, charts, amounts and narrative.",
+        "syntheticCompany": "匿名测试企业",
+        "replacements": 1
+      },
+      "resourceFiles": [
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-gl.min.js",
+          "sha256": "1c757f1cf9ba6d23237ded823c73e42ebfb0dafa3aff636554a753abb1829a6f"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-liquidfill.min.js",
+          "sha256": "7925141a342a2e92fb6223d94a47d8d39534cb40d70f1b28410e9933a8ac840b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts-wordcloud.min.js",
+          "sha256": "7b6f0d55971d9de5913120c7ce6342f3551efd00b4a1df8a50f08385bb25f155"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/echarts.min.js",
+          "sha256": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/css/all.min.css",
+          "sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.ttf",
+          "sha256": "20c4a58bc9d1d69e935d06f1528923646a715be5e218665655cade8f5f1b8c00"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-brands-400.woff2",
+          "sha256": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.ttf",
+          "sha256": "528d022dce6725f8a0811fd91d8e6513445c81ef33353a5c3234eab932551abf"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-regular-400.woff2",
+          "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.ttf",
+          "sha256": "67a65763c7f80903d81603bbeb9049fc2bf28508479b83ed011fe24c71fa950a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-solid-900.woff2",
+          "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.ttf",
+          "sha256": "0515a423f828ce4e6accf92a2ea0b03d19d31cc86d9af0373291e1fd4db5f348"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/fontawesome/webfonts/fa-v4compatibility.woff2",
+          "sha256": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-gl.txt",
+          "sha256": "55ea01207028f76d844678511f29fc800f8a1e67a8a0fe80470128677847ad32"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-liquidfill.txt",
+          "sha256": "7fdf029806a89db319a8f2a68b3cac9f36fc798b3207037152a38a2031fa4d05"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-NOTICE.txt",
+          "sha256": "fa99ac3af859d0e13166906dc53a73ad34a08898da7e8ae83407275496e9e30c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts-wordcloud-package.json",
+          "sha256": "c66092bcfa8ab8f29f6ea8eaa5c287627bcae9585bf5edb5076149c546e5fb2b"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/echarts.txt",
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/fontawesome.txt",
+          "sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts-assets.txt",
+          "sha256": "10af4809dd2226ad857a57e625f00dfa3b2dde3a5bcccec990f2e8b811aa25e2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/pyecharts.txt",
+          "sha256": "968c2c1fca46516f46af882530c605057c73ef336e8d7c324f8d52e5a05f3ea2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/tailwindcss.txt",
+          "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/licenses/wordcloud2.txt",
+          "sha256": "0dc2d5907eae01b9564ad667a29f246e6274b11f827dfd8059cf34f35d406ad4"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/provenance.json",
+          "sha256": "5853b138642c5eebdabb0b27259073a766c4345aea375e66e12c26b1f5023d16"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/tailwind.js",
+          "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/chalk.js",
+          "sha256": "565afb94544500ed86d35f9c81b6814e262cbd70df0317142dbbe60bca574590"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/essos.js",
+          "sha256": "1899a8d18d941f4f3de2004b81cbde7c160876411dd845717fb2e20124b2d3d7"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/infographic.js",
+          "sha256": "99f04b597bf5964202309df2cbef5cdc947a57d287d6a89e9846305df3018f84"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/macarons.js",
+          "sha256": "c88754d6996291c638d7dc0270fdbcd0baed662c14944ee3a2d29463c765c3e6"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/purple-passion.js",
+          "sha256": "476bdf8858e85a66bd16b0a8fde180e61057a5beba2d9ede223328c083fd51b2"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/roma.js",
+          "sha256": "753ffb1a2d5c3fffaa7cf023a65538db55170926692d9a2476c049a7adcc907e"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/romantic.js",
+          "sha256": "842268332a524a4c0e3d8540a3afe51ce916c0f5a5a59ea27df4975a0f4b625d"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/shine.js",
+          "sha256": "4be17be2aa804195080ce4b7105086337645a8311b4653585a6a1c9cd1ba3794"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/vintage.js",
+          "sha256": "adb2e0e237df8a6cc6061a12e7d742a5d46b9839b98b39ac02315fee6a5fc9e3"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/walden.js",
+          "sha256": "316bd36ce8a02cbef627f706a95df6f400e0451aad2d99527c418e30cbcce516"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/westeros.js",
+          "sha256": "281054673e7c8fe97c8ec910fb880c92ca1b57e82ee01bc7a80b3cd3484cbe31"
+        },
+        {
+          "path": "C:/Users/10255/Documents/财税分析报告/原版主题对照_20260907/assets/historical/themes/wonderland.js",
+          "sha256": "9979c1a80d7412b3617d6c4e569da15704520224194dd1f68773d4206401101d"
+        }
+      ],
+      "renderer": {
+        "theme": "random",
+        "name": "Microsoft Edge headless via Playwright 1.56.1",
+        "browserVersion": "152.0.4191.66",
+        "executable": {
+          "path": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+          "sha256": "02aaed8823a4e4bae8f672c620c9356bddebd68651d5bfd141ed9e6576d5f03c"
+        },
+        "capture": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/html-random.png",
+          "sha256": "ced67be24b60d90c8f3f409cc734133bc92b8742d9d3408e7b2746ffbb8e1eee"
+        },
+        "viewport": [
+          1280,
+          1477
+        ],
+        "deviceScaleFactor": 1,
+        "scroll": [
+          0,
+          0
+        ],
+        "motion": "CSS animations/transitions disabled; ECharts animation false; fonts and charts settled before capture.",
+        "errors": [],
+        "networkRequests": [],
+        "themeEnum": "5",
+        "syntheticCompany": "匿名测试企业",
+        "title": "2026-07-31财务报表分析",
+        "bodyBackground": "rgb(245, 247, 250)",
+        "headerBackground": "rgb(0, 123, 255)",
+        "fontFamily": "\"Segoe UI\", sans-serif",
+        "charts": [
+          {
+            "id": "historical_chart_1",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              348,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_2",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              980,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_3",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              1862,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_4",
+            "seriesTypes": [
+              "scatter",
+              "liquidFill"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              2394,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_5",
+            "seriesTypes": [
+              "bar",
+              "bar"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              3212.5,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_6",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4022.5,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_7",
+            "seriesTypes": [
+              "line",
+              "line"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              4733,
+              1000,
+              500
+            ]
+          },
+          {
+            "id": "historical_chart_8",
+            "seriesTypes": [
+              "pie",
+              "pie"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              5433,
+              1000,
+              400
+            ]
+          },
+          {
+            "id": "historical_chart_9",
+            "seriesTypes": [
+              "gauge",
+              "gauge",
+              "gauge"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              140,
+              6398,
+              1000,
+              300
+            ]
+          },
+          {
+            "id": "historical_chart_10",
+            "seriesTypes": [
+              "tree"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              115,
+              6996,
+              1050,
+              600
+            ]
+          },
+          {
+            "id": "historical_chart_11",
+            "seriesTypes": [
+              "wordCloud"
+            ],
+            "hasCanvas": true,
+            "bounds": [
+              90,
+              8511.5,
+              1100,
+              600
+            ]
+          }
+        ],
+        "identifierPatternMatches": 0,
+        "hasMaskedCompanyLabel": false
+      },
+      "thumbnail": {
+        "method": "Lanczos downsample of the report's top viewport, with no restyling, invented content or user screenshot pixels.",
+        "sourceViewport": [
+          1280,
+          1477
+        ],
+        "crop": [
+          0,
+          0,
+          1280,
+          1477
+        ],
+        "output": [
+          260,
+          300
+        ],
+        "fullReport": false
+      },
+      "file": "html-random.png",
+      "sha256": "2c72357a67ed62370a54b8dc087b12ae37af73f71f7669f7134362a8b2cea0f0",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial-report viewport only; not a full-report or tax-report visual acceptance.",
+        "Existing 2026-09-07 anonymized sample, with the masked company label replaced by a synthetic name; not regenerated from the current _23 report data.",
+        "Original report contrast and layout are preserved.",
+        "One actual saved random-theme result, not a new fixed palette or a promise of the next random report's appearance."
+      ]
+    },
+    {
+      "theme": "commercial",
+      "source": {
+        "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-6/financial.pptx",
+        "sha256": "37093cdc28f63625bffdf4a17f4a765a6fc5a9b31f2cc480d9ec09dcc1d83d7e"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+        "sha256": "37093cdc28f63625bffdf4a17f4a765a6fc5a9b31f2cc480d9ec09dcc1d83d7e"
+      },
+      "originalTemplate": {
+        "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_commercial.pptx",
+        "sha256": "d09996662fe6aceb4cf7dc35317ae3b93158db84d28cff63662473ed50055930"
+      },
+      "templateVerification": {
+        "checkedPrefixes": [
+          "ppt/slideMasters/",
+          "ppt/slideLayouts/",
+          "ppt/theme/"
+        ],
+        "comparison": "Parsed XML tag/attribute/text/child structure, as in tests/legacy-ppt-package.py; serialization and relationship numbering can differ.",
+        "structurallyIdenticalParts": 7,
+        "byteIdenticalParts": 3,
+        "mismatches": []
+      },
+      "privacy": {
+        "visibleSlideCount": 17,
+        "syntheticCompany": "匿名测试企业",
+        "identifierPatternMatches": 0,
+        "coverText": "2026年二季度财务状况分析报告匿名测试企业汇报人：***汇报人：***"
+      },
+      "renderer": {
+        "name": "LibreOffice 26.2.6.3 8221e31b3ac356a1623c672912a3d2b492f7e3d1",
+        "executable": {
+          "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/office-qa/libreoffice/program/soffice.com",
+          "sha256": "ff9414529bfdf970ae51d54c6e79cd6aa05b19409adcdb8391d423bd0857a5f2"
+        },
+        "arguments": [
+          "C:\\Users\\Public\\syycszj\\.scratch\\native-ppt-cartesian-charts-20260921\\build\\office-qa\\libreoffice\\program\\soffice.com",
+          "-env:UserInstallation=file:///C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/office-profile",
+          "--headless",
+          "--nologo",
+          "--nodefault",
+          "--nofirststartwizard",
+          "--convert-to",
+          "pdf:impress_pdf_Export",
+          "--outdir",
+          "C:\\Users\\10255\\AppData\\Local\\Temp\\caishui-financial-73a038a\\build\\report-preview-assets\\pdf",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/color.pptx"
+        ],
+        "pdf": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/pdf/commercial.pdf",
+          "sha256": "bda9b7e7e3147712d2087c5fff076251d3e06c323fea731348ab0267b9b6e251"
+        },
+        "rasterizer": "PyMuPDF 1.28.2",
+        "renderDpi": 144,
+        "renderedSlides": [
+          {
+            "slide": 1,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-commercial-slide-1.png",
+              "sha256": "379606c04bd398c8ac071d2e3f22679b14d5d7f5c1a4676547d3c0449bb8bdce"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 2,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-commercial-slide-2.png",
+              "sha256": "7300b992e684105c72fcab1b3be66d675845efe08f6cd668941e871086461efc"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 3,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-commercial-slide-3.png",
+              "sha256": "2e4371280539a3938bb866b4f5112f225a49350d23d3e4922eb3db2c643aa6dc"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 4,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-commercial-slide-4.png",
+              "sha256": "af8395aadc9219cfd5551e84df7d70dc38391e293825d24daa45d57a2806e925"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 5,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-commercial-slide-5.png",
+              "sha256": "e4563e1df7b050fc985720fa8279d1c652773b327068cf3670752bd6fb8ac077"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          }
+        ]
+      },
+      "thumbnail": {
+        "method": "Contact sheet of complete, actually rendered original slides; cover at top and slides 2-5 in reading order underneath. Lanczos downsample, no cropping or recoloring.",
+        "background": "#EDF0F4",
+        "output": [
+          260,
+          300
+        ],
+        "placements": [
+          {
+            "slide": 1,
+            "box": [
+              6,
+              6,
+              248,
+              139
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "commercial"
+          },
+          {
+            "slide": 2,
+            "box": [
+              6,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "commercial"
+          },
+          {
+            "slide": 3,
+            "box": [
+              133,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "commercial"
+          },
+          {
+            "slide": 4,
+            "box": [
+              6,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "commercial"
+          },
+          {
+            "slide": 5,
+            "box": [
+              133,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "commercial"
+          }
+        ]
+      },
+      "file": "ppt-commercial.png",
+      "sha256": "2b2d207fd56a14e14d5456f2788436824a8d8537a67a6cf26248d424f1ab3dc9",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial deck only; slides 1-5 are shown, not all 17 pages or the separate tax deck.",
+        "LibreOffice rendering, not Microsoft PowerPoint compatibility acceptance.",
+        "Original templates' small-text, contrast and overlapping-layout limitations are retained; thumbnails are an overview, not readable report replacements.",
+        "Existing synthetic 2026-09-22 fixture decks; slide-master, layout and theme XML structures match the _23 packaged original templates. Serialization and relationship numbering can differ."
+      ]
+    },
+    {
+      "theme": "dark",
+      "source": {
+        "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-7/financial.pptx",
+        "sha256": "fd8ee0e3b6959241851c2e36d2db0c9c0dca5c9f1180eba5df6ee23cb1ebddea"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+        "sha256": "fd8ee0e3b6959241851c2e36d2db0c9c0dca5c9f1180eba5df6ee23cb1ebddea"
+      },
+      "originalTemplate": {
+        "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_dark.pptx",
+        "sha256": "221715263ab822a045054b3023a7ef847ca034c1e11c812c472052eac332dafc"
+      },
+      "templateVerification": {
+        "checkedPrefixes": [
+          "ppt/slideMasters/",
+          "ppt/slideLayouts/",
+          "ppt/theme/"
+        ],
+        "comparison": "Parsed XML tag/attribute/text/child structure, as in tests/legacy-ppt-package.py; serialization and relationship numbering can differ.",
+        "structurallyIdenticalParts": 7,
+        "byteIdenticalParts": 3,
+        "mismatches": []
+      },
+      "privacy": {
+        "visibleSlideCount": 17,
+        "syntheticCompany": "匿名测试企业",
+        "identifierPatternMatches": 0,
+        "coverText": "2026年二季度财务状况分析报告匿名测试企业"
+      },
+      "renderer": {
+        "name": "LibreOffice 26.2.6.3 8221e31b3ac356a1623c672912a3d2b492f7e3d1",
+        "executable": {
+          "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/office-qa/libreoffice/program/soffice.com",
+          "sha256": "ff9414529bfdf970ae51d54c6e79cd6aa05b19409adcdb8391d423bd0857a5f2"
+        },
+        "arguments": [
+          "C:\\Users\\Public\\syycszj\\.scratch\\native-ppt-cartesian-charts-20260921\\build\\office-qa\\libreoffice\\program\\soffice.com",
+          "-env:UserInstallation=file:///C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/office-profile",
+          "--headless",
+          "--nologo",
+          "--nodefault",
+          "--nofirststartwizard",
+          "--convert-to",
+          "pdf:impress_pdf_Export",
+          "--outdir",
+          "C:\\Users\\10255\\AppData\\Local\\Temp\\caishui-financial-73a038a\\build\\report-preview-assets\\pdf",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/color.pptx"
+        ],
+        "pdf": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/pdf/dark.pdf",
+          "sha256": "e6c7537b9c662f6477d83b1f101430d5a565ec6044c87823bc381afe221c1056"
+        },
+        "rasterizer": "PyMuPDF 1.28.2",
+        "renderDpi": 144,
+        "renderedSlides": [
+          {
+            "slide": 1,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-dark-slide-1.png",
+              "sha256": "5712dd6390cc76189e8e206de6fc3374b1fa661338128fb65f1668d4adc12b3b"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 2,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-dark-slide-2.png",
+              "sha256": "23a2cd3209d36c0428e2b95a174bf62f7532fac1094c42dd4dd5d918f2ef9e16"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 3,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-dark-slide-3.png",
+              "sha256": "abe5a48288dd8b3a51d20bbb6ad53e3a3b39e07fba9828b9c7619c67e2ff31ea"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 4,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-dark-slide-4.png",
+              "sha256": "1f9a6f4a8ecbb8fb66fda8f8ec7e68d91122695fedbb124c072b1010ef8e5316"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 5,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-dark-slide-5.png",
+              "sha256": "cd4c4c2e1545a952dde858e6e2a97ed0ec0d34c8bde04c9ff896b25bfcf841c1"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          }
+        ]
+      },
+      "thumbnail": {
+        "method": "Contact sheet of complete, actually rendered original slides; cover at top and slides 2-5 in reading order underneath. Lanczos downsample, no cropping or recoloring.",
+        "background": "#EDF0F4",
+        "output": [
+          260,
+          300
+        ],
+        "placements": [
+          {
+            "slide": 1,
+            "box": [
+              6,
+              6,
+              248,
+              139
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "dark"
+          },
+          {
+            "slide": 2,
+            "box": [
+              6,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "dark"
+          },
+          {
+            "slide": 3,
+            "box": [
+              133,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "dark"
+          },
+          {
+            "slide": 4,
+            "box": [
+              6,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "dark"
+          },
+          {
+            "slide": 5,
+            "box": [
+              133,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "dark"
+          }
+        ]
+      },
+      "file": "ppt-dark.png",
+      "sha256": "074db024c60b70de1ba3c66c2eb0dfc4a85ad61970c2c7925e69c825765c6b50",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial deck only; slides 1-5 are shown, not all 17 pages or the separate tax deck.",
+        "LibreOffice rendering, not Microsoft PowerPoint compatibility acceptance.",
+        "Original templates' small-text, contrast and overlapping-layout limitations are retained; thumbnails are an overview, not readable report replacements.",
+        "Existing synthetic 2026-09-22 fixture decks; slide-master, layout and theme XML structures match the _23 packaged original templates. Serialization and relationship numbering can differ."
+      ]
+    },
+    {
+      "theme": "red",
+      "source": {
+        "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-8/financial.pptx",
+        "sha256": "4d137b5371d26338572833a22cd395bb1ec134197309923a6045ac74993591ca"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+        "sha256": "4d137b5371d26338572833a22cd395bb1ec134197309923a6045ac74993591ca"
+      },
+      "originalTemplate": {
+        "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_red.pptx",
+        "sha256": "88d96fbbae8d5fd2ace092a6535ffcc56ce36bd6c03b1d03a222f4419693adaa"
+      },
+      "templateVerification": {
+        "checkedPrefixes": [
+          "ppt/slideMasters/",
+          "ppt/slideLayouts/",
+          "ppt/theme/"
+        ],
+        "comparison": "Parsed XML tag/attribute/text/child structure, as in tests/legacy-ppt-package.py; serialization and relationship numbering can differ.",
+        "structurallyIdenticalParts": 7,
+        "byteIdenticalParts": 3,
+        "mismatches": []
+      },
+      "privacy": {
+        "visibleSlideCount": 17,
+        "syntheticCompany": "匿名测试企业",
+        "identifierPatternMatches": 0,
+        "coverText": "匿名测试企业2026年二季度财务状况分析报告"
+      },
+      "renderer": {
+        "name": "LibreOffice 26.2.6.3 8221e31b3ac356a1623c672912a3d2b492f7e3d1",
+        "executable": {
+          "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/office-qa/libreoffice/program/soffice.com",
+          "sha256": "ff9414529bfdf970ae51d54c6e79cd6aa05b19409adcdb8391d423bd0857a5f2"
+        },
+        "arguments": [
+          "C:\\Users\\Public\\syycszj\\.scratch\\native-ppt-cartesian-charts-20260921\\build\\office-qa\\libreoffice\\program\\soffice.com",
+          "-env:UserInstallation=file:///C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/office-profile",
+          "--headless",
+          "--nologo",
+          "--nodefault",
+          "--nofirststartwizard",
+          "--convert-to",
+          "pdf:impress_pdf_Export",
+          "--outdir",
+          "C:\\Users\\10255\\AppData\\Local\\Temp\\caishui-financial-73a038a\\build\\report-preview-assets\\pdf",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/color.pptx"
+        ],
+        "pdf": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/pdf/red.pdf",
+          "sha256": "70bb4ee03f17100ddbeab112cbd7926b41e4a1f544f0e805547ac64462e0b833"
+        },
+        "rasterizer": "PyMuPDF 1.28.2",
+        "renderDpi": 144,
+        "renderedSlides": [
+          {
+            "slide": 1,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-red-slide-1.png",
+              "sha256": "17f9d5ef78f0e284e4deef9ef7b00c39890e4cb920926662a35af188f329ea8d"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 2,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-red-slide-2.png",
+              "sha256": "95ea92b3de30c473c4b02c826526d68a83df93c2592b7be2446debe31bafb5c3"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 3,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-red-slide-3.png",
+              "sha256": "61d13f55089c6b0486aac76e9cecc9de12b28f62148c4bb85e04f42521107c95"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 4,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-red-slide-4.png",
+              "sha256": "c6a4af4b3518c725f4a886d87aeb9f1e78fad2d5929087c86d75955227d540a8"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 5,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-red-slide-5.png",
+              "sha256": "a74c15c4615ec9f3b139469493da4675636687acdcec1abcd0f2c8aba482e301"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          }
+        ]
+      },
+      "thumbnail": {
+        "method": "Contact sheet of complete, actually rendered original slides; cover at top and slides 2-5 in reading order underneath. Lanczos downsample, no cropping or recoloring.",
+        "background": "#EDF0F4",
+        "output": [
+          260,
+          300
+        ],
+        "placements": [
+          {
+            "slide": 1,
+            "box": [
+              6,
+              6,
+              248,
+              139
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "red"
+          },
+          {
+            "slide": 2,
+            "box": [
+              6,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "red"
+          },
+          {
+            "slide": 3,
+            "box": [
+              133,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "red"
+          },
+          {
+            "slide": 4,
+            "box": [
+              6,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "red"
+          },
+          {
+            "slide": 5,
+            "box": [
+              133,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "red"
+          }
+        ]
+      },
+      "file": "ppt-red.png",
+      "sha256": "2bf972ad36d83ce5bb739cce2bdf5658a8cdbcc91c9fd3e3aa716423090b05a9",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial deck only; slides 1-5 are shown, not all 17 pages or the separate tax deck.",
+        "LibreOffice rendering, not Microsoft PowerPoint compatibility acceptance.",
+        "Original templates' small-text, contrast and overlapping-layout limitations are retained; thumbnails are an overview, not readable report replacements.",
+        "Existing synthetic 2026-09-22 fixture decks; slide-master, layout and theme XML structures match the _23 packaged original templates. Serialization and relationship numbering can differ."
+      ]
+    },
+    {
+      "theme": "green",
+      "source": {
+        "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-9/financial.pptx",
+        "sha256": "88b109917b62bc503cd7296e524e54fe7399d552b1202887034ffd6679f1e91c"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+        "sha256": "88b109917b62bc503cd7296e524e54fe7399d552b1202887034ffd6679f1e91c"
+      },
+      "originalTemplate": {
+        "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_green.pptx",
+        "sha256": "479e29a5e97f6958da8a458c53536a5d9d9a48da6ab11b9552989562f0bcf42f"
+      },
+      "templateVerification": {
+        "checkedPrefixes": [
+          "ppt/slideMasters/",
+          "ppt/slideLayouts/",
+          "ppt/theme/"
+        ],
+        "comparison": "Parsed XML tag/attribute/text/child structure, as in tests/legacy-ppt-package.py; serialization and relationship numbering can differ.",
+        "structurallyIdenticalParts": 7,
+        "byteIdenticalParts": 3,
+        "mismatches": []
+      },
+      "privacy": {
+        "visibleSlideCount": 17,
+        "syntheticCompany": "匿名测试企业",
+        "identifierPatternMatches": 0,
+        "coverText": "匿名测试企业2026年二季度财务状况分析报告汇报人***"
+      },
+      "renderer": {
+        "name": "LibreOffice 26.2.6.3 8221e31b3ac356a1623c672912a3d2b492f7e3d1",
+        "executable": {
+          "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/office-qa/libreoffice/program/soffice.com",
+          "sha256": "ff9414529bfdf970ae51d54c6e79cd6aa05b19409adcdb8391d423bd0857a5f2"
+        },
+        "arguments": [
+          "C:\\Users\\Public\\syycszj\\.scratch\\native-ppt-cartesian-charts-20260921\\build\\office-qa\\libreoffice\\program\\soffice.com",
+          "-env:UserInstallation=file:///C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/office-profile",
+          "--headless",
+          "--nologo",
+          "--nodefault",
+          "--nofirststartwizard",
+          "--convert-to",
+          "pdf:impress_pdf_Export",
+          "--outdir",
+          "C:\\Users\\10255\\AppData\\Local\\Temp\\caishui-financial-73a038a\\build\\report-preview-assets\\pdf",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/color.pptx"
+        ],
+        "pdf": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/pdf/green.pdf",
+          "sha256": "2bef521f47a9b207db7a9c8989c1a0685ad3e9d4cd2cbef18c7b7a5a526cdd5f"
+        },
+        "rasterizer": "PyMuPDF 1.28.2",
+        "renderDpi": 144,
+        "renderedSlides": [
+          {
+            "slide": 1,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-green-slide-1.png",
+              "sha256": "da139077272d960017706f1f0a68eb338e690091f1cde186bc666abb4d06ed3d"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 2,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-green-slide-2.png",
+              "sha256": "e56ea18a12ba56fa7c313e60eaa92e4bfbd7a6b3bb034e8ae56a021372ee8604"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 3,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-green-slide-3.png",
+              "sha256": "1214a3c554b5ecaa310b27c07c8c7b98b2d4255a3f3b0766d23f1a405b54cc7e"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 4,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-green-slide-4.png",
+              "sha256": "c3cfd8059f5a44b22ef413038eed20071f7b33e568cd39c5ef9dab8cafeff355"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 5,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-green-slide-5.png",
+              "sha256": "692eaa909b59fd329d793cc5543d8b3ff6ba51bbd180381b982fcd7bb79462a2"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          }
+        ]
+      },
+      "thumbnail": {
+        "method": "Contact sheet of complete, actually rendered original slides; cover at top and slides 2-5 in reading order underneath. Lanczos downsample, no cropping or recoloring.",
+        "background": "#EDF0F4",
+        "output": [
+          260,
+          300
+        ],
+        "placements": [
+          {
+            "slide": 1,
+            "box": [
+              6,
+              6,
+              248,
+              139
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "green"
+          },
+          {
+            "slide": 2,
+            "box": [
+              6,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "green"
+          },
+          {
+            "slide": 3,
+            "box": [
+              133,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "green"
+          },
+          {
+            "slide": 4,
+            "box": [
+              6,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "green"
+          },
+          {
+            "slide": 5,
+            "box": [
+              133,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "green"
+          }
+        ]
+      },
+      "file": "ppt-green.png",
+      "sha256": "b762b5478ed404558e221aa91458ce42bf48f50447152cc1b9f1ce4c0be7bc13",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial deck only; slides 1-5 are shown, not all 17 pages or the separate tax deck.",
+        "LibreOffice rendering, not Microsoft PowerPoint compatibility acceptance.",
+        "Original templates' small-text, contrast and overlapping-layout limitations are retained; thumbnails are an overview, not readable report replacements.",
+        "Existing synthetic 2026-09-22 fixture decks; slide-master, layout and theme XML structures match the _23 packaged original templates. Serialization and relationship numbering can differ."
+      ]
+    },
+    {
+      "theme": "white",
+      "source": {
+        "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-10/financial.pptx",
+        "sha256": "4ba3290b04c61e9f1c5d70876055af8738d03fe3739ae7762c2b9636d54251aa"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+        "sha256": "4ba3290b04c61e9f1c5d70876055af8738d03fe3739ae7762c2b9636d54251aa"
+      },
+      "originalTemplate": {
+        "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_white.pptx",
+        "sha256": "9dd1188b5a88aa1706d1a5125ba2077c13026c11b0c3329020805e4d31ca30ec"
+      },
+      "templateVerification": {
+        "checkedPrefixes": [
+          "ppt/slideMasters/",
+          "ppt/slideLayouts/",
+          "ppt/theme/"
+        ],
+        "comparison": "Parsed XML tag/attribute/text/child structure, as in tests/legacy-ppt-package.py; serialization and relationship numbering can differ.",
+        "structurallyIdenticalParts": 7,
+        "byteIdenticalParts": 3,
+        "mismatches": []
+      },
+      "privacy": {
+        "visibleSlideCount": 17,
+        "syntheticCompany": "匿名测试企业",
+        "identifierPatternMatches": 0,
+        "coverText": "2026年二季度财务状况分析报告匿名测试企业汇报人：***"
+      },
+      "renderer": {
+        "name": "LibreOffice 26.2.6.3 8221e31b3ac356a1623c672912a3d2b492f7e3d1",
+        "executable": {
+          "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/office-qa/libreoffice/program/soffice.com",
+          "sha256": "ff9414529bfdf970ae51d54c6e79cd6aa05b19409adcdb8391d423bd0857a5f2"
+        },
+        "arguments": [
+          "C:\\Users\\Public\\syycszj\\.scratch\\native-ppt-cartesian-charts-20260921\\build\\office-qa\\libreoffice\\program\\soffice.com",
+          "-env:UserInstallation=file:///C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/office-profile",
+          "--headless",
+          "--nologo",
+          "--nodefault",
+          "--nofirststartwizard",
+          "--convert-to",
+          "pdf:impress_pdf_Export",
+          "--outdir",
+          "C:\\Users\\10255\\AppData\\Local\\Temp\\caishui-financial-73a038a\\build\\report-preview-assets\\pdf",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/color.pptx"
+        ],
+        "pdf": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/pdf/white.pdf",
+          "sha256": "c961f96bbc4ff8dc85f8f7a3e6becae6d93e89c0d690cfd184a65beb89e3d3f9"
+        },
+        "rasterizer": "PyMuPDF 1.28.2",
+        "renderDpi": 144,
+        "renderedSlides": [
+          {
+            "slide": 1,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-white-slide-1.png",
+              "sha256": "0ba41dec91f7a9c5ab9f269b3e1205f9150c8e5a311843181f81f4d2d2deb72c"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 2,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-white-slide-2.png",
+              "sha256": "c47e1a2d8e12a3c0f0e8dd50bed3835a43b1daafe7fc69e04bb02127a3fb480a"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 3,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-white-slide-3.png",
+              "sha256": "ce07bf6edf07f453595d4ebd96ad678392ea098d26debf3b24089908bf84e10e"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 4,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-white-slide-4.png",
+              "sha256": "ffe0a6c1dab75b2c8ee680c369d5291beb17a96f780e2c075e6b015649cb4c8e"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 5,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-white-slide-5.png",
+              "sha256": "5ae09c4e0ebcb2ce47580f197a1999583a12c160b5f5e6d89f5e144db99f50ee"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          }
+        ]
+      },
+      "thumbnail": {
+        "method": "Contact sheet of complete, actually rendered original slides; cover at top and slides 2-5 in reading order underneath. Lanczos downsample, no cropping or recoloring.",
+        "background": "#EDF0F4",
+        "output": [
+          260,
+          300
+        ],
+        "placements": [
+          {
+            "slide": 1,
+            "box": [
+              6,
+              6,
+              248,
+              139
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "white"
+          },
+          {
+            "slide": 2,
+            "box": [
+              6,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "white"
+          },
+          {
+            "slide": 3,
+            "box": [
+              133,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "white"
+          },
+          {
+            "slide": 4,
+            "box": [
+              6,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "white"
+          },
+          {
+            "slide": 5,
+            "box": [
+              133,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "white"
+          }
+        ]
+      },
+      "file": "ppt-white.png",
+      "sha256": "6ebee4aab5adbf2eaa99fbbc31a91536a52d75e4c9c4d7ba37432db69bf946ce",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial deck only; slides 1-5 are shown, not all 17 pages or the separate tax deck.",
+        "LibreOffice rendering, not Microsoft PowerPoint compatibility acceptance.",
+        "Original templates' small-text, contrast and overlapping-layout limitations are retained; thumbnails are an overview, not readable report replacements.",
+        "Existing synthetic 2026-09-22 fixture decks; slide-master, layout and theme XML structures match the _23 packaged original templates. Serialization and relationship numbering can differ."
+      ]
+    },
+    {
+      "theme": "color",
+      "source": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/color.pptx",
+        "sha256": "b5d975617d56ec4859d49ecdbdd3d7b61fe7587f2b17e5af3e5fb05db1a12cc6"
+      },
+      "renderInput": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/color.pptx",
+        "sha256": "b5d975617d56ec4859d49ecdbdd3d7b61fe7587f2b17e5af3e5fb05db1a12cc6"
+      },
+      "mixer": {
+        "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/app/legacy-ppt/mixpresentations.py",
+        "sha256": "e4cdc410c777b11dd868d19b7bc3fe647a779d629f8c7fc960fa330f6e489a91"
+      },
+      "sourceDecks": [
+        {
+          "style": "commercial",
+          "source": {
+            "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-6/financial.pptx",
+            "sha256": "37093cdc28f63625bffdf4a17f4a765a6fc5a9b31f2cc480d9ec09dcc1d83d7e"
+          },
+          "originalTemplate": {
+            "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_commercial.pptx",
+            "sha256": "d09996662fe6aceb4cf7dc35317ae3b93158db84d28cff63662473ed50055930"
+          }
+        },
+        {
+          "style": "dark",
+          "source": {
+            "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-7/financial.pptx",
+            "sha256": "fd8ee0e3b6959241851c2e36d2db0c9c0dca5c9f1180eba5df6ee23cb1ebddea"
+          },
+          "originalTemplate": {
+            "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_dark.pptx",
+            "sha256": "221715263ab822a045054b3023a7ef847ca034c1e11c812c472052eac332dafc"
+          }
+        },
+        {
+          "style": "red",
+          "source": {
+            "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-8/financial.pptx",
+            "sha256": "4d137b5371d26338572833a22cd395bb1ec134197309923a6045ac74993591ca"
+          },
+          "originalTemplate": {
+            "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_red.pptx",
+            "sha256": "88d96fbbae8d5fd2ace092a6535ffcc56ce36bd6c03b1d03a222f4419693adaa"
+          }
+        },
+        {
+          "style": "green",
+          "source": {
+            "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-9/financial.pptx",
+            "sha256": "88b109917b62bc503cd7296e524e54fe7399d552b1202887034ffd6679f1e91c"
+          },
+          "originalTemplate": {
+            "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_green.pptx",
+            "sha256": "479e29a5e97f6958da8a458c53536a5d9d9a48da6ab11b9552989562f0bcf42f"
+          }
+        },
+        {
+          "style": "white",
+          "source": {
+            "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/complete-ppt/theme-10/financial.pptx",
+            "sha256": "4ba3290b04c61e9f1c5d70876055af8738d03fe3739ae7762c2b9636d54251aa"
+          },
+          "originalTemplate": {
+            "path": "C:/Users/10255/Documents/财税分析工具验收/U7_蓝白布局_内部测试候选_23/program/templates/ppt/cw_white.pptx",
+            "sha256": "9dd1188b5a88aa1706d1a5125ba2077c13026c11b0c3329020805e4d31ca30ec"
+          }
+        }
+      ],
+      "mixing": {
+        "cycle": [
+          "commercial",
+          "dark",
+          "red",
+          "green",
+          "white"
+        ],
+        "method": "Invoke the unchanged shipped mixer; select corresponding complete original slides by (slide - 1) modulo 5.",
+        "allVisibleSlideXmlByteIdentical": true,
+        "selections": [
+          {
+            "slide": 1,
+            "style": "commercial",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+              "sha256": "37093cdc28f63625bffdf4a17f4a765a6fc5a9b31f2cc480d9ec09dcc1d83d7e"
+            },
+            "sourceSlidePart": "ppt/slides/slide1.xml",
+            "mixedSlidePart": "ppt/slides/slide1.xml",
+            "slideXmlSha256": "0dfb8b9102e47236fe62e0308824663dce4a61fbc0fb5029d309d3ae7c9975aa"
+          },
+          {
+            "slide": 2,
+            "style": "dark",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+              "sha256": "fd8ee0e3b6959241851c2e36d2db0c9c0dca5c9f1180eba5df6ee23cb1ebddea"
+            },
+            "sourceSlidePart": "ppt/slides/slide2.xml",
+            "mixedSlidePart": "ppt/mixed-1/ppt/slides/slide2.xml",
+            "slideXmlSha256": "45df688e8ffbacc4aa8e4a607a6afccb8fb782343587b43fe6fac8b7b1b6d1ab"
+          },
+          {
+            "slide": 3,
+            "style": "red",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+              "sha256": "4d137b5371d26338572833a22cd395bb1ec134197309923a6045ac74993591ca"
+            },
+            "sourceSlidePart": "ppt/slides/slide7.xml",
+            "mixedSlidePart": "ppt/mixed-2/ppt/slides/slide7.xml",
+            "slideXmlSha256": "04d5ac1a762050aa7257f111f05d24132607c5bb7f0df4f3484091b5d3e7f73d"
+          },
+          {
+            "slide": 4,
+            "style": "green",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+              "sha256": "88b109917b62bc503cd7296e524e54fe7399d552b1202887034ffd6679f1e91c"
+            },
+            "sourceSlidePart": "ppt/slides/slide8.xml",
+            "mixedSlidePart": "ppt/mixed-3/ppt/slides/slide8.xml",
+            "slideXmlSha256": "d75261491265222e8ddc6051882b024f9d8e2318a74b11819af36009af5d70d5"
+          },
+          {
+            "slide": 5,
+            "style": "white",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+              "sha256": "4ba3290b04c61e9f1c5d70876055af8738d03fe3739ae7762c2b9636d54251aa"
+            },
+            "sourceSlidePart": "ppt/slides/slide9.xml",
+            "mixedSlidePart": "ppt/mixed-4/ppt/slides/slide9.xml",
+            "slideXmlSha256": "af0cc9f4f1bcdae0457ffef367cd0055c98189c21e77d1a680a3d265e2c51eb5"
+          },
+          {
+            "slide": 6,
+            "style": "commercial",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+              "sha256": "37093cdc28f63625bffdf4a17f4a765a6fc5a9b31f2cc480d9ec09dcc1d83d7e"
+            },
+            "sourceSlidePart": "ppt/slides/slide13.xml",
+            "mixedSlidePart": "ppt/slides/slide13.xml",
+            "slideXmlSha256": "29e83b84d798d1d866fdd83a3ebf4beced3e7a09938fc425623f9e3a922849ab"
+          },
+          {
+            "slide": 7,
+            "style": "dark",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+              "sha256": "fd8ee0e3b6959241851c2e36d2db0c9c0dca5c9f1180eba5df6ee23cb1ebddea"
+            },
+            "sourceSlidePart": "ppt/slides/slide16.xml",
+            "mixedSlidePart": "ppt/mixed-1/ppt/slides/slide16.xml",
+            "slideXmlSha256": "a55c00c4abf55496e64105060995877fe2ebb7045271f1e378cca4f2052e1ba2"
+          },
+          {
+            "slide": 8,
+            "style": "red",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+              "sha256": "4d137b5371d26338572833a22cd395bb1ec134197309923a6045ac74993591ca"
+            },
+            "sourceSlidePart": "ppt/slides/slide19.xml",
+            "mixedSlidePart": "ppt/mixed-2/ppt/slides/slide19.xml",
+            "slideXmlSha256": "5d9df1589868fc0ea794606bc98c7deb9b25c7d0fb791ba2796dc4f51073ba8e"
+          },
+          {
+            "slide": 9,
+            "style": "green",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+              "sha256": "88b109917b62bc503cd7296e524e54fe7399d552b1202887034ffd6679f1e91c"
+            },
+            "sourceSlidePart": "ppt/slides/slide20.xml",
+            "mixedSlidePart": "ppt/mixed-3/ppt/slides/slide20.xml",
+            "slideXmlSha256": "41e0236bf4400d7f6764ad5851de77acd80b83ef09ebd2037f92aaf1bb99846c"
+          },
+          {
+            "slide": 10,
+            "style": "white",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+              "sha256": "4ba3290b04c61e9f1c5d70876055af8738d03fe3739ae7762c2b9636d54251aa"
+            },
+            "sourceSlidePart": "ppt/slides/slide31.xml",
+            "mixedSlidePart": "ppt/mixed-4/ppt/slides/slide31.xml",
+            "slideXmlSha256": "3c5d8a48d5f28cb7a51897f1f5a82ff1630f7381fe7ddedc17ce32aa8f8970c6"
+          },
+          {
+            "slide": 11,
+            "style": "commercial",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+              "sha256": "37093cdc28f63625bffdf4a17f4a765a6fc5a9b31f2cc480d9ec09dcc1d83d7e"
+            },
+            "sourceSlidePart": "ppt/slides/slide32.xml",
+            "mixedSlidePart": "ppt/slides/slide32.xml",
+            "slideXmlSha256": "146402148c26aaad13050027966f192da688ae206042a92930bdb60b29a02141"
+          },
+          {
+            "slide": 12,
+            "style": "dark",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+              "sha256": "fd8ee0e3b6959241851c2e36d2db0c9c0dca5c9f1180eba5df6ee23cb1ebddea"
+            },
+            "sourceSlidePart": "ppt/slides/slide33.xml",
+            "mixedSlidePart": "ppt/mixed-1/ppt/slides/slide33.xml",
+            "slideXmlSha256": "c7ec1d7a3de12cbf0c9d718ab4634f60b04dac08617141b55b6be40e391db420"
+          },
+          {
+            "slide": 13,
+            "style": "red",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+              "sha256": "4d137b5371d26338572833a22cd395bb1ec134197309923a6045ac74993591ca"
+            },
+            "sourceSlidePart": "ppt/slides/slide35.xml",
+            "mixedSlidePart": "ppt/mixed-2/ppt/slides/slide35.xml",
+            "slideXmlSha256": "7fa8e503c790316c4ee418f010c2e1f6340b38f673b3be7f57d6ffb9844cd836"
+          },
+          {
+            "slide": 14,
+            "style": "green",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+              "sha256": "88b109917b62bc503cd7296e524e54fe7399d552b1202887034ffd6679f1e91c"
+            },
+            "sourceSlidePart": "ppt/slides/slide36.xml",
+            "mixedSlidePart": "ppt/mixed-3/ppt/slides/slide36.xml",
+            "slideXmlSha256": "3e41e6f2bc4f05d7c62e22edd60857545c3addc3434962211efc58f19b4c319f"
+          },
+          {
+            "slide": 15,
+            "style": "white",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+              "sha256": "4ba3290b04c61e9f1c5d70876055af8738d03fe3739ae7762c2b9636d54251aa"
+            },
+            "sourceSlidePart": "ppt/slides/slide38.xml",
+            "mixedSlidePart": "ppt/mixed-4/ppt/slides/slide38.xml",
+            "slideXmlSha256": "fffe8c091dfa9a0a542a34198364bf97cbde09384f3c0b9f0fa8e393b9024688"
+          },
+          {
+            "slide": 16,
+            "style": "commercial",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+              "sha256": "37093cdc28f63625bffdf4a17f4a765a6fc5a9b31f2cc480d9ec09dcc1d83d7e"
+            },
+            "sourceSlidePart": "ppt/slides/slide39.xml",
+            "mixedSlidePart": "ppt/slides/slide39.xml",
+            "slideXmlSha256": "63727b72a2d4c842d53bbcaba1f4680ca80ffbc69d152bf27bab3507e898394d"
+          },
+          {
+            "slide": 17,
+            "style": "dark",
+            "sourceDeck": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+              "sha256": "fd8ee0e3b6959241851c2e36d2db0c9c0dca5c9f1180eba5df6ee23cb1ebddea"
+            },
+            "sourceSlidePart": "ppt/slides/slide40.xml",
+            "mixedSlidePart": "ppt/mixed-1/ppt/slides/slide40.xml",
+            "slideXmlSha256": "84c24068f060beac8268202e91e7516e8f737a4baa6b007151a86eb1ceb47598"
+          }
+        ]
+      },
+      "privacy": {
+        "visibleSlideCount": 17,
+        "syntheticCompany": "匿名测试企业",
+        "identifierPatternMatches": 0,
+        "coverText": "2026年二季度财务状况分析报告匿名测试企业汇报人：***汇报人：***"
+      },
+      "renderer": {
+        "name": "LibreOffice 26.2.6.3 8221e31b3ac356a1623c672912a3d2b492f7e3d1",
+        "executable": {
+          "path": "C:/Users/Public/syycszj/.scratch/native-ppt-cartesian-charts-20260921/build/office-qa/libreoffice/program/soffice.com",
+          "sha256": "ff9414529bfdf970ae51d54c6e79cd6aa05b19409adcdb8391d423bd0857a5f2"
+        },
+        "arguments": [
+          "C:\\Users\\Public\\syycszj\\.scratch\\native-ppt-cartesian-charts-20260921\\build\\office-qa\\libreoffice\\program\\soffice.com",
+          "-env:UserInstallation=file:///C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/office-profile",
+          "--headless",
+          "--nologo",
+          "--nodefault",
+          "--nofirststartwizard",
+          "--convert-to",
+          "pdf:impress_pdf_Export",
+          "--outdir",
+          "C:\\Users\\10255\\AppData\\Local\\Temp\\caishui-financial-73a038a\\build\\report-preview-assets\\pdf",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/commercial.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/dark.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/red.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/green.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/white.pptx",
+          "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/ppt/color.pptx"
+        ],
+        "pdf": {
+          "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/pdf/color.pdf",
+          "sha256": "21f3f1cc998e3aabc59362bfb7d5028f300876f1956bf817d11484dae71c8025"
+        },
+        "rasterizer": "PyMuPDF 1.28.2",
+        "renderDpi": 144,
+        "renderedSlides": [
+          {
+            "slide": 1,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-color-slide-1.png",
+              "sha256": "379606c04bd398c8ac071d2e3f22679b14d5d7f5c1a4676547d3c0449bb8bdce"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 2,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-color-slide-2.png",
+              "sha256": "23a2cd3209d36c0428e2b95a174bf62f7532fac1094c42dd4dd5d918f2ef9e16"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 3,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-color-slide-3.png",
+              "sha256": "61d13f55089c6b0486aac76e9cecc9de12b28f62148c4bb85e04f42521107c95"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 4,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-color-slide-4.png",
+              "sha256": "c3cfd8059f5a44b22ef413038eed20071f7b33e568cd39c5ef9dab8cafeff355"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          },
+          {
+            "slide": 5,
+            "raster": {
+              "path": "C:/Users/10255/AppData/Local/Temp/caishui-financial-73a038a/build/report-preview-assets/renders/ppt-color-slide-5.png",
+              "sha256": "5ae09c4e0ebcb2ce47580f197a1999583a12c160b5f5e6d89f5e144db99f50ee"
+            },
+            "size": [
+              1921,
+              1080
+            ]
+          }
+        ]
+      },
+      "thumbnail": {
+        "method": "Contact sheet of complete, actually rendered original slides; cover at top and slides 2-5 in reading order underneath. Lanczos downsample, no cropping or recoloring.",
+        "background": "#EDF0F4",
+        "output": [
+          260,
+          300
+        ],
+        "placements": [
+          {
+            "slide": 1,
+            "box": [
+              6,
+              6,
+              248,
+              139
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "commercial"
+          },
+          {
+            "slide": 2,
+            "box": [
+              6,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "dark"
+          },
+          {
+            "slide": 3,
+            "box": [
+              133,
+              153,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "red"
+          },
+          {
+            "slide": 4,
+            "box": [
+              6,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "green"
+          },
+          {
+            "slide": 5,
+            "box": [
+              133,
+              226,
+              121,
+              68
+            ],
+            "wholeSlide": true,
+            "crop": null,
+            "style": "white"
+          }
+        ]
+      },
+      "file": "ppt-color.png",
+      "sha256": "178c2f52baa7f4cc3885756b95b74a1c93353b50910edd4b9f4d642184318732",
+      "dimensions": [
+        260,
+        300
+      ],
+      "mediaType": "image/png",
+      "aiGenerated": false,
+      "limits": [
+        "Representative financial deck only; slides 1-5 are shown, not all 17 pages or the separate tax deck.",
+        "LibreOffice rendering, not Microsoft PowerPoint compatibility acceptance.",
+        "Original templates' small-text, contrast and overlapping-layout limitations are retained; thumbnails are an overview, not readable report replacements.",
+        "Existing synthetic 2026-09-22 fixture decks; slide-master, layout and theme XML structures match the _23 packaged original templates. Serialization and relationship numbering can differ."
+      ]
+    }
+  ],
+  "limits": [
+    "This is asset production and source verification only, not native UI, accounting-rule, report-parity or complete-product acceptance.",
+    "No native UI QA rounds were run; the parent owns both redesign visual QA rounds.",
+    "Report numeric values remain from already anonymized historical sample artifacts; they are not commercial claims or newly calculated results.",
+    "Private source artifacts and temporary render dependencies are not included in committed assets; absolute local paths and hashes record their exact provenance."
+  ]
+}

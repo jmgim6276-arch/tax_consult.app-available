@@ -3,6 +3,7 @@
 #include "smarttaxworkspace.h"
 #include "mainwindow.h"
 #include "analysisworkspace.h"
+#include "analysisresultwidget.h"
 #include "fileslotwidget.h"
 #include "historicalequitysource.h"
 #include <QCheckBox>
@@ -1981,21 +1982,15 @@ void SmartTaxTest::financialOverviewRecordingViewport()
         {QStringLiteral("净利率"), 0.1533, true}
     };
     finance->SetAnalysisReady(reviewId, summary);
-    QVERIFY(exportId != 0);
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    const QString reportPath = temp.filePath(QStringLiteral("匿名财务报告.html"));
-    QFile reportFile(reportPath);
-    QVERIFY(reportFile.open(QIODevice::WriteOnly));
-    reportFile.write("<html><body>Anonymous financial test report</body></html>");
-    reportFile.close();
-    finance->SetExportReady(exportId, reportPath);
-    QTest::qWait(60);
+    QCOMPARE(exportId, quint64(0));
+    QTest::qWait(1500);
+    AnalysisResultWidget* result = finance->findChild<AnalysisResultWidget*>();
+    QVERIFY(result && result->isVisible());
     const QList<QLabel*> values = finance->findChild<QFrame*>("financialOverview")
         ->findChildren<QLabel*>("financialOverviewValue");
     QCOMPARE(values.size(), 8);
-    QCOMPARE(values.at(0)->text(), QStringLiteral("9.00万元"));
-    QCOMPARE(values.at(6)->text(), QStringLiteral("44.44%"));
+    QCOMPARE(values.at(0)->text(), QStringLiteral("9.00"));
+    QCOMPARE(values.at(6)->text(), QStringLiteral("44.44"));
     QCOMPARE(area->verticalScrollBar()->maximum(), 0);
     QCOMPARE(area->horizontalScrollBar()->maximum(), 0);
     if (capture) QVERIFY(window.grab().save(QStringLiteral("capture/financial-overview-result-1248.png")));

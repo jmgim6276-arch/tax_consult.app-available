@@ -20,6 +20,8 @@ class AnalysisResultWidget;
 class InlinePreviewWidget;
 class QTableWidget;
 class QTabWidget;
+class QCheckBox;
+class FinancialMetricCard;
 
 class AnalysisWorkspace : public QWidget
 {
@@ -41,6 +43,7 @@ public slots:
     void SetAnalysisReady(quint64 requestId, const AnalysisSummary& summary);
     void SetExportReady(quint64 requestId, const QString& path);
     void SetInvoicePreview(quint64 requestId, const InvoicePreviewData& preview);
+    void SetFinancialPreview(quint64 requestId, const FinancialPreviewData& preview);
 
 signals:
     void ValidationRequested(const QString& moduleId,
@@ -74,6 +77,8 @@ private:
     void UpdateInvoiceFileTable();
     void UpdateInvoicePreviewPage(int direction);
     void UpdateFinancialDashboard(const AnalysisSummary* summary);
+    void UpdateFinancialIdentity();
+    void ImportFinancialFiles();
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -116,9 +121,10 @@ private:
     QFrame* m_financialDashboard = 0;
     QLabel* m_financialCompany = 0;
     QLabel* m_financialPeriod = 0;
-    QList<QLabel*> m_financialDashboardValues;
-    QList<QWidget*> m_financialRatioRings;
-    QPushButton* m_financialDetailsButton = 0;
+    QList<FinancialMetricCard*> m_metricCards;
+    FinancialPreviewData m_financialPreview;
+    QCheckBox* m_hideCompany = 0;
+    QLabel* m_importedFiles = 0;
     QString m_analysisId;
     QString m_generatedFile;
     QString m_pendingFormat;

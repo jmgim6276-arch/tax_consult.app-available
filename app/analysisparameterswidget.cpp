@@ -138,6 +138,9 @@ void AnalysisParametersWidget::UseFinancialOverviewLayout()
         AnalysisTaxpayerTypeOptions(), AnalysisEnterpriseSizeOptions(), AnalysisRegionOptions()};
     const QStringList titles = {QStringLiteral("行业选择"), QStringLiteral("企业类型选择"),
         QStringLiteral("企业属性选择"), QStringLiteral("企业地区选择")};
+    const QStringList descriptions = {QStringLiteral("不同行业相关财税指标合理值不同"),
+        QStringLiteral("不同类型企业增值税缴纳方式不同"), QStringLiteral("不同属性企业所得税缴纳方式不同"),
+        QStringLiteral("不同地区企业附加税计算方式不同")};
     for (int field = 0; field < fields.size(); ++field)
     {
         QFrame* card = new QFrame(m_financialBody);
@@ -149,6 +152,10 @@ void AnalysisParametersWidget::UseFinancialOverviewLayout()
         title->setObjectName("financialParameterTitle");
         title->setAlignment(Qt::AlignCenter);
         cardLayout->addWidget(title);
+        QLabel* description = new QLabel(descriptions.at(field), card);
+        description->setObjectName("financialParameterDescription");
+        description->setWordWrap(true);
+        cardLayout->addWidget(description);
         QGridLayout* choices = new QGridLayout;
         choices->setContentsMargins(0, 0, 0, 0);
         choices->setHorizontalSpacing(4);

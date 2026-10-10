@@ -39,6 +39,8 @@ signals:
                             const QString& message);
     void InvoicePreviewReady(const QString& moduleId, quint64 requestId,
                              const InvoicePreviewData& preview);
+    void FinancialPreviewReady(const QString& moduleId, quint64 requestId,
+                               const FinancialPreviewData& preview);
     void ReportReady(const QString& moduleId,
                      quint64 requestId,
                      const QString& reportPath);
