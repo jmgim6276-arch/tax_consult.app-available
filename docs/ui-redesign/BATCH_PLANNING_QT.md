@@ -1,6 +1,6 @@
 # 工资个税批量规划：Qt 接入与验收
 
-关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)、[Draft PR #102](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/102)。依赖年薪工作分支和 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)，起点为 `b85382391e43cfd63a8863673fb4f4a207b03021`。代码检查点为 `checkpoint/20261010-batch-planning-bluewhite`，运行交接为 `checkpoint/20261010-batch-preview-handoff`；内部试用，用户验收待完成。
+关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)、[PR #102](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/102)。依赖年薪工作分支和 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)，起点为 `b85382391e43cfd63a8863673fb4f4a207b03021`。代码检查点为 `checkpoint/20261010-batch-planning-bluewhite`，运行交接为 `checkpoint/20261010-batch-preview-handoff`；2026-10-10 用户确认本阶段验收通过，验收文档检查点为 `checkpoint/20261010-batch-accepted`。
 
 ## 用户确认的界面合同
 
@@ -66,4 +66,6 @@
 
 [身份凭证](evidence/u8-batch-preview-identity.json)核对全部 5521 文件：5520 继承文件不变，仅换 EXE；manifest 和 EXE 哈希在当前版本中记录。[启动凭证](evidence/u8-batch-runtime-startup.json)记录包内 EXE 存活、隐藏启动的全尺寸 Qt 窗口响应、桌面目标及测试进程关闭。隐藏启动时 Get-Process 主窗口句柄为 0 是首个探针的限制，后用 EnumWindows 与 WM_NULL 复核，没有额外捕图。
 
-最终独立只读布局审查通过：阅读顺序、同屏动作、单行人数、空页清空灰态、完整金额和早帧／终帧均符合确认合同。超长姓名提供工具提示，但没有本次独立专项截图。PR 保持 Draft OPEN，Issue 等待用户验收。
+最终独立只读布局审查通过：阅读顺序、同屏动作、单行人数、空页清空灰态、完整金额和早帧／终帧均符合确认合同。超长姓名提供工具提示，但没有本次独立专项截图。
+
+2026-10-10 用户回复“ok验收通过”，[验收凭证](evidence/u8-batch-user-acceptance.json)记录其对应源码与运行身份。Issue #51 按完成关闭，PR #102 转为待评审 OPEN。前序交接 head 的远端 Source checks 全部 SUCCESS；本轮只更新文档，不重新编译或修改运行清单。清单内创建时的 pending 描述保留为原交付快照，当前验收状态由本记录维护。用户验收范围是本次批量功能，其他功能及报告验收仍按各自台账。

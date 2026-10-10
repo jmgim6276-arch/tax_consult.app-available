@@ -4,12 +4,15 @@
 
 ## 批量规划：十列浅蓝表与 Excel（2026-10-10）
 
-关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)、[Draft PR #102](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/102)。实际开发树 `build/annual-planning-worktree`，分支 `feat/qt-batch-planning-20261010`，从 `b85382391e43cfd63a8863673fb4f4a207b03021` / `checkpoint/20261010-annual-knowledge-closeout` 出发。PR #102 目标分支为年薪 `feat/qt-annual-planning-v11-20261009`，明确依赖 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。
+关联 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)、[PR #102](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/102)。实际开发树 `build/annual-planning-worktree`，分支 `feat/qt-batch-planning-20261010`，从 `b85382391e43cfd63a8863673fb4f4a207b03021` / `checkpoint/20261010-annual-knowledge-closeout` 出发。PR #102 目标分支为年薪 `feat/qt-annual-planning-v11-20261009`，明确依赖 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。
+
+**用户验收通过：**2026-10-10 用户明确回复“ok验收通过”，适用于本阶段十列浅蓝批量规划及已交付内部试用。验收记录见 [凭证](ui-redesign/evidence/u8-batch-user-acceptance.json)；Issue #51 按完成关闭，PR #102 转为待评审 OPEN。前序交接提交 `3cc828b13bc38e25ffdfadb6b22c1e8581cc8476` 的远端 Source checks 已全部 SUCCESS；本次验收文档提交的 CI 状态在 PR 中单独核对。
 
 | 项 | 当前事实 |
 | --- | --- |
 | 应用源码／运行源码 | `f5a09047bf6c36f0fbc1eba975c12eba7bac72c7` / `checkpoint/20261010-batch-planning-bluewhite` |
-| 本轮交接检查点 | `checkpoint/20261010-batch-preview-handoff`，Base 为上述源码；Runtime `unchanged:f5a09047bf6c36f0fbc1eba975c12eba7bac72c7`，仅补运行证据／文档 |
+| 本轮验收记录检查点 | `checkpoint/20261010-batch-accepted`，Base 为 `3cc828b13bc38e25ffdfadb6b22c1e8581cc8476`；Runtime `unchanged:f5a09047bf6c36f0fbc1eba975c12eba7bac72c7`，仅同步验收文档 |
+| 前序运行交接检查点 | `checkpoint/20261010-batch-preview-handoff` / `3cc828b13bc38e25ffdfadb6b22c1e8581cc8476` |
 | 当前试用入口 | `build/batch-preview-20261010/START.cmd`；桌面 `批量规划_蓝白_内部试用.lnk` 指向包内 EXE，工作目录为包内 `program`；打开智能算税 → 工资个税规划 → 批量规划 |
 | 试用 manifest SHA256 | `c4a1c40707c96fa4dd1d11b82951d403dfa77a0e3f78895a2cb75e7a8508b5b6` |
 | 试用 EXE SHA256 | `a370d380dc6350bc598d620fe5f6deebe4c878839833fa8e403d22b41112935c`，与本检查点完整业务版产物一致 |
@@ -23,7 +26,7 @@
 
 [完整包身份凭证](ui-redesign/evidence/u8-batch-preview-identity.json)：5521 个清单文件逐件核验，5520 个继承文件哈希不变，仅替换 EXE；社保／扣除规则与源码一致，START 与原入口一致。文库、Excel/PDF worker、PDFium、PPT Python 和模板均继承；未因此宣称报告等价通过。[包内启动凭证](ui-redesign/evidence/u8-batch-runtime-startup.json)：以 Hidden 方式启动的测试进程在 95 秒仍存活，全尺寸 Qt 原生窗口响应 WM_NULL，快捷方式目标正确；仅结束本次测试进程。首次 Get-Process 检查因隐藏窗口句柄为 0 没有通过，随后以 EnumWindows 复核；不把该后台探针作为可见窗口抓屏证据。
 
-下一步：用户从新桌面入口打开批量页，填写或导入真实人员复试；Issue #51 保持开放。提交前后核对 PR #102 远端 head 和交接标签；检查实际状态以 PR 为准。旧快捷方式、原始模板、失败日志、其他工作树和宿主记忆均未清理。
+下一步：评审 PR #102 时先核对验收标签、远端 head、包清单和依赖 PR #98；批量功能用户验收已完成。旧快捷方式、原始模板、失败日志、其他工作树和宿主记忆均未清理。
 
 ## 年薪规划：保留入口与运行回退（2026-10-10）
 
