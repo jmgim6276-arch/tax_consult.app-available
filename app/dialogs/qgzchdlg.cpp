@@ -5,6 +5,7 @@
 #include "taxparameterdialog.h"
 #include "scenariohelpdialog.h"
 #include "socialcontributiondialog.h"
+#include "../computedfieldstyle.h"
 #include "deductionitemsdialog.h"
 #include "workauthorization.h"
 #include <QCloseEvent>
@@ -70,10 +71,10 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
     ui->comboBox->setCurrentIndex(11);
     for (auto it=m_fields.begin();it!=m_fields.end();++it) {
         it.value()->setMaxLength(20);
-        if (it.key()!="gross") it.value()->setText("0");
+        if (it.key()!="gross" && it.key()!="social" && it.key()!="fund") it.value()->setText("0");
         connect(it.value(),&QLineEdit::textChanged,this,&QGZCHDlg::Invalidate);
     }
-    connect(ui->lineEdit_zxfjkc,&QLineEdit::textChanged,this,[this](){if(!m_updating)m_deductions=DeductionSnapshot();});
+    connect(ui->lineEdit_zxfjkc,&QLineEdit::textChanged,this,[this](){if(!m_updating){m_deductions=DeductionSnapshot();ComputedFieldStyle::Manual(ui->lineEdit_zxfjkc);}});
     ui->lineEdit_zsr->setToolTip(QStringLiteral("全年税前总收入，包括工资、年终奖及计入个税的提成、福利。最高支持 500 万元。"));
     ui->lineEdit_sb->setToolTip(QStringLiteral("每月个人承担的社保金额，不含单位承担部分。"));
     ui->lineEdit_gjj->setToolTip(QStringLiteral("每月个人承担的公积金金额，不含单位承担部分。"));
@@ -105,6 +106,7 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
     authorizationTimer->start(250);
     UpdateMode();
     Invalidate();
+    UpdateComputedFields();
 }
 QGZCHDlg::~QGZCHDlg() { delete ui; }
 void QGZCHDlg::SetAuthorization(WorkAuthorization* authorization)
@@ -129,6 +131,7 @@ QMap<QString,double> QGZCHDlg::Values() const
 void QGZCHDlg::SetValues(const QMap<QString,double>& values)
 {
     m_socialRules=SocialContributionRules();
+    m_acceptedMode=0;
     m_deductions=DeductionSnapshot();
     m_updating=true;
     for (auto it=m_fields.begin();it!=m_fields.end();++it)
@@ -139,15 +142,21 @@ void QGZCHDlg::SetValues(const QMap<QString,double>& values)
     m_updating=false;
     UpdateMode();
     Invalidate();
+    UpdateComputedFields();
 }
 QString QGZCHDlg::ResultText() const { return ui->plainTextEdit->toPlainText(); }
 void QGZCHDlg::Invalidate()
 {
     if (m_updating) return;
+    m_updating=true;
+    ui->lineEdit_sb->clear();
+    if(!ui->checkBox_sb_change->isChecked())ui->lineEdit_gjj->clear();
+    m_updating=false;
     m_controller->Invalidate(); m_timer->stop(); m_text.clear(); m_line=0; m_character=0;
     ui->plainTextEdit->clear(); ui->tableWidget->clear(); ui->tableWidget->hide();
     ui->pushButton_showAll->setEnabled(false);
     ui->status->clear();
+    UpdateComputedFields();
 }
 void QGZCHDlg::on_pushButton_reset_clicked() { Invalidate(); }
 void QGZCHDlg::on_pushButton_calc_clicked()
@@ -155,30 +164,42 @@ void QGZCHDlg::on_pushButton_calc_clicked()
     if (m_controller->IsBusy()) return;
     Invalidate();
     const bool linked=ui->checkBox_sb_change->isChecked() || ui->checkBox_sbgjj_change->isChecked();
-    if(linked && !m_socialRules.regionId.isEmpty()) {
-        QString error;
-        if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ui->status->setText(error);return;}
+    if(!linked || m_socialRules.regionId.isEmpty()) {ui->status->setText(QStringLiteral("请选择社保缴费模式并确认社保配置。"));return;}
+    QString error;
+    if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ui->status->setText(error);return;}
+    if(ui->checkBox_sb_change->isChecked() && ui->lineEdit_gjj->text().trimmed().isEmpty()) {
+        ui->status->setText(QStringLiteral("请填写每月个人承担的公积金金额。"));return;
     }
     if(m_deductions.confirmed) {
         QString error;
         if(!DeductionItems::IsCurrent(m_deductions,&error)){ui->status->setText(error);return;}
     }
-    if (!m_controller->Start(Values(),linked && !m_socialRules.regionId.isEmpty()?&m_socialRules:nullptr,
+    if (!m_controller->Start(Values(),&m_socialRules,
         m_deductions.confirmed?&m_deductions:nullptr))
         ui->status->setText(QStringLiteral("当前账号无智能算税权限。"));
 }
 
 void QGZCHDlg::OpenSocialContribution()
 {
-    if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+    ConfigureSocialContribution(ui->checkBox_sb_change->isChecked()?1:ui->checkBox_sbgjj_change->isChecked()?2:0);
+}
+bool QGZCHDlg::ConfigureSocialContribution(int requestedMode)
+{
+    if(m_authorization && !m_authorization->Allows("smart-tax"))return false;
+    const int previousMode=m_acceptedMode;
     SocialContributionDialog dialog(m_socialRules,this);
-    if(dialog.exec()!=QDialog::Accepted)return;
+    if(dialog.exec()!=QDialog::Accepted) {
+        ui->checkBox_sb_change->setChecked(previousMode==1);
+        ui->checkBox_sbgjj_change->setChecked(previousMode==2);
+        return false;
+    }
     m_socialRules=dialog.Selection();
-    const SocialContributionResult preview=SocialContribution::Calculate(m_socialRules,0);
+    m_acceptedMode=requestedMode;
+    ui->checkBox_sb_change->setChecked(requestedMode==1);
+    ui->checkBox_sbgjj_change->setChecked(requestedMode==2);
     m_updating=true;
+    if(requestedMode==1 && previousMode!=1)ui->lineEdit_gjj->clear();
     const auto set=[this](const char* id,double value){m_fields[QString::fromLatin1(id)]->setText(QString::number(value,'f',2));};
-    set("social",preview.employeeSocial/100.0);
-    if(!ui->checkBox_sb_change->isChecked())set("fund",preview.employeeHousing/100.0);
     set("socialMin",m_socialRules.socialMin);set("socialMax",m_socialRules.socialMax);
     set("pensionRate",m_socialRules.rates[0].employee);set("medicalRate",m_socialRules.rates[1].employee);
     set("unemploymentRate",m_socialRules.rates[2].employee);
@@ -186,8 +207,10 @@ void QGZCHDlg::OpenSocialContribution()
     set("fundRate",m_socialRules.rates[5].employee);set("extraFundRate",m_socialRules.rates[6].employee);
     m_updating=false;
     Invalidate();
-    ui->status->setText(QStringLiteral("已确认 %1 参数 v%2；当前金额为最低基数预览。")
+    UpdateMode();
+    ui->status->setText(QStringLiteral("已确认 %1 参数 v%2；测算后按方案月工资填写个人缴费。")
         .arg(m_socialRules.regionName).arg(m_socialRules.version));
+    return true;
 }
 void QGZCHDlg::OpenDeductionItems()
 {
@@ -199,6 +222,7 @@ void QGZCHDlg::OpenDeductionItems()
     ui->lineEdit_zxfjkc->setText(QString::number(m_deductions.result.monthlySpecialCents/100.0,'f',2));
     m_updating=false;
     Invalidate();
+    ComputedFieldStyle::Apply(ui->lineEdit_zxfjkc,ComputedFieldStyle::Ready,false);
     ui->status->setText(QStringLiteral("已确认扣除项 v%1：专项附加 %2 元/月；面板月均 %3 元，年度项目按年计一次。")
         .arg(m_deductions.rules.version)
         .arg(m_deductions.result.monthlySpecialCents/100.0,0,'f',2)
@@ -206,22 +230,28 @@ void QGZCHDlg::OpenDeductionItems()
 }
 void QGZCHDlg::on_checkBox_sb_change_clicked()
 {
-    if (ui->checkBox_sb_change->isChecked()) ui->checkBox_sbgjj_change->setChecked(false);
-    UpdateMode(); Invalidate();
+    if(ui->checkBox_sb_change->isChecked())ConfigureSocialContribution(1);
+    else {m_acceptedMode=0;UpdateMode();Invalidate();}
 }
 void QGZCHDlg::on_checkBox_sbgjj_change_clicked()
 {
-    if (ui->checkBox_sbgjj_change->isChecked()) ui->checkBox_sb_change->setChecked(false);
-    UpdateMode(); Invalidate();
+    if(ui->checkBox_sbgjj_change->isChecked())ConfigureSocialContribution(2);
+    else {m_acceptedMode=0;UpdateMode();Invalidate();}
 }
 void QGZCHDlg::UpdateMode()
 {
-    ui->linkedParameters->setVisible(ui->checkBox_sb_change->isChecked() || ui->checkBox_sbgjj_change->isChecked());
-    const bool fund=ui->checkBox_sbgjj_change->isChecked();
-    for (const char* id : {"fundMin","fundMax","fundRate","extraFundRate"}) {
-        m_fields[id]->setEnabled(fund);
-        findChild<QLabel*>("label_"+QString::fromLatin1(id))->setEnabled(fund);
-    }
+    ui->linkedParameters->hide();
+    UpdateComputedFields();
+}
+void QGZCHDlg::UpdateComputedFields()
+{
+    const bool configured=!m_socialRules.regionId.isEmpty() &&
+        (ui->checkBox_sb_change->isChecked() || ui->checkBox_sbgjj_change->isChecked());
+    ComputedFieldStyle::Apply(ui->lineEdit_sb,!configured?ComputedFieldStyle::Missing:
+        ui->lineEdit_sb->text().isEmpty()?ComputedFieldStyle::Ready:ComputedFieldStyle::Calculated);
+    if(ui->checkBox_sb_change->isChecked())ComputedFieldStyle::Manual(ui->lineEdit_gjj);
+    else ComputedFieldStyle::Apply(ui->lineEdit_gjj,!configured?ComputedFieldStyle::Missing:
+        ui->lineEdit_gjj->text().isEmpty()?ComputedFieldStyle::Ready:ComputedFieldStyle::Calculated);
 }
 void QGZCHDlg::ShowResult(const SmartTaxResult& result)
 {
@@ -278,6 +308,7 @@ void QGZCHDlg::ShowResult(const SmartTaxResult& result)
         if (row.id=="adjustedFund") ui->lineEdit_gjj->setText(QString::number(row.value,'f',2));
     }
     m_updating=false;
+    UpdateComputedFields();
     ui->status->setText(QStringLiteral("测算完成，正在逐字展示。原版计算口径未作政策更新。"));
     ui->pushButton_showAll->setEnabled(true);
     m_timer->start(20);

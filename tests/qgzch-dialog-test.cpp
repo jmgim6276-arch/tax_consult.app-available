@@ -13,6 +13,7 @@
 #include <QTextDocument>
 #include "dialogs/qgzchdlg.h"
 #include "dialogs/deductionitemsdialog.h"
+#include "dialogs/socialcontributiondialog.h"
 #include "dialogs/annualplanningcontroller.h"
 #include "dialogs/stepplaintext.h"
 #include "mainwindow.h"
@@ -35,6 +36,16 @@ QString Narrative(const SmartTaxResult& result)
     const int start=result.detailHtml.indexOf("<div ");
     const int body=result.detailHtml.indexOf('>',start)+1;
     return result.detailHtml.mid(body,result.detailHtml.indexOf("</div>",body)-body);
+}
+void ChooseSocial(QGZCHDlg* dialog,QCheckBox* choice)
+{
+    const QString data=QFINDTESTDATA("../app/assets/social-contribution/regions.json");
+    if(!data.isEmpty())qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",data.toLocal8Bit());
+    QTimer::singleShot(0,dialog,[dialog](){
+        if(auto popup=dialog->findChild<SocialContributionDialog*>())
+            popup->findChild<QPushButton*>("socialConfirm")->click();
+    });
+    choice->click();
 }
 }
 class QGZCHDialogTest : public QObject
@@ -88,19 +99,28 @@ private slots:
             QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(Narrative(result).toUtf8(),QCryptographicHash::Sha256).toHex()),item["sha256"].toString());
             QGZCHDlg dialog; dialog.SetValues(inputs); dialog.show();
             QSignalSpy shown(&dialog,SIGNAL(CalculationShown()));
+            if(mode!=0) {
+                auto choice=dialog.findChild<QCheckBox*>(mode==1?"checkBox_sb_change":"checkBox_sbgjj_change");
+                QVERIFY(choice);choice->setChecked(false);ChooseSocial(&dialog,choice);
+                QVERIFY(choice->isChecked());
+                if(mode==1)dialog.findChild<QLineEdit*>("lineEdit_gjj")->setText(QString::number(inputs["fund"],'f',2));
+            }
             dialog.findChild<QPushButton*>("pushButton_calc")->click();
-            QTRY_COMPARE(shown.count(),1);
-            dialog.findChild<QPushButton*>("pushButton_showAll")->click();
-            QTextDocument expected; expected.setHtml(Narrative(result));
-            QCOMPARE(dialog.ResultText(),expected.toPlainText());
-            auto table=dialog.findChild<QTableWidget*>("tableWidget");
-            const auto expectedTable=item["table"].toArray();
-            QCOMPARE(table->rowCount(),expectedTable.size()); QCOMPARE(table->columnCount(),6);
-            for (int row=0;row<expectedTable.size();++row) {
-                const auto cells=expectedTable[row].toArray();
-                for(int column=0;column<cells.size();++column) {
-                    QVERIFY(table->item(row,column));
-                    QCOMPARE(table->item(row,column)->text(),cells[column].toString());
+            if(mode==0) {
+                QCOMPARE(shown.count(),0);
+                QVERIFY(dialog.findChild<QLabel*>("status")->text().contains(QStringLiteral("社保配置")));
+            } else {
+                QTRY_COMPARE(shown.count(),1);
+                dialog.findChild<QPushButton*>("pushButton_showAll")->click();
+                QVERIFY(dialog.ResultText().contains(QStringLiteral("月工资")));
+                auto table=dialog.findChild<QTableWidget*>("tableWidget");
+                QCOMPARE(table->rowCount(),3); QCOMPARE(table->columnCount(),6);
+                QVERIFY(dialog.findChild<QLineEdit*>("lineEdit_sb")->isReadOnly());
+                if(mode==2)QVERIFY(dialog.findChild<QLineEdit*>("lineEdit_gjj")->isReadOnly());
+                else QVERIFY(!dialog.findChild<QLineEdit*>("lineEdit_gjj")->isReadOnly());
+                for (int row=0;row<table->rowCount();++row) {
+                    for(int column=0;column<table->columnCount();++column)
+                        QVERIFY(table->item(row,column));
                 }
             }
             QDir().mkpath("capture");
@@ -116,6 +136,7 @@ private slots:
             modes.insert(mode);
         }
         QCOMPARE(modes,QSet<int>({0,1,2}));
+        qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
     }
     void invalidationAndAuthorization() {
         auto inputs=Inputs(m_oracle[0].toObject());
@@ -154,9 +175,9 @@ private slots:
         auto dialog=window.findChild<QGZCHDlg*>(); QVERIFY(dialog); QVERIFY(dialog->isVisible());
         auto social=dialog->findChild<QCheckBox*>("checkBox_sb_change");
         auto both=dialog->findChild<QCheckBox*>("checkBox_sbgjj_change");
-        social->click(); QVERIFY(social->isChecked());
-        both->click(); QVERIFY(both->isChecked()); QVERIFY(!social->isChecked());
-        social->click(); QVERIFY(social->isChecked()); QVERIFY(!both->isChecked());
+        ChooseSocial(dialog,social); QVERIFY(social->isChecked());
+        ChooseSocial(dialog,both); QVERIFY(both->isChecked()); QVERIFY(!social->isChecked());
+        ChooseSocial(dialog,social); QVERIFY(social->isChecked()); QVERIFY(!both->isChecked());
         auto monthly=dialog->findChild<QPushButton*>("pushButton_month");QVERIFY(monthly);monthly->click();
         QVERIFY(!dialog->isVisible());
         auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);

@@ -34,6 +34,7 @@ struct SmartTaxRequest
     Unit unit = Yuan;
     QMap<QString, double> values;
     bool hasSocialRules = false;
+    bool requireSocialConfirmation = false; // Annual Qt entry points; legacy oracle callers stay available.
     SocialContributionRules socialRules;
     DeductionSnapshot deductions;
     struct Shareholder {

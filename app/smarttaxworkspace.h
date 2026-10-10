@@ -7,6 +7,7 @@
 #include "workauthorization.h"
 #include <QWidget>
 #include <QVariant>
+#include <QPointer>
 
 class QComboBox;
 class QCheckBox;
@@ -29,6 +30,7 @@ class QScrollArea;
 class ScenarioHelpDialog;
 class ContractTemplateDialog;
 class QDialog;
+class QVariantAnimation;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -98,6 +100,9 @@ private:
     void UpdateAnnualResultGeometry();
     void ClearFieldErrors();
     void OpenSocialContribution();
+    bool ConfigureSocialContribution(int requestedMode);
+    void SelectAnnualSocialMode(int requestedMode);
+    void UpdateAnnualComputedFields();
     void OpenDeductionItems();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
@@ -129,6 +134,7 @@ private:
     QLabel* m_unitLabel = nullptr;
     QLabel* m_resultUnitLabel = nullptr;
     QWidget* m_introSpacer = nullptr;
+    QPointer<QVariantAnimation> m_annualShiftAnimation;
     QWidget* m_bodyLead = nullptr;
     QWidget* m_bodyTrail = nullptr;
     QVBoxLayout* m_form;
@@ -139,7 +145,9 @@ private:
     QList<QPushButton*> m_footerLinks;
     QHBoxLayout* m_resultHeaderLayout = nullptr;
     QHBoxLayout* m_resultActionsLayout = nullptr;
+    QHBoxLayout* m_bodyLineLayout = nullptr;
     QLabel *m_inputTitle, *m_resultTitle;
+    QPushButton* m_annualMonthly = nullptr;
     QMap<QString,QWidget*> m_fieldCells;
     QMap<QString,QLabel*> m_fieldLabels;
     QList<QGridLayout*> m_fieldGrids;

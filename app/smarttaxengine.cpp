@@ -325,6 +325,9 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         }
     }
     const QString id=scenario.id;
+    if(id=="annual-planning" && request.requireSocialConfirmation &&
+       (v.value("linked")==0 || !request.hasSocialRules))
+        return Error(r,"linked","请先选择一种社保缴费模式，并在社保配置窗口点“确定”。");
     if(id=="monthly-payroll") { MonthlyPayrollAdapter::Calculate(v,r.recordsInYuan,r);return r; }
     if(id=="equity-structure" || id=="company-closure") return SmartTaxReports::Generate(request,r);
     const SocialContributionRules* socialRules=nullptr;
