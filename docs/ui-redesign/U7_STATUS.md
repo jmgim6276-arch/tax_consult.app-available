@@ -1,5 +1,7 @@
 # U7 当前状态与 U6 文库复核
 
+> 本页保留 2026-10-09 Issue #48 的阶段状态与 `_18` 运行记录；下面入口和“当前”均限于当时。本分支最新年薪入口/版本见[当前版本](../current-version.md)，功能及未完成项见[年薪台账](ANNUAL_PLANNING_V11_AUDIT.md)。其它分支的后续候选不在本页审计范围。
+
 **核对日：2026-10-09。** 本页是 Issue [#48](https://github.com/jmgim6276-arch/caishui-suiyue/issues/48) 的当前交接摘要；[Draft PR #94](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/94) 和[版本入口](../current-version.md)记录提交、标签、包清单及回退。旧 `codex-spec.html`、`phase1-report.html` 是 2026-09-23 的阶段设想；界面以用户指定的原始录屏为排版依据，以 B 蓝白方案为配色依据。下文的“通过”只覆盖写明的证据，不代表全部场景逐页原样验收。
 
 **最新视觉证据：**用户额外批准的一轮已用于现役 `_18` 同 Qt 界面源码，四形式、居间费、多地收入各空态和实算共六张原生图已直接贴入聊天；[截图与原帧对照](U7_LAYOUT_EVIDENCE.md)及[4 Pass、0 Fail 日志](logs/u7-281-approved-u18-visual.log)可复查。前两页主要卡片位置接近录屏且测试状态零滚动；多地收入页仍缺录屏左栏八条和结果下方五条资料入口，最低月工资模式控件排版也不同。六图来自 Qt 测试程序，不是包内 EXE 直接截图。`_18` 包未变，尚不能标记逐页视觉验收完成。

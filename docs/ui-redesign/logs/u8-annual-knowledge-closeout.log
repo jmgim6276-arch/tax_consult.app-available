@@ -1,0 +1,16 @@
+2026-10-10 Annual planning knowledge closeout (Issue #50 / Draft PR #98)
+Scope: documentation, read-only governance/residue audit, local runtime identity marker.
+Application source unchanged: 5dd7e76a2874600808a00beac5176cdf30407085
+UTF-8/BOM/newline preservation: 11 touched Markdown files passed.
+Existing local Markdown link targets: 681 checked, 0 missing.
+AGENTS references: 13 checked; nested and direct parent bytes match.
+A01-A27 table: 27 unique entries; unresolved original-reference requirements retained.
+git diff --check: passed. app/ and tests/: no changes.
+Runtime manifest: 5521 file hashes verified; START.cmd matches baseline; no missing inherited assets.
+Build correction: actual Release CXXFLAGS have -O2 and do not have -ffloat-store.
+Desktop target / live PID: observed in separate read-only CIM + shortcut check; current preview present.
+Inventory: tracked/unignored project and Markdown files enumerated; other worktree contents out of scope.
+Memory: no project-owned editable surface found; host-generated memory read-only/out of scope.
+No new compile, business tests or report generation this documentation stage; prior results remain dated evidence.
+No processes stopped; no shortcuts, files, branches or worktrees deleted. Review scene preserved.
+Pending: user trial, policy effective dates, original same-parameter samples, same-plan monthly table, dynamic explanation resources, report-format parity, customer release, cleanup confirmation.

@@ -1,9 +1,10 @@
 # 年薪规划“扣除项”窗口：Qt 接入记录
 
-关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50#issuecomment-6081572888)、[Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。需求依据是用户提供的《扣除项弹窗_接入App_Codex任务书_2026-10-09.md》和只读参考目录 `deduction-panel` 的 838×724 `preview.png`、`rules.py`。参考图是原型画面，不是原始软件截图。
+关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50#issuecomment-6081572888)、[Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。需求依据是用户提供的《扣除项弹窗_接入App_Codex任务书_2026-10-09.md》和只读参考目录 `deduction-panel` 的 838×724 `preview.png`、`rules.py`。参考图是原型画面，不是原始软件截图。现役入口和运行身份统一见[当前版本](../current-version.md)。
 
 ## 接口和状态
 
+- 截至 2026-10-10，扣除项窗口可选；未选时保留每月金额手填入口，含 0 元，输入框可编辑。手动编辑会退出已确认面板模式；社保配置仍为必选，不能把两者的提交条件混用。
 - 年薪主页 `smartTaxFieldHelp_special` 与独立 `QGZCHDlg` 的 `deductionItemsEdit` 都打开原生 Qt 窗口。保留标题、三列、八组项目、说明、黄底只读值、白底输入和底部月均汇总；原生窗口标题栏可拖动。贷款和租金互斥；未勾选项目禁用下属控件。取消或关闭不改本次方案；确认前重新校验金额和规则，另要求用户明确核对资格。
 - `app/deduction-items/rules.json` 是独立的规则数据源：适用年度、规则版本、项目金额、租金档位、逐项来源与适用期分别记录。构建脚本将它复制到 EXE 旁 `deduction-items/rules.json`。技术人员维护这份文件并递增版本；即使忘记递增，内容指纹变化也使旧确认失效。用户选择仅存在当前窗口的年薪方案内存里，不写参考原型的 `current.json`，也不写全局共享文件。登录账号切换要求重启 App，旧内存不会跨进程带入。
 - 确认后的快照包含规则版本、文件内容指纹、原始选择和分项结果。引擎重新计算并核对快照，不信任窗口给出的汇总数字；异步请求含独立快照，输入、场景或资格变化使旧结果不能回填。手动改写“每月专项附加扣除”字段会退出窗口配置模式，恢复原手填算法。
@@ -13,11 +14,13 @@
 
 - 参考窗口没有每项适用起止月。当前内部测算暂按勾选的逐月项目覆盖方案的全部发薪月数；若中途满足或失去资格，须手工核对。年度汇算后的“月均到手”只是全年结果均分，不是月度预扣实发额。
 - 住房、家庭、医疗票据、年金工资比例、商业保险产品和税延养老试点地区/2026 适用性无法由本窗口金额自动证明。确认时要求人工核对；此阶段不形成申报资格判断。参考图含“税收递延年金”原文，法律分类按符合规定的税收递延型商业养老保险“其他扣除”处理。规则来源、日期、适用主体、计算例和风险等级已写入 [Issue 评论](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50#issuecomment-6081572888)。
-- 现役 `_19` 完整包未更换；此处为单独的内部 App 构建，不带 `_19` 的完整原版 PPT 运行环境，也未经客户发行验收。
+- 本分支 `_19` 原目录未更换。最新年薪试用目录已继承 `_19` 的 PPT Python/模板和完整资源，并有逐件哈希凭证；本轮未重跑报告生成或跨格式对照，也未经客户发行验收。旧扣除阶段部署不作为当前入口，见[当前版本](../current-version.md)。
 
 ## 验证证据
+
+以下是 2026-10-09 接入阶段证据；最新可选手填行为和两个年薪入口回归见[验收台账](ANNUAL_PLANNING_V11_AUDIT.md)。
 
 - [Qt 年薪及原工资基准回归](logs/u8-deduction-final-smart-regression.log)：新增规则边界、默认 `10500`、参考末态 `9843.67`、6/12 月期间、确认/取消、跨场景、旧异步结果、元/万元，连同原年薪样例 C、社保联动及 88 组历史工资基准。
 - [独立年薪入口回归](logs/u8-deduction-qgzch-test.log)：弹窗取消/确认和三种历史模式。
 - [125% 缩放测试](logs/u8-deduction-scale125.log)与 [838×724 Qt 截图](screenshots/deduction-qt-838x724.png)、[125% Qt 截图](screenshots/deduction-qt-125pct.png)均由实际 Qt 控件在测试程序中抓取；不是部署 EXE 直接抓屏。截图对照参考原型的字段、顺序、颜色、金额和边界；系统标题栏与系统微调箭头保留原生样式。
-- 业务版 App 构建、哈希、部署规则文件及短时运行见本阶段 `docs/current-version.md` 的当前记录和 [最终构建日志](logs/u8-deduction-business-final-build.log)。
+- 业务版 App 构建、哈希、部署规则文件及短时运行见[当前版本](../current-version.md)中保留的历史扣除阶段记录和 [最终构建日志](logs/u8-deduction-business-final-build.log)。

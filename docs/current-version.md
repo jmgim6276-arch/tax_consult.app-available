@@ -1,16 +1,58 @@
 # 当前版本与下次续做
 
-> **现役摘要：**当前供本机测试的完整业务候选是下方的 `_19`；`_18` 是整目录回退点。[七板块差异台账](ui-redesign/MODULE_PARITY_AUDIT.md)说明仍未达到的原录屏对齐。更早日期段落是历史记录；其中 `_13`—`_15` 写出的根目录 `START.cmd` 路径已证实不存在。
+> **本分支现役答案：**年薪最新试用入口为桌面 `年薪规划_蓝白同屏_内部试用.lnk`，指向下表独立试用目录。`_19` 是本分支继承的完整资源基线与运行回退点，不代表本机所有工作流的最新版本。下方历史阶段记录不作为当前入口。
 
-## 年薪规划：五行输入、必选社保配置与蓝白同屏结果
+## 年薪规划：现役入口与知识收尾（2026-10-10）
 
-2026-10-10，关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50) 和 [Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。起点 `874dfea42f96afba5e38c2867e8cc047ee03a851` / `checkpoint/20261009-deduction-qt-app-integration`；本阶段检查点为 `checkpoint/20261010-annual-same-page-bluewhite`。用户提供的深色截图只作排列参考，**App 继续使用原有蓝白配色**。年薪主页与独立年薪窗口的两个社保模式勾选框均打开社保配置窗，取消保留原方案，确认后传入整组地区规则。未确认社保配置不能测算；系统按候选月工资回填只读个人社保，单社保联动时公积金手填，双联动时公积金只读回填。专项扣除弹窗可选，未选时仍可手填。主页仅显示五行输入；结果出现后标题与表单上移，完整说明、三类企业表格和页底链接同屏，无需滚动，原引擎导出 HTML 不变。
+关联 [Issue #50](https://github.com/jmgim6276-arch/caishui-suiyue/issues/50)、[Draft PR #98](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/98)。本轮只校正文档与运行身份，不改代码、不重编译、不重新做报告验收。
 
-[蓝白 1248×828 截图](ui-redesign/screenshots/annual-planning-qt-same-page-bluewhite-1248.png)由原生 Qt 测试程序生成；该尺寸下外层、表单、结果区滚动最大值均为 0。[主窗口原生回归](ui-redesign/logs/u8-annual-same-page-smart-native.log) 51 Pass、0 Fail、1 Skip（Excel worker 用例需要单独配置路径）；最终动画清理补丁后[定向复测](ui-redesign/logs/u8-annual-same-page-final-smoke.log) 5 Pass、0 Fail；[独立年薪窗口回归](ui-redesign/logs/u8-annual-same-page-qgzch-native.log) 7 Pass、0 Fail。[完整业务源码编译](ui-redesign/logs/u8-annual-same-page-business-build.log)退出 0。脚本部署时旧试用进程占用 `qsvgicon.dll`，故没有覆盖旧 `build/business-engine/deploy/release`；独立试用目录 `build/annual-preview-20261010` 从 `_19` 的完整 `program` 复制运行依赖，替换新编译 EXE 和两组版本化规则。新 EXE SHA256 `59b46883b3bd4b651a2acebb8e9547fd24471f0b9647289b07090a1d392d9728`，社保源 `77b1d85ee9f5136cc95643cfb396102fc7a59b336d4694689625418695b4166f`，扣除规则 `d00dba56f51105e400b89e6ebeff4beb4d238ac01211cc2c4c7358cfb6711d5e`。文库索引、Excel/PDF worker、PDFium、PPT Python 与模板均在该目录；从该目录启动后 5 秒仍运行，桌面入口为 `年薪规划_蓝白同屏_内部试用.lnk`。这仍是本机内部试用，不是客户发布包。
+| 项 | 当前事实 |
+| --- | --- |
+| 实际开发工作树 | `C:\Users\10255\.paseo\worktrees\1j4cssp1\ignorant-racoon\build\annual-planning-worktree`，分支 `feat/qt-annual-planning-v11-20261009`；外层检出不是本阶段代码权威 |
+| 应用代码／运行源码 | `5dd7e76a2874600808a00beac5176cdf30407085` / `checkpoint/20261010-annual-same-page-bluewhite` |
+| 本轮文档检查点 | `checkpoint/20261010-annual-knowledge-closeout`；Base 为上述代码提交；Runtime `unchanged:5dd7e76a2874600808a00beac5176cdf30407085` |
+| 当前年薪试用入口 | `build/annual-preview-20261010/START.cmd`；桌面 `年薪规划_蓝白同屏_内部试用.lnk` 指向其中 `program/caishui-ui-shell.exe` |
+| 试用目录 manifest SHA256 | `00f6923a6e299c7d02b92ff1c2ee17be1006d3f7845381369a0dc804be562bef`；本轮补写身份清单，未覆盖程序文件 |
+| 试用 EXE SHA256 | `59b46883b3bd4b651a2acebb8e9547fd24471f0b9647289b07090a1d392d9728`；与 `build/business-engine/release` 新编译产物一致 |
+| 实际构建参数 | Qt 5.9 / MinGW 5.3 i686，Release `business_engine`、`-O2`；当前 Makefile 与编译日志均**没有** `-ffloat-store`。此前 PR 中的该参数说法已更正；不能继承 `_19` 的报告编译等价结论 |
+| 完整资源基线／运行回退 | `C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`；源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`；manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba` |
+| 更早资源来源 | U6 `_2` manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`；通过 `_19` 继承，未变更原目录 |
+| 本轮源码回退 | `checkpoint/20261010-annual-same-page-bluewhite`，仅回退本轮知识修正；回退年薪功能本身用 `checkpoint/20261009-deduction-qt-app-integration` |
 
-[125% 缩放回归](ui-redesign/logs/u8-annual-same-page-scale125.log) 3 Pass、0 Fail；1248×828 下外层、表单和结果区滚动最大值仍为 0。
+### 用户已确认的年薪合同
 
-现役完整包 `_19` 保持原样：`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`，manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，包内源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`；运行回退为 `_19` 整目录，源码回退为 `checkpoint/20261009-deduction-qt-app-integration`。下一步由用户在独立试用目录复核弹窗选择、蓝白排列及实际输入数值；地区政策适用期和完整报告同参对照仍按 Issue #50 后续处理。
+深色截图只作排列参考，**保留原 App 蓝白配色**。主页只显示年收入、个人社保、个人公积金、专项扣除和发薪月份五行。两个互斥模式均触发社保配置，取消恢复原模式与方案；确定才交付版本化地区整组规则。社保必选且金额只读，单社保联动时公积金手填，双联动时公积金自动回填。必选计算字段复用未配置／已配置／已计算样式。专项扣除可选，手填入口保留。
+
+结果出现时标题与表单用 240ms 动画上移，完整主结果、说明、三类企业表格和页底链接同屏。税率、搜索及导出 HTML 未改。右上“查看逐月缴税情况”只打开独立 `monthly-payroll` 场景，需要另填各月工资；同方案月表仍待实现。详细状态只在 [A01–A27 台账](ui-redesign/ANNUAL_PLANNING_V11_AUDIT.md)维护。
+
+### 当前证据与边界
+
+- [本轮知识收尾检查](ui-redesign/logs/u8-annual-knowledge-closeout.log)：改动文档的本地链接、UTF-8/换行、A01–A27 唯一行及规则引用检查通过；属于静态/文件核验，不是新业务回归。
+- [运行身份凭证](ui-redesign/evidence/u8-annual-preview-identity.json)：5518 个继承文件逐件哈希一致，1 个新 EXE 与 2 个规则文件共形成 5521 条清单；`START.cmd` 与基线一致。文库、Excel/PDF worker、PDFium、PPT Python 与模板在目录中；存在不等于本轮报告生成／等价验收通过。
+- 本轮查到该试用 EXE 的活跃进程与正确桌面目标。旧 `年薪规划_社保配置_内部试用.lnk` 仍指向 `build/business-engine/deploy/release`。旧部署曾因锁定 DLL 中断，EXE 仍是上一扣除阶段；相对完整基线缺 2532 个文件、没有 PPT Python／模板，不作为本轮入口，保留待用户复核。
+- 前序[主窗口原生回归](ui-redesign/logs/u8-annual-same-page-smart-native.log) 51 Pass、0 Fail、1 Skip（Excel worker 路径未配置）；最终补丁后[定向复测](ui-redesign/logs/u8-annual-same-page-final-smoke.log) 5 Pass、0 Fail；[独立年薪](ui-redesign/logs/u8-annual-same-page-qgzch-native.log) 7 Pass、0 Fail；[125% Qt 缩放](ui-redesign/logs/u8-annual-same-page-scale125.log) 3 Pass、0 Fail。1248×828 下外层、表单、结果区滚动最大值均为 0。[截图](ui-redesign/screenshots/annual-planning-qt-same-page-bluewhite-1248.png)来自 Qt 测试程序。[业务编译日志](ui-redesign/logs/u8-annual-same-page-business-build.log)退出 0；不是干净 Windows 或另一机器的系统 DPI 验收。
+- `pending`：地区政策适用期、原版 A→B／黑龙江等同参数数字、同方案月表、缺源动态说明、四类报告逐格式对照与客户发行。PR 保持 Draft OPEN；未合并、未向客户分发。具体远端提交与检查状态在 PR 和本轮交接中核对。
+
+### 知识事实面与保留现场
+
+| 事实面 | 状态 | 处理与范围 |
+| --- | --- | --- |
+| 代码 | verified-current | 核对当前提交、模式/规则调用及原生回归；未修改源码 |
+| 运行态 | changed-and-verified | 补试用 manifest，核对全部清单哈希、活跃进程和快捷方式；没有停止进程 |
+| 文档 | changed-and-verified | 更新年薪台账、两份接入记录与设计/历史入口；通过定向链接和静态检查 |
+| 规则 | verified-current | 本工作树和直接上级 `AGENTS.md` 内容一致；规则引用存在，无 CLAUDE/override 冲突；遵守 Issue/PR/检查点流程 |
+| 记忆 | out-of-scope | 未发现本项目可维护记忆文件；宿主生成记忆保持只读，未创建记忆副本 |
+| 工作区 | pending | 会话残留已盘点；当前 worktree/分支、运行目录、构建与测试工程全部保留，未执行清场 |
+
+只读清场预览：7 个历史截图目录共 74 文件、约 7.36 MiB（`build/annual-final-capture*`、`build/annual-test-capture`、`build/test-capture-social*`）；`build` 顶层单次日志、提交/PR草稿和盘点脚本，以及根目录 `build-annual-current.log`、`build-annual-final.log`。其中失败尝试先保留为复现现场，不因已提交通过证据而立即删。旧社保试用快捷方式也是退役候选，目标目录与依赖须另行确认；不把整个 `business-engine` 目录列为可直接删除项。
+
+`out-of-scope`：外层旧检出、其他 worktree 的内容与宿主记忆。本轮另观察到 `_23` 候选进程（manifest 源码 `6a0be4d78917e42f1c91d621eeb80e2c357f039e`），它属于另一工作流，本轮未作内容/报告审计，也未改动。**复核现场仍保留，等待用户确认后清场。**
+
+下一步：用户从蓝白同屏入口复试弹窗取消/确认和实际收入；继续 Issue #50 的政策适用期及原版同参验收。若用户在本次汇报后确认清场，再逐项清理获准的历史捕图/草稿/旧快捷方式，保留当前试用、源码与回退点。
+
+## 历史阶段记录
+
+以下为各日期当时的源码、运行入口和验证结论；其中“现役”“待实现”和快捷方式名称均指该阶段，不覆盖上面的现役答案。更早 `_13`—`_15` 根目录 `START.cmd` 路径已证实不存在，其他七板块差异见[台账](ui-redesign/MODULE_PARITY_AUDIT.md)。
 
 ## 年薪规划：扣除项弹窗接入实际 Qt App
 
@@ -18,7 +60,7 @@
 
 [年薪及 88 组原工资回归](ui-redesign/logs/u8-deduction-final-smart-regression.log) 11 Pass、0 Fail；[独立年薪窗口回归](ui-redesign/logs/u8-deduction-qgzch-test.log) 4 Pass、0 Fail；[125% 缩放测试](ui-redesign/logs/u8-deduction-scale125.log) 3 Pass、0 Fail。[838×724](ui-redesign/screenshots/deduction-qt-838x724.png)与 [125%](ui-redesign/screenshots/deduction-qt-125pct.png)截图来自 Qt 测试程序，非部署 EXE 直接抓屏。`git diff --check` 与规则 JSON 语法检查通过；[完整业务版独立构建](ui-redesign/logs/u8-deduction-business-final-build.log)退出 0。内部部署位于 `build/business-engine/deploy/release`；EXE SHA256 `2fd5bd25c5f839941b370506bd7e47722bc67b64b533ab874f2093e67f0aff05`，随包规则 JSON SHA256 `d00dba56f51105e400b89e6ebeff4beb4d238ac01211cc2c4c7358cfb6711d5e` 与源码一致，社保源、Excel/PDF worker、PDFium 和文库目录均在；从该部署路径启动 5 秒仍运行，之后仅结束本次测试进程。
 
-**现役完整包仍为 `_19`，并未替换：**`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`；manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，包内应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`；本次内部构建为 Qt 5.9/MinGW 32 位 Release、`-ffloat-store` 业务构建。桌面 `年薪规划_扣除项_内部试用.lnk` 只指向本次内部部署目录。新源码运行状态 `pending:checkpoint/20261009-deduction-qt-app-integration`；源码回退 `checkpoint/20261009-social-dialog-layout-fix`，运行回退 `_19` 整目录。下一步核对政策资格、真实项目适用月份与用户在实际 App 中的试用；当前逐月项目暂按方案全部发薪月份适用，需人工资格复核。PR 保持 Draft，不合并、不向客户分发。
+**现役完整包仍为 `_19`，并未替换：**`C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_19\START.cmd`；manifest SHA256 `b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba`，包内应用源码 `7944a8974811ff822a1ef1af70c6bce97e817d45`，U6 `_2` 资源基线 manifest SHA256 `fe72cdc20b404f439d0d412c1a989567a8f52937545bd2a0e4cb8e8220fc6233`；本次内部构建为 Qt 5.9/MinGW 32 位 Release 业务构建；2026-10-10 按构建日志复核更正：该阶段并无 `-ffloat-store` 参数。桌面 `年薪规划_扣除项_内部试用.lnk` 只指向本次内部部署目录。新源码运行状态 `pending:checkpoint/20261009-deduction-qt-app-integration`；源码回退 `checkpoint/20261009-social-dialog-layout-fix`，运行回退 `_19` 整目录。下一步核对政策资格、真实项目适用月份与用户在实际 App 中的试用；当前逐月项目暂按方案全部发薪月份适用，需人工资格复核。PR 保持 Draft，不合并、不向客户分发。
 
 ## 年薪规划：社保配置弹窗布局与拖动修正
 
