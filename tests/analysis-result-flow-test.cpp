@@ -11,6 +11,7 @@
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QFile>
+#include <QFrame>
 #include <QLabel>
 #include <QPushButton>
 #include <QSettings>
@@ -28,184 +29,185 @@ public slots:
     void Capture(const QUrl& url) { opened.append(url); }
 };
 
+#include <QCheckBox>
+#include <QRadioButton>
+#include <QTest>
+
 int main(int argc, char** argv)
 {
-    QApplication app(argc, argv);
-    QTemporaryDir temp;
-    if (!temp.isValid()) return 1;
-    app.setOrganizationName("CaishuiTests");
-    app.setApplicationName("AnalysisResultFlow");
+    QApplication application(argc, argv);
+    QTemporaryDir temporary;
+    application.setOrganizationName("CaishuiTests");
+    application.setApplicationName("FinancialReviewFlow");
     QSettings::setDefaultFormat(QSettings::IniFormat);
-    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, temp.path());
-    const QString config = temp.path() + "/legacy-ppt.ini";
-    QSettings settings(config, QSettings::IniFormat);
-    settings.setValue("themes/financial", "color");
-    settings.setValue("themes/tax", "green");
-    settings.sync();
-    qputenv("SYY_LEGACY_PPT_CONFIG", config.toLocal8Bit());
-    QList<FileRequirement> files;
-    files << FileRequirement("financial-statements", QStringLiteral("财务报表文件"), QString(), QStringList() << "xlsx");
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, temporary.path());
+    QList<FileRequirement> requirements;
+    requirements << FileRequirement("financial-statements", QStringLiteral("财务报表"), QString(), {"xlsx"});
     QScrollArea window;
     window.setWidgetResizable(true);
-    AnalysisWorkspace workspace(AnalysisModuleDefinition("financial-statements", QStringLiteral("财务报表分析"), QString(), files));
+    AnalysisWorkspace workspace(AnalysisModuleDefinition("financial-statements", QStringLiteral("财税体检"), QString(), requirements));
     window.setWidget(&workspace);
-    QObject::connect(&workspace, &AnalysisWorkspace::ValidationRequested, &workspace,
-            [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) {
-        workspace.SetValidationResult(id, true, QStringLiteral("校验通过"));
-    });
-    quint64 reviewId = 0, exportId = 0;
-    int reviews = 0, exports = 0, packages = 0;
+    window.resize(1058, 788);
+    window.show();
+    quint64 validationId = 0;
+    quint64 reviewId = 0;
+    quint64 exportId = 0;
+    int validations = 0;
+    int reviews = 0;
+    int exports = 0;
     AnalysisExportRequest snapshot;
+    AnalysisParameters context;
+    QObject::connect(&workspace, &AnalysisWorkspace::ValidationRequested, &workspace,
+        [&](const QString&, quint64 request, const QStringList&, const AnalysisParameters&) {
+            validationId = request;
+            ++validations;
+        });
     QObject::connect(&workspace, &AnalysisWorkspace::ReviewRequested, &workspace,
-            [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) { reviewId = id; ++reviews; });
-    QObject::connect(&workspace, &AnalysisWorkspace::GenerationRequested, &workspace,
-            [&](const QString&, quint64, const QStringList&, const AnalysisParameters&) { ++packages; });
+        [&](const QString&, quint64 request, const QStringList&, const AnalysisParameters& parameters) {
+            reviewId = request;
+            context = parameters;
+            ++reviews;
+        });
     QObject::connect(&workspace, &AnalysisWorkspace::ExportRequested, &workspace,
-            [&](const QString&, quint64 id, const AnalysisExportRequest& request) { exportId = id; snapshot = request; ++exports; });
+        [&](const QString&, quint64 request, const AnalysisExportRequest& exportRequest) {
+            exportId = request;
+            snapshot = exportRequest;
+            ++exports;
+        });
     UrlCapture urls;
     QDesktopServices::setUrlHandler("file", &urls, "Capture");
     const auto fail = [](const char* message) { qCritical("FAIL: %s", message); return 1; };
-    workspace.SetPreviewReadyState(QStringList() << "synthetic.xlsx");
     QPushButton* analyze = workspace.findChild<QPushButton*>("primaryButton");
-    QPushButton* generate = workspace.findChild<QPushButton*>("exportReportButton");
     QStackedWidget* pages = workspace.findChild<QStackedWidget*>("analysisPages");
     AnalysisResultWidget* result = workspace.findChild<AnalysisResultWidget*>();
-    InlinePreviewWidget* preview = workspace.findChild<InlinePreviewWidget*>();
-    if (!preview || !preview->isHidden()) return fail("preview must start hidden");
-    QComboBox* type = workspace.findChild<QComboBox*>("reportTypeSelect");
-    QComboBox* format = workspace.findChild<QComboBox*>("reportFormatSelect");
-    analyze->click(); analyze->click();
-    if (reviews != 1 || packages || exports || !urls.opened.isEmpty()) return fail("first click must only analyze once");
+    if (!analyze || !result || analyze->isEnabled()
+            || workspace.findChild<QPushButton*>("financialDetailsButton"))
+        return fail("empty state or single navigation action invalid");
+    workspace.findChild<FileSlotWidget*>()->SetFilePath("anonymous.xlsx");
+    FinancialPreviewData preview;
+    preview.company = QStringLiteral("匿名财税验收有限公司");
+    preview.period = QStringLiteral("2026年一季度");
+    preview.amountUnit = QStringLiteral("万元");
+    preview.values = {{QStringLiteral("收入金额"), 9.0, false},
+        {QStringLiteral("成本金额"), 5.0, false}, {QStringLiteral("税金金额"), 0.18, false},
+        {QStringLiteral("费用金额（期间费用）"), 1.98, false},
+        {QStringLiteral("利润金额（利润总额）"), -1.84, false},
+        {QStringLiteral("营业利润率"), -0.2, true}, {QStringLiteral("毛利率"), 0.4444, true},
+        {QStringLiteral("净利率"), -0.2044, true}};
+    workspace.SetFinancialPreview(validationId, preview);
+    workspace.SetValidationResult(validationId, true, QStringLiteral("valid"));
+    QTest::qWait(1500);
+    QWidget* amountCard = workspace.findChildren<QWidget*>("financialOverviewCard").at(0);
+    if (amountCard->findChild<QLabel*>("financialOverviewValue")->text() != QStringLiteral("9.00")
+            || amountCard->property("targetValue").toDouble() != 9.0)
+        return fail("automatic import value did not settle to the parsed amount");
+    const int stableValidations = validations;
+    QComboBox* industry = workspace.findChild<QComboBox*>("analysisIndustrySelect");
+    industry->setCurrentIndex(industry->findData("manufacturing"));
+    if (validations != stableValidations || amountCard->property("targetValue").toDouble() != 9.0)
+        return fail("parameter change reparsed or cleared displayed data");
+    analyze->click();
+    analyze->click();
+    if (reviews != 1 || context.industry != QStringLiteral("manufacturing") || exports != 0)
+        return fail("analysis did not freeze parameters or generated an unsolicited export");
     AnalysisSummary summary;
-    summary.analysisId = "snapshot-one";
-    summary.company = QStringLiteral("示例企业 <合成数据> & 测试");
-    summary.period = QStringLiteral("2026年二季度");
-    summary.context = QStringLiteral("制造业 / 一般纳税人 / 小微企业 / 城区");
-    summary.financialAdvantages << QStringLiteral("营业收入增长，经营保持盈利");
-    summary.financialRisks << QStringLiteral("应收账款回收需持续关注");
-    summary.financialActions << QStringLiteral("跟踪账龄及收款进度");
-    summary.financialConclusion = QStringLiteral("此处为流程验证使用的合成简报。");
-    summary.taxScore = 96;
-    summary.taxTitle = QStringLiteral("税务健康状况良好");
-    summary.taxConclusion = QStringLiteral("以上为合成数据，用于检查结果页与导出流程。");
-    summary.taxAdvantages << QStringLiteral("资产类");
-    summary.taxRisks << QStringLiteral("税负率指标");
-    summary.dashboardAmountUnit = QStringLiteral("万元");
-    summary.dashboardValues.append({QStringLiteral("收入金额"), 9.0, false});
-    summary.dashboardValues.append({QStringLiteral("毛利率"), 0.4444, true});
-    workspace.SetAnalysisReady(reviewId + 1, summary);
-    if (pages->currentWidget() == result) return fail("stale analysis switched page");
+    summary.analysisId = "financial-snapshot";
+    summary.company = preview.company;
+    summary.period = preview.period;
+    summary.financialRisks = QStringList() << QStringLiteral("获利效率偏低");
+    summary.financialRiskDetails = QStringList() << QStringLiteral("营业利润为负，需要结合原始凭证核对。");
+    summary.financialActions = QStringList() << QStringLiteral("核对成本与费用");
+    summary.financialActionDetails = QStringList() << QStringLiteral("核对期间费用构成，不改变已导入金额。");
+    summary.taxTitle = QStringLiteral("需核验的涉税指标");
+    summary.taxConclusion = QStringLiteral("本结果为风险提示，不等同于违法结论。");
+    summary.taxRisks = QStringList() << QStringLiteral("税负率指标");
+    summary.taxRiskDetails = QStringList() << QStringLiteral("完整税务说明必须进入连续正文。");
+    summary.financialConclusion = QStringLiteral("匿名结论\n").repeated(40);
+    summary.dashboardAmountUnit = preview.amountUnit;
+    summary.dashboardValues = preview.values;
     workspace.SetAnalysisReady(reviewId, summary);
-    const QList<QLabel*> dashboardValues = result->findChildren<QLabel*>("analysisDashboardValue");
-    if (dashboardValues.size() != 2 || dashboardValues.at(0)->text() != QStringLiteral("9.00万元")
-            || dashboardValues.at(1)->text() != QStringLiteral("44.44%"))
-        return fail("dashboard values did not preserve source units or ratios");
-    if (pages->currentWidget() == result || exports != 1 || generate->isEnabled()
-            || snapshot.analysisId != summary.analysisId || snapshot.reportType != "financial" || snapshot.format != "html")
-        return fail("analysis must request inline financial HTML without leaving the workspace");
-    const QString previewPath = temp.path() + QStringLiteral("/中文 预览.html");
-    QFile previewFile(previewPath);
-    if (!previewFile.open(QIODevice::WriteOnly)) return fail("preview fixture creation");
-    previewFile.write("<html><body><h1>Preview</h1><table><tr><td>123.45</td></tr></table><canvas></canvas></body></html>");
-    previewFile.close();
-    workspace.SetExportReady(exportId + 1, previewPath);
-    if (!preview->isHidden()) return fail("stale preview was displayed");
-    workspace.SetExportReady(exportId, previewPath);
-    if (preview->isHidden() || !preview->IsExpanded() || !urls.opened.isEmpty()
-            || pages->currentWidget() == result || !analyze->isEnabled())
-        return fail("generated report must expand inline without opening another page or browser");
-    preview->findChild<QPushButton*>("inlinePreviewOpen")->click();
-    if (urls.opened.size() != 1 || urls.opened.last().toLocalFile() != previewPath)
-        return fail("inline browser action must open its own HTML");
-    preview->findChild<QPushButton*>("inlinePreviewFullView")->click();
-    if (pages->currentWidget() != result || !generate->isEnabled()) return fail("full-view action failed");
-    if (!workspace.findChild<QLabel*>("summaryCompany")->text().contains("<")) return fail("company plain text lost");
-    // Reading controls must not request new analysis or alter the export snapshot.
-    window.resize(1040, 820);
-    window.show();
-    QApplication::processEvents();
-    ReadingView* reader = result->findChild<ReadingView*>();
+    if (pages->currentWidget() != result || exports != 0)
+        return fail("analysis did not navigate directly, or exported without explicit choice");
     QTextBrowser* body = result->findChild<QTextBrowser*>("analysisSummaryBrowser");
     const QString plain = body->toPlainText();
-    reader->SetZoomPercent(200);
-    reader->findChild<QToolButton*>("readingFind")->click();
-    reader->findChild<QLineEdit*>("readingQuery")->setText(QStringLiteral("税务"));
-    body->verticalScrollBar()->setValue(body->verticalScrollBar()->maximum() / 2);
-    const int readingPosition = body->verticalScrollBar()->value();
-    result->findChild<QPushButton*>("secondaryButton")->click();
-    preview->findChild<QPushButton*>("inlinePreviewFullView")->click();
-    QApplication::processEvents();
-    if (reviews != 1 || pages->currentWidget() != result || body->toPlainText() != plain
-            || body->verticalScrollBar()->value() != readingPosition)
+    if (!plain.contains(QStringLiteral("完整税务说明")) || !plain.contains(QStringLiteral("营业利润为负"))
+            || !plain.contains(QStringLiteral("核对期间费用构成"))
+            || !result->findChildren<QLabel*>("analysisDashboardValue").isEmpty())
+        return fail("full source descriptions missing or duplicate dashboard remains");
+    QCheckBox* hidden = result->findChild<QCheckBox*>("resultHideCompany");
+    if (!hidden->isChecked() || result->findChild<QLabel*>("summaryCompany")->text().contains(preview.company))
+        return fail("default company masking missing");
+    hidden->setChecked(false);
+    if (!result->findChild<QLabel*>("summaryCompany")->text().contains(preview.company)
+            || workspace.findChild<QCheckBox*>("financialHideCompany")->isChecked())
+        return fail("company visibility did not synchronize across pages");
+    hidden->setChecked(true);
+    QComboBox* format = result->findChild<QComboBox*>("reportFormatSelect");
+    for (int mode = 0; mode < 2; ++mode)
     {
-        qInfo("return reviews=%d page=%d same=%d scroll=%d/%d expected=%d size=%dx%d", reviews, pages->currentIndex(), body->toPlainText() == plain, body->verticalScrollBar()->value(), body->verticalScrollBar()->maximum(), readingPosition, body->width(), body->height());
-        return fail("reading operations or return invalidated the completed analysis");
-    }
-    const quint64 stableReview = reviewId;
-    workspace.findChild<QComboBox*>("financialHtmlThemeCombo")->setCurrentIndex(0);
-    if (reviews != 1 || !workspace.SelectedParameters().IsComplete() || pages->currentWidget() != result)
-        return fail("appearance change invalidated analysis");
-    for (int report = 0; report < 2; ++report)
-        for (int fileFormat = 0; fileFormat < 2; ++fileFormat)
+        format->setCurrentIndex(mode);
+        const QList<QToolButton*> themes = result->findChildren<QToolButton*>("reportThemeTile");
+        if (themes.size() != 6) return fail("six visual themes missing");
+        for (QToolButton* tile : themes)
+            if (tile->icon().isNull()) return fail("genuine theme preview asset missing");
+        themes.last()->click();
+        if (mode == 1 && workspace.SelectedParameters().reportAppearance.pptTheme != QStringLiteral("color"))
+            return fail("mixed five-style PPT not selectable");
+        for (int report = 0; report < 2; ++report)
         {
-            type->setCurrentIndex(report); format->setCurrentIndex(fileFormat);
+            QPushButton* generate = result->findChild<QPushButton*>(report ? "exportTaxReportButton" : "exportReportButton");
             const int before = exports;
-            generate->click(); generate->click();
+            generate->click();
+            generate->click();
             if (exports != before + 1 || snapshot.analysisId != summary.analysisId
                     || snapshot.reportType != (report ? "tax" : "financial")
-                    || snapshot.format != (fileFormat ? "pptx" : "html")
-                    || generate->isEnabled() || type->isEnabled() || format->isEnabled())
-                return fail("export request or busy lock invalid");
-            const QString path = temp.path() + QStringLiteral("/中文 报告.") + snapshot.format;
+                    || snapshot.format != (mode ? "pptx" : "html")
+                    || !snapshot.hideCompanyName || generate->isEnabled() || hidden->isEnabled())
+                return fail("selected export, masking snapshot or busy lock invalid");
+            const QString path = temporary.path() + QStringLiteral("/anonymous-report.") + snapshot.format;
             QFile output(path);
-            if (!output.open(QIODevice::WriteOnly)) return fail("fixture creation");
-            output.write("test"); output.close();
-            const int openedBefore = urls.opened.size();
+            if (!output.open(QIODevice::WriteOnly)) return fail("output fixture unavailable");
+            output.write("<html><body>Anonymous UI contract fixture</body></html>");
+            output.close();
+            const int opened = urls.opened.size();
             workspace.SetExportReady(exportId + 1, path);
-            if (urls.opened.size() != openedBefore) return fail("stale export opened a file");
+            if (urls.opened.size() != opened) return fail("stale export opened");
             workspace.SetExportReady(exportId, path);
-            if (urls.opened.size() != openedBefore + 1 || urls.opened.last().toLocalFile() != path
-                    || !generate->isEnabled() || pages->currentWidget() != result)
-                return fail("chosen file not opened automatically");
-            if (!fileFormat && preview->ReportPath() != path) return fail("new HTML export did not refresh preview");
-            if (fileFormat && preview->ReportPath().endsWith("pptx")) return fail("PPTX replaced the HTML preview");
+            if (urls.opened.size() != opened + 1 || !generate->isEnabled() || pages->currentWidget() != result)
+                return fail("actual selected path not opened or state not restored");
         }
-    generate->click();
-    workspace.SetModuleError(exportId, QStringLiteral("测试失败，请重试"));
-    if (!generate->isEnabled() || pages->currentWidget() != result || reviewId != stableReview)
-        return fail("export failure lost analysis or prevented retry");
-    generate->click();
-    const int beforeMissing = urls.opened.size();
-    workspace.SetExportReady(exportId, temp.path() + "/missing.pptx");
-    if (urls.opened.size() != beforeMissing || !generate->isEnabled()) return fail("missing export opened or locked UI");
-    generate->click();
+    }
+    ReadingView* reader = result->findChild<ReadingView*>();
+    reader->SetZoomPercent(140);
+    QTest::qWait(30);
+    body->verticalScrollBar()->setValue(body->verticalScrollBar()->maximum() / 2);
+    const int position = body->verticalScrollBar()->value();
+    result->findChild<QPushButton*>("financialReportBack")->click();
+    analyze->click();
+    QTest::qWait(30);
+    if (reviews != 1 || pages->currentWidget() != result || body->verticalScrollBar()->value() != position)
+        return fail("back navigation did not preserve analysis and reading position");
+    result->findChild<QPushButton*>("exportReportButton")->click();
+    workspace.SetModuleError(exportId, QStringLiteral("cannot write"));
+    if (!result->findChild<QPushButton*>("exportReportButton")->isEnabled() || pages->currentWidget() != result)
+        return fail("failed export prevented retry or lost result");
+    result->findChild<QPushButton*>("exportReportButton")->click();
     const quint64 staleExport = exportId;
-    workspace.findChild<FileSlotWidget*>()->SetFilePath("second-company.xlsx");
-    workspace.SetExportReady(staleExport, temp.path() + QStringLiteral("/中文 报告.pptx"));
-    if (urls.opened.size() != beforeMissing || pages->currentWidget() == result || workspace.SelectedParameters().IsComplete())
-        return fail("new input retained prior company or opened stale output");
-    if (!preview->isHidden() || !preview->ReportPath().isEmpty()) return fail("new company retained old preview");
-
-    workspace.SetPreviewReadyState(QStringList() << "third-company.xlsx");
-    analyze->click();
-    summary.analysisId = "snapshot-three";
+    workspace.findChild<FileSlotWidget*>()->SetFilePath("next-company.xlsx");
+    workspace.SetExportReady(staleExport, temporary.path() + "/anonymous-report.pptx");
     workspace.SetAnalysisReady(reviewId, summary);
-    workspace.SetModuleError(exportId, QStringLiteral("合成预览失败"));
-    if (!analyze->isEnabled() || !preview->isHidden() || pages->currentWidget() == result)
-        return fail("inline export failure must stay in workspace and allow retry");
-    const int beforeRetry = exports;
-    analyze->click();
-    if (exports != beforeRetry + 1 || snapshot.analysisId != summary.analysisId)
-        return fail("inline retry must reuse the completed analysis");
-    const quint64 invalidatedPreview = exportId;
-    QComboBox* industry = workspace.findChild<QComboBox*>("analysisIndustrySelect");
-    industry->setCurrentIndex(industry->findData("modern-services"));
-    if (!workspace.SelectedParameters().IsComplete() || !preview->isHidden())
-        return fail("same-file parameter edit lost unrelated choices or retained stale preview");
-    workspace.SetExportReady(invalidatedPreview, previewPath);
-    if (!preview->isHidden()) return fail("late preview survived a parameter change");
+    if (pages->currentWidget() == result || analyze->isEnabled()
+            || amountCard->property("hasValue").toBool()
+            || workspace.SelectedParameters().industry != QStringLiteral("software-internet"))
+        return fail("changed input retained previous result or context");
+    workspace.SetValidationResult(validationId, false, QStringLiteral("report period conflict"));
+    if (analyze->isEnabled()) return fail("invalid import enabled analysis");
+    if (!AnalysisDisplayCompany(QStringLiteral("AB"), true).contains('*')
+            || AnalysisDisplayCompany(preview.company, false) != preview.company)
+        return fail("short company masking or unmasked original invalid");
     QDesktopServices::unsetUrlHandler("file");
-    qInfo("PASS: inline auto-export; explicit full-page/browser; four selected exports; immutable snapshot; stale/busy/retry/parameter-edit/next-company safeguards");
+    window.takeWidget();
+    qInfo("PASS: automatic import, stable data, direct navigation, full findings, 12 preview assets, four exports, mask, stale/busy/retry/back safeguards");
     return 0;
 }
 

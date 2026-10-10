@@ -1,4 +1,4 @@
-QT += core gui widgets
+QT += core gui widgets testlib
 include(../app/reading.pri)
 TEMPLATE = app
 TARGET = analysis-result-flow-test
@@ -11,3 +11,4 @@ win32-g++: QMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8
 
 SOURCES += ../app/inlinepreviewwidget.cpp
 HEADERS += ../app/inlinepreviewwidget.h
+RESOURCES += ../app/resources.qrc

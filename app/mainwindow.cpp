@@ -441,6 +441,13 @@ void MainWindow::SetValidationResult(const QString& moduleId,
         workspace->SetValidationResult(requestId, passed, message);
 }
 
+void MainWindow::SetFinancialPreview(const QString& moduleId, quint64 requestId,
+                                    const FinancialPreviewData& preview)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(moduleId);
+    if (workspace) workspace->SetFinancialPreview(requestId, preview);
+}
+
 void MainWindow::SetInvoicePreview(const QString& moduleId, quint64 requestId,
                                    const InvoicePreviewData& preview)
 {

@@ -116,5 +116,6 @@ QList<AnalysisParameterOption> PresentationThemeOptions()
         << AnalysisParameterOption(QStringLiteral("dark"), QStringLiteral("暗黑"))
         << AnalysisParameterOption(QStringLiteral("red"), QStringLiteral("红色"))
         << AnalysisParameterOption(QStringLiteral("green"), QStringLiteral("绿色"))
-        << AnalysisParameterOption(QStringLiteral("white"), QStringLiteral("白色"));
+        << AnalysisParameterOption(QStringLiteral("white"), QStringLiteral("白色"))
+        << AnalysisParameterOption(QStringLiteral("color"), QStringLiteral("多彩绚丽（五套混排）"));
 }

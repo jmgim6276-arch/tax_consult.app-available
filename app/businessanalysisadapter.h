@@ -12,6 +12,7 @@ struct AnalysisValidationResult
     bool passed;
     QString message;
     InvoicePreviewData invoicePreview;
+    FinancialPreviewData financialPreview;
 
     AnalysisValidationResult(bool validationPassed = false,
                              const QString& validationMessage = QString())

@@ -21,6 +21,7 @@ public:
     bool IsComplete() const;
     void SetParameters(const AnalysisParameters& parameters);
     void Clear();
+    void UseFinancialOverviewLayout();
 
 signals:
     void ParametersChanged();
@@ -39,6 +40,7 @@ private:
     QToolButton* m_toggleButton;
     QLabel* m_summaryLabel;
     QWidget* m_body;
+    QWidget* m_financialBody = 0;
     QComboBox* m_industryCombo;
     QComboBox* m_taxpayerTypeCombo;
     QComboBox* m_enterpriseSizeCombo;

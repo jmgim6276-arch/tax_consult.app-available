@@ -39,6 +39,8 @@ public slots:
                              const QString& message);
     void SetInvoicePreview(const QString& moduleId, quint64 requestId,
                            const InvoicePreviewData& preview);
+    void SetFinancialPreview(const QString& moduleId, quint64 requestId,
+                             const FinancialPreviewData& preview);
     void SetGenerating(const QString& moduleId, quint64 requestId, bool generating);
     void SetReportReady(const QString& moduleId,
                         quint64 requestId,

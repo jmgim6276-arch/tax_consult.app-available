@@ -10,6 +10,7 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QStringList>
@@ -90,8 +91,9 @@ int main(int argc, char* argv[])
     QToolButton* parameterToggle = workspace.findChild<QToolButton*>("analysisParametersToggle");
     QWidget* parameterBody = workspace.findChild<QWidget*>("analysisParametersBody");
     QLabel* parameterSummary = workspace.findChild<QLabel*>("analysisParametersSummary");
+    QWidget* financialGroups = workspace.findChild<QWidget*>("financialParameterGroups");
     if (!industry || !taxpayer || !size || !region || !generate || !theme || !taxTheme
-            || !parameterToggle || !parameterBody || !parameterSummary)
+            || !parameterToggle || !parameterBody || !parameterSummary || !financialGroups)
         return Fail(QStringLiteral("未找到分析参数或生成按钮"));
     if (!financialSteps || !financialSteps->accessibleDescription().contains(QStringLiteral("/4")))
         return Fail(QStringLiteral("财税体检未显示导入、核对、分析、报告四阶段"));
@@ -99,190 +101,74 @@ int main(int argc, char* argv[])
         return Fail(QStringLiteral("原版六种主题或默认值错误"));
     if (taxTheme->count() != 6 || taxTheme->currentData().toString() != QStringLiteral("random"))
         return Fail(QStringLiteral("税务六种主题或默认值错误"));
-    if (!financialPpt || financialPpt->count() != 5
-            || financialPpt->findData(QStringLiteral("color")) >= 0
-            || financialPpt->currentData().toString() != QStringLiteral("commercial"))
-        return Fail(QStringLiteral("PPT must expose exactly five fixed templates"));
-
-    parameterToggle->setChecked(false);
-    if (!parameterToggle->isChecked() || parameterBody->isHidden())
-        return Fail(QStringLiteral("参数未完整时仍允许折叠必填项"));
-    if (generate->isEnabled())
-        return Fail(QStringLiteral("参数未完整时生成按钮已启用"));
-
-    if (!SelectValue(industry, QStringLiteral("manufacturing"))
-            || !SelectValue(taxpayer, QStringLiteral("general"))
-            || !SelectValue(size, QStringLiteral("small-micro"))
-            || !SelectValue(region, QStringLiteral("urban")))
-    {
-        return Fail(QStringLiteral("无法设置第一轮分析参数"));
-    }
-
-    parameterToggle->setChecked(false);
-    if (!parameterBody->isHidden()
-            || !parameterSummary->text().contains(QStringLiteral("制造业")))
-    {
-        return Fail(QStringLiteral("参数完整后无法折叠并查看中文摘要"));
-    }
-    parameterToggle->setChecked(true);
-
-    FileSlotWidget* financialStatements = 0;
-    FileSlotWidget* supplementalStatements = 0;
-    for (FileSlotWidget* slot : workspace.findChildren<FileSlotWidget*>())
-    {
-        if (slot->RequirementId() == QStringLiteral("financial-statements"))
-            financialStatements = slot;
-        else if (slot->RequirementId() == QStringLiteral("supplemental-statements"))
-            supplementalStatements = slot;
-    }
-    if (!financialStatements || !supplementalStatements)
-        return Fail(QStringLiteral("未找到两个财务报表文件位"));
-
+if (!financialPpt || financialPpt->count() != 6
+            || financialPpt->findData(QStringLiteral("color")) < 0)
+        return Fail(QStringLiteral("PPT fixed and mixed styles unavailable"));
+    if (!workspace.SelectedParameters().IsComplete() || generate->isEnabled())
+        return Fail(QStringLiteral("defaults must be complete, but empty files must not enable analysis"));
+    if (workspace.SelectedParameters().industry != QStringLiteral("software-internet")
+            || workspace.SelectedParameters().region != QStringLiteral("town"))
+        return Fail(QStringLiteral("confirmed per-company defaults missing"));
+    if (!parameterBody->isHidden() || financialGroups->isHidden()
+            || financialGroups->findChildren<QRadioButton*>("financialParameterChoice").size() != 18)
+        return Fail(QStringLiteral("financial single-selection groups missing"));
+    const QList<FileSlotWidget*> fileSlots = workspace.findChildren<FileSlotWidget*>();
+    FileSlotWidget* financialStatements = fileSlots.at(0);
     quint64 validationRequestId = 0;
     quint64 generationRequestId = 0;
-    AnalysisParameters validationSnapshot;
+    int validationCount = 0;
     AnalysisParameters generationSnapshot;
-    QObject::connect(
-        &workspace,
-        &AnalysisWorkspace::ValidationRequested,
-        [&](const QString&, quint64 requestId, const QStringList&, const AnalysisParameters& parameters) {
-            validationRequestId = requestId;
-            validationSnapshot = parameters;
+    QObject::connect(&workspace, &AnalysisWorkspace::ValidationRequested,
+        [&](const QString&, quint64 request, const QStringList&, const AnalysisParameters&) {
+            validationRequestId = request;
+            ++validationCount;
         });
-    QObject::connect(
-        &workspace,
-        &AnalysisWorkspace::ReviewRequested,
-        [&](const QString&, quint64 requestId, const QStringList&, const AnalysisParameters& parameters) {
-            generationRequestId = requestId;
+    QObject::connect(&workspace, &AnalysisWorkspace::ReviewRequested,
+        [&](const QString&, quint64 request, const QStringList&, const AnalysisParameters& parameters) {
+            generationRequestId = request;
             generationSnapshot = parameters;
         });
-
-    financialStatements->SetFilePath(QStringLiteral("C:/anonymous/company-a-statements.xlsx"));
-    if (validationRequestId == 0)
-        return Fail(QStringLiteral("单个多报表工作簿选择后未发起校验"));
-    if (workspace.SelectedFiles().count() != 1)
-        return Fail(QStringLiteral("未选的可选文件位被传给了解析器"));
-
-    const quint64 staleValidationRequestId = validationRequestId;
-    if (validationSnapshot.industry != QStringLiteral("manufacturing"))
-        return Fail(QStringLiteral("校验请求未携带参数快照"));
-
-    if (!SelectValue(industry, QStringLiteral("modern-services")))
-        return Fail(QStringLiteral("无法在校验期间修改行业参数"));
-    if (validationRequestId == staleValidationRequestId
-            || validationSnapshot.industry != QStringLiteral("modern-services"))
-    {
-        return Fail(QStringLiteral("参数变化后未发起新的校验快照"));
-    }
-
-    workspace.SetValidationResult(staleValidationRequestId, true, QStringLiteral("过期校验结果"));
-    if (generate->isEnabled())
-        return Fail(QStringLiteral("过期校验结果错误启用了生成按钮"));
-
-    workspace.SetValidationResult(validationRequestId, true, QStringLiteral("测试校验通过"));
-    if (!generate->isEnabled())
-        return Fail(QStringLiteral("第一轮校验通过后生成按钮未启用"));
-
-    const quint64 beforeThemeChange = validationRequestId;
-    if (!SelectValue(theme, QStringLiteral("dark"))
-            || !workspace.SelectedParameters().IsComplete()
-            || validationRequestId == beforeThemeChange
-            || validationSnapshot.reportAppearance.financialHtmlTheme != QStringLiteral("dark"))
-        return Fail(QStringLiteral("主题变化未保留业务参数并更新校验快照"));
-    workspace.SetValidationResult(beforeThemeChange, true, QStringLiteral("过期主题校验"));
-    if (generate->isEnabled()) return Fail(QStringLiteral("过期主题校验错误启用了生成按钮"));
-    workspace.SetValidationResult(validationRequestId, true, QStringLiteral("主题校验通过"));
-
-    const quint64 beforeTaxThemeChange = validationRequestId;
-    const AnalysisParameters beforeTaxTheme = workspace.SelectedParameters();
-    if (!SelectValue(taxTheme, QStringLiteral("official"))
-            || validationRequestId == beforeTaxThemeChange
-            || workspace.SelectedParameters() == beforeTaxTheme
-            || !workspace.SelectedParameters().IsComplete()
-            || validationSnapshot.reportAppearance.taxHtmlTheme != QStringLiteral("official")
-            || validationSnapshot.reportAppearance.financialHtmlTheme != QStringLiteral("dark"))
-        return Fail(QStringLiteral("税务主题未独立更新请求快照"));
-    workspace.SetValidationResult(beforeTaxThemeChange, true, QStringLiteral("过期税务主题校验"));
-    if (generate->isEnabled()) return Fail(QStringLiteral("过期税务主题校验错误启用了生成按钮"));
-    workspace.SetValidationResult(validationRequestId, true, QStringLiteral("税务主题校验通过"));
-    const quint64 beforePptChange = validationRequestId;
-    const AnalysisParameters beforePpt = workspace.SelectedParameters();
-    if (!SelectValue(financialPpt, QStringLiteral("dark"))
-            || validationRequestId == beforePptChange || workspace.SelectedParameters() == beforePpt
-            || !workspace.SelectedParameters().IsComplete()
-            || validationSnapshot.reportAppearance.pptTheme != QStringLiteral("dark")
-            || validationSnapshot.reportAppearance.taxHtmlTheme != QStringLiteral("official"))
-        return Fail(QStringLiteral("财务 PPT 模板未独立更新快照"));
-    workspace.SetValidationResult(beforePptChange, true, QStringLiteral("stale PPT selection"));
-    if (generate->isEnabled()) return Fail(QStringLiteral("stale PPT selection accepted"));
-    workspace.SetValidationResult(validationRequestId, true, QStringLiteral("PPT valid"));
+    financialStatements->SetFilePath(QStringLiteral("C:/anonymous/company-a.xlsx"));
+    const quint64 firstValidation = validationRequestId;
+    SelectValue(industry, QStringLiteral("manufacturing"));
+    if (validationCount != 1 || validationRequestId != firstValidation)
+        return Fail(QStringLiteral("parameter edit reparsed files before import finished"));
+    FinancialPreviewData financialPreview;
+    financialPreview.company = QStringLiteral("匿名财税测试有限公司");
+    financialPreview.period = QStringLiteral("2026年一季度");
+    financialPreview.amountUnit = QStringLiteral("万元");
+    financialPreview.values.append({QStringLiteral("收入金额"), 9.0, false});
+    financialPreview.values.append({QStringLiteral("利润金额（利润总额）"), -1.84, false});
+    financialPreview.values.append({QStringLiteral("毛利率"), 0.44, true});
+    workspace.SetFinancialPreview(validationRequestId, financialPreview);
+    workspace.SetValidationResult(validationRequestId, true, QStringLiteral("valid"));
+    if (!generate->isEnabled()) return Fail(QStringLiteral("valid import did not enable analysis"));
+    const QList<QWidget*> cards = workspace.findChildren<QWidget*>("financialOverviewCard");
+    if (cards.size() != 8 || cards.at(0)->property("targetValue").toDouble() != 9.0
+            || cards.at(4)->property("targetValue").toDouble() != -1.84)
+        return Fail(QStringLiteral("automatic preview did not preserve amounts and negative profit"));
+    SelectValue(industry, QStringLiteral("modern-services"));
+    SelectValue(taxpayer, QStringLiteral("general"));
+    SelectValue(theme, QStringLiteral("dark"));
+    SelectValue(taxTheme, QStringLiteral("official"));
+    SelectValue(financialPpt, QStringLiteral("color"));
+    if (validationCount != 1 || !generate->isEnabled()
+            || cards.at(0)->property("targetValue").toDouble() != 9.0)
+        return Fail(QStringLiteral("business or appearance choices cleared the parsed dashboard"));
     generate->click();
-    if (generationRequestId == 0)
-        return Fail(QStringLiteral("第一轮未发起生成请求"));
-    if (generationSnapshot.industry != QStringLiteral("modern-services"))
-        return Fail(QStringLiteral("生成请求未携带已校验的参数快照"));
-    if (generationSnapshot.reportAppearance.financialHtmlTheme != QStringLiteral("dark") || theme->isEnabled())
-        return Fail(QStringLiteral("生成时主题未冻结在请求快照中"));
-    if (generationSnapshot.reportAppearance.taxHtmlTheme != QStringLiteral("official") || taxTheme->isEnabled())
-        return Fail(QStringLiteral("生成时税务主题未冻结在请求快照中"));
-    if (financialPpt->isEnabled()
-            || generationSnapshot.reportAppearance.pptTheme != QStringLiteral("dark"))
-        return Fail(QStringLiteral("生成时 PPT 模板未冻结在请求快照中"));
-    const QString completedReport = settingsRoot.path() + QStringLiteral("/completed-report.html");
-    QFile completedFile(completedReport);
-    if (!completedFile.open(QIODevice::WriteOnly)
-            || completedFile.write("<html><body>Anonymous report</body></html>") <= 0)
-        return Fail(QStringLiteral("无法创建回归所需的匿名 HTML 文件"));
-    completedFile.close();
-    workspace.SetReportReady(generationRequestId, completedReport);
-    if (!theme->isEnabled() || !SelectValue(theme, QStringLiteral("retro"))
-            || !workspace.SelectedParameters().IsComplete()
-            || generationSnapshot.reportAppearance.financialHtmlTheme != QStringLiteral("dark"))
-        return Fail(QStringLiteral("完成后切换主题破坏业务参数或已发出的快照"));
-    QSettings settings;
-    if (settings.value(QStringLiteral("reports/financialHtmlTheme")).toString() != QStringLiteral("retro"))
-        return Fail(QStringLiteral("主题选择未保存"));
-    AnalysisWorkspace restored(AnalysisModuleDefinition(QStringLiteral("financial-statements"),
-        QStringLiteral("财务报表分析"), QStringLiteral("主题偏好测试"), requirements));
-    QComboBox* restoredTheme = restored.findChild<QComboBox*>("financialHtmlThemeCombo");
-    if (!restoredTheme || restoredTheme->currentData().toString() != QStringLiteral("retro"))
-        return Fail(QStringLiteral("新窗口未恢复主题偏好"));
-    QComboBox* restoredTaxTheme = restored.findChild<QComboBox*>("taxHtmlThemeCombo");
-    if (!taxTheme->isEnabled() || !restoredTaxTheme || restoredTaxTheme->currentData().toString() != QStringLiteral("official"))
-        return Fail(QStringLiteral("新窗口未恢复独立税务主题偏好"));
-    QComboBox* restoredPpt = restored.findChild<QComboBox*>("pptThemeCombo");
-    if (!restoredPpt || restoredPpt->currentData().toString() != QStringLiteral("dark")
-            || settings.value(QStringLiteral("reports/pptTheme")).toString() != QStringLiteral("dark"))
-        return Fail(QStringLiteral("PPT preference not restored"));
-    settings.setValue(QStringLiteral("reports/pptTheme"), QStringLiteral("color"));
-    qunsetenv("SYY_LEGACY_PPT_CONFIG");
-    AnalysisWorkspace recovered(AnalysisModuleDefinition(QStringLiteral("financial-statements"),
-          QStringLiteral("financial"), QStringLiteral("fixed templates"), requirements));
-    if (recovered.SelectedParameters().reportAppearance.pptTheme != QStringLiteral("commercial")
-            || !recovered.findChild<QComboBox*>("pptThemeCombo"))
-        return Fail(QStringLiteral("missing legacy config must not hide native themes"));
-
-    // Reproduce the review finding: the operator edits one parameter before
-    // replacing a completed report's file. Unchanged parameters from company A
-    // must not silently remain selected for company B.
-    if (!SelectValue(industry, QStringLiteral("software-internet")))
-        return Fail(QStringLiteral("无法修改第二轮行业参数"));
-    if (generationSnapshot.industry != QStringLiteral("modern-services"))
-        return Fail(QStringLiteral("界面变化修改了已发出的生成参数快照"));
-    financialStatements->SetFilePath(QStringLiteral("C:/anonymous/company-b-statements.xlsx"));
-
-    const AnalysisParameters nextParameters = workspace.SelectedParameters();
-    if (!nextParameters.taxpayerType.isEmpty()
-            || !nextParameters.enterpriseSize.isEmpty()
-            || !nextParameters.region.isEmpty())
-    {
-        return Fail(QStringLiteral("新一轮分析静默复用了上一企业的未修改参数"));
-    }
-    if (nextParameters.IsComplete())
-        return Fail(QStringLiteral("新一轮分析在重新确认全部参数前被视为完整"));
-    if (generate->isEnabled())
-        return Fail(QStringLiteral("新一轮参数未确认时生成按钮仍可用"));
-
+    if (generationRequestId == 0 || generationSnapshot.industry != QStringLiteral("modern-services")
+            || generationSnapshot.taxpayerType != QStringLiteral("general")
+            || generationSnapshot.reportAppearance.pptTheme != QStringLiteral("color"))
+        return Fail(QStringLiteral("analysis did not freeze the final context"));
+    const quint64 staleGeneration = generationRequestId;
+    financialStatements->SetFilePath(QStringLiteral("C:/anonymous/company-b.xlsx"));
+    workspace.SetModuleError(staleGeneration, QStringLiteral("stale failure"));
+    workspace.SetFinancialPreview(firstValidation, financialPreview);
+    workspace.SetValidationResult(firstValidation, true, QStringLiteral("stale validation"));
+    if (generate->isEnabled() || cards.at(0)->property("hasValue").toBool()
+            || workspace.SelectedParameters().industry != QStringLiteral("software-internet")
+            || workspace.SelectedParameters().taxpayerType != QStringLiteral("small-scale"))
+        return Fail(QStringLiteral("new company retained prior context or accepted stale values"));
     QList<FileRequirement> invoiceRequirements;
     invoiceRequirements << FileRequirement(QStringLiteral("purchase-invoices"), QStringLiteral("进项发票"),
                                            QStringLiteral("Excel"), QStringList() << QStringLiteral("xlsx"))
