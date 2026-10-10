@@ -1,0 +1,18 @@
+********* Start testing of ReadingTests *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : ReadingTests::initTestCase()
+PASS   : ReadingTests::contentsAndZoom()
+PASS   : ReadingTests::findAndCopy()
+PASS   : ReadingTests::identityAndSections()
+PASS   : ReadingTests::emptyAndShort()
+QINFO  : ReadingTests::workspaceGeometry(minimum) geometry QSize(1248, 828) QSize(1050, 826) QSize(1050, 826) QSize(0, 0) QSize(926, 589) QSize(926, 589) QSize(1050, 826) QSize(1030, 391) reading viewport QSize(1010, 381)
+PASS   : ReadingTests::workspaceGeometry(minimum)
+QINFO  : ReadingTests::workspaceGeometry(default) geometry QSize(1360, 860) QSize(1162, 858) QSize(1162, 858) QSize(0, 0) QSize(926, 589) QSize(926, 589) QSize(1162, 858) QSize(1142, 423) reading viewport QSize(1122, 413)
+PASS   : ReadingTests::workspaceGeometry(default)
+QINFO  : ReadingTests::workspaceGeometry(long-company) geometry QSize(1248, 828) QSize(1050, 826) QSize(1050, 826) QSize(0, 0) QSize(926, 589) QSize(926, 589) QSize(1050, 826) QSize(1030, 391) reading viewport QSize(1010, 381)
+PASS   : ReadingTests::workspaceGeometry(long-company)
+QINFO  : ReadingTests::longDocument() 1000 paragraphs: load=99ms, find=5ms, zoom=101ms
+PASS   : ReadingTests::longDocument()
+PASS   : ReadingTests::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 2630ms
+********* Finished testing of ReadingTests *********

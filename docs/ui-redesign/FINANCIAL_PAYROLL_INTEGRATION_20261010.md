@@ -1,5 +1,7 @@
 # 财税体检与年度／批量工资统一整合
 
+> 最终交接：本机完整候选已核验，运行源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，入口和完整身份见 [当前版本](../current-version.md) 与 [包级证据](evidence/integrated-financial-payroll-package.json)。下文“待验”保留源码提交时的过程状态。用户整合验收仍待完成；原远程 PR 未合并。
+
 关联 [Issue #52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)、财税 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45) 和工资 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)。用户确认整合、独立提交及整合 PR，并明确采用 PR98／PR102 的编译配置、不添加 `-ffloat-store`。
 
 ## 来源与范围
@@ -40,3 +42,16 @@ mingw32-make -j2
 本源码检查点时完整包验证仍待完成；随后运行包内 `--update-health-check` 与 `--verify-install`，后者实际生成财务／税务 HTML／五风格混排 PPTX，并记录 ZIP/XML 和包文件哈希。票据真实匿名数据另用 `secondary-data-smoke`，不只验证空壳 UI。下一阶段记录实际源码 SHA、manifest SHA256、EXE SHA256 和唯一 `START.cmd`。
 
 回退选择原财税整目录或原批量整目录，不能仅覆盖 EXE。用户同意整合不等于新包验收；未验干净 Windows／生产账号／全部原报告等价／客户发行。分享仍缺接口，模块目录拆分仅为建议。
+
+## 完整包实际结果
+
+首次暂存因地区数据来源误写为 `app/social-contribution` 而失败；实际来源为 `app/assets/social-contribution`。修正装包脚本并增加所有数据源的复制前检查，生产代码和数据不变；独立提交 `a69e2da`／`checkpoint/20261010-integrated-package-staging`。首次不完整目录保留并标注“请勿运行”，不删改旧原包；正式候选使用独立 `_02` 目录。
+
+- 源码在该提交重新 qmake／make，实际编译退出 0；运行 manifest 记录该 SHA，不把后续文档提交伪装成新的程序构建。
+- 5521 运行文件、2 个辅助文件最终哈希全部通过；原财税清单哈希仍为 `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`。
+- 包内 `--update-health-check 0.2.0.914` 与 `--verify-install` 通过。后者使用包内 Python／PPT 模板、全部资料和 Excel worker，真实生成财务／税务 HTML／PPTX。
+- `python tests/verify-integrated-exports.py build/integrated-package-install.json build/integrated-exports-verified.json` 通过：四份报告均非空；两个 PPT 的 ZIP CRC 和全部 XML／关系文件有效，财务 17 页、税务 21 页。必须按 `presentation.xml` 的 slide ID 顺序映射关系目标，不能把未使用的根目录 slide 文件或关系节点顺序误当成实际展示顺序；五模板逐页循环核验通过。
+- 新配置编译的 `secondary-data-smoke` 退出 0，实际校验财税预览、最终参数、完整说明、源变更拒绝、匿名进销项数据及缺字段拒绝，并额外生成四份报告。
+- 原源码整合 `3d0b428` 的远程 Source checks 成功；装包修正源码 `a69e2da` 的检查在交接时持续核对。后续文档 head 的 CI 单独显示，不沿用旧 head 的通过状态。
+
+用户使用同目录 `匿名示例.xlsx` 试用财税体检；年度／批量入口仍在智能算税。此次未创建新的 GitHub Project、未实际抽取通用模块；[单仓模块工作流](../module-development-workflow.md)为后续建议，不称已经拆分完成。

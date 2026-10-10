@@ -19,6 +19,8 @@
 
 需求仍放在 `jmgim6276-arch/caishui-suiyue` Issues，源码 PR 放在 `jmgim6276-arch/tax_consult.app-available`，互相使用完整链接。建议一个项目看板，记录模块、负责人、优先级、依赖任务、基线检查点和运行验证状态。状态区分待澄清、可开发、开发中、待评审、待用户验收及完成；源码检查通过与完整包验收不得合并为同一个状态。
 
+[GitHub Projects 官方说明](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects)支持关联 Issues／PR、自定义字段及按负责人等维度组织视图；本次只建议此管理方式，没有擅自创建项目或修改现有看板。
+
 每个模块设一个父任务，把功能、UI、计算规则、测试和迁移拆成可独立验收的子任务。每个执行任务至少记录：
 
 1. 可观察目标、明确不做的范围、所属模块及负责人。
