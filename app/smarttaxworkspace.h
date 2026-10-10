@@ -7,6 +7,7 @@
 #include "workauthorization.h"
 #include <QWidget>
 #include <QVariant>
+#include <QPointer>
 
 class QComboBox;
 class QCheckBox;
@@ -29,6 +30,7 @@ class QScrollArea;
 class ScenarioHelpDialog;
 class ContractTemplateDialog;
 class QDialog;
+class QVariantAnimation;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -95,7 +97,13 @@ private:
     void SyncPeopleDeductions();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
+    void UpdateAnnualResultGeometry();
     void ClearFieldErrors();
+    void OpenSocialContribution();
+    bool ConfigureSocialContribution(int requestedMode);
+    void SelectAnnualSocialMode(int requestedMode);
+    void UpdateAnnualComputedFields();
+    void OpenDeductionItems();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QFrame* m_annualFrameOuter = nullptr;
@@ -126,6 +134,7 @@ private:
     QLabel* m_unitLabel = nullptr;
     QLabel* m_resultUnitLabel = nullptr;
     QWidget* m_introSpacer = nullptr;
+    QPointer<QVariantAnimation> m_annualShiftAnimation;
     QWidget* m_bodyLead = nullptr;
     QWidget* m_bodyTrail = nullptr;
     QVBoxLayout* m_form;
@@ -136,11 +145,15 @@ private:
     QList<QPushButton*> m_footerLinks;
     QHBoxLayout* m_resultHeaderLayout = nullptr;
     QHBoxLayout* m_resultActionsLayout = nullptr;
+    QHBoxLayout* m_bodyLineLayout = nullptr;
     QLabel *m_inputTitle, *m_resultTitle;
+    QPushButton* m_annualMonthly = nullptr;
     QMap<QString,QWidget*> m_fieldCells;
     QMap<QString,QLabel*> m_fieldLabels;
     QList<QGridLayout*> m_fieldGrids;
     QMap<QString,QWidget*> m_inputs;
+    SocialContributionRules m_socialRules;
+    DeductionSnapshot m_deductions;
     QMap<QString,QLabel*> m_fieldErrors;
     QMap<QString,QVariantMap> m_drafts;
     QMap<QString,QVariantMap> m_initialDrafts;
@@ -191,6 +204,7 @@ private:
     QString m_runningScenarioId;
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
+    int m_annualResultWidth = 0;
     LibraryCatalog m_materialCatalog;
     QWidget* m_materialLinks = nullptr;
     QGridLayout* m_materialGrid = nullptr;

@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-10",
+  "scope": "internal preview identity and file verification only; no new build or report run",
+  "sourceCommit": "5dd7e76a2874600808a00beac5176cdf30407085",
+  "checkpoint": "checkpoint/20261010-annual-same-page-bluewhite",
+  "runtimePath": "build/annual-preview-20261010",
+  "baselinePackage": "U7_19",
+  "baselineSourceCommit": "7944a8974811ff822a1ef1af70c6bce97e817d45",
+  "baselineManifestSha256": "b51d3d2b3fd8fa1e8c783d0d3c1b99178ab58ae837f230e26ae0e2d25a9d26ba",
+  "previewManifestSha256": "00f6923a6e299c7d02b92ff1c2ee17be1006d3f7845381369a0dc804be562bef",
+  "exeSha256": "59b46883b3bd4b651a2acebb8e9547fd24471f0b9647289b07090a1d392d9728",
+  "inheritedFilesVerified": 5518,
+  "replacedFiles": 1,
+  "addedRuleFiles": 2,
+  "manifestFilesVerified": 5521,
+  "startCmdMatchesBaseline": true,
+  "generatedExtraFilesPreserved": 1,
+  "missingFiles": 0,
+  "unexpectedChangedInheritedFiles": 0,
+  "rulesMatchSource": true,
+  "build": {
+    "basis": "Qt 5.9 MinGW i686 release business_engine; resources inherited from U7 _19",
+    "cxxFlags": "-fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+    "makefileSha256": "370d7c8e6b3c65411b5b5d89dee4d618e4fb3e20a1b3b2b6e72e79ac88506abd",
+    "floatStoreFlag": false,
+    "evidence": "docs/ui-redesign/logs/u8-annual-same-page-business-build.log"
+  },
+  "legacyDeployPresenceOnly": {
+    "caishui-ui-shell.exe": true,
+    "library/index.json": true,
+    "excel-parser.exe": true,
+    "pdf-parser.exe": true,
+    "pdfium.dll": true,
+    "runtime/python/python.exe": false,
+    "templates/ppt": false
+  },
+  "legacyDeployMissingBaselineFiles": 2532,
+  "cleanWindowsTested": false,
+  "reportsGeneratedThisStage": false,
+  "liveObservation": {
+    "previewProcessPresent": true,
+    "previewProcessId": 29928,
+    "desktopShortcut": "年薪规划_蓝白同屏_内部试用.lnk",
+    "desktopTargetMatchesPreview": true,
+    "legacyShortcutPreserved": "年薪规划_社保配置_内部试用.lnk",
+    "outOfScopePackageObserved": "U7_23",
+    "outOfScopePackageSourceCommit": "6a0be4d78917e42f1c91d621eeb80e2c357f039e",
+    "processesStopped": 0
+  }
+}

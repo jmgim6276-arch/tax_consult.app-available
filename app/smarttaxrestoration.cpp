@@ -217,7 +217,7 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
     return s;
 }
 
-bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>& input,const QList<QMap<QString,double>>& records,SmartTaxResult& r)
+bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>& input,const QList<QMap<QString,double>>& records,SmartTaxResult& r,const SocialContributionRules* socialRules,const DeductionResult* deductions)
 {
     using namespace HistoricalSmartTaxDialogs;
     QMap<QString,double> v=input;
@@ -259,11 +259,26 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
     else if(id=="annual-planning" || id=="people-planning") {
         if(v["gross"]>5000000){r.error=QStringLiteral("原版逐档方案搜索当前支持 500 万元以内的收入。");return true;}
         if(id=="people-planning" && (records.size()<2 || records.size()>5)){r.error=QStringLiteral("多人规划须填写 2—5 位人员。");return true;}
-        if(id=="annual-planning" && v["linked"]>0 && (v["socialMin"]<=0 || v["socialMax"]<v["socialMin"] || v["pensionRate"]+v["medicalRate"]+v["unemploymentRate"]<=0 || (v["linked"]==2 && (v["fundMin"]<=0 || v["fundMax"]<v["fundMin"] || v["fundRate"]+v["extraFundRate"]<=0)))){r.error=QStringLiteral("社保联动请填写实际地区的基数上下限和个人缴费比例。");return true;}
+        if(id=="annual-planning" && v["linked"]>0 && !socialRules && (v["socialMin"]<=0 || v["socialMax"]<v["socialMin"] || v["pensionRate"]+v["medicalRate"]+v["unemploymentRate"]<=0 || (v["linked"]==2 && (v["fundMin"]<=0 || v["fundMax"]<v["fundMin"] || v["fundRate"]+v["extraFundRate"]<=0)))){r.error=QStringLiteral("社保联动请填写实际地区的基数上下限和个人缴费比例。");return true;}
         QList<QStringList> table;QMap<QString,double> adjusted;
-        if(id=="annual-planning")HistoricalSmartTaxPayroll::Annual(v,records,table,paragraphs,adjusted,error);
+        if(id=="annual-planning")HistoricalSmartTaxPayroll::Annual(v,records,table,paragraphs,adjusted,error,socialRules,deductions);
         else HistoricalSmartTaxPayroll::People(v,records,table,paragraphs,adjusted,error);
         Details(r,paragraphs,error);if(!r.ok)return true;
+        if(id=="annual-planning" && deductions) {
+            const int months=int(v.value("months"));
+            Row(r,"deductionMonthlySpecial",QStringLiteral("每月专项附加扣除"),deductions->monthlySpecialCents/100.0);
+            Row(r,"deductionMonthlyOther",QStringLiteral("每月其他扣除"),deductions->monthlyOtherCents/100.0);
+            Row(r,"deductionAnnualCertificate",QStringLiteral("职业资格年度扣除"),deductions->annualCertificateCents/100.0);
+            Row(r,"deductionAnnualMedical",QStringLiteral("大病医疗年度汇算扣除"),deductions->annualMedicalCents/100.0);
+            Row(r,"deductionAnnualTotal",QStringLiteral("本方案年度扣除合计"),deductions->AnnualCents(months)/100.0);
+            r.notes<<QStringLiteral("逐月项目暂按发薪 %1 个月适用；职业资格和大病医疗只计一次。大病医疗仅用于年度汇算测算，结果不是月度预扣税额。其他扣除须核对资格及工资占比。")
+                .arg(months);
+            r.detailHtml.prepend(QStringLiteral("<p>扣除项规则：月度专项附加 %1 元、月度其他扣除 %2 元 × %3 月；职业资格 %4 元/年、大病医疗 %5 元/年。大病医疗仅计年度汇算；月度预扣税额未在此结果中单列。</p>")
+                .arg(deductions->monthlySpecialCents/100.0,0,'f',2)
+                .arg(deductions->monthlyOtherCents/100.0,0,'f',2).arg(months)
+                .arg(deductions->annualCertificateCents/100.0,0,'f',2)
+                .arg(deductions->annualMedicalCents/100.0,0,'f',2));
+        }
         if(adjusted.contains("sb"))Row(r,"adjustedSocial",QStringLiteral("规划后每月个人社保"),adjusted["sb"]);
         if(adjusted.contains("gjj"))Row(r,"adjustedFund",QStringLiteral("规划后每月个人公积金"),adjusted["gjj"]);
         if(id=="people-planning"){for(int row=4;row>=records.size();--row)table.removeAt(row);for(int row=0;row<records.size();++row)if(!r.recordNames.value(row).isEmpty())table[row][0]=r.recordNames[row];table.last()[0]=QStringLiteral("合计");}

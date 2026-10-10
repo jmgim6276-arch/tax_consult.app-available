@@ -1,6 +1,8 @@
 # U6 内部候选运行与回退
 
-此运行说明对应 [Issue #47](https://github.com/jmgim6276-arch/caishui-suiyue/issues/47) 和 U6 内部候选。它是 Windows Qt 5.9/MinGW 5.3 i686 的业务程序，**不是客户发布版本或已验 U0–U6 全视觉/业务完成版**。当前真实工程根目录是 `C:\Users\10255\.paseo\worktrees\1j4cssp1\melodic-tiger`。
+本页保留 2026-09-24 U6 的构建/运行历史；不作为当前年薪试用入口。最新入口、manifest、回退点及未验范围统一见[当前版本](../current-version.md)。
+
+此运行说明对应 [Issue #47](https://github.com/jmgim6276-arch/caishui-suiyue/issues/47) 和 U6 内部候选。它是 Windows Qt 5.9/MinGW 5.3 i686 的业务程序，**不是客户发布版本或已验 U0–U6 全视觉/业务完成版**。当时工程根目录是 `C:\Users\10255\.paseo\worktrees\1j4cssp1\melodic-tiger`。
 
 ## 本机入口与身份
 

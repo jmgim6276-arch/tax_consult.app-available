@@ -4,6 +4,8 @@
 #include <QList>
 #include <QMap>
 #include <QStringList>
+#include "socialcontribution.h"
+#include "deductionitems.h"
 
 struct SmartTaxField
 {
@@ -31,6 +33,10 @@ struct SmartTaxRequest
     enum Unit { Yuan, TenThousandYuan };
     Unit unit = Yuan;
     QMap<QString, double> values;
+    bool hasSocialRules = false;
+    bool requireSocialConfirmation = false; // Annual Qt entry points; legacy oracle callers stay available.
+    SocialContributionRules socialRules;
+    DeductionSnapshot deductions;
     struct Shareholder {
         int type = 0; // natural person, limited company, sole proprietorship, partnership
         double share = 0; // percentage points, exactly two decimal places
@@ -61,6 +67,9 @@ struct SmartTaxResult
     QStringList recordNames;
     QString reportHtml; // Full historical report; empty for numerical scenarios.
     QString detailHtml; // Original active calculation explanation, including all branches.
+    QString contributionRegion;
+    int contributionVersion = 0;
+    int deductionVersion = 0;
 };
 
 class SmartTaxEngine
