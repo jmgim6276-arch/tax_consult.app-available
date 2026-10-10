@@ -1,6 +1,6 @@
 # 财税体检与年度／批量工资统一整合
 
-> 最终交接：本机完整候选已核验，运行源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，入口和完整身份见 [当前版本](../current-version.md) 与 [包级证据](evidence/integrated-financial-payroll-package.json)。下文“待验”保留源码提交时的过程状态。用户整合验收仍待完成；原远程 PR 未合并。
+> 当前结论：用户于 2026-10-10 明确验收通过，见 [独立验收凭证](evidence/integrated-financial-payroll-user-acceptance.json)。运行源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`、交付清单和程序均未改变；入口与完整身份见 [当前版本](../current-version.md) 和 [包级证据](evidence/integrated-financial-payroll-package.json)。后续流程规范已获确认，但未实际拆分模块或创建看板；PR 尚未合并。下文“待验”与“建议”保留各阶段当时状态，不作为当前结论。
 
 关联 [Issue #52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)、财税 [Issue #45](https://github.com/jmgim6276-arch/caishui-suiyue/issues/45) 和工资 [Issue #51](https://github.com/jmgim6276-arch/caishui-suiyue/issues/51)。用户确认整合、独立提交及整合 PR，并明确采用 PR98／PR102 的编译配置、不添加 `-ffloat-store`。
 

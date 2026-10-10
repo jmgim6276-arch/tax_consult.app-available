@@ -3,6 +3,7 @@
 ## Read first
 
 - Read `docs/current-version.md` before choosing a worktree/base, building a delivery, opening a PR, resuming work or rolling back; compare its checkpoint with Git and the actual package manifest.
+- Read `docs/module-development-workflow.md` before starting a module task, coordinating shared files or integrating module PRs; use its linked task template and acceptance checklist.
 - Read `CONTEXT.md` when a task changes financial-statement terms, tax-risk rules, thresholds, or report wording.
 - Read `docs/codebase-overview.md` before moving files, changing dependencies, or separating modules.
 - Read `docs/original-report-restoration-plan.md` before changing report appearance, themes, or output formats; use `docs/report-parity.md` to select the applicable evidence and tests.

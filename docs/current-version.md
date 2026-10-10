@@ -1,6 +1,19 @@
 # 当前版本与下次续做
 
-> **唯一当前整合入口：**`C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd`，为本机已核验的内部候选，仍待用户整合验收。[Draft PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)／[Issue #52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)。实际运行源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`／`checkpoint/20261010-integrated-package-staging`，本次仅补证据、测试验证器和交接，预定 `checkpoint/20261010-integrated-package-handoff`，不改变程序或运行源码 SHA。manifest SHA256 `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`，EXE SHA256 `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`；资源基线为旧财税改版整目录 manifest `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`，追加工资两份外置数据。5521 个运行文件及 2 个辅助文件最终逐件哈希通过，Qt／PDFium／workers／原 PPT 环境与 149 篇文库、1506 份合同保留。统一 Release `-O2`、无 `-ffloat-store`；实际业务编译、工资 56 Pass／0 Fail／1 按需截图 Skip、真实财税控制器、状态／阅读、票据匿名数据、九项静态检查及包内健康／实际四类导出通过；两个 PPT 的 ZIP/XML 和按展示页顺序五风格循环验证通过。运行状态 `verified:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`。原两个目录不变；无 `_02` 后缀的首次暂存失败目录明确标注不可使用。回退源码 `checkpoint/20261010-financial-review-source`，运行回退原财税或原批量整目录。未验干净 Windows、生产账号、全报告等价、客户发行；未新增财税截图，分享仍缺接口。下一步仅用上述入口进行统一试用并评审 PR103；验收后再按 [模块工作流](module-development-workflow.md)拆分后续任务。下文待验描述均为过程历史，不是当前答案。
+## 唯一当前整合入口
+
+**用户验收通过（2026-10-10）**：用户明确回复“好的，验收通过。”，[验收凭证](ui-redesign/evidence/integrated-financial-payroll-user-acceptance.json)只记录结论，不推断具体测试。当前完整内部包为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd`。[Draft PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)／[Issue #52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)尚未合并；验收不构成合并、部署、客户发行或清理授权。
+
+- 当前文档阶段检查点预定 `checkpoint/20261010-module-workflow`，起点 `ef21a6a074045cc997d9897e9cc63e955859c255`／`checkpoint/20261010-integrated-package-handoff`。本轮仅落地流程、模板及验收记录，不改程序、不重编。Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；实际运行检查点 `checkpoint/20261010-integrated-package-staging`。
+- manifest SHA256 `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`；EXE SHA256 `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。交付清单不改写，其中待验字段代表装包当时状态，后续验收使用独立凭证。资源基线 manifest `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`，补入工资两份外置数据；5521 个运行文件与 2 个辅助文件历史逐件核验通过，149 篇文库、1506 项合同及 Qt／PDFium／workers／PPT 环境保留。
+- 历史运行证据见 [包级结果](ui-redesign/evidence/integrated-financial-payroll-package.json)及 [整合记录](ui-redesign/FINANCIAL_PAYROLL_INTEGRATION_20261010.md)：Release `-O2`、无 `-ffloat-store`，实际业务构建、工资 56 Pass／0 Fail／1 按需截图 Skip、财税 Controller、状态／阅读、匿名票据数据、九项静态检查、包内健康与实际四类导出通过；PPT ZIP/XML 与按展示顺序五风格循环通过。它们不是本次文档阶段重新执行的运行测试。起点 `ef21a6a` 的三个远程 Source checks 均 SUCCESS；新文档 head 的检查状态在 PR 中另行核对。
+- 未验干净 Windows、生产账号、全报告等价、客户发行；分享缺接口，本次不新增财税截图。原两个完整目录不变，首次无 `_02` 后缀暂存目录保留且标注不可使用。
+- 本轮文档回退 `checkpoint/20261010-integrated-package-handoff`；历史整合源码回退 `checkpoint/20261010-financial-review-source`；运行回退原财税或原批量整目录。
+- **下一步**：评审 PR103 并由用户明确是否授权合并统一主线。新模块按 [正式工作流](module-development-workflow.md)和 [任务模板](module-task-template.md)建任务；合入前如需并行，先声明依赖并采用同一个固定整合检查点，不从不同旧分支各自开工。没有创建看板、移动模块或修改全局记忆。
+
+## 以下为历史阶段记录
+
+下文“待验”与旧入口是各阶段当时的记录，不覆盖上述当前入口和验收结论。
 
 > **整合装包续做：**源码整合已保存为 `3d0b42874d51a3452e66e092881884ac387623f1`／`checkpoint/20261010-financial-payroll-integrated-source`，提交 [Draft PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)。首次装包发现地区数据源实际位于 `app/assets/social-contribution/regions.json`，已修正源路径并增加复制前检查；业务代码、工资参数和数据内容不变。装包修正预定检查点 `checkpoint/20261010-integrated-package-staging`，起点上述整合 SHA；运行状态 `pending:checkpoint/20261010-integrated-package-staging`。下文待验状态保留为阶段记录。下一步重新装配新独立目录、实际验证四类导出与票据数据并记录清单；回退仍为两个原整目录，不把首次不完整暂存当成可试用包。
 
