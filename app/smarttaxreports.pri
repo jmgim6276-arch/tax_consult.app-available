@@ -39,8 +39,6 @@ HEADERS += $$PWD/historicalequitysource.h \
 RESOURCES += $$PWD/historical-report-resources.qrc
 RESOURCES += $$PWD/smarttaxrestoration.qrc
 
-# Keep the archived closure report's numeric examples stable when the full
-# business build uses -ffloat-store for its other calculation sources.
 win32-g++:contains(CONFIG, business_engine) {
     HISTORICAL_CLOSURE_SOURCE = $$PWD/historicalclosuresource.cpp
     SOURCES -= $$HISTORICAL_CLOSURE_SOURCE

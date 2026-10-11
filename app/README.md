@@ -14,7 +14,7 @@
 
 年薪规划两处“每月专项附加扣除”编辑入口使用原生 Qt“扣除项”窗口。部署时 `app/deduction-items/rules.json` 复制到 EXE 旁 `deduction-items/rules.json`；技术人员修改金额、租金档位或项目来源后须递增版本。窗口打开、确认、测算前核对规则内容指纹，旧确认需重新复核。用户勾选只保存在当前窗口的年薪方案内存，不写入全局规则文件或参考原型的 `current.json`。面板月均含年度项目的十二分之一，仅供配置预览；表单回填的是月度专项附加项，年薪引擎分别按发薪月数、年度一次和其他扣除处理，见[接入说明](../docs/ui-redesign/DEDUCTION_ITEMS_QT.md)。独立 UI 壳手工运行时，需把规则文件放到 EXE 同目录上述路径，或设置 `SYY_DEDUCTION_RULES_DATA` 为规则文件路径。
 
-完整业务版全局保留 `-ffloat-store`；`smarttaxreports.pri` 仅对原版注销报告源码采用单文件 `-fno-float-store`，使 269 组股权／注销 HTML 与独立原版输入基准一致。[Qt、Edge 及业务构建证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)记录适用范围；该编译边界不改变计算公式。
+当前统一内部包采用用户指定的 PR98／PR102 Release 配置，全局不添加 `-ffloat-store`；`smarttaxreports.pri` 仍保留注销报告源码的单文件 `-fno-float-store` 编译规则，计算公式未变。旧 U7 的全局 `-ffloat-store` 及 269 组股权／注销 HTML 对照属于[历史证据](../docs/ui-redesign/U7_LAYOUT_EVIDENCE.md)，不能推导当前统一配置已经重做该完整 oracle。现役配置、运行源码和已验范围以[当前版本](../docs/current-version.md)为准。
 
 ## 模块与线程边界
 
