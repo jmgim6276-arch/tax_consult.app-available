@@ -1,0 +1,195 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/54",
+  "coordination": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/54#issuecomment-6117352246",
+  "baseCommit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "sourceCheckpoint": "checkpoint/20261012-boss-income-ui",
+  "runtime": {
+    "unifiedSourceCommit": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+    "candidateStatus": "pending"
+  },
+  "build": {
+    "compiler": "Qt 5.9 / MinGW 5.3 i686",
+    "configuration": "business_engine Release -O2",
+    "globalFloatStore": false,
+    "closureSingleFileNoFloatStore": true,
+    "exitCode": 0
+  },
+  "tests": {
+    "baseline": {
+      "passed": 56,
+      "failed": 0,
+      "skipped": 1
+    },
+    "final": {
+      "passed": 57,
+      "failed": 0,
+      "skipped": 1
+    },
+    "skip": "on-demand batch screenshot",
+    "bossSlot": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "workerOracleCases": 414,
+    "bossWorkerOracleCases": 54,
+    "fullTextMatchesOriginal": true,
+    "savedHtmlContainsUnchangedOriginal": true,
+    "units": [
+      "yuan",
+      "ten-thousand-yuan"
+    ],
+    "enterpriseInputValues": [
+      5,
+      15,
+      25
+    ],
+    "peopleInputs": [
+      1,
+      20
+    ],
+    "widths": [
+      1248,
+      1360
+    ],
+    "staleRepliesRejected": true,
+    "articleFilesOpened": 5,
+    "authorizationModules": [
+      "smart-tax",
+      "tax-library"
+    ]
+  },
+  "visual": {
+    "roundsUsed": 2,
+    "roundsAllowed": 2,
+    "round1Verdict": "material fixes",
+    "fixes": [
+      "help button clipping",
+      "result text inset",
+      "persistent missing-article explanation"
+    ],
+    "round2Verdict": "ship",
+    "reviewer": "boss_finish",
+    "captures": [
+      {
+        "round": 1,
+        "path": "build/boss-income-task0/visual-round1/boss-empty-1248.png",
+        "sha256": "880c4f8dadf28ef63c846fb57868a12e89c47367254cc856b584ba935619f602"
+      },
+      {
+        "round": 1,
+        "path": "build/boss-income-task0/visual-round1/boss-empty-1360.png",
+        "sha256": "e4b408b692833e611fac2bfd3a47dc1a26725b6651775b6ffc49f9c3b73bb441"
+      },
+      {
+        "round": 1,
+        "path": "build/boss-income-task0/visual-round1/boss-filled-end-1248.png",
+        "sha256": "879567b77560eeba44730eca2a31ddbefa0fe52ff26d3fe08fabb374a44b3995"
+      },
+      {
+        "round": 1,
+        "path": "build/boss-income-task0/visual-round1/boss-filled-end-1360.png",
+        "sha256": "59a352c22075f5372e652248dbd82b11a5453e452df98f42e19651cc2f6adeef"
+      },
+      {
+        "round": 1,
+        "path": "build/boss-income-task0/visual-round1/boss-filled-top-1248.png",
+        "sha256": "56285c5afac3219ed120a9d456527ee3ddabc3cd929db7a0e4c403c277f5e75e"
+      },
+      {
+        "round": 1,
+        "path": "build/boss-income-task0/visual-round1/boss-filled-top-1360.png",
+        "sha256": "59a352c22075f5372e652248dbd82b11a5453e452df98f42e19651cc2f6adeef"
+      },
+      {
+        "round": 2,
+        "path": "build/smart-tax-test/capture/boss-empty-1248.png",
+        "sha256": "24d2008cc767d2d5c4f3715b6df0138819ca4fe2a1548946519df33af183163b"
+      },
+      {
+        "round": 2,
+        "path": "build/smart-tax-test/capture/boss-empty-1360.png",
+        "sha256": "0ff7bd9827f033a32a8320384d57a0066a7bdf7daeed4cf3aa167de7fb7d791c"
+      },
+      {
+        "round": 2,
+        "path": "build/smart-tax-test/capture/boss-filled-end-1248.png",
+        "sha256": "5792a5067d3687f14ef48a7b729c2ede211caa7f473342969a262d93adf439aa"
+      },
+      {
+        "round": 2,
+        "path": "build/smart-tax-test/capture/boss-filled-end-1360.png",
+        "sha256": "15d6b811ca7bb51c01b4f922a4ba08e6109a799262974f829bb65b59d1cc3945"
+      },
+      {
+        "round": 2,
+        "path": "build/smart-tax-test/capture/boss-filled-top-1248.png",
+        "sha256": "601911a207db5661446965fcfed1e9525da00a8dde2e7547688e87cdd1f7044e"
+      },
+      {
+        "round": 2,
+        "path": "build/smart-tax-test/capture/boss-filled-top-1360.png",
+        "sha256": "3d608a7d81155d4a326a280edf29034cf6a27df8fc94ec9ae52942b9505765ad"
+      }
+    ],
+    "pixelParityVerified": false,
+    "userAccepted": false
+  },
+  "logs": [
+    {
+      "path": "build/boss-income-task0/baseline-tests.log",
+      "sha256": "79deb5acfbdedabda030cfb5f01e1037b945e685e181b6b423cc192502e9f2ef"
+    },
+    {
+      "path": "build/boss-income-task0/full-tests-final.log",
+      "sha256": "ed5134b42f207fddc9c8b48e6da673aae3e503557573d3a447a471074fb94841"
+    },
+    {
+      "path": "build/boss-income-task0/visual-round1.log",
+      "sha256": "658004e83a924a1de3f7bf9ff8bddc80ddc6081e426e521a05516b0cb839ffc7"
+    },
+    {
+      "path": "build/boss-income-task0/visual-round2.log",
+      "sha256": "cc0adf750a2f650b358bdaca465cf0022e57932e364b93bfb0158e3786f5b6cd"
+    },
+    {
+      "path": "build/boss-income-task0/business-build.log",
+      "sha256": "4a97ec96a864be44ab4bb8b38b5a74b42ba3e6c3189379e02292510fcd9d1302"
+    },
+    {
+      "path": "build/boss-income-task0/business-final-build.log",
+      "sha256": "ffa14d01708b5504a94187eb74a4e15d08446ff81b99ca28df429406b2cbc5fd"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "app/mainwindow.cpp",
+      "sha256": "c67391f08b162926ed73059f605905d06f2fada90442e4a05ea284359791f01f"
+    },
+    {
+      "path": "app/smarttaxworkspace.cpp",
+      "sha256": "bca2e99112987edecae818067ec8a32952e45cfab1bd901acae5f602045ecaee"
+    },
+    {
+      "path": "app/smarttaxworkspace.h",
+      "sha256": "3a3cbc3b28ec440793c0326aaaa610460bcf8b9b1587d150de783d05ea04d103"
+    },
+    {
+      "path": "tests/smart-tax-test.cpp",
+      "sha256": "8db2a2d3904cb682ad4b9823a6eb863ecf1238b84efae1995cc0b15c1fed9b3d"
+    }
+  ],
+  "limits": [
+    "four original footer articles unavailable; disabled by user instruction",
+    "clean Windows untested",
+    "production account untested",
+    "all-report equivalence unverified",
+    "module PR not merged",
+    "customer distribution out of scope"
+  ],
+  "failuresBeforeFinal": [
+    "initial test compilation referenced nonexistent query method",
+    "initial new test assertions mismatched numeric text and tax-library grant",
+    "legacy boss outer-scroll assertion replaced with complete-text/no-inner-scroll requirement; other scenarios unchanged"
+  ]
+}

@@ -48,6 +48,13 @@ QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
         {QStringLiteral("工资发放的风险有哪些?"),QStringLiteral("article-1-13")},
         {QStringLiteral("老板要给自己发工资吗?"),QStringLiteral("article-1-32")}
     };
+    if(id=="boss-income") return {
+        {QStringLiteral("老板要给自己发工资吗?"),QStringLiteral("article-1-32")},
+        {QStringLiteral("老板可以给家人发工资吗?"),QStringLiteral("article-1-37")},
+        {QStringLiteral("发工资的8项证据链"),QStringLiteral("article-1-9")},
+        {QStringLiteral("工资个税如何计算"),QStringLiteral("article-1-5")},
+        {QStringLiteral("年终奖个税如何计算"),QStringLiteral("article-1-6")}
+    };
     if(id=="people-planning") return {
         {QStringLiteral("老板要给自己发工资吗?"),QStringLiteral("article-1-32")},
         {QStringLiteral("老板可以给家人发工资吗?"),QStringLiteral("article-1-37")},

@@ -31,3 +31,14 @@
 - 运行回退原财税或原年度／批量完整目录，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍标注不可用，不作为候选。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+## Issue #54 模块阶段：老板领收入（2026-10-12）
+
+本段仅是 chatty-bumblebee 分支的模块续做记录；不覆盖上方统一已验收包或本批固定起点。共享接入已由 [slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/54#issuecomment-6117352246)。
+
+- 起点保持 `checkpoint/20261011-knowledge-closeout` → `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；分支 `chatty-bumblebee`，模块 PR 目标 `codex/integrated-financial-payroll-20261010`，声明 PR103 OPEN/Draft、未合入依赖。
+- 源码检查点预定 `checkpoint/20261012-boss-income-ui`。按用户截图恢复蓝白单列、利润口径、企业单选、五篇真实资料；结果显示原 worker 全文、自动增高且无内部滚动条，底部四篇缺正文保留禁用并常驻说明。公式、原默认值和保存正文未改。
+- 实际 Qt 回归 57 Pass / 0 Fail / 1 按需批量截图 Skip；保留 414 个 worker oracle，其中 boss 54 例；完整 business_engine Release -O2 编译通过。两轮本页原生视觉核对，第二轮确认三项修正已解决；用户验收仍待做。
+- 当前统一 Runtime 仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`。本模块完整候选正在单独装包，不覆盖已验收 `_02`；包身份／PR 和远端 checks 在交接后补齐。
+- [模块记录](ui-redesign/BOSS_INCOME_QT.md)与[实际证据](ui-redesign/evidence/boss-income-20261012.json)保存失败、跳过、两轮截图及验证边界。源码回退固定起点另建 worktree；运行回退 `_02` 整目录。
+- 下一步：验证独立模块候选完整包，提交／更新 Draft PR，核对远端 head 和阶段标签；用户进入“工资个税规划 → 老板领收入”试用。未合并、未客户发行、未清理；其他并行模块和统一交付结论保留。
