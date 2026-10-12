@@ -63,18 +63,17 @@ public:
             "QToolButton:focus{border:1px solid #1768B3;}"
             "QTextBrowser#bonusResult,QTextBrowser#smartTaxResult{background:#F6FAFF;color:#163A5F;border:1px solid #8EC1EF;padding:4px;}"
             "QLabel#bonusError{color:#B4233F;font-size:12px;}"));
-        auto layout=new QVBoxLayout(this);layout->setContentsMargins(12,8,12,10);layout->setSpacing(6);
+        auto layout=new QVBoxLayout(this);layout->setContentsMargins(12,6,12,6);layout->setSpacing(4);
         auto heading=Text(QStringLiteral("月工资固定，需在年度某个月内发放年终奖，相应年终奖方案设计"),"bonusHeading");
         heading->setAlignment(Qt::AlignHCenter);layout->addWidget(heading);
         auto intro=Text(QStringLiteral("输入月工资以及准备发放的年终奖金额，设计年终奖发放方案"),"bonusIntro");
         intro->setAlignment(Qt::AlignHCenter);layout->addWidget(intro);
         auto notice=Text(QStringLiteral("此测算仅考虑个人每月承担金额不变的情况；未发年终奖时可填“1元”试算。"),"bonusNotice");
         notice->setAlignment(Qt::AlignHCenter);layout->addWidget(notice);
-        layout->addSpacing(6);
         auto fieldsHost=new QWidget(this);auto fieldsLayout=new QVBoxLayout(fieldsHost);
         m_fieldsHost=fieldsHost;
         fieldsHost->setObjectName(formScroll?"smartTaxInputForm":"bonusFieldsHost");fieldsLayout->setAlignment(Qt::AlignTop);
-        fieldsLayout->setContentsMargins(0,0,0,0);fieldsLayout->setSpacing(6);
+        fieldsLayout->setContentsMargins(0,0,0,0);fieldsLayout->setSpacing(4);
         auto floorHost=new QWidget(this);auto floors=new QHBoxLayout(floorHost);
         floorHost->setObjectName("smartTaxField_salaryFloor");
         floors->setContentsMargins(0,0,0,0);floors->setSpacing(8);
@@ -101,7 +100,7 @@ public:
         connect(m_custom,&QLineEdit::textChanged,this,[this](){if(m_mode->currentIndex()==2){SyncMinimum();Invalidate();}});
         connect(m_mode,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this](){SyncMode();Invalidate();});
         fieldsLayout->addWidget(floorHost);
-        auto rows=new QVBoxLayout;rows->setContentsMargins(0,0,0,0);rows->setSpacing(5);
+        auto rows=new QVBoxLayout;rows->setContentsMargins(0,0,0,0);rows->setSpacing(3);
         const QStringList ids={"salary","months","bonus","social","fund","special"};
         const QStringList labels={QStringLiteral("税前月工资"),QStringLiteral("工资一年发放总月份数"),QStringLiteral("年终奖发放金额"),
             QStringLiteral("每月社保个人承担金额"),QStringLiteral("每月公积金个人承担金额"),QStringLiteral("每月专项附加扣除总额")};
@@ -157,7 +156,7 @@ public:
         m_result=new QTextBrowser(this);m_result->setObjectName(formScroll?"smartTaxResult":"bonusResult");m_result->setOpenLinks(false);
         m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
-        QFont font=m_result->font();font.setPixelSize(14);m_result->setFont(font);m_result->setMinimumHeight(224);
+        QFont font=m_result->font();font.setPixelSize(14);m_result->setFont(font);m_result->setMinimumHeight(200);
         layout->addWidget(m_result);
         auto links=new QHBoxLayout;links->setSpacing(12);
         const QList<QPair<QString,QString>> articles={{QStringLiteral("年终奖发放5点注意事项"),QStringLiteral("article-1-8")},
@@ -224,7 +223,7 @@ public:
     void Invalidate()
     {
         if(m_restoring)return;
-        ++m_revision;m_lastResult=SmartTaxResult();m_error->hide();m_result->clear();m_result->setFixedHeight(224);
+        ++m_revision;m_lastResult=SmartTaxResult();m_error->hide();m_result->clear();m_result->setFixedHeight(200);
         m_result->setAccessibleDescription(QStringLiteral("尚未测算，或参数已变更；请点击测算。"));
         if(invalidated)invalidated();
     }
@@ -345,7 +344,7 @@ private:
     {
         if(!m_lastResult.ok)return;
         m_result->document()->setTextWidth(qMax(1,m_result->viewport()->width()));
-        const int height=qMax(224,int(std::ceil(m_result->document()->size().height()))+16);
+        const int height=qMax(200,int(std::ceil(m_result->document()->size().height()))+16);
         if(m_result->height()!=height)m_result->setFixedHeight(height);
         m_result->verticalScrollBar()->setValue(0);m_result->horizontalScrollBar()->setValue(0);
     }

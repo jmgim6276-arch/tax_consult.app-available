@@ -48,3 +48,11 @@
 - 候选实际EXE健康/安装检查均退出0，149篇文库/1506项合同与包内PPT环境通过，财务/税务HTML/PPTX四类生成/结构验证通过；不是全报告原版等价。证据、文件hash、测试失败修复与3/3视觉范围见模块说明/JSON。
 - 统一 `_02` 入口、Runtime a69e2da8…、manifest cf1072…和EXE 9aac3…完整保留；本段不新增统一验收结论。源码回退固定7edebb标签另建worktree，候选运行回退已验收 `_02` 整目录。
 - 下一步：用户从独立候选验收Issue53操作；slick-emu协调PR105等共享插入冲突及组合验证。干净Windows、生产账号、全报告等价和用户模块验收未完成；未合并/发行/清理，保留现场。
+
+### Issue #53 最小窗口反馈源码阶段 — 2026-10-12
+
+- 当前源码检查点 `checkpoint/20261012-bonus-planning-minimum-source`；续做起点 `95d9bc3c33243cfb246a8f2be6c80f5b1c81cbbd`，共同固定基线7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9不变；PR107仍OPEN/Draft，目标 integrated 分支、PR103未合入依赖不变。仅本模块私有布局/测试与本段阶段记录修改。
+- 根/标题/六行间距收紧，空结果224→200，正文14px及全文展开保留。真实Windows外框1248×828→客户区1232×789和原两客户区各4状态视觉复核通过；额外减少39px模块高度的三种结果页脚仍裁切（空态通过）。Round4一次16图13通过/3失败，不能称全批通过。旧基本几何15px余量不足以证明通过，已补所有祖先检查。
+- 默认专属Qt实际13 Pass/1 Fail/1按需截图Skip；失败`extra-height-loss39`保留，实际`observed-client`通过，未削弱断言。原共享56 Pass/0 Fail/1按需截图Skip、九项本地源码检查通过；完整business_engine Release编译退出0，-O2/无全局float-store/单文件规则不变。证据见[模块说明](ui-redesign/BONUS_PLANNING_QT.md)及机器JSON。
+- Runtime：统一a69e2da8…及旧模块候选d91fd498…和原hash保持；新候选 `pending:checkpoint/20261012-bonus-planning-minimum-source`，独立目录build/bonus-planning-preview-20261012_02仅资源暂存、未完成包级核验。本源码阶段不能把旧manifest当新包验证。
+- 下一步：先完成用户实际最小窗口范围的候选包验证/交付核定；第五轮额外场景修正须等已提出问题的用户答复，具体未应用补丁/失败日志保留。回退本模块源码在固定7edebb标签另建worktree；运行回退统一已验收_02整目录，旧模块候选亦保留。干净Windows/生产账号/全报告等价和用户验收未完成；无合并/客户发行/清理。

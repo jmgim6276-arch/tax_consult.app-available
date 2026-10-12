@@ -11,6 +11,12 @@
 #include <QJsonArray>
 #include <QTemporaryDir>
 #include <QTextDocumentFragment>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace {
 QVariantMap Example()
@@ -18,8 +24,22 @@ QVariantMap Example()
     return {{"salary","100000"},{"bonus","1000000"},{"months",12},{"social","2486.77"},
         {"fund","2396.88"},{"special","444"},{"salaryFloor",0},{"minimumSalary","0"},{"_unit",0}};
 }
+QVariantMap MinimumWindowExample()
+{
+    return {{"salary","70000"},{"bonus","200"},{"months",12},{"social","792.33"},
+        {"fund","188.30"},{"special","3500"},{"salaryFloor",1},{"minimumSalary","2120"},{"_unit",0}};
+}
 QString Plain(const SmartTaxResult& result) {return QTextDocumentFragment::fromHtml(result.detailHtml).toPlainText();}
 QLineEdit* Input(QWidget& panel,const char* name) {return panel.findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(name));}
+bool VisibleThroughAncestors(QWidget* child,QWidget* window)
+{
+    if(!child->isVisible())return false;
+    for(QWidget* ancestor=child->parentWidget();ancestor;ancestor=ancestor->parentWidget()) {
+        if(!ancestor->rect().contains(QRect(child->mapTo(ancestor,QPoint()),child->size())))return false;
+        if(ancestor==window)return true;
+    }
+    return false;
+}
 }
 
 class BonusPlanningTest : public QObject
@@ -223,10 +243,77 @@ private slots:
             QCOMPARE(scroll->verticalScrollBar()->maximum(),0);
         }
     }
+    void minimumNativeWindowKeepsWholePage_data()
+    {
+        QTest::addColumn<int>("heightLoss");
+        QTest::newRow("observed-client")<<0;
+        QTest::newRow("extra-height-loss39")<<39;
+    }
+    void minimumNativeWindowKeepsWholePage()
+    {
+        QFETCH(int,heightLoss);
+        MainWindow window;window.show();
+        // Exercise the user-observed client area even when the test desktop
+        // can satisfy the larger nominal Qt minimum. Production limits stay intact.
+        window.setMinimumSize(0,0);
+#ifdef Q_OS_WIN
+        QVERIFY(::SetWindowPos(reinterpret_cast<HWND>(window.winId()),nullptr,0,0,1248,828,
+            SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE));
+#else
+        window.resize(1232,789);
+#endif
+        QTest::qWait(50);
+        QCOMPARE(window.size(),QSize(1232,789));
+        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        QVERIFY(workspace->OpenScenario("bonus-planning"));
+        auto panel=static_cast<BonusPlanningPanel*>(workspace->findChild<QWidget*>("bonusPlanningPanel"));QVERIFY(panel);
+        MinimumWageCatalog catalog;QVERIFY(catalog.Load());
+        QTimer::singleShot(0,[](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+            auto table=dialog->findChild<QTableWidget*>("minimumWageRegions");table->setCurrentCell(6,0);table->selectRow(6);
+            dialog->findChild<QPushButton*>("minimumWageConfirm")->click();});
+        panel->findChild<QRadioButton*>("bonusSalaryFloor_1")->click();
+        panel->Restore(MinimumWindowExample());panel->Calculate();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+        QTest::qWait(50);
+        qInfo()<<"MINIMUM_BONUS_VIEWPORT"<<window.size()<<window.frameGeometry().size();
+        auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+        auto browser=panel->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(browser);
+        QVERIFY(browser->toPlainText().contains(QString::fromUtf8("为当地最低工资取整")));
+        for(const char* value:{"2150.00","68050.00","151189.73","17.99%","677242.71","17077.62","67850.00","11308.33"})
+            QVERIFY2(browser->toPlainText().contains(value),value);
+        QTRY_VERIFY(browser->document()->size().height()<=browser->viewport()->height());
+        // Keep the unrelated sidebar's minimum intact and simulate 39px less
+        // usable module height. The nominal frame alone is not a fit check.
+        const int observedViewportHeight=outer->height();
+        {
+            outer->setFixedHeight(observedViewportHeight-heightLoss);QTest::qWait(50);
+            QCOMPARE(outer->height(),observedViewportHeight-heightLoss);
+            auto fits=[&](){
+                for(auto link:panel->findChildren<QPushButton*>("bonusArticleLink")) {
+                    if(!link->isVisible() || link->mapTo(outer->viewport(),QPoint(0,link->height())).y()>outer->viewport()->height() ||
+                       link->mapTo(panel->parentWidget(),QPoint(0,link->height())).y()>panel->parentWidget()->height() ||
+                       !VisibleThroughAncestors(link,&window))return false;
+                }
+                return outer->verticalScrollBar()->maximum()==0 && browser->verticalScrollBar()->maximum()==0 &&
+                    browser->horizontalScrollBar()->maximum()==0 && browser->document()->size().height()<=browser->viewport()->height();
+            };
+            auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);
+            for(int floor=0;floor<3;++floor) {
+                unit->setCurrentIndex(0);auto draft=MinimumWindowExample();draft["salaryFloor"]=floor;draft["_custom"]="2500";
+                panel->Restore(draft);panel->Calculate();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+                const QString oracle=Plain(panel->LastResult());QTRY_VERIFY(fits());
+                unit->setCurrentIndex(1);panel->Calculate();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+                QCOMPARE(Plain(panel->LastResult()),oracle);QTRY_VERIFY(fits());
+            }
+            panel->Invalidate();QTRY_VERIFY(fits());
+            Input(*panel,"salary")->clear();panel->Calculate();
+            QVERIFY(panel->findChild<QLabel*>("bonusError")->isVisible());QTRY_VERIFY(fits());
+        }
+    }
     void captureReferenceStates()
     {
         const QString output=QString::fromLocal8Bit(qgetenv("SYY_BONUS_CAPTURE_DIR"));
         if(output.isEmpty())QSKIP("Run explicitly with SYY_BONUS_CAPTURE_DIR for the batched visual round.");
+        if(qgetenv("SYY_BONUS_MINIMUM_CAPTURE")=="1") {CaptureMinimumStates(output);return;}
         QVERIFY(QDir().mkpath(output));MainWindow window;window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
         for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
             window.resize(size);QVERIFY(workspace->OpenScenario("bonus-planning"));QTest::qWait(100);
@@ -259,6 +346,62 @@ private slots:
             }
             QVERIFY(workspace->OpenScenario("salary"));
         }
+    }
+private:
+    void CaptureMinimumStates(const QString& output)
+    {
+        QVERIFY(!QDir(output).exists());QVERIFY(QDir().mkpath(output));
+        MainWindow window;window.setMinimumSize(0,0);window.show();
+        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+        QJsonArray evidence;
+        const QStringList contexts={"native-frame-1248x828","client-1232x789-guard39","client-1248x828","client-1360x860"};
+        for(int index=0;index<contexts.size();++index) {
+            outer->setMinimumHeight(0);outer->setMaximumHeight(QWIDGETSIZE_MAX);
+            const QSize size=index<2?QSize(1232,789):index==2?QSize(1248,828):QSize(1360,860);
+            window.resize(size);QTest::qWait(30);
+#ifdef Q_OS_WIN
+            if(index==0)QVERIFY(::SetWindowPos(reinterpret_cast<HWND>(window.winId()),nullptr,0,0,1248,828,
+                SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE));
+#endif
+            QTest::qWait(50);QCOMPARE(window.size(),size);
+            if(index==1)outer->setFixedHeight(outer->height()-39);
+            QVERIFY(workspace->OpenScenario("bonus-planning"));QTest::qWait(50);
+            auto panel=static_cast<BonusPlanningPanel*>(workspace->findChild<QWidget*>("bonusPlanningPanel"));QVERIFY(panel);
+            auto local=panel->findChild<QRadioButton*>("bonusSalaryFloor_1");const bool needsSelection=local->text().contains(QString::fromUtf8("待选择"));
+            QTimer::singleShot(0,[](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+                auto table=dialog->findChild<QTableWidget*>("minimumWageRegions");table->setCurrentCell(6,0);table->selectRow(6);
+                dialog->findChild<QPushButton*>("minimumWageConfirm")->click();});
+            local->click();if(!needsSelection)panel->findChild<QToolButton*>("bonusMinimumWageEdit")->click();
+            auto empty=Example();for(const char* id:{"salary","bonus","social","fund","special"})empty[QLatin1String(id)]=QString();
+            const QList<QPair<QString,QVariantMap>> states={{"empty",empty},{"original-result",Example()},
+                {"user-regional-result",MinimumWindowExample()},{"custom-result",[&](){auto custom=MinimumWindowExample();custom["salaryFloor"]=2;custom["_custom"]="2500";return custom;}()}};
+            for(const auto& state:states) {
+                panel->Restore(state.second);
+                if(state.first!="empty") {panel->Calculate();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());}
+                QTest::qWait(60);
+                auto browser=panel->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(browser);
+                QVERIFY(browser->document()->size().height()<=browser->viewport()->height());
+                QCOMPARE(outer->verticalScrollBar()->maximum(),0);
+                int bottom=0;
+                for(auto link:panel->findChildren<QPushButton*>("bonusArticleLink")) {
+                    bottom=qMax(bottom,link->mapTo(outer->viewport(),QPoint(0,link->height())).y());
+                    QVERIFY(bottom<=outer->viewport()->height());
+                    QVERIFY(link->mapTo(panel->parentWidget(),QPoint(0,link->height())).y()<=panel->parentWidget()->height());
+                    QVERIFY(VisibleThroughAncestors(link,&window));
+                }
+                const QString name=contexts[index]+"-"+state.first+".png";
+                QVERIFY(window.grab().save(output+"/"+name));
+                QJsonObject row;row["capture"]=name;row["clientWidth"]=window.width();row["clientHeight"]=window.height();
+                row["frameWidth"]=window.frameGeometry().width();row["frameHeight"]=window.frameGeometry().height();
+                row["moduleViewportHeight"]=outer->viewport()->height();row["footerBottom"]=bottom;
+                row["footerClearance"]=outer->viewport()->height()-bottom;row["resultDocumentHeight"]=browser->document()->size().height();
+                row["resultViewportHeight"]=browser->viewport()->height();evidence.append(row);
+            }
+            QVERIFY(workspace->OpenScenario("salary"));
+        }
+        QFile receipt(output+"/geometry.json");QVERIFY(receipt.open(QIODevice::WriteOnly));
+        receipt.write(QJsonDocument(evidence).toJson());
     }
 };
 int main(int argc,char** argv)
