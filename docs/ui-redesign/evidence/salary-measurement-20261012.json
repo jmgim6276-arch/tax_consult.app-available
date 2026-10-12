@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-10-12T03:13:37.208070+00:00",
+  "module": "工资个税规划 / 个税测算",
+  "stage": "Implemented and tested source stage; final inline-output sample and visual acceptance pending",
+  "moduleOwner": "decent-turkey",
+  "integrationOwner": "slick-emu",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/56",
+  "parentIssue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/52",
+  "sharedScopeConfirmation": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/56#issuecomment-6116691855",
+  "sourceRepository": "jmgim6276-arch/tax_consult.app-available",
+  "worktree": "C:/Users/10255/.paseo/worktrees/1j4cssp1/decent-turkey",
+  "branch": "decent-turkey",
+  "checkpoint": "checkpoint/20261012-salary-measurement",
+  "fixedBaseline": {
+    "tag": "checkpoint/20261011-knowledge-closeout",
+    "commit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "annotatedTagObject": "a620d065e2932fde9b6343ef4eaeb1934bd17caf",
+    "localHeadMatches": true,
+    "localPeeledTagMatches": true,
+    "remotePeeledTagMatches": true,
+    "remoteIntegrationBranchMatchesAtCheck": true,
+    "trackedWorktreeClean": true,
+    "tagFetchedFromSourceRemote": true
+  },
+  "prTarget": "codex/integrated-financial-payroll-20261010",
+  "dependencyChecksAtTask0": [
+    {
+      "pr": 103,
+      "state": "OPEN",
+      "draft": true,
+      "target": "main",
+      "head": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+      "sourceChecks": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS"
+      ],
+      "scope": "Existing integration-head checks, not new module verification"
+    },
+    {
+      "pr": 101,
+      "state": "OPEN",
+      "draft": true,
+      "head": "190c643306df2e7e76e39b00cec85b029f3e1de3",
+      "isBaselineAncestor": true,
+      "sourceChecks": [
+        "FAILURE",
+        "FAILURE",
+        "FAILURE"
+      ]
+    },
+    {
+      "pr": 102,
+      "state": "OPEN",
+      "draft": false,
+      "head": "6c3a2708d46a7eabdc5fe21d34222f114c4addae",
+      "isBaselineAncestor": true,
+      "sourceChecks": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS"
+      ]
+    },
+    {
+      "pr": 98,
+      "state": "OPEN",
+      "draft": true,
+      "head": "b85382391e43cfd63a8863673fb4f4a207b03021",
+      "isBaselineAncestor": true,
+      "sourceChecks": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS"
+      ]
+    }
+  ],
+  "originalSource": {
+    "file": "qgscsdlg.cpp",
+    "readOnly": true,
+    "sha256": "196c6f2916e47b6fa947fa429eb2db32a87399ce45c51cd362f8898d74d5ffc0",
+    "scope": "Original wage, bonus, combined and monthly/annual input handlers; private archive not committed"
+  },
+  "baselinePackageVerification": {
+    "performedOn": "2026-10-11",
+    "runtime": {
+      "entry": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd",
+      "sourceCommit": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+      "state": "unchanged",
+      "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+      "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+      "baseManifestSha256": "c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38",
+      "entryExists": true,
+      "compiler": "Qt 5.9 / MinGW 5.3.0 i686",
+      "configuration": "Release business_engine -O2; no global -ffloat-store",
+      "packageHashCheckCompletedAt": "2026-10-11T11:40:10.1932038Z",
+      "runtimeFiles": 5521,
+      "auxiliaryFiles": 2,
+      "lengthAndHashPassed": 5523,
+      "lengthAndHashFailed": 0
+    },
+    "payrollConfigurationChecks": [
+      {
+        "source": "app/assets/social-contribution/regions.json",
+        "sourceSha256": "77b1d85ee9f5136cc95643cfb396102fc7a59b336d4694689625418695b4166f",
+        "runtimeSha256": "77b1d85ee9f5136cc95643cfb396102fc7a59b336d4694689625418695b4166f",
+        "match": true
+      },
+      {
+        "source": "app/deduction-items/rules.json",
+        "sourceSha256": "872ddf0688422eb0bbdfb6d0a8a7f47ecd778500e48b481253434067e06ca3f9",
+        "runtimeSha256": "872ddf0688422eb0bbdfb6d0a8a7f47ecd778500e48b481253434067e06ca3f9",
+        "match": true
+      }
+    ],
+    "scope": "Task-0 identity verification; does not imply new-module acceptance"
+  },
+  "acceptedRuntime": {
+    "state": "unchanged",
+    "sourceCommit": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+    "entry": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd",
+    "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+    "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4"
+  },
+  "moduleBuild": {
+    "toolchain": "Qt 5.9.0 / MinGW GCC 5.3.0 i686",
+    "configuration": "business_engine Release -O2",
+    "command": "qmake.exe app/caishui-ui-shell.pro -o build/salary-business/Makefile CONFIG+=business_engine CONFIG+=release; mingw32-make.exe -C build/salary-business -j2",
+    "exitCode": 0,
+    "exe": "build/salary-business/release/caishui-ui-shell.exe",
+    "exeSha256": "4704bd02265858b55085de22e2c56b51969a84ef8db8f796fefee0cb36809470",
+    "globalFfloatStore": false,
+    "existingClosurePerFileFnoFloatStore": true,
+    "warnings": "Initial full build retained existing historical-source warnings; final incremental build emitted no warnings",
+    "completeCandidatePackageCreated": false,
+    "packageVerificationPerformed": false
+  },
+  "testBuilds": [
+    {
+      "project": "tests/salary-measurement-test.pro",
+      "exitCode": 0
+    },
+    {
+      "project": "tests/smart-tax-test.pro",
+      "exitCode": 0
+    }
+  ],
+  "nativeTests": [
+    {
+      "name": "private",
+      "log": "build/salary-measurement-test/final-results.txt",
+      "totals": "Totals: 50 passed, 0 failed, 0 skipped, 0 blacklisted, 699ms\r",
+      "exitCode": 0
+    },
+    {
+      "name": "main-window-regression",
+      "log": "build/smart-tax-test/targeted-final-results.txt",
+      "totals": "Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 10463ms\r",
+      "exitCode": 0
+    },
+    {
+      "name": "final-affected-slots",
+      "log": "build/smart-tax-test/final-module-results.txt",
+      "totals": "Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 6172ms\r",
+      "exitCode": 0
+    }
+  ],
+  "mainWindowSlots": [
+    "salaryMeasurementIntegration",
+    "annualOptionalFundAndAlignedInputs",
+    "annualFieldIcons",
+    "annualInlineResult",
+    "socialContributionIntegration",
+    "deductionWorkspaceEntry",
+    "sessionDraftsAcrossTemplates",
+    "scenarioContracts",
+    "calculationExamples",
+    "sourceOracle",
+    "restoredPayrollOracle"
+  ],
+  "mainWindowOracleScope": {
+    "scenarioContracts": 54,
+    "originalFunctionCases": 3564,
+    "originalPayrollCases": 88
+  },
+  "nativeGeometry": {
+    "viewports": [
+      "1248x828",
+      "1360x860"
+    ],
+    "assertions": [
+      "all three result regions contained in the visible native window",
+      "wage and bonus results have the same horizontal boundaries",
+      "result regions do not overlap inputs or each other",
+      "calculating results does not change their allocated rectangles",
+      "all numeric input tails align; icons have pixels in both halves"
+    ],
+    "scope": "Native widget geometry assertions, not visual acceptance or missing-sample layout parity"
+  },
+  "testEnvironment": {
+    "PATHPrefixes": [
+      "C:/Users/10255/Qt/Tools/mingw530_32/bin",
+      "C:/Users/10255/Qt/5.9/mingw53_32/bin"
+    ],
+    "SYY_LIBRARY_PATH": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/program/library",
+    "SYY_SOCIAL_CONTRIBUTION_DATA": "app/assets/social-contribution/regions.json",
+    "SYY_DEDUCTION_RULES_DATA": "app/deduction-items/rules.json",
+    "SYY_SKIP_CAPTURE": "1",
+    "SYY_REDUCE_MOTION": "1"
+  },
+  "staticChecks": [
+    {
+      "script": "tests/header-syntax-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/header-syntax-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: public source files contain no doubled angle bracket in include directives.",
+      "log": "build/salary-module-intake-20261011/header-syntax-regression-rerun.log"
+    },
+    {
+      "script": "tests/python-reference-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/python-reference-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: both Excel import paths have one pResult release and propagate Python call failure.",
+      "log": "build/salary-module-intake-20261011/python-reference-regression-rerun.log"
+    },
+    {
+      "script": "tests/report-period-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/report-period-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: report-period matching, fallback, ambiguity, conflict, and missing-date guards are active.",
+      "log": "build/salary-module-intake-20261011/report-period-regression-rerun.log"
+    },
+    {
+      "script": "tests/report-output-path-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/report-output-path-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: invoice report path escaping uses a copy and preserves the caller-owned path.",
+      "log": "build/salary-module-intake-20261011/report-output-path-regression-rerun.log"
+    },
+    {
+      "script": "tests/report-assets-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/report-assets-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: 51 pinned report assets/licenses match their hashes; all Qt resources exist.",
+      "log": "build/salary-module-intake-20261011/report-assets-regression-rerun.log"
+    },
+    {
+      "script": "tests/business-adapter-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/business-adapter-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: real financial parsing, tax-risk rules, native reports, and explicit context are wired behind the Adapter.",
+      "log": "build/salary-module-intake-20261011/business-adapter-regression-rerun.log"
+    },
+    {
+      "script": "tests/input-pipeline-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/input-pipeline-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: financial PDF and purchase/sales invoice inputs reach executable analysis pipelines.",
+      "log": "build/salary-module-intake-20261011/input-pipeline-regression-rerun.log"
+    },
+    {
+      "script": "tests/excel-parser-build-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/excel-parser-build-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: Excel parser source builds use an ASCII-safe, cleaned Cargo target directory.",
+      "log": "build/salary-module-intake-20261011/excel-parser-build-regression-rerun.log"
+    },
+    {
+      "script": "tests/ui-shell-regression.ps1",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/ui-shell-regression.ps1",
+      "scope": "static source check",
+      "exitCode": 0,
+      "message": "PASS: modular Qt UI shell structure and workflow safeguards are present.",
+      "log": "build/salary-module-intake-20261011/ui-shell-regression-rerun.log"
+    }
+  ],
+  "knownFailuresAndCorrections": [
+    {
+      "failure": "First main-window test: 13 pass / 1 fail; no-action annual field tail differed by 5px",
+      "correction": "Replaced layout spacing with actual fixed-width QWidget action slot; unchanged equality assertion now passes",
+      "logsRetainedUnder": "build/smart-tax-test/"
+    },
+    {
+      "failure": "First static script invocation blocked by local PowerShell execution policy",
+      "correction": "Reran with documented process-only ExecutionPolicy Bypass; verified nine native script exit codes as 0"
+    },
+    {
+      "failure": "Qt 5.9 rejected requested junitxml output format",
+      "correction": "Used supported xunitxml; no relaxed assertions or test exclusions"
+    },
+    {
+      "failure": "Private deduction test initially lacked QMessageBox include",
+      "correction": "Added required include; native test compilation and final 50 cases passed"
+    }
+  ],
+  "numericEvidenceYuan": {
+    "bonus": 4000000,
+    "bonusTax": 1784840.0,
+    "bonusTaxBurdenPercent": 44.62,
+    "bonusNet": 2215160.0,
+    "wage": 400000,
+    "monthlySocial": 2486.77,
+    "monthlyFund": 2396.88,
+    "wageTax": 39359.24,
+    "combinedTax": 1744708.29,
+    "separateTaxTotal": 1824199.24,
+    "difference": 79490.95
+  },
+  "visual": {
+    "performed": false,
+    "roundsUsed": 0,
+    "maximumSharedRounds": 2,
+    "captureSlot": "salaryMeasurementCapture",
+    "captureEnvironmentVariable": "SYY_SALARY_CAPTURE",
+    "plannedViewports": [
+      "1248x828",
+      "1360x860"
+    ],
+    "pendingSample": "C:/Users/10255/Pictures/Screenshots/屏幕截图 2026-10-12 102337.png",
+    "sampleExists": false,
+    "scope": "Three inline result areas; exact content ordering and line breaks still pending user sample"
+  },
+  "sourceInputs": [
+    {
+      "path": "app/salarymeasurement.h",
+      "sha256": "019eee543cfedd3167c9e861a11c37ce1cf649db5d67aa4a56e9573f7fced721"
+    },
+    {
+      "path": "app/salarymeasurementpanel.h",
+      "sha256": "6f361d057af9b9bcc9dd35fe7c9f4c6acf0a89d2cda133bb16cb8945db25f358"
+    },
+    {
+      "path": "app/smarttaxworkspace.h",
+      "sha256": "38ce21b834a9f125c7be01c693be8ef6378bd19a796d3915e303b9033d93b8d9"
+    },
+    {
+      "path": "app/smarttaxworkspace.cpp",
+      "sha256": "609e36081bdca912806eba7a377e122ab3ddde5109f35a8fcf8d85281bd545fe"
+    },
+    {
+      "path": "app/mainwindow.cpp",
+      "sha256": "2db0c895bcea889177c32a9eebcad5f0f5e10814e01b7b4a3d69853db5c185c6"
+    },
+    {
+      "path": "tests/salary-measurement-test.cpp",
+      "sha256": "b90ebf8d09ed9d38060a3d57f2fe3868b6fb82136dbbafbbe4d6e516ab4a67eb"
+    },
+    {
+      "path": "tests/salary-measurement-test.pro",
+      "sha256": "a211d2703072c9c299605212d4cc67261f14653954970c90b6198b547ab5c4a3"
+    },
+    {
+      "path": "tests/smart-tax-test.cpp",
+      "sha256": "7948e566ad70ce71114ee3853ddc4c9dc123d26959abc4dd51163203effe18b5"
+    }
+  ],
+  "localLogs": [
+    {
+      "path": "build/salary-measurement-test/compile-final.log",
+      "sha256": "55d6348356631e65fb46755ad318d6d3fa778e8cc02fb4917bfeb4218e465f1a"
+    },
+    {
+      "path": "build/salary-measurement-test/final-results.txt",
+      "sha256": "c805389fc96c2c31acc0048606285d72f8fbc37e0188b210d880c2fb46ca53db"
+    },
+    {
+      "path": "build/salary-measurement-test/final-results.xml",
+      "sha256": "3eab654f5779c245fd18dfd66355ab8f6a37bd4db4f2b6d56188d5e8658c110f"
+    },
+    {
+      "path": "build/smart-tax-test/compile-geometry-final.log",
+      "sha256": "33b4279de04d0025bd597c1538b6df0fd193b6fadab101db24a8cf33d9ec047b"
+    },
+    {
+      "path": "build/smart-tax-test/targeted-final-results.txt",
+      "sha256": "b4a2d516d8091221245ba9c816ac79a7ffe25f256eb9407cb3e7ec5ae798f8e1"
+    },
+    {
+      "path": "build/smart-tax-test/final-module-results.txt",
+      "sha256": "311d10e711a7efad23017b6b1d6fde13619c36b2dfc9ada508525a67427b1a18"
+    },
+    {
+      "path": "build/smart-tax-test/final-module-results.xml",
+      "sha256": "e41639201fb974446d97ca7e04dfb95fadbc947ce219b78156882390d152afd2"
+    },
+    {
+      "path": "build/salary-business/compile.log",
+      "sha256": "971b10dffea18b0c41223c2086fdf2b3a7c9dd1334227a1ebe8d895b33756e2e"
+    },
+    {
+      "path": "build/salary-business/compile-final.log",
+      "sha256": "0ca96c8e3790a56480316bc982abf44424d45d3838a0e5bf5f59730f374ee120"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/header-syntax-regression-rerun.log",
+      "sha256": "a2e847a20b361775bc2dcd8769588a272f6afd47cb393529bf2ce68aed418873"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/python-reference-regression-rerun.log",
+      "sha256": "f550d093bb61f6623bb15baf7c7fe3797f95d05e538cd4d786ac490928daada2"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/report-period-regression-rerun.log",
+      "sha256": "8cc14158e917431626d7baec3b68b4ba558af4388e8c1d9211fc0c7680da4982"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/report-output-path-regression-rerun.log",
+      "sha256": "04b8bd588041fe125c352b38d10c6a042ced3aa6db3f82d8bf0f9827d62c9e5f"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/report-assets-regression-rerun.log",
+      "sha256": "3ddea36ff10eaceb7822ec5723401acd76ec967f7f979cec8a9ae9a2746f498d"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/business-adapter-regression-rerun.log",
+      "sha256": "a194fcb4c6d6056a39d862951f9440bdc39b23939e9a36728f00d85df6c8edd3"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/input-pipeline-regression-rerun.log",
+      "sha256": "69425da79710c0164c75a09d38e3dc1c46acfe8eb8f0cb35d1ace1ddfe46ad0b"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/excel-parser-build-regression-rerun.log",
+      "sha256": "64ad7e199c13aa0e6a228d5e14db47e29e8f9ecd0bb5cd3df6808abd3a40936f"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/ui-shell-regression-rerun.log",
+      "sha256": "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b"
+    }
+  ],
+  "preservedUntrackedOutputs": [
+    "sample-contracts.json",
+    "scenario-registry.json"
+  ],
+  "notPerformed": [
+    "final inline-output parity against missing sample",
+    "visual acceptance",
+    "complete new runtime package validation",
+    "clean Windows",
+    "production account",
+    "all report equivalence",
+    "merge",
+    "customer distribution",
+    "cleanup"
+  ],
+  "rollback": {
+    "source": "New worktree at checkpoint/20261011-knowledge-closeout / 7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "runtime": "Entire accepted _02 package; do not replace only the EXE"
+  },
+  "nextStep": "Read current-version and Issue #56; verify checkpoint/PR head and preserved changes; obtain output sample, finish private inline formatter, then batched native visual review",
+  "remotePublication": "Verify new PR head, remote peeled tag and actual checks after submission; dependency checks above are historical, not new-module checks"
+}

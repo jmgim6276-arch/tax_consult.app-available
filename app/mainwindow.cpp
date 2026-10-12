@@ -38,6 +38,14 @@
 namespace {
 QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
 {
+    if(id=="salary") return {
+        {QStringLiteral("年终奖“雷区”是什么?"),QStringLiteral("article-1-8")},
+        {QStringLiteral("年终奖单独还是合并计税?"),QStringLiteral("article-1-7")},
+        {QStringLiteral("个税汇算清缴哪些情况补个税"),QStringLiteral("article-1-3")},
+        {QStringLiteral("个税汇算清缴哪些情况退个税"),QStringLiteral("article-1-4")},
+        {QStringLiteral("工资个税如何计算?"),QStringLiteral("article-1-5")},
+        {QStringLiteral("年终奖个税如何计算?"),QStringLiteral("article-1-6")}
+    };
     if(id=="annual-planning") return {
         {QStringLiteral("工资发多少可以免个税?"),QStringLiteral("article-1-1")},
         {QStringLiteral("工资个税如何计算?"),QStringLiteral("article-1-5")},
