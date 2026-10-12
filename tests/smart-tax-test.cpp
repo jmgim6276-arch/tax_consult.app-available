@@ -1,6 +1,7 @@
 #include "historicaltaxcalculations.h"
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
+#include "monthlypayrollpanel.h"
 #include "mainwindow.h"
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
@@ -1703,6 +1704,18 @@ void SmartTaxTest::recordingViewportAndResultReveal()
         "people-planning","intermediary","property-sale","monthly-payroll","equity-structure","income-forms"}) {
         QVERIFY2(workspace->OpenScenario(id),qPrintable(id));
         QTest::qWait(70);
+        if(id=="monthly-payroll") {
+            auto panel=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(panel && panel->isVisible());
+            auto table=panel->findChild<QTableWidget*>("monthlyEmployeeTable");QVERIFY(table);QCOMPARE(table->columnCount(),12);
+            QCOMPARE(table->verticalScrollBar()->maximum(),0);QCOMPARE(table->horizontalScrollBar()->maximum(),0);
+            QCOMPARE(outer->verticalScrollBar()->maximum(),0);QCOMPARE(outer->horizontalScrollBar()->maximum(),0);
+            for(const char* name:{"monthlyImport","monthlyClearGross","monthlyClearNet","monthlyCalculate","monthlyExport","monthlyClearAll"}) {
+                auto button=panel->findChild<QPushButton*>(name);QVERIFY(button && button->isVisible());
+                QVERIFY(window.rect().contains(QRect(button->mapTo(&window,QPoint()),button->size())));
+            }
+            if(captureImages)QVERIFY(window.grab().save("capture/recording-monthly-empty-1248.png"));
+            continue;
+        }
         QWidget* visibleResult=(id=="intermediary" || id=="income-forms") ?
             workspace->findChild<QWidget*>("smartTaxModeCards") : static_cast<QWidget*>(result);
         QVERIFY(visibleResult && visibleResult->isVisible());
@@ -1835,9 +1848,11 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QVERIFY(!workspace->ResultHtml().isEmpty());
     if(captureImages)QVERIFY(window.grab().save("capture/recording-equity-result-1248.png"));
     QVERIFY(workspace->OpenScenario("monthly-payroll"));
-    calculate->click(); QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    auto monthly=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(monthly);
+    MonthlyEmployeePayroll::Input monthlyInput;monthlyInput.name=QStringLiteral("匿名员工甲");monthlyInput.amount=1000000;
+    monthly->SetInputs({monthlyInput});QVERIFY(monthly->Calculate());
     QVERIFY(!workspace->ResultHtml().isEmpty());
-    QTRY_COMPARE(result->property("revealProgress").toInt(),100);
+    QCOMPARE(monthly->findChild<QTableWidget*>("monthlyEmployeeTable")->item(0,11)->text(),QString("150.00"));
     if(captureImages)QVERIFY(window.grab().save("capture/recording-monthly-result-1248.png"));
     QVERIFY(workspace->OpenScenario("income-forms"));
     auto formCards=workspace->findChild<QWidget*>("smartTaxModeCards"); QVERIFY(formCards && formCards->isVisible());
@@ -2395,21 +2410,23 @@ void SmartTaxTest::monthlyPayrollWorkflow()
     }
     MainWindow window;auto menu=window.findChild<QListWidget*>("moduleList");menu->setCurrentRow(ModuleRow(menu,"smart-tax"));window.show();
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario(scenario.id));
-    auto table=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(table);QCOMPARE(table->item(1,0)->text(),QString("2"));
-    auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);unit->setCurrentIndex(1);
-    QCOMPARE(table->item(1,0)->text(),QString("2"));QCOMPARE(table->item(0,2)->text().toDouble(),1.0);
-    auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();QTRY_VERIFY(calculate->isEnabled());
+    auto panel=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(panel && panel->isVisible());
+    auto table=panel->findChild<QTableWidget*>("monthlyEmployeeTable");QVERIFY(table);QCOMPARE(table->rowCount(),0);
+    MonthlyEmployeePayroll::Input employee;employee.name=QStringLiteral("匿名员工甲");employee.amount=1000000;
+    panel->SetInputs({employee,employee});QVERIFY(panel->Calculate());QCOMPARE(table->columnCount(),12);
     QVERIFY(!workspace->ResultHtml().isEmpty());QVERIFY(workspace->SaveResult(directory.filePath("monthly.html"),&error));
     const auto csv=SmartTaxTabularIo::ResultCsv(workspace->ResultHtml());QVERIFY(csv.contains("150.00"));
-    QDir().mkpath("capture");
-    for(const QSize size:{QSize(1360,860),QSize(1120,720)}){window.resize(size);QTest::qWait(100);QVERIFY(window.grab().save(QString("capture/monthly-%1.png").arg(size.width())));}
-    auto page=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());QVERIFY(page);
-    page->ensureWidgetVisible(table);QTest::qWait(100);QVERIFY(window.grab().save("capture/monthly-table-1120.png"));
-    page->ensureWidgetVisible(workspace->findChild<QTextBrowser*>("smartTaxResult"));QTest::qWait(100);
-    QVERIFY(window.grab().save("capture/monthly-result-1120.png"));
-    table->item(0,2)->setText("2.000000");QVERIFY(workspace->ResultHtml().isEmpty());
-    const QString before=table->item(0,2)->text();QVERIFY(workspace->StartRecordImport(path));
-    QTRY_VERIFY(workspace->findChild<QPushButton*>("smartTaxImport")->isEnabled());QCOMPARE(table->item(0,2)->text(),before);
+    QVERIFY(workspace->SaveResult(directory.filePath("monthly.xlsx"),&error));
+    const bool captureMonthly=!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
+    if(captureMonthly)QDir().mkpath("capture");
+    for(const QSize size:{QSize(1360,860),QSize(1248,828)}){window.resize(size);QTest::qWait(100);
+        QCOMPARE(table->horizontalScrollBar()->maximum(),0);QCOMPARE(table->verticalScrollBar()->maximum(),0);
+        auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QCOMPARE(page->horizontalScrollBar()->maximum(),0);QCOMPARE(page->verticalScrollBar()->maximum(),0);
+        if(captureMonthly)QVERIFY(window.grab().save(QString("capture/monthly-%1.png").arg(size.width())));
+    }
+    table->item(0,6)->setText("20000.00");QVERIFY(workspace->ResultHtml().isEmpty());
+    const QString before=table->item(0,6)->text();QVERIFY(workspace->StartRecordImport(path));
+    QTRY_VERIFY(!panel->ImportRunning());QCOMPARE(table->item(0,6)->text(),before);
 }
 
 void SmartTaxTest::excelRecordImport()
@@ -2557,7 +2574,15 @@ void SmartTaxTest::catalogNavigationAndCapture()
                 reached.insert(extra);
             }
             QTest::mouseClick(scenario,Qt::LeftButton,Qt::NoModifier,scenario->tabRect(10).center());
-            QVERIFY(workspace->findChild<QTableWidget*>("smartTaxRecords"));
+            QCOMPARE(scenario->tabData(scenario->currentIndex()).toString(),QString("monthly-payroll"));
+            auto monthly=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(monthly && monthly->isVisible());
+            auto monthlyTable=monthly->findChild<QTableWidget*>("monthlyEmployeeTable");QVERIFY(monthlyTable && monthlyTable->isVisible());
+            QCOMPARE(monthlyTable->columnCount(),12);QCOMPARE(monthlyTable->rowCount(),0);
+            for(int col=0;col<12;++col){QString title=monthlyTable->horizontalHeaderItem(col)->text();title.remove('\n');QCOMPARE(title,MonthlyEmployeeIo::Headers()[col]);}
+            for(const char* name:{"monthlyImport","monthlyClearGross","monthlyClearNet","monthlyCalculate","monthlyExport","monthlyClearAll"}){
+                auto button=monthly->findChild<QPushButton*>(name);QVERIFY(button && button->isVisible());
+                QVERIFY(window.rect().contains(QRect(button->mapTo(&window,QPoint()),button->size())));
+            }
         }
         back->click(); QCoreApplication::processEvents();
     }
@@ -2576,14 +2601,15 @@ void SmartTaxTest::catalogNavigationAndCapture()
     cards[0]->click(); scenario->setFocus(); scenario->setCurrentIndex(0);
     for(int i=1;i<scenario->count();++i) {QTest::keyClick(scenario,Qt::Key_Right); QCOMPARE(scenario->currentIndex(),i);}
     QTest::qWait(100); QVERIFY(scenario->tabRect(scenario->count()-1).right()<scenario->width());
-    QVERIFY(window.grab().save(capture+"/adaptive-salary-last-tab-1248.png"));
-    const int actionTop=workspace->findChild<QPushButton*>("primaryButton")->mapTo(workspace,QPoint()).y();
-    auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
-    QVERIFY(formScroll);
-    QVERIFY(formScroll->viewport()->mapTo(workspace,QPoint(0,formScroll->viewport()->height())).y()<=actionTop);
-    auto emptyResult=workspace->findChild<QTextBrowser*>("smartTaxResult");
-    QVERIFY(emptyResult->accessibleDescription().contains(QStringLiteral("尚未测算")));
-    QVERIFY(emptyResult->toPlainText().isEmpty());
+    if(!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE"))QVERIFY(window.grab().save(capture+"/adaptive-salary-last-tab-1248.png"));
+    QCOMPARE(scenario->tabData(scenario->currentIndex()).toString(),QString("monthly-payroll"));
+    auto monthly=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(monthly && monthly->isVisible());
+    auto monthlyTable=monthly->findChild<QTableWidget*>("monthlyEmployeeTable");QVERIFY(monthlyTable && monthlyTable->isVisible());
+    auto monthlyCalculate=monthly->findChild<QPushButton*>("monthlyCalculate");QVERIFY(monthlyCalculate && monthlyCalculate->isVisible());
+    QVERIFY(monthlyTable->mapTo(workspace,QPoint(0,monthlyTable->height())).y()<=monthlyCalculate->mapTo(workspace,QPoint()).y());
+    QCOMPARE(monthlyTable->rowCount(),0);QVERIFY(workspace->ResultHtml().isEmpty());
+    QVERIFY(!monthly->findChild<QPushButton*>("monthlyExport")->isEnabled());
+    QCOMPARE(monthlyTable->verticalScrollBar()->maximum(),0);QCOMPARE(monthlyTable->horizontalScrollBar()->maximum(),0);
     back->click(); window.activateWindow(); QTest::qWait(50);
     cards[0]->setFocus(); QTest::keyClick(cards[0],Qt::Key_Right);
     QTRY_COMPARE(QApplication::focusWidget(),static_cast<QWidget*>(cards[1]));
@@ -3032,6 +3058,21 @@ void SmartTaxTest::uiLifecycleAndCapture()
     // Every registered scenario must have its inputs and produce a result from the visible form.
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) {
         QVERIFY(workspace->OpenScenario(s.id)); SmartTaxRequest example=Example(s.id);
+        if(s.id=="monthly-payroll") {
+            auto panel=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(panel && panel->isVisible());
+            MonthlyEmployeePayroll::Input employee;employee.name=QStringLiteral("匿名员工甲");employee.amount=1000000;
+            panel->SetInputs({employee});QVERIFY(panel->Calculate());QVERIFY(!workspace->ResultHtml().isEmpty());
+            auto table=panel->findChild<QTableWidget*>("monthlyEmployeeTable");QCOMPARE(table->columnCount(),12);
+            for(QAbstractScrollArea* area:workspace->findChildren<QAbstractScrollArea*>())if(area->isVisible()){
+                QCOMPARE(area->verticalScrollBar()->maximum(),0);QCOMPARE(area->horizontalScrollBar()->maximum(),0);
+            }
+            auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QCOMPARE(outer->verticalScrollBar()->maximum(),0);QCOMPARE(outer->horizontalScrollBar()->maximum(),0);
+            QVERIFY(workspace->SaveResult(capture+"/monthly-payroll.xlsx",&exportError));
+            table->item(0,6)->setText("20000.00");QVERIFY(workspace->ResultHtml().isEmpty());
+            QVERIFY(!workspace->SaveResult(capture+"/monthly-stale.xlsx",&exportError));
+            if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-monthly-payroll-1120.png"));
+            continue;
+        }
         // Exercise each conditional branch before calculation, including expansion and collapse.
         auto fieldsFit=[&](){
             auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
@@ -3159,17 +3200,16 @@ void SmartTaxTest::uiLifecycleAndCapture()
         }
     }
     QVERIFY(workspace->OpenScenario("monthly-payroll"));
-    auto paged=workspace->findChild<QTableWidget*>("smartTaxRecords"); QVERIFY(paged);
-    auto addPageRow=workspace->findChild<QPushButton*>("smartTaxAddRecord"); QVERIFY(addPageRow);
-    for(int row=0;row<3;++row) addPageRow->click();
-    QCOMPARE(paged->rowCount(),5);
+    auto monthlyPage=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(monthlyPage);
+    QList<MonthlyEmployeePayroll::Input> employees;
+    for(int row=0;row<100;++row){MonthlyEmployeePayroll::Input employee;employee.name=QString("Anonymous %1").arg(row+1);employee.amount=1000000;employees<<employee;}
+    monthlyPage->SetInputs(employees);QCOMPARE(monthlyPage->EmployeeCount(),100);
+    auto paged=monthlyPage->findChild<QTableWidget*>("monthlyEmployeeTable");QVERIFY(paged);
     QCOMPARE(paged->verticalScrollBar()->maximum(),0);
     QCOMPARE(paged->horizontalScrollBar()->maximum(),0);
-    QVERIFY(paged->isRowHidden(0)); QVERIFY(!paged->isRowHidden(4));
-    auto previousPage=workspace->findChild<QPushButton*>("smartTaxRecordPrevious");
-    QVERIFY(previousPage && previousPage->isVisible());
-    previousPage->click(); previousPage->click();
-    QVERIFY(!paged->isRowHidden(0)); QVERIFY(paged->isRowHidden(4));
+    auto nextPage=monthlyPage->findChild<QPushButton*>("monthlyNext");QVERIFY(nextPage && nextPage->isVisible());nextPage->click();
+    auto previousPage=monthlyPage->findChild<QPushButton*>("monthlyPrevious");QVERIFY(previousPage && previousPage->isVisible());previousPage->click();
+    QCOMPARE(paged->item(0,0)->text(),QString("Anonymous 1"));QCOMPARE(monthlyPage->EmployeeCount(),100);
     QVERIFY(workspace->OpenScenario("capital-reduction"));
     QTableWidget* records=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(records);QCOMPARE(records->rowCount(),2);
     QVERIFY(records->isColumnHidden(3));

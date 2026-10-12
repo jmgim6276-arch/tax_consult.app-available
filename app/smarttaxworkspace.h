@@ -31,6 +31,7 @@ class ScenarioHelpDialog;
 class ContractTemplateDialog;
 class QDialog;
 class QVariantAnimation;
+class MonthlyPayrollPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -96,6 +97,7 @@ private:
     void RefreshRecordPage();
     void SyncPeopleDeductions();
     void BuildBatchPlanningPanel();
+    void ShowMonthlyPayrollPanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
@@ -182,6 +184,7 @@ private:
     QComboBox* m_equityRole = nullptr;
     QWidget* m_ownershipPreview = nullptr;
     QTableWidget* m_records;
+    MonthlyPayrollPanel* m_monthlyPanel = nullptr;
     QLabel* m_batchCount = nullptr;
     QLabel* m_batchSummary = nullptr;
     SmartTaxResult m_batchResult;

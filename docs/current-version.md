@@ -31,3 +31,11 @@
 - 运行回退原财税或原年度／批量完整目录，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍标注不可用，不作为候选。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+## 逐月测算 / Issue #61 模块阶段（2026-10-12）
+
+本分支模块记录，已获slick-emu协调；不改变上方唯一已验收统一包结论。固定源码起点仍 `checkpoint/20261011-knowledge-closeout`／`7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，worktree／分支 `maniacal-monkey`，模块PR目标 `codex/integrated-financial-payroll-20261010`，PR103 OPEN/Draft未合入依赖保留。用户截图与口径、共享路径和验收见[Issue61](https://github.com/jmgim6276-arch/caishui-suiyue/issues/61)及[模块说明](ui-redesign/MONTHLY_PAYROLL_20261012.md)。
+
+预定源码检查点 `checkpoint/20261012-monthly-employee-ui-source`；新按人12列表、工资正算倒算、严格Excel导入、全员Excel导出及无滚动分页已实现。实际私有8/0/0、专属主窗6/0/0（含1248×828、1360×860、125%Qt）、全量56/0/1按需截图Skip；UI壳／business_engine均实际Release -O2构建，保留单文件规则；两轮视觉fix→ship只覆盖本页两项修正。失败和未验边界在模块说明保留。
+
+Runtime候选 `pending:checkpoint/20261012-monthly-employee-ui-source`，拟独立完整入口 `C:/Users/10255/Documents/财税分析工具验收/逐月测算_蓝白同屏_20261012_01/START.cmd` 尚待装包；统一实际Runtime仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，_02入口及manifest／EXE哈希保持上方身份。未验真实扣缴端全部导出格式、用户验收、干净Windows／生产账号及全部原版报告等价。源码回退固定基线另建worktree，运行回退统一_02整目录；下一步提交源码检查点／Draft PR，再逐件核验独立包并实际启动交付，不合并／发行／清理。
