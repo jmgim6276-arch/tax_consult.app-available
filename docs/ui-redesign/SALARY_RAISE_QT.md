@@ -66,3 +66,15 @@ mingw32-make -j2
 用户下一步从独立 `build/salary-raise-preview-20261012/START.cmd` 验收“智能算税→工资个税规划→涨薪规划”。输入月 5、涨薪 2000、工资 30000、奖金 6000、社保 671、公积金 488、专项 444，测算显示完整真实输出；试两个编辑图标确认／取消、清空、单位转换和切页恢复。用户确认后由 slick-emu 协调整合。未合并、未客户发布、未清理或覆盖统一包与其他 Agent 现场。
 
 源码回退用固定基线另建 worktree；运行回退使用已验收 `_02` 整目录，不能仅覆盖 EXE。下次先读 current-version 和 Issue #55，核对分支、未提交变化、PR／checkpoint、候选清单及日志。干净 Windows、生产账号、全报告等价、全部输入／DPI 和客户发行仍未验；界面审查不替代用户验收。
+
+## 已验证独立候选（2026-10-12）
+
+- 独立入口：`build/salary-raise-preview-20261012/START.cmd`（本 worktree）；[PR108](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/108) OPEN／Draft，目标整合分支，依赖 PR103 未合入。
+- 真实 Runtime／源码阶段：`d4b30473ac23a3605dceab01fe5b02ed27d5fe42`，`checkpoint/20261012-salary-raise-source`；交付文档阶段：`checkpoint/20261012-salary-raise-candidate`。文档阶段不生成新 EXE、不改变 Runtime。最终交付 SHA 与远端 checks 在 PR／Issue 最后评论核对，不能将源码阶段检查当成最终 head 结果。
+- manifest SHA256：`d406583f66c26f6341b08eed5d5f8d7615f089b1fde545047f14215d86f14fe4`；EXE SHA256：`61ff0ea3552c08ce138a1276adbfea991c06cd638c9394d086b1148aaa03f195`。构建配置及完整文件清单在候选 manifest；装包时 pending 字段按其历史时间保留，实际验证由独立证据承接。
+- 5521 个运行文件、2 个辅助文件，包含完整 Qt／PDFium／workers／library／PPT 运行环境及工资外置资料。已验收基包全部逐件核验；候选只替换 EXE，其余 5522 项文件与基包哈希一致，运行后再核对全部清单通过。没有修改共享 packaging 文件。临时装包脚本保留在 `build/salary-raise-task0-20261011/stage-candidate.py`。
+- 包内 EXE 实际 `--update-health-check 0.2.0.914` exit 0；实际 `--verify-install <candidate/匿名示例.xlsx> <new evidence json>` exit 0、status passed，文库 149／合同 1506／包内 PPT 环境、匿名工作簿分析、财务和税务的 HTML／PPTX 共四份输出均通过。四份输出身份在机器证据记录；文件生成成功不等于全报告视觉／数值等价。
+- 日志／身份：`build/salary-raise-task0-20261011/package-proof.json`、`candidate-health.log`、`candidate-install.log`、`candidate-install.json`；最终专属 **12/0/1**、共享 **56/0/1**、完整编译、候选健康和安装均为本轮实际执行。
+- 源码与包身份已保存后提交候选文档阶段；最终 head／peeled tag／三个 Source checks 按实际远端返回写入 Issue／PR，失败或 pending 不隐藏。本地版本文件无法提前记录自己的最终 SHA，按候选标签解析。
+
+本候选等待用户本页验收和 slick-emu 整合。统一 `_02` 包、所有分支／工作树／测试输出／旧包保留；无合并、客户发布或清理。干净 Windows、生产账号、全报告等价仍未验。

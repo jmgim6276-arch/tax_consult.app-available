@@ -42,3 +42,12 @@
 - 本源码阶段 Runtime `pending:checkpoint/20261012-salary-raise-candidate`；拟独立 `build/salary-raise-preview-20261012/START.cmd`，尚未装包或执行健康／安装验证时不称运行候选通过。统一 Runtime 仍 unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc；完整 `_02/START.cmd` 入口及其 manifest／EXE 身份保留。
 - 回退：本模块源码用固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 另建 worktree；运行用已验收 `_02` 整目录，不只覆盖 EXE。未合并、未客户发行、未清理或覆盖旧包及现场。
 - 下一步：保存源码提交／标签和 Draft PR；独立完整候选逐件核验，实际运行健康／安装验证，补模块候选阶段后交用户验收，再由 slick-emu 协调整合。干净 Windows、生产账号、全报告等价仍未验。
+
+### Issue #55 候选交接阶段
+
+- 交付检查点：`checkpoint/20261012-salary-raise-candidate`；本次仅文档／证据。源码父阶段与实际 Runtime：`d4b30473ac23a3605dceab01fe5b02ed27d5fe42`／`checkpoint/20261012-salary-raise-source`；本批固定祖先仍为 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- [PR108](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/108) OPEN／Draft，目标 `codex/integrated-financial-payroll-20261010`，PR103 未合入依赖保留。最终提交／标签与远端 checks 在发布后于 PR／Issue 实际核对，不继承上一 head 的结果。
+- 模块 Runtime `verified:d4b30473ac23a3605dceab01fe5b02ed27d5fe42`，独立入口 `build/salary-raise-preview-20261012/START.cmd`；manifest `d406583f66c26f6341b08eed5d5f8d7615f089b1fde545047f14215d86f14fe4`，EXE `61ff0ea3552c08ce138a1276adbfea991c06cd638c9394d086b1148aaa03f195`。5521 运行文件＋2 辅助，继承文件 5522 项哈希未变，运行后清单再次通过。完整配置 Qt5.9／MinGW5.3 i686 business_engine Release -O2、原单文件规则、无全局 float-store。
+- 实际专属12 Pass／0 Fail／1按需截图Skip，共享56 Pass／0 Fail／1按需批量截图Skip；44全文oracle、两批原生视觉最终ship、完整编译、包内健康exit0和安装exit0通过。149文库、1506合同、匿名分析及四类HTML／PPTX输出通过；报告生成不证明全报告等价。[完整证据](ui-redesign/SALARY_RAISE_QT.md)。
+- 统一入口及 Runtime 继续为上方已验收 `_02`，本模块候选未替换统一结论。源码回退固定基线另建worktree；运行回退 `_02` 整目录。未合并、客户发布、清理或覆盖旧包。
+- 下一步：用户从独立候选验收涨薪页，随后 slick-emu 协调与PR105／106／107的共享分支并列整合并重新回归。续会话先读本页与Issue55，核对head／checkpoint／manifest。干净Windows、生产账号、全报告等价仍未验。

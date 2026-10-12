@@ -1,8 +1,8 @@
 {
     "schemaVersion":  2,
-    "recordedAtUtc":  "2026-10-12T07:08:08.735203+00:00",
+    "recordedAtUtc":  "2026-10-12T07:15:34.075749+00:00",
     "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/55",
-    "state":  "source integrated and verified; independent full candidate staging pending",
+    "state":  "independent complete internal candidate verified; user acceptance and integration pending",
     "baselineCommit":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
     "baselineTag":  "checkpoint/20261011-knowledge-closeout",
     "annotatedBaselineTagObject":  "a620d065e2932fde9b6343ef4eaeb1934bd17caf",
@@ -15,13 +15,86 @@
                            ],
     "sourceStage":  {
                         "checkpoint":  "checkpoint/20261012-salary-raise-source",
-                        "commit":  "resolve annotated checkpoint"
+                        "commit":  "d4b30473ac23a3605dceab01fe5b02ed27d5fe42",
+                        "prObserved":  {
+                                           "baseRefName":  "codex/integrated-financial-payroll-20261010",
+                                           "headRefOid":  "d4b30473ac23a3605dceab01fe5b02ed27d5fe42",
+                                           "isDraft":  true,
+                                           "state":  "OPEN",
+                                           "statusCheckRollup":  [
+                                                                     {
+                                                                         "__typename":  "CheckRun",
+                                                                         "completedAt":  "2026-10-12T07:13:18Z",
+                                                                         "conclusion":  "SUCCESS",
+                                                                         "detailsUrl":  "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216364893/job/114701932120",
+                                                                         "name":  "regression-checks",
+                                                                         "startedAt":  "2026-10-12T07:11:26Z",
+                                                                         "status":  "COMPLETED",
+                                                                         "workflowName":  "Source checks"
+                                                                     },
+                                                                     {
+                                                                         "__typename":  "CheckRun",
+                                                                         "completedAt":  "2026-10-12T07:12:54Z",
+                                                                         "conclusion":  "SUCCESS",
+                                                                         "detailsUrl":  "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216318755/job/114701784217",
+                                                                         "name":  "regression-checks",
+                                                                         "startedAt":  "2026-10-12T07:10:54Z",
+                                                                         "status":  "COMPLETED",
+                                                                         "workflowName":  "Source checks"
+                                                                     },
+                                                                     {
+                                                                         "__typename":  "CheckRun",
+                                                                         "completedAt":  "2026-10-12T07:13:04Z",
+                                                                         "conclusion":  "SUCCESS",
+                                                                         "detailsUrl":  "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216318862/job/114701784630",
+                                                                         "name":  "regression-checks",
+                                                                         "startedAt":  "2026-10-12T07:10:55Z",
+                                                                         "status":  "COMPLETED",
+                                                                         "workflowName":  "Source checks"
+                                                                     }
+                                                                 ],
+                                           "url":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/108"
+                                       },
+                        "remoteBranchAndPeeledTagMatched":  true
                     },
     "candidateStage":  {
                            "checkpoint":  "checkpoint/20261012-salary-raise-candidate",
-                           "status":  "pending"
+                           "commit":  "resolve annotated checkpoint; final PR head verified after publication",
+                           "kind":  "documentation and evidence; Runtime unchanged from source stage",
+                           "runtime":  {
+                                           "recordedAtUtc":  "2026-10-12T07:11:48.922789+00:00",
+                                           "sourceCommit":  "d4b30473ac23a3605dceab01fe5b02ed27d5fe42",
+                                           "entry":  "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\light-squid\\build\\salary-raise-preview-20261012\\START.cmd",
+                                           "manifestSha256":  "d406583f66c26f6341b08eed5d5f8d7615f089b1fde545047f14215d86f14fe4",
+                                           "exeSha256":  "61ff0ea3552c08ce138a1276adbfea991c06cd638c9394d086b1148aaa03f195",
+                                           "runtimeFiles":  5521,
+                                           "auxiliaryFiles":  2,
+                                           "inheritedUnchanged":  5522,
+                                           "basePackageValidated":  true,
+                                           "compilerFlags":  "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+                                           "verification":  {
+                                                                "health":  {
+                                                                               "exitCode":  0,
+                                                                               "log":  "build\\salary-raise-task0-20261011\\candidate-health.log",
+                                                                               "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                                                                           },
+                                                                "install":  {
+                                                                                "exitCode":  0,
+                                                                                "log":  "build\\salary-raise-task0-20261011\\candidate-install.log",
+                                                                                "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                                                                            }
+                                                            },
+                                           "postRunIdentityVerified":  true,
+                                           "installEvidenceSha256":  "8c19ca17168a760ecb37fa6c1dc21dc72df2d9c384612c7f80151192e8901b85"
+                                       },
+                           "finalRemoteChecks":  "Live PR and Issue closeout comment; checked after publishing this stage"
                        },
-    "pullRequest":  null,
+    "pullRequest":  {
+                        "number":  108,
+                        "url":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/108",
+                        "state":  "OPEN",
+                        "draft":  true
+                    },
     "prTarget":  "codex/integrated-financial-payroll-20261010",
     "dependency":  {
                        "pr":  103,
@@ -315,7 +388,49 @@
                                                                          1
                                                                      ]
                                                       }
-                                                  ]
+                                                  ],
+                         "candidateHealth":  "passed exit 0",
+                         "candidateInstall":  {
+                                                  "status":  "passed",
+                                                  "exitCode":  0,
+                                                  "articles":  149,
+                                                  "contracts":  1506,
+                                                  "bundledPptRuntime":  true,
+                                                  "analysis":  true,
+                                                  "evidencePath":  "build/salary-raise-task0-20261011/candidate-install.json",
+                                                  "evidenceSha256":  "8c19ca17168a760ecb37fa6c1dc21dc72df2d9c384612c7f80151192e8901b85",
+                                                  "reports":  [
+                                                                  {
+                                                                      "type":  "financial",
+                                                                      "format":  "html",
+                                                                      "path":  "C:/Users/10255/Documents/财税分析报告/20261012_151152_704/财务分析报告.html",
+                                                                      "bytes":  83027,
+                                                                      "sha256":  "4a983f1320709929a75e8d6ae4e90d0952f7a8ab446e0ca9238b12218e9a272e"
+                                                                  },
+                                                                  {
+                                                                      "type":  "tax",
+                                                                      "format":  "html",
+                                                                      "path":  "C:/Users/10255/Documents/财税分析报告/20261012_151152_841/税务风险分析报告.html",
+                                                                      "bytes":  101565,
+                                                                      "sha256":  "40c8d07207f3c66f92825da11845763bfb97657e95ae48121c0cd938642375a8"
+                                                                  },
+                                                                  {
+                                                                      "type":  "financial",
+                                                                      "format":  "pptx",
+                                                                      "path":  "C:/Users/10255/Documents/财税分析报告/20261012_151152_963/财务分析报告.pptx",
+                                                                      "bytes":  2135388,
+                                                                      "sha256":  "59b824f4d95f5549ffdd6ab4510cfe37ac8acbb909b8f607708ec2753b91f3d4"
+                                                                  },
+                                                                  {
+                                                                      "type":  "tax",
+                                                                      "format":  "pptx",
+                                                                      "path":  "C:/Users/10255/Documents/财税分析报告/20261012_151215_939/税务风险分析报告.pptx",
+                                                                      "bytes":  3593622,
+                                                                      "sha256":  "e598898aba345d697fb16a687191e60047ae189bf95a456d1e1b8b566d36f630"
+                                                                  }
+                                                              ],
+                                                  "parityProven":  false
+                                              }
                      },
     "sourceFiles":  [
                         {
@@ -348,5 +463,5 @@
                      "source":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9 in separate worktree",
                      "runtime":  "complete unified _02 directory"
                  },
-    "nextStep":  "Push source checkpoint and Draft PR, stage independent full candidate, verify health/install and record candidate handoff."
+    "nextStep":  "User acceptance from independent START.cmd, then slick-emu coordinates integration; preserve fixed baseline and complete unified _02 package."
 }
