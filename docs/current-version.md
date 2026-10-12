@@ -71,3 +71,11 @@
 - 源码head fcf9a260三个实际Source checks SUCCESS；本交接文档head/远端peeled tag/实际checks在PR110和Issue59最终记录核对，不套用源head结果。共享源码/构建配置在此文档阶段未变。
 - 无本轮新截图或新增视觉通过结论，历史预算2/2保留；最终外观待用户启动此包验收，其他DPI/字体/屏幕、干净Windows、生产账号和全报告等价未验。
 - 下一步先核对最新Issue59/PR110/交接标签/候选manifest，用户检查输入旁无问号、金额/月数靠右、两编辑图标紧贴归属字段和弹窗行为；后续整合由负责人协调且不自行合并。源码回退固定祖先另建worktree，运行回退统一 `_02` 整目录。无覆盖、清理或发行。
+
+### 用户更正：多人页全部问号入口及其内容（2026-10-12）
+
+- 最新指示明确删除单人/多人标题处剩余两个“？”及其菜单/帮助内容，取代此前“标题菜单保留”的解释；[用户更正记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/59#issuecomment-6124202325)。本页不装配测算单操作菜单/表格填写帮助，不通过表头双击打开同一帮助，也不迁移为其他本页菜单。社保/专项编辑入口、原计算/完整结果/同步/增删清空保持。
+- 从本任务 `0a28cc5ff370a505311eade573c1673481eddb11` 继续，共同固定祖先7ed、PR110目标分支与PR103未合入依赖保持。源码检查点 `checkpoint/20261012-people-no-help-source`；验证证据 [people-planning-no-help-source.json](ui-redesign/evidence/people-planning-no-help-source.json)。其他场景的操作菜单/填写帮助及公共复制/保存实现未改。
+- 新候选 `pending:checkpoint/20261012-people-no-help-source`。当前已验证模块Runtime仍fcf9a260d1ae4189111e99a0ce28dfbf6433561c及字段精简_02；此前模块包和统一已验收_02完整保留。
+- 本阶段不新增自动截图（历史2/2），按用户现图/实际控件不存在及无滚动/功能回归验证，实际business_engine构建后另建完整新包。最终视觉/操作、其他DPI/字体/屏幕、干净Windows、生产账号和全报告等价未验。
+- 下一步组装验证独立无问号候选并更新PR/Issue，核对head/peeled标签/实际checks后交付。模块源码回退固定祖先另建worktree，运行回退统一_02整目录；无合并、发行、清理或旧包覆盖。

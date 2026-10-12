@@ -2453,10 +2453,20 @@ void SmartTaxWorkspace::ChangeScenario()
             "smartTaxGroupTitle",resultHeading);
         if(scenario.id=="people-planning")personTitle->setFixedWidth(183);
         headingLayout->addWidget(personTitle,scenario.id=="people-planning"?0:1);
-        QPushButton* resultMenu=new QPushButton(scenario.id=="people-planning"?QStringLiteral("?"):QStringLiteral("测算单操作"),resultHeading);
-        resultMenu->setObjectName("smartTaxRecordResultMenu");
-        if(scenario.id=="people-planning")resultMenu->setFixedSize(20,20);
-        headingLayout->addWidget(resultMenu);
+        if(scenario.id!="people-planning") {
+            QPushButton* resultMenu=new QPushButton(QStringLiteral("测算单操作"),resultHeading);
+            resultMenu->setObjectName("smartTaxRecordResultMenu");
+            headingLayout->addWidget(resultMenu);
+            connect(resultMenu,&QPushButton::clicked,this,[this,resultMenu](){
+                QMenu menu(resultMenu);
+                for(QPushButton* button:{m_copy,m_export,m_openReport}) {
+                    QAction* action=menu.addAction(button->text());
+                    action->setEnabled(button->isEnabled());
+                    connect(action,&QAction::triggered,button,&QPushButton::click);
+                }
+                menu.exec(resultMenu->mapToGlobal(QPoint(0,resultMenu->height())));
+            });
+        }
         if(scenario.id=="people-planning") {
             m_peopleSync=new QCheckBox(QStringLiteral("将这1个人的信息，自动同步到下方多人处，并显示在第1行"),resultHeading);
             m_peopleSync->setObjectName("smartTaxPeopleSync");
@@ -2465,15 +2475,6 @@ void SmartTaxWorkspace::ChangeScenario()
             headingLayout->addWidget(m_peopleSync);
         }
         if(scenario.id=="people-planning")headingLayout->addStretch();
-        connect(resultMenu,&QPushButton::clicked,this,[this,resultMenu](){
-            QMenu menu(resultMenu);
-            for(QPushButton* button:{m_copy,m_export,m_openReport}) {
-                QAction* action=menu.addAction(button->text());
-                action->setEnabled(button->isEnabled());
-                connect(action,&QAction::triggered,button,&QPushButton::click);
-            }
-            menu.exec(resultMenu->mapToGlobal(QPoint(0,resultMenu->height())));
-        });
         m_form->addWidget(resultHeading);
         if(scenario.id=="people-planning")
             if(QWidget* deductions=m_inputForm->findChild<QWidget*>("smartTaxPeopleDeductions"))
@@ -2563,15 +2564,16 @@ void SmartTaxWorkspace::ChangeScenario()
         } else {for(const auto& f:scenario.recordColumns)headers<<f.label;headers<<QStringLiteral("名称（选填）");}
         m_records->setHorizontalHeaderLabels(headers);
         layout->addWidget(m_records);
-        auto tableHelp=new QPushButton(QStringLiteral("表格填写帮助"),panel);tableHelp->setObjectName("smartTaxRecordHelp");
-        connect(tableHelp,&QPushButton::clicked,this,[this,scenario](){OpenHelp(scenario,"record-"+scenario.recordColumns.first().id);});
-        connect(m_records->horizontalHeader(),&QHeaderView::sectionDoubleClicked,this,[this,scenario](int column){if(column<scenario.recordColumns.size())OpenHelp(scenario,"record-"+scenario.recordColumns[column].id);});
+        QPushButton* tableHelp=nullptr;
+        if(!peopleRecords) {
+            tableHelp=new QPushButton(QStringLiteral("表格填写帮助"),panel);tableHelp->setObjectName("smartTaxRecordHelp");
+            connect(tableHelp,&QPushButton::clicked,this,[this,scenario](){OpenHelp(scenario,"record-"+scenario.recordColumns.first().id);});
+            connect(m_records->horizontalHeader(),&QHeaderView::sectionDoubleClicked,this,[this,scenario](int column){if(column<scenario.recordColumns.size())OpenHelp(scenario,"record-"+scenario.recordColumns[column].id);});
+        }
         QHBoxLayout* actions=peopleRecords?peopleHeading:new QHBoxLayout;
         QPushButton* add=new QPushButton(scenario.id=="monthly-payroll"?QStringLiteral("添加月份"):scenario.id=="capital-reduction"?QStringLiteral("添加股东"):QStringLiteral("添加人员"),panel);add->setObjectName("smartTaxAddRecord");
         QPushButton* remove=new QPushButton(peopleRecords?QStringLiteral("清空人员"):QStringLiteral("删除选中行"),panel);remove->setObjectName("smartTaxRemoveRecord");
         if(peopleRecords) {
-            tableHelp->setText("?");tableHelp->setFixedSize(20,20);
-            actions->addWidget(tableHelp);actions->addSpacing(5);
             add->setFixedWidth(85);remove->setFixedWidth(95);
             actions->addWidget(add);actions->addSpacing(34);actions->addWidget(remove);actions->addStretch();
             layout->insertLayout(0,actions);

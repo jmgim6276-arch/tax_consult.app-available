@@ -1272,6 +1272,10 @@ void SmartTaxTest::peopleFullResultFitsViewport()
     MainWindow window;window.resize(windowSize);window.show();
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("people-planning"));
+    QVERIFY(!workspace->findChild<QPushButton*>("smartTaxRecordResultMenu"));
+    QVERIFY(!workspace->findChild<QPushButton*>("smartTaxRecordHelp"));
+    for(QAbstractButton* button:workspace->findChildren<QAbstractButton*>())
+        QVERIFY2(!button->isVisible() || button->text()!=QStringLiteral("?"),qPrintable(button->objectName()));
     auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
     auto table=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(table);
     auto action=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(action);

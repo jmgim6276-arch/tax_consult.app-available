@@ -61,3 +61,9 @@
 字段精简阶段交接：实际Runtime `fcf9a260d1ae4189111e99a0ce28dfbf6433561c` / `checkpoint/20261012-people-fields-source`，文档交接标签 `checkpoint/20261012-people-fields-handoff` 不改变程序。新完整入口 `C:/Users/10255/Documents/财税分析工具验收/多人领收入_字段精简_20261012_02/START.cmd`，manifest `81959c985bc38499af2489c95cced521eda2843297f38eefd7d174e6537d46ea`，EXE `bc5f2ab9c85e4d5bc26ad6e3635659a79971a3f75f73426ec6579c3d0748d3c4`。
 
 [新包证据](evidence/people-planning-fields-package.json)、[新四类导出记录](evidence/people-planning-fields-exports.json)：实际Windows平台健康/四匿名财务税务HTML/PPTX导出exit0，START打开可响应主窗口，随包Qt/PPT/worker和149文库/1506合同可用，操作后新候选5524/旧候选5524/统一包5523文件全部长度与SHA256通过。源码head的三个Source checks已SUCCESS；最终文档head结果以PR/Issue末次查询为准。用户用新入口核对图标距离与右对齐，输入问号仅删除已确认三处，标题操作菜单仍可用；两个弹窗原固定月回填口径和原文/无滚动目标继续保留。无本轮新截图，最终视觉待用户确认，Issue保持OPEN。
+
+## 用户更正：问号按钮及其内容全部移除
+
+2026-10-12用户指出单人/多人标题处仍有两个问号，明确这些按钮及其中内容也都不要。本指示取代此前保留标题操作菜单/表格帮助的解释，历史记录仍保留。People页不再装配 `smartTaxRecordResultMenu` 或 `smartTaxRecordHelp`，不生成对应菜单/填写帮助回调，不通过表头双击进入同一帮助，也不另放入口；其他场景的菜单、公共复制/保存实现保持。
+
+在已有People完整结果测试中检查两个对象不存在、无可见单独问号按钮，并继续验证社保/专项图标、原文/保存HTML/无滚动和真实记录行为；不改原peopleSyncSourceBehavior断言或其他场景测试。本阶段实际结果见 [源码证据](evidence/people-planning-no-help-source.json)，旧13/18和完整66/0/1均属各自历史提交。源码阶段标签 `checkpoint/20261012-people-no-help-source`，共同祖先7ed固定，PR110继续更新。旧候选包不覆盖，新完整目录独立组装；无本轮新自动截图或视觉验收声明，等待用户从新入口核对。
