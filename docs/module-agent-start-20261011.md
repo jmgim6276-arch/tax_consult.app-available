@@ -22,9 +22,11 @@ EXE SHA256：9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4。
 
 三、任务 0：核对后再实现
 读取 AGENTS.md、docs/current-version.md、docs/module-development-workflow.md、docs/module-task-template.md 和本模块 Issue；根据变更类型补读领域、报告或代码概览。本批具体基线/路由以这份启动说明及 Issue #52 为准；固定源码中的旧恢复提示只用于核对，不为取得新交接文档而改变代码起点。
+2026-10-12 协调补充：登记精确共享申请后，直接用当前 Codex 的 codex_tui.send_message_to_thread 通知整合会话，threadId=01a12aa2-26d9-7e82-ac21-46b022e4523e，prompt 提供 Issue/范围链接；最新联系方式以交接文档的 docs/current-version.md 和 Issue #52 为准。此ID是Codex会话，不在本机Paseo Agent列表登记，不再按slick-emu目录名寻找Paseo ID。仅发GitHub评论不会自动唤醒整合会话。
 从源码远端取得固定标签，核对本地及远端标签的提交 SHA、独立工作树起点、PR103 依赖和运行 manifest/EXE 哈希。标签是固定起点，不能把附注标签对象 SHA 当作提交 SHA。
 PR101/PR102/PR98 尚未合并，但所需财税/批量/年度源码已经在基线里，不重复 cherry-pick。PR101 历史 checks 为 FAILURE；统一 PR103 核定时三个 Source checks SUCCESS，不把历史失败隐藏，也不把静态检查当运行测试。
 基线不一致时记录差异，只暂停受影响步骤，保留原现场；在 Issue 填入目标、负责人、范围、依赖、共享认领、PR 目标及用户验收操作。
+整合会话收到申请或阶段交接时批量检查本批待认领项，确认链接写回模块 Issue/父 #52 并直接通知模块。已有确认范围内继续工作，不重复停在“等待确认”；业务目标/验收/路径缺失须逐项写清，仅实质扩展范围才重新协调。这个约定不表示后台自动轮询。
 
 四、实现与验证
 按确认后的模块 Issue 实现并跑定向验证；公共接口或编译配置变化要覆盖全部受影响消费者。解析/风险代码重构先补现有行为测试；税务规则变更按根规则记录法规和单位/边界算例。
