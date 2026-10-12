@@ -49,3 +49,15 @@ mingw32-make -j2
 统一入口和 Runtime 保持 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` / `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`，EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。源码回退在固定起点另建 worktree；候选运行回退选择 `_02` 整目录，不能只换 EXE。
 
 尚未验干净 Windows、生产账号、所有原报告同输入等价；没有用户新模块验收、合并、客户发行或清理。原 worktree、分支、旧包和测试输出保留。下一步：完成独立候选包验证，更新同一 Draft PR、远端 head/标签/checks 和 Issue #53；统一组合回归由 slick-emu 后续协调。
+
+## 独立候选与文档检查点
+
+[Draft PR107](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/107)源码阶段完整SHA `d91fd4982c6e109a1ef487b7c21c05e7d33304db` / `checkpoint/20261012-bonus-planning-source`，已核远端分支和 peeled tag 一致，三个 Source checks SUCCESS。后续文档阶段为 `checkpoint/20261012-bonus-planning-candidate`；实际最终 PR head/checks 在Issue与PR交付记录核对，不沿用源码阶段成功结果。
+
+本模块候选入口：`C:/Users/10255/.paseo/worktrees/1j4cssp1/stoic-baboon/build/bonus-planning-preview-20261012/START.cmd`。候选 Runtime **d91fd4982c6e109a1ef487b7c21c05e7d33304db**，文档追加不改 Runtime。manifest SHA256 `abfc9865955b7d06f9b4e03177ab95df99d555e0a97fbf642e72f578093dfb2b`；EXE SHA256 `9837705b00c5872da70511144e438cedb1d037a6a38fcf3097ea0fa7b0c2400d`。复制统一完整资源并仅替换本模块EXE、增加最低工资资料及候选说明；5522个运行文件、3个辅助文件实际逐项核对，运行日志作为可变文件保留、不纳入不可变清单。资源基础manifest `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`，直接复制基准manifest是统一 `_02` 的cf1072…；不是新客户发行。
+
+实际调用候选EXE：`--update-health-check 0.2.0.914`、`--verify-install <同目录匿名示例.xlsx> <新证据路径>`，退出均0；包内Python/PPT运行环境和149篇文库/1506项合同检查通过，财务/税务HTML/PPTX四份报告生成成功。另对两份PPTX做ZIP CRC及全部XML解析，对HTML检查完整文档；此为生成/结构验证，不是同输入原版报告等价或新增报告视觉验收。健康/安装原凭证保留在本工作树build阶段目录，哈希和四报告结构结果见机器记录。
+
+包级第一次PowerShell调用GUI子系统EXE没有等待进程，未取得退出码，不能算健康成功；改为`Start-Process -WindowStyle Hidden -Wait -PassThru`后取得实际0。初次全清单发现基准目录保留的可变日志不在原manifest内，明确分类保留，未清理。统一 `_02` manifest/EXE仍为原hash。
+
+下一步：用户从独立候选验收本页，重点地区表滚动/取消/第一档回填、社保/专项月度回填、三下限、自定义编辑、示例完整结果、切页草稿/改参失效。确认后仍由slick-emu处理PR105等共享插入冲突、组合构建与回归；任何合并/发行另需授权。干净Windows、生产账号和全部原报告等价仍未验。

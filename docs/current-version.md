@@ -39,4 +39,12 @@
 - 已接入六行对齐表单、三下限模式、外置最低工资表和年薪同款社保/专项弹窗，结果原说明完整展示；计算算法不变，专项仅月度合计。最低工资是2026-10-12用户截图参考值，未核现行适用期。
 - 实际完整 business_engine Release 构建退出0；专属12 Pass/0 Fail/1按需截图Skip，原共享56 Pass/0 Fail/1按需截图Skip；Round3 12图视觉复核通过。全部当前证据、先前失败与限界见[模块说明](ui-redesign/BONUS_PLANNING_QT.md)和[机器记录](ui-redesign/evidence/bonus-planning-20261012.json)。统一 `-O2`、无全局float-store、单文件规则未变。
 - 统一 Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`，EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。模块候选 `pending:checkpoint/20261012-bonus-planning-source`，另行暂存于本工作树 `build/bonus-planning-preview-20261012`，包级验证未完成；不覆盖 `_02`。
-- 回退：模块源码在固定7edebb标签另建worktree；候选运行回退 `_02` 整目录。下一步：将源码检查点的完整SHA写入独立候选清单，验证完整文件、健康/安装和四类导出，再提交文档阶段并更新同一Draft PR/Issue #53。干净Windows、生产账号、全报告等价和用户模块验收未完成；未合并、未发布、未清理。
+- 回退：模块源码在固定7edebb标签另建worktree；候选运行回退 `_02` 整目录。源码阶段待办已由下述独立候选验证记录承接；下一步以候选记录为准。干净Windows、生产账号、全报告等价和用户模块验收未完成；未合并、未发布、未清理。
+
+### Issue #53 候选验证文档阶段
+
+- 文档检查点 `checkpoint/20261012-bonus-planning-candidate`；源码/候选Runtime `d91fd4982c6e109a1ef487b7c21c05e7d33304db` / `checkpoint/20261012-bonus-planning-source`。[Draft PR107](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/107)目标和固定起点不变。源码阶段远端head/tag已相符、三个Source SUCCESS；文档阶段head/checks须按实际新提交核对。
+- 本机内部候选唯一入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/stoic-baboon/build/bonus-planning-preview-20261012/START.cmd`；manifest `abfc9865955b7d06f9b4e03177ab95df99d555e0a97fbf642e72f578093dfb2b`，EXE `9837705b00c5872da70511144e438cedb1d037a6a38fcf3097ea0fa7b0c2400d`。5522运行文件+3辅助文件逐件校验，保留可变日志；Qt5.9/MinGW5.3 i686 business_engine Release -O2配置及资源基础未变。文档提交不改变候选Runtime。
+- 候选实际EXE健康/安装检查均退出0，149篇文库/1506项合同与包内PPT环境通过，财务/税务HTML/PPTX四类生成/结构验证通过；不是全报告原版等价。证据、文件hash、测试失败修复与3/3视觉范围见模块说明/JSON。
+- 统一 `_02` 入口、Runtime a69e2da8…、manifest cf1072…和EXE 9aac3…完整保留；本段不新增统一验收结论。源码回退固定7edebb标签另建worktree，候选运行回退已验收 `_02` 整目录。
+- 下一步：用户从独立候选验收Issue53操作；slick-emu协调PR105等共享插入冲突及组合验证。干净Windows、生产账号、全报告等价和用户模块验收未完成；未合并/发行/清理，保留现场。
