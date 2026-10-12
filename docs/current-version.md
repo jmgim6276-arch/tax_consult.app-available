@@ -64,3 +64,12 @@
 最新用户指示取代本模块此前右对齐要求：本页问号不再构造，社保/专项编辑入口保留，七个数字字段左对齐，共同条件三个月度数字框等宽；gross/social左边及gross/fund尾部实际一致。[确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/57#issuecomment-6124358106)只更新本页两条问号旧断言，其余消费者原合同保留。定向Qt5/0/0、完整Qt58/0/1、九静态及真实Release-O2业务编译通过；无新截图（历史视觉预算2/2），用户新布局视觉验收待试用。
 
 阶段起点 `a308fdb61f0b076a8fc93071e7b48f4968d106f4`，源码标签预定 `checkpoint/20261012-income-forms-input-alignment`，固定7ed祖先/PR111目标/未合入PR103不变。新EXE `544d0458a27399a494fea0c34323e0386ab46afb9e6c15600404045b04e0f0b7`，Runtime `pending:checkpoint/20261012-income-forms-input-alignment`，拟新模块 `_03/START.cmd`；此前模块 `_02` 是上一阶段候选、保留，统一完整包入口及运行身份不变。下一步验证 `_03` 实际包并核对新head/tag/checks；回退固定祖先另建worktree及统一 `_02` 整目录。没有合并/客户发行/清理。
+
+### 本模块左对齐续改候选交接（当前模块入口）
+
+上述源码阶段 pending 已完成实际装包验证。当前本模块试用入口为 `C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_03/START.cmd`；统一已验收 `_02` 及此前模块 `_01`、`_02` 均保留。本模块去问号/数字左对齐/输入框对齐已实现，编辑弹窗与月度专项模型、完整原结果保持；用户新布局验收待试用，无新自动截图或视觉通过声明。
+
+- 运行源码 `0907c5555210fb8bb7197a14b4e4a15ecbcb69ff` / `checkpoint/20261012-income-forms-input-alignment`，EXE `544d0458a27399a494fea0c34323e0386ab46afb9e6c15600404045b04e0f0b7`，manifest `fea1c251264fcf863cc5a01f799ab8e37a85faf363d4816f879f46aa546f9d51`。5521运行+3辅助=5524项实际长度/SHA256全相符，0差异；上一模块 `_02` 及统一 `_02` manifest/EXE未变。
+- 本轮原生Qt定向5/0/0、全量58/0/1、九静态、真实Release-O2编译通过；候选Windows健康/实际安装四报告exit0（149文章/1506合同），实际START创建匹配路径窗口PID26276并再次确认存活。系统DPI/干净Windows/生产账号/全报告等价未验。
+- 文档交接标签预定 `checkpoint/20261012-income-forms-alignment-handoff`，阶段起点上述运行源码，Runtime `unchanged:0907c5555210fb8bb7197a14b4e4a15ecbcb69ff`。PR111仍OPEN/Draft，目标整合分支，PR103未合入依赖；远端新head/剥离标签/checks在此文档提交后核验并写回Issue57，不沿用旧head成功。
+- 下一步用户只用新 `_03` START检查本页无问号、数字左对齐/框对齐、两编辑入口与完整结果；整合评审按授权。回退固定7ed祖先另建worktree或统一已验收 `_02` 整目录，不覆盖EXE。未合并/客户发行/清理。
