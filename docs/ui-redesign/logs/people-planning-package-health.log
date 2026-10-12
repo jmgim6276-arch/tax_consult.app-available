@@ -1,0 +1,37 @@
+QFactoryLoader::QFactoryLoader() checking directory path "C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/platforms" ...
+QFactoryLoader::QFactoryLoader() looking at "C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/platforms/qoffscreen.dll"
+Found metadata in lib C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/platforms/qoffscreen.dll, metadata=
+{
+    "IID": "org.qt-project.Qt.QPA.QPlatformIntegrationFactoryInterface.5.3",
+    "MetaData": {
+        "Keys": [
+            "offscreen"
+        ]
+    },
+    "className": "QOffscreenIntegrationPlugin",
+    "debug": false,
+    "version": 329984
+}
+
+
+Got keys from plugin meta data ("offscreen")
+QFactoryLoader::QFactoryLoader() looking at "C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/platforms/qwindows.dll"
+Found metadata in lib C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/platforms/qwindows.dll, metadata=
+{
+    "IID": "org.qt-project.Qt.QPA.QPlatformIntegrationFactoryInterface.5.3",
+    "MetaData": {
+        "Keys": [
+            "windows"
+        ]
+    },
+    "className": "QWindowsIntegrationPlugin",
+    "debug": false,
+    "version": 329984
+}
+
+
+Got keys from plugin meta data ("windows")
+loaded library "C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/platforms/qwindows.dll"
+QFactoryLoader::QFactoryLoader() checking directory path "C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/platformthemes" ...
+QFactoryLoader::QFactoryLoader() checking directory path "C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/styles" ...
+QLibraryPrivate::unload succeeded on "C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/program/platforms/qwindows.dll"

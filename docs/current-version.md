@@ -43,3 +43,13 @@
 - 模块候选 Runtime `pending:checkpoint/20261012-people-ui-source`：独立完整目录另组装并实际验证后追加身份。此时统一 Runtime 仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，统一 `_02` 完整入口和 manifest/EXE 哈希均不变。
 - 未验：用户验收、干净 Windows、生产账号、其他屏幕/DPI/缩放、全原版报告等价；无合并、客户发行、清理或旧包覆盖。
 - 回退：模块源码在固定起点另建工作树；运行选择已验收 `_02` 整目录。下一步：从源码检查点组装并验证独立模块候选，提交 Draft PR，核对远端 head/peeled tags/checks 后交付 START.cmd 等待用户操作验收。
+
+### 多人独立候选交接阶段（2026-10-12，内部开发）
+
+- 源码与实际 Runtime：`1f6d9ef6a265c05633b970dc740795bbee0af727` / `checkpoint/20261012-people-ui-source`。本次只追加已发生的装包/验证记录，Runtime `unchanged:1f6d9ef6a265c05633b970dc740795bbee0af727`；交接检查点 `checkpoint/20261012-people-ui-package-handoff`。上一源码阶段的 pending 为当时状态，由本节和独立包级证据承接。
+- 模块候选入口：`C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/START.cmd`。从 `_02` 完整资源基线另建目录，不替换上文唯一统一入口。
+- manifest SHA256 `73bcfbd903c1d83233750c0abf6554aa99486a30148c784d162e4ec446b313b9`；EXE SHA256 `389444c7aab825f261957dbd6d45134c6dd0d38ae0dfbd005dbde79bdc5261ed`。5521运行文件、3辅助文件，149文库/1506合同及全部随包Qt/PDFium/workers/PPT和两份工资数据保留。装包字段中的 pending 保持原始清单，成功验证由 [独立包级证据](ui-redesign/evidence/people-planning-package.json)记录，不推断用户验收。
+- 实际候选 EXE（PATH剔除开发工具、Windows Qt插件）：健康检查 exit0、财务/税务 HTML/PPTX 四类匿名示例导出 exit0；实际 START.cmd 启动至可响应主窗口，核对候选绝对路径/进程/版本，只关闭本次启动进程。启动最初仅观察到 splash，已在同一进程等待并补核对真实主窗口，没有新增截图。运行后再次验证候选5524文件和已验收 `_02` 5523文件长度/哈希全部通过。
+- [Draft PR110](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/110) → `codex/integrated-financial-payroll-20261010`，OPEN/Draft未合并；PR103未合入依赖与固定祖先不变。源码 head `1f6d9ef6a265c05633b970dc740795bbee0af727` 三个 Source checks SUCCESS；本交接文档提交的最终 head/peeled tag/实际 checks 以 PR110 和 Issue #59 的最终核对记录为准，不沿用旧结果。
+- 新运行证据只覆盖上述匿名安装/导出/启动。多人业务/原生布局来自同源码Qt测试与两轮截图，未对候选EXE重新截图。用户视觉/操作验收、干净Windows、生产账号、其他屏幕/DPI/字体及全部原报告等价仍未验。
+- 回退与下一步：源码在共同固定起点另建工作树，运行回退 `_02` 整目录。先核对 PR110 head、交接标签、候选清单及 Issue59，再由用户从候选 START.cmd 验收多人页；未来共享整合和任何合并需整合负责人协调及明确授权。无清理、发布、合并或旧包覆盖。
