@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-12",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/58",
+  "baseline": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "checkpoint": "checkpoint/20261011-knowledge-closeout",
+  "branch": "terrible-dugong",
+  "prTarget": "codex/integrated-financial-payroll-20261010",
+  "status": "source-verified-candidate-identity-pending",
+  "sharedIntegrationApplied": true,
+  "sharedApproval": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/58#issuecomment-6120615592",
+  "privateBuild": {
+    "exitCode": 0,
+    "compiler": "Qt 5.9 / GCC 5.3 i686",
+    "configuration": "Release -O2",
+    "log": "build/multi-source-income-test/build-minimum-final.stdout.log",
+    "stderrLog": "build/multi-source-income-test/build-minimum-final.stderr.log"
+  },
+  "privateTest": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "originalCompleteOutputCases": 18,
+    "log": "build/multi-source-income-test/minimum-final-verified.log"
+  },
+  "minimumWageSnapshot": {
+    "rowCount": 32,
+    "tierCount": 4,
+    "selectionRule": "double-click-any-cell-selects-row-first-tier",
+    "blankTiersPreserved": true,
+    "currentPolicyVerified": false,
+    "popupTableMayScroll": true,
+    "screenshots": [
+      {
+        "file": "屏幕截图 2026-10-12 140222.png",
+        "sha256": "a9e62e2d0f40b309c60c603b9e8dda0b8ff03da3bf7b37c39c0bd1e92de03c48"
+      },
+      {
+        "file": "屏幕截图 2026-10-12 140232.png",
+        "sha256": "d2994de2451c7abc883c3835bc01d85df145178ab693e01545e7b980c9b1574f"
+      }
+    ],
+    "actualMouseTests": [
+      "Jilin-second-tier-click-selects-2120",
+      "Shanghai-blank-fourth-tier-click-selects-2740",
+      "Xinjiang-third-tier-click-selects-2070"
+    ],
+    "cancelPreservesState": true,
+    "reopenConfirmedRegion": true,
+    "unitConversionVerified": true,
+    "staleRevisionAndAuthorizationRejected": true,
+    "destroyedSceneRejected": true
+  },
+  "resultFit": {
+    "wholePageTested": true,
+    "windows": [
+      {
+        "window": [
+          1248,
+          828
+        ],
+        "formViewport": [
+          955,
+          586
+        ],
+        "result": [
+          955,
+          267
+        ],
+        "fontPixels": 14,
+        "documentHeight": 245
+      },
+      {
+        "window": [
+          1360,
+          860
+        ],
+        "formViewport": [
+          1067,
+          617
+        ],
+        "result": [
+          1067,
+          282
+        ],
+        "fontPixels": 14,
+        "documentHeight": 245
+      }
+    ],
+    "fullTextPreserved": true,
+    "internalScrollMaximum": 0,
+    "formScrollMaximum": 0,
+    "pageScrollMaximum": 0,
+    "footerChildrenFullyVisible": true,
+    "compact": {
+      "component": [
+        650,
+        220
+      ],
+      "fontPixels": 11,
+      "documentHeight": 198,
+      "viewportHeight": 218
+    }
+  },
+  "sharedPatch": {
+    "path": "build/module-multi-source-task0-20261011/shared-integration.patch",
+    "lines": 214,
+    "sha256": "48cb5207a5ab91e1cf5ca679cfde9501060f5a5feece9462a911b02de7c01d91",
+    "applyCheckExitCode": 0,
+    "applied": true,
+    "compiledOrExecuted": true,
+    "note": "Historical 214-line proposal superseded by approved narrowed exit restoration plus verified unit/completion/viewport fixes; current Git diff is authoritative."
+  },
+  "recoveredExecutionError": "The first PowerShell build wrapper exited on native stderr warnings; logs were retained and make was rerun using its actual process exit code.",
+  "preflightTranscriptionCorrection": "Final per-cell screenshot review corrected Tibet tiers II/III from draft amounts to blanks. The earlier 13-pass log is historical; final data and scene-destruction tests passed 14/0/0.",
+  "businessBuild": {
+    "qmakeExitCode": 0,
+    "makeExitCode": 0,
+    "configuration": "Qt5.9/MinGW5.3 i686 Release business_engine -O2",
+    "globalFloatStore": false,
+    "singleFileRulePreserved": true,
+    "stdout": "build/business-engine/build-final.stdout.log",
+    "stderr": "build/business-engine/build-final.stderr.log"
+  },
+  "visualRoundsUsed": 2,
+  "visualRoundsMax": 2,
+  "newRuntimePackage": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\terrible-dugong\\build\\multi-source-income-preview-20261012_01",
+  "runtime": "unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+  "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+  "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+  "confirmedUserChoices": {
+    "social": "fixed-dialog-personal-amounts",
+    "deduction": "monthly-special",
+    "result": "full-text-immediate-shrink-font-no-inner-or-page-scroll",
+    "minimumWageDialog": "original-independent-dialog"
+  },
+  "pendingUserChoices": [],
+  "missingSource": [
+    "一家公司能同时领工资+劳务报酬吗？正文"
+  ],
+  "deliveryCommit": null,
+  "stageCheckpoint": "checkpoint/20261012-multi-source-income-ui",
+  "modulePr": null,
+  "nextStep": "Commit/checkpoint/push source Draft PR; verify candidate source identity, full manifest/health/install reports; append handoff checkpoint and verify remote head/tag/checks",
+  "userAcceptance": "pending",
+  "merged": false,
+  "customerPublished": false,
+  "cleanWindowsTested": false,
+  "productionAccountTested": false,
+  "finalTest": {
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "log": "build/multi-source-income-test/visual-round2.log",
+    "actualMainWindowOriginalCases": 18
+  },
+  "affectedRegression": {
+    "passed": 39,
+    "failed": 0,
+    "skipped": 0,
+    "log": "build/smart-tax-regression/affected-regression-final.log",
+    "workerOracleCases": 414
+  },
+  "staticChecks": {
+    "passed": 9,
+    "log": "build/module-multi-source-task0-20261011/static-checks.log"
+  },
+  "visualReview": {
+    "verdict": "functionally readable and same-screen; user acceptance pending",
+    "remaining": "Native unchecked radio outlines inherit the incumbent global drawing and are faint; do not claim pixel parity.",
+    "round1Findings": [
+      "test entry did not load production theme",
+      "unitless CSS line-height caused overpaint",
+      "1360 empty capture retained prior result"
+    ],
+    "round2Corrections": [
+      "same Fusion/font/qss as app/main.cpp",
+      "removed legacy unitless line-height",
+      "clear before empty capture",
+      "actual viewport height for all visible content"
+    ],
+    "detector": {
+      "log": "build/module-multi-source-task0-20261011/design-detector.json",
+      "blockingFindings": 0,
+      "advisories": 3,
+      "resolved": "header/text colors and field radius now use existing DESIGN.md tokens"
+    }
+  },
+  "captures": [
+    {
+      "round": 1,
+      "path": "build/multi-source-income-test/visual-round1/empty-1248.png",
+      "sha256": "1edd2a878c6fc21264ab17765209edfdd589b72320cffaeb71f4728555ca0e58"
+    },
+    {
+      "round": 1,
+      "path": "build/multi-source-income-test/visual-round1/empty-1360.png",
+      "sha256": "bf7b6320e7d8e0017cf2c001390cb18966fd6b98134af23ea91410019f11348b"
+    },
+    {
+      "round": 1,
+      "path": "build/multi-source-income-test/visual-round1/minimum.png",
+      "sha256": "9cd67bea9fe74cc63216f83c28049df1e8da46b8785e54611d67c16ad5e6f73e"
+    },
+    {
+      "round": 1,
+      "path": "build/multi-source-income-test/visual-round1/result-1248.png",
+      "sha256": "c7b3958eb8c44607d8e2a729318ce82398f4c9164a4bf3bc7f4a9423b0c734e1"
+    },
+    {
+      "round": 1,
+      "path": "build/multi-source-income-test/visual-round1/result-1360.png",
+      "sha256": "bf7b6320e7d8e0017cf2c001390cb18966fd6b98134af23ea91410019f11348b"
+    },
+    {
+      "round": 1,
+      "path": "build/multi-source-income-test/visual-round1/social.png",
+      "sha256": "f4105385ea6f638d05060233dfb028747867de63ca0380430c3d8c5595b8de44"
+    },
+    {
+      "round": 1,
+      "path": "build/multi-source-income-test/visual-round1/special.png",
+      "sha256": "8d6e140f6792607922bfc9117df76852bebe37c78fdb41e83d5cf22b1cfaa6bf"
+    },
+    {
+      "round": 2,
+      "path": "build/multi-source-income-test/visual-round2/empty-1248.png",
+      "sha256": "4b3bd2ee07c414e08ced69f03d3f724db91e4fc36aa5797ad714638668ecdb84"
+    },
+    {
+      "round": 2,
+      "path": "build/multi-source-income-test/visual-round2/empty-1360.png",
+      "sha256": "87e5d4671d397dcbe1b76777c07084187454cad7a849379cbef8363694508775"
+    },
+    {
+      "round": 2,
+      "path": "build/multi-source-income-test/visual-round2/minimum.png",
+      "sha256": "bf4abdf151153172df738a2466b5ea51bc18c52e4228720aed69194d821659b1"
+    },
+    {
+      "round": 2,
+      "path": "build/multi-source-income-test/visual-round2/result-1248.png",
+      "sha256": "b371f5372f1ddd82ac9644e605dccd40a5614b8b3f443a7fa493b0c511091152"
+    },
+    {
+      "round": 2,
+      "path": "build/multi-source-income-test/visual-round2/result-1360.png",
+      "sha256": "4fc1ca7a6a0f1c35958175cc909d864198e3f9ee9b96370970a65cd99730b0c1"
+    },
+    {
+      "round": 2,
+      "path": "build/multi-source-income-test/visual-round2/social.png",
+      "sha256": "7ada0a55a34e16a20de1e33112ad8040c2da7aa8b725613a37fe481b7da8860d"
+    },
+    {
+      "round": 2,
+      "path": "build/multi-source-income-test/visual-round2/special.png",
+      "sha256": "fc2bace0e22842b5782b7fb895e8fce569a7debc7641592f031d87f5813ad312"
+    }
+  ],
+  "preservedFailures": [
+    "workspace-test.log:18/1/1 unit conversion",
+    "production-style-test.log:18/1/1 viewport overflow",
+    "visual-round1:incorrect entry theme, line overlap, mislabeled empty screenshot",
+    "minimum-snapshot-verified.log:historical transcription before Tibet blank correction",
+    "build-private.log:initial wrapper exit on native warnings"
+  ]
+}

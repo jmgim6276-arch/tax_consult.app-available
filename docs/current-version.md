@@ -31,3 +31,13 @@
 - 运行回退原财税或原年度／批量完整目录，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍标注不可用，不作为候选。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+
+## Issue #58 模块阶段：多地领收入源码候选（2026-10-12）
+
+- 本节仅terrible-dugong模块分支阶段，不改变上方统一验收结论、固定祖先或_02入口。共享认领已由slick-emu在[Issue #58](https://github.com/jmgim6276-arch/caishui-suiyue/issues/58#issuecomment-6120615592)确认。
+- 固定起点 checkpoint/20261011-knowledge-closeout / 7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9；拟源码检查点 checkpoint/20261012-multi-source-income-ui，目标codex/integrated-financial-payroll-20261010，PR103仍OPEN/Draft未合入依赖。
+- 本页三下限、32行第一档选择、两年薪弹窗和蓝色原文全文接入；主窗口1248×828/1360×860全文、末段和所有底部入口同屏，内外maximum=0。专属21 Pass/0 Fail/0 Skip，受影响既有39 Pass/0 Fail/0 Skip，18组实际主窗口原文，9静态检查；business_engine Release -O2构建exit0，无全局float-store，保留单文件规则。两轮本页视觉已用2/2，失败与修正在[模块证据](ui-redesign/evidence/multi-source-income-20261012.json)保留。
+- 独立内部候选已暂存于本工作树build/multi-source-income-preview-20261012_01/START.cmd，运行源码/manifest最终身份待本阶段提交后核定；它不替代已验收统一包。统一Runtime unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc、manifest cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5及EXE 9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4保持。
+- 一篇底部资料缺明确正文，禁用并说明；原生单选未选轮廓较淡，留用户试用确认。用户验收、干净Windows、生产账号和全报告等价未验，无合并/客户发行/清理或旧包覆盖。
+- 回退本模块源码使用固定7edebb标签另建worktree；运行回退用_02整目录，不能只换EXE。下一步提交带检查点源码Draft PR，核定候选清单及包内健康/安装证据，再保存候选交接检查点并核对远端head/tag/checks。
