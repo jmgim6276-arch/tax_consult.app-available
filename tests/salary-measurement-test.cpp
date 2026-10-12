@@ -3,6 +3,8 @@
 #include <QTimer>
 #include <QScrollBar>
 #include <QMessageBox>
+#include <QTextBlock>
+#include <QTextLayout>
 
 class SalaryMeasurementTest : public QObject
 {
@@ -14,6 +16,7 @@ private slots:
     void bonusBoundaries_data();
     void bonusBoundaries();
     void screenshotBonusAndComparison();
+    void resultOrderFromOutputSample();
     void monthlyIncomeAndAnnualRemainder();
     void invalidInputs();
     void independentResultsAndInvalidation();
@@ -91,6 +94,35 @@ void SalaryMeasurementTest::screenshotBonusAndComparison()
     const auto result=SalaryMeasurement::CalculateComparison(request);
     QVERIFY(result.ok);QCOMPARE(result.wage.tax,qint64(3935924));QCOMPARE(result.mergedTax,qint64(174470829));
     QCOMPARE(result.separateTax,qint64(182419924));QCOMPARE(result.separateTax-result.mergedTax,qint64(7949095));
+}
+void SalaryMeasurementTest::resultOrderFromOutputSample()
+{
+    SalaryMeasurementPanel panel;panel.resize(1000,680);panel.show();
+    Input(panel,"salary")->setText("400000");Input(panel,"social")->setText("2486.77");
+    Input(panel,"fund")->setText("2396.88");Input(panel,"bonus")->setText("4000000");panel.CalculateCombined();
+    QTest::qWait(20);
+    const auto wage=Browser(panel,"salaryWageResult")->toPlainText().split('\n');
+    QCOMPARE(wage.size(),3);QVERIFY(wage[0].startsWith(QStringLiteral("总个税：39359.24元(应纳税所得额：")));
+    QVERIFY(wage[1].startsWith(QStringLiteral("总到手：")));QVERIFY(wage[2].startsWith(QStringLiteral("平均每月个税：")));
+    QVERIFY(wage[2].contains(QStringLiteral("平均每月到手：")));
+    const auto bonus=Browser(panel,"salaryBonusResult")->toPlainText().split('\n');
+    QCOMPARE(bonus.size(),3);QCOMPARE(bonus[0],QStringLiteral("个税：1784840.00元，税负率：44.62%，到手：2215160.00元"));
+    QCOMPARE(bonus[1],QStringLiteral("年终奖发放金额未踩中“雷区”"));QCOMPARE(bonus[2],QStringLiteral("可直接发放"));
+    auto comparison=Browser(panel,"salaryCombinedResult");auto lines=comparison->toPlainText().split('\n');
+    QCOMPARE(lines.size(),3);QVERIFY(lines[0].startsWith(QStringLiteral("【合并计税】的个税：")));
+    QVERIFY(lines[1].startsWith(QStringLiteral("工资和年终奖分别【单独计税】的个税相加为：")));
+    QVERIFY(lines[1].contains("(=39359.24+1784840.00)"));
+    QCOMPARE(lines[2],QStringLiteral("【合并计税】的个税比【单独计税】省：79490.95元"));
+    // Anonymous high-income case exercises the other direction; the cropped
+    // reference does not reveal its wage inputs, so those are not guessed.
+    Input(panel,"salary")->setText("4800000");panel.CalculateCombined();QTest::qWait(20);
+    lines=comparison->toPlainText().split('\n');
+    QCOMPARE(lines[2],QStringLiteral("【单独计税】的个税比【合并计税】省：15160.00元"));
+    for(auto block=comparison->document()->begin();block.isValid();block=block.next())
+        QCOMPARE(block.layout()->lineCount(),1);
+    Input(panel,"salary")->setText("60000");Input(panel,"social")->clear();Input(panel,"fund")->clear();
+    Input(panel,"bonus")->setText("36000");panel.CalculateCombined();
+    QVERIFY(comparison->toPlainText().contains(QStringLiteral("【合并计税】与【单独计税】的个税相同（精确到分）")));
 }
 void SalaryMeasurementTest::monthlyIncomeAndAnnualRemainder()
 {

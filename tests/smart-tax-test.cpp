@@ -251,6 +251,13 @@ void SmartTaxTest::salaryMeasurementIntegration()
         const QRect visiblePanel(panel->mapTo(&window,QPoint()),panel->size());QVERIFY(window.rect().contains(visiblePanel));
         panel->findChild<QPushButton*>("salaryCalculateCombined")->click();QTest::qWait(30);
         QCOMPARE(rectangle(wageResult),wageArea);QCOMPARE(rectangle(bonusResult),bonusArea);QCOMPARE(rectangle(combinedResult),combinedArea);
+        panel->findChild<QRadioButton*>("salaryIncomeMonthly")->click();QTest::qWait(30);
+        static_cast<SalaryMeasurementPanel*>(panel)->ResetInputs();QTest::qWait(30);
+        QVERIFY(!panel->findChild<QComboBox*>("smartTaxInput_months")->isVisible());
+        QCOMPARE(rectangle(wageResult),wageArea);QCOMPARE(rectangle(bonusResult),bonusArea);QCOMPARE(rectangle(combinedResult),combinedArea);
+        wage->setText("400000");bonus->setText("4000000");
+        panel->findChild<QLineEdit*>("smartTaxInput_social")->setText("2486.77");
+        panel->findChild<QLineEdit*>("smartTaxInput_fund")->setText("2396.88");
     }
 }
 
@@ -296,13 +303,18 @@ void SmartTaxTest::salaryMeasurementCapture()
         window.resize(size);QVERIFY(workspace->OpenScenario("salary"));QTest::qWait(50);
         auto panel=workspace->findChild<QWidget*>("salaryMeasurementPanel");QVERIFY(panel);
         auto component=static_cast<SalaryMeasurementPanel*>(panel);component->ResetInputs();
+        QTest::qWait(50); // Finish the layout after hiding the preceding viewport's monthly row.
         const QString suffix=QString("-%1x%2.png").arg(size.width()).arg(size.height());
         QVERIFY(window.grab().save(capture+"/salary-empty"+suffix));
+        panel->findChild<QLineEdit*>("smartTaxInput_bonus")->setText("4000000");component->CalculateBonus();QTest::qWait(30);
+        QVERIFY(window.grab().save(capture+"/salary-bonus"+suffix));
         panel->findChild<QLineEdit*>("smartTaxInput_salary")->setText("400000");
         panel->findChild<QLineEdit*>("smartTaxInput_social")->setText("2486.77");
         panel->findChild<QLineEdit*>("smartTaxInput_fund")->setText("2396.88");
         panel->findChild<QLineEdit*>("smartTaxInput_bonus")->setText("4000000");component->CalculateCombined();QTest::qWait(30);
         QVERIFY(window.grab().save(capture+"/salary-combined"+suffix));
+        panel->findChild<QLineEdit*>("smartTaxInput_salary")->setText("4800000");component->CalculateCombined();QTest::qWait(30);
+        QVERIFY(window.grab().save(capture+"/salary-separate-cheaper"+suffix));
         panel->findChild<QRadioButton*>("salaryIncomeMonthly")->click();
         panel->findChild<QLineEdit*>("smartTaxInput_salary")->setText("20000");
         auto months=panel->findChild<QComboBox*>("smartTaxInput_months");months->setCurrentIndex(5);component->CalculateWage();QTest::qWait(30);

@@ -250,11 +250,13 @@ public:
         if(!result.ok){Fail(result.error,result.field);return;}
         SetWage(result.wage);SetBonus(result.bonus);m_comparison=result;
         const qint64 difference=result.mergedTax-result.separateTax;
-        const QString conclusion=difference==0?QStringLiteral("两种方式个税相同（精确到分）"):
-            QStringLiteral("%1比%2少缴个税 %3 元").arg(difference>0?QStringLiteral("单独计税"):QStringLiteral("合并计税"),
-                difference>0?QStringLiteral("合并计税"):QStringLiteral("单独计税"),Money(qAbs(difference)));
-        Show(m_comparisonBrowser,QStringLiteral("<p><b>合并计税</b>个税：<b>%1</b> 元，税负率：<b>%2%</b>，到手：<b>%3</b> 元</p>"
-            "<p>工资与年终奖分别计税合计：<b>%4</b> 元（%5＋%6），到手：<b>%7</b> 元</p><p>%8</p>")
+        const QString conclusion=difference==0?
+            QStringLiteral("【合并计税】与【单独计税】的个税相同（精确到分）"):
+            QStringLiteral("<b class=\"separate\">【%1】</b>的个税比<b>【%2】</b>省：<b class=\"net\">%3</b>元")
+                .arg(difference>0?QStringLiteral("单独计税"):QStringLiteral("合并计税"),
+                     difference>0?QStringLiteral("合并计税"):QStringLiteral("单独计税"),Money(qAbs(difference)));
+        Show(m_comparisonBrowser,QStringLiteral("<p><b>【合并计税】</b>的个税：<b>%1</b>元，税负率：<b class=\"rate\">%2%</b>，最终到手：<b>%3</b>元</p>"
+            "<p>工资和年终奖分别<b>【单独计税】</b>的个税相加为：<b>%4</b>元<span class=\"detail\">(=%5+%6)</span>，最终到手：<b>%7</b>元</p><p>%8</p>")
             .arg(Money(result.mergedTax),Rate(result.mergedTax,result.wage.gross+result.bonus.gross),Money(result.mergedNet),
                  Money(result.separateTax),Money(result.wage.tax),Money(result.bonus.tax),Money(result.separateNet),conclusion));
         Publish();
@@ -327,15 +329,16 @@ private:
         browser->setProperty("resultBody",html);
         browser->setStyleSheet(QStringLiteral("QTextBrowser{background:#103D6B;color:#FFFFFF;border:1px solid #1768B3;font-size:14px;}"));
         browser->setHtml(QStringLiteral("<html><head><style>body{color:#fff;font-family:'Microsoft YaHei UI';font-size:14px;}"
-            "p{margin:2px 0;}b{color:#FFE08A;}</style></head><body>")+html+QStringLiteral("</body></html>"));
+            "p{margin:2px 0;}b{color:#FFE08A;}b.rate{color:#FFC18C;}b.net{color:#FFFFFF;}"
+            "b.separate,span.detail{color:#8CCFFF;}</style></head><body>")+html+QStringLiteral("</body></html>"));
         browser->moveCursor(QTextCursor::Start);
     }
     void SetWage(const SalaryMeasurement::Wage& wage)
     {
         m_wage=wage;m_error->hide();m_monthTable->setEnabled(true);
         if(m_linked>0)SetMoney("social",wage.social);if(m_linked==2)SetMoney("fund",wage.fund);
-        Show(m_wageBrowser,QStringLiteral("<p>总个税：<b>%1</b> 元（应纳税所得额：%2 元），税负率：<b>%3%</b></p>"
-            "<p>总到手：<b>%4</b> 元</p><p>平均每月个税：<b>%5</b> 元，平均每月到手：<b>%6</b> 元</p>")
+        Show(m_wageBrowser,QStringLiteral("<p>总个税：<b>%1</b>元<span class=\"detail\">(应纳税所得额：%2元)</span>，税负率：<b class=\"rate\">%3%</b></p>"
+            "<p>总到手：<b class=\"net\">%4</b>元</p><p>平均每月个税：<span class=\"detail\">%5</span>元，平均每月到手：<b class=\"net\">%6</b>元</p>")
             .arg(Money(wage.tax),Money(wage.taxable),Rate(wage.tax,wage.gross),Money(wage.net),
                 QString::number(double(wage.tax)/100/wage.months,'f',2),QString::number(double(wage.net)/100/wage.months,'f',2)));
     }
@@ -346,7 +349,7 @@ private:
             QStringLiteral("年终奖处于原版标记的“雷区”；可比较发放 %1 元时的税后金额。<br>该金额的税后奖金：%2 元。")
                 .arg(Money(bonus.comparisonBonus),Money(SalaryMeasurement::CalculateBonus(bonus.comparisonBonus).net)):
             QStringLiteral("年终奖发放金额未踩中“雷区”<br>可直接发放");
-        Show(m_bonusBrowser,QStringLiteral("<p>个税：<b>%1</b> 元，税负率：<b>%2%</b>，到手：<b>%3</b> 元</p><p>%4</p>")
+        Show(m_bonusBrowser,QStringLiteral("<p>个税：<b>%1</b>元，税负率：<b class=\"rate\">%2%</b>，到手：<b class=\"net\">%3</b>元</p><p>%4</p>")
             .arg(Money(bonus.tax),Rate(bonus.tax,bonus.gross),Money(bonus.net),note));
     }
     bool Allowed()
