@@ -51,3 +51,7 @@ Qt 结果使用原 `detailHtml`，按既有年薪蓝白配色映射颜色、修�
 仅移除用户指定Qt包装标题，正文段落／数字／颜色／段距和保存的原HTML未改；原worker oracle仍保留标题及原数值。当前两个专项4 Pass／0 Fail／0 Skip，全套58 Pass／0 Fail／1按需批量截图Skip，414个worker oracle通过。Qt5.9／MinGW5.3 i686 business_engine Release -O2实际编译通过；全局float-store和单文件规则不变。新结果文档高202、viewport204，仍全文完整且内外滚动范围0。
 
 本轮源码标签 `checkpoint/20261012-boss-income-empty-state`，起点16a2701、固定统一祖先不变；新完整候选 `_03` 待装包核验，旧 `_01`／`_02`及统一包保留。未新增自动截图，额外一轮仍待原批准回复；用户对新空态及去标题结果的视觉验收待做，其他未验范围和回退保留。下一步核验完整新候选并记录包级head／标签／checks，不合并、发行或清理。
+
+当前 `_03` 完整候选已核验，入口 `build/boss-income-preview-20261012_03/START.cmd`；Runtime `e3f75b6437121270b53fc3199df63eb17c008c92`，manifest `3eeefe4a9903d013488597e9363429751f61f88e101c2077a07c58b490a9e136`，EXE `a3b2cf3740e3d931413c2c9ab3c12e6c776deaadd0380fb9a15230d4a2214b76`。实际5521项长度／哈希／完整依赖集合相符、包内健康进程退出0，旧包清单及EXE均未变；新包install verification／四报告导出未重跑。包级标签 `checkpoint/20261012-boss-income-empty-state-handoff` 仅为文档交接，不重标Runtime。源码head三个Source checks实查SUCCESS，新交接head另核对。
+
+请用新包核对初始页、切页返回和清空后全部输入，再核对去标题结果；用户对新画面验收待做，不继承旧截图。固定祖先、Draft PR106目标／PR103依赖、旧统一完整包入口、回退和未验范围不变，未合并／发布／清理。

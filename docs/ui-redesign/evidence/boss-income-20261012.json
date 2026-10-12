@@ -483,10 +483,18 @@
       "rawExeSha256": "a3b2cf3740e3d931413c2c9ab3c12e6c776deaadd0380fb9a15230d4a2214b76"
     },
     "candidate": {
-      "status": "pending-staging",
-      "output": "build/boss-income-preview-20261012_03",
-      "unifiedRuntimeUnchanged": true,
-      "previousCandidatesPreserved": true
+      "status": "verified-internal",
+      "sourceCommit": "e3f75b6437121270b53fc3199df63eb17c008c92",
+      "candidateEntrance": "C:/Users/10255/.paseo/worktrees/1j4cssp1/chatty-bumblebee/build/boss-income-preview-20261012_03/START.cmd",
+      "manifestSha256": "3eeefe4a9903d013488597e9363429751f61f88e101c2077a07c58b490a9e136",
+      "exeSha256": "a3b2cf3740e3d931413c2c9ab3c12e6c776deaadd0380fb9a15230d4a2214b76",
+      "verifiedFiles": 5521,
+      "programFiles": 5520,
+      "originalPackageUnchanged": true,
+      "previousCandidatesPreserved": true,
+      "installVerificationRun": false,
+      "fourReportExportsRun": false,
+      "healthExitCode": 0
     },
     "visual": {
       "historicalAutomaticRoundsUsed": 2,
@@ -548,6 +556,26 @@
       {
         "path": "build/boss-income-task0/empty-lifecycle-timer.log",
         "sha256": "5762e788a163a3a69e0fe199aa25c32007103fa90d3cfb0be5d5c2efd31dead3"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-staging.log",
+        "sha256": "5ca62c557fb1f7f7ceaf00bcc79339ec3be135e84d9b30812654740956c351a0"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-package-verification.json",
+        "sha256": "1b138b3126a6a564710294e48182470d93e679960fe90a35e9024cd34116f3db"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-health-exit.txt",
+        "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-health.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-health.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
     "unverified": [
@@ -556,6 +584,18 @@
       "clean Windows",
       "production account",
       "all-report equivalence"
-    ]
+    ],
+    "handoffCheckpoint": "checkpoint/20261012-boss-income-empty-state-handoff",
+    "sourceHeadChecks": {
+      "head": "e3f75b6437121270b53fc3199df63eb17c008c92",
+      "workflow": "Source checks",
+      "success": 3,
+      "runs": [
+        38218061097,
+        38218057555,
+        38218058005
+      ],
+      "handoffHeadMustBeRequeried": true
+    }
   }
 }
