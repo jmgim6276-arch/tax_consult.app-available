@@ -42,3 +42,9 @@
 - 模块 Runtime `pending:checkpoint/20261012-income-forms-source`；业务 EXE `6678652b9cbd69a357025f0f4b54b95fcb4150abf645733fc5ad64474c719f80`，尚未装入候选验证。拟新目录 `C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_01/START.cmd`；不得覆盖统一 `_02` 或其他 Agent。
 - [本页记录](modules/income-forms-20261012.md)说明实际验证、失败尝试和原文资料缺口；本轮不改公式/引擎/保存 HTML，不增加全报告、生产、干净 Windows、客户发行或合并声明。
 - 本模块源码回退固定祖先另建 worktree，运行回退 `_02` 整目录；下一步提交源码检查点/Draft PR，验证独立完整候选和远端 head/tag/checks，再补实际运行身份和交接。
+
+### 本模块状态防护续做
+
+以上源码阶段后，新增并复现“计算期间配置更新”缺返回阶段校验，补 `income-forms` 私有结果返回校验；重新完整 Qt 58/0/1、九项静态及业务编译通过，第二轮本页六图已检查（视觉预算2/2）。当前源码标签预定 `checkpoint/20261012-income-forms-state-guard`，阶段起点 `2de3f5ef0e1960fd568dadc571ecb3715146f698`，固定祖先/统一运行入口保留。模块 [Draft PR111](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/111)目标不变。
+
+最终业务 EXE `00ba40ecfdc6f9e1133f860a404df316a89ba39b782f0cdaa32c6a881a5af8c1`；模块 Runtime `pending:checkpoint/20261012-income-forms-state-guard`，最终候选拟 `C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_02/START.cmd`。模块 `_01` 只保存前一阶段，不作最终交付，不覆盖/删除。原始编译日志保留，归档尾空格规范化后的 diff check 通过。下一步对新源码实际装包/健康/安装/START 验证，补运行 SHA/manifest、最终远端 head/tag/checks和用户试用说明；回退仍为固定祖先及统一 `_02` 整目录。

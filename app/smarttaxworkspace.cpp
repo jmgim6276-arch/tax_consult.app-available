@@ -4443,6 +4443,15 @@ void SmartTaxWorkspace::CalculationFinished()
     if(m_runningRevision!=m_revision || m_runningScenarioId!=CurrentScenario().id) {
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
     }
+    if(result.ok && CurrentScenario().id=="income-forms") {
+        QString error;
+        if(!m_incomeFormsSocialRules.regionId.isEmpty() && !SocialContribution::IsCurrent(m_incomeFormsSocialRules,&error)) {
+            ShowError(error,"social");return;
+        }
+        if(m_incomeFormsDeductions.confirmed && !DeductionItems::IsCurrent(m_incomeFormsDeductions,&error)) {
+            ShowError(error,"special");return;
+        }
+    }
     if(result.ok && result.contributionVersion>0) {
         QString error;
         if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ShowError(error,"social");return;}

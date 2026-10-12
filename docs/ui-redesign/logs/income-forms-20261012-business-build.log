@@ -14,19 +14,19 @@ At line:2 char:626
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (..\..\app\histo...used-parameter]:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
- 
- bool HistoricalClosureSource::ShowAllData(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString>& 
+
+ bool HistoricalClosureSource::ShowAllData(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString>&
 vecAllScript, QString &strError)
                                                             ^
 ..\..\app\historicalclosuresource.cpp:141:119: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
- bool HistoricalClosureSource::ShowAllData(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString>& 
+ bool HistoricalClosureSource::ShowAllData(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString>&
 vecAllScript, QString &strError)
-                                                                                                                       
+
 ^
 ..\..\app\historicalclosuresource.cpp:141:142: warning: unused parameter 'strError' [-Wunused-parameter]
- bool HistoricalClosureSource::ShowAllData(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString>& 
+ bool HistoricalClosureSource::ShowAllData(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString>&
 vecAllScript, QString &strError)
-                                                                                                                       
+
                        ^
 ..\..\app\historicalclosuresource.cpp:246:58: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::Deal0HBZJ(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &ve
@@ -39,7 +39,7 @@ cAllScript, QString &strError)
 ..\..\app\historicalclosuresource.cpp:246:140: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::Deal0HBZJ(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &ve
 cAllScript, QString &strError)
-                                                                                                                       
+
                      ^
 ..\..\app\historicalclosuresource.cpp:365:58: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNHBZJ(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &ve
@@ -52,7 +52,7 @@ cAllScript, QString &strError)
 ..\..\app\historicalclosuresource.cpp:365:140: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNHBZJ(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &ve
 cAllScript, QString &strError)
-                                                                                                                       
+
                      ^
 ..\..\app\historicalclosuresource.cpp:470:65: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYSZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
@@ -61,17 +61,17 @@ ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError
 ..\..\app\historicalclosuresource.cpp:470:124: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYSZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
      ^
 ..\..\app\historicalclosuresource.cpp:470:153: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYSZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                   ^
 ..\..\app\historicalclosuresource.cpp:470:191: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYSZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                         ^
 ..\..\app\historicalclosuresource.cpp:744:65: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYSZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
@@ -80,17 +80,17 @@ ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError
 ..\..\app\historicalclosuresource.cpp:744:124: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYSZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
      ^
 ..\..\app\historicalclosuresource.cpp:744:175: warning: unused parameter 'eqysx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYSZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                         ^
 ..\..\app\historicalclosuresource.cpp:744:191: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYSZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                         ^
 ..\..\app\historicalclosuresource.cpp:1039:55: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealCH(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vecAl
@@ -103,12 +103,12 @@ lScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
 ..\..\app\historicalclosuresource.cpp:1039:165: warning: unused parameter 'eqysx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealCH(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vecAl
 lScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                               ^
 ..\..\app\historicalclosuresource.cpp:1039:181: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealCH(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vecAl
 lScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                               ^
 ..\..\app\historicalclosuresource.cpp:1493:57: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealGDZC(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
@@ -121,7 +121,7 @@ AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
 ..\..\app\historicalclosuresource.cpp:1493:183: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealGDZC(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalclosuresource.cpp:1895:57: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealWXZC(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
@@ -134,7 +134,7 @@ AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
 ..\..\app\historicalclosuresource.cpp:1895:183: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealWXZC(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalclosuresource.cpp:2330:66: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveQTYSK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
@@ -143,12 +143,12 @@ ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strErro
 ..\..\app\historicalclosuresource.cpp:2330:125: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveQTYSK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
       ^
 ..\..\app\historicalclosuresource.cpp:2330:192: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveQTYSK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                          ^
 ..\..\app\historicalclosuresource.cpp:2504:66: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeQTYSK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
@@ -157,17 +157,17 @@ ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strErro
 ..\..\app\historicalclosuresource.cpp:2504:125: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeQTYSK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
       ^
 ..\..\app\historicalclosuresource.cpp:2504:154: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeQTYSK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                    ^
 ..\..\app\historicalclosuresource.cpp:2504:192: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeQTYSK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                          ^
 ..\..\app\historicalclosuresource.cpp:2680:57: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealDQJK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
@@ -180,7 +180,7 @@ AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
 ..\..\app\historicalclosuresource.cpp:2680:183: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealDQJK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalclosuresource.cpp:2865:57: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealCQJK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
@@ -193,7 +193,7 @@ AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
 ..\..\app\historicalclosuresource.cpp:2865:183: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealCQJK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalclosuresource.cpp: In member function 'bool HistoricalClosureSource::DealYFZK(std::vector<QString>&
 , std::vector<QString>&, std::vector<QString>&, ENUM_CWBB_QYLX, ENUM_CWBB_QYSX, QString&)':
@@ -209,12 +209,12 @@ ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError
 ..\..\app\historicalclosuresource.cpp:3093:124: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYFZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
      ^
 ..\..\app\historicalclosuresource.cpp:3093:191: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYFZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                         ^
 ..\..\app\historicalclosuresource.cpp:3372:65: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYFZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
@@ -223,12 +223,12 @@ ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError
 ..\..\app\historicalclosuresource.cpp:3372:124: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYFZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
      ^
 ..\..\app\historicalclosuresource.cpp:3372:191: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYFZK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                         ^
 ..\..\app\historicalclosuresource.cpp:3573:59: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealYFZGXC(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &v
@@ -241,17 +241,17 @@ ecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
 ..\..\app\historicalclosuresource.cpp:3573:147: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealYFZGXC(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &v
 ecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                             ^
 ..\..\app\historicalclosuresource.cpp:3573:169: warning: unused parameter 'eqysx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealYFZGXC(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &v
 ecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                   ^
 ..\..\app\historicalclosuresource.cpp:3573:185: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealYFZGXC(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &v
 ecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                   ^
 ..\..\app\historicalclosuresource.cpp:3828:65: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYJSF(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
@@ -260,7 +260,7 @@ ng> &vecAllScript,
 ..\..\app\historicalclosuresource.cpp:3828:124: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYJSF(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript,
-                                                                                                                       
+
      ^
 ..\..\app\historicalclosuresource.cpp:3829:103: warning: unused parameter 'strError' [-Wunused-parameter]
                                 ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq, QString &strError)
@@ -272,7 +272,7 @@ ng> &vecAllScript,
 ..\..\app\historicalclosuresource.cpp:4114:124: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYJSF(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript,
-                                                                                                                       
+
      ^
 ..\..\app\historicalclosuresource.cpp:4115:89: warning: unused parameter 'edq' [-Wunused-parameter]
                                 ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq, QString &strError)
@@ -287,17 +287,17 @@ ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strErro
 ..\..\app\historicalclosuresource.cpp:4376:125: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveQTYFK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
       ^
 ..\..\app\historicalclosuresource.cpp:4376:154: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveQTYFK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                    ^
 ..\..\app\historicalclosuresource.cpp:4376:192: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveQTYFK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                          ^
 ..\..\app\historicalclosuresource.cpp:4672:66: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeQTYFK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
@@ -306,17 +306,17 @@ ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strErro
 ..\..\app\historicalclosuresource.cpp:4672:125: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeQTYFK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
       ^
 ..\..\app\historicalclosuresource.cpp:4672:154: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeQTYFK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                    ^
 ..\..\app\historicalclosuresource.cpp:4672:192: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeQTYFK(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                          ^
 ..\..\app\historicalclosuresource.cpp:4905:57: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealSSZB(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
@@ -329,17 +329,17 @@ AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
 ..\..\app\historicalclosuresource.cpp:4905:145: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealSSZB(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                           ^
 ..\..\app\historicalclosuresource.cpp:4905:167: warning: unused parameter 'eqysx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealSSZB(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                 ^
 ..\..\app\historicalclosuresource.cpp:4905:183: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealSSZB(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalclosuresource.cpp:5150:57: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealZBGJ(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
@@ -352,12 +352,12 @@ AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
 ..\..\app\historicalclosuresource.cpp:5150:145: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealZBGJ(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                           ^
 ..\..\app\historicalclosuresource.cpp:5150:183: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealZBGJ(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QString> &vec
 AllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalclosuresource.cpp:5395:73: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
@@ -366,22 +366,22 @@ or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &
 ..\..\app\historicalclosuresource.cpp:5395:132: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
 or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
              ^
 ..\..\app\historicalclosuresource.cpp:5395:161: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
 or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                           ^
 ..\..\app\historicalclosuresource.cpp:5395:183: warning: unused parameter 'eqysx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
 or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalclosuresource.cpp:5395:199: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealPositiveYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
 or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                                 ^
 ..\..\app\historicalclosuresource.cpp:5705:73: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
@@ -390,22 +390,22 @@ or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &
 ..\..\app\historicalclosuresource.cpp:5705:132: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
 or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
              ^
 ..\..\app\historicalclosuresource.cpp:5705:161: warning: unused parameter 'eqylx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
 or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                           ^
 ..\..\app\historicalclosuresource.cpp:5705:183: warning: unused parameter 'eqysx' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
 or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalclosuresource.cpp:5705:199: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalClosureSource::DealNegativeYYGJAndWFPLR(vector<QString> &vecAllChart, vector<QString> &vecAllLine, vect
 or<QString> &vecAllScript, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, QString &strError)
-                                                                                                                       
+
                                                                                 ^
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\updateclient.o ..\..\app\updateclient.cpp
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\mainwindow.o ..\..\app\mainwindow.cpp
@@ -437,7 +437,7 @@ g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF
 ..\..\app\historicalequitysource.cpp:71:174: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalEquitySource::CurrentState(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, vector<QStrin
 g>& vecAllChart, vector<QString>& vecAllLine, QString& strError)
-                                                                                                                       
+
                                                        ^
 ..\..\app\historicalequitysource.cpp: In member function 'bool HistoricalEquitySource::CurrentFX(std::vector<Historical
 SmartTaxSupport::_COLLIDES_IMAGE_INFO>, std::vector<int>, std::vector<QString>&, std::vector<QString>&, QString&)':
@@ -506,7 +506,7 @@ llChart, vector<QString> &vecAllLine, QString &strError)
 ..\..\app\historicalequitysource.cpp:512:166: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalEquitySource::JFWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, vector<QString> &vecA
 llChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
                                                ^
 ..\..\app\historicalequitysource.cpp:623:86: warning: unused parameter 'vecGDIndex' [-Wunused-parameter]
  bool HistoricalEquitySource::DXWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, int nDXIndex, vector<
@@ -515,12 +515,12 @@ QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
 ..\..\app\historicalequitysource.cpp:623:129: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalEquitySource::DXWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, int nDXIndex, vector<
 QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
           ^
 ..\..\app\historicalequitysource.cpp:623:180: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalEquitySource::DXWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, int nDXIndex, vector<
 QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
                                                              ^
 ..\..\app\historicalequitysource.cpp: In member function 'bool HistoricalEquitySource::DCWT(std::vector<HistoricalSmart
 TaxSupport::_COLLIDES_IMAGE_INFO>, std::vector<int>, int, std::vector<QString>&, std::vector<QString>&, QString&)':
@@ -536,12 +536,12 @@ QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
 ..\..\app\historicalequitysource.cpp:732:129: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalEquitySource::DCWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, int nDCIndex, vector<
 QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
           ^
 ..\..\app\historicalequitysource.cpp:732:180: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalEquitySource::DCWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, int nDCIndex, vector<
 QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
                                                              ^
 ..\..\app\historicalequitysource.cpp:865:37: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
                     vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
@@ -562,12 +562,12 @@ or<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
 ..\..\app\historicalequitysource.cpp:1244:132: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalEquitySource::SSWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, double dSSMaxBL, vect
 or<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
              ^
 ..\..\app\historicalequitysource.cpp:1244:183: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalEquitySource::SSWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, double dSSMaxBL, vect
 or<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
                                                                 ^
 ..\..\app\historicalequitysource.cpp:1352:115: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalEquitySource::ZYWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, vector<QString> &vecA
@@ -576,7 +576,7 @@ llChart, vector<QString> &vecAllLine, QString &strError)
 ..\..\app\historicalequitysource.cpp:1352:166: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalEquitySource::ZYWT(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, vector<QString> &vecA
 llChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
                                                ^
 ..\..\app\historicalequitysource.cpp:1471:91: warning: unused parameter 'vecGDIndex' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax55(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
@@ -593,27 +593,27 @@ DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
 ..\..\app\historicalequitysource.cpp:1471:128: warning: unused parameter 'bDC' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax55(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
          ^
 ..\..\app\historicalequitysource.cpp:1471:138: warning: unused parameter 'bBY' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax55(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                    ^
 ..\..\app\historicalequitysource.cpp:1471:148: warning: unused parameter 'bBJ' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax55(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                              ^
 ..\..\app\historicalequitysource.cpp:1471:158: warning: unused parameter 'bSS' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax55(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                                        ^
 ..\..\app\historicalequitysource.cpp:1471:168: warning: unused parameter 'bZY' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax55(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                                                  ^
 ..\..\app\historicalequitysource.cpp:1472:93: warning: unused parameter 'strError' [-Wunused-parameter]
                          vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
@@ -633,27 +633,27 @@ DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
 ..\..\app\historicalequitysource.cpp:1688:128: warning: unused parameter 'bDC' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax67(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
          ^
 ..\..\app\historicalequitysource.cpp:1688:138: warning: unused parameter 'bBY' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax67(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                    ^
 ..\..\app\historicalequitysource.cpp:1688:148: warning: unused parameter 'bBJ' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax67(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                              ^
 ..\..\app\historicalequitysource.cpp:1688:158: warning: unused parameter 'bSS' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax67(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                                        ^
 ..\..\app\historicalequitysource.cpp:1688:168: warning: unused parameter 'bZY' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax67(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                                                  ^
 ..\..\app\historicalequitysource.cpp:1689:93: warning: unused parameter 'strError' [-Wunused-parameter]
                          vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
@@ -673,27 +673,27 @@ DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
 ..\..\app\historicalequitysource.cpp:1891:128: warning: unused parameter 'bDC' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax51(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
          ^
 ..\..\app\historicalequitysource.cpp:1891:138: warning: unused parameter 'bBY' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax51(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                    ^
 ..\..\app\historicalequitysource.cpp:1891:148: warning: unused parameter 'bBJ' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax51(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                              ^
 ..\..\app\historicalequitysource.cpp:1891:158: warning: unused parameter 'bSS' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax51(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                                        ^
 ..\..\app\historicalequitysource.cpp:1891:168: warning: unused parameter 'bZY' [-Wunused-parameter]
  bool HistoricalEquitySource::TJFSMax51(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, bool bJF, bool b
 DX, bool bDC, bool bBY, bool bBJ, bool bSS, bool bZY,
-                                                                                                                       
+
                                                  ^
 ..\..\app\historicalequitysource.cpp:1892:93: warning: unused parameter 'strError' [-Wunused-parameter]
                          vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError)
@@ -729,7 +729,7 @@ cAllChart, vector<QString> &vecAllLine, QString &strError)
 ..\..\app\historicalequitysource.cpp:2245:168: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalEquitySource::GDSFFX(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, vector<QString> &ve
 cAllChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
                                                  ^
 ..\..\app\historicalequitysource.cpp:2558:65: warning: unused parameter 'vecGDInfo' [-Wunused-parameter]
  bool HistoricalEquitySource::GPLPFX(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, vector<QString> &ve
@@ -746,7 +746,7 @@ cAllChart, vector<QString> &vecAllLine, QString &strError)
 ..\..\app\historicalequitysource.cpp:2558:168: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalEquitySource::GPLPFX(vector<COLLIDES_IMAGE_INFO> vecGDInfo, vector<int> vecGDIndex, vector<QString> &ve
 cAllChart, vector<QString> &vecAllLine, QString &strError)
-                                                                                                                       
+
                                                  ^
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\smarttaxtabulario.o ..\..\app\smarttaxtabulario.cpp
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\financialworkbook.o ..\..\app\financialworkbook.cpp
@@ -809,7 +809,7 @@ nt&, int&)':
                                                                                                                ^
 ..\..\app\historicalsmarttaxdialogs.cpp:715:144: warning: conversion lacks type at end of format [-Wformat=]
                                  "按<strong style=\"color:#e3dfdc;\">5%-35%</strong>的五级超额累进税率，缴纳经营所得个税</p>");
-                                                                                                                       
+
                          ^
 ..\..\app\historicalsmarttaxdialogs.cpp:715:144: warning: unknown conversion type character '<' in format [-Wformat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:726:45: warning: spurious trailing '%' in format [-Wformat=]
@@ -817,7 +817,7 @@ nt&, int&)':
                                              ^
 ..\..\app\historicalsmarttaxdialogs.cpp:753:144: warning: conversion lacks type at end of format [-Wformat=]
                                  "按<strong style=\"color:#e3dfdc;\">5%-35%</strong>的五级超额累进税率，缴纳经营所得个税</p>");
-                                                                                                                       
+
                          ^
 ..\..\app\historicalsmarttaxdialogs.cpp:753:144: warning: unknown conversion type character '<' in format [-Wformat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:764:45: warning: spurious trailing '%' in format [-Wformat=]
@@ -831,12 +831,12 @@ nt&, int&)':
                                                                                                          ^
 ..\..\app\historicalsmarttaxdialogs.cpp:864:135: warning: unknown conversion type character '~' in format [-Wformat=]
                                  "<strong style=\"color:#e3dfdc;\">5%~35%</strong>的超额累进税率计算缴纳个人所得税</p>");
-                                                                                                                       
+
                 ^
 ..\..\app\historicalsmarttaxdialogs.cpp:864:135: warning: unknown conversion type character '<' in format [-Wformat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:885:135: warning: unknown conversion type character '~' in format [-Wformat=]
                                  "<strong style=\"color:#e3dfdc;\">5%~35%</strong>的超额累进税率计算缴纳个人所得税</p>");
-                                                                                                                       
+
                 ^
 ..\..\app\historicalsmarttaxdialogs.cpp:885:135: warning: unknown conversion type character '<' in format [-Wformat=]
 ..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::InvoiceUplift(const QMap<QString,
@@ -857,37 +857,37 @@ mat=]
 rmat=]
                                      "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">(可减半征收，“=%.2f×12
 %÷2”，暂不考虑教育费附加和地方教育附加减免政策)</span></p>", dfjs, dzzs);
-                                                                                                                       
+
                                                                                                                       ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1372:212: warning: unknown conversion type character 0xffffffe2 in format [-Wfo
 rmat=]
                                  "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">(“=%.2f×12%”，暂不考虑教育费
 附加和地方教育附加减免政策)</span></p>", dfjs, dzzs);
-                                                                                                                       
+
                                                                                              ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1380:237: warning: unknown conversion type character 0xffffffc3 in format [-Wfo
 rmat=]
                                      "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">(可减半征收，“=%.2f×10
 %÷2”，暂不考虑教育费附加和地方教育附加减免政策)</span></p>", dfjs, dzzs);
-                                                                                                                       
+
                                                                                                                       ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1387:212: warning: unknown conversion type character 0xffffffe2 in format [-Wfo
 rmat=]
                                  "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">(“=%.2f×10%”，暂不考虑教育费
 附加和地方教育附加减免政策)</span></p>", dfjs, dzzs);
-                                                                                                                       
+
                                                                                              ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1395:236: warning: unknown conversion type character 0xffffffc3 in format [-Wfo
 rmat=]
                                      "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">(可减半征收，“=%.2f×6%
 ÷2”，暂不考虑教育费附加和地方教育附加减免政策)</span></p>", dfjs, dzzs);
-                                                                                                                       
+
                                                                                                                      ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1402:211: warning: unknown conversion type character 0xffffffe2 in format [-Wfo
 rmat=]
                                  "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">(“=%.2f×6%”，暂不考虑教育费附
 加和地方教育附加减免政策)</span></p>", dfjs, dzzs);
-                                                                                                                       
+
                                                                                             ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1420:93: warning: unknown conversion type character ')' in format [-Wformat=]
                          dkphsje, nzzssl, nzzssl, dsfl*100.0, dkphsje, nzzssl, nzzssl, nzzssl);
@@ -918,11 +918,11 @@ mat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:1466:176: warning: unknown conversion type character '<' in format [-Wformat=]
          strTemp.sprintf("<p>即客户要求开票后，应加点【<strong style=\"color:#e8e810;\">%.2f\%</strong>】，才能确保企业最终利润一致</p>", dzhsf*10
 0.0);
-                                                                                                                       
+
                                                          ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1483:122: warning: unknown conversion type character '<' in format [-Wformat=]
          strTemp.sprintf("<p>供应商加收的税点：<strong style=\"color:#01c5e0;\">%.2f%</strong></p>", dgyssd*100.0);
-                                                                                                                       
+
    ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1487:66: warning: unknown conversion type character 0xffffffe2 in format [-Wfor
 mat=]
@@ -936,9 +936,9 @@ mat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:1497:179: warning: unknown conversion type character '<' in format [-Wformat=]
          strTemp.sprintf("<p>即客户要求开票后，应加点【<strong style=\"color:#e8e810;\">%.2f\%</strong>】，才能确保企业最终利润一致</p>", djcbzhsf
 *100.0);
-                                                                                                                       
+
                                                             ^
-..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::PersonalLoan(const QMap<QString, 
+..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::PersonalLoan(const QMap<QString,
 double>&, QStringList&, QString&)':
 ..\..\app\historicalsmarttaxdialogs.cpp:1622:57: warning: unknown conversion type character 0xffffffc3 in format [-Wfor
 mat=]
@@ -983,12 +983,12 @@ mat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:1828:199: warning: unknown conversion type character ',' in format [-Wformat=]
                              "<span style=\"font-size:14px;font-family:'微软雅黑';color:#00ff00;\">利息收入扣除增值税和附加税，计入应纳税所得额缴所
 得税</span></p>", dzzs);
-                                                                                                                       
+
                                                                                 ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1834:199: warning: unknown conversion type character ')' in format [-Wformat=]
                              "<span style=\"font-size:14px;font-family:'微软雅黑';color:#00ff00;\">利息收入扣除增值税和附加税，计入应纳税所得额缴所
 得税</span></p>", dzzs);
-                                                                                                                       
+
                                                                                 ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1869:57: warning: unknown conversion type character '<' in format [-Wformat=]
                                  strLPR.toDouble(), drjje);
@@ -1006,14 +1006,14 @@ rmat=]
                                                                                                       ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1935:125: warning: unknown conversion type character ')' in format [-Wformat=]
                              "<strong style=\"color:#ef63fc;\">LPR(%.2f\%)</strong>计算利息收入</p>", strLPR.toDouble());
-                                                                                                                       
+
       ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1944:46: warning: unknown conversion type character '<' in format [-Wformat=]
                              strLPR.toDouble());
                                               ^
 ..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::VehicleRental(const QMap<QString,
  double>&, QStringList&, QString&)':
-..\..\app\historicalsmarttaxdialogs.cpp:2054:64: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalsmarttaxdialogs.cpp:2054:64: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
          if (dzj-dzzs<4000.0f || qFuzzyCompare(dzj-dzzs, 4000.0f))
                                                                 ^
@@ -1033,7 +1033,7 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
 ..\..\app\historicalsmarttaxdialogs.cpp:2069:204: warning: unknown conversion type character ')' in format [-Wformat=]
                              "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">“=月租金%.2f×%d个月÷(1+1%)×1%
 ，此时个人应代开发票”</span></p>", dzzs, dyzj, nzq);
-                                                                                                                       
+
                                                                                      ^
 ..\..\app\historicalsmarttaxdialogs.cpp:2069:204: warning: unknown conversion type character 0xffffffef in format [-Wfo
 rmat=]
@@ -1041,7 +1041,7 @@ rmat=]
 rmat=]
                          "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">“=增值税%.2f×%d\%÷2”</span></p>
 ", dfjs, dzzs, nfjssl);
-                                                                                                                       
+
                                          ^
 ..\..\app\historicalsmarttaxdialogs.cpp:2087:61: warning: unknown conversion type character 0xffffffe2 in format [-Wfor
 mat=]
@@ -1059,7 +1059,7 @@ mat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:2293:122: warning: unknown conversion type character '<' in format [-Wformat=]
                                  dgs-dOldgs, dgs-dOldgs, dyzj*12.0, (dgs-dOldgs)/(dyzj*12.0)*100.0, dyzj*12.0-(dgs-dOld
 gs));
-                                                                                                                       
+
    ^
 ..\..\app\historicalsmarttaxdialogs.cpp:1962:8: warning: variable 'm_drealyzj' set but not used [-Wunused-but-set-varia
 ble]
@@ -1099,9 +1099,9 @@ e>&, QStringList&, QString&)':
                                                         ^
 ..\..\app\historicalsmarttaxdialogs.cpp:4037:173: warning: unknown conversion type character '<' in format [-Wformat=]
                      "基础养老金=(本人退休年度的上年度当地在岗职工月平均工资+本人指数化月平均缴费工资)÷2×缴费年限×1%</span></p>");
-                                                                                                                       
+
                                                       ^
-..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::PropertySale(const QMap<QString, 
+..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::PropertySale(const QMap<QString,
 double>&, QStringList&, QString&)':
 ..\..\app\historicalsmarttaxdialogs.cpp:4504:43: warning: unknown conversion type character 0xffffffc3 in format [-Wfor
 mat=]
@@ -1119,7 +1119,7 @@ mat=]
 rmat=]
                                      "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\"> = 卖出价格 - (购房发票原
 价按年份每年加计5%+契税+增值税+附加税+印花税)</span></p>");
-                                                                                                                       
+
                                                                                                       ^
 ..\..\app\historicalsmarttaxdialogs.cpp:4558:73: warning: unknown conversion type character '<' in format [-Wformat=]
                                      dtdzzs, dzze, nzzlsl, dkcxmje, nkcsl);
@@ -1130,7 +1130,7 @@ mat=]
 rmat=]
                                      "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">=卖出价格-扣除项目金额</sp
 an></p>");
-                                                                                                                       
+
                                     ^
 ..\..\app\historicalsmarttaxdialogs.cpp:4577:49: warning: unknown conversion type character 0xffffffe2 in format [-Wfor
 mat=]
@@ -1145,35 +1145,35 @@ mat=]
 rmat=]
                                  "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\"> = 卖出价格 - (购房发票原价按年份
 每年加计5%+契税+增值税+附加税+印花税)</span></p>");
-                                                                                                                       
+
                                                                                                   ^
 ..\..\app\historicalsmarttaxdialogs.cpp:4660:127: warning: unknown conversion type character '<' in format [-Wformat=]
                              "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">征收)</span></p>", dgs);
-                                                                                                                       
+
         ^
 ..\..\app\historicalsmarttaxdialogs.cpp:4663:199: warning: unknown conversion type character 0xffffffe2 in format [-Wfo
 rmat=]
                              "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">“=(卖出价格-原价-增值税-附加税-印花税-土
 地增值税)×20%”</span></p>", dgs);
-                                                                                                                       
+
                                                                                 ^
 ..\..\app\historicalsmarttaxdialogs.cpp:4671:122: warning: unknown conversion type character '<' in format [-Wformat=]
                      dzzs+dfjs+dyhs+dtdzzs+dgs, (dzzs+dfjs+dyhs+dtdzzs+dgs)/dmcjg*100.0, dmcjg-(dzzs+dfjs+dyhs+dtdzzs+d
 gs));
-                                                                                                                       
+
    ^
 ..\..\app\historicalsmarttaxdialogs.cpp:4687:211: warning: unknown conversion type character 0xffffffef in format [-Wfo
 rmat=]
                      "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">：年房产税=购进价格×(1-扣除率)×1.2%，扣除率在10%~
 30%之间，不同地区存在差异</span></p>");
-                                                                                                                       
+
                                                                                             ^
 ..\..\app\historicalsmarttaxdialogs.cpp:4687:211: warning: unknown conversion type character '~' in format [-Wformat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:4687:211: warning: unknown conversion type character 0xffffffe4 in format [-Wfo
 rmat=]
 ..\..\app\historicalsmarttaxdialogs.cpp:4691:137: warning: unknown conversion type character '<' in format [-Wformat=]
                      "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">：年房产税=年租金×12%</span></p>");
-                                                                                                                       
+
                   ^
 ..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::SalaryRaise(const QMap<QString, d
 ouble>&, QStringList&, QString&)':
@@ -1275,11 +1275,11 @@ Wsign-compare]
 ..\..\app\historicalsmarttaxdialogs.cpp:6258:112: warning: unknown conversion type character '<' in format [-Wformat=]
                          dTotal+dgz-(dTotalZZS+dTotalCSWHJSS+dTotalJYFFJ+dTotalDFJYFFJ+dhsqjgs)-(dsb+dgjj)*12.0f);
                                                                                                                 ^
-..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::CF(const QMap<QString, double>&, 
+..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::CF(const QMap<QString, double>&,
 QStringList&)':
 ..\..\app\historicalsmarttaxdialogs.cpp:6449:126: warning: unknown conversion type character '<' in format [-Wformat=]
                      "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\"> 元</span></p>", djz/1.05*0.05);
-                                                                                                                       
+
        ^
 ..\..\app\historicalsmarttaxdialogs.cpp: In function 'void HistoricalSmartTaxDialogs::SBCZ(const QMap<QString, double>&
 , QStringList&, QString)':
@@ -1359,7 +1359,7 @@ g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF
 ..\..\app\historicalsmarttaxworkers.cpp: In member function 'void HistoricalSmartTaxWorkers::ComparisonWorker::run()':
 ..\..\app\historicalsmarttaxworkers.cpp:337:153: warning: too many arguments for format [-Wformat-extra-args]
      strTemp.sprintf("<p>小规模公司的增值税、附加税的缴纳情况，与个体户<strong style=\"color:#e8e810;\">相同</strong></p>", dfjs);
-                                                                                                                       
+
                                   ^
 ..\..\app\historicalsmarttaxworkers.cpp:395:44: warning: unknown conversion type character '<' in format [-Wformat=]
                              dsds_zh, dfh_zh);
@@ -1455,11 +1455,11 @@ on::Calculate()':
 ..\..\app\historicalsmarttaxworkers.cpp:1814:146: warning: unknown conversion type character '<' in format [-Wformat=]
                          "<strong style=\"color:#e3dfdc;\">%.2f</strong> 元</p>", dzzs+dfjs+dgs, (dzzs+dfjs+dgs)/dsr*100
 , dsr-dzzs-dfjs-dgs-dcbfy);
-                                                                                                                       
+
                            ^
 ..\..\app\historicalsmarttaxworkers.cpp:1833:157: warning: too many arguments for format [-Wformat-extra-args]
          strTemp.sprintf("<p>小规模公司的增值税、附加税的缴纳情况，与个体户<strong style=\"color:#e8e810;\">相同</strong></p>", dfjs);
-                                                                                                                       
+
                                       ^
 ..\..\app\historicalsmarttaxworkers.cpp:1879:42: warning: unknown conversion type character '<' in format [-Wformat=]
                                  dsds, dfh);
@@ -1519,7 +1519,7 @@ n_calc_clicked()':
 ..\..\app\historicalsmarttaxpayroll.cpp:694:171: warning: unknown conversion type character '<' in format [-Wformat=]
      strTemp.sprintf("<p>个税：<strong style=\"color:#e8e810;\">%.2f</strong> 元，税负率：<strong style=\"color:#f4550c;\">%.2f\
 %</strong></p>", dgs, dgs/dzsr*100);
-                                                                                                                       
+
                                                     ^
 ..\..\app\historicalsmarttaxpayroll.cpp: In member function 'void HistoricalSmartTaxPayroll::PeopleWorker::CalcDR(doubl
 e, double, double, double, int, double, double, double, double, double, double, double, double, double, double, double,
@@ -1586,17 +1586,17 @@ rror, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:384:138: warning: unused parameter 'ehy' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh(CWBB &cwbb, vector<QString> &vecAllLine, vector<int>& vecDeletePage, QString &strE
 rror, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                    ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:384:161: warning: unused parameter 'etheme' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh(CWBB &cwbb, vector<QString> &vecAllLine, vector<int>& vecDeletePage, QString &strE
 rror, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                           ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:568:124: warning: unused parameter 'ehy' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm_png(CWBB &cwbb, vector<ZCFZB_Item>& veczc_change, QString &strError, ENUM_CWT
 J_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
      ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp: In static member function 'static bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm(CWBB&,
  std::vector<_ZCFZB_Item>&, std::vector<QString>&, std::vector<int>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -1622,7 +1622,7 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:679:154: warning: unused parameter 'strError' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<ZCFZB_Item>& veczc_change, vector<QString> &vecAllLine, ve
 ctor<int>& vecDeletePage, QString &strError,
-                                                                                                                       
+
                                    ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:680:78: warning: unused parameter 'etheme' [-Wunused-parameter]
                                           ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
@@ -1662,12 +1662,12 @@ rror, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:968:138: warning: unused parameter 'ehy' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenZCFZB_zfzbh(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strE
 rror, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                    ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:968:161: warning: unused parameter 'etheme' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenZCFZB_zfzbh(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strE
 rror, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                           ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:1161:76: warning: unused parameter 'ehy' [-Wunused-parameter]
                                             QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
@@ -1685,7 +1685,7 @@ M_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:1338:124: warning: unused parameter 'ehy' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenZCFZB_zfzbh_gjxm_png(CWBB &cwbb, vector<ZCFZB_Item> &vecfz_change, QString &strError, ENUM_CWT
 J_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
      ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp: In static member function 'static bool CWTJ_DC_CW_ppt::GenZCFZB_zfzbh_gjxm(CWBB&,
  std::vector<_ZCFZB_Item>&, std::vector<QString>&, std::vector<int>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -1715,7 +1715,7 @@ NUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:1422:154: warning: unused parameter 'etheme' [-Wunused-parameter]
                                           vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError, E
 NUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                    ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp: In static member function 'static bool CWTJ_DC_CW_ppt::GenZCFZB_syzqybh_png(CWBB&
 , QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -1801,7 +1801,7 @@ _HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:2760:146: warning: unused parameter 'etheme' [-Wunused-parameter]
                                   vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError, ENUM_CWTJ
 _HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                            ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp: In static member function 'static bool CWTJ_DC_CW_ppt::GenLRB_cbfx(CWBB&, double&
 , std::vector<QString>&, std::vector<int>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -1817,12 +1817,12 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:2989:130: warning: unused parameter 'strError' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenLRB_cbfx(CWBB &cwbb, double &dTotalCB, vector<QString> &vecAllLine, vector<int> &vecDeletePage
 , QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
            ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:2989:176: warning: unused parameter 'etheme' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenLRB_cbfx(CWBB &cwbb, double &dTotalCB, vector<QString> &vecAllLine, vector<int> &vecDeletePage
 , QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                                          ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:3166:86: warning: unused parameter 'vecDeletePage' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenLRB_zb(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError,
@@ -1835,7 +1835,7 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:3166:156: warning: unused parameter 'etheme' [-Wunused-parameter]
  bool CWTJ_DC_CW_ppt::GenLRB_zb(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError,
  ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                      ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp: In static member function 'static bool CWTJ_DC_CW_ppt::GenCWZB_fx_png(CWBB&, std:
 :vector<QStringList>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -1852,12 +1852,12 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:4090:122: warning: unused parameter 'ehy' [-Wunused-parameter]
                                  vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError, ENUM_CWTJ_
 HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
    ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:4090:145: warning: unused parameter 'etheme' [-Wunused-parameter]
                                  vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError, ENUM_CWTJ_
 HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                           ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp: In static member function 'static bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB&,
  std::vector<QString>&, std::vector<int>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -1866,23 +1866,23 @@ HY ehy, ENUM_Report_Theme etheme)
              ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp: At global scope:
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:4184:48: warning: unused parameter 'cwbb' [-Wunused-parameter]
- bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString 
+ bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString
 &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
                                                 ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:4184:120: warning: unused parameter 'strError' [-Wunused-parameter]
- bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString 
+ bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString
 &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
  ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:4184:143: warning: unused parameter 'ehy' [-Wunused-parameter]
- bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString 
+ bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString
 &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                         ^
 ..\..\app\legacy-ppt\cwtjdccwppt.cpp:4184:166: warning: unused parameter 'etheme' [-Wunused-parameter]
- bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString 
+ bool CWTJ_DC_CW_ppt::GenSummaryAndEnding(CWBB &cwbb, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString
 &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                                ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:228:98: warning: unused parameter 'strError' [-Wunused-parameter]
  bool CWTJ_DC_SW_ppt::GenTitle(CWBB &cwbb, bool bHideGSGjz, vector<QString> &vecAllLine, QString &strError)
@@ -1927,12 +1927,12 @@ M_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:602:131: warning: unused parameter 'eqysx' [-Wunused-parameter]
                                QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENU
 M_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
             ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:602:151: warning: unused parameter 'edq' [-Wunused-parameter]
                                QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENU
 M_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                                 ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp: In static member function 'static bool CWTJ_DC_SW_ppt::GenWL(CWBB&, int&, QString
 &, std::vector<QString>&, std::vector<double>&, std::vector<QString>&, std::vector<int>&, QString&, ENUM_CWTJ_HY, ENUM_
@@ -1956,7 +1956,7 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:944:129: warning: unused parameter 'edq' [-Wunused-parameter]
                             ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENU
 M_CWBB_DQ edq)
-                                                                                                                       
+
           ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp: In static member function 'static bool CWTJ_DC_SW_ppt::GenSRCBFYPng(CWBB&, std::v
 ector<ENUM_CWBB_SRCB_SWFX>&, std::vector<QStringList>&, std::vector<QStringList>&, QString&, ENUM_CWTJ_HY, ENUM_Report_
@@ -1984,12 +1984,12 @@ Theme, ENUM_CWBB_QYLX, ENUM_CWBB_QYSX, ENUM_CWBB_DQ)':
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:1195:135: warning: unused parameter 'eqysx' [-Wunused-parameter]
                                    QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx,
  ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                 ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:1195:155: warning: unused parameter 'edq' [-Wunused-parameter]
                                    QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx,
  ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                                     ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp: In static member function 'static bool CWTJ_DC_SW_ppt::GenSRCBFY(CWBB&, std::vect
 or<ENUM_CWBB_SRCB_SWFX>&, std::vector<QStringList>&, std::vector<QStringList>&, std::vector<QString>&, std::vector<int>
@@ -2014,7 +2014,7 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:1659:133: warning: unused parameter 'edq' [-Wunused-parameter]
                                 ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx,
  ENUM_CWBB_DQ edq)
-                                                                                                                       
+
               ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp: In static member function 'static bool CWTJ_DC_SW_ppt::GenSYZPng(CWBB&, std::vect
 or<QStringList>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme, ENUM_CWBB_QYLX, ENUM_CWBB_QYSX, ENUM_CWBB_DQ)':
@@ -2036,12 +2036,12 @@ UM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:1867:132: warning: unused parameter 'eqysx' [-Wunused-parameter]
                                 QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, EN
 UM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
              ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:1867:152: warning: unused parameter 'edq' [-Wunused-parameter]
                                 QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, EN
 UM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                                  ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp: In static member function 'static bool CWTJ_DC_SW_ppt::GenSYZ(CWBB&, std::vector<
 QStringList>&, std::vector<QString>&, std::vector<int>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme, ENUM_CWBB_QYLX, ENU
@@ -2058,7 +2058,7 @@ UM_CWBB_DQ edq)
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:2140:130: warning: unused parameter 'edq' [-Wunused-parameter]
                              ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, EN
 UM_CWBB_DQ edq)
-                                                                                                                       
+
            ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:2479:63: warning: unused parameter 'ehy' [-Wunused-parameter]
                                QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENU
@@ -2071,12 +2071,12 @@ M_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:2479:131: warning: unused parameter 'eqysx' [-Wunused-parameter]
                                QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENU
 M_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
             ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:2479:151: warning: unused parameter 'edq' [-Wunused-parameter]
                                QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENU
 M_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                                 ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp: In static member function 'static bool CWTJ_DC_SW_ppt::GenZC(CWBB&, std::vector<Q
 StringList>&, std::vector<QString>&, std::vector<int>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme, ENUM_CWBB_QYLX, ENUM
@@ -2089,7 +2089,7 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:2795:129: warning: unused parameter 'edq' [-Wunused-parameter]
                             ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENU
 M_CWBB_DQ edq)
-                                                                                                                       
+
           ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3051:49: warning: unused parameter 'etheme' [-Wunused-parameter]
                                ENUM_Report_Theme etheme, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
@@ -2117,12 +2117,12 @@ NUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3090:133: warning: unused parameter 'eqysx' [-Wunused-parameter]
                                  QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, E
 NUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
               ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3090:153: warning: unused parameter 'edq' [-Wunused-parameter]
                                  QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, E
 NUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                                   ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3268:96: warning: unused parameter 'strError' [-Wunused-parameter]
                               vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError,
@@ -2134,7 +2134,7 @@ NUM_CWBB_DQ edq)
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3269:131: warning: unused parameter 'edq' [-Wunused-parameter]
                               ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, E
 NUM_CWBB_DQ edq)
-                                                                                                                       
+
             ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3498:65: warning: unused parameter 'ehy' [-Wunused-parameter]
                                  QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, E
@@ -2147,12 +2147,12 @@ NUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3498:133: warning: unused parameter 'eqysx' [-Wunused-parameter]
                                  QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, E
 NUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
               ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3498:153: warning: unused parameter 'edq' [-Wunused-parameter]
                                  QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, E
 NUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                                   ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp: In static member function 'static bool CWTJ_DC_SW_ppt::GenLRCS(CWBB&, std::vector
 <QStringList>&, double&, double&, double&, double&, double&, double&, double&, std::vector<QString>&, std::vector<int>&
@@ -2173,7 +2173,7 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3748:131: warning: unused parameter 'edq' [-Wunused-parameter]
                               ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, E
 NUM_CWBB_DQ edq)
-                                                                                                                       
+
             ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:3952:69: warning: unused parameter 'etheme' [-Wunused-parameter]
                                  ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx
@@ -2203,34 +2203,34 @@ lx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4035:138: warning: unused parameter 'eqysx' [-Wunused-parameter]
                                       QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqy
 lx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                    ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4035:158: warning: unused parameter 'edq' [-Wunused-parameter]
                                       QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqy
 lx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                                        ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4138:47: warning: unused parameter 'cwbb' [-Wunused-parameter]
  bool CWTJ_DC_SW_ppt::GenEnding_RadarPng(CWBB &cwbb, SWFX_RESULT &swfxresult,
                                                ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4139:73: warning: unused parameter 'ehy' [-Wunused-parameter]
-                                         QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX 
+                                         QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX
 eqylx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
                                                                          ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4139:119: warning: unused parameter 'eqylx' [-Wunused-parameter]
-                                         QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX 
+                                         QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX
 eqylx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
 ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4139:141: warning: unused parameter 'eqysx' [-Wunused-parameter]
-                                         QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX 
+                                         QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX
 eqylx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                       ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4139:161: warning: unused parameter 'edq' [-Wunused-parameter]
-                                         QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX 
+                                         QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX
 eqylx, ENUM_CWBB_QYSX eqysx, ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                                           ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp: In static member function 'static bool CWTJ_DC_SW_ppt::GenEnding1(CWBB&, SWFX_RES
 ULT&, std::vector<QString>&, std::vector<int>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme, ENUM_CWBB_QYLX, ENUM_CWBB_QY
@@ -2280,7 +2280,7 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4200:134: warning: unused parameter 'edq' [-Wunused-parameter]
                                  ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx
 , ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4260:39: warning: unused parameter 'cwbb' [-Wunused-parameter]
  bool CWTJ_DC_SW_ppt::GenEnding2(CWBB &cwbb, SWFX_RESULT &swfxresult,
@@ -2303,12 +2303,12 @@ gn-compare]
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4262:134: warning: unused parameter 'edq' [-Wunused-parameter]
                                  ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx
 , ENUM_CWBB_DQ edq)
-                                                                                                                       
+
                ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4301:159: warning: unused parameter 'etheme' [-Wunused-parameter]
  void CWTJ_DC_SW_ppt::GetEnding_ZB(int &nIndex, QString strSlideName, QString strSlide, double dfs, double dqz, vector<
 QString> &vecAllLine, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                         ^
 ..\..\app\legacy-ppt\cwtjdcswppt.cpp:4323:97: warning: unused parameter 'strError' [-Wunused-parameter]
  bool CWTJ_DC_SW_ppt::GenLRB(CWBB &cwbb, QString strSlide, vector<QString> &vecAllLine, QString &strError, ENUM_Report_
@@ -2468,7 +2468,7 @@ M_CWBB_DQ)':
 ..\..\app\historicaltaxsource.cpp:243:119: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalTaxSource::GetSFLZB_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &
 strError,
-                                                                                                                       
+
 ^
 ..\..\app\historicaltaxsource.cpp: In static member function 'static bool HistoricalTaxSource::GetWL_FX(CWBB&, std::vec
 tor<QString>&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme, ENUM_CWBB_QYLX,
@@ -2501,12 +2501,12 @@ compare]
 ..\..\app\historicaltaxsource.cpp:1220:147: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalTaxSource::GetWL_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng>& vecAllScript, QString &strError,
-                                                                                                                       
+
                             ^
 ..\..\app\historicaltaxsource.cpp:1221:128: warning: unused parameter 'edq' [-Wunused-parameter]
                            ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENUM
 _CWBB_DQ edq)
-                                                                                                                       
+
          ^
 ..\..\app\historicaltaxsource.cpp: In static member function 'static bool HistoricalTaxSource::GetSRCBFY_FX(CWBB&, std:
 :vector<QString>&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme, ENUM_CWBB_Q
@@ -2527,16 +2527,16 @@ YLX, ENUM_CWBB_QYSX, ENUM_CWBB_DQ)':
 ..\..\app\historicaltaxsource.cpp:1860:151: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalTaxSource::GetSRCBFY_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<Q
 String>& vecAllScript, QString &strError,
-                                                                                                                       
+
                                 ^
 ..\..\app\historicaltaxsource.cpp:1861:112: warning: unused parameter 'eqysx' [-Wunused-parameter]
-                               ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, 
+                               ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx,
 ENUM_CWBB_DQ edq)
                                                                                                                 ^
 ..\..\app\historicaltaxsource.cpp:1861:132: warning: unused parameter 'edq' [-Wunused-parameter]
-                               ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, 
+                               ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx,
 ENUM_CWBB_DQ edq)
-                                                                                                                       
+
              ^
 ..\..\app\historicaltaxsource.cpp: In static member function 'static bool HistoricalTaxSource::GetSYZ_FX(CWBB&, std::ve
 ctor<QString>&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme, ENUM_CWBB_QYLX
@@ -2555,52 +2555,52 @@ ing>& vecAllScript, QString &strError,
 ..\..\app\historicaltaxsource.cpp:2768:148: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalTaxSource::GetSYZ_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing>& vecAllScript, QString &strError,
-                                                                                                                       
+
                              ^
 ..\..\app\historicaltaxsource.cpp:2769:129: warning: unused parameter 'edq' [-Wunused-parameter]
                             ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENU
 M_CWBB_DQ edq)
-                                                                                                                       
+
           ^
 ..\..\app\historicaltaxsource.cpp:3218:124: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalTaxSource::GetZC_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, QString &strError,
-                                                                                                                       
+
      ^
 ..\..\app\historicaltaxsource.cpp:3218:147: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalTaxSource::GetZC_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStri
 ng> &vecAllScript, QString &strError,
-                                                                                                                       
+
                             ^
 ..\..\app\historicaltaxsource.cpp:3219:128: warning: unused parameter 'edq' [-Wunused-parameter]
                            ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENUM
 _CWBB_DQ edq)
-                                                                                                                       
+
          ^
 ..\..\app\historicaltaxsource.cpp:3823:126: warning: unused parameter 'vecAllScript' [-Wunused-parameter]
  bool HistoricalTaxSource::GetYJSF_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QSt
 ring> &vecAllScript, QString &strError,
-                                                                                                                       
+
        ^
 ..\..\app\historicaltaxsource.cpp:3823:149: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalTaxSource::GetYJSF_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QSt
 ring> &vecAllScript, QString &strError,
-                                                                                                                       
+
                               ^
 ..\..\app\historicaltaxsource.cpp:3824:130: warning: unused parameter 'edq' [-Wunused-parameter]
                              ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, EN
 UM_CWBB_DQ edq)
-                                                                                                                       
+
            ^
 ..\..\app\historicaltaxsource.cpp:4355:149: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalTaxSource::GetLRCS_FX(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QSt
 ring> &vecAllScript, QString &strError,
-                                                                                                                       
+
                               ^
 ..\..\app\historicaltaxsource.cpp:4356:130: warning: unused parameter 'edq' [-Wunused-parameter]
                              ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, EN
 UM_CWBB_DQ edq)
-                                                                                                                       
+
            ^
 ..\..\app\historicaltaxsource.cpp: In static member function 'static void HistoricalTaxSource::GetEnding(CWBB&, std::ve
 ctor<QString>&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme, ENUM_CWBB_QYLX
@@ -2636,7 +2636,7 @@ ing> &vecAllScript, QString &strError,
 ..\..\app\historicaltaxsource.cpp:4913:148: warning: unused parameter 'strError' [-Wunused-parameter]
  void HistoricalTaxSource::GetEnding(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, vector<QStr
 ing> &vecAllScript, QString &strError,
-                                                                                                                       
+
                              ^
 ..\..\app\historicaltaxsource.cpp:4914:41: warning: unused parameter 'ehy' [-Wunused-parameter]
                             ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENU
@@ -2653,7 +2653,7 @@ M_CWBB_DQ edq)
 ..\..\app\historicaltaxsource.cpp:4914:129: warning: unused parameter 'edq' [-Wunused-parameter]
                             ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx, ENU
 M_CWBB_DQ edq)
-                                                                                                                       
+
           ^
 ..\..\app\historicalfinancialsource.cpp: In static member function 'static bool HistoricalFinancialSource::GenerateRepo
 rt(CWBB&, CWZT_RESULT&, bool, QString&, QString&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -2706,12 +2706,12 @@ ing &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\historicalfinancialsource.cpp:237:124: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetSummary(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QStr
 ing &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
      ^
 ..\..\app\historicalfinancialsource.cpp:237:147: warning: unused parameter 'ehy' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetSummary(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QStr
 ing &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                             ^
 ..\..\app\historicalfinancialsource.cpp: In static member function 'static bool HistoricalFinancialSource::GetEnding(CW
 BB&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -2730,17 +2730,17 @@ ng &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\historicalfinancialsource.cpp:563:123: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetEnding(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QStri
 ng &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
     ^
 ..\..\app\historicalfinancialsource.cpp:563:146: warning: unused parameter 'ehy' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetEnding(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QStri
 ng &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                            ^
 ..\..\app\historicalfinancialsource.cpp:598:124: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetCWZB_fx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QStr
 ing &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
      ^
 ..\..\app\historicalfinancialsource.cpp:1366:74: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_zbfx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QSt
@@ -2749,17 +2749,17 @@ ring &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\historicalfinancialsource.cpp:1366:125: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_zbfx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QSt
 ring &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
       ^
 ..\..\app\historicalfinancialsource.cpp:1445:123: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_zb(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QStri
 ng &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
     ^
 ..\..\app\historicalfinancialsource.cpp:1445:146: warning: unused parameter 'ehy' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_zb(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QStri
 ng &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                            ^
 ..\..\app\historicalfinancialsource.cpp:1966:74: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_cbfx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QSt
@@ -2768,12 +2768,12 @@ ringList& lstCB, double dTotalCB, QString &strError,
 ..\..\app\historicalfinancialsource.cpp:1966:129: warning: unused parameter 'lstCB' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_cbfx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QSt
 ringList& lstCB, double dTotalCB, QString &strError,
-                                                                                                                       
+
           ^
 ..\..\app\historicalfinancialsource.cpp:1966:162: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_cbfx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QSt
 ringList& lstCB, double dTotalCB, QString &strError,
-                                                                                                                       
+
                                            ^
 ..\..\app\historicalfinancialsource.cpp:2018:74: warning: unused parameter 'vecAllChart' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_srfx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QSt
@@ -2782,17 +2782,17 @@ ringList& lstSR, double dTotalSR, QString &strError,
 ..\..\app\historicalfinancialsource.cpp:2018:129: warning: unused parameter 'lstSR' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_srfx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QSt
 ringList& lstSR, double dTotalSR, QString &strError,
-                                                                                                                       
+
           ^
 ..\..\app\historicalfinancialsource.cpp:2018:162: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_srfx(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QSt
 ringList& lstSR, double dTotalSR, QString &strError,
-                                                                                                                       
+
                                            ^
 ..\..\app\historicalfinancialsource.cpp:2116:130: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetZCFZB_syzqybh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine
 , QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
            ^
 ..\..\app\historicalfinancialsource.cpp: In static member function 'static bool HistoricalFinancialSource::GetZCFZB_syz
 qybh_gjxm(CWBB&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
@@ -2808,11 +2808,11 @@ lLine, QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 ..\..\app\historicalfinancialsource.cpp:2311:135: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetZCFZB_syzqybh_gjxm(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAl
 lLine, QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                 ^
 ..\..\app\historicalfinancialsource.cpp: In static member function 'static bool HistoricalFinancialSource::GetZCFZB_zfz
 bh_gjxm(CWBB&, std::vector<QString>&, std::vector<QString>&, bool, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
-..\..\app\historicalfinancialsource.cpp:2691:49: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:2691:49: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
                  if (qFuzzyCompare(item.dqm, 0.0f)) // 期末降为0了
                                                  ^
@@ -2834,11 +2834,11 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
 ..\..\app\historicalfinancialsource.cpp:2795:131: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetZCFZB_zfzbh_zb(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLin
 e, QString &strError, bool& bHaveFZZB, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
             ^
 ..\..\app\historicalfinancialsource.cpp: In static member function 'static bool HistoricalFinancialSource::GetZCFZB_zzc
 bh_gjxm(CWBB&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
-..\..\app\historicalfinancialsource.cpp:3149:49: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:3149:49: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
                  if (qFuzzyCompare(item.dqm, 0.0f)) // 期末降为0了
                                                  ^
@@ -2858,7 +2858,7 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
                                                                      ^
 ..\..\app\historicalfinancialsource.cpp: In static member function 'static bool HistoricalFinancialSource::GetZCFZB_zfz
 bh(CWBB&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
-..\..\app\historicalfinancialsource.cpp:3299:41: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:3299:41: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
          if (qFuzzyCompare(dfzhj_qc, 0.0f)) // 期初和期末都为0
                                          ^
@@ -2876,7 +2876,7 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
 , float)
  Q_REQUIRED_RESULT Q_DECL_CONSTEXPR static inline Q_DECL_UNUSED bool qFuzzyCompare(float p1, float p2)
                                                                      ^
-..\..\app\historicalfinancialsource.cpp:3308:41: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:3308:41: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
          if (qFuzzyCompare(dfzhj_qm, 0.0f)) // 期末的负债为0
                                          ^
@@ -2894,7 +2894,7 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
 , float)
  Q_REQUIRED_RESULT Q_DECL_CONSTEXPR static inline Q_DECL_UNUSED bool qFuzzyCompare(float p1, float p2)
                                                                      ^
-..\..\app\historicalfinancialsource.cpp:3312:46: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:3312:46: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
          else if (qFuzzyCompare(dfzhj_qc, 0.0f)/* || qFuzzyCompare(dldfzhj_qc, 0.0f) || qFuzzyCompare(dfldfzhj_qc, 0.0f
 )*/) // 无法进行比较了，期初为0
@@ -2913,7 +2913,7 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
 , float)
  Q_REQUIRED_RESULT Q_DECL_CONSTEXPR static inline Q_DECL_UNUSED bool qFuzzyCompare(float p1, float p2)
                                                                      ^
-..\..\app\historicalfinancialsource.cpp:3425:42: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:3425:42: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
          if (!qFuzzyCompare(dfzhj_qc, 0.0f))
                                           ^
@@ -2933,28 +2933,28 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
                                                                      ^
 ..\..\app\historicalfinancialsource.cpp: At global scope:
 ..\..\app\historicalfinancialsource.cpp:3272:128: warning: unused parameter 'strError' [-Wunused-parameter]
- bool HistoricalFinancialSource::GetZCFZB_zfzbh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, 
+ bool HistoricalFinancialSource::GetZCFZB_zfzbh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine,
 QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
          ^
 ..\..\app\historicalfinancialsource.cpp:3272:151: warning: unused parameter 'ehy' [-Wunused-parameter]
- bool HistoricalFinancialSource::GetZCFZB_zfzbh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, 
+ bool HistoricalFinancialSource::GetZCFZB_zfzbh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine,
 QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                 ^
 ..\..\app\historicalfinancialsource.cpp:3602:126: warning: unused parameter 'strError' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_whole(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QS
 tring &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
        ^
 ..\..\app\historicalfinancialsource.cpp:3602:149: warning: unused parameter 'ehy' [-Wunused-parameter]
  bool HistoricalFinancialSource::GetLRB_whole(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QS
 tring &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                               ^
 ..\..\app\historicalfinancialsource.cpp: In static member function 'static bool HistoricalFinancialSource::GetZCFZB_zzc
 bh(CWBB&, std::vector<QString>&, std::vector<QString>&, QString&, ENUM_CWTJ_HY, ENUM_Report_Theme)':
-..\..\app\historicalfinancialsource.cpp:4058:41: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:4058:41: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
          if (qFuzzyCompare(dzchj_qm, 0.0f))
                                          ^
@@ -2972,7 +2972,7 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
 , float)
  Q_REQUIRED_RESULT Q_DECL_CONSTEXPR static inline Q_DECL_UNUSED bool qFuzzyCompare(float p1, float p2)
                                                                      ^
-..\..\app\historicalfinancialsource.cpp:4062:46: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:4062:46: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
          else if (qFuzzyCompare(dzchj_qc, 0.0f)) // 无法进行比较了
                                               ^
@@ -2990,7 +2990,7 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
 , float)
  Q_REQUIRED_RESULT Q_DECL_CONSTEXPR static inline Q_DECL_UNUSED bool qFuzzyCompare(float p1, float p2)
                                                                      ^
-..\..\app\historicalfinancialsource.cpp:4174:42: warning: ISO C++ says that these are ambiguous, even though the worst 
+..\..\app\historicalfinancialsource.cpp:4174:42: warning: ISO C++ says that these are ambiguous, even though the worst
 conversion for the first is better than the worst conversion for the second:
          if (!qFuzzyCompare(dzchj_qc, 0.0f))
                                           ^
@@ -3010,14 +3010,14 @@ C:\Users\10255\Qt\5.9\mingw53_32\include/QtCore/qglobal.h:778:69: note: candidat
                                                                      ^
 ..\..\app\historicalfinancialsource.cpp: At global scope:
 ..\..\app\historicalfinancialsource.cpp:4028:128: warning: unused parameter 'strError' [-Wunused-parameter]
- bool HistoricalFinancialSource::GetZCFZB_zzcbh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, 
+ bool HistoricalFinancialSource::GetZCFZB_zzcbh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine,
 QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
          ^
 ..\..\app\historicalfinancialsource.cpp:4028:151: warning: unused parameter 'ehy' [-Wunused-parameter]
- bool HistoricalFinancialSource::GetZCFZB_zzcbh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, 
+ bool HistoricalFinancialSource::GetZCFZB_zzcbh(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine,
 QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
-                                                                                                                       
+
                                 ^
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\nativepresentationwriter.o ..\..\app\nativepresentationwriter.cpp
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\cwtjms.o ..\..\cwtjms.cpp
@@ -4233,7 +4233,7 @@ B&, QString&)':
 ..\..\parsecwtj.cpp:1179:89: warning: unused parameter 'strError' [-Wunused-parameter]
  bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB &zcfzb, QString &strError)
                                                                                          ^
-..\..\parsecwtj.cpp: In static member function 'static bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*, LRB&, 
+..\..\parsecwtj.cpp: In static member function 'static bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*, LRB&,
 QString&)':
 ..\..\parsecwtj.cpp:1696:9: warning: variable 'nhc_row' set but not used [-Wunused-but-set-variable]
      int nhc_row = -1;
@@ -4277,17 +4277,17 @@ WBB_QYSX, ENUM_CWBB_DQ)':
             ^
 ..\..\swtjzb.cpp: At global scope:
 ..\..\swtjzb.cpp:2682:77: warning: unused parameter 'ehy' [-Wunused-parameter]
- QString SWTJ_ZB::GetLRCS_ZHFX(CWBB &cwbb, ENUM_SW_FXDJ &efxdj, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX 
+ QString SWTJ_ZB::GetLRCS_ZHFX(CWBB &cwbb, ENUM_SW_FXDJ &efxdj, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX
 eqysx)
                                                                              ^
 ..\..\swtjzb.cpp:2682:97: warning: unused parameter 'eqylx' [-Wunused-parameter]
- QString SWTJ_ZB::GetLRCS_ZHFX(CWBB &cwbb, ENUM_SW_FXDJ &efxdj, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX 
+ QString SWTJ_ZB::GetLRCS_ZHFX(CWBB &cwbb, ENUM_SW_FXDJ &efxdj, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX
 eqysx)
                                                                                                  ^
 ..\..\swtjzb.cpp:2682:119: warning: unused parameter 'eqysx' [-Wunused-parameter]
- QString SWTJ_ZB::GetLRCS_ZHFX(CWBB &cwbb, ENUM_SW_FXDJ &efxdj, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX 
+ QString SWTJ_ZB::GetLRCS_ZHFX(CWBB &cwbb, ENUM_SW_FXDJ &efxdj, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX
 eqysx)
-                                                                                                                       
+
 ^
 ..\..\swtjzb.cpp: In member function 'void SWTJ_ZB::GetJCKTQSY_FX(CWBB&, QStringList&, QStringList&, ENUM_CWTJ_HY, ENUM
 _CWBB_QYLX, ENUM_CWBB_QYSX)':
@@ -4312,7 +4312,7 @@ _CWBB_QYLX, ENUM_CWBB_QYSX)':
 ..\..\swtjzb.cpp:5434:136: warning: unused parameter 'eqysx' [-Wunused-parameter]
  void SWTJ_ZB::GetJCKTQSY_FX(CWBB &cwbb, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
 , ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                  ^
 ..\..\swtjzb.cpp: In member function 'void SWTJ_ZB::GetZCCZSY_FX(CWBB&, QStringList&, QStringList&, ENUM_CWTJ_HY, ENUM_
 CWBB_QYLX, ENUM_CWBB_QYSX)':
@@ -4353,7 +4353,7 @@ CWBB_QYLX, ENUM_CWBB_QYSX)':
 ..\..\swtjzb.cpp:6345:135: warning: unused parameter 'eqysx' [-Wunused-parameter]
  void SWTJ_ZB::GetZCJZSS_FX(CWBB &cwbb, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx,
  ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                 ^
 ..\..\swtjzb.cpp: In member function 'void SWTJ_ZB::GetXYJZSS_FX(CWBB&, QStringList&, QStringList&, ENUM_CWTJ_HY, ENUM_
 CWBB_QYLX, ENUM_CWBB_QYSX)':
@@ -4378,7 +4378,7 @@ CWBB_QYLX, ENUM_CWBB_QYSX)':
 ..\..\swtjzb.cpp:6678:135: warning: unused parameter 'eqysx' [-Wunused-parameter]
  void SWTJ_ZB::GetXYJZSS_FX(CWBB &cwbb, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx,
  ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                 ^
 ..\..\swtjzb.cpp: In member function 'void SWTJ_ZB::GetGYJZBDSY_FX(CWBB&, QStringList&, QStringList&, ENUM_CWTJ_HY, ENU
 M_CWBB_QYLX, ENUM_CWBB_QYSX)':
@@ -4397,7 +4397,7 @@ x, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:7000:137: warning: unused parameter 'eqysx' [-Wunused-parameter]
  void SWTJ_ZB::GetGYJZBDSY_FX(CWBB &cwbb, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqyl
 x, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                   ^
 ..\..\swtjzb.cpp: In member function 'void SWTJ_ZB::GetTZSY_FX(CWBB&, QStringList&, QStringList&, ENUM_CWTJ_HY, ENUM_CW
 BB_QYLX, ENUM_CWBB_QYSX)':
@@ -4455,7 +4455,7 @@ NUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:8020:133: warning: unused parameter 'eqysx' [-Wunused-parameter]
  void SWTJ_ZB::GetTZSY_FX(CWBB &cwbb, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, E
 NUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
               ^
 ..\..\swtjzb.cpp:8236:91: warning: unused parameter 'ehy' [-Wunused-parameter]
  void SWTJ_ZB::GetQTSY_FX(CWBB &cwbb, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, E
@@ -4468,12 +4468,12 @@ NUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:8236:133: warning: unused parameter 'eqysx' [-Wunused-parameter]
  void SWTJ_ZB::GetQTSY_FX(CWBB &cwbb, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, E
 NUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
               ^
 ..\..\swtjzb.cpp:8757:119: warning: unused parameter 'eqysx' [-Wunused-parameter]
- QString SWTJ_ZB::GetYJSF_ZHFX(CWBB &cwbb, ENUM_SW_FXDJ &efxdj, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX 
+ QString SWTJ_ZB::GetYJSF_ZHFX(CWBB &cwbb, ENUM_SW_FXDJ &efxdj, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX
 eqysx)
-                                                                                                                       
+
 ^
 ..\..\swtjzb.cpp: In member function 'bool SWTJ_ZB::GetYJSF_FXMS(CWBB&, QStringList&, QStringList&, std::vector<QString
 List>&, ENUM_CWTJ_HY, ENUM_CWBB_QYLX, ENUM_CWBB_QYSX)':
@@ -4501,12 +4501,12 @@ B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:14957:126: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetKGCSJRZC_FXMS(CWBB &cwbb, double dkgcsjrzc_qc, double dkgcsjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWB
 B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
        ^
 ..\..\swtjzb.cpp:14957:148: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetKGCSJRZC_FXMS(CWBB &cwbb, double dkgcsjrzc_qc, double dkgcsjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWB
 B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                              ^
 ..\..\swtjzb.cpp:15192:109: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTFLDJRZC_FXMS(CWBB &cwbb, double dqtfldjrzc_qc, double dqtfldjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_
@@ -4515,12 +4515,12 @@ CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:15192:129: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTFLDJRZC_FXMS(CWBB &cwbb, double dqtfldjrzc_qc, double dqtfldjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_
 CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
           ^
 ..\..\swtjzb.cpp:15192:151: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTFLDJRZC_FXMS(CWBB &cwbb, double dqtfldjrzc_qc, double dqtfldjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_
 CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                                 ^
 ..\..\swtjzb.cpp:15418:94: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYSLX_FXMS(CWBB &cwbb, double dyslx_qc, double dyslx_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
@@ -4533,7 +4533,7 @@ CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:15418:136: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYSLX_FXMS(CWBB &cwbb, double dyslx_qc, double dyslx_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
 , ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                  ^
 ..\..\swtjzb.cpp:15555:94: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYSGL_FXMS(CWBB &cwbb, double dysgl_qc, double dysgl_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
@@ -4546,7 +4546,7 @@ CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:15555:136: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYSGL_FXMS(CWBB &cwbb, double dysgl_qc, double dysgl_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
 , ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                  ^
 ..\..\swtjzb.cpp:15683:100: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYSJRZC_FXMS(CWBB &cwbb, double dysjrzc_qc, double dysjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
@@ -4555,12 +4555,12 @@ CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:15683:120: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYSJRZC_FXMS(CWBB &cwbb, double dysjrzc_qc, double dysjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
  eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
  ^
 ..\..\swtjzb.cpp:15683:142: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYSJRZC_FXMS(CWBB &cwbb, double dysjrzc_qc, double dysjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
  eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                        ^
 ..\..\swtjzb.cpp: In member function 'QStringList SWTJ_ZB::GetQTQYGJTZ_FXMS(CWBB&, double, double, ENUM_CWTJ_HY, ENUM_C
 WBB_QYLX, ENUM_CWBB_QYSX)':
@@ -4578,12 +4578,12 @@ B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:15835:126: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTQYGJTZ_FXMS(CWBB &cwbb, double dqtqygjtz_qc, double dqtqygjtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWB
 B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
        ^
 ..\..\swtjzb.cpp:15835:148: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTQYGJTZ_FXMS(CWBB &cwbb, double dqtqygjtz_qc, double dqtqygjtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWB
 B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                              ^
 ..\..\swtjzb.cpp:16289:100: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTZQTZ_FXMS(CWBB &cwbb, double dqtzqtz_qc, double dqtzqtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
@@ -4592,12 +4592,12 @@ B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:16289:120: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTZQTZ_FXMS(CWBB &cwbb, double dqtzqtz_qc, double dqtzqtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
  eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
  ^
 ..\..\swtjzb.cpp:16289:142: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTZQTZ_FXMS(CWBB &cwbb, double dqtzqtz_qc, double dqtzqtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
  eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                        ^
 ..\..\swtjzb.cpp:16490:94: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetZQTZ_FXMS(CWBB &cwbb, double dzqtz_qc, double dzqtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
@@ -4610,7 +4610,7 @@ B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:16490:136: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetZQTZ_FXMS(CWBB &cwbb, double dzqtz_qc, double dzqtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
 , ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                  ^
 ..\..\swtjzb.cpp:16615:94: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetJRZC_FXMS(CWBB &cwbb, double djrzc_qc, double djrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
@@ -4623,7 +4623,7 @@ B_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:16615:136: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetJRZC_FXMS(CWBB &cwbb, double djrzc_qc, double djrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
 , ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                  ^
 ..\..\swtjzb.cpp:16964:103: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetJYXJRZC_FXMS(CWBB &cwbb, double djyxjrzc_qc, double djyxjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_Q
@@ -4632,12 +4632,12 @@ YLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:16964:123: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetJYXJRZC_FXMS(CWBB &cwbb, double djyxjrzc_qc, double djyxjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_Q
 YLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
     ^
 ..\..\swtjzb.cpp:16964:145: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetJYXJRZC_FXMS(CWBB &cwbb, double djyxjrzc_qc, double djyxjrzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_Q
 YLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                           ^
 ..\..\swtjzb.cpp:17299:100: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetCQGQTZ_FXMS(CWBB &cwbb, double dcqgqtz_qc, double dcqgqtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
@@ -4646,12 +4646,12 @@ YLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:17299:120: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetCQGQTZ_FXMS(CWBB &cwbb, double dcqgqtz_qc, double dcqgqtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
  eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
  ^
 ..\..\swtjzb.cpp:17299:142: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetCQGQTZ_FXMS(CWBB &cwbb, double dcqgqtz_qc, double dcqgqtz_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX
  eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                        ^
 ..\..\swtjzb.cpp: In member function 'QStringList SWTJ_ZB::GetDYSDSZC_FXMS(CWBB&, double, double, ENUM_CWTJ_HY, ENUM_CW
 BB_QYLX, ENUM_CWBB_QYSX)':
@@ -4669,12 +4669,12 @@ YLX eqylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:17658:123: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetDYSDSZC_FXMS(CWBB &cwbb, double ddysdszc_qc, double ddysdszc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_Q
 YLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
     ^
 ..\..\swtjzb.cpp:17658:145: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetDYSDSZC_FXMS(CWBB &cwbb, double ddysdszc_qc, double ddysdszc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_Q
 YLX eqylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                           ^
 ..\..\swtjzb.cpp: In member function 'QStringList SWTJ_ZB::GetWXZC_FXMS(CWBB&, double, double, ENUM_CWTJ_HY, ENUM_CWBB_
 QYLX, ENUM_CWBB_QYSX)':
@@ -4692,7 +4692,7 @@ QYLX, ENUM_CWBB_QYSX)':
 ..\..\swtjzb.cpp:18035:136: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetWXZC_FXMS(CWBB &cwbb, double dwxzc_qc, double dwxzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx
 , ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                  ^
 ..\..\swtjzb.cpp:18338:50: warning: unused parameter 'ehy' [-Wunused-parameter]
                                      ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM_CWBB_QYSX eqysx)
@@ -4707,14 +4707,14 @@ qylx, ENUM_CWBB_QYSX eqysx)
 ..\..\swtjzb.cpp:18809:140: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetOnlyGDZC_FXMS(CWBB &cwbb, double dgdzc_qc, double dgdzc_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX e
 qylx, ENUM_CWBB_QYSX eqysx)
-                                                                                                                       
+
                      ^
 ..\..\swtjzb.cpp:19061:130: warning: unused parameter 'eqysx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetCH_FXMS(CWBB &cwbb, double dch_qc, double dch_qm, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx, ENUM
 _CWBB_QYSX eqysx)
-                                                                                                                       
+
            ^
-..\..\swtjzb.cpp: In member function 'QString SWTJ_ZB::GetSYZ_ZHFX(CWBB&, ENUM_SW_FXDJ&, ENUM_CWTJ_HY, ENUM_CWBB_QYLX, 
+..\..\swtjzb.cpp: In member function 'QString SWTJ_ZB::GetSYZ_ZHFX(CWBB&, ENUM_SW_FXDJ&, ENUM_CWTJ_HY, ENUM_CWBB_QYLX,
 ENUM_CWBB_QYSX)':
 ..\..\swtjzb.cpp:19731:48: warning: comparison between signed and unsigned integer expressions [-Wsign-compare]
                  if (vecChangeType.size()>1 && i==vecChangeType.size()-1)
@@ -4756,22 +4756,22 @@ qysx)
 ..\..\swtjzb.cpp:21125:135: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetSSZB_FXMS(CWBB& cwbb, double dsszb_qc, double dsszb_qm, QString &strTitle, QString &strSubTitl
 e, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                 ^
 ..\..\swtjzb.cpp:21125:155: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetSSZB_FXMS(CWBB& cwbb, double dsszb_qc, double dsszb_qm, QString &strTitle, QString &strSubTitl
 e, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                                     ^
 ..\..\swtjzb.cpp:21392:135: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetZBGJ_FXMS(CWBB &cwbb, double dzbgj_qc, double dzbgj_qm, QString &strTitle, QString &strSubTitl
 e, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                 ^
 ..\..\swtjzb.cpp:21392:155: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetZBGJ_FXMS(CWBB &cwbb, double dzbgj_qc, double dzbgj_qm, QString &strTitle, QString &strSubTitl
 e, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                                     ^
 ..\..\swtjzb.cpp: In member function 'QStringList SWTJ_ZB::GetWFPLR_FXMS(CWBB&, double, double, QString&, QString&, ENU
 M_CWTJ_HY, ENUM_CWBB_QYLX)':
@@ -4785,12 +4785,12 @@ M_CWTJ_HY, ENUM_CWBB_QYLX)':
 ..\..\swtjzb.cpp:21662:138: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetWFPLR_FXMS(CWBB &cwbb, double dwfplr_qc, double dwfplr_qm, QString &strTitle, QString &strSubT
 itle, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                    ^
 ..\..\swtjzb.cpp:21662:158: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetWFPLR_FXMS(CWBB &cwbb, double dwfplr_qc, double dwfplr_qm, QString &strTitle, QString &strSubT
 itle, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                                        ^
 ..\..\swtjzb.cpp: In member function 'QStringList SWTJ_ZB::GetYYGJ_FXMS(CWBB&, double, double, QString&, QString&, ENUM
 _CWTJ_HY, ENUM_CWBB_QYLX)':
@@ -4804,12 +4804,12 @@ _CWTJ_HY, ENUM_CWBB_QYLX)':
 ..\..\swtjzb.cpp:22409:135: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYYGJ_FXMS(CWBB &cwbb, double dyygj_qc, double dyygj_qm, QString &strTitle, QString &strSubTitl
 e, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                 ^
 ..\..\swtjzb.cpp:22409:155: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetYYGJ_FXMS(CWBB &cwbb, double dyygj_qc, double dyygj_qm, QString &strTitle, QString &strSubTitl
 e, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                                     ^
 ..\..\swtjzb.cpp: In member function 'QStringList SWTJ_ZB::GetQTZHSY_FXMS(CWBB&, double, double, QString&, QString&, EN
 UM_CWTJ_HY, ENUM_CWBB_QYLX)':
@@ -4823,22 +4823,22 @@ UM_CWTJ_HY, ENUM_CWBB_QYLX)':
 ..\..\swtjzb.cpp:22797:141: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTZHSY_FXMS(CWBB &cwbb, double dqtzhsy_qc, double dqtzhsy_qm, QString &strTitle, QString &strS
 ubTitle, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                       ^
 ..\..\swtjzb.cpp:22797:161: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetQTZHSY_FXMS(CWBB &cwbb, double dqtzhsy_qc, double dqtzhsy_qm, QString &strTitle, QString &strS
 ubTitle, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                                           ^
 ..\..\swtjzb.cpp:23518:135: warning: unused parameter 'ehy' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetZXCB_FXMS(CWBB &cwbb, double dzxcb_qc, double dzxcb_qm, QString &strTitle, QString &strSubTitl
 e, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                 ^
 ..\..\swtjzb.cpp:23518:155: warning: unused parameter 'eqylx' [-Wunused-parameter]
  QStringList SWTJ_ZB::GetZXCB_FXMS(CWBB &cwbb, double dzxcb_qc, double dzxcb_qm, QString &strTitle, QString &strSubTitl
 e, ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx)
-                                                                                                                       
+
                                     ^
 ..\..\swtjzb.cpp: In member function 'QString SWTJ_ZB::GetSRCB_ZJ(CWBB&, ENUM_SW_FXDJ&, ENUM_CWTJ_HY, ENUM_CWBB_QYLX)':
 ..\..\swtjzb.cpp:23793:12: warning: variable 'dsdsfy' set but not used [-Wunused-but-set-variable]
@@ -4923,7 +4923,7 @@ _CWBB_QYLX eqylx)
 ..\..\swtjzb.cpp:29830:130: warning: unused parameter 'eqylx' [-Wunused-parameter]
  void SWTJ_ZB::GetYuFZK_FX(CWBB &cwbb, double dyufzk_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM
 _CWBB_QYLX eqylx)
-                                                                                                                       
+
            ^
 ..\..\swtjzb.cpp:30012:110: warning: unused parameter 'ehy' [-Wunused-parameter]
  void SWTJ_ZB::GetQTYSK_FX(CWBB &cwbb, double dqtysk_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM
@@ -4932,7 +4932,7 @@ _CWBB_QYLX eqylx)
 ..\..\swtjzb.cpp:30012:130: warning: unused parameter 'eqylx' [-Wunused-parameter]
  void SWTJ_ZB::GetQTYSK_FX(CWBB &cwbb, double dqtysk_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM
 _CWBB_QYLX eqylx)
-                                                                                                                       
+
            ^
 ..\..\swtjzb.cpp: In member function 'void SWTJ_ZB::GetYFZK_FX(CWBB&, double, QStringList&, QStringList&, ENUM_CWTJ_HY,
  ENUM_CWBB_QYLX)':
@@ -4947,7 +4947,7 @@ WBB_QYLX eqylx)
 ..\..\swtjzb.cpp:30197:128: warning: unused parameter 'eqylx' [-Wunused-parameter]
  void SWTJ_ZB::GetYFZK_FX(CWBB &cwbb, double dyfzk_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_C
 WBB_QYLX eqylx)
-                                                                                                                       
+
          ^
 ..\..\swtjzb.cpp:30376:32: warning: unused parameter 'cwbb' [-Wunused-parameter]
  void SWTJ_ZB::GetYFPJ_FX(CWBB &cwbb, double dyfpj_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_C
@@ -4964,7 +4964,7 @@ WBB_QYLX eqylx)
 ..\..\swtjzb.cpp:30376:128: warning: unused parameter 'eqylx' [-Wunused-parameter]
  void SWTJ_ZB::GetYFPJ_FX(CWBB &cwbb, double dyfpj_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_C
 WBB_QYLX eqylx)
-                                                                                                                       
+
          ^
 ..\..\swtjzb.cpp:30470:109: warning: unused parameter 'ehy' [-Wunused-parameter]
  void SWTJ_ZB::GetYuSZK_FX(CWBB &cwbb, double dyszk_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_
@@ -4973,7 +4973,7 @@ CWBB_QYLX eqylx)
 ..\..\swtjzb.cpp:30470:129: warning: unused parameter 'eqylx' [-Wunused-parameter]
  void SWTJ_ZB::GetYuSZK_FX(CWBB &cwbb, double dyszk_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_
 CWBB_QYLX eqylx)
-                                                                                                                       
+
           ^
 ..\..\swtjzb.cpp: In member function 'void SWTJ_ZB::GetQTYFK_FX(CWBB&, double, QStringList&, QStringList&, ENUM_CWTJ_HY
 , ENUM_CWBB_QYLX)':
@@ -4999,7 +4999,7 @@ WBB_QYLX eqylx)
 ..\..\swtjzb.cpp:30848:128: warning: unused parameter 'eqylx' [-Wunused-parameter]
  void SWTJ_ZB::GetHTFZ_FX(CWBB &cwbb, double dhtfz_qm, QStringList &lstFX, QStringList &lstYD, ENUM_CWTJ_HY ehy, ENUM_C
 WBB_QYLX eqylx)
-                                                                                                                       
+
          ^
 ..\..\swtjzb.cpp:30972:63: warning: unused parameter 'eqylx' [-Wunused-parameter]
                               ENUM_CWTJ_HY ehy, ENUM_CWBB_QYLX eqylx/*=eqylx_xgm*/, ENUM_CWBB_QYSX eqysx/*=eqysx_xwqy*/
@@ -5111,7 +5111,7 @@ g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_scenariohelpdialog.o release\moc_scenariohelpdialog.cpp
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_sourceinfodialog.o release\moc_sourceinfodialog.cpp
 g++ -c -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -I..\..\app -I. -I. -I..\..\app -I..\..\..\hellish-bobcat -I..\..\app\legacy-ppt -I..\..\..\hellish-bobcat -I..\..\..\hellish-bobcat -I..\..\app\dialogs -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtPrintSupport -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui\5.9.0\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0 -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore\5.9.0\QtCore -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtXml -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -I. -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\moc_closurebalanceimportdialog.o release\moc_closurebalanceimportdialog.cpp
-g++ -Wl,-s -Wl,-subsystem,windows -mthreads -o release\caishui-ui-shell.exe object_script.caishui-ui-shell.Release  -lmingw32 -LC:\Users\10255\Qt\5.9\mingw53_32\lib C:\Users\10255\Qt\5.9\mingw53_32\lib\libqtmain.a -LC:\utils\my_sql\my_sql\lib -LC:\utils\postgresql\pgsql\lib -lshell32 C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5PrintSupport.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Widgets.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Gui.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Xml.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Core.a release\caishui-ui-shell_resource_res.o 
+g++ -Wl,-s -Wl,-subsystem,windows -mthreads -o release\caishui-ui-shell.exe object_script.caishui-ui-shell.Release  -lmingw32 -LC:\Users\10255\Qt\5.9\mingw53_32\lib C:\Users\10255\Qt\5.9\mingw53_32\lib\libqtmain.a -LC:\utils\my_sql\my_sql\lib -LC:\utils\postgresql\pgsql\lib -lshell32 C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5PrintSupport.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Widgets.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Gui.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Xml.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Core.a release\caishui-ui-shell_resource_res.o
 
 
 

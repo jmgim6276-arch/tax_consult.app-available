@@ -841,6 +841,11 @@ void SmartTaxTest::incomeFormsDialogWorkflow()
     calculate->click();QVERIFY(workspace->ResultHtml().isEmpty());
     QVERIFY(workspace->findChild<QLabel*>("smartTaxStatus")->text().contains(QStringLiteral("已更新")));
     qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",socialData);
+    calculate->click();
+    qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(updatedSocial.fileName()));
+    QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",socialData);
     const QByteArray deductionData=qgetenv("SYY_DEDUCTION_RULES_DATA");
     source.setFileName(QString::fromLocal8Bit(deductionData));QVERIFY(source.open(QIODevice::ReadOnly));
     root=QJsonDocument::fromJson(source.readAll()).object();source.close();
@@ -848,6 +853,11 @@ void SmartTaxTest::incomeFormsDialogWorkflow()
     QVERIFY(updatedDeductions.open(QIODevice::WriteOnly));updatedDeductions.write(QJsonDocument(root).toJson());updatedDeductions.close();
     qputenv("SYY_DEDUCTION_RULES_DATA",QFile::encodeName(updatedDeductions.fileName()));
     calculate->click();QVERIFY(workspace->ResultHtml().isEmpty());
+    qputenv("SYY_DEDUCTION_RULES_DATA",deductionData);
+    calculate->click();
+    qputenv("SYY_DEDUCTION_RULES_DATA",QFile::encodeName(updatedDeductions.fileName()));
+    QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(workspace->ResultHtml().isEmpty());
     qputenv("SYY_DEDUCTION_RULES_DATA",deductionData);
     const QString confirmedSpecial=special->text();
     QVERIFY(workspace->OpenScenario("annual-planning"));

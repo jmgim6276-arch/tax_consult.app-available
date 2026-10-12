@@ -1,24 +1,55 @@
 {
-  "module": "income-forms",
-  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/57",
-  "fixedBaseCommit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
-  "fixedBaseTag": "checkpoint/20261011-knowledge-closeout",
-  "sourceCheckpoint": "checkpoint/20261012-income-forms-source",
-  "runtimeStatus": "pending-module-package",
-  "unifiedRuntimeSourceCommit": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
-  "unifiedManifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
-  "businessExeSha256": "6678652b9cbd69a357025f0f4b54b95fcb4150abf645733fc5ad64474c719f80",
-  "testExeSha256": "fd983eb7481d6b32cc9ae92664a744ed11d053320d64dad05b4e64b0542dc29a",
-  "historicalDialogsSourceSha256": "f2e6dec85c2a55206da27b2ee777ce18ce497918f362dfa9f3443596f7035a16",
-  "redRegression": {"passed": 2, "failed": 1, "symptom": "salary result missing tax-after income 243503.80"},
-  "fullQtRegression": {"passed": 58, "failed": 0, "skipped": 1, "skip": "on-demand batch layout capture"},
-  "staticChecks": {"passed": 9, "failed": 0},
-  "businessCompilationExitCode": 0,
-  "qtScale125": {"passed": 4, "failed": 0},
-  "qtScale150": {"passed": 4, "failed": 0},
-  "visual": {"roundsUsed": 1, "roundsLimit": 2, "captures": 6, "source": "same UI source native Qt test executable", "packageExeDirectCapture": false},
-  "deductionContract": "monthlySpecialCents only; no additional annual/other deduction calculation",
-  "limitations": ["three existing material links lack confirmed originals", "user acceptance pending", "real Windows display scaling unverified", "clean Windows unverified", "production account unverified", "full report parity unverified"],
-  "merged": false,
-  "customerReleased": false
+    "module":  "income-forms",
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/57",
+    "fixedBaseCommit":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "fixedBaseTag":  "checkpoint/20261011-knowledge-closeout",
+    "sourceCheckpoint":  "checkpoint/20261012-income-forms-state-guard",
+    "runtimeStatus":  "pending-module-package",
+    "unifiedRuntimeSourceCommit":  "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+    "unifiedManifestSha256":  "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+    "businessExeSha256":  "00ba40ecfdc6f9e1133f860a404df316a89ba39b782f0cdaa32c6a881a5af8c1",
+    "testExeSha256":  "0599c3045bab95fbcae093f81eedecc70f77f6471a53b1052b6641878863d505",
+    "historicalDialogsSourceSha256":  "f2e6dec85c2a55206da27b2ee777ce18ce497918f362dfa9f3443596f7035a16",
+    "redRegression":  {
+                          "passed":  2,
+                          "failed":  1,
+                          "symptom":  "salary result missing tax-after income 243503.80"
+                      },
+    "fullQtRegression":  {
+                             "passed":  58,
+                             "failed":  0,
+                             "skipped":  1,
+                             "skip":  "on-demand batch layout capture"
+                         },
+    "staticChecks":  {
+                         "passed":  9,
+                         "failed":  0
+                     },
+    "businessCompilationExitCode":  0,
+    "qtScale125":  {
+                       "passed":  4,
+                       "failed":  0
+                   },
+    "qtScale150":  {
+                       "passed":  4,
+                       "failed":  0
+                   },
+    "visual":  {
+                   "roundsUsed":  2,
+                   "roundsLimit":  2,
+                   "captures":  12,
+                   "source":  "same UI source native Qt test executable",
+                   "packageExeDirectCapture":  false
+               },
+    "deductionContract":  "monthlySpecialCents only; no additional annual/other deduction calculation",
+    "limitations":  [
+                        "three existing material links lack confirmed originals",
+                        "user acceptance pending",
+                        "real Windows display scaling unverified",
+                        "clean Windows unverified",
+                        "production account unverified",
+                        "full report parity unverified"
+                    ],
+    "merged":  false,
+    "customerReleased":  false
 }
