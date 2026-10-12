@@ -67,3 +67,9 @@
 2026-10-12用户指出单人/多人标题处仍有两个问号，明确这些按钮及其中内容也都不要。本指示取代此前保留标题操作菜单/表格帮助的解释，历史记录仍保留。People页不再装配 `smartTaxRecordResultMenu` 或 `smartTaxRecordHelp`，不生成对应菜单/填写帮助回调，不通过表头双击进入同一帮助，也不另放入口；其他场景的菜单、公共复制/保存实现保持。
 
 在已有People完整结果测试中检查两个对象不存在、无可见单独问号按钮，并继续验证社保/专项图标、原文/保存HTML/无滚动和真实记录行为；不改原peopleSyncSourceBehavior断言或其他场景测试。本阶段实际结果见 [源码证据](evidence/people-planning-no-help-source.json)，旧13/18和完整66/0/1均属各自历史提交。源码阶段标签 `checkpoint/20261012-people-no-help-source`，共同祖先7ed固定，PR110继续更新。旧候选包不覆盖，新完整目录独立组装；无本轮新自动截图或视觉验收声明，等待用户从新入口核对。
+
+无问号交接：Runtime `26118f9e476939b64408c2f8646d259340e3ba4e` / `checkpoint/20261012-people-no-help-source`，文档标签 `checkpoint/20261012-people-no-help-handoff`；新完整入口 `C:/Users/10255/Documents/财税分析工具验收/多人领收入_无问号_20261012_03/START.cmd`。manifest `e300a15fa47dfcbb0eb67b46e859d748a121fa6b945632628fdcad74922dc2df`、EXE `42c179b5b67aa033efd68f2bea758e07681a645574ad6837fa895896deb802ca`。
+
+[包级证据](evidence/people-planning-no-help-package.json)/[四类匿名导出](evidence/people-planning-no-help-exports.json)：Qt18/0/0，实际business_engine构建、Windows健康/四导出/START主窗口均通过，运行后新候选5524、上版字段精简5524及统一5523文件逐件长度与哈希一致。前两版候选继续保留，不替代统一入口。新版没有新截图或视觉通过结论，等待用户按最新更正验收。
+
+本阶段原生git HTTPS连接失败，使用[GitHub官方Git对象接口](https://docs.github.com/en/rest/git/commits)提交相同blob/tree/commit及注释标签，逐级验证与本地SHA相同后才快进branch，无force或历史改写。具体 [发布证据](evidence/people-planning-no-help-publication-source.json)与PR/Issue末次实际head/checks分开记录，源head结果不套给文档交接head。

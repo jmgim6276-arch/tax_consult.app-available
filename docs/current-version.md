@@ -79,3 +79,12 @@
 - 新候选 `pending:checkpoint/20261012-people-no-help-source`。当前已验证模块Runtime仍fcf9a260d1ae4189111e99a0ce28dfbf6433561c及字段精简_02；此前模块包和统一已验收_02完整保留。
 - 本阶段不新增自动截图（历史2/2），按用户现图/实际控件不存在及无滚动/功能回归验证，实际business_engine构建后另建完整新包。最终视觉/操作、其他DPI/字体/屏幕、干净Windows、生产账号和全报告等价未验。
 - 下一步组装验证独立无问号候选并更新PR/Issue，核对head/peeled标签/实际checks后交付。模块源码回退固定祖先另建worktree，运行回退统一_02整目录；无合并、发行、清理或旧包覆盖。
+
+### 无问号完整候选交接（2026-10-12）
+
+- 实际Runtime `26118f9e476939b64408c2f8646d259340e3ba4e` / `checkpoint/20261012-people-no-help-source`；本次文档交接标签 `checkpoint/20261012-people-no-help-handoff`，Runtime `unchanged:26118f9e476939b64408c2f8646d259340e3ba4e`。共同固定祖先7ed、PR110目标整合分支及PR103未合入依赖保持。
+- 新独立完整入口 `C:/Users/10255/Documents/财税分析工具验收/多人领收入_无问号_20261012_03/START.cmd`；manifest SHA256 `e300a15fa47dfcbb0eb67b46e859d748a121fa6b945632628fdcad74922dc2df`；EXE SHA256 `42c179b5b67aa033efd68f2bea758e07681a645574ad6837fa895896deb802ca`。本页全部问号按钮及两个标题菜单/帮助内容移除，社保专项编辑和核心测算保留。
+- 本轮Qt18/0/0、实际business_engine Release构建通过。新完整候选5521运行/3辅助文件，Windows随包Qt/PPT健康exit0、四匿名财务/税务HTML/PPTX导出exit0、START真实可响应主窗通过；操作后新5524、上版字段精简5524及统一5523文件全部长度/哈希再验通过，见 [无问号包级证据](ui-redesign/evidence/people-planning-no-help-package.json)。旧包均保留，仅关闭本次启动进程。
+- 原git HTTPS推送多次reset/timeout，改用官方Git database API上传同一Git对象；源码blob/tree/完整commit/annotated tag object/peeled commit SHA核对一致，branch只快进、无force或历史改写，见 [源码发布凭证](ui-redesign/evidence/people-planning-no-help-publication-source.json)。最终交接head/peeled tag/实际checks以PR110/Issue59最后核对为准，不复用上一head结果。
+- 无本轮新截图或新视觉通过声明，历史2/2保留；新包外观/操作待用户确认，其他DPI/字体/屏幕、干净Windows、生产账号及全部报告等价未验。
+- 下一步用户从此新入口检查两个标题问号及内容均不存在、社保专项编辑/测算仍正常；共享整合另由负责人协调且不自行合并。源码回退固定祖先另建worktree，运行回退统一_02整目录。无覆盖、发行或清理。

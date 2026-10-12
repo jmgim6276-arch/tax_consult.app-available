@@ -1,0 +1,91 @@
+{
+  "sourceCommit": "26118f9e476939b64408c2f8646d259340e3ba4e",
+  "graphicsProfile": "raster-widgets",
+  "manifestSha256": "e300a15fa47dfcbb0eb67b46e859d748a121fa6b945632628fdcad74922dc2df",
+  "fileHashes": "passed",
+  "cleanWindowsTested": false,
+  "developmentToolsRemovedFromPath": true,
+  "qtPlatform": "windows",
+  "productionAccountTested": false,
+  "networkDisconnected": false,
+  "status": "passed",
+  "healthExitCode": 0,
+  "four-reportsExitCode": 0,
+  "articles": 149,
+  "contracts": 1506,
+  "destination": "C:\\Users\\10255\\Documents\\财税分析工具验收\\多人领收入_无问号_20261012_03",
+  "exeSha256": "42c179b5b67aa033efd68f2bea758e07681a645574ad6837fa895896deb802ca",
+  "runtimeFiles": 5521,
+  "auxiliaryFiles": 3,
+  "acceptedBaseFilesVerified": 5523,
+  "verifiedAtUtc": "2026-10-12T12:44:43.976827+00:00",
+  "start": {
+    "sourceCommit": "26118f9e476939b64408c2f8646d259340e3ba4e",
+    "launcher": "C:\\Users\\10255\\Documents\\财税分析工具验收\\多人领收入_无问号_20261012_03\\START.cmd",
+    "application": "C:\\Users\\10255\\Documents\\财税分析工具验收\\多人领收入_无问号_20261012_03\\program\\caishui-ui-shell.exe",
+    "pid": 12600,
+    "mainWindowHandle": 14157074,
+    "windowTitle": "凯旋创智财税专家v3.  v0.2.0.914",
+    "responding": true,
+    "startedAt": "2026-10-12T12:39:00.3852224Z",
+    "status": "passed",
+    "capturePerformed": false,
+    "userAcceptance": "pending"
+  },
+  "sourceTag": "checkpoint/20261012-people-no-help-source",
+  "handoffTag": "checkpoint/20261012-people-no-help-handoff",
+  "commonFixedBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "buildFlags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+  "buildDefines": "DEFINES       = -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN",
+  "allFileLengthsAndHashes": "new5524, prior module5524 and accepted unified5523 all passed after new verification/start",
+  "sourcePrAtVerification": {
+    "headRefOid": "26118f9e476939b64408c2f8646d259340e3ba4e",
+    "isDraft": true,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "0001-01-01T00:00:00Z",
+        "conclusion": "",
+        "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38250724767/job/114816008954",
+        "name": "regression-checks",
+        "startedAt": "2026-10-12T12:42:39Z",
+        "status": "IN_PROGRESS",
+        "workflowName": "Source checks"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "0001-01-01T00:00:00Z",
+        "conclusion": "",
+        "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38250726323/job/114816014041",
+        "name": "regression-checks",
+        "startedAt": "2026-10-12T12:42:39Z",
+        "status": "IN_PROGRESS",
+        "workflowName": "Source checks"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-10-12T12:44:35Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38250719259/job/114815990759",
+        "name": "regression-checks",
+        "startedAt": "2026-10-12T12:42:36Z",
+        "status": "COMPLETED",
+        "workflowName": "Source checks"
+      }
+    ],
+    "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/110"
+  },
+  "moduleUiTests": "18/0/0 targeted and shared regression; no new capture",
+  "userAcceptance": "pending",
+  "customerRelease": false,
+  "merged": false,
+  "manifestPendingFields": "staging identity preserved; this independent evidence carries actual package checks, not user acceptance",
+  "unverified": [
+    "new visual acceptance",
+    "clean Windows",
+    "production account",
+    "other DPI/font/screens",
+    "all original report parity"
+  ]
+}
