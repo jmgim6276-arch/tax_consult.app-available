@@ -38,6 +38,16 @@
 namespace {
 QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
 {
+    if(id=="bonus-planning") return {
+        {QStringLiteral("年终奖个税如何计算？"),QStringLiteral("article-1-6")},
+        {QStringLiteral("年终奖该单独还是合并计税？"),QStringLiteral("article-1-7")},
+        {QStringLiteral("年终奖“雷区”指什么？"),QStringLiteral("article-1-8")},
+        {QStringLiteral("公司可以不发年终奖吗？"),QStringLiteral("article-1-26")},
+        {QStringLiteral("最低月工资可以发到多少？"),QStringLiteral("article-1-27")},
+        {QStringLiteral("年终奖能够以实物发放吗？"),QStringLiteral("article-1-33")},
+        {QStringLiteral("年终奖需要纳入社保基数吗？"),QStringLiteral("article-1-34")},
+        {QStringLiteral("在多处领年终奖的注意事项"),QStringLiteral("article-1-35")}
+    };
     if(id=="annual-planning") return {
         {QStringLiteral("工资发多少可以免个税?"),QStringLiteral("article-1-1")},
         {QStringLiteral("工资个税如何计算?"),QStringLiteral("article-1-5")},

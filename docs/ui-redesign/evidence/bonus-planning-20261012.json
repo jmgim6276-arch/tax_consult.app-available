@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "recordedOn": "2026-10-12",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/53",
+  "stage": "integrated-source-verified-package-pending",
+  "fixedBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "checkpoint": "checkpoint/20261012-bonus-planning-source",
+  "branch": "stoic-baboon",
+  "moduleCommit": null,
+  "modulePR": null,
+  "coordination": {
+    "owner": "slick-emu",
+    "state": "approved",
+    "userChoice": "交由 slick-emu 在 Issue #53 确认后再接入",
+    "request": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/53#issuecomment-6116825591",
+    "approval": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/53#issuecomment-6117153789",
+    "executor": "stoic-baboon"
+  },
+  "build": {
+    "scope": "complete main application business_engine plus dedicated and unchanged shared Qt tests",
+    "compiler": "Qt 5.9 / MinGW 5.3 i686",
+    "configuration": "Release business_engine",
+    "exitCode": 0,
+    "cxxflags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+    "executableSha256": "9837705b00c5872da70511144e438cedb1d037a6a38fcf3097ea0fa7b0c2400d",
+    "log": "build/bonus-business/build-verified-source.log"
+  },
+  "tests": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 1,
+    "log": "build/bonus-planning-test/test-verified-source.log",
+    "logSha256": "c7aeb7202d61637426273ee8898fff70db17241842512f8c807366f76a242bb5",
+    "cases": [
+      "initTestCase",
+      "minimumWageSelectionAndFailure",
+      "resultAndInputLifecycle",
+      "floorModesAndCancel",
+      "deductionAndSocialDialogs",
+      "emptyNegativeAndPermission",
+      "inputAlignment",
+      "modesMonthsAndDraftRestore",
+      "mainWindowSwitchDraftUnitAndExports",
+      "mainWindowPermissionAndSnapshotRestore",
+      "mainWindowExitToMultiSourceGeometry",
+      "cleanupTestCase"
+    ],
+    "skippedReason": "on-demand captureReferenceStates; separately executed Round3"
+  },
+  "example": {
+    "inputsYuan": {
+      "salary": 100000,
+      "bonus": 1000000,
+      "months": 12,
+      "social": 2486.77,
+      "fund": 2396.88,
+      "special": 444
+    },
+    "matchedOriginalOutput": {
+      "bonusMonthSalary": 440000,
+      "bonus": 660000,
+      "tax": 648900.69,
+      "burdenPercent": 29.5,
+      "netAnnual": 1492495.51,
+      "saving": 88250,
+      "rise": 340000,
+      "riseOver6Months": 56666.67
+    }
+  },
+  "minimumWage": {
+    "regions": 32,
+    "source": "user screenshots",
+    "recordedOn": "2026-10-12",
+    "policyEffectiveDate": null,
+    "currentPolicyReviewed": false,
+    "selection": "first tier of selected region",
+    "file": "app/minimum-wage/regions.json"
+  },
+  "deductionScope": "monthly special deduction only; user confirmed; historical bonus algorithm unchanged",
+  "files": {
+    ".impeccable/surfaces/bonus-planning-20261012.md": "41dea73d749e8007316060acb451f47a3dfb325b2386b225b6e8ef79636d9540",
+    "app/bonusplanningpanel.h": "a8dfccf64227db0dbbae104823325328601e7d406dfa9878f1b6df8d7a71b0dd",
+    "app/bonusplanningstate.h": "b180a049ef1a0f7beab7b8ade71f47c180480e442cb6e9b115a0b9480526230c",
+    "app/minimumwagecatalog.h": "58e02262f12c8c46c6910b25f63327c0d31af79d1cbafa5a762d2c4ca1428c1a",
+    "app/minimumwagedialog.h": "6c2ba42e132d6eb34dcbd41e4d39794e69d59e3fd5fa9cd644ad37571869536f",
+    "app/minimum-wage/regions.json": "a7f400445b24be22cb0df38f3a098aec462fc0c0cfb2e0cadffee9a81db8f021",
+    "tests/bonus-planning-test.cpp": "ea7968551421524b75abb39fa1f13e38b9824b8880d2b7b733add242f303ca7f",
+    "tests/bonus-planning-test.pro": "f739686b9340f9a6dc21315b6ec5e442e3b5bde134b7110a826a754dbbeaaad9",
+    "docs/ui-redesign/BONUS_PLANNING_QT.md": "d88421dbc2e3e327c6602617ec9054e10cad6c8c0798e69f8366a0ddf8d397a7",
+    "app/smarttaxworkspace.h": "42e046eda1b495e13d7034bf7692c67b8e8c2f25abf6e164db330d8d65d48e0c",
+    "app/smarttaxworkspace.cpp": "494ad7bc126638d64326164a46f83bf19427cbcd3e5e33277c34e169d90b36f1",
+    "app/mainwindow.cpp": "13afe6155dcee3a591389c43b412f06e971b05cf9b139e793d17ce56dfac23ae"
+  },
+  "runtime": {
+    "unchangedSource": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+    "entry": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd",
+    "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+    "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4"
+  },
+  "visual": {
+    "roundsUsed": 3,
+    "roundsAllowed": 3,
+    "initialAllowance": 2,
+    "extraRoundUserApproved": true,
+    "mainWindowTestProcessVerified": true,
+    "applicationExeCaptured": false,
+    "userAccepted": false,
+    "reviewer": "bonus_finish_review",
+    "verdict": "Round3 12 screenshots passed; no visible unresolved issue",
+    "captures": [
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonus-custom-1248.png",
+        "sha256": "e369d52eb48fb6269d7abe0bd33d22bd3097465742a7d32e86957400e7047dc7"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonus-custom-1360.png",
+        "sha256": "e41f11bec3ee802d0220d771d68d363ad2ef43b19c5e55e55f2fd4ea6aa3a4fc"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonus-empty-1248.png",
+        "sha256": "ef1c2eabe131a6800d7892e9cd0cf4f0d3873bc7f1e601570ac0c8e12801cbd9"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonus-empty-1360.png",
+        "sha256": "2b3612d70085175e081e795f3313fb6e79e7dc5d8579862c80f2b805951a8552"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonus-local-minimum-1248.png",
+        "sha256": "79787265d80ae2b20311898a9db0a90f79dde0ae18bce8ec67ce30f22928c517"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonus-local-minimum-1360.png",
+        "sha256": "2b589cc25a005b7e4cbc06aa82e7a2a9118cff7cd9a292e5b6e6247c27b7727c"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonus-result-1248.png",
+        "sha256": "2bcba30b5ba83dc9139cea2677ae5861e701e315bc2015999edab03a703ea0f8"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonus-result-1360.png",
+        "sha256": "5463210c386afbb93e8649fd5adbdfb3e38bc5a0f67419a24e398a713a51a541"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonusDeductionEdit.png",
+        "sha256": "106bdfacd253ce8671af68bd768b59e8004a678bf86896d1c0f5306957f6caf4"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/bonusSocialEdit.png",
+        "sha256": "0a32d560d6ea313315f173df3f3df4c6b267962e5d3e0e70b6d9210ca77290c6"
+      },
+      {
+        "round": 1,
+        "path": ".impeccable/review/bonus-planning/round1/minimum-wage-dialog.png",
+        "sha256": "c3572953d67ae7b001bfe89058b785934c34e439f1a1c73a55158d7ec23d4f79"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonus-custom-1248.png",
+        "sha256": "89d51152ae64ba63ca81d40acece66792a7a96ad00383c97585827e52a2ba586"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonus-custom-1360.png",
+        "sha256": "b376ac563cf3ecf4493da288072b5fc73d172eb66f2ea5ba558bf5aa0b283d00"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonus-empty-1248.png",
+        "sha256": "80f54a54ec19ac0c3b2dd75ef7e3c33331ff6e09c30b545b8ac80610bf21c900"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonus-empty-1360.png",
+        "sha256": "d792c553b5806746f7f338c5c76ea378cb43cc936b371f8c725ea73b3bfb6587"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonus-local-minimum-1248.png",
+        "sha256": "9a17949fb3ef01d9e1f7368c1598d2d9520a405b0c7a5590f170c8f5c697c1f3"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonus-local-minimum-1360.png",
+        "sha256": "257df4c95c624a872f919a4a296c094302bbfb6f978d538b31934aa67d4d36fb"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonus-result-1248.png",
+        "sha256": "bf2b3d3e3b662cd5b0d71f6ad1222129bedf80de9b295bc25651bebcca43e168"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonus-result-1360.png",
+        "sha256": "88cc66a35c965544c171d7191d3e3a4314779c9893d7c5dcd2b7cc8ce033d112"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonusDeductionEdit.png",
+        "sha256": "106bdfacd253ce8671af68bd768b59e8004a678bf86896d1c0f5306957f6caf4"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/bonusSocialEdit.png",
+        "sha256": "0a32d560d6ea313315f173df3f3df4c6b267962e5d3e0e70b6d9210ca77290c6"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/minimum-wage-dialog-bottom.png",
+        "sha256": "261b69334b9c3560e11e511e607cdfd4260bd6cf8e2515678a349174cd36a8a9"
+      },
+      {
+        "round": 2,
+        "path": ".impeccable/review/bonus-planning/round2/minimum-wage-dialog.png",
+        "sha256": "c3572953d67ae7b001bfe89058b785934c34e439f1a1c73a55158d7ec23d4f79"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonus-custom-1248.png",
+        "sha256": "0b7f1fc8706f75bff519be37521b6bcfb7a252fb6857a432bd4bda7179300c0f"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonus-custom-1360.png",
+        "sha256": "19b49e0b2e799af80bb5ed28ff2d92dddb6e305de9ff6d8c3521f7fcfa8430cb"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonus-empty-1248.png",
+        "sha256": "a8045469baf05713115c91eb6588131a2ee096414cd4e9683787bf338ee7c051"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonus-empty-1360.png",
+        "sha256": "1cd21ab526fe01e1a92ac1e85cdac12672daccb592eca1dac5597eea5336bc45"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonus-local-minimum-1248.png",
+        "sha256": "75ae07769984d744e7247e010181e21d4f59665bec1704a2b936244e6df7fa27"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonus-local-minimum-1360.png",
+        "sha256": "9474f473a46be6f8aaf7a78f36d966720178ca25e014fc1b2ed4563c1b078c05"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonus-result-1248.png",
+        "sha256": "230ebc9172ab32671dcad067046547e3eb9d4e521f07d25c6e8e8243006e6cd3"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonus-result-1360.png",
+        "sha256": "163b2199d60e8cb3590679a694eeabfb66ad3aa2663d17a7efd1dce1b7af68f8"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonusDeductionEdit.png",
+        "sha256": "106bdfacd253ce8671af68bd768b59e8004a678bf86896d1c0f5306957f6caf4"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/bonusSocialEdit.png",
+        "sha256": "0a32d560d6ea313315f173df3f3df4c6b267962e5d3e0e70b6d9210ca77290c6"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/minimum-wage-dialog-bottom.png",
+        "sha256": "261b69334b9c3560e11e511e607cdfd4260bd6cf8e2515678a349174cd36a8a9"
+      },
+      {
+        "round": 3,
+        "path": ".impeccable/review/bonus-planning/round3/minimum-wage-dialog.png",
+        "sha256": "c3572953d67ae7b001bfe89058b785934c34e439f1a1c73a55158d7ec23d4f79"
+      }
+    ],
+    "captureLog": "build/bonus-planning-test/capture-round3.log",
+    "captureLogSha256": "03ef23d97b428334b1fc0730e1dcc909d808ff9c0d32bb37f941caf6b5f02a9f",
+    "exitLayoutFixAfterRound3": "restores original consumer layout only; bonus surface unchanged; no additional captures"
+  },
+  "pending": [
+    "candidate full manifest/health/install verification",
+    "checkpoint push and submitted Draft PR",
+    "user module acceptance",
+    "coordinated integration with other module PRs"
+  ],
+  "notPerformed": [
+    "merge",
+    "customer release",
+    "cleanup",
+    "existing-package modification"
+  ],
+  "fixedCheckpoint": "checkpoint/20261011-knowledge-closeout",
+  "moduleCommitReference": "checkpoint/20261012-bonus-planning-source",
+  "coordinatedSharedPaths": [
+    "app/smarttaxworkspace.h",
+    "app/smarttaxworkspace.cpp",
+    "app/mainwindow.cpp",
+    "docs/current-version.md"
+  ],
+  "sharedRegression": {
+    "passed": 56,
+    "failed": 0,
+    "skipped": 1,
+    "log": "build/smart-tax-test/bonus-full-regression-verified-source.log",
+    "logSha256": "df64ff0a1cc895a35509b23e323afb947ed271ab5c71656dd93d4169493bc627",
+    "sharedTestSourceUnchanged": true,
+    "skippedReason": "on-demand batchPlanningLayoutCapture",
+    "excelWorker": "real accepted package worker"
+  },
+  "transientFailures": [
+    "wrong working directory/worker/reduced-motion environment",
+    "new-header qmake dependency refresh",
+    "active widget names",
+    "borrowed scroll Ignored size policy and initial height",
+    "exit layout stretch/visibility; fixed without weakening tests"
+  ],
+  "staticChecks": {
+    "count": 9,
+    "result": "passed",
+    "type": "local source regression scripts; not Qt runtime or report parity"
+  },
+  "candidate": {
+    "state": "pending",
+    "directory": "build/bonus-planning-preview-20261012",
+    "sourceReference": "checkpoint/20261012-bonus-planning-source",
+    "accepted": false
+  },
+  "notVerified": [
+    "clean Windows",
+    "production accounts",
+    "all-report same-input parity"
+  ]
+}

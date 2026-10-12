@@ -1,4 +1,5 @@
 #include "smarttaxworkspace.h"
+#include "bonusplanningpanel.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
 #include "dialogs/sourceinfodialog.h"
@@ -1553,6 +1554,7 @@ QVariantMap SmartTaxWorkspace::CaptureDraft(const QString& id) const
 {
     QVariantMap draft;
     if(id.isEmpty()) return draft;
+    if(id=="bonus-planning" && m_bonusPanel)return m_bonusPanel->Draft();
     draft.insert("_unit",int(m_currentUnit));
     for(const SmartTaxScenario& scenario:m_scenarios) if(scenario.id==id)
         for(const SmartTaxField& field:scenario.fields) {
@@ -1638,6 +1640,10 @@ void SmartTaxWorkspace::RestoreDraft(const QString& id, bool invoiceTypeOnly)
 {
     const QVariantMap draft=m_drafts.value(id);
     if(draft.isEmpty()) return;
+    if(id=="bonus-planning" && m_bonusPanel) {
+        if(!invoiceTypeOnly)m_bonusPanel->Restore(draft);
+        return;
+    }
     for(auto it=draft.constBegin();it!=draft.constEnd();++it) {
         if(it.key().startsWith('_') || (it.key()=="invoiceType")!=invoiceTypeOnly) continue;
         QWidget* input=m_inputs.value(it.key());
@@ -1739,6 +1745,13 @@ void SmartTaxWorkspace::UpdateBodyLayout()
 {
     if(!m_body) return;
     const bool sample=IsSampleScenario(CurrentScenario().id);
+    if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {
+        m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->widget(0)->setMinimumHeight(m_bonusPanel->minimumSizeHint().height());
+        m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->widget(1)->hide();m_body->setHandleWidth(0);m_body->setSizes({1,0});
+        m_detail->setMinimumHeight(0);setMinimumHeight(0);return;
+    }
     const bool annual=CurrentScenario().id=="annual-planning";
     if(m_bodyLineLayout)m_bodyLineLayout->setAlignment(m_body,
         annual && !m_resultHtml.isEmpty()?Qt::AlignTop:Qt::Alignment());
@@ -1868,6 +1881,19 @@ void SmartTaxWorkspace::ChangeScenario()
 {
     if(!m_formScenarioId.isEmpty() && !m_skipDraftSnapshot)
         m_drafts[m_formScenarioId]=CaptureDraft(m_formScenarioId);
+    if(m_formScenarioId=="bonus-planning" && m_bonusPanel) {
+        m_body->widget(0)->layout()->removeWidget(m_bonusPanel);
+        QWidget* fields=m_formScroll->takeWidget();
+        if(fields)fields->setParent(m_bonusPanel);
+        m_formScroll->setWidget(m_bonusOriginalForm);m_bonusOriginalForm=nullptr;
+        m_formScroll->setMinimumHeight(0);m_formScroll->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_formScroll->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Ignored);
+        qobject_cast<QVBoxLayout*>(m_body->widget(0)->layout())->insertWidget(1,m_formScroll,1);
+        qobject_cast<QHBoxLayout*>(m_actionRowHost->layout())->insertWidget(1,m_calculate);
+        delete m_bonusPanel;m_bonusPanel=nullptr;m_actionRowHost->show();
+        m_formScroll->show();m_formScroll->widget()->show();m_calculate->show();
+        m_inputForm->setObjectName("smartTaxInputForm");m_result->setObjectName("smartTaxResult");
+    }
     for(QPushButton* link:m_footerLinks)delete link;
     m_footerLinks.clear();
     m_resultActionsLayout->insertWidget(1,m_export);
@@ -1921,6 +1947,7 @@ void SmartTaxWorkspace::ChangeScenario()
         if(item->widget()) delete item->widget();
         delete item;
     }
+    m_bonusPanel=nullptr;
     const SmartTaxScenario scenario=CurrentScenario();
     if(IsSampleScenario(scenario.id) && !m_drafts.contains(scenario.id))
         m_drafts.insert(scenario.id,DefaultSampleDraft(scenario));
@@ -2168,6 +2195,7 @@ void SmartTaxWorkspace::ChangeScenario()
     m_calculate->setAccessibleName(m_calculate->text());
     m_export->setText(report?QStringLiteral("保存 HTML 报告"):QStringLiteral("保存测算单"));
     m_unit->setEnabled(scenario.id!="equity-structure" && !batch);
+    if(scenario.id=="bonus-planning") {BuildBonusPlanningPanel();return;}
     for(const SmartTaxField& f : scenario.fields) {
         QWidget* input=0;
         if(f.kind==SmartTaxField::Choice) {
@@ -3589,6 +3617,40 @@ void SmartTaxWorkspace::UpdateConditionalFields()
     RefreshFormGeometry();
 }
 
+void SmartTaxWorkspace::BuildBonusPlanningPanel()
+{
+    m_description->hide();m_inputTitle->hide();m_status->hide();m_actionRowHost->hide();
+    m_sourceHelp->hide();m_materialMenuButton->hide();
+    findChild<QPushButton*>("smartTaxParameters")->hide();
+    m_resultTitle->hide();m_resultUnitLabel->hide();m_body->widget(1)->hide();
+    m_form->setSpacing(0);m_bodyLead->setFixedWidth(0);m_bodyTrail->setFixedWidth(0);
+    m_body->widget(0)->layout()->setContentsMargins(0,0,0,0);
+    m_body->widget(0)->layout()->removeWidget(m_formScroll);
+    m_bonusOriginalForm=m_formScroll->takeWidget();
+    m_bonusOriginalForm->setParent(m_body->widget(0));m_bonusOriginalForm->hide();
+    // Keep widget lookup names attached to the active bonus form and result.
+    m_inputForm->setObjectName("smartTaxInactiveInputForm");m_result->setObjectName("smartTaxInactiveResult");
+    m_bonusPanel=new BonusPlanningPanel(m_bonusState,m_currentUnit,m_body->widget(0),m_calculate,m_formScroll);
+    m_bonusPanel->allowed=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
+    m_bonusPanel->invalidated=[this](){
+        ++m_revision;m_resultHtml.clear();m_copy->setEnabled(false);m_export->setEnabled(false);m_openReport->setEnabled(false);
+    };
+    m_bonusPanel->completed=[this](const SmartTaxResult& result){
+        m_resultHtml=RenderResult(result);m_copy->setEnabled(true);m_export->setEnabled(true);m_openReport->setEnabled(true);
+    };
+    m_bonusPanel->articleRequested=[this](const QString& id){OpenLibraryArticle(id);};
+    for(auto link:m_bonusPanel->findChildren<QPushButton*>("bonusArticleLink")) {
+        const QString id=link->property("resourceId").toString();
+        link->setEnabled(HasLibraryArticle(id));
+        const LibraryEntry* article=m_materialCatalog.Find(id);
+        link->setToolTip(article?QStringLiteral("打开文库文章：")+article->title:QStringLiteral("当前资料包缺少该文章"));
+    }
+    m_body->widget(0)->layout()->addWidget(m_bonusPanel);m_inputs=m_bonusPanel->Inputs();
+    if(!m_initialDrafts.contains("bonus-planning"))m_initialDrafts.insert("bonus-planning",m_bonusPanel->Draft());
+    RestoreDraft("bonus-planning",false);m_formScenarioId="bonus-planning";
+    m_form->invalidate();m_form->activate();m_bonusPanel->Invalidate();UpdateBodyLayout();
+}
+
 void SmartTaxWorkspace::BuildBatchPlanningPanel()
 {
     m_form->setAlignment(Qt::Alignment());m_inputForm->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
@@ -3877,6 +3939,11 @@ void SmartTaxWorkspace::ChangeUnit(int index)
 {
     SmartTaxRequest::Unit unit=index==0 ? SmartTaxRequest::Yuan : SmartTaxRequest::TenThousandYuan;
     if(unit==m_currentUnit) return;
+    if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {
+        if(m_bonusPanel->SetUnit(unit))m_currentUnit=unit;
+        else {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
+        return;
+    }
     if(m_records)for(int row=0;row<m_records->rowCount();++row)for(int col=0;col<CurrentScenario().recordColumns.size();++col)if(CurrentScenario().recordColumns[col].kind==SmartTaxField::Money){
         bool valid=false;const double value=m_records->item(row,col)->text().toDouble(&valid);const double cents=value*(m_currentUnit==SmartTaxRequest::Yuan?100:1000000);
         if(!valid || !std::isfinite(cents) || std::abs(cents-std::round(cents))>0.0001){m_unit->blockSignals(true);m_unit->setCurrentIndex(int(m_currentUnit));m_unit->blockSignals(false);ShowError(QStringLiteral("请先修正股东表中的无效金额，再切换单位。"));return;}
@@ -3975,6 +4042,7 @@ void SmartTaxWorkspace::Invalidate()
 
 void SmartTaxWorkspace::InvalidateResult()
 {
+    if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Invalidate();return;}
     const bool hadResult=!m_resultHtml.isEmpty();
     if(CurrentScenario().id=="batch-planning") {
         if(m_records)static_cast<BatchPlanningTable*>(m_records)->ClearResults();
@@ -4239,6 +4307,7 @@ void SmartTaxWorkspace::OpenDeductionItems()
 
 void SmartTaxWorkspace::Calculate()
 {
+    if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Calculate();return;}
     if(CurrentScenario().id=="batch-planning" && m_importWorker)return;
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
         ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
@@ -4559,6 +4628,7 @@ void SmartTaxWorkspace::Reset()
                 QStringLiteral("恢复本场景的原始默认值？当前未保存的输入将清除。"),
                 QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes) return;
         m_drafts.remove(scenario.id);
+        if(scenario.id=="bonus-planning")m_bonusState=BonusPlanningState();
         if(scenario.id=="annual-planning") {m_socialRules=SocialContributionRules();m_deductions=DeductionSnapshot();}
         m_skipDraftSnapshot=true;
         m_currentUnit=SmartTaxRequest::Yuan;

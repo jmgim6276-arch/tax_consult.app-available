@@ -31,3 +31,12 @@
 - 运行回退原财税或原年度／批量完整目录，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍标注不可用，不作为候选。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+## Issue #53 模块阶段 — 2026-10-12 年终奖规划源码
+
+- 执行者 stoic-baboon，[共享范围已由 slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/53#issuecomment-6117153789)。本段仅模块阶段，统一已验收正文和 `_02` 入口保持。
+- 固定起点 `checkpoint/20261011-knowledge-closeout` / `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；本阶段检查点 `checkpoint/20261012-bonus-planning-source`，分支 `stoic-baboon`，PR 目标 `codex/integrated-financial-payroll-20261010`；依赖 PR103 OPEN/Draft、未合入，未追随新文档提交。#56/PR105 的共享插入冲突由 slick-emu 后续整合。
+- 已接入六行对齐表单、三下限模式、外置最低工资表和年薪同款社保/专项弹窗，结果原说明完整展示；计算算法不变，专项仅月度合计。最低工资是2026-10-12用户截图参考值，未核现行适用期。
+- 实际完整 business_engine Release 构建退出0；专属12 Pass/0 Fail/1按需截图Skip，原共享56 Pass/0 Fail/1按需截图Skip；Round3 12图视觉复核通过。全部当前证据、先前失败与限界见[模块说明](ui-redesign/BONUS_PLANNING_QT.md)和[机器记录](ui-redesign/evidence/bonus-planning-20261012.json)。统一 `-O2`、无全局float-store、单文件规则未变。
+- 统一 Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`，EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。模块候选 `pending:checkpoint/20261012-bonus-planning-source`，另行暂存于本工作树 `build/bonus-planning-preview-20261012`，包级验证未完成；不覆盖 `_02`。
+- 回退：模块源码在固定7edebb标签另建worktree；候选运行回退 `_02` 整目录。下一步：将源码检查点的完整SHA写入独立候选清单，验证完整文件、健康/安装和四类导出，再提交文档阶段并更新同一Draft PR/Issue #53。干净Windows、生产账号、全报告等价和用户模块验收未完成；未合并、未发布、未清理。
