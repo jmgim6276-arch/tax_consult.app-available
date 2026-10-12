@@ -20,8 +20,16 @@ business_engine Release -O2实际make exit0。空态、完成、清空和返回�
 正文14px、文档高212，表单／结果／整页maximum=0，底部资料完整可见。
 日志trim-test.log、affected-regression-trim.log和build-trim.*.log保留。
 
-独立新候选_02另建，前候选_01及统一已验收_02均保留。新Runtime／
-清单身份在源码提交后的交接阶段核定。此前两轮原生截图是旧版本历史，
+当前独立试用入口：`C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_02/START.cmd`。
+实际Runtime `8daa8ab0d3b619208fc1aaba32373d6a9d66e126` / checkpoint/20261012-multi-source-income-trim；
+交接检查点 `checkpoint/20261012-multi-source-income-trim-package`，继续PR109 OPEN/Draft及原目标／依赖。
+manifest `ff66ec40707d2e144e59bbd4986d3cf58cd5a92e95b85910974a7f45c52458ec`；EXE `af8cd94ece383625a88e11e5b70e4a149874f451129bf2f1505a8cdc217d992e`。
+健康/install exit0，5521运行+3辅助逐件核对，5520原运行项不变；149文章／
+1506合同和四报告生成，PPTX40/107页ZIP/XML有效。完整验证本机候选，
+不构成全报告原版等价或客户Windows验收。前候选_01、其已记录Runtime／
+hash和统一已验收_02均保留；下文_01属于历史，不是最新模块入口。
+首次推送连接重置，恢复后另核对远端head/tag/checks，不以本地提交代替远端。
+此前两轮原生截图是旧版本历史，
 本轮未追加自动捕获，不声称新修订视觉验收。用户截图SHA256：
 e6bf6ba7f1148978179c6db4704564ab396526631fc4cfef9451d3d64a9d18b8。
 
