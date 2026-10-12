@@ -1,6 +1,8 @@
 #include "historicaltaxcalculations.h"
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
+#include "severancepanel.h"
+#include "historicalsmarttaxdialogs.h"
 #include "mainwindow.h"
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
@@ -62,6 +64,7 @@
 #include <QTreeWidget>
 #include <QUrl>
 #include <QTextBlock>
+#include <QTextDocumentFragment>
 #include <QAbstractTextDocumentLayout>
 #include <QTemporaryDir>
 #include <QTableWidget>
@@ -200,6 +203,9 @@ private slots:
     void peopleSyncSourceBehavior();
     void recordingEquityDrag();
     void equitySparseSlots();
+    void severanceOriginalOutputAndLifecycle();
+    void severanceViewportAndCapture();
+    void severanceHelpPlayback();
 };
 
 void SmartTaxTest::deductionRulesAndPeriods()
@@ -3282,6 +3288,159 @@ void SmartTaxTest::reportValidation()
     r=Example("company-closure"); r.values["cash"]=-0.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
     r=Example("company-closure"); r.values["cash"]=10000000.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
     r=Example("company-closure"); r.values["receivables"]=-10; QVERIFY(SmartTaxEngine::Calculate(r).ok);
+}
+
+void SmartTaxTest::severanceOriginalOutputAndLifecycle()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("severance"));
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+    auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);
+    for(int unitIndex=0;unitIndex<2;++unitIndex) {
+        unit->setCurrentIndex(unitIndex);QTest::qWait(20);
+        auto monthly=workspace->findChild<QLineEdit*>("severanceMonthlyAverage");QVERIFY(monthly);
+        monthly->setText("8000");
+        auto average=workspace->findChild<QLineEdit*>("smartTaxInput_averageSalary");QVERIFY(average);
+        average->setText(unitIndex?"1":"10000");
+        auto last=workspace->findChild<QLineEdit*>("smartTaxInput_lastSalary");QVERIFY(last);
+        auto start=workspace->findChild<QDateEdit*>("smartTaxInput_employmentDate");QVERIFY(start);start->setDate(QDate(2020,1,1));
+        auto asOf=workspace->findChild<QDateEdit*>("smartTaxInput_asOfDate");QVERIFY(asOf);asOf->setDate(QDate(2026,10,12));
+        auto annual=workspace->findChild<QLineEdit*>("smartTaxInput_localAverage");QVERIFY(annual);
+        QCOMPARE(annual->text().toDouble(),unitIndex?9.6:96000.0);
+        auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        for(int mode=0;mode<7;++mode) {
+            auto radio=workspace->findChild<QRadioButton*>("severanceDeparture_"+QString::number(mode));QVERIFY(radio);radio->click();
+            QCOMPARE(last->isVisible(),mode==5);
+            last->setText(mode==5?(unitIndex?"0.9":"9000"):QString());
+            calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+            QVERIFY2(!workspace->ResultHtml().isEmpty(),qPrintable(result->accessibleDescription()));
+            QMap<QString,double> original={{"departure",double(mode)},{"employmentDate",20200101},{"asOfDate",20261012},
+                {"averageSalary",10000},{"lastSalary",mode==5?9000.0:0.0},{"localAverage",96000}};
+            QStringList parts;QString error;HistoricalSmartTaxDialogs::Severance(original,parts,error);QVERIFY(error.isEmpty());
+            QString expected=parts.join('\n');expected.replace(QStringLiteral("所填地区"),workspace->findChild<QComboBox*>("severanceRegion")->currentText());
+            QCOMPARE(result->toPlainText().simplified(),QTextDocumentFragment::fromHtml(expected).toPlainText().simplified());
+            QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+            auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);clear->click();
+            QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(result->toPlainText().isEmpty());
+            QCOMPARE(monthly->text().toDouble(),8000.0);QCOMPARE(annual->text().toDouble(),unitIndex?9.6:96000.0);
+        }
+        workspace->findChild<QRadioButton*>("severanceDeparture_5")->click();last->clear();calculate->click();
+        QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!result->accessibleDescription().isEmpty());
+        last->setText(unitIndex?"0.9":"9000");calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+        QVERIFY(!workspace->ResultHtml().isEmpty());average->setText(unitIndex?"1.1":"11000");QVERIFY(workspace->ResultHtml().isEmpty());
+        QVERIFY(workspace->OpenScenario("salary"));
+        QCOMPARE(result->document()->documentMargin(),0.0);
+        QVERIFY(workspace->OpenScenario("severance"));
+        QCOMPARE(workspace->findChild<QComboBox*>("smartTaxInput_departure")->currentData().toInt(),5);
+        QVERIFY(workspace->findChild<QRadioButton*>("severanceDeparture_5")->isChecked());
+        QCOMPARE(workspace->findChild<QLineEdit*>("severanceMonthlyAverage")->text().toDouble(),8000.0);
+        QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_lastSalary")->text().toDouble(),unitIndex?0.9:9000.0);
+    }
+    // Preserve the raw annual-value API and original boundary branches.
+    for(int mode=0;mode<7;++mode)for(double salary:{0.0,23999.99,24000.0,24000.01})
+        for(int date:{20200101,20200630,20200701,20320101,20320102}) {
+            SmartTaxRequest request=Example("severance");request.values["departure"]=mode;
+            request.values["employmentDate"]=20200101;request.values["asOfDate"]=date;
+            request.values["localAverage"]=96000;request.values["averageSalary"]=salary;request.values["lastSalary"]=9000;
+            QStringList expected;QString error;HistoricalSmartTaxDialogs::Severance(request.values,expected,error);
+            const auto actual=SmartTaxEngine::Calculate(request);QCOMPARE(actual.ok,error.isEmpty());
+            if(actual.ok)QVERIFY(actual.detailHtml.contains(expected.join('\n')));
+        }
+    SmartTaxRequest negative=Example("severance");negative.values["localAverage"]=-1;QVERIFY(!SmartTaxEngine::Calculate(negative).ok);
+    workspace->findChild<QComboBox*>("smartTaxUnit")->setCurrentIndex(0);
+    auto monthly=workspace->findChild<QLineEdit*>("severanceMonthlyAverage");monthly->setText("8000.001");
+    QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_localAverage")->text().toDouble(),96000.012);
+    workspace->findChild<QPushButton*>("primaryButton")->click();QVERIFY(workspace->ResultHtml().isEmpty());
+    monthly->setText("8000");auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();
+    QVERIFY(workspace->OpenScenario("salary"));QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QVERIFY(workspace->ResultHtml().isEmpty());
+}
+
+void SmartTaxTest::severanceViewportAndCapture()
+{
+    MainWindow window;window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("severance"));
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+    auto monthly=workspace->findChild<QLineEdit*>("severanceMonthlyAverage");QVERIFY(monthly);monthly->setText("8000");
+    auto average=workspace->findChild<QLineEdit*>("smartTaxInput_averageSalary");QVERIFY(average);average->setText("35000");
+    workspace->findChild<QLineEdit*>("smartTaxInput_lastSalary")->setText("32000");
+    workspace->findChild<QDateEdit*>("smartTaxInput_employmentDate")->setDate(QDate(2000,1,1));
+    workspace->findChild<QDateEdit*>("smartTaxInput_asOfDate")->setDate(QDate(2026,10,12));
+    const QString captures=QString::fromLocal8Bit(qgetenv("SYY_CAPTURE_SEVERANCE"));
+    if(!captures.isEmpty())QVERIFY(QDir().mkpath(captures));
+    for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
+        window.resize(size);QTest::qWait(80);
+        workspace->findChild<QPushButton*>("smartTaxClearResult")->click();
+        if(!captures.isEmpty())QVERIFY(window.grab().save(captures+QString("/severance-%1-empty.png").arg(size.width())));
+        for(int mode=0;mode<7;++mode) {
+            workspace->findChild<QRadioButton*>("severanceDeparture_"+QString::number(mode))->click();
+            auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();
+            QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QTest::qWait(35);
+            QVERIFY(!workspace->ResultHtml().isEmpty());
+            for(const QString& name:{QStringLiteral("smartTaxResult"),QStringLiteral("severanceExplanation"),QStringLiteral("smartTaxFormScroll"),QStringLiteral("smartTaxScrollArea")}) {
+                auto area=window.findChild<QAbstractScrollArea*>(name);QVERIFY2(area,qPrintable(name));
+                if(area->verticalScrollBar()->maximum()!=0){
+                    qInfo()<<name<<"viewport"<<area->viewport()->size()<<"area"<<area->size()<<"maximum"<<area->verticalScrollBar()->maximum();
+                    auto panel=window.findChild<QWidget*>("severancePanel");qInfo()<<"panel"<<panel->size()<<panel->minimumSizeHint()<<panel->sizeHint();
+                }
+                QCOMPARE(area->horizontalScrollBar()->maximum(),0);QCOMPARE(area->verticalScrollBar()->maximum(),0);
+                QVERIFY(!area->horizontalScrollBar()->isVisible());QVERIFY(!area->verticalScrollBar()->isVisible());
+            }
+            for(const QString& name:{QStringLiteral("severanceExplanation"),QStringLiteral("severanceWageLookup"),QStringLiteral("severanceMonthlyAverage"),QStringLiteral("smartTaxResult"),QStringLiteral("primaryButton"),QStringLiteral("smartTaxClearResult")}) {
+                auto widget=workspace->findChild<QWidget*>(name);QVERIFY(widget);QVERIFY2(widget->isVisible(),qPrintable(name));
+                for(QWidget* ancestor=widget->parentWidget();ancestor;ancestor=ancestor->parentWidget())
+                    QVERIFY2(ancestor->rect().contains(QRect(widget->mapTo(ancestor,QPoint()),widget->size())),qPrintable(name+" outside "+ancestor->objectName()));
+            }
+            QVERIFY(result->property("completeContentFits").toBool());
+            QVERIFY(window.findChild<QTextBrowser*>("severanceExplanation")->property("completeContentFits").toBool());
+            if(!captures.isEmpty())QVERIFY(window.grab().save(captures+QString("/severance-%1-mode-%2.png").arg(size.width()).arg(mode)));
+        }
+        auto date=workspace->findChild<QDateEdit*>("smartTaxInput_asOfDate");date->setDate(QDate(2000,1,1));
+        workspace->findChild<QPushButton*>("primaryButton")->click();QTRY_VERIFY_WITH_TIMEOUT(workspace->findChild<QPushButton*>("primaryButton")->isEnabled(),30000);
+        QVERIFY(workspace->ResultHtml().isEmpty());
+        if(!captures.isEmpty())QVERIFY(window.grab().save(captures+QString("/severance-%1-error.png").arg(size.width())));
+        date->setDate(QDate(2026,10,12));
+    }
+    workspace->findChild<QPushButton*>("severanceWageLookup")->click();QTest::qWait(40);
+    auto table=workspace->findChild<QTableWidget*>("severanceWageTable");QVERIFY(table);QCOMPARE(table->rowCount(),32);
+    QCOMPARE(table->item(0,0)->text(),QStringLiteral("北京"));QCOMPARE(table->item(0,1)->text(),QStringLiteral("11937.00"));
+    QCOMPARE(table->item(19,1)->text(),QStringLiteral("14553.33"));QCOMPARE(table->item(31,0)->text(),QStringLiteral("新疆"));
+    QCOMPARE(table->verticalScrollBar()->maximum(),0);QCOMPARE(table->horizontalScrollBar()->maximum(),0);
+    if(!captures.isEmpty())QVERIFY(workspace->findChild<QDialog*>("severanceWageDialog")->grab().save(captures+"/severance-wages.png"));
+    workspace->findChild<QPushButton*>("severanceWageClose")->click();QTest::qWait(10);
+}
+
+void SmartTaxTest::severanceHelpPlayback()
+{
+    const QString data=QFINDTESTDATA("../app/assets/severance/provenance.json");QVERIFY(!data.isEmpty());
+    qputenv("SYY_SEVERANCE_HELP_PATH",QFile::encodeName(QFileInfo(data).absolutePath()));
+    MainWindow window;window.resize(1248,828);window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("severance"));
+    const QString captures=QString::fromLocal8Bit(qgetenv("SYY_CAPTURE_SEVERANCE"));
+    for(int topic=0;topic<6;++topic) {
+        auto link=workspace->findChild<QPushButton*>("severanceHelp_"+QString::number(topic));QVERIFY(link);QVERIFY(link->isEnabled());link->click();
+        QTest::qWait(20);auto dialog=workspace->findChild<QDialog*>("severanceHelpDialog");QVERIFY(dialog);QVERIFY(dialog->property("animationReady").toBool());
+        auto play=dialog->findChild<QPushButton*>("severanceHelpPlay");QVERIFY(play);play->click();
+        auto movie=dialog->findChild<QMovie*>("severanceOriginalMovie");
+        const QList<int> originalFrameCounts={256,69,143,213};
+        if(topic<4){QVERIFY(movie);QVERIFY(movie->isValid());QCOMPARE(movie->frameCount(),originalFrameCounts.value(topic));QCOMPARE(movie->state(),QMovie::Running);}
+        play->click();if(movie)QCOMPARE(movie->state(),QMovie::Paused);
+        const int before=movie?movie->currentFrameNumber():dialog->property("currentStep").toInt();
+        dialog->findChild<QPushButton*>("severanceHelpNext")->click();
+        QCOMPARE(movie?movie->currentFrameNumber():dialog->property("currentStep").toInt(),before+1);
+        dialog->findChild<QPushButton*>("severanceHelpRestart")->click();
+        if(movie)QCOMPARE(movie->state(),QMovie::Running);else QCOMPARE(dialog->property("currentStep").toInt(),0);
+        if(!captures.isEmpty()) {
+            if(movie){movie->setSpeed(1000);movie->start();QTRY_VERIFY_WITH_TIMEOUT(movie->currentFrameNumber()>=3,3000);movie->setPaused(true);QTest::qWait(20);}
+            QVERIFY(dialog->grab().save(captures+QString("/severance-help-%1.png").arg(topic)));
+        }
+        dialog->findChild<QPushButton*>("severanceHelpClose")->click();QTest::qWait(20);
+        QVERIFY(!workspace->findChild<QDialog*>("severanceHelpDialog"));
+    }
+    qputenv("SYY_SEVERANCE_HELP_PATH","C:/missing-severance-test-assets");
+    auto missing=new SeveranceUi::HelpDialog(0,workspace);QVERIFY(!missing->property("animationReady").toBool());
+    QVERIFY(!missing->findChild<QPushButton*>("severanceHelpPlay")->isEnabled());delete missing;
+    qunsetenv("SYY_SEVERANCE_HELP_PATH");
 }
 
 int main(int argc,char** argv)

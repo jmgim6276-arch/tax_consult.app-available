@@ -166,7 +166,8 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
          Choice("priceProof","房屋原价证明","能提供购房发票|经主管税务机关确认的评估价|没有购房发票且未评估",{0,1,2}),Money("salePrice","卖给公司的价格",2000000),Money("originalPrice","购房发票原价或确认的评估价",1200000),Money("deedTax","购房时已缴契税",36000),Number("assessedRate","核定土地增值税税率（%）",5)});
     s<<Scenario("salary-raise","工资个税规划","年中涨薪与年终奖规划","qzxchdlg.cpp::on_pushButton_calc_clicked",
         {Integer("raiseMonth","开始涨薪月份",7,2,12),Money("salary","涨薪前月工资",10000),Money("raise","计划每月涨薪额度",2000),Money("bonus","原计划年终奖",36000),Money("social","每月个人社保",1000),Money("fund","每月个人公积金",500),Money("special","每月专项附加扣除",2000)});
-    SmartTaxField localAverage=Money("localAverage","所在地区上年度职工月平均工资"); localAverage.hasDefault=false;
+    SmartTaxField localAverage=Money("localAverage","所在地区上年度职工年平均工资"); localAverage.hasDefault=false;
+    localAverage.hint=QStringLiteral("原方法输入为年值；补偿金页面的地区月平均工资只转换一次为年值。");
     s<<Scenario("severance","工资个税规划","离职补偿金与个税","qlzbcjdlg.cpp::on_pushButton_calc_clicked",
         {Choice("departure","离职情形","主动辞职|被动辞职|单位提出协商解除|员工提出协商解除|过错性辞退|非过错性辞退|经济性裁员",{0,1,2,3,4,5,6},1),Date("employmentDate","入职日期",20200101),Date("asOfDate","离职日期"),Money("averageSalary","员工过去 12 个月平均月工资",10000),Money("lastSalary","员工上月工资（N+1 使用）",10000),localAverage});
     s<<Scenario("personal-business-net","个人代开发票算税","经营所得到手倒算税前","qlwbcdlg.cpp::JYSDJSDS / JYSDHDDS",

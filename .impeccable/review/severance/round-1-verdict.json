@@ -1,0 +1,124 @@
+{
+  "surface": "severance-20261012",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60",
+  "disposition": "fix-before-delivery",
+  "roundsUsed": 1,
+  "automaticVisualRoundsRemaining": 1,
+  "scope": "Independent finish review of existing round-1 native screenshots and reference assets; no source edits, runtime runs, or new captures.",
+  "evidence": {
+    "inspectedAppCaptures": [
+      "severance-1248-empty.png",
+      "severance-1248-error.png",
+      "severance-1248-mode-0.png",
+      "severance-1248-mode-1.png",
+      "severance-1248-mode-2.png",
+      "severance-1248-mode-3.png",
+      "severance-1248-mode-4.png",
+      "severance-1248-mode-5.png",
+      "severance-1248-mode-6.png",
+      "severance-1360-empty.png",
+      "severance-1360-error.png",
+      "severance-1360-mode-0.png",
+      "severance-1360-mode-1.png",
+      "severance-1360-mode-2.png",
+      "severance-1360-mode-3.png",
+      "severance-1360-mode-4.png",
+      "severance-1360-mode-5.png",
+      "severance-1360-mode-6.png",
+      "severance-wages.png"
+    ],
+    "appCaptureDirectory": ".impeccable/review/severance/round-1",
+    "referenceCaptures": [
+      "C:/Users/10255/Pictures/Screenshots/补偿金测算/屏幕截图 2026-10-12 172203.png",
+      "C:/Users/10255/Pictures/Screenshots/补偿金测算/屏幕截图 2026-10-12 172211.png",
+      "C:/Users/10255/Pictures/Screenshots/补偿金测算/屏幕截图 2026-10-12 172314.png",
+      "C:/Users/10255/Pictures/Screenshots/补偿金测算/屏幕截图 2026-10-12 172321.png"
+    ],
+    "originalAssetReference": "build/severance/original-animation-reference.png",
+    "builderReportedVerification": {
+      "targetedRegressionTests": "19 passed; not rerun by this reviewer",
+      "staticChecks": "9 passed; not rerun by this reviewer",
+      "geometry": "All ancestor containment checks and scroll maxima equal to zero passed; not rerun by this reviewer"
+    },
+    "codeRead": [
+      "app/severancepanel.h",
+      "app/smarttaxworkspace.cpp",
+      "app/styles.qss"
+    ],
+    "notACompletePassingRound": true
+  },
+  "observations": [
+    {
+      "severity": "pass",
+      "finding": "Both supported window sizes show all seven departure choices, full explanation, region/date/wage fields, calculate/clear actions, result area and all six help entrances together. No visible page, explanation or result scrollbar.",
+      "evidence": "All 18 main-page captures."
+    },
+    {
+      "severity": "pass",
+      "finding": "Mode 4's six-item explanation and mode 6's long four-note explanation remain legible and complete; N+1 mode 5 shows the prior-month wage field and full compensation narrative without covering controls or footer.",
+      "evidence": "Modes 4, 5 and 6 at 1248 and 1360."
+    },
+    {
+      "severity": "pass",
+      "finding": "Employment and calculation dates render complete YYYY-MM-DD values at both sizes. Empty and date-error messages remain readable in their reserved result area.",
+      "evidence": "All main-page captures, including empty/error at both sizes."
+    },
+    {
+      "severity": "pass",
+      "finding": "The result uses blue with white narrative and warm highlighted amounts, retains the complete supplied process/notes, and does not show the forbidden heading '原版计算过程与说明'.",
+      "evidence": "Successful compensation modes 1, 2, 5 and 6 at both sizes. This is a presentation finding, not independent calculation/policy validation."
+    },
+    {
+      "severity": "pass",
+      "finding": "The wage lookup shows all 32 supplied regions and monthly values, preserves decimal values, includes the 元/月 unit and a close action, and has no scrolling or '历史参考' label.",
+      "evidence": "severance-wages.png compared with reference 172314 and 172321."
+    },
+    {
+      "severity": "acceptable",
+      "finding": "Short explanations and non-compensation results naturally leave space in the shared fixed result/explanation regions. This preserves stable page geometry across long and short modes and is not a material density defect.",
+      "evidence": "Modes 0, 3 and 4 compared with modes 5 and 6."
+    },
+    {
+      "severity": "source-evidence-only",
+      "finding": "Copy/save/open and existing article access are retained in the result context menu with a tooltip. Their native menu appearance and activation are not demonstrated in this capture set.",
+      "evidence": "app/smarttaxworkspace.cpp BuildSeverancePanel."
+    }
+  ],
+  "materialFixes": [
+    {
+      "id": "SV-R1-01",
+      "priority": "P1",
+      "finding": "The selected 补偿金测算 tab clips the leading 补 in the focused state at both supported widths.",
+      "evidence": "All 1248 and 1360 main-page captures; app/styles.qss selected:focus adds padding 0 11px while the detail tab rule uses padding 0 6px.",
+      "correction": "Add a severance-only focus style with the same total horizontal inset as the normal tab and preserve the visible focus border. Save/restore the borrowed tab/style state; do not change global styles. Border 2px plus padding 5px matches normal border 1px plus padding 6px.",
+      "verifyInRound2": "Focused selected tab displays the complete five-character title at both sizes, with no adjacent-tab truncation and visible keyboard focus."
+    },
+    {
+      "id": "SV-R1-02",
+      "priority": "P2",
+      "finding": "The first two departure groups stack their choices vertically, differing from the user's reference horizontal pairs and leaving unused space on their right.",
+      "evidence": "Reference 172211 and 172203 versus all round-1 main-page captures; app/severancepanel.h uses QVBoxLayout for all three groups.",
+      "correction": "Place 主动辞职/被动辞职 and 单位提出/员工提出 side by side within their existing groups. Keep the three dismissal choices vertical, retain the vertical group headings, seven-way exclusivity, full explanation space and blue/white identity.",
+      "verifyInRound2": "Both pairs are complete and readable without overlap at both widths; all seven choices and the full long mode explanations still fit."
+    }
+  ],
+  "unverifiedScope": [
+    {
+      "scope": "Native help dialogs for all six footer topics",
+      "status": "unverified",
+      "reason": "Round-1 native help captures were interrupted by the capture method's arbitrary GIF jump with QMovie CacheNone. This does not demonstrate broken playback, but it also does not establish readable complete dialogs, play/pause/restart/next behavior, or the missing-asset failure appearance.",
+      "next": "Use actual continuous original GIF playback then pause in the single remaining capture batch. Capture all six dialogs and inspect the controls/content. Four recovered originals and two authored step adaptations must remain separately identified."
+    },
+    {
+      "scope": "Result context-menu appearance and activation",
+      "status": "source-evidence-only",
+      "reason": "The source retains these actions; no native context-menu capture or reviewer interaction is available."
+    },
+    {
+      "scope": "Financial/legal correctness, original result parity and user acceptance",
+      "status": "outside-this-visual-verdict",
+      "reason": "The builder's directed regression evidence and user acceptance are separate from screenshot readability. This verdict does not independently approve formulas or policies."
+    }
+  ],
+  "nextApproach": "Apply SV-R1-01 and SV-R1-02 together, retain all existing content, rerun relevant geometry/content tests, rebuild once, then use the remaining round for the corrected main states and complete six-help native capture/review. Do not report a complete visual pass while any required help capture remains unverified."
+}

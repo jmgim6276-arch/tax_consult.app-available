@@ -96,6 +96,8 @@ private:
     void RefreshRecordPage();
     void SyncPeopleDeductions();
     void BuildBatchPlanningPanel();
+    void BuildSeverancePanel();
+    void UpdateSeveranceResultGeometry();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();

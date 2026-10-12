@@ -31,3 +31,11 @@
 - 运行回退原财税或原年度／批量完整目录，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍标注不可用，不作为候选。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+## 补偿金测算模块阶段（2026-10-12）
+
+- 本批用户启动说明及 [Issue #52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)固定起点为 `checkpoint/20261011-knowledge-closeout`／`7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；不追随 main 或新的交接提交。以上“新 Agent 恢复入口”描述的是此前知识收尾阶段，本模块以本批已确认路由继续。
+- [Issue #60](https://github.com/jmgim6276-arch/caishui-suiyue/issues/60)；独立工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/shaggy-cheetah`／分支 `shaggy-cheetah`；源码阶段标签 `checkpoint/20261012-severance-source`。PR 目标 `codex/integrated-financial-payroll-20261010`，声明 PR103 OPEN／Draft、未合并依赖。共享文件已由 slick-emu 在 Issue 协调认领，本文只追加模块阶段。
+- 已恢复蓝白三组离职选项、完整说明及原结果、32 地区工资无滚动弹窗；四个原材料 GIF 与两个原说明分步动画。地区月值只转换一次为原年值 API，计算方法及 oracle 未修改。模块记录与证据见 [SEVERANCE_QT_20261012.md](ui-redesign/SEVERANCE_QT_20261012.md)及 [severance-20261012.json](ui-redesign/evidence/severance-20261012.json)。
+- 本轮 Qt 5.9／MinGW 5.3 i686 `business_engine` Release `-O2` 已构建；19 Pass／0 Fail／0 Skip 定向及相邻回归，九项静态另列。完整候选 `Runtime: pending:checkpoint/20261012-severance-source`，尚待独立目录装包与包内实际验证。原统一 `_02` 的入口、Runtime、manifest／EXE 哈希和用户验收结论保持不变。
+- 源码回退从固定起点另建工作树；候选运行回退使用 `_02` 整目录。下一步：装包、全清单校验、健康／安装运行验证，提交独立 Draft PR 并核对远端标签及 head，随后等待本模块用户验收和整合评审。未验干净 Windows、生产账号、全部报告等价；未合并、未发行、未清理或覆盖旧包。
