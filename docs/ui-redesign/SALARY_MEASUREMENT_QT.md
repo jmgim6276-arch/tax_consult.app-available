@@ -1,6 +1,6 @@
 # 个税测算：Issue #56 模块阶段
 
-需求及续做入口：[Issue #56](https://github.com/jmgim6276-arch/caishui-suiyue/issues/56)，父任务 [#52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)，[Draft PR105](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/105)。执行者 decent-turkey；共享范围由 [slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/56#issuecomment-6116691855)。初阶段 `00596b231c0457e01f70a24c2fd0f5732edb4018` / `checkpoint/20261012-salary-measurement`；输出编排续做标签 `checkpoint/20261012-salary-output-layout`，在该阶段顺序续做。本批固定起点仍为 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` / `checkpoint/20261011-knowledge-closeout`。模块 PR 目标 `codex/integrated-financial-payroll-20261010`，依赖未合入的 [Draft PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)，不采用 PR104 文档交接提交作为源码起点。
+需求及续做入口：[Issue #56](https://github.com/jmgim6276-arch/caishui-suiyue/issues/56)，父任务 [#52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)，[Draft PR105](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/105)。执行者 decent-turkey；共享范围由 [slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/56#issuecomment-6116691855)。初阶段 `00596b231c0457e01f70a24c2fd0f5732edb4018` / `checkpoint/20261012-salary-measurement`；输出编排阶段 `ebb12b166d6c29c16930669b6b9c00f27b634caf` / `checkpoint/20261012-salary-output-layout`；独立试用包交接 `checkpoint/20261012-salary-package-handoff`，无新业务代码。本批固定起点仍为 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` / `checkpoint/20261011-knowledge-closeout`。模块 PR 目标 `codex/integrated-financial-payroll-20261010`，依赖未合入的 [Draft PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)，不采用 PR104 文档交接提交作为源码起点。
 
 ## 本阶段行为
 
@@ -64,6 +64,15 @@ mingw32-make.exe -C build/salary-business -j2
 
 测试环境详见证据；`SYY_LIBRARY_PATH` 使用已验收 `_02/program/library`，工资规则使用本分支既有两份 JSON，`SYY_SKIP_CAPTURE=1`，`SYY_REDUCE_MOTION=1`。运行私有测试全套及证据列出的主窗口槽。视觉轮次另通过 `SYY_SALARY_CAPTURE` 指定新目录，运行 `salaryMeasurementCapture`；同一轮的捕获交 finish reviewer 复核，不能以恢复会话重置预算。
 
-当前统一 Runtime 保持 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，已验收完整入口仍为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd`。本阶段没有新完整运行包或统一交付结论。[当前版本](../current-version.md)末尾单独记录模块阶段。
+统一 Runtime 保持 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，已验收完整入口仍为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd`。上述源码／输出阶段没有新完整包；用户追加要求后已另建下列模块候选，不改写统一交付结论。[当前版本](../current-version.md)末尾单独记录模块阶段。
 
-下次先读当前版本、本 Issue 和协调评论，核对 `decent-turkey` 分支、输出阶段标签、PR head 及未提交现场；审阅三块编排和本模块证据，再决定用户验收及完整候选包验证。视觉预算已2/2，不自动追加截图轮次。源码回退用固定基线另建 worktree；运行回退选已验收 `_02` 整目录，不能只换 EXE。测试生成的未跟踪 `sample-contracts.json` 和 `scenario-registry.json` 留在原现场，不纳入本模块提交。Issue 保持 OPEN，PR 保持 Draft；不合并、发布或清理。
+下次先读当前版本、本 Issue 和协调评论，核对 `decent-turkey` 分支、包交接标签、PR head 及未提交现场；用户试用下列候选并记录结论。视觉预算已2/2，不自动追加截图轮次。源码回退用固定基线另建 worktree；运行回退选已验收 `_02` 整目录，不能只换 EXE。测试生成的未跟踪 `sample-contracts.json` 和 `scenario-registry.json` 留在原现场，不纳入本模块提交。Issue 保持 OPEN，PR 保持 Draft；不合并、发布或清理。
+
+## 独立试用包（2026-10-12）
+
+用户指出缺少直接可打开的交付入口，本轮补独立内部试用包；[打开START.cmd](../../build/salary-measurement-preview-20261012_01/START.cmd)，进入 **智能算税 → 工资个税规划 → 个税测算**，旁边的“个税测算试用说明.txt”有匿名金额及预期结果。完整本机入口：`C:/Users/10255/.paseo/worktrees/1j4cssp1/decent-turkey/build/salary-measurement-preview-20261012_01/START.cmd`。build目录不入Git，源码评审证据仍在本PR。
+
+- Runtime源码 `ebb12b166d6c29c16930669b6b9c00f27b634caf`；交接文档提交不会改变运行源码。manifest SHA256 `a6ee37a07ce449e229b8c9d59361efa2beb99896c6bd8c7c86274d673dbbdd50`；EXE SHA256 `e9afb8ce44e085c0688aa80a872b4589de6dd154289a621c5443b2f9698cdf99`。本轮业务构建核对目标已最新，退出0，沿用该源码已编译的Release EXE。
+- 从已验收_02清单逐件复制，5521个运行项（5520program＋START）、3个辅助文件，5524项长度／哈希全过，program无额外未声明文件。两份工资配置与当前源码哈希相同；Qt／PDFium／workers／全部文库／合同／PPT完整保留；不采用老板收入PR106的源码或包。
+- 本轮实际包内EXE健康命令退出0，开发Qt路径移除，仅包内依赖和Windows路径；会检查workers及PPT模板并导入包内Python的pptx／matplotlib／lxml／PIL。组件51／主窗口6通过，合计57 Pass、0 Fail、按需截图1 Skip；测试使用候选Qt DLL／plugins及主窗口文库和规则JSON，组件部分规则夹具读相同SHA源JSON。Qt5Test.dll仅放独立核验目录，不纳入program清单；没有新拍。
+- 本地完整证据 `build/salary-package-verification-20261012/package-verification.json` 和组件／主窗口txt/xml，精简记录归入[模块证据](evidence/salary-measurement-20261012.json)。尚未实际用户验收、干净Windows、生产账号或全报告等价；包内install verification／四类报告导出未重跑，健康检查不声称报告验收。已验收_02清单及EXE再次核对未变。

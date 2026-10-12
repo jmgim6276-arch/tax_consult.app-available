@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "recordedAtUtc": "2026-10-12T04:02:03.691077+00:00",
+  "recordedAtUtc": "2026-10-12T06:11:33.464556+00:00",
   "module": "工资个税规划 / 个税测算",
-  "stage": "Located output sample; three-line inline formatter verified in native tests and two-round native screenshot review; module user acceptance pending",
+  "stage": "Independent complete internal module preview delivered with verified payload, packaged EXE health and deployed-resource native tests; user acceptance pending",
   "moduleOwner": "decent-turkey",
   "integrationOwner": "slick-emu",
   "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/56",
@@ -11,7 +11,7 @@
   "sourceRepository": "jmgim6276-arch/tax_consult.app-available",
   "worktree": "C:/Users/10255/.paseo/worktrees/1j4cssp1/decent-turkey",
   "branch": "decent-turkey",
-  "checkpoint": "checkpoint/20261012-salary-output-layout",
+  "checkpoint": "checkpoint/20261012-salary-package-handoff",
   "fixedBaseline": {
     "tag": "checkpoint/20261011-knowledge-closeout",
     "commit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
@@ -682,6 +682,26 @@
     {
       "path": "build/salary-module-intake-20261011/ui-shell-regression-output-format.log",
       "sha256": "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b"
+    },
+    {
+      "path": "build/salary-business/package-build-confirm.log",
+      "sha256": "7f93de4b7bdbec14f74b6a21fade764ead251f0b5ff0882e0dfbebd35984e5e1"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/package-staging.log",
+      "sha256": "975d753310c2f63eb9bab6fb9c3559c179b07ea1f514f55b869e5f23d9c3fc2d"
+    },
+    {
+      "path": "build/salary-module-intake-20261011/package-verification-run.log",
+      "sha256": "01b1e5684fc3062c865f7f96fd7c01342040bfb87555cf1530b6d3c5f74a1477"
+    },
+    {
+      "path": "build/salary-package-verification-20261012/component.txt",
+      "sha256": "feeb2a957a185ba2af8f4ff1dde3155d2e90bb055f57d3c1106d5b75d4424bd3"
+    },
+    {
+      "path": "build/salary-package-verification-20261012/main-window.txt",
+      "sha256": "d760e48b480bb154b9d95a5e9845b031cb417c63565e80361c929c40bd33ac9d"
     }
   ],
   "preservedUntrackedOutputs": [
@@ -690,21 +710,21 @@
   ],
   "notPerformed": [
     "module user acceptance",
-    "deployed complete new runtime package validation",
     "clean Windows",
     "production account",
     "all report equivalence",
     "exact cropped-wage-input parity",
     "merge",
     "customer distribution",
-    "cleanup"
+    "cleanup",
+    "Packaged --verify-install and four report exports not rerun; health check is not report equivalence"
   ],
   "rollback": {
     "source": "New worktree at checkpoint/20261011-knowledge-closeout / 7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
     "runtime": "Entire accepted _02 package; do not replace only the EXE"
   },
-  "nextStep": "Verify checkpoint/PR head and actual remote checks; review three-line output and native visual evidence, then arrange module user acceptance and any full candidate package with integration owner; no new automatic visual rounds",
-  "remotePublication": "Same Draft PR105; verify new stage head and remote peeled tag after push; initial-stage SUCCESS is historical, not new-head CI",
+  "nextStep": "Verify PR105/remote package-handoff checkpoint and actual new source checks; user opens independent START.cmd and enters salary measurement, tests three result areas and annual optional fund; record acceptance without merging or replacing accepted _02",
+  "remotePublication": "Verify new doc-handoff head, peeled checkpoint and actual checks after push; executable source remains ebb12b and unified accepted runtime remains a69e",
   "initialStageVerification": {
     "checkpoint": "checkpoint/20261012-salary-measurement",
     "moduleBuild": {
@@ -968,6 +988,88 @@
     ],
     "scope": "Initial module stage; not rerun or relabelled as output-stage checks"
   },
-  "stageBaseCommit": "00596b231c0457e01f70a24c2fd0f5732edb4018",
-  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/105"
+  "stageBaseCommit": "ebb12b166d6c29c16930669b6b9c00f27b634caf",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/105",
+  "priorSourceStageCheckpoint": "checkpoint/20261012-salary-output-layout",
+  "independentPreviewPackage": {
+    "entry": "C:/Users/10255/.paseo/worktrees/1j4cssp1/decent-turkey/build/salary-measurement-preview-20261012_01/START.cmd",
+    "sourceCommit": "ebb12b166d6c29c16930669b6b9c00f27b634caf",
+    "manifestSha256": "a6ee37a07ce449e229b8c9d59361efa2beb99896c6bd8c7c86274d673dbbdd50",
+    "exeSha256": "e9afb8ce44e085c0688aa80a872b4589de6dd154289a621c5443b2f9698cdf99",
+    "payload": {
+      "passed": 5524,
+      "failed": 0,
+      "programFiles": 5520,
+      "runtimeFilesIncludingLauncher": 5521,
+      "auxiliaryFiles": 3,
+      "noUndeclaredProgramFiles": true
+    },
+    "health": {
+      "exitCode": 0,
+      "versionArgument": "0.2.0.914",
+      "durationSeconds": 3.016,
+      "command": [
+        "program/caishui-ui-shell.exe",
+        "--update-health-check",
+        "0.2.0.914"
+      ],
+      "developerQtPathRemoved": true,
+      "scope": "Actual packaged EXE loads runtime, required workers/templates and imports bundled PPT Python dependencies",
+      "installVerificationRun": false,
+      "fourReportExportsRun": false
+    },
+    "nativeTests": [
+      {
+        "name": "component",
+        "slots": [],
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "totals": "Totals: 51 passed, 0 failed, 0 skipped, 0 blacklisted, 858ms",
+        "log": "build/salary-package-verification-20261012/component.txt",
+        "logSha256": "feeb2a957a185ba2af8f4ff1dde3155d2e90bb055f57d3c1106d5b75d4424bd3",
+        "executableSha256": "c0bffdf59610b143ddc7cabf81a7a9beb61788da5b37b42f2b36159f8fb2a1c6",
+        "environment": "Candidate Qt DLLs/plugins, library and two payroll JSON files; separate test-only Qt5Test.dll",
+        "skipReason": null
+      },
+      {
+        "name": "main-window",
+        "slots": [
+          "salaryMeasurementIntegration",
+          "annualOptionalFundAndAlignedInputs",
+          "annualFieldIcons",
+          "annualInlineResult",
+          "salaryMeasurementCapture"
+        ],
+        "passed": 6,
+        "failed": 0,
+        "skipped": 1,
+        "exitCode": 0,
+        "totals": "Totals: 6 passed, 0 failed, 1 skipped, 0 blacklisted, 3946ms",
+        "log": "build/salary-package-verification-20261012/main-window.txt",
+        "logSha256": "d760e48b480bb154b9d95a5e9845b031cb417c63565e80361c929c40bd33ac9d",
+        "executableSha256": "f12ffd4b5c88c3f7a7650acc852d3524c78137dc5f0b8dd01aa47fa4a42c7642",
+        "environment": "Candidate Qt DLLs/plugins, library and two payroll JSON files; separate test-only Qt5Test.dll",
+        "skipReason": "Optional screenshot capture deliberately not rerun: visual budget already 2/2"
+      }
+    ],
+    "passed": 57,
+    "failed": 0,
+    "optionalSkipped": 1,
+    "newVisualRounds": 0,
+    "acceptedPackageUnchanged": true,
+    "candidateUserAccepted": false,
+    "toolchain": "Qt 5.9 / MinGW 5.3.0 i686 business_engine Release -O2; original per-file closure rule",
+    "qt5TestHelper": {
+      "path": "build/salary-package-verification-20261012/Qt5Test.dll",
+      "sha256": "8d4cd17720ef3daef222fce391c8556b90004b4cf9521f5abcbff02f34863354",
+      "testOnly": true,
+      "includedInProgramPayload": false
+    },
+    "fixtureProvenance": "Main-window fixtures load candidate library/social/deduction files. Component tests use candidate Qt DLL/plugins; some QFINDTESTDATA rule fixtures load source JSON whose hash equals candidate JSON.",
+    "verificationReceiptSha256": "77c0e17f5bfecc4209e577c3788f4881c74baf3ba461839f248026d55c5bd6cd",
+    "verificationReceiptPath": "build/salary-package-verification-20261012/package-verification.json",
+    "packageUserGuide": "build/salary-measurement-preview-20261012_01/个税测算试用说明.txt"
+  }
 }
