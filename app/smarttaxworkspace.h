@@ -99,6 +99,10 @@ private:
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
+    void UpdatePeopleResultGeometry();
+    void RestorePeoplePage();
+    void OpenPeopleSocialContribution();
+    void OpenPeopleDeductionItems();
     void ClearFieldErrors();
     void OpenSocialContribution();
     bool ConfigureSocialContribution(int requestedMode);
@@ -209,6 +213,16 @@ private:
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
     int m_annualResultWidth = 0;
+    Qt::ScrollBarPolicy m_peopleResultVerticalPolicy = Qt::ScrollBarAsNeeded;
+    Qt::ScrollBarPolicy m_peopleFormVerticalPolicy = Qt::ScrollBarAsNeeded;
+    int m_peopleFormContentsSpacing = 12;
+    QString m_peopleFormStyle;
+    int m_peopleResultMinimumHeight = 120;
+    int m_peopleResultMaximumHeight = QWIDGETSIZE_MAX;
+    qreal m_peopleResultTextWidth = -1;
+    qreal m_peopleResultDocumentMargin = 0;
+    SocialContributionRules m_peopleSocialRules;
+    DeductionSnapshot m_peopleDeductions;
     LibraryCatalog m_materialCatalog;
     QWidget* m_materialLinks = nullptr;
     QGridLayout* m_materialGrid = nullptr;

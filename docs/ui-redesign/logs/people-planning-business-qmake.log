@@ -1,0 +1,11 @@
+qmake.exe : Project MESSAGE: This project is using private headers and will therefore be tied to this specific Qt modul
+e build version.
+At C:\Users\10255\.paseo\worktrees\1j4cssp1\massive-beaver\build\people-planning-task0-20261011\build-people.ps1:15 cha
+r:9
++         & (Join-Path $qtRoot 'bin/qmake.exe') (Join-Path $repoRoot 'a ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Project MESSAGE... build version.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Project MESSAGE: Running this project against other versions of the Qt modules may crash at any arbitrary point.
+Project MESSAGE: This is not a bug, but a result of using Qt internals. You have been warned!

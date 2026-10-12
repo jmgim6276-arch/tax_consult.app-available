@@ -31,3 +31,15 @@
 - 运行回退原财税或原年度／批量完整目录，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍标注不可用，不作为候选。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+## 多人领收入 / Issue #59 模块阶段（2026-10-12）
+
+本节仅记录 massive-beaver 的独立模块阶段；上文已验收统一完整包、固定基线及统一交付结论保留。任务与允许共享范围见 [Issue #59](https://github.com/jmgim6276-arch/caishui-suiyue/issues/59)及 [模块记录](ui-redesign/PEOPLE_PLANNING_20261012.md)。
+
+- 工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/massive-beaver`，分支 `massive-beaver`；固定完整祖先 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` / `checkpoint/20261011-knowledge-closeout`。
+- 本次源码检查点 `checkpoint/20261012-people-ui-source`。PR → `codex/integrated-financial-payroll-20261010`，提交链接与实际远端 checks 在后续候选交接阶段登记；PR103 → main 仍为未合入依赖。不追随新 head，不重复 cherry-pick PR101/102/98。
+- 多人蓝白同屏展示、完整原版正文、五位置与输入汇总、数字尾部对齐、年薪弹窗复用；用户确认只回填原版每月固定扣除。原引擎公式及公共保存正文保持，退出多人恢复共用宿主属性。
+- 实际 Qt 完整回归 66 Pass / 0 Fail / 1 按需截图 Skip，定向验证和最多两轮截图见 [源码证据](ui-redesign/evidence/people-planning-source.json)。Qt5.9/MinGW5.3 i686 business_engine Release -O2 编译通过，无全局 float-store；九项静态检查与运行结果分开。保留早期失败和修正说明，机械扫描的既有 DESIGN 漂移不改共享文件。
+- 模块候选 Runtime `pending:checkpoint/20261012-people-ui-source`：独立完整目录另组装并实际验证后追加身份。此时统一 Runtime 仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，统一 `_02` 完整入口和 manifest/EXE 哈希均不变。
+- 未验：用户验收、干净 Windows、生产账号、其他屏幕/DPI/缩放、全原版报告等价；无合并、客户发行、清理或旧包覆盖。
+- 回退：模块源码在固定起点另建工作树；运行选择已验收 `_02` 整目录。下一步：从源码检查点组装并验证独立模块候选，提交 Draft PR，核对远端 head/peeled tags/checks 后交付 START.cmd 等待用户操作验收。
