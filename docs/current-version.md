@@ -31,3 +31,14 @@
 - 运行回退原财税或原年度／批量完整目录，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍标注不可用，不作为候选。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+## Issue #55 模块阶段（涨薪规划，2026-10-12）
+
+本段仅记录 light-squid 的独立模块阶段，范围已由 [slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/55#issuecomment-6118749932)，不更改上方统一交付结论。本批固定起点为 `checkpoint/20261011-knowledge-closeout` → `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，本工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/light-squid`，分支 `feat/qt-salary-raise-20261012`。本批说明及 Issue #52 覆盖上方旧“下一批尚未指定”提示，源码起点未迁移。
+
+- 任务：[Issue #55](https://github.com/jmgim6276-arch/caishui-suiyue/issues/55)；PR 目标 `codex/integrated-financial-payroll-20261010`，依赖 PR103 OPEN／Draft、未合入。后续共享冲突由 slick-emu 协调 PR105／106／107，各场景分支保留。
+- 源码阶段检查点：`checkpoint/20261012-salary-raise-source`；candidate 检查点拟定 `checkpoint/20261012-salary-raise-candidate`。只修改涨薪私有组件／测试、获批场景接入和本模块文档，没有配置或算法修改。
+- 实际专属 12 Pass／0 Fail／1 按需截图 Skip；44 条原版全文及呈现正文一致。两个实际截图批次各 3 Pass／0 Fail／0 Skip，原生视觉 reviewer 最终 ship（本页范围），预算 2/2。最终样式版共享完整回归 56 Pass／0 Fail／1 按需批量截图 Skip。Qt5.9／MinGW5.3 i686 business_engine Release -O2 完整编译通过，无全局 float-store，单文件规则保留。具体日志／哈希／失败修复见[模块证据](ui-redesign/SALARY_RAISE_QT.md)。
+- 本源码阶段 Runtime `pending:checkpoint/20261012-salary-raise-candidate`；拟独立 `build/salary-raise-preview-20261012/START.cmd`，尚未装包或执行健康／安装验证时不称运行候选通过。统一 Runtime 仍 unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc；完整 `_02/START.cmd` 入口及其 manifest／EXE 身份保留。
+- 回退：本模块源码用固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 另建 worktree；运行用已验收 `_02` 整目录，不只覆盖 EXE。未合并、未客户发行、未清理或覆盖旧包及现场。
+- 下一步：保存源码提交／标签和 Draft PR；独立完整候选逐件核验，实际运行健康／安装验证，补模块候选阶段后交用户验收，再由 slick-emu 协调整合。干净 Windows、生产账号、全报告等价仍未验。

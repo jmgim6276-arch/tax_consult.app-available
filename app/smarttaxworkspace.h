@@ -3,6 +3,7 @@
 #include <QToolButton>
 
 #include "smarttaxengine.h"
+#include "salaryraisepanel.h"
 #include "librarycatalog.h"
 #include "workauthorization.h"
 #include <QWidget>
@@ -96,6 +97,7 @@ private:
     void RefreshRecordPage();
     void SyncPeopleDeductions();
     void BuildBatchPlanningPanel();
+    void BuildSalaryRaisePanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
@@ -153,6 +155,8 @@ private:
     QMap<QString,QLabel*> m_fieldLabels;
     QList<QGridLayout*> m_fieldGrids;
     QMap<QString,QWidget*> m_inputs;
+    QPointer<SalaryRaisePanel> m_salaryRaisePanel;
+    SalaryRaiseState m_salaryRaiseState;
     SocialContributionRules m_socialRules;
     DeductionSnapshot m_deductions;
     QMap<QString,QLabel*> m_fieldErrors;
