@@ -37,8 +37,14 @@ Qt 5.9／MinGW 5.3.0 i686 真实编译智能算税测试程序及完整 `busines
 
 ## 运行包、回退与续做
 
-源码阶段检查点 `checkpoint/20261012-severance-source`；完整候选运行包尚待新目录装包与本轮健康／安装验证。已验收统一 `_02` 的 Runtime 保持 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，入口及哈希不变。
+源码阶段 `ae34911cbd5976334d229857b9b2aef739181e63`／`checkpoint/20261012-severance-source`；包级交接 `checkpoint/20261012-severance-handoff` 仅更新文档，实际 Runtime 保持源码阶段 SHA。[PR112](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/112) OPEN／Draft，目标为约定整合分支。源码阶段远端 annotated tag 的 commit 及分支 head 已核对一致，push／tag 两个 Source checks SUCCESS；PR 与交接提交触发的 checks 另核对，不沿用旧结果。
+
+独立候选入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261012_01/START.cmd`。候选 manifest SHA256 `1a6dd54133a73df7a4f2192c4b2ab94ea127954ca3942b78b474541107568700`；EXE SHA256 `e2a8acb687634befbd6a0f4c129bac91091207793c7ddf1aa744638ee0b66c24`。装包前基线 5523 项长度和哈希逐项通过；按清单复制，不带入未列出的本机运行状态；新增四 GIF 与 provenance，辅助目录新增验收说明，保留原 START.cmd。候选 5526 个运行清单文件、3 个辅助文件在实际运行后再次全量核对通过。
+
+包内 `--update-health-check 0.2.0.914` 及 `--verify-install` 均 exit 0；使用候选自身的 library／workers／Python／PPT 配置，不靠外部文库路径。读取全部 149 篇文章和 1506 项合同，匿名示例 Excel 实际生成财务／税务 HTML 与 PPTX 四报告。既有 `tests/verify-integrated-exports.py` 核对四份报告非空、两个 PPTX ZIP／XML 与五风格按实际页面循环通过，财务 17 页、税务 21 页。本轮没有新增财税截图或全报告视觉等价声明。
+
+已验收统一 `_02` 的 Runtime 保持 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，实际复核 manifest／EXE 哈希仍为 `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`／`9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。此模块候选不改写其统一交付结论。
 
 用户验收操作：打开本模块候选 `START.cmd`，进入“智能算税 → 工资个税规划 → 补偿金测算”；依次选七种离职方式，查看解释、地区弹窗、测算／清空、元与万元切换和六个帮助入口。输入、解释、完整结果和底部入口须同屏，且无滚动；非过错辞退须显示上月工资；切页返回保留输入。
 
-本模块源码回退从固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 另建工作树；运行回退用 `财税工资_统一整合_20261010_02` 整目录，不能覆盖单个 EXE。下一步为新建独立完整候选，验证全部清单文件及包内健康／安装入口，提交独立 Draft PR 后等待用户验收与整合评审；未授权合并或客户发行。干净 Windows、生产账号、全部报告等价及截图工资适用年度仍未验。
+本模块源码回退从固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 另建工作树；运行回退用 `财税工资_统一整合_20261010_02` 整目录，不能覆盖单个 EXE。下一步先核对远端 PR112 head／交接标签及上述实际候选身份，按用户对额外视觉轮的决定处理剩余项，等待模块用户验收与整合负责人评审；未授权合并或客户发行。干净 Windows、生产账号、全部报告等价及截图工资适用年度仍未验。
