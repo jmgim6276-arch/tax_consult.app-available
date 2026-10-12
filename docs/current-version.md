@@ -48,3 +48,13 @@
 以上源码阶段后，新增并复现“计算期间配置更新”缺返回阶段校验，补 `income-forms` 私有结果返回校验；重新完整 Qt 58/0/1、九项静态及业务编译通过，第二轮本页六图已检查（视觉预算2/2）。当前源码标签预定 `checkpoint/20261012-income-forms-state-guard`，阶段起点 `2de3f5ef0e1960fd568dadc571ecb3715146f698`，固定祖先/统一运行入口保留。模块 [Draft PR111](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/111)目标不变。
 
 最终业务 EXE `00ba40ecfdc6f9e1133f860a404df316a89ba39b782f0cdaa32c6a881a5af8c1`；模块 Runtime `pending:checkpoint/20261012-income-forms-state-guard`，最终候选拟 `C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_02/START.cmd`。模块 `_01` 只保存前一阶段，不作最终交付，不覆盖/删除。原始编译日志保留，归档尾空格规范化后的 diff check 通过。下一步对新源码实际装包/健康/安装/START 验证，补运行 SHA/manifest、最终远端 head/tag/checks和用户试用说明；回退仍为固定祖先及统一 `_02` 整目录。
+
+### 本模块最终候选交接
+
+以上 pending 为先前阶段记录。本页当前唯一试用候选是 `C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_02/START.cmd`，**不替代上方统一已验收完整包**。
+
+- 运行源码 `d76b257458a82da16a6eb7181cf2f9b9b97571c8` / `checkpoint/20261012-income-forms-state-guard`；manifest `51cec5353cbaf64d26a6991258d553b12b098865751d8cabf300d3368c3c815c`，EXE `00ba40ecfdc6f9e1133f860a404df316a89ba39b782f0cdaa32c6a881a5af8c1`。
+- 5521运行+3辅助逐件长度/哈希通过，健康/安装四类实际导出 exit0、149文章/1506合同；实际 START 创建本候选主窗口并确认进程存活。最终源码 Qt58/0/1、9静态及Release编译通过；视觉2/2图来自同界面源码测试程序，非包内本页图。
+- 本文档交接标签预定 `checkpoint/20261012-income-forms-package-handoff`，阶段起点上述运行源码；Runtime `unchanged:d76b257458a82da16a6eb7181cf2f9b9b97571c8`。PR111仍Draft，最终远端head/tag/new checks提交后核对，不沿用旧head成功。
+- 三条原文资料缺口和原增值税文字/算式疑点保留于[本页说明](modules/income-forms-20261012.md)，未擅改公式、资料绑定或政策。未验真实Windows缩放/干净Windows/生产账号/全报告等价，用户本页试用待确认。统一入口/Runtime、固定祖先、其他模块、旧包和工作树均保留。
+- 下一步用户试用本页并在Issue #57记录结论；整合负责人按授权评审，源码回退固定祖先另建worktree，运行回退统一 `_02` 整目录；不合并、发行或清理。

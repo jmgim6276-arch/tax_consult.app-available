@@ -4,7 +4,7 @@
     "fixedBaseCommit":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
     "fixedBaseTag":  "checkpoint/20261011-knowledge-closeout",
     "sourceCheckpoint":  "checkpoint/20261012-income-forms-state-guard",
-    "runtimeStatus":  "pending-module-package",
+    "runtimeStatus":  "verified-internal-module-candidate",
     "unifiedRuntimeSourceCommit":  "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
     "unifiedManifestSha256":  "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
     "businessExeSha256":  "00ba40ecfdc6f9e1133f860a404df316a89ba39b782f0cdaa32c6a881a5af8c1",
@@ -51,5 +51,29 @@
                         "full report parity unverified"
                     ],
     "merged":  false,
-    "customerReleased":  false
+    "customerReleased":  false,
+    "runtimeSourceCommit":  "d76b257458a82da16a6eb7181cf2f9b9b97571c8",
+    "handoffCheckpoint":  "checkpoint/20261012-income-forms-package-handoff",
+    "package":  {
+                    "entry":  "C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_02/START.cmd",
+                    "manifestSha256":  "51cec5353cbaf64d26a6991258d553b12b098865751d8cabf300d3368c3c815c",
+                    "exeSha256":  "00ba40ecfdc6f9e1133f860a404df316a89ba39b782f0cdaa32c6a881a5af8c1",
+                    "runtimeFiles":  5521,
+                    "auxiliaryFiles":  3,
+                    "verifiedFiles":  5524,
+                    "mismatches":  0,
+                    "healthExitCode":  0,
+                    "installExitCode":  0,
+                    "articles":  149,
+                    "contracts":  1506,
+                    "launcherProcessId":  26984,
+                    "launcherVerified":  true,
+                    "userAccepted":  false
+                },
+    "configurationDuringWorkerRegression":  {
+                                                "redFailures":  1,
+                                                "finalFullPassed":  58,
+                                                "finalFullFailed":  0,
+                                                "finalFullSkipped":  1
+                                            }
 }
