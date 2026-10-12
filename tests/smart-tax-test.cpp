@@ -147,6 +147,7 @@ class SmartTaxTest : public QObject
 private slots:
     void materialLinksAndLibraryNavigation();
     void bossIncomeWorkflow();
+    void bossIncomeEmptyLifecycle();
     void sourceOracle();
     void dialogOracle();
     void restoredDialogOracle();
@@ -3291,6 +3292,68 @@ void SmartTaxTest::reportValidation()
     r=Example("company-closure"); r.values["receivables"]=-10; QVERIFY(SmartTaxEngine::Calculate(r).ok);
 }
 
+void SmartTaxTest::bossIncomeEmptyLifecycle()
+{
+    for(const QSize& size:{QSize(1248,828),QSize(1360,860)}) {
+        MainWindow window;window.resize(size);
+        auto navigation=window.findChild<QListWidget*>("moduleList");QVERIFY(navigation);
+        navigation->setCurrentRow(ModuleRow(navigation,"smart-tax"));
+        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
+        auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
+        const auto verifyFields=[&]() {
+            for(const char* id:{"profit","people","social","fund","special"}) {
+                auto edit=workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));QVERIFY(edit && edit->isVisible());
+                const QRect field(edit->mapTo(form->viewport(),QPoint()),edit->size());
+                QVERIFY2(form->viewport()->rect().contains(field),qPrintable(QString::fromLatin1(id)+
+                    QString(" clipped: field=%1,%2 %3x%4 viewport=%5x%6")
+                    .arg(field.x()).arg(field.y()).arg(field.width()).arg(field.height())
+                    .arg(form->viewport()->width()).arg(form->viewport()->height())));
+            }
+            QCOMPARE(page->verticalScrollBar()->maximum(),0);
+            QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            QCOMPARE(form->verticalScrollBar()->maximum(),0);
+            QCOMPARE(form->horizontalScrollBar()->maximum(),0);
+            auto missing=workspace->findChild<QLabel*>("bossIncomeMissingNote");QVERIFY(missing && missing->isVisible());
+            QVERIFY(page->viewport()->rect().contains(QRect(missing->mapTo(page->viewport(),QPoint()),missing->size())));
+            for(int index=0;index<4;++index) {
+                auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+                QVERIFY(link && link->isVisible());
+                QVERIFY(page->viewport()->rect().contains(QRect(link->mapTo(page->viewport(),QPoint()),link->size())));
+            }
+        };
+        QVERIFY(workspace->OpenScenario("boss-income"));window.show();QTest::qWait(80);verifyFields();
+        for(const char* previous:{"salary","annual-planning","bonus-planning","batch-planning"}) {
+            QVERIFY(workspace->OpenScenario(previous));QTest::qWait(20);
+            auto tabs=workspace->findChild<QTabBar*>("smartTaxScenario");QVERIFY(tabs);
+            int boss=-1;for(int index=0;index<tabs->count();++index)if(tabs->tabData(index).toString()=="boss-income")boss=index;
+            QVERIFY(boss>=0);QTest::mouseClick(tabs,Qt::LeftButton,Qt::NoModifier,tabs->tabRect(boss).center());
+            QTest::qWait(80);verifyFields();
+        }
+        workspace->ShowHome();QTest::qWait(20);
+        auto category=workspace->findChild<QPushButton*>("smartTaxCategory_salary");QVERIFY(category && category->isVisible());
+        category->click();QTest::qWait(80);verifyFields();
+        auto input=[&](const char* id){return workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));};
+        input("profit")->setText("3004000");input("people")->setText("9");
+        auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);
+        calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
+        auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+        QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+        QVERIFY(result->toPlainText().contains("2735970.00"));
+        verifyFields();clear->click();QTest::qWait(80);verifyFields();
+        QVERIFY(workspace->ResultHtml().isEmpty());QCOMPARE(input("fund")->text(),QString("500.00"));
+        QCOMPARE(input("special")->text(),QString("2000.00"));
+        // A queued boss geometry update must not apply to the next scenario.
+        QVERIFY(workspace->OpenScenario("salary"));QVERIFY(workspace->OpenScenario("boss-income"));
+        QVERIFY(workspace->OpenScenario("salary"));QTest::qWait(80);
+        QVERIFY(workspace->findChild<QLabel*>("bossIncomeElapsed")->isHidden());
+        QCOMPARE(form->verticalScrollBarPolicy(),Qt::ScrollBarAsNeeded);
+        QCOMPARE(workspace->minimumHeight(),0);
+        QVERIFY(workspace->OpenScenario("boss-income"));QTest::qWait(80);verifyFields();
+    }
+}
+
 void SmartTaxTest::bossIncomeWorkflow()
 {
     MainWindow window;window.resize(1248,828);window.show();
@@ -3353,9 +3416,11 @@ void SmartTaxTest::bossIncomeWorkflow()
     for(const char* id:{"profit","people","social","fund","special"})input(id)->setText(QString::number(request.values[id],'f',0));
     const auto expected=SmartTaxEngine::Calculate(request);QVERIFY(expected.ok);
     QTextDocument original;original.setHtml(expected.detailHtml);
+    const QString expectedNarrative=QString(original.toPlainText()).remove(QStringLiteral("原版计算过程与说明"));
     const auto normalize=[](const QString& value){return value.simplified();};
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
-    QCOMPARE(normalize(result->toPlainText()),normalize(original.toPlainText()));
+    QCOMPARE(normalize(result->toPlainText()),normalize(expectedNarrative));
+    QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
     QVERIFY(result->toPlainText().contains(QStringLiteral("最后整体缴税")));
     QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
     QVERIFY(elapsed->text().startsWith(QStringLiteral("计算耗时：")));
@@ -3371,7 +3436,7 @@ void SmartTaxTest::bossIncomeWorkflow()
         QCOMPARE(result->horizontalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
         QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
         QCOMPARE(page->horizontalScrollBar()->maximum(),0);
-        QCOMPARE(normalize(result->toPlainText()),normalize(original.toPlainText()));
+        QCOMPARE(normalize(result->toPlainText()),normalize(expectedNarrative));
         QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
         QVERIFY(result->mapTo(page->viewport(),QPoint(0,result->height())).y()<=page->viewport()->height());
         QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
@@ -3432,7 +3497,7 @@ void SmartTaxTest::bossIncomeWorkflow()
         const auto expectedSample=SmartTaxEngine::Calculate(sample);QVERIFY2(expectedSample.ok,qPrintable(expectedSample.error));
         QTextDocument sampleOriginal;sampleOriginal.setHtml(expectedSample.detailHtml);
         calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
-        QCOMPARE(normalize(result->toPlainText()),normalize(sampleOriginal.toPlainText()));
+        QCOMPARE(normalize(result->toPlainText()),normalize(QString(sampleOriginal.toPlainText()).remove(QStringLiteral("原版计算过程与说明"))));
         if(sampleIndex==0)QVERIFY(result->toPlainText().contains("324403.52"));
         for(const QSize& size:sizes) {
             window.resize(size);QTest::qWait(80);

@@ -2810,6 +2810,10 @@ void SmartTaxWorkspace::ChangeScenario()
         m_ownershipConfirmed->isEnabled()) m_ownershipConfirmed->setChecked(true);
     UpdateBodyLayout();
     if(sample) QTimer::singleShot(0,this,[this](){UpdateBodyLayout();});
+    if(scenario.id=="boss-income") QTimer::singleShot(0,this,[this](){
+        // New fields are polished and their size hints settle after the scene is shown.
+        if(CurrentScenario().id=="boss-income")UpdateBossIncomeResultGeometry();
+    });
 }
 
 void SmartTaxWorkspace::UpdateMaterialLinks()
@@ -4590,7 +4594,7 @@ void SmartTaxWorkspace::CalculationFinished()
             // Preserve every worker paragraph; compact only this scenario's on-screen typography.
             QString preview=BlueSamplePreview(result.detailHtml);
             preview.replace(QLatin1String("font-size:15px"),QLatin1String("font-size:14px"),Qt::CaseInsensitive);
-            preview.replace(QLatin1String("<h3>"),QLatin1String("<h3 style='font-size:16px;margin:0 0 4px'>"));
+            preview.remove(QStringLiteral("<h3>原版计算过程与说明</h3>"));
             preview.replace(QLatin1String("<p>"),QLatin1String("<p style='margin-top:3px;margin-bottom:3px;line-height:125%'>"));
             m_result->setHtml(preview);
             m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);

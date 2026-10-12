@@ -205,7 +205,7 @@
   "prUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/106",
   "handoffCheckpoint": "checkpoint/20261012-boss-income-package-handoff",
   "initialEvidenceScope": "Original UI stage fa0412e and _01; the old outer-scroll contract and visual review do not verify the new single-screen request.",
-  "currentStage": "singleScreenRevision",
+  "currentStage": "emptyStateRevision",
   "singleScreenRevision": {
     "coordination": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/54#issuecomment-6118629526",
     "startCommit": "efe0b813d997256a581fbbda5c1e70ef7b1a2c04",
@@ -397,5 +397,165 @@
       "all-report equivalence"
     ],
     "handoffCheckpoint": "checkpoint/20261012-boss-income-single-screen-handoff"
+  },
+  "emptyStateRevision": {
+    "startCommit": "16a2701b01917394fd81ce0af4c08ec317e45c04",
+    "baseCommit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "sourceCheckpoint": "checkpoint/20261012-boss-income-empty-state",
+    "coordination": "Existing boss-exclusive scope reconfirmed via user-authorized Codex thread 01a12aa2-26d9-7e82-ac21-46b022e4523e; Issue #54 records it.",
+    "issueStage": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/54#issuecomment-6119693867",
+    "reference": {
+      "resultSha256": "3723c9f0c19956dadf2bcb0c64e9ae1a5d1d78b3338fac88b8852617d03758ef",
+      "emptySha256": "af228d17fc6e7fd931fde2f51e2d8c645444621d2233c6fd37ee741d81187b96",
+      "resultLayoutAcceptedForSource": "e75b249ac377ab411ee779f3385330e68723c225",
+      "wholeModuleAccepted": false,
+      "inputs": {
+        "profit": 3004000,
+        "incomeRate": 25,
+        "people": 9,
+        "social": 1000,
+        "fund": 500,
+        "special": 2000
+      },
+      "afterTax": 2735970.0
+    },
+    "cause": "Synchronously fixed the input panel before new scene field size hints settled; subsequent unchanged viewport had no resize trigger. A boss-guarded queued geometry update restores full visibility.",
+    "reproduction": {
+      "command": "smart-tax-test.exe bossIncomeEmptyLifecycle",
+      "oldFailures": 10,
+      "oldInputPanelHeight": 223,
+      "oldFormViewportHeight": 180,
+      "settledInputSizeHintHeight": 264,
+      "fixedInputPanelHeight": 307,
+      "fixedFormViewportHeight": 264
+    },
+    "tests": {
+      "fullSuite": {
+        "passed": 58,
+        "failed": 0,
+        "skipped": 1
+      },
+      "combinedBossSlots": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "workerOracleCases": 414,
+      "bossWorkerOracleCases": 54,
+      "windowSizes": [
+        [
+          1248,
+          828
+        ],
+        [
+          1360,
+          860
+        ]
+      ],
+      "devicePixelRatio": 1,
+      "entryPaths": [
+        "cold start",
+        "salary tab",
+        "annual tab",
+        "bonus tab",
+        "batch tab",
+        "home category",
+        "clear after calculation",
+        "rapid leave and return"
+      ],
+      "everyInputRectangleContained": true,
+      "allFooterRectanglesContained": true,
+      "outerScrollMaximum": 0,
+      "innerScrollMaximum": 0,
+      "currentScenarioGuardsQueuedCallback": true,
+      "debugInstrumentationRemoved": true,
+      "allNarrativeParagraphsMatchOriginalExceptRequestedWrapperHeading": true,
+      "originalSavedHtmlUnchanged": true,
+      "requestedPreviewHeadingAbsent": true,
+      "fullDocumentHeight": 202,
+      "resultViewportHeight": 204
+    },
+    "build": {
+      "exitCode": 0,
+      "configuration": "Qt 5.9 / MinGW 5.3 i686 business_engine Release -O2",
+      "globalFloatStore": false,
+      "originalSingleFileRulePreserved": true,
+      "rawExeSha256": "a3b2cf3740e3d931413c2c9ab3c12e6c776deaadd0380fb9a15230d4a2214b76"
+    },
+    "candidate": {
+      "status": "pending-staging",
+      "output": "build/boss-income-preview-20261012_03",
+      "unifiedRuntimeUnchanged": true,
+      "previousCandidatesPreserved": true
+    },
+    "visual": {
+      "historicalAutomaticRoundsUsed": 2,
+      "additionalRoundApproval": "still awaiting prior reply",
+      "newCaptureExecuted": false,
+      "newVersionUserAccepted": false
+    },
+    "staticDetector": {
+      "path": "build/boss-income-task0/empty-lifecycle-detector.json",
+      "findings": []
+    },
+    "sourceFiles": [
+      {
+        "path": "app/smarttaxworkspace.cpp",
+        "sha256": "a5a8f56029f8745918cd97a9a0f049b8193d135182278eb359b8fd51bdfde3f1"
+      },
+      {
+        "path": "tests/smart-tax-test.cpp",
+        "sha256": "9efe3e11a70702f051573c48b8c0129e89e4f3702926e94e6a28087732bae73b"
+      }
+    ],
+    "logs": [
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-build-red.log",
+        "sha256": "f14b9cc0920d3cf49b8cc07e0c7f290339a3c225f2ab8d88a259abd421078a39"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-business-build.log",
+        "sha256": "90d489ab80d14e7c06988c759a4586d54378b34830cd98a9ec8ee58ef0e5da94"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-final-build.log",
+        "sha256": "ed29b1607e2773e7f54137f208484e3511bd924a6a32f17533d677e29fb95613"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-full-tests.log",
+        "sha256": "b769e146e1f819dcadeb56db20b25e05350cfcc5166eb2fb6fc1aee11fdc29c5"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-probe-build.log",
+        "sha256": "f14b9cc0920d3cf49b8cc07e0c7f290339a3c225f2ab8d88a259abd421078a39"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-probe.log",
+        "sha256": "7adb4b4cb26cdab645103ed30641e1bf97af420004b66ede5f531307c60e9026"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-red.log",
+        "sha256": "68786de0ba247711c742909d0f725566faeacb4fd4a9a4708d80daa1d9ffb6de"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-target-final.log",
+        "sha256": "f80a713d1c50bc2f7351f8a115399dde498c9d0b6f6b063f38f6763bb05e5ebc"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-timer-build.log",
+        "sha256": "e80d9d9aaf56523e8293b10a78e2344dd0f5dc892fd0a46f64fd8c7f94497a16"
+      },
+      {
+        "path": "build/boss-income-task0/empty-lifecycle-timer.log",
+        "sha256": "5762e788a163a3a69e0fe199aa25c32007103fa90d3cfb0be5d5c2efd31dead3"
+      }
+    ],
+    "unverified": [
+      "new user visual acceptance",
+      "new automated capture awaiting approval",
+      "clean Windows",
+      "production account",
+      "all-report equivalence"
+    ]
   }
 }
