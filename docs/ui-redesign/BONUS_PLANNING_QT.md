@@ -77,3 +77,11 @@ mingw32-make -j2
 按[impeccable SKILL.md](C:/Users/10255/.codex/skills/impeccable/SKILL.md)“Additional rounds require the user's approval.”，已问第五轮仅修额外高度场景，用户答复仍待。局部具体补丁在本工作树build/bonus-planning-task0-20261011/round5-container-proposal.patch，未应用。此等待不阻断用户截图实际尺寸的已授权候选交付；额外压力场景的失败不会隐藏或称为完成。
 
 源码阶段之后以其提交SHA构建/核对新完整候选`build/bonus-planning-preview-20261012_02`；当前资源已独立暂存、旧EXE未替换，不作新入口。保留旧候选d91fd…和统一_02不变。下一步：完成实际最小窗口范围的候选包验证/文档检查点/PR远端核定；用户决定是否授权第五轮，若授权，再修/复核额外场景。干净Windows、生产账号、全报告等价和用户模块验收仍未完成，无合并/客户发行/清理。
+
+### 实际最小窗口候选包与文档阶段
+
+源码/候选Runtime `1039d9d7d19c74d80aa37c38b10b947a8f83d0e6` / `checkpoint/20261012-bonus-planning-minimum-source`；源码阶段远端3个Source checks SUCCESS。这些CI不抵消专属默认套件额外场景的1个真实失败。文档阶段 `checkpoint/20261012-bonus-planning-minimum-candidate`；实际最终head和checks在PR/Issue核定，不沿用旧head。
+
+本轮独立候选唯一入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/stoic-baboon/build/bonus-planning-preview-20261012_02/START.cmd`，manifest SHA256 `e0935fce305625e78e08b717d2109f3873fc4ec0689a8e94c38e3b06b5ac5f65`，EXE SHA256 `36904fd0b74ee4754359640a1d69dd6bc9d7c5f23556b0dc6c5c040c7cb965b6`。5522运行文件+3辅助文件再次逐件核对，保留可变日志；实际新EXE健康/安装退出均0，149篇文库/1506项合同、包内PPT环境及四份财务/税务HTML/PPTX生成/结构验证通过，非原报告等价。该候选只承接实际最小客户区和原两尺寸已通过范围；额外39px仍失败/待授权，不能称全压力通过。
+
+原候选目录/Runtime d91fd…及统一已验收_02完整保留，文档追加不改变本轮新Runtime。下一步：用户从新候选复核实际最小画面及输入/结果/四条链接；若授权第五轮，再应用保留补丁修额外场景并严格复核。不合并/客户发行/清理；干净Windows、生产账号、全报告等价与用户验收仍未完成。

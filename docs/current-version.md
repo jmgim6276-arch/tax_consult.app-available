@@ -56,3 +56,10 @@
 - 默认专属Qt实际13 Pass/1 Fail/1按需截图Skip；失败`extra-height-loss39`保留，实际`observed-client`通过，未削弱断言。原共享56 Pass/0 Fail/1按需截图Skip、九项本地源码检查通过；完整business_engine Release编译退出0，-O2/无全局float-store/单文件规则不变。证据见[模块说明](ui-redesign/BONUS_PLANNING_QT.md)及机器JSON。
 - Runtime：统一a69e2da8…及旧模块候选d91fd498…和原hash保持；新候选 `pending:checkpoint/20261012-bonus-planning-minimum-source`，独立目录build/bonus-planning-preview-20261012_02仅资源暂存、未完成包级核验。本源码阶段不能把旧manifest当新包验证。
 - 下一步：先完成用户实际最小窗口范围的候选包验证/交付核定；第五轮额外场景修正须等已提出问题的用户答复，具体未应用补丁/失败日志保留。回退本模块源码在固定7edebb标签另建worktree；运行回退统一已验收_02整目录，旧模块候选亦保留。干净Windows/生产账号/全报告等价和用户验收未完成；无合并/客户发行/清理。
+
+### Issue #53 实际最小窗口候选验证阶段
+
+- 文档检查点 `checkpoint/20261012-bonus-planning-minimum-candidate`；源码/候选Runtime `1039d9d7d19c74d80aa37c38b10b947a8f83d0e6` / minimum-source标签。PR107仍OPEN/Draft、目标/固定7edebb来源/PR103依赖不变。该源码stage三个Source checks实际SUCCESS，最终文档head另核。
+- 本轮入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/stoic-baboon/build/bonus-planning-preview-20261012_02/START.cmd`；manifest `e0935fce305625e78e08b717d2109f3873fc4ec0689a8e94c38e3b06b5ac5f65`，EXE `36904fd0b74ee4754359640a1d69dd6bc9d7c5f23556b0dc6c5c040c7cb965b6`，5522运行文件+3辅助文件逐件校验，保留可变日志；新EXE健康/安装退出0、四类生成/结构检查通过。文档提交不改变Runtime；旧候选和统一_02不覆盖。
+- 实际最小客户区1232×789及原两尺寸已通过，14px全文保留；额外39px的三结果图仍裁切。专属默认13 Pass/1 Fail/1按需截图Skip保留，不当全套通过；共享56 Pass/0 Fail/1按需截图Skip。Round4 13/16通过、3失败；第5轮仍待用户选择，无追加未授权截图。
+- 下一步：用户验收新候选实际最小画面；追加授权后再修额外场景/复核。回退源模块可用上一95d9bc3候选标签或固定基线另建worktree；运行整目录回退统一_02/原模块候选。干净Windows、生产账号、全报告等价和用户验收待，无合并/发行/清理。

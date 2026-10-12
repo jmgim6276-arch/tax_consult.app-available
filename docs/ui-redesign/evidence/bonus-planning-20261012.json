@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "recordedOn": "2026-10-12",
   "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/53",
-  "stage": "observed-minimum-source-verified-extra-height-case-failed",
+  "stage": "observed-minimum-candidate-verified-extra-pressure-case-failed",
   "fixedBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
-  "checkpoint": "checkpoint/20261012-bonus-planning-minimum-source",
+  "checkpoint": "checkpoint/20261012-bonus-planning-minimum-candidate",
   "branch": "stoic-baboon",
-  "moduleCommit": null,
+  "moduleCommit": "1039d9d7d19c74d80aa37c38b10b947a8f83d0e6",
   "modulePR": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/107",
   "coordination": {
     "owner": "slick-emu",
@@ -89,7 +89,7 @@
     "app/minimum-wage/regions.json": "a7f400445b24be22cb0df38f3a098aec462fc0c0cfb2e0cadffee9a81db8f021",
     "tests/bonus-planning-test.cpp": "873fe3e23a452cb3d1b29824f7505877e5b77c2cbbb2c4538650e3fc7fd76767",
     "tests/bonus-planning-test.pro": "f739686b9340f9a6dc21315b6ec5e442e3b5bde134b7110a826a754dbbeaaad9",
-    "docs/ui-redesign/BONUS_PLANNING_QT.md": "1d9a758c6e702bec6951916227378c21eac522ca4426d2734a698d92b3371ed2",
+    "docs/ui-redesign/BONUS_PLANNING_QT.md": "290cdd4ad2363d32bacfc19c3f469edf130fe58fd6ac74682ff77fa77e5363fd",
     "app/smarttaxworkspace.h": "42e046eda1b495e13d7034bf7692c67b8e8c2f25abf6e164db330d8d65d48e0c",
     "app/smarttaxworkspace.cpp": "494ad7bc126638d64326164a46f83bf19427cbcd3e5e33277c34e169d90b36f1",
     "app/mainwindow.cpp": "13afe6155dcee3a591389c43b412f06e971b05cf9b139e793d17ce56dfac23ae"
@@ -380,11 +380,10 @@
     }
   },
   "pending": [
-    "actual-minimum candidate full manifest/health/install verification",
-    "checkpoint push/head/checks verification",
-    "user acceptance",
-    "user decision on extra visual round5",
-    "extra-height39 correction",
+    "user actual-minimum acceptance",
+    "user decision for extra round5",
+    "extra-height39 fix; default Qt test remains failing",
+    "latest document head/tag/checks verification",
     "coordinated module integration"
   ],
   "notPerformed": [
@@ -424,10 +423,59 @@
     "type": "local source regression scripts; not Qt runtime or report parity"
   },
   "candidate": {
-    "state": "pending independent module candidate verification",
-    "directory": "build/bonus-planning-preview-20261012_02",
-    "sourceReference": "checkpoint/20261012-bonus-planning-minimum-source",
-    "accepted": false
+    "state": "verified-local-package-and-observed-minimum-only",
+    "entry": "C:/Users/10255/.paseo/worktrees/1j4cssp1/stoic-baboon/build/bonus-planning-preview-20261012_02/START.cmd",
+    "runtimeSource": "1039d9d7d19c74d80aa37c38b10b947a8f83d0e6",
+    "sourceCheckpoint": "checkpoint/20261012-bonus-planning-minimum-source",
+    "manifestSha256": "e0935fce305625e78e08b717d2109f3873fc4ec0689a8e94c38e3b06b5ac5f65",
+    "executableSha256": "36904fd0b74ee4754359640a1d69dd6bc9d7c5f23556b0dc6c5c040c7cb965b6",
+    "files": 5522,
+    "auxiliaryFiles": 3,
+    "userAccepted": false,
+    "extraHeightLoss39Passed": false,
+    "verification": {
+      "state": "passed-local-package",
+      "healthExitCode": 0,
+      "installExitCode": 0,
+      "runtimeFilesVerified": 5522,
+      "auxiliaryFilesVerified": 3,
+      "mutableLogsExcluded": 2,
+      "reports": [
+        {
+          "type": "financial",
+          "format": "html",
+          "bytes": 84041,
+          "sha256": "94f8d18a10c70c45e68aa677ea64da9cc98937796f81e0d853985e770b936fda",
+          "htmlDocumentPresent": true
+        },
+        {
+          "type": "tax",
+          "format": "html",
+          "bytes": 105003,
+          "sha256": "e8e877ba9f6fd817ca6feff12f6faa8cf716437e7febe7345f5862a7f12c8770",
+          "htmlDocumentPresent": true
+        },
+        {
+          "type": "financial",
+          "format": "pptx",
+          "bytes": 2138362,
+          "sha256": "28b77cc57556cfd3795f3721f87506386e2fcaa1d723b9066d5438bd10b5bfde",
+          "zipCrcPassed": true,
+          "xmlPartsParsed": 865
+        },
+        {
+          "type": "tax",
+          "format": "pptx",
+          "bytes": 3606836,
+          "sha256": "8516f9f61d7b086b4e30fab6c22db31ac64f23c6bb815c0d9eedd554cb8b25cd",
+          "zipCrcPassed": true,
+          "xmlPartsParsed": 1726
+        }
+      ],
+      "reportsEquivalentClaimed": false,
+      "healthReceiptSha256": "3d57e0d70e388c7264c7e8c1868e8d16eabeb31864d5ee0278ba2012f802b979",
+      "installReceiptSha256": "0b131dc4bc24de0d6b3d5f47d40eaf10bc41c53159522ce1310f74605de7d6eb"
+    }
   },
   "notVerified": [
     "clean Windows",
@@ -435,7 +483,7 @@
     "all-report same-input parity"
   ],
   "sourceCheckpoint": "checkpoint/20261012-bonus-planning-minimum-source",
-  "latestPRHeadReference": "checkpoint/20261012-bonus-planning-minimum-source",
+  "latestPRHeadReference": "checkpoint/20261012-bonus-planning-minimum-candidate",
   "sourceStageRemoteVerification": {
     "head": "d91fd4982c6e109a1ef487b7c21c05e7d33304db",
     "peeledTag": "d91fd4982c6e109a1ef487b7c21c05e7d33304db",
