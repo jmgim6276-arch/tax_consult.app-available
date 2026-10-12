@@ -46,6 +46,13 @@ SmartTaxRequest Request(const QJsonObject& input)
     for(auto item=input.begin();item!=input.end();++item)request.values.insert(item.key(),item.value().toDouble());
     return request;
 }
+QString ExpectedNarrative(const QString& original)
+{
+    QString plain=QTextDocumentFragment::fromHtml(original).toPlainText();
+    const QString heading=QStringLiteral("原版计算过程与说明\n");
+    if(plain.startsWith(heading))plain.remove(0,heading.size());
+    return plain;
+}
 bool DoubleClickMinimum(int row,int column)
 {
     auto dialog=dynamic_cast<MultiSourceMinimumWageDialog*>(QApplication::activeModalWidget());
@@ -135,9 +142,10 @@ void MultiSourceIncomeTest::originalCompleteOutput()
         const QString digest=QString::fromLatin1(QCryptographicHash::hash(original.toUtf8(),QCryptographicHash::Sha256).toHex());
         QCOMPARE(digest,sample["sha256"].toString());
         QCOMPARE(QTextDocumentFragment::fromHtml(MultiSourceIncomePanel::PreviewHtml(result.detailHtml)).toPlainText(),
-                 QTextDocumentFragment::fromHtml(result.detailHtml).toPlainText());
+                 ExpectedNarrative(result.detailHtml));
         QVERIFY(MultiSourceIncomePanel::FitResult(&preview,result.detailHtml));
-        QCOMPARE(preview.toPlainText(),QTextDocumentFragment::fromHtml(result.detailHtml).toPlainText());
+        QCOMPARE(preview.toPlainText(),ExpectedNarrative(result.detailHtml));
+        QVERIFY(!preview.toPlainText().contains(QStringLiteral("原版计算过程与说明")));
         QCOMPARE(preview.verticalScrollBar()->maximum(),0);
         ++compared;
     }
@@ -378,7 +386,7 @@ void MultiSourceIncomeTest::fullResultFitsWithoutScrolling()
 {
     const auto result=SmartTaxEngine::Calculate(Request(QJsonObject{{"gross",700000},{"social",2011.28},
         {"fund",2112.48},{"special",6583.67},{"region",1}}));QVERIFY(result.ok);
-    const QString expected=QTextDocumentFragment::fromHtml(result.detailHtml).toPlainText();
+    const QString expected=ExpectedNarrative(result.detailHtml);
     QTextBrowser browser;browser.setStyleSheet("background:#103D6B;");browser.resize(950,282);browser.show();QTest::qWait(20);
     QVERIFY(MultiSourceIncomePanel::FitResult(&browser,result.detailHtml));
     QCOMPARE(browser.toPlainText(),expected);QCOMPARE(browser.verticalScrollBar()->maximum(),0);
@@ -405,13 +413,16 @@ void MultiSourceIncomeTest::mainWindowFullTextAndVisibility()
         auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");
         auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(outer && form);
         auto browser=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(browser);
+        auto report=workspace->findChild<QPushButton*>("smartTaxOpenReport");QVERIFY(report);QVERIFY(report->isHidden());
         auto footer=workspace->findChild<QWidget*>("multiSourceFooter");QVERIFY(footer);
         QCOMPARE(outer->verticalScrollBar()->maximum(),0);QCOMPARE(form->verticalScrollBar()->maximum(),0);
         QVERIFY(Inside(footer,form->viewport()));QVERIFY(Inside(browser,form->viewport()));
         FillReference(workspace);auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();
         QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QVERIFY(!workspace->ResultHtml().isEmpty());
         QTest::qWait(30);
-        QCOMPARE(browser->toPlainText(),QTextDocumentFragment::fromHtml(expected.detailHtml).toPlainText());
+        QCOMPARE(browser->toPlainText(),ExpectedNarrative(expected.detailHtml));
+        QVERIFY(!browser->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+        QVERIFY(report->isHidden());QVERIFY(workspace->ResultHtml().contains(QStringLiteral("原版计算过程与说明")));
         QCOMPARE(browser->property("revealProgress").toInt(),100);QVERIFY(browser->property("multiSourcePreviewFits").toBool());
         QCOMPARE(browser->verticalScrollBar()->maximum(),0);QCOMPARE(browser->horizontalScrollBar()->maximum(),0);
         QCOMPARE(form->verticalScrollBar()->maximum(),0);QCOMPARE(outer->verticalScrollBar()->maximum(),0);
@@ -453,7 +464,8 @@ void MultiSourceIncomeTest::mainWindowOriginalOracle()
         }
         auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();QTRY_VERIFY(calculate->isEnabled());
         QVERIFY(!workspace->ResultHtml().isEmpty());auto browser=workspace->findChild<QTextBrowser*>("smartTaxResult");
-        QCOMPARE(browser->toPlainText(),QTextDocumentFragment::fromHtml(expected.detailHtml).toPlainText());
+        QCOMPARE(browser->toPlainText(),ExpectedNarrative(expected.detailHtml));
+        QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isHidden());
         QVERIFY(browser->property("multiSourcePreviewFits").toBool());QCOMPARE(browser->verticalScrollBar()->maximum(),0);
         QCOMPARE(window.findChild<QScrollArea*>("smartTaxScrollArea")->verticalScrollBar()->maximum(),0);
         QCOMPARE(workspace->findChild<QScrollArea*>("smartTaxFormScroll")->verticalScrollBar()->maximum(),0);
@@ -481,10 +493,13 @@ void MultiSourceIncomeTest::mainWindowDraftsUnitsAndExitRestoration()
     for(const QString& id:{QStringLiteral("salary"),QStringLiteral("annual-planning"),QStringLiteral("bonus-planning"),
             QStringLiteral("boss-income"),QStringLiteral("salary-raise"),QStringLiteral("batch-planning")}) {
         QVERIFY(workspace->OpenScenario(id));QTest::qWait(20);
+        if(id=="salary" || id=="boss-income" || id=="salary-raise" || id=="bonus-planning")
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isHidden());
         QCOMPARE(browser->verticalScrollBarPolicy(),vertical);QCOMPARE(browser->horizontalScrollBarPolicy(),horizontal);
         QVERIFY(!browser->property("multiSourceOriginalHtml").isValid());QVERIFY(!browser->property("multiSourcePreviewFits").isValid());
         QVERIFY(!workspace->findChild<QWidget*>("smartTaxMultiSourceFields"));
         QVERIFY(workspace->OpenScenario("multi-source-income"));QTest::qWait(20);
+        QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isHidden());
         custom=workspace->findChild<QLineEdit*>("multiSourceCustomMinimum");QCOMPARE(custom->text(),QStringLiteral("0.320000"));
         QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_gross")->text(),QStringLiteral("70.000000"));
         QCOMPARE(workspace->findChild<QComboBox*>("smartTaxInput_salaryFloor")->currentData().toInt(),2);
@@ -548,6 +563,7 @@ void MultiSourceIncomeTest::mainWindowErrorsPermissionAndStaleReplies()
     QVERIFY(!workspace->ResultHtml().isEmpty());
     auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);clear->click();
     QVERIFY(workspace->ResultHtml().isEmpty());QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_gross")->text(),QStringLiteral("700000"));
+    QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isHidden());
 }
 
 void MultiSourceIncomeTest::mainWindowMaterials()

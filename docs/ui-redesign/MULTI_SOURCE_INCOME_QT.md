@@ -5,6 +5,26 @@
 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，分支 terrible-dugong，
 目标 codex/integrated-financial-payroll-20261010；PR103 OPEN/Draft 未合入依赖保留。
 
+## 当前补充修订：隐藏标题与报告链接（2026-10-12）
+
+用户提供181311截图后明确：结果预览去掉“原版计算过程与说明”标题，
+本页不展示“打开完整报告”链接。仅移除精确匹配的开头h3；18组引擎
+完整SHA256保持，纯文本期望仅扣除该标题及其分隔换行，计算正文／
+数字／顺序全部一致。保存的原HTML仍包含原标题，其他场景入口按原规则恢复。
+
+修订起点2117c7cad1620c45b2123bcb18840ebd0c477ce8，仍源于固定7edebb，
+继续PR109；源码检查点checkpoint/20261012-multi-source-income-trim。
+最新专属20 Pass/0 Fail/1按需捕获Skip，既有定向39/0/0，9静态检查exit0，
+business_engine Release -O2实际make exit0。空态、完成、清空和返回均无
+报告入口；salary/bonus/boss/raise入口恢复也验证。1248/1360结果均282高，
+正文14px、文档高212，表单／结果／整页maximum=0，底部资料完整可见。
+日志trim-test.log、affected-regression-trim.log和build-trim.*.log保留。
+
+独立新候选_02另建，前候选_01及统一已验收_02均保留。新Runtime／
+清单身份在源码提交后的交接阶段核定。此前两轮原生截图是旧版本历史，
+本轮未追加自动捕获，不声称新修订视觉验收。用户截图SHA256：
+e6bf6ba7f1148978179c6db4704564ab396526631fc4cfef9451d3d64a9d18b8。
+
 ## 实现与范围
 
 原先本页使用下拉工资模式、问号帮助和通用逐字结果。现在三种下限

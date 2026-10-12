@@ -41,3 +41,12 @@
 - [PR109](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109) OPEN/Draft；独立内部候选入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_01/START.cmd`，Runtime verified:eea874c56167ea1acca497200fb2b05592b952ca，manifest 8d518fc404aacc94b9e577bd80df836f573a20cf0ede801e6df210bcaa96697e，EXE 730d20b053f28bae9e4312685822cb466dcb39f3d372d4d30b0afc4b2587f9df。本机健康/install exit0，5521运行项+3辅助项全哈希核对、5520原运行项不变；149文章/1506合同/两HTML和两PPTX生成，ZIP/XML结构通过；不是全报告等价或客户安装验收。它不替代已验收统一包。统一Runtime unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc、manifest cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5及EXE 9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4保持。
 - 一篇底部资料缺明确正文，禁用并说明；原生单选未选轮廓较淡，留用户试用确认。用户验收、干净Windows、生产账号和全报告等价未验，无合并/客户发行/清理或旧包覆盖。
 - 回退本模块源码使用固定7edebb标签另建worktree；运行回退用_02整目录，不能只换EXE。下一步推送交接检查点、核对远端head/tag及实际Source checks；用户试用候选本页并记录验收，后续获授权组合整合由slick-emu协调。文档交接不改变运行SHA。
+
+
+## Issue #58 模块修订：去掉结果标题和报告入口（2026-10-12）
+
+- 用户181311截图指定本页删除“原版计算过程与说明”标题、隐藏“打开完整报告”链接；已按原认领范围修订本页预览／可见性，原计算正文与导出保留，其他场景入口恢复。此节覆盖本模块前阶段关于这两项展示的约定，不改变统一验收正文。
+- 修订起点2117c7cad1620c45b2123bcb18840ebd0c477ce8，固定祖先仍7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9；源码检查点checkpoint/20261012-multi-source-income-trim，继续PR109目标codex/integrated-financial-payroll-20261010及PR103未合入依赖。
+- 本轮专属20 Pass/0 Fail/1按需捕获Skip，18组引擎原SHA及去标题后全部正文逐字一致，空态/完成/清空/返回不显示报告链接，其他场景入口恢复；1248/1360结果282高、正文14px、高212，内外maximum=0。既有39/0/0、9静态exit0及business Release -O2构建exit0。两轮历史视觉2/2保留，本轮无新自动捕获或视觉验收声明。
+- 新独立候选本工作树build/multi-source-income-preview-20261012_02/START.cmd另建，实际Runtime／manifest在本阶段提交后核定；前模块_01、统一已验收_02及其a69e2da8 Runtime／manifest／EXE均保留，不覆盖或清理。
+- 回退本轮修订源码为checkpoint/20261012-multi-source-income-package-handoff；模块功能整体回退固定7edebb另建worktree，运行回退统一_02整目录。下一步核对新候选健康/install/清单、提交交接检查点、更新PR109并核对新head/tag/checks，用户再试用。

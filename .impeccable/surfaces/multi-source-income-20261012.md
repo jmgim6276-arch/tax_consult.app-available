@@ -39,3 +39,5 @@ global design sidecar predates DESIGN.md. Apply native Qt checks here. Global
 PRODUCT.md/design-sidecar changes are outside this module's shared-file claim.
 
 Final evidence: 21 module tests, 39 affected regression tests, 18 actual main-window oracle outputs and zero inner/form/page scroll. First-round entry-theme/line-height/empty-label defects were corrected in round two. Native unchecked radio outlines remain faint under incumbent global drawing; user trial pending, no pixel-parity claim.
+
+User refinement 2026-10-12 181311: remove only the exact leading UI heading and hide this scene's full-report link. Narrative and original exports are preserved; no additional automatic visual round. Old captures remain historical, revised functional/geometry evidence uses trim-test.log.

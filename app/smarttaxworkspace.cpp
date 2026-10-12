@@ -2093,7 +2093,7 @@ void SmartTaxWorkspace::ChangeScenario()
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison && !batch);m_export->setVisible(!sample && !comparison);
-    m_openReport->setVisible(scenario.id!="annual-planning");
+    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income");
     m_result->setContextMenuPolicy(scenario.id=="annual-planning"?
         Qt::NoContextMenu:Qt::CustomContextMenu);
     if(!multiSource && !dualVat) {
