@@ -53,3 +53,12 @@
 - [Draft PR110](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/110) → `codex/integrated-financial-payroll-20261010`，OPEN/Draft未合并；PR103未合入依赖与固定祖先不变。源码 head `1f6d9ef6a265c05633b970dc740795bbee0af727` 三个 Source checks SUCCESS；本交接文档提交的最终 head/peeled tag/实际 checks 以 PR110 和 Issue #59 的最终核对记录为准，不沿用旧结果。
 - 新运行证据只覆盖上述匿名安装/导出/启动。多人业务/原生布局来自同源码Qt测试与两轮截图，未对候选EXE重新截图。用户视觉/操作验收、干净Windows、生产账号、其他屏幕/DPI/字体及全部原报告等价仍未验。
 - 回退与下一步：源码在共同固定起点另建工作树，运行回退 `_02` 整目录。先核对 PR110 head、交接标签、候选清单及 Issue59，再由用户从候选 START.cmd 验收多人页；未来共享整合和任何合并需整合负责人协调及明确授权。无清理、发布、合并或旧包覆盖。
+
+### 用户追加：多人输入问号与编辑图标（2026-10-12）
+
+- 用户新截图及明确答复：删除输入旁全部“？”，仅保留社保/专项弹窗编辑图标，靠近对应字段，金额及月数右对齐；[续做记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/59#issuecomment-6122886549)。标题处测算单操作/表格帮助保留其功能。
+- 从本任务 `d4de9050d737ed1b753a15c8b82b1b32ceb69d89` 续做，共同固定祖先仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；PR110/目标分支/PR103未合入依赖不变。源码检查点 `checkpoint/20261012-people-fields-source`。
+- 多人私有单位宽度/间距、输入帮助装配、月份只读右对齐、编辑图标DPR绘制修正；不修改年薪图标helper、公式或弹窗口径。[本阶段证据](ui-redesign/evidence/people-planning-fields-source.json)记录实际定向及共享回归，原完整Qt66/0/1明确为上一源码的历史运行。
+- 本阶段候选 `pending:checkpoint/20261012-people-fields-source`，装包验证后另追加Runtime身份；当前已验证模块Runtime仍 `1f6d9ef6a265c05633b970dc740795bbee0af727`、候选_01保留，统一 `_02`及其Runtime/哈希/入口也保持。
+- 历史截图预算2/2保留，本阶段依据用户现图和真实控件几何/功能检查，无新截图，不新增视觉验收通过结论。其他DPI/字体/屏幕、用户验收与生产/干净Windows未验。
+- 下一步：按此源码另建字段精简完整候选并验证，更新PR110/Issue，核对新head/标签/checks，交用户验收。源码回退另建固定祖先worktree，运行回退统一 `_02` 整目录；不清理、合并或覆盖旧包。

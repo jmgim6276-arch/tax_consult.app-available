@@ -674,6 +674,24 @@ QString Amount(double value)
     return QLocale(QLocale::English).toString(std::abs(value)<0.0005 ? 0 : value,'f',2);
 }
 
+QIcon PeopleFieldIcon()
+{
+    QPixmap pixmap(40,40);
+    pixmap.setDevicePixelRatio(2);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    // The painter already accounts for the pixmap's device pixel ratio.
+    painter.setPen(QPen(QColor("#37668F"),1.5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRoundedRect(QRectF(2.5,2.5,11,14),1.5,1.5);
+    painter.drawLine(QPointF(5,6),QPointF(10,6));
+    painter.drawLine(QPointF(5,9),QPointF(8,9));
+    painter.drawLine(QPointF(10,15),QPointF(17,8));
+    painter.drawLine(QPointF(11.5,16.5),QPointF(18.5,9.5));
+    painter.drawLine(QPointF(10,15),QPointF(11.5,16.5));
+    return QIcon(pixmap);
+}
 QIcon AnnualFieldIcon(bool edit)
 {
     QPixmap pixmap(40,40);
@@ -2292,12 +2310,15 @@ void SmartTaxWorkspace::ChangeScenario()
                     m_currentUnit==SmartTaxRequest::Yuan?QStringLiteral("元"):QStringLiteral("万元"),
                     "smartTaxPeopleUnit",cell);
                 unit->setObjectName("smartTaxPeopleUnit_"+f.id);
-                unit->setWordWrap(false);unit->setFixedWidth(f.id=="months"?18:30);
+                inputRow->setSpacing(4);
+                unit->setWordWrap(false);
                 unit->setStyleSheet(QStringLiteral("color:#163A5F;font-size:13px;"));
+                unit->setFixedWidth(unit->fontMetrics().width(unit->text())+2);
                 inputRow->addWidget(unit);
                 if(f.kind==SmartTaxField::Money)
                     connect(m_unit,QOverload<int>::of(&QComboBox::currentIndexChanged),unit,[this,unit](int){
                         unit->setText(m_currentUnit==SmartTaxRequest::Yuan?QStringLiteral("元"):QStringLiteral("万元"));
+                        unit->setFixedWidth(unit->fontMetrics().width(unit->text())+2);
                     });
             }
             if(scenario.id=="income-forms" || scenario.id=="intermediary") {
@@ -2328,11 +2349,12 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="social" || f.id=="special");
         const bool annualFieldAction=scenario.id=="annual-planning" &&
             (f.id=="gross" || f.id=="social" || f.id=="special");
-        if(scenario.id!="annual-planning" || annualFieldAction) {
+        if((scenario.id!="annual-planning" || annualFieldAction) &&
+           (scenario.id!="people-planning" || peopleFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
             if(annualFieldAction || peopleFieldAction) {
                 const bool edit=f.id!="gross";
-                help->setText(QString());help->setIcon(AnnualFieldIcon(edit));
+                help->setText(QString());help->setIcon(peopleFieldAction?PeopleFieldIcon():AnnualFieldIcon(edit));
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
                 help->setAccessibleName((edit?QStringLiteral("编辑"):QStringLiteral("查看"))+f.label);
@@ -3044,6 +3066,12 @@ void SmartTaxWorkspace::ArrangeFields()
             m_inputs.value(id)->setFixedHeight(26);
             if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(id)))
                 edit->setAlignment(Qt::AlignRight);
+            if(id=="months") {
+                QComboBox* months=qobject_cast<QComboBox*>(m_inputs.value(id));
+                months->setEditable(true);
+                months->lineEdit()->setReadOnly(true);
+                months->lineEdit()->setAlignment(Qt::AlignRight);
+            }
             m_fieldCells.value(id)->layout()->setSpacing(0);
             if(id=="gross")grid->addWidget(m_fieldCells.value(id),0,0,1,2);
             else if(id=="months")grid->addWidget(m_fieldCells.value(id),0,2);

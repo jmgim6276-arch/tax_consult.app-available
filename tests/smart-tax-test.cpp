@@ -1279,6 +1279,11 @@ void SmartTaxTest::peopleFullResultFitsViewport()
     auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
     auto add=workspace->findChild<QPushButton*>("smartTaxAddRecord");QVERIFY(add);
     auto input=[workspace](const char* id){return workspace->findChild<QLineEdit*>(QString("smartTaxInput_")+id);};
+    for(const char* id:{"gross","months","fund"})
+        QVERIFY(!workspace->findChild<QToolButton*>(QString("smartTaxFieldHelp_")+id));
+    auto months=workspace->findChild<QComboBox*>("smartTaxInput_months");QVERIFY(months);
+    QCOMPARE(months->count(),12);QVERIFY(months->lineEdit() && months->lineEdit()->isReadOnly());
+    QCOMPARE(months->lineEdit()->alignment(),Qt::Alignment(Qt::AlignRight));
     input("gross")->setText(QString::number(gross,'f',2));
     input("social")->setText("2011.28");input("fund")->setText("2112.48");input("special")->setText("5833.67");
     for(int row=1;row<people;++row) {
@@ -1344,6 +1349,17 @@ void SmartTaxTest::peopleFullResultFitsViewport()
     }
     for(const char* id:{"gross","social","fund","special"}) {
         QCOMPARE(input(id)->alignment(),Qt::Alignment(Qt::AlignRight));QVERIFY(fullyVisible(input(id)));
+    }
+    for(const char* id:{"social","special"}) {
+        auto icon=workspace->findChild<QToolButton*>(QString("smartTaxFieldHelp_")+id);QVERIFY(icon);
+        auto unit=workspace->findChild<QLabel*>(QString("smartTaxPeopleUnit_")+id);QVERIFY(unit);
+        QVERIFY(icon->isVisible() && icon->isEnabled() && icon->text().isEmpty() && !icon->icon().isNull());
+        QVERIFY(fullyVisible(icon));
+        const int gap=icon->mapTo(workspace,QPoint()).x()-
+            input(id)->mapTo(workspace,QPoint(input(id)->width(),0)).x();
+        QVERIFY2(gap>=0 && gap<=unit->fontMetrics().width(unit->text())+12,
+            qPrintable(QString("%1 editor gap %2").arg(id).arg(gap)));
+        QVERIFY(unit->width()<=unit->fontMetrics().width(unit->text())+2);
     }
     if(qgetenv("SYY_PEOPLE_CAPTURE")=="1" && (gross==300000.0 || people==5)) {
         QDir().mkpath("capture");
