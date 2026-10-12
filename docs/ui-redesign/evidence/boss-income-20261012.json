@@ -5,7 +5,17 @@
   "sourceCheckpoint": "checkpoint/20261012-boss-income-ui",
   "runtime": {
     "unifiedSourceCommit": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
-    "candidateStatus": "pending"
+    "candidateStatus": "verified-internal",
+    "candidateSourceCommit": "fa0412eff37604d3c49e315cacee8837ea6fb1d8",
+    "candidateEntrance": "C:/Users/10255/.paseo/worktrees/1j4cssp1/chatty-bumblebee/build/boss-income-preview-20261012_01/START.cmd",
+    "manifestSha256": "02897af97bfdfbea65481b53ecdf8a317bdb179cb65f817860618b3d0f19f514",
+    "exeSha256": "425240bb92dbcdf532afc7c79fa1e0cf58ad009128bac160748316ae55a0f26e",
+    "verifiedFiles": 5521,
+    "programFiles": 5520,
+    "healthExitCode": 0,
+    "originalPackageUnchanged": true,
+    "installVerificationRun": false,
+    "fourReportExportsRun": false
   },
   "build": {
     "compiler": "Qt 5.9 / MinGW 5.3 i686",
@@ -191,5 +201,7 @@
     "initial test compilation referenced nonexistent query method",
     "initial new test assertions mismatched numeric text and tax-library grant",
     "legacy boss outer-scroll assertion replaced with complete-text/no-inner-scroll requirement; other scenarios unchanged"
-  ]
+  ],
+  "prUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/106",
+  "handoffCheckpoint": "checkpoint/20261012-boss-income-package-handoff"
 }

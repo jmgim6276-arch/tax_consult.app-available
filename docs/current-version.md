@@ -37,8 +37,8 @@
 本段仅是 chatty-bumblebee 分支的模块续做记录；不覆盖上方统一已验收包或本批固定起点。共享接入已由 [slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/54#issuecomment-6117352246)。
 
 - 起点保持 `checkpoint/20261011-knowledge-closeout` → `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；分支 `chatty-bumblebee`，模块 PR 目标 `codex/integrated-financial-payroll-20261010`，声明 PR103 OPEN/Draft、未合入依赖。
-- 源码检查点预定 `checkpoint/20261012-boss-income-ui`。按用户截图恢复蓝白单列、利润口径、企业单选、五篇真实资料；结果显示原 worker 全文、自动增高且无内部滚动条，底部四篇缺正文保留禁用并常驻说明。公式、原默认值和保存正文未改。
+- 源码检查点 `checkpoint/20261012-boss-income-ui` → `fa0412eff37604d3c49e315cacee8837ea6fb1d8`；本次包级文档交接检查点 `checkpoint/20261012-boss-income-package-handoff`。按用户截图恢复蓝白单列、利润口径、企业单选、五篇真实资料；结果显示原 worker 全文、自动增高且无内部滚动条，底部四篇缺正文保留禁用并常驻说明。公式、原默认值和保存正文未改。
 - 实际 Qt 回归 57 Pass / 0 Fail / 1 按需批量截图 Skip；保留 414 个 worker oracle，其中 boss 54 例；完整 business_engine Release -O2 编译通过。两轮本页原生视觉核对，第二轮确认三项修正已解决；用户验收仍待做。
-- 当前统一 Runtime 仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`。本模块完整候选正在单独装包，不覆盖已验收 `_02`；包身份／PR 和远端 checks 在交接后补齐。
+- 当前统一 Runtime 仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`。本模块另有已核验内部候选：`C:/Users/10255/.paseo/worktrees/1j4cssp1/chatty-bumblebee/build/boss-income-preview-20261012_01/START.cmd`，Runtime `fa0412eff37604d3c49e315cacee8837ea6fb1d8`；manifest `02897af97bfdfbea65481b53ecdf8a317bdb179cb65f817860618b3d0f19f514`，EXE `425240bb92dbcdf532afc7c79fa1e0cf58ad009128bac160748316ae55a0f26e`。5521 个清单项（5520 program + START）逐件长度／哈希及包内实际健康进程退出 0；未重跑包内 install verification 或四类导出。
 - [模块记录](ui-redesign/BOSS_INCOME_QT.md)与[实际证据](ui-redesign/evidence/boss-income-20261012.json)保存失败、跳过、两轮截图及验证边界。源码回退固定起点另建 worktree；运行回退 `_02` 整目录。
-- 下一步：验证独立模块候选完整包，提交／更新 Draft PR，核对远端 head 和阶段标签；用户进入“工资个税规划 → 老板领收入”试用。未合并、未客户发行、未清理；其他并行模块和统一交付结论保留。
+- [PR106](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/106) 已提交，保持 OPEN/Draft；远端 head／新标签／checks 在交接时重新核对，不能沿用基线成功。下一步：用户进入“工资个税规划 → 老板领收入”试用。未合并、未客户发行、未清理；其他并行模块和统一交付结论保留。

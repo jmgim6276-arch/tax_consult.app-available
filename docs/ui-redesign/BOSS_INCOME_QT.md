@@ -24,6 +24,6 @@ Qt 结果直接使用原 `detailHtml`，只按既有年薪蓝白配色映射颜�
 
 ## 交付与续做
 
-源码阶段检查点：`checkpoint/20261012-boss-income-ui`。完整模块试用包正在独立装包验证；实际身份后续写入本页、证据 JSON 和本分支当前版本的模块段。统一已验收入口与 Runtime 仍为 `_02` 完整目录及 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，不因模块候选改写统一交付结论。
+源码阶段检查点：`checkpoint/20261012-boss-income-ui`。已提交 [Draft PR106](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/106)，目标整合分支。独立内部试用入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/chatty-bumblebee/build/boss-income-preview-20261012_01/START.cmd`；运行源码 `fa0412eff37604d3c49e315cacee8837ea6fb1d8`，manifest `02897af97bfdfbea65481b53ecdf8a317bdb179cb65f817860618b3d0f19f514`，EXE `425240bb92dbcdf532afc7c79fa1e0cf58ad009128bac160748316ae55a0f26e`。实际核对 5521 个清单项及源 EXE、全部 program 依赖集合相符，包内进程健康检查退出 0；未重跑包内 install verification 或四报告导出。交接文档标签 `checkpoint/20261012-boss-income-package-handoff` 不改变运行源码。统一已验收入口与 Runtime 仍为 `_02` 完整目录及 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，不因模块候选改写统一交付结论。
 
-源码回退固定起点另建工作树；模块候选运行回退 `_02` 整目录。下一步：核验独立完整候选后提交／更新 Draft PR，用户按截图操作本页并记录验收。底部四篇正文恢复、后续获授权整合、干净 Windows／生产账号／全部报告等价和客户发行仍未完成；无合并或清理操作。
+源码回退固定起点另建工作树；模块候选运行回退 `_02` 整目录。下一步：用户从新候选按截图操作本页并记录验收；远端 PR head、附注标签和实际 checks 在每次交接／续做时重新核对。底部四篇正文恢复、后续获授权整合、干净 Windows／生产账号／全部报告等价和客户发行仍未完成；无合并或清理操作。
