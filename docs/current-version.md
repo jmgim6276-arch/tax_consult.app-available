@@ -59,3 +59,12 @@
 - 本轮专属22/0/1按需捕获Skip，新增实际1248/1360分组及编辑确认／取消／单位／草稿隔离；18原计算输出／实际主窗全文一致，结果无标题／报告链接、内外maximum=0。既有定向39/0/0、9静态及局部detector exit0，business Release -O2构建exit0，单文件规则保持。首次增量旧对象、测试编译错误及回归运行条件遗漏均保留失败证据并修正，不隐藏失败或削弱期望。
 - 独立新候选build/multi-source-income-preview-20261012_03已另建，健康和四报告实际生成exit0；Runtime pending:checkpoint/20261012-multi-source-income-choices，最终manifest在源码提交后核定。目前上一可核验模块Runtime仍8daa8ab0d3b619208fc1aaba32373d6a9d66e126（模块_02），统一验收a69e2da8 Runtime／_02入口及原manifest／EXE保持；前模块_01/_02均保留。
 - 历史视觉2/2；已请求追加一轮，本轮尚无答复、不新增自动捕获，新画面及用户验收未核定；干净Windows／生产账号／全报告等价仍未验。回退本修订源码用checkpoint/20261012-multi-source-income-trim-package；模块整体回退固定7edebb另建worktree，运行回退统一_02整目录。下一步核定_03清单身份、推送源码及交接标签、更新PR109并核对新head/checks，再从新入口试用。无合并／发行／清理／覆盖旧包。
+
+
+## Issue #58 当前模块候选 _03：单选与分组交接（2026-10-12）
+
+- 当前模块独立入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_03/START.cmd`；源码/实际Runtime verified:b9d9ab5b69850990b01a28fd7775018d668c8018 / checkpoint/20261012-multi-source-income-choices，交接检查点checkpoint/20261012-multi-source-income-choices-package。本节覆盖上一源码核定前pending记录，文档交接不改变实际Runtime SHA。
+- manifest SHA256 19a7dafa1a49eb7531f47f4c4c5fbcb469ecdad7c86af3e86536a48889dc9de8；EXE SHA256 ecfc2947c64ce4aa79de80e2069d8d5aba7b2cf6df4e1297d2a5c8093decdb8b。健康/install exit0、5521运行+3辅助全哈希、5520原依赖保持、无未列文件；149文章/1506合同及两HTML/两PPTX生成，40/107页ZIP/XML结构通过。日志和初次错cwd的测试产物在本模块ignored证据目录保留，不进入源码或候选，不清理旧包。
+- 本轮实际专属22 Pass/0 Fail/1按需捕获Skip，既有39/0/0、9静态和局部detector exit0；business Release -O2构建和既有单文件规则通过。未选蓝色圆圈和已选填充由局部QSS定义，自定义与110px金额框间6px，当地确认金额与编辑入口紧邻；去原标题/报告链接和18原计算全文一致，1248/1360内外无滚动。完整证据和保留失败见模块说明/JSON。
+- 两轮历史视觉仍2/2，本次额外一轮已请求、尚无答复，不作新画面或用户验收声明。新圆圈实际画面、干净Windows、生产账号及全报告等价未验。旧_01进程及输入、模块_01/_02、统一完整_02入口及a69e2da8 Runtime / cf1072e6 manifest / 9aac3b72 EXE保持。
+- 固定祖先7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9，PR109仍OPEN/Draft目标codex/integrated-financial-payroll-20261010及PR103未合入依赖。远端最终head/peeled tag/新head实际checks推送后回执写入Issue58/PR109，不继承旧checks；PR101历史FAILURE保留。回退本次源码为checkpoint/20261012-multi-source-income-trim-package，模块整体回退固定7edebb另建worktree；运行回退统一_02整目录。下一步用户从_03试用确认三模式、两扣除弹窗和全文；额外视觉获准后按单轮批量执行，整合由slick-emu另按授权协调。无合并/客户发行/清理/旧包覆盖。

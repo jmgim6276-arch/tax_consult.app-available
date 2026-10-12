@@ -6,7 +6,7 @@
   "checkpoint": "checkpoint/20261011-knowledge-closeout",
   "branch": "terrible-dugong",
   "prTarget": "codex/integrated-financial-payroll-20261010",
-  "status": "choices-source-verified-candidate-identity-pending",
+  "status": "choices-implementation-and-candidate-verified-user-trial-pending",
   "sharedIntegrationApplied": true,
   "sharedApproval": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/58#issuecomment-6120615592",
   "privateBuild": {
@@ -111,7 +111,7 @@
   },
   "visualRoundsUsed": 2,
   "visualRoundsMax": 2,
-  "newRuntimePackage": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\terrible-dugong\\build\\multi-source-income-preview-20261012_02",
+  "newRuntimePackage": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\terrible-dugong\\build\\multi-source-income-preview-20261012_03",
   "runtime": "unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
   "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
   "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
@@ -126,9 +126,9 @@
     "一家公司能同时领工资+劳务报酬吗？正文"
   ],
   "deliveryCommit": null,
-  "stageCheckpoint": "checkpoint/20261012-multi-source-income-choices",
+  "stageCheckpoint": "checkpoint/20261012-multi-source-income-choices-package",
   "modulePr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109",
-  "nextStep": "Finalize _03 manifest after source tag; push/tag/update PR109; verify new remote head/checks; user trial; additional visual round only after approval.",
+  "nextStep": "User starts _03 and trials all three modes/editor/full result; new visual round only with explicit approval; coordinator handles authorized integration, no merge/release.",
   "userAcceptance": "pending",
   "merged": false,
   "customerPublished": false,
@@ -166,28 +166,71 @@
     "minimum-snapshot-verified.log:historical transcription before Tibet blank correction",
     "build-private.log:initial wrapper exit on native warnings"
   ],
-  "sourceCommit": null,
+  "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018",
   "sourceCheckpoint": "checkpoint/20261012-multi-source-income-choices",
-  "deliveryCheckpoint": "checkpoint/20261012-multi-source-income-choices",
+  "deliveryCheckpoint": "checkpoint/20261012-multi-source-income-choices-package",
   "candidateRuntime": {
-    "status": "pending-final-manifest",
+    "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018",
+    "checkpoint": "checkpoint/20261012-multi-source-income-choices",
     "candidate": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\terrible-dugong\\build\\multi-source-income-preview-20261012_03",
-    "sourceCheckpoint": "checkpoint/20261012-multi-source-income-choices",
+    "manifestSha256": "19a7dafa1a49eb7531f47f4c4c5fbcb469ecdad7c86af3e86536a48889dc9de8",
+    "exeSha256": "ecfc2947c64ce4aa79de80e2069d8d5aba7b2cf6df4e1297d2a5c8093decdb8b",
+    "runtimeFilesVerified": 5521,
+    "auxiliaryFilesVerified": 3,
+    "unchangedBaselineRuntimeFiles": 5520,
     "healthExitCode": 0,
-    "installExitCode": 0
+    "installExitCode": 0,
+    "reports": [
+      {
+        "type": "financial",
+        "format": "html",
+        "sha256": "bd205121508edb29e275a4b5bf76915760d7f2e5c25afe754bc342f0f24fb990",
+        "bytes": 82650
+      },
+      {
+        "type": "tax",
+        "format": "html",
+        "sha256": "c329b6e8c2bb2011a5db5a84b6239dff36692f6183ad3e6bfeab438db8ea08c5",
+        "bytes": 111178
+      },
+      {
+        "type": "financial",
+        "format": "pptx",
+        "sha256": "0a42005c4a6bb772f462e5bfb587234f40df0519a2755433a64ccf08c2e20013",
+        "bytes": 2134339,
+        "slideCount": 40,
+        "zipAndXmlValid": true
+      },
+      {
+        "type": "tax",
+        "format": "pptx",
+        "sha256": "f648d924387c30c6f1c824f2b32290705125b1031d34191cc1516bf074c7bbd2",
+        "bytes": 3613397,
+        "slideCount": 107,
+        "zipAndXmlValid": true
+      }
+    ],
+    "allReportsOracleParityVerified": false,
+    "customerPublished": false,
+    "verificationEvidence": "build/module-multi-source-task0-20261011/candidate-install-controls.json",
+    "unlistedLogsPreservedOutsidePackage": "build/module-multi-source-task0-20261011/candidate-unlisted-logs-controls",
+    "unlistedFilesAtDelivery": 0
   },
   "remoteChecks": {
-    "status": "pending-new-head"
+    "scope": "new final PR109 head only",
+    "status": "verify after final push; Issue58/PR109 hold actual receipt",
+    "expectedHeadResolution": "checkpoint/20261012-multi-source-income-choices-package^{commit}",
+    "priorHeadChecks": "historyBeforeChoices; not inherited"
   },
   "buildInputFingerprints": {
-    "app/multisourceincomepanel.h": "e15c41ebca177e9617d4674adb8942943204f81a041d953bcbc368079de6a1ab",
+    "app/multisourceincomepanel.h": "5e5aa20f74e9cd89edf01f1b3958e9df23f5409ecb4dfde4896a9940f0a71f30",
     "app/smarttaxworkspace.h": "08dd7b4a754cce86dc69e341febb61cd34bf2285f0dbaa232a843d387d13bd0b",
     "app/smarttaxworkspace.cpp": "0bc4d186c81f95c8edd6d92f1ef6e5a079d810c9d2ff133c8ee67e0576979571",
     "app/mainwindow.cpp": "ba18cf04ee67365cf333f07eeb783e44e527331c2ad0d544ae9ba55b422a5487",
     "app/caishui-ui-shell.pro": "c553b804001ce956c2a196a06943af411fb7572518a11dea465548856ce131bc",
     "app/smarttaxreports.pri": "9b2f534b4662bf146642cc38674b74f9f2946bff72b4f051d47ec51f625c1c69"
   },
-  "deliveryCommitResolution": "Resolve stageCheckpoint^{commit}; final full SHA and actual checks verified in Issue/PR after push.",
+  "deliveryCommitResolution": "Resolve checkpoint/20261012-multi-source-income-choices-package^{commit}; final full head, remote peeled tag and actual checks in Issue58 / PR109 after push.",
   "historyBeforeTrim": {
     "sourceCommit": "eea874c56167ea1acca497200fb2b05592b952ca",
     "sourceCheckpoint": "checkpoint/20261012-multi-source-income-ui",
@@ -516,6 +559,14 @@
       "status": "pending-final-trim-head-verification",
       "reference": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109",
       "sourceChecksAreNotRuntimeTests": true
+    },
+    "buildInputFingerprints": {
+      "app/multisourceincomepanel.h": "e15c41ebca177e9617d4674adb8942943204f81a041d953bcbc368079de6a1ab",
+      "app/smarttaxworkspace.h": "08dd7b4a754cce86dc69e341febb61cd34bf2285f0dbaa232a843d387d13bd0b",
+      "app/smarttaxworkspace.cpp": "0bc4d186c81f95c8edd6d92f1ef6e5a079d810c9d2ff133c8ee67e0576979571",
+      "app/mainwindow.cpp": "ba18cf04ee67365cf333f07eeb783e44e527331c2ad0d544ae9ba55b422a5487",
+      "app/caishui-ui-shell.pro": "c553b804001ce956c2a196a06943af411fb7572518a11dea465548856ce131bc",
+      "app/smarttaxreports.pri": "9b2f534b4662bf146642cc38674b74f9f2946bff72b4f051d47ec51f625c1c69"
     }
   },
   "sourceCommitResolution": "git rev-parse checkpoint/20261012-multi-source-income-choices^{commit}",
@@ -569,6 +620,11 @@
       "build/multi-source-income-test/build-controls-green.err.log",
       "build/multi-source-income-test/build-controls-tests.err.log",
       "build/smart-tax-regression/affected-regression-controls.log"
-    ]
+    ],
+    "incidentalOtherSceneArtifacts": {
+      "source": "unchanged recordingTaxBurdenDual regression creates four VAT screenshots",
+      "initialRunRetained": "build/module-multi-source-task0-20261011/controls-initial-run-artifacts",
+      "usedAsModuleVisualEvidence": false
+    }
   }
 }

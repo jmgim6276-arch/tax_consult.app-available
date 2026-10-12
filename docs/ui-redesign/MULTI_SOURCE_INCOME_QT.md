@@ -34,9 +34,18 @@
 无全局-ffloat-store，注销报告单文件规则保留；不把静态检查当运行验证。
 
 起点e8e218bdeae994bf96bf308abbb8873c4456ac58，固定祖先仍7edebb；
-源码阶段checkpoint/20261012-multi-source-income-choices，继续PR109及原目标／
-PR103未合入依赖。完整_03候选独立复制，健康和实际四报告生成exit0；
-实际Runtime／最终manifest在源码提交后核定。前模块_01/_02及统一验收_02保留。
+源码／实际Runtime b9d9ab5b69850990b01a28fd7775018d668c8018 / checkpoint/20261012-multi-source-income-choices；
+交接检查点checkpoint/20261012-multi-source-income-choices-package，继续PR109及原目标／PR103未合入依赖。
+当前独立入口：`C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_03/START.cmd`。
+manifest SHA256 `19a7dafa1a49eb7531f47f4c4c5fbcb469ecdad7c86af3e86536a48889dc9de8`；
+EXE SHA256 `ecfc2947c64ce4aa79de80e2069d8d5aba7b2cf6df4e1297d2a5c8093decdb8b`。5521运行+3辅助逐件哈希、5520原运行项
+不变，最终无未列文件；健康/install exit0，149文章/1506合同，四报告生成，
+两PPTX40/107页ZIP/XML有效。复制旧日志及生成日志保留在独立证据目录，
+不纳入候选或源码，未删除原包日志。前模块_01/_02及统一验收_02保留；
+统一manifest/EXE最后再次核对仍与固定值一致，文档交接不改变候选Runtime SHA。
+最终branch／PR head／两peeled标签和新head checks须推送后核对；实际回执
+在Issue58及PR109，不继承前head的成功。下一步从_03试用三个模式和完整结果，
+获授权组合整合仍由slick-emu协调；不合并、客户发行、清理或覆盖旧包。
 
 历史两轮视觉仍2/2；本次已请求追加一轮批量核验，尚无答复，不额外捕获。
 当前圆圈描边／紧邻几何已在源代码及实际Qt控件结构核对，实际新画面和用户
