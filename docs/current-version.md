@@ -62,3 +62,12 @@
 - 本阶段候选 `pending:checkpoint/20261012-people-fields-source`，装包验证后另追加Runtime身份；当前已验证模块Runtime仍 `1f6d9ef6a265c05633b970dc740795bbee0af727`、候选_01保留，统一 `_02`及其Runtime/哈希/入口也保持。
 - 历史截图预算2/2保留，本阶段依据用户现图和真实控件几何/功能检查，无新截图，不新增视觉验收通过结论。其他DPI/字体/屏幕、用户验收与生产/干净Windows未验。
 - 下一步：按此源码另建字段精简完整候选并验证，更新PR110/Issue，核对新head/标签/checks，交用户验收。源码回退另建固定祖先worktree，运行回退统一 `_02` 整目录；不清理、合并或覆盖旧包。
+
+### 字段精简完整候选交接（2026-10-12）
+
+- 新字段源码/实际Runtime `fcf9a260d1ae4189111e99a0ce28dfbf6433561c` / `checkpoint/20261012-people-fields-source`；本次仅文档/验证凭证，Runtime `unchanged:fcf9a260d1ae4189111e99a0ce28dfbf6433561c`。交接检查点 `checkpoint/20261012-people-fields-handoff`，固定共同祖先7ed与未合入PR103依赖保持，PR110继续OPEN/Draft。
+- 新模块入口 `C:/Users/10255/Documents/财税分析工具验收/多人领收入_字段精简_20261012_02/START.cmd`；manifest SHA256 `81959c985bc38499af2489c95cced521eda2843297f38eefd7d174e6537d46ea`，EXE SHA256 `bc5f2ab9c85e4d5bc26ad6e3635659a79971a3f75f73426ec6579c3d0748d3c4`。此目录是本模块字段精简候选，统一 `_02` 入口和旧模块_01保留。
+- 本轮Qt定向13/0/0、共享回归18/0/0，实际business_engine Release -O2构建；候选5521运行+3辅助清单长度/哈希通过，Windows随包Qt/PPT健康exit0、财务/税务HTML/PPTX四匿名导出exit0、START打开可响应真实主窗口。验证/启动后再次核验新候选5524、旧模块5524及统一5523文件全部通过，见 [本轮包级证据](ui-redesign/evidence/people-planning-fields-package.json)。仅关闭本次启动的进程。
+- 源码head fcf9a260三个实际Source checks SUCCESS；本交接文档head/远端peeled tag/实际checks在PR110和Issue59最终记录核对，不套用源head结果。共享源码/构建配置在此文档阶段未变。
+- 无本轮新截图或新增视觉通过结论，历史预算2/2保留；最终外观待用户启动此包验收，其他DPI/字体/屏幕、干净Windows、生产账号和全报告等价未验。
+- 下一步先核对最新Issue59/PR110/交接标签/候选manifest，用户检查输入旁无问号、金额/月数靠右、两编辑图标紧贴归属字段和弹窗行为；后续整合由负责人协调且不自行合并。源码回退固定祖先另建worktree，运行回退统一 `_02` 整目录。无覆盖、清理或发行。

@@ -57,3 +57,7 @@
 [本阶段源码证据](evidence/people-planning-fields-source.json)与 prefixed 日志记录真实编译、13项People定向及共享场景/原版工资回归。新增断言检查三个输入问号不存在、金额/月数右对齐、两个编辑入口归属和实际间距、单位宽度、原文/保存HTML/无滚动及旧弹窗行为。上一完整Qt66/0/1、两轮截图和候选_01属于历史证据，不套用于此阶段。
 
 本阶段无新截图。用户现图用于确定问题和方向，控件几何与功能测试用于程序验证，新包的最终外观待用户验收；2/2自动截图预算保留。源码阶段标签 `checkpoint/20261012-people-fields-source`，PR110继续更新，共同祖先固定7ed不变。当前模块Runtime仍是旧_01的1f6d9ef，新字段精简候选独立组装后再登记；旧_01与统一_02保留，无其他工作树覆盖、清理、合并或发行。
+
+字段精简阶段交接：实际Runtime `fcf9a260d1ae4189111e99a0ce28dfbf6433561c` / `checkpoint/20261012-people-fields-source`，文档交接标签 `checkpoint/20261012-people-fields-handoff` 不改变程序。新完整入口 `C:/Users/10255/Documents/财税分析工具验收/多人领收入_字段精简_20261012_02/START.cmd`，manifest `81959c985bc38499af2489c95cced521eda2843297f38eefd7d174e6537d46ea`，EXE `bc5f2ab9c85e4d5bc26ad6e3635659a79971a3f75f73426ec6579c3d0748d3c4`。
+
+[新包证据](evidence/people-planning-fields-package.json)、[新四类导出记录](evidence/people-planning-fields-exports.json)：实际Windows平台健康/四匿名财务税务HTML/PPTX导出exit0，START打开可响应主窗口，随包Qt/PPT/worker和149文库/1506合同可用，操作后新候选5524/旧候选5524/统一包5523文件全部长度与SHA256通过。源码head的三个Source checks已SUCCESS；最终文档head结果以PR/Issue末次查询为准。用户用新入口核对图标距离与右对齐，输入问号仅删除已确认三处，标题操作菜单仍可用；两个弹窗原固定月回填口径和原文/无滚动目标继续保留。无本轮新截图，最终视觉待用户确认，Issue保持OPEN。
