@@ -288,10 +288,18 @@
       "rawExeSha256": "f47ad4822892df1ad545e7a5d63f5bf437d8af0a53675705cb2300c5f93f4b41"
     },
     "candidate": {
-      "status": "pending-staging",
-      "output": "build/boss-income-preview-20261012_02",
-      "unifiedRuntimeUnchanged": true,
-      "previousCandidatePreserved": true
+      "status": "verified-internal",
+      "sourceCommit": "e75b249ac377ab411ee779f3385330e68723c225",
+      "candidateEntrance": "C:/Users/10255/.paseo/worktrees/1j4cssp1/chatty-bumblebee/build/boss-income-preview-20261012_02/START.cmd",
+      "manifestSha256": "6d0f41b53a4eeb8cade15c01cbceea0e08b47eb857d5840597e3a78d59f5291c",
+      "exeSha256": "f47ad4822892df1ad545e7a5d63f5bf437d8af0a53675705cb2300c5f93f4b41",
+      "verifiedFiles": 5521,
+      "programFiles": 5520,
+      "originalPackageUnchanged": true,
+      "previousCandidatePreserved": true,
+      "installVerificationRun": false,
+      "fourReportExportsRun": false,
+      "healthExitCode": 0
     },
     "visual": {
       "historicalRoundsUsed": 2,
@@ -354,6 +362,26 @@
       {
         "path": "build/boss-income-task0/single-screen-tests-build.log",
         "sha256": "f14b9cc0920d3cf49b8cc07e0c7f290339a3c225f2ab8d88a259abd421078a39"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-staging.log",
+        "sha256": "7018e9b1f50bfce252b2fcfbb2780fcb548de76b23856908d73f46a3c23f3e1d"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-package-verification.json",
+        "sha256": "a42b33140cfefe865365d3b7279c218c278ab3aa5796d240c9303b750aa0074f"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-health-exit.txt",
+        "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-health.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-health.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
     "failuresBeforeFinal": [
@@ -367,6 +395,7 @@
       "clean Windows",
       "production account",
       "all-report equivalence"
-    ]
+    ],
+    "handoffCheckpoint": "checkpoint/20261012-boss-income-single-screen-handoff"
   }
 }

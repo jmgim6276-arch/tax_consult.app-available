@@ -37,3 +37,7 @@ Qt 结果直接使用原 `detailHtml`，只按既有年薪蓝白配色映射颜�
 先收紧旧测试，旧版因外层零滚动断言失败；紧凑版新增测试曾切页后使用旧控件引用而退出，重新查询当前控件后修正。新增 2000 万样例超过原 worker 500 万搜索上限，改为其有效上限并打印引擎错误，不改变公式／原业务边界；最终重跑通过。所有失败与最终日志均保留在 `build/boss-income-task0/single-screen-*.log`。
 
 完整 business_engine Release 实际编译成功（Qt 5.9／MinGW 5.3 i686、-O2、无全局 -ffloat-store、保留单文件规则）。新版自动视觉预算待用户批准额外一轮，当前没有新捕获；旧两轮仅属旧版。机械 detector 为 `[]`，只作静态结果。新候选另建 `_02` 待核对，实际统一 Runtime 和旧 `_01` 不变；后续包级交接记录独立源码 SHA／清单／EXE 哈希和实际 checks，不改写统一验收结论。
+
+本轮完整候选现已核验：`build/boss-income-preview-20261012_02/START.cmd`，Runtime `e75b249ac377ab411ee779f3385330e68723c225`；manifest `6d0f41b53a4eeb8cade15c01cbceea0e08b47eb857d5840597e3a78d59f5291c`，EXE `f47ad4822892df1ad545e7a5d63f5bf437d8af0a53675705cb2300c5f93f4b41`。实际逐件验证 5521 项、依赖集合及与原始新 EXE 相符，包内实际健康进程退出 0；没有重跑 install verification 或四报告导出。交接标签 `checkpoint/20261012-boss-income-single-screen-handoff` 仅是文档，不改变实际 Runtime。旧 `_01` 和统一 `_02` 哈希未变。
+
+下一步：用户用新完整候选验证整页同屏；新自动截图一轮仍待批准，未声称视觉通过。PR106 保持 Draft／OPEN，依赖 PR103 未合入，远端 head／交接标签和新 head checks 要在每次交接重新核对。回退和未验范围仍如上，不合并、客户发行、清理或覆盖旧包。
