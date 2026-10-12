@@ -6,7 +6,7 @@
   "checkpoint": "checkpoint/20261011-knowledge-closeout",
   "branch": "terrible-dugong",
   "prTarget": "codex/integrated-financial-payroll-20261010",
-  "status": "source-verified-candidate-identity-pending",
+  "status": "implementation-and-candidate-verified-user-acceptance-pending",
   "sharedIntegrationApplied": true,
   "sharedApproval": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/58#issuecomment-6120615592",
   "privateBuild": {
@@ -14,7 +14,8 @@
     "compiler": "Qt 5.9 / GCC 5.3 i686",
     "configuration": "Release -O2",
     "log": "build/multi-source-income-test/build-minimum-final.stdout.log",
-    "stderrLog": "build/multi-source-income-test/build-minimum-final.stderr.log"
+    "stderrLog": "build/multi-source-income-test/build-minimum-final.stderr.log",
+    "historical": true
   },
   "privateTest": {
     "passed": 14,
@@ -22,7 +23,8 @@
     "skipped": 0,
     "exitCode": 0,
     "originalCompleteOutputCases": 18,
-    "log": "build/multi-source-income-test/minimum-final-verified.log"
+    "log": "build/multi-source-income-test/minimum-final-verified.log",
+    "historical": true
   },
   "minimumWageSnapshot": {
     "rowCount": 32,
@@ -108,9 +110,10 @@
     "lines": 214,
     "sha256": "48cb5207a5ab91e1cf5ca679cfde9501060f5a5feece9462a911b02de7c01d91",
     "applyCheckExitCode": 0,
-    "applied": true,
-    "compiledOrExecuted": true,
-    "note": "Historical 214-line proposal superseded by approved narrowed exit restoration plus verified unit/completion/viewport fixes; current Git diff is authoritative."
+    "applied": false,
+    "compiledOrExecuted": false,
+    "note": "Historical exact 214-line proposal was superseded before application; the approved derived integration and final Git diff were built and tested.",
+    "historical": true
   },
   "recoveredExecutionError": "The first PowerShell build wrapper exited on native stderr warnings; logs were retained and make was rerun using its actual process exit code.",
   "preflightTranscriptionCorrection": "Final per-cell screenshot review corrected Tibet tiers II/III from draft amounts to blanks. The earlier 13-pass log is historical; final data and scene-destruction tests passed 14/0/0.",
@@ -140,9 +143,9 @@
     "一家公司能同时领工资+劳务报酬吗？正文"
   ],
   "deliveryCommit": null,
-  "stageCheckpoint": "checkpoint/20261012-multi-source-income-ui",
-  "modulePr": null,
-  "nextStep": "Commit/checkpoint/push source Draft PR; verify candidate source identity, full manifest/health/install reports; append handoff checkpoint and verify remote head/tag/checks",
+  "stageCheckpoint": "checkpoint/20261012-multi-source-income-package-handoff",
+  "modulePr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109",
+  "nextStep": "Verify final remote PR head/checkpoint/checks; user trials the independent START.cmd and records acceptance; slick-emu handles authorized exact-diff integration later.",
   "userAcceptance": "pending",
   "merged": false,
   "customerPublished": false,
@@ -265,5 +268,69 @@
     "visual-round1:incorrect entry theme, line overlap, mislabeled empty screenshot",
     "minimum-snapshot-verified.log:historical transcription before Tibet blank correction",
     "build-private.log:initial wrapper exit on native warnings"
-  ]
+  ],
+  "sourceCommit": "eea874c56167ea1acca497200fb2b05592b952ca",
+  "sourceCheckpoint": "checkpoint/20261012-multi-source-income-ui",
+  "deliveryCheckpoint": "checkpoint/20261012-multi-source-income-package-handoff",
+  "candidateRuntime": {
+    "sourceCommit": "eea874c56167ea1acca497200fb2b05592b952ca",
+    "checkpoint": "checkpoint/20261012-multi-source-income-ui",
+    "candidate": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\terrible-dugong\\build\\multi-source-income-preview-20261012_01",
+    "manifestSha256": "8d518fc404aacc94b9e577bd80df836f573a20cf0ede801e6df210bcaa96697e",
+    "exeSha256": "730d20b053f28bae9e4312685822cb466dcb39f3d372d4d30b0afc4b2587f9df",
+    "runtimeFilesVerified": 5521,
+    "auxiliaryFilesVerified": 3,
+    "unchangedBaselineRuntimeFiles": 5520,
+    "healthExitCode": 0,
+    "installExitCode": 0,
+    "reports": [
+      {
+        "type": "financial",
+        "format": "html",
+        "sha256": "2193d0088b9859410dddf4da92eac773522317471a84652989985f52213b4fb8",
+        "bytes": 80983
+      },
+      {
+        "type": "tax",
+        "format": "html",
+        "sha256": "c1f9f9fe34c1a79b358fa2236c386245a6b9ce41d794b545070c654bf3555944",
+        "bytes": 107632
+      },
+      {
+        "type": "financial",
+        "format": "pptx",
+        "sha256": "2527ddf5e67b8c25265391c341adde72275551916e22dfeca40b3e8626ae4ac5",
+        "bytes": 2133422,
+        "slideCount": 40,
+        "zipAndXmlValid": true
+      },
+      {
+        "type": "tax",
+        "format": "pptx",
+        "sha256": "2d8ec370a4dda387debac8656517b81efc8e6c2361a8415b708db081d0fdfbf7",
+        "bytes": 3602225,
+        "slideCount": 107,
+        "zipAndXmlValid": true
+      }
+    ],
+    "allReportsOracleParityVerified": false,
+    "customerPublished": false,
+    "verificationEvidence": "build/module-multi-source-task0-20261011/candidate-install-01.json",
+    "unlistedLogsPreservedOutsidePackage": "build/module-multi-source-task0-20261011/candidate-unlisted-logs; copied baseline and generated runtime logs retained, no old package modification",
+    "unlistedFilesAtDelivery": 0
+  },
+  "remoteChecks": {
+    "status": "pending-final-head-verification",
+    "reference": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109",
+    "sourceChecksAreNotRuntimeTests": true
+  },
+  "buildInputFingerprints": {
+    "app/multisourceincomepanel.h": "98732d9c9155b0a8e2cb8c81a5430d7b1002e2249502d5a1f58d321e2de86a21",
+    "app/smarttaxworkspace.h": "08dd7b4a754cce86dc69e341febb61cd34bf2285f0dbaa232a843d387d13bd0b",
+    "app/smarttaxworkspace.cpp": "3d32ead68c272f9c5cfd9ed0b6402ab5842083947f91cf9c88596f4af2c934eb",
+    "app/mainwindow.cpp": "ba18cf04ee67365cf333f07eeb783e44e527331c2ad0d544ae9ba55b422a5487",
+    "app/caishui-ui-shell.pro": "c553b804001ce956c2a196a06943af411fb7572518a11dea465548856ce131bc",
+    "app/smarttaxreports.pri": "9b2f534b4662bf146642cc38674b74f9f2946bff72b4f051d47ec51f625c1c69"
+  },
+  "deliveryCommitResolution": "Resolve stageCheckpoint^{commit}; final full SHA and actual checks verified in Issue/PR after push."
 }

@@ -124,12 +124,31 @@ mingw32-make -j2。SYY_LIBRARY_PATH指向完整包program/library；测试自动
 两份规则数据。仅按需设置SYY_MULTI_SOURCE_CAPTURE触发批量捕获，追加
 视觉轮次需先遵守技能预算。当前已用2/2，不自动新增轮次。
 
-源码阶段拟检查点 checkpoint/20261012-multi-source-income-ui。
-独立内部候选位于本工作树build/multi-source-income-preview-20261012_01/START.cmd；
-完整复制已验收_02依赖并替换本模块业务EXE，已核对基线5521清单项、
-保留5520项不变。运行源码和最终清单身份在提交后单独核定；本阶段不
-把统一Runtime改为模块候选。下一步核对候选健康／安装／报告和清单，
-保存源码提交／附注标签及Draft PR，再追加候选交接证据并复核远端head/tag/checks。
+[PR109](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109) 为 OPEN/Draft，目标及PR103未合入依赖不变。
+源码／实际运行提交 `eea874c56167ea1acca497200fb2b05592b952ca` /
+checkpoint/20261012-multi-source-income-ui；交接文档检查点 `checkpoint/20261012-multi-source-income-package-handoff`。
+本文与JSON的后续文档提交不改变EXE的Runtime SHA。
+
+独立内部试用入口：
+`C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_01/START.cmd`。
+manifest SHA256 `8d518fc404aacc94b9e577bd80df836f573a20cf0ede801e6df210bcaa96697e`；
+EXE SHA256 `730d20b053f28bae9e4312685822cb466dcb39f3d372d4d30b0afc4b2587f9df`。
+逐件核对5521项运行文件和3项辅助文件；5520项原运行依赖保持哈希，
+全部库、workers、PDFium、PPT模板／Python及两份工资规则保留。
+
+实际包内 --update-health-check 0.2.0.914 和 --verify-install 均exit0。
+安装验证使用包内匿名样例，确认149文章／1506合同，实际生成两HTML、
+两PPTX；PPTX分别40／107页，ZIP校验和所有XML／rels解析通过。
+它证明本机生成和包结构，不证明全部报告原版等价、客户Windows安装器
+或生产账号验收。完整证据位于模块JSON及build/module-multi-source-task0-20261011。
+清单首次检查发现复制的旧日志和新运行日志两份未列项；已在本工作树
+candidate-unlisted-logs保留，未删除或修改已验收包；复核交付目录无额外文件。
+不把这些日志加入源码、公共Issue或客户材料。
+
+源码阶段已提交、推送、建PR；本轮文档只追加候选身份与实际证据。
+最终交接标签及PR head须在推送后核对，实际Source checks见PR／Issue，
+不继承起点或源码第一提交的成功状态。下一步用户在指定入口试用本页
+并记录验收，后续组合整合由slick-emu按获授权精确diff执行。
 
 统一验收入口仍为_02/START.cmd，Runtime a69e2da8b21be0b051d036f2d3283ab1a45d2dbc。
 源码回退在固定7edebb标签另建工作树，运行回退用_02整目录。无合并、

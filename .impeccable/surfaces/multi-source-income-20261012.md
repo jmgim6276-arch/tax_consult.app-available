@@ -32,7 +32,7 @@ sidebar mapping and module-only version appendix were approved by slick-emu in I
 
 Verification: at most two batched visual rounds for this new module request;
 used 2/2. Capture the actual integrated Qt work area at 1248x828 and
-1360x860, empty/result and all three dialogs, The final round matches the production entry theme. Private component geometry and old golden images are separate evidence.
+1360x860, empty/result and all three dialogs. The final round matches the production entry theme. Private component geometry and old golden images are separate evidence.
 
 Project metadata note: context.mjs misclassified Windows Qt as web, and the
 global design sidecar predates DESIGN.md. Apply native Qt checks here. Global
