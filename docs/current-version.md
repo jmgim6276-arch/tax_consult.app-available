@@ -31,3 +31,14 @@
 - 运行回退原财税或原年度／批量完整目录，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍标注不可用，不作为候选。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+## 多形式领收入 / Issue #57 模块阶段（2026-10-12）
+
+这是 hellish-bobcat 独立模块阶段，按 [共享确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/57#issuecomment-6121463715)仅追加本段；统一验收结论及上方 `_02` 完整包入口不变。
+
+- 固定起点：`checkpoint/20261011-knowledge-closeout` / `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，不追随 main/PR103/交接文档新 head。
+- 本模块源码检查点预定 `checkpoint/20261012-income-forms-source`；分支 `hellish-bobcat`，模块 PR 目标 `codex/integrated-financial-payroll-20261010`，依赖未合入 PR103；源码 SHA 通过标签解析，PR/新 head checks 在提交后核对。
+- 已实现四卡原段落全文、数字右对齐、无本页滚动/揭示动画、同年薪社保/专项窗口（专项仅月度回填），年薪状态隔离。定向先红后绿；完整 Qt 58 Pass/0 Fail/1按需批量截图Skip，9静态和真实 business_engine Release -O2 编译通过。首轮本页六图已检查；Qt1.25/1.5回归不能代替系统缩放验收。
+- 模块 Runtime `pending:checkpoint/20261012-income-forms-source`；业务 EXE `6678652b9cbd69a357025f0f4b54b95fcb4150abf645733fc5ad64474c719f80`，尚未装入候选验证。拟新目录 `C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_01/START.cmd`；不得覆盖统一 `_02` 或其他 Agent。
+- [本页记录](modules/income-forms-20261012.md)说明实际验证、失败尝试和原文资料缺口；本轮不改公式/引擎/保存 HTML，不增加全报告、生产、干净 Windows、客户发行或合并声明。
+- 本模块源码回退固定祖先另建 worktree，运行回退 `_02` 整目录；下一步提交源码检查点/Draft PR，验证独立完整候选和远端 head/tag/checks，再补实际运行身份和交接。
