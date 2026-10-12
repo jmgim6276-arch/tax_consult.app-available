@@ -42,3 +42,14 @@
 - 当前统一 Runtime 仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`。本模块另有已核验内部候选：`C:/Users/10255/.paseo/worktrees/1j4cssp1/chatty-bumblebee/build/boss-income-preview-20261012_01/START.cmd`，Runtime `fa0412eff37604d3c49e315cacee8837ea6fb1d8`；manifest `02897af97bfdfbea65481b53ecdf8a317bdb179cb65f817860618b3d0f19f514`，EXE `425240bb92dbcdf532afc7c79fa1e0cf58ad009128bac160748316ae55a0f26e`。5521 个清单项（5520 program + START）逐件长度／哈希及包内实际健康进程退出 0；未重跑包内 install verification 或四类导出。
 - [模块记录](ui-redesign/BOSS_INCOME_QT.md)与[实际证据](ui-redesign/evidence/boss-income-20261012.json)保存失败、跳过、两轮截图及验证边界。源码回退固定起点另建 worktree；运行回退 `_02` 整目录。
 - [PR106](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/106) 已提交，保持 OPEN/Draft；远端 head／新标签／checks 在交接时重新核对，不能沿用基线成功。下一步：用户进入“工资个税规划 → 老板领收入”试用。未合并、未客户发行、未清理；其他并行模块和统一交付结论保留。
+
+### 整页同屏修订（当前模块阶段）
+
+2026-10-12 用户追加要求：本页不允许任何内外滚动／滑动效果，可压缩输入和结果排版；覆盖首轮“全文由外层页面承载”的口径。[slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/54#issuecomment-6118629526)本页认领继续有效。上文 `_01` 和两轮截图仅是首轮历史，不是新同屏要求通过凭证。
+
+- 固定统一起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；本轮续做起点 `efe0b813d997256a581fbbda5c1e70ef7b1a2c04`，源码检查点 `checkpoint/20261012-boss-income-single-screen`。同一分支及 Draft PR106，目标整合分支，PR103 OPEN/Draft 未合入依赖保留。
+- 仅压缩 boss 输入组、区域留白及完整结果段距；正文基准 15px、原说明行内字 14px、标题 16px，不删段／裁切或摘要。完整原 worker 文本和保存 HTML 不变，结果直接出现。没有改 mainwindow、公共滚动策略、其他场景、公式／默认值或构建配置。
+- 本轮实际 Qt 专项 3 Pass / 0 Fail / 0 Skip；全套 57 Pass / 0 Fail / 1 按需批量截图 Skip，含 414 个原 worker 对照。1248×828／1360×860、DPR 1，真实外层 viewport 1058×788／1170×820；原全文文档高 231、结果 viewport 高 233，同屏检查要求内外 maximum=0，并确认末段、四缺件入口及原因完整可见。复现图参数到手仍 324403.52 元；另验三类企业、500 万搜索上限／20 人、失败、清空、切页／恢复及原资料权限。
+- `business_engine` Release Qt 5.9／MinGW 5.3 i686 实际编译通过，`-O2`、无全局 `-ffloat-store`、原单文件规则保留。新原始 EXE SHA256 `f47ad4822892df1ad545e7a5d63f5bf437d8af0a53675705cb2300c5f93f4b41`；尚未装为新完整候选时不更改实际运行源码。统一 Runtime 仍 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，已有 `_01` Runtime 仍 `fa0412eff37604d3c49e315cacee8837ea6fb1d8`。
+- 新版截图核验待用户批准额外一轮；前两轮预算已用完，未擅自新增捕获。旧视觉仅适用旧版，机械扫描空列表只属静态证据。模块记录及 JSON 追加新阶段并保留旧证据、测试失败日志；用户视觉验收、干净 Windows、生产账号、全报告等价仍未验。
+- 新完整候选待另建 `build/boss-income-preview-20261012_02/` 并逐件核对／健康检查；不覆盖 `_01` 或统一 `_02`。源码回退本批固定起点另建 worktree，运行回退统一 `_02` 完整目录。下一步：核验新完整候选，保存包级交接标签／PR 远端 head／实际 checks；新版画面按用户回复核验。无合并、客户发行、清理。

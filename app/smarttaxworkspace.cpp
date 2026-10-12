@@ -1878,6 +1878,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
         m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         m_result->document()->setDocumentMargin(0);
+        m_formScroll->widget()->layout()->setSpacing(12);
         m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
         for(int index=0;index<2;++index) {
             m_body->widget(index)->setMinimumHeight(0);m_body->widget(index)->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -3531,15 +3532,22 @@ void SmartTaxWorkspace::ArrangeBossIncomeFields()
     m_detail->setProperty("layoutMode","boss-income");
     m_description->setText(QStringLiteral("公司赚钱的情况下，给老板发多少工资合适"));
     m_description->setAlignment(Qt::AlignHCenter);
-    m_description->setStyleSheet(QStringLiteral("color:#164B82;font-size:20px;font-weight:700;"));
+    m_description->setStyleSheet(QStringLiteral("color:#164B82;font-size:18px;font-weight:700;"));
+    m_detail->layout()->setContentsMargins(35,37,35,20);
+    m_detail->layout()->setSpacing(4);
+    for(int panel=0;panel<2;++panel) {
+        m_body->widget(panel)->layout()->setContentsMargins(0,4,0,4);
+        m_body->widget(panel)->layout()->setSpacing(4);
+    }
+    m_formScroll->widget()->layout()->setSpacing(0);
     m_inputTitle->hide();m_resultTitle->hide();m_resultUnitLabel->hide();m_status->hide();
     m_copy->hide();m_export->hide();m_openReport->hide();
     m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    m_form->setSpacing(6);
+    m_form->setSpacing(4);
     m_actionLead->setFixedWidth(200);m_actionGap->setFixedWidth(86);
     m_calculate->setFixedWidth(145);m_clearResult->setFixedWidth(145);
     m_bossElapsed->show();m_bossElapsed->clear();m_bossMissingNote->show();
-    m_result->document()->setDocumentMargin(8);
+    m_result->document()->setDocumentMargin(6);
     const auto heading=[this](const QString& text,const QString& name) {
         QLabel* label=Label(text,"smartTaxGroupTitle",m_inputForm);
         label->setObjectName(name);label->setAlignment(Qt::AlignCenter);
@@ -3587,7 +3595,7 @@ void SmartTaxWorkspace::ArrangeBossIncomeFields()
     heading(QStringLiteral("公司情况"),"bossIncomeCompanyHeading");field("profit");
     auto note=Label(QStringLiteral("以上填写的能赚到的金额，是公司收入扣除掉相应成本费用之后的金额；注意扣除的成本费用，不包含以下人员的工资+年终奖以及社保公积金等公司承担的部分"),"bossIncomeProfitNote",m_inputForm);
     note->setWordWrap(true);note->setStyleSheet(QStringLiteral("color:#315A80;font-size:12px;"));
-    m_form->addWidget(note);field("incomeRate");m_form->addSpacing(14);
+    m_form->addWidget(note);field("incomeRate");m_form->addSpacing(4);
     heading(QStringLiteral("领工资人员情况"),"bossIncomePeopleHeading");
     for(const char* id:{"people","social","fund","special"})field(id);
     const QStringList titles={QStringLiteral("公司利润如何分配?"),QStringLiteral("小微企业赚的钱如何分配?"),
@@ -3595,7 +3603,7 @@ void SmartTaxWorkspace::ArrangeBossIncomeFields()
     for(int index=0;index<titles.size();++index) {
         auto link=new QPushButton(titles[index],m_body->widget(1));
         link->setObjectName("bossIncomeMissingArticle_"+QString::number(index));
-        link->setEnabled(false);link->setFixedHeight(26);
+        link->setEnabled(false);link->setFixedHeight(24);
         link->setToolTip(QStringLiteral("原版说明尚缺对应正文，暂不可打开：")+titles[index]);
         link->setAccessibleDescription(link->toolTip());
         link->setStyleSheet(QStringLiteral("QPushButton{border:0;background:transparent;color:#526D88;font-size:13px;padding:0;}"));
@@ -3612,19 +3620,20 @@ void SmartTaxWorkspace::UpdateBossIncomeResultGeometry()
     m_form->activate();m_inputForm->updateGeometry();
     const int width=qMax(320,m_result->viewport()->width());
     m_result->document()->setTextWidth(width);
-    const int resultHeight=m_resultHtml.isEmpty()?220:
-        qMax(220,int(std::ceil(m_result->document()->size().height()))+12);
-    const int inputHeight=qMax(330,m_inputForm->sizeHint().height()+50);
+    // Size the complete content, rather than suppressing overflow or cropping the last paragraph.
+    const int resultHeight=m_resultHtml.isEmpty()?180:
+        qMax(180,int(std::ceil(m_result->document()->size().height()))+4);
+    const int inputHeight=m_inputForm->sizeHint().height()+m_actionRowHost->sizeHint().height()+12;
     m_body->widget(0)->setFixedHeight(inputHeight);
     m_result->setFixedHeight(resultHeight);
     m_body->widget(1)->layout()->activate();
-    const int resultPanelHeight=qMax(resultHeight+76,m_body->widget(1)->layout()->sizeHint().height());
+    const int resultPanelHeight=m_body->widget(1)->layout()->sizeHint().height();
     m_body->widget(1)->setFixedHeight(resultPanelHeight);
-    m_body->setHandleWidth(6);m_body->setFixedHeight(inputHeight+resultPanelHeight+6);
+    m_body->setHandleWidth(4);m_body->setFixedHeight(inputHeight+resultPanelHeight+4);
     m_body->setSizes({inputHeight,resultPanelHeight});m_resultSpacer->hide();
     if(m_bodyLineLayout)m_bodyLineLayout->setAlignment(m_body,Qt::AlignTop);
     m_detail->layout()->activate();
-    setMinimumHeight(m_detail->minimumSizeHint().height()+20);
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
 void SmartTaxWorkspace::RefreshFormGeometry()
@@ -4578,8 +4587,12 @@ void SmartTaxWorkspace::CalculationFinished()
         static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
         SetResultAppearance(m_result,true);
         if(CurrentScenario().id=="boss-income") {
-            // Display the entire unchanged worker narrative; recolor only the Qt preview.
-            m_result->setHtml(BlueSamplePreview(result.detailHtml));
+            // Preserve every worker paragraph; compact only this scenario's on-screen typography.
+            QString preview=BlueSamplePreview(result.detailHtml);
+            preview.replace(QLatin1String("font-size:15px"),QLatin1String("font-size:14px"),Qt::CaseInsensitive);
+            preview.replace(QLatin1String("<h3>"),QLatin1String("<h3 style='font-size:16px;margin:0 0 4px'>"));
+            preview.replace(QLatin1String("<p>"),QLatin1String("<p style='margin-top:3px;margin-bottom:3px;line-height:125%'>"));
+            m_result->setHtml(preview);
             m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
             m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
             m_result->verticalScrollBar()->setValue(0);

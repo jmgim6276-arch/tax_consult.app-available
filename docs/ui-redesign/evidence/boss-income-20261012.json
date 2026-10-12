@@ -203,5 +203,170 @@
     "legacy boss outer-scroll assertion replaced with complete-text/no-inner-scroll requirement; other scenarios unchanged"
   ],
   "prUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/106",
-  "handoffCheckpoint": "checkpoint/20261012-boss-income-package-handoff"
+  "handoffCheckpoint": "checkpoint/20261012-boss-income-package-handoff",
+  "initialEvidenceScope": "Original UI stage fa0412e and _01; the old outer-scroll contract and visual review do not verify the new single-screen request.",
+  "currentStage": "singleScreenRevision",
+  "singleScreenRevision": {
+    "coordination": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/54#issuecomment-6118629526",
+    "startCommit": "efe0b813d997256a581fbbda5c1e70ef7b1a2c04",
+    "baseCommit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "sourceCheckpoint": "checkpoint/20261012-boss-income-single-screen",
+    "referenceSha256": "d6bc4df0ab67b4935dcabe742aeb26b0fd27021a64862099cb643fe22ccff111",
+    "referenceInputs": {
+      "profit": 486512,
+      "incomeRate": 25,
+      "people": 5,
+      "social": 1000,
+      "fund": 5004,
+      "special": 2000
+    },
+    "referenceAfterTax": 324403.52,
+    "windowSizes": [
+      [
+        1248,
+        828
+      ],
+      [
+        1360,
+        860
+      ]
+    ],
+    "viewports": [
+      [
+        1058,
+        788
+      ],
+      [
+        1170,
+        820
+      ]
+    ],
+    "devicePixelRatio": 1,
+    "bodyFontPixels": 15,
+    "inlineFontPixels": 14,
+    "headingFontPixels": 16,
+    "fullDocumentHeight": 231,
+    "resultViewportHeight": 233,
+    "outerScrollMaximum": 0,
+    "innerScrollMaximum": 0,
+    "allFooterRectanglesContained": true,
+    "fullTextMatchesWorker": true,
+    "savedHtmlContainsUnchangedOriginal": true,
+    "resultRevealProgress": 100,
+    "tests": {
+      "bossSlot": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "fullSuite": {
+        "passed": 57,
+        "failed": 0,
+        "skipped": 1
+      },
+      "skip": "on-demand batch screenshot",
+      "workerOracleCases": 414,
+      "bossWorkerOracleCases": 54,
+      "enterpriseValues": [
+        25,
+        15,
+        5
+      ],
+      "peopleValues": [
+        1,
+        5,
+        20
+      ],
+      "validProfitUpperBound": 5000000,
+      "staleResultsAndNavigationRestored": true
+    },
+    "build": {
+      "exitCode": 0,
+      "configuration": "Qt 5.9 / MinGW 5.3 i686 business_engine Release -O2",
+      "globalFloatStore": false,
+      "originalSingleFileRulePreserved": true,
+      "rawExeSha256": "f47ad4822892df1ad545e7a5d63f5bf437d8af0a53675705cb2300c5f93f4b41"
+    },
+    "candidate": {
+      "status": "pending-staging",
+      "output": "build/boss-income-preview-20261012_02",
+      "unifiedRuntimeUnchanged": true,
+      "previousCandidatePreserved": true
+    },
+    "visual": {
+      "historicalRoundsUsed": 2,
+      "historicalRoundsAllowed": 2,
+      "additionalRoundApproval": "pending-user-response",
+      "newCaptureExecuted": false,
+      "userAccepted": false
+    },
+    "staticDetector": {
+      "path": "build/boss-income-task0/single-screen-detector.json",
+      "findings": []
+    },
+    "sourceFiles": [
+      {
+        "path": "app/smarttaxworkspace.cpp",
+        "sha256": "046a2e59f8a3d561061f2f4b69b446e339c20c6641c951dc76cc1651e1255be3"
+      },
+      {
+        "path": "tests/smart-tax-test.cpp",
+        "sha256": "16becec9ad2aed5958241323f7b005141e1ee889ff3cb93fcc0861bd74190d81"
+      }
+    ],
+    "logs": [
+      {
+        "path": "build/boss-income-task0/single-screen-build-2.log",
+        "sha256": "f14b9cc0920d3cf49b8cc07e0c7f290339a3c225f2ab8d88a259abd421078a39"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-build-3.log",
+        "sha256": "f14b9cc0920d3cf49b8cc07e0c7f290339a3c225f2ab8d88a259abd421078a39"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-build.log",
+        "sha256": "e80d9d9aaf56523e8293b10a78e2344dd0f5dc892fd0a46f64fd8c7f94497a16"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-business-build.log",
+        "sha256": "90d489ab80d14e7c06988c759a4586d54378b34830cd98a9ec8ee58ef0e5da94"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-full-tests.log",
+        "sha256": "29ee5d4a7ba1edf148daffd45a607e15c748288c6a84d6bcbca161626804a2b8"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-red.log",
+        "sha256": "85741b8cc5249ea2d9777ab612bbbe0c81faac20969225f44ed06ff822f8e757"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-target-2.log",
+        "sha256": "9f372f3dd6b5b2ec44a3412759d43a26addd01a8d833d6c826c1f0d9703016b4"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-target-3.log",
+        "sha256": "c9b955127ff16761406977c8a8251ebe2761ac84fb5470b2ad7637f4a3ddac5a"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-target.log",
+        "sha256": "99e7d79f6794c649a6df625eeebe47bf0fe59419eb5ebd66d55ddc0e56e8f759"
+      },
+      {
+        "path": "build/boss-income-task0/single-screen-tests-build.log",
+        "sha256": "f14b9cc0920d3cf49b8cc07e0c7f290339a3c225f2ab8d88a259abd421078a39"
+      }
+    ],
+    "failuresBeforeFinal": [
+      "Old code failed the new no-outer-scroll assertion",
+      "Test retained a deleted combo after navigation; fixed by retrieving current control",
+      "New sample exceeded the original 5-million worker limit; replaced with its supported upper-bound input"
+    ],
+    "unverified": [
+      "new visual capture awaiting user approval",
+      "user visual acceptance",
+      "clean Windows",
+      "production account",
+      "all-report equivalence"
+    ]
+  }
 }

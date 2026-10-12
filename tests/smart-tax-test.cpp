@@ -3131,7 +3131,8 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QCOMPARE(full->verticalScrollBar()->maximum(),0);
             QVERIFY(full->document()->size().height()<=full->viewport()->height());
             QVERIFY(full->toPlainText().contains(QStringLiteral("最后整体缴税")));
-        } else QCOMPARE(page->verticalScrollBar()->maximum(),0);
+        }
+        QCOMPARE(page->verticalScrollBar()->maximum(),0);
         QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
         if(s.id=="equity-structure") qInfo().noquote() << "EQUITY_GEOMETRY"
             << "viewport=" << formScroll->viewport()->size()
@@ -3321,7 +3322,9 @@ void SmartTaxTest::bossIncomeWorkflow()
         auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(formScroll);
         QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
         QVERIFY(result->toPlainText().isEmpty());
-        if(capture)QVERIFY(window.grab().save(QString("capture/boss-empty-%1.png").arg(size.width())));
+        QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
+        QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
+        if(capture)QVERIFY(window.grab().save(QString("capture/boss-single-screen-empty-%1.png").arg(size.width())));
     }
     const QStringList ids={"article-1-32","article-1-37","article-1-9","article-1-5","article-1-6"};
     auto sidebar=window.findChild<QWidget*>("sidebarResources");QVERIFY(sidebar);
@@ -3369,19 +3372,20 @@ void SmartTaxTest::bossIncomeWorkflow()
         QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
         QCOMPARE(page->horizontalScrollBar()->maximum(),0);
         QCOMPARE(normalize(result->toPlainText()),normalize(original.toPlainText()));
-        if(capture) {
-            page->verticalScrollBar()->setValue(0);QTest::qWait(20);
-            QVERIFY(window.grab().save(QString("capture/boss-filled-top-%1.png").arg(size.width())));
-            page->verticalScrollBar()->setValue(page->verticalScrollBar()->maximum());QTest::qWait(20);
-            QVERIFY(window.grab().save(QString("capture/boss-filled-end-%1.png").arg(size.width())));
+        QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
+        QVERIFY(result->mapTo(page->viewport(),QPoint(0,result->height())).y()<=page->viewport()->height());
+        QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
+        for(int index=0;index<4;++index) {
+            auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+            QVERIFY(link->mapTo(page->viewport(),QPoint(0,link->height())).y()<=page->viewport()->height());
         }
-        page->verticalScrollBar()->setValue(page->verticalScrollBar()->maximum());
-        QTRY_VERIFY(result->mapTo(page->viewport(),QPoint(0,result->height())).y()<=page->viewport()->height());
+        if(capture)QVERIFY(window.grab().save(QString("capture/boss-single-screen-filled-%1.png").arg(size.width())));
     }
     clear->click();QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(result->toPlainText().isEmpty());
     QCOMPARE(input("profit")->text(),QString("2000000"));QVERIFY(elapsed->text().isEmpty());
     input("profit")->setText("0");calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(result->toPlainText().isEmpty());
+    QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
     input("profit")->setText("300000");calculate->click();input("profit")->setText("400000");
     QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),60000);QVERIFY(workspace->ResultHtml().isEmpty());
     calculate->click();QVERIFY(workspace->OpenScenario("salary"));
@@ -3413,7 +3417,42 @@ void SmartTaxTest::bossIncomeWorkflow()
         const auto inWan=SmartTaxEngine::Calculate(wan);
         QCOMPARE(inWan.ok,inYuan.ok);QCOMPARE(inWan.error,inYuan.error);QCOMPARE(inWan.detailHtml,inYuan.detailHtml);
     }
-    qInfo("Boss-income full original narrative, two widths, stale results, authorization and units verified");
+    // Scenario changes recreate the fields; use the restored page's controls.
+    type=workspace->findChild<QComboBox*>("smartTaxInput_incomeRate");QVERIFY(type);
+    // Reproduce the user's screenshot, then exercise positive-profit narratives and multiple people.
+    const QList<int> sampleRates={25,25,15,5,25};
+    for(int sampleIndex=0;sampleIndex<sampleRates.size();++sampleIndex) {
+        const int rate=sampleRates[sampleIndex];
+        SmartTaxRequest sample=Example("boss-income");sample.values["incomeRate"]=rate;
+        sample.values["profit"]=sampleIndex==0?486512:sampleIndex==4?5000000:2000000;
+        sample.values["people"]=sampleIndex==0?5:sampleIndex==4?20:1;
+        sample.values["social"]=1000;sample.values["fund"]=5004;sample.values["special"]=2000;
+        type->setCurrentIndex(type->findData(rate));
+        for(const char* id:{"profit","people","social","fund","special"})input(id)->setText(QString::number(sample.values[id],'f',0));
+        const auto expectedSample=SmartTaxEngine::Calculate(sample);QVERIFY2(expectedSample.ok,qPrintable(expectedSample.error));
+        QTextDocument sampleOriginal;sampleOriginal.setHtml(expectedSample.detailHtml);
+        calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
+        QCOMPARE(normalize(result->toPlainText()),normalize(sampleOriginal.toPlainText()));
+        if(sampleIndex==0)QVERIFY(result->toPlainText().contains("324403.52"));
+        for(const QSize& size:sizes) {
+            window.resize(size);QTest::qWait(80);
+            QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
+            QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            QTRY_VERIFY(result->document()->size().height()<=result->viewport()->height());
+            QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
+            QCOMPARE(result->property("revealProgress").toInt(),100);
+            QVERIFY(page->viewport()->rect().contains(QRect(missing->mapTo(page->viewport(),QPoint()),missing->size())));
+            for(int index=0;index<4;++index) {
+                auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+                QVERIFY(page->viewport()->rect().contains(QRect(link->mapTo(page->viewport(),QPoint()),link->size())));
+            }
+            qInfo().noquote()<<"BOSS_SINGLE_SCREEN"<<size<<"rate="<<rate<<"people="<<sample.values["people"]<<"page="<<page->viewport()->size()
+                <<"workspace="<<workspace->size()<<"document="<<result->document()->size()<<"result="<<result->viewport()->size()
+                <<"dpr="<<window.devicePixelRatioF()<<"font="<<result->font().pixelSize();
+            if(capture && sampleIndex==0)QVERIFY(window.grab().save(QString("capture/boss-single-screen-user-%1.png").arg(size.width())));
+        }
+    }
+    qInfo("Boss-income full original narrative, no page scrolling, two widths, stale results, authorization and units verified");
 }
 
 int main(int argc,char** argv)
