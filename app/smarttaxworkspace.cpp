@@ -2292,7 +2292,8 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="gross" || f.id=="social" || f.id=="special");
         const bool incomeFormsFieldAction=scenario.id=="income-forms" &&
             (f.id=="social" || f.id=="special");
-        if(scenario.id!="annual-planning" || annualFieldAction) {
+        if((scenario.id!="annual-planning" || annualFieldAction) &&
+            (scenario.id!="income-forms" || incomeFormsFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
             if(incomeFormsFieldAction) {
                 help->setText(QString());help->setIcon(AnnualFieldIcon(true));
@@ -3252,7 +3253,7 @@ void SmartTaxWorkspace::ArrangeFields()
             m_incomeFormsDeductions=DeductionSnapshot();
         }
         const auto alignNumber=[this](const QString& id){
-            if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value(id)))edit->setAlignment(Qt::AlignRight);
+            if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value(id)))edit->setAlignment(Qt::AlignLeft);
         };
         for(const auto& field:scenario.fields)alignNumber(field.id);
         for(const char* id:{"social","fund"})
@@ -3266,12 +3267,15 @@ void SmartTaxWorkspace::ArrangeFields()
         for(int index=0;index<shared.size();++index) {
             const QString id=shared[index];
             m_fieldLabels.value(id)->setText(labels.value(id));
-            m_fieldLabels.value(id)->setFixedWidth(id=="socialMode"?305:id=="special"?155:
-                id=="fund"?140:id=="social"?128:id=="gross"?120:92);
+            m_fieldLabels.value(id)->setFixedWidth(id=="socialMode"?305:id=="region"?92:155);
             m_fieldLabels.value(id)->setWordWrap(false);
             m_inputs.value(id)->setMinimumWidth(100);
             m_inputs.value(id)->setFixedHeight(26);
             m_fieldCells.value(id)->layout()->setSpacing(0);
+            auto inputRow=qobject_cast<QHBoxLayout*>(m_fieldCells.value(id)->layout()->itemAt(0)->layout());
+            inputRow->setSpacing(0);
+            // Match the editor-button width so money fields share the same trailing edge.
+            if(id=="gross" || id=="fund")inputRow->addSpacing(20);
             if(id=="gross")sharedGrid->addWidget(m_fieldCells.value(id),0,0,1,2);
             else if(id=="region")sharedGrid->addWidget(m_fieldCells.value(id),0,2);
             else if(id=="socialMode")sharedGrid->addWidget(m_fieldCells.value(id),2,0,1,3);
@@ -3293,14 +3297,6 @@ void SmartTaxWorkspace::ArrangeFields()
             title->setWordWrap(false);
             title->setFixedWidth(title->fontMetrics().width(titles[index])+5);
             heading->addWidget(title);
-            if(index==2) {
-                QWidget* exemptCell=m_fieldCells.value("exemptAmount");
-                QToolButton* exemptHelp=exemptCell->findChild<QToolButton*>("smartTaxFieldHelp_exemptAmount");
-                auto inputRow=qobject_cast<QHBoxLayout*>(exemptCell->layout()->itemAt(0)->layout());
-                inputRow->removeWidget(exemptHelp);
-                exemptHelp->setParent(card);
-                heading->addWidget(exemptHelp);
-            }
             heading->addStretch();
             if(index==0) {
                 auto option=qobject_cast<QComboBox*>(m_inputs.value("extraSocial"));
@@ -3321,12 +3317,6 @@ void SmartTaxWorkspace::ArrangeFields()
                     check->setChecked(option->currentData().toInt()==1);
                 });
                 heading->addWidget(check);
-                QToolButton* optionHelp=new QToolButton(card);
-                optionHelp->setObjectName("smartTaxExtraSocialHelp");
-                optionHelp->setText("?");optionHelp->setFixedSize(18,18);
-                optionHelp->setToolTip(check->toolTip());
-                connect(optionHelp,&QToolButton::clicked,this,[this,scenario](){OpenHelp(scenario,"field-extraSocial");});
-                heading->addWidget(optionHelp);
             }
             for(const QString& id:modeFields[index]) {
                 if(index==0)continue;

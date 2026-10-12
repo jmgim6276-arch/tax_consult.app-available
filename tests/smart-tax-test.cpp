@@ -559,8 +559,8 @@ void SmartTaxTest::recordingComparisonGeometry()
             QCOMPARE(exempt->text(),QStringLiteral("20000.00"));
             QVERIFY(exempt->fontMetrics().width(exempt->text())+10<=exempt->width());
             auto exemptHelp=workspace->findChild<QToolButton*>("smartTaxFieldHelp_exemptAmount");
-            QVERIFY(exemptHelp && exemptHelp->isVisible());
-            QCOMPARE(exemptHelp->parentWidget()->objectName(),QStringLiteral("smartTaxModeCard"));
+            QVERIFY(!exemptHelp);
+            for(auto button:workspace->findChildren<QToolButton*>())QVERIFY(button->text()!=QStringLiteral("?"));
         }
         if(id=="intermediary") {
             auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");QVERIFY(gross);
@@ -756,9 +756,22 @@ void SmartTaxTest::incomeFormsCompleteResults()
     for(const QString& id:{QStringLiteral("gross"),QStringLiteral("social"),QStringLiteral("fund"),
             QStringLiteral("special"),QStringLiteral("assessedRate"),QStringLiteral("exemptAmount"),QStringLiteral("cost")}) {
         auto edit=workspace->findChild<QLineEdit*>("smartTaxInput_"+id);QVERIFY(edit);
-        QVERIFY(edit->alignment()&Qt::AlignRight);
+        QVERIFY(edit->alignment()&Qt::AlignLeft);
         QVERIFY(edit->fontMetrics().width(edit->text())+10<=edit->width());
     }
+    const auto moneyRect=[workspace,&window](const QString& id){
+        auto input=workspace->findChild<QLineEdit*>("smartTaxInput_"+id);
+        return QRect(input->mapTo(&window,QPoint()),input->size());
+    };
+    QCOMPARE(moneyRect("gross").left(),moneyRect("social").left());
+    QCOMPARE(moneyRect("gross").right(),moneyRect("fund").right());
+    for(const QString& id:{QStringLiteral("fund"),QStringLiteral("special")}) {
+        const QRect rect=moneyRect(id);
+        QCOMPARE(rect.top(),moneyRect("social").top());
+        QVERIFY(qAbs(rect.width()-moneyRect("social").width())<=1);
+        QCOMPARE(rect.height(),moneyRect("social").height());
+    }
+    for(auto button:workspace->findChildren<QToolButton*>())QVERIFY(button->text()!=QStringLiteral("?"));
     auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);
     unit->setCurrentIndex(1);
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();

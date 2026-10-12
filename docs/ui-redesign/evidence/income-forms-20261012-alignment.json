@@ -1,0 +1,52 @@
+{
+  "module": "income-forms",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/57",
+  "scopeConfirmation": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/57#issuecomment-6124358106",
+  "stageBaseCommit": "a308fdb61f0b076a8fc93071e7b48f4968d106f4",
+  "fixedBaseCommit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "sourceCheckpoint": "checkpoint/20261012-income-forms-input-alignment",
+  "runtimeStatus": "pending-module-package",
+  "businessExeSha256": "544d0458a27399a494fea0c34323e0386ab46afb9e6c15600404045b04e0f0b7",
+  "testExeSha256": "efecd482c33aa7749bc421fe1d22aaa41599c945fdca59a1ffab4c553c1e845a",
+  "historicalDialogsSourceSha256": "f2e6dec85c2a55206da27b2ee777ce18ce497918f362dfa9f3443596f7035a16",
+  "targetedQt": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "fullQt": {
+    "passed": 58,
+    "failed": 0,
+    "skipped": 1,
+    "skip": "optional batch capture"
+  },
+  "staticChecks": {
+    "passed": 9,
+    "failed": 0
+  },
+  "businessCompilationExitCode": 0,
+  "numericTextAlignment": "left: all seven amount/rate fields",
+  "inputGeometry": [
+    "gross/social left equal",
+    "gross/fund right equal",
+    "social/fund/special width difference <=1px, same top/height"
+  ],
+  "questionButtons": "not constructed for income-forms; none in native Qt page tree",
+  "editorWorkflow": "social/special editor icons retained; cancel/confirm/monthly-only/state tests passed",
+  "visualVerification": {
+    "priorRoundsUsed": 2,
+    "newRoundsUsed": 0,
+    "newScreenshots": 0,
+    "status": "no new screenshot review; native geometry/functional checks only"
+  },
+  "remainingUnverified": [
+    "user visual acceptance",
+    "real system DPI",
+    "clean Windows",
+    "production account",
+    "full report equivalence"
+  ],
+  "package": {
+    "plannedRoot": "C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_03"
+  }
+}
