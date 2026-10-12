@@ -30,3 +30,13 @@
 预定源码检查点 `checkpoint/20261012-monthly-employee-ui-source`；源码Runtime pending，独立完整候选尚待装包验证，统一Runtime仍 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`。后续候选拟入口 `C:/Users/10255/Documents/财税分析工具验收/逐月测算_蓝白同屏_20261012_01/START.cmd`；不替换统一已验收 `_02`。源码／EXE／manifest及包证据将在装包后补齐，未构建或仅文档变化不改真实运行SHA。
 
 回退源码固定检查点另建工作树，回退模块候选运行使用已验收 `_02` 整目录。尚未用户验收、干净Windows、生产账号、全原版报告等价；不合并、不客户发布、不清理、无其他工作树覆盖。下一步保存独立源码／标签／Draft PR，装包逐件校验和健康／实际入口验证，再向用户交付独立START。
+
+## 独立完整候选已交接
+
+实际候选源码 `444d5378b3b4b48eb37972da854c79d3ee848255`／上述源码标签；预定交接标签 `checkpoint/20261012-monthly-payroll-package-handoff`。此前pending只记录源码阶段，现由本条交接更新承接，不改统一验收结论。[Draft PR113](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/113)仍待用户验收／评审／获授权整合。
+
+独立入口 `C:/Users/10255/Documents/财税分析工具验收/逐月测算_蓝白同屏_20261012_01/START.cmd`；manifest `086688d6be6bc1e8549738f9c03ab13630b0433af72f4403b4aac7323c0cf3cb`，EXE `b71a1fa5caa88e8660f0c639ac2f98b5e5422fd1663afb537d6db95a275053b3`。5521运行及START条目、4辅助文件共5525逐件长度／哈希通过，继承统一库／workers／Qt／PDFium／PPT及两份工资配置；原5521条和2辅助基线已重核，原manifest／EXE保持原哈希。初次装包遗漏独立auxiliaryFiles两项，交付前补齐并修正本模块打包脚本；既有目录未覆盖。
+
+包内健康退出0、实际安装验证退出0（149文库／1506合同、原PPT运行环境、匿名分析与两类HTML／PPTX四导出）；START实际启动新目录主窗并正常关闭。入口首脚本的launcher等待和路径分隔符比较修正为归一化路径核对，不是应用故障。原生本页操作验证来自同源码MainWindow测试程序，尚未自动操作候选EXE中的本页或取得用户验收；未额外截第三轮图。包证据见[evidence JSON](evidence/monthly-payroll-package.json)，本轮最终[source日志](logs/monthly-payroll-full-final.log)及[主窗日志](logs/monthly-payroll-native.log)可复核。源码提交后仅打包脚本辅助条目处理和文档／证据补齐，应用／规则／解析／构建配置无差异，真实Runtime SHA不改。
+
+试用时打开上述START → 智能算税 → 工资个税规划 → 逐月测算，先导入根目录monthly-input.xlsx，三名匿名员工各填10000发放工资，应各税60、到手8940，总税180；再核对个人真实匿名原始导出表。超过一屏分页，导出全员，清列／清空／改参旧结果失效。root README.txt为本候选说明；继承的原试用说明仅保留基线现场。下一步记录用户具体试用结论和必要匿名表头，不自动将所有扣缴端格式或其他环境登记通过。

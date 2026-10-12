@@ -1,0 +1,12 @@
+********* Start testing of MonthlyEmployeeTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : MonthlyEmployeeTest::initTestCase()
+PASS   : MonthlyEmployeeTest::ordinaryPriorAndCurrent()
+PASS   : MonthlyEmployeeTest::inverseAndBoundaries()
+PASS   : MonthlyEmployeeTest::zeroNegativeAndNoPartial()
+PASS   : MonthlyEmployeeTest::importAtomicAndExcelRoundTrip()
+PASS   : MonthlyEmployeeTest::panelEditingInvalidationAndExport()
+PASS   : MonthlyEmployeeTest::failedAndStaleImportPreservesState()
+PASS   : MonthlyEmployeeTest::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 1856ms
+********* Finished testing of MonthlyEmployeeTest *********

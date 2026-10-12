@@ -27,8 +27,9 @@ $taskManifestPath=Join-Path $taskBaseRoot 'manifest.json'
 $taskBaseHash=(Get-FileHash -LiteralPath $taskManifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
 if($taskBaseHash -ne 'cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5'){throw 'Base manifest identity mismatch.'}
 $taskBase=Get-Content -LiteralPath $taskManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$taskBaseEntries=@($taskBase.files)+@($taskBase.auxiliaryFiles)
 $taskSeen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach($taskEntry in $taskBase.files){
+foreach($taskEntry in $taskBaseEntries){
     $taskSource=[IO.Path]::GetFullPath((Join-Path $taskBaseRoot $taskEntry.path))
     if(-not $taskSource.StartsWith($taskBaseRoot.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase) -or
        -not $taskSeen.Add($taskEntry.path)){throw 'Invalid or duplicate manifest path.'}
@@ -37,7 +38,7 @@ foreach($taskEntry in $taskBase.files){
 }
 [void](New-Item -ItemType Directory -Path $taskTargetRoot)
 $taskEntries=@()
-foreach($taskEntry in $taskBase.files){
+foreach($taskEntry in $taskBaseEntries){
     $taskTarget=[IO.Path]::GetFullPath((Join-Path $taskTargetRoot $taskEntry.path))
     if(-not $taskTarget.StartsWith($taskTargetRoot.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid target path.'}
     [void](New-Item -ItemType Directory -Force -Path (Split-Path $taskTarget -Parent))
