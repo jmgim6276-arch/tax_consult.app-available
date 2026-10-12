@@ -109,8 +109,8 @@
     "noGlobalFloatStore": true,
     "historicalSingleFileRuleRetained": true
   },
-  "visualRoundsUsed": 2,
-  "visualRoundsMax": 2,
+  "visualRoundsUsed": 3,
+  "visualRoundsMax": 3,
   "newRuntimePackage": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\terrible-dugong\\build\\multi-source-income-preview-20261012_03",
   "runtime": "unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
   "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
@@ -126,19 +126,20 @@
     "一家公司能同时领工资+劳务报酬吗？正文"
   ],
   "deliveryCommit": null,
-  "stageCheckpoint": "checkpoint/20261012-multi-source-income-choices-package",
+  "stageCheckpoint": "checkpoint/20261012-multi-source-income-choices-visual",
   "modulePr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109",
-  "nextStep": "User starts _03 and trials all three modes/editor/full result; new visual round only with explicit approval; coordinator handles authorized integration, no merge/release.",
+  "nextStep": "Verify final remote head/peeled tag/checks and receipt; user starts unchanged _03 and trials all three modes/dialogs/full result; no further automatic captures; authorized integration by slick-emu.",
   "userAcceptance": "pending",
   "merged": false,
   "customerPublished": false,
   "cleanWindowsTested": false,
   "productionAccountTested": false,
   "finalTest": {
-    "passed": 22,
+    "passed": 23,
     "failed": 0,
-    "skipped": 1,
-    "log": "build/multi-source-income-test/controls-test.log",
+    "skipped": 0,
+    "exitCode": 0,
+    "log": "build/multi-source-income-test/visual-round3-choices.log",
     "actualMainWindowOriginalCases": 18
   },
   "affectedRegression": {
@@ -153,12 +154,100 @@
     "log": "build/module-multi-source-task0-20261011/static-checks-controls.log"
   },
   "visualReview": {
-    "verdict": "new source and native geometry verified; new captures and user acceptance pending",
+    "verdict": "Current native blue-white controls and full result reviewed in the single user-approved extra batch; user trial pending",
+    "additionalRoundApproval": "User explicitly answered 允许追加 1 轮 to request_user_input_async call_SrYe9eKK97KHyKr7lBxPyRWI",
+    "roundNumber": 3,
+    "capturesReviewed": 11,
     "automaticAdditionalRoundPerformed": false,
-    "additionalRoundApproval": "requested; no response",
-    "remaining": "Actual new radio paint and label grouping not visually accepted; history rounds 2/2 retained."
+    "approvedAdditionalRoundPerformed": true,
+    "targetedFindingsResolved": [
+      "unchecked 16px blue radio rings visible in all three modes",
+      "custom label adjacent to amount field",
+      "local confirmed amount and editor adjacent",
+      "no original heading or full-report link",
+      "whole result and footer fit without scroll"
+    ],
+    "remaining": "No new visual defect observed in the 11 captures; no pixel parity or user acceptance claim; missing-source article stays disabled."
   },
-  "captures": [],
+  "captures": [
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/custom-choice-1248.png",
+      "sha256": "55af7ef6afab6cc4e443be30db8568c96df97a3c6bf5524aa65dd050eef4a376",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/custom-choice-1360.png",
+      "sha256": "5247aaa4d9b4230be846a839be7cd06a288487e0abd38feec1b1555092f7b6b4",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/empty-1248.png",
+      "sha256": "48a660daa0bab6bb205700a8d56fec5fdea80e1bc9bd07ad2dcf2d0a91ad9265",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/empty-1360.png",
+      "sha256": "ce1e408261de7c02ee6aff093f0123f8ed5458bf93e72be3ae9bffc96a2c2aa7",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/local-choice-1248.png",
+      "sha256": "988edf642fda56f454cd1e4ff6ca0121056a2711f11fcce79a79c70cdd9bf662",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/local-choice-1360.png",
+      "sha256": "cd715ed9648094f2facb1def9f3315650bbbddd6d27f0ca231251ec527352aa2",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/minimum.png",
+      "sha256": "bf4abdf151153172df738a2466b5ea51bc18c52e4228720aed69194d821659b1",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/result-1248.png",
+      "sha256": "21ab5461fa9dcb8ec30b0a14cb60d15b706127267cfb962ef394c3f6f84f9fff",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/result-1360.png",
+      "sha256": "988a01c2058a0997a2247850e891b4eef117f23f7013a8e4b79f69b3a7f5359e",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/social.png",
+      "sha256": "7ada0a55a34e16a20de1e33112ad8040c2da7aa8b725613a37fe481b7da8860d",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    },
+    {
+      "path": "build/multi-source-income-test/visual-round3-choices/special.png",
+      "sha256": "fc2bace0e22842b5782b7fb895e8fce569a7debc7641592f031d87f5813ad312",
+      "round": 3,
+      "historical": false,
+      "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018"
+    }
+  ],
   "preservedFailures": [
     "workspace-test.log:18/1/1 unit conversion",
     "production-style-test.log:18/1/1 viewport overflow",
@@ -168,7 +257,7 @@
   ],
   "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018",
   "sourceCheckpoint": "checkpoint/20261012-multi-source-income-choices",
-  "deliveryCheckpoint": "checkpoint/20261012-multi-source-income-choices-package",
+  "deliveryCheckpoint": "checkpoint/20261012-multi-source-income-choices-visual",
   "candidateRuntime": {
     "sourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018",
     "checkpoint": "checkpoint/20261012-multi-source-income-choices",
@@ -219,7 +308,7 @@
   "remoteChecks": {
     "scope": "new final PR109 head only",
     "status": "verify after final push; Issue58/PR109 hold actual receipt",
-    "expectedHeadResolution": "checkpoint/20261012-multi-source-income-choices-package^{commit}",
+    "expectedHeadResolution": "checkpoint/20261012-multi-source-income-choices-visual^{commit}",
     "priorHeadChecks": "historyBeforeChoices; not inherited"
   },
   "buildInputFingerprints": {
@@ -230,7 +319,7 @@
     "app/caishui-ui-shell.pro": "c553b804001ce956c2a196a06943af411fb7572518a11dea465548856ce131bc",
     "app/smarttaxreports.pri": "9b2f534b4662bf146642cc38674b74f9f2946bff72b4f051d47ec51f625c1c69"
   },
-  "deliveryCommitResolution": "Resolve checkpoint/20261012-multi-source-income-choices-package^{commit}; final full head, remote peeled tag and actual checks in Issue58 / PR109 after push.",
+  "deliveryCommitResolution": "Resolve checkpoint/20261012-multi-source-income-choices-visual^{commit}; actual complete SHA, remote peeled tag and checks recorded in Issue58/PR109 after upload.",
   "historyBeforeTrim": {
     "sourceCommit": "eea874c56167ea1acca497200fb2b05592b952ca",
     "sourceCheckpoint": "checkpoint/20261012-multi-source-income-ui",
@@ -626,5 +715,35 @@
       "initialRunRetained": "build/module-multi-source-task0-20261011/controls-initial-run-artifacts",
       "usedAsModuleVisualEvidence": false
     }
+  },
+  "historyBeforeApprovedChoicesVisual": {
+    "stageCheckpoint": "checkpoint/20261012-multi-source-income-choices-package",
+    "deliveryCheckpoint": "checkpoint/20261012-multi-source-income-choices-package",
+    "finalTest": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 1,
+      "log": "build/multi-source-income-test/controls-test.log",
+      "actualMainWindowOriginalCases": 18
+    },
+    "visualReview": {
+      "verdict": "new source and native geometry verified; new captures and user acceptance pending",
+      "automaticAdditionalRoundPerformed": false,
+      "additionalRoundApproval": "requested; no response",
+      "remaining": "Actual new radio paint and label grouping not visually accepted; history rounds 2/2 retained."
+    },
+    "captures": [],
+    "visualRoundsUsed": 2,
+    "visualRoundsMax": 2
+  },
+  "visualInitialAutomaticAllowance": 2,
+  "visualApprovedAdditionalRounds": 1,
+  "gitPublication": {
+    "method": "existing identical commit/blob/tree/annotated-tag objects uploaded via authenticated gh REST; fast-forward branch update force:false",
+    "nativeGitHttps": "five connection resets; unsupported alternate SSL backend attempt; failures preserved in session",
+    "identicalSourceCommit": "b9d9ab5b69850990b01a28fd7775018d668c8018",
+    "identicalPackageCommit": "5b430e9c123028b5aa54f7dd4b992b4c953f6863",
+    "receipt": "build/module-multi-source-task0-20261011/api-publish-choices/publication-receipt.json",
+    "globalGitConfigurationChanged": false
   }
 }

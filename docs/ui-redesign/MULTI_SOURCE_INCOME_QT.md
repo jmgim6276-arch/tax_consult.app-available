@@ -5,7 +5,26 @@
 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，分支 terrible-dugong，
 目标 codex/integrated-financial-payroll-20261010；PR103 OPEN/Draft 未合入依赖保留。
 
-## 当前补充修订：清晰单选与紧邻金额（2026-10-12 185216反馈）
+## 当前完成核验：获准追加的一轮画面（2026-10-12）
+
+用户明确回复“允许追加1轮”；按单次批量核验1248×828/1360×860的空态、
+完整结果、当地2540元选项、自定义3200元，共八图及最低工资/社保/专项三弹窗。
+11图逐一查看：未选圆圈蓝色描边清晰，选中蓝色填充；自定义紧邻金额和单位，
+当地金额与编辑入口紧邻；结果无原标题/完整报告链接，全文及底部同屏、无滚动。
+原两轮+本次获准一轮合计3/3，未继续自动捕获或源码视觉微调。所有图带哈希
+登记在JSON，入口主题与main.cpp的Fusion/字体/qss一致。它是本轮画面核对，
+不声称像素等价或用户验收；缺正文资料仍禁用，干净Windows等限制保持。
+
+同一最新测试执行23 Pass/0 Fail/0 Skip，日志visual-round3-choices.log。
+交接检查点checkpoint/20261012-multi-source-income-choices-visual；源码/实际Runtime仍b9d9ab5b69850990b01a28fd7775018d668c8018，
+_03清单19a7dafa1a49eb7531f47f4c4c5fbcb469ecdad7c86af3e86536a48889dc9de8、
+EXE ecfc2947c64ce4aa79de80e2069d8d5aba7b2cf6df4e1297d2a5c8093decdb8b保持。
+下文“尚无答复”是获准前阶段记录，本节覆盖该等待状态；文档提交不重新构建
+或改变候选Runtime。Git HTTPS多次重置后，使用gh REST上传相同blob/tree/
+commit/tag对象，逐对象完整SHA断言一致，branch仅force:false快进，无改写历史。
+最终head/peeled tag/checks仍逐一核对，实际回执在Issue58/PR109。
+
+## 上一补充修订：清晰单选与紧邻金额（2026-10-12 185216反馈）
 
 用户185216／185341／185510反馈：未选模式看不出可以选择，自定义标签与
 金额框相隔过远，并重申移除结果标题和完整报告入口。实际进程20836仍来自
