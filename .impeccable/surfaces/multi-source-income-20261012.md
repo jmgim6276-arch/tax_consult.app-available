@@ -9,7 +9,7 @@ for content order, field geometry and behavior. Preserve annual and other scenes
 The task path is salary-floor choice, total annual income, three monthly
 deductions, region and labor payment, then calculate and read the full process.
 The salary-floor radios and custom field share one row. The other six controls
-share their right edge, with uniform unit and editor slots. Only social and
+share their right edge, with uniform unit and editor slots. Among these six fields, only social and
 special-deduction fields have editor buttons, using the existing native dialogs.
 
 The engine's detailHtml supplies the complete result. Its local blue preview may
@@ -41,3 +41,5 @@ PRODUCT.md/design-sidecar changes are outside this module's shared-file claim.
 Final evidence: 21 module tests, 39 affected regression tests, 18 actual main-window oracle outputs and zero inner/form/page scroll. First-round entry-theme/line-height/empty-label defects were corrected in round two. Native unchecked radio outlines remain faint under incumbent global drawing; user trial pending, no pixel-parity claim.
 
 User refinement 2026-10-12 181311: remove only the exact leading UI heading and hide this scene's full-report link. Narrative and original exports are preserved; no additional automatic visual round. Old captures remain historical, revised functional/geometry evidence uses trim-test.log.
+
+Latest user refinement 2026-10-12 185216/185341/185510: render every unchecked radio as an explicit blue ring and checked as blue fill, constrain radio widths, place custom amount directly after its label (6px), and show confirmed local minimum in its own caption with adjacent editor. Custom input contains only the custom draft. Preserve earlier heading/report-link removal. Running module _01 was identified and retained; build a distinct _03. Native geometry and editor lifecycle pass; historical faint-radio captures are superseded as implementation evidence. Additional visual round requested, unanswered; used 2/2 automatic rounds remain unchanged, no new visual acceptance claim.

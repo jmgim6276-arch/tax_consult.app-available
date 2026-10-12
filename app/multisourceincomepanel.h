@@ -161,6 +161,10 @@ public:
             "QLineEdit:disabled{background:#EDF4FB;color:#596572;}"
             "QLabel,QRadioButton{background:transparent;color:#163A5F;font-size:13px;}"
             "QRadioButton{spacing:4px;}"
+            "QRadioButton::indicator{width:12px;height:12px;border:2px solid #1768B3;border-radius:8px;background:white;}"
+            "QRadioButton::indicator:checked{background:#1768B3;}"
+            "QRadioButton::indicator:hover{border-color:#103D6B;}"
+            "QRadioButton:focus{outline:1px solid #1768B3;}"
             "QToolButton{background:transparent;border:0;padding:0;min-width:20px;min-height:20px;}"));
         auto grid=new QGridLayout(this);
         grid->setContentsMargins(0,0,0,0);
@@ -186,6 +190,8 @@ public:
             auto radio=new QRadioButton(modes[index],modeCell);
             radio->setObjectName(QString("multiSourceSalaryFloor_%1").arg(index));
             radio->setProperty("fieldValue",index);
+            radio->setSizePolicy(QSizePolicy::Maximum,QSizePolicy::Fixed);
+            radio->setFixedHeight(26);
             m_group->addButton(radio,index);modeRow->addWidget(radio);
             connect(radio,&QRadioButton::clicked,this,[this,floor,index](){
                 m_previousFloor=floor->currentData().toInt();
@@ -199,16 +205,23 @@ public:
                 floor->setCurrentIndex(floor->findData(index));
                 UpdateMode();
             });
+            if(index==1) {
+                auto action=new QToolButton(modeCell);action->setObjectName("multiSourceEditMinimum");
+                action->setFixedSize(20,24);action->setIcon(editIcon);action->setIconSize(QSize(18,18));
+                action->setAccessibleName(QStringLiteral("选择当地最低工资地区"));
+                action->setToolTip(action->accessibleName());modeRow->addWidget(action);
+                connect(action,&QToolButton::clicked,radio,&QRadioButton::click);
+            }
         }
         m_custom=new QLineEdit(modeCell);
         m_custom->setObjectName("multiSourceCustomMinimum");
         m_custom->setAccessibleName(QStringLiteral("自定义最低月工资"));
-        m_custom->setMinimumWidth(80);m_custom->setMaximumWidth(160);
+        m_custom->setFixedWidth(110);
         m_custom->setFixedHeight(26);
-        modeRow->addWidget(m_custom,1);
+        modeRow->addWidget(m_custom);
         auto modeUnit=Label(QStringLiteral("元"),modeCell);
         modeUnit->setObjectName("multiSourceMinimumUnit");modeUnit->setFixedWidth(20);
-        modeRow->addWidget(modeUnit);modeRow->addSpacing(24);
+        modeRow->addWidget(modeUnit);modeRow->addStretch(1);
         m_labels.insert("salaryFloor",modeLabel);
         m_cells.insert("salaryFloor",modeCell);m_cells.insert("minimumSalary",modeCell);
         auto minimumLabel=Label(QStringLiteral("最低月工资"),modeCell);minimumLabel->hide();
@@ -295,9 +308,16 @@ public:
         const QSignalBlocker blocker(m_custom);
         const QString value=mode==2?m_state.customMinimumText:
             mode==1 && m_state.localMinimumConfirmed?Money(m_state.localMinimumYuan):QString();
-        m_custom->setText(value);
-        m_custom->setToolTip(mode==1 && m_state.localMinimumConfirmed?
-            QStringLiteral("%1：第一档最低月工资 %2 元").arg(m_state.localMinimumRegion).arg(m_state.localMinimumYuan,0,'f',2):QString());
+        m_custom->setText(mode==2?value:QString());
+        auto local=m_group->button(1);
+        local->setText(QStringLiteral("当地要求的最低工资")+(m_state.localMinimumConfirmed?
+            QStringLiteral("(%1元)").arg(QString::number(m_state.localMinimumYuan,'g',12)):QString()));
+        const QString localTip=m_state.localMinimumConfirmed?
+            QStringLiteral("%1：第一档最低月工资 %2 元").arg(m_state.localMinimumRegion).arg(m_state.localMinimumYuan,0,'f',2):
+            QStringLiteral("点击选项或编辑按钮，在最低工资窗口双击地区确认第一档金额。");
+        local->setToolTip(localTip);
+        findChild<QToolButton*>("multiSourceEditMinimum")->setToolTip(localTip);
+        m_custom->setToolTip(QStringLiteral("选择“自定义”后填写最低月工资。"));
         auto minimum=qobject_cast<QLineEdit*>(m_inputs.value("minimumSalary"));
         const QSignalBlocker blockMinimum(minimum);
         minimum->setText(mode==0?QStringLiteral("0"):value);

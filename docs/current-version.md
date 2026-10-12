@@ -50,3 +50,12 @@
 - 本轮专属20 Pass/0 Fail/1按需捕获Skip，18组引擎原SHA及去标题后全部正文逐字一致，空态/完成/清空/返回不显示报告链接，其他场景入口恢复；1248/1360结果282高、正文14px、高212，内外maximum=0。既有39/0/0、9静态exit0及business Release -O2构建exit0。两轮历史视觉2/2保留，本轮无新自动捕获或视觉验收声明。
 - 当前模块新候选入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_02/START.cmd`；Runtime verified:8daa8ab0d3b619208fc1aaba32373d6a9d66e126 / checkpoint/20261012-multi-source-income-trim，交接检查点checkpoint/20261012-multi-source-income-trim-package；manifest ff66ec40707d2e144e59bbd4986d3cf58cd5a92e95b85910974a7f45c52458ec，EXE af8cd94ece383625a88e11e5b70e4a149874f451129bf2f1505a8cdc217d992e。健康/install exit0，5521运行+3辅助逐件核对，5520原运行项不变，149文章/1506合同和四报告生成/ZIP/XML结构通过。前模块_01、统一已验收_02及其a69e2da8 Runtime／manifest／EXE均保留，不覆盖或清理；文档交接不改变候选Runtime SHA。
 - 回退本轮修订源码为checkpoint/20261012-multi-source-income-package-handoff；模块功能整体回退固定7edebb另建worktree，运行回退统一_02整目录。下一步核对PR109新head/远端标签/实际checks，用户从新_02试用并确认两处移除，后续整合仍由slick-emu协调。
+
+
+## Issue #58 模块修订：单选轮廓与金额分组（2026-10-12）
+
+- 用户185216/185341/185510明确反馈：未选模式不可辨认，自定义与金额框过远；已改本页局部16px蓝色空心／实心单选、不扩张分组、自定义紧邻110px输入及单位，当地确认金额旁增加编辑按钮。六项尾部对齐、32行第一档选择和既有去标题／报告链接保持；实际开着的是旧_01进程，现场保留。
+- 起点e8e218bdeae994bf96bf308abbb8873c4456ac58，固定祖先仍7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9；源码检查点checkpoint/20261012-multi-source-income-choices，目标与PR109/PR103未合入依赖不变，只私有组件／测试及本模块文档，无新共享认领。
+- 本轮专属22/0/1按需捕获Skip，新增实际1248/1360分组及编辑确认／取消／单位／草稿隔离；18原计算输出／实际主窗全文一致，结果无标题／报告链接、内外maximum=0。既有定向39/0/0、9静态及局部detector exit0，business Release -O2构建exit0，单文件规则保持。首次增量旧对象、测试编译错误及回归运行条件遗漏均保留失败证据并修正，不隐藏失败或削弱期望。
+- 独立新候选build/multi-source-income-preview-20261012_03已另建，健康和四报告实际生成exit0；Runtime pending:checkpoint/20261012-multi-source-income-choices，最终manifest在源码提交后核定。目前上一可核验模块Runtime仍8daa8ab0d3b619208fc1aaba32373d6a9d66e126（模块_02），统一验收a69e2da8 Runtime／_02入口及原manifest／EXE保持；前模块_01/_02均保留。
+- 历史视觉2/2；已请求追加一轮，本轮尚无答复、不新增自动捕获，新画面及用户验收未核定；干净Windows／生产账号／全报告等价仍未验。回退本修订源码用checkpoint/20261012-multi-source-income-trim-package；模块整体回退固定7edebb另建worktree，运行回退统一_02整目录。下一步核定_03清单身份、推送源码及交接标签、更新PR109并核对新head/checks，再从新入口试用。无合并／发行／清理／覆盖旧包。

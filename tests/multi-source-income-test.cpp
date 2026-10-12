@@ -13,6 +13,7 @@
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextLayout>
+#include <QStyleOptionButton>
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
 #include "multisourceincomepanel.h"
@@ -94,6 +95,8 @@ private slots:
     void initTestCase();
     void originalCompleteOutput();
     void fieldAlignmentAndModes();
+    void salaryFloorChoiceGrouping();
+    void minimumChoiceEditAndCaption();
     void editActionsAndStateIsolation();
     void socialConfirmCancelAndUnits();
     void deductionMonthlyConfirmCancel();
@@ -164,7 +167,7 @@ void MultiSourceIncomeTest::fieldAlignmentAndModes()
         const int edge=input->mapTo(&panel,QPoint(input->width(),0)).x();
         if(right<0)right=edge;QCOMPARE(edge,right);
     }
-    QCOMPARE(panel.findChildren<QToolButton*>().size(),2);
+    QCOMPARE(panel.findChildren<QToolButton*>().size(),3);
     auto custom=panel.findChild<QLineEdit*>("multiSourceCustomMinimum");QVERIFY(custom);QVERIFY(!custom->isEnabled());
     for(int index=0;index<3;++index) {
         auto radio=panel.findChild<QRadioButton*>(QString("multiSourceSalaryFloor_%1").arg(index));QVERIFY(radio);
@@ -174,6 +177,68 @@ void MultiSourceIncomeTest::fieldAlignmentAndModes()
     }
     panel.SetUnit(SmartTaxRequest::TenThousandYuan);
     QCOMPARE(panel.findChild<QLabel*>("multiSourceUnit_gross")->text(),QStringLiteral("万元"));
+}
+
+void MultiSourceIncomeTest::salaryFloorChoiceGrouping()
+{
+    MainWindow window;window.show();auto workspace=Workspace(window);QVERIFY(workspace);
+    for(const QSize& size:{QSize(1248,828),QSize(1360,860)}) {
+        window.resize(size);QVERIFY(workspace->OpenScenario("multi-source-income"));QTest::qWait(50);
+        auto custom=workspace->findChild<QLineEdit*>("multiSourceCustomMinimum");QVERIFY(custom);
+        auto radio=workspace->findChild<QRadioButton*>("multiSourceSalaryFloor_2");QVERIFY(radio);
+        const int gap=custom->mapTo(workspace,QPoint()).x()-radio->mapTo(workspace,QPoint(radio->width(),0)).x();
+        qInfo()<<"CUSTOM_CHOICE_GAP"<<size<<gap<<"radio"<<radio->size()<<"hint"<<radio->sizeHint();
+        QVERIFY2(gap>=0 && gap<=8,"Custom amount must sit immediately after its radio label");
+        QVERIFY2(radio->width()<=radio->sizeHint().width()+2,"The radio itself must not expand into an invisible gap");
+        for(int index=0;index<3;++index) {
+            auto choice=workspace->findChild<QRadioButton*>(QString("multiSourceSalaryFloor_%1").arg(index));QVERIFY(choice);
+            QStyleOptionButton option;option.initFrom(choice);option.text=choice->text();
+            option.state|=choice->isChecked()?QStyle::State_On:QStyle::State_Off;
+            const QRect indicator=choice->style()->subElementRect(QStyle::SE_RadioButtonIndicator,&option,choice);
+            QVERIFY2(indicator.width()>=14 && indicator.height()>=14,"Every choice needs a visible full-size radio target");
+            QVERIFY(Inside(choice,workspace->findChild<QScrollArea*>("smartTaxFormScroll")->viewport()));
+        }
+        QTest::mouseClick(radio,Qt::LeftButton,Qt::NoModifier,QPoint(8,radio->height()/2));
+        QVERIFY(radio->isChecked());QVERIFY(custom->isEnabled());
+        custom->setFocus();custom->selectAll();QTest::keyClicks(custom,"3200");
+        QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_minimumSalary")->text(),QStringLiteral("3200"));
+    }
+}
+
+void MultiSourceIncomeTest::minimumChoiceEditAndCaption()
+{
+    MainWindow window;window.resize(1248,828);window.show();auto workspace=Workspace(window);QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("multi-source-income"));QTest::qWait(50);
+    auto local=workspace->findChild<QRadioButton*>("multiSourceSalaryFloor_1");QVERIFY(local);
+    auto edit=workspace->findChild<QToolButton*>("multiSourceEditMinimum");QVERIFY(edit);QVERIFY(!edit->icon().isNull());
+    auto custom=workspace->findChild<QLineEdit*>("multiSourceCustomMinimum");
+    auto customChoice=workspace->findChild<QRadioButton*>("multiSourceSalaryFloor_2");
+    customChoice->click();custom->setFocus();QTest::keyClicks(custom,"3200");
+    QTimer::singleShot(0,&window,[](){if(auto dialog=QApplication::activeModalWidget())dialog->close();});
+    edit->click();QVERIFY(customChoice->isChecked());QCOMPARE(custom->text(),QStringLiteral("3200"));
+    bool clicked=false;
+    QTimer::singleShot(0,&window,[&](){clicked=DoubleClickMinimum(6,2);});
+    edit->click();QVERIFY(clicked);QVERIFY(local->isChecked());QVERIFY(!custom->isEnabled());QVERIFY(custom->text().isEmpty());
+    QCOMPARE(local->text(),QStringLiteral("当地要求的最低工资(2120元)"));
+    QVERIFY(edit->toolTip().contains(QStringLiteral("吉林")));
+    for(const QSize& size:{QSize(1248,828),QSize(1360,860)}) {
+        window.resize(size);QTest::qWait(40);
+        const int localGap=edit->mapTo(workspace,QPoint()).x()-local->mapTo(workspace,QPoint(local->width(),0)).x();
+        QVERIFY(localGap>=0 && localGap<=8);
+        const int customGap=custom->mapTo(workspace,QPoint()).x()-customChoice->mapTo(workspace,QPoint(customChoice->width(),0)).x();
+        QVERIFY(customGap>=0 && customGap<=8);QVERIFY(customChoice->width()<=customChoice->sizeHint().width()+2);
+        auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
+        for(auto choice:{local,customChoice})QVERIFY(Inside(choice,form->viewport()));
+        QVERIFY(Inside(edit,form->viewport()));QVERIFY(Inside(custom,form->viewport()));
+        QCOMPARE(form->horizontalScrollBar()->maximum(),0);QCOMPARE(form->verticalScrollBar()->maximum(),0);
+        QCOMPARE(window.findChild<QScrollArea*>("smartTaxScrollArea")->verticalScrollBar()->maximum(),0);
+    }
+    auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");unit->setCurrentIndex(1);
+    QCOMPARE(local->text(),QStringLiteral("当地要求的最低工资(2120元)"));
+    QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_minimumSalary")->text(),QStringLiteral("0.212000"));
+    customChoice->click();QCOMPARE(custom->text(),QStringLiteral("0.320000"));
+    workspace->findChild<QRadioButton*>("multiSourceSalaryFloor_0")->click();QVERIFY(custom->text().isEmpty());
+    QCOMPARE(local->text(),QStringLiteral("当地要求的最低工资(2120元)"));
 }
 
 void MultiSourceIncomeTest::editActionsAndStateIsolation()
@@ -329,7 +394,9 @@ void MultiSourceIncomeTest::minimumPopupFirstTierCancelAndUnits()
     QCOMPARE(state.localMinimumRegion,QStringLiteral("吉林"));QCOMPARE(state.localMinimumYuan,2120.0);
     QCOMPARE(minimum->text(),QStringLiteral("2120.00"));QCOMPARE(changed,1);
     auto custom=panel.findChild<QLineEdit*>("multiSourceCustomMinimum");QVERIFY(!custom->isEnabled());
-    QVERIFY(custom->toolTip().contains(QStringLiteral("吉林")));
+    QVERIFY(local->toolTip().contains(QStringLiteral("吉林")));
+    QCOMPARE(local->text(),QStringLiteral("当地要求的最低工资(2120元)"));
+    QVERIFY(custom->text().isEmpty());
     int reopenedRow=-1;
     QTimer::singleShot(0,&panel,[&](){
         auto dialog=dynamic_cast<MultiSourceMinimumWageDialog*>(QApplication::activeModalWidget());
@@ -589,11 +656,20 @@ void MultiSourceIncomeTest::nativeCapture()
     QVERIFY(QDir().mkpath(directory));MainWindow window;window.show();auto workspace=Workspace(window);QVERIFY(workspace);
     for(const QSize& size:{QSize(1248,828),QSize(1360,860)}) {
         window.resize(size);QVERIFY(workspace->OpenScenario("multi-source-income"));QTest::qWait(100);
+        workspace->findChild<QRadioButton*>("multiSourceSalaryFloor_0")->click();
         workspace->findChild<QPushButton*>("smartTaxClearResult")->click();QVERIFY(workspace->ResultHtml().isEmpty());
         QVERIFY(window.grab().save(directory+QString("/empty-%1.png").arg(size.width())));
         FillReference(workspace);auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();
         QTRY_VERIFY(calculate->isEnabled());QTest::qWait(80);
         QVERIFY(window.grab().save(directory+QString("/result-%1.png").arg(size.width())));
+        bool chosen=false;
+        QTimer::singleShot(0,&window,[&](){chosen=DoubleClickMinimum(0,0);});
+        workspace->findChild<QToolButton*>("multiSourceEditMinimum")->click();QVERIFY(chosen);QTest::qWait(40);
+        QVERIFY(window.grab().save(directory+QString("/local-choice-%1.png").arg(size.width())));
+        workspace->findChild<QRadioButton*>("multiSourceSalaryFloor_2")->click();
+        auto custom=workspace->findChild<QLineEdit*>("multiSourceCustomMinimum");custom->setFocus();custom->selectAll();
+        QTest::keyClicks(custom,"3200");QTest::qWait(40);
+        QVERIFY(window.grab().save(directory+QString("/custom-choice-%1.png").arg(size.width())));
     }
     bool minimum=false,social=false,special=false;
     QTimer::singleShot(0,&window,[&](){if(auto dialog=QApplication::activeModalWidget()){
