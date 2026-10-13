@@ -1,0 +1,12 @@
+{
+  "method": "GitHub Git database API after repeated native HTTPS resets/timeouts",
+  "exactCommitVerified": "26118f9e476939b64408c2f8646d259340e3ba4e",
+  "exactTreeVerified": "773788640685630d6debc16d7d66e50851fc5214",
+  "remoteBranch": "26118f9e476939b64408c2f8646d259340e3ba4e",
+  "tag": "checkpoint/20261012-people-no-help-source",
+  "remotePeeledTag": "26118f9e476939b64408c2f8646d259340e3ba4e",
+  "remoteTagObject": "c8b6696d44f0f7aa4ad122c7250ab2dd53eeecbb",
+  "localTagObject": "c8b6696d44f0f7aa4ad122c7250ab2dd53eeecbb",
+  "force": false,
+  "historyRewritten": false
+}

@@ -1,0 +1,54 @@
+{
+  "scope": "Issue59 user-confirmed input-only question removal and edit-icon proximity",
+  "commonFixedBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "stageBase": "d4de9050d737ed1b753a15c8b82b1b32ceb69d89",
+  "checkpoint": "checkpoint/20261012-people-fields-source",
+  "sourcePr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/110",
+  "tests": {
+    "people-fields-target": {
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    "people-fields-regression": {
+      "pass": 18,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "compilation": {
+    "qtTest": "passed",
+    "businessEngine": "passed"
+  },
+  "geometry": "two desktop sizes x 2/5 people x 300000/5000000 yuan; all text/ancestor bounds, zero scroll, input/month right alignment, no gross/month/fund question; social/special icon gaps at most unit text width+12 px",
+  "regression": "54-scene lifecycle, 88 payroll oracle, annual field icons, shared social integration and deduction workspace entry; People original narrative/save HTML, dialogs/revision/cancel/unit behavior",
+  "layoutDetector": {
+    "exitCode": 0,
+    "scope": "layout",
+    "findings": []
+  },
+  "formulaChanged": false,
+  "annualIconHelperChanged": false,
+  "globalStyleChanged": false,
+  "sourceReview": "read-only existing reviewer passed guards, ownership and DPR geometry; no screenshots",
+  "newCaptureCount": 0,
+  "automaticVisualRoundsUsed": 2,
+  "visualEvidence": "new user-supplied reference images, not new Agent captures; no new visual pass asserted",
+  "historicalFullQt": {
+    "source": "1f6d9ef6a265c05633b970dc740795bbee0af727",
+    "pass": 66,
+    "fail": 0,
+    "skip": 1
+  },
+  "unverified": [
+    "new candidate visual acceptance",
+    "other DPI/zoom/font/screens",
+    "clean Windows",
+    "production account",
+    "all report parity"
+  ],
+  "files": {
+    "app/smarttaxworkspace.cpp": "e8bf7a56e480e81eca65c930eb8d92cf4964dc6384dc355cdd0777e64a73f8ec",
+    "tests/smart-tax-test.cpp": "94752cdfdcf90ddc622bd1cf1c0f92f1afc883fa2eefed397c7faf5528faa631"
+  }
+}

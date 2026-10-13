@@ -1,0 +1,181 @@
+{
+  "scope": "Issue59 people-planning module source verification; user acceptance pending",
+  "baseCommit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "sourceCheckpoint": "checkpoint/20261012-people-ui-source",
+  "formulaChanged": false,
+  "publicInterfacesChanged": false,
+  "dialogChoice": "user-confirmed fixed personal monthly minimum-base social/housing and monthly special only",
+  "qt": "5.9.0 / GCC 5.3.0 i686 Release business_engine -O2; no global -ffloat-store",
+  "compilation": {
+    "tests": "passed",
+    "businessEngine": "passed"
+  },
+  "testRuns": {
+    "people-final-all.log": {
+      "pass": 66,
+      "fail": 0,
+      "skip": 1
+    },
+    "people-final-target.log": {
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    "people-visual-round1.log": {
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    "people-visual-round2.log": {
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    "people-ui-first-failure.log": {
+      "pass": 11,
+      "fail": 2,
+      "skip": 0
+    },
+    "people-all-before-review.log": {
+      "pass": 59,
+      "fail": 5,
+      "skip": 3
+    },
+    "people-all-correct-runtime.log": {
+      "pass": 61,
+      "fail": 5,
+      "skip": 1
+    }
+  },
+  "staticChecks": {
+    "header-syntax": "exit0 (static only)",
+    "python-reference": "exit0 (static only)",
+    "report-period": "exit0 (static only)",
+    "report-output-path": "exit0 (static only)",
+    "report-assets": "exit0 (static only)",
+    "business-adapter": "exit0 (static only)",
+    "input-pipeline": "exit0 (static only)",
+    "excel-parser-build": "exit0 (static only)",
+    "ui-shell": "exit0 (static only)"
+  },
+  "mechanicalDetector": {
+    "findings": 17,
+    "exitCode": 1,
+    "disposition": "retained existing DESIGN palette/type drift; native Qt geometry verified separately"
+  },
+  "visualRoundsUsed": 2,
+  "captures": [
+    {
+      "round": 1,
+      "path": "docs/ui-redesign/screenshots/people-planning-1248x828-2-result-round1.png",
+      "sha256": "48538e304dcb73322bd4a8d4f2e0b8ed2cac2a53415c16e442d380feb76fe351"
+    },
+    {
+      "round": 1,
+      "path": "docs/ui-redesign/screenshots/people-planning-1248x828-5-result-round1.png",
+      "sha256": "3af70016ffd26a36e133d20a561ab7fd8ea3d9e73b067979d7ef316763d59ce0"
+    },
+    {
+      "round": 1,
+      "path": "docs/ui-redesign/screenshots/people-planning-1248x828-empty-round1.png",
+      "sha256": "02bfc102b2c584b7b4c617e4c6318d418e9e1f77d51bb64945a246831dbd704c"
+    },
+    {
+      "round": 1,
+      "path": "docs/ui-redesign/screenshots/people-planning-1360x860-2-result-round1.png",
+      "sha256": "66b15b8637d7337a753f7aabdb10bc1df57756adc7a3334437bd4d3c7921158e"
+    },
+    {
+      "round": 1,
+      "path": "docs/ui-redesign/screenshots/people-planning-1360x860-5-result-round1.png",
+      "sha256": "9089902711aeec1f528a67cdd0cadf0dcc013e4c8d9412f9407976e3e9a4dfcc"
+    },
+    {
+      "round": 1,
+      "path": "docs/ui-redesign/screenshots/people-planning-1360x860-empty-round1.png",
+      "sha256": "fb1d6805590c2582ebdefeaa950198c24842bb7c2299513fee1f7134b361c03c"
+    },
+    {
+      "round": 1,
+      "path": "docs/ui-redesign/screenshots/people-planning-social-dialog-round1.png",
+      "sha256": "7ada0a55a34e16a20de1e33112ad8040c2da7aa8b725613a37fe481b7da8860d"
+    },
+    {
+      "round": 1,
+      "path": "docs/ui-redesign/screenshots/people-planning-special-dialog-round1.png",
+      "sha256": "dfb6cd57ba6c3d556028552212bcf995208e9db4ecb64041ca6630a8108509a6"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-1248x828-2-result-round2.png",
+      "sha256": "f6c3eec07d1fd61e44c942fced9b22e2c1a86f8a4c87f4b66cde0b8fd82ac308"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-1248x828-5-result-high-round2.png",
+      "sha256": "f43e52cd89be0d9e714d0712c98aff33b224167035d6052ccf1d466ca4b53aa3"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-1248x828-5-result-round2.png",
+      "sha256": "5367a1b74d01e03adc636bb517e3bd324bbc9d0813499ec82433ccbedd6a7eb9"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-1248x828-empty-round2.png",
+      "sha256": "6e07b5d1274f23f24dcabec6c177763f46b84071f62bb55f00e3cd190cd710c8"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-1360x860-2-result-round2.png",
+      "sha256": "b636ea923e423f23bc3f571b36a6b53c67a4e6aa0dd6fcbfd06daeb943e96dcc"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-1360x860-5-result-high-round2.png",
+      "sha256": "8596d8f324cd24d568d5092a1c699fa1586906a41b782ba6f09d745be9c4adf4"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-1360x860-5-result-round2.png",
+      "sha256": "c6b2d7e82d883cb2b0a43d74baf5ac93867cb612ad7a90b95ecf008ca79ea971"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-1360x860-empty-round2.png",
+      "sha256": "cfad58934e7b50ca9fbce8f794a07ad27a0719d30953b636e155d4927bbf3d98"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-social-dialog-round2.png",
+      "sha256": "7ada0a55a34e16a20de1e33112ad8040c2da7aa8b725613a37fe481b7da8860d"
+    },
+    {
+      "round": 2,
+      "path": "docs/ui-redesign/screenshots/people-planning-special-dialog-round2.png",
+      "sha256": "dfb6cd57ba6c3d556028552212bcf995208e9db4ecb64041ca6630a8108509a6"
+    }
+  ],
+  "captureProducer": "same-source native Qt smart-tax-test.exe, not packaged EXE capture",
+  "viewportSizes": [
+    "1248x828",
+    "1360x860"
+  ],
+  "peopleCounts": [
+    2,
+    5
+  ],
+  "grossYuan": [
+    300000,
+    5000000
+  ],
+  "oracle": "existing original SmartTaxEngine narrative, same input/parameters; report detail HTML exact preservation",
+  "unverified": [
+    "user acceptance",
+    "clean Windows",
+    "production account",
+    "other screen/DPI/zoom sizes",
+    "all-original-report parity"
+  ],
+  "review": "independent read-only reviewer passed all 10 round2 captures; all four fixes resolved; no visual blocker within tested scope; 2/2 budget consumed"
+}

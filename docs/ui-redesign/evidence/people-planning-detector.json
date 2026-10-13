@@ -1,0 +1,189 @@
+[
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 724,
+    "snippet": "Undocumented color #050f28 is outside DESIGN.md colors",
+    "ignoreValue": "#050f28"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 774,
+    "snippet": "Undocumented color #D6EAFF is outside DESIGN.md colors",
+    "ignoreValue": "#D6EAFF"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 816,
+    "snippet": "Undocumented color #D6EAFF is outside DESIGN.md colors",
+    "ignoreValue": "#D6EAFF"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 822,
+    "snippet": "Undocumented color #D6EAFF is outside DESIGN.md colors",
+    "ignoreValue": "#D6EAFF"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 1226,
+    "snippet": "Undocumented color #526D88 is outside DESIGN.md colors",
+    "ignoreValue": "#526D88"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 2001,
+    "snippet": "Undocumented color #526D88 is outside DESIGN.md colors",
+    "ignoreValue": "#526D88"
+  },
+  {
+    "antipattern": "design-system-font-size",
+    "name": "Font size outside DESIGN.md",
+    "description": "A literal font-size is off the type ramp documented in DESIGN.md typography. Use a documented size step or update the design system if the new step is intentional.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 2073,
+    "snippet": "font-size: 20px is off the DESIGN.md type ramp",
+    "ignoreValue": "20px"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 2076,
+    "snippet": "Undocumented color #B4233F is outside DESIGN.md colors",
+    "ignoreValue": "#B4233F"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 2077,
+    "snippet": "Undocumented color #4E7399 is outside DESIGN.md colors",
+    "ignoreValue": "#4E7399"
+  },
+  {
+    "antipattern": "design-system-radius",
+    "name": "Radius outside DESIGN.md",
+    "description": "A border-radius value is outside the DESIGN.md rounded scale. Use a documented radius token or update the design system if the new shape is intentional.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 2079,
+    "snippet": "border-radius: 3px is outside the DESIGN.md rounded scale",
+    "ignoreValue": "3px"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 2364,
+    "snippet": "Undocumented color #D42B48 is outside DESIGN.md colors",
+    "ignoreValue": "#D42B48"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 2378,
+    "snippet": "Undocumented color #E82943 is outside DESIGN.md colors",
+    "ignoreValue": "#E82943"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 3201,
+    "snippet": "Undocumented color #88AFE0 is outside DESIGN.md colors",
+    "ignoreValue": "#88AFE0"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 4599,
+    "snippet": "Undocumented color #D6EAFF is outside DESIGN.md colors",
+    "ignoreValue": "#D6EAFF"
+  },
+  {
+    "antipattern": "design-system-font",
+    "name": "Font outside DESIGN.md",
+    "description": "A font is used that is not declared in DESIGN.md typography. Use the documented type system or update DESIGN.md if this is an intentional brand addition.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 4736,
+    "snippet": "font-family: Microsoft Yahei is not declared in DESIGN.md typography",
+    "ignoreValue": "Microsoft Yahei"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 4736,
+    "snippet": "Undocumented color #24313E is outside DESIGN.md colors",
+    "ignoreValue": "#24313E"
+  },
+  {
+    "antipattern": "design-system-font-size",
+    "name": "Font size outside DESIGN.md",
+    "description": "A literal font-size is off the type ramp documented in DESIGN.md typography. Use a documented size step or update the design system if the new step is intentional.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\massive-beaver\\app\\smarttaxworkspace.cpp",
+    "line": 4737,
+    "snippet": "font-size: 21px is off the DESIGN.md type ramp",
+    "ignoreValue": "21px"
+  }
+]

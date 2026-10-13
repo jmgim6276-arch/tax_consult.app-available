@@ -1,0 +1,91 @@
+{
+  "sourceCommit": "fcf9a260d1ae4189111e99a0ce28dfbf6433561c",
+  "graphicsProfile": "raster-widgets",
+  "manifestSha256": "81959c985bc38499af2489c95cced521eda2843297f38eefd7d174e6537d46ea",
+  "fileHashes": "passed",
+  "cleanWindowsTested": false,
+  "developmentToolsRemovedFromPath": true,
+  "qtPlatform": "windows",
+  "productionAccountTested": false,
+  "networkDisconnected": false,
+  "status": "passed",
+  "healthExitCode": 0,
+  "four-reportsExitCode": 0,
+  "articles": 149,
+  "contracts": 1506,
+  "destination": "C:\\Users\\10255\\Documents\\财税分析工具验收\\多人领收入_字段精简_20261012_02",
+  "exeSha256": "bc5f2ab9c85e4d5bc26ad6e3635659a79971a3f75f73426ec6579c3d0748d3c4",
+  "runtimeFiles": 5521,
+  "auxiliaryFiles": 3,
+  "acceptedBaseFilesVerified": 5523,
+  "verifiedAtUtc": "2026-10-12T11:17:43.692005+00:00",
+  "start": {
+    "sourceCommit": "fcf9a260d1ae4189111e99a0ce28dfbf6433561c",
+    "launcher": "C:\\Users\\10255\\Documents\\财税分析工具验收\\多人领收入_字段精简_20261012_02\\START.cmd",
+    "application": "C:\\Users\\10255\\Documents\\财税分析工具验收\\多人领收入_字段精简_20261012_02\\program\\caishui-ui-shell.exe",
+    "pid": 14784,
+    "mainWindowHandle": 9177560,
+    "windowTitle": "凯旋创智财税专家v3.  v0.2.0.914",
+    "responding": true,
+    "startedAt": "2026-10-12T11:17:17.5208152Z",
+    "status": "passed",
+    "capturePerformed": false,
+    "userAcceptance": "pending"
+  },
+  "sourceTag": "checkpoint/20261012-people-fields-source",
+  "handoffTag": "checkpoint/20261012-people-fields-handoff",
+  "commonFixedBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "buildFlags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+  "buildDefines": "DEFINES       = -DUNICODE -DCAISHUI_BUSINESS_ENGINE -DQT_NO_DEBUG -DQT_PRINTSUPPORT_LIB -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_XML_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN",
+  "allFileLengthsAndHashes": "new5524, prior module5524 and accepted unified5523 all passed after new verification/start",
+  "sourcePrAtVerification": {
+    "headRefOid": "fcf9a260d1ae4189111e99a0ce28dfbf6433561c",
+    "isDraft": true,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-10-12T11:12:13Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38240910854/job/114782991708",
+        "name": "regression-checks",
+        "startedAt": "2026-10-12T11:10:08Z",
+        "status": "COMPLETED",
+        "workflowName": "Source checks"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-10-12T11:12:16Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38240905551/job/114782975059",
+        "name": "regression-checks",
+        "startedAt": "2026-10-12T11:10:05Z",
+        "status": "COMPLETED",
+        "workflowName": "Source checks"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-10-12T11:13:40Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38240905615/job/114782975835",
+        "name": "regression-checks",
+        "startedAt": "2026-10-12T11:10:05Z",
+        "status": "COMPLETED",
+        "workflowName": "Source checks"
+      }
+    ],
+    "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/110"
+  },
+  "moduleUiTests": "13/0/0 targeted, 18/0/0 shared regression; no new capture",
+  "userAcceptance": "pending",
+  "customerRelease": false,
+  "merged": false,
+  "manifestPendingFields": "staging identity preserved; this independent evidence carries actual package checks, not user acceptance",
+  "unverified": [
+    "new visual acceptance",
+    "clean Windows",
+    "production account",
+    "other DPI/font/screens",
+    "all original report parity"
+  ]
+}

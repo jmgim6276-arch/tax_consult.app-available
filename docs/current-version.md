@@ -5,13 +5,14 @@
 
 
 
+
 <!-- integration-20261013-begin -->
 ## 本轮合并执行状态（2026-10-13）
 
 用户已确认本轮模块全部验收通过并授权合并，见 [父任务授权记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本轮合并不含客户发布、部署或清理。
 
-- 本步骤检查点 `checkpoint/20261013-integrate-pr109`；起点／源码回退 `4c57771b2d2f459aef5ba476bbb847ec50744bc9`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
-- 本步骤合入 PR109 固定交接 `7ff8c36279a195b3e166a8a865a34ae05276b68d`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
+- 本步骤检查点 `checkpoint/20261013-integrate-pr110`；起点／源码回退 `749c84fa44c12ab4bfdd1918725a9a6be303368e`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- 本步骤合入 PR110 固定交接 `414c1c1fc9a979ed1e1a6ac8e6ecfdb03bf99f8a`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
 - 整合工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`，本地 `codex/module-integration-20261013`；完成整合验证后推送约定整合分支并更新 PR103。
 - Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；已验收统一 `_02` 完整包及 manifest／EXE 原身份不变。当前步骤尚未构建新的整合包，未把模块验证当成整合验证。
 - 下一步继续固定模块 head 合入，完成整合源码编译、全部受影响模块回归及独立完整候选验证，再核对远端 PR103／标签／checks 后按授权合主线。
@@ -229,3 +230,60 @@
 - 最新交接checkpoint为checkpoint/20261012-multi-source-income-choices-visual，base为5b430e9c123028b5aa54f7dd4b992b4c953f6863；实际Runtime unchanged:b9d9ab5b69850990b01a28fd7775018d668c8018 / checkpoint/20261012-multi-source-income-choices，当前模块_03完整入口及manifest19a7dafa/EXEecfc2947完整SHA见上一候选节。本节只记核验及交接，不改候选/统一实际Runtime。
 - Git HTTPS多次连接重置后，以gh REST上传本地完全相同Git对象，逐一断言commit/tree/blob/tag SHA，source b9d9ab5与package 5b430e9已发布，branch force:false快进，无历史改写或全局配置变更。最终新head/peeled tag/实际checks完成后回执记Issue58/PR109，不继承前head成功。
 - 仍源于固定7edebb，PR109 OPEN/Draft及PR103未合入依赖保留；统一验收_02、模块旧_01/_02、旧进程输入均保留。干净Windows/生产账号/全报告等价/客户发行未验，缺正文资料禁用不替换。源码本修订回退trim-package或模块整体固定7edebb另建worktree，运行回退统一_02整目录。下一步用户从_03试用并反馈验收；获授权整合由slick-emu协调，不合并/发行/清理/旧包覆盖。
+
+## 多人领收入 / Issue #59 模块阶段（2026-10-12）
+
+本节仅记录 massive-beaver 的独立模块阶段；上文已验收统一完整包、固定基线及统一交付结论保留。任务与允许共享范围见 [Issue #59](https://github.com/jmgim6276-arch/caishui-suiyue/issues/59)及 [模块记录](ui-redesign/PEOPLE_PLANNING_20261012.md)。
+
+- 工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/massive-beaver`，分支 `massive-beaver`；固定完整祖先 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` / `checkpoint/20261011-knowledge-closeout`。
+- 本次源码检查点 `checkpoint/20261012-people-ui-source`。PR → `codex/integrated-financial-payroll-20261010`，提交链接与实际远端 checks 在后续候选交接阶段登记；PR103 → main 仍为未合入依赖。不追随新 head，不重复 cherry-pick PR101/102/98。
+- 多人蓝白同屏展示、完整原版正文、五位置与输入汇总、数字尾部对齐、年薪弹窗复用；用户确认只回填原版每月固定扣除。原引擎公式及公共保存正文保持，退出多人恢复共用宿主属性。
+- 实际 Qt 完整回归 66 Pass / 0 Fail / 1 按需截图 Skip，定向验证和最多两轮截图见 [源码证据](ui-redesign/evidence/people-planning-source.json)。Qt5.9/MinGW5.3 i686 business_engine Release -O2 编译通过，无全局 float-store；九项静态检查与运行结果分开。保留早期失败和修正说明，机械扫描的既有 DESIGN 漂移不改共享文件。
+- 模块候选 Runtime `pending:checkpoint/20261012-people-ui-source`：独立完整目录另组装并实际验证后追加身份。此时统一 Runtime 仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，统一 `_02` 完整入口和 manifest/EXE 哈希均不变。
+- 未验：用户验收、干净 Windows、生产账号、其他屏幕/DPI/缩放、全原版报告等价；无合并、客户发行、清理或旧包覆盖。
+- 回退：模块源码在固定起点另建工作树；运行选择已验收 `_02` 整目录。下一步：从源码检查点组装并验证独立模块候选，提交 Draft PR，核对远端 head/peeled tags/checks 后交付 START.cmd 等待用户操作验收。
+
+### 多人独立候选交接阶段（2026-10-12，内部开发）
+
+- 源码与实际 Runtime：`1f6d9ef6a265c05633b970dc740795bbee0af727` / `checkpoint/20261012-people-ui-source`。本次只追加已发生的装包/验证记录，Runtime `unchanged:1f6d9ef6a265c05633b970dc740795bbee0af727`；交接检查点 `checkpoint/20261012-people-ui-package-handoff`。上一源码阶段的 pending 为当时状态，由本节和独立包级证据承接。
+- 模块候选入口：`C:/Users/10255/Documents/财税分析工具验收/多人领收入_同屏完整版_20261012_01/START.cmd`。从 `_02` 完整资源基线另建目录，不替换上文唯一统一入口。
+- manifest SHA256 `73bcfbd903c1d83233750c0abf6554aa99486a30148c784d162e4ec446b313b9`；EXE SHA256 `389444c7aab825f261957dbd6d45134c6dd0d38ae0dfbd005dbde79bdc5261ed`。5521运行文件、3辅助文件，149文库/1506合同及全部随包Qt/PDFium/workers/PPT和两份工资数据保留。装包字段中的 pending 保持原始清单，成功验证由 [独立包级证据](ui-redesign/evidence/people-planning-package.json)记录，不推断用户验收。
+- 实际候选 EXE（PATH剔除开发工具、Windows Qt插件）：健康检查 exit0、财务/税务 HTML/PPTX 四类匿名示例导出 exit0；实际 START.cmd 启动至可响应主窗口，核对候选绝对路径/进程/版本，只关闭本次启动进程。启动最初仅观察到 splash，已在同一进程等待并补核对真实主窗口，没有新增截图。运行后再次验证候选5524文件和已验收 `_02` 5523文件长度/哈希全部通过。
+- [Draft PR110](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/110) → `codex/integrated-financial-payroll-20261010`，OPEN/Draft未合并；PR103未合入依赖与固定祖先不变。源码 head `1f6d9ef6a265c05633b970dc740795bbee0af727` 三个 Source checks SUCCESS；本交接文档提交的最终 head/peeled tag/实际 checks 以 PR110 和 Issue #59 的最终核对记录为准，不沿用旧结果。
+- 新运行证据只覆盖上述匿名安装/导出/启动。多人业务/原生布局来自同源码Qt测试与两轮截图，未对候选EXE重新截图。用户视觉/操作验收、干净Windows、生产账号、其他屏幕/DPI/字体及全部原报告等价仍未验。
+- 回退与下一步：源码在共同固定起点另建工作树，运行回退 `_02` 整目录。先核对 PR110 head、交接标签、候选清单及 Issue59，再由用户从候选 START.cmd 验收多人页；未来共享整合和任何合并需整合负责人协调及明确授权。无清理、发布、合并或旧包覆盖。
+
+### 用户追加：多人输入问号与编辑图标（2026-10-12）
+
+- 用户新截图及明确答复：删除输入旁全部“？”，仅保留社保/专项弹窗编辑图标，靠近对应字段，金额及月数右对齐；[续做记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/59#issuecomment-6122886549)。标题处测算单操作/表格帮助保留其功能。
+- 从本任务 `d4de9050d737ed1b753a15c8b82b1b32ceb69d89` 续做，共同固定祖先仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；PR110/目标分支/PR103未合入依赖不变。源码检查点 `checkpoint/20261012-people-fields-source`。
+- 多人私有单位宽度/间距、输入帮助装配、月份只读右对齐、编辑图标DPR绘制修正；不修改年薪图标helper、公式或弹窗口径。[本阶段证据](ui-redesign/evidence/people-planning-fields-source.json)记录实际定向及共享回归，原完整Qt66/0/1明确为上一源码的历史运行。
+- 本阶段候选 `pending:checkpoint/20261012-people-fields-source`，装包验证后另追加Runtime身份；当前已验证模块Runtime仍 `1f6d9ef6a265c05633b970dc740795bbee0af727`、候选_01保留，统一 `_02`及其Runtime/哈希/入口也保持。
+- 历史截图预算2/2保留，本阶段依据用户现图和真实控件几何/功能检查，无新截图，不新增视觉验收通过结论。其他DPI/字体/屏幕、用户验收与生产/干净Windows未验。
+- 下一步：按此源码另建字段精简完整候选并验证，更新PR110/Issue，核对新head/标签/checks，交用户验收。源码回退另建固定祖先worktree，运行回退统一 `_02` 整目录；不清理、合并或覆盖旧包。
+
+### 字段精简完整候选交接（2026-10-12）
+
+- 新字段源码/实际Runtime `fcf9a260d1ae4189111e99a0ce28dfbf6433561c` / `checkpoint/20261012-people-fields-source`；本次仅文档/验证凭证，Runtime `unchanged:fcf9a260d1ae4189111e99a0ce28dfbf6433561c`。交接检查点 `checkpoint/20261012-people-fields-handoff`，固定共同祖先7ed与未合入PR103依赖保持，PR110继续OPEN/Draft。
+- 新模块入口 `C:/Users/10255/Documents/财税分析工具验收/多人领收入_字段精简_20261012_02/START.cmd`；manifest SHA256 `81959c985bc38499af2489c95cced521eda2843297f38eefd7d174e6537d46ea`，EXE SHA256 `bc5f2ab9c85e4d5bc26ad6e3635659a79971a3f75f73426ec6579c3d0748d3c4`。此目录是本模块字段精简候选，统一 `_02` 入口和旧模块_01保留。
+- 本轮Qt定向13/0/0、共享回归18/0/0，实际business_engine Release -O2构建；候选5521运行+3辅助清单长度/哈希通过，Windows随包Qt/PPT健康exit0、财务/税务HTML/PPTX四匿名导出exit0、START打开可响应真实主窗口。验证/启动后再次核验新候选5524、旧模块5524及统一5523文件全部通过，见 [本轮包级证据](ui-redesign/evidence/people-planning-fields-package.json)。仅关闭本次启动的进程。
+- 源码head fcf9a260三个实际Source checks SUCCESS；本交接文档head/远端peeled tag/实际checks在PR110和Issue59最终记录核对，不套用源head结果。共享源码/构建配置在此文档阶段未变。
+- 无本轮新截图或新增视觉通过结论，历史预算2/2保留；最终外观待用户启动此包验收，其他DPI/字体/屏幕、干净Windows、生产账号和全报告等价未验。
+- 下一步先核对最新Issue59/PR110/交接标签/候选manifest，用户检查输入旁无问号、金额/月数靠右、两编辑图标紧贴归属字段和弹窗行为；后续整合由负责人协调且不自行合并。源码回退固定祖先另建worktree，运行回退统一 `_02` 整目录。无覆盖、清理或发行。
+
+### 用户更正：多人页全部问号入口及其内容（2026-10-12）
+
+- 最新指示明确删除单人/多人标题处剩余两个“？”及其菜单/帮助内容，取代此前“标题菜单保留”的解释；[用户更正记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/59#issuecomment-6124202325)。本页不装配测算单操作菜单/表格填写帮助，不通过表头双击打开同一帮助，也不迁移为其他本页菜单。社保/专项编辑入口、原计算/完整结果/同步/增删清空保持。
+- 从本任务 `0a28cc5ff370a505311eade573c1673481eddb11` 继续，共同固定祖先7ed、PR110目标分支与PR103未合入依赖保持。源码检查点 `checkpoint/20261012-people-no-help-source`；验证证据 [people-planning-no-help-source.json](ui-redesign/evidence/people-planning-no-help-source.json)。其他场景的操作菜单/填写帮助及公共复制/保存实现未改。
+- 新候选 `pending:checkpoint/20261012-people-no-help-source`。当前已验证模块Runtime仍fcf9a260d1ae4189111e99a0ce28dfbf6433561c及字段精简_02；此前模块包和统一已验收_02完整保留。
+- 本阶段不新增自动截图（历史2/2），按用户现图/实际控件不存在及无滚动/功能回归验证，实际business_engine构建后另建完整新包。最终视觉/操作、其他DPI/字体/屏幕、干净Windows、生产账号和全报告等价未验。
+- 下一步组装验证独立无问号候选并更新PR/Issue，核对head/peeled标签/实际checks后交付。模块源码回退固定祖先另建worktree，运行回退统一_02整目录；无合并、发行、清理或旧包覆盖。
+
+### 无问号完整候选交接（2026-10-12）
+
+- 实际Runtime `26118f9e476939b64408c2f8646d259340e3ba4e` / `checkpoint/20261012-people-no-help-source`；本次文档交接标签 `checkpoint/20261012-people-no-help-handoff`，Runtime `unchanged:26118f9e476939b64408c2f8646d259340e3ba4e`。共同固定祖先7ed、PR110目标整合分支及PR103未合入依赖保持。
+- 新独立完整入口 `C:/Users/10255/Documents/财税分析工具验收/多人领收入_无问号_20261012_03/START.cmd`；manifest SHA256 `e300a15fa47dfcbb0eb67b46e859d748a121fa6b945632628fdcad74922dc2df`；EXE SHA256 `42c179b5b67aa033efd68f2bea758e07681a645574ad6837fa895896deb802ca`。本页全部问号按钮及两个标题菜单/帮助内容移除，社保专项编辑和核心测算保留。
+- 本轮Qt18/0/0、实际business_engine Release构建通过。新完整候选5521运行/3辅助文件，Windows随包Qt/PPT健康exit0、四匿名财务/税务HTML/PPTX导出exit0、START真实可响应主窗通过；操作后新5524、上版字段精简5524及统一5523文件全部长度/哈希再验通过，见 [无问号包级证据](ui-redesign/evidence/people-planning-no-help-package.json)。旧包均保留，仅关闭本次启动进程。
+- 原git HTTPS推送多次reset/timeout，改用官方Git database API上传同一Git对象；源码blob/tree/完整commit/annotated tag object/peeled commit SHA核对一致，branch只快进、无force或历史改写，见 [源码发布凭证](ui-redesign/evidence/people-planning-no-help-publication-source.json)。最终交接head/peeled tag/实际checks以PR110/Issue59最后核对为准，不复用上一head结果。
+- 无本轮新截图或新视觉通过声明，历史2/2保留；新包外观/操作待用户确认，其他DPI/字体/屏幕、干净Windows、生产账号及全部报告等价未验。
+- 下一步用户从此新入口检查两个标题问号及内容均不存在、社保专项编辑/测算仍正常；共享整合另由负责人协调且不自行合并。源码回退固定祖先另建worktree，运行回退统一_02整目录。无覆盖、发行或清理。

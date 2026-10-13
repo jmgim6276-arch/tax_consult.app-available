@@ -114,6 +114,10 @@ private:
     MultiSourceIncomePanel* m_multiSourcePanel = nullptr;
     Qt::ScrollBarPolicy m_multiSourceResultVertical = Qt::ScrollBarAsNeeded;
     Qt::ScrollBarPolicy m_multiSourceResultHorizontal = Qt::ScrollBarAsNeeded;
+    void UpdatePeopleResultGeometry();
+    void RestorePeoplePage();
+    void OpenPeopleSocialContribution();
+    void OpenPeopleDeductionItems();
     void ClearFieldErrors();
     void OpenSocialContribution();
     bool ConfigureSocialContribution(int requestedMode);
@@ -233,6 +237,16 @@ private:
     QLabel* m_bossElapsed = nullptr;
     QLabel* m_bossMissingNote = nullptr;
     QElapsedTimer m_bossTimer;
+    Qt::ScrollBarPolicy m_peopleResultVerticalPolicy = Qt::ScrollBarAsNeeded;
+    Qt::ScrollBarPolicy m_peopleFormVerticalPolicy = Qt::ScrollBarAsNeeded;
+    int m_peopleFormContentsSpacing = 12;
+    QString m_peopleFormStyle;
+    int m_peopleResultMinimumHeight = 120;
+    int m_peopleResultMaximumHeight = QWIDGETSIZE_MAX;
+    qreal m_peopleResultTextWidth = -1;
+    qreal m_peopleResultDocumentMargin = 0;
+    SocialContributionRules m_peopleSocialRules;
+    DeductionSnapshot m_peopleDeductions;
     LibraryCatalog m_materialCatalog;
     QWidget* m_materialLinks = nullptr;
     QGridLayout* m_materialGrid = nullptr;

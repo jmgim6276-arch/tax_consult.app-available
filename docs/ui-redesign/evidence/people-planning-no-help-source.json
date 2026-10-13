@@ -1,0 +1,46 @@
+{
+  "scope": "latest user correction removes BOTH remaining question controls AND their People menu/help contents",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/59",
+  "commonFixedBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "stageBase": "0a28cc5ff370a505311eade573c1673481eddb11",
+  "checkpoint": "checkpoint/20261012-people-no-help-source",
+  "compilation": {
+    "qtTest": "passed",
+    "businessEngine": "passed"
+  },
+  "tests": {
+    "pass": 18,
+    "fail": 0,
+    "skip": 0
+  },
+  "guards": [
+    "no smartTaxRecordResultMenu object",
+    "no smartTaxRecordHelp object",
+    "no visible standalone question button",
+    "social/special edit icons and original dialogs remain",
+    "full narrative/save HTML and no scrolling",
+    "2/5 people x 300000/5000000 yuan x 1248x828/1360x860",
+    "54-scene lifecycle and 88 payroll oracle",
+    "annual icons/shared social/deduction regression"
+  ],
+  "nonPeopleControlsChanged": false,
+  "publicReportOrFormulaChanged": false,
+  "layoutStatic": {
+    "exitCode": 0,
+    "findings": []
+  },
+  "newCaptures": 0,
+  "automaticVisualRoundsUsed": 2,
+  "newVisualAcceptance": "pending user",
+  "unverified": [
+    "new user visual/operation acceptance",
+    "other DPI/fonts/screens",
+    "clean Windows",
+    "production account",
+    "all report parity"
+  ],
+  "sourceFingerprints": {
+    "app/smarttaxworkspace.cpp": "6943cc39376ab1c4180050da212e8319300682d421907ccb8163022b8d27d114",
+    "tests/smart-tax-test.cpp": "20b3860b22f4e84598f950b1915d07557e92f6f1737e767445902574e76ec454"
+  }
+}

@@ -1,0 +1,1 @@
+PASS: Excel parser source builds use an ASCII-safe, cleaned Cargo target directory.

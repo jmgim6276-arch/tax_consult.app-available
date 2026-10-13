@@ -1,0 +1,1 @@
+PASS: invoice report path escaping uses a copy and preserves the caller-owned path.

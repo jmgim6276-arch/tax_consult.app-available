@@ -1,0 +1,1 @@
+PASS: public source files contain no doubled angle bracket in include directives.
