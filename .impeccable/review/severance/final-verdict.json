@@ -1,0 +1,132 @@
+{
+  "surface": "severance-20261012",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60",
+  "disposition": "main-layout-pass; residual-focus-fix-and-original-help-content-unverified",
+  "completeVisualPass": false,
+  "userAcceptanceAsserted": false,
+  "roundsUsed": 2,
+  "automaticVisualRoundsRemaining": 0,
+  "scope": "Read-only finish review of the same 25 round-2 native PNGs, existing reference assets and relevant source. No new app captures, source edits, or runtime runs.",
+  "evidence": {
+    "captureDirectory": ".impeccable/review/severance/round-2",
+    "inspectedAppCaptures": [
+      "severance-1248-empty.png",
+      "severance-1248-error.png",
+      "severance-1248-mode-0.png",
+      "severance-1248-mode-1.png",
+      "severance-1248-mode-2.png",
+      "severance-1248-mode-3.png",
+      "severance-1248-mode-4.png",
+      "severance-1248-mode-5.png",
+      "severance-1248-mode-6.png",
+      "severance-1360-empty.png",
+      "severance-1360-error.png",
+      "severance-1360-mode-0.png",
+      "severance-1360-mode-1.png",
+      "severance-1360-mode-2.png",
+      "severance-1360-mode-3.png",
+      "severance-1360-mode-4.png",
+      "severance-1360-mode-5.png",
+      "severance-1360-mode-6.png",
+      "severance-wages.png",
+      "severance-help-0.png",
+      "severance-help-1.png",
+      "severance-help-2.png",
+      "severance-help-3.png",
+      "severance-help-4.png",
+      "severance-help-5.png"
+    ],
+    "comparisonVerdict": ".impeccable/review/severance/round-1-verdict.json",
+    "originalAssetReference": "build/severance/original-animation-reference.png",
+    "inspectionOnlyMagnification": "Selected-tab regions of the existing round-1 and round-2 PNGs were magnified in memory; no file or app capture was created.",
+    "builderReportedVerification": {
+      "finalMechanicalSlots": "2 passed (4 total including initialization/cleanup), no failures; not rerun by the reviewer",
+      "priorTargetedRegressionTests": "19 passed; not rerun by the reviewer",
+      "priorStaticChecks": "9 passed; not rerun by the reviewer"
+    }
+  },
+  "round1MaterialFixDisposition": [
+    {
+      "id": "SV-R1-01",
+      "status": "text-containment-fixed; focus-distinction-regressed",
+      "finding": "The complete 补偿金测算 title now fits its selected tab at both supported widths. The equal total focus/normal inset solves the original text-space issue. Its new focus border uses the selected background color, creating the residual focus finding below.",
+      "evidence": "All 18 round-2 main-page captures, in-memory enlargement of existing tab pixels, and the saved/restored tab rule in BuildSeverancePanel."
+    },
+    {
+      "id": "SV-R1-02",
+      "status": "fixed",
+      "finding": "主动辞职/被动辞职 and 单位提出/员工提出 are horizontal pairs as in the user's reference. The three dismissal choices remain vertical; headings and labels are complete without overlap.",
+      "evidence": "All 18 round-2 main-page captures."
+    }
+  ],
+  "observations": [
+    {
+      "status": "pass",
+      "finding": "Seven departure choices, complete explanations, compact region/date/wage fields, calculate/clear, complete original result narrative and six help entrances remain together at 1248×828 and 1360×860 without visible page/explanation/result scrolling."
+    },
+    {
+      "status": "pass",
+      "finding": "Long explanations in modes 4 and 6, N+1 mode 5 including the prior-month wage field, complete YYYY-MM-DD date text, empty/error messages and all compensation notes remain readable and contained. The result does not display the forbidden heading 原版计算过程与说明."
+    },
+    {
+      "status": "pass",
+      "finding": "The lookup dialog shows all 32 supplied wage rows, exact decimal values with 元/月, and the close control without scrolling or a historical-reference label."
+    },
+    {
+      "status": "native-layout-pass; complete-frame-legibility-unverified",
+      "finding": "All four original GIF dialogs load native windows with readable topic titles and play/pause, restart, next and close controls. Current snapshots capture early/transitional frames: help 0 mostly lower-line construction, help 1 page-curl obscuring part of its first paragraph, help 2 a partial blue circle, and help 3 an almost blank transition. These are not evidence of missing assets or broken playback, but cannot establish final full-explanation legibility.",
+      "evidence": [
+        "severance-help-0.png",
+        "severance-help-1.png",
+        "severance-help-2.png",
+        "severance-help-3.png"
+      ]
+    },
+    {
+      "status": "pass-for-captured-layout",
+      "finding": "Both authored step adaptations show the full five-step list, explicit original-explanation adaptation label, contextual notes and all controls legibly without clipping or scrolling. They remain distinct from recovered original animation evidence.",
+      "evidence": [
+        "severance-help-4.png",
+        "severance-help-5.png"
+      ]
+    },
+    {
+      "status": "acceptable",
+      "finding": "Blank space below short explanations and brief non-compensation results preserves a stable shared page shape for longer content; no additional density fix is required."
+    }
+  ],
+  "materialResiduals": [
+    {
+      "id": "SV-R2-01",
+      "priority": "P2",
+      "status": "unresolved",
+      "finding": "The focused selected tab no longer has a distinct focus boundary: its 2px #1768B3 border matches its #1768B3 selected fill. Keyboard focus is not visually distinguishable from the selected state in the inspected captures.",
+      "evidence": "app/smarttaxworkspace.cpp BuildSeverancePanel selected:focus rule plus all round-2 selected-tab captures, compared with the visible lighter round-1 border.",
+      "nextApproach": "Preserve the corrected padding and use a contrasting page-scoped focus border such as the existing #4C8DD9. Any further automatic visual correction/capture round requires user authorization because the shared allowance is exhausted."
+    }
+  ],
+  "unverifiedScope": [
+    {
+      "scope": "Full-explanation frames of the four original GIF topics",
+      "status": "unverified",
+      "reason": "The four available native snapshots are early/transitional frames rather than completed explanation frames.",
+      "nextApproach": "Use source GIF timing/frame identity to define informative completed frames, then perform an authorized additional review or have the user inspect actual playback in the independent candidate. Do not infer native full-text legibility from hashes or successful loading."
+    },
+    {
+      "scope": "Native behavior of play/pause/restart/next and missing-asset failure",
+      "status": "not-proven-by-these-static-snapshots",
+      "reason": "Each topic has one image. The visible button caption cannot establish its movie/timer state or all transitions. Directed behavioral tests, if run by the builder, must be cited separately; no playback failure is inferred here."
+    },
+    {
+      "scope": "Result context-menu appearance and activation",
+      "status": "source-evidence-only",
+      "reason": "Copy/save/open and existing article access remain in source, but no menu screenshot or reviewer interaction is available."
+    },
+    {
+      "scope": "Financial/legal correctness, package acceptance and user acceptance",
+      "status": "outside-this-visual-verdict",
+      "reason": "Directed regression results, package verification and user acceptance are separate from this screenshot review."
+    }
+  ],
+  "nextApproach": "Preserve both capture rounds and disclose SV-R2-01 and the four-original-animation full-frame evidence gap in the independent review candidate/Draft PR. Stop automatic visual iteration at 2/2; continue independent authorized packaging, source checks and handoff work. A complete visual pass requires resolution or explicit acceptance of the residuals; acceptance of limits is not proof of unmet criteria."
+}

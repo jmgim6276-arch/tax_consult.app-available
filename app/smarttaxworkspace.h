@@ -104,6 +104,8 @@ private:
     void BuildBatchPlanningPanel();
     void BuildBonusPlanningPanel();
     void BuildSalaryRaisePanel();
+    void BuildSeverancePanel();
+    void UpdateSeveranceResultGeometry();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();

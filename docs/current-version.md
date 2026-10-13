@@ -7,13 +7,14 @@
 
 
 
+
 <!-- integration-20261013-begin -->
 ## 本轮合并执行状态（2026-10-13）
 
 用户已确认本轮模块全部验收通过并授权合并，见 [父任务授权记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本轮合并不含客户发布、部署或清理。
 
-- 本步骤检查点 `checkpoint/20261013-integrate-pr111`；起点／源码回退 `32f2ffa69016b2a2ef8ca6fd8d45100547f23edd`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
-- 本步骤合入 PR111 固定交接 `86b51349235c2805214982530feca38f9a18be2d`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
+- 本步骤检查点 `checkpoint/20261013-integrate-pr112`；起点／源码回退 `4a82d3beadf92cc337c28cc78eaaeaeec71c6fa6`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- 本步骤合入 PR112 固定交接 `5a04d86a0135b200ead7a61b8f9ad47b507ad787`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
 - 整合工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`，本地 `codex/module-integration-20261013`；完成整合验证后推送约定整合分支并更新 PR103。
 - Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；已验收统一 `_02` 完整包及 manifest／EXE 原身份不变。当前步骤尚未构建新的整合包，未把模块验证当成整合验证。
 - 下一步继续固定模块 head 合入，完成整合源码编译、全部受影响模块回归及独立完整候选验证，再核对远端 PR103／标签／checks 后按授权合主线。
@@ -330,3 +331,30 @@
 - 本轮原生Qt定向5/0/0、全量58/0/1、九静态、真实Release-O2编译通过；候选Windows健康/实际安装四报告exit0（149文章/1506合同），实际START创建匹配路径窗口PID26276并再次确认存活。系统DPI/干净Windows/生产账号/全报告等价未验。
 - 文档交接标签预定 `checkpoint/20261012-income-forms-alignment-handoff`，阶段起点上述运行源码，Runtime `unchanged:0907c5555210fb8bb7197a14b4e4a15ecbcb69ff`。PR111仍OPEN/Draft，目标整合分支，PR103未合入依赖；远端新head/剥离标签/checks在此文档提交后核验并写回Issue57，不沿用旧head成功。
 - 下一步用户只用新 `_03` START检查本页无问号、数字左对齐/框对齐、两编辑入口与完整结果；整合评审按授权。回退固定7ed祖先另建worktree或统一已验收 `_02` 整目录，不覆盖EXE。未合并/客户发行/清理。
+
+## 补偿金测算模块阶段（2026-10-12）
+
+- 本批用户启动说明及 [Issue #52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)固定起点为 `checkpoint/20261011-knowledge-closeout`／`7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；不追随 main 或新的交接提交。以上“新 Agent 恢复入口”描述的是此前知识收尾阶段，本模块以本批已确认路由继续。
+- [Issue #60](https://github.com/jmgim6276-arch/caishui-suiyue/issues/60)；独立工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/shaggy-cheetah`／分支 `shaggy-cheetah`；源码阶段标签 `checkpoint/20261012-severance-source`。PR 目标 `codex/integrated-financial-payroll-20261010`，声明 PR103 OPEN／Draft、未合并依赖。共享文件已由 slick-emu 在 Issue 协调认领，本文只追加模块阶段。
+- 已恢复蓝白三组离职选项、完整说明及原结果、32 地区工资无滚动弹窗；四个原材料 GIF 与两个原说明分步动画。地区月值只转换一次为原年值 API，计算方法及 oracle 未修改。模块记录与证据见 [SEVERANCE_QT_20261012.md](ui-redesign/SEVERANCE_QT_20261012.md)及 [severance-20261012.json](ui-redesign/evidence/severance-20261012.json)。
+- 本轮 Qt 5.9／MinGW 5.3 i686 `business_engine` Release `-O2` 已构建；19 Pass／0 Fail／0 Skip 定向及相邻回归，九项静态另列。独立候选入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261012_01/START.cmd`；实际 Runtime `ae34911cbd5976334d229857b9b2aef739181e63`／`checkpoint/20261012-severance-source`。候选 manifest SHA256 `1a6dd54133a73df7a4f2192c4b2ab94ea127954ca3942b78b474541107568700`、EXE SHA256 `e2a8acb687634befbd6a0f4c129bac91091207793c7ddf1aa744638ee0b66c24`；5526 个运行清单文件和 3 辅助文件全部哈希通过，health／install exit 0，真实四报告 ZIP／XML／五风格循环通过，149 文章／1506 合同／workers／PPT 完整。原统一 `_02` 入口、Runtime、哈希和验收结论保持不变。
+- [模块 PR112](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/112) OPEN／Draft、目标约定整合分支。包级交接标签 `checkpoint/20261012-severance-handoff`；该阶段仅文档，不生成新 EXE，`Runtime: unchanged:ae34911cbd5976334d229857b9b2aef739181e63`。源码阶段远端 tag 已解析至该 SHA，两个 push／tag Source checks SUCCESS；交接 head 与最终 checks 必须再查 PR，不能沿用源码阶段结果。
+- 两轮视觉预算用完，主布局／完整正文／工资表／两步骤演示获独立评审通过；页签键盘焦点边框对比不足、四个原 GIF 完整讲解帧视觉核验仍待补，额外轮用户答复待定。源码回退从固定起点另建工作树；候选运行回退使用 `_02` 整目录。下一步：先核对 PR112 远端 head／交接标签和本候选身份，按用户对额外轮的决定处理剩余项，随后本模块用户验收、整合负责人评审。未验干净 Windows、生产账号、全部报告等价；未合并、未发行、未清理或覆盖旧包。
+
+## 补偿金测算用户反馈阶段（2026-10-13）
+
+- 本模块最新源码阶段 `checkpoint/20261013-severance-feedback-source`，续做起点 `7ce60187b332786b10f91c83b12e8da2bdca68ce`；本批固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 祖先和 PR103 未合入依赖保持。独立 worktree／分支 `shaggy-cheetah`，继续同 Draft PR112 及约定整合目标。
+- 按用户反馈删除地区工资输入行，32 地区自动取值；修复本页按钮文字区；移除结果右键菜单／Tooltip，两篇原资料放左侧导航下方。`mainwindow.cpp` 仅四行 severance 资料映射已由 slick-emu [认领确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137369972)，通用 sidebar／授权／其他映射不改。计算方法、原 oracle、全局样式和编译配置不变。记录见 [20261013 模块阶段](ui-redesign/SEVERANCE_QT_20261013.md)及 [证据](ui-redesign/evidence/severance-20261013.json)。
+- 测试／完整 business_engine 实际重编译通过，21 Pass／0 Fail／0 Skip 定向及相邻回归，九项静态单列。32 地区×两单位、两窗口×七方式、按钮及资料真实文字区、无菜单／Tooltip及正确 PDF URL 均实际验证。本轮无新截图，旧 2／2及额外轮待答不重置，不称新视觉通过或用户验收。
+- 本模块本轮入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_02/START.cmd`。实际 Runtime `8c786508129ed62e39e192bff6a16b1a0b2ec03d`／`checkpoint/20261013-severance-feedback-source`；manifest SHA256 `d1e282ca4ee6844a89b39abcef513e6d2d71856ef3bc9cf3b6ce6f5859eb8548`、EXE SHA256 `ac5750e1fc29e953fd92eb3370aad0007a044b327a7acc25fbfaa4f59b961380`。5526 运行清单文件＋3 辅助文件全哈希、包内 health／install exit 0、真实四 HTML／PPTX 导出及 ZIP／XML／五风格循环通过，完整资料与依赖保留。
+- 包级交接标签 `checkpoint/20261013-severance-feedback-handoff` 仅文档，`Runtime: unchanged:8c786508129ed62e39e192bff6a16b1a0b2ec03d`。源码阶段 remote source tag／branch 已匹配该 SHA；最终交接 head／标签／checks 另按 PR112 实际核对，不沿用旧成功。旧模块 `_20261012_01` 的实际 Runtime `ae34911cbd5976334d229857b9b2aef739181e63` 与上文统一 `_02` 原身份保留，旧包未覆盖。
+- 回退固定基线另建 worktree／统一 `_02` 整目录；前一模块源码和候选完整保留。下一步先核对 PR112 交接 head／标签／本候选身份，由用户试用本次三处整改，再整合负责人评审。未验旧视觉剩余项、干净 Windows、生产账号、全报告等价及系统 PDF 查看器；未合并、未发行、未清理。
+
+## 补偿金／逐月真实页签修复阶段（2026-10-13）
+
+- 从 `9504a6b71e2e00e9ac22cb8d6584260ad0733d62` 继续同 `shaggy-cheetah`／Draft PR112；固定批次祖先 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`、PR103 未合入依赖和约定目标分支不变。源码检查点 `checkpoint/20261013-severance-tab-source`；只改 [slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137967083)的 workspace 两导航连接槽、对应测试和补偿金私有 focus 边框，未新增 mainwindow／公共接口／公式／全局样式／配置改动。
+- 原生鼠标红测复现“点击补偿金，最终逐月正文＋补偿资料”；此前直入测试漏测正常入口。修复后正文和侧栏统一通知，同 index 隐藏场景返回的延时回调有分类／ID／模块／detail／当前场景校验。实际完整回归 24 Pass／0 Fail／0 Skip，6297 oracle、54 场景合同、32 地区两单位及年度／批量／逐月／草稿仍通过；真实文本内容区追加 3 Pass。原红测、扩大回归首次 21 Pass／3 Fail 及修改前字体测量失败对照全部归档，没有削弱 oracle 或测试判定。
+- 本阶段 QtTest／完整 business_engine 实际编译退出 0，九项静态另列。用户明确授权追加第 3 轮，同一源码一次批量 29 原生截图，实跑 5 Pass，评审复用本批；旧 2 轮不重置，不自动第 4 轮。原动画末帧税率文字与算式不一致及 libpng 警告保留为既有材料限制，不声称用户验收／法规核定。记录见 [真实页签阶段](ui-redesign/SEVERANCE_TAB_ROUTE_20261013.md)及 [证据](ui-redesign/evidence/severance-tab-route-20261013.json)。
+- 本轮独立完整入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_03/START.cmd`。实际构建 Runtime `1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6`／`checkpoint/20261013-severance-tab-source`；最终 manifest SHA256 `15f4723e30f405cce08077d623241d3291e84d3389ddcd166ee4c82667cc7a0b`、EXE SHA256 `6fed36c9ed7a61d8a64fa487d422778ba1ec93b46e950c7aca104394597cad3f`。装包基线 5523 清单全哈希／四原 GIF 仅签名恢复核对、新候选 5526 运行＋3 辅助文件全哈希、包内 health／install exit 0、真实四 HTML／PPTX／ZIP／XML／五风格循环通过；完整资料、workers／PPT／Qt／PDFium 保留。独立评审复用 29 图，补偿金布局／焦点／帮助完整帧及两页归属视觉通过；逐月邻页原有长下拉截断另列，未声称其整页布局验收。
+- 包级文档检查点 `checkpoint/20261013-severance-tab-handoff` 不重编译，`Runtime: unchanged:1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6`。源码阶段远端 branch／peeled source tag／PR head 已核对该 SHA且三项 Source checks SUCCESS；最终交接 head／peeled handoff tag／checks 提交后再核对，不沿用源码成功。统一已验收 `_02` 和模块旧两个候选均保留，旧统一 manifest／EXE 实际核对一致。
+- 源码回退固定批次基线另建 worktree；运行回退统一 `_02` 整目录，不能单替 EXE。下一步核对 PR112 交接身份与本包，由用户按正常鼠标补偿金／逐月切页验收，交整合负责人评审。干净 Windows、生产账号、全报告等价、系统 PDF 查看器及用户验收仍未验；没有合并／发布／清理／旧包覆盖。

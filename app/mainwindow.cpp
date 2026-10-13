@@ -103,6 +103,10 @@ QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
         {QStringLiteral("股权9条生命线"),QStringLiteral("article-5-1")},
         {QStringLiteral("3类有问题的股权设计"),QStringLiteral("article-5-2")}
     };
+    if(id=="severance") return {
+        {QStringLiteral("离职补偿金发放6大要点"),QStringLiteral("article-1-10")},
+        {QStringLiteral("老板家人离职能够\n发放离职补偿金吗？"),QStringLiteral("article-1-39")}
+    };
     return {};
 }
 

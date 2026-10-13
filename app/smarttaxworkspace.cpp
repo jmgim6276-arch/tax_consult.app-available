@@ -1,5 +1,6 @@
 #include "smarttaxworkspace.h"
 #include "bonusplanningpanel.h"
+#include "severancepanel.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
 #include "dialogs/sourceinfodialog.h"
@@ -1286,13 +1287,22 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_basis=Label(QString(),"smartTaxBasis",this); root->addWidget(m_basis);
 
     connect(m_scenario,&QTabBar::currentChanged,this,[this](int index){
-        if(index<0)return;
-        m_activeScenarioId=m_scenario->tabData(index).toString();
-        ChangeScenario();
+        if(index>=0)OpenScenario(m_scenario->tabData(index).toString());
     });
     connect(m_scenario,&QTabBar::tabBarClicked,this,[this](int index){
-        if(index>=0 && m_activeScenarioId!=m_scenario->tabData(index).toString())
-            OpenScenario(m_scenario->tabData(index).toString());
+        if(index<0)return;
+        const QString id=m_scenario->tabData(index).toString();
+        const int categoryAtClick=m_categoryIndex;
+        const QString activeAtClick=m_activeScenarioId;
+        // Let QTabBar finish hit-testing before a page can resize its tabs.
+        // A same-index click still needs to leave an additional hidden scenario.
+        QTimer::singleShot(0,this,[this,index,id,categoryAtClick,activeAtClick](){
+            if(!isVisible() || !m_detail->isVisible() || m_categoryIndex!=categoryAtClick ||
+                index>=m_scenario->count() || m_scenario->currentIndex()!=index ||
+                m_scenario->tabData(index).toString()!=id || m_activeScenarioId!=activeAtClick ||
+                m_activeScenarioId==id)return;
+            OpenScenario(id);
+        });
     });
     const auto showAdditionalScenarios=[this](const QPoint& position){
         QMenu menu(m_moreScenarios);
@@ -1356,6 +1366,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     });
     m_result->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_result,&QTextBrowser::customContextMenuRequested,this,[this,reset](const QPoint& position) {
+        if(CurrentScenario().id=="severance")return;
         QMenu menu(m_result);
         if(IsSampleScenario(CurrentScenario().id)) {
             QMenu* units=menu.addMenu(QStringLiteral("金额输入单位"));
@@ -1618,6 +1629,8 @@ QVariantMap SmartTaxWorkspace::CaptureDraft(const QString& id) const
     if(id.isEmpty()) return draft;
     if(id=="bonus-planning" && m_bonusPanel)return m_bonusPanel->Draft();
     draft.insert("_unit",int(m_currentUnit));
+    if(id=="severance")if(auto panel=findChild<QWidget*>("severancePanel"))
+        draft.insert("_severanceRegion",static_cast<SeveranceUi::Panel*>(panel)->RegionIndex());
     for(const SmartTaxScenario& scenario:m_scenarios) if(scenario.id==id)
         for(const SmartTaxField& field:scenario.fields) {
             QWidget* input=m_inputs.value(field.id);
@@ -1731,6 +1744,11 @@ void SmartTaxWorkspace::RestoreDraft(const QString& id, bool invoiceTypeOnly)
         } else if(QDateEdit* date=qobject_cast<QDateEdit*>(input)) date->setDate(it.value().toDate());
         else if(QLineEdit* edit=qobject_cast<QLineEdit*>(input)) edit->setText(it.value().toString());
     }
+    if(id=="severance" && !invoiceTypeOnly)if(auto widget=findChild<QWidget*>("severancePanel")) {
+        auto panel=static_cast<SeveranceUi::Panel*>(widget);
+        panel->RestoreRegion(draft.value("_severanceRegion",panel->RegionIndex()).toInt());
+        panel->SetDeparture(qobject_cast<QComboBox*>(m_inputs.value("departure"))->currentData().toInt());
+    }
     if(id=="income-forms") {
         auto option=qobject_cast<QComboBox*>(m_inputs.value("extraSocial"));
         auto check=m_resultCards->findChild<QCheckBox*>("smartTaxExtraSocialCheckbox");
@@ -1821,6 +1839,18 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_detail->setMinimumHeight(0);setMinimumHeight(0);
         UpdatePeopleResultGeometry();
         return;
+    }
+    if(CurrentScenario().id=="severance") {
+        m_body->setOrientation(Qt::Vertical);m_body->setHandleWidth(0);
+        m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_detail->setMinimumHeight(0);setMinimumHeight(0);
+        m_body->widget(0)->setFixedHeight(430);
+        m_body->widget(1)->setMinimumHeight(180);m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->setStretchFactor(0,0);m_body->setStretchFactor(1,1);
+        m_body->setSizes({430,1});
+        m_actionLead->setFixedWidth(qMax(0,(m_actionRowHost->width()-470)/2));
+        if(auto panel=findChild<QWidget*>("severancePanel"))static_cast<SeveranceUi::Panel*>(panel)->Refit();
+        UpdateSeveranceResultGeometry();return;
     }
     const bool sample=IsSampleScenario(CurrentScenario().id);
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {
@@ -2014,6 +2044,10 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(m_salaryRaisePanel) {m_salaryRaisePanel->ReleaseBorrowedWidgets();delete m_salaryRaisePanel.data();}
     if(m_formScenarioId=="people-planning")RestorePeoplePage();
+    if(m_formScenarioId=="severance")
+        if(auto saved=findChild<QWidget*>("severanceBorrowedState")) {
+            static_cast<SeveranceUi::BorrowedState*>(saved)->Restore();delete saved;
+        }
     for(QPushButton* link:m_footerLinks)delete link;
     m_footerLinks.clear();
     m_resultActionsLayout->insertWidget(1,m_export);
@@ -3115,6 +3149,7 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
 void SmartTaxWorkspace::ArrangeFields()
 {
     const auto scenario=CurrentScenario(); const auto plan=Presentation(scenario.id);
+    if(scenario.id=="severance") {BuildSeverancePanel();return;}
     if(scenario.id=="batch-planning") {
         for(QWidget* cell:m_fieldCells)cell->hide();
         return;
@@ -3888,6 +3923,9 @@ void SmartTaxWorkspace::UpdateBossIncomeResultGeometry()
 
 void SmartTaxWorkspace::RefreshFormGeometry()
 {
+    if(CurrentScenario().id=="severance") {
+        m_form->invalidate();m_form->activate();m_inputForm->updateGeometry();return;
+    }
     if(IsSampleScenario(CurrentScenario().id)) {
         m_inputForm->show();
         m_form->invalidate();m_form->activate();m_inputForm->updateGeometry();
@@ -4033,6 +4071,74 @@ void SmartTaxWorkspace::BuildSalaryRaisePanel()
         "QPushButton{background:#FFFFFF;color:#1768B3;border:1px solid #9ABFE5;border-radius:5px;min-height:0;padding:0;font-size:14px;}"
         "QPushButton:hover{background:#EFF6FF;}QPushButton:focus{border:2px solid #1768B3;}"
         "QPushButton:disabled{background:#F7FBFF;color:#6C879F;border-color:#D4E2EF;}"));
+}
+
+void SmartTaxWorkspace::BuildSeverancePanel()
+{
+    auto saved=new SeveranceUi::BorrowedState(m_detail);
+    for(QWidget* widget:{m_detail,static_cast<QWidget*>(m_body),m_body->widget(0),m_body->widget(1),
+        static_cast<QWidget*>(m_scenario),
+        static_cast<QWidget*>(m_result),static_cast<QWidget*>(m_formScroll),m_inputForm,
+        static_cast<QWidget*>(m_description),static_cast<QWidget*>(m_inputTitle),static_cast<QWidget*>(m_status),
+        static_cast<QWidget*>(m_resultTitle),static_cast<QWidget*>(m_resultUnitLabel),m_actionLead,m_actionGap,
+        static_cast<QWidget*>(m_copy),static_cast<QWidget*>(m_export),static_cast<QWidget*>(m_openReport),
+        static_cast<QWidget*>(m_calculate),static_cast<QWidget*>(m_clearResult)})saved->Save(widget);
+    for(QLayout* layout:{m_detail->layout(),m_body->widget(0)->layout(),m_body->widget(1)->layout(),
+        static_cast<QLayout*>(m_form),m_formScroll->widget()->layout()})saved->Save(layout);
+    if(auto outer=qobject_cast<QScrollArea*>(parentWidget()?parentWidget()->parentWidget():nullptr)) {
+        saved->Save(outer);outer->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        outer->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    }
+    m_detail->setProperty("layoutMode","severance");
+    m_scenario->setStyleSheet(m_scenario->styleSheet()+QStringLiteral(
+        "QTabBar#smartTaxScenario::tab{padding:0 6px;border:1px solid #C7D9EE;}"
+        "QTabBar#smartTaxScenario::tab:selected:focus{padding:0 5px;border:2px solid #4C8DD9;}"));
+    m_detail->layout()->setContentsMargins(24,37,24,12);m_detail->layout()->setSpacing(6);
+    m_description->hide();m_inputTitle->hide();m_status->hide();m_resultTitle->hide();m_resultUnitLabel->hide();
+    for(int index=0;index<2;++index) {
+        auto layout=qobject_cast<QVBoxLayout*>(m_body->widget(index)->layout());layout->setContentsMargins(0,0,0,0);layout->setSpacing(4);
+        m_body->widget(index)->setStyleSheet(QStringLiteral("QFrame#smartTaxPanel{background:transparent;border:0;}"));
+    }
+    for(QWidget* cell:m_fieldCells)cell->hide();
+    m_form->setSpacing(0);m_form->setAlignment(Qt::Alignment());
+    m_inputForm->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+    m_formScroll->widget()->layout()->setAlignment(Qt::Alignment());
+    m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto panel=new SeveranceUi::Panel(m_fieldCells,m_inputs,m_fieldLabels,int(m_currentUnit),m_inputForm);
+    panel->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+    panel->onBasisChanged=[this](){if(CurrentScenario().id=="severance")Invalidate();};
+    panel->canOpen=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
+    m_form->addWidget(panel,1);
+    for(QPushButton* button:{m_calculate,m_clearResult}) {
+        button->setFixedSize(145,36);
+        button->setStyleSheet(button->styleSheet()+QStringLiteral("QPushButton{min-height:0;padding:0 16px;font-size:14px;}"));
+    }
+    m_actionGap->setFixedWidth(180);
+    m_copy->hide();m_export->hide();m_openReport->hide();
+    m_result->setMinimumHeight(0);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
+    const QStringList helpTitles={QStringLiteral("补偿金免个税?"),QStringLiteral("N和N+1指什么?"),
+        QStringLiteral("合同到期要给补偿吗?"),QStringLiteral("辞退不给补偿金解除流程"),
+        QStringLiteral("不胜任工作解除流程"),QStringLiteral("客观情况变化解除流程")};
+    for(int index=0;index<helpTitles.size();++index) {
+        const QString title=helpTitles[index];auto link=new QPushButton(title,m_body->widget(1));link->setObjectName("severanceHelp_"+QString::number(index));
+        link->setFixedHeight(24);
+        link->setToolTip(index<4?QStringLiteral("查看原版讲解动画"):QStringLiteral("根据原版说明分步演示"));
+        link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-size:12px;padding:0;}"));
+        connect(link,&QPushButton::clicked,this,[this,index](){
+            if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+            auto dialog=new SeveranceUi::HelpDialog(index,this);dialog->show();
+        });
+        m_resultActionsLayout->insertWidget(m_resultActionsLayout->count()-1,link);m_footerLinks<<link;
+    }
+    m_result->setContextMenuPolicy(Qt::PreventContextMenu);
+    m_result->setToolTip(QString());
+}
+
+void SmartTaxWorkspace::UpdateSeveranceResultGeometry()
+{
+    if(CurrentScenario().id!="severance" || m_resultHtml.isEmpty())return;
+    const QString detail=m_result->property("severanceOriginalDetail").toString();
+    if(!detail.isEmpty())SeveranceUi::Fit(m_result,detail,15,true);
 }
 
 void SmartTaxWorkspace::BuildBatchPlanningPanel()
@@ -4390,6 +4496,8 @@ void SmartTaxWorkspace::ChangeUnit(int index)
     if(CurrentScenario().id=="multi-source-income" && m_multiSourcePanel)
         m_multiSourcePanel->SetUnit(unit);
     m_peopleSyncSuspended=false; SyncPeopleDeductions();Invalidate();
+    if(CurrentScenario().id=="severance")if(auto panel=findChild<QWidget*>("severancePanel"))
+        static_cast<SeveranceUi::Panel*>(panel)->SetUnit(int(m_currentUnit));
 }
 
 void SmartTaxWorkspace::Invalidate()
@@ -4591,11 +4699,13 @@ void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
             m_extraFields->show();
         if(QLabel* error=m_fieldErrors.value(field)) {
             error->setText(message);
-            error->setVisible(CurrentScenario().id!="intermediary" && CurrentScenario().id!="income-forms");
+            error->setVisible(CurrentScenario().id!="intermediary" && CurrentScenario().id!="income-forms" && CurrentScenario().id!="severance");
         }
         input->setProperty("inputError",true);
         input->style()->unpolish(input); input->style()->polish(input);
     }
+    if(CurrentScenario().id=="severance" && field=="localAverage")
+        input=findChild<QComboBox*>("severanceRegion");
     if(input) input->setFocus();
     if(CurrentScenario().id=="boss-income") {m_bossElapsed->clear();UpdateBossIncomeResultGeometry();}
     if(IsSampleScenario(CurrentScenario().id)) UpdateBodyLayout();
@@ -4889,6 +4999,10 @@ void SmartTaxWorkspace::Calculate()
     }
     for(const SmartTaxField& f : CurrentScenario().fields) {
         QWidget* input=m_inputs.value(f.id);
+        if(request.scenarioId=="severance" && f.id=="lastSalary" &&
+           qobject_cast<QComboBox*>(m_inputs.value("departure"))->currentData().toInt()!=5) {
+            request.values.insert(f.id,0);continue;
+        }
         if(QComboBox* combo=qobject_cast<QComboBox*>(input)) request.values.insert(f.id,combo->currentData().toDouble());
         else if(QDateEdit* date=qobject_cast<QDateEdit*>(input)) {
             const QDate value=date->date();
@@ -5007,6 +5121,18 @@ void SmartTaxWorkspace::CalculationFinished()
         m_salaryRaisePanel->ShowResult(result);
         m_export->setEnabled(true);m_copy->setEnabled(true);m_openReport->setEnabled(true);
         m_clearResult->setEnabled(true);return;
+    }
+    if(CurrentScenario().id=="severance") {
+        auto panel=static_cast<SeveranceUi::Panel*>(findChild<QWidget*>("severancePanel"));
+        QString detail=result.detailHtml;
+        detail.replace(QStringLiteral("所填地区"),panel->Region().toHtmlEscaped());
+        m_resultHtml.replace(QStringLiteral("所填地区"),panel->Region().toHtmlEscaped());
+        m_result->setProperty("severanceOriginalDetail",detail);
+        static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+        static_cast<ResultBrowser*>(m_result)->FinishReveal();SetResultAppearance(m_result,true);
+        UpdateSeveranceResultGeometry();
+        m_copy->setEnabled(true);m_export->setEnabled(true);m_openReport->setEnabled(true);m_clearResult->setEnabled(true);
+        m_status->setText(QStringLiteral("计算完成；更改参数后需重新测算。"));return;
     }
     if(CurrentScenario().id=="batch-planning") {
         if(!m_records || result.batchRows.size()!=m_records->rowCount()) {
