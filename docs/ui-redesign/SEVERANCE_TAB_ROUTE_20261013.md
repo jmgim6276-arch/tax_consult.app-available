@@ -28,6 +28,8 @@
 
 ## 包级身份与续做
 
-源码检查点计划 `checkpoint/20261013-severance-tab-source`，包级文档检查点计划 `checkpoint/20261013-severance-tab-handoff`。完整新候选计划 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_03/START.cmd`；装包和验证前 Runtime 保持前阶段 `8c786508129ed62e39e192bff6a16b1a0b2ec03d`，不能由本阶段文档或未提交源码推断已构建运行身份。
+实际已提交构建源码／Runtime `1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6`／`checkpoint/20261013-severance-tab-source`。完整新候选入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_03/START.cmd`；最终 manifest SHA256 `15f4723e30f405cce08077d623241d3291e84d3389ddcd166ee4c82667cc7a0b`，EXE SHA256 `6fed36c9ed7a61d8a64fa487d422778ba1ec93b46e950c7aca104394597cad3f`。装包时基线 5523 清单文件全哈希通过，四 GIF 恢复仅签名差异再次核实；新候选 5526 运行文件＋3 辅助文件全哈希通过。包内实际 health／install exit 0、匿名 fixture 四真实 HTML／PPTX 导出、ZIP／XML／17／21 页和五风格循环通过，149 文章／1506 合同／Qt／PDFium／workers／PPT 环境完整保留。最终清单采用包验证后的哈希，不沿用装包时 pending 清单哈希。
+
+源码阶段分支、远端 peeled source tag和 PR112 head 实际均为 `1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6`，该提交三项 Source checks completed／SUCCESS。包级文档检查点 `checkpoint/20261013-severance-tab-handoff` 仅保存上述事实，不重新构建、改变 Runtime 或写入旧包；其最终 PR head／peeled handoff tag及 checks 提交后另核对，不能沿用源码阶段成功。下一步用户用正常鼠标点击补偿金／逐月核对页面和资料，交整合负责人评审；本模块阶段不改写统一已验收结论。
 
 已验收统一 `_02` 的入口、Runtime `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`、manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5` 和 EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4` 实际再核对一致；模块旧 `_20261012_01` 和 `_20261013_02` 均保留。回退源码使用固定批次基线另建工作树，运行回退使用已验收统一 `_02` 整目录，不能只覆盖 EXE。未验干净 Windows、生产账号、全报告等价或系统 PDF 查看器；用户验收待定。无合并、发布、清理或旧包覆盖。

@@ -17,7 +17,7 @@
     "all category tab navigation",
     "MainWindow ScenarioChanged sidebar synchronization"
   ],
-  "newSourceOrRuntimeIdentityBeforeCommit": "pending; previous package remains source 8c786508129ed62e39e192bff6a16b1a0b2ec03d",
+  "newSourceOrRuntimeIdentityBeforeCommit": "historical source-stage pending identity replaced by committed-source package below",
   "builtConfiguration": "Qt 5.9 / MinGW 5.3 i686; business_engine Release -O2; no global -ffloat-store; existing single-file rule retained",
   "buildExitCodes": {
     "smartTaxTest": 0,
@@ -339,7 +339,9 @@
       212
     ],
     "reviewVerdict": ".impeccable/review/severance/round-3-verdict.json",
-    "userAcceptanceAsserted": false
+    "userAcceptanceAsserted": false,
+    "verdictSummary": "pass-for-scoped-layout-and-navigation; inherited-source-copy-limitation",
+    "reviewVerdictSha256": "e4edda98896fff1cd73eeea61bc5570c15760b03759ceaf8d0af3e32a73977ee"
   },
   "sourceFileSha256": {
     "app/smarttaxworkspace.cpp": "f769e19510015904c4b92f4c4fd00cb7f139b1506407094c71dba0eaf83109b4",
@@ -364,7 +366,101 @@
     "user acceptance"
   ],
   "runtime": {
-    "status": "pending committed-source packaging",
-    "intendedEntry": "C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_03/START.cmd"
+    "package": "C:\\Users\\10255\\Documents\\财税分析工具验收\\补偿金测算_内部候选_20261013_03",
+    "sourceCommit": "1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6",
+    "manifestSha256": "15f4723e30f405cce08077d623241d3291e84d3389ddcd166ee4c82667cc7a0b",
+    "exeSha256": "6fed36c9ed7a61d8a64fa487d422778ba1ec93b46e950c7aca104394597cad3f",
+    "files": 5526,
+    "auxiliaryFiles": 3,
+    "verification": {
+      "status": "passed-local",
+      "healthExitCode": 0,
+      "installExitCode": 0,
+      "reports": 4,
+      "exportZipXmlAndFiveStyleCycle": "passed",
+      "articles": 149,
+      "contracts": 1506,
+      "cleanWindowsTested": false,
+      "moduleUserAccepted": false
+    },
+    "status": "passed-local; user acceptance pending",
+    "entry": "C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_03/START.cmd",
+    "sourceCheckpoint": "checkpoint/20261013-severance-tab-source",
+    "baseResourceManifestSha256": "c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38",
+    "unchangedByHandoffDocumentation": true
+  },
+  "sourceCommit": "1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6",
+  "packageBaseHashesVerified": 5523,
+  "packageCandidateHashesVerified": 5529,
+  "originalGifSignatureOnlyParityVerified": 4,
+  "packagingHelperSha256": "c5c9d3f359507f36864a23a8f0706e16bb3e03a04620d0ebc768b0e6f2c74168",
+  "sourceStageRemoteVerification": {
+    "prHead": "1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6",
+    "sourceTagObject": "ce9bb97bd33bb1cb66abe7b31f7c098fde5b8107",
+    "sourceTagPeeledCommit": "1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6",
+    "checks": [
+      {
+        "id": 115130074369,
+        "name": "regression-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38346828590/job/115130074369"
+      },
+      {
+        "id": 115130062450,
+        "name": "regression-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38346825030/job/115130062450"
+      },
+      {
+        "id": 115130061909,
+        "name": "regression-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38346824932/job/115130061909"
+      }
+    ]
+  },
+  "packageExports": {
+    "status": "passed",
+    "reports": [
+      {
+        "type": "financial",
+        "format": "html",
+        "bytes": 79985,
+        "sha256": "0745bbd6dbcfa9ffffa50f0062fdfb3bbd40bab3ad8d97c4be8791cc059461e9"
+      },
+      {
+        "type": "tax",
+        "format": "html",
+        "bytes": 104250,
+        "sha256": "e4a6cd5389ad04d5b7062fcd87bd0bc51b8ce2c4ecbf42d80be7b08bf3fe0e14"
+      },
+      {
+        "type": "financial",
+        "format": "pptx",
+        "bytes": 2134912,
+        "sha256": "888067b14f4da4ec199129b12d8cfffc0d34f7fc976df49d70759b2ed95fcde6",
+        "slides": 17,
+        "zipXmlValid": true,
+        "fiveStylesCycledByPage": true
+      },
+      {
+        "type": "tax",
+        "format": "pptx",
+        "bytes": 3587970,
+        "sha256": "dc4e80a0a5d44508d97bcf4b3b7ad9109402234b473a3004b344e48cf6db5c21",
+        "slides": 21,
+        "zipXmlValid": true,
+        "fiveStylesCycledByPage": true
+      }
+    ]
+  },
+  "packageEvidenceSha256": {
+    "package-tab-20261013-health.txt": "e05222033cd2c7b46b6fad5ec87b44b62f844dbb6f004476498f71d0e3c9875b",
+    "package-tab-20261013-install.json": "d0bf821af5e2eab0197b368bcc5275ac3694986b0bdbabd1ba6ca1269c7c20c6",
+    "package-tab-20261013-exports.json": "48cb4c1d000ba78fe093fb230d5a705071212a18c223f22cbf7227ed1b97ac12",
+    "package-tab-20261013-verification.json": "c871787f16a16b35ddf3346a58e8cb1244bc6bc81459882af27ca03afcc5130f"
   }
 }
