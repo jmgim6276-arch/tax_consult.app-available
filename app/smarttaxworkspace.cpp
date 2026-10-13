@@ -760,6 +760,16 @@ QString BlueSamplePreview(QString html)
     html.replace(QLatin1String("font-size:14px"),QLatin1String("font-size:15px"),Qt::CaseInsensitive);
     return html;
 }
+QString IncomeFormsPreview(QString content,int pixelSize)
+{
+    content=BlueSamplePreview(content);
+    content.remove(QRegularExpression(QStringLiteral("font-size\\s*:[^;\"']+;?"),
+        QRegularExpression::CaseInsensitiveOption));
+    // Keep every original paragraph and conditional explanation; only its presentation changes.
+    return QStringLiteral("<html><head><style>body{font-family:'Microsoft YaHei';font-size:%1px;color:#F7FBFF;}"
+        "p{margin:0px 0px 2px 0px;line-height:115%;}strong{font-weight:600;}</style></head>"
+        "<body>%2</body></html>").arg(pixelSize).arg(content);
+}
 QString AnnualSamePagePreview(QString detail)
 {
     const int tableStart=detail.indexOf(QStringLiteral("<table"),0,Qt::CaseInsensitive);
@@ -1905,6 +1915,8 @@ void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
         if(CurrentScenario().id=="annual-planning" && !m_resultHtml.isEmpty())
             UpdateAnnualResultGeometry();
         if(CurrentScenario().id=="multi-source-income")UpdateMultiSourceResultGeometry();
+        if(CurrentScenario().id=="income-forms" && !m_resultHtml.isEmpty())
+            UpdateIncomeFormsResultGeometry();
     });
 }
 
@@ -2453,10 +2465,27 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="social" || f.id=="special");
         const bool annualFieldAction=scenario.id=="annual-planning" &&
             (f.id=="gross" || f.id=="social" || f.id=="special");
+        const bool incomeFormsFieldAction=scenario.id=="income-forms" &&
+            (f.id=="social" || f.id=="special");
         if((scenario.id!="annual-planning" || annualFieldAction) &&
-           (scenario.id!="people-planning" || peopleFieldAction)) {
+            (scenario.id!="income-forms" || incomeFormsFieldAction) &&
+            (scenario.id!="people-planning" || peopleFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
-            if(annualFieldAction || peopleFieldAction) {
+            if(incomeFormsFieldAction) {
+                help->setText(QString());help->setIcon(AnnualFieldIcon(true));
+                help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
+                help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
+                help->setAccessibleName(QStringLiteral("编辑")+f.label);
+                const bool socialAction=f.id=="social";
+                help->setToolTip(socialAction?QStringLiteral("配置地区社保与公积金"):
+                    QStringLiteral("配置月度专项附加扣除"));
+                inputRow->addWidget(help);
+                connect(help,&QToolButton::clicked,this,socialAction?
+                    &SmartTaxWorkspace::OpenIncomeFormsSocialContribution:&SmartTaxWorkspace::OpenIncomeFormsDeductionItems);
+                if(!socialAction)connect(qobject_cast<QLineEdit*>(input),&QLineEdit::textChanged,this,[this](){
+                    m_incomeFormsDeductions=DeductionSnapshot();
+                });
+            } else if(annualFieldAction || peopleFieldAction) {
                 const bool edit=f.id!="gross";
                 help->setText(QString());help->setIcon(peopleFieldAction?PeopleFieldIcon():AnnualFieldIcon(edit));
                 help->setIconSize(peopleFieldAction?QSize(18,18):QSize(20,20));
@@ -3459,6 +3488,18 @@ void SmartTaxWorkspace::ArrangeFields()
             {"cost",QStringLiteral("一年能取得的有效成本费用")}};
         QWidget* fields=new QWidget(m_inputForm);
         fields->setObjectName("smartTaxIncomeFormCommon");
+        if(m_skipDraftSnapshot) {
+            m_incomeFormsSocialRules=SocialContributionRules();
+            m_incomeFormsDeductions=DeductionSnapshot();
+        }
+        const auto alignNumber=[this](const QString& id){
+            if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value(id)))edit->setAlignment(Qt::AlignLeft);
+        };
+        for(const auto& field:scenario.fields)alignNumber(field.id);
+        for(const char* id:{"social","fund"})
+            connect(qobject_cast<QLineEdit*>(m_inputs.value(id)),&QLineEdit::textChanged,this,[this](){
+                m_incomeFormsSocialRules=SocialContributionRules();
+            });
         fields->setProperty("fieldIds",shared);fields->setProperty("columns",3);
         QGridLayout* sharedGrid=new QGridLayout(fields);
         sharedGrid->setContentsMargins(0,0,0,0);
@@ -3466,12 +3507,15 @@ void SmartTaxWorkspace::ArrangeFields()
         for(int index=0;index<shared.size();++index) {
             const QString id=shared[index];
             m_fieldLabels.value(id)->setText(labels.value(id));
-            m_fieldLabels.value(id)->setFixedWidth(id=="socialMode"?305:id=="special"?155:
-                id=="fund"?140:id=="social"?128:id=="gross"?120:92);
+            m_fieldLabels.value(id)->setFixedWidth(id=="socialMode"?305:id=="region"?92:155);
             m_fieldLabels.value(id)->setWordWrap(false);
             m_inputs.value(id)->setMinimumWidth(100);
             m_inputs.value(id)->setFixedHeight(26);
             m_fieldCells.value(id)->layout()->setSpacing(0);
+            auto inputRow=qobject_cast<QHBoxLayout*>(m_fieldCells.value(id)->layout()->itemAt(0)->layout());
+            inputRow->setSpacing(0);
+            // Match the editor-button width so money fields share the same trailing edge.
+            if(id=="gross" || id=="fund")inputRow->addSpacing(20);
             if(id=="gross")sharedGrid->addWidget(m_fieldCells.value(id),0,0,1,2);
             else if(id=="region")sharedGrid->addWidget(m_fieldCells.value(id),0,2);
             else if(id=="socialMode")sharedGrid->addWidget(m_fieldCells.value(id),2,0,1,3);
@@ -3493,14 +3537,6 @@ void SmartTaxWorkspace::ArrangeFields()
             title->setWordWrap(false);
             title->setFixedWidth(title->fontMetrics().width(titles[index])+5);
             heading->addWidget(title);
-            if(index==2) {
-                QWidget* exemptCell=m_fieldCells.value("exemptAmount");
-                QToolButton* exemptHelp=exemptCell->findChild<QToolButton*>("smartTaxFieldHelp_exemptAmount");
-                auto inputRow=qobject_cast<QHBoxLayout*>(exemptCell->layout()->itemAt(0)->layout());
-                inputRow->removeWidget(exemptHelp);
-                exemptHelp->setParent(card);
-                heading->addWidget(exemptHelp);
-            }
             heading->addStretch();
             if(index==0) {
                 auto option=qobject_cast<QComboBox*>(m_inputs.value("extraSocial"));
@@ -3521,12 +3557,6 @@ void SmartTaxWorkspace::ArrangeFields()
                     check->setChecked(option->currentData().toInt()==1);
                 });
                 heading->addWidget(check);
-                QToolButton* optionHelp=new QToolButton(card);
-                optionHelp->setObjectName("smartTaxExtraSocialHelp");
-                optionHelp->setText("?");optionHelp->setFixedSize(18,18);
-                optionHelp->setToolTip(check->toolTip());
-                connect(optionHelp,&QToolButton::clicked,this,[this,scenario](){OpenHelp(scenario,"field-extraSocial");});
-                heading->addWidget(optionHelp);
             }
             for(const QString& id:modeFields[index]) {
                 if(index==0)continue;
@@ -4749,6 +4779,63 @@ void SmartTaxWorkspace::OpenPeopleDeductionItems()
         .arg(selection.result.monthlySpecialCents/100.0,0,'f',2));
 }
 
+void SmartTaxWorkspace::OpenIncomeFormsSocialContribution()
+{
+    if(CurrentScenario().id!="income-forms" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    SocialContributionDialog dialog(m_incomeFormsSocialRules,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    m_incomeFormsSocialRules=dialog.Selection();
+    const auto amounts=SocialContribution::Calculate(m_incomeFormsSocialRules,0);
+    for(const auto& value:QList<QPair<QString,qint64>>{{"social",amounts.employeeSocial},{"fund",amounts.employeeHousing}})
+        if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value(value.first))) {
+            const QSignalBlocker blocker(edit);
+            edit->setText(QString::number(value.second/100.0/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),
+                'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
+        }
+    Invalidate();
+    m_status->setText(QStringLiteral("已确认 %1 社保公积金；本页按回填的固定月金额比较四种收入方式。")
+        .arg(m_incomeFormsSocialRules.regionName));
+}
+
+void SmartTaxWorkspace::OpenIncomeFormsDeductionItems()
+{
+    if(CurrentScenario().id!="income-forms" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    DeductionItemsDialog dialog(m_incomeFormsDeductions,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    m_incomeFormsDeductions=dialog.Selection();
+    if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value("special"))) {
+        const QSignalBlocker blocker(edit);
+        edit->setText(QString::number(m_incomeFormsDeductions.result.monthlySpecialCents/100.0/
+            (m_currentUnit==SmartTaxRequest::Yuan?1:10000),'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
+    }
+    Invalidate();
+    m_status->setText(QStringLiteral("已回填月度专项附加扣除 %1 元；按本页原模型计算。")
+        .arg(m_incomeFormsDeductions.result.monthlySpecialCents/100.0,0,'f',2));
+}
+
+void SmartTaxWorkspace::UpdateIncomeFormsResultGeometry()
+{
+    if(CurrentScenario().id!="income-forms" || m_resultHtml.isEmpty())return;
+    for(QTextBrowser* browser:m_resultCardBrowsers) {
+        const QString source=browser->property("incomeFormsOriginalHtml").toString();
+        if(source.isEmpty())continue;
+        browser->document()->setDocumentMargin(6);
+        browser->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+        browser->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        browser->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        for(int size=15;size>=11;--size) {
+            browser->setHtml(IncomeFormsPreview(source,size));
+            browser->document()->setTextWidth(browser->viewport()->width());
+            browser->setProperty("incomeFormsFontSize",size);
+            if(browser->document()->size().height()<=browser->viewport()->height())break;
+        }
+        browser->verticalScrollBar()->setValue(0);browser->horizontalScrollBar()->setValue(0);
+        static_cast<ResultBrowser*>(browser)->FinishReveal();
+    }
+}
+
 void SmartTaxWorkspace::Calculate()
 {
     if(CurrentScenario().id=="salary" && m_salaryPanel){m_salaryPanel->CalculateWage();return;}
@@ -4756,6 +4843,7 @@ void SmartTaxWorkspace::Calculate()
     if(CurrentScenario().id=="batch-planning" && m_importWorker)return;
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
         if(CurrentScenario().id=="multi-source-income")InvalidateResult();
+        if(CurrentScenario().id=="income-forms")InvalidateResult();
         ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
     }
     if(m_worker) return;
@@ -4767,6 +4855,15 @@ void SmartTaxWorkspace::Calculate()
     }
     if(request.scenarioId=="multi-source-income" && m_multiSourcePanel) {
         QString field,error;if(!m_multiSourcePanel->Validate(&field,&error)) {ShowError(error,field);return;}
+    }
+    if(request.scenarioId=="income-forms") {
+        QString error;
+        if(!m_incomeFormsSocialRules.regionId.isEmpty() && !SocialContribution::IsCurrent(m_incomeFormsSocialRules,&error)) {
+            ShowError(error,"social");return;
+        }
+        if(m_incomeFormsDeductions.confirmed && !DeductionItems::IsCurrent(m_incomeFormsDeductions,&error)) {
+            ShowError(error,"special");return;
+        }
     }
     int annualMode=0;
     if(request.scenarioId=="annual-planning") {
@@ -4867,6 +4964,15 @@ void SmartTaxWorkspace::CalculationFinished()
         }
         QString field,error;
         if(m_multiSourcePanel && !m_multiSourcePanel->Validate(&field,&error)) {ShowError(error,field);return;}
+    }
+    if(result.ok && CurrentScenario().id=="income-forms") {
+        QString error;
+        if(!m_incomeFormsSocialRules.regionId.isEmpty() && !SocialContribution::IsCurrent(m_incomeFormsSocialRules,&error)) {
+            ShowError(error,"social");return;
+        }
+        if(m_incomeFormsDeductions.confirmed && !DeductionItems::IsCurrent(m_incomeFormsDeductions,&error)) {
+            ShowError(error,"special");return;
+        }
     }
     if(result.ok && result.contributionVersion>0) {
         QString error;
@@ -5050,10 +5156,15 @@ void SmartTaxWorkspace::CalculationFinished()
             }
             browser->SetNotice(QString());
             SetResultAppearance(browser,true);
-            browser->setHtml(CompactCardPreview(content,browser->fontMetrics(),browser->width(),4,true));
+            if(fourForms)browser->setProperty("incomeFormsOriginalHtml",content);
+            else browser->setHtml(CompactCardPreview(content,browser->fontMetrics(),browser->width(),4,true));
             browser->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
             browser->verticalScrollBar()->setValue(0);
-            browser->StartReveal();
+            if(fourForms)browser->FinishReveal();else browser->StartReveal();
+        }
+        if(fourForms) {
+            UpdateIncomeFormsResultGeometry();
+            QTimer::singleShot(0,this,&SmartTaxWorkspace::UpdateIncomeFormsResultGeometry);
         }
     }
     if(CurrentScenario().id=="boss-income" || CurrentScenario().id=="multi-source-income" || CurrentScenario().id=="people-planning")static_cast<ResultBrowser*>(m_result)->FinishReveal();

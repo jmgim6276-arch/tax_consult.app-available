@@ -124,6 +124,9 @@ private:
     void SelectAnnualSocialMode(int requestedMode);
     void UpdateAnnualComputedFields();
     void OpenDeductionItems();
+    void OpenIncomeFormsSocialContribution();
+    void OpenIncomeFormsDeductionItems();
+    void UpdateIncomeFormsResultGeometry();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QFrame* m_annualFrameOuter = nullptr;
@@ -180,6 +183,8 @@ private:
     SalaryRaiseState m_salaryRaiseState;
     SocialContributionRules m_socialRules;
     DeductionSnapshot m_deductions;
+    SocialContributionRules m_incomeFormsSocialRules;
+    DeductionSnapshot m_incomeFormsDeductions;
     QMap<QString,QLabel*> m_fieldErrors;
     QMap<QString,QVariantMap> m_drafts;
     QMap<QString,QVariantMap> m_initialDrafts;

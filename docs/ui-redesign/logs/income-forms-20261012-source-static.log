@@ -1,0 +1,9 @@
+PASS: public source files contain no doubled angle bracket in include directives.
+PASS: both Excel import paths have one pResult release and propagate Python call failure.
+PASS: report-period matching, fallback, ambiguity, conflict, and missing-date guards are active.
+PASS: invoice report path escaping uses a copy and preserves the caller-owned path.
+PASS: 51 pinned report assets/licenses match their hashes; all Qt resources exist.
+PASS: real financial parsing, tax-risk rules, native reports, and explicit context are wired behind the Adapter.
+PASS: financial PDF and purchase/sales invoice inputs reach executable analysis pipelines.
+PASS: Excel parser source builds use an ASCII-safe, cleaned Cargo target directory.
+PASS: modular Qt UI shell structure and workflow safeguards are present.

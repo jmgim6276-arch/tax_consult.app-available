@@ -1,0 +1,79 @@
+{
+    "module":  "income-forms",
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/57",
+    "fixedBaseCommit":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "fixedBaseTag":  "checkpoint/20261011-knowledge-closeout",
+    "sourceCheckpoint":  "checkpoint/20261012-income-forms-state-guard",
+    "runtimeStatus":  "verified-internal-module-candidate",
+    "unifiedRuntimeSourceCommit":  "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+    "unifiedManifestSha256":  "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+    "businessExeSha256":  "00ba40ecfdc6f9e1133f860a404df316a89ba39b782f0cdaa32c6a881a5af8c1",
+    "testExeSha256":  "0599c3045bab95fbcae093f81eedecc70f77f6471a53b1052b6641878863d505",
+    "historicalDialogsSourceSha256":  "f2e6dec85c2a55206da27b2ee777ce18ce497918f362dfa9f3443596f7035a16",
+    "redRegression":  {
+                          "passed":  2,
+                          "failed":  1,
+                          "symptom":  "salary result missing tax-after income 243503.80"
+                      },
+    "fullQtRegression":  {
+                             "passed":  58,
+                             "failed":  0,
+                             "skipped":  1,
+                             "skip":  "on-demand batch layout capture"
+                         },
+    "staticChecks":  {
+                         "passed":  9,
+                         "failed":  0
+                     },
+    "businessCompilationExitCode":  0,
+    "qtScale125":  {
+                       "passed":  4,
+                       "failed":  0
+                   },
+    "qtScale150":  {
+                       "passed":  4,
+                       "failed":  0
+                   },
+    "visual":  {
+                   "roundsUsed":  2,
+                   "roundsLimit":  2,
+                   "captures":  12,
+                   "source":  "same UI source native Qt test executable",
+                   "packageExeDirectCapture":  false
+               },
+    "deductionContract":  "monthlySpecialCents only; no additional annual/other deduction calculation",
+    "limitations":  [
+                        "three existing material links lack confirmed originals",
+                        "user acceptance pending",
+                        "real Windows display scaling unverified",
+                        "clean Windows unverified",
+                        "production account unverified",
+                        "full report parity unverified"
+                    ],
+    "merged":  false,
+    "customerReleased":  false,
+    "runtimeSourceCommit":  "d76b257458a82da16a6eb7181cf2f9b9b97571c8",
+    "handoffCheckpoint":  "checkpoint/20261012-income-forms-package-handoff",
+    "package":  {
+                    "entry":  "C:/Users/10255/Documents/财税分析工具验收/多形式领收入_蓝白完整结果_20261012_02/START.cmd",
+                    "manifestSha256":  "51cec5353cbaf64d26a6991258d553b12b098865751d8cabf300d3368c3c815c",
+                    "exeSha256":  "00ba40ecfdc6f9e1133f860a404df316a89ba39b782f0cdaa32c6a881a5af8c1",
+                    "runtimeFiles":  5521,
+                    "auxiliaryFiles":  3,
+                    "verifiedFiles":  5524,
+                    "mismatches":  0,
+                    "healthExitCode":  0,
+                    "installExitCode":  0,
+                    "articles":  149,
+                    "contracts":  1506,
+                    "launcherProcessId":  26984,
+                    "launcherVerified":  true,
+                    "userAccepted":  false
+                },
+    "configurationDuringWorkerRegression":  {
+                                                "redFailures":  1,
+                                                "finalFullPassed":  58,
+                                                "finalFullFailed":  0,
+                                                "finalFullSkipped":  1
+                                            }
+}
