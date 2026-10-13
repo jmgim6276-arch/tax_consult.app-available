@@ -245,7 +245,7 @@ public:
         auto area=new QWidget(this);auto areaRow=new QHBoxLayout(area);areaRow->setContentsMargins(0,0,0,0);areaRow->setSpacing(4);
         areaRow->addWidget(new QLabel(QStringLiteral("所在地区"),area));m_region=new QComboBox(area);m_region->setObjectName("severanceRegion");
         for(const WageReference& wage:Wages())m_region->addItem(QString::fromUtf8(wage.region),wage.monthly);
-        m_region->addItem(QStringLiteral("手工地区"),0);m_region->setFixedSize(100,26);areaRow->addWidget(m_region);first->addWidget(area);
+        m_region->setFixedSize(100,26);areaRow->addWidget(m_region);first->addWidget(area);
         const QMap<QString,QString> shortLabels={{"employmentDate",QStringLiteral("入职日期")},{"averageSalary",QStringLiteral("过去12个月平均月工资")},
             {"asOfDate",QStringLiteral("测算日期")},{"lastSalary",QStringLiteral("员工上月工资")}};
         for(const QString& id:{QStringLiteral("employmentDate"),QStringLiteral("averageSalary"),QStringLiteral("asOfDate")}) {
@@ -261,11 +261,7 @@ public:
             first->addWidget(cell,id=="averageSalary"?2:1);cell->show();
         }
         root->addLayout(first);
-        auto second=new QHBoxLayout;second->setSpacing(8);second->addWidget(new QLabel(QStringLiteral("地区月平均工资"),this));
-        m_monthly=new QLineEdit(this);m_monthly->setObjectName("severanceMonthlyAverage");m_monthly->setFixedSize(95,26);
-        m_monthly->setAccessibleName(QStringLiteral("地区月平均工资，单位元每月"));second->addWidget(m_monthly);
-        second->addWidget(new QLabel(QStringLiteral("元/月"),this));m_origin=new QLabel(this);m_origin->setObjectName("severanceWageOrigin");
-        m_origin->setStyleSheet("color:#526D88;font-size:12px;");second->addWidget(m_origin,1);
+        auto second=new QHBoxLayout;second->setSpacing(8);second->addStretch(1);
         auto last=cells.value("lastSalary");last->setFixedHeight(28);last->layout()->setSpacing(0);
         labels.value("lastSalary")->setText(shortLabels.value("lastSalary"));labels.value("lastSalary")->setFixedWidth(84);labels.value("lastSalary")->setWordWrap(false);
         for(auto help:last->findChildren<QToolButton*>())help->hide();
@@ -274,24 +270,12 @@ public:
         qobject_cast<QHBoxLayout*>(last->layout()->itemAt(0)->layout())->addWidget(lastSuffix);
         second->addWidget(last);last->show();root->addLayout(second);
         m_annual=qobject_cast<QLineEdit*>(inputs.value("localAverage"));
-        connect(m_monthly,&QLineEdit::textChanged,this,[this](){
-            bool ok=false;const double amount=m_monthly->text().trimmed().toDouble(&ok);
-            // Preserve the value for the engine's cent-precision check; never
-            // round an invalid monthly input into a different valid annual one.
-            m_annual->setText(ok&&std::isfinite(amount)?QString::number(amount*12.0/m_factor,'g',17):QString());
-            UpdateOrigin();
-        });
-        connect(m_annual,&QLineEdit::textChanged,this,[this](){SyncAnnual();});
         connect(m_region,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this](){
-            const double value=m_region->currentData().toDouble();
-            if(value>0)m_monthly->setText(QString::number(value,'f',2));
-            UpdateOrigin();
+            ApplyRegion();
             if(onBasisChanged)onBasisChanged();
         });
         connect(departure,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this,departure](){SetDeparture(departure->currentData().toInt());});
-        if(m_annual->text().isEmpty() && m_region->currentData().toDouble()>0)
-            m_monthly->setText(QString::number(m_region->currentData().toDouble(),'f',2));
-        SyncAnnual();SetDeparture(departure->currentData().toInt());
+        ApplyRegion();SetDeparture(departure->currentData().toInt());
     }
     void SetDeparture(int value) {
         for(int index=0;index<7;++index)if(auto radio=findChild<QRadioButton*>("severanceDeparture_"+QString::number(index)))radio->setChecked(index==value);
@@ -305,31 +289,26 @@ public:
         m_labels.value("lastSalary")->setText(QStringLiteral("员工上月工资"));
         for(const QString& name:{QStringLiteral("severanceAverageUnit"),QStringLiteral("severanceLastUnit")})
             if(auto suffix=findChild<QLabel*>(name))suffix->setText(unit?QStringLiteral("万元"):QStringLiteral("元"));
-        SyncAnnual();
+        ApplyRegion();
     }
-    QString Basis() const {return m_region->currentText()+QStringLiteral("；地区月平均工资 ")+m_monthly->text()+QStringLiteral(" 元/月；")+m_origin->text();}
     QString Region() const {return m_region->currentText();}
     int RegionIndex() const {return m_region->currentIndex();}
-    void RestoreRegion(int index) {const QSignalBlocker blocker(m_region);m_region->setCurrentIndex(qBound(0,index,m_region->count()-1));SyncAnnual();}
+    void RestoreRegion(int index) {const QSignalBlocker blocker(m_region);m_region->setCurrentIndex(qBound(0,index,m_region->count()-1));ApplyRegion();}
     std::function<void()> onBasisChanged;
     std::function<bool()> canOpen;
-    void SyncAnnual() {
-        const QSignalBlocker blocker(m_monthly);bool ok=false;double annual=m_annual->text().toDouble(&ok);
-        const double monthly=annual*m_factor/12.0;
-        m_monthly->setText(ok?QString::number(monthly,'g',12):QString());UpdateOrigin();
-    }
 private:
-    void UpdateOrigin() {
-        const double reference=m_region->currentData().toDouble();bool ok=false;const double value=m_monthly->text().toDouble(&ok);
-        m_origin->setText(reference>0&&ok&&std::abs(value-reference)<0.005?
-            QStringLiteral("采用地区工资表数值"):QStringLiteral("采用手工地区基准"));
+    void ApplyRegion() {
+        // Screenshot wages are yuan/month; the recovered API receives an
+        // annual amount in the active unit. No separate user input is needed.
+        m_annual->setText(QString::number(m_region->currentData().toDouble()*12.0/m_factor,
+            'f',m_factor==1.0?2:6));
     }
     void OpenWages() {
         if(m_popup){m_popup->show();m_popup->raise();m_popup->activateWindow();return;}
         auto dialog=new QDialog(this);m_popup=dialog;dialog->setAttribute(Qt::WA_DeleteOnClose);
         dialog->setObjectName("severanceWageDialog");dialog->setWindowTitle(QStringLiteral("各地平均月工资"));
         auto layout=new QVBoxLayout(dialog);layout->setContentsMargins(12,12,12,12);layout->setSpacing(6);
-        auto note=new QLabel(QStringLiteral("月平均工资，单位元/月；可在主页面填写实际地区基准。"),dialog);
+        auto note=new QLabel(QStringLiteral("月平均工资，单位元/月；测算时按所选地区自动取值。"),dialog);
         note->setWordWrap(true);note->setStyleSheet("color:#526D88;font-size:12px;");layout->addWidget(note);
         auto table=new QTableWidget(Wages().size(),2,dialog);table->setObjectName("severanceWageTable");
         table->setHorizontalHeaderLabels({QStringLiteral("地区"),QStringLiteral("月平均工资（元/月）")});
@@ -345,8 +324,8 @@ private:
         auto close=new QPushButton(QStringLiteral("关闭"),dialog);close->setObjectName("severanceWageClose");layout->addWidget(close,0,Qt::AlignRight);
         connect(close,&QPushButton::clicked,dialog,&QDialog::close);dialog->setFixedWidth(470);dialog->adjustSize();dialog->show();
     }
-    QMap<QString,QWidget*> m_inputs;QMap<QString,QLabel*> m_labels;double m_factor;QComboBox* m_region;QLineEdit* m_monthly;QLineEdit* m_annual;
-    QLabel* m_origin;NotesBrowser* m_notes;QPointer<QDialog> m_popup;
+    QMap<QString,QWidget*> m_inputs;QMap<QString,QLabel*> m_labels;double m_factor;QComboBox* m_region;QLineEdit* m_annual;
+    NotesBrowser* m_notes;QPointer<QDialog> m_popup;
 };
 
 class HelpDialog : public QDialog {

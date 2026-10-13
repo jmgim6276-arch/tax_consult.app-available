@@ -40,3 +40,11 @@
 - 本轮 Qt 5.9／MinGW 5.3 i686 `business_engine` Release `-O2` 已构建；19 Pass／0 Fail／0 Skip 定向及相邻回归，九项静态另列。独立候选入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261012_01/START.cmd`；实际 Runtime `ae34911cbd5976334d229857b9b2aef739181e63`／`checkpoint/20261012-severance-source`。候选 manifest SHA256 `1a6dd54133a73df7a4f2192c4b2ab94ea127954ca3942b78b474541107568700`、EXE SHA256 `e2a8acb687634befbd6a0f4c129bac91091207793c7ddf1aa744638ee0b66c24`；5526 个运行清单文件和 3 辅助文件全部哈希通过，health／install exit 0，真实四报告 ZIP／XML／五风格循环通过，149 文章／1506 合同／workers／PPT 完整。原统一 `_02` 入口、Runtime、哈希和验收结论保持不变。
 - [模块 PR112](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/112) OPEN／Draft、目标约定整合分支。包级交接标签 `checkpoint/20261012-severance-handoff`；该阶段仅文档，不生成新 EXE，`Runtime: unchanged:ae34911cbd5976334d229857b9b2aef739181e63`。源码阶段远端 tag 已解析至该 SHA，两个 push／tag Source checks SUCCESS；交接 head 与最终 checks 必须再查 PR，不能沿用源码阶段结果。
 - 两轮视觉预算用完，主布局／完整正文／工资表／两步骤演示获独立评审通过；页签键盘焦点边框对比不足、四个原 GIF 完整讲解帧视觉核验仍待补，额外轮用户答复待定。源码回退从固定起点另建工作树；候选运行回退使用 `_02` 整目录。下一步：先核对 PR112 远端 head／交接标签和本候选身份，按用户对额外轮的决定处理剩余项，随后本模块用户验收、整合负责人评审。未验干净 Windows、生产账号、全部报告等价；未合并、未发行、未清理或覆盖旧包。
+
+## 补偿金测算用户反馈阶段（2026-10-13）
+
+- 本模块最新源码阶段 `checkpoint/20261013-severance-feedback-source`，续做起点 `7ce60187b332786b10f91c83b12e8da2bdca68ce`；本批固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 祖先和 PR103 未合入依赖保持。独立 worktree／分支 `shaggy-cheetah`，继续同 Draft PR112 及约定整合目标。
+- 按用户反馈删除地区工资输入行，32 地区自动取值；修复本页按钮文字区；移除结果右键菜单／Tooltip，两篇原资料放左侧导航下方。`mainwindow.cpp` 仅四行 severance 资料映射已由 slick-emu [认领确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137369972)，通用 sidebar／授权／其他映射不改。计算方法、原 oracle、全局样式和编译配置不变。记录见 [20261013 模块阶段](ui-redesign/SEVERANCE_QT_20261013.md)及 [证据](ui-redesign/evidence/severance-20261013.json)。
+- 测试／完整 business_engine 实际重编译通过，21 Pass／0 Fail／0 Skip 定向及相邻回归，九项静态单列。32 地区×两单位、两窗口×七方式、按钮及资料真实文字区、无菜单／Tooltip及正确 PDF URL 均实际验证。本轮无新截图，旧 2／2及额外轮待答不重置，不称新视觉通过或用户验收。
+- `Runtime: pending:checkpoint/20261013-severance-feedback-source`；拟新完整候选 `_20261013_02` 待装包验证。旧模块 `_20261012_01` 的实际 Runtime `ae34911cbd5976334d229857b9b2aef739181e63` 与上文统一 `_02` 原身份保留。
+- 回退固定基线另建 worktree／统一 `_02` 整目录；前一模块源码和候选完整保留。下一步：独立新候选、包内实际检查、源码／文档交接标签与 PR112 远端一致，再用户试用。未验旧视觉剩余项、干净 Windows、生产账号、全报告等价及系统 PDF 查看器；未合并、未发行、未清理。

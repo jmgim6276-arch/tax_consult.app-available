@@ -3654,7 +3654,11 @@ void SmartTaxWorkspace::BuildSeverancePanel()
     panel->onBasisChanged=[this](){if(CurrentScenario().id=="severance")Invalidate();};
     panel->canOpen=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
     m_form->addWidget(panel,1);
-    m_calculate->setFixedSize(145,30);m_clearResult->setFixedSize(145,30);m_actionGap->setFixedWidth(180);
+    for(QPushButton* button:{m_calculate,m_clearResult}) {
+        button->setFixedSize(145,36);
+        button->setStyleSheet(button->styleSheet()+QStringLiteral("QPushButton{min-height:0;padding:0 16px;font-size:14px;}"));
+    }
+    m_actionGap->setFixedWidth(180);
     m_copy->hide();m_export->hide();m_openReport->hide();
     m_result->setMinimumHeight(0);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
     const QStringList helpTitles={QStringLiteral("补偿金免个税?"),QStringLiteral("N和N+1指什么?"),
@@ -3671,24 +3675,8 @@ void SmartTaxWorkspace::BuildSeverancePanel()
         });
         m_resultActionsLayout->insertWidget(m_resultActionsLayout->count()-1,link);m_footerLinks<<link;
     }
-    // Existing resource access stays available without substituting a different
-    // article for one of the missing original six entrances.
-    connect(m_result,&QWidget::customContextMenuRequested,saved,[this](const QPoint& position){
-        if(CurrentScenario().id!="severance")return;
-        QMenu menu(m_result);
-        for(QPushButton* button:{m_copy,m_export,m_openReport}) {
-            auto action=menu.addAction(button->text());action->setEnabled(button->isEnabled());
-            connect(action,&QAction::triggered,button,&QPushButton::click);
-        }
-        menu.addSeparator();
-        for(const QString& id:{QStringLiteral("article-1-10"),QStringLiteral("article-1-39")}) {
-            const auto entry=m_materialCatalog.Find(id);if(!entry)continue;
-            auto action=menu.addAction(entry->title);action->setEnabled(HasLibraryArticle(id));
-            connect(action,&QAction::triggered,this,[this,id](){OpenLibraryArticle(id);});
-        }
-        menu.exec(m_result->mapToGlobal(position));
-    });
-    m_result->setToolTip(QStringLiteral("右键可复制结果、保存测算单，或打开现有离职补偿资料。"));
+    m_result->setContextMenuPolicy(Qt::PreventContextMenu);
+    m_result->setToolTip(QString());
 }
 
 void SmartTaxWorkspace::UpdateSeveranceResultGeometry()
@@ -4217,7 +4205,7 @@ void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
         input->style()->unpolish(input); input->style()->polish(input);
     }
     if(CurrentScenario().id=="severance" && field=="localAverage")
-        input=findChild<QLineEdit*>("severanceMonthlyAverage");
+        input=findChild<QComboBox*>("severanceRegion");
     if(input) input->setFocus();
     if(IsSampleScenario(CurrentScenario().id)) UpdateBodyLayout();
 }
