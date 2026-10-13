@@ -1,12 +1,13 @@
 # 当前版本与下次续做
 
+
 <!-- integration-20261013-begin -->
 ## 本轮合并执行状态（2026-10-13）
 
 用户已确认本轮模块全部验收通过并授权合并，见 [父任务授权记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本轮合并不含客户发布、部署或清理。
 
-- 本步骤检查点 `checkpoint/20261013-integrate-pr104`；起点／源码回退 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
-- 本步骤合入 PR104 固定交接 `a02d26d60346596fbd14ed463392dbf7fd38a7b9`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
+- 本步骤检查点 `checkpoint/20261013-integrate-pr105`；起点／源码回退 `f240cc01a0cfd425924b0a983811627a40d2ed85`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- 本步骤合入 PR105 固定交接 `3c92852e8154714cda523127b60d4b950f0abd2b`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
 - 整合工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`，本地 `codex/module-integration-20261013`；完成整合验证后推送约定整合分支并更新 PR103。
 - Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；已验收统一 `_02` 完整包及 manifest／EXE 原身份不变。当前步骤尚未构建新的整合包，未把模块验证当成整合验证。
 - 下一步继续固定模块 head 合入，完成整合源码编译、全部受影响模块回归及独立完整候选验证，再核对远端 PR103／标签／checks 后按授权合主线。
@@ -60,3 +61,36 @@
 - 新模块运行候选回退到当前已验收 `_02` **整目录**。如需回到整合前，财税入口为 `C:/Users/10255/Documents/财税分析工具验收/财税体检_改版_20261010/START.cmd`；年度／批量入口位于 `C:/Users/10255/.paseo/worktrees/1j4cssp1/ignorant-racoon/build/annual-planning-worktree/build/annual-preview-20261010/START.cmd` 和同层 `batch-preview-20261010/START.cmd`。这些是分模块历史回退，不是另一套统一产品；具体身份见基线核对凭证，不能只覆盖 EXE。首次无 `_02` 后缀的失败暂存仍不可用。
 - 清理预览及事实面状态见 [知识收尾凭证](knowledge-closeout-20261011.md)。未删除分支、工作树、测试输出或旧包，不修改全局记忆；其他工作树不因本次收尾被认定安全可删。
 - [历史版本记录](current-version-history.md)保留原阶段叙事、检查点和证据；其中旧“当前”与待验描述不覆盖本文。
+
+## Issue #56 模块阶段（2026-10-12，decent-turkey）
+
+此段仅记录个税测算模块开发阶段，不改写上方统一交付结论。[模块 Issue](https://github.com/jmgim6276-arch/caishui-suiyue/issues/56) / [共享认领确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/56#issuecomment-6116691855) / [模块说明](ui-redesign/SALARY_MEASUREMENT_QT.md) / [实际证据](ui-redesign/evidence/salary-measurement-20261012.json)。
+
+- 本批固定基线 `checkpoint/20261011-knowledge-closeout` → `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，不追随 main、PR103 新 head 或 PR104 文档交接提交。工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/decent-turkey`，分支 `decent-turkey`；本阶段检查点 `checkpoint/20261012-salary-measurement`。模块 PR 目标 `codex/integrated-financial-payroll-20261010`，依赖 OPEN/Draft、未合入的 PR103；实际远端 head/checks 在模块 Issue 与 PR 核对记录，不沿用依赖 checks。
+- 已实现三块工资／奖金／合并测算、社保及扣除弹窗复用、同参数累计月表及结果失效；年薪仅修字段尾部、图标、两框可见提示及单社保空公积金。公共税率、引擎、构建／资源清单未改。
+- 本轮实际测试：私有原生组件 50 Pass / 0 Fail；主窗口定向回归修正后 14 Pass / 0 Fail，最终受影响槽复跑 9 Pass / 0 Fail；9 项静态检查通过。首轮年薪尾部断言曾失败 5 px，修正并保留失败日志。完整业务 Release 编译退出 0，EXE SHA256 `4704bd02265858b55085de22e2c56b51969a84ef8db8f796fefee0cb36809470`，仅本机构建产物，尚未装为完整候选包或跑包级验证；Qt／MinGW、-O2 及原单文件规则不变。
+- 统一 Runtime 仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，入口仍为上方已验收 `_02/START.cmd`，manifest／EXE 哈希及资源基线不变。没有替换已验收包；本次编译不构成新统一交付或客户发行。
+- 用户追加确认“输出”是页面内三个结果区。新样例图片不存在，最终内容次序、换行与视觉核对待图；本阶段截图预算 0/2，不声明视觉或模块整体验收。干净 Windows、生产账号及全报告等价仍未验，模块 Issue OPEN、PR Draft。
+- 回退本模块源码：以固定基线另建 worktree，保留本分支；运行回退使用已验收 `_02` 整目录，不能只换 EXE。下一步先核对本标签／PR head 和未提交证据，再根据重新附上的输出样例完成三块编排及批量视觉核对。测试产物 `sample-contracts.json`、`scenario-registry.json` 原地保留，未纳入源码。
+
+## Issue #56 输出编排续做（2026-10-12，decent-turkey）
+
+上个模块阶段的“待样例”现已解除：原引用路径漏了子目录，实际找到 `C:/Users/10255/Pictures/Screenshots/年终奖规划/屏幕截图 2026-10-12 102337.png` 并读图，SHA256 `0b2e6faa65703390f059c46d6a2b63b11ba209a417f8f68924febcd49fb2bb46`。无需用户重新上传。此段仍只记录模块阶段，不改写统一交付结论。
+
+- 本批任务起点继续为 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；续做起点为本模块 `00596b231c0457e01f70a24c2fd0f5732edb4018` / `checkpoint/20261012-salary-measurement`，新阶段标签 `checkpoint/20261012-salary-output-layout`。同分支／同 [Draft PR105](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/105)，目标及未合入 PR103 依赖不变，不追随浮动版本。
+- 私有三块 formatter 按样例恢复各三行及合并相加公式、两方向节税和相等提示；统一蓝白配色保留。裁掉的工资输入不猜参数，不声明工资逐数字等价。共享主窗口测试仅补本任务的文字／恢复几何及捕获时序；私有测试引用既有 resources.qrc，未改全局资源清单或公共引擎。
+- 本轮原生组件51 Pass / 0 Fail / 0 Skip，主窗口受影响槽6 Pass / 0 Fail / 0 Skip，9项静态检查通过，测试与业务Release增量编译退出0。业务EXE SHA256 `e9afb8ce44e085c0688aa80a872b4589de6dd154289a621c5443b2f9698cdf99`，仍仅构建产物，没有完整新候选包／包级验证。
+- 两轮各14张真实Qt主窗口图及finish review：第1轮整批未过（1360空态残留31px月份行空间）；只修捕获等待和新增恢复断言，第2轮14张通过本范围检查，无遗留重大／次要问题。两个尺寸下三行内容、固定位置、图标及年薪空公积金完整；截图预算2/2，不能自动再拍。证据见[模块记录](ui-redesign/SALARY_MEASUREMENT_QT.md)和[证据](ui-redesign/evidence/salary-measurement-20261012.json)。仅测试程序视觉检查，不是正式EXE部署或用户验收。
+- 统一Runtime仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；上方已验收 `_02/START.cmd`、清单／EXE哈希与资源基线保留。未合并、发布、清理或覆盖其他Agent目录。干净Windows、生产账号、全报告等价及模块用户验收未完成，Issue OPEN、PR Draft。
+- 回退源码用本批固定基线另建worktree；仅撤本轮输出续做可从上个模块检查点另建。运行回退使用已验收 `_02` 整目录。下一步核对本标签／PR head及实际checks，审阅输出和证据，再由用户及整合负责人安排模块验收／完整候选包验证。
+
+## Issue #56 独立试用包交接（2026-10-12，decent-turkey）
+
+用户明确指出前两阶段缺可直接打开的试用包，本阶段补齐内部独立候选；此前“没有新完整候选包”的结论限于当时源码阶段。统一已验收版本及上方正文保留，不改写统一交付结论。
+
+- 本批固定起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。本阶段源码／运行起点 `ebb12b166d6c29c16930669b6b9c00f27b634caf` / `checkpoint/20261012-salary-output-layout`，无新业务代码，沿用其已实际编译的业务EXE；构建核对 `mingw32-make -C build/salary-business -j2` 退出0、目标已最新。交接检查点 `checkpoint/20261012-salary-package-handoff`，同Draft PR105／未合入PR103依赖，远端head及新checks交接时另核对，不沿用旧成功。
+- 独立入口：`C:/Users/10255/.paseo/worktrees/1j4cssp1/decent-turkey/build/salary-measurement-preview-20261012_01/START.cmd`。双击后进入 **智能算税 → 工资个税规划 → 个税测算**。本包Runtime `verified:ebb12b166d6c29c16930669b6b9c00f27b634caf`；manifest SHA256 `a6ee37a07ce449e229b8c9d59361efa2beb99896c6bd8c7c86274d673dbbdd50`，EXE SHA256 `e9afb8ce44e085c0688aa80a872b4589de6dd154289a621c5443b2f9698cdf99`。文档交接提交不改变实际运行源码SHA。
+- 从已验收 `_02` 清单复制完整依赖，5520个program文件＋START共5521个运行项、3个辅助文件（原匿名示例／说明及新模块说明）；5524项逐件长度／哈希全通过，program无未声明文件。Qt／PDFium／workers／149篇文库／1506合同／原PPT及两份工资配置保留，资源基线 `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`。没有取PR106源码或包作基线。
+- 本轮包内实际EXE `--update-health-check 0.2.0.914` 退出0，去掉开发Qt路径，检查包内workers、模板及Python/PPT依赖；用包内Qt DLL／plugins和主窗口的文库／工资JSON复跑组件51／主窗口6通过，共 **57 Pass / 0 Fail / 1按需截图Skip**。组件部分规则夹具仍读相同SHA源JSON，主窗口配置来自候选包；单独Qt5Test.dll仅在核验工具目录，不加入运行包。没有追加截图轮次（仍2/2）。
+- 统一Runtime仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；已验收 `_02` 清单和EXE哈希再次复核未变。本包只作本模块内部试用，未用户验收；未重跑install verification／四类报告导出、干净Windows、生产账号、全报告等价或客户发行。未合并、清理或覆盖其他Agent目录。
+- [模块说明](ui-redesign/SALARY_MEASUREMENT_QT.md)及[包证据](ui-redesign/evidence/salary-measurement-20261012.json)记录入口、清单、真实退出码及未验范围。下一步用户试用三个结果区及年薪空公积金／尾部；源码回退固定起点另建worktree，运行回退使用已验收 `_02` 整目录，不能只换EXE。

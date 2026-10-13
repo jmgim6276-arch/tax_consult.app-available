@@ -31,6 +31,7 @@ class ScenarioHelpDialog;
 class ContractTemplateDialog;
 class QDialog;
 class QVariantAnimation;
+class SalaryMeasurementPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -141,6 +142,7 @@ private:
     QVBoxLayout* m_form;
     QWidget* m_actionRowHost = nullptr;
     QSplitter* m_body;
+    SalaryMeasurementPanel* m_salaryPanel = nullptr;
     QWidget* m_resultSpacer = nullptr;
     QWidget* m_annualLinks = nullptr;
     QList<QPushButton*> m_footerLinks;
