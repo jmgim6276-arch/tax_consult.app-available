@@ -108,5 +108,16 @@
   },
   "moduleUserAccepted": true,
   "aggregateUserAccepted": false,
-  "unchangedOldUnifiedManifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5"
+  "unchangedOldUnifiedManifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+  "actualStartup": {
+    "userInteractiveAcceptance": false,
+    "pid": 20048,
+    "normalClose": true,
+    "visualCapture": false,
+    "mainWindowCreated": true,
+    "mainWindowTitle": "凯旋创智财税专家v3.  v0.2.0.914",
+    "nativeMessageResponded": true,
+    "path": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_全模块整合_20261013_01\\program\\caishui-ui-shell.exe",
+    "startup": "passed-hidden-process"
+  }
 }
