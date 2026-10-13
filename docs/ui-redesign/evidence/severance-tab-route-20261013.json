@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/112",
+  "createdAt": "2026-10-13T12:23:14.831944+08:00",
+  "fixedBatchBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "stageBase": "9504a6b71e2e00e9ac22cb8d6584260ad0733d62",
+  "sourceCheckpoint": "checkpoint/20261013-severance-tab-source",
+  "handoffCheckpoint": "checkpoint/20261013-severance-tab-handoff",
+  "scopeApproval": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137967083",
+  "target": "codex/integrated-financial-payroll-20261010",
+  "unmergedDependency": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103",
+  "productionChanges": [
+    "app/smarttaxworkspace.cpp: currentChanged/tabBarClicked connections; private severance focus border"
+  ],
+  "sharedConsumers": [
+    "all category tab navigation",
+    "MainWindow ScenarioChanged sidebar synchronization"
+  ],
+  "newSourceOrRuntimeIdentityBeforeCommit": "pending; previous package remains source 8c786508129ed62e39e192bff6a16b1a0b2ec03d",
+  "builtConfiguration": "Qt 5.9 / MinGW 5.3 i686; business_engine Release -O2; no global -ffloat-store; existing single-file rule retained",
+  "buildExitCodes": {
+    "smartTaxTest": 0,
+    "businessEngine": 0
+  },
+  "logs": {
+    "severance-tab-regression-initial-20261013.txt": {
+      "sha256": "1ea865c5f78efeb7efb8aabea38665a2202f0e2467a574967a99f703ccb989e3",
+      "passed": 21,
+      "failed": 3,
+      "skipped": 0
+    },
+    "severance-tab-regression-final-20261013.txt": {
+      "sha256": "692189e4bacedad57a1d47e84c3a30abefcbf3ef37c6956afd34ebe6ad0b1977",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    "severance-tab-text-bounds-final-20261013.txt": {
+      "sha256": "f101a53640d7de34fb0ad1dcbebae90b9302c81373bd5d877eb94aa9df3a7a18",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "severance-baseline-annual-labels-20261013.txt": {
+      "sha256": "8bfcade1c673434a9d1e66956e0c621cb049df7dbd61f9c332221b3c87c46e79",
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0
+    },
+    "severance-round3-20261013.txt": {
+      "sha256": "0099d2d33657260639efbca06a3019cc9062bad551f1af035f2509569260a32d",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "preservedRedEvidence": [
+    "severance-tab-user-red-20261013.txt",
+    "severance-tab-red-trace-20261013.txt"
+  ],
+  "staticChecks": {
+    "header-syntax-regression": "PASS",
+    "python-reference-regression": "PASS",
+    "report-period-regression": "PASS",
+    "report-output-path-regression": "PASS",
+    "report-assets-regression": "PASS",
+    "ui-shell-regression": "PASS",
+    "business-adapter-regression": "PASS",
+    "input-pipeline-regression": "PASS",
+    "excel-parser-build-regression": "PASS"
+  },
+  "oracleCases": {
+    "sourceFunctions": 3564,
+    "dialog": 1307,
+    "optimizer": 414,
+    "table": 924,
+    "payroll": 88,
+    "total": 6297
+  },
+  "scenarioContracts": 54,
+  "batchOracleRows": 22,
+  "visual": {
+    "roundsUsed": 3,
+    "automaticRoundsRemaining": 0,
+    "additionalRoundAuthorization": "user message 2026-10-13: 你做一下impeccable的截图吧",
+    "captureAttemptsThisStage": 1,
+    "detectorResult": [],
+    "captureProgram": "native QtTest MainWindow; not full business package verification",
+    "viewports": [
+      [
+        1248,
+        828
+      ],
+      [
+        1360,
+        860
+      ]
+    ],
+    "pngCount": 29,
+    "captures": [
+      {
+        "path": ".impeccable/review/severance/round-3/monthly-1248-navigation.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "7c3f9c9a3a28c03f6ddb51a10f8e510c0742ef4d6ca7874f0ae3d3fd12ef357c"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/monthly-1360-navigation.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "5bc40d7518f4bc88e35653a2ab578a44459f6124744996710928699782c4e078"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-empty.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "13a2cc43ef9339b9684b63ece87c360912d8f26649329bd20699e98aa4446d0b"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-error.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "a8e6882ffe8432e06f8e6d1c9d2d77f16c5077d62a33ca80c935f963809726e5"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-mode-0.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "a5b8ddbcc3d9734d7ae7ef21703301cd2f680cc3d4a3a2ad8cd02bed3ad70179"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-mode-1.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "9c4641acc17ded1dd69bb3e06c41f2f09eee59f3ea48914cafccf276a7c8b893"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-mode-2.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "f4eb067f47361d7a1f9c6f4886d465eab93bd3b2a60f2a0610208cf499b6f9e9"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-mode-3.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "8604ccf7dfbbe1b5901d4abd12f1930f2dbdd3990c0e131314e91ed193e8b27e"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-mode-4.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "20a4f174c5c1fb136fb9e7803e6d83b80403de9c8be13d3b6ae137aa5d2dc8af"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-mode-5.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "edf31a0983d28c4e7d19dec633b019a5b3c7b68e0aed524defd6b2bff9357fa8"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-mode-6.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "e64cb5d6eb4c270bb8157ba6052942e2eb7e6163c7eafd0dbee4d077bdcffff2"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1248-navigation-focus.png",
+        "size": [
+          1248,
+          828
+        ],
+        "sha256": "3a36fbe4df8c9f3b14dcf9f432baeab87cabec52af806eaec5e12bf3cf970926"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-empty.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "5d36c3eb27bd5f3b8ae949b94f0079c69a5ae1f4c7872e684d344f1f85f1f40b"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-error.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "a7eb26ae676dde1feddffa7625f53e880dbe5d5b245df06c735e6c17a7b449dd"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-mode-0.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "88d87338dac949065a001ef00363f7186e1ce5d081a797e120babebc9feb195a"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-mode-1.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "18cdf05b4707d96f4a60d9122b16690297c7c6debfcfaf44972a86bfe11d2c17"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-mode-2.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "e525fd2e5b11c88e9b488f604dd5b6a31682f33cd86bbfe22529c6855e7719a6"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-mode-3.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "af4d680dc5e5bc6a83db82ac686caa8bad6c37e3d5516c75b5ed418fe3b2cc68"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-mode-4.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "882f5a2e6c2fbf82ce714add3af1859b5696b7eecdf3dd277eb1ac990255620b"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-mode-5.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "3a8392f702c95d50017dd29c4b97b923b24a457c387ebcd19155698506d67351"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-mode-6.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "c7b5f4ea0a646009a369f534653f62791e6863d70e58ec11516cb51aa259a3dd"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-1360-navigation-focus.png",
+        "size": [
+          1360,
+          860
+        ],
+        "sha256": "fb504ed184f001ad7543e7ee65326ea7a7589d80f162b0e82b4a0ea7ae0bd8e2"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-help-0.png",
+        "size": [
+          676,
+          671
+        ],
+        "sha256": "dccd3ba4fca71713b458474895fcb814bb689c82a99fc3df7032c48408e24d41"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-help-1.png",
+        "size": [
+          588,
+          671
+        ],
+        "sha256": "be06b15ae660c19b97f9c255df63e2731821221c1236b7403a9a7cb3e1af37e7"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-help-2.png",
+        "size": [
+          988,
+          503
+        ],
+        "sha256": "352141ad2e079af28c5254fe8843b22a86f247b86e11a4507c5ac0c4aa789d0d"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-help-3.png",
+        "size": [
+          988,
+          518
+        ],
+        "sha256": "5afb84281dfd5543816ed18ac105382fa99925cbda2363d42317f61c7babee48"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-help-4.png",
+        "size": [
+          368,
+          425
+        ],
+        "sha256": "920ab872c5bb24a535e97945b93889ea63d9b4214ac335427b56078131d8988d"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-help-5.png",
+        "size": [
+          368,
+          425
+        ],
+        "sha256": "63ddfd87bdce8e41923013ff95036c8f02da8f24a01fbb74fb9605302ea8ea32"
+      },
+      {
+        "path": ".impeccable/review/severance/round-3/severance-wages.png",
+        "size": [
+          470,
+          730
+        ],
+        "sha256": "88be33416d486194a963f094fe202964f7aafaed62b05aee4971b3d9ff4c1693"
+      }
+    ],
+    "originalHelpFinalFrames": [
+      255,
+      68,
+      142,
+      212
+    ],
+    "reviewVerdict": ".impeccable/review/severance/round-3-verdict.json",
+    "userAcceptanceAsserted": false
+  },
+  "sourceFileSha256": {
+    "app/smarttaxworkspace.cpp": "f769e19510015904c4b92f4c4fd00cb7f139b1506407094c71dba0eaf83109b4",
+    "app/severancepanel.h": "6fd1bdbab0210bd7e77932204e00adb24052243e9d01accb9cd6cf3cde4bcb98",
+    "tests/smart-tax-test.cpp": "1041dbd0fd2670f9eedc6c2fa5c30f7a64d2d1d2cce0d807785fb913ecf7a999"
+  },
+  "compiledFileSha256": {
+    "build/business-engine/release/caishui-ui-shell.exe": "6fed36c9ed7a61d8a64fa487d422778ba1ec93b46e950c7aca104394597cad3f",
+    "build/smart-tax-test/release/smart-tax-test.exe": "4c1badfe2a65cafb318fa9de68126395666c9ed87b08b13c67b2693373a008ef"
+  },
+  "warnings": [
+    "Inherited libpng iCCP profile warnings during other-category navigation; preserved log; no asset replacement.",
+    "Original GIF0 final-frame rate text 10% conflicts with the circled 20% bracket and 200000*20%-16920=23080 formula; original bytes retained; no rule certification.",
+    "monthly-1248 existing deduction-combo caption is clipped; adjacent-page presentation outside this module scope.",
+    "severance-1360-empty.png is actually stale/invalidated; true 1360 empty is severance-1360-navigation-focus.png."
+  ],
+  "unverified": [
+    "clean Windows",
+    "production account",
+    "all original reports equivalent",
+    "system PDF viewer",
+    "user acceptance"
+  ],
+  "runtime": {
+    "status": "pending committed-source packaging",
+    "intendedEntry": "C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_03/START.cmd"
+  }
+}

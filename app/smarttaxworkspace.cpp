@@ -1224,13 +1224,22 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_basis=Label(QString(),"smartTaxBasis",this); root->addWidget(m_basis);
 
     connect(m_scenario,&QTabBar::currentChanged,this,[this](int index){
-        if(index<0)return;
-        m_activeScenarioId=m_scenario->tabData(index).toString();
-        ChangeScenario();
+        if(index>=0)OpenScenario(m_scenario->tabData(index).toString());
     });
     connect(m_scenario,&QTabBar::tabBarClicked,this,[this](int index){
-        if(index>=0 && m_activeScenarioId!=m_scenario->tabData(index).toString())
-            OpenScenario(m_scenario->tabData(index).toString());
+        if(index<0)return;
+        const QString id=m_scenario->tabData(index).toString();
+        const int categoryAtClick=m_categoryIndex;
+        const QString activeAtClick=m_activeScenarioId;
+        // Let QTabBar finish hit-testing before a page can resize its tabs.
+        // A same-index click still needs to leave an additional hidden scenario.
+        QTimer::singleShot(0,this,[this,index,id,categoryAtClick,activeAtClick](){
+            if(!isVisible() || !m_detail->isVisible() || m_categoryIndex!=categoryAtClick ||
+                index>=m_scenario->count() || m_scenario->currentIndex()!=index ||
+                m_scenario->tabData(index).toString()!=id || m_activeScenarioId!=activeAtClick ||
+                m_activeScenarioId==id)return;
+            OpenScenario(id);
+        });
     });
     const auto showAdditionalScenarios=[this](const QPoint& position){
         QMenu menu(m_moreScenarios);
@@ -3637,7 +3646,7 @@ void SmartTaxWorkspace::BuildSeverancePanel()
     m_detail->setProperty("layoutMode","severance");
     m_scenario->setStyleSheet(m_scenario->styleSheet()+QStringLiteral(
         "QTabBar#smartTaxScenario::tab{padding:0 6px;border:1px solid #C7D9EE;}"
-        "QTabBar#smartTaxScenario::tab:selected:focus{padding:0 5px;border:2px solid #1768B3;}"));
+        "QTabBar#smartTaxScenario::tab:selected:focus{padding:0 5px;border:2px solid #4C8DD9;}"));
     m_detail->layout()->setContentsMargins(24,37,24,12);m_detail->layout()->setSpacing(6);
     m_description->hide();m_inputTitle->hide();m_status->hide();m_resultTitle->hide();m_resultUnitLabel->hide();
     for(int index=0;index<2;++index) {

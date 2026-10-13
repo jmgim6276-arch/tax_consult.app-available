@@ -1,0 +1,181 @@
+{
+  "surface": "severance-20261012",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60",
+  "reviewDate": "2026-10-13",
+  "disposition": "pass-for-scoped-layout-and-navigation; inherited-source-copy-limitation",
+  "visualLayoutPass": true,
+  "fullContentOrPolicyValidation": false,
+  "fullProductAcceptance": false,
+  "userAcceptanceAsserted": false,
+  "roundsUsed": 3,
+  "automaticVisualRoundsRemaining": 0,
+  "roundAuthorization": "User explicitly authorized one additional impeccable screenshot round; Issue #60 coordination comment 6137967083 confirms original two rounds plus this one. No fourth round is authorized.",
+  "scope": "Read-only independent finish review of the same 29 round-3 native QtTest/MainWindow PNGs and relevant source. No new app capture, build, production-source edit, or new agent.",
+  "authority": {
+    "coordination": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137967083",
+    "currentFeedback": "The 2026-10-13 user feedback and module record supersede the older surface brief's manual wage input and result-context-menu arrangement: region wages are automatic, menus/tooltips removed, and both existing articles placed below the left navigation.",
+    "priorVerdictPreserved": ".impeccable/review/severance/final-verdict.json"
+  },
+  "evidence": {
+    "captureDirectory": ".impeccable/review/severance/round-3",
+    "inspectedCaptureCount": 29,
+    "inspectedAppCaptures": [
+      "monthly-1248-navigation.png",
+      "monthly-1360-navigation.png",
+      "severance-1248-navigation-focus.png",
+      "severance-1248-empty.png",
+      "severance-1248-error.png",
+      "severance-1248-mode-0.png",
+      "severance-1248-mode-1.png",
+      "severance-1248-mode-2.png",
+      "severance-1248-mode-3.png",
+      "severance-1248-mode-4.png",
+      "severance-1248-mode-5.png",
+      "severance-1248-mode-6.png",
+      "severance-1360-navigation-focus.png",
+      "severance-1360-empty.png",
+      "severance-1360-error.png",
+      "severance-1360-mode-0.png",
+      "severance-1360-mode-1.png",
+      "severance-1360-mode-2.png",
+      "severance-1360-mode-3.png",
+      "severance-1360-mode-4.png",
+      "severance-1360-mode-5.png",
+      "severance-1360-mode-6.png",
+      "severance-wages.png",
+      "severance-help-0.png",
+      "severance-help-1.png",
+      "severance-help-2.png",
+      "severance-help-3.png",
+      "severance-help-4.png",
+      "severance-help-5.png"
+    ],
+    "nativeCaptureHarness": "tests/smart-tax-test.cpp, MainWindow/window.grab and HelpDialog/dialog.grab under the native Qt test application. These screenshots are not captures of a separately verified complete business delivery package.",
+    "builderReportedVerification": {
+      "regression": "24 Pass / 0 Fail / 0 Skip; reported by builder, not rerun by reviewer",
+      "strongQtTextContainment": "3 Pass; reported by builder, not rerun by reviewer",
+      "captureBatch": "5 Pass; reported by builder, not rerun by reviewer"
+    },
+    "sourceRead": [
+      "app/mainwindow.cpp: severance article mapping",
+      "app/smarttaxworkspace.cpp: saved/restored severance focus style and page integration",
+      "tests/smart-tax-test.cpp: real mouse/keyboard navigation, article URL checks, native captures and original QMovie last-frame pause"
+    ],
+    "captureFilenameCaveat": "severance-1360-empty.png actually displays the stale message '参数已变更，之前的计算结果已失效。请重新计算。'. The true 1360 empty state is present in severance-1360-navigation-focus.png. This is a filename/state-description caveat, not absent empty-state coverage."
+  },
+  "priorVisualFindings": [
+    {
+      "id": "SV-R1-01",
+      "status": "resolved",
+      "finding": "The complete selected 补偿金测算 tab label fits at both widths while retaining a distinguishable focus boundary."
+    },
+    {
+      "id": "SV-R1-02",
+      "status": "resolved",
+      "finding": "The first two groups remain horizontal pairs and the three dismissal options remain vertical; all labels are complete."
+    },
+    {
+      "id": "SV-R2-01",
+      "status": "resolved",
+      "finding": "The focused selected tab now has a lighter #4C8DD9 boundary distinguishable from its selected blue fill.",
+      "evidence": [
+        "severance-1248-navigation-focus.png",
+        "severance-1360-navigation-focus.png"
+      ]
+    },
+    {
+      "id": "SV-R2-original-help-full-frame-gap",
+      "status": "resolved-for-final-frame-layout",
+      "finding": "The four original GIF snapshots now show completed explanation frames with legible full panels and all controls; they are not the early/transitional snapshots from round 2.",
+      "lastFrames": [
+        255,
+        68,
+        142,
+        212
+      ],
+      "evidence": "The four round-3 original-help PNGs plus read-only capture harness: actual QMovie playback reaches its last frame, invokes the actual play/pause button, asserts Paused, then captures."
+    }
+  ],
+  "observations": [
+    {
+      "status": "pass",
+      "area": "Page identity and article ownership",
+      "finding": "At both window sizes, the selected 逐月测算 tab has monthly inputs/table/result and no severance articles. The selected 补偿金测算 tab has the severance panel and exactly its two article links below the left navigation; no monthly body is shown beneath that tab.",
+      "evidence": [
+        "monthly-1248-navigation.png",
+        "monthly-1360-navigation.png",
+        "severance-1248-navigation-focus.png",
+        "severance-1360-navigation-focus.png"
+      ]
+    },
+    {
+      "status": "pass",
+      "area": "Article location and full titles",
+      "finding": "离职补偿金发放6大要点 and 老板家人离职能够发放离职补偿金吗？ are readable in their sidebar positions. The second title wraps into two complete lines rather than being clipped. Source mapping uses article-1-10 and article-1-39; actual external PDF rendering is not asserted by this visual review."
+    },
+    {
+      "status": "pass",
+      "area": "Compensation layout and controls",
+      "finding": "The blue/white identity, three groups/seven choices, green non-compensation options, full original explanations, region/date/wage band, conditional prior-month wage, calculate/clear labels, full result narrative and all six footer topics fit together at 1248×828 and 1360×860. Buttons, wages and complete YYYY-MM-DD dates are not clipped. No visible page, explanation or result scrollbar."
+    },
+    {
+      "status": "pass",
+      "area": "Long content and result states",
+      "finding": "Modes 4 and 6 retain their longest explanation lists/notes; N+1 mode 5 retains the prior-month wage field and complete result notes. Success, no-compensation, empty, stale and date-error text are readable in the provided states. The forbidden heading 原版计算过程与说明 is absent. Short narratives leave reserve space without losing any content."
+    },
+    {
+      "status": "pass",
+      "area": "Wage lookup",
+      "finding": "All 32 supplied monthly wage rows, decimal values, 元/月 units and close action are visible without scrolling. The dialog states automatic use of the selected region; no removed manual input or historical-reference label is introduced."
+    },
+    {
+      "status": "pass-for-captured-layout",
+      "area": "Four recovered original GIFs",
+      "finding": "Their completed native explanation frames show the entire supplied diagram/text and play, restart, next and close controls without clipping or scrollbars. The actual paused-state caption is 播放. Frames and text remain original assets; this visual finding is not legal/tax-policy certification or an independent comparison of every GIF frame.",
+      "evidence": [
+        "severance-help-0.png",
+        "severance-help-1.png",
+        "severance-help-2.png",
+        "severance-help-3.png"
+      ]
+    },
+    {
+      "status": "pass-for-captured-layout",
+      "area": "Two authored step adaptations",
+      "finding": "Both topics show the complete five-step list, explicit 根据原版离职说明分步演示 label, context notes and all controls. They are clearly described as adaptations, not recovered original GIFs.",
+      "evidence": [
+        "severance-help-4.png",
+        "severance-help-5.png"
+      ]
+    }
+  ],
+  "materialFixesRequiredForScopedLayout": [],
+  "inheritedSourceCopyLimitations": [
+    {
+      "id": "SV-R3-source-copy-01",
+      "status": "inherited-and-unmodified",
+      "finding": "Original GIF 0's final sample sentence says '20万对应的税率是10%' while its highlighted table row and the displayed formula use 20%; the shown formula is 20万×20%−16920=23080. This is an internal contradiction in the recovered source image text.",
+      "evidence": "severance-help-0.png",
+      "consequence": "Do not claim that every original-help statement is correct or that current tax policy has been verified. The original GIF bytes were intentionally preserved within this task's scope.",
+      "handling": "Disclose this source-copy limitation in the Issue/handoff. Any correction of the original animation or tax statement belongs to an explicitly scoped follow-up; no silent frame/rule edit or extra visual round."
+    }
+  ],
+  "neighboringPageObservations": [
+    {
+      "status": "outside-compensation-layout-approval",
+      "finding": "In monthly-1248-navigation.png, the 减除费用口径 combo's long selected text is cut short in the closed field compared with the wider 1360 screenshot. This does not affect the verified page identity/article-ownership fix, but the two navigation screenshots do not establish that every monthly-form label is fully displayed.",
+      "evidence": [
+        "monthly-1248-navigation.png",
+        "monthly-1360-navigation.png"
+      ]
+    }
+  ],
+  "remainingUnverifiedScope": [
+    "Full business_engine candidate health/install, package hashes, runtime manifest and real report/export tests: separate package evidence is required; native QtTest/MainWindow screenshots do not replace those checks.",
+    "Policy correctness, original business-output parity and the factual correctness/timeliness of every inherited help statement or supplied wage value.",
+    "Independent original-GIF comparison of every frame; this round reviews the completed native frames and capture method.",
+    "Production account, clean Windows, system PDF viewer rendering and user acceptance.",
+    "Complete monthly calculator layout/content review; this added monthly scope confirms normal navigation and correct sidebar ownership."
+  ],
+  "nextStep": "Preserve round-1, final round-2 and this authorized round-3 verdict separately. The scoped compensation layout, completed-help-frame readability and monthly/severance navigation now pass. Continue the authorized independent package/PR handoff and cite its actual checks separately, disclosing the inherited GIF text contradiction and neighboring monthly field limitation. Do not claim user acceptance or perform an automatic fourth capture round."
+}

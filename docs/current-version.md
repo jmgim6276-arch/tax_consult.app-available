@@ -49,3 +49,11 @@
 - 本模块本轮入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_02/START.cmd`。实际 Runtime `8c786508129ed62e39e192bff6a16b1a0b2ec03d`／`checkpoint/20261013-severance-feedback-source`；manifest SHA256 `d1e282ca4ee6844a89b39abcef513e6d2d71856ef3bc9cf3b6ce6f5859eb8548`、EXE SHA256 `ac5750e1fc29e953fd92eb3370aad0007a044b327a7acc25fbfaa4f59b961380`。5526 运行清单文件＋3 辅助文件全哈希、包内 health／install exit 0、真实四 HTML／PPTX 导出及 ZIP／XML／五风格循环通过，完整资料与依赖保留。
 - 包级交接标签 `checkpoint/20261013-severance-feedback-handoff` 仅文档，`Runtime: unchanged:8c786508129ed62e39e192bff6a16b1a0b2ec03d`。源码阶段 remote source tag／branch 已匹配该 SHA；最终交接 head／标签／checks 另按 PR112 实际核对，不沿用旧成功。旧模块 `_20261012_01` 的实际 Runtime `ae34911cbd5976334d229857b9b2aef739181e63` 与上文统一 `_02` 原身份保留，旧包未覆盖。
 - 回退固定基线另建 worktree／统一 `_02` 整目录；前一模块源码和候选完整保留。下一步先核对 PR112 交接 head／标签／本候选身份，由用户试用本次三处整改，再整合负责人评审。未验旧视觉剩余项、干净 Windows、生产账号、全报告等价及系统 PDF 查看器；未合并、未发行、未清理。
+
+## 补偿金／逐月真实页签修复阶段（2026-10-13）
+
+- 从 `9504a6b71e2e00e9ac22cb8d6584260ad0733d62` 继续同 `shaggy-cheetah`／Draft PR112；固定批次祖先 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`、PR103 未合入依赖和约定目标分支不变。源码检查点 `checkpoint/20261013-severance-tab-source`；只改 [slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137967083)的 workspace 两导航连接槽、对应测试和补偿金私有 focus 边框，未新增 mainwindow／公共接口／公式／全局样式／配置改动。
+- 原生鼠标红测复现“点击补偿金，最终逐月正文＋补偿资料”；此前直入测试漏测正常入口。修复后正文和侧栏统一通知，同 index 隐藏场景返回的延时回调有分类／ID／模块／detail／当前场景校验。实际完整回归 24 Pass／0 Fail／0 Skip，6297 oracle、54 场景合同、32 地区两单位及年度／批量／逐月／草稿仍通过；真实文本内容区追加 3 Pass。原红测、扩大回归首次 21 Pass／3 Fail 及修改前字体测量失败对照全部归档，没有削弱 oracle 或测试判定。
+- 本阶段 QtTest／完整 business_engine 实际编译退出 0，九项静态另列。用户明确授权追加第 3 轮，同一源码一次批量 29 原生截图，实跑 5 Pass，评审复用本批；旧 2 轮不重置，不自动第 4 轮。原动画末帧税率文字与算式不一致及 libpng 警告保留为既有材料限制，不声称用户验收／法规核定。记录见 [真实页签阶段](ui-redesign/SEVERANCE_TAB_ROUTE_20261013.md)及 [证据](ui-redesign/evidence/severance-tab-route-20261013.json)。
+- 新候选计划入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_03/START.cmd`，待源提交后装包验证；当前 Runtime 仍为前候选 `8c786508129ed62e39e192bff6a16b1a0b2ec03d`，尚不能从本阶段未装包源码改变其身份。统一已验收 `_02` 以及模块 `_20261012_01`、`_20261013_02` 保留；旧统一 manifest／EXE 与本页原记录实际再核对一致。
+- 源码回退固定批次基线另建 worktree；运行回退统一 `_02` 整目录，不能单替 EXE。下一步装包实际验证、保存包级文档检查点 `checkpoint/20261013-severance-tab-handoff`，核对远端 PR head／peeled tag／实际 checks，随后用户复核正常点击和整合负责人评审。干净 Windows、生产账号、全报告等价、系统 PDF 查看器及用户验收仍未验；没有合并／发布／清理／旧包覆盖。

@@ -1,0 +1,8 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+FAIL!  : SmartTaxTest::annualTabLabels() 'tabs->fontMetrics().width(titles[index])<=rect.width()-18' returned FALSE. ()
+..\..\tests\smart-tax-test.cpp(1201) : failure location
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1543ms
+********* Finished testing of SmartTaxTest *********
