@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "verifiedMainCommit": "d9677cca84f80dead0c98295f4bc3da38beeb213",
+  "runtimeSource": "218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "productionTreeIdentical": true,
+  "businessBuildExit": 0,
+  "sharedTestBuildExit": 0,
+  "exeSha256": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f",
+  "sharedRegression": {
+    "passed": 77,
+    "failed": 0,
+    "skipped": 2,
+    "log": "build/smart-tax-test/integrated-merged-main-20261013.txt"
+  },
+  "scope": "main rebuilt and shared regression run, unchanged complete runtime package retained",
+  "customerRelease": false,
+  "cleaned": false
+}
