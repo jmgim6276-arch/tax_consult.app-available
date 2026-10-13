@@ -8,13 +8,14 @@
 
 
 
+
 <!-- integration-20261013-begin -->
 ## 本轮合并执行状态（2026-10-13）
 
 用户已确认本轮模块全部验收通过并授权合并，见 [父任务授权记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本轮合并不含客户发布、部署或清理。
 
-- 本步骤检查点 `checkpoint/20261013-integrate-pr112`；起点／源码回退 `4a82d3beadf92cc337c28cc78eaaeaeec71c6fa6`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
-- 本步骤合入 PR112 固定交接 `5a04d86a0135b200ead7a61b8f9ad47b507ad787`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
+- 本步骤检查点 `checkpoint/20261013-integrate-pr113`；起点／源码回退 `e7425a43211d2295ff7ff9862b243c1491f1ee64`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- 本步骤合入 PR113 固定交接 `4ad0d53fa2f938cdc86dc99ea3c6250c4bcbad44`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
 - 整合工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`，本地 `codex/module-integration-20261013`；完成整合验证后推送约定整合分支并更新 PR103。
 - Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；已验收统一 `_02` 完整包及 manifest／EXE 原身份不变。当前步骤尚未构建新的整合包，未把模块验证当成整合验证。
 - 下一步继续固定模块 head 合入，完成整合源码编译、全部受影响模块回归及独立完整候选验证，再核对远端 PR103／标签／checks 后按授权合主线。
@@ -358,3 +359,13 @@
 - 本轮独立完整入口 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_03/START.cmd`。实际构建 Runtime `1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6`／`checkpoint/20261013-severance-tab-source`；最终 manifest SHA256 `15f4723e30f405cce08077d623241d3291e84d3389ddcd166ee4c82667cc7a0b`、EXE SHA256 `6fed36c9ed7a61d8a64fa487d422778ba1ec93b46e950c7aca104394597cad3f`。装包基线 5523 清单全哈希／四原 GIF 仅签名恢复核对、新候选 5526 运行＋3 辅助文件全哈希、包内 health／install exit 0、真实四 HTML／PPTX／ZIP／XML／五风格循环通过；完整资料、workers／PPT／Qt／PDFium 保留。独立评审复用 29 图，补偿金布局／焦点／帮助完整帧及两页归属视觉通过；逐月邻页原有长下拉截断另列，未声称其整页布局验收。
 - 包级文档检查点 `checkpoint/20261013-severance-tab-handoff` 不重编译，`Runtime: unchanged:1f43f99cf8a5a9e7f846d0c8caf76c013c1674d6`。源码阶段远端 branch／peeled source tag／PR head 已核对该 SHA且三项 Source checks SUCCESS；最终交接 head／peeled handoff tag／checks 提交后再核对，不沿用源码成功。统一已验收 `_02` 和模块旧两个候选均保留，旧统一 manifest／EXE 实际核对一致。
 - 源码回退固定批次基线另建 worktree；运行回退统一 `_02` 整目录，不能单替 EXE。下一步核对 PR112 交接身份与本包，由用户按正常鼠标补偿金／逐月切页验收，交整合负责人评审。干净 Windows、生产账号、全报告等价、系统 PDF 查看器及用户验收仍未验；没有合并／发布／清理／旧包覆盖。
+
+## 逐月测算 / Issue #61 模块阶段（2026-10-12）
+
+本分支模块记录，已获slick-emu协调；不改变上方唯一已验收统一包结论。固定源码起点仍 `checkpoint/20261011-knowledge-closeout`／`7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，worktree／分支 `maniacal-monkey`，模块PR目标 `codex/integrated-financial-payroll-20261010`，PR103 OPEN/Draft未合入依赖保留。用户截图与口径、共享路径和验收见[Issue61](https://github.com/jmgim6276-arch/caishui-suiyue/issues/61)及[模块说明](ui-redesign/MONTHLY_PAYROLL_20261012.md)。
+
+预定源码检查点 `checkpoint/20261012-monthly-employee-ui-source`；新按人12列表、工资正算倒算、严格Excel导入、全员Excel导出及无滚动分页已实现。实际私有8/0/0、专属主窗6/0/0（含1248×828、1360×860、125%Qt）、全量56/0/1按需截图Skip；UI壳／business_engine均实际Release -O2构建，保留单文件规则；两轮视觉fix→ship只覆盖本页两项修正。失败和未验边界在模块说明保留。
+
+Runtime候选 `pending:checkpoint/20261012-monthly-employee-ui-source`，拟独立完整入口 `C:/Users/10255/Documents/财税分析工具验收/逐月测算_蓝白同屏_20261012_01/START.cmd` 尚待装包；统一实际Runtime仍 `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，_02入口及manifest／EXE哈希保持上方身份。未验真实扣缴端全部导出格式、用户验收、干净Windows／生产账号及全部原版报告等价。源码回退固定基线另建worktree，运行回退统一_02整目录；下一步提交源码检查点／Draft PR，再逐件核验独立包并实际启动交付，不合并／发行／清理。
+
+模块交接更新：源码／候选Runtime `444d5378b3b4b48eb37972da854c79d3ee848255`／`checkpoint/20261012-monthly-employee-ui-source`；预定交接标签 `checkpoint/20261012-monthly-payroll-package-handoff`，后续仅本模块打包辅助文件处理与文档／日志／证据，不改应用源码或EXE。独立完整 `逐月测算_蓝白同屏_20261012_01/START.cmd` 已实际打开主窗并正常关闭；manifest SHA256 `086688d6be6bc1e8549738f9c03ab13630b0433af72f4403b4aac7323c0cf3cb`，EXE SHA256 `b71a1fa5caa88e8660f0c639ac2f98b5e5422fd1663afb537d6db95a275053b3`。5525条文件长度／哈希、包内健康及安装／匿名四类实际导出通过；详见[包证据](ui-redesign/evidence/monthly-payroll-package.json)。[PR113](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/113) OPEN/Draft，目标整合分支；源码head三个Source checks为SUCCESS，最终交接head另行核对，不能沿用旧head结果。当前本模块状态为独立候选待用户验收，统一已验收_02及本批固定起点不变。下一步用户从独立入口导入monthly-input.xlsx／匿名实际申报数据验证并把具体结果写入Issue61，之后按授权整合，不把独立候选当成新的统一交付。
