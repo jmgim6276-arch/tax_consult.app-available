@@ -29,8 +29,14 @@ Qt 5.9／MinGW 5.3 i686 测试程序及完整 `business_engine` Release 实际�
 
 ## 候选与续做
 
-本源码阶段运行候选待装包：拟新建 `C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_02/START.cmd`，从统一 `_02` 完整清单复制资料及依赖，再加入本模块原 GIF／provenance，替换新目录 EXE；不覆盖上一模块 `_20261012_01` 或统一 `_02`。实际 Runtime SHA、manifest／EXE 哈希与包内健康／安装检查在包级交接阶段记录，不把未装包状态写成通过。
+本轮实际完整入口：`C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_02/START.cmd`。实际 Runtime `8c786508129ed62e39e192bff6a16b1a0b2ec03d`／`checkpoint/20261013-severance-feedback-source`；manifest SHA256 `d1e282ca4ee6844a89b39abcef513e6d2d71856ef3bc9cf3b6ce6f5859eb8548`、EXE SHA256 `ac5750e1fc29e953fd92eb3370aad0007a044b327a7acc25fbfaa4f59b961380`。包级交接 `checkpoint/20261013-severance-feedback-handoff` 仅更新文档，没有新 EXE，Runtime 保持上述源码 SHA。
+
+装包前统一 `_02` 的 5523 项长度／SHA256 全量通过；按 manifest 清单复制资料及依赖，加入本模块四原 GIF／provenance，替换新目录 EXE，保留独立 START.cmd。候选实际运行后 5526 运行清单文件＋3 辅助文件全量校验通过，未复制本机未列出的运行状态。旧模块 `_20261012_01` 和统一 `_02` 完整保留且其 manifest／EXE 哈希未变。
+
+包内 `--update-health-check 0.2.0.914`／`--verify-install` 均 exit 0，149 文章／1506 合同／Qt／PDFium／workers／包内 Python／PPT 模板完整。使用匿名示例实际生成财务／税务 HTML／PPTX 四报告，既有导出核验脚本确认两个 PPTX ZIP／XML 和五风格按真实页序循环通过（17／21 页）；不等同于全部报告原版等价或新增财税视觉验收。原始证据为 `build/severance/package-feedback-20261013-{stage,health,install,exports,verification}.*`。
+
+源码阶段 remote branch／annotated source tag commit 已核对为 `8c786508129ed62e39e192bff6a16b1a0b2ec03d`，后续交接 head／tag／checks 必须分别核对，不沿用前一阶段或 PR103 旧成功。PR112 继续 OPEN／Draft、未合并。
 
 用户操作：新候选中进入智能算税 → 工资个税规划 → 补偿金测算。选择地区后直接测算，无需填写地区工资；测算／清空文字完整，结果没有悬停提示或右键菜单，两资料位于左侧导航下方且能打开；七种方式和完整说明／结果仍同屏无滚动。
 
-源码回退从本批固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 另建 worktree；保留前一模块源码 `7ce60187b332786b10f91c83b12e8da2bdca68ce` 和其完整候选供对照。运行回退用已验收 `财税工资_统一整合_20261010_02` 整目录，不单换 EXE。下一步：新候选实际装包／全清单校验／health／install，保存源码与仅文档交接阶段，更新同 PR112 并核对远端 head／标签／实际 checks，再由用户试用。干净 Windows、生产账号、全部报告等价及系统默认 PDF 查看器未重验；未合并、未客户发行、未清理。
+源码回退从本批固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 另建 worktree；保留前一模块源码 `7ce60187b332786b10f91c83b12e8da2bdca68ce` 和其完整候选供对照。运行回退用已验收 `财税工资_统一整合_20261010_02` 整目录，不单换 EXE。下一步先读 current-version 和 Issue，核对 PR112 交接 head／标签／实际 checks 及本候选 manifest，再由用户试用本次三处修正，反馈后交整合负责人评审。旧额外截图待答保留；干净 Windows、生产账号、全部报告等价及系统默认 PDF 查看器未重验；未合并、未客户发行、未清理。

@@ -1,185 +1,266 @@
 {
-  "schemaVersion": 1,
-  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60",
-  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/112",
-  "fixedBatchBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
-  "stageBase": "7ce60187b332786b10f91c83b12e8da2bdca68ce",
-  "sourceCheckpoint": "checkpoint/20261013-severance-feedback-source",
-  "handoffCheckpoint": "checkpoint/20261013-severance-feedback-handoff",
-  "branch": "shaggy-cheetah",
-  "target": "codex/integrated-financial-payroll-20261010",
-  "unmergedDependency": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103",
-  "scopeApproval": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137369972",
-  "userReferences": [
-    {
-      "name": "屏幕截图 2026-10-13 110205.png",
-      "sha256": "0bf3aa1d1fd3428e241d1becd98ab02e773c4238dea92db44d2b678bf5c91859"
-    },
-    {
-      "name": "屏幕截图 2026-10-13 110234.png",
-      "sha256": "827625ace5a29995cbf5def880f49c9ee2730d6f8faf07a138c8cbb4ed3ab7d8"
-    },
-    {
-      "name": "屏幕截图 2026-10-13 110617.png",
-      "sha256": "d1ddec906de9561a47e5c21398a0cb0c1a7faa190e8faedc7e18698faa791b22"
-    }
-  ],
-  "observedFailures": [
-    "editable regional wage row not required",
-    "button fixed 30px with inherited 20px vertical padding clips text",
-    "result menu and tooltip not required",
-    "two articles need sidebar placement"
-  ],
-  "changes": {
-    "monthlyWageEntry": "removed; 32 automatic region values",
-    "manualRegion": "removed",
-    "annualApi": "preserved; monthly to annual once, correct input unit",
-    "buttons": "page-local 36px height and zero vertical padding",
-    "resultMenu": "PreventContextMenu; no handler",
-    "resultTooltip": "empty",
-    "sidebar": [
-      "article-1-10",
-      "article-1-39"
-    ],
-    "mainwindowScope": "four lines in SidebarArticlesForScenario only; explicit line break for second original title",
-    "originalFormulaOrOracleChanged": false
-  },
-  "actualBuild": {
-    "testBinary": "passed",
-    "businessEngine": "passed",
-    "compiler": "Qt 5.9 / MinGW 5.3.0 i686",
-    "configuration": "Release -O2",
-    "globalFloatStore": false,
-    "singleFileRule": "preserved"
-  },
-  "smartTax": {
-    "passed": 21,
-    "failed": 0,
-    "skipped": 0,
-    "includesInitCleanup": true,
-    "originalOracleCases": 6297,
-    "scenarioContracts": 54,
-    "batchOracleRows": 22,
-    "fullUiTextCases": 14,
-    "originalBoundaryCombinations": 140,
-    "automaticRegionUnitCases": 64,
-    "newSlot": "severanceUserFeedback20261013",
-    "changedUiContract": "former manual-entry assertions replaced by automatic region assertions; raw API cent validation retained"
-  },
-  "layoutRuntime": {
-    "windowSizes": [
-      [
-        1248,
-        828
-      ],
-      [
-        1360,
-        860
-      ]
-    ],
-    "departureModes": 7,
-    "pageFormNotesResultScrollMaxima": 0,
-    "completeOriginalContentFits": true,
-    "buttonContentWidthHeightFit": true,
-    "sidebarLineWidthAndTotalHeightFit": true,
-    "sidebarBelowAccountNavigation": true,
-    "noMenuNoTooltipActualEvents": true,
-    "twoArticleUrlsAndExistingPdfFiles": true,
-    "restoreBorrowedPropertiesOnExit": true
-  },
-  "staticChecks": {
-    "passed": 9,
-    "runtimeEvidence": false
-  },
-  "visual": {
-    "newCaptures": 0,
-    "previousRoundsUsed": 2,
-    "previousExtraRoundDecision": "pending",
-    "budgetReset": false,
-    "userAcceptance": "pending",
-    "newVisualPassClaimed": false,
-    "scopeCorrection": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137406182"
-  },
-  "runtime": {
-    "status": "pending new complete candidate verification",
-    "plannedEntry": "C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_02/START.cmd",
-    "previousModuleSource": "ae34911cbd5976334d229857b9b2aef739181e63",
-    "previousModuleManifestSha256": "1a6dd54133a73df7a4f2192c4b2ab94ea127954ca3942b78b474541107568700",
-    "previousModuleExeSha256": "e2a8acb687634befbd6a0f4c129bac91091207793c7ddf1aa744638ee0b66c24",
-    "acceptedUnifiedSource": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
-    "acceptedUnifiedManifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
-    "acceptedUnifiedExeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4"
-  },
-  "unverified": [
-    "new candidate user appearance acceptance",
-    "previous focus contrast issue",
-    "original GIF full-frame visual legibility",
-    "clean Windows",
-    "production account",
-    "all report equivalence",
-    "system default PDF viewer",
-    "regional wage applicable year"
-  ],
-  "localLogHashes": [
-    {
-      "path": "build/smart-tax-test/compile-feedback-20261013.log",
-      "bytes": 11992,
-      "sha256": "c25c39dece371a5846cf140f9bbe4525c6b45bd736f7c8fab2dc1842688543a0"
-    },
-    {
-      "path": "build/smart-tax-test/severance-feedback-20261013.txt",
-      "bytes": 3167,
-      "sha256": "2ec653fb29db3030c2bda586382051f383c4d3e03d6c0e7bc3bbf950c19de9e7"
-    },
-    {
-      "path": "build/severance/business-adapter-feedback-20261013.log",
-      "bytes": 230,
-      "sha256": "a194fcb4c6d6056a39d862951f9440bdc39b23939e9a36728f00d85df6c8edd3"
-    },
-    {
-      "path": "build/severance/business-feedback-20261013.log",
-      "bytes": 7200,
-      "sha256": "538d0e8b0f7023831e8a7735bc9b1464bd534166e727eb3fb763ab12507bea82"
-    },
-    {
-      "path": "build/severance/excel-parser-build-feedback-20261013.log",
-      "bytes": 172,
-      "sha256": "64ad7e199c13aa0e6a228d5e14db47e29e8f9ecd0bb5cd3df6808abd3a40936f"
-    },
-    {
-      "path": "build/severance/header-syntax-feedback-20261013.log",
-      "bytes": 168,
-      "sha256": "a2e847a20b361775bc2dcd8769588a272f6afd47cb393529bf2ce68aed418873"
-    },
-    {
-      "path": "build/severance/input-pipeline-feedback-20261013.log",
-      "bytes": 186,
-      "sha256": "69425da79710c0164c75a09d38e3dc1c46acfe8eb8f0cb35d1ace1ddfe46ad0b"
-    },
-    {
-      "path": "build/severance/python-reference-feedback-20261013.log",
-      "bytes": 184,
-      "sha256": "f550d093bb61f6623bb15baf7c7fe3797f95d05e538cd4d786ac490928daada2"
-    },
-    {
-      "path": "build/severance/report-assets-feedback-20261013.log",
-      "bytes": 170,
-      "sha256": "3ddea36ff10eaceb7822ec5723401acd76ec967f7f979cec8a9ae9a2746f498d"
-    },
-    {
-      "path": "build/severance/report-output-path-feedback-20261013.log",
-      "bytes": 172,
-      "sha256": "04b8bd588041fe125c352b38d10c6a042ced3aa6db3f82d8bf0f9827d62c9e5f"
-    },
-    {
-      "path": "build/severance/report-period-feedback-20261013.log",
-      "bytes": 198,
-      "sha256": "8cc14158e917431626d7baec3b68b4ba558af4388e8c1d9211fc0c7680da4982"
-    },
-    {
-      "path": "build/severance/ui-shell-feedback-20261013.log",
-      "bytes": 150,
-      "sha256": "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b"
-    }
-  ]
+    "schemaVersion":  1,
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60",
+    "pr":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/112",
+    "fixedBatchBase":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "stageBase":  "7ce60187b332786b10f91c83b12e8da2bdca68ce",
+    "sourceCheckpoint":  "checkpoint/20261013-severance-feedback-source",
+    "handoffCheckpoint":  "checkpoint/20261013-severance-feedback-handoff",
+    "branch":  "shaggy-cheetah",
+    "target":  "codex/integrated-financial-payroll-20261010",
+    "unmergedDependency":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103",
+    "scopeApproval":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137369972",
+    "userReferences":  [
+                           {
+                               "name":  "屏幕截图 2026-10-13 110205.png",
+                               "sha256":  "0bf3aa1d1fd3428e241d1becd98ab02e773c4238dea92db44d2b678bf5c91859"
+                           },
+                           {
+                               "name":  "屏幕截图 2026-10-13 110234.png",
+                               "sha256":  "827625ace5a29995cbf5def880f49c9ee2730d6f8faf07a138c8cbb4ed3ab7d8"
+                           },
+                           {
+                               "name":  "屏幕截图 2026-10-13 110617.png",
+                               "sha256":  "d1ddec906de9561a47e5c21398a0cb0c1a7faa190e8faedc7e18698faa791b22"
+                           }
+                       ],
+    "observedFailures":  [
+                             "editable regional wage row not required",
+                             "button fixed 30px with inherited 20px vertical padding clips text",
+                             "result menu and tooltip not required",
+                             "two articles need sidebar placement"
+                         ],
+    "changes":  {
+                    "monthlyWageEntry":  "removed; 32 automatic region values",
+                    "manualRegion":  "removed",
+                    "annualApi":  "preserved; monthly to annual once, correct input unit",
+                    "buttons":  "page-local 36px height and zero vertical padding",
+                    "resultMenu":  "PreventContextMenu; no handler",
+                    "resultTooltip":  "empty",
+                    "sidebar":  [
+                                    "article-1-10",
+                                    "article-1-39"
+                                ],
+                    "mainwindowScope":  "four lines in SidebarArticlesForScenario only; explicit line break for second original title",
+                    "originalFormulaOrOracleChanged":  false
+                },
+    "actualBuild":  {
+                        "testBinary":  "passed",
+                        "businessEngine":  "passed",
+                        "compiler":  "Qt 5.9 / MinGW 5.3.0 i686",
+                        "configuration":  "Release -O2",
+                        "globalFloatStore":  false,
+                        "singleFileRule":  "preserved"
+                    },
+    "smartTax":  {
+                     "passed":  21,
+                     "failed":  0,
+                     "skipped":  0,
+                     "includesInitCleanup":  true,
+                     "originalOracleCases":  6297,
+                     "scenarioContracts":  54,
+                     "batchOracleRows":  22,
+                     "fullUiTextCases":  14,
+                     "originalBoundaryCombinations":  140,
+                     "automaticRegionUnitCases":  64,
+                     "newSlot":  "severanceUserFeedback20261013",
+                     "changedUiContract":  "former manual-entry assertions replaced by automatic region assertions; raw API cent validation retained"
+                 },
+    "layoutRuntime":  {
+                          "windowSizes":  [
+                                              [
+                                                  1248,
+                                                  828
+                                              ],
+                                              [
+                                                  1360,
+                                                  860
+                                              ]
+                                          ],
+                          "departureModes":  7,
+                          "pageFormNotesResultScrollMaxima":  0,
+                          "completeOriginalContentFits":  true,
+                          "buttonContentWidthHeightFit":  true,
+                          "sidebarLineWidthAndTotalHeightFit":  true,
+                          "sidebarBelowAccountNavigation":  true,
+                          "noMenuNoTooltipActualEvents":  true,
+                          "twoArticleUrlsAndExistingPdfFiles":  true,
+                          "restoreBorrowedPropertiesOnExit":  true
+                      },
+    "staticChecks":  {
+                         "passed":  9,
+                         "runtimeEvidence":  false
+                     },
+    "visual":  {
+                   "newCaptures":  0,
+                   "previousRoundsUsed":  2,
+                   "previousExtraRoundDecision":  "pending",
+                   "budgetReset":  false,
+                   "userAcceptance":  "pending",
+                   "newVisualPassClaimed":  false,
+                   "scopeCorrection":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60#issuecomment-6137406182"
+               },
+    "runtime":  {
+                    "status":  "passed local complete candidate; user acceptance pending",
+                    "plannedEntry":  "C:/Users/10255/Documents/财税分析工具验收/补偿金测算_内部候选_20261013_02/START.cmd",
+                    "previousModuleSource":  "ae34911cbd5976334d229857b9b2aef739181e63",
+                    "previousModuleManifestSha256":  "1a6dd54133a73df7a4f2192c4b2ab94ea127954ca3942b78b474541107568700",
+                    "previousModuleExeSha256":  "e2a8acb687634befbd6a0f4c129bac91091207793c7ddf1aa744638ee0b66c24",
+                    "acceptedUnifiedSource":  "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+                    "acceptedUnifiedManifestSha256":  "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+                    "acceptedUnifiedExeSha256":  "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+                    "package":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\补偿金测算_内部候选_20261013_02",
+                    "sourceCommit":  "8c786508129ed62e39e192bff6a16b1a0b2ec03d",
+                    "manifestSha256":  "d1e282ca4ee6844a89b39abcef513e6d2d71856ef3bc9cf3b6ce6f5859eb8548",
+                    "exeSha256":  "ac5750e1fc29e953fd92eb3370aad0007a044b327a7acc25fbfaa4f59b961380",
+                    "files":  5526,
+                    "auxiliaryFiles":  3,
+                    "verification":  {
+                                         "status":  "passed-local",
+                                         "healthExitCode":  0,
+                                         "installExitCode":  0,
+                                         "reports":  4,
+                                         "exportZipXmlAndFiveStyleCycle":  "passed",
+                                         "articles":  149,
+                                         "contracts":  1506,
+                                         "cleanWindowsTested":  false,
+                                         "moduleUserAccepted":  false
+                                     }
+                },
+    "unverified":  [
+                       "new candidate user appearance acceptance",
+                       "previous focus contrast issue",
+                       "original GIF full-frame visual legibility",
+                       "clean Windows",
+                       "production account",
+                       "all report equivalence",
+                       "system default PDF viewer",
+                       "regional wage applicable year"
+                   ],
+    "localLogHashes":  [
+                           {
+                               "path":  "build/smart-tax-test/compile-feedback-20261013.log",
+                               "bytes":  11992,
+                               "sha256":  "c25c39dece371a5846cf140f9bbe4525c6b45bd736f7c8fab2dc1842688543a0"
+                           },
+                           {
+                               "path":  "build/smart-tax-test/severance-feedback-20261013.txt",
+                               "bytes":  3167,
+                               "sha256":  "2ec653fb29db3030c2bda586382051f383c4d3e03d6c0e7bc3bbf950c19de9e7"
+                           },
+                           {
+                               "path":  "build/severance/business-adapter-feedback-20261013.log",
+                               "bytes":  230,
+                               "sha256":  "a194fcb4c6d6056a39d862951f9440bdc39b23939e9a36728f00d85df6c8edd3"
+                           },
+                           {
+                               "path":  "build/severance/business-feedback-20261013.log",
+                               "bytes":  7200,
+                               "sha256":  "538d0e8b0f7023831e8a7735bc9b1464bd534166e727eb3fb763ab12507bea82"
+                           },
+                           {
+                               "path":  "build/severance/excel-parser-build-feedback-20261013.log",
+                               "bytes":  172,
+                               "sha256":  "64ad7e199c13aa0e6a228d5e14db47e29e8f9ecd0bb5cd3df6808abd3a40936f"
+                           },
+                           {
+                               "path":  "build/severance/header-syntax-feedback-20261013.log",
+                               "bytes":  168,
+                               "sha256":  "a2e847a20b361775bc2dcd8769588a272f6afd47cb393529bf2ce68aed418873"
+                           },
+                           {
+                               "path":  "build/severance/input-pipeline-feedback-20261013.log",
+                               "bytes":  186,
+                               "sha256":  "69425da79710c0164c75a09d38e3dc1c46acfe8eb8f0cb35d1ace1ddfe46ad0b"
+                           },
+                           {
+                               "path":  "build/severance/python-reference-feedback-20261013.log",
+                               "bytes":  184,
+                               "sha256":  "f550d093bb61f6623bb15baf7c7fe3797f95d05e538cd4d786ac490928daada2"
+                           },
+                           {
+                               "path":  "build/severance/report-assets-feedback-20261013.log",
+                               "bytes":  170,
+                               "sha256":  "3ddea36ff10eaceb7822ec5723401acd76ec967f7f979cec8a9ae9a2746f498d"
+                           },
+                           {
+                               "path":  "build/severance/report-output-path-feedback-20261013.log",
+                               "bytes":  172,
+                               "sha256":  "04b8bd588041fe125c352b38d10c6a042ced3aa6db3f82d8bf0f9827d62c9e5f"
+                           },
+                           {
+                               "path":  "build/severance/report-period-feedback-20261013.log",
+                               "bytes":  198,
+                               "sha256":  "8cc14158e917431626d7baec3b68b4ba558af4388e8c1d9211fc0c7680da4982"
+                           },
+                           {
+                               "path":  "build/severance/ui-shell-feedback-20261013.log",
+                               "bytes":  150,
+                               "sha256":  "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b"
+                           },
+                           {
+                               "path":  "build/severance/package-feedback-20261013-stage.txt",
+                               "sha256":  "26d1f7ab10c228b8a443d11e87f5df4465fe51d905662721b700931b4a852824",
+                               "bytes":  852
+                           },
+                           {
+                               "path":  "build/severance/package-feedback-20261013-health.txt",
+                               "sha256":  "e05222033cd2c7b46b6fad5ec87b44b62f844dbb6f004476498f71d0e3c9875b",
+                               "bytes":  12
+                           },
+                           {
+                               "path":  "build/severance/package-feedback-20261013-install.json",
+                               "sha256":  "4d3d1adf4d85af692054f302ad77ab07a15db0d6243caa71c8e5fa1c6a742b9c",
+                               "bytes":  991
+                           },
+                           {
+                               "path":  "build/severance/package-feedback-20261013-exports.json",
+                               "sha256":  "97c162ac98c94425d10821950feb404f02e9ead7091d40b0df7ffffd37d1fdf2",
+                               "bytes":  916
+                           },
+                           {
+                               "path":  "build/severance/package-feedback-20261013-verification.json",
+                               "sha256":  "68b1b0920c60ce25700f8c3b88c99d718b5411c978d1e609a1f7532e5684dcdd",
+                               "bytes":  687
+                           },
+                           {
+                               "path":  "build/severance/package-feedback-20261013-verification.txt",
+                               "sha256":  "d21d34128ad5392bdf672f6859c115354add0d0c7e958245b13ae16dd8330a43",
+                               "bytes":  3310
+                           }
+                       ],
+    "runtimeSourceCommit":  "8c786508129ed62e39e192bff6a16b1a0b2ec03d",
+    "packageReports":  [
+                           {
+                               "type":  "financial",
+                               "format":  "html",
+                               "bytes":  80048,
+                               "sha256":  "27982e649f53935ba92ba76899e9a7e2b8a15c0aeb556adf33065d04d5de56f5"
+                           },
+                           {
+                               "type":  "tax",
+                               "format":  "html",
+                               "bytes":  107531,
+                               "sha256":  "f018537865c547fb277b623920e2fc4af58da3f724232fa8c82e61c1734d6ad2"
+                           },
+                           {
+                               "type":  "financial",
+                               "format":  "pptx",
+                               "bytes":  2135048,
+                               "sha256":  "bde28bb1bbe94fd10be00464655b0de40467bd6e8e8b71e45289a07ac5f730a0",
+                               "slides":  17,
+                               "zipXmlValid":  true,
+                               "fiveStylesCycledByPage":  true
+                           },
+                           {
+                               "type":  "tax",
+                               "format":  "pptx",
+                               "bytes":  3600994,
+                               "sha256":  "cb6dcf53e92511f3b94bd231fa49bfc154d510866396217d14d62770724a5155",
+                               "slides":  21,
+                               "zipXmlValid":  true,
+                               "fiveStylesCycledByPage":  true
+                           }
+                       ],
+    "remoteSourceTagCommit":  "8c786508129ed62e39e192bff6a16b1a0b2ec03d"
 }
