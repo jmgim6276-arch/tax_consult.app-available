@@ -1,5 +1,11 @@
 # 当前版本历史记录
 
+## 2026-10-13 收尾前快照检索
+
+2026-10-13现役入口已由 [current-version](current-version.md)收敛，旧中间态按Git保留：可查 [PR115交付时的版本原文](https://github.com/jmgim6276-arch/tax_consult.app-available/blob/764d69d07298fcded0d714b75b8a4ddd5ad47f15/docs/current-version.md)及 [整合阶段原文](https://github.com/jmgim6276-arch/tax_consult.app-available/blob/764d69d07298fcded0d714b75b8a4ddd5ad47f15/docs/ui-redesign/MODULE_INTEGRATION_20261013.md)。这些保留当时“下一步交付”“Runtime pending”等过程，不用于判定现役状态。下一轮准备报告及PDF仍是2026-10-13交付快照；本次未改报告或其哈希。
+
+## 2026-10-11及此前历史
+
 > 2026-10-11 知识收尾时保留的阶段原文。旧“当前”、待验、预定标签和入口均表示当时状态，不作为新任务基线；现役答案只看 [当前版本与下次续做](current-version.md)。其中 `checkpoint/20261010-module-workflow` 已保存为 `701deef16f1091dde9c7b571c70b24007f59b1f1`，下文原“预定”措辞保留历史，不删除阶段证据。
 
 ## 2026-10-10 流程阶段整合入口

@@ -25,6 +25,8 @@ The independent Smart Tax workflow is also registered in the default build. `Sma
 
 ## Main modules
 
+The nine accepted payroll modules are now in main through PR103. Salary, raise, bonus, multi-source income, severance and monthly payroll use their scenario-specific panels inside `SmartTaxWorkspace`; shared navigation, immutable requests, draft restoration and stale replies remain workspace responsibilities. The annual/batch flows and financial parser remain separate. Current code/package identities, scope and the preserved bonus pressure-case failure are in [current version](current-version.md); the early scenario counts above describe the original migration stages, while [U3 ledger](ui-redesign/U3_LEDGER.md) and [integration record](ui-redesign/MODULE_INTEGRATION_20261013.md) carry later coverage.
+
 The batch-payroll panel uses `BatchPlanningTable` for editable inputs, read-only structured outputs and text reveal, and `BatchPlanningWorkbook` for actual OOXML template/result export. The immutable engine result carries each person's five output values; the UI and workbook writer share that result. `SmartTaxTabularIo` retains XLS/XLSX/CSV import and existing CSV helpers. Its batch limit is 200, without increasing other scenarios' historical engine limits. See [batch-planning Qt contract](ui-redesign/BATCH_PLANNING_QT.md).
 
 | Path | Role |
