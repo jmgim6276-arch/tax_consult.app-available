@@ -13,7 +13,9 @@
 
 ## 交付与复现
 
-现役工作树为 `C:/Users/Public/syycszj/.scratch/original-tax-20260907`。本轮记录位于 `build/smart-tax-adaptive-20260909`；最新交付指针为 `build/smart-tax-package.json`。
+本页维护智能算税适配阶段的验收依据；包含后续资料迁移与完整正文的本机当前入口见[正文复核记录](article-batch-audit-20260910.md)。
+
+该阶段工作树为 `C:/Users/Public/syycszj/.scratch/original-tax-20260907`。本轮记录位于 `build/smart-tax-adaptive-20260909`；智能算税阶段包指针为 `build/smart-tax-package.json`。
 
 验收目录：`C:/Users/10255/Documents/财税分析工具验收/智能算税_浅色与场景适配_20260909_待验收`。查看 `验收入口.html`，双击同目录 `新版智能算税（双击启动）.lnk` 后进入左侧智能算税。程序与源码 ZIP 的固定版本和 SHA-256 见包内 `版本与验收状态.json`。
 
@@ -25,7 +27,7 @@
 
 ## 当前知识收尾与 GitHub 同步（2026-09-09）
 
-用户要求 `$neat-freak` 完成后提交到 GitHub。本页作为当前交付和续做入口；此前 28 场景、52 场景细节补全和深色目录的日期记录只保留各自阶段证据。源码交付使用私有仓库 [tax_consult.app-available 的 main](https://github.com/jmgim6276-arch/tax_consult.app-available/tree/main)，Issue #10／#13 继续在原开发仓库跟踪。
+2026-09-09 用户要求该阶段 `$neat-freak` 完成后提交到 GitHub。以下为该阶段收尾及远端同步的历史快照，不表示后续文库改动已推送；此前 28 场景、52 场景细节补全和深色目录的日期记录只保留各自阶段证据。源码交付使用私有仓库 [tax_consult.app-available 的 main](https://github.com/jmgim6276-arch/tax_consult.app-available/tree/main)，Issue #10／#13 继续在原开发仓库跟踪。
 
 程序与源码 ZIP 的固定提交为 `4c847f88e05b72a9047cb1c9549a1cb708877ab4`，本次收尾未更换交付文件。EXE SHA-256 为 `a339b82764c1f6bb9fadc525ca62ab72ccdbd04028097cf5d835fdb25e2b6cd7`，ZIP SHA-256 为 `075c4a2a6762ff8f3f7883c901cae43104d764a5b9b782f0d61a5607ed526914`。源码 ZIP 保留交付时文档；GitHub 后续提交中的收尾状态与检查修订以仓库为准。
 

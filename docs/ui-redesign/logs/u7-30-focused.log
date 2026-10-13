@@ -1,0 +1,27 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE invoice-uplift outerScroll= 0 formScroll= 0 resultTop= 431 resultBottom= 750
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY invoice-uplift calculate= QPoint(465,385) clear= QPoint(798,385)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE annual-planning outerScroll= 0 formScroll= 0 resultTop= 512 resultBottom= 642
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY annual-planning calculate= QPoint(476,451) clear= QPoint(811,451)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE salary outerScroll= 0 formScroll= 0 resultTop= 483 resultBottom= 743
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY salary calculate= QPoint(483,411) clear= QPoint(840,411)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE multi-source-income outerScroll= 0 formScroll= 0 resultTop= 526 resultBottom= 743
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY multi-source-income calculate= QPoint(483,408) clear= QPoint(840,408)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE people-planning outerScroll= 0 formScroll= 0 resultTop= 280 resultBottom= 390
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY people-planning calculate= QPoint(403,743) clear= QPoint(730,743)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE intermediary outerScroll= 0 formScroll= 0 resultTop= 221 resultBottom= 760
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY intermediary calculate= QPoint(491,169) clear= QPoint(795,169)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE property-sale outerScroll= 0 formScroll= 0 resultTop= 434 resultBottom= 743
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY property-sale calculate= QPoint(521,362) clear= QPoint(758,362)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE monthly-payroll outerScroll= 0 formScroll= 0 resultTop= 380 resultBottom= 435
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY monthly-payroll calculate= QPoint(483,726) clear= QPoint(840,726)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE equity-structure outerScroll= 0 formScroll= 0 resultTop= 586 resultBottom= 676
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY equity-structure calculate= QPoint(483,682) clear= QPoint(800,682)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE income-forms outerScroll= 0 formScroll= 0 resultTop= 292 resultBottom= 753
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY income-forms calculate= QPoint(483,250) clear= QPoint(840,250)
+PASS   : SmartTaxTest::recordingViewportAndResultReveal()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 11292ms
+********* Finished testing of SmartTaxTest *********

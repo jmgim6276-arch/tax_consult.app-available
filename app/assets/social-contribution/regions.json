@@ -1,0 +1,3250 @@
+{
+  "source": {
+    "file": "屏幕录制 2026-10-09 145812.mp4",
+    "recorded_on": "2026-10-09",
+    "basis": "录屏展示值，未核验政策现行有效性"
+  },
+  "schema_version": 1,
+  "regions": [
+    {
+      "id": "region-001",
+      "name": "上海",
+      "source_video_seconds": 2.534,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 7546.0,
+          "max": 37731.0
+        },
+        "housing": {
+          "min": 2690.0,
+          "max": 36921.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 10.0
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 0.5
+        },
+        "injury": {
+          "employee": null,
+          "employer": 0.16
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 7.0,
+          "employer": 7.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 603.68,
+            "employer": 1207.36
+          },
+          "medical": {
+            "employee": 150.92,
+            "employer": 754.6
+          },
+          "unemployment": {
+            "employee": 37.73,
+            "employer": 37.73
+          },
+          "injury": {
+            "employee": null,
+            "employer": 12.07
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 75.46
+          },
+          "housing": {
+            "employee": 188.3,
+            "employer": 188.3
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 792.33,
+          "employee_housing": 188.3,
+          "employer_all": 2275.52
+        }
+      }
+    },
+    {
+      "id": "region-002",
+      "name": "北京",
+      "source_video_seconds": 5.683,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 7270.0,
+          "max": 36350.0
+        },
+        "housing": {
+          "min": 2420.0,
+          "max": 35283.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 10.0
+        },
+        "unemployment": {
+          "employee": 0.2,
+          "employer": 0.8
+        },
+        "injury": {
+          "employee": null,
+          "employer": 0.2
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 0.8
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 581.6,
+            "employer": 1163.2
+          },
+          "medical": {
+            "employee": 145.4,
+            "employer": 727.0
+          },
+          "unemployment": {
+            "employee": 14.54,
+            "employer": 58.16
+          },
+          "injury": {
+            "employee": null,
+            "employer": 14.54
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 58.16
+          },
+          "housing": {
+            "employee": 193.6,
+            "employer": 193.6
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 741.54,
+          "employee_housing": 193.6,
+          "employer_all": 2214.66
+        }
+      }
+    },
+    {
+      "id": "region-003",
+      "name": "广州",
+      "source_video_seconds": 6.717,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 5510.0,
+          "max": 27549.0
+        },
+        "housing": {
+          "min": 2300.0,
+          "max": 39579.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 14.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 5.5
+        },
+        "unemployment": {
+          "employee": 0.2,
+          "employer": 0.64
+        },
+        "injury": {
+          "employee": null,
+          "employer": 0.16
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 0.85
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 440.8,
+            "employer": 771.4
+          },
+          "medical": {
+            "employee": 110.2,
+            "employer": 303.05
+          },
+          "unemployment": {
+            "employee": 11.02,
+            "employer": 35.26
+          },
+          "injury": {
+            "employee": null,
+            "employer": 8.82
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 46.84
+          },
+          "housing": {
+            "employee": 184.0,
+            "employer": 184.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 562.02,
+          "employee_housing": 184.0,
+          "employer_all": 1349.37
+        }
+      }
+    },
+    {
+      "id": "region-004",
+      "name": "深圳",
+      "source_video_seconds": 7.534,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 6733.0,
+          "max": 33666.0
+        },
+        "housing": {
+          "min": 2360.0,
+          "max": 43659.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 13.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 5.2
+        },
+        "unemployment": {
+          "employee": 0.3,
+          "employer": 0.7
+        },
+        "injury": {
+          "employee": null,
+          "employer": 0.14
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 0.45
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 538.64,
+            "employer": 875.29
+          },
+          "medical": {
+            "employee": 134.66,
+            "employer": 350.12
+          },
+          "unemployment": {
+            "employee": 20.2,
+            "employer": 47.13
+          },
+          "injury": {
+            "employee": null,
+            "employer": 9.43
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 30.3
+          },
+          "housing": {
+            "employee": 188.8,
+            "employer": 188.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 693.5,
+          "employee_housing": 188.8,
+          "employer_all": 1501.07
+        }
+      }
+    },
+    {
+      "id": "region-005",
+      "name": "武汉",
+      "source_video_seconds": 9.25,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4498.0,
+          "max": 22488.0
+        },
+        "housing": {
+          "min": 2210.0,
+          "max": 33555.25
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 8.0
+        },
+        "unemployment": {
+          "employee": 0.3,
+          "employer": 0.7
+        },
+        "injury": {
+          "employee": null,
+          "employer": 0.24
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 0.7
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 359.84,
+            "employer": 719.68
+          },
+          "medical": {
+            "employee": 89.96,
+            "employer": 359.84
+          },
+          "unemployment": {
+            "employee": 13.49,
+            "employer": 31.49
+          },
+          "injury": {
+            "employee": null,
+            "employer": 10.8
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 31.49
+          },
+          "housing": {
+            "employee": 176.8,
+            "employer": 176.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 463.29,
+          "employee_housing": 176.8,
+          "employer_all": 1330.1
+        }
+      }
+    },
+    {
+      "id": "region-006",
+      "name": "南京",
+      "source_video_seconds": 10.883,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4952.0,
+          "max": 24762.0
+        },
+        "housing": {
+          "min": 2490.0,
+          "max": 39900.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.0
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 0.5
+        },
+        "injury": {
+          "employee": null,
+          "employer": 0.08
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 0.8
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 396.16,
+            "employer": 792.32
+          },
+          "medical": {
+            "employee": 99.04,
+            "employer": 445.68
+          },
+          "unemployment": {
+            "employee": 24.76,
+            "employer": 24.76
+          },
+          "injury": {
+            "employee": null,
+            "employer": 3.96
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 39.62
+          },
+          "housing": {
+            "employee": 199.2,
+            "employer": 199.2
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 519.96,
+          "employee_housing": 199.2,
+          "employer_all": 1505.54
+        }
+      }
+    },
+    {
+      "id": "region-007",
+      "name": "苏州",
+      "source_video_seconds": 11.95,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4952.0,
+          "max": 24762.0
+        },
+        "housing": {
+          "min": 2490.0,
+          "max": 34700.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 7.0
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 0.5
+        },
+        "injury": {
+          "employee": null,
+          "employer": 0.08
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 0.8
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 396.16,
+            "employer": 792.32
+          },
+          "medical": {
+            "employee": 99.04,
+            "employer": 346.64
+          },
+          "unemployment": {
+            "employee": 24.76,
+            "employer": 24.76
+          },
+          "injury": {
+            "employee": null,
+            "employer": 3.96
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 39.62
+          },
+          "housing": {
+            "employee": 199.2,
+            "employer": 199.2
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 519.96,
+          "employee_housing": 199.2,
+          "employer_all": 1406.5
+        }
+      }
+    },
+    {
+      "id": "region-008",
+      "name": "杭州",
+      "source_video_seconds": 12.983,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 5059.7,
+          "max": 25298.0
+        },
+        "housing": {
+          "min": 2490.0,
+          "max": 39530.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 14.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 10.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 0.5
+        },
+        "injury": {
+          "employee": null,
+          "employer": 0.3
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.2
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 404.78,
+            "employer": 708.36
+          },
+          "medical": {
+            "employee": 101.19,
+            "employer": 531.27
+          },
+          "unemployment": {
+            "employee": 25.3,
+            "employer": 25.3
+          },
+          "injury": {
+            "employee": null,
+            "employer": 15.18
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 60.72
+          },
+          "housing": {
+            "employee": 199.2,
+            "employer": 199.2
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 531.27,
+          "employee_housing": 199.2,
+          "employer_all": 1540.03
+        }
+      }
+    },
+    {
+      "id": "region-009",
+      "name": "天津",
+      "source_video_seconds": 13.783,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 5124.0,
+          "max": 25620.0
+        },
+        "housing": {
+          "min": 2320.0,
+          "max": 27525.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 409.92,
+            "employer": 819.84
+          },
+          "medical": {
+            "employee": 102.48,
+            "employer": 486.78
+          },
+          "unemployment": {
+            "employee": 51.24,
+            "employer": 51.24
+          },
+          "injury": {
+            "employee": null,
+            "employer": 102.48
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 51.24
+          },
+          "housing": {
+            "employee": 185.6,
+            "employer": 185.6
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 563.64,
+          "employee_housing": 185.6,
+          "employer_all": 1697.18
+        }
+      }
+    },
+    {
+      "id": "region-010",
+      "name": "河北省",
+      "source_video_seconds": 14.517,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4007.0,
+          "max": 20034.0
+        },
+        "housing": {
+          "min": 2200.0,
+          "max": 25670.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 320.56,
+            "employer": 641.12
+          },
+          "medical": {
+            "employee": 80.14,
+            "employer": 380.67
+          },
+          "unemployment": {
+            "employee": 20.04,
+            "employer": 40.07
+          },
+          "injury": {
+            "employee": null,
+            "employer": 80.14
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 40.07
+          },
+          "housing": {
+            "employee": 176.0,
+            "employer": 176.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 420.74,
+          "employee_housing": 176.0,
+          "employer_all": 1358.07
+        }
+      }
+    },
+    {
+      "id": "region-011",
+      "name": "山西省",
+      "source_video_seconds": 16.934,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4198.0,
+          "max": 20991.0
+        },
+        "housing": {
+          "min": 1980.0,
+          "max": 27027.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 335.84,
+            "employer": 671.68
+          },
+          "medical": {
+            "employee": 83.96,
+            "employer": 398.81
+          },
+          "unemployment": {
+            "employee": 20.99,
+            "employer": 41.98
+          },
+          "injury": {
+            "employee": null,
+            "employer": 83.96
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 41.98
+          },
+          "housing": {
+            "employee": 158.4,
+            "employer": 158.4
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 440.79,
+          "employee_housing": 158.4,
+          "employer_all": 1396.81
+        }
+      }
+    },
+    {
+      "id": "region-012",
+      "name": "甘肃省",
+      "source_video_seconds": 18.05,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4403.0,
+          "max": 22014.0
+        },
+        "housing": {
+          "min": 2020.0,
+          "max": 27753.51
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 352.24,
+            "employer": 704.48
+          },
+          "medical": {
+            "employee": 88.06,
+            "employer": 418.29
+          },
+          "unemployment": {
+            "employee": 22.02,
+            "employer": 44.03
+          },
+          "injury": {
+            "employee": null,
+            "employer": 88.06
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 44.03
+          },
+          "housing": {
+            "employee": 161.6,
+            "employer": 161.6
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 462.32,
+          "employee_housing": 161.6,
+          "employer_all": 1460.49
+        }
+      }
+    },
+    {
+      "id": "region-013",
+      "name": "新疆",
+      "source_video_seconds": 19.7,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 5069.0,
+          "max": 25344.0
+        },
+        "housing": {
+          "min": 1700.0,
+          "max": 31970.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 405.52,
+            "employer": 811.04
+          },
+          "medical": {
+            "employee": 101.38,
+            "employer": 481.56
+          },
+          "unemployment": {
+            "employee": 50.69,
+            "employer": 50.69
+          },
+          "injury": {
+            "employee": null,
+            "employer": 101.38
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 50.69
+          },
+          "housing": {
+            "employee": 136.0,
+            "employer": 136.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 557.59,
+          "employee_housing": 136.0,
+          "employer_all": 1631.36
+        }
+      }
+    },
+    {
+      "id": "region-014",
+      "name": "内蒙古",
+      "source_video_seconds": 21.316,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4907.0,
+          "max": 24537.0
+        },
+        "housing": {
+          "min": 2200.0,
+          "max": 29085.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 392.56,
+            "employer": 785.12
+          },
+          "medical": {
+            "employee": 98.14,
+            "employer": 466.17
+          },
+          "unemployment": {
+            "employee": 49.07,
+            "employer": 49.07
+          },
+          "injury": {
+            "employee": null,
+            "employer": 98.14
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 49.07
+          },
+          "housing": {
+            "employee": 176.0,
+            "employer": 176.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 539.77,
+          "employee_housing": 176.0,
+          "employer_all": 1623.57
+        }
+      }
+    },
+    {
+      "id": "region-015",
+      "name": "辽宁省",
+      "source_video_seconds": 22.284,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4359.0,
+          "max": 21792.0
+        },
+        "housing": {
+          "min": 1910.0,
+          "max": 29949.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 348.72,
+            "employer": 697.44
+          },
+          "medical": {
+            "employee": 87.18,
+            "employer": 414.11
+          },
+          "unemployment": {
+            "employee": 43.59,
+            "employer": 43.59
+          },
+          "injury": {
+            "employee": null,
+            "employer": 87.18
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 43.59
+          },
+          "housing": {
+            "employee": 152.8,
+            "employer": 152.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 479.49,
+          "employee_housing": 152.8,
+          "employer_all": 1438.71
+        }
+      }
+    },
+    {
+      "id": "region-016",
+      "name": "吉林省",
+      "source_video_seconds": 23.183,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4393.2,
+          "max": 21966.0
+        },
+        "housing": {
+          "min": 2120.0,
+          "max": 27553.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 351.46,
+            "employer": 702.91
+          },
+          "medical": {
+            "employee": 87.86,
+            "employer": 417.35
+          },
+          "unemployment": {
+            "employee": 21.97,
+            "employer": 43.93
+          },
+          "injury": {
+            "employee": null,
+            "employer": 87.86
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 43.93
+          },
+          "housing": {
+            "employee": 169.6,
+            "employer": 169.6
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 461.29,
+          "employee_housing": 169.6,
+          "employer_all": 1465.58
+        }
+      }
+    },
+    {
+      "id": "region-017",
+      "name": "黑龙江",
+      "source_video_seconds": 24.217,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4542.0,
+          "max": 22710.0
+        },
+        "housing": {
+          "min": 2080.0,
+          "max": 26462.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 363.36,
+            "employer": 726.72
+          },
+          "medical": {
+            "employee": 90.84,
+            "employer": 431.49
+          },
+          "unemployment": {
+            "employee": 45.42,
+            "employer": 45.42
+          },
+          "injury": {
+            "employee": null,
+            "employer": 90.84
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 45.42
+          },
+          "housing": {
+            "employee": 166.4,
+            "employer": 166.4
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 499.62,
+          "employee_housing": 166.4,
+          "employer_all": 1506.29
+        }
+      }
+    },
+    {
+      "id": "region-018",
+      "name": "江苏省",
+      "source_video_seconds": 25.25,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4952.0,
+          "max": 24762.0
+        },
+        "housing": {
+          "min": 2490.0,
+          "max": 39900.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 396.16,
+            "employer": 792.32
+          },
+          "medical": {
+            "employee": 99.04,
+            "employer": 470.44
+          },
+          "unemployment": {
+            "employee": 49.52,
+            "employer": 49.52
+          },
+          "injury": {
+            "employee": null,
+            "employer": 99.04
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 49.52
+          },
+          "housing": {
+            "employee": 199.2,
+            "employer": 199.2
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 544.72,
+          "employee_housing": 199.2,
+          "employer_all": 1660.04
+        }
+      }
+    },
+    {
+      "id": "region-019",
+      "name": "浙江省",
+      "source_video_seconds": 26.316,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4986.0,
+          "max": 25299.0
+        },
+        "housing": {
+          "min": 2490.0,
+          "max": 39530.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 398.88,
+            "employer": 797.76
+          },
+          "medical": {
+            "employee": 99.72,
+            "employer": 473.67
+          },
+          "unemployment": {
+            "employee": 49.86,
+            "employer": 49.86
+          },
+          "injury": {
+            "employee": null,
+            "employer": 99.72
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 49.86
+          },
+          "housing": {
+            "employee": 199.2,
+            "employer": 199.2
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 548.46,
+          "employee_housing": 199.2,
+          "employer_all": 1670.07
+        }
+      }
+    },
+    {
+      "id": "region-020",
+      "name": "安徽省",
+      "source_video_seconds": 27.1,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4311.0,
+          "max": 21556.0
+        },
+        "housing": {
+          "min": 2060.0,
+          "max": 29795.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 344.88,
+            "employer": 689.76
+          },
+          "medical": {
+            "employee": 86.22,
+            "employer": 409.55
+          },
+          "unemployment": {
+            "employee": 43.11,
+            "employer": 43.11
+          },
+          "injury": {
+            "employee": null,
+            "employer": 86.22
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 43.11
+          },
+          "housing": {
+            "employee": 164.8,
+            "employer": 164.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 474.21,
+          "employee_housing": 164.8,
+          "employer_all": 1436.55
+        }
+      }
+    },
+    {
+      "id": "region-021",
+      "name": "福建省",
+      "source_video_seconds": 27.666,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4043.0,
+          "max": 22607.0
+        },
+        "housing": {
+          "min": 1960.0,
+          "max": 29961.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 323.44,
+            "employer": 646.88
+          },
+          "medical": {
+            "employee": 80.86,
+            "employer": 384.08
+          },
+          "unemployment": {
+            "employee": 40.43,
+            "employer": 40.43
+          },
+          "injury": {
+            "employee": null,
+            "employer": 80.86
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 40.43
+          },
+          "housing": {
+            "employee": 156.8,
+            "employer": 156.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 444.73,
+          "employee_housing": 156.8,
+          "employer_all": 1349.48
+        }
+      }
+    },
+    {
+      "id": "region-022",
+      "name": "江西省",
+      "source_video_seconds": 28.3,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 3915.0,
+          "max": 19575.0
+        },
+        "housing": {
+          "min": 2600.0,
+          "max": 27752.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 313.2,
+            "employer": 626.4
+          },
+          "medical": {
+            "employee": 78.3,
+            "employer": 371.93
+          },
+          "unemployment": {
+            "employee": 39.15,
+            "employer": 39.15
+          },
+          "injury": {
+            "employee": null,
+            "employer": 78.3
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 39.15
+          },
+          "housing": {
+            "employee": 208.0,
+            "employer": 208.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 430.65,
+          "employee_housing": 208.0,
+          "employer_all": 1362.93
+        }
+      }
+    },
+    {
+      "id": "region-023",
+      "name": "山东省",
+      "source_video_seconds": 29.017,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4504.0,
+          "max": 22518.0
+        },
+        "housing": {
+          "min": 2010.0,
+          "max": 32305.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 360.32,
+            "employer": 720.64
+          },
+          "medical": {
+            "employee": 90.08,
+            "employer": 427.88
+          },
+          "unemployment": {
+            "employee": 22.52,
+            "employer": 45.04
+          },
+          "injury": {
+            "employee": null,
+            "employer": 90.08
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 45.04
+          },
+          "housing": {
+            "employee": 160.8,
+            "employer": 160.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 472.92,
+          "employee_housing": 160.8,
+          "employer_all": 1489.48
+        }
+      }
+    },
+    {
+      "id": "region-024",
+      "name": "河南省",
+      "source_video_seconds": 29.666,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 3831.0,
+          "max": 19155.0
+        },
+        "housing": {
+          "min": 2100.0,
+          "max": 26406.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 306.48,
+            "employer": 612.96
+          },
+          "medical": {
+            "employee": 76.62,
+            "employer": 363.94
+          },
+          "unemployment": {
+            "employee": 19.16,
+            "employer": 38.31
+          },
+          "injury": {
+            "employee": null,
+            "employer": 76.62
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 38.31
+          },
+          "housing": {
+            "employee": 168.0,
+            "employer": 168.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 402.26,
+          "employee_housing": 168.0,
+          "employer_all": 1298.14
+        }
+      }
+    },
+    {
+      "id": "region-025",
+      "name": "青海省",
+      "source_video_seconds": 30.4,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 5289.6,
+          "max": 26448.0
+        },
+        "housing": {
+          "min": 1880.0,
+          "max": 30308.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 423.17,
+            "employer": 846.34
+          },
+          "medical": {
+            "employee": 105.79,
+            "employer": 502.51
+          },
+          "unemployment": {
+            "employee": 52.9,
+            "employer": 52.9
+          },
+          "injury": {
+            "employee": null,
+            "employer": 105.79
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 52.9
+          },
+          "housing": {
+            "employee": 150.4,
+            "employer": 150.4
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 581.86,
+          "employee_housing": 150.4,
+          "employer_all": 1710.84
+        }
+      }
+    },
+    {
+      "id": "region-026",
+      "name": "宁夏",
+      "source_video_seconds": 31.35,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4955.0,
+          "max": 24774.0
+        },
+        "housing": {
+          "min": 2050.0,
+          "max": 31662.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 396.4,
+            "employer": 792.8
+          },
+          "medical": {
+            "employee": 99.1,
+            "employer": 470.73
+          },
+          "unemployment": {
+            "employee": 49.55,
+            "employer": 49.55
+          },
+          "injury": {
+            "employee": null,
+            "employer": 99.1
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 49.55
+          },
+          "housing": {
+            "employee": 164.0,
+            "employer": 164.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 545.05,
+          "employee_housing": 164.0,
+          "employer_all": 1625.73
+        }
+      }
+    },
+    {
+      "id": "region-027",
+      "name": "湖北省",
+      "source_video_seconds": 32.167,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4299.0,
+          "max": 21678.0
+        },
+        "housing": {
+          "min": 2210.0,
+          "max": 33555.25
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 343.92,
+            "employer": 687.84
+          },
+          "medical": {
+            "employee": 85.98,
+            "employer": 408.4
+          },
+          "unemployment": {
+            "employee": 21.5,
+            "employer": 42.99
+          },
+          "injury": {
+            "employee": null,
+            "employer": 85.98
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 42.99
+          },
+          "housing": {
+            "employee": 176.8,
+            "employer": 176.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 451.4,
+          "employee_housing": 176.8,
+          "employer_all": 1445.0
+        }
+      }
+    },
+    {
+      "id": "region-028",
+      "name": "湖南省",
+      "source_video_seconds": 32.767,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4072.0,
+          "max": 20361.0
+        },
+        "housing": {
+          "min": 1930.0,
+          "max": 31303.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 325.76,
+            "employer": 651.52
+          },
+          "medical": {
+            "employee": 81.44,
+            "employer": 386.84
+          },
+          "unemployment": {
+            "employee": 20.36,
+            "employer": 40.72
+          },
+          "injury": {
+            "employee": null,
+            "employer": 81.44
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 40.72
+          },
+          "housing": {
+            "employee": 154.4,
+            "employer": 154.4
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 427.56,
+          "employee_housing": 154.4,
+          "employer_all": 1355.64
+        }
+      }
+    },
+    {
+      "id": "region-029",
+      "name": "广东省",
+      "source_video_seconds": 33.367,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4775.0,
+          "max": 27549.0
+        },
+        "housing": {
+          "min": 2300.0,
+          "max": 39579.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 382.0,
+            "employer": 764.0
+          },
+          "medical": {
+            "employee": 95.5,
+            "employer": 453.63
+          },
+          "unemployment": {
+            "employee": 23.88,
+            "employer": 47.75
+          },
+          "injury": {
+            "employee": null,
+            "employer": 95.5
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 47.75
+          },
+          "housing": {
+            "employee": 184.0,
+            "employer": 184.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 501.38,
+          "employee_housing": 184.0,
+          "employer_all": 1592.63
+        }
+      }
+    },
+    {
+      "id": "region-030",
+      "name": "广西省",
+      "source_video_seconds": 34.017,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4143.0,
+          "max": 20715.0
+        },
+        "housing": {
+          "min": 1990.0,
+          "max": 28125.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 331.44,
+            "employer": 662.88
+          },
+          "medical": {
+            "employee": 82.86,
+            "employer": 393.58
+          },
+          "unemployment": {
+            "employee": 41.43,
+            "employer": 41.43
+          },
+          "injury": {
+            "employee": null,
+            "employer": 82.86
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 41.43
+          },
+          "housing": {
+            "employee": 159.2,
+            "employer": 159.2
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 455.73,
+          "employee_housing": 159.2,
+          "employer_all": 1381.38
+        }
+      }
+    },
+    {
+      "id": "region-031",
+      "name": "海南省",
+      "source_video_seconds": 34.717,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4912.8,
+          "max": 24564.0
+        },
+        "housing": {
+          "min": 2010.0,
+          "max": 28155.69
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 393.02,
+            "employer": 786.05
+          },
+          "medical": {
+            "employee": 98.26,
+            "employer": 466.72
+          },
+          "unemployment": {
+            "employee": 49.13,
+            "employer": 49.13
+          },
+          "injury": {
+            "employee": null,
+            "employer": 98.26
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 49.13
+          },
+          "housing": {
+            "employee": 160.8,
+            "employer": 160.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 540.41,
+          "employee_housing": 160.8,
+          "employer_all": 1610.09
+        }
+      }
+    },
+    {
+      "id": "region-032",
+      "name": "重庆市",
+      "source_video_seconds": 35.35,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4404.0,
+          "max": 22017.0
+        },
+        "housing": {
+          "min": 2100.0,
+          "max": 29362.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 352.32,
+            "employer": 704.64
+          },
+          "medical": {
+            "employee": 88.08,
+            "employer": 418.38
+          },
+          "unemployment": {
+            "employee": 44.04,
+            "employer": 44.04
+          },
+          "injury": {
+            "employee": null,
+            "employer": 88.08
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 44.04
+          },
+          "housing": {
+            "employee": 168.0,
+            "employer": 168.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 484.44,
+          "employee_housing": 168.0,
+          "employer_all": 1467.18
+        }
+      }
+    },
+    {
+      "id": "region-033",
+      "name": "四川省",
+      "source_video_seconds": 35.85,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4588.0,
+          "max": 22938.0
+        },
+        "housing": {
+          "min": 2100.0,
+          "max": 31362.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 367.04,
+            "employer": 734.08
+          },
+          "medical": {
+            "employee": 91.76,
+            "employer": 435.86
+          },
+          "unemployment": {
+            "employee": 22.94,
+            "employer": 45.88
+          },
+          "injury": {
+            "employee": null,
+            "employer": 91.76
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 45.88
+          },
+          "housing": {
+            "employee": 168.0,
+            "employer": 168.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 481.74,
+          "employee_housing": 168.0,
+          "employer_all": 1521.46
+        }
+      }
+    },
+    {
+      "id": "region-034",
+      "name": "贵州省",
+      "source_video_seconds": 36.383,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4394.7,
+          "max": 21973.5
+        },
+        "housing": {
+          "min": 1890.0,
+          "max": 24966.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 351.58,
+            "employer": 703.15
+          },
+          "medical": {
+            "employee": 87.89,
+            "employer": 417.5
+          },
+          "unemployment": {
+            "employee": 21.97,
+            "employer": 43.95
+          },
+          "injury": {
+            "employee": null,
+            "employer": 87.89
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 43.95
+          },
+          "housing": {
+            "employee": 151.2,
+            "employer": 151.2
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 461.44,
+          "employee_housing": 151.2,
+          "employer_all": 1447.64
+        }
+      }
+    },
+    {
+      "id": "region-035",
+      "name": "云南省",
+      "source_video_seconds": 36.95,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4357.0,
+          "max": 21789.0
+        },
+        "housing": {
+          "min": 2070.0,
+          "max": 31619.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 348.56,
+            "employer": 697.12
+          },
+          "medical": {
+            "employee": 87.14,
+            "employer": 413.92
+          },
+          "unemployment": {
+            "employee": 21.79,
+            "employer": 43.57
+          },
+          "injury": {
+            "employee": null,
+            "employer": 87.14
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 43.57
+          },
+          "housing": {
+            "employee": 165.6,
+            "employer": 165.6
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 457.49,
+          "employee_housing": 165.6,
+          "employer_all": 1450.92
+        }
+      }
+    },
+    {
+      "id": "region-036",
+      "name": "西藏",
+      "source_video_seconds": 37.55,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 7066.2,
+          "max": 35331.0
+        },
+        "housing": {
+          "min": 2100.0,
+          "max": 32373.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 565.3,
+            "employer": 1130.59
+          },
+          "medical": {
+            "employee": 141.32,
+            "employer": 671.29
+          },
+          "unemployment": {
+            "employee": 70.66,
+            "employer": 70.66
+          },
+          "injury": {
+            "employee": null,
+            "employer": 141.32
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 70.66
+          },
+          "housing": {
+            "employee": 168.0,
+            "employer": 168.0
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 777.28,
+          "employee_housing": 168.0,
+          "employer_all": 2252.52
+        }
+      }
+    },
+    {
+      "id": "region-037",
+      "name": "陕西省",
+      "source_video_seconds": 38.2,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4650.0,
+          "max": 23250.0
+        },
+        "housing": {
+          "min": 2160.0,
+          "max": 30918.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 0.5,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 372.0,
+            "employer": 744.0
+          },
+          "medical": {
+            "employee": 93.0,
+            "employer": 441.75
+          },
+          "unemployment": {
+            "employee": 23.25,
+            "employer": 46.5
+          },
+          "injury": {
+            "employee": null,
+            "employer": 93.0
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 46.5
+          },
+          "housing": {
+            "employee": 172.8,
+            "employer": 172.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 488.25,
+          "employee_housing": 172.8,
+          "employer_all": 1544.55
+        }
+      }
+    },
+    {
+      "id": "region-038",
+      "name": "其他",
+      "source_video_seconds": 40.833,
+      "effective_from": null,
+      "effective_to": null,
+      "review_status": "待核实适用期",
+      "bases": {
+        "social": {
+          "min": 4500.0,
+          "max": 22500.0
+        },
+        "housing": {
+          "min": 2010.0,
+          "max": 27525.0
+        }
+      },
+      "rates_percent": {
+        "pension": {
+          "employee": 8.0,
+          "employer": 16.0
+        },
+        "medical": {
+          "employee": 2.0,
+          "employer": 9.5
+        },
+        "unemployment": {
+          "employee": 1.0,
+          "employer": 1.0
+        },
+        "injury": {
+          "employee": null,
+          "employer": 2.0
+        },
+        "maternity": {
+          "employee": null,
+          "employer": 1.0
+        },
+        "housing": {
+          "employee": 8.0,
+          "employer": 8.0
+        },
+        "supplementary_housing": {
+          "employee": 0.0,
+          "employer": 0.0
+        }
+      },
+      "source_display": {
+        "amounts_yuan": {
+          "pension": {
+            "employee": 360.0,
+            "employer": 720.0
+          },
+          "medical": {
+            "employee": 90.0,
+            "employer": 427.5
+          },
+          "unemployment": {
+            "employee": 45.0,
+            "employer": 45.0
+          },
+          "injury": {
+            "employee": null,
+            "employer": 90.0
+          },
+          "maternity": {
+            "employee": null,
+            "employer": 45.0
+          },
+          "housing": {
+            "employee": 160.8,
+            "employer": 160.8
+          },
+          "supplementary_housing": {
+            "employee": 0.0,
+            "employer": 0.0
+          }
+        },
+        "totals_yuan": {
+          "employee_social": 495.0,
+          "employee_housing": 160.8,
+          "employer_all": 1488.3
+        }
+      }
+    }
+  ],
+  "calculator_demo_inputs": {
+    "annual_pre_tax_income_yuan": 400000,
+    "monthly_employee_social_yuan": 495,
+    "monthly_employee_housing_yuan": 160.8,
+    "monthly_special_deduction_yuan": 2000,
+    "salary_months": 12,
+    "social_base_uses_actual_monthly_salary": false,
+    "social_and_housing_base_use_actual_monthly_salary": true,
+    "result_visible": false
+  }
+}

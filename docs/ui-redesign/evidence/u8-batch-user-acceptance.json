@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-10",
+  "confirmation": "ok验收通过",
+  "scope": "用户确认工资个税规划的十列浅蓝批量面板及本阶段交付功能验收通过",
+  "sourceCommit": "f5a09047bf6c36f0fbc1eba975c12eba7bac72c7",
+  "handoffCommit": "3cc828b13bc38e25ffdfadb6b22c1e8581cc8476",
+  "acceptanceCheckpoint": "checkpoint/20261010-batch-accepted",
+  "runtimePath": "build/batch-preview-20261010",
+  "manifestSha256": "c4a1c40707c96fa4dd1d11b82951d403dfa77a0e3f78895a2cb75e7a8508b5b6",
+  "exeSha256": "a370d380dc6350bc598d620fe5f6deebe4c878839833fa8e403d22b41112935c",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/51",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/102",
+  "handoffSourceChecks": "all SUCCESS as observed before this documentation commit",
+  "runtimeChanged": false,
+  "acceptanceExtendsToOtherFeaturesOrReportParity": false
+}

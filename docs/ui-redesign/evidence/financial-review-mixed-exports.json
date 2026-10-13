@@ -1,0 +1,29 @@
+{
+  "status": "pass",
+  "reports": [
+    {
+      "type": "financial",
+      "format": "html",
+      "bytes": 80041
+    },
+    {
+      "type": "tax",
+      "format": "html",
+      "bytes": 102687
+    },
+    {
+      "type": "financial",
+      "format": "pptx",
+      "bytes": 2134591,
+      "slides": 17,
+      "fiveStylesCycledByPage": true
+    },
+    {
+      "type": "tax",
+      "format": "pptx",
+      "bytes": 3595143,
+      "slides": 21,
+      "fiveStylesCycledByPage": true
+    }
+  ]
+}

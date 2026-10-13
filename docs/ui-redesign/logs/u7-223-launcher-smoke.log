@@ -1,0 +1,3 @@
+Launcher: C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_16\START.cmd
+Actual result: START.cmd opened the bundled caishui-ui-shell.exe as one new process; only that smoke-test process was stopped.
+Exit status: 0

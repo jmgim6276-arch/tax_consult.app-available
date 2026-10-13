@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Reconstructed from qgzchdlg.cpp; the original archive contains no .ui. -->
+<ui version="4.0"><class>QGZCHDlg</class><widget class="QDialog" name="QGZCHDlg">
+<property name="windowTitle"><string>工资综合计税 · 年薪规划</string></property>
+<property name="geometry"><rect><x>0</x><y>0</y><width>940</width><height>680</height></rect></property>
+<layout class="QVBoxLayout" name="verticalLayout">
+<item><widget class="QLabel" name="label_tip"><property name="text"><string>填写全年收入和个人扣除金额，比较工资与年终奖分配。金额单位：元。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+<item><widget class="QScrollArea" name="inputScroll"><property name="widgetResizable"><bool>true</bool></property><widget class="QWidget" name="inputContents"><layout class="QVBoxLayout" name="inputLayout">
+<item><layout class="QFormLayout" name="inputForm"><item row="0" column="0"><widget class="QLabel" name="label_gross"><property name="text"><string>全年税前总收入（元）</string></property><property name="buddy"><cstring>lineEdit_zsr</cstring></property></widget></item><item row="0" column="1"><widget class="QLineEdit" name="lineEdit_zsr"/></item>
+<item row="1" column="0"><widget class="QLabel" name="label_social"><property name="text"><string>每月个人承担社保（元）</string></property><property name="buddy"><cstring>lineEdit_sb</cstring></property></widget></item><item row="1" column="1"><widget class="QLineEdit" name="lineEdit_sb"/></item>
+<item row="2" column="0"><widget class="QLabel" name="label_fund"><property name="text"><string>每月个人承担公积金（元）</string></property><property name="buddy"><cstring>lineEdit_gjj</cstring></property></widget></item><item row="2" column="1"><widget class="QLineEdit" name="lineEdit_gjj"/></item>
+<item row="3" column="0"><widget class="QLabel" name="label_special"><property name="text"><string>每月专项附加扣除（元）</string></property><property name="buddy"><cstring>lineEdit_zxfjkc</cstring></property></widget></item><item row="3" column="1"><widget class="QLineEdit" name="lineEdit_zxfjkc"/></item>
+<item row="4" column="0"><widget class="QLabel" name="label_months"><property name="text"><string>工资发放月数</string></property><property name="buddy"><cstring>comboBox</cstring></property></widget></item>
+<item row="4" column="1"><widget class="QComboBox" name="comboBox"/></item></layout></item>
+<item><widget class="QCheckBox" name="checkBox_sb_change"><property name="text"><string>仅社保随工资变化</string></property></widget></item>
+<item><widget class="QCheckBox" name="checkBox_sbgjj_change"><property name="text"><string>社保和公积金都随工资变化</string></property></widget></item>
+<item><widget class="QGroupBox" name="linkedParameters"><property name="title"><string>联动参数（填写实际地区、年度对应的基数与个人比例）</string></property><layout class="QFormLayout" name="linkedForm"><item row="0" column="0"><widget class="QLabel" name="label_socialMin"><property name="text"><string>社保基数下限（元）</string></property><property name="buddy"><cstring>lineEdit_socialMin</cstring></property></widget></item><item row="0" column="1"><widget class="QLineEdit" name="lineEdit_socialMin"/></item>
+<item row="1" column="0"><widget class="QLabel" name="label_socialMax"><property name="text"><string>社保基数上限（元）</string></property><property name="buddy"><cstring>lineEdit_socialMax</cstring></property></widget></item><item row="1" column="1"><widget class="QLineEdit" name="lineEdit_socialMax"/></item>
+<item row="2" column="0"><widget class="QLabel" name="label_pensionRate"><property name="text"><string>养老保险个人比例（%）</string></property><property name="buddy"><cstring>lineEdit_pensionRate</cstring></property></widget></item><item row="2" column="1"><widget class="QLineEdit" name="lineEdit_pensionRate"/></item>
+<item row="3" column="0"><widget class="QLabel" name="label_medicalRate"><property name="text"><string>医疗保险个人比例（%）</string></property><property name="buddy"><cstring>lineEdit_medicalRate</cstring></property></widget></item><item row="3" column="1"><widget class="QLineEdit" name="lineEdit_medicalRate"/></item>
+<item row="4" column="0"><widget class="QLabel" name="label_unemploymentRate"><property name="text"><string>失业保险个人比例（%）</string></property><property name="buddy"><cstring>lineEdit_unemploymentRate</cstring></property></widget></item><item row="4" column="1"><widget class="QLineEdit" name="lineEdit_unemploymentRate"/></item>
+<item row="5" column="0"><widget class="QLabel" name="label_fundMin"><property name="text"><string>公积金基数下限（元）</string></property><property name="buddy"><cstring>lineEdit_fundMin</cstring></property></widget></item><item row="5" column="1"><widget class="QLineEdit" name="lineEdit_fundMin"/></item>
+<item row="6" column="0"><widget class="QLabel" name="label_fundMax"><property name="text"><string>公积金基数上限（元）</string></property><property name="buddy"><cstring>lineEdit_fundMax</cstring></property></widget></item><item row="6" column="1"><widget class="QLineEdit" name="lineEdit_fundMax"/></item>
+<item row="7" column="0"><widget class="QLabel" name="label_fundRate"><property name="text"><string>公积金个人比例（%）</string></property><property name="buddy"><cstring>lineEdit_fundRate</cstring></property></widget></item><item row="7" column="1"><widget class="QLineEdit" name="lineEdit_fundRate"/></item>
+<item row="8" column="0"><widget class="QLabel" name="label_extraFundRate"><property name="text"><string>补充公积金比例（%）</string></property><property name="buddy"><cstring>lineEdit_extraFundRate</cstring></property></widget></item><item row="8" column="1"><widget class="QLineEdit" name="lineEdit_extraFundRate"/></item>
+</layout></widget></item></layout></widget></widget></item>
+<item><layout class="QHBoxLayout" name="actions">
+<item><widget class="QPushButton" name="pushButton_calc"><property name="text"><string>测算</string></property><property name="default"><bool>true</bool></property></widget></item>
+<item><widget class="QPushButton" name="pushButton_reset"><property name="text"><string>清除结果</string></property></widget></item>
+<item><widget class="QPushButton" name="pushButton_showAll"><property name="text"><string>显示全部</string></property></widget></item>
+</layout></item>
+<item><widget class="QLabel" name="status"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+<item><widget class="QPlainTextEdit" name="plainTextEdit"><property name="readOnly"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>140</height></size></property></widget></item>
+<item><widget class="QTableWidget" name="tableWidget"><property name="minimumSize"><size><width>0</width><height>115</height></size></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property></widget></item>
+<item><widget class="QLabel" name="missingHelp"><property name="text"><string>辅助功能待恢复：专项扣除资格计算、各地区社保/公积金参数库扩充、工资/年终奖讲解、入职流程、工资合规、收入组成、工资发放、企业涉险、劳动合同填写。已提供有来源的参数版本查询；未收录值须手工核对填写。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+</layout></widget><resources/><connections/></ui>

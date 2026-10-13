@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-18T08:18:24.015976+00:00",
+  "title": "Design System: 财税用户管理后台",
+  "extensions": {
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1024px"
+      },
+      {
+        "name": "mobile",
+        "value": "767px"
+      }
+    ],
+    "motion": [
+      {
+        "name": "link-state",
+        "value": "color 0.15s, background 0.15s",
+        "purpose": "继承后台链接状态变化"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "正文操作链接",
+      "kind": "nav",
+      "description": "复用后台正文中的操作入口。",
+      "html": "<a class=\"ds-admin-link\" href=\"#\">用手机号开户</a>",
+      "css": ".ds-admin-link { color: var(--link-fg, #417893); text-decoration: none; transition: color 0.15s, background 0.15s; } .ds-admin-link:hover, .ds-admin-link:focus-visible { color: var(--link-hover-color, #036); }"
+    },
+    {
+      "name": "手机号输入框",
+      "kind": "input",
+      "description": "真实标签和输入框；不使用密码字段开户。",
+      "html": "<label for=\"ds-admin-phone\">客户手机号：</label><input id=\"ds-admin-phone\" class=\"ds-admin-input\" type=\"text\" maxlength=\"11\">",
+      "css": ".ds-admin-input { border: 1px solid var(--border-color, #ccc); border-radius: 4px; padding: 5px 6px; color: var(--body-fg, #333); background: var(--body-bg, #fff); } .ds-admin-input:focus-visible { border-color: var(--body-quiet-color, #666); }"
+    },
+    {
+      "name": "Submit",
+      "kind": "button",
+      "description": "Inherited Django form action.",
+      "html": "<button class=\"ds-admin-submit\" type=\"submit\">Submit</button>",
+      "css": ".ds-admin-submit { background: var(--button-bg, #417690); padding: 10px 15px; border: none; border-radius: 4px; color: var(--button-fg, #fff); cursor: pointer; transition: background 0.15s; } .ds-admin-submit:hover, .ds-admin-submit:focus-visible, .ds-admin-submit:active { background: var(--button-hover-bg, #205067); } .ds-admin-submit:disabled { opacity: 0.4; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "原生后台操作台",
+    "overview": "继承已安装 Django admin 的界面：紧凑表格、带标签的表单、明确的操作入口。事实来源为 Django `base.css`、`forms.css`、`responsive.css` 和本目录 `templates/admin/accounts/`，不把桌面 Qt 的配色或控件规则用于后台。",
+    "keyCharacteristics": [
+      "文本和表格承载信息。",
+      "字段标签、帮助文字和错误提示保持在操作上下文中。",
+      "继承 Django 的主题及响应式行为。"
+    ],
+    "rules": [],
+    "dos": [
+      "Do 使用现有管理模板和 Django CSS 变量扩展后台。",
+      "Do 在后台专属边界记录界面事实，与 Qt 桌面设计分开。"
+    ],
+    "donts": [
+      "Don't 将本轮浅色截图验收等同于完整主题、交互状态或计算对比度验收。"
+    ]
+  }
+}

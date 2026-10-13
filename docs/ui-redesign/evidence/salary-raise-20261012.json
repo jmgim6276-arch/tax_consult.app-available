@@ -1,0 +1,467 @@
+{
+    "schemaVersion":  2,
+    "recordedAtUtc":  "2026-10-12T07:15:34.075749+00:00",
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/55",
+    "state":  "independent complete internal candidate verified; user acceptance and integration pending",
+    "baselineCommit":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "baselineTag":  "checkpoint/20261011-knowledge-closeout",
+    "annotatedBaselineTagObject":  "a620d065e2932fde9b6343ef4eaeb1934bd17caf",
+    "branch":  "feat/qt-salary-raise-20261012",
+    "scopeApproval":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/55#issuecomment-6118749932",
+    "sharedFilesChanged":  [
+                               "app/smarttaxworkspace.h",
+                               "app/smarttaxworkspace.cpp",
+                               "docs/current-version.md"
+                           ],
+    "sourceStage":  {
+                        "checkpoint":  "checkpoint/20261012-salary-raise-source",
+                        "commit":  "d4b30473ac23a3605dceab01fe5b02ed27d5fe42",
+                        "prObserved":  {
+                                           "baseRefName":  "codex/integrated-financial-payroll-20261010",
+                                           "headRefOid":  "d4b30473ac23a3605dceab01fe5b02ed27d5fe42",
+                                           "isDraft":  true,
+                                           "state":  "OPEN",
+                                           "statusCheckRollup":  [
+                                                                     {
+                                                                         "__typename":  "CheckRun",
+                                                                         "completedAt":  "2026-10-12T07:13:18Z",
+                                                                         "conclusion":  "SUCCESS",
+                                                                         "detailsUrl":  "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216364893/job/114701932120",
+                                                                         "name":  "regression-checks",
+                                                                         "startedAt":  "2026-10-12T07:11:26Z",
+                                                                         "status":  "COMPLETED",
+                                                                         "workflowName":  "Source checks"
+                                                                     },
+                                                                     {
+                                                                         "__typename":  "CheckRun",
+                                                                         "completedAt":  "2026-10-12T07:12:54Z",
+                                                                         "conclusion":  "SUCCESS",
+                                                                         "detailsUrl":  "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216318755/job/114701784217",
+                                                                         "name":  "regression-checks",
+                                                                         "startedAt":  "2026-10-12T07:10:54Z",
+                                                                         "status":  "COMPLETED",
+                                                                         "workflowName":  "Source checks"
+                                                                     },
+                                                                     {
+                                                                         "__typename":  "CheckRun",
+                                                                         "completedAt":  "2026-10-12T07:13:04Z",
+                                                                         "conclusion":  "SUCCESS",
+                                                                         "detailsUrl":  "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216318862/job/114701784630",
+                                                                         "name":  "regression-checks",
+                                                                         "startedAt":  "2026-10-12T07:10:55Z",
+                                                                         "status":  "COMPLETED",
+                                                                         "workflowName":  "Source checks"
+                                                                     }
+                                                                 ],
+                                           "url":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/108"
+                                       },
+                        "remoteBranchAndPeeledTagMatched":  true
+                    },
+    "candidateStage":  {
+                           "checkpoint":  "checkpoint/20261012-salary-raise-candidate",
+                           "commit":  "resolve annotated checkpoint; final PR head verified after publication",
+                           "kind":  "documentation and evidence; Runtime unchanged from source stage",
+                           "runtime":  {
+                                           "recordedAtUtc":  "2026-10-12T07:11:48.922789+00:00",
+                                           "sourceCommit":  "d4b30473ac23a3605dceab01fe5b02ed27d5fe42",
+                                           "entry":  "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\light-squid\\build\\salary-raise-preview-20261012\\START.cmd",
+                                           "manifestSha256":  "d406583f66c26f6341b08eed5d5f8d7615f089b1fde545047f14215d86f14fe4",
+                                           "exeSha256":  "61ff0ea3552c08ce138a1276adbfea991c06cd638c9394d086b1148aaa03f195",
+                                           "runtimeFiles":  5521,
+                                           "auxiliaryFiles":  2,
+                                           "inheritedUnchanged":  5522,
+                                           "basePackageValidated":  true,
+                                           "compilerFlags":  "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+                                           "verification":  {
+                                                                "health":  {
+                                                                               "exitCode":  0,
+                                                                               "log":  "build\\salary-raise-task0-20261011\\candidate-health.log",
+                                                                               "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                                                                           },
+                                                                "install":  {
+                                                                                "exitCode":  0,
+                                                                                "log":  "build\\salary-raise-task0-20261011\\candidate-install.log",
+                                                                                "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                                                                            }
+                                                            },
+                                           "postRunIdentityVerified":  true,
+                                           "installEvidenceSha256":  "8c19ca17168a760ecb37fa6c1dc21dc72df2d9c384612c7f80151192e8901b85"
+                                       },
+                           "finalRemoteChecks":  "Live PR and Issue closeout comment; checked after publishing this stage"
+                       },
+    "pullRequest":  {
+                        "number":  108,
+                        "url":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/108",
+                        "state":  "OPEN",
+                        "draft":  true
+                    },
+    "prTarget":  "codex/integrated-financial-payroll-20261010",
+    "dependency":  {
+                       "pr":  103,
+                       "state":  "OPEN",
+                       "draft":  true,
+                       "merged":  false,
+                       "head":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+                       "sourceChecks":  [
+                                            "SUCCESS",
+                                            "SUCCESS",
+                                            "SUCCESS"
+                                        ]
+                   },
+    "historicalPr101Checks":  [
+                                  "FAILURE",
+                                  "FAILURE",
+                                  "FAILURE"
+                              ],
+    "unifiedRuntime":  {
+                           "status":  "unchanged",
+                           "sourceCommit":  "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+                           "entry":  "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd",
+                           "manifestSha256":  "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+                           "exeSha256":  "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4"
+                       },
+    "verification":  {
+                         "compiler":  "Qt 5.9.0 / GCC 5.3.0 i686",
+                         "profile":  "Release business_engine -O2",
+                         "globalFloatStore":  false,
+                         "originalSingleFileRulePreserved":  true,
+                         "dedicated":  {
+                                           "path":  "build/salary-raise-test/dedicated-round2.log",
+                                           "sha256":  "3aad0e770ab44db6e4685de7e2b8f8d156f7da51245bb73b6f7364d2059bb9cd",
+                                           "totals":  [
+                                                          12,
+                                                          0,
+                                                          1
+                                                      ]
+                                       },
+                         "shared":  {
+                                        "path":  "build/smart-tax-regression/shared-round2.log",
+                                        "sha256":  "9bb9450c7d52a73859183c0e2a8b56f668bec75edebb2c57a164d9ed233d1338",
+                                        "totals":  [
+                                                       56,
+                                                       0,
+                                                       1
+                                                   ]
+                                    },
+                         "originalOutputOracleCases":  44,
+                         "oracleDisplayTextAlsoCompared":  true,
+                         "mainWorkspaceIntegrationTested":  true,
+                         "consumers":  [
+                                           "salary",
+                                           "annual-planning",
+                                           "bonus-planning",
+                                           "boss-income",
+                                           "batch-planning"
+                                       ],
+                         "businessBuild":  {
+                                               "exitCode":  0,
+                                               "log":  "build/salary-raise-business/business-round2-build.log",
+                                               "logSha256":  "382e0c844bce2bac1432ca88727abfe43191116bb0f53ebe07f169d068ea1e52"
+                                           },
+                         "staticChecks":  [
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "header-syntax",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-header-syntax.log",
+                                                  "sha256":  "a2e847a20b361775bc2dcd8769588a272f6afd47cb393529bf2ce68aed418873"
+                                              },
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "python-reference",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-python-reference.log",
+                                                  "sha256":  "f550d093bb61f6623bb15baf7c7fe3797f95d05e538cd4d786ac490928daada2"
+                                              },
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "report-period",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-report-period.log",
+                                                  "sha256":  "8cc14158e917431626d7baec3b68b4ba558af4388e8c1d9211fc0c7680da4982"
+                                              },
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "report-output-path",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-report-output-path.log",
+                                                  "sha256":  "04b8bd588041fe125c352b38d10c6a042ced3aa6db3f82d8bf0f9827d62c9e5f"
+                                              },
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "report-assets",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-report-assets.log",
+                                                  "sha256":  "3ddea36ff10eaceb7822ec5723401acd76ec967f7f979cec8a9ae9a2746f498d"
+                                              },
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "business-adapter",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-business-adapter.log",
+                                                  "sha256":  "a194fcb4c6d6056a39d862951f9440bdc39b23939e9a36728f00d85df6c8edd3"
+                                              },
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "input-pipeline",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-input-pipeline.log",
+                                                  "sha256":  "69425da79710c0164c75a09d38e3dc1c46acfe8eb8f0cb35d1ace1ddfe46ad0b"
+                                              },
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "excel-parser-build",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-excel-parser-build.log",
+                                                  "sha256":  "64ad7e199c13aa0e6a228d5e14db47e29e8f9ecd0bb5cd3df6808abd3a40936f"
+                                              },
+                                              {
+                                                  "exitCode":  0,
+                                                  "name":  "ui-shell",
+                                                  "log":  "build/salary-raise-task0-20261011/static-final-ui-shell.log",
+                                                  "sha256":  "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b"
+                                              }
+                                          ],
+                         "visual":  {
+                                        "roundsUsed":  2,
+                                        "roundsMaximum":  2,
+                                        "nativeQt":  true,
+                                        "captureLogs":  [
+                                                            {
+                                                                "path":  "build/salary-raise-test/capture-round1.log",
+                                                                "sha256":  "aca97bda6c037126f97c6430b73f497de85558022dd4ff9b2c63047e1d653e06",
+                                                                "totals":  [
+                                                                               3,
+                                                                               0,
+                                                                               0
+                                                                           ]
+                                                            },
+                                                            {
+                                                                "path":  "build/salary-raise-test/capture-round2.log",
+                                                                "sha256":  "5bfaa2b906ea671264da0663c04824f3976c65afeb5ec5150fedc8bad63b2ac1",
+                                                                "totals":  [
+                                                                               3,
+                                                                               0,
+                                                                               0
+                                                                           ]
+                                                            }
+                                                        ],
+                                        "verdict":  "ship for module image scope",
+                                        "round1Findings":  [
+                                                               "gray fields host",
+                                                               "clear button bottom clipped",
+                                                               "1360 empty capture retained prior result"
+                                                           ],
+                                        "round2ResolvedAll":  true,
+                                        "review":  [
+                                                       {
+                                                           "path":  "build/salary-raise-task0-20261011/finish-review-round1.md",
+                                                           "sha256":  "a03aa2f37546125c8cf0d8f896dedb0040725ed845c70ef0e159152bcb569a68"
+                                                       },
+                                                       {
+                                                           "path":  "build/salary-raise-task0-20261011/finish-review-round2.md",
+                                                           "sha256":  "7bf065e36f9b5a15928a431721b941f03b3dd3b55675d804a656201ada2a689f"
+                                                       }
+                                                   ],
+                                        "captures":  [
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round1/deduction-dialog.png",
+                                                             "sha256":  "106bdfacd253ce8671af68bd768b59e8004a678bf86896d1c0f5306957f6caf4"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round1/empty-1248x828.png",
+                                                             "sha256":  "76cf6e4e86d0419d0c6930f9c1a0996c319360039a138249a6235adb41730044"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round1/empty-1360x860.png",
+                                                             "sha256":  "bdcb81a733580141671096c2ff57db6283ad6323999f6516948738d7c7504691"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round1/result-1248x828.png",
+                                                             "sha256":  "207af5ff39534bc855f21a8b504bc955985439c1f2c15169f1e65436a3631e25"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round1/result-1360x860.png",
+                                                             "sha256":  "bdcb81a733580141671096c2ff57db6283ad6323999f6516948738d7c7504691"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round1/social-dialog.png",
+                                                             "sha256":  "8aeba120542d20a082957cd37b0bef596cd3692d1f245388613a94f17d62416a"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round2/deduction-dialog.png",
+                                                             "sha256":  "106bdfacd253ce8671af68bd768b59e8004a678bf86896d1c0f5306957f6caf4"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round2/empty-1248x828.png",
+                                                             "sha256":  "eecf1d607fcb6d3eb5e1a2a70d86f7a749d2779232663acb78824f96805671e7"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round2/empty-1360x860.png",
+                                                             "sha256":  "227e86ab7e95ad50a8bb8c60d2ac124d0a21fcb0c3dacd43b3e6990171efb96c"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round2/result-1248x828.png",
+                                                             "sha256":  "9f36f22b5e66480f92406e62f338f6ebf622ff2e0fb6cc3c592cc6d327550f6b"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round2/result-1360x860.png",
+                                                             "sha256":  "0bb605fd34994240d0b72c0ccc8cb664ede02d226d6eeee35af10f419de414c8"
+                                                         },
+                                                         {
+                                                             "path":  "build/salary-raise-capture/round2/social-dialog.png",
+                                                             "sha256":  "8aeba120542d20a082957cd37b0bef596cd3692d1f245388613a94f17d62416a"
+                                                         }
+                                                     ],
+                                        "viewports":  [
+                                                          {
+                                                              "width":  1248,
+                                                              "height":  828,
+                                                              "fieldScrollMaximum":  0,
+                                                              "textHeight":  178,
+                                                              "textViewportHeight":  188
+                                                          },
+                                                          {
+                                                              "width":  1360,
+                                                              "height":  860,
+                                                              "fieldScrollMaximum":  0,
+                                                              "textHeight":  178,
+                                                              "textViewportHeight":  188
+                                                          }
+                                                      ]
+                                    },
+                         "cleanWindows":  false,
+                         "productionAccounts":  false,
+                         "fullReportParity":  false,
+                         "userAcceptance":  "pending",
+                         "allInputsAndDpi":  false,
+                         "preservedFailureLogs":  [
+                                                      {
+                                                          "path":  "build/salary-raise-test/private-test.log",
+                                                          "sha256":  "4ee2568b70cfc059ee3043770a87e4afd53fd2883d07355226f25699eed0bfab",
+                                                          "totals":  [
+                                                                         7,
+                                                                         1,
+                                                                         0
+                                                                     ]
+                                                      },
+                                                      {
+                                                          "path":  "build/salary-raise-test/test-fields-host.log",
+                                                          "sha256":  "838ce31c562b8551cda07f0dbc1f4adbccb611c0b8dcdc357d28159dd89e777b",
+                                                          "totals":  null
+                                                      },
+                                                      {
+                                                          "path":  "build/salary-raise-test/gdb-crash.log",
+                                                          "sha256":  "52f8c6bbf309519f02362a925fac9dccaab16d68a91baa8d91db295bbe1e839f",
+                                                          "totals":  null
+                                                      },
+                                                      {
+                                                          "path":  "build/salary-raise-test/release-probe.log",
+                                                          "sha256":  "3513e40a9a02024ff8d0c45b468ce6824e62da3031d97bb7986c06fd9466c63b",
+                                                          "totals":  null
+                                                      },
+                                                      {
+                                                          "path":  "build/smart-tax-regression/shared-regression.log",
+                                                          "sha256":  "ff7be7c8df84b8044acccbdd2fe906455bd3f24935fe19a00397d391688e4ccf",
+                                                          "totals":  [
+                                                                         48,
+                                                                         5,
+                                                                         4
+                                                                     ]
+                                                      },
+                                                      {
+                                                          "path":  "build/smart-tax-regression/shared-close-fixed.log",
+                                                          "sha256":  "d4f60fec365493839869f8c4710d5aede5a6e36980b3f7fbe17f5cb11d09fb57",
+                                                          "totals":  [
+                                                                         55,
+                                                                         1,
+                                                                         1
+                                                                     ]
+                                                      },
+                                                      {
+                                                          "path":  "build/smart-tax-regression/lifecycle-final.log",
+                                                          "sha256":  "f48fa9441696765349c11b7ec92107200e6116e0e7c0caca11eac7ae9638cb5d",
+                                                          "totals":  [
+                                                                         2,
+                                                                         1,
+                                                                         0
+                                                                     ]
+                                                      },
+                                                      {
+                                                          "path":  "build/salary-raise-test/dedicated-visible-actions.log",
+                                                          "sha256":  "e4018327b6ca831a99ab903110f29a844fa39e2cd7f90ed895e0a96c60ee74dc",
+                                                          "totals":  [
+                                                                         11,
+                                                                         1,
+                                                                         1
+                                                                     ]
+                                                      }
+                                                  ],
+                         "candidateHealth":  "passed exit 0",
+                         "candidateInstall":  {
+                                                  "status":  "passed",
+                                                  "exitCode":  0,
+                                                  "articles":  149,
+                                                  "contracts":  1506,
+                                                  "bundledPptRuntime":  true,
+                                                  "analysis":  true,
+                                                  "evidencePath":  "build/salary-raise-task0-20261011/candidate-install.json",
+                                                  "evidenceSha256":  "8c19ca17168a760ecb37fa6c1dc21dc72df2d9c384612c7f80151192e8901b85",
+                                                  "reports":  [
+                                                                  {
+                                                                      "type":  "financial",
+                                                                      "format":  "html",
+                                                                      "path":  "C:/Users/10255/Documents/财税分析报告/20261012_151152_704/财务分析报告.html",
+                                                                      "bytes":  83027,
+                                                                      "sha256":  "4a983f1320709929a75e8d6ae4e90d0952f7a8ab446e0ca9238b12218e9a272e"
+                                                                  },
+                                                                  {
+                                                                      "type":  "tax",
+                                                                      "format":  "html",
+                                                                      "path":  "C:/Users/10255/Documents/财税分析报告/20261012_151152_841/税务风险分析报告.html",
+                                                                      "bytes":  101565,
+                                                                      "sha256":  "40c8d07207f3c66f92825da11845763bfb97657e95ae48121c0cd938642375a8"
+                                                                  },
+                                                                  {
+                                                                      "type":  "financial",
+                                                                      "format":  "pptx",
+                                                                      "path":  "C:/Users/10255/Documents/财税分析报告/20261012_151152_963/财务分析报告.pptx",
+                                                                      "bytes":  2135388,
+                                                                      "sha256":  "59b824f4d95f5549ffdd6ab4510cfe37ac8acbb909b8f607708ec2753b91f3d4"
+                                                                  },
+                                                                  {
+                                                                      "type":  "tax",
+                                                                      "format":  "pptx",
+                                                                      "path":  "C:/Users/10255/Documents/财税分析报告/20261012_151215_939/税务风险分析报告.pptx",
+                                                                      "bytes":  3593622,
+                                                                      "sha256":  "e598898aba345d697fb16a687191e60047ae189bf95a456d1e1b8b566d36f630"
+                                                                  }
+                                                              ],
+                                                  "parityProven":  false
+                                              }
+                     },
+    "sourceFiles":  [
+                        {
+                            "path":  "app/salaryraisepanel.h",
+                            "sha256":  "f6ffefbc28e05569163480cf6a0a38c1e7cdf73058e95193f2f8754bf37bad93",
+                            "encoding":  "UTF-8 without BOM"
+                        },
+                        {
+                            "path":  "app/smarttaxworkspace.h",
+                            "sha256":  "2fa8bef251df6e8c7943e97ba4d15c536366dfc6624137dc24c669982fb38f46",
+                            "encoding":  "UTF-8 without BOM"
+                        },
+                        {
+                            "path":  "app/smarttaxworkspace.cpp",
+                            "sha256":  "6c80572c26bc1f21c2da145f4125f890e19a1b69daeabf351c2421a743cd2d6a",
+                            "encoding":  "UTF-8 without BOM"
+                        },
+                        {
+                            "path":  "tests/salary-raise-test.cpp",
+                            "sha256":  "3a89250669585552ea97cca19cfb352390b0c5c83285ec7d92f2810b78df494f",
+                            "encoding":  "UTF-8 without BOM"
+                        },
+                        {
+                            "path":  "tests/salary-raise-test.pro",
+                            "sha256":  "b5042e2f40b0d9f03d4a1758eed0dec9db2095edd9da9b4f5b35fdffa47f7b43",
+                            "encoding":  "UTF-8 without BOM"
+                        }
+                    ],
+    "rollback":  {
+                     "source":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9 in separate worktree",
+                     "runtime":  "complete unified _02 directory"
+                 },
+    "nextStep":  "User acceptance from independent START.cmd, then slick-emu coordinates integration; preserve fixed baseline and complete unified _02 package."
+}

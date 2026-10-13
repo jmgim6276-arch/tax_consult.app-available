@@ -2,7 +2,9 @@
 #define MAINWINDOW_H
 
 #include "analysisparameters.h"
+#include "analysisreview.h"
 #include "moduledefinition.h"
+#include "workauthorization.h"
 
 #include <QMainWindow>
 #include <QMap>
@@ -10,13 +12,22 @@
 class AnalysisWorkspace;
 class QListWidget;
 class QStackedWidget;
+class QPushButton;
+class QFrame;
+class QLabel;
+class QLineEdit;
+class SmartTaxWorkspace;
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget* parent = 0);
+    explicit MainWindow(QWidget* parent = 0, WorkAuthorization* authorization = nullptr);
+    WorkAuthorization* Authorization() const { return m_authorization; }
+#ifdef CAISHUI_ACCOUNT_CLIENT
+    void SetAccountClient(class AccountClient* client);
+#endif
 
     void RegisterModule(const AnalysisModuleDefinition& definition);
     void ShowPreviewReadyState();
@@ -26,6 +37,10 @@ public slots:
                              quint64 requestId,
                              bool passed,
                              const QString& message);
+    void SetInvoicePreview(const QString& moduleId, quint64 requestId,
+                           const InvoicePreviewData& preview);
+    void SetFinancialPreview(const QString& moduleId, quint64 requestId,
+                             const FinancialPreviewData& preview);
     void SetGenerating(const QString& moduleId, quint64 requestId, bool generating);
     void SetReportReady(const QString& moduleId,
                         quint64 requestId,
@@ -33,6 +48,8 @@ public slots:
     void SetModuleError(const QString& moduleId,
                         quint64 requestId,
                         const QString& message);
+    void SetAnalysisReady(const QString& moduleId, quint64 requestId, const AnalysisSummary& summary);
+    void SetExportReady(const QString& moduleId, quint64 requestId, const QString& path);
 
 signals:
     void ValidationRequested(const QString& moduleId,
@@ -43,18 +60,40 @@ signals:
                              quint64 requestId,
                              const QStringList& filePaths,
                              const AnalysisParameters& parameters);
+    void ReviewRequested(const QString& moduleId, quint64 requestId, const QStringList& files,
+                         const AnalysisParameters& parameters);
+    void ExportRequested(const QString& moduleId, quint64 requestId, const AnalysisExportRequest& request);
+
+protected:
+    void changeEvent(QEvent* event) override;
 
 private slots:
     void ActivateModule(int row);
+    void ShowCoursesPage();
 
 private:
     AnalysisWorkspace* FindWorkspace(const QString& moduleId) const;
+    void ShowAccountPage();
+    void SetSidebarCollapsed(bool collapsed);
+    void UpdateSidebarResources(const QString& scenarioId);
 
 private:
     QListWidget* m_moduleList;
     QStackedWidget* m_workspaceStack;
+    QFrame* m_sidebar = nullptr;
+    QWidget* m_sidebarResources = nullptr;
+    QString m_sidebarScenarioId;
+    QLabel* m_headerTitle = nullptr;
+    QLineEdit* m_headerSearch = nullptr;
+    SmartTaxWorkspace* m_smartTax = nullptr;
+    QPushButton* m_sidebarToggle = nullptr;
+    QPushButton* m_courseButton = nullptr;
+    QWidget* m_coursePage = nullptr;
     QMap<QString, AnalysisWorkspace*> m_workspaces;
     QMap<QString, QWidget*> m_workspacePages;
+    WorkAuthorization* m_authorization;
+    QWidget* m_accountPage = nullptr;
+    QPushButton* m_accountButton = nullptr;
 };
 
 #endif // MAINWINDOW_H

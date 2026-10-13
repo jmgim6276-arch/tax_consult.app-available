@@ -1,0 +1,7 @@
+﻿U7 _4 approved post-fix Qt visual test build, 2026-10-08
+Source worktree: checkpoint/20261008-u7-footer-visual-fix = 583c924508e214ec09b5de9f163d6577f26e78f8
+Command: qmake tests/smart-tax-test.pro CONFIG+=release; mingw32-make -j2
+Exit: 0
+Qt test EXE SHA256: CD0D01EDBCAE3BF0627555871FF5983B0F56655F5E8B0CC6A5C89E8A94B81BD6
+Raw build output: sibling worktree build/smart-tax-test/u7-4-visual-build.txt (local ignored artifact)
+Screenshots are from same-source Qt test program, not captured directly from package EXE.

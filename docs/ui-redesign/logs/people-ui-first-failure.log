@@ -1,0 +1,21 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+PASS   : SmartTaxTest::peopleFullResultFitsViewport(1248x828-2-people-300000)
+PASS   : SmartTaxTest::peopleFullResultFitsViewport(1248x828-2-people-5e+6)
+PASS   : SmartTaxTest::peopleFullResultFitsViewport(1248x828-5-people-300000)
+PASS   : SmartTaxTest::peopleFullResultFitsViewport(1248x828-5-people-5e+6)
+PASS   : SmartTaxTest::peopleFullResultFitsViewport(1360x860-2-people-300000)
+PASS   : SmartTaxTest::peopleFullResultFitsViewport(1360x860-2-people-5e+6)
+PASS   : SmartTaxTest::peopleFullResultFitsViewport(1360x860-5-people-300000)
+PASS   : SmartTaxTest::peopleFullResultFitsViewport(1360x860-5-people-5e+6)
+FAIL!  : SmartTaxTest::peoplePageRestoresSharedHost() '!workspace->ResultHtml().isEmpty()' returned FALSE. ()
+..\..\tests\smart-tax-test.cpp(1359) : failure location
+FAIL!  : SmartTaxTest::peopleDeductionDialogs() Compared values are not the same
+   Actual   (workspace->findChild<QLineEdit*>("smartTaxInput_social")->text()): "0.00"
+   Expected (QStringLiteral("1000.00"))                                       : "1000.00"
+..\..\tests\smart-tax-test.cpp(1435) : failure location
+PASS   : SmartTaxTest::peopleSyncSourceBehavior()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 11 passed, 2 failed, 0 skipped, 0 blacklisted, 12357ms
+********* Finished testing of SmartTaxTest *********

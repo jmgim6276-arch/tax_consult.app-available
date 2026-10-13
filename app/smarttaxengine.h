@@ -4,6 +4,8 @@
 #include <QList>
 #include <QMap>
 #include <QStringList>
+#include "socialcontribution.h"
+#include "deductionitems.h"
 
 struct SmartTaxField
 {
@@ -31,10 +33,15 @@ struct SmartTaxRequest
     enum Unit { Yuan, TenThousandYuan };
     Unit unit = Yuan;
     QMap<QString, double> values;
+    bool hasSocialRules = false;
+    bool requireSocialConfirmation = false; // Annual Qt entry points; legacy oracle callers stay available.
+    SocialContributionRules socialRules;
+    DeductionSnapshot deductions;
     struct Shareholder {
         int type = 0; // natural person, limited company, sole proprietorship, partnership
         double share = 0; // percentage points, exactly two decimal places
         bool generalPartner = false;
+        int slotIndex = -1; // zero-based visual slot; -1 keeps legacy sequential report numbering
     };
     QList<Shareholder> shareholders;
     QList<QMap<QString,double>> records;
@@ -46,6 +53,15 @@ struct SmartTaxRow
     QString id, label, explanation;
     double value;
     bool percent = false;
+};
+
+struct BatchPlanningRowResult
+{
+    double monthlySalary = 0;
+    double annualBonus = 0;
+    double tax = 0;
+    double burdenPercent = 0;
+    double net = 0;
 };
 
 struct SmartTaxResult
@@ -60,6 +76,10 @@ struct SmartTaxResult
     QStringList recordNames;
     QString reportHtml; // Full historical report; empty for numerical scenarios.
     QString detailHtml; // Original active calculation explanation, including all branches.
+    QString contributionRegion;
+    int contributionVersion = 0;
+    int deductionVersion = 0;
+    QList<BatchPlanningRowResult> batchRows; // Same order as immutable recordsInYuan.
 };
 
 class SmartTaxEngine
@@ -67,6 +87,7 @@ class SmartTaxEngine
 public:
     static QList<SmartTaxScenario> Scenarios();
     static SmartTaxResult Calculate(const SmartTaxRequest& request);
+    static int RecordLimit(const QString& scenarioId);
 };
 
 #endif

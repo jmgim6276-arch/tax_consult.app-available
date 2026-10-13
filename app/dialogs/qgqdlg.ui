@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>QGQDlg</class>
+ <widget class="QDialog" name="QGQDlg">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>940</width><height>760</height></rect></property>
+  <property name="minimumSize"><size><width>720</width><height>520</height></size></property>
+  <property name="windowTitle"><string>股权转让与分红计税</string></property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>18</number></property><property name="topMargin"><number>18</number></property>
+   <property name="rightMargin"><number>18</number></property><property name="bottomMargin"><number>18</number></property>
+   <item><widget class="QLabel" name="intro"><property name="text"><string>选择投资者与被投资主体，测算本次股权所得。金额单位为元。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QTabWidget" name="tabs"/></item>
+   <item><layout class="QHBoxLayout" name="footer">
+    <item><widget class="QLabel" name="scope"><property name="text"><string>关联关系与比例供复核记录；本工具不据此调整交易价格或判定交易性质。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+    <item><widget class="QPushButton" name="close"><property name="text"><string>返回算税工具</string></property></widget></item>
+   </layout></item>
+  </layout>
+  <widget class="QWidget" name="transferDetails">
+   <layout class="QGridLayout" name="transferGrid">
+    <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>8</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>8</number></property>
+    <property name="horizontalSpacing"><number>16</number></property><property name="verticalSpacing"><number>6</number></property>
+    <item row="0" column="0"><widget class="QLabel" name="sellerLabel"><property name="text"><string>转让方（选填）</string></property><property name="buddy"><cstring>seller</cstring></property></widget></item>
+    <item row="0" column="1"><widget class="QLabel" name="buyerLabel"><property name="text"><string>受让方（选填）</string></property><property name="buddy"><cstring>buyer</cstring></property></widget></item>
+    <item row="1" column="0"><widget class="QLineEdit" name="seller"><property name="maxLength"><number>100</number></property><property name="accessibleName"><string>转让方</string></property></widget></item>
+    <item row="1" column="1"><widget class="QLineEdit" name="buyer"><property name="maxLength"><number>100</number></property><property name="accessibleName"><string>受让方</string></property></widget></item>
+    <item row="2" column="0"><widget class="QLabel" name="priceLabel"><property name="text"><string>本次转让价格（元）</string></property><property name="buddy"><cstring>price</cstring></property></widget></item>
+    <item row="2" column="1"><widget class="QLabel" name="costLabel"><property name="text"><string>对应原始实缴投资（元）</string></property><property name="buddy"><cstring>cost</cstring></property></widget></item>
+    <item row="3" column="0"><widget class="QLineEdit" name="price"><property name="maxLength"><number>18</number></property><property name="accessibleName"><string>本次转让价格，元</string></property></widget></item>
+    <item row="3" column="1"><widget class="QLineEdit" name="cost"><property name="maxLength"><number>18</number></property><property name="accessibleName"><string>本次转让对应原始实缴投资，元</string></property></widget></item>
+    <item row="4" column="0"><widget class="QLabel" name="shareLabel"><property name="text"><string>本次转让的持股比例（%）</string></property><property name="buddy"><cstring>share</cstring></property></widget></item>
+    <item row="4" column="1"><widget class="QLabel" name="relationshipLabel"><property name="text"><string>转让双方关联关系</string></property><property name="buddy"><cstring>relationship</cstring></property></widget></item>
+    <item row="5" column="0"><widget class="QLineEdit" name="share"><property name="maxLength"><number>10</number></property><property name="accessibleName"><string>本次转让的持股比例，百分比</string></property></widget></item>
+    <item row="5" column="1"><widget class="QComboBox" name="relationship"><property name="accessibleName"><string>转让双方关联关系</string></property><item><property name="text"><string>待确认</string></property></item><item><property name="text"><string>无关联关系</string></property></item><item><property name="text"><string>有关联关系</string></property></item></widget></item>
+    <item row="6" column="0" colspan="2"><widget class="QLabel" name="amountBasis"><property name="text"><string>价格和实缴投资均按本次转让部分填写；溢价 = 价格 − 对应实缴投资，比例不再重复乘算。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

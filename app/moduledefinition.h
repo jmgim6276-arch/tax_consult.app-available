@@ -34,7 +34,7 @@ struct FileRequirement
 
 struct AnalysisModuleDefinition
 {
-    enum Workflow { FileAnalysis, SmartTax };
+    enum Workflow { FileAnalysis, SmartTax, ResourceLibrary };
     QString id;
     QString title;
     QString description;

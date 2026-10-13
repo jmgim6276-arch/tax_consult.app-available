@@ -16,7 +16,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-FileSlotWidget::FileSlotWidget(const FileRequirement& requirement, QWidget* parent)
+FileSlotWidget::FileSlotWidget(const FileRequirement& requirement, QWidget* parent, bool compact)
     : QFrame(parent),
       m_requirement(requirement),
       m_fileNameLabel(0),
@@ -25,18 +25,13 @@ FileSlotWidget::FileSlotWidget(const FileRequirement& requirement, QWidget* pare
       m_removeButton(0)
 {
     setObjectName("fileSlot");
+    setProperty("compact", compact);
     setProperty("filled", false);
     setProperty("state", "empty");
     setAcceptDrops(true);
-    setMinimumHeight(240);
+    setMinimumHeight(compact ? 64 : 240);
+    if (compact) setMaximumHeight(70);
     setAccessibleName(m_requirement.title + QStringLiteral("文件上传区域"));
-
-    QVBoxLayout* rootLayout = new QVBoxLayout(this);
-    rootLayout->setContentsMargins(24, 22, 24, 22);
-    rootLayout->setSpacing(10);
-
-    QHBoxLayout* headingLayout = new QHBoxLayout();
-    headingLayout->setSpacing(12);
 
     QLabel* iconLabel = new QLabel(this);
     iconLabel->setObjectName("fileTypeIcon");
@@ -53,11 +48,6 @@ FileSlotWidget::FileSlotWidget(const FileRequirement& requirement, QWidget* pare
     m_removeButton->setToolTip(QStringLiteral("移除已选择的文件"));
     m_removeButton->setAccessibleName(QStringLiteral("移除%1文件").arg(m_requirement.title));
     m_removeButton->hide();
-
-    headingLayout->addWidget(iconLabel);
-    headingLayout->addWidget(titleLabel);
-    headingLayout->addStretch();
-    headingLayout->addWidget(m_removeButton);
 
     QLabel* hintLabel = new QLabel(m_requirement.hint, this);
     hintLabel->setObjectName("fileSlotHint");
@@ -78,13 +68,45 @@ FileSlotWidget::FileSlotWidget(const FileRequirement& requirement, QWidget* pare
     m_browseButton->setAccessibleName(QStringLiteral("选择%1文件").arg(m_requirement.title));
     m_browseButton->setMinimumHeight(38);
 
-    rootLayout->addLayout(headingLayout);
-    rootLayout->addWidget(hintLabel);
-    rootLayout->addSpacing(10);
-    rootLayout->addWidget(m_fileNameLabel);
-    rootLayout->addWidget(m_stateLabel);
-    rootLayout->addStretch();
-    rootLayout->addWidget(m_browseButton, 0, Qt::AlignLeft);
+    if (compact)
+    {
+        QHBoxLayout* rootLayout = new QHBoxLayout(this);
+        rootLayout->setContentsMargins(12, 8, 12, 8);
+        rootLayout->setSpacing(12);
+        QVBoxLayout* fileDetails = new QVBoxLayout();
+        fileDetails->setContentsMargins(0, 0, 0, 0);
+        fileDetails->setSpacing(2);
+        fileDetails->addWidget(titleLabel);
+        fileDetails->addWidget(m_fileNameLabel);
+        fileDetails->addWidget(m_stateLabel);
+        rootLayout->addWidget(iconLabel);
+        rootLayout->addLayout(fileDetails, 1);
+        rootLayout->addWidget(m_removeButton);
+        rootLayout->addWidget(m_browseButton);
+        hintLabel->hide();
+        m_stateLabel->hide();
+        setToolTip(m_requirement.hint + QStringLiteral("\n") + m_stateLabel->text());
+        m_stateLabel->setWordWrap(false);
+    }
+    else
+    {
+        QVBoxLayout* rootLayout = new QVBoxLayout(this);
+        rootLayout->setContentsMargins(24, 22, 24, 22);
+        rootLayout->setSpacing(10);
+        QHBoxLayout* headingLayout = new QHBoxLayout();
+        headingLayout->setSpacing(12);
+        headingLayout->addWidget(iconLabel);
+        headingLayout->addWidget(titleLabel);
+        headingLayout->addStretch();
+        headingLayout->addWidget(m_removeButton);
+        rootLayout->addLayout(headingLayout);
+        rootLayout->addWidget(hintLabel);
+        rootLayout->addSpacing(10);
+        rootLayout->addWidget(m_fileNameLabel);
+        rootLayout->addWidget(m_stateLabel);
+        rootLayout->addStretch();
+        rootLayout->addWidget(m_browseButton, 0, Qt::AlignLeft);
+    }
 
     connect(m_browseButton, &QPushButton::clicked, this, &FileSlotWidget::BrowseForFile);
     connect(m_removeButton, &QToolButton::clicked, this, &FileSlotWidget::ClearFile);
@@ -123,6 +145,7 @@ void FileSlotWidget::SetFilePath(const QString& filePath)
         m_fileNameLabel->setToolTip(QDir::toNativeSeparators(filePath));
         m_stateLabel->setText(QStringLiteral("文件格式不支持，请选择：%1")
                               .arg(m_requirement.extensions.join(", ").toUpper()));
+        if (property("compact").toBool()) setToolTip(m_stateLabel->text());
         m_browseButton->setText(QStringLiteral("选择其他文件"));
         m_removeButton->hide();
         style()->unpolish(this);
@@ -227,6 +250,7 @@ void FileSlotWidget::RefreshState()
         UpdateFileNameLabel();
         m_fileNameLabel->setToolTip(QDir::toNativeSeparators(m_filePath));
         m_stateLabel->setText(QStringLiteral("已选择，等待内容校验"));
+        if (property("compact").toBool()) setToolTip(m_requirement.hint + QStringLiteral("\n") + m_stateLabel->text());
         m_browseButton->setText(QStringLiteral("重新选择"));
         m_removeButton->show();
     }
@@ -236,6 +260,7 @@ void FileSlotWidget::RefreshState()
         m_fileNameLabel->setText(QStringLiteral("尚未选择文件"));
         m_fileNameLabel->setToolTip(QString());
         m_stateLabel->setText(QStringLiteral("可拖放文件到此处，或点击下方按钮选择"));
+        if (property("compact").toBool()) setToolTip(m_requirement.hint + QStringLiteral("\n") + m_stateLabel->text());
         m_browseButton->setText(QStringLiteral("选择文件"));
         m_removeButton->hide();
     }

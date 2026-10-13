@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>QKPJSDlg</class><widget class="QDialog" name="QKPJSDlg">
+<property name="windowTitle"><string>开票计税</string></property>
+<property name="geometry"><rect><x>0</x><y>0</y><width>940</width><height>680</height></rect></property>
+<layout class="QVBoxLayout" name="verticalLayout">
+<item><widget class="QLabel" name="intro"><property name="text"><string>一般纳税人与小规模分别填写，金额单位为元。复用原版单笔开票模型；计税口径与实际合同、发票及申报期间需核对。输入框回车或点击“测算”开始计算。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+<item><widget class="QTabWidget" name="tabs"/></item>
+<item><widget class="QLabel" name="missingHelp"><property name="text"><string>辅助功能待恢复：进项抵扣操作演示、企业涉险讲解、纳税人类型与企业税种说明、销售合同填写。当前主计算支持全部已迁入的销项/进项及企业类型分支。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+<item><widget class="QPushButton" name="close"><property name="text"><string>返回算税工具</string></property></widget></item>
+</layout></widget><resources/><connections/></ui>

@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QRegularExpression>
 
 QDateTime g_timeStart = QDateTime::currentDateTime();
 
@@ -125,7 +126,7 @@ int main(int argc, char* argv[])
     SWFX_MS risk;
     risk.epart = eswfx_part_srcbfy;
     risk.strTitle = QStringLiteral("测试风险提示");
-    risk.strMS = QStringLiteral("用于验证 HTML 特殊字符转义：<script>");
+    risk.strMS = QStringLiteral("用于验证 HTML 特殊字符转义：<script>window.reportTextExecuted=true</script> & {value} \\n");
     result.vecWeak.push_back(risk);
 
     SWFX_MS positive;
@@ -145,6 +146,18 @@ int main(int argc, char* argv[])
 
     QString outputDirectory;
     QString errorMessage;
+    ReportOutputSelection selection;
+    const QString selectedType = application.arguments().value(4);
+    const QString selectedFormat = application.arguments().value(5);
+    if (!selectedType.isEmpty() || !selectedFormat.isEmpty())
+    {
+        if ((selectedType != "financial" && selectedType != "tax")
+                || (selectedFormat != "html" && selectedFormat != "pptx")) return 8;
+        selection.financial = selectedType == "financial";
+        selection.tax = !selection.financial;
+        selection.html = selectedFormat == "html";
+        selection.pptx = !selection.html;
+    }
     if (!NativeReportRenderer::RenderReportPackage(
             report,
             financialResult,
@@ -152,10 +165,33 @@ int main(int argc, char* argv[])
             QStringLiteral("业务参数：测试"),
             outputDirectory,
             errorMessage,
-            requestedOutputRoot))
+            requestedOutputRoot, ehy_QT, etheme_random, etheme_random,
+            eqylx_xgm, eqysx_xwqy, edq_sq,
+            application.arguments().value(2), application.arguments().value(3), selection))
     {
         QTextStream(stderr) << errorMessage << endl;
         return 2;
+    }
+
+    if (!QRegularExpression(QStringLiteral("^[0-9]{8}_[0-9]{6}_[0-9]{3}(_[0-9]+)?$")).match(
+            QFileInfo(outputDirectory).fileName()).hasMatch())
+    {
+        QTextStream(stderr) << "Report directory timestamp must use ASCII digits" << endl;
+        return 14;
+    }
+
+    if (!selectedType.isEmpty())
+    {
+        const QString expected = (selection.financial ? QStringLiteral("财务分析报告.")
+                                                       : QStringLiteral("税务风险分析报告.")) + selectedFormat;
+        const QStringList actual = QDir(outputDirectory).entryList(QStringList() << "*.html" << "*.pptx", QDir::Files);
+        if (actual != (QStringList() << expected)) return 9;
+        QFile output(QDir(outputDirectory).filePath(expected));
+        if (!output.open(QIODevice::ReadOnly) || output.size() < 1024) return 10;
+        if (selection.pptx && output.read(4) != QByteArray("PK\003\004", 4)) return 11;
+        if (selection.html && !QFileInfo(QDir(outputDirectory).filePath("assets/historical/echarts.min.js")).isFile()) return 12;
+        QTextStream(stdout) << "PASS: selected " << selectedType << " " << selectedFormat << "; only requested report exists: " << outputDirectory << endl;
+        return 0;
     }
 
     const QString financialHtmlPath = outputDirectory + QStringLiteral("/财务分析报告.html");
@@ -169,6 +205,12 @@ int main(int argc, char* argv[])
         return 3;
     const QString financialHtml = QString::fromUtf8(financialHtmlFile.readAll());
     const QString taxHtml = QString::fromUtf8(taxHtmlFile.readAll());
+    if (!taxHtml.contains(risk.strMS.toHtmlEscaped())
+            || taxHtml.contains(QStringLiteral("<script>window.reportTextExecuted=true</script>")))
+    {
+        QTextStream(stderr) << "Tax narrative must remain literal text" << endl;
+        return 15;
+    }
     // The archived s_nMSType == 1 branch omits the asset and liability detail
     // tables together, independently of the selected theme. Keep the five
     // mandatory tables and require a complete optional pair in other branches.
@@ -184,6 +226,17 @@ int main(int argc, char* argv[])
         {
             QTextStream(stderr) << "Missing financial table: " << caption << endl;
             return 4;
+        }
+    }
+    // These synthetic amounts must survive both report writers as readable
+    // ASCII decimal text, regardless of Windows native-digit overrides.
+    for (const QString& html : {financialHtml, taxHtml})
+    {
+        if (!html.contains(QStringLiteral(">120.00</td>"))
+                || !html.contains(QStringLiteral(">72.00</td>")))
+        {
+            QTextStream(stderr) << "Report amount formatting changed" << endl;
+            return 13;
         }
     }
     const bool hasAssetTable = financialHtml.contains(QStringLiteral("资产类关键项目变动情况说明"));
@@ -213,6 +266,7 @@ int main(int argc, char* argv[])
             || !taxHtml.contains(QStringLiteral("资产类科目税务风险分析"))
             || !taxHtml.contains(QStringLiteral("企业往来款项税务风险分析"))
             || !taxHtml.contains(QStringLiteral("税务健康度得分"))
+            || taxHtml.contains(QStringLiteral("data-report-fallback="))
             || financialHtml.contains(QStringLiteral("<script src=\"http"))
             || taxHtml.contains(QStringLiteral("<script src=\"http"))
             || !taxHtml.contains(QStringLiteral("assets/historical/chart.umd.js"))

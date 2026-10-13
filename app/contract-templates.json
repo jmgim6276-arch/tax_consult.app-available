@@ -1,0 +1,1321 @@
+[
+  {
+    "id": "ldht",
+    "title": "劳动合同",
+    "sha256": "5cb924b767c1dd4265901ee8eab06b4f43dd329558f2246a9959322501b4965d",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "封面用人单位名称"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "封面劳动者姓名"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "用人单位名称"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "法定代表人"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "单位地址"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "单位联系电话"
+      },
+      {
+        "id": "$VALUE7",
+        "label": "劳动者姓名"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "身份证号"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "性别"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "出生年月"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "现住址"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "最高学历"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "本人手机号"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "合同期限方式编号"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "固定期限起始年"
+      },
+      {
+        "id": "$VALUE16",
+        "label": "固定期限起始月"
+      },
+      {
+        "id": "$VALUE17",
+        "label": "固定期限起始日"
+      },
+      {
+        "id": "$VALUE18",
+        "label": "固定期限结束年"
+      },
+      {
+        "id": "$VALUE19",
+        "label": "固定期限结束月"
+      },
+      {
+        "id": "$VALUE20",
+        "label": "固定期限结束日"
+      },
+      {
+        "id": "$VALUE21",
+        "label": "无固定期限起始年"
+      },
+      {
+        "id": "$VALUE22",
+        "label": "无固定期限起始月"
+      },
+      {
+        "id": "$VALUE23",
+        "label": "无固定期限起始日"
+      },
+      {
+        "id": "$VALUE24",
+        "label": "工作任务"
+      },
+      {
+        "id": "$VALUE25",
+        "label": "任务期限起始年"
+      },
+      {
+        "id": "$VALUE26",
+        "label": "任务期限起始月"
+      },
+      {
+        "id": "$VALUE27",
+        "label": "任务期限起始日"
+      },
+      {
+        "id": "$VALUE28",
+        "label": "任务期限结束年"
+      },
+      {
+        "id": "$VALUE29",
+        "label": "任务期限结束月"
+      },
+      {
+        "id": "$VALUE30",
+        "label": "任务期限结束日"
+      },
+      {
+        "id": "$VALUE31",
+        "label": "试用期月数"
+      },
+      {
+        "id": "$VALUE32",
+        "label": "试用期起始年"
+      },
+      {
+        "id": "$VALUE33",
+        "label": "试用期起始月"
+      },
+      {
+        "id": "$VALUE34",
+        "label": "试用期起始日"
+      },
+      {
+        "id": "$VALUE35",
+        "label": "试用期结束年"
+      },
+      {
+        "id": "$VALUE36",
+        "label": "试用期结束月"
+      },
+      {
+        "id": "$VALUE37",
+        "label": "试用期结束日"
+      },
+      {
+        "id": "$VALUE38",
+        "label": "工作岗位"
+      },
+      {
+        "id": "$VALUE39",
+        "label": "工作所在地"
+      },
+      {
+        "id": "$VALUE40",
+        "label": "工作时间方式编号"
+      },
+      {
+        "id": "$VALUE41",
+        "label": "月工资（元）"
+      },
+      {
+        "id": "$VALUE42",
+        "label": "试用期月工资（元）"
+      },
+      {
+        "id": "$VALUE43",
+        "label": "其他约定事项"
+      },
+      {
+        "id": "$VALUE44",
+        "label": "签订年"
+      },
+      {
+        "id": "$VALUE45",
+        "label": "签订月"
+      },
+      {
+        "id": "$VALUE46",
+        "label": "签订日"
+      }
+    ]
+  },
+  {
+    "id": "lwht",
+    "title": "劳务合同",
+    "sha256": "61e44c67e0b2f72316537ac8b0f89dd33f366a64baf19179563383ecb4498150",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "甲方名称"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "甲方联系电话"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "甲方通讯地址"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "乙方姓名"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "乙方联系电话"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "乙方通讯地址"
+      },
+      {
+        "id": "$VALUE7",
+        "label": "合同起始年"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "合同起始月"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "合同起始日"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "合同结束年"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "合同结束月"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "合同结束日"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "岗位工作内容"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "劳务报酬总额（元）"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "劳务报酬大写"
+      },
+      {
+        "id": "$VALUE16",
+        "label": "甲方解除提前通知天数"
+      },
+      {
+        "id": "$VALUE17",
+        "label": "乙方解除提前通知天数"
+      },
+      {
+        "id": "$VALUE18",
+        "label": "终止后移交天数"
+      },
+      {
+        "id": "$VALUE19",
+        "label": "签字栏填写内容"
+      },
+      {
+        "id": "$VALUE20",
+        "label": "甲方签订年"
+      },
+      {
+        "id": "$VALUE21",
+        "label": "甲方签订月"
+      },
+      {
+        "id": "$VALUE22",
+        "label": "甲方签订日"
+      },
+      {
+        "id": "$VALUE23",
+        "label": "乙方签订年"
+      },
+      {
+        "id": "$VALUE24",
+        "label": "乙方签订月"
+      },
+      {
+        "id": "$VALUE25",
+        "label": "乙方签订日"
+      },
+      {
+        "id": "$VALUE26",
+        "label": "乙方身份证号"
+      }
+    ]
+  },
+  {
+    "id": "jjht",
+    "title": "居间合同",
+    "sha256": "acf96fd17cb9da0322ef2b63af2ba839da2e8d3beda5e14a1ec2d139385346a9",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "销售方名称"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "销售方联系电话"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "销售方联系地址"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "居间方姓名"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "居间方联系电话"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "居间方联系地址"
+      },
+      {
+        "id": "$VALUE7",
+        "label": "产品状况描述"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "委托起始年"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "委托起始月"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "委托起始日"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "委托结束年"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "委托结束月"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "委托结束日"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "居间报酬（元）"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "居间报酬大写"
+      },
+      {
+        "id": "$VALUE16",
+        "label": "报酬支付天数"
+      },
+      {
+        "id": "$VALUE17",
+        "label": "隐瞒欺诈违约金（元）"
+      },
+      {
+        "id": "$VALUE18",
+        "label": "保密违约金（元）"
+      },
+      {
+        "id": "$VALUE19",
+        "label": "签字栏填写内容"
+      },
+      {
+        "id": "$VALUE20",
+        "label": "甲方签订年"
+      },
+      {
+        "id": "$VALUE21",
+        "label": "甲方签订月"
+      },
+      {
+        "id": "$VALUE22",
+        "label": "甲方签订日"
+      },
+      {
+        "id": "$VALUE23",
+        "label": "乙方签订年"
+      },
+      {
+        "id": "$VALUE24",
+        "label": "乙方签订月"
+      },
+      {
+        "id": "$VALUE25",
+        "label": "乙方签订日"
+      },
+      {
+        "id": "$VALUE26",
+        "label": "居间方身份证号"
+      }
+    ]
+  },
+  {
+    "id": "jkht",
+    "title": "借款合同",
+    "sha256": "efe38d85e2477fd1daa7132e40755e34f331a0259725d3f69cbaf48a3ac285c7",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "出借人名称"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "出借人证件号码"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "出借人地址"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "出借人联系电话"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "借款公司名称"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "借款公司税号"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "借款公司地址"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "借款公司联系电话"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "借款金额大写"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "借款金额（元）"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "挪用借款违约比例（%）"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "借款起始年"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "借款起始月"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "借款起始日"
+      },
+      {
+        "id": "$VALUE16",
+        "label": "借款结束年"
+      },
+      {
+        "id": "$VALUE17",
+        "label": "借款结束月"
+      },
+      {
+        "id": "$VALUE18",
+        "label": "借款结束日"
+      },
+      {
+        "id": "$VALUE19",
+        "label": "年利率（%）"
+      },
+      {
+        "id": "$VALUE20",
+        "label": "付息周期（月）"
+      },
+      {
+        "id": "$VALUE21",
+        "label": "发放借款工作日数"
+      },
+      {
+        "id": "$VALUE22",
+        "label": "乙方开户行"
+      },
+      {
+        "id": "$VALUE23",
+        "label": "乙方账户名称"
+      },
+      {
+        "id": "$VALUE24",
+        "label": "乙方账号"
+      },
+      {
+        "id": "$VALUE25",
+        "label": "甲方开户行"
+      },
+      {
+        "id": "$VALUE26",
+        "label": "甲方账户名称"
+      },
+      {
+        "id": "$VALUE27",
+        "label": "甲方账号"
+      },
+      {
+        "id": "$VALUE28",
+        "label": "逾期还款每日违约比例（%）"
+      },
+      {
+        "id": "$VALUE29",
+        "label": "还款逾期天数"
+      },
+      {
+        "id": "$VALUE30",
+        "label": "逾期发放每日违约比例（%）"
+      },
+      {
+        "id": "$VALUE31",
+        "label": "甲方签订年"
+      },
+      {
+        "id": "$VALUE32",
+        "label": "甲方签订月"
+      },
+      {
+        "id": "$VALUE33",
+        "label": "甲方签订日"
+      },
+      {
+        "id": "$VALUE34",
+        "label": "乙方盖章名称"
+      },
+      {
+        "id": "$VALUE35",
+        "label": "乙方签订年"
+      },
+      {
+        "id": "$VALUE36",
+        "label": "乙方签订月"
+      },
+      {
+        "id": "$VALUE37",
+        "label": "乙方签订日"
+      },
+      {
+        "id": "$VALUE38",
+        "label": "还款调整提前通知天数"
+      },
+      {
+        "id": "$VALUE39",
+        "label": "出借人名称栏标题"
+      },
+      {
+        "id": "$VALUE40",
+        "label": "出借人证件栏标题"
+      },
+      {
+        "id": "$VALUE41",
+        "label": "出借人地址栏前缀"
+      },
+      {
+        "id": "$VALUE42",
+        "label": "生效条款签章连接文字"
+      },
+      {
+        "id": "$VALUE43",
+        "label": "甲方签章方式文字"
+      },
+      {
+        "id": "$VALUE44",
+        "label": "甲方签字栏补充内容"
+      },
+      {
+        "id": "$VALUE45",
+        "label": "甲方签章名称"
+      },
+      {
+        "id": "$VALUE46",
+        "label": "合同标题前缀"
+      }
+    ]
+  },
+  {
+    "id": "xsht",
+    "title": "销售合同",
+    "sha256": "a449c04c5fc7c586093968e3907b8187b244455850233a17a1ac26252dd32724",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "甲方公司名称"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "甲方公司税号"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "甲方地址"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "甲方联系电话"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "乙方公司名称"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "乙方公司税号"
+      },
+      {
+        "id": "$VALUE7",
+        "label": "乙方地址"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "乙方联系电话"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "产品名称"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "规格型号"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "数量"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "单价"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "明细总价"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "合同含税总价（元）"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "合同总价大写"
+      },
+      {
+        "id": "$VALUE16",
+        "label": "预付款工作日数"
+      },
+      {
+        "id": "$VALUE17",
+        "label": "预付款比例（%）"
+      },
+      {
+        "id": "$VALUE18",
+        "label": "预付款金额（元）"
+      },
+      {
+        "id": "$VALUE19",
+        "label": "预付款大写"
+      },
+      {
+        "id": "$VALUE20",
+        "label": "验收后付款工作日数"
+      },
+      {
+        "id": "$VALUE21",
+        "label": "验收后付款比例（%）"
+      },
+      {
+        "id": "$VALUE22",
+        "label": "验收后付款金额（元）"
+      },
+      {
+        "id": "$VALUE23",
+        "label": "验收后付款大写"
+      },
+      {
+        "id": "$VALUE24",
+        "label": "质保金比例（%）"
+      },
+      {
+        "id": "$VALUE25",
+        "label": "质保金金额（元）"
+      },
+      {
+        "id": "$VALUE26",
+        "label": "质保金大写"
+      },
+      {
+        "id": "$VALUE27",
+        "label": "质保金支付工作日数"
+      },
+      {
+        "id": "$VALUE28",
+        "label": "交货工作日数"
+      },
+      {
+        "id": "$VALUE29",
+        "label": "交货地点"
+      },
+      {
+        "id": "$VALUE30",
+        "label": "运费承担方"
+      },
+      {
+        "id": "$VALUE31",
+        "label": "验收工作日数"
+      },
+      {
+        "id": "$VALUE32",
+        "label": "问题处理工作日数"
+      },
+      {
+        "id": "$VALUE33",
+        "label": "质保月数"
+      },
+      {
+        "id": "$VALUE34",
+        "label": "售后响应小时数"
+      },
+      {
+        "id": "$VALUE35",
+        "label": "方案提出工作日数"
+      },
+      {
+        "id": "$VALUE36",
+        "label": "逾期付款每日违约比例（%）"
+      },
+      {
+        "id": "$VALUE37",
+        "label": "付款逾期工作日数"
+      },
+      {
+        "id": "$VALUE38",
+        "label": "逾期交货每日违约比例（%）"
+      },
+      {
+        "id": "$VALUE39",
+        "label": "交货逾期工作日数"
+      },
+      {
+        "id": "$VALUE41",
+        "label": "甲方盖章名称"
+      },
+      {
+        "id": "$VALUE42",
+        "label": "甲方签订年"
+      },
+      {
+        "id": "$VALUE43",
+        "label": "甲方签订月"
+      },
+      {
+        "id": "$VALUE44",
+        "label": "甲方签订日"
+      },
+      {
+        "id": "$VALUE45",
+        "label": "乙方盖章名称"
+      },
+      {
+        "id": "$VALUE46",
+        "label": "乙方签订年"
+      },
+      {
+        "id": "$VALUE47",
+        "label": "乙方签订月"
+      },
+      {
+        "id": "$VALUE48",
+        "label": "乙方签订日"
+      },
+      {
+        "id": "$VALUE49",
+        "label": "收款开户行"
+      },
+      {
+        "id": "$VALUE50",
+        "label": "收款账号"
+      },
+      {
+        "id": "$VALUE51",
+        "label": "收款账户名称"
+      }
+    ]
+  },
+  {
+    "id": "kpjdht",
+    "title": "开票加点销售合同",
+    "sha256": "2be1083a83adb7385748ddcb16f826787f8ba237475972a476cc27ad366632d2",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "甲方公司名称"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "甲方地址"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "甲方联系方式"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "乙方公司名称"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "乙方地址"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "乙方联系方式"
+      },
+      {
+        "id": "$VALUE7",
+        "label": "提供的货物或服务"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "发票类型"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "约定加点比例（%）"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "原合同价格"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "算式中的加点比例（%）"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "调整后含税总价"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "付款天数"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "甲方开户银行"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "甲方银行账号"
+      },
+      {
+        "id": "$VALUE16",
+        "label": "甲方账户名称"
+      },
+      {
+        "id": "$VALUE18",
+        "label": "甲方盖章名称"
+      },
+      {
+        "id": "$VALUE19",
+        "label": "甲方签订年"
+      },
+      {
+        "id": "$VALUE20",
+        "label": "甲方签订月"
+      },
+      {
+        "id": "$VALUE21",
+        "label": "甲方签订日"
+      },
+      {
+        "id": "$VALUE22",
+        "label": "乙方盖章名称"
+      },
+      {
+        "id": "$VALUE23",
+        "label": "乙方签订年"
+      },
+      {
+        "id": "$VALUE24",
+        "label": "乙方签订月"
+      },
+      {
+        "id": "$VALUE25",
+        "label": "乙方签订日"
+      },
+      {
+        "id": "$VALUE26",
+        "label": "甲方税号"
+      },
+      {
+        "id": "$VALUE27",
+        "label": "乙方税号"
+      },
+      {
+        "id": "$VALUE28",
+        "label": "含税总价大写"
+      }
+    ]
+  },
+  {
+    "id": "zcht",
+    "title": "租车协议",
+    "sha256": "e176308910545134fa666e8410335df0ab77f59a8b2245749973e460c1bc8b70",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "出租方姓名"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "出租方身份证号"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "出租方联系电话"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "出租方联系地址"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "承租方名称"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "承租方税号"
+      },
+      {
+        "id": "$VALUE7",
+        "label": "承租方联系电话"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "承租方联系地址"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "汽车品牌"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "车牌号码"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "交付车辆天数"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "租赁起始年"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "租赁起始月"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "租赁起始日"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "租赁结束年"
+      },
+      {
+        "id": "$VALUE16",
+        "label": "租赁结束月"
+      },
+      {
+        "id": "$VALUE17",
+        "label": "租赁结束日"
+      },
+      {
+        "id": "$VALUE18",
+        "label": "租赁月数"
+      },
+      {
+        "id": "$VALUE19",
+        "label": "月租金（元）"
+      },
+      {
+        "id": "$VALUE20",
+        "label": "租金总额（元）"
+      },
+      {
+        "id": "$VALUE21",
+        "label": "租金总额大写"
+      },
+      {
+        "id": "$VALUE22",
+        "label": "支付周期（月）"
+      },
+      {
+        "id": "$VALUE23",
+        "label": "提前支付天数"
+      },
+      {
+        "id": "$VALUE24",
+        "label": "押金（元）"
+      },
+      {
+        "id": "$VALUE26",
+        "label": "乙方签章名称"
+      },
+      {
+        "id": "$VALUE27",
+        "label": "甲方签署年"
+      },
+      {
+        "id": "$VALUE28",
+        "label": "甲方签署月"
+      },
+      {
+        "id": "$VALUE29",
+        "label": "甲方签署日"
+      },
+      {
+        "id": "$VALUE30",
+        "label": "乙方签署年"
+      },
+      {
+        "id": "$VALUE31",
+        "label": "乙方签署月"
+      },
+      {
+        "id": "$VALUE32",
+        "label": "乙方签署日"
+      },
+      {
+        "id": "$VALUE33",
+        "label": "收款账户名称"
+      },
+      {
+        "id": "$VALUE34",
+        "label": "收款账号"
+      },
+      {
+        "id": "$VALUE35",
+        "label": "收款开户行"
+      }
+    ]
+  },
+  {
+    "id": "zfht",
+    "title": "租房合同",
+    "sha256": "171a96e0506be69417c927e5b17cbca98c9b36f1c06c747aa4fa05f4c14e5a53",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "出租方名称"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "出租方证件号码"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "出租方电话"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "出租方联系地址"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "承租方名称"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "承租方税号"
+      },
+      {
+        "id": "$VALUE7",
+        "label": "承租方电话"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "承租方联系地址"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "房屋地址"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "计租建筑面积（平方米）"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "使用面积（平方米）"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "租赁起始年"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "租赁起始月"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "租赁起始日"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "租赁结束年"
+      },
+      {
+        "id": "$VALUE16",
+        "label": "租赁结束月"
+      },
+      {
+        "id": "$VALUE17",
+        "label": "租赁结束日"
+      },
+      {
+        "id": "$VALUE18",
+        "label": "含税月租金（元）"
+      },
+      {
+        "id": "$VALUE19",
+        "label": "月租金大写"
+      },
+      {
+        "id": "$VALUE20",
+        "label": "租金总额（元）"
+      },
+      {
+        "id": "$VALUE21",
+        "label": "租金总额大写"
+      },
+      {
+        "id": "$VALUE22",
+        "label": "物业月单价（元／平方米）"
+      },
+      {
+        "id": "$VALUE23",
+        "label": "全年物业费（元）"
+      },
+      {
+        "id": "$VALUE24",
+        "label": "全年物业费大写"
+      },
+      {
+        "id": "$VALUE25",
+        "label": "支付周期（月）"
+      },
+      {
+        "id": "$VALUE26",
+        "label": "提前支付天数"
+      },
+      {
+        "id": "$VALUE27",
+        "label": "收款账户名称"
+      },
+      {
+        "id": "$VALUE28",
+        "label": "收款账号"
+      },
+      {
+        "id": "$VALUE29",
+        "label": "收款开户行"
+      },
+      {
+        "id": "$VALUE30",
+        "label": "甲方承担的其他费用"
+      },
+      {
+        "id": "$VALUE31",
+        "label": "乙方承担的费用"
+      },
+      {
+        "id": "$VALUE32",
+        "label": "费用条款补充内容"
+      },
+      {
+        "id": "$VALUE33",
+        "label": "无法提供房屋违约比例（%）"
+      },
+      {
+        "id": "$VALUE34",
+        "label": "提前收回房屋违约比例（%）"
+      },
+      {
+        "id": "$VALUE35",
+        "label": "甲方通知送达地址"
+      },
+      {
+        "id": "$VALUE36",
+        "label": "乙方通知送达地址"
+      },
+      {
+        "id": "$VALUE37",
+        "label": "甲方签章名称"
+      },
+      {
+        "id": "$VALUE38",
+        "label": "乙方签章名称"
+      },
+      {
+        "id": "$VALUE39",
+        "label": "甲方签署年"
+      },
+      {
+        "id": "$VALUE40",
+        "label": "甲方签署月"
+      },
+      {
+        "id": "$VALUE41",
+        "label": "甲方签署日"
+      },
+      {
+        "id": "$VALUE42",
+        "label": "乙方签署年"
+      },
+      {
+        "id": "$VALUE43",
+        "label": "乙方签署月"
+      },
+      {
+        "id": "$VALUE44",
+        "label": "乙方签署日"
+      },
+      {
+        "id": "$VALUE45",
+        "label": "租金支付条款补充内容"
+      }
+    ]
+  },
+  {
+    "id": "singlesj",
+    "title": "收据",
+    "sha256": "b931204bdfab3eda023ab0f9c4fb554e362a84dee27599b6ef393625b6cf5045",
+    "fields": [
+      {
+        "id": "$VALUE1",
+        "label": "销售方姓名"
+      },
+      {
+        "id": "$VALUE2",
+        "label": "销售方身份证号"
+      },
+      {
+        "id": "$VALUE3",
+        "label": "销售方联系电话"
+      },
+      {
+        "id": "$VALUE4",
+        "label": "销售方联系地址"
+      },
+      {
+        "id": "$VALUE5",
+        "label": "品名及规格"
+      },
+      {
+        "id": "$VALUE6",
+        "label": "单位"
+      },
+      {
+        "id": "$VALUE7",
+        "label": "数量"
+      },
+      {
+        "id": "$VALUE8",
+        "label": "单价"
+      },
+      {
+        "id": "$VALUE9",
+        "label": "金额"
+      },
+      {
+        "id": "$VALUE10",
+        "label": "备注"
+      },
+      {
+        "id": "$VALUE11",
+        "label": "合计金额大写"
+      },
+      {
+        "id": "$VALUE12",
+        "label": "收款年"
+      },
+      {
+        "id": "$VALUE13",
+        "label": "收款月"
+      },
+      {
+        "id": "$VALUE14",
+        "label": "收款日"
+      },
+      {
+        "id": "$VALUE15",
+        "label": "购货单位"
+      }
+    ]
+  }
+]

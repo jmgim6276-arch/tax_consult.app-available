@@ -1,0 +1,4 @@
+PASS: business Deploy without a library source was rejected before build or deploy
+Exit code: 1
+Guard: Business deployment requires -LibraryPath or SYY_LIBRARY_PATH
+PASS: existing deployment directory timestamp unchanged

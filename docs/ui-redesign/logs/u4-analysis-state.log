@@ -1,0 +1,33 @@
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/analysis-workspace-state-test'
+g++ -c -fno-keep-inline-dllexport -pipe -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads -DUNICODE -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -I..\..\tests -I. -I..\..\app -IC:\Users\10255\Qt\5.9\mingw53_32\include -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtWidgets -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtGui -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtANGLE -IC:\Users\10255\Qt\5.9\mingw53_32\include\QtCore -Irelease -IC:\Users\10255\Qt\5.9\mingw53_32\mkspecs\win32-g++  -o release\analysis-workspace-state-test.o ..\..\tests\analysis-workspace-state-test.cpp
+g++ -Wl,-s -Wl,-subsystem,console -mthreads -o release\analysis-workspace-state-test.exe object_script.analysis-workspace-state-test.Release  -LC:\Users\10255\Qt\5.9\mingw53_32\lib C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Widgets.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Gui.a C:\Users\10255\Qt\5.9\mingw53_32\lib\libQt5Core.a
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/analysis-workspace-state-test'
+powershell.exe : setGeometry: Unable to set geometry 1120x620+960+456 on QWidgetWindow/'inlinePreviewWindow'. Resulting
+geometry:  1120x429+960+456 (frame: 8, 31, 8, 8, custom margin: 0, 0, 0, 0, minimum size: 271x54, maximum size:
+16777215x16777215).
+At line:2 char:227
++ ...  FullName); powershell.exe -NoProfile -ExecutionPolicy Bypass -File . ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (setGeometry: Un...7215x16777215).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+PASS: financial lifecycle, four invoice tabs, real file list and unavailable capability state
+PASS: analysis workspace request-lifecycle regression test completed.

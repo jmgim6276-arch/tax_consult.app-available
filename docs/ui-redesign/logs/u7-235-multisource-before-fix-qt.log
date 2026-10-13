@@ -1,0 +1,17 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE invoice-uplift outerScroll= 0 formScroll= 0 resultTop= 430 resultBottom= 750
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY invoice-uplift calculate= QPoint(459,384) clear= QPoint(780,384)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE annual-planning outerScroll= 0 formScroll= 0 resultTop= 511 resultBottom= 641
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY annual-planning calculate= QPoint(476,450) clear= QPoint(811,450)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE salary outerScroll= 0 formScroll= 0 resultTop= 480 resultBottom= 743
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY salary calculate= QPoint(483,408) clear= QPoint(840,408)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE multi-source-income outerScroll= 0 formScroll= 0 resultTop= 484 resultBottom= 766
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY multi-source-income calculate= QPoint(467,421) clear= QPoint(830,423)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() MULTI_SOURCE_FIELDS top= 197 height= 204 actionHeight= 42
+FAIL!  : SmartTaxTest::recordingViewportAndResultReveal() 'std::abs(action->mapTo(&window,QPoint()).y()-439)<=10' returned FALSE. ()
+..\..\tests\smart-tax-test.cpp(925) : failure location
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 2212ms
+********* Finished testing of SmartTaxTest *********

@@ -1,0 +1,101 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60",
+  "source": {
+    "file": "qlzbcjdlg.cpp",
+    "sha256": "9bd99c1578a58898bc79e4d1967c7ba7de391ae159658839bc17b2a872a15d4d",
+    "methods": [
+      "on_radioButton_zdcz_clicked",
+      "on_radioButton_bdcz_clicked",
+      "on_radioButton_dwtc_clicked",
+      "on_radioButton_ygtc_clicked",
+      "on_radioButton_gcxct_clicked",
+      "on_radioButton_fgcxct_clicked",
+      "on_radioButton_jjxcy_clicked"
+    ],
+    "note": "Original constant explanation paragraphs; no calculations modified."
+  },
+  "references": [
+    {
+      "name": "屏幕截图 2026-10-12 172203.png",
+      "sha256": "caa29b22fe35a17f1c57d8ac57e73e559a3187096a659faedae167dc8ff74eba"
+    },
+    {
+      "name": "屏幕截图 2026-10-12 172211.png",
+      "sha256": "67fc08b1eb104333fb3838e10c8721e4f969cdd52c62dec9384447bb83249b24"
+    },
+    {
+      "name": "屏幕截图 2026-10-12 172314.png",
+      "sha256": "067f9b93d202d39729920094ae5162ef27f9f581071cc93104cc22ad2942549a"
+    },
+    {
+      "name": "屏幕截图 2026-10-12 172321.png",
+      "sha256": "d170e880cfb18543ead707d9abe10259e65533177930e8bc6d399a8db79bc002"
+    }
+  ],
+  "wages": {
+    "status": "User authorized original screenshot numbers on 2026-10-12; requested no historical-reference text in the UI. No verified year is claimed.",
+    "unit": "yuan/month",
+    "verifiedYear": null,
+    "regions": 32,
+    "compiledData": "SeveranceUi::Wages in app/severancepanel.h"
+  },
+  "notesParagraphCounts": [
+    7,
+    10,
+    8,
+    7,
+    9,
+    6,
+    12
+  ],
+  "animations": [
+    {
+      "file": "bcjmgs.gif",
+      "sourceFile": "bcjmgs",
+      "sourceSha256": "d3ea961c51154201e1fc7a16881af7f590ca6d58af886ad62b9903f537a6f053",
+      "sha256": "1eaa6a166509fcff9a787f7df2aa734df84e706ed67ba8d8d93196a6ec84bddd",
+      "size": [
+        656,
+        583
+      ],
+      "frames": 256,
+      "adaptation": "Restored only the six-byte GIF signature; every remaining byte is unchanged."
+    },
+    {
+      "file": "norn1.gif",
+      "sourceFile": "norn1",
+      "sourceSha256": "304982239caafc7ae7d46f5a8fe08773ad3eb103004431c63c2c36360f589086",
+      "sha256": "5ca5f8f52048a1995a9c3e7da22755748abe4b50e2c12b98db39ce76b9c966d3",
+      "size": [
+        547,
+        562
+      ],
+      "frames": 69,
+      "adaptation": "Restored only the six-byte GIF signature; every remaining byte is unchanged."
+    },
+    {
+      "file": "ldhtdq.gif",
+      "sourceFile": "ldhtdq",
+      "sourceSha256": "a688a02058bdd06645317aeaf79a0be39e21c152433759dcd12753072c9b20ed",
+      "sha256": "9c8462416713a0e63ea60178a14a795816e982f64cd6ef75bc3a97d8d73ed91f",
+      "size": [
+        514,
+        220
+      ],
+      "frames": 143,
+      "adaptation": "Restored only the six-byte GIF signature; every remaining byte is unchanged."
+    },
+    {
+      "file": "nobc.gif",
+      "sourceFile": "nobc",
+      "sourceSha256": "a6ea9e40e921602f839fdc9fc8698c136b86869e4f582d6f3454dd12a817d822",
+      "sha256": "dfb9e4afade8820db72cb06fb7d384db2aa422047a26cfab5d6492387d6aa0b8",
+      "size": [
+        964,
+        427
+      ],
+      "frames": 213,
+      "adaptation": "Restored only the six-byte GIF signature; every remaining byte is unchanged."
+    }
+  ]
+}

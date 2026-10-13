@@ -1,6 +1,7 @@
 QT += core gui widgets printsupport
 
 TEMPLATE = app
+include(../app/legacy-ppt.pri)
 TARGET = financial-business-smoke
 CONFIG += console c++11
 CONFIG -= app_bundle
@@ -49,3 +50,5 @@ win32-g++ {
 RESOURCES += ../app/historical-report-resources.qrc
 
 SOURCES += ../app/historicalhtmlrenderer.cpp ../app/historicaltaxrenderer.cpp ../app/historicaltaxsource.cpp
+
+include(../app/historicaltaxpresentation.pri)

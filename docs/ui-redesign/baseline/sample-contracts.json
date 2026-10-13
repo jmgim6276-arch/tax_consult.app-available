@@ -1,0 +1,62 @@
+[
+    {
+        "result": {
+            "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+            "conclusion": "",
+            "detailSha256": "b5ed7baf7a168d4e7300721cca6da55dd3a5b60c8bdae12f50ad6f5e715cbebe",
+            "error": "",
+            "errorField": "",
+            "ok": true,
+            "reportSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "rows": [
+            ],
+            "source": "qkpjddlg.cpp::Calc",
+            "title": "开票加点与报价"
+        },
+        "scenarioId": "invoice-uplift",
+        "unit": 0,
+        "values": {
+            "burden": 3,
+            "general": 1,
+            "gross": 100000,
+            "incomeRate": 25,
+            "invoiceType": 0,
+            "region": 0,
+            "supplierUplift": 0
+        }
+    },
+    {
+        "result": {
+            "basis": "按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。",
+            "conclusion": "",
+            "detailSha256": "789736f2e37854a6bd45a2ce654dae1cd00217ee569b6adf13daf093675789f9",
+            "error": "",
+            "errorField": "",
+            "ok": true,
+            "reportSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "rows": [
+            ],
+            "source": "qgzchdlg.cpp::on_pushButton_calc_clicked",
+            "title": "年薪规划与社保联动"
+        },
+        "scenarioId": "annual-planning",
+        "unit": 0,
+        "values": {
+            "extraFundRate": 0,
+            "fund": 500,
+            "fundMax": 0,
+            "fundMin": 0,
+            "fundRate": 0,
+            "gross": 300000,
+            "linked": 0,
+            "medicalRate": 0,
+            "months": 12,
+            "pensionRate": 0,
+            "social": 1000,
+            "socialMax": 0,
+            "socialMin": 0,
+            "special": 2000,
+            "unemploymentRate": 0
+        }
+    }
+]

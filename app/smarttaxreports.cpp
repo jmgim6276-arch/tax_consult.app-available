@@ -5,6 +5,7 @@
 #include "historicalhtmlrenderer.h"
 #include <QFile>
 #include <QRegularExpression>
+#include <QSet>
 #include <cmath>
 
 namespace {
@@ -83,21 +84,35 @@ SmartTaxResult SmartTaxReports::Generate(const SmartTaxRequest& request,SmartTax
 {
     QMap<QString,double> v=result.inputsInYuan;
     QString specification,body,error;
+    QList<int> reportSlots;
     if(request.scenarioId==QStringLiteral("equity-structure")) {
         if(request.shareholders.isEmpty() || request.shareholders.size()>10)
             return Error(result,QStringLiteral("请填写 1 至 10 位股东。"),"shareholders");
         vector<COLLIDES_IMAGE_INFO> owners; vector<int> indices;
+        QSet<int> reservedSlots;
+        for(const SmartTaxRequest::Shareholder& owner:request.shareholders) {
+            if(owner.slotIndex<-1 || owner.slotIndex>=10
+                    || (owner.slotIndex>=0 && reservedSlots.contains(owner.slotIndex)))
+                return Error(result,QStringLiteral("股东席位须在 1 至 10 号之间且不能重复。"),"shareholders");
+            if(owner.slotIndex>=0) reservedSlots.insert(owner.slotIndex);
+        }
         qint64 total=0; bool allLimited=true;
         for(const SmartTaxRequest::Shareholder& owner:request.shareholders) {
             if(owner.type<0 || owner.type>3 || !std::isfinite(owner.share) || owner.share<=0 || owner.share>100
                     || std::abs(owner.share*100-std::round(owner.share*100))>0.000001)
                 return Error(result,QStringLiteral("股东身份须有效，持股比例须大于 0、不超过 100%，最多两位小数。"),"shareholders");
+            int slot=owner.slotIndex;
+            if(slot<0) {
+                slot=0;
+                while(reservedSlots.contains(slot)) ++slot;
+                reservedSlots.insert(slot);
+            }
             COLLIDES_IMAGE_INFO item; item.eGDType=static_cast<ENUM_GD_TYPE>(owner.type);
             item.dbl=owner.share; item.bGP=owner.generalPartner; item.nIndex=owners.size();
-            indices.push_back(owners.size()); owners.push_back(item);
+            indices.push_back(slot); owners.push_back(item); reportSlots<<slot;
             total+=qRound64(owner.share*100); allLimited=allLimited && !owner.generalPartner;
-            SmartTaxRow row; row.id=QStringLiteral("owner%1").arg(owners.size());
-            row.label=QStringLiteral("第 %1 号股东持股比例").arg(owners.size()); row.value=owner.share; row.percent=true;
+            SmartTaxRow row; row.id=QStringLiteral("owner%1").arg(slot+1);
+            row.label=QStringLiteral("第 %1 号股东持股比例").arg(slot+1); row.value=owner.share; row.percent=true;
             result.rows<<row;
         }
         if(total!=10000) return Error(result,QStringLiteral("持股比例合计为 %1%，请调整为 100%。").arg(total/100.0,0,'f',2),"shareholders");
@@ -110,7 +125,11 @@ SmartTaxResult SmartTaxReports::Generate(const SmartTaxRequest& request,SmartTax
         HistoricalEquitySource source;
         if(!source.GenerateReport(owners,indices,companyRules,specification,body,error)) return Error(result,error);
         result.conclusion=QStringLiteral("股权设计分析报告已生成，包含持股结构、控制权及股东身份分析。");
-        result.notes<<QStringLiteral("此处分析一层直接持股关系；各股东编号与输入表格行号一致。");
+        bool sparseSlots=false;
+        for(int i=0;i<reportSlots.size();++i) if(reportSlots[i]!=i) sparseSlots=true;
+        result.notes<< (sparseSlots
+            ? QStringLiteral("此处分析一层直接持股关系；各股东编号与股权图中的席位一致。")
+            : QStringLiteral("此处分析一层直接持股关系；各股东编号与输入表格行号一致。"));
     } else {
         static const char* keys[]={"cash","receivables","inventory","fixedAssets","intangibles","otherReceivables",
             "shortLoans","longLoans","payables","payroll","taxPayable","otherPayables","capital","capitalReserve",
@@ -143,7 +162,7 @@ SmartTaxResult SmartTaxReports::Generate(const SmartTaxRequest& request,SmartTax
     const QStringList types={QStringLiteral("自然人"),QStringLiteral("有限公司"),QStringLiteral("个人独资企业"),QStringLiteral("合伙企业")};
     for(int i=0;i<request.shareholders.size();++i) {
         const auto& owner=request.shareholders[i];
-        context+=QStringLiteral("<tr><td>第 %1 号股东</td><td>%2，%3%%4</td></tr>").arg(i+1)
+        context+=QStringLiteral("<tr><td>第 %1 号股东</td><td>%2，%3%%4</td></tr>").arg(reportSlots[i]+1)
             .arg(types.value(owner.type),QString::number(owner.share,'f',2),v["targetType"]==1 ? (owner.generalPartner?QStringLiteral("，GP 普通合伙人"):QStringLiteral("，LP 有限合伙人")):QString());
     }
     context+=QStringLiteral("</table><p>来源：%1。保留原版报告逻辑和措辞；未据此核准现行政策或个案适用性。</p></section>").arg(result.source.toHtmlEscaped());

@@ -1,11 +1,14 @@
 param(
     [ValidateSet('debug', 'release')]
     [string]$Configuration = 'release',
+    [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')]
+    [string]$ApplicationVersion = '0.2.0.914',
     [string]$QtRoot = '',
     [string]$MingwRoot = '',
     [string]$ExcelParserPath = '',
     [string]$PdfParserPath = '',
     [string]$PdfiumDllPath = '',
+    [string]$LibraryPath = '',
     [switch]$EnableBusinessEngine,
     [switch]$Deploy,
     [switch]$Clean
@@ -23,6 +26,27 @@ $resolvedPdfParserPath = $null
 $resolvedPdfiumDllPath = $null
 $buildPdfParser = $false
 $cargoTargetDirectory = $null
+$resolvedLibraryPath = $null
+if (-not $LibraryPath) { $LibraryPath = $env:SYY_LIBRARY_PATH }
+if ($LibraryPath) {
+    $resolvedLibraryPath = [IO.Path]::GetFullPath($LibraryPath)
+    if (-not (Test-Path -LiteralPath (Join-Path $resolvedLibraryPath 'index.json') -PathType Leaf)) {
+        throw 'LibraryPath must point to an imported library directory containing index.json.'
+    }
+}
+if ($EnableBusinessEngine -and $Deploy -and -not $resolvedLibraryPath) {
+    throw 'Business deployment requires -LibraryPath <imported library directory> or SYY_LIBRARY_PATH; refusing to create a runnable package with an empty library.'
+}
+
+function Copy-LibraryAssets([string]$destinationRoot) {
+    if (-not $resolvedLibraryPath) { return }
+    $targetLibrary = [IO.Path]::GetFullPath((Join-Path $destinationRoot 'library'))
+    if ([StringComparer]::OrdinalIgnoreCase.Equals($targetLibrary.TrimEnd('\'), $resolvedLibraryPath.TrimEnd('\'))) { return }
+    [void](New-Item -ItemType Directory -Force -Path $targetLibrary)
+    Get-ChildItem -LiteralPath $resolvedLibraryPath | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $targetLibrary -Recurse -Force
+    }
+}
 
 if (-not (Test-Path -LiteralPath $projectFile)) {
     throw "UI shell project is missing: $projectFile"
@@ -250,6 +274,7 @@ try {
     Push-Location $effectiveBuildDir
     try {
         $qmakeArguments = @($effectiveProjectFile, "CONFIG+=$Configuration")
+        $qmakeArguments += "CAISHUI_APP_VERSION=$ApplicationVersion"
         if ($EnableBusinessEngine) {
             $qmakeArguments += 'CONFIG+=business_engine'
         }
@@ -337,6 +362,9 @@ if ($EnableBusinessEngine) {
         -Force
 }
 
+Copy-LibraryAssets (Split-Path -Parent $exePath)
+if ($resolvedLibraryPath) { $resolvedLibraryPath = Join-Path (Split-Path -Parent $exePath) 'library' }
+
 if ($Deploy) {
     $deployTool = Join-Path $qtBin 'windeployqt.exe'
     if (-not (Test-Path -LiteralPath $deployTool)) {
@@ -357,6 +385,14 @@ if ($Deploy) {
 
     $deployedExePath = Join-Path $deployDir 'caishui-ui-shell.exe'
     Copy-Item -LiteralPath $exePath -Destination $deployedExePath
+    $socialDataSource = Join-Path $repoRoot 'app\assets\social-contribution\regions.json'
+    $socialDataDirectory = Join-Path $deployDir 'social-contribution'
+    [void](New-Item -ItemType Directory -Force -Path $socialDataDirectory)
+    Copy-Item -LiteralPath $socialDataSource -Destination (Join-Path $socialDataDirectory 'regions.json') -Force
+    $deductionDataSource = Join-Path $repoRoot 'app\deduction-items\rules.json'
+    $deductionDataDirectory = Join-Path $deployDir 'deduction-items'
+    New-Item -ItemType Directory -Path $deductionDataDirectory -Force | Out-Null
+    Copy-Item -LiteralPath $deductionDataSource -Destination (Join-Path $deductionDataDirectory 'rules.json') -Force
     if ($EnableBusinessEngine) {
         # Inputs may come from a previous deployment. Use the copies already
         # staged beside the built EXE, which survive replacing deployDir.
@@ -395,6 +431,7 @@ if ($Deploy) {
         $env:Path = $originalDeployPath
     }
 
+    Copy-LibraryAssets $deployDir
     $exePath = $deployedExePath
 }
 

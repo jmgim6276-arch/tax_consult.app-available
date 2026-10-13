@@ -1,0 +1,7 @@
+# Issue #10: server runtime; never bundle this environment with the desktop app.
+Django>=5.2,<5.3
+djangorestframework>=3.16,<3.17
+psycopg[binary]>=3.2,<4
+argon2-cffi>=25,<26
+waitress>=3,<4
+django-otp>=1.6,<2

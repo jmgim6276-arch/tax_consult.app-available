@@ -1,0 +1,2 @@
+PASS: parameter library source passed guard; next preflight rejected missing sentinel worker before build
+PASS: environment library source passed guard; next preflight rejected missing sentinel worker before build

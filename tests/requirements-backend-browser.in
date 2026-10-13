@@ -1,0 +1,2 @@
+# Optional test tooling only; excluded from backend runtime and client packages.
+playwright>=1.55,<2

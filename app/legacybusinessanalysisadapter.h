@@ -15,6 +15,9 @@ public:
     AnalysisGenerationResult Generate(const QString& moduleId,
                                       const QStringList& filePaths,
                                       const AnalysisParameters& parameters) override;
+    AnalysisReviewResult Review(const QString& moduleId, const QStringList& filePaths,
+                                const AnalysisParameters& parameters) override;
+    AnalysisGenerationResult Export(const QString& moduleId, const AnalysisExportRequest& request) override;
 
 private:
     class Impl;

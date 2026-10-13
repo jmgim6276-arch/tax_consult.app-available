@@ -5,12 +5,15 @@
 #include "invoicereportrenderer.h"
 #include "legacyfinancialanalysisengine.h"
 #include "nativereportrenderer.h"
+#include "analysisreportcomposer.h"
 #include "parsecwtj.h"
 #include "swtjzb.h"
 
 #include <QDateTime>
 #include <QFileInfo>
 #include <QMap>
+#include <QDir>
+#include <QUuid>
 #include <QtGlobal>
 
 QDateTime g_timeStart = QDateTime::currentDateTime();
@@ -25,6 +28,45 @@ struct BusinessContext
     ENUM_CWBB_DQ region;
     QString summary;
 };
+
+QStringList FileVersions(const QStringList& paths)
+{
+    QStringList versions;
+    for (const QString& path : paths)
+    {
+        const QFileInfo file(path);
+        versions.append(QStringLiteral("%1:%2").arg(file.size()).arg(file.lastModified().toMSecsSinceEpoch()));
+    }
+    return versions;
+}
+
+FinancialPreviewData FinancialPreview(const CWBB& report)
+{
+    const AnalysisReportDocument document = AnalysisReportComposer::Compose(
+        report, CWZT_RESULT(), SWFX_RESULT(), QString());
+    FinancialPreviewData preview;
+    preview.company = document.company;
+    preview.period = document.period;
+    preview.amountUnit = document.amountUnit;
+    const auto addAmount = [&preview, &document](const QString& source, const QString& label) {
+        for (const ReportComparisonRow& row : document.incomeRows)
+            if (row.label == source) { preview.values.append({label, row.currentValue, false}); return; }
+        for (const ReportComparisonRow& row : document.expenseRows)
+            if (row.label == source) { preview.values.append({label, row.currentValue, false}); return; }
+    };
+    addAmount(QStringLiteral("营业收入"), QStringLiteral("收入金额"));
+    addAmount(QStringLiteral("营业成本"), QStringLiteral("成本金额"));
+    addAmount(QStringLiteral("税金及附加"), QStringLiteral("税金金额"));
+    double periodExpenses = 0.0;
+    for (const ReportComparisonRow& row : document.expenseRows)
+        if (row.label != QStringLiteral("税金及附加")) periodExpenses += row.currentValue;
+    preview.values.append({QStringLiteral("费用金额（期间费用）"), periodExpenses, false});
+    addAmount(QStringLiteral("利润总额"), QStringLiteral("利润金额（利润总额）"));
+    for (const QString& label : {QStringLiteral("营业利润率"), QStringLiteral("毛利率"), QStringLiteral("净利率")})
+        for (const ReportMetric& metric : document.financialMetrics)
+            if (metric.label == label && metric.hasValue) preview.values.append({label, metric.value, true});
+    return preview;
+}
 
 bool LoadBusinessContext(const AnalysisParameters& parameters,
                          BusinessContext& context,
@@ -87,10 +129,16 @@ class LegacyBusinessAnalysisAdapter::Impl
 public:
     QString validatedModuleId;
     QStringList validatedFiles;
+    QStringList validatedVersions;
     AnalysisParameters validatedParameters;
     CWBB validatedReport;
     InvoiceAnalysisResult validatedInvoices;
     BusinessContext context;
+    QString analysisId;
+    CWBB reviewedReport;
+    BusinessContext reviewedContext;
+    CWZT_RESULT reviewedFinancial;
+    SWFX_RESULT reviewedTax;
 };
 
 LegacyBusinessAnalysisAdapter::LegacyBusinessAnalysisAdapter()
@@ -108,6 +156,8 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
     const QStringList& filePaths,
     const AnalysisParameters& parameters)
 {
+    if (moduleId == QStringLiteral("financial-statements"))
+        m_impl->analysisId.clear();
     m_impl->validatedModuleId.clear();
     m_impl->validatedFiles.clear();
     m_impl->validatedParameters = AnalysisParameters();
@@ -142,9 +192,35 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
         m_impl->validatedModuleId = moduleId;
         m_impl->validatedFiles = filePaths;
         m_impl->validatedParameters = parameters;
-        return AnalysisValidationResult(
+        AnalysisValidationResult validation(
             true,
             QStringLiteral("进项、销项发票字段、企业身份及金额数据校验通过"));
+        validation.invoicePreview.purchaseCount = m_impl->validatedInvoices.purchaseRecords.size();
+        validation.invoicePreview.salesCount = m_impl->validatedInvoices.salesRecords.size();
+        const auto appendPreview = [](const QVector<InvoiceRecord>& records,
+                                      QVector<QStringList>& preview, bool purchase) {
+            const int limit = qMin(records.size(), 1000);
+            preview.reserve(limit);
+            for (int index = 0; index < limit; ++index)
+            {
+                const InvoiceRecord& record = records.at(index);
+                preview.append(QStringList()
+                    << QString::number(index + 1)
+                    << (record.digitalNumber.isEmpty() ? record.invoiceNumber : record.digitalNumber)
+                    << (purchase ? record.buyerName : record.sellerName)
+                    << record.issueDate << record.productName
+                    << QString::number(record.amount, 'f', 2)
+                    << QString::number(record.taxRate, 'g', 8)
+                    << QString::number(record.taxAmount, 'f', 2)
+                    << QString::number(record.totalAmount, 'f', 2)
+                    << record.invoiceType << record.status << record.issuer);
+            }
+        };
+        appendPreview(m_impl->validatedInvoices.purchaseRecords,
+                      validation.invoicePreview.purchaseRows, true);
+        appendPreview(m_impl->validatedInvoices.salesRecords,
+                      validation.invoicePreview.salesRows, false);
+        return validation;
     }
     if (moduleId != QStringLiteral("financial-statements"))
         return AnalysisValidationResult(false, QStringLiteral("不支持的分析模块"));
@@ -168,6 +244,7 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
     }
 
     std::vector<QString> paths;
+    const QStringList versions = FileVersions(filePaths);
     for (const QString& filePath : filePaths)
         paths.push_back(filePath);
     std::vector<CWBB> reports;
@@ -186,9 +263,14 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
     m_impl->validatedFiles = filePaths;
     m_impl->validatedParameters = parameters;
     m_impl->validatedReport = reports.front();
-    return AnalysisValidationResult(
+    if (versions != FileVersions(filePaths))
+        return AnalysisValidationResult(false, QStringLiteral("导入过程中财务报表发生变化，请重新导入"));
+    m_impl->validatedVersions = versions;
+    AnalysisValidationResult validation(
         true,
         QStringLiteral("资产负债表、利润表及报告期间校验通过（PDF 仅解析文本型报表，不执行 OCR）"));
+    validation.financialPreview = FinancialPreview(m_impl->validatedReport);
+    return validation;
 }
 
 AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Generate(
@@ -265,10 +347,132 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Generate(
             m_impl->context.industry,
             static_cast<ENUM_Report_Theme>(financialTheme),
             static_cast<ENUM_Report_Theme>(taxTheme),
-            m_impl->context.taxpayerType, m_impl->context.enterpriseSize, m_impl->context.region))
+            m_impl->context.taxpayerType, m_impl->context.enterpriseSize, m_impl->context.region,
+            parameters.reportAppearance.pptTheme.isEmpty() ? parameters.reportAppearance.financialPptTheme : parameters.reportAppearance.pptTheme,
+            parameters.reportAppearance.pptTheme.isEmpty() ? parameters.reportAppearance.taxPptTheme : parameters.reportAppearance.pptTheme))
     {
         return AnalysisGenerationResult(false, QString(), renderError);
     }
 
     return AnalysisGenerationResult(true, outputDirectory, QStringLiteral("HTML 和 PPTX 报告已生成"));
+}
+
+AnalysisReviewResult LegacyBusinessAnalysisAdapter::Review(
+    const QString& moduleId, const QStringList& files, const AnalysisParameters& parameters)
+{
+    AnalysisReviewResult review;
+    m_impl->analysisId.clear();
+    if (moduleId != QStringLiteral("financial-statements"))
+    {
+        review.message = QStringLiteral("该模块不支持财务简报");
+        return review;
+    }
+    if (moduleId != m_impl->validatedModuleId || files != m_impl->validatedFiles)
+    {
+        const AnalysisValidationResult validation = Validate(moduleId, files, parameters);
+        if (!validation.passed) { review.message = validation.message; return review; }
+    }
+    if (FileVersions(files) != m_impl->validatedVersions)
+    {
+        review.message = QStringLiteral("财务报表已改变，请重新导入后分析");
+        return review;
+    }
+    if (!LoadBusinessContext(parameters, m_impl->context, review.message)) return review;
+    m_impl->validatedParameters = parameters;
+    SWFX_RESULT tax;
+    SWTJ_ZB engine;
+    if (!engine.GetZHFXZB(m_impl->validatedReport, tax, m_impl->context.industry,
+            m_impl->context.taxpayerType, m_impl->context.enterpriseSize, m_impl->context.region))
+    {
+        review.message = QStringLiteral("税务风险规则引擎执行失败");
+        return review;
+    }
+    CWZT_RESULT financial;
+    if (!LegacyFinancialAnalysisEngine::Analyze(m_impl->validatedReport,
+            m_impl->context.industry, financial, review.message)) return review;
+
+    m_impl->reviewedReport = m_impl->validatedReport;
+    m_impl->reviewedContext = m_impl->context;
+    m_impl->reviewedFinancial = financial;
+    m_impl->reviewedTax = tax;
+    m_impl->analysisId = QUuid::createUuid().toString();
+    const AnalysisReportDocument document = AnalysisReportComposer::Compose(
+            m_impl->validatedReport, financial, tax, m_impl->context.summary);
+    AnalysisSummary& summary = review.summary;
+    summary.analysisId = m_impl->analysisId;
+    summary.company = document.company;
+    summary.period = document.period;
+    summary.context = m_impl->context.summary;
+    summary.financialAdvantages = financial.strListAdv;
+    summary.financialRisks = financial.strListWeak;
+    summary.financialActions = financial.strListYD;
+    summary.financialAdvantageDetails = financial.strListAdvMS;
+    summary.financialRiskDetails = financial.strListWeakMS;
+    summary.financialActionDetails = financial.strListYDMS;
+    summary.financialConclusion = financial.strEnding;
+    summary.taxScore = tax.nfs;
+    summary.taxTitle = tax.strFSTitle;
+    summary.taxConclusion = tax.strFSMS;
+    for (const SWFX_MS& finding : tax.vecAdv)
+    {
+        summary.taxAdvantages.append(finding.strTitle);
+        summary.taxAdvantageDetails.append(finding.strMS);
+    }
+    for (const SWFX_MS& finding : tax.vecWeak)
+    {
+        summary.taxRisks.append(finding.strTitle);
+        summary.taxRiskDetails.append(finding.strMS);
+    }
+    const FinancialPreviewData preview = FinancialPreview(m_impl->validatedReport);
+    summary.dashboardAmountUnit = preview.amountUnit;
+    summary.dashboardValues = preview.values;
+    review.succeeded = true;
+    return review;
+}
+
+AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Export(
+    const QString& moduleId, const AnalysisExportRequest& request)
+{
+    if (moduleId != QStringLiteral("financial-statements")
+            || request.analysisId.isEmpty()
+            || request.analysisId != m_impl->analysisId)
+        return AnalysisGenerationResult(false, QString(), QStringLiteral("分析结果已失效，请返回文件页重新分析"));
+    if ((request.reportType != QStringLiteral("financial") && request.reportType != QStringLiteral("tax"))
+            || (request.format != QStringLiteral("html") && request.format != QStringLiteral("pptx")))
+        return AnalysisGenerationResult(false, QString(), QStringLiteral("请选择有效的报告类型和文件格式"));
+
+    ReportOutputSelection selection;
+    selection.financial = request.reportType == QStringLiteral("financial");
+    selection.tax = !selection.financial;
+    selection.html = request.format == QStringLiteral("html");
+    selection.pptx = !selection.html;
+    int financialTheme = etheme_random, taxTheme = etheme_random;
+    if (selection.html)
+    {
+        const QString selected = selection.financial ? request.appearance.financialHtmlTheme : request.appearance.taxHtmlTheme;
+        int theme = -1;
+        const QList<AnalysisParameterOption> options = FinancialHtmlThemeOptions();
+        for (int index = 0; index < options.size(); ++index)
+            if (options[index].value == selected) theme = index;
+        if (theme < 0) return AnalysisGenerationResult(false, QString(), QStringLiteral("HTML 主题无效，请重新选择"));
+        if (selection.financial) financialTheme = theme;
+        else taxTheme = theme;
+    }
+    QString directory, error;
+    CWBB outputReport = m_impl->reviewedReport;
+    if (request.hideCompanyName)
+    {
+        outputReport.zcfzb.strGS = AnalysisDisplayCompany(outputReport.zcfzb.strGS, true);
+        outputReport.lrb.strGS = AnalysisDisplayCompany(outputReport.lrb.strGS, true);
+    }
+    if (!NativeReportRenderer::RenderReportPackage(outputReport,
+            m_impl->reviewedFinancial, m_impl->reviewedTax, m_impl->reviewedContext.summary,
+            directory, error, QString(), m_impl->reviewedContext.industry,
+            static_cast<ENUM_Report_Theme>(financialTheme), static_cast<ENUM_Report_Theme>(taxTheme),
+            m_impl->reviewedContext.taxpayerType, m_impl->reviewedContext.enterpriseSize, m_impl->reviewedContext.region,
+            request.appearance.pptTheme.isEmpty() ? request.appearance.financialPptTheme : request.appearance.pptTheme,
+            request.appearance.pptTheme.isEmpty() ? request.appearance.taxPptTheme : request.appearance.pptTheme, selection))
+        return AnalysisGenerationResult(false, QString(), error);
+    const QString name = selection.financial ? QStringLiteral("财务分析报告") : QStringLiteral("税务风险分析报告");
+    return AnalysisGenerationResult(true, QDir(directory).filePath(name + QLatin1Char('.') + request.format));
 }

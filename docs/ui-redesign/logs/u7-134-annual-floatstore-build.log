@@ -1,0 +1,8 @@
+﻿Qt 5.9.0 / MinGW 5.3.0 i686 Release business_engine
+Command: qmake app/caishui-ui-shell.pro "CONFIG+=release business_engine" "QMAKE_CXXFLAGS+=-ffloat-store"; mingw32-make -j2
+Exit: 0
+Makefile.Release CXXFLAGS contains -ffloat-store; gnu++11
+EXE: build/u7-annual-floatstore/release/caishui-ui-shell.exe
+EXE SHA256: 606EBD436DD48CF871DBB370E242B245A0BE84B827A48A4F606401AF675D93D0
+Raw compiler output: build/u7-annual-floatstore/u7-floatstore-build.log (local ignored build artifact, 1,157,738 bytes)
+Tail: mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/u7-annual-floatstore'

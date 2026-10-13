@@ -1,0 +1,15 @@
+U7 independent internal candidate bundled verification
+Command: python tests/verify-smart-tax-internal.py --package <U7 candidate> --evidence build/u7-annual-package-evidence --workbook build/u4-financial-fixture.xlsx --platform windows
+Exit: 0
+health: passed
+four-reports: passed
+fileHashes: passed
+articles: 149
+contracts: 1506
+sourceCommit: cd2d8299609931186ab6ab75834232e1fc7e3d65
+manifestSha256: a878b9920bedb1d6b015ccb541bc1c26aef5599edfaf6cca9c459045b06a1749
+qtPlatform: windows
+cleanWindowsTested: false
+productionAccountTested: false
+Synthetic workbook and four generated reports do not prove original report parity.
+Raw logs and reports: build/u7-package-verify.log and build/u7-annual-package-evidence/ (local ignored artifacts).

@@ -1,0 +1,10 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+FAIL!  : SmartTaxTest::incomeFormsCompleteResults() Compared values are not the same
+   Actual   (browser->toPlainText().simplified()): "\u6708\u5DE5\u8D44\uFF1A22000.00 \u5143 \u5E74\u7EC8\u5956\uFF1A36000.00 \u5143 (\u5355\u72EC\u8BA1\u7A0E) \u7F34\u4E2A\u7A0E\uFF1A7011.08 \u5143 \u7A0E\u8D1F\u7387\uFF1A2.34%"
+   Expected (expected.toPlainText().simplified()): "\u6708\u5DE5\u8D44\uFF1A22000.00 \u5143 \u5E74\u7EC8\u5956\uFF1A36000.00 \u5143 (\u5355\u72EC\u8BA1\u7A0E) \u7F34\u4E2A\u7A0E\uFF1A7011.08 \u5143 \u7A0E\u8D1F\u7387\uFF1A2.34% \u7A0E\u540E\u5230\u624B\uFF1A243503.80 \u5143"
+..\..\..\tests\smart-tax-test.cpp(717) : failure location
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1458ms
+********* Finished testing of SmartTaxTest *********

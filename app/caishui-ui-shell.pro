@@ -4,10 +4,16 @@ TEMPLATE = app
 TARGET = caishui-ui-shell
 CONFIG += c++11
 
-VERSION = 0.1.0
+isEmpty(CAISHUI_APP_VERSION): CAISHUI_APP_VERSION = 0.2.0.914
+VERSION = $$CAISHUI_APP_VERSION
+VERSION_HEADER_CONTENT = "static const char CAISHUI_VERSION[] = \"$$VERSION\";"
+write_file($$OUT_PWD/caishui-version.h, VERSION_HEADER_CONTENT)
+INCLUDEPATH += $$OUT_PWD
+HEADERS += $$OUT_PWD/caishui-version.h
 
 SOURCES += \
     main.cpp \
+    updateclient.cpp \
     mainwindow.cpp \
     analysisparameters.cpp \
     analysisparameterswidget.cpp \
@@ -18,10 +24,14 @@ SOURCES += \
     historicaltaxcalculations.cpp \
     smarttaxworkspace.cpp \
     analysisworkspace.cpp \
+    inlinepreviewwidget.cpp \
+    analysisresultwidget.cpp \
     fileslotwidget.cpp \
     stepindicator.cpp
 
 HEADERS += \
+    startupappearance.h \
+    updateclient.h \
     mainwindow.h \
     analysisparameters.h \
     analysisparameterswidget.h \
@@ -33,23 +43,42 @@ HEADERS += \
     historicaltaxcalculations.h \
     smarttaxworkspace.h \
     analysisworkspace.h \
+    inlinepreviewwidget.h \
+    analysisresultwidget.h \
+    analysisreview.h \
+    financialmetriccard.h \
     fileslotwidget.h \
     stepindicator.h
 
 RESOURCES += resources.qrc
 include(smarttaxreports.pri)
+include(library.pri)
+include(reading.pri)
+contains(CONFIG, account_client) {
+    !win32: error(Account client requires Windows)
+    isEmpty(CAISHUI_ACCOUNT_URL): error(CAISHUI_ACCOUNT_URL is required)
+    DEFINES += CAISHUI_ACCOUNT_CLIENT
+    contains(CONFIG, account_local_rehearsal): DEFINES += CAISHUI_ACCOUNT_LOCAL_REHEARSAL
+    ACCOUNT_HEADER_CONTENT = "static const char CAISHUI_ACCOUNT_ORIGIN[] = \"$$CAISHUI_ACCOUNT_URL\";"
+    write_file($$OUT_PWD/account-endpoint.h, ACCOUNT_HEADER_CONTENT)
+    SOURCES += accountclient.cpp accounttransport.cpp accountstore.cpp accountwidget.cpp
+    HEADERS += accountclient.h accounttransport.h accountstore.h accountwidget.h workauthorization.h $$OUT_PWD/account-endpoint.h
+    LIBS += -lwinhttp -lcrypt32 -lbcrypt
+}
 
 contains(CONFIG, business_engine) {
+    include(legacy-ppt.pri)
+    include(historicaltaxpresentation.pri)
     QT += printsupport
     DEFINES += CAISHUI_BUSINESS_ENGINE
+    SOURCES += installverification.cpp
+    HEADERS += installverification.h
 
     INCLUDEPATH += $$PWD/..
 
     SOURCES += \
         legacybusinessanalysisadapter.cpp \
         legacyfinancialanalysisengine.cpp \
-        businessworkbookreader.cpp \
-        pdfiumfinancialworkbookreader.cpp \
         invoiceimportcontroller.cpp \
         invoicereportrenderer.cpp \
         analysisreportcomposer.cpp \
@@ -67,9 +96,7 @@ contains(CONFIG, business_engine) {
     HEADERS += \
         legacybusinessanalysisadapter.h \
         legacyfinancialanalysisengine.h \
-        businessworkbookreader.h \
         calamineprocessworkbookreader.h \
-        pdfiumfinancialworkbookreader.h \
         financialworkbook.h \
         invoiceimportcontroller.h \
         invoicereportrenderer.h \
@@ -80,6 +107,7 @@ contains(CONFIG, business_engine) {
         historicaltaxrenderer.h \
         historicaltaxsource.h \
         historicalfinancialsource.h \
+        equityreportsection.h \
         historicalchartcompiler.h \
         ../analysishelpers.h \
         ../cwtjbase.h \
@@ -99,3 +127,18 @@ win32 {
     QMAKE_TARGET_COMPANY = Caishui Analysis
     QMAKE_TARGET_COPYRIGHT = Copyright 2026
 }
+
+# Test-only executable: the customer entry has no verification command or
+# environment-variable bypass for paid work.
+contains(CONFIG, account_verification) {
+    !contains(CONFIG, account_client): error(Account verification requires account_client)
+    QT += testlib
+    CONFIG += console
+    TARGET = desktop-account-window-test
+    SOURCES -= main.cpp
+    SOURCES += $$PWD/../tests/desktop-account-test.cpp
+}
+
+include(taxcalculators.pri)
+
+include(dialogs/dialogs.pri)

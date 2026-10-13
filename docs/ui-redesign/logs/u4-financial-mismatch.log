@@ -1,0 +1,8 @@
+financial-business-smoke.exe : FAIL: <workbook>
+At line:2 char:356
++ ... arser.exe'; & .\build\financial-business-smoke\release\financial-busi ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAIL: <workbook>:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+同一文件中的资产负债表与利润表报告期间不匹配：报送日期 〉〇〉「-〈〉-《〈；报送日期 〉〇〉》-〈〉-《〈

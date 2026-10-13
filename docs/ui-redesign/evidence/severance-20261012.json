@@ -1,0 +1,511 @@
+{
+    "schemaVersion":  1,
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/60",
+    "fixedSourceBase":  "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "sourceCheckpoint":  "checkpoint/20261012-severance-source",
+    "branch":  "shaggy-cheetah",
+    "prTarget":  "codex/integrated-financial-payroll-20261010",
+    "unmergedDependency":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103",
+    "historicalChecks":  {
+                             "PR101":  "FAILURE",
+                             "PR103AtBaseline":  "3 Source SUCCESS; not module-head checks"
+                         },
+    "build":  {
+                  "actualCompiled":  true,
+                  "compiler":  "Qt 5.9 / GCC 5.3.0 i686",
+                  "configuration":  "business_engine Release -O2",
+                  "globalFloatStore":  false,
+                  "existingSingleFileRulesPreserved":  true
+              },
+    "smartTax":  {
+                     "passed":  19,
+                     "failed":  0,
+                     "skipped":  0,
+                     "includesInitAndCleanup":  true,
+                     "sourceOracleCases":  6297,
+                     "scenarioContracts":  54,
+                     "batchOracleRows":  22,
+                     "addedSlots":  [
+                                        "severanceOriginalOutputAndLifecycle",
+                                        "severanceViewportAndCapture",
+                                        "severanceHelpPlayback"
+                                    ],
+                     "fullUiTextCases":  14,
+                     "originalBoundaryCombinations":  140,
+                     "units":  [
+                                   "yuan",
+                                   "ten-thousand-yuan"
+                               ],
+                     "lifecycle":  [
+                                       "unit preserves annual value",
+                                       "draft restore",
+                                       "conditional prior-month salary",
+                                       "clear preserves inputs",
+                                       "dirty invalidates result",
+                                       "stale async completion ignored",
+                                       "raw fractional annual value rejected without rounding"
+                                   ]
+                 },
+    "staticChecks":  {
+                         "passed":  9,
+                         "runtimeEvidence":  false,
+                         "checks":  [
+                                        "header-syntax",
+                                        "python-reference",
+                                        "report-period",
+                                        "report-output-path",
+                                        "report-assets",
+                                        "ui-shell",
+                                        "business-adapter",
+                                        "input-pipeline",
+                                        "excel-parser-build"
+                                    ]
+                     },
+    "layoutMechanics":  {
+                            "windowSizes":  [
+                                                [
+                                                    1248,
+                                                    828
+                                                ],
+                                                [
+                                                    1360,
+                                                    860
+                                                ]
+                                            ],
+                            "departureModes":  7,
+                            "pageFormExplanationResultScrollMaxima":  0,
+                            "allAncestorsContainInputs":  true,
+                            "documentContentFits":  true,
+                            "minimumFontPixels":  12,
+                            "wageRows":  32
+                        },
+    "helpRuntime":  {
+                        "topics":  6,
+                        "restoredOriginalGifs":  4,
+                        "authoredStepAdaptations":  2,
+                        "originalFrameCounts":  [
+                                                    256,
+                                                    69,
+                                                    143,
+                                                    213
+                                                ],
+                        "playPauseRestartNextClose":  "passed",
+                        "missingAssetState":  "passed"
+                    },
+    "visual":  {
+                   "roundsUsed":  2,
+                   "round1":  {
+                                  "captures":  19,
+                                  "helpCapture":  "failed unsupported arbitrary QMovie seek; retained"
+                              },
+                   "round2":  {
+                                  "captures":  25,
+                                  "captureStatus":  "passed",
+                                  "originalGifCaptureStage":  "early transition"
+                              },
+                   "finishVerdict":  ".impeccable/review/severance/final-verdict.json",
+                   "userAcceptance":  "pending",
+                   "finishDisposition":  "reviewable-candidate-with-remaining-visual-findings",
+                   "additionalRoundApproval":  "requested; answer pending"
+               },
+    "originalMethodChanged":  false,
+    "wages":  {
+                  "basis":  "32 user-supplied screenshot values",
+                  "verifiedYear":  null,
+                  "uiHistoricalLabel":  false,
+                  "userChoiceRecorded":  true
+              },
+    "runtime":  {
+                    "status":  "passed local complete candidate; user acceptance pending",
+                    "acceptedUnifiedSourceUnchanged":  "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+                    "acceptedUnifiedManifestSha256":  "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+                    "acceptedUnifiedExeSha256":  "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+                    "baseCompleteHashesRechecked":  5523,
+                    "package":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\补偿金测算_内部候选_20261012_01",
+                    "sourceCommit":  "ae34911cbd5976334d229857b9b2aef739181e63",
+                    "manifestSha256":  "1a6dd54133a73df7a4f2192c4b2ab94ea127954ca3942b78b474541107568700",
+                    "exeSha256":  "e2a8acb687634befbd6a0f4c129bac91091207793c7ddf1aa744638ee0b66c24",
+                    "files":  5526,
+                    "auxiliaryFiles":  3,
+                    "verification":  {
+                                         "status":  "passed-local",
+                                         "healthExitCode":  0,
+                                         "installExitCode":  0,
+                                         "reports":  4,
+                                         "exportZipXmlAndFiveStyleCycle":  "passed",
+                                         "articles":  149,
+                                         "contracts":  1506,
+                                         "cleanWindowsTested":  false,
+                                         "moduleUserAccepted":  false
+                                     }
+                },
+    "unverified":  [
+                       "user module acceptance",
+                       "clean Windows",
+                       "production account",
+                       "all original report equivalence",
+                       "regional wage applicable year",
+                       "current-law certification",
+                       "original GIF completed-frame visual legibility",
+                       "keyboard focus border contrast"
+                   ],
+    "localLogHashes":  [
+                           {
+                               "path":  "build/smart-tax-test/severance-regression-final.txt",
+                               "bytes":  1919,
+                               "sha256":  "c9a644f855e31c8f58891cba7bf3f97895f856fd08731ce0670c9628fb66f83a"
+                           },
+                           {
+                               "path":  "build/smart-tax-test/severance-delivery-regression.txt",
+                               "bytes":  1919,
+                               "sha256":  "48340828f471fa95a03b338de6cf9b2b53917c882d75d5018d76ac19216c9894"
+                           },
+                           {
+                               "path":  "build/smart-tax-test/severance-correction-mechanics.txt",
+                               "bytes":  530,
+                               "sha256":  "673b312d6f4fba12d3d9eb7274a1a8e674e9bda5f9d932061392b38c54f4f6ce"
+                           },
+                           {
+                               "path":  "build/smart-tax-test/severance-capture-round-2.txt",
+                               "bytes":  468,
+                               "sha256":  "98023b85a7156635d0fb7539b217b473192986286ee8151bc98de1801843438a"
+                           },
+                           {
+                               "path":  "build/severance/business-adapter-regression.log",
+                               "bytes":  230,
+                               "sha256":  "a194fcb4c6d6056a39d862951f9440bdc39b23939e9a36728f00d85df6c8edd3"
+                           },
+                           {
+                               "path":  "build/severance/excel-parser-build-regression.log",
+                               "bytes":  172,
+                               "sha256":  "64ad7e199c13aa0e6a228d5e14db47e29e8f9ecd0bb5cd3df6808abd3a40936f"
+                           },
+                           {
+                               "path":  "build/severance/header-syntax-regression.log",
+                               "bytes":  168,
+                               "sha256":  "a2e847a20b361775bc2dcd8769588a272f6afd47cb393529bf2ce68aed418873"
+                           },
+                           {
+                               "path":  "build/severance/input-pipeline-regression.log",
+                               "bytes":  186,
+                               "sha256":  "69425da79710c0164c75a09d38e3dc1c46acfe8eb8f0cb35d1ace1ddfe46ad0b"
+                           },
+                           {
+                               "path":  "build/severance/python-reference-regression.log",
+                               "bytes":  184,
+                               "sha256":  "f550d093bb61f6623bb15baf7c7fe3797f95d05e538cd4d786ac490928daada2"
+                           },
+                           {
+                               "path":  "build/severance/report-assets-regression.log",
+                               "bytes":  170,
+                               "sha256":  "3ddea36ff10eaceb7822ec5723401acd76ec967f7f979cec8a9ae9a2746f498d"
+                           },
+                           {
+                               "path":  "build/severance/report-output-path-regression.log",
+                               "bytes":  172,
+                               "sha256":  "04b8bd588041fe125c352b38d10c6a042ced3aa6db3f82d8bf0f9827d62c9e5f"
+                           },
+                           {
+                               "path":  "build/severance/report-period-regression.log",
+                               "bytes":  198,
+                               "sha256":  "8cc14158e917431626d7baec3b68b4ba558af4388e8c1d9211fc0c7680da4982"
+                           },
+                           {
+                               "path":  "build/severance/ui-shell-regression.log",
+                               "bytes":  150,
+                               "sha256":  "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b"
+                           },
+                           {
+                               "path":  "build/severance/package-stage.txt",
+                               "sha256":  "1b5677c16bee4d932227dca960a44cd3de2297067790765d46bbad0245bef16a",
+                               "bytes":  852
+                           },
+                           {
+                               "path":  "build/severance/package-health.txt",
+                               "sha256":  "e05222033cd2c7b46b6fad5ec87b44b62f844dbb6f004476498f71d0e3c9875b",
+                               "bytes":  12
+                           },
+                           {
+                               "path":  "build/severance/package-install.json",
+                               "sha256":  "ec8f5ab83157719fcf1d6586f2c041dc79a507dda57f0c77c97ab18ee4b2e4dc",
+                               "bytes":  991
+                           },
+                           {
+                               "path":  "build/severance/package-exports.json",
+                               "sha256":  "19d8b50ef633f726a16f67ad0129e3c45191fa3fd27c63dbe791345d9d489f3a",
+                               "bytes":  916
+                           },
+                           {
+                               "path":  "build/severance/package-verification.json",
+                               "sha256":  "762e20636ed704eeb753f916c8effb0ef54aeadbd02fb64a431abf1e8f0f850a",
+                               "bytes":  687
+                           },
+                           {
+                               "path":  "build/severance/package-verification.txt",
+                               "sha256":  "8a896a81536efeef5b04b00fa96373a452b7d5666e6af5a311e63b3cdd341fd1",
+                               "bytes":  3310
+                           }
+                       ],
+    "captureHashes":  [
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-empty.png",
+                              "bytes":  92833,
+                              "sha256":  "9387637d79409ea58fbe5a42b5786c310c28c291fd6c5bcce4addf92e3f84f31"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-error.png",
+                              "bytes":  109424,
+                              "sha256":  "fc04dfa01d0c7df41bdf32b81278429e8015cf58cab529e50cd279e0fbefdb0b"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-mode-0.png",
+                              "bytes":  82243,
+                              "sha256":  "aad87c8520e678b62b02b09ee2816947400c1496474c59406b9f6039331007c5"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-mode-1.png",
+                              "bytes":  113281,
+                              "sha256":  "6a555c3f8c8a884b9f298ff7bbed9a55c1249ac6ead0d6f0f24c5d6818846867"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-mode-2.png",
+                              "bytes":  122020,
+                              "sha256":  "e73fbf09daee46b58fbf31f00c9a87bd7923f6cf21b3695ddbe113e2e428945f"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-mode-3.png",
+                              "bytes":  89911,
+                              "sha256":  "fe311ff9dae5b86ac6ad5a820158645fbd7c6c5062fb3f74b7a507789138abc9"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-mode-4.png",
+                              "bytes":  105369,
+                              "sha256":  "56f4ad438cee9ae1ca5cccf6024e46a4649f233c6d8849bb3fb17c29ecd0d5fd"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-mode-5.png",
+                              "bytes":  119536,
+                              "sha256":  "1d4f39f59b96fc6a503206e2db5c02b1110ccf828b53e2f204ddfdf4497590eb"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1248-mode-6.png",
+                              "bytes":  130821,
+                              "sha256":  "03b1cb9fefc12c578542a92374900282ab2152d5d597142c4e0b47d158d81a21"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-empty.png",
+                              "bytes":  111765,
+                              "sha256":  "16bf7b1aa0a70f9c6ef4bcd3f1d279febff6d882939433d1eb6a5cde5371c950"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-error.png",
+                              "bytes":  110239,
+                              "sha256":  "d5ed80d56d670e9bf1e60eaadd5577438100c4cdc9f64e017249a51bb2a251c1"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-mode-0.png",
+                              "bytes":  83244,
+                              "sha256":  "b57d4f79d3fba14e791bf8a60cd078419b61155488da3b858e7fae20a5ffe380"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-mode-1.png",
+                              "bytes":  115391,
+                              "sha256":  "b90716511f21e1e9c3ae6970542214cda9d8d7ea3f6099886d3799e5208c1dea"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-mode-2.png",
+                              "bytes":  123358,
+                              "sha256":  "45c5c2a1558073728a9e1a493a5218051b89825f854ae9c617f6b95655b8b8b8"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-mode-3.png",
+                              "bytes":  90914,
+                              "sha256":  "c5f7c68510e9e8b0a214b5644ae2d30809f8d1e0fcdd146107e8e41a25a91be8"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-mode-4.png",
+                              "bytes":  105999,
+                              "sha256":  "85214a90f7fe6b2803b6f161cd55d6ccbf322c94d548bb0d1bca4688efbdd339"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-mode-5.png",
+                              "bytes":  120719,
+                              "sha256":  "988aaf8c75d07ed33e569d1e0f54bc9f550aadef730e7255c2839be7bd4493c7"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-1360-mode-6.png",
+                              "bytes":  132690,
+                              "sha256":  "7e027dadfbcccedb69ecd1e63ba60eb4f8378849e6fa292522fc66ed6b524611"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-1/severance-wages.png",
+                              "bytes":  37786,
+                              "sha256":  "ee5e0c4ae4ff11d8acafc49c53131e3e97478f4c255345af0bc2e8e8678f9112"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-empty.png",
+                              "bytes":  92066,
+                              "sha256":  "5425f1817344a9e7ff6e00ecb6d112a837657bb06265a737b47564bfccefcdc0"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-error.png",
+                              "bytes":  108654,
+                              "sha256":  "469746df79301d6e7868148cfda9f6d3b9f0317c461181a4af859be5aa2fc6ec"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-mode-0.png",
+                              "bytes":  81560,
+                              "sha256":  "105fd5a3d844d9dd666cf1f0eaf368df98f00bada925c701d9664f87da55f4f1"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-mode-1.png",
+                              "bytes":  112366,
+                              "sha256":  "ce97930007612a2e4354909ba675dfdae177a2a8896813deee53993c38310e04"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-mode-2.png",
+                              "bytes":  121312,
+                              "sha256":  "b8d8b54b7a50b5173beeb932b98f52d3a7b0e0b9825ff5220e67838ad464333b"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-mode-3.png",
+                              "bytes":  89218,
+                              "sha256":  "a843294034fd3e79067615c5b407b38d713e4d12e75b60cf400fd6922f3b98ee"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-mode-4.png",
+                              "bytes":  104678,
+                              "sha256":  "c195b7ca30d19ab5e6620a87c20b9f627d531f8a3fe4597f628f4562462f7ea7"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-mode-5.png",
+                              "bytes":  118687,
+                              "sha256":  "bd5cf6c72cce9343745604ba881d5170439eabeebdb72ce1d2f83fb981639684"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1248-mode-6.png",
+                              "bytes":  129983,
+                              "sha256":  "1ae2ca29f72d253df34b6337b78fcd13440347b4ad8548a03d8d3a314acfb94f"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-empty.png",
+                              "bytes":  111162,
+                              "sha256":  "5aa083a45931cd23408628e71ce5770937cc9ca597ca92f566854442922a8383"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-error.png",
+                              "bytes":  109615,
+                              "sha256":  "eaacbf573ae826b4c5b888ef4db1ba7682b8bc5177b534b4a276f9d52ecbd46d"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-mode-0.png",
+                              "bytes":  82406,
+                              "sha256":  "9eec1c43bd7d237540d99f275120c1599e1a729a4fab64e95932fa43d5174ef4"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-mode-1.png",
+                              "bytes":  114590,
+                              "sha256":  "154eb6a23e3286f5df0bcf2bc23d5983a5aa3fe2e4a9d1a05a0e89e219d7d8e5"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-mode-2.png",
+                              "bytes":  122570,
+                              "sha256":  "4244fefbef8b9434c4fa34d698769a38d5a2a6c8f6e1ba20698b41017edcf360"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-mode-3.png",
+                              "bytes":  90286,
+                              "sha256":  "919f6a596b7cc5e6d056962c86ab4802171adab027195499e0f6279f2ce21de0"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-mode-4.png",
+                              "bytes":  105423,
+                              "sha256":  "d9c17f17c1e740729ba3a9dcfda12920751c51f99de32112698b5440623a35cd"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-mode-5.png",
+                              "bytes":  119918,
+                              "sha256":  "f22fc6fdafdeb03d580bb152db361acd6d50de53ae8fec4ef4d8c02276831a2f"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-1360-mode-6.png",
+                              "bytes":  131918,
+                              "sha256":  "b1d8e31eac6dd59e237b5e04466b25c421924052759ea6ad40a6e5bedf5b937c"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-help-0.png",
+                              "bytes":  10143,
+                              "sha256":  "88010e2ad627878e26defd11343f7e7db6e1214043b117793cac46c76c6b345c"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-help-1.png",
+                              "bytes":  62840,
+                              "sha256":  "f3c8a818f1cf068dfb19db766206476de63a9df3a1510f27fc75ad6bcd79a946"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-help-2.png",
+                              "bytes":  15722,
+                              "sha256":  "8974edf66d419389a3f6755bed6e8bb739025e07b7825d45967d9f67d31e6d2f"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-help-3.png",
+                              "bytes":  10518,
+                              "sha256":  "7240ba9a6e766b8565fe270f896cf4a95ab0994c936a1056398679596bb9d067"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-help-4.png",
+                              "bytes":  21943,
+                              "sha256":  "920ab872c5bb24a535e97945b93889ea63d9b4214ac335427b56078131d8988d"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-help-5.png",
+                              "bytes":  25238,
+                              "sha256":  "63ddfd87bdce8e41923013ff95036c8f02da8f24a01fbb74fb9605302ea8ea32"
+                          },
+                          {
+                              "path":  ".impeccable/review/severance/round-2/severance-wages.png",
+                              "bytes":  37786,
+                              "sha256":  "ee5e0c4ae4ff11d8acafc49c53131e3e97478f4c255345af0bc2e8e8678f9112"
+                          }
+                      ],
+    "sourceCommit":  "ae34911cbd5976334d229857b9b2aef739181e63",
+    "handoffCheckpoint":  "checkpoint/20261012-severance-handoff",
+    "pr":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/112",
+    "packageReports":  [
+                           {
+                               "type":  "financial",
+                               "format":  "html",
+                               "bytes":  79495,
+                               "sha256":  "b93f9479b2127546aeefc2ee8661616861ef75a1abc1c17d19f7ee7ed34a04fb"
+                           },
+                           {
+                               "type":  "tax",
+                               "format":  "html",
+                               "bytes":  110008,
+                               "sha256":  "9d46cd648f47130ee8f2f9007a5c4b99599f6571835d91933a2cbebc743abb8c"
+                           },
+                           {
+                               "type":  "financial",
+                               "format":  "pptx",
+                               "bytes":  2129848,
+                               "sha256":  "853ea28156e5bad59f3b063aefde39911e6f9e6aba0ef7377be6c391aa57d48a",
+                               "slides":  17,
+                               "zipXmlValid":  true,
+                               "fiveStylesCycledByPage":  true
+                           },
+                           {
+                               "type":  "tax",
+                               "format":  "pptx",
+                               "bytes":  3584701,
+                               "sha256":  "0aaf3afbbf426e647f84ba433a8e877f57b61711eff32eddf6829dcc9e425db3",
+                               "slides":  21,
+                               "zipXmlValid":  true,
+                               "fiveStylesCycledByPage":  true
+                           }
+                       ],
+    "remoteSourceStage":  {
+                              "annotatedTagCommit":  "ae34911cbd5976334d229857b9b2aef739181e63",
+                              "head":  "ae34911cbd5976334d229857b9b2aef739181e63",
+                              "checks":  "2 push/tag Source completed success; final PR head checks query after handoff"
+                          }
+}

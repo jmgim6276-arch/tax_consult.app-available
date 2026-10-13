@@ -2,6 +2,7 @@
 #define BUSINESSANALYSISADAPTER_H
 
 #include "analysisparameters.h"
+#include "analysisreview.h"
 
 #include <QString>
 #include <QStringList>
@@ -10,6 +11,8 @@ struct AnalysisValidationResult
 {
     bool passed;
     QString message;
+    InvoicePreviewData invoicePreview;
+    FinancialPreviewData financialPreview;
 
     AnalysisValidationResult(bool validationPassed = false,
                              const QString& validationMessage = QString())
@@ -48,6 +51,19 @@ public:
     virtual AnalysisGenerationResult Generate(const QString& moduleId,
                                                const QStringList& filePaths,
                                                const AnalysisParameters& parameters) = 0;
+
+    virtual AnalysisReviewResult Review(const QString&,
+                                        const QStringList&,
+                                        const AnalysisParameters&)
+    {
+        AnalysisReviewResult result;
+        result.message = QStringLiteral("当前程序未接入分析结果页，请使用业务版本");
+        return result;
+    }
+    virtual AnalysisGenerationResult Export(const QString&, const AnalysisExportRequest&)
+    {
+        return AnalysisGenerationResult(false, QString(), QStringLiteral("当前程序未接入报告导出"));
+    }
 };
 
 BusinessAnalysisAdapter* CreateBusinessAnalysisAdapter();

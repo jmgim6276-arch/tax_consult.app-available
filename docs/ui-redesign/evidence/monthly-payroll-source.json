@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/61",
+  "fixedBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "sourceCheckpoint": "checkpoint/20261012-monthly-employee-ui-source",
+  "sourceRepository": "jmgim6276-arch/tax_consult.app-available",
+  "branch": "maniacal-monkey",
+  "prBase": "codex/integrated-financial-payroll-20261010",
+  "unmergedDependency": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103",
+  "scope": "monthly-payroll employee-per-period twelve-column page; independently rebuilt missing-source feature",
+  "confirmed": {"cumulativeData": "prior period", "currentBasicIncreaseYuan": 5000, "annualBasicMaximumYuan": 60000, "pagination": true, "allEmployeeExport": true},
+  "checks": {
+    "privateCoreIoState": {"passed": 8, "failed": 0, "skipped": 0, "log": "../logs/monthly-employee-native.log"},
+    "mainWindowNative": {"passed": 6, "failed": 0, "skipped": 0, "log": "../logs/monthly-payroll-native.log"},
+    "qtScale125": {"passed": 6, "failed": 0, "skipped": 0, "log": "../logs/monthly-payroll-scale125.log"},
+    "allSmartTax": {"passed": 56, "failed": 0, "skipped": 1, "skip": "batchPlanningLayoutCapture is opt-in", "log": "../logs/monthly-payroll-full-final.log"},
+    "failedSmartTaxAttempts": ["../logs/monthly-payroll-full-first-failed.log", "../logs/monthly-payroll-full-second-failed.log"],
+    "staticChecksPassed": 9,
+    "uiOnlyCompilationExit": 0,
+    "businessCompilationExit": 0,
+    "smartTaxCompilationExit": 0,
+    "compiler": "Qt 5.9 / MinGW GCC 5.3.0 i686 Release -O2",
+    "globalFloatStore": false,
+    "historicalClosureSingleFileNoFloatStore": true,
+    "windowSizes": ["1248x828", "1360x860"],
+    "visiblePageAndTableScrollMaximum": 0,
+    "all200EmployeesExcelReadBack": true,
+    "maxAmountAnd100CharacterNameContained": true,
+    "annualEntryReturnAndOtherScenarioRestoration": true,
+    "legacyMonthlyCoreAndCsvAssertionsPreserved": true
+  },
+  "visual": {
+    "roundsUsed": 2,
+    "round1": {"disposition": "fix", "findings": ["hidden host retained stretch/large gap", "long row clipped in reduced viewport"], "artifact": "../screenshots/monthly-payroll-round1-gap-1248.png"},
+    "round2": {"disposition": "ship", "scope": "two scored fixes resolved; no new visible regression", "artifacts": ["../screenshots/monthly-payroll-result-1248.png", "../screenshots/monthly-payroll-empty-1248.png", "../screenshots/monthly-payroll-long-name-scale125.png"]},
+    "detectorFindings": [],
+    "reviewerCapturedAdditionalImages": false
+  },
+  "runtime": {
+    "candidate": "pending source checkpoint package staging",
+    "acceptedUnifiedSourceUnchanged": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+    "acceptedUnifiedManifest": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5"
+  },
+  "unverified": ["all real withholding-client export layouts", "clean Windows", "production accounts", "all original reports parity", "original missing functions equivalence", "user candidate acceptance"],
+  "nextStep": "Stage separate complete candidate from the accepted _02 package, verify every entry and actual entry/runtime, update Draft PR and module handoff; no merges/releases/cleanup."
+}

@@ -1,0 +1,38 @@
+{
+    "analysis":  true,
+    "articles":  149,
+    "bundledPptRuntime":  true,
+    "contracts":  1506,
+    "reports":  [
+                    {
+                        "format":  "html",
+                        "path":  "local generated report retained; path redacted",
+                        "type":  "financial",
+                        "sha256":  "f542ed39c8be481026bd770ba02b3aeb3d4b4f1aa61e74eb4a68b614f768121d"
+                    },
+                    {
+                        "format":  "html",
+                        "path":  "local generated report retained; path redacted",
+                        "type":  "tax",
+                        "sha256":  "e66a5d809387c85c7c99d01d2ce9cfc90e8d3508d5fece1b8f972720ea8b2845"
+                    },
+                    {
+                        "format":  "pptx",
+                        "path":  "local generated report retained; path redacted",
+                        "type":  "financial",
+                        "sha256":  "508cef3242ba956d0a2e6320bc494c5d6a381e5235411fe284ccdfa8db9976cc",
+                        "slides":  40
+                    },
+                    {
+                        "format":  "pptx",
+                        "path":  "local generated report retained; path redacted",
+                        "type":  "tax",
+                        "sha256":  "95dc05d13f90f87fa2ddfb9f77f7bd9d46259e81f7cb8655df5513ab243b3570",
+                        "slides":  107
+                    }
+                ],
+    "schemaVersion":  1,
+    "status":  "passed",
+    "step":  "complete",
+    "taxScore":  94
+}

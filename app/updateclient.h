@@ -1,0 +1,45 @@
+#ifndef UPDATECLIENT_H
+#define UPDATECLIENT_H
+
+#include <QObject>
+#include <QString>
+#include <QByteArray>
+
+class QMainWindow;
+class QLabel;
+class QPushButton;
+class QProcess;
+
+// Issue #10: the UI asks the standalone updater to stage; activation only occurs
+// at the next launcher start. Analysis and report workers never perform updates.
+class UpdateClient : public QObject
+{
+    Q_OBJECT
+public:
+    explicit UpdateClient(QMainWindow* window);
+    ~UpdateClient();
+    static QString ManagedRoot();
+    static int HealthCheck(const QStringList& arguments);
+private:
+    void Check();
+    void ReadProgress();
+    QString m_root;
+    QProcess* m_process;
+    QLabel* m_label;
+    QPushButton* m_button;
+    QByteArray m_output;
+    QString m_status;
+};
+
+// Windows shared byte-range lock also used by the Rust launcher. A directly
+// opened application holds it too, so no activation can race report generation.
+class ApplicationUpdateLock
+{
+public:
+    ApplicationUpdateLock();
+    ~ApplicationUpdateLock();
+    bool Acquire(const QString& root);
+private:
+    void* m_handle;
+};
+#endif

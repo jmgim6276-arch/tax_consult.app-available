@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-09T14:34:12.5758670+08:00",
+  "generatedAt": "2026-10-10T08:42:35.538Z",
   "title": "Design System: 财税分析工具 UI 壳",
   "extensions": {
     "colorMeta": {
@@ -288,6 +288,111 @@
           "oklch(83.57% 0.0062 255.47)",
           "oklch(95.00% 0.0062 255.47)"
         ]
+      },
+      "library-border": {
+        "role": "neutral",
+        "displayName": "资料区细边框",
+        "canonical": "#E1E6EB",
+        "tonalRamp": [
+          "oklch(15.00% 0.0087 247.92)",
+          "oklch(26.43% 0.0087 247.92)",
+          "oklch(37.86% 0.0087 247.92)",
+          "oklch(49.29% 0.0087 247.92)",
+          "oklch(60.71% 0.0087 247.92)",
+          "oklch(72.14% 0.0087 247.92)",
+          "oklch(83.57% 0.0087 247.92)",
+          "oklch(95.00% 0.0087 247.92)"
+        ]
+      },
+      "library-disabled-surface": {
+        "role": "neutral",
+        "displayName": "资料禁用浅灰",
+        "canonical": "#EEF1F5",
+        "tonalRamp": [
+          "oklch(15.00% 0.0063 255.48)",
+          "oklch(26.43% 0.0063 255.48)",
+          "oklch(37.86% 0.0063 255.48)",
+          "oklch(49.29% 0.0063 255.48)",
+          "oklch(60.71% 0.0063 255.48)",
+          "oklch(72.14% 0.0063 255.48)",
+          "oklch(83.57% 0.0063 255.48)",
+          "oklch(95.00% 0.0063 255.48)"
+        ]
+      },
+      "library-disabled-text": {
+        "role": "neutral",
+        "displayName": "资料禁用文字灰",
+        "canonical": "#65717F",
+        "tonalRamp": [
+          "oklch(15.00% 0.0263 252.33)",
+          "oklch(26.43% 0.0263 252.33)",
+          "oklch(37.86% 0.0263 252.33)",
+          "oklch(49.29% 0.0263 252.33)",
+          "oklch(60.71% 0.0263 252.33)",
+          "oklch(72.14% 0.0263 252.33)",
+          "oklch(83.57% 0.0263 252.33)",
+          "oklch(95.00% 0.0263 252.33)"
+        ]
+      },
+      "financial-ink": {
+        "role": "secondary",
+        "displayName": "财税深蓝",
+        "canonical": "#174A7A",
+        "tonalRamp": [
+          "oklch(15.00% 0.0969 250.58)",
+          "oklch(26.43% 0.0969 250.58)",
+          "oklch(37.86% 0.0969 250.58)",
+          "oklch(49.29% 0.0969 250.58)",
+          "oklch(60.71% 0.0969 250.58)",
+          "oklch(72.14% 0.0969 250.58)",
+          "oklch(83.57% 0.0969 250.58)",
+          "oklch(95.00% 0.0969 250.58)"
+        ]
+      },
+      "financial-theme-border": {
+        "role": "secondary",
+        "displayName": "财税主题蓝边",
+        "canonical": "#129AFF",
+        "tonalRamp": [
+          "oklch(15.00% 0.1813 249.07)",
+          "oklch(26.43% 0.1813 249.07)",
+          "oklch(37.86% 0.1813 249.07)",
+          "oklch(49.29% 0.1813 249.07)",
+          "oklch(60.71% 0.1813 249.07)",
+          "oklch(72.14% 0.1813 249.07)",
+          "oklch(83.57% 0.1813 249.07)",
+          "oklch(95.00% 0.1813 249.07)"
+        ]
+      },
+      "financial-theme-label": {
+        "role": "secondary",
+        "displayName": "财税主题标签深红",
+        "canonical": "#8D1525",
+        "tonalRamp": [
+          "oklch(15.00% 0.1529 21.00)",
+          "oklch(26.43% 0.1529 21.00)",
+          "oklch(37.86% 0.1529 21.00)",
+          "oklch(49.29% 0.1529 21.00)",
+          "oklch(60.71% 0.1529 21.00)",
+          "oklch(72.14% 0.1529 21.00)",
+          "oklch(83.57% 0.1529 21.00)",
+          "oklch(95.00% 0.1529 21.00)"
+        ]
+      },
+      "financial-fine-border": {
+        "role": "neutral",
+        "displayName": "财税细灰边",
+        "canonical": "#DDDDDD",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 0.00)",
+          "oklch(26.43% 0.0000 0.00)",
+          "oklch(37.86% 0.0000 0.00)",
+          "oklch(49.29% 0.0000 0.00)",
+          "oklch(60.71% 0.0000 0.00)",
+          "oklch(72.14% 0.0000 0.00)",
+          "oklch(83.57% 0.0000 0.00)",
+          "oklch(95.00% 0.0000 0.00)"
+        ]
       }
     },
     "typographyMeta": {
@@ -326,13 +431,46 @@
       "field-group-title": {
         "displayName": "业务字段组标题",
         "purpose": "每个场景中14px半粗的语义分组标题。"
+      },
+      "library-body": {
+        "displayName": "资料检索与名称",
+        "purpose": "14px 普通字重用于资料搜索和文件名称列表。"
+      },
+      "reading-body": {
+        "displayName": "简报正文",
+        "purpose": "完整财税叙述的共享 12pt 正文、150% 块行高，保留 80%–200% 阅读缩放；具体局部排版以原生结果页为准，不承诺精确像素或推广其他模块。"
+      },
+      "reading-chapter": {
+        "displayName": "简报主章节",
+        "purpose": "财务／税务章节的共享 16.5pt、600 字体层级与内部锚点；原生财税局部样式以实现为准。"
+      },
+      "reading-subsection": {
+        "displayName": "简报子标题",
+        "purpose": "共享 13.5pt、600 条目分组层级，随阅读缩放；保留完整原叙述，不替换为标题摘要。"
+      },
+      "financial-metric-value": {
+        "displayName": "财税指标数值",
+        "purpose": "八张原生指标卡重复使用的 28px 粗体数值，源数据与单位不改写，缺失为“—”。"
+      },
+      "financial-metric-label": {
+        "displayName": "财税指标标签",
+        "purpose": "八项指标的 14px 普通字重中文标签，明确利润总额与期间费用，保留口径提示。"
+      },
+      "financial-identity": {
+        "displayName": "财税企业与期间",
+        "purpose": "首页和结果页的 13px 半粗企业／期间文字；隐私默认遮罩显示副本。"
       }
     },
     "motion": [
       {
         "name": "state-fade",
         "value": "180ms QEasingCurve::OutCubic",
-        "purpose": "状态条内容变化，以及生成按钮从禁用进入可用时的透明度淡入。"
+        "purpose": "文件分析状态条内容变化，以及生成按钮从禁用进入可用时的透明度淡入；账号页未新增动画。"
+      },
+      {
+        "name": "financial-source-metrics",
+        "value": "1400ms QEasingCurve::OutCubic",
+        "purpose": "原生导入校验成功后数值、波浪及环形弧的动画；参数变更不清空解析指标或重启动画，换文件清除旧数据。"
       }
     ],
     "breakpoints": [
@@ -340,6 +478,11 @@
         "name": "smart-tax-catalog-four-columns",
         "value": "860px",
         "purpose": "Qt网格可用宽度达到860px时四列，否则三列；窗口1360×860四列，1120×720三列并纵向滚动。"
+      },
+      {
+        "name": "native-mainwindow-minimum",
+        "value": "1248px",
+        "purpose": "原生 MainWindow 最小／启动宽 1248px、高 828px；财税也核验 1360×860。这是窗口约束，不是网页断点，不新增移动端。"
       }
     ]
   },
@@ -348,8 +491,8 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "校验通过后用于生成报告的唯一强主动作。",
-      "html": "<button class=\"ds-primary-button\">生成报告</button>",
+      "description": "既有操作蓝主按钮；财税首页唯一“出具财税分析报告”进入完整结果，不自动导出。其他文件工作区继续使用原生成动作。",
+      "html": "<button class=\"ds-primary-button\">出具财税分析报告</button>",
       "css": ".ds-primary-button { min-width: 168px; min-height: 46px; padding: 10px 22px; color: #FFFFFF; background: #1F6FEB; border: 1px solid #1F6FEB; border-radius: 7px; font-family: 'Microsoft YaHei UI'; font-size: 15px; font-weight: 700; } .ds-primary-button:hover { background: #195FC9; border-color: #195FC9; } .ds-primary-button:active { background: #124D9E; border-color: #124D9E; } .ds-primary-button:focus-visible { border: 2px solid #0E4C98; padding: 9px 21px; outline: none; } .ds-primary-button:disabled { color: #7B8590; background: #E1E5EA; border-color: #D4D9DF; }"
     },
     {
@@ -415,28 +558,90 @@
       "description": "业务字段的标签位于控件上方，支持换行；不透明说明灰占位提示保留可读性，焦点强化边框且保持几何。",
       "html": "<label class=\"ds-tax-field\"><span>月工资（元）</span><input class=\"ds-tax-input\" placeholder=\"请输入金额\" inputmode=\"decimal\"></label>",
       "css": ".ds-tax-field { display: flex; flex-direction: column; gap: 6px; min-width: 160px; color: #3D4854; font-family: 'Microsoft YaHei UI'; font-size: 13px; } .ds-tax-input { min-height: 34px; padding: 0 9px; color: #24313E; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 5px; font-family: 'Microsoft YaHei UI'; font-size: 13px; } .ds-tax-input::placeholder { color: #596572; opacity: 1; } .ds-tax-input:focus-visible { border: 2px solid #4C8DD9; padding: 0 8px; outline: none; }"
+    },
+    {
+      "name": "Resource Library Availability",
+      "kind": "custom",
+      "refersTo": "library-files",
+      "description": "资料列表的原生 Qt 状态预览：真实名称伸展，格式／状态列固定 72px，多行说明完整展示；正文待接入时阅读与另存为同时灰色禁用。此预览不表示存在可读文章。",
+      "html": "<section class=\"ds-library\"><label class=\"ds-library-search-label\">搜索资料<input class=\"ds-library-search\" type=\"search\" aria-label=\"按标题搜索资料\"></label><p class=\"ds-library-count\">149 条资料 · 0 条可打开，149 条原文待接入</p><div class=\"ds-library-table\" role=\"table\" aria-label=\"财税文库\"><div class=\"ds-library-heading\" role=\"row\"><span role=\"columnheader\">资料名称</span><span role=\"columnheader\">状态</span></div><div class=\"ds-library-row ds-library-selected\" role=\"row\" tabindex=\"0\" aria-selected=\"true\"><span role=\"cell\">工资发多少可以免个税?</span><span role=\"cell\">待接入</span></div></div><p class=\"ds-library-note\">原版分类目录已保存；文章正文待接入，暂不能阅读。</p><div class=\"ds-library-actions\"><button class=\"ds-library-open\" disabled>阅读原文</button><button class=\"ds-library-save\" disabled>另存为…</button></div></section>",
+      "css": ".ds-library { max-width: 680px; padding: 20px; background: #FFFFFF; color: #24313E; font-family: \"Microsoft YaHei UI\"; } .ds-library-search-label { display: flex; align-items: center; gap: 12px; color: #3D4854; font-size: 14px; } .ds-library-search { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; color: #24313E; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 5px; font-family: \"Microsoft YaHei UI\"; font-size: 14px; } .ds-library-search:focus-visible { border: 2px solid #4C8DD9; padding: 0 9px; outline: none; } .ds-library-count, .ds-library-note { color: #596572; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; } .ds-library-table { border: 1px solid #D6DCE3; border-radius: 6px; overflow: hidden; } .ds-library-heading, .ds-library-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px; align-items: center; } .ds-library-heading { background: #F5F7FA; color: #596572; font-size: 12px; border-bottom: 1px solid #D6DCE3; } .ds-library-heading span { padding: 9px 8px; } .ds-library-row { min-height: 38px; border-bottom: 1px solid #EDF0F3; font-size: 14px; } .ds-library-row span { padding: 5px; } .ds-library-row:hover { background: #F2F6FB; } .ds-library-row.ds-library-selected { background: #E8F1FF; color: #145EB7; } .ds-library-row:focus-visible { outline: 1px solid #4C8DD9; outline-offset: -1px; } .ds-library-actions { display: flex; gap: 8px; } .ds-library-open { min-height: 46px; padding: 10px 22px; border: 1px solid #D4D9DF; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 15px; font-weight: 700; } .ds-library-open:disabled { background: #E1E5EA; color: #7B8590; } .ds-library-save { min-height: 38px; padding: 7px 16px; border: 1px solid #D6DCE3; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; font-weight: 600; } .ds-library-save:disabled { background: #EEF1F5; color: #65717F; }"
+    },
+    {
+      "name": "Contextual Material Links",
+      "kind": "button",
+      "refersTo": "material-link",
+      "description": "算税表单前的真实文档与相关分类入口；文字按钮保持次级层级，缺失文件禁用。HTML 仅预览原生 Qt 控件样式。",
+      "html": "<section class=\"ds-materials\"><strong>本场景资料</strong><div class=\"ds-material-grid\"><button class=\"ds-material-link\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M4 2h8l4 4v12H4V2zm8 0v5h4M7 10h6M7 13h6\"/></svg>借款合同</button><button class=\"ds-material-link\">浏览借款协议</button></div></section>",
+      "css": ".ds-materials { padding: 16px; background: #FFFFFF; color: #24313E; font-family: \"Microsoft YaHei UI\"; } .ds-materials strong { font-size: 14px; font-weight: 600; } .ds-material-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; } .ds-material-link { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 5px 6px; color: #185FAF; background: transparent; border: 1px solid transparent; border-radius: 4px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; text-align: left; cursor: pointer; } .ds-material-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1; } .ds-material-link:hover { background: #EFF6FF; text-decoration: underline; } .ds-material-link:focus-visible { border-color: #4C8DD9; background: #EFF6FF; outline: none; } .ds-material-link:disabled { color: #65717F; background: #F3F5F7; cursor: default; }"
+    },
+    {
+      "name": "Report Export Controls",
+      "kind": "custom",
+      "description": "当前原生财税结果页的模式与独立导出按钮外观片段：图文／PPT 互斥，绿色财务／橙色税务分别导出并调用默认程序。实际页面完整正文在六个真实缩略图之上，缩略图固定在按钮之前；此片段不以占位图伪造报告预览，也不执行导出。多彩绚丽按页循环现有五 PPT 模板，图文随机只是一种可能。原生来源：app/analysisresultwidget.cpp、app/analysisworkspace.cpp、app/styles.qss；十二张真实资产来源见 app/assets/report-previews/provenance.json。2/2 原生复核 ship 只确认六项修复，不是生产／完整产品／逐像素验收；HTML/CSS 不是原生证据。",
+      "html": "<section class=\"ds-financial-export\" aria-label=\"财税报告导出\"><div class=\"ds-financial-modes\"><label><input type=\"radio\" name=\"ds-financial-mode\" checked>图文模式</label><label><input type=\"radio\" name=\"ds-financial-mode\">PPT 模式</label></div><div class=\"ds-financial-actions\"><button class=\"ds-financial-export-button\">生成财务状况分析报告</button><button class=\"ds-financial-export-button ds-financial-export-tax\">生成税务风险评估报告</button></div><p class=\"ds-financial-export-status\">已生成并调用默认程序打开。</p><button class=\"ds-financial-share\" disabled>分享该报告（尚未接入）</button></section>",
+      "css": ".ds-financial-export { color: #1F2933; background: #FFFFFF; font-family: \"Microsoft YaHei UI\"; } .ds-financial-modes { display: flex; justify-content: center; gap: 16px; margin-bottom: 6px; } .ds-financial-modes input { accent-color: #185FAF; } .ds-financial-modes input:focus-visible { outline: 2px solid #174A7A; } .ds-financial-actions { display: flex; justify-content: center; gap: 48px; } .ds-financial-export-button { min-width: 220px; min-height: 32px; padding: 4px 16px; color: #FFFFFF; background: #13843C; border: none; border-radius: 4px; font-family: \"Microsoft YaHei UI\"; font-size: 15px; font-weight: 600; } .ds-financial-export-button:hover { background: #0C6F30; } .ds-financial-export-tax { background: #B95D00; } .ds-financial-export-tax:hover { background: #A14E00; } .ds-financial-export-button:focus-visible { outline: 2px solid #0E4C98; } .ds-financial-export-button:disabled { color: #66727D; background: #DEE3E8; } .ds-financial-export-status { color: #596572; font-size: 11px; } .ds-financial-share { display: block; margin: 0 auto; padding: 0; color: #66727D; background: transparent; border: none; font-family: \"Microsoft YaHei UI\"; font-size: 12px; }"
+    },
+    {
+      "name": "Account Login Controls",
+      "kind": "custom",
+      "refersTo": "account-primary",
+      "description": "原生 Windows Qt“我的”登录表单的 QSS 外观预览，内容最大宽 660px。实际原生页签为登录（手机号／密码）、注册（手机号／自设密码／确认）、重置密码（手机号／管理员重置凭证／新密码／确认）；首次注册要求后台已开户且当前授权有效，不需要激活凭证。登录不提供设备名输入，默认“我的电脑”；注册成功返回预填手机号的登录页。登录后显示有效期、手机号、模块与设备。现有 17bdec5c1533 证据含两种尺寸的 8 张截图及 42 PASS，视觉复核仍为 fix：手机号占位文字对比度 3.059:1 待修正，追加视觉轮次尚未获准。HTML 仅预览 QSS，不复现原生页签或认证，不是 Qt 验证证据。来源：app/accountwidget.cpp、app/accountclient.cpp、app/styles.qss；当前流程见 docs/phone-account-20260918.md。",
+      "html": "<section class=\"ds-account-controls\"><p class=\"ds-account-description\">请使用后台已开通的手机号注册，自行设置密码后登录。</p><p class=\"ds-account-status\">已有账号请登录，首次使用请先注册。</p><form class=\"ds-account-form\"><label for=\"ds-account-phone\">手机号</label><input id=\"ds-account-phone\" class=\"ds-account-field\" type=\"tel\" inputmode=\"numeric\" maxlength=\"11\" autocomplete=\"username\" placeholder=\"请输入 11 位手机号\"><label for=\"ds-account-password\">密码</label><input id=\"ds-account-password\" class=\"ds-account-field\" type=\"password\" autocomplete=\"current-password\"><span></span><button class=\"ds-account-primary\" type=\"button\">登录</button><span></span><p class=\"ds-account-description\">忘记密码？请联系管理员获取重置凭证。</p></form><div class=\"ds-account-recovery\"><button class=\"ds-account-secondary\" type=\"button\">重新连接</button><button class=\"ds-account-secondary\" type=\"button\">打开本地文件…</button></div><p class=\"ds-account-description\">财务报表、发票和已导出的报告保存在这台电脑。账号登录不会将这些文件上传，也不会同步到其他电脑。</p></section>",
+      "css": ".ds-account-controls { max-width: 660px; color: #1F2933; background: #FFFFFF; font-family: \"Microsoft YaHei UI\"; font-size: 15px; } .ds-account-status { padding: 14px 18px; color: #17212B; background: #F3F7FC; border: 1px solid #CEDDEC; border-radius: 7px; font-size: 14px; overflow-wrap: anywhere; } .ds-account-form { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 16px; padding: 24px 20px; } .ds-account-field { min-width: 0; min-height: 38px; padding: 2px 10px; color: #1F2933; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 5px; font-family: \"Microsoft YaHei UI\"; font-size: 15px; } .ds-account-field:focus-visible { border: 2px solid #4C8DD9; padding: 1px 9px; outline: none; } .ds-account-primary { padding: 10px 22px; color: #FFFFFF; background: #1F6FEB; border: 2px solid #1F6FEB; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 15px; font-weight: 700; } .ds-account-primary:hover { background: #195FC9; } .ds-account-primary:active { background: #124D9E; } .ds-account-primary:focus-visible { border-color: #17212B; outline: none; } .ds-account-primary:disabled { color: #596572; background: #E1E5EA; border-color: #E1E5EA; } .ds-account-recovery { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; } .ds-account-description { color: #596572; font-size: 14px; overflow-wrap: anywhere; } .ds-account-secondary { padding: 8px 14px; color: #185FAF; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-account-secondary:hover { background: #EFF6FF; } .ds-account-secondary.ds-account-current { color: #185FAF; background: #E8F1FF; border-color: #4C8DD9; } .ds-account-secondary:active { background: #DDEEFF; } .ds-account-secondary:focus-visible { border: 2px solid #4C8DD9; padding: 7px 13px; outline: none; } .ds-account-secondary:disabled { color: #596572; background: #EEF1F5; }"
+    },
+    {
+      "name": "Account Navigation and Device Actions",
+      "kind": "nav",
+      "refersTo": "account-secondary-selected",
+      "description": "“我的”页清除所有业务模块选中并勾选“我的”按钮，进入获准模块取消勾选；拒绝或失效返回账号入口。此片段只预览选中、次级及禁用样式，不运行设备动作。原生设备列表高 120–200px、行高提示 36px，当前设备标“（本机）”；释放其他设备默认否并固定确认目标，释放本机复用退出确认（先保存，重新登录或切换账号须重启软件）。来源：app/mainwindow.cpp、app/accountwidget.cpp、app/styles.qss；没有新增动效或素材。",
+      "html": "<div class=\"ds-account-actions\"><button class=\"ds-account-secondary ds-account-current\" type=\"button\" aria-pressed=\"true\">我的</button><button class=\"ds-account-secondary\" type=\"button\" disabled>释放所选设备</button><button class=\"ds-account-secondary\" type=\"button\">退出并释放本机</button></div>",
+      "css": ".ds-account-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; background: #FFFFFF; } .ds-account-secondary { padding: 8px 14px; color: #185FAF; background: #FFFFFF; border: 1px solid #BFC9D5; border-radius: 7px; font-family: \"Microsoft YaHei UI\"; font-size: 13px; } .ds-account-secondary:hover { background: #EFF6FF; } .ds-account-secondary.ds-account-current { color: #185FAF; background: #E8F1FF; border-color: #4C8DD9; } .ds-account-secondary:active { background: #DDEEFF; } .ds-account-secondary:focus-visible { border: 2px solid #4C8DD9; padding: 7px 13px; outline: none; } .ds-account-secondary:disabled { color: #596572; background: #EEF1F5; }"
+    },
+    {
+      "name": "Brief Reading Tools and Body",
+      "kind": "custom",
+      "refersTo": "brief-reading-body",
+      "description": "原生财税完整阅读层的静态工具／正文外观片段，未替代完整报告叙述。该实例 ReadingView.fullWidth=true，使用全部可用宽度；其他实例的 840px 默认不变。原版完整财务与税务条目详情、评分及结论连续显示在固定六个真实缩略图之上；保留查找／复制、阅读区 Ctrl+F／Esc、80%–200% 缩放、章节与同一 identity+HTML 保位，只保存字号偏好。父代理确认当前阅读回归 10 PASS、真实匿名工作簿经 actual controller 3 PASS、四份真实报告导出及最终候选包 EXE 健康检查／集成验证通过；2/2 原生复核 ship 仅覆盖六项修复，不升级历史阅读／其他模块验收。HTML/CSS 只说明源控件样式，不运行原生行为或证明精确排版。来源：app/readingview.cpp、app/analysisresultwidget.cpp、app/styles.qss。",
+      "html": "<section class=\"ds-reading\" aria-label=\"完整财务分析与税务分析阅读工具示例\"><div class=\"ds-reading-tools\"><div><button class=\"ds-reading-tool\" type=\"button\">财务分析</button><button class=\"ds-reading-tool\" type=\"button\">税务分析</button></div><div><button class=\"ds-reading-tool\" type=\"button\">查找正文</button><button class=\"ds-reading-tool\" type=\"button\" aria-label=\"缩小正文字号\">−</button><button class=\"ds-reading-tool\" type=\"button\" aria-label=\"恢复默认正文字号\">100%</button><button class=\"ds-reading-tool\" type=\"button\" aria-label=\"放大正文字号\">＋</button></div></div><div class=\"ds-reading-find\"><label for=\"ds-reading-query\">查找</label><input id=\"ds-reading-query\" class=\"ds-reading-query\" aria-label=\"查找正文中的文字或金额\"><button class=\"ds-reading-tool\" type=\"button\" disabled>上一处</button><button class=\"ds-reading-tool\" type=\"button\" disabled>下一处</button><button class=\"ds-reading-tool\" type=\"button\">关闭</button><p>输入文字或金额，按 Enter 查找下一处</p></div><article class=\"ds-reading-body\" tabindex=\"0\"><div class=\"ds-reading-document\"><h2>财务分析</h2><h3>经营优势</h3><p>本次分析未列出该类事项</p></div></article></section>",
+      "css": ".ds-reading { color: #24313E; background: #FFFFFF; font-family: \"Microsoft YaHei UI\"; } .ds-reading-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 8px; } .ds-reading-tools > div { display: flex; gap: 4px; } .ds-reading-tool { min-height: 32px; padding: 0 8px; color: #185FAF; background: #FFFFFF; border: 1px solid transparent; border-radius: 4px; font-family: \"Microsoft YaHei UI\"; font-size: 14px; } .ds-reading-tool:hover { background: #EFF6FF; border-color: #8EB6E5; } .ds-reading-tool:focus-visible { background: #EFF6FF; border-color: #185FAF; outline: none; } .ds-reading-tool:active { background: #DCEBFF; } .ds-reading-tool:disabled { color: #596572; background: #F3F5F7; } .ds-reading-find { display: grid; grid-template-columns: max-content minmax(70px, 1fr) repeat(3, max-content); gap: 4px 6px; align-items: center; margin-bottom: 8px; color: #465563; font-size: 14px; } .ds-reading-query { min-width: 70px; padding: 5px 8px; color: #24313E; background: #FFFFFF; border: 1px solid #8B99A8; border-radius: 4px; font-family: \"Microsoft YaHei UI\"; font-size: 14px; } .ds-reading-query:focus-visible { border-color: #185FAF; outline: none; } .ds-reading-find p { grid-column: 2 / -1; margin: 0; } .ds-reading-body { max-width: none; min-height: 160px; margin: 0; padding: 4px; color: #24313E; background: #FFFFFF; border: 1px solid #D6DCE3; border-radius: 5px; font-size: 12pt; line-height: 1.5; } .ds-reading-body:focus-visible { border-color: #185FAF; outline: none; } .ds-reading-document { padding: 18px; } .ds-reading-document h2 { margin: 26px 0 14px; color: #17212B; font-size: 16.5pt; font-weight: 600; } .ds-reading-document h2:first-child { margin-top: 0; } .ds-reading-document h3 { margin: 20px 0 10px; color: #24313E; font-size: 13.5pt; font-weight: 600; } .ds-reading-document p { margin: 0 0 12px; } .ds-reading-document ::selection { color: #24313E; background: #DCEBFF; }"
+    },
+    {
+      "name": "Financial Theme Tile",
+      "kind": "button",
+      "refersTo": "financial-theme-tile",
+      "description": "实际六个主题选择控件的外框与标签状态片段，示例为 PPT 的蓝色商务标签。原生控件还加载十二个真实匿名报告 PNG（每个模式六张），此 HTML 不以假图或新概念替代它们。选中亮蓝描边、悬停浅蓝、焦点深蓝；PNG 来源及现有模板混合证据在 app/assets/report-previews/provenance.json。不是浏览器重设计或 Qt 视觉证据。",
+      "html": "<button class=\"ds-financial-theme-tile\" aria-pressed=\"true\">蓝色商务风格</button>",
+      "css": ".ds-financial-theme-tile { padding: 3px; color: #8D1525; background: #FFFFFF; border: 1px solid #DDDDDD; border-radius: 2px; font-family: \"Microsoft YaHei UI\"; font-size: 12px; font-weight: 600; } .ds-financial-theme-tile:hover { background: #F3F9FF; border-color: #119CFF; } .ds-financial-theme-tile[aria-pressed=\"true\"] { background: #EEF7FF; border: 2px solid #129AFF; } .ds-financial-theme-tile:focus-visible { border: 2px solid #174A7A; outline: none; }"
     }
   ],
   "narrative": {
     "northStar": "专业财税操作面",
-    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，补齐当前模块的必需文件，查看校验状态，再主动生成报告。它采用财税从业者熟悉的 Windows 企业软件语法，但只保留完成任务所需的信息，不引入企业档案、企业切换、指标看板或装饰性数据展示。\n\n整体气质专业、克制、清晰。浅灰应用底与白色内容面建立稳定分区，深色中文保证长时间阅读，蓝色只负责选中、焦点、流程进度和主动作；成功、警告、错误使用独立且低饱和的状态面。正式产品名称和品牌资产尚未确定，因此当前界面只使用功能性名称，不制造 Logo 或品牌主张。\n\n智能算税分类首页延续同一白色工作面，以浅灰卡片、蓝色业务图标和深色标题组织入口。详情用一行页签直接呈现本类场景，参数按业务含义分组；简单测算并列展示输入和结果，比较、专题、行表与退休类使用完整宽度。各模块共用稳定的侧栏与操作色，输入结构服从各自业务。",
+    "overview": "这套界面把财税文件分析呈现为一条清楚、可核对的操作路径：选择分析模块，导入当前模块的必需文件，查看校验与真实数据，再主动分析或导出报告。它采用财税从业者熟悉的 Windows 企业软件语法，不引入企业档案或企业切换流程。财税体检的指标总览与结果选择页按用户确认的参考图实现，是有边界的模块例外，不改变其他工作区的视觉契约。\n\n整体气质专业、清晰。既有壳与其他模块保留浅灰应用底、白色内容面、深色中文和克制操作蓝；成功、警告、错误仍使用独立状态面。财税体检在白底上保留参考图的明亮波浪、环形与青绿利润示意，以加深的文字、青绿底和导出按钮保证正常文字至少 4.5:1 对比度；这些装饰色不表示税务风险等级。正式产品名称和品牌资产尚未确定，当前界面只使用功能性名称，不制造 Logo 或品牌主张。\n\n当前智能算税首页按用户确认的原始录屏保留四列白色卡片及顺序，主框架、首页和开票加点／年薪规划样板采用用户选择的 B「稳重品牌蓝」。两张样板保留单列输入和下方结果区；U3 通用场景采用紧凑行式输入与独立结果区，逐页录屏外观仍待验。财税体检当前使用导入后指标总览与直接进入的完整结果页；旧四阶段记录仅作历史证据。票据处理保留四页签并明确三个缺业务接口的页签。各模块共用侧栏，输入结构服从各自业务；当前范围以 `docs/ui-redesign/U3_LEDGER.md` 和 `U4_LEDGER.md` 为准。\n\n财税文库与合同下载延续现有白灰蓝工作区，用原版分类树、资料名称列表及原生文件动作组织查阅。真实文件名称与可用状态优先于格式信息；原版文档缩略图只在实际存在时显示。场景内的资料链接保持次级层级，供用户在填写参数时直接打开模板或进入相关分类。\n\n账号入口延续同一白灰蓝操作面，以带标签的原生表单完成手机号注册、登录和密码重置，以状态说明、模块摘要和设备列表交代可用范围。账号与业务模块共用一个当前导航位置；账号页不增加独立视觉主题、动效或素材。",
     "keyCharacteristics": [
       "固定侧栏与单一主内容面，模块选择和文件任务始终分离。",
-      "两个文件位等宽并列；财务模块第一份工作簿必需、第二份为可选补充，发票模块按各自规则校验，缺失、就绪、错误与移除状态直接可读。",
-      "文件分析以“生成报告”为唯一强主动作，校验通过前保持禁用；智能算税对应“开始计算”或“生成分析报告”。",
+      "财税体检一次导入同期间报表，校验后立即显示八项源数据指标；其他文件工作区保留独立文件位及其缺失、就绪、错误与移除状态。",
+      "财税体检首页仅以“出具财税分析报告”进入结果，不自动导出；结果页分别以绿色财务与橙色税务按钮导出。票据和智能算税保留各自原主动作。",
       "以浅色面、细边框和状态色表达层级，不依赖装饰性阴影。",
       "中文文案直接说明输入要求、当前状态与下一步。",
-      "智能算税以 24 类有序业务卡片组织 52 个测算项目，一行场景页签与逐业务输入分组帮助用户直接选择和填写。"
+      "智能算税以 24 类有序业务卡片组织 54 个真实场景；U2 两张样板按录屏展示，U3 通用页已迁至行式字段但仍需逐页对照。",
+      "七项语义在固定侧栏直接可见；资料列表区分可打开文件与待接入正文，动作状态与实际可用性一致。",
+      "账号版在侧栏底部提供“我的”；当前账号页与业务模块只有一处选中，状态与动作说明登录、授权及设备使用边界。"
     ],
     "rules": [
       {
+        "name": "The Financial Reference Scope Rule",
+        "body": "`.impeccable/surfaces/financial-review-20261010.md` 是财税体检的权威局部覆盖：该模块按已确认参考图使用指标卡、波浪、环形、利润示意、全宽正文与双导出动作，不受旧反看板或禁渐变条款误禁；此例外不推广到票据、智能算税、账号、资料或整个应用壳。",
+        "section": "overview"
+      },
+      {
         "name": "The One Primary Voice Rule",
-        "body": "同一视图以“生成报告”“开始计算”或“生成分析报告”中的当前主动作使用饱和操作蓝；选择文件、移除、保存与导航保持次级层级。",
+        "body": "既有模块保留单一强主动作与次级文件、移除、保存及导航层级；财税体检首页只有“出具财税分析报告”作为结果入口，结果页按用户参考保留绿色财务／橙色税务两个独立导出动作，不另加旧简报入口。",
         "section": "colors"
       },
       {
         "name": "The State Means State Rule",
-        "body": "绿、黄、红只表达成功、等待和错误，不把普通信息包装成风险警报。",
+        "body": "状态条的绿、黄、红仍分别表达成功、等待和错误；财税体检的指标装饰、红色返回、绿色财务／橙色税务导出与报告主题是功能配色，不表示风险等级，不把普通信息包装成风险警报。",
         "section": "colors"
       },
       {
@@ -446,17 +651,17 @@
       },
       {
         "name": "The Direct Path Rule",
-        "body": "文件分析首屏服务“选模块—填本轮参数—补文件—看校验—生成报告”，不得在这条路径中插入企业选择、摘要指标或报告结果预览。智能算税使用“选分类—选本类场景—填参数—测算—查看及保存结果”，不要求无关的文件上传。",
+        "body": "财税体检使用“导入—校验并显示源指标—核对预设参数—出具财税分析报告—读全文—按需导出”，不自动导出、不保留旧简报按钮、不插入企业选择；票据维持原文件与整包输出流程。智能算税使用“选分类—选本类场景—填参数—测算—查看及保存结果”，不要求无关的文件上传。",
         "section": "layout"
       },
       {
         "name": "The Flat-by-Default Rule",
-        "body": "静态界面保持平面；交互反馈通过颜色、边框和短暂透明度变化完成，不添加投影或悬浮层级。",
+        "body": "静态界面保持平面；既有模块通过颜色、边框和短暂透明度反馈状态，财税体检按参考使用限定的波浪渐变与数值／环动画，不添加投影或悬浮层级。",
         "section": "elevation"
       },
       {
         "name": "The No-Pill Rule",
-        "body": "不使用全圆角胶囊按钮、标签或导航；操作控件必须保持 Windows 桌面工具的矩形轮廓。",
+        "body": "既有模块操作控件保持 Windows 桌面工具的矩形轮廓；财税体检参考图的红色圆润返回按钮是明确的局部例外，不据此新增全局胶囊导航。",
         "section": "shapes"
       },
       {
@@ -468,22 +673,29 @@
         "name": "The Request Context Rule",
         "body": "分析参数是请求级上下文，不得演变为企业档案、企业切换器或隐式持久化配置。",
         "section": "components"
+      },
+      {
+        "name": "The Resource Availability Rule",
+        "body": "资料标题、缩略图和压缩包的存在不等于正文可读；可用状态决定打开、阅读与保存动作，未接入正文必须给出明确说明。",
+        "section": "components"
       }
     ],
     "dos": [
-      "Do 保持财务报表分析、进销项发票分析和智能算税三个模块在左侧导航中直接可见；各模块使用适合其输入的工作区。",
+      "Do 保持智能算税、财税体检、票据处理、财税文库、合同下载、视频课程、我的七项语义在侧栏中直接可见；默认智能算税，各模块使用适合其任务的工作区或准确的不可用状态。",
       "Do 让每个文件位明确显示类型、格式要求、文件名、当前状态、选择/重选和移除动作。",
       "Do 使用状态条解释按钮为何可用或不可用，并在生成中、成功和失败时更新同一位置。",
-      "Do 在参数未完整时保持参数区展开，并让“生成报告”继续禁用。",
+      "Do 让其他文件工作区的未完成参数保持可见、原生成动作禁用；财税体检显示四组明确标注的默认值，用户改参只使分析失效而不清空已解析指标。",
       "Do 保持风险文案为需要专业复核的提示，不把界面颜色当作违法结论。",
       "Do 保留键盘焦点、可访问名称、工具提示和长文件名中部省略行为。",
-      "Do 让智能算税入口融入白色工作面，以一行页签显示本类场景，并按业务含义组织字段和宽表。"
+      "Do 让智能算税入口融入白色工作面，以一行页签显示本类场景，并按业务含义组织字段和宽表。",
+      "Do 让资料名称占列表主要宽度，完整显示多行状态说明，并使打开与保存的视觉状态符合实际可用性。",
+      "Do 让账号页与业务模块保持单一当前导航状态，并在设备释放、退出和重新登录前说明实际后果与下一步。"
     ],
     "donts": [
       "Don't 增加企业档案、企业切换或企业选择流程；当前产品由用户直接上传文件生成报告。",
-      "Don't 把主界面改造成 KPI 看板、图表墙、营销页或报告结果页。",
-      "Don't 在同一视图增加第二个饱和主按钮，或让“选择文件”与“生成报告”等权。",
-      "Don't 使用渐变、玻璃拟态、霓虹、3D、装饰插画、照片或大量投影。",
+      "Don't 把应用壳或其他模块改造成 KPI 看板、图表墙、营销页或报告结果页；财税体检按已确认参考图的指标总览与完整结果页是限定例外。",
+      "Don't 在既有模块无授权增加第二个饱和主按钮；财税结果页按参考保留绿色财务／橙色税务独立导出，首页不增加旧简报入口。",
+      "Don't 在既有模块新增渐变、玻璃拟态、霓虹、3D、装饰插画、照片或大量投影；财税参考范围内的波浪渐变与标注为示意的利润图例外，不据此添加虚构趋势或新视觉世界。",
       "Don't 虚构正式产品名、Logo、企业名称、客户案例、效果数据或商业承诺。"
     ]
   }

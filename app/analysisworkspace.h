@@ -2,6 +2,7 @@
 #define ANALYSISWORKSPACE_H
 
 #include "analysisparameters.h"
+#include "analysisreview.h"
 #include "moduledefinition.h"
 
 #include <QWidget>
@@ -14,6 +15,13 @@ class QPushButton;
 class QPropertyAnimation;
 class StepIndicator;
 class QComboBox;
+class QStackedWidget;
+class AnalysisResultWidget;
+class InlinePreviewWidget;
+class QTableWidget;
+class QTabWidget;
+class QCheckBox;
+class FinancialMetricCard;
 
 class AnalysisWorkspace : public QWidget
 {
@@ -32,6 +40,10 @@ public slots:
     void SetGenerating(quint64 requestId, bool generating);
     void SetReportReady(quint64 requestId, const QString& reportPath);
     void SetModuleError(quint64 requestId, const QString& message);
+    void SetAnalysisReady(quint64 requestId, const AnalysisSummary& summary);
+    void SetExportReady(quint64 requestId, const QString& path);
+    void SetInvoicePreview(quint64 requestId, const InvoicePreviewData& preview);
+    void SetFinancialPreview(quint64 requestId, const FinancialPreviewData& preview);
 
 signals:
     void ValidationRequested(const QString& moduleId,
@@ -42,12 +54,18 @@ signals:
                              quint64 requestId,
                              const QStringList& filePaths,
                              const AnalysisParameters& parameters);
+    void ReviewRequested(const QString& moduleId, quint64 requestId, const QStringList& files,
+                         const AnalysisParameters& parameters);
+    void ExportRequested(const QString& moduleId, quint64 requestId, const AnalysisExportRequest& request);
 
 private slots:
     void HandleFileChanged();
     void HandleParametersChanged();
     void HandleGenerateClicked();
     void HandleReportThemeChanged();
+    void HandleExportClicked();
+    void UpdateExportAppearance();
+    void OpenGeneratedReport();
 
 private:
     bool AllFilesSelected() const;
@@ -55,6 +73,12 @@ private:
     void SetStatus(const QString& state, const QString& title, const QString& detail);
     void UpdateWorkflowState();
     void RefreshGenerateButton();
+    void StartExport(bool inlinePreview);
+    void UpdateInvoiceFileTable();
+    void UpdateInvoicePreviewPage(int direction);
+    void UpdateFinancialDashboard(const AnalysisSummary* summary);
+    void UpdateFinancialIdentity();
+    void ImportFinancialFiles();
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -68,6 +92,7 @@ private:
     QPushButton* m_generateButton;
     QComboBox* m_htmlThemeCombo;
     QComboBox* m_taxHtmlThemeCombo;
+    QComboBox* m_pptThemeCombo;
     QPropertyAnimation* m_statusAnimation;
     QPropertyAnimation* m_generateAnimation;
     bool m_validationPassed;
@@ -76,11 +101,36 @@ private:
     bool m_freshParametersRequired;
     QStringList m_lastValidationRequest;
     AnalysisParameters m_lastValidationParameters;
-    AnalysisParameters m_completedReportParameters;
     quint64 m_validationSequence;
     quint64 m_activeValidationRequest;
     quint64 m_generationSequence;
     quint64 m_activeGenerationRequest;
+    QStackedWidget* m_pages;
+    QWidget* m_uploadPage;
+    QWidget* m_themesPanel;
+    AnalysisResultWidget* m_resultPage;
+    InlinePreviewWidget* m_inlinePreview;
+    QTableWidget* m_invoiceFileTable = 0;
+    QTableWidget* m_invoiceDetailTables[2] = {nullptr, nullptr};
+    QLabel* m_invoiceCounts[2] = {nullptr, nullptr};
+    QPushButton* m_invoicePrevious[2] = {nullptr, nullptr};
+    QPushButton* m_invoiceNext[2] = {nullptr, nullptr};
+    int m_invoicePages[2] = {0, 0};
+    InvoicePreviewData m_invoicePreview;
+    QTabWidget* m_invoiceTabs = 0;
+    QFrame* m_financialDashboard = 0;
+    QLabel* m_financialCompany = 0;
+    QLabel* m_financialPeriod = 0;
+    QList<FinancialMetricCard*> m_metricCards;
+    FinancialPreviewData m_financialPreview;
+    QCheckBox* m_hideCompany = 0;
+    QLabel* m_importedFiles = 0;
+    QString m_analysisId;
+    QString m_generatedFile;
+    QString m_pendingFormat;
+    bool m_exporting;
+    bool m_inlineExport;
+    int m_uploadScrollPosition = 0;
 };
 
 #endif // ANALYSISWORKSPACE_H

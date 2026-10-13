@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-10",
+  "status": "user-accepted",
+  "userStatement": "好的，验收通过。",
+  "scope": "delivered integrated internal financial, annual-payroll and batch-payroll package",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/52",
+  "acceptanceComment": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6096839234",
+  "pullRequest": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103",
+  "sourceHandoffCommitAtAcceptance": "ef21a6a074045cc997d9897e9cc63e955859c255",
+  "runtimeSourceCommit": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+  "package": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02",
+  "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+  "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+  "deliveredManifestUnchanged": true,
+  "manifestAcceptanceFieldsDescribePackagingTime": true,
+  "userExecutedTestDetailsProvided": false,
+  "mergeAuthorized": false,
+  "deploymentAuthorized": false,
+  "customerReleaseAuthorized": false,
+  "cleanupAuthorized": false,
+  "limits": [
+    "Acceptance records the user statement, not inferred test steps.",
+    "Clean-Windows, production-account and full original-report parity verification remain outside this acceptance.",
+    "Later documentation-only commits do not change the accepted runtime source."
+  ]
+}

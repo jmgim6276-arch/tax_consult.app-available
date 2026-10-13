@@ -1,9 +1,12 @@
 #include "nativereportrenderer.h"
+#include "historicaltaxpresentation.h"
+#include <QCoreApplication>
 #include "historicalfinancialrenderer.h"
 #include "historicaltaxrenderer.h"
 
 #include "analysisreportcomposer.h"
 #include "nativepresentationwriter.h"
+#include "legacypresentationrenderer.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -560,8 +563,17 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
                                                ENUM_Report_Theme taxHtmlTheme,
                                                ENUM_CWBB_QYLX taxpayerType,
                                                ENUM_CWBB_QYSX enterpriseSize,
-                                               ENUM_CWBB_DQ region)
+                                               ENUM_CWBB_DQ region,
+                                               const QString& financialPptTheme,
+                                               const QString& taxPptTheme,
+                                               const ReportOutputSelection& selection)
 {
+    outputDirectory.clear();
+    if ((!selection.financial && !selection.tax) || (!selection.html && !selection.pptx))
+    {
+        errorMessage = QStringLiteral("请选择报告类型和文件格式");
+        return false;
+    }
     QString documents = outputRoot;
     if (documents.isEmpty())
         documents = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
@@ -576,7 +588,7 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
         return false;
     }
 
-    const QString runPrefix = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss_zzz"));
+    const QString runPrefix = QLocale::c().toString(QDateTime::currentDateTime(), QStringLiteral("yyyyMMdd_HHmmss_zzz"));
     QString runFolder = runPrefix;
     int suffix = 1;
     while (root.exists(runFolder))
@@ -600,17 +612,78 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
     const QString taxHtmlPath = root.filePath(QStringLiteral("税务风险分析报告.html"));
     const QString taxPptxPath = root.filePath(QStringLiteral("税务风险分析报告.pptx"));
 
+    LegacyPresentationOptions legacyOptions;
+    bool legacyEnabled = false;
     QMap<QString, PresentationChart> chartData;
-    if (!HistoricalFinancialRenderer::Build(report, financialResult, industry,
-                financialHtmlTheme, financialHtml, errorMessage)
-            || !HistoricalTaxRenderer::Build(report, result, industry, taxHtmlTheme,
-                taxpayerType, enterpriseSize, region, taxHtml, errorMessage)
-            || !HistoricalFinancialRenderer::WriteAssets(runDirectory, errorMessage)
-            || !CreateCharts(document, runDirectory, errorMessage, chartData)
-            || !WriteHtml(financialHtmlPath, financialHtml, errorMessage)
-            || !WriteHtml(taxHtmlPath, taxHtml, errorMessage)
-            || !NativePresentationWriter::Write(financialPptxPath, financialPptxContent, chartData, errorMessage)
-            || !NativePresentationWriter::Write(taxPptxPath, taxPptxContent, chartData, errorMessage))
+    const auto render = [&]() -> bool {
+        if (selection.html)
+        {
+            if (!HistoricalFinancialRenderer::WriteAssets(runDirectory, errorMessage)) return false;
+            if (selection.financial && (!HistoricalFinancialRenderer::Build(report, financialResult, industry,
+                    financialHtmlTheme, financialHtml, errorMessage)
+                    || !WriteHtml(financialHtmlPath, financialHtml, errorMessage))) return false;
+            if (selection.tax)
+            {
+                // Invalid request parameters are not a rendering failure.
+                if (taxHtmlTheme < etheme_lively || taxHtmlTheme > etheme_random)
+                {
+                    errorMessage = QStringLiteral("税务 HTML 主题无效，请重新选择");
+                    return false;
+                }
+                QString historicalError;
+                if (!HistoricalTaxRenderer::Build(report, result, industry, taxHtmlTheme,
+                        taxpayerType, enterpriseSize, region, taxHtml, historicalError))
+                {
+                    // Reuse the composed snapshot; never re-run tax evaluation on fallback.
+                    if (!CreateCharts(document, runDirectory, errorMessage, chartData)) return false;
+                    taxHtml = taxPptxContent;
+                    const int bodyEnd = taxHtml.indexOf('>', taxHtml.indexOf(QStringLiteral("<body")));
+                    taxHtml.insert(bodyEnd + 1, QStringLiteral(
+                            "<p class=\"notice\" data-report-fallback=\"historical-tax\">"
+                            "原版税务版式生成失败，本报告使用通用版式。原因：%1</p>")
+                            .arg(Escape(historicalError)));
+                }
+                if (!WriteHtml(taxHtmlPath, taxHtml, errorMessage)) return false;
+            }
+        }
+        if (!selection.pptx) return true;
+        // Explicit original-runtime configuration takes precedence over native candidates.
+        if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage)) return false;
+        if (legacyEnabled)
+        {
+            if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage,
+                    selection.financial ? financialPptTheme : QString(),
+                    selection.tax ? taxPptTheme : QString())) return false;
+            return LegacyPresentationRenderer::Render(report, financialResult, result, industry,
+                    taxpayerType, enterpriseSize, region, legacyOptions,
+                    selection.financial ? financialPptxPath : QString(),
+                    selection.tax ? taxPptxPath : QString(), errorMessage);
+        }
+        // Native fixed-template tax export consumes the same cached result.
+        // Financial chapter assembly is still pending; its configured original
+        // generator remains authoritative rather than emitting incomplete pages.
+        const QString resources = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("resources/ppt"));
+        if (!selection.financial && selection.tax && !taxPptTheme.isEmpty()
+                && QDir(resources).exists())
+        {
+            const QStringList names = {QStringLiteral("commercial"), QStringLiteral("dark"),
+                QStringLiteral("red"), QStringLiteral("green"), QStringLiteral("white")};
+            const int index = names.indexOf(taxPptTheme);
+            if (index < 0) { errorMessage = QStringLiteral("原生 PPT 模板选择无效"); return false; }
+            HistoricalTaxPresentationParameters p;
+            p.industry = industry; p.taxpayer = taxpayerType;
+            p.enterprise = enterpriseSize; p.region = region;
+            p.theme = static_cast<ENUM_Report_Theme>(etheme_ppt_commercial + index);
+            return HistoricalTaxPresentation::Write(resources,taxPptxPath,report,result,p,errorMessage);
+        }
+        if (!LegacyPresentationRenderer::ReadConfiguration(legacyOptions, legacyEnabled, errorMessage,
+                selection.financial ? financialPptTheme : QString(),
+                selection.tax ? taxPptTheme : QString())) return false;
+        if (!CreateCharts(document, runDirectory, errorMessage, chartData)) return false;
+        return (!selection.financial || NativePresentationWriter::Write(financialPptxPath, financialPptxContent, chartData, errorMessage))
+                && (!selection.tax || NativePresentationWriter::Write(taxPptxPath, taxPptxContent, chartData, errorMessage));
+    };
+    if (!render())
     {
         QDir failedRun(runDirectory);
         failedRun.removeRecursively();

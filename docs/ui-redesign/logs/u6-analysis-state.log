@@ -1,0 +1,12 @@
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/analysis-workspace-state-test'
+mingw32-make[1]: Nothing to be done for 'first'.
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.paseo/worktrees/1j4cssp1/melodic-tiger/build/analysis-workspace-state-test'
+powershell.exe : PASS: financial lifecycle, four invoice tabs, real file list and unavailable capability state
+At line:2 char:1
++ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/run-ana ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS: financial...apability state:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+PASS: analysis workspace request-lifecycle regression test completed.

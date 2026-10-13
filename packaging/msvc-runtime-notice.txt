@@ -1,0 +1,16 @@
+Microsoft Visual C++ Runtime (x86), 14.44.35211.0
+Copyright Microsoft Corporation. All rights reserved.
+
+Application-local files: msvcp140.dll and vcruntime140.dll.
+The packaging host verified valid Microsoft signatures. File versions and SHA-256
+digests are recorded in runtime-files.json. These are redistributable runtime
+components, not Windows operating-system DLLs or a Visual Studio installation.
+
+Redistributable list and applicable terms:
+https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution
+https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
+Deployment documentation:
+https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp
+
+The preview packages its own runtime copies; it does not install, replace or
+uninstall the shared Microsoft runtime used by other applications.

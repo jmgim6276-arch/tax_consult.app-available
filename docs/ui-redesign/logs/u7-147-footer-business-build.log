@@ -1,0 +1,10 @@
+U7 recording footer source business build, 2026-10-08
+Command: Qt 5.9 mingw53_32 qmake app/caishui-ui-shell.pro CONFIG+=release business_engine QMAKE_CXXFLAGS+=-ffloat-store; mingw32-make -j2
+Build directory: build/u7-footer-floatstore
+Exit: 0
+Output: build/u7-footer-floatstore/release/caishui-ui-shell.exe
+Output bytes: 18723840
+EXE SHA256: C1C916133F96ECAE620C92A988141EE4FF7BB4F99E84D57B20D91549F9EAE3D1
+Full compiler output: build/u7-footer-floatstore/u7-footer-business-build.txt (local ignored build artifact)
+The build reported existing unused-variable warnings in swtjzb.cpp; there were no errors.
+This is source compilation, not an independently verified runtime package.

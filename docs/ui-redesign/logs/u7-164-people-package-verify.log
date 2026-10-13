@@ -1,0 +1,9 @@
+﻿U7 people sync independent internal candidate verification, 2026-10-08
+Command: python tests/verify-smart-tax-internal.py --package <U7_5> --evidence build/u7-people-package-evidence --workbook build/u4-financial-fixture.xlsx --platform windows
+Exit: 0
+5518 manifest file hashes: passed
+Windows Qt health subprocess: passed, exit 0
+Synthetic financial/tax HTML and PPTX subprocess: passed, exit 0
+Library: 149 articles and 1506 contracts; original PPT runtime bundled
+Development tools removed from child PATH; clean Windows, production account, disconnected network and strict original same-input report parity were not tested.
+Raw health/four-reports logs: build/u7-people-package-evidence/ (local ignored artifact)

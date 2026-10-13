@@ -2,6 +2,7 @@
 #define NATIVEREPORTRENDERER_H
 
 #include "cwtjbase.h"
+#include "analysisparameters.h"
 
 #include <QString>
 
@@ -20,7 +21,10 @@ public:
                                     ENUM_Report_Theme taxHtmlTheme = etheme_random,
                                     ENUM_CWBB_QYLX taxpayerType = eqylx_xgm,
                                     ENUM_CWBB_QYSX enterpriseSize = eqysx_xwqy,
-                                    ENUM_CWBB_DQ region = edq_sq);
+                                    ENUM_CWBB_DQ region = edq_sq,
+                                    const QString& financialPptTheme = QString(),
+                                    const QString& taxPptTheme = QString(),
+                                    const ReportOutputSelection& selection = ReportOutputSelection());
 };
 
 #endif // NATIVEREPORTRENDERER_H

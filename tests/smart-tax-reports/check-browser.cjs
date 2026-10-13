@@ -4,9 +4,9 @@ const {parse}=require(path.join(root,'tests/tax-report-oracle/node_modules/acorn
 const {chromium}=require(path.join(root,'build/tooling/node_modules/playwright'));
 const {pathToFileURL}=require('url');
 const cases=JSON.parse(fs.readFileSync(path.join(__dirname,'cases.json'),'utf8'));
-const original=path.join(root,'build/smart-tax-reports/original-output');
-const native=path.join(root,'build/smart-tax-test/report-oracle-output');
-const output=path.join(root,'build/smart-tax-reports/browser');fs.mkdirSync(output,{recursive:true});
+const original=process.env.SYY_REPORT_REFERENCE_PATH||path.join(root,'build/smart-tax-reports/original-output');
+const native=process.env.SYY_REPORT_OUTPUT_PATH||path.join(root,'build/smart-tax-test/report-oracle-output');
+const output=process.env.SYY_REPORT_BROWSER_OUTPUT_PATH||path.join(root,'build/smart-tax-reports/browser');fs.mkdirSync(output,{recursive:true});
 function normalize(v){
  if(typeof v==='function')return normalize({__javascript:v.toString()});
  if(Array.isArray(v))return Array.from(v,normalize);
@@ -37,7 +37,7 @@ function normalize(v){
   const actual=JSON.parse(fs.readFileSync(path.join(native,c.id+'.json'),'utf8'));
   const counts=await page.evaluate(()=>({charts:window.historicalReportCharts.length,blank:window.historicalReportCharts.some(c=>c.getWidth()===0||c.getHeight()===0),context:!!document.getElementById('smart-tax-context')}));
   assert.equal(counts.charts,actual.options.length,c.id+' missing browser charts');assert.equal(counts.blank,false,c.id+' empty chart');assert.equal(counts.context,true);
-  if(['equity-001','equity-004','equity-052','closure-065','closure-066'].includes(c.id)) {
+  if(process.env.SYY_SKIP_CAPTURE!=='1' && ['equity-001','equity-004','equity-052','closure-065','closure-066'].includes(c.id)) {
    await page.waitForTimeout(1600); // ECharts entrance animation must finish for visual evidence.
    await page.screenshot({path:path.join(output,c.id+'.png'),fullPage:false});
   }

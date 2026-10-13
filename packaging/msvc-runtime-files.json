@@ -1,0 +1,4 @@
+[
+  {"name":"msvcp140.dll","version":"14.44.35211.0","sha256":"97e71a3c697fb1ab3af777db39009e4602525e8c3aff0837ecc7031cba188165","publisher":"Microsoft Corporation"},
+  {"name":"vcruntime140.dll","version":"14.44.35211.0","sha256":"a9d7732a3c3de09f0601a7fa2555093dcb49f08e2fc62a86091461f0f38393ed","publisher":"Microsoft Corporation"}
+]

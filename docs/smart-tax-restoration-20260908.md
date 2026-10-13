@@ -69,16 +69,16 @@
 
 ## 本地交付与续做
 
-- 现役工作树：`C:/Users/Public/syycszj/.scratch/original-tax-20260907`，分支 `add-smart-tax-20260908`。会话默认的 `cottontail-brushfire` 仍在早期 `d6e3fec`，不能从那里判断当前功能或继续修改本版。
+- 本节保留智能算税细节补全阶段的固定包，分支 `add-smart-tax-20260908` 为该阶段历史。当前工作树、分支及含完整文库的验收入口统一见[正文复核记录](article-batch-audit-20260910.md)。
 - 细节补全阶段的固定交付位于用户“文档”中的 `财税分析工具验收/智能算税_细节补全_20260908_待验收`。其 `验收入口.html`、`新版智能算税（双击启动）.lnk` 保留该阶段版本；当前分类界面请使用[最新交付](smart-tax-adaptive-ui-20260909.md)。
 - 程序及源码 ZIP 固定于 `52280572c64442e79260bd2af420e17a44ac1980`。ZIP 包含 373 个文件；后续知识收尾只更新仓库文档、包内版本元数据与校验清单，不替换已交付 EXE 或源码 ZIP。ZIP 内文档保留交付时快照，当前状态以本页为准。
 - 程序 SHA-256：`b2973004f1d776459023287d2b0acf45549e213f06a144bb5e18d478e2d1696d`；源码 ZIP SHA-256：`69f619fcee6a435f38646dde9f44c36e67dde99d1588a97ab50e2f47159d8613`。
 - 新版状态为 **pending，待用户验收**。本次 `$neat-freak` 是知识收尾请求，不登记为验收通过。旧包与其验收证据见[28 场景阶段记录](smart-tax-equity-closure-20260908.md#本地交付与验收)。
-- 人工续做入口为 `build/RESUME.md`，`build/smart-tax-package.json` 指向最新交付。`build/smart-tax-reports/package.json` 与 `build/smart-tax-detail-audit-20260908/package.json` 保留细节补全阶段包；更早的包指针保留在 `build/smart-tax-detail-audit-20260908/previous-package.json`。
+- 人工续做入口为 `build/RESUME.md`，`build/smart-tax-package.json` 仅指向智能算税浅色适配阶段包。`build/smart-tax-reports/package.json` 与 `build/smart-tax-detail-audit-20260908/package.json` 保留细节补全阶段包；更早的包指针保留在 `build/smart-tax-detail-audit-20260908/previous-package.json`。
 
 ## 细节补全阶段的知识收尾快照（2026-09-09）
 
-以下核验、文件数、工作树状态和“未推送”均描述浅色界面适配之前的收尾现场，不是当前状态。最新包、GitHub 同步与清场预览统一见[当前收尾记录](smart-tax-adaptive-ui-20260909.md#当前知识收尾与-github-同步2026-09-09)。
+以下核验、文件数、工作树状态和“未推送”均描述浅色界面适配之前的收尾现场，不是当前状态。智能算税浅色适配阶段的包、GitHub 同步与清场预览见[该阶段收尾记录](smart-tax-adaptive-ui-20260909.md#当前知识收尾与-github-同步2026-09-09)。
 
 关联 Issue #10，消除 README／产品／构建／测试说明仍把旧 28 场景当现役、已接入功能仍列待办、7 张创业类型原图仍列未找到等矛盾。本页维护业务覆盖与交付状态；[资料清单](smart-tax-source-inventory-20260908.md)只维护文件级来源和缺件；补全前审计和旧验收记录明确限定为历史快照。
 

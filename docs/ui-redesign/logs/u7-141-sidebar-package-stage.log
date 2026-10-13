@@ -1,0 +1,10 @@
+U7 contextual sidebar independent internal candidate staging
+Base: C:\Users\10255\Documents\财税分析工具验收\U6_蓝白界面_内部候选_2
+Base manifest SHA256: FE72CDC20B404F439D0D412C1A989567A8F52937545BD2A0E4CB8E8220FC6233
+Output: C:\Users\10255\Documents\财税分析工具验收\U7_蓝白布局_内部测试候选_2
+Source commit: ec7779edd7da0ef1f361e355dec3669668e91730
+Command: python scripts/stage-smart-tax-internal.py --base <U6> --application build/u7-sidebar-floatstore/release/caishui-ui-shell.exe --excel-worker <U6>/program/excel-parser.exe --source-commit <above> --output <U7_2> --raster-widgets
+Exit: 0; 5518 verified program files staged. START.cmd copied from U6.
+Manifest SHA256: 69831C2D972B57EBF55462591CC6983BD2A1236494CECB4191393A23C66A7F53
+EXE SHA256: B593FDF6D6A31D32BCB3965A9C743CFA4764F160C310478329BCA55AF8C62031
+Raw stage output: build/u7-sidebar-package-stage.log (local ignored build artifact)

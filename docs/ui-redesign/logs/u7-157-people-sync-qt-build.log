@@ -1,0 +1,8 @@
+﻿U7 people sync Qt test build, 2026-10-08
+Command: qmake tests/smart-tax-test.pro CONFIG+=release; mingw32-make -j2 in build/smart-tax-test
+Exit: 0
+Output bytes: 9244160
+EXE SHA256: CF94927170D8E263200C81B9B295AC367D63C0F93BD4CD02497244798B68A817
+Raw output: build/smart-tax-test/u7-people-sync-qt-build.txt (local ignored artifact)
+Qt private headers version message from qmake is informational; qmake and compiler exited 0.
+No automatic visual tests were run in this build step.

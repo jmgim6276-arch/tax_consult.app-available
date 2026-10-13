@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>QLWBCDlg</class><widget class="QDialog" name="QLWBCDlg">
+<property name="windowTitle"><string>劳务报酬与个人代开测算</string></property>
+<property name="geometry"><rect><x>0</x><y>0</y><width>940</width><height>680</height></rect></property>
+<layout class="QVBoxLayout" name="verticalLayout">
+<item><widget class="QLabel" name="intro"><property name="text"><string>按原版主流程重建。各页独立保留输入；金额单位为元。原版汇算口径的疑点仍明确展示，不作为申报汇算税额。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+<item><widget class="QTabWidget" name="tabs"/></item>
+<item><widget class="QLabel" name="missingHelp"><property name="text"><string>辅助功能待恢复：劳务申报辅导、发票/收据填写、劳务合同填写、原版操作演示。参数查询已接入；未收录地区参数须手工核对。页面中的正倒算与原版汇算对照可独立使用。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+<item><layout class="QHBoxLayout" name="actions"><item><widget class="QPushButton" name="parameters"><property name="text"><string>查询扣除标准与地区参数</string></property></widget></item><item><widget class="QPushButton" name="close"><property name="text"><string>返回算税工具</string></property></widget></item></layout></item>
+</layout></widget><resources/><connections/></ui>

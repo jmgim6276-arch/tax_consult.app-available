@@ -13,3 +13,4 @@ app/report-assets/** -text
 
 # Oracle hashes describe the captured fixture bytes on every platform.
 tests/tax-report-oracle/fixtures/** -text
+tests/report-oracle/tax/fixtures/** -text

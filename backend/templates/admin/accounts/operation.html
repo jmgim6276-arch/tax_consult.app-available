@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p><a href="{% url 'admin:accounts_customer_changelist' %}">返回客户列表</a></p>
+{% if customer %}<h2>客户：{{ customer.user.username }}</h2>{% endif %}
+{% if error %}<p class="errornote">{{ error }}</p>{% endif %}
+{% if activation_token %}
+<h2>密码重置凭证已生成</h2>
+<p>请复制后通过你们约定的方式交付该客户。24 小时内有效，仅可使用一次；关闭页面后无法再次查看。</p>
+<p><code>{{ activation_token }}</code></p>
+<p>此前的密码和在线会话已撤销，设备名额保留；换机请单独释放设备。</p>
+{% elif confirmation %}
+<h2>请核对本次变更</h2>
+{% if current_entitlement %}
+<p>当前授权：{{ current_entitlement.starts_at|date:"Y-m-d H:i"|default:"未开通" }} 至 {{ current_entitlement.expires_at|date:"Y-m-d H:i"|default:"未开通" }}。</p>
+<p>当前模块：{{ current_modules|default:"未开通" }}；设备上限：4 台。</p>
+{% endif %}
+<table><tbody>{% for label,value in preview %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}</tbody></table>
+{% if action == 'activation' %}<p>确认后将撤销旧密码、旧重置凭证及在线会话。请先核实客户身份；客户需在“我的 → 重置密码”输入手机号、凭证和新密码。首次注册无需执行此操作。</p>{% endif %}
+{% if action == 'release' %}<p>确认后该设备需重新联网登录；本阶段没有签发离线许可证。</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="confirmation" value="{{ confirmation }}">
+<div class="submit-row"><input type="submit" value="确认执行" class="default"></div></form>
+{% elif form %}
+{% if action == 'create' %}<p>只需填写客户手机号，无需提供或知道客户密码。开户后请开通使用期限和模块；客户再到软件“我的 → 注册”自行设置密码。</p>{% endif %}
+<p>所有时间按北京时间填写。财务文件、报告和分析结果保存在客户电脑。</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<div class="submit-row"><input type="submit" value="预览并核对" class="default"></div></form>
+{% endif %}
+{% endblock %}

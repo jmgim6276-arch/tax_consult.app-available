@@ -1,0 +1,45 @@
+********* Start testing of LibraryTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : LibraryTest::initTestCase()
+QINFO  : LibraryTest::fullMigrationIntegrity() Verified 2962 source document and image hashes
+PASS   : LibraryTest::fullMigrationIntegrity()
+PASS   : LibraryTest::safePathsAndCopy()
+PASS   : LibraryTest::availabilityRefreshesAfterFileChanges()
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::deferredListingLoadsOnFirstShow() libpng warning: iCCP: known incorrect sRGB profile
+PASS   : LibraryTest::deferredListingLoadsOnFirstShow()
+PASS   : LibraryTest::missingAndInvalidCatalog()
+PASS   : LibraryTest::loadErrorSurvivesFiltering(contracts-missing)
+PASS   : LibraryTest::loadErrorSurvivesFiltering(contracts-broken)
+PASS   : LibraryTest::loadErrorSurvivesFiltering(contracts-duplicate)
+PASS   : LibraryTest::loadErrorSurvivesFiltering(articles-missing)
+PASS   : LibraryTest::loadErrorSurvivesFiltering(articles-broken)
+PASS   : LibraryTest::loadErrorSurvivesFiltering(articles-duplicate)
+PASS   : LibraryTest::readableArticleNavigation()
+PASS   : LibraryTest::pdfArticleOpenAndCopy()
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : LibraryTest::browseSearchAndOpen() libpng warning: iCCP: known incorrect sRGB profile
+PASS   : LibraryTest::browseSearchAndOpen()
+PASS   : LibraryTest::cleanupTestCase()
+Totals: 16 passed, 0 failed, 0 skipped, 0 blacklisted, 29241ms
+********* Finished testing of LibraryTest *********

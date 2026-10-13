@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "runtimeFiles": 5521,
+  "auxiliaryFiles": 3,
+  "totalVerified": 5524,
+  "mismatches": 0,
+  "manifestSha256": "fea1c251264fcf863cc5a01f799ab8e37a85faf363d4816f879f46aa546f9d51",
+  "exeSha256": "544d0458a27399a494fea0c34323e0386ab46afb9e6c15600404045b04e0f0b7",
+  "runtimeSourceCommit": "0907c5555210fb8bb7197a14b4e4a15ecbcb69ff",
+  "priorAndUnifiedPackagesUnchanged": true
+}

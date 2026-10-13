@@ -1,0 +1,251 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+PASS   : SmartTaxTest::materialLinksAndLibraryNavigation()
+QINFO  : SmartTaxTest::sourceOracle() Compared 3564 independently generated original-function cases
+PASS   : SmartTaxTest::sourceOracle()
+QINFO  : SmartTaxTest::dialogOracle() Compared 8745 original dialog cases
+PASS   : SmartTaxTest::dialogOracle()
+QINFO  : SmartTaxTest::restoredDialogOracle() Compared 1307 complete original dialog outputs
+PASS   : SmartTaxTest::restoredDialogOracle()
+QINFO  : SmartTaxTest::restoredWorkerOracle() Compared 414 original optimizer/dialog outputs
+PASS   : SmartTaxTest::restoredWorkerOracle()
+QINFO  : SmartTaxTest::restoredTableOracle() Compared 924 original industry/table outputs
+PASS   : SmartTaxTest::restoredTableOracle()
+QINFO  : SmartTaxTest::restoredPayrollOracle() Compared 88 complete original payroll/table cases
+PASS   : SmartTaxTest::restoredPayrollOracle()
+PASS   : SmartTaxTest::tabularImportExport()
+PASS   : SmartTaxTest::monthlyPayrollWorkflow()
+QWARN  : SmartTaxTest::parameterLookupUi() Clipboard assertion skipped: Windows clipboard is unavailable in this desktop session.
+PASS   : SmartTaxTest::parameterLookupUi()
+SKIP   : SmartTaxTest::excelRecordImport() Set SYY_EXCEL_PARSER_PATH to exercise the installed Excel worker.
+..\..\tests\smart-tax-test.cpp(2238) : failure location
+QINFO  : SmartTaxTest::scenarioContracts() Exercised 54 scenario contracts, amount units and invalid inputs
+PASS   : SmartTaxTest::scenarioContracts()
+PASS   : SmartTaxTest::retirementDateRegression()
+PASS   : SmartTaxTest::calculationExamples()
+PASS   : SmartTaxTest::boundaryAndValidation()
+PASS   : SmartTaxTest::presentationContracts()
+PASS   : SmartTaxTest::catalogNavigationAndCapture()
+PASS   : SmartTaxTest::shellNavigationAndHomeFeatures()
+QWARN  : SmartTaxTest::samplePagesAndCapture() Clipboard assertion skipped: Windows clipboard is unavailable in this desktop session.
+QINFO  : SmartTaxTest::samplePagesAndCapture() ANNUAL_SAMPLE_SCROLL 249 0 763 820
+QINFO  : SmartTaxTest::samplePagesAndCapture() ANNUAL_SAMPLE_LAYOUT 0 800 204 753
+QWARN  : SmartTaxTest::samplePagesAndCapture() Clipboard assertion skipped: Windows clipboard is unavailable in this desktop session.
+QINFO  : SmartTaxTest::samplePagesAndCapture() ANNUAL_1248_GEOMETRY 249 241 0 0 0
+PASS   : SmartTaxTest::samplePagesAndCapture()
+PASS   : SmartTaxTest::sessionDraftsAcrossTemplates()
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() LIFECYCLE_DPI logical= 96 ratio= 1 fontHeight= 19 available= QRect(0,0 2560x1392)
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY salary workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT salary outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY bonus workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT bonus outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY salary-bonus workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT salary-bonus outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY allocation workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT allocation outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY labor workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT labor outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY labor-settlement workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT labor-settlement outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY labor-payments workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT labor-payments outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY loan-personal workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT loan-personal outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY loan-corporate workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT loan-corporate outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY business-income workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT business-income outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY individual-profit workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT individual-profit outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY individual-levy workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT individual-levy outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY individual-fixed workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT individual-fixed outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY individual-books workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT individual-books outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY corporate-income workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT corporate-income outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY dividend workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT dividend outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY vehicle-purchase workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT vehicle-purchase outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY vehicle-sale workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT vehicle-sale outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY vehicle-rental workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT vehicle-rental outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY property-rental workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT property-rental outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY vat-cost workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT vat-cost outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY income-cost workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT income-cost outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY vat-sales workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT vat-sales outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY vat-credit workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT vat-credit outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY invoice-general workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT invoice-general outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY invoice-small workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT invoice-small outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY affiliation workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT affiliation outer= 0 fields= 0
+QWARN  : SmartTaxTest::uiLifecycleAndCapture() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::uiLifecycleAndCapture() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::uiLifecycleAndCapture() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : SmartTaxTest::uiLifecycleAndCapture() libpng warning: iCCP: known incorrect sRGB profile
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY equity-structure workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT equity-structure outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() EQUITY_GEOMETRY viewport= QSize(1025, 754) contents= QSize(1025, 754) form= QSize(1025, 754) result= QSize(1025, 100)
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY company-closure workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT company-closure outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY equity-income workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT equity-income outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY capital-assessment workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT capital-assessment outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY invoice-uplift workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT invoice-uplift outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY labor-net workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT labor-net outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY personal-business workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT personal-business outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY internet-labor workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT internet-labor outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY retirement-age workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT retirement-age outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY pension workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT pension outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY property-sale workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT property-sale outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY salary-raise workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT salary-raise outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY severance workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT severance outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY personal-business-net workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT personal-business-net outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY business-entity workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT business-entity outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY procurement workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT procurement outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY individual-company workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT individual-company outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY intermediary workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT intermediary outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY boss-income workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT boss-income outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY capital-reduction workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT capital-reduction outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY bonus-planning workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT bonus-planning outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY multi-source-income workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT multi-source-income outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY annual-planning workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT annual-planning outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY people-planning workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT people-planning outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY batch-planning workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT batch-planning outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY income-forms workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT income-forms outer= 0 fields= 0
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() WIDTH_GEOMETRY monthly-payroll workspace= 1058 viewport= 1058 minimum= 0 window= 1248
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() SCENARIO_VIEWPORT monthly-payroll outer= 0 fields= 0
+PASS   : SmartTaxTest::uiLifecycleAndCapture()
+QINFO  : SmartTaxTest::reportSourceOracle() Compared 269 independently generated equity/closure report templates and chart programs
+PASS   : SmartTaxTest::reportSourceOracle()
+PASS   : SmartTaxTest::reportValidation()
+PASS   : SmartTaxTest::historicalIntegerTruncation()
+PASS   : SmartTaxTest::sourceInfoDialog()
+QINFO  : SmartTaxTest::nativeWindowSizesAndDpi() NATIVE_SCREEN geometry= QRect(0,0 2560x1440) available= QRect(0,0 2560x1392) logicalDpi= 96 devicePixelRatio= 1
+QINFO  : SmartTaxTest::nativeWindowSizesAndDpi() NATIVE_WINDOW requested= QSize(1248, 828) actual= QSize(1248, 828) grab= QSize(1248, 828)
+QINFO  : SmartTaxTest::nativeWindowSizesAndDpi() NATIVE_WINDOW requested= QSize(1366, 828) actual= QSize(1366, 828) grab= QSize(1366, 828)
+QINFO  : SmartTaxTest::nativeWindowSizesAndDpi() NATIVE_WINDOW requested= QSize(1920, 1080) actual= QSize(1920, 1080) grab= QSize(1920, 1080)
+PASS   : SmartTaxTest::nativeWindowSizesAndDpi()
+QINFO  : SmartTaxTest::secondaryModuleViewport() SECONDARY_MODULE_SCROLL "financial-statements" 0 0
+QINFO  : SmartTaxTest::secondaryModuleViewport() SECONDARY_MODULE_SCROLL "purchase-sales-invoices" 0 0
+QINFO  : SmartTaxTest::secondaryModuleViewport() SECONDARY_INVOICE_TAB_SCROLL 0 0
+QINFO  : SmartTaxTest::secondaryModuleViewport() SECONDARY_INVOICE_TAB_SCROLL 1 0
+QINFO  : SmartTaxTest::secondaryModuleViewport() SECONDARY_INVOICE_TAB_SCROLL 2 0
+QINFO  : SmartTaxTest::secondaryModuleViewport() SECONDARY_INVOICE_TAB_SCROLL 3 0
+PASS   : SmartTaxTest::secondaryModuleViewport()
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE invoice-uplift outerScroll= 0 formScroll= 0 resultTop= 431 resultBottom= 750
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY invoice-uplift calculate= QPoint(459,385) clear= QPoint(780,385)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE annual-planning outerScroll= 0 formScroll= 0 resultTop= 511 resultBottom= 641
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY annual-planning calculate= QPoint(476,451) clear= QPoint(811,451)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE salary outerScroll= 0 formScroll= 0 resultTop= 483 resultBottom= 743
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY salary calculate= QPoint(483,411) clear= QPoint(840,411)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE multi-source-income outerScroll= 0 formScroll= 0 resultTop= 484 resultBottom= 766
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY multi-source-income calculate= QPoint(467,435) clear= QPoint(830,437)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() MULTI_SOURCE_FIELDS top= 202 height= 226 actionHeight= 41
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE people-planning outerScroll= 0 formScroll= 0 resultTop= 280 resultBottom= 390
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY people-planning calculate= QPoint(403,743) clear= QPoint(730,743)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE intermediary outerScroll= 0 formScroll= 0 resultTop= 221 resultBottom= 774
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY intermediary calculate= QPoint(493,169) clear= QPoint(801,169)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE property-sale outerScroll= 0 formScroll= 0 resultTop= 430 resultBottom= 743
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY property-sale calculate= QPoint(521,378) clear= QPoint(758,378)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE monthly-payroll outerScroll= 0 formScroll= 0 resultTop= 380 resultBottom= 435
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY monthly-payroll calculate= QPoint(483,726) clear= QPoint(840,726)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE equity-structure outerScroll= 0 formScroll= 0 resultTop= 667 resultBottom= 767
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY equity-structure calculate= QPoint(552,625) clear= QPoint(756,625)
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() RECORDING_PAGE income-forms outerScroll= 0 formScroll= 0 resultTop= 292 resultBottom= 767
+QINFO  : SmartTaxTest::recordingViewportAndResultReveal() ACTION_GEOMETRY income-forms calculate= QPoint(483,250) clear= QPoint(840,250)
+PASS   : SmartTaxTest::recordingViewportAndResultReveal()
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_SCROLL "income-forms" outer 0 form 0 viewport QSize(955, 81) contents QSize(955, 81)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_GEOMETRY "income-forms" cards QPoint(237,292) QSize(955, 475)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 0 QPoint(238,321) QSize(472, 201) card QPoint(237,292) QSize(474, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 1 QPoint(720,321) QSize(471, 201) card QPoint(719,292) QSize(473, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 2 QPoint(238,562) QSize(472, 201) card QPoint(237,533) QSize(474, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "income-forms" 3 QPoint(720,562) QSize(471, 201) card QPoint(719,533) QSize(473, 234)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "laborPayment" QPoint(1028,293) QSize(139, 26) cell QSize(260, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "assessedRate" QPoint(408,534) QSize(55, 26) cell QSize(150, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "exemptAmount" QPoint(597,534) QSize(80, 26) cell QSize(205, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "income-forms" "cost" QPoint(1073,534) QSize(78, 26) cell QSize(290, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_SCROLL "intermediary" outer 0 form 0 viewport QSize(1005, 60) contents QSize(1005, 60)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_GEOMETRY "intermediary" cards QPoint(202,221) QSize(1025, 553)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 0 QPoint(203,243) QSize(492, 154) card QPoint(202,221) QSize(494, 180)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 1 QPoint(703,243) QSize(523, 154) card QPoint(702,221) QSize(525, 180)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 2 QPoint(203,437) QSize(492, 146) card QPoint(202,408) QSize(494, 179)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 3 QPoint(703,437) QSize(523, 146) card QPoint(702,408) QSize(525, 179)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 4 QPoint(203,623) QSize(492, 147) card QPoint(202,594) QSize(494, 180)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_BROWSER "intermediary" 5 QPoint(703,623) QSize(523, 147) card QPoint(702,594) QSize(525, 180)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "assessedRate" QPoint(387,409) QSize(50, 26) cell QSize(145, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "exemptAmount" QPoint(561,409) QSize(75, 26) cell QSize(210, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "cost" QPoint(1092,409) QSize(86, 26) cell QSize(300, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "partnershipCost" QPoint(561,595) QSize(86, 26) cell QSize(300, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "companyCost" QPoint(928,595) QSize(60, 26) cell QSize(165, 26)
+QINFO  : SmartTaxTest::recordingComparisonGeometry() COMPARISON_INPUT "intermediary" "bossSalary" QPoint(1118,595) QSize(60, 26) cell QSize(190, 26)
+PASS   : SmartTaxTest::recordingComparisonGeometry()
+PASS   : SmartTaxTest::recordingIncomeFormsSocialOption()
+PASS   : SmartTaxTest::recordingIntermediaryOriginalDefaults()
+PASS   : SmartTaxTest::recordingTaxBurdenDual()
+QINFO  : SmartTaxTest::annualRecordingLinks() ANNUAL_LINKS top= 647 bottom= 675
+PASS   : SmartTaxTest::annualRecordingLinks()
+PASS   : SmartTaxTest::annualInlineResult()
+PASS   : SmartTaxTest::annualAdjustedDeductions()
+PASS   : SmartTaxTest::socialContributionIntegration()
+PASS   : SmartTaxTest::deductionRulesAndPeriods()
+PASS   : SmartTaxTest::deductionDialogState()
+PASS   : SmartTaxTest::deductionAnnualBridge()
+PASS   : SmartTaxTest::deductionWorkspaceEntry()
+PASS   : SmartTaxTest::socialDialogCompactControls()
+PASS   : SmartTaxTest::socialDialogCanDrag()
+PASS   : SmartTaxTest::annualFieldIcons()
+PASS   : SmartTaxTest::annualRecordedSampleC()
+PASS   : SmartTaxTest::annualTabLabels()
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLE_WIDTH "工资发多少可以免个税?" 126 169
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLE_WIDTH "工资个税如何计算?" 102 169
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLE_WIDTH "年终奖个税如何计算?" 114 169
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLE_WIDTH "专项附加扣除如何扣?" 114 169
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLE_WIDTH "年中更新专项附加扣除如何处理" 154 169
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLE_WIDTH "发工资的证据链有哪些?" 126 169
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLE_WIDTH "工资发放的风险有哪些?" 126 169
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLE_WIDTH "老板要给自己发工资吗?" 126 169
+QINFO  : SmartTaxTest::sidebarRecordingArticles() SIDEBAR_ARTICLES top= 484 bottom= 794
+QINFO  : SmartTaxTest::sidebarRecordingArticles() PEOPLE_FOOTER true true QRect(804,7 151x24) true QPoint(1041,750) QPoint(237,743)
+PASS   : SmartTaxTest::sidebarRecordingArticles()
+PASS   : SmartTaxTest::recordingFooterLinks()
+PASS   : SmartTaxTest::peopleSyncSourceBehavior()
+PASS   : SmartTaxTest::recordingEquityDrag()
+PASS   : SmartTaxTest::equitySparseSlots()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 51 passed, 0 failed, 1 skipped, 0 blacklisted, 125822ms
+********* Finished testing of SmartTaxTest *********

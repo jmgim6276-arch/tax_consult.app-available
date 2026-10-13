@@ -1,0 +1,19 @@
+{
+    "windowRespondedToWmNull":  true,
+    "sourceCommit":  "f5a09047bf6c36f0fbc1eba975c12eba7bac72c7",
+    "shortcutPath":  "C:\\Users\\10255\\Desktop\\批量规划_蓝白_内部试用.lnk",
+    "exeSha256":  "a370d380dc6350bc598d620fe5f6deebe4c878839833fa8e403d22b41112935c",
+    "scope":  "packaged EXE startup, full-size Qt native window responsiveness and shortcut; no additional visual capture",
+    "nativeWindowVisible":  false,
+    "aliveAfterSeconds":  95,
+    "nativeWindowWidth":  1264,
+    "shortcutTarget":  "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\ignorant-racoon\\build\\annual-planning-worktree\\build\\batch-preview-20261010\\program\\caishui-ui-shell.exe",
+    "observedAt":  "2026-10-10T17:23:56.2603948+08:00",
+    "launchedWithHiddenWindowStyle":  true,
+    "initialProbeLimitation":  "Get-Process MainWindowHandle is zero for hidden startup; EnumWindows and WM_NULL verified the native window instead",
+    "nativeWindowHeight":  867,
+    "processId":  17632,
+    "testProcessClosedAfterProbe":  true,
+    "processPath":  "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\ignorant-racoon\\build\\annual-planning-worktree\\build\\batch-preview-20261010\\program\\caishui-ui-shell.exe",
+    "nativeWindowHandle":  2166098
+}

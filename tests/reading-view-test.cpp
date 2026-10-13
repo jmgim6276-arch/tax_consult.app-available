@@ -1,0 +1,296 @@
+#include "analysisresultwidget.h"
+#include "analysisworkspace.h"
+#include "readingview.h"
+#include <QApplication>
+#include <QClipboard>
+#include <QComboBox>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QSettings>
+#include <QStackedWidget>
+#include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextBrowser>
+#include <QToolButton>
+#include <QtTest>
+
+static AnalysisSummary Example(bool longText = true)
+{
+    AnalysisSummary summary;
+    summary.analysisId = "synthetic-reading-one";
+    summary.company = QStringLiteral("示例企业（合成数据）");
+    summary.period = QStringLiteral("2026年二季度");
+    summary.context = QStringLiteral("制造业 / 一般纳税人 / 小微企业 / 城区");
+    summary.financialAdvantages << QStringLiteral("营业收入 1,234,567.89 元；本期增长 12.50%。");
+    summary.financialRisks << QStringLiteral("应收账款需关注；本期净额 -12,000.00 元，零值 0.00 元。")
+                           << QStringLiteral("缺少所有者权益明细；已识别的合计金额仍保留。<合成说明> & 原文");
+    summary.financialActions << QStringLiteral("核对账龄及收款进度，保留原始凭据。");
+    summary.financialConclusion = QStringLiteral("这是阅读界面验证使用的合成数据，不作为财税结论。\n各项金额、单位和说明保持原文。");
+    if (longText) for (int i = 0; i < 40; ++i)
+        summary.financialRisks << QStringLiteral("合成条目 %1：核对期末余额与明细账，检查本期与上期的变动情况，持续关注经营活动现金流量及回款进度。所有信息仅用于验证长正文的阅读、定位和复制。").arg(i + 1);
+    summary.taxScore = 96;
+    summary.taxTitle = QStringLiteral("税务分析（合成示例）");
+    summary.taxConclusion = QStringLiteral("这段文字用于检查财务章节之后的税务定位与查找。");
+    summary.taxAdvantages << QStringLiteral("原文中的 0%、-5% 与金额 9,999,999,999.99 元均应保留。");
+    summary.taxRisks << QStringLiteral("关注申报口径与账面金额的一致性。");
+    return summary;
+}
+
+class ReadingTests : public QObject
+{
+    Q_OBJECT
+private slots:
+    void contentsAndZoom();
+    void findAndCopy();
+    void identityAndSections();
+    void emptyAndShort();
+    void workspaceGeometry_data();
+    void workspaceGeometry();
+    void longDocument();
+};
+
+void ReadingTests::contentsAndZoom()
+{
+    AnalysisResultWidget widget(new QWidget);
+    widget.resize(900, 720);
+    widget.show();
+    widget.SetSummary(Example(false));
+    QApplication::processEvents();
+    ReadingView* reader = widget.findChild<ReadingView*>();
+    QTextBrowser* browser = widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
+    const QString original = browser->toPlainText();
+    const AnalysisSummary summary = Example(false);
+    for (const QString& text : summary.financialRisks + summary.financialAdvantages
+         + summary.financialActions + summary.taxRisks + summary.taxAdvantages)
+        QVERIFY2(original.contains(text), qPrintable(text));
+    QVERIFY(original.contains(summary.financialConclusion));
+    QVERIFY(original.contains(summary.taxConclusion));
+    QVERIFY(original.contains(QStringLiteral("税务分析 · 96 分")));
+    const QString originalHtml = browser->document()->toHtml();
+    const qreal titleSize = browser->document()->begin().begin().fragment().charFormat().fontPointSize();
+    reader->SetZoomPercent(200);
+    QCOMPARE(browser->document()->begin().begin().fragment().charFormat().fontPointSize(), titleSize * 2);
+    QCOMPARE(browser->toPlainText(), original);
+    QVERIFY(!widget.findChild<QToolButton*>("readingZoomIn")->isEnabled());
+    reader->SetZoomPercent(50);
+    QCOMPARE(reader->ZoomPercent(), 80);
+    QVERIFY(!widget.findChild<QToolButton*>("readingZoomOut")->isEnabled());
+    reader->SetZoomPercent(100);
+    QCOMPARE(browser->document()->toHtml(), originalHtml);
+    // The only persisted preference is size, never the document identity or content.
+    QCOMPARE(QSettings().allKeys(), QStringList() << "reading/zoomPercent");
+    QCOMPARE(widget.ReportType(), QString("financial"));
+    QCOMPARE(widget.Format(), QString("html"));
+}
+
+void ReadingTests::findAndCopy()
+{
+    AnalysisResultWidget widget(new QWidget);
+    widget.resize(850, 760);
+    widget.show();
+    widget.activateWindow();
+    widget.SetSummary(Example());
+    QTextBrowser* browser = widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
+    QLineEdit* query = widget.findChild<QLineEdit*>("readingQuery");
+    const QString original = browser->toPlainText();
+    QApplication::processEvents();
+    // Process show/activation events before assigning the Qt shortcut context.
+    QApplication::setActiveWindow(&widget);
+    browser->setFocus();
+    QCOMPARE(QApplication::activeWindow(), static_cast<QWidget*>(&widget));
+    QTest::keyClick(browser, Qt::Key_F, Qt::ControlModifier);
+    QTRY_VERIFY(query->isVisible());
+    QVERIFY(query->hasFocus());
+    query->setText(QStringLiteral("合成条目"));
+    QCOMPARE(browser->extraSelections().size(), 1);
+    const int first = browser->extraSelections().first().cursor.selectionStart();
+    QTest::keyClick(query, Qt::Key_Return);
+    QVERIFY(browser->extraSelections().first().cursor.selectionStart() > first);
+    QTest::keyClick(query, Qt::Key_Return, Qt::ShiftModifier);
+    QCOMPARE(browser->extraSelections().first().cursor.selectionStart(), first);
+    QTest::keyClick(query, Qt::Key_Return, Qt::ShiftModifier);
+    QVERIFY(browser->extraSelections().first().cursor.selectionStart() > first);
+    QVERIFY(widget.findChild<QLabel*>("readingMatchStatus")->text().contains(QStringLiteral("循环")));
+    query->setText(QStringLiteral("-12,000.00"));
+    QCOMPARE(browser->extraSelections().first().cursor.selectedText(), QString("-12,000.00"));
+    query->setText(".*[missing]");
+    QCOMPARE(browser->extraSelections().size(), 0);
+    QCOMPARE(widget.findChild<QLabel*>("readingMatchStatus")->text(), QStringLiteral("未找到匹配内容"));
+    query->setText(QStringLiteral("<合成说明> & 原文"));
+    QCOMPARE(browser->extraSelections().size(), 1);
+    browser->selectAll();
+    browser->copy();
+    QCOMPARE(QApplication::clipboard()->text(), original);
+    browser->setFocus();
+    QTest::keyClick(browser, Qt::Key_Escape);
+    QVERIFY(!query->isVisible());
+    QCOMPARE(browser->extraSelections().size(), 0);
+    QCOMPARE(browser->toPlainText(), original);
+    // Ctrl+F on an unrelated field is not captured by the reading view.
+    QLineEdit outside(&widget);
+    outside.show(); outside.setFocus();
+    QTest::keyClick(&outside, Qt::Key_F, Qt::ControlModifier);
+    QVERIFY(!query->isVisible());
+}
+
+void ReadingTests::identityAndSections()
+{
+    AnalysisResultWidget widget(new QWidget);
+    widget.resize(850, 740);
+    widget.show();
+    AnalysisSummary summary = Example();
+    widget.SetSummary(summary);
+    QApplication::processEvents();
+    QTextBrowser* browser = widget.findChild<QTextBrowser*>("analysisSummaryBrowser");
+    ReadingView* reader = widget.findChild<ReadingView*>();
+    const QList<QToolButton*> sections = widget.findChildren<QToolButton*>("readingSection");
+    QCOMPARE(sections.size(), 2);
+    sections.last()->click();
+    QVERIFY(browser->textCursor().block().text().startsWith(QStringLiteral("税务分析")));
+    QVERIFY(browser->verticalScrollBar()->value() > 0);
+    browser->verticalScrollBar()->setValue(browser->verticalScrollBar()->maximum() / 2);
+    const int position = browser->verticalScrollBar()->value();
+    widget.SetSummary(summary);
+    QCOMPARE(browser->verticalScrollBar()->value(), position);
+    const int paragraph = browser->cursorForPosition(QPoint(4, 4)).blockNumber();
+    reader->SetZoomPercent(200);
+    QVERIFY(qAbs(browser->cursorForPosition(QPoint(4, 4)).blockNumber() - paragraph) <= 1);
+    widget.findChild<QToolButton*>("readingFind")->click();
+    widget.findChild<QLineEdit*>("readingQuery")->setText(QStringLiteral("合成条目"));
+    summary.analysisId = "next-company";
+    widget.SetSummary(summary);
+    QCOMPARE(browser->verticalScrollBar()->value(), 0);
+    QVERIFY(widget.findChild<QLineEdit*>("readingQuery")->text().isEmpty());
+    QCOMPARE(browser->extraSelections().size(), 0);
+    QVERIFY(!widget.findChild<QLineEdit*>("readingQuery")->isVisible());
+    QCOMPARE(reader->ZoomPercent(), 200);
+    reader->SetZoomPercent(100);
+}
+
+void ReadingTests::workspaceGeometry_data()
+{
+    QTest::addColumn<QSize>("size");
+    QTest::addColumn<bool>("longCompany");
+    QTest::newRow("minimum") << QSize(1248, 828) << false;
+    QTest::newRow("default") << QSize(1360, 860) << false;
+    QTest::newRow("long-company") << QSize(1248, 828) << true;
+}
+
+void ReadingTests::emptyAndShort()
+{
+    AnalysisResultWidget widget(new QWidget);
+    widget.SetSummary(AnalysisSummary());
+    QTextBrowser* browser = widget.findChild<QTextBrowser*>();
+    QCOMPARE(browser->toPlainText().count(QStringLiteral("本次分析未列出该类事项")), 5);
+    ReadingView* reader = widget.findChild<ReadingView*>();
+    reader->SetHtml(QStringLiteral("<p>短文 -1.00 元，0%。</p>"), "short");
+    const QString plain = browser->toPlainText();
+    reader->SetZoomPercent(200);
+    QCOMPARE(browser->toPlainText(), plain);
+    reader->SetHtml(QString(), "empty");
+    QVERIFY(browser->toPlainText().isEmpty());
+    reader->SetZoomPercent(100);
+}
+
+void ReadingTests::workspaceGeometry()
+{
+    QFETCH(QSize, size);
+    QFETCH(bool, longCompany);
+    QWidget window;
+    QHBoxLayout* layout = new QHBoxLayout(&window);
+    layout->setContentsMargins(0, 0, 0, 0);
+    QWidget* sidebar = new QWidget;
+    sidebar->setFixedWidth(190);
+    layout->addWidget(sidebar);
+    QScrollArea* scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    layout->addWidget(scroll);
+    QList<FileRequirement> files;
+    files << FileRequirement("financial-statements", QStringLiteral("财务报表"), QString(), QStringList() << "xlsx");
+    AnalysisWorkspace* workspace = new AnalysisWorkspace(AnalysisModuleDefinition("financial-statements", QStringLiteral("财务报表分析"), QString(), files));
+    scroll->setWidget(workspace);
+    AnalysisResultWidget* result = workspace->findChild<AnalysisResultWidget*>();
+    AnalysisSummary summary = Example();
+    if (longCompany) summary.company = QStringLiteral("用于验证换行的超长企业名称（合成数据）").repeated(4);
+    result->SetSummary(summary);
+    workspace->findChild<QStackedWidget*>("analysisPages")->setCurrentWidget(result);
+    window.resize(size);
+    window.show();
+    QApplication::processEvents();
+    QCOMPARE(window.size(), size);
+    qInfo() << "geometry" << size << scroll->viewport()->size() << workspace->size()
+            << workspace->minimumSize() << workspace->minimumSizeHint()
+            << result->minimumSizeHint() << result->size()
+            << result->findChild<QTextBrowser*>()->size()
+            << "reading viewport" << result->findChild<QTextBrowser*>()->viewport()->size();
+    QCOMPARE(scroll->verticalScrollBar()->maximum(), 0);
+    QVERIFY(result->findChild<QTextBrowser*>()->viewport()->height() >= 160);
+    QVERIFY(result->findChild<ReadingView*>()->property("fullWidth").toBool());
+    result->findChild<QToolButton*>("readingFind")->click();
+    result->findChild<ReadingView*>()->SetZoomPercent(200);
+    QApplication::processEvents();
+    QCOMPARE(scroll->verticalScrollBar()->maximum(), 0);
+    QVERIFY(result->findChild<QPushButton*>("exportReportButton")->isVisible());
+    QVERIFY(result->findChild<QLineEdit*>("readingQuery")->width() >= 70);
+    result->findChild<ReadingView*>()->SetZoomPercent(100);
+}
+
+void ReadingTests::longDocument()
+{
+    QTextBrowser* browser = new QTextBrowser;
+    ReadingView view(browser);
+    view.resize(800, 500); view.show();
+    QString html;
+    for (int i = 0; i < 1000; ++i) html += QStringLiteral("<p>合成明细 %1：金额 -123,456.78 元，比例 12.50%，原文与说明完整保留。</p>").arg(i);
+    QElapsedTimer time; time.start();
+    view.SetHtml(html, "large");
+    const qint64 loadMs = time.elapsed();
+    const QString original = browser->toPlainText();
+    time.restart();
+    view.findChild<QToolButton*>("readingFind")->click();
+    view.findChild<QLineEdit*>("readingQuery")->setText(QStringLiteral("合成明细 999"));
+    const qint64 findMs = time.elapsed();
+    QCOMPARE(browser->extraSelections().size(), 1);
+    time.restart(); view.SetZoomPercent(200);
+    const qint64 zoomMs = time.elapsed();
+    QCOMPARE(browser->toPlainText(), original);
+    qInfo("1000 paragraphs: load=%lldms, find=%lldms, zoom=%lldms", loadMs, findMs, zoomMs);
+    view.SetZoomPercent(100);
+}
+
+int main(int argc, char** argv)
+{
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    QApplication app(argc, argv);
+    app.setStyle("Fusion");
+    QTemporaryDir settings;
+    app.setOrganizationName("CaishuiReadingTests");
+    app.setApplicationName("BriefReading");
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
+    QFile style(":/styles/styles.qss");
+    if (!style.open(QIODevice::ReadOnly)) return 2;
+    app.setStyleSheet(QString::fromUtf8(style.readAll()));
+    app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));
+    if (app.arguments().contains("--preview")) {
+        AnalysisResultWidget widget(new QLabel(QStringLiteral("合成数据试读 · 导出操作不启用")));
+        widget.setWindowTitle(QStringLiteral("分析简报阅读试读（合成数据）"));
+        widget.resize(1060, 820);
+        widget.SetSummary(Example());
+        widget.findChild<QPushButton*>("exportReportButton")->setEnabled(false);
+        QObject::connect(&widget, &AnalysisResultWidget::BackClicked, &widget, &QWidget::close);
+        widget.show();
+        return app.exec();
+    }
+    ReadingTests tests;
+    return QTest::qExec(&tests, argc, argv);
+}
+
+#include "reading-view-test.moc"

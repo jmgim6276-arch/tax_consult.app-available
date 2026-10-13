@@ -4,10 +4,10 @@
 
 ## 接续位置
 
-- 工作区：`C:/Users/Public/syycszj/.scratch/original-tax-20260907`；`restore-tax-html-20260907` 保留税务阶段，当前续做分支为 `add-smart-tax-20260908`。最新交付和 GitHub 同步统一见[当前续做记录](smart-tax-adaptive-ui-20260909.md)。
+- `restore-tax-html-20260907` 保留税务阶段，`add-smart-tax-20260908` 保留后续智能算税阶段。当前工作树、分支、交付与同步状态统一见[项目入口](../README.md)。
 - 阶段 1 基线：`a5acd6f32f26763992603bed6106261efd9b49e9`；已验收税务 HTML 位于 `dcfbd11`，后续智能算税分支已包含该提交。
-- 当前会话原先打开的 `cottontail-brushfire` 与桌面开发目录仍在旧基线 `d6e3fec`；不要在那里重复实现或覆盖已验收版本。
-- 税务报告的下一阶段是原版 PPTX；当前用户任务还包含智能算税，按最新续做记录处理。本页不再保留已完成的税务 HTML 待办。
+- 恢复时会话打开的 `cottontail-brushfire` 与桌面开发目录位于旧基线 `d6e3fec`；不要在那里重复实现或覆盖已验收版本。
+- 税务报告的下一阶段是原版 PPTX；后续任务按[项目入口](../README.md)与相关 Issue 处理。本页不再保留已完成的税务 HTML 待办。
 
 ## 保留恢复凭证
 

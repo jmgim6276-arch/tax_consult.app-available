@@ -66,7 +66,8 @@ int transformNumber1dot1(int input, double dxs/*=1.1*/)
         return 0;
 
     // 放大1.1倍并取整
-    double multiplied = input * dxs;
+    // Keep the characterized x87 product until the original integer truncation.
+    const long double multiplied = static_cast<long double>(input) * dxs;
     int multipliedInt = static_cast<int>(multiplied);
 
     // 转换为字符串处理
