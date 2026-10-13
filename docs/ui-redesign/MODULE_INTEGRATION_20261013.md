@@ -61,3 +61,10 @@ Qt5.9／MinGW5.3 Release实际完整业务与各测试编译退出0；全局-O2�
 运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402` / `checkpoint/20261013-module-integration-source`；内部入口 `C:\Users\10255\Documents\财税分析工具验收\财税工资_全模块整合_20261013_01\START.cmd`。manifest SHA256 `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`；EXE SHA256 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。5527运行项／3辅助项全部长度／SHA256通过，旧统一_02清单身份仍不变。健康、安装实际退出0，真实四类财务／税务HTML/PPTX及五模板循环全部核验通过。详细PPT页数／报告哈希见 [包级证据](evidence/module-integration-package-20261013.json)。
 
 交接检查点 `checkpoint/20261013-module-integration-handoff` 只记录包证据，不把文档提交冒充运行源码。模块用户验收已获确认，新整合包本机验证通过，整合包用户验收独立待记。当前未推送新的PR103 head／未合main，下一步骤按授权执行，保持全部旧包、工作树和输出。
+
+
+## 主线合并后的实际验证
+
+PR104–113已合入约定整合分支，PR103精确head6813的三个checks最终SUCCESS后由Draft转为可评审并按授权MERGED。主线提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`；合并消息保留Checkpoint/Base/Runtime/Rollback/Next-Step，远端主线标签单独核对。
+
+合main后重新qmake/make完整业务与共享测试均退出0；应用源码树与运行源码218e完全一致，EXE SHA256仍 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。完整共享回归实际再次77Pass/0Fail/2按需截图Skip，见 [主线验证](evidence/module-integration-main-verification-20261013.json)。本次收尾检查点 `checkpoint/20261013-module-integration-closeout` 仅同步文档／新Agent启动说明／远端凭证，运行包身份不变，最终收尾PR另核对head/checks/合并状态。

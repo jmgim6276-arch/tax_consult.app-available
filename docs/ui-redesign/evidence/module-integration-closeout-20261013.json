@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "checkpoint/20261013-module-integration-closeout",
+  "baseCommit": "d9677cca84f80dead0c98295f4bc3da38beeb213",
+  "mainIntegrationCheckpoint": "checkpoint/20261013-module-integration-main",
+  "mainIntegrationCommit": "d9677cca84f80dead0c98295f4bc3da38beeb213",
+  "runtimeSource": "218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "moduleAndIntegrationPrs": [
+    {
+      "number": 103,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103",
+      "head": "6813ba981b20d9cc686b9cf6d71ed26fd80612fb",
+      "state": "MERGED",
+      "draft": false,
+      "base": "main",
+      "mergeCommit": "d9677cca84f80dead0c98295f4bc3da38beeb213",
+      "mergedAt": "2026-10-13T07:16:12Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38361309276/job/115175904820"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38361302099/job/115175881804"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38361302230/job/115175881427"
+        }
+      ]
+    },
+    {
+      "number": 104,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/104",
+      "head": "a02d26d60346596fbd14ed463392dbf7fd38a7b9",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "f240cc01a0cfd425924b0a983811627a40d2ed85",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38242345835/job/114787789785"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38242339570/job/114787764768"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38242339498/job/114787764329"
+        }
+      ]
+    },
+    {
+      "number": 105,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/105",
+      "head": "3c92852e8154714cda523127b60d4b950f0abd2b",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "ec65390448839e1b8714f8f85dfe9101198aa341",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38211495299/job/114686456570"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38211491381/job/114686444818"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38211491373/job/114686444651"
+        }
+      ]
+    },
+    {
+      "number": 106,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/106",
+      "head": "e727c6f43c9309ce570dfa360e7803d1632abc22",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "a52eadd962ce0d0876f36328769d6078df731e5a",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38218796709/job/114709763037"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38218789984/job/114709740600"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38218789531/job/114709738781"
+        }
+      ]
+    },
+    {
+      "number": 107,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/107",
+      "head": "5cc9831b37bdb66f5c37dcbc37c3f9c84966e674",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "3a2006716401dc6dc7fd8bb51426a5091f096448",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38214964822/job/114697457235"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38214960878/job/114697444345"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38214960611/job/114697443825"
+        }
+      ]
+    },
+    {
+      "number": 108,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/108",
+      "head": "ce6d3cbb5e0b79b2af2ef26ad1002cbe0a990ff1",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "4c57771b2d2f459aef5ba476bbb847ec50744bc9",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216864512/job/114703527016"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216860799/job/114703515293"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38216860826/job/114703514865"
+        }
+      ]
+    },
+    {
+      "number": 109,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109",
+      "head": "7ff8c36279a195b3e166a8a865a34ae05276b68d",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "749c84fa44c12ab4bfdd1918725a9a6be303368e",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38244950013/job/114796393842"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38244945435/job/114796379486"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38244941583/job/114796365991"
+        }
+      ]
+    },
+    {
+      "number": 110,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/110",
+      "head": "414c1c1fc9a979ed1e1a6ac8e6ecfdb03bf99f8a",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "32f2ffa69016b2a2ef8ca6fd8d45100547f23edd",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38251588683/job/114819010813"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38251588144/job/114819005042"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38251579673/job/114818976652"
+        }
+      ]
+    },
+    {
+      "number": 111,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/111",
+      "head": "86b51349235c2805214982530feca38f9a18be2d",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "4a82d3beadf92cc337c28cc78eaaeaeec71c6fa6",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38250909246/job/114816656501"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38250903912/job/114816635997"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38250903805/job/114816635299"
+        }
+      ]
+    },
+    {
+      "number": 112,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/112",
+      "head": "5a04d86a0135b200ead7a61b8f9ad47b507ad787",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "e7425a43211d2295ff7ff9862b243c1491f1ee64",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38347497989/job/115132188348"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38347494289/job/115132176933"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38347494185/job/115132176835"
+        }
+      ]
+    },
+    {
+      "number": 113,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/113",
+      "head": "4ad0d53fa2f938cdc86dc99ea3c6250c4bcbad44",
+      "state": "MERGED",
+      "draft": true,
+      "base": "codex/integrated-financial-payroll-20261010",
+      "mergeCommit": "4403068491ad669c5baed1c6de478d94f9b26673",
+      "mergedAt": "2026-10-13T07:09:32Z",
+      "checks": [
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38245510497/job/114798249873"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38245504584/job/114798229321"
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38245504185/job/114798228235"
+        }
+      ]
+    }
+  ],
+  "mainVerification": {
+    "schemaVersion": 1,
+    "verifiedMainCommit": "d9677cca84f80dead0c98295f4bc3da38beeb213",
+    "runtimeSource": "218e2d329171f54a4b756b75c89b1cad48f9b402",
+    "productionTreeIdentical": true,
+    "businessBuildExit": 0,
+    "sharedTestBuildExit": 0,
+    "exeSha256": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f",
+    "sharedRegression": {
+      "passed": 77,
+      "failed": 0,
+      "skipped": 2,
+      "log": "build/smart-tax-test/integrated-merged-main-20261013.txt"
+    },
+    "scope": "main rebuilt and shared regression run, unchanged complete runtime package retained",
+    "customerRelease": false,
+    "cleaned": false
+  },
+  "nextBatchBaseline": "checkpoint/20261013-module-integration-closeout",
+  "rollbackSource": {
+    "previousMain": "fdef13c0a298ecf482fdf48739023ed418e01e12",
+    "priorFixedBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9"
+  },
+  "state": "main merged and verified; exact final documentation publication state tracked in Issue52 and the remote PR",
+  "knowledgeSurfaces": {
+    "code": "verified-current",
+    "runtime": "verified-current local internal candidate; aggregate user acceptance pending",
+    "docs": "changed-and-verified",
+    "rules": "verified-current; unchanged",
+    "memory": "out-of-scope",
+    "workspace": "preserved; no cleanup"
+  },
+  "customerReleased": false,
+  "cleaned": false
+}
