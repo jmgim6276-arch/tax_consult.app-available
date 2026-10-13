@@ -73,6 +73,16 @@ QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
         {QStringLiteral("工资个税如何计算"),QStringLiteral("article-1-5")},
         {QStringLiteral("年终奖个税如何计算"),QStringLiteral("article-1-6")}
     };
+    if(id=="multi-source-income") return {
+        {QStringLiteral("劳务报酬个税如何计算?"),QStringLiteral("article-1-15-1")},
+        {QStringLiteral("劳务报酬和工资的6大区别"),QStringLiteral("article-1-16")},
+        {QStringLiteral("工资和劳务报酬哪个更省税?"),QStringLiteral("article-1-17")},
+        {QStringLiteral("工资个税如何计算?"),QStringLiteral("article-1-5")},
+        {QStringLiteral("年终奖个税如何计算?"),QStringLiteral("article-1-6")},
+        {QStringLiteral("发放劳务报酬的8项证据链"),QStringLiteral("article-1-38")},
+        {QStringLiteral("在手机上代开劳务报酬发票"),QStringLiteral("article-1-31")},
+        {QStringLiteral("3种劳务关系会被认定为劳动关系"),QStringLiteral("article-1-36")}
+    };
     if(id=="people-planning") return {
         {QStringLiteral("老板要给自己发工资吗?"),QStringLiteral("article-1-32")},
         {QStringLiteral("老板可以给家人发工资吗?"),QStringLiteral("article-1-37")},

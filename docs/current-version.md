@@ -4,13 +4,14 @@
 
 
 
+
 <!-- integration-20261013-begin -->
 ## 本轮合并执行状态（2026-10-13）
 
 用户已确认本轮模块全部验收通过并授权合并，见 [父任务授权记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本轮合并不含客户发布、部署或清理。
 
-- 本步骤检查点 `checkpoint/20261013-integrate-pr108`；起点／源码回退 `3a2006716401dc6dc7fd8bb51426a5091f096448`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
-- 本步骤合入 PR108 固定交接 `ce6d3cbb5e0b79b2af2ef26ad1002cbe0a990ff1`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
+- 本步骤检查点 `checkpoint/20261013-integrate-pr109`；起点／源码回退 `4c57771b2d2f459aef5ba476bbb847ec50744bc9`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- 本步骤合入 PR109 固定交接 `7ff8c36279a195b3e166a8a865a34ae05276b68d`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
 - 整合工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`，本地 `codex/module-integration-20261013`；完成整合验证后推送约定整合分支并更新 PR103。
 - Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；已验收统一 `_02` 完整包及 manifest／EXE 原身份不变。当前步骤尚未构建新的整合包，未把模块验证当成整合验证。
 - 下一步继续固定模块 head 合入，完成整合源码编译、全部受影响模块回归及独立完整候选验证，再核对远端 PR103／标签／checks 后按授权合主线。
@@ -188,3 +189,43 @@
 - 实际专属12 Pass／0 Fail／1按需截图Skip，共享56 Pass／0 Fail／1按需批量截图Skip；44全文oracle、两批原生视觉最终ship、完整编译、包内健康exit0和安装exit0通过。149文库、1506合同、匿名分析及四类HTML／PPTX输出通过；报告生成不证明全报告等价。[完整证据](ui-redesign/SALARY_RAISE_QT.md)。
 - 统一入口及 Runtime 继续为上方已验收 `_02`，本模块候选未替换统一结论。源码回退固定基线另建worktree；运行回退 `_02` 整目录。未合并、客户发布、清理或覆盖旧包。
 - 下一步：用户从独立候选验收涨薪页，随后 slick-emu 协调与PR105／106／107的共享分支并列整合并重新回归。续会话先读本页与Issue55，核对head／checkpoint／manifest。干净Windows、生产账号、全报告等价仍未验。
+
+## Issue #58 模块阶段：多地领收入独立候选（2026-10-12）
+
+- 本节仅terrible-dugong模块分支阶段，不改变上方统一验收结论、固定祖先或_02入口。共享认领已由slick-emu在[Issue #58](https://github.com/jmgim6276-arch/caishui-suiyue/issues/58#issuecomment-6120615592)确认。
+- 固定起点 checkpoint/20261011-knowledge-closeout / 7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9；源码/运行提交 eea874c56167ea1acca497200fb2b05592b952ca / checkpoint/20261012-multi-source-income-ui；交接检查点 checkpoint/20261012-multi-source-income-package-handoff，目标codex/integrated-financial-payroll-20261010，PR103仍OPEN/Draft未合入依赖。
+- 本页三下限、32行第一档选择、两年薪弹窗和蓝色原文全文接入；主窗口1248×828/1360×860全文、末段和所有底部入口同屏，内外maximum=0。专属21 Pass/0 Fail/0 Skip，受影响既有39 Pass/0 Fail/0 Skip，18组实际主窗口原文，9静态检查；business_engine Release -O2构建exit0，无全局float-store，保留单文件规则。两轮本页视觉已用2/2，失败与修正在[模块证据](ui-redesign/evidence/multi-source-income-20261012.json)保留。
+- [PR109](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/109) OPEN/Draft；独立内部候选入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_01/START.cmd`，Runtime verified:eea874c56167ea1acca497200fb2b05592b952ca，manifest 8d518fc404aacc94b9e577bd80df836f573a20cf0ede801e6df210bcaa96697e，EXE 730d20b053f28bae9e4312685822cb466dcb39f3d372d4d30b0afc4b2587f9df。本机健康/install exit0，5521运行项+3辅助项全哈希核对、5520原运行项不变；149文章/1506合同/两HTML和两PPTX生成，ZIP/XML结构通过；不是全报告等价或客户安装验收。它不替代已验收统一包。统一Runtime unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc、manifest cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5及EXE 9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4保持。
+- 一篇底部资料缺明确正文，禁用并说明；原生单选未选轮廓较淡，留用户试用确认。用户验收、干净Windows、生产账号和全报告等价未验，无合并/客户发行/清理或旧包覆盖。
+- 回退本模块源码使用固定7edebb标签另建worktree；运行回退用_02整目录，不能只换EXE。下一步推送交接检查点、核对远端head/tag及实际Source checks；用户试用候选本页并记录验收，后续获授权组合整合由slick-emu协调。文档交接不改变运行SHA。
+
+## Issue #58 模块修订：去掉结果标题和报告入口（2026-10-12）
+
+- 用户181311截图指定本页删除“原版计算过程与说明”标题、隐藏“打开完整报告”链接；已按原认领范围修订本页预览／可见性，原计算正文与导出保留，其他场景入口恢复。此节覆盖本模块前阶段关于这两项展示的约定，不改变统一验收正文。
+- 修订起点2117c7cad1620c45b2123bcb18840ebd0c477ce8，固定祖先仍7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9；源码检查点checkpoint/20261012-multi-source-income-trim，继续PR109目标codex/integrated-financial-payroll-20261010及PR103未合入依赖。
+- 本轮专属20 Pass/0 Fail/1按需捕获Skip，18组引擎原SHA及去标题后全部正文逐字一致，空态/完成/清空/返回不显示报告链接，其他场景入口恢复；1248/1360结果282高、正文14px、高212，内外maximum=0。既有39/0/0、9静态exit0及business Release -O2构建exit0。两轮历史视觉2/2保留，本轮无新自动捕获或视觉验收声明。
+- 当前模块新候选入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_02/START.cmd`；Runtime verified:8daa8ab0d3b619208fc1aaba32373d6a9d66e126 / checkpoint/20261012-multi-source-income-trim，交接检查点checkpoint/20261012-multi-source-income-trim-package；manifest ff66ec40707d2e144e59bbd4986d3cf58cd5a92e95b85910974a7f45c52458ec，EXE af8cd94ece383625a88e11e5b70e4a149874f451129bf2f1505a8cdc217d992e。健康/install exit0，5521运行+3辅助逐件核对，5520原运行项不变，149文章/1506合同和四报告生成/ZIP/XML结构通过。前模块_01、统一已验收_02及其a69e2da8 Runtime／manifest／EXE均保留，不覆盖或清理；文档交接不改变候选Runtime SHA。
+- 回退本轮修订源码为checkpoint/20261012-multi-source-income-package-handoff；模块功能整体回退固定7edebb另建worktree，运行回退统一_02整目录。下一步核对PR109新head/远端标签/实际checks，用户从新_02试用并确认两处移除，后续整合仍由slick-emu协调。
+
+## Issue #58 模块修订：单选轮廓与金额分组（2026-10-12）
+
+- 用户185216/185341/185510明确反馈：未选模式不可辨认，自定义与金额框过远；已改本页局部16px蓝色空心／实心单选、不扩张分组、自定义紧邻110px输入及单位，当地确认金额旁增加编辑按钮。六项尾部对齐、32行第一档选择和既有去标题／报告链接保持；实际开着的是旧_01进程，现场保留。
+- 起点e8e218bdeae994bf96bf308abbb8873c4456ac58，固定祖先仍7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9；源码检查点checkpoint/20261012-multi-source-income-choices，目标与PR109/PR103未合入依赖不变，只私有组件／测试及本模块文档，无新共享认领。
+- 本轮专属22/0/1按需捕获Skip，新增实际1248/1360分组及编辑确认／取消／单位／草稿隔离；18原计算输出／实际主窗全文一致，结果无标题／报告链接、内外maximum=0。既有定向39/0/0、9静态及局部detector exit0，business Release -O2构建exit0，单文件规则保持。首次增量旧对象、测试编译错误及回归运行条件遗漏均保留失败证据并修正，不隐藏失败或削弱期望。
+- 独立新候选build/multi-source-income-preview-20261012_03已另建，健康和四报告实际生成exit0；Runtime pending:checkpoint/20261012-multi-source-income-choices，最终manifest在源码提交后核定。目前上一可核验模块Runtime仍8daa8ab0d3b619208fc1aaba32373d6a9d66e126（模块_02），统一验收a69e2da8 Runtime／_02入口及原manifest／EXE保持；前模块_01/_02均保留。
+- 历史视觉2/2；已请求追加一轮，本轮尚无答复、不新增自动捕获，新画面及用户验收未核定；干净Windows／生产账号／全报告等价仍未验。回退本修订源码用checkpoint/20261012-multi-source-income-trim-package；模块整体回退固定7edebb另建worktree，运行回退统一_02整目录。下一步核定_03清单身份、推送源码及交接标签、更新PR109并核对新head/checks，再从新入口试用。无合并／发行／清理／覆盖旧包。
+
+## Issue #58 当前模块候选 _03：单选与分组交接（2026-10-12）
+
+- 当前模块独立入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/terrible-dugong/build/multi-source-income-preview-20261012_03/START.cmd`；源码/实际Runtime verified:b9d9ab5b69850990b01a28fd7775018d668c8018 / checkpoint/20261012-multi-source-income-choices，交接检查点checkpoint/20261012-multi-source-income-choices-package。本节覆盖上一源码核定前pending记录，文档交接不改变实际Runtime SHA。
+- manifest SHA256 19a7dafa1a49eb7531f47f4c4c5fbcb469ecdad7c86af3e86536a48889dc9de8；EXE SHA256 ecfc2947c64ce4aa79de80e2069d8d5aba7b2cf6df4e1297d2a5c8093decdb8b。健康/install exit0、5521运行+3辅助全哈希、5520原依赖保持、无未列文件；149文章/1506合同及两HTML/两PPTX生成，40/107页ZIP/XML结构通过。日志和初次错cwd的测试产物在本模块ignored证据目录保留，不进入源码或候选，不清理旧包。
+- 本轮实际专属22 Pass/0 Fail/1按需捕获Skip，既有39/0/0、9静态和局部detector exit0；business Release -O2构建和既有单文件规则通过。未选蓝色圆圈和已选填充由局部QSS定义，自定义与110px金额框间6px，当地确认金额与编辑入口紧邻；去原标题/报告链接和18原计算全文一致，1248/1360内外无滚动。完整证据和保留失败见模块说明/JSON。
+- 两轮历史视觉仍2/2，本次额外一轮已请求、尚无答复，不作新画面或用户验收声明。新圆圈实际画面、干净Windows、生产账号及全报告等价未验。旧_01进程及输入、模块_01/_02、统一完整_02入口及a69e2da8 Runtime / cf1072e6 manifest / 9aac3b72 EXE保持。
+- 固定祖先7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9，PR109仍OPEN/Draft目标codex/integrated-financial-payroll-20261010及PR103未合入依赖。远端最终head/peeled tag/新head实际checks推送后回执写入Issue58/PR109，不继承旧checks；PR101历史FAILURE保留。回退本次源码为checkpoint/20261012-multi-source-income-trim-package，模块整体回退固定7edebb另建worktree；运行回退统一_02整目录。下一步用户从_03试用确认三模式、两扣除弹窗和全文；额外视觉获准后按单轮批量执行，整合由slick-emu另按授权协调。无合并/客户发行/清理/旧包覆盖。
+
+## Issue #58 最新交接：_03获准追加一轮核验（2026-10-12）
+
+- 用户明确允许追加1轮；一批11图覆盖1248/1360空态/完整结果/当地模式/自定义及三弹窗，逐图核对未选圈可见、选中填充、自定义紧邻、当地金额与编辑、无原标题/完整报告链接、全文/底部同屏且内外无滚动。本轮23 Pass/0 Fail/0 Skip，既有39/0/0和包级证据保持。历史2轮+明确获准1轮=3/3，无更多自动捕获，无用户验收或像素等价声明。
+- 最新交接checkpoint为checkpoint/20261012-multi-source-income-choices-visual，base为5b430e9c123028b5aa54f7dd4b992b4c953f6863；实际Runtime unchanged:b9d9ab5b69850990b01a28fd7775018d668c8018 / checkpoint/20261012-multi-source-income-choices，当前模块_03完整入口及manifest19a7dafa/EXEecfc2947完整SHA见上一候选节。本节只记核验及交接，不改候选/统一实际Runtime。
+- Git HTTPS多次连接重置后，以gh REST上传本地完全相同Git对象，逐一断言commit/tree/blob/tag SHA，source b9d9ab5与package 5b430e9已发布，branch force:false快进，无历史改写或全局配置变更。最终新head/peeled tag/实际checks完成后回执记Issue58/PR109，不继承前head成功。
+- 仍源于固定7edebb，PR109 OPEN/Draft及PR103未合入依赖保留；统一验收_02、模块旧_01/_02、旧进程输入均保留。干净Windows/生产账号/全报告等价/客户发行未验，缺正文资料禁用不替换。源码本修订回退trim-package或模块整体固定7edebb另建worktree，运行回退统一_02整目录。下一步用户从_03试用并反馈验收；获授权整合由slick-emu协调，不合并/发行/清理/旧包覆盖。

@@ -8,6 +8,7 @@
 #include "librarycatalog.h"
 #include "workauthorization.h"
 #include "bonusplanningstate.h"
+#include "multisourceincomepanel.h"
 #include <QWidget>
 #include <QVariant>
 #include <QPointer>
@@ -108,6 +109,11 @@ private:
     void UpdateAnnualResultGeometry();
     void ArrangeBossIncomeFields();
     void UpdateBossIncomeResultGeometry();
+    void UpdateMultiSourceResultGeometry();
+    MultiSourceIncomeState m_multiSourceState;
+    MultiSourceIncomePanel* m_multiSourcePanel = nullptr;
+    Qt::ScrollBarPolicy m_multiSourceResultVertical = Qt::ScrollBarAsNeeded;
+    Qt::ScrollBarPolicy m_multiSourceResultHorizontal = Qt::ScrollBarAsNeeded;
     void ClearFieldErrors();
     void OpenSocialContribution();
     bool ConfigureSocialContribution(int requestedMode);

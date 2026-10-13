@@ -1854,6 +1854,7 @@ void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
         UpdateBodyLayout();
         if(CurrentScenario().id=="annual-planning" && !m_resultHtml.isEmpty())
             UpdateAnnualResultGeometry();
+        if(CurrentScenario().id=="multi-source-income")UpdateMultiSourceResultGeometry();
     });
 }
 
@@ -1919,6 +1920,14 @@ void SmartTaxWorkspace::ChangeScenario()
         }
         m_detail->setMinimumHeight(0);setMinimumHeight(0);
     }
+    if(m_formScenarioId=="multi-source-income") {
+        m_result->setVerticalScrollBarPolicy(m_multiSourceResultVertical);
+        m_result->setHorizontalScrollBarPolicy(m_multiSourceResultHorizontal);
+        m_result->setProperty("multiSourceOriginalHtml",QVariant());
+        m_result->setProperty("multiSourcePreviewFits",QVariant());
+        m_result->setProperty("multiSourcePreviewFontPixels",QVariant());
+    }
+    m_multiSourcePanel=nullptr;
     if(!m_formScenarioId.isEmpty() && !m_skipDraftSnapshot)
         m_drafts[m_formScenarioId]=CaptureDraft(m_formScenarioId);
     if(m_salaryPanel) {
@@ -2158,7 +2167,7 @@ void SmartTaxWorkspace::ChangeScenario()
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison && !batch);m_export->setVisible(!sample && !comparison);
-    m_openReport->setVisible(scenario.id!="annual-planning");
+    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income");
     m_result->setContextMenuPolicy(scenario.id=="annual-planning"?
         Qt::NoContextMenu:Qt::CustomContextMenu);
     if(!multiSource && !dualVat) {
@@ -2432,6 +2441,30 @@ void SmartTaxWorkspace::ChangeScenario()
         m_form->addWidget(m_actionRowHost);
         m_result->setFixedHeight(282);
         m_form->addWidget(m_result);
+        auto footer=new QWidget(m_inputForm);footer->setObjectName("multiSourceFooter");
+        auto footerLayout=new QHBoxLayout(footer);
+        footerLayout->setContentsMargins(0,0,0,0);footerLayout->setSpacing(6);
+        const QList<QPair<QString,QString>> links={
+            {QStringLiteral("签订劳务合同"),QStringLiteral("labor-contract-category")},
+            {QStringLiteral("劳务报酬8项证据链"),QStringLiteral("article-1-38")},
+            {QStringLiteral("工资和劳务报酬6大差异"),QStringLiteral("article-1-16")},
+            {QStringLiteral("一家公司能同时领工资+劳务报酬吗?"),QString()},
+            {QStringLiteral("手机上代开劳务报酬发票"),QStringLiteral("article-1-31")}};
+        for(const auto& item:links) {
+            auto link=footerLink(item.first,item.second=="labor-contract-category"?QString():item.second,footer);
+            if(item.second=="labor-contract-category") {
+                QObject::disconnect(link,nullptr,this,nullptr);
+                link->setProperty("resourceId",item.second);
+                bool available=false;
+                for(const auto& entry:m_materialCatalog.Entries())
+                    if(entry.category==QStringLiteral("【合同协议】劳务劳动合同") && m_materialCatalog.IsAvailable(entry)) {available=true;break;}
+                link->setEnabled(available);
+                link->setToolTip(available?QStringLiteral("打开已有劳务劳动合同分类"):QStringLiteral("劳务劳动合同资料尚缺文件"));
+                connect(link,&QPushButton::clicked,this,[this](){emit BrowseMaterialsRequested(QStringLiteral("【合同协议】劳务劳动合同"));});
+            }
+            footerLayout->addWidget(link);m_footerLinks<<link;
+        }
+        m_form->addWidget(footer);
         m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-size:14px;min-height:0;max-height:20px;padding:0;}"));
         m_openReport->setFixedHeight(20);
         m_form->addWidget(m_openReport,0,Qt::AlignRight);
@@ -3004,34 +3037,22 @@ void SmartTaxWorkspace::ArrangeFields()
         return;
     }
     if(scenario.id=="multi-source-income") {
-        m_inputTitle->setText(QStringLiteral("直接输入多处取得的年收入总额，测算工资和劳务报酬发放方案"));
+        m_multiSourceResultVertical=m_result->verticalScrollBarPolicy();
+        m_multiSourceResultHorizontal=m_result->horizontalScrollBarPolicy();
+        m_inputTitle->setText(QStringLiteral("直接输入从多处取得的年收入总额，点击【测算】按钮，获取工资和劳务报酬发放方案"));
         m_inputTitle->setAlignment(Qt::AlignHCenter);
-        QWidget* fields=new QWidget(m_inputForm);
-        fields->setObjectName("smartTaxMultiSourceFields");
-        fields->setMinimumHeight(226);
-        const QStringList ids={"salaryFloor","gross","social","fund","special","region","laborPayment","minimumSalary"};
-        fields->setProperty("fieldIds",ids);fields->setProperty("columns",1);
-        QGridLayout* grid=new QGridLayout(fields);
-        grid->setContentsMargins(0,0,0,0);grid->setVerticalSpacing(6);
-        const QMap<QString,QString> labels={
-            {"salaryFloor",QStringLiteral("最低月工资发放模式")},
-            {"gross",QStringLiteral("多家公司税前年收入总额")},
-            {"social",QStringLiteral("每月社保个人承担金额")},
-            {"fund",QStringLiteral("每月公积金个人承担金额")},
-            {"special",QStringLiteral("每月专项附加扣除金额")},
-            {"region",QStringLiteral("所在地区")},
-            {"laborPayment",QStringLiteral("劳务报酬发放方式")},
-            {"minimumSalary",QStringLiteral("优化后月工资下限")}};
-        for(int index=0;index<ids.size();++index) {
-            const QString id=ids[index];
-            m_fieldLabels.value(id)->setText(labels.value(id));
-            m_fieldLabels.value(id)->setFixedWidth(230);
-            m_fieldLabels.value(id)->setWordWrap(false);
-            m_inputs.value(id)->setFixedHeight(26);
-            m_fieldCells.value(id)->layout()->setSpacing(0);
-            grid->addWidget(m_fieldCells.value(id),index,0);
-        }
-        m_form->addWidget(fields);m_fieldGrids<<grid;
+        const auto oldCells=m_fieldCells.values();
+        m_multiSourcePanel=new MultiSourceIncomePanel(m_inputs,m_multiSourceState,AnnualFieldIcon(true),m_inputForm);
+        m_multiSourcePanel->SetUnit(m_currentUnit);
+        m_multiSourcePanel->changed=[this](){Invalidate();};
+        m_multiSourcePanel->canEdit=[this](){return CurrentScenario().id=="multi-source-income" &&
+            (!m_authorization || m_authorization->Allows("smart-tax"));};
+        m_multiSourcePanel->revision=[this](){return m_revision;};
+        m_multiSourcePanel->errorReported=[this](const QString& error,const QString& field){ShowError(error,field);};
+        m_fieldCells=m_multiSourcePanel->Cells();
+        m_fieldLabels=m_multiSourcePanel->Labels();m_fieldErrors=m_multiSourcePanel->Errors();
+        for(QWidget* cell:oldCells)delete cell;
+        m_form->addWidget(m_multiSourcePanel);
         return;
     }
     if(scenario.id=="people-planning") {
@@ -3789,8 +3810,11 @@ void SmartTaxWorkspace::UpdateConditionalFields()
     }
     if(id=="internet-labor")visible("salaryAnnual",selected("employed")==1);
     if(id=="severance")visible("lastSalary",selected("departure")==5);
-    if(id=="bonus-planning" || id=="multi-source-income")visible("minimumSalary",selected("salaryFloor")!=0);
-    if(id=="multi-source-income")m_result->setFixedHeight(selected("salaryFloor")!=0?262:282);
+    if(id=="bonus-planning")visible("minimumSalary",selected("salaryFloor")!=0);
+    if(id=="multi-source-income" && m_multiSourcePanel) {
+        m_multiSourcePanel->SetUnit(m_currentUnit);
+        QTimer::singleShot(0,this,[this](){UpdateMultiSourceResultGeometry();});
+    }
     if(id=="annual-planning"){
         // Parameters are carried by the confirmed versioned rules, never by
         // extra user-visible rows below the five annual inputs.
@@ -4215,7 +4239,10 @@ void SmartTaxWorkspace::ChangeUnit(int index)
             unit==SmartTaxRequest::Yuan?2:6));
     }
     if(m_records)for(int row=0;row<m_records->rowCount();++row)for(int col=0;col<CurrentScenario().recordColumns.size();++col)if(CurrentScenario().recordColumns[col].kind==SmartTaxField::Money){QTableWidgetItem* item=m_records->item(row,col);item->setText(QString::number(item->text().toDouble()*(unit==SmartTaxRequest::Yuan?10000:0.0001),'f',unit==SmartTaxRequest::Yuan?2:6));}
-    m_currentUnit=unit; m_peopleSyncSuspended=false; SyncPeopleDeductions();Invalidate();
+    m_currentUnit=unit;
+    if(CurrentScenario().id=="multi-source-income" && m_multiSourcePanel)
+        m_multiSourcePanel->SetUnit(unit);
+    m_peopleSyncSuspended=false; SyncPeopleDeductions();Invalidate();
 }
 
 void SmartTaxWorkspace::Invalidate()
@@ -4309,6 +4336,8 @@ void SmartTaxWorkspace::InvalidateResult()
                 const QSignalBlocker blocker(fund);fund->clear();
             }
     }
+    if(CurrentScenario().id=="multi-source-income")
+        m_result->setProperty("multiSourceOriginalHtml",QVariant());
     m_dualResultHtml.clear();
     if(m_dualReport)m_dualReport->setEnabled(false);
     if(CurrentScenario().id=="people-planning" && m_records) {
@@ -4557,6 +4586,7 @@ void SmartTaxWorkspace::Calculate()
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Calculate();return;}
     if(CurrentScenario().id=="batch-planning" && m_importWorker)return;
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
+        if(CurrentScenario().id=="multi-source-income")InvalidateResult();
         ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
     }
     if(m_worker) return;
@@ -4565,6 +4595,9 @@ void SmartTaxWorkspace::Calculate()
     if(request.scenarioId=="salary-raise" && m_salaryRaisePanel) {
         QString error,field;
         if(!m_salaryRaisePanel->VerifySelections(&error,&field)){ShowError(error,field);return;}
+    }
+    if(request.scenarioId=="multi-source-income" && m_multiSourcePanel) {
+        QString field,error;if(!m_multiSourcePanel->Validate(&field,&error)) {ShowError(error,field);return;}
     }
     int annualMode=0;
     if(request.scenarioId=="annual-planning") {
@@ -4658,6 +4691,13 @@ void SmartTaxWorkspace::CalculationFinished()
     if(CurrentScenario().id=="batch-planning")m_calculate->setEnabled(!m_importWorker && m_records && m_records->rowCount()>0);
     if(m_runningRevision!=m_revision || m_runningScenarioId!=CurrentScenario().id) {
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
+    }
+    if(CurrentScenario().id=="multi-source-income") {
+        if(m_authorization && !m_authorization->Allows("smart-tax")) {
+            InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
+        }
+        QString field,error;
+        if(m_multiSourcePanel && !m_multiSourcePanel->Validate(&field,&error)) {ShowError(error,field);return;}
     }
     if(result.ok && result.contributionVersion>0) {
         QString error;
@@ -4816,6 +4856,12 @@ void SmartTaxWorkspace::CalculationFinished()
             CurrentScenario().id=="vat-credit"?1:3));
         m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     }
+    if(CurrentScenario().id=="multi-source-income") {
+        static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+        SetResultAppearance(m_result,true);
+        m_result->setProperty("multiSourceOriginalHtml",result.detailHtml);
+        UpdateMultiSourceResultGeometry();
+    }
     const bool sixModes=CurrentScenario().id=="intermediary" && m_resultCardBrowsers.size()==6;
     const bool fourForms=CurrentScenario().id=="income-forms" && m_resultCardBrowsers.size()==4;
     if(sixModes || fourForms) {
@@ -4845,7 +4891,7 @@ void SmartTaxWorkspace::CalculationFinished()
             browser->StartReveal();
         }
     }
-    if(CurrentScenario().id=="boss-income")static_cast<ResultBrowser*>(m_result)->FinishReveal();
+    if(CurrentScenario().id=="boss-income" || CurrentScenario().id=="multi-source-income")static_cast<ResultBrowser*>(m_result)->FinishReveal();
     else static_cast<ResultBrowser*>(m_result)->StartReveal();
     m_openReport->setEnabled(true);
     if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="intermediary")
@@ -4893,6 +4939,21 @@ void SmartTaxWorkspace::UpdateAnnualResultGeometry()
     m_body->setMaximumHeight(m_body->minimumHeight());
     m_detail->setMinimumHeight(0);
     setMinimumHeight(0);
+}
+
+void SmartTaxWorkspace::UpdateMultiSourceResultGeometry()
+{
+    if(CurrentScenario().id!="multi-source-income" || !m_multiSourcePanel)return;
+    m_form->activate();
+    QLayout* contents=m_formScroll->widget()->layout();
+    contents->activate();
+    const int reserved=contents->minimumSize().height()-m_result->minimumHeight();
+    const int available=m_formScroll->viewport()->height();
+    const int resultHeight=qMax(120,qMin(282,available-reserved-4));
+    m_result->setFixedHeight(resultHeight);
+    m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    const QString original=m_result->property("multiSourceOriginalHtml").toString();
+    if(!original.isEmpty())MultiSourceIncomePanel::FitResult(m_result,original);
 }
 
 void SmartTaxWorkspace::Reset()
