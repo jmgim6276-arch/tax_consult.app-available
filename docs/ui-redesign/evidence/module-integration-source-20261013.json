@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "scope": "Issue52 nine accepted modules integrated, source verification; package and merge pending",
+  "checkpoint": "checkpoint/20261013-module-integration-source",
+  "baseCommit": "4403068491ad669c5baed1c6de478d94f9b26673",
+  "fixedModuleBase": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+  "frozenSources": {
+    "103": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "104": "a02d26d60346596fbd14ed463392dbf7fd38a7b9",
+    "105": "3c92852e8154714cda523127b60d4b950f0abd2b",
+    "106": "e727c6f43c9309ce570dfa360e7803d1632abc22",
+    "107": "5cc9831b37bdb66f5c37dcbc37c3f9c84966e674",
+    "108": "ce6d3cbb5e0b79b2af2ef26ad1002cbe0a990ff1",
+    "109": "7ff8c36279a195b3e166a8a865a34ae05276b68d",
+    "110": "414c1c1fc9a979ed1e1a6ac8e6ecfdb03bf99f8a",
+    "111": "86b51349235c2805214982530feca38f9a18be2d",
+    "112": "5a04d86a0135b200ead7a61b8f9ad47b507ad787",
+    "113": "4ad0d53fa2f938cdc86dc99ea3c6250c4bcbad44"
+  },
+  "userModuleAcceptance": true,
+  "aggregateUserAcceptance": false,
+  "mainMerged": false,
+  "runtime": "pending:checkpoint/20261013-module-integration-source",
+  "tests": [
+    {
+      "target": "smart-tax-test",
+      "passed": 77,
+      "failed": 0,
+      "skipped": 2,
+      "log": "build\\smart-tax-test\\integrated-stable-integration-20261013.txt",
+      "logSha256": "5f0fc162f8c0275611d4bd9e4368131aca458346d81dbd88b1686d46b9f3dabc"
+    },
+    {
+      "target": "salary-measurement-test",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build\\salary-measurement-test\\integrated-stable-integration-20261013.txt",
+      "logSha256": "0c6bf7dfefae3cdb531ac60f93e409f13e30693c21ec213e07b3f66706835792"
+    },
+    {
+      "target": "salary-raise-test",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 1,
+      "log": "build\\salary-raise-test\\integrated-stable-integration-20261013.txt",
+      "logSha256": "3c557ec96e66789169adfa0f982368b554609eac1a8f1ce857d25c38cf7f385c"
+    },
+    {
+      "target": "multi-source-income-test",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 1,
+      "log": "build\\multi-source-income-test\\integrated-stable-integration-20261013.txt",
+      "logSha256": "e697e041f6d182899b377f739a1b9a83c9b2c8ad7cacdde7a3e09261f3f6df91"
+    },
+    {
+      "target": "bonus-planning-test",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 1,
+      "log": "build\\bonus-planning-test\\integrated-stable-accepted-20261013.txt",
+      "logSha256": "450a1ce1a5bb2b09fa1a40547c24c64353138e0b98de35609619e8e017ca8fe6"
+    },
+    {
+      "target": "monthly-employee-test",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build\\monthly-employee-test\\integrated-stable-integration-20261013.txt",
+      "logSha256": "5af504431c8a9241f94ace036bc5256f0b36f82f7322b3630f185d4edf1108ea"
+    },
+    {
+      "target": "monthly-payroll-panel-test",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build\\monthly-payroll-panel-test\\integrated-stable-integration-20261013.txt",
+      "logSha256": "c5e6d902fe85f9e1125c4c9c9548ae3b9d6731aa3c9daa66bfaa538cd8fa7eca"
+    },
+    {
+      "target": "financial-controller-flow-test",
+      "exit": 0,
+      "log": "build\\financial-controller-flow-test\\integrated-final-20261013.txt",
+      "logSha256": "aa0232f76045d86d359289005a2a7f0de91693d6ecf924635dd953e66e44e642"
+    },
+    {
+      "target": "analysis-workspace-state-test",
+      "exit": 0,
+      "log": "build\\analysis-workspace-state-test\\integrated-final-20261013.txt",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "target": "reading-view-test",
+      "exit": 0,
+      "log": "build\\reading-view-test\\integrated-final-20261013.txt",
+      "logSha256": "cb067acb16d6c822d9a21a0c59f0f60e1ea55a346ccf3c8d0d0b02f1f4ef75e6"
+    },
+    {
+      "target": "analysis-result-flow-test",
+      "exit": 0,
+      "log": "build\\analysis-result-flow-test\\integrated-final-20261013.txt",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "target": "u4-invoice-integration",
+      "exit": 0,
+      "log": "build\\u4-invoice-integration\\integrated-final-20261013.txt",
+      "logSha256": "537042b81907cd31b946f1bc3bc280bce1ab0f8307de138faaca7b9b49319148"
+    }
+  ],
+  "reviews": {
+    "standards": "original P1 splitter orientation resolved; no remaining finding",
+    "spec": "boss/annual geometry resolved; bounded timestamp and active inputs preserve financial oracles; module private intent retained"
+  },
+  "retained": {
+    "oldUnifiedRuntime": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+    "oldManifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+    "worktreesAndLogs": "preserved",
+    "globalMemory": "out-of-scope"
+  },
+  "staticChecks": {
+    "executed": 9,
+    "result": "passed",
+    "gitDiffCheck": "passed",
+    "scope": "static checks only"
+  },
+  "knownLimitation": {
+    "test": "bonus-planning-test::minimumNativeWindowKeepsWholePage:extra-height-loss39",
+    "status": "existing stress failure reproduced, not fixed in accepted minimum-window scope",
+    "originalEvidence": "docs/ui-redesign/evidence/bonus-planning-20261012.json",
+    "integrationLog": "build\\bonus-planning-test\\integrated-stable-integration-20261013.txt",
+    "logSha256": "e25227cd810302bc1561a85805154c145e5d8d16ad623c542ec721afb58c0fb2",
+    "acceptedSuite": "all regular cases plus observed-client native minimum; full stress case remains unchanged in test source"
+  }
+}

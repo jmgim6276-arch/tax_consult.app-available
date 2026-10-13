@@ -1,0 +1,56 @@
+# 2026-10-13 九模块统一整合
+
+关联 [父Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)及子53–61。用户确认九个模块验收通过并允许合并；按约定先验证整合分支、完整内部包再通过PR103合main。客户发行、部署、清理另属范围。当前执行状态见 [当前版本](../current-version.md)。
+
+## 固定来源
+
+| PR | 冻结交接SHA |
+| --- | --- |
+| 103 | `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` |
+| 104 | `a02d26d60346596fbd14ed463392dbf7fd38a7b9` |
+| 105 | `3c92852e8154714cda523127b60d4b950f0abd2b` |
+| 106 | `e727c6f43c9309ce570dfa360e7803d1632abc22` |
+| 107 | `5cc9831b37bdb66f5c37dcbc37c3f9c84966e674` |
+| 108 | `ce6d3cbb5e0b79b2af2ef26ad1002cbe0a990ff1` |
+| 109 | `7ff8c36279a195b3e166a8a865a34ae05276b68d` |
+| 110 | `414c1c1fc9a979ed1e1a6ac8e6ecfdb03bf99f8a` |
+| 111 | `86b51349235c2805214982530feca38f9a18be2d` |
+| 112 | `5a04d86a0135b200ead7a61b8f9ad47b507ad787` |
+| 113 | `4ad0d53fa2f938cdc86dc99ea3c6250c4bcbad44` |
+
+PR104–113各用真实no-ff merge保留历史，标签 `checkpoint/20261013-integrate-prNNN`。冲突按场景保留双方输入、单位切换、异步失效、页签导航、借用控件退出恢复与结果显示。PR112最新交接包含鼠标切换tab的串页修复；原9504交接、旧运行包及最新模块候选全部保留。未改税率／引擎公式、财税解析、依赖版本和全局格式。
+
+## 整合后修正
+
+生产修正仅老板页显式恢复纵向splitter、退出老板页恢复横向滚动策略，以及年薪输入区上下限246→248（消除底部2px滚动）。共用测试按已验收的新私有工资、奖金、逐月面板和隐藏多处完整报告入口访问活跃控件；保留原数值、单位、异步过期回复、保存HTML原文及零外部滚动断言。多处专属测试退出到工资／老板／加薪时采用这些页面各自已验收的入口与滚动合同，仍验证原草稿、单位与借用控件恢复；它抓到的老板页横向策略泄漏已修复，没有修改批量／通用场景原恢复预期。
+
+空公积金与显式零HTML对照存在生成时间跨秒的偶发失败。刻意等待1100ms的实际probe确认唯一差异为“测算时间”的秒数；正式断言验证唯一字段、日期格式及实际运行时间范围，只对齐该时间字段，其他HTML全部逐字比较。原失败、probe原文及修复后日志均保留在build。
+
+## 本次实际验证
+
+Qt5.9／MinGW5.3 Release实际完整业务与各测试编译退出0；全局-O2且无-ffloat-store，原单文件例外保留。GUI测试串行，捕图关闭，不重置任何模块视觉预算。
+
+| 测试 | Pass / Fail / Skip或退出码 |
+| --- | --- |
+| smart-tax-test | 77 / 0 / 2 |
+| salary-measurement-test | 51 / 0 / 0 |
+| salary-raise-test | 12 / 0 / 1 |
+| multi-source-income-test | 22 / 0 / 1 |
+| bonus-planning-test | 13 / 0 / 1 |
+| monthly-employee-test | 8 / 0 / 0 |
+| monthly-payroll-panel-test | 6 / 0 / 0 |
+| financial-controller-flow-test | 退出0 |
+| analysis-workspace-state-test | 退出0 |
+| reading-view-test | 退出0 |
+| analysis-result-flow-test | 退出0 |
+| u4-invoice-integration | 退出0 |
+
+完整共享原oracle（包括3564源码样本、8745原弹窗样本、1307恢复弹窗样本、414 worker样本、924表格样本、88工资样本、269报告模板对照）保留；54场景、年度／批量、老板、人数、收入形式、补偿金页签和逐月共同运行。九项静态检查与git diff --check通过。细节与日志SHA见 [源码证据](evidence/module-integration-source-20261013.json)。奖金常规全例及真实最小窗口通过；历史extra-height-loss39压力用例仍失败。本次整合原全套12Pass/2Fail/1Skip还抓到新工资页采用私有面板的旧测试断言，已修正并在常规全例重新验证；压力用例源码及失败日志原样保留，不把筛选后的成功声称为原完整套件成功。
+
+双轴只读评审：Standards发现的splitter问题已修正，无剩余发现；Spec提出的老板／年薪几何问题已修正，数值与保存原文断言未弱化。评审不代替实际本机执行。
+
+## 包、回退与未验
+
+本阶段Runtime pending，下一步骤以源码检查点重编新完整包，继承旧统一包已声明Qt／workers／PDFium／文库／合同／PPT环境，加上当前工资JSON、最低工资数据和最新补偿金帮助素材。先逐件验证继承文件，不复制旧目录中未声明的可变导出；不覆盖任何旧目录。
+
+旧统一 `_02` 整目录、旧源码基线7ed与合前main fdef全部保留。尚未验新整合包用户接受、干净Windows、生产账号或全部报告等价；不发布客户版本。主线合并及包级结果由后续实际记录补齐，不用模块各自通过代替整合通过。

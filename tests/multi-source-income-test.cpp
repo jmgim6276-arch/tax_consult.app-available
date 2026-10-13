@@ -560,9 +560,22 @@ void MultiSourceIncomeTest::mainWindowDraftsUnitsAndExitRestoration()
     for(const QString& id:{QStringLiteral("salary"),QStringLiteral("annual-planning"),QStringLiteral("bonus-planning"),
             QStringLiteral("boss-income"),QStringLiteral("salary-raise"),QStringLiteral("batch-planning")}) {
         QVERIFY(workspace->OpenScenario(id));QTest::qWait(20);
-        if(id=="salary" || id=="boss-income" || id=="salary-raise" || id=="bonus-planning")
-            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isHidden());
-        QCOMPARE(browser->verticalScrollBarPolicy(),vertical);QCOMPARE(browser->horizontalScrollBarPolicy(),horizontal);
+        if(id=="salary-raise" || id=="bonus-planning")
+            QVERIFY2(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isHidden(),qPrintable(id));
+        if(id=="boss-income")
+            QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isHidden());
+        if(id=="salary") {
+            auto panel=workspace->findChild<QWidget*>("salaryMeasurementPanel");
+            QVERIFY(panel && !panel->isHidden());
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
+        }
+        if(id=="boss-income" || id=="salary-raise") {
+            QCOMPARE(browser->verticalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
+            QCOMPARE(browser->horizontalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
+        } else {
+            QVERIFY2(browser->verticalScrollBarPolicy()==vertical,qPrintable(id));
+            QCOMPARE(browser->verticalScrollBarPolicy(),vertical);QCOMPARE(browser->horizontalScrollBarPolicy(),horizontal);
+        }
         QVERIFY(!browser->property("multiSourceOriginalHtml").isValid());QVERIFY(!browser->property("multiSourcePreviewFits").isValid());
         QVERIFY(!workspace->findChild<QWidget*>("smartTaxMultiSourceFields"));
         QVERIFY(workspace->OpenScenario("multi-source-income"));QTest::qWait(20);

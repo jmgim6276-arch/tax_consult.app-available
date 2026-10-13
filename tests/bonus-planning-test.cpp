@@ -198,8 +198,14 @@ private slots:
         for(const char* id:{"salary","annual-planning","batch-planning"}) {
             QVERIFY(workspace->OpenScenario(id));QTest::qWait(10);
             QVERIFY(!workspace->findChild<QWidget*>("bonusPlanningPanel"));
-            QTRY_VERIFY(workspace->findChild<QScrollArea*>("smartTaxFormScroll")->isVisible());
-            if(QString::fromLatin1(id)!="batch-planning")QVERIFY(workspace->findChild<QPushButton*>("primaryButton")->isVisible());
+            if(QString::fromLatin1(id)=="salary") {
+                auto salary=workspace->findChild<QWidget*>("salaryMeasurementPanel");
+                QTRY_VERIFY(salary && salary->isVisible());
+                QVERIFY(salary->findChild<QPushButton*>("salaryCalculateWage")->isVisible());
+            } else {
+                QTRY_VERIFY(workspace->findChild<QScrollArea*>("smartTaxFormScroll")->isVisible());
+                if(QString::fromLatin1(id)!="batch-planning")QVERIFY(workspace->findChild<QPushButton*>("primaryButton")->isVisible());
+            }
             QVERIFY(workspace->OpenScenario("bonus-planning"));
             panel=static_cast<BonusPlanningPanel*>(workspace->findChild<QWidget*>("bonusPlanningPanel"));QVERIFY(panel);
             QCOMPARE(panel->Draft(),draft);QVERIFY(workspace->ResultHtml().isEmpty());

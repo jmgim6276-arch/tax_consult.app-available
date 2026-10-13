@@ -1,5 +1,7 @@
 # 模块 Agent 启动说明（2026-10-11 批次）
 
+> 本文保留已完成批次的启动快照。用户于2026-10-13已验收九模块并授权合并；下文旧Draft、未合并和暂不合并安排属于当时状态。新任务先核对 [当前版本](current-version.md)，不再据此等待已解除的确认。
+
 关联 [Issue #52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52)。将下方整段发给模块 Agent，并在同一消息附上该模块 Issue 或目标；没有具体任务时，启动只完成核对和任务正文准备。详细版本身份与回退由 [当前版本](current-version.md)维护；核对结果见 [基线凭证](ui-redesign/evidence/module-baseline-20261011.json)。
 
 ```text

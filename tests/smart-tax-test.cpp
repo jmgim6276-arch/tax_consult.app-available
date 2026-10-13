@@ -99,6 +99,21 @@ public slots:
     void Capture(const QUrl& value) { opened = value; }
 };
 namespace {
+QWidget* ActiveScenarioInput(SmartTaxWorkspace* workspace,const QString& id)
+{
+    const QString name="smartTaxInput_"+id;
+    auto salary=workspace->findChild<SalaryMeasurementPanel*>("salaryMeasurementPanel");
+    if(salary && !salary->isHidden())return salary->Inputs().value(id);
+    if(auto form=workspace->findChild<QWidget*>("smartTaxInputForm"))
+        if(auto current=form->findChild<QWidget*>(name))return current;
+    QList<QWidget*> candidates;
+    for(auto widget:workspace->findChildren<QWidget*>(name)) {
+        if(salary && salary->isAncestorOf(widget))continue;
+        if(widget->isVisible())return widget;
+        candidates<<widget;
+    }
+    return candidates.size()==1?candidates.first():nullptr;
+}
 void ConfirmAnnualSocial(SmartTaxWorkspace* workspace,int mode)
 {
     if(qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA").isEmpty())
@@ -289,14 +304,24 @@ void SmartTaxTest::annualOptionalFundAndAlignedInputs()
     MainWindow window;window.resize(1248,828);window.show();
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("annual-planning"));
     ConfirmAnnualSocial(workspace,1);
-    auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross");gross->setText("500000");
-    auto fund=workspace->findChild<QLineEdit*>("smartTaxInput_fund");fund->clear();
-    workspace->findChild<QLineEdit*>("smartTaxInput_special")->setText("0");
+    auto gross=qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,"gross"));QVERIFY(gross);gross->setText("500000");
+    auto fund=qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,"fund"));QVERIFY(fund);fund->clear();
+    auto special=qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,"special"));QVERIFY(special);special->setText("0");
+    const QDateTime started=QDateTime::currentDateTime().addSecs(-1);
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();
     QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QVERIFY(!workspace->ResultHtml().isEmpty());
     const QString blank=workspace->ResultHtml();
+    QTest::qWait(1100); // force separate report timestamps while testing identical financial inputs
     fund->setText("0");calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
-    QCOMPARE(workspace->ResultHtml(),blank);
+    const QString zero=workspace->ResultHtml();
+    const QRegularExpression timestamp(QStringLiteral("测算时间：(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) · 金额单位：元"));
+    QCOMPARE(blank.count(timestamp),1);QCOMPARE(zero.count(timestamp),1);
+    for(const QString& html:{blank,zero}) {
+        const QDateTime generated=QDateTime::fromString(timestamp.match(html).captured(1),"yyyy-MM-dd HH:mm:ss");
+        QVERIFY(generated.isValid());QVERIFY(generated>=started && generated<=QDateTime::currentDateTime().addSecs(1));
+    }
+    const QString sameClock=QStringLiteral("测算时间：<同一时钟> · 金额单位：元");
+    QCOMPARE(QString(zero).replace(timestamp,sameClock),QString(blank).replace(timestamp,sameClock));
     for(const QString& invalid:QStringList{"-1","abc","1.001"}) {
         fund->setText(invalid);calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY2(workspace->ResultHtml().isEmpty(),qPrintable(invalid));
@@ -304,16 +329,16 @@ void SmartTaxTest::annualOptionalFundAndAlignedInputs()
     fund->setText("172.80");calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(!workspace->ResultHtml().isEmpty());
     QVERIFY(fund->placeholderText().isEmpty());
-    auto social=workspace->findChild<QLineEdit*>("smartTaxInput_social");QVERIFY(social->placeholderText().isEmpty());
+    auto social=qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,"social"));QVERIFY(social && social->placeholderText().isEmpty());
     const int right=gross->mapTo(workspace,QPoint(gross->width(),0)).x();
     for(const char* key:{"social","fund","special","months"}) {
-        auto field=workspace->findChild<QWidget*>(QStringLiteral("smartTaxInput_")+key);
+        auto field=ActiveScenarioInput(workspace,key);QVERIFY(field);
         QCOMPARE(field->mapTo(workspace,QPoint(field->width(),0)).x(),right);
     }
     ConfirmAnnualSocial(workspace,2);calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(!workspace->ResultHtml().isEmpty());QVERIFY(fund->isReadOnly());QVERIFY(fund->text().toDouble()>0);
     QVERIFY(workspace->OpenScenario("salary"));QVERIFY(workspace->OpenScenario("annual-planning"));
-    fund=workspace->findChild<QLineEdit*>("smartTaxInput_fund");QVERIFY(fund->isReadOnly());QVERIFY(fund->placeholderText().isEmpty());
+    fund=qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,"fund"));QVERIFY(fund && fund->isReadOnly());QVERIFY(fund->placeholderText().isEmpty());
 }
 
 void SmartTaxTest::salaryMeasurementCapture()
@@ -1744,6 +1769,7 @@ void SmartTaxTest::peoplePageRestoresSharedHost()
     MainWindow window;window.resize(1248,828);window.show();
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("salary"));
+    workspace->findChild<QRadioButton*>("salaryIncomeMonthly")->click();
     workspace->findChild<QLineEdit*>("smartTaxInput_salary")->setText("10000.00");
     workspace->findChild<QLineEdit*>("smartTaxInput_social")->setText("1234.56");
     auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
@@ -2318,6 +2344,17 @@ void SmartTaxTest::recordingViewportAndResultReveal()
         "people-planning","intermediary","property-sale","monthly-payroll","equity-structure","income-forms"}) {
         QVERIFY2(workspace->OpenScenario(id),qPrintable(id));
         QTest::qWait(70);
+        if(id=="salary") {
+            auto panel=workspace->findChild<SalaryMeasurementPanel*>("salaryMeasurementPanel");
+            QVERIFY(panel && panel->isVisible());
+            for(const char* name:{"salaryWageResult","salaryBonusResult","salaryCombinedResult",
+                "salaryCalculateWage","salaryCalculateBonus","salaryCalculateCombined","salaryClearResults"}) {
+                auto control=panel->findChild<QWidget*>(name);QVERIFY(control && control->isVisible());
+                QVERIFY(window.rect().contains(QRect(control->mapTo(&window,QPoint()),control->size())));
+            }
+            QCOMPARE(outer->verticalScrollBar()->maximum(),0);QCOMPARE(outer->horizontalScrollBar()->maximum(),0);
+            continue;
+        }
         if(id=="monthly-payroll") {
             auto panel=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(panel && panel->isVisible());
             auto table=panel->findChild<QTableWidget*>("monthlyEmployeeTable");QVERIFY(table);QCOMPARE(table->columnCount(),12);
@@ -2356,7 +2393,8 @@ void SmartTaxTest::recordingViewportAndResultReveal()
             QVERIFY(std::abs(clear->mapTo(&window,QPoint()).x()-830)<=4);
             QVERIFY(std::abs(action->mapTo(&window,QPoint()).y()-439)<=10);
             QVERIFY(std::abs(visibleResult->mapTo(&window,QPoint()).y()-476)<=10);
-            QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
+            // Issue #58's accepted revision hides this page's full-report link.
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
         }
         if(id=="property-sale") {
             const QPoint actionPos=action->mapTo(&window,QPoint());
@@ -2380,8 +2418,11 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QVERIFY(result->toPlainText().contains(QStringLiteral("劳务报酬")));
     QCOMPARE(result->verticalScrollBar()->maximum(),0);
     auto multiReport=workspace->findChild<QPushButton*>("smartTaxOpenReport"); QVERIFY(multiReport);
-    QVERIFY(multiReport->isVisible() && multiReport->isEnabled());
-    QVERIFY(multiReport->mapTo(&window,QPoint(0,multiReport->height())).y()<=window.height());
+    QVERIFY(!multiReport->isVisible() && multiReport->isEnabled());
+    const QString savedMulti=QDir::current().filePath("multi-source-full-contract.html");QString multiError;
+    QVERIFY(workspace->SaveResult(savedMulti,&multiError));
+    QFile multiFile(savedMulti);QVERIFY(multiFile.open(QIODevice::ReadOnly));
+    QCOMPARE(multiFile.readAll(),workspace->ResultHtml().toUtf8());
     if(captureImages)QVERIFY(window.grab().save("capture/recording-multi-source-result-1248.png"));
     QVERIFY(workspace->OpenScenario("people-planning"));
     auto peopleTable=workspace->findChild<QTableWidget*>("smartTaxRecords"); QVERIFY(peopleTable);
@@ -2419,7 +2460,7 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     auto extras=workspace->findChild<QDialog*>("smartTaxIntermediaryExtrasDialog"); QVERIFY(extras);
     extras->show(); QTest::qWait(30);
     for(const QString& id:{"months","extraSocial","salary","bonus","social","fund"})
-        QVERIFY2(workspace->findChild<QWidget*>("smartTaxInput_"+id)->isVisible(),qPrintable(id));
+        QVERIFY2(extras->findChild<QWidget*>("smartTaxInput_"+id)->isVisible(),qPrintable(id));
     for(QAbstractScrollArea* area:extras->findChildren<QAbstractScrollArea*>())
         QVERIFY(area->verticalScrollBar()->maximum()==0 && area->horizontalScrollBar()->maximum()==0);
     if(captureImages)QVERIFY(extras->grab().save("capture/recording-intermediary-extras-1050.png"));
@@ -3631,7 +3672,17 @@ void SmartTaxTest::uiLifecycleAndCapture()
     nav->setCurrentRow(ModuleRow(nav,"smart-tax")); window.show(); QTest::qWait(50);
     SmartTaxWorkspace* workspace=window.findChild<SmartTaxWorkspace*>(); QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("salary"));
-    auto input=[&](QString id) { return workspace->findChild<QLineEdit*>("smartTaxInput_"+id); };
+    auto input=[&](QString id) -> QLineEdit* {
+        auto salary=workspace->findChild<SalaryMeasurementPanel*>("salaryMeasurementPanel");
+        if(salary && salary->isVisible())return qobject_cast<QLineEdit*>(salary->Inputs().value(id));
+        if(auto activeForm=workspace->findChild<QWidget*>("smartTaxInputForm"))
+            if(auto current=activeForm->findChild<QLineEdit*>("smartTaxInput_"+id))return current;
+        for(auto edit:workspace->findChildren<QLineEdit*>("smartTaxInput_"+id))if(edit->isVisible())return edit;
+        const auto hidden=workspace->findChildren<QLineEdit*>("smartTaxInput_"+id);
+        if(hidden.size()==1)return hidden.first(); // unique optional field in the current extras dialog
+        return nullptr;
+    };
+    workspace->findChild<QRadioButton*>("salaryIncomeMonthly")->click();
     QPushButton* calculate=workspace->findChild<QPushButton*>("primaryButton"); QVERIFY(calculate);
     QPushButton* save=workspace->findChild<QPushButton*>("smartTaxExport"); QVERIFY(save); QVERIFY(!save->isEnabled());
     QTemporaryDir exportDirectory; QVERIFY(exportDirectory.isValid());
@@ -3640,14 +3691,14 @@ void SmartTaxTest::uiLifecycleAndCapture()
     QVERIFY(!workspace->SaveResult(exportPath,&exportError)); QVERIFY(!QFile::exists(exportPath));
     calculate->click(); QVERIFY(workspace->ResultHtml().isEmpty()); // blank is not zero
     input("salary")->setText("10000"); calculate->click(); QTRY_VERIFY(calculate->isEnabled());
-    QVERIFY(save->isEnabled()); QVERIFY(workspace->ResultHtml().contains("3,480.00"));
+    QVERIFY(save->isEnabled()); QVERIFY(workspace->ResultHtml().contains("3480.00"));
     QVERIFY(workspace->SaveResult(exportPath,&exportError));
     QFile exported(exportPath); QVERIFY(exported.open(QIODevice::ReadOnly));
     QCOMPARE(exported.readAll(),workspace->ResultHtml().toUtf8()); exported.close();
     QVERIFY(!workspace->SaveResult(exportDirectory.filePath("missing/fail.html"),&exportError));
     input("salary")->setText("12000"); QVERIFY(workspace->ResultHtml().isEmpty()); QVERIFY(!save->isEnabled());
     QVERIFY(!workspace->SaveResult(exportPath,&exportError));
-    // Change while the completion signal is queued: old result must never publish.
+    // Editing invalidates the new synchronous salary page's prior result.
     calculate->click(); input("salary")->setText("20000"); QTRY_VERIFY(calculate->isEnabled());
     QVERIFY(workspace->ResultHtml().isEmpty()); QVERIFY(!save->isEnabled());
     QComboBox* unit=workspace->findChild<QComboBox*>("smartTaxUnit"); unit->setCurrentIndex(1);
@@ -3655,7 +3706,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
     calculate->click(); QTRY_VERIFY(calculate->isEnabled()); QVERIFY(save->isEnabled());
     QString wan=workspace->ResultHtml(); unit->setCurrentIndex(0); QCOMPARE(input("salary")->text().toDouble(),20000.0);
     calculate->click(); QTRY_VERIFY(calculate->isEnabled()); QVERIFY(save->isEnabled());
-    QVERIFY(wan.contains("19,080.00")); QVERIFY(workspace->ResultHtml().contains("19,080.00"));
+    QVERIFY(wan.contains("19080.00")); QVERIFY(workspace->ResultHtml().contains("19080.00"));
     input("salary")->setText("0.001"); unit->setCurrentIndex(1);
     QCOMPARE(unit->currentIndex(),0); QCOMPARE(input("salary")->text(),QString("0.001"));
     input("salary")->setText("<script>bad</script>"); calculate->click(); QVERIFY(workspace->ResultHtml().isEmpty());
@@ -3663,6 +3714,9 @@ void SmartTaxTest::uiLifecycleAndCapture()
     QVERIFY(workspace->OpenScenario("salary-bonus"));
     input("salary")->setText("20000"); input("social")->setText("2000"); input("fund")->setText("1000");
     input("special")->setText("2000"); input("bonus")->setText("36000");
+    calculate->click();input("salary")->setText("21000");QTRY_VERIFY(calculate->isEnabled());
+    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!save->isEnabled());
+    input("salary")->setText("20000");
     calculate->click(); QTRY_VERIFY(calculate->isEnabled()); QVERIFY(save->isEnabled());
     nav->setCurrentRow(ModuleRow(nav,"financial-statements")); nav->setCurrentRow(ModuleRow(nav,"smart-tax")); QVERIFY(save->isEnabled());
     const QString capture=QDir::current().filePath("capture"); QDir().mkpath(capture);
@@ -3674,6 +3728,25 @@ void SmartTaxTest::uiLifecycleAndCapture()
     // Every registered scenario must have its inputs and produce a result from the visible form.
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) {
         QVERIFY(workspace->OpenScenario(s.id)); SmartTaxRequest example=Example(s.id);
+        if(s.id=="salary") {
+            auto panel=workspace->findChild<SalaryMeasurementPanel*>("salaryMeasurementPanel");QVERIFY(panel && panel->isVisible());
+            panel->findChild<QRadioButton*>("salaryIncomeMonthly")->click();
+            for(const auto& field:s.fields) {
+                auto control=panel->Inputs().value(field.id);QVERIFY(control && control->isVisible());
+                if(auto edit=qobject_cast<QLineEdit*>(control))edit->setText(QString::number(example.values[field.id],'f',2));
+                else {
+                    auto combo=qobject_cast<QComboBox*>(control);QVERIFY(combo);
+                    const int value=combo->findData(int(example.values[field.id]));QVERIFY(value>=0);combo->setCurrentIndex(value);
+                }
+                QVERIFY(window.rect().contains(QRect(control->mapTo(&window,QPoint()),control->size())));
+            }
+            panel->findChild<QPushButton*>("salaryCalculateWage")->click();QVERIFY(!workspace->ResultHtml().isEmpty());
+            QVERIFY(workspace->SaveResult(capture+"/salary.html",&exportError));
+            QFile saved(capture+"/salary.html");QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
+            QCOMPARE(page->verticalScrollBar()->maximum(),0);QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            continue;
+        }
         if(s.id=="monthly-payroll") {
             auto panel=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(panel && panel->isVisible());
             MonthlyEmployeePayroll::Input employee;employee.name=QStringLiteral("匿名员工甲");employee.amount=1000000;
@@ -3708,7 +3781,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
             return formScroll && formScroll->viewport()->mapTo(workspace,
                 QPoint(0,formScroll->viewport()->height())).y()<=top;
         };
-        for(const auto& field:s.fields) if(auto combo=workspace->findChild<QComboBox*>("smartTaxInput_"+field.id)) {
+        for(const auto& field:s.fields) if(auto combo=qobject_cast<QComboBox*>(ActiveScenarioInput(workspace,field.id))) {
             const double original=combo->currentData().toDouble();
             for(int index=0;index<combo->count();++index) {
                 combo->setCurrentIndex(index); QTest::qWait(5);
@@ -3717,7 +3790,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
             combo->setCurrentIndex(combo->findData(original));
         }
         for(const SmartTaxField& f : s.fields) {
-            QWidget* field=workspace->findChild<QWidget*>("smartTaxInput_"+f.id); QVERIFY(field);
+            QWidget* field=ActiveScenarioInput(workspace,f.id); QVERIFY2(field,qPrintable(s.id+" input "+f.id));
             if(QLineEdit* edit=qobject_cast<QLineEdit*>(field)) edit->setText(QString::number(example.values[f.id],f.kind==SmartTaxField::Money?'f':'g',f.kind==SmartTaxField::Money?2:12));
         }
         if(s.id=="people-planning")workspace->findChild<QPushButton*>("smartTaxAddRecord")->click();
@@ -3756,6 +3829,12 @@ void SmartTaxTest::uiLifecycleAndCapture()
             return parent && parent->rect().contains(QRect(child->mapTo(parent,QPoint()),child->size()));
         };
         for(const auto& field:s.fields) {
+            if(s.id=="multi-source-income") {
+                auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields");QVERIFY(fields && fields->isVisible());
+                auto control=fields->findChild<QWidget*>("smartTaxInput_"+field.id);QVERIFY2(control,qPrintable(field.id));
+                if(control->isVisible())QTRY_VERIFY2(contained(control),qPrintable(s.id+" clipped input "+field.id));
+                continue;
+            }
             auto cell=workspace->findChild<QWidget*>("smartTaxField_"+field.id); QVERIFY(cell);
             if(cell->isVisible()) QTRY_VERIFY2(contained(cell),qPrintable(s.id+" clipped field "+field.id));
         }
@@ -3848,8 +3927,8 @@ void SmartTaxTest::uiLifecycleAndCapture()
     records->item(0,2)->setText("600000");calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(!save->isEnabled());
     unit->setCurrentIndex(1);QVERIFY(workspace->OpenScenario("invoice-uplift"));
     // The sample restores its own in-session unit and draft from the earlier visit.
-    QCOMPARE(unit->currentIndex(),0);QCOMPARE(input("gross")->text().toDouble(),100000.0);
-    QVERIFY(workspace->OpenScenario("intermediary"));QCOMPARE(input("assessedRate")->text().toDouble(),1.5);
+    QCOMPARE(unit->currentIndex(),0);QVERIFY(input("gross"));QCOMPARE(input("gross")->text().toDouble(),100000.0);
+    QVERIFY(workspace->OpenScenario("intermediary"));QVERIFY(input("assessedRate"));QCOMPARE(input("assessedRate")->text().toDouble(),1.5);
     QVERIFY(workspace->OpenScenario("allocation")); input("gross")->setText("10000000"); input("deductions")->setText("60000");
     calculate->click(); QVERIFY(workspace->OpenScenario("bonus")); QTRY_VERIFY(calculate->isEnabled());
     QVERIFY(workspace->ResultHtml().isEmpty());
@@ -4062,7 +4141,13 @@ void SmartTaxTest::bossIncomeWorkflow()
     for(int rate:{25,15,5}) {
         auto radio=workspace->findChild<QRadioButton*>("bossIncomeType_"+QString::number(rate));QVERIFY(radio && radio->isVisible());
         radio->click();QCOMPARE(type->currentData().toInt(),rate);
-        int checked=0;for(auto option:workspace->findChildren<QRadioButton*>())if(option->isChecked())++checked;
+        int checked=0;
+        for(int otherRate:{25,15,5}) {
+            auto option=workspace->findChild<QRadioButton*>("bossIncomeType_"+QString::number(otherRate));
+            QVERIFY(option && option->isVisible());
+            QCOMPARE(option->isChecked(),otherRate==rate);
+            if(option->isChecked())++checked;
+        }
         QCOMPARE(checked,1);
     }
     SmartTaxRequest request=Example("boss-income");request.values["profit"]=2000000;request.values["incomeRate"]=5;

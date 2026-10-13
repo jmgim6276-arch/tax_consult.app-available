@@ -1912,14 +1912,14 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         records || CurrentScenario().id=="equity-structure"?475:sixModes?117:fourForms?130:multiSource?0:propertySale?270:longForm?465:
         smallForm?365:!sample && fields>=7?405:sample?165:195);
     m_body->widget(0)->setMaximumHeight(CurrentScenario().id=="salary"?300:
-        annual?246:sample?310:sixModes?117:fourForms?130:multiSource?QWIDGETSIZE_MAX:propertySale?270:QWIDGETSIZE_MAX);
+        annual?248:sample?310:sixModes?117:fourForms?130:multiSource?QWIDGETSIZE_MAX:propertySale?270:QWIDGETSIZE_MAX);
     m_body->widget(1)->setMinimumHeight(records?145:sixModes?365:fourForms?365:longForm?160:annual?155:sample?180:205);
     m_body->widget(1)->setMaximumHeight(annual && !m_resultHtml.isEmpty()?
         m_result->minimumHeight()+72:QWIDGETSIZE_MAX);
     m_resultSpacer->setVisible(annual && m_resultHtml.isEmpty());
     m_body->setStretchFactor(0,sixModes || fourForms?1:annual?3:2);
     m_body->setStretchFactor(1,sixModes || fourForms?2:1);
-    if(sample) m_body->setSizes({annual?246:310,1});
+    if(sample) m_body->setSizes({annual?248:310,1});
     else if(sixModes) m_body->setSizes({117,1});
     else if(fourForms) m_body->setSizes({130,1});
     else if(multiSource) m_body->setSizes({320,1});
@@ -2013,6 +2013,7 @@ void SmartTaxWorkspace::ChangeScenario()
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
         m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         m_result->document()->setDocumentMargin(0);
         m_formScroll->widget()->layout()->setSpacing(12);
         m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -3858,6 +3859,7 @@ void SmartTaxWorkspace::ArrangeFields()
 
 void SmartTaxWorkspace::ArrangeBossIncomeFields()
 {
+    m_body->setOrientation(Qt::Vertical);
     m_detail->setProperty("layoutMode","boss-income");
     m_description->setText(QStringLiteral("公司赚钱的情况下，给老板发多少工资合适"));
     m_description->setAlignment(Qt::AlignHCenter);
