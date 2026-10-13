@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-10-13T13:18:12.084315+00:00",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/64",
+  "checkpoint": "checkpoint/20261013-next-round-launch-kit",
+  "baseCommit": "b0eb1ae98065c35df9eb8d7cd5b96d72c9b8d759",
+  "documentationBranch": "codex/knowledge-closeout-20261013",
+  "pr": 116,
+  "prBase": "codex/next-round-preflight-20261013",
+  "documentationDependency": 115,
+  "businessBaseline": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "businessPrTarget": "main",
+  "runtime": "unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "report": "docs/next-round-launch-kit-20261013.md",
+  "reportSha256": "190f3674db03953c8e48dceed7efdf755d6ea765a08e99e7a9a2f12592411003",
+  "pdf": "output/pdf/新一轮项目开工指南与Agent指令_20261013.pdf",
+  "pdfSha256": "7e4a5f20d4bb8e693b361030666b6d733315cdcfa2a81738ced4545e40abb46d",
+  "bundle": "output/agent-start/下一轮Agent启动指令_20261013.zip",
+  "bundleSha256": "ea7fddf83c9bec88a60c3b57dee0c9773ac2090005ad094984f2cf552aa57b15",
+  "prompts": [
+    {
+      "file": "docs/agent-start/next-round-20261013/00-coordinator.txt",
+      "characters": 2233,
+      "sha256": "8e06914e1400aa74901a9acdc35df63931a182223902f060c1f3df1e36c288cf"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/01-module-generic.txt",
+      "characters": 2575,
+      "sha256": "df85d003ad86b3e30a8a45d0bede31b42368d4a2439f41e77d89ee4b1dd9caae"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/02-salary.txt",
+      "characters": 2549,
+      "sha256": "da1f54e7653fa1cb8e81c1773478e5893f51e9127c295e5a6ad01a00b0daf992"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/03-boss-income.txt",
+      "characters": 2536,
+      "sha256": "f803d65164ac34961f419f688b8a1adda0153b431e01d1385d70f4d70421bc92"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/04-bonus.txt",
+      "characters": 2547,
+      "sha256": "7eb3a98111ea1d176d5436bc5b9172fb9e9ec2d9f399838fd84c2596ad8611d0"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/05-salary-raise.txt",
+      "characters": 2514,
+      "sha256": "73a967ac60d9a7013473393e0e4db647c14c219a54a0fb9b679124c3177591ea"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/06-multi-source-income.txt",
+      "characters": 2556,
+      "sha256": "c2dd1dd0838bbe02b9db33bccaf800aa4d160d3644fe3dd290ac6594e14bddd3"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/07-people-planning.txt",
+      "characters": 2549,
+      "sha256": "0987535eef3049b259f8ebd21289380342c933efca3f3ef1b6a9d7b365a4aacb"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/08-income-forms.txt",
+      "characters": 2542,
+      "sha256": "a0afc10583a24e0f3acb20398ada41230d37519f3748eaff6316d9199fd5a326"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/09-severance.txt",
+      "characters": 2558,
+      "sha256": "b690aa404b26582960eba4ba09e706e71c5d7e057aa7309caadd75d3ea27f6d3"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/10-monthly-payroll.txt",
+      "characters": 2684,
+      "sha256": "9d96f37753403486607c338269fe0fcfae04c14f4778fff3db587dc0bfc19023"
+    },
+    {
+      "file": "docs/agent-start/next-round-20261013/11-integration.txt",
+      "characters": 1871,
+      "sha256": "8ed2e6623c753266a387b6ea3f9ff1dc0613e8972fbf7a07a5075823f050500b"
+    }
+  ],
+  "verification": {
+    "pdfPages": 8,
+    "allPagesRenderedAndVisuallyReviewed": "passed; no clipping, overlap or missing glyphs",
+    "pdfBoundsAndIdentity": "passed",
+    "zipCrcAndEveryPromptMatch": "passed",
+    "localLinksChecked": 89,
+    "anchorsChecked": 4,
+    "businessSourceAndConfigurationUnchanged": true,
+    "olderReportsAndKnowledgeReceiptsUnchanged": true,
+    "packageIdentityChecks": [
+      {
+        "directory": "财税工资_全模块整合_20261013_01",
+        "manifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+        "exeSha256": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f",
+        "identityUnchanged": true
+      },
+      {
+        "directory": "财税工资_统一整合_20261010_02",
+        "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+        "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+        "identityUnchanged": true
+      }
+    ],
+    "gitDiffCheck": "passed",
+    "qtBuildOrGuiTestsRepeated": false
+  },
+  "authorization": {
+    "newBusinessIssuesCreated": false,
+    "businessBranchesCreated": false,
+    "agentsStartedOrDelegated": false,
+    "backgroundAutomationConfigured": false,
+    "merged": false,
+    "released": false,
+    "deployed": false,
+    "cleaned": false
+  },
+  "pendingUserInput": [
+    "next-round modules / goals / priorities",
+    "effective references and observable acceptance",
+    "selected sessions or actual delegation authorization",
+    "implementation and merge scope"
+  ],
+  "nextStep": "User sends coordinator prompt with actual goals; coordinator records new business Issues, contacts with acknowledgement, scopes and verified commands; business tasks branch from fixed 11d tag.",
+  "userPreparationOnlyConfirmed": true
+}

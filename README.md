@@ -54,7 +54,7 @@ NativeReportRenderer 生成所选报告并交给默认程序打开
 - `docs/build-windows.md`：UI 壳和财务业务版的构建、验证命令。
 - `docs/report-parity.md`：历史报告等价恢复的已完成范围、证据与剩余门槛。
 - [当前版本与下次续做](docs/current-version.md)：提交标记、实际运行包、证据、回退点和下一步。
-- [模块工作流](docs/module-development-workflow.md)与[任务模板](docs/module-task-template.md)：共同基线、共享改动、任务 PR 与整合验收；[下一轮准备报告](docs/next-round-preflight-guide-20261013.md)提供布置与开工模板；[现役知识收尾凭证](docs/knowledge-closeout-20261013.md)记录本次核对和保留现场，[2026-10-11凭证](docs/knowledge-closeout-20261011.md)仅作历史。
+- [模块工作流](docs/module-development-workflow.md)与[任务模板](docs/module-task-template.md)：共同基线、共享改动、任务 PR 与整合验收；[下一轮准备报告](docs/next-round-preflight-guide-20261013.md)提供布置模板，[开工指南与逐Agent指令](docs/next-round-launch-kit-20261013.md)明确业务分支和直接启动方法；[现役知识收尾凭证](docs/knowledge-closeout-20261013.md)记录本次核对和保留现场，[2026-10-11凭证](docs/knowledge-closeout-20261011.md)仅作历史。
 - [智能算税迁移与验收](docs/smart-tax-internal-validation-20260922.md)、[接入约束](docs/smart-tax-integration.md)；旧版范围保留在[9 月 8 日资料清单](docs/smart-tax-source-inventory-20260908.md)和[股权与注销阶段记录](docs/smart-tax-equity-closure-20260908.md)。
 - [原版恢复计划](docs/original-report-restoration-plan.md)：原版保留原则、HTML/PPTX 关联及剩余跨格式验收要求；两类 HTML 与本地 PPT 复用版本已通过各自阶段验收。
 - `docs/secrets-setup.md`：当前无解析器密钥的约束，以及历史 LibXL 密钥处置要求。

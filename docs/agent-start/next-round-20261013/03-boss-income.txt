@@ -1,0 +1,31 @@
+你负责本轮“老板收入”的新任务，遵守AGENTS与我的后续指示。目标以我附的新Issue/需求为准；换会话先读任务记录、核对路径/分支/未提交工作后续做。
+正确和可恢复优先。输入：本轮新Issue完整链接或用户明确的目标、有效参考、操作与预期及范围。缺这些内容时先核对与补任务，业务实施保持待定。
+
+共同约定：
+当前用户已确认：先只做开工准备。先交基线核对、任务待填表、联系表和范围/验收安排；业务实施、业务分支创建、实际Agent启动/委派与后续整合等待本轮后续明确安排。下面实施与交付段是后续授权执行时的任务说明。
+源码仓库：jmgim6276-arch/tax_consult.app-available；任务仓库：jmgim6276-arch/caishui-suiyue。
+业务共同起点：checkpoint/20261013-module-integration-closeout → 11d49319e2e39cd6be86ecff55def5d5366aa50e。
+新业务PR目标main；一项可独立验收任务一条短期分支、一个独立worktree。建议分支codex/next-<本轮Issue编号>-<任务英文短名>，实际名称由Agent填写；这是命名格式，尚未创建。
+文档快照：checkpoint/20261013-next-round-launch-kit，读取该快照的docs/current-version.md、docs/next-round-launch-kit-20261013.md和docs/module-development-workflow.md；业务工作树仍从11d开始，取得文档不改变业务起点。开工时核对远端标签及对应PR的实际状态；PR115/116为文档依赖，不是运行依赖。
+完整内部包：C:/Users/10255/Documents/财税分析工具验收/财税工资_全模块整合_20261013_01/START.cmd。
+运行源码218e2d329171f54a4b756b75c89b1cad48f9b402；manifest c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5；EXE 3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f。
+Qt5.9/MinGW5.3 i686 business_engine Release -O2，全局无-ffloat-store。运行回退旧财税工资_统一整合_20261010_02整目录；源码回退另建worktree，保留原现场。
+协调联系人：若沿用原会话，Codex threadId=01a12aa2-26d9-7e82-ac21-46b022e4523e；它不是Paseo Agent ID。若本轮指定新协调者，以父Issue登记并核验回执的联系人为准。
+九模块旧任务已完成，不重做旧Issue52–61；新整合包用户验收独立待记，奖金额外压缩39px历史压力失败和干净Windows/生产账号/完整报告等价未验保持可见。
+
+任务0：读根AGENTS、现役文档快照、模块工作流、任务模板和新Issue；按变更类型补读领域、报告、代码或secrets规范。核对共同标签/SHA、PR路由、工作树及真实包，记录适用测试、样本、基线失败和视觉预算。检查本轮Issue是否已有范围与实施授权，有则继续已明确部分。
+
+我替用户确定的可逆安排：建议分支codex/next-<新Issue编号>-boss-income，在独立worktree从11d固定基线建立；PR目标main。若路径/分支已存在，核对并保留原工作，不能覆盖。
+定位线索：app/smarttaxworkspace.cpp中boss-income场景块。这些是现有代码入口，不自动授予整文件修改权；本轮允许路径与共享块由Issue及协调回执确定。
+已有验证入口：tests/smart-tax-test.cpp / .pro。它们是核实过存在的源码/工程路径，运行命令与本轮新增样本由你在任务0查实，不把历史执行数当本轮通过。
+
+界限与任务：
+1. 只实施新Issue已确认目标。私有路径独立推进；共享smarttaxworkspace/mainwindow/资源/构建/current-version先按场景、函数或接口认领并直接通知已登记协调者。已有范围确认不重复等待；实质越界只暂停该部分。
+2. 原协调会话可用时使用codex_tui.send_message_to_thread通知，上下文给Issue链接；Paseo会话用本轮登记的真实ID与服务。无通知接口或无回执时核对路由/状态，并输出一条可转发的具体请求；其余独立工作继续。
+3. 保留显式纵向splitter、退出场景的横向滚动策略恢复；执行A→老板→A并核对草稿与单位。
+4. 定向验证后跑全部受影响回归，保留原数值、同输入oracle、原文、编码、单位、异步过期回复和既有视觉预算。不能以放宽断言/跳过相关失败达标；实际静态、编译、运行、用户验收分别记录。
+5. 每个独立已验证阶段提交、推送、Draft PR并加checkpoint标签，记录base/runtime/rollback/next-step。current-version标模块阶段并保留统一包身份；统一交付结论由协调者更新。核对远端head、peeled标签和真实checks后交接。
+
+规矩：合并main、发布、部署、清理、后台自动化和进一步委派按本轮真实授权执行；保留其他worktree、旧包和失败证据。缺关键业务裁决只暂停受影响步骤，不反复申请已有授权。
+完成条件一：本轮指定操作/输入/预期真实通过，错误/返回及相关边界得到适用验证，失败/跳过/未验分开披露。
+完成条件二：Issue给出精确PR/提交/标签、实际checks、运行未变或候选身份、完整回退和具体下一步；当前结果可独立评审并可续做。

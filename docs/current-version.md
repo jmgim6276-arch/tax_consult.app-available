@@ -1,6 +1,6 @@
 # 当前版本与下次续做
 
-本页是现役入口。历史阶段见 [历史版本](current-version-history.md)，本次知识核对见 [收尾凭证](knowledge-closeout-20261013.md)。核对日期：2026-10-13；内部开发交付，客户发行／部署／清理未执行。
+本页是现役入口。新轮直接使用 [开工指南与逐Agent指令](next-round-launch-kit-20261013.md)；历史阶段见 [历史版本](current-version-history.md)，前阶段知识核对见 [收尾凭证](knowledge-closeout-20261013.md)。核对日期：2026-10-13；内部开发交付，客户发行／部署／清理未执行。
 
 ## 主线、固定基线与文档阶段
 
@@ -9,7 +9,7 @@
 | 已合入主线 | `a2dc605d79697dafbbfc7f84bc75ce638ddb7157` / `checkpoint/20261013-module-integration-closeout-main`；PR103、PR104–113、PR114均MERGED；main两个Source checks SUCCESS |
 | 下一轮共同业务源码基线 | 复用 `checkpoint/20261013-module-integration-closeout` → `11d49319e2e39cd6be86ecff55def5d5366aa50e`；已在上述main祖先内，不追随浮动main或各模块旧head |
 | 下一轮准备报告文档 | [Draft PR115](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/115)，head `764d69d07298fcded0d714b75b8a4ddd5ad47f15` / `checkpoint/20261013-next-round-preflight-guide`；三个Source checks SUCCESS，未合并；关联 [Issue62](https://github.com/jmgim6276-arch/caishui-suiyue/issues/62) |
-| 本次知识收尾文档 | [Issue63](https://github.com/jmgim6276-arch/caishui-suiyue/issues/63)，阶段标签 `checkpoint/20261013-knowledge-closeout`；基点／文档回退 `764d69d07298fcded0d714b75b8a4ddd5ad47f15`，分支 `codex/knowledge-closeout-20261013`，Draft PR目标 `codex/next-round-preflight-20261013`，依赖PR115；不改变共同业务基线 |
+| 现役开工指南文档阶段 | [Issue64](https://github.com/jmgim6276-arch/caishui-suiyue/issues/64)，标签 `checkpoint/20261013-next-round-launch-kit`；文档基点／回退 `b0eb1ae98065c35df9eb8d7cd5b96d72c9b8d759`，同范围[Draft PR116](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/116)，分支 `codex/knowledge-closeout-20261013`，PR目标 `codex/next-round-preflight-20261013`，依赖PR115；业务仍从11d固定标签开新分支，PR目标main |
 
 准备报告和本次收尾是尚未合入的文档依赖，均不增加运行依赖。下一轮在11d固定源码上开工时，同时读取PR115或本次标签的手册快照。远端标签须解析到commit；带附注标签的对象SHA不等于提交SHA。远端PR head、标签与实际checks由对应Issue／PR交接核对。
 
@@ -35,7 +35,7 @@ PR103合main后重新qmake/make完整业务与共享测试退出0，应用源码
 
 ## 新 Agent 恢复入口
 
-开工按 [准备报告](next-round-preflight-guide-20261013.md)完成任务0，再读 [模块工作流](module-development-workflow.md)和 [可复制启动说明](module-agent-start-20261013.md)；报告 [8页PDF](../output/pdf/下一轮任务布置与开工准备报告_20261013.pdf)已交付并保留。新目标、负责人、具体授权和进度写入新的任务Issue。Issue52–61已关闭，不能用旧等待评论阻塞已确认范围或承接新业务任务。
+开工先用 [分支选择和完整启动指令](next-round-launch-kit-20261013.md)，按 [准备报告](next-round-preflight-guide-20261013.md)完成任务0，再读 [模块工作流](module-development-workflow.md)和 [可复制启动说明](module-agent-start-20261013.md)；报告 [8页PDF](../output/pdf/下一轮任务布置与开工准备报告_20261013.pdf)已交付并保留。新目标、负责人、具体授权和进度写入新的任务Issue。Issue52–61已关闭，不能用旧等待评论阻塞已确认范围或承接新业务任务。
 
 PR104–113冻结来源见 [整合收尾凭证](ui-redesign/evidence/module-integration-closeout-20261013.json)；PR112使用最新`5a04d86a0135b200ead7a61b8f9ad47b507ad787`，旧9504和包作为历史保留。旧PR98／101仍OPEN/Draft、PR102 OPEN/Ready，目标为旧来源分支；其源码已在main，不再是本批运行依赖，不重复合入。PR101历史三个FAILURE保持原记录。
 
@@ -47,8 +47,8 @@ PR104–113冻结来源见 [整合收尾凭证](ui-redesign/evidence/module-inte
 
 ## 回退与下一步
 
-- 仅回退本次文档：另建worktree使用 `checkpoint/20261013-next-round-preflight-guide` / `764d69d07298fcded0d714b75b8a4ddd5ad47f15`；只回到已合入主线文档可选 `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`。
+- 仅回退本次开工指南：另建worktree使用 `checkpoint/20261013-knowledge-closeout` / `b0eb1ae98065c35df9eb8d7cd5b96d72c9b8d759`；准备报告标签764d及旧报告保留。只回到已合入主线文档可选 `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`。
 - 旧业务源码回退：另建worktree使用合前main `fdef13c0a298ecf482fdf48739023ed418e01e12` 或原固定7ed `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，现有main历史和工作树保留。
 - 运行回退：`C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` **整目录**；源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`、EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。
 
-下一步：评审PR115及依赖它的知识收尾Draft PR；用户布置新轮六项输入后，由协调者完成任务0。此前合并授权只覆盖已验收整合批次，新的合并、发布、部署、后台自动化和清理按实际新授权执行。工作树、分支、候选包、原始失败输出及复核现场全部保留；全局／生成记忆未改。
+下一步：按用户明确选择“先只做开工准备”交报告、基线核对与待填表；PR115及依赖它的PR116保持Draft待评审。目标与实施授权明确后，再从11d固定业务基线创建任务分支。此前合并授权只覆盖已验收整合批次，新的合并、发布、部署、后台自动化和清理按实际新授权执行。工作树、分支、候选包、原始失败输出及复核现场全部保留；全局／生成记忆未改。
