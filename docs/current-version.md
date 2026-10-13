@@ -3,13 +3,14 @@
 
 
 
+
 <!-- integration-20261013-begin -->
 ## 本轮合并执行状态（2026-10-13）
 
 用户已确认本轮模块全部验收通过并授权合并，见 [父任务授权记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本轮合并不含客户发布、部署或清理。
 
-- 本步骤检查点 `checkpoint/20261013-integrate-pr107`；起点／源码回退 `a52eadd962ce0d0876f36328769d6078df731e5a`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
-- 本步骤合入 PR107 固定交接 `5cc9831b37bdb66f5c37dcbc37c3f9c84966e674`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
+- 本步骤检查点 `checkpoint/20261013-integrate-pr108`；起点／源码回退 `3a2006716401dc6dc7fd8bb51426a5091f096448`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- 本步骤合入 PR108 固定交接 `ce6d3cbb5e0b79b2af2ef26ad1002cbe0a990ff1`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
 - 整合工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`，本地 `codex/module-integration-20261013`；完成整合验证后推送约定整合分支并更新 PR103。
 - Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；已验收统一 `_02` 完整包及 manifest／EXE 原身份不变。当前步骤尚未构建新的整合包，未把模块验证当成整合验证。
 - 下一步继续固定模块 head 合入，完成整合源码编译、全部受影响模块回归及独立完整候选验证，再核对远端 PR103／标签／checks 后按授权合主线。
@@ -167,3 +168,23 @@
 - 本轮入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/stoic-baboon/build/bonus-planning-preview-20261012_02/START.cmd`；manifest `e0935fce305625e78e08b717d2109f3873fc4ec0689a8e94c38e3b06b5ac5f65`，EXE `36904fd0b74ee4754359640a1d69dd6bc9d7c5f23556b0dc6c5c040c7cb965b6`，5522运行文件+3辅助文件逐件校验，保留可变日志；新EXE健康/安装退出0、四类生成/结构检查通过。文档提交不改变Runtime；旧候选和统一_02不覆盖。
 - 实际最小客户区1232×789及原两尺寸已通过，14px全文保留；额外39px的三结果图仍裁切。专属默认13 Pass/1 Fail/1按需截图Skip保留，不当全套通过；共享56 Pass/0 Fail/1按需截图Skip。Round4 13/16通过、3失败；第5轮仍待用户选择，无追加未授权截图。
 - 下一步：用户验收新候选实际最小画面；追加授权后再修额外场景/复核。回退源模块可用上一95d9bc3候选标签或固定基线另建worktree；运行整目录回退统一_02/原模块候选。干净Windows、生产账号、全报告等价和用户验收待，无合并/发行/清理。
+
+## Issue #55 模块阶段（涨薪规划，2026-10-12）
+
+本段仅记录 light-squid 的独立模块阶段，范围已由 [slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/55#issuecomment-6118749932)，不更改上方统一交付结论。本批固定起点为 `checkpoint/20261011-knowledge-closeout` → `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`，本工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/light-squid`，分支 `feat/qt-salary-raise-20261012`。本批说明及 Issue #52 覆盖上方旧“下一批尚未指定”提示，源码起点未迁移。
+
+- 任务：[Issue #55](https://github.com/jmgim6276-arch/caishui-suiyue/issues/55)；PR 目标 `codex/integrated-financial-payroll-20261010`，依赖 PR103 OPEN／Draft、未合入。后续共享冲突由 slick-emu 协调 PR105／106／107，各场景分支保留。
+- 源码阶段检查点：`checkpoint/20261012-salary-raise-source`；candidate 检查点拟定 `checkpoint/20261012-salary-raise-candidate`。只修改涨薪私有组件／测试、获批场景接入和本模块文档，没有配置或算法修改。
+- 实际专属 12 Pass／0 Fail／1 按需截图 Skip；44 条原版全文及呈现正文一致。两个实际截图批次各 3 Pass／0 Fail／0 Skip，原生视觉 reviewer 最终 ship（本页范围），预算 2/2。最终样式版共享完整回归 56 Pass／0 Fail／1 按需批量截图 Skip。Qt5.9／MinGW5.3 i686 business_engine Release -O2 完整编译通过，无全局 float-store，单文件规则保留。具体日志／哈希／失败修复见[模块证据](ui-redesign/SALARY_RAISE_QT.md)。
+- 本源码阶段 Runtime `pending:checkpoint/20261012-salary-raise-candidate`；拟独立 `build/salary-raise-preview-20261012/START.cmd`，尚未装包或执行健康／安装验证时不称运行候选通过。统一 Runtime 仍 unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc；完整 `_02/START.cmd` 入口及其 manifest／EXE 身份保留。
+- 回退：本模块源码用固定 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 另建 worktree；运行用已验收 `_02` 整目录，不只覆盖 EXE。未合并、未客户发行、未清理或覆盖旧包及现场。
+- 下一步：保存源码提交／标签和 Draft PR；独立完整候选逐件核验，实际运行健康／安装验证，补模块候选阶段后交用户验收，再由 slick-emu 协调整合。干净 Windows、生产账号、全报告等价仍未验。
+
+### Issue #55 候选交接阶段
+
+- 交付检查点：`checkpoint/20261012-salary-raise-candidate`；本次仅文档／证据。源码父阶段与实际 Runtime：`d4b30473ac23a3605dceab01fe5b02ed27d5fe42`／`checkpoint/20261012-salary-raise-source`；本批固定祖先仍为 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- [PR108](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/108) OPEN／Draft，目标 `codex/integrated-financial-payroll-20261010`，PR103 未合入依赖保留。最终提交／标签与远端 checks 在发布后于 PR／Issue 实际核对，不继承上一 head 的结果。
+- 模块 Runtime `verified:d4b30473ac23a3605dceab01fe5b02ed27d5fe42`，独立入口 `build/salary-raise-preview-20261012/START.cmd`；manifest `d406583f66c26f6341b08eed5d5f8d7615f089b1fde545047f14215d86f14fe4`，EXE `61ff0ea3552c08ce138a1276adbfea991c06cd638c9394d086b1148aaa03f195`。5521 运行文件＋2 辅助，继承文件 5522 项哈希未变，运行后清单再次通过。完整配置 Qt5.9／MinGW5.3 i686 business_engine Release -O2、原单文件规则、无全局 float-store。
+- 实际专属12 Pass／0 Fail／1按需截图Skip，共享56 Pass／0 Fail／1按需批量截图Skip；44全文oracle、两批原生视觉最终ship、完整编译、包内健康exit0和安装exit0通过。149文库、1506合同、匿名分析及四类HTML／PPTX输出通过；报告生成不证明全报告等价。[完整证据](ui-redesign/SALARY_RAISE_QT.md)。
+- 统一入口及 Runtime 继续为上方已验收 `_02`，本模块候选未替换统一结论。源码回退固定基线另建worktree；运行回退 `_02` 整目录。未合并、客户发布、清理或覆盖旧包。
+- 下一步：用户从独立候选验收涨薪页，随后 slick-emu 协调与PR105／106／107的共享分支并列整合并重新回归。续会话先读本页与Issue55，核对head／checkpoint／manifest。干净Windows、生产账号、全报告等价仍未验。

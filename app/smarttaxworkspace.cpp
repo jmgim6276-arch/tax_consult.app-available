@@ -1792,6 +1792,12 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     }
     m_body->setMaximumHeight(annual && !m_resultHtml.isEmpty()?
         m_body->widget(0)->maximumHeight()+m_result->minimumHeight()+76:QWIDGETSIZE_MAX);
+    if(CurrentScenario().id=="salary-raise" && m_salaryRaisePanel) {
+        m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->hide();
+        m_body->setHandleWidth(0);m_body->setSizes({1,0});
+        m_salaryRaisePanel->FitResult();return;
+    }
     if(CurrentScenario().id=="batch-planning") {
         m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
         m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->hide();
@@ -1826,6 +1832,10 @@ void SmartTaxWorkspace::UpdateBodyLayout()
 
 void SmartTaxWorkspace::ClearFieldErrors()
 {
+    if(CurrentScenario().id=="salary-raise")for(QWidget* input:m_inputs) {
+        input->setProperty("inputError",false);
+        input->style()->unpolish(input);input->style()->polish(input);
+    }
     for(auto it=m_fieldErrors.begin();it!=m_fieldErrors.end();++it) {
         it.value()->hide();
         if(QWidget* input=m_inputs.value(it.key())) {
@@ -1929,6 +1939,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_formScroll->show();m_formScroll->widget()->show();m_calculate->show();
         m_inputForm->setObjectName("smartTaxInputForm");m_result->setObjectName("smartTaxResult");
     }
+    if(m_salaryRaisePanel) {m_salaryRaisePanel->ReleaseBorrowedWidgets();delete m_salaryRaisePanel.data();}
     for(QPushButton* link:m_footerLinks)delete link;
     m_footerLinks.clear();
     m_resultActionsLayout->insertWidget(1,m_export);
@@ -2870,6 +2881,7 @@ void SmartTaxWorkspace::ChangeScenario()
     m_form->invalidate(); m_form->activate();
     RefreshFormGeometry();
     m_formScenarioId=scenario.id;
+    if(scenario.id=="salary-raise")BuildSalaryRaisePanel();
     // A result belongs to the previous scenario, not to this page's empty state.
     m_resultHtml.clear();
     Invalidate();
@@ -3824,6 +3836,35 @@ void SmartTaxWorkspace::BuildBonusPlanningPanel()
     m_form->invalidate();m_form->activate();m_bonusPanel->Invalidate();UpdateBodyLayout();
 }
 
+void SmartTaxWorkspace::BuildSalaryRaisePanel()
+{
+    // Keep the original field containers in the borrowed form until normal
+    // scenario cleanup; the private panel only takes their actual inputs.
+    for(int i=0;i<m_form->count();++i)if(QWidget* section=m_form->itemAt(i)->widget())section->hide();
+    auto panel=new SalaryRaisePanel(m_inputs,&m_salaryRaiseState,m_actionRowHost,m_result,
+        [this](){Invalidate();},m_body->widget(0));
+    panel->SetUnit(m_currentUnit);
+    panel->SetAllowed([this](){return CurrentScenario().id=="salary-raise" &&
+        (!m_authorization || m_authorization->Allows("smart-tax"));});
+    m_salaryRaisePanel=panel;m_inputs=panel->Fields();m_fieldLabels=panel->Labels();
+    m_fieldCells.clear();m_fieldGrids.clear();m_fieldErrors.clear();
+    panel->AdoptFieldsScroll(m_formScroll);
+    qobject_cast<QVBoxLayout*>(m_body->widget(0)->layout())->insertWidget(1,panel);
+    m_inputTitle->hide();m_description->hide();m_status->hide();m_basis->hide();
+    m_resultTitle->hide();m_resultUnitLabel->hide();m_body->widget(1)->hide();
+    m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    m_calculate->setFixedSize(145,32);m_clearResult->setFixedSize(145,32);
+    m_calculate->setText(QStringLiteral("测 算"));m_clearResult->setText(QStringLiteral("清空结果"));
+    m_actionLead->setMinimumWidth(0);m_actionLead->setMaximumWidth(QWIDGETSIZE_MAX);
+    m_actionLead->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);m_actionGap->setFixedWidth(80);
+    auto actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());actions->setStretch(0,1);
+    for(int i=0;i<actions->count();++i)if(actions->itemAt(i)->spacerItem())actions->setStretch(i,1);
+    m_clearResult->setStyleSheet(QStringLiteral(
+        "QPushButton{background:#FFFFFF;color:#1768B3;border:1px solid #9ABFE5;border-radius:5px;min-height:0;padding:0;font-size:14px;}"
+        "QPushButton:hover{background:#EFF6FF;}QPushButton:focus{border:2px solid #1768B3;}"
+        "QPushButton:disabled{background:#F7FBFF;color:#6C879F;border-color:#D4E2EF;}"));
+}
+
 void SmartTaxWorkspace::BuildBatchPlanningPanel()
 {
     m_form->setAlignment(Qt::Alignment());m_inputForm->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
@@ -4149,6 +4190,14 @@ void SmartTaxWorkspace::ChangeUnit(int index)
             ShowError(QStringLiteral("请先修正另一场景的金额，再切换单位。"),alternateMoney);return;
         }
     }
+    if(CurrentScenario().id=="salary-raise" && m_salaryRaisePanel) {
+        for(const SmartTaxField& field:CurrentScenario().fields)if(field.kind==SmartTaxField::Money) {
+            auto edit=qobject_cast<QLineEdit*>(m_inputs.value(field.id));const QSignalBlocker blocker(edit);
+            if(!edit->text().trimmed().isEmpty())edit->setText(QString::number(edit->text().toDouble()*
+                (unit==SmartTaxRequest::Yuan?10000:0.0001),'f',unit==SmartTaxRequest::Yuan?2:6));
+        }
+        m_currentUnit=unit;m_salaryRaisePanel->SetUnit(unit);Invalidate();return;
+    }
     m_peopleSyncSuspended=true;
     for(const SmartTaxField& f : CurrentScenario().fields) if(f.kind==SmartTaxField::Money) {
         QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(f.id));
@@ -4227,6 +4276,16 @@ void SmartTaxWorkspace::InvalidateResult()
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Invalidate();return;}
     const bool hadResult=!m_resultHtml.isEmpty();
     if(CurrentScenario().id=="boss-income") {m_bossElapsed->clear();m_bossTimer.invalidate();}
+    if(CurrentScenario().id=="salary-raise" && m_salaryRaisePanel) {
+        static_cast<ResultBrowser*>(m_result)->FinishReveal();ClearFieldErrors();
+        ++m_revision;m_resultHtml.clear();m_export->setEnabled(false);m_copy->setEnabled(false);
+        m_openReport->setEnabled(false);m_annualMonthly->hide();m_clearResult->setEnabled(false);
+        SetResultAppearance(m_result,false);m_result->clear();
+        static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+        m_result->setAccessibleDescription(hadResult?QStringLiteral("参数已变更，请重新测算。"):
+            QStringLiteral("尚未测算。"));
+        m_salaryRaisePanel->FitResult();return;
+    }
     if(CurrentScenario().id=="batch-planning") {
         if(m_records)static_cast<BatchPlanningTable*>(m_records)->ClearResults();
         m_batchResult=SmartTaxResult();++m_revision;m_resultHtml.clear();
@@ -4503,6 +4562,10 @@ void SmartTaxWorkspace::Calculate()
     if(m_worker) return;
     InvalidateResult();
     SmartTaxRequest request; request.scenarioId=CurrentScenario().id; request.unit=m_currentUnit;
+    if(request.scenarioId=="salary-raise" && m_salaryRaisePanel) {
+        QString error,field;
+        if(!m_salaryRaisePanel->VerifySelections(&error,&field)){ShowError(error,field);return;}
+    }
     int annualMode=0;
     if(request.scenarioId=="annual-planning") {
         request.requireSocialConfirmation=true;
@@ -4621,6 +4684,15 @@ void SmartTaxWorkspace::CalculationFinished()
     }
     const QString summary=RenderResult(result);
     m_resultHtml=result.reportHtml.isEmpty()?summary:result.reportHtml;
+    if(CurrentScenario().id=="salary-raise" && m_salaryRaisePanel) {
+        QString error,field;
+        if(!m_salaryRaisePanel->VerifySelections(&error,&field)){InvalidateResult();ShowError(error,field);return;}
+        static_cast<ResultBrowser*>(m_result)->FinishReveal();
+        static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+        m_salaryRaisePanel->ShowResult(result);
+        m_export->setEnabled(true);m_copy->setEnabled(true);m_openReport->setEnabled(true);
+        m_clearResult->setEnabled(true);return;
+    }
     if(CurrentScenario().id=="batch-planning") {
         if(!m_records || result.batchRows.size()!=m_records->rowCount()) {
             InvalidateResult();ShowError(QStringLiteral("批量结果与人员数量不一致，请重新测算。"));return;
@@ -4839,6 +4911,7 @@ void SmartTaxWorkspace::Reset()
                 QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes) return;
         m_drafts.remove(scenario.id);
         if(scenario.id=="bonus-planning")m_bonusState=BonusPlanningState();
+        if(scenario.id=="salary-raise")m_salaryRaiseState=SalaryRaiseState();
         if(scenario.id=="annual-planning") {m_socialRules=SocialContributionRules();m_deductions=DeductionSnapshot();}
         m_skipDraftSnapshot=true;
         m_currentUnit=SmartTaxRequest::Yuan;

@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 
 #include "smarttaxengine.h"
+#include "salaryraisepanel.h"
 #include "librarycatalog.h"
 #include "workauthorization.h"
 #include "bonusplanningstate.h"
@@ -101,6 +102,7 @@ private:
     void SyncPeopleDeductions();
     void BuildBatchPlanningPanel();
     void BuildBonusPlanningPanel();
+    void BuildSalaryRaisePanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
@@ -164,6 +166,8 @@ private:
     BonusPlanningPanel* m_bonusPanel = nullptr;
     QWidget* m_bonusOriginalForm = nullptr;
     BonusPlanningState m_bonusState;
+    QPointer<SalaryRaisePanel> m_salaryRaisePanel;
+    SalaryRaiseState m_salaryRaiseState;
     SocialContributionRules m_socialRules;
     DeductionSnapshot m_deductions;
     QMap<QString,QLabel*> m_fieldErrors;
