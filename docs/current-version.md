@@ -9,7 +9,7 @@
 | 已合入主线 | `a2dc605d79697dafbbfc7f84bc75ce638ddb7157` / `checkpoint/20261013-module-integration-closeout-main`；PR103、PR104–113、PR114均MERGED；main两个Source checks SUCCESS |
 | 下一轮共同业务源码基线 | 复用 `checkpoint/20261013-module-integration-closeout` → `11d49319e2e39cd6be86ecff55def5d5366aa50e`；已在上述main祖先内，不追随浮动main或各模块旧head |
 | 下一轮准备报告文档 | [Draft PR115](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/115)，head `764d69d07298fcded0d714b75b8a4ddd5ad47f15` / `checkpoint/20261013-next-round-preflight-guide`；三个Source checks SUCCESS，未合并；关联 [Issue62](https://github.com/jmgim6276-arch/caishui-suiyue/issues/62) |
-| 现役开工指南文档阶段 | [Issue64](https://github.com/jmgim6276-arch/caishui-suiyue/issues/64)，标签 `checkpoint/20261013-next-round-launch-kit`；文档基点／回退 `b0eb1ae98065c35df9eb8d7cd5b96d72c9b8d759`，同范围[Draft PR116](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/116)，分支 `codex/knowledge-closeout-20261013`，PR目标 `codex/next-round-preflight-20261013`，依赖PR115；业务仍从11d固定标签开新分支，PR目标main |
+| 现役开工指南文档阶段 | [Issue64](https://github.com/jmgim6276-arch/caishui-suiyue/issues/64)，最终格式检查点 `checkpoint/20261013-next-round-launch-kit-format`；起点／格式回退 `acb29b26a1fcd561842793abad6f16bb71a9064e`，报告内容快照 `checkpoint/20261013-next-round-launch-kit`保持；同范围[Draft PR116](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/116)，分支 `codex/knowledge-closeout-20261013`，PR目标 `codex/next-round-preflight-20261013`，依赖PR115；业务仍从11d固定标签开新分支，PR目标main |
 
 准备报告和本次收尾是尚未合入的文档依赖，均不增加运行依赖。下一轮在11d固定源码上开工时，同时读取PR115或本次标签的手册快照。远端标签须解析到commit；带附注标签的对象SHA不等于提交SHA。远端PR head、标签与实际checks由对应Issue／PR交接核对。
 
