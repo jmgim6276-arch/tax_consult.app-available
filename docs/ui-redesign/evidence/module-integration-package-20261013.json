@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "sourceCheckpoint": "checkpoint/20261013-module-integration-source",
+  "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_全模块整合_20261013_01\\START.cmd",
+  "manifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+  "exeSha256": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f",
+  "baseResourceManifestSha256": "c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38",
+  "runtimeFiles": 5527,
+  "auxiliaryFiles": 3,
+  "build": {
+    "compiler": "Qt 5.9 / MinGW 5.3.0 i686",
+    "configuration": "Release business_engine",
+    "flags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+    "artifact": "build/business-engine/release/caishui-ui-shell.exe"
+  },
+  "moduleSources": {
+    "105": "3c92852e8154714cda523127b60d4b950f0abd2b",
+    "106": "e727c6f43c9309ce570dfa360e7803d1632abc22",
+    "107": "5cc9831b37bdb66f5c37dcbc37c3f9c84966e674",
+    "108": "ce6d3cbb5e0b79b2af2ef26ad1002cbe0a990ff1",
+    "109": "7ff8c36279a195b3e166a8a865a34ae05276b68d",
+    "110": "414c1c1fc9a979ed1e1a6ac8e6ecfdb03bf99f8a",
+    "111": "86b51349235c2805214982530feca38f9a18be2d",
+    "112": "5a04d86a0135b200ead7a61b8f9ad47b507ad787",
+    "113": "4ad0d53fa2f938cdc86dc99ea3c6250c4bcbad44"
+  },
+  "verification": {
+    "status": "passed-local",
+    "healthExit": 0,
+    "installExit": 0,
+    "installEvidence": "C:\\Users\\10255\\.codex\\worktrees\\caishui-module-integration-20261013\\build\\integrated-all-modules-install-20261013.json",
+    "exportsEvidence": "C:\\Users\\10255\\.codex\\worktrees\\caishui-module-integration-20261013\\build\\integrated-all-modules-exports-20261013.json",
+    "fileVerification": {
+      "runtime": 5527,
+      "auxiliary": 3,
+      "allDeclaredLengthsAndSha256": "passed"
+    },
+    "aggregateUserAcceptance": "pending",
+    "cleanWindows": "not-tested"
+  },
+  "install": {
+    "analysis": true,
+    "articles": 149,
+    "bundledPptRuntime": true,
+    "contracts": 1506,
+    "reports": [
+      {
+        "format": "html",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261013_150543_835/财务分析报告.html",
+        "type": "financial"
+      },
+      {
+        "format": "html",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261013_150544_013/税务风险分析报告.html",
+        "type": "tax"
+      },
+      {
+        "format": "pptx",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261013_150544_182/财务分析报告.pptx",
+        "type": "financial"
+      },
+      {
+        "format": "pptx",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261013_150609_351/税务风险分析报告.pptx",
+        "type": "tax"
+      }
+    ],
+    "schemaVersion": 1,
+    "status": "passed",
+    "step": "complete",
+    "taxScore": 94
+  },
+  "exports": {
+    "status": "passed",
+    "reports": [
+      {
+        "type": "financial",
+        "format": "html",
+        "bytes": 80916,
+        "sha256": "a129e31ac421b62163c2e8eb1f576ea18f8782f2215252854d486e9fa072681e"
+      },
+      {
+        "type": "tax",
+        "format": "html",
+        "bytes": 107076,
+        "sha256": "662eaf79af289c4d25a2550dcd6970786e30260aa273e01e729b6ee50ad21e53"
+      },
+      {
+        "type": "financial",
+        "format": "pptx",
+        "bytes": 2139382,
+        "sha256": "394a1c871e039af5c69f30856e5ca973f5b7e7dc920256c44d0ee079c02846bf",
+        "slides": 17,
+        "zipXmlValid": true,
+        "fiveStylesCycledByPage": true
+      },
+      {
+        "type": "tax",
+        "format": "pptx",
+        "bytes": 3613908,
+        "sha256": "b2025fd1fe23c11c800fe98c848394a097f30dd4ae6f7531db65d00617328b55",
+        "slides": 21,
+        "zipXmlValid": true,
+        "fiveStylesCycledByPage": true
+      }
+    ]
+  },
+  "moduleUserAccepted": true,
+  "aggregateUserAccepted": false,
+  "unchangedOldUnifiedManifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5"
+}

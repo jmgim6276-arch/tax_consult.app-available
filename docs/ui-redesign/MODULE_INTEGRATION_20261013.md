@@ -54,3 +54,10 @@ Qt5.9／MinGW5.3 Release实际完整业务与各测试编译退出0；全局-O2�
 本阶段Runtime pending，下一步骤以源码检查点重编新完整包，继承旧统一包已声明Qt／workers／PDFium／文库／合同／PPT环境，加上当前工资JSON、最低工资数据和最新补偿金帮助素材。先逐件验证继承文件，不复制旧目录中未声明的可变导出；不覆盖任何旧目录。
 
 旧统一 `_02` 整目录、旧源码基线7ed与合前main fdef全部保留。尚未验新整合包用户接受、干净Windows、生产账号或全部报告等价；不发布客户版本。主线合并及包级结果由后续实际记录补齐，不用模块各自通过代替整合通过。
+
+
+## 完整包实际结果
+
+运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402` / `checkpoint/20261013-module-integration-source`；内部入口 `C:\Users\10255\Documents\财税分析工具验收\财税工资_全模块整合_20261013_01\START.cmd`。manifest SHA256 `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`；EXE SHA256 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。5527运行项／3辅助项全部长度／SHA256通过，旧统一_02清单身份仍不变。健康、安装实际退出0，真实四类财务／税务HTML/PPTX及五模板循环全部核验通过。详细PPT页数／报告哈希见 [包级证据](evidence/module-integration-package-20261013.json)。
+
+交接检查点 `checkpoint/20261013-module-integration-handoff` 只记录包证据，不把文档提交冒充运行源码。模块用户验收已获确认，新整合包本机验证通过，整合包用户验收独立待记。当前未推送新的PR103 head／未合main，下一步骤按授权执行，保持全部旧包、工作树和输出。

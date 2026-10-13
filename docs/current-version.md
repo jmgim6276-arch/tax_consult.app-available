@@ -1,13 +1,17 @@
 # 当前版本与下次续做
 
-用户已验收本轮九个模块并授权合并，见 [Issue52授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本阶段已在独立工作树保留历史合入 PR104–113，完成源码编译和整合回归；完整新运行包及远端合并仍待下一步骤。客户发行、部署和清理不在本轮范围。
+用户已验收本轮九个模块并授权合并，见 [Issue52授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本阶段已在独立工作树保留历史合入 PR104–113，完成源码编译、整合回归与独立完整包验证；下一步推送约定整合分支并通过PR103合main。客户发行、部署和清理不在本轮范围。
 
-- 本阶段固定源码检查点：`checkpoint/20261013-module-integration-source`；起点 `4403068491ad669c5baed1c6de478d94f9b26673`。Git 与标签确认 SHA 后再构建本阶段包。
+- 本次交接检查点：`checkpoint/20261013-module-integration-handoff`；起点／运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402`，源码标签 `checkpoint/20261013-module-integration-source`。交接只补文档和包证据，EXE来源不变。
 - 本批原起点 `checkpoint/20261011-knowledge-closeout` / `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 已被九个模块共同使用，保留历史。下一批在主线整合完成后选用新的固定交接检查点，不追随浮动 head。
 - 当前工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`；本地短期分支 `codex/module-integration-20261013`。约定路由保持模块 PR → `codex/integrated-financial-payroll-20261010` → [PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103) → main；尚未推送本整合 head，PR103 当前 Draft。
-- Runtime `pending:checkpoint/20261013-module-integration-source`。下一步骤以本次提交重编并暂存 `C:/Users/10255/Documents/财税分析工具验收/财税工资_全模块整合_20261013_01`，当前不得把目录计划当成已交付包。
+- Runtime `verified:218e2d329171f54a4b756b75c89b1cad48f9b402`（本机完整内部候选）；当前唯一整合入口 `C:\Users\10255\Documents\财税分析工具验收\财税工资_全模块整合_20261013_01\START.cmd`。manifest SHA256 `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`；EXE SHA256 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`；资源基线 `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`。
 - 当前已验收旧统一包保留：`C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd`。源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；manifest SHA256 `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`；EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。
 - 编译配置 Qt5.9 / MinGW5.3 i686，`business_engine` Release `-O2`，全局无 `-ffloat-store`，原注销报告单文件规则保留。完整产品内部候选与默认 app UI 壳分别识别。
+
+## 完整内部包
+
+本机包内健康／安装退出0；四份财务／税务HTML/PPTX真实导出并核验两个PPTX的ZIP CRC、全部XML和五模板逐页循环。5527运行项与3辅助项逐件长度／SHA256通过；149篇文库、1506合同、Qt／PDFium／workers／原PPT环境及工资／最低工资／补偿金资料齐备。程序版本仍0.2.0.914，以源码／manifest／EXE区分身份；整合候选用户验收尚未记录，模块验收结论不自动延伸。见 [包级证据](ui-redesign/evidence/module-integration-package-20261013.json)。
 
 ## 验证、来源与依赖
 
@@ -25,6 +29,6 @@ PR101财税、PR102批量和PR98年度源码已在原统一基线祖先中，不
 
 整合协调仍为 Codex threadId `01a12aa2-26d9-7e82-ac21-46b022e4523e`，原 `slick-emu` 会话；此 ID 不是 Paseo Agent ID。Issue登记后以 `codex_tui.send_message_to_thread` 直接通知，GitHub评论本身不会自动唤醒会话。已确认范围内继续工作，只协调实质范围差异，不能沿用历史等待句子停工。
 
-下一步核对本标签与 Git，构建新完整候选，逐件核验 manifest，运行包内健康、安装和四报告导出验证，再推送约定整合分支／全部阶段标签；检查 PR103 最新 head 与远端 checks 后按授权合 main。
+下一步核对本标签与 Git，推送约定整合分支／全部阶段标签；检查 PR103 最新 head 与远端 checks 后按授权合 main，再验证主线应用源码树／构建与回归并记录主线交接。保留旧目录与所有现场。
 
 [本轮历史启动快照](module-agent-start-20261011.md)用于解释已完成批次；新任务先读取本文和 [模块工作流](module-development-workflow.md)。[历史版本](current-version-history.md)保留全部模块阶段／旧检查点／原验收证据，旧“当前”不覆盖本文。
