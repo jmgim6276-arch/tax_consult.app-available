@@ -1,6 +1,7 @@
 #ifndef SMARTTAXWORKSPACE_H
 #define SMARTTAXWORKSPACE_H
 #include <QToolButton>
+#include <QElapsedTimer>
 
 #include "smarttaxengine.h"
 #include "librarycatalog.h"
@@ -100,6 +101,8 @@ private:
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
+    void ArrangeBossIncomeFields();
+    void UpdateBossIncomeResultGeometry();
     void ClearFieldErrors();
     void OpenSocialContribution();
     bool ConfigureSocialContribution(int requestedMode);
@@ -211,6 +214,9 @@ private:
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
     int m_annualResultWidth = 0;
+    QLabel* m_bossElapsed = nullptr;
+    QLabel* m_bossMissingNote = nullptr;
+    QElapsedTimer m_bossTimer;
     LibraryCatalog m_materialCatalog;
     QWidget* m_materialLinks = nullptr;
     QGridLayout* m_materialGrid = nullptr;

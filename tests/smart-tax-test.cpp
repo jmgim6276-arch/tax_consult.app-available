@@ -147,6 +147,8 @@ class SmartTaxTest : public QObject
     Q_OBJECT
 private slots:
     void materialLinksAndLibraryNavigation();
+    void bossIncomeWorkflow();
+    void bossIncomeEmptyLifecycle();
     void sourceOracle();
     void dialogOracle();
     void restoredDialogOracle();
@@ -3253,6 +3255,12 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QVERIFY2(area->verticalScrollBar()->maximum()==0,qPrintable(overflow));
             QVERIFY2(area->horizontalScrollBar()->maximum()==0,qPrintable(overflow));
         }
+        if(s.id=="boss-income") {
+            auto full=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(full);
+            QCOMPARE(full->verticalScrollBar()->maximum(),0);
+            QVERIFY(full->document()->size().height()<=full->viewport()->height());
+            QVERIFY(full->toPlainText().contains(QStringLiteral("最后整体缴税")));
+        }
         QCOMPARE(page->verticalScrollBar()->maximum(),0);
         QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
         if(s.id=="equity-structure") qInfo().noquote() << "EQUITY_GEOMETRY"
@@ -3410,6 +3418,234 @@ void SmartTaxTest::reportValidation()
     r=Example("company-closure"); r.values["cash"]=-0.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
     r=Example("company-closure"); r.values["cash"]=10000000.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
     r=Example("company-closure"); r.values["receivables"]=-10; QVERIFY(SmartTaxEngine::Calculate(r).ok);
+}
+
+void SmartTaxTest::bossIncomeEmptyLifecycle()
+{
+    for(const QSize& size:{QSize(1248,828),QSize(1360,860)}) {
+        MainWindow window;window.resize(size);
+        auto navigation=window.findChild<QListWidget*>("moduleList");QVERIFY(navigation);
+        navigation->setCurrentRow(ModuleRow(navigation,"smart-tax"));
+        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
+        auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
+        const auto verifyFields=[&]() {
+            for(const char* id:{"profit","people","social","fund","special"}) {
+                auto edit=workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));QVERIFY(edit && edit->isVisible());
+                const QRect field(edit->mapTo(form->viewport(),QPoint()),edit->size());
+                QVERIFY2(form->viewport()->rect().contains(field),qPrintable(QString::fromLatin1(id)+
+                    QString(" clipped: field=%1,%2 %3x%4 viewport=%5x%6")
+                    .arg(field.x()).arg(field.y()).arg(field.width()).arg(field.height())
+                    .arg(form->viewport()->width()).arg(form->viewport()->height())));
+            }
+            QCOMPARE(page->verticalScrollBar()->maximum(),0);
+            QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            QCOMPARE(form->verticalScrollBar()->maximum(),0);
+            QCOMPARE(form->horizontalScrollBar()->maximum(),0);
+            auto missing=workspace->findChild<QLabel*>("bossIncomeMissingNote");QVERIFY(missing && missing->isVisible());
+            QVERIFY(page->viewport()->rect().contains(QRect(missing->mapTo(page->viewport(),QPoint()),missing->size())));
+            for(int index=0;index<4;++index) {
+                auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+                QVERIFY(link && link->isVisible());
+                QVERIFY(page->viewport()->rect().contains(QRect(link->mapTo(page->viewport(),QPoint()),link->size())));
+            }
+        };
+        QVERIFY(workspace->OpenScenario("boss-income"));window.show();QTest::qWait(80);verifyFields();
+        for(const char* previous:{"salary","annual-planning","bonus-planning","batch-planning"}) {
+            QVERIFY(workspace->OpenScenario(previous));QTest::qWait(20);
+            auto tabs=workspace->findChild<QTabBar*>("smartTaxScenario");QVERIFY(tabs);
+            int boss=-1;for(int index=0;index<tabs->count();++index)if(tabs->tabData(index).toString()=="boss-income")boss=index;
+            QVERIFY(boss>=0);QTest::mouseClick(tabs,Qt::LeftButton,Qt::NoModifier,tabs->tabRect(boss).center());
+            QTest::qWait(80);verifyFields();
+        }
+        workspace->ShowHome();QTest::qWait(20);
+        auto category=workspace->findChild<QPushButton*>("smartTaxCategory_salary");QVERIFY(category && category->isVisible());
+        category->click();QTest::qWait(80);verifyFields();
+        auto input=[&](const char* id){return workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));};
+        input("profit")->setText("3004000");input("people")->setText("9");
+        auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);
+        calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
+        auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+        QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+        QVERIFY(result->toPlainText().contains("2735970.00"));
+        verifyFields();clear->click();QTest::qWait(80);verifyFields();
+        QVERIFY(workspace->ResultHtml().isEmpty());QCOMPARE(input("fund")->text(),QString("500.00"));
+        QCOMPARE(input("special")->text(),QString("2000.00"));
+        // A queued boss geometry update must not apply to the next scenario.
+        QVERIFY(workspace->OpenScenario("salary"));QVERIFY(workspace->OpenScenario("boss-income"));
+        QVERIFY(workspace->OpenScenario("salary"));QTest::qWait(80);
+        QVERIFY(workspace->findChild<QLabel*>("bossIncomeElapsed")->isHidden());
+        QCOMPARE(form->verticalScrollBarPolicy(),Qt::ScrollBarAsNeeded);
+        QCOMPARE(workspace->minimumHeight(),0);
+        QVERIFY(workspace->OpenScenario("boss-income"));QTest::qWait(80);verifyFields();
+    }
+}
+
+void SmartTaxTest::bossIncomeWorkflow()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("boss-income"));
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);
+    auto elapsed=workspace->findChild<QLabel*>("bossIncomeElapsed");QVERIFY(elapsed);
+    auto missing=workspace->findChild<QLabel*>("bossIncomeMissingNote");QVERIFY(missing && missing->isVisible());
+    QVERIFY(missing->text().contains(QStringLiteral("缺少正文")));
+    auto input=[workspace](const char* id){return workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));};
+    QScrollArea* page=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());QVERIFY(page);
+    const bool capture=qEnvironmentVariableIntValue("SYY_BOSS_CAPTURE");
+    if(capture)QDir().mkpath("capture");
+    const QList<QSize> sizes={QSize(1248,828),QSize(1360,860)};
+    for(const QSize& size:sizes) {
+        window.resize(size);QTest::qWait(40);
+        const int x=input("profit")->mapTo(workspace,QPoint()).x();
+        int previous=-1;
+        for(const char* id:{"people","social","fund","special"}) {
+            QLineEdit* edit=input(id);QVERIFY(edit);
+            auto help=workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+QString::fromLatin1(id));
+            QVERIFY(help && help->text()=="?");
+            QCOMPARE(edit->mapTo(workspace,QPoint()).x(),x);
+            QVERIFY(edit->width()>400);
+            const int top=edit->mapTo(workspace,QPoint()).y();QVERIFY(top>previous);previous=top;
+        }
+        auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(formScroll);
+        QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
+        QVERIFY(result->toPlainText().isEmpty());
+        QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
+        QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
+        if(capture)QVERIFY(window.grab().save(QString("capture/boss-single-screen-empty-%1.png").arg(size.width())));
+    }
+    const QStringList ids={"article-1-32","article-1-37","article-1-9","article-1-5","article-1-6"};
+    auto sidebar=window.findChild<QWidget*>("sidebarResources");QVERIFY(sidebar);
+    auto links=sidebar->findChildren<QPushButton*>("sidebarResourceLink",Qt::FindDirectChildrenOnly);
+    QCOMPARE(links.size(),5);
+    MaterialOpenRecorder recorder;QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+    for(int index=0;index<links.size();++index) {
+        QCOMPARE(links[index]->property("resourceId").toString(),ids[index]);
+        QVERIFY(workspace->HasLibraryArticle(ids[index]));QVERIFY(links[index]->isEnabled());
+        recorder.opened=QUrl();links[index]->click();QVERIFY(recorder.opened.isLocalFile());
+        QVERIFY(QFile::exists(recorder.opened.toLocalFile()));
+    }
+    for(int index=0;index<4;++index) {
+        auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+        QVERIFY(link && link->isVisible() && !link->isEnabled());QVERIFY(link->toolTip().contains(QStringLiteral("尚缺")));
+    }
+    auto type=workspace->findChild<QComboBox*>("smartTaxInput_incomeRate");QVERIFY(type && type->isHidden());
+    for(int rate:{25,15,5}) {
+        auto radio=workspace->findChild<QRadioButton*>("bossIncomeType_"+QString::number(rate));QVERIFY(radio && radio->isVisible());
+        radio->click();QCOMPARE(type->currentData().toInt(),rate);
+        int checked=0;for(auto option:workspace->findChildren<QRadioButton*>())if(option->isChecked())++checked;
+        QCOMPARE(checked,1);
+    }
+    SmartTaxRequest request=Example("boss-income");request.values["profit"]=2000000;request.values["incomeRate"]=5;
+    request.values["social"]=2000;request.values["fund"]=2000;request.values["special"]=2000;
+    for(const char* id:{"profit","people","social","fund","special"})input(id)->setText(QString::number(request.values[id],'f',0));
+    const auto expected=SmartTaxEngine::Calculate(request);QVERIFY(expected.ok);
+    QTextDocument original;original.setHtml(expected.detailHtml);
+    const QString expectedNarrative=QString(original.toPlainText()).remove(QStringLiteral("原版计算过程与说明"));
+    const auto normalize=[](const QString& value){return value.simplified();};
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
+    QCOMPARE(normalize(result->toPlainText()),normalize(expectedNarrative));
+    QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+    QVERIFY(result->toPlainText().contains(QStringLiteral("最后整体缴税")));
+    QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
+    QVERIFY(elapsed->text().startsWith(QStringLiteral("计算耗时：")));
+    QCOMPARE(result->property("revealProgress").toInt(),100);
+    QTemporaryDir directory;QString error;
+    QVERIFY(workspace->SaveResult(directory.filePath("boss.html"),&error));
+    QFile saved(directory.filePath("boss.html"));QVERIFY(saved.open(QIODevice::ReadOnly));
+    QVERIFY(QString::fromUtf8(saved.readAll()).contains(expected.detailHtml));
+    for(const QSize& size:sizes) {
+        window.resize(size);QTest::qWait(80);
+        QTRY_VERIFY(result->document()->size().height()<=result->viewport()->height());
+        QCOMPARE(result->verticalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
+        QCOMPARE(result->horizontalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
+        QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
+        QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+        QCOMPARE(normalize(result->toPlainText()),normalize(expectedNarrative));
+        QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
+        QVERIFY(result->mapTo(page->viewport(),QPoint(0,result->height())).y()<=page->viewport()->height());
+        QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
+        for(int index=0;index<4;++index) {
+            auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+            QVERIFY(link->mapTo(page->viewport(),QPoint(0,link->height())).y()<=page->viewport()->height());
+        }
+        if(capture)QVERIFY(window.grab().save(QString("capture/boss-single-screen-filled-%1.png").arg(size.width())));
+    }
+    clear->click();QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(result->toPlainText().isEmpty());
+    QCOMPARE(input("profit")->text(),QString("2000000"));QVERIFY(elapsed->text().isEmpty());
+    input("profit")->setText("0");calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(result->toPlainText().isEmpty());
+    QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
+    input("profit")->setText("300000");calculate->click();input("profit")->setText("400000");
+    QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),60000);QVERIFY(workspace->ResultHtml().isEmpty());
+    calculate->click();QVERIFY(workspace->OpenScenario("salary"));
+    QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),60000);QVERIFY(workspace->ResultHtml().isEmpty());
+    for(const char* id:{"annual-planning","bonus-planning","batch-planning","salary","boss-income"}) {
+        QVERIFY(workspace->OpenScenario(id));QTest::qWait(30);
+        QVERIFY(window.size()==sizes.last());
+        if(QString::fromLatin1(id)!="boss-income") {
+            QVERIFY(elapsed->isHidden());
+            QVERIFY(workspace->minimumHeight()==0);
+        }
+    }
+    QCOMPARE(input("profit")->text(),QString("400000"));
+    QVERIFY(result->toPlainText().isEmpty());
+    WorkAuthorization authorization;workspace->SetAuthorization(&authorization);
+    calculate->click();QVERIFY(workspace->ResultHtml().isEmpty());
+    recorder.opened=QUrl();workspace->OpenLibraryArticle(ids.first());QVERIFY(recorder.opened.isEmpty());
+    authorization.Grant(QSet<QString>{"smart-tax"},60000);
+    workspace->OpenLibraryArticle(ids.first());QVERIFY(recorder.opened.isEmpty());
+    authorization.Grant(QSet<QString>{"smart-tax","tax-library"},60000);
+    workspace->OpenLibraryArticle(ids.first());QVERIFY(recorder.opened.isLocalFile());
+    workspace->SetAuthorization(nullptr);QDesktopServices::unsetUrlHandler("file");
+    for(int rate:{5,15,25}) {
+        SmartTaxRequest yuan=Example("boss-income");yuan.values["incomeRate"]=rate;yuan.values["people"]=20;
+        const auto inYuan=SmartTaxEngine::Calculate(yuan);
+        SmartTaxRequest wan=yuan;wan.unit=SmartTaxRequest::TenThousandYuan;
+        for(const auto& scenario:SmartTaxEngine::Scenarios()) if(scenario.id=="boss-income") for(const auto& field:scenario.fields)
+            if(field.kind==SmartTaxField::Money)wan.values[field.id]/=10000;
+        const auto inWan=SmartTaxEngine::Calculate(wan);
+        QCOMPARE(inWan.ok,inYuan.ok);QCOMPARE(inWan.error,inYuan.error);QCOMPARE(inWan.detailHtml,inYuan.detailHtml);
+    }
+    // Scenario changes recreate the fields; use the restored page's controls.
+    type=workspace->findChild<QComboBox*>("smartTaxInput_incomeRate");QVERIFY(type);
+    // Reproduce the user's screenshot, then exercise positive-profit narratives and multiple people.
+    const QList<int> sampleRates={25,25,15,5,25};
+    for(int sampleIndex=0;sampleIndex<sampleRates.size();++sampleIndex) {
+        const int rate=sampleRates[sampleIndex];
+        SmartTaxRequest sample=Example("boss-income");sample.values["incomeRate"]=rate;
+        sample.values["profit"]=sampleIndex==0?486512:sampleIndex==4?5000000:2000000;
+        sample.values["people"]=sampleIndex==0?5:sampleIndex==4?20:1;
+        sample.values["social"]=1000;sample.values["fund"]=5004;sample.values["special"]=2000;
+        type->setCurrentIndex(type->findData(rate));
+        for(const char* id:{"profit","people","social","fund","special"})input(id)->setText(QString::number(sample.values[id],'f',0));
+        const auto expectedSample=SmartTaxEngine::Calculate(sample);QVERIFY2(expectedSample.ok,qPrintable(expectedSample.error));
+        QTextDocument sampleOriginal;sampleOriginal.setHtml(expectedSample.detailHtml);
+        calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
+        QCOMPARE(normalize(result->toPlainText()),normalize(QString(sampleOriginal.toPlainText()).remove(QStringLiteral("原版计算过程与说明"))));
+        if(sampleIndex==0)QVERIFY(result->toPlainText().contains("324403.52"));
+        for(const QSize& size:sizes) {
+            window.resize(size);QTest::qWait(80);
+            QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
+            QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            QTRY_VERIFY(result->document()->size().height()<=result->viewport()->height());
+            QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
+            QCOMPARE(result->property("revealProgress").toInt(),100);
+            QVERIFY(page->viewport()->rect().contains(QRect(missing->mapTo(page->viewport(),QPoint()),missing->size())));
+            for(int index=0;index<4;++index) {
+                auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+                QVERIFY(page->viewport()->rect().contains(QRect(link->mapTo(page->viewport(),QPoint()),link->size())));
+            }
+            qInfo().noquote()<<"BOSS_SINGLE_SCREEN"<<size<<"rate="<<rate<<"people="<<sample.values["people"]<<"page="<<page->viewport()->size()
+                <<"workspace="<<workspace->size()<<"document="<<result->document()->size()<<"result="<<result->viewport()->size()
+                <<"dpr="<<window.devicePixelRatioF()<<"font="<<result->font().pixelSize();
+            if(capture && sampleIndex==0)QVERIFY(window.grab().save(QString("capture/boss-single-screen-user-%1.png").arg(size.width())));
+        }
+    }
+    qInfo("Boss-income full original narrative, no page scrolling, two widths, stale results, authorization and units verified");
 }
 
 int main(int argc,char** argv)
