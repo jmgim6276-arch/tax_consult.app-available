@@ -1,0 +1,119 @@
+{
+  "date": "2026-10-11",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/52",
+  "baseline": {
+    "tag": "checkpoint/20261011-knowledge-closeout",
+    "commit": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+    "reused": true,
+    "sourcePullRequest": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103",
+    "mainCommitAtVerification": "fdef13c0a298ecf482fdf48739023ed418e01e12"
+  },
+  "runtime": {
+    "entry": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd",
+    "sourceCommit": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+    "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+    "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+    "resourceBaselineManifestSha256": "c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38",
+    "runtimeFilesVerified": 5521,
+    "auxiliaryFilesVerified": 2,
+    "payrollSourceConfigurationsMatched": 2,
+    "build": {
+      "compiler": "Qt 5.9 / MinGW 5.3.0 i686",
+      "configuration": "Release business_engine",
+      "optimization": "-O2",
+      "globalFloatStore": false
+    },
+    "acceptedOn": "2026-10-10",
+    "manifestUnchanged": true
+  },
+  "pullRequestsAtVerification": [
+    {
+      "number": 103,
+      "state": "OPEN",
+      "draft": true,
+      "head": "7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9",
+      "checks": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS"
+      ],
+      "relation": "unmerged unified source dependency"
+    },
+    {
+      "number": 101,
+      "state": "OPEN",
+      "draft": true,
+      "head": "190c643306df2e7e76e39b00cec85b029f3e1de3",
+      "checks": [
+        "FAILURE",
+        "FAILURE",
+        "FAILURE"
+      ],
+      "relation": "financial source already included in baseline; historical checks remain failed"
+    },
+    {
+      "number": 102,
+      "state": "OPEN",
+      "draft": false,
+      "head": "6c3a2708d46a7eabdc5fe21d34222f114c4addae",
+      "checks": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS"
+      ],
+      "relation": "batch source already included in baseline"
+    },
+    {
+      "number": 98,
+      "state": "OPEN",
+      "draft": true,
+      "head": "b85382391e43cfd63a8863673fb4f4a207b03021",
+      "checks": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS"
+      ],
+      "relation": "annual source already included through batch history"
+    }
+  ],
+  "routing": {
+    "modulePullRequestBase": "codex/integrated-financial-payroll-20261010",
+    "integrationPullRequest": 103,
+    "integrationPullRequestBase": "main",
+    "mergeAuthorized": false
+  },
+  "rollback": {
+    "thisDocumentationStage": "checkpoint/20261011-knowledge-closeout",
+    "priorDocumentationStage": "checkpoint/20261010-module-workflow",
+    "preIntegrationSource": "checkpoint/20261010-financial-review-source",
+    "runtime": [
+      {
+        "module": "financial",
+        "entry": "C:/Users/10255/Documents/财税分析工具验收/财税体检_改版_20261010/START.cmd",
+        "manifestSha256": "c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38",
+        "exeSha256": "cd303af4504b72b2bf6072d4fcaa925b7edfcdd4e9119d1d6b8c3e1440e81846",
+        "verification": "entry, manifest and EXE identity only; no new runtime test or full fallback-file verification"
+      },
+      {
+        "module": "batch",
+        "entry": "C:/Users/10255/.paseo/worktrees/1j4cssp1/ignorant-racoon/build/annual-planning-worktree/build/batch-preview-20261010/START.cmd",
+        "manifestSha256": "c4a1c40707c96fa4dd1d11b82951d403dfa77a0e3f78895a2cb75e7a8508b5b6",
+        "exeSha256": "a370d380dc6350bc598d620fe5f6deebe4c878839833fa8e403d22b41112935c",
+        "verification": "entry, manifest and EXE identity only; no new runtime test or full fallback-file verification"
+      },
+      {
+        "module": "annual",
+        "entry": "C:/Users/10255/.paseo/worktrees/1j4cssp1/ignorant-racoon/build/annual-planning-worktree/build/annual-preview-20261010/START.cmd",
+        "manifestSha256": "00f6923a6e299c7d02b92ff1c2ee17be1006d3f7845381369a0dc804be562bef",
+        "exeSha256": "59b46883b3bd4b651a2acebb8e9547fd24471f0b9647289b07090a1d392d9728",
+        "verification": "entry, manifest and EXE identity only; no new runtime test or full fallback-file verification"
+      }
+    ]
+  },
+  "verificationLimits": [
+    "Only current package file identities were reverified; no new native build, business run or visual capture.",
+    "Fallbacks verified only for entry, manifest and EXE identity.",
+    "Clean Windows, production accounts and full original-report parity remain pending.",
+    "Customer distribution, main merging, cleanup and global memory changes are out of scope."
+  ]
+}
