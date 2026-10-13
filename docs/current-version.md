@@ -2,13 +2,14 @@
 
 
 
+
 <!-- integration-20261013-begin -->
 ## 本轮合并执行状态（2026-10-13）
 
 用户已确认本轮模块全部验收通过并授权合并，见 [父任务授权记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。本轮合并不含客户发布、部署或清理。
 
-- 本步骤检查点 `checkpoint/20261013-integrate-pr106`；起点／源码回退 `ec65390448839e1b8714f8f85dfe9101198aa341`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
-- 本步骤合入 PR106 固定交接 `e727c6f43c9309ce570dfa360e7803d1632abc22`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
+- 本步骤检查点 `checkpoint/20261013-integrate-pr107`；起点／源码回退 `a52eadd962ce0d0876f36328769d6078df731e5a`，固定批次起点仍 `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`。
+- 本步骤合入 PR107 固定交接 `5cc9831b37bdb66f5c37dcbc37c3f9c84966e674`，保留原提交与阶段标签；共享冲突按场景保留两方意图。
 - 整合工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`，本地 `codex/module-integration-20261013`；完成整合验证后推送约定整合分支并更新 PR103。
 - Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`；已验收统一 `_02` 完整包及 manifest／EXE 原身份不变。当前步骤尚未构建新的整合包，未把模块验证当成整合验证。
 - 下一步继续固定模块 head 合入，完成整合源码编译、全部受影响模块回归及独立完整候选验证，再核对远端 PR103／标签／checks 后按授权合主线。
@@ -134,3 +135,35 @@
 
 - 包级交接检查点 `checkpoint/20261012-boss-income-empty-state-handoff`；仅更新装包事实和续做记录，不改变 Runtime。新内部候选入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/chatty-bumblebee/build/boss-income-preview-20261012_03/START.cmd`，Runtime／源码 `e3f75b6437121270b53fc3199df63eb17c008c92`／`checkpoint/20261012-boss-income-empty-state`；manifest SHA256 `3eeefe4a9903d013488597e9363429751f61f88e101c2077a07c58b490a9e136`，EXE SHA256 `a3b2cf3740e3d931413c2c9ab3c12e6c776deaadd0380fb9a15230d4a2214b76`。实际5521项（5520 program＋START）长度／哈希／依赖集合核对通过，包内健康进程退出0；旧模块 `_01`／`_02`和统一 `_02` 的清单及EXE再次核对未变，资源基线保留。未重跑该候选install verification／四报告导出。
 - 源码阶段远端PR head／peeled tag实查均为e3f75b6的完整SHA，三个Source checks SUCCESS；交接文档新head另核对并写回PR／Issue，不继承旧结论。下一步用户打开新 `_03`，先核对初始页及从工资各页返回时五输入完整显示，再用3004000／25%／9人／1000／500／2000测算，确认无包装标题、到手2735970.00元；新画面验收仍待用户反馈。未新增自动截图、未合并、客户发行或清理。
+
+## Issue #53 模块阶段 — 2026-10-12 年终奖规划源码
+
+- 执行者 stoic-baboon，[共享范围已由 slick-emu 确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/53#issuecomment-6117153789)。本段仅模块阶段，统一已验收正文和 `_02` 入口保持。
+- 固定起点 `checkpoint/20261011-knowledge-closeout` / `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9`；本阶段检查点 `checkpoint/20261012-bonus-planning-source`，分支 `stoic-baboon`，PR 目标 `codex/integrated-financial-payroll-20261010`；依赖 PR103 OPEN/Draft、未合入，未追随新文档提交。#56/PR105 的共享插入冲突由 slick-emu 后续整合。
+- 已接入六行对齐表单、三下限模式、外置最低工资表和年薪同款社保/专项弹窗，结果原说明完整展示；计算算法不变，专项仅月度合计。最低工资是2026-10-12用户截图参考值，未核现行适用期。
+- 实际完整 business_engine Release 构建退出0；专属12 Pass/0 Fail/1按需截图Skip，原共享56 Pass/0 Fail/1按需截图Skip；Round3 12图视觉复核通过。全部当前证据、先前失败与限界见[模块说明](ui-redesign/BONUS_PLANNING_QT.md)和[机器记录](ui-redesign/evidence/bonus-planning-20261012.json)。统一 `-O2`、无全局float-store、单文件规则未变。
+- 统一 Runtime `unchanged:a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`，EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。模块候选 `pending:checkpoint/20261012-bonus-planning-source`，另行暂存于本工作树 `build/bonus-planning-preview-20261012`，包级验证未完成；不覆盖 `_02`。
+- 回退：模块源码在固定7edebb标签另建worktree；候选运行回退 `_02` 整目录。源码阶段待办已由下述独立候选验证记录承接；下一步以候选记录为准。干净Windows、生产账号、全报告等价和用户模块验收未完成；未合并、未发布、未清理。
+
+### Issue #53 候选验证文档阶段
+
+- 文档检查点 `checkpoint/20261012-bonus-planning-candidate`；源码/候选Runtime `d91fd4982c6e109a1ef487b7c21c05e7d33304db` / `checkpoint/20261012-bonus-planning-source`。[Draft PR107](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/107)目标和固定起点不变。源码阶段远端head/tag已相符、三个Source SUCCESS；文档阶段head/checks须按实际新提交核对。
+- 本机内部候选唯一入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/stoic-baboon/build/bonus-planning-preview-20261012/START.cmd`；manifest `abfc9865955b7d06f9b4e03177ab95df99d555e0a97fbf642e72f578093dfb2b`，EXE `9837705b00c5872da70511144e438cedb1d037a6a38fcf3097ea0fa7b0c2400d`。5522运行文件+3辅助文件逐件校验，保留可变日志；Qt5.9/MinGW5.3 i686 business_engine Release -O2配置及资源基础未变。文档提交不改变候选Runtime。
+- 候选实际EXE健康/安装检查均退出0，149篇文库/1506项合同与包内PPT环境通过，财务/税务HTML/PPTX四类生成/结构验证通过；不是全报告原版等价。证据、文件hash、测试失败修复与3/3视觉范围见模块说明/JSON。
+- 统一 `_02` 入口、Runtime a69e2da8…、manifest cf1072…和EXE 9aac3…完整保留；本段不新增统一验收结论。源码回退固定7edebb标签另建worktree，候选运行回退已验收 `_02` 整目录。
+- 下一步：用户从独立候选验收Issue53操作；slick-emu协调PR105等共享插入冲突及组合验证。干净Windows、生产账号、全报告等价和用户模块验收未完成；未合并/发行/清理，保留现场。
+
+### Issue #53 最小窗口反馈源码阶段 — 2026-10-12
+
+- 当前源码检查点 `checkpoint/20261012-bonus-planning-minimum-source`；续做起点 `95d9bc3c33243cfb246a8f2be6c80f5b1c81cbbd`，共同固定基线7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9不变；PR107仍OPEN/Draft，目标 integrated 分支、PR103未合入依赖不变。仅本模块私有布局/测试与本段阶段记录修改。
+- 根/标题/六行间距收紧，空结果224→200，正文14px及全文展开保留。真实Windows外框1248×828→客户区1232×789和原两客户区各4状态视觉复核通过；额外减少39px模块高度的三种结果页脚仍裁切（空态通过）。Round4一次16图13通过/3失败，不能称全批通过。旧基本几何15px余量不足以证明通过，已补所有祖先检查。
+- 默认专属Qt实际13 Pass/1 Fail/1按需截图Skip；失败`extra-height-loss39`保留，实际`observed-client`通过，未削弱断言。原共享56 Pass/0 Fail/1按需截图Skip、九项本地源码检查通过；完整business_engine Release编译退出0，-O2/无全局float-store/单文件规则不变。证据见[模块说明](ui-redesign/BONUS_PLANNING_QT.md)及机器JSON。
+- Runtime：统一a69e2da8…及旧模块候选d91fd498…和原hash保持；新候选 `pending:checkpoint/20261012-bonus-planning-minimum-source`，独立目录build/bonus-planning-preview-20261012_02仅资源暂存、未完成包级核验。本源码阶段不能把旧manifest当新包验证。
+- 下一步：先完成用户实际最小窗口范围的候选包验证/交付核定；第五轮额外场景修正须等已提出问题的用户答复，具体未应用补丁/失败日志保留。回退本模块源码在固定7edebb标签另建worktree；运行回退统一已验收_02整目录，旧模块候选亦保留。干净Windows/生产账号/全报告等价和用户验收未完成；无合并/客户发行/清理。
+
+### Issue #53 实际最小窗口候选验证阶段
+
+- 文档检查点 `checkpoint/20261012-bonus-planning-minimum-candidate`；源码/候选Runtime `1039d9d7d19c74d80aa37c38b10b947a8f83d0e6` / minimum-source标签。PR107仍OPEN/Draft、目标/固定7edebb来源/PR103依赖不变。该源码stage三个Source checks实际SUCCESS，最终文档head另核。
+- 本轮入口 `C:/Users/10255/.paseo/worktrees/1j4cssp1/stoic-baboon/build/bonus-planning-preview-20261012_02/START.cmd`；manifest `e0935fce305625e78e08b717d2109f3873fc4ec0689a8e94c38e3b06b5ac5f65`，EXE `36904fd0b74ee4754359640a1d69dd6bc9d7c5f23556b0dc6c5c040c7cb965b6`，5522运行文件+3辅助文件逐件校验，保留可变日志；新EXE健康/安装退出0、四类生成/结构检查通过。文档提交不改变Runtime；旧候选和统一_02不覆盖。
+- 实际最小客户区1232×789及原两尺寸已通过，14px全文保留；额外39px的三结果图仍裁切。专属默认13 Pass/1 Fail/1按需截图Skip保留，不当全套通过；共享56 Pass/0 Fail/1按需截图Skip。Round4 13/16通过、3失败；第5轮仍待用户选择，无追加未授权截图。
+- 下一步：用户验收新候选实际最小画面；追加授权后再修额外场景/复核。回退源模块可用上一95d9bc3候选标签或固定基线另建worktree；运行整目录回退统一_02/原模块候选。干净Windows、生产账号、全报告等价和用户验收待，无合并/发行/清理。

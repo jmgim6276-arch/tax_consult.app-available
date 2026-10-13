@@ -6,6 +6,7 @@
 #include "smarttaxengine.h"
 #include "librarycatalog.h"
 #include "workauthorization.h"
+#include "bonusplanningstate.h"
 #include <QWidget>
 #include <QVariant>
 #include <QPointer>
@@ -33,6 +34,7 @@ class ContractTemplateDialog;
 class QDialog;
 class QVariantAnimation;
 class SalaryMeasurementPanel;
+class BonusPlanningPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -98,6 +100,7 @@ private:
     void RefreshRecordPage();
     void SyncPeopleDeductions();
     void BuildBatchPlanningPanel();
+    void BuildBonusPlanningPanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
@@ -158,6 +161,9 @@ private:
     QMap<QString,QLabel*> m_fieldLabels;
     QList<QGridLayout*> m_fieldGrids;
     QMap<QString,QWidget*> m_inputs;
+    BonusPlanningPanel* m_bonusPanel = nullptr;
+    QWidget* m_bonusOriginalForm = nullptr;
+    BonusPlanningState m_bonusState;
     SocialContributionRules m_socialRules;
     DeductionSnapshot m_deductions;
     QMap<QString,QLabel*> m_fieldErrors;
