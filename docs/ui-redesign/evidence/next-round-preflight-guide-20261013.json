@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/62",
+  "checkpoint": "checkpoint/20261013-next-round-preflight-guide",
+  "baseCommit": "a2dc605d79697dafbbfc7f84bc75ce638ddb7157",
+  "reusedBusinessBaseline": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "runtime": "unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "reportMarkdown": "docs/next-round-preflight-guide-20261013.md",
+  "sourceSha256": "e14eaaa9acb00d415c5cde07688c596eefd1311a716e959dbae41a037181e48d",
+  "pdf": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-round-prep-20261013\\output\\pdf\\下一轮任务布置与开工准备报告_20261013.pdf",
+  "pdfSha256": "52e12b43c8977d202d94ee92896d6fca201003df05c796645b869ea34241d508",
+  "pages": 8,
+  "verification": {
+    "allPagesRendered": true,
+    "allPagesVisualReview": "passed; no clipping, overlap or missing Chinese glyphs",
+    "textAndIdentityFields": "passed",
+    "pageBounds": "passed",
+    "localDocumentLinksChecked": 30,
+    "gitDiffCheck": "passed",
+    "manifestAndExeUnchanged": true,
+    "nativeUiScreenshotsAdded": false,
+    "businessBuildOrRuntimeTestsRepeated": false
+  },
+  "authorization": {
+    "newBusinessTasksStarted": false,
+    "subagentsSpawned": false,
+    "backgroundAutomationConfigured": false,
+    "merged": false,
+    "released": false,
+    "cleaned": false
+  },
+  "nextStep": "Deliver reviewed PDF/Markdown; verify Draft PR head/tag/checks; user supplies next-round goals and actual authorization."
+}

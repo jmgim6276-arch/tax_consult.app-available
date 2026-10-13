@@ -1,11 +1,22 @@
 # 当前版本与下次续做
 
+## 下一轮任务准备文档阶段（2026-10-13）
+
+用户要求补齐下一轮开始前的任务说明和报告，关联 [Issue62](https://github.com/jmgim6276-arch/caishui-suiyue/issues/62)。本阶段检查点 `checkpoint/20261013-next-round-preflight-guide`，起点／文档回退为现役main `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`；短期分支 `codex/next-round-preflight-20261013`，文档PR目标main，待评审，不沿用上一轮业务合并授权。
+
+- 新轮布置入口：[任务布置与开工准备报告](next-round-preflight-guide-20261013.md)，配套 [8页阅读版PDF](../output/pdf/下一轮任务布置与开工准备报告_20261013.pdf)及 [文档核验凭证](ui-redesign/evidence/next-round-preflight-guide-20261013.json)；已有工作流、任务模板和模块启动说明均指向报告。报告要求目标、通信回执、共享范围及适用验收可核对；并不表示新业务任务、Agent或后台机制已经启动。
+- 下一轮共同业务源码基线继续复用下方 `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e`；准备报告的文档提交不另造业务基线。旧源码中的缺失新手册用文档快照承接，不能据此自行追随浮动main。
+- Runtime `unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402`，完整包入口／manifest／EXE哈希保持下方身份。本阶段只核对Git、远端标签、manifest与EXE；没有重建程序或重新运行业务回归。
+- 下一步交付报告PDF／可复制Markdown，核对文档PR head、远端标签和真实checks；用户布置下一轮目标后按报告任务0继续。新轮合并、客户发行、部署、清理和后台自动化未由本请求授权。
+
+## 已完成主线整合
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包
 
 - 下一批固定基线（复用）：`checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e`，起点为已合入且本机重新验证的主线 `d9677cca84f80dead0c98295f4bc3da38beeb213`。收尾短期分支 `codex/module-integration-closeout-20261013` 的文档PR目标main；最终head／标签／checks和合并状态由远端及Issue52核对。不要把附注标签对象SHA当成提交SHA。
-- 本次文档链接修正检查点：`checkpoint/20261013-module-integration-closeout-links`，起点／文档回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`。恢复模块工作流和历史收尾指向本文的两个锚点；Runtime与下一批共同源码基线不变，下一步核对PR114新head/标签/checks后完成主线文档交接。
+- 上一轮文档链接修正检查点：`checkpoint/20261013-module-integration-closeout-links` / `ec74943edd7211c751d3be25b3997e9e71ba60b8`，PR114已MERGED；main交接 `a2dc605d79697dafbbfc7f84bc75ce638ddb7157` / `checkpoint/20261013-module-integration-closeout-main`。两个恢复与协调锚点已修复，运行包身份不变。
 - 文档PR的main合并使用检查点 `checkpoint/20261013-module-integration-closeout-main`，基点／回退为 `d9677cca84f80dead0c98295f4bc3da38beeb213`；Runtime `verified:218e2d329171f54a4b756b75c89b1cad48f9b402`，其实际提交由远端标签解析，只记录事实，应用源码与包不变。
 - 当前统一内部包入口：`C:/Users/10255/Documents/财税分析工具验收/财税工资_全模块整合_20261013_01/START.cmd`。
 - Runtime运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402` / `checkpoint/20261013-module-integration-source`；manifest SHA256 `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`；EXE SHA256 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。文档／merge提交不冒充运行源码。
