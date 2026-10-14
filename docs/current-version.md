@@ -4,9 +4,9 @@
 
 ## 本分支模块阶段：开票加点测算（Issue74，用户验收待记）
 
-此段只记录本任务，不改变下方统一交付结论。任务：[Issue74](https://github.com/jmgim6276-arch/caishui-suiyue/issues/74)，父任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)；分支 `codex/next-74-invoice-uplift`，PR目标 `main`。固定业务Base `11d49319e2e39cd6be86ecff55def5d5366aa50e` / `checkpoint/20261013-module-integration-closeout`；本阶段拟检查点 `checkpoint/20261014-invoice-uplift-source`，Runtime `pending:checkpoint/20261014-invoice-uplift-source`。蓝白原版布局、固定元、毛利率参考弹窗和全文同屏结果见[模块记录](ui-redesign/INVOICE_UPLIFT_QT_20261014.md)。具体PR/head、视觉和候选身份由后续冻结凭证填写，不将未提交源码当成已交付版本。
+此段只记录本任务，不改变下方统一交付结论。任务：[Issue74](https://github.com/jmgim6276-arch/caishui-suiyue/issues/74)，父任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)；分支 `codex/next-74-invoice-uplift`，PR目标 `main`。固定业务Base `11d49319e2e39cd6be86ecff55def5d5366aa50e` / `checkpoint/20261013-module-integration-closeout`；本阶段拟检查点 `checkpoint/20261014-invoice-uplift-visual-fix-01`，Runtime `pending:checkpoint/20261014-invoice-uplift-visual-fix-01`。蓝白原版布局、固定元、毛利率参考弹窗和全文同屏结果见[模块记录](ui-redesign/INVOICE_UPLIFT_QT_20261014.md)。具体PR/head、视觉和候选身份由后续冻结凭证填写，不将未提交源码当成已交付版本。
 
-本次已实际完成原生N0七slots（10/0/0，无图）、两个窗口各144组全文及保存核验，私有／共享测试和完整business_engine均编译exit0。静态10项9通过，`build-readiness`未识别两份构建生成头的原失败保留。用户74-R1仅做毛利率弹窗、不新增社保／专项；74-R2本次额外最多2轮自动视觉，历史U2预算不重置，实际用量按模块凭证记录。共享扩展回归、视觉与完整候选仍在进行，用户验收待本会话实际结论。
+本次已实际完成原生N0七slots（10/0/0，无图）、两个窗口各144组全文及保存核验；共享N1十九slots实际21/0/0，含54场景、原oracle及动画时序，无图并已明确释放时段。私有／共享测试和完整business_engine均编译exit0。静态10项9通过，`build-readiness`未识别两份构建生成头的原失败保留。用户74-R1仅做毛利率弹窗、不新增社保／专项；74-R2本次额外最多2轮自动视觉，历史U2预算不重置，实际用量按模块凭证记录。视觉与完整候选运行验证仍待各自实际开始编号，用户验收待本会话实际结论。
 
 统一现役包继续使用下方 `财税工资_全模块整合_20261013_01/START.cmd`，源码／manifest／EXE身份不变。2026-10-14本轮实际扫描5530项，5528匹配；两份费用报销模板（横版3行、竖版6行）仍与原manifest不符，旧包／清单保留。新候选只能在新目录中从完整回退包提取符合原声明哈希的两模板，并逐项记录来源，不覆盖旧包、不改旧清单。统一包历史“全部匹配”记录不是本轮复核结果。
 
@@ -48,3 +48,8 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 运行回退用 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` **整目录**，源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`、EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`未变。各模块候选、旧包、工作树、分支和测试输出全部保留，未清理；全局记忆／客户发行／部署不在范围。
 
 交接时先核对本标签、远端PR/head/checks、Issue52与模块Issue，确认本轮已合入事实。后续新功能按其Issue与本固定基线另开任务；新整合包试用验收独立记录。全部历史快照见 [历史版本](current-version-history.md)。
+
+
+### Issue74视觉阶段追加记录（2026-10-14）
+
+V1的9张捕图已逐图检查，3/0/0、exit0；发现正文沿用旧深蓝配色且标题过长，用户授权本轮额外两轮中的1/2已使用。协调者确认同范围修正，标题与私有预览已修好；纯无窗口修正测试5/0/0，exit0，完整business_engine Release -O2也已重新编译exit0。候选_02源码目标检查点为 `checkpoint/20261014-invoice-uplift-visual-fix-01`，当前运行状态pending，尚未完成修正后的N1、V2、整包运行验证或用户验收。须分别取得N1/V2实际开始ID；本次不重置历史U2，也不把截图许可视为时段许可。具体EXE和源码快照身份见模块记录。

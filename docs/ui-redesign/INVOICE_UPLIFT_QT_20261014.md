@@ -34,7 +34,7 @@ GUI-74-N0：10 Pass / 0 Fail / 0 Skip，exit=0，无截图。覆盖144组原版�
 
 完整 `business_engine` Release `-O2` 已实际编译exit0；全局无 `-ffloat-store`，既有注销报告单文件例外保留。静态10项中9项通过；`build-readiness.ps1` 报 `caishui-version.h`、`account-endpoint.h` 未解析，原门槛只扫描源码目录、未识别构建生成头及条件包含；原失败保留，未改脚本，不能将其写成通过。实际qmake构建与静态门槛分开记录。首次私有测试编译因Qt5.9不支持 `qEnvironmentVariable` 失败，改用 `qgetenv` 后重编通过，原失败日志保留。
 
-共享受影响回归、视觉轮次和完整候选验证尚在进行，以后续冻结凭证为准。历史测试数字不计入本轮通过。首个ABA采用本基线 `invoice-uplift→annual-planning→invoice-uplift`；与本轮Issue68新实现的组合由协调者在冻结两个head后另行安排，未将基线组合扩写为新模块整合通过。
+GUI-74-N1共享受影响回归实际完成19个指定slots，21 Pass / 0 Fail / 0 Skip，exit0，67256ms，无截图并已明确释放时段。覆盖54场景、原函数／对话框／优化器／行业表／工资表及269组原报告oracle、全文保存、单位／草稿／导航和动画时序。明确使用Windows平台，移除 `SYY_REDUCE_MOTION` 以保留原动画断言，`SYY_SKIP_CAPTURE=1`且清空其他capture环境；没有修改源码断言。详见[共享回归凭证](evidence/invoice-uplift-shared-n1-20261014.json)。视觉轮次和完整候选运行验证待各自实际开始编号。历史测试数字不计入本轮通过。首个ABA采用本基线 `invoice-uplift→annual-planning→invoice-uplift`；与本轮Issue68新实现的组合由协调者在冻结两个head后另行安排，未将基线组合扩写为新模块整合通过。
 
 ## 完整包、回退与用户验收安排
 
@@ -47,3 +47,20 @@ GUI-74-N0：10 Pass / 0 Fail / 0 Skip，exit=0，无截图。覆盖144组原版�
 运行回退：`C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd`整目录；源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`，EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。源码回退另建worktree至固定11d基线，保留当前现场。
 
 继续保留：统一整合包用户整体验收待记、奖金额外压缩39px历史压力失败、干净Windows／生产账号／全部原报告等价未验。本任务不宣称消除这些限制，不执行客户发布、部署、清理或自动委派。
+
+
+## ??????????2026-10-14?
+
+V1?????????????9????1248?828?1360?860???????????????????????????exit0?3/0/0??????SHA256?[evidence.json](evidence/invoice-uplift-v1/evidence.json)????????????????????????????????????????????
+
+??????????2??V1??1/2??U2?????????????????????invoice-uplift?????????????????????FullPreview??BlueSamplePreview??????????????????????????HTML??????????????????????
+
+??????????business_engine Release -O2 exit0?EXE SHA256 `cf2791e94ca94308edb03b480a470b3e4ea8e68d6ab805dddcd8876dd976ecdd`?????EXE `d24b0aeb76e1d47749c75a159ad3cb04e9652fc4ce1e4c4cbf6ac3dc645d0d03`?????EXE `ed600284bae1a1d321075223bb835ff291a8c6a22872a8d1a7f32d19894358ac`?????????5/0/0?exit0????????? `1efd7545c510d9f8044f5903770217e9a1e1de273a147d6e2cb144f8f16cbc52`??????????N1?V2????? `build/run-invoice-v1-fix-n1.ps1`?`build/run-invoice-visual-v2.ps1`?????????????????ID?????????????V2??????????_02????????????
+
+## 视觉复核与修正冻结（2026-10-14）
+
+V1按协调者实际桌面时段完成：9张图覆盖1248×828／1360×860的空态、小规模／一般纳税人结果、错误及毛利率弹窗；测试exit0，3/0/0。图片与逐图SHA256见[evidence.json](evidence/invoice-uplift-v1/evidence.json)。发现两项视觉不符：结果正文仍用旧深蓝底浅字；标题显示长业务介绍而不是“开票加点测算”。
+
+用户授权本次最多额外2轮，V1计为1/2，旧U2不重置。按协调者确认的既有页面范围，只针对invoice-uplift将页标题固定为“开票加点测算”，并仅在私有FullPreview中把BlueSamplePreview的旧暗色内容转为页面蓝白色；不改计算、完整原文、保存HTML或其他场景。现有图片保持原样作为失败前证据。
+
+修正代码已编译：完整business_engine Release -O2 exit0，EXE SHA256 `cf2791e94ca94308edb03b480a470b3e4ea8e68d6ab805dddcd8876dd976ecdd`；私有测试EXE `d24b0aeb76e1d47749c75a159ad3cb04e9652fc4ce1e4c4cbf6ac3dc645d0d03`；共享测试EXE `ed600284bae1a1d321075223bb835ff291a8c6a22872a8d1a7f32d19894358ac`。纯无窗口修正测试5/0/0，exit0；冻结源码语义快照 `1efd7545c510d9f8044f5903770217e9a1e1de273a147d6e2cb144f8f16cbc52`。更新后的私有／共享N1与V2脚本分别为 `build/run-invoice-v1-fix-n1.ps1`、`build/run-invoice-visual-v2.ps1`；两者仍待协调者分别发实际桌面开始ID，不能据批次许可自行启动。V2尚未运行，完整新候选_02尚未组装，用户验收待记。

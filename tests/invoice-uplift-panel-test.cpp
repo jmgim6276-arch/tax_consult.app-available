@@ -62,6 +62,7 @@ class InvoiceUpliftPanelTest : public QObject {
 private slots:
     void completeOriginalOracle();
     void originalBoundaryContract();
+    void previewPaletteContract();
     void referenceSelectionAndCancel();
     void pageContractAndLifecycle();
     void fullOutputMatrix_data();
@@ -147,11 +148,29 @@ void InvoiceUpliftPanelTest::referenceSelectionAndCancel()
     QCOMPARE(reopened.result(),int(QDialog::Accepted));
 }
 
+void InvoiceUpliftPanelTest::previewPaletteContract()
+{
+    const QString blueSample=QStringLiteral(
+        "<h3>原版计算过程与说明</h3><div style='background-color:#103D6B;"
+        "border:1px solid #1768B3;color:#F7FBFF;padding:18px;line-height:150%'>"
+        "<p><span style='color:#FFFFFF'>原文金额</span>"
+        "<span style='color:#8DE5F4'>蓝色说明</span></p></div>");
+    const auto preview=InvoiceUpliftUi::FullPreview(blueSample);
+    QVERIFY(preview.contains(QStringLiteral("background-color:#FFFFFF"),Qt::CaseInsensitive));
+    QVERIFY(preview.contains(QStringLiteral("color:#163A5F"),Qt::CaseInsensitive));
+    QVERIFY(preview.contains(QStringLiteral("color:#164B82"),Qt::CaseInsensitive));
+    QVERIFY(preview.contains(QStringLiteral("color:#1768B3"),Qt::CaseInsensitive));
+    QVERIFY(!preview.contains(QStringLiteral("background-color:#103D6B"),Qt::CaseInsensitive));
+    QVERIFY(preview.contains(QStringLiteral("border:1px solid #1768B3"),Qt::CaseInsensitive));
+    QCOMPARE(Text(preview),QStringLiteral("原文金额蓝色说明"));
+}
+
 void InvoiceUpliftPanelTest::pageContractAndLifecycle()
 {
     MainWindow window;window.resize(1248,828);window.show();
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("invoice-uplift"));QTest::qWait(50);
+    QCOMPARE(workspace->findChild<QLabel*>("pageDescription")->text(),QStringLiteral("开票加点测算"));
     auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);
     QVERIFY(unit->isHidden());QCOMPARE(unit->currentIndex(),0);
     QVERIFY(workspace->findChild<QPushButton*>("smartTaxBack")->isHidden());
@@ -222,6 +241,10 @@ void InvoiceUpliftPanelTest::fullOutputMatrix()
         const auto expected=SmartTaxEngine::Calculate(request);QVERIFY(expected.ok);
         QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
         QTRY_COMPARE(browser->toPlainText().simplified(),OriginalText(expected.detailHtml));
+        const QString previewHtml=browser->toHtml();
+        QVERIFY(previewHtml.contains(QStringLiteral("background-color:#FFFFFF"),Qt::CaseInsensitive));
+        QVERIFY(previewHtml.contains(QStringLiteral("color:#163A5F"),Qt::CaseInsensitive));
+        QVERIFY(!previewHtml.contains(QStringLiteral("background-color:#103D6B"),Qt::CaseInsensitive));
         QTRY_COMPARE(browser->verticalScrollBar()->maximum(),0);
         QCOMPARE(browser->horizontalScrollBar()->maximum(),0);
         QVERIFY2(browser->document()->size().height()<=browser->viewport()->height()+1,

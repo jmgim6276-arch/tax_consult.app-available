@@ -234,6 +234,20 @@ inline QString FullPreview(QString detail)
     // paragraph, formula and amount; saved engine HTML is never rewritten.
     detail.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>原版计算过程与说明</h3>"),
         QRegularExpression::CaseInsensitiveOption));
+    // The reference page uses the existing blue/white application palette.
+    // BlueSamplePreview also serves legacy sample screens whose dark treatment
+    // is unsuitable for this page, so normalize only this invoice-uplift view.
+    detail.replace(QStringLiteral("background-color:#103D6B"),QStringLiteral("background-color:#FFFFFF"),
+        Qt::CaseInsensitive);
+    const QPair<const char*,const char*> textColors[]={
+        {"#F7FBFF","#163A5F"},{"#FFFFFF","#164B82"},{"#8DE5F4","#1768B3"},
+        {"#D6EAFF","#164B82"},{"#9FDBFF","#1768B3"},{"#B8DFFF","#164B82"}
+    };
+    for(const auto& color:textColors) {
+        const auto expression=QRegularExpression(QStringLiteral("(?<!-)color\\s*:\\s*%1")
+            .arg(QString::fromLatin1(color.first)),QRegularExpression::CaseInsensitiveOption);
+        detail.replace(expression,QStringLiteral("color:")+QString::fromLatin1(color.second));
+    }
     detail.replace(QStringLiteral("padding:18px;line-height:1.8"),
         QStringLiteral("padding:4px 8px;line-height:115%;font-size:14px"));
     detail.replace(QStringLiteral("padding:18px;line-height:150%"),
