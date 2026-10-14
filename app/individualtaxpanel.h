@@ -5,6 +5,8 @@
 #include "dialogs/socialcontributiondialog.h"
 #include "dialogs/deductionitemsdialog.h"
 #include "dialogs/scenariohelpdialog.h"
+#include "dialogs/sourceinfodialog.h"
+#include <QDialogButtonBox>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFileDialog>
@@ -39,6 +41,7 @@ public:
             "QLineEdit,QComboBox{background:white;color:#163A5F;border:1px solid #C7D9EE;"
             "border-radius:3px;min-height:25px;padding:0 4px;font-size:14px;}"
             "QLineEdit:focus,QComboBox:focus{border:2px solid #1768B3;padding:0 3px;}"
+            "QLineEdit:disabled{background:#F0F4F8;color:#687B8A;border-color:#D3DDE7;}"
             "QPushButton{background:#1768B3;color:white;border:1px solid #1768B3;"
             "border-radius:3px;padding:3px 7px;font-size:14px;}"
             "QPushButton:hover{background:#125DA6;}QPushButton:focus{border:2px solid #4C8DD9;}"
@@ -47,6 +50,7 @@ public:
             "QPushButton:disabled{background:#EAF0F6;color:#596572;border-color:#D3DDE7;}"
             "QPushButton[article=\"true\"]:disabled{background:transparent;color:#596572;}"
             "QPushButton[help=\"true\"]{background:white;color:#1768B3;padding:0;border:0;}"
+            "QPushButton[help=\"true\"]:disabled{background:transparent;color:#687B8A;}"
             "QTextBrowser{background:#103D6B;color:#F7FBFF;border:1px solid #C7D9EE;padding:3px;}"));
         auto root=new QVBoxLayout(this);root->setContentsMargins(10,4,10,4);root->setSpacing(5);
         auto heading=new QHBoxLayout;heading->setSpacing(8);
@@ -92,6 +96,8 @@ public:
                 i==0?QStringLiteral("定期定额个税计算方式说明"):i==1?QStringLiteral("核定利润率个税计算方式说明"):
                 QStringLiteral("核定附征率个税计算方式说明"),articles[i]));
             if(i==0)top->addWidget(Article(QStringLiteral("以下额度和税率在哪里查？"),"article-2-11"));
+            if(i==3){auto rates=new QPushButton(QStringLiteral("五级税率表"),block);rates->setProperty("article",true);rates->setObjectName("individualRateTable");
+                top->addWidget(rates);connect(rates,&QPushButton::clicked,this,[this](){ShowRates();});}
             column->addLayout(top);
             if(i==0) {
                 auto fields=new QHBoxLayout;fields->setSpacing(6);
@@ -136,7 +142,8 @@ public:
             connect(controller,&CalculatorController::Completed,this,[this,i](const SmartTaxResult& result){
                 QString error;if(!m_active || !Allowed() || !ConfigurationCurrent(i,&error)){Invalidate(i);if(!error.isEmpty())Fail(error);return;}
                 if(!result.ok){Fail(result.error);return;}
-                m_results[i]=result;m_html[i]=Render(result);m_output[i]->setHtml(m_html[i]);m_save[i]->setEnabled(true);m_status->clear();FitResults();Changed();
+                m_results[i]=result;m_html[i]=Render(result,i);m_reports[i]=renderReport?renderReport(result,Scenario(i)):QString();
+                m_output[i]->setHtml(m_html[i]);m_save[i]->setEnabled(true);m_status->clear();FitResults();Changed();
             });
             connect(save,&QPushButton::clicked,this,[this,i](){
                 const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存个体户测算结果"),QStringLiteral("个体户测算.html"),"HTML (*.html)");
@@ -153,6 +160,8 @@ public:
         auto bottom=new QHBoxLayout;bottom->setSpacing(8);
         auto help=new QPushButton(QStringLiteral("计税口径与帮助"),this);help->setProperty("article",true);help->setObjectName("individualHelp");bottom->addWidget(help);
         connect(help,&QPushButton::clicked,this,[this](){if(!Allowed())return;ScenarioHelpDialog dialog(Scenario(0),this);dialog.exec();});
+        auto costs=new QPushButton(QStringLiteral("成本费用原文"),this);costs->setProperty("article",true);costs->setObjectName("individualCostHelp");bottom->addWidget(costs);
+        connect(costs,&QPushButton::clicked,this,[this](){if(!Allowed())return;SourceInfoDialog dialog("qgthcbdlg",this);dialog.exec();});
         auto business=new QPushButton(QStringLiteral("经营所得单项测算"),this);business->setProperty("article",true);business->setObjectName("individualBusinessIncome");bottom->addWidget(business);
         connect(business,&QPushButton::clicked,this,[this](){if(Allowed() && openBusinessIncome)openBusinessIncome();});
         m_status=new QLabel(this);m_status->setObjectName("individualStatus");m_status->setWordWrap(true);m_status->setStyleSheet("font-size:12px;color:#A32920;");bottom->addWidget(m_status,1);
@@ -228,9 +237,10 @@ protected:
 private:
     QString SavedSection(int index) const {
         const auto scenario=Scenario(index);const auto& result=m_results[index];
-        if(renderReport){QString report=renderReport(result,scenario);const int begin=report.indexOf('>',report.indexOf("<body"))+1;
-            const int end=report.lastIndexOf("</body>");return begin>0 && end>=begin?report.mid(begin,end-begin):report;}
+        if(!m_reports[index].isEmpty()){const QString& report=m_reports[index];const int begin=report.indexOf('>',report.indexOf("<body"))+1;
+            const int end=report.lastIndexOf("</body>");return "<div style='background:#103D6B;color:#F7FBFF;padding:8px'>"+m_html[index]+"</div>"+(begin>0 && end>=begin?report.mid(begin,end-begin):report);}
         QString html="<h2>"+scenario.title.toHtmlEscaped()+"</h2>"+m_html[index];
+        for(const auto& note:result.notes)html+="<p>"+note.toHtmlEscaped()+"</p>";
         for(const auto& row:result.rows)html+="<p>"+row.label.toHtmlEscaped()+": "+Money(row.value)+(row.percent?"%":QStringLiteral(" 元"))+" "+row.explanation.toHtmlEscaped()+"</p>";
         html+=result.detailHtml+QStringLiteral("<h3>计税口径</h3><p>")+result.basis.toHtmlEscaped()+QStringLiteral("</p><h3>本次参数（金额：元）</h3>");
         for(const auto& field:scenario.fields){const double value=result.inputsInYuan.value(field.id);
@@ -241,11 +251,12 @@ private:
     bool Allowed() const{return !authorized || authorized();}
     void Changed(){if(resultChanged)resultChanged();}
     void Fail(const QString& message){m_status->setText(message);}
-    void Invalidate(int i){if(m_controller[i])m_controller[i]->Invalidate();m_html[i].clear();m_results[i]=SmartTaxResult();
+    void Invalidate(int i){if(m_controller[i])m_controller[i]->Invalidate();m_html[i].clear();m_reports[i].clear();m_results[i]=SmartTaxResult();
         if(m_output[i])m_output[i]->clear();if(m_save[i])m_save[i]->setEnabled(false);if(m_status)m_status->clear();Changed();}
     QLineEdit* Edit(const QString& key,const QString& value,bool money,int section){
         auto edit=new QLineEdit(value,this);edit->setObjectName("individualInput_"+(section<0?QStringLiteral("common"):Id(section))+"_"+key);
         edit->setMinimumWidth(48);edit->setMaximumWidth(section==1 || section==2?155:QWIDGETSIZE_MAX);edit->setMaxLength(32);edit->setAccessibleName(key);
+        for(const auto& field:Scenario(section<0?0:section).fields)if(field.id==key){edit->setAccessibleName(field.label);edit->setToolTip(field.hint);break;}
         if(section>=0)m_fields[section][key]=edit;if(money)m_money<<edit;
         connect(edit,&QLineEdit::textChanged,this,[this,section,key](){
             if(section<0)ClearResults();else {if(section==3 && (key=="social" || key=="fund"))m_social=SocialContributionRules();
@@ -270,15 +281,50 @@ private:
         SetMoney("social",amounts.employeeSocial);SetMoney("fund",amounts.employeeHousing);Invalidate(3);}
     void ConfigureDeductions(){if(!Allowed())return;DeductionItemsDialog dialog(m_deductions,this);
         if(dialog.exec()!=QDialog::Accepted || !Allowed())return;m_deductions=dialog.Selection();SetMoney("special",m_deductions.result.monthlySpecialCents);Invalidate(3);}
+    void ShowRates(){
+        if(!Allowed())return;QDialog dialog(this);dialog.setObjectName("individualRateDialog");dialog.setWindowTitle(QStringLiteral("经营所得五级税率表（原算法）"));dialog.resize(600,370);
+        auto layout=new QVBoxLayout(&dialog);auto text=new QTextBrowser(&dialog);text->setObjectName("individualRateText");layout->addWidget(text);
+        text->setHtml(QStringLiteral("<h3>经营所得五级超额累进税率</h3><table cellpadding='6'><tr><th>全年应纳税所得额</th><th>税率</th><th>速算扣除数（元）</th></tr>"
+            "<tr><td>不超过30000元</td><td>5%</td><td>0</td></tr><tr><td>超过30000至90000元</td><td>10%</td><td>1500</td></tr>"
+            "<tr><td>超过90000至300000元</td><td>20%</td><td>10500</td></tr><tr><td>超过300000至500000元</td><td>30%</td><td>40500</td></tr>"
+            "<tr><td>超过500000元</td><td>35%</td><td>65500</td></tr></table><p>沿用本软件原计算口径；个体户按原200万元以内部分减半规则计算，个人独资企业/合伙企业不套用该项减半。非正所得个税为0。</p>"));
+        auto buttons=new QDialogButtonBox(QDialogButtonBox::Close,&dialog);buttons->button(QDialogButtonBox::Close)->setText(QStringLiteral("返回表单"));
+        layout->addWidget(buttons);connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);dialog.exec();
+    }
     static double Value(const SmartTaxResult& result,const QString& key){for(const auto& row:result.rows)if(row.id==key)return row.value;return 0;}
     static QString Money(double value){return QString::number(value,'f',2);}
-    static QString Render(const SmartTaxResult& r){
-        // Formula wording is deliberately not replaced until Issue65 Q1 is resolved.
-        QString html=QStringLiteral("<p style='margin:0'>缴增值税：<b>%1</b> 元，缴附加税：<b>%2</b> 元，缴个税：<b>%3</b> 元</p>")
-            .arg(Money(Value(r,"vat")),Money(Value(r,"surcharge")),Money(Value(r,"incomeTax")));
+    static QString Render(const SmartTaxResult& r,int index){
+        const auto& v=r.inputsInYuan;const double taxable=Value(r,"taxable");QString formula;
+        if(index==0){
+            formula=QStringLiteral("期间核定额度%1元，免征额度%2元；").arg(Money(Value(r,"assessed")),Money(Value(r,"exempt")));
+            if(v.value("gross")-Value(r,"vat")<=Value(r,"exempt"))formula+=QStringLiteral("收入减增值税未超免征额度，个税为0。");
+            else {formula+=(v.value("gross")-Value(r,"vat")<=Value(r,"assessed")?QStringLiteral("基数＝核定额度－免征额度＝"):QStringLiteral("基数＝总收入－增值税－免征额度＝"))+Money(taxable)+QStringLiteral("元；");
+                formula+=QStringLiteral("个税按基数×%1%，200万元以内部分减半。").arg(QString::number(v.value("levyRate"),'g',12));}
+        } else if(index==1)formula=QStringLiteral("利润＝（总收入－增值税）×%1%＝%2元；").arg(QString::number(v.value("profitRate"),'g',12),Money(taxable));
+        else if(index==2)formula=QStringLiteral("个税按（总收入－增值税）×%1%，计税基数%2元，200万元以内部分减半。").arg(QString::number(v.value("levyRate"),'g',12),Money(taxable));
+        else {
+            formula=QStringLiteral("利润＝总收入－总成本费用%1－增值税－附加税").arg(Money(v.value("cost")));
+            if(v.value("deduct")==1){const double months=v.value("quarters")*3;
+                formula+=QStringLiteral("－基本减除费用%1－社保%2－公积金%3－专项附加扣除%4")
+                    .arg(Money(5000*months),Money(v.value("social")*months),Money(v.value("fund")*months),Money(v.value("special")*months));}
+            formula+=QStringLiteral("＝%1元；").arg(Money(taxable));
+        }
+        if(index==1 || index==3){
+            if(taxable<=0)formula+=QStringLiteral("非正所得，个税为0。");
+            else {const double rate=taxable<=30000?5:taxable<=90000?10:taxable<=300000?20:taxable<=500000?30:35;
+                const double deduction=taxable<=30000?0:taxable<=90000?1500:taxable<=300000?10500:taxable<=500000?40500:65500;
+                formula+=QStringLiteral("个税＝利润×%1%－速算扣除数%2").arg(QString::number(rate),QString::number(deduction));
+                formula+=(index==1 || v.value("individual")==1)?QStringLiteral("，再按200万元以内部分减半。"):QStringLiteral("，不适用个体户减半。");}
+        }
+        const QString vatNote=v.value("timing")==1 && v.value("quarters")>1 && Value(r,"vat")>0?
+            QStringLiteral("（前%1季度免税额度%2元）").arg(QString::number(v.value("quarters")-1),Money(300000*(v.value("quarters")-1))):QString();
+        QString html=QStringLiteral("<p style='margin:0'>缴增值税：<b>%1</b> 元%4，缴附加税：<b>%2</b> 元，缴个税：<b>%3</b> 元</p>")
+            .arg(Money(Value(r,"vat")),Money(Value(r,"surcharge")),Money(Value(r,"incomeTax")),vatNote);
         html+=QStringLiteral("<p style='margin:0'>整体缴税：<b>%1</b> 元，综合税负：<b>%2%</b>，税后到手：<b>%3</b> 元</p>")
             .arg(Money(Value(r,"tax")),Money(Value(r,"tax")/r.inputsInYuan["gross"]*100),Money(Value(r,"balance")));
-        for(const auto& note:r.notes)html+="<p style='margin:0;color:#A8D7FF'>"+note.toHtmlEscaped()+"</p>";
+        html+="<p style='margin:0;color:#C1E0FF'>"+formula.toHtmlEscaped()+"</p>";
+        // Keep the original engine notes in the full saved report; the visible
+        // formula above explicitly uses the same immutable inputs and basis.
         return html;
     }
     void FitResults(){for(int i=0;i<4;++i){auto browser=m_output[i];if(!browser || m_html[i].isEmpty())continue;
@@ -301,7 +347,7 @@ private:
     QPushButton* m_calculate[4]={};
     QPushButton* m_save[4]={};
     SmartTaxResult m_results[4];
-    QString m_html[4];
+    QString m_html[4],m_reports[4];
     SocialContributionRules m_social;
     DeductionSnapshot m_deductions;
 };

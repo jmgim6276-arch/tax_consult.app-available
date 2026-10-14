@@ -22,6 +22,35 @@ class IndividualTaxPanelTest : public QObject
     QPushButton* Save(IndividualTaxPanel& panel,int i){return panel.findChild<QPushButton*>("individualSave_"+IndividualTaxPanel::Id(i));}
     QTextBrowser* Output(IndividualTaxPanel& panel,int i){return panel.findChild<QTextBrowser*>("individualResult_"+IndividualTaxPanel::Id(i));}
 private slots:
+    void authorizedVisualBatch() {
+        const QString directory=QString::fromLocal8Bit(qgetenv("SYY_INDIVIDUAL_CAPTURE"));
+        if(directory.isEmpty())QSKIP("Native capture is optional and requires the current task's explicit screenshot budget");
+        QVERIFY(QDir().mkpath(directory));
+        for(const QSize size:{QSize(1248,828),QSize(1360,860)}){
+            MainWindow window;window.resize(size);window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("individual-fixed"));
+            auto panel=static_cast<IndividualTaxPanel*>(workspace->findChild<QWidget*>("individualTaxPanel"));QVERIFY(panel);
+            const QString prefix=directory+"/individual-"+QString::number(size.width());QTest::qWait(100);
+            QVERIFY(window.grab().save(prefix+"-empty.png"));
+            Set(*panel,0,"gross",5787458);Set(*panel,0,"assessedMonthly",45525);Set(*panel,0,"exemptMonthly",20000);Set(*panel,0,"levyRate",1.5);
+            Set(*panel,1,"profitRate",10);Set(*panel,2,"levyRate",2);Set(*panel,3,"cost",20000);Set(*panel,3,"deduct",1);
+            Set(*panel,3,"social",407.91);Set(*panel,3,"fund",336);Set(*panel,3,"special",833.67);
+            for(int i=0;i<4;++i){panel->Calculate(i);QTRY_VERIFY(Save(*panel,i)->isEnabled());}QTest::qWait(100);
+            QVERIFY(window.grab().save(prefix+"-four-results.png"));
+            if(size.width()==1248){
+                bool captured=false;QTimer::singleShot(80,panel,[&](){auto dialog=panel->findChild<QDialog*>("individualRateDialog");if(dialog){captured=dialog->grab().save(prefix+"-rate-table.png");dialog->reject();}});
+                panel->findChild<QPushButton*>("individualRateTable")->click();QVERIFY(captured);
+                captured=false;QTimer::singleShot(80,panel,[&](){auto dialog=panel->findChild<SocialContributionDialog*>();if(dialog){captured=dialog->grab().save(prefix+"-social.png");dialog->reject();}});
+                panel->findChild<QPushButton*>("individualSocialEdit")->click();QVERIFY(captured);
+                captured=false;QTimer::singleShot(80,panel,[&](){auto dialog=panel->findChild<DeductionItemsDialog*>();if(dialog){captured=dialog->grab().save(prefix+"-deductions.png");dialog->reject();}});
+                panel->findChild<QPushButton*>("individualDeductionEdit")->click();QVERIFY(captured);
+            }
+            Set(*panel,3,"deduct",0);Set(*panel,3,"individual",0);panel->Calculate(3);QTRY_VERIFY(Save(*panel,3)->isEnabled());QTest::qWait(50);
+            QVERIFY(window.grab().save(prefix+"-ordinary-no-deductions.png"));
+            workspace->findChild<QComboBox*>("smartTaxUnit")->setCurrentIndex(1);panel->Calculate(0);QTRY_VERIFY(Save(*panel,0)->isEnabled());QTest::qWait(50);
+            QVERIFY(window.grab().save(prefix+"-wan.png"));
+            qobject_cast<QLineEdit*>(panel->Inputs(0)["gross"])->clear();panel->Calculate(0);QTest::qWait(50);QVERIFY(window.grab().save(prefix+"-error.png"));
+        }
+    }
     void completeIndividualOracle() {
         QFile file(QFINDTESTDATA("smart-tax/dialog-oracle.json"));QVERIFY(file.open(QIODevice::ReadOnly));
         const auto cases=QJsonDocument::fromJson(file.readAll()).array();int compared=0;
@@ -82,10 +111,13 @@ private slots:
         Set(*panel,0,"gross",5787458);Set(*panel,0,"assessedMonthly",45525);Set(*panel,0,"exemptMonthly",20000);
         Set(*panel,3,"deduct",1);Set(*panel,3,"social",407.91);
         for(int i=0;i<4;++i){panel->Calculate(i);QTRY_VERIFY(Save(*panel,i)->isEnabled());}
-        QTest::qWait(50);
+        for(const QSize size:{QSize(1248,828),QSize(1360,860)}){window.resize(size);QTest::qWait(50);
         for(int i=0;i<4;++i){auto output=Output(*panel,i);QVERIFY(output->isVisible());
             QVERIFY2(output->property("individualTextFits").toBool(),qPrintable(QString("section %1, viewport %2x%3, document %4").arg(i).arg(output->viewport()->width()).arg(output->viewport()->height()).arg(output->document()->size().height())));
             QCOMPARE(output->verticalScrollBar()->maximum(),0);QVERIFY(panel->rect().contains(output->mapTo(panel,QPoint(output->width()-1,output->height()-1))));}
+        for(auto control:panel->findChildren<QWidget*>())if(control->isVisible() && (qobject_cast<QLineEdit*>(control) || qobject_cast<QPushButton*>(control) || qobject_cast<QComboBox*>(control)))
+            QVERIFY2(window.rect().contains(QRect(control->mapTo(&window,QPoint()),control->size())),qPrintable(control->objectName()));
+        }
         const QString html=workspace->ResultHtml();QVERIFY(html.contains(QStringLiteral("本次参数")));QVERIFY(html.contains("407.91"));
         for(int i=0;i<4;++i)QVERIFY(html.contains(IndividualTaxPanel::Scenario(i).title));
         auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);unit->setCurrentIndex(1);QVERIFY(panel->UsesWan());
@@ -150,6 +182,31 @@ private slots:
         QTRY_VERIFY(panel.findChild<QLabel*>("individualStatus")->text().contains(QStringLiteral("至少输入一项")));QVERIFY(panel.ResultHtml().isEmpty());
         Set(panel,0,"gross",-1);panel.Calculate(0);QVERIFY(panel.findChild<QLabel*>("individualStatus")->text().contains(QStringLiteral("大于0")));
     }
+    void formulaBranchesAndHelp() {
+        IndividualTaxPanel panel;panel.resize(1000,680);panel.show();panel.SetActive(true);
+        Set(panel,0,"gross",5787458);Set(panel,0,"assessedMonthly",45525);Set(panel,0,"exemptMonthly",20000);Set(panel,0,"levyRate",1.5);
+        Set(panel,1,"profitRate",10);Set(panel,2,"levyRate",2);Set(panel,3,"cost",20000);Set(panel,3,"deduct",1);
+        Set(panel,3,"social",407.91);Set(panel,3,"fund",336);Set(panel,3,"special",833.67);
+        for(int i=0;i<4;++i){panel.Calculate(i);QTRY_VERIFY(Save(panel,i)->isEnabled());}
+        QVERIFY(Output(panel,0)->toPlainText().contains("67487.35"));QVERIFY(Output(panel,1)->toPlainText().contains("67685.24"));QVERIFY(Output(panel,2)->toPlainText().contains("94783.13"));
+        for(int i=0;i<3;++i)QVERIFY(!Output(panel,i)->toPlainText().contains(QStringLiteral("－附加税")));
+        const auto books=Output(panel,3)->toPlainText();QVERIFY2(books.contains("5637810.40"),qPrintable(books));QVERIFY2(books.contains("1590483.64"),qPrintable(books));
+        for(const auto& amount:QStringList{"60000.00","4894.92","4032.00","10004.04"})QVERIFY(books.contains(amount));
+        Set(panel,0,"gross",100000);panel.Calculate(0);QTRY_VERIFY(Save(panel,0)->isEnabled());QVERIFY(Output(panel,0)->toPlainText().contains(QStringLiteral("未超免征额度")));
+        Set(panel,0,"gross",300000);panel.Calculate(0);QTRY_VERIFY(Save(panel,0)->isEnabled());QVERIFY(Output(panel,0)->toPlainText().contains(QStringLiteral("基数＝核定额度－免征额度")));
+        Set(panel,3,"deduct",0);Set(panel,3,"cost",400000);panel.Calculate(3);QTRY_VERIFY(Save(panel,3)->isEnabled());QVERIFY(Output(panel,3)->toPlainText().contains(QStringLiteral("非正所得")));
+        Set(panel,3,"cost",0);Set(panel,3,"individual",0);panel.Calculate(3);QTRY_VERIFY(Save(panel,3)->isEnabled());QVERIFY(Output(panel,3)->toPlainText().contains(QStringLiteral("不适用个体户减半")));
+        QString rates;QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<QDialog*>("individualRateDialog");if(dialog){rates=dialog->findChild<QTextBrowser*>("individualRateText")->toPlainText();dialog->reject();}});
+        panel.findChild<QPushButton*>("individualRateTable")->click();QVERIFY(rates.contains("65500"));QVERIFY(rates.contains("40500"));
+        QString costs;QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<SourceInfoDialog*>();if(dialog){costs=dialog->findChild<QTextBrowser*>("sourceInfoText")->toPlainText();dialog->reject();}});
+        panel.findChild<QPushButton*>("individualCostHelp")->click();QVERIFY(costs.contains(QStringLiteral("原版历史说明")));
+    }
 };
-QTEST_MAIN(IndividualTaxPanelTest)
+int main(int argc,char** argv)
+{
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QApplication app(argc,argv);app.setStyle("Fusion");app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
+    QFile style(":/styles/styles.qss");if(style.open(QIODevice::ReadOnly))app.setStyleSheet(QString::fromUtf8(style.readAll()));
+    IndividualTaxPanelTest test;return QTest::qExec(&test,argc,argv);
+}
 #include "individual-tax-panel-test.moc"
