@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## Issue81 租车租金算税独立候选（进行中）
+
+[Issue81](https://github.com/jmgim6276-arch/caishui-suiyue/issues/81) 从固定业务基线 `11d49319e2e39cd6be86ecff55def5d5366aa50e` 独立推进，分支 `codex/next-81-vehicle-rental`，Draft PR目标main。本源码阶段检查点 `checkpoint/20261014-vehicle-rental-ui-source` 仅记录构建/数值验证，界面阶段未完成。只改本场景布局、固定元、协议/员工控件和完整原文结果显示；公式和原文oracle不变，未修改MainWindow。共享范围已有父Issue66协调回执，详见 [模块记录](ui-redesign/VEHICLE_RENTAL_81.md)。
+
+最新源码非界面回归10/0/0，完整business_engine Release及私有/共享测试编译exit0，UI结构静态检查通过；原生首批3/1/0（弹窗按钮可见性失败，正文及ABA通过），保留原失败断言，新增显示前置屏障后待复验。B02未启动即撤回；B03新增返回首页失效、弹窗切页销毁保护和独立原文/滚动断言，等待串行许可。尚无用户验收结论，Runtime为pending本检查点；下方统一包入口和身份继续有效，不能用本次编译产物替代统一完整包。旧包两份费用报销XLS与清单哈希不符的已知事实保持，后续新候选若从回退包恢复原哈希，单列来源，不修改旧包。
+
+源码回退另建11d工作树；运行回退使用 `财税工资_统一整合_20261010_02` 整目录，保留当前树和旧包。下一步：完成弹窗原生复验、视觉核对、新完整候选及独立Draft PR，交本会话用户试用；合并由协调者按用户验收结论执行。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

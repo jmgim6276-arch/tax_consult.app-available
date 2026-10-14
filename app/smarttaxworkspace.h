@@ -38,6 +38,7 @@ class QVariantAnimation;
 class SalaryMeasurementPanel;
 class BonusPlanningPanel;
 class MonthlyPayrollPanel;
+class VehicleRentalPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -105,6 +106,8 @@ private:
     void BuildBatchPlanningPanel();
     void BuildBonusPlanningPanel();
     void BuildSalaryRaisePanel();
+    void BuildVehicleRentalPanel();
+    QPointer<VehicleRentalPanel> m_vehicleRentalPanel;
     void BuildSeverancePanel();
     void UpdateSeveranceResultGeometry();
     void ShowMonthlyPayrollPanel();

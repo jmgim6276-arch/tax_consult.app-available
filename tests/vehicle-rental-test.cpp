@@ -1,0 +1,149 @@
+#include <QtTest>
+#include <QApplication>
+#include <QFile>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QTextDocument>
+#include <QTemporaryDir>
+#include <QDir>
+#include "mainwindow.h"
+#include "smarttaxworkspace.h"
+#include "vehiclerentalpanel.h"
+
+class VehicleRentalTest:public QObject {
+    Q_OBJECT
+private slots:
+    void modalTransaction();
+    void completeResultAndAba();
+    void capture();
+};
+
+void VehicleRentalTest::modalTransaction()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("vehicle-rental"));
+    auto panel=workspace->findChild<QWidget*>("vehicleRentalPanel");QVERIFY(panel);
+    QTRY_VERIFY(panel->isVisible());
+    auto agreement=panel->findChild<QCheckBox*>("vehicleRental_agreement");
+    auto employee=panel->findChild<QCheckBox*>("vehicleRental_employee");
+    auto wages=panel->findChild<QPushButton*>("vehicleRentalWages");
+    QVERIFY(agreement->isChecked());QVERIFY(!employee->isChecked());QVERIFY(!wages->isVisible());
+    employee->setChecked(true);QVERIFY(!wages->isVisible());agreement->setChecked(false);QVERIFY(wages->isVisible());
+    auto salary=panel->findChild<QLineEdit*>("smartTaxInput_salary");QVERIFY(salary);const QString before=salary->text();
+    for(bool accept:{false,true}) {
+        QTimer::singleShot(0,[accept](){
+            auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+            dialog->findChild<QLineEdit*>("vehicleRentalWage_salary")->setText("10000");
+            auto buttons=dialog->findChild<QDialogButtonBox*>();buttons->button(accept?QDialogButtonBox::Ok:QDialogButtonBox::Cancel)->click();
+        });
+        wages->click();QCOMPARE(salary->text(),accept?QString("10000"):before);
+    }
+    QTimer::singleShot(0,[](){
+        auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+        auto edit=dialog->findChild<QLineEdit*>("vehicleRentalWage_salary");QCOMPARE(edit->text(),QString("10000"));
+        edit->setText("-1");dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+        QVERIFY(dialog->isVisible());QVERIFY(!dialog->findChild<QLabel*>("vehicleRentalWageError")->text().isEmpty());dialog->close();
+    });
+    wages->click();QCOMPARE(salary->text(),QString("10000"));
+    QTimer::singleShot(0,[workspace](){
+        auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+        dialog->findChild<QLineEdit*>("vehicleRentalWage_salary")->setText("99999");
+        QVERIFY(workspace->OpenScenario("property-rental"));
+    });
+    wages->click();QVERIFY(workspace->OpenScenario("vehicle-rental"));
+    QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_salary")->text(),QString("10000"));
+}
+
+void VehicleRentalTest::completeResultAndAba()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("vehicle-rental"));
+    auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+    auto field=[workspace](const char* id){return workspace->findChild<QLineEdit*>(QString("smartTaxInput_")+id);};
+    auto combo=[workspace](const char* id){return workspace->findChild<QComboBox*>(QString("smartTaxInput_")+id);};
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
+        window.resize(size);QTest::qWait(50);
+        for(int agreement:{0,1})for(int employee:{0,1})for(int region:{0,1,2}) {
+            field("rent")->setText("10000");field("months")->setText("12");field("salary")->setText("10000");
+            for(const char* id:{"social","fund","special"})field(id)->setText("0");
+            combo("agreement")->setCurrentIndex(combo("agreement")->findData(agreement));
+            combo("employee")->setCurrentIndex(combo("employee")->findData(employee));
+            combo("region")->setCurrentIndex(combo("region")->findData(region));
+            SmartTaxRequest request;request.scenarioId="vehicle-rental";request.unit=SmartTaxRequest::Yuan;
+            request.values={{"rent",10000},{"months",12},{"salary",10000},{"social",0},{"fund",0},{"special",0},
+                {"agreement",agreement},{"employee",employee},{"region",region}};
+            const auto expected=SmartTaxEngine::Calculate(request);QVERIFY(expected.ok);
+            calculate->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+            QTextDocument original;original.setHtml(expected.detailHtml);
+            QString originalText=original.toPlainText();
+            const QString heading=QStringLiteral("原版计算过程与说明");
+            QVERIFY(originalText.startsWith(heading));originalText.remove(0,heading.size());
+            QCOMPARE(result->toPlainText().trimmed(),originalText.trimmed());
+            QTemporaryDir output;QString error;QVERIFY(workspace->SaveResult(output.filePath("result.html"),&error));
+            QFile saved(output.filePath("result.html"));QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            QTest::qWait(20);
+            qInfo()<<"geometry"<<size<<agreement<<employee<<region<<result->document()->size()<<result->viewport()->size();
+            QVERIFY2(result->document()->size().height()<=result->viewport()->height(),"Complete original text exceeds viewport");
+            QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
+            const QRect bounds(result->mapTo(&window,QPoint()),result->size());QVERIFY(window.rect().contains(bounds));
+            auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+            QCOMPARE(outer->verticalScrollBar()->maximum(),0);
+            QCOMPARE(outer->horizontalScrollBar()->maximum(),0);
+        }
+    }
+    field("rent")->setText("800");QVERIFY(workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->OpenScenario("property-rental"));
+    auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);unit->setCurrentIndex(1);
+    QCOMPARE(result->verticalScrollBarPolicy(),Qt::ScrollBarAsNeeded);
+    QVERIFY(workspace->OpenScenario("vehicle-rental"));QCOMPARE(unit->currentIndex(),0);QVERIFY(!unit->isVisible());
+    QCOMPARE(field("rent")->text(),QString("800"));QVERIFY(workspace->ResultHtml().isEmpty());
+    calculate->click();field("rent")->setText("900");QTest::qWait(200);QVERIFY(workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->OpenScenario("salary"));QVERIFY(workspace->OpenScenario("vehicle-rental"));
+    QCOMPARE(field("rent")->text(),QString("900"));QVERIFY(workspace->ResultHtml().isEmpty());
+    calculate->click();workspace->ShowHome();QTest::qWait(200);QVERIFY(workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->OpenScenario("vehicle-rental"));QCOMPARE(field("rent")->text(),QString("900"));
+    calculate->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+    workspace->findChild<QPushButton*>("smartTaxClearResult")->click();QVERIFY(workspace->ResultHtml().isEmpty());
+    QVERIFY(!workspace->findChild<QPushButton*>("smartTaxBack")->isVisible());
+    QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
+    field("rent")->setText("-1");calculate->click();QTest::qWait(200);QVERIFY(workspace->ResultHtml().isEmpty());
+}
+
+void VehicleRentalTest::capture()
+{
+    const QString directory=QString::fromLocal8Bit(qgetenv("SYY_VEHICLE_CAPTURE_DIR"));
+    QVERIFY2(!directory.isEmpty(),"Explicit coordinator-authorized capture directory required");
+    QVERIFY(QDir().mkpath(directory));
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("vehicle-rental"));
+    auto panel=workspace->findChild<QWidget*>("vehicleRentalPanel");QTRY_VERIFY(panel->isVisible());
+    QTest::qWait(100);QVERIFY(window.grab().save(directory+"/01-empty-1248.png"));
+    auto rent=panel->findChild<QLineEdit*>("smartTaxInput_rent");rent->setText("10000");
+    panel->findChild<QLineEdit*>("smartTaxInput_months")->setText("12");
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");calculate->click();
+    QTRY_VERIFY(!workspace->ResultHtml().isEmpty());QTest::qWait(100);
+    QVERIFY(window.grab().save(directory+"/02-signed-1248.png"));
+    panel->findChild<QCheckBox*>("vehicleRental_employee")->setChecked(true);
+    panel->findChild<QCheckBox*>("vehicleRental_agreement")->setChecked(false);
+    QTimer::singleShot(100,[directory](){
+        auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+        dialog->findChild<QLineEdit*>("vehicleRentalWage_salary")->setText("10000");
+        QVERIFY(dialog->grab().save(directory+"/03-wages.png"));
+        dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+    });
+    panel->findChild<QPushButton*>("vehicleRentalWages")->click();calculate->click();
+    QTRY_VERIFY(!workspace->ResultHtml().isEmpty());QTest::qWait(100);
+    QVERIFY(window.grab().save(directory+"/04-employee-1248.png"));
+    window.resize(1360,860);QTest::qWait(100);QVERIFY(window.grab().save(directory+"/05-employee-1360.png"));
+    rent->setText("-1");calculate->click();QTest::qWait(200);
+    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(window.grab().save(directory+"/06-error-1360.png"));
+}
+
+int main(int argc,char** argv)
+{
+    QApplication app(argc,argv);app.setStyle("Fusion");app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
+    QFile style(":/styles/styles.qss");if(style.open(QIODevice::ReadOnly))app.setStyleSheet(QString::fromUtf8(style.readAll()));
+    VehicleRentalTest test;return QTest::qExec(&test,argc,argv);
+}
+#include "vehicle-rental-test.moc"

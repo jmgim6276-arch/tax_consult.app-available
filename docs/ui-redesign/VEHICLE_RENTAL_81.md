@@ -1,0 +1,39 @@
+# Issue81 租车租金算税
+
+任务：[Issue81](https://github.com/jmgim6276-arch/caishui-suiyue/issues/81)，父任务 [Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)。
+
+## 目标与授权
+
+用户提供 `Desktop/模块增改说明/租车租金算税.txt`，授权完成页面、自测、新完整内部候选及任务PR；未授权执行者合并、发布、清理或委派。参考截图 `2026-10-14 202419.png` 仅确定布局、控件及交互，现有蓝白配色、字体、公式、数值和原文保留。该图结果栏为空，完整结果以现有历史 VehicleRental 正文为依据，不编造新正文。
+
+业务基线 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；独立分支 `codex/next-81-vehicle-rental`，PR目标 `main`。文档快照 `acb29b26a1fcd561842793abad6f16bb71a9064e` 不改变业务起点。PR115/116是文档依赖。
+
+协调者 Codex/codex_tui `01a13595-be84-7423-8a84-0296b2ee751e`；执行者 `01a135a9-62df-7ff0-8adb-9b8dc1bc7d6a`。精确共享范围回执见 [协调回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/81#issuecomment-6168456844)。允许 rental 专属 workspace 生命周期、结果分派、私有构建条目和本模块版本记录；不改变公共税务接口。实际未修改 MainWindow。
+
+## 可观察结果与验收
+
+- 固定元，移除页面顶部分类返回、单位选择和问号帮助控件。
+- 租金/周期同排，地区、协议和员工复选框紧凑排列；保留原组合分支。
+- 未签协议且为内部员工时打开工资扣除弹窗；只有有效确认才写回，取消、关闭不改变原值，权限失效不写回。
+- 完整历史结果直接显示，原报告完整保存；未改变原公式、数值或原文 fixture。
+- 1248×828、1360×860下验证完整正文和控件可见、无滚动及裁切；不通过缩小到不可读字号或删除原文达标。
+- 租车→基线房租万元→租车、租车→工资→租车，验证输入/单位恢复、结果隔离、过期回复和共享滚动恢复。
+- 两个缺少确切原文来源的底部资料入口保持禁用并解释缺失，不能冒充可用。
+
+## 验证记录（进行中）
+
+Qt5.9/MinGW5.3 i686 Release `-O2`，不新增全局 `-ffloat-store`。
+
+共享测试程序编译通过；纯计算选定槽 `sourceOracle dialogOracle restoredDialogOracle scenarioContracts retirementDateRegression calculationExamples boundaryAndValidation` 实际 9Pass/0Fail/0Skip（含初始化/清理）。原函数3564、对话数值8745、完整原文1307样本通过；租车分别包含153个数值及48个原文样本。54场景合同涵盖单位和无效输入；不将历史结果写成本轮通过。
+
+最新源码（B03）非界面回归增加presentationContracts，实际10Pass/0Fail/0Skip；结构静态检查通过。完整business_engine和私有/共享测试均编译exit0。
+
+GUI-81-N0-20261014-B01实际exit1、3Pass/1Fail/0Skip、0图：completeResultAndAba通过24组合完整正文/保存、两窗口几何（最长196px、最小结果视口392px）、房租万元/工资ABA、旧回复和负数错误；modalTransaction的工资按钮可见性断言失败。B02仅补等待面板显示的前置检查，未启动即撤回，不宣称修复。B03保留原按钮断言，增加返回首页拒收旧回复、弹窗销毁保护、独立原文对比、外层滚动与清空结果验证；待新串行GUI许可。
+
+当前0/2视觉轮次，无新截图。机械layout检测返回空列表，但工具不证明Qt几何或运行通过。源码阶段检查点 `checkpoint/20261014-vehicle-rental-ui-source` 仅表示构建/数值已验证，Runtime pending，界面和完整包阶段尚未完成，Draft PR不表示验收。
+
+## 包与回退
+
+统一现役包保持 `财税工资_全模块整合_20261013_01/START.cmd`，运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402`，不因模块源码改动改写身份。新候选由 `scripts/package-vehicle-rental.py` 在新目录生成，保留完整依赖，独立哈希清单及用户未验收状态。旧包两份报销XLS漂移保留；只允许在新候选从已验证回退包恢复原清单哈希，详细来源写入新清单。
+
+运行回退使用 `财税工资_统一整合_20261010_02` 整目录；源码回退另建11d工作树，保留当前现场。历史奖金额外压缩39px失败、统一包用户整体验收待记、干净Windows/生产账号/全部原报告等价未验仍有效。用户本任务验收尚未发生。

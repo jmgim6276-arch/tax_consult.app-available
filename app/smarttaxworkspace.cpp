@@ -1,6 +1,7 @@
 #include "smarttaxworkspace.h"
 #include "bonusplanningpanel.h"
 #include "severancepanel.h"
+#include "vehiclerentalpanel.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
 #include "dialogs/sourceinfodialog.h"
@@ -1503,6 +1504,7 @@ void SmartTaxWorkspace::OpenCategory(int index)
 
 void SmartTaxWorkspace::ShowCategories()
 {
+    if(CurrentScenario().id=="vehicle-rental")InvalidateResult();
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
     setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
@@ -1826,6 +1828,16 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
+    if(CurrentScenario().id=="vehicle-rental" && m_vehicleRentalPanel) {
+        m_body->setOrientation(Qt::Vertical);m_body->setHandleWidth(0);
+        m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_detail->setMinimumHeight(0);setMinimumHeight(0);
+        m_body->widget(0)->setFixedHeight(270);
+        m_body->widget(1)->setMinimumHeight(180);m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->setStretchFactor(0,0);m_body->setStretchFactor(1,1);
+        m_body->setSizes({270,qMax(180,m_body->height()-270)});
+        m_resultSpacer->hide();return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
@@ -2055,6 +2067,9 @@ void SmartTaxWorkspace::ChangeScenario()
         m_inputForm->setObjectName("smartTaxInputForm");m_result->setObjectName("smartTaxResult");
     }
     if(m_salaryRaisePanel) {m_salaryRaisePanel->ReleaseBorrowedWidgets();delete m_salaryRaisePanel.data();}
+    if(auto saved=findChild<QWidget*>("vehicleRentalBorrowedState")) {
+        static_cast<SeveranceUi::BorrowedState*>(saved)->Restore();delete saved;
+    }
     if(m_formScenarioId=="people-planning")RestorePeoplePage();
     if(m_formScenarioId=="severance")
         if(auto saved=findChild<QWidget*>("severanceBorrowedState")) {
@@ -2122,7 +2137,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_drafts.insert(scenario.id,DefaultSampleDraft(scenario));
     const int unit=m_drafts.value(scenario.id).value("_unit").toInt();
     m_currentUnit=unit==int(SmartTaxRequest::TenThousandYuan)?SmartTaxRequest::TenThousandYuan:SmartTaxRequest::Yuan;
-    if(scenario.id=="batch-planning")m_currentUnit=SmartTaxRequest::Yuan;
+    if(scenario.id=="batch-planning" || scenario.id=="vehicle-rental")m_currentUnit=SmartTaxRequest::Yuan;
     {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
     UpdateMaterialLinks();
     m_description->setText(Presentation(scenario.id).value("description").toString(scenario.description));
@@ -3097,6 +3112,7 @@ void SmartTaxWorkspace::ChangeScenario()
     RefreshFormGeometry();
     m_formScenarioId=scenario.id;
     if(scenario.id=="salary-raise")BuildSalaryRaisePanel();
+    if(scenario.id=="vehicle-rental")BuildVehicleRentalPanel();
     // A result belongs to the previous scenario, not to this page's empty state.
     m_resultHtml.clear();
     Invalidate();
@@ -3193,6 +3209,7 @@ void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
 
 void SmartTaxWorkspace::ArrangeFields()
 {
+    if(CurrentScenario().id=="vehicle-rental" && m_vehicleRentalPanel)return;
     const auto scenario=CurrentScenario(); const auto plan=Presentation(scenario.id);
     if(scenario.id=="severance") {BuildSeverancePanel();return;}
     if(scenario.id=="batch-planning") {
@@ -3969,6 +3986,9 @@ void SmartTaxWorkspace::UpdateBossIncomeResultGeometry()
 
 void SmartTaxWorkspace::RefreshFormGeometry()
 {
+    if(CurrentScenario().id=="vehicle-rental" && m_vehicleRentalPanel) {
+        m_form->invalidate();m_form->activate();m_inputForm->updateGeometry();return;
+    }
     if(CurrentScenario().id=="severance") {
         m_form->invalidate();m_form->activate();m_inputForm->updateGeometry();return;
     }
@@ -4035,6 +4055,7 @@ void SmartTaxWorkspace::UpdateConditionalFields()
     if(id.startsWith("personal-business")){visible("costOrProfitRate",selected("assessed")==0);visible("profitRate",selected("assessed")==1);}
     if(id.startsWith("loan-")){visible("unpaidCapital",selected("capitalPaid")==0);visible("annualRate",selected("chargeInterest")==1);}
     if(id=="vehicle-rental"){
+        if(m_vehicleRentalPanel){m_vehicleRentalPanel->RefreshConditions();return;}
         visible("employee",selected("agreement")==0); const bool wages=selected("agreement")==0 && selected("employee")==1;
         for(const char* key:{"salary","social","fund","special"})visible(key,wages);
     }
@@ -4088,6 +4109,64 @@ void SmartTaxWorkspace::BuildBonusPlanningPanel()
     if(!m_initialDrafts.contains("bonus-planning"))m_initialDrafts.insert("bonus-planning",m_bonusPanel->Draft());
     RestoreDraft("bonus-planning",false);m_formScenarioId="bonus-planning";
     m_form->invalidate();m_form->activate();m_bonusPanel->Invalidate();UpdateBodyLayout();
+}
+
+void SmartTaxWorkspace::BuildVehicleRentalPanel()
+{
+    // Restore every borrowed presentation property before another scenario uses it.
+    auto saved=new SeveranceUi::BorrowedState(m_detail);
+    saved->setObjectName("vehicleRentalBorrowedState");
+    for(QWidget* widget:{m_detail,static_cast<QWidget*>(m_body),m_body->widget(0),m_body->widget(1),
+        static_cast<QWidget*>(m_result),static_cast<QWidget*>(m_formScroll),m_inputForm,
+        static_cast<QWidget*>(m_calculate),static_cast<QWidget*>(m_clearResult),m_actionLead,m_actionGap})saved->Save(widget);
+    saved->Save(m_form);saved->Save(m_body->widget(0)->layout());saved->Save(m_body->widget(1)->layout());
+    for(int i=0;i<m_form->count();++i)if(auto section=m_form->itemAt(i)->widget())section->hide();
+    m_vehicleRentalPanel=new VehicleRentalPanel(m_inputs,m_inputForm);
+    m_vehicleRentalPanel->allowed=[this](){return CurrentScenario().id=="vehicle-rental" && m_detail->isVisible() &&
+        (!m_authorization || m_authorization->Allows("smart-tax"));};
+    m_form->addWidget(m_vehicleRentalPanel);m_form->setSpacing(0);
+    m_fieldCells.clear();m_fieldGrids.clear();m_fieldErrors.clear();
+    m_inputTitle->hide();m_description->hide();m_categoryTitle->hide();m_supportRow->hide();
+    m_unit->hide();m_unitLabel->hide();m_resultUnitLabel->hide();m_sourceInfoRow->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();findChild<QPushButton*>("smartTaxParameters")->hide();
+    m_copy->hide();m_export->hide();m_openReport->hide();m_resultSpacer->hide();
+    m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_result->document()->setDocumentMargin(6);
+    m_body->widget(0)->layout()->setContentsMargins(12,6,12,6);
+    m_body->widget(0)->layout()->setSpacing(4);
+    m_body->widget(1)->layout()->setContentsMargins(12,6,12,6);
+    m_calculate->setFixedSize(145,32);m_clearResult->setFixedSize(145,32);
+    m_calculate->setText(QStringLiteral("测 算"));m_clearResult->setText(QStringLiteral("清空结果"));
+    m_actionLead->setMinimumWidth(0);m_actionLead->setMaximumWidth(QWIDGETSIZE_MAX);
+    m_actionLead->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);m_actionGap->setFixedWidth(80);
+    auto actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());actions->setStretch(0,1);
+    for(int i=0;i<actions->count();++i)if(actions->itemAt(i)->spacerItem())actions->setStretch(i,1);
+    const QList<QPair<QString,QString>> links={
+        {QStringLiteral("签订租车合同"),"doc-4476b5a8d3377984"},
+        {QStringLiteral("月租金1000以下写收据入账"),QString()},
+        {QStringLiteral("月租金定多少合适？"),"article-3-25-1"},
+        {QStringLiteral("4种私车公用方式的对比"),QString()},
+        {QStringLiteral("私车公用时哪些费用能在公司报销"),"article-3-27"}};
+    for(const auto& entry:links) {
+        auto link=new QPushButton(entry.first,m_body->widget(1));link->setObjectName("vehicleRentalLink");
+        link->setProperty("resourceId",entry.second);
+        link->setStyleSheet(QStringLiteral("QPushButton{border:0;background:transparent;color:#1768B3;font-size:12px;padding:0;text-decoration:underline;}QPushButton:disabled{color:#526D88;text-decoration:none;}"));
+        bool available=false;
+        if(entry.second.startsWith("article-")) {
+            available=HasLibraryArticle(entry.second);
+            connect(link,&QPushButton::clicked,this,[this,entry](){OpenLibraryArticle(entry.second);});
+        } else if(!entry.second.isEmpty()) {
+            for(auto original:m_materialLinks->findChildren<QPushButton*>("smartTaxMaterialLink"))
+                if(original->property("resourceId").toString()==entry.second) {
+                    available=original->isEnabled();connect(link,&QPushButton::clicked,original,&QPushButton::click);break;
+                }
+        }
+        link->setEnabled(available);link->setToolTip(available?QStringLiteral("打开原版资料"):QStringLiteral("当前资料包缺少对应原文，暂不可打开"));
+        m_resultActionsLayout->addWidget(link);m_footerLinks<<link;
+    }
 }
 
 void SmartTaxWorkspace::BuildSalaryRaisePanel()
@@ -4475,7 +4554,7 @@ void SmartTaxWorkspace::RefreshEquityBoard()
 
 void SmartTaxWorkspace::ChangeUnit(int index)
 {
-    if(CurrentScenario().id=="monthly-payroll") {
+    if(CurrentScenario().id=="monthly-payroll" || CurrentScenario().id=="vehicle-rental") {
         const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
     }
     SmartTaxRequest::Unit unit=index==0 ? SmartTaxRequest::Yuan : SmartTaxRequest::TenThousandYuan;
@@ -5165,6 +5244,15 @@ void SmartTaxWorkspace::CalculationFinished()
     }
     const QString summary=RenderResult(result);
     m_resultHtml=result.reportHtml.isEmpty()?summary:result.reportHtml;
+    if(CurrentScenario().id=="vehicle-rental" && m_vehicleRentalPanel) {
+        static_cast<ResultBrowser*>(m_result)->FinishReveal();
+        static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+        SetResultAppearance(m_result,false);
+        m_result->setHtml(VehicleRentalPanel::Preview(result.detailHtml));
+        m_copy->setEnabled(true);m_export->setEnabled(true);m_clearResult->setEnabled(true);
+        m_openReport->setEnabled(false);
+        m_status->setText(QStringLiteral("计算完成；更改参数后需重新测算。"));return;
+    }
     if(CurrentScenario().id=="salary-raise" && m_salaryRaisePanel) {
         QString error,field;
         if(!m_salaryRaisePanel->VerifySelections(&error,&field)){InvalidateResult();ShowError(error,field);return;}

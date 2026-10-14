@@ -1,0 +1,80 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/81",
+  "stage": "source compiled and numeric verified; GUI/package pending",
+  "checkpoint": "checkpoint/20261014-vehicle-rental-ui-source",
+  "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "sourceFreeze": {
+    "guard": "Only explicit capture slot takes exactly six rental images; ordinary private slots/main have no grabs; shared uiLifecycleAndCapture guards every grab with captureImages=!SYY_SKIP_CAPTURE. Clear all capture env then set specified per process.",
+    "captures": 6,
+    "branch": "codex/next-81-vehicle-rental",
+    "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "qss": ":/styles/styles.qss",
+    "worktree": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental",
+    "sizes": [
+      "1248x828",
+      "1360x860"
+    ],
+    "slots": [
+      "vehicle: modalTransaction completeResultAndAba",
+      "shared: sessionDraftsAcrossTemplates uiLifecycleAndCapture SYY_SKIP_CAPTURE=1",
+      "only after both exit0: vehicle capture SYY_VEHICLE_CAPTURE_DIR=explicit"
+    ],
+    "files": [
+      {
+        "sha256": "6b41639d393ac60395fd4e331eaf5a7c85ae8147ced50c9e6c12cfc1018bac61",
+        "path": "app/smarttaxworkspace.cpp"
+      },
+      {
+        "sha256": "c7b8aa43a6cd4e7d66cb1e297e34047b7de8b1f4eb981c5fdf13eab9b6170b4c",
+        "path": "app/smarttaxworkspace.h"
+      },
+      {
+        "sha256": "050c71b063ad8a55887ac8d43c29c64eb740e411e2131ff2d54382b3b6a3e7d7",
+        "path": "app/vehiclerentalpanel.h"
+      },
+      {
+        "sha256": "4730a0b55283fa838bd6cf83b5b90361801f8e98b116f488e839fb29997c1cc2",
+        "path": "app/smarttaxreports.pri"
+      },
+      {
+        "sha256": "e815f18eb8eb213024df8a8788e84e20e694348561df65e1c21f591d33f8361e",
+        "path": "tests/vehicle-rental-test.cpp"
+      },
+      {
+        "sha256": "d07068ca74b51fdcbf9788b4f6fada4e21e10ee70d8c209d83fdcfb1fc8dfed8",
+        "path": "tests/vehicle-rental-test.pro"
+      },
+      {
+        "sha256": "7431e6b88b3b588f09b15000cb5d9bbc35f4ffe4edcb0f837bf6c64f9b89f6ad",
+        "path": "app/styles.qss"
+      },
+      {
+        "sha256": "263efbb89e9285b4d2c6f9340447f99138c253973236eb83df92d906e5a17afd",
+        "path": "build/smart-tax-test/release/vehicle-rental-test.exe"
+      },
+      {
+        "sha256": "fa92274b782e8d27c5dd6e8e6e60ad753f347a1c8a687ba437365dd5b0197a06",
+        "path": "build/smart-tax-test/release/smart-tax-test.exe"
+      },
+      {
+        "sha256": "caa1eef382d5836ec00dc63e2e276063229a51aaf152a726b6fa287961231a72",
+        "path": "tests/smart-tax-test.cpp"
+      }
+    ],
+    "font": "Microsoft YaHei UI 10pt",
+    "style": "Fusion",
+    "platform": "windows",
+    "qt": "C:/Users/10255/Qt/5.9/mingw53_32/bin",
+    "mingw": "C:/Users/10255/Qt/Tools/mingw530_32/bin",
+    "batch": "B03",
+    "change": "Rental-only ShowCategories invalidation, modal destruction/authorization guards, independent original-text comparison, added outer scroll/home/clear assertions. Original B01 assertion retained. B02 cancelled."
+  },
+  "businessExeSha256": "1b19df8f50587e2004e815ef8d7e01c5b4ce8287098ff6267c4da74bcfc65cc0",
+  "engineLog": "********* Start testing of SmartTaxTest *********\r\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\r\nPASS   : SmartTaxTest::initTestCase()\r\nQINFO  : SmartTaxTest::sourceOracle() Compared 3564 independently generated original-function cases\r\nPASS   : SmartTaxTest::sourceOracle()\r\nQINFO  : SmartTaxTest::dialogOracle() Compared 8745 original dialog cases\r\nPASS   : SmartTaxTest::dialogOracle()\r\nQINFO  : SmartTaxTest::restoredDialogOracle() Compared 1307 complete original dialog outputs\r\nPASS   : SmartTaxTest::restoredDialogOracle()\r\nQINFO  : SmartTaxTest::scenarioContracts() Exercised 54 scenario contracts, amount units and invalid inputs\r\nPASS   : SmartTaxTest::scenarioContracts()\r\nPASS   : SmartTaxTest::retirementDateRegression()\r\nPASS   : SmartTaxTest::calculationExamples()\r\nPASS   : SmartTaxTest::boundaryAndValidation()\r\nPASS   : SmartTaxTest::presentationContracts()\r\nPASS   : SmartTaxTest::cleanupTestCase()\r\nTotals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 23287ms\r\n********* Finished testing of SmartTaxTest *********\r\n",
+  "nativeB01Log": "********* Start testing of VehicleRentalTest *********\r\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\r\nPASS   : VehicleRentalTest::initTestCase()\r\nFAIL!  : VehicleRentalTest::modalTransaction() 'wages->isVisible()' returned FALSE. ()\r\n..\\..\\tests\\vehicle-rental-test.cpp(28) : failure location\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 0 0 0 QSizeF(979, 32) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 0 0 1 QSizeF(979, 32) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 0 0 2 QSizeF(979, 32) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 0 1 0 QSizeF(979, 152) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 0 1 1 QSizeF(979, 152) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 0 1 2 QSizeF(979, 152) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 1 0 0 QSizeF(979, 196) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 1 0 1 QSizeF(979, 196) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 1 0 2 QSizeF(979, 196) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 1 1 0 QSizeF(979, 196) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 1 1 1 QSizeF(979, 196) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1248, 828) 1 1 2 QSizeF(979, 196) QSize(979, 392)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 0 0 0 QSizeF(1091, 32) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 0 0 1 QSizeF(1091, 32) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 0 0 2 QSizeF(1091, 32) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 0 1 0 QSizeF(1091, 152) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 0 1 1 QSizeF(1091, 152) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 0 1 2 QSizeF(1091, 152) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 1 0 0 QSizeF(1091, 196) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 1 0 1 QSizeF(1091, 196) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 1 0 2 QSizeF(1091, 196) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 1 1 0 QSizeF(1091, 196) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 1 1 1 QSizeF(1091, 196) QSize(1091, 424)\r\nQINFO  : VehicleRentalTest::completeResultAndAba() geometry QSize(1360, 860) 1 1 2 QSizeF(1091, 196) QSize(1091, 424)\r\nPASS   : VehicleRentalTest::completeResultAndAba()\r\nPASS   : VehicleRentalTest::cleanupTestCase()\r\nTotals: 3 passed, 1 failed, 0 skipped, 0 blacklisted, 6835ms\r\n********* Finished testing of VehicleRentalTest *********\r\n",
+  "staticUiLog": "PASS: modular Qt UI shell structure and workflow safeguards are present.\r\n",
+  "visualRoundsUsed": 0,
+  "visualRoundsLimit": 2,
+  "userAccepted": false,
+  "runtime": "pending"
+}
