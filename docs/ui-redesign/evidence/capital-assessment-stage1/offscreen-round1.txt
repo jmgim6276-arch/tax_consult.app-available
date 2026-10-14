@@ -1,0 +1,34 @@
+********* Start testing of CapitalAssessmentTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : CapitalAssessmentTest::initTestCase()
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::completeResultAndGeometry() libpng warning: iCCP: known incorrect sRGB profile
+FAIL!  : CapitalAssessmentTest::completeResultAndGeometry() 'panel && panel->isVisible()' returned FALSE. ()
+..\..\tests\capital-assessment-test.cpp(88) : failure location
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() libpng warning: iCCP: known incorrect sRGB profile
+FAIL!  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() 'workspace->OpenScenario("corporate-loan")' returned FALSE. ()
+..\..\tests\capital-assessment-test.cpp(139) : failure location
+PASS   : CapitalAssessmentTest::cleanupTestCase()
+Totals: 2 passed, 2 failed, 0 skipped, 0 blacklisted, 4018ms
+********* Finished testing of CapitalAssessmentTest *********

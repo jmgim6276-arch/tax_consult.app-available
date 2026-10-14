@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 出资方式评估新模块阶段（Issue73，2026-10-14）
+
+[Issue73](https://github.com/jmgim6276-arch/caishui-suiyue/issues/73) / `codex/next-73-capital-assessment`，阶段1 `checkpoint/20261014-capital-assessment-stage1`，固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，PR目标main。16方式分组、固定元、完整正文同页及本页共享桥接已实现；原96哈希/边界、离屏128全文保存/几何和状态检查通过，九项静态通过。离屏5/0/0不是原生GUI外观或用户验收；失败日志保留。容量/焦点桥接后须从冻结源码重编，旧中间EXE不交付。详见[本模块记录](ui-redesign/CAPITAL_ASSESSMENT_20261014.md)。
+
+统一现役入口、Runtime `218e2d329171f54a4b756b75c89b1cad48f9b402`、manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`、EXE `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`保持原身份。2026-10-14实际复核两份报销模板（横版3行、竖版6行）与旧manifest哈希不符，旧expected/actual与单列待验记录在Issue73，不覆盖旧包。下文2026-10-13全匹配是当时历史结果。
+
+本轮截图额外最多2批已获用户明确授权，使用0/2；原生串行时段、共享宿主映射回执、完整候选、远端PR/head/tag/checks和用户验收待后续记录。CA-05社保/专项用途待用户裁决，未增加不存在参数。协调alert-bedbug Codex/codex_tui `01a13595-be84-7423-8a84-0296b2ee751e`；本模块执行回邮 `01a135a1-9a4c-7551-aef9-df247ebab1f4`，SCOPE-73已回执。
+
+Runtime本阶段unchanged。源码回退另建11d工作树，运行回退旧20261010_02整目录，全部旧现场保留；下一步按本阶段冻结源码重编并等待原生GUI时段核验。旧39px失败、干净Windows/生产账号/全部原报告等价未验、统一包用户验收待记保持。以下统一交付历史条目原样保留。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

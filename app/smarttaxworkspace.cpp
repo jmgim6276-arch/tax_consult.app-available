@@ -1,5 +1,6 @@
 #include "smarttaxworkspace.h"
 #include "bonusplanningpanel.h"
+#include "capitalassessmentpanel.h"
 #include "severancepanel.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
@@ -1442,7 +1443,8 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     else if(id=="annual-planning" && !m_resultHtml.isEmpty())
         setMinimumHeight(m_detail->minimumHeight()+20);
     RecordRecent(id);
-    if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
+    if(id=="capital-assessment" && m_capitalPanel)m_capitalPanel->Amount()->setFocus(Qt::OtherFocusReason);
+    else if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
     else findChild<QPushButton*>("smartTaxBack")->setFocus(Qt::OtherFocusReason);
     ScrollToTop();
     emit ScenarioChanged(id);
@@ -1826,6 +1828,7 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
+    if(CurrentScenario().id=="capital-assessment" && m_capitalPanel)return;
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
@@ -2009,6 +2012,7 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    RestoreCapitalAssessmentPage();
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2120,6 +2124,14 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(IsSampleScenario(scenario.id) && !m_drafts.contains(scenario.id))
         m_drafts.insert(scenario.id,DefaultSampleDraft(scenario));
+    if(scenario.id=="capital-assessment") {
+        auto& draft=m_drafts[scenario.id];
+        if(draft.value("_unit").toInt()==int(SmartTaxRequest::TenThousandYuan)) {
+            bool valid=false;const double value=draft.value("capitalValue").toString().toDouble(&valid);
+            if(valid)draft["capitalValue"]=QString::number(value*10000,'f',2);
+        }
+        draft["_unit"]=int(SmartTaxRequest::Yuan);
+    }
     const int unit=m_drafts.value(scenario.id).value("_unit").toInt();
     m_currentUnit=unit==int(SmartTaxRequest::TenThousandYuan)?SmartTaxRequest::TenThousandYuan:SmartTaxRequest::Yuan;
     if(scenario.id=="batch-planning")m_currentUnit=SmartTaxRequest::Yuan;
@@ -3108,6 +3120,56 @@ void SmartTaxWorkspace::ChangeScenario()
         // New fields are polished and their size hints settle after the scene is shown.
         if(CurrentScenario().id=="boss-income")UpdateBossIncomeResultGeometry();
     });
+    if(scenario.id=="capital-assessment")BuildCapitalAssessmentPanel();
+}
+
+void SmartTaxWorkspace::RestoreCapitalAssessmentPage()
+{
+    if(!m_capitalPanel)return;
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    root->removeWidget(m_capitalPanel);delete m_capitalPanel;m_capitalPanel=nullptr;
+    root->setContentsMargins(m_capitalMargins);root->setSpacing(m_capitalSpacing);
+    for(int i=0;i<m_capitalRootStretches.size();++i)root->setStretch(i,m_capitalRootStretches[i]);
+    m_capitalRootStretches.clear();
+    for(const auto& widget:m_capitalVisibleWidgets)if(widget)widget->show();
+    m_capitalVisibleWidgets.clear();
+}
+
+void SmartTaxWorkspace::BuildCapitalAssessmentPanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    m_capitalMargins=root->contentsMargins();m_capitalSpacing=root->spacing();
+    for(int i=0;i<root->count();++i) {
+        m_capitalRootStretches.append(root->stretch(i));root->setStretch(i,0);
+    }
+    for(auto widget:m_detail->findChildren<QWidget*>(QString(),Qt::FindDirectChildrenOnly)) {
+        if(!widget->isHidden())m_capitalVisibleWidgets.append(widget);
+        widget->hide();
+    }
+    root->setContentsMargins(0,0,0,0);root->setSpacing(0);
+    m_capitalPanel=new CapitalAssessmentPanel(m_detail);root->addWidget(m_capitalPanel,1);
+    auto kind=qobject_cast<QComboBox*>(m_inputs.value("capitalKind"));
+    auto amount=qobject_cast<QLineEdit*>(m_inputs.value("capitalValue"));
+    m_capitalPanel->SetKind(kind->currentData().toInt());m_capitalPanel->Amount()->setText(amount->text());
+    m_capitalPanel->Amount()->setValidator(amount->validator());
+    m_capitalPanel->SetBusy(m_worker!=nullptr);
+    // Keyboard and programmatic selection share the same hidden legacy input.
+    for(auto button:m_capitalPanel->Kinds()->buttons())connect(button,&QAbstractButton::toggled,m_capitalPanel,[kind,button](bool checked){
+        if(checked)kind->setCurrentIndex(kind->findData(double(button->objectName().section('_',-1).toInt())));
+    });
+    connect(kind,static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),m_capitalPanel,[this,kind](int){
+        m_capitalPanel->SetKind(kind->currentData().toInt());
+    });
+    connect(m_capitalPanel->Amount(),&QLineEdit::textChanged,amount,&QLineEdit::setText);
+    connect(amount,&QLineEdit::textChanged,m_capitalPanel->Amount(),&QLineEdit::setText);
+    connect(m_capitalPanel->CalculateButton(),&QPushButton::clicked,this,[this](){
+        Calculate();m_capitalPanel->SetBusy(m_worker!=nullptr);
+    });
+    connect(m_capitalPanel->Amount(),&QLineEdit::returnPressed,m_capitalPanel->CalculateButton(),&QPushButton::click);
+    connect(m_capitalPanel->ClearButton(),&QPushButton::clicked,this,&SmartTaxWorkspace::InvalidateResult);
+    m_capitalPanel->MaterialButton()->setEnabled(HasLibraryArticle("article-4-1"));
+    connect(m_capitalPanel->MaterialButton(),&QPushButton::clicked,this,[this](){OpenLibraryArticle("article-4-1");});
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);m_capitalPanel->show();
 }
 
 void SmartTaxWorkspace::UpdateMaterialLinks()
@@ -4475,6 +4537,9 @@ void SmartTaxWorkspace::RefreshEquityBoard()
 
 void SmartTaxWorkspace::ChangeUnit(int index)
 {
+    if(CurrentScenario().id=="capital-assessment") {
+        const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
+    }
     if(CurrentScenario().id=="monthly-payroll") {
         const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
     }
@@ -4605,6 +4670,11 @@ void SmartTaxWorkspace::Invalidate()
 
 void SmartTaxWorkspace::InvalidateResult()
 {
+    if(CurrentScenario().id=="capital-assessment" && m_capitalPanel) {
+        ++m_revision;m_resultHtml.clear();m_result->clear();ClearFieldErrors();
+        m_export->setEnabled(false);m_copy->setEnabled(false);m_openReport->setEnabled(false);
+        m_clearResult->setEnabled(false);m_capitalPanel->ClearResult();return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel) {m_salaryPanel->ClearResults();++m_revision;return;}
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Invalidate();return;}
     const bool hadResult=!m_resultHtml.isEmpty();
@@ -4714,6 +4784,9 @@ void SmartTaxWorkspace::InvalidateResult()
 
 void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
 {
+    if(CurrentScenario().id=="capital-assessment" && m_capitalPanel) {
+        m_capitalPanel->SetError(message,field=="capitalValue");return;
+    }
     ClearFieldErrors();
     m_status->setText(message);
     if(CurrentScenario().id=="batch-planning" && m_records) {
@@ -5004,6 +5077,7 @@ void SmartTaxWorkspace::Calculate()
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel){m_monthlyPanel->Calculate();return;}
     if(CurrentScenario().id=="batch-planning" && m_importWorker)return;
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
+        if(CurrentScenario().id=="capital-assessment")InvalidateResult();
         if(CurrentScenario().id=="multi-source-income")InvalidateResult();
         if(CurrentScenario().id=="income-forms")InvalidateResult();
         ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
@@ -5120,6 +5194,7 @@ void SmartTaxWorkspace::CalculationFinished()
 {
     SmartTaxResult result=m_worker->result;
     m_worker->deleteLater(); m_worker=0; m_calculate->setEnabled(true);
+    if(CurrentScenario().id=="capital-assessment" && m_capitalPanel)m_capitalPanel->SetBusy(false);
     if(CurrentScenario().id=="batch-planning")m_calculate->setEnabled(!m_importWorker && m_records && m_records->rowCount()>0);
     if(m_runningRevision!=m_revision || m_runningScenarioId!=CurrentScenario().id) {
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
@@ -5165,6 +5240,14 @@ void SmartTaxWorkspace::CalculationFinished()
     }
     const QString summary=RenderResult(result);
     m_resultHtml=result.reportHtml.isEmpty()?summary:result.reportHtml;
+    if(CurrentScenario().id=="capital-assessment" && m_capitalPanel) {
+        if(m_authorization && !m_authorization->Allows("smart-tax")) {
+            InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
+        }
+        m_capitalPanel->SetResult(BlueSamplePreview(result.detailHtml),result.detailHtml);
+        m_export->setEnabled(true);m_copy->setEnabled(true);m_openReport->setEnabled(true);m_clearResult->setEnabled(true);
+        return;
+    }
     if(CurrentScenario().id=="salary-raise" && m_salaryRaisePanel) {
         QString error,field;
         if(!m_salaryRaisePanel->VerifySelections(&error,&field)){InvalidateResult();ShowError(error,field);return;}

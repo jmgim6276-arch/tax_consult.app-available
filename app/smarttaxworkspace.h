@@ -38,6 +38,7 @@ class QVariantAnimation;
 class SalaryMeasurementPanel;
 class BonusPlanningPanel;
 class MonthlyPayrollPanel;
+class CapitalAssessmentPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -110,6 +111,13 @@ private:
     void ShowMonthlyPayrollPanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
+    void BuildCapitalAssessmentPanel();
+    void RestoreCapitalAssessmentPage();
+    CapitalAssessmentPanel* m_capitalPanel = nullptr;
+    QList<QPointer<QWidget>> m_capitalVisibleWidgets;
+    QList<int> m_capitalRootStretches;
+    QMargins m_capitalMargins;
+    int m_capitalSpacing = 0;
     void UpdateAnnualResultGeometry();
     void ArrangeBossIncomeFields();
     void UpdateBossIncomeResultGeometry();

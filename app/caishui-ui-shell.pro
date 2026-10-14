@@ -42,6 +42,7 @@ HEADERS += \
     smarttaxengine.h \
     historicaltaxcalculations.h \
     smarttaxworkspace.h \
+    capitalassessmentpanel.h \
     analysisworkspace.h \
     inlinepreviewwidget.h \
     analysisresultwidget.h \
