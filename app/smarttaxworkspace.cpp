@@ -16,6 +16,7 @@
 #include "batchplanningtable.h"
 #include "batchplanningworkbook.h"
 #include "monthlypayrollpanel.h"
+#include "personalinvoicepanel.h"
 #include <QFileInfo>
 #include <QDateEdit>
 
@@ -1503,6 +1504,7 @@ void SmartTaxWorkspace::OpenCategory(int index)
 
 void SmartTaxWorkspace::ShowCategories()
 {
+    if(m_personalInvoicePanel)m_personalInvoicePanel->SetActive(false);
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
     setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
@@ -1826,6 +1828,10 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
+    if(PersonalInvoicePanel::Handles(CurrentScenario().id) && m_personalInvoicePanel) {
+        if(m_detail->isVisible())ShowPersonalInvoicePanel();
+        return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
@@ -2009,6 +2015,10 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    if(m_personalInvoicePanel) {
+        m_personalInvoicePanel->SetActive(false);m_personalInvoicePanel->hide();
+        m_personalInvoicePanel->RestoreHostControls();
+    }
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2115,6 +2125,9 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     m_bonusPanel=nullptr;
     const SmartTaxScenario scenario=CurrentScenario();
+    if(PersonalInvoicePanel::Handles(scenario.id)) {
+        m_formScenarioId=scenario.id;ShowPersonalInvoicePanel();return;
+    }
     if(scenario.id=="monthly-payroll") {
         m_formScenarioId=scenario.id;ShowMonthlyPayrollPanel();return;
     }
@@ -3159,6 +3172,37 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
         connect(link, &QPushButton::clicked, this, [this, category]() { emit BrowseMaterialsRequested(category); });
         m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
     }
+}
+
+void SmartTaxWorkspace::ShowPersonalInvoicePanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_personalInvoicePanel) {
+        m_personalInvoicePanel=new PersonalInvoicePanel(m_detail);
+        root->addWidget(m_personalInvoicePanel,1);
+        m_personalInvoicePanel->render=[this](const SmartTaxResult& result,const QString& id){
+            for(const auto& scenario:m_scenarios)if(scenario.id==id)return RenderResult(result,&scenario);
+            return QString();
+        };
+        m_personalInvoicePanel->resultChanged=[this](){
+            if(PersonalInvoicePanel::Handles(CurrentScenario().id)) {
+                ++m_revision;m_resultHtml=m_personalInvoicePanel->ResultHtml();
+            }
+        };
+        m_personalInvoicePanel->entered=[this](){ShowPersonalInvoicePanel();};
+    }
+    m_personalInvoicePanel->SetAuthorization(m_authorization);
+    m_personalInvoicePanel->Activate(CurrentScenario().id);
+    root->setContentsMargins(8,8,8,8);root->setSpacing(0);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_personalInvoicePanel->HideHostControls({m_breadcrumb,m_categoryTitle,m_scenario,m_moreScenarios,
+        findChild<QPushButton*>("smartTaxBack"),m_unitLabel,m_unit,m_introSpacer,m_description,
+        m_recordingCategory,m_annualFrameOuter,m_annualFrameInner,m_annualLinks,m_materialLinks,
+        m_materialMenuButton,m_basis,m_intermediaryPaymentHost,m_body,m_bodyLead,m_bodyTrail});
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
+    m_personalInvoicePanel->show();m_personalInvoicePanel->SetActive(true);
+    m_resultHtml=m_personalInvoicePanel->ResultHtml();
 }
 
 void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
@@ -5505,12 +5549,14 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const Smart
 }
 
 QString SmartTaxWorkspace::ResultHtml() const {
+    if(PersonalInvoicePanel::Handles(CurrentScenario().id) && m_personalInvoicePanel)return m_personalInvoicePanel->ResultHtml();
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->ResultHtml();
     return m_resultHtml;
 }
 
 bool SmartTaxWorkspace::SaveResult(const QString& path, QString* error) const
 {
+    if(PersonalInvoicePanel::Handles(CurrentScenario().id) && m_personalInvoicePanel)return m_personalInvoicePanel->SaveResult(path,error);
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->SaveResult(path,error);
     if(m_resultHtml.isEmpty()) {
         if(error) *error=QStringLiteral("当前参数尚无有效计算结果。");

@@ -1,0 +1,79 @@
+{
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/77",
+    "checkpoint":  "checkpoint/20261014-personal-invoice-foundation",
+    "identity":  {
+                     "id":  "77 OFFSCREEN-N1-20261014-2051",
+                     "base":  "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+                     "branch":  "codex/next-77-personal-invoice",
+                     "sourceState":  "uncommitted",
+                     "platform":  "offscreen",
+                     "style":  "Fusion",
+                     "font":  "Microsoft YaHei UI,10",
+                     "captureCount":  0,
+                     "nativeWindows":  0,
+                     "files":  [
+                                   {
+                                       "path":  "app/personalinvoicepanel.h",
+                                       "sha256":  "5d8ce7a91816bb210eb27b4c899bbaf87ca84ec23a268c5253c53289178d1a1f",
+                                       "length":  25562
+                                   },
+                                   {
+                                       "path":  "app/smarttaxworkspace.cpp",
+                                       "sha256":  "6ff402e4c3d62d7ff6f61375e514415b6117fd43b7da3c25ca0d9c7b2df5e801",
+                                       "length":  338954
+                                   },
+                                   {
+                                       "path":  "app/smarttaxworkspace.h",
+                                       "sha256":  "25c3d31ef141fa6421a5ab3f87ee5552c94126e6e534adc732bfaf6e2e69e8cc",
+                                       "length":  9821
+                                   },
+                                   {
+                                       "path":  "tests/personal-invoice-test.cpp",
+                                       "sha256":  "71a8deaa013ffdb8baa45b71ebcc9b049e9163de74cd11627cddea41d6937d54",
+                                       "length":  8907
+                                   },
+                                   {
+                                       "path":  "tests/personal-invoice-test.pro",
+                                       "sha256":  "f935cd36739e7d8f3a1010152b6ae270413af3feb94c67948c3d6809c39bf175",
+                                       "length":  167
+                                   },
+                                   {
+                                       "path":  "app/styles.qss",
+                                       "sha256":  "7431e6b88b3b588f09b15000cb5d9bbc35f4ffe4edcb0f837bf6c64f9b89f6ad",
+                                       "length":  33543
+                                   },
+                                   {
+                                       "path":  "build/personal-invoice-test/release/personal-invoice-test.exe",
+                                       "sha256":  "cdfe02192080d6f727f2ff451f4e4bd3d48064350fcb2ae8951f4a6bde3b7410",
+                                       "length":  10164736
+                                   }
+                               ]
+                 },
+    "identitySha256":  "91f007e302934eefbe9ba85f8e68601412f238e6ad496fcf9ab749a10f48d9ae",
+    "testLogSha256":  "70a2a1e96114ae945dbbc514845599ccdcd3b6cbd4c999c17362cb2eed55f2b4",
+    "exit":  0,
+    "passed":  6,
+    "failed":  0,
+    "skipped":  0,
+    "functionalSlots":  [
+                            "originalOutputAndImmutableSave",
+                            "monthlyAmountsAndPaymentsOracle",
+                            "independentResultsAndStaleReplies",
+                            "modesAndABA"
+                        ],
+    "originalNarrativeCases":  9,
+    "warnings":  [
+                     "Qt offscreen cannot find font directory; actual native font metrics unverified"
+                 ],
+    "screenshots":  0,
+    "nativeWindows":  0,
+    "runtime":  "unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402",
+    "unverified":  [
+                       "Q3 full content geometry",
+                       "native popup states",
+                       "native layout and font metrics",
+                       "full shared regression",
+                       "business_engine main executable and complete candidate package",
+                       "user acceptance"
+                   ]
+}

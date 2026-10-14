@@ -38,3 +38,10 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 运行回退用 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` **整目录**，源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`、EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`未变。各模块候选、旧包、工作树、分支和测试输出全部保留，未清理；全局记忆／客户发行／部署不在范围。
 
 交接时先核对本标签、远端PR/head/checks、Issue52与模块Issue，确认本轮已合入事实。后续新功能按其Issue与本固定基线另开任务；新整合包试用验收独立记录。全部历史快照见 [历史版本](current-version-history.md)。
+
+## 个人代开发票模块阶段（Issue77，尚未完成）
+
+- 本模块独立base 11d49319e2e39cd6be86ecff55def5d5366aa50e；分支 codex/next-77-personal-invoice；检查点 checkpoint/20261014-personal-invoice-foundation，Draft PR目标main。此为四区域基础接入，统一完整包入口及runtime218e不变。
+- Qt定向测试工程实际编译、77 OFFSCREEN-N1无图功能6Pass/0Fail/0Skip；9组原正文/保存、月额与笔数、结果及旧回复隔离、模式/ABA/权限通过。offscreen字体目录warning保留，未验原生字体/画面；静态检查按实际凭证。
+- Q3长正文滚动层级、原生弹窗与布局、完整共享回归、business_engine主程序与新完整包、用户验收均待完成。不能将本阶段称为最终交付。详见 [模块阶段](ui-redesign/PERSONAL_INVOICE_77_STAGE1.md) 与 [N1证据](ui-redesign/evidence/personal-invoice-n1-20261014.json)。
+- 运行回退旧财税工资_统一整合_20261010_02整目录；源码回退另树11d。下一步先读取Issue77最新Q3裁决/协调回执，再核Git现场完成尚未验证的范围；本模块本轮截图0张、未启动视觉核验，历史预算不重置。两份报销模板漂移及统一未验限制保留。
