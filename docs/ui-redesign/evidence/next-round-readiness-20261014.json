@@ -1,0 +1,186 @@
+{
+  "checkedAt": "2026-10-14T02:19:06.129229+00:00",
+  "scope": "preparation only; no package writes or fixes",
+  "packages": [
+    {
+      "directory": "财税工资_全模块整合_20261013_01",
+      "source": "218e2d329171f54a4b756b75c89b1cad48f9b402",
+      "manifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+      "exeSha256": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f",
+      "declaredFiles": 5530,
+      "matched": 5528,
+      "mismatches": [
+        {
+          "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+          "expectedBytes": 36352,
+          "actualBytes": 36352,
+          "expectedSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+          "actualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736"
+        },
+        {
+          "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+          "expectedBytes": 46080,
+          "actualBytes": 46080,
+          "expectedSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+          "actualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73"
+        }
+      ],
+      "packageReadOnly": true
+    },
+    {
+      "directory": "财税工资_统一整合_20261010_02",
+      "source": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+      "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+      "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+      "declaredFiles": 5523,
+      "matched": 5523,
+      "mismatches": [],
+      "packageReadOnly": true
+    }
+  ],
+  "documentationIssue": {
+    "number": 64,
+    "state": "open",
+    "title": "下一轮开工指令：明确业务分支、逐Agent启动文本和用户待补事项",
+    "commentCount": 1
+  },
+  "newerOpenIssues": [],
+  "prs": [
+    {
+      "number": 115,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/115",
+      "head": "764d69d07298fcded0d714b75b8a4ddd5ad47f15",
+      "draft": true,
+      "merged": false,
+      "base": "main"
+    },
+    {
+      "number": 116,
+      "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/116",
+      "head": "21c0f69653184a1cbab40a6de843c9b45dc0da9f",
+      "draft": true,
+      "merged": false,
+      "base": "codex/next-round-preflight-20261013"
+    }
+  ],
+  "coordination": {
+    "coordinatorThreadId": "01a12aa2-26d9-7e82-ac21-46b022e4523e",
+    "receiptsSentTo": [
+      "01a135a1-9a4c-7551-aef9-df247ebab1f4",
+      "01a135a2-0c8c-7862-8fc1-7ef05cb3a253",
+      "01a135a3-027f-7202-933d-8c1193f02017",
+      "01a135a7-15ca-79e3-86f9-51c735b000c6",
+      "01a135a7-d4bd-75e0-ba34-f8a4b46e5d2b",
+      "01a135a8-6537-7681-bb4a-f61afa64b8e0"
+    ],
+    "businessParentChildRoutes": "not registered; pending concrete user goals",
+    "responseAgreement": "acknowledge in same active turn; no offline timer or background polling configured",
+    "contacts": [
+      {
+        "module": "出资方式评估",
+        "threadId": "01a135a1-9a4c-7551-aef9-df247ebab1f4",
+        "worktree": "popular-unicorn",
+        "evidence": "build/capital-assessment-preflight-20261014/evidence.json",
+        "platform": "codex",
+        "service": "current local Codex app server; not a Paseo agent registration",
+        "contactReadProbe": "verified existing thread",
+        "receiptSent": true,
+        "head": "ec74943edd7211c751d3be25b3997e9e71ba60b8",
+        "worktreeCleanAtProbe": true,
+        "businessIssue": "not registered",
+        "sharedBlocks": "none claimed",
+        "scope": "preparation only"
+      },
+      {
+        "module": "开票加点测算",
+        "threadId": "01a135a2-0c8c-7862-8fc1-7ef05cb3a253",
+        "worktree": "musing-rat",
+        "evidence": "caller reported independently matching the two file hashes; retained in its own preparation lane",
+        "platform": "codex",
+        "service": "current local Codex app server; not a Paseo agent registration",
+        "contactReadProbe": "verified existing thread",
+        "receiptSent": true,
+        "head": "ec74943edd7211c751d3be25b3997e9e71ba60b8",
+        "worktreeCleanAtProbe": true,
+        "businessIssue": "not registered",
+        "sharedBlocks": "none claimed",
+        "scope": "preparation only"
+      },
+      {
+        "module": "采购比价",
+        "threadId": "01a135a3-027f-7202-933d-8c1193f02017",
+        "worktree": "long-porcupine",
+        "evidence": "build/procurement-preflight-20261014/package-evidence.json",
+        "platform": "codex",
+        "service": "current local Codex app server; not a Paseo agent registration",
+        "contactReadProbe": "verified existing thread",
+        "receiptSent": true,
+        "head": "ec74943edd7211c751d3be25b3997e9e71ba60b8",
+        "worktreeCleanAtProbe": true,
+        "businessIssue": "not registered",
+        "sharedBlocks": "none claimed",
+        "scope": "preparation only"
+      },
+      {
+        "module": "企业减资算税",
+        "threadId": "01a135a7-15ca-79e3-86f9-51c735b000c6",
+        "worktree": "blissful-squid",
+        "evidence": "build/capital-reduction-preflight-20261014/package-verification.json",
+        "platform": "codex",
+        "service": "current local Codex app server; not a Paseo agent registration",
+        "contactReadProbe": "verified existing thread",
+        "receiptSent": true,
+        "head": "ec74943edd7211c751d3be25b3997e9e71ba60b8",
+        "worktreeCleanAtProbe": true,
+        "businessIssue": "not registered",
+        "sharedBlocks": "none claimed",
+        "scope": "preparation only"
+      },
+      {
+        "module": "税负率控制测算",
+        "threadId": "01a135a7-d4bd-75e0-ba34-f8a4b46e5d2b",
+        "worktree": "obscene-cobra",
+        "evidence": "caller reported independently finding the same two template mismatches; original lane retained",
+        "platform": "codex",
+        "service": "current local Codex app server; not a Paseo agent registration",
+        "contactReadProbe": "verified existing thread",
+        "receiptSent": true,
+        "head": "ec74943edd7211c751d3be25b3997e9e71ba60b8",
+        "worktreeCleanAtProbe": true,
+        "businessIssue": "not registered",
+        "sharedBlocks": "none claimed",
+        "scope": "preparation only"
+      },
+      {
+        "module": "借款利息算税",
+        "threadId": "01a135a8-6537-7681-bb4a-f61afa64b8e0",
+        "worktree": "sticky-shrimp",
+        "evidence": "caller independently reported current package 5528/5530 and rollback 5523/5523; original lane retained",
+        "platform": "codex",
+        "service": "current local Codex app server; not a Paseo agent registration",
+        "contactReadProbe": "verified existing thread",
+        "receiptSent": true,
+        "head": "ec74943edd7211c751d3be25b3997e9e71ba60b8",
+        "worktreeCleanAtProbe": true,
+        "businessIssue": "not registered",
+        "sharedBlocks": "none claimed",
+        "scope": "preparation only"
+      }
+    ]
+  },
+  "checkpoint": "checkpoint/20261014-next-round-readiness",
+  "baseCommit": "21c0f69653184a1cbab40a6de843c9b45dc0da9f",
+  "businessBaseline": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "runtime": "unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "packageIntegrity": "failed declared-file verification: two same-length XLS template hashes differ; cause not investigated; files not changed",
+  "pending": "new user goals/reference/acceptance and actual future scope; package discrepancy disposition",
+  "actions": {
+    "packagesModified": false,
+    "businessIssuesOrBranchesCreated": false,
+    "businessImplementation": false,
+    "agentsStartedOrDelegated": false,
+    "mergedReleasedDeployedOrCleaned": false,
+    "generatedMemoryModified": false
+  },
+  "issueRecord": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/64#issuecomment-6159471368"
+}
