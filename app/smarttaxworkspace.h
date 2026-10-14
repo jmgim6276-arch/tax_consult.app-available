@@ -38,6 +38,7 @@ class QVariantAnimation;
 class SalaryMeasurementPanel;
 class BonusPlanningPanel;
 class MonthlyPayrollPanel;
+class VehicleTradePanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -108,6 +109,7 @@ private:
     void BuildSeverancePanel();
     void UpdateSeveranceResultGeometry();
     void ShowMonthlyPayrollPanel();
+    void ShowVehicleTradePanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();
@@ -217,6 +219,7 @@ private:
     QWidget* m_ownershipPreview = nullptr;
     QTableWidget* m_records;
     MonthlyPayrollPanel* m_monthlyPanel = nullptr;
+    VehicleTradePanel* m_vehiclePanel = nullptr;
     QLabel* m_batchCount = nullptr;
     QLabel* m_batchSummary = nullptr;
     SmartTaxResult m_batchResult;

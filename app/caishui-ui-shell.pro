@@ -42,6 +42,8 @@ HEADERS += \
     smarttaxengine.h \
     historicaltaxcalculations.h \
     smarttaxworkspace.h \
+    vehicletradepanel.h \
+    vehicletradetext.h \
     analysisworkspace.h \
     inlinepreviewwidget.h \
     analysisresultwidget.h \

@@ -16,6 +16,7 @@
 #include "batchplanningtable.h"
 #include "batchplanningworkbook.h"
 #include "monthlypayrollpanel.h"
+#include "vehicletradepanel.h"
 #include <QFileInfo>
 #include <QDateEdit>
 
@@ -1439,10 +1440,13 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     m_home->hide(); m_detail->show();
     if(changed) ChangeScenario();
     else if(id=="monthly-payroll" && m_monthlyPanel)ShowMonthlyPayrollPanel();
+    else if((id=="vehicle-purchase" || id=="vehicle-sale") && m_vehiclePanel)ShowVehicleTradePanel();
     else if(id=="annual-planning" && !m_resultHtml.isEmpty())
         setMinimumHeight(m_detail->minimumHeight()+20);
     RecordRecent(id);
     if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
+    else if((id=="vehicle-purchase" || id=="vehicle-sale") && m_vehiclePanel)
+        m_vehiclePanel->Input(id=="vehicle-sale"?1:0,"gross")->setFocus(Qt::OtherFocusReason);
     else findChild<QPushButton*>("smartTaxBack")->setFocus(Qt::OtherFocusReason);
     ScrollToTop();
     emit ScenarioChanged(id);
@@ -1503,6 +1507,7 @@ void SmartTaxWorkspace::OpenCategory(int index)
 
 void SmartTaxWorkspace::ShowCategories()
 {
+    if(m_vehiclePanel)m_vehiclePanel->SetActive(false);
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
     setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
@@ -1826,6 +1831,7 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
+    if((CurrentScenario().id=="vehicle-purchase" || CurrentScenario().id=="vehicle-sale") && m_vehiclePanel)return;
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
@@ -2031,6 +2037,7 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     m_multiSourcePanel=nullptr;
     if(m_monthlyPanel){m_monthlyPanel->SetActive(false);m_monthlyPanel->hide();}
+    if(m_vehiclePanel){m_vehiclePanel->SetActive(false);m_vehiclePanel->hide();}
     m_body->show();m_bodyLead->show();m_bodyTrail->show();
     if(auto root=qobject_cast<QVBoxLayout*>(m_detail->layout()))
         for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,1);
@@ -2117,6 +2124,9 @@ void SmartTaxWorkspace::ChangeScenario()
     const SmartTaxScenario scenario=CurrentScenario();
     if(scenario.id=="monthly-payroll") {
         m_formScenarioId=scenario.id;ShowMonthlyPayrollPanel();return;
+    }
+    if(scenario.id=="vehicle-purchase" || scenario.id=="vehicle-sale") {
+        m_formScenarioId=scenario.id;ShowVehicleTradePanel();return;
     }
     if(IsSampleScenario(scenario.id) && !m_drafts.contains(scenario.id))
         m_drafts.insert(scenario.id,DefaultSampleDraft(scenario));
@@ -3159,6 +3169,28 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
         connect(link, &QPushButton::clicked, this, [this, category]() { emit BrowseMaterialsRequested(category); });
         m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
     }
+}
+
+void SmartTaxWorkspace::ShowVehicleTradePanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_vehiclePanel) {
+        m_vehiclePanel=new VehicleTradePanel(m_detail);
+        m_vehiclePanel->SetAuthorizationCheck([this](){return !m_authorization || m_authorization->Allows("smart-tax");});
+        root->addWidget(m_vehiclePanel,1);
+    }
+    root->setContentsMargins(8,4,8,4);root->setSpacing(0);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#EDF4FB;color:#163A5F;}"));
+    m_recordingCategory->hide();m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();
+    m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();m_scenario->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
+    m_introSpacer->hide();m_description->hide();m_materialLinks->hide();m_materialMenuButton->hide();m_basis->hide();
+    m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+    m_vehiclePanel->show();m_vehiclePanel->SetActive(true);
+    ++m_revision;m_resultHtml=m_vehiclePanel->ResultHtml();
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
 void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
@@ -5505,12 +5537,14 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const Smart
 }
 
 QString SmartTaxWorkspace::ResultHtml() const {
+    if((CurrentScenario().id=="vehicle-purchase" || CurrentScenario().id=="vehicle-sale") && m_vehiclePanel)return m_vehiclePanel->ResultHtml();
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->ResultHtml();
     return m_resultHtml;
 }
 
 bool SmartTaxWorkspace::SaveResult(const QString& path, QString* error) const
 {
+    if((CurrentScenario().id=="vehicle-purchase" || CurrentScenario().id=="vehicle-sale") && m_vehiclePanel)return m_vehiclePanel->SaveResult(path,error);
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->SaveResult(path,error);
     if(m_resultHtml.isEmpty()) {
         if(error) *error=QStringLiteral("当前参数尚无有效计算结果。");

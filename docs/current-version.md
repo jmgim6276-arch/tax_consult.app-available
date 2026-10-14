@@ -1,5 +1,16 @@
 # 当前版本与下次续做
 
+## Issue86 买车／卖车模块阶段（2026-10-14，待原生验证及用户试用）
+
+- [任务86](https://github.com/jmgim6276-arch/caishui-suiyue/issues/86)，父Issue66；用户本轮需求文件明确授权实施和提交PR。[具体共享范围回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/86#issuecomment-6169578981)。执行者Codex/local codex_tui `01a1381e-d0d4-7371-b754-2c247e2eaca6`；本轮协调者 `01a13595-be84-7423-8a84-0296b2ee751e`，下文旧协调ID仅历史。
+- 模块源码检查点 `checkpoint/20261014-vehicle-trade-source`；固定业务base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，树 `C:/Users/10255/.codex/worktrees/caishui-next-86-vehicle-trade`，分支 `codex/next-86-vehicle-trade`，Draft PR目标main。原naive-cougar准备树及输入保留。
+- 买车、卖车上下同屏，共用企业属性／纳税人／地区，金额固定元；移除两场景的问号、分类及单位选择、额外报告按钮，完整原正文直接显示。私有面板持有两套输入／结果、独立清空和过期回复代次；SmartTaxEngine、历史公式、mainwindow和全局样式未改。
+- 本轮实际：9项静态exit0；Qt5.9/MinGW5.3 i686 Release `-O2`定向测试和business_engine编译exit0，全局无`-ffloat-store`。正式样式offscreen定向7P/0F/0S，覆盖1296原数值、1728完整原文hash、保存／错误／权限／过期回复／发票重开、两窗口及10亿元输入、86→salary／vehicle-rental→86。完整原文oracle独立编译固定旧源码生成。证据见[模块记录](ui-redesign/evidence/vehicle-trade-20261014.json)。
+- 保留失败：长文原少3px及增量构建遗漏新头文件依赖已修并重新qmake验证；共享15slots offscreen16P/1F/0S，失败在买车面板创建前工资页横向12px断言，待原生复核。离屏通过不代表原生画面通过。原生GUI、截图、用户验收尚未进行；旧U7预算耗尽，新增集中截图0/2单独保留。
+- 两项底部注意事项的原动画正文／素材缺失，用户裁决待答；仅该依赖待定。发票入口当前为匿名金额示意，并非原票面完整复刻。候选完整包尚未生成；统一现役包及Runtime仍为下文`218e2d...`，不得把本模块源码阶段当整合通过。计划新入口为 `C:/Users/10255/Documents/财税分析工具验收/买车卖车算税_候选_20261014_01/START.cmd`，当前不可称可运行。
+- 旧包两报销模板（横版3行、竖版6行）与其manifest哈希不符仍保留，新组包脚本只接受已登记的两项精确差异并另列证据，不覆盖旧包或改旧清单。奖金额外39px压力历史失败、干净Windows／生产账号／全部原报告等价未验以及统一整合包用户验收待记继续有效。
+- 下一步：核远端PR/head/peeled标签和checks，按协调唯一GUI ID验证正式Windows两尺寸及ABA，生成并校验独立完整候选，用户在原会话验收具体候选／源码／PR head后由协调者整合。源码回退另建11d工作树，运行回退用下述20261010_02整目录；保留原现场。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

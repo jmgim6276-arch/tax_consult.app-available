@@ -40,6 +40,7 @@
 #include <QToolTip>
 
 #include <QtTest>
+#include "vehicletradepanel.h"
 #include <QApplication>
 #include <QComboBox>
 #include <QDateEdit>
@@ -3205,7 +3206,7 @@ void SmartTaxTest::catalogNavigationAndCapture()
         QList<QString> visibleIds=ids;
         if(ids.contains("annual-planning")) visibleIds=ids.mid(0,11);
         QCOMPARE(scenario->count(),visibleIds.size());
-        QCOMPARE(scenario->isVisible(),ids.size()>1 && !ids.contains("vat-sales"));
+        QCOMPARE(scenario->isVisible(),ids.size()>1 && !ids.contains("vat-sales") && !ids.contains("vehicle-purchase"));
         QVERIFY(!workspace->findChild<QComboBox*>("smartTaxScenario"));
         for(int i=0;i<visibleIds.size();++i) {
             QVERIFY(!reached.contains(visibleIds[i])); reached.insert(visibleIds[i]);
@@ -3745,6 +3746,27 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QFile saved(capture+"/salary.html");QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
             auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
             QCOMPARE(page->verticalScrollBar()->maximum(),0);QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            continue;
+        }
+        if(s.id=="vehicle-purchase" || s.id=="vehicle-sale") {
+            auto panel=static_cast<VehicleTradePanel*>(workspace->findChild<QWidget*>("vehicleTradePanel"));
+            QVERIFY(panel && panel->isVisible());
+            const int side=s.id=="vehicle-sale"?1:0;
+            for(const auto& field:s.fields)QVERIFY2(panel->Input(side,field.id),qPrintable(s.id+" input "+field.id));
+            panel->SetRequest(side,example);
+            QCOMPARE(panel->Request(side).unit,SmartTaxRequest::Yuan);
+            panel->findChild<QPushButton*>("vehicleCalculate"+QString::number(side))->click();
+            QTRY_VERIFY(panel->LastResult(side).ok);
+            QVERIFY(!workspace->ResultHtml().isEmpty());
+            QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
+            QFile saved(capture+"/"+s.id+".html");QVERIFY(saved.open(QIODevice::ReadOnly));
+            QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            QTRY_VERIFY(panel->ResultsFit());
+            auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+            QCOMPARE(outer->verticalScrollBar()->maximum(),0);QCOMPARE(outer->horizontalScrollBar()->maximum(),0);
+            qobject_cast<QLineEdit*>(panel->Input(side,"gross"))->setText("345678.90");
+            QVERIFY(!panel->LastResult(side).ok);
+            QVERIFY(panel->Browser(side)->toPlainText().isEmpty());
             continue;
         }
         if(s.id=="monthly-payroll") {
