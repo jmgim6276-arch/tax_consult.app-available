@@ -2,13 +2,14 @@
 
 ## 2026-10-14 采购比价独立阶段（Issue75，未合并）
 
-- 原生验证就绪检查点 `checkpoint/20261014-procurement-native-ready-75`：仅私有测试入口对齐产品两项DPI属性和窗口图标，离屏7/0/0复验；应用源码仍为 `f9d5d870f2d888857e53d2646dad9159765a1edd`。Draft [PR125](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/125)。新候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_采购比价_20261014_01/START.cmd`，EXE `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c`；候选清单与包级验证待最终冻结。完整包健康退出0，安装及导出验证进行中；此记录不表示用户已验收。
+- 包级证据阶段 `checkpoint/20261014-procurement-package-75`；应用源码 `f9d5d870f2d888857e53d2646dad9159765a1edd`，原生测试冻结 `7afbd34eb6d219cf40f89fe25d38517107eeb0c6` / `checkpoint/20261014-procurement-native-ready-75`，仅测试main对齐产品两项DPI属性及图标。Draft [PR125](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/125)。新候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_采购比价_20261014_01/START.cmd`；EXE SHA256 `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c`；manifest SHA256 `5360db5df2d4308deae9222c9d369b9c5164bfb167986ca49e5e923883e55553`。5531声明文件长度/哈希匹配；健康、匿名安装/分析/四份HTML/PPTX导出退出0，PPTX CRC/XML/关系文件通过。原生窗口、视觉及用户验收待完成，见[包级凭证](ui-redesign/evidence/procurement-75-package.json)。
 
 - [任务75](https://github.com/jmgim6276-arch/caishui-suiyue/issues/75)；本阶段检查点 `checkpoint/20261014-procurement-source-75`，业务基点 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；分支 `codex/next-75-procurement`，PR目标main。采购双表同屏、固定元、原版数字、独立报价编辑及完整结果保存；共享范围见任务中的SCOPE-75回执。
-- 本模块候选完整包待装配／原生验证；下方统一现役包入口与运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402` 保持原身份，不以本阶段替代统一交付结论。
+- 本模块候选完整包已装配、原生验证待排期；下方统一现役包入口与运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402` 保持原身份，不以本阶段替代统一交付结论。
 - 实际采购专测7通过/0失败/0跳过，含324组原版表格对照、Enter/Esc、保存取消重开、金额错误、权限失效、跨页单位恢复和过期结果隔离；正式字体／样式下1248×828离屏几何通过。9项静态检查通过。共享选定回归17通过/1失败：离屏工资页横向滚动12px，原生复核待排期；不放宽断言，不将离屏结果写作原生视觉通过。
 - 完整 `business_engine` Release 编译已通过，最新源码增量构建通过。新增截图未授权；用户模块验收未进行。原生验证由当前协调者 `codex_tui` / `01a13595-be84-7423-8a84-0296b2ee751e` 串行安排；执行者回邮 `01a135a3-027f-7202-933d-8c1193f02017`。
-- 2026-10-14实查现役包两份费用报销模板（横版3行、竖版6行）与原manifest不符，旧包／原清单均保留。候选若继承这些字节须明确记录父包期望与实际差异，不将新清单匹配当作历史差异已修复。新整合包用户整体验收、奖金额外压缩39px失败、干净Windows／生产账号／全部原报告等价未验仍保留。
+- 2026-10-14实查现役包两份费用报销模板（横版3行、竖版6行）与原manifest不符，旧包／原清单均保留。本候选原样继承这些字节，在manifest的`inheritedResourceDeviations`记录父包期望与实际差异；新清单匹配不表示历史差异已修复。新整合包用户整体验收、奖金额外压缩39px失败、干净Windows／生产账号／全部原报告等价未验仍保留。
+- PR125在7afbd34的三个远端检查均FAILURE；GitHub annotation明确付款或支出额度问题导致job未启动，本机静态检查不替代远端SUCCESS。远端head/peeled标签与7afbd34已核一致；包级证据提交后仍须核新head和实际checks。
 - 源码回退另建worktree至 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；运行回退使用 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02` 整目录。下一步：绑定冻结源码／测试EXE与候选清单，完成串行原生非截图验证；取得新增视觉轮授权后集中捕图，向用户交付候选试用。详见[本阶段证据](ui-redesign/evidence/procurement-75.md)。
 
 以下为承接的统一交付记录；其验收及历史检查数字不计为本轮通过。
