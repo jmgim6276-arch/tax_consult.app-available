@@ -19,6 +19,8 @@ def sha(path):
 def stage(args):
     repo = Path(__file__).resolve().parents[1]
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip()
+    runtime = subprocess.check_output(['git', 'rev-parse', args.runtime_source + '^{commit}'], cwd=repo, text=True).strip()
+    subprocess.run(['git', 'diff', '--exit-code', runtime, commit, '--', 'app', '*.cpp', '*.h', '*.pro'], cwd=repo, check=True)
     if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=repo, text=True).strip():
         raise ValueError('Commit the verified source before packaging')
     source = args.baseline.resolve()
@@ -31,7 +33,7 @@ def stage(args):
         'program/library/templates/费用报销明细单（竖版，6行）.xls': 'dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73',
     }
     drift, payload = [], []
-    for item in manifest['files']:
+    for item in manifest['files'] + manifest.get('auxiliaryFiles', []):
         relative = Path(item['path'])
         original = (source / relative).resolve()
         if relative.is_absolute() or not original.is_relative_to(source) or original.is_symlink():
@@ -62,11 +64,11 @@ def stage(args):
         '本包不代表其他本轮模块已经合入，不替换统一整合包。\n'
         '回退：保留的财税工资_统一整合_20261010_02整目录；不要只替换EXE。\n'
         '任务：https://github.com/jmgim6276-arch/caishui-suiyue/issues/80\n'
-        '源码：' + commit + '\n', encoding='utf-8-sig')
+        '运行源码：' + runtime + '\n交付记录：' + commit + '\n', encoding='utf-8-sig')
     files = [{'path': p.relative_to(output).as_posix(), 'bytes': p.stat().st_size, 'sha256': sha(p)}
              for p in sorted(output.rglob('*')) if p.is_file()]
     receipt = {'schemaVersion': 1, 'scope': 'internal Issue80 loan-interest candidate; user acceptance pending',
-               'sourceCommit': commit, 'sourceCheckpoint': args.checkpoint,
+               'sourceCommit': runtime, 'sourceCheckpoint': args.checkpoint, 'deliveryCommit': commit,
                'fixedModuleBase': '11d49319e2e39cd6be86ecff55def5d5366aa50e',
                'baseRuntimeSource': manifest['sourceCommit'], 'baseManifestSha256': sha(manifest_path),
                'build': manifest['build'], 'userAccepted': False, 'cleanWindowsTested': False,
@@ -76,7 +78,7 @@ def stage(args):
         target = output / item['path']
         if target.stat().st_size != item['bytes'] or sha(target) != item['sha256']:
             raise ValueError('Candidate verification failed: ' + item['path'])
-    print(json.dumps({'sourceCommit': commit, 'entry': str(output / 'START.cmd'),
+    print(json.dumps({'sourceCommit': runtime, 'deliveryCommit': commit, 'entry': str(output / 'START.cmd'),
                       'exeSha256': sha(output / 'program/caishui-ui-shell.exe'),
                       'manifestSha256': sha(output / 'manifest.json'), 'verifiedFiles': len(files),
                       'inheritedDrift': drift}, ensure_ascii=False, indent=2))
@@ -87,4 +89,5 @@ if __name__ == '__main__':
     for name in ('baseline', 'exe', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--checkpoint', required=True)
+    parser.add_argument('--runtime-source', required=True)
     stage(parser.parse_args())
