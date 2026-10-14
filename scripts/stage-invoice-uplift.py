@@ -38,6 +38,9 @@ def main():
     if destination.exists():
         raise RuntimeError("Destination exists; preserve it and use a new candidate directory")
     git = lambda *parts: subprocess.check_output(["git", "-C", str(repo), *parts], text=True).strip()
+    source_checkpoint = git("describe", "--exact-match", args.source_commit)
+    if not source_checkpoint.startswith("checkpoint/"):
+        raise RuntimeError("Runtime source must resolve to its exact checkpoint tag")
     if git("status", "--porcelain", "--", "app"):
         raise RuntimeError("Commit the exact application inputs before staging")
     if git("rev-parse", "HEAD:app") != git("rev-parse", args.source_commit + ":app"):
@@ -108,7 +111,7 @@ def main():
         schemaVersion=1, scope="internal invoice-uplift UI candidate; user acceptance pending",
         issue="https://github.com/jmgim6276-arch/caishui-suiyue/issues/74",
         sourceCommit=args.source_commit,
-        sourceCheckpoint="checkpoint/20261014-invoice-uplift-visual-fix-02",
+        sourceCheckpoint=source_checkpoint,
         fixedModuleBase="11d49319e2e39cd6be86ecff55def5d5366aa50e",
         baseRuntimeSource=manifest["sourceCommit"], baseManifestSha256=sha(manifest_path),
         baseResourceManifestSha256=manifest["baseResourceManifestSha256"],
