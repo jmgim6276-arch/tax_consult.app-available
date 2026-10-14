@@ -38,6 +38,15 @@
 namespace {
 QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
 {
+    if(id=="individual-company") return {
+        {QStringLiteral("如何区分个体户和公司"),QStringLiteral("article-2-18")},
+        {QStringLiteral("个体户的4大优势"),QStringLiteral("article-2-7")},
+        {QStringLiteral("个体户的4大劣势"),QStringLiteral("article-2-8")},
+        {QStringLiteral("个体户能给老板发工资吗"),QStringLiteral("article-2-23")},
+        {QStringLiteral("个体户给员工交税上社保"),QStringLiteral("article-2-27-1")},
+        {QStringLiteral("查账个体户如何计算个税"),QStringLiteral("article-2-9")},
+        {QStringLiteral("个体户转为一般纳税人"),QStringLiteral("article-2-35")}
+    };
     if(id=="salary") return {
         {QStringLiteral("年终奖“雷区”是什么?"),QStringLiteral("article-1-8")},
         {QStringLiteral("年终奖单独还是合并计税?"),QStringLiteral("article-1-7")},

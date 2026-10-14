@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## Issue71 个体/公司缴税对比：编译与纯逻辑阶段
+
+[任务71](https://github.com/jmgim6276-arch/caishui-suiyue/issues/71)从固定`11d49319e2e39cd6be86ecff55def5d5366aa50e`在`codex/next-71-individual-company`独立工作树实施，PR目标main。[协调范围回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/71#issuecomment-6164890962)仅批准精确`individual-company`页面及本场景共享接缝；其他个体户模式和居间费原worker不改。
+
+本页已接入原字段单选布局、固定元及旧万元草稿归一、现有社保/专项弹窗、完整原文结果和退出恢复。专用及共享工程编译退出0；9项静态退出0，共享无图引擎7/0/0（含3564函数、414完整worker输出），专用无图7/0/0。原生GUI/正式视觉/完整新候选/用户试用尚待，不声明本模块交付完成。新增截图已获用户最多2轮授权，当前0/2。详见[本模块记录](ui-redesign/INDIVIDUAL_COMPANY_QT.md)。
+
+统一现役包及其运行源码仍为下节218e，未替换；新模块用户验收为false。2026-10-14复核现役两份费用报销模板（横版3行、竖版6行）与原manifest存在差异，不能把下节历史匹配记录扩写为当前全文件匹配。新候选将单列真实依赖来源及核验，不改旧包。源码回退另建11d工作树，运行回退20261010_02整目录，历史失败/未验继续保留。
+
+本阶段检查点`checkpoint/20261014-individual-company-implementation`，Runtime `unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402`，回退`11d49319e2e39cd6be86ecff55def5d5366aa50e`。阶段Draft PR及精确远端head/tag/checks记录在任务71；本阶段不是完整交付。
+
+下一步：等待实际GUI开始回执后实测弹窗、ABA、两尺寸全文几何；在最多两轮集中截图内核验，再冻结候选源码、建独立完整内部候选并更新Draft PR交用户试用。执行者不合并。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包
