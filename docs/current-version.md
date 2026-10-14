@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## Issue70 退休年龄／养老金源码阶段（2026-10-14）
+
+- [Issue70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70)，检查点 `checkpoint/20261014-retirement-pension-source`，base/源码回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，独立分支 `codex/next-70-retirement-pension`，PR→main。统一现役Runtime仍为下述218e/c5ed/3b1e身份；新完整候选待原生/包级验证，不宣称用户验收。
+- 两场景同屏、社保最低基数回填、完整原结果/保存、37地区2025年2025元用户核对数据、主动更新及离线有效缓存。计算算法不改；后台依赖[Issue72 / PR121](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/121)，源码079fa46db04b01d59ec6e62939b8537979a7084c；未部署生产。
+- 私有离屏11/0/1、324原样本双单位648请求，联网另由真实LiveServer通过；共享核心10/0/0含6297样本及54场景。完整业务编译和8项静态通过。扩大离屏两弹窗用例崩溃，基线同样复现并保留日志；原生复验/视觉/包级尚待，截图0/2。详见 [模块记录](ui-redesign/RETIREMENT_PENSION_20261014.md)。
+- 当前协调Codex/codex_tui thread `01a13595-be84-7423-8a84-0296b2ee751e`；执行回邮 `01a135a0-94d5-7a20-bff1-e434b16f6bc3`。70/72具体共享回执已收，GUI串行时段另记。现役两报销模板hash漂移、新整合包用户待验、奖金39px历史失败及原报告等价/干净Windows/生产账号未验保留。
+- 下一步：原生定向复验与第一批7图，核对远端PR/head/peeled标签/checks，打新完整候选并验包后交用户。用户验收绑定候选/source/head后由协调者核对合并；源码回退另建11d树，运行回退20261010_02整目录，原现场不清理。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

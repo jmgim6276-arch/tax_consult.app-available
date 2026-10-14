@@ -42,6 +42,7 @@ HEADERS += \
     smarttaxengine.h \
     historicaltaxcalculations.h \
     smarttaxworkspace.h \
+    retirementpensionpanel.h retirementregions.h retirementpensiondata.h pensiondatatransport.h \
     analysisworkspace.h \
     inlinepreviewwidget.h \
     analysisresultwidget.h \
@@ -51,6 +52,7 @@ HEADERS += \
     stepindicator.h
 
 RESOURCES += resources.qrc
+win32: LIBS += -lwinhttp
 include(smarttaxreports.pri)
 include(library.pri)
 include(reading.pri)

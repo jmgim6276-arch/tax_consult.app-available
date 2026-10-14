@@ -1,0 +1,54 @@
+# 退休年龄／养老金：同屏、地区数据与原文结果
+
+[Issue70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70)，后台[Issue72](https://github.com/jmgim6276-arch/caishui-suiyue/issues/72)。固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，分支 `codex/next-70-retirement-pension`；本阶段检查点 `checkpoint/20261014-retirement-pension-source`。原统一Runtime218e未变，模块候选和用户验收待后续记录。
+
+## 用户要求与已确认修订
+
+需求文件 `退休年龄养老金.txt` SHA256 `c9b93720a9e4483612dab2938e0debc475bc641ddaa7a1589637870d6bfa7bdf`，图2仅布局/交互/文案/位置；保留当前蓝白、微软雅黑、算法与金额。原完整计算正文直接放结果区，清空保留输入，移除本页问号；窗口1248×828和1360×860，无滚动/裁切，结果字体16→14px按高度适配。
+
+R7社保确认回填所选地区最低socialMin，元/万元转换一次，取消不变，可手动改为实际个人值；复用既有SocialContributionDialog并保持公共实现不动。
+
+R8录屏SHA256 `4783eca063b01d327b08bd9a2ef02bbd88981024bae62882ea58d443240423e2`，按华北/东北/华东/华南/华中/西南/西北37地区分组，包括辽宁、吉林、湖北细分。用户选择现有后台维护、客户端点击更新、离线沿用数据，取代早先“仅手填”；缺年仍可手填。
+
+R9用户明确2025年所有地区均2025元：年度和金额独立保存，来源为用户于2026-10-14核对原版显示，非官方时效核验。初始版本0，37条2025/2025.00元每月；不复用离职补偿平均工资表。源种子hash `a44ef87b3b67c1cefe048c5693f91b4f45d56a3c1263e2a3e18ec6f6699306e3`，客户端payload hash `a2ba026be47583c49a235ddcde9ef2d79c0708b7952a6b6a40eb8c5522a4f9ad`。
+
+原动画页11个相关入口缺实际素材，未编造正文或空动画。本轮参考排除无关入口，保留该来源缺口，不声明原版所有动画恢复。
+
+## 实现与消费者
+
+| 私有文件 | 职责 |
+| --- | --- |
+| retirementpensionpanel.h | 同屏输入、社保包装、日期年度/单位、结果适配、按钮、状态和更新回填 |
+| retirementregions.h | 37地区选择窗、稳定ID、选择/取消/重开 |
+| retirementpensiondata.h | payload原UTF8指纹、合同验证、初始数据/原子缓存、版本规则 |
+| pensiondatatransport.h | 只读WinHTTP GET、正常TLS、HTTPS或回环HTTP、禁重定向/凭证、超时/大小限制 |
+
+共享只改SmartTaxWorkspace两场景创建/进入退出、草稿/单位/计算/失效/异步/权限/保存/布局委派，工程私有头与win32 -lwinhttp，以及current-version本模块条目。算法、mainwindow、AccountTransport、公共社保窗、全局样式/编译配置不变。回执：[70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70#issuecomment-6163986495)、[72接缝](https://github.com/jmgim6276-arch/caishui-suiyue/issues/72#issuecomment-6164893661)。既有retirementDateRegression只把隐藏primaryButton换为活动retirementCalculateAge；原日期/错误/结果和无条件grab保留。
+
+年龄请求不要求养老金字段；养老金请求保留原retirementType、birthYear、birthMonth、asOfDate、insuredYears、contributionBase、localBase，元/万元依原引擎归一。地区只替换原结果“所填地区”占位，原数字/叙述逐字保持；显示CSS与保存原文分开。保存报告另记计发数据版本/hash或手填来源。
+
+首个ABA为退休/养老金→工资→返回；本页两按钮和首页往返清旧结果、保留输入/单位，离页或修改使运行中的计算失效，授权失效拒绝结果。后台更新也携带本页修订号；离页、参数变化或权限失效后回复不应用。
+
+## 更新与缓存
+
+接口 `GET /api/v1/pension/latest/`，公开参数，不发送许可/客户数据；后台任务[PR121](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/121)，源码 `079fa46db04b01d59ec6e62939b8537979a7084c`。schemaVersion1 / dataset pension-calculation-base / 单调version / publishedAt / CNY/month / entries；envelope的sha256针对payload字符串原UTF8字节。数值以两位小数字符串存储，固定地区ID/名称、年度、来源需有效，地区年度不得重复。
+
+初始 `program/pension-data/initial.json`；缓存 `QStandardPaths::AppLocalDataLocation/retirement-pension/published.json`。默认无生产地址：用户“更新设置”写QSettings `pensionData/origin`，候选可以提供程序目录 `pension-data/source.json` 根地址。坏包/版本回退/同版异文/写失败保持旧缓存及内存；同一有效版本允许修复损坏缓存。精确按地区和测算日期上年度匹配，不填0或借年。手填发生后在报告明确记录。生产上线不属本任务。
+
+## 本阶段实际验证
+
+- Qt5.9/MinGW5.3 i686 Release私有测试编译；最后离屏日志 `build/retirement-pension-test/mechanical-final-05.txt`：11通过/0失败/1跳过。联网项仅在Django LiveServer指定隔离地址时运行，另由后台实际测试通过。
+- 原年龄288/养老金36，共324样本，双单位648请求；同输入原HTML/source hash/inputsInYuan完整比较，原文、单位及数值未放宽。包括37地区2025自动回填、缺年、手填、清空、错误、社保确认取消重开、完整保存、ABA、旧回复/授权失效。
+- 文件被Windows句柄占用时更新保存失败，旧缓存可重读；坏hash、重复/不符地区、金额/单位/来源、降版/同版异文及损坏缓存回退均有实测。
+- 共享核心10/0/0，6297原函数/完整原输出、54场景/单位/边界及presentation合同。扩大离屏批分别在deductionDialogState、batchPlanningWorkflow的QMessageBox::buttonClicked崩溃0xc0000005；原整合基线两函数同样复现。指定系统字体仍复现第一项，未改产品或原断言；日志保留，原生复验待串行槽。
+- 完整business_engine Release -O2编译通过，无全局-ffloat-store；8项相关静态检查通过（Adapter、头语法、输入、Python引用、报告资源、输出路径、期间、UI接线）。这不是用户验收或完整报告等价。
+- 后台真实config+账号回归56通过/0失败/5环境跳过；养老金含实际Qt/WinHTTP与无头Edge11/0/0。后台另有自身证据，不合并成客户端GUI通过数。
+- 原生机械/视觉/包级验证待下一阶段，截图当前0/2轮。计划第一批双尺寸两模式结果、地区/社保弹窗、既有日期图共7张；按协调GUI槽串行，不自动追加。
+
+测试初始化与main的Fusion/微软雅黑UI10/原qss/图标/高DPI一致；离屏字体和平台警告保留，不把离屏几何作为原生视觉证据。
+
+## 交付与恢复
+
+新完整候选不得覆盖统一包或旧目录。现役20261013_01的两报销模板hash漂移单列，新候选可从20261010_02已核对文件恢复，但旧manifest/旧包保持原状。新moduleUserAccepted=false，旧九模块验收独立记录。
+
+用户自测结论须绑定源码、候选manifest/EXE及PR head。源码回退另建11d树；运行回退财税工资_统一整合_20261010_02整目录。奖金额外39px历史压力失败、整合包用户待验、干净Windows/生产账号/全部报告等价未验保留。阶段交接提交/标签/PR/checks在Issue最新评论补齐，用户验收后仅协调者按授权合并。

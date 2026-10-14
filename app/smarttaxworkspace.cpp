@@ -1,6 +1,7 @@
 #include "smarttaxworkspace.h"
 #include "bonusplanningpanel.h"
 #include "severancepanel.h"
+#include "retirementpensionpanel.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
 #include "dialogs/sourceinfodialog.h"
@@ -1438,6 +1439,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
             m_homeScrollPosition=scroll->verticalScrollBar()->value();
     m_home->hide(); m_detail->show();
     if(changed) ChangeScenario();
+    else if(RetirementUi::IsScenario(id) && m_retirementPanel)ShowRetirementPanel();
     else if(id=="monthly-payroll" && m_monthlyPanel)ShowMonthlyPayrollPanel();
     else if(id=="annual-planning" && !m_resultHtml.isEmpty())
         setMinimumHeight(m_detail->minimumHeight()+20);
@@ -1503,6 +1505,9 @@ void SmartTaxWorkspace::OpenCategory(int index)
 
 void SmartTaxWorkspace::ShowCategories()
 {
+    if(RetirementUi::IsScenario(CurrentScenario().id) && m_retirementPanel) {
+        InvalidateResult();m_retirementPanel->SetActive(false);
+    }
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
     setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
@@ -1628,6 +1633,7 @@ bool SmartTaxWorkspace::IsSampleScenario(const QString& id) const
 
 QVariantMap SmartTaxWorkspace::CaptureDraft(const QString& id) const
 {
+    if(RetirementUi::IsScenario(id) && m_retirementPanel)return m_retirementPanel->Draft();
     QVariantMap draft;
     if(id.isEmpty()) return draft;
     if(id=="bonus-planning" && m_bonusPanel)return m_bonusPanel->Draft();
@@ -1826,6 +1832,10 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
+    if(RetirementUi::IsScenario(CurrentScenario().id) && m_retirementPanel) {
+        m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();m_retirementPanel->Refit();
+        m_detail->setMinimumHeight(0);setMinimumHeight(0);return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
@@ -2009,6 +2019,8 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    if(m_retirementPanel) {m_retirementPanel->SetActive(false);m_retirementPanel->hide();}
+    if(RetirementUi::IsScenario(m_formScenarioId))m_scenario->setVisible(m_scenario->count()>1);
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2379,6 +2391,7 @@ void SmartTaxWorkspace::ChangeScenario()
         return;
     }
     if(scenario.id=="bonus-planning") {BuildBonusPlanningPanel();return;}
+    if(RetirementUi::IsScenario(scenario.id)) {m_formScenarioId=scenario.id;ShowRetirementPanel();return;}
     for(const SmartTaxField& f : scenario.fields) {
         QWidget* input=0;
         if(f.kind==SmartTaxField::Choice) {
@@ -3159,6 +3172,30 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
         connect(link, &QPushButton::clicked, this, [this, category]() { emit BrowseMaterialsRequested(category); });
         m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
     }
+}
+
+void SmartTaxWorkspace::ShowRetirementPanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_retirementPanel) {
+        m_retirementPanel=new RetirementUi::Panel(m_detail);root->addWidget(m_retirementPanel,1);
+        m_retirementPanel->calculate=[this](){Calculate();};
+        m_retirementPanel->changed=[this](){if(RetirementUi::IsScenario(CurrentScenario().id))InvalidateResult();};
+        m_retirementPanel->changeUnit=[this](int unit){ChangeUnit(unit);};
+        m_retirementPanel->save=[this](){Export();};
+        m_retirementPanel->allowed=[this](){return m_detail->isVisible() && RetirementUi::IsScenario(CurrentScenario().id) &&
+            (!m_authorization || m_authorization->Allows("smart-tax"));};
+    }
+    root->setContentsMargins(20,16,20,14);root->setSpacing(6);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_inputs=m_retirementPanel->Fields();m_currentUnit=SmartTaxRequest::Unit(m_retirementPanel->Unit());
+    {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
+    m_scenario->hide();m_categoryTitle->hide();m_description->hide();m_unitLabel->hide();m_unit->hide();
+    m_supportRow->hide();m_sourceInfoRow->hide();m_introSpacer->hide();m_materialLinks->hide();m_materialMenuButton->hide();
+    m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();
+    m_retirementPanel->SetMode(CurrentScenario().id);m_retirementPanel->SetActive(true);m_retirementPanel->show();
+    m_retirementPanel->SetBusy(m_worker!=nullptr);InvalidateResult();UpdateBodyLayout();
 }
 
 void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
@@ -4475,6 +4512,11 @@ void SmartTaxWorkspace::RefreshEquityBoard()
 
 void SmartTaxWorkspace::ChangeUnit(int index)
 {
+    if(RetirementUi::IsScenario(CurrentScenario().id) && m_retirementPanel) {
+        m_currentUnit=index==1?SmartTaxRequest::TenThousandYuan:SmartTaxRequest::Yuan;
+        {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
+        m_retirementPanel->SetUnit(int(m_currentUnit));return;
+    }
     if(CurrentScenario().id=="monthly-payroll") {
         const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
     }
@@ -4605,6 +4647,10 @@ void SmartTaxWorkspace::Invalidate()
 
 void SmartTaxWorkspace::InvalidateResult()
 {
+    if(RetirementUi::IsScenario(CurrentScenario().id) && m_retirementPanel) {
+        ++m_revision;m_resultHtml.clear();m_export->setEnabled(false);m_copy->setEnabled(false);m_openReport->setEnabled(false);
+        m_retirementPanel->ClearResult();return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel) {m_salaryPanel->ClearResults();++m_revision;return;}
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Invalidate();return;}
     const bool hadResult=!m_resultHtml.isEmpty();
@@ -4714,6 +4760,7 @@ void SmartTaxWorkspace::InvalidateResult()
 
 void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
 {
+    if(RetirementUi::IsScenario(CurrentScenario().id) && m_retirementPanel) {m_retirementPanel->ShowError(message,field);return;}
     ClearFieldErrors();
     m_status->setText(message);
     if(CurrentScenario().id=="batch-planning" && m_records) {
@@ -5005,12 +5052,18 @@ void SmartTaxWorkspace::Calculate()
     if(CurrentScenario().id=="batch-planning" && m_importWorker)return;
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
         if(CurrentScenario().id=="multi-source-income")InvalidateResult();
+        if(RetirementUi::IsScenario(CurrentScenario().id))InvalidateResult();
         if(CurrentScenario().id=="income-forms")InvalidateResult();
         ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
     }
     if(m_worker) return;
     InvalidateResult();
     SmartTaxRequest request; request.scenarioId=CurrentScenario().id; request.unit=m_currentUnit;
+    const bool retirement=RetirementUi::IsScenario(request.scenarioId) && m_retirementPanel;
+    if(retirement) {
+        QString error,field;
+        if(!m_retirementPanel->Request(&request,&error,&field)){ShowError(error,field);return;}
+    }
     if(request.scenarioId=="salary-raise" && m_salaryRaisePanel) {
         QString error,field;
         if(!m_salaryRaisePanel->VerifySelections(&error,&field)){ShowError(error,field);return;}
@@ -5050,6 +5103,7 @@ void SmartTaxWorkspace::Calculate()
         }
     }
     for(const SmartTaxField& f : CurrentScenario().fields) {
+        if(retirement)break; // Private panel already supplied the selected calculation's original contract.
         QWidget* input=m_inputs.value(f.id);
         if(request.scenarioId=="severance" && f.id=="lastSalary" &&
            qobject_cast<QComboBox*>(m_inputs.value("departure"))->currentData().toInt()!=5) {
@@ -5114,15 +5168,32 @@ void SmartTaxWorkspace::Calculate()
         m_bossTimer.start();m_bossElapsed->setText(QStringLiteral("正在测算…"));
     }
     m_worker->start();
+    if(retirement)m_retirementPanel->SetBusy(true);
 }
 
 void SmartTaxWorkspace::CalculationFinished()
 {
     SmartTaxResult result=m_worker->result;
     m_worker->deleteLater(); m_worker=0; m_calculate->setEnabled(true);
+    if(m_retirementPanel)m_retirementPanel->SetBusy(false);
     if(CurrentScenario().id=="batch-planning")m_calculate->setEnabled(!m_importWorker && m_records && m_records->rowCount()>0);
-    if(m_runningRevision!=m_revision || m_runningScenarioId!=CurrentScenario().id) {
+    const bool retirement=RetirementUi::IsScenario(CurrentScenario().id) && m_retirementPanel;
+    const QString currentRequest=retirement?m_retirementPanel->ScenarioId():CurrentScenario().id;
+    if(m_runningRevision!=m_revision || m_runningScenarioId!=currentRequest) {
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
+    }
+    if(retirement) {
+        if(m_authorization && !m_authorization->Allows("smart-tax")) {
+            InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
+        }
+        if(!result.ok){ShowError(result.error,result.errorField);return;}
+        SmartTaxResult presentation=result;presentation.detailHtml=m_retirementPanel->WithRegion(result.detailHtml);
+        if(m_runningScenarioId=="pension")presentation.notes<<m_retirementPanel->DataReference();
+        for(const SmartTaxScenario& scenario:m_scenarios)if(scenario.id==m_runningScenarioId) {
+            m_resultHtml=result.reportHtml.isEmpty()?RenderResult(presentation,&scenario):result.reportHtml;break;
+        }
+        m_retirementPanel->ShowResult(result);m_export->setEnabled(true);m_copy->setEnabled(true);
+        return;
     }
     if(CurrentScenario().id=="multi-source-income") {
         if(m_authorization && !m_authorization->Allows("smart-tax")) {
@@ -5435,6 +5506,7 @@ void SmartTaxWorkspace::RestorePeoplePage()
 
 void SmartTaxWorkspace::Reset()
 {
+    if(RetirementUi::IsScenario(CurrentScenario().id) && m_retirementPanel) {InvalidateResult();return;}
     if(CurrentScenario().id=="salary" && m_salaryPanel) {
         if(!m_salaryPanel->ResultHtml().isEmpty() && QMessageBox::question(this,QStringLiteral("重置本页输入"),
             QStringLiteral("清除本页输入和计算结果？"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;
