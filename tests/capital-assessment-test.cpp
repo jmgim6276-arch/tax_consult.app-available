@@ -102,7 +102,11 @@ void CapitalAssessmentTest::completeResultAndGeometry()
             QVERIFY(panel->rect().contains(QRect(radio->mapTo(panel,QPoint()),radio->size())));
         }
         for(int kind=0;kind<16;++kind)for(double amount:{1000.0,100000.0,1000000.0,1000000000.0}) {
-            panel->SetKind(kind);panel->Amount()->setText(QString::number(amount,'f',2));panel->CalculateButton()->click();
+            auto radio=panel->Kinds()->button(kind);
+            QTest::mouseClick(radio,Qt::LeftButton,Qt::NoModifier,QPoint(8,radio->height()/2));
+            QCOMPARE(panel->Kinds()->checkedId(),kind);
+            for(auto button:panel->Kinds()->buttons())QCOMPARE(button->isChecked(),panel->Kinds()->id(button)==kind);
+            panel->Amount()->setText(QString::number(amount,'f',2));panel->CalculateButton()->click();
             QTRY_VERIFY_WITH_TIMEOUT(panel->CalculateButton()->isEnabled(),30000);
             QVERIFY2(!workspace->ResultHtml().isEmpty(),qPrintable(result->toPlainText()));
             const auto oracle=SmartTaxEngine::Calculate(Request(kind,amount));QVERIFY(oracle.ok);

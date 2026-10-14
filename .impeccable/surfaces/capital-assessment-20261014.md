@@ -14,4 +14,6 @@ CA-05 remains pending: neither supplied image nor the scenario's two-field inter
 
 The available article-4-1 supplies the real registration/contribution risk entry. The four reference help labels have no identified individual source; do not create fake help articles. Numeric/wording parity is the unchanged 48-case stored original oracle in both units, not the blank reference result.
 
+Budget correction: shared offscreen retirementDateRegression contained an unguarded window.grab, producing one retirement PNG. This is retained, is not capital visual evidence, and conservatively consumes the first new batch: **used 1/2**, one formal capital batch remains. Never call the shared suite globally capture-free just because SYY_SKIP_CAPTURE=1. Native serial slot and capital visual assessment remain pending; no implicit third capture batch.
+
 Finish assessment remains pending native functionality, geometry and authorized capture; static detector returned no supported Qt findings, which is not visual proof. No new agents are started. Local self-test, candidate runtime verification and the user's final acceptance remain separate.

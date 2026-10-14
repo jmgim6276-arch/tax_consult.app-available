@@ -1,0 +1,10 @@
+﻿{
+    "declared":  5531,
+    "mismatchCount":  1,
+    "mismatches":  [
+                       "program/runtime/python/Lib/site-packages/__pycache__/sitecustomize.cpython-38.pyc"
+                   ],
+    "sourceCommit":  "515dd12e79240a39c58d459fc5c09b507832462c",
+    "moduleUserAccepted":  false,
+    "baselineDriftCount":  2
+}

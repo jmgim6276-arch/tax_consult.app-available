@@ -55,7 +55,10 @@ def package(args):
     for entry in manifest["files"] + manifest["auxiliaryFiles"]:
         target = inside(destination, entry["path"])
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(inside(baseline, entry["path"]), target)
+        # Python bytecode validation depends on source mtimes as well as bytes.
+        # Preserve baseline metadata so importing sitecustomize cannot regenerate
+        # a declared cache before its dont_write_bytecode setting takes effect.
+        shutil.copy2(inside(baseline, entry["path"]), target)
     shutil.copyfile(args.exe, destination / "program/caishui-ui-shell.exe")
     guide = destination / "出资方式评估试用说明.txt"
     guide.write_text(

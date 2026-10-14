@@ -2,6 +2,12 @@
 
 ## 出资方式评估新模块阶段（Issue73，2026-10-14）
 
+最新阶段2 `checkpoint/20261014-capital-assessment-stage2`：阶段1源码515dd12e79240a39c58d459fc5c09b507832462c已冻结并提交[Draft PR123](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/123)，本阶段app与该SHA一致，只补测试/packager/证据。内部候选入口 `C:/Users/10255/Documents/财税分析工具验收/出资方式评估_内部候选_20261014_01/START.cmd`，运行源码515dd12、manifest `2fe26d28fc96a89981870dfec5f896f6c339568e69f92ce26ce19aeed5b48ead`、EXE `6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08`；完整业务重编exit0、offscreen健康/四实际报告/17与21页PPT结构校验通过。首次运行后1个Python缓存失配已保留并通过copy2元数据修复，复测后5531声明长度/hash全匹配；两旧报销模板base drift与待验仍可见。候选仍pending原生/用户验收，moduleUserAccepted=false，不替代下文统一现役。
+
+私有最新离屏鼠标/全文/保存/几何5/0/0；共享原oracle/合同14函数加init/cleanup16/0/0。该共享批意外带退休无guard抓图1PNG，保留并保守计本轮额外批数1/2，出资正式只余一批。共享离屏UI4/1/0在先行salary分支横scroll12失败，原断言保留，待Windows原生。宿主补充回执6165747503已生效，不再等待范围批准；原生slot等待GUI-73-N0。CA-05仍待用户裁决。远端分支/tag checks两SUCCESS，PR check因GitHub账户付款/额度job未启动而FAILURE，不能称全通过；当前PR/head/tag/checks由实际远端核验，账单恢复属账号方。详见本模块记录及Issue73，运行回退旧20261010_02整目录，源码回退新11d树，旧现场全部保留。
+
+随后GUI-73-N0已实际获开始回执并结束释放：Windows正式平台私有两函数 **4/0/0、exit0、17612ms**，128原全文/数字/保存字节/鼠标互斥/两尺寸几何、错误/过期/权限/ABA通过，最长正文383px<最小viewport432px，字号15px；本slot截图0。当前等待后续独立共享GUI、正式最后一批及候选Windows包/真实窗口时段，不能沿用N0延长授权。用户验收仍待。
+
 [Issue73](https://github.com/jmgim6276-arch/caishui-suiyue/issues/73) / `codex/next-73-capital-assessment`，阶段1 `checkpoint/20261014-capital-assessment-stage1`，固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，PR目标main。16方式分组、固定元、完整正文同页及本页共享桥接已实现；原96哈希/边界、离屏128全文保存/几何和状态检查通过，九项静态通过。离屏5/0/0不是原生GUI外观或用户验收；失败日志保留。容量/焦点桥接后须从冻结源码重编，旧中间EXE不交付。详见[本模块记录](ui-redesign/CAPITAL_ASSESSMENT_20261014.md)。
 
 统一现役入口、Runtime `218e2d329171f54a4b756b75c89b1cad48f9b402`、manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`、EXE `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`保持原身份。2026-10-14实际复核两份报销模板（横版3行、竖版6行）与旧manifest哈希不符，旧expected/actual与单列待验记录在Issue73，不覆盖旧包。下文2026-10-13全匹配是当时历史结果。
