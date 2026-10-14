@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-10-13T11:40:40.904970+00:00",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/63",
+  "checkpoint": "checkpoint/20261013-knowledge-closeout",
+  "baseCommit": "764d69d07298fcded0d714b75b8a4ddd5ad47f15",
+  "branch": "codex/knowledge-closeout-20261013",
+  "prBase": "codex/next-round-preflight-20261013",
+  "documentationDependencyPr": 115,
+  "mainCommit": "a2dc605d79697dafbbfc7f84bc75ce638ddb7157",
+  "businessBaseline": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "runtime": "unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "facts": {
+    "code": "verified-current",
+    "runtimeIdentity": "verified-current",
+    "docs": "changed-and-verified",
+    "rules": "verified-current",
+    "memory": "out-of-scope; generated-read-only",
+    "workspaceInventory": "verified-current",
+    "documentationPrMerge": "pending",
+    "aggregatePackageUserAcceptance": "pending",
+    "productionDeployment": "out-of-scope",
+    "cleanup": "out-of-scope"
+  },
+  "scope": {
+    "changedFiles": [
+      "README.md",
+      "app/README.md",
+      "docs/codebase-overview.md",
+      "docs/current-version-history.md",
+      "docs/current-version.md",
+      "docs/knowledge-closeout-20261013.md",
+      "docs/module-agent-start-20261013.md",
+      "docs/module-development-workflow.md",
+      "docs/ui-redesign/MODULE_INTEGRATION_20261013.md",
+      "docs/ui-redesign/evidence/knowledge-closeout-20261013.json"
+    ],
+    "originalFilesEnumerated": 2039,
+    "originalMarkdownFilesEnumerated": 193,
+    "fullInventoryLocalOnlySha256": "9889717f5692d4642b765ff4b9209de477fd46ec86c2ca0b8b5fa7174de1756a",
+    "scopedWorktreesAtStart": [
+      {
+        "worktree": "C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013",
+        "HEAD": "ec74943edd7211c751d3be25b3997e9e71ba60b8",
+        "branch": "refs/heads/codex/module-integration-closeout-20261013",
+        "status": "",
+        "buildFileCount": 4260,
+        "buildBytes": 1478737007
+      },
+      {
+        "worktree": "C:/Users/10255/.codex/worktrees/caishui-next-round-prep-20261013",
+        "HEAD": "764d69d07298fcded0d714b75b8a4ddd5ad47f15",
+        "branch": "refs/heads/codex/next-round-preflight-20261013",
+        "status": "",
+        "buildFileCount": 12,
+        "buildBytes": 1996044
+      },
+      {
+        "worktree": "C:/Users/10255/.paseo/worktrees/1j4cssp1/slick-emu",
+        "HEAD": "a02d26d60346596fbd14ed463392dbf7fd38a7b9",
+        "branch": "refs/heads/slick-emu",
+        "status": "",
+        "buildFileCount": 286,
+        "buildBytes": 2536572
+      }
+    ],
+    "otherWorktreesAudited": false
+  },
+  "verification": {
+    "relativeLinksChecked": 511,
+    "headingAnchorsChecked": 8,
+    "encodingAndNewlinesPreserved": true,
+    "diffCheck": "passed",
+    "businessSourceBuildConfigAndLocksUnchanged": true,
+    "olderHistoryBodyUnchanged": true,
+    "reportMarkdownUnchangedSha256": "e14eaaa9acb00d415c5cde07688c596eefd1311a716e959dbae41a037181e48d",
+    "reportPdfUnchangedSha256": "52e12b43c8977d202d94ee92896d6fca201003df05c796645b869ea34241d508",
+    "rootRuleUnchanged": true,
+    "rules": [
+      {
+        "path": "C:\\Users\\10255\\.codex\\worktrees\\caishui-knowledge-closeout-20261013\\AGENTS.md",
+        "realpath": "C:\\Users\\10255\\.codex\\worktrees\\caishui-knowledge-closeout-20261013\\AGENTS.md",
+        "symlink": false,
+        "bytes": 3857,
+        "sha256": "3b330a986f8adfad11419bbfb4afda0b3e83ea0992d108b698ed5c021115e787"
+      },
+      {
+        "path": "C:\\Users\\10255\\.codex\\AGENTS.md",
+        "realpath": "C:\\Users\\10255\\.codex\\AGENTS.md",
+        "symlink": false,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\slick-emu\\AGENTS.md",
+        "realpath": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\slick-emu\\AGENTS.md",
+        "symlink": false,
+        "bytes": 3857,
+        "sha256": "3b330a986f8adfad11419bbfb4afda0b3e83ea0992d108b698ed5c021115e787"
+      }
+    ],
+    "module104To113CurrentState": [
+      {
+        "pr": 104,
+        "head": "a02d26d60346596fbd14ed463392dbf7fd38a7b9",
+        "merged": true,
+        "mergeCommit": "f240cc01a0cfd425924b0a983811627a40d2ed85"
+      },
+      {
+        "pr": 105,
+        "head": "3c92852e8154714cda523127b60d4b950f0abd2b",
+        "merged": true,
+        "mergeCommit": "ec65390448839e1b8714f8f85dfe9101198aa341"
+      },
+      {
+        "pr": 106,
+        "head": "e727c6f43c9309ce570dfa360e7803d1632abc22",
+        "merged": true,
+        "mergeCommit": "a52eadd962ce0d0876f36328769d6078df731e5a"
+      },
+      {
+        "pr": 107,
+        "head": "5cc9831b37bdb66f5c37dcbc37c3f9c84966e674",
+        "merged": true,
+        "mergeCommit": "3a2006716401dc6dc7fd8bb51426a5091f096448"
+      },
+      {
+        "pr": 108,
+        "head": "ce6d3cbb5e0b79b2af2ef26ad1002cbe0a990ff1",
+        "merged": true,
+        "mergeCommit": "4c57771b2d2f459aef5ba476bbb847ec50744bc9"
+      },
+      {
+        "pr": 109,
+        "head": "7ff8c36279a195b3e166a8a865a34ae05276b68d",
+        "merged": true,
+        "mergeCommit": "749c84fa44c12ab4bfdd1918725a9a6be303368e"
+      },
+      {
+        "pr": 110,
+        "head": "414c1c1fc9a979ed1e1a6ac8e6ecfdb03bf99f8a",
+        "merged": true,
+        "mergeCommit": "32f2ffa69016b2a2ef8ca6fd8d45100547f23edd"
+      },
+      {
+        "pr": 111,
+        "head": "86b51349235c2805214982530feca38f9a18be2d",
+        "merged": true,
+        "mergeCommit": "4a82d3beadf92cc337c28cc78eaaeaeec71c6fa6"
+      },
+      {
+        "pr": 112,
+        "head": "5a04d86a0135b200ead7a61b8f9ad47b507ad787",
+        "merged": true,
+        "mergeCommit": "e7425a43211d2295ff7ff9862b243c1491f1ee64"
+      },
+      {
+        "pr": 113,
+        "head": "4ad0d53fa2f938cdc86dc99ea3c6250c4bcbad44",
+        "merged": true,
+        "mergeCommit": "4403068491ad669c5baed1c6de478d94f9b26673"
+      }
+    ],
+    "mainSourceChecks": [
+      {
+        "name": "regression-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38363937708/job/115184453222"
+      },
+      {
+        "name": "regression-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38363699917/job/115183674293"
+      }
+    ],
+    "oldPrHeadsAlreadyMainAncestors": true,
+    "packages": [
+      {
+        "directory": "财税工资_全模块整合_20261013_01",
+        "source": "218e2d329171f54a4b756b75c89b1cad48f9b402",
+        "manifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+        "exeSha256": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f",
+        "runtimeFilesVerified": 5527,
+        "auxiliaryFilesVerified": 3,
+        "allDeclaredLengthsAndSha256": "passed",
+        "undeclaredMutableFilesRetained": [
+          "program/syylog/20261013_bsyycw.log"
+        ],
+        "userIntegrationAcceptedAtPackaging": false
+      },
+      {
+        "directory": "财税工资_统一整合_20261010_02",
+        "source": "a69e2da8b21be0b051d036f2d3283ab1a45d2dbc",
+        "manifestSha256": "cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5",
+        "exeSha256": "9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4",
+        "runtimeFilesVerified": 5521,
+        "auxiliaryFilesVerified": 2,
+        "allDeclaredLengthsAndSha256": "passed",
+        "undeclaredMutableFilesRetained": [
+          "program/syylog/20261010_bsyycw.log"
+        ],
+        "userIntegrationAcceptedAtPackaging": false
+      }
+    ],
+    "coordinator": {
+      "platform": "codex",
+      "threadId": "01a12aa2-26d9-7e82-ac21-46b022e4523e",
+      "readThreadVerified": true,
+      "statusAtProbe": "active",
+      "hostCwd": "C:/Users/10255/.paseo/worktrees/1j4cssp1/slick-emu",
+      "paseoAgentId": false,
+      "messagesSent": false,
+      "backgroundAutomationConfigured": false
+    },
+    "businessBuildOrGuiTestsRepeated": false,
+    "nativeUiScreenshotsAdded": false
+  },
+  "preservedWarnings": [
+    "bonus artificial extra-height-loss 39px still fails; original source case and logs retained",
+    "aggregate package user acceptance, clean Windows, production accounts and complete report parity not established"
+  ],
+  "authorization": {
+    "newBusinessTasksStarted": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "cleanupExecuted": false,
+    "globalRulesOrGeneratedMemoryModified": false
+  },
+  "handoffPublication": "verify exact PR head / peeled remote checkpoint and actual checks in Issue63 after submission; local evidence is not proof of remote publication",
+  "nextStep": "Review PR115 and its dependent knowledge Draft PR; then use task 0 for user-defined next-round goals."
+}

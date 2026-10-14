@@ -6,7 +6,7 @@
 
 | PR | 冻结交接SHA |
 | --- | --- |
-| 103 | `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` |
+| 103整合起点（非最终head） | `7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` |
 | 104 | `a02d26d60346596fbd14ed463392dbf7fd38a7b9` |
 | 105 | `3c92852e8154714cda523127b60d4b950f0abd2b` |
 | 106 | `e727c6f43c9309ce570dfa360e7803d1632abc22` |
@@ -51,20 +51,18 @@ Qt5.9／MinGW5.3 Release实际完整业务与各测试编译退出0；全局-O2�
 
 ## 包、回退与未验
 
-本阶段Runtime pending，下一步骤以源码检查点重编新完整包，继承旧统一包已声明Qt／workers／PDFium／文库／合同／PPT环境，加上当前工资JSON、最低工资数据和最新补偿金帮助素材。先逐件验证继承文件，不复制旧目录中未声明的可变导出；不覆盖任何旧目录。
-
-旧统一 `_02` 整目录、旧源码基线7ed与合前main fdef全部保留。尚未验新整合包用户接受、干净Windows、生产账号或全部报告等价；不发布客户版本。主线合并及包级结果由后续实际记录补齐，不用模块各自通过代替整合通过。
+完整包已按下节Runtime218e重编并验证，PR103和文档PR114已合main；“Runtime pending”是装包前的历史状态，原文可在 [阶段快照](https://github.com/jmgim6276-arch/tax_consult.app-available/blob/764d69d07298fcded0d714b75b8a4ddd5ad47f15/docs/ui-redesign/MODULE_INTEGRATION_20261013.md)检索。旧统一 `_02` 整目录、7ed与合前main fdef全部保留。整合包用户验收、干净Windows、生产账号与全部报告等价仍待独立记录，不发布客户版本。
 
 
 ## 完整包实际结果
 
 运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402` / `checkpoint/20261013-module-integration-source`；内部入口 `C:\Users\10255\Documents\财税分析工具验收\财税工资_全模块整合_20261013_01\START.cmd`。manifest SHA256 `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`；EXE SHA256 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。5527运行项／3辅助项全部长度／SHA256通过，旧统一_02清单身份仍不变。健康、安装实际退出0，真实四类财务／税务HTML/PPTX及五模板循环全部核验通过。详细PPT页数／报告哈希见 [包级证据](evidence/module-integration-package-20261013.json)。
 
-交接检查点 `checkpoint/20261013-module-integration-handoff` 只记录包证据，不把文档提交冒充运行源码。模块用户验收已获确认，新整合包本机验证通过，整合包用户验收独立待记。当前未推送新的PR103 head／未合main，下一步骤按授权执行，保持全部旧包、工作树和输出。
+交接检查点 `checkpoint/20261013-module-integration-handoff` 只记录包证据，不把文档提交冒充运行源码。模块用户验收已获确认，新整合包本机验证通过，整合包用户验收独立待记。PR103已按授权合main；该句装包前的未推送／未合入状态已由下节实际记录更新，全部旧包、工作树和输出保留。
 
 
 ## 主线合并后的实际验证
 
 PR104–113已合入约定整合分支，PR103精确head6813的三个checks最终SUCCESS后由Draft转为可评审并按授权MERGED。主线提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`；合并消息保留Checkpoint/Base/Runtime/Rollback/Next-Step，远端主线标签单独核对。
 
-合main后重新qmake/make完整业务与共享测试均退出0；应用源码树与运行源码218e完全一致，EXE SHA256仍 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。完整共享回归实际再次77Pass/0Fail/2按需截图Skip，见 [主线验证](evidence/module-integration-main-verification-20261013.json)。本次收尾检查点 `checkpoint/20261013-module-integration-closeout` 仅同步文档／新Agent启动说明／远端凭证，运行包身份不变，最终收尾PR另核对head/checks/合并状态。
+合main后重新qmake/make完整业务与共享测试均退出0；应用源码树与运行源码218e完全一致，EXE SHA256仍 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。完整共享回归实际再次77Pass/0Fail/2按需截图Skip，见 [主线验证](evidence/module-integration-main-verification-20261013.json)。固定收尾检查点 `checkpoint/20261013-module-integration-closeout` → `11d49319e2e39cd6be86ecff55def5d5366aa50e`供下一轮复用；链接修正head `ec74943edd7211c751d3be25b3997e9e71ba60b8`经PR114合main，当前主线 `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`，运行包身份不变。后续准备报告／知识收尾文档的Draft状态以 [当前版本](../current-version.md)及各自PR为准。

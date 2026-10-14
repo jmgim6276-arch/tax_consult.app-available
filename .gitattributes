@@ -8,6 +8,10 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 
+# Keep delivered reports binary and copyable agent instructions consistent.
+output/pdf/*.pdf binary
+docs/agent-start/next-round-20261013/*.txt text eol=lf
+
 # Vendored report resources are hash-pinned to upstream bytes.
 app/report-assets/** -text
 

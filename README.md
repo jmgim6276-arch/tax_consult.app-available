@@ -7,7 +7,7 @@
 - 当前全部版本仅供内部开发，不向客户分发。选择源码、启动完整业务包、续做或回退前，先读[当前版本与下次续做](docs/current-version.md)，核对检查点和包清单；[9 月 18 日快照](docs/development-checkpoint-20260918.md)仅保留历史边界。
 - `app/` 已提供可独立构建的 Qt Widgets 桌面界面、异步业务 Adapter 和模块注册机制。
 - 当前 Qt 主框架显示智能算税、财税体检、票据处理、财税文库、合同下载、视频课程、我的七项语义，默认选中智能算税；普通 UI 壳对无课程资源、无账号服务给出明确状态。算税真实 54 场景及 U3 进度见[逐场景台账](docs/ui-redesign/U3_LEDGER.md)；当前完整包身份见[版本入口](docs/current-version.md)。
-- 财税体检采用单导入入口、即时八指标预览及唯一报告跳转入口；行业等预设可修改，改参不重算导入预览，完整正文页按选择导出而非自动导出。财税与年度／批量工资已整合并通过内部包验收，运行身份及未验范围见[当前版本](docs/current-version.md)。票据保留四页签，只有进销项 Excel 分析有现役接口，其他三页明确显示缺口；[U4 台账](docs/ui-redesign/U4_LEDGER.md)保留其阶段证据。
+- 财税体检采用单导入入口、即时八指标预览及唯一报告跳转入口；行业等预设可修改，改参不重算导入预览，完整正文页按选择导出而非自动导出。财税与年度／批量工资的旧统一包已验收；后续九模块已按授权合入主线，新整合候选本机验证通过、整合包用户验收独立待记，运行身份及未验范围见[当前版本](docs/current-version.md)。票据保留四页签，只有进销项 Excel 分析有现役接口，其他三页明确显示缺口；[U4 台账](docs/ui-redesign/U4_LEDGER.md)保留其阶段证据。
 - 原版资料迁移已接入 1,506 项合同／模板资料和对应算税链接；财税文库保留 149 篇目录及加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。资料使用独立的本地 `library` 包，不提交到 Git。文库阶段验收包与核验范围见[149 篇正文复核记录](docs/article-batch-audit-20260910.md)，迁移命令见[迁移说明](docs/original-library-migration-20260909.md)。
 - 财务报表的 XLS/XLSX 路径已接入独立 Calamine worker；文本型 PDF 路径已接入隔离的 PDFium worker。两条路径统一进入真实 `ParseCWTJ`、历史 `CWTJ_ZB` 财务规则、`SWTJ_ZB` 税务规则及原生 HTML/PPTX 报告器；扫描件 PDF 会明确提示需要 OCR，首版不内置 OCR。
 - 进销项模块已接入原始发票导入控制器：分别读取税务平台导出的进项和销项 XLS/XLSX，完成字段别名、金额/税额、购销双方身份、发票去重、异常行、主要往来方和商品汇总，再生成原生 HTML/PPTX 报告。
@@ -54,7 +54,7 @@ NativeReportRenderer 生成所选报告并交给默认程序打开
 - `docs/build-windows.md`：UI 壳和财务业务版的构建、验证命令。
 - `docs/report-parity.md`：历史报告等价恢复的已完成范围、证据与剩余门槛。
 - [当前版本与下次续做](docs/current-version.md)：提交标记、实际运行包、证据、回退点和下一步。
-- [模块工作流](docs/module-development-workflow.md)与[任务模板](docs/module-task-template.md)：共同基线、共享改动、任务 PR 与整合验收；[知识收尾凭证](docs/knowledge-closeout-20261011.md)记录本次核对和保留现场。
+- [模块工作流](docs/module-development-workflow.md)与[任务模板](docs/module-task-template.md)：共同基线、共享改动、任务 PR 与整合验收；[下一轮准备报告](docs/next-round-preflight-guide-20261013.md)提供布置模板，[开工指南与逐Agent指令](docs/next-round-launch-kit-20261013.md)明确业务分支和直接启动方法；[现役知识收尾凭证](docs/knowledge-closeout-20261013.md)记录本次核对和保留现场，[2026-10-11凭证](docs/knowledge-closeout-20261011.md)仅作历史。
 - [智能算税迁移与验收](docs/smart-tax-internal-validation-20260922.md)、[接入约束](docs/smart-tax-integration.md)；旧版范围保留在[9 月 8 日资料清单](docs/smart-tax-source-inventory-20260908.md)和[股权与注销阶段记录](docs/smart-tax-equity-closure-20260908.md)。
 - [原版恢复计划](docs/original-report-restoration-plan.md)：原版保留原则、HTML/PPTX 关联及剩余跨格式验收要求；两类 HTML 与本地 PPT 复用版本已通过各自阶段验收。
 - `docs/secrets-setup.md`：当前无解析器密钥的约束，以及历史 LibXL 密钥处置要求。

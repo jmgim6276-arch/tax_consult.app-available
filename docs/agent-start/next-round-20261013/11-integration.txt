@@ -1,0 +1,22 @@
+你负责本轮模块交接后的整合与候选验收，遵守AGENTS和父Issue，不推定合并授权。
+目标：用一个准确的源码组合和完整包证明模块能共同运行，用户能试用并可靠回退。断点续做先核对父Issue、实际head、包清单和未提交工作。
+
+共同约定：
+当前用户已确认：先只做开工准备。先交基线核对、任务待填表、联系表和范围/验收安排；业务实施、业务分支创建、实际Agent启动/委派与后续整合等待本轮后续明确安排。下面实施与交付段是后续授权执行时的任务说明。
+源码仓库：jmgim6276-arch/tax_consult.app-available；任务仓库：jmgim6276-arch/caishui-suiyue。
+业务共同起点：checkpoint/20261013-module-integration-closeout → 11d49319e2e39cd6be86ecff55def5d5366aa50e。
+新业务PR目标main；一项可独立验收任务一条短期分支、一个独立worktree。建议分支codex/next-<本轮Issue编号>-<任务英文短名>，实际名称由Agent填写；这是命名格式，尚未创建。
+文档快照：checkpoint/20261013-next-round-launch-kit，读取该快照的docs/current-version.md、docs/next-round-launch-kit-20261013.md和docs/module-development-workflow.md；业务工作树仍从11d开始，取得文档不改变业务起点。开工时核对远端标签及对应PR的实际状态；PR115/116为文档依赖，不是运行依赖。
+完整内部包：C:/Users/10255/Documents/财税分析工具验收/财税工资_全模块整合_20261013_01/START.cmd。
+运行源码218e2d329171f54a4b756b75c89b1cad48f9b402；manifest c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5；EXE 3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f。
+Qt5.9/MinGW5.3 i686 business_engine Release -O2，全局无-ffloat-store。运行回退旧财税工资_统一整合_20261010_02整目录；源码回退另建worktree，保留原现场。
+协调联系人：若沿用原会话，Codex threadId=01a12aa2-26d9-7e82-ac21-46b022e4523e；它不是Paseo Agent ID。若本轮指定新协调者，以父Issue登记并核验回执的联系人为准。
+九模块旧任务已完成，不重做旧Issue52–61；新整合包用户验收独立待记，奖金额外压缩39px历史压力失败和干净Windows/生产账号/完整报告等价未验保持可见。
+
+任务0：核对本轮父/子Issue、各Draft PR精确head/实际checks、用户模块验收、依赖和共享认领。没有新模块交接时只输出就绪清单，不重新组合上一轮九模块。
+对需统一验收的本轮任务，在父Issue明确独立候选整合分支及各PR路由；只在已有授权内本地整合，不据此合远端main。存在真实冲突时按消费者、原合同及业务结果处理，保留来源历史。
+运行实际business_engine构建、受影响模块定向/共享回归、A→B→A和原生导航；新完整包新目录，继承已声明资料/workers/Qt/PDFium/PPT配置并逐项校验，不覆盖旧包。运行适用健康/安装和真实报告导出，披露失败与未验。
+交付一个试用入口：源码与Runtime SHA、模块来源、manifest/EXE哈希、编译配置、实际检查、用户待验操作、整目录回退及下一步。用户验收结论原样记Issue。
+仅在本轮指定PR/条件的真实合并授权满足后合main；合入后重新核对源码、构建和受影响回归。发布/部署/清理/后台自动化仍按各自授权执行。
+完成条件一：整合后的真实组合与完整包通过适用验证，已知失败/跳过/未验没有被隐藏或当作成功。
+完成条件二：交付能唯一识别的包、精确PR/head/标签及回退；未授权main合并或清理时保留Draft和全部现场。
