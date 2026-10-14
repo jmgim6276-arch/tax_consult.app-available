@@ -1,0 +1,544 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-14",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/68",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/118",
+  "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "runtimeSource": "d16f4f838d14e31ce45f6065fc973681d7334071",
+  "runtimeCheckpoint": "checkpoint/20261014-invoice-tax-html",
+  "handoffCheckpoint": "checkpoint/20261014-invoice-tax-handoff",
+  "appTree": "b24845553a4e758d575cdf6c31bcca47e7bad93b",
+  "worktree": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-68-invoice-tax",
+  "branch": "codex/next-68-invoice-tax",
+  "contacts": {
+    "coordinator": {
+      "platform": "Codex",
+      "service": "codex_tui",
+      "threadId": "01a13595-be84-7423-8a84-0296b2ee751e"
+    },
+    "executor": {
+      "platform": "Codex",
+      "service": "codex_tui",
+      "threadId": "01a1359f-4ab3-7db3-81b1-0f2e559aa594"
+    },
+    "scopeReceipt": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/68#issuecomment-6163182697",
+    "testScopeReceipt": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/68#issuecomment-6163685527",
+    "finalHandoffReceipt": "pending; record actual reply in Issue68"
+  },
+  "candidate": {
+    "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_开票缴税_20261014_01\\START.cmd",
+    "sourceCommit": "d16f4f838d14e31ce45f6065fc973681d7334071",
+    "exeSha256": "1db24751c705dc32d29111e40865c1df771c1cf9c310c85b3bb6d4b880664492",
+    "manifestSha256": "eb9ef2a39ff202bd8833b8ea70e3dc2e84e4cccaa582cb3b1f83401fb748b344",
+    "files": 5527,
+    "auxiliaryFiles": 3,
+    "missing": [],
+    "bytesOrHashMismatch": [],
+    "inheritedResourceDeviations": [
+      {
+        "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+        "oldExpectedSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+        "actualInheritedSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+        "bytes": 36352,
+        "source": "unchanged copy of current baseline package; discrepancy remains unresolved"
+      },
+      {
+        "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+        "oldExpectedSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+        "actualInheritedSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+        "bytes": 46080,
+        "source": "unchanged copy of current baseline package; discrepancy remains unresolved"
+      }
+    ],
+    "userAccepted": false
+  },
+  "build": {
+    "compiler": "Qt 5.9 / MinGW 5.3.0 i686",
+    "configuration": "Release business_engine",
+    "flags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+    "artifact": "build/business-engine/release/caishui-ui-shell.exe",
+    "sourceHeaderDependenciesForced": true
+  },
+  "runtime": {
+    "schemaVersion": 1,
+    "sourceCommit": "d16f4f838d14e31ce45f6065fc973681d7334071",
+    "exeSha256": "1db24751c705dc32d29111e40865c1df771c1cf9c310c85b3bb6d4b880664492",
+    "candidate": "C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01",
+    "pathScope": "candidate program and Windows only",
+    "healthExit": 0,
+    "installExit": 0,
+    "windowCreated": true,
+    "windowResponded": true,
+    "windowExit": 0,
+    "captures": 0,
+    "status": "passed-local-with-inherited-resource-deviations",
+    "healthEvidence": "runtime-verification-2.json, explicit exit0; not rerun",
+    "installEvidence": "runtime-verification-3.json / install-verification-3.json, explicit exit0; not rerun",
+    "windowPid": 23284,
+    "windowPath": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_开票缴税_20261014_01\\program\\caishui-ui-shell.exe",
+    "windowTitle": "凯旋创智财税专家v3.  v0.2.0.914",
+    "windowClient": {
+      "height": 828,
+      "width": 1248
+    },
+    "loadedQtFromCandidate": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "install": {
+    "analysis": true,
+    "articles": 149,
+    "bundledPptRuntime": true,
+    "contracts": 1506,
+    "reports": [
+      {
+        "format": "html",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261014_172553_973/财务分析报告.html",
+        "type": "financial"
+      },
+      {
+        "format": "html",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261014_172554_137/税务风险分析报告.html",
+        "type": "tax"
+      },
+      {
+        "format": "pptx",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261014_172554_320/财务分析报告.pptx",
+        "type": "financial"
+      },
+      {
+        "format": "pptx",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261014_172619_639/税务风险分析报告.pptx",
+        "type": "tax"
+      }
+    ],
+    "schemaVersion": 1,
+    "status": "passed",
+    "step": "complete",
+    "taxScore": 94
+  },
+  "exports": [
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_172553_973/财务分析报告.html",
+      "type": "financial",
+      "bytes": 83832,
+      "sha256": "8574551db36378f02674535d86f7bfde54653ac94f822f92f57826120e7cd164",
+      "utf8AndHtmlEnvelopeValid": true
+    },
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_172554_137/税务风险分析报告.html",
+      "type": "tax",
+      "bytes": 109181,
+      "sha256": "c6b02c022ca24bfe0537ebfca6dd3da5c4e3e35c9e21242cc9da160118cd6e7a",
+      "utf8AndHtmlEnvelopeValid": true
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_172554_320/财务分析报告.pptx",
+      "type": "financial",
+      "bytes": 2133317,
+      "sha256": "4761fe17bd1bd00e408ebd6efc1d52368e54b6ade031b2bfb404846ef776dc2b",
+      "zipSlideXmlFiles": 40,
+      "slides": 17,
+      "zipCrcAndXmlValid": true
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_172619_639/税务风险分析报告.pptx",
+      "type": "tax",
+      "bytes": 3601711,
+      "sha256": "45d1375d44217c8cd28438d2c35cc64975371898dc38d0f0014b79afec536e0c",
+      "zipSlideXmlFiles": 107,
+      "slides": 21,
+      "zipCrcAndXmlValid": true
+    }
+  ],
+  "exportScope": "actual local anonymous exports and ZIP/XML validity; not all-original report parity or a fresh five-theme visual review",
+  "instrumentationFailures": [
+    {
+      "attempt": 1,
+      "evidence": "logs/invoice-tax-20261014/runtime-attempt1-exitcode-unavailable.json",
+      "observed": "Start-Process/WaitForExit returned no readable ExitCode; health stdout/stderr empty; application failure was not established",
+      "resolution": "owned System.Diagnostics.Process caches explicit exit code before disposal; attempt2 health exit0"
+    },
+    {
+      "attempt": 2,
+      "evidence": "logs/invoice-tax-20261014/runtime-attempt2-install-timeout.json",
+      "observed": "55s aggregate helper timeout during fourth sequential export; two HTML and financial PPTX completed, tax PPTX not confirmed",
+      "resolution": "bounded retry installation verification at 150s with 1s waits; attempt3 all four exports and explicit exit0; earlier passing health not rerun"
+    },
+    {
+      "attempt": 3,
+      "evidence": "logs/invoice-tax-20261014/runtime-attempt3-hidden-handle.json",
+      "observed": "Process.MainWindowHandle did not enumerate the hidden window",
+      "resolution": "EnumWindows restricted to owned PID, expected title and client rectangle; attempt4 proves main window created"
+    },
+    {
+      "attempt": 4,
+      "evidence": "logs/invoice-tax-20261014/runtime-attempt4-module-enumeration.json",
+      "observed": "64-bit Process.Modules returned no Qt DLLs for 32-bit target",
+      "resolution": "same probe in 32-bit PowerShell returns five candidate Qt DLLs; attempt5 verifies title/path/PID/WM_NULL/WM_CLOSE with explicit exit0"
+    }
+  ],
+  "probeRecovery": {
+    "applicationSourceChanged": false,
+    "businessAssertionsRelaxed": false,
+    "capturesAdded": 0,
+    "finalAttemptSource": "build/invoice-delivery/runtime-verification-5.json"
+  },
+  "tests": [
+    {
+      "name": "final invoice-tax-panel-test all slots",
+      "source": "d16f4f838d14e31ce45f6065fc973681d7334071",
+      "counts": "7/0/0 including init/cleanup",
+      "exeSha256": "0602642a30232986c2971eab490548ac99a971c13c5596df20791438113c7846",
+      "captures": 0,
+      "log": "final-native-nocapture.log",
+      "scope": "2016 cases each yuan/wan all fields <0.000001; exact 2016 original full text; save all bytes/dark explanation wrapper; CSV/error; unit/type/leave/ABA/obsolete/expiry/help/contract permission modal; 2 sizes both modes bounds/scroll/font"
+    },
+    {
+      "name": "shared pure calculation",
+      "source": "source phase before fc67; engine unchanged through final source",
+      "counts": "17/0/0",
+      "captures": 0,
+      "log": "shared-pure.log",
+      "warning": "offscreen retirement report font directory warning; no native visual evidence"
+    },
+    {
+      "name": "shared uiLifecycleAndCapture only",
+      "source": "fc67b0f20ff1c2ac05eff96cb2d4338efc9eaacb",
+      "counts": "3/0/0 including init/cleanup; all 54 scenes",
+      "exeSha256": "d9cc1d0991b295d6278ffc9d486063aa61f189c12c48d90a57b498432dc66ed4",
+      "environment": "SYY_SKIP_CAPTURE=1, capture env vars unset; not the entire shared suite",
+      "captures": 0,
+      "log": "fc67-shared-ui-nocapture.log"
+    },
+    {
+      "name": "legacy invoice-tax-dialog-test entryKeyboardAndValidation only",
+      "source": "fc67b0f20ff1c2ac05eff96cb2d4338efc9eaacb",
+      "counts": "3/0/0 including init/cleanup",
+      "captures": 0,
+      "log": "fc67-legacy-consumer-nocapture.log",
+      "notRun": "originalThreeCasesPerMode unconditionally captures four images; no claim of full legacy suite run"
+    }
+  ],
+  "visual": {
+    "budgetUsed": 2,
+    "budgetMax": 2,
+    "newNativeImagesAfterFc67": 0,
+    "rounds": [
+      {
+        "round": 1,
+        "testExeSha256": "27676cf507c21d5fa8ac3270c0e5aa01ae4dfc0801f5eab778f50f7f1fa06101",
+        "review": "fix: labels/radios spacing and header stretch",
+        "images": [
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round1/invoice-general-1248-empty.png",
+            "bytes": 70534,
+            "sha256": "c77b995ca9c41c0a5b410c5ce5731bfbcc1f38cd961ca3b2ac621e6498ac3805"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round1/invoice-general-1248-success.png",
+            "bytes": 110740,
+            "sha256": "5cb0500e51824ce183f98079c74efb9e6f578f51ed66a75f0823b62df900a23c"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round1/invoice-general-1360-empty.png",
+            "bytes": 71557,
+            "sha256": "23d34b090cbd1ae13abc79111bf7e6b110c5b085efea3bb2e9fe91d4cd94c3b7"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round1/invoice-general-1360-success.png",
+            "bytes": 111419,
+            "sha256": "b700b546a1b99650728002af9fb58d9b2767e35600897155804d0a1d32cb1a10"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round1/invoice-small-1248-empty.png",
+            "bytes": 71131,
+            "sha256": "0deb55ee22a1dbd4c764472d0aef3fe3028c10ce397741b0cfa39041e68c74b3"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round1/invoice-small-1248-success.png",
+            "bytes": 102773,
+            "sha256": "807be475b677baeffa7715750c8fc5b2363f695f3fd02746f9414df3efcc4966"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round1/invoice-small-1360-empty.png",
+            "bytes": 72117,
+            "sha256": "9c490f480a04cc1e27c5b860423fc9f043b0c428a4723d320e5beea192c3c1ae"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round1/invoice-small-1360-success.png",
+            "bytes": 104087,
+            "sha256": "30dce4b0b88e0e4eab13762613bc8dbc602125aba8583a3ccc1e11e8c38b8e95"
+          }
+        ],
+        "hashRecord": "recorded at final handoff; first-round images were retained, no contemporaneous first-round per-image hash file claimed"
+      },
+      {
+        "round": 2,
+        "testExeSha256": "0260b5a7924f63a8f472628ec520b60c32225cbdf2fcac725ab1caee3a1b1018",
+        "review": "pass: both prior defects resolved, all text and controls visible",
+        "images": [
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round2/invoice-general-1248-empty.png",
+            "bytes": 70538,
+            "sha256": "f10a360a791c22188c1db4ab79297c23294242760f201912396ed8567e4e54fa"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round2/invoice-general-1248-success.png",
+            "bytes": 110757,
+            "sha256": "64dd1d57b68bc5867a56931f85c515f83731e1fdfce22bbb95ee9647b83654ba"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round2/invoice-general-1360-empty.png",
+            "bytes": 71578,
+            "sha256": "af8cd093b12f7220746ad12587d2e8b59c0201ff0f31ebfae8335f9491f202c9"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round2/invoice-general-1360-success.png",
+            "bytes": 111442,
+            "sha256": "4fa5c5c054bbef33cefc5ce66c90fe3067fe6243b62871654ae16962383d4242"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round2/invoice-small-1248-empty.png",
+            "bytes": 71160,
+            "sha256": "a1bbb9a84ab69fcba95b9307c9092abce61aec255f0b5c0c1ad65df09778a265"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round2/invoice-small-1248-success.png",
+            "bytes": 102809,
+            "sha256": "376693a85db2e2f99a7a770cf2a9da27c1f3b7c27a53c10d4051aabe53be6d82"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round2/invoice-small-1360-empty.png",
+            "bytes": 72128,
+            "sha256": "4f096460ef3d3a6e81041717a7d29ca271156bbf556149906e0b461026c57ac9"
+          },
+          {
+            "path": "docs/ui-redesign/screenshots/invoice-tax-20261014-round2/invoice-small-1360-success.png",
+            "bytes": 104110,
+            "sha256": "6c010966037457e1b1895e4bed7e70913bd1f6bdabd7b35bc7d9a3636010a0c0"
+          }
+        ],
+        "hashRecord": "recorded at final handoff; first-round images were retained, no contemporaneous first-round per-image hash file claimed"
+      }
+    ],
+    "reviewer": "executor self-review, all eight images per round read; no independent-agent review claimed",
+    "lateChange": "saved HTML background and material errors only; native preview/layout unchanged; final mechanical/functional tests rerun without capture"
+  },
+  "fixture": {
+    "path": "tests/invoice-tax/expected-original.qz",
+    "sha256": "807212a3e397f2f577ae9b0d7dc62e12a571cf46004fea81d18a6b445170f8e7",
+    "cases": 2016,
+    "sourceSha256": "d147faed93d15ab521b28acbe127ebf6d508f926d1c1e1fde123bfaeddd6290a",
+    "method": "separately compile locked original Calc, no application engine linkage"
+  },
+  "limits": [
+    "User acceptance pending for this exact module candidate; coordinator merges only after exact PR/head acceptance/checks",
+    "Two inherited reimbursement-template deviations unresolved, explicitly listed, original directory/manifest untouched",
+    "Original invoice-credit-summary and three-company-tax auxiliary components lack source; help says unavailable, no invented policy",
+    "No new Issue65/67 combination tested; ABA uses common-base individual-fixed",
+    "Bonus extra39px historical pressure failure retained",
+    "Clean Windows, production accounts and all original-report equivalence untested",
+    "Baseline whole integrated package user acceptance separately pending",
+    "Actual external Word failure depends on OS file association; permission error is tested; no claim of all external application states"
+  ],
+  "rollback": {
+    "source": "11d49319e2e39cd6be86ecff55def5d5366aa50e in another worktree",
+    "runtimeDirectory": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02"
+  },
+  "nextStep": "User trials START.cmd at bound source/manifest/EXE and exact PR head; coordinator records actual dated scope/conclusion and handles merge/combined regression when authorized",
+  "remoteChecks": "Final handoff head and actual checks are recorded after push in Issue68 and PR118; this file does not claim its own future commit/check result.",
+  "logs": [
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/fc67-legacy-consumer-nocapture.log",
+      "bytes": 459,
+      "sha256": "d791fc72d0a94d99d061e0fee997795217375ce4cd12db5e8fba4eb03f6b3306"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/fc67-private-all-nocapture.log",
+      "bytes": 673,
+      "sha256": "9cfcafe21815f2bf1096dfa9727dab5e1eeb190ec12141e95e5147884a75af35"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/fc67-shared-ui-nocapture.log",
+      "bytes": 12683,
+      "sha256": "6e3900d6a99ba2981f6e64287edba24135e36d5fec526bbb4ace107d4692e2b0"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/final-business-build.log",
+      "bytes": 4910,
+      "sha256": "64514be348ab92809bd48762b273c363e0d6f88bb468f741576b34827f4f14b7"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/final-native-nocapture.log",
+      "bytes": 1350,
+      "sha256": "2f661640c5639eaf7fc314e287463f8366675e79409b719ac98edbfd946af00c"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/final-private-build.log",
+      "bytes": 4134,
+      "sha256": "056ab96771796ab10c27f61c8fb73bb5c3daf95dc2a674adc66e924136bbc314"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/health-attempt1.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/health-attempt1.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/health.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/health.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/install-attempt2-partial.json",
+      "bytes": 798,
+      "sha256": "17ec6112f24c7303aabf5e0e5f574d2fa75d145f1b9346e76f5201b5cd6ec4bc"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/install-verification.json",
+      "bytes": 991,
+      "sha256": "2353ada7c01173d38346ec1387fb57402bebb182b1557cc1f33422d404fc07fe"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/install.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/install.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/pure-test.log",
+      "bytes": 501,
+      "sha256": "ca3a79108da6d5709897b6c46daf702e9eaf04a6a70624230de58220abe2b798"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/round1.log",
+      "bytes": 452,
+      "sha256": "44030a932c99ee1883112ba99156cf3580daf25a5ec4a542b1fae84eab5ca1e4"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/round2.log",
+      "bytes": 452,
+      "sha256": "8022d5d3e198b71d2ca0b5177bd335157dd3ade8ddeb8566c0709e2d391aaa4c"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/runtime-attempt1-exitcode-unavailable.json",
+      "bytes": 585,
+      "sha256": "c1d2258c3b3501a08728297c36f76cbef6e417eb6d02a128540b9546b8ec21e3"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/runtime-attempt2-install-timeout.json",
+      "bytes": 612,
+      "sha256": "c9542fd9282357d74c0b6f469470fff74c5f56800f5228f14a6fb70327fe08b3"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/runtime-attempt3-hidden-handle.json",
+      "bytes": 684,
+      "sha256": "96eb2e809133d92ce9a04c35b158ef0167ff75178c66f690cf21ccfe14991f2c"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/runtime-attempt4-module-enumeration.json",
+      "bytes": 1219,
+      "sha256": "c67c6d25d5ff221a8e6fb35cdc0be9c6df562ff48c1abfefb9e9300627baa65a"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/runtime-verification.json",
+      "bytes": 1407,
+      "sha256": "b18e9c50998eac13a1535225570bc6feef87d0292be2aa9e012683674418463c"
+    },
+    {
+      "path": "docs/ui-redesign/logs/invoice-tax-20261014/shared-pure.log",
+      "bytes": 3004,
+      "sha256": "c6587f4c4c45951a24ea377130148f9aeacde78db3e2147e7a182f3fd4dcbf50"
+    }
+  ],
+  "probeSnapshot": {
+    "path": "docs/ui-redesign/evidence/invoice-tax-runtime-probe-20261014.ps1",
+    "sha256": "6b72c71cfe91498573dacd0feafc1ea3dca13322ed1ec8f76300730dd7122073",
+    "command": "C:/Windows/SysWOW64/WindowsPowerShell/v1.0/powershell.exe -NoProfile -ExecutionPolicy Bypass -File build/invoice-delivery/verify-runtime.ps1 -SourceCommit d16f4f838d14e31ce45f6065fc973681d7334071 -ExpectedExeHash 1db24751c705dc32d29111e40865c1df771c1cf9c310c85b3bb6d4b880664492",
+    "purpose": "frozen actual final-stage implementation, not a new background job or portable independent runner"
+  },
+  "commands": [
+    {
+      "kind": "build",
+      "workingDirectory": "build/invoice-tax-panel-test",
+      "commands": [
+        "qmake ../../tests/invoice-tax-panel-test.pro CONFIG+=release",
+        "mingw32-make -j2"
+      ],
+      "toolchain": "Qt5.9 mingw53_32 + Tools/mingw530_32; no concurrent qmake in the same directory"
+    },
+    {
+      "kind": "native final",
+      "command": "build/invoice-tax-panel-test/release/invoice-tax-panel-test.exe",
+      "environment": "QT_QPA_PLATFORM=windows; original Fusion/YaHei/qss/icon/DPI main; all SYY_*CAPTURE* and SYY_*SCREENSHOT* unset; SYY_LIBRARY_PATH / SYY_EXCEL_PARSER_PATH point to unchanged 20261013_01 full package",
+      "exit": 0,
+      "elapsedMs": 17749,
+      "captures": 0
+    },
+    {
+      "kind": "shared UI at fc67",
+      "command": "smart-tax-test.exe uiLifecycleAndCapture",
+      "environment": "SYY_SKIP_CAPTURE=1; other capture/screenshot env vars unset; original full library/workers",
+      "exit": 0,
+      "elapsedMs": 23837,
+      "captures": 0
+    },
+    {
+      "kind": "legacy consumer at fc67",
+      "command": "invoice-tax-dialog-test.exe entryKeyboardAndValidation",
+      "exit": 0,
+      "elapsedMs": 1733,
+      "captures": 0
+    },
+    {
+      "kind": "health at d16",
+      "command": "<candidate>/program/caishui-ui-shell.exe --update-health-check 0.2.0.914",
+      "exit": 0,
+      "evidence": "logs/invoice-tax-20261014/runtime-attempt2-install-timeout.json; health0 independently recorded"
+    },
+    {
+      "kind": "install at d16",
+      "command": "<candidate>/program/caishui-ui-shell.exe --verify-install \"<candidate>/????.xlsx\" \"<repo>/build/invoice-delivery/install-verification-3.json\"",
+      "timeoutMs": 150000,
+      "pollMs": 1000,
+      "exit": 0,
+      "environment": "candidate program + Windows only PATH; no development Python or library override"
+    },
+    {
+      "kind": "capture rounds 1 and 2",
+      "command": "invoice-tax-panel-test.exe layoutAndOptionalCapture",
+      "environment": "SYY_INVOICE_CAPTURE_DIR points to each recorded round directory only during that approved batch",
+      "exit": 0,
+      "imagesPerRound": 8,
+      "totalRounds": 2,
+      "noFurtherCaptures": true
+    }
+  ],
+  "oldUnifiedUnchanged": {
+    "manifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+    "exeSha256": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f",
+    "recheckedAfterCandidateRuntime": true
+  }
+}

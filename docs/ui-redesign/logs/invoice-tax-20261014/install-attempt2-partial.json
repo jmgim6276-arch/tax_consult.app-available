@@ -1,0 +1,27 @@
+{
+    "analysis": true,
+    "articles": 149,
+    "bundledPptRuntime": true,
+    "contracts": 1506,
+    "reports": [
+        {
+            "format": "html",
+            "path": "C:/Users/10255/Documents/财税分析报告/20261014_172325_508/财务分析报告.html",
+            "type": "financial"
+        },
+        {
+            "format": "html",
+            "path": "C:/Users/10255/Documents/财税分析报告/20261014_172325_695/税务风险分析报告.html",
+            "type": "tax"
+        },
+        {
+            "format": "pptx",
+            "path": "C:/Users/10255/Documents/财税分析报告/20261014_172325_848/财务分析报告.pptx",
+            "type": "financial"
+        }
+    ],
+    "schemaVersion": 1,
+    "status": "running",
+    "step": "tax-pptx",
+    "taxScore": 94
+}

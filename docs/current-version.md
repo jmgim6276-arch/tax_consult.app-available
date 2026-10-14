@@ -1,12 +1,16 @@
 # 当前版本与下次续做
 
-## 开票缴税测算模块源码阶段（Issue68，内部候选）
+## 开票缴税测算模块交试用（Issue68，内部独立候选）
 
-本分支承接 [Issue68](https://github.com/jmgim6276-arch/caishui-suiyue/issues/68)，起点 `11d49319e2e39cd6be86ecff55def5d5366aa50e`。源码3097808和换行修正fc67b0f检查点保留；本次保存HTML说明背景/材料错误提示标签 `checkpoint/20261014-invoice-tax-html`，基点/回退 `fc67b0f20ff1c2ac05eff96cb2d4338efc9eaacb`。业务PR为[Draft118](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/118)，目标main；仅本模块阶段，不替换下方统一完整包。详见 [模块记录](ui-redesign/INVOICE_TAX_20261014.md)。
+[Issue68](https://github.com/jmgim6276-arch/caishui-suiyue/issues/68) / [Draft PR118](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/118)，业务base11d49319e2e39cd6be86ecff55def5d5366aa50e，PR目标main。本次仅交接记录标签checkpoint/20261014-invoice-tax-handoff，基点/Runtime运行源码d16f4f838d14e31ce45f6065fc973681d7334071 / checkpoint/20261014-invoice-tax-html，应用树b24845553a4e758d575cdf6c31bcca47e7bad93b。原源码/格式检查点3097808、fc67b0f保留；仅本模块阶段，不替换下方统一完整包。
 
-两invoice场景已接入原版同屏私有页面和原源码全文，算法/单位/边界保留。fc67b0f正式原生全套7/0/0，54场景UI与原Dialog入口各3/0/0。第2/2轮8图已逐张读取，首轮两项布局问题修复；2/2预算用尽，不再自动截图。最终保存核对补原说明深色块及可见合同失败提示，原生预览/布局不变；新源码的无图验证和包级证明待续，不沿用旧EXE冒充新身份。
+模块试用入口C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01/START.cmd，EXE SHA256 1db24751c705dc32d29111e40865c1df771c1cf9c310c85b3bb6d4b880664492；manifest SHA256 eb9ef2a39ff202bd8833b8ea70e3dc2e84e4cccaa582cb3b1f83401fb748b344。Qt5.9/MinGW5.3 i686 business_engine Release -O2，全局无-ffloat-store。5527运行+3辅助文件与新清单全部长度/hash匹配；两旧费用模板资源偏差明确继承单列，旧包/旧manifest未改。
 
-模块候选目录 `C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01` 尚待新源码冻结与包身份；Runtime `pending:checkpoint/20261014-invoice-tax-html`，下方现役统一Runtime仍218e未变。两旧费用模板已知哈希差异和两项讲解组件缺源单列，未覆盖旧包或改旧清单。源码回退另建11d worktree，运行回退使用旧`财税工资_统一整合_20261010_02`整目录。下一步：串行无图最终测试及完整候选验证，冻结manifest/PR/head/checks后交用户试用；用户验收后由协调者核对合并。
+同屏两invoice页面、原全文/全部数字、单位、失效/恢复、个体户跳转和corporate-income入口已自测。最终私有7/0/0；源码阶段共享纯计算17/0/0，fc67共享54场景UI与原Dialog入口各3/0/0。两轮视觉2/2已用尽，8图/轮逐张读取，第2轮修复首轮属性间距/header拉宽；图绑定fc67/0260。最终保存说明背景/材料错误回调不改原生预览/布局，无追加截图，已重跑无图全套。候选health/install/真实主窗口响应及正常退出均exit0，包内财务/税务各HTML/PPTX实际导出及ZIP/XML核验通过；不等于全部原报告等价、干净Windows或用户验收。详见[模块记录](ui-redesign/INVOICE_TAX_20261014.md)及[完整证据](ui-redesign/evidence/invoice-tax-20261014.json)。
+
+本模块用户验收待记（相关Accepted=false），旧九模块验收单列，其他本轮新模块未整合。两缺源辅助讲解、两旧模板偏差、39px奖金历史失败、干净Windows/生产账号/全部原报告等价及统一包整体用户验收未验保持。协调者Codex/codex_tui/01a13595-be84-7423-8a84-0296b2ee751e，执行者01a1359f-4ab3-7db3-81b1-0f2e559aa594；具体范围及测试回执见Issue68。
+
+源码回退另建11d worktree，记录交接回退d16f4f838d14e31ce45f6065fc973681d7334071；运行回退使用财税工资_统一整合_20261010_02整目录，原现场保留。下一步：用户试用此候选，Issue记录日期/范围/实际结论并绑定包/source/PR head；验收后由协调者核对检查、合并和组合验证。本执行者不合main、不发布/部署/清理。最终远端head/peeled标签和真实checks在推送后记入Issue68/PR118。
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
