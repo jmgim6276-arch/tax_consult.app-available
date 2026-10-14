@@ -1,5 +1,13 @@
 # 采购比价 Issue75
 
+## 已批准的1轮视觉核验准备（等待独立桌面开始ID）
+
+用户确认既有Impeccable截图申请均通过。本任务此前新增捕图0张；用户提供的两张图仅作参考，不是本次捕图。核验上限1轮、3张、每张窗口1248×828：采购空结果初始页；调用原公式后的两张完整结果表；输入错误报价后的内联错误，同时看另一模式仍保留有效结果。预计原生时段约5分钟，输出目录`build/procurement-visual-round-01`。
+
+截图专用源测试`tests/procurement-visual-capture-test.cpp`及`.pro`已冻结在`checkpoint/20261014-procurement-visual-ready-75`。编译环境沿用Qt5.9/MinGW5.3 i686 Release；专用EXE `build/procurement-panel-test/release/procurement-visual-capture-test.exe` SHA256 `471cc79d01ef5d91d7817e46ca29ddf4f3422d96edfb3867348a8a563b66b371`。应用运行源码f9d5d870f2d888857e53d2646dad9159765a1edd、候选EXE05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c、manifest9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5均保持。截图源码没有自动默认输出目录；需显式指定`SYY_PROCUREMENT_CAPTURE_DIR`并通过唯一授权slot运行。
+
+用户已给截图范围授权；协调者仍须另给本轮GUI实际开始ID。当前未启用桌面、不运行capture slot、不生成图片。获得开始ID后一次执行该单一slot，写出3张图和round.txt；查看实际图片并在同一获准轮内修正文案/状态可见性评估。若需再捕获一轮，必须先重新核对用户全局轮数授权及实际用量，绝不重置预算。
+
 ## GUI-75-N0实际完成
 
 协调者明确73释放后授权本轮约5分钟Windows平台非截图验证。开始/结束已直接ACK；采购专测7通过/0失败/0跳过，全场景生命周期3通过/0失败/0跳过，均exit0。96 DPI、ratio1、Fusion/微软雅黑UI10/原QSS；私有测试使用两产品DPI属性和图标。共享仅执行`uiLifecycleAndCapture`，其captureImages为false，其他capture环境变量清空。54场景顺序运行、结果保存及采购双表验证完成；离屏工资12px未在原生复现，保留原失败日志，不放宽任何断言。

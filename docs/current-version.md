@@ -2,6 +2,8 @@
 
 ## 2026-10-14 采购比价独立阶段（Issue75，未合并）
 
+- 用户已批准本任务截图申请；本任务历史新增截图用量0（图1/图2为用户提供参考图）。批准上限为1轮/3张，窗口1248×828，状态为初始、双模式完整结果、一个模式的报价错误内联且另一模式保留结果；估时约5分钟。冻结专用测试入口 `checkpoint/20261014-procurement-visual-ready-75`；测试EXE `build/procurement-panel-test/release/procurement-visual-capture-test.exe` SHA256 `471cc79d01ef5d91d7817e46ca29ddf4f3422d96edfb3867348a8a563b66b371`；仅通过指定`SYY_PROCUREMENT_CAPTURE_DIR`保存上述3张图。源应用/候选身份继续为f9/057/manifest9783。共享桌面开始ID仍未收到；未启动窗口或捕图。实际视觉预算不因会话/重编重置。
+
 - 证据释义补正检查点 `checkpoint/20261014-procurement-slide-count-75`：冻结manifest的reports.slides=40/107指物理slide XML部件数；实际演示页序列为17/21页。仓库证据增加physicalParts/activeSlides，原报告hash复核匹配，候选/manifest/报告均不修改或重跑。运行仍f9/057/9783，源码回退11d、运行回退20261010_02整目录；下一步仍为视觉授权及用户验收。
 
 - 最新本机验证阶段 `checkpoint/20261014-procurement-native-75`：GUI-75-N0已获协调许可并结束释放；采购原生专测7/0/0、共享全场景生命周期3/0/0（96 DPI，ratio1），此前离屏工资12px失败未在原生复现，原失败日志保留。自有候选隐藏主窗实际响应、正常关闭exit0；未截图。运行源码/EXE仍为下述f9/057，清单仅补原生证据后最终SHA256 `9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5`；5531文件再次逐项匹配。新增视觉轮尚待用户明确回复，用户试用验收未进行；本机功能通过不扩写为用户或全部报告视觉验收。
