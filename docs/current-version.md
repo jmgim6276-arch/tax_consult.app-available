@@ -2,6 +2,10 @@
 
 ## Issue70 退休年龄／养老金源码阶段（2026-10-14）
 
+包级记录检查点 `checkpoint/20261014-retirement-pension-package-record`，base/本次文档回退 `bc1018f3e8f3aa184bd6da393116872b6bc6822e`；应用树/运行源码仍bc1018f，统一现役包未变。[Draft PR122](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/122)源码阶段5 checks SUCCESS，最终文档head/checks另核。新候选 `C:/Users/10255/Documents/财税分析工具验收/财税工资_退休养老金_20261014_01/START.cmd`，EXE `4422bd96eada87099c139984ca540529fcb65f16af8851f329c98586cb291887`、manifest `07f9fb4665f5f813bcfbbbe53bd63a69e23518ebfc59703ecb53f295afb8ec66`；5604声明文件全核、offscreen健康/安装/四匿名报告通过，PPT可见17/21页CRC/XML通过。两模板只在新包从完整回退包恢复，旧差异保留。
+
+**下一项仍待**：原生窗口、相邻回归与首批7图尚未开始，GUI串行槽等待协调开始回执（68已报告真实释放，并已转发）。截图0/2，不把排队/工具投递当批准；用户未验收，候选尚不作为完成自测交付。源码回退另建11d树，运行回退20261010_02整目录，完整记录与具体可转发请求见下述模块文档。
+
 - [Issue70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70)，检查点 `checkpoint/20261014-retirement-pension-source`，base/源码回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，独立分支 `codex/next-70-retirement-pension`，PR→main。统一现役Runtime仍为下述218e/c5ed/3b1e身份；新完整候选待原生/包级验证，不宣称用户验收。
 - 两场景同屏、社保最低基数回填、完整原结果/保存、37地区2025年2025元用户核对数据、主动更新及离线有效缓存。计算算法不改；后台依赖[Issue72 / PR121](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/121)，源码079fa46db04b01d59ec6e62939b8537979a7084c；未部署生产。
 - 私有离屏11/0/1、324原样本双单位648请求，联网另由真实LiveServer通过；共享核心10/0/0含6297样本及54场景。完整业务编译和8项静态通过。扩大离屏两弹窗用例崩溃，基线同样复现并保留日志；原生复验/视觉/包级尚待，截图0/2。详见 [模块记录](ui-redesign/RETIREMENT_PENSION_20261014.md)。

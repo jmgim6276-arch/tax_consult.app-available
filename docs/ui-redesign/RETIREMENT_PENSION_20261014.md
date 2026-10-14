@@ -52,3 +52,12 @@ R9用户明确2025年所有地区均2025元：年度和金额独立保存，来�
 新完整候选不得覆盖统一包或旧目录。现役20261013_01的两报销模板hash漂移单列，新候选可从20261010_02已核对文件恢复，但旧manifest/旧包保持原状。新moduleUserAccepted=false，旧九模块验收独立记录。
 
 用户自测结论须绑定源码、候选manifest/EXE及PR head。源码回退另建11d树；运行回退财税工资_统一整合_20261010_02整目录。奖金额外39px历史压力失败、整合包用户待验、干净Windows/生产账号/全部报告等价未验保留。阶段交接提交/标签/PR/checks在Issue最新评论补齐，用户验收后仅协调者按授权合并。
+
+## 包级阶段记录（原生检查仍待排程）
+
+- 源码[Draft PR122](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/122)，运行源码 `bc1018f3e8f3aa184bd6da393116872b6bc6822e` / `checkpoint/20261014-retirement-pension-source`。远端分支/head、附注标签peeled已核一致，5个Source checks SUCCESS。后台PR121/079fa46三检查SUCCESS。
+- 独立候选 `C:/Users/10255/Documents/财税分析工具验收/财税工资_退休养老金_20261014_01/START.cmd`；EXE `4422bd96eada87099c139984ca540529fcb65f16af8851f329c98586cb291887`，manifest `07f9fb4665f5f813bcfbbbe53bd63a69e23518ebfc59703ecb53f295afb8ec66`。5529运行+75辅助文件长度/hash全部通过，含冻结后台源及本机前台启动器；不包含真实库/凭证。
+- 仅在新包从20261010_02恢复两报销模板到原expected hash；旧包两漂移文件和旧manifest未修改。候选中的旧说明明确标为历史，旧九模块验收与本任务moduleUserAccepted=false分开。
+- 真实完整包使用Qt offscreen运行健康与安装均exit0；149文章、1506合同、Excel/PDF workers和包内PPT环境已检验，财务/税务HTML及PPTX实生成，UTF8可读、ZIP CRC与全部XML/rels通过。PPT可见页由presentation.xml计数为17/21；物理slide部件40/107含模板残留，不作为可见页数。
+- [包级证据](evidence/retirement-pension-package-20261014.json)，原日志留工作树build；重现脚本 `tests/stage-retirement-package.py`（只新目录、核源文件hash）及 `tests/verify-retirement-package.py`。候选仍是**原生未验**状态，不能当完成自测交付。新包主窗口、无图相邻回归、集中7图及用户验收尚待。
+- GUI已回具体两EXE指纹、状态、目录与时长，协调者排在68实际结束后。68已发布槽释放凭证，已转发协调者申请开始通知，尚未收到本槽开始回执；未自行按时间接手。没有后台轮询/新Agent，截图仍0/2。可转发请求：请协调thread `01a13595-be84-7423-8a84-0296b2ee751e` 确认70原生槽开始，回邮 `01a135a0-94d5-7a20-bff1-e434b16f6bc3`；按已登记约10分钟原生机械/相邻回归→第一批7图，结束立即释放。
