@@ -1,0 +1,14 @@
+********* Start testing of InvoiceUpliftPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : InvoiceUpliftPanelTest::initTestCase()
+FAIL!  : InvoiceUpliftPanelTest::pageContractAndLifecycle() Compared values are not the same
+   Actual   (workspace->findChild<QLabel*>("pageDescription")->text()): "\u4E4B\u524D\u4E0E\u5BA2\u6237\u534F\u5546\u597D\u4E86\u4EA7\u54C1\u4EF7\u683C\uFF0C\u73B0\u5BA2\u6237\u8981\u6C42\u6309\u534F\u5546\u7684\u4EF7\u683C\u5F00\u7968\uFF0C\u8981\u53E6\u5916\u52A0\u6536\u51E0\u4E2A\u70B9\uFF0C\u624D\u80FD\u786E\u4FDD"...
+   Expected (QStringLiteral("开票加点测算"))                    : "\u5F00\u7968\u52A0\u70B9\u6D4B\u7B97"
+..\..\tests\invoice-uplift-panel-test.cpp(173) : failure location
+PASS   : InvoiceUpliftPanelTest::fullOutputMatrix(minimum)
+PASS   : InvoiceUpliftPanelTest::fullOutputMatrix(wide)
+PASS   : InvoiceUpliftPanelTest::staleReplyAndReturn()
+PASS   : InvoiceUpliftPanelTest::staleMarginSelection()
+PASS   : InvoiceUpliftPanelTest::cleanupTestCase()
+Totals: 6 passed, 1 failed, 0 skipped, 0 blacklisted, 24894ms
+********* Finished testing of InvoiceUpliftPanelTest *********

@@ -64,3 +64,11 @@ V1按协调者实际桌面时段完成：9张图覆盖1248×828／1360×860的�
 用户授权本次最多额外2轮，V1计为1/2，旧U2不重置。按协调者确认的既有页面范围，只针对invoice-uplift将页标题固定为“开票加点测算”，并仅在私有FullPreview中把BlueSamplePreview的旧暗色内容转为页面蓝白色；不改计算、完整原文、保存HTML或其他场景。现有图片保持原样作为失败前证据。
 
 修正代码已编译：完整business_engine Release -O2 exit0，EXE SHA256 `cf2791e94ca94308edb03b480a470b3e4ea8e68d6ab805dddcd8876dd976ecdd`；私有测试EXE `d24b0aeb76e1d47749c75a159ad3cb04e9652fc4ce1e4c4cbf6ac3dc645d0d03`；共享测试EXE `ed600284bae1a1d321075223bb835ff291a8c6a22872a8d1a7f32d19894358ac`。纯无窗口修正测试5/0/0，exit0；冻结源码语义快照 `1efd7545c510d9f8044f5903770217e9a1e1de273a147d6e2cb144f8f16cbc52`。更新后的私有／共享N1与V2脚本分别为 `build/run-invoice-v1-fix-n1.ps1`、`build/run-invoice-visual-v2.ps1`；两者仍待协调者分别发实际桌面开始ID，不能据批次许可自行启动。V2尚未运行，完整新候选_02尚未组装，用户验收待记。
+
+### N1-FIX首轮结果与后续修正（2026-10-14）
+
+协调者实际开始ID `GUI-74-N1-FIX-20261014-2030`。修正冻结提交 `349a65322743cb3ee79859c7f54e2a73438d0848` 的实际Qt测试显示页标题仍被 `ChangeScenario` 后段的通用sample说明覆盖。私有N1实测6通过／1失败／0跳过、exit1，24894ms；仅 `pageContractAndLifecycle` 的页标题断言失败。全文输出两窗口、过期回复、毛利率选择等其余私有槽通过；脚本按私有失败停止，共享N1未运行，实际截图0并已释放。完整失败输出由本段配套证据保存。
+
+该检查发现应在sample文案分支中按invoice-uplift选择标题；修复后完整程序与两测试目标已重新编译。私有无窗口原版oracle、边界、配色共5通过／0失败／0跳过，exit0，698ms。候选_02在发现前已用提交349a653组装，文件完整扫描5527运行文件＋4辅助文件无差异，但其标题N1失败，保留作失败证据，不作为最终试用包；不得覆盖或续跑。后续源码冻结使用 `checkpoint/20261014-invoice-uplift-visual-fix-02`，新候选须用全新目录。N1失败、共享未运行及V2待实际开始分别记录。
+
+第二次修正已移至 `sample` 分支内最终标题赋值处，避免随后通用文本覆盖。新源码快照语义SHA256 `bb0080c3a963a0b16224aa5e4305441c88ac55e4b7264cd4c147307b3d39035f`，详见[输入与二进制指纹](evidence/invoice-uplift-n1fix2-inputs-20261014.json)。私有测试EXE `247da5aa644253ff6012f7fc06fd6051d616435adb59d734d68504f232a7e7e9`、共享测试EXE `ac788d6880bdd6cfe452a8b18cbc194314c8ff0f57d1266180ff4eb49413d8dc`、完整程序EXE `b32bc528c84671e993f21673e078b04d2c66d43f2fbac36e5727e468fb759997`均在更正后重新构建。纯无窗口5/0/0已实际通过。新N1／V2脚本：`build/run-invoice-v2-fix-n1.ps1`、`build/run-invoice-visual-v2-fix2.ps1`，两者哈希和源身份记录在运行环境的冻结凭证中；待新N1启动回执，随后才申请V2实际开始ID。候选_02保留；新包计划使用不同的候选目录。

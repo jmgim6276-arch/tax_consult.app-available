@@ -108,7 +108,7 @@ def main():
         schemaVersion=1, scope="internal invoice-uplift UI candidate; user acceptance pending",
         issue="https://github.com/jmgim6276-arch/caishui-suiyue/issues/74",
         sourceCommit=args.source_commit,
-        sourceCheckpoint="checkpoint/20261014-invoice-uplift-visual-fix-01",
+        sourceCheckpoint="checkpoint/20261014-invoice-uplift-visual-fix-02",
         fixedModuleBase="11d49319e2e39cd6be86ecff55def5d5366aa50e",
         baseRuntimeSource=manifest["sourceCommit"], baseManifestSha256=sha(manifest_path),
         baseResourceManifestSha256=manifest["baseResourceManifestSha256"],

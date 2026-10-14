@@ -4,7 +4,7 @@
 
 ## 本分支模块阶段：开票加点测算（Issue74，用户验收待记）
 
-此段只记录本任务，不改变下方统一交付结论。任务：[Issue74](https://github.com/jmgim6276-arch/caishui-suiyue/issues/74)，父任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)；分支 `codex/next-74-invoice-uplift`，PR目标 `main`。固定业务Base `11d49319e2e39cd6be86ecff55def5d5366aa50e` / `checkpoint/20261013-module-integration-closeout`；本阶段拟检查点 `checkpoint/20261014-invoice-uplift-visual-fix-01`，Runtime `pending:checkpoint/20261014-invoice-uplift-visual-fix-01`。蓝白原版布局、固定元、毛利率参考弹窗和全文同屏结果见[模块记录](ui-redesign/INVOICE_UPLIFT_QT_20261014.md)。具体PR/head、视觉和候选身份由后续冻结凭证填写，不将未提交源码当成已交付版本。
+此段只记录本任务，不改变下方统一交付结论。任务：[Issue74](https://github.com/jmgim6276-arch/caishui-suiyue/issues/74)，父任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)；分支 `codex/next-74-invoice-uplift`，PR目标 `main`。固定业务Base `11d49319e2e39cd6be86ecff55def5d5366aa50e` / `checkpoint/20261013-module-integration-closeout`；本阶段拟检查点 `checkpoint/20261014-invoice-uplift-visual-fix-02`，Runtime `pending:checkpoint/20261014-invoice-uplift-visual-fix-02`。蓝白原版布局、固定元、毛利率参考弹窗和全文同屏结果见[模块记录](ui-redesign/INVOICE_UPLIFT_QT_20261014.md)。具体PR/head、视觉和候选身份由后续冻结凭证填写，不将未提交源码当成已交付版本。
 
 本次已实际完成原生N0七slots（10/0/0，无图）、两个窗口各144组全文及保存核验；共享N1十九slots实际21/0/0，含54场景、原oracle及动画时序，无图并已明确释放时段。私有／共享测试和完整business_engine均编译exit0。静态10项9通过，`build-readiness`未识别两份构建生成头的原失败保留。用户74-R1仅做毛利率弹窗、不新增社保／专项；74-R2本次额外最多2轮自动视觉，历史U2预算不重置，实际用量按模块凭证记录。视觉与完整候选运行验证仍待各自实际开始编号，用户验收待本会话实际结论。
 
@@ -52,4 +52,7 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 
 ### Issue74视觉阶段追加记录（2026-10-14）
 
-V1的9张捕图已逐图检查，3/0/0、exit0；发现正文沿用旧深蓝配色且标题过长，用户授权本轮额外两轮中的1/2已使用。协调者确认同范围修正，标题与私有预览已修好；纯无窗口修正测试5/0/0，exit0，完整business_engine Release -O2也已重新编译exit0。候选_02源码目标检查点为 `checkpoint/20261014-invoice-uplift-visual-fix-01`，当前运行状态pending，尚未完成修正后的N1、V2、整包运行验证或用户验收。须分别取得N1/V2实际开始ID；本次不重置历史U2，也不把截图许可视为时段许可。具体EXE和源码快照身份见模块记录。
+Visual status: V1 used 1/2 additional rounds and found the dark result palette and long heading. Commit 349a653 was tested under GUI-74-N1-FIX-20261014-2030: private 6/1/0, exit 1; shared stage stopped and captures were 0. The title assignment was then corrected at the final sample text branch. Offscreen oracle/boundary/palette checks are 5/0/0, exit 0; full app and test targets rebuilt. Candidate_02 is preserved but not eligible for user trial. Latest checkpoint is checkpoint/20261014-invoice-uplift-visual-fix-02; package and GUI verification remain pending.
+
+
+Issue74 correction freeze in progress: after the assigned failure on commit 349a653, the title condition moved to the final sample-description assignment. New source semantic snapshot bb0080c3a963a0b16224aa5e4305441c88ac55e4b7264cd4c147307b3d39035f; private/shared test EXEs 247da5aa644253ff6012f7fc06fd6051d616435adb59d734d68504f232a7e7e9 and ac788d6880bdd6cfe452a8b18cbc194314c8ff0f57d1266180ff4eb49413d8dc; business EXE b32bc528c84671e993f21673e078b04d2c66d43f2fbac36e5727e468fb759997. Offscreen tests 5/0/0 exit 0. GUI and package verification remain pending; candidate_02 is preserved with its failed title evidence and must not be trialed.

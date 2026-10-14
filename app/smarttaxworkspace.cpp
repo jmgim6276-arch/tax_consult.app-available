@@ -2263,8 +2263,6 @@ void SmartTaxWorkspace::ChangeScenario()
     m_introSpacer->setVisible((sample && scenario.id=="annual-planning") || propertySale);
     const bool people=scenario.id=="people-planning";
     m_description->setAlignment(sample || scenario.id=="salary" || fourForms || multiSource || people || propertySale || dualVat?Qt::AlignHCenter:Qt::AlignLeft);
-    if(scenario.id=="invoice-uplift")
-        m_description->setText(QStringLiteral("开票加点测算"));
     if(multiSource) m_description->setText(QStringLiteral("如果从多家公司取得收入，可以采取“工资+劳务报酬”的方式，测算整体缴税情况"));
     if(fourForms) m_description->setText(QStringLiteral("四类缴纳个税方式对比测算；这里只考虑全年只取得其中某一项收入，不考虑同时取得多种收入的组合情况"));
     if(people) m_description->setText(QStringLiteral("年收入发放给1个人，和发给多个人，缴税情况对比分析"));
@@ -2672,8 +2670,8 @@ void SmartTaxWorkspace::ChangeScenario()
         m_form->addWidget(m_openReport,0,Qt::AlignRight);
     }
     if(sample) {
-        m_description->setText(scenario.id=="annual-planning"?
-            QStringLiteral("根据年薪总收入，设计“月工资+年终奖”发放方案"):
+        m_description->setText(scenario.id=="invoice-uplift"?QStringLiteral("开票加点测算"):
+            scenario.id=="annual-planning"?QStringLiteral("根据年薪总收入，设计“月工资+年终奖”发放方案"):
             QStringLiteral("之前与客户协商好了产品价格，现客户要求按协商的价格开票，要另外加收几个点，才能确保到手利润一致"));
         m_inputTitle->setText(scenario.id=="annual-planning"?
             QStringLiteral("直接输入税前年收入总额，点击【测算】按钮，获取工资和年终奖发放方案"):QString());
