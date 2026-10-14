@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## Issue79 税负率控制测算候选阶段（未合并、未用户验收）
+
+[Issue79](https://github.com/jmgim6276-arch/caishui-suiyue/issues/79)，独立分支 `codex/next-79-tax-burden`，固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，PR目标main；阶段检查点 `checkpoint/20261014-tax-burden-inline-source`。仅vat-sales/vat-credit同屏固定元、完整原正文和可选草稿，原引擎/数值不改；价税合计说明按79-R1用户裁决改乘法。共享范围已获当前协调者 `01a13595-be84-7423-8a84-0296b2ee751e` 回执，旧协调ID仅历史。
+
+私有offscreen5/0/0、共享定向9/0/0及九项静态检查通过；原生 `GUI-79-N0-20261014-2058` 两尺寸两入口生命周期3/0/0、0图。完整business_engine Release编译通过，EXE SHA256 `49f3a405a48b53a6dc1819b7d3b76feefc5ca57ebcaedf5776f58a35e3afdb3b`。扩展offscreen全页生命周期在首个salary段水平滚动12px失败，保留日志、等待原生复核，不放宽断言。包级运行及画面待验；79-R2新增截图预算0/2，GUI须串行。行业VAT参考弹窗缺可靠来源，当前禁用该入口、保留手填，不称整个任务完成。详见[本模块记录](ui-redesign/TAX_BURDEN_20261014.md)。
+
+Runtime `pending:checkpoint/20261014-tax-burden-inline-source`；下方统一现役218e完整包入口和身份不变。新候选另目录，moduleUserAccepted=false，不继承上一轮验收。源码回退另树11d，运行回退下方20261010_02整目录；旧包两份报销模板漂移及历史未验保留。下一步：原生共享回归、有限集中视觉、新包核验与Draft PR远端核对，并取得用户所指行业弹窗来源；执行Agent不自行合并。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包
