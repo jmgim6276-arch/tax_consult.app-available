@@ -2,6 +2,10 @@
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
+## 个体户算税开发阶段（2026-10-14；未替换现役包）
+
+[Issue65](https://github.com/jmgim6276-arch/caishui-suiyue/issues/65) 的四模式同屏基础接入位于 `codex/next-65-individual-tax`，固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，阶段检查点 `checkpoint/20261014-individual-tax-panel-stage1`，实际远端head/tag/PR以Issue登记为准。私有测试最后8/0/0、共享定向10/0/0均退出0，完整业务版编译及9项静态检查通过；前轮新增测试适配失败保留。公式文字裁决、截图预算、完整回归/新完整包和用户验收尚待完成，不能据此宣称最终交付。详见[阶段记录](modules/individual-tax-20261014.md)。现役运行包及统一交付结论保持下列身份；2026-10-14只读复核发现两份费用报销模板与manifest不符，差异仍在，不以旧全量通过结论覆盖本次实际复核。
+
 ## 唯一现役检查点与运行包
 
 - 下一批固定基线／本次文档交接检查点：`checkpoint/20261013-module-integration-closeout`，起点为已合入且本机重新验证的主线 `d9677cca84f80dead0c98295f4bc3da38beeb213`。收尾短期分支 `codex/module-integration-closeout-20261013` 的文档PR目标main；最终head／标签／checks和合并状态由远端及Issue52核对。不要把附注标签对象SHA当成提交SHA。
