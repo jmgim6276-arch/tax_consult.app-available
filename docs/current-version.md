@@ -2,6 +2,15 @@
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
+## Issue69个人卖房模块阶段（2026-10-14）
+
+- 任务：[Issue69](https://github.com/jmgim6276-arch/caishui-suiyue/issues/69)，父Issue66；实际工作树 `C:/Users/10255/.codex/worktrees/caishui-next-69-property-sale`，分支 `codex/next-69-property-sale`，PR目标main。模块源码检查点 `checkpoint/20261014-property-sale-source`，固定业务起点 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；远端PR/head/checks待提交后登记。
+- 本阶段仅个人卖房的原生单选/复选、非住宅主表契税、补充条件恢复、同页完整原正文及本页过期权限保护；公共引擎、税率、数值与其他场景不改。共享块和协调回执见[模块记录](ui-redesign/PROPERTY_SALE_20261014.md)。当前协调者Codex/codex_tui `01a13595-be84-7423-8a84-0296b2ee751e`，执行回邮 `01a1359f-eb04-7932-be6f-09ed1457d80f`；下方旧协调联系仅属于上一轮。
+- 实际验证：Qt5.9/MinGW5.3完整business_engine Release -O2编译退出0，全局无-ffloat-store；150原样本双单位源码全文300组通过；原生专项7/0/0，含两窗口600个全文/尺寸/完整UTF-8保存及两次普通覆盖；改后原数值/正文/合同8函数加init/cleanup为10/0/0；9项静态检查退出0。共享受影响GUI与视觉尚待串行时段，新增截图额度已获用户授权、目前0/2。
+- 原首轮专项5/2/0及独立Qt同路径快速覆盖在0起下标277拒绝访问保留，未宣称修复公共SaveResult；独立路径600次与普通覆盖通过分开记。具体占用来源未确定。两旧报销模板差异、39px奖金历史压力失败、干净Windows/生产账号/全报告等价与整合包用户待验继续可见。
+- Runtime `pending:checkpoint/20261014-property-sale-source`：本模块完整新候选尚未组装或包级验证；统一现役入口及218e运行身份仍按下节，不以已编译EXE冒充完整包。用户未验收、未合并、未发布/部署/清理。
+- 回退：源码另建工作树取11d，保留现场；运行使用 `财税工资_统一整合_20261010_02` 整目录。下一步取得协调者开始回执后运行三个受影响共享GUI函数及首轮10图，核验后冻结完整候选、包级验证、更新PR精确head及实际checks，再交用户试用。
+
 ## 唯一现役检查点与运行包
 
 - 下一批固定基线／本次文档交接检查点：`checkpoint/20261013-module-integration-closeout`，起点为已合入且本机重新验证的主线 `d9677cca84f80dead0c98295f4bc3da38beeb213`。收尾短期分支 `codex/module-integration-closeout-20261013` 的文档PR目标main；最终head／标签／checks和合并状态由远端及Issue52核对。不要把附注标签对象SHA当成提交SHA。

@@ -1,0 +1,22 @@
+{
+    "task":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/69",
+    "base":  "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "sourceState":  "uncommitted",
+    "businessExe":  "536a26348a9cf8d30bfa68dc1ea6d439ac84b453c9b062ef0a5f427f0e1dca03",
+    "propertyTestExe":  "7f829d02007467874d5a4a351ac6f40b38d76468dc89030f0ec38795f7ad1576",
+    "captureExe":  "882b16694f0e805be066fb7a2e8cb0f31c9156cb9768ce459c47cc02fe6dfcf0",
+    "verification":  {
+                         "baseline":  "10/0/0",
+                         "propertyFixtureHashComparisons":  300,
+                         "propertyUi":  "7/0/0",
+                         "fullOutputViewportAndSaveComparisons":  600,
+                         "originalFirstUi":  "5/2/0 retained",
+                         "independentQSaveFileSamePath":  "failed at zero-based iteration 277 of planned 600",
+                         "independentQSaveFileUniquePaths":  "600 writes/read comparisons passed",
+                         "originalOraclesAfter":  "10/0/0",
+                         "staticChecks":  9,
+                         "visualExtraRoundsUsed":  0,
+                         "visualExtraRoundsAuthorized":  2,
+                         "userAcceptance":  "pending"
+                     }
+}

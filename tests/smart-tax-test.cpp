@@ -2401,9 +2401,14 @@ void SmartTaxTest::recordingViewportAndResultReveal()
             const QPoint clearPos=clear->mapTo(&window,QPoint());
             QCOMPARE(actionPos.x(),521);
             QCOMPARE(clearPos.x(),758);
-            QVERIFY(qAbs(actionPos.y()-378)<=scaledRounding);
-            QVERIFY(qAbs(clearPos.y()-378)<=scaledRounding);
-            QVERIFY(qAbs(visibleResult->mapTo(&window,QPoint()).y()-430)<=scaledRounding);
+            // Issue 69: the reference header leaves 24px instead of 50px above
+            // this form, making room for the complete original result below it.
+            QVERIFY(qAbs(actionPos.y()-352)<=scaledRounding);
+            QVERIFY(qAbs(clearPos.y()-352)<=scaledRounding);
+            QVERIFY(qAbs(visibleResult->mapTo(&window,QPoint()).y()-404)<=scaledRounding);
+            QVERIFY(workspace->findChild<QRadioButton*>("propertySaleResidential")->isVisible());
+            QVERIFY(workspace->findChild<QCheckBox*>("propertySaleOnlyHome")->isVisible());
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
         }
         QVERIFY(action->mapTo(&window,QPoint(0,action->height())).y()<=window.height());
         QVERIFY(clear->mapTo(&window,QPoint(0,clear->height())).y()<=window.height());
@@ -2470,12 +2475,15 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     saleExtras->show(); QTest::qWait(30);
     for(const QString& id:{"asOfDate","deedTax","assessedRate"})
         QVERIFY2(workspace->findChild<QWidget*>("smartTaxInput_"+id)->isVisible(),qPrintable(id));
-    if(captureImages)QVERIFY(saleExtras->grab().save("capture/recording-property-sale-extras-1050.png"));
+    if(captureImages)QVERIFY(saleExtras->grab().save("capture/recording-property-sale-extras-850.png"));
     saleExtras->hide();
     auto saleCalculate=workspace->findChild<QPushButton*>("primaryButton");
     saleCalculate->click();QTRY_VERIFY_WITH_TIMEOUT(saleCalculate->isEnabled(),30000);
     QVERIFY(!workspace->ResultHtml().isEmpty());
     QTRY_COMPARE(result->property("revealProgress").toInt(),100);
+    QVERIFY(result->toPlainText().contains(QStringLiteral("合计缴税")));
+    QVERIFY(result->toPlainText().contains(QStringLiteral("年城镇土地使用税")));
+    QVERIFY(result->document()->size().height()<=result->viewport()->height());
     if(captureImages)QVERIFY(window.grab().save("capture/recording-property-sale-result-1248.png"));
     auto calculate=workspace->findChild<QPushButton*>("primaryButton"); QVERIFY(calculate);
     QVERIFY(workspace->OpenScenario("equity-structure"));
