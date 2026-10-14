@@ -1,5 +1,18 @@
 # 采购比价 Issue75
 
+## GUI-75-V2截图、失败及无图诊断
+
+用户明确额外批准1轮、最多3图；协调者分配 `GUI-75-V2-EXTRA-20261014-B02`。B01只在启动前的哈希字符串校验失败，未开窗口、未运行slot、没有生成文件，不消耗V2图片轮数。B02核对修复前截图runner EXE SHA256 `9559f3a082a88cd28b2851a300fec8b4d6da7cd0a3bd71da087a2a70e60d2df1`后仅运行 `authorizedRound`；Windows平台、Qt5.9/MinGW5.3、Fusion、微软雅黑UI10、产品QSS、DPI属性、图标、窗口1248×828。slot退出1且已释放；不重试。
+
+保存两张图于新的绝对目录 `C:/Users/10255/.paseo/worktrees/1j4cssp1/long-porcupine/build/procurement-worktree-75/build/procurement-visual-round-02`：
+
+- `01-initial-1248x828.png`：76104 bytes，SHA256 `ea2b5533406cd7969923e21ea9dc442d78ea09a82cdc58080a455949069e8`。
+- `02-both-results-1248x828.png`：103324 bytes，SHA256 `1b69bcf73f2ed3a91d8927518a74ebee8ad689c65ad8e725bdf8ecec558bb526`。
+
+只读评审中两张图均清晰：双结果状态下上下两表和全部原表数字/结论/保存按钮均在窗口内可见，无可见滚动条或裁切。原日志 `build/procurement-panel-test/visual-round-02-results.txt`：init/cleanup通过，`authorizedRound`在 `editor&&editor->isVisible()` 处失败；没有生成第三张错误图或 `round.txt`，不能将V2称为完整三态视觉通过。原生slot结束后无本程序剩余进程；坐席已释放。V1唯一图及原失败日志不覆盖。
+
+离屏调查表明，这个失败由测试输入序列引起：只发一次 `QTest::mouseDClick` 时Qt 5.9没有进入单元格编辑；向同一索引(row0,column2)先发选择点击、再双击，并以事件循环等待编辑器可见后，隔离无图slot `quoteEditorActivationWithoutCapture` 通过3/0/0（exit0；`build/procurement-panel-test/visual-editor-no-capture-02.txt`）。截图runner已按此序列修正，但截图slot尚未重跑。新test源SHA256 `d200c87e0c375b4141ad964f0ad9dc57f0e26980786020219a70a07544ffe8ea`；新EXE SHA256 `747a91d97bb1ff8f6b1c01ea62f701b6e636bc8fdd378a24dc28abc9d96e6a49`。V1=1/1轮、V2=1/1轮；如需补拍错误态图，必须再获用户新授权及协调者新ID。用户对候选整体验收仍未进行。
+
 ## GUI-75-V1实际截图结果与无图复核
 
 协调者在本轮分配一次性开始ID `GUI-75-V1-20261014-2037`，用户先前明确批准的唯一截图轮已执行并消耗。仅初始状态图写出：`C:/Users/10255/.paseo/worktrees/1j4cssp1/long-porcupine/build/procurement-visual-round-01/01-initial-1248x828.png`，1248×828，76104 bytes，SHA256 `ea2b5533406cd7969923e21ea9dc442d78ea09a82cdc58080a455949069e8`。原生测试在完整结果状态读取到滚动条最大值1而期望0，`authorizedRound` 因该断言失败退出1；具体日志 `build/procurement-panel-test/visual-round-results.txt`。没有保存结果态或错误态图片，不能把该轮称为完整视觉通过。
@@ -8,13 +21,13 @@
 
 不重拍且不复用GUI-75-V1额度。任何额外截图轮均须用户新的明确授权及协调者新分配的开始ID；当前只有一张初始图，双结果图与错误恢复图未验。业务候选身份仍运行源码f9d5d870f2d888857e53d2646dad9159765a1edd、EXE05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c、manifest9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5；用户未验收。
 
-## 已批准的1轮视觉核验准备（等待独立桌面开始ID）
+## V1轮前冻结范围（历史计划）
 
-用户确认既有Impeccable截图申请均通过。本任务此前新增捕图0张；用户提供的两张图仅作参考，不是本次捕图。核验上限1轮、3张、每张窗口1248×828：采购空结果初始页；调用原公式后的两张完整结果表；输入错误报价后的内联错误，同时看另一模式仍保留有效结果。预计原生时段约5分钟，输出目录`build/procurement-visual-round-01`。
+V1轮开始前的批准范围为1轮最多3张、窗口1248×828：采购空结果初始页；调用原公式后的两张完整结果表；输入错误报价后的内联错误，同时看另一模式仍保留有效结果。V1实际只保存初始态，详见本文件上方执行记录；用户提供的两张图仅作参考，不计捕图。
 
 截图专用源测试`tests/procurement-visual-capture-test.cpp`及`.pro`已冻结在`checkpoint/20261014-procurement-visual-ready-75`。编译环境沿用Qt5.9/MinGW5.3 i686 Release；专用EXE `build/procurement-panel-test/release/procurement-visual-capture-test.exe` SHA256 `471cc79d01ef5d91d7817e46ca29ddf4f3422d96edfb3867348a8a563b66b371`。应用运行源码f9d5d870f2d888857e53d2646dad9159765a1edd、候选EXE05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c、manifest9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5均保持。截图源码没有自动默认输出目录；需显式指定`SYY_PROCUREMENT_CAPTURE_DIR`并通过唯一授权slot运行。
 
-用户已给截图范围授权；协调者仍须另给本轮GUI实际开始ID。当前未启用桌面、不运行capture slot、不生成图片。获得开始ID后一次执行该单一slot，写出3张图和round.txt；查看实际图片并在同一获准轮内修正文案/状态可见性评估。若需再捕获一轮，必须先重新核对用户全局轮数授权及实际用量，绝不重置预算。
+V1的实际开始ID/状态/输出见GUI-75-V1记录；V2的独立额外许可、开始ID、部分输出和失败见GUI-75-V2记录。每轮独立记录，不把未生成的图计作通过，也不重置既有额度。
 
 ## GUI-75-N0实际完成
 

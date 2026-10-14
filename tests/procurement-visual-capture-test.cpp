@@ -12,6 +12,20 @@ class ProcurementVisualCaptureTest : public QObject
 {
     Q_OBJECT
 private slots:
+    void quoteEditorActivationWithoutCapture()
+    {
+        MainWindow window;window.resize(1248,828);window.show();QTest::qWait(30);
+        SmartTaxWorkspace* workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        QVERIFY(workspace->OpenScenario("procurement"));QCoreApplication::processEvents();
+        auto panel=static_cast<ProcurementUi::Panel*>(workspace->findChild<QWidget*>("procurementPanel"));QVERIFY(panel&&panel->isVisible());
+        panel->Calculate();QTRY_VERIFY(panel->Result(0).ok&&panel->Result(1).ok);
+        auto noSale=panel->findChild<QTableWidget*>("procurementNoSaleTable");QVERIFY(noSale);
+        auto cell=noSale->item(0,2);const QRect cellRect=noSale->visualItemRect(cell);QVERIFY(cellRect.isValid());
+        QCOMPARE(noSale->indexAt(cellRect.center()).row(),0);QCOMPARE(noSale->indexAt(cellRect.center()).column(),2);
+        QTest::mouseClick(noSale->viewport(),Qt::LeftButton,Qt::NoModifier,cellRect.center());QCoreApplication::processEvents();
+        QTest::mouseDClick(noSale->viewport(),Qt::LeftButton,Qt::NoModifier,cellRect.center());
+        QTRY_VERIFY(noSale->findChild<QLineEdit*>("procurementQuoteEditor")&&noSale->findChild<QLineEdit*>("procurementQuoteEditor")->isVisible());
+    }
     void authorizedRound()
     {
         const QString destination=QString::fromLocal8Bit(qgetenv("SYY_PROCUREMENT_CAPTURE_DIR"));
@@ -34,8 +48,11 @@ private slots:
         save(QStringLiteral("02-both-results-1248x828.png"));
 
         auto cell=noSale->item(0,2);const QRect cellRect=noSale->visualItemRect(cell);QVERIFY(cellRect.isValid());
+        QCOMPARE(noSale->indexAt(cellRect.center()).row(),0);QCOMPARE(noSale->indexAt(cellRect.center()).column(),2);
+        QTest::mouseClick(noSale->viewport(),Qt::LeftButton,Qt::NoModifier,cellRect.center());QCoreApplication::processEvents();
         QTest::mouseDClick(noSale->viewport(),Qt::LeftButton,Qt::NoModifier,cellRect.center());
-        auto editor=noSale->findChild<QLineEdit*>("procurementQuoteEditor");QVERIFY(editor&&editor->isVisible());
+        QTRY_VERIFY(noSale->findChild<QLineEdit*>("procurementQuoteEditor")&&noSale->findChild<QLineEdit*>("procurementQuoteEditor")->isVisible());
+        auto editor=noSale->findChild<QLineEdit*>("procurementQuoteEditor");QVERIFY(editor);
         editor->setText(QStringLiteral("not-a-price"));QTest::keyClick(editor,Qt::Key_Return);
         QTRY_VERIFY(panel->findChild<QLabel*>("procurementNoSaleError")->isVisible());
         QVERIFY(!panel->Result(0).ok);QVERIFY(panel->Result(1).ok);
