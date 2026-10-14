@@ -1,0 +1,14 @@
+﻿{
+    "declared":  5531,
+    "mismatchCount":  0,
+    "mismatches":  [
+
+                   ],
+    "extraFiles":  [
+                       "program/syylog/20261014_bsyycw.log"
+                   ],
+    "sourceCommit":  "515dd12e79240a39c58d459fc5c09b507832462c",
+    "manifestSha256":  "2fe26d28fc96a89981870dfec5f896f6c339568e69f92ce26ce19aeed5b48ead",
+    "moduleUserAccepted":  false,
+    "baselineDriftCount":  2
+}

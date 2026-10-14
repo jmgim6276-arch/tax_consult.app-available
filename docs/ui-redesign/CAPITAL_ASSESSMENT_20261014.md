@@ -4,6 +4,16 @@
 
 执行：Codex / 本机 codex_tui / `01a135a1-9a4c-7551-aef9-df247ebab1f4`；协调：alert-bedbug / `01a13595-be84-7423-8a84-0296b2ee751e`。共享回执：[SCOPE-73](https://github.com/jmgim6276-arch/caishui-suiyue/issues/73#issuecomment-6165057987)。
 
+## 最新交接（2026-10-14）
+
+检查点 `checkpoint/20261014-capital-assessment-handoff`，PR123保持Draft；仅CA-01–04本机自测完成，用户验收尚未进行，CA-05解释仍待用户。app运行源码515dd12e79240a39c58d459fc5c09b507832462c，最终EXE6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08，最终manifest570086c8d634eeca9bd088e4a720268f5f0927dfbd5412553b9753f37ce0964b。清单2fe为验证时身份；最终仅更新限定范围的passed-local元数据，声明文件和用户false标记不改，旧身份保留。
+
+GUI-73-SHARED-N1 Windows三入口5/0/0、exit0、35152ms，包含54场景新capital宿主、完整保存、无滚动、草稿和工资集成；原离屏salary12px失败不删除、不改断言，Windows通过。GUI-73-VFINAL captureBatch3/0/0、exit0、5195ms、36实际PNG；所有图逐张只读复核，两个窗口的空态/16方式/错误均无所见裁切、正文结尾完整、正常蓝白和原字体、所有选项/操作/元后缀/真实资料入口完整。新增预算2/2用尽，保留退休误抓，不追加。
+
+GUI-73-PACK Windows隔离开发工具PATH健康/四匿名实际报告均exit0；财务HTML/税务HTML均生成且结构可读，财务PPT17页/税务PPT21页均CRC/XML/五模板循环通过。实际候选PID29432路径和EXE哈希一致、主窗口找到/WM_NULL响应/WM_CLOSE正常exit0，旧进程不动，0截图。运行后5531项长度/哈希全匹配；额外program/syylog/20261014_bsyycw.log为运行生成、单列保留、未加入清单掩盖。原缓存失配已保留，copy2修复复测后稳定。用户/干净Windows/生产账号/全部原报告等价/旧模板相关验收均独立待记。
+
+证据位于 [final目录](evidence/capital-assessment-final/visual-review.json)，全部36图及原日志/报告长度哈希/包身份/窗口凭证分别存档。实际执行共原oracle14入口、共享UI3入口与私有检查，不声明原77项完整套件通过；未执行的无关图/弹窗入口不冒充本轮通过。阶段546三个CI均账户付款/额度导致job未启动，最终head/checks另在Issue实核。提交/标签/PR同步后交用户试用，协调者在用户绑定候选/head明确验收和适用checks满足后合并；执行者不合并、发布、部署或清理。
+
 ## 范围与契约
 
 本轮从 `11d49319e2e39cd6be86ecff55def5d5366aa50e` 建立 `codex/next-73-capital-assessment`，业务树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/popular-unicorn/build/next-73-capital-assessment`，PR目标 main。原 popular-unicorn/ec74943 保留。文档快照 acb29b26a1fcd561842793abad6f16bb71a9064e 只作启动依据，PR115/116为文档依赖，未改变业务起点。

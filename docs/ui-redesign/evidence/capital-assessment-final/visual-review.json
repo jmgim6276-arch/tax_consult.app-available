@@ -1,0 +1,225 @@
+﻿{
+    "count":  36,
+    "platform":  "windows",
+    "userAccepted":  false,
+    "extraBatchesUsed":  2,
+    "extraBatchesMax":  2,
+    "images":  [
+                   {
+                       "name":  "empty-1248.png",
+                       "bytes":  50170,
+                       "sha256":  "847d34b9280cf613e2e9b758853e924741be9a8807c5bb45998b8c0a6642dc55",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "empty-1360.png",
+                       "bytes":  50912,
+                       "sha256":  "bb367a0b114e9c50e8bf0f1bf2086aabc00225e6c466018beb7d0a5e491bc3ce",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "error-1248.png",
+                       "bytes":  52513,
+                       "sha256":  "b83c84905dd6a9667dd6dbb90d5c5e0e2421187b72c91645934dbe52a1a64aa2",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "error-1360.png",
+                       "bytes":  53313,
+                       "sha256":  "d2bb85f696d08a207cec272ba23ee1dead0bc7866bab092cdc81124c1e3fd86b",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-0-1248.png",
+                       "bytes":  103076,
+                       "sha256":  "8e0927d5d4e912ad6eeefd2898c208ca7ece04b283e6dcdbf8d1cb4dce33d15d",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-0-1360.png",
+                       "bytes":  103862,
+                       "sha256":  "b9af261c77d986c369167c41b935ae3089237d913235b3e691ec26c208fc07bf",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-10-1248.png",
+                       "bytes":  124166,
+                       "sha256":  "40e6fba091b649ca26bd5d96b5c7017ffd8ccc2dfd4a4083aaa5b21b52d3098c",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-10-1360.png",
+                       "bytes":  124748,
+                       "sha256":  "c1bb008bb82c52b3d0da904e5864c568bfc4696e54d87b0c7dd5c75382203657",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-11-1248.png",
+                       "bytes":  113559,
+                       "sha256":  "502d0da168cbccb801cc49d7a84fb600371a5641fad68df8ba2f6b85ecff839f",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-11-1360.png",
+                       "bytes":  114301,
+                       "sha256":  "ce58873d0a48fe7abfd27ac4c38ff37c236352fc905446cbaaada9b5b815a3b5",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-1-1248.png",
+                       "bytes":  116846,
+                       "sha256":  "dfecb482704336b5e50a2d987d66462e54fab93a4f398a7e1955efa9365e187a",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-1-1360.png",
+                       "bytes":  117809,
+                       "sha256":  "ad5b7af60d699173ad1cbeb9d77eee2a6b7f585569cb8c0cb10255f3d423786d",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-12-1248.png",
+                       "bytes":  112751,
+                       "sha256":  "7d977c1f2dbd3f2d2e9f87d2ddd5eb7118f617ce4f52dfde8e87f5ce35e75799",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-12-1360.png",
+                       "bytes":  113546,
+                       "sha256":  "fc078514a268b6ba852147f222d8329e96db847668f177b8c5f42b67f78e58fd",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-13-1248.png",
+                       "bytes":  128348,
+                       "sha256":  "58426def8a5ddd641703416f0c025632a93111b5c1f531b14dd581ec7bd5f7f7",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-13-1360.png",
+                       "bytes":  128809,
+                       "sha256":  "b1b6d60fde566f1b5462e7c30ff392261b81fe042d276ed287b9511898f7ab8b",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-14-1248.png",
+                       "bytes":  125640,
+                       "sha256":  "e93381f66262094de08783a8902116592f28c7364f99c810950d773aa87a5085",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-14-1360.png",
+                       "bytes":  126408,
+                       "sha256":  "69cf6d21d243f243fd45133395c6ca7d21b530bb1be8b345e62dd3ae1693c387",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-15-1248.png",
+                       "bytes":  126170,
+                       "sha256":  "cef8953099db7b4d098ccc19289d5a8c1027619aa5853af9798619e087db6872",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-15-1360.png",
+                       "bytes":  126877,
+                       "sha256":  "88fde574a74bba049d7196b118166169c6f50f65a081bf703ded48b6b3164af7",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-2-1248.png",
+                       "bytes":  99368,
+                       "sha256":  "713188809a08f5612e70a278a479846a501af52cc99f2e09735446398b71305b",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-2-1360.png",
+                       "bytes":  100335,
+                       "sha256":  "78da301b5c61191db36dadf9123fb1c857d44a26ad308666dccd4935269f12d2",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-3-1248.png",
+                       "bytes":  114966,
+                       "sha256":  "81eadc5b0d0d6dbc3511f7593e9d5b1a91c43bcdb3a8bf2373a7513b7590ef73",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-3-1360.png",
+                       "bytes":  116386,
+                       "sha256":  "a20a9df1b5fa3992a5ce2a3d2893e56bcf649cf36915305eefc3c10dc193de79",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-4-1248.png",
+                       "bytes":  102925,
+                       "sha256":  "b32a21abf8016165d8664f4ff0dbf20bfc0240bd9146e877c8e3d22a2f857ab9",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-4-1360.png",
+                       "bytes":  103987,
+                       "sha256":  "d6f88368db9e9d4b81afdd924739f061d9b734721a1a3390ab64601017140e00",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-5-1248.png",
+                       "bytes":  116278,
+                       "sha256":  "66497e17826e81591851729fd498c2e1e8629ea2b5fd26b19211f656265ffde5",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-5-1360.png",
+                       "bytes":  117331,
+                       "sha256":  "100df8780847872eab7ac9779517d048e388074481d6b9f45e7daabc3155f57a",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-6-1248.png",
+                       "bytes":  116508,
+                       "sha256":  "3e5edc3741b87c43d30ec772fe1fd86188951cbed01b79f41147250041d6f3da",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-6-1360.png",
+                       "bytes":  117532,
+                       "sha256":  "22c9d64ec2efc3950d9e253aeb49069d41271fc28d66fd5c2de1b31ce939a889",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-7-1248.png",
+                       "bytes":  115020,
+                       "sha256":  "11549af54eb978a2d7321e18d7ac7afa248a17bd62bbcbab2705b1fe89051ba7",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-7-1360.png",
+                       "bytes":  116047,
+                       "sha256":  "51d58ca3c9eef9c18095e2af656dd163087298d5825d78415b2267a28777ec6e",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-8-1248.png",
+                       "bytes":  110663,
+                       "sha256":  "f1f4e6a8272860cc635cd0d6cb93cee7e2ab70a3848004b4eb0f6b2fd01117e6",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-8-1360.png",
+                       "bytes":  111360,
+                       "sha256":  "aa8545f860b6a4983f0b7b741e2cff858b3bf7cc4d34e7c2859597674f412a75",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-9-1248.png",
+                       "bytes":  120351,
+                       "sha256":  "49f01ec5ca02a12afeada585ca47ef43a13a8209c16504153fa65ad99530463e",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   },
+                   {
+                       "name":  "kind-9-1360.png",
+                       "bytes":  120662,
+                       "sha256":  "7b9c677521d29e60d9ead249b29d80ad582ff03ad9fde552efd3f8b49f9f6734",
+                       "review":  "readable original paragraphs, controls and error; no clipping in observed screenshot"
+                   }
+               ]
+}
