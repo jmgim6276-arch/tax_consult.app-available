@@ -41,6 +41,18 @@ R1 原版双栏24项布局；R2 蓝白主题、原字体、固定元且去掉问
 
 ## 运行、回退和保留限制
 
+### 验证准备阶段更新
+
+- 应用冻结 `cf482a3b883a55c9be3d9f21167d86d714fe8cf0`，Draft PR131，远端branch/peeled source tag与该SHA一致。
+- 完整business_engine Release编译退出0；EXE `c169695dc816a3d33366c119bfc43d934d2a2160c0a411f0ea6127f097d88b56`。
+- 共享纯引擎14个slot加初始化/清理共16/0/0；离屏帮助、切页与权限三个slot共5/0/0。
+- 重置离屏测试两次0xc0000005；gdb定位Qt5Widgets QMessageBox附近。独立最小QApplication+QMessageBox（不含应用、样式、线程或结果动画）同样0xc0000005，故不能将此离屏失败归为已证实的业务实现缺陷。原生重置验证仍必做，未跳过或放宽断言。测试应答改为点击真实Yes/No按钮，原判定保留。证据：`build/affiliation-test/private-offscreen-state-01.txt`、`private-offscreen-state-02.txt`、`gdb-reset-01.txt`、`private-offscreen-other-01.txt`、`build/affiliation-evidence/reset-probe/`。
+- 原生GUI初次排队撤回以调查上述异常；重冻后重新排队。至此无native show、无截图，预算0/2。
+- PR远端三个Source checks均FAILURE；实际注解为账户付款失败或需提高spending limit，job steps为空。9项本机静态通过不能替代远端checks。未修改CI。
+- 私有打包脚本拒绝覆盖已有目录；核验固定base manifest，逐文件核验并只继承两项已知明确哈希漂移，未知漂移直接失败。新manifest披露原期望/实际值，旧包未改。
+- 独立完整候选：`C:/Users/10255/Documents/财税分析工具验收/建筑业挂靠算税_20261014_01/START.cmd`；源码cf482，manifest `1cc0de453edfddbbeecc439d947507b3e51a8ee7b305af67d619be9904137f17`；5531声明文件，含原完整依赖及新增说明。健康命令实际退出0；安装验证JSON status passed、149篇文库/1506合同、四类HTML/PPTX已生成。首次PowerShell直接调用GUI子系统EXE未等待，未取得exit code；据JSON记报告结果，不伪造进程退出码，后续用显式等待取得退出证据。
+- 下一步：原生无图5私有+2共享slot，后续集中截图，再核验候选全部声明文件与四类报告容器；用户验收待记。
+
 统一现役包仍为 `财税工资_全模块整合_20261013_01/START.cmd`，运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402`，manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`，EXE `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。
 实际核验5530项，5528匹配，两份费用报销模板（横版3行、竖版6行）哈希不符；不得修改原包掩盖。新候选须明确继承差异。
 运行回退使用 `财税工资_统一整合_20261010_02` 整目录；源码回退另建工作树固定11d，保留原现场。

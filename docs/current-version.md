@@ -2,6 +2,8 @@
 
 ## Issue85 建筑业挂靠算税独立源码阶段（2026-10-14）
 
+验证准备检查点 `checkpoint/20261014-affiliation-verification-prep`：应用源码仍 `cf482a3b883a55c9be3d9f21167d86d714fe8cf0`（[Draft PR131](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/131)）。完整business_engine编译成功；共享纯引擎回归16/0/0，帮助/切页/授权离屏5/0/0。Qt5.9 offscreen的独立最小QMessageBox也复现0xc0000005，原生日志待验；未修改应用或放宽断言，测试自动应答改用实际按钮。独立完整候选 `建筑业挂靠算税_20261014_01` 已制作、健康检查退出0、安装报告status passed；原生GUI/截图及用户验收待执行，0/2。候选身份与失败证据见模块记录。远端Source checks失败，账户付款/额度导致steps=[]，不可记为远端通过。
+
 [任务85](https://github.com/jmgim6276-arch/caishui-suiyue/issues/85) / `codex/next-85-affiliation` 从固定 `11d49319e2e39cd6be86ecff55def5d5366aa50e` 开始，PR目标main。本阶段检查点 `checkpoint/20261014-affiliation-source`；24项双栏、固定元、原文帮助和结果失效接线，公式及默认值未改。[范围与验收记录](ui-redesign/AFFILIATION_20261014.md)。专用核心测试4/0/0（54组原oracle），9项静态通过，专用与共享测试编译通过；GUI/视觉/候选及用户验收待执行，截图0/2。统一现役运行源码和入口仍以下述218e2d完整包为准，不用本源码阶段冒充运行已验。
 
 协调者现为Codex/codex_tui `01a13595-be84-7423-8a84-0296b2ee751e`，共享范围回执见Issue85；旧协调联系人仅历史。下一步取得串行GUI批次，完成实际交互及集中截图，再制作独立候选供用户试用。源码回退另建11d工作树，运行回退旧20261010_02整目录。旧包两份费用报销模板哈希不符、奖金39px历史失败及干净Windows/生产账号/全部原报告等价未验保留；统一包用户整体验收独立待记。以下统一包身份与历史证据保留。

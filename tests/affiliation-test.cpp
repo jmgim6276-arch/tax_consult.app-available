@@ -111,9 +111,9 @@ private slots:
             QVERIFY(panel->ResultHtml().isEmpty());QVERIFY(gross->property("inputError").toBool());
         }
         Fill(panel);panel->Calculate();QTRY_VERIFY(!panel->ResultHtml().isEmpty());const QString html=panel->ResultHtml();
-        QTimer::singleShot(0,[](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->done(QMessageBox::No);});
+        QTimer::singleShot(0,[](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->button(QMessageBox::No)->click();});
         QTest::mouseClick(panel->findChild<QPushButton*>("affiliationReset"),Qt::LeftButton);QCOMPARE(panel->ResultHtml(),html);QCOMPARE(gross->text(),QString("1000000"));
-        QTimer::singleShot(0,[](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->done(QMessageBox::Yes);});
+        QTimer::singleShot(0,[](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->button(QMessageBox::Yes)->click();});
         QTest::mouseClick(panel->findChild<QPushButton*>("affiliationReset"),Qt::LeftButton);
         QVERIFY(panel->ResultHtml().isEmpty());QVERIFY(gross->text().isEmpty());
         QCOMPARE(panel->findChild<QLineEdit*>("affiliationInput_incomeBurden")->text(),QString("1"));
