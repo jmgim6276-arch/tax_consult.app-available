@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "a117f0ec5e135ece33f9280138c5b5c4c62bb5d6",
+  "manifestSha256": "61382b74dd2396bd1ceb1696543177e234bb2bc85e080eed89b5b67e75177c7b",
+  "executableSha256": "e1ead5a0c7f715bf9de94a9825e7094666f36c53a329792a91d3284c533ffaa7",
+  "files": 5527,
+  "auxiliaryFiles": 4,
+  "failures": [],
+  "inheritedBaseDiscrepancies": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "baseActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "baseDeclaredSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "candidateSourcePackage": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02",
+      "candidateSourceSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "scope": "replacement in this new candidate only; existing packages unchanged"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "baseActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "baseDeclaredSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "candidateSourcePackage": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02",
+      "candidateSourceSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "scope": "replacement in this new candidate only; existing packages unchanged"
+    }
+  ],
+  "status": "passed"
+}

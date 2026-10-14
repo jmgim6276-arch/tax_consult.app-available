@@ -78,10 +78,14 @@ V1按协调者实际桌面时段完成：9张图覆盖1248×828／1360×860的�
 协调者确认仅更新共享测试 `samplePagesAndCapture` 的 `invoice-uplift` 分支：预览验证白底 `#ffffff`、蓝字 `#163a5f`，并确保不含旧暗底 `#103d6b`；年度规划暗色期待、结果原文／数值、其余共享槽和捕图guard不变。共享测试源SHA256 `9ccea8afbbe628638506dcd8d3116cc66b7b8ae1aa6a6994dfe11b431047e62b`，重编EXE `daa3b7de777516c58f866af3a1079e4a17a5d4940121fa7131e0263f461da8c6`。
 
 在 `GUI-74-N1-FIX2-20261014-B01` 中，私有槽7/0/0、exit0、26038ms；共享19个指定slots为20/1/0、exit1、77006ms，唯一失败为本段修订的旧深色期待。18个其他共享slots均通过。随后协调者另发单槽 `GUI-74-PALETTE-N0-20261014-B01`；只重跑 `samplePagesAndCapture`，QtTest总计3/0/0（含init/cleanup，目标slot通过），exit0、3948ms，实际截图0。全文／数值和年度规划深色期望均保留。完整两次共享日志及JSON见[颜色合同复验证据](evidence/invoice-uplift-palette-contract-20261014.json)。V2仍待独立实际启动ID；视觉预算仍为1/2，完整候选包运行验证和用户验收待办。
+### Preview palette code fix and candidate 04 (2026-10-14)
 
+The V2 visual result remains failed: small-business and general-taxpayer result text was unreadable on a dark-blue surface. The nine images are preserved, and the authorized V1/V2 visual budget (2/2) is exhausted. No additional screenshots were taken.
 
-### V2?????????????2026-10-14?
+The preview now normalizes `background`, `background-color`, and HTML `bgcolor` values, maps `#103D6B` text to `#164B82`, and applies a white result-widget surface only to invoice-uplift. Engine calculations and saved HTML are unchanged. Private offscreen QtTest passed 6/0/0, exit 0, including palette contract, page lifecycle and both viewport full-output matrices; evidence is under `evidence/invoice-uplift-palette-fix-20261014/`. This does not establish visual success.
 
-V2????????????????????????????????????V2???V1+V2?????????????????`BlueSamplePreview`?????????`#103D6B`?`FullPreview`????????????ready???`ResultBrowser`??invoice-uplift??????????????????
+Frozen app source: `a117f0ec5e135ece33f9280138c5b5c4c62bb5d6` / `checkpoint/20261014-invoice-uplift-preview-palette-fix`. Candidate 04 is `C:/Users/10255/Documents/财税分析工具验收/开票加点测算_内部候选_20261014_04/START.cmd`; manifest SHA256 `61382b74dd2396bd1ceb1696543177e234bb2bc85e080eed89b5b67e75177c7b`, EXE SHA256 `e1ead5a0c7f715bf9de94a9825e7094666f36c53a329792a91d3284c533ffaa7`, 5,527 runtime + 4 auxiliary files, zero mismatches. The two inherited template discrepancies were repaired only in this new candidate.
 
-???????????`FullPreview`??CSS `background`?`background-color`?HTML `bgcolor`??????/??????????`#103D6B`????`#164B82`????????invoice-uplift?????????????sample?????????????????HTML????????????????QtTest??6/0/0 exit0?palette??????????minimum/wide???????????`evidence/invoice-uplift-palette-fix-20261014/`?QFontDatabase????Qt????????????????????????????????????????FAIL??????????????
+Package health/four-report/hidden-window verification is pending a coordinator start ID; user acceptance is pending. Do not describe candidate 04 as visually accepted or fully usable.
+
+The package-only verification runner is `scripts/verify-invoice-candidate-04.ps1` (SHA256 `34e864cb9938ff18e2498c7fc7ea2a347b852bef9cc0da19dea7bbf36b672bee`). It checks candidate manifest and EXE identities before use, then runs internal health checks, validates all four report exports, and creates/responds/closes its own main window hidden with capture disabled. Expected duration is 10–15 minutes. It has not run; wait for a coordinator-issued actual start ID.
