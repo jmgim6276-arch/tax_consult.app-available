@@ -4,7 +4,7 @@
   "sourceCheckpoint": "checkpoint/20261014-procurement-source-75",
   "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_采购比价_20261014_01\\START.cmd",
   "exeSha256": "05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c",
-  "manifestSha256": "5360db5df2d4308deae9222c9d369b9c5164bfb167986ca49e5e923883e55553",
+  "manifestSha256": "9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5",
   "baseManifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
   "build": {
     "compiler": "Qt 5.9 / MinGW 5.3.0 i686",
@@ -13,7 +13,7 @@
     "artifact": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\long-porcupine\\build\\procurement-worktree-75\\build\\business-engine\\release\\caishui-ui-shell.exe"
   },
   "runtimeVerification": {
-    "status": "passed-local-offscreen-health-and-install; native-window-and-user-acceptance-pending",
+    "status": "passed-local-functional-and-native; visual-and-user-acceptance-pending",
     "healthExit": 0,
     "installExit": 0,
     "articles": 149,
@@ -53,7 +53,38 @@
         "xmlAndRelationships": 1726,
         "slides": 107
       }
-    ]
+    ],
+    "nativeWindow": {
+      "pid": 18336,
+      "actualPath": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_采购比价_20261014_01\\program\\caishui-ui-shell.exe",
+      "windowTitle": "凯旋创智财税专家v3.  v0.2.0.914",
+      "hwnd": 33888804,
+      "visible": false,
+      "respondsToNativeMessage": true,
+      "screenshotTaken": false,
+      "normalCloseRequested": true,
+      "exited": true,
+      "exitCode": 0
+    },
+    "manifestAtNativeProbe": "5360db5df2d4308deae9222c9d369b9c5164bfb167986ca49e5e923883e55553",
+    "nativeTests": {
+      "testSource": "7afbd34eb6d219cf40f89fe25d38517107eeb0c6",
+      "privatePassFailSkip": [
+        7,
+        0,
+        0
+      ],
+      "privateExeSha256": "75b4241ba834d3960aa21f42e44007431be33e70b83147d62f2464664a065857",
+      "sharedLifecyclePassFailSkip": [
+        3,
+        0,
+        0
+      ],
+      "sharedExeSha256": "b8b41db52707f5e0efaedae370331418eb32791115301b4ec4739d085e18b4fc",
+      "dpi": 96,
+      "devicePixelRatio": 1,
+      "screenshots": 0
+    }
   },
   "knownInheritedDeviations": [
     {
@@ -75,7 +106,7 @@
   "visualCaptureAuthorized": false,
   "rollback": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02",
   "limitations": [
-    "native window verification pending",
+    "visual inspection pending explicit screenshot-round authorization",
     "inherited two reimbursement template hashes differ from original parent manifest",
     "bonus extra 39px historical stress failure",
     "clean Windows, production accounts and complete original report parity unverified"

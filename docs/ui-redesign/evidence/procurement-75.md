@@ -1,5 +1,13 @@
 # 采购比价 Issue75
 
+## GUI-75-N0实际完成
+
+协调者明确73释放后授权本轮约5分钟Windows平台非截图验证。开始/结束已直接ACK；采购专测7通过/0失败/0跳过，全场景生命周期3通过/0失败/0跳过，均exit0。96 DPI、ratio1、Fusion/微软雅黑UI10/原QSS；私有测试使用两产品DPI属性和图标。共享仅执行`uiLifecycleAndCapture`，其captureImages为false，其他capture环境变量清空。54场景顺序运行、结果保存及采购双表验证完成；离屏工资12px未在原生复现，保留原失败日志，不放宽任何断言。
+
+实际完整候选EXE 05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c，验证时manifest 5360db5df2d4308deae9222c9d369b9c5164bfb167986ca49e5e923883e55553；仅自有PID18336隐藏启动，主窗HWND33888804、实际程序路径符合候选，WM_NULL响应，WM_CLOSE正常退出0。不是可见画面检查。所有采购测试/该候选进程已退出，GUI时段明确释放，未触碰其他进程。日志为`procurement-75-native-results.txt`、`procurement-75-native-shared-results.txt`、`procurement-75-native-window.json`。
+
+候选manifest仅追加这些实测元数据，最终SHA256 `9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5`；运行源码、EXE及5531声明文件不变并再次复核。用户仍未授权新增截图/未验收，本阶段不宣称视觉通过。最新证据检查点`checkpoint/20261014-procurement-native-75`；下一步核远端head/checks，等待视觉授权及绑定候选的用户试用结论。
+
 2026-10-14原生就绪补充：源码检查点f9d5d870f2d888857e53d2646dad9159765a1edd已推送，Draft PR125已提交。私有测试main对齐产品`AA_EnableHighDpiScaling`、`AA_UseHighDpiPixmaps`及StartupAppearance图标；正式样式不变，离屏再次7/0/0。该测试入口变化不改变已构建应用，候选运行源码仍f9d5d87。私有测试EXE SHA256 `75b4241ba834d3960aa21f42e44007431be33e70b83147d62f2464664a065857`；共享测试EXE `b8b41db52707f5e0efaedae370331418eb32791115301b4ec4739d085e18b4fc`。
 
 任务：[Issue75](https://github.com/jmgim6276-arch/caishui-suiyue/issues/75)。输入为用户本轮 `C:/Users/10255/Desktop/模块增改说明/采购比价.txt`；图1为2026-10-14 175523，图2为175535。仅参考图2布局、文案、控件和交互，保留现有蓝白色、字体与业务数字。任务文本“请完成”授权实施、新候选运行入口及提交推送；未授权执行Agent合并、发布、清理或委派。
@@ -22,10 +30,10 @@
 Qt5.9 / MinGW5.3 i686 Release `-O2`，全局无`-ffloat-store`；business_engine完整构建已成功，冻结源码后再核对EXE。普通测试可执行文件不当作完整交付包。
 
 - 专测：7/0/0，324采购原版表格oracle；正式字体与样式；1248×828窗口两表及外层滚动范围0，文字边界检查；双表互不污染、非法/负数/超限/小数精度/零报价，权限失效；保存字节一致与失败路径；报价确认取消、保存取消重开；采购→借款→采购万元/元恢复、工资切页、异步过期回复隔离。
-- 共享选定回归：17/1/0。3564原函数、8745对话框、1307完整对话框、414优化器、924原表格、88工资表和269报告oracle通过；54场景合同、金额单位、非法输入、边界、草稿和保存相关检查通过。`uiLifecycleAndCapture`在进入采购前的工资页面，离屏环境（100 DPI）测得横向滚动12px，断言期望0；保留失败，原生复核待做。
+- 共享选定回归：17/1/0。3564原函数、8745对话框、1307完整对话框、414优化器、924原表格、88工资表和269报告oracle通过；54场景合同、金额单位、非法输入、边界、草稿和保存相关检查通过。`uiLifecycleAndCapture`在进入采购前的工资页面，离屏环境（100 DPI）测得横向滚动12px，断言期望0；保留失败，后续原生3/0/0已复核，未复现该离屏问题。
 - 静态：header-syntax、python-reference、report-period、report-output-path、report-assets、business-adapter、input-pipeline、excel-parser-build、ui-shell九项退出0。
 - 早期失败保留在本树build日志：键盘测试未等待Qt提交队列、测试误把固定元的开票页面当作单位切换页；修正测试操作后通过。正式样式下发现结论展示引起表格viewport改变未重新分配行高，已通过viewport Resize重排修复，原无滚动断言保留。
-- 原生视觉尚未执行；没有新增截图，未消费额外视觉轮。全场景函数中不受SYY_SKIP_CAPTURE控制的捕图用例没有擅自运行；不声称全smart-tax套件通过。原生无截图队列及新增集中视觉轮分别申请，不能相互代替。
+- 原生视觉尚未执行；没有新增截图，未消费额外视觉轮。全场景函数中不受SYY_SKIP_CAPTURE控制的捕图用例没有擅自运行；不声称全smart-tax套件通过。原生无截图队列与新增集中视觉轮分别申请；前者现已通过并释放，后者仍未授权，不能相互代替。
 
 复现：`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-procurement-panel-test.ps1 -QtRoot C:/Users/10255/Qt/5.9/mingw53_32 -MingwRoot C:/Users/10255/Qt/Tools/mingw530_32`。默认离屏，不捕图；`-Native`仅在协调原生时段内使用。
 
@@ -41,4 +49,4 @@ Qt5.9 / MinGW5.3 i686 Release `-O2`，全局无`-ffloat-store`；business_engine
 
 用户验收：未进行，须绑定本轮具体候选、运行源码SHA、PR head、日期及实际范围。保留统一整合包用户验收待记、奖金额外压缩39px失败、干净Windows／生产账号／全部原报告等价未验。
 
-源码回退：新worktree固定11d；运行回退：旧 `财税工资_统一整合_20261010_02` 整目录。下一步：冻结并推送Draft PR，装配完整独立候选，取得原生时段复核，获授权后集中视觉检查，再交用户试用；协调者按具体验收和head安排合并。
+源码回退：新worktree固定11d；运行回退：旧 `财税工资_统一整合_20261010_02` 整目录。下一步：核最终远端head/标签/checks，获授权后集中视觉检查，记录用户对具体候选的试用结论；协调者按具体验收和head安排合并。
