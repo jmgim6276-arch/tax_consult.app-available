@@ -161,8 +161,13 @@ void InvoiceUpliftPanelTest::previewPaletteContract()
     QVERIFY(preview.contains(QStringLiteral("color:#164B82"),Qt::CaseInsensitive));
     QVERIFY(preview.contains(QStringLiteral("color:#1768B3"),Qt::CaseInsensitive));
     QVERIFY(!preview.contains(QStringLiteral("background-color:#103D6B"),Qt::CaseInsensitive));
+    QVERIFY(!preview.contains(QStringLiteral("background:#103D6B"),Qt::CaseInsensitive));
     QVERIFY(preview.contains(QStringLiteral("border:1px solid #1768B3"),Qt::CaseInsensitive));
     QCOMPARE(Text(preview),QStringLiteral("原文金额蓝色说明"));
+    const auto shorthand=InvoiceUpliftUi::FullPreview(
+        QStringLiteral("<div style='background:#103D6B;color:#103D6B'>保持原文</div>"));
+    QVERIFY(shorthand.contains(QStringLiteral("background-color:#FFFFFF"),Qt::CaseInsensitive));
+    QVERIFY(shorthand.contains(QStringLiteral("color:#164B82"),Qt::CaseInsensitive));
 }
 
 void InvoiceUpliftPanelTest::pageContractAndLifecycle()
@@ -198,6 +203,9 @@ void InvoiceUpliftPanelTest::pageContractAndLifecycle()
     QTest::mouseClick(calculate,Qt::LeftButton);QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(!workspace->ResultHtml().isEmpty());
     const auto savedHtml=workspace->ResultHtml();
+    auto resultBrowser=workspace->findChild<QTextBrowser*>(QStringLiteral("smartTaxResult"));
+    QVERIFY(resultBrowser);
+    QVERIFY(resultBrowser->styleSheet().contains(QStringLiteral("background:#FFFFFF"),Qt::CaseInsensitive));
     unit->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),0);QCOMPARE(workspace->ResultHtml(),savedHtml);
     choose(1,false);QCOMPARE(workspace->ResultHtml(),savedHtml);
     choose(1,true);QCOMPARE(edit->text(),QStringLiteral("20.42"));QVERIFY(workspace->ResultHtml().isEmpty());
@@ -242,6 +250,7 @@ void InvoiceUpliftPanelTest::fullOutputMatrix()
         QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
         QTRY_COMPARE(browser->toPlainText().simplified(),OriginalText(expected.detailHtml));
         const QString previewHtml=browser->toHtml();
+        QVERIFY(browser->styleSheet().contains(QStringLiteral("background:#FFFFFF"),Qt::CaseInsensitive));
         QVERIFY(previewHtml.contains(QStringLiteral("background-color:#FFFFFF"),Qt::CaseInsensitive));
         QVERIFY(previewHtml.contains(QStringLiteral("color:#163A5F"),Qt::CaseInsensitive));
         QVERIFY(!previewHtml.contains(QStringLiteral("background-color:#103D6B"),Qt::CaseInsensitive));

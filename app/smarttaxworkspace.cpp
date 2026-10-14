@@ -5308,7 +5308,9 @@ void SmartTaxWorkspace::CalculationFinished()
     }
     if(IsSampleScenario(CurrentScenario().id)) {
         static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
-        SetResultAppearance(m_result,true);
+        // Invoice-uplift uses its own white/blue preview; other sample pages
+        // keep the shared dark result surface.
+        SetResultAppearance(m_result,CurrentScenario().id!="invoice-uplift");
         if(CurrentScenario().id=="annual-planning") {
             m_annualMonthly->show();
             m_annualResultWidth=0;
