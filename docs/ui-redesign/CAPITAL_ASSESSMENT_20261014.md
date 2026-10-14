@@ -6,7 +6,7 @@
 
 ## 最新交接（2026-10-14）
 
-检查点 `checkpoint/20261014-capital-assessment-handoff`，PR123保持Draft；仅CA-01–04本机自测完成，用户验收尚未进行，CA-05解释仍待用户。app运行源码515dd12e79240a39c58d459fc5c09b507832462c，最终EXE6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08，最终manifest570086c8d634eeca9bd088e4a720268f5f0927dfbd5412553b9753f37ce0964b。清单2fe为验证时身份；最终仅更新限定范围的passed-local元数据，声明文件和用户false标记不改，旧身份保留。
+检查点 `checkpoint/20261014-capital-assessment-clarified`，PR123保持Draft；CA-01–04本机自测完成，CA-05/R5由用户在2026-10-14明确为模板残留：“是模板残留，本模块不增加这两个弹窗”。这次为需求澄清，不是候选验收，moduleUserAccepted等用户标记仍为false。app运行源码515dd12e79240a39c58d459fc5c09b507832462c，EXE6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08不变，最终manifest7f5d1db2731f1b8a7e95a156f80d75b3aab344ba072ff3889c5f2e22612074f3。2fe为验证时身份；570为前次交接状态身份，本次仅修改试用说明及辅助hash、CA-05记录及空pendingRequirements。5527运行文件和原验收标记不变，旧说明/清单/身份保留。明细见[最终身份](evidence/capital-assessment-final/final-identity.json)。无新增编译、GUI或截图。
 
 GUI-73-SHARED-N1 Windows三入口5/0/0、exit0、35152ms，包含54场景新capital宿主、完整保存、无滚动、草稿和工资集成；原离屏salary12px失败不删除、不改断言，Windows通过。GUI-73-VFINAL captureBatch3/0/0、exit0、5195ms、36实际PNG；所有图逐张只读复核，两个窗口的空态/16方式/错误均无所见裁切、正文结尾完整、正常蓝白和原字体、所有选项/操作/元后缀/真实资料入口完整。新增预算2/2用尽，保留退休误抓，不追加。
 
@@ -22,7 +22,7 @@ GUI-73-PACK Windows隔离开发工具PATH健康/四匿名实际报告均exit0；
 
 共享仅 capital-assessment 的进入退出、固定元、草稿归一、错误/结果/权限桥接及私有声明；根布局可见控件、间距、边距和伸展值进入时保存，退出时恢复。公共 Capital/Engine/税率、其他模块、mainwindow、全局style/资源不改。工程只登记私有头文件。现有 article-4-1 为真实实缴风险来源，不自编参考图底部无来源文章。
 
-CA-05社保/专项弹窗待用户解释：本模块及两图无对应参数，未增加虚假按钮或计算。未确认部分独立待定，CA-01–04继续。
+CA-05/R5用户已确认社保/专项为模板残留，本模块不增加这两个弹窗；本模块及两图无对应参数，现有实现符合裁决。试用验收独立待进行。以下阶段1/2包含当时待定与等待记录，当前状态以上述最新交接为准。
 
 ## 阶段1实际验证
 

@@ -2,11 +2,13 @@
 
 ## 出资方式评估新模块阶段（Issue73，2026-10-14）
 
-**最新本模块交接：** `checkpoint/20261014-capital-assessment-handoff`，[Draft PR123](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/123)，CA-01–04本机自测及36图逐张观察通过，用户验收尚未进行；CA-05社保/专项用途仍待用户裁决。固定业务base11d不变，app树与运行源码 `515dd12e79240a39c58d459fc5c09b507832462c` 同为 `935ffd1f484b554ef9b87f9008e2d2cbd540f10e`。本交接只新增证据/记录，不改程序。统一现役218e原入口继续保留，以下阶段1/2和统一历史记录按各自当时事实读取。
+**最新本模块交接：** `checkpoint/20261014-capital-assessment-clarified`，[Draft PR123](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/123)，CA-01–04本机自测及36图逐张观察通过。2026-10-14用户明确CA-05/R5：“是模板残留，本模块不增加这两个弹窗”；需求澄清已完成，用户试用验收尚未进行。固定业务base11d不变，app树与运行源码 `515dd12e79240a39c58d459fc5c09b507832462c` 同为 `935ffd1f484b554ef9b87f9008e2d2cbd540f10e`。本次只改说明/记录/清单元数据，不改程序。统一现役218e原入口继续保留。
 
-本模块试用候选：`C:/Users/10255/Documents/财税分析工具验收/出资方式评估_内部候选_20261014_01/START.cmd`；EXE `6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08`，**最终manifest `570086c8d634eeca9bd088e4a720268f5f0927dfbd5412553b9753f37ce0964b`**。原2fe是验证时清单；最终只将runtimeVerification元数据标为限定CA-01–04的passed-local，声明文件与false用户验收标记不改，旧清单存档。Windows隔离开发PATH健康/4实际报告退出0、17/21页PPT结构通过，候选真实路径/PID主窗口响应/正常退出0；运行后5531声明全部匹配，仅另有运行生成syylog日志单列保留。两继承旧报销模板baseDrift仍待相关验收，旧包未改。
+本模块试用候选：`C:/Users/10255/Documents/财税分析工具验收/出资方式评估_内部候选_20261014_01/START.cmd`；EXE `6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08`，**最终manifest `7f5d1db2731f1b8a7e95a156f80d75b3aab344ba072ff3889c5f2e22612074f3`**。原2fe为实际验证时清单，570为本机验证状态记录；本次仅更新试用说明及其辅助hash、CA-05澄清和空pendingRequirements，5527运行文件/EXE/false用户验收标记不变，旧身份和说明存档。Windows隔离开发PATH健康/4实际报告退出0、17/21页PPT结构通过，候选真实路径/PID主窗口响应/正常退出0；运行后5531声明全部匹配，仅另有运行生成syylog日志单列保留。两继承旧报销模板baselineDrift仍待相关验收，旧包未改。
 
-实际检查：96原输出哈希/16边界，私有Windows4/0/0（128全文/数字/保存/两尺寸/错误/权限/旧回复/ABA），共享Windows三入口5/0/0（54场景/草稿/工资），九静态通过。正式36图逐张无所见裁切/滚动，结果15px、最长383px<viewport432px；captureBatch3/0/0，额外2/2用尽，不追加。原编译/映射/容量/离屏工资/缓存失配及退休误抓日志保留；不声称完整smart-tax-test套件通过。上一head546实际3FAILURE均因GitHub账户付款/额度未启动，本交接新head的远端checks在Issue73据实回填，不能称全绿。下一步用户解释CA-05并试用绑定该候选/运行SHA/最终PR head，账号方恢复CI后由协调者核检查及验收安排合并；执行者不合并。源码回退新11d树，运行回退旧20261010_02整目录。
+实际检查：96原输出哈希/16边界，私有Windows4/0/0（128全文/数字/保存/两尺寸/错误/权限/旧回复/ABA），共享Windows三入口5/0/0（54场景/草稿/工资），九静态通过。正式36图逐张无所见裁切/滚动，结果15px、最长383px<viewport432px；captureBatch3/0/0，额外2/2用尽，不追加。原编译/映射/容量/离屏工资/缓存失配及退休误抓日志保留；不声称完整smart-tax-test套件通过。本次只做说明/元数据核对，无新增编译/GUI/截图。上一head546实际3FAILURE均因GitHub账户付款/额度未启动，最终head/checks在Issue73据实核验。下一步用户试用并绑定本候选/运行SHA/最终PR head，账号方恢复CI后由协调者核检查及验收安排合并；执行者不合并。源码回退新11d树，运行回退旧20261010_02整目录。
+
+以下阶段1/2及原交接为当时事实记录，CA-05待定、截图额度与等待状态均由上述最新条目取代，不代表当前仍待澄清或可追加截图。
 
 最新阶段2 `checkpoint/20261014-capital-assessment-stage2`：阶段1源码515dd12e79240a39c58d459fc5c09b507832462c已冻结并提交[Draft PR123](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/123)，本阶段app与该SHA一致，只补测试/packager/证据。内部候选入口 `C:/Users/10255/Documents/财税分析工具验收/出资方式评估_内部候选_20261014_01/START.cmd`，运行源码515dd12、manifest `2fe26d28fc96a89981870dfec5f896f6c339568e69f92ce26ce19aeed5b48ead`、EXE `6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08`；完整业务重编exit0、offscreen健康/四实际报告/17与21页PPT结构校验通过。首次运行后1个Python缓存失配已保留并通过copy2元数据修复，复测后5531声明长度/hash全匹配；两旧报销模板base drift与待验仍可见。候选仍pending原生/用户验收，moduleUserAccepted=false，不替代下文统一现役。
 

@@ -1,8 +1,25 @@
 {
   "sourceCommit": "515dd12e79240a39c58d459fc5c09b507832462c",
-  "manifestSha256": "570086c8d634eeca9bd088e4a720268f5f0927dfbd5412553b9753f37ce0964b",
-  "previousManifestSha256": "2fe26d28fc96a89981870dfec5f896f6c339568e69f92ce26ce19aeed5b48ead",
+  "manifestSha256": "7f5d1db2731f1b8a7e95a156f80d75b3aab344ba072ff3889c5f2e22612074f3",
+  "previousManifestSha256": "570086c8d634eeca9bd088e4a720268f5f0927dfbd5412553b9753f37ce0964b",
+  "verificationManifestSha256": "2fe26d28fc96a89981870dfec5f896f6c339568e69f92ce26ce19aeed5b48ead",
   "exeSha256": "6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08",
-  "filesChanged": [],
-  "metadataChange": "pending to passed-local, qualified CA-01..04; no declared file or acceptance flag changes"
+  "runtimeFilesChanged": [],
+  "auxiliaryFilesChanged": [
+    {
+      "path": "出资方式评估试用说明.txt",
+      "before": {
+        "path": "出资方式评估试用说明.txt",
+        "bytes": 908,
+        "sha256": "4a121ba67951c69314f2e65e48516736a32a52332886e6c1c906f539e2fb2f29"
+      },
+      "after": {
+        "path": "出资方式评估试用说明.txt",
+        "bytes": 920,
+        "sha256": "9e9b47b980289cc0f591d4e68202760f304bf6570717fddda193494abd236937"
+      }
+    }
+  ],
+  "metadataChange": "CA-05/R5 user clarification clears pendingRequirements; trial guide only; application/runtime files and false acceptance flags unchanged",
+  "userAcceptance": "pending; requirement clarification is not candidate acceptance"
 }
