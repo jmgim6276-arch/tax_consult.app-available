@@ -2,6 +2,14 @@
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
+## 企业注销算税界面（Issue #83）
+
+- 独立任务工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/next-83-company-closure-ui`，分支 `codex/next-83-company-closure-ui`，固定业务base `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e`；PR目标`main`。源码阶段检查点预定 `checkpoint/20261014-company-closure-ui`，回退仍为上述base。
+- 此阶段把注销页面改为分组紧凑布局，固定元并保留原公式、原报告及保存内容；金额余额、条件、合计均保留。当前原生完整包仍是下方 `_20261013_01`，其source/manifest/EXE身份未改，任务候选尚未组装。源码回退使用新worktree固定base；运行回退为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02` 整目录。
+- Qt5.9 / MinGW5.3 i686 `business_engine` Release `-O2` 全产品编译成功，日志有1,281条既有源代码warning、0 error；当前工作树生成EXE 19,585,536 bytes / SHA256 `AFEF660D0A724180CC9EDAC4724E00242B8F155E6B42E0406D042A77D03A7635`。产物在源码提交固定前仅为本机编译证据，不冒充完整候选包。当前阶段运行状态为 `pending:checkpoint/20261014-company-closure-ui`。
+- 本轮离屏验证和共享套件失败／跳过详见[Issue #83](https://github.com/jmgim6276-arch/caishui-suiyue/issues/83)。原生视觉截图尚未执行；首次共享测试误触发原生窗口并生成的22张通用截图保存在忽略构建目录中且未清理。用户结果正文来源、最小字号以及动画目标仍待回答；已保留原结果正文和现有结果展示动画，不编造内容。
+- 下一步：完成本模块检查点/Draft PR并基于固定提交组装独立完整候选包；等待协调者提供唯一原生GUI开始ID后再做视觉验收。新包仍需用户试用，不能继承九模块整合包的用户验收状态。
+
 ## 唯一现役检查点与运行包
 
 - 下一批固定基线／本次文档交接检查点：`checkpoint/20261013-module-integration-closeout`，起点为已合入且本机重新验证的主线 `d9677cca84f80dead0c98295f4bc3da38beeb213`。收尾短期分支 `codex/module-integration-closeout-20261013` 的文档PR目标main；最终head／标签／checks和合并状态由远端及Issue52核对。不要把附注标签对象SHA当成提交SHA。
