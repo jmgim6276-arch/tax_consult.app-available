@@ -33,16 +33,32 @@
 
 接线后增加旧万元草稿归一验证，专用无图7/0/0；共享`scenarioContracts calculationExamples sourceOracle restoredWorkerOracle boundaryAndValidation`为7/0/0（3564原函数与414完整worker），9项仓库静态检查退出0。两个测试工程均重新qmake并编译，Makefile已记录私有头依赖。
 
-共享接缝实际函数：workspace构造的本场景结果菜单、OpenScenario焦点、ShowCategories失效、UpdateBodyLayout、ChangeScenario创建/清理及草稿归一、新BuildIndividualCompanyPanel、ChangeUnit、InvalidateResult、Calculate/CalculationFinished和OpenReport精确场景分支；mainwindow仅SidebarArticlesForScenario真实7项；app工程仅私有头条目。本轮未改smart-tax-test原判定。
+共享接缝实际函数：workspace构造的本场景结果菜单、OpenScenario焦点、ShowCategories失效、UpdateBodyLayout、ChangeScenario创建/清理及草稿归一、新BuildIndividualCompanyPanel、ChangeUnit、InvalidateResult、Calculate/CalculationFinished和OpenReport精确场景分支；mainwindow仅SidebarArticlesForScenario真实7项；app工程仅私有头条目。共享测试`uiLifecycleAndCapture`仅将本页原容器几何判定迁移至活跃私有面板，明确检查原输入/六单选/固定元/隐藏报告；其他场景和金额、完整保存、滚动判定保留，应用代码未因此修改。新共享EXE `e260d2948e7b82d094c7a55dcaf7df7c38bc0de5e508523761e5217b77ca4c66`编译exit0，完整运行尚待。
 
 ## 交付、回退与未验
 
-编译/纯逻辑阶段检查点：`checkpoint/20261014-individual-company-implementation`。精确提交、Draft PR、远端head/tag/checks由任务71记录核对。本阶段尚无新候选包，原生GUI及完整包未验，不能交用户试用。现役完整包仍为`财税工资_全模块整合_20261013_01/START.cmd`，源码`218e2d329171f54a4b756b75c89b1cad48f9b402`，manifest SHA256 `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`，EXE SHA256 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。
+编译/纯逻辑阶段检查点：`checkpoint/20261014-individual-company-implementation`，提交及远端peeled标签`7f77b66d102ea88c8dd73d845ae5b538f6b7487d`；[Draft PR124](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/124)目标main。Git HTTPS三次连接reset后，经Git Database API原样发布并核对全部对象SHA；不是Git push成功。该head的三个远端regression-checks均FAILURE，job没有开始任何step；GitHub注释为账户付款失败或支出上限不足，需所有者处理后重跑。
+
+独立候选`财税工资_个体公司对比_20261014_01/START.cmd`已生成并核对5527项长度/hash；源码7f77b66d，EXE SHA256 `6fe84a416916ab52f0325552a947ce10ebee8154433931d6325c3a8b4a1ac7f0`，manifest SHA256 `9b3c298775ff8738ea3716d78295cfdd6e239751bac249b42dd6b29a50e9a08b`。两份报销模板只在新候选中取回退包内匹配原清单的字节，真实来源及原包漂移写入新manifest。包内实际运行及用户试用尚待。
+
+现役完整包仍为`财税工资_全模块整合_20261013_01/START.cmd`，源码`218e2d329171f54a4b756b75c89b1cad48f9b402`，manifest SHA256 `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`，EXE SHA256 `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。
 
 完整business_engine初次直接调用因PowerShell执行策略被拦截，未启动编译；随后用进程级`-ExecutionPolicy Bypass`运行仓库脚本，未修改系统策略。完整构建及后续私有头增量构建分别保留日志；完整程序编译与实际包运行仍分开。
 
-原生GUI请求的精确槽为`privateDialogTransactions workspaceLifecycle fullResultsFit workspaceDialogs`，未设置`SYY_INDIVIDUAL_COMPANY_CAPTURE_DIR`时无实际抓图；两窗216原正文几何属于待测项。协调会话前轮显示模型容量失败、重试active，未把收件/排队当成实际开始批准。收到GUI开始回执后先运行这四槽，保存失败再定向修复，随后按批次安排截图及共享全套（含隐藏grab）。
+GUI-71-N0取得协调实际开始回执后运行`privateDialogTransactions workspaceLifecycle fullResultsFit workspaceDialogs`，exit1，5 passed / 1 failed / 0 skipped，21244ms；不设置任何捕图变量，截图仍0/2。workspace生命周期/ABA/保存/过期回复、两个尺寸全部216正文完整显示、页面现有弹窗通过。唯一失败是测试将公共专项弹窗默认勾选误当未选，实际8900元与期望0不符；保留[native-preflight.txt](evidence/individual-company-20261014/native-preflight.txt)。测试已明确先核默认monthlySpecial8900及preview10500，再取消全部选项核0、仅婴幼儿核2000；公共算法和默认未改。补充12条资料链接的实际文件目标及文字宽度核验，新测试EXE SHA256 `2f12a1ef18e74778203942e7a999b3a9d7da869bfce1d9cf1c1de80c78a0e18a`，请求N1短槽复验。N0时段已释放，后续须另收开始回执。
+
+GUI-71-N1在实际开始回执后运行2f12测试，进入专项二次确认时未完成；测试未编排原有“扣除资格复核”操作。按完整EXE路径核对后只终止自身PID45884，进程exit -1；日志只有init pass，不记功能通过，workspaceLifecycle未执行。保留[native-corrected-inputs-aborted.txt](evidence/individual-company-20261014/native-corrected-inputs-aborted.txt)，时段已释放、截图仍0/2。核对公共弹窗工作文件blob等于HEAD `d50f3f1bdf78edb00e57286c28aa323d8136d4d0`，并非本轮新增业务流程。
+
+现专用测试显式匹配父Dialog、标题/完整正文、Yes/No按钮角色及默认No，并分别验Yes回填、No后取消不回填；2秒未匹配必须失败并关闭，不统一接受警告。新专用EXE SHA256 `9f700f89274175fa0e5bd29c5fab52efcb9e826778c5c926eeac41bd90c0dc75`，编译exit0；请求N2运行`privateDialogTransactions workspaceLifecycle workspaceDialogs`，收到新的实际开始回执前不运行。N0和N1原证据继续保留，N0未编排二次确认的部分待本轮明确重验。
 
 源码回退须另建worktree到11d，保留原现场；运行回退使用`财税工资_统一整合_20261010_02`整目录。现役两份费用报销模板与manifest不符，旧包不覆盖、不修改清单掩盖；新候选如采用其他依赖来源，必须记录真实路径和哈希。
 
 历史奖金额外压缩39px压力失败继续保留；整合包用户整体验收、干净Windows、生产账号、全部原报告等价未验。自测通过不等于用户验收；最终结论须绑定日期、范围、具体候选包、源码和PR head。执行者不合并，用户验收后由协调者核验并处理。
+
+### N2实际复验与N3完成
+
+GUI-71-N2已实际执行并释放，日志见[evidence/individual-company-20261014/native-exact-confirmation.txt](evidence/individual-company-20261014/native-exact-confirmation.txt)。exit1，4/1/0，4214ms，零截图；privateDialogTransactions、workspaceDialogs通过，准确二次Yes/No、默认8900/preview10500/全取消0/婴幼儿2000均实测。workspaceLifecycle在底部“个体户和公司的区别”按钮额外6px宽度假设处失败，后续步骤本次未执行。
+
+原footer样式水平padding为0、border为0，额外6px没有合同来源。新断言改为Qt SE_PushButtonContents与itemTextRect真实内容/文字矩形完整包含，逐12链接输出几何并保留目标PDF、完整保存及ABA判定，不改产品。新private EXE `9ccd37d8da2215650e2c3def01b23c8510a2140895cf8fd6d004d78c89228021`编译exit0，GUI-71-N3获实际开始编号后运行workspaceLifecycle，exit0、3/0/0、1946ms，零图且已释放。全部12真实PDF目标、文字完整包含、HTML逐字保存、清空/错误、ABA单位恢复、在途失效及权限拒绝通过；首footer内容/文字矩形均为QRect(0,2 117x19)。见[native-material-geometry.txt](evidence/individual-company-20261014/native-material-geometry.txt)。
+
+本次测试/记录阶段检查点拟用`checkpoint/20261014-individual-company-native`，app树仍`8118a882eed22e03c4b018d2061d4ef820b7d0bd`，运行源码仍7f，现役统一包218e未替换。阶段凭证见[native-stage.json](evidence/individual-company-20261014/native-stage.json)。旧失败和中止保留；截图0/2、完整私有/共享套件、完整包运行、用户验收仍待。首轮请求为私有全套8图加共享完整套件内置grab，须另收实际开始编号，不复用N3。

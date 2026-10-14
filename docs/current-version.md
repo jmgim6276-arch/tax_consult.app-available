@@ -1,16 +1,16 @@
 # 当前版本与下次续做
 
-## Issue71 个体/公司缴税对比：编译与纯逻辑阶段
+## Issue71 个体/公司缴税对比：原生定向验证阶段
 
 [任务71](https://github.com/jmgim6276-arch/caishui-suiyue/issues/71)从固定`11d49319e2e39cd6be86ecff55def5d5366aa50e`在`codex/next-71-individual-company`独立工作树实施，PR目标main。[协调范围回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/71#issuecomment-6164890962)仅批准精确`individual-company`页面及本场景共享接缝；其他个体户模式和居间费原worker不改。
 
-本页已接入原字段单选布局、固定元及旧万元草稿归一、现有社保/专项弹窗、完整原文结果和退出恢复。专用及共享工程编译退出0；9项静态退出0，共享无图引擎7/0/0（含3564函数、414完整worker输出），专用无图7/0/0。原生GUI/正式视觉/完整新候选/用户试用尚待，不声明本模块交付完成。新增截图已获用户最多2轮授权，当前0/2。详见[本模块记录](ui-redesign/INDIVIDUAL_COMPANY_QT.md)。
+本页已接入原字段单选布局、固定元及旧万元草稿归一、现有社保/专项弹窗、完整原文结果和退出恢复。专用、共享及完整business_engine编译退出0；9项静态退出0，共享无图引擎7/0/0（含3564函数、414完整worker输出），专用无图7/0/0。N0为5/1/0，216正文在1248×828及1360×860完整显示；默认专项测试期望错误保留。N1缺二次资格确认编排，中止exit -1、仅init pass。N2为4/1/0，两弹窗槽及准确Yes/No、默认8900/preview10500/全取消0/婴幼儿2000通过，新增按钮额外6px假设失败。N3以Qt真实文字矩形核验后3/0/0，12真实PDF目标、完整保存、清空/错误、ABA单位恢复、在途失效及权限拒绝通过。原失败/中止日志全部保留，不改记整套成功。正式视觉、完整私有/共享套件及完整包运行尚待，截图最多2轮、当前0/2。详见[本模块记录](ui-redesign/INDIVIDUAL_COMPANY_QT.md)。
 
-统一现役包及其运行源码仍为下节218e，未替换；新模块用户验收为false。2026-10-14复核现役两份费用报销模板（横版3行、竖版6行）与原manifest存在差异，不能把下节历史匹配记录扩写为当前全文件匹配。新候选将单列真实依赖来源及核验，不改旧包。源码回退另建11d工作树，运行回退20261010_02整目录，历史失败/未验继续保留。
+统一现役包及其运行源码仍为下节218e，未替换；新模块用户验收为false。新独立候选`财税工资_个体公司对比_20261014_01/START.cmd`已校验5527文件；源码`7f77b66d102ea88c8dd73d845ae5b538f6b7487d`，EXE `6fe84a416916ab52f0325552a947ce10ebee8154433931d6325c3a8b4a1ac7f0`，manifest `9b3c298775ff8738ea3716d78295cfdd6e239751bac249b42dd6b29a50e9a08b`，实际运行尚待。2026-10-14复核现役两份费用报销模板（横版3行、竖版6行）与原manifest存在差异；新候选取回退包中匹配原清单的字节并单列来源，不改旧包或原清单。源码回退另建11d工作树，运行回退20261010_02整目录，历史失败/未验继续保留。
 
-本阶段检查点`checkpoint/20261014-individual-company-implementation`，Runtime `unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402`，回退`11d49319e2e39cd6be86ecff55def5d5366aa50e`。阶段Draft PR及精确远端head/tag/checks记录在任务71；本阶段不是完整交付。
+源码阶段检查点`checkpoint/20261014-individual-company-implementation` → `7f77b66d102ea88c8dd73d845ae5b538f6b7487d`，[Draft PR124](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/124)。本次测试/记录阶段拟用`checkpoint/20261014-individual-company-native`，app树仍`8118a882eed22e03c4b018d2061d4ef820b7d0bd`。专用EXE `9ccd37d8da2215650e2c3def01b23c8510a2140895cf8fd6d004d78c89228021`；共享EXE `e260d2948e7b82d094c7a55dcaf7df7c38bc0de5e508523761e5217b77ca4c66`仅迁移本页旧表单几何断言，完整运行待验。7f的三个远端regression-checks均FAILURE且无step启动，GitHub注释为账户付款失败或支出上限不足，需所有者处理后重跑；本阶段远端head/tag/checks在Issue71核对。Runtime现役218e未变，回退`11d49319e2e39cd6be86ecff55def5d5366aa50e`；本阶段不是完整交付。
 
-下一步：等待实际GUI开始回执后实测弹窗、ABA、两尺寸全文几何；在最多两轮集中截图内核验，再冻结候选源码、建独立完整内部候选并更新Draft PR交用户试用。执行者不合并。
+下一步：取得新GUI实际开始编号后运行首轮private完整套件8图及shared完整套件（含内置grab），再验完整候选健康/四报告/自有窗口；通过后绑定源码与候选交用户试用。执行者不合并。
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 

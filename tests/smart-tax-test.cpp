@@ -3766,6 +3766,15 @@ void SmartTaxTest::uiLifecycleAndCapture()
         auto fieldsFit=[&](){
             auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
             const int top=calculate->mapTo(workspace,QPoint()).y();
+            if(s.id=="individual-company") {
+                auto panel=workspace->findChild<QWidget*>("individualCompanyPanel");
+                if(!panel || !panel->isVisible() || !formScroll || !formScroll->isHidden())return false;
+                for(auto control:panel->findChildren<QWidget*>())
+                    if(control->isVisible() && (qobject_cast<QLineEdit*>(control) ||
+                        qobject_cast<QComboBox*>(control) || qobject_cast<QRadioButton*>(control)))
+                        if(control->mapTo(workspace,QPoint(0,control->height())).y()>top)return false;
+                return true;
+            }
             if(s.id=="vat-sales" || s.id=="vat-credit" || s.id=="equity-structure") {
                 auto fieldCell=workspace->findChild<QWidget*>("smartTaxField_targetType");
                 return formScroll && formScroll->verticalScrollBar()->maximum()==0 &&
@@ -3822,13 +3831,28 @@ void SmartTaxTest::uiLifecycleAndCapture()
         auto inputForm=workspace->findChild<QWidget*>("smartTaxInputForm"); QVERIFY(inputForm);
         auto modeCards=workspace->findChild<QWidget*>("smartTaxModeCards"); QVERIFY(modeCards);
         auto paymentHost=workspace->findChild<QWidget*>("smartTaxIntermediaryPayment"); QVERIFY(paymentHost);
+        auto individualPanel=s.id=="individual-company"?workspace->findChild<QWidget*>("individualCompanyPanel"):nullptr;
         auto contained=[&](QWidget* child){
-            QWidget* parent=inputForm->isAncestorOf(child)?inputForm:
+            QWidget* parent=individualPanel && individualPanel->isAncestorOf(child)?individualPanel:
+                inputForm->isAncestorOf(child)?inputForm:
                 modeCards->isAncestorOf(child)?modeCards:
                 paymentHost->isAncestorOf(child)?paymentHost:nullptr;
             return parent && parent->rect().contains(QRect(child->mapTo(parent,QPoint()),child->size()));
         };
         for(const auto& field:s.fields) {
+            if(s.id=="individual-company") {
+                QVERIFY(individualPanel && individualPanel->isVisible());
+                auto control=individualPanel->findChild<QWidget*>("smartTaxInput_"+field.id);QVERIFY(control);
+                if(field.id=="individualSocial" || field.id=="companySalary") {
+                    auto combo=qobject_cast<QComboBox*>(control);QVERIFY(combo && combo->isHidden());
+                    for(int choice=0;choice<3;++choice) {
+                        auto radio=individualPanel->findChild<QRadioButton*>("individualCompanyOption_"+field.id+QString::number(choice));
+                        QVERIFY(radio && radio->isVisible());QVERIFY(contained(radio));
+                        QCOMPARE(radio->isChecked(),combo->currentData().toInt()==choice);
+                    }
+                } else {QVERIFY(control->isVisible());QVERIFY(contained(control));}
+                continue;
+            }
             if(s.id=="multi-source-income") {
                 auto fields=workspace->findChild<QWidget*>("smartTaxMultiSourceFields");QVERIFY(fields && fields->isVisible());
                 auto control=fields->findChild<QWidget*>("smartTaxInput_"+field.id);QVERIFY2(control,qPrintable(field.id));
@@ -3842,7 +3866,11 @@ void SmartTaxTest::uiLifecycleAndCapture()
             if(auto widget=workspace->findChild<QWidget*>(name)) if(widget->isVisible()) QTRY_VERIFY2(contained(widget),qPrintable(s.id+" clipped control "+name));
         QVERIFY2(!inputForm->findChild<QScrollArea*>(),qPrintable(s.id+" nested parameter scrolling"));
         auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll"); QVERIFY(formScroll);
-        if(s.id=="vat-sales" || s.id=="vat-credit") {
+        if(s.id=="individual-company") {
+            QVERIFY(formScroll->isHidden());QVERIFY2(fieldsFit(),"individual-company inputs overlap actions");
+            QVERIFY(unit->isHidden());QCOMPARE(unit->currentIndex(),0);
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxOpenReport")->isVisible());
+        } else if(s.id=="vat-sales" || s.id=="vat-credit") {
             QVERIFY2(formScroll->verticalScrollBar()->maximum()==0,qPrintable(s.id+" dual panel scrolls"));
         } else if(s.id=="multi-source-income" || s.id=="equity-structure") {
             auto fields=workspace->findChild<QWidget*>(s.id=="equity-structure"?

@@ -6,14 +6,25 @@
 #include <QtTest>
 #include <QCheckBox>
 #include <QCryptographicHash>
+#include <QDesktopServices>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QScrollBar>
 #include <QScrollArea>
+#include <QStyleOptionButton>
 #include <QTemporaryDir>
 #include <QTimer>
+
+class IndividualCompanyUrlRecorder : public QObject {
+    Q_OBJECT
+public:
+    QUrl opened;
+public slots:
+    void Capture(const QUrl& url) {opened=url;}
+};
 
 class IndividualCompanyTest : public QObject {
     Q_OBJECT
@@ -62,6 +73,33 @@ static void Capture(QWidget* widget,const QString& name) {
     const QString directory=QString::fromLocal8Bit(qgetenv("SYY_INDIVIDUAL_COMPANY_CAPTURE_DIR"));
     if(directory.isEmpty())return;
     QDir().mkpath(directory);QVERIFY(widget->grab().save(directory+"/"+name+".png"));
+}
+
+static void ConfirmDeductions(QDialog* dialog,QMessageBox::StandardButton answer=QMessageBox::Yes) {
+    // Exercise the existing qualification question explicitly with synthetic data.
+    // A missing question must fail and close the test dialog instead of hanging.
+    bool answered=false,timedOut=false;QTimer responder,deadline;
+    responder.setInterval(10);deadline.setSingleShot(true);
+    QObject::connect(&responder,&QTimer::timeout,[&](){
+        if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
+            if(box->parentWidget()==dialog && box->windowTitle()==QStringLiteral("扣除资格复核") &&
+                box->text()==QStringLiteral("请核对家庭与住房条件、医疗票据，以及年金和商业保险的产品资格、适用地区和工资比例。当前面板只有金额，无法自动判断这些条件。确认已核对并用于本次年度测算？") &&
+                box->standardButtons()==(QMessageBox::Yes|QMessageBox::No) &&
+                box->defaultButton()==box->button(QMessageBox::No) && box->button(answer) &&
+                box->buttonRole(box->button(answer))==(answer==QMessageBox::Yes?QMessageBox::YesRole:QMessageBox::NoRole)) {
+                answered=true;box->button(answer)->click();
+            }
+    });
+    QObject::connect(&deadline,&QTimer::timeout,[&](){
+        timedOut=true;
+        if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->reject();
+        dialog->reject();
+    });
+    responder.start();deadline.start(2000);
+    dialog->findChild<QPushButton*>("deductionConfirm")->click();
+    responder.stop();deadline.stop();
+    if(!answered)dialog->reject();
+    QVERIFY2(answered && !timedOut,"Expected deduction qualification confirmation was not answered");
 }
 
 void IndividualCompanyTest::originalOutputOracle() {
@@ -176,6 +214,24 @@ void IndividualCompanyTest::workspaceLifecycle() {
     QVERIFY(unit->isHidden());QCOMPARE(unit->currentIndex(),0);unit->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),0);
     QVERIFY(workspace->findChild<QPushButton*>("smartTaxBack")->isHidden());
     QVERIFY(workspace->findChild<QPushButton*>("smartTaxOpenReport")->isHidden());
+    auto sidebar=window.findChild<QWidget*>("sidebarResources");QVERIFY(sidebar && sidebar->isVisible());
+    auto articleButtons=sidebar->findChildren<QPushButton*>("sidebarResourceLink");QCOMPARE(articleButtons.size(),7);
+    const auto footer=Panel(workspace)->findChildren<QPushButton*>("individualCompanyMaterial");QCOMPARE(footer.size(),5);
+    articleButtons.append(footer);IndividualCompanyUrlRecorder recorder;
+    for(auto button:articleButtons) {
+        const auto id=button->property("resourceId").toString();QVERIFY(workspace->HasLibraryArticle(id));QVERIFY(button->isEnabled());
+        QStyleOptionButton option;option.initFrom(button);option.text=button->text();
+        const QRect contents=button->style()->subElementRect(QStyle::SE_PushButtonContents,&option,button);
+        const QRect textRect=button->style()->itemTextRect(option.fontMetrics,contents,Qt::AlignCenter|Qt::TextShowMnemonic,
+            button->isEnabled(),button->text());
+        qInfo().noquote()<<"MATERIAL_TEXT_GEOMETRY"<<id<<button->text()<<"button="<<button->size()
+            <<"contents="<<contents<<"text="<<textRect;
+        QVERIFY2(contents.contains(textRect),qPrintable(button->text()+" text exceeds styled content rectangle"));
+        recorder.opened=QUrl();QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+        button->click();QDesktopServices::unsetUrlHandler("file");
+        QVERIFY(QFileInfo::exists(recorder.opened.toLocalFile()));
+        QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/"+id.mid(8)+"/index.pdf"));
+    }
     Fill(workspace,Reference());QVERIFY(QMetaObject::invokeMethod(workspace,"Calculate"));
     QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
     QTemporaryDir directory;QString error;const auto saved=directory.filePath("完整结果.html");
@@ -259,7 +315,7 @@ void IndividualCompanyTest::workspaceDialogs() {
     QVERIFY(panel->OpenSocial());const auto social=panel->findChild<QLineEdit*>("smartTaxInput_social")->text();
     QTimer::singleShot(0,[&](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
         dialog->findChild<QCheckBox*>("deduction_baby.selected")->setChecked(true);Capture(dialog,"deduction-dialog");
-        dialog->findChild<QPushButton*>("deductionConfirm")->click();});
+        ConfirmDeductions(dialog);});
     QVERIFY(panel->OpenDeductions());const auto special=panel->findChild<QLineEdit*>("smartTaxInput_special")->text();
     QVERIFY(workspace->OpenScenario("annual-planning"));QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_special")->text(),annual);
     QVERIFY(workspace->OpenScenario("individual-company"));panel=Panel(workspace);
@@ -270,7 +326,7 @@ void IndividualCompanyTest::workspaceDialogs() {
     QVERIFY(!panel->OpenSocial());
     // Destruction of the active page while its popup is open must discard that popup's reply.
     QTimer::singleShot(0,[&](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
-        QVERIFY(workspace->OpenScenario("individual-books"));dialog->findChild<QPushButton*>("deductionConfirm")->click();});
+        QVERIFY(workspace->OpenScenario("individual-books"));ConfirmDeductions(dialog);});
     QVERIFY(!panel->OpenDeductions());QVERIFY(workspace->OpenScenario("individual-company"));
     QCOMPARE(Panel(workspace)->findChild<QLineEdit*>("smartTaxInput_special")->text(),special);
 }
@@ -306,12 +362,24 @@ void IndividualCompanyTest::privateDialogTransactions() {
     QTimer::singleShot(0,[&](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);dialog->reject();});
     QVERIFY(!panel.OpenDeductions());QCOMPARE(special->text(),oldSpecial);
     QTimer::singleShot(0,[&](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
-        dialog->findChild<QPushButton*>("deductionConfirm")->click();});
+        ConfirmDeductions(dialog,QMessageBox::No);
+        QVERIFY(!static_cast<DeductionItemsDialog*>(dialog)->Selection().confirmed);dialog->reject();});
+    QVERIFY(!panel.OpenDeductions());QCOMPARE(special->text(),oldSpecial);
+    QTimer::singleShot(0,[&](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+        ConfirmDeductions(dialog);});
+    QVERIFY(panel.OpenDeductions());QCOMPARE(special->text(),QStringLiteral("8900.00"));
+    QCOMPARE(state.deductions.result.monthlySpecialCents,qint64(890000));
+    QCOMPARE(state.deductions.result.previewMonthlyCents,qint64(1050000));
+    // The shared popup starts with its historical example selections. Explicitly
+    // deselect all groups before testing the unselected/zero transaction.
+    QTimer::singleShot(0,[&](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+        for(auto check:dialog->findChildren<QCheckBox*>())if(check->objectName().endsWith(".selected"))check->setChecked(false);
+        ConfirmDeductions(dialog);});
     QVERIFY(panel.OpenDeductions());QVERIFY(state.deductions.confirmed);QCOMPARE(special->text(),QStringLiteral("0.00"));
     QTimer::singleShot(0,[&](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
         dialog->findChild<QCheckBox*>("deduction_baby.selected")->setChecked(true);
-        dialog->findChild<QPushButton*>("deductionConfirm")->click();});
-    QVERIFY(panel.OpenDeductions());QVERIFY(special->text().toDouble()>0);
+        ConfirmDeductions(dialog);});
+    QVERIFY(panel.OpenDeductions());QCOMPARE(special->text(),QStringLiteral("2000.00"));
     const auto saved=state.deductions;
     QTimer::singleShot(0,[&](){auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
         auto check=dialog->findChild<QCheckBox*>("deduction_baby.selected");QVERIFY(check->isChecked());

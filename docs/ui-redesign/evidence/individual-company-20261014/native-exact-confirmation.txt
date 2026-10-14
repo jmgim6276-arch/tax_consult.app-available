@@ -1,0 +1,10 @@
+********* Start testing of IndividualCompanyTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : IndividualCompanyTest::initTestCase()
+PASS   : IndividualCompanyTest::privateDialogTransactions()
+FAIL!  : IndividualCompanyTest::workspaceLifecycle() 'button->fontMetrics().width(button->text())+6<=button->width()' returned FALSE. (个体户和公司的区别)
+..\..\tests\individual-company-panel-test.cpp(222) : failure location
+PASS   : IndividualCompanyTest::workspaceDialogs()
+PASS   : IndividualCompanyTest::cleanupTestCase()
+Totals: 4 passed, 1 failed, 0 skipped, 0 blacklisted, 4214ms
+********* Finished testing of IndividualCompanyTest *********

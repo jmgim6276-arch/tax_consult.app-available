@@ -1,0 +1,19 @@
+********* Start testing of IndividualCompanyTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : IndividualCompanyTest::initTestCase()
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-18 如何区分个体户和公司 button= QSize(169, 36) contents= QRect(3,0 163x36) text= QRect(24,9 121x18)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-7 个体户的4大优势 button= QSize(169, 36) contents= QRect(3,0 163x36) text= QRect(39,9 91x18)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-8 个体户的4大劣势 button= QSize(169, 36) contents= QRect(3,0 163x36) text= QRect(39,9 91x18)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-23 个体户能给老板发工资吗 button= QSize(169, 36) contents= QRect(3,0 163x36) text= QRect(18,9 133x18)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-27-1 个体户给员工交税上社保 button= QSize(169, 36) contents= QRect(3,0 163x36) text= QRect(18,9 133x18)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-9 查账个体户如何计算个税 button= QSize(169, 36) contents= QRect(3,0 163x36) text= QRect(18,9 133x18)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-35 个体户转为一般纳税人 button= QSize(169, 36) contents= QRect(3,0 163x36) text= QRect(24,9 121x18)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-18 个体户和公司的区别 button= QSize(117, 23) contents= QRect(0,2 117x19) text= QRect(0,2 117x19)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-25 个体户成本费用 button= QSize(91, 23) contents= QRect(0,2 91x19) text= QRect(0,2 91x19)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-7 个体户的4大优势 button= QSize(99, 23) contents= QRect(0,2 99x19) text= QRect(0,2 99x19)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-8 个体户的4大劣势 button= QSize(99, 23) contents= QRect(0,2 99x19) text= QRect(0,2 99x19)
+QINFO  : IndividualCompanyTest::workspaceLifecycle() MATERIAL_TEXT_GEOMETRY article-2-23 个体户给老板发工资 button= QSize(117, 23) contents= QRect(0,2 117x19) text= QRect(0,2 117x19)
+PASS   : IndividualCompanyTest::workspaceLifecycle()
+PASS   : IndividualCompanyTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 1946ms
+********* Finished testing of IndividualCompanyTest *********
