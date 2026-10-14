@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## Issue72 养老金数据后台模块阶段（2026-10-14）
+
+- [Issue72](https://github.com/jmgim6276-arch/caishui-suiyue/issues/72) / 客户端[Issue70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70)。本阶段检查点 `checkpoint/20261014-pension-data-source`；固定base/源码回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，独立分支 `codex/next-72-pension-data`，PR目标main。运行统一包仍为下述218e/c5ed/3b1e身份，未部署后台或修改现役数据库。
+- 既有Django后台新增私有pensiondata应用，按地区年度维护草稿、核对后发布不可覆盖快照、公开只读GET；客户端主动更新合同见 [模块说明](../backend/pensiondata/README.md)。用户R9确认2025年37地区均2025.00元/月，来源为用户核对原版显示，非官方时效核验；与年度分别存储。
+- 真实项目配置下61项56通过/0失败/5环境跳过（4项PostgreSQL并发、1项生产MFA）；补充真实无头Edge及Qt/WinHTTP的养老金11项全部通过；check、迁移漂移检查通过。本机隔离试用入口 `backend/pensiondata/start-trial.ps1`，仅新隔离SQLite，37草稿未自动发布；prepare/reopen已实测、凭证保留。证据见 [本阶段记录](ui-redesign/evidence/pension-data-20261014.json)。未验生产后台、PostgreSQL并发、干净Windows及用户验收。
+- 共享回执：[6164893661](https://github.com/jmgim6276-arch/caishui-suiyue/issues/72#issuecomment-6164893661)。协调Codex/codex_tui thread `01a13595-be84-7423-8a84-0296b2ee751e`，执行回邮 `01a135a0-94d5-7a20-bff1-e434b16f6bc3`。现役包两报销模板与manifest不符、新整合包用户待验、奖金39px历史失败及原报告等价未验继续保留。
+- 下一步：核对本分支远端PR/head/peeled标签/checks，绑定Issue70候选完成用户试用；由协调者核对具体head及授权后合并。停止试用仅结束其前台进程，数据保留；源码回退另建11d树，客户端运行回退20261010_02整目录，数据库回退/部署/清理另行安排。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

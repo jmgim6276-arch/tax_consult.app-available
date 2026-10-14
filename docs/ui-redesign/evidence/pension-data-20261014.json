@@ -1,0 +1,79 @@
+{
+    "schemaVersion":  1,
+    "date":  "2026-10-14",
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/72",
+    "base":  "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "checkpoint":  "checkpoint/20261014-pension-data-source",
+    "scopeReceipt":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/72#issuecomment-6164893661",
+    "runtime":  "unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402",
+    "defaultConfig":  {
+                          "skip":  5,
+                          "skips":  [
+                                        "4 PostgreSQL concurrency tests",
+                                        "1 production settings/MFA test"
+                                    ],
+                          "pass":  56,
+                          "fail":  0,
+                          "total":  61
+                      },
+    "pensionWithQtAndEdge":  {
+                                 "skip":  0,
+                                 "screenshots":  0,
+                                 "pass":  11,
+                                 "fail":  0
+                             },
+    "check":  "passed",
+    "migrationDrift":  "none",
+    "trial":  {
+                  "state":  "build/pension-trial-72",
+                  "process":  "test stopped; state preserved",
+                  "health":  "passed",
+                  "reopen":  "passed; credentials unchanged",
+                  "unpublishedApiStatus":  404,
+                  "prepare":  "passed"
+              },
+    "historicalTestHarnessErrors":  [
+                                        "ORM access inside Playwright event loop; moved queries outside context",
+                                        "Ambiguous table locator; scoped to content form table"
+                                    ],
+    "sourceSeedSha256":  "a44ef87b3b67c1cefe048c5693f91b4f45d56a3c1263e2a3e18ec6f6699306e3",
+    "desktopTestExeSha256":  "508111755f12497b67842077d420a1e6333d81da62bd9de9a9990f070e52c501",
+    "logs":  [
+                 {
+                     "sha256":  "40d7c9913ba36a1060529e8bb98601a8a1af9865563882056ccb8fe7074d5560",
+                     "path":  "build\\default-config-regression-03.log"
+                 },
+                 {
+                     "sha256":  "6ffb4451c35d621e04def158d2016410ef71587c85574c677812b8c03bf0f309",
+                     "path":  "build\\backend-browser-contract-04.log"
+                 },
+                 {
+                     "sha256":  "977f30525cc99b4d972681bb6a0396e0e70c3e7e22831baf1554ae8e0208f85c",
+                     "path":  "build\\backend-browser-contract-05.log"
+                 },
+                 {
+                     "sha256":  "8717b6e7aaab75938c0676730bf59120beb48e1a359af965fa810e09b1ee5bca",
+                     "path":  "build\\backend-browser-contract-06.log"
+                 },
+                 {
+                     "sha256":  "abc2c332ace3ef85020fd5179b45770663936bbf0311d3f486d113cbd64e9af5",
+                     "path":  "build\\trial-prepare.log"
+                 },
+                 {
+                     "sha256":  "bb17cea469246aa7e6afc0861ee76b1a91734f7a09fe58cc8ecf19f6eb6ec294",
+                     "path":  "build\\trial-reopen.log"
+                 },
+                 {
+                     "sha256":  "62036b41ba5709d9aa83b5f60b84899ba117fad6a2c286e9f9ff68b2b8c8ecbd",
+                     "path":  "build\\trial-server.log"
+                 }
+             ],
+    "userAccepted":  false,
+    "productionDeployed":  false,
+    "untested":  [
+                     "production PostgreSQL",
+                     "production account/MFA environment",
+                     "clean Windows",
+                     "user acceptance"
+                 ]
+}

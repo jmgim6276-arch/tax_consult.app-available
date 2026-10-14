@@ -2,11 +2,12 @@ from accounts import api
 from accounts.admin import site
 from django.conf import settings
 from django.contrib.staticfiles.views import serve
-from django.urls import path, re_path
+from django.urls import include, path, re_path
 
 urlpatterns = [
     path("admin/", site.urls),
     path("health/", api.health),
+    path("api/v1/pension/", include("pensiondata.urls")),
     path("api/v1/auth/activate/", api.ActivateView.as_view()),
     path("api/v1/auth/register/", api.RegisterView.as_view()),
     path("api/v1/auth/login/", api.LoginView.as_view()),
