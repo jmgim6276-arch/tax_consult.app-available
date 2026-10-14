@@ -6,7 +6,7 @@
   "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
   "runtimeSource": "d16f4f838d14e31ce45f6065fc973681d7334071",
   "runtimeCheckpoint": "checkpoint/20261014-invoice-tax-html",
-  "handoffCheckpoint": "checkpoint/20261014-invoice-tax-handoff",
+  "handoffCheckpoint": "checkpoint/20261014-invoice-tax-evidence",
   "appTree": "b24845553a4e758d575cdf6c31bcca47e7bad93b",
   "worktree": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-68-invoice-tax",
   "branch": "codex/next-68-invoice-tax",
@@ -540,5 +540,14 @@
     "manifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
     "exeSha256": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f",
     "recheckedAfterCandidateRuntime": true
+  },
+  "priorHandoffCheckpoint": "checkpoint/20261014-invoice-tax-handoff",
+  "rawExecutionArchive": {
+    "path": "docs/ui-redesign/evidence/invoice-tax-raw-execution-20261014.zip",
+    "bytes": 16620,
+    "sha256": "3a57799d583ca8d30128920f466475f594c149a5eaeb6b0a7d5dca6f47c9616d",
+    "files": 24,
+    "purpose": "preserve exact captured log/probe bytes across repository text line-ending normalization; hashes in logs/probeSnapshot refer to these raw Windows capture bytes",
+    "zipCrcAndEntryHashesVerified": true
   }
 }
