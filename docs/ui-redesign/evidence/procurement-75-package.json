@@ -42,7 +42,10 @@
         "bytes": 2136476,
         "zipCrc": "passed",
         "xmlAndRelationships": 865,
-        "slides": 40
+        "slides": 40,
+        "physicalParts": 40,
+        "activeSlides": 17,
+        "slidesMeaning": "Legacy field: physical ppt/slides/slide*.xml parts, not presentation page count. activeSlides counts ppt/presentation.xml p:sldIdLst entries."
       },
       {
         "type": "tax",
@@ -51,7 +54,10 @@
         "bytes": 3602952,
         "zipCrc": "passed",
         "xmlAndRelationships": 1726,
-        "slides": 107
+        "slides": 107,
+        "physicalParts": 107,
+        "activeSlides": 21,
+        "slidesMeaning": "Legacy field: physical ppt/slides/slide*.xml parts, not presentation page count. activeSlides counts ppt/presentation.xml p:sldIdLst entries."
       }
     ],
     "nativeWindow": {
@@ -110,5 +116,6 @@
     "inherited two reimbursement template hashes differ from original parent manifest",
     "bonus extra 39px historical stress failure",
     "clean Windows, production accounts and complete original report parity unverified"
-  ]
+  ],
+  "pptSlideCountClarification": "Documentation-only clarification; frozen candidate manifest retains legacy slides=physicalParts. Candidate, manifest and generated reports were not modified or regenerated."
 }

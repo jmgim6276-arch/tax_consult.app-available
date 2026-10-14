@@ -2,6 +2,8 @@
 
 ## 2026-10-14 采购比价独立阶段（Issue75，未合并）
 
+- 证据释义补正检查点 `checkpoint/20261014-procurement-slide-count-75`：冻结manifest的reports.slides=40/107指物理slide XML部件数；实际演示页序列为17/21页。仓库证据增加physicalParts/activeSlides，原报告hash复核匹配，候选/manifest/报告均不修改或重跑。运行仍f9/057/9783，源码回退11d、运行回退20261010_02整目录；下一步仍为视觉授权及用户验收。
+
 - 最新本机验证阶段 `checkpoint/20261014-procurement-native-75`：GUI-75-N0已获协调许可并结束释放；采购原生专测7/0/0、共享全场景生命周期3/0/0（96 DPI，ratio1），此前离屏工资12px失败未在原生复现，原失败日志保留。自有候选隐藏主窗实际响应、正常关闭exit0；未截图。运行源码/EXE仍为下述f9/057，清单仅补原生证据后最终SHA256 `9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5`；5531文件再次逐项匹配。新增视觉轮尚待用户明确回复，用户试用验收未进行；本机功能通过不扩写为用户或全部报告视觉验收。
 
 - 包级证据阶段 `checkpoint/20261014-procurement-package-75`；应用源码 `f9d5d870f2d888857e53d2646dad9159765a1edd`，原生测试冻结 `7afbd34eb6d219cf40f89fe25d38517107eeb0c6` / `checkpoint/20261014-procurement-native-ready-75`，仅测试main对齐产品两项DPI属性及图标。Draft [PR125](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/125)。新候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_采购比价_20261014_01/START.cmd`；EXE SHA256 `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c`；manifest SHA256 `5360db5df2d4308deae9222c9d369b9c5164bfb167986ca49e5e923883e55553`。5531声明文件长度/哈希匹配；健康、匿名安装/分析/四份HTML/PPTX导出退出0，PPTX CRC/XML/关系文件通过。该包级阶段后原生结果见首条，视觉及用户验收待完成，见[包级凭证](ui-redesign/evidence/procurement-75-package.json)。
