@@ -16,6 +16,8 @@
 #include "historicalchartcompiler.h"
 #include "historicalhtmlrenderer.h"
 #include "historicalsmarttaxflows.h"
+#include "historicalsmarttaxworkers.h"
+#include "intermediaryrenderer.h"
 #include "historicalsmarttaxdialogs.h"
 #include "workauthorization.h"
 #include "historicalsmarttaxpayroll.h"
@@ -50,6 +52,7 @@
 #include <QTabWidget>
 #include <QDir>
 #include <QFile>
+#include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -178,6 +181,9 @@ private slots:
     void dialogOracle();
     void restoredDialogOracle();
     void restoredWorkerOracle();
+    void intermediaryReportContract();
+    void intermediaryCompleteResults();
+    void intermediaryDeductionDialog();
     void restoredTableOracle();
     void restoredPayrollOracle();
     void tabularImportExport();
@@ -1060,6 +1066,183 @@ void SmartTaxTest::incomeFormsDialogWorkflow()
     calculate->click();QVERIFY(workspace->ResultHtml().isEmpty());
     workspace->SetAuthorization(nullptr);
     qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");qunsetenv("SYY_DEDUCTION_RULES_DATA");
+}
+
+void SmartTaxTest::intermediaryReportContract()
+{
+    const auto normalized=[](QString text){return text.remove(QRegularExpression(QStringLiteral("[\\s\\x{fffc}]")));};
+    auto request=Example("intermediary");
+    request.values["gross"]=45646556;request.values["region"]=1;request.values["socialMode"]=2;
+    request.values["payment"]=0;request.values["special"]=5833.67;request.values["assessedRate"]=1.5;
+    request.values["exemptAmount"]=20000;request.values["cost"]=20000;
+    request.values["companyCost"]=0;request.values["partnershipCost"]=0;request.values["bossSalary"]=0;
+    request.values["salary"]=0;request.values["bonus"]=0;request.values["social"]=0;request.values["fund"]=0;
+    // The original PDF sample exceeds the existing public engine's search cap.
+    // Exercise the historical worker directly without relaxing that public cap.
+    QVERIFY(!SmartTaxEngine::Calculate(request).ok);
+    QStringList original,withReport,parts;QString error;
+    HistoricalSmartTaxWorkers::Intermediary(request.values,withReport,error,&parts);
+    QVERIFY2(error.isEmpty(),qPrintable(error));QVERIFY(!parts.isEmpty());
+    QString reportError;const QString html=IntermediaryReport::Render(parts,reportError);
+    QVERIFY2(reportError.isEmpty(),qPrintable(reportError));
+    QTextDocument document;document.setHtml(html);
+    const QString actual=normalized(document.toPlainText());
+    QFile evidence("intermediary-actual-report.txt");QVERIFY(evidence.open(QIODevice::WriteOnly));evidence.write(actual.toUtf8());evidence.close();
+    // Exact normalized text oracle from the user-provided original PDF; keep its contents local.
+    QCOMPARE(actual.size(),4324);
+    QCOMPARE(QCryptographicHash::hash(actual.toUtf8(),QCryptographicHash::Sha256).toHex(),
+        QByteArray("73daddb7e104262afb62fad7ef3f744beceaf40e283d50537a2c7495ef7685d8"));
+    request=Example("intermediary");
+    HistoricalSmartTaxWorkers::Intermediary(request.values,original,error);
+    HistoricalSmartTaxWorkers::Intermediary(request.values,withReport=QStringList(),error,&parts);
+    QCOMPARE(withReport,original);
+    request.values["gross"]=0;parts<<"stale report";
+    HistoricalSmartTaxWorkers::Intermediary(request.values,withReport,error,&parts);
+    QVERIFY(!error.isEmpty());QVERIFY(parts.isEmpty());
+    QString missingError;
+    QVERIFY(IntermediaryReport::Render({"<img>:/report/rep/missing-intermediary-fixture.png"},missingError).isEmpty());
+    QVERIFY(!missingError.isEmpty());
+}
+
+void SmartTaxTest::intermediaryCompleteResults()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("intermediary"));QTest::qWait(80);
+    auto request=Example("intermediary");request.values["gross"]=100000;request.values["socialMode"]=2;
+    request.values["special"]=2000;request.values["cost"]=20000;
+    for(auto it=request.values.begin();it!=request.values.end();++it) {
+        auto input=workspace->findChild<QWidget*>("smartTaxInput_"+it.key());
+        if(auto combo=qobject_cast<QComboBox*>(input))combo->setCurrentIndex(combo->findData(it.value()));
+        else if(auto edit=qobject_cast<QLineEdit*>(input))edit->setText(QString::number(it.value(),'g',12));
+    }
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QTest::qWait(100);
+    const auto expected=SmartTaxEngine::Calculate(request);QVERIFY(expected.ok);QVERIFY(!expected.reportHtml.isEmpty());
+    QVERIFY(workspace->ResultHtml()==expected.reportHtml);
+    QStringList original;QString error;HistoricalSmartTaxWorkers::Intermediary(request.values,original,error);QVERIFY(error.isEmpty());
+    QStringList fragments;QString current;
+    for(const QString& part:original) {
+        if(part.startsWith("<h3>")){if(!current.isEmpty())fragments<<current;current.clear();}
+        else current+=part;
+    }
+    if(!current.isEmpty())fragments<<current;QCOMPARE(fragments.size(),6);
+    for(int index=0;index<6;++index) {
+        auto browser=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));QVERIFY(browser);
+        QTextDocument oracle;oracle.setHtml(fragments[index]);
+        QCOMPARE(browser->toPlainText().simplified(),oracle.toPlainText().simplified());
+        qInfo()<<"INTERMEDIARY_FIT"<<index<<browser->viewport()->size()<<browser->document()->size()<<browser->property("intermediaryFontPixels");
+        QVERIFY(browser->property("intermediaryResultFits").toBool());
+        QCOMPARE(browser->verticalScrollBar()->maximum(),0);QCOMPARE(browser->horizontalScrollBar()->maximum(),0);
+    }
+    auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);QCOMPARE(outer->verticalScrollBar()->maximum(),0);
+    auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);QCOMPARE(form->verticalScrollBar()->maximum(),0);
+    auto report=workspace->findChild<QPushButton*>("smartTaxOpenReport");QVERIFY(report && report->isVisible() && report->isEnabled());
+    QCOMPARE(report->text(),QStringLiteral("生成详细算税报告"));
+    report->click();QTest::qWait(25);
+    auto reportDialog=workspace->findChild<QDialog*>("intermediaryReportDialog");
+    QVERIFY(reportDialog && reportDialog->isVisible());
+    auto reportBody=reportDialog->findChild<QTextBrowser*>("intermediaryReportBody");QVERIFY(reportBody);
+    QVERIFY(reportBody->toPlainText().contains(QStringLiteral("个人原先情况分析")));
+    QVERIFY(reportBody->toPlainText().contains(QStringLiteral("注册有限公司接收居间费")));
+    QRegularExpression imagePattern(QStringLiteral("src='(data:image/png;base64,[^']+)'"));
+    auto images=imagePattern.globalMatch(expected.reportHtml);int imageCount=0;
+    while(images.hasNext()) {
+        const QUrl source(images.next().captured(1));
+        const QImage bitmap=reportBody->document()->resource(QTextDocument::ImageResource,source).value<QImage>();
+        QVERIFY(!bitmap.isNull());++imageCount;
+    }
+    QVERIFY(imageCount>=7);
+    auto search=reportDialog->findChild<QLineEdit*>("intermediaryReportSearch");QVERIFY(search);
+    search->setText(QStringLiteral("个人原先情况分析"));
+    reportDialog->findChild<QPushButton*>("intermediaryReportFindNext")->click();
+    QCOMPARE(reportBody->textCursor().selectedText(),search->text());
+    const qreal originalHeight=reportBody->document()->size().height();
+    reportDialog->findChild<QPushButton*>("intermediaryReportLarger")->click();
+    QVERIFY(reportBody->document()->size().height()>originalHeight);
+    reportDialog->findChild<QPushButton*>("intermediaryReportContrast")->click();
+    QVERIFY(reportBody->toPlainText().contains(QStringLiteral("个人原先情况分析")));
+    QVERIFY(reportBody->verticalScrollBar()->maximum()>0);
+    reportDialog->findChild<QPushButton*>("intermediaryReportClose")->click();
+    QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+    QVERIFY(!workspace->findChild<QDialog*>("intermediaryReportDialog"));
+    QTemporaryDir directory;const QString saved=directory.filePath("intermediary.html");QVERIFY(workspace->SaveResult(saved,&error));
+    QFile file(saved);QVERIFY(file.open(QIODevice::ReadOnly));QVERIFY(file.readAll()==expected.reportHtml.toUtf8());
+    auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);clear->click();
+    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!report->isEnabled());QVERIFY(report->isVisible());
+    const QString input=workspace->findChild<QLineEdit*>("smartTaxInput_gross")->text();
+    QVERIFY(workspace->OpenScenario("individual-fixed"));
+    QVERIFY(workspace->OpenScenario("intermediary"));QTest::qWait(40);
+    QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_gross")->text(),input);
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    auto help=workspace->findChild<QPushButton*>("intermediaryCompliance");QVERIFY(help);help->click();QTest::qWait(30);
+    auto popup=workspace->findChild<QDialog*>("intermediaryHelpDialog");QVERIFY(popup && popup->isVisible());
+    QVERIFY(popup->property("animationReady").toBool());
+    auto play=popup->findChild<QPushButton*>("intermediaryHelpPlay");QVERIFY(play);play->click();QTest::qWait(50);
+    auto movie=popup->findChild<QMovie*>("intermediaryHelpMovie");QVERIFY(movie);QCOMPARE(movie->state(),QMovie::Running);
+    play->click();QCOMPARE(movie->state(),QMovie::Paused);
+    QVERIFY(workspace->OpenScenario("individual-fixed"));QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+    QVERIFY(!workspace->findChild<QDialog*>("intermediaryHelpDialog"));
+}
+
+void SmartTaxTest::intermediaryDeductionDialog()
+{
+    const QString rules=QFINDTESTDATA("../app/deduction-items/rules.json");QVERIFY(!rules.isEmpty());
+    qputenv("SYY_DEDUCTION_RULES_DATA",QFile::encodeName(rules));
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("intermediary"));
+    auto special=workspace->findChild<QLineEdit*>("smartTaxInput_special");QVERIFY(special);
+    auto button=workspace->findChild<QToolButton*>("smartTaxFieldHelp_special");QVERIFY(button);
+    const QString initial=special->text();
+    QTimer::singleShot(0,&window,[&](){
+        auto dialog=window.findChild<DeductionItemsDialog*>();QVERIFY(dialog);
+        dialog->findChild<QPushButton*>("deductionCancel")->click();
+    });
+    button->click();QCOMPARE(special->text(),initial);
+    qint64 selectedCents=0;
+    QTimer::singleShot(0,&window,[&](){
+        auto dialog=window.findChild<DeductionItemsDialog*>();QVERIFY(dialog);
+        dialog->findChild<QSpinBox*>("deduction_baby_count")->setValue(2);
+        QTimer::singleShot(20,&window,[](){
+            if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
+                box->button(QMessageBox::Yes)->click();
+        });
+        dialog->findChild<QPushButton*>("deductionConfirm")->click();
+        selectedCents=dialog->Selection().result.monthlySpecialCents;
+    });
+    button->click();QVERIFY(selectedCents>0);
+    QCOMPARE(special->text().toDouble(),selectedCents/100.0);
+    QVERIFY(workspace->OpenScenario("individual-fixed"));
+    QVERIFY(workspace->OpenScenario("intermediary"));
+    special=workspace->findChild<QLineEdit*>("smartTaxInput_special");QVERIFY(special);
+    QCOMPARE(special->text().toDouble(),selectedCents/100.0);
+    auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);
+    unit->setCurrentIndex(1);
+    special=workspace->findChild<QLineEdit*>("smartTaxInput_special");QVERIFY(special);
+    QCOMPARE(special->text().toDouble(),selectedCents/1000000.0);
+    unit->setCurrentIndex(0);
+    special=workspace->findChild<QLineEdit*>("smartTaxInput_special");QVERIFY(special);
+    QCOMPARE(special->text().toDouble(),selectedCents/100.0);
+    int reopenedBabyCount=0;
+    QTimer::singleShot(0,&window,[&](){
+        auto dialog=window.findChild<DeductionItemsDialog*>();QVERIFY(dialog);
+        reopenedBabyCount=dialog->findChild<QSpinBox*>("deduction_baby_count")->value();
+        dialog->findChild<QPushButton*>("deductionCancel")->click();
+    });
+    workspace->findChild<QToolButton*>("smartTaxFieldHelp_special")->click();
+    QCOMPARE(reopenedBabyCount,2);
+    special->setFocus();special->selectAll();QTest::keyClicks(special,"1234");
+    QCOMPARE(special->text(),QStringLiteral("1234"));
+    int clearedBabyCount=0;
+    QTimer::singleShot(0,&window,[&](){
+        auto dialog=window.findChild<DeductionItemsDialog*>();QVERIFY(dialog);
+        clearedBabyCount=dialog->findChild<QSpinBox*>("deduction_baby_count")->value();
+        dialog->findChild<QPushButton*>("deductionCancel")->click();
+    });
+    workspace->findChild<QToolButton*>("smartTaxFieldHelp_special")->click();
+    QCOMPARE(clearedBabyCount,1);
+    qunsetenv("SYY_DEDUCTION_RULES_DATA");
 }
 
 void SmartTaxTest::recordingIntermediaryOriginalDefaults()
@@ -2056,7 +2239,16 @@ void SmartTaxTest::recordingFooterLinks()
         QVERIFY2(links[i]->fontMetrics().width(links[i]->text())<=links[i]->width()-2,
             qPrintable(QStringLiteral("底部文章标题被截断：")+links[i]->text()));
         QVERIFY(links[i]->mapTo(&window,QPoint(0,links[i]->height())).y()<=window.height());
-        if(i>0)QVERIFY(!links[i]->isEnabled());
+        if(i>0) {
+            QVERIFY(links[i]->isEnabled());
+            links[i]->click();
+            auto help=workspace->findChild<QDialog*>("intermediaryHelpDialog");
+            QVERIFY(help && help->isVisible() && help->property("animationReady").toBool());
+            auto movie=help->findChild<QMovie*>("intermediaryHelpMovie");QVERIFY(movie);
+            const QStringList topics={QString(),"jjfhf","jjfbl","dejjf","jjfgsjs"};
+            QVERIFY(movie->fileName().replace('\\','/').endsWith("/"+topics[i]+".gif"));
+            help->close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+        }
     }
     workspace->findChild<QLineEdit*>("smartTaxInput_gross")->setText(QStringLiteral("100000.00"));
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);

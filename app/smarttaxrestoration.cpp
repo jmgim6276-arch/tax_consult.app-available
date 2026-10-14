@@ -2,6 +2,7 @@
 #include "historicalsmarttaxdialogs.h"
 #include "historicalsmarttaxflows.h"
 #include "historicalsmarttaxworkers.h"
+#include "intermediaryrenderer.h"
 #include "historicalsmarttaxpayroll.h"
 #include "historicaltaxcalculations.h"
 #include <QLocale>
@@ -328,7 +329,16 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         const double budget=id=="boss-income"?v["profit"]:v["gross"];
         if(budget>5000000){r.error=QStringLiteral("原版逐档方案搜索当前支持 500 万元以内的收入或利润。");return true;}
         if(id=="individual-company")HistoricalSmartTaxWorkers::IndividualCompany(v,paragraphs,error);
-        else if(id=="intermediary") {if(v["assessedRate"]==0)v["assessedRate"]=1.5;HistoricalSmartTaxWorkers::Intermediary(v,paragraphs,error);}
+        else if(id=="intermediary") {
+            if(v["assessedRate"]==0)v["assessedRate"]=1.5;
+            QStringList reportParts;
+            HistoricalSmartTaxWorkers::Intermediary(v,paragraphs,error,&reportParts);
+            if(error.isEmpty()) {
+                QString reportError;
+                r.reportHtml=IntermediaryReport::Render(reportParts,reportError);
+                if(!reportError.isEmpty())r.notes<<reportError;
+            }
+        }
         else HistoricalSmartTaxWorkers::BossIncome(v,paragraphs,error);
     }
     else if(id=="capital-reduction") {

@@ -3134,9 +3134,28 @@ void Calculate(){
 
 
 }
+#include "intermediaryreport.inc"
+void Report(QStringList& out) {
+    vector<QString> content;
+    bool showSalary=false,showBonus=false;
+    content.push_back(QStringLiteral("<title>6种模式取得居间费 ")+GetCutZeroDouble(m_djjf)+QStringLiteral("元 税负分析报告"));
+    content.push_back("<pbegin>");
+    ReportOld(content,showSalary,showBonus);
+    ReportGZ(content,showSalary,showBonus);
+    ReportLWBC(content,showSalary,showBonus);
+    ReportHDGTH(content);ReportCZGTH(content);ReportGDHH(content);ReportYXGS(content);
+    for(const QString& part:content)out.append(part);
+}
 void Output(QStringList& out){out.append(QString::fromUtf8("<h3>工资奖金</h3>"));out.append(m_strListGZ);out.append(QString::fromUtf8("<h3>劳务报酬</h3>"));out.append(m_strListLWBC);out.append(QString::fromUtf8("<h3>核定个体户</h3>"));out.append(m_strListHD);out.append(QString::fromUtf8("<h3>查账个体户</h3>"));out.append(m_strListCZ);out.append(QString::fromUtf8("<h3>个独及合伙企业</h3>"));out.append(m_strListGDHH);out.append(QString::fromUtf8("<h3>有限公司</h3>"));out.append(m_strListYXGS);}
 };
-void Intermediary(const QMap<QString,double>& v,QStringList& out,QString& error){IntermediaryCalculation calculation(v,error);calculation.Calculate();if(error.isEmpty())calculation.Output(out);}
+void Intermediary(const QMap<QString,double>& v,QStringList& out,QString& error,QStringList* reportParts){
+    if(reportParts)reportParts->clear();
+    IntermediaryCalculation calculation(v,error);calculation.Calculate();
+    if(error.isEmpty()) {
+        calculation.Output(out);
+        if(reportParts)calculation.Report(*reportParts);
+    }
+}
 class BossIncomeCalculation {public:const QMap<QString,double>& v;QString& error;BossWorker worker;
 QStringList m_strListYXGS;
 BossIncomeCalculation(const QMap<QString,double>& values,QString& e):v(values),error(e){}

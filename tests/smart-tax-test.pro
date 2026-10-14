@@ -1,4 +1,4 @@
-QT += core gui widgets testlib
+QT += core gui widgets testlib printsupport
 TEMPLATE = app
 TARGET = smart-tax-test
 CONFIG += console c++11

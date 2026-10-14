@@ -1,6 +1,7 @@
 #include "smarttaxworkspace.h"
 #include "bonusplanningpanel.h"
 #include "severancepanel.h"
+#include "intermediarypanel.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
 #include "dialogs/sourceinfodialog.h"
@@ -1954,6 +1955,8 @@ void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
         if(CurrentScenario().id=="multi-source-income")UpdateMultiSourceResultGeometry();
         if(CurrentScenario().id=="income-forms" && !m_resultHtml.isEmpty())
             UpdateIncomeFormsResultGeometry();
+        if(CurrentScenario().id=="intermediary" && !m_resultHtml.isEmpty())
+            UpdateIntermediaryResultGeometry();
     });
 }
 
@@ -2060,6 +2063,10 @@ void SmartTaxWorkspace::ChangeScenario()
         if(auto saved=findChild<QWidget*>("severanceBorrowedState")) {
             static_cast<SeveranceUi::BorrowedState*>(saved)->Restore();delete saved;
         }
+    if(m_formScenarioId=="intermediary")
+        for(QDialog* dialog:findChildren<QDialog*>("intermediaryHelpDialog"))dialog->close();
+    if(m_formScenarioId=="intermediary")
+        for(QDialog* dialog:findChildren<QDialog*>("intermediaryReportDialog"))dialog->close();
     for(QPushButton* link:m_footerLinks)delete link;
     m_footerLinks.clear();
     m_resultActionsLayout->insertWidget(1,m_export);
@@ -2516,11 +2523,20 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="gross" || f.id=="social" || f.id=="special");
         const bool incomeFormsFieldAction=scenario.id=="income-forms" &&
             (f.id=="social" || f.id=="special");
+        const bool intermediaryDeduction=scenario.id=="intermediary" && f.id=="special";
         if((scenario.id!="annual-planning" || annualFieldAction) &&
             (scenario.id!="income-forms" || incomeFormsFieldAction) &&
             (scenario.id!="people-planning" || peopleFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
-            if(incomeFormsFieldAction) {
+            if(intermediaryDeduction) {
+                help->setText(QString());help->setIcon(AnnualFieldIcon(true));
+                help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
+                help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
+                help->setAccessibleName(QStringLiteral("编辑月度专项附加扣除"));
+                help->setToolTip(QStringLiteral("配置月度专项附加扣除"));inputRow->addWidget(help);
+                connect(help,&QToolButton::clicked,this,&SmartTaxWorkspace::OpenIntermediaryDeductionItems);
+                connect(qobject_cast<QLineEdit*>(input),&QLineEdit::textEdited,this,[this](){m_intermediaryDeductions=DeductionSnapshot();});
+            } else if(incomeFormsFieldAction) {
                 help->setText(QString());help->setIcon(AnnualFieldIcon(true));
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
@@ -3667,6 +3683,24 @@ void SmartTaxWorkspace::ArrangeFields()
         return;
     }
     if(scenario.id=="intermediary") {
+        if(m_skipDraftSnapshot)m_intermediaryDeductions=DeductionSnapshot();
+        m_actionLead->setFixedWidth(20);m_actionGap->setFixedWidth(12);
+        m_openReport->setText(QStringLiteral("生成详细算税报告"));
+        m_openReport->setFixedSize(170,31);
+        m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:#EEF5FC;color:#1768B3;border:1px solid #C7D9EE;border-radius:4px;font-size:15px;padding:0 8px;}"));
+        auto actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());
+        actions->insertWidget(actions->indexOf(m_calculate)+1,m_openReport);
+        m_openReport->setEnabled(false);m_openReport->show();
+        auto compliance=new QPushButton(QStringLiteral("查看合规要点"),m_actionRowHost);
+        compliance->setObjectName("intermediaryCompliance");
+        compliance->setStyleSheet(m_clearResult->styleSheet());
+        actions->insertWidget(actions->indexOf(m_openReport)+1,compliance);m_footerLinks<<compliance;
+        connect(compliance,&QPushButton::clicked,this,[this](){OpenIntermediaryHelp("jjfhg",QStringLiteral("居间费合规要点"));});
+        const QStringList topics={QString(),"jjfhf","jjfbl","dejjf","jjfgsjs"};
+        for(int index=1;index<topics.size() && index<m_footerLinks.size();++index) {
+            auto link=m_footerLinks[index];link->setEnabled(true);link->setToolTip(QString());
+            connect(link,&QPushButton::clicked,this,[this,link,topics,index](){OpenIntermediaryHelp(topics[index],link->text());});
+        }
         // Match the recording's shared conditions followed by six comparison panes.
         // The original field widgets are moved into each pane; request values and saved HTML stay intact.
         const QStringList shared={"gross","region","socialMode","special"};
@@ -3686,7 +3720,7 @@ void SmartTaxWorkspace::ArrangeFields()
         QWidget* fields=new QWidget(m_inputForm);
         fields->setObjectName("smartTaxIntermediaryCommon");
         fields->setProperty("fieldIds",shared);
-        fields->setProperty("columns",3);
+        fields->setProperty("columns",2);
         QGridLayout* sharedGrid=new QGridLayout(fields);
         sharedGrid->setContentsMargins(0,0,0,0);
         sharedGrid->setHorizontalSpacing(8);
@@ -3699,7 +3733,7 @@ void SmartTaxWorkspace::ArrangeFields()
             m_inputs.value(id)->setMinimumHeight(24);
             m_inputs.value(id)->setFixedHeight(26);
             m_fieldCells.value(id)->layout()->setSpacing(0);
-            sharedGrid->addWidget(m_fieldCells.value(id),index/3,index%3);
+            sharedGrid->addWidget(m_fieldCells.value(id),index/2,index%2);
         }
         m_form->addWidget(fields);
         m_fieldGrids<<sharedGrid;
@@ -3743,6 +3777,15 @@ void SmartTaxWorkspace::ArrangeFields()
             modeTitle->setWordWrap(false);
             modeTitle->setFixedWidth(modeTitle->fontMetrics().width(modeTitles[index])+5);
             heading->addWidget(modeTitle);
+            if(index==1) {
+                auto invoice=new QPushButton(QStringLiteral("查看代开发票"),card);
+                invoice->setObjectName("intermediaryInvoice");invoice->setEnabled(false);
+                invoice->setStyleSheet(QStringLiteral("QPushButton#intermediaryInvoice{min-height:0;max-height:20px;padding:0 3px;"
+                    "background:transparent;border:0;color:#526D88;font-size:12px;}"));
+                invoice->setFixedHeight(20);
+                invoice->setToolTip(QStringLiteral("原版代开发票窗口源码及模板尚缺，不能生成示意票据。"));
+                heading->addStretch();heading->addWidget(invoice);
+            }
             if(!modeFields[index].isEmpty()) heading->addStretch();
             for(const QString& id:modeFields[index]) {
                 const QMap<QString,QString> labels={
@@ -4660,10 +4703,14 @@ void SmartTaxWorkspace::InvalidateResult()
         browser->clear();
         browser->SetNotice(hadResult ? QStringLiteral("参数已变更，请重新计算") :
             QStringLiteral("尚未测算"));
+        if(CurrentScenario().id=="intermediary")browser->setProperty("intermediaryOriginalHtml",QVariant());
     }
     ClearFieldErrors();
     m_openReport->setEnabled(false);
-    if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="intermediary" ||
+    if(CurrentScenario().id=="intermediary")m_intermediaryReportReady=false;
+    if(CurrentScenario().id=="intermediary")
+        for(QDialog* dialog:findChildren<QDialog*>("intermediaryReportDialog"))dialog->close();
+    if(CurrentScenario().id=="equity-structure" ||
         CurrentScenario().id=="income-forms")m_openReport->hide();
     ++m_revision; m_resultHtml.clear(); m_export->setEnabled(false); m_copy->setEnabled(false);
     m_annualMonthly->hide();
@@ -4976,6 +5023,39 @@ void SmartTaxWorkspace::OpenIncomeFormsDeductionItems()
         .arg(m_incomeFormsDeductions.result.monthlySpecialCents/100.0,0,'f',2));
 }
 
+void SmartTaxWorkspace::OpenIntermediaryDeductionItems()
+{
+    if(CurrentScenario().id!="intermediary" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    DeductionItemsDialog dialog(m_intermediaryDeductions,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    if(CurrentScenario().id!="intermediary" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    m_intermediaryDeductions=dialog.Selection();
+    if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value("special"))) {
+        const QSignalBlocker blocker(edit);
+        edit->setText(QString::number(m_intermediaryDeductions.result.monthlySpecialCents/100.0/
+            (m_currentUnit==SmartTaxRequest::Yuan?1:10000),'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
+    }
+    Invalidate();
+}
+
+void SmartTaxWorkspace::OpenIntermediaryHelp(const QString& topic,const QString& title)
+{
+    if(CurrentScenario().id!="intermediary" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    for(QDialog* dialog:findChildren<QDialog*>("intermediaryHelpDialog"))dialog->close();
+    (new IntermediaryUi::HelpDialog(topic,title,this))->show();
+}
+
+void SmartTaxWorkspace::UpdateIntermediaryResultGeometry()
+{
+    if(CurrentScenario().id!="intermediary" || m_resultHtml.isEmpty())return;
+    for(QTextBrowser* browser:m_resultCardBrowsers) {
+        const QString source=browser->property("intermediaryOriginalHtml").toString();
+        if(source.isEmpty())continue;
+        IntermediaryUi::FitResult(browser,BlueSamplePreview(source));
+        static_cast<ResultBrowser*>(browser)->FinishReveal();
+    }
+}
+
 void SmartTaxWorkspace::UpdateIncomeFormsResultGeometry()
 {
     if(CurrentScenario().id!="income-forms" || m_resultHtml.isEmpty())return;
@@ -5006,11 +5086,18 @@ void SmartTaxWorkspace::Calculate()
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
         if(CurrentScenario().id=="multi-source-income")InvalidateResult();
         if(CurrentScenario().id=="income-forms")InvalidateResult();
+        if(CurrentScenario().id=="intermediary")InvalidateResult();
         ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
     }
     if(m_worker) return;
     InvalidateResult();
     SmartTaxRequest request; request.scenarioId=CurrentScenario().id; request.unit=m_currentUnit;
+    if(request.scenarioId=="intermediary") {
+        QString error;
+        if(m_intermediaryDeductions.confirmed && !DeductionItems::IsCurrent(m_intermediaryDeductions,&error)) {
+            ShowError(error,"special");return;
+        }
+    }
     if(request.scenarioId=="salary-raise" && m_salaryRaisePanel) {
         QString error,field;
         if(!m_salaryRaisePanel->VerifySelections(&error,&field)){ShowError(error,field);return;}
@@ -5123,6 +5210,15 @@ void SmartTaxWorkspace::CalculationFinished()
     if(CurrentScenario().id=="batch-planning")m_calculate->setEnabled(!m_importWorker && m_records && m_records->rowCount()>0);
     if(m_runningRevision!=m_revision || m_runningScenarioId!=CurrentScenario().id) {
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
+    }
+    if(result.ok && CurrentScenario().id=="intermediary") {
+        QString error;
+        if(m_authorization && !m_authorization->Allows("smart-tax")) {
+            InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
+        }
+        if(m_intermediaryDeductions.confirmed && !DeductionItems::IsCurrent(m_intermediaryDeductions,&error)) {
+            ShowError(error,"special");return;
+        }
     }
     if(CurrentScenario().id=="multi-source-income") {
         if(m_authorization && !m_authorization->Allows("smart-tax")) {
@@ -5335,7 +5431,7 @@ void SmartTaxWorkspace::CalculationFinished()
             browser->SetNotice(QString());
             SetResultAppearance(browser,true);
             if(fourForms)browser->setProperty("incomeFormsOriginalHtml",content);
-            else browser->setHtml(CompactCardPreview(content,browser->fontMetrics(),browser->width(),4,true));
+            else browser->setProperty("intermediaryOriginalHtml",content);
             browser->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
             browser->verticalScrollBar()->setValue(0);
             if(fourForms)browser->FinishReveal();else browser->StartReveal();
@@ -5343,11 +5439,19 @@ void SmartTaxWorkspace::CalculationFinished()
         if(fourForms) {
             UpdateIncomeFormsResultGeometry();
             QTimer::singleShot(0,this,&SmartTaxWorkspace::UpdateIncomeFormsResultGeometry);
+        } else {
+            UpdateIntermediaryResultGeometry();
+            QTimer::singleShot(0,this,&SmartTaxWorkspace::UpdateIntermediaryResultGeometry);
         }
     }
     if(CurrentScenario().id=="boss-income" || CurrentScenario().id=="multi-source-income" || CurrentScenario().id=="people-planning")static_cast<ResultBrowser*>(m_result)->FinishReveal();
     else static_cast<ResultBrowser*>(m_result)->StartReveal();
     m_openReport->setEnabled(true);
+    if(CurrentScenario().id=="intermediary") {
+        m_intermediaryReportReady=!result.reportHtml.isEmpty();
+        m_openReport->setEnabled(m_intermediaryReportReady);
+        m_openReport->setToolTip(m_intermediaryReportReady?QString():result.notes.join("\n"));
+    }
     if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="intermediary")
         m_openReport->show();
     m_export->setEnabled(true); m_copy->setEnabled(true); m_clearResult->setEnabled(true);
@@ -5551,6 +5655,12 @@ void SmartTaxWorkspace::Export()
 void SmartTaxWorkspace::OpenReport()
 {
     if(m_resultHtml.isEmpty() || !m_openReport->isEnabled()) return;
+    if(CurrentScenario().id=="intermediary") {
+        if(!m_intermediaryReportReady)return;
+        for(QDialog* dialog:findChildren<QDialog*>("intermediaryReportDialog"))dialog->close();
+        (new IntermediaryUi::ReportDialog(m_resultHtml,this))->show();
+        return;
+    }
     if(!m_previewDirectory) m_previewDirectory=new QTemporaryDir(QDir::tempPath()+"/caishui-smart-tax-XXXXXX");
     if(!m_previewDirectory->isValid()) { m_status->setText(QStringLiteral("无法创建本地预览目录，请使用保存报告。")); return; }
     const QString path=m_previewDirectory->filePath(QUuid::createUuid().toString()+".html");

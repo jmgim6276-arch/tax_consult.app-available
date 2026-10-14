@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 居间费算税独立阶段（Issue 67，候选待包级验证）
+
+[Issue 67](https://github.com/jmgim6276-arch/caishui-suiyue/issues/67)从固定业务基线 `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e` 在独立工作树 `caishui-next-67-intermediary`、分支 `codex/next-67-intermediary`推进，PR 目标 `main`。本阶段拟固定为 `checkpoint/20261014-intermediary-module-67`；它只标记本模块源码和验证阶段，不代表用户验收、主线合并或新运行包已获准替换。
+
+改动限居间费的六模式完整结果、原版详细报告与原版说明素材入口；现有计算规则、其他模块及统一包结论不因本阶段改变。Qt 5.9 / MinGW 5.3 i686 `business_engine` Release `-O2`、全局无 `-ffloat-store` 的源码构建已通过；定向原生 Qt 和原报告同输入 oracle 的结果、未验项与旧失败证据记在 Issue。新完整候选包尚待按独立目录复核，最终源码 SHA、manifest、EXE 和入口以 Issue 的包级记录为准，不能用本段的源码构建充当完整包。
+
+在新候选完整验证前，现役运行包仍为下方 `财税工资_全模块整合_20261013_01/START.cmd`，运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402`，manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`，EXE `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。运行回退使用 `财税工资_统一整合_20261010_02` 整目录；源码回退另建工作树于固定基线，保留原现场。下一步：核验居间费定向回归、冻结提交及标签，再生成并验证独立完整候选包；报告滚动范围与新截图预算等待用户明确裁决，不能算已验收。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包
