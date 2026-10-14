@@ -1,0 +1,83 @@
+{
+    "schemaVersion":  1,
+    "date":  "2026-10-14",
+    "round":  1,
+    "budgetUsed":  1,
+    "budgetTotal":  2,
+    "source":  "bc1018f3e8f3aa184bd6da393116872b6bc6822e",
+    "privateExe":  "508111755f12497b67842077d420a1e6333d81da62bd9de9a9990f070e52c501",
+    "nativePrivate":  {
+                          "skip":  1,
+                          "pass":  11,
+                          "fail":  0,
+                          "exit":  0
+                      },
+    "sharedDirected":  {
+                           "skip":  0,
+                           "pass":  32,
+                           "fail":  0,
+                           "exit":  0
+                       },
+    "captures":  {
+                     "privatePass":  3,
+                     "files":  7,
+                     "datePass":  3,
+                     "exit":  0
+                 },
+    "visual":  "failed: original wrapper pale text and dark background remain on white surface",
+    "otherVisual":  "Both sizes fit; region/social dialogs complete",
+    "scope":  "DisplayHtml only; original calculation and saved HTML unchanged",
+    "followup":  "Map original wrapper colors and assert rendered text contrast; second native visual round pending",
+    "images":  [
+                   {
+                       "sha256":  "365ea63daa11984cfb57245b4684a74ae26840dd2d23f5083de663286bc1093c",
+                       "path":  "pension-1248x828.png"
+                   },
+                   {
+                       "sha256":  "033b3de8012e48a4feb88e6db6743e65a68d8c728fdb03133ce770b81e02bbb8",
+                       "path":  "pension-1360x860.png"
+                   },
+                   {
+                       "sha256":  "77c4cb2942badabd9150d9fbbe527580d34babe34e6c84350365260e6f9e9433",
+                       "path":  "retirement-age-1248x828.png"
+                   },
+                   {
+                       "sha256":  "0f79ab0556dbc1775b306eb5e8443c751594f3658a8c0a5282385fbcac96e53e",
+                       "path":  "retirement-age-1360x860.png"
+                   },
+                   {
+                       "sha256":  "3d9255774958f4d3305212911d54e0dcd81d71f7e7141f6d867912a27d5c204d",
+                       "path":  "retirement-date-fixed.png"
+                   },
+                   {
+                       "sha256":  "334618e77c9c25a3be4b6bde47ae31ac3f49a6886386b327beaee3de8ec3a135",
+                       "path":  "retirement-regions.png"
+                   },
+                   {
+                       "sha256":  "24b8859c0007cfa612ba358b8a2ca12a7c7f5b16bf364749e061a440a77d9a66",
+                       "path":  "retirement-social.png"
+                   }
+               ],
+    "logs":  [
+                 {
+                     "sha256":  "e1dd1efebfba9719f2fcb06874b200830c4f99b5044d81a236ab5f84e9b51ef2",
+                     "path":  "build/retirement-pension-test/native-mechanical-01.txt"
+                 },
+                 {
+                     "sha256":  "1f7674a240702d9a5b952187c0047af9bf81bbef5bb8a0c031a276dfdc3288c9",
+                     "path":  "build/smart-tax-test/native-affected-01.txt"
+                 },
+                 {
+                     "sha256":  "5813734f71592f958990f201cb4cb369cea59bd423c82158a85dec2d4600462e",
+                     "path":  "build/retirement-pension-test/native-capture-01.txt"
+                 },
+                 {
+                     "sha256":  "1e687d6e064fe5c9c8caf9348319c038e2585b22b3ea3ca9348cd87b84c8130b",
+                     "path":  "build/retirement-visual-round1/legacy-date-capture-01.txt"
+                 },
+                 {
+                     "sha256":  "eb9bdd57c314eafdd4e30a2014b40d0f725171607ae64d75b3383341b4fec5dd",
+                     "path":  "build/retirement-pension-test/contrast-mechanical-02.txt"
+                 }
+             ]
+}

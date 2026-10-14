@@ -33,7 +33,8 @@ inline bool IsScenario(const QString& id) {return id=="retirement-age" || id=="p
 inline QString DisplayHtml(QString html,int pixels)
 {
     html.remove(QRegularExpression(QStringLiteral("(?:font-size|line-height)\\s*:[^;\"']*;?"),QRegularExpression::CaseInsensitiveOption));
-    const QMap<QString,QString> colors={{"#e8e810","#1768B3"},{"#e3dfdc","#163A5F"},
+    const QMap<QString,QString> colors={{"#050f28","#FFFFFF"},{"#F0F0F0","#163A5F"},
+        {"#e8e810","#1768B3"},{"#e3dfdc","#163A5F"},
         {"#01c5e0","#1768B3"},{"#d87819","#855016"},{"#ef63fc","#9B356A"},{"#f4550c","#A34B00"}};
     for(auto it=colors.constBegin();it!=colors.constEnd();++it)html.replace(it.key(),it.value(),Qt::CaseInsensitive);
     return QStringLiteral("<html><head><style>body{font-family:'Microsoft YaHei UI';font-size:%1px;color:#163A5F;}"

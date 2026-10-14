@@ -7,6 +7,8 @@
 #include <QScrollArea>
 #include <QTemporaryDir>
 #include <QTabBar>
+#include <QTextBlock>
+#include <QTextFragment>
 #include <QTimer>
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
@@ -39,6 +41,12 @@ void Fill(RetirementUi::Panel* panel,const SmartTaxRequest& request)
     }
 }
 QString Plain(const QString& html) {QTextDocument document;document.setHtml(html);return document.toPlainText();}
+double WhiteContrast(const QColor& color)
+{
+    const auto linear=[](double value){return value<=0.04045?value/12.92:std::pow((value+0.055)/1.055,2.4);};
+    const double luminance=0.2126*linear(color.redF())+0.7152*linear(color.greenF())+0.0722*linear(color.blueF());
+    return 1.05/(luminance+0.05);
+}
 QByteArray Envelope(QJsonObject data,int version)
 {
     data["version"]=version;const auto payload=QJsonDocument(data).toJson(QJsonDocument::Compact);
@@ -170,6 +178,19 @@ void RetirementPensionTest::originalOutputsAndUnits()
             panel.ShowResult(result);QString expectedDisplay=expected.detailHtml;
             expectedDisplay.replace(QStringLiteral("所填地区"),QStringLiteral("辽宁-沈阳"));
             QCOMPARE(panel.findChild<QTextBrowser*>("retirementResult")->toPlainText(),Plain(expectedDisplay));
+            // Inspect the rendered document, including inherited original wrapper colors.
+            // Plain-text equality alone did not detect pale text on the white surface.
+            const auto document=panel.findChild<QTextBrowser*>("retirementResult")->document();
+            for(QTextBlock block=document->begin();block.isValid();block=block.next()) {
+                const auto background=block.blockFormat().background();
+                QVERIFY(background.style()==Qt::NoBrush || background.color()==QColor(Qt::white));
+                for(auto fragment=block.begin();!fragment.atEnd();++fragment) {
+                    const auto span=fragment.fragment();if(!span.isValid() || span.text().trimmed().isEmpty())continue;
+                    const auto brush=span.charFormat().foreground();
+                    const auto color=brush.style()==Qt::NoBrush?QColor(Qt::black):brush.color();
+                    QVERIFY2(WhiteContrast(color)>=4.5,qPrintable("Unreadable original narrative color: "+color.name()));
+                }
+            }
         }
         ++count;
     }
@@ -266,6 +287,9 @@ void RetirementPensionTest::geometryAndOptionalCapture()
 {
     MainWindow window;window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);QVERIFY(workspace->OpenScenario("pension"));
     auto panel=Panel(workspace);Fill(panel,Example("pension"));
+    // The visual batch shows the user-confirmed 2025 seed after a real region change.
+    panel->SetRegion(QStringLiteral("北京"));panel->SetRegion(QStringLiteral("辽宁-沈阳"));
+    QCOMPARE(panel->findChild<QLineEdit*>("smartTaxInput_localBase")->text().toDouble(),2025.0);
     const QString capture=QString::fromLocal8Bit(qgetenv("SYY_RETIREMENT_CAPTURE_DIR"));if(!capture.isEmpty())QVERIFY(QDir().mkpath(capture));
     for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
         window.resize(size);QTest::qWait(50);

@@ -12,6 +12,7 @@ def copy(source, target):
 parser = argparse.ArgumentParser()
 parser.add_argument('source_commit')
 parser.add_argument('output', type=pathlib.Path)
+parser.add_argument('--checkpoint', default='checkpoint/20261014-retirement-pension-source')
 args = parser.parse_args()
 repo = pathlib.Path(__file__).resolve().parents[1]
 base = pathlib.Path('C:/Users/10255/Documents/财税分析工具验收/财税工资_全模块整合_20261013_01')
@@ -73,7 +74,7 @@ def record(path):
 files = sorted(path for path in output.rglob('*') if path.is_file())
 candidate = {
     'schemaVersion': 1, 'scope': 'internal Issue70 retirement/pension candidate with separate Issue72 local backend trial',
-    'sourceCommit': args.source_commit, 'sourceCheckpoint': 'checkpoint/20261014-retirement-pension-source',
+    'sourceCommit': args.source_commit, 'sourceCheckpoint': args.checkpoint,
     'fixedModuleBase': '11d49319e2e39cd6be86ecff55def5d5366aa50e',
     'backendSourceCommit': backend_sha, 'baseRuntimeSource': manifest['sourceCommit'],
     'baseManifestSha256': sha(base / 'manifest.json'), 'baseResourceManifestSha256': manifest['baseResourceManifestSha256'],

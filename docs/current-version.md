@@ -2,6 +2,8 @@
 
 ## Issue70 退休年龄／养老金源码阶段（2026-10-14）
 
+最新应用修正检查点 `checkpoint/20261014-retirement-pension-contrast`，base/本次源码回退 `1a469e172f8b6bab5de4e468b38e4fa427431ec2`。GUI-70-R1已实际结束并释放：Windows私有11/0/1、共享32/0/0、两截图slot各3/0/0均exit0；两个offscreen崩溃用例原生均通过。首轮7图逐张发现原HTML包裹层浅色字/深背景未完整适配白底，视觉失败保留，预算1/2。只改私有DisplayHtml映射`#050f28/#F0F0F0`，原保存/算法不改；新增每个原样本实际QTextDocument文本片段对比度≥4.5及白底断言，离屏11/0/1通过、完整业务编译通过。新源码/EXE不能沿用_01候选验收；下一步新_02包与R2原生时段，仍用户待验。
+
 包级记录检查点 `checkpoint/20261014-retirement-pension-package-record`，base/本次文档回退 `bc1018f3e8f3aa184bd6da393116872b6bc6822e`；应用树/运行源码仍bc1018f，统一现役包未变。[Draft PR122](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/122)源码阶段5 checks SUCCESS，最终文档head/checks另核。新候选 `C:/Users/10255/Documents/财税分析工具验收/财税工资_退休养老金_20261014_01/START.cmd`，EXE `4422bd96eada87099c139984ca540529fcb65f16af8851f329c98586cb291887`、manifest `07f9fb4665f5f813bcfbbbe53bd63a69e23518ebfc59703ecb53f295afb8ec66`；5604声明文件全核、offscreen健康/安装/四匿名报告通过，PPT可见17/21页CRC/XML通过。两模板只在新包从完整回退包恢复，旧差异保留。
 
 **下一项仍待**：原生窗口、相邻回归与首批7图尚未开始，GUI串行槽等待协调开始回执（68已报告真实释放，并已转发）。截图0/2，不把排队/工具投递当批准；用户未验收，候选尚不作为完成自测交付。源码回退另建11d树，运行回退20261010_02整目录，完整记录与具体可转发请求见下述模块文档。
