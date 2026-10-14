@@ -21,7 +21,7 @@ args = parser.parse_args()
 raw = args.source.read_bytes()
 digest = hashlib.sha256(raw).hexdigest()
 assert digest == 'd147faed93d15ab521b28acbe127ebf6d508f926d1c1e1fde123bfaeddd6290a'
-source = raw.decode('utf-8-sig')
+source = raw.decode('utf-8-sig').replace('\r\n','\n')
 body = source.split('void QKPJSDlg::Calc()', 1)[1].split('{', 1)[1].split('    ui->plainTextEdit->moveCursor', 1)[0]
 body = re.sub(r'QMessageBox::critical\([^;]+;', '', body)
 body = body.replace('return;', 'return QJsonObject();')
@@ -61,7 +61,7 @@ int main(int argc,char** argv) {
     fwrite(bytes.constData(),1,bytes.size(),stdout);return 0;
 }
 '''
-(out/'main.cpp').write_text(cpp, encoding='utf-8')
+(out/'main.cpp').write_text(cpp, encoding='utf-8', newline='\n')
 (out/'oracle.pro').write_text('QT += core\nQT -= gui\nCONFIG += console c++11 release\nTARGET = invoice-source-oracle\nSOURCES += main.cpp\nQMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8\n', encoding='utf-8')
 env = dict(os.environ)
 env['PATH'] = str(args.qt/'bin') + os.pathsep + str(args.mingw/'bin') + os.pathsep + env['PATH']

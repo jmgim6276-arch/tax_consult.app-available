@@ -2,11 +2,11 @@
 
 ## 开票缴税测算模块源码阶段（Issue68，内部候选）
 
-本分支承接 [Issue68](https://github.com/jmgim6276-arch/caishui-suiyue/issues/68)，起点 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，阶段标签 `checkpoint/20261014-invoice-tax-source`，业务PR目标main；仅本模块阶段，不替换下方统一完整包。详见 [模块记录](ui-redesign/INVOICE_TAX_20261014.md)。
+本分支承接 [Issue68](https://github.com/jmgim6276-arch/caishui-suiyue/issues/68)，起点 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，源码标签 `checkpoint/20261014-invoice-tax-source` / `3097808785febe2cab9ba77a8e47d4a973a36219` 保留；本次新文件换行修正标签 `checkpoint/20261014-invoice-tax-source-format`，基点/回退3097808，原文字/中文及数值不变。业务PR目标main；仅本模块阶段，不替换下方统一完整包。详见 [模块记录](ui-redesign/INVOICE_TAX_20261014.md)。
 
 两invoice场景已接入原版同屏私有页面和原源码全文，算法/单位/边界保留。原数值与全文4/0/0、共享纯计算17/0/0、正式样式原生无图5/0/0；首轮8图发现属性组间隔和header控件拉宽，已集中修正，预算1/2，最终原生复核/共享UI与包级验证待续。不能把历史或机械结果当作本轮最终视觉、用户验收或完整产品通过。
 
-模块候选目录 `C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01` 尚待冻结与包身份；Runtime `pending:checkpoint/20261014-invoice-tax-source`，下方现役统一Runtime仍218e未变。两旧费用模板的已知哈希差异和两项讲解组件缺源单列，未覆盖旧包或改旧清单。源码回退另建11d worktree，运行回退使用旧`财税工资_统一整合_20261010_02`整目录。下一步：按协调串行时段完成第2/2轮、无图54场景及消费者，记录完整候选/PR/head/checks后交用户试用；用户验收后由协调者核对合并。
+模块候选目录 `C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01` 尚待冻结与包身份；Runtime `pending:checkpoint/20261014-invoice-tax-source-format`，下方现役统一Runtime仍218e未变。两旧费用模板的已知哈希差异和两项讲解组件缺源单列，未覆盖旧包或改旧清单。源码回退另建11d worktree，运行回退使用旧`财税工资_统一整合_20261010_02`整目录。下一步：按协调串行时段完成第2/2轮、无图54场景及消费者，记录完整候选/PR/head/checks后交用户试用；用户验收后由协调者核对合并。
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
