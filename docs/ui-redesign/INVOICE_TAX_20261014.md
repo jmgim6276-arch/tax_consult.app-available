@@ -9,7 +9,7 @@
 | 业务base / PR目标 | 11d49319e2e39cd6be86ecff55def5d5366aa50e / main |
 | 本模块运行源码 | d16f4f838d14e31ce45f6065fc973681d7334071 / checkpoint/20261014-invoice-tax-html |
 | 应用源码树 | b24845553a4e758d575cdf6c31bcca47e7bad93b |
-| 本次交接标签 | checkpoint/20261014-invoice-tax-handoff（只补记录，Runtime源码不变） |
+| 本次交接标签 | checkpoint/20261014-invoice-tax-handoff-final（基点/文档回退1a50b3222b0e3ec97923e02e9824bfbea0b69269，Runtime源码不变）；此前handoff/evidence标签保留 |
 | 候选入口 | C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01/START.cmd |
 | EXE SHA256 | 1db24751c705dc32d29111e40865c1df771c1cf9c310c85b3bb6d4b880664492 |
 | manifest SHA256 | eb9ef2a39ff202bd8833b8ea70e3dc2e84e4cccaa582cb3b1f83401fb748b344 |
@@ -68,4 +68,4 @@
 
 下一步：用户从新START.cmd试用本模块的两类型、企业/地区/票种、同屏全文、清结果/单位、立即前往和返回、帮助及完整保存。Issue记录用户实际结论、日期与范围，绑定本候选目录/source/manifest/EXE及具体PR head；局部结论不扩大。验收后由协调者核对精确head/依赖/checks执行合并及组合回归，本执行者不自行合main。后改提交须重新说明差异及受影响验收。
 
-????/???Windows??????evidence/invoice-tax-raw-execution-20261014.zip?ZIP CRC????hash????????text?????????????????hash?????JSON?????hash?????zip???????????/??/?????
+原始日志/探针的Windows字节快照另存evidence/invoice-tax-raw-execution-20261014.zip，ZIP CRC及逐项原hash已核对；防止仓库text行尾规范化使远端文本字节与采集时原hash不同。正文JSON保留原采集hash，另绑定该zip。这是证据封装，无业务/测试/图片变更。前一文档阶段经PowerShell默认ASCII管道产生的中文问号已在此UTF8修正，应用源码/候选包不受影响。

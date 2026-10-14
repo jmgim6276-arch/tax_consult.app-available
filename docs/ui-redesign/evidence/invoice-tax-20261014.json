@@ -6,7 +6,7 @@
   "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
   "runtimeSource": "d16f4f838d14e31ce45f6065fc973681d7334071",
   "runtimeCheckpoint": "checkpoint/20261014-invoice-tax-html",
-  "handoffCheckpoint": "checkpoint/20261014-invoice-tax-evidence",
+  "handoffCheckpoint": "checkpoint/20261014-invoice-tax-handoff-final",
   "appTree": "b24845553a4e758d575cdf6c31bcca47e7bad93b",
   "worktree": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-68-invoice-tax",
   "branch": "codex/next-68-invoice-tax",
@@ -520,7 +520,7 @@
     },
     {
       "kind": "install at d16",
-      "command": "<candidate>/program/caishui-ui-shell.exe --verify-install \"<candidate>/????.xlsx\" \"<repo>/build/invoice-delivery/install-verification-3.json\"",
+      "command": "<candidate>/program/caishui-ui-shell.exe --verify-install \"<candidate>/匿名示例.xlsx\" \"<repo>/build/invoice-delivery/install-verification-3.json\"",
       "timeoutMs": 150000,
       "pollMs": 1000,
       "exit": 0,
@@ -549,5 +549,6 @@
     "files": 24,
     "purpose": "preserve exact captured log/probe bytes across repository text line-ending normalization; hashes in logs/probeSnapshot refer to these raw Windows capture bytes",
     "zipCrcAndEntryHashesVerified": true
-  }
+  },
+  "priorEvidenceCheckpoint": "checkpoint/20261014-invoice-tax-evidence"
 }

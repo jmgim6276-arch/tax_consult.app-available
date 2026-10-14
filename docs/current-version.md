@@ -2,7 +2,7 @@
 
 ## 开票缴税测算模块交试用（Issue68，内部独立候选）
 
-[Issue68](https://github.com/jmgim6276-arch/caishui-suiyue/issues/68) / [Draft PR118](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/118)，业务base11d49319e2e39cd6be86ecff55def5d5366aa50e，PR目标main。本次仅交接记录标签checkpoint/20261014-invoice-tax-handoff，基点/Runtime运行源码d16f4f838d14e31ce45f6065fc973681d7334071 / checkpoint/20261014-invoice-tax-html，应用树b24845553a4e758d575cdf6c31bcca47e7bad93b。原源码/格式检查点3097808、fc67b0f保留；仅本模块阶段，不替换下方统一完整包。
+[Issue68](https://github.com/jmgim6276-arch/caishui-suiyue/issues/68) / [Draft PR118](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/118)，业务base11d49319e2e39cd6be86ecff55def5d5366aa50e，PR目标main。本次最终文档标签checkpoint/20261014-invoice-tax-handoff-final，基点/文档回退1a50b3222b0e3ec97923e02e9824bfbea0b69269（此前handoff/evidence标签保留），Runtime运行源码d16f4f838d14e31ce45f6065fc973681d7334071 / checkpoint/20261014-invoice-tax-html，应用树b24845553a4e758d575cdf6c31bcca47e7bad93b。原源码/格式检查点3097808、fc67b0f保留；仅本模块阶段，不替换下方统一完整包。
 
 模块试用入口C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01/START.cmd，EXE SHA256 1db24751c705dc32d29111e40865c1df771c1cf9c310c85b3bb6d4b880664492；manifest SHA256 eb9ef2a39ff202bd8833b8ea70e3dc2e84e4cccaa582cb3b1f83401fb748b344。Qt5.9/MinGW5.3 i686 business_engine Release -O2，全局无-ffloat-store。5527运行+3辅助文件与新清单全部长度/hash匹配；两旧费用模板资源偏差明确继承单列，旧包/旧manifest未改。
 
