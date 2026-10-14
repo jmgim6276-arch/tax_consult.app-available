@@ -9,6 +9,7 @@
 #include "dialogs/socialcontributiondialog.h"
 #include "computedfieldstyle.h"
 #include "salarymeasurementpanel.h"
+#include "invoicetaxpanel.h"
 #include "dialogs/deductionitemsdialog.h"
 #include <QToolButton>
 #include "modulecatalog.h"
@@ -1826,6 +1827,9 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
+    if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel) {
+        m_invoiceTaxPanel->FitResult();return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
@@ -2009,6 +2013,7 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    if(m_invoiceTaxPanel){m_invoiceTaxPanel->SetActive(false);m_invoiceTaxPanel->hide();}
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2115,6 +2120,9 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     m_bonusPanel=nullptr;
     const SmartTaxScenario scenario=CurrentScenario();
+    if(scenario.id=="invoice-general" || scenario.id=="invoice-small") {
+        m_formScenarioId=scenario.id;ShowInvoiceTaxPanel();return;
+    }
     if(scenario.id=="monthly-payroll") {
         m_formScenarioId=scenario.id;ShowMonthlyPayrollPanel();return;
     }
@@ -3159,6 +3167,55 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
         connect(link, &QPushButton::clicked, this, [this, category]() { emit BrowseMaterialsRequested(category); });
         m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
     }
+}
+
+void SmartTaxWorkspace::ShowInvoiceTaxPanel()
+{
+    if(!m_invoiceTaxPanel) {
+        m_invoiceTaxPanel=new InvoiceTaxPanel(m_detail);
+        m_invoiceTaxPanel->allowed=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
+        m_invoiceTaxPanel->scenarioRequested=[this](const QString& id){OpenScenario(id);};
+        m_invoiceTaxPanel->renderReport=[this](const SmartTaxResult& result){return RenderResult(result);};
+        connect(m_invoiceTaxPanel->findChild<CalculatorController*>(),&CalculatorController::BusyChanged,this,[this](bool busy){
+            if(CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small")m_calculate->setEnabled(!busy);
+        });
+        m_invoiceTaxPanel->resultChanged=[this](){
+            if(CurrentScenario().id!="invoice-general" && CurrentScenario().id!="invoice-small")return;
+            ++m_revision;m_resultHtml=m_invoiceTaxPanel->ResultHtml();m_result->setHtml(m_resultHtml);
+            m_export->setEnabled(!m_resultHtml.isEmpty());m_copy->setEnabled(!m_resultHtml.isEmpty());m_openReport->setEnabled(!m_resultHtml.isEmpty());
+        };
+        m_invoiceTaxPanel->materialRequested=[this](const QString& title){
+            if(title==QStringLiteral("签订销售合同")) {
+                for(auto link:m_materialLinks->findChildren<QPushButton*>("smartTaxMaterialLink"))
+                    if(link->property("resourceId").toString()=="doc-55efead5a540291b"){link->click();return;}
+                QMessageBox::information(this,title,QStringLiteral("销售合同资料未找到，请核对完整资料包。"));return;
+            }
+            QString text;
+            if(title==QStringLiteral("3种企业属性的不同"))
+                text=InvoiceTaxDetail::Help("radioButton_ybqy")+"\n\n"+InvoiceTaxDetail::Help("radioButton_gxqy")+"\n\n"+InvoiceTaxDetail::Help("radioButton_xwqy");
+            else if(title==QStringLiteral("一般纳税人和小规模的区别"))text=InvoiceTaxDetail::Help("label_qylx_tip");
+            else if(title==QStringLiteral("一般纳税人计算抵扣汇总"))
+                text=InvoiceTaxDetail::Help("label_cbfplx_tip")+QStringLiteral("\n\n原版进项抵扣汇总讲解组件未提供，当前显示已有的成本发票说明。");
+            else text=QStringLiteral("原版公司三大税种讲解组件未提供，当前资料中没有可核对的完整正文。");
+            QMessageBox::information(this,title,text);
+        };
+        m_bodyLineLayout->addWidget(m_invoiceTaxPanel,1);
+    }
+    m_invoiceTaxPanel->SetScenario(CurrentScenario().id);m_invoiceTaxPanel->SetActive(true);
+    m_inputs=m_invoiceTaxPanel->Inputs();m_currentUnit=m_invoiceTaxPanel->Unit();
+    {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
+    UpdateMaterialLinks();
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
+    m_detail->setStyleSheet(QString());m_detail->setProperty("layoutMode","invoice-tax");
+    m_detail->layout()->setContentsMargins(10,4,10,6);m_detail->layout()->setSpacing(3);
+    m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+    m_categoryTitle->clear();m_categoryTitle->show(); // Keep the existing header's stretch between compact controls.
+    m_scenario->hide();m_moreScenarios->hide();m_description->hide();m_basis->hide();
+    m_annualFrameOuter->hide();m_annualFrameInner->hide();m_recordingCategory->hide();m_breadcrumb->hide();m_introSpacer->hide();
+    m_materialLinks->hide();m_sourceInfoRow->hide();m_supportRow->hide();m_annualLinks->hide();
+    findChild<QPushButton*>("smartTaxBack")->show();m_unitLabel->show();m_unit->show();m_unit->setEnabled(true);
+    m_calculate->setEnabled(!m_invoiceTaxPanel->findChild<CalculatorController*>()->IsBusy());
+    m_invoiceTaxPanel->show();m_resultHtml.clear();
 }
 
 void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
@@ -4480,6 +4537,11 @@ void SmartTaxWorkspace::ChangeUnit(int index)
     }
     SmartTaxRequest::Unit unit=index==0 ? SmartTaxRequest::Yuan : SmartTaxRequest::TenThousandYuan;
     if(unit==m_currentUnit) return;
+    if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel) {
+        if(m_invoiceTaxPanel->SetUnit(unit))m_currentUnit=unit;
+        else {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
+        return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel) {
         QString error;
         if(!m_salaryPanel->ChangeUnit(unit==SmartTaxRequest::TenThousandYuan,&error)) {
@@ -4605,6 +4667,9 @@ void SmartTaxWorkspace::Invalidate()
 
 void SmartTaxWorkspace::InvalidateResult()
 {
+    if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel) {
+        m_invoiceTaxPanel->ClearResult();return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel) {m_salaryPanel->ClearResults();++m_revision;return;}
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Invalidate();return;}
     const bool hadResult=!m_resultHtml.isEmpty();
@@ -4999,6 +5064,9 @@ void SmartTaxWorkspace::UpdateIncomeFormsResultGeometry()
 
 void SmartTaxWorkspace::Calculate()
 {
+    if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel) {
+        m_invoiceTaxPanel->Calculate();return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel){m_salaryPanel->CalculateWage();return;}
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Calculate();return;}
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel){m_monthlyPanel->Calculate();return;}
@@ -5505,12 +5573,14 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const Smart
 }
 
 QString SmartTaxWorkspace::ResultHtml() const {
+    if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel)return m_invoiceTaxPanel->ResultHtml();
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->ResultHtml();
     return m_resultHtml;
 }
 
 bool SmartTaxWorkspace::SaveResult(const QString& path, QString* error) const
 {
+    if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel)return m_invoiceTaxPanel->SaveResult(path,error);
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->SaveResult(path,error);
     if(m_resultHtml.isEmpty()) {
         if(error) *error=QStringLiteral("当前参数尚无有效计算结果。");
