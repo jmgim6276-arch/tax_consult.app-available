@@ -68,9 +68,9 @@
                                        ],
     "nativeFreeze":  {
                          "path":  "build/vehicle-trade-test/freeze-3.json",
-                         "sha256":  "pending freeze after source commit",
+                         "sha256":  "64e20d5731252a29a95456a0187699eded1cb068047029d5255875a3ad49fa3d",
                          "exeSha256":  "65a7b20dc90d749934562ab67e075924217613ca33bd45abdd3f436ceb1026f3",
-                         "status":  "freeze2 superseded by generated header newline normalization; native GUI not started"
+                         "status":  "fixed source1780063194af6f645a2f82dd585d6516ef7d4349 queued; no native GUI start ID received"
                      },
     "visualBudget":  {
                          "oldU7":  "exhausted; preserved",
@@ -79,9 +79,48 @@
                          "captures":  0
                      },
     "candidate":  {
-                      "status":  "not staged",
+                      "status":  "staged; full package health/install/hash verified; native GUI and user acceptance pending",
                       "plannedStart":  "C:/Users/10255/Documents/财税分析工具验收/买车卖车算税_候选_20261014_01/START.cmd",
-                      "userAccepted":  false
+                      "userAccepted":  false,
+                      "verification":  {
+                                           "healthExitCode":  0,
+                                           "installStatus":  "passed",
+                                           "articles":  149,
+                                           "contracts":  1506,
+                                           "reports":  [
+                                                           {
+                                                               "type":  "financial",
+                                                               "format":  "html",
+                                                               "sha256":  "23ebb35c6b9b855e7a7a2f10287b8ce811ba9c2b51015d528199b0a4b2f455e7"
+                                                           },
+                                                           {
+                                                               "type":  "tax",
+                                                               "format":  "html",
+                                                               "sha256":  "034a7d4352a6f348def37c9fe90a035d7371b7561016425c19fe284ee7c9fa43"
+                                                           },
+                                                           {
+                                                               "type":  "financial",
+                                                               "format":  "pptx",
+                                                               "sha256":  "9e4442f2bf9358256fe987c3adcbf08dfcf6cf3432b5bcd69ba5edd817d21407",
+                                                               "xmlFiles":  865,
+                                                               "slides":  40
+                                                           },
+                                                           {
+                                                               "type":  "tax",
+                                                               "format":  "pptx",
+                                                               "sha256":  "5c49cb8f9f139fa91ee561b267701007301890d4d2dcc31c601c8a2f6693881a",
+                                                               "xmlFiles":  1726,
+                                                               "slides":  107
+                                                           }
+                                                       ],
+                                           "manifestEntriesVerified":  5528,
+                                           "nativeGuiVerified":  false,
+                                           "userAccepted":  false,
+                                           "sourceCommit":  "1780063194af6f645a2f82dd585d6516ef7d4349",
+                                           "exeSha256":  "8af488241c4ab2f520a67348f971e285d65fc18bf97a7ab7dd5ed4458c1eeccc",
+                                           "manifestSha256":  "530b16f7d5389fc797cb5c05ad98b37b99b5fe541d65198a4d2503d0f3ae2b9c",
+                                           "candidateStart":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\买车卖车算税_候选_20261014_01\\START.cmd"
+                                       }
                   },
     "runtime":  {
                     "unchanged":  "218e2d329171f54a4b756b75c89b1cad48f9b402",
@@ -99,5 +138,17 @@
                        "两报销模板等价",
                        "统一整合包用户验收",
                        "奖金额外39px压力失败已修复"
-                   ]
+                   ],
+    "sourcePr":  {
+                     "sourceHead":  "1780063194af6f645a2f82dd585d6516ef7d4349",
+                     "remotePeeledTagVerified":  true,
+                     "url":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/134",
+                     "checks":  "3 FAILURE; jobs not started due GitHub account payments/spending limit",
+                     "checkIds":  [
+                                      "115915227280",
+                                      "115914567089",
+                                      "115914563475"
+                                  ]
+                 },
+    "notesCheckpoint":  "checkpoint/20261014-vehicle-trade-candidate-notes"
 }
