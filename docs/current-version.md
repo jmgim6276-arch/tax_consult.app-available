@@ -1,12 +1,13 @@
-# 当前版本与下次续做
+﻿# 当前版本与下次续做
 
 ## 房屋出租算税模块阶段（2026-10-14，用户验收待定）
 
 Issue [76](https://github.com/jmgim6276-arch/caishui-suiyue/issues/76)，检查点 `checkpoint/20261014-property-rental-page-source`；固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，业务分支 `codex/next-76-property-rental`，PR目标main。执行/协调联系及精确SCOPE-76回执见[本模块记录](ui-redesign/PROPERTY_RENTAL_20261014.md)。
+本次原生视觉证据文档提交拟标记 checkpoint/20261014-property-rental-native-visual；Runtime unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402；代码仍为PR #127 head c08edd0。
 
-本阶段恢复参考布局、固定元、原计算正文同屏及真实文章映射；原计算公式不改。原数值8745组含出租3168组、54场景契约/边界、3168组原源全文对照通过；完整business_engine Release -O2编译通过。私有UI离屏用例通过，但缺字体不能代替原生视觉；原生串行时段已申请，两轮截图预算已用0。合同自动填写/完税证明/代开发票或收据及缺源动画按用户裁决单列，暂不可用。尚无用户试用验收。
+本阶段恢复参考布局、固定元、原计算正文同屏及真实文章映射；原计算公式不改。原数值8745组含出租3168组、54场景契约/边界、3168组原源全文对照通过；完整business_engine Release -O2编译通过。私有UI离屏用例5/0/0；原生GUI-76-R1-20261014-2019预检与视觉各5/0/0、exit0，1248×828/1360×860全正文可见，首轮截图预算1/2（私测EXE，不是候选包窗口验收）。证据及PNG见模块记录。合同自动填写/完税证明/代开发票或收据及缺源动画按用户裁决单列，暂不可用。尚无用户试用验收。
 
-Runtime `pending:checkpoint/20261014-property-rental-page-source`：新候选尚未完成验证。下方统一完整包入口、运行源码与旧包保持原状；两份费用报销模板旧包漂移仍存在，新候选仅可从已核验回退资源恢复并记来源。回退使用下方20261010_02整目录；源码在11d另建工作树。下一步完成同源原生核验和完整候选健康/四报告检查，更新精确manifest/EXE/远端PR证据，交本会话用户试用；执行者不合并。
+Runtime `pending:checkpoint/20261014-property-rental-page-source`：新候选尚未完成验证。下方统一完整包入口、运行源码与旧包保持原状；两份费用报销模板旧包漂移仍存在，新候选仅可从已核验回退资源恢复并记来源。回退使用下方20261010_02整目录；源码在11d另建工作树。完整候选offscreen健康和匿名财务/税务HTML/PPTX生成已通过，5529项manifest声明文件核对通过；候选manifest/EXE身份见模块记录。候选自身PID窗口/正常WM_CLOSE、R10零租金裁决及用户试用验收仍待完成；运行源码未变。执行者不合并。
 
 ## 统一现役包（本模块候选不替换）
 
@@ -48,3 +49,5 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 运行回退用 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` **整目录**，源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`、EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`未变。各模块候选、旧包、工作树、分支和测试输出全部保留，未清理；全局记忆／客户发行／部署不在范围。
 
 交接时先核对本标签、远端PR/head/checks、Issue52与模块Issue，确认本轮已合入事实。后续新功能按其Issue与本固定基线另开任务；新整合包试用验收独立记录。全部历史快照见 [历史版本](current-version-history.md)。
+
+

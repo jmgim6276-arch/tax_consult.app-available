@@ -1,4 +1,4 @@
-# 房屋出租算税：页面与原正文恢复
+﻿# 房屋出租算税：页面与原正文恢复
 
 任务：https://github.com/jmgim6276-arch/caishui-suiyue/issues/76 。父协调任务 #66。
 固定起点 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，分支 `codex/next-76-property-rental`，工作树 `C:/Users/10255/.codex/worktrees/caishui-next-76-property-rental`。
@@ -37,3 +37,16 @@
 运行回退 `财税工资_统一整合_20261010_02` 整目录；源码回退在11d另建worktree，保留现场。
 保留：整合包用户整体验收待记，奖金压缩39px历史压力失败，干净Windows/生产账号/全部原报告等价未验。
 下一步：同源正式样式原生机械检查及预算内截图，完成候选验证、阶段提交/标签/Draft PR，交本会话用户试用。执行者不自行合并。
+
+## 阶段提交后的实际进展与恢复点
+
+Draft [PR127](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/127) 已提交，远端head及标签peeled均 `c08edd0a7e0f6d831bfb5c473a5197e84d906afc`，标签 `checkpoint/20261014-property-rental-page-source`。Git连接重置两次后通过Git Data API传输相同对象，tree/commit/annotated tag SHA均匹配。远端三项FAILURE的实际注释均为GitHub计费/额度导致job未启动；九项本地静态退出0。
+
+候选 `C:/Users/10255/Documents/财税分析工具验收/房屋出租算税_内部候选_20261014_01/START.cmd` 已创建，源码c08edd0，EXE `08e43755bd5b53318e729f48d125fda052d261e998cc1a5420f0d62c0f0d8849`，manifest `5cb29c155a869b6feba8a72d41bc254ed8e2dcc641e68294a9e2f6fdaa030775`。5529声明文件核对通过；隔离开发PATH的offscreen健康0、匿名财务/税务HTML/PPTX安装验证0。不是原生窗口通过或用户验收；当前尚不作为完成的试用交付。
+
+最终私有测试输入冻结在build/property-rental-report-test/gui-source-identity-03.json；正式样式测试EXE `fbd5a507f8f4da3626d954899a1bad47b92a9272eda857349a6f60415dec6101`。offscreen5/0/0（包括核定草稿恢复和输入边界）仅机械证据。扩展共享offscreen的monthly表格最大滚动1而期望0失败，在app/tests与11d相同的原整合binary同环境复现；未改断言。完整记录见[evidence](evidence/property-rental-stage-20261014.json)。
+
+R10待用户裁决：[零月租金差异](https://github.com/jmgim6276-arch/caishui-suiyue/issues/76#issuecomment-6166984640)。现有引擎允许0元，原版UI则提示“请输入月租金”；原版正文不定义0/0综合税率。用户会话已问恢复原版提示或保留0计算且税率显示“—”，未收到答案前不擅改零值合同，现有候选不宣称该边界完成。
+
+私有测试EXE的原生GUI槽 GUI-76-R1-20261014-2019 已完成并释放：同源EXE `fbd5a507…`，正式Fusion/微软雅黑UI/QSS/DPI/图标；预检和视觉各5通过/0失败/0跳过、exit0，1248×828与1360×860各一张原生截图，完整正文178px且无裁切。首次仅因子进程PATH缺Qt退出-1073741515，未进入测试；设置项目Qt5.9/MinGW5.3路径后同EXE通过。累计截图轮次1/2，PNG与SHA、槽记录见同目录证据。候选包自身PID窗口及正常WM_CLOSE仍未运行；没有共享GUI测试或用户试用验收。R10零租金口径待用户裁决。
+
