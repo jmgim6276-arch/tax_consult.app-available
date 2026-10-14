@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## Issue84 税负率倒算成本独立阶段（2026-10-14，未合入）
+
+任务 [Issue84](https://github.com/jmgim6276-arch/caishui-suiyue/issues/84)，独立分支 `codex/next-84-tax-cost`，业务基线/源码回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；阶段标签 `checkpoint/20261014-tax-cost-84-source`。双场景同屏、固定元、原完整正文、两行业参考弹窗和私有动画资源已实施，Engine未改。完整business_engine Release编译通过；私有离屏8/0/1按需视觉Skip，共享数值7/0/0（54场景、8745原oracle）。原生GUI/本轮4图/新包实测/用户验收待记；所得税原动画分母与测算口径冲突待本会话用户裁决。详见 [模块记录](tax-cost-84.md)。
+
+统一运行包身份仍为下文218e/c5ed/3b1e；本阶段未替换统一包，不继承旧模块用户验收。下一步由协调者排原生验证、完成口径裁决与独立候选，再核Draft PR/head/checkpoint/checks；执行者不合并。旧包两费用报销XLS哈希差异保留，只有新候选可按匹配哈希从回退整包取新副本。运行回退仍“财税工资_统一整合_20261010_02”整目录；保留原现场。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包
