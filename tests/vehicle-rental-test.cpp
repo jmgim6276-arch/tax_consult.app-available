@@ -6,17 +6,42 @@
 #include <QTextDocument>
 #include <QTemporaryDir>
 #include <QDir>
+#include <QDesktopServices>
+#include <QUrl>
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
 #include "vehiclerentalpanel.h"
+
+class VehicleRentalUrlRecorder:public QObject {
+    Q_OBJECT
+public:
+    QUrl opened;
+public slots:
+    void Capture(const QUrl& url){opened=url;}
+};
 
 class VehicleRentalTest:public QObject {
     Q_OBJECT
 private slots:
     void modalTransaction();
     void completeResultAndAba();
+    void contractEntry();
     void capture();
 };
+
+void VehicleRentalTest::contractEntry()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("vehicle-rental"));
+    const auto links=workspace->findChildren<QPushButton*>("vehicleRentalLink");QCOMPARE(links.size(),5);
+    QPushButton* contract=nullptr;int enabled=0;
+    for(auto link:links){if(link->isEnabled())++enabled;if(link->property("resourceId").toString()=="doc-22fa5d5d8e1b6bb6")contract=link;}
+    QCOMPARE(enabled,3);QVERIFY(contract);QVERIFY(contract->isEnabled());
+    VehicleRentalUrlRecorder recorder;QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+    contract->click();QDesktopServices::unsetUrlHandler("file");
+    QVERIFY(recorder.opened.isLocalFile());QVERIFY(QFileInfo::exists(recorder.opened.toLocalFile()));
+    QVERIFY(recorder.opened.toLocalFile().endsWith(QStringLiteral("/templates/租车协议.docx")));
+}
 
 void VehicleRentalTest::modalTransaction()
 {

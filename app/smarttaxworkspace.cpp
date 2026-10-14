@@ -4130,6 +4130,7 @@ void SmartTaxWorkspace::BuildVehicleRentalPanel()
     m_unit->hide();m_unitLabel->hide();m_resultUnitLabel->hide();m_sourceInfoRow->hide();
     findChild<QPushButton*>("smartTaxBack")->hide();findChild<QPushButton*>("smartTaxParameters")->hide();
     m_copy->hide();m_export->hide();m_openReport->hide();m_resultSpacer->hide();
+    m_resultTitle->setText(QStringLiteral("结果"));
     m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -4145,7 +4146,7 @@ void SmartTaxWorkspace::BuildVehicleRentalPanel()
     auto actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());actions->setStretch(0,1);
     for(int i=0;i<actions->count();++i)if(actions->itemAt(i)->spacerItem())actions->setStretch(i,1);
     const QList<QPair<QString,QString>> links={
-        {QStringLiteral("签订租车合同"),"doc-4476b5a8d3377984"},
+        {QStringLiteral("签订租车合同"),"doc-22fa5d5d8e1b6bb6"},
         {QStringLiteral("月租金1000以下写收据入账"),QString()},
         {QStringLiteral("月租金定多少合适？"),"article-3-25-1"},
         {QStringLiteral("4种私车公用方式的对比"),QString()},

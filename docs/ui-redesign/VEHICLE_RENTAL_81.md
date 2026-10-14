@@ -34,6 +34,14 @@ GUI-81-N0-20261014-B01实际exit1、3Pass/1Fail/0Skip、0图：completeResultAnd
 
 ## 包与回退
 
+### 首轮视觉后修正（第二源码阶段）
+
+B03实际私有4/0/0、共享4/0/0，专用capture3/0/0、6张、视觉1/2；全部PNG已逐图查看。字段、原文和错误区无裁切/滚动。合同入口却因绑定`doc-4476b5a8d3377984`（scenarios为空）而禁用，不能归类为缺少来源。实际索引明确关联`vehicle-rental`的原版模板为`doc-22fa5d5d8e1b6bb6`、`templates/租车协议.docx`，第二阶段改正此ID并增加点击目标检查，同时将结果标题改为“结果”。原缺原文的两项仍禁用。未改变计算、原文、金额含义或公共接口。
+
+第二源码检查点`checkpoint/20261014-vehicle-rental-contract-entry`，完整business_engine和私有测试编译exit0，原生/最终视觉待排。旧ef51569/01包与第一轮图片保留；后续候选02另建。
+
+PR130三个远端检查实际FAILURE，三条GitHub annotation均为账号付款或spending limit导致任务未启动；不是本地测试结果的替代。01的无GUI健康/安装/导出结构均通过，Hidden探针初始MainWindowHandle=0超时，随后按PID枚举找到真实Qt窗口，WM_NULL/WM_CLOSE成功并退出；退出码null未捕获，不写0。最终候选将用保留Process.Handle的探针补证。
+
 统一现役包保持 `财税工资_全模块整合_20261013_01/START.cmd`，运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402`，不因模块源码改动改写身份。新候选由 `scripts/package-vehicle-rental.py` 在新目录生成，保留完整依赖，独立哈希清单及用户未验收状态。旧包两份报销XLS漂移保留；只允许在新候选从已验证回退包恢复原清单哈希，详细来源写入新清单。
 
 运行回退使用 `财税工资_统一整合_20261010_02` 整目录；源码回退另建11d工作树，保留当前现场。历史奖金额外压缩39px失败、统一包用户整体验收待记、干净Windows/生产账号/全部原报告等价未验仍有效。用户本任务验收尚未发生。

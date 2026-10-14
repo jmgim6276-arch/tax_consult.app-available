@@ -2,6 +2,10 @@
 
 ## Issue81 租车租金算税独立候选（进行中）
 
+第二源码阶段 `checkpoint/20261014-vehicle-rental-contract-entry` 修正首轮视觉发现的合同入口绑定：使用索引明确关联本场景的原版 `doc-22fa5d5d8e1b6bb6/templates/租车协议.docx`，结果栏标题对齐“结果”；新增实际点击目标测试。仅此显示/绑定差异，完整业务和私有测试编译通过，最终原生复验待执行。下述第一源码阶段及01候选均保留，后续02候选另建，不能沿用01截图覆盖新行为。
+
+第一源码 `ef51569040a69d96f4940c85e2ba7c2efa2d1c86` 的B03原生私有4/0/0、共享4/0/0、首轮6图3/0/0已经完成，视觉1/2；Hidden真实主窗口路径/响应/关闭和进程退出已证，ExitCode未捕获(null)，原20秒探针失败保留。01包5531声明hash/bytes、健康/安装和四类实际导出检查通过（财务17页、税务21页）。PR130已OPEN/Draft，远端源码head/tag一致；三项Source checks因GitHub账号付款/额度未启动而FAILURE，需仓库所有者恢复，不改写为代码检查通过。最终02原生/视觉/用户验收仍待。
+
 [Issue81](https://github.com/jmgim6276-arch/caishui-suiyue/issues/81) 从固定业务基线 `11d49319e2e39cd6be86ecff55def5d5366aa50e` 独立推进，分支 `codex/next-81-vehicle-rental`，Draft PR目标main。本源码阶段检查点 `checkpoint/20261014-vehicle-rental-ui-source` 仅记录构建/数值验证，界面阶段未完成。只改本场景布局、固定元、协议/员工控件和完整原文结果显示；公式和原文oracle不变，未修改MainWindow。共享范围已有父Issue66协调回执，详见 [模块记录](ui-redesign/VEHICLE_RENTAL_81.md)。
 
 最新源码非界面回归10/0/0，完整business_engine Release及私有/共享测试编译exit0，UI结构静态检查通过；原生首批3/1/0（弹窗按钮可见性失败，正文及ABA通过），保留原失败断言，新增显示前置屏障后待复验。B02未启动即撤回；B03新增返回首页失效、弹窗切页销毁保护和独立原文/滚动断言，等待串行许可。尚无用户验收结论，Runtime为pending本检查点；下方统一包入口和身份继续有效，不能用本次编译产物替代统一完整包。旧包两份费用报销XLS与清单哈希不符的已知事实保持，后续新候选若从回退包恢复原哈希，单列来源，不修改旧包。
