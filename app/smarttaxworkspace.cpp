@@ -1,5 +1,6 @@
 #include "smarttaxworkspace.h"
 #include "bonusplanningpanel.h"
+#include "invoiceupliftpanel.h"
 #include "severancepanel.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
@@ -1716,7 +1717,12 @@ QVariantMap SmartTaxWorkspace::DefaultSampleDraft(const SmartTaxScenario& scenar
 
 void SmartTaxWorkspace::RestoreDraft(const QString& id, bool invoiceTypeOnly)
 {
-    const QVariantMap draft=m_drafts.value(id);
+    QVariantMap draft=m_drafts.value(id);
+    if(id=="invoice-uplift" && draft.value("_unit").toInt()==int(SmartTaxRequest::TenThousandYuan)) {
+        bool valid=false;const double value=draft.value("gross").toString().toDouble(&valid);
+        if(valid)draft["gross"]=QString::number(value*10000.0,'f',2);
+        draft["_unit"]=int(SmartTaxRequest::Yuan);m_drafts[id]=draft;
+    }
     if(draft.isEmpty()) return;
     if(id=="bonus-planning" && m_bonusPanel) {
         if(!invoiceTypeOnly)m_bonusPanel->Restore(draft);
@@ -1824,10 +1830,45 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
     }
 }
 
+void SmartTaxWorkspace::UpdateInvoiceUpliftGeometry()
+{
+    m_body->setOrientation(Qt::Vertical);m_body->setHandleWidth(15);
+    m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
+    if(m_bodyLineLayout)m_bodyLineLayout->setAlignment(m_body,Qt::Alignment());
+    if(auto layout=qobject_cast<QVBoxLayout*>(m_body->widget(0)->layout()))layout->setSpacing(20);
+    m_formScroll->setMinimumHeight(0);m_formScroll->setMaximumHeight(QWIDGETSIZE_MAX);
+    m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_form->invalidate();m_form->activate();
+    const int inputHeight=m_inputForm->sizeHint().height()+m_actionRowHost->sizeHint().height()+20;
+    m_body->widget(0)->setFixedHeight(inputHeight);
+    m_body->widget(1)->setMinimumHeight(180);m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
+    m_body->setStretchFactor(0,0);m_body->setStretchFactor(1,1);m_body->setSizes({inputHeight,1});
+    m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_actionGap->setFixedWidth(223);
+    m_actionLead->setFixedWidth(qMax(0,(m_actionRowHost->width()-481)/2));
+}
+
+void SmartTaxWorkspace::OpenInvoiceUpliftMargin()
+{
+    if(CurrentScenario().id!="invoice-uplift" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    auto type=qobject_cast<QComboBox*>(m_inputs.value("general"));
+    QPointer<QLineEdit> input=qobject_cast<QLineEdit*>(m_inputs.value("burden"));
+    if(!type || type->currentData().toInt()!=0 || !input)return;
+    const auto revision=m_revision;
+    InvoiceUpliftUi::MarginDialog dialog(input->text(),this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    if(!input || CurrentScenario().id!="invoice-uplift" || revision!=m_revision ||
+        (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    if(!dialog.SelectedPercent().isEmpty())input->setText(dialog.SelectedPercent());
+}
+
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
+    if(CurrentScenario().id=="invoice-uplift") {UpdateInvoiceUpliftGeometry();return;}
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
     if(CurrentScenario().id=="people-planning") {
         if(m_bodyLineLayout)m_bodyLineLayout->setAlignment(m_body,Qt::Alignment());
@@ -2009,6 +2050,10 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    if(m_formScenarioId=="invoice-uplift") {
+        m_result->setVerticalScrollBarPolicy(m_invoiceResultVertical);
+        m_result->setHorizontalScrollBarPolicy(m_invoiceResultHorizontal);
+    }
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2122,7 +2167,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_drafts.insert(scenario.id,DefaultSampleDraft(scenario));
     const int unit=m_drafts.value(scenario.id).value("_unit").toInt();
     m_currentUnit=unit==int(SmartTaxRequest::TenThousandYuan)?SmartTaxRequest::TenThousandYuan:SmartTaxRequest::Yuan;
-    if(scenario.id=="batch-planning")m_currentUnit=SmartTaxRequest::Yuan;
+    if(scenario.id=="batch-planning" || scenario.id=="invoice-uplift")m_currentUnit=SmartTaxRequest::Yuan;
     {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
     UpdateMaterialLinks();
     m_description->setText(Presentation(scenario.id).value("description").toString(scenario.description));
@@ -2281,8 +2326,8 @@ void SmartTaxWorkspace::ChangeScenario()
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison && !batch);m_export->setVisible(!sample && !comparison);
-    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income");
-    m_result->setContextMenuPolicy(scenario.id=="annual-planning"?
+    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income" && scenario.id!="invoice-uplift");
+    m_result->setContextMenuPolicy(scenario.id=="annual-planning" || scenario.id=="invoice-uplift"?
         Qt::NoContextMenu:Qt::CustomContextMenu);
     if(!multiSource && !dualVat) {
         m_resultActionsLayout->insertWidget(2,m_openReport);
@@ -2364,7 +2409,7 @@ void SmartTaxWorkspace::ChangeScenario()
         equity?QSizePolicy::Maximum:QSizePolicy::Preferred);
     m_calculate->setAccessibleName(m_calculate->text());
     m_export->setText(report?QStringLiteral("保存 HTML 报告"):QStringLiteral("保存测算单"));
-    m_unit->setEnabled(scenario.id!="equity-structure" && !batch);
+    m_unit->setEnabled(scenario.id!="equity-structure" && !batch && scenario.id!="invoice-uplift");
     if(scenario.id=="salary") {
         setMinimumHeight(0);m_detail->setMinimumHeight(0);
         m_description->hide();m_sourceInfoRow->hide();m_supportRow->hide();m_status->hide();
@@ -2516,7 +2561,7 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="gross" || f.id=="social" || f.id=="special");
         const bool incomeFormsFieldAction=scenario.id=="income-forms" &&
             (f.id=="social" || f.id=="special");
-        if((scenario.id!="annual-planning" || annualFieldAction) &&
+        if(scenario.id!="invoice-uplift" && (scenario.id!="annual-planning" || annualFieldAction) &&
             (scenario.id!="income-forms" || incomeFormsFieldAction) &&
             (scenario.id!="people-planning" || peopleFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
@@ -3218,15 +3263,29 @@ void SmartTaxWorkspace::ArrangeFields()
         m_form->setSpacing(4);
         return;
     }
+    if(scenario.id=="invoice-uplift") {
+        m_invoiceResultVertical=m_result->verticalScrollBarPolicy();
+        m_invoiceResultHorizontal=m_result->horizontalScrollBarPolicy();
+        m_form->addWidget(InvoiceUpliftUi::Fields(m_inputForm,m_fieldCells,m_inputs,m_fieldLabels,
+            AnnualFieldIcon(true),[this](){OpenInvoiceUpliftMargin();}));
+        QPushButton* contract=nullptr;
+        for(auto button:m_materialLinks->findChildren<QPushButton*>("smartTaxFillTemplate"))
+            if(button->text().contains(QStringLiteral("开票加点"))) {contract=button;break;}
+        const auto links=InvoiceUpliftUi::FooterLinks(m_result->parentWidget(),contract,
+            [this](){return !m_authorization || m_authorization->Allows("smart-tax");});
+        if(auto item=m_resultActionsLayout->itemAt(m_resultActionsLayout->count()-1))
+            if(item->spacerItem()) {m_resultActionsLayout->takeAt(m_resultActionsLayout->count()-1);delete item;}
+        m_resultActionsLayout->setSpacing(8);
+        for(auto link:links) {m_resultActionsLayout->addWidget(link,1);m_footerLinks<<link;}
+        return;
+    }
     if(IsSampleScenario(scenario.id)) {
-        QStringList ids;
-        if(scenario.id=="invoice-uplift") ids=QStringList()<<"incomeRate"<<"general"<<"gross"<<"invoiceType"<<"region"<<"burden"<<"supplierUplift";
-        else ids=QStringList()<<"linked"<<"gross"<<"social"<<"fund"<<"special"<<"months"<<"socialMin"<<"socialMax"<<"pensionRate"<<"medicalRate"<<"unemploymentRate"<<"fundMin"<<"fundMax"<<"fundRate"<<"extraFundRate";
+        const QStringList ids={"linked","gross","social","fund","special","months","socialMin","socialMax",
+            "pensionRate","medicalRate","unemploymentRate","fundMin","fundMax","fundRate","extraFundRate"};
         QWidget* fields=new QWidget(m_inputForm);
         fields->setProperty("fieldIds",ids); fields->setProperty("columns",1);
         QGridLayout* grid=new QGridLayout(fields);
         grid->setContentsMargins(0,0,0,0); grid->setHorizontalSpacing(0); grid->setVerticalSpacing(5);
-        if(scenario.id=="invoice-uplift") grid->setRowMinimumHeight(1,53);
         for(int i=0;i<ids.size();++i) if(m_fieldCells.contains(ids[i])) {
             grid->addWidget(m_fieldCells[ids[i]],i,0);
             m_fieldCells[ids[i]]->show();
@@ -4032,6 +4091,8 @@ void SmartTaxWorkspace::UpdateConditionalFields()
             IsSampleScenario(id)?(selected("general")==1?QStringLiteral("企业增值税税负率"):QStringLiteral("企业毛利率")):
             (selected("general")==1?QStringLiteral("本企业或行业增值税税负率（%）"):QStringLiteral("本企业或行业毛利率（%）")));
     }
+    if(id=="invoice-uplift")
+        if(auto edit=findChild<QToolButton*>("invoiceUpliftMarginEdit"))edit->setVisible(selected("general")==0);
     if(id.startsWith("personal-business")){visible("costOrProfitRate",selected("assessed")==0);visible("profitRate",selected("assessed")==1);}
     if(id.startsWith("loan-")){visible("unpaidCapital",selected("capitalPaid")==0);visible("annualRate",selected("chargeInterest")==1);}
     if(id=="vehicle-rental"){
@@ -4475,7 +4536,7 @@ void SmartTaxWorkspace::RefreshEquityBoard()
 
 void SmartTaxWorkspace::ChangeUnit(int index)
 {
-    if(CurrentScenario().id=="monthly-payroll") {
+    if(CurrentScenario().id=="monthly-payroll" || CurrentScenario().id=="invoice-uplift") {
         const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
     }
     SmartTaxRequest::Unit unit=index==0 ? SmartTaxRequest::Yuan : SmartTaxRequest::TenThousandYuan;
@@ -5263,7 +5324,7 @@ void SmartTaxWorkspace::CalculationFinished()
                 detail.replace(QStringLiteral("<th>")+QString::fromUtf8(heading.first)+QStringLiteral("</th>"),
                     QStringLiteral("<th>")+QString::fromUtf8(heading.second)+QStringLiteral("</th>"));
             m_result->setHtml(AnnualSamePagePreview(detail));
-        } else m_result->setHtml(BlueSamplePreview(CompactResultPreview(result,m_result->fontMetrics(),m_result->width())));
+        } else m_result->setHtml(InvoiceUpliftUi::FullPreview(BlueSamplePreview(result.detailHtml)));
         m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
         m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         m_result->verticalScrollBar()->setValue(0);

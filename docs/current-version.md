@@ -2,6 +2,16 @@
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
+## 本分支模块阶段：开票加点测算（Issue74，用户验收待记）
+
+此段只记录本任务，不改变下方统一交付结论。任务：[Issue74](https://github.com/jmgim6276-arch/caishui-suiyue/issues/74)，父任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)；分支 `codex/next-74-invoice-uplift`，PR目标 `main`。固定业务Base `11d49319e2e39cd6be86ecff55def5d5366aa50e` / `checkpoint/20261013-module-integration-closeout`；本阶段拟检查点 `checkpoint/20261014-invoice-uplift-source`，Runtime `pending:checkpoint/20261014-invoice-uplift-source`。蓝白原版布局、固定元、毛利率参考弹窗和全文同屏结果见[模块记录](ui-redesign/INVOICE_UPLIFT_QT_20261014.md)。具体PR/head、视觉和候选身份由后续冻结凭证填写，不将未提交源码当成已交付版本。
+
+本次已实际完成原生N0七slots（10/0/0，无图）、两个窗口各144组全文及保存核验，私有／共享测试和完整business_engine均编译exit0。静态10项9通过，`build-readiness`未识别两份构建生成头的原失败保留。用户74-R1仅做毛利率弹窗、不新增社保／专项；74-R2本次额外最多2轮自动视觉，历史U2预算不重置，实际用量按模块凭证记录。共享扩展回归、视觉与完整候选仍在进行，用户验收待本会话实际结论。
+
+统一现役包继续使用下方 `财税工资_全模块整合_20261013_01/START.cmd`，源码／manifest／EXE身份不变。2026-10-14本轮实际扫描5530项，5528匹配；两份费用报销模板（横版3行、竖版6行）仍与原manifest不符，旧包／清单保留。新候选只能在新目录中从完整回退包提取符合原声明哈希的两模板，并逐项记录来源，不覆盖旧包、不改旧清单。统一包历史“全部匹配”记录不是本轮复核结果。
+
+本轮协调：Codex / 本机codex_tui / `01a13595-be84-7423-8a84-0296b2ee751e`；执行回邮 `01a135a2-0c8c-7862-8fc1-7ef05cb3a253`。已取得具体共享块回执，不再重复等待范围；GUI每批另等实际开始编号。旧协调ID仅历史依据。源码回退另建worktree至固定11d；运行回退使用下方 `财税工资_统一整合_20261010_02`整目录。下一步：完成共享无图与已授权最多2轮视觉，绑定新候选完整包及远端PR/head/checkpoint后交用户试用；协调者核验后合并，执行者不合main。
+
 ## 唯一现役检查点与运行包
 
 - 下一批固定基线／本次文档交接检查点：`checkpoint/20261013-module-integration-closeout`，起点为已合入且本机重新验证的主线 `d9677cca84f80dead0c98295f4bc3da38beeb213`。收尾短期分支 `codex/module-integration-closeout-20261013` 的文档PR目标main；最终head／标签／checks和合并状态由远端及Issue52核对。不要把附注标签对象SHA当成提交SHA。

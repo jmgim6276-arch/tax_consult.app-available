@@ -1,0 +1,49 @@
+# 开票加点测算：原版同屏布局与毛利率弹窗
+
+任务：[Issue74](https://github.com/jmgim6276-arch/caishui-suiyue/issues/74)，父任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)。固定业务起点 `11d49319e2e39cd6be86ecff55def5d5366aa50e` / `checkpoint/20261013-module-integration-closeout`，分支 `codex/next-74-invoice-uplift`，PR目标 `main`。文档快照 `checkpoint/20261013-next-round-launch-kit` 只作规则参考，不改变业务起点；PR115/116不是运行依赖。
+
+## 目标、来源与边界
+
+用户2026-10-14提供《开票加点测算.txt》并要求完成、交付新入口。图2只定义布局、控件、交互、文案与图标位置；沿用现有蓝白配色、字体和计算。图3提供22项历史行业毛利率参考，不代表当期统计值或新税收规则。输入文件、三幅图及原计算源的哈希见[来源凭证](evidence/invoice-uplift-reference-20261014.json)，私有原图和源码没有复制到仓库。
+
+74-R1用户裁决：本页不增加社保／专项，仅做毛利率弹窗。74-R2用户裁决：本次允许额外最多2轮自动视觉核验，旧U2预算保留；实际用量由本模块验证凭证记录，不随新会话重置。
+
+本页固定元，隐藏全部分类、单位选择及所有问号；两行企业选项、五行交易字段，毛利率右侧铅笔入口。弹窗选择后还需确定才回填，取消不改输入或结果；重新打开按当前数值预选，未知值不强选。一般纳税人的增值税税负率仍由用户输入，不套用毛利率表。直接显示全部原计算正文，隐藏完整报告入口；完整HTML保存仍使用未经预览改写的原计算结果。
+
+底部保留五个原版标题：合同复用当前真实开票加点销售合同填写入口；三组说明只读现有原版字段原文，不冒充原动画；“增值税税负率计算方法”缺少原内容，保留禁用入口及缺源提示，不编造政策或方法。原版行业弹窗实现缺源，由用户提供的表格图恢复数据和选择行为。
+
+## 修改归属、接口与联系
+
+共享范围以[范围回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/74#issuecomment-6165748424)和[单处捕图IO回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/74#issuecomment-6165956781)为准：`SmartTaxWorkspace`仅修改精确 `invoice-uplift` 场景的装配、布局、固定元、草稿归一、全文预览、弹窗及退出恢复；共享测试仅更新该场景过时的问号、上下文菜单、单位期望，并将一处无保护捕图改用原有guard。其他数值、144组oracle、错误、保存和异步判定保留。
+
+私有实现 `app/invoiceupliftpanel.h`；私有测试 `tests/invoice-uplift-panel-test.cpp/.pro`；私有打包器 `scripts/stage-invoice-uplift.py`。没有修改MainWindow、全局样式、资源／构建清单、计算引擎或其他模块实现。
+
+公开业务接口没有增加。输入继续使用 `SmartTaxRequest`，本页金额固定元，百分比按原引擎约定；输出仍为原 `SmartTaxResult`。消费者为现有Workspace显示、复制与完整HTML保存。参数变更使结果失效；异步完成必须匹配既有请求版本；弹窗回填另外核对场景、输入存活、版本和权限。离开本页恢复结果滚动策略及共享布局，其他页保留各自单位和草稿。
+
+| 职责 | 平台／服务／真实回邮ID | 状态 |
+| --- | --- | --- |
+| 执行 | Codex / 本机codex_tui / `01a135a2-0c8c-7862-8fc1-7ef05cb3a253` | 独立worktree `C:/Users/10255/.codex/worktrees/caishui-invoice-uplift-20261014` |
+| 本轮协调 | Codex / 本机codex_tui / `01a13595-be84-7423-8a84-0296b2ee751e` | 已收到真实范围回执及N0开始／结束回执；工具投递成功不替代回执 |
+| 用户 | 本执行会话 | 最终试用验收待记，执行者不自行合并 |
+
+## 本轮验证
+
+Qt5.9 / MinGW5.3 i686 Release。私有测试按正式程序设置Fusion、Microsoft YaHei UI 10pt、原QSS、HighDPI及原图标。支持窗口1248×828、1360×860；没有新增更小窗口支持。
+
+GUI-74-N0：10 Pass / 0 Fail / 0 Skip，exit=0，无截图。覆盖144组原版正文哈希、元／万元同输入等价、输入边界；两个窗口各144组完整显示及无滚动；保存全文逐字节相等；弹窗未选／选择／取消／确定／重开；参数错误、异步过期、权限失效及切页返回。该轮绑定六输入快照 `5ae011e3563dbaea944075730945102cf5349e7ec496773ed2e73762e8e5c1e8` 和测试EXE `41895f82145b4ffe4e161ac4d91b2e751884aca8814066e1ca8e872f84710767`，它们不是源码提交身份。
+
+完整 `business_engine` Release `-O2` 已实际编译exit0；全局无 `-ffloat-store`，既有注销报告单文件例外保留。静态10项中9项通过；`build-readiness.ps1` 报 `caishui-version.h`、`account-endpoint.h` 未解析，原门槛只扫描源码目录、未识别构建生成头及条件包含；原失败保留，未改脚本，不能将其写成通过。实际qmake构建与静态门槛分开记录。首次私有测试编译因Qt5.9不支持 `qEnvironmentVariable` 失败，改用 `qgetenv` 后重编通过，原失败日志保留。
+
+共享受影响回归、视觉轮次和完整候选验证尚在进行，以后续冻结凭证为准。历史测试数字不计入本轮通过。首个ABA采用本基线 `invoice-uplift→annual-planning→invoice-uplift`；与本轮Issue68新实现的组合由协调者在冻结两个head后另行安排，未将基线组合扩写为新模块整合通过。
+
+## 完整包、回退与用户验收安排
+
+统一现役包仍是 `C:/Users/10255/Documents/财税分析工具验收/财税工资_全模块整合_20261013_01/START.cmd`，Runtime `218e2d329171f54a4b756b75c89b1cad48f9b402`；manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`，EXE `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。本次实际扫描5530项中5528匹配，横版3行／竖版6行两份费用报销模板不符原清单，旧包和证据原样保留。
+
+本模块新候选尚待源码冻结后组装。私有打包器先核验全部继承文件，只允许上述两项已知差异；在**新目录**中取完整回退包里符合原声明哈希的原模板，并在新manifest逐项说明来源，不覆盖旧包或修改旧清单。新包携带完整Qt、workers、文库、合同和原PPT环境；普通UI壳不作为交付替代。候选入口及实际源码／EXE／manifest身份将单独记录。
+
+用户试用按上述两窗口核对空态、两类企业输入、毛利率弹窗确认／取消、完整结果、错误及切页恢复；验收结论需绑定具体候选目录、运行源码SHA和PR head，日期／范围待用户在本会话给出。未自推定验收通过，协调者负责后续核对合并。
+
+运行回退：`C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd`整目录；源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`，EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`。源码回退另建worktree至固定11d基线，保留当前现场。
+
+继续保留：统一整合包用户整体验收待记、奖金额外压缩39px历史压力失败、干净Windows／生产账号／全部原报告等价未验。本任务不宣称消除这些限制，不执行客户发布、部署、清理或自动委派。

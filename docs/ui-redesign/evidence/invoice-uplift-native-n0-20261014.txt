@@ -1,0 +1,14 @@
+********* Start testing of InvoiceUpliftPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : InvoiceUpliftPanelTest::initTestCase()
+PASS   : InvoiceUpliftPanelTest::completeOriginalOracle()
+PASS   : InvoiceUpliftPanelTest::originalBoundaryContract()
+PASS   : InvoiceUpliftPanelTest::referenceSelectionAndCancel()
+PASS   : InvoiceUpliftPanelTest::pageContractAndLifecycle()
+PASS   : InvoiceUpliftPanelTest::fullOutputMatrix(minimum)
+PASS   : InvoiceUpliftPanelTest::fullOutputMatrix(wide)
+PASS   : InvoiceUpliftPanelTest::staleReplyAndReturn()
+PASS   : InvoiceUpliftPanelTest::staleMarginSelection()
+PASS   : InvoiceUpliftPanelTest::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 25937ms
+********* Finished testing of InvoiceUpliftPanelTest *********

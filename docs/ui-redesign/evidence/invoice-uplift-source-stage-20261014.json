@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/74",
+  "date": "2026-10-14",
+  "checkpoint": "checkpoint/20261014-invoice-uplift-source",
+  "baseCommit": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "nativeN0": {
+    "actualStart": "GUI-74-N0 coordinator start ACK; ended and explicitly released",
+    "inputSnapshot": {
+      "issue": 74,
+      "sourceSnapshotSha256": "5ae011e3563dbaea944075730945102cf5349e7ec496773ed2e73762e8e5c1e8",
+      "inputs": {
+        "baseCommit": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+        "sourceState": "uncommitted task working-tree input snapshot; not a delivered source commit",
+        "files": {
+          "app/smarttaxworkspace.cpp": "d0f2f1867525a32c320516d4eb382752050dea3439df19ddc682eb618e94267f",
+          "app/smarttaxworkspace.h": "05706fe9b858bdf38040b46efe4023b8468f048696646084774d3255a611403c",
+          "app/invoiceupliftpanel.h": "19ea5a1977940cc40bccbd857937714d2b89cda7fab686b86169b17074f17b36",
+          "tests/invoice-uplift-panel-test.cpp": "e5ce1bef12f3a66625394b0b954d35c74bef03a051ab1c9cadf4053ac1ded921",
+          "tests/invoice-uplift-panel-test.pro": "e02b37c18a221ddb89f2ba36f424b12cbfb7f3be6edead101bce66ec214713ba",
+          "tests/smart-tax-test.pro": "9da4bb1ee5e28d1c179ef711a7b000a741e2a43a2b1ebbc8ec0c9ea5b81b2c84"
+        }
+      },
+      "executablePath": "C:\\Users\\10255\\.codex\\worktrees\\caishui-invoice-uplift-20261014\\build\\invoice-uplift-panel-test\\release\\invoice-uplift-panel-test.exe",
+      "executableSha256": "41895f82145b4ffe4e161ac4d91b2e751884aca8814066e1ca8e872f84710767",
+      "slots": [
+        "completeOriginalOracle",
+        "originalBoundaryContract",
+        "referenceSelectionAndCancel",
+        "pageContractAndLifecycle",
+        "fullOutputMatrix",
+        "staleReplyAndReturn",
+        "staleMarginSelection"
+      ],
+      "screenCaptureSelected": false,
+      "widgetGrabCallsInSelectedSlots": 0,
+      "style": "Fusion; Microsoft YaHei UI 10pt; original qss; HighDpi; original startup icon",
+      "runStatus": "pending coordinator actual-start token"
+    },
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "durationMs": 25937,
+    "captures": 0,
+    "oracleCasesPerViewport": 144,
+    "viewports": [
+      [
+        1248,
+        828
+      ],
+      [
+        1360,
+        860
+      ]
+    ],
+    "pass": 10
+  },
+  "builds": {
+    "fullBusinessEngine": {
+      "exit": 0,
+      "log": "build/invoice-uplift-evidence/business-build-final.log",
+      "logSha256": "31d0a13c1db40444d971e3398b0675b36509f7589d83b2b2e0153f4932c92ffe"
+    },
+    "privateTest": {
+      "exit": 0,
+      "log": "build/invoice-uplift-panel-test/build-native-ready.log",
+      "logSha256": "1c7e76bd4a8ecb8cc415e7d6522433a9e515aa0853d135d161f0b86e323fcd9e"
+    },
+    "sharedTest": {
+      "exit": 0,
+      "log": "build/smart-tax-test/build.log",
+      "logSha256": "edfd73783b9715340cde1dd948fac984fdd081ce3f61b25293f38e435683595b"
+    }
+  },
+  "businessExecutableSha256": "6c22a6bda7e4299b7661feaab0117b424da2e4430c66d589822900e94404309d",
+  "sharedExecutableSha256": "1aaaee092a641d49061f2ad687b285e2c168d841cb1314abac730ef15d5b94b1",
+  "staticChecks": [
+    {
+      "name": "header-syntax-regression",
+      "exit": 0,
+      "logSha256": "a2e847a20b361775bc2dcd8769588a272f6afd47cb393529bf2ce68aed418873"
+    },
+    {
+      "name": "build-readiness",
+      "exit": 1,
+      "logSha256": "375f50da756a8bd77d52954761fe434286d5142e956701ac202c03ee44051429"
+    },
+    {
+      "name": "ui-shell-regression",
+      "exit": 0,
+      "logSha256": "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b"
+    },
+    {
+      "name": "business-adapter-regression",
+      "exit": 0,
+      "logSha256": "a194fcb4c6d6056a39d862951f9440bdc39b23939e9a36728f00d85df6c8edd3"
+    },
+    {
+      "name": "input-pipeline-regression",
+      "exit": 0,
+      "logSha256": "69425da79710c0164c75a09d38e3dc1c46acfe8eb8f0cb35d1ace1ddfe46ad0b"
+    },
+    {
+      "name": "report-output-path-regression",
+      "exit": 0,
+      "logSha256": "04b8bd588041fe125c352b38d10c6a042ced3aa6db3f82d8bf0f9827d62c9e5f"
+    },
+    {
+      "name": "report-assets-regression",
+      "exit": 0,
+      "logSha256": "3ddea36ff10eaceb7822ec5723401acd76ec967f7f979cec8a9ae9a2746f498d"
+    },
+    {
+      "name": "report-period-regression",
+      "exit": 0,
+      "logSha256": "8cc14158e917431626d7baec3b68b4ba558af4388e8c1d9211fc0c7680da4982"
+    },
+    {
+      "name": "excel-parser-build-regression",
+      "exit": 0,
+      "logSha256": "64ad7e199c13aa0e6a228d5e14db47e29e8f9ecd0bb5cd3df6808abd3a40936f"
+    },
+    {
+      "name": "python-reference-regression",
+      "exit": 0,
+      "logSha256": "f550d093bb61f6623bb15baf7c7fe3797f95d05e538cd4d786ac490928daada2"
+    }
+  ],
+  "staticFailure": {
+    "check": "build-readiness",
+    "unchangedChecker": true,
+    "unchangedMainAndProject": true,
+    "reason": "Source-only include scan misses OUT_PWD generated caishui-version.h and account_client conditional account-endpoint.h; original failure retained; actual full qmake build exit 0"
+  },
+  "retainedEarlierFailures": [
+    "Qt5.9 test compile: qEnvironmentVariable unavailable; corrected to qgetenv",
+    "Direct PowerShell execution blocked; retried with process-scoped ExecutionPolicy Bypass",
+    "Initial outer Stop treated benign qmake stderr as failure; wrapper corrected; no global policy changed"
+  ],
+  "captureBudget": {
+    "userRevision": "74-R2",
+    "additionalRoundsAuthorized": 2,
+    "additionalRoundsUsed": 0,
+    "previousU2BudgetReset": false
+  },
+  "runtime": {
+    "status": "pending new candidate; uniform runtime unchanged",
+    "uniformSource": "218e2d329171f54a4b756b75c89b1cad48f9b402"
+  },
+  "pending": [
+    "shared affected regression",
+    "first batched visual round",
+    "new full candidate verification",
+    "user acceptance"
+  ],
+  "sourceImagesCommitted": false,
+  "userAccepted": false
+}

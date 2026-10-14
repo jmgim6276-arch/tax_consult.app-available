@@ -110,6 +110,10 @@ private:
     void ShowMonthlyPayrollPanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
+    void UpdateInvoiceUpliftGeometry();
+    void OpenInvoiceUpliftMargin();
+    Qt::ScrollBarPolicy m_invoiceResultVertical = Qt::ScrollBarAsNeeded;
+    Qt::ScrollBarPolicy m_invoiceResultHorizontal = Qt::ScrollBarAsNeeded;
     void UpdateAnnualResultGeometry();
     void ArrangeBossIncomeFields();
     void UpdateBossIncomeResultGeometry();
