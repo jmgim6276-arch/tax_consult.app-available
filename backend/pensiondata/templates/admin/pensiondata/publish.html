@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>本次发布以下全部 {{ entries|length }} 条草稿。金额单位统一为元/月；基数年度与测算日期的上年度精确匹配。历史版本不会被覆盖。</p>
+{% if draft_error %}<p class="errornote">{{ draft_error }}</p>{% endif %}
+<form method="post">{% csrf_token %}
+  {{ form.as_p }}
+  <table>
+    <thead><tr><th>地区</th><th>基数年度</th><th>元/月</th><th>来源</th></tr></thead>
+    <tbody>{% for entry in entries %}<tr><td>{{ entry.regionName }}</td><td>{{ entry.baseYear }}</td><td>{{ entry.amount }}</td><td>{{ entry.source }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p><input type="submit" value="确认发布新版本"{% if draft_error %} disabled{% endif %}> <a href="{% url 'admin:pensiondata_pensionbase_changelist' %}">返回草稿</a></p>
+</form>
+{% endblock %}

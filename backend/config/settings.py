@@ -60,7 +60,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "django_otp", "django_otp.plugins.otp_totp", "django_otp.plugins.otp_static",
-    "rest_framework", "accounts.apps.AccountsConfig",
+    "rest_framework", "accounts.apps.AccountsConfig", "pensiondata.apps.PensionDataConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

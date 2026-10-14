@@ -1,0 +1,9 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+{% if can_publish %}<li><a href="{% url 'admin:pensiondata_publish' %}">核对并发布全部草稿</a></li>{% endif %}
+{{ block.super }}
+{% endblock %}
+{% block content %}
+<p>这里保存地区和年度的基数草稿。保存修改后，需“核对并发布全部草稿”才会供客户端更新；已发布版本保持原状。</p>
+{{ block.super }}
+{% endblock %}
