@@ -4,15 +4,15 @@
 
 ## 借款利息模块阶段（Issue80，未合并）
 
-[Issue80](https://github.com/jmgim6276-arch/caishui-suiyue/issues/80) 已获用户实施授权及80-R1“你做动画”修订；固定Base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，分支 `codex/next-80-loan-interest`，模块检查点拟为 `checkpoint/20261014-loan-interest-ui`，PR目标main。执行者 `01a135a8-6537-7681-bb4a-f61afa64b8e0`；本轮协调者 `01a13595-be84-7423-8a84-0296b2ee751e`，旧协调ID只作历史依据。
+[Issue80](https://github.com/jmgim6276-arch/caishui-suiyue/issues/80) 已获用户实施授权及80-R1“你做动画”修订；固定Base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，分支 `codex/next-80-loan-interest`，源码检查点 `checkpoint/20261014-loan-interest-ui`，交接检查点拟 `checkpoint/20261014-loan-interest-handoff`，[Draft PR132](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/132)目标main。执行者 `01a135a8-6537-7681-bb4a-f61afa64b8e0`；本轮协调者 `01a13595-be84-7423-8a84-0296b2ee751e`，旧协调ID只作历史依据。
 
 个人与企业借款同页、金额固定元、原完整正文直接显示；新增五个有依据的分步动画，不更改税务引擎及数值。私有面板、动画、限定workspace接入、两个共享测试函数及本模块版本段均已获得范围回执。详见[模块范围、依据与验证安排](ui-redesign/LOAN_INTEREST_80.md)。
 
-运行源码已冻结 `a79e210ada0599ab0ddf19fb9e680b3e489fbef1` / `checkpoint/20261014-loan-interest-ui`，完整business_engine EXE SHA256 `04ea7d559ee0bb918d7c199b7a3445b8efe609baf5c339191fd123c642c4a169`。定向及完整业务编译、162组原数值/单位等价、48组完整正文和边界通过；N0旧阶段6/0/0，新增动画及最长正文N1实际7/0/0（均含init/cleanup），0截图，五入口重开/暂停/重播/离页计时器销毁通过。共享GUI、集中截图与用户试用尚待完成。
+运行源码已冻结 `a79e210ada0599ab0ddf19fb9e680b3e489fbef1` / `checkpoint/20261014-loan-interest-ui`，完整business_engine EXE SHA256 `04ea7d559ee0bb918d7c199b7a3445b8efe609baf5c339191fd123c642c4a169`。定向及完整业务编译、162组原数值/单位等价、48组完整正文和边界通过；N0旧阶段6/0/0，新增动画及最长正文N1实际7/0/0（均含init/cleanup），0截图，五入口重开/暂停/重播/离页计时器销毁通过。共享GUI4/0/0、主页面8张和动画5张逐图检查通过，截图两轮预算耗尽；共享数值11/0/0、本地9项静态检查退出0。用户尚未验收。
 
-首个候选`财税工资_借款利息候选_20261014_01`健康检查0，但打包漏读原清单auxiliaryFiles中的匿名示例，安装验证65，原候选和失败证据保留。打包阶段检查点拟 `checkpoint/20261014-loan-interest-package`，仅修复打包/记录，运行源码保持a79。第二个独立候选计划入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_借款利息候选_20261014_02/START.cmd`，当前pending；统一运行包与Runtime仍按下节。源码与交付记录分别绑定，打包脚本验证运行源码至交付提交的应用源码无差异。
+首个候选`财税工资_借款利息候选_20261014_01`健康检查0，但打包漏读原清单auxiliaryFiles中的匿名示例，安装验证65，原候选和失败证据保留。打包阶段检查点 `checkpoint/20261014-loan-interest-package`，仅修复打包/记录，运行源码保持a79。第二个独立候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_借款利息候选_20261014_02/START.cmd`，健康/安装均0、5529文件运行后复核无差异；manifest SHA256 `0ebdf3730ae7e5d994b501411aeb1ae6704c910656ca41dcc88d8186fbde4c72`。真实启动B01已有主窗/响应，但插件枚举失败1、程序退出码未捕获；B02待独立时段。统一运行包与Runtime仍按下节。源码与交付记录分别绑定，打包脚本验证运行源码至交付提交的应用源码无差异。
 
-两份报销模板与统一包旧manifest的差异继续披露，新包不覆盖旧包、不修改旧清单掩盖差异。源码回退另建worktree取11d；运行回退仍用下述20261010_02整目录。下一步按协调者唯一GUI时段完成剩余验证，再冻结源码、生成独立候选并提交Draft PR供用户试用；执行者不合并。
+两份报销模板与统一包旧manifest的差异继续披露，新包不覆盖旧包、不修改旧清单掩盖差异。源码回退另建worktree取11d；运行回退仍用下述20261010_02整目录。远端三个CI为FAILURE：账户支付/额度使作业未启动。下一步完成B02实际插件检查并交用户试用，验收须绑定候选包、运行源码与PR head；执行者不合并。详见本模块证据。
 
 ## 唯一现役检查点与运行包
 

@@ -1,0 +1,81 @@
+{
+    "roundsUsed":  2,
+    "roundLimit":  2,
+    "V1":  {
+               "id":  "GUI-80-V1-20261014-B01",
+               "count":  8,
+               "review":  "all eight images read; no clipping, missing state, scrolling, or unreadable text observed"
+           },
+    "V2":  {
+               "id":  "GUI-80-V2-ANIM-20261014-B01",
+               "count":  5,
+               "review":  "all five images read; labels, source links and complete paragraphs readable"
+           },
+    "files":  [
+                  {
+                      "path":  "V1/loan-1248x828-state0.png",
+                      "sha256":  "48da5732c9ceeaaae8d001946508313489dec93aaccdf27b147239e57b1df815",
+                      "bytes":  59013
+                  },
+                  {
+                      "path":  "V1/loan-1248x828-state1.png",
+                      "sha256":  "d3863b2cdcd552658ebe3c135d11d180e776c48b527d324ddbc6d1156b905b8c",
+                      "bytes":  81596
+                  },
+                  {
+                      "path":  "V1/loan-1248x828-state2.png",
+                      "sha256":  "d8a64f61279cca384cfc6dbe8499a6beeb07dcd87a2d941f6670cf94b7850cb1",
+                      "bytes":  112307
+                  },
+                  {
+                      "path":  "V1/loan-1248x828-state3.png",
+                      "sha256":  "6be6200ede7c684f96cc3916f814fe004d0375ffad8fd9dcba7f726556608d80",
+                      "bytes":  113657
+                  },
+                  {
+                      "path":  "V1/loan-1360x860-state0.png",
+                      "sha256":  "9d001b476c0965d0ffce11513211b51011a90f6cdc85a024f1d5d614078d3916",
+                      "bytes":  59623
+                  },
+                  {
+                      "path":  "V1/loan-1360x860-state1.png",
+                      "sha256":  "f498e5d6638670b11b743bf0a0783573a7b80fcf591fe0e25a4a8ab19f92fa33",
+                      "bytes":  82631
+                  },
+                  {
+                      "path":  "V1/loan-1360x860-state2.png",
+                      "sha256":  "78c2654e904e3860c21d98ad4727f88e409737bf89dc4e5c77f58477d7cd8f0d",
+                      "bytes":  114136
+                  },
+                  {
+                      "path":  "V1/loan-1360x860-state3.png",
+                      "sha256":  "acf337f6ee25ba49f379f003371aa1ee9b1e1be04a69687344ebba1fc973e47d",
+                      "bytes":  115347
+                  },
+                  {
+                      "path":  "V2/loan-animation-0.png",
+                      "sha256":  "a8b88e8b9bccb10d3f5d3f2648c3a32e1dc3b919dd335041fbade392762ead39",
+                      "bytes":  31739
+                  },
+                  {
+                      "path":  "V2/loan-animation-1.png",
+                      "sha256":  "e6bfacff5a4325ec330c4acae28396da2379ab542a21cddf1a8bf892214d0ed3",
+                      "bytes":  31975
+                  },
+                  {
+                      "path":  "V2/loan-animation-2.png",
+                      "sha256":  "d57129847b6a7f9196185328d0bc570d02ac8927fa55781feaca60d3bc92f0c7",
+                      "bytes":  31189
+                  },
+                  {
+                      "path":  "V2/loan-animation-3.png",
+                      "sha256":  "5a7a9c164df992e4bf37e8ff40ea515b3bee37f59fddc76aa77c5076edd3948f",
+                      "bytes":  32875
+                  },
+                  {
+                      "path":  "V2/loan-animation-4.png",
+                      "sha256":  "9139ed4fa87f91f2e57f7ab8938c709896d4ccc52665153a771b67f7c3ffadc9",
+                      "bytes":  34987
+                  }
+              ]
+}

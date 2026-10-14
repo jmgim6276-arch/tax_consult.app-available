@@ -44,3 +44,25 @@
 Qt5.9/MinGW5.3 i686 Release -O2，全局无-ffloat-store。旧包、输入、失败日志保持原状；运行回退用`财税工资_统一整合_20261010_02`整目录，源码回退另建worktree。新整合包整体验收、奖金额外压缩39px历史失败、干净Windows/生产账号/全部原报告等价未验继续保留。
 
 实际日志和最终包/源码/PR身份以Issue80交接评论及本模块证据为准；未完成的构建、GUI批次、截图或用户试用不预记通过。
+
+## 2026-10-14 实际验证记录
+
+运行源码 `a79e210ada0599ab0ddf19fb9e680b3e489fbef1`，打包记录提交 `0e2d5314d34214796ae63e688eeab61899b3c826`；[Draft PR132](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/132) 目标main，用户尚未验收。日志在 [evidence/loan-interest-80](evidence/loan-interest-80)。以下数量包含各批次init/cleanup，不累加冒充独立用例数。
+
+| 验证 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 定向原数值、完整正文、边界 | 5通过/0失败/0跳过 | numeric.txt |
+| 共享原数值及场景合同 | 11通过/0失败/0跳过 | shared-numeric.txt |
+| 新动画、独立结果、保存、条件、ABA与最长正文 | 7通过/0失败/0跳过；0截图 | gui-N1-animation.txt |
+| 共享合同导航及54场景生命周期 | 4通过/0失败/0跳过；0截图 | shared-GUI.txt |
+| 两尺寸主页面 | 3通过/0失败/0跳过；8张逐图检查通过 | visual-V1.txt、V1/ |
+| 五动画 | 3通过/0失败/0跳过；5张逐图检查通过 | visual-V2.txt、V2/ |
+| 本地静态检查 | 9项退出0 | static-checks.json |
+| 候选02健康/安装 | 均退出0；149文库、1506合同、匿名Excel实际分析与四份HTML/PPTX报告生成 | package02-health.txt、package02-install.json |
+| 候选02文件 | 5529项大小/哈希通过，运行后复核0差异 | package02-after-runtime.json |
+
+截图预算已用完两轮，共13张；未追加截图。候选02入口为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_借款利息候选_20261014_02/START.cmd`。manifest SHA256 `0ebdf3730ae7e5d994b501411aeb1ae6704c910656ca41dcc88d8186fbde4c72`；EXE SHA256 `04ea7d559ee0bb918d7c199b7a3445b8efe609baf5c339191fd123c642c4a169`。
+
+失败单列：候选01漏复制auxiliaryFiles匿名示例，安装退出65，原包保留；候选02首个启动探针B01已看到主窗口并收到WM_NULL，但Process.Modules未列出qwindows.dll，探针退出1，程序ExitCode未捕获为null，不能据此认定启动检查全部通过。B01窗口已关闭、无遗留新进程。新Toolhelp32探针等待单独GUI许可。远端三个CI检查均FAILURE，注释为账户支付/额度导致作业未启动，steps为空；不是代码检查通过，也未修改账户或工作流规避。
+
+用户验收、干净Windows、生产账号、全部原报告等价仍未验；两份旧报销模板哈希差异及奖金额外压缩39px历史失败仍保留。实际四份报告生成不扩大为全部原报告等价。
