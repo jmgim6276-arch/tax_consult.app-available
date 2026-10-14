@@ -16,6 +16,7 @@ CORRECTED_TEMPLATES = {
     'program/library/templates/费用报销明细单（横版，3行）.xls',
     'program/library/templates/费用报销明细单（竖版，6行）.xls',
 }
+QT_PRINT_SUPPORT_SHA256 = '3a5f9067c61c019d6aa2089748df40d7e8720f464f525d255bbd63531323bcb3'
 
 
 def digest(path):
@@ -39,6 +40,7 @@ def stage(args):
     rollback = args.rollback.resolve()
     output = args.output.resolve()
     application = args.application.resolve()
+    qt_print_support = args.qt_print_support.resolve()
     assets = root / 'app/assets/intermediary'
     if output.exists():
         raise ValueError('Candidate destination exists; preserve it and choose a new name')
@@ -49,6 +51,8 @@ def stage(args):
         raise ValueError('Source commit does not match checkout HEAD')
     if not application.is_file():
         raise ValueError('Business executable missing')
+    if not qt_print_support.is_file() or digest(qt_print_support) != QT_PRINT_SUPPORT_SHA256:
+        raise ValueError('Expected Qt 5.9 i686 PrintSupport runtime missing or changed')
     base_manifest = base / 'manifest.json'
     if digest(base_manifest) != 'c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5':
         raise ValueError('Unexpected base package manifest')
@@ -92,6 +96,11 @@ def stage(args):
         sources.append((name, source))
     if set(replacements) != CORRECTED_TEMPLATES:
         raise ValueError('The two recorded template discrepancies have changed; audit first')
+    print_support_name = 'program/Qt5PrintSupport.dll'
+    if print_support_name.lower() in names:
+        raise ValueError('PrintSupport already exists in source manifest; audit package inputs')
+    names.add(print_support_name.lower())
+    sources.append((print_support_name, qt_print_support))
     provenance = json.loads((assets / 'provenance.json').read_text(encoding='utf-8'))
     for item in provenance['files']:
         path = assets / item['file']
@@ -120,6 +129,9 @@ def stage(args):
         'baseManifestSha256': digest(base_manifest),
         'baseModuleUserAccepted': recorded['moduleUserAccepted'],
         'templateCorrections': replacements,
+        'newRuntimeDependencies': [{'path': print_support_name,
+                                    'sha256': QT_PRINT_SUPPORT_SHA256,
+                                    'origin': 'Qt 5.9.0 mingw53_32 kit'}],
         'moduleUserAccepted': False,
         'intermediaryUserAccepted': False,
         'cleanWindowsTested': False,
@@ -143,6 +155,7 @@ if __name__ == '__main__':
     parser.add_argument('--base', type=Path, required=True)
     parser.add_argument('--rollback', type=Path, required=True)
     parser.add_argument('--application', type=Path, required=True)
+    parser.add_argument('--qt-print-support', type=Path, required=True)
     parser.add_argument('--source-commit', required=True)
     parser.add_argument('--checkpoint', required=True)
     parser.add_argument('--output', type=Path, required=True)

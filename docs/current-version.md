@@ -10,6 +10,8 @@
 
 首个独立候选 `居间费算税_内部候选_20261014_01` 未经包级验证，清单沿袭旧九模块的 `moduleUserAccepted=true`，易误指新居间费模块已获验收，故保留该目录作为失败证据、不交用户试用。修正后的打包工具以 `checkpoint/20261014-intermediary-package-metadata-67` 标记，将旧九模块结论单列为 `baseModuleUserAccepted=true`，新候选的 `moduleUserAccepted=false` 与 `intermediaryUserAccepted=false`；目标为另建 `居间费算税_内部候选_20261014_02`。业务代码和编译输出未因这一清单修正改变，包级实际验证后再记录候选身份。
 
+候选 `_02` 的文件哈希全部吻合，但脱离开发工具链运行健康检查返回 `0xC0000135`：报告打印功能新增的 Qt 5.9 `Qt5PrintSupport.dll` 未随旧包提供，故 `_02` 保留为失败证据，也不交试用。`checkpoint/20261014-intermediary-qtprint-67` 将这份经版本及 SHA256 核验的 i686 DLL 加入新候选清单；目标另建 `_03`，运行源码与业务 EXE 字节不因打包工具修正改变。`_03` 的实际包级验证结果、清单身份及可用状态以 Issue 67 后续记录为准。
+
 在新候选完整验证前，现役运行包仍为下方 `财税工资_全模块整合_20261013_01/START.cmd`，运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402`，manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`，EXE `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。运行回退使用 `财税工资_统一整合_20261010_02` 整目录；源码回退另建工作树于固定基线，保留原现场。下一步：核验居间费定向回归、冻结提交及标签，再生成并验证独立完整候选包；报告滚动范围与新截图预算等待用户明确裁决，不能算已验收。
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
