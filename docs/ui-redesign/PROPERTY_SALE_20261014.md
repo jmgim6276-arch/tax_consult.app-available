@@ -61,7 +61,21 @@
 
 专项复验为7 Pass / 0 Fail / 0 Skip、exit0、48862ms：两个窗口各300个正文/保存/真实文档尺寸对照共600个全部通过，普通旧报告覆盖两次通过。原控件/契税条件、补充条件状态、基线ABA、单位、错误/失效/清空/过期权限检查通过。改后原8个数值/正文/合同函数再次10/0/0、18407ms，9项本地静态检查退出0；均不替代视觉或用户验收。完整原文、样本与容差未改。
 
-当前待补：共享受影响回归、2轮内视觉结论、冻结PR/head/tag/checks、完整候选身份和包级实测、用户实际验收。负责补齐人为本模块执行者；新跨模块组合及合并由协调者安排。
+共享原生回归：`recordingViewportAndResultReveal sessionDraftsAcrossTemplates uiLifecycleAndCapture` 首轮4/1/0、exit1、26508ms。前一函数的年薪动画中间态断言与本进程 `SYY_REDUCE_MOTION=1` 冲突；本页新坐标/正文、另外两个函数已通过。核对StartReveal源代码后只移除该环境变量并复跑原recording函数，3/0/0、exit0、8816ms；不改源码或原断言，首轮失败和libpng iCCP警告保留。三个受影响函数因此分别通过，未冒称整套共享测试全部通过。
+
+视觉新增第1/2轮：协调者收到前序释放后发开始回执，专门capture EXE `882b16694f0e805be066fb7a2e8cb0f31c9156cb9768ce459c47cc02fe6dfcf0` 一次生成两窗口共10图，3/0/0、exit0、3273ms；无图回归和此批次分开。全部图已在原执行会话逐张核对：空结果、住宅/非住宅完整原文、非住宅主表契税、补充条件、错误提示均清晰可见，无剪裁、重叠或滚动；保留原蓝白字体及色彩。最小窗口非住宅最后一段土地使用税说明仍完整。无需要第二轮修正的发现，不追加截图。证据在 `evidence/property-sale-20261014/round-1/`；旧U7消耗不重置。用户未授权额外Agent，检查在原会话完成。设计上下文工具此前提示已有sidecar与DESIGN文档漂移，本任务未修改全局设计档案；静态detector的空结果不替代原生图证。
+
+源码功能阶段 `ed515cef4000f50a7e849051305f38b258a119f6` / `checkpoint/20261014-property-sale-source` 已提交推送，[Draft PR120](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/120)目标main。推送期间HTTPS连接重置、旧SSH凭据拒绝及首次PR API TLS超时均实际发生；改用单次DNS路由后推送成功，再查重创建PR，没有改全局凭据/主机配置或关闭证书验证。
+
+交付文档检查点为 `checkpoint/20261014-property-sale-delivery`，应用源码保持ed515cef不变。提交后在Issue69核对最终PR head/peeled标签/checks；用户实际验收仍待原会话反馈，日期/范围/候选manifest/运行源码/PR head必须一起记录，未推定用户已接受。新跨模块组合及合并由协调者安排。
+
+## 本模块完整候选
+
+入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_个人卖房_20261014_01/START.cmd`；运行源码 `ed515cef4000f50a7e849051305f38b258a119f6`，manifest SHA256 `ef529be82ba028ce5e993c608f8b3aa5280bbcd1071630ee5d959faf3270a3c6`，EXE SHA256 `536a26348a9cf8d30bfa68dc1ea6d439ac84b453c9b062ef0a5f427f0e1dca03`。清单从原c5来源重新声明实际资源，`sourcePackageDifferences`保留两模板旧expected/actual，不抹去旧包差异。最初组装时清单c1ae443c...处于pending；以上最终清单只补入已实测验证状态，应用与资源未变，用户验收字段始终false。
+
+包内 `--update-health-check 0.2.0.914`（PID47596）与 `--verify-install 匿名示例.xlsx build/property-package-install-01.json`（PID52336）真实退出0；首次健康调用的PowerShell对象未返回ExitCode，未据此宣称成功，第二次使用Wait/PassThru得到明确0。149文章、1506合同、包内PPT运行环境、匿名实际分析通过，四份财务/税务HTML/PPTX实际输出；17/21页PPT的CRC、全部XML/关系、五模板逐页循环通过。全部5527运行+3辅助文件长度/hash核对一致。此处为包内功能验证，不扩大为全部历史报告同输入等价。
+
+协调者许可后新PID45804从上述候选实际路径启动，主窗口创建、WM_NULL响应、WM_CLOSE正常退出exit0通过，无截图；只操作本次PID，原已打开程序未动。后续GUI已明确释放。结构化凭证见[package.json](evidence/property-sale-20261014/package.json)，图证及预算见[visual-review.json](evidence/property-sale-20261014/visual-review.json)。
 
 ## 现役包与回退
 

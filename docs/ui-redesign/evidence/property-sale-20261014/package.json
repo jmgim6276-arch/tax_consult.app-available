@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/69",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/120",
+  "sourceCommit": "ed515cef4000f50a7e849051305f38b258a119f6",
+  "sourceCheckpoint": "checkpoint/20261014-property-sale-source",
+  "deliveryCheckpoint": "checkpoint/20261014-property-sale-delivery",
+  "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个人卖房_20261014_01\\START.cmd",
+  "manifestSha256": "ef529be82ba028ce5e993c608f8b3aa5280bbcd1071630ee5d959faf3270a3c6",
+  "exeSha256": "536a26348a9cf8d30bfa68dc1ea6d439ac84b453c9b062ef0a5f427f0e1dca03",
+  "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "baseRuntimeSource": "218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "baseManifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+  "resourceBaseline": "c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38",
+  "sourcePackageDifferences": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "sourceManifestExpected": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "sourceActual": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "sourceManifestExpected": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "sourceActual": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73"
+    }
+  ],
+  "build": {
+    "compiler": "Qt5.9/MinGW5.3 i686",
+    "configuration": "Release business_engine",
+    "flags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)"
+  },
+  "fileVerification": {
+    "runtime": 5527,
+    "auxiliary": 3,
+    "lengthsAndHashes": "passed"
+  },
+  "verification": {
+    "status": "passed-local",
+    "healthExit": 0,
+    "installExit": 0,
+    "declaredFilesVerified": 5530,
+    "actualNativeStartup": {
+      "pid": 45804,
+      "path": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个人卖房_20261014_01\\program\\caishui-ui-shell.exe",
+      "expectedPath": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个人卖房_20261014_01\\program\\caishui-ui-shell.exe",
+      "exeSha256": "536a26348a9cf8d30bfa68dc1ea6d439ac84b453c9b062ef0a5f427f0e1dca03",
+      "mainWindowCreated": true,
+      "title": "凯旋创智财税专家v3.  v0.2.0.914",
+      "nativeMessageResponded": true,
+      "wmClosePosted": true,
+      "normalClose": true,
+      "exitCode": 0,
+      "capture": false,
+      "userAcceptance": false
+    },
+    "financialHtmlExport": "passed",
+    "taxHtmlExport": "passed",
+    "financialPptxExport": "passed-17-slides",
+    "taxPptxExport": "passed-21-slides",
+    "pptZipXmlRelationshipsAndFiveStyleCycle": "passed",
+    "moduleUiSourceSaveAndViewportComparisons": 600,
+    "visualAdditionalRoundsUsed": 1,
+    "visualAdditionalRoundsAuthorized": 2,
+    "scope": "local internal candidate checks; user acceptance and new cross-module integration pending",
+    "evidence": "docs/ui-redesign/evidence/property-sale-20261014/package.json"
+  },
+  "install": {
+    "analysis": true,
+    "articles": 149,
+    "bundledPptRuntime": true,
+    "contracts": 1506,
+    "reports": [
+      {
+        "format": "html",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261014_165153_529/财务分析报告.html",
+        "type": "financial"
+      },
+      {
+        "format": "html",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261014_165153_791/税务风险分析报告.html",
+        "type": "tax"
+      },
+      {
+        "format": "pptx",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261014_165154_305/财务分析报告.pptx",
+        "type": "financial"
+      },
+      {
+        "format": "pptx",
+        "path": "C:/Users/10255/Documents/财税分析报告/20261014_165231_070/税务风险分析报告.pptx",
+        "type": "tax"
+      }
+    ],
+    "schemaVersion": 1,
+    "status": "passed",
+    "step": "complete",
+    "taxScore": 94
+  },
+  "exports": {
+    "status": "passed",
+    "reports": [
+      {
+        "type": "financial",
+        "format": "html",
+        "bytes": 79892,
+        "sha256": "e32d3dce1bf367f0310a9340d1ef96732bf25948d46b084568d9e43f1468ed6f"
+      },
+      {
+        "type": "tax",
+        "format": "html",
+        "bytes": 103730,
+        "sha256": "59add4aa18881a622aa213eddd554a00b8137f170e3d74872e6b5285cf5416a5"
+      },
+      {
+        "type": "financial",
+        "format": "pptx",
+        "bytes": 2135557,
+        "sha256": "523be3253b197fb42606454d18be22441c6896761fc3d92075b9cede4765f24b",
+        "slides": 17,
+        "zipXmlValid": true,
+        "fiveStylesCycledByPage": true
+      },
+      {
+        "type": "tax",
+        "format": "pptx",
+        "bytes": 3611615,
+        "sha256": "e5efce104b3fc00526f98e8ad673781e5eba0e47fdd3ff8124a03f5b456cda97",
+        "slides": 21,
+        "zipXmlValid": true,
+        "fiveStylesCycledByPage": true
+      }
+    ]
+  },
+  "userAcceptance": {
+    "status": "pending",
+    "date": null,
+    "scope": null,
+    "boundPrHead": null
+  },
+  "retainedFailures": [
+    "first property UI suite 5/2/0",
+    "QSaveFile same-path stress zero-based iteration 277",
+    "shared first run 4/1/0 with reduce-motion conflicting with original animation assertion",
+    "historical bonus extra 39px compression failure"
+  ],
+  "unverified": [
+    "clean Windows",
+    "production accounts",
+    "all original report parity",
+    "user whole-package acceptance",
+    "new module 69/67 combined ABA"
+  ],
+  "rollback": {
+    "sourceInSeparateWorktree": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "runtimeWholeDirectory": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02"
+  }
+}
