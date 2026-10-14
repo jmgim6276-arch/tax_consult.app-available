@@ -39,6 +39,9 @@
 ## 运行、回退与下一步
 
 统一现役包仍为“财税工资_全模块整合_20261013_01/START.cmd”，源码218e2d329171f54a4b756b75c89b1cad48f9b402；manifest c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5，EXE3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f。
-新候选尚未交付，不把构建EXE冒充完整包。打包脚本 `scripts/package-tax-cost-84.py` 拒绝覆盖已有目录；核验原manifest、所有原资源和新副本。仅在新候选从旧回退包复制两份与原声明哈希吻合的报销XLS，原包漂移保留。
+独立暂存候选入口 `C:/Users/10255/Documents/财税分析工具验收/税负率倒算成本_Issue84_20261014_01/START.cmd`，运行源码 `df64f18de38cf3c1e7e9b2ad990e6c7158279c5f`；EXE `a8dbf23f6f55f8b52453228388be25f8356fc1114dc7fade5bc0ce0392fd2f06`，manifest `74033e4074e58c601ec9cc1514dde80534186c51f20b2999694cfd5170f9f2e3`。5527运行+2辅助文件核对通过，健康退出0，安装验证结构化status=passed、实际四种财务/税务HTML/PPTX通过；首次GUI子系统调用未捕获install退出码，不写为0。PPTX全CRC/XML通过，实际播放17/21页，模板残留slide parts40/107不作播放页数。原生交互/视觉及最终用户试用仍待。
+
+打包脚本 `scripts/package-tax-cost-84.py` 拒绝覆盖已有目录；核验原manifest、所有原资源和新副本。仅在新候选从旧回退包复制两份与原声明哈希吻合的报销XLS，原包漂移保留。START.cmd本就在runtime清单，修订脚本保留其原字节，不重复声明aux；不改变运行源码。
+证据见 [本轮凭证目录](ui-redesign/evidence/tax-cost-84)。[Draft PR133](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/133) 源码阶段head=df64f18，远端peeled标签同值。远端Source checks三项FAILURE，annotation为账号付款/额度导致job未启动；本机9项静态检查全部通过，不能代替远端成功。文档/打包凭证检查点 `checkpoint/20261014-tax-cost-84-package-evidence`，运行源码仍df64f18，最终PR head以远端核对为准。
 运行回退“财税工资_统一整合_20261010_02”整目录；源码另树取固定11d，保留当前现场。
 下一步：取得原生串行开始ID、完成受影响回归和4图核验；动画口径等用户选择；冻结提交/标签、打新包验证、Draft PR及远端head/checks核对，用户本会话验收后协调者决定合并。

@@ -61,8 +61,11 @@ def main():
         shutil.copy2(selected, destination)
         files.append({"path": relative, "bytes": destination.stat().st_size,
                       "sha256": digest(destination)})
-    (args.output / "START.cmd").write_bytes(b'@echo off\r\ncd /d "%~dp0program"\r\nstart "" "caishui-ui-shell.exe"\r\n')
+    # START.cmd is already a declared runtime file. Preserve its exact bytes.
     sample = args.base / "匿名示例.xlsx"
+    sample_entry = next(item for item in base["auxiliaryFiles"] if item["path"] == sample.name)
+    if digest(sample) != sample_entry["sha256"] or sample.stat().st_size != sample_entry["bytes"]:
+        raise ValueError("Unexpected anonymous sample drift")
     shutil.copy2(sample, args.output / sample.name)
     note = ("Issue84 税负率倒算成本独立内部候选；不是统一包验收或客户发行。\n"
             "请用本目录 START.cmd。旧包、其他模块候选与两模板差异原现场均保留。\n"
@@ -70,7 +73,7 @@ def main():
             "用户验收待本会话记录并绑定源码、EXE、manifest和PR head。\n")
     (args.output / "税负率倒算成本说明.txt").write_text(note, encoding="utf-8-sig")
     auxiliaries = []
-    for path in [args.output / "START.cmd", args.output / sample.name, args.output / "税负率倒算成本说明.txt"]:
+    for path in [args.output / sample.name, args.output / "税负率倒算成本说明.txt"]:
         auxiliaries.append({"path": path.name, "bytes": path.stat().st_size, "sha256": digest(path)})
     manifest = {
         "schemaVersion": 1, "scope": "Issue84 standalone internal tax-cost candidate",

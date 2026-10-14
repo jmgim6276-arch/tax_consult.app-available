@@ -1,0 +1,51 @@
+{
+  "source": "df64f18de38cf3c1e7e9b2ad990e6c7158279c5f",
+  "mode": "powershell -NoProfile -ExecutionPolicy Bypass (per process only)",
+  "checks": [
+    {
+      "check": "header-syntax",
+      "exitCode": 0,
+      "output": "PASS: public source files contain no doubled angle bracket in include directives."
+    },
+    {
+      "check": "python-reference",
+      "exitCode": 0,
+      "output": "PASS: both Excel import paths have one pResult release and propagate Python call failure."
+    },
+    {
+      "check": "report-period",
+      "exitCode": 0,
+      "output": "PASS: report-period matching, fallback, ambiguity, conflict, and missing-date guards are active."
+    },
+    {
+      "check": "report-output-path",
+      "exitCode": 0,
+      "output": "PASS: invoice report path escaping uses a copy and preserves the caller-owned path."
+    },
+    {
+      "check": "report-assets",
+      "exitCode": 0,
+      "output": "PASS: 51 pinned report assets/licenses match their hashes; all Qt resources exist."
+    },
+    {
+      "check": "business-adapter",
+      "exitCode": 0,
+      "output": "PASS: real financial parsing, tax-risk rules, native reports, and explicit context are wired behind the Adapter."
+    },
+    {
+      "check": "input-pipeline",
+      "exitCode": 0,
+      "output": "PASS: financial PDF and purchase/sales invoice inputs reach executable analysis pipelines."
+    },
+    {
+      "check": "excel-parser-build",
+      "exitCode": 0,
+      "output": "PASS: Excel parser source builds use an ASCII-safe, cleaned Cargo target directory."
+    },
+    {
+      "check": "ui-shell",
+      "exitCode": 0,
+      "output": "PASS: modular Qt UI shell structure and workflow safeguards are present."
+    }
+  ]
+}
