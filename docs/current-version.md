@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 房屋出租算税模块阶段（2026-10-14，用户验收待定）
+
+Issue [76](https://github.com/jmgim6276-arch/caishui-suiyue/issues/76)，检查点 `checkpoint/20261014-property-rental-page-source`；固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，业务分支 `codex/next-76-property-rental`，PR目标main。执行/协调联系及精确SCOPE-76回执见[本模块记录](ui-redesign/PROPERTY_RENTAL_20261014.md)。
+
+本阶段恢复参考布局、固定元、原计算正文同屏及真实文章映射；原计算公式不改。原数值8745组含出租3168组、54场景契约/边界、3168组原源全文对照通过；完整business_engine Release -O2编译通过。私有UI离屏用例通过，但缺字体不能代替原生视觉；原生串行时段已申请，两轮截图预算已用0。合同自动填写/完税证明/代开发票或收据及缺源动画按用户裁决单列，暂不可用。尚无用户试用验收。
+
+Runtime `pending:checkpoint/20261014-property-rental-page-source`：新候选尚未完成验证。下方统一完整包入口、运行源码与旧包保持原状；两份费用报销模板旧包漂移仍存在，新候选仅可从已核验回退资源恢复并记来源。回退使用下方20261010_02整目录；源码在11d另建工作树。下一步完成同源原生核验和完整候选健康/四报告检查，更新精确manifest/EXE/远端PR证据，交本会话用户试用；执行者不合并。
+
+## 统一现役包（本模块候选不替换）
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

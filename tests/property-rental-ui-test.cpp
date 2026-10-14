@@ -1,0 +1,87 @@
+#include "smarttaxworkspace.h"
+#include "mainwindow.h"
+#include "propertyrentalpanel.h"
+#include "startupappearance.h"
+#include <QtTest>
+#include <QPushButton>
+#include <QListWidget>
+#include <QScrollBar>
+#include <QScrollArea>
+#include <QDir>
+#include <QToolButton>
+#include <QTemporaryDir>
+#include <QFile>
+
+class PropertyRentalUiTest : public QObject {
+    Q_OBJECT
+private slots:
+    void lifecycle()
+    {
+        SmartTaxWorkspace page;page.resize(1050,720);page.show();QVERIFY(page.OpenScenario("property-rental"));
+        auto input=[&](const char* id){return page.findChild<QLineEdit*>(QStringLiteral("smartTaxInput_")+id);};
+        auto combo=[&](const char* id){return page.findChild<QComboBox*>(QStringLiteral("smartTaxInput_")+id);};
+        auto calculate=page.findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        auto panel=page.findChild<QWidget*>("propertyRentalPanel");QVERIFY(panel);
+        QVERIFY(page.findChild<QComboBox*>("smartTaxUnit")->isHidden());QVERIFY(page.findChild<QPushButton*>("smartTaxBack")->isHidden());
+        for(auto help:panel->findChildren<QToolButton*>())QVERIFY(!help->isVisible());
+        input("rent")->setText("80000");input("months")->setText("12");
+        page.findChild<QRadioButton*>("propertyRental_residential0")->click();
+        page.findChild<QRadioButton*>("propertyRental_ordinaryInvoice0")->click();
+        QCOMPARE(combo("residential")->currentData().toInt(),0);QVERIFY(!page.findChild<QRadioButton*>("propertyRental_residential1")->isChecked());
+        calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(!page.ResultHtml().isEmpty());
+        auto result=page.findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result->toPlainText().contains(QStringLiteral("合计交税：")));
+        QCOMPARE(result->verticalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
+        QTemporaryDir saved;QString error;QVERIFY(page.SaveResult(saved.filePath("租房.html"),&error));
+        QFile file(saved.filePath("租房.html"));QVERIFY(file.open(QIODevice::ReadOnly));QCOMPARE(file.readAll(),page.ResultHtml().toUtf8());
+        auto lease=page.findChild<QLineEdit*>("propertyRentalLeaseMonths");lease->setText("24");QVERIFY(page.ResultHtml().isEmpty());
+        combo("assessed")->setCurrentIndex(combo("assessed")->findData(1));QVERIFY(input("levyRate")->isVisible());
+        calculate->click();QVERIFY(page.OpenScenario("vehicle-rental"));QTRY_VERIFY(calculate->isEnabled());QVERIFY(page.ResultHtml().isEmpty());
+        auto unit=page.findChild<QComboBox*>("smartTaxUnit");QVERIFY(!unit->isHidden());unit->setCurrentIndex(1);
+        QVERIFY(page.OpenScenario("property-rental"));QCOMPARE(unit->currentIndex(),0);QVERIFY(unit->isHidden());
+        QCOMPARE(input("rent")->text(),QString("80000"));QCOMPARE(input("months")->text(),QString("12"));
+        QVERIFY(page.findChild<QRadioButton*>("propertyRental_residential0")->isChecked());
+        QVERIFY(input("levyRate")->isVisible());
+        QCOMPARE(page.findChild<QLineEdit*>("propertyRentalLeaseMonths")->text(),QString("24"));QVERIFY(page.ResultHtml().isEmpty());
+        input("rent")->setText("-1");calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(page.ResultHtml().isEmpty());
+        input("rent")->setText("800");calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(!page.ResultHtml().isEmpty());
+        page.findChild<QPushButton*>("smartTaxClearResult")->click();QVERIFY(page.ResultHtml().isEmpty());
+        QVERIFY(page.OpenScenario("vehicle-rental"));QCOMPARE(unit->currentIndex(),1);
+    }
+    void viewport_data() {QTest::addColumn<QSize>("size");QTest::newRow("1248")<<QSize(1248,828);QTest::newRow("1360")<<QSize(1360,860);}
+    void viewport()
+    {
+        QFETCH(QSize,size);MainWindow window;window.resize(size);window.show();
+        auto navigation=window.findChild<QListWidget*>("moduleList");QVERIFY(navigation);
+        for(int i=0;i<navigation->count();++i)if(navigation->item(i)->data(Qt::UserRole).toString()=="smart-tax")navigation->setCurrentRow(i);
+        auto page=window.findChild<SmartTaxWorkspace*>();QVERIFY(page);QVERIFY(page->OpenScenario("property-rental"));QTest::qWait(150);
+        page->findChild<QLineEdit*>("smartTaxInput_rent")->setText("80000");page->findChild<QLineEdit*>("smartTaxInput_months")->setText("12");
+        page->findChild<QRadioButton*>("propertyRental_residential0")->click();page->findChild<QRadioButton*>("propertyRental_ordinaryInvoice0")->click();
+        auto calculate=page->findChild<QPushButton*>("primaryButton");calculate->click();QTRY_VERIFY(calculate->isEnabled());QTest::qWait(100);
+        auto result=page->findChild<QTextBrowser*>("smartTaxResult");
+        auto panel=page->findChild<QWidget*>("propertyRentalPanel");QVERIFY(panel);
+        for(auto control:panel->findChildren<QWidget*>())if(control->isVisible() &&
+            (qobject_cast<QLineEdit*>(control) || qobject_cast<QRadioButton*>(control) || qobject_cast<QComboBox*>(control))) {
+            QVERIFY2(panel->rect().contains(QRect(control->mapTo(panel,QPoint()),control->size())),qPrintable(control->objectName()+" outside form"));
+            QVERIFY2(control->mapTo(&window,QPoint(0,control->height())).y()<calculate->mapTo(&window,QPoint()).y(),qPrintable(control->objectName()+" overlaps actions"));
+        }
+        qInfo()<<"viewport"<<window.size()<<"result"<<result->viewport()->size()<<"document"<<result->document()->size();
+        if(qEnvironmentVariableIntValue("SYY_PROPERTY_RENTAL_CAPTURE")) {
+            QDir().mkpath("capture");QVERIFY(window.grab().save(QString("capture/property-rental-%1.png").arg(size.width())));
+        }
+        QVERIFY(!page->ResultHtml().isEmpty());
+        QVERIFY2(result->document()->size().height()<=result->viewport()->height(),"Full original text is clipped");
+        QVERIFY(result->mapTo(&window,QPoint(0,result->height())).y()<=window.height());
+        for(auto scroll:window.findChildren<QScrollArea*>())if(scroll->isVisible())QVERIFY(!scroll->verticalScrollBar()->isVisible());
+    }
+};
+int main(int argc,char** argv)
+{
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    QApplication app(argc,argv);app.setStyle("Fusion");
+    app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
+    app.setWindowIcon(StartupAppearance::WindowIcon());
+    QFile style(":/styles/styles.qss");if(style.open(QIODevice::ReadOnly))app.setStyleSheet(QString::fromUtf8(style.readAll()));
+    PropertyRentalUiTest test;return QTest::qExec(&test,argc,argv);
+}
+#include "property-rental-ui-test.moc"

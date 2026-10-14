@@ -105,6 +105,7 @@ private:
     void BuildBatchPlanningPanel();
     void BuildBonusPlanningPanel();
     void BuildSalaryRaisePanel();
+    void BuildPropertyRentalPanel();
     void BuildSeverancePanel();
     void UpdateSeveranceResultGeometry();
     void ShowMonthlyPayrollPanel();
