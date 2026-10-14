@@ -36,6 +36,8 @@ GUI-81-N0-20261014-B01实际exit1、3Pass/1Fail/0Skip、0图：completeResultAnd
 
 ### 首轮视觉后修正（第二源码阶段）
 
+后续无show的Qt5.9窗口flags探针确认默认QDialog含WindowContextHelpButtonHint；第一轮dialog.grab仅含客户区，不能作为标题栏无问号证据。第三阶段`checkpoint/20261014-vehicle-rental-dialog-icons`明确清除此hint、保留关闭按钮并加原生断言；第二轮弹窗图改为限定该对话框frameGeometry的屏幕裁取，仍总6图/视觉2轮上限。编译通过，最终GUI待执行；B04已撤回未运行，旧01/02和证据保留。
+
 B03实际私有4/0/0、共享4/0/0，专用capture3/0/0、6张、视觉1/2；全部PNG已逐图查看。字段、原文和错误区无裁切/滚动。合同入口却因绑定`doc-4476b5a8d3377984`（scenarios为空）而禁用，不能归类为缺少来源。实际索引明确关联`vehicle-rental`的原版模板为`doc-22fa5d5d8e1b6bb6`、`templates/租车协议.docx`，第二阶段改正此ID并增加点击目标检查，同时将结果标题改为“结果”。原缺原文的两项仍禁用。未改变计算、原文、金额含义或公共接口。
 
 第二源码检查点`checkpoint/20261014-vehicle-rental-contract-entry`，完整business_engine和私有测试编译exit0，原生/最终视觉待排。旧ef51569/01包与第一轮图片保留；后续候选02另建。

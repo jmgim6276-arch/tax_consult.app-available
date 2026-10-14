@@ -78,6 +78,7 @@ public:
         // Keep the dialog out of the disposable panel and never commit to a dead panel.
         QPointer<VehicleRentalPanel> alive(this);
         QDialog dialog(window());dialog.setObjectName("vehicleRentalWageDialog");
+        dialog.setWindowFlags(dialog.windowFlags() & ~Qt::WindowContextHelpButtonHint);
         connect(this,&QObject::destroyed,&dialog,&QDialog::reject);
         dialog.setWindowTitle(QStringLiteral("车主工资与个人扣除（元/月）"));dialog.setMinimumWidth(440);
         auto layout=new QVBoxLayout(&dialog);auto form=new QFormLayout;layout->addLayout(form);

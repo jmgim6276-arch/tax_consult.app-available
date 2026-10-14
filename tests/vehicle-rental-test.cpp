@@ -8,6 +8,8 @@
 #include <QDir>
 #include <QDesktopServices>
 #include <QUrl>
+#include <QScreen>
+#include <QWindow>
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
 #include "vehiclerentalpanel.h"
@@ -58,6 +60,7 @@ void VehicleRentalTest::modalTransaction()
     for(bool accept:{false,true}) {
         QTimer::singleShot(0,[accept](){
             auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+            QVERIFY(!(dialog->windowFlags() & Qt::WindowContextHelpButtonHint));
             dialog->findChild<QLineEdit*>("vehicleRentalWage_salary")->setText("10000");
             auto buttons=dialog->findChild<QDialogButtonBox*>();buttons->button(accept?QDialogButtonBox::Ok:QDialogButtonBox::Cancel)->click();
         });
@@ -154,7 +157,8 @@ void VehicleRentalTest::capture()
     QTimer::singleShot(100,[directory](){
         auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
         dialog->findChild<QLineEdit*>("vehicleRentalWage_salary")->setText("10000");
-        QVERIFY(dialog->grab().save(directory+"/03-wages.png"));
+        const QRect frame=dialog->frameGeometry();auto screen=dialog->windowHandle()->screen();QVERIFY(screen);
+        QVERIFY(screen->grabWindow(0,frame.x(),frame.y(),frame.width(),frame.height()).save(directory+"/03-wages.png"));
         dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
     });
     panel->findChild<QPushButton*>("vehicleRentalWages")->click();calculate->click();
