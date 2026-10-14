@@ -88,3 +88,26 @@ R10“2允许”授权最多两轮集中截图，R11“同意”确认按实际�
 截图2/2已用，不再追加。各轮私有原图及日志在同目录evidence；共享每轮22图保留于build/individual-tax-panel-test/round1-shared-capture及round2-shared-capture。SYY_SKIP_CAPTURE不能抑制这些原入口，已如实计入。最新三EXE与源文件hash见stage2-artifact-hashes.json。测试与完整EXE采用相同最终应用源码，之后仅文档变化；测试截图不是完整EXE自身截图。
 
 源码提交ee93e75c7976c6abb8718b0686ae326b7cd6d336 / checkpoint/20261014-individual-tax-source；其文档追加曾经PowerShell管道编码损坏，首次push网络失败，本次独立文档修正保留历史、不改应用代码。修正文档检查点checkpoint/20261014-individual-tax-source-docfix。完整EXE SHA256 0a9de6f20e96e39d549db7316393a357b0c8f1ba36ab1be06b8d6621fb771c96。Runtime pending，下一步新目录完整包核验。已获准继承两模板实际文件并披露旧清单差异，不覆盖旧包。用户验收待新包交付；执行者不合并。
+
+
+## 完整候选交付（2026-10-14，用户验收待记）
+
+入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_个体户算税_20261014_01/START.cmd`。运行源码 `ee93e75c7976c6abb8718b0686ae326b7cd6d336` / `checkpoint/20261014-individual-tax-source`；交付文档检查点 `checkpoint/20261014-individual-tax-delivery`，文档head不冒充运行源码。manifest SHA256 `c9277131079dc3203f1218e088831e09748c368c408532ff6494ba6b53d8b9dc`，EXE SHA256 `0a9de6f20e96e39d549db7316393a357b0c8f1ba36ab1be06b8d6621fb771c96`。源码冻结后无应用代码/样式更改，正式截图对应源文件hash在stage2-artifact-hashes.json，app树身份在package-identity.json。
+
+由20261013_01完整包声明的5527运行文件和3辅助文件复制，加本模块说明共4辅助文件，替换仅新目录EXE；原资料、worker、Qt/PDF/PPT环境继承。两份模板旧expected/actual/sourcePackage记录见package-identity.json及新manifest，实际内容未还原旧清单；相关模板验收单列。生成后和运行后全部5531文件长度/hash匹配。旧包/旧manifest/旧进程43060未改。
+
+实际命令（均本工作树运行，无截图）：
+
+```text
+python tests/verify-smart-tax-internal.py --package C:/Users/10255/Documents/财税分析工具验收/财税工资_个体户算税_20261014_01 --evidence build/package-verification --workbook C:/Users/10255/Documents/财税分析工具验收/财税工资_个体户算税_20261014_01/匿名示例.xlsx --platform windows
+python tests/verify-integrated-exports.py build/package-verification/reports.json build/package-export-result.json
+powershell -NoProfile -ExecutionPolicy Bypass -File build/verify-candidate-window.ps1
+```
+
+Python实际路径为 `C:/Users/10255/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe`。验证脚本移除开发工具PATH及SYY/PYTHON/QT/QML环境注入，加载包内qwindows.dll：health退出0、verify-install退出0；149篇文库/1506合同；financial/html、tax/html、financial/pptx、tax/pptx四类实际输出通过。财务17页及税务21页PPTX ZIP CRC、全部XML/rels与五模板逐页循环通过，导出结构脚本退出0。这些是匿名同机运行，不宣称全部原报告等价。
+
+窗口首轮脚本误匹配启动splash，关闭等待失败退出1；经绝对路径核实仅终止候选PID50672，失败凭证保留。脚本改为版本标题匹配真实主窗口，候选PID43108实际创建窗口、响应WM_NULL、WM_CLOSE正常退出0。无产品代码更改、无额外截图。结束已通知协调者释放GUI槽。
+
+证据：package-verification-result.json、package-export-result.json、package-window-round1.json、package-window-result.json、package-identity.json；原health/four-reports日志及实际匿名报告保留build/package-verification。完整包验证不替代用户验收。下一步用户通过上述精确入口试用四种计算、选项/编辑确认取消、单位/切页/保存/资料链接；验收记录日期、范围、候选身份与PR head，之后由协调者核对并合并，执行者不合并。
+
+回退仍为20261010_02完整目录；源码另建11d或本次source标签工作树，保留本现场。新整合包整体用户验收、干净Windows、生产账号、全部原报告等价未验；奖金额外压缩39px历史失败及两报销模板差异保留。旧Issue5261不重做。

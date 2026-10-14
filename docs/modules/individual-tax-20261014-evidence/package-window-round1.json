@@ -1,0 +1,9 @@
+﻿{
+    "oldProcessUntouched":  true,
+    "exitCode":  1,
+    "pid":  50672,
+    "recovery":  "Only exact candidate PID stopped after path verification",
+    "reason":  "Validation selected startup splash instead of main window; close timeout",
+    "status":  "failed",
+    "oldPid":  43060
+}
