@@ -4,11 +4,11 @@
 
 ## 企业注销算税界面（Issue #83）
 
-- 独立任务工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/next-83-company-closure-ui`，分支 `codex/next-83-company-closure-ui`，固定业务base `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e`；PR目标`main`。源码阶段检查点预定 `checkpoint/20261014-company-closure-ui`，回退仍为上述base。
+- 独立任务工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/next-83-company-closure-ui`，分支 `codex/next-83-company-closure-ui`，固定业务base `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e`；PR目标`main`。源码阶段检查点为 `checkpoint/20261014-company-closure-ui`，回退仍为上述base。
 - 此阶段把注销页面改为分组紧凑布局，固定元并保留原公式、原报告及保存内容；金额余额、条件、合计均保留。现役统一完整包仍是下方 `_20261013_01`，其source/manifest/EXE身份未改。独立用户试用候选为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_企业注销候选_20261014_02/START.cmd`：任务base `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e`；候选复用的现役包source `218e2d329171f54a4b756b75c89b1cad48f9b402` / manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`；候选source `8a92adf9e8f005419eb9a5548e8c88af522f5db4`，manifest SHA256 `C6AFB4EA2E7CCF9C9476562DC12B60BF3D2C6BC9C757295B5D4FEB90B2FD77BE`，EXE SHA256 `AFEF660D0A724180CC9EDAC4724E00242B8F155E6B42E0406D042A77D03A7635`。清单把先前九模块验收保留在 `baseModuleAcceptance`，明确其只适用于旧模块；`fixedModuleBase=7edebbdf11e39cd6be86ecff55def5d5366aa50e` 是继承元数据，不是Issue 83任务起点。企业注销UI用户验收、候选整合验收均为false。5,531个运行文件与3个辅助文件均通过长度校验；仅两份既有费用报销模板SHA偏差保留，其余声明文件哈希通过。候选仅完成文件校验，尚未启动或进行原生视觉验收和用户试用。源码回退使用独立worktree固定base；运行回退为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02` 整目录。
 - Qt5.9 / MinGW5.3 i686 `business_engine` Release `-O2` 全产品编译成功，日志有1,281条既有源代码warning、0 error；当前工作树生成EXE 19,585,536 bytes / SHA256 `AFEF660D0A724180CC9EDAC4724E00242B8F155E6B42E0406D042A77D03A7635`。产物在源码提交固定前仅为本机编译证据，不冒充完整候选包。当前阶段运行状态为 `pending:checkpoint/20261014-company-closure-ui`。
 - 本轮离屏验证和共享套件失败／跳过详见[Issue #83](https://github.com/jmgim6276-arch/caishui-suiyue/issues/83)。原生视觉截图尚未执行；首次共享测试误触发原生窗口并生成的22张通用截图保存在忽略构建目录中且未清理。用户结果正文来源、最小字号以及动画目标仍待回答；已保留原结果正文和现有结果展示动画，不编造内容。
-- 下一步：先完成候选manifest更正的提交与远端交接；协调者补齐独立GUI slot、测试EXE完整SHA、源冻结JSON、capture与耗时后，才做获准的候选原生检查。再交用户试用并记录其对精确候选/source/EXE/manifest/PR head的结论。结果正文来源、最小字号及额外动画目标仍待用户明确；缺少来源时不编写新正文。新包不继承九模块整合包的用户验收状态。
+- 下一步：候选manifest来源层更正已核验；分支/PR head及检查点远端状态见Issue #83最新交接。原生0截图检查的冻结JSON、完整候选及测试EXE SHA、具体槽位和15分钟上限已写入Issue #83，等待协调者分配唯一串行GUI start ID；收到ID之前不启动原生界面。完成获准检查后交用户试用并记录其对精确候选/source/EXE/manifest/PR head的结论。结果正文来源、最小字号及额外动画目标仍待用户明确；缺少来源时不编写新正文。新包不继承九模块整合包的用户验收状态。
 
 ## 唯一现役检查点与运行包
 
