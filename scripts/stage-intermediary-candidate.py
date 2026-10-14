@@ -6,7 +6,7 @@ verified rollback package only when their bytes match the current manifest.
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
@@ -24,10 +24,10 @@ def digest(path):
 
 
 def within(root, relative):
-    path = Path(relative)
-    if path.is_absolute() or not path.parts or '..' in path.parts or ':' in str(path) or '\\' in str(path):
+    path = PurePosixPath(relative)
+    if path.is_absolute() or not path.parts or '..' in path.parts or ':' in relative or '\\' in relative:
         raise ValueError('Unsafe manifest path: ' + str(relative))
-    result = (root / path).resolve()
+    result = root.joinpath(*path.parts).resolve()
     if not result.is_relative_to(root):
         raise ValueError('Manifest path leaves source: ' + str(relative))
     return result
