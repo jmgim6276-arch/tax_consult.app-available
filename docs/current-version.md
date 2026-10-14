@@ -2,6 +2,8 @@
 
 ## 2026-10-14 采购比价独立阶段（Issue75，未合并）
 
+- 原生验证就绪检查点 `checkpoint/20261014-procurement-native-ready-75`：仅私有测试入口对齐产品两项DPI属性和窗口图标，离屏7/0/0复验；应用源码仍为 `f9d5d870f2d888857e53d2646dad9159765a1edd`。Draft [PR125](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/125)。新候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_采购比价_20261014_01/START.cmd`，EXE `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c`；候选清单与包级验证待最终冻结。完整包健康退出0，安装及导出验证进行中；此记录不表示用户已验收。
+
 - [任务75](https://github.com/jmgim6276-arch/caishui-suiyue/issues/75)；本阶段检查点 `checkpoint/20261014-procurement-source-75`，业务基点 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；分支 `codex/next-75-procurement`，PR目标main。采购双表同屏、固定元、原版数字、独立报价编辑及完整结果保存；共享范围见任务中的SCOPE-75回执。
 - 本模块候选完整包待装配／原生验证；下方统一现役包入口与运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402` 保持原身份，不以本阶段替代统一交付结论。
 - 实际采购专测7通过/0失败/0跳过，含324组原版表格对照、Enter/Esc、保存取消重开、金额错误、权限失效、跨页单位恢复和过期结果隔离；正式字体／样式下1248×828离屏几何通过。9项静态检查通过。共享选定回归17通过/1失败：离屏工资页横向滚动12px，原生复核待排期；不放宽断言，不将离屏结果写作原生视觉通过。

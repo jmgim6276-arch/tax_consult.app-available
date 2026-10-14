@@ -7,6 +7,7 @@
 #include "procurementpanel.h"
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
+#include "startupappearance.h"
 #include <QFontDatabase>
 #include <QScrollArea>
 
@@ -137,5 +138,12 @@ private slots:
                 QVERIFY2(bounds.height()<=rect.height()-4,qPrintable(QString("clipped row=%1 col=%2 text=%3 height=%4 available=%5").arg(row).arg(col).arg(item->text()).arg(bounds.height()).arg(rect.height()-4)));}}
     }
 };
-QTEST_MAIN(ProcurementPanelTest)
+int main(int argc,char** argv)
+{
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    QApplication app(argc,argv);
+    app.setWindowIcon(StartupAppearance::WindowIcon());
+    ProcurementPanelTest test;return QTest::qExec(&test,argc,argv);
+}
 #include "procurement-panel-test.moc"

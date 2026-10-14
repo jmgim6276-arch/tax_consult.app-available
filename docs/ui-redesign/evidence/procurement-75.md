@@ -1,5 +1,7 @@
 # 采购比价 Issue75
 
+2026-10-14原生就绪补充：源码检查点f9d5d870f2d888857e53d2646dad9159765a1edd已推送，Draft PR125已提交。私有测试main对齐产品`AA_EnableHighDpiScaling`、`AA_UseHighDpiPixmaps`及StartupAppearance图标；正式样式不变，离屏再次7/0/0。该测试入口变化不改变已构建应用，候选运行源码仍f9d5d87。私有测试EXE SHA256 `75b4241ba834d3960aa21f42e44007431be33e70b83147d62f2464664a065857`；共享测试EXE `b8b41db52707f5e0efaedae370331418eb32791115301b4ec4739d085e18b4fc`。
+
 任务：[Issue75](https://github.com/jmgim6276-arch/caishui-suiyue/issues/75)。输入为用户本轮 `C:/Users/10255/Desktop/模块增改说明/采购比价.txt`；图1为2026-10-14 175523，图2为175535。仅参考图2布局、文案、控件和交互，保留现有蓝白色、字体与业务数字。任务文本“请完成”授权实施、新候选运行入口及提交推送；未授权执行Agent合并、发布、清理或委派。
 
 ## 范围与联系
