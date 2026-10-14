@@ -1,5 +1,16 @@
 # 当前版本与下次续做
 
+## 2026-10-14 采购比价独立阶段（Issue75，未合并）
+
+- [任务75](https://github.com/jmgim6276-arch/caishui-suiyue/issues/75)；本阶段检查点 `checkpoint/20261014-procurement-source-75`，业务基点 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；分支 `codex/next-75-procurement`，PR目标main。采购双表同屏、固定元、原版数字、独立报价编辑及完整结果保存；共享范围见任务中的SCOPE-75回执。
+- 本模块候选完整包待装配／原生验证；下方统一现役包入口与运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402` 保持原身份，不以本阶段替代统一交付结论。
+- 实际采购专测7通过/0失败/0跳过，含324组原版表格对照、Enter/Esc、保存取消重开、金额错误、权限失效、跨页单位恢复和过期结果隔离；正式字体／样式下1248×828离屏几何通过。9项静态检查通过。共享选定回归17通过/1失败：离屏工资页横向滚动12px，原生复核待排期；不放宽断言，不将离屏结果写作原生视觉通过。
+- 完整 `business_engine` Release 编译已通过，最新源码增量构建通过。新增截图未授权；用户模块验收未进行。原生验证由当前协调者 `codex_tui` / `01a13595-be84-7423-8a84-0296b2ee751e` 串行安排；执行者回邮 `01a135a3-027f-7202-933d-8c1193f02017`。
+- 2026-10-14实查现役包两份费用报销模板（横版3行、竖版6行）与原manifest不符，旧包／原清单均保留。候选若继承这些字节须明确记录父包期望与实际差异，不将新清单匹配当作历史差异已修复。新整合包用户整体验收、奖金额外压缩39px失败、干净Windows／生产账号／全部原报告等价未验仍保留。
+- 源码回退另建worktree至 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；运行回退使用 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02` 整目录。下一步：绑定冻结源码／测试EXE与候选清单，完成串行原生非截图验证；取得新增视觉轮授权后集中捕图，向用户交付候选试用。详见[本阶段证据](ui-redesign/evidence/procurement-75.md)。
+
+以下为承接的统一交付记录；其验收及历史检查数字不计为本轮通过。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

@@ -1,0 +1,36 @@
+# 采购比价 Issue75
+
+任务：[Issue75](https://github.com/jmgim6276-arch/caishui-suiyue/issues/75)。输入为用户本轮 `C:/Users/10255/Desktop/模块增改说明/采购比价.txt`；图1为2026-10-14 175523，图2为175535。仅参考图2布局、文案、控件和交互，保留现有蓝白色、字体与业务数字。任务文本“请完成”授权实施、新候选运行入口及提交推送；未授权执行Agent合并、发布、清理或委派。
+
+## 范围与联系
+
+- 固定业务基点：`11d49319e2e39cd6be86ecff55def5d5366aa50e`；独立树 `long-porcupine/build/procurement-worktree-75` / `codex/next-75-procurement`。
+- [SCOPE-75回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/75#issuecomment-6165955093)：采购进退、固定元、双表状态、结果保存及必要私有工程与本场景UI测试接入。其他公式／oracle不变。
+- 协调：Codex / 本机codex_tui / `01a13595-be84-7423-8a84-0296b2ee751e`；执行者 `01a135a3-027f-7202-933d-8c1193f02017`；父Issue66。已直接ACK真实树/分支/基点；共享回执已收到，原生时段尚待安排。
+- 原始工作树long-porcupine仍在 `ec74943edd7211c751d3be25b3997e9e71ba60b8`，未移除或覆盖其他树。PR115/116仅文档依赖；旧5261、64不承接本业务。
+
+## 行为与数值来源
+
+新私有面板持有两组独立七列报价，共享企业属性、纳税人类型和地区；固定元。双击或键盘编辑，Enter确认、Esc取消。每个模式直接调用原SmartTaxEngine，展示原HTML表格中的全部数字及原结论；绿色最优列来自原结果。输入错误使对应模式失效并保留另一模式有效结果，保存HTML包含双模式完整表格／结论及错误状态。工作区保留原HTML/CSV保存能力。
+
+进入采购页隐藏全部分类、单位切换和帮助入口。退出恢复目标页面自身状态；采购再次打开保留双表输入及有效结果。同步计算改变工作区revision，旧异步回复不得覆盖采购结果。
+
+## 实际验证
+
+Qt5.9 / MinGW5.3 i686 Release `-O2`，全局无`-ffloat-store`；business_engine完整构建已成功，冻结源码后再核对EXE。普通测试可执行文件不当作完整交付包。
+
+- 专测：7/0/0，324采购原版表格oracle；正式字体与样式；1248×828窗口两表及外层滚动范围0，文字边界检查；双表互不污染、非法/负数/超限/小数精度/零报价，权限失效；保存字节一致与失败路径；报价确认取消、保存取消重开；采购→借款→采购万元/元恢复、工资切页、异步过期回复隔离。
+- 共享选定回归：17/1/0。3564原函数、8745对话框、1307完整对话框、414优化器、924原表格、88工资表和269报告oracle通过；54场景合同、金额单位、非法输入、边界、草稿和保存相关检查通过。`uiLifecycleAndCapture`在进入采购前的工资页面，离屏环境（100 DPI）测得横向滚动12px，断言期望0；保留失败，原生复核待做。
+- 静态：header-syntax、python-reference、report-period、report-output-path、report-assets、business-adapter、input-pipeline、excel-parser-build、ui-shell九项退出0。
+- 早期失败保留在本树build日志：键盘测试未等待Qt提交队列、测试误把固定元的开票页面当作单位切换页；修正测试操作后通过。正式样式下发现结论展示引起表格viewport改变未重新分配行高，已通过viewport Resize重排修复，原无滚动断言保留。
+- 原生视觉尚未执行；没有新增截图，未消费额外视觉轮。全场景函数中不受SYY_SKIP_CAPTURE控制的捕图用例没有擅自运行；不声称全smart-tax套件通过。原生无截图队列及新增集中视觉轮分别申请，不能相互代替。
+
+复现：`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-procurement-panel-test.ps1 -QtRoot C:/Users/10255/Qt/5.9/mingw53_32 -MingwRoot C:/Users/10255/Qt/Tools/mingw530_32`。默认离屏，不捕图；`-Native`仅在协调原生时段内使用。
+
+## 包与验收
+
+候选待冻结装配。统一现役入口及身份保持 `docs/current-version.md` 的20261013_01记录；父包5528/5530文件匹配，2份费用报销模板实际字节与原清单不符。本任务不覆盖旧包或改父清单。新候选只从父清单列出的文件继承依赖，明确标识上述偏差；新清单匹配不等于模板原始等价已验。
+
+用户验收：未进行，须绑定本轮具体候选、运行源码SHA、PR head、日期及实际范围。保留统一整合包用户验收待记、奖金额外压缩39px失败、干净Windows／生产账号／全部原报告等价未验。
+
+源码回退：新worktree固定11d；运行回退：旧 `财税工资_统一整合_20261010_02` 整目录。下一步：冻结并推送Draft PR，装配完整独立候选，取得原生时段复核，获授权后集中视觉检查，再交用户试用；协调者按具体验收和head安排合并。

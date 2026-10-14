@@ -3747,6 +3747,19 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QCOMPARE(page->verticalScrollBar()->maximum(),0);QCOMPARE(page->horizontalScrollBar()->maximum(),0);
             continue;
         }
+        if(s.id=="procurement") {
+            auto panel=workspace->findChild<QWidget*>("procurementPanel");QVERIFY(panel && panel->isVisible());
+            QVERIFY(QMetaObject::invokeMethod(workspace,"Calculate",Qt::DirectConnection));
+            QVERIFY(!workspace->ResultHtml().isEmpty());
+            for(const char* name:{"procurementNoSaleTable","procurementSaleTable"}) {
+                auto table=panel->findChild<QTableWidget*>(name);QVERIFY(table);
+                QCOMPARE(table->columnCount(),9);QVERIFY(!table->item(table->rowCount()-1,2)->text().isEmpty());
+                QTRY_COMPARE(table->verticalScrollBar()->maximum(),0);QTRY_COMPARE(table->horizontalScrollBar()->maximum(),0);
+            }
+            QVERIFY(workspace->SaveResult(capture+"/procurement.html",&exportError));
+            QFile saved(capture+"/procurement.html");QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            continue;
+        }
         if(s.id=="monthly-payroll") {
             auto panel=workspace->findChild<MonthlyPayrollPanel*>();QVERIFY(panel && panel->isVisible());
             MonthlyEmployeePayroll::Input employee;employee.name=QStringLiteral("匿名员工甲");employee.amount=1000000;
