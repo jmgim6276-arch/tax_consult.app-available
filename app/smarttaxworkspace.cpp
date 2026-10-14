@@ -3175,7 +3175,13 @@ void SmartTaxWorkspace::ShowInvoiceTaxPanel()
         m_invoiceTaxPanel=new InvoiceTaxPanel(m_detail);
         m_invoiceTaxPanel->allowed=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
         m_invoiceTaxPanel->scenarioRequested=[this](const QString& id){OpenScenario(id);};
-        m_invoiceTaxPanel->renderReport=[this](const SmartTaxResult& result){return RenderResult(result);};
+        m_invoiceTaxPanel->renderReport=[this](const SmartTaxResult& result){
+            auto report=result;
+            // Original formula colors require the existing dark explanation block
+            // in saved HTML as well; the native panel keeps its own blue preview.
+            report.detailHtml=QStringLiteral("<div style='background-color:#050f28;color:#F0F0F0;padding:18px;line-height:1.8'>")+result.detailHtml+QStringLiteral("</div>");
+            return RenderResult(report);
+        };
         connect(m_invoiceTaxPanel->findChild<CalculatorController*>(),&CalculatorController::BusyChanged,this,[this](bool busy){
             if(CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small")m_calculate->setEnabled(!busy);
         });
@@ -3186,9 +3192,15 @@ void SmartTaxWorkspace::ShowInvoiceTaxPanel()
         };
         m_invoiceTaxPanel->materialRequested=[this](const QString& title){
             if(title==QStringLiteral("签订销售合同")) {
-                for(auto link:m_materialLinks->findChildren<QPushButton*>("smartTaxMaterialLink"))
-                    if(link->property("resourceId").toString()=="doc-55efead5a540291b"){link->click();return;}
-                QMessageBox::information(this,title,QStringLiteral("销售合同资料未找到，请核对完整资料包。"));return;
+                if(m_authorization && !m_authorization->Allows("contract-library")) {
+                    QMessageBox::information(this,title,QStringLiteral("合同资料尚未开通或权限已失效，请在“账号与设备”中查看。"));return;
+                }
+                const auto entry=m_materialCatalog.Find("doc-55efead5a540291b");
+                const QString path=entry && m_materialCatalog.IsAvailable(*entry)?m_materialCatalog.FilePath(entry->path):QString();
+                if(path.isEmpty())QMessageBox::information(this,title,QStringLiteral("销售合同资料未找到，请核对完整资料包。"));
+                else if(!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+                    QMessageBox::information(this,title,QStringLiteral("文件未能打开，请从“合同下载”另存为副本，或检查对应的文档软件。"));
+                return;
             }
             QString text;
             if(title==QStringLiteral("3种企业属性的不同"))

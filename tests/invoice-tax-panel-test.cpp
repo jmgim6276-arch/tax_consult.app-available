@@ -10,6 +10,7 @@
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
 #include "startupappearance.h"
+#include "workauthorization.h"
 
 class InvoiceTaxPanelTest:public QObject
 {
@@ -56,6 +57,7 @@ private slots:
         QVERIFY(panel->OriginalHtml().contains(QStringLiteral("缴分红个税")));QVERIFY(panel->OriginalHtml().contains(QStringLiteral("综和税负")));
         QVERIFY(panel->OriginalHtml().contains(QStringLiteral("销项税额：13000.00 元")));QVERIFY(panel->OriginalHtml().contains(QStringLiteral("进项税额：6500.00 元")));
         QTemporaryDir temp;QString error;const auto saved=temp.filePath("invoice.html");QVERIFY(workspace->SaveResult(saved,&error));QFile file(saved);QVERIFY(file.open(QIODevice::ReadOnly));QCOMPARE(QString::fromUtf8(file.readAll()),panel->ResultHtml());
+        QVERIFY(panel->ResultHtml().contains(QStringLiteral("background-color:#050f28")));
         QVERIFY(!workspace->SaveResult(temp.path(),&error));QVERIFY(!error.isEmpty());QVERIFY(workspace->SaveResult(temp.filePath("invoice.csv"),&error));
         panel->ClearResult();QVERIFY(panel->ResultHtml().isEmpty());QCOMPARE(gross->text(),QStringLiteral("113000"));
         auto unit=window.findChild<QComboBox*>("smartTaxUnit");unit->setCurrentIndex(1);QCOMPARE(gross->text(),QStringLiteral("11.300000"));
@@ -70,6 +72,11 @@ private slots:
         auto controller=panel->findChild<CalculatorController*>();QVERIFY(controller);QTRY_VERIFY(!controller->IsBusy());
         panel->Calculate();QVERIFY(workspace->OpenScenario("property-sale"));QTest::qWait(100);QVERIFY(workspace->ResultHtml().isEmpty());
         QVERIFY(workspace->OpenScenario("invoice-general"));QVERIFY(panel->ResultHtml().isEmpty());
+        WorkAuthorization authorization;authorization.Grant(QSet<QString>{"smart-tax"},10000);
+        workspace->SetAuthorization(&authorization);QString permissionMessage;
+        QTimer::singleShot(30,[&](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())){permissionMessage=box->text();box->accept();}});
+        panel->materialRequested(QStringLiteral("签订销售合同"));workspace->SetAuthorization(nullptr);
+        QCOMPARE(permissionMessage,QStringLiteral("合同资料尚未开通或权限已失效，请在“账号与设备”中查看。"));
     }
     void validationHelpAndExpiry() {
         InvoiceTaxPanel panel;panel.resize(1000,700);panel.SetActive(true);panel.show();
