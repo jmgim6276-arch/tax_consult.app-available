@@ -2,6 +2,16 @@
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
+## 借款利息模块阶段（Issue80，未合并）
+
+[Issue80](https://github.com/jmgim6276-arch/caishui-suiyue/issues/80) 已获用户实施授权及80-R1“你做动画”修订；固定Base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，分支 `codex/next-80-loan-interest`，模块检查点拟为 `checkpoint/20261014-loan-interest-ui`，PR目标main。执行者 `01a135a8-6537-7681-bb4a-f61afa64b8e0`；本轮协调者 `01a13595-be84-7423-8a84-0296b2ee751e`，旧协调ID只作历史依据。
+
+个人与企业借款同页、金额固定元、原完整正文直接显示；新增五个有依据的分步动画，不更改税务引擎及数值。私有面板、动画、限定workspace接入、两个共享测试函数及本模块版本段均已获得范围回执。详见[模块范围、依据与验证安排](ui-redesign/LOAN_INTEREST_80.md)。
+
+定向及完整business_engine编译通过，162组原数值及单位等价、48组完整正文和边界通过，首批无图GUI-N0四项通过。新增动画及最长正文分支的GUI-N1、集中截图、包验证与用户试用尚待完成；不把旧N0结论扩写为动画已验。模块候选计划独立生成 `C:/Users/10255/Documents/财税分析工具验收/财税工资_借款利息候选_20261014_01/START.cmd`，当前状态pending，统一运行包与Runtime仍按下节。
+
+两份报销模板与统一包旧manifest的差异继续披露，新包不覆盖旧包、不修改旧清单掩盖差异。源码回退另建worktree取11d；运行回退仍用下述20261010_02整目录。下一步按协调者唯一GUI时段完成剩余验证，再冻结源码、生成独立候选并提交Draft PR供用户试用；执行者不合并。
+
 ## 唯一现役检查点与运行包
 
 - 下一批固定基线／本次文档交接检查点：`checkpoint/20261013-module-integration-closeout`，起点为已合入且本机重新验证的主线 `d9677cca84f80dead0c98295f4bc3da38beeb213`。收尾短期分支 `codex/module-integration-closeout-20261013` 的文档PR目标main；最终head／标签／checks和合并状态由远端及Issue52核对。不要把附注标签对象SHA当成提交SHA。

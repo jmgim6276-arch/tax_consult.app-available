@@ -1,4 +1,5 @@
 #include "smarttaxworkspace.h"
+#include "loaninterestpanel.h"
 #include "bonusplanningpanel.h"
 #include "severancepanel.h"
 #include "dialogs/taxparameterdialog.h"
@@ -1438,6 +1439,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
             m_homeScrollPosition=scroll->verticalScrollBar()->value();
     m_home->hide(); m_detail->show();
     if(changed) ChangeScenario();
+    else if(id=="loan-personal" || id=="loan-corporate")ShowLoanInterestPanel();
     else if(id=="monthly-payroll" && m_monthlyPanel)ShowMonthlyPayrollPanel();
     else if(id=="annual-planning" && !m_resultHtml.isEmpty())
         setMinimumHeight(m_detail->minimumHeight()+20);
@@ -1503,6 +1505,7 @@ void SmartTaxWorkspace::OpenCategory(int index)
 
 void SmartTaxWorkspace::ShowCategories()
 {
+    if(m_loanPanel)m_loanPanel->SetActive(false);
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
     setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
@@ -1826,6 +1829,7 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
+    if(CurrentScenario().id=="loan-personal" || CurrentScenario().id=="loan-corporate")return;
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
@@ -2009,6 +2013,7 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    if(m_loanPanel){m_loanPanel->SetActive(false);m_loanPanel->hide();}
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2115,6 +2120,9 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     m_bonusPanel=nullptr;
     const SmartTaxScenario scenario=CurrentScenario();
+    if(scenario.id=="loan-personal" || scenario.id=="loan-corporate") {
+        m_formScenarioId=scenario.id;ShowLoanInterestPanel();return;
+    }
     if(scenario.id=="monthly-payroll") {
         m_formScenarioId=scenario.id;ShowMonthlyPayrollPanel();return;
     }
@@ -3189,6 +3197,43 @@ void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
     ++m_revision;m_resultHtml=m_monthlyPanel->ResultHtml();
     {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
     m_detail->setMinimumHeight(0);setMinimumHeight(0);
+}
+
+void SmartTaxWorkspace::ShowLoanInterestPanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_loanPanel) {
+        m_loanPanel=new LoanInterestPanel(m_detail);root->addWidget(m_loanPanel,1);
+        m_loanPanel->authorization=[this](){return m_authorization;};
+        m_loanPanel->resultChanged=[this](){
+            if(CurrentScenario().id=="loan-personal" || CurrentScenario().id=="loan-corporate") {
+                ++m_revision;m_resultHtml=m_loanPanel->ResultHtml();
+            }
+        };
+        m_loanPanel->openContract=[this](){
+            if(m_authorization && !m_authorization->Allows("contract-library")) {
+                QMessageBox::warning(this,QStringLiteral("合同资料"),QStringLiteral("合同资料权限未开通或已失效。"));return;
+            }
+            const auto entry=m_materialCatalog.Find("doc-1a3abf828b9a458d");
+            const QString path=entry?m_materialCatalog.FilePath(entry->path):QString();
+            if(path.isEmpty() || !m_materialCatalog.IsAvailable(*entry) || !ContractTemplate::IsSupported(path)) {
+                QMessageBox::warning(this,QStringLiteral("借款合同"),QStringLiteral("当前资料包缺少可填写的原版借款合同。"));return;
+            }
+            ContractTemplateDialog dialog(path,m_materialCatalog.Directory(),m_authorization,this);dialog.exec();
+        };
+    }
+    root->setContentsMargins(20,12,20,12);root->setSpacing(0);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#164B82;}"));
+    m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();m_recordingCategory->hide();
+    m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();m_scenario->hide();m_moreScenarios->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
+    m_introSpacer->hide();m_description->hide();m_materialLinks->hide();m_materialMenuButton->hide();m_basis->hide();
+    m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    m_loanPanel->SelectSide(CurrentScenario().id=="loan-personal"?0:1);
+    m_loanPanel->show();m_loanPanel->SetActive(true);
+    ++m_revision;m_resultHtml=m_loanPanel->ResultHtml();m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
 void SmartTaxWorkspace::ArrangeFields()
@@ -5505,12 +5550,14 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const Smart
 }
 
 QString SmartTaxWorkspace::ResultHtml() const {
+    if((CurrentScenario().id=="loan-personal" || CurrentScenario().id=="loan-corporate") && m_loanPanel)return m_loanPanel->ResultHtml();
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->ResultHtml();
     return m_resultHtml;
 }
 
 bool SmartTaxWorkspace::SaveResult(const QString& path, QString* error) const
 {
+    if((CurrentScenario().id=="loan-personal" || CurrentScenario().id=="loan-corporate") && m_loanPanel)return m_loanPanel->SaveResult(path,error);
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->SaveResult(path,error);
     if(m_resultHtml.isEmpty()) {
         if(error) *error=QStringLiteral("当前参数尚无有效计算结果。");
