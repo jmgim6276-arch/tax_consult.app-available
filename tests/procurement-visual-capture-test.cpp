@@ -28,7 +28,7 @@ private slots:
         panel->Calculate();QTRY_VERIFY(panel->Result(0).ok);QTRY_VERIFY(panel->Result(1).ok);
         auto noSale=panel->findChild<QTableWidget*>("procurementNoSaleTable");
         auto sale=panel->findChild<QTableWidget*>("procurementSaleTable");QVERIFY(noSale&&sale);
-        QCOMPARE(noSale->verticalScrollBar()->maximum(),0);QCOMPARE(sale->verticalScrollBar()->maximum(),0);
+        QTRY_COMPARE(noSale->verticalScrollBar()->maximum(),0);QTRY_COMPARE(sale->verticalScrollBar()->maximum(),0);
         QVERIFY(!noSale->item(noSale->rowCount()-1,2)->text().isEmpty());
         QVERIFY(!sale->item(sale->rowCount()-1,2)->text().isEmpty());
         save(QStringLiteral("02-both-results-1248x828.png"));

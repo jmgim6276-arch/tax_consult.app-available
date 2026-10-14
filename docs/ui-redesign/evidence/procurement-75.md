@@ -1,5 +1,13 @@
 # 采购比价 Issue75
 
+## GUI-75-V1实际截图结果与无图复核
+
+协调者在本轮分配一次性开始ID `GUI-75-V1-20261014-2037`，用户先前明确批准的唯一截图轮已执行并消耗。仅初始状态图写出：`C:/Users/10255/.paseo/worktrees/1j4cssp1/long-porcupine/build/procurement-visual-round-01/01-initial-1248x828.png`，1248×828，76104 bytes，SHA256 `ea2b5533406cd7969923e21ea9dc442d78ea09a82cdc58080a455949069e8`。原生测试在完整结果状态读取到滚动条最大值1而期望0，`authorizedRound` 因该断言失败退出1；具体日志 `build/procurement-panel-test/visual-round-results.txt`。没有保存结果态或错误态图片，不能把该轮称为完整视觉通过。
+
+诊断为计算结果标签触发布局变化后，表格viewport resize通过零延迟事件安排 `FitTables()`；测试在同一同步调用栈立即读取滚动条，观察到布局完成前的过渡值1。原断言0保持不变，capture runner将读取改为 `QTRY_COMPARE(maximum(),0)`。冻结重编EXE SHA256 `9559f3a082a88cd28b2851a300fefc8b4d6da7cd0a3bd71da087a2a70e60d2df1`，只编译，未再次运行截图slot。无图复核：Qt 5.9 / MinGW 5.3 i686 离屏下完整 `procurement-panel-test.exe` 7通过/0失败/0跳过，退出0，日志 `build/procurement-panel-test/failure-followup-no-image-full.txt`。其中 `workspaceSwitchAndRestore` 在1248×828下viewport为1021×175、1021×243，精确滚动最大值0，证明稳定后的几何；不等价原生截图观察。
+
+不重拍且不复用GUI-75-V1额度。任何额外截图轮均须用户新的明确授权及协调者新分配的开始ID；当前只有一张初始图，双结果图与错误恢复图未验。业务候选身份仍运行源码f9d5d870f2d888857e53d2646dad9159765a1edd、EXE05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c、manifest9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5；用户未验收。
+
 ## 已批准的1轮视觉核验准备（等待独立桌面开始ID）
 
 用户确认既有Impeccable截图申请均通过。本任务此前新增捕图0张；用户提供的两张图仅作参考，不是本次捕图。核验上限1轮、3张、每张窗口1248×828：采购空结果初始页；调用原公式后的两张完整结果表；输入错误报价后的内联错误，同时看另一模式仍保留有效结果。预计原生时段约5分钟，输出目录`build/procurement-visual-round-01`。

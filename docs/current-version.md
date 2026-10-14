@@ -2,7 +2,13 @@
 
 ## 2026-10-14 采购比价独立阶段（Issue75，未合并）
 
-- 用户已批准本任务截图申请；本任务历史新增截图用量0（图1/图2为用户提供参考图）。批准上限为1轮/3张，窗口1248×828，状态为初始、双模式完整结果、一个模式的报价错误内联且另一模式保留结果；估时约5分钟。冻结专用测试入口 `checkpoint/20261014-procurement-visual-ready-75`；测试EXE `build/procurement-panel-test/release/procurement-visual-capture-test.exe` SHA256 `471cc79d01ef5d91d7817e46ca29ddf4f3422d96edfb3867348a8a563b66b371`；仅通过指定`SYY_PROCUREMENT_CAPTURE_DIR`保存上述3张图。源应用/候选身份继续为f9/057/manifest9783。共享桌面开始ID仍未收到；未启动窗口或捕图。实际视觉预算不因会话/重编重置。
+- 本次拟提交的视觉测试/证据续做检查点：`checkpoint/20261014-procurement-visual-fix-75`；base `4a74d818fdfbab5e819ab80dc0ff25cc32eeb8ad`；运行源码与候选包身份不变 `f9d5d870f2d888857e53d2646dad9159765a1edd` / EXE `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c` / manifest `9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5`。回退本次文档/测试为 `checkpoint/20261014-procurement-visual-ready-75`；下一步待用户决定是否另批视觉轮，若批准还需新GUI开始ID，并继续记录用户对候选的实际验收。PR125保持Draft；上次已核head为4a74，本次推送后复核。
+
+- 2026-10-14视觉轮实际结果：协调分配 `GUI-75-V1-20261014-2037`，用户已授权的1轮已消耗。初始态PNG已保存于原任务树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/long-porcupine/build/procurement-visual-round-01/01-initial-1248x828.png`（1248×828，76104 bytes，SHA256 `ea2b5533406cd7969923e21ea9dc442d78ea09a82cdc58040080a455949069e8`）。同轮完整结果态在布局事件稳定前读到垂直滚动最大值1，原0断言失败；错误态及其图未执行，未保存。失败原日志 `build/procurement-panel-test/visual-round-results.txt` 保留。原因是Calculate后标签变化触发表格viewport Resize，`FitTables()`通过排队的零延迟事件重排；同步立刻读值时仍是过渡态。截图slot现用 `QTRY_COMPARE(...maximum(),0)` 等待稳定，仍要求精确0；修改后测试EXE SHA256 `9559f3a082a88cd28b2851a300fefc8b4d6da7cd0a3bd71da087a2a70e60d2df1` 已编译。独立无图 `workspaceSwitchAndRestore` 在Qt5.9离屏运行3/0/0，1248×828下两表viewport分别1021×175及1021×243，均最大值0，日志 `build/procurement-panel-test/failure-followup-no-image.txt`。没有重拍；下一次截图需用户新增明确授权及协调者新发桌面开始ID。该视觉结果不构成用户验收。
+
+- 轮前冻结的截图范围为1轮最多3张、窗口1248×828，计划状态为初始、双模式完整结果、一个模式报价错误且另一模式保留结果。初始测试EXE SHA256 `471cc79d01ef5d91d7817e46ca29ddf4f3422d96edfb3867348a8a563b66b371`；实际开始ID、实际图片和轮次结果见本节首条，不以原计划替代执行证据。截图预算不因会话或重编重置。
+
+- 按上述诊断重编后，另以Qt5.9/MinGW5.3 i686 `QT_QPA_PLATFORM=offscreen`运行完整私有 `procurement-panel-test.exe`（不运行任何截图slot）：7通过/0失败/0跳过，退出0；输出 `build/procurement-panel-test/failure-followup-no-image-full.txt`。新capture EXE仅编译未执行；SHA见首条。
 
 - 证据释义补正检查点 `checkpoint/20261014-procurement-slide-count-75`：冻结manifest的reports.slides=40/107指物理slide XML部件数；实际演示页序列为17/21页。仓库证据增加physicalParts/activeSlides，原报告hash复核匹配，候选/manifest/报告均不修改或重跑。运行仍f9/057/9783，源码回退11d、运行回退20261010_02整目录；下一步仍为视觉授权及用户验收。
 
