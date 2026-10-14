@@ -4,7 +4,7 @@
 
 ## 个体户算税开发阶段（2026-10-14；未替换现役包）
 
-[Issue65](https://github.com/jmgim6276-arch/caishui-suiyue/issues/65) 的四模式同屏基础接入位于 `codex/next-65-individual-tax`，固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，阶段检查点 `checkpoint/20261014-individual-tax-panel-stage1`，实际远端head/tag/PR以Issue登记为准。私有测试最后8/0/0、共享定向10/0/0均退出0，完整业务版编译及9项静态检查通过；前轮新增测试适配失败保留。公式文字裁决、截图预算、完整回归/新完整包和用户验收尚待完成，不能据此宣称最终交付。详见[阶段记录](modules/individual-tax-20261014.md)。现役运行包及统一交付结论保持下列身份；2026-10-14只读复核发现两份费用报销模板与manifest不符，差异仍在，不以旧全量通过结论覆盖本次实际复核。
+[Issue65](https://github.com/jmgim6276-arch/caishui-suiyue/issues/65) / [Draft PR117](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/117)，base `11d49319e2e39cd6be86ecff55def5d5366aa50e`。源码ee93e75c7976c6abb8718b0686ae326b7cd6d336 / `checkpoint/20261014-individual-tax-source`；本文修正标签 `checkpoint/20261014-individual-tax-source-docfix`。用户R10/R11已确认截图预算和公式纠错，数值算法不变。正式私有10/0/0、完整共享77/0/2、完整业务编译及九项静态通过；截图2/2用完，第一轮无效样式及早期失败保留。Runtime pending，下一步生成新完整包核验后交用户试用。源码回退另建11d工作树，运行回退下述20261010_02整目录。现役统一包不变，两模板差异保留；详见[阶段记录](modules/individual-tax-20261014.md)。
 
 ## 唯一现役检查点与运行包
 
