@@ -3591,7 +3591,11 @@ void SmartTaxTest::samplePagesAndCapture()
         QVERIFY(!workspace->ResultHtml().isEmpty());
         QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
         const QString previewHtml=result->toHtml();
-        QVERIFY(previewHtml.contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
+        if(id=="invoice-uplift") {
+            QVERIFY(previewHtml.contains(QStringLiteral("#ffffff"),Qt::CaseInsensitive));
+            QVERIFY(previewHtml.contains(QStringLiteral("#163a5f"),Qt::CaseInsensitive));
+            QVERIFY(!previewHtml.contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
+        } else QVERIFY(previewHtml.contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
         QVERIFY(!previewHtml.contains(QStringLiteral("#050f28"),Qt::CaseInsensitive));
         QVERIFY(!previewHtml.contains(QStringLiteral("#e8e810"),Qt::CaseInsensitive));
         QVERIFY2(result->parentWidget()->height()>=result->height(),

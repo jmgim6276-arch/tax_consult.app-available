@@ -72,3 +72,9 @@ V1按协调者实际桌面时段完成：9张图覆盖1248×828／1360×860的�
 该检查发现应在sample文案分支中按invoice-uplift选择标题；修复后完整程序与两测试目标已重新编译。私有无窗口原版oracle、边界、配色共5通过／0失败／0跳过，exit0，698ms。候选_02在发现前已用提交349a653组装，文件完整扫描5527运行文件＋4辅助文件无差异，但其标题N1失败，保留作失败证据，不作为最终试用包；不得覆盖或续跑。后续源码冻结使用 `checkpoint/20261014-invoice-uplift-visual-fix-02`，新候选须用全新目录。N1失败、共享未运行及V2待实际开始分别记录。
 
 第二次修正已移至 `sample` 分支内最终标题赋值处，避免随后通用文本覆盖。新源码快照语义SHA256 `bb0080c3a963a0b16224aa5e4305441c88ac55e4b7264cd4c147307b3d39035f`，详见[输入与二进制指纹](evidence/invoice-uplift-n1fix2-inputs-20261014.json)。私有测试EXE `247da5aa644253ff6012f7fc06fd6051d616435adb59d734d68504f232a7e7e9`、共享测试EXE `ac788d6880bdd6cfe452a8b18cbc194314c8ff0f57d1266180ff4eb49413d8dc`、完整程序EXE `b32bc528c84671e993f21673e078b04d2c66d43f2fbac36e5727e468fb759997`均在更正后重新构建。纯无窗口5/0/0已实际通过。新N1／V2脚本：`build/run-invoice-v2-fix-n1.ps1`、`build/run-invoice-visual-v2-fix2.ps1`，两者哈希和源身份记录在运行环境的冻结凭证中；待新N1启动回执，随后才申请V2实际开始ID。候选_02保留；新包计划使用不同的候选目录。
+
+### 颜色合同单槽复验（2026-10-14）
+
+协调者确认仅更新共享测试 `samplePagesAndCapture` 的 `invoice-uplift` 分支：预览验证白底 `#ffffff`、蓝字 `#163a5f`，并确保不含旧暗底 `#103d6b`；年度规划暗色期待、结果原文／数值、其余共享槽和捕图guard不变。共享测试源SHA256 `9ccea8afbbe628638506dcd8d3116cc66b7b8ae1aa6a6994dfe11b431047e62b`，重编EXE `daa3b7de777516c58f866af3a1079e4a17a5d4940121fa7131e0263f461da8c6`。
+
+在 `GUI-74-N1-FIX2-20261014-B01` 中，私有槽7/0/0、exit0、26038ms；共享19个指定slots为20/1/0、exit1、77006ms，唯一失败为本段修订的旧深色期待。18个其他共享slots均通过。随后协调者另发单槽 `GUI-74-PALETTE-N0-20261014-B01`；只重跑 `samplePagesAndCapture`，QtTest总计3/0/0（含init/cleanup，目标slot通过），exit0、3948ms，实际截图0。全文／数值和年度规划深色期望均保留。完整两次共享日志及JSON见[颜色合同复验证据](evidence/invoice-uplift-palette-contract-20261014.json)。V2仍待独立实际启动ID；视觉预算仍为1/2，完整候选包运行验证和用户验收待办。
