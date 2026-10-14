@@ -8,6 +8,8 @@
 
 打包工具路径校验修正使用独立检查点 `checkpoint/20261014-intermediary-package-tool-67`，只改候选打包脚本及本记录；前一检查点的业务代码和已验结果不变。该检查点当前运行状态仍为待验候选，不代表包已生成或用户已验收。
 
+首个独立候选 `居间费算税_内部候选_20261014_01` 未经包级验证，清单沿袭旧九模块的 `moduleUserAccepted=true`，易误指新居间费模块已获验收，故保留该目录作为失败证据、不交用户试用。修正后的打包工具以 `checkpoint/20261014-intermediary-package-metadata-67` 标记，将旧九模块结论单列为 `baseModuleUserAccepted=true`，新候选的 `moduleUserAccepted=false` 与 `intermediaryUserAccepted=false`；目标为另建 `居间费算税_内部候选_20261014_02`。业务代码和编译输出未因这一清单修正改变，包级实际验证后再记录候选身份。
+
 在新候选完整验证前，现役运行包仍为下方 `财税工资_全模块整合_20261013_01/START.cmd`，运行源码 `218e2d329171f54a4b756b75c89b1cad48f9b402`，manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`，EXE `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。运行回退使用 `财税工资_统一整合_20261010_02` 整目录；源码回退另建工作树于固定基线，保留原现场。下一步：核验居间费定向回归、冻结提交及标签，再生成并验证独立完整候选包；报告滚动范围与新截图预算等待用户明确裁决，不能算已验收。
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
