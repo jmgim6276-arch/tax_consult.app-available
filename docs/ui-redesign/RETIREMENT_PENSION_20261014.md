@@ -1,6 +1,6 @@
 # 退休年龄／养老金：同屏、地区数据与原文结果
 
-[Issue70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70)，后台[Issue72](https://github.com/jmgim6276-arch/caishui-suiyue/issues/72)。固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，分支 `codex/next-70-retirement-pension`；本阶段检查点 `checkpoint/20261014-retirement-pension-source`。原统一Runtime218e未变，模块候选和用户验收待后续记录。
+[Issue70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70)，后台[Issue72](https://github.com/jmgim6276-arch/caishui-suiyue/issues/72)。固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，分支 `codex/next-70-retirement-pension`；本阶段检查点 `checkpoint/20261014-retirement-pension-source`。原统一Runtime218e未变。当前应用655b与_02候选见文末；以下首阶段验证和_01包记录为历史，不代表当前排程。用户验收待记。
 
 ## 用户要求与已确认修订
 
@@ -35,7 +35,7 @@ R9用户明确2025年所有地区均2025元：年度和金额独立保存，来�
 
 初始 `program/pension-data/initial.json`；缓存 `QStandardPaths::AppLocalDataLocation/retirement-pension/published.json`。默认无生产地址：用户“更新设置”写QSettings `pensionData/origin`，候选可以提供程序目录 `pension-data/source.json` 根地址。坏包/版本回退/同版异文/写失败保持旧缓存及内存；同一有效版本允许修复损坏缓存。精确按地区和测算日期上年度匹配，不填0或借年。手填发生后在报告明确记录。生产上线不属本任务。
 
-## 本阶段实际验证
+## 首个源码阶段实际验证（历史，后续结果见文末）
 
 - Qt5.9/MinGW5.3 i686 Release私有测试编译；最后离屏日志 `build/retirement-pension-test/mechanical-final-05.txt`：11通过/0失败/1跳过。联网项仅在Django LiveServer指定隔离地址时运行，另由后台实际测试通过。
 - 原年龄288/养老金36，共324样本，双单位648请求；同输入原HTML/source hash/inputsInYuan完整比较，原文、单位及数值未放宽。包括37地区2025自动回填、缺年、手填、清空、错误、社保确认取消重开、完整保存、ABA、旧回复/授权失效。
@@ -53,7 +53,7 @@ R9用户明确2025年所有地区均2025元：年度和金额独立保存，来�
 
 用户自测结论须绑定源码、候选manifest/EXE及PR head。源码回退另建11d树；运行回退财税工资_统一整合_20261010_02整目录。奖金额外39px历史压力失败、整合包用户待验、干净Windows/生产账号/全部报告等价未验保留。阶段交接提交/标签/PR/checks在Issue最新评论补齐，用户验收后仅协调者按授权合并。
 
-## 包级阶段记录（原生检查仍待排程）
+## _01包级阶段记录（历史）
 
 本节是_01历史包阶段；其后R1原生机械已完成，但视觉低对比未通过。_01及首轮图保留，不交作完成自测版本。最新源码修正见文末。
 
@@ -71,3 +71,25 @@ R9用户明确2025年所有地区均2025元：年度和金额独立保存，来�
 [R1图与指纹](evidence/retirement-pension-round1.json)，图片在同目录retirement-pension-round1，预算1/2已用。此缺陷只涉及显示CSS，保存HTML和原始计算均保持；补充324原样本双单位中实际QTextDocument文本片段与白底对比度≥4.5断言，连同原文/source hash/数字比较继续通过。私有离屏11/0/1、完整business_engine及共享测试重编通过。截图下一批改用真实地区切换回填的2025.00种子作画面输入，原数值oracle仍逐字保留。
 
 修正检查点 `checkpoint/20261014-retirement-pension-contrast`，基点1a469e；新EXE `482246fe8796ade4af1d9e377813139bf3ffa494a2d038790b7742325784916e`。下一步从新冻结源码打_02候选，申请R2原生无图/7图及候选主窗口验证；等待协调排在71/73之后的开始通知，不超2轮、不覆盖_01。
+
+## _02最终试用交接（2026-10-14）
+
+当前 [Draft PR122](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/122) → main；本次交接文档/验证脚本检查点 `checkpoint/20261014-retirement-pension-handoff`，base与本阶段回退 `655b13f5d82e09b9aed5548492f79a4f759833b7`，应用树不再变化。运行源码655b / `checkpoint/20261014-retirement-pension-contrast`；后台独立PR121/079fa46，3 checks SUCCESS，冻结源已放候选，生产未部署。
+
+GUI-70-R2收到新的开始回执后实际执行并已结束释放：当前源码私有原生11通过/0失败/1联网条件跳过，exit0；联网真实Qt/WinHTTP由后台LiveServer覆盖。两截图slot各3/0/0 exit0，七图逐张查看，两个尺寸下结果正文完整、白底文字清晰，地区37条与社保窗完整。实际2025.00种子显示正确。预算累计2/2，不重置或追加；首轮低对比失败证据保留。
+
+_02完整包实际自有PID49112创建版本0.2.0.914窗口、响应WM_NULL、WM_CLOSE正常exit0，无截图。首个probe调用被默认PowerShell脚本执行策略阻止，程序尚未启动；相同已检查脚本以单进程ExecutionPolicy Bypass执行通过，未修改系统设置。脚本只认自身PID与标题、超时只清自身进程。保留该首个调用失败，不误报产品崩溃。
+
+- 入口：`C:/Users/10255/Documents/财税分析工具验收/财税工资_退休养老金_20261014_02/START.cmd`。
+- 应用源码：`655b13f5d82e09b9aed5548492f79a4f759833b7`，EXE `482246fe8796ade4af1d9e377813139bf3ffa494a2d038790b7742325784916e`。
+- manifest：`10159bb689532fb081703b89c827e9d574c00b75d1abb9963111a1392bbd10c7`；5529运行+75辅助=5604文件长度/hash最终全核通过，资源基线c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38。
+- [运行后审计](evidence/retirement-pension-postrun-audit-20261014.json)：声明文件表未变，5604文件0缺失/0差异，无pyc漂移；新增未声明program/syylog/20261014_bsyycw.log（52字节）保留并登记。manifest仅runtimeVerification元数据变化，还原pending及原CRLF能复现旧c29hash，不靠改文件表掩盖运行漂移。
+- 本包健康exit0；安装JSON complete/passed，四财税HTML/PPTX实生成、中文UTF8与PPT ZIP CRC/所有XML/rels通过，可见PPT17/21页。原安装shell退出码回执未保留，单列未核，不由JSON推断exit0，也未为补退出码重跑成功的四报告。
+- [R2证据](evidence/retirement-pension-round2.json)、[包证据](evidence/retirement-pension-package-02-20261014.json)、[R1/R2原日志包](evidence/retirement-pension-handoff-20261014.zip)，日志包SHA256 `ec42be658152181c929fa54682cbbf74b4b2ca84ae93088a5414704212a449fc`。首阶段更早日志与原失败另存execution归档。
+- PR122/655b三项Source checks为FAILURE，三条annotations均称GitHub付款失败/支出限额导致job未开始、steps=[]。这是远端未执行的基础设施阻塞，本地通过数不能代替；最终交接head的远端状态在Issue登记。由账号负责人处理账务后协调者核新head安排检查；本Agent不改账号、不盲重跑。
+
+本机后台双击同目录PENSION_BACKEND.cmd，浏览器访问http://127.0.0.1:18772/admin/；按窗口显示的位置读取随机试用凭证，37初始条目为未发布草稿，核对后发布完整版本，客户端点击“更新地区数据”。后台窗口前台运行，Ctrl+C正常停止并保留试用数据。依赖此电脑已有锁定Python环境，不代表干净Windows可用；不接入现有真实数据库或生产凭证。
+
+用户验收当前pending，日期/范围/结论尚无，moduleUserAccepted=false。请用户核对退休年龄、养老金完整原文、地区/社保选择回填、元/万元、清空/保存、返回恢复，以及后台编辑→发布→客户端更新→断网保留；验收绑定本候选manifest、运行源655b与Issue所列最终PR head。原11动画素材缺口、奖金39px历史压力失败、统一整合包整体用户验收、干净Windows/生产账号/全部原报告等价未验不被本局部通过覆盖。
+
+源码恢复另建11d worktree；运行回退20261010_02整目录（manifest cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5，EXE9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4）。现役20261013_01的manifest c5ed和EXE3b1e、回退包manifest/EXE再次核实未变；_01视觉失败候选和所有工作树/失败证据保留。本地后台试用状态由其隔离目录保留，不自动删库。下一步用户试用并记录实际结论，协调者在验收及适用checks/依赖核对后合并；执行Agent不合并、不发布、不清理。

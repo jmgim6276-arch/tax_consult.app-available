@@ -1,18 +1,17 @@
 # 当前版本与下次续做
 
-## Issue70 退休年龄／养老金源码阶段（2026-10-14）
+## Issue70 退休年龄／养老金试用候选（2026-10-14）
 
-最新应用修正检查点 `checkpoint/20261014-retirement-pension-contrast`，base/本次源码回退 `1a469e172f8b6bab5de4e468b38e4fa427431ec2`。GUI-70-R1已实际结束并释放：Windows私有11/0/1、共享32/0/0、两截图slot各3/0/0均exit0；两个offscreen崩溃用例原生均通过。首轮7图逐张发现原HTML包裹层浅色字/深背景未完整适配白底，视觉失败保留，预算1/2。只改私有DisplayHtml映射`#050f28/#F0F0F0`，原保存/算法不改；新增每个原样本实际QTextDocument文本片段对比度≥4.5及白底断言，离屏11/0/1通过、完整业务编译通过。新源码/EXE不能沿用_01候选验收；下一步新_02包与R2原生时段，仍用户待验。
-
-包级记录检查点 `checkpoint/20261014-retirement-pension-package-record`，base/本次文档回退 `bc1018f3e8f3aa184bd6da393116872b6bc6822e`；应用树/运行源码仍bc1018f，统一现役包未变。[Draft PR122](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/122)源码阶段5 checks SUCCESS，最终文档head/checks另核。新候选 `C:/Users/10255/Documents/财税分析工具验收/财税工资_退休养老金_20261014_01/START.cmd`，EXE `4422bd96eada87099c139984ca540529fcb65f16af8851f329c98586cb291887`、manifest `07f9fb4665f5f813bcfbbbe53bd63a69e23518ebfc59703ecb53f295afb8ec66`；5604声明文件全核、offscreen健康/安装/四匿名报告通过，PPT可见17/21页CRC/XML通过。两模板只在新包从完整回退包恢复，旧差异保留。
-
-**下一项仍待**：原生窗口、相邻回归与首批7图尚未开始，GUI串行槽等待协调开始回执（68已报告真实释放，并已转发）。截图0/2，不把排队/工具投递当批准；用户未验收，候选尚不作为完成自测交付。源码回退另建11d树，运行回退20261010_02整目录，完整记录与具体可转发请求见下述模块文档。
-
-- [Issue70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70)，检查点 `checkpoint/20261014-retirement-pension-source`，base/源码回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，独立分支 `codex/next-70-retirement-pension`，PR→main。统一现役Runtime仍为下述218e/c5ed/3b1e身份；新完整候选待原生/包级验证，不宣称用户验收。
-- 两场景同屏、社保最低基数回填、完整原结果/保存、37地区2025年2025元用户核对数据、主动更新及离线有效缓存。计算算法不改；后台依赖[Issue72 / PR121](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/121)，源码079fa46db04b01d59ec6e62939b8537979a7084c；未部署生产。
-- 私有离屏11/0/1、324原样本双单位648请求，联网另由真实LiveServer通过；共享核心10/0/0含6297样本及54场景。完整业务编译和8项静态通过。扩大离屏两弹窗用例崩溃，基线同样复现并保留日志；原生复验/视觉/包级尚待，截图0/2。详见 [模块记录](ui-redesign/RETIREMENT_PENSION_20261014.md)。
-- 当前协调Codex/codex_tui thread `01a13595-be84-7423-8a84-0296b2ee751e`；执行回邮 `01a135a0-94d5-7a20-bff1-e434b16f6bc3`。70/72具体共享回执已收，GUI串行时段另记。现役两报销模板hash漂移、新整合包用户待验、奖金39px历史失败及原报告等价/干净Windows/生产账号未验保留。
-- 下一步：原生定向复验与第一批7图，核对远端PR/head/peeled标签/checks，打新完整候选并验包后交用户。用户验收绑定候选/source/head后由协调者核对合并；源码回退另建11d树，运行回退20261010_02整目录，原现场不清理。
+- [Issue70](https://github.com/jmgim6276-arch/caishui-suiyue/issues/70) / [Draft PR122](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/122) → main；独立树retirement-pension-70，分支codex/next-70-retirement-pension。固定业务base `11d49319e2e39cd6be86ecff55def5d5366aa50e`。本次交接检查点 `checkpoint/20261014-retirement-pension-handoff`，提交基点/仅本阶段回退 `655b13f5d82e09b9aed5548492f79a4f759833b7`。
+- 应用运行源码 `655b13f5d82e09b9aed5548492f79a4f759833b7` / `checkpoint/20261014-retirement-pension-contrast`。候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_退休养老金_20261014_02/START.cmd`；EXE `482246fe8796ade4af1d9e377813139bf3ffa494a2d038790b7742325784916e`；当前manifest `10159bb689532fb081703b89c827e9d574c00b75d1abb9963111a1392bbd10c7`（已冻结）。完整Qt5.9/MinGW5.3 i686 business_engine Release -O2，无全局-ffloat-store，资源基线c0bc275b。下述统一现役包218e/c5ed/3b1e保持原状。
+- 功能：同屏退休/养老金、完整原结果与保存、社保最低基数回填、37地区选择、2025年度2025.00元/月用户核对初始数据、主动更新/离线缓存。数据来源不是官方时效核验；原算法与数值未改。后台独立 [Issue72 / PR121](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/121)，源码 `079fa46db04b01d59ec6e62939b8537979a7084c` / `checkpoint/20261014-pension-data-source`，3 checks SUCCESS。候选包含其冻结源码与本机前台PENSION_BACKEND.cmd；未部署生产。
+- 实际验证：本源码私有离屏11/0/1、648双单位原样本及逐片段文本对比度≥4.5；联网条件Skip由后台真实Qt/WinHTTP另验。完整业务及两测试工程编译通过，8项相关静态通过。原生R1在bc1018f上私有11/0/1、共享32/0/0均exit0，后续app差异仅私有显示颜色适配；两个offscreen崩溃原生均通过，历史错误留存。R2在当前655b上原生11/0/1 exit0；两截图slot各3/0/0 exit0，7图逐张通过。
+- _02包5604声明文件长度/hash通过，offscreen健康exit0，安装JSON complete/passed、四实际财税HTML/PPTX生成、UTF8/ZIP CRC/全部XML通过，可见PPT17/21页；该安装shell退出码回执未保留，单列未核。只在新候选恢复两报销模板至旧回退包已核hash，现役差异仍保留。
+- R1七图全部查看但原结果wrapper配色低对比失败，_01与图证保留；修正仅DisplayHtml，保存原文不变。R2同七图已按一次性GUI-70-R2许可执行并释放，预算2/2，不追加图。_02自有PID49112实际响应窗口消息并WM_CLOSE正常exit0；初次脚本被默认执行策略阻止的记录保留，程序当时未启动。[R2图证](ui-redesign/evidence/retirement-pension-round2.json)与[包级证据](ui-redesign/evidence/retirement-pension-package-02-20261014.json)已归档。用户尚未验收，不推定模块完成或整包接受。
+- PR122/655b三项Source checks实际FAILURE：GitHub annotations均注明付款/支出限额导致job未启动，steps=[]；本地结果与远端阻塞分别报告，旧成功checks不沿用。账号负责人处理账务后，协调者核对最新head再安排checks；本Agent不修改账户或合并。
+- 协调Codex/codex_tui `01a13595-be84-7423-8a84-0296b2ee751e`；执行回邮 `01a135a0-94d5-7a20-bff1-e434b16f6bc3`。70/72具体共享回执已收。R2结束/释放已直接回传，后续GUI需另行安排；[模块记录](ui-redesign/RETIREMENT_PENSION_20261014.md)含合同与原证据。
+- 下一步：用户从_02 START试用并在本会话给实际结论；账号负责人处理GitHub计费阻塞，协调者核对最终PR head/依赖及适用checks后安排合并。交接head、远端peeled标签与实际checks同步到Issue最新评论。用户结论须绑定候选/source/最终PR head，验收后仅协调者合并。
+- 恢复：源码另建11d worktree，运行回退 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` 整目录，hash身份见下文。旧包、失败日志、工作树均保留。原11动画素材缺口、奖金39px压力失败、统一整合包用户验收、干净Windows/生产账号/全部原报告等价未验仍可见。
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "source": "655b13f5d82e09b9aed5548492f79a4f759833b7",
+  "exeSha256": "482246fe8796ade4af1d9e377813139bf3ffa494a2d038790b7742325784916e",
+  "manifestSha256": "10159bb689532fb081703b89c827e9d574c00b75d1abb9963111a1392bbd10c7",
+  "runtimeFiles": 5529,
+  "auxiliaryFiles": 75,
+  "allDeclaredLengthsAndHashes": "passed",
+  "healthExit": 0,
+  "installExit": null,
+  "installStatus": "passed",
+  "processEvidence": {
+    "installExit": null,
+    "note": "Install JSON reports complete/passed; its original shell exit receipt was not retained after context compaction.",
+    "healthExit": 0
+  },
+  "platform": "Qt offscreen; no native window claim",
+  "reports": [
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_181318_309/财务分析报告.html",
+      "type": "financial",
+      "bytes": 81599,
+      "sha256": "7de6f6e0c4595cd3902123fd9c8b3a23c0db91ebf171fabd3474da6a3b00e4b4",
+      "utf8Html": "passed"
+    },
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_181318_460/税务风险分析报告.html",
+      "type": "tax",
+      "bytes": 101446,
+      "sha256": "e4360bb87d33318b8f593a17d3b35515587f6abad42c72fd44e8716f611d1cf0",
+      "utf8Html": "passed"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_181318_599/财务分析报告.pptx",
+      "type": "financial",
+      "bytes": 2132794,
+      "sha256": "9b884ebbe5554a4fdf0745158c6361afdb6f477efe40a1f659c10a6e437391b6",
+      "physicalSlideParts": 40,
+      "slides": 17,
+      "zipCrcAndAllXml": "passed"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_181346_075/税务风险分析报告.pptx",
+      "type": "tax",
+      "bytes": 3617124,
+      "sha256": "753e5830958875b24ecb1e80a8421099bec1641a4ddd6d5cdc36248b40c10054",
+      "physicalSlideParts": 107,
+      "slides": 21,
+      "zipCrcAndAllXml": "passed"
+    }
+  ],
+  "templateRestorations": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "baseActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "restoredFrom": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02\\program\\library\\templates\\费用报销明细单（横版，3行）.xls",
+      "candidateSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "baseActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "restoredFrom": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02\\program\\library\\templates\\费用报销明细单（竖版，6行）.xls",
+      "candidateSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d"
+    }
+  ],
+  "nativeUi": "passed",
+  "nativeWindow": {
+    "schemaVersion": 1,
+    "path": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_退休养老金_20261014_02\\program\\caishui-ui-shell.exe",
+    "exeSha256": "482246fe8796ade4af1d9e377813139bf3ffa494a2d038790b7742325784916e",
+    "status": "passed",
+    "screenshot": false,
+    "pid": 49112,
+    "title": "凯旋创智财税专家v3.  v0.2.0.914",
+    "nativeMessageResponded": true,
+    "exit": 0
+  },
+  "userAcceptance": "pending"
+}
