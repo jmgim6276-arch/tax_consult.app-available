@@ -1,4 +1,5 @@
 #include "smarttaxworkspace.h"
+#include "affiliationpanel.h"
 #include "bonusplanningpanel.h"
 #include "severancepanel.h"
 #include "dialogs/taxparameterdialog.h"
@@ -1439,10 +1440,12 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     m_home->hide(); m_detail->show();
     if(changed) ChangeScenario();
     else if(id=="monthly-payroll" && m_monthlyPanel)ShowMonthlyPayrollPanel();
+    else if(id=="affiliation" && m_affiliationPanel)ShowAffiliationPanel();
     else if(id=="annual-planning" && !m_resultHtml.isEmpty())
         setMinimumHeight(m_detail->minimumHeight()+20);
     RecordRecent(id);
-    if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
+    if(id=="affiliation" && m_affiliationPanel)m_affiliationPanel->Fields().value("gross")->setFocus(Qt::OtherFocusReason);
+    else if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
     else findChild<QPushButton*>("smartTaxBack")->setFocus(Qt::OtherFocusReason);
     ScrollToTop();
     emit ScenarioChanged(id);
@@ -1503,6 +1506,7 @@ void SmartTaxWorkspace::OpenCategory(int index)
 
 void SmartTaxWorkspace::ShowCategories()
 {
+    if(m_affiliationPanel)m_affiliationPanel->SetActive(false);
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
     setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
@@ -1826,6 +1830,7 @@ void SmartTaxWorkspace::RestoreTableDraft(const QString& id)
 
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
+    if(CurrentScenario().id=="affiliation" && m_affiliationPanel)return;
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
@@ -2009,6 +2014,7 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    if(m_affiliationPanel){m_affiliationPanel->SetActive(false);m_affiliationPanel->hide();}
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2117,6 +2123,9 @@ void SmartTaxWorkspace::ChangeScenario()
     const SmartTaxScenario scenario=CurrentScenario();
     if(scenario.id=="monthly-payroll") {
         m_formScenarioId=scenario.id;ShowMonthlyPayrollPanel();return;
+    }
+    if(scenario.id=="affiliation") {
+        m_formScenarioId=scenario.id;ShowAffiliationPanel();return;
     }
     if(IsSampleScenario(scenario.id) && !m_drafts.contains(scenario.id))
         m_drafts.insert(scenario.id,DefaultSampleDraft(scenario));
@@ -3159,6 +3168,37 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
         connect(link, &QPushButton::clicked, this, [this, category]() { emit BrowseMaterialsRequested(category); });
         m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
     }
+}
+
+void SmartTaxWorkspace::ShowAffiliationPanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_affiliationPanel) {
+        m_affiliationPanel=new AffiliationPanel(m_detail);root->addWidget(m_affiliationPanel,1);
+        m_affiliationPanel->authorized=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
+        m_affiliationPanel->renderResult=[this](const SmartTaxResult& result){
+            for(const auto& scenario:m_scenarios)if(scenario.id=="affiliation")return RenderResult(result,&scenario);
+            return QString();
+        };
+        m_affiliationPanel->resultChanged=[this](const QString& html){
+            if(CurrentScenario().id=="affiliation"){++m_revision;m_resultHtml=html;}
+        };
+    }
+    root->setContentsMargins(10,8,10,8);root->setSpacing(0);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;}"));
+    m_detail->setProperty("layoutMode","affiliation");
+    m_breadcrumb->hide();m_categoryTitle->hide();m_recordingCategory->hide();m_intermediaryPaymentHost->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
+    m_scenario->hide();m_moreScenarios->hide();m_introSpacer->hide();m_description->hide();m_basis->hide();
+    m_materialLinks->hide();m_materialMenuButton->hide();m_annualLinks->hide();
+    m_annualFrameOuter->hide();m_annualFrameInner->hide();
+    m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+    m_inputs=m_affiliationPanel->Fields();
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    ++m_revision;m_resultHtml=m_affiliationPanel->ResultHtml();
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
+    m_affiliationPanel->SetActive(true);m_affiliationPanel->show();
 }
 
 void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
@@ -4475,6 +4515,9 @@ void SmartTaxWorkspace::RefreshEquityBoard()
 
 void SmartTaxWorkspace::ChangeUnit(int index)
 {
+    if(CurrentScenario().id=="affiliation") {
+        const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(0);m_currentUnit=SmartTaxRequest::Yuan;return;
+    }
     if(CurrentScenario().id=="monthly-payroll") {
         const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
     }

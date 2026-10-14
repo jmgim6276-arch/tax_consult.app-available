@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## Issue85 建筑业挂靠算税独立源码阶段（2026-10-14）
+
+[任务85](https://github.com/jmgim6276-arch/caishui-suiyue/issues/85) / `codex/next-85-affiliation` 从固定 `11d49319e2e39cd6be86ecff55def5d5366aa50e` 开始，PR目标main。本阶段检查点 `checkpoint/20261014-affiliation-source`；24项双栏、固定元、原文帮助和结果失效接线，公式及默认值未改。[范围与验收记录](ui-redesign/AFFILIATION_20261014.md)。专用核心测试4/0/0（54组原oracle），9项静态通过，专用与共享测试编译通过；GUI/视觉/候选及用户验收待执行，截图0/2。统一现役运行源码和入口仍以下述218e2d完整包为准，不用本源码阶段冒充运行已验。
+
+协调者现为Codex/codex_tui `01a13595-be84-7423-8a84-0296b2ee751e`，共享范围回执见Issue85；旧协调联系人仅历史。下一步取得串行GUI批次，完成实际交互及集中截图，再制作独立候选供用户试用。源码回退另建11d工作树，运行回退旧20261010_02整目录。旧包两份费用报销模板哈希不符、奖金39px历史失败及干净Windows/生产账号/全部原报告等价未验保留；统一包用户整体验收独立待记。以下统一包身份与历史证据保留。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

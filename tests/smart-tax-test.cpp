@@ -40,6 +40,7 @@
 #include <QToolTip>
 
 #include <QtTest>
+#include "affiliationpanel.h"
 #include <QApplication>
 #include <QComboBox>
 #include <QDateEdit>
@@ -3728,6 +3729,28 @@ void SmartTaxTest::uiLifecycleAndCapture()
     // Every registered scenario must have its inputs and produce a result from the visible form.
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) {
         QVERIFY(workspace->OpenScenario(s.id)); SmartTaxRequest example=Example(s.id);
+        if(s.id=="affiliation") {
+            auto panel=static_cast<AffiliationPanel*>(workspace->findChild<QWidget*>("affiliationPanel"));
+            QVERIFY(panel && panel->isVisible());
+            for(const auto& field:s.fields) {
+                auto input=panel->Fields().value(field.id);QVERIFY(input && input->isVisible());
+                if(auto edit=qobject_cast<QLineEdit*>(input))edit->setText(QString::number(example.values[field.id],'f',2));
+                else if(auto combo=qobject_cast<QComboBox*>(input))combo->setCurrentIndex(combo->findData(example.values[field.id]));
+                QVERIFY(window.rect().contains(QRect(input->mapTo(&window,QPoint()),input->size())));
+            }
+            panel->findChild<QPushButton*>("affiliationCalculate")->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+            const auto expected=SmartTaxEngine::Calculate(example);QVERIFY(expected.ok);
+            QCOMPARE(panel->Result().rows.size(),expected.rows.size());
+            for(int i=0;i<expected.rows.size();++i)QCOMPARE(panel->Result().rows[i].value,expected.rows[i].value);
+            QVERIFY(workspace->SaveResult(capture+"/affiliation.html",&exportError));
+            QFile saved(capture+"/affiliation.html");QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
+            QCOMPARE(page->verticalScrollBar()->maximum(),0);QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            panel->findChild<QLineEdit*>("affiliationInput_gross")->setText("-1");panel->Calculate();
+            QTRY_VERIFY(panel->findChild<QPushButton*>("affiliationCalculate")->isEnabled());
+            QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!workspace->SaveResult(capture+"/affiliation-stale.html",&exportError));
+            continue;
+        }
         if(s.id=="salary") {
             auto panel=workspace->findChild<SalaryMeasurementPanel*>("salaryMeasurementPanel");QVERIFY(panel && panel->isVisible());
             panel->findChild<QRadioButton*>("salaryIncomeMonthly")->click();
