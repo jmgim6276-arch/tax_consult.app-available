@@ -3193,6 +3193,8 @@ void SmartTaxWorkspace::ShowPersonalInvoicePanel()
     }
     m_personalInvoicePanel->SetAuthorization(m_authorization);
     m_personalInvoicePanel->Activate(CurrentScenario().id);
+    UpdateMaterialLinks();
+    m_personalInvoicePanel->SetMaterialActions(m_materialLinks->findChildren<QPushButton*>(QString(),Qt::FindDirectChildrenOnly));
     root->setContentsMargins(8,8,8,8);root->setSpacing(0);
     for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
     m_personalInvoicePanel->HideHostControls({m_breadcrumb,m_categoryTitle,m_scenario,m_moreScenarios,

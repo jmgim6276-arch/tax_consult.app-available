@@ -68,6 +68,53 @@ private slots:
         }
         QCOMPARE(checked,9);
     }
+    void copyResultsAndMaterialActions()
+    {
+        PersonalInvoicePanel panel;panel.SetActive(true);
+        panel.render=[](const SmartTaxResult&,const QString& id){return QStringLiteral("<html><body><p>%1 完整结果</p></body></html>").arg(id);};
+        QApplication::clipboard()->setText("sentinel");
+        QVERIFY(!panel.CopyResult(PersonalInvoicePanel::Payments));
+        for(const QString id:{"personal-business","labor-payments","labor-net","labor-settlement"}) {
+            const auto area=Area(id);
+            Fill(&panel,id,{{"gross",30000},{"net",20000},{"payments",2},{"assessed",1},{"profitRate",10},
+                {"prepaid",0},{"salaryAnnual",240000},{"social",400},{"fund",100},{"special",1000}});
+            panel.Calculate(area);QTRY_VERIFY(!panel.AreaHtml(area).isEmpty());
+            auto copy=panel.findChild<QPushButton*>(QStringLiteral("personalInvoiceCopy_%1").arg(int(area)));
+            QVERIFY(copy);QVERIFY(copy->isEnabled());copy->click();
+            QCOMPARE(QApplication::clipboard()->mimeData()->html(),panel.AreaHtml(area));
+            QTextDocument document;document.setHtml(panel.AreaHtml(area));
+            QCOMPARE(QApplication::clipboard()->text(),document.toPlainText());
+            panel.Clear(area);QVERIFY(!copy->isEnabled());QVERIFY(!panel.CopyResult(area));
+        }
+        QPushButton available("available"),missing("missing");missing.setEnabled(false);
+        int count=0;connect(&available,&QPushButton::clicked,[&count](){++count;});
+        panel.SetMaterialActions({&available,&missing});
+        auto links=panel.findChildren<QPushButton*>("personalInvoiceMaterialLink");QCOMPARE(links.size(),2);
+        links[0]->click();QCOMPARE(count,1);QVERIFY(!links[1]->isEnabled());
+        panel.SetActive(false);links[0]->click();QCOMPARE(count,1);
+        panel.SetMaterialActions({});QVERIFY(panel.findChildren<QPushButton*>("personalInvoiceMaterialLink").isEmpty());
+    }
+    void materialHostRefreshAndNavigation()
+    {
+        QTemporaryDir directory;QVERIFY(directory.isValid());
+        QFile index(directory.filePath("index.json"));QVERIFY(index.open(QIODevice::WriteOnly));
+        index.write(R"({"schemaVersion":1,"entries":[{"id":"missing","title":"Missing fixture","collection":"contracts","path":"missing.docx","scenarios":["labor"]}],"relatedCategories":{"labor":["test-category"]}})");index.close();
+        const auto old=qgetenv("SYY_LIBRARY_PATH");qputenv("SYY_LIBRARY_PATH",directory.path().toLocal8Bit());
+        SmartTaxWorkspace workspace;qputenv("SYY_LIBRARY_PATH",old);
+        QVERIFY(workspace.OpenScenario("labor"));
+        auto panel=workspace.findChild<PersonalInvoicePanel*>("personalInvoicePanel");QVERIFY(panel);panel->SetActive(true);
+        QSignalSpy browse(&workspace,SIGNAL(BrowseMaterialsRequested(QString)));
+        auto links=panel->findChildren<QPushButton*>("personalInvoiceMaterialLink");QCOMPARE(links.size(),2);
+        for(auto link:links) {
+            if(link->property("resourceId").toString()=="missing")QVERIFY(!link->isEnabled());
+            if(link->property("resourceCategory").toString()=="test-category")link->click();
+        }
+        QCOMPARE(browse.size(),1);QCOMPARE(browse.first().first().toString(),QStringLiteral("test-category"));
+        QVERIFY(workspace.OpenScenario("salary"));QVERIFY(workspace.OpenScenario("labor"));panel->SetActive(true);
+        QCOMPARE(panel->findChildren<QPushButton*>("personalInvoiceMaterialLink").size(),2);
+        QVERIFY(workspace.OpenScenario("labor-net"));
+        QVERIFY(panel->findChildren<QPushButton*>("personalInvoiceMaterialLink").isEmpty());
+    }
     void monthlyAmountsAndPaymentsOracle()
     {
         SmartTaxWorkspace workspace;QVERIFY(workspace.OpenScenario("labor-settlement"));

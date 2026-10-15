@@ -52,3 +52,10 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - N6原生Windows弹窗测试实际4Pass/0Fail/0Skip、exit0、0截图。仅修正测试输入为年度证书，保留monthlySpecial为0断言。N2–N5 offscreen崩溃及B01失败均保留。
 - 新阶段完整包：C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票阶段测试_20261015_01/START.cmd；runtime源码ad0fd8e8e67bef8ede81424a622ac843f8ed3b65，manifest3a81f06377e3f76e927378b200cb12f6845e184a363e2305050da417f6a034a8，EXEae48df10cb682b0b0d7fe8d890d6c1a87aa3a384d7889f7bdf4d292c4c325b10。Qt5.9/MinGW5.3 i686 business_engine Release -O2，版本0.2.0.1015；5529声明文件匹配，依赖health exit0；原生正式主窗实际有响应并正常关闭exit0，但自动启动门槛因严格标题不符/插件未核实及52.9秒超预算失败（0截图、不重试）。长正文滚动/布局、资料链接/复制、完整共享回归及用户验收未完成。
 - 新目录两份费用模板仅从固定回退包验证恢复，旧包保留；回退用统一整合20261010_02整目录。下一步交用户START.cmd做阶段检查；无滚动要求及完整验收继续待办。
+
+### 2026-10-15 复制与资料入口续做
+
+- 检查点 checkpoint/20261015-personal-invoice-copy-materials；base/源码回退 b51be62754893ed90b8ee0768f8c58962b291ca3。四区新增完整HTML/纯文本复制，清空后禁用；宿主刷新本场景资料并转接原权限/缺件检查，切页重建链接。
+- 定向offscreen实跑8Pass/0Fail/0Skip、exit0；九项静态检查通过；完整business_engine增量编译exit0。证据见 ui-redesign/evidence/personal-invoice-copy-materials-20261015.json。本次未运行原生GUI或捕图；完整共享回归、长结果布局和最终验收未完成。
+- Runtime暂保持原阶段包ad0/manifest3a81/EXEae48；新候选待打包验证。PR128继续Draft，远端检查因账号付款/额度而未启动，不是通过。
+- 下一步：核新包身份与共享回归；用户明确结果框无滚动但整页可滚动，或整页无滚动并分页的选择后完成布局。原B01启动脚本标题/插件/总deadline修正仍待办；统一入口和旧包保留。

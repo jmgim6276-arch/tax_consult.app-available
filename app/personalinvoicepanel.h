@@ -7,6 +7,7 @@
 #include "dialogs/deductionitemsdialog.h"
 #include <QApplication>
 #include <QClipboard>
+#include <QMimeData>
 #include <QComboBox>
 #include <QFileDialog>
 #include <QFrame>
@@ -111,6 +112,9 @@ public:
         auto basis=new QLabel(QStringLiteral("沿用原版汇算模型：一次劳务收入与全年工资比较；不能作为申报汇算税额。"),this);
         basis->setWordWrap(true);basis->setStyleSheet(QStringLiteral("color:#805500;font-size:12px;"));right->addWidget(basis);
         columns->addLayout(left,1);columns->addLayout(right,1);root->addLayout(columns,1);
+        m_materials=new QWidget(this);m_materials->setObjectName("personalInvoiceMaterials");
+        m_materialLayout=new QGridLayout(m_materials);m_materialLayout->setContentsMargins(0,0,0,0);
+        root->addWidget(m_materials);m_materials->hide();
         for(int i=0;i<AreaCount;++i) {
             const Area area=Area(i);m_jobs[i]=new CalculatorController(this);
             connect(m_jobs[i],&CalculatorController::BusyChanged,this,[this,area](bool busy){m_calculate[area]->setEnabled(!busy && Allowed());});
@@ -120,7 +124,7 @@ public:
                 if(!render){m_errors[area]->setText(QStringLiteral("完整结果渲染接口未接入。"));m_errors[area]->show();return;}
                 m_html[area]=render(result,m_requests[area].scenarioId);ShowHtml(area);
                 if(area==Business)m_businessHtml[m_businessNet->isChecked()?1:0]=m_html[area];
-                m_errors[area]->hide();m_save[area]->setEnabled(true);Publish();
+                m_errors[area]->hide();m_save[area]->setEnabled(true);m_copy[area]->setEnabled(true);Publish();
             });
         }
         connect(m_region,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this](){if(!m_building)for(int i=0;i<AreaCount;++i)Clear(Area(i));});
@@ -134,6 +138,30 @@ public:
         for(auto it=m_fields[Payments].begin();it!=m_fields[Payments].end();++it)
             m_paymentDraft[0][it.key()]=m_paymentDraft[1][it.key()]=it.value()->text();
         m_building=false;
+    }
+    // Forward the host's existing actions, retaining its availability and permission checks.
+    void SetMaterialActions(const QList<QPushButton*>& actions)
+    {
+        while(auto item=m_materialLayout->takeAt(0)){delete item->widget();delete item;}
+        int index=0;
+        for(auto action:actions) {
+            auto link=new QPushButton(action->text(),m_materials);
+            link->setObjectName("personalInvoiceMaterialLink");link->setProperty("secondary",true);
+            link->setProperty("resourceId",action->property("resourceId"));
+            link->setProperty("resourceCategory",action->property("resourceCategory"));
+            link->setEnabled(action->isEnabled());link->setToolTip(action->toolTip());
+            const QPointer<QPushButton> source(action);
+            connect(link,&QPushButton::clicked,this,[this,source](){if(m_active && Allowed() && source)source->click();});
+            m_materialLayout->addWidget(link,index/2,index%2);++index;
+        }
+        m_materials->setVisible(!actions.isEmpty());
+    }
+    bool CopyResult(Area area) const
+    {
+        if(!m_active || !Allowed() || m_html[area].isEmpty())return false;
+        QTextDocument document;document.setHtml(m_html[area]);
+        auto data=new QMimeData;data->setHtml(m_html[area]);data->setText(document.toPlainText());
+        QApplication::clipboard()->setMimeData(data);return true;
     }
     static bool Handles(const QString& id)
     {return QStringList{"labor","labor-payments","labor-settlement","labor-net","personal-business","personal-business-net"}.contains(id);}
@@ -179,7 +207,7 @@ public:
         if(id=="labor" || id=="labor-payments") {
             const int current=id=="labor"?0:1;
             for(auto it=m_fields[Payments].begin();it!=m_fields[Payments].end();++it)it.value()->setText(m_paymentDraft[current].value(it.key()));
-            m_html[Payments]=m_paymentHtml[current];ShowHtml(Payments);m_save[Payments]->setEnabled(!m_html[Payments].isEmpty());
+            m_html[Payments]=m_paymentHtml[current];ShowHtml(Payments);m_save[Payments]->setEnabled(!m_html[Payments].isEmpty());m_copy[Payments]->setEnabled(!m_html[Payments].isEmpty());
         }
         m_selectedArea=id=="labor-net"?Net:id=="labor-settlement"?Settlement:
             id.startsWith("personal-business")?Business:Payments;
@@ -217,6 +245,7 @@ public:
         if(area==Business)m_businessHtml[m_currentBusinessNet?1:0].clear();
         if(area==Payments)m_paymentHtml[m_activeScenario=="labor"?0:1].clear();
         if(m_save[area])m_save[area]->setEnabled(false);
+        if(m_copy[area])m_copy[area]->setEnabled(false);
         if(m_errors[area])m_errors[area]->hide();Publish();
     }
     QString ResultHtml() const
@@ -287,7 +316,10 @@ private:
         clear->setObjectName(QStringLiteral("personalInvoiceClear_%1").arg(int(area)));
         auto save=new QPushButton(QStringLiteral("保存测算单"),this);save->setProperty("secondary",true);save->setEnabled(false);m_save[area]=save;
         save->setObjectName(QStringLiteral("personalInvoiceSave_%1").arg(int(area)));
-        layout->addWidget(calculate);layout->addWidget(clear);layout->addWidget(save);
+        auto copy=new QPushButton(QStringLiteral("复制结果"),this);copy->setProperty("secondary",true);copy->setEnabled(false);m_copy[area]=copy;
+        copy->setObjectName(QStringLiteral("personalInvoiceCopy_%1").arg(int(area)));
+        layout->addWidget(calculate);layout->addWidget(clear);layout->addWidget(copy);layout->addWidget(save);
+        connect(copy,&QPushButton::clicked,this,[this,area](){CopyResult(area);});
         connect(calculate,&QPushButton::clicked,this,[this,area](){Calculate(area);});connect(clear,&QPushButton::clicked,this,[this,area](){Clear(area);});
         connect(save,&QPushButton::clicked,this,[this,area](){
             if(!Allowed())return;const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存测算单"),QString(),QStringLiteral("HTML测算单 (*.html)"));
@@ -318,7 +350,7 @@ private:
             m_currentBusinessNet=net;m_html[Business]=m_businessHtml[current];
             {const QSignalBlocker blocker(m_assessed),actualBlocker(m_actual);
                 m_assessed->setChecked(m_businessAssessed[current]);m_actual->setChecked(!m_businessAssessed[current]);}
-            ShowHtml(Business);m_save[Business]->setEnabled(!m_html[Business].isEmpty());
+            ShowHtml(Business);m_save[Business]->setEnabled(!m_html[Business].isEmpty());m_copy[Business]->setEnabled(!m_html[Business].isEmpty());
             m_errors[Business]->hide();Publish();
         }
         m_businessAmountLabel->setText(m_businessNet->isChecked()?QStringLiteral("本次扣税后到手金额"):QStringLiteral("本次税前收入金额"));
@@ -345,6 +377,8 @@ private:
     QMap<QString,QLineEdit*> m_fields[AreaCount];
     CalculatorController* m_jobs[AreaCount]={};SmartTaxRequest m_requests[AreaCount];
     QTextBrowser* m_outputs[AreaCount]={};QLabel* m_errors[AreaCount]={};
+    QWidget* m_materials=nullptr;QGridLayout* m_materialLayout=nullptr;
+    QPushButton* m_copy[AreaCount]={};
     QPushButton* m_calculate[AreaCount]={};QPushButton* m_save[AreaCount]={};QString m_html[AreaCount];
     QComboBox* m_region=nullptr;QComboBox* m_surcharge=nullptr;
     QRadioButton *m_businessGross=nullptr,*m_businessNet=nullptr,*m_assessed=nullptr,*m_actual=nullptr;
