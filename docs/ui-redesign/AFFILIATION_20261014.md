@@ -91,3 +91,13 @@ R1 原版双栏24项布局；R2 蓝白主题、原字体、固定万元且去掉
 fullPageAndSave、editsErrorsResetAndStale、helpOriginalAndAnimation、crossScenarioAndModule、authorizationAndReducedMotion：7 Pass/0 Fail/0 Skip（含init/cleanup），真实exit0；UTC 11:29:37.949541至11:30:00.527666，PID37848已退出并核对不存在。PNG前后均空，无新增/修改/删除，无超时。包含原生重置确认/取消通过，不改写原offscreen QMessageBox失败。证据native-private.txt/json见本模块回归证据目录。
 
 共享原生2槽尚待独立开始ID，未自动继续；集中视觉及用户验收仍待，截图0/2，原12px基线失败保留。
+
+### 2026-10-15 原生共享回归通过（保留离屏失败）
+
+交接检查点 `checkpoint/20261015-affiliation-native-shared`，基点/文档回退 `d06e519860b9a33152cc1d009f2bc69b27e9f4bb`。应用与候选仍cd1fbbe，未改EXE或原滚动断言。
+
+获独立开始ID `I85-SHARED-NOCAP-20261015-B01` 后执行uiLifecycleAndCapture和sessionDraftsAcrossTemplates一次，4 Pass/0 Fail/0 Skip（含init/cleanup），exit0，无超时/错误。UTC11:49:03.131551至11:49:33.181708，PID40596退出并核对不存在，PNG前后为空。证据native-shared.txt/json位于本模块回归证据目录。此前私有5槽7P/0F亦保留。
+
+当前Windows原生环境DPI96、fontHeight19、可用区域2560x1392；工资滚动原断言及全部场景循环通过。原offscreen DPI100、fontHeight18、800x600环境的12px失败在11d原基线同样出现且发生于首次salary、挂靠尚未创建；它与原生通过分开记录，不称离屏修复，不据此修改工资布局。
+
+万元专用功能8P/0F、原生私有7P/0F、原生共享4P/0F与候选包级验证已完成。仍待集中视觉、候选主窗实际启动及用户试用；截图0/2，没有自动继续截图。Runtime保持待验候选，统一现役入口仍218e2d。下一步核对远端head/标签并协调集中视觉和候选主窗批次；不能从无图通过推定视觉或用户验收。
