@@ -785,7 +785,21 @@ void SmartTaxTest::recordingComparisonGeometry()
             qInfo()<<"COMPARISON_BROWSER"<<id<<index<<browser->mapTo(&window,QPoint())<<browser->size()
                 <<"card"<<browser->parentWidget()->mapTo(&window,QPoint())<<browser->parentWidget()->size();
             const QPoint topLeft=browser->mapTo(&window,QPoint());
-            QVERIFY(qAbs(topLeft.y()-recordingTop[index])<=5);
+            if(id=="income-forms") QVERIFY(qAbs(topLeft.y()-recordingTop[index])<=5);
+            else {
+                // The compact input rows change the old absolute Y positions.
+                // Preserve the six equal panes, alignment, and non-overlap contract.
+                auto previous=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(qMax(0,index-2)));
+                if(index>=2) QVERIFY(topLeft.y()>=previous->mapTo(&window,QPoint(0,previous->height())).y());
+                if(index%2) {
+                    auto left=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index-1));
+                    QCOMPARE(topLeft.y(),left->mapTo(&window,QPoint()).y());
+                    QCOMPARE(browser->height(),left->height());
+                }
+                QVERIFY(topLeft.y()+browser->height()<=cards->mapTo(&window,QPoint(0,cards->height())).y());
+                QVERIFY(browser->document()->size().height()<=browser->viewport()->height());
+                QCOMPARE(browser->horizontalScrollBar()->maximum(),0);
+            }
             QVERIFY(qAbs(topLeft.x()-recordingLeft[index])<=4);
             QCOMPARE(browser->verticalScrollBar()->maximum(),0);
         }
@@ -1109,6 +1123,37 @@ void SmartTaxTest::intermediaryCompleteResults()
     MainWindow window;window.resize(1248,828);window.show();
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("intermediary"));QTest::qWait(80);
+    QVERIFY(!workspace->findChild<QDialog*>("smartTaxIntermediaryExtrasDialog"));
+    auto extra=workspace->findChild<QPushButton*>("smartTaxExtraFields");QVERIFY(extra && extra->isHidden());
+    auto compact=workspace->findChild<QWidget*>("smartTaxIntermediaryCompactFields");QVERIFY(compact);
+    auto mode=workspace->findChild<QComboBox*>("smartTaxInput_socialMode");QVERIFY(mode);
+    auto payment=workspace->findChild<QComboBox*>("smartTaxInput_payment");QVERIFY(payment);
+    auto fieldInput=[workspace](const char* id){return workspace->findChild<QWidget*>(QStringLiteral("smartTaxInput_")+id);};
+    QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross"));
+    QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_region"));
+    QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_socialMode"));
+    auto specialEdit=workspace->findChild<QToolButton*>("smartTaxFieldHelp_special");
+    QVERIFY(specialEdit && !specialEdit->icon().isNull());
+    auto elapsed=workspace->findChild<QLabel*>("bossIncomeElapsed");QVERIFY(elapsed && elapsed->isVisible());
+    for(QAbstractButton* button:workspace->findChildren<QAbstractButton*>())
+        QVERIFY2(!button->isVisible() || button->text()!=QStringLiteral("?"),qPrintable(button->objectName()));
+    QVERIFY(!fieldInput("salary")->isHidden());QVERIFY(!fieldInput("bonus")->isHidden());
+    QVERIFY(!fieldInput("social")->isHidden());QVERIFY(!fieldInput("fund")->isHidden());
+    QVERIFY(fieldInput("months")->isHidden());QVERIFY(fieldInput("extraSocial")->isHidden());
+    qobject_cast<QLineEdit*>(fieldInput("salary"))->setText("1234.56");
+    mode->setCurrentIndex(mode->findData(1));
+    QVERIFY(fieldInput("salary")->isHidden());QVERIFY(fieldInput("bonus")->isHidden());
+    QVERIFY(!fieldInput("social")->isHidden());QVERIFY(!fieldInput("fund")->isHidden());
+    QVERIFY(!fieldInput("months")->isHidden());QVERIFY(!fieldInput("extraSocial")->isHidden());
+    QCOMPARE(qobject_cast<QLineEdit*>(fieldInput("salary"))->text(),QStringLiteral("1234.56"));
+    mode->setCurrentIndex(mode->findData(2));
+    QVERIFY(fieldInput("salary")->isHidden());QVERIFY(fieldInput("bonus")->isHidden());
+    QVERIFY(fieldInput("social")->isHidden());QVERIFY(fieldInput("fund")->isHidden());
+    QVERIFY(fieldInput("extraSocial")->isHidden());QVERIFY(fieldInput("months")->isHidden());
+    payment->setCurrentIndex(payment->findData(1));QVERIFY(!fieldInput("months")->isHidden());
+    mode->setCurrentIndex(mode->findData(0));
+    QVERIFY(!fieldInput("salary")->isHidden());QVERIFY(fieldInput("extraSocial")->isHidden());
+    mode->setCurrentIndex(mode->findData(2));payment->setCurrentIndex(payment->findData(0));
     auto request=Example("intermediary");request.values["gross"]=100000;request.values["socialMode"]=2;
     request.values["special"]=2000;request.values["cost"]=20000;
     for(auto it=request.values.begin();it!=request.values.end();++it) {
@@ -1118,6 +1163,7 @@ void SmartTaxTest::intermediaryCompleteResults()
     }
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QTest::qWait(100);
+    QVERIFY(elapsed->text().startsWith(QStringLiteral("计算耗时：")));
     const auto expected=SmartTaxEngine::Calculate(request);QVERIFY(expected.ok);QVERIFY(!expected.reportHtml.isEmpty());
     QVERIFY(workspace->ResultHtml()==expected.reportHtml);
     QStringList original;QString error;HistoricalSmartTaxWorkers::Intermediary(request.values,original,error);QVERIFY(error.isEmpty());
@@ -2649,14 +2695,20 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     QCOMPARE(peopleTable->rowCount(),1);
     QCOMPARE(peopleCount->text(),QStringLiteral("当前人数：1 人"));
     QVERIFY(workspace->OpenScenario("intermediary"));
-    auto extras=workspace->findChild<QDialog*>("smartTaxIntermediaryExtrasDialog"); QVERIFY(extras);
-    extras->show(); QTest::qWait(30);
-    for(const QString& id:{"months","extraSocial","salary","bonus","social","fund"})
-        QVERIFY2(extras->findChild<QWidget*>("smartTaxInput_"+id)->isVisible(),qPrintable(id));
-    for(QAbstractScrollArea* area:extras->findChildren<QAbstractScrollArea*>())
-        QVERIFY(area->verticalScrollBar()->maximum()==0 && area->horizontalScrollBar()->maximum()==0);
-    if(captureImages)QVERIFY(extras->grab().save("capture/recording-intermediary-extras-1050.png"));
-    extras->hide();
+    QVERIFY(!workspace->findChild<QDialog*>("smartTaxIntermediaryExtrasDialog"));
+    auto extrasButton=workspace->findChild<QPushButton*>("smartTaxExtraFields");
+    QVERIFY(extrasButton && extrasButton->isHidden());
+    auto socialMode=workspace->findChild<QComboBox*>("smartTaxInput_socialMode");QVERIFY(socialMode);
+    for(const QString& id:{"salary","bonus","social","fund"})
+        QVERIFY2(!workspace->findChild<QWidget*>("smartTaxInput_"+id)->isHidden(),qPrintable(id));
+    for(const QString& id:{"months","extraSocial"})
+        QVERIFY2(workspace->findChild<QWidget*>("smartTaxInput_"+id)->isHidden(),qPrintable(id));
+    socialMode->setCurrentIndex(socialMode->findData(1));
+    for(const QString& id:{"social","fund","months","extraSocial"})
+        QVERIFY2(!workspace->findChild<QWidget*>("smartTaxInput_"+id)->isHidden(),qPrintable(id));
+    for(const QString& id:{"salary","bonus"})
+        QVERIFY2(workspace->findChild<QWidget*>("smartTaxInput_"+id)->isHidden(),qPrintable(id));
+    socialMode->setCurrentIndex(socialMode->findData(0));
     QVERIFY(workspace->OpenScenario("property-sale"));
     auto saleExtras=workspace->findChild<QDialog*>("smartTaxPropertySaleExtrasDialog"); QVERIFY(saleExtras);
     saleExtras->show(); QTest::qWait(30);
@@ -2727,13 +2779,14 @@ void SmartTaxTest::recordingViewportAndResultReveal()
     for(QTextBrowser* browser:modeResults) QVERIFY(!browser->toPlainText().trimmed().isEmpty());
     QTRY_COMPARE(modeResults.first()->property("revealProgress").toInt(),100);
     if(captureImages)QVERIFY(window.grab().save("capture/recording-intermediary-result-1248.png"));
-    MaterialOpenRecorder reportRecorder;
-    QDesktopServices::setUrlHandler("file",&reportRecorder,"Capture");
     workspace->findChild<QPushButton*>("smartTaxOpenReport")->click();
-    QDesktopServices::unsetUrlHandler("file");
-    QVERIFY(reportRecorder.opened.isLocalFile());
-    QFile preview(reportRecorder.opened.toLocalFile());QVERIFY(preview.open(QIODevice::ReadOnly));
-    QCOMPARE(preview.readAll(),workspace->ResultHtml().toUtf8());
+    auto intermediaryReport=workspace->findChild<QDialog*>("intermediaryReportDialog");
+    QVERIFY(intermediaryReport && intermediaryReport->isVisible());
+    auto intermediaryBody=intermediaryReport->findChild<QTextBrowser*>("intermediaryReportBody");
+    QVERIFY(intermediaryBody);
+    QTextDocument expectedIntermediary;expectedIntermediary.setHtml(workspace->ResultHtml());
+    QCOMPARE(intermediaryBody->toPlainText(),expectedIntermediary.toPlainText());
+    intermediaryReport->close();
     QVERIFY(workspace->OpenScenario("annual-planning"));
     auto gross=workspace->findChild<QLineEdit*>("smartTaxInput_gross"); QVERIFY(gross);
     gross->setText("300000.00");

@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 居间费输入区补充修订（2026-10-15，待交付）
+
+沿用 Issue 67 / Draft PR119，恢复起点 `46f952d14f6ba1abbc8c5cedc4e8051ee1d4a408`。拟检查点 `checkpoint/20261015-intermediary-inline-conditions-67`；本轮只调整居间费输入布局、移除问号、取消补充条件弹窗，将影响结果的条件按适用模式直接显示并保留隐藏值。蓝白风格、专项扣除编辑、计算与报告原文保持。发放方式位于标题旁，金额／地区／社保模式同行，工资等奖扣输入在下一行。
+
+本轮测试与完整 `business_engine` Release 编译退出 0，`git diff --check` 通过。无截图批 `I67-NOCAP-20261015-B01`：原报告契约、六模式全文／报告／帮助／切页、专项扣除、原默认值、worker oracle 五槽加初始化／清理合计 **7 PASS / 0 FAIL / 0 SKIP**，逐项比较 414 组原计算输出。PID 39028 于 UTC 11:55:45–11:56:04 正常退出 0，无超时；源码 `app/smarttaxworkspace.cpp` SHA256 `da04d1769de59d9359d76cb4970948d817983cb7faa7cf3a7523d83947f8bf00`。本地原日志保存在 `build/resume-I67-NOCAP-20261015-B01/`。
+
+此前测试缺少报告插图的问题已定位为测试 release 目录缺 `intermediary-assets`；本批显式使用下方 `_03` 的原素材，25 项与清单哈希全部相同，缺件报错及原 oracle 未放宽。旧绝对 Y 测试按新布局改验六框对齐、不重叠、边界与内容不裁切，其他场景坐标不变；旧外部报告入口断言改为既有内置报告弹窗全文核对。几何／视口两槽和新包实际运行尚待核验，不把编译或本批五槽代替全套通过。
+
+新截图授权待用户，旧截图轮数争议与失败记录保留；本轮未新截图。尚未生成新候选；运行仍为下方 `_03`，源码 `0f9d3eaf41f5865f1c86d3965a578e4badfe1878`，其旧通过不能冒充本轮运行。统一完整包入口不变。源码回退用恢复起点，运行回退保留 `_03` 整目录。下一步核验无图几何两槽，提交／推送检查点及 PR，再生成独立候选并核验；用户试用、详细报告滚动裁决及截图验收仍独立待记。
+
 ## 居间费算税独立阶段（Issue 67，本机候选已验、用户待验）
 
 [Issue 67](https://github.com/jmgim6276-arch/caishui-suiyue/issues/67)从固定业务基线 `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e` 在独立工作树 `caishui-next-67-intermediary`、分支 `codex/next-67-intermediary`推进，Draft [PR119](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/119) 目标 `main`。业务检查点为 `checkpoint/20261014-intermediary-module-67`，本次候选包级核验记录拟固定为 `checkpoint/20261014-intermediary-candidate-verified-67`；检查点不代表用户验收、主线合并或新运行包已获准替换。
