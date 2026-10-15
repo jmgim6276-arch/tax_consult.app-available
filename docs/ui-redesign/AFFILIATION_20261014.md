@@ -72,3 +72,14 @@ R1 原版双栏24项布局；R2 蓝白主题、原字体、固定万元且去掉
 共享 `uiLifecycleAndCapture` 保持原零滚动断言，仍2 Pass/1 Fail，工资横向maximum=12。明确纠正：场景列表首先是salary，失败时affiliationPanel尚未创建，不是“挂靠页之后失败”。在固定基线11d49319e2e39cd6be86ecff55def5d5366aa50e原始源码/测试、同Qt/Fusion/字体/offscreen条件下独立构建并运行，同样2 Pass/1 Fail、maximum=12。确认该失败在挂靠修改前已有，不能把它标记通过或据此修改其他模块。等待100ms后仍溢出，排除单纯延迟刷新；缺字体环境不能代替验证。诊断临时日志和等待均已撤回，原断言保留。
 
 证据：`docs/ui-redesign/evidence/affiliation-wan-regression-20261015/`，原始详细输出仍保留build目录。完整业务万元版已编译；新候选尚待制作/包级验证，旧元版_20261014_01保留。原生GUI及截图须排串行批次，当前未获新冻结版本开始回执，视觉0/2，用户验收未发生。下一步：原生共享生命周期及重置验证，随后完成新候选包验证；不得以本阶段冻结宣称共享回归通过。统一现役包身份不变。
+
+### 万元候选包级验证（2026-10-15）
+
+交接记录检查点 `checkpoint/20261015-affiliation-wan-package`，基点/文档回退 `cd1fbbece22c130705cc6932e401a724c90895fb`。Runtime仍为待原生GUI验证的该源码，不把文档提交冒充运行源码。
+
+- 独立候选入口：`C:/Users/10255/Documents/财税分析工具验收/建筑业挂靠算税_20261015_01/START.cmd`；旧元版完整保留。
+- 源码 `cd1fbbece22c130705cc6932e401a724c90895fb` / `checkpoint/20261015-affiliation-wan-source`；manifest SHA256 `adfa2e98fd1755ee3f647d151d614fc95833c21a3221013a0138e4fce1507e20`；EXE SHA256 `135c9298fc57462861cc98c1b634aac67c13eb55fc5bd5e896be6a8980d0d6ab`。资源基线仍c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38，Qt5.9/MinGW5.3 Release business_engine -O2，无全局-ffloat-store。
+- 5531个声明文件长度/哈希全部匹配；明确继承两份费用报销模板漂移，未修改旧包。健康检查及安装验证均显式等待退出0，149篇文库/1506合同；匿名样本生成财务/税务HTML和PPTX，HTML UTF8结构、PPTX ZIP CRC/全部XML与关系文件均通过，实际17/21页。这是容器和运行验证，不是逐页视觉或全部报告等价证明。
+- 包级证据 `docs/ui-redesign/evidence/affiliation-wan-regression-20261015/package-verification.json`；包内说明已修正为固定万元，并披露原生待验及共享离屏工资失败。
+- 原生5私有+2共享slot已向协调会话申请新批次，尚未执行；截图0/2，用户未验收。共享离屏12px失败及11d原基线对照保持FAIL；不因候选生成而解除此门槛。统一现役包仍218e2d版本。
+- 下一步：获新冻结版本唯一开始回执后运行原生生命周期和重置；按结果定位实际Windows布局，再安排集中视觉验证。源码回退ae09e0f，运行回退旧统一_20261010_02整目录。
