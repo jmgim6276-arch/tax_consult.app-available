@@ -139,3 +139,5 @@ The two expense-reimbursement templates retain their actual inherited content, w
 ### Remote checks after submission
 
 The delivery commit `8aff0a202d9a7544e2d7b881c0a1a872845603d2` is the current remote PR117 head. All three `regression-checks` runs concluded FAILURE without starting a runner. GitHub's annotation says the job was not started because recent account payments failed or the spending limit needs to be increased. This is a CI billing/account blocker; these runs do not report source-test failures and must not be described as passing. Run IDs: `38694014875`, `38694007958`, `38694008338`. Existing source checkpoint tag peels to `23e4b64357adc8c60bb33844c4e24d5d3e016bcf`; delivery tag peels to `8aff0a202d9a7544e2d7b881c0a1a872845603d2`.
+
+The documentation-only follow-up checkpoint `checkpoint/20261015-individual-tax-check-status` also became the PR head after publication. Its three checks likewise concluded FAILURE before runner startup with the same GitHub account billing/spending-limit annotation. No source test ran on that head.
