@@ -2,6 +2,15 @@
 
 ## Issue85 建筑业挂靠算税独立源码阶段（2026-10-14）
 
+### 2026-10-15 原生私有阶段补验
+
+交接检查点 `checkpoint/20261015-affiliation-native-private`，基点/文档回退 `68bb28435043131a47127d919a7e9623592dee67`；Runtime pending:cd1fbbe，共享原生/视觉未验。下一步取得共享阶段独立开始ID。
+
+批次 `I85-PRIVATE-NOCAP-20261015-B01` 获协调者明确开始后仅执行一次。冻结应用cd1fbbe、私有EXE f15db4572b81ff5d7be3f9a520cfd610b1d7aaca2d304d6a5f84588ea0b3ea32；Windows平台、官方Qt插件、skip capture。
+
+fullPageAndSave、editsErrorsResetAndStale、helpOriginalAndAnimation、crossScenarioAndModule、authorizationAndReducedMotion：7 Pass/0 Fail/0 Skip（含init/cleanup），真实exit0；UTC 11:29:37.949541至11:30:00.527666，PID37848已退出并核对不存在。PNG前后均空，无新增/修改/删除，无超时。包含原生重置确认/取消通过，不改写原offscreen QMessageBox失败。证据native-private.txt/json见本模块回归证据目录。
+
+共享原生2槽尚待独立开始ID，未自动继续；集中视觉及用户验收仍待，截图0/2，原12px基线失败保留。
 ### 万元候选包级验证（2026-10-15）
 
 交接记录检查点 `checkpoint/20261015-affiliation-wan-package`，基点/文档回退 `cd1fbbece22c130705cc6932e401a724c90895fb`。Runtime仍为待原生GUI验证的该源码，不把文档提交冒充运行源码。

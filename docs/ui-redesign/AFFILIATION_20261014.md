@@ -83,3 +83,11 @@ R1 原版双栏24项布局；R2 蓝白主题、原字体、固定万元且去掉
 - 包级证据 `docs/ui-redesign/evidence/affiliation-wan-regression-20261015/package-verification.json`；包内说明已修正为固定万元，并披露原生待验及共享离屏工资失败。
 - 原生5私有+2共享slot已向协调会话申请新批次，尚未执行；截图0/2，用户未验收。共享离屏12px失败及11d原基线对照保持FAIL；不因候选生成而解除此门槛。统一现役包仍218e2d版本。
 - 下一步：获新冻结版本唯一开始回执后运行原生生命周期和重置；按结果定位实际Windows布局，再安排集中视觉验证。源码回退ae09e0f，运行回退旧统一_20261010_02整目录。
+
+### 2026-10-15 原生私有阶段补验
+
+批次 `I85-PRIVATE-NOCAP-20261015-B01` 获协调者明确开始后仅执行一次。冻结应用cd1fbbe、私有EXE f15db4572b81ff5d7be3f9a520cfd610b1d7aaca2d304d6a5f84588ea0b3ea32；Windows平台、官方Qt插件、skip capture。
+
+fullPageAndSave、editsErrorsResetAndStale、helpOriginalAndAnimation、crossScenarioAndModule、authorizationAndReducedMotion：7 Pass/0 Fail/0 Skip（含init/cleanup），真实exit0；UTC 11:29:37.949541至11:30:00.527666，PID37848已退出并核对不存在。PNG前后均空，无新增/修改/删除，无超时。包含原生重置确认/取消通过，不改写原offscreen QMessageBox失败。证据native-private.txt/json见本模块回归证据目录。
+
+共享原生2槽尚待独立开始ID，未自动继续；集中视觉及用户验收仍待，截图0/2，原12px基线失败保留。
