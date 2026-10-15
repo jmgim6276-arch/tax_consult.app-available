@@ -3,6 +3,8 @@
 #include <QComboBox>
 #include <QFile>
 #include <QLineEdit>
+#include <QMessageBox>
+#include <QTimer>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QTextBrowser>
@@ -23,6 +25,7 @@ static bool FillValidClosure(SmartTaxWorkspace* workspace)
     for(auto it=amounts.constBegin();it!=amounts.constEnd();++it) {
         QLineEdit* field=workspace->findChild<QLineEdit*>("smartTaxInput_"+it.key());
         if(!field)return false;
+        if(workspace->findChildren<QLineEdit*>("smartTaxInput_"+it.key()).size()!=1)return false;
         field->setText(it.value());
     }
     return true;
@@ -66,7 +69,7 @@ private slots:
             {"cash",1},{"receivables",1},{"inventory",1},{"fixedAssets",1},{"intangibles",1},{"otherReceivables",1},
             {"shortLoans",2},{"longLoans",2},{"payables",2},{"payroll",2},{"taxPayable",2},{"otherPayables",2},
             {"capital",3},{"capitalReserve",3},{"surplusReserve",3},{"retainedProfit",3},
-            {"totalAssets",4},{"totalLiabilities",4}};
+            {"totalAssets",1},{"totalLiabilities",2}};
         for(auto it=expectedGroup.constBegin();it!=expectedGroup.constEnd();++it) {
             QWidget* cell=workspace->findChild<QWidget*>("smartTaxField_"+it.key());
             QVERIFY2(cell,qPrintable(it.key()));
@@ -81,7 +84,8 @@ private slots:
         QVERIFY(cashCell);
         const auto labels=cashCell->findChildren<QLabel*>("smartTaxFieldLabel");
         QCOMPARE(labels.size(),1);
-        QVERIFY(labels.first()->text().contains(QStringLiteral("（元）")));
+        QVERIFY(!labels.first()->text().contains(QStringLiteral("（元）")));
+        QCOMPARE(cashCell->findChild<QLabel*>("companyClosureYuan")->text(),QStringLiteral("元"));
     }
 
     void closureFormFitsBothApprovedWindowSizes()
@@ -97,6 +101,21 @@ private slots:
             QTRY_COMPARE(form->verticalScrollBar()->maximum(),0);
             QTRY_COMPARE(form->horizontalScrollBar()->maximum(),0);
             const QRect viewport(form->viewport()->mapToGlobal(QPoint()),form->viewport()->size());
+            QWidget* assets=workspace->findChild<QWidget*>("companyClosureSection_1");
+            QWidget* debts=workspace->findChild<QWidget*>("companyClosureSection_2");
+            QWidget* equity=workspace->findChild<QWidget*>("companyClosureSection_3");
+            QVERIFY(assets);QVERIFY(debts);QVERIFY(equity);
+            QVERIFY(assets->geometry().bottom()<debts->geometry().top());
+            QVERIFY(debts->geometry().bottom()<equity->geometry().top());
+            QCOMPARE(assets->width(),debts->width());QCOMPARE(debts->width(),equity->width());
+            auto cell=[workspace](const char* id){return workspace->findChild<QWidget*>(QString("smartTaxField_")+id);};
+            QCOMPARE(cell("cash")->y(),cell("receivables")->y());
+            QCOMPARE(cell("cash")->y(),cell("inventory")->y());
+            QVERIFY(cell("cash")->x()<cell("receivables")->x());
+            QVERIFY(cell("receivables")->x()<cell("inventory")->x());
+            QVERIFY(cell("totalAssets")->y()>cell("fixedAssets")->y());
+            QVERIFY(cell("totalLiabilities")->y()>cell("payroll")->y());
+
             auto import=workspace->findChild<QPushButton*>("closureImportBalances");QVERIFY(import);
             QVERIFY2(viewport.contains(QRect(import->mapToGlobal(QPoint()),import->size())),"balance import action is clipped");
             for(QWidget* cell:workspace->findChildren<QWidget*>())
@@ -127,6 +146,31 @@ private slots:
         QCOMPARE(CompanyClosureUi::DraftInYuan(yuan,closure.fields),yuan);
     }
 
+    void clearInputsCancelAndConfirm()
+    {
+        MainWindow window;window.resize(1248,828);window.show();
+        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        QVERIFY(workspace->OpenScenario("company-closure"));
+        auto cash=workspace->findChild<QLineEdit*>("smartTaxInput_cash");QVERIFY(cash);
+        cash->setText(QStringLiteral("12345.67"));
+        auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);
+        QVERIFY(clear->isEnabled());
+        QCOMPARE(clear->text(),QStringLiteral("清空以上内容"));
+        QTimer::singleShot(50,[](){
+            if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->button(QMessageBox::No)->click();
+        });
+        clear->click();QCOMPARE(cash->text(),QStringLiteral("12345.67"));
+        qInfo("Closure clear cancellation preserved input");
+        QTimer::singleShot(50,[](){
+            if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->button(QMessageBox::Yes)->click();
+        });
+        clear->click();
+        cash=workspace->findChild<QLineEdit*>("smartTaxInput_cash");QVERIFY(cash);
+        QVERIFY(cash->text()!=QStringLiteral("12345.67"));
+        QVERIFY(workspace->ResultHtml().isEmpty());
+        QVERIFY(FillValidClosure(workspace));
+    }
+
     void legacyWanDraftRestoresAsYuanAndResultStaysSavable()
     {
         MainWindow window;
@@ -154,7 +198,7 @@ private slots:
         QVERIFY(FillValidClosure(workspace));
         auto calculate=workspace->findChild<QPushButton*>("primaryButton");
         QVERIFY(calculate);calculate->click();
-        QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+        QTRY_VERIFY2(!workspace->ResultHtml().isEmpty(),qPrintable(workspace->findChild<QLabel*>("smartTaxStatus")->text()));
         const QString result=workspace->ResultHtml();
         QVERIFY(result.contains(QStringLiteral("注销")));
         QTemporaryDir output;QVERIFY(output.isValid());
