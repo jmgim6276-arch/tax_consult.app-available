@@ -46,8 +46,10 @@ private slots:
             }
             Set(*panel,3,"deduct",0);Set(*panel,3,"individual",0);panel->Calculate(3);QTRY_VERIFY(Save(*panel,3)->isEnabled());QTest::qWait(50);
             QVERIFY(window.grab().save(prefix+"-ordinary-no-deductions.png"));
-            workspace->findChild<QComboBox*>("smartTaxUnit")->setCurrentIndex(1);panel->Calculate(0);QTRY_VERIFY(Save(*panel,0)->isEnabled());QTest::qWait(50);
-            QVERIFY(window.grab().save(prefix+"-wan.png"));
+            auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);QVERIFY(!unit->isVisible());
+            unit->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),0);QVERIFY(!panel->UsesWan());
+            panel->Calculate(0);QTRY_VERIFY(Save(*panel,0)->isEnabled());QTest::qWait(50);
+            QVERIFY(window.grab().save(prefix+"-yuan-only.png"));
             qobject_cast<QLineEdit*>(panel->Inputs(0)["gross"])->clear();panel->Calculate(0);QTest::qWait(50);QVERIFY(window.grab().save(prefix+"-error.png"));
         }
     }
@@ -120,14 +122,21 @@ private slots:
         }
         const QString html=workspace->ResultHtml();QVERIFY(html.contains(QStringLiteral("本次参数")));QVERIFY(html.contains("407.91"));
         for(int i=0;i<4;++i)QVERIFY(html.contains(IndividualTaxPanel::Scenario(i).title));
-        auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);unit->setCurrentIndex(1);QVERIFY(panel->UsesWan());
+        auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit);QVERIFY(!unit->isVisible());
+        auto back=workspace->findChild<QPushButton*>("smartTaxBack");QVERIFY(back);QVERIFY(!back->isVisible());
+        QCOMPARE(unit->currentIndex(),0);unit->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),0);QVERIFY(!panel->UsesWan());
+        QCOMPARE(qobject_cast<QLineEdit*>(panel->Inputs(0)["gross"])->text(),QString("5787458"));
         for(const QString& other:QStringList{"salary","business-income","individual-company"}){
             panel->Calculate(0);QTRY_VERIFY(Save(*panel,0)->isEnabled());
-            QVERIFY(workspace->OpenScenario(other));QVERIFY(!panel->isVisible());
-            QVERIFY(workspace->OpenScenario("individual-fixed"));QVERIFY(panel->isVisible());QVERIFY(workspace->ResultHtml().isEmpty());
+            QVERIFY(panel->ChangeUnit(true));
             QCOMPARE(qobject_cast<QLineEdit*>(panel->Inputs(0)["gross"])->text(),QString("578.7458"));
-            QVERIFY(panel->UsesWan());QVERIFY(panel->findChild<QCheckBox*>("individualDeduct")->isChecked());
-            QCOMPARE(qobject_cast<QLineEdit*>(panel->Inputs(3)["social"])->text(),QString("0.040791"));
+            QVERIFY(workspace->OpenScenario(other));QVERIFY(!panel->isVisible());
+            if(other!="salary") { QVERIFY(back->isVisible());QVERIFY(unit->isVisible()); }
+            QVERIFY(workspace->OpenScenario("individual-fixed"));QVERIFY(panel->isVisible());QVERIFY(workspace->ResultHtml().isEmpty());
+            QVERIFY(!unit->isVisible());QVERIFY(!back->isVisible());QCOMPARE(unit->currentIndex(),0);QVERIFY(!panel->UsesWan());
+            QVERIFY(panel->findChild<QCheckBox*>("individualDeduct")->isChecked());
+            QCOMPARE(qobject_cast<QLineEdit*>(panel->Inputs(0)["gross"])->text(),QString("5787458"));
+            QCOMPARE(qobject_cast<QLineEdit*>(panel->Inputs(3)["social"])->text(),QString("407.91"));
         }
     }
     void oracleRowsAndCompleteSave() {

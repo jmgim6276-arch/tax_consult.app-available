@@ -3731,6 +3731,8 @@ void SmartTaxTest::uiLifecycleAndCapture()
         QVERIFY(workspace->OpenScenario(s.id)); SmartTaxRequest example=Example(s.id);
         if(IndividualTaxPanel::Handles(s.id)) {
             auto panel=static_cast<IndividualTaxPanel*>(workspace->findChild<QWidget*>("individualTaxPanel"));QVERIFY(panel && panel->isVisible());
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxBack")->isVisible());
+            auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit && !unit->isVisible());QCOMPARE(unit->currentIndex(),0);
             int mode=0;while(mode<3 && IndividualTaxPanel::Id(mode)!=s.id)++mode;
             for(const auto& field:s.fields){QWidget* control=panel->Inputs(mode).value(field.id);
                 if(field.id=="individual"){auto radio=panel->findChild<QRadioButton*>(example.values[field.id]==1?"individualBooksIndividual":"individualBooksOrdinary");QVERIFY(radio);radio->setChecked(true);control=radio;}

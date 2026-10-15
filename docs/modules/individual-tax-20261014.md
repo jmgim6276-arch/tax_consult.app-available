@@ -111,3 +111,16 @@ Python实际路径为 `C:/Users/10255/AppData/Local/hermes/hermes-agent/venv/Scr
 证据：package-verification-result.json、package-export-result.json、package-window-round1.json、package-window-result.json、package-identity.json；原health/four-reports日志及实际匿名报告保留build/package-verification。完整包验证不替代用户验收。下一步用户通过上述精确入口试用四种计算、选项/编辑确认取消、单位/切页/保存/资料链接；验收记录日期、范围、候选身份与PR head，之后由协调者核对并合并，执行者不合并。
 
 回退仍为20261010_02完整目录；源码另建11d或本次source标签工作树，保留本现场。新整合包整体用户验收、干净Windows、生产账号、全部原报告等价未验；奖金额外压缩39px历史失败及两报销模板差异保留。旧Issue5261不重做。
+
+
+## 2026-10-15 用户补充：个体户页面只用元
+
+用户新增文件 `C:/Users/10255/Desktop/模块增改说明/个体户税/个体户算税.txt` 要求在原任务基础上去掉四个个体户场景页头“全部分类”按钮和金额单位控件，固定元；月社保与专项扣除沿用原有两个弹窗。本次仅改 `app/smarttaxworkspace.cpp` 中精确个体户场景的可见性和单位守卫及私有测试；原社保/专项 Dialog、全局样式和税务算法没有改。
+
+Qt5.9/MinGW5.3下完整business_engine、private和shared三个目标都重新qmake并串行构建通过。第一次调用缺工具链PATH、随后并行make因子进程环境和共用构建目录失败，之后串行重建成功。业务EXE SHA256 E45CFC84D085F9105AFA7257FB760743096C9BE1FCAA2C44615281F471916860；所有本阶段源/目标哈希在 `individual-tax-20261014-evidence/stage3-build-hashes.json`。
+
+原1176个税务引擎oracle（元/万元）3/0/0退出0，只覆盖计算值。共享 `uiLifecycleAndCapture` 在操作号I65-SHARED-NOCAP-20261015-B01下3/0/0、退出0、22.677秒；app源F67D4680…、shared测试源FD3397E1…和EXE03337961…一致；PID未记，保留缺项。SYY_SKIP_CAPTURE=1，函数内全部grab受保护，实际0图。
+
+私有导航及两个原生弹窗用例日志4/0/0：证明四模式隐藏返回/单位、试切万元仍固定元、切出/返回时万元草稿归一为元，并检查工资/business-income/individual-company返回显示；社保/专项确认取消和过期规则继续复用旧Dialog。日志实际源码SHA F2EC2AE8…、EXE283A1FBC0…；分配操作号前登记给协调者的是旧SHA F245AC64…，因此该日志不绑定批准时冻结版本，不能声称精确冻结验证通过。包装器漏采OS退出码，真实exit未知。进程49828已于2026-10-15 14:20:46+08退出；无截图；未重跑。截图预算仍2/2，旧截图不证明本次移除控件后的外观，新视觉未截图验收。
+
+协调者已据此暂停后续自动GUI，要求撤回精确冻结验证结论；其向Issue65写回执曾遇自动审批“blocked by policy”，未尝试换渠道重发。源码提交拟用 `checkpoint/20261015-individual-tax-yuan-only`，base为PR117 head1444bf712430cd4c32350c530062343cba10f413，Runtime pending。之前交付包 `财税工资_个体户算税_20261014_01`、进程PID37024未改。新包预留目录 `财税工资_个体户算税_20261015_01`，尚未生成/核验；package helper已准备。源码回退新建11d/source worktree，运行回退为20261010_02整目录。

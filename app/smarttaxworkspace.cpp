@@ -2273,6 +2273,7 @@ void SmartTaxWorkspace::ChangeScenario()
     m_annualMonthly->hide();
     m_breadcrumb->hide();
     const bool salaryCategory=m_categoryIndex==0;
+    const bool individualTax=IndividualTaxPanel::Handles(scenario.id);
     m_categoryTitle->setText(sixModes?QStringLiteral("6种模式接收居间费税负水平对比（单位：元）"):
         dualVat?QStringLiteral("一般纳税人企业——增值税税负率控制测算"):
         salaryCategory?QStringLiteral("个税测算"):QString::fromUtf8(categories[m_categoryIndex].title));
@@ -2285,8 +2286,9 @@ void SmartTaxWorkspace::ChangeScenario()
     m_recordingCategory->setVisible(salaryCategory);
     if(salaryCategory) {m_recordingCategory->move(sample && scenario.id=="annual-planning"?36:35,13);
         m_recordingCategory->raise();}
-    findChild<QPushButton*>("smartTaxBack")->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity);
-    m_unitLabel->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity);m_unit->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity);
+    findChild<QPushButton*>("smartTaxBack")->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax);
+    m_unitLabel->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax);
+    m_unit->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax);
     m_description->setVisible(!sixModes && !dualVat && !equity);
     // The complete basis remains available through help and in the saved report.
     // Keeping its long paragraph outside the viewport pushed results off the page.
@@ -2389,8 +2391,9 @@ void SmartTaxWorkspace::ChangeScenario()
         m_categoryTitle->hide();m_breadcrumb->hide();m_scenario->hide();m_introSpacer->hide();
         m_description->hide();m_sourceInfoRow->hide();m_supportRow->hide();m_status->hide();
         m_materialMenuButton->hide();m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
-        m_currentUnit=m_individualPanel->UsesWan()?SmartTaxRequest::TenThousandYuan:SmartTaxRequest::Yuan;
-        {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
+        if(m_individualPanel->UsesWan())m_individualPanel->ChangeUnit(false);
+        m_currentUnit=SmartTaxRequest::Yuan;
+        {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(0);}
         int mode=0;while(mode<3 && IndividualTaxPanel::Id(mode)!=scenario.id)++mode;
         m_inputs=m_individualPanel->Inputs(mode);m_formScenarioId=scenario.id;
         m_individualPanel->show();m_individualPanel->SetActive(true);
@@ -4515,12 +4518,8 @@ void SmartTaxWorkspace::ChangeUnit(int index)
     SmartTaxRequest::Unit unit=index==0 ? SmartTaxRequest::Yuan : SmartTaxRequest::TenThousandYuan;
     if(unit==m_currentUnit) return;
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel) {
-        QString error;
-        if(!m_individualPanel->ChangeUnit(unit==SmartTaxRequest::TenThousandYuan,&error)) {
-            const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));
-            m_individualPanel->findChild<QLabel*>("individualStatus")->setText(error);return;
-        }
-        m_currentUnit=unit;return;
+        if(m_individualPanel->UsesWan())m_individualPanel->ChangeUnit(false);
+        const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
     }
     if(CurrentScenario().id=="salary" && m_salaryPanel) {
         QString error;

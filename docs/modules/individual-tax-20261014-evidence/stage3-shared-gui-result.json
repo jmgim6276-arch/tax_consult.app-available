@@ -1,0 +1,13 @@
+{
+  "operation": "I65-SHARED-NOCAP-20261015-B01",
+  "processId": "not recorded",
+  "command": "smart-tax-test.exe uiLifecycleAndCapture -o stage3-shared-gui.txt,txt",
+  "applicationSourceSha256": "F67D46803976AC33AB24868986A873C29A326C776B8991B6CF293CB0897B3C9A",
+  "testSourceSha256": "FD3397E1FF52ADE252DFDBBA53F7BA7F2929A6CAD86F4C62E540363E304D0672",
+  "testExeSha256": "03337961484C67319DF2800C3BADEABEBC733C0C992CDEBEE90F18BBAF56E9CC",
+  "totals": "3 passed, 0 failed, 0 skipped, 22677ms",
+  "processExitCode": 0,
+  "captureEnvironment": "SYY_SKIP_CAPTURE=1; all grab() calls in selected function are guarded",
+  "screenshots": 0,
+  "rerun": false
+}

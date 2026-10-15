@@ -4,7 +4,7 @@
 
 ## 个体户算税开发阶段（2026-10-14；未替换现役包）
 
-[Issue65](https://github.com/jmgim6276-arch/caishui-suiyue/issues/65) / [Draft PR117](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/117)，base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，交付检查点 `checkpoint/20261014-individual-tax-delivery`。新模块完整候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_个体户算税_20261014_01/START.cmd`，runtime `ee93e75c7976c6abb8718b0686ae326b7cd6d336` / `checkpoint/20261014-individual-tax-source`；manifest `c9277131079dc3203f1218e088831e09748c368c408532ff6494ba6b53d8b9dc`，EXE `0a9de6f20e96e39d549db7316393a357b0c8f1ba36ab1be06b8d6621fb771c96`。继承下述统一包资料基线，两模板实际差异显式保留；5527+4文件运行后长度/hash匹配。Qt5.9/MinGW5.3 i686 business_engine Release -O2，无全局-ffloat-store。正式私有10/0/0、完整共享77/0/2、九项静态/完整编译、本机健康/安装四报告/PPT结构/真实窗口通过；截图2/2用完，早期失败及窗口脚本误选splash失败保留。用户验收待记，不替换下述统一现役身份；下一步本会话用户试用，协调者验收后核对合并。源码回退另建11d/source标签工作树；运行回退20261010_02整目录。详情与包级凭证见[阶段记录](modules/individual-tax-20261014.md)。
+[Issue65](https://github.com/jmgim6276-arch/caishui-suiyue/issues/65) / [Draft PR117](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/117)，固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`。此前候选源码ee93e75c7976c6abb8718b0686ae326b7cd6d336、包财税工资_个体户算税_20261014_01保留未改。2026-10-15用户补充要求个体户四场景隐藏“全部分类”和金额单位控件、固定元、复用现有社保/专项弹窗；本地未提交改动仅smarttaxworkspace.cpp及两个私有测试。三个目标完整编译通过，shared定向3/0/0退出0；private日志4/0/0但分配前登记的测试SHA与实际启动EXE不同且OS退出码未知，撤回精确冻结验证结论。截图预算2/2已满，本轮0图。新Runtime仍pending，旧候选不替换；当前无新包。协调者暂停后续自动GUI，待其处理哈希/退出凭证。详见[阶段记录](modules/individual-tax-20261014.md)。
 
 ## 唯一现役检查点与运行包
 
