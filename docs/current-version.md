@@ -1,21 +1,13 @@
 # 当前版本与下次续做
 
-## Issue70补充需求阶段（2026-10-15）
+## Issue70补充实现与试用候选（2026-10-15）
 
-用户补充“原任务的补充，只修改下面几条，其余已确认要求继续保留”：[说明2.txt](file-not-checked-in) SHA256 `6f8a76394d53505d79043e7e9891daa998d61464e9cc8adba58d05acdc8e05d1`；参考裁图SHA256 `6c446c759f3ea048c469735875df03602f050947be040b35801f624ea05d2709`。明确要求删除图中整行控件，并在结果输出删去“原版计算过程与说明”。
-
-- 本私有范围只改retirementpensionpanel和其专用测试；原始SmartTaxEngine HTML与原oracle不改。结果展示/复制/导出/保存HTML仅剔除此包装标题，其他正文、金额和保存的一致性继续测。
-- 截图裁图内的整行原含基数输入、更新地区数据、更新设置、元/万元选择与数据状态，按用户回复“整行控件都删除”全部不显示。后台维护服务和地区年度缓存逻辑保留，基数仍由地区/日期选取的缓存数据参与计算。此行移除也意味着界面不再有手工更改计发基数、客户端触发更新或切换元/万元的入口；无数据年份仍会校验失败。用户本次明确以删除整行为准。
-- GUI视觉额度原2/2已耗尽，不新增额度、不给旧GUI时段赋予新开始号、不截图；仅做非捕图离屏回归及构建。此前_02和tag/PR不覆盖、不改写。
-- 当前worktree/branch沿Issue70原树继续：`C:/Users/10255/.paseo/worktrees/1j4cssp1/retirement-pension-70` / `codex/next-70-retirement-pension`；补充基点73a40514d6377208b2cf7e68cd53deb4c9c8956f，运行回退655b13f5d82e09b9aed5548492f79a4f759833b7 / checkpoint/20261014-retirement-pension-contrast。新源和候选待本阶段提交/验证。
-- 已运行私有离屏11/0/1 exit0，新增加行隐藏与输出标题断言；完整business_engine Qt5.9/MinGW5.3 i686 Release -O2 编译exit0。1次首轮build调用路径错误，未完成编译；从测试构建目录重跑成功。离屏字体警告不是失败；无截图、新native GUI或额外Agent。
-- 下一步：完成独立source checkpoint/push，另建_03候选不覆盖_02；以自有OFFSCREEN/无截图验证及声明清单hash审计交用户，PR122同步最新head。远端Source checks仍受GitHub账务限制且须按实际annotations记录；用户验收待处理。
-
-## Issue70 2026-10-15 补充实现（候选待生成）
-
-基于同一Issue70的用户补充需求；业务head base `73a40514d6377208b2cf7e68cd53deb4c9c8956f`，计划检查点 `checkpoint/20261015-retirement-pension-supplement`，源提交前待验证Runtime tag，回退完整源 `655b13f5d82e09b9aed5548492f79a4f759833b7`。私有范围只涉及retirementpensionpanel及专用测试：隐藏截图所示整行全部控件；只在结果/保存输出移除包装标题，原SmartTaxEngine oracle未改。用户原始新增文本/图片路径及hash见模块记录。
-
-Qt5.9/MinGW5.3 i686 Release business_engine完整重编exit0；私有offscreen无截图11通过/0失败/1联网条件跳过，exit0，包含行可见性及输出保存断言。见 [本补充验证证据](ui-redesign/evidence/retirement-pension-supplement-20261015.json)。预算2/2已耗尽，不做新图或原生GUI。下次准备独立_03候选；_02与统一现役包未变，新行为用户验收pending。
+- 说明文件 `C:/Users/10255/Desktop/模块增改说明/退休年龄养老金/2.txt` SHA256 `6f8a76394d53505d79043e7e9891daa998d61464e9cc8adba58d05acdc8e05d1`；参考图 `C:/Users/10255/Pictures/Screenshots/屏幕截图 2026-10-15 141453.png` SHA256 `6c446c759f3ea048c469735875df03602f050947be040b35801f624ea05d2709`。
+- 用户确认所指整行所有控件删除；仅私有退休养老金面板/回归变动。缓存计发数据仍参与计算，服务源码仍保留；但当前UI没有手工改计发基数、客户端触发更新和元/万元切换入口，缺失年度原验证会阻止计算。用户需按此边界验收。
+- 结果与保存输出删除开头标题“原版计算过程与说明”，其余内容/数字不变，原SmartTaxEngine及原始HTML哈希oracle不修改。[补充回归](ui-redesign/evidence/retirement-pension-supplement-20261015.json)：private offscreen 11/0/1 exit0（联网项独立由LiveServer覆盖）；完整business_engine Qt5.9/MinGW5.3 i686 Release -O2重编通过。
+- 本次应用源 `035b7e0b15d78d1a731c113e43ccf8ec0e6e4f93` / `checkpoint/20261015-retirement-pension-supplement`；固定业务base仍11d49319e2e39cd6be86ecff55def5d5366aa50e；源分支/远端PR122/head/peeled tag一致。文档交接检查点 `checkpoint/20261015-retirement-pension-supplement-handoff`，基于source commit035b；应用运行源仍035b。
+- 新候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_退休养老金_20261015_03/START.cmd`；EXE `e47ed0883b92a0c5e804a132ecc63afdfeadca4cbe877c6ae555c74ac9bc3b6e`；manifest SHA256 `063cf7f07a7457d77bb1678160649ae61f46e84489cec20475108094270ec3c6`。完整health exit0和安装exit0；四报告实生成、HTML/PPTX完整性通过；所有5604声明文件hash/长度核对、无缺项/差异。唯一未声明新增运行日志52字节已登记，manifest清单未掩盖；新UI没有原生视觉复验，也未追加截图。_02/统一现役包/回退包保留。
+- PR122当前远端检查3项FAILURE；annotations确认GitHub计费/支出限额让工作未启动，无测试steps。Issue登记实际状态；不是本地代码失败，亦不是远端测试通过。后台PR121三SUCCESS不变。用户验收pending；原生无图GUI和视觉预算仍2/2，不以离屏回归代替视觉结论。
 
 ## Issue70 退休年龄／养老金试用候选（2026-10-14）
 

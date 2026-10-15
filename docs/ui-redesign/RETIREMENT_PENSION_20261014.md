@@ -105,10 +105,12 @@ _02完整包实际自有PID49112创建版本0.2.0.914窗口、响应WM_NULL、WM
 实际补充验证：私有测试 Qt 5.9/MinGW5.3 i686 Release编译成功；`build/retirement-pension-test/issue-supplement-01.txt`为11通过/0失败/1联网条件跳过、exit0。该现有测试增加了行控件全隐藏、地区/社保控件保留、显示和保存输出不含标题，而原oracle及计算结果仍逐字比较。无截图、无原生GUI，不用2/2旧预算声称视觉验收。完整business_engine Release -O2重编exit0；构建改动仅对应共享编排文件对私有panel header的依赖编译，不修改共享源码。
 
 候选阶段、离屏包级/健康检查及新的PR head/check状态将记录在本节追加条目。既有_02仍精确绑定655b/manifest10159/EXE4822；不可把新head或UI行为冒充已经在_02运行。用户验收仍pending。
-## Issue70补充源阶段（2026-10-15）
+## 补充阶段_03候选交接（2026-10-15）
 
-截至当前，新需求已实施并离屏测试；提交/包身份待冻结。用户附说明2.txt SHA256 `6f8a76394d53505d79043e7e9891daa998d61464e9cc8adba58d05acdc8e05d1`，参考图SHA256 `6c446c759f3ea048c469735875df03602f050947be040b35801f624ea05d2709`。图中完整基数数据行隐藏；输出/保存仅剔除标题“原版计算过程与说明”。Calculation source与原oracle未改。
-
-私有回归offscreen 11/0/1 exit0；包括所指控件隐藏、退休地区/社保编辑控件显示、所有324原样本双单位比较、输出保存标题剔除/其余正文不变。完整business_engine Qt5.9/MinGW5.3 i686 Release -O2重编exit0。记录 [补充证据](evidence/retirement-pension-supplement-20261015.json)。没有截图或原生GUI，视觉预算仍2/2。
-
-按用户确认整行控件全部删除，后果是界面不再有手工改基数、手动更新、单位切换入口；缓存基数仍按地区与日期自动参加计算，缺年的原输入校验保留。后台管理源不删。下一步是本stage source tag/PR122更新及新独立_03包离屏校验；_02和所有历史证据保留。用户对新行为最终验收pending。
+- 应用源 `035b7e0b15d78d1a731c113e43ccf8ec0e6e4f93` / `checkpoint/20261015-retirement-pension-supplement`。目标仍Issue70 / Draft PR122；文档交接检查点 `checkpoint/20261015-retirement-pension-supplement-handoff`，基于source035b；应用运行源仍035b。
+- 用户裁决行完全移除：基数标签/输入、数据更新/设置按钮、元/万元选择、状态行均隐藏，退休地区选择和社保弹窗保留；后台和数据缓存代码仍在，缓存值参与计算。客户端当前无手工输入此值、触发更新或切换单位的控制；这是该明确界面改动的限制，新结果需要用户按此范围验收。
+- 结果只在retirement/pension展示和另存输出去掉开头标题；计算引擎原始结果、324×双单位648例oracle/哈希原值未改。保留同一个新期望逐字检查其余输出；清空、保存、ABA与年龄计算仍测。
+- 新包 `C:/Users/10255/Documents/财税分析工具验收/财税工资_退休养老金_20261015_03/START.cmd`；source035b，EXE `e47ed0883b92a0c5e804a132ecc63afdfeadca4cbe877c6ae555c74ac9bc3b6e`，manifest `063cf7f07a7457d77bb1678160649ae61f46e84489cec20475108094270ec3c6`。与此绑定的_02/source655b与失败视觉历史保留，不覆盖。
+- [补充代码测试证据](evidence/retirement-pension-supplement-20261015.json)：Qt5.9/MinGW5.3 Release private offscreen11/0/1 exit0；完整business_engine Release -O2重编exit0。无截图、无原生GUI，也不再使用已耗尽的2/2预算。健康0、安装0、四匿名报告生成通过、PPT可见17/21页和全部XML/rels/CRC有效。
+- [候选完整包验证](evidence/retirement-pension-package-03-20261015.json)与[运行后审计](evidence/retirement-pension-postrun-audit-03-20261015.json)：5604文件声明0缺失/0差异；新增未声明52字节运行日志已保留并报告。manifest仅运行验证metadata更新，初始hash可复现；不会用调整清单消除差异。用户验收false/pending。
+- PR122/补充源035b三checks仍FAILURE，逐项annotation系GitHub计费导致job未启动、steps空；本地pass和远端失败分别记录，不重试账户计费。PR/current-version/Issue同步准确候选和续做。既有新整合包整体验收、生产/干净Windows、完整报告等未验事实保持可见。
