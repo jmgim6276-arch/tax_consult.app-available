@@ -10,6 +10,8 @@
 
 下一步：核原生零截图结果，确认重复参数呈现选择，完成适用回归/完整候选后提交用户试用；不合并、不客户发布。详见 [本模块记录](ui-redesign/INTERNET_LABOR_20261014.md)及 [Issue82](https://github.com/jmgim6276-arch/caishui-suiyue/issues/82)。运行回退继续使用下文现役整目录。
 
+包身份记录检查点 `checkpoint/20261015-internet-labor-package-record`，文档起点/文档回退与候选运行源码均为 `8cdc710878ec836d020e05f4fec50424129628f7`。实际独立入口：`C:/Users/10255/.paseo/worktrees/1j4cssp1/polite-ape/build/internet-labor-worktree/build/internet-labor-candidate-declared/START.cmd`；manifest SHA256 `4225eda997e916bdbde12611e21e058061310693cae0cd43126fa45c8b9d895d`，资源基线 `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`，5527运行文件及2辅助文件全量长度/hash匹配。原生B02被自动策略在启动前拒绝，无具体原因、无PID/结果；仍为待验开发包。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包
