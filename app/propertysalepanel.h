@@ -40,14 +40,14 @@ public:
                  const QMap<QString,QLabel*>& labels,QWidget* parent):QDialog(parent),m_inputs(inputs),m_deed(cells.value("deedTax")) {
         setObjectName("smartTaxPropertySaleExtrasDialog");
         setWindowTitle(QStringLiteral("个人卖房补充条件"));
-        setFixedSize(850,185);
+        setFixedSize(650,165);
         auto layout=new QVBoxLayout(this);layout->setContentsMargins(16,12,16,12);
         m_fields=new QGridLayout;m_fields->setHorizontalSpacing(24);m_fields->setVerticalSpacing(10);
         for(const QString& id:Keys()) {
             labels.value(id)->setFixedWidth(id=="assessedRate"?168:120);
-            inputs.value(id)->setMinimumWidth(id=="asOfDate"?126:100);
+            inputs.value(id)->setMinimumWidth(100);
             if(id=="deedTax")m_fields->addWidget(cells.value(id),1,0,1,2);
-            else m_fields->addWidget(cells.value(id),0,id=="asOfDate"?0:1);
+            else m_fields->addWidget(cells.value(id),0,0);
         }
         layout->addLayout(m_fields);layout->addStretch();
         auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,this);
@@ -80,7 +80,7 @@ protected:
         QDialog::done(result);
     }
 private:
-    static QStringList Keys() { return {"asOfDate","deedTax","assessedRate"}; }
+    static QStringList Keys() { return {"deedTax","assessedRate"}; }
     QMap<QString,QWidget*> m_inputs;
     QMap<QString,QVariant> m_before;
     QWidget* m_deed;

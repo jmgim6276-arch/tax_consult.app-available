@@ -3096,6 +3096,9 @@ void SmartTaxWorkspace::ChangeScenario()
     RestoreDraft(scenario.id,false);
     UpdateConditionalFields();
     RestoreDraft(scenario.id,true);
+    if(scenario.id=="property-sale")
+        if(QDateEdit* asOf=qobject_cast<QDateEdit*>(m_inputs.value("asOfDate")))
+            asOf->setDate(QDate::currentDate());
     RestoreTableDraft(scenario.id);
     m_form->invalidate(); m_form->activate();
     RefreshFormGeometry();
@@ -3322,6 +3325,12 @@ void SmartTaxWorkspace::ArrangeFields()
     }
     if(scenario.id=="property-sale") {
         m_inputTitle->hide();
+        // Keep the calculation input in the request contract without displaying
+        // a condition users do not need to maintain.
+        if(QWidget* asOfCell=m_fieldCells.value("asOfDate")) {
+            asOfCell->hide();
+            m_form->addWidget(asOfCell); // Keep the automatic request field within this page's rebuild lifetime.
+        }
         m_extraFields=new PropertySaleUi::ExtrasDialog(m_inputs,m_fieldCells,m_fieldLabels,this);
         m_form->addWidget(new PropertySaleUi::Panel(m_inputs,m_fieldCells,m_fieldLabels,m_result,m_unit,
             static_cast<PropertySaleUi::ExtrasDialog*>(m_extraFields),m_inputForm));

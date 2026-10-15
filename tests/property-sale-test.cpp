@@ -52,9 +52,10 @@ QString Text(QString html) {
     html.remove(QStringLiteral("<h3>原版计算过程与说明</h3>"));
     return QTextDocumentFragment::fromHtml(html).toPlainText().simplified();
 }
-void Fill(SmartTaxWorkspace* workspace,const SmartTaxRequest& request) {
+void Fill(SmartTaxWorkspace* workspace,const SmartTaxRequest& request,bool preserveAsOfDate=false) {
     workspace->findChild<QComboBox*>("smartTaxUnit")->setCurrentIndex(int(request.unit));
     for(const auto& f:Scenario().fields) {
+        if(preserveAsOfDate && f.id=="asOfDate")continue;
         auto widget=workspace->findChild<QWidget*>("smartTaxInput_"+f.id);
         const double value=request.values.value(f.id);
         if(auto choice=qobject_cast<QComboBox*>(widget))choice->setCurrentIndex(choice->findData(value));
@@ -124,6 +125,9 @@ private slots:
     void controlsExtrasAndNavigation() {
         MainWindow window;window.resize(1248,828);window.show();
         auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("property-sale"));
+        auto asOf=workspace->findChild<QDateEdit*>("smartTaxInput_asOfDate");QVERIFY(asOf);
+        QCOMPARE(asOf->date(),QDate::currentDate());
+        QVERIFY(!asOf->isVisible());
         Fill(workspace,Request(Fixtures().first().toObject()["input"].toObject(),0));
         auto type=workspace->findChild<QComboBox*>("smartTaxInput_propertyType");
         auto only=workspace->findChild<QComboBox*>("smartTaxInput_onlyHome");
@@ -140,6 +144,7 @@ private slots:
         QTest::mouseClick(checked,Qt::LeftButton);QCOMPARE(only->currentData().toInt(),1);
         QTest::mouseClick(checked,Qt::LeftButton);QCOMPARE(only->currentData().toInt(),0);
         auto extras=workspace->findChild<QDialog*>("smartTaxPropertySaleExtrasDialog");
+        QVERIFY(!extras->isAncestorOf(asOf));
         auto deed=workspace->findChild<QLineEdit*>("smartTaxInput_deedTax");
         const QString original=deed->text();auto buttons=extras->findChild<QDialogButtonBox*>();QVERIFY(buttons);
         for(bool accept:{false,true}) {
@@ -148,6 +153,16 @@ private slots:
             QCOMPARE(deed->text(),accept?QStringLiteral("12345.67"):original);
         }
         extras->show();QTest::qWait(20);QCOMPARE(deed->text(),QStringLiteral("12345.67"));
+        QCOMPARE(extras->size(),QSize(650,165));
+        auto rate=workspace->findChild<QLineEdit*>("smartTaxInput_assessedRate");QVERIFY(rate);
+        QVERIFY(extras->isAncestorOf(deed));QVERIFY(extras->isAncestorOf(rate));
+        QVERIFY(deed->isVisible() && rate->isVisible());
+        auto deedCell=workspace->findChild<QWidget*>("smartTaxField_deedTax");
+        auto rateCell=workspace->findChild<QWidget*>("smartTaxField_assessedRate");
+        QVERIFY(deedCell && rateCell);
+        QVERIFY(extras->rect().contains(deedCell->geometry()));
+        QVERIFY(extras->rect().contains(rateCell->geometry()));
+        QVERIFY(extras->rect().contains(buttons->geometry()));
         deed->setText("999");extras->close();QCOMPARE(deed->text(),QStringLiteral("12345.67"));
         auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");unit->setCurrentIndex(1);
         QCOMPARE(workspace->findChild<QLabel*>("propertySaleUnit_salePrice")->text(),QStringLiteral("万元"));
@@ -158,10 +173,25 @@ private slots:
             if(other=="intermediary")QVERIFY(!workspace->findChild<QWidget*>("smartTaxPropertySaleCommon"));
             QVERIFY(workspace->OpenScenario("property-sale"));
             QCOMPARE(unit->currentIndex(),1);
+            const auto returnedDates=workspace->findChildren<QDateEdit*>("smartTaxInput_asOfDate");
+            QCOMPARE(returnedDates.size(),1);
+            auto returnedAsOf=returnedDates.first();QVERIFY(returnedAsOf);
+            QCOMPARE(returnedAsOf->date(),QDate::currentDate());
+            QVERIFY(!returnedAsOf->isVisible());
             QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_salePrice")->text(),sale);
             QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_deedTax")->text(),QStringLiteral("1.234567"));
             QVERIFY(workspace->ResultHtml().isEmpty());
         }
+        unit->setCurrentIndex(0);
+        SmartTaxRequest autoDate=Request(Fixtures().first().toObject()["input"].toObject(),0);
+        autoDate.values["purchaseDate"]=QDate::currentDate().addYears(-2).addDays(-1).toString("yyyyMMdd").toDouble();
+        autoDate.values["asOfDate"]=QDate::currentDate().toString("yyyyMMdd").toDouble();
+        const auto expected=SmartTaxEngine::Calculate(autoDate);QVERIFY(expected.ok);
+        Fill(workspace,autoDate,true);
+        auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        calculate->click();QTRY_VERIFY_WITH_TIMEOUT(!workspace->ResultHtml().isEmpty(),10000);
+        auto browser=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(browser);
+        QCOMPARE(browser->toPlainText().simplified(),Text(expected.detailHtml));
     }
     void invalidationErrorsAndAuthorization() {
         MainWindow window;window.resize(1248,828);window.show();

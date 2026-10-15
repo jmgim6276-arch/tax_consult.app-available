@@ -31,7 +31,6 @@ private slots:
             workspace->findChild<QComboBox*>("smartTaxInput_onlyHome")->setCurrentIndex(0);
             workspace->findChild<QComboBox*>("smartTaxInput_priceProof")->setCurrentIndex(0);
             workspace->findChild<QDateEdit*>("smartTaxInput_purchaseDate")->setDate(QDate(2021,9,7));
-            workspace->findChild<QDateEdit*>("smartTaxInput_asOfDate")->setDate(QDate(2026,9,8));
             auto sale=workspace->findChild<QLineEdit*>("smartTaxInput_salePrice");sale->setText("2000000.00");
             workspace->findChild<QLineEdit*>("smartTaxInput_originalPrice")->setText("1200000.00");
             workspace->findChild<QLineEdit*>("smartTaxInput_deedTax")->setText("36000.00");
