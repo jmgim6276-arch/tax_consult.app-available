@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## Issue81 R2 续验检查点（2026-10-15）
+
+检查点 `checkpoint/20261015-vehicle-rental-button-verification`，起点及文档回退 `0de205806831dfd5c6d6f8042283ef4904cd84c1`；应用源码未改。原生私有回归6/0/0、共享两槽4/0/0均实际exit0，进程已退出。最后第2/2轮capture程序3/0/0、6图；逐图确认五张主页面测算文字完整、结果及错误可见，但工资弹窗03图客户区空白，不能认定弹窗视觉通过。预算已耗尽，不自动重拍；下一步需用户明确允许后，仅对弹窗绘制就绪和原生捕图做定向补证。[本轮证据](ui-redesign/evidence/vehicle-rental-81-resume-20261015/summary.json)。
+
+候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_租车租金_20261015_01/START.cmd`；运行源码0de2058，EXE SHA256 `cb3727c8b25c00173767d9ed4572e18e44a0b62f5e7df0420d91764de2c170cd`，manifest `658cdaf845a12b8a25d9c583d38a8df42a62d485a7221e23761ccf126024a25f`。本轮5531声明文件长度/hash全部一致，仅新增运行日志；候选原生启动待验，旧安装验证停在tax-pptx/running不记通过。统一Runtime及旧包保持，未用户验收、未合并或发布。PR130保持Draft；此前3项Source checks因GitHub付款/额度未启动而FAILURE，最终文档head检查须重新核对。
+
 ## Issue81 租车租金算税独立候选（进行中）
 
 R2（2026-10-15用户补充）按钮文字上下裁切已定位：固定32px按钮继承上下10px padding，实际文字区10px小于19px字体。仅BuildVehicleRentalPanel局部padding改为0，正常/悬停/按下/禁用文字区30px、聚焦28px；同测试由2/1/0转3/0/0，切房租页样式恢复通过。完整business_engine与私有测试编译exit0；没有改字号、全局样式、公式或原文。检查点`checkpoint/20261015-vehicle-rental-button-padding`，base86c546，Runtime pending本检查点；旧03/02/01包与旧失败保留，下一候选另建20261015_01。B05未启动撤回；原生GUI及最终6图待新串行ID，视觉仍1/2，用户验收未发生。详见[按钮回归证据](ui-redesign/evidence/vehicle-rental-81-button-20261015.json)。

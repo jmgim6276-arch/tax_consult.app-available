@@ -1,0 +1,31 @@
+{
+  "source": "0de205806831dfd5c6d6f8042283ef4904cd84c1",
+  "private": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "shared": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "captureProcess": {
+    "passed": 3,
+    "failed": 0,
+    "exit": 0,
+    "images": 6
+  },
+  "visualRoundsUsed": 2,
+  "visualRoundsLimit": 2,
+  "visualReview": {
+    "button": "PASS: all five main-page images show complete calculate text",
+    "mainPage": "PASS: empty/signed/employee/error at 1248x828 and 1360x860",
+    "wageDialog": "UNVERIFIED: native frame has no help icon, but 03-wages client area is blank; capture process success is not visual acceptance"
+  },
+  "package": "5531 declared files match; native candidate startup pending; previous install verification stops at tax-pptx/running, not a pass",
+  "userAccepted": false,
+  "remaining": "Additional dialog capture requires explicit user approval; diagnose compositor/paint readiness before any authorized retry. Preserve current six images and prior failures."
+}

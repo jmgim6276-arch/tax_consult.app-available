@@ -50,4 +50,6 @@ PR130三个远端检查实际FAILURE，三条GitHub annotation均为账号付款
 
 ## R2 按钮文字裁切（2026-10-15）
 
+续验结果：私有四槽6Pass/0Fail/0Skip、共享两槽4Pass/0Fail/0Skip，均真实exit0、进程释放、无新增截图。最终第2/2轮恰6PNG，capture程序3Pass/0Fail，但人工逐图结论独立：五张主页面按钮文字完整，正文/错误可见；工资弹窗03图客户区空白，视觉未通过。不得据截图程序PASS推定完整视觉验收，不自动重拍。证据、进程起止/退出码、图哈希见[续验记录](evidence/vehicle-rental-81-resume-20261015/summary.json)。候选5531声明文件全部匹配；原生候选启动与完整安装验证仍待，旧tax-pptx/running记录保留。下一步只在用户允许额外一轮弹窗补证后检查绘制就绪并定向捕图，其他已确认需求和原源码保持。
+
 R2（2026-10-15用户补充）按钮文字上下裁切已定位：固定32px按钮继承上下10px padding，实际文字区10px小于19px字体。仅BuildVehicleRentalPanel局部padding改为0，正常/悬停/按下/禁用文字区30px、聚焦28px；同测试由2/1/0转3/0/0，切房租页样式恢复通过。完整business_engine与私有测试编译exit0；没有改字号、全局样式、公式或原文。检查点`checkpoint/20261015-vehicle-rental-button-padding`，base86c546，Runtime pending本检查点；旧03/02/01包与旧失败保留，下一候选另建20261015_01。B05未启动撤回；原生GUI及最终6图待新串行ID，视觉仍1/2，用户验收未发生。详见[按钮回归证据](ui-redesign/evidence/vehicle-rental-81-button-20261015.json)。
