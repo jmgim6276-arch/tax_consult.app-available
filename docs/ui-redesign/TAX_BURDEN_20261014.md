@@ -115,3 +115,7 @@ Draft [PR129](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/1
 B03使用runner SHA `1712f0485263afdff478fca573b2ba39e8410946c21b852ac3431009db9c339c`及固定候选manifest/EXE/START/source身份。启动时间本地 `2026-10-16 00:54:32.974+08:00`，结束 `00:54:43.531+08:00`，耗时10.557秒。launcher PID23488，候选app PID39144，app直接父PID与launcher一致；可见主窗标题 `凯旋创智财税专家v3.  v0.2.0.914`，WM_NULL响应，WM_CLOSE后实际exit0；`forced_reap=false`，app与launcher均自然释放，launcher exit0。运行证据为[evidence/candidate-02-startup-B03-run.txt](evidence/tax-burden-20261014/candidate-02-startup-B03-run.txt)，SHA256 `448ce8e7c851b95eea67b153c0ddbc3cf8c1c06d8d18976d84a076cdbbdf262c`。runner显示截图/输入/保存均0，PID31688只列为另包excluded且未触碰。其后CIM只读检查显示候选EXE路径进程0、launcher/app PID不存在、二者直接子进程无残留。
 
 B03只验证精确候选启动、可见主窗响应与自然关闭，不验证测算交互、计算结果、完整报告输出或用户验收。故候选包启动/关闭子项通过，但整体用户验收与干净Windows、生产账号、全部原报告等价仍待做；B01/B02预检失败保留，不算作候选产品运行失败。
+
+### 源码提交与远端交接
+
+本地HEAD `33a6add1cefc9137ee3502f55ac430d865c9c21f`，分支 `codex/next-79-tax-burden`；本地annotated checkpoint `checkpoint/20261016-tax-burden-startup-guard`（195783e）及 `checkpoint/20261016-tax-burden-candidate-smoke`（33a6add）均已创建。已核实源码remote别名为 `available`，但Git push至源码仓库仍以 `Recv failure: Connection was reset` 失败。GitHub REST核验PR129仍OPEN/Draft，远端head仍为旧 `355a9bd46afa67257b84ee32bf2e7495b9f89cb2`，两个新tag远端404；该旧head三个Source checks均FAILURE（workflow job未启动/账户限额），新本地HEAD没有远端checks。Issue79回执评论已记录上述精确状态。下一步是恢复Git HTTPS推送，逐个核对远端branch head、peeled tags和该head的checks后再请求用户验收；不合并、不发布。
