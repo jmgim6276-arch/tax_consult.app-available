@@ -1,5 +1,19 @@
 # 当前版本与下次续做
 
+## Issue71：2026-10-15 按钮防裁切与单选引导
+
+本分支当前阶段为 `checkpoint/20261015-individual-company-button-fit`，起点/本次源码回退 `ad0b460d8b0587a6b959bbdc3f90ea30ae29ab59`；业务共同基线仍11d。关联 [Issue71](https://github.com/jmgim6276-arch/caishui-suiyue/issues/71) 和 [Draft PR124](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/124)。按用户转交，本轮执行会话为 `01a13f07-14db-7c52-80df-c04e5bb644e3`，协调者不变。
+
+保留两组“按实际情况选择一项”引导及原三项语义；本页计算按钮允许横向布局分配，局部取消纵向内边距，保持32px高度、原字号和聚焦边框。修正测试从整窗口查找同名primaryButton的问题，限定当前面板且断言唯一；保留可见、父链裁切、键盘触发和216全文判定，补充普通/聚焦/悬停/按下状态文字包含。
+
+实际 B01：普通窗口仍3P/1F，isVisible失败；B02：限定按钮后可见通过，文字内容矩形包含失败，3P/1F；非show测量证实全局padding使内容高度10px小于文字20px，局部修复后为30/28px。B03 `I71-NOCAP-20261015-B03`：4P/0F/0Skip，exit0，PID18100已释放，9.84秒；1248×828与1360×860、四态按钮、键盘计算、每尺寸216全文和弹窗槽通过。[本轮凭证](ui-redesign/evidence/individual-company-20261015/stage.json)。离场样式保存/恢复仅静态确认，不宣称新的跨场景运行验证。
+
+R1私有11P/0F，8图；共享超时且intermediary失败，无最终总数。R2仅2张弹窗图、3P/1F，失败保留；视觉额度已2/2，本轮零新增截图，不补拍。完整私有/共享最新源码套件、完整候选运行、真实系统DPI及用户验收仍未完成；本次成功不能替代视觉验收。
+
+Qt5.9/MinGW5.3 Release完整business_engine编译exit0（-O2，无新增全局-ffloat-store），独立EXE `build/business-engine/release/caishui-ui-shell-i71-20261015.exe` SHA256 `d5b016e2927a7b9b23b490f85d938d1e653029e87a9a2427d1653e442bb5e35b`；测试EXE `37fd21b66f5aa2db5f6a6fd24d0965f734a16ce85a0a7bd29662ea539a351b51`。运行状态 pending，本阶段不变更现役统一218e包。新完整候选另建目录并在随后包级记录绑定源码/manifest/入口；窗口及健康检查另申请槽。旧 `_01` 与运行回退 `财税工资_统一整合_20261010_02` 整目录保留。
+
+下一步：提交检查点并核远端PR/head/tag/checks，独立打包、逐件核清单，再申请候选运行槽。未合并、未客户发行。以下2026-10-14内容为历史阶段记录，其中0/2截图及旧续做项已由本节取代。
+
 ## Issue71 个体/公司缴税对比：原生定向验证阶段
 
 [任务71](https://github.com/jmgim6276-arch/caishui-suiyue/issues/71)从固定`11d49319e2e39cd6be86ecff55def5d5366aa50e`在`codex/next-71-individual-company`独立工作树实施，PR目标main。[协调范围回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/71#issuecomment-6164890962)仅批准精确`individual-company`页面及本场景共享接缝；其他个体户模式和居间费原worker不改。

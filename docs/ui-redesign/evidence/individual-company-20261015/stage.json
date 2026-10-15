@@ -1,0 +1,66 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/71",
+  "checkpoint": "checkpoint/20261015-individual-company-button-fit",
+  "base": "ad0b460d8b0587a6b959bbdc3f90ea30ae29ab59",
+  "testExeSha256": "37fd21b66f5aa2db5f6a6fd24d0965f734a16ce85a0a7bd29662ea539a351b51",
+  "businessExeSha256": "d5b016e2927a7b9b23b490f85d938d1e653029e87a9a2427d1653e442bb5e35b",
+  "newScreenshots": 0,
+  "visualRoundsUsed": 2,
+  "visualRoundsLimit": 2,
+  "moduleUserAccepted": false,
+  "candidateRuntimeTested": false,
+  "files": [
+    {
+      "path": "I71-NOCAP-20261015-B01.status.txt",
+      "sha256": "db181ffe406058c4d12598c490b748febb75f605f2e16c15f9b9367785b64a8d"
+    },
+    {
+      "path": "I71-NOCAP-20261015-B01.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "I71-NOCAP-20261015-B01.stdout.txt",
+      "sha256": "52f8190b771264121a53673a95b03b6fbe1363ecc42ef4cc595303ca8905c596"
+    },
+    {
+      "path": "I71-NOCAP-20261015-B02.status.txt",
+      "sha256": "2a3b78aff799203063cb64a5a51d86fdd32556606a74e07233633bf18646c562"
+    },
+    {
+      "path": "I71-NOCAP-20261015-B02.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "I71-NOCAP-20261015-B02.stdout.txt",
+      "sha256": "14a190f3c26bf9a5e6064b9e5613365f40d612311b979436e03fc88ce39c377a"
+    },
+    {
+      "path": "I71-NOCAP-20261015-B03.status.txt",
+      "sha256": "29da6b1c813f24df453cffae6bd1902a3b5d788da8603c99bbab1ab52ad5582a"
+    },
+    {
+      "path": "I71-NOCAP-20261015-B03.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "I71-NOCAP-20261015-B03.stdout.txt",
+      "sha256": "5fbbf60adbf6130936b3d232cc034baa1c5a89a7513867c2b266a6fb49c1a4f3"
+    },
+    {
+      "localPath": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\weak-koala\\build\\i71-takeover-20261015\\metrics-results.log",
+      "sha256": "b9b88bc67ee443451eb895a51e5c11df72809ce3a410f9c4d90aee855e25aee8"
+    },
+    {
+      "localPath": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\weak-koala\\build\\i71-takeover-20261015\\padding-build.log",
+      "sha256": "44c28511383031cb82373ddd9b74f84d3c95a211d8047ff6ca8185aefe25d9e8"
+    },
+    {
+      "localPath": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\weak-koala\\build\\i71-takeover-20261015\\padding-build-fixed.log",
+      "sha256": "e146421896ccaec6b576207070773fb3d8b8f68f64a82f26f7283578308a74d1"
+    },
+    {
+      "localPath": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\weak-koala\\build\\i71-takeover-20261015\\business-build.log",
+      "sha256": "4029f8b08a02b16363c81464fa35ecc68675a0c8e73c25760aa1d18b00629e1c"
+    }
+  ]
+}

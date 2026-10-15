@@ -248,7 +248,16 @@ private:
         if(qobject_cast<QLineEdit*>(m_fields.value(id)))row->addWidget(new QLabel(QStringLiteral("元"),this));
     }
     void AddOptions(const QString& id,const QString& title,const QStringList& choices) {
-        auto heading=Label(id,title);heading->setStyleSheet(QStringLiteral("font-weight:600;padding-top:3px;"));m_layout->addWidget(heading);
+        auto headingRow=new QWidget(this);headingRow->setObjectName("individualCompanyChoiceHeading_"+id);
+        auto headingLayout=new QHBoxLayout(headingRow);headingLayout->setContentsMargins(0,0,0,0);headingLayout->setSpacing(8);
+        auto heading=Label(id,title);heading->setObjectName("individualCompanyGroupTitle_"+id);
+        heading->setStyleSheet(QStringLiteral("font-weight:600;padding-top:3px;"));
+        heading->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);heading->setWordWrap(true);
+        auto hint=new QLabel(QStringLiteral("按实际情况选择一项"),headingRow);
+        hint->setObjectName("individualCompanyChoiceHint_"+id);
+        hint->setStyleSheet(QStringLiteral("color:#53779B;font-size:12px;font-weight:400;"));
+        hint->setAlignment(Qt::AlignRight|Qt::AlignVCenter);hint->setAccessibleName(hint->text());
+        headingLayout->addWidget(heading,1);headingLayout->addWidget(hint);m_layout->addWidget(headingRow);
         auto combo=qobject_cast<QComboBox*>(m_fields.value(id));combo->setParent(this);combo->hide();
         auto group=new QButtonGroup(this);group->setObjectName("individualCompanyOptions_"+id);
         for(int i=0;i<choices.size();++i) {
@@ -256,6 +265,7 @@ private:
             button->setChecked(combo->currentData().toInt()==i);group->addButton(button,i);m_layout->addWidget(button);
             connect(button,&QRadioButton::clicked,this,[combo,i](){combo->setCurrentIndex(combo->findData(i));});
         }
+        heading->setBuddy(group->button(0));
         connect(combo,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[group,combo](){
             if(auto button=group->button(combo->currentData().toInt()))button->setChecked(true);
         });

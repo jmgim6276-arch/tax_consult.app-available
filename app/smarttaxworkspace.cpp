@@ -4162,7 +4162,10 @@ void SmartTaxWorkspace::BuildIndividualCompanyPanel()
     m_openReport->hide();
     m_result->setToolTip(QStringLiteral("右键可复制完整结果或保存测算单"));
     m_calculate->setText(QStringLiteral("计 算"));m_clearResult->setText(QStringLiteral("清空结果"));
-    m_calculate->setFixedSize(145,32);m_clearResult->setFixedSize(145,32);
+    m_calculate->setStyleSheet(QStringLiteral("QPushButton#primaryButton{padding:0 16px;}"
+        "QPushButton#primaryButton:focus{padding:0 15px;}"));
+    m_calculate->setMinimumSize(145,32);m_calculate->setMaximumSize(QWIDGETSIZE_MAX,32);
+    m_calculate->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Fixed);m_clearResult->setFixedSize(145,32);
     m_actionLead->setMinimumWidth(0);m_actionLead->setMaximumWidth(QWIDGETSIZE_MAX);
     m_actionLead->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);m_actionGap->setFixedWidth(100);
     auto actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());actions->setStretch(0,1);

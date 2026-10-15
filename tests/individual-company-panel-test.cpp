@@ -267,8 +267,40 @@ void IndividualCompanyTest::fullResultsFit() {
     auto result=panel->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
     QFile oracle(QFINDTESTDATA("smart-tax-restoration/worker-oracle.json"));QVERIFY(oracle.open(QIODevice::ReadOnly));
     const auto cases=QJsonDocument::fromJson(oracle.readAll()).array();
+    const auto calculateButtons=panel->findChildren<QPushButton*>("primaryButton");
+    QCOMPARE(calculateButtons.size(),1);auto calculate=calculateButtons.first();
     for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
         window.resize(size);QTest::qWait(80);QCOMPARE(window.size(),size);
+        QVERIFY(calculate->isVisible());
+        QStyleOptionButton buttonOption;buttonOption.initFrom(calculate);buttonOption.text=calculate->text();
+        const QRect buttonContents=calculate->style()->subElementRect(QStyle::SE_PushButtonContents,&buttonOption,calculate);
+        const QRect buttonText=calculate->style()->itemTextRect(buttonOption.fontMetrics,buttonContents,
+            Qt::AlignCenter|Qt::TextShowMnemonic,calculate->isEnabled(),calculate->text());
+        QVERIFY2(buttonContents.contains(buttonText),"calculation button text is clipped by its contents rectangle");
+        for(const auto state:{QStyle::State(QStyle::State_Enabled),QStyle::State_Enabled|QStyle::State_HasFocus,
+            QStyle::State_Enabled|QStyle::State_MouseOver,QStyle::State_Enabled|QStyle::State_HasFocus|QStyle::State_Sunken}) {
+            QStyleOptionButton stateOption(buttonOption);stateOption.state=state;
+            const QRect contents=calculate->style()->subElementRect(QStyle::SE_PushButtonContents,&stateOption,calculate);
+            const QRect text=calculate->style()->itemTextRect(stateOption.fontMetrics,contents,
+                Qt::AlignCenter|Qt::TextShowMnemonic,calculate->isEnabled(),calculate->text());
+            QVERIFY2(contents.contains(text),"calculation button state clips its text");
+        }
+        const QRect buttonBounds(calculate->mapTo(&window,QPoint()),calculate->size());
+        QVERIFY(window.rect().contains(buttonBounds));
+        for(QWidget* parent=calculate->parentWidget();parent && parent!=&window;parent=parent->parentWidget())
+            QVERIFY2(parent->rect().contains(QRect(calculate->mapTo(parent,QPoint()),calculate->size())),
+                qPrintable(QString("calculation button is clipped by %1").arg(parent->objectName())));
+        for(const QString& id:QStringList{"individualSocial","companySalary"}) {
+            auto hint=panel->findChild<QLabel*>("individualCompanyChoiceHint_"+id);
+            auto title=panel->findChild<QLabel*>("individualCompanyGroupTitle_"+id);
+            QVERIFY(hint && hint->isVisible());QVERIFY(title && title->isVisible());
+            QCOMPARE(hint->text(),QStringLiteral("按实际情况选择一项"));
+            QVERIFY(panel->rect().contains(QRect(hint->mapTo(panel,QPoint()),hint->size())));
+            auto first=panel->findChild<QRadioButton*>("individualCompanyOption_"+id+"0");QVERIFY(first);
+            QVERIFY(hint->mapTo(panel,QPoint(0,hint->height())).y()<=first->mapTo(panel,QPoint()).y());
+            for(int index=0;index<3;++index)
+                QVERIFY(panel->findChild<QRadioButton*>("individualCompanyOption_"+id+QString::number(index)));
+        }
         panel->ClearResult();Capture(&window,QString("empty-%1").arg(size.width()));
         for(auto radio:panel->findChildren<QRadioButton*>())
             QVERIFY2(radio->fontMetrics().width(radio->text())+25<=radio->width(),qPrintable(radio->objectName()));
@@ -276,7 +308,8 @@ void IndividualCompanyTest::fullResultsFit() {
             QVERIFY(input->isVisible());QVERIFY(input->width()>=70);
             QVERIFY(window.rect().contains(QRect(input->mapTo(&window,QPoint()),input->size())));
         }
-        Fill(workspace,Reference());QVERIFY(QMetaObject::invokeMethod(workspace,"Calculate"));QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+        Fill(workspace,Reference());calculate->setFocus();QTest::keyClick(calculate,Qt::Key_Space);
+        QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
         const auto expected=SmartTaxEngine::Calculate(Reference());QTextDocument original;original.setHtml(expected.detailHtml);
         const QString heading=QStringLiteral("原版计算过程与说明\n");QCOMPARE(result->toPlainText(),original.toPlainText().mid(heading.size()));
         QVERIFY2(result->property("individualCompanyPreviewFits").toBool(),qPrintable(QString("reference %1 document=%2 viewport=%3")
