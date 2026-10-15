@@ -22,7 +22,8 @@ void Fill(AffiliationPanel* panel,const SmartTaxRequest& request=Example()) {
     for(auto it=request.values.constBegin();it!=request.values.constEnd();++it) {
         auto field=panel->Fields().value(it.key());
         if(auto combo=qobject_cast<QComboBox*>(field))combo->setCurrentIndex(combo->findData(it.value()));
-        else if(auto edit=qobject_cast<QLineEdit*>(field))edit->setText(QString::number(it.value(),'g',16));
+        else if(auto edit=qobject_cast<QLineEdit*>(field))edit->setText(QString::number(
+            it.value()/(it.key()=="gross"||it.key()=="other"?10000.0:1.0),'g',16));
     }
 }
 QString Plain(const QString& html){QTextDocument doc;doc.setHtml(html);return doc.toPlainText();}
@@ -71,6 +72,9 @@ private slots:
         auto workspace=window.findChild<SmartTaxWorkspace*>();Fill(panel);QTest::qWait(30);
         QVERIFY(panel->isVisible());QVERIFY(!workspace->findChild<QPushButton*>("smartTaxBack")->isVisible());
         QVERIFY(!workspace->findChild<QComboBox*>("smartTaxUnit")->isVisible());
+        QCOMPARE(workspace->findChild<QComboBox*>("smartTaxUnit")->currentIndex(),1);
+        QCOMPARE(panel->findChild<QLineEdit*>("affiliationInput_gross")->text(),QString("100"));
+        QCOMPARE(panel->findChild<QLabel*>("affiliationUnit_affiliationInput_gross")->text(),QStringLiteral("万"));
         for(auto button:panel->findChildren<QAbstractButton*>())QVERIFY(!button->text().contains('?')&&!button->text().contains(QChar(0xff1f)));
         QTest::mouseClick(panel->findChild<QPushButton*>("affiliationCalculate"),Qt::LeftButton);
         QTRY_VERIFY(!workspace->ResultHtml().isEmpty());QCOMPARE(panel->ResultHtml(),workspace->ResultHtml());
@@ -78,8 +82,19 @@ private slots:
         for(int i=0;i<expected.rows.size();++i) {
             const auto row=expected.rows[i];QCOMPARE(panel->Result().rows[i].value,row.value);
             auto output=panel->findChild<QLineEdit*>("affiliationOutput_"+row.id);QVERIFY(output);
-            QCOMPARE(output->text(),QString::number(row.value,'f',2));QVERIFY(output->isReadOnly());
+            QCOMPARE(output->text(),QString::number(row.value/(row.percent?1.0:10000.0),'f',2));QVERIFY(output->isReadOnly());
         }
+        const QMap<QString,QString> reference={{"sales","91.74"},{"outputVat","8.26"},{"fee","3.00"},
+            {"vat","2.75"},{"surcharge","0.33"},{"incomeTax","1.38"},{"stamp","0.06"},
+            {"deduction","7.51"},{"credit","5.50"},{"profit","5.50"},{"costExcludingVat","85.85"},
+            {"cost","91.36"},{"feeRatio","7.51"},{"creditRatio","5.50"},{"costRatio","91.36"},
+            {"net","92.49"},{"difference","1.13"}};
+        for(auto it=reference.constBegin();it!=reference.constEnd();++it)
+            QCOMPARE(panel->findChild<QLineEdit*>("affiliationOutput_"+it.key())->text(),it.value());
+        QCOMPARE(panel->Result().inputsInYuan.value("gross"),1000000.0);
+        QCOMPARE(panel->Result().inputsInYuan.value("other"),0.0);
+        QVERIFY(panel->ResultHtml().contains(QStringLiteral("金额单位：万元")));
+        QVERIFY(panel->ResultHtml().contains(QStringLiteral("100.00 万元")));
         QCOMPARE(panel->findChild<QLineEdit*>("affiliationOutput_cost")->text(),panel->findChild<QLineEdit*>("affiliationOutput_providedCost")->text());
         QCOMPARE(panel->findChildren<QLineEdit*>(QRegularExpression("^affiliationOutput_")).size(),18);
         QTemporaryDir directory;QVERIFY(directory.isValid());QString error;
@@ -106,13 +121,13 @@ private slots:
         MainWindow window;window.show();auto panel=Panel(window);QVERIFY(panel);Fill(panel);
         auto gross=panel->findChild<QLineEdit*>("affiliationInput_gross");auto calculate=panel->findChild<QPushButton*>("affiliationCalculate");
         panel->Calculate();gross->setText("2000000");QTRY_VERIFY(calculate->isEnabled());QVERIFY(panel->ResultHtml().isEmpty());
-        for(const QString& value:QStringList{"","-1","0.001","nan","1000000001"}) {
+        for(const QString& value:QStringList{"","-1","0.0000009","nan","100001"}) {
             gross->setText(value);panel->Calculate();QTRY_VERIFY(calculate->isEnabled());
             QVERIFY(panel->ResultHtml().isEmpty());QVERIFY(gross->property("inputError").toBool());
         }
         Fill(panel);panel->Calculate();QTRY_VERIFY(!panel->ResultHtml().isEmpty());const QString html=panel->ResultHtml();
         QTimer::singleShot(0,[](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->button(QMessageBox::No)->click();});
-        QTest::mouseClick(panel->findChild<QPushButton*>("affiliationReset"),Qt::LeftButton);QCOMPARE(panel->ResultHtml(),html);QCOMPARE(gross->text(),QString("1000000"));
+        QTest::mouseClick(panel->findChild<QPushButton*>("affiliationReset"),Qt::LeftButton);QCOMPARE(panel->ResultHtml(),html);QCOMPARE(gross->text(),QString("100"));
         QTimer::singleShot(0,[](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->button(QMessageBox::Yes)->click();});
         QTest::mouseClick(panel->findChild<QPushButton*>("affiliationReset"),Qt::LeftButton);
         QVERIFY(panel->ResultHtml().isEmpty());QVERIFY(gross->text().isEmpty());
@@ -139,16 +154,16 @@ private slots:
         auto calculate=panel->findChild<QPushButton*>("affiliationCalculate");panel->Calculate();
         QVERIFY(workspace->OpenScenario("annual-planning"));QTRY_VERIFY(calculate->isEnabled());QVERIFY(!panel->isVisible());
         QVERIFY(workspace->OpenScenario("affiliation"));QVERIFY(panel->isVisible());QVERIFY(workspace->ResultHtml().isEmpty());
-        QCOMPARE(panel->findChild<QLineEdit*>("affiliationInput_gross")->text(),QString("1000000"));
+        QCOMPARE(panel->findChild<QLineEdit*>("affiliationInput_gross")->text(),QString("100"));
         QVERIFY(workspace->OpenScenario("property-rental"));auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");unit->setCurrentIndex(1);
-        QVERIFY(workspace->OpenScenario("affiliation"));QCOMPARE(unit->currentIndex(),0);
+        QVERIFY(workspace->OpenScenario("affiliation"));QCOMPARE(unit->currentIndex(),1);
         QVERIFY(workspace->OpenScenario("property-rental"));QCOMPARE(unit->currentIndex(),1);
         QVERIFY(workspace->OpenScenario("invoice-uplift"));QVERIFY(!panel->isVisible());
-        QVERIFY(workspace->OpenScenario("affiliation"));QCOMPARE(unit->currentIndex(),0);
+        QVERIFY(workspace->OpenScenario("affiliation"));QCOMPARE(unit->currentIndex(),1);
         QVERIFY(workspace->OpenScenario("affiliation"));panel->Calculate();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
         auto menu=window.findChild<QListWidget*>("moduleList");QVERIFY(menu);const int originalRow=menu->currentRow();
         menu->setCurrentRow(1);QTest::qWait(20);menu->setCurrentRow(originalRow);QTest::qWait(20);
-        QVERIFY(workspace->ResultHtml().isEmpty());QCOMPARE(panel->findChild<QLineEdit*>("affiliationInput_gross")->text(),QString("1000000"));
+        QVERIFY(workspace->ResultHtml().isEmpty());QCOMPARE(panel->findChild<QLineEdit*>("affiliationInput_gross")->text(),QString("100"));
         workspace->ShowHome();QVERIFY(!panel->isVisible());QVERIFY(workspace->OpenScenario("affiliation"));QVERIFY(panel->isVisible());
     }
     void authorizationAndReducedMotion() {
@@ -177,7 +192,7 @@ private slots:
             QVERIFY(window.grab().save(path+QString("/empty-%1.png").arg(size.width())));
             Fill(panel);panel->Calculate();QTRY_VERIFY(panel->property("animationFinished").toBool());
             QVERIFY(window.grab().save(path+QString("/result-%1.png").arg(size.width())));
-            panel->findChild<QLineEdit*>("affiliationInput_gross")->setText("999999999.99");panel->Calculate();
+            panel->findChild<QLineEdit*>("affiliationInput_gross")->setText("100000");panel->Calculate();
             QTRY_VERIFY(panel->property("animationFinished").toBool());
             QVERIFY(window.grab().save(path+QString("/large-%1.png").arg(size.width())));
             panel->findChild<QLineEdit*>("affiliationInput_gross")->clear();panel->Calculate();

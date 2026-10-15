@@ -2,9 +2,22 @@
 
 ## Issue85 建筑业挂靠算税独立源码阶段（2026-10-14）
 
+### 2026-10-15 万元修订冻结与工资滚动基线对照
+
+检查点 `checkpoint/20261015-affiliation-wan-source`，起点/源码回退 `ae09e0fc7088efde426bd776ca012832c5def0cc`；Runtime pending。万元输入/展示/HTML保存和复制已实现，原计算值不变。本轮六个专用slot加init/cleanup实跑8 Pass/0 Fail/0 Skip（Qt5.9 offscreen + C:/Windows/Fonts）；重置原生弹窗尚待。
+
+共享 `uiLifecycleAndCapture` 保持原零滚动断言，仍2 Pass/1 Fail，工资横向maximum=12。明确纠正：场景列表首先是salary，失败时affiliationPanel尚未创建，不是“挂靠页之后失败”。在固定基线11d49319e2e39cd6be86ecff55def5d5366aa50e原始源码/测试、同Qt/Fusion/字体/offscreen条件下独立构建并运行，同样2 Pass/1 Fail、maximum=12。确认该失败在挂靠修改前已有，不能把它标记通过或据此修改其他模块。等待100ms后仍溢出，排除单纯延迟刷新；缺字体环境不能代替验证。诊断临时日志和等待均已撤回，原断言保留。
+
+证据：`docs/ui-redesign/evidence/affiliation-wan-regression-20261015/`，原始详细输出仍保留build目录。完整业务万元版已编译；新候选尚待制作/包级验证，旧元版_20261014_01保留。原生GUI及截图须排串行批次，当前未获新冻结版本开始回执，视觉0/2，用户验收未发生。下一步：原生共享生命周期及重置验证，随后完成新候选包验证；不得以本阶段冻结宣称共享回归通过。统一现役包身份不变。
+
+
+### 2026-10-15 用户修订：单位统一“万”
+
+用户依据新截图明确指出单位应从元改为万；该指示覆盖Issue85先前的固定元要求及本页已记固定元验收。候选`_01`保留为旧值版本，不可作为新单位版试用入口。新界面输入gross=100表示100万元，原引擎仍通过`TenThousandYuan`单位处理，`inputsInYuan`数值不变；所有金额结果、保存和复制HTML以万元展示，费率保持百分点。源码及PR131同一Issue短期分支续交独立单位修订提交。需重新编译、运行单位/数值/参数回显测试，候选建`建筑业挂靠算税_20261015_01`新目录；截图旧预算0/2，由协调者重新安排冻结SHA后的串行批次。原生GUI和视觉、用户验收均仍待。协调者已收到该具体范围修订请求，之前批准范围的万元单位冲突按用户本次更改解决。
+
 验证准备检查点 `checkpoint/20261014-affiliation-verification-prep`：应用源码仍 `cf482a3b883a55c9be3d9f21167d86d714fe8cf0`（[Draft PR131](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/131)）。完整business_engine编译成功；共享纯引擎回归16/0/0，帮助/切页/授权离屏5/0/0。Qt5.9 offscreen的独立最小QMessageBox也复现0xc0000005，原生日志待验；未修改应用或放宽断言，测试自动应答改用实际按钮。独立完整候选 `建筑业挂靠算税_20261014_01` 已制作、健康检查退出0、安装报告status passed；原生GUI/截图及用户验收待执行，0/2。候选身份与失败证据见模块记录。远端Source checks失败，账户付款/额度导致steps=[]，不可记为远端通过。
 
-[任务85](https://github.com/jmgim6276-arch/caishui-suiyue/issues/85) / `codex/next-85-affiliation` 从固定 `11d49319e2e39cd6be86ecff55def5d5366aa50e` 开始，PR目标main。本阶段检查点 `checkpoint/20261014-affiliation-source`；24项双栏、固定元、原文帮助和结果失效接线，公式及默认值未改。[范围与验收记录](ui-redesign/AFFILIATION_20261014.md)。专用核心测试4/0/0（54组原oracle），9项静态通过，专用与共享测试编译通过；GUI/视觉/候选及用户验收待执行，截图0/2。统一现役运行源码和入口仍以下述218e2d完整包为准，不用本源码阶段冒充运行已验。
+[任务85](https://github.com/jmgim6276-arch/caishui-suiyue/issues/85) / `codex/next-85-affiliation` 从固定 `11d49319e2e39cd6be86ecff55def5d5366aa50e` 开始，PR目标main。首个源码阶段 `checkpoint/20261014-affiliation-source` 实现24项双栏和结果失效接线；其固定元期望已被10/15用户修订取代，详见上节。[范围与验收记录](ui-redesign/AFFILIATION_20261014.md)。54组原oracle和9项静态曾在cf482源码通过；万元修订需要重跑全套并另出候选，GUI/视觉及用户验收仍待，截图0/2。统一现役运行源码和入口仍以下述218e2d完整包为准。
 
 协调者现为Codex/codex_tui `01a13595-be84-7423-8a84-0296b2ee751e`，共享范围回执见Issue85；旧协调联系人仅历史。下一步取得串行GUI批次，完成实际交互及集中截图，再制作独立候选供用户试用。源码回退另建11d工作树，运行回退旧20261010_02整目录。旧包两份费用报销模板哈希不符、奖金39px历史失败及干净Windows/生产账号/全部原报告等价未验保留；统一包用户整体验收独立待记。以下统一包身份与历史证据保留。
 

@@ -3195,7 +3195,7 @@ void SmartTaxWorkspace::ShowAffiliationPanel()
     m_annualFrameOuter->hide();m_annualFrameInner->hide();
     m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
     m_inputs=m_affiliationPanel->Fields();
-    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::TenThousandYuan;m_unit->setCurrentIndex(1);}
     ++m_revision;m_resultHtml=m_affiliationPanel->ResultHtml();
     m_detail->setMinimumHeight(0);setMinimumHeight(0);
     m_affiliationPanel->SetActive(true);m_affiliationPanel->show();
@@ -4516,7 +4516,7 @@ void SmartTaxWorkspace::RefreshEquityBoard()
 void SmartTaxWorkspace::ChangeUnit(int index)
 {
     if(CurrentScenario().id=="affiliation") {
-        const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(0);m_currentUnit=SmartTaxRequest::Yuan;return;
+        const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(1);m_currentUnit=SmartTaxRequest::TenThousandYuan;return;
     }
     if(CurrentScenario().id=="monthly-payroll") {
         const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
@@ -5510,9 +5510,10 @@ void SmartTaxWorkspace::Reset()
 QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const SmartTaxScenario* reportScenario) const
 {
     const SmartTaxScenario scenario=reportScenario?*reportScenario:CurrentScenario();
+    const bool affiliationWan=scenario.id=="affiliation";
     QString html=QStringLiteral("<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>智能算税测算单</title></head><body style='font-family:Microsoft YaHei, sans-serif;color:#24313E;font-size:14px;max-width:960px;margin:0;padding:0'>");
-    html+=QStringLiteral("<h2 style='font-size:21px;color:#17212B'>%1</h2><p style='color:#185FAF'>%2</p><p style='color:#596572;font-size:12px'>测算时间：%3 · 金额单位：元</p>")
-        .arg(result.title.toHtmlEscaped(),result.conclusion.toHtmlEscaped(),QLocale::c().toString(QDateTime::currentDateTime(),"yyyy-MM-dd HH:mm:ss"));
+    html+=QStringLiteral("<h2 style='font-size:21px;color:#17212B'>%1</h2><p style='color:#185FAF'>%2</p><p style='color:#596572;font-size:12px'>测算时间：%3 · 金额单位：%4</p>")
+        .arg(result.title.toHtmlEscaped(),result.conclusion.toHtmlEscaped(),QLocale::c().toString(QDateTime::currentDateTime(),"yyyy-MM-dd HH:mm:ss"),affiliationWan?QStringLiteral("万元"):QStringLiteral("元"));
     for(const SmartTaxRow& row : result.rows) if(row.id=="tax") {
         html+=QStringLiteral("<p style='color:#596572;margin-bottom:4px'>%1</p><p style='font-size:28px;font-weight:700;color:#185FAF;margin-top:0'>%2 <span style='font-size:13px'>元</span></p>")
             .arg(row.label.toHtmlEscaped(),Amount(row.value));
@@ -5521,7 +5522,7 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const Smart
     if(!result.rows.isEmpty()) html+=QStringLiteral("<table width='100%' cellspacing='0' cellpadding='9' style='border-collapse:collapse'><tr bgcolor='#F3F6FA'><th align='left'>项目</th><th align='right'>金额 / 比例</th></tr>");
     for(const SmartTaxRow& row : result.rows) {
         html+=QStringLiteral("<tr><td style='border-bottom:1px solid #E2E6EB'>%1</td><td align='right' style='border-bottom:1px solid #E2E6EB;font-weight:600'>%2%3</td></tr>")
-            .arg(row.label.toHtmlEscaped(),Amount(row.value),row.percent ? "%" : QString());
+            .arg(row.label.toHtmlEscaped(),Amount(row.value/(affiliationWan&&!row.percent?10000.0:1.0)),row.percent ? "%" : QString());
         if(!row.explanation.isEmpty()) html+=QStringLiteral("<tr><td colspan='2' style='font-size:12px;color:#596572'>%1</td></tr>").arg(row.explanation.toHtmlEscaped());
     }
     if(!result.rows.isEmpty()) html+=QStringLiteral("</table>");
@@ -5531,7 +5532,7 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const Smart
     for(const SmartTaxField& f : scenario.fields) {
         const double value=result.inputsInYuan.value(f.id);
         QString displayed=f.kind==SmartTaxField::Choice ? f.options.value(f.optionValues.indexOf(value)) :
-            (f.kind==SmartTaxField::Money ? Amount(value)+QStringLiteral(" 元") : QString::number(value));
+            (f.kind==SmartTaxField::Money ? Amount(value/(affiliationWan?10000.0:1.0))+(affiliationWan?QStringLiteral(" 万元"):QStringLiteral(" 元")) : QString::number(value));
         if(f.kind==SmartTaxField::Choice)if(QComboBox* combo=qobject_cast<QComboBox*>(m_inputs.value(f.id)))displayed=combo->itemText(combo->findData(value));
         if(f.kind==SmartTaxField::Date) { const int date=int(value); displayed=QDate(date/10000,date/100%100,date%100).toString(Qt::ISODate); }
         html+=QStringLiteral("<tr><td>%1</td><td align='right'>%2</td></tr>").arg(f.label.toHtmlEscaped(),displayed.toHtmlEscaped());

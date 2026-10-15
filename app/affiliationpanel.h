@@ -93,7 +93,7 @@ public:
                 connect(edit,&QLineEdit::returnPressed,this,[this](){Calculate();});
             }
             auto input=m_fields[field.id];input->setObjectName("affiliationInput_"+field.id);
-            input->setAccessibleName(field.label);input->setMinimumWidth(110);input->setFixedHeight(28);
+            input->setAccessibleName(field.label);input->setMinimumWidth(100);input->setFixedHeight(28);
         }
         auto upper=new QHBoxLayout;upper->setSpacing(24);
         auto left=Grid();auto right=Grid();upper->addLayout(left,1);upper->addLayout(right,1);
@@ -112,7 +112,7 @@ public:
         actions->addWidget(reset);actions->addStretch();root->addLayout(actions);
         connect(m_calculate,&QPushButton::clicked,this,[this](){Calculate();});
         connect(reset,&QPushButton::clicked,this,[this](){Reset();});
-        m_status=new QLabel(QStringLiteral("填写合同含税金额后计算，所有金额均为元。"),this);
+        m_status=new QLabel(QStringLiteral("填写合同含税金额后计算，所有金额均为万元。"),this);
         m_status->setObjectName("affiliationStatus");m_status->setWordWrap(true);root->addWidget(m_status);
         auto results=new QHBoxLayout;results->setSpacing(24);
         auto deductions=Grid();auto costs=Grid();results->addLayout(deductions,1);results->addLayout(costs,1);
@@ -194,7 +194,7 @@ public:
         if(!m_active || m_worker)return;
         Invalidate();
         if(authorized&&!authorized()){m_status->setText(QStringLiteral("当前功能未获授权，请先登录并确认权限。"));return;}
-        SmartTaxRequest request;request.scenarioId="affiliation";request.unit=SmartTaxRequest::Yuan;
+        SmartTaxRequest request;request.scenarioId="affiliation";request.unit=SmartTaxRequest::TenThousandYuan;
         for(const auto& field:m_scenario.fields) {
             if(auto combo=qobject_cast<QComboBox*>(m_fields.value(field.id))) {
                 if(combo->currentIndex()>=0)request.values[field.id]=combo->currentData().toDouble();
@@ -213,19 +213,27 @@ public:
             if(revision!=m_revision||!m_active)return;
             if(authorized&&!authorized()){Invalidate();m_status->setText(QStringLiteral("权限已变化，请重新确认后计算。"));return;}
             if(!result.ok) {
-                m_status->setText(result.error);m_status->setStyleSheet("color:#B4233F;");
+                QString error=result.error;
+                const QRegularExpression range(QStringLiteral("允许\\s*([0-9.]+)\\s*至\\s*([0-9.]+)\\s*元"));
+                const auto match=range.match(error);
+                if(match.hasMatch())error.replace(match.captured(0),QStringLiteral("允许 %1 至 %2 万")
+                    .arg(match.captured(1).toDouble()/10000.0,0,'f',6)
+                    .arg(match.captured(2).toDouble()/10000.0,0,'f',6));
+                error.replace(QStringLiteral("元最多 2 位小数，万元最多 6 位小数"),QStringLiteral("万元最多 6 位小数"));
+                m_status->setText(error);m_status->setStyleSheet("color:#B4233F;");
                 if(auto field=m_fields.value(result.errorField)){field->setProperty("inputError",true);Restyle(field);field->setFocus();}
                 return;
             }
             m_result=result;
-            for(const auto& row:result.rows)if(m_outputs.contains(row.id))m_outputs[row.id]->setText(QString::number(row.value,'f',2));
+            for(const auto& row:result.rows)if(m_outputs.contains(row.id))m_outputs[row.id]->setText(
+                QString::number(row.value/(row.percent?1.0:10000.0),'f',2));
             // Original source-help qgkdlg item 25: item 23 equals item 18.
             m_outputs["providedCost"]->setText(m_outputs["cost"]->text());
             for(const auto& id:QStringList{"feeRatio","creditRatio","costRatio"})
                 if(m_outputs[id]->text().isEmpty())m_outputs[id]->setText(QStringLiteral("不适用"));
             m_html=renderResult?renderResult(result):QString();
             m_copy->setEnabled(!m_html.isEmpty());m_save->setEnabled(!m_html.isEmpty());
-            m_status->setText(QStringLiteral("计算完成，所有金额均为元；结果沿用原版测算口径。"));
+            m_status->setText(QStringLiteral("计算完成，所有金额均为万元；费率仍为百分比，结果沿用原版测算口径。"));
             if(resultChanged)resultChanged(m_html);
             m_animationStep=0;setProperty("animationFinished",m_reduceMotion);if(!m_reduceMotion)m_animation->start();
         });
@@ -246,13 +254,13 @@ private:
         auto suffix=new QLabel(unit,this);suffix->setObjectName("affiliationUnit_"+field->objectName());grid->addWidget(suffix,row,2);
     }
     void Input(QGridLayout* grid,int row,const QString& id,const QString& label,const QString& unit) {
-        Cell(grid,row,m_fields[id],label,unit);
+        Cell(grid,row,m_fields[id],label,unit==QStringLiteral("元")?QStringLiteral("万"):unit);
     }
     void Output(QGridLayout* grid,int row,const QString& id,const QString& label,bool percent=false,bool emphasis=false) {
         auto field=new QLineEdit(this);field->setObjectName("affiliationOutput_"+id);field->setReadOnly(true);
-        field->setAccessibleName(label);field->setAlignment(Qt::AlignRight);field->setMinimumWidth(110);field->setFixedHeight(26);
+        field->setAccessibleName(label);field->setAlignment(Qt::AlignRight);field->setMinimumWidth(100);field->setFixedHeight(26);
         field->setProperty("emphasis",emphasis);m_outputs[id]=field;m_outputOrder<<id;
-        Cell(grid,row,field,label,percent?QStringLiteral("%"):QStringLiteral("元"));
+        Cell(grid,row,field,label,percent?QStringLiteral("%"):QStringLiteral("万"));
     }
     void Reset() {
         if(QMessageBox::question(this,QStringLiteral("重置本页"),QStringLiteral("恢复本页默认输入并清空结果？"),

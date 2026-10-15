@@ -3732,14 +3732,18 @@ void SmartTaxTest::uiLifecycleAndCapture()
         if(s.id=="affiliation") {
             auto panel=static_cast<AffiliationPanel*>(workspace->findChild<QWidget*>("affiliationPanel"));
             QVERIFY(panel && panel->isVisible());
+            window.resize(1248,828);QTest::qWait(80);
+            QCOMPARE(workspace->findChild<QComboBox*>("smartTaxUnit")->currentIndex(),1);
             for(const auto& field:s.fields) {
                 auto input=panel->Fields().value(field.id);QVERIFY(input && input->isVisible());
-                if(auto edit=qobject_cast<QLineEdit*>(input))edit->setText(QString::number(example.values[field.id],'f',2));
+                if(auto edit=qobject_cast<QLineEdit*>(input))edit->setText(QString::number(
+                    example.values[field.id]/(field.kind==SmartTaxField::Money?10000.0:1.0),'f',field.kind==SmartTaxField::Money?6:2));
                 else if(auto combo=qobject_cast<QComboBox*>(input))combo->setCurrentIndex(combo->findData(example.values[field.id]));
                 QVERIFY(window.rect().contains(QRect(input->mapTo(&window,QPoint()),input->size())));
             }
             panel->findChild<QPushButton*>("affiliationCalculate")->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
             const auto expected=SmartTaxEngine::Calculate(example);QVERIFY(expected.ok);
+            QVERIFY(workspace->ResultHtml().contains(QStringLiteral("金额单位：万元")));
             QCOMPARE(panel->Result().rows.size(),expected.rows.size());
             for(int i=0;i<expected.rows.size();++i)QCOMPARE(panel->Result().rows[i].value,expected.rows[i].value);
             QVERIFY(workspace->SaveResult(capture+"/affiliation.html",&exportError));

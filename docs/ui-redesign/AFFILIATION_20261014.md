@@ -2,9 +2,15 @@
 
 任务：https://github.com/jmgim6276-arch/caishui-suiyue/issues/85 。父任务 Issue66。
 需求为用户本会话提供的 `建筑行业挂靠算税.txt`，SHA256 `1cf994ed7a78d6ad6a2422573d08ada92c0245913bbeb6eec6cc89a57707592f`。
-R1 原版双栏24项布局；R2 蓝白主题、原字体、固定元且去掉问号和全部分类；R3 完整数值同屏；R4 原文帮助及新增播放；R5 自测、新完整候选、Draft PR，用户验收独立待记。
+R1 原版双栏24项布局；R2 蓝白主题、原字体、固定万元且去掉问号和全部分类（用户2026-10-15明确修订）；R3 完整数值同屏；R4 原文帮助及新增播放；R5 自测、新完整候选、Draft PR，用户验收独立待记。
 
 ## 基线、授权与联系
+
+### 2026-10-15 用户修订（优先覆盖此前“固定元”）
+
+用户补充：“单位便是出错，单位应该从元换成万。”截图为 `C:/Users/10255/Pictures/Screenshots/屏幕截图 2026-10-15 142611.png`（当前蓝白界面）和 `C:/Users/10255/Pictures/Screenshots/屏幕截图 2026-10-15 142619.png`（原版单位样式，截图仅作单位依据）。SHA256分别为 `e4323d839a5b5f483d285ec1c514ec69d733480856907e2a083be93f31afdf26`、`0e2540b76288d708a7cde2715d7d991c6f7b7f854f38aab2d97df0676ea8768c`。现本页仅一个固定单位“万”；例：用户输入100、输出91.74按万元读。底层通过既有 `SmartTaxRequest::TenThousandYuan` 转换到原引擎，`inputsInYuan`、公式及完整精度不改；费率仍以百分比点输入/展示。所有结果、比例以外金额、保存/复制报告与参数回显用万元。草稿按万文本原样跨页恢复；通用工作区其他场景的元/万元单位和草稿隔离不变。
+
+该用户明确修订覆盖2026-10-14固定元要求和先前固定元协调回执，无需再次审批。范围仍限affiliation私有面板、所属共享工作区的单位固定及本场景结果渲染、专用/共享关联断言、Issue85/current-version。公式、默认值、费率、其他场景不变。
 
 - 固定业务基线 `11d49319e2e39cd6be86ecff55def5d5366aa50e` / `checkpoint/20261013-module-integration-closeout`，PR 目标 main。
 - 文档快照 `checkpoint/20261013-next-round-launch-kit` / `acb29b26a1fcd561842793abad6f16bb71a9064e`；读取不改变业务起点。PR115/116 为文档依赖，准备核验时均 Open/Draft。
@@ -17,7 +23,7 @@ R1 原版双栏24项布局；R2 蓝白主题、原字体、固定元且去掉问
 
 私有文件 `app/affiliationpanel.h`、`tests/affiliation-test.cpp/.pro`、本模块说明/证据/打包脚本。共享范围仅 smarttaxworkspace 的 affiliation 创建、进入/退出/失效、布局早返、结果/保存接线；共享测试仅该场景适配；current-version 仅追加模块阶段。
 
-没有改动引擎、公式、阈值、默认值、mainwindow、全局样式、资源或构建清单。原引擎接收六个字段：gross/other 金额元，outputRate/feeRate/burden/incomeBurden 百分比。保留默认所得税税负率1%，图二1.5%仅作为测试输入。原输出17项，零金额省略三个不适用比率；第23项按原说明等于第18项。展示保留两位小数，底层原值不舍入。原报告 HTML 继续由 RenderResult 生成，复制和保存使用完整内容。
+没有改动引擎、公式、阈值、默认值、mainwindow、全局样式、资源或构建清单。挂靠页面将gross/other按万元交给原引擎万元单位入口；输入转换为元仅发生在引擎。outputRate/feeRate/burden/incomeBurden继续使用百分比点。保留默认所得税税负率1%，图二1.5%仅作为测试输入。原输出17项，零金额省略三个不适用比率；第23项按原说明等于第18项。展示保留两位小数，底层原值不舍入。原报告 HTML 继续由RenderResult生成，针对affiliation的所有金额与参数回显改按万元；复制和保存使用完整内容。
 
 异步请求捕获不可变输入和页面修订号；改参数、切页、退出或权限变化令结果失效，过期回复不能覆盖当前页面。原泛型场景及元/万元状态继续由工作区管理。共享消费者为场景导航、复制、SaveResult、页面草稿和授权对象。
 
@@ -26,14 +32,14 @@ R1 原版双栏24项布局；R2 蓝白主题、原字体、固定元且去掉问
 ## 可观察验收
 
 1. 软件进入建筑业挂靠算税，在1248×828与1360×860窗口完整显示24项，不出现单位选择、问号、全部分类、滚动或裁切。
-2. gross=1000000，outputRate=9，feeRate=3，burden=3，incomeBurden=1.5，other=0；结果逐项等于原引擎、可复制及完整保存。
+2. 输入gross=100（万元）、outputRate=9，feeRate=3，burden=3，incomeBurden=1.5，other=0（万元）；结果逐项等于对原引擎请求gross=1000000元、other=0元的输出除10000，利率不缩放，`inputsInYuan`仍为1000000及0。金额边界/最小分钱/上限按万输入往返不丢精度；可复制及完整保存，并在报告标题明确万元。
 3. 空、负数、非有限数、超过上限显示错误并禁用旧结果；零金额比率显示“不适用”。重置取消保留，确认恢复原默认值。
 4. 帮助原文可读、播放/暂停/关闭正常；减少动态效果关闭新增动画。
 5. affiliation→annual-planning→affiliation、affiliation→invoice-uplift→affiliation及主模块离开返回：输入恢复、结果失效、单位隔离、过期回复不串页、共享滚动策略恢复。与新Issue74候选组合由协调者后续安排。
 
 ## 实际验证（源码阶段）
 
-- 专用及共享 QtTest 编译成功；完整 business_engine 编译进行中。
+- 专用及共享 QtTest、完整business_engine第一阶段cf482编译成功；2026-10-15万元修订当前待重编和测试。
 - `affiliation-test.exe originalOracle inputBoundaries`：4 Pass / 0 Fail / 0 Skip（含初始化与清理）；54组原版 oracle，金额单位等价及字段边界实际通过。
 - 九项源码静态检查全部通过；`git diff --check` 通过。impeccable layout detector 返回空列表，仅静态扫描，不证明 Qt 几何或视觉通过。
 - GUI、截图、候选运行及用户验收均尚未执行。新表面截图预算0/2；原其他模块预算不重置。GUI须取得协调者唯一批次时段后串行执行。
@@ -58,3 +64,11 @@ R1 原版双栏24项布局；R2 蓝白主题、原字体、固定元且去掉问
 运行回退使用 `财税工资_统一整合_20261010_02` 整目录；源码回退另建工作树固定11d，保留原现场。
 保留奖金额外压缩39px历史失败、干净Windows/生产账号/全部原报告等价未验、统一包用户整体验收待记。
 下一步：冻结源码后申请无截图GUI批次，验证通过后申请一轮集中截图及完整候选验证；独立 Draft PR 不等于用户验收或合并。
+
+### 2026-10-15 万元修订冻结与工资滚动基线对照
+
+检查点 `checkpoint/20261015-affiliation-wan-source`，起点/源码回退 `ae09e0fc7088efde426bd776ca012832c5def0cc`；Runtime pending。万元输入/展示/HTML保存和复制已实现，原计算值不变。本轮六个专用slot加init/cleanup实跑8 Pass/0 Fail/0 Skip（Qt5.9 offscreen + C:/Windows/Fonts）；重置原生弹窗尚待。
+
+共享 `uiLifecycleAndCapture` 保持原零滚动断言，仍2 Pass/1 Fail，工资横向maximum=12。明确纠正：场景列表首先是salary，失败时affiliationPanel尚未创建，不是“挂靠页之后失败”。在固定基线11d49319e2e39cd6be86ecff55def5d5366aa50e原始源码/测试、同Qt/Fusion/字体/offscreen条件下独立构建并运行，同样2 Pass/1 Fail、maximum=12。确认该失败在挂靠修改前已有，不能把它标记通过或据此修改其他模块。等待100ms后仍溢出，排除单纯延迟刷新；缺字体环境不能代替验证。诊断临时日志和等待均已撤回，原断言保留。
+
+证据：`docs/ui-redesign/evidence/affiliation-wan-regression-20261015/`，原始详细输出仍保留build目录。完整业务万元版已编译；新候选尚待制作/包级验证，旧元版_20261014_01保留。原生GUI及截图须排串行批次，当前未获新冻结版本开始回执，视觉0/2，用户验收未发生。下一步：原生共享生命周期及重置验证，随后完成新候选包验证；不得以本阶段冻结宣称共享回归通过。统一现役包身份不变。
