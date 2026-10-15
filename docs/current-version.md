@@ -59,3 +59,11 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 定向offscreen实跑8Pass/0Fail/0Skip、exit0；九项静态检查通过；完整business_engine增量编译exit0。证据见 ui-redesign/evidence/personal-invoice-copy-materials-20261015.json。本次未运行原生GUI或捕图；完整共享回归、长结果布局和最终验收未完成。
 - Runtime暂保持原阶段包ad0/manifest3a81/EXEae48；新候选待打包验证。PR128继续Draft，远端检查因账号付款/额度而未启动，不是通过。
 - 下一步：核新包身份与共享回归；用户明确结果框无滚动但整页可滚动，或整页无滚动并分页的选择后完成布局。原B01启动脚本标题/插件/总deadline修正仍待办；统一入口和旧包保留。
+
+### 2026-10-15 第二阶段包与原计算回归
+
+- 证据检查点 checkpoint/20261015-personal-invoice-package-02；base/文档回退 a3781db736696ba013cce10fbf512a0cb99a02d0；应用源码仍a3781db736696ba013cce10fbf512a0cb99a02d0。
+- 新入口 C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票阶段测试_20261015_02/START.cmd。manifest 3b4094ddc6a9b86dfb9ce6d926293a6585e11bf44befa9a82b5ed9373d6a2a8f；EXE 6a3533fb6cac79760e5d13f0dc53fd03e464803de954ef0f050ba6f183f8ee75；5529声明文件匹配；包内offscreen health实际exit0。旧01及统一包保留；02仅阶段检查，非最终验收。
+- 共享原计算/正文/54场景/边界/保存草稿选定15槽加init/cleanup，17Pass/0Fail/0Skip，exit0；含3564+8745原数值案例、1307原对话框正文、414优化器、924行业表、88工资表、269股权注销报告。不是完整共享UI套件通过。证据 ui-redesign/evidence/personal-invoice-package-02-20261015.json。
+- retirementDateRegression无条件生成1张offscreen退休日期截图，虽已设置SYY_SKIP_CAPTURE仍产生；只归档为共享测试副产物，不作为77视觉证据。本模块截图0，未原生启动新包，B01历史失败保留。
+- 下一步先核用户长结果滚动层级裁决，再完成布局、底部指定资料、原生启动runner及完整UI回归；用户未验收，PR128仍Draft，远端额度失败不能由本地成功替代。
