@@ -38,3 +38,19 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 运行回退用 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` **整目录**，源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`、EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`未变。各模块候选、旧包、工作树、分支和测试输出全部保留，未清理；全局记忆／客户发行／部署不在范围。
 
 交接时先核对本标签、远端PR/head/checks、Issue52与模块Issue，确认本轮已合入事实。后续新功能按其Issue与本固定基线另开任务；新整合包试用验收独立记录。全部历史快照见 [历史版本](current-version-history.md)。
+
+## Issue78 企业减资算税模块阶段（2026-10-15 重建）
+
+本节和模块记录据Git基线、Issue78、冻结源码身份及实际日志重建。原未提交文档全NUL，后一次管道恢复又使中文变成问号；两类失败原件均已备份。本记录不是原文恢复，未留存原措辞未知。以上基线正文按Git原字节保留，历史联系人与包验证结论不代表本轮状态。
+
+- 任务：https://github.com/jmgim6276-arch/caishui-suiyue/issues/78 。分支 codex/next-78-capital-reduction，固定基线11d49319e2e39cd6be86ecff55def5d5366aa50e，PR目标main，未合并。
+- 拟检查点 checkpoint/20261015-capital-reduction-ui-impl 尚未创建。Runtime pending；尚无新完整包入口，不把业务EXE当完整交付包。
+- 当前协调者 Codex/codex_tui 01a13595-be84-7423-8a84-0296b2ee751e；执行者 01a135a7-15ca-79e3-86f9-51c735b000c6。
+- 冻结源码树摘要 ab1b87f9d88876a864b516c984df601f945258c100831be457b5949a1ff02f1f；完整业务Release EXE摘要 efd2f7862d9d33265a9e4024cdc90ef8f596b229a1918a4d9267e83f938323eb。Qt5.9/MinGW5.3 i686 business_engine Release -O2，全局无-ffloat-store。
+- B06无捕图和R2原生定向槽均3P/0F/0S。R2标识I78-VISUAL-20261015-R2-B01，PID25352，UTC10:43:10至10:43:19，exit0，两张图片；进程已退出，协调者确认槽释放。1248×828和1360×860图片由协调者核对。视觉预算2/2用尽，不自动追加截图。
+- 36组减资快照和924组原表oracle在较早二进制通过；最后SetActive私有状态修复后未重跑该组非GUI测试，不冒充当前全套通过。当前定向槽涵盖表内滚动、CSV/HTML、比例错误与成功及ABA结果失效。
+- 已知限制：旧包两份费用报销模板与manifest不符，2026-10-14复核仍存在；奖金额外压缩39px历史失败；新整合包用户验收待记；干净Windows、生产账号、全部原报告等价未验。
+- 源码回退另建worktree使用固定11d基线，运行回退使用财税工资_统一整合_20261010_02整目录；旧包与原现场保留。
+- 下一步：完成文档校验，提交检查点并推送Draft PR；构建独立完整内部包，核声明文件、manifest、EXE。实际启动验包须协调者另给0图ID；用户验收待记，不合并、不客户发布。
+
+模块记录：[企业减资算税](ui-redesign/CAPITAL_REDUCTION_QT.md)。

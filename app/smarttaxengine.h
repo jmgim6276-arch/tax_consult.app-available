@@ -80,6 +80,8 @@ struct SmartTaxResult
     int contributionVersion = 0;
     int deductionVersion = 0;
     QList<BatchPlanningRowResult> batchRows; // Same order as immutable recordsInYuan.
+    // Exact historical per-shareholder table for capital-reduction results, including totals.
+    QList<QStringList> capitalReductionTable;
 };
 
 class SmartTaxEngine
