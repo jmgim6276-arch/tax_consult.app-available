@@ -45,3 +45,10 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - Qt定向测试工程实际编译、77 OFFSCREEN-N1无图功能6Pass/0Fail/0Skip；9组原正文/保存、月额与笔数、结果及旧回复隔离、模式/ABA/权限通过。offscreen字体目录warning保留，未验原生字体/画面；静态检查按实际凭证。
 - Q3长正文滚动层级、原生弹窗与布局、完整共享回归、business_engine主程序与新完整包、用户验收均待完成。不能将本阶段称为最终交付。详见 [模块阶段](ui-redesign/PERSONAL_INVOICE_77_STAGE1.md) 与 [N1证据](ui-redesign/evidence/personal-invoice-n1-20261014.json)。
 - 运行回退旧财税工资_统一整合_20261010_02整目录；源码回退另树11d。下一步先读取Issue77最新Q3裁决/协调回执，再核Git现场完成尚未验证的范围；本模块本轮截图0张、未启动视觉核验，历史预算不重置。两份报销模板漂移及统一未验限制保留。
+
+### 2026-10-15 阶段测试包准备
+
+- 检查点 checkpoint/20261015-personal-invoice-stage-package，base ad0fd8e8e67bef8ede81424a622ac843f8ed3b65；PR128继续Draft。业务代码仍为ad0；统一包入口不变。
+- N6原生Windows弹窗测试实际4Pass/0Fail/0Skip、exit0、0截图。仅修正测试输入为年度证书，保留monthlySpecial为0断言。N2–N5 offscreen崩溃及B01失败均保留。
+- 新阶段完整包：C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票阶段测试_20261015_01/START.cmd；runtime源码ad0fd8e8e67bef8ede81424a622ac843f8ed3b65，manifest3a81f06377e3f76e927378b200cb12f6845e184a363e2305050da417f6a034a8，EXEae48df10cb682b0b0d7fe8d890d6c1a87aa3a384d7889f7bdf4d292c4c325b10。Qt5.9/MinGW5.3 i686 business_engine Release -O2，版本0.2.0.1015；5529声明文件匹配，依赖health exit0；原生正式主窗实际有响应并正常关闭exit0，但自动启动门槛因严格标题不符/插件未核实及52.9秒超预算失败（0截图、不重试）。长正文滚动/布局、资料链接/复制、完整共享回归及用户验收未完成。
+- 新目录两份费用模板仅从固定回退包验证恢复，旧包保留；回退用统一整合20261010_02整目录。下一步交用户START.cmd做阶段检查；无滚动要求及完整验收继续待办。

@@ -4,6 +4,9 @@
 #include <QCryptographicHash>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QCheckBox>
+#include <QMessageBox>
+#include <QAbstractButton>
 #include "personalinvoicepanel.h"
 #include "smarttaxworkspace.h"
 
@@ -113,6 +116,69 @@ private slots:
         WorkAuthorization authorization;authorization.Grant({"smart-tax"},30000);panel->SetAuthorization(&authorization);
         panel->Calculate(PersonalInvoicePanel::Business);authorization.Deny();panel->SetActive(false);QTest::qWait(150);
         QVERIFY(panel->ResultHtml().isEmpty());panel->SetActive(true);QVERIFY(Field(panel,PersonalInvoicePanel::Business,"amount")->text().isEmpty());
+    }
+    void socialDialogConfirmCancelAndReopen()
+    {
+        qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(QFINDTESTDATA("../app/assets/social-contribution/regions.json")));
+        QList<SocialContributionRules> regions;QString error;QVERIFY2(SocialContribution::Load(&regions,&error),qPrintable(error));QVERIFY(!regions.isEmpty());
+        PersonalInvoicePanel panel;panel.SetActive(true);auto action=panel.findChild<QToolButton*>("personalInvoiceSocialAction");QVERIFY(action);
+        const auto expected=SocialContribution::Calculate(regions.first(),0);bool visited=false,accepted=false;
+        QTimer::singleShot(0,&panel,[&](){
+            auto dialog=panel.findChild<SocialContributionDialog*>("socialContributionDialog");if(!dialog)return;
+            visited=true;dialog->findChild<QPushButton*>("socialRegion_0")->click();
+            QVERIFY(dialog->findChild<QPushButton*>("socialConfirm")->isEnabled());
+            dialog->findChild<QPushButton*>("socialConfirm")->click();
+            accepted=dialog->result()==QDialog::Accepted;
+        });
+        QTimer::singleShot(2000,&panel,[&](){if(auto dialog=panel.findChild<QDialog*>("socialContributionDialog"))dialog->reject();});
+        action->click();QVERIFY(visited);QVERIFY(accepted);
+        QCOMPARE(Field(&panel,PersonalInvoicePanel::Settlement,"social")->text().toDouble(),expected.employeeSocial/100.0);
+        QCOMPARE(Field(&panel,PersonalInvoicePanel::Settlement,"fund")->text().toDouble(),expected.employeeHousing/100.0);
+        Field(&panel,PersonalInvoicePanel::Settlement,"social")->setText("123.45");visited=false;
+        QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<QDialog*>("socialContributionDialog");if(!dialog)return;visited=true;dialog->findChild<QPushButton*>("socialCancel")->click();});
+        action->click();QVERIFY(visited);QCOMPARE(Field(&panel,PersonalInvoicePanel::Settlement,"social")->text(),QStringLiteral("123.45"));
+        QTimer::singleShot(0,&panel,[&](){if(auto dialog=panel.findChild<QDialog*>("socialContributionDialog"))dialog->reject();});action->click();
+        QCOMPARE(Field(&panel,PersonalInvoicePanel::Settlement,"social")->text(),QStringLiteral("123.45"));
+    }
+    void deductionMonthlyAmountAndQualificationCancel()
+    {
+        QVERIFY(DeductionItems::Load().IsValid());
+        PersonalInvoicePanel panel;panel.SetActive(true);auto action=panel.findChild<QToolButton*>("personalInvoiceDeductionAction");QVERIFY(action);
+        bool visited=false,accepted=false,declined=false;
+        QTimer::singleShot(0,&panel,[&](){
+            auto dialog=panel.findChild<DeductionItemsDialog*>("deductionItemsDialog");if(!dialog)return;visited=true;
+            for(const QString& group:QStringList{"baby","child","housing_loan","housing_rent","elderly","education","medical","supplements"}) {
+                auto selected=dialog->findChild<QCheckBox*>("deduction_"+group+".selected");QVERIFY(selected);selected->setChecked(false);
+            }
+            dialog->findChild<QCheckBox*>("deduction_education.selected")->setChecked(true);
+            dialog->findChild<QCheckBox*>("deduction_education.degree")->setChecked(false);
+            dialog->findChild<QCheckBox*>("deduction_education.certificate")->setChecked(true);
+            QTimer::singleShot(0,&panel,[&](){
+                auto message=qobject_cast<QMessageBox*>(QApplication::activeModalWidget());QVERIFY(message);
+                auto yes=message->button(QMessageBox::Yes);QVERIFY(yes);yes->click();
+            });
+            dialog->findChild<QPushButton*>("deductionConfirm")->click();
+            accepted=dialog->result()==QDialog::Accepted;
+            if(accepted){QVERIFY(dialog->Selection().result.annualCertificateCents>0);QCOMPARE(dialog->Selection().result.monthlySpecialCents,qint64(0));}
+        });
+        QTimer::singleShot(2000,&panel,[&](){if(auto dialog=panel.findChild<QDialog*>("deductionItemsDialog"))dialog->reject();});
+        action->click();QVERIFY(visited);QVERIFY(accepted);
+        // An annual certificate appears in the dialog's monthly preview, but is
+        // not part of the original settlement's monthly-special input.
+        QCOMPARE(Field(&panel,PersonalInvoicePanel::Settlement,"special")->text().toDouble(),0.0);
+        Field(&panel,PersonalInvoicePanel::Settlement,"special")->setText("888.00");visited=false;
+        QTimer::singleShot(0,&panel,[&](){
+            auto dialog=panel.findChild<DeductionItemsDialog*>("deductionItemsDialog");if(!dialog)return;visited=true;
+            dialog->findChild<QCheckBox*>("deduction_housing_loan.selected")->setChecked(true);
+            QTimer::singleShot(0,&panel,[&](){
+                auto message=qobject_cast<QMessageBox*>(QApplication::activeModalWidget());QVERIFY(message);
+                auto no=message->button(QMessageBox::No);QVERIFY(no);no->click();
+            });
+            dialog->findChild<QPushButton*>("deductionConfirm")->click();
+            declined=dialog->result()!=QDialog::Accepted;
+            dialog->findChild<QPushButton*>("deductionCancel")->click();
+        });
+        action->click();QVERIFY(visited);QVERIFY(declined);QCOMPARE(Field(&panel,PersonalInvoicePanel::Settlement,"special")->text(),QStringLiteral("888.00"));
     }
 };
 QTEST_MAIN(PersonalInvoiceTest)

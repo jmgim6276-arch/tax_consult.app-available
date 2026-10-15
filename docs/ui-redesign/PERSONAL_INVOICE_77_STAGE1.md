@@ -33,3 +33,11 @@
 当前唯一统一完整包与runtime218e保持未变。两份费用报销XLS漂移、整合包用户整体验收待记、奖金39px历史压力失败、干净Windows/生产账号/全部原报告等价未验保持可见。运行回退旧 `财税工资_统一整合_20261010_02` 整目录；本阶段源码回退另树固定11d，不覆盖原现场。
 
 工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/breezy-wasp/build/personal-invoice-worktree`，分支 `codex/next-77-personal-invoice`，base `11d49319e2e39cd6be86ecff55def5d5366aa50e`；本阶段检查点 `checkpoint/20261014-personal-invoice-foundation`，Draft PR目标main。执行回邮thread `01a135a5-69ca-7200-9b1d-dcaf34c03efa`，协调thread `01a13595-be84-7423-8a84-0296b2ee751e`。下一次先读Issue77最新裁决和回执、current-version阶段信息、核真实HEAD/分支/未提交工作，再完成Q3及尚未验证的状态；执行者不自行合并。
+
+## 2026-10-15 阶段测试包
+
+N6原生Windows弹窗实际4Pass/0Fail/0Skip、exit0、0截图；证据见evidence/personal-invoice-n6-20261015.json。仅修正测试前提，公共Dialog及规则未改。N2–N5 offscreen崩溃及Windows B01默认选择导致的失败全部保留。
+
+scripts/package-personal-invoice.py验证统一包声明文件；仅允许两份已知漂移费用模板从固定回退包匹配恢复到新目录，其他漂移失败，旧包不动。新阶段包尚未完成无滚动布局、资料链接/复制及完整共享回归，用户未验收。具体冻结包身份及启动结果记录Issue77。
+
+阶段包已生成，5529声明文件匹配，health exit0。原生启动B01确认正式标题带v0.2.0.1015后缀、有响应，CloseMainWindow实际exit0；原严格标题断言失败、64位进程Modules未枚举出32位qwindows，清理后总时长52.9秒超30秒预算，因此自动启动门槛失败，不能称原生启动全通过。未重启，旧进程未碰，自有进程已释放，0截图。详见evidence/personal-invoice-package-20261015.json。
