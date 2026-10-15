@@ -113,15 +113,17 @@ public:
         second->addWidget(m_birthYear);second->addWidget(new QLabel(QStringLiteral("年"),this));second->addWidget(m_birthMonth);second->addWidget(new QLabel(QStringLiteral("月"),this));
         second->addStretch();second->addWidget(new QLabel(QStringLiteral("测算日期"),this));
         m_date=new QDateEdit(QDate::currentDate(),this);m_date->setObjectName("smartTaxInput_asOfDate");m_date->setCalendarPopup(true);m_date->setDisplayFormat("yyyy-MM-dd");m_date->setFixedSize(127,28);m_fields.insert("asOfDate",m_date);second->addWidget(m_date);root->addLayout(second);
-        auto basis=new QHBoxLayout;basis->setSpacing(7);
-        m_baseLabel=new QLabel(this);basis->addWidget(m_baseLabel);
-        m_base=Money("localBase",QString());m_base->setPlaceholderText(QStringLiteral("填写所选地区上年计发基数"));m_base->setMaximumWidth(210);basis->addWidget(m_base);basis->addWidget(UnitLabel());
-        basis->addStretch();m_update=new QPushButton(QStringLiteral("更新地区数据"),this);m_update->setObjectName("retirementUpdateData");m_update->setFixedHeight(28);basis->addWidget(m_update);
-        auto settings=new QPushButton(QStringLiteral("更新设置"),this);settings->setObjectName("retirementUpdateSettings");settings->setFixedHeight(28);basis->addWidget(settings);
-        basis->addWidget(new QLabel(QStringLiteral("金额单位"),this));
-        m_unitChoice=new QComboBox(this);m_unitChoice->setObjectName("retirementUnit");m_unitChoice->addItems({QStringLiteral("元"),QStringLiteral("万元")});m_unitChoice->setFixedSize(83,28);basis->addWidget(m_unitChoice);root->addLayout(basis);
+        // Keep the confirmed region/year catalog available to the calculation,
+        // while omitting the entire separate pension-base/update row from the UI.
+        m_baseLabel=new QLabel(this);m_baseLabel->setObjectName("retirementBaseLabel");m_baseLabel->hide();
+        m_base=Money("localBase",QString());m_base->setPlaceholderText(QStringLiteral("填写所选地区上年计发基数"));m_base->setMaximumWidth(210);m_base->hide();
+        auto baseUnit=UnitLabel();baseUnit->setObjectName("retirementBaseUnit");baseUnit->hide();
+        m_update=new QPushButton(QStringLiteral("更新地区数据"),this);m_update->setObjectName("retirementUpdateData");m_update->setFixedHeight(28);m_update->hide();
+        auto settings=new QPushButton(QStringLiteral("更新设置"),this);settings->setObjectName("retirementUpdateSettings");settings->setFixedHeight(28);settings->hide();
+        auto amountUnit=new QLabel(QStringLiteral("金额单位"),this);amountUnit->setObjectName("retirementAmountUnitLabel");amountUnit->hide();
+        m_unitChoice=new QComboBox(this);m_unitChoice->setObjectName("retirementUnit");m_unitChoice->addItems({QStringLiteral("元"),QStringLiteral("万元")});m_unitChoice->setFixedSize(83,28);m_unitChoice->hide();
         m_dataStatus=new QLabel(this);m_dataStatus->setObjectName("retirementDataStatus");m_dataStatus->setTextFormat(Qt::PlainText);m_dataStatus->setWordWrap(true);
-        m_dataStatus->setStyleSheet("color:#526D88;font-size:12px;");root->addWidget(m_dataStatus);
+        m_dataStatus->setStyleSheet("color:#526D88;font-size:12px;");m_dataStatus->hide();
         auto actions=new QHBoxLayout;actions->setSpacing(18);actions->addStretch();
         m_age=new QPushButton(QStringLiteral("单独测算退休年龄"),this);m_age->setObjectName("retirementCalculateAge");m_age->setFixedSize(180,34);actions->addWidget(m_age);
         m_pension=new QPushButton(QStringLiteral("测算退休时每月能领取的养老金金额"),this);m_pension->setObjectName("retirementCalculatePension");m_pension->setFixedSize(310,34);
@@ -172,6 +174,7 @@ public:
     QString WithRegion(QString html) const
     {
         if(!m_regionName.isEmpty())html.replace(QStringLiteral("所填地区"),m_regionName.toHtmlEscaped());
+        html.remove(QRegularExpression(QStringLiteral("^\\s*<h3\\b[^>]*>\\s*原版计算过程与说明\\s*</h3>\\s*"),QRegularExpression::CaseInsensitiveOption));
         return html;
     }
     int Unit() const {return m_unit;}

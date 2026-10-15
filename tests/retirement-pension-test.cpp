@@ -177,7 +177,9 @@ void RetirementPensionTest::originalOutputsAndUnits()
             QCOMPARE(result.detailHtml,expected.detailHtml);QCOMPARE(result.inputsInYuan,expected.inputsInYuan);
             panel.ShowResult(result);QString expectedDisplay=expected.detailHtml;
             expectedDisplay.replace(QStringLiteral("所填地区"),QStringLiteral("辽宁-沈阳"));
+            expectedDisplay.remove(QRegularExpression(QStringLiteral("^\\s*<h3\\b[^>]*>\\s*原版计算过程与说明\\s*</h3>\\s*"),QRegularExpression::CaseInsensitiveOption));
             QCOMPARE(panel.findChild<QTextBrowser*>("retirementResult")->toPlainText(),Plain(expectedDisplay));
+            QVERIFY(!panel.findChild<QTextBrowser*>("retirementResult")->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
             // Inspect the rendered document, including inherited original wrapper colors.
             // Plain-text equality alone did not detect pale text on the white surface.
             const auto document=panel.findChild<QTextBrowser*>("retirementResult")->document();
@@ -253,8 +255,15 @@ void RetirementPensionTest::workspaceResultSaveAndABA()
 {
     MainWindow window;window.resize(1248,828);window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("pension"));auto panel=Panel(workspace);QVERIFY(panel);Fill(panel,Example("pension"));
+    for(const QString& name:QStringList{"smartTaxInput_localBase","retirementBaseLabel","retirementBaseUnit","retirementUpdateData","retirementUpdateSettings","retirementAmountUnitLabel","retirementUnit","retirementDataStatus"}) {
+        auto rowControl=panel->findChild<QWidget*>(name);QVERIFY2(rowControl,qPrintable(name));QVERIFY2(rowControl->isHidden(),qPrintable(name+" remains visible"));
+    }
+    QVERIFY(panel->findChild<QPushButton*>("retirementRegion")->isVisible());
+    QVERIFY(panel->findChild<QToolButton*>("retirementSocialEdit")->isVisible());
     panel->findChild<QPushButton*>("retirementCalculatePension")->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
     auto expected=SmartTaxEngine::Calculate(Example("pension"));expected.detailHtml.replace(QStringLiteral("所填地区"),QStringLiteral("辽宁-沈阳"));
+    expected.detailHtml.remove(QRegularExpression(QStringLiteral("^\\s*<h3\\b[^>]*>\\s*原版计算过程与说明\\s*</h3>\\s*"),QRegularExpression::CaseInsensitiveOption));
+    QVERIFY(!workspace->ResultHtml().contains(QStringLiteral("原版计算过程与说明")));
     QCOMPARE(panel->findChild<QTextBrowser*>("retirementResult")->toPlainText(),Plain(expected.detailHtml));
     QTemporaryDir directory;QString error;QVERIFY(workspace->SaveResult(directory.path()+"/result.html",&error));
     QFile saved(directory.path()+"/result.html");QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(QString::fromUtf8(saved.readAll()),workspace->ResultHtml());
