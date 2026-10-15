@@ -1,0 +1,66 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/67",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/119",
+  "sourceCommit": "997abe447c6f28c1e67199ab2752a9b4a9936df9",
+  "checkpoint": "checkpoint/20261015-intermediary-inline-conditions-67",
+  "base": "46f952d14f6ba1abbc8c5cedc4e8051ee1d4a408",
+  "applicationCppSha256": "da04d1769de59d9359d76cb4970948d817983cb7faa7cf3a7523d83947f8bf00",
+  "build": {"testExit": 0, "businessEngineExit": 0, "configuration": "Qt 5.9 / MinGW 5.3 i686 Release -O2"},
+  "functional": {
+    "startId": "I67-NOCAP-20261015-B01", "pid": 39028,
+    "startedUtc": "2026-10-15T11:55:45.4747232Z", "finishedUtc": "2026-10-15T11:56:04.1838564Z",
+    "slots": ["intermediaryReportContract", "intermediaryCompleteResults", "intermediaryDeductionDialog", "recordingIntermediaryOriginalDefaults", "restoredWorkerOracle"],
+    "passed": 7, "failed": 0, "skipped": 0, "oracleCases": 414, "exitCode": 0,
+    "testExeSha256": "0cfe741677bd78df23134b8a3fd731329fa9f2c6ec09091e5955cabda885bff9",
+    "testSourceSha256": "d7d659f56a8b27070904a6e0f8c9d0dc970a46ee4195dcbb1b7e92e9320b3170",
+    "stdoutSha256": "22c513f7f170f186edca74c7ccc9d22b8abc33112b007fce454b9ab46d225a0d",
+    "receiptSha256": "feff4ed1ea3a4cd821035817a9412f1b40db68dc1ba8ff3af67ae0c396469ba7"
+  },
+  "geometry": {
+    "startId": "I67-GEOMETRY-NOCAP-20261015-B01", "pid": 23912,
+    "startedUtc": "2026-10-15T12:20:58.9707597Z", "finishedUtc": "2026-10-15T12:21:05.8882568Z",
+    "passed": 3, "failed": 1, "skipped": 0, "exitCode": 1,
+    "comparisonGeometry": "passed",
+    "viewport": "failed before reaching intermediary: multi-source-income action Y=428, expected 439 +/- 10; original assertion preserved, baseline status not inferred",
+    "testExeSha256": "78d862885410c9ef02db4472256764fcd006dae495f9a0303ed78ad0881e9166",
+    "testSourceSha256": "1df4e38dc698473fb0eab7aaed84b6a18df8e53f33975b6b18261da1b277e2dc",
+    "stdoutSha256": "5010f38e7b03649f88306f6816e954933ba2f2766a638beaf0dd02e91f070fe3",
+    "receiptSha256": "315c51db4d4876043f0c186e62bb6315d60d7c43b5a88485b9b7d9a6783edfef"
+  },
+  "candidate": {
+    "entry": "C:/Users/10255/Documents/财税分析工具验收/居间费算税_内部候选_20261015_04/START.cmd",
+    "manifestSha256": "c9005575ca5ea6454864c729a40630b45fdff4b684cf084b5fba76267cbbf900",
+    "exeSha256": "0afd60f17084bc6fa11bc70f13dece0174d5eb46184d9c49c1d8b201350eac31",
+    "files": 5556, "lengthOrHashMismatches": 0,
+    "health": {
+      "startId": "I67-CANDIDATE-HEALTH-20261015-B01", "pid": 5608,
+      "startedUtc": "2026-10-15T12:39:07.7393840Z", "finishedUtc": "2026-10-15T12:39:12.2208022Z",
+      "exitCode": 0, "timedOut": false, "released": true,
+      "receiptSha256": "75d1b6c6acd2d9dcb0fe637d416f8a8771a7f8f465a5f0d47115ef9d7949b625",
+      "scope": "isolated PATH, bundled Qt and dependencies; no main-window or report validation; no plugin-load log captured"
+    },
+    "installAndFourReports": {
+      "startId": "I67-CANDIDATE-REPORTS-20261015-B01", "pid": 22080,
+      "startedUtc": "2026-10-15T13:34:46.2374434Z", "finishedUtc": "2026-10-15T13:35:52.5986140Z",
+      "exitCode": 0, "timedOut": false, "released": true,
+      "observedPythonChildPid": 38228, "remainingPackageProcesses": 0,
+      "articles": 149, "contracts": 1506,
+      "outputs": ["financial/html", "tax/html", "financial/pptx", "tax/pptx"],
+      "distinctOutputDirectories": 4, "pptxCrcAndXml": "passed",
+      "receiptSha256": "4031a0fe5b6a69a61d9c507d8054b35da184e499a95b6f0f4cbcb6d49b582ce3",
+      "reportsSha256": "fbd23561b93462f9d40e7fbab2f1a2a06ee5d8cef88d1585167f1dc004163696",
+      "stderrSha256": "0d95fd556525debf299c13789d0b85967b75db022b9e62c2e428ea5469a715cf",
+      "artifactChecksSha256": "986b5c3c1997b6c5d79c5eab388a8d9fc6f4337f3ca1e0709ad750fe61a60e6d",
+      "bundledWindowsPluginLoadLogged": true,
+      "scope": "actual generation and structural checks only; no new report parity or visual claim"
+    },
+    "mainWindowProbe": "not run"
+  },
+  "screenshotsThisResumption": 0,
+  "additionalVisualBudget": "requested, no user answer; earlier captures and budget dispute retained",
+  "remoteChecks": "3 FAILURE; retrieved annotations state job not started because of account billing/spending limits",
+  "userAccepted": false, "cleanWindowsTested": false, "productionAccountTested": false,
+  "remaining": ["packaged main-window probe not run", "shared viewport failure remains", "visual authorization and acceptance", "report dialog scrolling scope decision", "user trial"],
+  "rawLocalEvidenceRoot": "build/resume-<startId>/",
+  "rollback": "checkpoint/20261014-intermediary-candidate-verified-67; keep complete 20261014_03 runtime directory"
+}
