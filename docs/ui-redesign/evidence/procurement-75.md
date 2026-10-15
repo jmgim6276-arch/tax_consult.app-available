@@ -1,6 +1,16 @@
 # 采购比价 Issue75
 
-## 2026-10-15：授权的错误态单图回合准备
+## 2026-10-15：授权错误态单图执行结果
+
+用户在本会话批准新增一轮、仅补一张错误态图；V1/V2初始态和完整结果态均未重拍。协调者 `Codex / 本机codex_tui / 01a13595-be84-7423-8a84-0296b2ee751e`，执行回邮 `Codex / 本机codex_tui / 01a135a3-027f-7202-933d-8c1193f02017`。
+
+B01前后阶段分开记账：第一次哈希guard命令因期望源码SHA手输多一个`0`而退出，未创建进程。修正完整64位哈希后，协调者仍给B01一次启动；PID45148于`2026-10-15T06:44:46.084Z`启动、`06:44:54.863Z`以`-1073741515`（Windows `0xC0000135`，加载依赖缺失）退出，Qt runner未加载，无窗口、无slot、0张图。故障回执见 `build/procurement-panel-test/visual-error-only-round-03-b01-failure.txt`。协调者之后另分配B02，不能把两阶段合并或隐去。
+
+B02 `I75-ERROR-ONLY-20261015-R3-B02`仅运行 `authorizedErrorStateOnly` 一次。启动前完整源SHA256 `7db1dfc29ccb9ca3a8fc48d28b9206821fb0fe2058ecb092c90afa10d357af7e`、runner SHA256 `14c929a5e89abbdff86538fc2ba7f730587b6405be79deac5954303ed8e8c9c4`均匹配；PATH加入Qt5.9/MinGW5.3 DLL目录，QPA=windows，唯一capture变量为此轮目录。PID41508于`2026-10-15T06:47:05.902Z`开始，`06:47:08.040Z`结束，2.14秒、exit 0。QtTest 3 passed / 0 failed / 0 skipped；日志 `build/procurement-panel-test/visual-error-only-round-03-results.txt`。两PID均已结束，桌面时段已释放。
+
+只保存 `build/procurement-visual-error-only-round-03/03-inline-error-1248x828.png`（1248×828，94396 bytes，SHA256 `6da799b867c038f9fea4cdca90092af7c5608298a5d9cff14ba1cad379e5b575`）及94字节`round.txt`。只读检查图像：不考虑产品最终售价的模式的供应商报价行显示`not-a-price`及红色错误信息；下方考虑产品销售模式表格、有效结论、绿色最优项和保存按钮完整可见，无明显裁切。截图槽通过直接设置报价构造错误状态；双击打开报价编辑器由 `quoteEditorActivationWithoutCapture` 独立离屏验证。本图本身不证明双击或键盘编辑操作。未重拍其他状态，未扩写为用户包验收。
+
+## 2026-10-15：授权错误态单图回合执行前记录（实际结果见上文）
 
 用户在本会话回复“授权”，仅批准新增一轮错误态截图。此授权不重置V1/V2轮次，也不允许重拍初始态或双结果态。协调者为 `Codex / 本机codex_tui / 01a13595-be84-7423-8a84-0296b2ee751e`；执行回邮 `Codex / 本机codex_tui / 01a135a3-027f-7202-933d-8c1193f02017`。已直接请求新的一次性Windows GUI开始ID与时段，工具确认投递但尚无协调回执；未启动原生窗口。
 

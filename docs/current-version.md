@@ -1,6 +1,13 @@
 # 当前版本与下次续做
 
-## 2026-10-15 采购比价错误态截图准备（Issue75，未合并）
+## 2026-10-15 采购比价错误态截图结果（Issue75，未合并）
+
+- 本会话用户批准的错误态单图已在 `I75-ERROR-ONLY-20261015-R3-B02` 完成；B01 的guard输入失误与之后Windows loader退出单独记录，B02不得与之混号。B02 PID41508于`2026-10-15T06:47:05.902Z`开始，`06:47:08.040Z`结束，exit 0，QtTest 3/0/0。原生槽及B01具体证据见 `docs/ui-redesign/evidence/procurement-75.md` 和build日志。
+- 唯一图 `build/procurement-visual-error-only-round-03/03-inline-error-1248x828.png`：1248×828，94396 bytes，SHA256 `6da799b867c038f9fea4cdca90092af7c5608298a5d9cff14ba1cad379e5b575`。画面中不考虑产品售价模式显示非法报价错误，考虑产品销售模式的有效表格、结论、绿色最优项及保存按钮可见。此图证明错误态呈现，不证明双击编辑或用户验收；没有重拍V1/V2图片。
+- 独立测试源SHA256 `7db1dfc29ccb9ca3a8fc48d28b9206821fb0fe2058ecb092c90afa10d357af7e`、runner SHA256 `14c929a5e89abbdff86538fc2ba7f730587b6405be79deac5954303ed8e8c9c4`；运行产品身份仍 `f9d5d870f2d888857e53d2646dad9159765a1edd` / EXE `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c` / manifest `9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5`。下一步为推送阶段记录并核验PR head/标签/checks；整体候选包仍待用户验收。
+- 结果证据检查点 `checkpoint/20261015-procurement-error-only-result-75`，base `e2b3c8494136a1c6446c91e028750d6807244757`，运行状态 `unchanged:f9d5d870f2d888857e53d2646dad9159765a1edd`，回退 `checkpoint/20261015-procurement-error-only-75`。下一步：推送并核对该提交的PR head、peeled tag及真实checks，协调者绑定整体候选验收。
+
+## 2026-10-15 采购比价错误态截图准备（执行前快照，结果见上文）
 
 - 用户已授权新增一轮“仅错误态”单图，不重拍V1/V2初始态或结果态。测试源 `tests/procurement-visual-capture-test.cpp` 增加 `errorStateWithoutCapture` 与 `authorizedErrorStateOnly`：离屏专测3通过/0失败/0跳过，exit 0；Qt 5.9/MinGW 5.3 i686 Release截图runner SHA256 `14c929a5e89abbdff86538fc2ba7f730587b6405be79deac5954303ed8e8c9c4`，测试源SHA256 `7db1dfc29ccb9ca3a8fc48d28b9206821fb0fe2058ecb092c90a0fa10d357af7e`。唯一拟输出目录 `build/procurement-visual-error-only-round-03` 已核不存在；槽位只保存 `03-inline-error-1248x828.png` 和回执文本。
 - 已向Issue75协调者请求新的一次性GUI开始ID及原生时段；投递确认不等同协调回执。等待明确ID前不启动窗口。候选运行身份保持不变：源码 `f9d5d870f2d888857e53d2646dad9159765a1edd` / EXE `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c` / manifest `9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5`；PR125仍OPEN/Draft，已核head `fed3ba161b3f9c4abfe6b1a6373c09f767d9b009`，其3项checks因账单限制未启动并显示FAILURE。
