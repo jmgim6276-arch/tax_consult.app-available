@@ -77,3 +77,18 @@ Qt5.9/MinGW5.3 Release完整business_engine编译exit0（-O2，无新增全局-f
 
 下一步：提交检查点并核远端PR/head/tag/checks，独立打包、逐件核清单，再申请候选运行槽。未合并、未客户发行。以下2026-10-14内容为历史阶段记录，其中0/2截图及旧续做项已由本节取代。
 
+
+
+## Issue71：2026-10-15 独立候选包验证与待用户验收
+
+文档检查点 `checkpoint/20261015-individual-company-package`，起点/文档回退 `9168713a3e26ce56243eb49c768e4a8b73d9d63a`；本次只记录包级实际结果，不变更应用源码与运行包。Runtime仍为同提交 / `checkpoint/20261015-individual-company-button-fit`。现役统一218e包未替换，旧包全部保留。
+
+新独立内部候选入口：`C:/Users/10255/Documents/财税分析工具验收/财税工资_个体公司对比_20261015_02/START.cmd`。manifest SHA256 `3495df465bd9ad54acfad8fd1ac7a378982412cfebfd54ef92b0e48e1a4f4e38`，EXE SHA256 `d5b016e2927a7b9b23b490f85d938d1e653029e87a9a2427d1653e442bb5e35b`。5527项声明文件在打包后及运行后均逐件长度/hash匹配。两份报销模板只在新包采用回退包匹配原清单的字节，来源见manifest；不改旧包。
+
+已按独立ID串行运行且每批核父子进程释放：健康B01 exit0/11.27秒；REPORTS-B01 exit0/67.74秒，149文章、1506合同、包内PPT环境及财务/税务HTML和PPTX四产物通过；两PPTX的ZIP CRC及全部XML解析通过，仅结构证据。WINDOW-B01 exit0/3.71秒，本PID正式可见主窗响应WM_NULL、WM_CLOSE正常退出，四个Qt DLL均从新包加载且hash匹配。主窗探针直接启动包内同一EXE；START.cmd仅核字节，未把直接EXE启动冒充实际执行启动器。[包级凭证](evidence/individual-company-20261015/package-stage.json)。
+
+本轮新图0，视觉2/2耗尽；B03按钮/键盘/两个尺寸216全文及弹窗4P0F保留。退出按钮样式恢复仍只静态核对；最新完整共享/私有套件、用户验收、真实系统DPI、干净Windows、生产账号和全部原报告等价未完成。R1共享失败超时、R2失败及B01/B02失败不改记成功。
+
+源码阶段PR124远端head/peeled tag已核9168713；该提交3项CI FAILURE逐项注释为账户付款/支出上限导致job未启动。本机9静态/B03/构建/包级结果独立，不把CI记通过。文档新head/tag/checks由远端读回及Issue71回执记录；PR保持Draft，未合并、未客户发行。
+
+下一步：向用户提供上述候选入口，记录绑定该候选的实际验收；用户验收和共享回归限制单独处理，由协调者决定后续整合。本阶段不再自动截图或追加GUI验证。源码回退另建ad0b/11d工作树；运行回退20261010_02整目录。以下内容为保留历史阶段，待运行项已由本节更新。

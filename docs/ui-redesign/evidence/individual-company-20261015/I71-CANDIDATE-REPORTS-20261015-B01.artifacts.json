@@ -1,0 +1,42 @@
+{
+  "status": "passed-structural-only",
+  "batch": "I71-CANDIDATE-REPORTS-20261015-B01",
+  "reportParity": "not-tested",
+  "visualReview": "not-performed",
+  "reports": [
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261015_220134_817/财务分析报告.html",
+      "type": "financial",
+      "bytes": 79107,
+      "sha256": "ae1618d333fc33892a7cb0e5901e07570a8dbd37688d0dc4b9d66011e5022f5d"
+    },
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261015_220135_093/税务风险分析报告.html",
+      "type": "tax",
+      "bytes": 103982,
+      "sha256": "c8dcb9fbcc3aee8bb30485c3c5ee2ce8d0f5ca630dcae3570fa8cd3502f2c8fb"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261015_220135_351/财务分析报告.pptx",
+      "type": "financial",
+      "bytes": 2127895,
+      "sha256": "6e2b3c36a8aee8b3f95dfe421fbe795bbede755ed599e13ed99fc4f839632cd9",
+      "zipCrc": "passed",
+      "xmlParsed": 865,
+      "slides": 40
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261015_220204_770/税务风险分析报告.pptx",
+      "type": "tax",
+      "bytes": 3590892,
+      "sha256": "75b8ff044f75f81157cda723e87c8e0c13ec16b94b78865e085652e222094018",
+      "zipCrc": "passed",
+      "xmlParsed": 1726,
+      "slides": 107
+    }
+  ]
+}
