@@ -64,6 +64,9 @@
 - 以加固runner对最终两列选择弹窗二进制复核N4：私有PID40524，EXE SHA `7b2a1872db95d8fbae36ef56edcf2fbc2a39b1a1ce2a765981335c76d47a2c31`，7/0/0；共享PID36480，EXE SHA `e9692116b10d00df668a2f8435e927311a3dfef05612dfdd758326ae6e1f0cb7`，3/0/0。两次运行前精确SHA相符、QPA offscreen、截图路径unset、exit0、子进程释放，日志在`offscreen-N4-private.txt`与`offscreen-N4-shared.txt`。它们仍只是离屏结果。
 - 协调者审查后补齐未启动/异常情况下的PID、子进程实际退出字段及有界清理；目前 `scripts/run-tax-burden-test.py` SHA256 `29a21207ddf328c137bd26416aab5ffdf3e19fdc90606308d1663370444a4a46`。N5最终EXE校验后offscreen复测：私有PID40308 7/0/0、共享PID32428 3/0/0，均`child_exit_code=0`且`process_released=true`，日志分别`offscreen-N5-private.txt`及`offscreen-N5-shared.txt`。Native两端同跑此脚本、同一`--qt-bin/--mingw-bin`路径和Windows QPA。
 - 当前差分身份：11d基线EXE `build/tax-burden-panel-test/release/tax-burden-baseline-test.exe` SHA `8ff730ad45552a9aaf95bfd237b57fc6406bf57e54c68b9fdbf8e6277e48c673`；当前shared比较EXE `build/smart-tax-test-next/release/smart-tax-test.exe` SHA `e9692116b10d00df668a2f8435e927311a3dfef05612dfdd758326ae6e1f0cb7`，源`app/smarttaxworkspace.cpp` SHA `4e7890670d11f274ac9a35d3f40cf9b9dd6410d0e977682c8c7dc9ac030a08b1`。基线测试slot与当前相同；两次原生验证必须分开拿开始ID及释放回执。
+- 原生N2差分已分别按独立ID执行。固定11d基线PID4008 exit0，当前比较PID3692 exit0；两侧`uiLifecycleAndCapture`均3/0/0、DPI logical96/ratio1/fontHeight19/available2560×1392、年规划outer=0，PNG=0。基线日志SHA `56f849e0c88d0912bce6492851abed7aeF44519ca1aeaf6f7dfa3fa4efe122dc`；当前日志SHA `db20dfb2202515a193673a8cb6759fb8d8521f0c8caf52877d61b33f9f57763c`。先前N1当前shared年规划9px失败完整保留；N2并未复现，不能把旧失败删掉或宣称所有桌面/环境无差异。
+- 79-R2用户授权最多两轮集中截图，目前仍0/2。计划视觉轮1单次native private-all固定15张：1248×828和1360×860两个尺寸下vat-sales/vat-credit的空白与结果页各4张，加vat-sales两尺寸错误页2张；两种原始帮助弹窗各1张；行业VAT弹窗已选择、回填后主页面、取消状态各1张。当前截图入口在`tests/tax-burden-panel-test.cpp`，生成精确15张；runner要求明确`--visual-round 1`并拒绝已存在输出目录。协调者尚未发本轮截图开始ID，当前不拍。
+- 截图用最终私有测试EXE SHA `e475b545f0a13c45363f4febc49b7f5c071144005b62a57ad20d626077249021`；offscreen仍7/0/0，PID37052，日志`offscreen-N6-private.txt`。截图runner目前SHA需在最终freeze后核对并回报协调者。
 
 ## 交付和恢复
 
@@ -72,6 +75,26 @@
 源码回退另worktree使用11d；运行回退 `财税工资_统一整合_20261010_02` 整目录。
 奖金额外39px历史压力失败、干净Windows/生产账号/全部原报告等价未验、新统一包用户整体验收待记均不变。
 当前无用户验收结论，不自行合并、发布、部署、清理或委派。
+
+### R1 原生视觉核验与修复（2026-10-15）
+
+协调者启动ID `I79-VISUAL-20261015-R1-B01`；仅一次 `private-all` 原生运行，runner `63f241a739abc4d4cb639f67e601f157f9bd00f4ebdecaa75b206b354f6c5156`、测试源码 `48290fa2c891619a796f64577c2137dbbffdd79fea42e279637858f6285503fe`、EXE `af1e6bd7d21cd2153cc7c51924e9066ad99b68ebb6713b2982779334cd01f069`，PID26696、child exit0、process released true、15/15张。原图及清单均保留于 `evidence/tax-burden-20261014/visual-round-1/` 和 `visual-round-1-run.txt`。发现帮助计算 GIF 截图只有白帧，以及VAT双场景页底部帮助链接文字纵向重影；R1仍记作视觉发现，不判通过。
+
+根因定位：双场景分支将帮助按钮直接设为 `m_inputForm` 的子控件，却把按钮挂在 `m_form` 的嵌套 `QHBoxLayout` 下；场景切换时旧布局被销毁、按钮仍留在输入表单中，随后新按钮与旧实例叠绘。协调者回执授权仅调整 `smarttaxworkspace.cpp` 中 vat-sales/vat-credit 专属 helpLinks 行（原3578–3587区段）及对应实例/几何断言；已改为带所有权的父容器加入主表单。GIF共有112帧（正常）与124帧（异常），每帧30ms；R1 350ms采集时仅为渐进动画初段。测试现等到完整帧后采图，离屏模式维持较弱播放断言，避免把offscreen计时波动当成产品失败。
+
+修复后共享 `recordingTaxBurdenDual` 离屏3/0/0（日志 `offscreen-N9-shared.txt`，EXE `7b9647e60e9db04dfca47aad8bb4b24d0732978f6cd73eeda9b191736727e9b9`）；私有完整回归N9首次失败（只因把GUI完整帧门槛用于offscreen，日志保留），调整断言后N10通过7/0/0、child exit0、process released true（EXE `7b1eab64c03afeb9631736ad6b7d9219e99093ce74916c00ab1a27144ba7ac8d`）。build采用Qt5.9/MinGW5.3 i686 Release `-O2`；一次直接make未继承工具PATH而CreateProcess失败，原日志在shell输出中，随后补全PATH后全量重建完成。
+
+N11把截图改为等固定帧、N12把信号回调改为值捕获movie/dialog之前，N10/N11/N12分别通过但后两者并不证明异步抓帧安全；它们的日志仍保留。修正为有界监听QMovie最后一帧并由dialog上下文自动断连、值捕获局部指针后，N12私有离屏完整测试最终EXE `ba3fdb57fdaa1ae64f25f7d9289fba3f7d3fabdf1fad34d4014d1ab83247584a`，7/0/0、child exit0、process released true。R2原生测试也使用相同测试EXE，验证末帧截图成功。
+
+R2预算已使用2/2；每轮为15张，不再截图。原 build log 曾追加清理空白尾字符，首轮Issue评论中的SHA `27a3...` 是当时记录；当前规范化文件SHA为 `7ece84eed4e479acd0de9b39ac57567d16e0e4c410b3769b536c2600bf81dee`，两者时间序列均应如实保留。
+
+### R2 修复后视觉与业务编译（2026-10-15）
+
+协调启动ID `I79-VISUAL-20261015-R2-B01`；冻结runner `63f241a739abc4d4cb639f67e601f157f9bd00f4ebdecaa75b206b354f6c5156`、UI源 `173ac0667c6a967923fcb3d6b152bd5dce3de81e55ba59d936c54143ca0ad960`、测试源 `d0cbe9aaf971e2df53da2dfb74323697fe043a04322d768db48379f37477bb39`、私有EXE `ba3fdb57fdaa1ae64f25f7d9289fba3f7d3fabdf1fad34d4014d1ab83247584a`。原生测试PID29024，child exit0、process released true、Windows QPA，15/15 PNG；日志SHA `6b2b78d6178cbd9829a8cd8fd113332aa22d7620490ba79fb841e907de2a4832`。每张图SHA均记录在 runner日志。人工核查确认help-calculation/help-abnormal末帧完整、行业列表选中/取消/应用正常、VAT销售/抵扣两场景两尺寸空白/结果态和错误态布局清楚，链接不再重影。此为Issue79本轮模块视觉验收，不代表整包、其他模块或用户验收。
+
+最后共享生命周期回归 `offscreen-N13-shared-ui-lifecycle.txt` 保留2 passed / 1 failed，`uiLifecycleAndCapture`仍在月薪分页行3917因滚动最大值实际1、预期0退出1；与本次仅VAT双场景helpLinks父子归属修复不同，既有失败不修改断言、不跳过，且VAT定向槽已通过。
+
+业务版Release构建日志 `business-engine-build-R2-runtime-workers.txt` SHA `9ab99d99d5c59a9ebc69e4dd340550b7978424258c12394e0122f5fbe383893e`，输出EXE SHA `57a7248eb303ea1c56311e0980956c6d30f2b693b5bde6eb0859325ce2547e0c`。使用Qt5.9/MinGW5.3 i686 Release `-O2`；复用现役完整包中的Excel/PDF worker及PDFium（既有SHA/版本未修改）以绕过缺少MSVC `link.exe` 的Rust worker构建失败。没有运行部署，未生成新完整候选包，不能把应用编译当作包级验证。首次尝试脚本被执行策略拒绝；`business-engine-build-R2-retry.txt`保留后续缺 `link.exe` 的失败，UTF-8文件SHA `dba3517542985ac4bd1842c328e8992f80328e9cca4b481fbd11a81e1ebc59ae`。随后显式传入现役worker路径成功编译业务应用。
 
 ### 已提交源码阶段与候选_01
 

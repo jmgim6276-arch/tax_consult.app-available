@@ -3575,16 +3575,18 @@ void SmartTaxWorkspace::ArrangeFields()
         m_form->addStretch();
         separator();
         m_openReport->hide();
-        auto helpLinks=new QHBoxLayout;
+        auto helpLinksWidget=new QWidget(m_inputForm);
+        auto helpLinks=new QHBoxLayout(helpLinksWidget);
+        helpLinks->setContentsMargins(0,0,0,0);
         for(bool abnormal:{false,true}) {
             auto help=new QPushButton(abnormal?QStringLiteral("税负率异常指什么"):
-                QStringLiteral("增值税税负率计算方式"),m_inputForm);
+                QStringLiteral("增值税税负率计算方式"),helpLinksWidget);
             help->setObjectName(abnormal?"taxBurdenAbnormalHelp":"taxBurdenCalculationHelp");
             help->setFlat(true);help->setStyleSheet("color:#1768B3;border:0;text-decoration:underline;");
             helpLinks->addWidget(help);helpLinks->addStretch();
             connect(help,&QPushButton::clicked,this,[this,abnormal](){TaxBurdenUi::HelpDialog dialog(abnormal,this);dialog.exec();});
         }
-        m_form->addLayout(helpLinks);
+        m_form->addWidget(helpLinksWidget);
         connect(m_dualCalculate,&QPushButton::clicked,this,[this,alternate](){
             const auto clearStaleResult=[this](const QString& notice){
                 m_dualResultHtml.clear();m_dualReport->setEnabled(false);

@@ -18,11 +18,28 @@ def sha256(path: Path) -> str:
 
 
 def run(executable: Path, slot: str, output: Path, native: bool, timeout: int,
-        expected_sha256: str, qt_bin: Optional[Path], mingw_bin: Optional[Path]) -> int:
+        expected_sha256: str, qt_bin: Optional[Path], mingw_bin: Optional[Path],
+        capture_dir: Optional[Path], visual_round: Optional[int],
+        help_dir: Optional[Path]) -> int:
     executable = executable.resolve(strict=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
         raise FileExistsError("Refusing to overwrite existing test evidence: " + str(output))
+    if capture_dir:
+        capture_dir = capture_dir.resolve()
+        if not native or slot != "private-all" or visual_round not in {1, 2}:
+            raise ValueError("Visual capture requires native private-all and an explicitly approved round 1 or 2")
+        if capture_dir.exists():
+            raise FileExistsError("Refusing to reuse a visual round directory: " + str(capture_dir))
+        capture_dir.mkdir(parents=True)
+    elif visual_round is not None:
+        raise ValueError("--visual-round requires --capture-dir")
+    if slot == "private-all":
+        if not help_dir:
+            raise ValueError("private-all requires an explicit original help resource directory")
+        help_dir = help_dir.resolve(strict=True)
+        if not all((help_dir / name).is_file() for name in ("zzssfl.gif", "zzssflyc.gif")):
+            raise FileNotFoundError("Original tax burden help GIFs missing under " + str(help_dir))
     actual_sha256 = sha256(executable)
     if actual_sha256.lower() != expected_sha256.lower():
         raise ValueError("Executable SHA256 mismatch; refusing to launch")
@@ -32,6 +49,10 @@ def run(executable: Path, slot: str, output: Path, native: bool, timeout: int,
         env["PATH"] = os.pathsep.join(runtime_paths + [env.get("PATH", "")])
     env["SYY_SKIP_CAPTURE"] = "1"
     env.pop("SYY_TAX_BURDEN_CAPTURE", None)
+    if capture_dir:
+        env["SYY_TAX_BURDEN_CAPTURE"] = str(capture_dir)
+    if help_dir:
+        env["SYY_TAX_BURDEN_HELP_PATH"] = str(help_dir)
     qpa = env.get("QT_QPA_PLATFORM", "")
     plugin_path = ""
     if native:
@@ -53,8 +74,8 @@ def run(executable: Path, slot: str, output: Path, native: bool, timeout: int,
         qpa = qpa or "unset/native-default"
     if slot not in {"uiLifecycleAndCapture", "recordingTaxBurdenDual", "private-all"}:
         raise ValueError("Unsupported Issue79 test slot: " + slot)
-    if native and slot != "uiLifecycleAndCapture":
-        raise ValueError("Native mode is restricted to one uiLifecycleAndCapture slot")
+    if native and slot != "uiLifecycleAndCapture" and not (capture_dir and slot == "private-all"):
+        raise ValueError("Native mode permits one uiLifecycleAndCapture slot or an explicitly approved private visual round")
     args = [str(executable)]
     if slot != "private-all":
         args.append(slot)
@@ -111,6 +132,10 @@ def run(executable: Path, slot: str, output: Path, native: bool, timeout: int,
     actual_exit = proc.poll() if proc else None
     runner_status = "timeout" if timed_out else "launch_error" if launch_error else "completed"
     code = actual_exit
+    captures = sorted(capture_dir.glob("*.png")) if capture_dir else []
+    capture_mismatch = bool(capture_dir and len(captures) != 15)
+    if capture_mismatch and runner_status == "completed" and code == 0:
+        runner_status = "capture_count_mismatch"
     metadata = [
         "runner=" + str(Path(__file__).resolve()),
         "runner_sha256=" + sha256(Path(__file__).resolve()),
@@ -130,9 +155,15 @@ def run(executable: Path, slot: str, output: Path, native: bool, timeout: int,
         "qt_qpa_platform=" + (qpa or "unset/native-default"),
         "qt_platform_plugin_path=" + (plugin_path or env.get("QT_QPA_PLATFORM_PLUGIN_PATH", "unset")),
         "qt_auto_screen_scale_factor=" + env.get("QT_AUTO_SCREEN_SCALE_FACTOR", "unset"),
+        "tax_burden_help_path=" + (str(help_dir) if help_dir else "unset"),
         "SYY_SKIP_CAPTURE=1",
         "SYY_TAX_BURDEN_CAPTURE=unset",
     ]
+    if capture_dir:
+        metadata[metadata.index("SYY_TAX_BURDEN_CAPTURE=unset")] = "SYY_TAX_BURDEN_CAPTURE=" + str(capture_dir)
+        metadata.extend(["visual_round=" + str(visual_round), "captured_png_count=" + str(len(captures)),
+                         "expected_png_count=15"])
+        metadata.extend("capture_png=" + path.name + " sha256=" + sha256(path) for path in captures)
     output.write_text("\n".join(metadata) + "\n\n--- test output ---\n" + output_text,
                       encoding="utf-8")
     print("\n".join(metadata))
@@ -141,6 +172,8 @@ def run(executable: Path, slot: str, output: Path, native: bool, timeout: int,
         return 124
     if launch_error or code is None:
         return 2
+    if capture_mismatch:
+        return 1
     return code
 
 
@@ -154,9 +187,13 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=90)
     parser.add_argument("--qt-bin", type=Path)
     parser.add_argument("--mingw-bin", type=Path)
+    parser.add_argument("--capture-dir", type=Path)
+    parser.add_argument("--visual-round", type=int, choices=(1, 2))
+    parser.add_argument("--help-dir", type=Path)
     args = parser.parse_args()
     return run(args.exe, args.slot, args.output, args.native, args.timeout,
-               args.expected_exe_sha256, args.qt_bin, args.mingw_bin)
+               args.expected_exe_sha256, args.qt_bin, args.mingw_bin,
+               args.capture_dir, args.visual_round, args.help_dir)
 
 
 if __name__ == "__main__":

@@ -36,25 +36,39 @@ void TaxBurdenPanelTest::industryReferenceInteraction()
     QCOMPARE(rates.at(0).rate,3.5);
     QCOMPARE(rates.at(8).rate,12.5);
 
-    MainWindow window;window.show();
+    MainWindow window;window.resize(1248,828);window.show();
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("vat-sales"));
     auto burden=workspace->findChild<QLineEdit*>("smartTaxInput_burden");QVERIFY(burden);
     auto reference=workspace->findChild<QToolButton*>("taxBurdenIndustryReference");QVERIFY(reference && reference->isEnabled());
     burden->setText("3");
+    const QString captures=QString::fromLocal8Bit(qgetenv("SYY_TAX_BURDEN_CAPTURE"));
+    if(!captures.isEmpty())QVERIFY(QDir().mkpath(captures));
 
-    QTimer::singleShot(0,[](){
+    QTimer::singleShot(200,[captures](){
         auto dialog=qobject_cast<QDialog*>(qApp->activeModalWidget());QVERIFY(dialog);
         auto options=dialog->findChild<QButtonGroup*>("taxBurdenIndustryOptions");QVERIFY(options);options->button(7)->click();
+        if(!captures.isEmpty()) {
+            QTest::qWait(150);QVERIFY(dialog->isVisible());QVERIFY(dialog->width()>=520 && dialog->height()>300);
+            const QPixmap shot=dialog->grab();QVERIFY(!shot.isNull());QVERIFY(shot.save(captures+"/industry-reference-selected.png"));
+        }
         auto buttons=dialog->findChild<QDialogButtonBox*>();QVERIFY(buttons);buttons->button(QDialogButtonBox::Ok)->click();
     });
     reference->click();
     QCOMPARE(burden->text(),QStringLiteral("8.5"));
     QCOMPARE(burden->property("taxBurdenIndustryIndex").toInt(),7);
+    if(!captures.isEmpty()) {
+        QTest::qWait(100);QVERIFY(window.isVisible());
+        const QPixmap shot=window.grab();QVERIFY(!shot.isNull());QVERIFY(shot.save(captures+"/industry-reference-applied.png"));
+    }
 
-    QTimer::singleShot(0,[](){
+    QTimer::singleShot(200,[captures](){
         auto dialog=qobject_cast<QDialog*>(qApp->activeModalWidget());QVERIFY(dialog);
         auto options=dialog->findChild<QButtonGroup*>("taxBurdenIndustryOptions");QVERIFY(options);QVERIFY(options->button(7)->isChecked());
+        if(!captures.isEmpty()) {
+            QTest::qWait(150);QVERIFY(dialog->isVisible());QVERIFY(dialog->width()>=520 && dialog->height()>300);
+            const QPixmap shot=dialog->grab();QVERIFY(!shot.isNull());QVERIFY(shot.save(captures+"/industry-reference-cancel.png"));
+        }
         auto buttons=dialog->findChild<QDialogButtonBox*>();QVERIFY(buttons);buttons->button(QDialogButtonBox::Cancel)->click();
     });
     reference->click();
@@ -129,8 +143,16 @@ void TaxBurdenPanelTest::pageLifecycle()
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     const QString captures=QString::fromLocal8Bit(qgetenv("SYY_TAX_BURDEN_CAPTURE"));
     if(!captures.isEmpty())QVERIFY(QDir().mkpath(captures));
+    const auto verifyHelpLinks=[workspace](){
+        const auto calculation=workspace->findChildren<QPushButton*>("taxBurdenCalculationHelp");
+        const auto abnormal=workspace->findChildren<QPushButton*>("taxBurdenAbnormalHelp");
+        QCOMPARE(calculation.size(),1);QCOMPARE(abnormal.size(),1);
+        QVERIFY(calculation.first()->isVisible());QVERIFY(abnormal.first()->isVisible());
+        QVERIFY(!calculation.first()->geometry().intersects(abnormal.first()->geometry()));
+    };
     for(const QSize size:{QSize(1248,828),QSize(1360,860)})for(const QString id:{QString("vat-sales"),QString("vat-credit")}) {
         window.resize(size);QVERIFY(workspace->OpenScenario(id));QTest::qWait(50);
+        verifyHelpLinks();
         auto input=[workspace](const char* name){return workspace->findChild<QLineEdit*>(QString("smartTaxInput_")+name);};
         QVERIFY(input("credit") && input("sales") && input("burden") && input("creditBase"));
         for(const char* name:{"credit","sales","creditBase"})input(name)->clear();
@@ -183,6 +205,7 @@ void TaxBurdenPanelTest::pageLifecycle()
         input("credit")->setText("100000.00");
         QVERIFY(workspace->OpenScenario("salary"));
         QVERIFY(workspace->OpenScenario(id));QTest::qWait(30);
+        verifyHelpLinks();
         QCOMPARE(input("creditBase")->text(),QString("987654.32"));
         QCOMPARE(input("credit")->text(),QString("100000.00"));
         QCOMPARE(input("sales")->text(),QString("1000000.00"));
@@ -200,16 +223,35 @@ void TaxBurdenPanelTest::helpResources()
     for(bool abnormal:{false,true}) {
         for(int reopen=0;reopen<2;++reopen) {
             bool ready=false,playing=false,closed=false,saved=true;
-            QTimer::singleShot(350,[&](){
+            bool observing=false;
+            QTimer watcher;watcher.setInterval(10);
+            QTimer deadline;deadline.setSingleShot(true);
+            QObject::connect(&watcher,&QTimer::timeout,[&](){
                 auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());
                 if(!dialog)return;
                 ready=dialog->property("animationReady").toBool();
-                if(auto movie=dialog->findChild<QMovie*>("taxBurdenHelpMovie"))
-                    playing=movie->state()==QMovie::Running && movie->currentFrameNumber()>0;
-                if(reopen==0 && !captures.isEmpty())saved=dialog->grab().save(captures+(abnormal?"/help-abnormal.png":"/help-calculation.png"));
-                closed=true;dialog->accept();
+                auto movie=dialog->findChild<QMovie*>("taxBurdenHelpMovie");
+                if(!movie || movie->state()!=QMovie::Running)return;
+                const auto finish=[&,movie,dialog](int frame){
+                    const int target=captures.isEmpty()?1:movie->frameCount()-1;
+                    if(closed || frame<target)return;
+                    playing=true;
+                    if(reopen==0 && !captures.isEmpty())
+                        saved=ready && dialog->grab().save(captures+(abnormal?"/help-abnormal.png":"/help-calculation.png"));
+                    closed=true;watcher.stop();deadline.stop();dialog->accept();
+                };
+                if(!observing && !captures.isEmpty()) {
+                    observing=true;
+                    QObject::connect(movie,&QMovie::frameChanged,dialog,[finish](int frame){finish(frame);});
+                }
+                finish(movie->currentFrameNumber());
             });
+            QObject::connect(&deadline,&QTimer::timeout,[&](){
+                if(auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())) {closed=true;dialog->reject();}
+            });
+            watcher.start();deadline.start(10000);
             workspace->findChild<QPushButton*>(abnormal?"taxBurdenAbnormalHelp":"taxBurdenCalculationHelp")->click();
+            watcher.stop();deadline.stop();
             QVERIFY(ready && playing && closed && saved);
             QVERIFY(!QApplication::activeModalWidget());
         }

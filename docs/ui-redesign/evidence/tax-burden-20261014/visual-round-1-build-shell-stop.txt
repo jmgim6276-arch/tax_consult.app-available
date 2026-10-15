@@ -1,0 +1,9 @@
+source=tests/tax-burden-panel-test.cpp
+source_sha256=48290FA2C891619A796F64577C2137DBBFFDD79FEA42E279637858F6285503FE
+target=build/tax-burden-panel-test/release/tax-burden-panel-test.exe
+target_before_sha256=AF1E6BD7D21CD2153CC7C51924E9066AD99B68EBB6713B2982779334CD01F069
+HEAD=2ed8e545c23ddfb37cb226cd23b8316f17b6414a
+toolchain=Qt5.9 MinGW5.3 i686 Release -O2
+command=mingw32-make -C build/tax-burden-panel-test -B release/tax-burden-panel-test.o then link target
+mingw32-make: Entering directory 'C:/Users/10255/.codex/worktrees/caishui-next-79-tax-burden/build/tax-burden-panel-test'
+C:\Users\10255\Qt\5.9\mingw53_32\bin\qmake.exe -o Makefile ..\..\tests\tax-burden-panel-test.pro
