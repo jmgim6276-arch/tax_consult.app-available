@@ -10,6 +10,7 @@
 #include <QUrl>
 #include <QScreen>
 #include <QWindow>
+#include <QStyleOptionButton>
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
 #include "vehiclerentalpanel.h"
@@ -25,11 +26,35 @@ public slots:
 class VehicleRentalTest:public QObject {
     Q_OBJECT
 private slots:
+    void buttonTextFits();
     void modalTransaction();
     void completeResultAndAba();
     void contractEntry();
     void capture();
 };
+
+void VehicleRentalTest::buttonTextFits()
+{
+    // No show/grab: exercise the real scenario's stylesheet content rectangle.
+    MainWindow window;
+    auto workspace=window.findChild<SmartTaxWorkspace*>();
+    QVERIFY(workspace->OpenScenario("property-rental"));
+    auto button=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(button);
+    const QString previousStyle=button->styleSheet();
+    QVERIFY(workspace->OpenScenario("vehicle-rental"));button->ensurePolished();
+    for(QStyle::State state:{QStyle::State(QStyle::State_Enabled),
+        QStyle::State(QStyle::State_Enabled|QStyle::State_HasFocus),
+        QStyle::State(QStyle::State_Enabled|QStyle::State_MouseOver),
+        QStyle::State(QStyle::State_Enabled|QStyle::State_Sunken),QStyle::State(QStyle::State_None)}) {
+        QStyleOptionButton option;option.initFrom(button);option.text=button->text();option.state=state;
+        const QRect content=button->style()->subElementRect(QStyle::SE_PushButtonContents,&option,button);
+        qInfo()<<"button content"<<content<<"font height"<<option.fontMetrics.height()<<"state"<<int(state);
+        QVERIFY2(content.height()>=option.fontMetrics.height(),"Button content height clips its original font");
+        QVERIFY(content.width()>=option.fontMetrics.boundingRect(button->text()).width());
+    }
+    QVERIFY(workspace->OpenScenario("property-rental"));
+    QCOMPARE(button->styleSheet(),previousStyle);
+}
 
 void VehicleRentalTest::contractEntry()
 {

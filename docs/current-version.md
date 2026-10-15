@@ -2,6 +2,8 @@
 
 ## Issue81 租车租金算税独立候选（进行中）
 
+R2（2026-10-15用户补充）按钮文字上下裁切已定位：固定32px按钮继承上下10px padding，实际文字区10px小于19px字体。仅BuildVehicleRentalPanel局部padding改为0，正常/悬停/按下/禁用文字区30px、聚焦28px；同测试由2/1/0转3/0/0，切房租页样式恢复通过。完整business_engine与私有测试编译exit0；没有改字号、全局样式、公式或原文。检查点`checkpoint/20261015-vehicle-rental-button-padding`，base86c546，Runtime pending本检查点；旧03/02/01包与旧失败保留，下一候选另建20261015_01。B05未启动撤回；原生GUI及最终6图待新串行ID，视觉仍1/2，用户验收未发生。详见[按钮回归证据](ui-redesign/evidence/vehicle-rental-81-button-20261015.json)。
+
 第三源码阶段`checkpoint/20261014-vehicle-rental-dialog-icons`补齐“去问号”：独立Qt5.9无show探针确认QDialog默认带WindowContextHelpButtonHint，故私有工资弹窗明确清除此hint，并添加原生运行断言；最终6图中的弹窗图将包含原生标题栏。业务/私有测试重新编译通过，尚未执行新GUI批次，视觉仍1/2。B04未启动撤回，01/02包保留，最终03候选另建；不以旧截图或旧退出记录覆盖新源码。
 
 第二源码阶段 `checkpoint/20261014-vehicle-rental-contract-entry` 修正首轮视觉发现的合同入口绑定：使用索引明确关联本场景的原版 `doc-22fa5d5d8e1b6bb6/templates/租车协议.docx`，结果栏标题对齐“结果”；新增实际点击目标测试。仅此显示/绑定差异，完整业务和私有测试编译通过，最终原生复验待执行。下述第一源码阶段及01候选均保留，后续02候选另建，不能沿用01截图覆盖新行为。

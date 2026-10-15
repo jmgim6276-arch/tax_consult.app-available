@@ -4140,6 +4140,11 @@ void SmartTaxWorkspace::BuildVehicleRentalPanel()
     m_body->widget(0)->layout()->setSpacing(4);
     m_body->widget(1)->layout()->setContentsMargins(12,6,12,6);
     m_calculate->setFixedSize(145,32);m_clearResult->setFixedSize(145,32);
+    // The global 10px vertical padding leaves only 10px for a 19px font here.
+    // BorrowedState restores this local override when leaving vehicle rental.
+    m_calculate->setStyleSheet(QStringLiteral(
+        "QPushButton#primaryButton{padding:0 22px;}"
+        "QPushButton#primaryButton:focus{padding:0 21px;}"));
     m_calculate->setText(QStringLiteral("测 算"));m_clearResult->setText(QStringLiteral("清空结果"));
     m_actionLead->setMinimumWidth(0);m_actionLead->setMaximumWidth(QWIDGETSIZE_MAX);
     m_actionLead->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);m_actionGap->setFixedWidth(80);
