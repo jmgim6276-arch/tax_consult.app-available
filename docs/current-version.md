@@ -54,3 +54,15 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 下一步：完成文档校验，提交检查点并推送Draft PR；构建独立完整内部包，核声明文件、manifest、EXE。实际启动验包须协调者另给0图ID；用户验收待记，不合并、不客户发布。
 
 模块记录：[企业减资算税](ui-redesign/CAPITAL_REDUCTION_QT.md)。
+### Issue78 完整内部候选验证（2026-10-15）
+
+本段更新上方“待构建/待启动”状态，不改历史失败或统一包验收结论。
+
+- 文档交接拟检查点：checkpoint/20261015-capital-reduction-package；运行源码保持58c019eceacb71cdf61d09c42ae1425900dd1e32 / checkpoint/20261015-capital-reduction-ui-impl。本提交仅记录交付证据，不改变运行源码。
+- 新内部候选入口：C:/Users/10255/Documents/财税分析工具验收/企业减资算税_20261015_01/START.cmd。
+- manifest SHA256：667fefb2bcbb94b86a8bfb389ca6e792a3364a1eb9b6c091d1cd7c3e15c0266e；EXE SHA256：efd2f7862d9d33265a9e4024cdc90ef8f596b229a1918a4d9267e83f938323eb。5528个声明文件长度/哈希全部核对，新目录不覆盖旧包；两报销模板继承实际文件及旧清单差异显式记录。
+- 健康接口 --update-health-check 0.2.0.914 实际exit0，包内依赖检查通过。可见启动验证 I78-CANDIDATE-VISIBLE-20261015-B01：PID12924，UTC12:16:10至12:16:13，正式标题/响应、6个包内Qt模块路径与hash通过，正常关闭，exit0，进程已退出，0截图、无导航。
+- 此次直接执行EXE；START.cmd仅静态确认切换到program并启动同一EXE，不宣称实际执行START。原Hidden探针超时、诊断强停记录保留；诊断证实隐藏正式窗口存在但Process.MainWindowHandle为0，后续独立可见验证通过，不改写旧失败。
+- 用户试用验收待记；不是其他本轮模块的新整合包，不合并、不客户发布。干净Windows、生产账号、全部原报告等价未验，奖金39px历史压力失败及两模板差异继续可见。
+- 证据：[完整包验证](ui-redesign/evidence/capital-reduction-package-20261015.json)。远端推送此前多次连接重置/超时，最新成功查询分支404，Draft PR尚未提交；最终以远端核验为准。
+- 下一步：重试推送两个检查点和分支、提交Draft PR并核远端head/checks；将此候选交用户试用。源码回退另建11d基线worktree，运行回退仍为20261010_02整目录。

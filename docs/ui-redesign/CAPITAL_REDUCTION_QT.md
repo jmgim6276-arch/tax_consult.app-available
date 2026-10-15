@@ -25,3 +25,8 @@ B06和R2当前二进制定向槽均3P/0F/0S。R2标识I78-VISUAL-20261015-R2-B01
 新完整包、最终提交、检查点、Draft PR和远端checks尚待。业务EXE存在不等于完整包交付。旧包不覆盖，两份费用报销模板历史manifest差异单列。用户验收、干净Windows、生产账号、全部原报告等价未验；奖金39px压力失败保留。
 
 下一步见[current-version](../current-version.md)的Issue78段：校验文档后提交并构建独立完整内部包；实际候选启动需要另行取得0图ID。不合并、不客户发布。
+## 完整候选后续验证
+
+已生成企业减资算税_20261015_01完整内部新包，运行源码58c019eceacb71cdf61d09c42ae1425900dd1e32。5528声明文件核验通过，健康接口exit0；独立可见启动确认正式窗口响应、包内六个Qt模块hash及正常关闭exit0。原Hidden失败和诊断强停保留。START仅静态核对，实际探针直接执行EXE。
+
+完整路径、manifest/EXE身份及日志摘要见[包级证据](evidence/capital-reduction-package-20261015.json)和当前版本的后续候选段。用户验收待记；远端推送此前失败，Draft PR尚待，不把本地提交当已交PR。
