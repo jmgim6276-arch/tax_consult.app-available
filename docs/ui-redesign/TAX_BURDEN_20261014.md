@@ -101,3 +101,11 @@ R2预算已使用2/2；每轮为15张，不再截图。原 build log 曾追加�
 Draft [PR129](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/129) 初阶段head及远端peeled tag均为 `355a9bd46afa67257b84ee32bf2e7495b9f89cb2` / `checkpoint/20261014-tax-burden-inline-source`。实际三个Source checks为FAILURE，逐项annotation说明账户付款或支出限额导致job未启动，不能替换为通过。
 
 保留候选 `C:/Users/10255/Documents/财税分析工具验收/税负率控制_20261014_01/START.cmd`，绑定355源码；manifest `fa9af33cdb05a3e0c8eff311eeecd54d7a34e82a229f6996de39535373d43661`、EXE `49f3a405a48b53a6dc1819b7d3b76feefc5ca57ebcaedf5776f58a35e3afdb3b`。5530文件长度/SHA256全匹配，移除开发工具PATH后的包内健康、匿名财务/税务HTML和PPTX生成offscreen通过，含149文章/1506合同。不是原生包试用或用户验收；新增参考对齐不在该候选内，后续另建目录。证据在[evidence/tax-burden-20261014](evidence/tax-burden-20261014)。
+
+### 候选_02 与启动预检（2026-10-16）
+
+从候选_01复制创建 `C:/Users/10255/Documents/财税分析工具验收/税负率控制_20261015_02/`，不覆盖现役统一包或旧候选。程序EXE替换为Issue79业务Release构建 `57a7248eb303ea1c56311e0980956c6d30f2b693b5bde6eb0859325ce2547e0c`；manifest SHA `ae34597af6b8df0fd7de3491c059a59b74fca4896c12394ad116635e99fddb2e`，START SHA `f73d1ac6191df15591f2c23561e313f94bd1c646d3ad7d93b6aad2a4528ec4d9`，声明源码commit `9dde146b8efd042bb02960abab788283ef10b33d`及对应checkpoint。静态清单核验5530条记录长度/SHA全匹配，文件无缺失、无额外未登记项；manifest runtime状态仍pending。
+
+新增只读启动探测器 `scripts/run-tax-burden-package-smoke.py`，当前SHA256 `1712f0485263afdff478fca573b2ba39e8410946c21b852ac3431009db9c339c`。用途仅为精确身份预检、由START启动唯一候选进程、验证产品主窗可响应并发送WM_CLOSE，要求真实正常退出0；无截图、无业务输入、无保存，不验证页面或税务算法。协调者审查要求直接父PID核验、保留启动器句柄、异常时仍写日志、单一5秒monotonic清理期限；runner语法、Windows进程快照/OpenProcess自检及本地隔离子进程回收自检通过。B01使用的前一版runner `adbd5533…`在预检阶段未启动任何产品进程。
+
+协调者批次 `I79-CANDIDATE-STARTUP-20261016-B01` 唯一尝试在runner预检阶段退出1：系统已有同名 `caishui-ui-shell.exe` PID31688，CIM路径指向 `财税工资_个体户算税_20261015_01`，不是候选_02。探测器因此拒绝启动；未操作该进程，候选未启动，预期run日志不存在。没有重跑。失败输出、已核进程路径/PID、包身份、截图/输入/保存均为0的事实记录于[evidence/candidate-02-preflight-collision.txt](evidence/tax-burden-20261014/candidate-02-preflight-collision.txt)。协调者随后裁定其他目录的同名PID可按精确路径排除，不能终止；更新runner后等待独立B02启动ID，B01不重放。B02尚未启动前候选runtime仍pending，用户整包验收仍待办。
