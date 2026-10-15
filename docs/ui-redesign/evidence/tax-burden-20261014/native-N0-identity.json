@@ -1,0 +1,53 @@
+﻿{
+    "base":  "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "files":  [
+                  {
+                      "path":  "app/smarttaxworkspace.cpp",
+                      "sha256":  "bf43846a259708b1cd0d85e00755020d93223ba7377114510d2f2b27989f729e"
+                  },
+                  {
+                      "path":  "app/smarttaxworkspace.h",
+                      "sha256":  "1ce51245daf74cf396e4f8422f09eb261b37c2b3f391b1352a9f7196793dc890"
+                  },
+                  {
+                      "path":  "app/taxburdenpanel.h",
+                      "sha256":  "9974a1a9b7a8348a6fbe4bc8484fca4d64468942ad80c351f82766f82a0118b6"
+                  },
+                  {
+                      "path":  "tests/tax-burden-panel-test.cpp",
+                      "sha256":  "134b6be3e8dc1b0c7ce0695eafe11dfd2695451db5f51198113e9f879698bd23"
+                  },
+                  {
+                      "path":  "tests/tax-burden-panel-test.pro",
+                      "sha256":  "ba4e6a7327c1d18ba2886b64159ddebaf55d24dfc0ef549848f1c9f46e86fa80"
+                  },
+                  {
+                      "path":  "tests/smart-tax-test.pro",
+                      "sha256":  "9da4bb1ee5e28d1c179ef711a7b000a741e2a43a2b1ebbc8ec0c9ea5b81b2c84"
+                  },
+                  {
+                      "path":  "app/resources.qrc",
+                      "sha256":  "62e335ce3a71091fe0024aca5470e8020b13773893577e853bfbd388d520b64f"
+                  },
+                  {
+                      "path":  "app/styles.qss",
+                      "sha256":  "7431e6b88b3b588f09b15000cb5d9bbc35f4ffe4edcb0f837bf6c64f9b89f6ad"
+                  },
+                  {
+                      "path":  "build/tax-burden-panel-test/release/tax-burden-panel-test.exe",
+                      "sha256":  "f3b78b41a8f0ab50669a089aa616a9b5e3f8deecf45ed02926e8d8e1378bad89"
+                  },
+                  {
+                      "path":  "tests/smart-tax-test.cpp",
+                      "sha256":  "9c0edbe33e651decc985eba5d6ef5c4b6f2ae6c4e539e2b0ec809983513902a5"
+                  },
+                  {
+                      "path":  "build/tax-burden-panel-test/release/smart-tax-test.exe",
+                      "sha256":  "cc9f7061091e7465850f328aa5346552bcba9a2e15f9cec3f9c3d82d72b2cd33"
+                  }
+              ],
+    "captureEnvironment":  "SYY_TAX_BURDEN_CAPTURE absent",
+    "slots":  "pageLifecycle",
+    "renderer":  "Qt5.9 Windows native / Fusion / Microsoft YaHei UI10 / resources styles.qss",
+    "screenshotCount":  0
+}

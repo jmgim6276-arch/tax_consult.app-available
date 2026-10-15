@@ -1,0 +1,12 @@
+********* Start testing of TaxBurdenPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : TaxBurdenPanelTest::initTestCase()
+FAIL!  : TaxBurdenPanelTest::originalParagraphs() Compared values are not the same
+   Actual   (document.toPlainText())                                                                                                                                                                                                        : "\u5F53\u6708\u53EF\u5F00\u5177\u7684\u589E\u503C\u7A0E\u53D1\u7968\u4E0D\u542B\u7A0E\u91D1\u989D\u4E3A\uFF1A1000000.00 \u5143\n= 100000.00 \u00F7 (13% - 3.00%)\n\u5F53\u6708\u53EF\u5F00\u5177\u7684\u589E\u503C\u7A0E\u53D1\u7968\u4EF7\u7A0E\u5408"...
+   Expected (QStringLiteral( "当月可开具的增值税发票不含税金额为：1000000.00 元\n" " = 100000.00 ÷ (13% - 3.00%)\n" "当月可开具的增值税发票价税合计为：1130000.00 元\n" " = 1000000.00 × (1 + 13%)")): "\u5F53\u6708\u53EF\u5F00\u5177\u7684\u589E\u503C\u7A0E\u53D1\u7968\u4E0D\u542B\u7A0E\u91D1\u989D\u4E3A\uFF1A1000000.00 \u5143\n = 100000.00 \u00F7 (13% - 3.00%)\n\u5F53\u6708\u53EF\u5F00\u5177\u7684\u589E\u503C\u7A0E\u53D1\u7968\u4EF7\u7A0E\u5408"...
+..\..\tests\tax-burden-panel-test.cpp(26) : failure location
+FAIL!  : TaxBurdenPanelTest::originalOracle() 'expected.contains(row.id)' returned FALSE. ()
+..\..\tests\tax-burden-panel-test.cpp(52) : failure location
+PASS   : TaxBurdenPanelTest::cleanupTestCase()
+Totals: 2 passed, 2 failed, 0 skipped, 0 blacklisted, 44ms
+********* Finished testing of TaxBurdenPanelTest *********

@@ -13,6 +13,9 @@
 #include <QToolButton>
 #include <QDir>
 #include <QApplication>
+#include <QTimer>
+#include <QDialogButtonBox>
+#include <QButtonGroup>
 
 class TaxBurdenPanelTest : public QObject {
     Q_OBJECT
@@ -20,7 +23,50 @@ private slots:
     void originalParagraphs();
     void originalOracle();
     void pageLifecycle();
+    void helpResources();
+    void industryReferenceInteraction();
 };
+
+void TaxBurdenPanelTest::industryReferenceInteraction()
+{
+    const QVector<TaxBurdenUi::IndustryRate> rates=TaxBurdenUi::IndustryRates();
+    QCOMPARE(rates.size(),20);
+    QCOMPARE(rates.at(7).industry,QStringLiteral("医药制造业"));
+    QCOMPARE(rates.at(7).rate,8.5);
+    QCOMPARE(rates.at(0).rate,3.5);
+    QCOMPARE(rates.at(8).rate,12.5);
+
+    MainWindow window;window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("vat-sales"));
+    auto burden=workspace->findChild<QLineEdit*>("smartTaxInput_burden");QVERIFY(burden);
+    auto reference=workspace->findChild<QToolButton*>("taxBurdenIndustryReference");QVERIFY(reference && reference->isEnabled());
+    burden->setText("3");
+
+    QTimer::singleShot(0,[](){
+        auto dialog=qobject_cast<QDialog*>(qApp->activeModalWidget());QVERIFY(dialog);
+        auto options=dialog->findChild<QButtonGroup*>("taxBurdenIndustryOptions");QVERIFY(options);options->button(7)->click();
+        auto buttons=dialog->findChild<QDialogButtonBox*>();QVERIFY(buttons);buttons->button(QDialogButtonBox::Ok)->click();
+    });
+    reference->click();
+    QCOMPARE(burden->text(),QStringLiteral("8.5"));
+    QCOMPARE(burden->property("taxBurdenIndustryIndex").toInt(),7);
+
+    QTimer::singleShot(0,[](){
+        auto dialog=qobject_cast<QDialog*>(qApp->activeModalWidget());QVERIFY(dialog);
+        auto options=dialog->findChild<QButtonGroup*>("taxBurdenIndustryOptions");QVERIFY(options);QVERIFY(options->button(7)->isChecked());
+        auto buttons=dialog->findChild<QDialogButtonBox*>();QVERIFY(buttons);buttons->button(QDialogButtonBox::Cancel)->click();
+    });
+    reference->click();
+    QCOMPARE(burden->text(),QStringLiteral("8.5"));
+    QVERIFY(workspace->OpenScenario("vat-credit"));
+    QVERIFY(workspace->OpenScenario("vat-sales"));
+    burden=workspace->findChild<QLineEdit*>("smartTaxInput_burden");QVERIFY(burden);
+    QCOMPARE(burden->text(),QStringLiteral("8.5"));
+    QCOMPARE(burden->property("taxBurdenIndustryIndex").toInt(),7);
+    burden->setText("4");
+    QCOMPARE(burden->property("taxBurdenIndustryIndex").toInt(),-1);
+}
 
 void TaxBurdenPanelTest::originalParagraphs()
 {
@@ -87,6 +133,8 @@ void TaxBurdenPanelTest::pageLifecycle()
         window.resize(size);QVERIFY(workspace->OpenScenario(id));QTest::qWait(50);
         auto input=[workspace](const char* name){return workspace->findChild<QLineEdit*>(QString("smartTaxInput_")+name);};
         QVERIFY(input("credit") && input("sales") && input("burden") && input("creditBase"));
+        for(const char* name:{"credit","sales","creditBase"})input(name)->clear();
+        if(!captures.isEmpty())QVERIFY(window.grab().save(captures+QString("/%1-empty-%2x%3.png").arg(id).arg(size.width()).arg(size.height())));
         input("credit")->setText("100000.00");input("sales")->setText("1000000.00");input("burden")->setText("3");
         input("creditBase")->setText("987654.32");
         auto rate=workspace->findChild<QComboBox*>("smartTaxInput_outputRate");QVERIFY(rate);
@@ -124,12 +172,47 @@ void TaxBurdenPanelTest::pageLifecycle()
         QVERIFY(!secondary->toPlainText().contains("100000.00"));
         input("burden")->setText("3");calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY(!workspace->ResultHtml().isEmpty());
+        input("burden")->setText("13");calculate->click();
+        QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+        QVERIFY(workspace->ResultHtml().isEmpty());
+        for(auto area:workspace->findChildren<QAbstractScrollArea*>())if(area->isVisible())
+            QCOMPARE(area->verticalScrollBar()->maximum(),0);
+        if(!captures.isEmpty() && id=="vat-sales")QVERIFY(window.grab().save(captures+QString("/error-%1x%2.png").arg(size.width()).arg(size.height())));
+        input("burden")->setText("3");calculate->click();input("credit")->setText("100001.00");
+        QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QVERIFY(workspace->ResultHtml().isEmpty());
+        input("credit")->setText("100000.00");
         QVERIFY(workspace->OpenScenario("salary"));
         QVERIFY(workspace->OpenScenario(id));QTest::qWait(30);
         QCOMPARE(input("creditBase")->text(),QString("987654.32"));
         QCOMPARE(input("credit")->text(),QString("100000.00"));
         QCOMPARE(input("sales")->text(),QString("1000000.00"));
         QVERIFY(workspace->ResultHtml().isEmpty());
+    }
+}
+
+void TaxBurdenPanelTest::helpResources()
+{
+    const QString directory=QString::fromLocal8Bit(qgetenv("SYY_TAX_BURDEN_HELP_PATH"));
+    QVERIFY2(!directory.isEmpty(),"Set SYY_TAX_BURDEN_HELP_PATH to the restored original resources");
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace && workspace->OpenScenario("vat-sales"));
+    const QString captures=QString::fromLocal8Bit(qgetenv("SYY_TAX_BURDEN_CAPTURE"));
+    for(bool abnormal:{false,true}) {
+        for(int reopen=0;reopen<2;++reopen) {
+            bool ready=false,playing=false,closed=false,saved=true;
+            QTimer::singleShot(350,[&](){
+                auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                if(!dialog)return;
+                ready=dialog->property("animationReady").toBool();
+                if(auto movie=dialog->findChild<QMovie*>("taxBurdenHelpMovie"))
+                    playing=movie->state()==QMovie::Running && movie->currentFrameNumber()>0;
+                if(reopen==0 && !captures.isEmpty())saved=dialog->grab().save(captures+(abnormal?"/help-abnormal.png":"/help-calculation.png"));
+                closed=true;dialog->accept();
+            });
+            workspace->findChild<QPushButton*>(abnormal?"taxBurdenAbnormalHelp":"taxBurdenCalculationHelp")->click();
+            QVERIFY(ready && playing && closed && saved);
+            QVERIFY(!QApplication::activeModalWidget());
+        }
     }
 }
 

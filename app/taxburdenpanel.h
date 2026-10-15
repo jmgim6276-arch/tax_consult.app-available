@@ -4,6 +4,9 @@
 #include "smarttaxengine.h"
 #include <QCoreApplication>
 #include <QDialog>
+#include <QDialogButtonBox>
+#include <QButtonGroup>
+#include <QGridLayout>
 #include <QLabel>
 #include <QMovie>
 #include <QPushButton>
@@ -12,6 +15,73 @@
 // Issue79: preserve the historical QSFLKZDlg calculation paragraphs, using
 // immutable engine results. R1 corrects only the gross-amount formula's sign.
 namespace TaxBurdenUi {
+struct IndustryRate {
+    QString industry;
+    double rate;
+};
+
+inline QVector<IndustryRate> IndustryRates()
+{
+    // Issue84 screenshot 2026-10-14 210914.png (SHA256
+    // 15dae44ba0a014371eadb37ac0fe92fcd50718d7aefae51e386a0be66d4f3263).
+    // These are historical reference values, not current official thresholds.
+    return {
+        {QStringLiteral("农副产品加工"),3.5}, {QStringLiteral("食品饮料"),4.5},
+        {QStringLiteral("纺织品（化纤）"),2.25}, {QStringLiteral("纺织服装/皮革羽毛（绒）及制品"),2.91},
+        {QStringLiteral("造纸及纸制品"),5.0}, {QStringLiteral("建材产品"),4.98},
+        {QStringLiteral("化工产品"),3.35}, {QStringLiteral("医药制造业"),8.5},
+        {QStringLiteral("卷烟加工"),12.5}, {QStringLiteral("塑料制品业"),3.5},
+        {QStringLiteral("非金属矿物制品"),5.5}, {QStringLiteral("金属制品业"),2.2},
+        {QStringLiteral("机械交通运输设备"),3.7}, {QStringLiteral("电子通信设备"),2.65},
+        {QStringLiteral("工艺品及其他制造业"),3.5}, {QStringLiteral("电气机械及器材"),3.7},
+        {QStringLiteral("电力、热力生产和供应业"),4.95}, {QStringLiteral("商业批发"),0.9},
+        {QStringLiteral("商业零售"),2.5}, {QStringLiteral("其他"),3.5}
+    };
+}
+
+// Reuses the historical margin-reference dialog's selection/confirm/cancel
+// interaction only. The data above remains the distinct VAT reference table.
+class IndustryDialog : public QDialog {
+public:
+    explicit IndustryDialog(int currentIndex, QWidget* parent=nullptr) : QDialog(parent)
+    {
+        setObjectName("taxBurdenIndustryDialog");
+        setWindowTitle(QStringLiteral("各行业增值税税负率参考值"));
+        setMinimumWidth(520);
+        auto layout=new QVBoxLayout(this);
+        auto choices=new QWidget(this);auto grid=new QGridLayout(choices);
+        grid->setContentsMargins(0,0,0,0);grid->setHorizontalSpacing(10);grid->setVerticalSpacing(6);
+        auto group=new QButtonGroup(choices);group->setObjectName("taxBurdenIndustryOptions");group->setExclusive(true);
+        const QVector<IndustryRate> rates=IndustryRates();
+        for(int index=0;index<rates.size();++index) {
+            const IndustryRate& rate=rates.at(index);
+            auto choice=new QPushButton(QStringLiteral("%1    %2% ").arg(rate.industry).arg(rate.rate,0,'f',rate.rate==int(rate.rate)?0:2),choices);
+            choice->setObjectName("taxBurdenIndustryOption_"+QString::number(index));
+            choice->setCheckable(true);choice->setMinimumHeight(34);
+            choice->setToolTip(QStringLiteral("%1：%2%（历史参考值）").arg(rate.industry).arg(rate.rate,0,'f',rate.rate==int(rate.rate)?0:2));
+            choice->setStyleSheet(QStringLiteral("QPushButton{background:#FFFFFF;color:#24496D;border:1px solid #B8CCE0;border-radius:3px;padding:4px 8px;text-align:left;}QPushButton:checked{background:#E7F1FB;border:1px solid #1768B3;color:#174C7D;font-weight:600;}"));
+            group->addButton(choice,index);grid->addWidget(choice,index/2,index%2);
+            if(index==currentIndex)choice->setChecked(true);
+        }
+        layout->addWidget(choices);
+        auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,this);
+        buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("确定"));
+        buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(group->checkedId()>=0);
+        connect(group,QOverload<int>::of(&QButtonGroup::buttonClicked),this,[buttons](int index){buttons->button(QDialogButtonBox::Ok)->setEnabled(index>=0);});
+        connect(buttons,&QDialogButtonBox::accepted,this,&QDialog::accept);
+        connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);
+        layout->addWidget(buttons);
+    }
+
+    int SelectedIndex() const
+    {
+        if(result()!=QDialog::Accepted)return -1;
+        const auto group=findChild<QButtonGroup*>("taxBurdenIndustryOptions");
+        return group?group->checkedId():-1;
+    }
+};
+
 class HelpDialog : public QDialog {
 public:
     HelpDialog(bool abnormal, QWidget* parent) : QDialog(parent)

@@ -70,11 +70,20 @@ def stage(args):
             raise ValueError("Copy verification failed: " + name)
         files.append({"path": name, "bytes": target.stat().st_size, "sha256": digest(target)})
     candidate = {
-        "schemaVersion": 1, "scope": "Issue79 internal tax-burden candidate; industry lookup source pending",
+        "schemaVersion": 1, "scope": "Issue79 internal candidate; industry values are historical references, not current official thresholds",
+        "industryReference": {
+            "sourceIssue": 84, "sourceImageSha256": "15dae44ba0a014371eadb37ac0fe92fcd50718d7aefae51e386a0be66d4f3263",
+            "valuesCount": 20, "referenceType": "historical VAT burden reference; not current official threshold",
+            "interactionReferenceCommit": "120e170d1b8c8e05eff2f534ad575f9e65a2f289",
+            "interactionReferencePath": "app/invoiceupliftpanel.h",
+            "interactionReferenceSha256": "bbfd9b9ac1d6c3d384d485a4a72267f56e1846d96b3822285eeaa939806c7033",
+            "grossMarginDataReused": False,
+        },
         "sourceCommit": args.source_commit, "sourceCheckpoint": args.checkpoint,
         "fixedModuleBase": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
         "baseRuntimeSource": manifest["sourceCommit"], "baseManifestSha256": BASE_MANIFEST,
         "baseResourceManifestSha256": manifest["baseResourceManifestSha256"],
+        "graphicsProfile": manifest["graphicsProfile"],
         "build": {"compiler": "Qt5.9 / MinGW5.3 i686", "configuration": "Release business_engine", "flags": flags, "defines": defines},
         "moduleUserAccepted": False, "userIntegrationAccepted": False, "cleanWindowsTested": False,
         "runtimeVerification": "pending; test executable checks do not establish package runtime",

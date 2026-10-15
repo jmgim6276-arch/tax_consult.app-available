@@ -1669,6 +1669,8 @@ QVariantMap SmartTaxWorkspace::CaptureDraft(const QString& id) const
             draft.insert(alternate,edit->text());
         if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value("creditBase")))
             draft.insert("creditBase",edit->text());
+        if(QLineEdit* burden=qobject_cast<QLineEdit*>(m_inputs.value("burden")))
+            draft.insert("_taxBurdenIndustryIndex",burden->property("taxBurdenIndustryIndex"));
     }
     if(m_shareholders) {
         QVariantList owners;
@@ -1749,6 +1751,21 @@ void SmartTaxWorkspace::RestoreDraft(const QString& id, bool invoiceTypeOnly)
             }
         } else if(QDateEdit* date=qobject_cast<QDateEdit*>(input)) date->setDate(it.value().toDate());
         else if(QLineEdit* edit=qobject_cast<QLineEdit*>(input)) edit->setText(it.value().toString());
+    }
+    if((id=="vat-sales" || id=="vat-credit") && !invoiceTypeOnly) {
+        if(QLineEdit* burden=qobject_cast<QLineEdit*>(m_inputs.value("burden"))) {
+            const int index=draft.value("_taxBurdenIndustryIndex",-1).toInt();
+            const QVector<TaxBurdenUi::IndustryRate> rates=TaxBurdenUi::IndustryRates();
+            bool valid=index>=0 && index<rates.size();
+            if(valid) {
+                bool parsed=false;const double value=burden->text().toDouble(&parsed);
+                valid=parsed && qAbs(value-rates[index].rate)<0.0000001;
+            }
+            burden->setProperty("taxBurdenIndustryIndex",valid?index:-1);
+            if(auto button=findChild<QToolButton*>("taxBurdenIndustryReference"))
+                button->setToolTip(valid?QStringLiteral("已选择：%1（历史参考值）").arg(rates[index].industry):
+                    QStringLiteral("选择行业增值税税负率历史参考值"));
+        }
     }
     if(id=="severance" && !invoiceTypeOnly)if(auto widget=findChild<QWidget*>("severancePanel")) {
         auto panel=static_cast<SeveranceUi::Panel*>(widget);
@@ -3388,9 +3405,9 @@ void SmartTaxWorkspace::ArrangeFields()
         auto alternateRow=new QHBoxLayout(alternateCell);
         alternateRow->setContentsMargins(0,0,0,0);alternateRow->setSpacing(8);
         auto alternateLabel=Label(alternateField=="sales"?
-            QStringLiteral("当月开具的销项发票不含税金额"):
+            QStringLiteral("当月开具的增值税销项发票不含税金额"):
             QStringLiteral("当月准备抵扣的进项发票税额"),"smartTaxFieldLabel",alternateCell);
-        alternateLabel->setFixedWidth(350);
+        alternateLabel->setFixedWidth(320);
         auto alternateInput=new QLineEdit(alternateCell);
         alternateInput->setObjectName("smartTaxInput_"+alternateField);
         alternateInput->setAccessibleName(alternateLabel->text());
@@ -3406,8 +3423,8 @@ void SmartTaxWorkspace::ArrangeFields()
         auto sharedLayout=new QVBoxLayout(shared);
         sharedLayout->setContentsMargins(0,0,0,0);sharedLayout->setSpacing(3);
         auto sharedHeading=new QHBoxLayout;
-        QLabel* sharedTitle=Label(QStringLiteral("一般纳税人企业，需要关注增值税税负率指标"),
-            "smartTaxGroupTitle",shared);
+        QLabel* sharedTitle=Label(QStringLiteral("一般纳税人企业，需要关注增值税税负率指标，指标异常有可能引起税务侧的预警"),
+            "smartTaxFieldLabel",shared);
         sharedTitle->setWordWrap(false);sharedTitle->setMinimumWidth(420);
         sharedHeading->addWidget(sharedTitle);
         sharedHeading->addStretch();
@@ -3420,7 +3437,7 @@ void SmartTaxWorkspace::ArrangeFields()
             m_fieldLabels.value(id)->setText(id=="burden"?
                 QStringLiteral("本企业所在行业增值税税负率"):
                 QStringLiteral("本企业销项发票增值税税率"));
-            m_fieldLabels.value(id)->setFixedWidth(350);
+            m_fieldLabels.value(id)->setFixedWidth(226);
             m_inputs.value(id)->setFixedHeight(26);
             sharedLayout->addWidget(m_fieldCells.value(id));
         }
@@ -3429,12 +3446,32 @@ void SmartTaxWorkspace::ArrangeFields()
             row->addWidget(Label(id=="burden"?QStringLiteral("%"):QStringLiteral("元"),"smartTaxSampleUnit",m_fieldCells.value(id)));
         }
         auto burdenRow=qobject_cast<QHBoxLayout*>(m_fieldCells.value("burden")->layout()->itemAt(0)->layout());
-        // The rate remains editable while the original industry lookup source is pending.
+        // The optional table is a historical VAT reference, separate from invoice-uplift margin data.
         auto reference=new QToolButton(shared);reference->setObjectName("taxBurdenIndustryReference");
         reference->setIcon(AnnualFieldIcon(true));reference->setIconSize(QSize(18,18));
         reference->setAccessibleName(QStringLiteral("行业增值税税负率参考"));
-        reference->setToolTip(QStringLiteral("行业参考来源待补，当前请手工填写税负率"));
-        reference->setEnabled(false);
+        reference->setToolTip(QStringLiteral("选择行业增值税税负率历史参考值"));
+        auto burdenInput=qobject_cast<QLineEdit*>(m_inputs.value("burden"));
+        if(burdenInput) {
+            burdenInput->setProperty("taxBurdenIndustryIndex",-1);
+            connect(burdenInput,&QLineEdit::textChanged,this,[burdenInput,reference](const QString&){
+                burdenInput->setProperty("taxBurdenIndustryIndex",-1);
+                reference->setToolTip(QStringLiteral("选择行业增值税税负率历史参考值"));
+            });
+        }
+        connect(reference,&QToolButton::clicked,this,[this,burdenInput,reference](){
+            if(!burdenInput)return;
+            TaxBurdenUi::IndustryDialog dialog(burdenInput->property("taxBurdenIndustryIndex").toInt(),this);
+            if(dialog.exec()!=QDialog::Accepted)return;
+            const int index=dialog.SelectedIndex();
+            const QVector<TaxBurdenUi::IndustryRate> rates=TaxBurdenUi::IndustryRates();
+            if(index<0 || index>=rates.size())return;
+            const QSignalBlocker blocker(burdenInput);
+            burdenInput->setText(QString::number(rates[index].rate,'g',12));
+            burdenInput->setProperty("taxBurdenIndustryIndex",index);
+            reference->setToolTip(QStringLiteral("已选择：%1（历史参考值）").arg(rates[index].industry));
+            Invalidate();
+        });
         if(burdenRow)burdenRow->addWidget(reference);
         else sharedHeading->addWidget(reference);
         m_form->addWidget(shared);
@@ -3451,14 +3488,14 @@ void SmartTaxWorkspace::ArrangeFields()
             heading->setAlignment(Qt::AlignHCenter);
             layout->addWidget(heading);
             layout->addWidget(Label(salesSection?
-                QStringLiteral("已知当月准备抵扣的进项税额，推算当月应开具多少销项发票"):
-                QStringLiteral("已知当月已开具的增值税发票金额，推算当月应抵扣多少进项"),
+                QStringLiteral("场景描述：已知当月准备抵扣的进项税额，推算当月的销项发票应该开具多少"):
+                QStringLiteral("场景描述：已知当月已开具的增值税发票金额，推算当月应该抵扣多少进项"),
                 "smartTaxFieldLabel",section));
             if(salesSection) {
                 auto optionalCell=new QWidget(section);auto row=new QHBoxLayout(optionalCell);
                 row->setContentsMargins(0,0,0,0);row->setSpacing(8);
                 auto label=Label(QStringLiteral("当月准备抵扣的进项发票不含税金额（选填）"),"smartTaxFieldLabel",optionalCell);
-                label->setFixedWidth(350);row->addWidget(label);
+                label->setFixedWidth(320);row->addWidget(label);
                 auto edit=new QLineEdit(optionalCell);edit->setObjectName("smartTaxInput_creditBase");
                 edit->setAccessibleName(label->text());edit->setFixedHeight(26);
                 row->addWidget(edit,1);row->addWidget(Label(QStringLiteral("元"),"smartTaxSampleUnit",optionalCell));
@@ -3471,8 +3508,8 @@ void SmartTaxWorkspace::ArrangeFields()
             else {
                 m_fieldLabels.value(field)->setText(salesSection?
                     QStringLiteral("当月准备抵扣的进项发票税额"):
-                    QStringLiteral("当月开具的销项发票不含税金额"));
-                m_fieldLabels.value(field)->setFixedWidth(350);
+                    QStringLiteral("当月开具的增值税销项发票不含税金额"));
+                m_fieldLabels.value(field)->setFixedWidth(320);
                 m_inputs.value(field)->setFixedHeight(26);
                 layout->addWidget(m_fieldCells.value(field));
             }
@@ -3523,15 +3560,20 @@ void SmartTaxWorkspace::ArrangeFields()
             }
             m_form->addWidget(section);
         };
-        m_form->addSpacing(8);
+        auto separator=[this](){
+            auto line=new QFrame(m_inputForm);line->setFixedHeight(1);
+            line->setStyleSheet("background:#C7D9EE;border:0;");m_form->addWidget(line);
+        };
+        separator();
         addSection(true);
-        m_form->addSpacing(8);
+        separator();
         addSection(false);
         m_openReport->setText(primarySales?QStringLiteral("打开场景一完整报告"):
             QStringLiteral("打开场景二完整报告"));
         m_dualReport->setText(primarySales?QStringLiteral("打开场景二完整报告"):
             QStringLiteral("打开场景一完整报告"));
         m_form->addStretch();
+        separator();
         m_openReport->hide();
         auto helpLinks=new QHBoxLayout;
         for(bool abnormal:{false,true}) {

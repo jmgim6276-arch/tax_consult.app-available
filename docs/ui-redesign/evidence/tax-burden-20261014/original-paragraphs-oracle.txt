@@ -1,0 +1,8 @@
+********* Start testing of TaxBurdenPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : TaxBurdenPanelTest::initTestCase()
+PASS   : TaxBurdenPanelTest::originalParagraphs()
+PASS   : TaxBurdenPanelTest::originalOracle()
+PASS   : TaxBurdenPanelTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 288ms
+********* Finished testing of TaxBurdenPanelTest *********

@@ -13,13 +13,18 @@
 
 ## 本次行为与原文来源
 
+两张用户参考图已移至 `C:/Users/10255/Pictures/Screenshots/第二阶段/税负率控制测算/`，文件名仍为 `屏幕截图 2026-10-14 200923.png` 和 `屏幕截图 2026-10-14 200939.png`。实际复核SHA256分别仍为 `73d6ab4b5ad17fab84732deae9386742e2c041e54e3d3ad28d72bb02c44f0a9e` 和 `46daa30e114aca0cb3bd7dde28586362bb12ecc666e48813c79d2d6408bc5f31`，未换参考版本。
+
 - 两种倒算同屏，固定元；移除本页问号、全部分类和单位选择。
 - 可选进项不含税金额只记录草稿，不加入引擎请求。原 `qsflkzdlg.cpp` 第189行读取该值，但203行计算未使用。
 - 结果栏显示原calc1四段、calc2两段完整计算正文，不使用省略摘要。数值取不可变的引擎结果；原完整HTML保存及输入信息保留。
 - 79-R1用户裁决：原价税合计说明 `不含税金额 ÷ (1 + 税率)` 改为 `不含税金额 × (1 + 税率)`；原算法一直为乘法，数字不变。除这一公式符号外不改写原计算正文。
 - 参数变更使两组结果失效，两个清空操作各自独立；主计算保持worker及过期结果保护，次计算保持同步引擎。
 - 两个底部说明使用原seps/zzssfl、zzssflyc动画；准备脚本只在新目录将前六字节PPPPPP恢复GIF89a，其他字节不变。新资源provenance记原始与恢复后的SHA。
-- **行业增值税税负率选择依赖尚未完成**：原页面引用QZZSSFLDlg，但现有源码归档缺实现；通用TaxParameterDialog无该数据，行业预警图片实际为企业所得税。已请求用户提供此前组件位置。当前入口禁用并提示来源待补，手填税负率可继续；不得称弹窗验收通过。
+- **79-R3用户裁定（2026-10-15，本轮续做委托）**：用户先说明复用开票加点中的企业毛利率弹窗；未指定该弹窗中毛利率数值要作为VAT税负率回填。用户随后明确“好 的 你 接 管 ， 继 续 未 完 成 的”，执行Agent据此采用先前建议：VAT页面取Issue84的行业增值税历史参考值，交互复用企业毛利率弹窗的选择/确定/取消模式，不复用毛利率数据。
+- VAT数据来源：Issue84用户提供的行业增值税税负率参考图 `C:/Users/10255/Pictures/Screenshots/屏幕截图 2026-10-14 210914.png`，SHA256 `15dae44ba0a014371eadb37ac0fe92fcd50718d7aefae51e386a0be66d4f3263`，20项依次为农副产品加工3.5、食品饮料4.5、纺织品（化纤）2.25、纺织服装/皮革羽毛（绒）及制品2.91、造纸及纸制品5、建材产品4.98、化工产品3.35、医药制造业8.5、卷烟加工12.5、塑料制品业3.5、非金属矿物制品5.5、金属制品业2.2、机械交通运输设备3.7、电子通信设备2.65、工艺品及其他制造业3.5、电气机械及器材3.7、电力、热力生产和供应业4.95、商业批发0.9、商业零售2.5、其他3.5。数据作为历史测算参考，不宣称为现行官方行业税负率标准。
+- 弹窗交互参考只读固定源码 `120e170d1b8c8e05eff2f534ad575f9e65a2f289:app/invoiceupliftpanel.h`，SHA256 `bbfd9b9ac1d6c3d384d485a4a72267f56e1846d96b3822285eeaa939806c7033`，其中`Margins()`含22项企业毛利率，`MarginDialog`提供选择/确定/取消交互。本任务只复用交互合同；不复制开票加点业务组件、不引入这22项毛利率。
+- 新弹窗选择确认时回填对应VAT参考百分比；取消不改值；手工修改税负率时撤销行业选择标记；VAT双场景切换草稿记住行业索引，避免相同税率对应多个行业时恢复成错误行业。影响范围仅私有 `taxburdenpanel.h` 行业参考数据/弹窗，以及共享 `smarttaxworkspace.cpp` 的 VAT burden 字段行点击行为和该场景 `CaptureDraft`/`RestoreDraft` 的行业索引。唯一业务消费者为 `vat-sales` 与 `vat-credit` 双场景；没有新增公共接口或金额算法修改。新增选择/取消/重复值类型数据/手工改值/切换恢复测试已通过；精确Issue记录和协调者回执待回写。
 
 ## 验证及视觉预算
 
@@ -33,6 +38,33 @@
 - 完整business_engine Release编译通过，Qt5.9/MinGW5.3 i686、-O2、全局无-ffloat-store；EXE SHA256 `49f3a405a48b53a6dc1819b7d3b76feefc5ca57ebcaedf5776f58a35e3afdb3b`。不是仅UI壳构建。包级运行及视觉仍待验。
 - 两个原帮助资源共112/124帧均逐帧解码成功；实际弹窗播放、原生共享生命周期和新包运行待补。
 
+### 参考对齐后的N1（尚未纳入候选_01）
+
+补齐场景描述、分隔线、共同字段226px/金额字段320px对齐，并扩展主错误、过期回复及帮助重开测试。私有offscreen6/0/0通过。
+原生许可 `GUI-79-N1-20261014-B01`：私有4槽合计6/0/0、exit0、12913ms；包括两个说明动画实际播放、关闭和重开。共享双VAT合同通过，但全页`uiLifecycleAndCapture`在年薪规划出现外层纵向滚动9px（原断言失败），合计3/1/0、exit1、63171ms。0截图，两自有进程自然退出，已回执释放。salary段原生水平滚动为0，离屏12px现象未复现；不放宽年薪原断言或越界修年薪。
+
+诊断：全页测试函数体与11d经行尾标准化完全相同；应用原文件仅工作区双VAT分支改变。用 `python scripts/prepare-tax-burden-baseline.py` 导出固定11d的工作区源码，再以 `tests/tax-burden-baseline-test.pro` 构建差分目标，其他应用源保留同一11d版本。仅运行原`uiLifecycleAndCapture`并设置`SYY_SKIP_CAPTURE=1`，用于区别基线失败与本模块影响；原生执行单独排期，未执行前不认定年薪失败为历史问题。诊断原文件与证据保留，不修改其他工作树。
+
+### 2026-10-15 接管后增补
+
+用户“好 的 你 接 管 ， 继 续 未 完 成 的”授权执行Agent完成悬而未决的行业参考弹窗决策。采用Issue84行业VAT历史参考20项，复用Issue74毛利率弹窗的选择/确定/取消交互；不复用其22项毛利率。完整数据及图片/源码哈希见上文，值仅标作历史测算参考。
+
+- 私有 `tax-burden-panel-test` Qt5.9/MinGW5.3 Release offscreen：7通过/0失败/0跳过；涵盖216原oracle例、原文、双页面、动画生命周期和VAT参考选择/取消/切换草稿/手工修改。进程PID 20732，exit0；日志含EXE SHA、源码测试输出与时长。`QT_QPA_PLATFORM=offscreen`、截图变量unset，0图。Qt offscreen字体目录缺失警告保留；动画和几何原生结论不从offscreen外推。
+- 共享 `recordingTaxBurdenDual` 同Release/offscreen：3通过/0失败/0跳过；进程PID 18740，exit0；`SYY_SKIP_CAPTURE=1`，完整断言仍运行、捕图调用不执行、0图。日志含EXE SHA和测试输出。
+- 完整 `business_engine` Release编译通过，Qt5.9/MinGW5.3 i686 `-O2`，全局无`-ffloat-store`。这是构建，不替代原生页面验收或完整包验证。
+- `git diff --check`通过；测试目标发出Qt字体目录缺失及offscreen平台尺寸提示，不掩盖。两个测试进程均前台自然退出；无用户桌面GUI任务被本轮启动。
+- runner第一次启动未设置Qt/MinGW运行库PATH，private EXE以Windows错误码`3221225781`（缺失运行库）退出，测试没有开始；失败记录保留在`offscreen-N2-private-runner-dll-failure.txt`。补齐`--qt-bin`和`--mingw-bin`后重跑成功，正式结论只引用后续日志。
+- GitHub Issue首选GraphQL评论因`api.github.com/graphql` TLS handshake timeout失败；随后REST评论成功并可核验：[Issue79续做裁定](https://github.com/jmgim6276-arch/caishui-suiyue/issues/79#issuecomment-6191635286)。
+- 有界无抓图runner为 `scripts/run-tax-burden-test.py` SHA256 `9bf1af7bdcbd6b57c91c829b9d45b946c3aedd26984eb491b11c0ff3d08144eb`；后续offscreen复核日志 `offscreen-N2-private.txt` 与 `offscreen-N2-shared.txt` 含具体PID、EXE SHA、QPA模式、退出码和原始测试输出。两次`window.show()`运行在offscreen平台，`SYY_SKIP_CAPTURE=1`、截图变量unset，证据目录PNG数0；这不是原生Windows GUI验收。
+- native差分任务使用同一脚本的`--native --slot uiLifecycleAndCapture --timeout 90`单槽；脚本拒绝headless QPA并清除截图变量。基线与当前EXE、固定11d源码及测试源SHA已回报协调者，等待78/其他先行GUI释放和分别发放开始ID。未获开始ID前不声称原生差分已跑。
+- 本轮再次离屏运行完整`uiLifecycleAndCapture`（PID 40436，exit1，0图）。它跑过双VAT场景，随后在独立月薪分页100行表的`verticalScrollBar()->maximum()`断言以实际1/期望0失败（`tests/smart-tax-test.cpp:3917`）。该月薪区域不属于Issue79范围，保留失败日志，不修改其他模块。它与N1原生年规划9px失败是两条不同证据，不能相互覆盖或归因。
+- 最终两列按钮弹窗修订后重编并重跑N3：私有PID35052 `7/0/0`，EXE SHA `7b2a1872db95d8fbae36ef56edcf2fbc2a39b1a1ce2a765981335c76d47a2c31`；shared dual PID35916 `3/0/0`，EXE SHA `e9692116b10d00df668a2f8435e927311a3dfef05612dfdd758326ae6e1f0cb7`；N3 full-slot PID34844仍在月薪分页处`1 != 0`失败，日志保留。三者使用同一runner SHA，上述日志带PID和源程序SHA。QT offscreen，无截图变量，测试自身屏幕捕图入口被关闭；非原生视觉结论。
+- N3完整业务构建EXE `build/business-engine/release/caishui-ui-shell.exe` SHA `30530d258977eebfed84a8600536cf4399623a62e77f62e4bec8d17ce888d19e`，使用Qt5.9/MinGW5.3 i686 `business_engine` Release `-O2`且无全局`-ffloat-store`。
+- 给协调者复核后，无抓图runner再加固：当前 `scripts/run-tax-burden-test.py` SHA256 `09cb19c71fb85ea6b7a94b5fcc50e0115bff7eac9b8f615a7e83b1554c7b74ef`，启动前必须匹配预期EXE SHA且拒覆盖日志；最多90秒、超时终止并在有界等待后记录实际退出码/释放状态；native模式只允许Windows `windows` QPA，并显式设置Qt5.9官方 `plugins/platforms/qwindows.dll` 路径。插件SHA256 `1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f`。
+- 以加固runner对最终两列选择弹窗二进制复核N4：私有PID40524，EXE SHA `7b2a1872db95d8fbae36ef56edcf2fbc2a39b1a1ce2a765981335c76d47a2c31`，7/0/0；共享PID36480，EXE SHA `e9692116b10d00df668a2f8435e927311a3dfef05612dfdd758326ae6e1f0cb7`，3/0/0。两次运行前精确SHA相符、QPA offscreen、截图路径unset、exit0、子进程释放，日志在`offscreen-N4-private.txt`与`offscreen-N4-shared.txt`。它们仍只是离屏结果。
+- 协调者审查后补齐未启动/异常情况下的PID、子进程实际退出字段及有界清理；目前 `scripts/run-tax-burden-test.py` SHA256 `29a21207ddf328c137bd26416aab5ffdf3e19fdc90606308d1663370444a4a46`。N5最终EXE校验后offscreen复测：私有PID40308 7/0/0、共享PID32428 3/0/0，均`child_exit_code=0`且`process_released=true`，日志分别`offscreen-N5-private.txt`及`offscreen-N5-shared.txt`。Native两端同跑此脚本、同一`--qt-bin/--mingw-bin`路径和Windows QPA。
+- 当前差分身份：11d基线EXE `build/tax-burden-panel-test/release/tax-burden-baseline-test.exe` SHA `8ff730ad45552a9aaf95bfd237b57fc6406bf57e54c68b9fdbf8e6277e48c673`；当前shared比较EXE `build/smart-tax-test-next/release/smart-tax-test.exe` SHA `e9692116b10d00df668a2f8435e927311a3dfef05612dfdd758326ae6e1f0cb7`，源`app/smarttaxworkspace.cpp` SHA `4e7890670d11f274ac9a35d3f40cf9b9dd6410d0e977682c8c7dc9ac030a08b1`。基线测试slot与当前相同；两次原生验证必须分开拿开始ID及释放回执。
+
 ## 交付和恢复
 
 现役统一包仍为 `财税工资_全模块整合_20261013_01/START.cmd`，runtime `218e2d329171f54a4b756b75c89b1cad48f9b402`，manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`，EXE `3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f`。
@@ -40,3 +72,9 @@
 源码回退另worktree使用11d；运行回退 `财税工资_统一整合_20261010_02` 整目录。
 奖金额外39px历史压力失败、干净Windows/生产账号/全部原报告等价未验、新统一包用户整体验收待记均不变。
 当前无用户验收结论，不自行合并、发布、部署、清理或委派。
+
+### 已提交源码阶段与候选_01
+
+Draft [PR129](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/129) 初阶段head及远端peeled tag均为 `355a9bd46afa67257b84ee32bf2e7495b9f89cb2` / `checkpoint/20261014-tax-burden-inline-source`。实际三个Source checks为FAILURE，逐项annotation说明账户付款或支出限额导致job未启动，不能替换为通过。
+
+保留候选 `C:/Users/10255/Documents/财税分析工具验收/税负率控制_20261014_01/START.cmd`，绑定355源码；manifest `fa9af33cdb05a3e0c8eff311eeecd54d7a34e82a229f6996de39535373d43661`、EXE `49f3a405a48b53a6dc1819b7d3b76feefc5ca57ebcaedf5776f58a35e3afdb3b`。5530文件长度/SHA256全匹配，移除开发工具PATH后的包内健康、匿名财务/税务HTML和PPTX生成offscreen通过，含149文章/1506合同。不是原生包试用或用户验收；新增参考对齐不在该候选内，后续另建目录。证据在[evidence/tax-burden-20261014](evidence/tax-burden-20261014)。

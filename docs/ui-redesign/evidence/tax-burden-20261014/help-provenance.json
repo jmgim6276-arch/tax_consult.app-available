@@ -1,0 +1,22 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/79",
+  "source": "Original seps assets referenced by qsflkzdlg.cpp",
+  "files": [
+    {
+      "original": "zzssfl",
+      "originalSha256": "0272bec802f4b021412abb12c2507a17d3853024c1e87546e18efff5407c00a0",
+      "file": "zzssfl.gif",
+      "sha256": "e6750e89afa0128c3eb927889e5c499d12ae224de4e5ffdb970d46658a60f581",
+      "bytes": 335056,
+      "change": "Only bytes 0..5: PPPPPP -> GIF89a"
+    },
+    {
+      "original": "zzssflyc",
+      "originalSha256": "ba84941afbe76bbcf44678e3322e118d1cc2c75188dfd1d791da02edeec2a0e5",
+      "file": "zzssflyc.gif",
+      "sha256": "d4d0c5298f661c82d669ce1fd624e538d3b3855807912e4582b5fc8a7567329e",
+      "bytes": 467088,
+      "change": "Only bytes 0..5: PPPPPP -> GIF89a"
+    }
+  ]
+}
