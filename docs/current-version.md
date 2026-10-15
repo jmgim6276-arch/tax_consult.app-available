@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-15 采购比价错误态截图准备（Issue75，未合并）
+
+- 用户已授权新增一轮“仅错误态”单图，不重拍V1/V2初始态或结果态。测试源 `tests/procurement-visual-capture-test.cpp` 增加 `errorStateWithoutCapture` 与 `authorizedErrorStateOnly`：离屏专测3通过/0失败/0跳过，exit 0；Qt 5.9/MinGW 5.3 i686 Release截图runner SHA256 `14c929a5e89abbdff86538fc2ba7f730587b6405be79deac5954303ed8e8c9c4`，测试源SHA256 `7db1dfc29ccb9ca3a8fc48d28b9206821fb0fe2058ecb092c90a0fa10d357af7e`。唯一拟输出目录 `build/procurement-visual-error-only-round-03` 已核不存在；槽位只保存 `03-inline-error-1248x828.png` 和回执文本。
+- 已向Issue75协调者请求新的一次性GUI开始ID及原生时段；投递确认不等同协调回执。等待明确ID前不启动窗口。候选运行身份保持不变：源码 `f9d5d870f2d888857e53d2646dad9159765a1edd` / EXE `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c` / manifest `9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5`；PR125仍OPEN/Draft，已核head `fed3ba161b3f9c4abfe6b1a6373c09f767d9b009`，其3项checks因账单限制未启动并显示FAILURE。
+- 本检查点 `checkpoint/20261015-procurement-error-only-75`，base `fed3ba161b3f9c4abfe6b1a6373c09f767d9b009`，运行状态 `unchanged:f9d5d870f2d888857e53d2646dad9159765a1edd`；回退 `checkpoint/20261014-procurement-visual-status-75`。下一步：取得协调者新ID后仅运行错误态槽一次，检查唯一图并记录SHA；无论结果如何，不自动重拍。
+
 ## 2026-10-14 采购比价独立阶段（Issue75，未合并）
 
 - 视觉测试与证据检查点 `checkpoint/20261014-procurement-visual-editor-75` 已提交并推送：`1d477be9ee495ceecd897f165e2cae5a88971ea6`，base `8decf7837ecb79e5478b38e499383fff3ef33e19`，远端branch head及annotated tag peeled目标已核为同一提交。PR125为OPEN/Draft；该head的3个GitHub checks均FAILURE，jobs的steps为空，annotation说明账单/支出额度使job未启动，不是运行后的代码失败，也不是SUCCESS（[run A](https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38572855869)、[run B](https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38572805992)、[run C](https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38572846956)）。本阶段只改测试/证据，运行源码及候选身份不变 `f9d5d870f2d888857e53d2646dad9159765a1edd` / EXE `05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c` / manifest `9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5`。V2截图证据、失败及新一轮无图诊断见本节下一条。回退本阶段为 `checkpoint/20261014-procurement-visual-handoff-75`。下一步等用户决定是否另批一轮补错误态图；若批准，向协调者申请全新GUI开始ID，并继续绑定和记录候选验收。

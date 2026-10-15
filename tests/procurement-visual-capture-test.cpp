@@ -26,6 +26,53 @@ private slots:
         QTest::mouseDClick(noSale->viewport(),Qt::LeftButton,Qt::NoModifier,cellRect.center());
         QTRY_VERIFY(noSale->findChild<QLineEdit*>("procurementQuoteEditor")&&noSale->findChild<QLineEdit*>("procurementQuoteEditor")->isVisible());
     }
+    void errorStateWithoutCapture()
+    {
+        MainWindow window;window.resize(1248,828);window.show();QTest::qWait(30);
+        SmartTaxWorkspace* workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        QVERIFY(workspace->OpenScenario("procurement"));QCoreApplication::processEvents();
+        auto panel=static_cast<ProcurementUi::Panel*>(workspace->findChild<QWidget*>("procurementPanel"));QVERIFY(panel&&panel->isVisible());
+        panel->Calculate();QTRY_VERIFY(panel->Result(0).ok&&panel->Result(1).ok);
+        auto noSale=panel->findChild<QTableWidget*>("procurementNoSaleTable");QVERIFY(noSale);
+        noSale->item(0,2)->setText(QStringLiteral("not-a-price"));panel->Calculate();
+        auto noSaleError=panel->findChild<QLabel*>("procurementNoSaleError");
+        auto saleError=panel->findChild<QLabel*>("procurementSaleError");QVERIFY(noSaleError&&saleError);
+        QTRY_VERIFY(noSaleError->isVisible());QVERIFY(saleError->isVisible());
+        QCOMPARE(noSale->item(0,2)->text(),QStringLiteral("not-a-price"));
+        QVERIFY(!panel->Result(0).ok);QVERIFY(panel->Result(1).ok);
+        QCOMPARE(saleError->text(),panel->Result(1).conclusion);
+        QCOMPARE(noSale->item(0,2)->text(),QStringLiteral("not-a-price"));
+    }
+    void authorizedErrorStateOnly()
+    {
+        const QString destination=QString::fromLocal8Bit(qgetenv("SYY_PROCUREMENT_CAPTURE_DIR"));
+        QVERIFY2(!destination.isEmpty(),"Set the approved error-only output folder.");
+        QVERIFY(!QDir(destination).exists());
+        MainWindow window;window.resize(1248,828);window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        SmartTaxWorkspace* workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        QVERIFY(workspace->OpenScenario("procurement"));QCoreApplication::processEvents();
+        auto panel=static_cast<ProcurementUi::Panel*>(workspace->findChild<QWidget*>("procurementPanel"));QVERIFY(panel&&panel->isVisible());
+        panel->Calculate();QTRY_VERIFY(panel->Result(0).ok&&panel->Result(1).ok);
+        auto noSale=panel->findChild<QTableWidget*>("procurementNoSaleTable");QVERIFY(noSale);
+        QTRY_COMPARE(noSale->verticalScrollBar()->maximum(),0);
+        noSale->item(0,2)->setText(QStringLiteral("not-a-price"));panel->Calculate();
+        auto noSaleError=panel->findChild<QLabel*>("procurementNoSaleError");
+        auto saleError=panel->findChild<QLabel*>("procurementSaleError");QVERIFY(noSaleError&&saleError);
+        QTRY_VERIFY(noSaleError->isVisible());QVERIFY(saleError->isVisible());
+        QCOMPARE(noSale->item(0,2)->text(),QStringLiteral("not-a-price"));
+        QVERIFY(!panel->Result(0).ok);QVERIFY(panel->Result(1).ok);
+        QCOMPARE(saleError->text(),panel->Result(1).conclusion);
+        QCOMPARE(noSale->item(0,2)->text(),QStringLiteral("not-a-price"));
+        QCoreApplication::processEvents();QVERIFY(window.size()==QSize(1248,828));
+        QVERIFY(QDir().mkpath(destination));
+        const QString imagePath=QDir(destination).filePath(QStringLiteral("03-inline-error-1248x828.png"));
+        QVERIFY(window.grab().save(imagePath));
+        QFile evidence(QDir(destination).filePath(QStringLiteral("round.txt")));
+        QVERIFY(evidence.open(QIODevice::WriteOnly|QIODevice::Text));
+        const QByteArray description="Authorized separate error-only round; one image only; 1248x828; no initial/result recapture.\n";
+        QCOMPARE(evidence.write(description),qint64(description.size()));QVERIFY(evidence.flush());
+    }
     void authorizedRound()
     {
         const QString destination=QString::fromLocal8Bit(qgetenv("SYY_PROCUREMENT_CAPTURE_DIR"));

@@ -1,5 +1,13 @@
 # 采购比价 Issue75
 
+## 2026-10-15：授权的错误态单图回合准备
+
+用户在本会话回复“授权”，仅批准新增一轮错误态截图。此授权不重置V1/V2轮次，也不允许重拍初始态或双结果态。协调者为 `Codex / 本机codex_tui / 01a13595-be84-7423-8a84-0296b2ee751e`；执行回邮 `Codex / 本机codex_tui / 01a135a3-027f-7202-933d-8c1193f02017`。已直接请求新的一次性Windows GUI开始ID与时段，工具确认投递但尚无协调回执；未启动原生窗口。
+
+冻结测试源SHA256 `7db1dfc29ccb9ca3a8fc48d28b9206821fb0fe2058ecb092c90a0fa10d357af7e`；Qt 5.9 / MinGW 5.3 i686 Release截图runner SHA256 `14c929a5e89abbdff86538fc2ba7f730587b6405be79deac5954303ed8e8c9c4`。离屏 `errorStateWithoutCapture` 3通过/0失败/0跳过，exit 0：非法报价使无销售模式结果失效，并保留考虑销售模式的有效结果及结论。此验证不等价原生截图观察。
+
+收到全新ID后唯一允许运行 `authorizedErrorStateOnly` 一次，窗口1248×828，唯一输出目录 `C:/Users/10255/.paseo/worktrees/1j4cssp1/long-porcupine/build/procurement-worktree-75/build/procurement-visual-error-only-round-03`。目录在申请前核实不存在；预期只产生 `03-inline-error-1248x828.png` 与 `round.txt`，不得重拍前两种状态。若失败则保留输出/日志并停止，不自动重试。候选运行源码f9d5d870f2d888857e53d2646dad9159765a1edd、EXE05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c、manifest9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5不变；PR125 Draft，申请时核到head `fed3ba161b3f9c4abfe6b1a6373c09f767d9b009`。用户候选验收尚未发生。
+
 ## GUI-75-V2截图、失败及无图诊断
 
 用户明确额外批准1轮、最多3图；协调者分配 `GUI-75-V2-EXTRA-20261014-B02`。B01只在启动前的哈希字符串校验失败，未开窗口、未运行slot、没有生成文件，不消耗V2图片轮数。B02核对修复前截图runner EXE SHA256 `9559f3a082a88cd28b2851a300fec8b4d6da7cd0a3bd71da087a2a70e60d2df1`后仅运行 `authorizedRound`；Windows平台、Qt5.9/MinGW5.3、Fusion、微软雅黑UI10、产品QSS、DPI属性、图标、窗口1248×828。slot退出1且已释放；不重试。
