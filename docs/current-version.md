@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## Issue 82 模块开发阶段（2026-10-15，待验）
+
+仅本分支互联网劳务页面，检查点 `checkpoint/20261015-internet-labor-inline-draft`；业务起点／源码回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，PR 目标 main。统一现役包及下文验收结论不变。
+
+本模块完成蓝白季度输入、固定元、社保及专项弹窗接入、内联结果宽度适配和旧结果缓存清理。当前完整业务 Release EXE SHA256 `47f0c3fd804688aa65ac0124c163ac9161ed111ec80042689f6da3f0434e2c4b`；候选暂存 `build/internet-labor-candidate-declared/START.cmd`。运行状态 `pending:checkpoint/20261015-internet-labor-inline-draft`，不得称为同屏可验收版。候选最终源码与manifest身份由包内清单记录。
+
+本轮引擎定向15 Pass/0 Fail，正式字体/QSS无模态offscreen专属5 Pass/0 Fail；结构静态检查通过。完整包offscreen依赖健康、149文库/1506合同及匿名财税HTML/PPTX安装验证通过，不代表原生窗口或报告视觉等价。原生完整交互/固定尺寸测试待执行；offscreen弹窗崩溃、完整内容高度限制及基线5项失败保留。基础包两份报销模板hash历史差异已实核，未修改现役包。
+
+下一步：核原生零截图结果，确认重复参数呈现选择，完成适用回归/完整候选后提交用户试用；不合并、不客户发布。详见 [本模块记录](ui-redesign/INTERNET_LABOR_20261014.md)及 [Issue82](https://github.com/jmgim6276-arch/caishui-suiyue/issues/82)。运行回退继续使用下文现役整目录。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 唯一现役检查点与运行包

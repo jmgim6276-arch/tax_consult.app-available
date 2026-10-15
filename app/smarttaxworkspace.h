@@ -130,7 +130,10 @@ private:
     void OpenDeductionItems();
     void OpenIncomeFormsSocialContribution();
     void OpenIncomeFormsDeductionItems();
+    void OpenInternetLaborSocialContribution();
+    void OpenInternetLaborDeductionItems();
     void UpdateIncomeFormsResultGeometry();
+    void UpdateInternetLaborResultGeometry();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QFrame* m_annualFrameOuter = nullptr;
@@ -189,6 +192,8 @@ private:
     DeductionSnapshot m_deductions;
     SocialContributionRules m_incomeFormsSocialRules;
     DeductionSnapshot m_incomeFormsDeductions;
+    SocialContributionRules m_internetLaborSocialRules;
+    DeductionSnapshot m_internetLaborDeductions;
     QMap<QString,QLabel*> m_fieldErrors;
     QMap<QString,QVariantMap> m_drafts;
     QMap<QString,QVariantMap> m_initialDrafts;

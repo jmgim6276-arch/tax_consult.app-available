@@ -1,4 +1,5 @@
 #include "smarttaxworkspace.h"
+#include "internetlaborpanel.h"
 #include "bonusplanningpanel.h"
 #include "severancepanel.h"
 #include "dialogs/taxparameterdialog.h"
@@ -1829,6 +1830,15 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
+    if(CurrentScenario().id=="internet-labor") {
+        m_body->setOrientation(Qt::Vertical);
+        m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
+        if(m_bodyLineLayout)m_bodyLineLayout->setAlignment(m_body,Qt::AlignTop);
+        m_bodyLead->hide();m_bodyTrail->hide();m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        UpdateInternetLaborResultGeometry();return;
+    }
     if(CurrentScenario().id=="people-planning") {
         if(m_bodyLineLayout)m_bodyLineLayout->setAlignment(m_body,Qt::Alignment());
         m_body->setOrientation(Qt::Vertical);
@@ -1949,6 +1959,7 @@ void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
     if(m_home->isVisible()) QTimer::singleShot(0,this,[this](){FilterCategories();});
     if(m_detail->isVisible()) QTimer::singleShot(0,this,[this](){
         UpdateBodyLayout();
+        if(CurrentScenario().id=="internet-labor")UpdateInternetLaborResultGeometry();
         if(CurrentScenario().id=="annual-planning" && !m_resultHtml.isEmpty())
             UpdateAnnualResultGeometry();
         if(CurrentScenario().id=="multi-source-income")UpdateMultiSourceResultGeometry();
@@ -2009,6 +2020,21 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    if(m_formScenarioId=="internet-labor") {
+        m_result->setProperty("internetLaborOriginalHtml",QString());
+        m_body->setOrientation(Qt::Horizontal);
+        m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+        for(int index=0;index<2;++index) {
+            m_body->widget(index)->setMinimumHeight(0);m_body->widget(index)->setMaximumHeight(QWIDGETSIZE_MAX);
+        }
+        m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        m_formScroll->setMinimumHeight(0);m_formScroll->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        QFont resultFont(QStringLiteral("Microsoft YaHei UI"));resultFont.setPixelSize(15);m_result->setFont(resultFont);
+        m_detail->setMinimumHeight(0);setMinimumHeight(0);
+    }
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2123,6 +2149,7 @@ void SmartTaxWorkspace::ChangeScenario()
     const int unit=m_drafts.value(scenario.id).value("_unit").toInt();
     m_currentUnit=unit==int(SmartTaxRequest::TenThousandYuan)?SmartTaxRequest::TenThousandYuan:SmartTaxRequest::Yuan;
     if(scenario.id=="batch-planning")m_currentUnit=SmartTaxRequest::Yuan;
+    if(scenario.id=="internet-labor")m_currentUnit=SmartTaxRequest::Yuan;
     {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
     UpdateMaterialLinks();
     m_description->setText(Presentation(scenario.id).value("description").toString(scenario.description));
@@ -2193,10 +2220,10 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(QVBoxLayout* detailLayout=qobject_cast<QVBoxLayout*>(m_detail->layout())) {
         const bool salaryCategory=m_categoryIndex==0;
-        detailLayout->setContentsMargins(sixModes || equity?10:sample?(scenario.id=="annual-planning"?36:31):salaryCategory?35:20,
-            sixModes?10:equity?2:salaryCategory?37:sample?25:dualVat?10:16,
-            sixModes || equity?10:sample?(scenario.id=="annual-planning"?36:31):salaryCategory?35:20,sixModes || equity?10:sample?18:20);
-        detailLayout->setSpacing(sixModes?0:sample?4:8);
+        detailLayout->setContentsMargins(sixModes || equity?10:scenario.id=="internet-labor"?14:sample?(scenario.id=="annual-planning"?36:31):salaryCategory?35:20,
+            sixModes?10:equity?2:scenario.id=="internet-labor"?10:salaryCategory?37:sample?25:dualVat?10:16,
+            sixModes || equity?10:scenario.id=="internet-labor"?14:sample?(scenario.id=="annual-planning"?36:31):salaryCategory?35:20,sixModes || equity?10:scenario.id=="internet-labor"?12:sample?18:20);
+        detailLayout->setSpacing(sixModes?0:sample?4:scenario.id=="internet-labor"?5:8);
     }
     m_form->setSpacing(equity?0:sample?20:multiSource?1:sixModes || propertySale?2:8);
     m_bodyLead->setFixedWidth(dualVat?99:annualSample?66:0);
@@ -2267,21 +2294,21 @@ void SmartTaxWorkspace::ChangeScenario()
     m_recordingCategory->setVisible(salaryCategory);
     if(salaryCategory) {m_recordingCategory->move(sample && scenario.id=="annual-planning"?36:35,13);
         m_recordingCategory->raise();}
-    findChild<QPushButton*>("smartTaxBack")->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity);
-    m_unitLabel->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity);m_unit->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity);
-    m_description->setVisible(!sixModes && !dualVat && !equity);
+    findChild<QPushButton*>("smartTaxBack")->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && scenario.id!="internet-labor");
+    m_unitLabel->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && scenario.id!="internet-labor");m_unit->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && scenario.id!="internet-labor");
+    m_description->setVisible(!sixModes && !dualVat && !equity && scenario.id!="internet-labor");
     // The complete basis remains available through help and in the saved report.
     // Keeping its long paragraph outside the viewport pushed results off the page.
     m_basis->hide();
     m_materialLinks->hide();
     m_materialMenuButton->setVisible(!sample && m_materialGrid->count()>1);
     m_sourceHelp->setVisible(!sample);
-    m_supportRow->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !dualVat && !equity);
+    m_supportRow->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !dualVat && !equity && scenario.id!="internet-labor");
     if(sample)m_sourceInfoRow->hide();
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison && !batch);m_export->setVisible(!sample && !comparison);
-    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income");
+    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income" && scenario.id!="internet-labor");
     m_result->setContextMenuPolicy(scenario.id=="annual-planning"?
         Qt::NoContextMenu:Qt::CustomContextMenu);
     if(!multiSource && !dualVat) {
@@ -2364,7 +2391,17 @@ void SmartTaxWorkspace::ChangeScenario()
         equity?QSizePolicy::Maximum:QSizePolicy::Preferred);
     m_calculate->setAccessibleName(m_calculate->text());
     m_export->setText(report?QStringLiteral("保存 HTML 报告"):QStringLiteral("保存测算单"));
-    m_unit->setEnabled(scenario.id!="equity-structure" && !batch);
+    m_unit->setEnabled(scenario.id!="equity-structure" && !batch && scenario.id!="internet-labor");
+    if(scenario.id=="internet-labor") {
+        m_body->setOrientation(Qt::Vertical);
+        m_body->setHandleWidth(6);
+        m_bodyLead->hide();m_bodyTrail->hide();
+        m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_inputTitle->setText(QStringLiteral("全年互联网劳务与扣除条件"));
+        m_resultTitle->setText(QStringLiteral("逐月预扣与年度汇算"));
+    }
     if(scenario.id=="salary") {
         setMinimumHeight(0);m_detail->setMinimumHeight(0);
         m_description->hide();m_sourceInfoRow->hide();m_supportRow->hide();m_status->hide();
@@ -2512,15 +2549,33 @@ void SmartTaxWorkspace::ChangeScenario()
         }
         const bool peopleFieldAction=scenario.id=="people-planning" &&
             (f.id=="social" || f.id=="special");
+        const bool internetLaborFieldAction=scenario.id=="internet-labor" &&
+            (f.id=="social" || f.id=="special");
         const bool annualFieldAction=scenario.id=="annual-planning" &&
             (f.id=="gross" || f.id=="social" || f.id=="special");
         const bool incomeFormsFieldAction=scenario.id=="income-forms" &&
             (f.id=="social" || f.id=="special");
         if((scenario.id!="annual-planning" || annualFieldAction) &&
             (scenario.id!="income-forms" || incomeFormsFieldAction) &&
-            (scenario.id!="people-planning" || peopleFieldAction)) {
+            (scenario.id!="people-planning" || peopleFieldAction) &&
+            (scenario.id!="internet-labor" || internetLaborFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
-            if(incomeFormsFieldAction) {
+            if(internetLaborFieldAction) {
+                help->setText(QString());help->setIcon(AnnualFieldIcon(true));
+                help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
+                help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
+                help->setAccessibleName(QStringLiteral("编辑")+f.label);
+                const bool socialAction=f.id=="social";
+                help->setToolTip(socialAction?QStringLiteral("配置地区社保与公积金"):
+                    QStringLiteral("配置专项附加扣除"));
+                inputRow->addWidget(help);
+                connect(help,&QToolButton::clicked,this,socialAction?
+                    &SmartTaxWorkspace::OpenInternetLaborSocialContribution:
+                    &SmartTaxWorkspace::OpenInternetLaborDeductionItems);
+                if(!socialAction)connect(qobject_cast<QLineEdit*>(input),&QLineEdit::textChanged,this,[this](){
+                    m_internetLaborDeductions=DeductionSnapshot();
+                });
+            } else if(incomeFormsFieldAction) {
                 help->setText(QString());help->setIcon(AnnualFieldIcon(true));
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
@@ -3314,6 +3369,10 @@ void SmartTaxWorkspace::ArrangeFields()
             else deductionGrid->addWidget(m_fieldCells.value(id),0,id=="social"?0:id=="fund"?1:2);
         }
         m_form->addWidget(fields);m_fieldGrids<<grid<<deductionGrid;
+        return;
+    }
+    if(scenario.id=="internet-labor") {
+        InternetLaborPanel::BuildInput(m_inputForm,m_form,m_fieldCells,m_inputs,m_fieldLabels);
         return;
     }
     if(scenario.id=="property-sale") {
@@ -4475,7 +4534,7 @@ void SmartTaxWorkspace::RefreshEquityBoard()
 
 void SmartTaxWorkspace::ChangeUnit(int index)
 {
-    if(CurrentScenario().id=="monthly-payroll") {
+    if(CurrentScenario().id=="monthly-payroll" || CurrentScenario().id=="internet-labor") {
         const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
     }
     SmartTaxRequest::Unit unit=index==0 ? SmartTaxRequest::Yuan : SmartTaxRequest::TenThousandYuan;
@@ -4644,6 +4703,8 @@ void SmartTaxWorkspace::InvalidateResult()
     }
     if(CurrentScenario().id=="multi-source-income")
         m_result->setProperty("multiSourceOriginalHtml",QVariant());
+    if(CurrentScenario().id=="internet-labor")
+        m_result->setProperty("internetLaborOriginalHtml",QString());
     m_dualResultHtml.clear();
     if(m_dualReport)m_dualReport->setEnabled(false);
     if(CurrentScenario().id=="people-planning" && m_records) {
@@ -4709,6 +4770,11 @@ void SmartTaxWorkspace::InvalidateResult()
         m_result->setAccessibleDescription(hadResult?QStringLiteral("参数已变更，请重新测算"):QStringLiteral("尚未测算"));
         UpdateBossIncomeResultGeometry();
     }
+    if(CurrentScenario().id=="internet-labor") {
+        m_result->setProperty("internetLaborOriginalHtml",QString());
+        m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
+        UpdateInternetLaborResultGeometry();
+    }
     if(IsSampleScenario(CurrentScenario().id)) UpdateBodyLayout();
 }
 
@@ -4759,6 +4825,7 @@ void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
         input=findChild<QComboBox*>("severanceRegion");
     if(input) input->setFocus();
     if(CurrentScenario().id=="boss-income") {m_bossElapsed->clear();UpdateBossIncomeResultGeometry();}
+    if(CurrentScenario().id=="internet-labor")UpdateInternetLaborResultGeometry();
     if(IsSampleScenario(CurrentScenario().id)) UpdateBodyLayout();
 }
 
@@ -4976,6 +5043,53 @@ void SmartTaxWorkspace::OpenIncomeFormsDeductionItems()
         .arg(m_incomeFormsDeductions.result.monthlySpecialCents/100.0,0,'f',2));
 }
 
+void SmartTaxWorkspace::OpenInternetLaborSocialContribution()
+{
+    if(CurrentScenario().id!="internet-labor" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    const quint64 revision=m_revision;
+    SocialContributionDialog dialog(m_internetLaborSocialRules,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    if(revision!=m_revision || CurrentScenario().id!="internet-labor" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    const SocialContributionRules selection=dialog.Selection();
+    QString error;
+    if(!SocialContribution::IsCurrent(selection,&error)){ShowError(error,"social");return;}
+    m_internetLaborSocialRules=selection;
+    const SocialContributionResult amounts=SocialContribution::Calculate(selection,0);
+    for(const auto& value:QList<QPair<QString,qint64>>{{QStringLiteral("social"),amounts.employeeSocial},
+            {QStringLiteral("fund"),amounts.employeeHousing}}) {
+        if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(value.first))) {
+            const QSignalBlocker blocker(edit);edit->setText(QString::number(value.second/100.0,'f',2));
+        }
+    }
+    Invalidate();
+    m_status->setText(QStringLiteral("已确认 %1 社保与公积金；本页使用每月个人承担金额。")
+        .arg(selection.regionName));
+}
+
+void SmartTaxWorkspace::OpenInternetLaborDeductionItems()
+{
+    if(CurrentScenario().id!="internet-labor" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    const quint64 revision=m_revision;
+    DeductionItemsDialog dialog(m_internetLaborDeductions,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    if(revision!=m_revision || CurrentScenario().id!="internet-labor" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    const DeductionSnapshot selection=dialog.Selection();
+    QString error;
+    if(!DeductionItems::IsCurrent(selection,&error)){ShowError(error,"special");return;}
+    m_internetLaborDeductions=selection;
+    if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value("special"))) {
+        const QSignalBlocker blocker(edit);
+        edit->setText(QString::number(selection.result.monthlySpecialCents/100.0,'f',2));
+    }
+    Invalidate();
+    m_status->setText(QStringLiteral("已确认每月专项附加扣除 %1 元。")
+        .arg(selection.result.monthlySpecialCents/100.0,0,'f',2));
+}
+
 void SmartTaxWorkspace::UpdateIncomeFormsResultGeometry()
 {
     if(CurrentScenario().id!="income-forms" || m_resultHtml.isEmpty())return;
@@ -4995,6 +5109,49 @@ void SmartTaxWorkspace::UpdateIncomeFormsResultGeometry()
         browser->verticalScrollBar()->setValue(0);browser->horizontalScrollBar()->setValue(0);
         static_cast<ResultBrowser*>(browser)->FinishReveal();
     }
+}
+
+void SmartTaxWorkspace::UpdateInternetLaborResultGeometry()
+{
+    if(CurrentScenario().id!="internet-labor" || !m_body || !m_inputForm || !m_result)return;
+    m_body->setOrientation(Qt::Vertical);m_body->setHandleWidth(6);
+    m_form->invalidate();m_form->activate();m_inputForm->updateGeometry();
+    const int bodyWidth=qMax(420,m_body->width());
+    const int contentWidth=qMax(320,bodyWidth-64);
+    const int inputFormHeight=qMax(150,m_form->sizeHint().height());
+    m_formScroll->setFixedHeight(inputFormHeight+4);
+    m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    const QString original=m_result->property("internetLaborOriginalHtml").toString();
+    int fontPixels=14;
+    qreal contentHeight=0;
+    if(!original.isEmpty()) {
+        const int viewportHeight=qMax(1,m_detail->height());
+        const int reserved=qMax(300,inputFormHeight+190);
+        const int resultBudget=qMax(170,viewportHeight-reserved);
+        for(int size : {14,13,12,11,10}) {
+            const qreal measured=InternetLaborPanel::MeasureCompleteResult(m_result,original,contentWidth,size);
+            fontPixels=size;contentHeight=measured;
+            if(measured+8<=resultBudget)break;
+        }
+        InternetLaborPanel::SetCompleteResultSize(m_result,original,contentWidth,fontPixels);
+    } else {
+        m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        contentHeight=qMax(qreal(120),m_result->document()->size().height());
+    }
+    const int resultHeight=qMax(120,int(std::ceil(contentHeight))+8);
+    m_result->setFixedHeight(resultHeight);
+    m_body->widget(0)->layout()->activate();
+    m_body->widget(1)->layout()->activate();
+    const int inputHeight=m_body->widget(0)->layout()->sizeHint().height();
+    const int resultPanelHeight=m_body->widget(1)->layout()->sizeHint().height();
+    const int total=inputHeight+resultPanelHeight+m_body->handleWidth();
+    if(m_body->minimumHeight()!=total || m_body->maximumHeight()!=total) {
+        m_body->setMinimumHeight(total);m_body->setMaximumHeight(total);m_body->setFixedHeight(total);
+        m_body->setSizes(QList<int>()<<inputHeight<<resultPanelHeight);
+    }
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
 void SmartTaxWorkspace::Calculate()
@@ -5027,6 +5184,17 @@ void SmartTaxWorkspace::Calculate()
             ShowError(error,"special");return;
         }
     }
+    if(request.scenarioId=="internet-labor") {
+        QString error;
+        if(m_internetLaborSocialRules.regionId.isEmpty() ||
+           !SocialContribution::IsCurrent(m_internetLaborSocialRules,&error)) {
+            ShowError(error.isEmpty()?QStringLiteral("请先通过社保公积金弹窗确认本页扣除条件。"):error,"social");return;
+        }
+        if(!m_internetLaborDeductions.confirmed ||
+           !DeductionItems::IsCurrent(m_internetLaborDeductions,&error)) {
+            ShowError(error.isEmpty()?QStringLiteral("请先通过专项附加扣除弹窗确认本页扣除条件。"):error,"special");return;
+        }
+    }
     int annualMode=0;
     if(request.scenarioId=="annual-planning") {
         request.requireSocialConfirmation=true;
@@ -5051,6 +5219,12 @@ void SmartTaxWorkspace::Calculate()
     }
     for(const SmartTaxField& f : CurrentScenario().fields) {
         QWidget* input=m_inputs.value(f.id);
+        if(request.scenarioId=="internet-labor" && f.id=="salaryAnnual") {
+            const QComboBox* employed=qobject_cast<QComboBox*>(m_inputs.value("employed"));
+            if(employed && employed->currentData().toInt()==0) {
+                request.values.insert(f.id,0);continue;
+            }
+        }
         if(request.scenarioId=="severance" && f.id=="lastSalary" &&
            qobject_cast<QComboBox*>(m_inputs.value("departure"))->currentData().toInt()!=5) {
             request.values.insert(f.id,0);continue;
@@ -5140,6 +5314,11 @@ void SmartTaxWorkspace::CalculationFinished()
             ShowError(error,"special");return;
         }
     }
+    if(result.ok && CurrentScenario().id=="internet-labor") {
+        QString error;
+        if(!SocialContribution::IsCurrent(m_internetLaborSocialRules,&error)) {ShowError(error,"social");return;}
+        if(!DeductionItems::IsCurrent(m_internetLaborDeductions,&error)) {ShowError(error,"special");return;}
+    }
     if(result.ok && result.contributionVersion>0) {
         QString error;
         if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ShowError(error,"social");return;}
@@ -5165,6 +5344,17 @@ void SmartTaxWorkspace::CalculationFinished()
     }
     const QString summary=RenderResult(result);
     m_resultHtml=result.reportHtml.isEmpty()?summary:result.reportHtml;
+    if(CurrentScenario().id=="internet-labor") {
+        static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+        static_cast<ResultBrowser*>(m_result)->FinishReveal();
+        SetResultAppearance(m_result,false);
+        InternetLaborPanel::ShowCompleteResult(m_result,m_resultHtml);
+        m_copy->setEnabled(true);m_export->setEnabled(true);m_openReport->setEnabled(false);
+        m_clearResult->setEnabled(true);
+        m_status->setText(QStringLiteral("计算完成；更改参数后结果会失效，请重新测算。"));
+        UpdateInternetLaborResultGeometry();
+        return;
+    }
     if(CurrentScenario().id=="salary-raise" && m_salaryRaisePanel) {
         QString error,field;
         if(!m_salaryRaisePanel->VerifySelections(&error,&field)){InvalidateResult();ShowError(error,field);return;}
@@ -5453,6 +5643,10 @@ void SmartTaxWorkspace::Reset()
         if(scenario.id=="salary-raise")m_salaryRaiseState=SalaryRaiseState();
         if(scenario.id=="people-planning") {
             m_peopleSocialRules=SocialContributionRules();m_peopleDeductions=DeductionSnapshot();
+        }
+        if(scenario.id=="internet-labor") {
+            m_internetLaborSocialRules=SocialContributionRules();
+            m_internetLaborDeductions=DeductionSnapshot();
         }
         if(scenario.id=="annual-planning") {m_socialRules=SocialContributionRules();m_deductions=DeductionSnapshot();}
         m_skipDraftSnapshot=true;
