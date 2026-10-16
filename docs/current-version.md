@@ -83,3 +83,11 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - Windows原生全私有套件11Pass/0Fail/0Skip，exit0；含两弹窗及两个真实主窗尺寸1248×828、1360×860的整页滚动范围0/正文不裁切断言。business_engine Release编译exit0；本轮原生视觉第1轮2张已核看，无需第二轮修正。证据ui-redesign/evidence/personal-invoice-compact-20261016.json。初始布局失败日志和测试前提修正均保留，不放宽断言。
 - 新候选待打包及实际启动，旧02包和统一入口保留，Runtime暂不冒充已更新。新增模块私有check-personal-invoice-start.py验证版本后缀、Toolhelp32/32位插件和总deadline包含退出，不使用旧无版本严格标题。
 - 下一步按本检查点生成财税工资_个人代开发票紧凑结果测试_20261016_01，实跑health和原生启动，核manifest/EXE/head/tag后交用户试用。旧B01失败保留；当前自测不代表用户验收、全共享套件或客户发行。
+
+### 2026-10-16 紧凑结果候选交付
+
+- 交付证据检查点 checkpoint/20261016-personal-invoice-compact-package；base/文档回退 b53fe66895610072763a0d0c40cf63ee33f2299d；runtime应用源码仍 b53fe66895610072763a0d0c40cf63ee33f2299d / checkpoint/20261016-personal-invoice-compact-results。
+- 本模块当前试用入口：C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票紧凑结果测试_20261016_01/START.cmd。EXE 98aef6e907d5fe3d7aab29f642e6c2af03f294bc3fa61f279ee3a19f3da3d6cd；最终manifest a7adc95b1914069bef2600fd2c1f9a235acfa134d4f97e48c5480819f57c25ce（写入本机验证记录后重算）。统一整合包入口不变，旧01/02整目录全部保留。
+- 5529文件长度/hash匹配；包内health exit0；原生启动主窗有响应、版本后缀匹配、Toolhelp确认包内qwindows.dll路径及hash，正常退出exit0，总4.406秒含退出。运行脚本直接启动START对应同一EXE与工作目录；未把cmd外层退出当应用退出。原B01失败保留。
+- 本轮原生私有11/0/0与两窗口布局/正文/截图核验通过；选定共享14槽+init/cleanup实跑16/0/0，含12309原数值及54场景，未重跑无条件截图的retirementDateRegression，不称全共享套件通过。九项静态通过。实际证据ui-redesign/evidence/personal-invoice-compact-package-20261016.json。
+- 用户尚未验收；PR128保持Draft，不合并/发行/清理。下一步用户打开新入口检查紧凑正文与六资料链接；按反馈续改，源码回退可另树928a59a，运行回退用旧02或统一整合20261010_02整目录。
