@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## Issue74 补充修正（2026-10-16）
+
+阶段检查点 `checkpoint/20261016-invoice-uplift-vat-reference`，起点 `c883f03cfc1261715d7246e7835180b24916c9f7`。一般纳税人的税负率字段接入现有20项行业增值税税负率弹窗，小规模纳税人的22项毛利率弹窗保留。复用来源为 Issue79 提交 `2ed8e545c23ddfb37cb226cd23b8316f17b6414a` 的 `app/taxburdenpanel.h`，原字节引入，blob `857543f2699f6a4cf4a08ced59845fd4b7704082`；不修改79消费者、不代表79已合主线。历史参考值不是新税务规则。
+
+私有离屏测试12/0/1、exit 0（仅截图跳过），完整business_engine Release -O2构建exit 0。确认回填百分数、取消保留、手动改值清行业索引、页面往返及过期回填已验证。结果预览沿用此前白底蓝字修复，计算与保存HTML不变。冻结记录见 `ui-redesign/evidence/invoice-uplift-vat-20261016/freeze.json`。用户新增最多1轮视觉尚未使用，计划8图，待协调者实际编号；真实视觉仍未验收。
+
+运行包尚未更新：候选_04仍对应源a117f0e。10月15日该包health及四报告复跑、导出结构检查通过，首次PPT超时/输出限制失败保留于Issue74；隐藏启动和用户验收仍待办。源码回退c883f03，运行回退保留候选_04整目录。下一步：冻结本次源码，执行一次8图视觉核验，另建完整候选并验证，核对远端PR/head/tag；不覆盖旧包、不合main、不发行。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 本分支模块阶段：开票加点测算（Issue74，用户验收待记）

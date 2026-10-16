@@ -1,5 +1,6 @@
 #pragma once
 
+#include "taxburdenpanel.h"
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
@@ -114,7 +115,8 @@ private:
 
 inline QWidget* Fields(QWidget* parent,const QMap<QString,QWidget*>& cells,
     const QMap<QString,QWidget*>& inputs,const QMap<QString,QLabel*>& labels,
-    const QIcon& editIcon,const std::function<void()>& openMargin)
+    const QIcon& editIcon,const std::function<void()>& openMargin,
+    const std::function<void()>& openVat)
 {
     auto fields=new QWidget(parent);fields->setObjectName("invoiceUpliftFields");
     auto grid=new QGridLayout(fields);
@@ -150,6 +152,12 @@ inline QWidget* Fields(QWidget* parent,const QMap<QString,QWidget*>& cells,
                         "QToolButton:focus{border:1px solid #1768B3;}"));
                     slotLayout->addWidget(edit);
                     QObject::connect(edit,&QToolButton::clicked,fields,openMargin);
+                    auto vat=new QToolButton(slot);vat->setObjectName("invoiceUpliftVatEdit");
+                    vat->setIcon(editIcon);vat->setIconSize(QSize(18,18));vat->setFixedSize(24,26);
+                    vat->setAccessibleName(QStringLiteral("选择行业增值税税负率参考值"));
+                    vat->setToolTip(vat->accessibleName());vat->setStyleSheet(edit->styleSheet());
+                    slotLayout->addWidget(vat);
+                    QObject::connect(vat,&QToolButton::clicked,fields,openVat);
                 }
             }
         }

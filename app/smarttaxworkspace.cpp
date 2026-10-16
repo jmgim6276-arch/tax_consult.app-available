@@ -1633,6 +1633,8 @@ QVariantMap SmartTaxWorkspace::CaptureDraft(const QString& id) const
     if(id.isEmpty()) return draft;
     if(id=="bonus-planning" && m_bonusPanel)return m_bonusPanel->Draft();
     draft.insert("_unit",int(m_currentUnit));
+    if(id=="invoice-uplift")if(auto input=m_inputs.value("burden"))
+        draft.insert("_invoiceVatIndustry",input->property("invoiceVatIndustry"));
     if(id=="severance")if(auto panel=findChild<QWidget*>("severancePanel"))
         draft.insert("_severanceRegion",static_cast<SeveranceUi::Panel*>(panel)->RegionIndex());
     for(const SmartTaxScenario& scenario:m_scenarios) if(scenario.id==id)
@@ -1753,6 +1755,8 @@ void SmartTaxWorkspace::RestoreDraft(const QString& id, bool invoiceTypeOnly)
         } else if(QDateEdit* date=qobject_cast<QDateEdit*>(input)) date->setDate(it.value().toDate());
         else if(QLineEdit* edit=qobject_cast<QLineEdit*>(input)) edit->setText(it.value().toString());
     }
+    if(id=="invoice-uplift" && !invoiceTypeOnly)if(auto input=m_inputs.value("burden"))
+        input->setProperty("invoiceVatIndustry",draft.value("_invoiceVatIndustry",-1));
     if(id=="severance" && !invoiceTypeOnly)if(auto widget=findChild<QWidget*>("severancePanel")) {
         auto panel=static_cast<SeveranceUi::Panel*>(widget);
         panel->RestoreRegion(draft.value("_severanceRegion",panel->RegionIndex()).toInt());
@@ -1848,6 +1852,23 @@ void SmartTaxWorkspace::UpdateInvoiceUpliftGeometry()
     m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_actionGap->setFixedWidth(223);
     m_actionLead->setFixedWidth(qMax(0,(m_actionRowHost->width()-481)/2));
+}
+
+void SmartTaxWorkspace::OpenInvoiceUpliftVat()
+{
+    if(CurrentScenario().id!="invoice-uplift" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    auto type=qobject_cast<QComboBox*>(m_inputs.value("general"));
+    QPointer<QLineEdit> input=qobject_cast<QLineEdit*>(m_inputs.value("burden"));
+    if(!type || type->currentData().toInt()!=1 || !input)return;
+    const auto revision=m_revision;
+    TaxBurdenUi::IndustryDialog dialog(input->property("invoiceVatIndustry").toInt(),this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    const int index=dialog.SelectedIndex();const auto rates=TaxBurdenUi::IndustryRates();
+    if(!input || CurrentScenario().id!="invoice-uplift" || revision!=m_revision ||
+        index<0 || index>=rates.size() || (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    input->setText(QString::number(rates.at(index).rate,'g',12));
+    input->setProperty("invoiceVatIndustry",index);
+    Invalidate();
 }
 
 void SmartTaxWorkspace::OpenInvoiceUpliftMargin()
@@ -3267,7 +3288,11 @@ void SmartTaxWorkspace::ArrangeFields()
         m_invoiceResultVertical=m_result->verticalScrollBarPolicy();
         m_invoiceResultHorizontal=m_result->horizontalScrollBarPolicy();
         m_form->addWidget(InvoiceUpliftUi::Fields(m_inputForm,m_fieldCells,m_inputs,m_fieldLabels,
-            AnnualFieldIcon(true),[this](){OpenInvoiceUpliftMargin();}));
+            AnnualFieldIcon(true),[this](){OpenInvoiceUpliftMargin();},[this](){OpenInvoiceUpliftVat();}));
+        if(auto input=qobject_cast<QLineEdit*>(m_inputs.value("burden"))) {
+            input->setProperty("invoiceVatIndustry",-1);
+            connect(input,&QLineEdit::textChanged,input,[input](){input->setProperty("invoiceVatIndustry",-1);});
+        }
         QPushButton* contract=nullptr;
         for(auto button:m_materialLinks->findChildren<QPushButton*>("smartTaxFillTemplate"))
             if(button->text().contains(QStringLiteral("开票加点"))) {contract=button;break;}
@@ -4091,8 +4116,10 @@ void SmartTaxWorkspace::UpdateConditionalFields()
             IsSampleScenario(id)?(selected("general")==1?QStringLiteral("企业增值税税负率"):QStringLiteral("企业毛利率")):
             (selected("general")==1?QStringLiteral("本企业或行业增值税税负率（%）"):QStringLiteral("本企业或行业毛利率（%）")));
     }
-    if(id=="invoice-uplift")
+    if(id=="invoice-uplift") {
         if(auto edit=findChild<QToolButton*>("invoiceUpliftMarginEdit"))edit->setVisible(selected("general")==0);
+        if(auto edit=findChild<QToolButton*>("invoiceUpliftVatEdit"))edit->setVisible(selected("general")==1);
+    }
     if(id.startsWith("personal-business")){visible("costOrProfitRate",selected("assessed")==0);visible("profitRate",selected("assessed")==1);}
     if(id.startsWith("loan-")){visible("unpaidCapital",selected("capitalPaid")==0);visible("annualRate",selected("chargeInterest")==1);}
     if(id=="vehicle-rental"){

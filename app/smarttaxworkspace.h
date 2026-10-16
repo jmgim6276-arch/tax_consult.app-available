@@ -112,6 +112,7 @@ private:
     void UpdateBodyLayout();
     void UpdateInvoiceUpliftGeometry();
     void OpenInvoiceUpliftMargin();
+    void OpenInvoiceUpliftVat();
     Qt::ScrollBarPolicy m_invoiceResultVertical = Qt::ScrollBarAsNeeded;
     Qt::ScrollBarPolicy m_invoiceResultHorizontal = Qt::ScrollBarAsNeeded;
     void UpdateAnnualResultGeometry();

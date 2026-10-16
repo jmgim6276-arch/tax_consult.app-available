@@ -64,6 +64,7 @@ private slots:
     void originalBoundaryContract();
     void previewPaletteContract();
     void referenceSelectionAndCancel();
+    void vatReferenceLifecycle();
     void pageContractAndLifecycle();
     void fullOutputMatrix_data();
     void fullOutputMatrix();
@@ -146,6 +147,55 @@ void InvoiceUpliftPanelTest::referenceSelectionAndCancel()
     QVERIFY(reopened.findChild<QPushButton*>("invoiceUpliftMargin_0")->isChecked());
     QTest::mouseClick(reopened.findChild<QPushButton*>("invoiceUpliftMarginConfirm"),Qt::LeftButton);
     QCOMPARE(reopened.result(),int(QDialog::Accepted));
+}
+
+void InvoiceUpliftPanelTest::vatReferenceLifecycle()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("invoice-uplift"));
+    auto request=Request();request.values["general"]=1;request.values["burden"]=5;Fill(workspace,request);
+    QTest::qWait(50);
+    auto input=workspace->findChild<QLineEdit*>("smartTaxInput_burden");QVERIFY(input);
+    const auto choose=[workspace](bool accept,int expected) {
+        auto trigger=workspace->findChild<QToolButton*>("invoiceUpliftVatEdit");QVERIFY2(trigger && trigger->isVisible(),qPrintable(QString("trigger=%1 hidden=%2 parentHidden=%3 count=%4").arg(trigger!=nullptr).arg(trigger?trigger->isHidden():false).arg(trigger?trigger->parentWidget()->isHidden():false).arg(workspace->findChildren<QToolButton*>("invoiceUpliftVatEdit").size())));
+        QTimer::singleShot(20,[accept,expected](){
+            auto dialog=QApplication::activeModalWidget();QVERIFY(dialog);
+            QTimer::singleShot(3000,dialog,&QWidget::close);
+            auto group=dialog->findChild<QButtonGroup*>("taxBurdenIndustryOptions");QVERIFY(group);
+            QCOMPARE(group->buttons().size(),20);QCOMPARE(group->checkedId(),expected);
+            QTest::mouseClick(group->button(7),Qt::LeftButton);
+            auto actions=dialog->findChild<QDialogButtonBox*>();QVERIFY(actions);
+            QTest::mouseClick(actions->button(accept?QDialogButtonBox::Ok:QDialogButtonBox::Cancel),Qt::LeftButton);
+        });
+        QTest::mouseClick(trigger,Qt::LeftButton);
+    };
+    choose(false,-1);QCOMPARE(input->text(),QStringLiteral("5.00"));
+    QCOMPARE(input->property("invoiceVatIndustry").toInt(),-1);
+    choose(true,-1);QCOMPARE(input->text(),QStringLiteral("8.5"));
+    QCOMPARE(input->property("invoiceVatIndustry").toInt(),7);
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+    QTest::mouseClick(calculate,Qt::LeftButton);QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
+    const auto saved=workspace->ResultHtml();QVERIFY(!saved.isEmpty());
+    choose(false,7);QCOMPARE(workspace->ResultHtml(),saved);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    QVERIFY(workspace->OpenScenario("invoice-uplift"));
+    input=workspace->findChild<QLineEdit*>("smartTaxInput_burden");
+    QCOMPARE(input->text(),QStringLiteral("8.5"));QTest::qWait(50);choose(false,7);
+    input->setText(QStringLiteral("4.5"));choose(false,-1);
+    choose(true,-1);QVERIFY(workspace->ResultHtml().isEmpty());
+    QTimer::singleShot(20,[workspace](){
+        auto dialog=QApplication::activeModalWidget();QVERIFY(dialog);
+        QTimer::singleShot(3000,dialog,&QWidget::close);
+        auto group=dialog->findChild<QButtonGroup*>("taxBurdenIndustryOptions");QVERIFY(group);
+        QTest::mouseClick(group->button(0),Qt::LeftButton);
+        auto type=workspace->findChild<QComboBox*>("smartTaxInput_general");type->setCurrentIndex(type->findData(0));
+        QTest::mouseClick(dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok),Qt::LeftButton);
+    });
+    QTest::mouseClick(workspace->findChild<QToolButton*>("invoiceUpliftVatEdit"),Qt::LeftButton);
+    QCOMPARE(input->text(),QStringLiteral("8.5"));
+    QVERIFY(workspace->findChild<QToolButton*>("invoiceUpliftVatEdit")->isHidden());
+    QVERIFY(workspace->findChild<QToolButton*>("invoiceUpliftMarginEdit")->isVisible());
 }
 
 void InvoiceUpliftPanelTest::previewPaletteContract()
@@ -362,11 +412,11 @@ void InvoiceUpliftPanelTest::capture()
         request.values["general"]=1;request.values["burden"]=3;Fill(workspace,request);
         QTest::mouseClick(calculate,Qt::LeftButton);QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QTest::qWait(80);QVERIFY(window.grab().save(target+"/result-general"+suffix));
-        workspace->findChild<QLineEdit*>("smartTaxInput_gross")->clear();QTest::mouseClick(calculate,Qt::LeftButton);
-        QTest::qWait(30);QVERIFY(window.grab().save(target+"/error"+suffix));
     }
     InvoiceUpliftUi::MarginDialog dialog(QStringLiteral("31.08"));dialog.show();QTest::qWait(60);
     QVERIFY(dialog.grab().save(target+"/margin-dialog.png"));
+    TaxBurdenUi::IndustryDialog vat(7);vat.show();QTest::qWait(60);
+    QVERIFY(vat.grab().save(target+"/vat-dialog.png"));
 }
 
 int main(int argc,char** argv)
