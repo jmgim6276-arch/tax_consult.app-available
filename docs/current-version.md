@@ -4,7 +4,7 @@
 
 已按用户截图移除顶部“全部分类”、金额单位选择器及字段“？”按钮；金额固定元。企业属性、纳税人类型、地区及票种选择全部保留，不指定固定计税组合；其他模块单位行为保留。
 
-运行源码 d9330da5975ba505dcab6611a2eab83159d0c805 / checkpoint/20261016-invoice-header-controls；本次文档交接 checkpoint/20261016-invoice-header-delivery，base/文档回退d9330da，业务base11d49319e2e39cd6be86ecff55def5d5366aa50e，撤销本修订源码取cf35721e040c92d85f60f5bf5dedd7babf946d04。PR118目标main，尚未合并。
+运行源码 d9330da5975ba505dcab6611a2eab83159d0c805 / checkpoint/20261016-invoice-header-controls；本次原始字节凭证交接 checkpoint/20261016-invoice-header-evidence，base/文档回退3ad3fb5e49a9ec9dd329e2202cc100f38afb9e02；此前delivery标签保留，业务base11d49319e2e39cd6be86ecff55def5d5366aa50e，撤销本修订源码取cf35721e040c92d85f60f5bf5dedd7babf946d04。PR118目标main，尚未合并。
 
 新独立候选入口：C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261016_01/START.cmd。EXE SHA256 8affba8d2f7ea5d77628fff0552bb8337b9f87dd6e99de644a6f9728b0161c43；最终manifest SHA256 315cbc92da2b4c8f0f640da082dd8be31579fee2444aad0862ab2d4cacbec9cb。应用树80ed3b4f4a4f0be918876047286c4b7e5a4d4ad3，资源基线继承下方统一包，两旧费用模板差异保留单列。5530个声明文件长度/hash匹配，旧14号候选及统一包均保留。
 
