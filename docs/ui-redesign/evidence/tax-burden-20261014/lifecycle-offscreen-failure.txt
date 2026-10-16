@@ -1,0 +1,12 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+PASS   : SmartTaxTest::sessionDraftsAcrossTemplates()
+QINFO  : SmartTaxTest::uiLifecycleAndCapture() LIFECYCLE_DPI logical= 100 ratio= 1 fontHeight= 18 available= QRect(0,0 800x600)
+FAIL!  : SmartTaxTest::uiLifecycleAndCapture() Compared values are not the same
+   Actual   (page->horizontalScrollBar()->maximum()): 12
+   Expected (0)                                     : 0
+..\..\tests\smart-tax-test.cpp(3755) : failure location
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 3 passed, 1 failed, 0 skipped, 0 blacklisted, 1580ms
+********* Finished testing of SmartTaxTest *********

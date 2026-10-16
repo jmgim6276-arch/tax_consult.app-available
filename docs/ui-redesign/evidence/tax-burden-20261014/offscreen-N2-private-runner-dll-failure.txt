@@ -1,0 +1,16 @@
+runner=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\scripts\run-tax-burden-test.py
+runner_sha256=5bbce9819a786ca52b5760e7c66d0d76a876c867bc8e0066c67ea086654d3c45
+executable=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\build\tax-burden-panel-test\release\tax-burden-panel-test.exe
+executable_sha256=8f6f038de071222bf361c4f22ab6eaefc70a9e2238ad66477ab9621556865ab6
+slot=private-all
+native=false
+pid=4312
+started=2026-10-15T19:59:33.324+08:00
+ended=2026-10-15T19:59:34.919+08:00
+exit_code=3221225781
+timeout_seconds=90
+qt_qpa_platform=offscreen
+SYY_SKIP_CAPTURE=1
+SYY_TAX_BURDEN_CAPTURE=unset
+
+--- test output ---

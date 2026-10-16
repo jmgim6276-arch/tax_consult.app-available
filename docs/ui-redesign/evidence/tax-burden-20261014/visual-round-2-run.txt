@@ -1,0 +1,52 @@
+runner=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\scripts\run-tax-burden-test.py
+runner_sha256=63f241a739abc4d4cb639f67e601f157f9bd00f4ebdecaa75b206b354f6c5156
+executable=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\build\tax-burden-panel-test\release\tax-burden-panel-test.exe
+executable_sha256=ba3fdb57fdaa1ae64f25f7d9289fba3f7d3fabdf1fad34d4014d1ab83247584a
+expected_executable_sha256=ba3fdb57fdaa1ae64f25f7d9289fba3f7d3fabdf1fad34d4014d1ab83247584a
+slot=private-all
+native=true
+pid=29024
+started=2026-10-15T23:12:11.922+08:00
+ended=2026-10-15T23:12:39.075+08:00
+child_exit_code=0
+runner_status=completed
+process_released=true
+launch_or_termination_detail=none
+timeout_seconds=90
+qt_qpa_platform=windows
+qt_platform_plugin_path=C:\Users\10255\Qt\5.9\mingw53_32\plugins\platforms
+qt_auto_screen_scale_factor=0
+tax_burden_help_path=C:\Users\10255\Documents\财税分析工具验收\税负率控制_20261014_01\program\tax-burden-help
+SYY_SKIP_CAPTURE=1
+SYY_TAX_BURDEN_CAPTURE=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\docs\ui-redesign\evidence\tax-burden-20261014\visual-round-2
+visual_round=2
+captured_png_count=15
+expected_png_count=15
+capture_png=error-1248x828.png sha256=c463f3b5110d8093c24b0997d602b5f6e97e952b0f9659908bacd8a76676ff8e
+capture_png=error-1360x860.png sha256=d5bd15d32992cf8949b8f0ed09f44428b4223d9cf384618c4c6284cb65946dd7
+capture_png=help-abnormal.png sha256=c283cef17250b85cb5d642cee186bd190b801a5cba9c1d244b8420e9871c9d0e
+capture_png=help-calculation.png sha256=691da8b5deb96ca00d24378df46ebdf7c0e5a2a1f3a61afc9d5a6f1c6e04d9e3
+capture_png=industry-reference-applied.png sha256=55dbcd799aa221a4aa5344d9ce015930215d14e0e9309d0916dc89653bef0211
+capture_png=industry-reference-cancel.png sha256=b35073c7fd736b76fde9b3cbc7002f1b73d3798691ffa757dc812c84775b65af
+capture_png=industry-reference-selected.png sha256=b4916fbf77e5a9f2d52bc705efe2424439cd27f0ee8c66a3b9e7e840a8c9dde0
+capture_png=vat-credit-1248x828.png sha256=75a8afaaa7d6e85120bafdbd063f33ea78b01356bac765c4fa621fa80e217ce3
+capture_png=vat-credit-1360x860.png sha256=30e66638df741c01a84be01ebd5fc86ee50b4c5a7d52b1f0d85c11a29112e7bd
+capture_png=vat-credit-empty-1248x828.png sha256=ac5fc46cd22b8dc4e7cee1497a00d917bcc77133b34ddd5f3d45a6afae1acf5b
+capture_png=vat-credit-empty-1360x860.png sha256=b9cb8c906ca8b624cc38aff10677837533d422f2e4288581be27ffe76c8d87e7
+capture_png=vat-sales-1248x828.png sha256=2854773e3226a154bb9dc53fa30765a77cff4309b3e8d8c9ef1b0c3b1ce26819
+capture_png=vat-sales-1360x860.png sha256=12a7d1bb01316a3356f09dcec1e53040884dcd58a7213d58f6936a994ca5993b
+capture_png=vat-sales-empty-1248x828.png sha256=865394debbf7479b71b8050326c73612e13446c19569400afaf6b79244e4565e
+capture_png=vat-sales-empty-1360x860.png sha256=71f8d2ee02e28dba8cb01f45001ee387640db4c35327f01c3701f36476870f84
+
+--- test output ---
+********* Start testing of TaxBurdenPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : TaxBurdenPanelTest::initTestCase()
+PASS   : TaxBurdenPanelTest::originalParagraphs()
+PASS   : TaxBurdenPanelTest::originalOracle()
+PASS   : TaxBurdenPanelTest::pageLifecycle()
+PASS   : TaxBurdenPanelTest::helpResources()
+PASS   : TaxBurdenPanelTest::industryReferenceInteraction()
+PASS   : TaxBurdenPanelTest::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 26320ms
+********* Finished testing of TaxBurdenPanelTest *********

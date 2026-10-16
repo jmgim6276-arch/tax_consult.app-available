@@ -2379,6 +2379,7 @@ void SmartTaxTest::recordingFooterLinks()
 
 void SmartTaxTest::recordingTaxBurdenDual()
 {
+    const bool captureImages=!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
     MainWindow window;window.show();window.resize(1248,828);
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QDir().mkpath("capture");
@@ -2399,21 +2400,27 @@ void SmartTaxTest::recordingTaxBurdenDual()
         QTextBrowser* creditResult=current=="vat-credit"?primary:secondary;
         QCOMPARE(salesResult->mapTo(&window,QPoint()).x(),321);
         QCOMPARE(creditResult->mapTo(&window,QPoint()).x(),321);
-        QVERIFY(std::abs(salesResult->mapTo(&window,QPoint()).y()-423)<=10);
-        QVERIFY(std::abs(creditResult->mapTo(&window,QPoint()).y()-693)<=4);
+        QVERIFY(salesResult->mapTo(&window,QPoint(0,salesResult->height())).y()<creditResult->mapTo(&window,QPoint()).y());
+        QVERIFY(window.rect().contains(QRect(creditResult->mapTo(&window,QPoint()),creditResult->size())));
         auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
         auto calculateOther=workspace->findChild<QPushButton*>("smartTaxDualCalculate");QVERIFY(calculateOther);
-        QVERIFY(window.grab().save(QString("capture/recording-%1-dual-empty-1248.png").arg(current)));
+        if(captureImages)QVERIFY(window.grab().save(QString("capture/recording-%1-dual-empty-1248.png").arg(current)));
         calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY(!workspace->ResultHtml().isEmpty());
         const QString primaryHtml=workspace->ResultHtml();
         calculateOther->click();
         QVERIFY(!secondary->toPlainText().isEmpty());
         QCOMPARE(workspace->ResultHtml(),primaryHtml);
+        QVERIFY(salesResult->toPlainText().contains(QStringLiteral("价税合计为：1130000.00 元")));
+        QVERIFY(salesResult->toPlainText().contains(QStringLiteral("1000000.00 × (1 + 13%)")));
+        QVERIFY(creditResult->toPlainText().contains(QStringLiteral("进项税额为：100000.00 元")));
+        QVERIFY(salesResult->document()->size().height()<=salesResult->viewport()->height());
+        QVERIFY(creditResult->document()->size().height()<=creditResult->viewport()->height());
         QTRY_COMPARE(primary->property("revealProgress").toInt(),100);
         QTRY_COMPARE(secondary->property("revealProgress").toInt(),100);
         auto alternateReport=workspace->findChild<QPushButton*>("smartTaxDualOpenReport");
         QVERIFY(alternateReport && alternateReport->isEnabled());
+        QVERIFY(!alternateReport->isVisible());
         QCOMPARE(workspace->findChildren<QPushButton*>("smartTaxDualOpenReport").size(),1);
         MaterialOpenRecorder reportRecorder;
         QDesktopServices::setUrlHandler("file",&reportRecorder,"Capture");
@@ -2427,6 +2434,7 @@ void SmartTaxTest::recordingTaxBurdenDual()
         QVERIFY(otherHtml!=primaryHtml);
         auto primaryReport=workspace->findChild<QPushButton*>("smartTaxOpenReport");
         QVERIFY(primaryReport && primaryReport->isEnabled());
+        QVERIFY(!primaryReport->isVisible());
         QDesktopServices::setUrlHandler("file",&reportRecorder,"Capture");
         primaryReport->click();
         QDesktopServices::unsetUrlHandler("file");
@@ -2458,7 +2466,7 @@ void SmartTaxTest::recordingTaxBurdenDual()
         }
         QCOMPARE(outer->verticalScrollBar()->maximum(),0);
         QCOMPARE(form->verticalScrollBar()->maximum(),0);
-        QVERIFY(window.grab().save(QString("capture/recording-%1-dual-result-1248.png").arg(current)));
+        if(captureImages)QVERIFY(window.grab().save(QString("capture/recording-%1-dual-result-1248.png").arg(current)));
     }
 }
 

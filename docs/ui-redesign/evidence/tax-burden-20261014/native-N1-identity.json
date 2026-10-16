@@ -1,0 +1,62 @@
+﻿{
+    "base":  "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "committedStage":  "355a9bd46afa67257b84ee32bf2e7495b9f89cb2",
+    "sourceState":  "355a9bd + scoped uncommitted reference alignment and tests",
+    "files":  [
+                  {
+                      "path":  "app/smarttaxworkspace.cpp",
+                      "sha256":  "a91800ce1f3f0336a9182ca791adeb2b8533163359ecc7307546eea34b3864e2"
+                  },
+                  {
+                      "path":  "app/smarttaxworkspace.h",
+                      "sha256":  "1ce51245daf74cf396e4f8422f09eb261b37c2b3f391b1352a9f7196793dc890"
+                  },
+                  {
+                      "path":  "app/taxburdenpanel.h",
+                      "sha256":  "9974a1a9b7a8348a6fbe4bc8484fca4d64468942ad80c351f82766f82a0118b6"
+                  },
+                  {
+                      "path":  "tests/tax-burden-panel-test.cpp",
+                      "sha256":  "8850bbe17ff741a7ac51d4074cdb278b2563ac7a3a7791dd15cd370277c19ee4"
+                  },
+                  {
+                      "path":  "tests/tax-burden-panel-test.pro",
+                      "sha256":  "ba4e6a7327c1d18ba2886b64159ddebaf55d24dfc0ef549848f1c9f46e86fa80"
+                  },
+                  {
+                      "path":  "tests/smart-tax-test.cpp",
+                      "sha256":  "9c0edbe33e651decc985eba5d6ef5c4b6f2ae6c4e539e2b0ec809983513902a5"
+                  },
+                  {
+                      "path":  "tests/smart-tax-test.pro",
+                      "sha256":  "9da4bb1ee5e28d1c179ef711a7b000a741e2a43a2b1ebbc8ec0c9ea5b81b2c84"
+                  },
+                  {
+                      "path":  "app/resources.qrc",
+                      "sha256":  "62e335ce3a71091fe0024aca5470e8020b13773893577e853bfbd388d520b64f"
+                  },
+                  {
+                      "path":  "app/styles.qss",
+                      "sha256":  "7431e6b88b3b588f09b15000cb5d9bbc35f4ffe4edcb0f837bf6c64f9b89f6ad"
+                  },
+                  {
+                      "path":  "build/tax-burden-panel-test/release/tax-burden-panel-test.exe",
+                      "sha256":  "4bf818aac85ae1a7ad960d846733edaa560732afb0cfc9b3956ec92a75e9810b"
+                  },
+                  {
+                      "path":  "build/tax-burden-panel-test/release/smart-tax-test.exe",
+                      "sha256":  "2afc4976b507b5f84933d76711073699c7756f2234a4ce864916ed1c3e7490b6"
+                  },
+                  {
+                      "path":  "build/tax-burden-help/zzssfl.gif",
+                      "sha256":  "e6750e89afa0128c3eb927889e5c499d12ae224de4e5ffdb970d46658a60f581"
+                  },
+                  {
+                      "path":  "build/tax-burden-help/zzssflyc.gif",
+                      "sha256":  "d4d0c5298f661c82d669ce1fd624e538d3b3855807912e4582b5fc8a7567329e"
+                  }
+              ],
+    "captureEnvironment":  "private SYY_TAX_BURDEN_CAPTURE absent; shared SYY_SKIP_CAPTURE=1",
+    "slots":  "private all (originalParagraphs, originalOracle, pageLifecycle, helpResources); shared recordingTaxBurdenDual uiLifecycleAndCapture",
+    "screenshotCount":  0
+}
