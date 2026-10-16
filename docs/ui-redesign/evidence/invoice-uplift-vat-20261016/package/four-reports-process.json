@@ -1,0 +1,19 @@
+{
+  "startId": "I74-PACKAGE05-20261016-B01",
+  "command": [
+    "C:\\Users\\10255\\Documents\\\u8d22\u7a0e\u5206\u6790\u5de5\u5177\u9a8c\u6536\\\u5f00\u7968\u52a0\u70b9\u6d4b\u7b97_\u5185\u90e8\u5019\u9009_20261016_05\\program\\caishui-ui-shell.exe",
+    "--verify-install",
+    "C:\\Users\\10255\\Documents\\\u8d22\u7a0e\u5206\u6790\u5de5\u5177\u9a8c\u6536\\\u5f00\u7968\u52a0\u70b9\u6d4b\u7b97_\u5185\u90e8\u5019\u9009_20261016_05\\\u533f\u540d\u793a\u4f8b.xlsx",
+    "C:\\Users\\10255\\.codex\\worktrees\\caishui-invoice-uplift-20261014\\build\\invoice-uplift-evidence\\package-candidate-05-bounded\\reports.json"
+  ],
+  "startedUtc": "2026-10-16T03:51:36.701707+00:00",
+  "pid": 33984,
+  "exitCode": 0,
+  "timedOut": false,
+  "released": true,
+  "activeAfterCleanup": 0,
+  "finalExitCode": 0,
+  "normalExit": true,
+  "cleanupBudgetSeconds": 10,
+  "endedUtc": "2026-10-16T03:52:40.331291+00:00"
+}
