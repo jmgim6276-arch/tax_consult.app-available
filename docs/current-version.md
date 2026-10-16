@@ -12,7 +12,7 @@
 
 用户追加的首轮四图：两个主页面视觉失败，两个弹窗完整；后续明确追加的两张主图已执行并通过本机核对，年度文字重叠、输入边框裁切及外层滚动已修复。图标20px上限曾把同行输入压到20px，改图标垂直居中后实际24px、内容22px，达到字体19px和最小23px要求；Qt段落行高改用百分比。全部失败日志保留；截图额度已用完，不自动再拍。
 
-最终包依赖健康及清单核验待源码提交绑定后执行，结果续记阶段凭证。此前匿名安装验证exit0，149文库/1506合同及财税HTML/PPTX四报告生成通过，来源为前一UI构建，缺UTC起止，不冒充最终EXE重跑或视觉等价。用户试用待验；offscreen消息框崩溃、历史全套UI基线失败、干净Windows未验仍保留。详见 [模块修订记录](ui-redesign/INTERNET_LABOR_20261014.md)与 [阶段证据](ui-redesign/evidence/internet-labor-r2-20261016.json)。
+最终包依赖健康exit0、PID2660正常释放；5527运行文件和2辅助文件逐项核验通过。运行源码`74488c4800e99c7c39caf30f49988a4153006430`，manifest SHA256 `8c46602b34751584f8c3cc58b769436fc0a072db49ca73af69f31bbdd7eeb009`；health凭证绑定同一源码/清单/EXE。源tag远端peeled与PR136 head一致，OPEN Draft，三个checks均FAILURE且annotation确认因账户付款/额度原因未启动，不称CI通过。文档收尾检查点`checkpoint/20261016-internet-labor-reference-handoff`；文档提交不替代运行源码，下一步用户试用该候选，未授权合并。此前匿名安装验证exit0，149文库/1506合同及财税HTML/PPTX四报告生成通过，来源为前一UI构建，缺UTC起止，不冒充最终EXE重跑或视觉等价。用户试用待验；offscreen消息框崩溃、历史全套UI基线失败、干净Windows未验仍保留。详见 [模块修订记录](ui-redesign/INTERNET_LABOR_20261014.md)与 [阶段证据](ui-redesign/evidence/internet-labor-r2-20261016.json)。
 
 ## Issue 82 模块开发阶段（2026-10-15，待验）
 

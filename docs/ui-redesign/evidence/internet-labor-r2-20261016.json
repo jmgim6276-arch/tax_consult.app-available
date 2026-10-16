@@ -258,5 +258,38 @@
       "sha256": "1f61ac07218a2c9ab03149cfc65050a3e8a11aa9ffbbe5b8fb5e3fae59a8643e"
     }
   ],
-  "finalPackageHealth": "pending; old health and install reports belong to earlier EXE only"
+  "finalPackageHealth": {
+    "pid": 2660,
+    "sourceCommit": "74488c4800e99c7c39caf30f49988a4153006430",
+    "exitCode": 0,
+    "manifestSha256": "8C46602B34751584F8C3CC58B769436FC0A072DB49CA73AF69F31BBDD7EEB009",
+    "exeSha256": "7D19052C22B9C16AAF21127230475F91003B7CE96D77312717F93E5B14DBBD1D",
+    "utcEnd": "2026-10-16T07:07:52.1308732Z",
+    "platform": "offscreen",
+    "scope": "dependency health only; no main window",
+    "released": true,
+    "utcStart": "2026-10-16T07:07:43.2578565Z",
+    "evidenceSha256": "eae52079e047e16df4bed9993061d8933c8e2ae34bb83bd9bf941cc3167be6a9"
+  },
+  "finalPackage": {
+    "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_劳务报酬候选_20261016_01\\START.cmd",
+    "sourceCommit": "74488c4800e99c7c39caf30f49988a4153006430",
+    "checkpoint": "checkpoint/20261016-internet-labor-reference-layout",
+    "manifestSha256": "8c46602b34751584f8c3cc58b769436fc0a072db49ca73af69f31bbdd7eeb009",
+    "exeSha256": "7d19052c22b9c16aaf21127230475f91003b7ce96d77312717f93e5b14dbbd1d",
+    "runtimeFiles": 5527,
+    "auxiliaryFiles": 2,
+    "allDeclaredFilesMatched": true,
+    "nativeUiVerified": true,
+    "userAccepted": false
+  },
+  "remoteSourceVerification": {
+    "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/136",
+    "head": "74488c4800e99c7c39caf30f49988a4153006430",
+    "state": "OPEN",
+    "draft": true,
+    "sourceTagPeeledMatches": true,
+    "checks": "3 FAILURE, jobs not started: account payment/spending limit annotations confirmed on all three"
+  },
+  "handoffCheckpoint": "checkpoint/20261016-internet-labor-reference-handoff"
 }
