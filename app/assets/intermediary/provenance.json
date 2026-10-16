@@ -1,0 +1,138 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/67",
+  "dialogSourceSha256": "2bc8cf9d15e0cd9143f7546f4a7f5e777bcbde5d69ad3904b5aef6ace942d6d6",
+  "resourceExeSha256": "2d955f6af76bffd6958b276963b96912c85fac4a59c125f379cd4dd5b9ca17e7",
+  "qtResourceVersion": 2,
+  "files": [
+    {
+      "file": "czgth_gs_step1.png",
+      "sourceResource": ":/report/rep/czgth_gs_step1.png",
+      "sha256": "37adc4e5ecd72fbd4f48aac614eab189db2f13c2fcd091da859db277f44727fa"
+    },
+    {
+      "file": "czgth_gs_step2.png",
+      "sourceResource": ":/report/rep/czgth_gs_step2.png",
+      "sha256": "3ad09c839436e1848bd3b848712a8c3933361673ccdd761951a38c30811c3924"
+    },
+    {
+      "file": "gshsqj_dnzj.png",
+      "sourceResource": ":/report/rep/gshsqj_dnzj.png",
+      "sha256": "f2e73b094cbe1c32a663cc3be438f43e6fc3712e7cda10d43a4dce102dc7f3b6"
+    },
+    {
+      "file": "gth3dsz.png",
+      "sourceResource": ":/report/rep/gth3dsz.png",
+      "sha256": "24b3bafab5eb57c96a85a144990f9863f054cc56e1e169a441f4a4ee03d64589"
+    },
+    {
+      "file": "gth5jsl.png",
+      "sourceResource": ":/report/rep/gth5jsl.png",
+      "sha256": "6a64852162cb5ca96bef490fd3ac390eb77210194cf20bf2e65d031d0b84351b"
+    },
+    {
+      "file": "gz7jsl.png",
+      "sourceResource": ":/report/rep/gz7jsl.png",
+      "sha256": "220cebdbbe1d4ac618d1c4425247e8d382ecb52a91f30e5798df4c3952e11c16"
+    },
+    {
+      "file": "gzss_step1.png",
+      "sourceResource": ":/report/rep/gzss_step1.png",
+      "sha256": "d96619653622b954883fcb85a3a615c69124302bbca2987353d0848f778f7e90"
+    },
+    {
+      "file": "gzss_step2.png",
+      "sourceResource": ":/report/rep/gzss_step2.png",
+      "sha256": "2c9fab6688405ed46f5db532d435b032c3f3ac3be849f8dc363f4f0eacb387f3"
+    },
+    {
+      "file": "hdgth_gs.png",
+      "sourceResource": ":/report/rep/hdgth_gs.png",
+      "sha256": "ac8ba66586058745ede78c90b16c9c158c23f4c78b8a97586353d618495a957b"
+    },
+    {
+      "file": "lwbc_3dsz.png",
+      "sourceResource": ":/report/rep/lwbc_3dsz.png",
+      "sha256": "4940e68c01d95e61626171ec7b9964a3aa609ceba8c4cee75cd44d25849da763"
+    },
+    {
+      "file": "lwbc_fjs.png",
+      "sourceResource": ":/report/rep/lwbc_fjs.png",
+      "sha256": "42249d3a5bda5892f44b35cbf837d294bd45dee97c2f0c2fa715abb0f8db1893"
+    },
+    {
+      "file": "lwbc_gs.png",
+      "sourceResource": ":/report/rep/lwbc_gs.png",
+      "sha256": "0a5fb611585da28d07a7cba759bf3087013258bb7138755f95f7d227cc30c499"
+    },
+    {
+      "file": "lwbc_zzs.png",
+      "sourceResource": ":/report/rep/lwbc_zzs.png",
+      "sha256": "4fa5f368e53073d3a259c002b2e29208b70c69e7c91d15e1060f1c2df75c1d5f"
+    },
+    {
+      "file": "nzj7jsl.png",
+      "sourceResource": ":/report/rep/nzj7jsl.png",
+      "sha256": "8ab9041c0d89089a790eb344de59c80f31b69077f49a7dedf8cc51572009e41c"
+    },
+    {
+      "file": "nzjss.png",
+      "sourceResource": ":/report/rep/nzjss.png",
+      "sha256": "da99432ab8a4a41dc0271e6dc4838440fcc93ae1f10f9a5b1b64cb331fad235c"
+    },
+    {
+      "file": "qyjs_step1.png",
+      "sourceResource": ":/report/rep/qyjs_step1.png",
+      "sha256": "b6e752b7e35d3abb1d5d4fb3041613acf29bd38763f8d5d1728ff8b634703e1d"
+    },
+    {
+      "file": "qyjs_step2.png",
+      "sourceResource": ":/report/rep/qyjs_step2.png",
+      "sha256": "7fabb13d57ae7599ab2bc97d7d51748aaa40d6e2fb367d3d686d8229a1a25977"
+    },
+    {
+      "file": "qyjs_step3.png",
+      "sourceResource": ":/report/rep/qyjs_step3.png",
+      "sha256": "c0b9b40f2025d39a723ac8114814952f5120f65baf81727230760055d872cee5"
+    },
+    {
+      "file": "xgm_zzsyh.png",
+      "sourceResource": ":/report/rep/xgm_zzsyh.png",
+      "sha256": "2ff5db161b139e20c05d48cb64f69d337f82e45e944d18532003181dbdbf3192"
+    },
+    {
+      "file": "jjfhg.gif",
+      "sourceResource": "seps/jjfhg",
+      "sourceSha256": "9f71298f87671f8cb70fcadbd9dcdb03c43f769d3f43d729b84c918f4904702e",
+      "sha256": "c7b32854bd5a5b394b4064c5d52b3cbbee703872d9e0213a26b78738963c158c",
+      "adaptation": "Restore six-byte GIF89a signature; remaining bytes unchanged."
+    },
+    {
+      "file": "jjfhf.gif",
+      "sourceResource": "seps/jjfhf",
+      "sourceSha256": "b18c286b3521e10804286dd3d31f267451513e879b8a17023337b7e831cc299b",
+      "sha256": "b6e26ea3539e7586a153a9f7f3acc5e163e2457eafd471fde702cce7ad574b45",
+      "adaptation": "Restore six-byte GIF89a signature; remaining bytes unchanged."
+    },
+    {
+      "file": "jjfbl.gif",
+      "sourceResource": "seps/jjfbl",
+      "sourceSha256": "70c23db7a5f32fcf769a08be434efe143310daea06040bb10e46f7876c249819",
+      "sha256": "863e7d0cd6b27eb810c1a1593bad57408662b67c8e11ec5f3136130d02af3041",
+      "adaptation": "Restore six-byte GIF89a signature; remaining bytes unchanged."
+    },
+    {
+      "file": "dejjf.gif",
+      "sourceResource": "seps/dejjf",
+      "sourceSha256": "5e2ee08a319170e6ceaa39fc321349895d181a9d899a8b1f30e07c47a19d58a1",
+      "sha256": "90852dfcc3274da62ca11d42b2f8b2ef34103db8b31efc6e1c4234c38081fcb5",
+      "adaptation": "Restore six-byte GIF89a signature; remaining bytes unchanged."
+    },
+    {
+      "file": "jjfgsjs.gif",
+      "sourceResource": "seps/jjfgsjs",
+      "sourceSha256": "402f7c8bb50141c890771162f284207fb5a9632197704342a2a988522e9d1397",
+      "sha256": "2e77491584f53545e3fcc1b9881202db117ef3766e63849fc64e5c383181ba1f",
+      "adaptation": "Restore six-byte GIF89a signature; remaining bytes unchanged."
+    }
+  ]
+}

@@ -134,8 +134,15 @@ private:
     void UpdateAnnualComputedFields();
     void OpenDeductionItems();
     void OpenIncomeFormsSocialContribution();
+    void OpenIntermediarySocialContribution();
     void OpenIncomeFormsDeductionItems();
     void UpdateIncomeFormsResultGeometry();
+    void UpdateIntermediaryResultGeometry();
+    void OpenIntermediaryDeductionItems();
+    void OpenIntermediaryHelp(const QString& topic,const QString& title);
+    DeductionSnapshot m_intermediaryDeductions;
+    SocialContributionRules m_intermediarySocialRules;
+    bool m_intermediaryReportReady = false;
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QFrame* m_annualFrameOuter = nullptr;

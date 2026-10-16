@@ -1,0 +1,58 @@
+{
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/67",
+    "source":  "22f6d1b904dfc902e58259cb2cb40da0b229cd68",
+    "checkpoint":  "checkpoint/20261016-intermediary-social-inputs-67",
+    "test":  {
+                 "startId":  "I67-NOCAP-20261016-B01",
+                 "pid":  37612,
+                 "startedUtc":  "2026-10-16T02:50:01.3981342Z",
+                 "finishedUtc":  "2026-10-16T02:50:35.5077050Z",
+                 "timedOut":  false,
+                 "exitCode":  0,
+                 "exited":  true,
+                 "released":  true,
+                 "exception":  null
+             },
+    "testTotals":  {
+                       "skip":  0,
+                       "pass":  9,
+                       "workerComparisons":  414,
+                       "fail":  0
+                   },
+    "testLogSha256":  "30ca5bce10a2deae7c3e8bca103929e0146b849a973290128a3e08683a9aa46b",
+    "health":  {
+                   "startId":  "I67-CANDIDATE05-HEALTH-20261016-B01",
+                   "pid":  9116,
+                   "startedUtc":  "2026-10-16T02:55:31.5220002Z",
+                   "finishedUtc":  "2026-10-16T02:55:39.5138963Z",
+                   "timedOut":  false,
+                   "exitCode":  0,
+                   "exited":  true,
+                   "released":  true,
+                   "exception":  null,
+                   "source":  "22f6d1b904dfc902e58259cb2cb40da0b229cd68",
+                   "scope":  "health only; main window and four reports not tested"
+               },
+    "packageFiles":  {
+                         "source":  "22f6d1b904dfc902e58259cb2cb40da0b229cd68",
+                         "files":  5556,
+                         "failures":  [
+
+                                      ],
+                         "manifestSha256":  "cd4fab1b773ea13201d18b2cfb9d7219016a52d224e0d4d83798d987337e9991",
+                         "runtimeTested":  false,
+                         "userAccepted":  false
+                     },
+    "exeSha256":  "26aec2dd01a1c01629a76df10762894513ade2b3db30c182e7011e080bb8a59b",
+    "build":  {
+                  "businessEngineExit":  0,
+                  "testExit":  0
+              },
+    "newCaptures":  0,
+    "limits":  [
+                   "No new visual acceptance",
+                   "Packaged main-window probe and four reports not rerun",
+                   "Shared multi-source viewport failure retained",
+                   "Remote CI failed to start due billing; no full-suite claim"
+               ]
+}

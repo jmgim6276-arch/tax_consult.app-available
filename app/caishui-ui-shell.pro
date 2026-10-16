@@ -1,4 +1,4 @@
-QT += core gui widgets
+QT += core gui widgets printsupport
 
 TEMPLATE = app
 TARGET = caishui-ui-shell
