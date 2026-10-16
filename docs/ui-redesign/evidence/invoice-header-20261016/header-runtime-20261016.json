@@ -1,0 +1,31 @@
+﻿{
+    "captures":  0,
+    "exeSha256":  "8AFFBA8D2F7EA5D77628FFF0552BB8337B9F87DD6E99DE644A6F9728B0161C43",
+    "operations":  [
+                       {
+                           "pid":  33656,
+                           "exit":  0,
+                           "utcEnd":  "2026-10-16T03:34:04.8101661Z",
+                           "name":  "health",
+                           "error":  null,
+                           "timeout":  false,
+                           "released":  true,
+                           "utcStart":  "2026-10-16T03:34:00.0104419Z"
+                       },
+                       {
+                           "pid":  20972,
+                           "exit":  0,
+                           "utcEnd":  "2026-10-16T03:35:03.1041661Z",
+                           "name":  "install",
+                           "error":  null,
+                           "timeout":  false,
+                           "released":  true,
+                           "utcStart":  "2026-10-16T03:34:04.8181788Z"
+                       }
+                   ],
+    "source":  "d9330da5975ba505dcab6611a2eab83159d0c805",
+    "error":  null,
+    "startId":  "I68-PACKAGE-20261016-B01",
+    "utcEnd":  "2026-10-16T03:35:03.1063730Z",
+    "utcStart":  "2026-10-16T03:33:59.9923545Z"
+}

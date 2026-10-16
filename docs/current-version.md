@@ -1,12 +1,20 @@
 # 当前版本与下次续做
 
-## 开票页顶部控件修订（2026-10-16，Issue68）
+## 开票页修订候选交付（2026-10-16，Issue68）
 
-用户截图澄清：移除的是“全部分类”返回按钮和金额单位选择器，并移除字段“？”帮助按钮；保留企业属性、纳税人类型、地区以及票种选择，不设置固定业务组合。开票输入/请求固定元，其他模块单位行为保留。
+已按用户截图移除顶部“全部分类”、金额单位选择器及字段“？”按钮；金额固定元。企业属性、纳税人类型、地区及票种选择全部保留，不指定固定计税组合；其他模块单位行为保留。
 
-检查点 `checkpoint/20261016-invoice-header-controls`；本阶段base/源码回退 `cf35721e040c92d85f60f5bf5dedd7babf946d04`，业务base仍11d49319e2e39cd6be86ecff55def5d5366aa50e。Qt5.9/MinGW5.3 Release私有测试目标实际重编exit0，git diff --check通过。可见性断言已按新需求更新；按既有GUI协调安排未运行GUI测试、未截图，不将编译写成运行验证。视觉预算仍2/2。
+运行源码 d9330da5975ba505dcab6611a2eab83159d0c805 / checkpoint/20261016-invoice-header-controls；本次文档交接 checkpoint/20261016-invoice-header-delivery，base/文档回退d9330da，业务base11d49319e2e39cd6be86ecff55def5d5366aa50e，撤销本修订源码取cf35721e040c92d85f60f5bf5dedd7babf946d04。PR118目标main，尚未合并。
 
-Runtime仍为旧候选d16f4f838d14e31ce45f6065fc973681d7334071，旧包未更新；manifest SHA256实际复核为eb9ef2a39ff202bd8833b8ea70e3dc2e84e4cccaa582cb3b1f83401fb748b344。下一步由协调者安排定向GUI运行及新候选打包；旧候选不包含本轮修改。本阶段仅源码交接，不合并、发布或清理。PR118的最终head/远端tag/checks以Issue本阶段交接为准。
+新独立候选入口：C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261016_01/START.cmd。EXE SHA256 8affba8d2f7ea5d77628fff0552bb8337b9f87dd6e99de644a6f9728b0161c43；最终manifest SHA256 315cbc92da2b4c8f0f640da082dd8be31579fee2444aad0862ab2d4cacbec9cb。应用树80ed3b4f4a4f0be918876047286c4b7e5a4d4ad3，资源基线继承下方统一包，两旧费用模板差异保留单列。5530个声明文件长度/hash匹配，旧14号候选及统一包均保留。
+
+本轮实际：Qt5.9/MinGW5.3 i686 Release私有测试目标与business_engine编译均exit0；git diff --check通过。I68-NOCAP-20261016-B01官方WindowsQt五槽（含init/cleanup共7）7通过/0失败/0跳过，11019ms，0截图；2016数值/原文及交互、固定元、控件移除、两尺寸布局通过。I68-PACKAGE-20261016-B01健康与安装导出各exit0，真实产生财务/税务HTML、17/21页PPTX；HTML文档结构、全部865/1726 XML/rels与ZIP CRC通过。父进程正常退出，精确本包路径无残留；CIM命中的早于本批创建的其他包进程属PID复用，未触碰。此结构检查不等于报告等价。
+
+**未验**：新候选可见主窗口单独探针未运行（Hidden启动不能证明可见，协调者明确本轮留待验），用户试用pending；不能将私有测试窗口或health/install当作候选主窗口验证。manifest如实标health-install-passed-window-pending，原视觉预算2/2不重置。干净Windows/生产账号/全报告等价/跨新模块组合未验及奖金39px历史失败保留。
+
+源码d9330da远端PR/head/peeled标签已一致；3项Source checks均FAILURE，annotations均明确账户计费阻止启动，不计代码通过。最终文档head/checks/远端tag由Issue与PR实际回读记录。[本轮证据](ui-redesign/evidence/invoice-header-20261016/delivery.json)及同目录原始JSON/日志/runner；原始字节ZIP保留hash依据。
+
+下一步用户试用此新候选，重点确认顶部控件消失、业务选择保留及固定元，实际结论绑定source/manifest/EXE及PR head。协调者继续可见主窗验证/验收/合并与组合回归；本执行者未合并、发布、部署或清理。运行回退可选旧开票候选财税工资_开票缴税_20261014_01整个目录，或下方统一历史回退目录。本节为模块候选，不替代统一完整包入口。
 
 ## 开票缴税测算模块交试用（Issue68，内部独立候选）
 

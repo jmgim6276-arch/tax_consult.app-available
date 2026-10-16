@@ -1,3 +1,5 @@
+> 2026-10-16修订候选已另交付，以下为2026-10-14历史证据；当前源码/入口/未验限制以 [current-version](../current-version.md) 及 [新证据](evidence/invoice-header-20261016/delivery.json) 为准。
+
 # 开票缴税测算（Issue68）
 
 本模块自测完成，等待用户试用；用户验收尚未记录，未合main、发布、部署或清理。任务：[Issue68](https://github.com/jmgim6276-arch/caishui-suiyue/issues/68)，父[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)，源码[Draft PR118](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/118)。
