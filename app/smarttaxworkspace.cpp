@@ -2021,6 +2021,9 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 void SmartTaxWorkspace::ChangeScenario()
 {
     if(m_formScenarioId=="internet-labor") {
+        InternetLaborPanel::ClearResults(m_inputForm);
+        m_actionRowHost->show();
+        setProperty("internetLaborMonthlyOnly",false);
         m_result->setProperty("internetLaborOriginalHtml",QString());
         m_body->setOrientation(Qt::Horizontal);
         m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -3372,7 +3375,19 @@ void SmartTaxWorkspace::ArrangeFields()
         return;
     }
     if(scenario.id=="internet-labor") {
-        InternetLaborPanel::BuildInput(m_inputForm,m_form,m_fieldCells,m_inputs,m_fieldLabels);
+        QWidget* page=InternetLaborPanel::BuildInput(m_inputForm,m_form,m_fieldCells,m_inputs,m_fieldLabels);
+        m_inputTitle->hide();m_actionRowHost->hide();m_body->widget(1)->hide();
+        for(const char* name:{"internetLaborCalculateMonthly","internetLaborCalculateAnnual"}) {
+            QPushButton* button=page->findChild<QPushButton*>(QLatin1String(name));
+            const bool monthly=QLatin1String(name)==QLatin1String("internetLaborCalculateMonthly");
+            connect(button,&QPushButton::clicked,this,[this,monthly](){
+                if(m_worker)return;
+                setProperty("internetLaborMonthlyOnly",monthly);Calculate();
+            });
+        }
+        for(const char* name:{"internetLaborClearMonthly","internetLaborClearAnnual"})
+            connect(page->findChild<QPushButton*>(QLatin1String(name)),&QPushButton::clicked,this,[this](){InvalidateResult();});
+        connect(page->findChild<QPushButton*>("internetLaborExport"),&QPushButton::clicked,m_export,&QPushButton::click);
         return;
     }
     if(scenario.id=="property-sale") {
@@ -4703,8 +4718,10 @@ void SmartTaxWorkspace::InvalidateResult()
     }
     if(CurrentScenario().id=="multi-source-income")
         m_result->setProperty("multiSourceOriginalHtml",QVariant());
-    if(CurrentScenario().id=="internet-labor")
+    if(CurrentScenario().id=="internet-labor") {
+        InternetLaborPanel::ClearResults(m_inputForm);
         m_result->setProperty("internetLaborOriginalHtml",QString());
+    }
     m_dualResultHtml.clear();
     if(m_dualReport)m_dualReport->setEnabled(false);
     if(CurrentScenario().id=="people-planning" && m_records) {
@@ -5114,43 +5131,19 @@ void SmartTaxWorkspace::UpdateIncomeFormsResultGeometry()
 void SmartTaxWorkspace::UpdateInternetLaborResultGeometry()
 {
     if(CurrentScenario().id!="internet-labor" || !m_body || !m_inputForm || !m_result)return;
-    m_body->setOrientation(Qt::Vertical);m_body->setHandleWidth(6);
-    m_form->invalidate();m_form->activate();m_inputForm->updateGeometry();
-    const int bodyWidth=qMax(420,m_body->width());
-    const int contentWidth=qMax(320,bodyWidth-64);
-    const int inputFormHeight=qMax(150,m_form->sizeHint().height());
-    m_formScroll->setFixedHeight(inputFormHeight+4);
+    m_body->setOrientation(Qt::Vertical);m_body->setHandleWidth(0);
+    m_body->widget(1)->hide();m_inputTitle->hide();m_actionRowHost->hide();
+    m_body->widget(0)->layout()->setContentsMargins(8,4,8,4);
+    m_form->invalidate();m_form->activate();
     m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-
-    const QString original=m_result->property("internetLaborOriginalHtml").toString();
-    int fontPixels=14;
-    qreal contentHeight=0;
-    if(!original.isEmpty()) {
-        const int viewportHeight=qMax(1,m_detail->height());
-        const int reserved=qMax(300,inputFormHeight+190);
-        const int resultBudget=qMax(170,viewportHeight-reserved);
-        for(int size : {14,13,12,11,10}) {
-            const qreal measured=InternetLaborPanel::MeasureCompleteResult(m_result,original,contentWidth,size);
-            fontPixels=size;contentHeight=measured;
-            if(measured+8<=resultBudget)break;
-        }
-        InternetLaborPanel::SetCompleteResultSize(m_result,original,contentWidth,fontPixels);
-    } else {
-        m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        contentHeight=qMax(qreal(120),m_result->document()->size().height());
-    }
-    const int resultHeight=qMax(120,int(std::ceil(contentHeight))+8);
-    m_result->setFixedHeight(resultHeight);
+    m_formScroll->setFixedHeight(m_inputForm->sizeHint().height()+4);
     m_body->widget(0)->layout()->activate();
-    m_body->widget(1)->layout()->activate();
-    const int inputHeight=m_body->widget(0)->layout()->sizeHint().height();
-    const int resultPanelHeight=m_body->widget(1)->layout()->sizeHint().height();
-    const int total=inputHeight+resultPanelHeight+m_body->handleWidth();
-    if(m_body->minimumHeight()!=total || m_body->maximumHeight()!=total) {
-        m_body->setMinimumHeight(total);m_body->setMaximumHeight(total);m_body->setFixedHeight(total);
-        m_body->setSizes(QList<int>()<<inputHeight<<resultPanelHeight);
-    }
+    m_body->setFixedHeight(m_body->widget(0)->layout()->sizeHint().height());
+    for(const char* name:{"internetLaborMonthlyResult","internetLaborAnnualResult"})
+        if(auto browser=m_inputForm->findChild<QTextBrowser*>(QLatin1String(name))) {
+            const QString html=browser->property("internetLaborOriginalHtml").toString();
+            if(!html.isEmpty())InternetLaborPanel::SetCompleteResultSize(browser,html,browser->viewport()->width(),14);
+        }
     m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
@@ -5184,7 +5177,7 @@ void SmartTaxWorkspace::Calculate()
             ShowError(error,"special");return;
         }
     }
-    if(request.scenarioId=="internet-labor") {
+    if(request.scenarioId=="internet-labor" && !property("internetLaborMonthlyOnly").toBool()) {
         QString error;
         if(m_internetLaborSocialRules.regionId.isEmpty() ||
            !SocialContribution::IsCurrent(m_internetLaborSocialRules,&error)) {
@@ -5314,7 +5307,7 @@ void SmartTaxWorkspace::CalculationFinished()
             ShowError(error,"special");return;
         }
     }
-    if(result.ok && CurrentScenario().id=="internet-labor") {
+    if(result.ok && CurrentScenario().id=="internet-labor" && !property("internetLaborMonthlyOnly").toBool()) {
         QString error;
         if(!SocialContribution::IsCurrent(m_internetLaborSocialRules,&error)) {ShowError(error,"social");return;}
         if(!DeductionItems::IsCurrent(m_internetLaborDeductions,&error)) {ShowError(error,"special");return;}
@@ -5348,7 +5341,13 @@ void SmartTaxWorkspace::CalculationFinished()
         static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
         static_cast<ResultBrowser*>(m_result)->FinishReveal();
         SetResultAppearance(m_result,false);
-        InternetLaborPanel::ShowCompleteResult(m_result,m_resultHtml);
+        m_result->setHtml(m_resultHtml);
+        const bool monthlyOnly=property("internetLaborMonthlyOnly").toBool();
+        InternetLaborPanel::ShowResult(m_inputForm,result.detailHtml,monthlyOnly);
+        if(monthlyOnly) {
+            const int end=result.detailHtml.indexOf(QStringLiteral("</table>"))+8;
+            m_resultHtml=result.detailHtml.left(end);m_result->setHtml(m_resultHtml);
+        }
         m_copy->setEnabled(true);m_export->setEnabled(true);m_openReport->setEnabled(false);
         m_clearResult->setEnabled(true);
         m_status->setText(QStringLiteral("计算完成；更改参数后结果会失效，请重新测算。"));
