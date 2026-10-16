@@ -104,7 +104,7 @@ Draft [PR129](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/1
 
 ### 候选_02 与启动预检（2026-10-16）
 
-从候选_01复制创建 `C:/Users/10255/Documents/财税分析工具验收/税负率控制_20261015_02/`，不覆盖现役统一包或旧候选。程序EXE替换为Issue79业务Release构建 `57a7248eb303ea1c56311e0980956c6d30f2b693b5bde6eb0859325ce2547e0c`；manifest SHA `ae34597af6b8df0fd7de3491c059a59b74fca4896c12394ad116635e99fddb2e`，START SHA `f73d1ac6191df15591f2c23561e313f94bd1c646d3ad7d93b6aad2a4528ec4d9`，声明源码commit `9dde146b8efd042bb02960abab788283ef10b33d`及对应checkpoint。静态清单核验5530条记录长度/SHA全匹配，文件无缺失、无额外未登记项；manifest runtime状态仍pending。
+从候选_01复制创建 `C:/Users/10255/Documents/财税分析工具验收/税负率控制_20261015_02/`，不覆盖现役统一包或旧候选。程序EXE替换为Issue79业务Release构建 `57a7248eb303ea1c56311e0980956c6d30f2b693b5bde6eb0859325ce2547e0c`；manifest SHA `ae34597af6b8df0fd7de3491c059a59b74fca4896c12348ad116635e99fddb2e`，START SHA `f73d1ac6191df15591f2c23561e313f94bd1c646d3ad7d93b6aad2a4528ec4d9`，声明源码commit `9dde146b8efd042bb02960abab788283ef10b33d`及对应checkpoint。静态清单核验5530条记录长度/SHA全匹配，文件无缺失、无额外未登记项；manifest runtime状态仍pending。
 
 新增只读启动探测器 `scripts/run-tax-burden-package-smoke.py`，当前SHA256 `1712f0485263afdff478fca573b2ba39e8410946c21b852ac3431009db9c339c`。用途仅为精确身份预检、由START启动唯一候选进程、验证产品主窗可响应并发送WM_CLOSE，要求真实正常退出0；无截图、无业务输入、无保存，不验证页面或税务算法。协调者审查要求直接父PID核验、保留启动器句柄、异常时仍写日志、单一5秒monotonic清理期限；runner语法、Windows进程快照/OpenProcess自检及本地隔离子进程回收自检通过。B01使用的前一版runner `adbd5533…`在预检阶段未启动任何产品进程。
 
@@ -119,3 +119,10 @@ B03只验证精确候选启动、可见主窗响应与自然关闭，不验证�
 ### 源码提交与远端交接
 
 本地HEAD `33a6add1cefc9137ee3502f55ac430d865c9c21f`，分支 `codex/next-79-tax-burden`；本地annotated checkpoint `checkpoint/20261016-tax-burden-startup-guard`（195783e）及 `checkpoint/20261016-tax-burden-candidate-smoke`（33a6add）均已创建。已核实源码remote别名为 `available`，但Git push至源码仓库仍以 `Recv failure: Connection was reset` 失败。GitHub REST核验PR129仍OPEN/Draft，远端head仍为旧 `355a9bd46afa67257b84ee32bf2e7495b9f89cb2`，两个新tag远端404；该旧head三个Source checks均FAILURE（workflow job未启动/账户限额），新本地HEAD没有远端checks。Issue79回执评论已记录上述精确状态。下一步是恢复Git HTTPS推送，逐个核对远端branch head、peeled tags和该head的checks后再请求用户验收；不合并、不发布。
+
+
+### 2026-10-16 推送恢复与当前交接
+
+上述网络阻碍已经解除：Git单次命令复用Windows已启用的本机代理，向正确源码remote `available` 推送成功；未改全局Git/系统配置。远端PR129 head已到a13fccf，五个阶段标签的peeled提交与本地一致。本次文档收尾标签为 `checkpoint/20261016-tax-burden-remote-handoff`，最终完整SHA与实际checks以PR129/Issue79交接回执为准。a13fccf上新触发的CI为FAILURE，annotation说明账户付款/支出额度导致job未启动；须账户问题解除后补跑，不以本地测试替代CI。未再启动产品或截图。
+
+更正候选身份文字抄写：本页候选_02 manifest应为 `ae34597af6b8df0fd7de3491c059a59b74fca4896c12348ad116635e99fddb2e`（48ad）；B02错误输入记录保留原样。候选包未改，仍是源码9dde/EXE57a724，启动响应关闭仅B03已验，页面金额/选择往返引用源测试N12/R2而非包内交互验收。用户验收未发生。保留 `capture/` 未跟踪现场。
