@@ -1,5 +1,7 @@
 # 当前版本与下次续做
 
+2026-10-16 Issue80 checkpoint: `checkpoint/20261016-loan-interest-b02-evidence`; base / documentation rollback `7d93255611dea037cef9ca4a93cfcdd8e4746b80`; runtime unchanged `a79e210ada0599ab0ddf19fb9e680b3e489fbef1`. B02 direct-EXE probe failed to find a visible formal main window and required bounded termination (probe 1 / application -1); PID and direct children absent after cleanup. Loaded plugin path remains unverified. Prior evidence commit/tag now published; CI still blocked by payment / spending limit. User acceptance pending. Next: coordinator-reviewed visible-launch diagnostic after explicit visible-window authorization, no automatic rerun. See [B02 record](ui-redesign/LOAN_INTEREST_80.md#2026-10-16-b02-evidence-checkpoint). Older B02-pending statements below are historical.
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 借款利息模块阶段（Issue80，未合并）

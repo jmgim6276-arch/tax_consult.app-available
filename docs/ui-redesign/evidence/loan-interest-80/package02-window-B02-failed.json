@@ -1,0 +1,21 @@
+{
+    "startedUtc":  "2026-10-16T03:16:19.3344901Z",
+    "startId":  "GUI-80-WINDOW-20261016-B02",
+    "source":  "a79e210ada0599ab0ddf19fb9e680b3e489fbef1",
+    "head":  "7d93255611dea037cef9ca4a93cfcdd8e4746b80",
+    "exeSha256":  "04ea7d559ee0bb918d7c199b7a3445b8efe609baf5c339191fd123c642c4a169",
+    "manifestSha256":  "0ebdf3730ae7e5d994b501411aeb1ae6704c910656ca41dcc88d8186fbde4c72",
+    "runnerSha256":  "5AFC9B3F301C6E04C79F2F14EE15D72DE4B33DCAF0027C6A84358A3D173AD50A",
+    "entry":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_借款利息候选_20261014_02\\program\\caishui-ui-shell.exe",
+    "launchMode":  "Direct EXE with START.cmd program working directory",
+    "captureCount":  0,
+    "status":  "failed",
+    "exitCode":  -1,
+    "forcedTermination":  true,
+    "pid":  27836,
+    "retainedProcessHandle":  2400,
+    "error":  "Main window timeout",
+    "ownedProcessExited":  true,
+    "finishedUtc":  "2026-10-16T03:17:02.6331239Z",
+    "elapsedMilliseconds":  43290
+}

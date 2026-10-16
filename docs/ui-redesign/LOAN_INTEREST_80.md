@@ -66,3 +66,18 @@ Qt5.9/MinGW5.3 i686 Release -O2，全局无-ffloat-store。旧包、输入、失
 失败单列：候选01漏复制auxiliaryFiles匿名示例，安装退出65，原包保留；候选02首个启动探针B01已看到主窗口并收到WM_NULL，但Process.Modules未列出qwindows.dll，探针退出1，程序ExitCode未捕获为null，不能据此认定启动检查全部通过。B01窗口已关闭、无遗留新进程。新Toolhelp32探针等待单独GUI许可。远端三个CI检查均FAILURE，注释为账户支付/额度导致作业未启动，steps为空；不是代码检查通过，也未修改账户或工作流规避。
 
 用户验收、干净Windows、生产账号、全部原报告等价仍未验；两份旧报销模板哈希差异及奖金额外压缩39px历史失败仍保留。实际四份报告生成不扩大为全部原报告等价。
+
+## 2026-10-16 B02 evidence checkpoint
+
+Issue: https://github.com/jmgim6276-arch/caishui-suiyue/issues/80 ; Draft PR132.
+Checkpoint: `checkpoint/20261016-loan-interest-b02-evidence`. Base / documentation rollback: `7d93255611dea037cef9ca4a93cfcdd8e4746b80`. Runtime unchanged: `a79e210ada0599ab0ddf19fb9e680b3e489fbef1`; candidate02 EXE and manifest identities above remain unchanged.
+
+The previous evidence commit and its handoff tag were successfully pushed and verified on 2026-10-16. Three new remote checks reported FAILURE; job 116788713974 had no steps and the annotation reported account payment / spending-limit restrictions.
+
+Coordinator-authorized `GUI-80-WINDOW-20261016-B02` ran once with zero screenshots, directly launching the candidate EXE (not START.cmd), with Hidden launch and a required visible formal Qt window. UTC 03:16:19.334Z to 03:17:02.633Z, 43.29 seconds. The probe timed out without finding the required visible main window; normal close did not finish and bounded cleanup killed only the owned process PID 27836. Probe exit 1, application exit -1, forcedTermination true. Subsequent read-only process query found neither PID 27836 nor direct children. The coordinator received release acknowledgement.
+
+No window-response or loaded-plugin path evidence was obtained. The reason for the missing matching window remains unconfirmed; this is not proof of a product startup defect. Candidate qwindows.dll on disk matched the manifest SHA256 `1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f`. B01 and all old packages remain preserved.
+
+Evidence: `package02-window-B02-failed.json` SHA256 `5a6a55873e2e58c02be57f0efe031636f3c02adf9902d3bcd5f3f4df720fba5b`; frozen probe `verify-window-B02-frozen.ps1` SHA256 `5afc9b3f301c6e04c79f2f14ee15d72de4b33dcaf0027c6a84358a3d173ad50a`. This archived probe retains the exact original build paths and HEAD guard; do not rerun it as a current runner.
+
+Next: arrange a newly reviewed visible-launch diagnostic with the coordinator after explicit visible-window authorization; do not reuse B02. User acceptance remains pending. PR remains Draft, unmerged, internal development only.
