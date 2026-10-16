@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "scope": "Qt native test build, two viewports and two result types plus empty states and reference dialogs",
+  "candidateExecutableVisualTested": false,
+  "additionalRoundUsed": 1,
+  "actualGrabCalls": 8,
+  "pid8028AbsentViaCim": true,
+  "reviewedUtc": "2026-10-16T03:46:29.651536+00:00",
+  "files": {
+    "batch.json": "23124f3edcc14b90afe6810ecdfeb064c02269918bcd5df94169b9594079ff6d",
+    "empty-1248x828.png": "e16d41170eb59982eabefef999c3f6189f67120ae9079bffcff42684d62bf6da",
+    "empty-1360x860.png": "00d9e192d572e8e02809bdec628540674f33117e50295c72e9862efa918b4c79",
+    "margin-dialog.png": "e7195930b603cf222c885a0cd96b567fba80b34edec919c6e15ed4fc372c3a23",
+    "owned-pid.txt": "4b353550915c1fd4a6486d9b2a8e8dd8c13cdcfaff3e2e14ecefee58856bd57b",
+    "qt-test.txt": "62ac82a615b9ece520c59d4296902d25a538906015febd77f9e6f8a61a98f400",
+    "result-general-1248x828.png": "07b1b880f9d34f972170a34ab1e37ebf79d61b05314d7d8e65765c7160402bfa",
+    "result-general-1360x860.png": "6c59255e5459214b36c44c9729b5e7603eafa84532a807bb79bd0cc334642620",
+    "result-small-1248x828.png": "b7d7e8276fab700c833d971921b7e8cdfce5a79a92767c4afafc5e66034f46c4",
+    "result-small-1360x860.png": "6780250b86c2c0e27e77ed7fc2d3f0fbaa80fdd9e08c1eff84a0b9a58f520811",
+    "vat-dialog.png": "b4c4c18154b36b67d49eaacf7388e322348d9b1b31c8566e13a99642b0b16dc7"
+  },
+  "findings": {
+    "empty": "Both viewports complete and readable",
+    "small": "Both viewports white background and readable full text/formulas",
+    "general": "Both viewports white background, readable full text/formulas and VAT entry visible",
+    "margin": "22 entries and controls visible",
+    "vat": "20 entries and controls visible, medicine 8.50 selected"
+  }
+}

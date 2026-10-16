@@ -2,6 +2,10 @@
 
 ## Issue74 补充修正（2026-10-16）
 
+最新证据检查点 `checkpoint/20261016-invoice-uplift-vat-visual`，基点/源码运行提交 `17e4a15dd602c2d0f679ef87d6134d5b922d6c5e`。实际批次 `I74-VISUAL-VAT-20261016-R1-B01`：Windows Qt测试3/0/0、exit0，8次grab/8图；1248×828与1360×860空态、两类结果白底蓝字正文/公式可读，税负率入口可见，毛利率22项与VAT20项弹窗完整。本人逐张检查通过，协调者独立复核其中4图与进程释放；证据见 `ui-redesign/evidence/invoice-uplift-vat-20261016/visual/review.json`。PID8028正常退出并经CIM确认不存在。用户追加1轮额度已使用完毕，不再截图；这是同源码原生测试程序视觉，不是包内正式主窗口或用户验收。
+
+新完整内部候选 `C:/Users/10255/Documents/财税分析工具验收/开票加点测算_内部候选_20261016_05/START.cmd`，运行源17e4a15，manifest SHA256 `85fcd8a07a1406d78159b01433a42cf40e08a5d8664c1e22129e433f75b4f732`，EXE SHA256 `23e5dd93e54cca28ceb15a97cb5062dab82ece96657aed46f527ed503296ae49`。5527运行+4辅助静态扫描零差异；包health/四报告独立批次等待协调时段，旧04结果不继承。主窗口独立检查待验：原探针按版本号匹配不再适用，STARTUPINFO隐藏不证明全程隐藏；本轮不扩展新桌面方案。源码PR126与17e4a15标签已远端核对一致，3项CI因账户付款/额度未启动而FAILURE。此证据提交不改应用/包；回退17e4a15及保留的04整目录。下一步完成05包级独立验证并记录用户验收，不合main、不发行。
+
 阶段检查点 `checkpoint/20261016-invoice-uplift-vat-reference`，起点 `c883f03cfc1261715d7246e7835180b24916c9f7`。一般纳税人的税负率字段接入现有20项行业增值税税负率弹窗，小规模纳税人的22项毛利率弹窗保留。复用来源为 Issue79 提交 `2ed8e545c23ddfb37cb226cd23b8316f17b6414a` 的 `app/taxburdenpanel.h`，原字节引入，blob `857543f2699f6a4cf4a08ced59845fd4b7704082`；不修改79消费者、不代表79已合主线。历史参考值不是新税务规则。
 
 私有离屏测试12/0/1、exit 0（仅截图跳过），完整business_engine Release -O2构建exit 0。确认回填百分数、取消保留、手动改值清行业索引、页面往返及过期回填已验证。结果预览沿用此前白底蓝字修复，计算与保存HTML不变。冻结记录见 `ui-redesign/evidence/invoice-uplift-vat-20261016/freeze.json`。用户新增最多1轮视觉尚未使用，计划8图，待协调者实际编号；真实视觉仍未验收。
