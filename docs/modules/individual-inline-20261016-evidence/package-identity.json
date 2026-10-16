@@ -1,0 +1,28 @@
+{
+  "package": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体户算税_20261016_01",
+  "sourceCommit": "b0477cd25ec743b09a720f626f067d8430dfd7e4",
+  "manifestSha256": "352cf3902e4e9e77189c45f55bc2cdce543aaee951566e541a78b5b5fdbbebd0",
+  "exeSha256": "603da8ef53bb01029121791fe61d908ced4a3a1c77eb31ca219cb27fd5802c0f",
+  "files": 5531,
+  "testedManifestSha256": "f93abf1aa89e6b600b876fd3edd52acb476c774602e5050c2f8d34a63aa38840",
+  "runtime": "verified-local",
+  "userAcceptance": "pending",
+  "moduleUserAccepted": false,
+  "sourceCheckpoint": "checkpoint/20261016-individual-inline-editors",
+  "knownInheritedResourceDeviations": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "oldManifestExpected": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "inheritedActual": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "sourcePackage": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_全模块整合_20261013_01",
+      "status": "preserved actual file; not restored to old manifest"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "oldManifestExpected": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "inheritedActual": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "sourcePackage": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_全模块整合_20261013_01",
+      "status": "preserved actual file; not restored to old manifest"
+    }
+  ]
+}

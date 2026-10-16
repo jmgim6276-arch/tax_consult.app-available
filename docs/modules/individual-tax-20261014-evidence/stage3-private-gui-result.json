@@ -1,0 +1,14 @@
+{
+  "operation": "I65-PRIVATE-NOCAP-20261015-B01",
+  "processId": 49828,
+  "started": "2026-10-15T14:20:41.1472154+08:00",
+  "ended": "2026-10-15T14:20:46.6595278+08:00",
+  "command": "individual-tax-panel-test.exe workspaceNavigationAndCompleteReport popupConfirmCancelReopenAndExpiry -o stage3-private-gui.txt,txt",
+  "sourceSha256": "F2EC2AE88DDD167CC8499FA06D1E4D7C3DD1ACB20C5BD4388ECD042554DB53CC",
+  "testExeSha256": "283A1FBC0E1C0CD9477E916739A72011ACD847E495BDB68C565072B57C41920D",
+  "totals": "4 passed, 0 failed, 0 skipped, 0 blacklisted, 3698ms",
+  "processExitCode": "not recorded by wrapper; unconfirmed",
+  "preflightRegisteredDifferentTestHash": true,
+  "screenshots": 0,
+  "rerun": false
+}

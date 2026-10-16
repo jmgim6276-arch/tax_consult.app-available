@@ -1,0 +1,7 @@
+********* Start testing of IndividualTaxPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : IndividualTaxPanelTest::initTestCase()
+QINFO  : IndividualTaxPanelTest::completeIndividualOracle() Compared 1176 individual oracle cases in yuan and ten-thousand-yuan units
+PASS   : IndividualTaxPanelTest::completeIndividualOracle()
+FAIL!  : IndividualTaxPanelTest::popupConfirmCancelReopenAndExpiry() 'dialog->Selection().confirmed' returned FALSE. ()
+..\..\tests\individual-tax-panel-test.cpp(63) : failure location

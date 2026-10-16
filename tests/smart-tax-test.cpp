@@ -2,6 +2,7 @@
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
 #include "salarymeasurementpanel.h"
+#include "individualtaxpanel.h"
 #include "severancepanel.h"
 #include "historicalsmarttaxdialogs.h"
 #include "monthlypayrollpanel.h"
@@ -2585,7 +2586,7 @@ void SmartTaxTest::sourceInfoDialog()
     QTest::keyClick(&dialog, Qt::Key_Escape); QVERIFY(!dialog.isVisible());
     SmartTaxWorkspace workspace; workspace.show();
     QVERIFY(workspace.OpenScenario("individual-fixed"));
-    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgthcbdlg")->isHidden());
+    QVERIFY(workspace.findChild<QPushButton*>("individualCostHelp")->isVisible());
     QVERIFY(workspace.OpenScenario("salary"));
     QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzvslwbcdlg")->isHidden());
     QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzzcdlg")->isHidden());
@@ -3205,7 +3206,7 @@ void SmartTaxTest::catalogNavigationAndCapture()
         QList<QString> visibleIds=ids;
         if(ids.contains("annual-planning")) visibleIds=ids.mid(0,11);
         QCOMPARE(scenario->count(),visibleIds.size());
-        QCOMPARE(scenario->isVisible(),ids.size()>1 && !ids.contains("vat-sales"));
+        QCOMPARE(scenario->isVisible(),ids.size()>1 && !ids.contains("vat-sales") && !ids.contains("individual-fixed"));
         QVERIFY(!workspace->findChild<QComboBox*>("smartTaxScenario"));
         for(int i=0;i<visibleIds.size();++i) {
             QVERIFY(!reached.contains(visibleIds[i])); reached.insert(visibleIds[i]);
@@ -3728,6 +3729,33 @@ void SmartTaxTest::uiLifecycleAndCapture()
     // Every registered scenario must have its inputs and produce a result from the visible form.
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) {
         QVERIFY(workspace->OpenScenario(s.id)); SmartTaxRequest example=Example(s.id);
+        if(IndividualTaxPanel::Handles(s.id)) {
+            auto panel=static_cast<IndividualTaxPanel*>(workspace->findChild<QWidget*>("individualTaxPanel"));QVERIFY(panel && panel->isVisible());
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxBack")->isVisible());
+            auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");QVERIFY(unit && !unit->isVisible());QCOMPARE(unit->currentIndex(),0);
+            int mode=0;while(mode<3 && IndividualTaxPanel::Id(mode)!=s.id)++mode;
+            for(const auto& field:s.fields){QWidget* control=panel->Inputs(mode).value(field.id);
+                if(field.id=="individual"){auto radio=panel->findChild<QRadioButton*>(example.values[field.id]==1?"individualBooksIndividual":"individualBooksOrdinary");QVERIFY(radio);radio->setChecked(true);control=radio;}
+                else if(field.id=="deduct"){auto box=panel->findChild<QCheckBox*>("individualDeduct");QVERIFY(box);box->setChecked(example.values[field.id]==1);control=box;}
+                else if(auto edit=qobject_cast<QLineEdit*>(control))edit->setText(QString::number(example.values[field.id],'f',2));
+                else {auto combo=qobject_cast<QComboBox*>(control);QVERIFY(combo);const int value=combo->findData(example.values[field.id]);QVERIFY(value>=0);combo->setCurrentIndex(value);}
+                QVERIFY(control && control->isVisible());QVERIFY(window.rect().contains(QRect(control->mapTo(&window,QPoint()),control->size())));
+            }
+            panel->Calculate(mode);QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+            const auto expected=SmartTaxEngine::Calculate(example);QVERIFY(expected.ok);
+            for(const auto& row:expected.rows)QVERIFY(workspace->ResultHtml().contains(QString::number(row.value,'f',2)));
+            QTest::qWait(30);auto output=panel->findChild<QTextBrowser*>("individualResult_"+s.id);QVERIFY(output && output->isVisible());
+            QVERIFY(output->document()->size().height()<=output->viewport()->height());
+            for(auto area:workspace->findChildren<QAbstractScrollArea*>())if(area->isVisible()){
+                QCOMPARE(area->verticalScrollBar()->maximum(),0);QCOMPARE(area->horizontalScrollBar()->maximum(),0);}
+            auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);QCOMPARE(outer->verticalScrollBar()->maximum(),0);QCOMPARE(outer->horizontalScrollBar()->maximum(),0);
+            const QString savedPath=capture+"/"+s.id+".html";QVERIFY(workspace->SaveResult(savedPath,&exportError));
+            QFile saved(savedPath);QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));
+            qobject_cast<QLineEdit*>(panel->Inputs(mode).value("gross"))->setText("123456.00");QVERIFY(workspace->ResultHtml().isEmpty());
+            QVERIFY(!workspace->SaveResult(capture+"/individual-stale.html",&exportError));
+            continue;
+        }
         if(s.id=="salary") {
             auto panel=workspace->findChild<SalaryMeasurementPanel*>("salaryMeasurementPanel");QVERIFY(panel && panel->isVisible());
             panel->findChild<QRadioButton*>("salaryIncomeMonthly")->click();

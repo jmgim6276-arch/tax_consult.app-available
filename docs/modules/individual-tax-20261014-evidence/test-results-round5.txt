@@ -1,0 +1,13 @@
+********* Start testing of IndividualTaxPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : IndividualTaxPanelTest::initTestCase()
+QINFO  : IndividualTaxPanelTest::completeIndividualOracle() Compared 1176 individual oracle cases in yuan and ten-thousand-yuan units
+PASS   : IndividualTaxPanelTest::completeIndividualOracle()
+PASS   : IndividualTaxPanelTest::popupConfirmCancelReopenAndExpiry()
+PASS   : IndividualTaxPanelTest::workspaceNavigationAndCompleteReport()
+PASS   : IndividualTaxPanelTest::oracleRowsAndCompleteSave()
+PASS   : IndividualTaxPanelTest::invalidationUnitsAndAuthorization()
+PASS   : IndividualTaxPanelTest::independentControlsAndMissingArticles()
+PASS   : IndividualTaxPanelTest::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 8995ms
+********* Finished testing of IndividualTaxPanelTest *********

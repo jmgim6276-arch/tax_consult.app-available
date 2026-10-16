@@ -1,0 +1,90 @@
+{
+  "slot": "I65-INLINE-PACKAGE-20261016-B01",
+  "startedAt": "2026-10-16T11:29:08.753542+08:00",
+  "freeze": {
+    "package": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体户算税_20261016_01",
+    "sourceCommit": "b0477cd25ec743b09a720f626f067d8430dfd7e4",
+    "manifestSha256": "f93abf1aa89e6b600b876fd3edd52acb476c774602e5050c2f8d34a63aa38840",
+    "exeSha256": "603da8ef53bb01029121791fe61d908ced4a3a1c77eb31ca219cb27fd5802c0f",
+    "files": 5531
+  },
+  "steps": [
+    {
+      "name": "health",
+      "command": [
+        "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体户算税_20261016_01\\program\\caishui-ui-shell.exe",
+        "--update-health-check",
+        "0.2.0.914"
+      ],
+      "startedAt": "2026-10-16T11:29:14.549772+08:00",
+      "exitCode": 0,
+      "pid": 3368,
+      "processReleased": true,
+      "endedAt": "2026-10-16T11:29:19.938846+08:00"
+    },
+    {
+      "name": "four-reports",
+      "command": [
+        "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体户算税_20261016_01\\program\\caishui-ui-shell.exe",
+        "--verify-install",
+        "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体户算税_20261016_01\\匿名示例.xlsx",
+        "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-65-individual-tax\\build\\inline-package-verification\\reports.json"
+      ],
+      "startedAt": "2026-10-16T11:29:19.939908+08:00",
+      "exitCode": 0,
+      "pid": 38640,
+      "processReleased": true,
+      "endedAt": "2026-10-16T11:30:23.733268+08:00"
+    }
+  ],
+  "screenshots": 0,
+  "status": "passed",
+  "environmentIsolation": "child only; parent unchanged",
+  "cleanWindowsTested": false,
+  "productionAccountTested": false,
+  "fullReportParity": false,
+  "userAccepted": false,
+  "verifiedFiles": 5531,
+  "reports": [
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261016_112923_326/财务分析报告.html",
+      "type": "financial",
+      "bytes": 79325,
+      "sha256": "bb5ca335c00f3f7c5b251e1567812db17bf777550466b3a708720dafde2ac561",
+      "structure": "passed-basic"
+    },
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261016_112923_798/税务风险分析报告.html",
+      "type": "tax",
+      "bytes": 104126,
+      "sha256": "3f0c835a5a8afd668b18b5bec9a27b99712916832d543be9823a2c81c658394b",
+      "structure": "passed-basic"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261016_112924_386/财务分析报告.pptx",
+      "type": "financial",
+      "bytes": 2130541,
+      "sha256": "09272b890a2ce7c2aed17f7b9bc9da3adcfcffe3ba625ba4b2c063d5699eed45",
+      "structure": "passed-basic"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261016_112954_328/税务风险分析报告.pptx",
+      "type": "tax",
+      "bytes": 3592320,
+      "sha256": "23f4150a95b4ebd9f687523977ce21e1e6e2b3a45bbd7562a011bad7cb623b3b",
+      "structure": "passed-basic"
+    }
+  ],
+  "articles": 149,
+  "contracts": 1506,
+  "identityUnchanged": true,
+  "endedAt": "2026-10-16T11:30:24.164588+08:00",
+  "testedManifestSha256": "f93abf1aa89e6b600b876fd3edd52acb476c774602e5050c2f8d34a63aa38840",
+  "finalManifestSha256": "352cf3902e4e9e77189c45f55bc2cdce543aaee951566e541a78b5b5fdbbebd0",
+  "metadataOnlyManifestUpdateAfterRuntimeCheck": true,
+  "finalManifestFilesReverified": 5531
+}

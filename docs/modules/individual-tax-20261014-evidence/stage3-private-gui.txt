@@ -1,0 +1,8 @@
+********* Start testing of IndividualTaxPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : IndividualTaxPanelTest::initTestCase()
+PASS   : IndividualTaxPanelTest::workspaceNavigationAndCompleteReport()
+PASS   : IndividualTaxPanelTest::popupConfirmCancelReopenAndExpiry()
+PASS   : IndividualTaxPanelTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 3698ms
+********* Finished testing of IndividualTaxPanelTest *********

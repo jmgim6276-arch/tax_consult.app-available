@@ -1,5 +1,7 @@
 # 当前版本与下次续做
 
+Integration stage Issue65: checkpoint/20261016-integrate-issue65; accepted source 24427ed1becd636301f182641fe1ce673cc819cd; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+
 ## 2026-10-16 已验收20模块整合（进行中）
 
 用户以最终合并资料验收并授权其中20模块合并。整合起点为远端main `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`，共同业务起点仍为11d；整合分支 `codex/next-module-integration-20261016`，PR目标main。本阶段检查点 `checkpoint/20261016-next-integration-entry`。Runtime仍为下方218e及20261013_01统一包，新增整合候选待构建；回退保留a2dc605与旧完整目录。下一步逐项整合已验收源码并重新构建、回归，见[整合记录](ui-redesign/NEXT_MODULE_INTEGRATION_20261016.md)。未发布、部署或清理。
