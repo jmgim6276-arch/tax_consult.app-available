@@ -33,3 +33,13 @@
 | 历史压力与未验 | 奖金extra-height-loss39失败重现；干净Windows、生产账号、完整报告逐页/全主题/全输入等价未验。 |
 
 本阶段源码检查点 `checkpoint/20261016-next-integration-source`。新包须绑定该源码、Qt构建参数、manifest/EXE hash；两份旧包模板漂移仅在新目录从20261010_02恢复到基线manifest期望hash，原目录不变。养老金仅打包客户端初始数据，不夹带未授权后台或服务配置；在线更新依赖另行配置有效服务。
+
+## 统一包实际结果
+
+修复后的完整跨模块回归44P/0F/0S，42个数据行覆盖21场景×两尺寸。原失败及定向修复批次均保留在[机器汇总](integration-20261016/regression-results.json)和[原始日志](integration-20261016/regression-raw.zip)。原始日志的程序hash、PID、真实退出码和释放状态可核对；截图0张。其它私有目标是在样式两行修复前编译执行，其数学与私有实现未变化；样式修复由重建后的跨模块目标和完整业务包验证，不声称所有目标在最终冻结后重跑。
+
+完整入口：`C:/Users/10255/Documents/财税分析工具验收/财税工资_20模块整合_20261016_02/START.cmd`。运行源码e88dce922df6f819781d0f732bb259d8b3425b9b，manifest f35e8afcd85bf2aa216fb5a34cef0614aec411e76451eec67c545badb99b4b8f，EXE 1ed9ad4d0afd8ada97d23540a89c1d007e26af1e83962842368b1459cbf7901d；资源基线c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38。新包5559旧/新资源加打印运行库与插件，共5561声明文件，逐个长度/hash全部匹配，唯一未列文件为运行生成的syylog日志。20261013_01原manifest/EXE仍为c5ed9284…/3b1ee5d9…，未改原目录。
+
+第一包 `财税工资_20模块整合_20261016_01` 在去除开发PATH后exit3221225781，导入表定位缺Qt5PrintSupport.dll；失败包保留。第二包从相同Qt5.9工具链补打印库及windowsprintersupport.dll，健康exit0，匿名安装验证exit0：149篇文库、1506合同、财务/税务各HTML与PPTX。17/21页PPTX压缩CRC、全部XML/关系、跨页五色结构通过；没有做全主题/全输入/逐页视觉等价判定。实际START主进程35536由本次launcher8076直接创建，WM_NULL响应、WM_CLOSE正常exit0，两者释放；原生模块枚举确认加载包内platforms/qwindows.dll并匹配manifest hash。健康/安装子进程以Job限定和回收，activeAfterCleanup=0。[包身份/失败记录/执行器](integration-20261016/package-verification.zip)保留具体凭证。
+
+本交付是统一内部开发包，不改变生产账号或部署。用户各模块已验收，统一新包整体试用未验；原失败/待验按上表保留。PR138源码head远端两项检查FAILURE，annotation逐项确认计费/额度导致job未启动。合并后另核main祖先、PR状态和实际checks。

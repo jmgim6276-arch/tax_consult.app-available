@@ -80,6 +80,11 @@ def stage(args):
     assets = [(path, 'program/intermediary-assets/' + path.relative_to(repo / 'app/assets/intermediary').as_posix())
               for path in (repo / 'app/assets/intermediary').rglob('*') if path.is_file()]
     assets += help_files
+    # The combined executable now imports Qt printing directly; the old runtime
+    # did not contain this DLL. Copy from the same Qt installation used to build.
+    qt = Path(args.qt).resolve()
+    assets += [(qt / 'bin/Qt5PrintSupport.dll', 'program/Qt5PrintSupport.dll'),
+               (qt / 'plugins/printsupport/windowsprintersupport.dll', 'program/printsupport/windowsprintersupport.dll')]
     assets.append((repo / 'app/assets/retirement-pension/initial.json', 'program/pension-data/initial.json'))
     for path, relative in assets:
         target = inside(destination, relative)
@@ -120,6 +125,7 @@ def stage(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--qt', default='C:/Users/10255/Qt/5.9/mingw53_32')
     for name in ('base', 'rollback', 'help-package', 'destination', 'executable', 'source', 'checkpoint'):
         parser.add_argument('--' + name, required=True)
     stage(parser.parse_args())
