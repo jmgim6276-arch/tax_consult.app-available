@@ -346,6 +346,7 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         QList<QStringList> table;HistoricalSmartTaxFlows::CapitalReduction(v,records,table,error);
         if(!error.isEmpty()){r.error=error;return true;}
         for(int row=0;row<records.size();++row)if(!r.recordNames.value(row).isEmpty())table[row][2]=r.recordNames[row];
+        r.capitalReductionTable=table;
         const QStringList headers=QStringLiteral("序号|身份|股东|投资额|投资比例|实缴额|实缴比例|减资额|实际到手|原版税费判断与说明").split('|');
         QString html=QStringLiteral("<h3>逐股东减资结果（元）</h3><table width='1000' border='1' cellspacing='0' cellpadding='6'><tr>");
         for(const QString& header:headers)html+="<th>"+header+"</th>";html+="</tr>";

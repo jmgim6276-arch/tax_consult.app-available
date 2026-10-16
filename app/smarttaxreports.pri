@@ -39,6 +39,9 @@ HEADERS += $$PWD/historicalequitysource.h \
     $$PWD/smarttaxreports.h \
     $$PWD/historicalhtmlrenderer.h \
     $$PWD/historicalchartcompiler.h
+
+SOURCES += $$PWD/capitalreductionpanel.cpp
+HEADERS += $$PWD/capitalreductionpanel.h
 RESOURCES += $$PWD/historical-report-resources.qrc
 RESOURCES += $$PWD/smarttaxrestoration.qrc
 

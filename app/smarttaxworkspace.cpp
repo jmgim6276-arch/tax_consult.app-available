@@ -35,6 +35,7 @@
 #include "procurementpanel.h"
 #include "personalinvoicepanel.h"
 #include "vehicletradepanel.h"
+#include "capitalreductionpanel.h"
 #include <QFileInfo>
 #include <QDateEdit>
 
@@ -1477,6 +1478,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     else if(id=="procurement" && m_procurementPanel)ShowProcurementPanel();
     else if(id=="affiliation" && m_affiliationPanel)ShowAffiliationPanel();
     else if((id=="vehicle-purchase" || id=="vehicle-sale") && m_vehiclePanel)ShowVehicleTradePanel();
+    else if(id=="capital-reduction" && m_capitalReductionPanel)ShowCapitalReductionPanel();
     else if(id=="annual-planning" && !m_resultHtml.isEmpty())
         setMinimumHeight(m_detail->minimumHeight()+20);
     RecordRecent(id);
@@ -1559,6 +1561,7 @@ void SmartTaxWorkspace::ShowCategories()
     if(m_taxCostPanel)m_taxCostPanel->SetActive(false);
     if(m_vehiclePanel)m_vehiclePanel->SetActive(false);
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
+    if(m_capitalReductionPanel)m_capitalReductionPanel->SetActive(false);
     setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
     emit ScenarioChanged(QString());
@@ -2005,6 +2008,10 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     if(CurrentScenario().id=="procurement" && m_procurementPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="invoice-uplift") {UpdateInvoiceUpliftGeometry();return;}
+    if(CurrentScenario().id=="capital-reduction" && m_capitalReductionPanel) {
+        m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+        m_detail->setMinimumHeight(0);setMinimumHeight(0);return;
+    }
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
     if(CurrentScenario().id=="internet-labor") {
         m_body->setOrientation(Qt::Vertical);
@@ -2268,10 +2275,11 @@ void SmartTaxWorkspace::ChangeScenario()
     if(m_monthlyPanel){m_monthlyPanel->SetActive(false);m_monthlyPanel->hide();}
     if(m_procurementPanel)m_procurementPanel->hide();
     if(m_vehiclePanel){m_vehiclePanel->SetActive(false);m_vehiclePanel->hide();}
+    if(m_capitalReductionPanel){m_capitalReductionPanel->SetActive(false);m_capitalReductionPanel->hide();}
     m_body->show();m_bodyLead->show();m_bodyTrail->show();
     if(auto root=qobject_cast<QVBoxLayout*>(m_detail->layout()))
         for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,1);
-    if(!m_formScenarioId.isEmpty() && !m_skipDraftSnapshot)
+    if(!m_formScenarioId.isEmpty() && m_formScenarioId!="capital-reduction" && !m_skipDraftSnapshot)
         m_drafts[m_formScenarioId]=CaptureDraft(m_formScenarioId);
     if(m_salaryPanel) {
         if(m_formScenarioId=="salary")m_salaryPanel->ClearResults();
@@ -2396,6 +2404,9 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(scenario.id=="vehicle-purchase" || scenario.id=="vehicle-sale") {
         m_formScenarioId=scenario.id;ShowVehicleTradePanel();return;
+    }
+    if(scenario.id=="capital-reduction") {
+        m_formScenarioId=scenario.id;ShowCapitalReductionPanel();return;
     }
     if(IsSampleScenario(scenario.id) && !m_drafts.contains(scenario.id))
         m_drafts.insert(scenario.id,DefaultSampleDraft(scenario));
@@ -3946,6 +3957,36 @@ void SmartTaxWorkspace::ShowLoanInterestPanel()
     m_loanPanel->SelectSide(CurrentScenario().id=="loan-personal"?0:1);
     m_loanPanel->show();m_loanPanel->SetActive(true);
     ++m_revision;m_resultHtml=m_loanPanel->ResultHtml();m_detail->setMinimumHeight(0);setMinimumHeight(0);
+    }
+void SmartTaxWorkspace::ShowCapitalReductionPanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_capitalReductionPanel) {
+        m_capitalReductionPanel=new CapitalReductionPanel(m_detail);
+        m_capitalReductionPanel->SetAuthorizationCheck([this](){return !m_authorization || m_authorization->Allows("smart-tax");});
+        SmartTaxScenario scenario;
+        for(const SmartTaxScenario& candidate:m_scenarios)if(candidate.id=="capital-reduction")scenario=candidate;
+        m_capitalReductionPanel->SetRenderer([this,scenario](const SmartTaxResult& result){return RenderResult(result,&scenario);});
+        root->addWidget(m_capitalReductionPanel,1);
+        connect(m_capitalReductionPanel,&CapitalReductionPanel::ResultChanged,this,[this](){
+            if(CurrentScenario().id=="capital-reduction") {++m_revision;m_resultHtml=m_capitalReductionPanel->ResultHtml();}
+        });
+        connect(m_capitalReductionPanel,&CapitalReductionPanel::FlowRequested,this,[this](){OpenLibraryArticle("doc-3c79845218a7ee05");});
+    }
+    root->setContentsMargins(10,14,10,12);root->setSpacing(6);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();
+    m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
+    m_scenario->hide();m_moreScenarios->hide();m_introSpacer->hide();m_description->hide();
+    m_materialLinks->hide();m_materialMenuButton->hide();m_basis->hide();m_sourceInfoRow->hide();m_supportRow->hide();
+    m_sourceHelp->hide();m_recordingCategory->hide();
+    m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+    m_capitalReductionPanel->show();m_capitalReductionPanel->SetActive(true);
+    ++m_revision;m_resultHtml=m_capitalReductionPanel->ResultHtml();
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"));
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
 void SmartTaxWorkspace::ArrangeFields()
@@ -5376,6 +5417,7 @@ bool SmartTaxWorkspace::StartRecordImport(const QString& path)
 {
     if (m_authorization && !m_authorization->Allows("smart-tax")) return false;
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->StartImport(path);
+    if(CurrentScenario().id=="capital-reduction" && m_capitalReductionPanel)return m_capitalReductionPanel->StartImport(path);
     if(m_importWorker || !m_records)return false;
     const auto scenario=CurrentScenario();const bool batch=scenario.id=="batch-planning";
     if(!batch)Invalidate();const quint64 revision=m_revision;
@@ -5603,6 +5645,7 @@ void SmartTaxWorkspace::Invalidate()
 {
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel){m_individualPanel->ClearResults();return;}
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel){m_monthlyPanel->ClearResult();return;}
+    if(CurrentScenario().id=="capital-reduction" && m_capitalReductionPanel){m_capitalReductionPanel->ClearResult();return;}
     if(m_shareholders && m_shareTotal) {
         qint64 total=0;QString error;int generalPartners=0;
         const int count=m_shareholders->rowCount();
@@ -5677,6 +5720,7 @@ void SmartTaxWorkspace::InvalidateResult()
     if(TaxCost::Owns(CurrentScenario().id) && m_taxCostPanel){m_taxCostPanel->Invalidate(0);m_taxCostPanel->Invalidate(1);return;}
     if(CurrentScenario().id=="salary" && m_salaryPanel) {m_salaryPanel->ClearResults();++m_revision;return;}
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Invalidate();return;}
+    if(CurrentScenario().id=="capital-reduction" && m_capitalReductionPanel) {m_capitalReductionPanel->ClearResult();return;}
     const bool hadResult=!m_resultHtml.isEmpty();
     if(CurrentScenario().id=="boss-income" || CurrentScenario().id=="intermediary") {
         m_bossElapsed->clear();m_bossTimer.invalidate();
@@ -6223,6 +6267,7 @@ void SmartTaxWorkspace::Calculate()
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Calculate();return;}
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel){m_monthlyPanel->Calculate();return;}
     if(CurrentScenario().id=="procurement" && m_procurementPanel){m_procurementPanel->Calculate();return;}
+    if(CurrentScenario().id=="capital-reduction" && m_capitalReductionPanel){m_capitalReductionPanel->Calculate();return;}
     if(CurrentScenario().id=="batch-planning" && m_importWorker)return;
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
         if(CurrentScenario().id=="capital-assessment")InvalidateResult();
@@ -6817,6 +6862,7 @@ void SmartTaxWorkspace::Reset()
         const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(0);return;
     }
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel){m_monthlyPanel->ClearInputs();return;}
+    if(CurrentScenario().id=="capital-reduction" && m_capitalReductionPanel){m_capitalReductionPanel->ResetInputs();return;}
     const SmartTaxScenario scenario=CurrentScenario();
     if(!scenario.id.isEmpty()) {
         if(CaptureDraft(scenario.id)!=m_initialDrafts.value(scenario.id) &&
@@ -6893,6 +6939,7 @@ QString SmartTaxWorkspace::ResultHtml() const {
     if((CurrentScenario().id=="vehicle-purchase" || CurrentScenario().id=="vehicle-sale") && m_vehiclePanel)return m_vehiclePanel->ResultHtml();
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->ResultHtml();
     if(CurrentScenario().id=="procurement" && m_procurementPanel)return m_procurementPanel->ResultHtml();
+    if(CurrentScenario().id=="capital-reduction" && m_capitalReductionPanel)return m_capitalReductionPanel->ResultHtml();
     return m_resultHtml;
 }
 
@@ -6905,6 +6952,7 @@ bool SmartTaxWorkspace::SaveResult(const QString& path, QString* error) const
     if(TaxCost::Owns(CurrentScenario().id) && m_taxCostPanel)return m_taxCostPanel->SaveResult(path,error);
     if((CurrentScenario().id=="vehicle-purchase" || CurrentScenario().id=="vehicle-sale") && m_vehiclePanel)return m_vehiclePanel->SaveResult(path,error);
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->SaveResult(path,error);
+    if(CurrentScenario().id=="capital-reduction" && m_capitalReductionPanel)return m_capitalReductionPanel->SaveResult(path,error);
     if(m_resultHtml.isEmpty()) {
         if(error) *error=QStringLiteral("当前参数尚无有效计算结果。");
         return false;

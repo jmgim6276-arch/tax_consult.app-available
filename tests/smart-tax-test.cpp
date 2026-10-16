@@ -10,6 +10,7 @@
 #include "severancepanel.h"
 #include "historicalsmarttaxdialogs.h"
 #include "monthlypayrollpanel.h"
+#include "capitalreductionpanel.h"
 #include "mainwindow.h"
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
@@ -55,6 +56,8 @@
 #include <QDoubleSpinBox>
 #include <QSpinBox>
 #include <QDialog>
+#include <QDialogButtonBox>
+#include <QMenu>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QDir>
@@ -193,10 +196,12 @@ private slots:
     void intermediaryDeductionDialog();
     void intermediarySocialDialog();
     void restoredTableOracle();
+    void capitalReductionResultSnapshot();
     void restoredPayrollOracle();
     void tabularImportExport();
     void batchPlanningEngineAndWorkbook();
     void batchPlanningWorkflow();
+    void capitalReductionWorkflowAndCapture();
     void batchPlanningLayoutCapture();
     void monthlyPayrollWorkflow();
     void parameterLookupUi();
@@ -257,6 +262,93 @@ private slots:
     void severanceUserFeedback20261013();
     void severanceTabNavigation20261013();
 };
+
+void SmartTaxTest::capitalReductionWorkflowAndCapture()
+{
+    const bool captureImages=!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
+    MainWindow window;window.resize(1248,828);window.show();QTest::qWait(80);
+    auto navigation=window.findChild<QListWidget*>("moduleList");QVERIFY(navigation);
+    navigation->setCurrentRow(ModuleRow(navigation,"smart-tax"));
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("capital-reduction"));QTest::qWait(40);
+    auto panel=workspace->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(panel&&panel->isVisible());
+    auto table=panel->findChild<QTableWidget*>("reductionTable");QVERIFY(table);QCOMPARE(table->columnCount(),10);
+    QCOMPARE(table->rowCount(),1);QCOMPARE(table->item(0,0)->text(),QStringLiteral("合计"));
+    QVERIFY(workspace->findChild<QPushButton*>("smartTaxBack")->isHidden());
+    QVERIFY(workspace->findChild<QComboBox*>("smartTaxUnit")->isHidden());
+    QCOMPARE(table->horizontalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
+    QCOMPARE(table->verticalScrollBarPolicy(),Qt::ScrollBarAsNeeded);
+
+    QTimer::singleShot(0,panel,[panel](){auto d=panel->findChild<QDialog*>("reductionShareholderDialog");QVERIFY(d);d->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Cancel)->click();});
+    panel->findChild<QPushButton*>("reductionAdd")->click();QCOMPARE(panel->ShareholderCount(),0);
+    QTimer::singleShot(0,panel,[panel](){auto d=panel->findChild<QDialog*>("reductionShareholderDialog");QVERIFY(d);
+        d->findChild<QLineEdit*>("reductionOwnerName")->setText(QStringLiteral("匿名测试股东甲"));
+        d->findChild<QLineEdit*>("reductionOwner_investment")->setText("600000.00");
+        d->findChild<QLineEdit*>("reductionOwner_paid")->setText("500000.00");
+        d->findChild<QLineEdit*>("reductionOwner_received")->setText("120000.00");
+        d->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();});
+    panel->findChild<QPushButton*>("reductionAdd")->click();QCOMPARE(panel->ShareholderCount(),1);
+    QCOMPARE(panel->Request().unit,SmartTaxRequest::Yuan);
+    QCOMPARE(panel->Request().records.first().value("reduction"),120000.0);
+    QTimer::singleShot(0,panel,[panel](){auto d=panel->findChild<QDialog*>("reductionShareholderDialog");QVERIFY(d);
+        d->findChild<QLineEdit*>("reductionOwnerName")->setText(QStringLiteral("双击修改后的股东"));
+        d->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();});
+    QVERIFY(QMetaObject::invokeMethod(table,"cellDoubleClicked",Qt::DirectConnection,Q_ARG(int,0),Q_ARG(int,2)));
+    QCOMPARE(table->item(0,2)->text(),QStringLiteral("双击修改后的股东"));
+
+    const QMap<QString,double> sample=panel->Request().records.first();QList<QMap<QString,double>> records;QStringList names;
+    for(int i=0;i<40;++i){records<<sample;names<<QStringLiteral("匿名测试股东%1").arg(i+1);}
+    panel->SetRecords(records,names);QCOMPARE(table->rowCount(),41);
+    QScrollArea* scrollArea=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(scrollArea);
+    const auto scrollDiagnostics=[table,panel,workspace,scrollArea](){
+        return QStringLiteral("table=%1x%2 viewport=%3x%4 rowCount=%5 lastRowHeight=%6 vMax=%7 panel=%8x%9 workspace=%10x%11 outer=%12x%13 outerVMax=%14")
+            .arg(table->width()).arg(table->height()).arg(table->viewport()->width()).arg(table->viewport()->height())
+            .arg(table->rowCount()).arg(table->rowHeight(table->rowCount()-1)).arg(table->verticalScrollBar()->maximum())
+            .arg(panel->width()).arg(panel->height()).arg(workspace->width()).arg(workspace->height())
+            .arg(scrollArea->width()).arg(scrollArea->height()).arg(scrollArea->verticalScrollBar()->maximum());
+    };
+    QTRY_VERIFY2(table->verticalScrollBar()->maximum()>0,qPrintable(scrollDiagnostics()));
+    auto rate=panel->findChild<QLineEdit*>("reductionRate");QVERIFY(rate);rate->setText("25");
+    QVERIFY(panel->Calculate());QTRY_VERIFY(!panel->Busy());QVERIFY(!workspace->ResultHtml().isEmpty());
+    QVERIFY(table->item(0,9)&&!table->item(0,9)->text().isEmpty());
+    QVERIFY(table->item(40,9)&&table->item(40,0)->text()==QStringLiteral("合计"));
+    const int actionY=panel->findChild<QPushButton*>("reductionCalculate")->mapTo(panel,QPoint()).y();
+    const int conditionY=panel->findChild<QRadioButton*>("reductionEqual")->mapTo(panel,QPoint()).y();
+    QVERIFY(table->rowHeight(0)>=table->item(0,9)->sizeHint().height());
+    const int maxScroll=table->verticalScrollBar()->maximum();table->verticalScrollBar()->setValue(maxScroll);
+    QCOMPARE(table->verticalScrollBar()->value(),maxScroll);table->verticalScrollBar()->setValue(0);
+    QCOMPARE(panel->findChild<QPushButton*>("reductionCalculate")->mapTo(panel,QPoint()).y(),actionY);
+    QCOMPARE(panel->findChild<QRadioButton*>("reductionEqual")->mapTo(panel,QPoint()).y(),conditionY);
+    QTemporaryDir output(QDir::current().filePath("capital-reduction-export-XXXXXX"));QVERIFY(output.isValid());output.setAutoRemove(false);QString error;
+    qInfo("Capital reduction export evidence: %s",qPrintable(output.path()));
+    const QString htmlPath=output.filePath("capital-reduction.html");QVERIFY(workspace->SaveResult(htmlPath,&error));
+    QFile html(htmlPath);QVERIFY(html.open(QIODevice::ReadOnly));QCOMPARE(html.readAll(),workspace->ResultHtml().toUtf8());
+    const QString csvPath=output.filePath("capital-reduction.csv");QVERIFY(workspace->SaveResult(csvPath,&error));
+    QFile csv(csvPath);QVERIFY(csv.open(QIODevice::ReadOnly));QVERIFY(csv.readAll().contains(table->item(0,9)->text().left(12).toUtf8()));
+
+    QDir().mkpath("capture");
+    if(captureImages)QVERIFY(window.grab().save("capture/capital-reduction-1248.png"));
+    window.resize(1360,860);QTest::qWait(80);
+    if(captureImages)QVERIFY(window.grab().save("capture/capital-reduction-1360.png"));
+    QScrollArea* outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+    QCOMPARE(outer->verticalScrollBar()->maximum(),0);QCOMPARE(outer->horizontalScrollBar()->maximum(),0);
+
+    auto unequal=panel->findChild<QRadioButton*>("reductionUnequal");QVERIFY(unequal);unequal->click();
+    QCOMPARE(int(panel->Request().values.value("reductionMode")),1);QCOMPARE(panel->Request().values.value("reductionRate"),0.0);
+    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!workspace->SaveResult(htmlPath,&error));
+    // Identical per-owner ratios are invalid in the historical unequal-mode contract.
+    QVERIFY(panel->Calculate());QTRY_VERIFY(!panel->Busy());
+    QVERIFY(workspace->ResultHtml().isEmpty());
+    QCOMPARE(panel->findChild<QLabel*>("reductionStatus")->text(),QStringLiteral("所有股东的减资比例相同，请使用“等比例减资”进行计算"));
+    records[0]["reduction"]=90000;panel->SetRecords(records,names);
+    QVERIFY(panel->Calculate());QTRY_VERIFY(!panel->Busy());QVERIFY(!workspace->ResultHtml().isEmpty());
+
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->OpenScenario("monthly-payroll"));
+    QVERIFY(workspace->OpenScenario("capital-reduction"));
+    QCOMPARE(panel->ShareholderCount(),40);QVERIFY(unequal->isChecked());
+    QCOMPARE(panel->Request().unit,SmartTaxRequest::Yuan);QVERIFY(workspace->ResultHtml().isEmpty());
+}
 
 void SmartTaxTest::salaryMeasurementIntegration()
 {
@@ -2910,7 +3002,7 @@ void SmartTaxTest::sourceInfoDialog()
     QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzvslwbcdlg")->isHidden());
     QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzzcdlg")->isHidden());
     QVERIFY(workspace.OpenScenario("capital-reduction"));
-    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_djzlcdlg")->isHidden());
+    QVERIFY(workspace.findChild<QPushButton*>("sourceInfo_djzlcdlg")->isHidden());
     QVERIFY(workspace.OpenScenario("equity-structure"));
     QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgqfhzrjsdlg")->isHidden());
 }
@@ -2959,7 +3051,10 @@ void SmartTaxTest::materialLinksAndLibraryNavigation()
     QVERIFY(smart->OpenScenario("loan-personal"));QCOMPARE(principal->text(),QString("12345"));
     if(captureImages)QVERIFY(window.grab().save("capture/materials-loan-1120.png"));
     QVERIFY(smart->OpenScenario("capital-reduction")); QTest::qWait(100);
-    QVERIFY(!smart->findChildren<QPushButton*>("smartTaxMaterialLink").isEmpty());
+    auto reductionPanel=smart->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(reductionPanel);
+    auto reductionLinks=reductionPanel->findChildren<QPushButton*>("reductionFooter");QCOMPARE(reductionLinks.size(),4);
+    for(int i=0;i<3;++i)QVERIFY(!reductionLinks[i]->isEnabled());
+    QVERIFY(reductionLinks[3]->isEnabled());
     if(captureImages)QVERIFY(window.grab().save("capture/materials-reduction-1120.png"));
     menu->setCurrentRow(ModuleRow(menu,"tax-library"));QTest::qWait(100);
     LibraryWorkspace* articlesPage=0;
@@ -3174,6 +3269,40 @@ void SmartTaxTest::restoredTableOracle()
             QVERIFY2(table[row][col]==expected[row].toArray()[col].toString(),qPrintable(id+" original table case "+QString::number(i)+" cell "+QString::number(row)+","+QString::number(col)+" actual="+table[row][col]+" expected="+expected[row].toArray()[col].toString()));
     }
     qInfo("Compared %d original industry/table outputs",cases.size());
+}
+
+void SmartTaxTest::capitalReductionResultSnapshot()
+{
+    QFile file(QFINDTESTDATA("smart-tax-restoration/table-oracle.json"));QVERIFY(file.open(QIODevice::ReadOnly));
+    const auto cases=QJsonDocument::fromJson(file.readAll()).array();int compared=0;
+    for(const auto& value:cases) {
+        const auto c=value.toObject();if(c["scenario"].toString()!="capital-reduction")continue;
+        SmartTaxRequest request=Example("capital-reduction");
+        const auto input=c["input"].toObject();for(auto it=input.begin();it!=input.end();++it)request.values[it.key()]=it.value().toDouble();
+        request.records.clear();request.recordNames.clear();
+        for(const auto& row:c["records"].toArray()) {
+            QMap<QString,double> record;const auto object=row.toObject();
+            for(auto it=object.begin();it!=object.end();++it)record[it.key()]=it.value().toDouble();
+            request.records<<record;request.recordNames<<QStringLiteral("快照股东%1").arg(request.recordNames.size()+1);
+        }
+        const SmartTaxResult result=SmartTaxEngine::Calculate(request);
+        if(!c["error"].toString().isEmpty()) {QVERIFY(!result.ok);QVERIFY(result.capitalReductionTable.isEmpty());continue;}
+        QVERIFY2(result.ok,qPrintable(result.error));
+        const auto expected=c["table"].toArray();QCOMPARE(result.capitalReductionTable.size(),expected.size());
+        for(int row=0;row<expected.size();++row) {
+            const auto expectedRow=expected[row].toArray();QCOMPARE(result.capitalReductionTable[row].size(),expectedRow.size());
+            for(int col=0;col<expectedRow.size();++col) {
+                const QString cell=row<request.records.size()&&col==2?request.recordNames[row]:expectedRow[col].toString();
+                QCOMPARE(result.capitalReductionTable[row][col],cell);
+            }
+        }
+        SmartTaxResult copied=result;QCOMPARE(copied.capitalReductionTable,result.capitalReductionTable);++compared;
+    }
+    QVERIFY(compared>0);
+    QVERIFY(SmartTaxEngine::Calculate(Example("salary")).capitalReductionTable.isEmpty());
+    SmartTaxRequest invalid=Example("capital-reduction");invalid.records.clear();invalid.recordNames.clear();
+    const SmartTaxResult failed=SmartTaxEngine::Calculate(invalid);QVERIFY(!failed.ok);QVERIFY(failed.capitalReductionTable.isEmpty());
+    qInfo("Verified %d successful original capital-reduction result snapshots",compared);
 }
 
 void SmartTaxTest::restoredPayrollOracle()
@@ -3711,26 +3840,22 @@ void SmartTaxTest::sessionDraftsAcrossTemplates()
     QCOMPARE(salary->text(),QString("1.200050"));
 
     QVERIFY(workspace.OpenScenario("capital-reduction"));
-    auto table=workspace.findChild<QTableWidget*>("smartTaxRecords");
-    QVERIFY(table);
-    auto mode=workspace.findChild<QComboBox*>("smartTaxInput_reductionMode");
-    QVERIFY(mode);
-    mode->setCurrentIndex(1);
-    const int nameColumn=table->columnCount()-1;
-    table->item(0,nameColumn)->setText(QStringLiteral("合成股东甲"));
-    table->item(0,2)->setText("600000.25");
-    workspace.findChild<QPushButton*>("smartTaxAddRecord")->click();
-    QCOMPARE(table->rowCount(),3);
+    auto panel=workspace.findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(panel);
+    QList<QMap<QString,double>> records;
+    QMap<QString,double> shareholder;shareholder["ownerType"]=0;shareholder["investment"]=600000.25;shareholder["paid"]=500000;shareholder["reduction"]=150000.25;shareholder["received"]=150000.25;records<<shareholder<<shareholder;
+    panel->SetRecords(records,{QStringLiteral("合成股东甲"),QStringLiteral("合成股东乙")});
+    panel->findChild<QRadioButton*>("reductionUnequal")->click();
+    auto table=panel->findChild<QTableWidget*>("reductionTable");QVERIFY(table);QCOMPARE(table->rowCount(),3);
     QVERIFY(workspace.OpenScenario("salary"));
     QCOMPARE(unit->currentIndex(),1);
     QCOMPARE(workspace.findChild<QLineEdit*>("smartTaxInput_salary")->text(),QString("1.200050"));
     QVERIFY(workspace.OpenScenario("capital-reduction"));
-    table=workspace.findChild<QTableWidget*>("smartTaxRecords");
+    table=panel->findChild<QTableWidget*>("reductionTable");
     QCOMPARE(unit->currentIndex(),0);
-    QCOMPARE(workspace.findChild<QComboBox*>("smartTaxInput_reductionMode")->currentData().toInt(),1);
+    QVERIFY(panel->findChild<QRadioButton*>("reductionUnequal")->isChecked());
     QCOMPARE(table->rowCount(),3);
-    QCOMPARE(table->item(0,nameColumn)->text(),QStringLiteral("合成股东甲"));
-    QCOMPARE(table->item(0,2)->text(),QString("600000.25"));
+    QCOMPARE(table->item(0,2)->text(),QStringLiteral("合成股东甲"));
+    QCOMPARE(table->item(0,3)->text(),QString("600000.25"));
 
     QVERIFY(workspace.OpenScenario("equity-structure"));
     auto owners=workspace.findChild<QTableWidget*>("smartTaxShareholders");
@@ -4290,6 +4415,26 @@ void SmartTaxTest::uiLifecycleAndCapture()
             if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-capital-assessment-1120.png"));
             continue;
         }
+        if(s.id=="capital-reduction") {
+            auto panel=workspace->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(panel && panel->isVisible());
+            auto recordsTable=panel->findChild<QTableWidget*>("reductionTable");QVERIFY(recordsTable);QCOMPARE(recordsTable->columnCount(),10);
+            QCOMPARE(recordsTable->verticalScrollBarPolicy(),Qt::ScrollBarAsNeeded);
+            QVERIFY(workspace->findChild<QPushButton*>("smartTaxBack")->isHidden());
+            QVERIFY(workspace->findChild<QComboBox*>("smartTaxUnit")->isHidden());
+            panel->SetRecords(example.records,{QStringLiteral("匿名股东甲"),QStringLiteral("匿名股东乙")});
+            panel->findChild<QRadioButton*>("reductionUnequal")->click();
+            QVERIFY(panel->findChild<QRadioButton*>("reductionUnequal")->isChecked());
+            QCOMPARE(int(panel->Request().unit),int(SmartTaxRequest::Yuan));
+            QVERIFY(panel->Calculate());QTRY_VERIFY(!panel->Busy());
+            QVERIFY(workspace->ResultHtml().contains(QStringLiteral("匿名股东甲")));
+            QVERIFY(!workspace->ResultHtml().isEmpty());
+            QVERIFY(workspace->SaveResult(capture+"/capital-reduction.html",&exportError));
+            QFile saved(capture+"/capital-reduction.html");QVERIFY(saved.open(QIODevice::ReadOnly));
+            QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
+            QCOMPARE(outer->verticalScrollBar()->maximum(),0);QCOMPARE(outer->horizontalScrollBar()->maximum(),0);
+            continue;
+        }
         // Exercise each conditional branch before calculation, including expansion and collapse.
         auto fieldsFit=[&](){
             auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
@@ -4442,7 +4587,7 @@ void SmartTaxTest::uiLifecycleAndCapture()
         page->verticalScrollBar()->setValue(0); QTest::qWait(30);
         if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));
         QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
-        if(s.id=="equity-structure" || s.id=="company-closure" || s.id=="capital-reduction" || s.id=="procurement" || s.id=="income-forms" || s.id=="internet-labor" || s.id=="business-entity") {
+        if(s.id=="equity-structure" || s.id=="company-closure" || s.id=="procurement" || s.id=="income-forms" || s.id=="internet-labor" || s.id=="business-entity") {
             QTest::qWait(30);
             if(captureImages)QVERIFY(window.grab().save(capture+"/"+s.id+"-1120.png"));
             QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
@@ -4468,26 +4613,30 @@ void SmartTaxTest::uiLifecycleAndCapture()
     auto previousPage=monthlyPage->findChild<QPushButton*>("monthlyPrevious");QVERIFY(previousPage && previousPage->isVisible());previousPage->click();
     QCOMPARE(paged->item(0,0)->text(),QString("Anonymous 1"));QCOMPARE(monthlyPage->EmployeeCount(),100);
     QVERIFY(workspace->OpenScenario("capital-reduction"));
-    QTableWidget* records=workspace->findChild<QTableWidget*>("smartTaxRecords");QVERIFY(records);QCOMPARE(records->rowCount(),2);
-    QVERIFY(records->isColumnHidden(3));
-    workspace->findChild<QComboBox*>("smartTaxInput_reductionMode")->setCurrentIndex(1);QVERIFY(!records->isColumnHidden(3));
-    records->item(0,3)->setText("150000.01");calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(save->isEnabled());
+    auto reduction=workspace->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(reduction);
+    QTableWidget* records=reduction->findChild<QTableWidget*>("reductionTable");QVERIFY(records);
+    QList<QMap<QString,double>> capitalRecords;QMap<QString,double> capitalRecord;
+    capitalRecord["ownerType"]=0;capitalRecord["investment"]=600000;capitalRecord["paid"]=500000;
+    capitalRecord["reduction"]=150000.01;capitalRecord["received"]=150000.01;capitalRecords<<capitalRecord<<capitalRecord;
+    reduction->SetRecords(capitalRecords,{QStringLiteral("匿名甲"),QStringLiteral("匿名乙")});
+    reduction->findChild<QRadioButton*>("reductionUnequal")->click();
+    QCOMPARE(int(reduction->Request().unit),int(SmartTaxRequest::Yuan));
+    QVERIFY(reduction->Calculate());QTRY_VERIFY(!reduction->Busy());
     QVERIFY(workspace->ResultHtml().contains("150000.01"));
-    records->item(0,3)->setText("150000.02");QVERIFY(!save->isEnabled());QVERIFY(workspace->ResultHtml().isEmpty());
-    unit->setCurrentIndex(1);QCOMPARE(records->item(0,3)->text(),QString("15.000002"));
-    unit->setCurrentIndex(0);QCOMPARE(records->item(0,3)->text(),QString("150000.02"));
-    records->item(0,3)->setText("invalid");unit->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),0);
-    records->item(0,3)->setText("150000.02");
-    workspace->findChild<QPushButton*>("smartTaxAddRecord")->click();QCOMPARE(records->rowCount(),3);
-    records->setCurrentCell(2,1);workspace->findChild<QPushButton*>("smartTaxRemoveRecord")->click();QCOMPARE(records->rowCount(),2);
-    records->item(0,2)->setText("600000");calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(!save->isEnabled());
-    unit->setCurrentIndex(1);QVERIFY(workspace->OpenScenario("invoice-uplift"));
+    QString staleError;QVERIFY(workspace->SaveResult(exportPath,&staleError));
+    reduction->findChild<QLineEdit*>("reductionRetainedProfit")->setText("100001.00");
+    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!workspace->SaveResult(exportPath,&staleError));
+    QVERIFY(workspace->OpenScenario("invoice-uplift"));
     // The sample restores its own in-session unit and draft from the earlier visit.
     QCOMPARE(unit->currentIndex(),0);QVERIFY(input("gross"));QCOMPARE(input("gross")->text().toDouble(),100000.0);
     QVERIFY(workspace->OpenScenario("intermediary"));QVERIFY(input("assessedRate"));QCOMPARE(input("assessedRate")->text().toDouble(),1.5);
     QVERIFY(workspace->OpenScenario("allocation")); input("gross")->setText("10000000"); input("deductions")->setText("60000");
     calculate->click(); QVERIFY(workspace->OpenScenario("bonus")); QTRY_VERIFY(calculate->isEnabled());
     QVERIFY(workspace->ResultHtml().isEmpty());
+    QVERIFY(workspace->OpenScenario("monthly-payroll"));
+    QVERIFY(workspace->OpenScenario("capital-reduction"));
+    QCOMPARE(reduction->ShareholderCount(),2);QVERIFY(reduction->findChild<QRadioButton*>("reductionUnequal")->isChecked());
+    QCOMPARE(int(reduction->Request().unit),int(SmartTaxRequest::Yuan));QVERIFY(workspace->ResultHtml().isEmpty());
 }
 
 void SmartTaxTest::reportSourceOracle()
