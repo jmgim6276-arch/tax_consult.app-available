@@ -5,6 +5,7 @@
 #include "salarymeasurementpanel.h"
 #include "individualtaxpanel.h"
 #include "capitalassessmentpanel.h"
+#include "loaninterestpanel.h"
 #include "severancepanel.h"
 #include "historicalsmarttaxdialogs.h"
 #include "monthlypayrollpanel.h"
@@ -2926,21 +2927,32 @@ void SmartTaxTest::materialLinksAndLibraryNavigation()
     QListWidget* menu = window.findChild<QListWidget*>("moduleList"); QVERIFY(menu);
     QCOMPARE(menu->count(), 5); menu->setCurrentRow(ModuleRow(menu,"smart-tax"));
     QVERIFY(smart->OpenScenario("loan-personal")); QTest::qWait(100);
+    auto loan=static_cast<LoanInterestPanel*>(smart->findChild<QWidget*>("loanInterestPanel"));QVERIFY(loan && loan->isVisible());
+    auto principal=loan->findChild<QLineEdit*>("loanInput_principal");QVERIFY(principal);principal->setText("12345");
+    bool contractOpened=false;
+    QTimer::singleShot(100,smart,[&](){
+        auto dialog=smart->findChild<QDialog*>("contractTemplateDialog");
+        contractOpened=dialog && dialog->isVisible();
+        if(dialog)dialog->reject();else if(auto modal=qobject_cast<QDialog*>(QApplication::activeModalWidget()))modal->reject();
+    });
+    loan->findChild<QPushButton*>("loanFooter_0")->click();QVERIFY(contractOpened);QCOMPARE(principal->text(),QString("12345"));
+    if(captureImages) {QDir().mkpath("capture");QVERIFY(window.grab().save("capture/materials-loan-1360.png"));}
+    QVERIFY(smart->OpenScenario("capital-reduction"));QTest::qWait(100);
     const QList<QPushButton*> links = smart->findChildren<QPushButton*>("smartTaxMaterialLink");
-    QCOMPARE(links.size(), 1); QVERIFY(links.first()->isEnabled());
+    QCOMPARE(links.size(), catalog.Related("capital-reduction").size()); QVERIFY(!links.isEmpty()); QVERIFY(links.first()->isEnabled());
     MaterialOpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
     links.first()->click(); QDesktopServices::unsetUrlHandler("file");
-    QCOMPARE(recorder.opened.toLocalFile(), catalog.FilePath(catalog.Related("loan-personal").first().path));
+    QCOMPARE(recorder.opened.toLocalFile(), catalog.FilePath(catalog.Related("capital-reduction").first().path));
     QLineEdit* edited = 0;
     for (QLineEdit* input : smart->findChildren<QLineEdit*>())
         if (input->objectName().startsWith("smartTaxInput_") && input->isVisible()) { edited = input; break; }
     QVERIFY(edited); edited->setText("12345");
-    if(captureImages) {QDir().mkpath("capture");QVERIFY(window.grab().save("capture/materials-loan-1360.png"));}
     QPushButton* category = smart->findChild<QPushButton*>("smartTaxMaterialCategory"); QVERIFY(category);
     category->click(); QCOMPARE(menu->currentItem()->data(Qt::UserRole).toString(), QString("contract-library"));
     QTest::qWait(100); if(captureImages)QVERIFY(window.grab().save("capture/library-main-1360.png"));
     window.resize(1120, 720); QTest::qWait(100); if(captureImages)QVERIFY(window.grab().save("capture/library-main-1120.png"));
     menu->setCurrentRow(ModuleRow(menu,"smart-tax")); QCOMPARE(edited->text(), QString("12345"));
+    QVERIFY(smart->OpenScenario("loan-personal"));QCOMPARE(principal->text(),QString("12345"));
     if(captureImages)QVERIFY(window.grab().save("capture/materials-loan-1120.png"));
     QVERIFY(smart->OpenScenario("capital-reduction")); QTest::qWait(100);
     QVERIFY(!smart->findChildren<QPushButton*>("smartTaxMaterialLink").isEmpty());
@@ -4100,6 +4112,25 @@ void SmartTaxTest::uiLifecycleAndCapture()
             panel->findChild<QLineEdit*>("affiliationInput_gross")->setText("-1");panel->Calculate();
             QTRY_VERIFY(panel->findChild<QPushButton*>("affiliationCalculate")->isEnabled());
             QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!workspace->SaveResult(capture+"/affiliation-stale.html",&exportError));
+            continue;
+        }
+        if(s.id=="loan-personal" || s.id=="loan-corporate") {
+            auto panel=static_cast<LoanInterestPanel*>(workspace->findChild<QWidget*>("loanInterestPanel"));QVERIFY(panel && panel->isVisible());
+            const int side=s.id=="loan-personal"?0:1;
+            for(const auto& key:QStringList{"principal","unpaidCapital","months"}) {
+                auto edit=panel->findChild<QLineEdit*>("loanInput_"+key);QVERIFY(edit);edit->setText(QString::number(example.values[key],'f',2));
+            }
+            auto rate=panel->findChild<QLineEdit*>(side==0?"loanInput_personalRate":"loanInput_corporateRate");QVERIFY(rate);rate->setText(QString::number(example.values["annualRate"]));
+            panel->Calculate(side);QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+            QCOMPARE(panel->Request(side).unit,SmartTaxRequest::Yuan);
+            QCOMPARE(panel->Result(side).detailHtml,SmartTaxEngine::Calculate(panel->Request(side)).detailHtml);
+            QVERIFY(workspace->SaveResult(capture+"/"+s.id+".html",&exportError));
+            QFile saved(capture+"/"+s.id+".html");QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            for(auto edit:panel->findChildren<QLineEdit*>())if(edit->isVisible())QVERIFY(window.rect().contains(QRect(edit->mapTo(&window,QPoint()),edit->size())));
+            QTRY_VERIFY(panel->ContentFits(side));
+            for(QAbstractScrollArea* area:workspace->findChildren<QAbstractScrollArea*>())if(area->isVisible()) {
+                QCOMPARE(area->verticalScrollBar()->maximum(),0);QCOMPARE(area->horizontalScrollBar()->maximum(),0);
+            }
             continue;
         }
         if(s.id=="salary") {

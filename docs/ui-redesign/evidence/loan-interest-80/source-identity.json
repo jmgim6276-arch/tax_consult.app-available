@@ -1,0 +1,44 @@
+﻿{
+    "base":  "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "files":  [
+                  {
+                      "path":  "app/smarttaxworkspace.cpp",
+                      "sha256":  "08069eb95db6d27453d6904aff9dbe03deead5a8a934cc9f0a86c029f25a87d7"
+                  },
+                  {
+                      "path":  "app/smarttaxworkspace.h",
+                      "sha256":  "8b8b613c9365171aa900554581ace5beea4d6122fb3e4b17cb287b0ddc766880"
+                  },
+                  {
+                      "path":  "app/loaninterestpanel.h",
+                      "sha256":  "8f6cd426fa9675f69dfee7a2c91a40e5034e78673181fde17dd53d8a97ac64c0"
+                  },
+                  {
+                      "path":  "app/loaninterestanimation.h",
+                      "sha256":  "c85e5fea2c54ec6b7324feea21c8ba1a7be323e6c6fb5fc59e57c1f4ab0a8f55"
+                  },
+                  {
+                      "path":  "tests/loan-interest-test.cpp",
+                      "sha256":  "a613757e8b04307622be93a757bafb11406465bd27956fc8e2783220733f66e5"
+                  },
+                  {
+                      "path":  "tests/loan-interest-test.pro",
+                      "sha256":  "b8f5af2c80d46dd7e606de0389331122fa53bf297008e675956b2c739b7b0393"
+                  },
+                  {
+                      "path":  "tests/smart-tax-test.cpp",
+                      "sha256":  "8d2e7528991ad13146b170de6f887cb8340a3d521f5772c9b48367e9f22bd7c9"
+                  }
+              ],
+    "privateExe":  "b36f468e76f9e541661a98f4dadab802a4f07d59ae8354585725bfe8275003c5",
+    "sharedExe":  "27bd34bfb8b08c47f196c14bc09a7e66f6cf877b28a20bdc2209136e4cc4b2e0",
+    "fullExe":  "04ea7d559ee0bb918d7c199b7a3445b8efe609baf5c339191fd123c642c4a169",
+    "privateSlots":  [
+                         "independentResultsAndSave",
+                         "conditionsAndDialogs",
+                         "staleAndAba",
+                         "nativeLayout",
+                         "animationLifecycle"
+                     ],
+    "capture":  "0; private visualBatch/visualAnimations excluded; LOAN_CAPTURE_DIR unset; shared SYY_SKIP_CAPTURE=1"
+}

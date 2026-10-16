@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "b549e8ad21b78b017f3fab49230985ad94237da1",
+  "deliveryCommit": "b549e8ad21b78b017f3fab49230985ad94237da1",
+  "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_借款利息候选_20261016_03\\START.cmd",
+  "exeSha256": "09e2fb3634eb526f5da6a53b71b82042fcef8f6a9b0ecfb61ebf7d56a5cbe6b9",
+  "manifestSha256": "f58184aebfb69c0789296a3bd2468794b20b94e427c4d8bac57d0081a57e7463",
+  "verifiedFiles": 5529,
+  "inheritedDrift": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "baselineExpectedSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "inheritedActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "status": "inherited-unresolved; not accepted by Issue80"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "baselineExpectedSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "inheritedActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "status": "inherited-unresolved; not accepted by Issue80"
+    }
+  ]
+}

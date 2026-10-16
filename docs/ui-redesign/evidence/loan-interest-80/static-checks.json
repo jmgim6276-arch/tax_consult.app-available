@@ -1,0 +1,38 @@
+﻿[
+    {
+        "check":  "header-syntax-regression",
+        "exit":  0
+    },
+    {
+        "check":  "python-reference-regression",
+        "exit":  0
+    },
+    {
+        "check":  "report-period-regression",
+        "exit":  0
+    },
+    {
+        "check":  "report-output-path-regression",
+        "exit":  0
+    },
+    {
+        "check":  "report-assets-regression",
+        "exit":  0
+    },
+    {
+        "check":  "business-adapter-regression",
+        "exit":  0
+    },
+    {
+        "check":  "input-pipeline-regression",
+        "exit":  0
+    },
+    {
+        "check":  "excel-parser-build-regression",
+        "exit":  0
+    },
+    {
+        "check":  "ui-shell-regression",
+        "exit":  0
+    }
+]

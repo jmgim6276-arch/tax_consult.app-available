@@ -1,0 +1,11 @@
+********* Start testing of LoanInterestTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : LoanInterestTest::initTestCase()
+QINFO  : LoanInterestTest::numericOracle() 162 original numeric cases and their yuan/wan equivalents matched.
+PASS   : LoanInterestTest::numericOracle()
+QINFO  : LoanInterestTest::completeTextOracle() 48 independent complete original output hashes matched.
+PASS   : LoanInterestTest::completeTextOracle()
+PASS   : LoanInterestTest::boundaries()
+PASS   : LoanInterestTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 353ms
+********* Finished testing of LoanInterestTest *********
