@@ -11,10 +11,46 @@
 #include <QToolButton>
 #include <QTemporaryDir>
 #include <QFile>
+#include <QStyleOptionButton>
 
 class PropertyRentalUiTest : public QObject {
     Q_OBJECT
 private slots:
+    void receiptMode()
+    {
+        SmartTaxWorkspace page;page.resize(1050,720);page.show();QVERIFY(page.OpenScenario("property-rental"));
+        auto rent=page.findChild<QLineEdit*>("smartTaxInput_rent");
+        auto receipt=page.findChild<QCheckBox*>("propertyRentalReceipt");
+        auto calculate=page.findChild<QPushButton*>("primaryButton");
+        rent->setText("666");
+        QVERIFY(receipt->isVisible());
+        QCOMPARE(receipt->text(),QStringLiteral("不含税1000元以下直接用收据入账"));
+        receipt->setChecked(true);
+        QVERIFY(!page.findChild<QRadioButton*>("propertyRental_landlordPays1")->isVisible());
+        QVERIFY(!page.findChild<QLineEdit*>("smartTaxInput_months")->isVisible());
+        calculate->click();QTRY_VERIFY(calculate->isEnabled());
+        QVERIFY(page.ResultHtml().contains(QStringLiteral("白条入账")));
+        QVERIFY(page.ResultHtml().contains(QStringLiteral("13.32")));
+        receipt->setChecked(false);QVERIFY(page.ResultHtml().isEmpty());
+        QVERIFY(page.findChild<QRadioButton*>("propertyRental_landlordPays1")->isVisible());
+        calculate->click();QTRY_VERIFY(calculate->isEnabled());
+        QVERIFY(!page.ResultHtml().contains(QStringLiteral("白条入账")));
+    }
+    void buttonTextFits()
+    {
+        SmartTaxWorkspace page;QVERIFY(page.OpenScenario("vehicle-rental"));
+        auto button=page.findChild<QPushButton*>("primaryButton");const QString previous=button->styleSheet();
+        QVERIFY(page.OpenScenario("property-rental"));button->ensurePolished();
+        for(QStyle::State state:{QStyle::State(QStyle::State_Enabled),QStyle::State(QStyle::State_Enabled|QStyle::State_HasFocus),
+            QStyle::State(QStyle::State_Enabled|QStyle::State_MouseOver),QStyle::State(QStyle::State_Enabled|QStyle::State_Sunken),QStyle::State(QStyle::State_None)}) {
+            QStyleOptionButton option;option.initFrom(button);option.text=button->text();option.state=state;
+            const QRect content=button->style()->subElementRect(QStyle::SE_PushButtonContents,&option,button);
+            qInfo()<<"button content"<<content<<"font height"<<option.fontMetrics.height()<<"state"<<int(state);
+            QVERIFY(content.height()>=option.fontMetrics.height());
+            QVERIFY(content.width()>=option.fontMetrics.boundingRect(button->text()).width());
+        }
+        QVERIFY(page.OpenScenario("vehicle-rental"));QCOMPARE(button->styleSheet(),previous);
+    }
     void requiredMonthlyRent()
     {
         SmartTaxWorkspace page;QVERIFY(page.OpenScenario("property-rental"));

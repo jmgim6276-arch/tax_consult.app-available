@@ -1,0 +1,23 @@
+********* Start testing of PropertyRentalUiTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : PropertyRentalUiTest::initTestCase()
+QWARN  : PropertyRentalUiTest::receiptMode() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+FAIL!  : PropertyRentalUiTest::receiptMode() Compared values are not the same
+   Actual   (receipt->text())                                              : "\u4F7F\u7528\u6536\u636E\u5165\u8D26"
+   Expected (QStringLiteral("不含税1000元以下直接用收据入账")): "\u4E0D\u542B\u7A0E1000\u5143\u4EE5\u4E0B\u76F4\u63A5\u7528\u6536\u636E\u5165\u8D26"
+..\..\tests\property-rental-ui-test.cpp(27) : failure location
+QINFO  : PropertyRentalUiTest::buttonTextFits() button content QRect(23,11 84x10) font height 15 state 1
+FAIL!  : PropertyRentalUiTest::buttonTextFits() 'content.height()>=option.fontMetrics.height()' returned FALSE. ()
+..\..\tests\property-rental-ui-test.cpp(49) : failure location
+PASS   : PropertyRentalUiTest::cleanupTestCase()
+Totals: 2 passed, 2 failed, 0 skipped, 0 blacklisted, 240ms
+********* Finished testing of PropertyRentalUiTest *********

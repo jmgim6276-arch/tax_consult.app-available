@@ -4175,6 +4175,7 @@ void SmartTaxWorkspace::BuildPropertyRentalPanel()
     for(int i=0;i<2;++i){m_body->widget(i)->layout()->setContentsMargins(10,4,10,4);m_body->widget(i)->layout()->setSpacing(4);}
     m_actionLead->setFixedWidth(0);m_actionGap->setFixedWidth(100);
     m_calculate->setText(QStringLiteral("计算"));m_calculate->setAccessibleName(m_calculate->text());
+    m_calculate->setStyleSheet(QStringLiteral("QPushButton#primaryButton{padding-top:0;padding-bottom:0;}QPushButton#primaryButton:focus{padding-top:0;padding-bottom:0;}"));
     for(QPushButton* button:{m_calculate,m_clearResult})button->setFixedSize(130,32);
     m_resultTitle->setText(QStringLiteral("结果"));
     m_copy->hide();m_export->hide();m_openReport->hide();

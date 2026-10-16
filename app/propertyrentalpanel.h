@@ -35,7 +35,7 @@ public:
         grid->addWidget(Label(QStringLiteral("房屋所在地为")),0,2);grid->addWidget(Input("region",120),0,3);
         grid->addWidget(Label(QStringLiteral("月租金")),1,0);grid->addWidget(WithUnit(Input("rent",180),QStringLiteral("元")),1,1);
         auto receipt=qobject_cast<QComboBox*>(inputs.value("receipt"));receipt->setParent(this);receipt->hide();
-        auto receiptCheck=new QCheckBox(QStringLiteral("使用收据入账"),this);receiptCheck->setObjectName("propertyRentalReceipt");
+        auto receiptCheck=new QCheckBox(QStringLiteral("不含税1000元以下直接用收据入账"),this);receiptCheck->setObjectName("propertyRentalReceipt");
         receiptCheck->setChecked(receipt->currentData().toInt()==1);grid->addWidget(receiptCheck,1,2,1,2);
         connect(receiptCheck,&QCheckBox::toggled,receipt,[receipt](bool on){receipt->setCurrentIndex(receipt->findData(on?1:0));});
         connect(receipt,QOverload<int>::of(&QComboBox::currentIndexChanged),receiptCheck,[receipt,receiptCheck](){receiptCheck->setChecked(receipt->currentData().toInt()==1);});
