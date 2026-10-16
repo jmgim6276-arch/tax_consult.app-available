@@ -2,13 +2,15 @@
 
 ## 2026-10-16：20个已验收模块统一整合
 
-用户以《最终合并资料》验收20模块并授权合并；[整合PR138](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/138)目标main，任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)。本阶段检查点 `checkpoint/20261016-next-integration-source`，起点及源码回退 `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`，共同业务基线仍为11d。20份原提交保留祖先关系，完整列表见[来源清单](ui-redesign/integration-20261016/module-sources.json)。下方各模块“待用户验收”属于历史记录，本轮模块验收以用户最终合并资料为准；统一新包用户验收仍单独待记。
+用户以《最终合并资料》验收20模块并授权合并；[整合PR138](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/138)已MERGED，交接head `d45c55db6ddd1f8300656cd9f8fdd2145265b325`，主线整合提交 `18a007b13973a941e5341b85d13b3e937ff8dc0f` / `checkpoint/20261016-next-integration-main`。20个模块PR117–120、122–137逐个实际MERGED、head与验收来源一致，20份原提交均为main祖先，完整列表见[来源清单](ui-redesign/integration-20261016/module-sources.json)。任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)保持整体新包验收待记；下方各模块“待用户验收”属于历史记录，本轮模块验收以用户最终合并资料为准。
+
+本次交接文档检查点 `checkpoint/20261016-next-integration-closeout`，起点/文档回退为18a007b，Runtime保持e88d。主线app树 `56f76c024ba052c5919d0b10f04900d3c81a1bfc` 与运行源码完全相同；合main后重新执行qmake/make成功、复用已验证对象（make提示Nothing to be done，并非全量重新编译），EXE hash不变；重新执行跨模块44P/0F/0S，PID释放。证据见[主线核对包](ui-redesign/integration-20261016/main-verification.zip)。共同业务起点仍为11d，整合前main回退a2dc605；源码恢复另建worktree，原现场保留。
 
 完整business_engine Release -O2已编译成功（Qt5.9/MinGW5.3 i686，无全局-ffloat-store）。共享冲突按实际消费者合并；新增21场景×两尺寸A→B→A检查，修复税负率倒算成本页继承买车页样式。九项静态检查通过；原数值/全文断言保留。各模块定向与旧工资回归、失败分类详见[整合记录](ui-redesign/NEXT_MODULE_INTEGRATION_20261016.md)，不宣称全部测试通过。
 
 Runtime：已验证新统一内部包 `C:/Users/10255/Documents/财税分析工具验收/财税工资_20模块整合_20261016_02/START.cmd`；运行源码 `e88dce922df6f819781d0f732bb259d8b3425b9b`，源码检查点 `checkpoint/20261016-next-integration-source`。manifest SHA256 `f35e8afcd85bf2aa216fb5a34cef0614aec411e76451eec67c545badb99b4b8f`，EXE `1ed9ad4d0afd8ada97d23540a89c1d007e26af1e83962842368b1459cbf7901d`，资料基线 `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`。5561个声明文件全量长度/hash一致；唯一未列文件为测试启动生成的syylog日志。新包用户整体验收待记。
 
-包身份阶段检查点 `checkpoint/20261016-next-integration-package`，起点/源码回退e88d，Runtime保持上述已编译源码。第二包在仅系统PATH环境健康exit0、149文库/1506合同及四份匿名财税HTML/PPTX安装验证exit0；17/21页PPTX的ZIP/XML及五配色跨页结构通过，不增加报告等价结论。实际START原生主窗口响应WM_NULL、正常关闭exit0，包内qwindows.dll路径/hash已核，所有测试PID释放。新增截图0张。首包缺Qt5PrintSupport.dll的exit3221225781失败保留；第二包补同工具链打印DLL/插件。下一步按已有授权合PR138、核对main包含20个来源并验证主线源码。
+包身份阶段检查点 `checkpoint/20261016-next-integration-package`，起点/源码回退e88d，Runtime保持上述已编译源码。第二包在仅系统PATH环境健康exit0、149文库/1506合同及四份匿名财税HTML/PPTX安装验证exit0；17/21页PPTX的ZIP/XML及五配色跨页结构通过，不增加报告等价结论。实际START原生主窗口响应WM_NULL、正常关闭exit0，包内qwindows.dll路径/hash已核，所有测试PID释放。新增截图0张。首包缺Qt5PrintSupport.dll的exit3221225781失败保留；第二包补同工具链打印DLL/插件。下一步请用户试用本节唯一新包入口，统一新包验收结论登记Issue66；不重做已完成模块、不开新业务任务。
 
 20261013_01旧包manifest/EXE hash再次核对不变；两份模板只在新包恢复。运行回退继续使用20261010_02整目录，旧包/其它工作树均保留。PR138远端源码检查实际FAILURE，逐项annotation为GitHub计费/额度阻止启动，不作通过。未部署、未客户发布、未清理。PR121养老金后台不在本20项授权中，未纳入、未启动。
 
