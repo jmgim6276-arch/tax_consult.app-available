@@ -2,6 +2,8 @@
 
 ## Issue79 税负率控制测算候选阶段（未合并、未用户验收）
 
+2026-10-16 输入框裁切补充：在41f569c之后，仅对vat-sales/vat-credit五个数字输入控件局部覆盖`min-height:0px`，保留26px外框高度和公共样式；无金额算法或行业弹窗变化。原源码样式尺寸回归6通过/24失败，修复后私有7/0/0（两尺寸、正常/焦点/错误、完整可见区域、文字空间、原金额、零滚动及ABA），完整business_engine Release编译成功。初始visibleRegion探针未复现，日志虽名red实际通过，不能作为失败证据；最终改用区域差集验证完整覆盖。截图预算2/2，新增截图0。检查点`checkpoint/20261016-tax-burden-input-frame`，新候选_03待独立生成；旧_02与统一现役包保留。用户对修复后的实际界面验收待记。
+
 2026-10-16 推送恢复：通过单次 Git 命令使用现有系统代理，源码远端 `available` 已接收 `a13fccfede4e6b9fb1c496d9d7fde69eb5efe6a3` 及五个阶段标签，peeled 标签逐项匹配。该head的CI实际FAILURE，annotation为账户付款/支出额度导致job未启动，不是测试通过。当前文档收尾检查点拟为 `checkpoint/20261016-tax-burden-remote-handoff`；运行源码仍为9dde，候选manifest/EXE不变。最终head与checks记入PR129和Issue79。
 
 [Issue79](https://github.com/jmgim6276-arch/caishui-suiyue/issues/79)，独立分支 `codex/next-79-tax-burden`，固定base `11d49319e2e39cd6be86ecff55def5d5366aa50e`，PR目标main；前阶段检查点 `checkpoint/20261014-tax-burden-inline-source`，行业参考检查点 `checkpoint/20261015-tax-burden-industry-reference`，R1修复与R2视觉复核检查点 `checkpoint/20261015-tax-burden-help-layout`。runner记录已标注 `checkpoint/20261016-tax-burden-startup-guard`；B02/B03候选启动阶段已标注 `checkpoint/20261016-tax-burden-candidate-smoke`。范围包括vat-sales/vat-credit双场景展示、VAT历史行业参考选择、草稿索引及两场景专属帮助行生命周期，不改引擎或金额算法；价税合计说明按79-R1改乘法。用户委托续做裁定与来源/交互边界见[Issue79评论](https://github.com/jmgim6276-arch/caishui-suiyue/issues/79#issuecomment-6191635286)。协调者Codex/codex_tui `01a13595-be84-7423-8a84-0296b2ee751e`，执行者 `01a135a7-d4bd-75e0-ba34-f8a4b46e5d2b`。

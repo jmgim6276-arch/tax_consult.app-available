@@ -16,6 +16,8 @@
 #include <QTimer>
 #include <QDialogButtonBox>
 #include <QButtonGroup>
+#include <QStyleOptionFrame>
+#include <QStyleOptionComboBox>
 
 class TaxBurdenPanelTest : public QObject {
     Q_OBJECT
@@ -150,9 +152,39 @@ void TaxBurdenPanelTest::pageLifecycle()
         QVERIFY(calculation.first()->isVisible());QVERIFY(abnormal.first()->isVisible());
         QVERIFY(!calculation.first()->geometry().intersects(abnormal.first()->geometry()));
     };
+    const auto verifyInputBounds=[workspace](){
+        for(const char* name:{"burden","outputRate","creditBase","credit","sales"}) {
+            auto input=workspace->findChild<QWidget*>(QString("smartTaxInput_")+name);
+            QVERIFY(input && input->isVisible());
+            const QRect visible=input->visibleRegion().boundingRect();
+            const QString geometry=QString("%1: widget=%2x%3 visible=%4x%5 parent=%6x%7")
+                .arg(name).arg(input->width()).arg(input->height())
+                .arg(visible.width()).arg(visible.height())
+                .arg(input->parentWidget()->width()).arg(input->parentWidget()->height());
+            QVERIFY2(QRegion(input->rect()).subtracted(input->visibleRegion()).isEmpty(),qPrintable(geometry));
+            QRect textRect;
+            QSize styledSize;
+            if(auto edit=qobject_cast<QLineEdit*>(input)) {
+                QStyleOptionFrame option;option.initFrom(edit);
+                textRect=edit->style()->subElementRect(QStyle::SE_LineEditContents,&option,edit);
+                styledSize=edit->style()->sizeFromContents(QStyle::CT_LineEdit,&option,QSize(100,QFontMetrics(edit->font()).height()),edit);
+            } else if(auto combo=qobject_cast<QComboBox*>(input)) {
+                QStyleOptionComboBox option;option.initFrom(combo);option.editable=false;
+                textRect=combo->style()->subControlRect(QStyle::CC_ComboBox,&option,QStyle::SC_ComboBoxEditField,combo);
+                styledSize=combo->style()->sizeFromContents(QStyle::CT_ComboBox,&option,QSize(100,QFontMetrics(combo->font()).height()),combo);
+            }
+            QVERIFY2(styledSize.height()<=input->height(),qPrintable(geometry+QString(" styledHeight=%1").arg(styledSize.height())));
+            QVERIFY2(textRect.height()>=QFontMetrics(input->font()).height(),qPrintable(geometry));
+        }
+    };
     for(const QSize size:{QSize(1248,828),QSize(1360,860)})for(const QString id:{QString("vat-sales"),QString("vat-credit")}) {
         window.resize(size);QVERIFY(workspace->OpenScenario(id));QTest::qWait(50);
         verifyHelpLinks();
+        verifyInputBounds();
+        for(const char* name:{"burden","outputRate","creditBase","credit","sales"}) {
+            auto field=workspace->findChild<QWidget*>(QString("smartTaxInput_")+name);
+            QVERIFY(field);field->setFocus();QCoreApplication::processEvents();verifyInputBounds();
+        }
         auto input=[workspace](const char* name){return workspace->findChild<QLineEdit*>(QString("smartTaxInput_")+name);};
         QVERIFY(input("credit") && input("sales") && input("burden") && input("creditBase"));
         for(const char* name:{"credit","sales","creditBase"})input(name)->clear();
@@ -177,6 +209,7 @@ void TaxBurdenPanelTest::pageLifecycle()
         auto sales=id=="vat-sales"?primary:secondary;auto credit=id=="vat-credit"?primary:secondary;
         QVERIFY(sales->toPlainText().contains("1130000.00"));QVERIFY(sales->toPlainText().contains(QStringLiteral("× (1 + 13%)")));
         QVERIFY(credit->toPlainText().contains("100000.00"));
+        verifyInputBounds();
         QCOMPARE(sales->document()->blockCount(),4);QCOMPARE(credit->document()->blockCount(),2);
         for(auto browser:{sales,credit}) {
             QVERIFY2(browser->document()->size().height()<=browser->viewport()->height(),qPrintable(QString("document %1 viewport %2").arg(browser->document()->size().height()).arg(browser->viewport()->height())));
@@ -199,6 +232,7 @@ void TaxBurdenPanelTest::pageLifecycle()
         QVERIFY(workspace->ResultHtml().isEmpty());
         for(auto area:workspace->findChildren<QAbstractScrollArea*>())if(area->isVisible())
             QCOMPARE(area->verticalScrollBar()->maximum(),0);
+        verifyInputBounds();
         if(!captures.isEmpty() && id=="vat-sales")QVERIFY(window.grab().save(captures+QString("/error-%1x%2.png").arg(size.width()).arg(size.height())));
         input("burden")->setText("3");calculate->click();input("credit")->setText("100001.00");
         QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QVERIFY(workspace->ResultHtml().isEmpty());
@@ -206,6 +240,7 @@ void TaxBurdenPanelTest::pageLifecycle()
         QVERIFY(workspace->OpenScenario("salary"));
         QVERIFY(workspace->OpenScenario(id));QTest::qWait(30);
         verifyHelpLinks();
+        verifyInputBounds();
         QCOMPARE(input("creditBase")->text(),QString("987654.32"));
         QCOMPARE(input("credit")->text(),QString("100000.00"));
         QCOMPARE(input("sales")->text(),QString("1000000.00"));

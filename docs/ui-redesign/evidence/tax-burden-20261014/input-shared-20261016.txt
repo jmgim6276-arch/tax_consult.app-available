@@ -1,0 +1,38 @@
+runner=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\scripts\run-tax-burden-test.py
+runner_sha256=63f241a739abc4d4cb639f67e601f157f9bd00f4ebdecaa75b206b354f6c5156
+executable=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\build\smart-tax-test-next\release\smart-tax-test.exe
+executable_sha256=25f4b2d3d7e2aa0a3b57db4d2ce2bbe0f52b53fd753871791e3f61e45f53e4c1
+expected_executable_sha256=25f4b2d3d7e2aa0a3b57db4d2ce2bbe0f52b53fd753871791e3f61e45f53e4c1
+slot=recordingTaxBurdenDual
+native=false
+pid=19360
+started=2026-10-16T11:44:29.515+08:00
+ended=2026-10-16T11:44:35.286+08:00
+child_exit_code=0
+runner_status=completed
+process_released=true
+launch_or_termination_detail=none
+timeout_seconds=90
+qt_qpa_platform=offscreen
+qt_platform_plugin_path=unset
+qt_auto_screen_scale_factor=unset
+tax_burden_help_path=unset
+SYY_SKIP_CAPTURE=1
+SYY_TAX_BURDEN_CAPTURE=unset
+
+--- test output ---
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+QWARN  : SmartTaxTest::recordingTaxBurdenDual() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : SmartTaxTest::recordingTaxBurdenDual() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : SmartTaxTest::recordingTaxBurdenDual() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : SmartTaxTest::recordingTaxBurdenDual() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+PASS   : SmartTaxTest::recordingTaxBurdenDual()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 4986ms
+********* Finished testing of SmartTaxTest *********

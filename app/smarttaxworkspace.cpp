@@ -3629,6 +3629,12 @@ void SmartTaxWorkspace::ArrangeFields()
             if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())return;
             QDesktopServices::openUrl(QUrl::fromLocalFile(path));
         });
+        // These compact rows include their borders in the fixed height. Override only
+        // the inherited content minimum, which otherwise expands the painted frame.
+        for(const QString& id:QStringList{"burden","outputRate","creditBase","credit","sales"}) {
+            m_inputs.value(id)->setStyleSheet(QStringLiteral("min-height:0px;"));
+            m_inputs.value(id)->setFixedHeight(26);
+        }
         m_detail->setProperty("layoutMode","vat-dual");
         return;
     }

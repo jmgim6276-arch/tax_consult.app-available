@@ -1,5 +1,13 @@
 # 税负率控制测算：双场景内联正文
 
+## 2026-10-16 输入框下沿裁切补充
+
+用户截图SHA256 `4e38b7266430b1cd1c08d961aa24772b315be7dcdda118a36921b90970daddd3`，要求数字输入框完整显示，其余确认要求保留。协调者回执允许VAT双场景burden/outputRate/creditBase/credit/sales尺寸约束及私有pageLifecycle几何测试；不改公共QSS、金额算法、行业参考弹窗或其他场景。起点41f569c，检查点`checkpoint/20261016-tax-burden-input-frame`。
+
+公共样式min-height:34px与VAT的固定26px冲突；焦点态样式需求38px、实际36px。五控件局部覆盖min-height:0后保留26px外框、继承原边框和焦点样式。原源码样式尺寸回归6通过/24失败，修复后最终私有7/0/0。测试覆盖1248×828、1360×860及两个入口，逐个正常/焦点状态，错误状态、完整可见区域差集为空、字体内容高度、完整结果、原金额、双轴0滚动和A→salary→A。没有放宽原判定。第一次仅visibleRegion.contains探针未复现，`input-clipping-20261016-red.txt`实际通过；有效失败证据为`input-style-20261016-red.txt`，初步green及最终严格区域检查分别在同目录green/final日志中保留。完整业务版Release编译exit0，EXE SHA256 `bf4c85bc04e9c81152b2a15cfc424a655c2c9e9b127941c3364a4034aedeb32e`。
+
+本补充无截图，预算仍2/2。用户实际界面验收、新候选包启动另行记录；旧_02和统一包不覆盖，历史共享月薪1px失败、奖金39px失败、干净Windows/生产账号/全部报告等价未验继续保留。
+
 任务：https://github.com/jmgim6276-arch/caishui-suiyue/issues/79 。父任务Issue66。
 固定基线 `11d49319e2e39cd6be86ecff55def5d5366aa50e`；独立分支 `codex/next-79-tax-burden`，PR目标main。
 执行工作树 `C:/Users/10255/.codex/worktrees/caishui-next-79-tax-burden`；原obscene-cobra工作树保留。
