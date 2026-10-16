@@ -3193,6 +3193,24 @@ void SmartTaxWorkspace::ShowPersonalInvoicePanel()
     }
     m_personalInvoicePanel->SetAuthorization(m_authorization);
     m_personalInvoicePanel->Activate(CurrentScenario().id);
+    const QList<QPair<QString,QString>> referenceArticles={
+        {QStringLiteral("article-1-16"),QStringLiteral("工资和劳务报酬6大差异")},
+        {QStringLiteral("article-1-17"),QStringLiteral("工资和劳务报酬哪个更省税")},
+        {QStringLiteral("article-1-18"),QStringLiteral("劳务报酬如何开票")},
+        {QStringLiteral("article-1-30-1"),QStringLiteral("劳务报酬没有发票怎么办")},
+        {QStringLiteral("article-1-38"),QStringLiteral("发放劳务报酬的8项证据链")}};
+    const QString category=QStringLiteral("【合同协议】劳务劳动合同");
+    bool contractAvailable=false;
+    for(const auto& entry:m_materialCatalog.Entries())
+        if(entry.category==category && m_materialCatalog.IsAvailable(entry)){contractAvailable=true;break;}
+    m_personalInvoicePanel->SetReferenceLink(QStringLiteral("labor-contract"),QStringLiteral("签订劳务合同"),contractAvailable,[this,category](){
+        if(m_authorization && !m_authorization->Allows("contract-library"))return;
+        emit BrowseMaterialsRequested(category);
+    });
+    for(const auto& article:referenceArticles) {
+        const QString id=article.first;
+        m_personalInvoicePanel->SetReferenceLink(id,article.second,HasLibraryArticle(id),[this,id](){OpenLibraryArticle(id);});
+    }
     UpdateMaterialLinks();
     m_personalInvoicePanel->SetMaterialActions(m_materialLinks->findChildren<QPushButton*>(QString(),Qt::FindDirectChildrenOnly));
     root->setContentsMargins(8,8,8,8);root->setSpacing(0);

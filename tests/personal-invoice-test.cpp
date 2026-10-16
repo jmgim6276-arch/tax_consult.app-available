@@ -93,6 +93,15 @@ private slots:
         links[0]->click();QCOMPARE(count,1);QVERIFY(!links[1]->isEnabled());
         panel.SetActive(false);links[0]->click();QCOMPARE(count,1);
         panel.SetMaterialActions({});QVERIFY(panel.findChildren<QPushButton*>("personalInvoiceMaterialLink").isEmpty());
+        panel.SetActive(true);
+        panel.SetReferenceLink("test","Article",true,[&count](){++count;});
+        auto reference=panel.findChild<QPushButton*>("personalInvoiceReference_test");QVERIFY(reference);
+        reference->click();QCOMPARE(count,2);
+        panel.SetReferenceLink("test","Article",false,[&count](){++count;});
+        QCOMPARE(panel.findChildren<QPushButton*>("personalInvoiceReference_test").size(),1);
+        QVERIFY(!reference->isEnabled());reference->click();QCOMPARE(count,2);
+        panel.SetReferenceLink("test","Article",true,[&count](){++count;});
+        panel.SetActive(false);reference->click();QCOMPARE(count,2);
     }
     void materialHostRefreshAndNavigation()
     {

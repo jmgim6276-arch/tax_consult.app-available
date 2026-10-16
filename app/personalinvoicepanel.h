@@ -115,6 +115,9 @@ public:
         m_materials=new QWidget(this);m_materials->setObjectName("personalInvoiceMaterials");
         m_materialLayout=new QGridLayout(m_materials);m_materialLayout->setContentsMargins(0,0,0,0);
         root->addWidget(m_materials);m_materials->hide();
+        m_referenceLinks=new QWidget(this);m_referenceLinks->setObjectName("personalInvoiceReferenceLinks");
+        m_referenceLayout=new QHBoxLayout(m_referenceLinks);m_referenceLayout->setContentsMargins(0,0,0,0);m_referenceLayout->setSpacing(8);
+        root->addWidget(m_referenceLinks);
         for(int i=0;i<AreaCount;++i) {
             const Area area=Area(i);m_jobs[i]=new CalculatorController(this);
             connect(m_jobs[i],&CalculatorController::BusyChanged,this,[this,area](bool busy){m_calculate[area]->setEnabled(!busy && Allowed());});
@@ -138,6 +141,18 @@ public:
         for(auto it=m_fields[Payments].begin();it!=m_fields[Payments].end();++it)
             m_paymentDraft[0][it.key()]=m_paymentDraft[1][it.key()]=it.value()->text();
         m_building=false;
+    }
+    void SetReferenceLink(const QString& id,const QString& title,bool available,const std::function<void()>& open)
+    {
+        auto link=m_referenceLinks->findChild<QPushButton*>("personalInvoiceReference_"+id);
+        if(!link) {
+            link=new QPushButton(title,m_referenceLinks);link->setObjectName("personalInvoiceReference_"+id);
+            link->setProperty("resourceId",id);link->setCursor(Qt::PointingHandCursor);
+            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;padding:2px 0;font-size:12px;} QPushButton:disabled{color:#596572;text-decoration:none;} QPushButton:focus{border:1px solid #1768B3;}"));
+            m_referenceLayout->addWidget(link);
+            connect(link,&QPushButton::clicked,this,[this,open](){if(m_active && Allowed())open();});
+        }
+        link->setEnabled(available);link->setToolTip(available?title:QStringLiteral("资料文件缺失，请检查完整资料包。"));
     }
     // Forward the host's existing actions, retaining its availability and permission checks.
     void SetMaterialActions(const QList<QPushButton*>& actions)
@@ -377,6 +392,7 @@ private:
     QMap<QString,QLineEdit*> m_fields[AreaCount];
     CalculatorController* m_jobs[AreaCount]={};SmartTaxRequest m_requests[AreaCount];
     QTextBrowser* m_outputs[AreaCount]={};QLabel* m_errors[AreaCount]={};
+    QWidget* m_referenceLinks=nullptr;QHBoxLayout* m_referenceLayout=nullptr;
     QWidget* m_materials=nullptr;QGridLayout* m_materialLayout=nullptr;
     QPushButton* m_copy[AreaCount]={};
     QPushButton* m_calculate[AreaCount]={};QPushButton* m_save[AreaCount]={};QString m_html[AreaCount];
