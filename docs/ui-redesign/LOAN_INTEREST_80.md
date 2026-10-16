@@ -81,3 +81,13 @@ No window-response or loaded-plugin path evidence was obtained. The reason for t
 Evidence: `package02-window-B02-failed.json` SHA256 `5a6a55873e2e58c02be57f0efe031636f3c02adf9902d3bcd5f3f4df720fba5b`; frozen probe `verify-window-B02-frozen.ps1` SHA256 `5afc9b3f301c6e04c79f2f14ee15d72de4b33dcaf0027c6a84358a3d173ad50a`. This archived probe retains the exact original build paths and HEAD guard; do not rerun it as a current runner.
 
 Next: arrange a newly reviewed visible-launch diagnostic with the coordinator after explicit visible-window authorization; do not reuse B02. User acceptance remains pending. PR remains Draft, unmerged, internal development only.
+
+## 2026-10-16 B03 verified startup
+
+User explicitly authorized a visible candidate window. Coordinator assigned GUI-80-WINDOW-20261016-B03. The frozen probe changed only the launch mode to Normal, its own path, and the evidence HEAD guard. Direct candidate EXE launched once; START.cmd was not executed.
+
+PASS: UTC 03:23:00.404Z to 03:23:02.531Z, 2.118 seconds, zero screenshots. PID 37228 owned a visible formal Qt5QWindowIcon main window and responded to WM_NULL. Loaded qwindows.dll came from candidate02/program/platforms and matched manifest SHA256 1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f. WM_CLOSE completed normally, application and probe exit 0; no forced termination. Read-only process query found neither PID 37228 nor direct children. Release sent to coordinator.
+
+Evidence package02-window-B03-passed.json SHA256 aa5251ff4e2529b08a06dea4cdac4c3ac0db6a36326ace2e2114e0e41b5d849a. Executed runner SHA256 a6cf8e27b77d09b6b4dd0071141825baea52d3ce478473c05cd11771c81f9e23. Archived runner retains historical absolute paths and HEAD guard; do not rerun unchanged. B01 and B02 failures remain preserved; B02 did not establish a product startup defect.
+
+Checkpoint checkpoint/20261016-loan-interest-b03-verified; base / documentation rollback 8d1ec98b7b39db3e9deb45b463371749dacb92e2. Runtime remains a79e210ada0599ab0ddf19fb9e680b3e489fbef1, candidate02 EXE and manifest unchanged. This verifies startup/window/plugin/normal exit only, not user business acceptance or clean Windows. Next: verify remote PR/tag publication and current CI; record user trial of candidate02. Draft, no merge or customer release.
