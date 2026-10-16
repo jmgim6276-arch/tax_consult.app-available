@@ -3852,6 +3852,8 @@ void SmartTaxWorkspace::ShowAffiliationPanel()
     }
 void SmartTaxWorkspace::ShowTaxCostPanel()
 {
+    // This page must not inherit a sibling module's host stylesheet on ABA.
+    m_detail->setStyleSheet(QString());
     auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
     if(!m_taxCostPanel) {
         m_taxCostPanel=new TaxCost::Panel(m_detail);root->addWidget(m_taxCostPanel,1);

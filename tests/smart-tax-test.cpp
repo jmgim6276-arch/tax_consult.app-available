@@ -1,3 +1,4 @@
+#include "personalinvoicepanel.h"
 #include "historicaltaxcalculations.h"
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
@@ -4191,6 +4192,25 @@ void SmartTaxTest::uiLifecycleAndCapture()
     // Every registered scenario must have its inputs and produce a result from the visible form.
     for(const SmartTaxScenario& s : SmartTaxEngine::Scenarios()) {
         QVERIFY(workspace->OpenScenario(s.id)); SmartTaxRequest example=Example(s.id);
+        if(PersonalInvoicePanel::Handles(s.id)) {
+            auto panel=static_cast<PersonalInvoicePanel*>(workspace->findChild<QWidget*>("personalInvoicePanel"));QVERIFY(panel && panel->isVisible());
+            const auto area=s.id.startsWith("personal-business")?PersonalInvoicePanel::Business:s.id=="labor-net"?PersonalInvoicePanel::Net:s.id=="labor-settlement"?PersonalInvoicePanel::Settlement:PersonalInvoicePanel::Payments;
+            if(area==PersonalInvoicePanel::Business) {
+                panel->findChild<QRadioButton*>(example.values.value("assessed")>0?"personalInvoiceAssessed":"personalInvoiceActual")->setChecked(true);
+                panel->findChild<QLineEdit*>(QString("personalInvoiceInput_%1_amount").arg(int(area)))->setText(QString::number(example.values.value(s.id.endsWith("-net")?"net":"gross"),'f',2));
+            }
+            if(example.values.contains("region"))panel->findChild<QComboBox*>("personalInvoiceRegion")->setCurrentIndex(int(example.values["region"]));
+            if(example.values.contains("surchargeFactor")) {auto combo=panel->findChild<QComboBox*>("personalInvoiceSurcharge");combo->setCurrentIndex(combo->findData(example.values["surchargeFactor"]));}
+            for(auto it=example.values.begin();it!=example.values.end();++it)if(auto edit=panel->findChild<QLineEdit*>(QString("personalInvoiceInput_%1_%2").arg(int(area)).arg(it.key())))edit->setText(QString::number(it.value(),'f',2));
+            panel->Calculate(area);QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+            const auto expected=SmartTaxEngine::Calculate(panel->Request(area));QVERIFY(expected.ok);
+            const auto fullText=QTextDocumentFragment::fromHtml(workspace->ResultHtml()).toPlainText();
+            QVERIFY(fullText.contains(QTextDocumentFragment::fromHtml(expected.detailHtml).toPlainText()));
+            const QString path=capture+"/"+s.id+".html";QVERIFY(workspace->SaveResult(path,&exportError));
+            QFile saved(path);QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            for(auto edit:panel->findChildren<QLineEdit*>())if(edit->isVisible())QVERIFY(window.rect().contains(QRect(edit->mapTo(&window,QPoint()),edit->size())));
+            continue;
+        }
         if(IndividualTaxPanel::Handles(s.id)) {
             auto panel=static_cast<IndividualTaxPanel*>(workspace->findChild<QWidget*>("individualTaxPanel"));QVERIFY(panel && panel->isVisible());
             QVERIFY(!workspace->findChild<QPushButton*>("smartTaxBack")->isVisible());

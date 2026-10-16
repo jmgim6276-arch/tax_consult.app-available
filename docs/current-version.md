@@ -1,48 +1,14 @@
-﻿# 当前版本与下次续做
+# 当前版本与下次续做
 
-Integration stage Issue78: checkpoint/20261016-integrate-issue78; accepted source a45155d99cc45fe0776adfcc805cd4d52e4afa6e; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+## 2026-10-16：20个已验收模块统一整合
 
-Integration stage Issue82: checkpoint/20261016-integrate-issue82; accepted source ca928c7fa174ab35b71a88b261df9b51d59b911a; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+用户以《最终合并资料》验收20模块并授权合并；[整合PR138](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/138)目标main，任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)。本阶段检查点 `checkpoint/20261016-next-integration-source`，起点及源码回退 `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`，共同业务基线仍为11d。20份原提交保留祖先关系，完整列表见[来源清单](ui-redesign/integration-20261016/module-sources.json)。下方各模块“待用户验收”属于历史记录，本轮模块验收以用户最终合并资料为准；统一新包用户验收仍单独待记。
 
-Integration stage Issue83: checkpoint/20261016-integrate-issue83; accepted source 0e426b12f3d7ed0ec78dd3663bd08e6d39966b7c; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+完整business_engine Release -O2已编译成功（Qt5.9/MinGW5.3 i686，无全局-ffloat-store）。共享冲突按实际消费者合并；新增21场景×两尺寸A→B→A检查，修复税负率倒算成本页继承买车页样式。九项静态检查通过；原数值/全文断言保留。各模块定向与旧工资回归、失败分类详见[整合记录](ui-redesign/NEXT_MODULE_INTEGRATION_20261016.md)，不宣称全部测试通过。
 
-Integration stage Issue86: checkpoint/20261016-integrate-issue86; accepted source 1953ca5f53f6a0a788e62de1256d062740cd1ba1; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+Runtime：新统一包 `pending:checkpoint/20261016-next-integration-source`，下一步从本源码冻结包并验证清单、健康、四份匿名财税报告和实际START窗口后，按已有授权合main。此前现役统一包仍为20261013_01（运行源码218e，manifest c5ed9284…，EXE 3b1ee5d9…）；运行回退继续使用20261010_02整目录。旧包/其它工作树均保留，未部署、未客户发布、未清理。PR121养老金后台不在本20项授权中，未纳入、未启动。
 
-Integration stage Issue84: checkpoint/20261016-integrate-issue84; accepted source 2041f9426b5869cc44ac2f6ac4b6933afa48c18e; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue80: checkpoint/20261016-integrate-issue80; accepted source d94f9bd22d512565b9459e3fbb948f1e49fb2717; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue85: checkpoint/20261016-integrate-issue85; accepted source 372db69350e0cba7ec43f5b0c7749f6ac0c51089; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue81: checkpoint/20261016-integrate-issue81; accepted source 886663b9840a87b08dd03f9c4f89cda109821b4f; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue77: checkpoint/20261016-integrate-issue77; accepted source f6d734e607b6b6181659805912011e606c77715b; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue76: checkpoint/20261016-integrate-issue76; accepted source 412a2d987a2d04a62db63ab3ad6c4d104e8a353a; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue74: checkpoint/20261016-integrate-issue74; accepted source 3527544f223bae9d4a3aaf133e48dc568a494865; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue79: checkpoint/20261016-integrate-issue79; accepted source 9e7c6faeaf5f21380dd736c4b6a9dc041ed44319; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue75: checkpoint/20261016-integrate-issue75; accepted source 2295d7aa3dd4c6de5fbd3c2b2f75dcb5465b9cf7; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue71: checkpoint/20261016-integrate-issue71; accepted source e54d8449246db21543e9d1f979132a6dbb92534a; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue73: checkpoint/20261016-integrate-issue73; accepted source 467bba07ea819b204088805b17de3e529c52aeca; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue70: checkpoint/20261016-integrate-issue70; accepted source bb4875622e8c7f546b4ccb5df620e76cfb4fb67c; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue69: checkpoint/20261016-integrate-issue69; accepted source 324c9c3f138c73cc8cfc74c0465f943defb2e60e; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue67: checkpoint/20261016-integrate-issue67; accepted source 9146eccecc66c55e4a1fd8741a5e35aeab073eba; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue68: checkpoint/20261016-integrate-issue68; accepted source df082cf96953a6261908822afeabd1f1bddd129f; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-Integration stage Issue65: checkpoint/20261016-integrate-issue65; accepted source 24427ed1becd636301f182641fe1ce673cc819cd; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
-
-## 2026-10-16 已验收20模块整合（进行中）
-
-用户以最终合并资料验收并授权其中20模块合并。整合起点为远端main `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`，共同业务起点仍为11d；整合分支 `codex/next-module-integration-20261016`，PR目标main。本阶段检查点 `checkpoint/20261016-next-integration-entry`。Runtime仍为下方218e及20261013_01统一包，新增整合候选待构建；回退保留a2dc605与旧完整目录。下一步逐项整合已验收源码并重新构建、回归，见[整合记录](ui-redesign/NEXT_MODULE_INTEGRATION_20261016.md)。未发布、部署或清理。
+已知限制继续可见：原冻结模块复现的个体户清除状态、居间社保测试初始报告状态、买车特定输入3px滚动，以及奖金39px额外压缩失败；旧跨模块测试部分仍要求新设计已取消的单位/私有字段。干净Windows、生产账号及所有报告完整等价未验。
 
 ## Issue 82 / 82-R2 参考布局修订（2026-10-16，待用户试用）
 
