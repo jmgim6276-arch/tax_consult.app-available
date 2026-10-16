@@ -143,3 +143,6 @@ contains(CONFIG, account_verification) {
 include(taxcalculators.pri)
 
 include(dialogs/dialogs.pri)
+
+# Issue 69: property-sale presentation dependency.
+HEADERS += propertysalepanel.h

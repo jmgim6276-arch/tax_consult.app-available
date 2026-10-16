@@ -2,6 +2,7 @@
 #include "bonusplanningpanel.h"
 #include "severancepanel.h"
 #include "intermediarypanel.h"
+#include "propertysalepanel.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
 #include "dialogs/sourceinfodialog.h"
@@ -2082,6 +2083,9 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(m_salaryRaisePanel) {m_salaryRaisePanel->ReleaseBorrowedWidgets();delete m_salaryRaisePanel.data();}
     if(m_formScenarioId=="people-planning")RestorePeoplePage();
+    if(m_formScenarioId=="property-sale")
+        if(auto panel=findChild<QWidget*>("smartTaxPropertySaleCommon"))
+            static_cast<PropertySaleUi::Panel*>(panel)->RestoreResult();
     if(m_formScenarioId=="severance")
         if(auto saved=findChild<QWidget*>("severanceBorrowedState")) {
             static_cast<SeveranceUi::BorrowedState*>(saved)->Restore();delete saved;
@@ -2250,7 +2254,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_annualShiftAnimation->stop();m_annualShiftAnimation->deleteLater();m_annualShiftAnimation.clear();
     }
     m_introSpacer->setFixedHeight(sample && scenario.id=="annual-planning"?
-        (m_resultHtml.isEmpty()?79:0):propertySale?50:0);
+        (m_resultHtml.isEmpty()?79:0):propertySale?24:0);
     m_introSpacer->setVisible((sample && scenario.id=="annual-planning") || propertySale);
     const bool people=scenario.id=="people-planning";
     m_description->setAlignment(sample || scenario.id=="salary" || fourForms || multiSource || people || propertySale || dualVat?Qt::AlignHCenter:Qt::AlignLeft);
@@ -2319,7 +2323,7 @@ void SmartTaxWorkspace::ChangeScenario()
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison && !batch);m_export->setVisible(!sample && !comparison);
-    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income");
+    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income" && !propertySale);
     m_result->setContextMenuPolicy(scenario.id=="annual-planning"?
         Qt::NoContextMenu:Qt::CustomContextMenu);
     if(!multiSource && !dualVat) {
@@ -2573,7 +2577,7 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="social" || f.id=="special");
         const bool intermediaryDeduction=scenario.id=="intermediary" && f.id=="special";
         const bool intermediarySocial=scenario.id=="intermediary" && f.id=="social";
-        if((scenario.id!="intermediary" || intermediaryDeduction || intermediarySocial) &&
+        if(scenario.id!="property-sale" && (scenario.id!="intermediary" || intermediaryDeduction || intermediarySocial) &&
             (scenario.id!="annual-planning" || annualFieldAction) &&
             (scenario.id!="income-forms" || incomeFormsFieldAction) &&
             (scenario.id!="people-planning" || peopleFieldAction)) {
@@ -3159,6 +3163,9 @@ void SmartTaxWorkspace::ChangeScenario()
     RestoreDraft(scenario.id,false);
     UpdateConditionalFields();
     RestoreDraft(scenario.id,true);
+    if(scenario.id=="property-sale")
+        if(QDateEdit* asOf=qobject_cast<QDateEdit*>(m_inputs.value("asOfDate")))
+            asOf->setDate(QDate::currentDate());
     RestoreTableDraft(scenario.id);
     m_form->invalidate(); m_form->activate();
     RefreshFormGeometry();
@@ -3446,54 +3453,15 @@ void SmartTaxWorkspace::ArrangeFields()
     }
     if(scenario.id=="property-sale") {
         m_inputTitle->hide();
-        QWidget* fields=new QWidget(m_inputForm);
-        fields->setObjectName("smartTaxPropertySaleCommon");
-        const QStringList ids={"region","propertyType","purchaseDate","onlyHome","salePrice","priceProof","originalPrice"};
-        fields->setProperty("fieldIds",ids);fields->setProperty("columns",3);
-        QGridLayout* grid=new QGridLayout(fields);
-        grid->setContentsMargins(0,0,0,0);grid->setHorizontalSpacing(8);grid->setVerticalSpacing(2);
-        const QMap<QString,QString> labels={
-            {"region",QStringLiteral("个人所在地区")},
-            {"propertyType",QStringLiteral("住宅类型")},
-            {"purchaseDate",QStringLiteral("个人购房时间")},
-            {"onlyHome",QStringLiteral("是个人名下唯一住房")},
-            {"salePrice",QStringLiteral("卖给公司的价格")},
-            {"priceProof",QStringLiteral("房屋原价证明方式")},
-            {"originalPrice",QStringLiteral("购房发票房屋总价")}};
-        for(const QString& id:ids) {
-            m_fieldLabels.value(id)->setText(labels.value(id));
-            m_fieldLabels.value(id)->setFixedWidth(id=="onlyHome"?150:135);
-            m_fieldLabels.value(id)->setWordWrap(false);
-            m_inputs.value(id)->setMinimumWidth(90);
-            m_inputs.value(id)->setFixedHeight(26);
-            m_fieldCells.value(id)->layout()->setSpacing(0);
-            if(id=="region")grid->addWidget(m_fieldCells.value(id),0,0);
-            else if(id=="propertyType")grid->addWidget(m_fieldCells.value(id),1,0,1,2);
-            else if(id=="purchaseDate")grid->addWidget(m_fieldCells.value(id),2,0);
-            else if(id=="onlyHome")grid->addWidget(m_fieldCells.value(id),2,1);
-            else if(id=="salePrice")grid->addWidget(m_fieldCells.value(id),2,2);
-            else if(id=="priceProof")grid->addWidget(m_fieldCells.value(id),3,0,1,2);
-            else grid->addWidget(m_fieldCells.value(id),4,0,1,2);
+        // Keep the calculation input in the request contract without displaying
+        // a condition users do not need to maintain.
+        if(QWidget* asOfCell=m_fieldCells.value("asOfDate")) {
+            asOfCell->hide();
+            m_form->addWidget(asOfCell); // Keep the automatic request field within this page's rebuild lifetime.
         }
-        m_form->addWidget(fields);m_fieldGrids<<grid;
-        m_extraFields=new QDialog(this);
-        m_extraFields->setObjectName("smartTaxPropertySaleExtrasDialog");
-        m_extraFields->setWindowTitle(QStringLiteral("个人卖房补充条件"));
-        m_extraFields->setFixedSize(1050,145);
-        auto extraLayout=new QVBoxLayout(m_extraFields);
-        extraLayout->setContentsMargins(15,12,15,12);
-        auto extraGrid=new QGridLayout;
-        const QStringList extras={"asOfDate","deedTax","assessedRate"};
-        for(int index=0;index<extras.size();++index) {
-            const QString id=extras[index];
-            m_fieldLabels.value(id)->setFixedWidth(165);
-            m_inputs.value(id)->setMinimumWidth(110);
-            extraGrid->addWidget(m_fieldCells.value(id),0,index);
-        }
-        extraLayout->addLayout(extraGrid);extraLayout->addStretch();
-        auto closeExtras=new QPushButton(QStringLiteral("完成"),m_extraFields);
-        extraLayout->addWidget(closeExtras,0,Qt::AlignRight);
-        connect(closeExtras,&QPushButton::clicked,m_extraFields,&QDialog::accept);
+        m_extraFields=new PropertySaleUi::ExtrasDialog(m_inputs,m_fieldCells,m_fieldLabels,this);
+        m_form->addWidget(new PropertySaleUi::Panel(m_inputs,m_fieldCells,m_fieldLabels,m_result,m_unit,
+            static_cast<PropertySaleUi::ExtrasDialog*>(m_extraFields),m_inputForm));
         return;
     }
     if(scenario.id=="vat-sales" || scenario.id=="vat-credit") {
@@ -5400,6 +5368,9 @@ void SmartTaxWorkspace::CalculationFinished()
             ShowError(error,"special");return;
         }
     }
+    if(CurrentScenario().id=="property-sale" && m_authorization && !m_authorization->Allows("smart-tax")) {
+        InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
+    }
     if(CurrentScenario().id=="multi-source-income") {
         if(m_authorization && !m_authorization->Allows("smart-tax")) {
             InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
@@ -5559,6 +5530,10 @@ void SmartTaxWorkspace::CalculationFinished()
             m_result->verticalScrollBar()->setValue(0);
             m_bossElapsed->setText(QStringLiteral("计算耗时：%1秒").arg(m_bossTimer.elapsed()/1000.0,0,'f',2));
             UpdateBossIncomeResultGeometry();
+        } else if(CurrentScenario().id=="property-sale") {
+            m_result->setHtml(PropertySaleUi::Preview(BlueSamplePreview(result.detailHtml)));
+            m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+            m_result->verticalScrollBar()->setValue(0);
         } else if(CurrentScenario().id=="people-planning") {
             m_result->setHtml(PeopleSamePagePreview(result.detailHtml));
             UpdatePeopleResultGeometry();

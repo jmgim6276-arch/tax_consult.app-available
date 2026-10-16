@@ -35,3 +35,6 @@ include(../app/dialogs/dialogs.pri)
 
 SOURCES += ../app/inlinepreviewwidget.cpp
 HEADERS += ../app/inlinepreviewwidget.h
+
+# Issue 69: property-sale presentation dependency.
+HEADERS += ../app/propertysalepanel.h
