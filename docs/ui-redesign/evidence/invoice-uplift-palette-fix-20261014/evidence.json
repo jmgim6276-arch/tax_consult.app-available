@@ -1,0 +1,30 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/74",
+  "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "sourceCommit": "pending commit",
+  "status": "static-and-offscreen-tests-passed; visual-status-failed-from-v2-and-not-retested",
+  "visualBudget": "2/2 consumed; no screenshot captured in this stage",
+  "changes": {
+    "app/invoiceupliftpanel.h": "Normalize dark preview text and CSS background/background-color/bgcolor for the invoice-uplift preview only.",
+    "app/smarttaxworkspace.cpp": "Use white result widget surface only for invoice-uplift sample results."
+  },
+  "verification": {
+    "command": "invoice-uplift-panel-test.exe previewPaletteContract pageContractAndLifecycle fullOutputMatrix",
+    "platform": "Qt 5.9.0 i386 Release, MinGW 5.3.0; offscreen",
+    "pass": 6,
+    "fail": 0,
+    "skip": 0,
+    "exitCode": 0,
+    "screenshotCount": 0,
+    "log": "docs/ui-redesign/evidence/invoice-uplift-palette-fix-20261014/private-test.txt",
+    "testExeSha256": "19de3f9bbd0a4f26d1b3240e11b27138d2dbe1443c048f5e81b0a1b9e82d1fc5",
+    "sourceFilesSha256": {
+      "app/invoiceupliftpanel.h": "be1167124a496e0244a53ade8b54b6df195a053a881948f37517f960c995c48f",
+      "app/smarttaxworkspace.cpp": "7eb01a1041f9a7ebc088eb37192af1643e71ff01e04b9f39554cb7a2cfe581b4",
+      "tests/invoice-uplift-panel-test.cpp": "911c0e4f8a8edd5e931eb3efb8fd3593be2427c8a03b3d8f2ebcf6ead201ba20"
+    }
+  },
+  "preservedFailureEvidence": "docs/ui-redesign/evidence/invoice-uplift-v2/; V2 visual result remains failed and is not superseded by offscreen checks.",
+  "candidateRuntime": "not built; candidate_03 remains frozen to source 120e170 and must not be treated as containing this fix.",
+  "userAcceptance": "pending"
+}

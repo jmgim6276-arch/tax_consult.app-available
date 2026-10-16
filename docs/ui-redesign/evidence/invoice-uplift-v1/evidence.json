@@ -1,0 +1,72 @@
+{
+    "issue":  74,
+    "round":  "V1",
+    "additionalRoundIndex":  1,
+    "additionalRoundsAuthorized":  2,
+    "olderU2Reset":  false,
+    "sourceCommit":  "94c22aa19be2a2dde4b32a186c4c3271dc102199",
+    "sourceSnapshot":  "5ae011e3563dbaea944075730945102cf5349e7ec496773ed2e73762e8e5c1e8",
+    "testExeSha256":  "41895f82145b4ffe4e161ac4d91b2e751884aca8814066e1ca8e872f84710767",
+    "command":  "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../run-invoice-visual-v1.ps1",
+    "platform":  "Qt 5.9 / MinGW 5.3 i686, Windows, Fusion, Microsoft YaHei UI 10pt, original QSS, original DPI/icon",
+    "environment":  "Only capture slot selected; SYY_REDUCE_MOTION=1 in this capture process; readonly library; other capture environment cleared",
+    "exit":  0,
+    "pass":  3,
+    "fail":  0,
+    "skip":  0,
+    "durationMs":  2692,
+    "images":  [
+                   {
+                       "name":  "result-general-1360x860.png",
+                       "bytes":  111807,
+                       "sha256":  "aff88b2581c692c83cd0a081d5173786c2c2e4a8062fb13cec6577699300a963"
+                   },
+                   {
+                       "name":  "result-general-1248x828.png",
+                       "bytes":  110591,
+                       "sha256":  "24635ce1f48a4c6fe5c221439e11c372af4cc79fd74972eda719eb9d2f7121c6"
+                   },
+                   {
+                       "name":  "result-small-1360x860.png",
+                       "bytes":  105617,
+                       "sha256":  "dce5b9ee83f0fe321546592357fd9cf2dc9729ab3203871fb7374e318ea21c34"
+                   },
+                   {
+                       "name":  "result-small-1248x828.png",
+                       "bytes":  104524,
+                       "sha256":  "cd930e54447075a37d2a366c5444f02277541f7f595a0b07145a3e633f8e493e"
+                   },
+                   {
+                       "name":  "margin-dialog.png",
+                       "bytes":  31152,
+                       "sha256":  "e1eeff5b9555e4abc7635413cc6d2052c60ad5d8a6ea39b1ff746af2c2a871b3"
+                   },
+                   {
+                       "name":  "empty-1360x860.png",
+                       "bytes":  63491,
+                       "sha256":  "58bd08f894bc962fb63f42e53596626ab4530fd3059d48f6328ee32f8ffe7b21"
+                   },
+                   {
+                       "name":  "empty-1248x828.png",
+                       "bytes":  62640,
+                       "sha256":  "8ae0f8351a78ebb1ab0d198e273c5eab734f2821674df025d867c782b97e28df"
+                   },
+                   {
+                       "name":  "error-1360x860.png",
+                       "bytes":  65601,
+                       "sha256":  "efd039a99bc97acb1e2a106d14c5fffd265292a14cbf97f55933d4ac4e74c455"
+                   },
+                   {
+                       "name":  "error-1248x828.png",
+                       "bytes":  64595,
+                       "sha256":  "5db29434e709172f96a0df888f834c3b40f7c8cd4345ceedd7976894276d87b5"
+                   }
+               ],
+    "findings":  [
+                     "All nine expected captures exist at 1248×828/1360×860: empty, small/general results, error, and margin dialog.",
+                     "Functional content remained full and inside both supported windows; the two taxpayer result contents differed correctly; the 22-item dialog data and selected highlight were visible.",
+                     "Visual failure: result content uses the sample dark navy background and light text, while the requirement says retain the existing blue/white page palette.",
+                     "Visual failure: the page heading shows the long business description rather than the reference page heading 开票加点测算.",
+                     "No visual correction was applied in this round; request precise scoped adjustment, then use at most round 2 after rebuilding."
+                 ]
+}

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "issue": 74,
+  "actualStart": "GUI-74-V2-FINAL-20261014-B01",
+  "sourceCommit": "120e170d1b8c8e05eff2f534ad575f9e65a2f289",
+  "sourceCheckpoint": "checkpoint/20261014-invoice-uplift-visual-fix-02",
+  "sourceSnapshotSemanticSha256": "bb0080c3a963a0b16224aa5e4305441c88ac55e4b7264cd4c147307b3d39035f",
+  "testExecutableSha256": "247da5aa644253ff6012f7fc06fd6051d616435adb59d734d68504f232a7e7e9",
+  "runner": {
+    "path": "build/run-invoice-visual-v2-fix2.ps1",
+    "sha256": "2bce42f2ed5a10aae08307a579bdb76503817af7979f5d1cf8a69c108b50e7e8"
+  },
+  "platform": "Qt 5.9 / MinGW 5.3 i686 Windows; Fusion, original QSS and fonts; two target sizes",
+  "automatedCaptureSlot": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "durationMs": 4233
+  },
+  "images": [
+    {
+      "name": "empty-1248x828.png",
+      "bytes": 54309,
+      "sha256": "9cdab166c18efe330fc7d220931b665fba63cd9460e14d4b935b59d0512a19a4"
+    },
+    {
+      "name": "empty-1360x860.png",
+      "bytes": 55237,
+      "sha256": "8e2cf282a35d97f031e423f04c7fa007d665f0d5d9a60b6a45de17982d15cfed"
+    },
+    {
+      "name": "result-small-1248x828.png",
+      "bytes": 91387,
+      "sha256": "24694486f84a7fea9494167e97dc695815a5deb17bb32c06d50e7eb5506bb5eb"
+    },
+    {
+      "name": "result-small-1360x860.png",
+      "bytes": 92693,
+      "sha256": "eb5ab51a4c887153b74f8cb16df03fa2af242fba3cb4740124ec2501e00e16a3"
+    },
+    {
+      "name": "result-general-1248x828.png",
+      "bytes": 97432,
+      "sha256": "4f9b18454cb00b1c781ca1a48ef2d17a083ea01fa3e8b64fa73a0ce087398c45"
+    },
+    {
+      "name": "result-general-1360x860.png",
+      "bytes": 98495,
+      "sha256": "e333bd6924355fc961f70cf3a7cdaf3ddb7e6e20340911771738ddcb0ecb91db"
+    },
+    {
+      "name": "error-1248x828.png",
+      "bytes": 56093,
+      "sha256": "61ad8050382ae6c0a652c5f0027ef6cade08df631b490c0bc2172d42aab1d099"
+    },
+    {
+      "name": "error-1360x860.png",
+      "bytes": 56855,
+      "sha256": "c13917422b55e5e305fa5cb42a4583a994f38dcbd55af2d4a1984cccaf10947d"
+    },
+    {
+      "name": "margin-dialog.png",
+      "bytes": 31152,
+      "sha256": "e1eeff5b9555e4abc7635413cc6d2052c60ad5d8a6ea39b1ff746af2c2a871b3"
+    }
+  ],
+  "findings": [
+    "The page title is 开票加点测算; empty states, controls, validation messages and footer remain within 1248x828 and 1360x860.",
+    "The 22-item gross-margin dialog fits; selection, confirm and cancel controls are visible.",
+    "Both small-taxpayer and general-taxpayer result previews retain a deep navy background and dark blue text with insufficient contrast; visual acceptance fails.",
+    "Both error states visibly show the red validation message without clipping."
+  ],
+  "visualRound": {
+    "name": "V2",
+    "additionalRoundIndex": 2,
+    "authorizedAdditionalRounds": 2,
+    "olderU2Reset": false
+  },
+  "status": "visual fail due result contrast; final authorized round consumed; no further screenshot requested or taken",
+  "log": "docs/ui-redesign/evidence/invoice-uplift-v2/visual-test-log.txt",
+  "logSha256": "a875d7388a7e861743514116a7c2270b90b9034177db58eaf44be9f9522785e1"
+}

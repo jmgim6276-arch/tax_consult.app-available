@@ -1799,8 +1799,9 @@ void SmartTaxTest::annualFieldIcons()
     const QString capture=QString::fromLocal8Bit(qgetenv("SYY_ANNUAL_CAPTURE_PATH"));
     if(!capture.isEmpty())QVERIFY(window.grab().save(capture));
     QVERIFY(workspace->OpenScenario("invoice-uplift"));
-    QVERIFY(workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross"));
-    QCOMPARE(workspace->findChild<QTextBrowser*>("smartTaxResult")->contextMenuPolicy(),Qt::CustomContextMenu);
+    QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross"));
+    QVERIFY(workspace->findChild<QToolButton*>("invoiceUpliftMarginEdit"));
+    QCOMPARE(workspace->findChild<QTextBrowser*>("smartTaxResult")->contextMenuPolicy(),Qt::NoContextMenu);
 }
 
 void SmartTaxTest::annualRecordedSampleC()
@@ -3903,7 +3904,11 @@ void SmartTaxTest::samplePagesAndCapture()
         QVERIFY(!workspace->ResultHtml().isEmpty());
         QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
         const QString previewHtml=result->toHtml();
-        QVERIFY(previewHtml.contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
+        if(id=="invoice-uplift") {
+            QVERIFY(previewHtml.contains(QStringLiteral("#ffffff"),Qt::CaseInsensitive));
+            QVERIFY(previewHtml.contains(QStringLiteral("#163a5f"),Qt::CaseInsensitive));
+            QVERIFY(!previewHtml.contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
+        } else QVERIFY(previewHtml.contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
         QVERIFY(!previewHtml.contains(QStringLiteral("#050f28"),Qt::CaseInsensitive));
         QVERIFY(!previewHtml.contains(QStringLiteral("#e8e810"),Qt::CaseInsensitive));
         QVERIFY2(result->parentWidget()->height()>=result->height(),
@@ -3961,13 +3966,15 @@ void SmartTaxTest::samplePagesAndCapture()
         QVERIFY(result->accessibleDescription().contains(QStringLiteral("已失效")));
         QVERIFY(!result->toHtml().contains(QStringLiteral("#103d6b"),Qt::CaseInsensitive));
         QVERIFY(saveCapture("u2-"+id+"-stale-1360.png"));
-        unit->setCurrentIndex(1); QCOMPARE(gross->text(),QString("12.345600"));
+        unit->setCurrentIndex(1);
+        if(id=="invoice-uplift") {QCOMPARE(unit->currentIndex(),0);QCOMPARE(gross->text(),QString("123456.00"));}
+        else QCOMPARE(gross->text(),QString("12.345600"));
         unit->setCurrentIndex(0); QCOMPARE(gross->text(),QString("123456.00"));
         QVERIFY(workspace->OpenScenario(id=="invoice-uplift"?"annual-planning":"invoice-uplift"));
         QVERIFY(workspace->OpenScenario(id));
         QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_gross")->text(),QString("123456.00"));
         window.resize(1120,720); QTRY_COMPARE(splitter->orientation(),Qt::Vertical); QTest::qWait(80);
-        QVERIFY(window.grab().save(capture+"/u2-"+id+"-empty-1120.png"));
+        QVERIFY(saveCapture("u2-"+id+"-empty-1120.png"));
         window.resize(1360,860); QTRY_COMPARE(splitter->orientation(),Qt::Vertical); QTest::qWait(80);
     }
 }

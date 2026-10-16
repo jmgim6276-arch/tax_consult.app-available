@@ -1,0 +1,38 @@
+{
+    "schemaVersion":  1,
+    "issue":  74,
+    "sourceCommit":  "94c22aa19be2a2dde4b32a186c4c3271dc102199",
+    "inputSnapshot":  {
+                          "issue":  74,
+                          "baseCommit":  "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+                          "sourceState":  "uncommitted task input snapshot",
+                          "inputs":  {
+                                         "tests/smart-tax-test.pro":  "9da4bb1ee5e28d1c179ef711a7b000a741e2a43a2b1ebbc8ec0c9ea5b81b2c84",
+                                         "app/smarttaxworkspace.h":  "05706fe9b858bdf38040b46efe4023b8468f048696646084774d3255a611403c",
+                                         "tests/smart-tax-test.cpp":  "eae4ce381392da38ab705779ff84ded443ee96779db5e62f9badd82d81b64353",
+                                         "app/invoiceupliftpanel.h":  "19ea5a1977940cc40bccbd857937714d2b89cda7fab686b86169b17074f17b36",
+                                         "app/smarttaxworkspace.cpp":  "d0f2f1867525a32c320516d4eb382752050dea3439df19ddc682eb618e94267f"
+                                     },
+                          "testExeSha256":  "1aaaee092a641d49061f2ad687b285e2c168d841cb1314abac730ef15d5b94b1",
+                          "runStatus":  "pending actual GUI start",
+                          "captureSelected":  false
+                      },
+    "actualStart":  "GUI-74-N1",
+    "endAcknowledgedAndReleased":  true,
+    "pass":  21,
+    "fail":  0,
+    "skip":  0,
+    "exit":  0,
+    "durationMs":  67256,
+    "captureCount":  0,
+    "environment":  {
+                        "QT_QPA_PLATFORM":  "windows",
+                        "SYY_REDUCE_MOTION":  "unset",
+                        "library":  "read-only existing complete package",
+                        "SYY_SKIP_CAPTURE":  "1",
+                        "otherCaptureEnvironment":  "cleared"
+                    },
+    "slots":  19,
+    "log":  "invoice-uplift-shared-n1-20261014.txt",
+    "logSha256":  "aecfe2acf05c1e5e56ad556e853f70280cbcf96983aed706bfcbb79968bea481"
+}

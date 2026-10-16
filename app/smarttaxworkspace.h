@@ -130,6 +130,11 @@ private:
     QList<int> m_capitalRootStretches;
     QMargins m_capitalMargins;
     int m_capitalSpacing = 0;
+    void UpdateInvoiceUpliftGeometry();
+    void OpenInvoiceUpliftMargin();
+    void OpenInvoiceUpliftVat();
+    Qt::ScrollBarPolicy m_invoiceResultVertical = Qt::ScrollBarAsNeeded;
+    Qt::ScrollBarPolicy m_invoiceResultHorizontal = Qt::ScrollBarAsNeeded;
     void UpdateAnnualResultGeometry();
     void ArrangeBossIncomeFields();
     void UpdateBossIncomeResultGeometry();
