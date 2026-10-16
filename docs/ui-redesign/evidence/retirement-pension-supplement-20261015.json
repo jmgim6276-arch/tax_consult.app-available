@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "sourceCheckpoint": "checkpoint/20261015-retirement-pension-supplement",
+  "baseCommit": "73a40514d6377208b2cf7e68cd53deb4c9c8956f",
+  "rollbackCommit": "655b13f5d82e09b9aed5548492f79a4f759833b7",
+  "userSupplement": {
+    "file": "C:/Users/10255/Desktop/模块增改说明/退休年龄养老金/2.txt",
+    "sha256": "6f8a76394d53505d79043e7e9891daa998d61464e9cc8adba58d05acdc8e05d1",
+    "referenceImage": "C:/Users/10255/Pictures/Screenshots/屏幕截图 2026-10-15 141453.png",
+    "referenceSha256": "6c446c759f3ea048c469735875df03602f050947be040b35801f624ea05d2709"
+  },
+  "scope": "private retirementpensionpanel UI and its dedicated regression test only",
+  "changes": [
+    "Hide the complete referenced base/update/settings/unit/status row while retaining data catalog and calculation input internally.",
+    "Remove only the leading wrapper heading from retirement/pension result/export; leave engine output and original oracle unchanged."
+  ],
+  "verification": {
+    "privateTest": "Qt5.9/MinGW5.3 i686 Release; offscreen; no capture",
+    "command": "build/retirement-pension-test/release/retirement-pension-test.exe -o build/retirement-pension-test/issue-supplement-01.txt,txt",
+    "pass": 11,
+    "fail": 0,
+    "skip": "LiveServer network slot",
+    "exit": 0,
+    "logSha256": "a6dfefb6fe47ce720a9dffb0508129b9b81f23197ec18ef1503a04ecbba9f28a",
+    "testExeSha256": "8fbb9483ba5e32bddbb7f896d9f0eec14edfee1a157dd47aa2ca021fd6f3a47b",
+    "businessEngine": "Qt5.9/MinGW5.3 i686 Release business_engine -O2; qmake and mingw32-make exit0",
+    "businessExeSha256": "e47ed0883b92a0c5e804a132ecc63afdfeadca4cbe877c6ae555c74ac9bc3b6e",
+    "nativeGuiOrScreenshots": "not run; Issue70 visual budget remains 2/2"
+  },
+  "userAcceptance": "pending",
+  "candidatePackage": "_03 pending source checkpoint"
+}

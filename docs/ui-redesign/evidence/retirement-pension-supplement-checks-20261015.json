@@ -1,0 +1,79 @@
+{
+  "headRefOid": "035b7e0b15d78d1a731c113e43ccf8ec0e6e4f93",
+  "isDraft": true,
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-10-15T06:30:53Z",
+      "conclusion": "FAILURE",
+      "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38692856407/job/116282545363",
+      "name": "regression-checks",
+      "startedAt": "2026-10-15T06:30:52Z",
+      "status": "COMPLETED",
+      "workflowName": "Source checks",
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/jmgim6276-arch/tax_consult.app-available/blob/035b7e0b15d78d1a731c113e43ccf8ec0e6e4f93/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+          "raw_details": ""
+        }
+      ]
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-10-15T06:30:50Z",
+      "conclusion": "FAILURE",
+      "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38692850497/job/116282526828",
+      "name": "regression-checks",
+      "startedAt": "2026-10-15T06:30:48Z",
+      "status": "COMPLETED",
+      "workflowName": "Source checks",
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/jmgim6276-arch/tax_consult.app-available/blob/035b7e0b15d78d1a731c113e43ccf8ec0e6e4f93/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+          "raw_details": ""
+        }
+      ]
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-10-15T06:30:51Z",
+      "conclusion": "FAILURE",
+      "detailsUrl": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/38692851097/job/116282528751",
+      "name": "regression-checks",
+      "startedAt": "2026-10-15T06:30:49Z",
+      "status": "COMPLETED",
+      "workflowName": "Source checks",
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/jmgim6276-arch/tax_consult.app-available/blob/035b7e0b15d78d1a731c113e43ccf8ec0e6e4f93/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+          "raw_details": ""
+        }
+      ]
+    }
+  ],
+  "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/122"
+}

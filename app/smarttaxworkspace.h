@@ -40,6 +40,7 @@ class BonusPlanningPanel;
 class MonthlyPayrollPanel;
 class IndividualTaxPanel;
 class InvoiceTaxPanel;
+namespace RetirementUi { class Panel; }
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -113,6 +114,8 @@ private:
     IndividualTaxPanel* m_individualPanel = nullptr;
     void ShowInvoiceTaxPanel();
     InvoiceTaxPanel* m_invoiceTaxPanel = nullptr;
+    void ShowRetirementPanel();
+    RetirementUi::Panel* m_retirementPanel = nullptr;
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();

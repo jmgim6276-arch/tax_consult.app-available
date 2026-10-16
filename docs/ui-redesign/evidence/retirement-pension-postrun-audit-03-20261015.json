@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-10-15T06:37:44.556043+00:00",
+  "source": "035b7e0b15d78d1a731c113e43ccf8ec0e6e4f93",
+  "manifest": "063cf7f07a7457d77bb1678160649ae61f46e84489cec20475108094270ec3c6",
+  "exe": "e47ed0883b92a0c5e804a132ecc63afdfeadca4cbe877c6ae555c74ac9bc3b6e",
+  "declaredCount": 5604,
+  "declaredDifferences": [],
+  "missing": [],
+  "undeclared": [
+    {
+      "path": "program/syylog/20261015_bsyycw.log",
+      "bytes": 52,
+      "sha256": "7a3a1913410dcc21209e69bfd6ecd93ad52c3aed821b912ed4d69d67c1443339"
+    }
+  ],
+  "pyc": "all declared bytecode files checked; undeclared paths explicitly reported",
+  "nativeGui": "not run; screenshot budget2/2 exhausted",
+  "userAcceptance": "pending",
+  "previousManifestBeforeCheckAnnotationUpdate": "e5276323146247b9dcd632499ab3605f379907e0b39e57917b326ea9405b9869",
+  "manifestUpdate": "runtimeVerification sourceChecks only; no declared file/auxiliary table edit",
+  "priorHashReconstruction": "to restore the original pending runtimeVerification AND sourceChecks=pending with Windows CRLF serialization should match initial manifest SHA435e4ccea5cce64ff80da8fb2c9b15fa68f1c72fe3551391452eb0105df82ada",
+  "reconstructedInitialPendingHash": "435e4ccea5cce64ff80da8fb2c9b15fa68f1c72fe3551391452eb0105df82ada"
+}

@@ -4,6 +4,9 @@ TARGET = smart-tax-test
 CONFIG += console c++11
 CONFIG -= app_bundle
 INCLUDEPATH += ../app
+win32: LIBS += -lwinhttp
+HEADERS += ../app/retirementpensionpanel.h ../app/retirementregions.h \
+    ../app/retirementpensiondata.h ../app/pensiondatatransport.h
 SOURCES += smart-tax-test.cpp \
     ../app/historicaltaxcalculations.cpp \
     ../app/smarttaxengine.cpp \

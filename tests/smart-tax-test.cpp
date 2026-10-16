@@ -3003,7 +3003,7 @@ void SmartTaxTest::retirementDateRegression()
     auto date=workspace->findChild<QDateEdit*>("smartTaxInput_asOfDate"); QVERIFY(date);
     date->setDate(QDate(2024,2,29));
     QCOMPARE(date->text(),QString("2024-02-29"));
-    auto calculate=workspace->findChild<QPushButton*>("primaryButton"); QVERIFY(calculate);
+    auto calculate=workspace->findChild<QPushButton*>("retirementCalculateAge"); QVERIFY(calculate);
     calculate->click(); QTRY_VERIFY(calculate->isEnabled());
     QVERIFY(!workspace->ResultHtml().isEmpty());
     QVERIFY(workspace->ResultHtml().contains("2024-02-29"));
