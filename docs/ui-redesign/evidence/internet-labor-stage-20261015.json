@@ -1,0 +1,113 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/82",
+  "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "checkpoint": "checkpoint/20261015-internet-labor-inline-draft",
+  "runtimeStatus": "pending-native-ui",
+  "exeSha256": "47f0c3fd804688aa65ac0124c163ac9161ed111ec80042689f6da3f0434e2c4b",
+  "sourceFreeze": [
+    {
+      "path": "app/smarttaxworkspace.cpp",
+      "sha256": "73B8202FCF73976F37E47AFDBBA0F0C91F8D9A59D7EEA0933C1CD77B1B4DB0DA"
+    },
+    {
+      "path": "app/smarttaxworkspace.h",
+      "sha256": "F7CD8A2E258FE0C7B8E8CC05784DF74947941EF332DDE23D0DC39439C2969220"
+    },
+    {
+      "path": "app/internetlaborpanel.h",
+      "sha256": "C6F840556ED48F865D9A6203DB3F674F6F70066F50EAF163C80F2C3EC4CA5844"
+    },
+    {
+      "path": "tests/internet-labor-test.cpp",
+      "sha256": "4BEAADD1FF3404B7DC7FBC23F758A6D7343F5BCA290C9C91013A6E971C4EAB6E"
+    },
+    {
+      "path": "tests/internet-labor-test.pro",
+      "sha256": "1F61AC07218A2C9AB03149CFC65050A3E8A11AA9FFBBE5B8FB5E3FAE59A8643E"
+    }
+  ],
+  "engineRegression": {
+    "pass": 15,
+    "fail": 0,
+    "skip": 0,
+    "log": "********* Start testing of SmartTaxTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : SmartTaxTest::initTestCase()\nQINFO  : SmartTaxTest::sourceOracle() Compared 3564 independently generated original-function cases\nPASS   : SmartTaxTest::sourceOracle()\nQINFO  : SmartTaxTest::dialogOracle() Compared 8745 original dialog cases\nPASS   : SmartTaxTest::dialogOracle()\nQINFO  : SmartTaxTest::restoredDialogOracle() Compared 1307 complete original dialog outputs\nPASS   : SmartTaxTest::restoredDialogOracle()\nQINFO  : SmartTaxTest::restoredWorkerOracle() Compared 414 original optimizer/dialog outputs\nPASS   : SmartTaxTest::restoredWorkerOracle()\nQINFO  : SmartTaxTest::restoredTableOracle() Compared 924 original industry/table outputs\nPASS   : SmartTaxTest::restoredTableOracle()\nQINFO  : SmartTaxTest::restoredPayrollOracle() Compared 88 complete original payroll/table cases\nPASS   : SmartTaxTest::restoredPayrollOracle()\nQINFO  : SmartTaxTest::scenarioContracts() Exercised 54 scenario contracts, amount units and invalid inputs\nPASS   : SmartTaxTest::scenarioContracts()\nPASS   : SmartTaxTest::calculationExamples()\nPASS   : SmartTaxTest::boundaryAndValidation()\nPASS   : SmartTaxTest::presentationContracts()\nQINFO  : SmartTaxTest::reportSourceOracle() Compared 269 independently generated equity/closure report templates and chart programs\nPASS   : SmartTaxTest::reportSourceOracle()\nPASS   : SmartTaxTest::reportValidation()\nPASS   : SmartTaxTest::historicalIntegerTruncation()\nPASS   : SmartTaxTest::cleanupTestCase()\nTotals: 15 passed, 0 failed, 0 skipped, 0 blacklisted, 39173ms\n********* Finished testing of SmartTaxTest *********\n"
+  },
+  "officialStyleNonmodal": {
+    "pass": 5,
+    "fail": 0,
+    "log": "********* Start testing of InternetLaborTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : InternetLaborTest::initTestCase()\nPASS   : InternetLaborTest::originalMonthlyTableFitsInlineWidth()\nPASS   : InternetLaborTest::pageLayoutAndFixedYuan()\nPASS   : InternetLaborTest::abaRestoresInputsAndInvalidatesResults()\nPASS   : InternetLaborTest::cleanupTestCase()\nTotals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 925ms\n********* Finished testing of InternetLaborTest *********\n"
+  },
+  "health": {
+    "platform": "offscreen",
+    "exitCode": 0,
+    "pid": 38736,
+    "released": true,
+    "exeSha256": "47F0C3FD804688AA65AC0124C163AC9161ED111EC80042689F6DA3F0434E2C4B",
+    "scope": "dependency health only, no main window"
+  },
+  "install": {
+    "status": "passed",
+    "articles": 149,
+    "contracts": 1506,
+    "analysis": true,
+    "formats": [
+      {
+        "type": "financial",
+        "format": "html"
+      },
+      {
+        "type": "tax",
+        "format": "html"
+      },
+      {
+        "type": "financial",
+        "format": "pptx"
+      },
+      {
+        "type": "tax",
+        "format": "pptx"
+      }
+    ]
+  },
+  "baseAudit": {
+    "baseManifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+    "baseSource": "218e2d329171f54a4b756b75c89b1cad48f9b402",
+    "matched": 5528,
+    "mismatches": [
+      {
+        "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+        "expected": {
+          "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+          "bytes": 36352,
+          "sha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac"
+        },
+        "actual": {
+          "bytes": 36352,
+          "sha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736"
+        }
+      },
+      {
+        "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+        "expected": {
+          "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+          "bytes": 46080,
+          "sha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d"
+        },
+        "actual": {
+          "bytes": 46080,
+          "sha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73"
+        }
+      }
+    ],
+    "missing": []
+  },
+  "nativeTests": "pending coordinated slot",
+  "visual": "No new capture; prior in-memory capture history unknown",
+  "limitations": [
+    "Full twelve-month fixed-window containment not yet verified",
+    "Qt offscreen modal crash 0xc0000005 retained",
+    "Repeated parameter presentation awaiting user choice",
+    "Baseline shared suite 69 pass / 5 fail / 5 skip",
+    "No clean Windows or user acceptance"
+  ]
+}

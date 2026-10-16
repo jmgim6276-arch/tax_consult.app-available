@@ -1,5 +1,7 @@
 ﻿# 当前版本与下次续做
 
+Integration stage Issue82: checkpoint/20261016-integrate-issue82; accepted source ca928c7fa174ab35b71a88b261df9b51d59b911a; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+
 Integration stage Issue83: checkpoint/20261016-integrate-issue83; accepted source 0e426b12f3d7ed0ec78dd3663bd08e6d39966b7c; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
 
 Integration stage Issue86: checkpoint/20261016-integrate-issue86; accepted source 1953ca5f53f6a0a788e62de1256d062740cd1ba1; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
@@ -39,6 +41,32 @@ Integration stage Issue65: checkpoint/20261016-integrate-issue65; accepted sourc
 ## 2026-10-16 已验收20模块整合（进行中）
 
 用户以最终合并资料验收并授权其中20模块合并。整合起点为远端main `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`，共同业务起点仍为11d；整合分支 `codex/next-module-integration-20261016`，PR目标main。本阶段检查点 `checkpoint/20261016-next-integration-entry`。Runtime仍为下方218e及20261013_01统一包，新增整合候选待构建；回退保留a2dc605与旧完整目录。下一步逐项整合已验收源码并重新构建、回归，见[整合记录](ui-redesign/NEXT_MODULE_INTEGRATION_20261016.md)。未发布、部署或清理。
+
+## Issue 82 / 82-R2 参考布局修订（2026-10-16，待用户试用）
+
+本分支仅劳务报酬（互联网），沿 [PR136](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/136)；起点及本阶段源码回退 `f6fd138e11b605a6d16e385f45e36862af55e48a`，检查点 `checkpoint/20261016-internet-labor-reference-layout`。统一现役包仍为下文20261013整目录，未覆盖、未合并、未客户发布。
+
+按10月16日用户新图改为三列逐月输入、快捷填入、按月预缴与年度汇算两段；原版逐月表及汇算两段正文直接显示，原公式不变，固定元，社保/专项弹窗，220ms结果反馈动画。年度保存保留完整原始HTML；仅计算月度时导出月表，避免输出未经扣除确认的年度结果。修复隐藏任职控件切页残留。
+
+完整业务Release编译成功，EXE SHA256 `7d19052c22b9c16aaf21127230475f91003b7ce96d77312717f93e5b14dbbd1d`。独立候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_劳务报酬候选_20261016_01/START.cmd`；源码及清单由包内manifest绑定本阶段提交，Runtime `checkpoint/20261016-internet-labor-reference-layout`，不替代统一现役包。
+
+七业务槽原生回归中六槽通过，新机械槽发现输入裁切，修后定向通过3P/0F/0S；最终弹窗/保存及两尺寸截图批次3P/0F/0S。年度原始42样本×两尺寸全文与文档边界通过，ABA输入恢复和控件唯一性通过。不是最终冻结全七槽重复执行，也不证明动画每帧及全产品UI通过。引擎15P/0F/0S、九项静态检查通过。
+
+用户追加的首轮四图：两个主页面视觉失败，两个弹窗完整；后续明确追加的两张主图已执行并通过本机核对，年度文字重叠、输入边框裁切及外层滚动已修复。图标20px上限曾把同行输入压到20px，改图标垂直居中后实际24px、内容22px，达到字体19px和最小23px要求；Qt段落行高改用百分比。全部失败日志保留；截图额度已用完，不自动再拍。
+
+最终包依赖健康exit0、PID2660正常释放；5527运行文件和2辅助文件逐项核验通过。运行源码`74488c4800e99c7c39caf30f49988a4153006430`，manifest SHA256 `8c46602b34751584f8c3cc58b769436fc0a072db49ca73af69f31bbdd7eeb009`；health凭证绑定同一源码/清单/EXE。源tag远端peeled与PR136 head一致，OPEN Draft，三个checks均FAILURE且annotation确认因账户付款/额度原因未启动，不称CI通过。文档收尾检查点`checkpoint/20261016-internet-labor-reference-handoff`；文档提交不替代运行源码，下一步用户试用该候选，未授权合并。此前匿名安装验证exit0，149文库/1506合同及财税HTML/PPTX四报告生成通过，来源为前一UI构建，缺UTC起止，不冒充最终EXE重跑或视觉等价。用户试用待验；offscreen消息框崩溃、历史全套UI基线失败、干净Windows未验仍保留。详见 [模块修订记录](ui-redesign/INTERNET_LABOR_20261014.md)与 [阶段证据](ui-redesign/evidence/internet-labor-r2-20261016.json)。
+
+## Issue 82 模块开发阶段（2026-10-15，待验）
+
+仅本分支互联网劳务页面，检查点 `checkpoint/20261015-internet-labor-inline-draft`；业务起点／源码回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，PR 目标 main。统一现役包及下文验收结论不变。
+
+本模块完成蓝白季度输入、固定元、社保及专项弹窗接入、内联结果宽度适配和旧结果缓存清理。当前完整业务 Release EXE SHA256 `47f0c3fd804688aa65ac0124c163ac9161ed111ec80042689f6da3f0434e2c4b`；候选暂存 `build/internet-labor-candidate-declared/START.cmd`。运行状态 `pending:checkpoint/20261015-internet-labor-inline-draft`，不得称为同屏可验收版。候选最终源码与manifest身份由包内清单记录。
+
+本轮引擎定向15 Pass/0 Fail，正式字体/QSS无模态offscreen专属5 Pass/0 Fail；结构静态检查通过。完整包offscreen依赖健康、149文库/1506合同及匿名财税HTML/PPTX安装验证通过，不代表原生窗口或报告视觉等价。原生完整交互/固定尺寸测试待执行；offscreen弹窗崩溃、完整内容高度限制及基线5项失败保留。基础包两份报销模板hash历史差异已实核，未修改现役包。
+
+下一步：核原生零截图结果，确认重复参数呈现选择，完成适用回归/完整候选后提交用户试用；不合并、不客户发布。详见 [本模块记录](ui-redesign/INTERNET_LABOR_20261014.md)及 [Issue82](https://github.com/jmgim6276-arch/caishui-suiyue/issues/82)。运行回退继续使用下文现役整目录。
+
+包身份记录检查点 `checkpoint/20261015-internet-labor-package-record`，文档起点/文档回退与候选运行源码均为 `8cdc710878ec836d020e05f4fec50424129628f7`。实际独立入口：`C:/Users/10255/.paseo/worktrees/1j4cssp1/polite-ape/build/internet-labor-worktree/build/internet-labor-candidate-declared/START.cmd`；manifest SHA256 `4225eda997e916bdbde12611e21e058061310693cae0cd43126fa45c8b9d895d`，资源基线 `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`，5527运行文件及2辅助文件全量长度/hash匹配。原生B02被自动策略在启动前拒绝，无具体原因、无PID/结果；仍为待验开发包。
 
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
