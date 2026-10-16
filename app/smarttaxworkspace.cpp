@@ -2,6 +2,7 @@
 #include "affiliationpanel.h"
 #include "loaninterestpanel.h"
 #include "taxcostpanel.h"
+#include "companyclosureui.h"
 #include "bonusplanningpanel.h"
 #include "capitalassessmentpanel.h"
 #include "invoiceupliftpanel.h"
@@ -1368,7 +1369,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
             {const QSignalBlocker blocker(m_records);m_records->setRowCount(0);}
             RefreshRecordPage();Invalidate();return;
         }
-        if(CurrentScenario().id=="equity-structure") {Reset();return;}
+        if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="company-closure") {Reset();return;}
         if(CurrentScenario().id=="vat-sales" || CurrentScenario().id=="vat-credit") {
             static_cast<ResultBrowser*>(m_result)->FinishReveal();
             m_resultHtml.clear();
@@ -1484,6 +1485,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     else if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
     else if(id=="individual-company" && m_inputs.value("gross"))m_inputs.value("gross")->setFocus(Qt::OtherFocusReason);
     else if((id=="vehicle-purchase" || id=="vehicle-sale") && m_vehiclePanel)m_vehiclePanel->Input(id=="vehicle-sale"?1:0,"gross")->setFocus(Qt::OtherFocusReason);
+    else if(id=="company-closure") {QWidget* first=m_inputs.value("cash");(first && first->isVisible()?first:m_calculate)->setFocus(Qt::OtherFocusReason);}
     else findChild<QPushButton*>("smartTaxBack")->setFocus(Qt::OtherFocusReason);
     ScrollToTop();
     emit ScenarioChanged(id);
@@ -2080,6 +2082,10 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->hide();
         m_body->setHandleWidth(0);m_body->setSizes({1,0});return;
     }
+    if(CurrentScenario().id=="company-closure" && m_resultHtml.isEmpty()) {
+        m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->widget(1)->hide();m_body->setHandleWidth(0);m_body->setSizes({1,0});return;
+    }
     if(dualVat) {
         m_body->widget(0)->setMinimumHeight(0);
         m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2379,7 +2385,14 @@ void SmartTaxWorkspace::ChangeScenario()
         if(ok)draft["rent"]=QString::number(rent*10000.0,'f',2);
         draft["_unit"]=int(SmartTaxRequest::Yuan);
     }
-    const int unit=m_drafts.value(scenario.id).value("_unit").toInt();
+    QVariantMap scenarioDraft=m_drafts.value(scenario.id);
+    const int savedUnit=scenarioDraft.value("_unit").toInt();
+    if(scenario.id=="company-closure") {
+        const QVariantMap normalized=CompanyClosureUi::DraftInYuan(scenarioDraft,scenario.fields);
+        if(normalized!=scenarioDraft)m_drafts.insert(scenario.id,normalized);
+        scenarioDraft=normalized;
+    }
+    const int unit=scenario.id=="company-closure"?int(SmartTaxRequest::Yuan):savedUnit;
     m_currentUnit=unit==int(SmartTaxRequest::TenThousandYuan)?SmartTaxRequest::TenThousandYuan:SmartTaxRequest::Yuan;
     if(scenario.id=="batch-planning" || scenario.id=="vat-sales" || scenario.id=="vat-credit" || scenario.id=="invoice-uplift" || scenario.id=="vehicle-rental")
         m_currentUnit=SmartTaxRequest::Yuan;
@@ -2528,9 +2541,10 @@ void SmartTaxWorkspace::ChangeScenario()
     m_recordingCategory->setVisible(salaryCategory);
     if(salaryCategory) {m_recordingCategory->move(sample && scenario.id=="annual-planning"?36:35,13);
         m_recordingCategory->raise();}
-    findChild<QPushButton*>("smartTaxBack")->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat);
-    m_unitLabel->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat);
-    m_unit->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat);
+    const bool companyClosure=scenario.id=="company-closure";
+    findChild<QPushButton*>("smartTaxBack")->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure);
+    m_unitLabel->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure);
+    m_unit->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure);
     m_description->setVisible(!sixModes && !dualVat && !equity);
     // The complete basis remains available through help and in the saved report.
     // Keeping its long paragraph outside the viewport pushed results off the page.
@@ -2543,8 +2557,8 @@ void SmartTaxWorkspace::ChangeScenario()
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison && !batch);m_export->setVisible(!sample && !comparison);
-    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income" && !propertySale && scenario.id!="invoice-uplift");
-    m_result->setContextMenuPolicy(scenario.id=="annual-planning" || scenario.id=="invoice-uplift"?
+    m_openReport->setVisible(scenario.id!="annual-planning" && scenario.id!="multi-source-income" && !companyClosure && !propertySale && scenario.id!="invoice-uplift");
+    m_result->setContextMenuPolicy(scenario.id=="annual-planning" || scenario.id=="invoice-uplift" || companyClosure?
         Qt::NoContextMenu:Qt::CustomContextMenu);
     if(!multiSource && !dualVat) {
         m_resultActionsLayout->insertWidget(2,m_openReport);
@@ -2798,7 +2812,7 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="social" || f.id=="special");
         const bool intermediaryDeduction=scenario.id=="intermediary" && f.id=="special";
         const bool intermediarySocial=scenario.id=="intermediary" && f.id=="social";
-        if(scenario.id!="invoice-uplift" && !dualVat && scenario.id!="property-sale" && (scenario.id!="intermediary" || intermediaryDeduction || intermediarySocial) &&
+        if(!companyClosure && scenario.id!="invoice-uplift" && !dualVat && scenario.id!="property-sale" && (scenario.id!="intermediary" || intermediaryDeduction || intermediarySocial) &&
             (scenario.id!="annual-planning" || annualFieldAction) &&
             (scenario.id!="income-forms" || incomeFormsFieldAction) &&
             (scenario.id!="people-planning" || peopleFieldAction)) {
@@ -2883,7 +2897,63 @@ void SmartTaxWorkspace::ChangeScenario()
         m_fieldErrors.insert(f.id,error);
         m_inputs.insert(f.id,input); m_fieldCells.insert(f.id,cell); m_fieldLabels.insert(f.id,label);
     }
-    ArrangeFields();
+    if(scenario.id=="company-closure") {
+        m_detail->setProperty("layoutMode","company-closure");
+        m_description->setText(QStringLiteral("中小企业注销要缴哪些税？"));
+        m_description->setAlignment(Qt::AlignHCenter);
+        m_description->setStyleSheet(QStringLiteral("color:#164B82;font-size:18px;font-weight:700;"));
+        m_form->setSpacing(4);
+        QWidget* groups=new QWidget(m_inputForm);groups->setObjectName("companyClosureGroups");
+        auto* groupsLayout=new QVBoxLayout(groups);
+        groupsLayout->setContentsMargins(0,0,0,0);groupsLayout->setSpacing(8);
+        m_form->addWidget(groups);
+        auto* instruction=Label(QStringLiteral("选择企业类型，填写财务报表中相关数据到以下相应编辑框内，测算企业注销时需要缴纳的税款"),"companyClosureInstruction",groups);
+        instruction->setAlignment(Qt::AlignCenter);groupsLayout->addWidget(instruction);
+        QWidget* conditions=new QWidget(groups);conditions->setObjectName("companyClosureSection_0");
+        auto* conditionRow=new QHBoxLayout(conditions);
+        conditionRow->setContentsMargins(0,0,0,8);conditionRow->setSpacing(12);
+        QWidget* importSlot=new QWidget(conditions);importSlot->setObjectName("companyClosureImportSlot");
+        auto* importLayout=new QVBoxLayout(importSlot);importLayout->setContentsMargins(0,0,0,0);
+        conditionRow->addWidget(importSlot,3);
+        for(const QString& id:{QStringLiteral("taxpayer"),QStringLiteral("enterprise"),QStringLiteral("region")}) {
+            m_fieldLabels.value(id)->setFixedWidth(56);
+            m_fieldLabels.value(id)->setWordWrap(false);
+            m_inputs.value(id)->setMinimumWidth(86);
+            conditionRow->addWidget(m_fieldCells.value(id),2);
+        }
+        groupsLayout->addWidget(conditions);
+        const QList<QStringList> balances={
+            {"cash","receivables","inventory","fixedAssets","intangibles","otherReceivables","totalAssets"},
+            {"shortLoans","longLoans","payables","payroll","taxPayable","otherPayables","totalLiabilities"},
+            {"capital","capitalReserve","surplusReserve","retainedProfit"}};
+        const QStringList titles={QStringLiteral("资产类"),QStringLiteral("负债类"),QStringLiteral("所有者权益")};
+        for(int index=0;index<balances.size();++index) {
+            auto* section=new QWidget(groups);section->setObjectName("companyClosureSection_"+QString::number(index+1));
+            auto* sectionLayout=new QHBoxLayout(section);
+            sectionLayout->setContentsMargins(0,12,0,12);sectionLayout->setSpacing(16);
+            auto* heading=Label(titles.at(index),"smartTaxGroupTitle",section);
+            heading->setFixedWidth(84);heading->setAlignment(Qt::AlignCenter);sectionLayout->addWidget(heading);
+            auto* fields=new QWidget(section);
+            fields->setProperty("fieldIds",balances.at(index));fields->setProperty("columns",3);
+            auto* grid=new QGridLayout(fields);grid->setContentsMargins(0,0,0,0);
+            grid->setHorizontalSpacing(20);grid->setVerticalSpacing(10);
+            int position=0;
+            for(const QString& id:balances.at(index)) {
+                QLabel* label=m_fieldLabels.value(id);
+                for(const SmartTaxField& field:scenario.fields)if(field.id==id)label->setText(field.label);
+                label->setFixedWidth(84);label->setWordWrap(false);
+                m_inputs.value(id)->setMinimumWidth(64);
+                auto* cellLayout=qobject_cast<QVBoxLayout*>(m_fieldCells.value(id)->layout());
+                auto* row=qobject_cast<QHBoxLayout*>(cellLayout->itemAt(0)->layout());
+                auto* unit=Label(QStringLiteral("元"),"companyClosureYuan",m_fieldCells.value(id));
+                unit->setFixedWidth(16);row->addWidget(unit);
+                grid->addWidget(m_fieldCells.value(id),position/3,position%3);++position;
+            }
+            sectionLayout->addWidget(fields,1);groupsLayout->addWidget(section);m_fieldGrids<<grid;
+            auto* divider=new QFrame(groups);divider->setFrameShape(QFrame::HLine);
+            divider->setStyleSheet(QStringLiteral("color:#C5D5E5;"));groupsLayout->addWidget(divider);
+        }
+    } else ArrangeFields();
     if(multiSource) {
         m_form->addWidget(m_actionRowHost);
         m_result->setFixedHeight(282);
@@ -2930,7 +3000,23 @@ void SmartTaxWorkspace::ChangeScenario()
         m_result->setMaximumHeight(scenario.id=="annual-planning"?130:QWIDGETSIZE_MAX);
     }
     if(scenario.id=="company-closure"){
-        auto import=new QPushButton(QStringLiteral("从财报核对并回填期末余额"),m_inputForm);import->setObjectName("closureImportBalances");m_form->addWidget(import);
+        auto* importSlot=findChild<QWidget*>("companyClosureImportSlot");
+        auto import=new QPushButton(QStringLiteral("从资产负债表导入数据"),importSlot);
+        import->setObjectName("closureImportBalances");importSlot->layout()->addWidget(import);
+        m_supportRow->hide();m_status->hide();
+        m_calculate->setText(QStringLiteral("出具注销算税报告"));
+        m_calculate->setAccessibleName(m_calculate->text());
+        m_clearResult->setText(QStringLiteral("清空以上内容"));
+        findChild<QPushButton*>("smartTaxReset")->hide();
+        m_actionLead->setFixedWidth(0);m_actionGap->setFixedWidth(48);
+        auto* actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());
+        actions->setStretch(0,1);actions->setStretch(actions->count()-1,1);
+        m_calculate->setFixedWidth(180);m_clearResult->setFixedWidth(180);
+        auto* footer=new QWidget(m_inputForm);footer->setObjectName("companyClosureFooter");
+        auto* links=new QHBoxLayout(footer);links->setContentsMargins(0,12,0,0);
+        for(const QString& title:{QStringLiteral("企业注销流程"),QStringLiteral("注销要关注哪些财务指标？"),QStringLiteral("注销债务偿还顺序")})
+            links->addWidget(footerLink(title,QString(),footer));
+        m_form->addWidget(m_actionRowHost);m_form->addWidget(footer);
         connect(import,&QPushButton::clicked,this,[this](){
             if(m_authorization && !m_authorization->Allows("smart-tax"))return;
             const auto revision=m_revision;
@@ -5336,6 +5422,14 @@ void SmartTaxWorkspace::RefreshEquityBoard()
 
 void SmartTaxWorkspace::ChangeUnit(int index)
 {
+    if(CurrentScenario().id=="company-closure") {
+        m_currentUnit=SmartTaxRequest::Yuan;
+        const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(SmartTaxRequest::Yuan));
+        for(const SmartTaxField& field:CurrentScenario().fields)
+            if(field.kind==SmartTaxField::Money)
+                if(QLabel* label=m_fieldLabels.value(field.id))label->setText(field.label);
+        return;
+    }
     if(TaxCost::Owns(CurrentScenario().id)){const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(0);m_currentUnit=SmartTaxRequest::Yuan;return;}
     if(CurrentScenario().id=="affiliation") {
         const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(1);m_currentUnit=SmartTaxRequest::TenThousandYuan;return;
@@ -5583,7 +5677,7 @@ void SmartTaxWorkspace::InvalidateResult()
         }
         m_introSpacer->setFixedHeight(79);
     }
-    m_clearResult->setEnabled(CurrentScenario().id=="equity-structure");
+    m_clearResult->setEnabled(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="company-closure");
     if(IsSampleScenario(CurrentScenario().id)) {
         if(CurrentScenario().id=="annual-planning") {
             m_annualResultWidth=0;
@@ -5618,7 +5712,7 @@ void SmartTaxWorkspace::InvalidateResult()
         m_result->setAccessibleDescription(hadResult?QStringLiteral("参数已变更，请重新测算"):QStringLiteral("尚未测算"));
         UpdateBossIncomeResultGeometry();
     }
-    if(IsSampleScenario(CurrentScenario().id)) UpdateBodyLayout();
+    if(IsSampleScenario(CurrentScenario().id) || CurrentScenario().id=="company-closure") UpdateBodyLayout();
 }
 
 void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
@@ -5672,7 +5766,7 @@ void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
         input=findChild<QComboBox*>("severanceRegion");
     if(input) input->setFocus();
     if(CurrentScenario().id=="boss-income") {m_bossElapsed->clear();UpdateBossIncomeResultGeometry();}
-    if(IsSampleScenario(CurrentScenario().id)) UpdateBodyLayout();
+    if(IsSampleScenario(CurrentScenario().id) || CurrentScenario().id=="company-closure") UpdateBodyLayout();
 }
 
 void SmartTaxWorkspace::OpenHelp(const SmartTaxScenario& scenario,const QString& anchor)
@@ -6443,6 +6537,7 @@ void SmartTaxWorkspace::CalculationFinished()
         m_openReport->show();
     m_export->setEnabled(true); m_copy->setEnabled(true); m_clearResult->setEnabled(true);
     m_status->setText(QStringLiteral("计算完成；更改任一参数后需重新计算。"));
+    if(CurrentScenario().id=="company-closure") {m_body->widget(1)->show();UpdateBodyLayout();}
     if(IsSampleScenario(CurrentScenario().id)) {
         UpdateBodyLayout();
         if(CurrentScenario().id=="annual-planning") {
