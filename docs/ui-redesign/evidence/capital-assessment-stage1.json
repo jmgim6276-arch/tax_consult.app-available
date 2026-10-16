@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/73",
+  "checkpoint": "checkpoint/20261014-capital-assessment-stage1",
+  "baseCommit": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "runtime": "unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "scopeReceipt": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/73#issuecomment-6165057987",
+  "executorThread": "01a135a1-9a4c-7551-aef9-df247ebab1f4",
+  "coordinatorThread": "01a13595-be84-7423-8a84-0296b2ee751e",
+  "sourceBuild": "Qt 5.9 / MinGW 5.3 i686 Release -O2; no global -ffloat-store",
+  "latestMechanicalTestExeSha256": "9ceb204ba1072abd566cb2943276f5a257804f4911fdc6c5ea980b232c1029ab",
+  "mechanicalTestSourceLimit": "capacity fix included; subsequent capital focus bridge requires recompile and native test",
+  "tests": {
+    "originalOracleAndBoundaries": {"platform": "offscreen", "pass": 3, "fail": 0, "skip": 0, "exit": 0, "originalHashes": 96},
+    "offscreenRound3": {"platform": "offscreen", "pass": 5, "fail": 0, "skip": 0, "exit": 0, "milliseconds": 6980, "completeOutputSaveAndGeometryCases": 128,
+      "windows": ["1248x828", "1360x860"], "longestDocumentPx": 367.969, "minimumResultViewportPx": 443,
+      "evidence": "capital-assessment-stage1/offscreen-round3.txt"},
+    "static": {"executed": 9, "exit": 0, "gitDiffCheck": "passed", "scope": "static only"},
+    "nativeGui": "pending serial slot; not tested",
+    "capture": {"newUserAuthorizedBatches": 2, "used": 0, "historicalBudgetPreserved": true},
+    "sharedRegression": "pending scoped host receipt/build and serial slot",
+    "businessBuild": "initial build exit0; later capacity/focus code superseded artifact; rebuild required"
+  },
+  "retainedFailures": [
+    "initial private test build exit2: Qt5.9 environment API compatibility; fixed without changing assertions",
+    "offscreen round1 2/2/0 exit2: new test navigation/loan ID mapping; fixed from original metadata",
+    "offscreen round2 3/1/0 exit1: actual document 342.656px exceeded 328px viewport",
+    "offscreen diagnostic 2/1/0 exit1: same capacity failure; hidden root layout stretch fixed",
+    "business script direct invocation rejected by host execution policy before build; used documented process-only Bypass"
+  ],
+  "pending": ["CA-05 user clarification", "native visual", "candidate package", "user acceptance", "clean Windows", "production account", "all original report parity", "baseline two reimbursement template drift acceptance"],
+  "userAccepted": false,
+  "rollbackSource": "new worktree at 11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "rollbackRuntime": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd (whole directory)",
+  "nextStep": "rebuild frozen source, obtain serial native slot and test, then capture within additional 2-batch authorization"
+}

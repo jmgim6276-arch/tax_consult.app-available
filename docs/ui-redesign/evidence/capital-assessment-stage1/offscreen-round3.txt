@@ -1,0 +1,13 @@
+********* Start testing of CapitalAssessmentTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : CapitalAssessmentTest::initTestCase()
+QINFO  : CapitalAssessmentTest::originalOracleAndBoundaries() 96 original complete-output hashes and all 16 type boundaries compared; original fixture unchanged
+PASS   : CapitalAssessmentTest::originalOracleAndBoundaries()
+QINFO  : CapitalAssessmentTest::completeResultAndGeometry() CAPITAL_GEOMETRY QSize(1248, 828) panel QRect(0,0 1047x768) result QRect(28,283 991x445) outer QSize(1058, 788)
+QINFO  : CapitalAssessmentTest::completeResultAndGeometry() CAPITAL_GEOMETRY QSize(1360, 860) panel QRect(0,0 1159x800) result QRect(28,283 1103x477) outer QSize(1170, 820)
+QINFO  : CapitalAssessmentTest::completeResultAndGeometry() 128 complete output/save/geometry comparisons; tallest document 367.969 smallest viewport 443
+PASS   : CapitalAssessmentTest::completeResultAndGeometry()
+PASS   : CapitalAssessmentTest::errorsDraftsAndStaleReplies()
+PASS   : CapitalAssessmentTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 6980ms
+********* Finished testing of CapitalAssessmentTest *********

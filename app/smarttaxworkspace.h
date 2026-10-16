@@ -41,6 +41,7 @@ class MonthlyPayrollPanel;
 class IndividualTaxPanel;
 class InvoiceTaxPanel;
 namespace RetirementUi { class Panel; }
+class CapitalAssessmentPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -118,6 +119,13 @@ private:
     RetirementUi::Panel* m_retirementPanel = nullptr;
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
+    void BuildCapitalAssessmentPanel();
+    void RestoreCapitalAssessmentPage();
+    CapitalAssessmentPanel* m_capitalPanel = nullptr;
+    QList<QPointer<QWidget>> m_capitalVisibleWidgets;
+    QList<int> m_capitalRootStretches;
+    QMargins m_capitalMargins;
+    int m_capitalSpacing = 0;
     void UpdateAnnualResultGeometry();
     void ArrangeBossIncomeFields();
     void UpdateBossIncomeResultGeometry();

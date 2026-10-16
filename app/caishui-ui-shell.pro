@@ -42,11 +42,9 @@ HEADERS += \
     smarttaxengine.h \
     historicaltaxcalculations.h \
     smarttaxworkspace.h \
-<<<<<<< HEAD
     individualtaxpanel.h \
-=======
     retirementpensionpanel.h retirementregions.h retirementpensiondata.h pensiondatatransport.h \
->>>>>>> bb4875622e8c7f546b4ccb5df620e76cfb4fb67c
+    capitalassessmentpanel.h \
     analysisworkspace.h \
     inlinepreviewwidget.h \
     analysisresultwidget.h \

@@ -4,6 +4,7 @@
 #include "invoicetaxpanel.h"
 #include "salarymeasurementpanel.h"
 #include "individualtaxpanel.h"
+#include "capitalassessmentpanel.h"
 #include "severancepanel.h"
 #include "historicalsmarttaxdialogs.h"
 #include "monthlypayrollpanel.h"
@@ -4118,6 +4119,43 @@ void SmartTaxTest::uiLifecycleAndCapture()
             table->item(0,6)->setText("20000.00");QVERIFY(workspace->ResultHtml().isEmpty());
             QVERIFY(!workspace->SaveResult(capture+"/monthly-stale.xlsx",&exportError));
             if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-monthly-payroll-1120.png"));
+            continue;
+        }
+        if(s.id=="capital-assessment") {
+            auto host=workspace->findChild<QWidget*>("capitalAssessmentPanel");QVERIFY(host && host->isVisible());
+            auto panel=static_cast<CapitalAssessmentPanel*>(host);
+            QCOMPARE(panel->Kinds()->buttons().size(),16);
+            for(int id=0;id<16;++id) {
+                auto radio=panel->Kinds()->button(id);QVERIFY(radio && radio->isVisible());radio->click();
+                QCOMPARE(panel->Kinds()->checkedId(),id);
+                QVERIFY(panel->rect().contains(QRect(radio->mapTo(panel,QPoint()),radio->size())));
+            }
+            panel->SetKind(int(example.values["capitalKind"]));
+            panel->Amount()->setText(QString::number(example.values["capitalValue"],'f',2));
+            QVERIFY(panel->Amount()->isVisible());QVERIFY(panel->CalculateButton()->isVisible());
+            panel->CalculateButton()->click();QTRY_VERIFY(panel->CalculateButton()->isEnabled());
+            const auto expected=SmartTaxEngine::Calculate(example);QVERIFY(expected.ok);
+            QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));QVERIFY(save->isEnabled());
+            auto result=panel->findChild<QTextBrowser*>("capitalAssessmentResult");QVERIFY(result && result->isVisible());
+            QCOMPARE(result->property("capitalOriginalHtml").toString(),expected.detailHtml);
+            const int start=expected.detailHtml.indexOf("'>")+2;
+            const QString original=expected.detailHtml.mid(start,expected.detailHtml.size()-start-6);
+            QCOMPARE(result->toPlainText().simplified(),QTextDocumentFragment::fromHtml(original).toPlainText().simplified());
+            QVERIFY(result->document()->size().height()<=result->viewport()->height());
+            QVERIFY(result->width()>workspace->width()*0.8);
+            for(auto control:{static_cast<QWidget*>(panel->Amount()),static_cast<QWidget*>(panel->CalculateButton()),
+                static_cast<QWidget*>(panel->ClearButton()),static_cast<QWidget*>(result),static_cast<QWidget*>(panel->MaterialButton())})
+                QVERIFY(window.rect().contains(QRect(control->mapTo(&window,QPoint()),control->size())));
+            auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
+            for(auto area:{static_cast<QAbstractScrollArea*>(page),static_cast<QAbstractScrollArea*>(result)}) {
+                QCOMPARE(area->verticalScrollBar()->maximum(),0);QCOMPARE(area->horizontalScrollBar()->maximum(),0);
+            }
+            QCOMPARE(unit->currentIndex(),0);QVERIFY(!unit->isVisible());
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxBack")->isVisible());
+            QVERIFY(workspace->SaveResult(capture+"/capital-assessment.html",&exportError));
+            QFile saved(capture+"/capital-assessment.html");QVERIFY(saved.open(QIODevice::ReadOnly));
+            QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-capital-assessment-1120.png"));
             continue;
         }
         // Exercise each conditional branch before calculation, including expansion and collapse.

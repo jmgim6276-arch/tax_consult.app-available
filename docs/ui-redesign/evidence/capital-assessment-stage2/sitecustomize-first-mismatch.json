@@ -1,0 +1,6 @@
+{
+  "path": "program/runtime/python/Lib/site-packages/__pycache__/sitecustomize.cpython-38.pyc",
+  "bytes": 290,
+  "sha256": "ba840ba6dfda2d370fb560899767a5b55ebcdcead0f9d2bdc57aa4c770aa33e1",
+  "cause": "copyfile reset sitecustomize.py source timestamp; cache recreated before dont_write_bytecode took effect"
+}
