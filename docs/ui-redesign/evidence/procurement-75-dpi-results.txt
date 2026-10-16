@@ -1,0 +1,23 @@
+********* Start testing of ProcurementPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : ProcurementPanelTest::initTestCase()
+QINFO  : ProcurementPanelTest::workspaceSwitchAndRestore() GRID 0 QSize(1248, 828) QRect(12,8 1023x752) QRect(0,134 1023x204) QSize(1021, 175) 30 22
+QINFO  : ProcurementPanelTest::workspaceSwitchAndRestore() PROCUREMENT_VIEWPORT QSize(1248, 828) QSize(1023, 752) QSize(1023, 204)
+QINFO  : ProcurementPanelTest::workspaceSwitchAndRestore() GRID 1 QSize(1248, 828) QRect(12,8 1023x752) QRect(0,428 1023x272) QSize(1021, 243) 31 22
+QINFO  : ProcurementPanelTest::workspaceSwitchAndRestore() PROCUREMENT_VIEWPORT QSize(1248, 828) QSize(1023, 752) QSize(1023, 272)
+PASS   : ProcurementPanelTest::workspaceSwitchAndRestore()
+PASS   : ProcurementPanelTest::originalTables()
+PASS   : ProcurementPanelTest::independentInputsErrorsAndSave()
+QWARN  : ProcurementPanelTest::saveDialogCancelAndReopen() This plugin does not support propagateSizeHints()
+QWARN  : ProcurementPanelTest::saveDialogCancelAndReopen() This plugin does not support propagateSizeHints()
+QWARN  : ProcurementPanelTest::saveDialogCancelAndReopen() This plugin does not support propagateSizeHints()
+QWARN  : ProcurementPanelTest::saveDialogCancelAndReopen() This plugin does not support propagateSizeHints()
+QWARN  : ProcurementPanelTest::saveDialogCancelAndReopen() This plugin does not support propagateSizeHints()
+PASS   : ProcurementPanelTest::saveDialogCancelAndReopen()
+QWARN  : ProcurementPanelTest::keyboardCommitCancelAndGeometry() This plugin does not support propagateSizeHints()
+QWARN  : ProcurementPanelTest::keyboardCommitCancelAndGeometry() This plugin does not support propagateSizeHints()
+QWARN  : ProcurementPanelTest::keyboardCommitCancelAndGeometry() This plugin does not support propagateSizeHints()
+PASS   : ProcurementPanelTest::keyboardCommitCancelAndGeometry()
+PASS   : ProcurementPanelTest::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 5105ms
+********* Finished testing of ProcurementPanelTest *********

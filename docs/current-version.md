@@ -1,5 +1,7 @@
 # 当前版本与下次续做
 
+Integration stage Issue75: checkpoint/20261016-integrate-issue75; accepted source 2295d7aa3dd4c6de5fbd3c2b2f75dcb5465b9cf7; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+
 Integration stage Issue71: checkpoint/20261016-integrate-issue71; accepted source e54d8449246db21543e9d1f979132a6dbb92534a; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
 
 Integration stage Issue73: checkpoint/20261016-integrate-issue73; accepted source 467bba07ea819b204088805b17de3e529c52aeca; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.

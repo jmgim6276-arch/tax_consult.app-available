@@ -22,6 +22,7 @@
 #include "batchplanningtable.h"
 #include "batchplanningworkbook.h"
 #include "monthlypayrollpanel.h"
+#include "procurementpanel.h"
 #include <QFileInfo>
 #include <QDateEdit>
 
@@ -1459,10 +1460,12 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     if(changed) ChangeScenario();
     else if(RetirementUi::IsScenario(id) && m_retirementPanel)ShowRetirementPanel();
     else if(id=="monthly-payroll" && m_monthlyPanel)ShowMonthlyPayrollPanel();
+    else if(id=="procurement" && m_procurementPanel)ShowProcurementPanel();
     else if(id=="annual-planning" && !m_resultHtml.isEmpty())
         setMinimumHeight(m_detail->minimumHeight()+20);
     RecordRecent(id);
     if(id=="capital-assessment" && m_capitalPanel)m_capitalPanel->Amount()->setFocus(Qt::OtherFocusReason);
+    else if(id=="procurement" && m_procurementPanel)m_procurementPanel->findChild<QTableWidget*>("procurementNoSaleTable")->setFocus(Qt::OtherFocusReason);
     else if(m_scenario->isVisible()) m_scenario->setFocus(Qt::OtherFocusReason);
     else if(id=="individual-company" && m_inputs.value("gross"))m_inputs.value("gross")->setFocus(Qt::OtherFocusReason);
     else findChild<QPushButton*>("smartTaxBack")->setFocus(Qt::OtherFocusReason);
@@ -1864,6 +1867,7 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     }
     if(CurrentScenario().id=="capital-assessment" && m_capitalPanel)return;
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
+    if(CurrentScenario().id=="procurement" && m_procurementPanel)return;
     if(!m_body) return;
     if(CurrentScenario().id=="boss-income") {UpdateBossIncomeResultGeometry();return;}
     if(CurrentScenario().id=="people-planning") {
@@ -2083,6 +2087,7 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     m_multiSourcePanel=nullptr;
     if(m_monthlyPanel){m_monthlyPanel->SetActive(false);m_monthlyPanel->hide();}
+    if(m_procurementPanel)m_procurementPanel->hide();
     m_body->show();m_bodyLead->show();m_bodyTrail->show();
     if(auto root=qobject_cast<QVBoxLayout*>(m_detail->layout()))
         for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,1);
@@ -2183,6 +2188,9 @@ void SmartTaxWorkspace::ChangeScenario()
     const SmartTaxScenario scenario=CurrentScenario();
     if(scenario.id=="invoice-general" || scenario.id=="invoice-small") {
         m_formScenarioId=scenario.id;ShowInvoiceTaxPanel();return;
+    }
+    if(scenario.id=="procurement") {
+        m_formScenarioId=scenario.id;ShowProcurementPanel();return;
     }
     if(scenario.id=="monthly-payroll") {
         m_formScenarioId=scenario.id;ShowMonthlyPayrollPanel();return;
@@ -3408,6 +3416,27 @@ void SmartTaxWorkspace::ShowRetirementPanel()
     findChild<QPushButton*>("smartTaxBack")->hide();
     m_retirementPanel->SetMode(CurrentScenario().id);m_retirementPanel->SetActive(true);m_retirementPanel->show();
     m_retirementPanel->SetBusy(m_worker!=nullptr);InvalidateResult();UpdateBodyLayout();
+    }
+void SmartTaxWorkspace::ShowProcurementPanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_procurementPanel) {
+        m_procurementPanel=new ProcurementUi::Panel(m_detail);root->addWidget(m_procurementPanel,1);
+        m_procurementPanel->canCalculate=[this](){return CurrentScenario().id=="procurement" && m_detail->isVisible() && (!m_authorization || m_authorization->Allows("smart-tax"));};
+        m_procurementPanel->changed=[this](){if(CurrentScenario().id=="procurement"){++m_revision;m_resultHtml=m_procurementPanel->ResultHtml();}};
+    }
+    root->setContentsMargins(12,8,12,8);root->setSpacing(5);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"));
+    m_recordingCategory->hide();m_scenario->hide();
+    m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();
+    m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
+    m_introSpacer->hide();m_description->hide();m_materialLinks->hide();m_materialMenuButton->hide();m_basis->hide();
+    m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();m_procurementPanel->show();
+    ++m_revision;m_resultHtml=m_procurementPanel->ResultHtml();
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
 void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
@@ -5404,6 +5433,7 @@ void SmartTaxWorkspace::Calculate()
     if(CurrentScenario().id=="salary" && m_salaryPanel){m_salaryPanel->CalculateWage();return;}
     if(CurrentScenario().id=="bonus-planning" && m_bonusPanel) {m_bonusPanel->Calculate();return;}
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel){m_monthlyPanel->Calculate();return;}
+    if(CurrentScenario().id=="procurement" && m_procurementPanel){m_procurementPanel->Calculate();return;}
     if(CurrentScenario().id=="batch-planning" && m_importWorker)return;
     if (m_authorization && !m_authorization->Allows("smart-tax")) {
         if(CurrentScenario().id=="capital-assessment")InvalidateResult();
@@ -5996,6 +6026,7 @@ QString SmartTaxWorkspace::ResultHtml() const {
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel)return m_individualPanel->ResultHtml();
     if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel)return m_invoiceTaxPanel->ResultHtml();
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->ResultHtml();
+    if(CurrentScenario().id=="procurement" && m_procurementPanel)return m_procurementPanel->ResultHtml();
     return m_resultHtml;
 }
 
