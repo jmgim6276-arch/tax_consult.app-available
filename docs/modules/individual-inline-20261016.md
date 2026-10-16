@@ -26,3 +26,24 @@
 - 辅助过程失败：测试构建前一次源文件CRLF转换触发diff空白检查，已恢复与Git原文件相同LF；一次生成第二轮runner的PowerShell/Python引号语法失败，改显式脚本后静态语法检查通过。这两次均未运行产品或GUI测试。
 - I65-INLINE-NOCAP-20261016-B02：2026-10-16 11:18:51.048 至 11:18:53.697 +08，PID27900，单槽 inlineConfirmCancelReopenAndExpiry 加初始化/清理为 3 passed / 0 failed / 0 skipped，OS及runner exit0，0截图，冻结前后一致；CIM无该PID及子进程。日志SHA256 d82f588661b074bf96f23373bfaf27f660fa8e6802bd4663d101eff6a2f83d91。验证社保9%编辑回填、确认/取消/重开、专项月值及选择恢复、规则过期禁止使用。B01其余七槽绑定首轮源/EXE；B02仅修复确认回调顺序，不宣称全套在新EXE重复通过。
 - 修复后完整 business_engine Release 串行重编 exit0，EXE SHA256 603da8ef53bb01029121791fe61d908ced4a3a1c77eb31ca219cb27fd5802c0f。源码检查点 checkpoint/20261016-individual-inline-editors；新候选打包及包级运行待完成，用户未验收。
+
+## 最终候选与交付
+
+源码/运行提交 b0477cd25ec743b09a720f626f067d8430dfd7e4 / checkpoint/20261016-individual-inline-editors，远端branch、peeled源码tag及PR117 head已回读一致。三次直接Git连接重置保留；使用协调者给定的本机临时代理进行一次有界正常push成功，未修改全局配置或force，原3aa775d/a2cee35和各标签一并保留提交到远端。源码提交三个Actions check实际FAILURE，三个annotation均说明计费/额度导致job未启动。最终交付文档标签 checkpoint/20261016-individual-inline-handoff，base/文档回退为b0477cd，运行不因文档提交而变。
+
+入口：C:/Users/10255/Documents/财税分析工具验收/财税工资_个体户算税_20261016_01/START.cmd。
+
+- Runtime source：b0477cd25ec743b09a720f626f067d8430dfd7e4。
+- EXE SHA256：603da8ef53bb01029121791fe61d908ced4a3a1c77eb31ca219cb27fd5802c0f。
+- 最终 manifest SHA256：352cf3902e4e9e77189c45f55bc2cdce543aaee951566e541a78b5b5fdbbebd0。
+- I65-INLINE-PACKAGE-20261016-B01，总时段11:29:08.754至11:30:24.165 +08。health PID3368，11:29:14.550至11:29:19.939，exit0；安装/四报告 PID38640，11:29:19.940至11:30:23.733，exit0；runner exit0。每步持进程句柄并回收；结束CIM精确包路径、两PID及子进程均无残留，也无路径不可读的其他app进程。主体上限300秒，故障清理每步taskkill10秒+wait10秒，本次未用强制回收。
+- 5531清单文件全部匹配，149篇文库、1506合同，财务/税务各HTML和PPTX实际生成；HTML UTF8及完整封套、PPTX CRC和各XML/rels解析通过。四报告路径/文件hash见[包级证据](individual-inline-20261016-evidence/package-verification.json)。正式包主窗口未另起自动探针，不宣称GUI整包用户验收。
+- 实测manifest为f93abf1aa89e6b600b876fd3edd52acb476c774602e5050c2f8d34a63aa38840；之后只更新新包runtimeVerification元数据，结构比较确认其他键不变，运行文件未改，5531长度/hash重新核验通过。测试/最终manifest及原日志、runner保存于package-raw-execution.zip；私有B01/B02原始日志与runner保存于raw-execution.zip，CRC/原字节比对通过，避免Git行尾规范化影响采集hash。
+
+用户验收待记：打开新入口→个体户算税→查账征收勾选扣除项→分别点月社保和专项扣除编辑，在工作区内修改→确认回填／取消保留→重开／切到工资再返回。记录实际日期、操作范围及结论，绑定本候选身份与PR最终head；不可把局部验收扩大为统一整合包通过。验收后由协调者核检查和依赖再合并，本执行者不合并。
+
+仍保留：原私有GUI证据版本漂移/无OS退出码、B01本次失败及后续修复；截图预算2/2，本次0图；两旧费用报销模板继承偏差；历史奖金额外39px失败；干净Windows、生产账号、全部原报告等价和统一整合包用户验收未验。Issue65原写入被自动审批blocked by policy拒绝，未绕渠道重发，文档/PR交付和直接协调回执不能冒充Issue写入成功。
+
+回退：保留本树，另建worktree取a2cee350恢复本轮前代码，或11d共同基线；文档单独回退b0477cd。运行使用旧财税工资_个体户算税_20261015_01整目录（Runtime23e4b643、EXE e45cfc84…、manifest d23b740e…）或财税工资_统一整合_20261010_02整目录/START.cmd，不单换EXE；原现场、旧包和原始证据保留。
+
+?????2026-10-16?thread 01a13595-be84-7423-8a84-0296b2ee751e ??????result?CIM????????exit0?5531????????????????????????????????????????
