@@ -11,6 +11,20 @@
 #include <QScrollArea>
 #include <QDialogButtonBox>
 #include <QTextDocument>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
+
+class LoanUrlRecorder : public QObject
+{
+    Q_OBJECT
+public:
+    QUrl lastUrl;int calls=0;
+    LoanUrlRecorder(){QDesktopServices::setUrlHandler("https",this,"Record");}
+    ~LoanUrlRecorder(){QDesktopServices::unsetUrlHandler("https");}
+public slots:
+    void Record(const QUrl& url){lastUrl=url;++calls;}
+};
 
 namespace {
 SmartTaxRequest Example(const QString& id)
@@ -21,6 +35,17 @@ SmartTaxRequest Example(const QString& id)
     r.values["unpaidCapital"]=200000;return r;
 }
 QString Plain(const QString& html){QTextDocument doc;doc.setHtml(html);return doc.toPlainText();}
+void ClipboardState(QWidget* window,int side,const char* phase)
+{
+    quintptr clipboardWindow=0;quint32 owner=0;
+#ifdef Q_OS_WIN
+    const HWND handle=GetOpenClipboardWindow();DWORD process=0;
+    if(handle)GetWindowThreadProcessId(handle,&process);
+    clipboardWindow=reinterpret_cast<quintptr>(handle);owner=process;
+#endif
+    qInfo()<<"clipboard-contract"<<side<<phase<<QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)
+           <<"visible"<<window->isVisible()<<"active"<<window->isActiveWindow()<<"openWindow"<<clipboardWindow<<"ownerPid"<<owner;
+}
 LoanInterestPanel* Panel(MainWindow& window)
 {
     auto workspace=window.findChild<SmartTaxWorkspace*>();workspace->OpenScenario("loan-personal");
@@ -88,6 +113,15 @@ void LoanInterestTest::boundaries()
         for(double unpaid:{999999.99,1000000.,1000000.01}) {r.values["unpaidCapital"]=unpaid;QVERIFY(SmartTaxEngine::Calculate(r).ok);}
         r.values["chargeInterest"]=0;r.values["lpr"]=0;auto unknown=SmartTaxEngine::Calculate(r);QVERIFY(unknown.ok);
         if(id=="loan-corporate")for(const auto& row:unknown.rows)QVERIFY(row.id!="vat" && row.id!="deemedInterest");
+        r=Example(id);r.unit=SmartTaxRequest::Yuan;r.values["principal"]=1000000;
+        r.values["capitalPaid"]=1;r.values["chargeInterest"]=1;r.values["months"]=12;r.values["lpr"]=3.0;
+        for(double rate:{0.,2.99,3.0,3.01}) {
+            r.values["annualRate"]=rate;const auto result=SmartTaxEngine::Calculate(r);QVERIFY(result.ok);
+            for(const auto& row:result.rows)if(row.id=="deductibleInterest")QVERIFY(std::abs(row.value-qMin(rate,3.0)*10000)<0.000001);
+            auto wan=r;wan.unit=SmartTaxRequest::TenThousandYuan;wan.values["principal"]/=10000;wan.values["unpaidCapital"]/=10000;
+            QCOMPARE(SmartTaxEngine::Calculate(wan).detailHtml,result.detailHtml);
+        }
+        r.values["annualRate"]=-1;QVERIFY(!SmartTaxEngine::Calculate(r).ok);
     }
 }
 void LoanInterestTest::independentResultsAndSave()
@@ -98,10 +132,21 @@ void LoanInterestTest::independentResultsAndSave()
     p->Calculate(1);QTRY_VERIFY(!p->ResultHtml(1).isEmpty());QCOMPARE(p->ResultHtml(0),first);
     for(int side=0;side<2;++side) {
         const auto original=SmartTaxEngine::Calculate(p->Request(side));
-        QCOMPARE(Plain(p->ResultHtml(side)),Plain(original.detailHtml));
-        QCOMPARE(p->findChild<QTextBrowser*>("loanResult_"+QString::number(side))->toPlainText(),Plain(original.detailHtml));
+        const QString heading=QStringLiteral("<h3>原版计算过程与说明</h3>");QVERIFY(original.detailHtml.startsWith(heading));
+        const QString narrative=original.detailHtml.mid(heading.size());
+        QCOMPARE(p->ResultHtml(side),QStringLiteral("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body>")+narrative+QStringLiteral("</body></html>"));
+        QCOMPARE(p->findChild<QTextBrowser*>("loanResult_"+QString::number(side))->toPlainText(),Plain(narrative));
+        QVERIFY(!p->ResultHtml(side).contains(QStringLiteral("原版计算过程与说明")));
+        auto copy=p->findChild<QPushButton*>("loanCopy_"+QString::number(side));QVERIFY(copy);QVERIFY(copy->isVisible());QVERIFY(copy->isEnabled());
+        // Let the previous native clipboard read finish before the next user action.
+        QTest::qWait(100);
+        ClipboardState(&w,side,"before-copy");
+        QTest::mouseClick(copy,Qt::LeftButton);
+        ClipboardState(&w,side,"after-copy");
+        QCOMPARE(QApplication::clipboard()->text(),Plain(narrative));
         QTemporaryDir dir;QVERIFY(dir.isValid());QString error;p->SelectSide(side);QVERIFY(p->SaveResult(dir.filePath("result.html"),&error));
         QFile saved(dir.filePath("result.html"));QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),p->ResultHtml(side).toUtf8());
+        qInfo()<<"save-contract"<<side<<"exact bytes matched";
         QVERIFY(!p->SaveResult(dir.filePath("missing/result.html"),&error));QVERIFY(!error.isEmpty());
     }
     Input(p,"personalRate","5");QVERIFY(p->ResultHtml(0).isEmpty());QVERIFY(!p->ResultHtml(1).isEmpty());
@@ -116,9 +161,12 @@ void LoanInterestTest::conditionsAndDialogs()
     Choice(p,"capitalPaid",0);QVERIFY(p->findChild<QLineEdit*>("loanInput_unpaidCapital")->isVisible());Input(p,"unpaidCapital","200000");
     Choice(p,"chargeInterest",0);QVERIFY(!p->findChild<QLineEdit*>("loanInput_months")->isVisible());QVERIFY(!p->findChild<QLineEdit*>("loanInput_personalRate")->isVisible());
     Input(p,"principal","1000000");p->Calculate(0);QTRY_VERIFY(!p->ResultHtml(0).isEmpty());
-    const auto previous=p->ResultHtml(0);auto open=p->findChild<QPushButton*>("loanLprSettings");
-    QTimer::singleShot(20,p,[p](){auto d=p->findChild<QDialog*>("loanLprDialog");QVERIFY(d);d->findChild<QLineEdit*>("loanLprValue")->setText("3.5");d->reject();});open->click();QCOMPARE(p->ResultHtml(0),previous);QCOMPARE(p->Request(0).values["lpr"],0.);
-    QTimer::singleShot(20,p,[p](){auto d=p->findChild<QDialog*>("loanLprDialog");QVERIFY(d);QCOMPARE(d->findChild<QLineEdit*>("loanLprValue")->text(),QString("0"));d->findChild<QLineEdit*>("loanLprValue")->setText("3.5");d->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();});open->click();QCOMPARE(p->Request(0).values["lpr"],3.5);QVERIFY(p->ResultHtml(0).isEmpty());
+    const auto previous=p->ResultHtml(0);auto open=p->findChild<QPushButton*>("loanLprReference");QVERIFY(open);
+    QVERIFY(open->text().contains("3.0%"));QVERIFY(open->text().contains("2026-08-20"));
+    LoanUrlRecorder reference;open->click();QCOMPARE(reference.calls,1);
+    QCOMPARE(reference.lastUrl,QUrl("https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/3876551/2026082008353223017/index.html"));
+    QCOMPARE(p->ResultHtml(0),previous);QCOMPARE(p->Request(0).values["lpr"],3.0);QCOMPARE(p->Request(1).values["lpr"],3.0);
+    QVERIFY(!p->findChild<QDialog*>("loanLprDialog"));QVERIFY(!p->findChild<QLineEdit*>("loanLprValue"));
     Choice(p,"chargeInterest",1);QVERIFY(p->findChild<QLineEdit*>("loanInput_months")->isVisible());QCOMPARE(p->findChild<QLineEdit*>("loanInput_unpaidCapital")->text(),QString("200000"));
 }
 void LoanInterestTest::animationLifecycle()
@@ -172,9 +220,9 @@ void LoanInterestTest::nativeLayout()
         w.resize(size);QTest::qWait(80);QVERIFY(p->isVisible());
         QVERIFY(!workspace->findChild<QPushButton*>("smartTaxBack")->isVisible());QVERIFY(!workspace->findChild<QComboBox*>("smartTaxUnit")->isVisible());QVERIFY(!workspace->findChild<QTabBar*>("smartTaxScenario")->isVisible());
         for(auto button:p->findChildren<QPushButton*>())QVERIFY(button->text()!=QStringLiteral("?"));
-        for(double lpr:{0.,3.5})for(int vat:{6,1})for(int charged:{0,1})for(int paid:{0,1}) {
-            QTimer::singleShot(20,p,[p,lpr](){auto d=p->findChild<QDialog*>("loanLprDialog");QVERIFY(d);d->findChild<QLineEdit*>("loanLprValue")->setText(QString::number(lpr));d->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();});
-            p->findChild<QPushButton*>("loanLprSettings")->click();Choice(p,"vatRate",vat);
+        const double lpr=3.0;
+        for(int vat:{6,1})for(int charged:{0,1})for(int paid:{0,1}) {
+            QCOMPARE(p->Request(0).values["lpr"],lpr);Choice(p,"vatRate",vat);
             Choice(p,"chargeInterest",charged);Choice(p,"capitalPaid",paid);Input(p,"principal","1000000");Input(p,"unpaidCapital","200000");
             p->Calculate(0);p->Calculate(1);QTRY_VERIFY(!p->ResultHtml(0).isEmpty() && !p->ResultHtml(1).isEmpty());QTest::qWait(60);
             for(int side=0;side<2;++side){auto b=p->findChild<QTextBrowser*>("loanResult_"+QString::number(side));qInfo()<<size<<lpr<<vat<<charged<<paid<<side<<"viewport"<<b->viewport()->size()<<"document"<<b->document()->size();QVERIFY(p->ContentFits(side));}

@@ -1,0 +1,32 @@
+{
+  "base": "9b5dd7cb00485bf3f77aeb81b623119745f13883",
+  "files": [
+    {
+      "path": "app/loaninterestpanel.h",
+      "sha256": "acee31402241006bf7f1762e3d9018f7b592a31ddfee8f220ee40cace26465fe"
+    },
+    {
+      "path": "tests/loan-interest-test.cpp",
+      "sha256": "c80c59fb3765adca08ff36b7480059801e349bdec73c943f9d52dbbc78e12b98"
+    },
+    {
+      "path": "app/smarttaxengine.cpp",
+      "sha256": "04b8066ac8141ec38ee83d8f45a3841cd1907eff90b81147fad38013cd7c97f1"
+    },
+    {
+      "path": "app/historicalsmarttaxdialogs.cpp",
+      "sha256": "f2e6dec85c2a55206da27b2ee777ce18ce497918f362dfa9f3443596f7035a16"
+    },
+    {
+      "path": "app/loaninterestanimation.h",
+      "sha256": "c85e5fea2c54ec6b7324feea21c8ba1a7be323e6c6fb5fc59e57c1f4ab0a8f55"
+    }
+  ],
+  "testExe": "build/loan-interest-test/release/loan-interest-test.exe",
+  "testExeSha256": "35462fc44afc757c65d0fba95a2308d8a6e246304ab75a5502753201087a76b7",
+  "businessExeSha256": "09e2fb3634eb526f5da6a53b71b82042fcef8f6a9b0ecfb61ebf7d56a5cbe6b9",
+  "slots": [
+    "independentResultsAndSave"
+  ],
+  "captures": 0
+}

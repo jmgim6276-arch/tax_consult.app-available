@@ -1,0 +1,13 @@
+********* Start testing of LoanInterestTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : LoanInterestTest::initTestCase()
+QINFO  : LoanInterestTest::independentResultsAndSave() clipboard-contract 0 before-copy "2026-10-16T04:07:51.292Z" visible true active false openWindow 0 ownerPid 0
+QINFO  : LoanInterestTest::independentResultsAndSave() clipboard-contract 0 after-copy "2026-10-16T04:07:51.297Z" visible true active false openWindow 0 ownerPid 0
+QINFO  : LoanInterestTest::independentResultsAndSave() save-contract 0 exact bytes matched
+QINFO  : LoanInterestTest::independentResultsAndSave() clipboard-contract 1 before-copy "2026-10-16T04:07:51.412Z" visible true active false openWindow 0 ownerPid 0
+QINFO  : LoanInterestTest::independentResultsAndSave() clipboard-contract 1 after-copy "2026-10-16T04:07:51.415Z" visible true active false openWindow 0 ownerPid 0
+QINFO  : LoanInterestTest::independentResultsAndSave() save-contract 1 exact bytes matched
+PASS   : LoanInterestTest::independentResultsAndSave()
+PASS   : LoanInterestTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 1481ms
+********* Finished testing of LoanInterestTest *********

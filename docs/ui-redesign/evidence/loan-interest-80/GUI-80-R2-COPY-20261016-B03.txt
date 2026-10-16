@@ -1,0 +1,11 @@
+********* Start testing of LoanInterestTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : LoanInterestTest::initTestCase()
+QSYSTEM: LoanInterestTest::independentResultsAndSave() OleSetClipboard: Failed to set mime data (text/plain) on clipboard: COM error 0x800401d0  (Unknown error 0x0800401d0) (参数错误。)
+FAIL!  : LoanInterestTest::independentResultsAndSave() Compared values are not the same
+   Actual   (QApplication::clipboard()->text()): ""
+   Expected (Plain(narrative))                 : "\u6BCF12\u4E2A\u6708\u652F\u4ED8\u4E00\u6B21\u5229\u606F\uFF0C\u4E3A40000.00 \u5143\u201C=1000000.00\u00D74.00%\u00F712\u00D712\u201D\uFF0C\u51FA\u501F\u65B9\u4F01\u4E1A\u5E94\u5F00\u5177\u501F\u6B3E\u53D1\u7968\uFF0C\u7F34\u7A0E\u5982\u4E0B\uFF1A"...
+..\..\tests\loan-interest-test.cpp(126) : failure location
+PASS   : LoanInterestTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1482ms
+********* Finished testing of LoanInterestTest *********

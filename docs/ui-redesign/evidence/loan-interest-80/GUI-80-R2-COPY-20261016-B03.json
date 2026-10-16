@@ -1,0 +1,15 @@
+{
+    "startId":  "GUI-80-R2-COPY-20261016-B03",
+    "startedUtc":  "2026-10-16T04:00:46.8322609Z",
+    "captureCount":  0,
+    "status":  "failed",
+    "exitCode":  1,
+    "forcedTermination":  false,
+    "slots":  [
+                  "independentResultsAndSave"
+              ],
+    "pid":  5348,
+    "error":  "Missing/nonzero test exit",
+    "ownedProcessExited":  true,
+    "finishedUtc":  "2026-10-16T04:00:48.6439304Z"
+}

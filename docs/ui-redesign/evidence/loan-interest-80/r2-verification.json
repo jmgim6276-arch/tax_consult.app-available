@@ -1,0 +1,18 @@
+{
+  "businessBuildExit": 0,
+  "testBuildExit": 0,
+  "businessExeSha256": "09e2fb3634eb526f5da6a53b71b82042fcef8f6a9b0ecfb61ebf7d56a5cbe6b9",
+  "numeric": "5/0/0; 162 original numeric plus unit conversions; 48 original narrative hashes; boundary cases",
+  "guiB01": "6/1/0; copy slot failed on second clipboard write; conditions/link, ABA, layout, animations passed",
+  "guiB02": "preflight rejected identity hash; no process started",
+  "guiB03": "2/1/0; same copy failure; no automatic retry",
+  "guiB04": "3/0/0; one copy/save business slot passed after qWait100 + mouseClick; visible/enabled checks and exact content assertions retained",
+  "clipboardLimitation": "Combined timing experiment passed; exact root cause of earlier OleSetClipboard failure not proven",
+  "screenshots": 0,
+  "runtime": "candidate02 unchanged; new candidate03 pending",
+  "sourceChanges": [
+    "app/loaninterestpanel.h",
+    "tests/loan-interest-test.cpp"
+  ],
+  "static": "9 scripts passed through direct script text execution; initial execution-policy-blocked attempt preserved"
+}

@@ -8,7 +8,7 @@
 #include <QButtonGroup>
 #include <QClipboard>
 #include <QComboBox>
-#include <QDialogButtonBox>
+#include <QDesktopServices>
 #include <QFileDialog>
 #include <QGridLayout>
 #include <QLabel>
@@ -58,9 +58,12 @@ public:
         auto heading=new QLabel(QStringLiteral("个人或者公司，借款给企业使用，利息缴税与企业税前扣除"),this);
         heading->setStyleSheet("font-size:16px;font-weight:600;color:#164B82;");
         title->addWidget(heading,1);title->addWidget(Info("loanOverviewHelp",0));
-        auto lpr=new QPushButton(QStringLiteral("同期 LPR"),this);lpr->setObjectName("loanLprSettings");
-        lpr->setToolTip(QStringLiteral("沿用本次借款适用时点的手工 LPR 参数；0 表示未知。"));
-        connect(lpr,&QPushButton::clicked,this,[this](){EditLpr();});title->addWidget(lpr);
+        auto lpr=new QPushButton(QStringLiteral("同期 LPR：3.0%（2026-08-20）"),this);lpr->setObjectName("loanLprReference");
+        lpr->setToolTip(QStringLiteral("本次测算采用指定公告的一年期 LPR 3.0%，无需填写。点击查看中国人民银行原文；此为固定公告值，不自动更新或匹配历史期间。"));
+        connect(lpr,&QPushButton::clicked,this,[this](){
+            if(!QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/3876551/2026082008353223017/index.html"))))
+                QMessageBox::warning(this,QStringLiteral("无法打开链接"),QStringLiteral("未能打开中国人民银行公告，请检查默认浏览器设置。"));
+        });title->addWidget(lpr);
         m_root->addLayout(title);
 
         auto common=new QGridLayout;common->setContentsMargins(0,0,0,0);common->setHorizontalSpacing(12);common->setVerticalSpacing(4);
@@ -175,7 +178,9 @@ private:
     QTextBrowser* m_browser[2]={nullptr,nullptr};
     QPushButton *m_calculate[2]={nullptr,nullptr},*m_copy[2]={nullptr,nullptr},*m_save[2]={nullptr,nullptr};
     CalculatorController* m_controller[2]={nullptr,nullptr};
-    SmartTaxResult m_results[2];QString m_html[2];double m_lpr=0;
+    // Fixed user-selected 2026-08-20 one-year quote, in percentage points.
+    // Not a live or historical-period rate provider.
+    SmartTaxResult m_results[2];QString m_html[2];const double m_lpr=3.0;
     int m_selected=0;bool m_active=false,m_fitQueued=false;
 
     QWidget* Field(const QString& key,const QString& title,const QString& unit,const QString& initial=QString())
@@ -242,8 +247,11 @@ private:
             if(!m_active)return;
             if(!result.ok){Notice(side,result.error);return;}
             m_selected=side;m_results[side]=result;
-            m_html[side]=QStringLiteral("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body>")+result.detailHtml+QStringLiteral("</body></html>");
-            Display(side,result.detailHtml);m_copy[side]->setEnabled(true);m_save[side]->setEnabled(true);
+            QString narrative=result.detailHtml;
+            const QString heading=QStringLiteral("<h3>原版计算过程与说明</h3>");
+            if(narrative.startsWith(heading))narrative.remove(0,heading.size());
+            m_html[side]=QStringLiteral("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body>")+narrative+QStringLiteral("</body></html>");
+            Display(side,narrative);m_copy[side]->setEnabled(true);m_save[side]->setEnabled(true);
             if(resultChanged)resultChanged();
         });
         connect(m_calculate[side],&QPushButton::clicked,this,[this,side](){Calculate(side);});
@@ -264,7 +272,7 @@ private:
     void Notice(int side,const QString& text) {Display(side,"<p>"+text.toHtmlEscaped()+"</p>");}
     void Display(int side,QString html)
     {
-        // Only display styles change. m_html keeps the complete original output.
+        // Only display styles change. m_html retains the narrative without its UI heading.
         html.replace(QRegularExpression("background-color\\s*:[^;'\"]+"),"background-color:#F7FBFF");
         html.replace(QRegularExpression("(?<!-)color\\s*:[^;'\"]+"),"color:#164B82");
         m_browser[side]->document()->setDefaultStyleSheet("p{margin:0;}h3{font-size:14px;margin:0;}");
@@ -292,15 +300,5 @@ private:
     {
         LoanInterestAnimation::Dialog dialog(topic,this);dialog.exec();
     }
-    void EditLpr()
-    {
-        QDialog dialog(this);dialog.setObjectName("loanLprDialog");dialog.setWindowTitle(QStringLiteral("本次借款的同期 LPR"));auto layout=new QVBoxLayout(&dialog);
-        auto note=new QLabel(QStringLiteral("按本次借款适用时点填写同期 LPR（%）。\n0 表示尚未提供；保留原有“暂无法计算扣除额度”的说明。"),&dialog);layout->addWidget(note);
-        auto edit=new QLineEdit(QString::number(m_lpr),&dialog);edit->setObjectName("loanLprValue");edit->setAccessibleName(QStringLiteral("同期 LPR（%）"));layout->addWidget(edit);
-        auto error=new QLabel(&dialog);error->setStyleSheet("color:#B42318;");layout->addWidget(error);
-        auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("确定"));buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));layout->addWidget(buttons);
-        connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
-        connect(buttons,&QDialogButtonBox::accepted,&dialog,[&](){bool ok=false;const double value=edit->text().toDouble(&ok);if(!ok || !std::isfinite(value) || value<0 || value>100){error->setText(QStringLiteral("请填写 0 至 100 的有效百分数。"));return;}dialog.accept();});
-        if(dialog.exec()==QDialog::Accepted){const double value=edit->text().toDouble();if(m_lpr!=value){m_lpr=value;InvalidateBoth();}}
-    }
+
 };
