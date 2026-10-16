@@ -2527,19 +2527,21 @@ void SmartTaxWorkspace::ChangeScenario()
         const bool incomeFormsFieldAction=scenario.id=="income-forms" &&
             (f.id=="social" || f.id=="special");
         const bool intermediaryDeduction=scenario.id=="intermediary" && f.id=="special";
-        if((scenario.id!="intermediary" || intermediaryDeduction) &&
+        const bool intermediarySocial=scenario.id=="intermediary" && f.id=="social";
+        if((scenario.id!="intermediary" || intermediaryDeduction || intermediarySocial) &&
             (scenario.id!="annual-planning" || annualFieldAction) &&
             (scenario.id!="income-forms" || incomeFormsFieldAction) &&
             (scenario.id!="people-planning" || peopleFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
-            if(intermediaryDeduction) {
+            if(intermediaryDeduction || intermediarySocial) {
                 help->setText(QString());help->setIcon(AnnualFieldIcon(true));
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
-                help->setAccessibleName(QStringLiteral("编辑月度专项附加扣除"));
-                help->setToolTip(QStringLiteral("配置月度专项附加扣除"));inputRow->addWidget(help);
-                connect(help,&QToolButton::clicked,this,&SmartTaxWorkspace::OpenIntermediaryDeductionItems);
-                connect(qobject_cast<QLineEdit*>(input),&QLineEdit::textEdited,this,[this](){m_intermediaryDeductions=DeductionSnapshot();});
+                help->setAccessibleName(intermediarySocial?QStringLiteral("编辑每月社保公积金"):QStringLiteral("编辑月度专项附加扣除"));
+                help->setToolTip(intermediarySocial?QStringLiteral("配置地区社保与公积金"):QStringLiteral("配置月度专项附加扣除"));inputRow->addWidget(help);
+                connect(help,&QToolButton::clicked,this,intermediarySocial?
+                    &SmartTaxWorkspace::OpenIntermediarySocialContribution:&SmartTaxWorkspace::OpenIntermediaryDeductionItems);
+                if(intermediaryDeduction)connect(qobject_cast<QLineEdit*>(input),&QLineEdit::textEdited,this,[this](){m_intermediaryDeductions=DeductionSnapshot();});
             } else if(incomeFormsFieldAction) {
                 help->setText(QString());help->setIcon(AnnualFieldIcon(true));
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
@@ -3687,7 +3689,14 @@ void SmartTaxWorkspace::ArrangeFields()
         return;
     }
     if(scenario.id=="intermediary") {
-        if(m_skipDraftSnapshot)m_intermediaryDeductions=DeductionSnapshot();
+        if(m_skipDraftSnapshot) {
+            m_intermediaryDeductions=DeductionSnapshot();
+            m_intermediarySocialRules=SocialContributionRules();
+        }
+        for(const char* id:{"social","fund"})
+            connect(qobject_cast<QLineEdit*>(m_inputs.value(id)),&QLineEdit::textEdited,this,[this](){
+                m_intermediarySocialRules=SocialContributionRules();
+            });
         m_actionLead->setFixedWidth(20);m_actionGap->setFixedWidth(12);
         m_openReport->setText(QStringLiteral("生成详细算税报告"));
         m_openReport->setFixedSize(170,31);
@@ -3723,6 +3732,8 @@ void SmartTaxWorkspace::ArrangeFields()
         m_intermediaryPaymentHost->show();
         QWidget* fields=new QWidget(m_inputForm);
         fields->setObjectName("smartTaxIntermediaryCompactFields");
+        // Match the 26px rows, including focus borders, instead of inheriting the 34px global minimum.
+        fields->setStyleSheet(QStringLiteral("QLineEdit,QComboBox{min-height:22px;max-height:26px;padding:0 4px;}"));
         fields->setProperty("fieldIds",QStringList{"gross","region","socialMode","salary","bonus","social","fund","special","months","extraSocial"});
         auto* rows=new QVBoxLayout(fields);
         rows->setContentsMargins(0,0,0,0);rows->setSpacing(0);
@@ -5033,6 +5044,30 @@ void SmartTaxWorkspace::OpenIncomeFormsDeductionItems()
         .arg(m_incomeFormsDeductions.result.monthlySpecialCents/100.0,0,'f',2));
 }
 
+void SmartTaxWorkspace::OpenIntermediarySocialContribution()
+{
+    if(CurrentScenario().id!="intermediary" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    const quint64 revision=m_revision;
+    SocialContributionDialog dialog(m_intermediarySocialRules,this);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    if(revision!=m_revision || CurrentScenario().id!="intermediary" ||
+       (m_authorization && !m_authorization->Allows("smart-tax")))return;
+    const SocialContributionRules selection=dialog.Selection();
+    QString error;
+    if(!SocialContribution::IsCurrent(selection,&error)) {ShowError(error,"social");return;}
+    const auto amounts=SocialContribution::Calculate(selection,0);
+    m_intermediarySocialRules=selection;
+    for(const auto& value:QList<QPair<QString,qint64>>{{"social",amounts.employeeSocial},{"fund",amounts.employeeHousing}})
+        if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value(value.first))) {
+            const QSignalBlocker blocker(edit);
+            edit->setText(QString::number(value.second/100.0/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),
+                'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
+        }
+    Invalidate();
+    m_status->setText(QStringLiteral("已按 %1 最低基数回填个人月社保、公积金，可手工修改。")
+        .arg(selection.regionName));
+}
+
 void SmartTaxWorkspace::OpenIntermediaryDeductionItems()
 {
     if(CurrentScenario().id!="intermediary" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
@@ -5104,6 +5139,9 @@ void SmartTaxWorkspace::Calculate()
     SmartTaxRequest request; request.scenarioId=CurrentScenario().id; request.unit=m_currentUnit;
     if(request.scenarioId=="intermediary") {
         QString error;
+        if(!m_intermediarySocialRules.regionId.isEmpty() && !SocialContribution::IsCurrent(m_intermediarySocialRules,&error)) {
+            ShowError(error,"social");return;
+        }
         if(m_intermediaryDeductions.confirmed && !DeductionItems::IsCurrent(m_intermediaryDeductions,&error)) {
             ShowError(error,"special");return;
         }
@@ -5225,6 +5263,9 @@ void SmartTaxWorkspace::CalculationFinished()
         m_bossElapsed->setText(QStringLiteral("计算耗时：%1秒").arg(m_bossTimer.elapsed()/1000.0,0,'f',2));
     if(result.ok && CurrentScenario().id=="intermediary") {
         QString error;
+        if(!m_intermediarySocialRules.regionId.isEmpty() && !SocialContribution::IsCurrent(m_intermediarySocialRules,&error)) {
+            ShowError(error,"social");return;
+        }
         if(m_authorization && !m_authorization->Allows("smart-tax")) {
             InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
         }

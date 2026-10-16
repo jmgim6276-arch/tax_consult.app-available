@@ -184,6 +184,7 @@ private slots:
     void intermediaryReportContract();
     void intermediaryCompleteResults();
     void intermediaryDeductionDialog();
+    void intermediarySocialDialog();
     void restoredTableOracle();
     void restoredPayrollOracle();
     void tabularImportExport();
@@ -1129,6 +1130,12 @@ void SmartTaxTest::intermediaryCompleteResults()
     auto mode=workspace->findChild<QComboBox*>("smartTaxInput_socialMode");QVERIFY(mode);
     auto payment=workspace->findChild<QComboBox*>("smartTaxInput_payment");QVERIFY(payment);
     auto fieldInput=[workspace](const char* id){return workspace->findChild<QWidget*>(QStringLiteral("smartTaxInput_")+id);};
+    for(const char* id:{"gross","region","socialMode","salary","bonus","social","fund","special"}) {
+        QWidget* input=fieldInput(id);QVERIFY(input);
+        input->setFocus();QApplication::processEvents();
+        for(QWidget* parent=input->parentWidget();parent && parent!=compact;parent=parent->parentWidget())
+            QVERIFY2(parent->rect().contains(QRect(input->mapTo(parent,QPoint()),input->size())),id);
+    }
     QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_gross"));
     QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_region"));
     QVERIFY(!workspace->findChild<QToolButton*>("smartTaxFieldHelp_socialMode"));
@@ -1229,6 +1236,48 @@ void SmartTaxTest::intermediaryCompleteResults()
     play->click();QCOMPARE(movie->state(),QMovie::Paused);
     QVERIFY(workspace->OpenScenario("individual-fixed"));QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
     QVERIFY(!workspace->findChild<QDialog*>("intermediaryHelpDialog"));
+}
+
+void SmartTaxTest::intermediarySocialDialog()
+{
+    qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(QFINDTESTDATA("../app/assets/social-contribution/regions.json")));
+    MainWindow window;window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    QVERIFY(workspace->OpenScenario("intermediary"));
+    auto social=workspace->findChild<QLineEdit*>("smartTaxInput_social");QVERIFY(social);
+    auto fund=workspace->findChild<QLineEdit*>("smartTaxInput_fund");QVERIFY(fund);
+    auto button=workspace->findChild<QToolButton*>("smartTaxFieldHelp_social");QVERIFY(button);
+    QVERIFY(button->text().isEmpty());QVERIFY(!button->icon().isNull());
+    auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);calculate->click();
+    auto report=workspace->findChild<QPushButton*>("smartTaxOpenReport");QVERIFY(report);
+    QTRY_VERIFY_WITH_TIMEOUT(report->isEnabled(),20000);
+    const QString oldSocial=social->text(),oldFund=fund->text();
+    QTimer::singleShot(0,&window,[&](){
+        auto dialog=window.findChild<SocialContributionDialog*>();QVERIFY(dialog);dialog->reject();
+    });
+    button->click();QCOMPARE(social->text(),oldSocial);QCOMPARE(fund->text(),oldFund);
+    QVERIFY(report->isEnabled());
+    SocialContributionRules selection;
+    QTimer::singleShot(0,&window,[&](){
+        auto dialog=window.findChild<SocialContributionDialog*>();QVERIFY(dialog);
+        dialog->findChild<QPushButton*>("socialRegion_1")->click();
+        dialog->findChild<QPushButton*>("socialConfirm")->click();selection=dialog->Selection();
+    });
+    button->click();QVERIFY(selection.IsValid());
+    QVERIFY(!report->isEnabled());
+    const auto amounts=SocialContribution::Calculate(selection,0);
+    QCOMPARE(social->text().toDouble(),amounts.employeeSocial/100.0);
+    QCOMPARE(fund->text().toDouble(),amounts.employeeHousing/100.0);
+    QVERIFY(workspace->OpenScenario("individual-fixed"));
+    QVERIFY(workspace->OpenScenario("intermediary"));
+    QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_social")->text().toDouble(),amounts.employeeSocial/100.0);
+    QTimer::singleShot(0,&window,[&](){
+        auto dialog=window.findChild<SocialContributionDialog*>();QVERIFY(dialog);
+        dialog->findChild<QPushButton*>("socialConfirm")->click();
+        QCOMPARE(dialog->Selection().regionId,selection.regionId);
+    });
+    workspace->findChild<QToolButton*>("smartTaxFieldHelp_social")->click();
+    qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
 }
 
 void SmartTaxTest::intermediaryDeductionDialog()
