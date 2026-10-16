@@ -1,6 +1,11 @@
 #pragma once
 
 #include "smarttaxengine.h"
+#include "historicaltaxcalculations.h"
+#include <QRegularExpression>
+#include <QAbstractTextDocumentLayout>
+#include <QResizeEvent>
+#include <QtMath>
 #include "workauthorization.h"
 #include "dialogs/calculatorcontroller.h"
 #include "dialogs/socialcontributiondialog.h"
@@ -8,6 +13,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QMimeData>
+#include <QMenu>
 #include <QComboBox>
 #include <QFileDialog>
 #include <QFrame>
@@ -50,10 +56,10 @@ public:
             "QToolButton{background:transparent;border:0;padding:0;}"
             "QTextBrowser{background:#F7FBFF;color:#163A5F;border:1px solid #C7D9EE;padding:5px;}"
             "QLabel[error=true]{color:#B4233F;font-size:12px;}"));
-        auto root=new QVBoxLayout(this);root->setContentsMargins(12,6,12,6);root->setSpacing(8);
+        auto root=new QVBoxLayout(this);root->setContentsMargins(12,6,12,6);root->setSpacing(6);
         auto heading=new QHBoxLayout;
-        heading->addWidget(Heading(QStringLiteral("个人销售货物和提供运输服务，按经营所得缴税，其他情况按劳务报酬缴税")));
-        heading->addStretch();heading->addWidget(new QLabel(QStringLiteral("所在地区"),this));
+        heading->addWidget(Heading(QStringLiteral("个人销售货物和提供运输服务，按经营所得缴税，其他情况按劳务报酬缴税")),1);
+        heading->addWidget(new QLabel(QStringLiteral("所在地区"),this));
         m_region=new QComboBox(this);m_region->setObjectName("personalInvoiceRegion");
         m_region->addItem(QStringLiteral("市区"),0);m_region->addItem(QStringLiteral("县城、镇"),1);
         m_region->addItem(QStringLiteral("其他地区"),2);heading->addWidget(m_region);root->addLayout(heading);
@@ -99,7 +105,7 @@ public:
         auto netGrid=new QGridLayout;AddField(netGrid,0,Net,"net",QStringLiteral("要求单次到手"),QString(),QStringLiteral("元"));left->addLayout(netGrid);
         auto netActions=new QHBoxLayout;BuildActions(Net,netActions,QStringLiteral("计算税前支付费用"));left->addLayout(netActions);left->addWidget(Browser(Net,110));
         auto right=new QVBoxLayout;right->setSpacing(6);right->addWidget(Heading(QStringLiteral("劳务报酬汇算清缴算税")));
-        auto settlementGrid=new QGridLayout;settlementGrid->setHorizontalSpacing(8);settlementGrid->setVerticalSpacing(4);
+        auto settlementGrid=new QGridLayout;settlementGrid->setColumnMinimumWidth(0,210);settlementGrid->setHorizontalSpacing(8);settlementGrid->setVerticalSpacing(4);
         AddField(settlementGrid,0,Settlement,"gross",QStringLiteral("全年税前劳务报酬收入（原版）"),QString(),QStringLiteral("元"));
         AddField(settlementGrid,1,Settlement,"salaryAnnual",QStringLiteral("全年税前工资收入"),QStringLiteral("0"),QStringLiteral("元"));
         AddField(settlementGrid,2,Settlement,"social",QStringLiteral("每月社保个人承担金额"),QStringLiteral("0"),QStringLiteral("元"));
@@ -114,10 +120,10 @@ public:
         columns->addLayout(left,1);columns->addLayout(right,1);root->addLayout(columns,1);
         m_materials=new QWidget(this);m_materials->setObjectName("personalInvoiceMaterials");
         m_materialLayout=new QGridLayout(m_materials);m_materialLayout->setContentsMargins(0,0,0,0);
-        root->addWidget(m_materials);m_materials->hide();
+        m_materials->hide();
         m_referenceLinks=new QWidget(this);m_referenceLinks->setObjectName("personalInvoiceReferenceLinks");
         m_referenceLayout=new QHBoxLayout(m_referenceLinks);m_referenceLayout->setContentsMargins(0,0,0,0);m_referenceLayout->setSpacing(8);
-        root->addWidget(m_referenceLinks);
+        root->addWidget(m_referenceLinks);m_referenceLayout->addWidget(m_materials);
         for(int i=0;i<AreaCount;++i) {
             const Area area=Area(i);m_jobs[i]=new CalculatorController(this);
             connect(m_jobs[i],&CalculatorController::BusyChanged,this,[this,area](bool busy){m_calculate[area]->setEnabled(!busy && Allowed());});
@@ -125,7 +131,8 @@ public:
                 if(!m_active || !Allowed())return;
                 if(!result.ok){m_errors[area]->setText(result.error);m_errors[area]->show();return;}
                 if(!render){m_errors[area]->setText(QStringLiteral("完整结果渲染接口未接入。"));m_errors[area]->show();return;}
-                m_html[area]=render(result,m_requests[area].scenarioId);ShowHtml(area);
+                m_html[area]=render(result,m_requests[area].scenarioId);
+                m_previews[PreviewKey(area)]=CompactResult(result,m_requests[area]);ShowHtml(area);
                 if(area==Business)m_businessHtml[m_businessNet->isChecked()?1:0]=m_html[area];
                 m_errors[area]->hide();m_save[area]->setEnabled(true);m_copy[area]->setEnabled(true);Publish();
             });
@@ -157,8 +164,10 @@ public:
     // Forward the host's existing actions, retaining its availability and permission checks.
     void SetMaterialActions(const QList<QPushButton*>& actions)
     {
+        for(auto link:m_materials->findChildren<QPushButton*>("personalInvoiceMaterialLink"))delete link;
         while(auto item=m_materialLayout->takeAt(0)){delete item->widget();delete item;}
-        int index=0;
+        auto button=new QPushButton(QStringLiteral("本场景资料"),m_materials);button->setProperty("secondary",true);
+        auto menu=new QMenu(button);button->setMenu(menu);m_materialLayout->addWidget(button,0,0,Qt::AlignLeft);
         for(auto action:actions) {
             auto link=new QPushButton(action->text(),m_materials);
             link->setObjectName("personalInvoiceMaterialLink");link->setProperty("secondary",true);
@@ -167,7 +176,8 @@ public:
             link->setEnabled(action->isEnabled());link->setToolTip(action->toolTip());
             const QPointer<QPushButton> source(action);
             connect(link,&QPushButton::clicked,this,[this,source](){if(m_active && Allowed() && source)source->click();});
-            m_materialLayout->addWidget(link,index/2,index%2);++index;
+            link->hide();auto item=menu->addAction(link->text());item->setEnabled(link->isEnabled());
+            connect(item,&QAction::triggered,link,&QPushButton::click);
         }
         m_materials->setVisible(!actions.isEmpty());
     }
@@ -201,7 +211,7 @@ public:
         if(active && !Allowed()) {
             m_building=true;
             for(int i=0;i<AreaCount;++i){Clear(Area(i));for(auto field:m_fields[i])field->clear();}
-            m_socialRules=SocialContributionRules();m_deductions=DeductionSnapshot();m_building=false;
+            m_socialRules=SocialContributionRules();m_deductions=DeductionSnapshot();m_previews.clear();m_building=false;
             for(int mode=0;mode<2;++mode){m_businessDraft[mode].clear();m_paymentDraft[mode].clear();m_businessHtml[mode].clear();m_paymentHtml[mode].clear();}
         }
         for(int i=0;i<AreaCount;++i)m_calculate[i]->setEnabled(active && Allowed() && !m_jobs[i]->IsBusy());
@@ -256,7 +266,8 @@ public:
     void Clear(Area area)
     {
         if(m_jobs[area])m_jobs[area]->Invalidate();
-        m_html[area].clear();if(m_outputs[area])m_outputs[area]->clear();
+        m_html[area].clear();m_previews.remove(PreviewKey(area));if(m_outputs[area])m_outputs[area]->clear();
+        FitResults();
         if(area==Business)m_businessHtml[m_currentBusinessNet?1:0].clear();
         if(area==Payments)m_paymentHtml[m_activeScenario=="labor"?0:1].clear();
         if(m_save[area])m_save[area]->setEnabled(false);
@@ -283,17 +294,73 @@ public:
         return SaveResult(m_selectedArea,path,error);
     }
 protected:
+    void resizeEvent(QResizeEvent* event) override {QWidget::resizeEvent(event);FitResults();}
     void showEvent(QShowEvent* event) override {QWidget::showEvent(event);SetActive(true);if(entered)entered();}
     void hideEvent(QHideEvent* event) override {SetActive(false);QWidget::hideEvent(event);}
 private:
     bool Allowed() const{return !m_authorization || m_authorization->Allows("smart-tax");}
     void Publish(){if(resultChanged)resultChanged();}
+    QString PreviewKey(Area area) const
+    {
+        if(area==Business)return m_currentBusinessNet?QStringLiteral("business-net"):QStringLiteral("business-gross");
+        if(area==Payments)return m_activeScenario=="labor"?QStringLiteral("labor"):QStringLiteral("payments");
+        return area==Net?QStringLiteral("net"):QStringLiteral("settlement");
+    }
+    static QString CompactResult(const SmartTaxResult& result,const SmartTaxRequest& request)
+    {
+        QString html=result.detailHtml;
+        if(!html.isEmpty()) {
+            // The complete original narrative stays intact; only its wrapper is omitted.
+            html.remove(QRegularExpression(QStringLiteral("<h3[^>]*>原版计算过程与说明</h3>")));
+            html.replace(QStringLiteral("padding:18px;line-height:1.8"),QStringLiteral("padding:0;line-height:1.15"));
+        } else {
+            QMap<QString,double> rows;for(const auto& row:result.rows)rows[row.id]=row.value;
+            const auto money=[&rows](const char* key){return QStringLiteral("<b>%1</b>").arg(rows.value(key),0,'f',2);};
+            const auto amount=[](double value){return QStringLiteral("<b>%1</b>").arg(value,0,'f',2);};
+            const auto& values=request.values;
+            const double gross=values.value("gross"),salary=values.value("salaryAnnual");
+            // Replay the existing original function only for display metadata that
+            // SmartTaxResult does not carry (rate bracket and labor taxable amount).
+            // All displayed taxes and take-home amounts come from the completed result.
+            double taxable=0,expense=0,vat=0,surcharge=0,tax=0;
+            const double payments=request.scenarioId=="labor-payments"?values.value("payments",1):1;
+            const int rate=HistoricalTaxCalculations::GetLWBC_yjse(gross/payments,int(values.value("region")),
+                taxable,expense,vat,surcharge,tax,values.value("surchargeFactor",0.5));
+            if(request.scenarioId=="labor-settlement") {
+                html=QStringLiteral("<p>工资+劳务报酬合计缴个税：%1 元（全年收入应纳税所得额 %2 元，其中劳务报酬应纳税所得额 %3 元）</p>")
+                    .arg(money("incomeTax"),money("taxable"),amount(taxable));
+                html+=QStringLiteral("<p>最终合计缴税：%1 元（增值税+附加税+个税）</p><p>最终到手：%2 元</p><p>综合税负：%3%</p>")
+                    .arg(money("tax"),money("net"),amount(gross+salary>0?rows.value("tax")/(gross+salary)*100:0));
+                html+=QStringLiteral("<p>劳务报酬缴增值税：%1 元<br>劳务报酬缴附加税：%2 元<br>劳务报酬预缴个税：%3 元，工资预缴个税：%4 元</p>")
+                    .arg(money("vat"),money("surcharge"),money("laborPrepaid"),money("salaryPrepaid"));
+                const double difference=rows.value("difference");
+                html+=QStringLiteral("<p>汇算清缴%1个税：%2 元</p>").arg(difference<0?QStringLiteral("退"):QStringLiteral("补"),amount(qAbs(difference)));
+            } else {
+                html=QStringLiteral("<p>缴增值税：%1 元，缴附加税：%2 元</p><p>预缴个税：%3 元，税率档位：<b>%4%</b></p>")
+                    .arg(money("vat"),money("surcharge"),money("incomeTax")).arg(rate);
+                html+=QStringLiteral("<p>合计缴税：%1 元，综合税率：%2%</p><p>最终到手：%3 元</p>")
+                    .arg(money("tax"),amount(gross>0?rows.value("tax")/gross*100:0),money("net"));
+            }
+        }
+        // Adapt historical dark-theme colors to the existing blue/white surface.
+        for(const QString& color:{QStringLiteral("#050f28")})html.replace(color,QStringLiteral("#F7FBFF"),Qt::CaseInsensitive);
+        for(const QString& color:{QStringLiteral("#F0F0F0"),QStringLiteral("#e3dfdc"),QStringLiteral("#e8e810"),QStringLiteral("#01c5e0")})
+            html.replace(color,QStringLiteral("#164B82"),Qt::CaseInsensitive);
+        html.replace(QStringLiteral("#f4550c"),QStringLiteral("#A33A00"),Qt::CaseInsensitive);
+        return html;
+    }
+    void FitResults()
+    {
+        for(int i=0;i<AreaCount;++i)if(m_outputs[i]) {
+            auto browser=m_outputs[i];
+            const int height=m_html[i].isEmpty()?m_emptyHeights[i]:qCeil(browser->document()->size().height())+16;
+            browser->setFixedHeight(qMax(m_emptyHeights[i],height));
+        }
+    }
     void ShowHtml(Area area)
     {
-        QString preview=m_html[area];
-        preview.replace(QStringLiteral("#050f28"),QStringLiteral("#F7FBFF"));
-        preview.replace(QStringLiteral("#F0F0F0"),QStringLiteral("#163A5F"));
-        m_outputs[area]->setHtml(preview);
+        m_outputs[area]->setHtml(m_html[area].isEmpty()?QString():m_previews.value(PreviewKey(area)));
+        FitResults();
     }
     QLabel* Heading(const QString& title){auto label=new QLabel(title,this);label->setObjectName("personalInvoiceHeading");label->setWordWrap(true);return label;}
     QFrame* Separator(){auto line=new QFrame(this);line->setFrameShape(QFrame::HLine);line->setStyleSheet("color:#C7D9EE;");return line;}
@@ -318,9 +385,11 @@ private:
         auto host=new QWidget(this);auto layout=new QVBoxLayout(host);layout->setContentsMargins(0,0,0,0);layout->setSpacing(3);
         m_errors[area]=new QLabel(host);m_errors[area]->setWordWrap(true);m_errors[area]->setProperty("error",true);m_errors[area]->hide();layout->addWidget(m_errors[area]);
         auto browser=new QTextBrowser(host);browser->setObjectName(QStringLiteral("personalInvoiceResult_%1").arg(int(area)));
-        browser->setOpenExternalLinks(false);browser->setMinimumHeight(emptyHeight);m_outputs[area]=browser;
-        // Full-content geometry is intentionally pending the user's Q3 decision.
-        browser->setProperty("personalInvoiceOverflowPending",true);
+        browser->setOpenExternalLinks(false);browser->setMinimumHeight(emptyHeight);m_outputs[area]=browser;m_emptyHeights[area]=emptyHeight;
+        QFont resultFont(QStringLiteral("Microsoft YaHei UI"));resultFont.setPixelSize(14);browser->setFont(resultFont);
+        browser->document()->setDefaultStyleSheet(QStringLiteral("p{margin-top:1px;margin-bottom:2px;line-height:115%;}body{color:#163A5F;font-size:14px;}b,strong{color:#164B82;}"));
+        browser->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);browser->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        connect(browser->document()->documentLayout(),&QAbstractTextDocumentLayout::documentSizeChanged,this,[this](const QSizeF&){FitResults();});
         layout->addWidget(browser,1);
         return host;
     }
@@ -333,7 +402,9 @@ private:
         save->setObjectName(QStringLiteral("personalInvoiceSave_%1").arg(int(area)));
         auto copy=new QPushButton(QStringLiteral("复制结果"),this);copy->setProperty("secondary",true);copy->setEnabled(false);m_copy[area]=copy;
         copy->setObjectName(QStringLiteral("personalInvoiceCopy_%1").arg(int(area)));
-        layout->addWidget(calculate);layout->addWidget(clear);layout->addWidget(copy);layout->addWidget(save);
+        layout->addWidget(calculate);layout->addWidget(clear);
+        if(area==Business){auto secondary=new QHBoxLayout;secondary->addWidget(copy);secondary->addWidget(save);layout->addLayout(secondary);}
+        else {layout->addWidget(copy);layout->addWidget(save);}
         connect(copy,&QPushButton::clicked,this,[this,area](){CopyResult(area);});
         connect(calculate,&QPushButton::clicked,this,[this,area](){Calculate(area);});connect(clear,&QPushButton::clicked,this,[this,area](){Clear(area);});
         connect(save,&QPushButton::clicked,this,[this,area](){
@@ -391,6 +462,7 @@ private:
     }
     QMap<QString,QLineEdit*> m_fields[AreaCount];
     CalculatorController* m_jobs[AreaCount]={};SmartTaxRequest m_requests[AreaCount];
+    QMap<QString,QString> m_previews;int m_emptyHeights[AreaCount]={};
     QTextBrowser* m_outputs[AreaCount]={};QLabel* m_errors[AreaCount]={};
     QWidget* m_referenceLinks=nullptr;QHBoxLayout* m_referenceLayout=nullptr;
     QWidget* m_materials=nullptr;QGridLayout* m_materialLayout=nullptr;

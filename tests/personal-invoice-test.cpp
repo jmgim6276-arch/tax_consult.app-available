@@ -9,6 +9,9 @@
 #include <QAbstractButton>
 #include "personalinvoicepanel.h"
 #include "smarttaxworkspace.h"
+#include "mainwindow.h"
+#include <QScrollArea>
+#include <QScrollBar>
 
 namespace {
 QLineEdit* Field(PersonalInvoicePanel* panel,PersonalInvoicePanel::Area area,const QString& key)
@@ -61,6 +64,9 @@ private slots:
                 QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(originalText.toUtf8(),QCryptographicHash::Sha256).toHex()),selected[index]["sha256"].toString());
                 panel->Calculate(Area(id));QTRY_VERIFY(!panel->AreaHtml(Area(id)).isEmpty());
                 QVERIFY(panel->AreaHtml(Area(id)).contains(originalText));
+                QTextDocument expected;expected.setHtml(originalText);
+                auto compact=panel->findChild<QTextBrowser*>(QStringLiteral("personalInvoiceResult_%1").arg(int(Area(id))));
+                QCOMPARE(compact->toPlainText().simplified(),expected.toPlainText().simplified());
                 QTemporaryDir directory;QString error;const QString path=directory.filePath("result.html");
                 QVERIFY2(panel->SaveResult(Area(id),path,&error),qPrintable(error));QFile saved(path);QVERIFY(saved.open(QIODevice::ReadOnly));
                 QCOMPARE(saved.readAll(),panel->AreaHtml(Area(id)).toUtf8());++checked;
@@ -123,6 +129,51 @@ private slots:
         QCOMPARE(panel->findChildren<QPushButton*>("personalInvoiceMaterialLink").size(),2);
         QVERIFY(workspace.OpenScenario("labor-net"));
         QVERIFY(panel->findChildren<QPushButton*>("personalInvoiceMaterialLink").isEmpty());
+    }
+    void compactReferenceOutputAndGeometry()
+    {
+        MainWindow window;window.resize(1248,828);window.show();
+        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);QVERIFY(workspace->OpenScenario("labor"));
+        auto panel=workspace->findChild<PersonalInvoicePanel*>("personalInvoicePanel");QVERIFY(panel);
+        panel->SetActive(true);
+        QVERIFY(workspace->OpenScenario("personal-business"));
+        Fill(panel,"personal-business",{{"gross",52544242},{"assessed",1},{"profitRate",10},{"prepaid",2000},{"region",1}});
+        panel->Calculate(PersonalInvoicePanel::Business);QTRY_VERIFY(!panel->AreaHtml(PersonalInvoicePanel::Business).isEmpty());
+        QVERIFY(workspace->OpenScenario("labor-payments"));
+        Fill(panel,"labor-payments",{{"gross",542544},{"payments",1},{"region",1},{"surchargeFactor",0.5}});
+        panel->Calculate(PersonalInvoicePanel::Payments);QTRY_VERIFY(!panel->AreaHtml(PersonalInvoicePanel::Payments).isEmpty());
+        QVERIFY(workspace->OpenScenario("labor-net"));
+        Fill(panel,"labor-net",{{"net",45445},{"region",1}});
+        panel->Calculate(PersonalInvoicePanel::Net);QTRY_VERIFY(!panel->AreaHtml(PersonalInvoicePanel::Net).isEmpty());
+        QVERIFY(workspace->OpenScenario("labor-settlement"));
+        Fill(panel,"labor-settlement",{{"gross",444454},{"salaryAnnual",0},{"social",402.26},{"fund",168},{"special",5833.67},{"region",1}});
+        panel->Calculate(PersonalInvoicePanel::Settlement);QTRY_VERIFY(!panel->AreaHtml(PersonalInvoicePanel::Settlement).isEmpty());
+        const auto output=[panel](int area){return panel->findChild<QTextBrowser*>(QStringLiteral("personalInvoiceResult_%1").arg(area));};
+        QVERIFY(output(0)->toPlainText().contains("520240.02"));
+        QVERIFY(output(1)->toPlainText().contains("164787.69"));QVERIFY(output(1)->toPlainText().contains("372116.00"));
+        QVERIFY(output(3)->toPlainText().contains("26075.12"));QVERIFY(output(3)->toPlainText().contains("107653.98"));
+        for(int area=0;area<4;++area) {
+            QVERIFY(!output(area)->toPlainText().contains(QStringLiteral("本次参数")));
+            QVERIFY(panel->AreaHtml(PersonalInvoicePanel::Area(area)).contains(QStringLiteral("本次参数")));
+            QTRY_VERIFY2(output(area)->document()->size().height()<=output(area)->viewport()->height()+1,"Compact narrative clipped vertically");
+            QVERIFY2(output(area)->document()->idealWidth()<=output(area)->viewport()->width()+1,"Compact narrative clipped horizontally");
+        }
+        for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
+            window.resize(size);QTest::qWait(50);QCOMPARE(window.size(),size);
+            for(auto parent=panel->parentWidget();parent;parent=parent->parentWidget())if(auto scroll=qobject_cast<QScrollArea*>(parent)) {
+                QCOMPARE(scroll->verticalScrollBar()->maximum(),0);QCOMPARE(scroll->horizontalScrollBar()->maximum(),0);
+            }
+            for(int area=0;area<4;++area) {
+                QVERIFY(output(area)->document()->size().height()<=output(area)->viewport()->height()+1);
+                QVERIFY(output(area)->document()->idealWidth()<=output(area)->viewport()->width()+1);
+            }
+            const QString capture=QString::fromLocal8Bit(qgetenv("SYY_PERSONAL_CAPTURE"));
+            if(!capture.isEmpty()) {
+                QDir().mkpath(capture);
+                QVERIFY(window.grab().save(QDir(capture).filePath(QStringLiteral("personal-invoice-%1x%2.png").arg(size.width()).arg(size.height()))));
+            }
+        }
+        window.close();
     }
     void monthlyAmountsAndPaymentsOracle()
     {
