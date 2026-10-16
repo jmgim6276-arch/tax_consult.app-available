@@ -2,6 +2,10 @@
 
 ## Issue79 税负率控制测算候选阶段（未合并、未用户验收）
 
+候选03启动补验已完成（2026-10-16，协调ID `I79-CANDIDATE03-STARTUP-20261016-B01`）：UTC03:49:15.370–03:49:21.470，launcher12776/app39204，主窗响应、WM_CLOSE后双方实际exit0，无强制回收，CIM精确路径/PID/直接子进程剩余0。日志SHA256 `5bd5464500fea9d0e8b560f063f0e8cbde22b2491c20f7fe730237de6d3561a4`。仅验证启动/响应/关闭，不替代修复后用户页面验收；截图/输入/保存0，manifest中的pending保留为生成时状态，后验事实见独立日志。源码与包哈希不变，文档交接检查点`checkpoint/20261016-tax-burden-input-candidate`。
+
+最新输入框修复候选入口：`C:/Users/10255/Documents/财税分析工具验收/税负率控制_20261016_03/START.cmd`。运行源码`e95f911a6baa7feef4c3129fcadf122b36188951`，检查点`checkpoint/20261016-tax-burden-input-frame`，5530项清单大小/SHA全匹配、无缺失/多余项；manifest `060bd5ec66008aa4a0fbd7c4db1c188ee708addbe6db358045c0904b6c963d35`，EXE `bf4c85bc04e9c81152b2a15cfc424a655c2c9e9b127941c3364a4034aedeb32e`。私有7/0/0、共享VAT3/0/0；远端e95f911三个checks均FAILURE，逐项annotation确认账户付款/额度导致job未启动。PR129仍OPEN/Draft，head和peeled标签匹配。候选启动及用户验收分别待记。旧_02、现役统一包与历史失败不变。后续记录检查点`checkpoint/20261016-tax-burden-input-candidate`。
+
 2026-10-16 输入框裁切补充：在41f569c之后，仅对vat-sales/vat-credit五个数字输入控件局部覆盖`min-height:0px`，保留26px外框高度和公共样式；无金额算法或行业弹窗变化。原源码样式尺寸回归6通过/24失败，修复后私有7/0/0（两尺寸、正常/焦点/错误、完整可见区域、文字空间、原金额、零滚动及ABA），完整business_engine Release编译成功。初始visibleRegion探针未复现，日志虽名red实际通过，不能作为失败证据；最终改用区域差集验证完整覆盖。截图预算2/2，新增截图0。检查点`checkpoint/20261016-tax-burden-input-frame`，新候选_03待独立生成；旧_02与统一现役包保留。用户对修复后的实际界面验收待记。
 
 2026-10-16 推送恢复：通过单次 Git 命令使用现有系统代理，源码远端 `available` 已接收 `a13fccfede4e6b9fb1c496d9d7fde69eb5efe6a3` 及五个阶段标签，peeled 标签逐项匹配。该head的CI实际FAILURE，annotation为账户付款/支出额度导致job未启动，不是测试通过。当前文档收尾检查点拟为 `checkpoint/20261016-tax-burden-remote-handoff`；运行源码仍为9dde，候选manifest/EXE不变。最终head与checks记入PR129和Issue79。

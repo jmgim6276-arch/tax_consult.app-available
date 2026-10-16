@@ -2,6 +2,10 @@
 
 ## 2026-10-16 输入框下沿裁切补充
 
+最终交付：源码`e95f911a6baa7feef4c3129fcadf122b36188951`、远端PR129及peeled input-frame标签一致，PR OPEN/Draft。共享VAT定向3/0/0。该head三个远端checks均FAILURE，jobs116799915172/116799903871/116799904148逐项annotation为账户付款/支出额度导致未启动。候选03完整入口`C:/Users/10255/Documents/财税分析工具验收/税负率控制_20261016_03/START.cmd`；5530项哈希/大小全部匹配，无缺失/额外文件，身份见candidate-03-identity.json。manifest `060bd5ec66008aa4a0fbd7c4db1c188ee708addbe6db358045c0904b6c963d35`，EXE `bf4c85bc04e9c81152b2a15cfc424a655c2c9e9b127941c3364a4034aedeb32e`。
+
+协调ID `I79-CANDIDATE03-STARTUP-20261016-B01`，在核对命令文件SHA `b6f014967c6e43d0c4cd708637e4f9d01caefef1f2b91afd7e2c542e52b19140`和1712 runner后获准单次启动。UTC03:49:15.370–03:49:21.470，launcher12776/app39204直接父子；正式主窗响应WM_NULL，WM_CLOSE后双方OS exit0，forced_reap=false，overall_released=true。CIM精确路径及两PID/直接子进程剩余0。日志`candidate-03-startup-B01-run.txt` SHA `5bd5464500fea9d0e8b560f063f0e8cbde22b2491c20f7fe730237de6d3561a4`。0截图/输入/保存，其他包及旧02运行进程均未触碰。manifest保留生成时pending，后验日志单列；不是完整包交互/报告或用户页面验收。文档检查点`checkpoint/20261016-tax-burden-input-candidate`；下一步用户验收候选03输入框完整显示，绑定运行e95f911和最终PR head，未获验收前不合并。回退保留旧02完整目录，源码另树41f569c或固定11d，统一运行回退仍20261010_02。
+
 用户截图SHA256 `4e38b7266430b1cd1c08d961aa24772b315be7dcdda118a36921b90970daddd3`，要求数字输入框完整显示，其余确认要求保留。协调者回执允许VAT双场景burden/outputRate/creditBase/credit/sales尺寸约束及私有pageLifecycle几何测试；不改公共QSS、金额算法、行业参考弹窗或其他场景。起点41f569c，检查点`checkpoint/20261016-tax-burden-input-frame`。
 
 公共样式min-height:34px与VAT的固定26px冲突；焦点态样式需求38px、实际36px。五控件局部覆盖min-height:0后保留26px外框、继承原边框和焦点样式。原源码样式尺寸回归6通过/24失败，修复后最终私有7/0/0。测试覆盖1248×828、1360×860及两个入口，逐个正常/焦点状态，错误状态、完整可见区域差集为空、字体内容高度、完整结果、原金额、双轴0滚动和A→salary→A。没有放宽原判定。第一次仅visibleRegion.contains探针未复现，`input-clipping-20261016-red.txt`实际通过；有效失败证据为`input-style-20261016-red.txt`，初步green及最终严格区域检查分别在同目录green/final日志中保留。完整业务版Release编译exit0，EXE SHA256 `bf4c85bc04e9c81152b2a15cfc424a655c2c9e9b127941c3364a4034aedeb32e`。
