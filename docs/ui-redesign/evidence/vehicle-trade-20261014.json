@@ -1,0 +1,154 @@
+{
+    "issue":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/86",
+    "scopeReceipt":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/86#issuecomment-6169578981",
+    "base":  "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "checkpoint":  "checkpoint/20261014-vehicle-trade-source",
+    "worktree":  "C:/Users/10255/.codex/worktrees/caishui-next-86-vehicle-trade",
+    "branch":  "codex/next-86-vehicle-trade",
+    "uiContract":  {
+                       "mode":  "Operate",
+                       "referenceScope":  "用户三张参考图：现役蓝白颜色/字体保留，旧图仅作上下双区/控件/文案/交互参考",
+                       "fields":  "共用incomeRate/general/region；两场景其余输入独立；固定元",
+                       "consumers":  [
+                                         "SmartTaxWorkspace.OpenScenario",
+                                         "SmartTaxWorkspace.ResultHtml",
+                                         "SmartTaxWorkspace.SaveResult"
+                                     ],
+                       "replies":  "冻结输入与私有generation；编辑/清空/离页使排队回复失效；权限在计算前及完成时核对",
+                       "textSource":  "qmmcdlg.cpp 13f11e6210e455e7f5e98c2cf8d5beafd1b0215e14b052c6dca0eff8079cbee3; func.cpp 392a2d8db994e2be7e308ebb7d4c041a569e39d130267a90d3acfb03662e140e",
+                       "policyChanges":  false,
+                       "remainingDependency":  "两底部注意事项原动画正文缺失，用户回答待定；不可自编"
+                   },
+    "build":  {
+                  "qt":  "5.9",
+                  "compiler":  "MinGW5.3 i686",
+                  "configuration":  "Release -O2",
+                  "globalFloatStore":  false,
+                  "privateTestExit":  0,
+                  "businessEngineExit":  0
+              },
+    "static":  {
+                   "passed":  9,
+                   "logs":  "build/vehicle-trade-test/static-*.log"
+               },
+    "offscreen":  {
+                      "log":  "build/vehicle-trade-test/offscreen-8.txt",
+                      "passed":  7,
+                      "failed":  0,
+                      "skipped":  0,
+                      "numericOracleCases":  1296,
+                      "completeOriginalTextHashes":  1728,
+                      "sizes":  [
+                                    "1248x828",
+                                    "1360x860"
+                                ],
+                      "largestTestedGrossYuan":  1000000000,
+                      "checks":  [
+                                     "双区隔离与共用改参失效",
+                                     "选择/未选/权限/空非法输入",
+                                     "异步过期回复和离页",
+                                     "完整UTF8保存/错误路径",
+                                     "发票取消重开",
+                                     "长文无滚动裁切",
+                                     "86→salary及vehicle-rental→86"
+                                 ],
+                      "nativeVisualEquivalent":  false
+                  },
+    "sharedOffscreen":  {
+                            "log":  "build/smart-tax-test/affected-offscreen-1.txt",
+                            "passed":  16,
+                            "failed":  1,
+                            "skipped":  0,
+                            "failure":  "uiLifecycleAndCapture工资页横向scroll maximum12，发生在vehicle面板创建前，待原生复核；断言未放宽"
+                        },
+    "historicalRunFailuresPreserved":  [
+                                           "offscreen1无正式字体/样式，几何不作验收",
+                                           "offscreen3-5长结果少3px",
+                                           "初始Makefile未扫描后加入的workspace头文件依赖；重新qmake后长文及源码身份已重验"
+                                       ],
+    "nativeFreeze":  {
+                         "path":  "build/vehicle-trade-test/freeze-3.json",
+                         "sha256":  "64e20d5731252a29a95456a0187699eded1cb068047029d5255875a3ad49fa3d",
+                         "exeSha256":  "65a7b20dc90d749934562ab67e075924217613ca33bd45abdd3f436ceb1026f3",
+                         "status":  "fixed source1780063194af6f645a2f82dd585d6516ef7d4349 queued; no native GUI start ID received"
+                     },
+    "visualBudget":  {
+                         "oldU7":  "exhausted; preserved",
+                         "newApprovedRounds":  2,
+                         "newUsedRounds":  0,
+                         "captures":  0
+                     },
+    "candidate":  {
+                      "status":  "staged; full package health/install/hash verified; native GUI and user acceptance pending",
+                      "plannedStart":  "C:/Users/10255/Documents/财税分析工具验收/买车卖车算税_候选_20261014_01/START.cmd",
+                      "userAccepted":  false,
+                      "verification":  {
+                                           "healthExitCode":  0,
+                                           "installStatus":  "passed",
+                                           "articles":  149,
+                                           "contracts":  1506,
+                                           "reports":  [
+                                                           {
+                                                               "type":  "financial",
+                                                               "format":  "html",
+                                                               "sha256":  "23ebb35c6b9b855e7a7a2f10287b8ce811ba9c2b51015d528199b0a4b2f455e7"
+                                                           },
+                                                           {
+                                                               "type":  "tax",
+                                                               "format":  "html",
+                                                               "sha256":  "034a7d4352a6f348def37c9fe90a035d7371b7561016425c19fe284ee7c9fa43"
+                                                           },
+                                                           {
+                                                               "type":  "financial",
+                                                               "format":  "pptx",
+                                                               "sha256":  "9e4442f2bf9358256fe987c3adcbf08dfcf6cf3432b5bcd69ba5edd817d21407",
+                                                               "xmlFiles":  865,
+                                                               "slides":  40
+                                                           },
+                                                           {
+                                                               "type":  "tax",
+                                                               "format":  "pptx",
+                                                               "sha256":  "5c49cb8f9f139fa91ee561b267701007301890d4d2dcc31c601c8a2f6693881a",
+                                                               "xmlFiles":  1726,
+                                                               "slides":  107
+                                                           }
+                                                       ],
+                                           "manifestEntriesVerified":  5528,
+                                           "nativeGuiVerified":  false,
+                                           "userAccepted":  false,
+                                           "sourceCommit":  "1780063194af6f645a2f82dd585d6516ef7d4349",
+                                           "exeSha256":  "8af488241c4ab2f520a67348f971e285d65fc18bf97a7ab7dd5ed4458c1eeccc",
+                                           "manifestSha256":  "530b16f7d5389fc797cb5c05ad98b37b99b5fe541d65198a4d2503d0f3ae2b9c",
+                                           "candidateStart":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\买车卖车算税_候选_20261014_01\\START.cmd"
+                                       }
+                  },
+    "runtime":  {
+                    "unchanged":  "218e2d329171f54a4b756b75c89b1cad48f9b402",
+                    "manifestSha256":  "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5"
+                },
+    "rollback":  {
+                     "source":  "separate worktree at 11d49319e2e39cd6be86ecff55def5d5366aa50e",
+                     "runtimeDirectory":  "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02"
+                 },
+    "notClaimed":  [
+                       "用户验收",
+                       "干净Windows",
+                       "生产账号",
+                       "全部原报告等价",
+                       "两报销模板等价",
+                       "统一整合包用户验收",
+                       "奖金额外39px压力失败已修复"
+                   ],
+    "sourcePr":  {
+                     "sourceHead":  "1780063194af6f645a2f82dd585d6516ef7d4349",
+                     "remotePeeledTagVerified":  true,
+                     "url":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/134",
+                     "checks":  "3 FAILURE; jobs not started due GitHub account payments/spending limit",
+                     "checkIds":  [
+                                      "115915227280",
+                                      "115914567089",
+                                      "115914563475"
+                                  ]
+                 },
+    "notesCheckpoint":  "checkpoint/20261014-vehicle-trade-candidate-notes"
+}

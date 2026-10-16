@@ -47,6 +47,8 @@ HEADERS += \
     individualtaxpanel.h \
     retirementpensionpanel.h retirementregions.h retirementpensiondata.h pensiondatatransport.h \
     capitalassessmentpanel.h \
+    vehicletradepanel.h \
+    vehicletradetext.h \
     analysisworkspace.h \
     inlinepreviewwidget.h \
     analysisresultwidget.h \
