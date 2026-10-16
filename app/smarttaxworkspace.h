@@ -48,6 +48,7 @@ class PersonalInvoicePanel;
 class VehicleRentalPanel;
 class AffiliationPanel;
 class LoanInterestPanel;
+namespace TaxCost { class Panel; }
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -133,6 +134,8 @@ private:
     AffiliationPanel* m_affiliationPanel = nullptr;
     void ShowLoanInterestPanel();
     LoanInterestPanel* m_loanPanel = nullptr;
+    void ShowTaxCostPanel();
+    TaxCost::Panel* m_taxCostPanel = nullptr;
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void BuildCapitalAssessmentPanel();
