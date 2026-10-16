@@ -60,11 +60,11 @@ private slots:
         QVERIFY(panel->ResultHtml().contains(QStringLiteral("background-color:#050f28")));
         QVERIFY(!workspace->SaveResult(temp.path(),&error));QVERIFY(!error.isEmpty());QVERIFY(workspace->SaveResult(temp.filePath("invoice.csv"),&error));
         panel->ClearResult();QVERIFY(panel->ResultHtml().isEmpty());QCOMPARE(gross->text(),QStringLiteral("113000"));
-        auto unit=window.findChild<QComboBox*>("smartTaxUnit");unit->setCurrentIndex(1);QCOMPARE(gross->text(),QStringLiteral("11.300000"));
-        window.findChild<QRadioButton*>("invoiceTaxSmall")->click();QCOMPARE(panel->ScenarioId(),QStringLiteral("invoice-small"));QCOMPARE(gross->text(),QStringLiteral("11.300000"));
+        auto unit=window.findChild<QComboBox*>("smartTaxUnit");QVERIFY(!unit->isVisible());QCOMPARE(unit->currentIndex(),0);
+        window.findChild<QRadioButton*>("invoiceTaxSmall")->click();QCOMPARE(panel->ScenarioId(),QStringLiteral("invoice-small"));QCOMPARE(gross->text(),QStringLiteral("113000"));
         panel->Calculate();QTRY_VERIFY(!panel->ResultHtml().isEmpty());
         window.findChild<QPushButton*>("invoiceTaxGoIndividual")->click();QVERIFY(!panel->isVisible());QVERIFY(workspace->ResultHtml().isEmpty());
-        QVERIFY(workspace->OpenScenario("invoice-small"));QCOMPARE(gross->text(),QStringLiteral("11.300000"));QCOMPARE(unit->currentIndex(),1);QVERIFY(panel->ResultHtml().isEmpty());
+        QVERIFY(workspace->OpenScenario("invoice-small"));QCOMPARE(gross->text(),QStringLiteral("113000"));QCOMPARE(unit->currentIndex(),0);QVERIFY(panel->ResultHtml().isEmpty());
         gross->setText("0");panel->Calculate();QVERIFY(panel->ResultHtml().isEmpty());QVERIFY(!window.findChild<QLabel*>("invoiceTaxStatus")->text().isEmpty());
         gross->setText("100");panel->Calculate();cost->setText("3");QTest::qWait(100);QVERIFY(panel->ResultHtml().isEmpty());
         QVERIFY(workspace->OpenScenario("corporate-income"));QVERIFY(!panel->isVisible());QVERIFY(window.findChild<QTabBar*>("smartTaxScenario")->isVisible());
@@ -82,7 +82,7 @@ private slots:
         InvoiceTaxPanel panel;panel.resize(1000,700);panel.SetActive(true);panel.show();
         bool allowed=true;panel.allowed=[&](){return allowed;};
         auto fields=panel.Inputs();auto gross=qobject_cast<QLineEdit*>(fields["gross"]);auto cost=qobject_cast<QLineEdit*>(fields["cost"]);
-        gross->setText("1.001");QVERIFY(!panel.SetUnit(SmartTaxRequest::TenThousandYuan));QCOMPARE(panel.Unit(),SmartTaxRequest::Yuan);
+        gross->setText("1.001");QVERIFY(panel.SetUnit(SmartTaxRequest::TenThousandYuan));QCOMPARE(panel.Unit(),SmartTaxRequest::Yuan);
         for(const QString& text:{QString(),QStringLiteral("-1"),QStringLiteral("NaN"),QStringLiteral("inf"),QStringLiteral("0")}){
             gross->setText(text);panel.Calculate();QVERIFY(panel.ResultHtml().isEmpty());QVERIFY(!panel.findChild<QLabel*>("invoiceTaxStatus")->text().isEmpty());
         }
@@ -91,8 +91,7 @@ private slots:
         panel.SetScenario("invoice-small");gross->setText("5000001");panel.Calculate();QTRY_VERIFY(!panel.findChild<CalculatorController*>()->IsBusy());QVERIFY(panel.ResultHtml().isEmpty());
         gross->setText("100000");panel.Calculate();allowed=false;QTest::qWait(80);QVERIFY(panel.ResultHtml().isEmpty());
         allowed=true;panel.Calculate();QTRY_VERIFY(!panel.ResultHtml().isEmpty());
-        auto help=panel.findChild<QPushButton*>("invoiceTaxHelp_label_qylx_tip");QVERIFY(help);
-        for(int i=0;i<2;++i){QTimer::singleShot(30,[](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))box->accept();});help->click();}
+        for(auto* button:panel.findChildren<QPushButton*>())QVERIFY(!button->objectName().startsWith("invoiceTaxHelp_"));
         panel.ClearResult();QString error;QTemporaryDir temp;QVERIFY(!panel.SaveResult(temp.filePath("empty.html"),&error));
     }
     void layoutAndOptionalCapture() {
@@ -103,8 +102,8 @@ private slots:
             auto fields=panel->Inputs();qobject_cast<QLineEdit*>(fields["gross"])->setText("113000");qobject_cast<QLineEdit*>(fields["cost"])->setText("56500");qobject_cast<QLineEdit*>(fields["expenses"])->setText("300.12");
             panel->Calculate();QTRY_VERIFY(!panel->ResultHtml().isEmpty());QTest::qWait(80);panel->FitResult();
             QCOMPARE(window.size(),size);
-            QVERIFY(window.findChild<QPushButton*>("smartTaxBack")->width()<=130);
-            QVERIFY(window.findChild<QComboBox*>("smartTaxUnit")->width()<=100);
+            QVERIFY(!window.findChild<QPushButton*>("smartTaxBack")->isVisible());
+            QVERIFY(!window.findChild<QComboBox*>("smartTaxUnit")->isVisible());
             const auto radio=panel->findChild<QRadioButton*>("invoiceTaxGeneral");QVERIFY(radio);
             QVERIFY(radio->mapTo(panel,QPoint()).x()<=160);
             QVERIFY(std::abs(panel->Inputs()["region"]->mapTo(panel,QPoint()).x()-radio->mapTo(panel,QPoint()).x())<=2);

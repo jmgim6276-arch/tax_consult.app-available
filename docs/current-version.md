@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 开票页顶部控件修订（2026-10-16，Issue68）
+
+用户截图澄清：移除的是“全部分类”返回按钮和金额单位选择器，并移除字段“？”帮助按钮；保留企业属性、纳税人类型、地区以及票种选择，不设置固定业务组合。开票输入/请求固定元，其他模块单位行为保留。
+
+检查点 `checkpoint/20261016-invoice-header-controls`；本阶段base/源码回退 `cf35721e040c92d85f60f5bf5dedd7babf946d04`，业务base仍11d49319e2e39cd6be86ecff55def5d5366aa50e。Qt5.9/MinGW5.3 Release私有测试目标实际重编exit0，git diff --check通过。可见性断言已按新需求更新；按既有GUI协调安排未运行GUI测试、未截图，不将编译写成运行验证。视觉预算仍2/2。
+
+Runtime仍为旧候选d16f4f838d14e31ce45f6065fc973681d7334071，旧包未更新；manifest SHA256实际复核为eb9ef2a39ff202bd8833b8ea70e3dc2e84e4cccaa582cb3b1f83401fb748b344。下一步由协调者安排定向GUI运行及新候选打包；旧候选不包含本轮修改。本阶段仅源码交接，不合并、发布或清理。PR118的最终head/远端tag/checks以Issue本阶段交接为准。
+
 ## 开票缴税测算模块交试用（Issue68，内部独立候选）
 
 [Issue68](https://github.com/jmgim6276-arch/caishui-suiyue/issues/68) / [Draft PR118](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/118)，业务base11d49319e2e39cd6be86ecff55def5d5366aa50e，PR目标main。本次最终文档标签checkpoint/20261014-invoice-tax-handoff-final，基点/文档回退1a50b3222b0e3ec97923e02e9824bfbea0b69269（此前handoff/evidence标签保留），Runtime运行源码d16f4f838d14e31ce45f6065fc973681d7334071 / checkpoint/20261014-invoice-tax-html，应用树b24845553a4e758d575cdf6c31bcca47e7bad93b。原源码/格式检查点3097808、fc67b0f保留；仅本模块阶段，不替换下方统一完整包。

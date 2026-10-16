@@ -89,7 +89,7 @@ public:
             connect(radio,&QRadioButton::clicked,this,[enterprise,i](){enterprise->setCurrentIndex(i);});
             connect(enterprise,QOverload<int>::of(&QComboBox::currentIndexChanged),radio,[enterprise,radio,i](){radio->setChecked(enterprise->currentIndex()==i);});
         }
-        row->addStretch();auto enterpriseLabel=FieldLabel(QStringLiteral("企业属性"),"label_qysx_tip");enterpriseLabel->setFixedWidth(110);
+        row->addStretch();auto enterpriseLabel=FieldLabel(QStringLiteral("企业属性"));enterpriseLabel->setFixedWidth(110);
         choices->addWidget(enterpriseLabel,0,0);choices->addWidget(radios,0,1);
         auto types=new QWidget(this);auto typeRow=new QHBoxLayout(types);typeRow->setContentsMargins(0,0,0,0);typeRow->setSpacing(54);
         auto typeGroup=new QButtonGroup(this);
@@ -99,11 +99,11 @@ public:
         m_general->setChecked(true);
         connect(m_general,&QRadioButton::clicked,this,[this](){if(scenarioRequested)scenarioRequested("invoice-general");});
         connect(m_small,&QRadioButton::clicked,this,[this](){if(scenarioRequested)scenarioRequested("invoice-small");});
-        auto typeLabel=FieldLabel(QStringLiteral("企业类型"),"label_qylx_tip");typeLabel->setFixedWidth(110);
+        auto typeLabel=FieldLabel(QStringLiteral("企业类型"));typeLabel->setFixedWidth(110);
         choices->addWidget(typeLabel,1,0);choices->addWidget(types,1,1);
         auto region=Choice("region");m_fields["region"]=region;
         region->addItem(QStringLiteral("市区"),0);region->addItem(QStringLiteral("县城、镇"),1);region->addItem(QStringLiteral("其他地区"),2);
-        region->setFixedWidth(175);auto regionLabel=FieldLabel(QStringLiteral("所在地区"),"label_dqtip");regionLabel->setFixedWidth(110);
+        region->setFixedWidth(175);auto regionLabel=FieldLabel(QStringLiteral("所在地区"));regionLabel->setFixedWidth(110);
         choices->addWidget(regionLabel,2,0);choices->addWidget(region,2,1,Qt::AlignLeft);
         root->addLayout(choices);root->addSpacing(5);
 
@@ -111,13 +111,12 @@ public:
         form->setColumnStretch(1,3);form->setColumnStretch(4,2);
         const QStringList ids={"gross","cost","expenses"};
         const QStringList labels={QStringLiteral("* 销售开票含税金额"),QStringLiteral("对应采购的成本发票含税金额（如有）"),QStringLiteral("其他相关联的可入账费用金额（如有）")};
-        const QStringList helps={"label_kphsje_tip","label_cbhsje_tip","label_fy_tip"};
         for(int i=0;i<ids.size();++i) {
             auto edit=new QLineEdit(this);edit->setMaxLength(32);edit->setMinimumWidth(100);
             edit->setAccessibleName(labels[i]);m_fields[ids[i]]=edit;
             connect(edit,&QLineEdit::textChanged,this,[this](){ClearResult();});
             connect(edit,&QLineEdit::returnPressed,this,[this](){Calculate();});
-            form->addWidget(FieldLabel(labels[i],helps[i]),i,0);form->addWidget(edit,i,1);
+            form->addWidget(FieldLabel(labels[i]),i,0);form->addWidget(edit,i,1);
             auto unit=Label(QStringLiteral("元"));unit->setObjectName("invoiceTaxAmountUnit");m_suffixes<<unit;form->addWidget(unit,i,2);
         }
         auto sale=new QWidget(this);auto saleLayout=new QVBoxLayout(sale);saleLayout->setContentsMargins(0,0,0,0);saleLayout->setSpacing(0);
@@ -130,8 +129,8 @@ public:
         auto purchase=Choice("inputType");const QStringList purchases={QStringLiteral("13%专票"),QStringLiteral("9%专票"),QStringLiteral("6%专票"),QStringLiteral("3%专票"),QStringLiteral("1%专票"),QStringLiteral("普通发票"),QStringLiteral("农产品免税发票，按9%计算抵扣"),QStringLiteral("农产品3%专票，按9%计算抵扣")};
         for(int i=0;i<purchases.size();++i)purchase->addItem(purchases[i],i);
         m_fields["inputType"]=purchase;
-        form->addWidget(FieldLabel(QStringLiteral("销售开票类型"),"label_xskplx_tip"),0,3);form->addWidget(sale,0,4);
-        form->addWidget(FieldLabel(QStringLiteral("成本发票类型"),"label_cbfplx_tip"),1,3);form->addWidget(purchase,1,4);
+        form->addWidget(FieldLabel(QStringLiteral("销售开票类型")),0,3);form->addWidget(sale,0,4);
+        form->addWidget(FieldLabel(QStringLiteral("成本发票类型")),1,3);form->addWidget(purchase,1,4);
         root->addLayout(form);
         auto actions=new QHBoxLayout;actions->setContentsMargins(120,2,120,0);actions->setSpacing(40);
         m_calculate=Button(QStringLiteral("计 算"),"invoiceTaxCalculate");m_clear=Button(QStringLiteral("清空结果"),"invoiceTaxClear");
@@ -207,18 +206,10 @@ public:
     }
     bool SetUnit(SmartTaxRequest::Unit unit)
     {
-        if(unit==m_unit)return true;
-        const double scale=m_unit==SmartTaxRequest::Yuan?1:10000;
-        for(const QString& id:{QStringLiteral("gross"),QStringLiteral("cost"),QStringLiteral("expenses")}){
-            auto edit=qobject_cast<QLineEdit*>(m_fields[id]);if(edit->text().trimmed().isEmpty())continue;
-            bool ok=false;const double cents=edit->text().toDouble(&ok)*scale*100;
-            if(!ok || !std::isfinite(cents) || std::abs(cents-std::round(cents))>0.0001){ShowError(QStringLiteral("请先修正金额，再切换单位。"),id);return false;}
-        }
-        for(const QString& id:{QStringLiteral("gross"),QStringLiteral("cost"),QStringLiteral("expenses")}){
-            auto edit=qobject_cast<QLineEdit*>(m_fields[id]);if(edit->text().trimmed().isEmpty())continue;
-            const QSignalBlocker blocker(edit);edit->setText(QString::number(edit->text().toDouble()*scale/(unit==SmartTaxRequest::Yuan?1:10000),'f',unit==SmartTaxRequest::Yuan?2:6));
-        }
-        m_unit=unit;for(auto suffix:m_suffixes)suffix->setText(unit==SmartTaxRequest::Yuan?QStringLiteral("元"):QStringLiteral("万元"));ClearResult();return true;
+        Q_UNUSED(unit);
+        m_unit=SmartTaxRequest::Yuan;
+        for(auto suffix:m_suffixes)suffix->setText(QStringLiteral("元"));
+        return true;
     }
     void Calculate()
     {
@@ -269,12 +260,10 @@ private:
     QLabel* Label(const QString& text){auto label=new QLabel(text,this);return label;}
     QPushButton* Button(const QString& text,const QString& name){auto button=new QPushButton(text,this);button->setObjectName(name);button->setCursor(Qt::PointingHandCursor);return button;}
     QComboBox* Choice(const QString& id){auto combo=new QComboBox(this);combo->setMinimumWidth(0);combo->setObjectName("invoiceTaxInput_"+id);connect(combo,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this](){ClearResult();});return combo;}
-    QWidget* FieldLabel(const QString& text,const QString& sourceKey)
+    QWidget* FieldLabel(const QString& text)
     {
         auto host=new QWidget(this);auto row=new QHBoxLayout(host);row->setContentsMargins(0,0,0,0);row->setSpacing(5);
-        row->addWidget(Label(text));row->addStretch();const auto tip=InvoiceTaxDetail::Help(sourceKey);
-        auto help=Button(QStringLiteral("?"),"invoiceTaxHelp_"+sourceKey);help->setProperty("invoiceHelp",true);help->setToolTip(tip);help->setAccessibleName(text+QStringLiteral("说明"));row->addWidget(help);
-        connect(help,&QPushButton::clicked,this,[this,text,tip](){QMessageBox::information(this,text,tip);});return host;
+        row->addWidget(Label(text));row->addStretch();return host;
     }
     void ShowError(const QString& text,const QString& field=QString())
     {

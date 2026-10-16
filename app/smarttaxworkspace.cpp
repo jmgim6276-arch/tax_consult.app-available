@@ -3214,7 +3214,7 @@ void SmartTaxWorkspace::ShowInvoiceTaxPanel()
         m_bodyLineLayout->addWidget(m_invoiceTaxPanel,1);
     }
     m_invoiceTaxPanel->SetScenario(CurrentScenario().id);m_invoiceTaxPanel->SetActive(true);
-    m_inputs=m_invoiceTaxPanel->Inputs();m_currentUnit=m_invoiceTaxPanel->Unit();
+    m_inputs=m_invoiceTaxPanel->Inputs();m_invoiceTaxPanel->SetUnit(SmartTaxRequest::Yuan);m_currentUnit=SmartTaxRequest::Yuan;
     {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
     UpdateMaterialLinks();
     m_detail->setMinimumHeight(0);setMinimumHeight(0);
@@ -3225,7 +3225,7 @@ void SmartTaxWorkspace::ShowInvoiceTaxPanel()
     m_scenario->hide();m_moreScenarios->hide();m_description->hide();m_basis->hide();
     m_annualFrameOuter->hide();m_annualFrameInner->hide();m_recordingCategory->hide();m_breadcrumb->hide();m_introSpacer->hide();
     m_materialLinks->hide();m_sourceInfoRow->hide();m_supportRow->hide();m_annualLinks->hide();
-    findChild<QPushButton*>("smartTaxBack")->show();m_unitLabel->show();m_unit->show();m_unit->setEnabled(true);
+    findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();m_unit->setEnabled(true);
     m_calculate->setEnabled(!m_invoiceTaxPanel->findChild<CalculatorController*>()->IsBusy());
     m_invoiceTaxPanel->show();m_resultHtml.clear();
 }
@@ -4548,12 +4548,12 @@ void SmartTaxWorkspace::ChangeUnit(int index)
         const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);return;
     }
     SmartTaxRequest::Unit unit=index==0 ? SmartTaxRequest::Yuan : SmartTaxRequest::TenThousandYuan;
-    if(unit==m_currentUnit) return;
     if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel) {
-        if(m_invoiceTaxPanel->SetUnit(unit))m_currentUnit=unit;
-        else {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
+        m_invoiceTaxPanel->SetUnit(SmartTaxRequest::Yuan);m_currentUnit=SmartTaxRequest::Yuan;
+        const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(SmartTaxRequest::Yuan));
         return;
     }
+    if(unit==m_currentUnit) return;
     if(CurrentScenario().id=="salary" && m_salaryPanel) {
         QString error;
         if(!m_salaryPanel->ChangeUnit(unit==SmartTaxRequest::TenThousandYuan,&error)) {
