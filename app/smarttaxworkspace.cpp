@@ -7,6 +7,8 @@
 #include "propertysalepanel.h"
 #include "retirementpensionpanel.h"
 #include "taxburdenpanel.h"
+#include "propertyrentalpanel.h"
+#include "propertyrentalreport.h"
 #include "dialogs/taxparameterdialog.h"
 #include "dialogs/scenariohelpdialog.h"
 #include "dialogs/sourceinfodialog.h"
@@ -1667,6 +1669,8 @@ QVariantMap SmartTaxWorkspace::CaptureDraft(const QString& id) const
     draft.insert("_unit",int(m_currentUnit));
     if(id=="invoice-uplift")if(auto input=m_inputs.value("burden"))
         draft.insert("_invoiceVatIndustry",input->property("invoiceVatIndustry"));
+    if(id=="property-rental")if(auto panel=findChild<QWidget*>("propertyRentalPanel"))
+        draft.insert("_leaseMonths",static_cast<PropertyRentalPanel*>(panel)->LeaseMonths());
     if(id=="severance")if(auto panel=findChild<QWidget*>("severancePanel"))
         draft.insert("_severanceRegion",static_cast<SeveranceUi::Panel*>(panel)->RegionIndex());
     for(const SmartTaxScenario& scenario:m_scenarios) if(scenario.id==id)
@@ -1947,6 +1951,17 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_detail->setMinimumHeight(0);setMinimumHeight(0);return;
     }
     if(CurrentScenario().id=="capital-assessment" && m_capitalPanel)return;
+    if(CurrentScenario().id=="property-rental") {
+        m_body->setOrientation(Qt::Vertical);m_body->setHandleWidth(4);
+        m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_detail->setMinimumHeight(0);setMinimumHeight(0);
+        m_body->widget(0)->setFixedHeight(285);
+        m_body->widget(1)->setMinimumHeight(200);m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->setStretchFactor(0,0);m_body->setStretchFactor(1,1);m_body->setSizes({285,1000});
+        m_result->document()->setTextWidth(m_result->viewport()->width());
+        m_result->setProperty("propertyRentalCompleteContentFits",m_result->document()->size().height()<=m_result->viewport()->height());
+        return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(CurrentScenario().id=="procurement" && m_procurementPanel)return;
     if(!m_body) return;
@@ -2206,6 +2221,10 @@ void SmartTaxWorkspace::ChangeScenario()
     if(m_formScenarioId=="property-sale")
         if(auto panel=findChild<QWidget*>("smartTaxPropertySaleCommon"))
             static_cast<PropertySaleUi::Panel*>(panel)->RestoreResult();
+    if(m_formScenarioId=="property-rental")
+        if(auto saved=findChild<QWidget*>("propertyRentalBorrowedState")) {
+            static_cast<SeveranceUi::BorrowedState*>(saved)->Restore();delete saved;
+        }
     if(m_formScenarioId=="severance")
         if(auto saved=findChild<QWidget*>("severanceBorrowedState")) {
             static_cast<SeveranceUi::BorrowedState*>(saved)->Restore();delete saved;
@@ -2295,6 +2314,11 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(scenario.id=="individual-company" && m_drafts.contains(scenario.id))
         m_drafts[scenario.id]=IndividualCompanyPanel::YuanDraft(m_drafts.value(scenario.id));
+    if(scenario.id=="property-rental" && m_drafts.value(scenario.id).value("_unit").toInt()==int(SmartTaxRequest::TenThousandYuan)) {
+        auto& draft=m_drafts[scenario.id];bool ok=false;const double rent=draft.value("rent").toString().toDouble(&ok);
+        if(ok)draft["rent"]=QString::number(rent*10000.0,'f',2);
+        draft["_unit"]=int(SmartTaxRequest::Yuan);
+    }
     const int unit=m_drafts.value(scenario.id).value("_unit").toInt();
     m_currentUnit=unit==int(SmartTaxRequest::TenThousandYuan)?SmartTaxRequest::TenThousandYuan:SmartTaxRequest::Yuan;
     if(scenario.id=="batch-planning" || scenario.id=="vat-sales" || scenario.id=="vat-credit" || scenario.id=="invoice-uplift")
@@ -3303,6 +3327,10 @@ void SmartTaxWorkspace::ChangeScenario()
     if(scenario.id=="property-sale")
         if(QDateEdit* asOf=qobject_cast<QDateEdit*>(m_inputs.value("asOfDate")))
             asOf->setDate(QDate::currentDate());
+    if(scenario.id=="property-rental")if(auto widget=findChild<QWidget*>("propertyRentalPanel")) {
+        auto panel=static_cast<PropertyRentalPanel*>(widget);panel->Sync();
+        panel->SetLeaseMonths(m_drafts.value(scenario.id).value("_leaseMonths",QStringLiteral("12")).toString());
+    }
     RestoreTableDraft(scenario.id);
     m_form->invalidate(); m_form->activate();
     RefreshFormGeometry();
@@ -3561,6 +3589,7 @@ void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
 void SmartTaxWorkspace::ArrangeFields()
 {
     const auto scenario=CurrentScenario(); const auto plan=Presentation(scenario.id);
+    if(scenario.id=="property-rental") {BuildPropertyRentalPanel();return;}
     if(scenario.id=="severance") {BuildSeverancePanel();return;}
     if(scenario.id=="batch-planning") {
         for(QWidget* cell:m_fieldCells)cell->hide();
@@ -4410,7 +4439,7 @@ void SmartTaxWorkspace::UpdateBossIncomeResultGeometry()
 
 void SmartTaxWorkspace::RefreshFormGeometry()
 {
-    if(CurrentScenario().id=="severance") {
+    if(CurrentScenario().id=="severance" || CurrentScenario().id=="property-rental") {
         m_form->invalidate();m_form->activate();m_inputForm->updateGeometry();return;
     }
     if(IsSampleScenario(CurrentScenario().id)) {
@@ -4611,6 +4640,55 @@ void SmartTaxWorkspace::BuildIndividualCompanyPanel()
     for(int i=0;i<actions->count();++i)if(actions->itemAt(i)->spacerItem())actions->setStretch(i,1);
     m_clearResult->setStyleSheet(QStringLiteral("QPushButton{background:#FFFFFF;color:#1768B3;border:1px solid #9ABFE5;"
         "border-radius:5px;min-height:0;padding:0;font-size:14px;}QPushButton:hover{background:#EFF6FF;}"));
+    }
+void SmartTaxWorkspace::BuildPropertyRentalPanel()
+{
+    // Reuse the existing reversible widget-state recorder; no severance behavior changes.
+    auto saved=new SeveranceUi::BorrowedState(m_detail);saved->setObjectName("propertyRentalBorrowedState");
+    for(QWidget* widget:{m_detail,static_cast<QWidget*>(m_body),m_body->widget(0),m_body->widget(1),
+        static_cast<QWidget*>(m_result),static_cast<QWidget*>(m_formScroll),m_inputForm,
+        static_cast<QWidget*>(m_description),static_cast<QWidget*>(m_inputTitle),static_cast<QWidget*>(m_status),
+        static_cast<QWidget*>(m_resultTitle),static_cast<QWidget*>(m_resultUnitLabel),m_actionLead,m_actionGap,
+        static_cast<QWidget*>(m_copy),static_cast<QWidget*>(m_export),static_cast<QWidget*>(m_openReport),
+        static_cast<QWidget*>(m_calculate),static_cast<QWidget*>(m_clearResult)})saved->Save(widget);
+    for(QLayout* layout:{m_detail->layout(),m_body->widget(0)->layout(),m_body->widget(1)->layout(),
+        static_cast<QLayout*>(m_form),m_formScroll->widget()->layout()})saved->Save(layout);
+    if(auto outer=qobject_cast<QScrollArea*>(parentWidget()?parentWidget()->parentWidget():nullptr)) {
+        saved->Save(outer);outer->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);outer->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    }
+    m_categoryTitle->hide();m_description->hide();m_inputTitle->hide();m_unitLabel->hide();m_unit->hide();
+    m_supportRow->hide();m_sourceInfoRow->hide();m_sourceHelp->hide();m_materialMenuButton->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();m_resultUnitLabel->hide();m_resultSpacer->hide();
+    m_detail->layout()->setContentsMargins(16,12,16,12);m_detail->layout()->setSpacing(4);
+    m_form->setSpacing(0);m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    for(QWidget* cell:m_fieldCells)cell->hide();
+    auto panel=new PropertyRentalPanel(m_inputs,m_inputForm);m_form->addWidget(panel);panel->show();
+    connect(panel->LeaseInput(),&QLineEdit::textChanged,this,&SmartTaxWorkspace::Invalidate);
+    for(int i=0;i<2;++i){m_body->widget(i)->layout()->setContentsMargins(10,4,10,4);m_body->widget(i)->layout()->setSpacing(4);}
+    m_actionLead->setFixedWidth(0);m_actionGap->setFixedWidth(100);
+    m_calculate->setText(QStringLiteral("计算"));m_calculate->setAccessibleName(m_calculate->text());
+    m_calculate->setStyleSheet(QStringLiteral("QPushButton#primaryButton{padding-top:0;padding-bottom:0;}QPushButton#primaryButton:focus{padding-top:0;padding-bottom:0;}"));
+    for(QPushButton* button:{m_calculate,m_clearResult})button->setFixedSize(130,32);
+    m_resultTitle->setText(QStringLiteral("结果"));
+    m_copy->hide();m_export->hide();m_openReport->hide();
+    m_result->setMinimumHeight(0);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
+    m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);m_result->document()->setDocumentMargin(4);
+    const QStringList titles={QStringLiteral("签订租房合同"),QStringLiteral("查看完税证明"),QStringLiteral("查看租房代开发票"),
+        QStringLiteral("查看租房流程"),QStringLiteral("租房没有发票怎么办"),QStringLiteral("老板能无偿租房给企业吗"),QStringLiteral("查看《住房租赁条例》")};
+    for(int index=0;index<titles.size();++index) {
+        auto link=new QPushButton(titles[index],m_body->widget(1));link->setObjectName("propertyRentalFooter_"+QString::number(index));
+        link->setFixedHeight(24);link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-size:12px;padding:0;}QPushButton:disabled{color:#65778A;}"));
+        m_resultActionsLayout->insertWidget(m_resultActionsLayout->count()-1,link);m_footerLinks<<link;
+        if(index==4) {
+            link->setEnabled(HasLibraryArticle("article-3-2"));
+            connect(link,&QPushButton::clicked,this,[this](){OpenLibraryArticle("article-3-2");});
+        }
+        else if(index==6)connect(link,&QPushButton::clicked,this,[](){QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.mohurd.gov.cn/gongkai/fdzdgknr/zgzygwywj/art/2025/art_35d5ab24c1c446689b7589e89b9e5641.html")));});
+        else {link->setEnabled(false);link->setToolTip(QStringLiteral("原版弹窗实现缺失，本轮暂不可用。"));}
+    }
+    // Full result remains accessible through the existing copy/save context menu.
 }
 
 void SmartTaxWorkspace::BuildSeverancePanel()
@@ -5691,6 +5769,10 @@ void SmartTaxWorkspace::Calculate()
         else {
             QLineEdit* edit=qobject_cast<QLineEdit*>(input); bool ok=false;
             const QString text=edit->text().trimmed(); const double value=text.toDouble(&ok);
+            if(request.scenarioId=="property-rental" && f.id=="rent" &&
+               (text.isEmpty() || (ok && value==0))) {
+                ShowError(QStringLiteral("请输入月租金"),f.id);return;
+            }
             if(request.scenarioId=="annual-planning" && text.isEmpty() &&
                (f.id=="social" || f.id=="special" ||
                 (f.id=="fund" && (annualMode==1 || annualMode==2)))) {
@@ -5826,6 +5908,16 @@ void SmartTaxWorkspace::CalculationFinished()
                     'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
             }
         }
+    }
+    if(CurrentScenario().id=="property-rental") {
+        if(m_authorization && !m_authorization->Allows("smart-tax")) {
+            InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
+        }
+        m_resultHtml=PropertyRentalPanel::Preview(PropertyRentalReport::Original(result));
+        static_cast<ResultBrowser*>(m_result)->FinishReveal();static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+        SetResultAppearance(m_result,false);m_result->setHtml(m_resultHtml);
+        m_copy->setEnabled(true);m_export->setEnabled(true);m_clearResult->setEnabled(true);
+        m_status->setText(QStringLiteral("计算完成；更改参数后需重新计算。"));UpdateBodyLayout();return;
     }
     const QString summary=RenderResult(result);
     m_resultHtml=result.reportHtml.isEmpty()?summary:result.reportHtml;

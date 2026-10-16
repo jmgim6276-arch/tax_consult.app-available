@@ -58,6 +58,14 @@ QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
         {QStringLiteral("查账个体户如何计算个税"),QStringLiteral("article-2-9")},
         {QStringLiteral("个体户转为一般纳税人"),QStringLiteral("article-2-35")}
     };
+    if(id=="property-rental") return {
+        {QStringLiteral("个人租房给公司，要交哪些税"),QStringLiteral("article-1-24-1")},
+        {QStringLiteral("租房拿不到发票怎么办？"),QStringLiteral("article-3-2")},
+        {QStringLiteral("如何在手机上开具租房发票？"),QStringLiteral("article-3-3")},
+        {QStringLiteral("房租对应的个税由谁申报？"),QStringLiteral("article-3-4")},
+        {QStringLiteral("老板个人垫付了房租该如何处理？"),QStringLiteral("article-3-5")},
+        {QStringLiteral("《住房租赁条例》核心内容"),QStringLiteral("article-3-6")}
+    };
     if(id=="salary") return {
         {QStringLiteral("年终奖“雷区”是什么?"),QStringLiteral("article-1-8")},
         {QStringLiteral("年终奖单独还是合并计税?"),QStringLiteral("article-1-7")},

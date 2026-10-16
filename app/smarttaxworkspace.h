@@ -112,6 +112,7 @@ private:
     void BuildBonusPlanningPanel();
     void BuildSalaryRaisePanel();
     void BuildIndividualCompanyPanel();
+    void BuildPropertyRentalPanel();
     void BuildSeverancePanel();
     void UpdateSeveranceResultGeometry();
     void ShowMonthlyPayrollPanel();
