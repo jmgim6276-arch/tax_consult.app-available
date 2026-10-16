@@ -1,0 +1,23 @@
+﻿{
+    "pngBefore":  [
+
+                  ],
+    "pid":  9832,
+    "endUtc":  "2026-10-16T03:08:19.2985997Z",
+    "slots":  "captureWageDialog",
+    "captureGuard":  "User approved extra round 1 of 1; exactly one native dialog grab",
+    "startUtc":  "2026-10-16T03:08:10.7549846Z",
+    "captureCount":  1,
+    "exitCode":  0,
+    "pngAfter":  [
+                     "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-wage-dialog-r3-20261016\\wage-dialog.png"
+                 ],
+    "images":  [
+                   {
+                       "Path":  "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-wage-dialog-r3-20261016\\wage-dialog.png",
+                       "Hash":  "B11289EB07CC55A71B00C389D4FA235B11BDE0A7DCC0A893F9E03F3635385F70"
+                   }
+               ],
+    "timedOut":  false,
+    "released":  true
+}

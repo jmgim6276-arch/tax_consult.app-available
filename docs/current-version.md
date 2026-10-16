@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## Issue81 工资弹窗定向补证完成（2026-10-16）
+
+用户明确“允许”额外仅工资弹窗1轮1张，记录于[Issue81](https://github.com/jmgim6276-arch/caishui-suiyue/issues/81#issuecomment-6207068391)。原2/2轮和R2白窗失败保留，本新增额度1/1已用完。仅新增私有测试captureWageDialog：等待原生窗口exposed/active及输入/按钮可见、重绘并处理事件后单次截取弹窗frame；runner用正常可见启动替代Hidden。本轮构建exit0、原生3Pass/0Fail/0Skip、exit0、PID9832退出，恰1张；已看图确认四输入/确定取消完整、无问号、无白区或遮挡，弹窗视觉补证通过。[截图和日志](ui-redesign/evidence/vehicle-rental-81-wage-r3-20261016/wage-dialog.png)。这不重写旧白窗失败，也不推定用户验收。
+
+检查点 `checkpoint/20261016-vehicle-rental-wage-evidence`；base/本阶段回退 `8924a121e19a9d8f3a23bf4358d505c0bb7b35ec`。应用与候选程序未变，运行源码仍0de2058，包入口及EXE/manifest哈希沿用下节；统一Runtime不变，未合并/发布。本轮未运行候选启动或重做安装验证，原tax-pptx/running仍未完成。下一步按独立串行安排完成候选启动/安装验证后交用户整体验收；不再申请弹窗重拍。
+
 ## Issue81 R2 续验检查点（2026-10-15）
 
 检查点 `checkpoint/20261015-vehicle-rental-button-verification`，起点及文档回退 `0de205806831dfd5c6d6f8042283ef4904cd84c1`；应用源码未改。原生私有回归6/0/0、共享两槽4/0/0均实际exit0，进程已退出。最后第2/2轮capture程序3/0/0、6图；逐图确认五张主页面测算文字完整、结果及错误可见，但工资弹窗03图客户区空白，不能认定弹窗视觉通过。预算已耗尽，不自动重拍；下一步需用户明确允许后，仅对弹窗绘制就绪和原生捕图做定向补证。[本轮证据](ui-redesign/evidence/vehicle-rental-81-resume-20261015/summary.json)。

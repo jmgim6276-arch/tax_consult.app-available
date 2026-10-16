@@ -31,6 +31,7 @@ private slots:
     void completeResultAndAba();
     void contractEntry();
     void capture();
+    void captureWageDialog();
 };
 
 void VehicleRentalTest::buttonTextFits()
@@ -192,6 +193,49 @@ void VehicleRentalTest::capture()
     window.resize(1360,860);QTest::qWait(100);QVERIFY(window.grab().save(directory+"/05-employee-1360.png"));
     rent->setText("-1");calculate->click();QTest::qWait(200);
     QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(window.grab().save(directory+"/06-error-1360.png"));
+}
+
+void VehicleRentalTest::captureWageDialog()
+{
+    const QString directory=QString::fromLocal8Bit(qgetenv("SYY_VEHICLE_CAPTURE_DIR"));
+    QVERIFY(!directory.isEmpty());
+    QVERIFY2(!QDir(directory).exists(),"Do not overwrite earlier visual evidence");
+    QVERIFY(QDir().mkpath(directory));
+    MainWindow window;window.resize(1248,828);window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    auto workspace=window.findChild<SmartTaxWorkspace*>();
+    QVERIFY(workspace->OpenScenario("vehicle-rental"));
+    auto panel=workspace->findChild<QWidget*>("vehicleRentalPanel");
+    QTRY_VERIFY(panel->isVisible());
+    panel->findChild<QCheckBox*>("vehicleRental_employee")->setChecked(true);
+    panel->findChild<QCheckBox*>("vehicleRental_agreement")->setChecked(false);
+    bool captured=false;
+    QTimer::singleShot(100,[&](){
+        auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);
+        QVERIFY(QTest::qWaitForWindowExposed(dialog));
+        dialog->raise();dialog->activateWindow();
+        QTRY_VERIFY(dialog->isActiveWindow());
+        QVERIFY(!(dialog->windowFlags() & Qt::WindowContextHelpButtonHint));
+        auto salary=dialog->findChild<QLineEdit*>("vehicleRentalWage_salary");QVERIFY(salary);
+        salary->setText("10000");
+        const auto fields=dialog->findChildren<QLineEdit*>();QVERIFY(!fields.isEmpty());
+        for(auto field:fields){QVERIFY(field->isVisible());QVERIFY(dialog->rect().contains(QRect(field->mapTo(dialog,QPoint()),field->size())));}
+        auto buttons=dialog->findChild<QDialogButtonBox*>();QVERIFY(buttons);
+        QVERIFY(buttons->button(QDialogButtonBox::Ok)->isVisible());
+        QVERIFY(buttons->button(QDialogButtonBox::Cancel)->isVisible());
+        dialog->repaint();
+        // Native screen capture needs the compositor to present the client paint.
+        // Exposure and widget visibility alone did not establish that in round 2.
+        QTest::qWait(750);
+        const QRect frame=dialog->frameGeometry();auto screen=dialog->windowHandle()->screen();QVERIFY(screen);
+        QVERIFY(screen->geometry().contains(frame));
+        qInfo()<<"Wage dialog exposed/active; fields"<<fields.size()<<"frame"<<frame;
+        captured=screen->grabWindow(0,frame.x(),frame.y(),frame.width(),frame.height()).save(directory+"/wage-dialog.png");
+        buttons->button(QDialogButtonBox::Cancel)->click();
+    });
+    panel->findChild<QPushButton*>("vehicleRentalWages")->click();
+    QVERIFY(captured);
+    QCOMPARE(QDir(directory).entryList(QStringList()<<"*.png",QDir::Files).size(),1);
 }
 
 int main(int argc,char** argv)
