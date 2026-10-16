@@ -5141,6 +5141,10 @@ void SmartTaxWorkspace::Calculate()
         else {
             QLineEdit* edit=qobject_cast<QLineEdit*>(input); bool ok=false;
             const QString text=edit->text().trimmed(); const double value=text.toDouble(&ok);
+            if(request.scenarioId=="property-rental" && f.id=="rent" &&
+               (text.isEmpty() || (ok && value==0))) {
+                ShowError(QStringLiteral("请输入月租金"),f.id);return;
+            }
             if(request.scenarioId=="annual-planning" && text.isEmpty() &&
                (f.id=="social" || f.id=="special" ||
                 (f.id=="fund" && (annualMode==1 || annualMode==2)))) {

@@ -15,6 +15,27 @@
 class PropertyRentalUiTest : public QObject {
     Q_OBJECT
 private slots:
+    void requiredMonthlyRent()
+    {
+        SmartTaxWorkspace page;QVERIFY(page.OpenScenario("property-rental"));
+        auto rent=page.findChild<QLineEdit*>("smartTaxInput_rent");
+        auto calculate=page.findChild<QPushButton*>("primaryButton");
+        QVERIFY(rent);QVERIFY(calculate);
+        for(const QString& value : {QString(),QString("0"),QString("0.00"),QString("-0")}) {
+            rent->setText("800");calculate->click();QTRY_VERIFY(calculate->isEnabled());
+            QVERIFY(!page.ResultHtml().isEmpty());
+            rent->setText(value);calculate->click();
+            QVERIFY(calculate->isEnabled());QVERIFY(page.ResultHtml().isEmpty());
+            bool found=false;
+            for(auto label:page.findChildren<QLabel*>())
+                if(label->text()==QStringLiteral("请输入月租金"))found=true;
+            QVERIFY(found);
+        }
+        rent->setText("0.01");calculate->click();QTRY_VERIFY(calculate->isEnabled());
+        QVERIFY(!page.ResultHtml().isEmpty());
+        rent->setText("-1");calculate->click();QTRY_VERIFY(calculate->isEnabled());
+        QVERIFY(page.ResultHtml().isEmpty());
+    }
     void lifecycle()
     {
         SmartTaxWorkspace page;page.resize(1050,720);page.show();QVERIFY(page.OpenScenario("property-rental"));
