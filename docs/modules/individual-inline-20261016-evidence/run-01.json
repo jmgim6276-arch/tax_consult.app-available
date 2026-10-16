@@ -1,0 +1,24 @@
+{
+  "command": [
+    "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-65-individual-tax\\build\\individual-tax-panel-test\\release\\individual-tax-panel-test.exe",
+    "completeIndividualOracle",
+    "inlineConfirmCancelReopenAndExpiry",
+    "inlineGeometryAndNavigation",
+    "workspaceNavigationAndCompleteReport",
+    "oracleRowsAndCompleteSave",
+    "invalidationUnitsAndAuthorization",
+    "independentControlsAndMissingArticles",
+    "formulaBranchesAndHelp"
+  ],
+  "cwd": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-65-individual-tax",
+  "startedAt": "2026-10-16T11:10:39.735192+08:00",
+  "freeze": "freeze-01.json",
+  "screenshots": 0,
+  "slot": "I65-INLINE-NOCAP-20261016-B01",
+  "exitCode": 1,
+  "environmentIsolation": "child-only; parent environment unchanged",
+  "pid": 16076,
+  "processReleased": true,
+  "endedAt": "2026-10-16T11:10:58.334819+08:00",
+  "sourceAndExeUnchanged": true
+}

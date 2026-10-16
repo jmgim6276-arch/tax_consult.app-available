@@ -20,6 +20,7 @@
 #include <QSaveFile>
 #include <QScrollBar>
 #include <QSignalBlocker>
+#include <QStackedLayout>
 #include <QTextBrowser>
 #include <QTextDocument>
 #include <QTimer>
@@ -52,7 +53,9 @@ public:
             "QPushButton[help=\"true\"]{background:white;color:#1768B3;padding:0;border:0;}"
             "QPushButton[help=\"true\"]:disabled{background:transparent;color:#687B8A;}"
             "QTextBrowser{background:#103D6B;color:#F7FBFF;border:1px solid #C7D9EE;padding:3px;}"));
-        auto root=new QVBoxLayout(this);root->setContentsMargins(10,4,10,4);root->setSpacing(5);
+        m_pages=new QStackedLayout(this);m_pages->setContentsMargins(0,0,0,0);
+        m_formPage=new QWidget(this);m_formPage->setObjectName("individualCalculationPage");m_pages->addWidget(m_formPage);
+        auto root=new QVBoxLayout(m_formPage);root->setContentsMargins(10,4,10,4);root->setSpacing(5);
         auto heading=new QHBoxLayout;heading->setSpacing(8);
         auto title=new QLabel(QStringLiteral("不同类型个体户缴税测算"),this);
         title->setStyleSheet("font-size:18px;font-weight:700;color:#164B82;");heading->addWidget(title);
@@ -183,7 +186,7 @@ public:
     std::function<void()> resultChanged;
     std::function<QString(const SmartTaxResult&,const SmartTaxScenario&)> renderReport;
 
-    void SetActive(bool active){m_active=active;if(!active)ClearResults();RefreshArticles();}
+    void SetActive(bool active){m_active=active;if(!active){CloseInlineEditor();ClearResults();}RefreshArticles();}
     bool UsesWan() const{return m_wan;}
     QMap<QString,QWidget*> Inputs(int i) const {
         QMap<QString,QWidget*> out;out["gross"]=m_gross;out["region"]=m_region;out["timing"]=m_timing;out["quarters"]=m_quarters;
@@ -276,11 +279,50 @@ private:
         if(m_deductions.confirmed && !DeductionItems::IsCurrent(m_deductions,error))return false;return true;
     }
     void SetMoney(const QString& key,qint64 cents){const QSignalBlocker blocker(m_fields[3][key]);m_fields[3][key]->setText(QString::number(double(cents)/(m_wan?1000000.0:100.0),'g',15));}
-    void ConfigureSocial(){if(!Allowed())return;SocialContributionDialog dialog(m_social,this);
-        if(dialog.exec()!=QDialog::Accepted || !Allowed())return;m_social=dialog.Selection();const auto amounts=SocialContribution::Calculate(m_social,0);
-        SetMoney("social",amounts.employeeSocial);SetMoney("fund",amounts.employeeHousing);Invalidate(3);}
-    void ConfigureDeductions(){if(!Allowed())return;DeductionItemsDialog dialog(m_deductions,this);
-        if(dialog.exec()!=QDialog::Accepted || !Allowed())return;m_deductions=dialog.Selection();SetMoney("special",m_deductions.result.monthlySpecialCents);Invalidate(3);}
+    void CloseInlineEditor(){
+        if(!m_inlineEditor)return;
+        auto editor=m_inlineEditor;m_inlineEditor=nullptr;
+        m_pages->setCurrentWidget(m_formPage);m_pages->removeWidget(editor);
+        editor->hide();editor->setParent(nullptr);editor->deleteLater();
+        if(m_editOrigin && m_active)m_editOrigin->setFocus();m_editOrigin=nullptr;
+        QTimer::singleShot(0,this,[this](){FitResults();});
+    }
+    void OpenInlineEditor(QDialog* editor,QPushButton* origin){
+        Invalidate(3);m_inlineEditor=editor;m_editOrigin=origin;
+        // Keep the original controls and validation, but make this a page child:
+        // no top-level window, modal event loop, or duplicate calculation logic.
+        editor->setWindowFlags(Qt::Widget);editor->setWindowModality(Qt::NonModal);
+        editor->setMinimumSize(0,0);editor->setMaximumSize(QWIDGETSIZE_MAX,QWIDGETSIZE_MAX);
+        editor->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
+        m_pages->addWidget(editor);m_pages->setAlignment(editor,Qt::AlignCenter);
+        m_pages->setCurrentWidget(editor);editor->show();editor->setFocus();
+    }
+    void ConfigureSocial(){
+        if(!m_active || !Allowed() || m_inlineEditor)return;
+        auto editor=new SocialContributionDialog(m_social,this);
+        if(auto header=editor->findChild<QWidget*>("socialHeader"))header->removeEventFilter(editor);
+        connect(editor,&QDialog::finished,this,[this,editor](int result){
+            if(m_inlineEditor!=editor)return;
+            if(result==QDialog::Accepted && m_active && Allowed()){
+                m_social=editor->Selection();const auto amounts=SocialContribution::Calculate(m_social,0);
+                SetMoney("social",amounts.employeeSocial);SetMoney("fund",amounts.employeeHousing);Invalidate(3);
+            }
+            CloseInlineEditor();
+        });
+        OpenInlineEditor(editor,findChild<QPushButton*>("individualSocialEdit"));
+    }
+    void ConfigureDeductions(){
+        if(!m_active || !Allowed() || m_inlineEditor)return;
+        auto editor=new DeductionItemsDialog(m_deductions,this);
+        connect(editor,&QDialog::finished,this,[this,editor](int result){
+            if(m_inlineEditor!=editor)return;
+            if(result==QDialog::Accepted && m_active && Allowed()){
+                m_deductions=editor->Selection();SetMoney("special",m_deductions.result.monthlySpecialCents);Invalidate(3);
+            }
+            CloseInlineEditor();
+        });
+        OpenInlineEditor(editor,findChild<QPushButton*>("individualDeductionEdit"));
+    }
     void ShowRates(){
         if(!Allowed())return;QDialog dialog(this);dialog.setObjectName("individualRateDialog");dialog.setWindowTitle(QStringLiteral("经营所得五级税率表（原算法）"));dialog.resize(600,370);
         auto layout=new QVBoxLayout(&dialog);auto text=new QTextBrowser(&dialog);text->setObjectName("individualRateText");layout->addWidget(text);
@@ -333,6 +375,10 @@ private:
         browser->setProperty("individualTextFits",browser->document()->size().height()<=browser->viewport()->height());}}
 
     bool m_active=false,m_wan=false;
+    QStackedLayout* m_pages=nullptr;
+    QWidget* m_formPage=nullptr;
+    QDialog* m_inlineEditor=nullptr;
+    QPushButton* m_editOrigin=nullptr;
     QLineEdit* m_gross=nullptr;
     QComboBox *m_region=nullptr,*m_timing=nullptr,*m_quarters=nullptr;
     QRadioButton *m_individual=nullptr,*m_ordinary=nullptr;

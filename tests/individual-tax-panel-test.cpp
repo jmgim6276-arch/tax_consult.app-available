@@ -4,6 +4,8 @@
 #include <QJsonObject>
 #include <QTemporaryDir>
 #include <QMessageBox>
+#include <QDoubleSpinBox>
+#include <QScrollArea>
 #include "individualtaxpanel.h"
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
@@ -40,9 +42,9 @@ private slots:
                 bool captured=false;QTimer::singleShot(80,panel,[&](){auto dialog=panel->findChild<QDialog*>("individualRateDialog");if(dialog){captured=dialog->grab().save(prefix+"-rate-table.png");dialog->reject();}});
                 panel->findChild<QPushButton*>("individualRateTable")->click();QVERIFY(captured);
                 captured=false;QTimer::singleShot(80,panel,[&](){auto dialog=panel->findChild<SocialContributionDialog*>();if(dialog){captured=dialog->grab().save(prefix+"-social.png");dialog->reject();}});
-                panel->findChild<QPushButton*>("individualSocialEdit")->click();QVERIFY(captured);
+                panel->findChild<QPushButton*>("individualSocialEdit")->click();QTest::qWait(100);QVERIFY(captured);
                 captured=false;QTimer::singleShot(80,panel,[&](){auto dialog=panel->findChild<DeductionItemsDialog*>();if(dialog){captured=dialog->grab().save(prefix+"-deductions.png");dialog->reject();}});
-                panel->findChild<QPushButton*>("individualDeductionEdit")->click();QVERIFY(captured);
+                panel->findChild<QPushButton*>("individualDeductionEdit")->click();QTest::qWait(100);QVERIFY(captured);
             }
             Set(*panel,3,"deduct",0);Set(*panel,3,"individual",0);panel->Calculate(3);QTRY_VERIFY(Save(*panel,3)->isEnabled());QTest::qWait(50);
             QVERIFY(window.grab().save(prefix+"-ordinary-no-deductions.png"));
@@ -68,43 +70,72 @@ private slots:
             }++compared;
         }QCOMPARE(compared,1176);qInfo("Compared 1176 individual oracle cases in yuan and ten-thousand-yuan units");
     }
-    void popupConfirmCancelReopenAndExpiry() {
+    void inlineConfirmCancelReopenAndExpiry() {
         const QByteArray socialBefore=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA"),deductionBefore=qgetenv("SYY_DEDUCTION_RULES_DATA");
         qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(QFINDTESTDATA("../app/assets/social-contribution/regions.json")));
         qputenv("SYY_DEDUCTION_RULES_DATA",QFile::encodeName(QFINDTESTDATA("../app/deduction-items/rules.json")));
-        IndividualTaxPanel panel;panel.show();panel.SetActive(true);Set(panel,3,"gross",5787458);Set(panel,3,"deduct",1);Set(panel,3,"social",407.91);
-        auto socialEdit=panel.findChild<QPushButton*>("individualSocialEdit");auto deductionEdit=panel.findChild<QPushButton*>("individualDeductionEdit");
-        QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<SocialContributionDialog*>();QVERIFY(dialog);dialog->reject();});socialEdit->click();
-        QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["social"])->text(),QString("407.91"));
-        double social=0,fund=0;
-        QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<SocialContributionDialog*>();QVERIFY(dialog);
-            dialog->findChild<QPushButton*>("socialConfirm")->click();const auto amounts=SocialContribution::Calculate(dialog->Selection(),0);
-            social=amounts.employeeSocial/100.0;fund=amounts.employeeHousing/100.0;});socialEdit->click();
-        QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["social"])->text().toDouble(),social);
-        QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["fund"])->text().toDouble(),fund);
-        QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<SocialContributionDialog*>();QVERIFY(dialog);QVERIFY(dialog->Selection().IsValid());dialog->reject();});socialEdit->click();
-        Set(panel,3,"special",833.67);
-        QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<DeductionItemsDialog*>();QVERIFY(dialog);dialog->reject();});deductionEdit->click();
+        IndividualTaxPanel panel;panel.resize(1100,740);panel.show();panel.SetActive(true);
+        Set(panel,3,"gross",5787458);Set(panel,3,"deduct",1);Set(panel,3,"social",407.91);
+        auto socialEdit=panel.findChild<QPushButton*>("individualSocialEdit");
+        auto deductionEdit=panel.findChild<QPushButton*>("individualDeductionEdit");
+        socialEdit->click();auto social=panel.findChild<SocialContributionDialog*>();QVERIFY(social);
+        QVERIFY(!social->isWindow());QVERIFY(!QApplication::activeModalWidget());
+        social->reject();QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["social"])->text(),QString("407.91"));
+        socialEdit->click();social=panel.findChild<SocialContributionDialog*>();QVERIFY(social);
+        social->findChild<QDoubleSpinBox*>("socialRate_0_0")->setValue(9.0);
+        social->findChild<QPushButton*>("socialConfirm")->click();
+        const auto expected=SocialContribution::Calculate(social->Selection(),0);
+        QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["social"])->text().toDouble(),expected.employeeSocial/100.0);
+        QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["fund"])->text().toDouble(),expected.employeeHousing/100.0);
+        socialEdit->click();social=panel.findChild<SocialContributionDialog*>();QVERIFY(social);
+        QCOMPARE(social->findChild<QDoubleSpinBox*>("socialRate_0_0")->value(),9.0);social->reject();
+        Set(panel,3,"special",833.67);deductionEdit->click();auto deduction=panel.findChild<DeductionItemsDialog*>();QVERIFY(deduction);
+        QVERIFY(!deduction->isWindow());QVERIFY(!QApplication::activeModalWidget());deduction->reject();
         QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["special"])->text(),QString("833.67"));
-        double monthly=0,previewMonthly=0;QJsonObject confirmedState;
-        QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<DeductionItemsDialog*>();QVERIFY(dialog);
-            QTimer::singleShot(20,dialog,[](){for(QWidget* widget:QApplication::topLevelWidgets())if(auto box=qobject_cast<QMessageBox*>(widget))if(box->isVisible())box->button(QMessageBox::Yes)->click();});
-            dialog->findChild<QPushButton*>("deductionConfirm")->click();QVERIFY(dialog->Selection().confirmed);monthly=dialog->Selection().result.monthlySpecialCents/100.0;
-            previewMonthly=dialog->Selection().result.previewMonthlyCents/100.0;confirmedState=dialog->Selection().state;});deductionEdit->click();
+        deductionEdit->click();deduction=panel.findChild<DeductionItemsDialog*>();QVERIFY(deduction);
+        deduction->findChild<QCheckBox*>("deduction_baby.selected")->setChecked(true);
+        QTimer::singleShot(20,deduction,[](){for(QWidget* widget:QApplication::topLevelWidgets())if(auto box=qobject_cast<QMessageBox*>(widget))if(box->isVisible())box->button(QMessageBox::Yes)->click();});
+        deduction->findChild<QPushButton*>("deductionConfirm")->click();QVERIFY(deduction->Selection().confirmed);
+        const auto selection=deduction->Selection();const double monthly=selection.result.monthlySpecialCents/100.0;
         QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["special"])->text().toDouble(),monthly);
-        QString reopenedMonthly;bool choicesRestored=true;
-        QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<DeductionItemsDialog*>();QVERIFY(dialog);
-            reopenedMonthly=dialog->findChild<QLabel*>("deductionMonthlyTotal")->text();
-            for(auto group=confirmedState.begin();group!=confirmedState.end();++group){const auto values=group.value().toObject();
-                for(auto choice=values.begin();choice!=values.end();++choice)if(choice.value().isBool()){
-                    auto box=dialog->findChild<QCheckBox*>("deduction_"+group.key()+"."+choice.key());if(box && box->isChecked()!=choice.value().toBool())choicesRestored=false;}}
-            dialog->reject();});deductionEdit->click();
-        QCOMPARE(reopenedMonthly,QString::number(previewMonthly,'f',2));QVERIFY(choicesRestored);
-        QCOMPARE(qobject_cast<QLineEdit*>(panel.Inputs(3)["special"])->text().toDouble(),monthly);
-        panel.Calculate(3);QTRY_VERIFY(Save(panel,3)->isEnabled());
+        deductionEdit->click();deduction=panel.findChild<DeductionItemsDialog*>();QVERIFY(deduction);
+        QCOMPARE(deduction->findChild<QLabel*>("deductionMonthlyTotal")->text(),QString::number(selection.result.previewMonthlyCents/100.0,'f',2));
+        for(auto group=selection.state.begin();group!=selection.state.end();++group){const auto values=group.value().toObject();
+            for(auto choice=values.begin();choice!=values.end();++choice)if(choice.value().isBool()){
+                auto box=deduction->findChild<QCheckBox*>("deduction_"+group.key()+"."+choice.key());if(box)QCOMPARE(box->isChecked(),choice.value().toBool());}}
+        deduction->reject();panel.Calculate(3);QTRY_VERIFY(Save(panel,3)->isEnabled());
         qputenv("SYY_DEDUCTION_RULES_DATA","Z:/missing-individual-task-rules.json");QVERIFY(panel.ResultHtml().isEmpty());
         panel.Calculate(3);QVERIFY(!Save(panel,3)->isEnabled());QVERIFY(!panel.findChild<QLabel*>("individualStatus")->text().isEmpty());
         qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",socialBefore);qputenv("SYY_DEDUCTION_RULES_DATA",deductionBefore);
+    }
+    void inlineGeometryAndNavigation() {
+        for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
+            MainWindow window;window.resize(size);window.show();
+            auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("individual-books"));
+            auto panel=static_cast<IndividualTaxPanel*>(workspace->findChild<QWidget*>("individualTaxPanel"));QVERIFY(panel);
+            Set(*panel,3,"gross",5787458);Set(*panel,3,"deduct",1);Set(*panel,3,"social",407.91);
+            for(const QString& name:{QString("individualSocialEdit"),QString("individualDeductionEdit")}) {
+                panel->findChild<QPushButton*>(name)->click();QTest::qWait(30);
+                auto editor=panel->findChild<QDialog*>();QVERIFY(editor && editor->isVisible());QVERIFY(!editor->isWindow());
+                QVERIFY(!QApplication::activeModalWidget());QCOMPARE(window.size(),size);
+                QVERIFY(panel->rect().contains(editor->geometry()));
+                for(auto child:editor->findChildren<QWidget*>(QString(),Qt::FindDirectChildrenOnly))if(child->isVisible())
+                    QVERIFY2(editor->rect().contains(child->geometry()),qPrintable(child->objectName()+" "+QString::number(editor->height())+" "+QString::number(child->geometry().bottom())));
+                for(auto scroll:editor->findChildren<QScrollArea*>()) {
+                    QCOMPARE(scroll->verticalScrollBar()->maximum(),0);QCOMPARE(scroll->horizontalScrollBar()->maximum(),0);
+                }
+                QVERIFY(workspace->OpenScenario("salary"));QVERIFY(!editor->isVisible());
+                QVERIFY(workspace->OpenScenario("individual-books"));QVERIFY(!panel->findChild<QDialog*>());
+                QVERIFY(panel->findChild<QPushButton*>(name)->isVisible());
+                QCOMPARE(qobject_cast<QLineEdit*>(panel->Inputs(3)["social"])->text(),QString("407.91"));
+            }
+            bool allowed=true;panel->authorized=[&](){return allowed;};
+            panel->findChild<QPushButton*>("individualSocialEdit")->click();auto editor=panel->findChild<SocialContributionDialog*>();QVERIFY(editor);
+            allowed=false;editor->findChild<QPushButton*>("socialConfirm")->click();
+            QCOMPARE(qobject_cast<QLineEdit*>(panel->Inputs(3)["social"])->text(),QString("407.91"));
+            allowed=true;panel->Calculate(3);panel->findChild<QPushButton*>("individualDeductionEdit")->click();QTest::qWait(100);
+            QVERIFY(!Save(*panel,3)->isEnabled());panel->SetActive(false);QVERIFY(!panel->findChild<QDialog*>());
+        }
     }
     void workspaceNavigationAndCompleteReport() {
         MainWindow window;window.resize(1248,828);window.show();

@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 个体户页面内编辑补充（2026-10-16，进行中）
+
+Issue65 / Draft PR117 继续于原 codex/next-65-individual-tax 工作树，阶段起点 a2cee350b1964831e165367ffd3f7b6471fec69e，原未推送文档历史保留。用户要求月社保/公积金和专项扣除在当前页面内编辑；协调者已指定执行 thread 01a1359f-4ab3-7db3-81b1-0f2e559aa594 唯一写入。仅私有面板及测试/阶段记录；原公共两窗、规则与全局样式保持。拟检查点 checkpoint/20261016-individual-inline-editors；Runtime pending，新包尚未生成。当前运行仍为下方 20261015_01 / 23e4b643 候选，不能把旧包当本次内嵌结果。
+
+详见[接管及验证记录](modules/individual-inline-20261016.md)。私有及完整business_engine目标编译成功；B01无图9/1/0，1176双单位oracle和两尺寸/导航等七槽通过，社保确认回填失败。保持原断言修复信号先后后，B02单确认链复验3/0/0，OS exit0、冻结一致，未重复其他通过项。完整业务EXE SHA256 603da8ef53bb01029121791fe61d908ced4a3a1c77eb31ca219cb27fd5802c0f。视觉预算仍2/2，未新增截图，用户验收待记。源码回退另建a2cee350 worktree；旧候选和统一包保留。下一步生成独立20261016_01候选，核包身份及健康检查后交用户试用。Issue65写入自动审批拒绝边界仍保留，不绕写；真实检查/远端状态交付时单列。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## 个体户算税开发阶段（2026-10-14；未替换现役包）

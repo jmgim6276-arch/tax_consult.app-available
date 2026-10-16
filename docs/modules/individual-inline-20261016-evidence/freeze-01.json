@@ -1,0 +1,26 @@
+[
+    {
+        "sha256":  "0de7c77327359fcdb9a61417b175b5347b1c823c23f136a4c9348429f685ffa4",
+        "path":  "app/individualtaxpanel.h"
+    },
+    {
+        "sha256":  "bb0624af25289a676e960d85b43999f2480f9af0e92bb51d3931d591352bac6b",
+        "path":  "tests/individual-tax-panel-test.cpp"
+    },
+    {
+        "sha256":  "d0f50f404c7593405fcb7c00aa2632f8a55b7ff1643021d0cd030b4a7e5e6c0c",
+        "path":  "app/dialogs/socialcontributiondialog.cpp"
+    },
+    {
+        "sha256":  "7daf1b026dab0fdeb32210baf42968b9d54af3f3ccef7378ddd9b74a37bd9d39",
+        "path":  "app/dialogs/deductionitemsdialog.cpp"
+    },
+    {
+        "sha256":  "f67d46803976ac33ab24868986a873c29a326c776b8991b6cf293cb0897b3c9a",
+        "path":  "app/smarttaxworkspace.cpp"
+    },
+    {
+        "sha256":  "9d7da8941792b8a660d1aeb7d99aaa4ccd069b7a8a83d512f6a056c004e80bec",
+        "path":  "build/individual-tax-panel-test/release/individual-tax-panel-test.exe"
+    }
+]
