@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## Issue69 个人卖房问号移除（2026-10-16）
+
+本轮由 Codex/codex_tui 01a1359e-6868-71e0-9cdc-26c129e5e21d 接管，协调回执及范围见 [阶段记录](ui-redesign/PROPERTY_SALE_20261016.md)。基点/源码回退2940988b5d6841673177c0a325c09076bcf04c20；检查点 checkpoint/20261016-property-sale-nohelp。只移除个人卖房字段问号，自动测算日期沿用；契税及核定土地增值税率影响结果，补充条件保留。Qt5.9/MinGW5.3 Release专项与business_engine编译退出0，I69-NOCAP-20261016-B01专项7/0/0（300原全文双单位、600双窗口全文保存、日期/控件/错误权限），0截图。旧20261015_01清单1226040字节全部NUL，不作为身份已核候选，原目录保留。Runtime pending:checkpoint/20261016-property-sale-nohelp；统一现役入口不变。下一步另建完整候选并核包，用户验收待记；运行回退20261010_02整目录，截图额度2/2与历史失败/未验保留。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
 
 ## Issue69个人卖房模块交付（2026-10-14）

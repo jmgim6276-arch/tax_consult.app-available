@@ -24,6 +24,7 @@
 #include <QTextBrowser>
 #include <QTextDocumentFragment>
 #include <QTimer>
+#include <QToolButton>
 
 namespace {
 SmartTaxScenario Scenario() {
@@ -125,6 +126,8 @@ private slots:
     void controlsExtrasAndNavigation() {
         MainWindow window;window.resize(1248,828);window.show();
         auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("property-sale"));
+        for(auto button:workspace->findChildren<QToolButton*>())
+            QVERIFY(!button->objectName().startsWith("smartTaxFieldHelp_"));
         auto asOf=workspace->findChild<QDateEdit*>("smartTaxInput_asOfDate");QVERIFY(asOf);
         QCOMPARE(asOf->date(),QDate::currentDate());
         QVERIFY(!asOf->isVisible());

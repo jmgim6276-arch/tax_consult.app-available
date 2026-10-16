@@ -2520,7 +2520,8 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="gross" || f.id=="social" || f.id=="special");
         const bool incomeFormsFieldAction=scenario.id=="income-forms" &&
             (f.id=="social" || f.id=="special");
-        if((scenario.id!="annual-planning" || annualFieldAction) &&
+        if(scenario.id!="property-sale" &&
+            (scenario.id!="annual-planning" || annualFieldAction) &&
             (scenario.id!="income-forms" || incomeFormsFieldAction) &&
             (scenario.id!="people-planning" || peopleFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
