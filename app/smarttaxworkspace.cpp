@@ -27,6 +27,7 @@
 #include "batchplanningworkbook.h"
 #include "monthlypayrollpanel.h"
 #include "procurementpanel.h"
+#include "personalinvoicepanel.h"
 #include <QFileInfo>
 #include <QDateEdit>
 
@@ -1537,6 +1538,7 @@ void SmartTaxWorkspace::ShowCategories()
         InvalidateResult();m_retirementPanel->SetActive(false);
     }
     if(CurrentScenario().id=="individual-company" && m_individualCompanyPanel)InvalidateResult();
+    if(m_personalInvoicePanel)m_personalInvoicePanel->SetActive(false);
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
     setMinimumHeight(0);
     m_detail->hide(); m_home->show(); FilterCategories();
@@ -1962,6 +1964,10 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_result->setProperty("propertyRentalCompleteContentFits",m_result->document()->size().height()<=m_result->viewport()->height());
         return;
     }
+    if(PersonalInvoicePanel::Handles(CurrentScenario().id) && m_personalInvoicePanel) {
+        if(m_detail->isVisible())ShowPersonalInvoicePanel();
+        return;
+    }
     if(CurrentScenario().id=="salary" && m_salaryPanel)return;
     if(CurrentScenario().id=="procurement" && m_procurementPanel)return;
     if(!m_body) return;
@@ -2166,6 +2172,10 @@ void SmartTaxWorkspace::ChangeScenario()
         m_result->setVerticalScrollBarPolicy(m_invoiceResultVertical);
         m_result->setHorizontalScrollBarPolicy(m_invoiceResultHorizontal);
     }
+    if(m_personalInvoicePanel) {
+        m_personalInvoicePanel->SetActive(false);m_personalInvoicePanel->hide();
+        m_personalInvoicePanel->RestoreHostControls();
+    }
     m_bossElapsed->hide();m_bossElapsed->clear();m_bossTimer.invalidate();m_bossMissingNote->hide();
     if(m_formScenarioId=="boss-income") {
         m_result->setMinimumHeight(120);m_result->setMaximumHeight(QWIDGETSIZE_MAX);
@@ -2298,6 +2308,9 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(scenario.id=="procurement") {
         m_formScenarioId=scenario.id;ShowProcurementPanel();return;
+    }
+    if(PersonalInvoicePanel::Handles(scenario.id)) {
+        m_formScenarioId=scenario.id;ShowPersonalInvoicePanel();return;
     }
     if(scenario.id=="monthly-payroll") {
         m_formScenarioId=scenario.id;ShowMonthlyPayrollPanel();return;
@@ -3554,6 +3567,56 @@ void SmartTaxWorkspace::ShowProcurementPanel()
     ++m_revision;m_resultHtml=m_procurementPanel->ResultHtml();
     {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
     m_detail->setMinimumHeight(0);setMinimumHeight(0);
+    }
+void SmartTaxWorkspace::ShowPersonalInvoicePanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_personalInvoicePanel) {
+        m_personalInvoicePanel=new PersonalInvoicePanel(m_detail);
+        root->addWidget(m_personalInvoicePanel,1);
+        m_personalInvoicePanel->render=[this](const SmartTaxResult& result,const QString& id){
+            for(const auto& scenario:m_scenarios)if(scenario.id==id)return RenderResult(result,&scenario);
+            return QString();
+        };
+        m_personalInvoicePanel->resultChanged=[this](){
+            if(PersonalInvoicePanel::Handles(CurrentScenario().id)) {
+                ++m_revision;m_resultHtml=m_personalInvoicePanel->ResultHtml();
+            }
+        };
+        m_personalInvoicePanel->entered=[this](){ShowPersonalInvoicePanel();};
+    }
+    m_personalInvoicePanel->SetAuthorization(m_authorization);
+    m_personalInvoicePanel->Activate(CurrentScenario().id);
+    const QList<QPair<QString,QString>> referenceArticles={
+        {QStringLiteral("article-1-16"),QStringLiteral("工资和劳务报酬6大差异")},
+        {QStringLiteral("article-1-17"),QStringLiteral("工资和劳务报酬哪个更省税")},
+        {QStringLiteral("article-1-18"),QStringLiteral("劳务报酬如何开票")},
+        {QStringLiteral("article-1-30-1"),QStringLiteral("劳务报酬没有发票怎么办")},
+        {QStringLiteral("article-1-38"),QStringLiteral("发放劳务报酬的8项证据链")}};
+    const QString category=QStringLiteral("【合同协议】劳务劳动合同");
+    bool contractAvailable=false;
+    for(const auto& entry:m_materialCatalog.Entries())
+        if(entry.category==category && m_materialCatalog.IsAvailable(entry)){contractAvailable=true;break;}
+    m_personalInvoicePanel->SetReferenceLink(QStringLiteral("labor-contract"),QStringLiteral("签订劳务合同"),contractAvailable,[this,category](){
+        if(m_authorization && !m_authorization->Allows("contract-library"))return;
+        emit BrowseMaterialsRequested(category);
+    });
+    for(const auto& article:referenceArticles) {
+        const QString id=article.first;
+        m_personalInvoicePanel->SetReferenceLink(id,article.second,HasLibraryArticle(id),[this,id](){OpenLibraryArticle(id);});
+    }
+    UpdateMaterialLinks();
+    m_personalInvoicePanel->SetMaterialActions(m_materialLinks->findChildren<QPushButton*>(QString(),Qt::FindDirectChildrenOnly));
+    root->setContentsMargins(8,8,8,8);root->setSpacing(0);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_personalInvoicePanel->HideHostControls({m_breadcrumb,m_categoryTitle,m_scenario,m_moreScenarios,
+        findChild<QPushButton*>("smartTaxBack"),m_unitLabel,m_unit,m_introSpacer,m_description,
+        m_recordingCategory,m_annualFrameOuter,m_annualFrameInner,m_annualLinks,m_materialLinks,
+        m_materialMenuButton,m_basis,m_intermediaryPaymentHost,m_body,m_bodyLead,m_bodyTrail});
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    m_detail->setMinimumHeight(0);setMinimumHeight(0);
+    m_personalInvoicePanel->show();m_personalInvoicePanel->SetActive(true);
+    m_resultHtml=m_personalInvoicePanel->ResultHtml();
 }
 
 void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
@@ -6295,6 +6358,7 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const Smart
 QString SmartTaxWorkspace::ResultHtml() const {
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel)return m_individualPanel->ResultHtml();
     if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel)return m_invoiceTaxPanel->ResultHtml();
+    if(PersonalInvoicePanel::Handles(CurrentScenario().id) && m_personalInvoicePanel)return m_personalInvoicePanel->ResultHtml();
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->ResultHtml();
     if(CurrentScenario().id=="procurement" && m_procurementPanel)return m_procurementPanel->ResultHtml();
     return m_resultHtml;
@@ -6304,6 +6368,7 @@ bool SmartTaxWorkspace::SaveResult(const QString& path, QString* error) const
 {
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel)return m_individualPanel->SaveResult(path,error);
     if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel)return m_invoiceTaxPanel->SaveResult(path,error);
+    if(PersonalInvoicePanel::Handles(CurrentScenario().id) && m_personalInvoicePanel)return m_personalInvoicePanel->SaveResult(path,error);
     if(CurrentScenario().id=="monthly-payroll" && m_monthlyPanel)return m_monthlyPanel->SaveResult(path,error);
     if(m_resultHtml.isEmpty()) {
         if(error) *error=QStringLiteral("当前参数尚无有效计算结果。");

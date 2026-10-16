@@ -1,0 +1,51 @@
+{
+  "base": "928a59aa6cf16f38bbd79bfb04e2a153c78c1b8c",
+  "checkpoint": "checkpoint/20261016-personal-invoice-compact-results",
+  "userDecision": "Compact calculation narrative on page; full report kept for saving and copying",
+  "windowsTest": {
+    "pass": 11,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0
+  },
+  "geometry": [
+    "1248x828",
+    "1360x860"
+  ],
+  "library": "Full existing 02 package library",
+  "visualRoundsUsed": 1,
+  "captureCount": 2,
+  "build": "business_engine Qt5.9 MinGW5.3 i686 Release -O2 exit0",
+  "history": [
+    "Initial host layout overflow233px",
+    "Loaded library layout overflow19px",
+    "Native DPI/layout overflow30px then40px",
+    "Intermediate test used private scenario activation and was corrected to actual host navigation; original number/geometry assertions unchanged"
+  ],
+  "files": [
+    {
+      "path": "build/personal-invoice-windows-final-results-04.txt",
+      "sha256": "e4ad9c33b16beb64b9863c1fce5fd306d45fc99d125d609c81e6cdbd46fec9ca"
+    },
+    {
+      "path": "build/personal-invoice-windows-final-identity-04.json",
+      "sha256": "6d0dc13887b1f6de15b842e891a56b957187d94c1e6056b6ca6e4bb1ed7054a3"
+    },
+    {
+      "path": "build/personal-invoice-visual-round1-results.txt",
+      "sha256": "ef2cfbac7468cfeb815034a30e89a1599f3aa877e5b6f1cc7da12de73d45a415"
+    },
+    {
+      "path": "build/personal-invoice-delivery-build.log",
+      "sha256": "c742ca3417d7c28ef12772b804b1371cdcc9f653418ac46efb0c4d58fbfbca18"
+    },
+    {
+      "path": "build/personal-invoice-visual-round1/personal-invoice-1248x828.png",
+      "sha256": "a463c9d077b83207eda150f8efc80bbd3468340a36eb923f4e36ba8ab5683732"
+    },
+    {
+      "path": "build/personal-invoice-visual-round1/personal-invoice-1360x860.png",
+      "sha256": "f0d58aef910e37b39bc31271769fe6c16de4a70d56c4d92bded0e4115a679f30"
+    }
+  ]
+}

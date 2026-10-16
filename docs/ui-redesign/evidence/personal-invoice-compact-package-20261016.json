@@ -1,0 +1,57 @@
+{
+  "sourceCommit": "b53fe66895610072763a0d0c40cf63ee33f2299d",
+  "checkpoint": "checkpoint/20261016-personal-invoice-compact-package",
+  "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个人代开发票紧凑结果测试_20261016_01\\START.cmd",
+  "manifestSha256": "a7adc95b1914069bef2600fd2c1f9a235acfa134d4f97e48c5480819f57c25ce",
+  "exeSha256": "98aef6e907d5fe3d7aab29f642e6c2af03f294bc3fa61f279ee3a19f3da3d6cd",
+  "runtimeVerification": {
+    "status": "passed-local",
+    "health": {
+      "pid": 10536,
+      "captureCount": 0,
+      "platform": "offscreen",
+      "exit": 0
+    },
+    "nativeStartup": {
+      "pid": 36768,
+      "exe": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个人代开发票紧凑结果测试_20261016_01\\program\\caishui-ui-shell.exe",
+      "captureCount": 0,
+      "passed": true,
+      "title": "凯旋创智财税专家v3.  v0.2.0.1015",
+      "responsive": true,
+      "loadedPlugins": [
+        "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个人代开发票紧凑结果测试_20261016_01\\program\\platforms\\qwindows.dll"
+      ],
+      "pluginSha256": "1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f",
+      "startupVerified": true,
+      "exit": 0,
+      "elapsedSeconds": 4.4060000000026776
+    },
+    "personalInvoiceTests": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "selectedSharedRegression": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "visual": {
+      "rounds": 1,
+      "captures": 2,
+      "sizes": [
+        "1248x828",
+        "1360x860"
+      ]
+    },
+    "userAccepted": false
+  },
+  "filesVerified": 5529,
+  "historicalFailures": "B01 and earlier layout failures preserved; new candidate has independent pass evidence",
+  "limits": [
+    "Not the complete smart-tax UI suite",
+    "Clean Windows and customer release not verified",
+    "User acceptance pending"
+  ]
+}

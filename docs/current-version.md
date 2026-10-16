@@ -1,5 +1,7 @@
 # 当前版本与下次续做
 
+Integration stage Issue77: checkpoint/20261016-integrate-issue77; accepted source f6d734e607b6b6181659805912011e606c77715b; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+
 Integration stage Issue76: checkpoint/20261016-integrate-issue76; accepted source 412a2d987a2d04a62db63ab3ad6c4d104e8a353a; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
 
 Integration stage Issue74: checkpoint/20261016-integrate-issue74; accepted source 3527544f223bae9d4a3aaf133e48dc568a494865; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
@@ -67,3 +69,56 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 运行回退用 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` **整目录**，源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`、EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`未变。各模块候选、旧包、工作树、分支和测试输出全部保留，未清理；全局记忆／客户发行／部署不在范围。
 
 交接时先核对本标签、远端PR/head/checks、Issue52与模块Issue，确认本轮已合入事实。后续新功能按其Issue与本固定基线另开任务；新整合包试用验收独立记录。全部历史快照见 [历史版本](current-version-history.md)。
+
+## 个人代开发票模块阶段（Issue77，尚未完成）
+
+- 本模块独立base 11d49319e2e39cd6be86ecff55def5d5366aa50e；分支 codex/next-77-personal-invoice；检查点 checkpoint/20261014-personal-invoice-foundation，Draft PR目标main。此为四区域基础接入，统一完整包入口及runtime218e不变。
+- Qt定向测试工程实际编译、77 OFFSCREEN-N1无图功能6Pass/0Fail/0Skip；9组原正文/保存、月额与笔数、结果及旧回复隔离、模式/ABA/权限通过。offscreen字体目录warning保留，未验原生字体/画面；静态检查按实际凭证。
+- Q3长正文滚动层级、原生弹窗与布局、完整共享回归、business_engine主程序与新完整包、用户验收均待完成。不能将本阶段称为最终交付。详见 [模块阶段](ui-redesign/PERSONAL_INVOICE_77_STAGE1.md) 与 [N1证据](ui-redesign/evidence/personal-invoice-n1-20261014.json)。
+- 运行回退旧财税工资_统一整合_20261010_02整目录；源码回退另树11d。下一步先读取Issue77最新Q3裁决/协调回执，再核Git现场完成尚未验证的范围；本模块本轮截图0张、未启动视觉核验，历史预算不重置。两份报销模板漂移及统一未验限制保留。
+
+### 2026-10-15 阶段测试包准备
+
+- 检查点 checkpoint/20261015-personal-invoice-stage-package，base ad0fd8e8e67bef8ede81424a622ac843f8ed3b65；PR128继续Draft。业务代码仍为ad0；统一包入口不变。
+- N6原生Windows弹窗测试实际4Pass/0Fail/0Skip、exit0、0截图。仅修正测试输入为年度证书，保留monthlySpecial为0断言。N2–N5 offscreen崩溃及B01失败均保留。
+- 新阶段完整包：C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票阶段测试_20261015_01/START.cmd；runtime源码ad0fd8e8e67bef8ede81424a622ac843f8ed3b65，manifest3a81f06377e3f76e927378b200cb12f6845e184a363e2305050da417f6a034a8，EXEae48df10cb682b0b0d7fe8d890d6c1a87aa3a384d7889f7bdf4d292c4c325b10。Qt5.9/MinGW5.3 i686 business_engine Release -O2，版本0.2.0.1015；5529声明文件匹配，依赖health exit0；原生正式主窗实际有响应并正常关闭exit0，但自动启动门槛因严格标题不符/插件未核实及52.9秒超预算失败（0截图、不重试）。长正文滚动/布局、资料链接/复制、完整共享回归及用户验收未完成。
+- 新目录两份费用模板仅从固定回退包验证恢复，旧包保留；回退用统一整合20261010_02整目录。下一步交用户START.cmd做阶段检查；无滚动要求及完整验收继续待办。
+
+### 2026-10-15 复制与资料入口续做
+
+- 检查点 checkpoint/20261015-personal-invoice-copy-materials；base/源码回退 b51be62754893ed90b8ee0768f8c58962b291ca3。四区新增完整HTML/纯文本复制，清空后禁用；宿主刷新本场景资料并转接原权限/缺件检查，切页重建链接。
+- 定向offscreen实跑8Pass/0Fail/0Skip、exit0；九项静态检查通过；完整business_engine增量编译exit0。证据见 ui-redesign/evidence/personal-invoice-copy-materials-20261015.json。本次未运行原生GUI或捕图；完整共享回归、长结果布局和最终验收未完成。
+- Runtime暂保持原阶段包ad0/manifest3a81/EXEae48；新候选待打包验证。PR128继续Draft，远端检查因账号付款/额度而未启动，不是通过。
+- 下一步：核新包身份与共享回归；用户明确结果框无滚动但整页可滚动，或整页无滚动并分页的选择后完成布局。原B01启动脚本标题/插件/总deadline修正仍待办；统一入口和旧包保留。
+
+### 2026-10-15 第二阶段包与原计算回归
+
+- 证据检查点 checkpoint/20261015-personal-invoice-package-02；base/文档回退 a3781db736696ba013cce10fbf512a0cb99a02d0；应用源码仍a3781db736696ba013cce10fbf512a0cb99a02d0。
+- 新入口 C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票阶段测试_20261015_02/START.cmd。manifest 3b4094ddc6a9b86dfb9ce6d926293a6585e11bf44befa9a82b5ed9373d6a2a8f；EXE 6a3533fb6cac79760e5d13f0dc53fd03e464803de954ef0f050ba6f183f8ee75；5529声明文件匹配；包内offscreen health实际exit0。旧01及统一包保留；02仅阶段检查，非最终验收。
+- 共享原计算/正文/54场景/边界/保存草稿选定15槽加init/cleanup，17Pass/0Fail/0Skip，exit0；含3564+8745原数值案例、1307原对话框正文、414优化器、924行业表、88工资表、269股权注销报告。不是完整共享UI套件通过。证据 ui-redesign/evidence/personal-invoice-package-02-20261015.json。
+- retirementDateRegression无条件生成1张offscreen退休日期截图，虽已设置SYY_SKIP_CAPTURE仍产生；只归档为共享测试副产物，不作为77视觉证据。本模块截图0，未原生启动新包，B01历史失败保留。
+- 下一步先核用户长结果滚动层级裁决，再完成布局、底部指定资料、原生启动runner及完整UI回归；用户未验收，PR128仍Draft，远端额度失败不能由本地成功替代。
+
+### 2026-10-16 新参考图与底部资料链接
+
+- checkpoint/20261016-personal-invoice-reference-links；base/源码回退42b9b823c305cefd956bd89252447bc93aa791be。新有效图105109.png SHA256 58012475762ff02e92fd9ab4a4fdaa9fda2dd0498a51ed01f9c32b542486c070；Issue77 R1.2评论6207015034记录。
+- 按图接入六个底部入口：劳务合同、工资劳务差异、省税比较、如何开票、缺发票处理、8项证据链。资料缺失禁用，沿用宿主打开和权限检查；重复进入不重复连接，离开页面不响应。原配色和公式不变。
+- 本轮Qt测试编译exit0；定向offscreen 8Pass/0Fail/0Skip，exit0；git diff --check通过。检测器仅提示原有3px圆角和#B4233F颜色，沿用当前主题不扩范围。未GUI/未捕图/未构建新的完整业务包；Runtime保持02包a3781db。
+- 新图结果为紧凑正文，旧R3要求整份正文：已询问用户是否按图展示紧凑正文、保存与复制仍保留完整测算单；待答后继续结果/几何调整，尚未宣称布局完成。旧原生B01门槛与完整共享UI回归待办保持。
+- 旧42b9b82及package-02标签已推送恢复；本阶段仍Draft。下一步核用户结果范围选择，完成其余布局与原生校验后交新候选。源码可另树回退42b9；02及旧包保留。
+
+### 2026-10-16 紧凑结果与原生布局
+
+- checkpoint/20261016-personal-invoice-compact-results；base/源码回退928a59aa6cf16f38bbd79bfb04e2a153c78c1b8c。用户已确认R3.1：结果栏显示参考图紧凑计算正文，保存/复制保留完整测算单；不再等待这项选择。
+- 四区预览与完整HTML分离；经营所得/倒算复用原正文，预缴/汇算排列现有结果字段，税率档位元数据复用原GetLWBC_yjse，不增加政策阈值。完整保存字节、原正文9例、结果隔离保留。结果框按实际文档高度布局、正文14px；顶部说明伸展、汇算标签列加宽，底部资料菜单与六个直达链接同排。
+- Windows原生全私有套件11Pass/0Fail/0Skip，exit0；含两弹窗及两个真实主窗尺寸1248×828、1360×860的整页滚动范围0/正文不裁切断言。business_engine Release编译exit0；本轮原生视觉第1轮2张已核看，无需第二轮修正。证据ui-redesign/evidence/personal-invoice-compact-20261016.json。初始布局失败日志和测试前提修正均保留，不放宽断言。
+- 新候选待打包及实际启动，旧02包和统一入口保留，Runtime暂不冒充已更新。新增模块私有check-personal-invoice-start.py验证版本后缀、Toolhelp32/32位插件和总deadline包含退出，不使用旧无版本严格标题。
+- 下一步按本检查点生成财税工资_个人代开发票紧凑结果测试_20261016_01，实跑health和原生启动，核manifest/EXE/head/tag后交用户试用。旧B01失败保留；当前自测不代表用户验收、全共享套件或客户发行。
+
+### 2026-10-16 紧凑结果候选交付
+
+- 交付证据检查点 checkpoint/20261016-personal-invoice-compact-package；base/文档回退 b53fe66895610072763a0d0c40cf63ee33f2299d；runtime应用源码仍 b53fe66895610072763a0d0c40cf63ee33f2299d / checkpoint/20261016-personal-invoice-compact-results。
+- 本模块当前试用入口：C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票紧凑结果测试_20261016_01/START.cmd。EXE 98aef6e907d5fe3d7aab29f642e6c2af03f294bc3fa61f279ee3a19f3da3d6cd；最终manifest a7adc95b1914069bef2600fd2c1f9a235acfa134d4f97e48c5480819f57c25ce（写入本机验证记录后重算）。统一整合包入口不变，旧01/02整目录全部保留。
+- 5529文件长度/hash匹配；包内health exit0；原生启动主窗有响应、版本后缀匹配、Toolhelp确认包内qwindows.dll路径及hash，正常退出exit0，总4.406秒含退出。运行脚本直接启动START对应同一EXE与工作目录；未把cmd外层退出当应用退出。原B01失败保留。
+- 本轮原生私有11/0/0与两窗口布局/正文/截图核验通过；选定共享14槽+init/cleanup实跑16/0/0，含12309原数值及54场景，未重跑无条件截图的retirementDateRegression，不称全共享套件通过。九项静态通过。实际证据ui-redesign/evidence/personal-invoice-compact-package-20261016.json。
+- 用户尚未验收；PR128保持Draft，不合并/发行/清理。下一步用户打开新入口检查紧凑正文与六资料链接；按反馈续改，源码回退可另树928a59a，运行回退用旧02或统一整合20261010_02整目录。

@@ -1,0 +1,32 @@
+{
+  "id": "I77-N6-POPUPS-20261015-B01",
+  "sourceApplication": "ad0fd8e8e67bef8ede81424a622ac843f8ed3b65",
+  "platform": "windows",
+  "start": "2026-10-15T13:58:31.368+08:00",
+  "end": "2026-10-15T13:58:32.419+08:00",
+  "pid": 16468,
+  "exit": 0,
+  "passed": 4,
+  "failed": 0,
+  "skipped": 0,
+  "captures": 0,
+  "ownProcessesRemaining": 0,
+  "scope": [
+    "socialDialogConfirmCancelAndReopen",
+    "deductionMonthlyAmountAndQualificationCancel"
+  ],
+  "files": {
+    "build\\personal-invoice-test-n6\\release\\personal-invoice-test.exe": {
+      "sha256": "66818c1502e6085445e9bdfdb3890f6050bcfac8fd3ca7c0e5abf0d3b3e5a897",
+      "bytes": 10179072
+    },
+    "build\\personal-invoice-test-n6\\windows-pop-n6-results.txt": {
+      "sha256": "ca2fb085a01c4e3587c4807eda90188c4bf58f9dcb5201d169e27f41ac5e941b",
+      "bytes": 539
+    },
+    "build\\personal-invoice-test-n6\\windows-pop-n6-request-identity.json": {
+      "sha256": "69a6d58bd2fae1102b1f7edf35760284c2df0013cbc193f9b5cec1d433c38cb0",
+      "bytes": 2788
+    }
+  }
+}

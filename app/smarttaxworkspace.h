@@ -44,6 +44,7 @@ class InvoiceTaxPanel;
 namespace RetirementUi { class Panel; }
 class CapitalAssessmentPanel;
 namespace ProcurementUi { class Panel; }
+class PersonalInvoicePanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -122,6 +123,7 @@ private:
     void ShowRetirementPanel();
     RetirementUi::Panel* m_retirementPanel = nullptr;
     void ShowProcurementPanel();
+    void ShowPersonalInvoicePanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void BuildCapitalAssessmentPanel();
@@ -253,6 +255,7 @@ private:
     QTableWidget* m_records;
     ProcurementUi::Panel* m_procurementPanel=nullptr;
     MonthlyPayrollPanel* m_monthlyPanel = nullptr;
+    PersonalInvoicePanel* m_personalInvoicePanel = nullptr;
     QLabel* m_batchCount = nullptr;
     QLabel* m_batchSummary = nullptr;
     SmartTaxResult m_batchResult;

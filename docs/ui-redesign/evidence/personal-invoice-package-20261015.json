@@ -1,0 +1,55 @@
+{
+  "applicationSource": "ad0fd8e8e67bef8ede81424a622ac843f8ed3b65",
+  "checkpoint": "checkpoint/20261014-personal-invoice-foundation",
+  "package": "C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票阶段测试_20261015_01",
+  "manifestSha256": "3a81f06377e3f76e927378b200cb12f6845e184a363e2305050da417f6a034a8",
+  "exeSha256": "ae48df10cb682b0b0d7fe8d890d6c1a87aa3a384d7889f7bdf4d292c4c325b10",
+  "startSha256": "f73d1ac6191df15591f2c23561e313f94bd1c646d3ad7d93b6aad2a4528ec4d9",
+  "declaredFilesVerified": 5529,
+  "build": {
+    "configuration": "Qt5.9/MinGW5.3 i686 business_engine Release -O2; no global -ffloat-store",
+    "version": "0.2.0.1015",
+    "wrapperExit": 1,
+    "wrapperNote": "Build log ends PASS; native stderr emitted qmake MESSAGE as PowerShell RemoteException. Subsequent native release make exit0, Nothing to be done. EXE/link output preserved.",
+    "finalNativeMakeExit": 0
+  },
+  "health": {
+    "id": "OFFSCREEN-77-PACKAGE-HEALTH-20261015",
+    "pid": 48764,
+    "start": "2026-10-15T14:04:54.303+08:00",
+    "end": "2026-10-15T14:04:58.259+08:00",
+    "exit": 0,
+    "captures": 0
+  },
+  "nativeStartup": {
+    "id": "I77-CANDIDATE-START-20261015-B01",
+    "pid": 51932,
+    "start": "2026-10-15T14:09:44.0580474+08:00",
+    "end": "2026-10-15T14:10:36.9328676+08:00",
+    "status": "failed_strict_title_assertion_timeout",
+    "title": "凯旋创智财税专家v3.  v0.2.0.1015",
+    "responding": true,
+    "mainWindowHandle": 7019166,
+    "plugin": [],
+    "closeSent": true,
+    "exited": true,
+    "exit": 0,
+    "captures": 0,
+    "remaining": false,
+    "note": "Exact title assertion rejected version suffix. Original test failed; no restart. Cleanup only existing owned process.",
+    "durationSeconds": 52.875,
+    "exceededThirtySecondBudget": true
+  },
+  "userAccepted": false,
+  "unfinished": [
+    "long-result scroll/layout",
+    "material/footer links and copy",
+    "full shared regression",
+    "user acceptance"
+  ],
+  "preservedFailures": [
+    "offscreen N2–N5 QMessageBox crash",
+    "Windows B01 fixture assertions"
+  ],
+  "resourceRestorations": "Two known expense XLS drift files restored ONLY in new package, matching fixed rollback manifest; old package preserved."
+}

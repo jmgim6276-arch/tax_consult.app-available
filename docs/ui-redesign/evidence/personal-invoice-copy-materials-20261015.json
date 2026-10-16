@@ -1,0 +1,52 @@
+{
+  "base": "b51be62754893ed90b8ee0768f8c58962b291ca3",
+  "checkpoint": "checkpoint/20261015-personal-invoice-copy-materials",
+  "scope": "Four independent result copies and existing scenario material actions; long-result layout pending user decision",
+  "tests": {
+    "personalInvoice": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "platform": "offscreen"
+    },
+    "staticChecks": {
+      "passed": 9
+    },
+    "businessBuild": {
+      "exit": 0,
+      "configuration": "business_engine Release -O2 Qt5.9 MinGW5.3"
+    }
+  },
+  "remoteChecks": "Failure: job not started due to account payments/spending limit (check-run 116277553638 annotations)",
+  "limitations": [
+    "No new native GUI or screenshots",
+    "Full shared regression pending",
+    "Long-result overflow decision pending",
+    "Historical n6 build directory reused: its EXE now reflects this change; original N6 logs and identity remain historical, not current executable identity",
+    "Initial invocation used an unknown Qt test slot and exited 1; corrected explicit slot invocation passed",
+    "Initial static scripts blocked by execution policy; explicit child PowerShell execution succeeded"
+  ],
+  "files": [
+    {
+      "path": "app/personalinvoicepanel.h",
+      "sha256": "0605091f5ca7a825449cfc7b971e71186afada03c336f06ef62bbd7a6a266d3a"
+    },
+    {
+      "path": "app/smarttaxworkspace.cpp",
+      "sha256": "273924863f0fe277bd4356ebc14855c77ab2d6a444bdb529f4ade81e35038b5d"
+    },
+    {
+      "path": "tests/personal-invoice-test.cpp",
+      "sha256": "c277df9624ea5ae38812290d23d00473dce999131f69a3e05f949d841968befd"
+    },
+    {
+      "path": "build/personal-invoice-continue-results-03.txt",
+      "sha256": "b9686bca4019e8f8355ed875256021b3cb5a11e9a977bb88d2e66033a3c64d12"
+    },
+    {
+      "path": "build/personal-invoice-continue-business.log",
+      "sha256": "c742ca3417d7c28ef12772b804b1371cdcc9f653418ac46efb0c4d58fbfbca18"
+    }
+  ]
+}
