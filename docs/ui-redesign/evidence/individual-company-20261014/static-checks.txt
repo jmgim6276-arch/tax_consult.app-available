@@ -1,0 +1,36 @@
+Nine repository static checks; each process exit code was 0.
+
+business-adapter.log
+PASS: real financial parsing, tax-risk rules, native reports, and explicit context are wired behind the Adapter.
+
+
+excel-parser-build.log
+PASS: Excel parser source builds use an ASCII-safe, cleaned Cargo target directory.
+
+
+header-syntax.log
+PASS: public source files contain no doubled angle bracket in include directives.
+
+
+input-pipeline.log
+PASS: financial PDF and purchase/sales invoice inputs reach executable analysis pipelines.
+
+
+python-reference.log
+PASS: both Excel import paths have one pResult release and propagate Python call failure.
+
+
+report-assets.log
+PASS: 51 pinned report assets/licenses match their hashes; all Qt resources exist.
+
+
+report-output-path.log
+PASS: invoice report path escaping uses a copy and preserves the caller-owned path.
+
+
+report-period.log
+PASS: report-period matching, fallback, ambiguity, conflict, and missing-date guards are active.
+
+
+ui-shell.log
+PASS: modular Qt UI shell structure and workflow safeguards are present.

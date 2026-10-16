@@ -1,0 +1,45 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/71",
+  "checkpoint": "checkpoint/20261014-individual-company-implementation",
+  "businessBase": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "phase": "compilation-and-headless-logic",
+  "runtime": "unchanged:218e2d329171f54a4b756b75c89b1cad48f9b402",
+  "toolchain": "Qt 5.9 / MinGW 5.3 i686 / Release -O2",
+  "globalFloatStore": false,
+  "privateTest": {
+    "exitCode": 0,
+    "passFailSkip": [7, 0, 0],
+    "elapsedMs": 605,
+    "sha256": "f5b56e6a0cd49b0712330eb20588275502663a4bff7e2fe7bd462a10688577ba",
+    "slots": ["originalOutputOracle", "originalErrorsAndUnits", "privateRadioMapping", "borrowedHostRestoration", "yuanDraftMigration"],
+    "fixtureCount": 216,
+    "warning": "offscreen font directory unavailable; no native visual claim"
+  },
+  "sharedEngineTest": {
+    "exitCode": 0,
+    "passFailSkip": [7, 0, 0],
+    "elapsedMs": 2492,
+    "slots": ["scenarioContracts", "calculationExamples", "sourceOracle", "restoredWorkerOracle", "boundaryAndValidation"],
+    "originalFunctionCases": 3564,
+    "originalWorkerCases": 414
+  },
+  "staticChecks": {
+    "header-syntax": 0, "python-reference": 0, "report-period": 0,
+    "report-output-path": 0, "report-assets": 0, "business-adapter": 0,
+    "input-pipeline": 0, "excel-parser-build": 0, "ui-shell": 0
+  },
+  "businessBuild": {
+    "initialExitCode": 0,
+    "incrementalExitCode": 0,
+    "preliminaryExeSha256": "6fe84a416916ab52f0325552a947ce10ebee8154433931d6325c3a8b4a1ac7f0",
+    "candidatePackageCreated": false,
+    "initialInvocation": "Direct PS1 invocation was blocked before compilation; process-scoped ExecutionPolicy Bypass was then used without changing system policy."
+  },
+  "nativeGui": "not-run-awaiting-actual-GUI-71-start-receipt",
+  "screenshots": {"newRoundsAuthorized": 2, "used": 0},
+  "moduleUserAccepted": false,
+  "priorFailure": "private-logic.txt: preview expectation incorrectly included the generic wrapper heading; exact heading exclusion now preserves all remaining text and all original hashes",
+  "rollbackSource": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "rollbackRuntimeDirectory": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02",
+  "nextStep": "Obtain actual GUI slot; run privateDialogTransactions workspaceLifecycle fullResultsFit workspaceDialogs without captures, then approved capture batches/shared regressions and a verified full internal candidate."
+}

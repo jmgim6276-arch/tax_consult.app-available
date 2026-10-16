@@ -5,6 +5,7 @@
 
 #include "smarttaxengine.h"
 #include "salaryraisepanel.h"
+#include "individualcompanypanel.h"
 #include "librarycatalog.h"
 #include "workauthorization.h"
 #include "bonusplanningstate.h"
@@ -109,6 +110,7 @@ private:
     void BuildBatchPlanningPanel();
     void BuildBonusPlanningPanel();
     void BuildSalaryRaisePanel();
+    void BuildIndividualCompanyPanel();
     void BuildSeverancePanel();
     void UpdateSeveranceResultGeometry();
     void ShowMonthlyPayrollPanel();
@@ -208,6 +210,8 @@ private:
     BonusPlanningState m_bonusState;
     QPointer<SalaryRaisePanel> m_salaryRaisePanel;
     SalaryRaiseState m_salaryRaiseState;
+    QPointer<IndividualCompanyPanel> m_individualCompanyPanel;
+    IndividualCompanyState m_individualCompanyState;
     SocialContributionRules m_socialRules;
     DeductionSnapshot m_deductions;
     SocialContributionRules m_incomeFormsSocialRules;
