@@ -12,7 +12,7 @@
 
 运行回退：保留 `财税工资_全模块整合_20261013_01` 及 `财税工资_统一整合_20261010_02` 完整目录；源码另建工作树回到上述 main/11d。原所有模块工作树、包及未提交现场均保留。历史奖金39px压力失败、干净Windows/生产账号/全部报告等价未验保持可见。
 
-当前阶段：20个来源已在独立整合分支合入，完整业务编译和定向回归已执行；尚未合main。企业减资已补推并建立[PR137](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/137)，个人卖房最新324c已补推PR120。实际来源见[module-sources.json](integration-20261016/module-sources.json)。每个合入提交各有 `checkpoint/20261016-integrate-issue<编号>`，原模块current-version快照保存在同目录。
+当前阶段：20个来源经独立整合分支合入main，[PR138](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/138)实际MERGED，head d45c55db6ddd1f8300656cd9f8fdd2145265b325，主线提交18a007b13973a941e5341b85d13b3e937ff8dc0f / checkpoint/20261016-next-integration-main。企业减资已补推并建立[PR137](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/137)，个人卖房最新324c已补推PR120。20个模块PR均逐项核实MERGED、head与实际来源一致，见[module-sources.json](integration-20261016/module-sources.json)及主线核对包。每个合入提交各有 `checkpoint/20261016-integrate-issue<编号>`，原模块current-version快照保存在同目录。
 
 ## 共享修复及验证边界
 
@@ -43,3 +43,11 @@
 第一包 `财税工资_20模块整合_20261016_01` 在去除开发PATH后exit3221225781，导入表定位缺Qt5PrintSupport.dll；失败包保留。第二包从相同Qt5.9工具链补打印库及windowsprintersupport.dll，健康exit0，匿名安装验证exit0：149篇文库、1506合同、财务/税务各HTML与PPTX。17/21页PPTX压缩CRC、全部XML/关系、跨页五色结构通过；没有做全主题/全输入/逐页视觉等价判定。实际START主进程35536由本次launcher8076直接创建，WM_NULL响应、WM_CLOSE正常exit0，两者释放；原生模块枚举确认加载包内platforms/qwindows.dll并匹配manifest hash。健康/安装子进程以Job限定和回收，activeAfterCleanup=0。[包身份/失败记录/执行器](integration-20261016/package-verification.zip)保留具体凭证。
 
 本交付是统一内部开发包，不改变生产账号或部署。用户各模块已验收，统一新包整体试用未验；原失败/待验按上表保留。PR138源码head远端两项检查FAILURE，annotation逐项确认计费/额度导致job未启动。合并后另核main祖先、PR状态和实际checks。
+
+## 合main后核对与续做
+
+PR138最终head d45c55d共有三项远端checks，实际均FAILURE；逐项annotations确认是GitHub近期付款/额度问题，未启动job。之前e88d两项检查是其历史head结果，不能冒充最终三项通过。整合及包凭证如实保留。
+
+主线18a007b已fetch，20个来源均通过merge-base祖先检查。GraphQL一次读取的20个原PR状态全部MERGED且head逐项匹配，不将目录或本地分支当远端状态。app Git树56f76c024ba052c5919d0b10f04900d3c81a1bfc与e88d完全相同；合入后实际qmake/make exit0，复用已有对象、EXE仍为1ed9ad4d…，没有宣称全量重编。主线跨模块目标同样重新执行44P/0F/0S，测试PID释放。首次主线qmake因命令工作目录不正确而找不到.pro，纠正为绝对路径后正常；原错误不属于编译成功证据。
+
+[主线核对包](integration-20261016/main-verification.zip)包含真实PR状态、祖先结果、主线构建日志、合入后回归以及最后head失败注释。交接检查点checkpoint/20261016-next-integration-closeout以18a007b为起点，文档/证据更新不改运行源码和新包。统一新包整体用户验收仍待记在Issue66；PR121后台保持未纳入、不部署。下次先核Issue66、远端main/标签、工作树和未提交文件，然后以本页固定包入口记录试用问题；旧Issue52–61不重做。清理、客户发布、部署或新增业务另按真实授权处理。
