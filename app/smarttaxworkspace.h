@@ -39,6 +39,7 @@ class SalaryMeasurementPanel;
 class BonusPlanningPanel;
 class MonthlyPayrollPanel;
 class IndividualTaxPanel;
+class InvoiceTaxPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -110,6 +111,8 @@ private:
     void UpdateSeveranceResultGeometry();
     void ShowMonthlyPayrollPanel();
     IndividualTaxPanel* m_individualPanel = nullptr;
+    void ShowInvoiceTaxPanel();
+    InvoiceTaxPanel* m_invoiceTaxPanel = nullptr;
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void UpdateAnnualResultGeometry();

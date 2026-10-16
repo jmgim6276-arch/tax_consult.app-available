@@ -1,0 +1,15 @@
+﻿{
+    "schemaVersion":  1,
+    "sourceCommit":  "d16f4f838d14e31ce45f6065fc973681d7334071",
+    "exeSha256":  "1db24751c705dc32d29111e40865c1df771c1cf9c310c85b3bb6d4b880664492",
+    "candidate":  "C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01",
+    "pathScope":  "candidate program and Windows only",
+    "healthExit":  0,
+    "installExit":  null,
+    "windowCreated":  false,
+    "windowResponded":  false,
+    "windowExit":  null,
+    "captures":  0,
+    "status":  "failed",
+    "failure":  "install timed out; only the owned child was stopped."
+}

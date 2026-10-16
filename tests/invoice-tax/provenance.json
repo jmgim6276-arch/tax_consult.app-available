@@ -1,0 +1,7 @@
+{
+  "sourceSha256": "d147faed93d15ab521b28acbe127ebf6d508f926d1c1e1fde123bfaeddd6290a",
+  "method": "Original Calc numerical and rendering statements compiled independently; widget reads mechanically replaced; printf literal percent escaping corrected; no app engine linked.",
+  "cases": 2016,
+  "uncompressedBytes": 3903977,
+  "fixtureSha256": "807212a3e397f2f577ae9b0d7dc62e12a571cf46004fea81d18a6b445170f8e7"
+}

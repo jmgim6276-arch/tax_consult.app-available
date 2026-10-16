@@ -1,6 +1,7 @@
 #include "historicaltaxcalculations.h"
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
+#include "invoicetaxpanel.h"
 #include "salarymeasurementpanel.h"
 #include "individualtaxpanel.h"
 #include "severancepanel.h"
@@ -3773,6 +3774,33 @@ void SmartTaxTest::uiLifecycleAndCapture()
             QFile saved(capture+"/salary.html");QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
             auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
             QCOMPARE(page->verticalScrollBar()->maximum(),0);QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            continue;
+        }
+        if(s.id=="invoice-general" || s.id=="invoice-small") {
+            // Issue68 replaces the generic field grid with a shared invoice page.
+            auto panel=static_cast<InvoiceTaxPanel*>(workspace->findChild<QWidget*>("invoiceTaxPanel"));
+            QVERIFY(panel && panel->isVisible());const auto controls=panel->Inputs();
+            for(const auto& field:s.fields) {
+                auto control=controls.value(field.id);QVERIFY2(control,qPrintable(s.id+" input "+field.id));
+                if(auto combo=qobject_cast<QComboBox*>(control)) {
+                    for(int index=0;index<combo->count();++index){combo->setCurrentIndex(index);QTest::qWait(5);}
+                    combo->setCurrentIndex(combo->findData(example.values[field.id]));
+                } else qobject_cast<QLineEdit*>(control)->setText(QString::number(example.values[field.id],'f',2));
+                if(control->isVisible())QVERIFY(panel->rect().contains(QRect(control->mapTo(panel,QPoint()),control->size())));
+            }
+            calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(save->isEnabled());
+            QTRY_VERIFY(!workspace->ResultHtml().isEmpty());panel->FitResult();
+            auto result=panel->findChild<QTextBrowser*>("invoiceTaxResult");QVERIFY(result);
+            QVERIFY(result->property("invoiceContentFits").toBool());QVERIFY(result->property("invoiceFontPixels").toInt()>=12);
+            QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
+            auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
+            QCOMPARE(page->verticalScrollBar()->maximum(),0);QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            QVERIFY(workspace->ResultHtml().contains(QStringLiteral("缴分红个税")));
+            const QString path=capture+"/"+s.id+".html";QVERIFY(workspace->SaveResult(path,&exportError));
+            QFile file(path);QVERIFY(file.open(QIODevice::ReadOnly));QCOMPARE(file.readAll(),workspace->ResultHtml().toUtf8());
+            auto gross=qobject_cast<QLineEdit*>(controls.value("gross"));gross->setText(QString::number(example.values["gross"]+0.01,'f',2));
+            QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!save->isEnabled());QVERIFY(!workspace->SaveResult(capture+"/"+s.id+"-stale.html",&exportError));
+            if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));
             continue;
         }
         if(s.id=="monthly-payroll") {

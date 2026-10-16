@@ -1,5 +1,7 @@
 # 当前版本与下次续做
 
+Integration stage Issue68: checkpoint/20261016-integrate-issue68; accepted source df082cf96953a6261908822afeabd1f1bddd129f; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
+
 Integration stage Issue65: checkpoint/20261016-integrate-issue65; accepted source 24427ed1becd636301f182641fe1ce673cc819cd; combined runtime pending build; rollback a2dc605d79697dafbbfc7f84bc75ce638ddb7157. Next: integrate remaining heads and run combined regression.
 
 ## 2026-10-16 已验收20模块整合（进行中）
