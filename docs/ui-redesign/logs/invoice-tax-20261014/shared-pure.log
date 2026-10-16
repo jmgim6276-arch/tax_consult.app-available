@@ -1,0 +1,38 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+QINFO  : SmartTaxTest::sourceOracle() Compared 3564 independently generated original-function cases
+PASS   : SmartTaxTest::sourceOracle()
+QINFO  : SmartTaxTest::dialogOracle() Compared 8745 original dialog cases
+PASS   : SmartTaxTest::dialogOracle()
+QINFO  : SmartTaxTest::restoredDialogOracle() Compared 1307 complete original dialog outputs
+PASS   : SmartTaxTest::restoredDialogOracle()
+QINFO  : SmartTaxTest::restoredWorkerOracle() Compared 414 original optimizer/dialog outputs
+PASS   : SmartTaxTest::restoredWorkerOracle()
+QINFO  : SmartTaxTest::restoredTableOracle() Compared 924 original industry/table outputs
+PASS   : SmartTaxTest::restoredTableOracle()
+QINFO  : SmartTaxTest::restoredPayrollOracle() Compared 88 complete original payroll/table cases
+PASS   : SmartTaxTest::restoredPayrollOracle()
+QINFO  : SmartTaxTest::scenarioContracts() Exercised 54 scenario contracts, amount units and invalid inputs
+PASS   : SmartTaxTest::scenarioContracts()
+QWARN  : SmartTaxTest::retirementDateRegression() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : SmartTaxTest::retirementDateRegression() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : SmartTaxTest::retirementDateRegression() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : SmartTaxTest::retirementDateRegression() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+PASS   : SmartTaxTest::retirementDateRegression()
+PASS   : SmartTaxTest::calculationExamples()
+PASS   : SmartTaxTest::boundaryAndValidation()
+QINFO  : SmartTaxTest::reportSourceOracle() Compared 269 independently generated equity/closure report templates and chart programs
+PASS   : SmartTaxTest::reportSourceOracle()
+PASS   : SmartTaxTest::reportValidation()
+PASS   : SmartTaxTest::historicalIntegerTruncation()
+QINFO  : SmartTaxTest::batchPlanningEngineAndWorkbook() Compared 22 batch engine rows with the archived payroll oracle
+PASS   : SmartTaxTest::batchPlanningEngineAndWorkbook()
+PASS   : SmartTaxTest::deductionRulesAndPeriods()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 17 passed, 0 failed, 0 skipped, 0 blacklisted, 31310ms
+********* Finished testing of SmartTaxTest *********

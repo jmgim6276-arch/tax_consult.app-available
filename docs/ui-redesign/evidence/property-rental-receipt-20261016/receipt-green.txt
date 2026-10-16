@@ -1,0 +1,54 @@
+********* Start testing of PropertyRentalUiTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : PropertyRentalUiTest::initTestCase()
+QWARN  : PropertyRentalUiTest::receiptMode() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::receiptMode() This plugin does not support propagateSizeHints()
+PASS   : PropertyRentalUiTest::receiptMode()
+QINFO  : PropertyRentalUiTest::buttonTextFits() button content QRect(23,1 84x30) font height 15 state 1
+QINFO  : PropertyRentalUiTest::buttonTextFits() button content QRect(23,2 84x28) font height 15 state 257
+QINFO  : PropertyRentalUiTest::buttonTextFits() button content QRect(23,1 84x30) font height 15 state 8193
+QINFO  : PropertyRentalUiTest::buttonTextFits() button content QRect(23,1 84x30) font height 15 state 5
+QINFO  : PropertyRentalUiTest::buttonTextFits() button content QRect(23,1 84x30) font height 15 state 0
+PASS   : PropertyRentalUiTest::buttonTextFits()
+PASS   : PropertyRentalUiTest::requiredMonthlyRent()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+QWARN  : PropertyRentalUiTest::lifecycle() This plugin does not support propagateSizeHints()
+PASS   : PropertyRentalUiTest::lifecycle()
+PASS   : PropertyRentalUiTest::cleanupTestCase()
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 963ms
+********* Finished testing of PropertyRentalUiTest *********

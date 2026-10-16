@@ -121,9 +121,9 @@ private slots:
         workspace->findChild<QComboBox*>("smartTaxUnit")->setCurrentIndex(1);
         auto open=workspace->findChild<QPushButton*>("closureImportBalances");
         QTimer::singleShot(50,[workspace](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();dialog->SetWorkbook(Example(),"synthetic.xlsx");dialog->findChild<QComboBox*>("closureUnit")->setCurrentIndex(2);ClearDash(*dialog);dialog->findChild<QCheckBox*>("closureReviewed")->setChecked(true);dialog->findChild<QPushButton*>("closureApply")->click();});
-        open->click();QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_cash")->text(),QString("1.234567"));QVERIFY(workspace->ResultHtml().isEmpty());
+        open->click();QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_cash")->text(),QString("12345.67"));QVERIFY(workspace->ResultHtml().isEmpty());
         QTimer::singleShot(50,[workspace,&authorization](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();dialog->SetWorkbook(Example(),"synthetic.xlsx");authorization.Deny();});
-        open->click();QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_cash")->text(),QString("1.234567"));
+        open->click();QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_cash")->text(),QString("12345.67"));
         authorization.Grant({"smart-tax"},60000);
         QTimer::singleShot(50,[workspace](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();dialog->SetWorkbook(Example(),"synthetic.xlsx");dialog->findChild<QComboBox*>("closureUnit")->setCurrentIndex(2);ClearDash(*dialog);dialog->findChild<QCheckBox*>("closureReviewed")->setChecked(true);QVERIFY(workspace->OpenScenario("salary"));dialog->findChild<QPushButton*>("closureApply")->click();});
         open->click();QVERIFY(!workspace->findChild<QLineEdit*>("smartTaxInput_cash"));QVERIFY(workspace->ResultHtml().isEmpty());

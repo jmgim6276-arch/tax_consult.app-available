@@ -1,0 +1,121 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/75",
+  "source": "f9d5d870f2d888857e53d2646dad9159765a1edd",
+  "sourceCheckpoint": "checkpoint/20261014-procurement-source-75",
+  "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_采购比价_20261014_01\\START.cmd",
+  "exeSha256": "05766967d0e7f71bb0132576eecfaa698895d109176974c5aae17944e843a73c",
+  "manifestSha256": "9783effd7a3b57cc3b180e4c570231aff9705fabcdf39879c2c8339d2f440ef5",
+  "baseManifestSha256": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+  "build": {
+    "compiler": "Qt 5.9 / MinGW 5.3.0 i686",
+    "configuration": "Release business_engine",
+    "flags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)",
+    "artifact": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\long-porcupine\\build\\procurement-worktree-75\\build\\business-engine\\release\\caishui-ui-shell.exe"
+  },
+  "runtimeVerification": {
+    "status": "passed-local-functional-and-native; visual-and-user-acceptance-pending",
+    "healthExit": 0,
+    "installExit": 0,
+    "articles": 149,
+    "contracts": 1506,
+    "bundledPptRuntime": true,
+    "declaredFilesVerified": 5531,
+    "reports": [
+      {
+        "type": "financial",
+        "format": "html",
+        "sha256": "d5687bfb397eba758a9f815b36349e335fcdbb0a1b7a6a721404120467cfc7e2",
+        "bytes": 81379,
+        "utf8Html": "passed"
+      },
+      {
+        "type": "tax",
+        "format": "html",
+        "sha256": "a75b3a298b2ea9b05321aec84e28e76d15ac7af2f0eb560450dcc0af0d65ecde",
+        "bytes": 106225,
+        "utf8Html": "passed"
+      },
+      {
+        "type": "financial",
+        "format": "pptx",
+        "sha256": "f63688cdf95b1994e98a5ae5e81c7b75887e3458c4b24c641830f763f46995db",
+        "bytes": 2136476,
+        "zipCrc": "passed",
+        "xmlAndRelationships": 865,
+        "slides": 40,
+        "physicalParts": 40,
+        "activeSlides": 17,
+        "slidesMeaning": "Legacy field: physical ppt/slides/slide*.xml parts, not presentation page count. activeSlides counts ppt/presentation.xml p:sldIdLst entries."
+      },
+      {
+        "type": "tax",
+        "format": "pptx",
+        "sha256": "7e41ec28ba517c5e4958d231cc5a81797300eece13da327622f3b98b2bddf936",
+        "bytes": 3602952,
+        "zipCrc": "passed",
+        "xmlAndRelationships": 1726,
+        "slides": 107,
+        "physicalParts": 107,
+        "activeSlides": 21,
+        "slidesMeaning": "Legacy field: physical ppt/slides/slide*.xml parts, not presentation page count. activeSlides counts ppt/presentation.xml p:sldIdLst entries."
+      }
+    ],
+    "nativeWindow": {
+      "pid": 18336,
+      "actualPath": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_采购比价_20261014_01\\program\\caishui-ui-shell.exe",
+      "windowTitle": "凯旋创智财税专家v3.  v0.2.0.914",
+      "hwnd": 33888804,
+      "visible": false,
+      "respondsToNativeMessage": true,
+      "screenshotTaken": false,
+      "normalCloseRequested": true,
+      "exited": true,
+      "exitCode": 0
+    },
+    "manifestAtNativeProbe": "5360db5df2d4308deae9222c9d369b9c5164bfb167986ca49e5e923883e55553",
+    "nativeTests": {
+      "testSource": "7afbd34eb6d219cf40f89fe25d38517107eeb0c6",
+      "privatePassFailSkip": [
+        7,
+        0,
+        0
+      ],
+      "privateExeSha256": "75b4241ba834d3960aa21f42e44007431be33e70b83147d62f2464664a065857",
+      "sharedLifecyclePassFailSkip": [
+        3,
+        0,
+        0
+      ],
+      "sharedExeSha256": "b8b41db52707f5e0efaedae370331418eb32791115301b4ec4739d085e18b4fc",
+      "dpi": 96,
+      "devicePixelRatio": 1,
+      "screenshots": 0
+    }
+  },
+  "knownInheritedDeviations": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "parentExpectedSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "inheritedActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "bytes": 36352,
+      "status": "known parent mismatch retained; original report parity unverified"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "parentExpectedSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "inheritedActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "bytes": 46080,
+      "status": "known parent mismatch retained; original report parity unverified"
+    }
+  ],
+  "userAccepted": false,
+  "visualCaptureAuthorized": false,
+  "rollback": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02",
+  "limitations": [
+    "visual inspection pending explicit screenshot-round authorization",
+    "inherited two reimbursement template hashes differ from original parent manifest",
+    "bonus extra 39px historical stress failure",
+    "clean Windows, production accounts and complete original report parity unverified"
+  ],
+  "pptSlideCountClarification": "Documentation-only clarification; frozen candidate manifest retains legacy slides=physicalParts. Candidate, manifest and generated reports were not modified or regenerated."
+}

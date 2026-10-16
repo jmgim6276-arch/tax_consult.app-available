@@ -1,0 +1,295 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/82",
+  "revision": "82-R2",
+  "baseCommit": "f6fd138e11b605a6d16e385f45e36862af55e48a",
+  "checkpoint": "checkpoint/20261016-internet-labor-reference-layout",
+  "applicationExeSha256": "7d19052c22b9c16aaf21127230475f91003b7ce96d77312717f93e5b14dbbd1d",
+  "userAccepted": false,
+  "visualReview": "Passed builder and independent coordinator review of both final main-page captures; original dialogs passed first round. Additional 2/2 captures exhausted.",
+  "native": {
+    "B01": {
+      "pass": 6,
+      "fail": 2,
+      "skip": 0,
+      "exit": 2,
+      "finding": "monthly document 272px > viewport 246px"
+    },
+    "B02": {
+      "pass": 7,
+      "fail": 1,
+      "skip": 0,
+      "exit": 1,
+      "pid": 29728,
+      "finding": "annual visibleRegion immediately after ShowResult; final-state check pending at that stage"
+    },
+    "B03": "cancelled before execution after ownership defect found",
+    "B04": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "pid": 6268,
+      "businessSlots": 2,
+      "settlementCases": 42,
+      "viewports": [
+        [
+          1248,
+          828
+        ],
+        [
+          1360,
+          860
+        ]
+      ],
+      "animationMs": 220,
+      "finalStateWaitMs": 250,
+      "scope": "full original text, document bounds, visibleRegion after animation; ABA input restoration and unique employed control"
+    }
+  },
+  "engineRegression": {
+    "pass": 15,
+    "fail": 0,
+    "skip": 0
+  },
+  "staticChecks": {
+    "count": 9,
+    "allExitZero": true
+  },
+  "package": {
+    "healthExit": 0,
+    "healthPid": 6828,
+    "installExit": 0,
+    "installPid": 20924,
+    "platform": "offscreen",
+    "articles": 149,
+    "contracts": 1506,
+    "reports": 4,
+    "mainWindowCreated": false,
+    "utcStartEnd": "not recorded; cannot reconstruct",
+    "firstDirectGuiLaunch": "no reliable exit code or PID captured; not counted as passed; later explicit process handle evidence used"
+  },
+  "evidence": [
+    {
+      "path": "build/internet-labor-test/r2-before.txt",
+      "sha256": "ca4171f9ec651950d8dd080d08f629f10010b66cf7bcc7d92545fb5858e21182"
+    },
+    {
+      "path": "build/internet-labor-test/r2-ownership-before.txt",
+      "sha256": "c9d7fe9b15300805d27ea85f1ecd6eafd1d2d23fce288bd16269fb00c3690e9d"
+    },
+    {
+      "path": "build/internet-labor-test/r2-ownership-after.txt",
+      "sha256": "d3809557196a68779b3114e5a90dcd758d7c0ebf54117093c1700cf4893cf6ec"
+    },
+    {
+      "path": "build/internet-labor-test/r2-native-v2.txt",
+      "sha256": "9648e2c4f28497b0b5af81a7dce8fda66493dc66d509191fbf7bcd5340faa1ca"
+    },
+    {
+      "path": "build/internet-labor-test/r2-native-v2-process.txt",
+      "sha256": "ca9f5074d154ec388f6606202077030322c98f46f3404c4b82163222f1e23649"
+    },
+    {
+      "path": "build/internet-labor-test/r2-native-v3.txt",
+      "sha256": "aa296d27f67046740da4e6910155aab2b03258139990b32faee132f8b8fabfef"
+    },
+    {
+      "path": "build/internet-labor-test/r2-native-v3-process.txt",
+      "sha256": "8cab96d2103e168efa378b57f514d0716d1410ccf8ab23baa5ac5e47d156392f"
+    },
+    {
+      "path": "build/internet-labor-test/r2-native-v6.txt",
+      "sha256": "7240e6f9766f23003d22e812ead30205af8158ed8fb214d988b5d9d6ab67b37e"
+    },
+    {
+      "path": "build/internet-labor-test/r2-native-v6-process.txt",
+      "sha256": "9f67e7371bc4c70e0a366c938d8b111cd8ea64ea6dcf7b3d4fd6a27cb15620a0"
+    },
+    {
+      "path": "build/internet-labor-test/r2-engine.txt",
+      "sha256": "26215b4a8b6c07786f1cc1319464c3d9f3ccb5ee6f83f4447c3a74d0e92cd2b7"
+    },
+    {
+      "path": "build/internet-labor-test/r2-candidate-health-verified.json",
+      "sha256": "1591879d7a552ad2e85aea668db0cf804dc10b472fd1f46f9b3fa9f338b57aaa"
+    },
+    {
+      "path": "build/internet-labor-test/r2-candidate-install-verified.json",
+      "sha256": "ab525b4e493e3a73ca42f43d67513b1b0f0228bae11bcbef59fcc888e1a24b48"
+    },
+    {
+      "path": "build/internet-labor-test/r2-candidate-install-process.json",
+      "sha256": "02a7fc8ef1e173664cd9a985bc95a2bc57574fc6a6a3d3af0c4ca6f4feaa9e66"
+    },
+    {
+      "path": "build/internet-labor-test/r2-visual-user-approval.json",
+      "sha256": "b64f3b1e65818ec1b02032cfa41a0e95c0bcd023970502c5004fd77f3f46f1a5"
+    },
+    {
+      "path": "build/internet-labor-test/r2-approved-visual-20261016-v2/deduction-settings.png",
+      "sha256": "82cb2f35f5c8d561b7a76f70f7689eac6f5cb211ff3169ad3c18c5befb72e302"
+    },
+    {
+      "path": "build/internet-labor-test/r2-approved-visual-20261016-v2/result-1248x828.png",
+      "sha256": "62833874bd0180df3b1d3af491b9cd3b32563ce560cd33b20ce8280b116323b8"
+    },
+    {
+      "path": "build/internet-labor-test/r2-approved-visual-20261016-v2/result-1360x860.png",
+      "sha256": "78fce2b1748c821b43c9f90e93d1e376eb67ea4dea0eab194020e8033b5153f5"
+    },
+    {
+      "path": "build/internet-labor-test/r2-approved-visual-20261016-v2/social-settings.png",
+      "sha256": "20376c78b03552febc9e56d4e1c06458d4c1a936ae0b1929ad2f9b66391ae540"
+    },
+    {
+      "path": "build/internet-labor-test/r2-approved-main-20261016/result-1248x828.png",
+      "sha256": "e278ca009b1353a73a78cdd494e9d9413f6b58f3206da1658d8bf47f928860e7"
+    },
+    {
+      "path": "build/internet-labor-test/r2-approved-main-20261016/result-1360x860.png",
+      "sha256": "6dec52246eba4e1084811acfaec27366751e5e66c1796b5e618e7cf6299a280e"
+    }
+  ],
+  "visualApprovals": [
+    {
+      "questionItemId": "call_7ede3f3dcb144bdda75ddfea9f8d4264:0",
+      "budget": 4,
+      "used": 4,
+      "mainResult": "failed",
+      "dialogs": "passed"
+    },
+    {
+      "questionItemId": "call_e54085d422c7411e91d42d85c1ad3d2e:0",
+      "budget": 2,
+      "used": 2,
+      "scope": "main pages only",
+      "builderResult": "passed"
+    }
+  ],
+  "followupNative": {
+    "paintBefore": {
+      "pass": 2,
+      "fail": 1,
+      "skip": 0,
+      "pid": 24092,
+      "process": "UTC start: 2026-10-16T06:40:41.1595853Z\nUTC end: 2026-10-16T06:40:46.9801018Z\nExit: 1",
+      "log": "build\\internet-labor-test\\r2-paint-before.txt",
+      "sha256": "c44b5cc725fdfb402170a2fbd1578a33646340395bae2fcf3ccdbd3953b32b8c"
+    },
+    "fullSevenSlots": {
+      "pass": 8,
+      "fail": 1,
+      "skip": 0,
+      "pid": 38828,
+      "process": "UTC start: 2026-10-16T06:46:27.4093146Z\nUTC end: 2026-10-16T06:47:03.4966910Z\nExit: 1",
+      "log": "build\\internet-labor-test\\r2-final-native.txt",
+      "sha256": "9b4ddfc4b18d1843d38178d2f02c6b1e688d79f6129de8ddcd96addfca799eb3"
+    },
+    "heightAttempt": {
+      "pass": 3,
+      "fail": 1,
+      "skip": 0,
+      "pid": 31116,
+      "process": "UTC start: 2026-10-16T06:50:31.8643470Z\nUTC end: 2026-10-16T06:50:38.5298600Z\nExit: 1",
+      "log": "build\\internet-labor-test\\r2-config-height-native.txt",
+      "sha256": "4d43578233880dd060cf62b7b0b0ccf92e39a6c7506e6de02739165c8e48d19a"
+    },
+    "diagnostic": {
+      "pass": 2,
+      "fail": 1,
+      "skip": 0,
+      "pid": 24996,
+      "process": "UTC start: 2026-10-16T06:55:57.2131783Z\nUTC end: 2026-10-16T06:55:59.4444066Z\nExit: 1",
+      "log": "build\\internet-labor-test\\r2-diagnostic-native.txt",
+      "sha256": "1e726bf47491c6967907c67d41cd7b70e341848bff768fdd1defa284b12edc2d"
+    },
+    "iconAlignment": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "pid": 15112,
+      "process": "UTC start: 2026-10-16T07:01:02.6500005Z\nUTC end: 2026-10-16T07:01:07.3562029Z\nExit: 0",
+      "log": "build\\internet-labor-test\\r2-icon-align-native.txt",
+      "sha256": "85766d3710c4f09a9edf9f55486725e341c777b9fc7ae67c5943ac3419b21db9"
+    },
+    "visualMain": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "pid": 26840,
+      "process": "UTC start: 2026-10-16T07:02:34.6137270Z\nUTC end: 2026-10-16T07:02:37.9889304Z\nExit: 0",
+      "log": "build\\internet-labor-test\\r2-visual-main.txt",
+      "sha256": "cd506301372e8a7682429160a8bb8c08db722cdbdd56c71e587a531f0847e33c"
+    }
+  },
+  "correction": "Unitless Qt rich-text line height overlapped paragraphs; changed to percentage. Local input min-height avoids workspace QSS conflict. Fixed 20px edit icons capped horizontal row height; vertical center alignment restores input actual24/minimum23/contents22/font19 at both sizes. ComputedFieldStyle hypothesis withdrawn: not used in this scenario.",
+  "retainedFailures": [
+    "Original four-image visual failure",
+    "B05/B06/B07 failures",
+    "Offscreen modal QMessageBox crash; native modal passed",
+    "First after-fix build reused stale timestamp; not valid fixed-build evidence",
+    "Historical global UI baseline failures; not a whole-product UI pass"
+  ],
+  "notExecuted": [
+    "B03 canceled",
+    "B08 superseded before ACK; v2 B09 ran",
+    "Malformed paint command v1 never ran",
+    "First visual command transcription failure launched no process and made no image"
+  ],
+  "sourceFreeze": [
+    {
+      "path": "app/internetlaborpanel.h",
+      "sha256": "0163c15ccef98d528899adabbe4639a26d4fd09f814d2be284ef2cf62797472a"
+    },
+    {
+      "path": "app/smarttaxworkspace.cpp",
+      "sha256": "5fe97f7bcfed3f9d68c206582fb24d432e1be57d62a653ab84da668e9ee90eab"
+    },
+    {
+      "path": "app/smarttaxworkspace.h",
+      "sha256": "f7cd8a2e258fe0c7b8e8cc05784df74947941ef332dde23d0dc39439c2969220"
+    },
+    {
+      "path": "tests/internet-labor-test.cpp",
+      "sha256": "1511281384fac53bd7ba6becc8defecbe002564ba4fa3ed2592b7d0453429f18"
+    },
+    {
+      "path": "tests/internet-labor-test.pro",
+      "sha256": "1f61ac07218a2c9ab03149cfc65050a3e8a11aa9ffbbe5b8fb5e3fae59a8643e"
+    }
+  ],
+  "finalPackageHealth": {
+    "pid": 2660,
+    "sourceCommit": "74488c4800e99c7c39caf30f49988a4153006430",
+    "exitCode": 0,
+    "manifestSha256": "8C46602B34751584F8C3CC58B769436FC0A072DB49CA73AF69F31BBDD7EEB009",
+    "exeSha256": "7D19052C22B9C16AAF21127230475F91003B7CE96D77312717F93E5B14DBBD1D",
+    "utcEnd": "2026-10-16T07:07:52.1308732Z",
+    "platform": "offscreen",
+    "scope": "dependency health only; no main window",
+    "released": true,
+    "utcStart": "2026-10-16T07:07:43.2578565Z",
+    "evidenceSha256": "eae52079e047e16df4bed9993061d8933c8e2ae34bb83bd9bf941cc3167be6a9"
+  },
+  "finalPackage": {
+    "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_劳务报酬候选_20261016_01\\START.cmd",
+    "sourceCommit": "74488c4800e99c7c39caf30f49988a4153006430",
+    "checkpoint": "checkpoint/20261016-internet-labor-reference-layout",
+    "manifestSha256": "8c46602b34751584f8c3cc58b769436fc0a072db49ca73af69f31bbdd7eeb009",
+    "exeSha256": "7d19052c22b9c16aaf21127230475f91003b7ce96d77312717f93e5b14dbbd1d",
+    "runtimeFiles": 5527,
+    "auxiliaryFiles": 2,
+    "allDeclaredFilesMatched": true,
+    "nativeUiVerified": true,
+    "userAccepted": false
+  },
+  "remoteSourceVerification": {
+    "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/136",
+    "head": "74488c4800e99c7c39caf30f49988a4153006430",
+    "state": "OPEN",
+    "draft": true,
+    "sourceTagPeeledMatches": true,
+    "checks": "3 FAILURE, jobs not started: account payment/spending limit annotations confirmed on all three"
+  },
+  "handoffCheckpoint": "checkpoint/20261016-internet-labor-reference-handoff"
+}

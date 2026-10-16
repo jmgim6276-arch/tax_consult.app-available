@@ -1,0 +1,126 @@
+{
+  "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\企业减资算税_20261015_01\\START.cmd",
+  "sourceCommit": "58c019eceacb71cdf61d09c42ae1425900dd1e32",
+  "sourceCheckpoint": "checkpoint/20261015-capital-reduction-ui-impl",
+  "manifestSha256": "667fefb2bcbb94b86a8bfb389ca6e792a3364a1eb9b6c091d1cd7c3e15c0266e",
+  "exeSha256": "efd2f7862d9d33265a9e4024cdc90ef8f596b229a1918a4d9267e83f938323eb",
+  "verifiedFiles": 5528,
+  "fileVerification": "all declared sizes and hashes match",
+  "inheritedKnownDifferences": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "expectedSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "actualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "expectedBytes": 36352,
+      "actualBytes": 36352
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "expectedSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "actualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "expectedBytes": 46080,
+      "actualBytes": 46080
+    }
+  ],
+  "runtimeLaunch": "Visible direct EXE probe passed: formal title, responsive, six package Qt module hashes, normal close, exit0. START.cmd only statically verified.",
+  "userAcceptance": "pending",
+  "health": {
+    "startId": "I78-CANDIDATE-HEALTH-20261015-B01",
+    "startedUtc": "2026-10-15T11:37:32.9466562Z",
+    "arguments": "--update-health-check 0.2.0.914",
+    "pid": 332,
+    "timedOut": false,
+    "exitCode": 0,
+    "released": true,
+    "error": null,
+    "pngCount": 0,
+    "endedUtc": "2026-10-15T11:37:52.8082862Z"
+  },
+  "healthEvidenceSha256": {
+    "result.json": "1a56d4db0bc065da52262fcd3c48ddc6d7426799481839128bec850bacf2b282",
+    "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "publication": "Push failed repeatedly: connection reset/RPC reset/low-speed timeout. Latest completed remote lookup was 404. No Draft PR submitted.",
+  "windowProbe": {
+    "startId": "I78-CANDIDATE-WINDOW-20261015-B01",
+    "startedUtc": "2026-10-15T11:45:07.9034746Z",
+    "pid": 3096,
+    "mainWindow": null,
+    "responding": false,
+    "qtModules": [],
+    "normalClose": false,
+    "timedOut": true,
+    "exitCode": -1,
+    "released": true,
+    "error": "No main window within 30s",
+    "pngCount": 0,
+    "endedUtc": "2026-10-15T11:45:38.6650926Z"
+  },
+  "windowEvidenceSha256": {
+    "result.json": "db3f9b491b057a4a603c433918448f3222ff4751003da3d4bd0770ba045cfc87",
+    "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "launcher": "START.cmd statically points to program/caishui-ui-shell.exe; not executed",
+  "visibleWindowProbe": {
+    "startId": "I78-CANDIDATE-VISIBLE-20261015-B01",
+    "startedUtc": "2026-10-15T12:16:10.1676928Z",
+    "pid": 12924,
+    "mainWindow": 1774164,
+    "responding": true,
+    "qtModules": [
+      "C:\\Users\\10255\\Documents\\财税分析工具验收\\企业减资算税_20261015_01\\program\\Qt5Gui.dll",
+      "C:\\Users\\10255\\Documents\\财税分析工具验收\\企业减资算税_20261015_01\\program\\Qt5Core.dll",
+      "C:\\Users\\10255\\Documents\\财税分析工具验收\\企业减资算税_20261015_01\\program\\Qt5Xml.dll",
+      "C:\\Users\\10255\\Documents\\财税分析工具验收\\企业减资算税_20261015_01\\program\\Qt5Widgets.dll",
+      "C:\\Users\\10255\\Documents\\财税分析工具验收\\企业减资算税_20261015_01\\program\\platforms\\qwindows.dll",
+      "C:\\Users\\10255\\Documents\\财税分析工具验收\\企业减资算税_20261015_01\\program\\Qt5Svg.dll"
+    ],
+    "normalClose": true,
+    "timedOut": false,
+    "exitCode": 0,
+    "released": true,
+    "error": null,
+    "pngCount": 0,
+    "mainWindowTitle": "凯旋创智财税专家v3.  v0.2.0.914",
+    "moduleEnumeration": "Toolhelp32Snapshot MODULE|MODULE32",
+    "moduleHashes": [
+      {
+        "sha256": "1119fe5a23792383d2216ff6c74bf7a2326debae0394f6353d842339a0f06d81",
+        "path": "program/Qt5Gui.dll"
+      },
+      {
+        "sha256": "9eb1e2ca6faf47cd58c882d2b859e4322c75d92709a2f38a906e9637ebf774d0",
+        "path": "program/Qt5Core.dll"
+      },
+      {
+        "sha256": "17f1b9fcf1e2bd1d9677677cf45522759574fc2488b05fc9b7af695059bb06cd",
+        "path": "program/Qt5Xml.dll"
+      },
+      {
+        "sha256": "bc1c0613806fec93d3ac91f9f427d31c975c23fe6375c7357fa3504390544c88",
+        "path": "program/Qt5Widgets.dll"
+      },
+      {
+        "sha256": "1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f",
+        "path": "program/platforms/qwindows.dll"
+      },
+      {
+        "sha256": "b30647787f813be056fe34efaa0bd4a501d21d317a62a1a0e97b038ef72ea302",
+        "path": "program/Qt5Svg.dll"
+      }
+    ],
+    "endedUtc": "2026-10-15T12:16:13.6081608Z"
+  },
+  "visibleWindowEvidenceSha256": {
+    "result.json": "3f5415cfb4c514151a56af67a582ade5af4d490bcea7b124b5b937e411d898e1",
+    "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "diagnostic": {
+    "resultSha256": "ffba0b916df339cb90e50ccfdf3556fd60e6cdeb059f0bb9585b298ef54de7d5",
+    "samplesSha256": "bb2aa69aabe422b5e0b30c48e093bd0c785370886fdc70d6dababae6c103fcfb",
+    "finding": "Hidden formal window exists; Process.MainWindowHandle=0. Diagnostic terminated own process; not normal close."
+  }
+}

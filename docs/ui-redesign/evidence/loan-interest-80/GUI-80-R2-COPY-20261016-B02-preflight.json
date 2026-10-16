@@ -1,0 +1,10 @@
+{
+  "startId": "GUI-80-R2-COPY-20261016-B02",
+  "status": "preflight-failed",
+  "exitCode": 1,
+  "processStarted": false,
+  "captures": 0,
+  "error": "Identity guard rejected: computed LF string hash differed from actual CRLF file bytes",
+  "actualIdentitySha256": "815840E57ACF32A34FBB106A4649F95BC39715C6A7A11BC2EBBEC2F08FD09E9D",
+  "next": "Correct guard using actual byte hash; require new coordinator execution ID"
+}

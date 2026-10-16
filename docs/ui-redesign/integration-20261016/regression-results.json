@@ -1,0 +1,487 @@
+[
+  {
+    "run": "baseline65-two-slots",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      3,
+      1,
+      0
+    ],
+    "exeSha256": "6a6173476b1d21f786d2d5e4713d9c74d7cd21ef9551ab952f32536758311e3d",
+    "failures": [
+      "FAIL!  : IndividualTaxPanelTest::inlineGeometryAndNavigation() '!Save(*panel,3)->isEnabled()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "baseline67-social",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      2,
+      1,
+      0
+    ],
+    "exeSha256": "6c48603c26dc661981336c03364adaa3c1264adf77d0e61451cd1054b218c262",
+    "failures": [
+      "FAIL!  : SmartTaxTest::intermediarySocialDialog() 'report->isEnabled()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "baseline86-geometry",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      2,
+      1,
+      0
+    ],
+    "exeSha256": "65a7b20dc90d749934562ab67e075924217613ca33bd45abdd3f436ceb1026f3",
+    "failures": [
+      "FAIL!  : VehicleTradeTest::workspaceAndGeometry() Compared values are not the same"
+    ]
+  },
+  {
+    "run": "cross-final",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      44,
+      0,
+      0
+    ],
+    "exeSha256": "0f9c05ff601b4a681e0ce78a547d72204a1a8ace4141afb7b04f020b1d5cb1eb",
+    "failures": []
+  },
+  {
+    "run": "cross-module-01",
+    "exit": 2,
+    "released": true,
+    "totals": [
+      42,
+      2,
+      0
+    ],
+    "exeSha256": "a1f29604a6e221d393c0c72bce1356beac81f89a369ca93fb1d54140aa7806db",
+    "failures": [
+      "FAIL!  : NextModuleIntegrationTest::crossModuleRestore(vat-cost-1248) Compared values are not the same",
+      "FAIL!  : NextModuleIntegrationTest::crossModuleRestore(vat-cost-1360) Compared values are not the same"
+    ]
+  },
+  {
+    "run": "cross-style-fix",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      4,
+      0,
+      0
+    ],
+    "exeSha256": "0f9c05ff601b4a681e0ce78a547d72204a1a8ace4141afb7b04f020b1d5cb1eb",
+    "failures": []
+  },
+  {
+    "run": "individual-company-unreached",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      4,
+      0,
+      0
+    ],
+    "exeSha256": "78fa14a8f2cf71292182e338db84f27beb913f74b952459cf81eb8988b6cf2c6",
+    "failures": []
+  },
+  {
+    "run": "intermediary-resources",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      4,
+      1,
+      0
+    ],
+    "exeSha256": "4eb11792bec2308088ea0ca7204376606a3b8558c6703c096eed7b674bba02f4",
+    "failures": [
+      "FAIL!  : SmartTaxTest::intermediarySocialDialog() 'report->isEnabled()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "legacy-bonus-planning-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      13,
+      1,
+      1
+    ],
+    "exeSha256": "29b5c486024cbde49877633b6ad67d34dae0938e052ef9ac918121449468976d",
+    "failures": [
+      "FAIL!  : BonusPlanningTest::minimumNativeWindowKeepsWholePage(extra-height-loss39) '(fits())' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "legacy-monthly-employee-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      8,
+      0,
+      0
+    ],
+    "exeSha256": "b6566ca87184804d98e49246b6020ee1ef1bcf456b8ddcddea9630f848754832",
+    "failures": []
+  },
+  {
+    "run": "legacy-monthly-payroll-panel-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      5,
+      1,
+      0
+    ],
+    "exeSha256": "d3176c00227f268bc122fbc410ac4ac18873a9bccabb9e501f45f515e898d8c1",
+    "failures": [
+      "FAIL!  : MonthlyPayrollPanelTest::allEmployeesExportAndPageState() 'reader.Read(path,workbook,error)' returned FALSE. (未找到 Excel 解析组件 excel-parser.exe，请重新安装完整业务版)"
+    ]
+  },
+  {
+    "run": "legacy-multi-source-income-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      22,
+      0,
+      1
+    ],
+    "exeSha256": "6c785de085bdd1fbc31d704c1bc2f752ebd4fae191e9469d537f148ddb824760",
+    "failures": []
+  },
+  {
+    "run": "legacy-salary-measurement-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      51,
+      0,
+      0
+    ],
+    "exeSha256": "5ba7cf8bbbb9f063f27eed4e75de95d33e047ed9d940926a215a1809f2fd6a6b",
+    "failures": []
+  },
+  {
+    "run": "legacy-salary-raise-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      12,
+      0,
+      1
+    ],
+    "exeSha256": "e2839dae494d42cf11b3901ae98359294a8412ccb5f00f22f3368df5ed66a719",
+    "failures": []
+  },
+  {
+    "run": "module-affiliation-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      8,
+      1,
+      1
+    ],
+    "exeSha256": "ac62dac3b8be1c2dc04d20727ed8541ec52958a7e8aa36d61b042c8343be14e6",
+    "failures": [
+      "FAIL!  : AffiliationTest::crossScenarioAndModule() Compared values are not the same"
+    ]
+  },
+  {
+    "run": "module-capital-assessment-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      4,
+      1,
+      1
+    ],
+    "exeSha256": "9595569d819003fc5be4106d8d9ac33c1757d19a8b6b33ffbcdc222ce4f23cc7",
+    "failures": [
+      "FAIL!  : CapitalAssessmentTest::errorsDraftsAndStaleReplies() 'unit->isVisible()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "module-company-closure-ui-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      8,
+      0,
+      0
+    ],
+    "exeSha256": "ae3041787518cc1344e90e1d027dc3c95130758591e5e0150637ffcdd3ed5a51",
+    "failures": []
+  },
+  {
+    "run": "module-individual-company-panel-test",
+    "exit": 3221225477,
+    "released": true,
+    "totals": null,
+    "exeSha256": "78fa14a8f2cf71292182e338db84f27beb913f74b952459cf81eb8988b6cf2c6",
+    "failures": []
+  },
+  {
+    "run": "module-individual-tax-panel-test",
+    "exit": 2,
+    "released": true,
+    "totals": [
+      8,
+      2,
+      1
+    ],
+    "exeSha256": "01304c0e486f28554e216ee676bd20c8709491664a1ed22a8872b6ce136ded5b",
+    "failures": [
+      "FAIL!  : IndividualTaxPanelTest::inlineGeometryAndNavigation() '!Save(*panel,3)->isEnabled()' returned FALSE. ()",
+      "FAIL!  : IndividualTaxPanelTest::workspaceNavigationAndCompleteReport() 'back->isVisible()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "module-internet-labor-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      9,
+      0,
+      0
+    ],
+    "exeSha256": "c2c6cda167cbd28a700879cb818227f7280b2e401366a581d53d6aa8dc058a7f",
+    "failures": []
+  },
+  {
+    "run": "module-invoice-tax-panel-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      7,
+      0,
+      0
+    ],
+    "exeSha256": "5836dcd40f365390858aeb000b3b633450092cbbf4b9404ab82b0ff91756e81b",
+    "failures": []
+  },
+  {
+    "run": "module-invoice-uplift-panel-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      12,
+      0,
+      1
+    ],
+    "exeSha256": "dfd78273ce1a65b4fef699d39ee51a5f6a87d0066e6cc022e708d534e8d95d51",
+    "failures": []
+  },
+  {
+    "run": "module-loan-interest-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      10,
+      0,
+      2
+    ],
+    "exeSha256": "45f97e3ef0b9de1856ea6264a94d8c52680d5def27542287dee111d43c303199",
+    "failures": []
+  },
+  {
+    "run": "module-personal-invoice-test",
+    "exit": 2,
+    "released": true,
+    "totals": [
+      9,
+      2,
+      0
+    ],
+    "exeSha256": "c57d64ffcf3b3b920435822d33a812b76d017168734604e9f151a1da9dd23ec7",
+    "failures": [
+      "FAIL!  : PersonalInvoiceTest::copyResultsAndMaterialActions() Compared values are not the same",
+      "FAIL!  : PersonalInvoiceTest::deductionMonthlyAmountAndQualificationCancel() 'DeductionItems::Load().IsValid()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "module-procurement-panel-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      6,
+      1,
+      0
+    ],
+    "exeSha256": "6262b2f7ca86f528c11ed3e7a14f78ee9160f3732dbfb015ad49ebe951338f32",
+    "failures": [
+      "FAIL!  : ProcurementPanelTest::workspaceSwitchAndRestore() 'unit->isVisible()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "module-property-rental-ui-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      7,
+      1,
+      0
+    ],
+    "exeSha256": "defcf4ae95bf0d6be79c58da6d070265805e4a7f6bb9cb435298b4307293f120",
+    "failures": [
+      "FAIL!  : PropertyRentalUiTest::lifecycle() '!unit->isHidden()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "module-property-sale-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      7,
+      0,
+      0
+    ],
+    "exeSha256": "39ba156bf9a8554b13013faa71beed0410b4cb6be7c0bdd9dd2864b8d0c70015",
+    "failures": []
+  },
+  {
+    "run": "module-retirement-pension-test",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      11,
+      0,
+      1
+    ],
+    "exeSha256": "f2491b0b86a06ec51cbc134d0d86660f08d6d081db1e0d23d379e28ce0f61aef",
+    "failures": []
+  },
+  {
+    "run": "module-tax-burden-panel-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      6,
+      1,
+      0
+    ],
+    "exeSha256": "ea3dabf8f817ba2dfc16a1e5f16e70ed4c76cd71e9f0c9b3a890a909772f2985",
+    "failures": [
+      "FAIL!  : TaxBurdenPanelTest::helpResources() '!directory.isEmpty()' returned FALSE. (Set SYY_TAX_BURDEN_HELP_PATH to the restored original resources)"
+    ]
+  },
+  {
+    "run": "module-tax-cost-panel-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      7,
+      1,
+      1
+    ],
+    "exeSha256": "aa1d004e0dd472b0af5b629a3d85c95ba734dff8abcb095980cfa5887b648dd6",
+    "failures": [
+      "FAIL!  : TaxCostTest::hostAndGeometry() 'workspace->findChild<QComboBox*>(\"smartTaxUnit\")->isVisible()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "module-vehicle-rental-test",
+    "exit": 3,
+    "released": true,
+    "totals": [
+      5,
+      3,
+      0
+    ],
+    "exeSha256": "58e054a1f40826069fe9ed98b7d6db5e5ff7797272825ccda22fbbeb28672426",
+    "failures": [
+      "FAIL!  : VehicleRentalTest::completeResultAndAba() Compared values are not the same",
+      "FAIL!  : VehicleRentalTest::capture() '!directory.isEmpty()' returned FALSE. (Explicit coordinator-authorized capture directory required)",
+      "FAIL!  : VehicleRentalTest::captureWageDialog() '!directory.isEmpty()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "module-vehicle-trade-test",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      6,
+      1,
+      0
+    ],
+    "exeSha256": "3cad0017e1fe798de7463b601e3915aec6b363c2360abfc619805525e4137541",
+    "failures": [
+      "FAIL!  : VehicleTradeTest::workspaceAndGeometry() Compared values are not the same"
+    ]
+  },
+  {
+    "run": "monthly-worker-resource",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      3,
+      0,
+      0
+    ],
+    "exeSha256": "d3176c00227f268bc122fbc410ac4ac18873a9bccabb9e501f45f515e898d8c1",
+    "failures": []
+  },
+  {
+    "run": "personal-deduction-resource",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      3,
+      0,
+      0
+    ],
+    "exeSha256": "c57d64ffcf3b3b920435822d33a812b76d017168734604e9f151a1da9dd23ec7",
+    "failures": []
+  },
+  {
+    "run": "shared-contracts",
+    "exit": 3,
+    "released": true,
+    "totals": [
+      21,
+      3,
+      1
+    ],
+    "exeSha256": "4eb11792bec2308088ea0ca7204376606a3b8558c6703c096eed7b674bba02f4",
+    "failures": [
+      "FAIL!  : SmartTaxTest::intermediaryReportContract() 'reportError.isEmpty()' returned FALSE. (详细报告原版插图缺失：gzss_step1.png)",
+      "FAIL!  : SmartTaxTest::intermediaryCompleteResults() '!expected.reportHtml.isEmpty()' returned FALSE. ()",
+      "FAIL!  : SmartTaxTest::intermediarySocialDialog() 'report->isEnabled()' returned FALSE. ()"
+    ]
+  },
+  {
+    "run": "shared-lifecycle-02",
+    "exit": 1,
+    "released": true,
+    "totals": [
+      2,
+      1,
+      0
+    ],
+    "exeSha256": "4eb11792bec2308088ea0ca7204376606a3b8558c6703c096eed7b674bba02f4",
+    "failures": [
+      "FAIL!  : SmartTaxTest::uiLifecycleAndCapture() '(fieldsFit())' returned FALSE. (company-closure conditional fields overlap actions: taxpayer)"
+    ]
+  },
+  {
+    "run": "tax-burden-help-resource",
+    "exit": 0,
+    "released": true,
+    "totals": [
+      3,
+      0,
+      0
+    ],
+    "exeSha256": "ea3dabf8f817ba2dfc16a1e5f16e70ed4c76cd71e9f0c9b3a890a909772f2985",
+    "failures": []
+  }
+]

@@ -1,0 +1,9 @@
+********* Start testing of CapitalAssessmentTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : CapitalAssessmentTest::initTestCase()
+FAIL!  : CapitalAssessmentTest::completeResultAndGeometry() 'height<=result->viewport()->height()' returned FALSE. (kind 0 document 342.656 viewport 328)
+..\..\tests\capital-assessment-test.cpp(116) : failure location
+PASS   : CapitalAssessmentTest::errorsDraftsAndStaleReplies()
+PASS   : CapitalAssessmentTest::cleanupTestCase()
+Totals: 3 passed, 1 failed, 0 skipped, 0 blacklisted, 1848ms
+********* Finished testing of CapitalAssessmentTest *********

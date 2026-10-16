@@ -1,0 +1,123 @@
+﻿{
+    "source":  "c08edd0a7e0f6d831bfb5c473a5197e84d906afc",
+    "checkpoint":  "checkpoint/20261014-property-rental-page-source",
+    "pr":  "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/127",
+    "remoteHeadVerified":  true,
+    "remotePeeledTagVerified":  true,
+    "remoteChecks":  {
+                         "status":  "3 FAILURE",
+                         "reason":  "GitHub jobs not started because account payments failed or spending limit needs increase"
+                     },
+    "staticChecks":  {
+                         "value":  [
+                                       {
+                                           "check":  "header-syntax",
+                                           "exitCode":  0
+                                       },
+                                       {
+                                           "check":  "python-reference",
+                                           "exitCode":  0
+                                       },
+                                       {
+                                           "check":  "report-period",
+                                           "exitCode":  0
+                                       },
+                                       {
+                                           "check":  "report-output-path",
+                                           "exitCode":  0
+                                       },
+                                       {
+                                           "check":  "report-assets",
+                                           "exitCode":  0
+                                       },
+                                       {
+                                           "check":  "business-adapter",
+                                           "exitCode":  0
+                                       },
+                                       {
+                                           "check":  "input-pipeline",
+                                           "exitCode":  0
+                                       },
+                                       {
+                                           "check":  "excel-parser-build",
+                                           "exitCode":  0
+                                       },
+                                       {
+                                           "check":  "ui-shell",
+                                           "exitCode":  0
+                                       }
+                                   ],
+                         "Count":  9
+                     },
+    "originalNumeric":  {
+                            "status":  "passed",
+                            "scenarioContracts":  54,
+                            "total":  8745,
+                            "propertyRental":  3168
+                        },
+    "originalText":  {
+                         "status":  "same-input full text passed",
+                         "cases":  3168,
+                         "sourceSha256":  "b64e1e20b909a0b27eb5b5a74368025c007d9b67248816ba816ca08080eaadec"
+                     },
+    "privateOffscreen":  {
+                             "skip":  0,
+                             "pass":  5,
+                             "limitation":  "offscreen lacks fonts; not native visual proof",
+                             "fail":  0
+                         },
+    "sharedOffscreen":  {
+                            "baselineResult":  "2 pass/1 fail/0 skip",
+                            "fail":  1,
+                            "pass":  4,
+                            "failure":  "monthlyEmployeeTable vertical maximum 1 vs 0, smart-tax-test.cpp:3909",
+                            "baselineReproduced":  true,
+                            "skip":  0,
+                            "baselineTree":  "caishui-module-integration-20261013; app/tests identical to11d"
+                        },
+    "package":  {
+                    "userAccepted":  false,
+                    "reports":  "financial/tax HTML/PPTX generated",
+                    "path":  "C:/Users/10255/Documents/财税分析工具验收/房屋出租算税_内部候选_20261014_01",
+                    "installExit":  0,
+                    "platform":  "offscreen",
+                    "healthExit":  0,
+                    "exe":  "08e43755bd5b53318e729f48d125fda052d261e998cc1a5420f0d62c0f0d8849",
+                    "manifest":  "5cb29c155a869b6feba8a72d41bc254ed8e2dcc641e68294a9e2f6fdaa030775",
+                    "declaredFilesVerified":  5529
+                },
+    "visual":  {
+                   "viewports":  [
+                                     "1248x828",
+                                     "1360x860"
+                                 ],
+                   "roundsAllowed":  2,
+                   "roundsUsed":  1,
+                   "native":  "passed: GUI-76-R1-20261014-2019 private native Qt test harness",
+                   "testExeSha256":  "fbd5a507f8f4da3626d954899a1bad47b92a9272eda857349a6f60415dec6101",
+                   "tests":  {
+                                 "precheck":  "5 passed/0 failed/0 skipped, exit 0",
+                                 "visual":  "5 passed/0 failed/0 skipped, exit 0",
+                                 "initialPathFailure":  "-1073741515 before entering tests; corrected PATH; no screenshots"
+                             },
+                   "screenshots":  [
+                                       {
+                                           "window":  "1248x828",
+                                           "viewport":  "991x386",
+                                           "documentHeight":  178,
+                                           "file":  "property-rental-1248.png",
+                                           "bytes":  91722,
+                                           "sha256":  "51e670952d7a091d8f508e0e45075d96aaea7510dc64639f247520ae8e9ade9e"
+                                       },
+                                       {
+                                           "window":  "1360x860",
+                                           "viewport":  "1103x418",
+                                           "documentHeight":  178,
+                                           "file":  "property-rental-1360.png",
+                                           "bytes":  92753,
+                                           "sha256":  "4981322641ffe66143c632ccec5550d792a622ccd91819f922a08b572026a3a3"
+                                       }
+                                   ],
+                   "coordinatorSlot":  "released; no package-window or shared GUI tests"
+               }
+}

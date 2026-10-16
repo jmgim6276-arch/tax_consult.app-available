@@ -1,0 +1,52 @@
+﻿{
+    "batch":  "I71-CANDIDATE-WINDOW-20261015-B01",
+    "started":  "2026-10-15T22:14:06.8299963+08:00",
+    "ended":  "2026-10-15T22:14:10.5445937+08:00",
+    "elapsedSeconds":  3.7139715,
+    "pid":  19056,
+    "processExit":  0,
+    "timedOut":  false,
+    "cleanupFailed":  false,
+    "remainingCandidateProcesses":  [
+
+                                    ],
+    "unrelatedCandidateConflicts":  [
+
+                                    ],
+    "trackedPids":  [
+                        19056
+                    ],
+    "pidReleased":  true,
+    "exeSha256":  "D5B016E2927A7B9B23B490F85D938D1E653029E87A9A2427D1653E442BB5E35B",
+    "manifestSha256":  "3495DF465BD9AD54ACFAD8FD1AC7A378982412CFEBFD54EF92B0E48E1A4F4E38",
+    "mainWindowHandle":  4656680,
+    "mainWindowTitle":  "凯旋创智财税专家v3.  v0.2.0.914",
+    "responsive":  true,
+    "closedNormally":  true,
+    "qtModules":  [
+                      {
+                          "path":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体公司对比_20261015_02\\program\\Qt5Core.dll",
+                          "sha256":  "9EB1E2CA6FAF47CD58C882D2B859E4322C75D92709A2F38A906E9637EBF774D0",
+                          "name":  "Qt5Core.dll"
+                      },
+                      {
+                          "path":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体公司对比_20261015_02\\program\\Qt5Gui.dll",
+                          "sha256":  "1119FE5A23792383D2216FF6C74BF7A2326DEBAE0394F6353D842339A0F06D81",
+                          "name":  "Qt5Gui.dll"
+                      },
+                      {
+                          "path":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体公司对比_20261015_02\\program\\Qt5Widgets.dll",
+                          "sha256":  "BC1C0613806FEC93D3AC91F9F427D31C975C23FE6375C7357FA3504390544C88",
+                          "name":  "Qt5Widgets.dll"
+                      },
+                      {
+                          "path":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体公司对比_20261015_02\\program\\platforms\\qwindows.dll",
+                          "sha256":  "1E8BEE94796446160D2F038CC4D3530FB878D86AE0D1864E13ADE762BE1A5D4F",
+                          "name":  "qwindows.dll"
+                      }
+                  ],
+    "screenshotCount":  0,
+    "captureEnvironmentSet":  false,
+    "error":  null,
+    "runnerExit":  0
+}

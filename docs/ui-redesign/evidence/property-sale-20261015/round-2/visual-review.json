@@ -1,0 +1,94 @@
+﻿{
+    "authorization":  "Issue69 user approved up to 2 concentrated rounds; prior round 1/2 retained",
+    "authorizationIssueComment":  "https://github.com/jmgim6276-arch/caishui-suiyue/issues/69#issuecomment-6163633993",
+    "round":  2,
+    "roundsAuthorized":  2,
+    "sourceCommit":  "pending new source checkpoint",
+    "captureSourceSha256":  "9CCF225CC4A3D3043B8FEA3290AF1B26BBA6188864E32EBEF2CD783301852EF6",
+    "captureExeSha256":  "C0E7732B1E54E7D6E8A9AF44C749EC3F8B74753F4401D462747A808BDBFA44C2",
+    "runnerSha256":  "35E06A0AD99055C9010E1F89F07F2FD410371AC8C6E09A591B9B0358139C6BC9",
+    "pid":  51748,
+    "started":  "2026-10-15T15:32:57.2497256+08:00",
+    "ended":  "2026-10-15T15:33:00.8957700+08:00",
+    "exit":  0,
+    "durationMs":  3646,
+    "qtTestTotals":  "3/0/0",
+    "released":  true,
+    "pngCount":  10,
+    "images":  [
+                   {
+                       "file":  "1248x828-empty.png",
+                       "bytes":  52427,
+                       "sha256":  "C5F0153DF0DD95360658277F153125DAD5E251BE04FF200180249DB256F42A1F",
+                       "resolution":  "1248x828"
+                   },
+                   {
+                       "file":  "1248x828-error.png",
+                       "bytes":  58122,
+                       "sha256":  "38598C106EACB375E46758BC87640B4F20A449EB115076B8589E110D77F97EFD",
+                       "resolution":  "1248x828"
+                   },
+                   {
+                       "file":  "1248x828-extras.png",
+                       "bytes":  5435,
+                       "sha256":  "AB1188FC37511D291540858D5021D98997BB609D4CE67D41CCB519896BA936CA",
+                       "resolution":  "650x165"
+                   },
+                   {
+                       "file":  "1248x828-non-residential.png",
+                       "bytes":  54282,
+                       "sha256":  "AE3218975F3D157F7F83D625EB358AB108C8303AFCBB98641E2586A4B9858338",
+                       "resolution":  "1248x828"
+                   },
+                   {
+                       "file":  "1248x828-residential.png",
+                       "bytes":  54547,
+                       "sha256":  "FDDF0027CFCDD07AC71FF1901ECAA2B90EE04A4506F5B234422FCECE6A4C4DA5",
+                       "resolution":  "1248x828"
+                   },
+                   {
+                       "file":  "1360x860-empty.png",
+                       "bytes":  53288,
+                       "sha256":  "AD15D0EB088FB81341571FE32D14F35CA726F33978736B3C0EDA743E9FAD9A68",
+                       "resolution":  "1360x860"
+                   },
+                   {
+                       "file":  "1360x860-error.png",
+                       "bytes":  59008,
+                       "sha256":  "42FE630D202FEA91A47399B7A5415A709E852ED3694D44B16B5222CCB52825BA",
+                       "resolution":  "1360x860"
+                   },
+                   {
+                       "file":  "1360x860-extras.png",
+                       "bytes":  5435,
+                       "sha256":  "AB1188FC37511D291540858D5021D98997BB609D4CE67D41CCB519896BA936CA",
+                       "resolution":  "650x165"
+                   },
+                   {
+                       "file":  "1360x860-non-residential.png",
+                       "bytes":  55839,
+                       "sha256":  "3DE1B52634641702EEED9A318430407248CB74E329CDF305D323581A12D52D66",
+                       "resolution":  "1360x860"
+                   },
+                   {
+                       "file":  "1360x860-residential.png",
+                       "bytes":  53702,
+                       "sha256":  "C1590203C2D4B9306021053963012FE07AAB438CA6D3A21A33239FEC930A0F2A",
+                       "resolution":  "1360x860"
+                   }
+               ],
+    "review":  {
+                   "extras":  "Both extras screenshots were taken after switching to non-residential, so they show the assessed-rate field only. B04 functionally checked residential deed tax and assessed rate are inside the dialog; this screenshot batch does not visually depict residential extras.",
+                   "dialog":  "650x165 dialog frame and shown label/input/buttons fit within captured bounds.",
+                   "error":  "Red input validation text is visible beside the invalid sale-price field and in the result pane.",
+                   "empty":  "Both requested window sizes show the property-sale form with the manual as-of date removed.",
+                   "scope":  "This is the final authorized screenshot round 2/2; no further screenshot round is covered by the existing allowance.",
+                   "residential":  "Residential deed tax is not on the main form as intended. Result-body screenshot was captured during progressive reveal and shows only the initial line; it does not establish full-body visual fit.",
+                   "nonResidential":  "Deed tax is visible in the non-residential main form without overlap. Result-body screenshot was captured during progressive reveal; it does not establish full-body visual fit."
+               },
+    "userAcceptance":  "pending",
+    "metadataSha256":  "FDA2940762CCBCB24187754FB60CCE1B9F05ECC9C61146B53800847052085713",
+    "stdoutSha256":  "77270EDC919C088CE0C8669977586541277EBC6FD8CABF97809E8062CAD5AE90",
+    "stderrSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "runEvidencePath":  "../runs/issue69-date-capture-round2-metadata.json"
+}

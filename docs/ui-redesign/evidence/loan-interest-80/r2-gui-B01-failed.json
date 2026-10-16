@@ -1,0 +1,19 @@
+{
+    "startId":  "GUI-80-R2-NOCAP-20261016-B01",
+    "startedUtc":  "2026-10-16T03:55:33.1364468Z",
+    "captureCount":  0,
+    "status":  "failed",
+    "exitCode":  1,
+    "forcedTermination":  false,
+    "slots":  [
+                  "independentResultsAndSave",
+                  "conditionsAndDialogs",
+                  "staleAndAba",
+                  "nativeLayout",
+                  "animationLifecycle"
+              ],
+    "pid":  5292,
+    "error":  "Missing/nonzero test exit",
+    "ownedProcessExited":  true,
+    "finishedUtc":  "2026-10-16T03:55:47.3128457Z"
+}

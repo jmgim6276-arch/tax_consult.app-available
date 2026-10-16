@@ -1,0 +1,31 @@
+{
+  "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体户算税_20261015_01\\START.cmd",
+  "sourceCommit": "23e4b64357adc8c60bb33844c4e24d5d3e016bcf",
+  "manifestSha256": "d23b740ec693a71c57a2732e107f5cd56b1252f2c628491d49e2f25aacdf1375",
+  "exeSha256": "e45cfc84d085f9105afa7257fb760743096c9be1fcaa2c44615281f471916860",
+  "runtimeFiles": 5527,
+  "auxiliaryFiles": 4,
+  "fileHashesAfterMetadataUpdate": "passed for 5531 declared package files",
+  "testedManifestSha256": "8f2f9d949af1b7db34a1f2b89fa738bbfbb38ff567fd0140014127f5a3bd9149",
+  "inheritedDifferences": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "oldManifestExpected": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "inheritedActual": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "sourcePackage": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_全模块整合_20261013_01",
+      "status": "preserved actual file; not restored to old manifest"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "oldManifestExpected": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "inheritedActual": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "sourcePackage": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_全模块整合_20261013_01",
+      "status": "preserved actual file; not restored to old manifest"
+    }
+  ],
+  "runtimeChecks": "health and four report generation passed; report structure not run",
+  "userAcceptance": "pending",
+  "visualBudget": "2/2 used",
+  "screenshotsInFollowup": 0,
+  "previousCandidateChanged": false
+}

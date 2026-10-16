@@ -5,6 +5,7 @@
 
 #include "smarttaxengine.h"
 #include "salaryraisepanel.h"
+#include "individualcompanypanel.h"
 #include "librarycatalog.h"
 #include "workauthorization.h"
 #include "bonusplanningstate.h"
@@ -38,6 +39,18 @@ class QVariantAnimation;
 class SalaryMeasurementPanel;
 class BonusPlanningPanel;
 class MonthlyPayrollPanel;
+class IndividualTaxPanel;
+class InvoiceTaxPanel;
+namespace RetirementUi { class Panel; }
+class CapitalAssessmentPanel;
+namespace ProcurementUi { class Panel; }
+class PersonalInvoicePanel;
+class VehicleRentalPanel;
+class AffiliationPanel;
+class LoanInterestPanel;
+namespace TaxCost { class Panel; }
+class VehicleTradePanel;
+class CapitalReductionPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -105,11 +118,42 @@ private:
     void BuildBatchPlanningPanel();
     void BuildBonusPlanningPanel();
     void BuildSalaryRaisePanel();
+    void BuildIndividualCompanyPanel();
+    void BuildPropertyRentalPanel();
+    void BuildVehicleRentalPanel();
+    QPointer<VehicleRentalPanel> m_vehicleRentalPanel;
     void BuildSeverancePanel();
     void UpdateSeveranceResultGeometry();
     void ShowMonthlyPayrollPanel();
+    IndividualTaxPanel* m_individualPanel = nullptr;
+    void ShowInvoiceTaxPanel();
+    InvoiceTaxPanel* m_invoiceTaxPanel = nullptr;
+    void ShowRetirementPanel();
+    RetirementUi::Panel* m_retirementPanel = nullptr;
+    void ShowProcurementPanel();
+    void ShowPersonalInvoicePanel();
+    void ShowAffiliationPanel();
+    AffiliationPanel* m_affiliationPanel = nullptr;
+    void ShowLoanInterestPanel();
+    LoanInterestPanel* m_loanPanel = nullptr;
+    void ShowTaxCostPanel();
+    TaxCost::Panel* m_taxCostPanel = nullptr;
+    void ShowVehicleTradePanel();
+    void ShowCapitalReductionPanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
+    void BuildCapitalAssessmentPanel();
+    void RestoreCapitalAssessmentPage();
+    CapitalAssessmentPanel* m_capitalPanel = nullptr;
+    QList<QPointer<QWidget>> m_capitalVisibleWidgets;
+    QList<int> m_capitalRootStretches;
+    QMargins m_capitalMargins;
+    int m_capitalSpacing = 0;
+    void UpdateInvoiceUpliftGeometry();
+    void OpenInvoiceUpliftMargin();
+    void OpenInvoiceUpliftVat();
+    Qt::ScrollBarPolicy m_invoiceResultVertical = Qt::ScrollBarAsNeeded;
+    Qt::ScrollBarPolicy m_invoiceResultHorizontal = Qt::ScrollBarAsNeeded;
     void UpdateAnnualResultGeometry();
     void ArrangeBossIncomeFields();
     void UpdateBossIncomeResultGeometry();
@@ -129,8 +173,18 @@ private:
     void UpdateAnnualComputedFields();
     void OpenDeductionItems();
     void OpenIncomeFormsSocialContribution();
+    void OpenIntermediarySocialContribution();
     void OpenIncomeFormsDeductionItems();
+    void OpenInternetLaborSocialContribution();
+    void OpenInternetLaborDeductionItems();
     void UpdateIncomeFormsResultGeometry();
+    void UpdateIntermediaryResultGeometry();
+    void OpenIntermediaryDeductionItems();
+    void OpenIntermediaryHelp(const QString& topic,const QString& title);
+    DeductionSnapshot m_intermediaryDeductions;
+    SocialContributionRules m_intermediarySocialRules;
+    bool m_intermediaryReportReady = false;
+    void UpdateInternetLaborResultGeometry();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
     QFrame* m_annualFrameOuter = nullptr;
@@ -185,10 +239,14 @@ private:
     BonusPlanningState m_bonusState;
     QPointer<SalaryRaisePanel> m_salaryRaisePanel;
     SalaryRaiseState m_salaryRaiseState;
+    QPointer<IndividualCompanyPanel> m_individualCompanyPanel;
+    IndividualCompanyState m_individualCompanyState;
     SocialContributionRules m_socialRules;
     DeductionSnapshot m_deductions;
     SocialContributionRules m_incomeFormsSocialRules;
     DeductionSnapshot m_incomeFormsDeductions;
+    SocialContributionRules m_internetLaborSocialRules;
+    DeductionSnapshot m_internetLaborDeductions;
     QMap<QString,QLabel*> m_fieldErrors;
     QMap<QString,QVariantMap> m_drafts;
     QMap<QString,QVariantMap> m_initialDrafts;
@@ -216,7 +274,11 @@ private:
     QComboBox* m_equityRole = nullptr;
     QWidget* m_ownershipPreview = nullptr;
     QTableWidget* m_records;
+    ProcurementUi::Panel* m_procurementPanel=nullptr;
     MonthlyPayrollPanel* m_monthlyPanel = nullptr;
+    PersonalInvoicePanel* m_personalInvoicePanel = nullptr;
+    VehicleTradePanel* m_vehiclePanel = nullptr;
+    CapitalReductionPanel* m_capitalReductionPanel = nullptr;
     QLabel* m_batchCount = nullptr;
     QLabel* m_batchSummary = nullptr;
     SmartTaxResult m_batchResult;

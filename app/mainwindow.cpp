@@ -38,6 +38,34 @@
 namespace {
 QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
 {
+    if(id=="individual-fixed" || id=="individual-profit" || id=="individual-levy" || id=="individual-books") return {
+        {QStringLiteral("个体户缴税相关优惠政策解读"),QStringLiteral("article-2-1-1")},
+        {QStringLiteral("核定与查账缴税差10倍？"),QStringLiteral("article-2-5")},
+        {QStringLiteral("大额核定会多缴冤枉税？"),QStringLiteral("article-2-20")},
+        {QStringLiteral("临时转查账如何报税？"),QStringLiteral("article-2-22")},
+        {QStringLiteral("个体户要做汇算清缴吗？"),QStringLiteral("article-2-24")},
+        {QStringLiteral("查账个体户成本费用有哪些？"),QStringLiteral("article-2-25")},
+        {QStringLiteral("查账个体户缺成本怎么办？"),QStringLiteral("article-2-26-1")},
+        {QStringLiteral("个体户无票支出能否税前扣除"),QStringLiteral("article-2-34")},
+        {QStringLiteral("个体户能用个人卡收款吗"),QStringLiteral("article-2-30")}
+    };
+    if(id=="individual-company") return {
+        {QStringLiteral("如何区分个体户和公司"),QStringLiteral("article-2-18")},
+        {QStringLiteral("个体户的4大优势"),QStringLiteral("article-2-7")},
+        {QStringLiteral("个体户的4大劣势"),QStringLiteral("article-2-8")},
+        {QStringLiteral("个体户能给老板发工资吗"),QStringLiteral("article-2-23")},
+        {QStringLiteral("个体户给员工交税上社保"),QStringLiteral("article-2-27-1")},
+        {QStringLiteral("查账个体户如何计算个税"),QStringLiteral("article-2-9")},
+        {QStringLiteral("个体户转为一般纳税人"),QStringLiteral("article-2-35")}
+    };
+    if(id=="property-rental") return {
+        {QStringLiteral("个人租房给公司，要交哪些税"),QStringLiteral("article-1-24-1")},
+        {QStringLiteral("租房拿不到发票怎么办？"),QStringLiteral("article-3-2")},
+        {QStringLiteral("如何在手机上开具租房发票？"),QStringLiteral("article-3-3")},
+        {QStringLiteral("房租对应的个税由谁申报？"),QStringLiteral("article-3-4")},
+        {QStringLiteral("老板个人垫付了房租该如何处理？"),QStringLiteral("article-3-5")},
+        {QStringLiteral("《住房租赁条例》核心内容"),QStringLiteral("article-3-6")}
+    };
     if(id=="salary") return {
         {QStringLiteral("年终奖“雷区”是什么?"),QStringLiteral("article-1-8")},
         {QStringLiteral("年终奖单独还是合并计税?"),QStringLiteral("article-1-7")},

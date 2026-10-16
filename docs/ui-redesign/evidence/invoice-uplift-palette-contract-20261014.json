@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "issue": 74,
+  "sourceCommit": "120e170d1b8c8e05eff2f534ad575f9e65a2f289",
+  "sourceCheckpoint": "checkpoint/20261014-invoice-uplift-visual-fix-02",
+  "actualStart": "GUI-74-PALETTE-N0-20261014-B01",
+  "privateN1Fix2": {
+    "start": "GUI-74-N1-FIX2-20261014-B01",
+    "pass": 7,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "durationMs": 26038
+  },
+  "sharedN1Fix2": {
+    "start": "GUI-74-N1-FIX2-20261014-B01",
+    "slots": 19,
+    "pass": 20,
+    "fail": 1,
+    "skip": 0,
+    "exit": 1,
+    "durationMs": 77006,
+    "failedContract": "samplePagesAndCapture: old #103d6b requirement for invoice-uplift preview",
+    "log": "docs/ui-redesign/evidence/invoice-uplift-n1-fix2-shared-failure-20261014.txt",
+    "logSha256": "cbc3e6c6c25164cb195c1b4bf0cb4ee556e955ea7c501dd126683ab3ca29263c"
+  },
+  "coordinatorApprovedScope": "invoice-uplift branch in samplePagesAndCapture only; assert white background and blue text and absence of prior dark background; annual-planning and capture guard unchanged",
+  "modifiedSharedTest": {
+    "path": "tests/smart-tax-test.cpp",
+    "sha256": "9ccea8afbbe628638506dcd8d3116cc66b7b8ae1aa6a6994dfe11b431047e62b",
+    "exeSha256": "daa3b7de777516c58f866af3a1079e4a17a5d4940121fa7131e0263f461da8c6"
+  },
+  "actualRetest": {
+    "start": "GUI-74-PALETTE-N0-20261014-B01",
+    "slot": "samplePagesAndCapture",
+    "qtTotals": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    "exit": 0,
+    "durationMs": 3948,
+    "captures": 0,
+    "log": "docs/ui-redesign/evidence/invoice-uplift-palette-contract-20261014.txt",
+    "logSha256": "1dbebd01083c12c699e7be47a3e08182b808bec9f02931842f1b5c7f85a64d46",
+    "notes": "QtTest totals include init/cleanup; the selected slot passed. Annual dark-theme expectation and no-capture guard remained active."
+  },
+  "visualBudget": {
+    "userRevision": "74-R2",
+    "authorizedAdditionalRounds": 2,
+    "used": 1,
+    "olderU2Reset": false
+  },
+  "status": "targeted failing shared slot now passes; V2 and complete-candidate verification pending"
+}

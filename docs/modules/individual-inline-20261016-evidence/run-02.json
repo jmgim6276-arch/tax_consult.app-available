@@ -1,0 +1,17 @@
+{
+  "command": [
+    "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-65-individual-tax\\build\\individual-tax-panel-test\\release\\individual-tax-panel-test.exe",
+    "inlineConfirmCancelReopenAndExpiry"
+  ],
+  "cwd": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-65-individual-tax",
+  "startedAt": "2026-10-16T11:18:51.048197+08:00",
+  "freeze": "freeze-02.json",
+  "screenshots": 0,
+  "slot": "I65-INLINE-NOCAP-20261016-B02",
+  "exitCode": 0,
+  "environmentIsolation": "child-only; parent environment unchanged",
+  "pid": 27900,
+  "processReleased": true,
+  "endedAt": "2026-10-16T11:18:53.696715+08:00",
+  "sourceAndExeUnchanged": true
+}

@@ -1,0 +1,39 @@
+{
+  "issue": 74,
+  "snapshot": {
+    "baseCommit": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+    "sourceCommitBeforeCorrection": "349a65322743cb3ee79859c7f54e2a73438d0848",
+    "state": "uncommitted title assignment correction after failed GUI-74-N1-FIX",
+    "files": {
+      "app/smarttaxworkspace.cpp": "6726eed196099200e3f98c06957f42a14ee4f54a6a5361da3a923111900349ca",
+      "app/smarttaxworkspace.h": "05706fe9b858bdf38040b46efe4023b8468f048696646084774d3255a611403c",
+      "app/invoiceupliftpanel.h": "bbfd9b9ac1d6c3d384d485a4a72267f56e1846d96b3822285eeaa939806c7033",
+      "tests/invoice-uplift-panel-test.cpp": "51503894ca22bb0f36f77fce1c8f5d61b08298aff58a0bfb1e3aec4ac1623958",
+      "tests/invoice-uplift-panel-test.pro": "e02b37c18a221ddb89f2ba36f424b12cbfb7f3be6edead101bce66ec214713ba",
+      "tests/smart-tax-test.pro": "9da4bb1ee5e28d1c179ef711a7b000a741e2a43a2b1ebbc8ec0c9ea5b81b2c84"
+    }
+  },
+  "semanticSnapshotSha256": "bb0080c3a963a0b16224aa5e4305441c88ac55e4b7264cd4c147307b3d39035f",
+  "privateTestExeSha256": "247da5aa644253ff6012f7fc06fd6051d616435adb59d734d68504f232a7e7e9",
+  "sharedTestExeSha256": "ac788d6880bdd6cfe452a8b18cbc194314c8ff0f57d1266180ff4eb49413d8dc",
+  "businessExeSha256": "b32bc528c84671e993f21673e078b04d2c66d43f2fbac36e5727e468fb759997",
+  "builds": {
+    "business": "mingw32-make -f Makefile.Release -j2; exit 0",
+    "private": "mingw32-make -f Makefile.Release -j2; exit 0",
+    "shared": "mingw32-make -f Makefile.Release -j2; exit 0"
+  },
+  "privateOffscreen": {
+    "pass": 5,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "durationMs": 1718,
+    "log": "build/invoice-uplift-panel-test/private-no-window-fix2.txt"
+  },
+  "failedEarlierN1": "GUI-74-N1-FIX-20261014-2030: commit 349a653, private 6/1/0 exit 1; shared not run; captures 0",
+  "status": "ready for assigned N1 after the title assignment correction; no GUI run yet",
+  "scripts": {
+    "build/run-invoice-v2-fix-n1.ps1": "280f33113f2ed92d1e0533ce897514387a8bfece1608c7d7eb42473ad38aaa01",
+    "build/run-invoice-visual-v2-fix2.ps1": "2bce42f2ed5a10aae08307a579bdb76503817af7979f5d1cf8a69c108b50e7e8"
+  }
+}

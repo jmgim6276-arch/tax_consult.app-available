@@ -1,0 +1,45 @@
+$ErrorActionPreference='Stop'
+$root='C:/Users/10255/.codex/worktrees/caishui-next-81-vehicle-rental'
+$env:PATH='C:/Users/10255/Qt/5.9/mingw53_32/bin;C:/Users/10255/Qt/Tools/mingw530_32/bin;'+$env:PATH
+$env:QT_QPA_PLATFORM='windows'
+$env:QT_PLUGIN_PATH='C:/Users/10255/Qt/5.9/mingw53_32/plugins'
+$env:QT_QPA_PLATFORM_PLUGIN_PATH='C:/Users/10255/Qt/5.9/mingw53_32/plugins/platforms'
+Get-ChildItem Env: | Where-Object {$_.Name -match '^SYY_.*CAPTURE'} | ForEach-Object {Remove-Item ('Env:'+ $_.Name)}
+$env:SYY_SKIP_CAPTURE='1'
+$env:SYY_VEHICLE_CAPTURE_DIR=$root+'/build/vehicle-wage-dialog-r3-20261016'
+$env:SYY_LIBRARY_PATH='C:/Users/10255/Documents/财税分析工具验收/财税工资_租车租金_20261015_01/program/library'
+$env:SYY_REDUCE_MOTION='1'
+$exe=$root+'/build/smart-tax-test/release/vehicle-rental-test.exe'
+$record=@{startUtc=[DateTime]::UtcNow.ToString('o');exitCode=$null;released=$false;timedOut=$false;slots='captureWageDialog';captureGuard='User approved extra round 1 of 1; exactly one native dialog grab'}
+$p=$null
+if(Test-Path ($root+'/build/smart-tax-test/vehicle-wage-dialog-r3-20261016.txt')){throw 'Existing test log'}
+if(Test-Path ($root+'/build/vehicle-wage-dialog-r3-20261016-exit.json')){throw 'Existing exit record'}
+try {
+ if((Get-FileHash $exe).Hash.ToLower() -ne '350aa6e5fc6c06121a261b73b26deb66b77d5f67528b728365f48042e3e1b0ec'){throw 'EXE identity mismatch'}
+ if(Test-Path ($root+'/build/vehicle-wage-dialog-r3-20261016')){throw 'Capture directory already exists; no overwrite allowed'}
+ $record.pngBefore=@(Get-ChildItem ($root+'/build/vehicle-wage-dialog-r3-20261016') -ErrorAction SilentlyContinue -Filter '*.png' -Recurse | Select-Object -ExpandProperty FullName)
+ $p=Start-Process -FilePath $exe -ArgumentList @('captureWageDialog','-o','vehicle-wage-dialog-r3-20261016.txt,txt') -WorkingDirectory ($root+'/build/smart-tax-test') -WindowStyle Normal -PassThru
+ $handle=$p.Handle
+ $record.pid=$p.Id
+ if(-not $p.WaitForExit(85000)) {
+  $record.timedOut=$true
+  $p.CloseMainWindow() | Out-Null
+  if(-not $p.WaitForExit(5000)){$p.Kill();$p.WaitForExit(5000)|Out-Null}
+ }
+ $p.Refresh()
+ $record.released=$p.HasExited
+ if($p.HasExited){$record.exitCode=$p.ExitCode}
+} catch {$record.error=$_.Exception.Message}
+finally {
+ try {if($p -and -not $p.HasExited){$p.Kill();$p.WaitForExit(5000)|Out-Null}} catch {$record.cleanupError=$_.Exception.Message}
+ try {if($p){$p.Refresh();$record.released=$p.HasExited;if($p.HasExited){$record.exitCode=$p.ExitCode}}} catch {$record.processReadError=$_.Exception.Message}
+ $record.endUtc=[DateTime]::UtcNow.ToString('o')
+ $record.pngAfter=@(Get-ChildItem ($root+'/build/vehicle-wage-dialog-r3-20261016') -ErrorAction SilentlyContinue -Filter '*.png' -Recurse | Select-Object -ExpandProperty FullName)
+ $record.images=@(Get-ChildItem ($root+'/build/vehicle-wage-dialog-r3-20261016') -ErrorAction SilentlyContinue -Filter '*.png' | Get-FileHash | Select-Object Path,Hash)
+ $record.captureCount=$record.images.Count
+ if($record.captureCount -ne 1){$record.error='Expected exactly one image'}
+ $record | ConvertTo-Json -Depth 5 | Set-Content ($root+'/build/vehicle-wage-dialog-r3-20261016-exit.json') -Encoding UTF8
+}
+Get-Content ($root+'/build/smart-tax-test/vehicle-wage-dialog-r3-20261016.txt') -ErrorAction SilentlyContinue
+if($record.cleanupError -or $record.processReadError -or $record.error -or $record.timedOut -or -not $record.released -or $null -eq $record.exitCode){exit 1}
+exit $record.exitCode

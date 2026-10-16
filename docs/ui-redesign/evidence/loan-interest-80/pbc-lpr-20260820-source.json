@@ -1,0 +1,33 @@
+{
+  "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/3876551/2026082008353223017/index.html",
+  "retrievedUtc": "2026-10-16T03:48:24.692209+00:00",
+  "httpStatus": 200,
+  "bodySha256": "016da42c5dd988845284c3a02bf35bfa3865ea56f627b538c1f7d47daa8081ed",
+  "announcementDate": "2026-08-20",
+  "validity": "From this announcement until the next LPR publication (per source); no assertion that this remains current on 2026-10-16",
+  "oneYearPercent": 3.0,
+  "overFiveYearsPercent": 3.5,
+  "selectedTerm": "one year, existing GetLPR_Year convention",
+  "inputUnit": "percentage points (3.0, not 0.03)",
+  "scope": "User-specified fixed bulletin reference; no live update or historical-period matching; no tax engine changes",
+  "originalLoanSource": {
+    "file": "qjklxdlg.cpp",
+    "sha256": "92d72db86b9836c1e6b1443cfe8f7dbf5cc2e323900d4428c13642a61e580bcd",
+    "allLprCalls": [
+      {
+        "line": 595,
+        "method": "GetLPR_Year()",
+        "scenario": "personal"
+      },
+      {
+        "line": 798,
+        "method": "GetLPR_Year()",
+        "scenario": "corporate"
+      }
+    ],
+    "periodUsage": "Payment months divide by 12; do not choose five-year LPR",
+    "normalization": "Annual percentage divided by 100.0; built-in value 3.0"
+  },
+  "rawByteArchive": "pbc-lpr-20260820.html.gz",
+  "archiveSha256": "0c4cc0fa0ffd236201236fc5ccae3b0ffc4d8031c7589d98c27b404171634b59"
+}

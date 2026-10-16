@@ -1,0 +1,17 @@
+﻿{
+    "appSource":  "515dd12e79240a39c58d459fc5c09b507832462c",
+    "privateTestExe":  "79eaac9cfd23091d886bfbf2486c8bb5ca4fa9dbcd70cb4bd7544350054462b0",
+    "nativeCommand":  "capital-assessment-test.exe completeResultAndGeometry errorsDraftsAndStaleReplies",
+    "pass":  4,
+    "fail":  0,
+    "skip":  0,
+    "exit":  0,
+    "milliseconds":  17612,
+    "completeOutputSaveGeometryCases":  128,
+    "maximumDocumentPixels":  383,
+    "minimumViewportPixels":  432,
+    "newCaptureBatchesUsed":  1,
+    "newCaptureBatchesMax":  2,
+    "incidentalRetirementCaptureSha256":  "7a2c2c86157c61ac45b4ad14123c5366c009d4b7fa4614e1dd093d0ec5b76d31",
+    "userAccepted":  false
+}

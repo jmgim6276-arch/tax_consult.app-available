@@ -1,0 +1,47 @@
+runner=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\scripts\run-tax-burden-test.py
+runner_sha256=09cb19c71fb85ea6b7a94b5fcc50e0115bff7eac9b8f615a7e83b1554c7b74ef
+executable=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\build\tax-burden-panel-test\release\tax-burden-panel-test.exe
+executable_sha256=7b2a1872db95d8fbae36ef56edcf2fbc2a39b1a1ce2a765981335c76d47a2c31
+expected_executable_sha256=7b2a1872db95d8fbae36ef56edcf2fbc2a39b1a1ce2a765981335c76d47a2c31
+slot=private-all
+native=false
+pid=40524
+started=2026-10-15T20:41:55.216+08:00
+ended=2026-10-15T20:42:03.040+08:00
+exit_code=0
+runner_status=completed
+process_released=true
+launch_or_termination_detail=none
+timeout_seconds=90
+qt_qpa_platform=offscreen
+qt_platform_plugin_path=unset
+qt_auto_screen_scale_factor=unset
+SYY_SKIP_CAPTURE=1
+SYY_TAX_BURDEN_CAPTURE=unset
+
+--- test output ---
+********* Start testing of TaxBurdenPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : TaxBurdenPanelTest::initTestCase()
+PASS   : TaxBurdenPanelTest::originalParagraphs()
+PASS   : TaxBurdenPanelTest::originalOracle()
+QWARN  : TaxBurdenPanelTest::pageLifecycle() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : TaxBurdenPanelTest::pageLifecycle() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : TaxBurdenPanelTest::pageLifecycle() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : TaxBurdenPanelTest::pageLifecycle() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+PASS   : TaxBurdenPanelTest::pageLifecycle()
+QWARN  : TaxBurdenPanelTest::helpResources() This plugin does not support propagateSizeHints()
+QWARN  : TaxBurdenPanelTest::helpResources() This plugin does not support propagateSizeHints()
+QWARN  : TaxBurdenPanelTest::helpResources() This plugin does not support propagateSizeHints()
+QWARN  : TaxBurdenPanelTest::helpResources() This plugin does not support propagateSizeHints()
+PASS   : TaxBurdenPanelTest::helpResources()
+QWARN  : TaxBurdenPanelTest::industryReferenceInteraction() This plugin does not support propagateSizeHints()
+QWARN  : TaxBurdenPanelTest::industryReferenceInteraction() This plugin does not support propagateSizeHints()
+PASS   : TaxBurdenPanelTest::industryReferenceInteraction()
+PASS   : TaxBurdenPanelTest::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 7639ms
+********* Finished testing of TaxBurdenPanelTest *********

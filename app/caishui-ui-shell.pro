@@ -1,6 +1,7 @@
-QT += core gui widgets
+QT += core gui widgets printsupport
 
 TEMPLATE = app
+HEADERS += propertyrentalpanel.h propertyrentalreport.h
 TARGET = caishui-ui-shell
 CONFIG += c++11
 
@@ -30,6 +31,7 @@ SOURCES += \
     stepindicator.cpp
 
 HEADERS += \
+    individualcompanypanel.h \
     startupappearance.h \
     updateclient.h \
     mainwindow.h \
@@ -42,6 +44,11 @@ HEADERS += \
     smarttaxengine.h \
     historicaltaxcalculations.h \
     smarttaxworkspace.h \
+    individualtaxpanel.h \
+    retirementpensionpanel.h retirementregions.h retirementpensiondata.h pensiondatatransport.h \
+    capitalassessmentpanel.h \
+    vehicletradepanel.h \
+    vehicletradetext.h \
     analysisworkspace.h \
     inlinepreviewwidget.h \
     analysisresultwidget.h \
@@ -51,6 +58,7 @@ HEADERS += \
     stepindicator.h
 
 RESOURCES += resources.qrc
+win32: LIBS += -lwinhttp
 include(smarttaxreports.pri)
 include(library.pri)
 include(reading.pri)
@@ -142,3 +150,7 @@ contains(CONFIG, account_verification) {
 include(taxcalculators.pri)
 
 include(dialogs/dialogs.pri)
+
+# Issue 69: property-sale presentation dependency.
+HEADERS += propertysalepanel.h
+HEADERS += procurementpanel.h

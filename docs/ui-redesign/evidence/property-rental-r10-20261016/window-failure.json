@@ -1,0 +1,51 @@
+﻿{
+    "slot":  "GUI-76-WINDOW-20261016-USER-01",
+    "source":  "c08edd0a7e0f6d831bfb5c473a5197e84d906afc",
+    "package":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\房屋出租算税_内部候选_20261014_01",
+    "manifestSha256":  "5cb29c155a869b6feba8a72d41bc254ed8e2dcc641e68294a9e2f6fdaa030775",
+    "exe":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\房屋出租算税_内部候选_20261014_01\\program\\caishui-ui-shell.exe",
+    "exeSha256":  "08e43755bd5b53318e729f48d125fda052d261e998cc1a5420f0d62c0f0d8849",
+    "qwindows":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\房屋出租算税_内部候选_20261014_01\\program\\platforms\\qwindows.dll",
+    "qwindowsSha256":  "1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f",
+    "launchStyle":  "Normal visible desktop window",
+    "screenshotCount":  0,
+    "result":  "failed",
+    "windows":  [
+                    {
+                        "hwnd":  "0x613D4",
+                        "pid":  15016,
+                        "visible":  true,
+                        "title":  "凯旋创智财税专家v3.  v0.2.0.1014",
+                        "className":  "Qt5QWindowIcon"
+                    },
+                    {
+                        "hwnd":  "0x109111E",
+                        "pid":  15016,
+                        "visible":  false,
+                        "title":  "财税分析工具 · 正在启动",
+                        "className":  "Qt5QWindowIcon"
+                    },
+                    {
+                        "hwnd":  "0x14A0E56",
+                        "pid":  15016,
+                        "visible":  false,
+                        "title":  "Default IME",
+                        "className":  "IME"
+                    },
+                    {
+                        "hwnd":  "0x313D0",
+                        "pid":  15016,
+                        "visible":  false,
+                        "title":  "MSCTFIME UI",
+                        "className":  "MSCTFIME UI"
+                    }
+                ],
+    "pid":  15016,
+    "windowHwnd":  "0x613D4",
+    "windowPid":  15016,
+    "windowTitle":  "凯旋创智财税专家v3.  v0.2.0.1014",
+    "windowClass":  "Qt5QWindowIcon",
+    "failure":  "Loaded qwindows.dll is not the declared package-local plugin",
+    "processStoppedByGuard":  true,
+    "finishedUtc":  "2026-10-16T03:49:14.2440617Z"
+}

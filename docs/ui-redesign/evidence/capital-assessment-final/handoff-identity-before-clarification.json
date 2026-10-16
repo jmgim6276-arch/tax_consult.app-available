@@ -1,0 +1,8 @@
+{
+  "sourceCommit": "515dd12e79240a39c58d459fc5c09b507832462c",
+  "manifestSha256": "570086c8d634eeca9bd088e4a720268f5f0927dfbd5412553b9753f37ce0964b",
+  "previousManifestSha256": "2fe26d28fc96a89981870dfec5f896f6c339568e69f92ce26ce19aeed5b48ead",
+  "exeSha256": "6c8de4aa8095e2fa8b7b66ebb29e382dcac5bd9c9a93d816bed3fbc66d3b4a08",
+  "filesChanged": [],
+  "metadataChange": "pending to passed-local, qualified CA-01..04; no declared file or acceptance flag changes"
+}

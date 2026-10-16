@@ -1,0 +1,26 @@
+{
+  "stage": "shared",
+  "startUtc": "2026-10-15T11:49:03.131551+00:00",
+  "exitCode": 0,
+  "processReleased": true,
+  "errors": [],
+  "timeoutSeconds": 240,
+  "cleanupLimitSeconds": 25,
+  "captureExpectation": "zero from source guards; not an observed count",
+  "pngInventoryScope": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-85-affiliation\\build\\affiliation-test",
+  "pngBefore": {},
+  "command": [
+    "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-85-affiliation\\build\\affiliation-test\\release\\smart-tax-test.exe",
+    "uiLifecycleAndCapture",
+    "sessionDraftsAcrossTemplates",
+    "-o",
+    "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-85-affiliation\\build\\affiliation-test\\native-wan-shared.txt,txt"
+  ],
+  "exeSha256": "e34245cbc5b6d88c7d9a4199a356009dcf53d470775d9ec1cccca6b5dc572aa6",
+  "pid": 40596,
+  "pngAfter": {},
+  "pngAddedOrChanged": [],
+  "pngRemoved": [],
+  "endUtc": "2026-10-15T11:49:33.181708+00:00",
+  "elapsedSeconds": 30.04699999999957
+}

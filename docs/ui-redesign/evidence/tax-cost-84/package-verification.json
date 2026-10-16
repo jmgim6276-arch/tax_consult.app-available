@@ -1,0 +1,52 @@
+{
+  "sourceCommit": "df64f18de38cf3c1e7e9b2ad990e6c7158279c5f",
+  "manifestSha256": "74033e4074e58c601ec9cc1514dde80534186c51f20b2999694cfd5170f9f2e3",
+  "exeSha256": "a8dbf23f6f55f8b52453228388be25f8356fc1114dc7fade5bc0ce0392fd2f06",
+  "runtimeFilesVerified": 5527,
+  "auxiliaryFilesVerified": 2,
+  "healthExit": 0,
+  "installStatus": "passed",
+  "installExit": "not captured by initial GUI-subsystem invocation",
+  "reports": [
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_221950_461/财务分析报告.html",
+      "type": "financial",
+      "bytes": 81306,
+      "sha256": "c22b8eb0d399fc4c0a6ea7914d9d17caff346c58c9e0994b66f9cd99734b8e58",
+      "utf8": "passed"
+    },
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_221950_704/税务风险分析报告.html",
+      "type": "tax",
+      "bytes": 103307,
+      "sha256": "e8283d9b289d7749b31c56acafe92452b306bbf243aba0eb8e2e78d49e0dcaa4",
+      "utf8": "passed"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_221950_945/财务分析报告.pptx",
+      "type": "financial",
+      "bytes": 2129480,
+      "sha256": "d31079f355f17ecac3b256af34ee388cf01e411eb292d46aeec30733eac5c8a8",
+      "zipCrc": "passed",
+      "xmlParsed": 865,
+      "slideParts": 40,
+      "activeSlides": 17
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_222024_148/税务风险分析报告.pptx",
+      "type": "tax",
+      "bytes": 3615007,
+      "sha256": "d0a9b19187e58105b3fcd9fb65a27a0de28b8654b4141848e548d0aba13d0d43",
+      "zipCrc": "passed",
+      "xmlParsed": 1726,
+      "slideParts": 107,
+      "activeSlides": 21
+    }
+  ],
+  "cleanWindows": "not tested",
+  "userAcceptance": "pending"
+}

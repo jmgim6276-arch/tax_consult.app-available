@@ -1,0 +1,21 @@
+{
+  "result": "passed",
+  "kind": "metadata and changed auxiliary-file audit; no new runtime or GUI test",
+  "changedDeclaredPaths": [
+    "出资方式评估试用说明.txt"
+  ],
+  "checkedCurrentPaths": [
+    "全模块整合说明.txt",
+    "匿名示例.xlsx",
+    "试用说明.txt",
+    "出资方式评估试用说明.txt",
+    "program/caishui-ui-shell.exe"
+  ],
+  "runtimeDeclarationUnchanged": true,
+  "acceptanceFlagsUnchangedFalse": true,
+  "oldPackageIdentitiesPreserved": {
+    "manifest.json": "c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5",
+    "program/caishui-ui-shell.exe": "3b1ee5d9ce4975b007fa8f085d7a46ebcde14648d01a02cbf77492415b19371f"
+  },
+  "manifestSha256": "7f5d1db2731f1b8a7e95a156f80d75b3aab344ba072ff3889c5f2e22612074f3"
+}

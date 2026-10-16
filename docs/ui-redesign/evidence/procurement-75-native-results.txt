@@ -1,0 +1,15 @@
+********* Start testing of ProcurementPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : ProcurementPanelTest::initTestCase()
+QINFO  : ProcurementPanelTest::workspaceSwitchAndRestore() GRID 0 QSize(1248, 828) QRect(12,8 1023x752) QRect(0,142 1023x197) QSize(1021, 168) 28 21
+QINFO  : ProcurementPanelTest::workspaceSwitchAndRestore() PROCUREMENT_VIEWPORT QSize(1248, 828) QSize(1023, 752) QSize(1023, 197)
+QINFO  : ProcurementPanelTest::workspaceSwitchAndRestore() GRID 1 QSize(1248, 828) QRect(12,8 1023x752) QRect(0,434 1023x262) QSize(1021, 233) 30 21
+QINFO  : ProcurementPanelTest::workspaceSwitchAndRestore() PROCUREMENT_VIEWPORT QSize(1248, 828) QSize(1023, 752) QSize(1023, 262)
+PASS   : ProcurementPanelTest::workspaceSwitchAndRestore()
+PASS   : ProcurementPanelTest::originalTables()
+PASS   : ProcurementPanelTest::independentInputsErrorsAndSave()
+PASS   : ProcurementPanelTest::saveDialogCancelAndReopen()
+PASS   : ProcurementPanelTest::keyboardCommitCancelAndGeometry()
+PASS   : ProcurementPanelTest::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 4925ms
+********* Finished testing of ProcurementPanelTest *********

@@ -1,0 +1,8 @@
+﻿{
+    "build/business-engine/release/caishui-ui-shell.exe":  "0a9de6f20e96e39d549db7316393a357b0c8f1ba36ab1be06b8d6621fb771c96",
+    "build/individual-tax-panel-test/release/smart-tax-test.exe":  "d7b2c332954a92b3a931d050ce28996f82f89717ae0e895ed0c0c3865a46886c",
+    "app/individualtaxpanel.h":  "950b1a17547356a8fd4e4d9923fcc1f580c459f923d3c4b22b1d89466c86c50f",
+    "app/mainwindow.cpp":  "d2d39b6c925537528da6a1fddb4d153e5b5ee1734d6f96de1c841220a83a5512",
+    "app/smarttaxworkspace.cpp":  "2aa33cc9d49b69d1a359dc0e500951e376f8537e435920d44a5df126b4848176",
+    "build/individual-tax-panel-test/release/individual-tax-panel-test.exe":  "c6c73ddbf11c322da1eded7d2692a16f579e244057ee42f9e4f659dab811e2d0"
+}

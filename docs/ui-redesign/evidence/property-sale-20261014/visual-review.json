@@ -1,0 +1,64 @@
+{
+  "sourceCommit": "ed515cef4000f50a7e849051305f38b258a119f6",
+  "captureExeSha256": "882b16694f0e805be066fb7a2e8cb0f31c9156cb9768ce459c47cc02fe6dfcf0",
+  "batchResult": "3/0/0",
+  "exit": 0,
+  "durationMs": 3273,
+  "roundsUsed": 1,
+  "roundsAuthorized": 2,
+  "historicalU7BudgetRetained": true,
+  "review": "All ten images inspected in the original executing thread; no material clipping, overlap or scrolling found in the required states/viewports.",
+  "images": [
+    {
+      "file": "round-1/1248x828-empty.png",
+      "bytes": 52477,
+      "sha256": "953905364e457c7e4fe2f933f427aa73fb3b5fd66f64f0f917913120a23288cf"
+    },
+    {
+      "file": "round-1/1248x828-error.png",
+      "bytes": 58122,
+      "sha256": "38598c106eacb375e46758bc87640b4f20a449eb115076b8589e110d77f97efd"
+    },
+    {
+      "file": "round-1/1248x828-extras.png",
+      "bytes": 7693,
+      "sha256": "a83cfd5dad813ac09f2ebd35e4a0730d68ebff7dad2f7af72483fd92ebe19296"
+    },
+    {
+      "file": "round-1/1248x828-non-residential.png",
+      "bytes": 106985,
+      "sha256": "57ebc8eeb193274c644c1587a0f8012af41b536ffb02368ddcf930e94105d7ae"
+    },
+    {
+      "file": "round-1/1248x828-residential.png",
+      "bytes": 97321,
+      "sha256": "dd44063f36ab4799fe87fdbc5317350972e4ae529fa669c59e4f48bae2280c8c"
+    },
+    {
+      "file": "round-1/1360x860-empty.png",
+      "bytes": 53288,
+      "sha256": "ad15d0eb088fb81341571fe32d14f35ca726f33978736b3c0eda743e9fad9a68"
+    },
+    {
+      "file": "round-1/1360x860-error.png",
+      "bytes": 59008,
+      "sha256": "42fe630d202fea91a47399b7a5415a709e852ed3694d44b16b5222ccb52825ba"
+    },
+    {
+      "file": "round-1/1360x860-extras.png",
+      "bytes": 7586,
+      "sha256": "d970134f216e990107f99d246804feed6775a888dec5d1ea3f8ba0330c60c296"
+    },
+    {
+      "file": "round-1/1360x860-non-residential.png",
+      "bytes": 108494,
+      "sha256": "6f161741d40d72d45c0f024a6de7ab43d2c55ff0691ebaae2af8ad0e39f0454b"
+    },
+    {
+      "file": "round-1/1360x860-residential.png",
+      "bytes": 98447,
+      "sha256": "a69a0900d9760d72e67262d4fd4e4a560afe464a37effce4fb3963503f42ad01"
+    }
+  ],
+  "userAcceptance": "pending"
+}

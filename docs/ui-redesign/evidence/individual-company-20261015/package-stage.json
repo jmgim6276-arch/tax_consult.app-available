@@ -1,0 +1,122 @@
+{
+  "runtimeSource": "9168713a3e26ce56243eb49c768e4a8b73d9d63a",
+  "runtimeCheckpoint": "checkpoint/20261015-individual-company-button-fit",
+  "documentationCheckpoint": "checkpoint/20261015-individual-company-package",
+  "entry": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_个体公司对比_20261015_02\\START.cmd",
+  "manifestSha256": "3495df465bd9ad54acfad8fd1ac7a378982412cfebfd54ef92b0e48e1a4f4e38",
+  "exeSha256": "d5b016e2927a7b9b23b490f85d938d1e653029e87a9a2427d1653e442bb5e35b",
+  "declaredFilesVerifiedAfterRuntime": 5527,
+  "health": {
+    "exit": 0,
+    "pid": 21264,
+    "seconds": 11.27,
+    "released": true
+  },
+  "install": {
+    "exit": 0,
+    "pid": 22752,
+    "seconds": 67.74457,
+    "released": true,
+    "articles": 149,
+    "contracts": 1506,
+    "reports": 4
+  },
+  "window": {
+    "exit": 0,
+    "pid": 19056,
+    "seconds": 3.71397,
+    "released": true,
+    "responsive": true,
+    "normalClose": true,
+    "candidateQtModulesVerified": 4
+  },
+  "launcher": "START.cmd bytes verified; runtime probe directly launched the identical program EXE",
+  "staticChecks": {
+    "passed": 9,
+    "scope": "source regression scripts, not runtime"
+  },
+  "newScreenshots": 0,
+  "visualBudget": "2/2 exhausted",
+  "userAccepted": false,
+  "notVerified": [
+    "new-source full shared suite",
+    "new-source full private suite",
+    "cross-scenario button style restoration runtime",
+    "new visual acceptance",
+    "same-input original report parity",
+    "clean Windows",
+    "production account"
+  ],
+  "dependencyRepairs": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "baseActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "expectedSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "replacementSource": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02\\program\\library\\templates\\费用报销明细单（横版，3行）.xls"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "baseActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "expectedSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "replacementSource": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02\\program\\library\\templates\\费用报销明细单（竖版，6行）.xls"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "I71-CANDIDATE-HEALTH-20261015-B01.processes.json",
+      "sha256": "6b33d5fe537266d734c61d71cb76deff88b2a695b97677a971b8274dae14e38c"
+    },
+    {
+      "path": "I71-CANDIDATE-HEALTH-20261015-B01.status.txt",
+      "sha256": "a2c004da96f3c453d1f387570eb3607124d3f6fab83851a5b7016d33d895245c"
+    },
+    {
+      "path": "I71-CANDIDATE-HEALTH-20261015-B01.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "I71-CANDIDATE-HEALTH-20261015-B01.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "I71-CANDIDATE-REPORTS-20261015-B01.artifacts.json",
+      "sha256": "1caf1014e0e09555192841a36bd79eb4a25fa019112da08e13fd2d5f2f8b0304"
+    },
+    {
+      "path": "I71-CANDIDATE-REPORTS-20261015-B01.install.json",
+      "sha256": "5051f432da88b75ecba078acbf2bd3bb1b00d08bac203e2343b91c220d714349"
+    },
+    {
+      "path": "I71-CANDIDATE-REPORTS-20261015-B01.processes.json",
+      "sha256": "d3e4a7841f2891ddfbf77d48a576758e4ade59a3d3b03656952e831dee394e3e"
+    },
+    {
+      "path": "I71-CANDIDATE-REPORTS-20261015-B01.status.json",
+      "sha256": "267ef0a014aac1b9743bbefeb76f56c85b2e4a3b91b655b8625edae625890284"
+    },
+    {
+      "path": "I71-CANDIDATE-REPORTS-20261015-B01.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "I71-CANDIDATE-REPORTS-20261015-B01.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "I71-CANDIDATE-WINDOW-20261015-B01.processes.json",
+      "sha256": "731d700ff6c9cf3e00f28470d472a8b3e9d569cb1419035550fd345394a0afe6"
+    },
+    {
+      "path": "I71-CANDIDATE-WINDOW-20261015-B01.status.json",
+      "sha256": "9f47dba03606a358776f2e40fade1aa21d69a0b88af419adbf99b66015a09930"
+    },
+    {
+      "path": "I71-CANDIDATE-WINDOW-20261015-B01.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "I71-CANDIDATE-WINDOW-20261015-B01.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

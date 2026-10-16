@@ -1,0 +1,30 @@
+source=tests/tax-burden-panel-test.cpp
+source_sha256=48290FA2C891619A796F64577C2137DBBFFDD79FEA42E279637858F6285503FE
+target=build/tax-burden-panel-test/release/tax-burden-panel-test.exe
+target_before_sha256=AF1E6BD7D21CD2153CC7C51924E9066AD99B68EBB6713B2982779334CD01F069
+HEAD=2ed8e545c23ddfb37cb226cd23b8316f17b6414a
+toolchain=Qt5.9 MinGW5.3 i686 Release -O2
+commands=mingw32-make -C build/tax-burden-panel-test -B release/tax-burden-panel-test.o; mingw32-make -C build/tax-burden-panel-test
+mingw32-make: Entering directory 'C:/Users/10255/.codex/worktrees/caishui-next-79-tax-burden/build/tax-burden-panel-test'
+C:\Users\10255\Qt\5.9\mingw53_32\bin\qmake.exe -o Makefile ..\..\tests\tax-burden-panel-test.pro
+mingw32-make.exe : Project MESSAGE: This project is using private headers and will therefore be tied to this specific Q
+t module build version.
+At line:2 char:1038
++ ... w($false)); & "$mg/mingw32-make.exe" -C build/tax-burden-panel-test - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Project MESSAGE... build version.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Project MESSAGE: Running this project against other versions of the Qt modules may crash at any arbitrary point.
+Project MESSAGE: This is not a bug, but a result of using Qt internals. You have been warned!
+mingw32-make: Nothing to be done for 'release/tax-burden-panel-test.o'.
+mingw32-make: Leaving directory 'C:/Users/10255/.codex/worktrees/caishui-next-79-tax-burden/build/tax-burden-panel-test'
+mingw32-make: Entering directory 'C:/Users/10255/.codex/worktrees/caishui-next-79-tax-burden/build/tax-burden-panel-test'
+C:/Users/10255/Qt/Tools/mingw530_32/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'C:/Users/10255/.codex/worktrees/caishui-next-79-tax-burden/build/tax-burden-panel-test'
+mingw32-make[1]: Nothing to be done for 'first'.
+mingw32-make[1]: Leaving directory 'C:/Users/10255/.codex/worktrees/caishui-next-79-tax-burden/build/tax-burden-panel-test'
+mingw32-make: Leaving directory 'C:/Users/10255/.codex/worktrees/caishui-next-79-tax-burden/build/tax-burden-panel-test'
+compile_exit=0
+link_exit=0
+final_exe_sha256=AF1E6BD7D21CD2153CC7C51924E9066AD99B68EBB6713B2982779334CD01F069

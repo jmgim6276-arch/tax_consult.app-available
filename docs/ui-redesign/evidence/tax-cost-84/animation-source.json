@@ -1,0 +1,26 @@
+[
+  {
+    "source": "C:\\Users\\Public\\syycszj\\seps\\zzssfl",
+    "source_sha256": "0272bec802f4b021412abb12c2507a17d3853024c1e87546e18efff5407c00a0",
+    "restored_sha256": "e6750e89afa0128c3eb927889e5c499d12ae224de4e5ffdb970d46658a60f581",
+    "frames": 112,
+    "size": [
+      577,
+      346
+    ],
+    "all_frames_decoded": true,
+    "operation": "replace first 6 bytes PPPPPP with GIF89a only"
+  },
+  {
+    "source": "C:\\Users\\Public\\syycszj\\seps\\sdssfl",
+    "source_sha256": "a09836402a4ddba213d309b5809b05e934f5e5b55140ca25365c632021f5b28b",
+    "restored_sha256": "3baa14db54eab78a06fde2548180d7483fdabed16312cea2500b1043b7f82cd3",
+    "frames": 108,
+    "size": [
+      530,
+      283
+    ],
+    "all_frames_decoded": true,
+    "operation": "replace first 6 bytes PPPPPP with GIF89a only"
+  }
+]

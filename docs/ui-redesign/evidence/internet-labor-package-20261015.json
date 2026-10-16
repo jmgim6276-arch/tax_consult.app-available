@@ -1,0 +1,10 @@
+{
+  "entry": "C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\polite-ape\\build\\internet-labor-worktree\\build\\internet-labor-candidate-declared\\START.cmd",
+  "sourceCommit": "8cdc710878ec836d020e05f4fec50424129628f7",
+  "manifestSha256": "4225eda997e916bdbde12611e21e058061310693cae0cd43126fa45c8b9d895d",
+  "exeSha256": "47f0c3fd804688aa65ac0124c163ac9161ed111ec80042689f6da3f0434e2c4b",
+  "runtimeFiles": 5527,
+  "auxiliaryFiles": 2,
+  "allDeclaredFilesMatched": true,
+  "nativeUiVerified": false
+}

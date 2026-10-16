@@ -1,0 +1,40 @@
+powershell.exe :    Compiling proc-macro2 v1.0.107
+At line:2 char:158
++ ... te $log" }; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling proc-macro2 v1.0.107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.4
+   Compiling crc32fast v1.5.1
+   Compiling serde v1.0.219
+   Compiling memchr v2.8.3
+   Compiling rustversion v1.0.23
+   Compiling encoding_rs v0.8.35
+   Compiling equivalent v1.0.2
+error: linker `link.exe` not found
+  |
+  = note: program not found
+
+note: the msvc targets depend on the msvc linker but `link.exe` was not found
+
+note: please ensure that Visual Studio 2017 or later, or Build Tools for Visual Studio were installed with the Visual C
+++ option
+
+note: VS Code is a different product, and is not sufficient
+
+error: could not compile `quote` (build script) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `proc-macro2` (build script) due to 1 previous error
+error: could not compile `crc32fast` (build script) due to 1 previous error
+error: could not compile `serde` (build script) due to 1 previous error
+error: could not compile `rustversion` (build script) due to 1 previous error
+excel-parser build failed with exit code 101
+At C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\scripts\build-ui-shell.ps1:83 char:21
++ ...             throw "excel-parser build failed with exit code $LASTEXIT ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (excel-parser bu...h exit code 101:String) [], RuntimeException
+    + FullyQualifiedErrorId : excel-parser build failed with exit code 101
+ 

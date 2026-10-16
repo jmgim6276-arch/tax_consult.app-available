@@ -1,0 +1,47 @@
+[
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\header-syntax-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "header-syntax-regression"
+    },
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\python-reference-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "python-reference-regression"
+    },
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\report-period-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "report-period-regression"
+    },
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\report-output-path-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "report-output-path-regression"
+    },
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\report-assets-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "report-assets-regression"
+    },
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\business-adapter-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "business-adapter-regression"
+    },
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\input-pipeline-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "input-pipeline-regression"
+    },
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\excel-parser-build-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "excel-parser-build-regression"
+    },
+    {
+        "passed":  false,
+        "error":  "File C:\\Users\\10255\\.paseo\\worktrees\\1j4cssp1\\sticky-shrimp\\build\\loan-interest-80\\tests\\ui-shell-regression.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.",
+        "check":  "ui-shell-regression"
+    }
+]

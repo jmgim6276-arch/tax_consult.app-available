@@ -1,0 +1,23 @@
+{
+  "base": "c883f03cfc1261715d7246e7835180b24916c9f7",
+  "checkpoint": "checkpoint/20261016-invoice-uplift-vat-reference",
+  "reuseCommit": "2ed8e545c23ddfb37cb226cd23b8316f17b6414a",
+  "reuseBlob": "857543f2699f6a4cf4a08ced59845fd4b7704082",
+  "reuseSha256": "fe43496ed7722fbee1520822695311f7b3d6a90b351df6e255839acce77db70e",
+  "tests": {
+    "pass": 12,
+    "fail": 0,
+    "skip": 1,
+    "platform": "offscreen",
+    "exit": 0
+  },
+  "businessBuildExit": 0,
+  "exeSha256": "23e5dd93e54cca28ceb15a97cb5062dab82ece96657aed46f527ed503296ae49",
+  "testExeSha256": "7ecddc8888753e501cfab064f259d1aa28c17217c7c118fa626077e8ed076624",
+  "visual": {
+    "authorizedAdditionalRounds": 1,
+    "used": 0,
+    "plannedGrabs": 8,
+    "status": "pending actual coordinator ID"
+  }
+}

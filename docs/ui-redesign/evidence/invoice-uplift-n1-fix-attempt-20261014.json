@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "issue": 74,
+  "actualStart": "GUI-74-N1-FIX-20261014-2030",
+  "sourceCommit": "349a65322743cb3ee79859c7f54e2a73438d0848",
+  "sourceCheckpoint": "checkpoint/20261014-invoice-uplift-visual-fix-01",
+  "inputSnapshotSemanticSha256": "1efd7545c510d9f8044f5903770217e9a1e1de273a147d6e2cb144f8f16cbc52",
+  "private": {
+    "pass": 6,
+    "fail": 1,
+    "skip": 0,
+    "exit": 1,
+    "durationMs": 24894,
+    "log": "docs\\ui-redesign\\evidence\\invoice-uplift-n1-fix-attempt-20261014.txt",
+    "logSha256": "f70af3ccb024cc39de4efc12d6393ae6f567eac2259033fd1b56f67167f6c635",
+    "failedSlot": "pageContractAndLifecycle: pageDescription retained the long description; expected ??????"
+  },
+  "shared": {
+    "status": "not run because the private stage failed"
+  },
+  "captureCount": 0,
+  "released": true,
+  "candidate02": {
+    "sourceCommit": "349a65322743cb3ee79859c7f54e2a73438d0848",
+    "manifestSha256": "3ab91a98b8847e3aa7d6cccd3304d8f0333fcee0a078d05c5cf86d1101a5c0ee",
+    "scan": {
+      "sourceCommit": "349a65322743cb3ee79859c7f54e2a73438d0848",
+      "manifestSha256": "3ab91a98b8847e3aa7d6cccd3304d8f0333fcee0a078d05c5cf86d1101a5c0ee",
+      "executableSha256": "cf2791e94ca94308edb03b480a470b3e4ea8e68d6ab805dddcd8876dd976ecdd",
+      "files": 5527,
+      "auxiliaryFiles": 4,
+      "failures": [],
+      "inheritedBaseDiscrepancies": [
+        {
+          "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+          "baseActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+          "baseDeclaredSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+          "candidateSourcePackage": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02",
+          "candidateSourceSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+          "scope": "replacement in this new candidate only; existing packages unchanged"
+        },
+        {
+          "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+          "baseActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+          "baseDeclaredSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+          "candidateSourcePackage": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02",
+          "candidateSourceSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+          "scope": "replacement in this new candidate only; existing packages unchanged"
+        }
+      ],
+      "status": "passed"
+    },
+    "eligibleForUserTrial": false,
+    "preserved": true
+  }
+}

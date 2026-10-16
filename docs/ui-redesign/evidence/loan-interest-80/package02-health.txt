@@ -1,0 +1,2 @@
+healthExit=0
+installExit=0

@@ -1,0 +1,23 @@
+{
+    "entry":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_借款利息候选_20261014_02\\START.cmd",
+    "expectedExecutable":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_借款利息候选_20261014_02\\program\\caishui-ui-shell.exe",
+    "beforePids":  [
+
+                   ],
+    "captureCount":  0,
+    "status":  "failed",
+    "forcedTermination":  false,
+    "launcherPid":  47760,
+    "pid":  13904,
+    "executable":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_借款利息候选_20261014_02\\program\\caishui-ui-shell.exe",
+    "retainedProcessHandle":  2512,
+    "windowTitle":  "凯旋创智财税专家v3.  v0.2.0.914",
+    "windowClass":  "Qt5QWindowIcon",
+    "handle":  100602284,
+    "visible":  true,
+    "responding":  true,
+    "error":  "Windows plugin module not found",
+    "remainingNewPids":  [
+
+                         ]
+}

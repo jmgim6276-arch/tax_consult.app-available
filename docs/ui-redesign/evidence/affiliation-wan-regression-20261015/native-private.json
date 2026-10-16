@@ -1,0 +1,29 @@
+{
+  "stage": "private",
+  "startUtc": "2026-10-15T11:29:37.949541+00:00",
+  "exitCode": 0,
+  "processReleased": true,
+  "errors": [],
+  "timeoutSeconds": 180,
+  "cleanupLimitSeconds": 25,
+  "captureExpectation": "zero from source guards; not an observed count",
+  "pngInventoryScope": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-85-affiliation\\build\\affiliation-test",
+  "pngBefore": {},
+  "command": [
+    "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-85-affiliation\\build\\affiliation-test\\release\\affiliation-test.exe",
+    "fullPageAndSave",
+    "editsErrorsResetAndStale",
+    "helpOriginalAndAnimation",
+    "crossScenarioAndModule",
+    "authorizationAndReducedMotion",
+    "-o",
+    "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-85-affiliation\\build\\affiliation-test\\native-wan-private.txt,txt"
+  ],
+  "exeSha256": "f15db4572b81ff5d7be3f9a520cfd610b1d7aaca2d304d6a5f84588ea0b3ea32",
+  "pid": 37848,
+  "pngAfter": {},
+  "pngAddedOrChanged": [],
+  "pngRemoved": [],
+  "endUtc": "2026-10-15T11:30:00.527666+00:00",
+  "elapsedSeconds": 22.57800000000043
+}

@@ -1,0 +1,48 @@
+﻿{
+    "pngBefore":  [
+
+                  ],
+    "pid":  8880,
+    "endUtc":  "2026-10-15T11:05:47.1144292Z",
+    "slots":  "capture",
+    "captureGuard":  "Explicit final round 2 of 2; six captures from capture slot only",
+    "startUtc":  "2026-10-15T11:05:39.1298579Z",
+    "captureCount":  6,
+    "exitCode":  0,
+    "pngAfter":  [
+                     "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\01-empty-1248.png",
+                     "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\02-signed-1248.png",
+                     "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\03-wages.png",
+                     "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\04-employee-1248.png",
+                     "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\05-employee-1360.png",
+                     "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\06-error-1360.png"
+                 ],
+    "images":  [
+                   {
+                       "Path":  "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\01-empty-1248.png",
+                       "Hash":  "1BC17DF06A2C8BE2669BCEB00AA836E7A177A3ED300BCE25C5D8FD5415C74874"
+                   },
+                   {
+                       "Path":  "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\02-signed-1248.png",
+                       "Hash":  "AC4A3B58B0C0196DCC7EF3951B3393F7BF95D2CB072477BB4254C64D1185AA24"
+                   },
+                   {
+                       "Path":  "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\03-wages.png",
+                       "Hash":  "3BC1BCCAF152D50A792674AAAA834F1D20D771B715DE9B1F40B594CEF44969BD"
+                   },
+                   {
+                       "Path":  "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\04-employee-1248.png",
+                       "Hash":  "6E517B479C4BD1D6236773333ADAF1B9FA809655B086921BA1990A1EA02CAC19"
+                   },
+                   {
+                       "Path":  "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\05-employee-1360.png",
+                       "Hash":  "46B5FF34C2DAB72AA3D1EA3E3B644AA83AE412F98176652A2E5D60E94D57759D"
+                   },
+                   {
+                       "Path":  "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\vehicle-capture-round2\\06-error-1360.png",
+                       "Hash":  "AB53B7F9D24B41DDB23957BD27476C8043B9B56A8890EE7E9A15F8DABD71EB50"
+                   }
+               ],
+    "timedOut":  false,
+    "released":  true
+}

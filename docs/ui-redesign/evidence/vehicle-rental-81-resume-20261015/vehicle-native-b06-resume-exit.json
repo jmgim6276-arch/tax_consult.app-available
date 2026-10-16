@@ -1,0 +1,16 @@
+﻿{
+    "pngBefore":  [
+                      "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\smart-tax-test\\capture\\retirement-date-fixed.png"
+                  ],
+    "pid":  37304,
+    "endUtc":  "2026-10-15T10:53:59.9284337Z",
+    "slots":  "buttonTextFits modalTransaction completeResultAndAba contractEntry",
+    "captureGuard":  "Only capture slot grabs; excluded; all capture env cleared",
+    "startUtc":  "2026-10-15T10:53:50.0678798Z",
+    "exitCode":  0,
+    "pngAfter":  [
+                     "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-81-vehicle-rental\\build\\smart-tax-test\\capture\\retirement-date-fixed.png"
+                 ],
+    "timedOut":  false,
+    "released":  true
+}

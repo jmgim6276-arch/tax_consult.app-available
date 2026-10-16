@@ -1,4 +1,8 @@
 <RCC>
+    <qresource prefix="/tax-cost">
+        <file alias="zzssfl.gif">assets/tax-cost/zzssfl.gif</file>
+        <file alias="sdssfl.gif">assets/tax-cost/sdssfl.gif</file>
+    </qresource>
     <qresource prefix="/styles">
         <file>styles.qss</file>
         <file>icons/report-select-chevron.svg</file>

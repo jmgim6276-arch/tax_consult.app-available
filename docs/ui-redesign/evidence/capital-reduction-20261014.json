@@ -1,0 +1,191 @@
+{
+  "taskIssue": 78,
+  "baseCommit": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "branch": "codex/next-78-capital-reduction",
+  "sourceTreeSha256": "4ab8ef098822f8f3e06be840a111fc2e8b2be87e672d677cc634bb9a638a9d8f",
+  "toolchain": "Qt 5.9.0 / MinGW 5.3.0 i686",
+  "configuration": "Release -O2",
+  "nonGuiTests": {
+    "capitalReductionResultSnapshot": {
+      "passedSamples": 36,
+      "exitCode": 0
+    },
+    "restoredTableOracle": {
+      "passedSamples": 924,
+      "exitCode": 0
+    },
+    "combined": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0,
+      "note": "repeated after final implementation compile"
+    }
+  },
+  "fullBusinessBuild": {
+    "status": "passed",
+    "target": "business_engine",
+    "exitCode": 0,
+    "launched": false,
+    "exeSha256": "774d8303b740df3f56a6bd2ddff7665d0295f7897d574fac76fa4fce3b8abce0",
+    "log": "build/capital-reduction-preflight-20261014/full-make-final.log"
+  },
+  "gui": {
+    "test": "capitalReductionWorkflowAndCapture",
+    "status": "R2 passed; 2 images reviewed by coordinator; user acceptance pending",
+    "userConfirmedVerticalTableScroll": true,
+    "confirmationIssueComment": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/78#issuecomment-6169618967",
+    "started": true,
+    "captures": 2,
+    "budget": 2,
+    "sourceTreeSha256": "4ab8ef098822f8f3e06be840a111fc2e8b2be87e672d677cc634bb9a638a9d8f",
+    "testExeSha256": "da41d3a5fea16138b5602c144ac2f274155f08eba3600cbff93ecc945c2e8043",
+    "businessExeSha256": "774d8303b740df3f56a6bd2ddff7665d0295f7897d574fac76fa4fce3b8abce0",
+    "style": "Fusion",
+    "font": "Microsoft YaHei UI 10",
+    "stylesheet": ":/styles/styles.qss",
+    "windowShows": 1,
+    "plannedCaptures": [
+      "1248x828",
+      "1360x860"
+    ],
+    "aba": "capital-reduction → salary → monthly-payroll → capital-reduction",
+    "failure": "GUI-78-R1-20261014-B01: 40 shareholder rows yielded vertical scrollbar maximum 0; original >0 assertion failed before captures; process exit 1; duration 7.981s; no PNG",
+    "noCapturePreflightB03": {
+      "startId": "I78-NOCAP-20261015-B03",
+      "pid": 36596,
+      "startedUtc": "2026-10-15T07:25:09.0029329Z",
+      "endedUtc": "2026-10-15T07:25:11.7235593Z",
+      "exitCode": 1,
+      "timedOut": false,
+      "exited": true,
+      "released": true,
+      "runnerError": null,
+      "pngCount": 0,
+      "testExeSha256": "da41d3a5fea16138b5602c144ac2f274155f08eba3600cbff93ecc945c2e8043"
+    },
+    "noCapturePreflightB03Finding": "40-row vertical scroll assertion passed after queued-layout wait; CSV text contains assertion failed at line 312. Outer scrollbar and ABA assertions not reached.",
+    "noCapturePreflightB04": {
+      "startId": "I78-NOCAP-20261015-B04",
+      "pid": 3588,
+      "startedUtc": "2026-10-15T07:38:00.3579440Z",
+      "endedUtc": "2026-10-15T07:38:03.7514724Z",
+      "exitCode": 1,
+      "timedOut": false,
+      "exited": true,
+      "released": true,
+      "runnerError": null,
+      "pngCount": 0,
+      "testExeSha256": "ec86211df4e5386b6892b99b66dd08317f0ca04166e0fcb27647264a78d3c6a9"
+    },
+    "noCapturePreflightB04Finding": "CSV original assertion and HTML export, 40-row scroll and outer both-axis zero passed; unequal-mode Calculate produced empty ResultHtml at line 325; ABA not reached. Actual CSV and HTML retained.",
+    "noCapturePreflightB05": {
+      "startId": "I78-NOCAP-20261015-B05",
+      "pid": 44736,
+      "startedUtc": "2026-10-15T07:47:14.9504540Z",
+      "endedUtc": "2026-10-15T07:47:19.3788681Z",
+      "exitCode": 1,
+      "timedOut": false,
+      "exited": true,
+      "released": true,
+      "runnerError": null,
+      "pngCount": 0,
+      "testExeSha256": "895532d36b3d9e27bad822722db6c6c3e2d3b20dc8b3e9ad2fb50051d38703c1"
+    },
+    "noCapturePreflightB05Finding": "CSV/HTML, inner and outer scroll, original invalid-ratio error, valid unequal result and ABA inputs/mode/unit passed; final result-empty assertion failed at line 336.",
+    "b04OverlapReport": "Coordinator reports Issue67 uncoordinated GUI/PNG UTC07:37:34-07:40:52 overlapped B04. Historical B04 failure and independent no-window root-cause proof retained; not attributing all failure to interference.",
+    "noCapturePreflightB06": {
+      "startId": "I78-NOCAP-20261015-B06",
+      "pid": 24624,
+      "startedUtc": "2026-10-15T07:52:54.9356543Z",
+      "endedUtc": "2026-10-15T07:52:59.1821785Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "exited": true,
+      "released": true,
+      "runnerError": null,
+      "pngCount": 0,
+      "testExeSha256": "78d947de1b979aadd5056aa93c9c7774306bc0c3561182088388fda9699f7337"
+    },
+    "noCapturePreflightB06Finding": "3 pass / 0 fail / 0 skip. All dedicated-slot assertions passed, including CSV/HTML, scrolling, invalid and valid unequal ratios, ABA input restoration and empty result. No screenshots; visual acceptance pending."
+  },
+  "csvFixFreeze": {
+    "sourceTreeSha256": "bd5df6faac9090414198f3f77f74282c81af7802a70c70d24552f91f343a1c07",
+    "testExeSha256": "ec86211df4e5386b6892b99b66dd08317f0ca04166e0fcb27647264a78d3c6a9",
+    "businessExeSha256": "5ac0e98012f2cd533d53ebcdaa5a60e4d33e714715da382343e14dc9c9767324",
+    "build": "both Release targets passed",
+    "nonGuiTests": "4 pass / 0 fail / 0 skip",
+    "nativePreflight": "pending",
+    "proof": "build/capital-reduction-preflight-20261014/csv-replay-proof.json"
+  },
+  "modeFixtureFreeze": {
+    "sourceTreeSha256": "ee4aa9147d1be7151669687812a73bdeda1ba64e80f15169565114a6320c496b",
+    "testExeSha256": "895532d36b3d9e27bad822722db6c6c3e2d3b20dc8b3e9ad2fb50051d38703c1",
+    "businessExeSha256": "5ac0e98012f2cd533d53ebcdaa5a60e4d33e714715da382343e14dc9c9767324",
+    "proof": "build/capital-reduction-preflight-20261014/mode-replay-proof.json",
+    "build": "Release test build passed",
+    "nativePreflight": "pending"
+  },
+  "abaFixFreeze": {
+    "sourceTreeSha256": "ab1b87f9d88876a864b516c984df601f945258c100831be457b5949a1ff02f1f",
+    "testExeSha256": "78d947de1b979aadd5056aa93c9c7774306bc0c3561182088388fda9699f7337",
+    "businessExeSha256": "efd2f7862d9d33265a9e4024cdc90ef8f596b229a1918a4d9267e83f938323eb",
+    "build": "Both Release targets passed",
+    "nativePreflight": "B06 and R2 passed, 3P/0F/0S",
+    "change": "private SetActive invalidates completed result too; assertions unchanged"
+  },
+  "historicalTopLevelIdentityNote": "Top-level initial build/source identity and nonGuiTests are historical pre-SetActive-fix evidence, not current artifact identity. Use currentVerification.",
+  "currentVerification": {
+    "sourceTreeSha256": "ab1b87f9d88876a864b516c984df601f945258c100831be457b5949a1ff02f1f",
+    "testExeSha256": "78d947de1b979aadd5056aa93c9c7774306bc0c3561182088388fda9699f7337",
+    "businessExeSha256": "efd2f7862d9d33265a9e4024cdc90ef8f596b229a1918a4d9267e83f938323eb",
+    "visualRun": {
+      "startId": "I78-VISUAL-20261015-R2-B01",
+      "images": [
+        {
+          "path": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-78-capital-reduction\\build\\capital-reduction-preflight-20261014\\capture-r2-I78-VISUAL-20261015-R2-B01\\capture\\capital-reduction-1248.png",
+          "name": "capital-reduction-1248.png",
+          "sha256": "0DFF7E07A42A08BC75B37D59F9F5D5024B414EEDD9B6059C9E404B1E3F3B2A28",
+          "bytes": 117776
+        },
+        {
+          "path": "C:\\Users\\10255\\.codex\\worktrees\\caishui-next-78-capital-reduction\\build\\capital-reduction-preflight-20261014\\capture-r2-I78-VISUAL-20261015-R2-B01\\capture\\capital-reduction-1360.png",
+          "name": "capital-reduction-1360.png",
+          "sha256": "5EB60A3944A0DD81D2CD8780D637D3FFCD7FD963D9343DBDD988DB834624F9EC",
+          "bytes": 128705
+        }
+      ],
+      "imageNamesValid": true,
+      "pid": 25352,
+      "startedUtc": "2026-10-15T10:43:10.3511053Z",
+      "endedUtc": "2026-10-15T10:43:19.5433216Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "exited": true,
+      "released": true,
+      "runnerError": null,
+      "pngCount": 2,
+      "testExeSha256": "78d947de1b979aadd5056aa93c9c7774306bc0c3561182088388fda9699f7337"
+    },
+    "totals": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    "roundsUsed": 2,
+    "roundsAllowed": 2,
+    "coordinatorReview": "Two images reviewed; slot released; user acceptance pending",
+    "nativePassed": [
+      "B06",
+      "R2"
+    ],
+    "nonGuiOracleAfterLastSetActiveFix": "not rerun",
+    "fullPackage": "pending",
+    "userAcceptance": "pending",
+    "logs": {
+      "result.json": "90d7eaab3f603654de8c0d0163a0698f247590cd455b4ea63054ab97fd8c4de7",
+      "stdout.log": "29632cd8903387b8a8fd4faeb08498db1feb61d531817f543e5331223feee408",
+      "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

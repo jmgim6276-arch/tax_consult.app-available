@@ -1,0 +1,10 @@
+********* Start testing of PropertySaleTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : PropertySaleTest::initTestCase()
+FAIL!  : PropertySaleTest::controlsExtrasAndNavigation() Compared values are not the same
+   Actual   (returnedAsOf->date()): 2026/09/08
+   Expected (QDate::currentDate()): 2026/10/15
+..\..\tests\property-sale-test.cpp(176) : failure location
+PASS   : PropertySaleTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1941ms
+********* Finished testing of PropertySaleTest *********

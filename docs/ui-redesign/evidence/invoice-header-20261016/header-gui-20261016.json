@@ -1,0 +1,14 @@
+﻿{
+    "source":  "d9330da5975ba505dcab6611a2eab83159d0c805",
+    "exeSha256":  "1351F86DD091E49E6851EB480089501B2961E7834E4BFF2D1579AFDEC319C221",
+    "utcEnd":  "2026-10-16T03:26:59.3064075Z",
+    "captures":  0,
+    "exit":  0,
+    "error":  null,
+    "logSha256":  "6B93200C7A507A4F8EECF6AE8FB0312D1DDD22BD1DC97BBAEE5A8824CD4B27EC",
+    "utcStart":  "2026-10-16T03:26:44.8905430Z",
+    "timeout":  false,
+    "released":  true,
+    "pid":  7584,
+    "startId":  "I68-NOCAP-20261016-B01"
+}

@@ -1,0 +1,10 @@
+********* Start testing of SmartTaxTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : SmartTaxTest::initTestCase()
+QINFO  : SmartTaxTest::samplePagesAndCapture() ANNUAL_SAMPLE_SCROLL 249 0 765 820
+QINFO  : SmartTaxTest::samplePagesAndCapture() ANNUAL_SAMPLE_LAYOUT 0 800 204 755
+QINFO  : SmartTaxTest::samplePagesAndCapture() ANNUAL_1248_GEOMETRY 249 241 0 0 0
+PASS   : SmartTaxTest::samplePagesAndCapture()
+PASS   : SmartTaxTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 3948ms
+********* Finished testing of SmartTaxTest *********

@@ -1,0 +1,16 @@
+********* Start testing of IndividualTaxPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : IndividualTaxPanelTest::initTestCase()
+QINFO  : IndividualTaxPanelTest::completeIndividualOracle() Compared 1176 individual oracle cases in yuan and ten-thousand-yuan units
+PASS   : IndividualTaxPanelTest::completeIndividualOracle()
+FAIL!  : IndividualTaxPanelTest::popupConfirmCancelReopenAndExpiry() Compared values are not the same
+   Actual   (reopenedMonthly)               : "10500.00"
+   Expected (QString::number(monthly,'f',2)): "8900.00"
+..\..\tests\individual-tax-panel-test.cpp(66) : failure location
+PASS   : IndividualTaxPanelTest::workspaceNavigationAndCompleteReport()
+PASS   : IndividualTaxPanelTest::oracleRowsAndCompleteSave()
+PASS   : IndividualTaxPanelTest::invalidationUnitsAndAuthorization()
+PASS   : IndividualTaxPanelTest::independentControlsAndMissingArticles()
+PASS   : IndividualTaxPanelTest::cleanupTestCase()
+Totals: 7 passed, 1 failed, 0 skipped, 0 blacklisted, 6979ms
+********* Finished testing of IndividualTaxPanelTest *********

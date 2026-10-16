@@ -1,0 +1,16 @@
+{
+  "base": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "sourceFingerprint": "b75558eb9c72b1df7d35c2070780ff6d6d9e087b817e603c5ace1f6f90471b81",
+  "files": {
+    "app/smarttaxworkspace.cpp": "dc00979b3237e13b1993c358ce9ce38e8339c3039f99392fee579aa0b91b04e4",
+    "app/smarttaxworkspace.h": "071ca7efa794406a9461692f62cd0046be8c8997985228b0ae24ecde88f250b6",
+    "app/resources.qrc": "647e2bf83690d9c059c24c44024449d91acb6945519d02a8c458ab8e8319d42e",
+    "app/taxcostpanel.h": "8217af83b1b7ed1d0d2d76c4a968d6b2edb026adaba358f8f58a33aba01c89b7",
+    "app/taxcostpresentation.h": "93abdfcc29003e76f0390f15a429e4477e809798ce51566261009f1ade02c57a",
+    "app/assets/tax-cost/zzssfl.gif": "e6750e89afa0128c3eb927889e5c499d12ae224de4e5ffdb970d46658a60f581",
+    "app/assets/tax-cost/sdssfl.gif": "3baa14db54eab78a06fde2548180d7483fdabed16312cea2500b1043b7f82cd3",
+    "tests/smart-tax-test.cpp": "807b48119cbacd2e99ea2e4c3f117aac315b681cf27ac9d368f5d90e20290c1a",
+    "tests/tax-cost-panel-test.cpp": "7028c92ad1f4156f235e97c661ca31dc8e642ba09c43bb3376aed64b433c1f66",
+    "tests/tax-cost-panel-test.pro": "4a368fe6ded9c9f4c18b3dc3c0c90624437238c0ed1e76c3e09f3b53073a345d"
+  }
+}

@@ -1,0 +1,21 @@
+********* Start testing of IndividualCompanyTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : IndividualCompanyTest::initTestCase()
+FAIL!  : IndividualCompanyTest::originalOutputOracle() Compared values are not the same
+   Actual   (preview.toPlainText()) : "\u4E2A\u4F53\u6237\u7F34\u589E\u503C\u7A0E\uFF1A0.00 \u5143\uFF0C\u7F34\u9644\u52A0\u7A0E\uFF1A0.00 \u5143\n\u7F34\u4E2A\u7A0E\uFF1A0.00 \u5143(\u8D77\u5F81\u70B9\u3001\u793E\u4FDD\u3001\u516C\u79EF\u91D1\u3001\u4E13\u9879\u9644\u52A0\u6263\u9664"...
+   Expected (original.toPlainText()): "\u539F\u7248\u8BA1\u7B97\u8FC7\u7A0B\u4E0E\u8BF4\u660E\n\u4E2A\u4F53\u6237\u7F34\u589E\u503C\u7A0E\uFF1A0.00 \u5143\uFF0C\u7F34\u9644\u52A0\u7A0E\uFF1A0.00 \u5143\n\u7F34\u4E2A\u7A0E\uFF1A0.00 \u5143(\u8D77\u5F81\u70B9\u3001\u793E\u4FDD\u3001\u516C"...
+..\..\tests\individual-company-panel-test.cpp(51) : failure location
+QWARN  : IndividualCompanyTest::privateRadioMapping() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : IndividualCompanyTest::privateRadioMapping() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : IndividualCompanyTest::privateRadioMapping() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : IndividualCompanyTest::privateRadioMapping() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : IndividualCompanyTest::privateRadioMapping() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+PASS   : IndividualCompanyTest::privateRadioMapping()
+PASS   : IndividualCompanyTest::cleanupTestCase()
+Totals: 3 passed, 1 failed, 0 skipped, 0 blacklisted, 14ms
+********* Finished testing of IndividualCompanyTest *********

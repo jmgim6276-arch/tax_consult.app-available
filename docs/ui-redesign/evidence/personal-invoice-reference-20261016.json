@@ -1,0 +1,16 @@
+{
+  "base": "42b9b823c305cefd956bd89252447bc93aa791be",
+  "checkpoint": "checkpoint/20261016-personal-invoice-reference-links",
+  "test": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "platform": "offscreen"
+  },
+  "testLog": "build/personal-invoice-reference-results.txt",
+  "logSha256": "06da305708b3aaaf9a0ab7e288b392fad32c219d468c917d856c379d19d9b1d8",
+  "runtime": "unchanged:a3781db736696ba013cce10fbf512a0cb99a02d0",
+  "visualVerification": "not run; 0 captures",
+  "remaining": "Output scope choice, layout, native startup runner and complete UI regression"
+}

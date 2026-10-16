@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "cd1fbbece22c130705cc6932e401a724c90895fb",
+  "manifestSha256": "adfa2e98fd1755ee3f647d151d614fc95833c21a3221013a0138e4fce1507e20",
+  "declaredFiles": 5531,
+  "mismatches": [],
+  "installStatus": "passed",
+  "reports": [
+    {
+      "type": "financial",
+      "format": "html",
+      "bytes": 80722,
+      "sha256": "ebf139c306aa6d432750b4daea5ee6d16840aac0bb74818612a762ecdb6cad87",
+      "utf8Html": "passed"
+    },
+    {
+      "type": "tax",
+      "format": "html",
+      "bytes": 108736,
+      "sha256": "51672e5c19b321a467427b23158515743882d6e45bb8e84d97b95fb894e1f2a5",
+      "utf8Html": "passed"
+    },
+    {
+      "type": "financial",
+      "format": "pptx",
+      "bytes": 2136561,
+      "sha256": "8b0051fc9146e760d0183a10da0bd9de9dd3fe238cf72ee23928bff638d9042e",
+      "zipCRC": "passed",
+      "xmlParsed": 865,
+      "slideParts": 40,
+      "slides": 17
+    },
+    {
+      "type": "tax",
+      "format": "pptx",
+      "bytes": 3605756,
+      "sha256": "7dd03df7f556f0fe0aff66f43832210d39e9c77b8890c61cb5c7c2ad201c4819",
+      "zipCRC": "passed",
+      "xmlParsed": 1726,
+      "slideParts": 107,
+      "slides": 21
+    }
+  ],
+  "inheritedDeviations": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "expected": {
+        "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+        "bytes": 36352,
+        "sha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac"
+      },
+      "actual": {
+        "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+        "bytes": 36352,
+        "sha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736"
+      },
+      "status": "inherited-unresolved"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "expected": {
+        "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+        "bytes": 46080,
+        "sha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d"
+      },
+      "actual": {
+        "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+        "bytes": 46080,
+        "sha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73"
+      },
+      "status": "inherited-unresolved"
+    }
+  ]
+}

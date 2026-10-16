@@ -1,9 +1,12 @@
-QT += core gui widgets testlib
+QT += core gui widgets testlib printsupport
 TEMPLATE = app
 TARGET = smart-tax-test
 CONFIG += console c++11
 CONFIG -= app_bundle
 INCLUDEPATH += ../app
+win32: LIBS += -lwinhttp
+HEADERS += ../app/retirementpensionpanel.h ../app/retirementregions.h \
+    ../app/retirementpensiondata.h ../app/pensiondatatransport.h
 SOURCES += smart-tax-test.cpp \
     ../app/historicaltaxcalculations.cpp \
     ../app/smarttaxengine.cpp \
@@ -35,3 +38,6 @@ include(../app/dialogs/dialogs.pri)
 
 SOURCES += ../app/inlinepreviewwidget.cpp
 HEADERS += ../app/inlinepreviewwidget.h
+
+# Issue 69: property-sale presentation dependency.
+HEADERS += ../app/propertysalepanel.h

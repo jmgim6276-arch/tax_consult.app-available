@@ -1,0 +1,95 @@
+runner=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\scripts\run-tax-burden-test.py
+runner_sha256=63f241a739abc4d4cb639f67e601f157f9bd00f4ebdecaa75b206b354f6c5156
+executable=C:\Users\10255\.codex\worktrees\caishui-next-79-tax-burden\build\tax-burden-panel-test\release\tax-burden-panel-test.exe
+executable_sha256=2ca81a86996bc797720c8184ac307502d7b9910112d04baaa42993f117838cc9
+expected_executable_sha256=2ca81a86996bc797720c8184ac307502d7b9910112d04baaa42993f117838cc9
+slot=private-all
+native=false
+pid=32620
+started=2026-10-16T11:39:10.580+08:00
+ended=2026-10-16T11:39:19.829+08:00
+child_exit_code=24
+runner_status=completed
+process_released=true
+launch_or_termination_detail=none
+timeout_seconds=90
+qt_qpa_platform=offscreen
+qt_platform_plugin_path=unset
+qt_auto_screen_scale_factor=unset
+tax_burden_help_path=C:\Users\10255\Documents\财税分析工具验收\税负率控制_20261015_02\program\tax-burden-help
+SYY_SKIP_CAPTURE=1
+SYY_TAX_BURDEN_CAPTURE=unset
+
+--- test output ---
+********* Start testing of TaxBurdenPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : TaxBurdenPanelTest::initTestCase()
+PASS   : TaxBurdenPanelTest::originalParagraphs()
+PASS   : TaxBurdenPanelTest::originalOracle()
+QWARN  : TaxBurdenPanelTest::pageLifecycle() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : TaxBurdenPanelTest::pageLifecycle() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : TaxBurdenPanelTest::pageLifecycle() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : TaxBurdenPanelTest::pageLifecycle() QFontDatabase: Cannot find font directory C:/Users/10255/Qt/5.9/mingw53_32/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (burden: widget=510x36 visible=510x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (outputRate: widget=555x36 visible=555x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (creditBase: widget=444x36 visible=444x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (credit: widget=448x36 visible=448x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (sales: widget=444x36 visible=444x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (sales: widget=444x36 visible=444x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (burden: widget=510x36 visible=510x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (outputRate: widget=555x36 visible=555x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (creditBase: widget=444x36 visible=444x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (credit: widget=444x36 visible=444x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (sales: widget=448x36 visible=448x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (sales: widget=448x36 visible=448x31 parent=787x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (burden: widget=622x36 visible=622x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (outputRate: widget=667x36 visible=667x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (creditBase: widget=556x36 visible=556x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (credit: widget=560x36 visible=560x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (sales: widget=556x36 visible=556x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (sales: widget=556x36 visible=556x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (burden: widget=622x36 visible=622x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (outputRate: widget=667x36 visible=667x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (creditBase: widget=556x36 visible=556x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (credit: widget=556x36 visible=556x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (sales: widget=560x36 visible=560x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+FAIL!  : TaxBurdenPanelTest::pageLifecycle() 'styledSize.height()<=input->height()' returned FALSE. (sales: widget=560x36 visible=560x31 parent=899x36 styledHeight=38)
+..\..\tests\tax-burden-panel-test.cpp(176) : failure location
+QWARN  : TaxBurdenPanelTest::helpResources() This plugin does not support propagateSizeHints()
+QWARN  : TaxBurdenPanelTest::helpResources() This plugin does not support propagateSizeHints()
+QWARN  : TaxBurdenPanelTest::helpResources() This plugin does not support propagateSizeHints()
+QWARN  : TaxBurdenPanelTest::helpResources() This plugin does not support propagateSizeHints()
+PASS   : TaxBurdenPanelTest::helpResources()
+QWARN  : TaxBurdenPanelTest::industryReferenceInteraction() This plugin does not support propagateSizeHints()
+QWARN  : TaxBurdenPanelTest::industryReferenceInteraction() This plugin does not support propagateSizeHints()
+PASS   : TaxBurdenPanelTest::industryReferenceInteraction()
+PASS   : TaxBurdenPanelTest::cleanupTestCase()
+Totals: 6 passed, 24 failed, 0 skipped, 0 blacklisted, 6848ms
+********* Finished testing of TaxBurdenPanelTest *********

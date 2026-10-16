@@ -1,0 +1,18 @@
+{
+  "startId": "I74-PACKAGE05-20261016-B01",
+  "command": [
+    "C:\\Users\\10255\\Documents\\\u8d22\u7a0e\u5206\u6790\u5de5\u5177\u9a8c\u6536\\\u5f00\u7968\u52a0\u70b9\u6d4b\u7b97_\u5185\u90e8\u5019\u9009_20261016_05\\program\\caishui-ui-shell.exe",
+    "--update-health-check",
+    "0.2.0.914"
+  ],
+  "startedUtc": "2026-10-16T03:51:32.076768+00:00",
+  "pid": 31816,
+  "exitCode": 0,
+  "timedOut": false,
+  "released": true,
+  "activeAfterCleanup": 0,
+  "finalExitCode": 0,
+  "normalExit": true,
+  "cleanupBudgetSeconds": 10,
+  "endedUtc": "2026-10-16T03:51:36.699682+00:00"
+}

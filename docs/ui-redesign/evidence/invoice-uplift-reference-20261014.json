@@ -1,0 +1,64 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/74",
+  "date": "2026-10-14",
+  "references": [
+    {
+      "role": "requirement",
+      "filename": "开票加点测算.txt",
+      "bytes": 3529,
+      "sha256": "fe9b304996cc4c16424606754aefbf452688a060bcdd5d8a2398cf4616b3a652"
+    },
+    {
+      "role": "current-page",
+      "filename": "屏幕截图 2026-10-14 170238.png",
+      "bytes": 67115,
+      "sha256": "ae3b82b7d9b3791b143ef1dbc7797fc1f9d5783c80d7e0265be63a48cd91d4df",
+      "dimensions": [
+        1245,
+        853
+      ]
+    },
+    {
+      "role": "layout-reference",
+      "filename": "屏幕截图 2026-10-14 170303.png",
+      "bytes": 86348,
+      "sha256": "44f2e5464e35c73cc6d68dd0564f77bcd6c3b6db2322bfeb4fcb31098465090a",
+      "dimensions": [
+        1240,
+        819
+      ]
+    },
+    {
+      "role": "margin-reference-table",
+      "filename": "屏幕截图 2026-10-14 170315.png",
+      "bytes": 48615,
+      "sha256": "025a02ef8c4f63be59172330857e51791dcfadfebb0a8e7ea42f95e69f5de577",
+      "dimensions": [
+        506,
+        391
+      ]
+    },
+    {
+      "role": "original-calculation",
+      "filename": "qkpjddlg.cpp",
+      "bytes": 42047,
+      "sha256": "8cc7e01e67aabbb31d20a9e1f2f1155c0e66d8bf7ceb98eff84da62ee5d74ba7"
+    }
+  ],
+  "sourceMatchesOracleFingerprint": true,
+  "invoiceOracleCases": 144,
+  "originalMarginSourceAvailable": false,
+  "marginDataAuthority": "user-supplied original screenshot table; 22 historical reference values",
+  "referencePeriod": "not supplied; no assertion of current statistical or policy validity",
+  "requirementRevision": "74-R1: do not add social contribution or deduction fields",
+  "minimumWindow": [
+    1248,
+    828
+  ],
+  "secondaryWindow": [
+    1360,
+    860
+  ],
+  "automaticCaptureRoundsUsed": 0,
+  "sourceOrPackageImagesCommitted": false
+}

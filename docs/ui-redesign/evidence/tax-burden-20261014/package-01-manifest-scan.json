@@ -1,0 +1,19 @@
+{
+  "files": 5530,
+  "lengthAndSha256": "passed",
+  "source": "355a9bd46afa67257b84ee32bf2e7495b9f89cb2",
+  "templateRecoveries": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "baseActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "originalDeclaredSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac",
+      "candidateSource": "verified rollback package; original base left unchanged"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "baseActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "originalDeclaredSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d",
+      "candidateSource": "verified rollback package; original base left unchanged"
+    }
+  ]
+}

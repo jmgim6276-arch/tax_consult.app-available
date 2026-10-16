@@ -1,0 +1,14 @@
+{
+    "startId":  "GUI-80-R2-COPY-TIMING-20261016-B04",
+    "startedUtc":  "2026-10-16T04:07:48.6320864Z",
+    "captureCount":  0,
+    "status":  "passed",
+    "exitCode":  0,
+    "forcedTermination":  false,
+    "slots":  [
+                  "independentResultsAndSave"
+              ],
+    "pid":  19376,
+    "ownedProcessExited":  true,
+    "finishedUtc":  "2026-10-16T04:07:51.4872535Z"
+}

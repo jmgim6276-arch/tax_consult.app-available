@@ -1,4 +1,5 @@
 # Shared by the UI-only shell, full business build and Smart Tax tests.
+HEADERS += $$PWD/vehiclerentalpanel.h
 INCLUDEPATH += $$PWD $$PWD/..
 SOURCES += $$PWD/monthlypayroll.cpp $$PWD/monthlypayrolladapter.cpp
 HEADERS += $$PWD/monthlypayroll.h $$PWD/monthlypayrolladapter.h
@@ -38,6 +39,9 @@ HEADERS += $$PWD/historicalequitysource.h \
     $$PWD/smarttaxreports.h \
     $$PWD/historicalhtmlrenderer.h \
     $$PWD/historicalchartcompiler.h
+
+SOURCES += $$PWD/capitalreductionpanel.cpp
+HEADERS += $$PWD/capitalreductionpanel.h
 RESOURCES += $$PWD/historical-report-resources.qrc
 RESOURCES += $$PWD/smarttaxrestoration.qrc
 

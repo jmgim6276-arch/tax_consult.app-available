@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "source": "bc1018f3e8f3aa184bd6da393116872b6bc6822e",
+  "exeSha256": "4422bd96eada87099c139984ca540529fcb65f16af8851f329c98586cb291887",
+  "manifestSha256": "07f9fb4665f5f813bcfbbbe53bd63a69e23518ebfc59703ecb53f295afb8ec66",
+  "runtimeFiles": 5529,
+  "auxiliaryFiles": 75,
+  "allDeclaredLengthsAndHashes": "passed",
+  "healthExit": 0,
+  "installExit": 0,
+  "platform": "Qt offscreen; no native window claim",
+  "reports": [
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_174621_133/财务分析报告.html",
+      "type": "financial",
+      "bytes": 83171,
+      "sha256": "99267364794d0a9f076d025e075d2d8e8788ec5a61ee321d15053477de1114bc",
+      "utf8Html": "passed"
+    },
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_174621_299/税务风险分析报告.html",
+      "type": "tax",
+      "bytes": 109176,
+      "sha256": "499b19240a902c5be930f83683b22f0d7b25a801dc462e3eadc448c3c29b29f3",
+      "utf8Html": "passed"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_174621_452/财务分析报告.pptx",
+      "type": "financial",
+      "bytes": 2134127,
+      "sha256": "4c3a89c58d2e75fe8c02e2701175feabe055f6c72bfee66ae2cc37c3d57b1bf4",
+      "physicalSlideParts": 40,
+      "slides": 17,
+      "zipCrcAndAllXml": "passed"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261014_174702_304/税务风险分析报告.pptx",
+      "type": "tax",
+      "bytes": 3601017,
+      "sha256": "97f750fa4af70a9cfc7764e66c33e45fc3927bcc3970e8520f385ade47e29414",
+      "physicalSlideParts": 107,
+      "slides": 21,
+      "zipCrcAndAllXml": "passed"
+    }
+  ],
+  "templateRestorations": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "baseActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "restoredFrom": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02\\program\\library\\templates\\费用报销明细单（横版，3行）.xls",
+      "candidateSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "baseActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "restoredFrom": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02\\program\\library\\templates\\费用报销明细单（竖版，6行）.xls",
+      "candidateSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d"
+    }
+  ],
+  "nativeUi": "pending",
+  "userAcceptance": "pending"
+}

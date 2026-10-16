@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "reports": [
+    {
+      "type": "financial",
+      "format": "html",
+      "bytes": 82690,
+      "sha256": "fc7f54f759537bb43d5a5213e17c58dd6bd71794d8e04224cdb0558a69ae82cd"
+    },
+    {
+      "type": "tax",
+      "format": "html",
+      "bytes": 105387,
+      "sha256": "f173c1da184e9c375f00cdf761956c1437c7e47b528e5b4a7876d1e4bc4ea90c"
+    },
+    {
+      "type": "financial",
+      "format": "pptx",
+      "bytes": 2132602,
+      "sha256": "59d313244e718761e782bf9fd9f9a6c2dcd8b2f86e98bbbc8657fe8d854b1804",
+      "slides": 17,
+      "zipXmlValid": true,
+      "fiveStylesCycledByPage": true
+    },
+    {
+      "type": "tax",
+      "format": "pptx",
+      "bytes": 3615312,
+      "sha256": "1e15a04f0a9e88e637829db4d63cc4e29dc179204a971379233d11fdfb74bfe1",
+      "slides": 21,
+      "zipXmlValid": true,
+      "fiveStylesCycledByPage": true
+    }
+  ]
+}

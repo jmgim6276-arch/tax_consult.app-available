@@ -1,0 +1,22 @@
+{
+  "dateUtc": "2026-10-14T10:35:04.288613+00:00",
+  "package": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_退休养老金_20261014_02",
+  "source": "655b13f5d82e09b9aed5548492f79a4f759833b7",
+  "manifestSha256": "10159bb689532fb081703b89c827e9d574c00b75d1abb9963111a1392bbd10c7",
+  "previousManifestSha256": "c29bc3ce6c20f6b27d5108c504260ccc9b6442bd87b2a6edf2c52f2ee1099f84",
+  "change": "runtimeVerification metadata only; reconstructing prior pending value with original Windows CRLF yields exact previous c29 manifest hash",
+  "declaredTableUnchanged": true,
+  "declaredFileCount": 5604,
+  "declaredDifferences": [],
+  "missing": [],
+  "undeclared": [
+    {
+      "path": "program/syylog/20261014_bsyycw.log",
+      "bytes": 52,
+      "sha256": "fd368dbd5e603d10caabebd832d24cca652798774bdbab80fa2cdc51b06d5d42"
+    }
+  ],
+  "pycAudit": "All declared files including pyc checked; undeclared paths explicitly enumerated",
+  "auditHelperCorrection": "First reconstruction used LF bytes rather than Windows write_text CRLF; metadata comparison corrected before file audit. No package content edited to fit hash.",
+  "userAcceptance": "pending"
+}

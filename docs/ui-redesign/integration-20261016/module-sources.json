@@ -1,0 +1,102 @@
+[
+  {
+    "issue": 65,
+    "pr": 117,
+    "sha": "24427ed1becd636301f182641fe1ce673cc819cd"
+  },
+  {
+    "issue": 68,
+    "pr": 118,
+    "sha": "df082cf96953a6261908822afeabd1f1bddd129f"
+  },
+  {
+    "issue": 67,
+    "pr": 119,
+    "sha": "9146eccecc66c55e4a1fd8741a5e35aeab073eba"
+  },
+  {
+    "issue": 69,
+    "pr": 120,
+    "sha": "324c9c3f138c73cc8cfc74c0465f943defb2e60e"
+  },
+  {
+    "issue": 70,
+    "pr": 122,
+    "sha": "bb4875622e8c7f546b4ccb5df620e76cfb4fb67c"
+  },
+  {
+    "issue": 73,
+    "pr": 123,
+    "sha": "467bba07ea819b204088805b17de3e529c52aeca"
+  },
+  {
+    "issue": 71,
+    "pr": 124,
+    "sha": "e54d8449246db21543e9d1f979132a6dbb92534a"
+  },
+  {
+    "issue": 75,
+    "pr": 125,
+    "sha": "2295d7aa3dd4c6de5fbd3c2b2f75dcb5465b9cf7"
+  },
+  {
+    "issue": 79,
+    "pr": 129,
+    "sha": "9e7c6faeaf5f21380dd736c4b6a9dc041ed44319"
+  },
+  {
+    "issue": 74,
+    "pr": 126,
+    "sha": "3527544f223bae9d4a3aaf133e48dc568a494865"
+  },
+  {
+    "issue": 76,
+    "pr": 127,
+    "sha": "412a2d987a2d04a62db63ab3ad6c4d104e8a353a"
+  },
+  {
+    "issue": 77,
+    "pr": 128,
+    "sha": "f6d734e607b6b6181659805912011e606c77715b"
+  },
+  {
+    "issue": 81,
+    "pr": 130,
+    "sha": "886663b9840a87b08dd03f9c4f89cda109821b4f"
+  },
+  {
+    "issue": 85,
+    "pr": 131,
+    "sha": "372db69350e0cba7ec43f5b0c7749f6ac0c51089"
+  },
+  {
+    "issue": 80,
+    "pr": 132,
+    "sha": "d94f9bd22d512565b9459e3fbb948f1e49fb2717"
+  },
+  {
+    "issue": 84,
+    "pr": 133,
+    "sha": "2041f9426b5869cc44ac2f6ac4b6933afa48c18e"
+  },
+  {
+    "issue": 86,
+    "pr": 134,
+    "sha": "1953ca5f53f6a0a788e62de1256d062740cd1ba1"
+  },
+  {
+    "issue": 83,
+    "pr": 135,
+    "sha": "0e426b12f3d7ed0ec78dd3663bd08e6d39966b7c"
+  },
+  {
+    "issue": 82,
+    "pr": 136,
+    "sha": "ca928c7fa174ab35b71a88b261df9b51d59b911a"
+  },
+  {
+    "issue": 78,
+    "pr": 137,
+    "sha": "a45155d99cc45fe0776adfcc805cd4d52e4afa6e"
+  }
+]

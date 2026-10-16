@@ -1,0 +1,12 @@
+﻿{
+    "startId":  "I74-VISUAL-VAT-20261016-R1-B01",
+    "startedUtc":  "2026-10-16T03:45:25.3457659Z",
+    "endedUtc":  "2026-10-16T03:45:31.6380564Z",
+    "pid":  8028,
+    "exitCode":  0,
+    "error":  null,
+    "released":  true,
+    "actualPngCount":  8,
+    "expectedGrabCalls":  8,
+    "sourceGrabLines":  "406,411,414 each twice;417,419 once"
+}

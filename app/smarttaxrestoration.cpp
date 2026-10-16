@@ -2,6 +2,7 @@
 #include "historicalsmarttaxdialogs.h"
 #include "historicalsmarttaxflows.h"
 #include "historicalsmarttaxworkers.h"
+#include "intermediaryrenderer.h"
 #include "historicalsmarttaxpayroll.h"
 #include "historicaltaxcalculations.h"
 #include <QLocale>
@@ -328,7 +329,16 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         const double budget=id=="boss-income"?v["profit"]:v["gross"];
         if(budget>5000000){r.error=QStringLiteral("原版逐档方案搜索当前支持 500 万元以内的收入或利润。");return true;}
         if(id=="individual-company")HistoricalSmartTaxWorkers::IndividualCompany(v,paragraphs,error);
-        else if(id=="intermediary") {if(v["assessedRate"]==0)v["assessedRate"]=1.5;HistoricalSmartTaxWorkers::Intermediary(v,paragraphs,error);}
+        else if(id=="intermediary") {
+            if(v["assessedRate"]==0)v["assessedRate"]=1.5;
+            QStringList reportParts;
+            HistoricalSmartTaxWorkers::Intermediary(v,paragraphs,error,&reportParts);
+            if(error.isEmpty()) {
+                QString reportError;
+                r.reportHtml=IntermediaryReport::Render(reportParts,reportError);
+                if(!reportError.isEmpty())r.notes<<reportError;
+            }
+        }
         else HistoricalSmartTaxWorkers::BossIncome(v,paragraphs,error);
     }
     else if(id=="capital-reduction") {
@@ -336,6 +346,7 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         QList<QStringList> table;HistoricalSmartTaxFlows::CapitalReduction(v,records,table,error);
         if(!error.isEmpty()){r.error=error;return true;}
         for(int row=0;row<records.size();++row)if(!r.recordNames.value(row).isEmpty())table[row][2]=r.recordNames[row];
+        r.capitalReductionTable=table;
         const QStringList headers=QStringLiteral("序号|身份|股东|投资额|投资比例|实缴额|实缴比例|减资额|实际到手|原版税费判断与说明").split('|');
         QString html=QStringLiteral("<h3>逐股东减资结果（元）</h3><table width='1000' border='1' cellspacing='0' cellpadding='6'><tr>");
         for(const QString& header:headers)html+="<th>"+header+"</th>";html+="</tr>";

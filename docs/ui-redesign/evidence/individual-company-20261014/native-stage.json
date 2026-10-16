@@ -1,0 +1,31 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/71",
+  "checkpoint": "checkpoint/20261014-individual-company-native",
+  "businessBase": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "implementationSource": "7f77b66d102ea88c8dd73d845ae5b538f6b7487d",
+  "appTree": "8118a882eed22e03c4b018d2061d4ef820b7d0bd",
+  "phase": "native-directed-validation",
+  "privateExeSha256": "9ccd37d8da2215650e2c3def01b23c8510a2140895cf8fd6d004d78c89228021",
+  "sharedExeSha256": "e260d2948e7b82d094c7a55dcaf7df7c38bc0de5e508523761e5217b77ca4c66",
+  "runs": [
+    {"id": "GUI-71-N0", "log": "native-preflight.txt", "exit": 1, "passFailSkip": [5, 1, 0], "elapsedMs": 21244},
+    {"id": "GUI-71-N1", "log": "native-corrected-inputs-aborted.txt", "exit": -1, "status": "aborted-only-init-pass", "reason": "Existing second qualification confirmation not automated; only owned test process terminated"},
+    {"id": "GUI-71-N2", "log": "native-exact-confirmation.txt", "exit": 1, "passFailSkip": [4, 1, 0], "elapsedMs": 4214},
+    {"id": "GUI-71-N3", "log": "native-material-geometry.txt", "exit": 0, "passFailSkip": [3, 0, 0], "elapsedMs": 1946}
+  ],
+  "testCorrections": [
+    "Explicit shared default monthlySpecial8900 and preview10500; deselect all before zero; baby only2000",
+    "Exact qualification parent/title/body/Yes-No roles/defaultNo; Yes and No transactions; failure timeout",
+    "Actual Qt content/text rectangles replace unsupported extra6px; all12 real PDF targets and original lifecycle/save assertions retained",
+    "Shared uiLifecycleAndCapture maps only individual-company geometry to active private panel; full suite pending"
+  ],
+  "screenshots": {"authorizedRounds": 2, "used": 0},
+  "sharedFullSuite": "pending",
+  "privateFullSuite": "pending",
+  "candidatePackageRuntime": "pending",
+  "moduleUserAccepted": false,
+  "remoteChecksAtImplementation": "3 FAILURE: billing blocker, no steps started",
+  "rollbackSource": "11d49319e2e39cd6be86ecff55def5d5366aa50e",
+  "rollbackRuntimeDirectory": "C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02",
+  "nextStep": "Await actual GUI-R1 start for private8 captures and full shared suite, then native package health/four reports/own window; user trial remains pending"
+}

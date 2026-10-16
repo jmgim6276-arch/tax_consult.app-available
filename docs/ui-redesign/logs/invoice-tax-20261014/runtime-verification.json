@@ -1,0 +1,30 @@
+﻿{
+    "schemaVersion":  1,
+    "sourceCommit":  "d16f4f838d14e31ce45f6065fc973681d7334071",
+    "exeSha256":  "1db24751c705dc32d29111e40865c1df771c1cf9c310c85b3bb6d4b880664492",
+    "candidate":  "C:/Users/10255/Documents/财税分析工具验收/财税工资_开票缴税_20261014_01",
+    "pathScope":  "candidate program and Windows only",
+    "healthExit":  0,
+    "installExit":  0,
+    "windowCreated":  true,
+    "windowResponded":  true,
+    "windowExit":  0,
+    "captures":  0,
+    "status":  "passed-local-with-inherited-resource-deviations",
+    "healthEvidence":  "runtime-verification-2.json, explicit exit0; not rerun",
+    "installEvidence":  "runtime-verification-3.json / install-verification-3.json, explicit exit0; not rerun",
+    "windowPid":  23284,
+    "windowPath":  "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_开票缴税_20261014_01\\program\\caishui-ui-shell.exe",
+    "windowTitle":  "凯旋创智财税专家v3.  v0.2.0.914",
+    "windowClient":  {
+                         "height":  828,
+                         "width":  1248
+                     },
+    "loadedQtFromCandidate":  [
+                                  true,
+                                  true,
+                                  true,
+                                  true,
+                                  true
+                              ]
+}

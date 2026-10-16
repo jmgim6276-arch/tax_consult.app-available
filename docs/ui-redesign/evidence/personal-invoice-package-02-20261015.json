@@ -1,0 +1,35 @@
+{
+  "runtimeSource": "a3781db736696ba013cce10fbf512a0cb99a02d0",
+  "manifestSha256": "3b4094ddc6a9b86dfb9ce6d926293a6585e11bf44befa9a82b5ed9373d6a2a8f",
+  "exeSha256": "6a3533fb6cac79760e5d13f0dc53fd03e464803de954ef0f050ba6f183f8ee75",
+  "filesVerified": 5529,
+  "healthExit": 0,
+  "sharedRegression": {
+    "pass": 17,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "numericOracleCases": 12309,
+    "scope": "15 named test slots plus init/cleanup; not full smart-tax suite"
+  },
+  "capture": {
+    "module": 0,
+    "incidentalSharedTest": 1,
+    "path": "build/personal-invoice-shared-artifacts/capture/retirement-date-fixed.png",
+    "note": "retirementDateRegression ignores SYY_SKIP_CAPTURE; no visual review or personal-invoice acceptance inferred"
+  },
+  "nativeStartup": "not rerun; historical B01 failure retained",
+  "remaining": [
+    "Long-result layout decision",
+    "Original bottom article links not yet mapped to available valid reference",
+    "Full shared UI regression",
+    "Native startup runner and visual verification",
+    "User acceptance"
+  ],
+  "logs": {
+    "build/personal-invoice-shared-results.txt": "7b9969056c0d08728d9c70e5b26bab194e1622742efede9abebbe219de612824",
+    "build/personal-invoice-continue-results-03.txt": "b9686bca4019e8f8355ed875256021b3cb5a11e9a977bb88d2e66033a3c64d12",
+    "build/personal-invoice-health-02-out.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/personal-invoice-health-02-err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

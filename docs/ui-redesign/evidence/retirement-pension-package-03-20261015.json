@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "source": "035b7e0b15d78d1a731c113e43ccf8ec0e6e4f93",
+  "exeSha256": "e47ed0883b92a0c5e804a132ecc63afdfeadca4cbe877c6ae555c74ac9bc3b6e",
+  "manifestSha256": "063cf7f07a7457d77bb1678160649ae61f46e84489cec20475108094270ec3c6",
+  "runtimeFiles": 5529,
+  "auxiliaryFiles": 75,
+  "allDeclaredLengthsAndHashes": "passed",
+  "healthExit": 0,
+  "installExit": 0,
+  "installStatus": "passed",
+  "processEvidence": {
+    "healthExit": 0,
+    "installExit": 0,
+    "installStatus": "passed",
+    "mode": "Qt offscreen; no native GUI or screenshots",
+    "firstHealthInvocation": "Native Windows-subsystem invocation had no capturable shell exit status; a second Start-Process -PassThru run recorded exit 0. The successful install was run once with a retained exit handle."
+  },
+  "platform": "Qt offscreen; no native window claim",
+  "reports": [
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261015_143312_106/财务分析报告.html",
+      "type": "financial",
+      "bytes": 80903,
+      "sha256": "90ce79c8245b6bd9ae8a61720b6991224fca4851aca63adff44ceb9f09ad8408",
+      "utf8Html": "passed"
+    },
+    {
+      "format": "html",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261015_143312_295/税务风险分析报告.html",
+      "type": "tax",
+      "bytes": 104299,
+      "sha256": "87ab2dd3ac0537ee5b3e2781f9ab81e055a3efbe74247d8a031d3c782110c2f4",
+      "utf8Html": "passed"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261015_143312_447/财务分析报告.pptx",
+      "type": "financial",
+      "bytes": 2129828,
+      "sha256": "d7cecdb3bb2abfb880b7f3bc14c110cf44e232b30f5a45a1934cbfabf081205f",
+      "physicalSlideParts": 40,
+      "slides": 17,
+      "zipCrcAndAllXml": "passed"
+    },
+    {
+      "format": "pptx",
+      "path": "C:/Users/10255/Documents/财税分析报告/20261015_143338_418/税务风险分析报告.pptx",
+      "type": "tax",
+      "bytes": 3581962,
+      "sha256": "3fcf8205d57241ee1e6fe7d2bed4fe2a262d7b5cb65a8f26dceca0f191b0b0be",
+      "physicalSlideParts": 107,
+      "slides": 21,
+      "zipCrcAndAllXml": "passed"
+    }
+  ],
+  "templateRestorations": [
+    {
+      "path": "program/library/templates/费用报销明细单（横版，3行）.xls",
+      "baseActualSha256": "48ed66c92f716dc2a00bc37f49583793f407e715e373a6264384083f8be90736",
+      "restoredFrom": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02\\program\\library\\templates\\费用报销明细单（横版，3行）.xls",
+      "candidateSha256": "d019f6897cf511cadd74cd91cf71abb8e72109050b8ca2bb7a11227db58842ac"
+    },
+    {
+      "path": "program/library/templates/费用报销明细单（竖版，6行）.xls",
+      "baseActualSha256": "dbfe5e4be106223c2a42c4b1d55c3b6b31d1692c118c7a6ea961f646a5729b73",
+      "restoredFrom": "C:\\Users\\10255\\Documents\\财税分析工具验收\\财税工资_统一整合_20261010_02\\program\\library\\templates\\费用报销明细单（竖版，6行）.xls",
+      "candidateSha256": "eb0c7e7bc1bb267d702f057a6b1c707d1cca330f08f3aefe50a82a55ac8a5b0d"
+    }
+  ],
+  "nativeUi": "pending",
+  "nativeWindow": {},
+  "userAcceptance": "pending"
+}

@@ -1,6 +1,69 @@
 # 当前版本与下次续做
 
+## 2026-10-16：20个已验收模块统一整合
+
+用户以《最终合并资料》验收20模块并授权合并；[整合PR138](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/138)目标main，任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)。本阶段检查点 `checkpoint/20261016-next-integration-source`，起点及源码回退 `a2dc605d79697dafbbfc7f84bc75ce638ddb7157`，共同业务基线仍为11d。20份原提交保留祖先关系，完整列表见[来源清单](ui-redesign/integration-20261016/module-sources.json)。下方各模块“待用户验收”属于历史记录，本轮模块验收以用户最终合并资料为准；统一新包用户验收仍单独待记。
+
+完整business_engine Release -O2已编译成功（Qt5.9/MinGW5.3 i686，无全局-ffloat-store）。共享冲突按实际消费者合并；新增21场景×两尺寸A→B→A检查，修复税负率倒算成本页继承买车页样式。九项静态检查通过；原数值/全文断言保留。各模块定向与旧工资回归、失败分类详见[整合记录](ui-redesign/NEXT_MODULE_INTEGRATION_20261016.md)，不宣称全部测试通过。
+
+Runtime：已验证新统一内部包 `C:/Users/10255/Documents/财税分析工具验收/财税工资_20模块整合_20261016_02/START.cmd`；运行源码 `e88dce922df6f819781d0f732bb259d8b3425b9b`，源码检查点 `checkpoint/20261016-next-integration-source`。manifest SHA256 `f35e8afcd85bf2aa216fb5a34cef0614aec411e76451eec67c545badb99b4b8f`，EXE `1ed9ad4d0afd8ada97d23540a89c1d007e26af1e83962842368b1459cbf7901d`，资料基线 `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`。5561个声明文件全量长度/hash一致；唯一未列文件为测试启动生成的syylog日志。新包用户整体验收待记。
+
+包身份阶段检查点 `checkpoint/20261016-next-integration-package`，起点/源码回退e88d，Runtime保持上述已编译源码。第二包在仅系统PATH环境健康exit0、149文库/1506合同及四份匿名财税HTML/PPTX安装验证exit0；17/21页PPTX的ZIP/XML及五配色跨页结构通过，不增加报告等价结论。实际START原生主窗口响应WM_NULL、正常关闭exit0，包内qwindows.dll路径/hash已核，所有测试PID释放。新增截图0张。首包缺Qt5PrintSupport.dll的exit3221225781失败保留；第二包补同工具链打印DLL/插件。下一步按已有授权合PR138、核对main包含20个来源并验证主线源码。
+
+20261013_01旧包manifest/EXE hash再次核对不变；两份模板只在新包恢复。运行回退继续使用20261010_02整目录，旧包/其它工作树均保留。PR138远端源码检查实际FAILURE，逐项annotation为GitHub计费/额度阻止启动，不作通过。未部署、未客户发布、未清理。PR121养老金后台不在本20项授权中，未纳入、未启动。
+
+已知限制继续可见：原冻结模块复现的个体户清除状态、居间社保测试初始报告状态、买车特定输入3px滚动，以及奖金39px额外压缩失败；旧跨模块测试部分仍要求新设计已取消的单位/私有字段。干净Windows、生产账号及所有报告完整等价未验。
+
+## Issue 82 / 82-R2 参考布局修订（2026-10-16，待用户试用）
+
+本分支仅劳务报酬（互联网），沿 [PR136](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/136)；起点及本阶段源码回退 `f6fd138e11b605a6d16e385f45e36862af55e48a`，检查点 `checkpoint/20261016-internet-labor-reference-layout`。统一现役包仍为下文20261013整目录，未覆盖、未合并、未客户发布。
+
+按10月16日用户新图改为三列逐月输入、快捷填入、按月预缴与年度汇算两段；原版逐月表及汇算两段正文直接显示，原公式不变，固定元，社保/专项弹窗，220ms结果反馈动画。年度保存保留完整原始HTML；仅计算月度时导出月表，避免输出未经扣除确认的年度结果。修复隐藏任职控件切页残留。
+
+完整业务Release编译成功，EXE SHA256 `7d19052c22b9c16aaf21127230475f91003b7ce96d77312717f93e5b14dbbd1d`。独立候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_劳务报酬候选_20261016_01/START.cmd`；源码及清单由包内manifest绑定本阶段提交，Runtime `checkpoint/20261016-internet-labor-reference-layout`，不替代统一现役包。
+
+七业务槽原生回归中六槽通过，新机械槽发现输入裁切，修后定向通过3P/0F/0S；最终弹窗/保存及两尺寸截图批次3P/0F/0S。年度原始42样本×两尺寸全文与文档边界通过，ABA输入恢复和控件唯一性通过。不是最终冻结全七槽重复执行，也不证明动画每帧及全产品UI通过。引擎15P/0F/0S、九项静态检查通过。
+
+用户追加的首轮四图：两个主页面视觉失败，两个弹窗完整；后续明确追加的两张主图已执行并通过本机核对，年度文字重叠、输入边框裁切及外层滚动已修复。图标20px上限曾把同行输入压到20px，改图标垂直居中后实际24px、内容22px，达到字体19px和最小23px要求；Qt段落行高改用百分比。全部失败日志保留；截图额度已用完，不自动再拍。
+
+最终包依赖健康exit0、PID2660正常释放；5527运行文件和2辅助文件逐项核验通过。运行源码`74488c4800e99c7c39caf30f49988a4153006430`，manifest SHA256 `8c46602b34751584f8c3cc58b769436fc0a072db49ca73af69f31bbdd7eeb009`；health凭证绑定同一源码/清单/EXE。源tag远端peeled与PR136 head一致，OPEN Draft，三个checks均FAILURE且annotation确认因账户付款/额度原因未启动，不称CI通过。文档收尾检查点`checkpoint/20261016-internet-labor-reference-handoff`；文档提交不替代运行源码，下一步用户试用该候选，未授权合并。此前匿名安装验证exit0，149文库/1506合同及财税HTML/PPTX四报告生成通过，来源为前一UI构建，缺UTC起止，不冒充最终EXE重跑或视觉等价。用户试用待验；offscreen消息框崩溃、历史全套UI基线失败、干净Windows未验仍保留。详见 [模块修订记录](ui-redesign/INTERNET_LABOR_20261014.md)与 [阶段证据](ui-redesign/evidence/internet-labor-r2-20261016.json)。
+
+## Issue 82 模块开发阶段（2026-10-15，待验）
+
+仅本分支互联网劳务页面，检查点 `checkpoint/20261015-internet-labor-inline-draft`；业务起点／源码回退 `11d49319e2e39cd6be86ecff55def5d5366aa50e`，PR 目标 main。统一现役包及下文验收结论不变。
+
+本模块完成蓝白季度输入、固定元、社保及专项弹窗接入、内联结果宽度适配和旧结果缓存清理。当前完整业务 Release EXE SHA256 `47f0c3fd804688aa65ac0124c163ac9161ed111ec80042689f6da3f0434e2c4b`；候选暂存 `build/internet-labor-candidate-declared/START.cmd`。运行状态 `pending:checkpoint/20261015-internet-labor-inline-draft`，不得称为同屏可验收版。候选最终源码与manifest身份由包内清单记录。
+
+本轮引擎定向15 Pass/0 Fail，正式字体/QSS无模态offscreen专属5 Pass/0 Fail；结构静态检查通过。完整包offscreen依赖健康、149文库/1506合同及匿名财税HTML/PPTX安装验证通过，不代表原生窗口或报告视觉等价。原生完整交互/固定尺寸测试待执行；offscreen弹窗崩溃、完整内容高度限制及基线5项失败保留。基础包两份报销模板hash历史差异已实核，未修改现役包。
+
+下一步：核原生零截图结果，确认重复参数呈现选择，完成适用回归/完整候选后提交用户试用；不合并、不客户发布。详见 [本模块记录](ui-redesign/INTERNET_LABOR_20261014.md)及 [Issue82](https://github.com/jmgim6276-arch/caishui-suiyue/issues/82)。运行回退继续使用下文现役整目录。
+
+包身份记录检查点 `checkpoint/20261015-internet-labor-package-record`，文档起点/文档回退与候选运行源码均为 `8cdc710878ec836d020e05f4fec50424129628f7`。实际独立入口：`C:/Users/10255/.paseo/worktrees/1j4cssp1/polite-ape/build/internet-labor-worktree/build/internet-labor-candidate-declared/START.cmd`；manifest SHA256 `4225eda997e916bdbde12611e21e058061310693cae0cd43126fa45c8b9d895d`，资源基线 `c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38`，5527运行文件及2辅助文件全量长度/hash匹配。原生B02被自动策略在启动前拒绝，无具体原因、无PID/结果；仍为待验开发包。
+
 本轮九个模块已按用户验收与合并授权合入统一主线。[PR103](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/103)已MERGED，交接head `6813ba981b20d9cc686b9cf6d71ed26fd80612fb` 的三个远端检查最终SUCCESS；主线整合提交 `d9677cca84f80dead0c98295f4bc3da38beeb213` / `checkpoint/20261013-module-integration-main`。PR104–113已逐项确认MERGED，模块原交接及阶段标签保留。用户授权记录见 [Issue52](https://github.com/jmgim6276-arch/caishui-suiyue/issues/52#issuecomment-6138929582)。仅内部开发交付，未客户发行、部署或清理。
+
+## 企业注销算税界面（Issue #83）
+
+- **R3当前交接（覆盖下方R3待排状态）**：文档检查点 `checkpoint/20261015-company-closure-reference-layout-verified`，运行源码为 `a7f07953145caef05dcbf17d5075b75e935a3580` / `checkpoint/20261015-company-closure-reference-layout`，本次文档更新不改EXE。独立候选入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_企业注销候选_20261015_03/START.cmd`；manifest SHA256 `92DE4B39788EC01AFA85A083EFB581D653408C156E5309A616B25FF825D97A2E`，EXE SHA256 `3097B3C3CFFD1F66A7AB8E786CBB47D952BCE45DCAEB93B384213530B24C21E6`。5531运行文件/3辅助文件均核验，仅两份继承的报销模板hash不符，原声明与实际hash均保留，未伪装修复；清单runtimeVerification为打包时快照，后续实际运行凭证以下述记录为准。现役统一包不变，旧02明确用户验收不通过，新03视觉/用户验收仍未完成。
+- 原生Windows零图功能槽 `I83-NATIVE-NOCAP-20261015-R3-B01`：2026-10-15 15:01:56.207–15:02:02.642 +08，PID45024，Qt8/0/0，真实uint退出0，正常释放、未强停、PNG0增量；清空取消/确认、旧万元归一、两尺寸三块/三列/无裁切、完整HTML逐字保存、错误输入和ABA通过。日志 `build/company-closure-ui-test/I83-NATIVE-NOCAP-20261015-R3-B01.txt` SHA256 `B624C928C8629C8EAB3C64932F4F078CBEE6FCDA4E9A608BD039FC2221258A62`。offscreen QMessageBox历史崩溃仍保留，不隐去失败。
+- 候选START槽 `I83-CANDIDATE-START-20261015-R3-B01`：2026-10-15 15:07:59.903–15:08:02.863 +08，wrapper15244/候选19940；响应与非启动标题稳定2次，实际加载候选qwindows路径/hash匹配，CloseMainWindow正常退出、真实uint0、未强停、进程释放；PNG1330不变、syylog变化0，无导航/UIA。日志 `build/company-closure-ui-test/I83-CANDIDATE-START-20261015-R3-B01.txt` SHA256 `C2CC6DCFEC0DC3AE6484497D36CFEF9C7BBC9F4360C5A58459E90945B02AB2FA`。其他PID37024/45032/49996保留；31924在本轮验证前已不存在，本会话未关闭。以上只证明指定功能及启动/退出，不证明原报告全部等价或用户视觉验收。
+- 当前下一步：用户使用候选03对照图二验收，绑定上述运行源码、manifest/EXE及PR135最新head；截图仍2/2，无新增自动视觉验证。缺失资料入口保持不可用。源码回退另建worktree固定11d49319；运行回退统一整合20261010_02整目录。a7f0795的三项远端checks为FAILURE、各jobs.steps为空，未执行源码检查；最终文档head的远端状态另按Issue交接实核。
+
+- **2026-10-15 R3修正中**：用户明确候选02“验收不通过”，并要求“按图二布局重新设计修正”；下列历史“待验”不覆盖此新结论。图二现位于 `C:/Users/10255/Pictures/Screenshots/第二阶段/企业注销算税/屏幕截图 2026-10-14 210357.png`，SHA256 `BF62C98E8690CE1396A2140B9CF0BFCE7F3B961AD23AF6C8100DAED308C095A7`。本阶段检查点 `checkpoint/20261015-company-closure-reference-layout`，从 `02a9736d16ea622fe5747cafcd69fe23ca4543e0` 续改，业务base仍11d49319。原左右栏改为顶部导入与条件同排、资产/负债/所有者权益纵向三块、组内三列、对应组合计及底部操作/资料入口。保留原18余额、计算和完整HTML保存；三条资料原文映射尚缺，入口禁用并提示，不虚构资源。
+- R3 Qt5.9 Release business_engine编译退出0，EXE SHA256 `3097B3C3CFFD1F66A7AB8E786CBB47D952BCE45DCAEB93B384213530B24C21E6`；仍是构建产物，尚未运行新候选。无截图非模态定向测试7/0/0，覆盖1248×828、1360×860布局/无裁切、固定元、完整HTML和ABA；新增清空确认/取消测试在offscreen插件崩溃，独立无业务代码QMessageBox最小程序同样退出`-1073741819`，原生验证待排，不能记为通过。中间布局失败、残留字段失败和崩溃证据保留在 `build/company-closure-ui-test/layout-r3-*`。截图预算仍2/2，未增加截图或自动导航；旧02包和运行进程保留。
+- R3运行身份仍为下列旧候选02（用户不通过），新候选待原生无图测试与清单核验。源码回退使用独立worktree固定11d49319；运行回退沿用旧统一整合20261010_02整目录。下一步：按协调者新槽验证清空确认/取消，准备独立新候选并交用户对照图二试用；新布局尚未视觉/用户验收，不合并。
+
+- 独立任务工作树 `C:/Users/10255/.paseo/worktrees/1j4cssp1/next-83-company-closure-ui`，分支 `codex/next-83-company-closure-ui`，固定业务base `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e`；PR目标`main`。源码阶段检查点为 `checkpoint/20261014-company-closure-ui`，回退仍为上述base。
+- 此阶段把注销页面改为分组紧凑布局，固定元并保留原公式、原报告及保存内容；金额余额、条件、合计均保留。现役统一完整包仍是下方 `_20261013_01`，其source/manifest/EXE身份未改。独立用户试用候选为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_企业注销候选_20261014_02/START.cmd`：任务base `checkpoint/20261013-module-integration-closeout` / `11d49319e2e39cd6be86ecff55def5d5366aa50e`；候选复用的现役包source `218e2d329171f54a4b756b75c89b1cad48f9b402` / manifest `c5ed92849db9e32d554f69345d4d152de554a7cdde1dbab530af7b58563de0c5`；候选source `8a92adf9e8f005419eb9a5548e8c88af522f5db4`，manifest SHA256 `6E20172E3ADC52C6195FB863B10693081677E9A0645C52644B099C3282D15D02`，EXE SHA256 `AFEF660D0A724180CC9EDAC4724E00242B8F155E6B42E0406D042A77D03A7635`。清单把先前九模块验收保留在 `baseModuleAcceptance`，明确其只适用于旧模块；`fixedModuleBase=7edebbdf11e39ccaeedd9b5c21eea6f7b161d0b9` 是继承元数据，不是Issue 83任务起点。企业注销UI用户验收、候选整合验收均为false。5,531个运行文件与3个辅助文件均通过长度校验；仅两份既有费用报销模板SHA偏差保留，其余声明文件哈希通过。候选文件校验通过；B01启动探测失败保留，后续B02候选START启动/正常关闭探测通过（详见下文）；尚未完成原生视觉验收和用户试用。源码回退使用独立worktree固定base；运行回退为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02` 整目录。
+- Qt5.9 / MinGW5.3 i686 `business_engine` Release `-O2` 全产品编译成功，日志有1,281条既有源代码warning、0 error；当前工作树生成EXE 19,585,536 bytes / SHA256 `AFEF660D0A724180CC9EDAC4724E00242B8F155E6B42E0406D042A77D03A7635`。产物在源码提交固定前仅为本机编译证据，不冒充完整候选包。候选START探测B02通过；页面视觉与用户验收待完成。
+- 本轮离屏验证和共享套件失败／跳过详见[Issue #83](https://github.com/jmgim6276-arch/caishui-suiyue/issues/83)。企业注销页候选视觉截图仍为0；首次共享测试产生的22张通用PNG保存在忽略构建目录中且未清理。结果正文继续使用现有计算来源，不编造图二缺失文字；现有结果展示动画保留，未新增动画。若结果内容或最小字号要调整，需用户给出有效来源/边界。
+- 本轮原生Qt功能槽（与视觉截图/候选整包启动分开）：B01平台键错误失败且保留；按协调者B02重新分配后，`I83-NATIVE-UI-20261015-B02`四个指定槽+初始化/清理为6/0/0，真实子进程exit0；进程释放，PNG变化0。随后 `I83-NATIVE-IMPORT-20261015-B02` 两个指定槽+初始化/清理为4/0/0，真实子进程exit0；进程释放，PNG变化0。两段均用Qt 5.9 Windows平台插件（QPA key `windows` / `qwindows.dll`），严格0截图/0capture，非全套回归。候选包用户验收和原生视觉验收仍待完成。
+- 候选启动检查 `I83-CANDIDATE-START-20261015-B01`（180秒上限、0 capture/grab/截图）实际失败：2026-10-15 00:29:45 +08 启动候选PID 25796，窗口仍为“财税分析工具·正在启动”，runner未核实到已加载的候选 `qwindows.dll`；CloseMainWindow等待15秒未退出，最终仅强停本次自有PID，实际子进程exit `4294967295`，已释放，PNG增量0。不得将其记为运行通过。其他目录同名进程PID 37024保留。B01完整失败记录见Issue #83。
+- 已修订忽略构建目录中的探测runner：响应窗口标题必须离开启动态、真实加载插件路径与哈希匹配并连续稳定采样；若 `.Modules` 静默漏掉目标插件也回退Toolhelp32Snapshot；所有等待共用160秒截止时间。PowerShell静态解析通过，runner SHA256 `AB9776F44E4A75716D305D9A88CF8B89EE5C55F9A3B35BEBADD847E6EC7A6A7F`。B02使用该runner通过受限START探测：PID 23732、HWND 48108106、响应稳定2次，实际候选插件path/hash匹配，CloseMainWindow正常退出，子进程exit 0，未强停，PID释放，PNG增量0、日志增量0。只证明候选入口启动与退出，不是页面视觉或用户验收；失败B01仍保留。
+- 候选页面视觉槽 `I83-VISUAL-20261015-R2-B01` 于2026-10-15 00:50:11 +08实际启动候选PID 30920；候选启动及插件身份通过后，首个UIA定位中空元素结果被runner错误包装，触发null-valued expression。未导航到业务页、未调窗口尺寸、0截图；CloseMainWindow成功、实际exit 0、自有PID释放、PNG数量1330不变、包日志变化0；同名其他包PID 37024保留。视觉槽结束，失败不得用同ID重跑。完整运行证据 `build/company-closure-ui-test/visual-r2-b01-result.txt` SHA256 `299883C3AD36075284668370F8C1C178E65779FC870E7E9CF8B843A7AC8D9F98`。
+- 候选无截图组合诊断 `I83-A11Y-DIAG-20261015-B01` 按协调者编号于2026-10-15 01:24:49.702–01:24:54.935 +08执行，自动导航到此停止。候选PID44772及worker PID37632均释放，runner总退出1（诊断失败）；候选真实ExitCode=0、正常关闭、未强停，其他包PID37024保留。UIA仅枚举候选根窗口一个节点（ControlType.Window/Win32，NodesExamined=1、截断false、未发现导航入口）；MSAA未遍历，`WindowFromAccessibleObject`在COM `System.__ComObject`转`Accessibility.IAccessible`时失败，名称/角色/状态均未读取。全程0截图、0交互、0业务值、候选syylog变化0。runner输出SHA256 `9DF12131F48F22B5339FCE67AB76ECA65C429EB87ED0827E2576E878B63F8142`；worker stdout/stderr SHA256分别为 `342FB02C5CE1703A7275FE8F527839CBCFA19F66ADFE7792FBB82C5EC485D910` / `525AC845C552C16341138BD587C6AD09D2DA6ED4A0E327E2E7E3B342E6DF0B8F`。最终runner `build/company-closure-ui-test/run-candidate-accessibility-diagnostic.ps1` SHA256 `1F7689AFB0E32341C35949365797FF28EDC6210D7006AB0FF4E7D773BA2E1689`，worker `build/company-closure-ui-test/accessibility-structure-worker.ps1` SHA256 `30BE8F99E5186781D33BAC57D00A4215D9A9771C348DEF4E01FE173BF908407D`。worker stdout/stderr已隔离到worktree下时段独立日志；句柄保留后实测退出码采集，离线 `cmd.exe /d /c exit 37`得ExitCode37且子进程释放。离线证据SHA256 `7365E3F47D82131DE047AB3014E0E654860A2CD933BCEA441C8EC047A72B73EB`。按协调者指示不再自动导航；视觉预算2/2耗尽，UI验收未完成。完整日志见Issue #83。
+- runner已仅修正UIA空集合处理并增强下次诊断日志；新SHA256 `762B1E9279D8277FA15B4DC65F0EDE30667D04CF4D52AF4E1C3BBCD56841A199`。PowerShell语法解析通过；不启动应用的mock确认0匹配会明确失败，未生成图。当前截图历史按协调者记为2/2轮（首次共享套件的22张通用图计1轮，视觉槽失败0图仍计2轮）；Issue35旧注销导入对话框2轮×2尺寸单独统计。任何新候选视觉启动/截图都需用户额外批准及协调者新ID，本轮未重启。
+- 候选完整包仍为 `C:/Users/10255/Documents/财税分析工具验收/财税工资_企业注销候选_20261014_02/START.cmd`：候选source `8a92adf9e8f005419eb9a5548e8c88af522f5db4`，manifest SHA256 `6E20172E3ADC52C6195FB863B10693081677E9A0645C52644B099C3282D15D02`，EXE SHA256 `AFEF660D0A724180CC9EDAC4724E00242B8F155E6B42E0406D042A77D03A7635`。现有候选运行身份未变；结果正文来源、最小字号及额外动画目标仍待用户明确，缺少来源时不编写新正文。用户试用时绑定确切候选、源码、manifest、EXE和PR head。新包不继承九模块整合包的用户验收状态。
 
 ## 唯一现役检查点与运行包
 
@@ -41,3 +104,56 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 运行回退用 `C:/Users/10255/Documents/财税分析工具验收/财税工资_统一整合_20261010_02/START.cmd` **整目录**，源码 `a69e2da8b21be0b051d036f2d3283ab1a45d2dbc`，manifest `cf1072e6ce0ae48a629c84a3680df9630761293207a95cde17ef3a3c51a4bdb5`、EXE `9aac3b72f38e7f4babacf3243ea29867223eed2105399498076e619c2290c3c4`未变。各模块候选、旧包、工作树、分支和测试输出全部保留，未清理；全局记忆／客户发行／部署不在范围。
 
 交接时先核对本标签、远端PR/head/checks、Issue52与模块Issue，确认本轮已合入事实。后续新功能按其Issue与本固定基线另开任务；新整合包试用验收独立记录。全部历史快照见 [历史版本](current-version-history.md)。
+
+## 个人代开发票模块阶段（Issue77，尚未完成）
+
+- 本模块独立base 11d49319e2e39cd6be86ecff55def5d5366aa50e；分支 codex/next-77-personal-invoice；检查点 checkpoint/20261014-personal-invoice-foundation，Draft PR目标main。此为四区域基础接入，统一完整包入口及runtime218e不变。
+- Qt定向测试工程实际编译、77 OFFSCREEN-N1无图功能6Pass/0Fail/0Skip；9组原正文/保存、月额与笔数、结果及旧回复隔离、模式/ABA/权限通过。offscreen字体目录warning保留，未验原生字体/画面；静态检查按实际凭证。
+- Q3长正文滚动层级、原生弹窗与布局、完整共享回归、business_engine主程序与新完整包、用户验收均待完成。不能将本阶段称为最终交付。详见 [模块阶段](ui-redesign/PERSONAL_INVOICE_77_STAGE1.md) 与 [N1证据](ui-redesign/evidence/personal-invoice-n1-20261014.json)。
+- 运行回退旧财税工资_统一整合_20261010_02整目录；源码回退另树11d。下一步先读取Issue77最新Q3裁决/协调回执，再核Git现场完成尚未验证的范围；本模块本轮截图0张、未启动视觉核验，历史预算不重置。两份报销模板漂移及统一未验限制保留。
+
+### 2026-10-15 阶段测试包准备
+
+- 检查点 checkpoint/20261015-personal-invoice-stage-package，base ad0fd8e8e67bef8ede81424a622ac843f8ed3b65；PR128继续Draft。业务代码仍为ad0；统一包入口不变。
+- N6原生Windows弹窗测试实际4Pass/0Fail/0Skip、exit0、0截图。仅修正测试输入为年度证书，保留monthlySpecial为0断言。N2–N5 offscreen崩溃及B01失败均保留。
+- 新阶段完整包：C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票阶段测试_20261015_01/START.cmd；runtime源码ad0fd8e8e67bef8ede81424a622ac843f8ed3b65，manifest3a81f06377e3f76e927378b200cb12f6845e184a363e2305050da417f6a034a8，EXEae48df10cb682b0b0d7fe8d890d6c1a87aa3a384d7889f7bdf4d292c4c325b10。Qt5.9/MinGW5.3 i686 business_engine Release -O2，版本0.2.0.1015；5529声明文件匹配，依赖health exit0；原生正式主窗实际有响应并正常关闭exit0，但自动启动门槛因严格标题不符/插件未核实及52.9秒超预算失败（0截图、不重试）。长正文滚动/布局、资料链接/复制、完整共享回归及用户验收未完成。
+- 新目录两份费用模板仅从固定回退包验证恢复，旧包保留；回退用统一整合20261010_02整目录。下一步交用户START.cmd做阶段检查；无滚动要求及完整验收继续待办。
+
+### 2026-10-15 复制与资料入口续做
+
+- 检查点 checkpoint/20261015-personal-invoice-copy-materials；base/源码回退 b51be62754893ed90b8ee0768f8c58962b291ca3。四区新增完整HTML/纯文本复制，清空后禁用；宿主刷新本场景资料并转接原权限/缺件检查，切页重建链接。
+- 定向offscreen实跑8Pass/0Fail/0Skip、exit0；九项静态检查通过；完整business_engine增量编译exit0。证据见 ui-redesign/evidence/personal-invoice-copy-materials-20261015.json。本次未运行原生GUI或捕图；完整共享回归、长结果布局和最终验收未完成。
+- Runtime暂保持原阶段包ad0/manifest3a81/EXEae48；新候选待打包验证。PR128继续Draft，远端检查因账号付款/额度而未启动，不是通过。
+- 下一步：核新包身份与共享回归；用户明确结果框无滚动但整页可滚动，或整页无滚动并分页的选择后完成布局。原B01启动脚本标题/插件/总deadline修正仍待办；统一入口和旧包保留。
+
+### 2026-10-15 第二阶段包与原计算回归
+
+- 证据检查点 checkpoint/20261015-personal-invoice-package-02；base/文档回退 a3781db736696ba013cce10fbf512a0cb99a02d0；应用源码仍a3781db736696ba013cce10fbf512a0cb99a02d0。
+- 新入口 C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票阶段测试_20261015_02/START.cmd。manifest 3b4094ddc6a9b86dfb9ce6d926293a6585e11bf44befa9a82b5ed9373d6a2a8f；EXE 6a3533fb6cac79760e5d13f0dc53fd03e464803de954ef0f050ba6f183f8ee75；5529声明文件匹配；包内offscreen health实际exit0。旧01及统一包保留；02仅阶段检查，非最终验收。
+- 共享原计算/正文/54场景/边界/保存草稿选定15槽加init/cleanup，17Pass/0Fail/0Skip，exit0；含3564+8745原数值案例、1307原对话框正文、414优化器、924行业表、88工资表、269股权注销报告。不是完整共享UI套件通过。证据 ui-redesign/evidence/personal-invoice-package-02-20261015.json。
+- retirementDateRegression无条件生成1张offscreen退休日期截图，虽已设置SYY_SKIP_CAPTURE仍产生；只归档为共享测试副产物，不作为77视觉证据。本模块截图0，未原生启动新包，B01历史失败保留。
+- 下一步先核用户长结果滚动层级裁决，再完成布局、底部指定资料、原生启动runner及完整UI回归；用户未验收，PR128仍Draft，远端额度失败不能由本地成功替代。
+
+### 2026-10-16 新参考图与底部资料链接
+
+- checkpoint/20261016-personal-invoice-reference-links；base/源码回退42b9b823c305cefd956bd89252447bc93aa791be。新有效图105109.png SHA256 58012475762ff02e92fd9ab4a4fdaa9fda2dd0498a51ed01f9c32b542486c070；Issue77 R1.2评论6207015034记录。
+- 按图接入六个底部入口：劳务合同、工资劳务差异、省税比较、如何开票、缺发票处理、8项证据链。资料缺失禁用，沿用宿主打开和权限检查；重复进入不重复连接，离开页面不响应。原配色和公式不变。
+- 本轮Qt测试编译exit0；定向offscreen 8Pass/0Fail/0Skip，exit0；git diff --check通过。检测器仅提示原有3px圆角和#B4233F颜色，沿用当前主题不扩范围。未GUI/未捕图/未构建新的完整业务包；Runtime保持02包a3781db。
+- 新图结果为紧凑正文，旧R3要求整份正文：已询问用户是否按图展示紧凑正文、保存与复制仍保留完整测算单；待答后继续结果/几何调整，尚未宣称布局完成。旧原生B01门槛与完整共享UI回归待办保持。
+- 旧42b9b82及package-02标签已推送恢复；本阶段仍Draft。下一步核用户结果范围选择，完成其余布局与原生校验后交新候选。源码可另树回退42b9；02及旧包保留。
+
+### 2026-10-16 紧凑结果与原生布局
+
+- checkpoint/20261016-personal-invoice-compact-results；base/源码回退928a59aa6cf16f38bbd79bfb04e2a153c78c1b8c。用户已确认R3.1：结果栏显示参考图紧凑计算正文，保存/复制保留完整测算单；不再等待这项选择。
+- 四区预览与完整HTML分离；经营所得/倒算复用原正文，预缴/汇算排列现有结果字段，税率档位元数据复用原GetLWBC_yjse，不增加政策阈值。完整保存字节、原正文9例、结果隔离保留。结果框按实际文档高度布局、正文14px；顶部说明伸展、汇算标签列加宽，底部资料菜单与六个直达链接同排。
+- Windows原生全私有套件11Pass/0Fail/0Skip，exit0；含两弹窗及两个真实主窗尺寸1248×828、1360×860的整页滚动范围0/正文不裁切断言。business_engine Release编译exit0；本轮原生视觉第1轮2张已核看，无需第二轮修正。证据ui-redesign/evidence/personal-invoice-compact-20261016.json。初始布局失败日志和测试前提修正均保留，不放宽断言。
+- 新候选待打包及实际启动，旧02包和统一入口保留，Runtime暂不冒充已更新。新增模块私有check-personal-invoice-start.py验证版本后缀、Toolhelp32/32位插件和总deadline包含退出，不使用旧无版本严格标题。
+- 下一步按本检查点生成财税工资_个人代开发票紧凑结果测试_20261016_01，实跑health和原生启动，核manifest/EXE/head/tag后交用户试用。旧B01失败保留；当前自测不代表用户验收、全共享套件或客户发行。
+
+### 2026-10-16 紧凑结果候选交付
+
+- 交付证据检查点 checkpoint/20261016-personal-invoice-compact-package；base/文档回退 b53fe66895610072763a0d0c40cf63ee33f2299d；runtime应用源码仍 b53fe66895610072763a0d0c40cf63ee33f2299d / checkpoint/20261016-personal-invoice-compact-results。
+- 本模块当前试用入口：C:/Users/10255/Documents/财税分析工具验收/财税工资_个人代开发票紧凑结果测试_20261016_01/START.cmd。EXE 98aef6e907d5fe3d7aab29f642e6c2af03f294bc3fa61f279ee3a19f3da3d6cd；最终manifest a7adc95b1914069bef2600fd2c1f9a235acfa134d4f97e48c5480819f57c25ce（写入本机验证记录后重算）。统一整合包入口不变，旧01/02整目录全部保留。
+- 5529文件长度/hash匹配；包内health exit0；原生启动主窗有响应、版本后缀匹配、Toolhelp确认包内qwindows.dll路径及hash，正常退出exit0，总4.406秒含退出。运行脚本直接启动START对应同一EXE与工作目录；未把cmd外层退出当应用退出。原B01失败保留。
+- 本轮原生私有11/0/0与两窗口布局/正文/截图核验通过；选定共享14槽+init/cleanup实跑16/0/0，含12309原数值及54场景，未重跑无条件截图的retirementDateRegression，不称全共享套件通过。九项静态通过。实际证据ui-redesign/evidence/personal-invoice-compact-package-20261016.json。
+- 用户尚未验收；PR128保持Draft，不合并/发行/清理。下一步用户打开新入口检查紧凑正文与六资料链接；按反馈续改，源码回退可另树928a59a，运行回退用旧02或统一整合20261010_02整目录。
