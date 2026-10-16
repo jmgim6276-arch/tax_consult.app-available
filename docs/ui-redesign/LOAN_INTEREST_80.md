@@ -2,6 +2,8 @@
 
 ## 80-R2：指定 LPR 公告与结果标题（2026-10-16）
 
+候选03已独立打包：`C:/Users/10255/Documents/财税分析工具验收/财税工资_借款利息候选_20261016_03/START.cmd`。Runtime `b549e8ad21b78b017f3fab49230985ad94237da1`，EXE `09e2fb3634eb526f5da6a53b71b82042fcef8f6a9b0ecfb61ebf7d56a5cbe6b9`，manifest `f58184aebfb69c0789296a3bd2468794b20b94e427c4d8bac57d0081a57e7463`；5529项文件打包和运行后复核0差异。包级健康退出0、直接EXE主窗可见响应、qwindows来自候选包并与清单匹配、WM_CLOSE正常退出0。UTC04:17:28.171至04:17:46.657，health PID9972/主窗PID9712及直接子进程已释放，无强停、0截图。未实跑START或本包verify-install/四报告。交接检查点 `checkpoint/20261016-loan-interest-r2-package`，文档起点/回退b549e8ad，运行回退候选02整目录；用户验收待记。包级日志SHA256 `3d019e4ca321dbe02067e6612b1ab4c971b5ab3057420af293b42151ba694907`，详见同目录下 `r2-package03*.json`。旧候选、旧失败及历史报告证据各自保留。
+
 最终定向复核：R2-COPY-B03 同冻结单槽2/1/0，仍为第二侧系统剪贴板写入错误；R2-COPY-TIMING-B04 单槽3/0/0（init/cleanup另计），仅测试增加100ms事件处理等待、鼠标点击、按钮可见/可用断言，原QCOMPARE逐字与保存字节比较保留，两侧均执行通过。运行UTC04:07:48.632至04:07:51.487，OS退出0、无强停，PID19376及直接子进程已释放；0截图。前后占用窗口均0、窗口visible=true/active=false。此组合诊断不能证明原错误的具体根因，不覆盖B01/B02/B03。原生其余4槽本轮B01已通过，不重复跑。完整证据见 `evidence/loan-interest-80/r2-verification.json`；原始公告另以`.html.gz`保留精确字节，避免Git文本换行影响原文哈希。
 
 本段覆盖旧“手工填写同期 LPR”约定，其余 80-R1 与原任务要求保留。基点 `9b5dd7cb00485bf3f77aeb81b623119745f13883`；本阶段 `checkpoint/20261016-loan-interest-r2-source`，仅私有 `loaninterestpanel.h`、定向测试和模块证据，无引擎/共享样式/五动画改动。

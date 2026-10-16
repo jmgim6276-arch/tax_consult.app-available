@@ -1,6 +1,6 @@
 # 当前版本与下次续做
 
-## 借款利息 80-R2 补充（2026-10-16，待交付）
+## 借款利息 80-R2 内部候选03（2026-10-16，未合并）
 
 定向复核补记：R2-COPY-B03 同冻结单槽再次出现剪贴板写入错误，2/1/0，失败保留；R2-COPY-TIMING-B04 在测试增加100ms事件等待、真实鼠标点击及按钮可见/可用断言后3/0/0（1业务槽），两侧复制逐字、保存字节均通过，PID19376及直接子进程释放。产品复制逻辑未改；组合时序通过不证明原失败的具体根因。其余4个原生业务槽沿用本轮B01通过证据，详细结果见 [R2验证](ui-redesign/evidence/loan-interest-80/r2-verification.json)。
 
@@ -8,7 +8,9 @@
 
 该公告值不声称实时最新或自动匹配历史同期；公告适用期为发布日至下次发布前。原文、哈希、原版两处 GetLPR_Year 调用及百分数口径见 [来源凭证](ui-redesign/evidence/loan-interest-80/pbc-lpr-20260820-source.json)。本机完整业务与定向测试编译通过，162 原数值、48 原正文、3% 边界与元/万元通过，9 项静态通过；原生 B01 为 6通过/1失败，失败为复制时系统剪贴板写入错误，原日志保留，定向复核另记。
 
-Runtime 仍为候选02的 `a79e210ada0599ab0ddf19fb9e680b3e489fbef1`，EXE `04ea7d559ee0bb918d7c199b7a3445b8efe609baf5c339191fd123c642c4a169`、manifest `0ebdf3730ae7e5d994b501411aeb1ae6704c910656ca41dcc88d8186fbde4c72` 不变；新源码尚未作为运行包交付，旧 B03 启动通过仅适用于旧候选02。下一步核定定向复核结果，提交本阶段后另建候选03，核对包身份与远端 PR/标签；用户验收、CI 账户阻碍分列，不合并、不客户发布。统一整合入口与旧包均保留。
+候选03入口 `C:/Users/10255/Documents/财税分析工具验收/财税工资_借款利息候选_20261016_03/START.cmd`；Runtime `b549e8ad21b78b017f3fab49230985ad94237da1` / `checkpoint/20261016-loan-interest-r2-source`，EXE SHA256 `09e2fb3634eb526f5da6a53b71b82042fcef8f6a9b0ecfb61ebf7d56a5cbe6b9`，manifest SHA256 `f58184aebfb69c0789296a3bd2468794b20b94e427c4d8bac57d0081a57e7463`。资料基线及Qt5.9/MinGW5.3 Release -O2配置沿统一包；5529项打包及运行后复核无差异，两个历史报销模板差异继续披露。
+
+包级 `GUI-80-R2-PACKAGE03-20261016-B01` 健康0、直接EXE正式主窗可见/响应、实际加载包内qwindows且匹配清单、正常关闭退出0；PID9972/9712及直接子进程释放，0截图。未执行START.cmd或本包安装/四报告验证，不继承旧包实测结论。见[候选03证据](ui-redesign/evidence/loan-interest-80/r2-package03-health-window.json)。交接检查点 `checkpoint/20261016-loan-interest-r2-package`，文档起点/回退为Runtime b549e8ad；运行回退用保留的候选02整目录，统一整合入口不变。下一步核对远端PR/标签/checks后记录用户对候选03的验收；CI付款/额度阻碍与用户待验分列，未合并、未客户发布。以下较早版本记录均为历史。
 
 2026-10-16 latest Issue80 checkpoint: `checkpoint/20261016-loan-interest-b03-verified`; base / documentation rollback `8d1ec98b7b39db3e9deb45b463371749dacb92e2`; runtime unchanged `a79e210ada0599ab0ddf19fb9e680b3e489fbef1`. User-authorized visible B03 direct-EXE startup PASSED: visible/responding formal main window, manifest-matching package qwindows.dll, normal exit 0, no owned PID/direct children remaining. Zero screenshots. B01/B02 failures below are historical and preserved. Candidate02 EXE/manifest/old packages unchanged. Next: verify remote publication/checks and record user acceptance (pending). See [B03 evidence](ui-redesign/LOAN_INTEREST_80.md#2026-10-16-b03-verified-startup).
 
