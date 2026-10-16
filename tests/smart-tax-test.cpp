@@ -45,6 +45,7 @@
 #include <QToolTip>
 
 #include <QtTest>
+#include "affiliationpanel.h"
 #include <QApplication>
 #include <QComboBox>
 #include <QDateEdit>
@@ -4073,6 +4074,32 @@ void SmartTaxTest::uiLifecycleAndCapture()
             if(captureImages)QVERIFY(window.grab().save(capture+"/adaptive-"+s.id+"-1120.png"));
             qobject_cast<QLineEdit*>(panel->Inputs(mode).value("gross"))->setText("123456.00");QVERIFY(workspace->ResultHtml().isEmpty());
             QVERIFY(!workspace->SaveResult(capture+"/individual-stale.html",&exportError));
+            continue;
+        }
+        if(s.id=="affiliation") {
+            auto panel=static_cast<AffiliationPanel*>(workspace->findChild<QWidget*>("affiliationPanel"));
+            QVERIFY(panel && panel->isVisible());
+            window.resize(1248,828);QTest::qWait(80);
+            QCOMPARE(workspace->findChild<QComboBox*>("smartTaxUnit")->currentIndex(),1);
+            for(const auto& field:s.fields) {
+                auto input=panel->Fields().value(field.id);QVERIFY(input && input->isVisible());
+                if(auto edit=qobject_cast<QLineEdit*>(input))edit->setText(QString::number(
+                    example.values[field.id]/(field.kind==SmartTaxField::Money?10000.0:1.0),'f',field.kind==SmartTaxField::Money?6:2));
+                else if(auto combo=qobject_cast<QComboBox*>(input))combo->setCurrentIndex(combo->findData(example.values[field.id]));
+                QVERIFY(window.rect().contains(QRect(input->mapTo(&window,QPoint()),input->size())));
+            }
+            panel->findChild<QPushButton*>("affiliationCalculate")->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+            const auto expected=SmartTaxEngine::Calculate(example);QVERIFY(expected.ok);
+            QVERIFY(workspace->ResultHtml().contains(QStringLiteral("金额单位：万元")));
+            QCOMPARE(panel->Result().rows.size(),expected.rows.size());
+            for(int i=0;i<expected.rows.size();++i)QCOMPARE(panel->Result().rows[i].value,expected.rows[i].value);
+            QVERIFY(workspace->SaveResult(capture+"/affiliation.html",&exportError));
+            QFile saved(capture+"/affiliation.html");QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),workspace->ResultHtml().toUtf8());
+            auto page=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(page);
+            QCOMPARE(page->verticalScrollBar()->maximum(),0);QCOMPARE(page->horizontalScrollBar()->maximum(),0);
+            panel->findChild<QLineEdit*>("affiliationInput_gross")->setText("-1");panel->Calculate();
+            QTRY_VERIFY(panel->findChild<QPushButton*>("affiliationCalculate")->isEnabled());
+            QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(!workspace->SaveResult(capture+"/affiliation-stale.html",&exportError));
             continue;
         }
         if(s.id=="salary") {

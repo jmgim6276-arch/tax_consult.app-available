@@ -46,6 +46,7 @@ class CapitalAssessmentPanel;
 namespace ProcurementUi { class Panel; }
 class PersonalInvoicePanel;
 class VehicleRentalPanel;
+class AffiliationPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -127,6 +128,8 @@ private:
     RetirementUi::Panel* m_retirementPanel = nullptr;
     void ShowProcurementPanel();
     void ShowPersonalInvoicePanel();
+    void ShowAffiliationPanel();
+    AffiliationPanel* m_affiliationPanel = nullptr;
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
     void BuildCapitalAssessmentPanel();
