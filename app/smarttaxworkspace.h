@@ -45,6 +45,7 @@ namespace RetirementUi { class Panel; }
 class CapitalAssessmentPanel;
 namespace ProcurementUi { class Panel; }
 class PersonalInvoicePanel;
+class VehicleRentalPanel;
 
 class SmartTaxWorkspace : public QWidget
 {
@@ -114,6 +115,8 @@ private:
     void BuildSalaryRaisePanel();
     void BuildIndividualCompanyPanel();
     void BuildPropertyRentalPanel();
+    void BuildVehicleRentalPanel();
+    QPointer<VehicleRentalPanel> m_vehicleRentalPanel;
     void BuildSeverancePanel();
     void UpdateSeveranceResultGeometry();
     void ShowMonthlyPayrollPanel();

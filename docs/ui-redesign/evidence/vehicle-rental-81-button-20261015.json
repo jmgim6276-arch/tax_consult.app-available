@@ -1,0 +1,13 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/81",
+  "revision": "R2",
+  "date": "2026-10-15",
+  "base": "86c546db14f79bac6700bce6bbaddd4c87c80e7e",
+  "screenshot": "C:/Users/10255/Pictures/Screenshots/屏幕截图 2026-10-15 154219.png",
+  "red": "********* Start testing of VehicleRentalTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : VehicleRentalTest::initTestCase()\nQINFO  : VehicleRentalTest::buttonTextFits() button content QRect(23,11 99x10) font height 19 state 1\nFAIL!  : VehicleRentalTest::buttonTextFits() 'content.height()>=option.fontMetrics.height()' returned FALSE. (Button content height clips its original font)\n..\\..\\tests\\vehicle-rental-test.cpp(52) : failure location\nPASS   : VehicleRentalTest::cleanupTestCase()\nTotals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1315ms\n********* Finished testing of VehicleRentalTest *********\n",
+  "green": "********* Start testing of VehicleRentalTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : VehicleRentalTest::initTestCase()\nQINFO  : VehicleRentalTest::buttonTextFits() button content QRect(23,1 99x30) font height 19 state 1\nQINFO  : VehicleRentalTest::buttonTextFits() button content QRect(23,2 99x28) font height 19 state 257\nQINFO  : VehicleRentalTest::buttonTextFits() button content QRect(23,1 99x30) font height 19 state 8193\nQINFO  : VehicleRentalTest::buttonTextFits() button content QRect(23,1 99x30) font height 19 state 5\nQINFO  : VehicleRentalTest::buttonTextFits() button content QRect(23,1 99x30) font height 19 state 0\nPASS   : VehicleRentalTest::buttonTextFits()\nPASS   : VehicleRentalTest::cleanupTestCase()\nTotals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 1291ms\n********* Finished testing of VehicleRentalTest *********\n",
+  "scope": "Vehicle rental primary button local padding only; original font/color/size and algorithms unchanged. Borrowed style restored on leaving.",
+  "gui": "Final native batch and round2 pending; no new screenshots; budget1/2",
+  "build": "Full business_engine and private Qt test rebuilt exit0",
+  "userAccepted": false
+}
