@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--qt', type=Path, required=True)
     parser.add_argument('--native', action='store_true')
     parser.add_argument('--capture-dir', type=Path)
+    parser.add_argument('--timeout', type=float, default=60)
     parser.add_argument('slots', nargs='*')
     args = parser.parse_args()
     if args.output.exists() or args.output.with_suffix('.json').exists():
@@ -41,7 +42,7 @@ def main():
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     record['pid'] = process.pid
     try:
-        stdout, stderr = process.communicate(timeout=60)
+        stdout, stderr = process.communicate(timeout=args.timeout)
         record['forcedTermination'] = False
     except subprocess.TimeoutExpired:
         process.kill()

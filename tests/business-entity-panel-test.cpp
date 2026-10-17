@@ -13,6 +13,9 @@
 #include <QScrollArea>
 #include <QScreen>
 #include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextFragment>
+#include <QAbstractTextDocumentLayout>
 
 namespace {
 QString Plain(const QString& html){QTextDocument document;document.setHtml(html);return document.toPlainText();}
@@ -73,6 +76,39 @@ private slots:
         auto search=panel.findChild<QLineEdit*>("entitySearch");search->setText(QStringLiteral("1人有限公司"));
         panel.findChild<QPushButton*>("entityFind")->click();QCOMPARE(panel.findChild<QTextBrowser*>("entityResult")->textCursor().selectedText(),search->text());
     }
+    void groupedIndustrySelection()
+    {
+        BusinessEntityPanel panel;Prepare(panel);panel.resize(1006,710);panel.show();
+        auto combo=static_cast<BusinessEntityIndustryCombo*>(panel.findChild<QComboBox*>("entityInput_industry"));
+        QCOMPARE(combo->count(),47);combo->showPopup();QTest::qWait(50);
+        auto popup=combo->findChild<QFrame*>("entityIndustryPopup");QVERIFY(popup && popup->isVisible());
+        QCOMPARE(popup->findChildren<QPushButton*>().size(),47);
+        for(int i=0;i<combo->count();++i) {
+            auto option=popup->findChild<QPushButton*>("entityIndustryOption_"+QString::number(i));QVERIFY(option);
+            QCOMPARE(option->text(),combo->itemText(i));
+            QVERIFY2(option->width()>=option->fontMetrics().width(option->text())+8,qPrintable(option->text()));
+        }
+        panel.Calculate();QTRY_VERIFY(!panel.ResultHtml().isEmpty());
+        popup->findChild<QPushButton*>("entityIndustryOption_30")->click();
+        QCOMPARE(combo->currentIndex(),30);QCOMPARE(combo->currentData().toInt(),30);QVERIFY(!popup->isVisible());QVERIFY(panel.ResultHtml().isEmpty());
+        panel.Calculate();QTRY_VERIFY(!panel.ResultHtml().isEmpty());const QString html=panel.ResultHtml();
+        QTest::keyClick(combo,Qt::Key_Space);popup=combo->findChild<QFrame*>("entityIndustryPopup");QVERIFY(popup->isVisible());
+        QVERIFY(popup->findChild<QPushButton*>("entityIndustryOption_30")->isChecked());
+        QTest::keyClick(popup,Qt::Key_Escape);QVERIFY(!popup->isVisible());QCOMPARE(panel.ResultHtml(),html);
+        combo->showPopup();panel.SetActive(false);QVERIFY(!combo->findChild<QFrame*>("entityIndustryPopup")->isVisible());
+    }
+    void enlargedResultPreview()
+    {
+        BusinessEntityPanel panel;Prepare(panel);panel.resize(1006,710);panel.show();panel.Calculate();QTRY_VERIFY(!panel.ResultHtml().isEmpty());
+        auto browser=panel.findChild<QTextBrowser*>("entityResult");QCOMPARE(browser->font().pixelSize(),18);
+        int images=0;
+        for(auto block=browser->document()->begin();block.isValid();block=block.next())for(auto it=block.begin();!it.atEnd();++it) {
+            const auto fragment=it.fragment();if(!fragment.charFormat().isImageFormat())continue;
+            QCOMPARE(fragment.charFormat().toImageFormat().width(),1200.0);++images;
+        }
+        QVERIFY(images>0);QVERIFY(panel.ResultHtml().contains("<img width='600'"));QVERIFY(!panel.ResultHtml().contains("<img width='1200'"));
+        QTest::qWait(50);QVERIFY(browser->horizontalScrollBar()->maximum()>0);
+    }
     void originalRendererProbe()
     {
         // Isolate the Qt image-resource warning with the unmodified renderer,
@@ -128,7 +164,9 @@ private slots:
             panel.resize(size);panel.Calculate();QTRY_VERIFY(!panel.ResultHtml().isEmpty());QTest::qWait(220);
             auto browser=panel.findChild<QTextBrowser*>("entityResult");
             QCOMPARE(panel.size(),size);QVERIFY(browser->height()>350);
-            QCOMPARE(browser->horizontalScrollBar()->maximum(),0);
+            // User supplement explicitly doubles 600px report images to 1200px.
+            // Overflow belongs to the internal result reader, never the page.
+            QVERIFY(browser->horizontalScrollBar()->maximum()>0);
             auto gross=panel.findChild<QLineEdit*>("entityInput_gross");auto cost=panel.findChild<QLineEdit*>("entityInput_cost");
             QCOMPARE(gross->mapTo(&panel,QPoint()).y(),cost->mapTo(&panel,QPoint()).y());
             for(auto widget:panel.findChildren<QWidget*>())if(widget->isVisibleTo(&panel) && widget->parentWidget()==&panel) {
@@ -171,10 +209,26 @@ private slots:
             for(auto input:panel->findChildren<QLineEdit*>())QVERIFY(window.rect().contains(QRect(input->mapTo(&window,QPoint()),input->size())));
             const QString capture=QString::fromLocal8Bit(qgetenv("ENTITY_CAPTURE_DIR"));
             if(!capture.isEmpty()) {
+                // The larger window records the enlarged original image itself.
+                if(size.width()==1360) {
+                    auto browser=panel->findChild<QTextBrowser*>("entityResult");
+                    for(auto block=browser->document()->begin();block.isValid();block=block.next()) {
+                        bool image=false;for(auto it=block.begin();!it.atEnd();++it)image|=it.fragment().charFormat().isImageFormat();
+                        if(image){browser->verticalScrollBar()->setValue(qMax(0,int(browser->document()->documentLayout()->blockBoundingRect(block).top())-45));break;}
+                    }
+                    QTest::qWait(100);
+                }
                 QCOMPARE(QApplication::platformName(),QString("windows"));QVERIFY(QDir().mkpath(capture));
                 const QString path=QDir(capture).filePath(QString::number(size.width())+".png");QVERIFY(!QFile::exists(path));
                 QVERIFY(window.grab().save(path));qInfo()<<"Captured"<<path;
             }
+        }
+        const QString capture=QString::fromLocal8Bit(qgetenv("ENTITY_CAPTURE_DIR"));
+        if(!capture.isEmpty()) {
+            auto combo=panel->findChild<QComboBox*>("entityInput_industry");combo->showPopup();QTest::qWait(100);
+            auto popup=combo->findChild<QFrame*>("entityIndustryPopup");QVERIFY(popup && popup->isVisible());
+            const QString path=QDir(capture).absoluteFilePath("industry-panel.png");QVERIFY(!QFile::exists(path));
+            QVERIFY(popup->grab().save(path));qInfo()<<"Captured"<<path;combo->hidePopup();
         }
         panel->Clear();panel->Calculate();workspace->ShowHome();QTest::qWait(100);QVERIFY(panel->ResultHtml().isEmpty());
         QVERIFY(workspace->OpenScenario("business-entity"));QVERIFY(panel->ResultHtml().isEmpty());

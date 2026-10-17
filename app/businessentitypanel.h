@@ -7,6 +7,12 @@
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
+#include <QFrame>
+#include <QGridLayout>
+#include <QScrollArea>
+#include <QScreen>
+#include <QKeyEvent>
+#include <QResizeEvent>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGraphicsOpacityEffect>
@@ -26,6 +32,58 @@
 #include <QVBoxLayout>
 #include <cmath>
 #include <functional>
+
+// The original industry values remain in the combo model; only its popup changes.
+class BusinessEntityIndustryCombo : public QComboBox
+{
+public:
+    explicit BusinessEntityIndustryCombo(QWidget* parent):QComboBox(parent){}
+    void showPopup() override
+    {
+        if(m_popup){m_popup->close();delete m_popup.data();}
+        m_popup=new QFrame(this,Qt::Popup);m_popup->setObjectName("entityIndustryPopup");
+        m_popup->setStyleSheet(QStringLiteral("QFrame#entityIndustryPopup{background:white;border:1px solid #8CB8ED;}"
+            "QLabel{font-size:14px;font-weight:600;color:#164B82;background:white;}"
+            "QPushButton{font-size:13px;background:white;color:#163A5F;border:1px solid #CBD8E6;border-radius:3px;padding:5px 3px;}"
+            "QPushButton:hover,QPushButton:focus{background:#EFF6FF;border-color:#1768B3;}"
+            "QPushButton:checked{background:#1768B3;color:white;border-color:#1768B3;}"));
+        auto layout=new QVBoxLayout(m_popup);layout->setContentsMargins(12,12,12,12);
+        auto scroll=new QScrollArea(m_popup);scroll->setWidgetResizable(true);scroll->setFrameShape(QFrame::NoFrame);
+        auto contents=new QWidget(scroll);auto rows=new QVBoxLayout(contents);rows->setContentsMargins(0,0,0,0);rows->setSpacing(10);
+        const QStringList titles={QStringLiteral("农、林、牧、渔业"),QStringLiteral("制造业"),QStringLiteral("服务业"),QStringLiteral("建筑业"),QStringLiteral("其他行业")};
+        const QList<QList<int>> groups={{0,1,2,3,4},{5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,46},
+            {28,29,32,33,34,35,36,30,31,37},{38,39,40,41},{42,43,44,45}};
+        QPushButton* selected=nullptr;
+        for(int g=0;g<groups.size();++g) {
+            rows->addWidget(new QLabel(titles[g],contents));auto grid=new QGridLayout;grid->setSpacing(6);
+            for(int n=0;n<groups[g].size();++n) {
+                const int index=groups[g][n];if(index>=count())continue;
+                auto button=new QPushButton(itemText(index),contents);button->setObjectName("entityIndustryOption_"+QString::number(index));
+                button->setCheckable(true);button->setChecked(index==currentIndex());button->setMinimumHeight(30);
+                button->setToolTip(itemText(index));button->setAccessibleName(itemText(index));grid->addWidget(button,n/5,n%5);
+                connect(button,&QPushButton::clicked,this,[this,index](){setCurrentIndex(index);hidePopup();setFocus();});
+                if(index==currentIndex())selected=button;
+            }
+            for(int c=0;c<5;++c)grid->setColumnStretch(c,1);rows->addLayout(grid);
+        }
+        rows->addStretch();scroll->setWidget(contents);layout->addWidget(scroll);
+        const QRect available=QGuiApplication::primaryScreen()->availableGeometry();
+        const QSize size(qMin(850,available.width()-24),qMin(610,available.height()-24));m_popup->resize(size);
+        QPoint anchor=mapToGlobal(QPoint(0,height()));
+        anchor.setX(qBound(available.left(),anchor.x(),available.right()-size.width()+1));
+        anchor.setY(qBound(available.top(),anchor.y(),available.bottom()-size.height()+1));
+        m_popup->move(anchor);m_popup->show();if(selected)selected->setFocus();
+    }
+    void hidePopup() override {if(m_popup)m_popup->hide();QComboBox::hidePopup();}
+protected:
+    void keyPressEvent(QKeyEvent* event) override
+    {
+        if(event->key()==Qt::Key_Space || event->key()==Qt::Key_Return || event->key()==Qt::Key_Enter){showPopup();return;}
+        QComboBox::keyPressEvent(event);
+    }
+private:
+    QPointer<QFrame> m_popup;
+};
 
 // Issue91: presentation only. The original engine owns every recommendation,
 // tax amount, threshold and paragraph. Saved HTML is the host's full report.
@@ -60,7 +118,7 @@ public:
         SmartTaxScenario scenario;
         for(const auto& item:SmartTaxEngine::Scenarios())if(item.id=="business-entity")scenario=item;
         auto fields=new QHBoxLayout;fields->setSpacing(12);
-        m_industry=new QComboBox(this);m_industry->setObjectName("entityInput_industry");
+        m_industry=new BusinessEntityIndustryCombo(this);m_industry->setObjectName("entityInput_industry");
         m_industry->setMinimumWidth(100);m_industry->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         m_industry->setMinimumContentsLength(4);
         m_founders=new QComboBox(this);m_founders->setObjectName("entityInput_founders");
@@ -100,7 +158,7 @@ public:
         m_browser->setAccessibleName(QStringLiteral("经营主体类型分析完整正文"));
         m_browser->setOpenExternalLinks(false);m_browser->setMinimumHeight(120);
         m_browser->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-        auto font=m_browser->font();font.setPixelSize(15);m_browser->setFont(font);
+        auto font=m_browser->font();font.setPixelSize(18);m_browser->setFont(font);
         m_browser->document()->setDocumentMargin(14);
         m_browser->document()->setDefaultStyleSheet("p{margin-top:0;margin-bottom:12px;line-height:150%;}");
         root->addWidget(m_browser,1);
@@ -128,6 +186,7 @@ public:
             // keep the original complete export and the engine oracle intact.
             QString preview=result.detailHtml;
             preview.replace(QRegularExpression("&lt;strong&gt;([^<、。]+)"),QStringLiteral("<strong style='color:#1768B3'>\\1</strong>"));
+            preview.replace("<img width='600'", "<img width='1200'");
             m_browser->setHtml(preview);m_copy->setEnabled(true);m_save->setEnabled(true);
             m_status->setText(QStringLiteral("评估完成。下方显示完整分析正文。"));
             m_animation->stop();m_animation->start();if(resultChanged)resultChanged();
@@ -153,7 +212,7 @@ public:
         Clear();
     }
 
-    void SetActive(bool active) {m_active=active;if(!active){m_controller->Invalidate();StopAnimation();}}
+    void SetActive(bool active) {m_active=active;if(!active){m_industry->hidePopup();m_controller->Invalidate();StopAnimation();}}
     void BorrowHost(QWidget* host,const QList<QWidget*>& controls)
     {
         if(m_host)return;
