@@ -1,11 +1,9 @@
 #include "qgqdlg.h"
 #include "ui_qgqdlg.h"
 #include "calculatordialogsession.h"
-#include "sourceinfodialog.h"
 #include <QButtonGroup>
 #include <QComboBox>
 #include <QDoubleValidator>
-#include <QFontDatabase>
 #include <QGridLayout>
 #include <QHideEvent>
 #include <QLineEdit>
@@ -16,6 +14,9 @@
 #include <QRegularExpression>
 #include <QScrollArea>
 #include <QStyle>
+#include <QTabBar>
+#include <QTextBlock>
+#include <QTextCursor>
 #include <QToolButton>
 #include <QVariantAnimation>
 #include <cmath>
@@ -120,7 +121,8 @@ QGQDlg::QGQDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGQDlg)
         "QPushButton[primary=\"true\"] {background:#1F6FEB;color:#FFFFFF;border-color:#1F6FEB;}"
         "QPushButton[primary=\"true\"]:hover {background:#195FC9;}"
         "QPushButton:disabled {color:#596572;background:#E1E5EA;border-color:#D6DCE3;}"));
-    m_session = new CalculatorDialogSession(ui->tabs, {"equity-income", "dividend"}, this);
+    m_session = new CalculatorDialogSession(ui->tabs, {"equity-income"}, this);
+    ui->tabs->tabBar()->hide();
     m_mode = findChild<QComboBox*>("calculatorInput_equity-income_mode");
     m_gross = findChild<QLineEdit*>("calculatorInput_equity-income_gross");
     BuildReferenceLayout();
@@ -133,6 +135,33 @@ QGQDlg::QGQDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGQDlg)
     // character-by-character wait is needed to read or save the result.
     connect(m_session, &CalculatorDialogSession::CalculationShown, this, [this](const QString& id) {
         findChild<QPushButton*>("calculatorShowAll_" + id)->click();
+        auto output = findChild<QPlainTextEdit*>("calculatorOutput_" + id);
+        QString text = output->toPlainText();
+        const int parameters = text.lastIndexOf(QStringLiteral("\n本次参数（金额：元）"));
+        if (parameters >= 0) text.truncate(parameters);
+        output->setPlainText(text);
+        // Presentation only: keep the session's complete original export HTML.
+        for (QTextBlock block = output->document()->begin(); block.isValid(); block = block.next()) {
+            QTextCursor cursor(block); cursor.select(QTextCursor::BlockUnderCursor);
+            QTextCharFormat format;
+            if (block.blockNumber() == 0 || block.text() == QStringLiteral("原版计算过程与说明")) {
+                format.setForeground(QColor("#185FAF")); format.setFontWeight(QFont::Bold);
+                if (block.blockNumber() == 0) format.setFontPointSize(14);
+            } else if (block.blockNumber() == 1) {
+                format.setForeground(QColor("#52667A"));
+            } else continue;
+            cursor.mergeCharFormat(format);
+        }
+        static const QRegularExpression numbers(QStringLiteral("[0-9]+(?:\\.[0-9]+)?(?:%|‰)?"));
+        auto matches = numbers.globalMatch(text);
+        while (matches.hasNext()) {
+            const auto match = matches.next();
+            QTextCursor cursor(output->document()); cursor.setPosition(match.capturedStart());
+            cursor.setPosition(match.capturedEnd(), QTextCursor::KeepAnchor);
+            QTextCharFormat format; format.setForeground(QColor("#087F5B")); format.setFontWeight(QFont::DemiBold);
+            cursor.mergeCharFormat(format);
+        }
+        output->moveCursor(QTextCursor::Start);
         auto page = findChild<QWidget*>("calculatorPage_" + id);
         for (auto label : page->findChildren<QLabel*>(QString(), Qt::FindDirectChildrenOnly))
             if (label->text().startsWith(QStringLiteral("计算完成"))) label->setText(QStringLiteral("计算完成。"));
@@ -141,7 +170,6 @@ QGQDlg::QGQDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGQDlg)
     for (const QString& field : {QString("investor"), QString("target")})
         connect(findChild<QComboBox*>("calculatorInput_equity-income_" + field),
             QOverload<int>::of(&QComboBox::currentIndexChanged), this, &QGQDlg::UpdatePresentation);
-    connect(ui->close, &QPushButton::clicked, this, &QGQDlg::reject);
     m_mode->setCurrentIndex(m_mode->findData(1.0)); UpdatePresentation();
 }
 
@@ -182,17 +210,14 @@ void QGQDlg::BuildReferenceLayout()
     for (auto help : findChildren<QToolButton*>()) if (help->objectName().startsWith("calculatorFieldHelp_")) help->hide();
     for (auto help : findChildren<QPushButton*>()) if (help->objectName().startsWith("calculatorHelp_")) help->hide();
     for (auto button : findChildren<QPushButton*>()) if (button->objectName().startsWith("calculatorShowAll_")) button->hide();
-    QFont outputFont = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    outputFont.setPixelSize(13); outputFont.setStyleHint(QFont::Monospace);
+    QFont outputFont(QStringLiteral("Microsoft YaHei UI"));
+    outputFont.setPixelSize(16);
     for (auto output : findChildren<QPlainTextEdit*>()) {
         output->setFont(outputFont); output->document()->setDefaultFont(outputFont);
         output->setAccessibleName(QStringLiteral("股权所得完整计算结果")); output->setMinimumHeight(180);
         auto layout = qobject_cast<QVBoxLayout*>(output->parentWidget()->layout());
         layout->insertWidget(layout->indexOf(output), new QLabel(QStringLiteral("结果"), output->parentWidget()));
     }
-    auto source = new QPushButton(QStringLiteral("混合持股分红汇总 · 原版说明"), this);
-    source->setObjectName("sourceInfo_qgqfhzrjsdlg"); ui->footer->insertWidget(1, source);
-    connect(source, &QPushButton::clicked, this, [this] { SourceInfoDialog dialog("qgqfhzrjsdlg", this); dialog.exec(); });
     for (auto button : findChildren<QPushButton*>()) { button->setAutoDefault(false); button->setDefault(false); }
 }
 

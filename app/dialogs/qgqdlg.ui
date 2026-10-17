@@ -11,7 +11,6 @@
    <property name="rightMargin"><number>14</number></property><property name="bottomMargin"><number>12</number></property>
    <item><layout class="QHBoxLayout" name="heading">
     <item><widget class="QLabel" name="intro"><property name="text"><string>股权分红 / 转让缴税计算</string></property></widget></item>
-    <item><widget class="QPushButton" name="close"><property name="text"><string>返回算税工具</string></property></widget></item>
    </layout></item>
    <item><widget class="QTabWidget" name="tabs"/></item>
    <item><layout class="QHBoxLayout" name="footer">

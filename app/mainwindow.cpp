@@ -462,9 +462,12 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
                         ActivateModule(row);
                         break;
                     }
-                static_cast<QGQDlg*>(dialog)->Session()->Activate(id == "dividend" ? "dividend" : "equity-income");
+                auto session = static_cast<QGQDlg*>(dialog)->Session();
+                session->Activate("equity-income");
+                if (id == "dividend")
+                    session->SetValues("equity-income", {{"mode", 0}, {"investor", 0}, {"target", 0}});
                 equityPages->setCurrentWidget(dialog);
-                UpdateSidebarResources(id == "dividend" ? "dividend" : "equity-income");
+                UpdateSidebarResources("equity-income");
                 dialog->setFocus(Qt::OtherFocusReason);
                 return;
             }

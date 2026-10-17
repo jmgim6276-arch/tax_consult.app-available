@@ -18,6 +18,7 @@
 #include <QVariantAnimation>
 #include <QToolButton>
 #include <QTabWidget>
+#include <QTabBar>
 #include <QTextDocument>
 #include "dialogs/qgqdlg.h"
 #include "dialogs/calculatordialogsession.h"
@@ -32,6 +33,11 @@ void Amounts(QGQDlg& dialog, const QString& gross = "100000") {
     Edit(dialog, "calculatorInput_equity-income_gross", gross);
 }
 QPushButton* Calculate(QGQDlg& dialog) { return dialog.findChild<QPushButton*>("calculatorCalculate_equity-income"); }
+QString VisibleOriginal(const QString& html) {
+    QTextDocument document; document.setHtml(html);
+    const QString text = document.toPlainText();
+    return text.left(text.lastIndexOf(QStringLiteral("\n本次参数（金额：元）")));
+}
 SmartTaxRequest Request(const QJsonObject& values) {
     SmartTaxRequest request; request.scenarioId = "equity-income";
     for (auto it = values.begin(); it != values.end(); ++it) request.values[it.key()] = it.value().toDouble();
@@ -84,7 +90,8 @@ private slots:
         }
         auto equity = window.findChild<QGQDlg*>(); QVERIFY(equity);
         QVERIFY(QMetaObject::invokeMethod(workspace, "CalculatorDialogRequested", Q_ARG(QString, QString("dividend"))));
-        QVERIFY(equity->isVisible()); QCOMPARE(equity->findChild<QTabWidget*>()->currentIndex(), 1);
+        QVERIFY(equity->isVisible()); QCOMPARE(equity->findChild<QTabWidget*>()->count(), 1);
+        QCOMPARE(equity->Session()->Values("equity-income")["mode"], 0.0);
         QCOMPARE(window.findChildren<QDialog*>(QString(), Qt::FindDirectChildrenOnly).size(), 4);
         equity->close(); authorization.Deny();
         QVERIFY(QMetaObject::invokeMethod(workspace, "CalculatorDialogRequested", Q_ARG(QString, QString("qgq"))));
@@ -126,8 +133,18 @@ private slots:
         SmartTaxRequest expected; expected.scenarioId = "equity-income"; expected.values = session->Values("equity-income");
         const auto result = SmartTaxEngine::Calculate(expected); QVERIFY(result.ok); QVERIFY(html.contains(result.detailHtml));
         auto output = dialog.findChild<QPlainTextEdit*>("calculatorOutput_equity-income");
-        QTextDocument plain; plain.setHtml(html); QCOMPARE(output->toPlainText(), plain.toPlainText());
-        QCOMPARE(output->font().pixelSize(), 13);
+        QCOMPARE(output->toPlainText(), VisibleOriginal(html));
+        QVERIFY(html.contains(QStringLiteral("本次参数（金额：元）")));
+        QVERIFY(!output->toPlainText().contains(QStringLiteral("本次参数")));
+        QCOMPARE(output->font().pixelSize(), 16);
+        QVERIFY(!dialog.findChild<QPushButton*>("close"));
+        QVERIFY(!dialog.findChild<QPushButton*>("sourceInfo_qgqfhzrjsdlg"));
+        QVERIFY(!dialog.findChild<QWidget*>("calculatorPage_dividend"));
+        QVERIFY(!dialog.findChild<QTabWidget*>()->tabBar()->isVisible());
+        QTextCursor heading(output->document()); heading.movePosition(QTextCursor::Right);
+        QCOMPARE(heading.charFormat().foreground().color(), QColor("#185FAF"));
+        auto numeric = output->document()->find(QStringLiteral("20%"));
+        QVERIFY(!numeric.isNull()); QCOMPARE(numeric.charFormat().foreground().color(), QColor("#087F5B"));
         QTemporaryDir directory; QString error;
         QVERIFY(session->SaveResult("equity-income", directory.filePath(QStringLiteral("股权测算.html")), error));
         QFile saved(directory.filePath(QStringLiteral("股权测算.html"))); QVERIFY(saved.open(QIODevice::ReadOnly)); QCOMPARE(saved.readAll(), html.toUtf8());
@@ -157,9 +174,14 @@ private slots:
         QVERIFY(!session->ResultHtml("equity-income").contains(QStringLiteral("转让方：")));
         mode->setCurrentIndex(1); QCOMPARE(session->Values("equity-income")["gross"], 80000.0);
         mode->setCurrentIndex(0); QCOMPARE(session->Values("equity-income")["gross"], 80000.0);
-        session->Activate("dividend"); session->SetValues("dividend", {{"gross", 10000}});
-        dialog.findChild<QPushButton*>("calculatorCalculate_dividend")->click(); QTRY_COMPARE(shown.count(), 4);
-        QVERIFY(session->ResultHtml("dividend").contains("2000.00"));
+        QVERIFY(!session->Activate("dividend"));
+        session->SetValues("equity-income", {{"gross", 10000}, {"investor", 0}, {"target", 0}});
+        Calculate(dialog)->click(); QTRY_COMPARE(shown.count(), 4);
+        SmartTaxRequest legacy; legacy.scenarioId = "dividend"; legacy.values = {{"gross", 10000}};
+        const auto originalDividend = SmartTaxEngine::Calculate(legacy); QVERIFY(originalDividend.ok);
+        auto output = dialog.findChild<QPlainTextEdit*>("calculatorOutput_equity-income");
+        for (const auto& row : originalDividend.rows)
+            QVERIFY(output->toPlainText().contains(QString::number(row.value, 'g', 15)));
     }
 
     void referenceChoicesAndCompleteResults() {
@@ -186,8 +208,7 @@ private slots:
                     SmartTaxRequest expected; expected.scenarioId = "equity-income"; expected.values = session->Values("equity-income");
                     const auto result = SmartTaxEngine::Calculate(expected); QVERIFY(result.ok);
                     QVERIFY(session->ResultHtml("equity-income").contains(result.detailHtml));
-                    QTextDocument document; document.setHtml(session->ResultHtml("equity-income"));
-                    QCOMPARE(output->toPlainText(), document.toPlainText());
+                    QCOMPARE(output->toPlainText(), VisibleOriginal(session->ResultHtml("equity-income")));
                     QCOMPARE(dialog.findChildren<QGQDlg*>().size(), 0);
                     dialog.findChild<QPushButton*>("calculatorClear_equity-income")->click();
                     QVERIFY(output->toPlainText().isEmpty()); QVERIFY(session->ResultHtml("equity-income").isEmpty());
@@ -227,7 +248,8 @@ private slots:
         dialog->SetAuthorization(nullptr);
         dialog->close(); window.findChild<QLineEdit*>("smartTaxSearch")->setText(QStringLiteral("个人股东分红"));
         entry->click(); QVERIFY(dialog->isVisible());
-        QCOMPARE(dialog->findChild<QTabWidget*>()->currentIndex(), 1);
+        QCOMPARE(dialog->findChild<QTabWidget*>()->count(), 1);
+        QCOMPARE(session->Values("equity-income")["mode"], 0.0);
     }
 
     void embeddedNavigationAndAnimation() {
@@ -246,8 +268,11 @@ private slots:
         entry->click(); QCOMPARE(page->Session()->Values("equity-income")["gross"], 46566.0);
         window.findChild<QLineEdit*>("workspaceSearch")->setText(QStringLiteral("个人股东分红"));
         QVERIFY(!page->isVisible()); entry->click(); QVERIFY(page->isVisible());
-        QCOMPARE(page->findChild<QTabWidget*>()->currentIndex(), 1);
-        page->findChild<QPushButton*>("close")->click(); QVERIFY(entry->isVisible());
+        QCOMPARE(page->findChild<QTabWidget*>()->count(), 1);
+        QCOMPARE(page->Session()->Values("equity-income")["mode"], 0.0);
+        QCOMPARE(page->Session()->Values("equity-income")["investor"], 0.0);
+        QCOMPARE(page->Session()->Values("equity-income")["target"], 0.0);
+        QTest::keyClick(page, Qt::Key_Escape); QVERIFY(entry->isVisible());
         window.findChild<QLineEdit*>("workspaceSearch")->clear(); entry->click();
         auto modules = window.findChild<QListWidget*>("moduleList");
         modules->setCurrentRow(1); QVERIFY(!page->isVisible());
@@ -273,9 +298,9 @@ private slots:
         for (const QSize size : {QSize(1248, 828), QSize(1360, 860)}) {
             window.resize(size); QTest::qWait(60);
             for (int state = 0; state < 4; ++state) {
-                const QString id = state == 3 ? "dividend" : "equity-income";
+                const QString id = "equity-income";
                 page->Session()->Activate(id);
-                page->Session()->SetValues("equity-income", {{"mode", state == 1 ? 0.0 : 1.0},
+                page->Session()->SetValues("equity-income", {{"mode", state == 1 || state == 3 ? 0.0 : 1.0},
                     {"investor", state == 1 ? 1.0 : (state == 2 ? 3.0 : 0.0)}, {"target", 0}, {"incomeRate", 5}});
                 auto edit = page->findChild<QLineEdit*>("calculatorInput_" + id + "_gross");
                 edit->setText(state == 0 ? "" : (state == 2 ? "46566" : "100000"));
@@ -285,7 +310,7 @@ private slots:
                 }
                 QTest::qWait(260);
                 auto output = page->findChild<QPlainTextEdit*>("calculatorOutput_" + id);
-                if (!captureDirectory.isEmpty()) {
+                if (!captureDirectory.isEmpty() && (state == 1 || state == 2)) {
                     const QString path = QDir(captureDirectory).filePath(QString("equity-%1x%2-state%3.png").arg(size.width()).arg(size.height()).arg(state));
                     QVERIFY(window.grab().save(path)); qInfo() << "CAPTURE" << path;
                 }

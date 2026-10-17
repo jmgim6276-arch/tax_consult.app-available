@@ -181,3 +181,11 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 股权页改为主窗口内页面，按用户裁决直接填写转让溢价所得，横向单选/原股东图示/220ms箭头反馈；问号帮助隐藏，原完整正文立即进入结果栏，原公式、HTML另存及其他模块路径保留。162原文样本和18有效身份/模式组合覆盖；原生首轮10P/1F（测试文件框选名问题，OS退出码未取到），保存定向修正后3P/0F、exit0；最终布局离屏3P/0F，跨模块44P/0F、九项静态通过。业务 Release -O2 编译成功，无全局-ffloat-store。新增截图已用1/2轮共8图，原历史2/2保留；最终视觉轮待协调排队，完整包待生成核验。
 
 Runtime仍为本文件顶部统一 existing_fix_02 整包（源码4796a156c58f162790ae065f26479a31c76e8ef5、manifest5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3），不以构建目录冒充交付；候选状态pending。原补充动画资源缺失，仅恢复选择图示反馈；不自编参考资料。不宣称全部报告等价、干净Windows或用户验收。详见 [模块证据](ui-redesign/EQUITY_INCOME_20261017.md)。下一步完成最终原生轮及新包身份/健康/启动验证，提交草稿PR供用户试用；运行回退仍用existing_fix_02完整目录，不合并、不发布、不清理。
+
+## 2026-10-17：股权补充R6–R9（新02候选待生成）
+
+[Issue89](https://github.com/jmgim6276-arch/caishui-suiyue/issues/89)/[PR144](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/144)继续，起点fb4bd4fce763968baf172f3c47a386e5a7d528fb，源码检查点checkpoint/20261017-equity-income-supplement。删除顶部返回/底部说明与个人股东分红页签；结果仅界面隐藏参数尾部，正文16px、蓝标题/绿数字，原文公式/完整HTML导出保留。旧dividend搜索显式转到个人→有限公司分红模式，普通入口草稿、侧栏/Escape保留；共享回执限定原dispatch范围。
+
+本次离屏10P/0F、原生全套11P/0F/0S、exit0、PID24416释放，9502ms、0图；162原文/18组合及旧个人分红数值对照，跨模块44P/0F、九静态、完整业务Release编译通过。新截图追加待用户答复，历史2/2与上一版新增2/2不重置，本次视觉未验。详见[补充记录](ui-redesign/EQUITY_INCOME_SUPPLEMENT_20261017.md)。
+
+Runtime仍为旧01候选539a46e/manifest590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c，旧01及统一existing_fix_02均保留。新02状态pending，下一步独立组包/身份健康及实际START验证后交用户试用。源码回退fb4bd4f另建工作树，运行回退旧01完整目录；不合并、发布或清理，不记用户验收。
