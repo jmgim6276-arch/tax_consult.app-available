@@ -26,15 +26,26 @@
 | 原生 R1 | 10P/1F/0S，Windows DPI96、DPR1；8图，1248×828和1360×860各4态；PID14464，2026-10-17 19:41:01–19:41:10，未强停，runner未取得OS退出码，不记exit0 |
 | 保存复核 SAVE-B02 | 3P/0F/0S，OS exit0，PID9368，20:01:54–20:01:55，未强停，PNG增量0 |
 | 修正后布局 | layout-final 3P/0F/0S；输入区最低290px，新增两尺寸无竖滚动断言，零截图 |
+| 原生最终 R2 | 11P/0F/0S，真实OS exit0，PID17724，20:43:19–20:43:28，未强停；Windows DPI96/DPR1，8图逐张检查通过，两尺寸公司身份多余竖滚动消除 |
 | 跨模块 | 当前源码重新编译运行 next-module-integration-test，21场景×两尺寸 A→B→A，44P/0F/0S，exit0，offscreen |
 | 静态 | ui-shell、business-adapter、header-syntax、input-pipeline、report-period、report-output-path、python-reference、report-assets、excel-parser-build 九项均exit0 |
 
 R1保存失败源于测试对已显示 Qt 文件框使用 selectFile 未正确替换默认名称；测试改为显式目录+fileNameEdit，保留取消无文件/确认存在/HTML逐字一致的原断言后通过。产品保存实现未改。使用 Windows Qt 平台上的 Qt 文件框，不宣称系统原生文件选择器已验。
 
-R1八图逐张检查无文字重叠或横向裁切；1248公司身份输入区有多余竖滚动，后续将最低高度280改为290并增加断言。原生最终轮结果待追加。既有PNG颜色配置警告保留；中间缺include、Qt版本API不支持、首次平台配置错误及构建参数LibraryPath误指包根的失败日志均保留，没有改断言掩盖。
+R1八图逐张检查无文字重叠或横向裁切；1248公司身份输入区有多余竖滚动，后续将最低高度280改为290并增加断言。R2八图逐张检查通过，新增预算2/2轮共16图已用完，历史2/2仍保留。既有PNG颜色配置警告保留；中间缺include、Qt版本API不支持、首次平台配置错误及构建参数LibraryPath误指包根的失败日志均保留，没有改断言掩盖。
 
 ## 运行身份与下一步
 
-本阶段源码检查点计划 `checkpoint/20261017-equity-income-page`。候选完整包待生成并核验，构建/deploy目录不作为完整交付。统一运行包仍为 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02/START_ABSOLUTE.cmd`，源码 `4796a156c58f162790ae065f26479a31c76e8ef5`，manifest `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`，EXE `2db5aa5ce1977101ef25a6c5e0d30119d3a9d56299842cd2f9adde868b10fdf6`；也是整包回退入口。
+运行源码 `539a46eee8f59eba670afb16839942479dbc3c7b` / `checkpoint/20261017-equity-income-page`；后续文档证据检查点 `checkpoint/20261017-equity-income-handoff` 不改变运行源码。草稿 [PR144](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/144)。源码提交中的本模块末尾中文说明曾经PowerShell默认管道编码变成问号，本次文档提交按UTF-8修复，仅影响该段文字，产品中文源文件没有该问题。
 
-下一步：完成最终原生轮、独立包身份/健康/启动验证及草稿PR，再请用户从唯一新入口试用。不将本模块测试扩大为全部财税报告等价、干净Windows或用户验收结论。
+唯一新候选入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_equity_income_01/START_ABSOLUTE.cmd`。manifest SHA256 `590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c`，EXE SHA256 `a3127fbe215e94db37cbba4bb737d6241b65b61d0d271e6c1af1b7fb6578de48`。5561文件逐项长度/hash复制核验、运行后CHECK_COPY核验通过；只替换EXE并重建清单，原worker/资料/PPT运行时均沿用基线。
+
+仅系统PATH、offscreen健康exit0（PID13596）、匿名安装验证exit0（PID20768），全部释放。149篇文库、1506合同、财务/税务HTML/PPTX四报告生成通过；17/21页PPTX CRC/XML结构与HTML本地资源检查通过。这些是安装冒烟及文件结构验证，不是完整报告等价或客户验收。
+
+统一运行包仍为 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02/START_ABSOLUTE.cmd`，源码 `4796a156c58f162790ae065f26479a31c76e8ef5`，manifest `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`，EXE `2db5aa5ce1977101ef25a6c5e0d30119d3a9d56299842cd2f9adde868b10fdf6`；也是整包回退入口，原目录保留。
+
+实际START原生0图启动槽 I89-PACKAGE-20261017-B01 通过：2026-10-17 21:20:42.133–21:20:44.315，2180ms；wrapper2456/app24468均exit0，窗口正常响应、正常关闭、进程全部释放、未强停。实际EXE为上述独立候选，加载包内 `program/platforms/qwindows.dll`，SHA256 `1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f`；启动后5561声明文件再次校验通过。仅操作自有新PID，其他包/用户窗口未动。
+
+[证据归档](evidence/equity-income-20261017/verification.zip)、[逐文件hash索引](evidence/equity-income-20261017/index.json)、[包身份](evidence/equity-income-20261017/package-identity.json)、[最终页面](evidence/equity-income-20261017/page.png)。截图为两轮生成的16张原图；页面PNG副本来自R2，不是新增截图。原始失败、构建/测试/启动runner、进程记录均在归档中，源码/EXE/截图身份由索引绑定。
+
+源码提交的远端Source checks为FAILURE，regression-checks没有运行steps，不称CI通过。最终文档head另行实核并记录PR/Issue。下一步请用户从唯一新入口试用，不将本模块测试扩大为全部财税报告等价、干净Windows或用户验收结论。

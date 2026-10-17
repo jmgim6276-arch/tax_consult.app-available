@@ -1,0 +1,10 @@
+{
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_equity_income_01",
+  "sourceCommit": "539a46eee8f59eba670afb16839942479dbc3c7b",
+  "checkpoint": "checkpoint/20261017-equity-income-page",
+  "manifestSha256": "590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c",
+  "exeSha256": "a3127fbe215e94db37cbba4bb737d6241b65b61d0d271e6c1af1b7fb6578de48",
+  "files": 5561,
+  "originalManifestSha256": "5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3",
+  "buildFlags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)"
+}
