@@ -453,6 +453,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         });
     } else {
         AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
+        workspace->SetAuthorization(m_authorization);
         scrollArea->setWidget(workspace);
         m_workspaces.insert(definition.id, workspace);
         connect(workspace, &AnalysisWorkspace::ValidationRequested,

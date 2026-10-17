@@ -167,3 +167,9 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 5529文件长度/hash匹配；包内health exit0；原生启动主窗有响应、版本后缀匹配、Toolhelp确认包内qwindows.dll路径及hash，正常退出exit0，总4.406秒含退出。运行脚本直接启动START对应同一EXE与工作目录；未把cmd外层退出当应用退出。原B01失败保留。
 - 本轮原生私有11/0/0与两窗口布局/正文/截图核验通过；选定共享14槽+init/cleanup实跑16/0/0，含12309原数值及54场景，未重跑无条件截图的retirementDateRegression，不称全共享套件通过。九项静态通过。实际证据ui-redesign/evidence/personal-invoice-compact-package-20261016.json。
 - 用户尚未验收；PR128保持Draft，不合并/发行/清理。下一步用户打开新入口检查紧凑正文与六资料链接；按反馈续改，源码回退可另树928a59a，运行回退用旧02或统一整合20261010_02整目录。
+
+## 2026-10-17：Issue92 票据处理阶段1（独立分支，未整合）
+
+检查点 `checkpoint/20261017-invoice-processing-stage1`，固定起点/源码回退 `e3d688191af15bfe8bcf53f588d16a1a5405b8f5`；目标 `integration/20261017-existing-functionality`。进销项参考布局、交易对方映射与独立清空修复；复用 PDFium 新增私有票据 PDF 合并适配。实际适配器、原发票报告、财税/票据状态及 PDF 生命周期定向回归通过，business_engine Release -O2 已构建。详见 [模块阶段记录](ui-redesign/INVOICE_PROCESSING_20261017.md)。
+
+Runtime 仍为现役 `4796a156c58f162790ae065f26479a31c76e8ef5` / existing_fix_02，manifest `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`；本阶段完整候选 pending，打包后另记实际身份。OFD、报销单/明细导出、传统电票、工资条、商品周转报告未完成，四页未全部恢复；用户验收与原版全文等价未验。下一步核对独立候选包清单并试用，缺失功能继续依据原源码/接口补齐。不合并、不替代现役包、不客户发布。

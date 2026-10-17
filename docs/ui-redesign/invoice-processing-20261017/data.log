@@ -1,0 +1,2 @@
+PASS: anonymous XLSX import, source amounts, HTML/PPTX files, missing header, company mismatch, corrupt and missing file
+PASS: real XLSX counterparties, source amounts and existing report/error regression

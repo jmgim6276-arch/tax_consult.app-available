@@ -1,3 +1,4 @@
+#include "invoiceprocessingpreview.h"
 #include "legacybusinessanalysisadapter.h"
 
 #include "businessworkbookreader.h"
@@ -195,31 +196,7 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
         AnalysisValidationResult validation(
             true,
             QStringLiteral("进项、销项发票字段、企业身份及金额数据校验通过"));
-        validation.invoicePreview.purchaseCount = m_impl->validatedInvoices.purchaseRecords.size();
-        validation.invoicePreview.salesCount = m_impl->validatedInvoices.salesRecords.size();
-        const auto appendPreview = [](const QVector<InvoiceRecord>& records,
-                                      QVector<QStringList>& preview, bool purchase) {
-            const int limit = qMin(records.size(), 1000);
-            preview.reserve(limit);
-            for (int index = 0; index < limit; ++index)
-            {
-                const InvoiceRecord& record = records.at(index);
-                preview.append(QStringList()
-                    << QString::number(index + 1)
-                    << (record.digitalNumber.isEmpty() ? record.invoiceNumber : record.digitalNumber)
-                    << (purchase ? record.buyerName : record.sellerName)
-                    << record.issueDate << record.productName
-                    << QString::number(record.amount, 'f', 2)
-                    << QString::number(record.taxRate, 'g', 8)
-                    << QString::number(record.taxAmount, 'f', 2)
-                    << QString::number(record.totalAmount, 'f', 2)
-                    << record.invoiceType << record.status << record.issuer);
-            }
-        };
-        appendPreview(m_impl->validatedInvoices.purchaseRecords,
-                      validation.invoicePreview.purchaseRows, true);
-        appendPreview(m_impl->validatedInvoices.salesRecords,
-                      validation.invoicePreview.salesRows, false);
+        validation.invoicePreview = InvoiceProcessingPreview(m_impl->validatedInvoices);
         return validation;
     }
     if (moduleId != QStringLiteral("financial-statements"))

@@ -22,6 +22,9 @@ class QTableWidget;
 class QTabWidget;
 class QCheckBox;
 class FinancialMetricCard;
+class InvoiceProcessingAnalysisPanel;
+class InvoiceProcessingPdfPanel;
+class WorkAuthorization;
 
 class AnalysisWorkspace : public QWidget
 {
@@ -31,6 +34,7 @@ public:
     explicit AnalysisWorkspace(const AnalysisModuleDefinition& definition, QWidget* parent = 0);
 
     QString ModuleId() const;
+    void SetAuthorization(WorkAuthorization* authorization);
     QStringList SelectedFiles() const;
     AnalysisParameters SelectedParameters() const;
     void SetPreviewReadyState(const QStringList& fileNames);
@@ -118,6 +122,8 @@ private:
     int m_invoicePages[2] = {0, 0};
     InvoicePreviewData m_invoicePreview;
     QTabWidget* m_invoiceTabs = 0;
+    InvoiceProcessingAnalysisPanel* m_invoicePanel = nullptr;
+    InvoiceProcessingPdfPanel* m_invoicePdfPanel = nullptr;
     QFrame* m_financialDashboard = 0;
     QLabel* m_financialCompany = 0;
     QLabel* m_financialPeriod = 0;

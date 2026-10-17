@@ -1,0 +1,15 @@
+﻿{
+    "slot":  "I92-NATIVE-20261017-R1",
+    "exe":  "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-processing-20261017\\build\\invoice-processing-workspace\\release\\invoice-processing-workspace-test.exe",
+    "sha256":  "6759cb2807166a9c8c97afc0b13f62c52122743a1800e16c5a14b4b3a9031b97",
+    "pid":  19232,
+    "exitCode":  null,
+    "timedOut":  false,
+    "released":  true,
+    "platform":  "windows",
+    "started":  "2026-10-17T20:10:57.2307672+08:00",
+    "finished":  "2026-10-17T20:10:58.4964612+08:00",
+    "registryAppliedDpi":  96,
+    "imageCount":  4,
+    "scope":  "bare AnalysisWorkspace local layout, not main-window acceptance"
+}

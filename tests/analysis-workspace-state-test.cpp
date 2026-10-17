@@ -185,7 +185,10 @@ if (!financialPpt || financialPpt->count() != 6
             || invoiceTabs->tabText(3) != QStringLiteral("发放工资条")
             || !invoiceFiles || invoiceFiles->rowCount() != 2)
         return Fail(QStringLiteral("票据四页签或真实进销项文件表缺失"));
-    for (int index : {0, 2, 3})
+    if (!invoiceTabs->widget(0)->findChild<QTableWidget*>("invoiceBatchFilesTable")
+            || !invoiceTabs->widget(0)->findChild<QLabel*>("invoicePdfStatus"))
+        return Fail(QStringLiteral("票据 PDF 面板缺失"));
+    for (int index : {2, 3})
     {
         if (invoiceTabs->widget(index)->findChildren<QPushButton*>().size() != 0
                 || invoiceTabs->widget(index)->findChild<QLabel*>("invoiceUnavailableDetail") == 0)
@@ -285,13 +288,12 @@ if (!financialPpt || financialPpt->count() != 6
     invoice.SetInvoicePreview(beforeDuplicateSelection, preview);
     if (purchaseDetails->rowCount() != 0) return Fail(QStringLiteral("旧请求发票预览污染新文件"));
     invoice.SetInvoicePreview(invoiceRequestId, preview);
-    if (purchaseDetails->rowCount() != 3 || salesDetails->rowCount() != 1
+    if (purchaseDetails->rowCount() != 5 || salesDetails->rowCount() != 1
             || purchaseDetails->item(0, 1)->text() != QStringLiteral("进项-1")
             || salesDetails->item(0, 1)->text() != QStringLiteral("销项-1"))
         return Fail(QStringLiteral("真实发票预览未进入双表"));
-    invoice.findChildren<QPushButton*>("invoicePageButton").at(1)->click();
-    if (purchaseDetails->rowCount() != 2 || purchaseDetails->item(0, 1)->text() != QStringLiteral("进项-4"))
-        return Fail(QStringLiteral("进项分页丢失记录"));
+    if (purchaseDetails->item(4, 1)->text() != QStringLiteral("进项-5"))
+        return Fail(QStringLiteral("进项完整滚动列表丢失记录"));
     invoice.SetValidationResult(invoiceRequestId, true, QStringLiteral("测试校验通过"));
     invoice.findChild<QPushButton*>("primaryButton")->click();
     if (invoiceGenerationId == 0) return Fail(QStringLiteral("有效票据文件未进入现有生成链路"));
@@ -300,6 +302,14 @@ if (!financialPpt || financialPpt->count() != 6
             || invoice.findChild<QFrame*>("statusBanner")->property("state").toString() != QStringLiteral("error"))
         return Fail(QStringLiteral("无实际输出时错误显示报告已生成"));
 
-    qInfo("PASS: financial lifecycle, four invoice tabs, real file list and unavailable capability state");
+    const QString retainedSales = invoiceSlots.at(1)->FilePath();
+    invoice.findChild<QPushButton*>("invoiceClearPurchase")->click();
+    if (!invoiceSlots.at(0)->FilePath().isEmpty() || invoiceSlots.at(1)->FilePath() != retainedSales
+            || purchaseDetails->rowCount() != 0 || salesDetails->rowCount() != 0)
+        return Fail(QStringLiteral("独立清空没有保留另一侧文件或失效旧预览"));
+    invoice.SetInvoicePreview(invoiceRequestId, preview);
+    if (purchaseDetails->rowCount() != 0)
+        return Fail(QStringLiteral("清空后迟到预览污染当前状态"));
+    qInfo("PASS: financial lifecycle, invoice scrolling/independent clear, stale replies and missing outputs");
     return 0;
 }
