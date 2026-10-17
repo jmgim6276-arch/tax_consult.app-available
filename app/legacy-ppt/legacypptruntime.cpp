@@ -124,7 +124,8 @@ bool LegacyPptRuntime::Execute(const QString& python, const QString& presentatio
     environment.insert(QStringLiteral("MPLCONFIGDIR"), QDir(jobDirectory).filePath(QStringLiteral("mpl-cache")));
     process.setProcessEnvironment(environment);
     process.setWorkingDirectory(jobDirectory);
-    process.start(python, QStringList() << QStringLiteral("-I") << QStringLiteral("-X")
+    // Isolated Python ignores PYTHON* variables; prevent cache writes before sitecustomize runs.
+    process.start(python, QStringList() << QStringLiteral("-I") << QStringLiteral("-B") << QStringLiteral("-X")
                   << QStringLiteral("utf8") << driverPath);
     if (!process.waitForStarted(5000))
     {

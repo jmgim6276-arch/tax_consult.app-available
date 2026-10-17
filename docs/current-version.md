@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-10-17：本机续开发与PPT缓存修复（待完整候选验证）
+
+任务[Issue87](https://github.com/jmgim6276-arch/caishui-suiyue/issues/87)，起点/源码回退2dfc08fda9b6a750fe7060828d6166358ebc8ce2，检查点checkpoint/20261017-local-ppt-bytecode。Qt5.9/MinGW5.3 i686、Rust1.88、开发Python3.11与PowerShell7已配置；原基线业务EXE全新编译，部署及健康/四匿名报告通过。9项静态、原跨模块44P/0F/0S、Rust解析器3P/0F及release构建通过。仅修复原版PPT进程写字节码缓存：真实Execute回归修复前exit2、修复后exit0，原包缓存保持不变；公式/正文/UI未改。完整修复候选Runtime为pending:checkpoint/20261017-local-ppt-bytecode；原桌面统一包仍保留，其运行源码e88d、manifest f35e8afc、EXE1ed9ad4d身份未改。详见[本机开发与验证](local-development-20261017.md)。下一步绑定本源码生成独立完整包，验证四报告及运行前后5561项不漂移，再提交用户试用；不合并、不部署、不客户发布。
+
 ## 2026-10-16：20个已验收模块统一整合
 
 用户以《最终合并资料》验收20模块并授权合并；[整合PR138](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/138)已MERGED，交接head `d45c55db6ddd1f8300656cd9f8fdd2145265b325`，主线整合提交 `18a007b13973a941e5341b85d13b3e937ff8dc0f` / `checkpoint/20261016-next-integration-main`。20个模块PR117–120、122–137逐个实际MERGED、head与验收来源一致，20份原提交均为main祖先，完整列表见[来源清单](ui-redesign/integration-20261016/module-sources.json)。任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)保持整体新包验收待记；下方各模块“待用户验收”属于历史记录，本轮模块验收以用户最终合并资料为准。
