@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-17：本批模块启动基线已固定（复用现有检查点）
+
+协调任务[Issue88](https://github.com/jmgim6276-arch/caishui-suiyue/issues/88)。本批模块起点固定复用 `checkpoint/20261017-local-development-handoff` / `e3d688191af15bfe8bcf53f588d16a1a5405b8f5`，不跟随分支最新head。唯一运行包仍为下节 `Caishui_20261017_existing_fix_02`，运行源码仍是 `4796a156c58f162790ae065f26479a31c76e8ef5`，app树与固定基线一致。本轮重查5561文件及manifest/EXE身份通过；不重跑业务或推断用户验收。
+
+模块PR统一目标已建立为 `integration/20261017-existing-functionality`，初始指向固定基线；每个模块从固定SHA在独立worktree开分支。PR140仍Draft/Open、未合main，但其代码已在基线；PR121养老金后台不纳入；旧Open PR不自动导入。本次协调文档检查点 `checkpoint/20261017-module-agent-start` 仅记录基线/路由，不改变源码起点、Runtime或交付包。详见[可直接转发的启动说明](module-agent-start-20261017.md)和[基线凭证](module-baseline-20261017.json)。
+
+本批协调入口是用户当前指定的协调对话及父Issue88；暂无可核验的跨会话threadId，必要时由用户转交Issue链接。下方2026-10-13的旧设备路径/threadId只属历史联系方式。本批共享文件由协调Agent处理，模块Issue登记精确修改范围，已明确的私有范围核对后继续。下一步各模块先完成任务0、认领路径和验收定义，再完善现有功能；暂不合并任何PR或主线，不部署、不客户发布、不清理。源码回退用固定基线另建worktree；统一运行回退用下节完整包，修复前回退用原桌面迁移包整目录。
+
 ## 2026-10-17：本机续开发与PPT缓存修复（本机候选已验证，待用户试用）
 
 任务[Issue87](https://github.com/jmgim6276-arch/caishui-suiyue/issues/87)，源码起点/回退`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`。修复源码检查点`checkpoint/20261017-local-ppt-bytecode` / `4796a156c58f162790ae065f26479a31c76e8ef5`；本次仅补验证记录，交接检查点`checkpoint/20261017-local-development-handoff`，app树保持`6489fcd16b610af422fffae9e528729638f4ca43`。Qt5.9/MinGW5.3 i686、Rust1.88、开发Python3.11与PowerShell7已配置；原基线业务EXE全新编译，修复后增量编译及部署退出0。9项静态、原跨模块44P/0F/0S、Rust解析器3P/0F及release构建通过。仅修复原版PPT进程写字节码缓存：真实Execute回归修复前exit2、修复后exit0；公式/正文/UI未改。
@@ -105,7 +113,7 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 
 ## 直接协调与本轮队列核对
 
-协调入口仍为原slick-emu Codex threadId `01a12aa2-26d9-7e82-ac21-46b022e4523e`，当前整合核验工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`。此ID不是Paseo Agent ID；模块登记Issue精确范围后用`codex_tui.send_message_to_thread`直接通知，GitHub评论不会自动唤醒会话。已确认范围内继续工作，仅协调实质差异，不沿用历史等待记录。
+本节保留2026-10-13批次的历史联系方式：原slick-emu Codex threadId `01a12aa2-26d9-7e82-ac21-46b022e4523e`，当时整合核验工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`。这些信息未在本机重新验证，不作为2026-10-17批次的通知目标；本批使用页首Issue88及当前协调对话。GitHub评论不会自动唤醒会话，直接路由待取得实际可核验的会话ID。
 
 ## 回退与现场
 

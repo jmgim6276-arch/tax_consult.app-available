@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "batch": "20261017-existing-functionality",
+  "checkedAt": "2026-10-17T17:28:29.374721+08:00",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/88",
+  "fixedSource": {
+    "repository": "jmgim6276-arch/tax_consult.app-available",
+    "checkpoint": "checkpoint/20261017-local-development-handoff",
+    "commit": "e3d688191af15bfe8bcf53f588d16a1a5405b8f5",
+    "appTree": "6489fcd16b610af422fffae9e528729638f4ca43",
+    "mainCommit": "2dfc08fda9b6a750fe7060828d6166358ebc8ce2",
+    "modulePrTarget": "integration/20261017-existing-functionality",
+    "batchBranchInitialCommit": "e3d688191af15bfe8bcf53f588d16a1a5405b8f5",
+    "followsMovingBranchHead": false
+  },
+  "documentationCheckpoint": "checkpoint/20261017-module-agent-start",
+  "runtime": {
+    "entry": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_existing_fix_02\\START_ABSOLUTE.cmd",
+    "sourceCommit": "4796a156c58f162790ae065f26479a31c76e8ef5",
+    "sourceCheckpoint": "checkpoint/20261017-local-ppt-bytecode",
+    "appTree": "6489fcd16b610af422fffae9e528729638f4ca43",
+    "manifestSha256": "5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3",
+    "exeSha256": "2db5aa5ce1977101ef25a6c5e0d30119d3a9d56299842cd2f9adde868b10fdf6",
+    "declaredFiles": 5561,
+    "build": {
+      "compiler": "Qt5.9 / MinGW5.3 i686",
+      "configuration": "Release business_engine",
+      "flags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)"
+    },
+    "baseManifestSha256": "f35e8afcd85bf2aa216fb5a34cef0614aec411e76451eec67c545badb99b4b8f",
+    "baseResourceManifestSha256": "c0bc275b91b3ff8aa4385dcde658bce8b05620ef8dd652b4223c83a36f9a7d38",
+    "moduleUserAccepted": true,
+    "userIntegrationAccepted": false,
+    "cleanWindowsTested": false,
+    "sourceDifference": "Fixed source includes only the two-file documentation commit after the runtime source; app trees are identical."
+  },
+  "dependencies": {
+    "requiredAlreadyIncluded": [
+      {
+        "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/140",
+        "state": "OPEN",
+        "draft": true,
+        "merged": false,
+        "head": "e3d688191af15bfe8bcf53f588d16a1a5405b8f5",
+        "action": "Already in the baseline. Record dependency; no cherry-pick and no need to wait for main merge."
+      }
+    ],
+    "excluded": [
+      {
+        "pr": 121,
+        "head": "079fa46db04b01d59ec6e62939b8537979a7084c",
+        "state": "OPEN",
+        "draft": true,
+        "reason": "Pension backend is outside the existing-functionality batch; not included or started."
+      },
+      {
+        "pr": 115,
+        "head": "764d69d07298fcded0d714b75b8a4ddd5ad47f15",
+        "state": "OPEN",
+        "draft": true,
+        "reason": "Historical coordination documents; not a dependency or current contact route."
+      },
+      {
+        "pr": 116,
+        "head": "3b36026843aba3d09488f1f024ecd26028daa849",
+        "state": "OPEN",
+        "draft": true,
+        "reason": "Historical coordination documents; not a dependency or current contact route."
+      }
+    ],
+    "openHistoricalPrHeadsAlreadyInBaseline": [
+      98,
+      99,
+      100,
+      101,
+      102
+    ],
+    "otherOpenPrs": "Excluded from this batch; Open is not evidence that code is missing. No bulk import.",
+    "moduleSources": [
+      {
+        "issue": 65,
+        "pr": 117,
+        "sha": "24427ed1becd636301f182641fe1ce673cc819cd",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "24427ed1becd636301f182641fe1ce673cc819cd",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 68,
+        "pr": 118,
+        "sha": "df082cf96953a6261908822afeabd1f1bddd129f",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "df082cf96953a6261908822afeabd1f1bddd129f",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 67,
+        "pr": 119,
+        "sha": "9146eccecc66c55e4a1fd8741a5e35aeab073eba",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "9146eccecc66c55e4a1fd8741a5e35aeab073eba",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 69,
+        "pr": 120,
+        "sha": "324c9c3f138c73cc8cfc74c0465f943defb2e60e",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "324c9c3f138c73cc8cfc74c0465f943defb2e60e",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 70,
+        "pr": 122,
+        "sha": "bb4875622e8c7f546b4ccb5df620e76cfb4fb67c",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "bb4875622e8c7f546b4ccb5df620e76cfb4fb67c",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 73,
+        "pr": 123,
+        "sha": "467bba07ea819b204088805b17de3e529c52aeca",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "467bba07ea819b204088805b17de3e529c52aeca",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 71,
+        "pr": 124,
+        "sha": "e54d8449246db21543e9d1f979132a6dbb92534a",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "e54d8449246db21543e9d1f979132a6dbb92534a",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 75,
+        "pr": 125,
+        "sha": "2295d7aa3dd4c6de5fbd3c2b2f75dcb5465b9cf7",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "2295d7aa3dd4c6de5fbd3c2b2f75dcb5465b9cf7",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 79,
+        "pr": 129,
+        "sha": "9e7c6faeaf5f21380dd736c4b6a9dc041ed44319",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "9e7c6faeaf5f21380dd736c4b6a9dc041ed44319",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 74,
+        "pr": 126,
+        "sha": "3527544f223bae9d4a3aaf133e48dc568a494865",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "3527544f223bae9d4a3aaf133e48dc568a494865",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 76,
+        "pr": 127,
+        "sha": "412a2d987a2d04a62db63ab3ad6c4d104e8a353a",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "412a2d987a2d04a62db63ab3ad6c4d104e8a353a",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 77,
+        "pr": 128,
+        "sha": "f6d734e607b6b6181659805912011e606c77715b",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "f6d734e607b6b6181659805912011e606c77715b",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 81,
+        "pr": 130,
+        "sha": "886663b9840a87b08dd03f9c4f89cda109821b4f",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "886663b9840a87b08dd03f9c4f89cda109821b4f",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 85,
+        "pr": 131,
+        "sha": "372db69350e0cba7ec43f5b0c7749f6ac0c51089",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "372db69350e0cba7ec43f5b0c7749f6ac0c51089",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 80,
+        "pr": 132,
+        "sha": "d94f9bd22d512565b9459e3fbb948f1e49fb2717",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "d94f9bd22d512565b9459e3fbb948f1e49fb2717",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 84,
+        "pr": 133,
+        "sha": "2041f9426b5869cc44ac2f6ac4b6933afa48c18e",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "2041f9426b5869cc44ac2f6ac4b6933afa48c18e",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 86,
+        "pr": 134,
+        "sha": "1953ca5f53f6a0a788e62de1256d062740cd1ba1",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "1953ca5f53f6a0a788e62de1256d062740cd1ba1",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 83,
+        "pr": 135,
+        "sha": "0e426b12f3d7ed0ec78dd3663bd08e6d39966b7c",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "0e426b12f3d7ed0ec78dd3663bd08e6d39966b7c",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 82,
+        "pr": 136,
+        "sha": "ca928c7fa174ab35b71a88b261df9b51d59b911a",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "ca928c7fa174ab35b71a88b261df9b51d59b911a",
+        "headMatchesManifest": true
+      },
+      {
+        "issue": 78,
+        "pr": 137,
+        "sha": "a45155d99cc45fe0776adfcc805cd4d52e4afa6e",
+        "includedInBaseline": true,
+        "remoteState": "MERGED",
+        "merged": true,
+        "remoteHead": "a45155d99cc45fe0776adfcc805cd4d52e4afa6e",
+        "headMatchesManifest": true
+      }
+    ]
+  },
+  "verification": {
+    "thisStage": {
+      "sourceAndRemoteRefsChecked": true,
+      "packageIntegrityExitCode": 0,
+      "packageIntegrityDeclaredFiles": 5561,
+      "moduleHeadsVerifiedMergedAndContained": 20,
+      "productCodeChanged": false,
+      "businessBuildRerun": false,
+      "reportGenerationRerun": false,
+      "nativeGuiRun": false,
+      "baselineCi": [
+        {
+          "id": 117358395329,
+          "status": "completed",
+          "conclusion": "failure",
+          "annotations": [
+            "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+          ],
+          "annotationSource": "current read",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/39019535593/job/117358395329"
+        },
+        {
+          "id": 117334360406,
+          "status": "completed",
+          "conclusion": "failure",
+          "annotations": [
+            "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+          ],
+          "annotationSource": "earlier same-job-ID read",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/39011347107/job/117334360406"
+        },
+        {
+          "id": 117334330515,
+          "status": "completed",
+          "conclusion": "failure",
+          "annotations": [
+            "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+          ],
+          "annotationSource": "earlier same-job-ID read",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/39011336868/job/117334330515"
+        },
+        {
+          "id": 117334330419,
+          "status": "completed",
+          "conclusion": "failure",
+          "annotations": [
+            "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+          ],
+          "annotationSource": "earlier same-job-ID read",
+          "url": "https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/39011336898/job/117334330419"
+        }
+      ]
+    },
+    "inheritedSameRuntimeEvidence": {
+      "directory": "C:\\Users\\22865\\Documents\\CaishuiDev\\evidence\\20261017\\fixed-runtime-03",
+      "healthExitCode": 0,
+      "installExitCode": 0,
+      "reports": 4,
+      "pptxVisiblePages": [
+        17,
+        21
+      ],
+      "integrityBeforeExitCode": 0,
+      "integrityAfterExitCode": 0,
+      "crossModule": "44P/0F/0S; prior stage",
+      "staticChecks": "9/9; prior stage",
+      "excelWorker": "3P/0F and release build; prior stage"
+    },
+    "pending": [
+      "Unified package user acceptance",
+      "Clean Windows",
+      "Native GUI manual use",
+      "All-input/all-theme/Office visual and report parity",
+      "Existing known module issues"
+    ]
+  },
+  "rollback": {
+    "moduleSource": "e3d688191af15bfe8bcf53f588d16a1a5405b8f5",
+    "moduleRuntimeEntry": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_existing_fix_02\\START_ABSOLUTE.cmd",
+    "prePptFixSource": "2dfc08fda9b6a750fe7060828d6166358ebc8ce2",
+    "prePptFixRuntimeEntry": "C:/Users/22865/Desktop/Caishui_20261016_02_transfer_02/Caishui_20261016_02/START_ABSOLUTE.cmd",
+    "prePptFixRuntimeSource": "e88dce922df6f819781d0f732bb259d8b3425b9b",
+    "prePptFixManifestSha256": "f35e8afcd85bf2aa216fb5a34cef0614aec411e76451eec67c545badb99b4b8f",
+    "prePptFixExeSha256": "1ed9ad4d0afd8ada97d23540a89c1d007e26af1e83962842368b1459cbf7901d",
+    "method": "Create a separate worktree; select the entire package; preserve the original scene."
+  },
+  "coordination": {
+    "owner": "Current user-designated coordination conversation",
+    "verifiedCrossSessionThreadId": null,
+    "fallback": "User relays module Issue link and summary to this conversation",
+    "sharedPaths": "mainwindow, build/resource lists, global styles, public interfaces and docs/current-version.md",
+    "moduleAssignment": "No module implementation dispatched in this stage",
+    "merges": "Not authorized in this stage; none performed",
+    "cleanup": "Not authorized; all scenes retained"
+  },
+  "factStatus": {
+    "code": "verified-current",
+    "runtimeIdentity": "verified-current",
+    "runtimeAcceptance": "pending",
+    "docs": "changed-and-verified",
+    "rules": "verified-current; unchanged",
+    "memory": "out-of-scope; unchanged",
+    "workspace": "verified-current inventory; retained",
+    "deploymentAndCleanup": "out-of-scope"
+  },
+  "auditInventory": {
+    "trackedFiles": 2786,
+    "markdownFiles": 232,
+    "ruleFiles": [
+      "AGENTS.md"
+    ],
+    "localEvidence": "C:\\Users\\22865\\Documents\\CaishuiDev\\evidence\\20261017\\coordination-audit.json"
+  }
+}
