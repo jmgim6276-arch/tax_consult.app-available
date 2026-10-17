@@ -43,6 +43,14 @@
 
 ## 交付与续做
 
-源码检查点拟 `checkpoint/20261017-business-entity-inline`；新包待最终核验，不把构建产物视作完整Runtime。仅内部试用，用户验收待记；不合并、不部署、不客户发布、不清理任何旧目录。
+应用源码 `395727106243328cee74c07ef3f05caba04aa2d8` / `checkpoint/20261017-business-entity-inline` 已推送。[Draft PR143](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/143) 目标为约定整合分支。完整独立候选 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_business_entity_01/START_ABSOLUTE.cmd`；EXE SHA256 `03c3ea37cc3e86d5929deee0a9446767a9fe2188cb3cf3517c31d915974023a7`。
 
-源码回退在固定e3d6881另建工作树；运行回退统一existing_fix_02整目录。下一步核验最终视觉及新完整候选身份、远端PR/tag，交用户按参考图试用；原动画需提供对应原素材后另续。
+5562个声明文件全量长度/hash通过；仅系统PATH、包内插件的offscreen健康exit0，PID26336正常释放，1.563秒，健康之后全部文件再次匹配。初始manifest `42080185fbd328acfadf39c1dc9823524298d01c4020297960e126d4bd2c1b39`，原生启动核验后另记最终manifest。打包器首跑误把Makefile的DEFINES当CXXFLAGS内容，已改为分别核查；首跑在创建目录前拒绝，不是构建或依赖检查通过记录。
+
+源码提交的远端三项checks实际FAILURE，annotation均为账户付款/额度原因未启动。不是CI通过，本机结果单独记。仅内部试用，用户验收待记；不合并、不部署、不客户发布、不清理任何旧目录。
+
+最终包manifest SHA256 `50adaf8df6d9550e8bb20929f9c8f3efb7471bd963e2e71518e54ecff8eea072`。基线清单未列START_ABSOLUTE/CHECK_COPY，首次复制漏入口；协调复核发现后补齐固定hash的START_ABSOLUTE，并生成本候选CHECK_COPY（不沿用旧包固定manifest判断）。最终5564声明文件全量匹配；CHECK_COPY实际exit0，最终验证记录见 `evidence/business-entity-20261017/package-final.json`。
+
+`I91-PACKAGE-20261017-B01` 经协调评论6233748819批准，0截图直启同EXE/cwd一次：主窗标题及WM_NULL响应通过、包内qwindows路径/hash匹配、PID4364正常退出exit0，2.063秒含退出，无强停。启动时manifest为 `62d4dede87bfa5d94fe6992c89c93a46c37c13aa03b1db96de74f6c3eb94fc1b`；随后只在manifest补验证记录，EXE及所有声明文件不变。没有实跑START脚本外层，入口内容静态核对，不能把直启称为脚本端到端通过。
+
+交接检查点 `checkpoint/20261017-business-entity-handoff` 仅补打包脚本、验证日志与文档，应用Runtime仍3957271。源码回退在固定e3d6881另建工作树；运行回退统一existing_fix_02整目录。下一步用户从独立入口按参考图试用；原动画需提供对应原素材后另续。

@@ -8,6 +8,7 @@ import subprocess
 
 BASE_HASH = '5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3'
 BASE_SOURCE = 'e3d688191af15bfe8bcf53f588d16a1a5405b8f5'
+START_HASH = 'c87b08c2b07dddac7b4fbae8bea57b182221d1d1fc19b128290ab202d2b2649f'
 
 
 def sha(path):
@@ -20,6 +21,27 @@ def inside(root, name):
     if not path.is_relative_to(root.resolve()) or path == root.resolve():
         raise ValueError('Unsafe manifest path: '+name)
     return path
+
+
+def write_launchers(base, output, source):
+    launcher = base / 'START_ABSOLUTE.cmd'
+    if sha(launcher) != START_HASH:
+        raise ValueError('Unexpected absolute launcher')
+    shutil.copy2(launcher, output / 'START_ABSOLUTE.cmd')
+    # Baseline CHECK_COPY pins the baseline manifest and cannot check this candidate.
+    check = ("$ErrorActionPreference='Stop'; try { $root=[IO.Path]::GetFullPath($env:CAISHUI_CHECK_ROOT); "
+             "$data=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json; "
+             "if ($data.sourceCommit -ne '"+source+"') { throw 'Unexpected source identity' }; "
+             "$prefix=$root.TrimEnd([char]92)+[char]92; $count=0; foreach ($entry in $data.files) { "
+             "$path=[IO.Path]::GetFullPath((Join-Path $root $entry.path)); "
+             "if (-not $path.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid manifest path' }; "
+             "if ((Get-Item -LiteralPath $path).Length -ne $entry.bytes -or "
+             "(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.sha256) "
+             "{ throw ('Changed file: '+$entry.path) }; $count++ }; Write-Host ('PASS: '+$count+' declared files match.'); "
+             "exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }")
+    (output/'CHECK_COPY.cmd').write_text('@echo off\nsetlocal\nset "CAISHUI_CHECK_ROOT=%~dp0"\n'
+        'powershell.exe -NoProfile -Command "'+check+'"\nset "CHECK_EXIT=%ERRORLEVEL%"\n'
+        'if /i not "%~1"=="--no-pause" pause\nexit /b %CHECK_EXIT%\n',encoding='ascii')
 
 
 def main():
@@ -42,7 +64,8 @@ def main():
     original = json.loads(manifest_path.read_text(encoding='utf-8-sig'))
     makefile = (args.exe.parent.parent / 'Makefile.Release').read_text()
     flags = next(line for line in makefile.splitlines() if line.startswith('CXXFLAGS '))
-    if '-O2' not in flags or '-ffloat-store' in flags or 'CAISHUI_BUSINESS_ENGINE' not in flags:
+    defines = next(line for line in makefile.splitlines() if line.startswith('DEFINES '))
+    if '-O2' not in flags or '-ffloat-store' in flags or '-DCAISHUI_BUSINESS_ENGINE' not in defines:
         raise ValueError('Expected business_engine Release -O2 without global -ffloat-store')
     entries = original['files'] + original.get('auxiliaryFiles', [])
     for entry in entries:
@@ -56,6 +79,7 @@ def main():
         if sha(target) != entry['sha256']:
             raise ValueError('Copy changed: '+entry['path'])
     shutil.copy2(args.exe, args.output / 'program/caishui-ui-shell.exe')
+    write_launchers(args.base, args.output, source)
     (args.output / 'ISSUE91_README.txt').write_text(
         '开公司类型选择独立内部试用候选 / Issue91\n'
         '入口：START_ABSOLUTE.cmd → 智能算税 → 开公司类型选择。\n'
@@ -70,7 +94,7 @@ def main():
                     sourceCommit=source, sourceCheckpoint=args.checkpoint, fixedModuleBase=BASE_SOURCE,
                     baseRuntimeSource=original['sourceCommit'], baseManifestSha256=BASE_HASH,
                     baseResourceManifestSha256=original.get('baseResourceManifestSha256'),
-                    build=dict(configuration='Release business_engine', toolchain='Qt5.9/MinGW5.3 i686', flags=flags),
+                    build=dict(configuration='Release business_engine', toolchain='Qt5.9/MinGW5.3 i686', flags=flags, defines=defines),
                     moduleUserAccepted=False, cleanWindowsTested=False, runtimeVerification='pending', files=files)
     (args.output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
     for entry in files:

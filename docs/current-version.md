@@ -175,3 +175,11 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 最终原生10P/0F/0S、exit0、8.547秒，564原输出对照及21场景往返通过；两尺寸核图通过。截图2/2轮、4/4张用完，PID释放。九项静态检查及完整business_engine Release编译通过。原空路径警告可由独立原HTML浏览器复现，保留记录。
 - 运行仍以上方existing_fix_02统一包为准；新完整独立候选待核验。当前自测不等于用户验收；原生保存对话框人工操作、干净Windows及全产品等价未验。详见[模块记录](ui-redesign/BUSINESS_ENTITY_20261017.md)。
 - 下一步生成独立包、核对清单与依赖健康，申请0截图原生启动槽，再核远端PR/head/tag交用户试用；不合并、不部署、不清理旧目录。运行回退existing_fix_02整目录。
+
+### 2026-10-17 开公司类型选择独立包交付记录
+
+- PR143为OPEN Draft；应用源码395727106243328cee74c07ef3f05caba04aa2d8 / checkpoint/20261017-business-entity-inline。交接检查点checkpoint/20261017-business-entity-handoff补打包器与证据，应用不变；文档/脚本回退3957271，应用回退e3d6881。
+- 独立试用入口：C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_business_entity_01/START_ABSOLUTE.cmd。最终manifest 50adaf8df6d9550e8bb20929f9c8f3efb7471bd963e2e71518e54ecff8eea072；EXE 03c3ea37cc3e86d5929deee0a9446767a9fe2188cb3cf3517c31d915974023a7。统一existing_fix_02未替换，旧包全部保留。
+- 5564声明文件全量hash/长度通过，CHECK_COPY实际exit0；包内offscreen健康exit0。0截图原生直启同EXE/cwd一次，版本标题/主窗响应/包内qwindows路径及hash通过，2.063秒正常退出exit0，PID4364释放；未实跑START脚本外层。初始漏拷贝启动脚本已补正，历史失败保留。
+- 最终原生私有10P/0F、564原输出对照与21场景生命周期、两尺寸核图、九静态及完整业务Release编译证据见模块记录。远端源码三checks FAILURE，annotation为计费/额度阻止启动，不称CI通过。用户未验收，五项原动画缺素材；原生保存对话框人工操作、干净Windows及全产品等价仍未验。
+- 下一步用户在智能算税→开公司类型选择试用并反馈；按原动画素材到位情况续做。内部候选，保持Draft，不合并/部署/客户发布；运行回退existing_fix_02整目录。
