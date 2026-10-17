@@ -167,3 +167,11 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 5529文件长度/hash匹配；包内health exit0；原生启动主窗有响应、版本后缀匹配、Toolhelp确认包内qwindows.dll路径及hash，正常退出exit0，总4.406秒含退出。运行脚本直接启动START对应同一EXE与工作目录；未把cmd外层退出当应用退出。原B01失败保留。
 - 本轮原生私有11/0/0与两窗口布局/正文/截图核验通过；选定共享14槽+init/cleanup实跑16/0/0，含12309原数值及54场景，未重跑无条件截图的retirementDateRegression，不称全共享套件通过。九项静态通过。实际证据ui-redesign/evidence/personal-invoice-compact-package-20261016.json。
 - 用户尚未验收；PR128保持Draft，不合并/发行/清理。下一步用户打开新入口检查紧凑正文与六资料链接；按反馈续改，源码回退可另树928a59a，运行回退用旧02或统一整合20261010_02整目录。
+
+## 2026-10-17 开公司类型选择模块阶段（Issue91，独立候选待验）
+
+- 固定base/源码回退 e3d688191af15bfe8bcf53f588d16a1a5405b8f5；分支 codex/business-entity-20261017，检查点 checkpoint/20261017-business-entity-inline，目标 integration/20261017-existing-functionality。PR140为已有基线依赖，PR121不纳入。共享范围由Issue91评论6233003101授权；协调会话01a14461-d238-7520-8213-166ec1adb15f。
+- 紧凑蓝白输入、固定元、完整原分析正文内联与搜索/复制/保存已实现；引擎/公式/原输出不改。五项原教学动画缺素材，标签禁用并说明缺件，未称恢复。
+- 最终原生10P/0F/0S、exit0、8.547秒，564原输出对照及21场景往返通过；两尺寸核图通过。截图2/2轮、4/4张用完，PID释放。九项静态检查及完整business_engine Release编译通过。原空路径警告可由独立原HTML浏览器复现，保留记录。
+- 运行仍以上方existing_fix_02统一包为准；新完整独立候选待核验。当前自测不等于用户验收；原生保存对话框人工操作、干净Windows及全产品等价未验。详见[模块记录](ui-redesign/BUSINESS_ENTITY_20261017.md)。
+- 下一步生成独立包、核对清单与依赖健康，申请0截图原生启动槽，再核远端PR/head/tag交用户试用；不合并、不部署、不清理旧目录。运行回退existing_fix_02整目录。
