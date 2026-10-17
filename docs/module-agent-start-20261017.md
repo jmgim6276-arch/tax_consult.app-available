@@ -14,7 +14,7 @@
 本批复用标签：checkpoint/20261017-local-development-handoff
 固定源码SHA：e3d688191af15bfe8bcf53f588d16a1a5405b8f5
 统一模块PR目标：integration/20261017-existing-functionality
-协调负责人：用户本次指定的协调Agent（当前协调对话）。具体模块负责人及允许路径写入模块Issue。
+协调负责人：用户本次指定的协调Agent，会话“评估项目并制定接手计划”，threadId=01a14461-d238-7520-8213-166ec1adb15f。具体模块负责人及允许路径写入模块Issue。
 不要把main、批次分支最新head或后续文档提交自动当作开工SHA；本批所有新任务从上述固定SHA建立独立worktree。
 
 2. 任务0：先核对现场和任务
@@ -39,7 +39,7 @@ Qt5.9.0/MinGW5.3 i686、business_engine Release -O2，无全局-ffloat-store；�
 PR140仍Draft/Open、未合main，其PPT缓存修复已经包含在固定基线中；记录依赖，不重复cherry-pick，也不等待其合main才能在本批分支开发。
 PR121养老金后台不纳入本批，不接入、不启动。原20模块来源已在基线内；旧Open PR并不等于缺少源码，禁止批量导入旧PR。
 一任务一分支一worktree一PR。模块私有实现/测试按Issue范围修改。共享mainwindow、构建/资源清单、全局样式、公共接口及docs/current-version.md由协调Agent认领整合；先登记精确文件/代码块及消费者，协调后再改。模块阶段文档保留统一包身份，不改写整批验收结论。
-将共享申请和完成交接写入模块Issue，再把链接与摘要交给当前协调对话。仅发GitHub评论不会自动唤醒协调Agent。本批尚无已核验的跨会话threadId；不要向旧设备的slick-emu/threadId发送本批任务。可由用户转交，或待平台提供可核验的会话路由后直接通知。
+将共享申请和完成交接写入模块Issue，再调用codex_tui.send_message_to_thread投递到threadId=01a14461-d238-7520-8213-166ec1adb15f。prompt包含模块名、Issue链接、精确共享范围或PR/提交、需要协调的事项，最多1000个UTF-8字节；详细内容留在Issue。省略model，沿用接收会话模型。仅发GitHub评论不会自动唤醒协调Agent。地址已由当前CODEX_THREAD_ID和list_threads中的同名会话交叉核对，不使用旧设备slick-emu的ID。发送方若没有该工具，明确报告接口缺失并由用户转交，不改投其他会话。
 
 5. 实现、验证与提交
 只完善Issue内现有功能；保持原中文编码、计算公式、报告正文和现有界面约定。确需改变公式或政策口径，先记录官方来源、适用日期、范围、单位和边界样例，并按公共影响协调。
@@ -54,6 +54,15 @@ PR121养老金后台不纳入本批，不接入、不启动。原20模块来源�
 本批暂不合并任何PR或主线，不部署、不客户发布、不清理分支/worktree/包，不覆盖其他Agent目录。统一完整包的用户验收、干净Windows、原生界面人工操作和全部报告等价仍待验。
 
 首次回复请给出：模块/Issue、核对的固定SHA、实际worktree/分支、运行包身份、PR目标、允许路径/共享申请、依赖及缺口。任务结束给出：PR、完整SHA、阶段标签、实际验证、Runtime状态、回退和一个具体下一步。
+```
+
+投递示例（将示例内容换为实际模块信息；工具名在MCP环境中也可能显示为`mcp__codex_tui__send_message_to_thread`）：
+
+```json
+{
+  "threadId": "01a14461-d238-7520-8213-166ec1adb15f",
+  "prompt": "【模块名】Issue：<完整链接>。申请共享修改：<文件及代码块>。请核对范围；目标PR分支为integration/20261017-existing-functionality。"
+}
 ```
 
 ## 创建模块工作树的参考命令
@@ -72,7 +81,7 @@ git -C $repo worktree add -b codex/module-slug-20261017 'C:/Users/22865/Document
 
 ## 本轮核对结论及限制
 
-- 复用已有源码基线标签；本说明的文档检查点为 `checkpoint/20261017-module-agent-start`，仅供恢复协调文档，不是新的模块起点。
+- 复用已有源码基线标签；启动说明初始检查点为 `checkpoint/20261017-module-agent-start`，联系方式补充检查点为 `checkpoint/20261017-coordinator-contact`，均仅供恢复协调文档，不是新的模块起点。
 - 主线仍为 `2dfc08fda9b6a750fe7060828d6166358ebc8ce2`。批次分支从固定基线建立并已推送，尚无模块合入；本次也不创建已完成整合的结论。
 - 本轮重新执行完整候选校验：5561声明文件长度/hash全部通过，manifest及EXE与固定记录一致。此前同一运行包已完成业务编译、offscreen健康/四报告及导出前后校验；本次只复核身份与已有证据，没有重跑业务编译、报告生成或人工GUI。
 - 原跨模块44P/0F/0S、九项静态和Excel worker3P/0F属于上一阶段实跑证据；不能当作后续模块改动已经验证。个体户清除、居间社保初始状态、买车3px、奖金39px及旧测试失配按各模块Issue处理。

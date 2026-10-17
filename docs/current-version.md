@@ -4,9 +4,9 @@
 
 协调任务[Issue88](https://github.com/jmgim6276-arch/caishui-suiyue/issues/88)。本批模块起点固定复用 `checkpoint/20261017-local-development-handoff` / `e3d688191af15bfe8bcf53f588d16a1a5405b8f5`，不跟随分支最新head。唯一运行包仍为下节 `Caishui_20261017_existing_fix_02`，运行源码仍是 `4796a156c58f162790ae065f26479a31c76e8ef5`，app树与固定基线一致。本轮重查5561文件及manifest/EXE身份通过；不重跑业务或推断用户验收。
 
-模块PR统一目标已建立为 `integration/20261017-existing-functionality`，初始指向固定基线；每个模块从固定SHA在独立worktree开分支。PR140仍Draft/Open、未合main，但其代码已在基线；PR121养老金后台不纳入；旧Open PR不自动导入。本次协调文档检查点 `checkpoint/20261017-module-agent-start` 仅记录基线/路由，不改变源码起点、Runtime或交付包。详见[可直接转发的启动说明](module-agent-start-20261017.md)和[基线凭证](module-baseline-20261017.json)。
+模块PR统一目标已建立为 `integration/20261017-existing-functionality`，初始指向固定基线；每个模块从固定SHA在独立worktree开分支。PR140仍Draft/Open、未合main，但其代码已在基线；PR121养老金后台不纳入；旧Open PR不自动导入。最新联系方式检查点 `checkpoint/20261017-coordinator-contact` 基于文档提交 `75355f7c7be8e27b4648766e90bf0e05e2ef7df1`，文档回退为 `checkpoint/20261017-module-agent-start`；只补会话路由，不改变源码起点、Runtime或交付包。详见[可直接转发的启动说明](module-agent-start-20261017.md)和[基线凭证](module-baseline-20261017.json)。
 
-本批协调入口是用户当前指定的协调对话及父Issue88；暂无可核验的跨会话threadId，必要时由用户转交Issue链接。下方2026-10-13的旧设备路径/threadId只属历史联系方式。本批共享文件由协调Agent处理，模块Issue登记精确修改范围，已明确的私有范围核对后继续。下一步各模块先完成任务0、认领路径和验收定义，再完善现有功能；暂不合并任何PR或主线，不部署、不客户发布、不清理。源码回退用固定基线另建worktree；统一运行回退用下节完整包，修复前回退用原桌面迁移包整目录。
+本批协调会话为“评估项目并制定接手计划”，threadId **`01a14461-d238-7520-8213-166ec1adb15f`**，父任务Issue88。2026-10-17已通过当前环境CODEX_THREAD_ID和codex_tui.list_threads交叉核对。模块在Issue登记申请后，用`codex_tui.send_message_to_thread`向该ID投递Issue链接、精确范围及待协调事项；prompt最多1000个UTF-8字节，省略model。发送方缺少该工具时才由用户转交。下方旧设备ID只属历史联系方式。本批共享文件由协调Agent处理，已明确的私有范围核对后继续；暂不合并任何PR或主线，不部署、不客户发布、不清理。源码回退用固定基线另建worktree；统一运行回退用下节完整包，修复前回退用原桌面迁移包整目录。
 
 ## 2026-10-17：本机续开发与PPT缓存修复（本机候选已验证，待用户试用）
 
@@ -113,7 +113,7 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 
 ## 直接协调与本轮队列核对
 
-本节保留2026-10-13批次的历史联系方式：原slick-emu Codex threadId `01a12aa2-26d9-7e82-ac21-46b022e4523e`，当时整合核验工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`。这些信息未在本机重新验证，不作为2026-10-17批次的通知目标；本批使用页首Issue88及当前协调对话。GitHub评论不会自动唤醒会话，直接路由待取得实际可核验的会话ID。
+本节保留2026-10-13批次的历史联系方式：原slick-emu Codex threadId `01a12aa2-26d9-7e82-ac21-46b022e4523e`，当时整合核验工作树 `C:/Users/10255/.codex/worktrees/caishui-module-integration-20261013`。这些信息不作为2026-10-17批次的通知目标；本批使用页首已核验threadId与Issue88，登记后直接投递，GitHub评论本身不会自动唤醒会话。
 
 ## 回退与现场
 

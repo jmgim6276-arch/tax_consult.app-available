@@ -13,7 +13,7 @@
     "batchBranchInitialCommit": "e3d688191af15bfe8bcf53f588d16a1a5405b8f5",
     "followsMovingBranchHead": false
   },
-  "documentationCheckpoint": "checkpoint/20261017-module-agent-start",
+  "documentationCheckpoint": "checkpoint/20261017-coordinator-contact",
   "runtime": {
     "entry": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_existing_fix_02\\START_ABSOLUTE.cmd",
     "sourceCommit": "4796a156c58f162790ae065f26479a31c76e8ef5",
@@ -366,9 +366,12 @@
     "method": "Create a separate worktree; select the entire package; preserve the original scene."
   },
   "coordination": {
-    "owner": "Current user-designated coordination conversation",
-    "verifiedCrossSessionThreadId": null,
-    "fallback": "User relays module Issue link and summary to this conversation",
+    "owner": "评估项目并制定接手计划",
+    "verifiedCrossSessionThreadId": "01a14461-d238-7520-8213-166ec1adb15f",
+    "deliveryTool": "codex_tui.send_message_to_thread",
+    "deliveryPromptMaxUtf8Bytes": 1000,
+    "contactVerification": "2026-10-17: CODEX_THREAD_ID matches codex_tui.list_threads identity/title/cwd",
+    "fallback": "Only if the sender lacks the delivery tool: user relays the module Issue link and summary",
     "sharedPaths": "mainwindow, build/resource lists, global styles, public interfaces and docs/current-version.md",
     "moduleAssignment": "No module implementation dispatched in this stage",
     "merges": "Not authorized in this stage; none performed",
