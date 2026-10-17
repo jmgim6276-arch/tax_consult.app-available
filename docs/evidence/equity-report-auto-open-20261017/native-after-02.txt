@@ -1,0 +1,14 @@
+********* Start testing of EquityReportAutoOpenTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : EquityReportAutoOpenTest::initTestCase()
+QWARN  : EquityReportAutoOpenTest::successfulReport(1248x828) libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : EquityReportAutoOpenTest::successfulReport(1248x828) libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : EquityReportAutoOpenTest::successfulReport(1248x828) libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : EquityReportAutoOpenTest::successfulReport(1248x828) libpng warning: iCCP: known incorrect sRGB profile
+PASS   : EquityReportAutoOpenTest::successfulReport(1248x828)
+PASS   : EquityReportAutoOpenTest::successfulReport(1360x860)
+PASS   : EquityReportAutoOpenTest::invalidAndStaleResultsDoNotOpen()
+PASS   : EquityReportAutoOpenTest::otherScenarioDoesNotAutoOpen()
+PASS   : EquityReportAutoOpenTest::cleanupTestCase()
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 3312ms
+********* Finished testing of EquityReportAutoOpenTest *********

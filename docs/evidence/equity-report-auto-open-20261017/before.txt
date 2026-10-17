@@ -1,0 +1,18 @@
+********* Start testing of EquityReportAutoOpenTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : EquityReportAutoOpenTest::initTestCase()
+QWARN  : EquityReportAutoOpenTest::successfulReport(1248x828) libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : EquityReportAutoOpenTest::successfulReport(1248x828) libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : EquityReportAutoOpenTest::successfulReport(1248x828) libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : EquityReportAutoOpenTest::successfulReport(1248x828) libpng warning: iCCP: known incorrect sRGB profile
+FAIL!  : EquityReportAutoOpenTest::successfulReport(1248x828) Compared values are not the same
+   Actual   (result->toPlainText())                     : "\u80A1\u6743\u8BBE\u8BA1\u5206\u6790\n\u7B2C 1 \u53F7\u80A1\u4E1C\u6301\u80A1\u6BD4\u4F8B\uFF1A60.00%\n\u7B2C 2 \u53F7\u80A1\u4E1C\u6301\u80A1\u6BD4\u4F8B\uFF1A40.00%\n\u80A1\u6743\u8BBE\u8BA1\u5206\u6790\u62A5\u544A\u5DF2\u751F\u6210\uFF0C\u5305"...
+   Expected (QStringLiteral("分析报告已生成。")): "\u5206\u6790\u62A5\u544A\u5DF2\u751F\u6210\u3002"
+..\..\tests\equity-report-auto-open-test.cpp(69) : failure location
+FAIL!  : EquityReportAutoOpenTest::successfulReport(1360x860) Compared values are not the same
+   Actual   (result->toPlainText())                     : "\u80A1\u6743\u8BBE\u8BA1\u5206\u6790\n\u7B2C 1 \u53F7\u80A1\u4E1C\u6301\u80A1\u6BD4\u4F8B\uFF1A60.00%\n\u7B2C 2 \u53F7\u80A1\u4E1C\u6301\u80A1\u6BD4\u4F8B\uFF1A40.00%\n\u80A1\u6743\u8BBE\u8BA1\u5206\u6790\u62A5\u544A\u5DF2\u751F\u6210\uFF0C\u5305"...
+   Expected (QStringLiteral("分析报告已生成。")): "\u5206\u6790\u62A5\u544A\u5DF2\u751F\u6210\u3002"
+..\..\tests\equity-report-auto-open-test.cpp(69) : failure location
+PASS   : EquityReportAutoOpenTest::cleanupTestCase()
+Totals: 2 passed, 2 failed, 0 skipped, 0 blacklisted, 2722ms
+********* Finished testing of EquityReportAutoOpenTest *********

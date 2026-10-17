@@ -6676,7 +6676,9 @@ void SmartTaxWorkspace::CalculationFinished()
     } else {
         static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
         SetResultAppearance(m_result,true);
-        if(CurrentScenario().id=="boss-income") {
+        if(CurrentScenario().id=="equity-structure") {
+            m_result->setPlainText(QStringLiteral("分析报告已生成。"));
+        } else if(CurrentScenario().id=="boss-income") {
             // Preserve every worker paragraph; compact only this scenario's on-screen typography.
             QString preview=BlueSamplePreview(result.detailHtml);
             preview.replace(QLatin1String("font-size:15px"),QLatin1String("font-size:14px"),Qt::CaseInsensitive);
@@ -6767,10 +6769,11 @@ void SmartTaxWorkspace::CalculationFinished()
         m_openReport->setEnabled(m_intermediaryReportReady);
         m_openReport->setToolTip(m_intermediaryReportReady?QString():result.notes.join("\n"));
     }
-    if(CurrentScenario().id=="equity-structure" || CurrentScenario().id=="intermediary")
+    if(CurrentScenario().id=="intermediary")
         m_openReport->show();
     m_export->setEnabled(true); m_copy->setEnabled(true); m_clearResult->setEnabled(true);
     m_status->setText(QStringLiteral("计算完成；更改任一参数后需重新计算。"));
+    if(CurrentScenario().id=="equity-structure") {m_openReport->hide();OpenReport();}
     if(CurrentScenario().id=="company-closure") {m_body->widget(1)->show();UpdateBodyLayout();}
     if(IsSampleScenario(CurrentScenario().id)) {
         UpdateBodyLayout();
