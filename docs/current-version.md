@@ -189,3 +189,6 @@ Runtime仍为本文件顶部统一 existing_fix_02 整包（源码4796a156c58f16
 本次离屏10P/0F、原生全套11P/0F/0S、exit0、PID24416释放，9502ms、0图；162原文/18组合及旧个人分红数值对照，跨模块44P/0F、九静态、完整业务Release编译通过。新截图追加待用户答复，历史2/2与上一版新增2/2不重置，本次视觉未验。详见[补充记录](ui-redesign/EQUITY_INCOME_SUPPLEMENT_20261017.md)。
 
 Runtime仍为旧01候选539a46e/manifest590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c，旧01及统一existing_fix_02均保留。新02状态pending，下一步独立组包/身份健康及实际START验证后交用户试用。源码回退fb4bd4f另建工作树，运行回退旧01完整目录；不合并、发布或清理，不记用户验收。
+**R6–R9最终交接**：检查点checkpoint/20261017-equity-income-supplement-handoff，Runtime保持f2efcaa262ec17ae9b26680c3616bec090d0ab7b / checkpoint/20261017-equity-income-supplement。唯一新入口C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_equity_income_02/START_ABSOLUTE.cmd；manifest aecab9edce75ac8aed37b62359817ba0488a4d222339c79e6b50322a4c36e9f8，EXE6b94a19f25acc5957f804f31ec9ae8212519508f2e833f1e34b4fc08b5f8564a。5561文件组包及实际运行后全量校验通过，系统PATH/offscreen健康exit0；实际START wrapper2488/app25568 exit0，2647ms，正常响应关闭、包内qwindows路径/hash匹配，0图、无强停，PID释放。
+
+本次原生11P/0F、跨模块44P/0F和九静态通过；新增截图未获答复，本次没有视觉通过结论，旧历史2/2与上一版新增2/2不重置。证据见补充记录及equity-income-supplement-20261017归档；旧四报告证据不冒充本次重跑。源码CI FAILURE且job无steps，最终文档head在PR144/Issue89另行实核。旧01、统一包及输入保留，下一步用户打开新02入口试用这四项调整；未合并、发布、清理，未记用户验收。
