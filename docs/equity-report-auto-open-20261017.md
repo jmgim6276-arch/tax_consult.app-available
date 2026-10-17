@@ -25,6 +25,12 @@
 
 ## Runtime与交付
 
-源码阶段Runtime：`pending:checkpoint/20261017-equity-report-auto-open`，完整独立候选尚待组包核验。统一入口仍为`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02/START_ABSOLUTE.cmd`；运行源码`4796a156c58f162790ae065f26479a31c76e8ef5`，manifest SHA256 `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`，EXE SHA256 `2db5aa5ce1977101ef25a6c5e0d30119d3a9d56299842cd2f9adde868b10fdf6`，本轮均已核对。
+源码及候选Runtime：`05d7042e602d19f38c4515ffeea50888a8ea6f34` / `checkpoint/20261017-equity-report-auto-open`。文档交接检查点`checkpoint/20261017-equity-report-handoff`不改变运行源码。[PR142](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/142)保持Draft/Open，目标为本批integration分支。
 
-运行回退使用上述统一包整目录；源码回退另建工作树到固定Base，保留原现场。不合并、不部署、不客户发布、不清理。下一步：将本检查点业务EXE与完整原包依赖组装到独立候选，重新绑定清单并实跑健康/全量文件校验，然后交用户操作验收。远端CI按实际PR记录，不能以本机通过替代。
+独立模块试用入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_equity_report_01/START_ABSOLUTE.cmd`。manifest SHA256 `ace0509d198abd95648591c900f52be93682b5e400e38c69147a3c4235981045`；EXE SHA256 `9680e0e3aab94b0e48530feacc87ba5d53a227ad1b2f6ea28d840cf6a64b3c75`。仅在新目录使用新业务EXE，worker、PDFium、library、Qt、原Python3.8和PPT模板均从统一包逐文件核验复制；5561个声明文件全量长度/SHA256通过。仅系统PATH环境`--update-health-check 0.2.0.914`退出0，随后`CHECK_COPY.cmd --no-pause`退出0。实际UTC时段、命令、退出码、哈希见[package-verification.json](evidence/equity-report-auto-open-20261017/package-verification.json)。未再执行四份财税报告/整包原生导航，用户默认浏览器展示和人工验收待进行。
+
+统一入口仍为`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02/START_ABSOLUTE.cmd`；运行源码`4796a156c58f162790ae065f26479a31c76e8ef5`，manifest SHA256 `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`，EXE SHA256 `2db5aa5ce1977101ef25a6c5e0d30119d3a9d56299842cd2f9adde868b10fdf6`，本轮均已核对，未覆盖。
+
+PR源码提交的Source checks运行39026180274为FAILURE，job117377499752无执行步骤；本轮连接器未提供annotation，不能将基线已知付款原因直接冒充本次原因。最终文档head检查另在Issue/PR实核记录。本机验证不等于远端CI通过。
+
+运行回退使用上述统一包整目录；源码回退另建工作树到固定Base，保留原现场。不合并、不部署、不客户发布、不清理。下一步：用户打开独立模块入口，进入智能算税→合伙创业股权评估，拖入股东并填写合计100%的比例，点击开始评估，确认结果栏指定提示和浏览器自动展示当次报告；关闭后修改比例再评估一次。协调者按PR142记录整合及版本入口。
