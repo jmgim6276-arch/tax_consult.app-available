@@ -1,8 +1,12 @@
 # 当前版本与下次续做
 
-## 2026-10-17：本机续开发与PPT缓存修复（待完整候选验证）
+## 2026-10-17：本机续开发与PPT缓存修复（本机候选已验证，待用户试用）
 
-任务[Issue87](https://github.com/jmgim6276-arch/caishui-suiyue/issues/87)，起点/源码回退2dfc08fda9b6a750fe7060828d6166358ebc8ce2，检查点checkpoint/20261017-local-ppt-bytecode。Qt5.9/MinGW5.3 i686、Rust1.88、开发Python3.11与PowerShell7已配置；原基线业务EXE全新编译，部署及健康/四匿名报告通过。9项静态、原跨模块44P/0F/0S、Rust解析器3P/0F及release构建通过。仅修复原版PPT进程写字节码缓存：真实Execute回归修复前exit2、修复后exit0，原包缓存保持不变；公式/正文/UI未改。完整修复候选Runtime为pending:checkpoint/20261017-local-ppt-bytecode；原桌面统一包仍保留，其运行源码e88d、manifest f35e8afc、EXE1ed9ad4d身份未改。详见[本机开发与验证](local-development-20261017.md)。下一步绑定本源码生成独立完整包，验证四报告及运行前后5561项不漂移，再提交用户试用；不合并、不部署、不客户发布。
+任务[Issue87](https://github.com/jmgim6276-arch/caishui-suiyue/issues/87)，源码起点/回退`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`。修复源码检查点`checkpoint/20261017-local-ppt-bytecode` / `4796a156c58f162790ae065f26479a31c76e8ef5`；本次仅补验证记录，交接检查点`checkpoint/20261017-local-development-handoff`，app树保持`6489fcd16b610af422fffae9e528729638f4ca43`。Qt5.9/MinGW5.3 i686、Rust1.88、开发Python3.11与PowerShell7已配置；原基线业务EXE全新编译，修复后增量编译及部署退出0。9项静态、原跨模块44P/0F/0S、Rust解析器3P/0F及release构建通过。仅修复原版PPT进程写字节码缓存：真实Execute回归修复前exit2、修复后exit0；公式/正文/UI未改。
+
+Runtime已验证：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02/START_ABSOLUTE.cmd`；运行源码`4796a156c58f162790ae065f26479a31c76e8ef5`，manifest SHA256 `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`，EXE SHA256 `2db5aa5ce1977101ef25a6c5e0d30119d3a9d56299842cd2f9adde868b10fdf6`，Release -O2、无全局-ffloat-store。资料、worker、PPT运行时和Qt DLL沿用原包声明文件，基线manifest `f35e8afcd85bf2aa216fb5a34cef0614aec411e76451eec67c545badb99b4b8f`；仅替换业务EXE并重建身份清单。仅系统PATH的offscreen健康/匿名安装验证均exit0，149文库/1506合同、财务/税务HTML/PPTX四报告通过，17/21页PPTX的CRC/XML及HTML资源存在性通过；导出前后5561文件全量长度/hash均通过。证据：本机`CaishuiDev/evidence/20261017/fixed-runtime-03`。原桌面包保持保留，运行源码e88d、manifest f35e8afc、EXE1ed9ad4d身份未改。
+
+详见[本机开发与验证](local-development-20261017.md)。整包用户验收、干净Windows、原生界面人工试用和全部报告等价仍待验，历史已知问题未在本轮解决。下一次先核对本交接标签、PR head与上述manifest，再按现有问题逐项完善，优先复现个体户清除状态问题；不重做已验收模块。保持草稿提交，不合并、不部署、不客户发布。
 
 ## 2026-10-16：20个已验收模块统一整合
 
