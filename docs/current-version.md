@@ -174,3 +174,10 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 
 Runtime 仍为现役 `4796a156c58f162790ae065f26479a31c76e8ef5` / existing_fix_02，manifest `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`；本阶段完整候选 pending，打包后另记实际身份。OFD、报销单/明细导出、传统电票、工资条、商品周转报告未完成，四页未全部恢复；用户验收与原版全文等价未验。下一步核对独立候选包清单并试用，缺失功能继续依据原源码/接口补齐。不合并、不替代现役包、不客户发布。
 Issue92补充检查点 `checkpoint/20261017-invoice-processing-package-prep`：源码app树与阶段1一致，原生R2局部4图/0F/exit0，2轮额度已用完；修复私有打包脚本并发建目录路径校验问题。Runtime仍pending，现役existing_fix_02身份未变。下一步新目录完整候选校验，不能使用失败01/诊断02目录。
+## 2026-10-17：Issue92 候选03交接（仅本模块试用）
+
+文档交接检查点 `checkpoint/20261017-invoice-processing-handoff`；Runtime源码 `43ca76834c066611522a3c23867ab4c4c55d23cd` / `checkpoint/20261017-invoice-processing-package-prep`，app树与阶段1相同。唯一新入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_invoice_stage1_03/START_ABSOLUTE.cmd`。
+
+manifest SHA256 `f0da02bd36ac4194fea4145d3111ddaccbd0f13438a078b60d1b3779a1949b17`；EXE `f7df184ebb99f7738b91ef6131bc0148cb7a6f1582bc14802f464f9ae7c14d16`；PDF worker `e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea`。继承existing_fix_02完整依赖，新增worker，运行后5562文件完整校验exit0；健康/匿名安装验证exit0，149资料/1506合同、财务税务HTML/PPTX四报告通过，包内PDF11项通过。构建Qt5.9/MinGW5.3 Release-O2无全局ffloat-store。证据见模块目录package；原生R2局部0F/exit0，截图预算2/2用完。
+
+[PR145](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/145)为草稿；43ca768远端Source checks实际failure、job无steps，本机验证不等于CI通过。用户未验收，主窗完整操作/生产账号/干净Windows/全部原报告等价未验。未恢复OFD、报销单/明细导出、传统电票、工资条和商品周转报告。回退仍existing_fix_02整目录（旧manifest5801454a…未改），源码回退固定e3d6881另建工作树。下一步试用03候选的进销项/PDF链路，依据原源码和接口继续补齐缺功能；不合并、不部署、不客户发布。01失败包、02诊断目录均保留且不可作为入口。

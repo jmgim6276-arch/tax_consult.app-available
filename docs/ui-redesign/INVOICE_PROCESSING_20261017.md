@@ -49,3 +49,4 @@ OFD、报销单及票据明细导出、传统电票 PDF 版式、工资条发送
 原生R2（最后第2/2轮）已完成：PID16940，windows，2尺寸×2页共4图，0failures、exit0、进程已释放，约1.05秒。使用主程序字体/Fusion，PDF操作与缺口说明可见；仍为局部工作区证据，非主窗口验收。R1 null退出码与补充1F均保留，未追加截图。
 
 打包首尝试保留为失败目录invoice_stage1_01，未修改旧包；路径校验在并发建目录时拒绝，改为先串行校验/建目录后复制并保留严格边界检查。invoice_stage1_02为空路径诊断目录；不作为运行入口。后续候选使用新目录。
+最终候选03的完整身份和实测JSON见 invoice-processing-20261017/package。源码43ca76834c066611522a3c23867ab4c4c55d23cd，manifest f0da02bd36ac4194fea4145d3111ddaccbd0f13438a078b60d1b3779a1949b17；运行后5562文件校验通过，系统PATH offscreen健康及匿名安装验证均exit0，包内PDF11项通过。仅本模块候选试用，不替代统一现役包。PR145保持draft；Source checks在43ca768上failure、job无steps，原因未进一步确证，不沿用历史计费原因作本次结论。

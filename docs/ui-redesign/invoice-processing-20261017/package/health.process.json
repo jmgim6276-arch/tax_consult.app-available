@@ -1,0 +1,13 @@
+{
+  "name": "health",
+  "started": "2026-10-17T21:13:45.7417543+08:00",
+  "finished": "2026-10-17T21:13:47.5858015+08:00",
+  "pid": 16848,
+  "exitCode": 0,
+  "timedOut": false,
+  "released": true,
+  "platform": "offscreen",
+  "systemPathOnly": true,
+  "arguments": "--update-health-check 0.2.0.914",
+  "exeSha256": "f7df184ebb99f7738b91ef6131bc0148cb7a6f1582bc14802f464f9ae7c14d16"
+}

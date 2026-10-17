@@ -1,0 +1,13 @@
+[
+  "PASS: inspect actual multi-page PDF files",
+  "PASS: 1-up landscape=False, source text/amounts preserved",
+  "PASS: 2-up landscape=False, source text/amounts preserved",
+  "PASS: 2-up landscape=True, source text/amounts preserved",
+  "PASS: 4-up landscape=False, source text/amounts preserved",
+  "PASS: 4-up landscape=True, source text/amounts preserved",
+  "PASS: duplicate rejected without partial output",
+  "PASS: corrupt rejected without partial output",
+  "PASS: OFD rejected without partial output",
+  "PASS: invalid-layout rejected without partial output",
+  "PASS: existing output/unwritable directory rejected; all input hashes unchanged"
+]
