@@ -15,7 +15,7 @@ def digest(path):
 def inside(root, relative):
     path = (root / relative).resolve()
     if root not in path.parents:
-        raise ValueError("Package path escapes root")
+        raise ValueError("Package path escapes root: %s -> %s (root %s)" % (relative, path, root))
     return path
 
 parser = argparse.ArgumentParser()
@@ -48,20 +48,27 @@ manifest["build"]["flags"] = flags
 manifest["invoicePdfWorker"] = {"source": "app/invoiceprocessingpdfworker.cpp", "sourceCommit": commit,
     "project": "tests/invoice-processing-pdf-worker.pro", "sha256": digest(worker)}
 destination.mkdir(parents=True)
-
-def transfer(entry):
+destination = destination.resolve()
+# Resolve paths and create directories serially; Windows path resolution can
+# observe partially created parent directories during concurrent copies.
+jobs = []
+for entry in manifest["files"]:
     original = inside(base, entry["path"])
+    target = inside(destination, entry["path"])
+    target.parent.mkdir(parents=True, exist_ok=True)
+    jobs.append((entry, original, target))
+
+def transfer(job):
+    entry, original, target = job
     if original.stat().st_size != entry["bytes"] or digest(original) != entry["sha256"]:
         raise RuntimeError("Base drift: " + entry["path"])
     current = exe if entry["path"] == "program/caishui-ui-shell.exe" else original
-    target = inside(destination, entry["path"])
-    target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(current, target)
     entry["bytes"], entry["sha256"] = target.stat().st_size, digest(target)
     assert entry["sha256"] == digest(current)
 
 with ThreadPoolExecutor(max_workers=8) as pool:
-    list(pool.map(transfer, manifest["files"]))
+    list(pool.map(transfer, jobs))
 worker_target = destination / "program/invoice-processing-pdf-worker.exe"
 shutil.copy2(worker, worker_target)
 manifest["files"].append({"path": "program/invoice-processing-pdf-worker.exe", "bytes": worker_target.stat().st_size, "sha256": digest(worker_target)})

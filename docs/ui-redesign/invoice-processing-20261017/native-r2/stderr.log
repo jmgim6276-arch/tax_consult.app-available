@@ -1,0 +1,13 @@
+setGeometry: Unable to set geometry 1020x809+770+322 on QWidgetWindow/'analysisWorkspaceWindow'. Resulting geometry:  1020x840+770+322 (frame: 8, 31, 8, 8, custom margin: 0, 0, 0, 0, minimum size: 664x809, maximum size: 16777215x16777215).
+setGeometry: Unable to set geometry 1020x816+770+322 on QWidgetWindow/'analysisWorkspaceWindow'. Resulting geometry:  1020x840+770+322 (frame: 8, 31, 8, 8, custom margin: 0, 0, 0, 0, minimum size: 664x816, maximum size: 16777215x16777215).
+PASS: purchase and sales tables exist
+PASS: purchase table identifies the supplier
+PASS: sales table identifies the customer
+PASS: sales table precedes purchase table as in the reference
+PASS: each direction has an explicit clear action
+PASS: detail tables have useful reading space
+PASS: save analysis native capture
+PASS: save PDF native capture
+PASS: save analysis native capture
+PASS: save PDF native capture
+RESULT: 0 failures
