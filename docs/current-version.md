@@ -190,3 +190,10 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 依用户录屏改为五组行业选择面板，保留47个原取值；正文15→18px，原图600→1200px且原比例，结果栏内部横滚，整页无新增滚动。公式/原全文/导出保持原样；五项动画缺素材继续明确。
 - 本次离屏及Windows原生均12P/0F/0S，含564原输出与21场景往返；原生9.75秒exit0，PID24108释放。补充独立预算1/1轮3/3图已核，旧4/4不重置；不再捕图。完整业务Release增量编译exit0。详见[补充记录](ui-redesign/BUSINESS_ENTITY_SUPPLEMENT_20261017.md)。
 - 新02完整候选待打包核验，暂不改变已交付01与统一existing_fix_02身份；源码回退另树5f45eca，运行回退01整目录。下一步完整包健康/串行0图启动及远端身份核验，再交用户试用；不合并、不发布、不清理。
+
+### 2026-10-17 开公司类型选择补充02包交付
+
+- 应用Runtime 343faa2cdb66e97219e2231d986ff9b8ff61cc24 / checkpoint/20261017-business-entity-industry-preview；证据交接checkpoint/20261017-business-entity-supplement-handoff仅文档，应用不变。PR143继续Draft、目标integration/20261017-existing-functionality。
+- 新入口 C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_business_entity_02/START_ABSOLUTE.cmd。最终manifest 6b99904e72c2a877cd18a07a1c4aa1dfd1eff389bcae644c1f39380d09a666f0；EXE c3207271ceec85defbcc8b84310accc735db0c97d9b067fd0a6b0a070ac1dafd。5564文件全量长度/hash及CHECK_COPY通过；health exit0、1.5秒；0图同EXE/cwd直启版本/响应/包内插件通过、exit0、2.078秒、PID15464正常释放；START外层未实跑。
+- 用户录屏分组行业面板、18px正文和1200px大图已核；本次离屏/原生均12P/0F，旧4/4及补充3/3截图预算用尽。五原教学动画缺素材、原生保存对话框人工操作/干净Windows/全产品等价未验继续保留。源提交远端3 checks实际FAILURE，annotation为付款/额度阻止启动。
+- 旧01及统一existing_fix_02清单复核未变，不覆盖、不合并、不发布、不清理。用户验收待记。下一步用户打开02入口→智能算税→开公司类型选择试用；运行回退旧01整目录，源码另树5f45eca；交接文档回退343faa2。证据见[补充记录](ui-redesign/BUSINESS_ENTITY_SUPPLEMENT_20261017.md)。

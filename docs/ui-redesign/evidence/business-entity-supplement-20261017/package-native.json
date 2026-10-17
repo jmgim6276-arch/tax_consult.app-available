@@ -1,0 +1,15 @@
+{
+  "pid": 15464,
+  "exe": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_business_entity_02\\program\\caishui-ui-shell.exe",
+  "captureCount": 0,
+  "passed": true,
+  "title": "凯旋创智财税专家v3.  v0.2.0.914",
+  "responsive": true,
+  "loadedPlugins": [
+    "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_business_entity_02\\program\\platforms\\qwindows.dll"
+  ],
+  "pluginSha256": "1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f",
+  "startupVerified": true,
+  "exit": 0,
+  "elapsedSeconds": 2.0780000000086147
+}

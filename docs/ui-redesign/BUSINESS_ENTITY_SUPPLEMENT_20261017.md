@@ -23,4 +23,10 @@
 
 ## 交接
 
-源码检查点拟 `checkpoint/20261017-business-entity-industry-preview`；新02候选待身份和启动验证，不替换旧01或统一包，不称用户已验收。后续用户从新入口检查行业面板、正文和大图；源码回退另树5f45eca，运行回退旧01或统一existing_fix_02整目录。不合并、不部署、不客户发布、不清理。
+应用源码 `343faa2cdb66e97219e2231d986ff9b8ff61cc24` / `checkpoint/20261017-business-entity-industry-preview` 已推。02独立入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_business_entity_02/START_ABSOLUTE.cmd`。
+
+最终manifest SHA256 `6b99904e72c2a877cd18a07a1c4aa1dfd1eff389bcae644c1f39380d09a666f0`；EXE SHA256 `c3207271ceec85defbcc8b84310accc735db0c97d9b067fd0a6b0a070ac1dafd`。5564声明文件长度/hash通过，CHECK_COPY实际exit0；仅系统PATH的包内offscreen健康exit0，1.5秒、PID21976释放。协调评论6234977905批准一次0图原生直启，同EXE/cwd、版本标题/响应及包内qwindows路径/hash通过，exit0、2.078秒、PID15464正常释放，无强停。并非START外层实跑。启动时manifest `d3a9dec1efc57f76a8fe26dd0b5c2ce19bd2bc3361257f833c434e8ec1a146b0`，最终只补清单验证元数据；所有声明文件再次完整核验通过。
+
+交接文档检查点 `checkpoint/20261017-business-entity-supplement-handoff`，Runtime仍343faa2。应用源码的远端三checks均FAILURE，annotation为账户付款/额度阻止启动，不记CI通过。旧01 manifest 50adaf8d…eea072及统一包manifest 5801454a…94fcf3复核未变。
+
+用户验收待记。下一步从02入口检查行业面板、正文和大图；源码回退另树5f45eca，运行回退旧01或统一existing_fix_02整目录。五项原动画仍缺素材，不合并、不部署、不客户发布、不清理。
