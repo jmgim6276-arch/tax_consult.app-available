@@ -17,4 +17,8 @@
 
 ## 交付
 
-源码检查点拟checkpoint/20261018-business-entity-image-fit，新03包待完整验证。旧01/02及统一existing_fix_02不覆盖。下一步用户从03入口检查小窗口大图；运行回退02整目录，源码回退另树0219437。不合并、不发布、不清理。
+应用源码 `9f49690c10a9b2eb5832c848275fe58b8df8b804` / `checkpoint/20261018-business-entity-image-fit` 已推送。新入口 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_business_entity_03/START_ABSOLUTE.cmd`。
+
+最终manifest `51eba979e24857c5ef36227a00054bcd5f60d693143b95bc6932b504185d2af3`；EXE `1ec6568aeac2b88048736fe3b8ef5a7722f61e0ad3c94cf0b3f15f6ae2fd1f0a`。5564文件长度/hash及CHECK_COPY通过。仅系统PATH健康exit0、1.578秒/PID6424释放。协调I91-PACKAGE03-20261018-B01直接消息许可后，0图同EXE/cwd原生直启一次，版本/响应/包内qwindows路径/hash通过，exit0、3.110秒/PID24888正常释放，无强停；没有实跑START外层或冒充人工入口验收。启动manifest `3f0dd0060065010f891a193767d2d686f6c4648d89c5cf96716cb9777f56b86f`，最终只补验证元数据，EXE和声明文件不变。
+
+文档交接检查点 `checkpoint/20261018-business-entity-image-fit-handoff`，Runtime仍9f49690。源提交远端三checks实际FAILURE，annotation为账户付款/额度阻止启动，不称CI通过。旧02与统一包manifest再次核对不变。用户验收待记，下一步从03入口检查小窗口大图；运行回退02整目录，源码回退另树0219437，文档回退9f49690。不合并、不发布、不清理。

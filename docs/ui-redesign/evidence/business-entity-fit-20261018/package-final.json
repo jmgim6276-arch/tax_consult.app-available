@@ -1,0 +1,26 @@
+{
+  "verifiedUtc": "2026-10-18T06:56:38.659708+00:00",
+  "source": "9f49690c10a9b2eb5832c848275fe58b8df8b804",
+  "manifestSha256": "51eba979e24857c5ef36227a00054bcd5f60d693143b95bc6932b504185d2af3",
+  "exeSha256": "1ec6568aeac2b88048736fe3b8ef5a7722f61e0ad3c94cf0b3f15f6ae2fd1f0a",
+  "verifiedFiles": 5564,
+  "entry": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_business_entity_03\\START_ABSOLUTE.cmd",
+  "entrySha256": "c87b08c2b07dddac7b4fbae8bea57b182221d1d1fc19b128290ab202d2b2649f",
+  "nativeStartup": {
+    "pid": 24888,
+    "exe": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_business_entity_03\\program\\caishui-ui-shell.exe",
+    "captureCount": 0,
+    "passed": true,
+    "title": "凯旋创智财税专家v3.  v0.2.0.914",
+    "responsive": true,
+    "loadedPlugins": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_business_entity_03\\program\\platforms\\qwindows.dll"
+    ],
+    "pluginSha256": "1e8bee94796446160d2f038cc4d3530fb878d86ae0d1864e13ade762be1a5d4f",
+    "startupVerified": true,
+    "exit": 0,
+    "elapsedSeconds": 3.110000000015134
+  },
+  "sourceCheckpoint": "checkpoint/20261018-business-entity-image-fit",
+  "userAccepted": false
+}

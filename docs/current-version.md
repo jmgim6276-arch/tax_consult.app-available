@@ -204,3 +204,10 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 本阶段base/源码回退021943754168691eb013c1e032ef99814502011f，检查点checkpoint/20261018-business-entity-image-fit；沿PR143，私有页面/测试/打包说明/模块文档范围。
 - 离屏全12P/0F，DPR2定向3P/0F，原生12P/0F、exit0、9.875秒/PID1680释放；含窄宽反复/重载/等比例/不超原像素/无横滚、564原输出与21场景往返。本补充1轮2图核对通过并用尽，旧4+3图保留不重置。完整业务Release增量编译exit0。
 - 03独立完整候选待核验；当前已交付02及统一包身份未变。下一步完整包校验/健康/0图原生启动，核远端head/tag后交用户试用；运行回退02整目录。五项原动画缺素材、用户验收待记。不合并/发布/清理。详见[图片适配记录](ui-redesign/BUSINESS_ENTITY_IMAGE_FIT_20261018.md)。
+
+### 2026-10-18 开公司类型选择图片适配03包交付
+
+- Runtime 9f49690c10a9b2eb5832c848275fe58b8df8b804 / checkpoint/20261018-business-entity-image-fit；文档交接checkpoint/20261018-business-entity-image-fit-handoff，应用不变。沿Draft PR143/既定整合目标。
+- 新入口 C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_business_entity_03/START_ABSOLUTE.cmd。最终manifest 51eba979e24857c5ef36227a00054bcd5f60d693143b95bc6932b504185d2af3；EXE 1ec6568aeac2b88048736fe3b8ef5a7722f61e0ad3c94cf0b3f15f6ae2fd1f0a。5564文件全量长度/hash及CHECK_COPY通过，health exit0/1.578秒，0图同EXE/cwd直启响应/版本/包内插件通过、exit0/3.110秒/PID24888释放；START外层未实跑。
+- 新要求替代旧固定两倍图宽，图片适配viewport且不超原图有效像素，完整宽度可见、无横滚；18px/行业面板/原计算/保存不变。离屏12P、DPR2定向3P、原生12P均0F；FIT两尺寸2图已核且额度用尽。源提交远端3 checks FAILURE，均计费/额度未启动。
+- 旧02及统一包清单复核未变；用户验收待记，原动画缺件及人工保存/干净Windows/全产品等价未验保留。下一步用户打开03→智能算税→开公司类型选择检查图片；运行回退旧02，源码另树0219437，文档回退9f49690。不合并/发布/清理。详见[图片适配记录](ui-redesign/BUSINESS_ENTITY_IMAGE_FIT_20261018.md)。
