@@ -37,3 +37,14 @@
 源码回退另建固定SHA工作区；运行回退使用完整Caishui_20261017_existing_fix_02或各模块完整候选。未授权清理或客户发布。
 
 本阶段源码验证：完整业务编译exit0；六入口离屏/原生各5P，跨模块44P，公司类型12P，股权收入11P，股权自动打开6P，票据真实queued5P，九静态通过。报告中心两尺寸各1张共2张截图。原生全部测试进程已退出。旧equity-review初始行假设失效不作为当前回归；专用auto-open测试重置后读悬空表，重查表后原断言通过，两次失败保留。证据见docs/evidence/integration-report-center-20261018。
+
+## 完整候选02
+
+本机完整包唯一入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_integrated_report_center_02/START_ABSOLUTE.cmd`。manifest SHA256 `bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03`，EXE SHA256 `d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a`。Release -O2/Qt5.9/MinGW5.3，无全局-ffloat-store；全部5564项资源继承invoice_fix_02清单124b8af7，缓存例外按相同原hash从existing_fix_02取回。新包运行验证另存证据，清单pending字段是封包时快照，未覆写其身份。
+
+02健康exit0、仅系统PATH匿名安装exit0：149文库/1506合同，财务与税务HTML/PPTX生成通过；周转8P且缓存仍5ed0bda1；最新源码报告中心5P。实际START PID25400/包装进程6176均正常退出，响应/完整标题/本包Qt插件通过，2.291秒，0截图/无强杀。源码阶段已有跨模块44P、公司类型12P、股权收入11P、股权自动打开6P、票据queued5P、九静态检查；报告中心原生两尺寸2图无裁切。双轴独立复审无阻断，独立验包前后5564项核对记录见`docs/evidence/integration-report-center-20261018/final-package-02`。
+
+01包因周转改写缓存被否决并保留；修复为Python隔离进程显式-B，非业务算法变化。旧套件初始行假设失效及测试重置后悬空指针失败保留；专用测试只重新查表，原断言不减。CI实查FAILURE，GitHub注释为付款/额度导致作业未启动，不能称CI通过。整合回归与用户验收分开；生产账号、干净Windows、全报告等价、R10完整恢复未完成。
+
+源码回退固定`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`另建工作区，运行回退完整`Caishui_20261017_existing_fix_02`。原分支、工作区、包均保留；本次不清理、不客户发布。下一步先核对上述源码标签/PR/完整包身份，使用02包人工试用六入口并反馈具体模块问题；不再接入历史列表、归档或检索。
+

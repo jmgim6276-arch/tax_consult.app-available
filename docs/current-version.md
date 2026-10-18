@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-10-18：统一交付入口（四模块＋六类报告中心）
+
+[整合PR146](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/146)；[Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。用户已授权合并固定PR142–145，移除视频课程，报告中心先接六类既有入口。文档检查点`checkpoint/20261018-report-center-verified`，base与运行源码`33b6de3b8532541433c8d59cef46ad1b3ce77f72`，产品app树`471c203f4cf2893ed5a740fed97080236634f7c9`。目标main，整合合并检查点`checkpoint/20261018-report-center-main`；最终远端合并状态及主线回归附于Issue93。下方记录均为阶段历史，以本入口为准。
+
+本机完整包唯一入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_integrated_report_center_02/START_ABSOLUTE.cmd`。manifest SHA256 `bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03`，EXE SHA256 `d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a`。Release -O2/Qt5.9/MinGW5.3，无全局-ffloat-store；全部5564项资源继承invoice_fix_02清单124b8af7，缓存例外按相同原hash从existing_fix_02取回。新包运行验证另存证据，清单pending字段是封包时快照，未覆写其身份。
+
+02健康exit0、仅系统PATH匿名安装exit0：149文库/1506合同，财务与税务HTML/PPTX生成通过；周转8P且缓存仍5ed0bda1；最新源码报告中心5P。实际START PID25400/包装进程6176均正常退出，响应/完整标题/本包Qt插件通过，2.291秒，0截图/无强杀。源码阶段已有跨模块44P、公司类型12P、股权收入11P、股权自动打开6P、票据queued5P、九静态检查；报告中心原生两尺寸2图无裁切。双轴独立复审无阻断，独立验包前后5564项核对记录见`docs/evidence/integration-report-center-20261018/final-package-02`。
+
+01包因周转改写缓存被否决并保留；修复为Python隔离进程显式-B，非业务算法变化。旧套件初始行假设失效及测试重置后悬空指针失败保留；专用测试只重新查表，原断言不减。CI实查FAILURE，GitHub注释为付款/额度导致作业未启动，不能称CI通过。整合回归与用户验收分开；生产账号、干净Windows、全报告等价、R10完整恢复未完成。
+
+源码回退固定`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`另建工作区，运行回退完整`Caishui_20261017_existing_fix_02`。原分支、工作区、包均保留；本次不清理、不客户发布。下一步先核对上述源码标签/PR/完整包身份，使用02包人工试用六入口并反馈具体模块问题；不再接入历史列表、归档或检索。
+
 ## 2026-10-18：统一包周转缓存修复（新候选待验）
 
 当前源码检查点 `checkpoint/20261018-report-center-cache-fix`，base/源码回退70b523819e10086719501a76aaba42fc9a754d20。四模块与六报告入口范围不变。01完整包健康/安装通过、周转8P，但周转后sitecustomize.pyc由清单5ed0bda1…变为8d402349…，01保留作失败证据，不交付。嵌入式Python隔离模式忽略环境变量，周转进程补显式-B；重编生产EXE与周转测试退出0，修后8P且缓存hash不变。
