@@ -303,11 +303,12 @@ if (!financialPpt || financialPpt->count() != 6
         return Fail(QStringLiteral("无实际输出时错误显示报告已生成"));
 
     const QString retainedSales = invoiceSlots.at(1)->FilePath();
+    const quint64 beforeClearRequest = invoiceRequestId;
     invoice.findChild<QPushButton*>("invoiceClearPurchase")->click();
     if (!invoiceSlots.at(0)->FilePath().isEmpty() || invoiceSlots.at(1)->FilePath() != retainedSales
             || purchaseDetails->rowCount() != 0 || salesDetails->rowCount() != 0)
         return Fail(QStringLiteral("独立清空没有保留另一侧文件或失效旧预览"));
-    invoice.SetInvoicePreview(invoiceRequestId, preview);
+    invoice.SetInvoicePreview(beforeClearRequest, preview);
     if (purchaseDetails->rowCount() != 0)
         return Fail(QStringLiteral("清空后迟到预览污染当前状态"));
     qInfo("PASS: financial lifecycle, invoice scrolling/independent clear, stale replies and missing outputs");

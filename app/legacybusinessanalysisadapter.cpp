@@ -171,7 +171,7 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::PreviewInvoices(const QS
     imported.sales.rowCount = imported.salesRecords.size();
     AnalysisValidationResult result(errors.isEmpty(), errors.join(QStringLiteral("；")));
     result.invoicePreview = InvoiceProcessingPreview(imported);
-    if (result.passed) result.message = QStringLiteral("已读取进项 %1 条、销项 %2 条；生成报告前请核对分析参数。")
+    if (result.passed) result.message = QStringLiteral("已读取进项 %1 条、销项 %2 条；选择行业后可生成报告。")
         .arg(result.invoicePreview.purchaseCount).arg(result.invoicePreview.salesCount);
     return result;
 }
@@ -190,15 +190,24 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
     m_impl->validatedInvoices = InvoiceAnalysisResult();
 
     QString contextError;
-    if (!LoadBusinessContext(parameters, m_impl->context, contextError))
+    if (moduleId != QStringLiteral("purchase-sales-invoices")
+            && !LoadBusinessContext(parameters, m_impl->context, contextError))
         return AnalysisValidationResult(false, contextError);
 
     if (moduleId == QStringLiteral("purchase-sales-invoices"))
     {
+        const QStringList industries={"consumer-retail","manufacturing","real-estate","construction",
+            "software-internet","life-services","modern-services","medical","finance","other"};
+        const int industry=industries.indexOf(parameters.industry);
+        if(industry<0)return AnalysisValidationResult(false,QStringLiteral("请选择行业"));
+        const ENUM_CWTJ_HY values[]={ehy_KXP_LSY,ehy_ZZY,ehy_FDC,ehy_JZGC,ehy_RJ_HLW,ehy_SHFW,ehy_XDFW,ehy_YL,ehy_JR,ehy_QT};
+        m_impl->context.industry=values[industry];
+        m_impl->context.summary=QString();
         if (filePaths.count() != 2)
             return AnalysisValidationResult(false, QStringLiteral("请分别选择一份进项发票和一份销项发票文件"));
         for (const QString& filePath : filePaths)
         {
+            if(filePath.isEmpty())continue;
             const QFileInfo file(filePath);
             if (!file.isFile())
                 return AnalysisValidationResult(false, QStringLiteral("找不到文件：%1").arg(file.fileName()));
@@ -217,6 +226,7 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
         m_impl->validatedModuleId = moduleId;
         m_impl->validatedFiles = filePaths;
         m_impl->validatedParameters = parameters;
+        m_impl->validatedVersions = FileVersions(filePaths);
         AnalysisValidationResult validation(
             true,
             QStringLiteral("进项、销项发票字段、企业身份及金额数据校验通过"));
@@ -293,10 +303,12 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Generate(
 
     if (moduleId == QStringLiteral("purchase-sales-invoices"))
     {
+        if(FileVersions(filePaths)!=m_impl->validatedVersions)
+            return AnalysisGenerationResult(false,QString(),QStringLiteral("发票文件已变化，请重新导入后生成报告"));
         QString outputDirectory;
         QString renderError;
-        if (!InvoiceReportRenderer::Render(
-                m_impl->validatedInvoices, outputDirectory, renderError))
+        if (!InvoiceReportRenderer::RenderOriginal(
+                m_impl->validatedInvoices, m_impl->context.industry, outputDirectory, renderError))
             return AnalysisGenerationResult(false, QString(), renderError);
         return AnalysisGenerationResult(
             true,

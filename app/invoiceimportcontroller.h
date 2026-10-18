@@ -23,6 +23,9 @@ struct InvoiceRecord
     QString unit;
     double quantity;
     double unitPrice;
+    QString rawQuantity;
+    QString rawUnitPrice;
+    QString rawTaxRate;
     double amount;
     double taxRate;
     double taxAmount;

@@ -9,3 +9,6 @@ SOURCES += secondary-data-smoke.cpp \
 HEADERS += ../app/legacybusinessanalysisadapter.h \
     ../app/analysisreview.h \
     ../app/invoiceimportcontroller.h
+
+SOURCES += ../app/historicalinvoicesource.cpp ../app/historicalinvoicerenderer.cpp
+SOURCES = $$unique(SOURCES)

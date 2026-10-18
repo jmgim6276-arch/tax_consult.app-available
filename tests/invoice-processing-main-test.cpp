@@ -82,11 +82,15 @@ private slots:
         QCOMPARE(panel->tables[1]->item(0,2)->text(),QStringLiteral("匿名客户"));
         QCOMPARE(panel->tables[1]->item(0,5)->text(),QString("20000.00"));
         QVERIFY(!generate->isEnabled());
+        AnalysisParameters industryOnly;industryOnly.industry="manufacturing";
+        workspace->findChild<AnalysisParametersWidget*>()->SetParameters(industryOnly);
+        QTRY_VERIFY(generate->isEnabled());
+        QVERIFY(!workspace->findChild<QPushButton*>("invoiceMoreParameters"));
         panel->selectFile(0,fixtures.filePath("purchase.xlsx"));
         QTRY_COMPARE(panel->tables[0]->rowCount(),1);
         QCOMPARE(panel->tables[0]->item(0,2)->text(),QStringLiteral("匿名供应商"));
         QCOMPARE(panel->tables[0]->item(0,5)->text(),QString("10000.00"));
-        QVERIFY(!generate->isEnabled());
+        QTRY_VERIFY(generate->isEnabled());
         QScrollArea* area=nullptr;
         for(QWidget* parent=workspace->parentWidget();parent;parent=parent->parentWidget())
             if((area=qobject_cast<QScrollArea*>(parent))) break;
@@ -150,7 +154,7 @@ private slots:
         panel->clearButtons[0]->click();
         QTest::qWait(250);
         QCOMPARE(panel->tables[0]->rowCount(),0); QCOMPARE(panel->tables[1]->rowCount(),1);
-        QVERIFY(!generate->isEnabled());
+        QTRY_VERIFY(generate->isEnabled());
     }
     void authorizationRevisionAndStaleReplies() {
         WorkAuthorization first;

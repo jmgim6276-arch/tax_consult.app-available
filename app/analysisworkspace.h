@@ -76,6 +76,7 @@ private slots:
 
 private:
     bool AllFilesSelected() const;
+    bool ReportParametersReady() const;
     void InvalidateAnalysisState();
     void SetStatus(const QString& state, const QString& title, const QString& detail);
     void UpdateWorkflowState();

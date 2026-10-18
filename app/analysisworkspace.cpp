@@ -493,14 +493,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
             });
         }
         workflowLayout->addWidget(m_invoicePanel, 1);
-        QDialog* parameterDialog = new QDialog(this);
-        parameterDialog->setWindowTitle(QStringLiteral("核对报告分析参数"));
-        parameterDialog->resize(760, 220);
-        QVBoxLayout* parameterLayout = new QVBoxLayout(parameterDialog);
-        parameterLayout->addWidget(m_parametersWidget);
-        QDialogButtonBox* parameterButtons = new QDialogButtonBox(QDialogButtonBox::Close, parameterDialog);
-        connect(parameterButtons, &QDialogButtonBox::rejected, parameterDialog, &QDialog::reject);
-        parameterLayout->addWidget(parameterButtons);
+        m_parametersWidget->hide();
         QHBoxLayout* parameterRow = new QHBoxLayout;
         parameterRow->addWidget(new QLabel(QStringLiteral("行业设置"), this));
         QComboBox* sourceIndustry = m_parametersWidget->findChild<QComboBox*>("analysisIndustrySelect");
@@ -512,12 +505,9 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         connect(industry, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), sourceIndustry, &QComboBox::setCurrentIndex);
         connect(sourceIndustry, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), industry, &QComboBox::setCurrentIndex);
         parameterRow->addWidget(industry);
-        QPushButton* moreParameters = new QPushButton(QStringLiteral("核对其他分析参数（必填）"), this);
-        moreParameters->setObjectName("invoiceMoreParameters");
-        connect(moreParameters, &QPushButton::clicked, parameterDialog, &QDialog::exec);
-        parameterRow->addWidget(moreParameters); parameterRow->addStretch();
+        parameterRow->addStretch();
         workflowLayout->addLayout(parameterRow);
-        m_invoiceImportStatus = new QLabel(QStringLiteral("选择一侧 Excel 后即显示记录；生成报告需补齐两侧文件并核对参数。"), this);
+        m_invoiceImportStatus = new QLabel(QStringLiteral("选择进项或销项 Excel 并选择行业后，即可生成报告。"), this);
         m_invoiceImportStatus->setObjectName("invoiceImportStatus");
         m_invoiceImportStatus->setTextFormat(Qt::PlainText); m_invoiceImportStatus->setWordWrap(true);
         m_invoiceImportStatus->setMaximumHeight(42);
@@ -658,7 +648,7 @@ QStringList AnalysisWorkspace::SelectedFiles() const
     QStringList filePaths;
     for (FileSlotWidget* fileSlot : m_fileSlots)
     {
-        if (fileSlot->HasFile())
+        if (m_invoicePanel || fileSlot->HasFile())
             filePaths.append(fileSlot->FilePath());
     }
     return filePaths;
@@ -866,7 +856,7 @@ void AnalysisWorkspace::HandleFileChanged()
     {
         m_freshParametersRequired = false;
         QSignalBlocker blocker(m_parametersWidget);
-        m_parametersWidget->Clear();
+        if (!m_invoicePanel) m_parametersWidget->Clear();
     }
     UpdateWorkflowState();
     if (m_invoicePanel) RequestInvoiceImport();
@@ -896,7 +886,7 @@ void AnalysisWorkspace::HandleParametersChanged()
 
 void AnalysisWorkspace::HandleGenerateClicked()
 {
-    if (!m_validationPassed || !m_parametersWidget->IsComplete() || m_generating)
+    if (!m_validationPassed || !ReportParametersReady() || m_generating)
         return;
 
     if (m_themesPanel && !m_analysisId.isEmpty())
@@ -920,8 +910,18 @@ void AnalysisWorkspace::HandleGenerateClicked()
                              SelectedParameters());
 }
 
+bool AnalysisWorkspace::ReportParametersReady() const
+{
+    return m_invoicePanel ? !m_parametersWidget->Parameters().industry.isEmpty() : m_parametersWidget->IsComplete();
+}
+
 bool AnalysisWorkspace::AllFilesSelected() const
 {
+    if (m_invoicePanel) {
+        for (FileSlotWidget* slot : m_fileSlots) if (slot->HasFile()) return true;
+        return false;
+    }
+
     if (m_fileSlots.isEmpty())
         return false;
 
@@ -1038,12 +1038,12 @@ void AnalysisWorkspace::SetStatus(const QString& state,
 
 void AnalysisWorkspace::UpdateWorkflowState()
 {
-    if (!m_parametersWidget->IsComplete())
+    if (!ReportParametersReady())
     {
         m_stepIndicator->SetStage(0);
         SetStatus("info",
                   QStringLiteral("请先完善分析参数"),
-                  QStringLiteral("行业、纳税人类型、企业规模和地区均为必填"));
+                  m_invoicePanel ? QStringLiteral("请选择行业") : QStringLiteral("行业、纳税人类型、企业规模和地区均为必填"));
         RefreshGenerateButton();
         return;
     }
@@ -1103,7 +1103,7 @@ void AnalysisWorkspace::RefreshGenerateButton()
     if (m_htmlThemeCombo) m_htmlThemeCombo->setEnabled(!m_generating);
     if (m_taxHtmlThemeCombo) m_taxHtmlThemeCombo->setEnabled(!m_generating);
     if (m_pptThemeCombo) m_pptThemeCombo->setEnabled(!m_generating);
-    const bool enabled = m_parametersWidget->IsComplete()
+    const bool enabled = ReportParametersReady()
         && m_validationPassed
         && !m_generating;
     const bool wasEnabled = m_generateButton->isEnabled();
@@ -1115,7 +1115,7 @@ void AnalysisWorkspace::RefreshGenerateButton()
     m_generateButton->setAccessibleDescription(
         enabled ? QStringLiteral("开始生成当前模块的分析报告")
                 : (m_generating ? QStringLiteral("报告正在生成")
-                                : (!m_parametersWidget->IsComplete()
+                                : (!ReportParametersReady()
                                     ? QStringLiteral("请先完成分析参数")
                                     : QStringLiteral("文件校验通过后可用"))));
 

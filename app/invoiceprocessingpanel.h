@@ -29,7 +29,7 @@ public:
         QPushButton* help = new QPushButton(QStringLiteral("导入说明"), this);
         help->setObjectName("invoiceImportHelp");
         connect(help, &QPushButton::clicked, this, [this] {
-            QMessageBox::information(this, QStringLiteral("进销项发票导入说明"), QStringLiteral("选择电子税务局导出的进项或销项 Excel（xls/xlsx）。每次选择后独立显示该侧记录，不需要先填写报告参数。\n生成报告前需补齐两侧文件并核对分析参数。原文件不会被修改。"));
+            QMessageBox::information(this, QStringLiteral("进销项发票导入说明"), QStringLiteral("选择电子税务局导出的进项或销项 Excel（xls/xlsx）。每次选择后独立显示该侧记录，不需要先填写报告参数。\n选择行业后可生成单侧或进销项合并分析报告。原文件不会被修改。"));
         });
         headingRow->addWidget(help);
         root->addLayout(headingRow);
