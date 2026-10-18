@@ -192,3 +192,8 @@ Runtime仍为旧01候选539a46e/manifest590e087aef83fcd5cd575dfc10cf238092c1795f
 **R6–R9最终交接**：检查点checkpoint/20261017-equity-income-supplement-handoff，Runtime保持f2efcaa262ec17ae9b26680c3616bec090d0ab7b / checkpoint/20261017-equity-income-supplement。唯一新入口C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_equity_income_02/START_ABSOLUTE.cmd；manifest aecab9edce75ac8aed37b62359817ba0488a4d222339c79e6b50322a4c36e9f8，EXE6b94a19f25acc5957f804f31ec9ae8212519508f2e833f1e34b4fc08b5f8564a。5561文件组包及实际运行后全量校验通过，系统PATH/offscreen健康exit0；实际START wrapper2488/app25568 exit0，2647ms，正常响应关闭、包内qwindows路径/hash匹配，0图、无强停，PID释放。
 
 本次原生11P/0F、跨模块44P/0F和九静态通过；新增截图未获答复，本次没有视觉通过结论，旧历史2/2与上一版新增2/2不重置。证据见补充记录及equity-income-supplement-20261017归档；旧四报告证据不冒充本次重跑。源码CI FAILURE且job无steps，最终文档head在PR144/Issue89另行实核。旧01、统一包及输入保留，下一步用户打开新02入口试用这四项调整；未合并、发布、清理，未记用户验收。
+## 2026-10-18：股权结果去包装标题R10
+
+沿PR144/Issue89与591d84b288f096841d5f4b64489c75fa4a537957续做，源码检查点checkpoint/20261018-equity-result-body。仅结果栏开头隐藏用户指明的标题、复核提示及“原版计算过程与说明”；原正文公式数字、16px绿色数值、完整HTML导出及R6–R9保留。私有呈现/测试变动，无共享产品修改。离屏10P/0F（162原文、18组合及其余正文逐字比较）、ui-shell静态与业务Release编译通过；原生及新03候选待验，不新增截图。
+
+Runtime仍为02候选f2efcaa262ec17ae9b26680c3616bec090d0ab7b，03为pending；02与旧包/统一包保留。详见补充记录R10节。下一步集中0图原生保存及03实际START，核身份后交用户试用；本阶段源码回退591d84b另建工作树，运行回退02整目录，不合并发布清理。

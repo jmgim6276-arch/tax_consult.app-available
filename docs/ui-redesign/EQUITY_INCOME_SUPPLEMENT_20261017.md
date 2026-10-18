@@ -24,3 +24,9 @@ Runtime `f2efcaa262ec17ae9b26680c3616bec090d0ab7b` / `checkpoint/20261017-equity
 [本次证据归档](evidence/equity-income-supplement-20261017/verification.zip)、[逐文件hash索引](evidence/equity-income-supplement-20261017/index.json)、[新包身份](evidence/equity-income-supplement-20261017/package-identity.json)。本次没有重跑四报告安装验证；旧01对应证据只适用于旧运行源码，不扩大为新02报告等价。旧01候选（Runtime539a46e、manifest590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c、EXEa3127fbe215e94db37cbba4bb737d6241b65b61d0d271e6c1af1b7fb6578de48）原样保留；统一existing_fix_02不变。
 
 源码远端Source checks为FAILURE，run39044333267的job117429948209无steps/logs，不记CI通过；最终文档head另外实核并记PR/Issue。下一步用户打开新02入口试用。源码回退另建工作树固定fb4bd4f，运行回退旧01整目录；统一包回退仍existing_fix_02。自测不代表用户验收，不合并、发布或清理。
+
+## 2026-10-18 R10：结果去包装标题
+
+用户明确要求结果栏不展示“股权分红与转让”、原版源码恢复/业务复核提示及“原版计算过程与说明”。只移除开头精确匹配的三段包装文字，不以模糊关键词删业务正文；其他正文逐字比对，公式/数字/完整HTML导出保留。删去这些标题的专属格式，业务正文仍16px、数值绿色；R6–R9其他要求不变。
+
+沿591d84b288f096841d5f4b64489c75fa4a537957续做，仅qgqdlg.cpp和私有测试，无共享产品修改。源码检查点checkpoint/20261018-equity-result-body。当前离屏10P/0F/0S（162原文指纹、18组合、精确隐藏/完整保存、导航权限/两尺寸布局），ui-shell静态exit0，完整业务Release编译exit0。原生11项保存/新03实际START待集中串行核验；不新增截图，历史预算不变。02及更早包保留，候选03待生成；下一步完成新包身份与原生核验后交用户试用，不合并发布清理。

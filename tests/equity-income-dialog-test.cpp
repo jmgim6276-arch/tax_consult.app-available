@@ -36,7 +36,7 @@ QPushButton* Calculate(QGQDlg& dialog) { return dialog.findChild<QPushButton*>("
 QString VisibleOriginal(const QString& html) {
     QTextDocument document; document.setHtml(html);
     const QString text = document.toPlainText();
-    return text.left(text.lastIndexOf(QStringLiteral("\n本次参数（金额：元）")));
+    return text.left(text.lastIndexOf(QStringLiteral("\n本次参数（金额：元）"))).split('\n').mid(3).join('\n');
 }
 SmartTaxRequest Request(const QJsonObject& values) {
     SmartTaxRequest request; request.scenarioId = "equity-income";
@@ -141,8 +141,11 @@ private slots:
         QVERIFY(!dialog.findChild<QPushButton*>("sourceInfo_qgqfhzrjsdlg"));
         QVERIFY(!dialog.findChild<QWidget*>("calculatorPage_dividend"));
         QVERIFY(!dialog.findChild<QTabWidget*>()->tabBar()->isVisible());
-        QTextCursor heading(output->document()); heading.movePosition(QTextCursor::Right);
-        QCOMPARE(heading.charFormat().foreground().color(), QColor("#185FAF"));
+        for (const QString& removed : {QStringLiteral("股权分红与转让"),
+             QStringLiteral("按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。"),
+             QStringLiteral("原版计算过程与说明")}) {
+            QVERIFY(html.contains(removed)); QVERIFY(!output->toPlainText().contains(removed));
+        }
         auto numeric = output->document()->find(QStringLiteral("20%"));
         QVERIFY(!numeric.isNull()); QCOMPARE(numeric.charFormat().foreground().color(), QColor("#087F5B"));
         QTemporaryDir directory; QString error;

@@ -15,7 +15,6 @@
 #include <QScrollArea>
 #include <QStyle>
 #include <QTabBar>
-#include <QTextBlock>
 #include <QTextCursor>
 #include <QToolButton>
 #include <QVariantAnimation>
@@ -139,19 +138,15 @@ QGQDlg::QGQDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGQDlg)
         QString text = output->toPlainText();
         const int parameters = text.lastIndexOf(QStringLiteral("\n本次参数（金额：元）"));
         if (parameters >= 0) text.truncate(parameters);
+        QStringList lines = text.split('\n');
+        const QStringList presentationHeaders = {
+            QStringLiteral("股权分红与转让"),
+            QStringLiteral("按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。"),
+            QStringLiteral("原版计算过程与说明")};
+        while (!lines.isEmpty() && presentationHeaders.contains(lines.first())) lines.removeFirst();
+        text = lines.join('\n');
         output->setPlainText(text);
         // Presentation only: keep the session's complete original export HTML.
-        for (QTextBlock block = output->document()->begin(); block.isValid(); block = block.next()) {
-            QTextCursor cursor(block); cursor.select(QTextCursor::BlockUnderCursor);
-            QTextCharFormat format;
-            if (block.blockNumber() == 0 || block.text() == QStringLiteral("原版计算过程与说明")) {
-                format.setForeground(QColor("#185FAF")); format.setFontWeight(QFont::Bold);
-                if (block.blockNumber() == 0) format.setFontPointSize(14);
-            } else if (block.blockNumber() == 1) {
-                format.setForeground(QColor("#52667A"));
-            } else continue;
-            cursor.mergeCharFormat(format);
-        }
         static const QRegularExpression numbers(QStringLiteral("[0-9]+(?:\\.[0-9]+)?(?:%|‰)?"));
         auto matches = numbers.globalMatch(text);
         while (matches.hasNext()) {
