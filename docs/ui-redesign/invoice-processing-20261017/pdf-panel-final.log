@@ -1,0 +1,9 @@
+********* Start testing of PdfPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : PdfPanelTest::initTestCase()
+PASS   : PdfPanelTest::buildAuthorizationBoundary()
+PASS   : PdfPanelTest::rejectsMissingAuthorizationAndWorker()
+PASS   : PdfPanelTest::realWorkerLifecycle()
+PASS   : PdfPanelTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 1177ms
+********* Finished testing of PdfPanelTest *********

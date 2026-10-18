@@ -241,3 +241,46 @@ Runtime仍为旧01候选539a46e/manifest590e087aef83fcd5cd575dfc10cf238092c1795f
 
 Runtime仍为02候选f2efcaa262ec17ae9b26680c3616bec090d0ab7b，03为pending；02与旧包/统一包保留。详见补充记录R10节。下一步集中0图原生保存及03实际START，核身份后交用户试用；本阶段源码回退591d84b另建工作树，运行回退02整目录，不合并发布清理。
 **R10最终交接**：checkpoint/20261018-equity-result-body-handoff，Runtime17c5a78a7c7bd5bd19caf5461ebcea2553378c6e / checkpoint/20261018-equity-result-body。新03入口C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_equity_income_03/START_ABSOLUTE.cmd；manifest2e4cf2b124a2b8ecdd518e9857027382fb7daa7c2d2efb93dc2dbc8942a31025，EXE993053217ef579f3d15918e60154a090930f9128ba6890b5aeba2f9891732b28。5561全量核验及健康exit0；原生11P/0F/0S、PID12156 exit0；实际START wrapper21912/app22940 exit0、响应/plugin匹配、正常退出，分别8707/2234ms，无强停、0图。证据在equity-result-body-20261018归档，本文档不改运行源码；远端head/tag/CI状态在PR144/Issue89实核。旧02和统一包保留，下一步用户用03试用结果正文；本次无新增截图视觉结论，不合并发布清理，不记用户验收。
+## 2026-10-17：Issue92 票据处理阶段1（独立分支，未整合）
+
+检查点 `checkpoint/20261017-invoice-processing-stage1`，固定起点/源码回退 `e3d688191af15bfe8bcf53f588d16a1a5405b8f5`；目标 `integration/20261017-existing-functionality`。进销项参考布局、交易对方映射与独立清空修复；复用 PDFium 新增私有票据 PDF 合并适配。实际适配器、原发票报告、财税/票据状态及 PDF 生命周期定向回归通过，business_engine Release -O2 已构建。详见 [模块阶段记录](ui-redesign/INVOICE_PROCESSING_20261017.md)。
+
+Runtime 仍为现役 `4796a156c58f162790ae065f26479a31c76e8ef5` / existing_fix_02，manifest `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`；本阶段完整候选 pending，打包后另记实际身份。OFD、报销单/明细导出、传统电票、工资条、商品周转报告未完成，四页未全部恢复；用户验收与原版全文等价未验。下一步核对独立候选包清单并试用，缺失功能继续依据原源码/接口补齐。不合并、不替代现役包、不客户发布。
+Issue92补充检查点 `checkpoint/20261017-invoice-processing-package-prep`：源码app树与阶段1一致，原生R2局部4图/0F/exit0，2轮额度已用完；修复私有打包脚本并发建目录路径校验问题。Runtime仍pending，现役existing_fix_02身份未变。下一步新目录完整候选校验，不能使用失败01/诊断02目录。
+## 2026-10-17：Issue92 候选03交接（仅本模块试用）
+
+文档交接检查点 `checkpoint/20261017-invoice-processing-handoff`；Runtime源码 `43ca76834c066611522a3c23867ab4c4c55d23cd` / `checkpoint/20261017-invoice-processing-package-prep`，app树与阶段1相同。唯一新入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_invoice_stage1_03/START_ABSOLUTE.cmd`。
+
+manifest SHA256 `f0da02bd36ac4194fea4145d3111ddaccbd0f13438a078b60d1b3779a1949b17`；EXE `f7df184ebb99f7738b91ef6131bc0148cb7a6f1582bc14802f464f9ae7c14d16`；PDF worker `e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea`。继承existing_fix_02完整依赖，新增worker，运行后5562文件完整校验exit0；健康/匿名安装验证exit0，149资料/1506合同、财务税务HTML/PPTX四报告通过，包内PDF11项通过。构建Qt5.9/MinGW5.3 Release-O2无全局ffloat-store。证据见模块目录package；原生R2局部0F/exit0，截图预算2/2用完。
+
+[PR145](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/145)为草稿；43ca768远端Source checks实际failure、job无steps，本机验证不等于CI通过。用户未验收，主窗完整操作/生产账号/干净Windows/全部原报告等价未验。未恢复OFD、报销单/明细导出、传统电票、工资条和商品周转报告。回退仍existing_fix_02整目录（旧manifest5801454a…未改），源码回退固定e3d6881另建工作树。下一步试用03候选的进销项/PDF链路，依据原源码和接口继续补齐缺功能；不合并、不部署、不客户发布。01失败包、02诊断目录均保留且不可作为入口。
+## 2026-10-18：Issue92 补充修复（候选待绑定）
+
+检查点 `checkpoint/20261018-invoice-import-layout`，起点/源码回退86a1273cc62dafca0f9942645fbb39aba4dc0593。用户新要求整页无滚动覆盖旧允许整页滚动；选Excel后空白已复现3F，拆出独立单侧预览queued链路后主窗实测通过，原完整报告参数/双文件门槛不放宽。四批量操作分区恢复，缺接口项明确置灰；行业和报告动作紧凑排列，其余原参数/完整报告在独立窗口。
+
+真实主窗queued导入/报告/两尺寸无滚动与权限代次共5P0F0S，原财税queued3P0F0S，原状态/HTML/PPTX/金额/PDF两宏回归通过。详情[补充记录](ui-redesign/INVOICE_PROCESSING_20261018.md)。本补充单独原生1轮4图，历史2/2不重置。当前Runtime仍为旧候选03源码43ca76834c066611522a3c23867ab4c4c55d23cd；新包pending，未把本次源码冒称已交付。下一步完整包和实际启动核对后交用户试用；OFD/报销/明细导出/电票/工资条/周转原功能缺口仍保留，不合并/发布/清理。
+## 2026-10-18：Issue92 新候选 invoice_fix_01
+
+本节取代上节pending状态。Runtime源码`5545109c6d35ccbd279d73361e7b6676d5108e0e` / `checkpoint/20261018-invoice-import-layout`，入口`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_invoice_fix_01/START_ABSOLUTE.cmd`。manifest `9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4`；EXE `76e3107c654af00932df184c2c40ad421f14cbd803e97e1f34326181919a480a`；worker `e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea`。全5562文件、精确包健康/匿名安装、四报告验证通过；完整主窗两尺寸原生4图已检查，无外层滚动及操作区裁剪。原生图后报告弹窗关闭修补由最终5P0F验证。源码5545109 Source checks实际failure，不称CI通过。
+
+文档交接tag `checkpoint/20261018-invoice-fix-handoff`，Runtime绑定前述5545109。旧stage1_03及existing_fix_02保留。用户真实Excel/生产账号/干净Windows/全部原报告等价与最终验收待记，缺原功能列表不变。下一步用户试用单侧Excel导入与固定页面布局，依据原接口继续补齐缺功能。真实START启动结果见[补充交付记录](ui-redesign/INVOICE_PROCESSING_20261018.md)及package-fix-01/start-native.json。
+
+实际START最终B03已通过：主窗标题含v0.2.0.914、响应及本包qwindows检查通过，app2584/wrapper20012释放，exit0、2592ms、无强制结束、0图。B01启动画面过早关闭及B02缺版本后缀的脚本失败均保留，最终证据`package-fix-01/start-native-b03.json`。不等同用户验收。
+
+## 2026-10-18：Issue92 R7/R9 原进销项报告恢复（新包pending）
+
+检查点`checkpoint/20261018-invoice-original-report`，基于93c03714。恢复只选行业、至少一侧Excel生成原CJxxtj HTML；移除票据额外参数核对按钮，财税四参数不变。同输入实际adapter与用户本机原版25标题/正文、12表全部单元格、15图series/轴数据一致，原随机外观及PPTX等价不在结论内；匿名12项、完整主窗5P0F、原财税3P0F、状态测试通过。见[原报告阶段记录](ui-redesign/INVOICE_ORIGINAL_REPORT_20261018.md)。
+
+Runtime仍invoice_fix_01（源码5545109c6d35ccbd279d73361e7b6676d5108e0e，manifest9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4），新候选pending；旧包/失败/截图预算保留。回退93c03714。下一步商品周转原表接入及批量能力验证后打独立新包；不合并发布，用户验收待记。
+
+R7/R9源检查补记：首次提交2833fe0新生成原报告适配文件带CRLF，git diff --check把CR标为行尾空白；命令未阻止提交。追加检查点`checkpoint/20261018-invoice-original-report-lf`仅统一这四个新文件为仓库LF，ignore-space-at-eol差异为空，无逻辑变化，源码字符契约不变。Runtime仍invoice_fix_01；下一步R8。
+
+## 2026-10-18：Issue92 R8 商品周转恢复（新包pending）
+
+检查点`checkpoint/20261018-invoice-turnover`，基于/源码回退7d1e0c134acea83745f252e3caddbdde1a49b0d4。恢复四键/两项展示设置及原模板Excel导出；同输入原表191行全表值和类型一致，其他ZIP成员未变。匿名1000行等通过，私有panel8P0F、主窗5P0F，Release构建通过。见[阶段记录](ui-redesign/INVOICE_TURNOVER_20261018.md)。Runtime仍invoice_fix_01：源码5545109c6d35ccbd279d73361e7b6676d5108e0e，manifest9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4；新候选pending。下一步独立完整包验证后交付R7/R8/R9，R10缺口保留；不合并发布，旧包和失败证据保留，用户验收待记。
+
+## 2026-10-18：Issue92 invoice_fix_02 完整候选交付
+
+交接检查点`checkpoint/20261018-invoice-fix02-handoff`，基于adea45c0a06a14f4080a6e23997d2deabb2f7974，仅文档与证据。Runtime仍绑定该adea45c / `checkpoint/20261018-invoice-turnover`。入口 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_invoice_fix_02/START_ABSOLUTE.cmd`；manifest `124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5`；EXE `c8b6189b003d32e722247fc097bd99cbeca7ba34c14d27b70a007094df25798f`。完整5564文件校验、精确包健康/安装/财税四报告、包内Python -I -S匿名周转8P0F通过。实际START B01：12900/5024均释放，exit0、2318ms、forced=false、0图，标题/响应/qwindows通过。
+
+本次交付R7/R8/R9：原进销项HTML、行业+单侧生成、周转设置/原表Excel；R10报销/明细识别导出/PDF图片/OFD等仍未接通。真实报告与表格仅本机核验，未上传客户数据。Source checks在adea45c实际failure、job无steps，本机结果不替代CI。用户验收/生产账号/干净Windows及所有格式原版等价待验。证据见[周转阶段及完整包](ui-redesign/INVOICE_TURNOVER_20261018.md)。回退源码adea45c前的7d1e0c1另建树，运行回退整个invoice_fix_01（5545109，manifest9b4a1120…eda4）；旧包与失败证据保留。下一步用户试用fix_02的进销项与周转导出，R10待原接口继续恢复；不合并/部署/客户发布/清理。

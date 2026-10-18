@@ -1,0 +1,44 @@
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+This plugin does not support propagateSizeHints()
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+PASS: purchase and sales tables exist
+FAIL: purchase table identifies the supplier
+FAIL: sales table identifies the customer
+FAIL: sales table precedes purchase table as in the reference
+FAIL: each direction has an explicit clear action
+FAIL: detail tables have useful reading space
+RESULT: 5 failures; no screenshots captured

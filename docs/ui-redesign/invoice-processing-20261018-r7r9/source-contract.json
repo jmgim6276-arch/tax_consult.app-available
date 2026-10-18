@@ -1,0 +1,5 @@
+{
+  "analysis_methods_equal": true,
+  "original_sha256": "103306ec21cb0e8eb9e779fdc1c3b7d109ac23be75816c0608c636f3ffcb8218",
+  "adaptation": "class rename, in-memory output; no original analysis method changes"
+}

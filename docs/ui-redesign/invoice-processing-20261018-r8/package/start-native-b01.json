@@ -1,0 +1,18 @@
+{
+  "entry": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_invoice_fix_02\\START_ABSOLUTE.cmd",
+  "manifestSha256": "124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5",
+  "exeSha256": "c8b6189b003d32e722247fc097bd99cbeca7ba34c14d27b70a007094df25798f",
+  "pid": 12900,
+  "wrapperPid": 5024,
+  "wrapperReleased": true,
+  "responsive": true,
+  "title": "凯旋创智财税专家v3.  v0.2.0.914",
+  "qtWindowsPlugin": true,
+  "forced": false,
+  "released": true,
+  "exitCode": 0,
+  "error": "",
+  "screenshots": 0,
+  "lastObservedHandle": 1378816,
+  "elapsedMs": 2318
+}

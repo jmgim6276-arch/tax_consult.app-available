@@ -1,0 +1,8 @@
+This plugin does not support propagateSizeHints()
+PASS: purchase and sales tables exist
+PASS: purchase table identifies the supplier
+PASS: sales table identifies the customer
+PASS: sales table precedes purchase table as in the reference
+PASS: each direction has an explicit clear action
+PASS: detail tables have useful reading space
+RESULT: 0 failures; no screenshots captured

@@ -1,0 +1,12 @@
+PASS: invoice requires industry, not financial-only parameters
+PASS: original sales-only report is supported
+PASS: report output generated
+PASS: original invoice report template is used
+PASS: original overall analysis section is present
+PASS: both empty rejected
+PASS: bad nonempty side clears partial result
+PASS: company mismatch remains rejected and clears result
+PASS: original label fixture parsed
+PASS: tax labels preserved
+PASS: empty and zero preserved
+FAIL: existing numeric semantics unchanged

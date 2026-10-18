@@ -22,6 +22,10 @@ class QTableWidget;
 class QTabWidget;
 class QCheckBox;
 class FinancialMetricCard;
+class InvoiceProcessingAnalysisPanel;
+class InvoiceProcessingPdfPanel;
+class InvoiceTurnoverPanel;
+class WorkAuthorization;
 
 class AnalysisWorkspace : public QWidget
 {
@@ -31,11 +35,14 @@ public:
     explicit AnalysisWorkspace(const AnalysisModuleDefinition& definition, QWidget* parent = 0);
 
     QString ModuleId() const;
+    void SetAuthorization(WorkAuthorization* authorization);
     QStringList SelectedFiles() const;
     AnalysisParameters SelectedParameters() const;
     void SetPreviewReadyState(const QStringList& fileNames);
 
 public slots:
+    void SetInvoiceImportResult(quint64 requestId, quint64 authorizationRevision, bool passed,
+                                const QString& message, const InvoicePreviewData& preview);
     void SetValidationResult(quint64 requestId, bool passed, const QString& message);
     void SetGenerating(quint64 requestId, bool generating);
     void SetReportReady(quint64 requestId, const QString& reportPath);
@@ -46,6 +53,7 @@ public slots:
     void SetFinancialPreview(quint64 requestId, const FinancialPreviewData& preview);
 
 signals:
+    void InvoiceImportRequested(quint64 requestId, quint64 authorizationRevision, const QStringList& files);
     void ValidationRequested(const QString& moduleId,
                              quint64 requestId,
                              const QStringList& filePaths,
@@ -69,6 +77,7 @@ private slots:
 
 private:
     bool AllFilesSelected() const;
+    bool ReportParametersReady() const;
     void InvalidateAnalysisState();
     void SetStatus(const QString& state, const QString& title, const QString& detail);
     void UpdateWorkflowState();
@@ -79,6 +88,7 @@ private:
     void UpdateFinancialDashboard(const AnalysisSummary* summary);
     void UpdateFinancialIdentity();
     void ImportFinancialFiles();
+    void RequestInvoiceImport();
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -118,6 +128,17 @@ private:
     int m_invoicePages[2] = {0, 0};
     InvoicePreviewData m_invoicePreview;
     QTabWidget* m_invoiceTabs = 0;
+    InvoiceProcessingAnalysisPanel* m_invoicePanel = nullptr;
+    InvoiceProcessingPdfPanel* m_invoicePdfPanel = nullptr;
+    InvoiceTurnoverPanel* m_invoiceTurnoverPanel = nullptr;
+    WorkAuthorization* m_invoiceAuthorization = nullptr;
+    quint64 m_invoiceImportSequence = 0;
+    quint64 m_activeInvoiceImportRequest = 0;
+    quint64 m_invoiceImportRevision = 0;
+    QStringList m_invoiceImportFiles;
+    InvoicePreviewData m_invoiceImportedPreview;
+    QLabel* m_invoiceImportStatus = nullptr;
+    QPushButton* m_invoiceReportButton = nullptr;
     QFrame* m_financialDashboard = 0;
     QLabel* m_financialCompany = 0;
     QLabel* m_financialPeriod = 0;

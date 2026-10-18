@@ -48,6 +48,10 @@ public:
     virtual AnalysisValidationResult Validate(const QString& moduleId,
                                                const QStringList& filePaths,
                                                const AnalysisParameters& parameters) = 0;
+    virtual AnalysisValidationResult PreviewInvoices(const QStringList&)
+    {
+        return AnalysisValidationResult(false, QStringLiteral("当前程序未接入发票文件预览，请使用业务版本"));
+    }
     virtual AnalysisGenerationResult Generate(const QString& moduleId,
                                                const QStringList& filePaths,
                                                const AnalysisParameters& parameters) = 0;

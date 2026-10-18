@@ -1,0 +1,10 @@
+{
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_invoice_stage1_03",
+  "sourceCommit": "43ca76834c066611522a3c23867ab4c4c55d23cd",
+  "checkpoint": "checkpoint/20261017-invoice-processing-package-prep",
+  "manifestSha256": "f0da02bd36ac4194fea4145d3111ddaccbd0f13438a078b60d1b3779a1949b17",
+  "exeSha256": "f7df184ebb99f7738b91ef6131bc0148cb7a6f1582bc14802f464f9ae7c14d16",
+  "workerSha256": "e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea",
+  "files": 5562,
+  "baseManifestSha256": "5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3"
+}

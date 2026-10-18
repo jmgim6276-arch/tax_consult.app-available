@@ -1,0 +1,1 @@
+PASS: existing Excel reader preserves invoice cells; PDF text reader preserves synthetic amount and rejects corrupt PDF. No OFD/OCR/merge/payroll-sending claim.

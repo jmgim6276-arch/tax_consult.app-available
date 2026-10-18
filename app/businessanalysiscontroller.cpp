@@ -14,6 +14,29 @@ BusinessAnalysisWorker::~BusinessAnalysisWorker()
     delete m_adapter;
 }
 
+void BusinessAnalysisWorker::PreviewInvoices(quint64 requestId, quint64 revision, const QStringList& files)
+{
+    const auto allowed = [this, revision] {
+        if (m_authorization)
+            return m_authorization->Revision() == revision && m_authorization->Allows(QStringLiteral("purchase-sales-invoices"));
+#ifdef CAISHUI_ACCOUNT_CLIENT
+        return false;
+#else
+        return revision == 0;
+#endif
+    };
+    if (!allowed()) {
+        emit InvoiceImportFinished(requestId, revision, false, QStringLiteral("票据处理授权已变化，请重新导入。"), InvoicePreviewData());
+        return;
+    }
+    const AnalysisValidationResult result = m_adapter->PreviewInvoices(files);
+    if (!allowed()) {
+        emit InvoiceImportFinished(requestId, revision, false, QStringLiteral("读取期间授权已变化，请重新导入。"), InvoicePreviewData());
+        return;
+    }
+    emit InvoiceImportFinished(requestId, revision, result.passed, result.message, result.invoicePreview);
+}
+
 void BusinessAnalysisWorker::Validate(const QString& moduleId,
                                       quint64 requestId,
                                       const QStringList& filePaths,
@@ -85,6 +108,8 @@ BusinessAnalysisController::BusinessAnalysisController(MainWindow* window,
     m_worker->SetAuthorization(window->Authorization());
     qRegisterMetaType<AnalysisExportRequest>("AnalysisExportRequest");
     m_worker->moveToThread(&m_workerThread);
+    connect(window, &MainWindow::InvoiceImportRequested, m_worker, &BusinessAnalysisWorker::PreviewInvoices, Qt::QueuedConnection);
+    connect(m_worker, &BusinessAnalysisWorker::InvoiceImportFinished, window, &MainWindow::SetInvoiceImportResult, Qt::QueuedConnection);
 
     connect(&m_workerThread, &QThread::finished,
             m_worker, &QObject::deleteLater);

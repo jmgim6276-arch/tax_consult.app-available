@@ -180,10 +180,13 @@ bool LoadInvoiceFile(const QString& path,
         record.productName = TextAt(sheet, row, located.columns, QStringLiteral("productName"));
         record.specification = TextAt(sheet, row, located.columns, QStringLiteral("specification"));
         record.unit = TextAt(sheet, row, located.columns, QStringLiteral("unit"));
-        record.quantity = ParseNumber(TextAt(sheet, row, located.columns, QStringLiteral("quantity")));
-        record.unitPrice = ParseNumber(TextAt(sheet, row, located.columns, QStringLiteral("unitPrice")));
+        record.rawQuantity = TextAt(sheet, row, located.columns, QStringLiteral("quantity"));
+        record.rawUnitPrice = TextAt(sheet, row, located.columns, QStringLiteral("unitPrice"));
+        record.rawTaxRate = TextAt(sheet, row, located.columns, QStringLiteral("taxRate"));
+        record.quantity = ParseNumber(record.rawQuantity);
+        record.unitPrice = ParseNumber(record.rawUnitPrice);
         record.amount = ParseNumber(TextAt(sheet, row, located.columns, QStringLiteral("amount")));
-        record.taxRate = ParseNumber(TextAt(sheet, row, located.columns, QStringLiteral("taxRate")));
+        record.taxRate = ParseNumber(record.rawTaxRate);
         record.taxAmount = ParseNumber(TextAt(sheet, row, located.columns, QStringLiteral("taxAmount")));
         record.totalAmount = ParseNumber(TextAt(sheet, row, located.columns, QStringLiteral("totalAmount")));
         record.source = TextAt(sheet, row, located.columns, QStringLiteral("source"));
@@ -309,6 +312,14 @@ InvoiceDirectionSummary::InvoiceDirectionSummary()
 {
 }
 
+bool InvoiceImportController::ImportFile(const QString& path, QVector<InvoiceRecord>& records, QString& errorMessage) const
+{
+    records.clear();
+    errorMessage.clear();
+    if (!LoadInvoiceFile(path, records, errorMessage)) { records.clear(); return false; }
+    return true;
+}
+
 bool InvoiceImportController::ImportAndAnalyze(const QString& purchasePath,
                                                const QString& salesPath,
                                                const QString& contextSummary,
@@ -317,9 +328,17 @@ bool InvoiceImportController::ImportAndAnalyze(const QString& purchasePath,
 {
     result = InvoiceAnalysisResult();
     errorMessage.clear();
-    if (!LoadInvoiceFile(purchasePath, result.purchaseRecords, errorMessage)
-            || !LoadInvoiceFile(salesPath, result.salesRecords, errorMessage))
+    if (purchasePath.isEmpty() && salesPath.isEmpty())
+    {
+        errorMessage = QStringLiteral("请至少选择一份进项或销项发票文件");
         return false;
+    }
+    if ((!purchasePath.isEmpty() && !LoadInvoiceFile(purchasePath, result.purchaseRecords, errorMessage))
+            || (!salesPath.isEmpty() && !LoadInvoiceFile(salesPath, result.salesRecords, errorMessage)))
+    {
+        result = InvoiceAnalysisResult();
+        return false;
+    }
 
     const QString purchaseCompany = MostFrequent(result.purchaseRecords, true, false);
     const QString salesCompany = MostFrequent(result.salesRecords, false, false);
@@ -330,12 +349,14 @@ bool InvoiceImportController::ImportAndAnalyze(const QString& purchasePath,
             && NormalizeCompany(purchaseTaxId) != NormalizeCompany(salesTaxId))
     {
         errorMessage = QStringLiteral("进项发票购方与销项发票销方的纳税人识别号不一致");
+        result = InvoiceAnalysisResult();
         return false;
     }
     if (!haveComparableTaxIds && !purchaseCompany.isEmpty() && !salesCompany.isEmpty()
             && NormalizeCompany(purchaseCompany) != NormalizeCompany(salesCompany))
     {
         errorMessage = QStringLiteral("进项发票购方与销项发票销方的企业名称不一致");
+        result = InvoiceAnalysisResult();
         return false;
     }
 

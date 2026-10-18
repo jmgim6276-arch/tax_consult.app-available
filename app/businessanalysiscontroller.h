@@ -20,6 +20,7 @@ public:
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
 
 public slots:
+    void PreviewInvoices(quint64 requestId, quint64 authorizationRevision, const QStringList& files);
     void Validate(const QString& moduleId,
                   quint64 requestId,
                   const QStringList& filePaths,
@@ -33,6 +34,8 @@ public slots:
     void Export(const QString& moduleId, quint64 requestId, const AnalysisExportRequest& request);
 
 signals:
+    void InvoiceImportFinished(quint64 requestId, quint64 authorizationRevision, bool passed,
+                               const QString& message, const InvoicePreviewData& preview);
     void ValidationFinished(const QString& moduleId,
                             quint64 requestId,
                             bool passed,
