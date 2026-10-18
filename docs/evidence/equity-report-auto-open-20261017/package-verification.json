@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "05d7042e602d19f38c4515ffeea50888a8ea6f34",
+  "startedUtc": "2026-10-17T10:47:27.501101+00:00",
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_equity_report_01",
+  "runs": [
+    {
+      "name": "health",
+      "command": [
+        "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_equity_report_01\\program\\caishui-ui-shell.exe",
+        "--update-health-check",
+        "0.2.0.914"
+      ],
+      "exitCode": 0,
+      "startedUtc": "2026-10-17T10:47:27.501101+00:00",
+      "finishedUtc": "2026-10-17T10:47:28.746878+00:00"
+    },
+    {
+      "name": "manifest",
+      "command": [
+        "C:\\Windows\\System32\\cmd.exe",
+        "/c",
+        "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261017_equity_report_01\\CHECK_COPY.cmd",
+        "--no-pause"
+      ],
+      "exitCode": 0,
+      "startedUtc": "2026-10-17T10:47:28.746878+00:00",
+      "finishedUtc": "2026-10-17T10:47:38.045262+00:00"
+    }
+  ],
+  "manifestSha256": "ace0509d198abd95648591c900f52be93682b5e400e38c69147a3c4235981045",
+  "exeSha256": "9680e0e3aab94b0e48530feacc87ba5d53a227ad1b2f6ea28d840cf6a64b3c75",
+  "finishedUtc": "2026-10-17T10:47:38.050141+00:00"
+}
