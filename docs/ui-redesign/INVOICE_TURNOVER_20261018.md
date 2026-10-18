@@ -24,3 +24,9 @@ Runtime 仍 invoice_fix_01，源码5545109c6d35ccbd279d73361e7b6676d5108e0e，ma
 ## 批量功能实况
 
 PDF合并/1、2、4张拼版已接现有PDFium，匿名11项先前通过。报销单填报、发票明细识别/Excel导出、PDF图片及OFD转换尚未接接口；不把置灰当完成。用户暂不能提供批量PDF/OFD，原报告等价无样本。当前交付先包括已核验的R7/R8/R9，缺口继续保留，不能宣称票据模块全部完成。
+
+## 独立完整候选 invoice_fix_02
+
+运行源码 `adea45c0a06a14f4080a6e23997d2deabb2f7974` / `checkpoint/20261018-invoice-turnover`。入口 `C:\Users\22865\Documents\CaishuiDev\packages\Caishui_20261018_invoice_fix_02\START_ABSOLUTE.cmd`。manifest `124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5`；EXE `c8b6189b003d32e722247fc097bd99cbeca7ba34c14d27b70a007094df25798f`。包内新增标准库worker SHA256 `b34f2f9a413442d8bdb6f041d17e6023bfd4e6c14e92d7c41bf8a46b44b531b2`，模板同前述来源hash。共5564文件全量hash通过；精确包健康/安装exit0，149资料/1506合同及财税HTML/PPTX四报告通过。包内Python -I -S匿名周转/取消/授权8P0F。证据在 invoice-processing-20261018-r8/package。Source checks run39128542655实际failure，job无steps，不称CI通过。
+
+实际START B01已通过：app12900/wrapper5024均释放，exit0、2318ms、forced=false、0图；完整标题含v0.2.0.914、窗口响应及精确qwindows路径/hash通过。用户验收/生产账号/干净Windows待验。旧包保持原样，不合并发布清理。

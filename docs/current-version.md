@@ -205,3 +205,9 @@ R7/R9源检查补记：首次提交2833fe0新生成原报告适配文件带CRLF�
 ## 2026-10-18：Issue92 R8 商品周转恢复（新包pending）
 
 检查点`checkpoint/20261018-invoice-turnover`，基于/源码回退7d1e0c134acea83745f252e3caddbdde1a49b0d4。恢复四键/两项展示设置及原模板Excel导出；同输入原表191行全表值和类型一致，其他ZIP成员未变。匿名1000行等通过，私有panel8P0F、主窗5P0F，Release构建通过。见[阶段记录](ui-redesign/INVOICE_TURNOVER_20261018.md)。Runtime仍invoice_fix_01：源码5545109c6d35ccbd279d73361e7b6676d5108e0e，manifest9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4；新候选pending。下一步独立完整包验证后交付R7/R8/R9，R10缺口保留；不合并发布，旧包和失败证据保留，用户验收待记。
+
+## 2026-10-18：Issue92 invoice_fix_02 完整候选交付
+
+交接检查点`checkpoint/20261018-invoice-fix02-handoff`，基于adea45c0a06a14f4080a6e23997d2deabb2f7974，仅文档与证据。Runtime仍绑定该adea45c / `checkpoint/20261018-invoice-turnover`。入口 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_invoice_fix_02/START_ABSOLUTE.cmd`；manifest `124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5`；EXE `c8b6189b003d32e722247fc097bd99cbeca7ba34c14d27b70a007094df25798f`。完整5564文件校验、精确包健康/安装/财税四报告、包内Python -I -S匿名周转8P0F通过。实际START B01：12900/5024均释放，exit0、2318ms、forced=false、0图，标题/响应/qwindows通过。
+
+本次交付R7/R8/R9：原进销项HTML、行业+单侧生成、周转设置/原表Excel；R10报销/明细识别导出/PDF图片/OFD等仍未接通。真实报告与表格仅本机核验，未上传客户数据。Source checks在adea45c实际failure、job无steps，本机结果不替代CI。用户验收/生产账号/干净Windows及所有格式原版等价待验。证据见[周转阶段及完整包](ui-redesign/INVOICE_TURNOVER_20261018.md)。回退源码adea45c前的7d1e0c1另建树，运行回退整个invoice_fix_01（5545109，manifest9b4a1120…eda4）；旧包与失败证据保留。下一步用户试用fix_02的进销项与周转导出，R10待原接口继续恢复；不合并/部署/客户发布/清理。

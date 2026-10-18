@@ -1,0 +1,10 @@
+{
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_invoice_fix_02",
+  "sourceCommit": "adea45c0a06a14f4080a6e23997d2deabb2f7974",
+  "checkpoint": "checkpoint/20261018-invoice-turnover",
+  "manifestSha256": "124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5",
+  "exeSha256": "c8b6189b003d32e722247fc097bd99cbeca7ba34c14d27b70a007094df25798f",
+  "workerSha256": "e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea",
+  "files": 5564,
+  "baseManifestSha256": "5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3"
+}
