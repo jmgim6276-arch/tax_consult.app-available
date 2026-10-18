@@ -199,3 +199,5 @@ manifest SHA256 `f0da02bd36ac4194fea4145d3111ddaccbd0f13438a078b60d1b3779a1949b1
 检查点`checkpoint/20261018-invoice-original-report`，基于93c03714。恢复只选行业、至少一侧Excel生成原CJxxtj HTML；移除票据额外参数核对按钮，财税四参数不变。同输入实际adapter与用户本机原版25标题/正文、12表全部单元格、15图series/轴数据一致，原随机外观及PPTX等价不在结论内；匿名12项、完整主窗5P0F、原财税3P0F、状态测试通过。见[原报告阶段记录](ui-redesign/INVOICE_ORIGINAL_REPORT_20261018.md)。
 
 Runtime仍invoice_fix_01（源码5545109c6d35ccbd279d73361e7b6676d5108e0e，manifest9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4），新候选pending；旧包/失败/截图预算保留。回退93c03714。下一步商品周转原表接入及批量能力验证后打独立新包；不合并发布，用户验收待记。
+
+R7/R9源检查补记：首次提交2833fe0新生成原报告适配文件带CRLF，git diff --check把CR标为行尾空白；命令未阻止提交。追加检查点`checkpoint/20261018-invoice-original-report-lf`仅统一这四个新文件为仓库LF，ignore-space-at-eol差异为空，无逻辑变化，源码字符契约不变。Runtime仍invoice_fix_01；下一步R8。
