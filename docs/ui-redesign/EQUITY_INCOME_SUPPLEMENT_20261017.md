@@ -30,3 +30,10 @@ Runtime `f2efcaa262ec17ae9b26680c3616bec090d0ab7b` / `checkpoint/20261017-equity
 用户明确要求结果栏不展示“股权分红与转让”、原版源码恢复/业务复核提示及“原版计算过程与说明”。只移除开头精确匹配的三段包装文字，不以模糊关键词删业务正文；其他正文逐字比对，公式/数字/完整HTML导出保留。删去这些标题的专属格式，业务正文仍16px、数值绿色；R6–R9其他要求不变。
 
 沿591d84b288f096841d5f4b64489c75fa4a537957续做，仅qgqdlg.cpp和私有测试，无共享产品修改。源码检查点checkpoint/20261018-equity-result-body。当前离屏10P/0F/0S（162原文指纹、18组合、精确隐藏/完整保存、导航权限/两尺寸布局），ui-shell静态exit0，完整业务Release编译exit0。原生11项保存/新03实际START待集中串行核验；不新增截图，历史预算不变。02及更早包保留，候选03待生成；下一步完成新包身份与原生核验后交用户试用，不合并发布清理。
+### R10最终交付
+
+新入口：C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_equity_income_03/START_ABSOLUTE.cmd。Runtime17c5a78a7c7bd5bd19caf5461ebcea2553378c6e / checkpoint/20261018-equity-result-body；交接文档检查点checkpoint/20261018-equity-result-body-handoff不改变运行源码。manifest SHA256 2e4cf2b124a2b8ecdd518e9857027382fb7daa7c2d2efb93dc2dbc8942a31025，EXE993053217ef579f3d15918e60154a090930f9128ba6890b5aeba2f9891732b28；5561文件组包及启动后全量核验通过，最终构建EXE与包内hash一致。系统PATH/offscreen健康exit0，PID23224释放。
+
+2026-10-18原生11P/0F/0S、PID12156 exit0，13:51:27–13:51:35，8707ms；实际START wrapper21912/app22940均exit0，13:51:36–13:51:38，2234ms，窗口响应及包内qwindows路径/hash匹配，所有PID释放、未强停、PNG0。两段串行约11.45秒。本次未新增截图，不声称视觉验收；原历史及已用新增预算保持。当前无共享导航修改，上一版跨模块44P/九静态/四报告等历史证据不冒充本次重跑。
+
+证据：[R10归档](evidence/equity-result-body-20261018/verification.zip)、[hash索引](evidence/equity-result-body-20261018/index.json)、[03包身份](evidence/equity-result-body-20261018/package-identity.json)。最终远端head/tag/checks在PR144/Issue89实核记录；下一步用户打开03试用结果正文。源码回退591d84b另建工作树，运行回退02整目录；旧包/统一包保留，不合并、发布、清理，不记用户验收。

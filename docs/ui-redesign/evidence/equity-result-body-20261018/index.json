@@ -1,0 +1,113 @@
+{
+  "runtimeSource": "17c5a78a7c7bd5bd19caf5461ebcea2553378c6e",
+  "screenshots": 0,
+  "testExeSha256": "30541f03d070909270780b9882b5a1900426a01bf1a6939b203783c78f9afeff",
+  "archiveSha256": "b7d8a9c63080870e13ecbf2fa5ef0b405d00213ba0275e6b73ea29dd71d0481d",
+  "files": [
+    {
+      "path": "archive-r10.py",
+      "sha256": "c2cedb54d893120384443416801fa486b0eb7889ef69418e01a6cc46281df52c",
+      "bytes": 1340
+    },
+    {
+      "path": "r10-build.log",
+      "sha256": "bbab009111ea573a1a6684ab67ff2f6b270c12c2fcc67b74d113403fac4a9d93",
+      "bytes": 13006
+    },
+    {
+      "path": "r10-business-build.log",
+      "sha256": "f9850a5745dbaad788eafb5c3119c5b082a94db6a647f8c4fe309de258cb4f78",
+      "bytes": 10496
+    },
+    {
+      "path": "r10-commit.txt",
+      "sha256": "daedce90e3c1c8e52c07a26054d5154dc9c8cc5f9891b8705e3424a4db826330",
+      "bytes": 364
+    },
+    {
+      "path": "r10-integrity-final.txt",
+      "sha256": "34f1d2c18d48c1c2f70c773be6c42e9fb21ad279aa5ce6c027a18fc7418a32ac",
+      "bytes": 940
+    },
+    {
+      "path": "r10-native-runner.log",
+      "sha256": "f63a1535825aa1b49b05b648d36c606e5b3899364d6ea553b0c19efdc351ce8e",
+      "bytes": 498
+    },
+    {
+      "path": "r10-native.process.json",
+      "sha256": "7fb779553a533155efbb133fd2432d6454ef2a9eb69cf28ee296e0a48dbd40b2",
+      "bytes": 248
+    },
+    {
+      "path": "r10-native.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "r10-native.txt",
+      "sha256": "4568f50ebb36cc36e652d30484248760a3755911d10d8daecc49cc96903ef4ee",
+      "bytes": 1809
+    },
+    {
+      "path": "r10-offscreen.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "r10-offscreen.txt",
+      "sha256": "563b475eb20398ec58d82a302a13028c8fe1b3fc12056ac205acab43fd4087f5",
+      "bytes": 3816
+    },
+    {
+      "path": "r10-package-start.json",
+      "sha256": "fd1a9cdc02bb1cae840ad7bcaa8f9b10d7e2e1b0d6382ea7f7be9e6d015474a7",
+      "bytes": 739
+    },
+    {
+      "path": "r10-package-start.log",
+      "sha256": "1a74defec12c2d2737961b91c437f19cc808fc3265cf19b5041f4613ea9338d8",
+      "bytes": 1448
+    },
+    {
+      "path": "r10-runtime/health.process.json",
+      "sha256": "5b2815504adf156943814d8ef42e4dea2c5202a48ee1a2c7bf759daccd68752e",
+      "bytes": 397
+    },
+    {
+      "path": "r10-runtime/health.stderr.txt",
+      "sha256": "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+      "bytes": 3
+    },
+    {
+      "path": "r10-runtime/health.stdout.txt",
+      "sha256": "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+      "bytes": 3
+    },
+    {
+      "path": "r10-runtime/matplotlib-cache/fontlist-v330.json",
+      "sha256": "3f5c936dfa66239be2e0b6a05abd525d5d24693910f937a572bd6cec31aa0b47",
+      "bytes": 64408
+    },
+    {
+      "path": "r10-runtime/verify-health.ps1",
+      "sha256": "646ea37665bad66fbcc579fc4b17ea08a0cd5cee08decdece051499efeb71c8d",
+      "bytes": 2453
+    },
+    {
+      "path": "r10-static.log",
+      "sha256": "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b",
+      "bytes": 150
+    },
+    {
+      "path": "run-r10-native.ps1",
+      "sha256": "878bae222078413a01d5685c26559c8858b4904a710cd7a088cf0dd22ccdd1ba",
+      "bytes": 1779
+    },
+    {
+      "path": "verify-r10-package-start.ps1",
+      "sha256": "580edcd6dbf258840104a6570a8e12d5cfd207ac008e7d662ee0e65bd7709f89",
+      "bytes": 4149
+    }
+  ]
+}
