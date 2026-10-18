@@ -29,6 +29,10 @@
 #include <QSaveFile>
 #include <QTextBrowser>
 #include <QTextCursor>
+#include <QTextBlock>
+#include <QTextFragment>
+#include <QTextImageFormat>
+#include <QImage>
 #include <QVBoxLayout>
 #include <cmath>
 #include <functional>
@@ -87,6 +91,49 @@ private:
 
 // Issue91: presentation only. The original engine owns every recommendation,
 // tax amount, threshold and paragraph. Saved HTML is the host's full report.
+class BusinessEntityResultBrowser : public QTextBrowser
+{
+public:
+    explicit BusinessEntityResultBrowser(QWidget* parent):QTextBrowser(parent){}
+    void SetPreview(const QString& html)
+    {
+        m_originals.clear();setHtml(html);
+        for(auto block=document()->begin();block.isValid();block=block.next())for(auto it=block.begin();!it.atEnd();++it) {
+            const auto fragment=it.fragment();if(!fragment.charFormat().isImageFormat())continue;
+            const QString name=fragment.charFormat().toImageFormat().name();
+            const int comma=name.indexOf(',');
+            if(name.startsWith("data:image/png;base64,") && comma>=0)
+                m_originals.insert(name,QImage::fromData(QByteArray::fromBase64(name.mid(comma+1).toLatin1())));
+        }
+        FitImages();
+    }
+protected:
+    void resizeEvent(QResizeEvent* event) override {QTextBrowser::resizeEvent(event);FitImages();}
+private:
+    QMap<QString,QImage> m_originals;
+    bool m_fitting=false;
+    void FitImages()
+    {
+        if(m_fitting)return;m_fitting=true;
+        const qreal dpr=qMax(qreal(1),viewport()->devicePixelRatioF());
+        const qreal available=qMax(qreal(1),viewport()->width()-2*document()->documentMargin()-2);
+        for(auto block=document()->begin();block.isValid();block=block.next())for(auto it=block.begin();!it.atEnd();++it) {
+            const auto fragment=it.fragment();if(!fragment.charFormat().isImageFormat())continue;
+            auto format=fragment.charFormat().toImageFormat();const auto original=m_originals.value(format.name());
+            if(original.isNull())continue;
+            const qreal width=std::floor(qMin(available,original.width()/dpr));
+            const qreal height=width*original.height()/original.width();
+            if(qAbs(format.width()-width)<0.01 && qAbs(format.height()-height)<0.01)continue;
+            // Always resample the original resource, never a previous thumbnail.
+            auto display=original.scaled(qMax(1,qRound(width*dpr)),qMax(1,qRound(height*dpr)),Qt::KeepAspectRatio,Qt::SmoothTransformation);
+            display.setDevicePixelRatio(dpr);document()->addResource(QTextDocument::ImageResource,QUrl(format.name()),display);
+            format.setWidth(width);format.setHeight(height);
+            QTextCursor cursor(document());cursor.setPosition(fragment.position());cursor.setPosition(fragment.position()+fragment.length(),QTextCursor::KeepAnchor);cursor.setCharFormat(format);
+        }
+        m_fitting=false;
+    }
+};
+
 class BusinessEntityPanel : public QWidget
 {
 public:
@@ -154,7 +201,7 @@ public:
         m_copy=new QPushButton(QStringLiteral("复制结果"),this);m_copy->setObjectName("entityCopy");toolbar->addWidget(m_copy);
         m_save=new QPushButton(QStringLiteral("保存测算单"),this);m_save->setObjectName("entitySave");toolbar->addWidget(m_save);
         root->addLayout(toolbar);
-        m_browser=new QTextBrowser(this);m_browser->setObjectName("entityResult");
+        m_browser=new BusinessEntityResultBrowser(this);m_browser->setObjectName("entityResult");
         m_browser->setAccessibleName(QStringLiteral("经营主体类型分析完整正文"));
         m_browser->setOpenExternalLinks(false);m_browser->setMinimumHeight(120);
         m_browser->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
@@ -186,8 +233,7 @@ public:
             // keep the original complete export and the engine oracle intact.
             QString preview=result.detailHtml;
             preview.replace(QRegularExpression("&lt;strong&gt;([^<、。]+)"),QStringLiteral("<strong style='color:#1768B3'>\\1</strong>"));
-            preview.replace("<img width='600'", "<img width='1200'");
-            m_browser->setHtml(preview);m_copy->setEnabled(true);m_save->setEnabled(true);
+            m_browser->SetPreview(preview);m_copy->setEnabled(true);m_save->setEnabled(true);
             m_status->setText(QStringLiteral("评估完成。下方显示完整分析正文。"));
             m_animation->stop();m_animation->start();if(resultChanged)resultChanged();
         });
@@ -272,7 +318,7 @@ private:
     QCheckBox* m_change=nullptr;
     QPushButton *m_calculate=nullptr,*m_copy=nullptr,*m_save=nullptr;
     QLabel* m_status=nullptr;
-    QTextBrowser* m_browser=nullptr;
+    BusinessEntityResultBrowser* m_browser=nullptr;
     CalculatorController* m_controller=nullptr;
     QGraphicsOpacityEffect* m_effect=nullptr;
     QPropertyAnimation* m_animation=nullptr;

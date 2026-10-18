@@ -1,0 +1,10 @@
+********* Start testing of BusinessEntityTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+QINFO  : BusinessEntityTest::initTestCase() Platform "offscreen" DPI 100 DPR 2
+PASS   : BusinessEntityTest::initTestCase()
+QWARN  : BusinessEntityTest::adaptiveResultPreview() This plugin does not support propagateSizeHints()
+QWARN  : BusinessEntityTest::adaptiveResultPreview() QFSFileEngine::open: No file name specified
+PASS   : BusinessEntityTest::adaptiveResultPreview()
+PASS   : BusinessEntityTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 497ms
+********* Finished testing of BusinessEntityTest *********

@@ -1,0 +1,25 @@
+********* Start testing of BusinessEntityTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+QINFO  : BusinessEntityTest::initTestCase() Platform "windows" DPI 96 DPR 1
+PASS   : BusinessEntityTest::initTestCase()
+QINFO  : BusinessEntityTest::originalOracle() Original complete business-entity oracle cases: 564
+PASS   : BusinessEntityTest::originalOracle()
+PASS   : BusinessEntityTest::fullTextAndExport()
+QWARN  : BusinessEntityTest::groupedIndustrySelection() QFSFileEngine::open: No file name specified
+PASS   : BusinessEntityTest::groupedIndustrySelection()
+QWARN  : BusinessEntityTest::adaptiveResultPreview() QFSFileEngine::open: No file name specified
+PASS   : BusinessEntityTest::adaptiveResultPreview()
+QWARN  : BusinessEntityTest::originalRendererProbe() QFSFileEngine::open: No file name specified
+PASS   : BusinessEntityTest::originalRendererProbe()
+PASS   : BusinessEntityTest::clearChangeAndReopen()
+PASS   : BusinessEntityTest::staleReplyAndAuthorization()
+PASS   : BusinessEntityTest::invalidAndBoundaryInputs()
+QWARN  : BusinessEntityTest::layoutAndFeedback() QFSFileEngine::open: No file name specified
+PASS   : BusinessEntityTest::layoutAndFeedback()
+QWARN  : BusinessEntityTest::workspaceLifecycle() QFSFileEngine::open: No file name specified
+QINFO  : BusinessEntityTest::workspaceLifecycle() Captured "C:/Users/22865/Documents/CaishuiDev/worktrees/business-entity-20261017/build/entity-fit-r1/1248.png"
+QINFO  : BusinessEntityTest::workspaceLifecycle() Captured "C:/Users/22865/Documents/CaishuiDev/worktrees/business-entity-20261017/build/entity-fit-r1/1360.png"
+PASS   : BusinessEntityTest::workspaceLifecycle()
+PASS   : BusinessEntityTest::cleanupTestCase()
+Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 9702ms
+********* Finished testing of BusinessEntityTest *********
