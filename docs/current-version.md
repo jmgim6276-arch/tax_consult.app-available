@@ -211,3 +211,33 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 新入口 C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_business_entity_03/START_ABSOLUTE.cmd。最终manifest 51eba979e24857c5ef36227a00054bcd5f60d693143b95bc6932b504185d2af3；EXE 1ec6568aeac2b88048736fe3b8ef5a7722f61e0ad3c94cf0b3f15f6ae2fd1f0a。5564文件全量长度/hash及CHECK_COPY通过，health exit0/1.578秒，0图同EXE/cwd直启响应/版本/包内插件通过、exit0/3.110秒/PID24888释放；START外层未实跑。
 - 新要求替代旧固定两倍图宽，图片适配viewport且不超原图有效像素，完整宽度可见、无横滚；18px/行业面板/原计算/保存不变。离屏12P、DPR2定向3P、原生12P均0F；FIT两尺寸2图已核且额度用尽。源提交远端3 checks FAILURE，均计费/额度未启动。
 - 旧02及统一包清单复核未变；用户验收待记，原动画缺件及人工保存/干净Windows/全产品等价未验保留。下一步用户打开03→智能算税→开公司类型选择检查图片；运行回退旧02，源码另树0219437，文档回退9f49690。不合并/发布/清理。详见[图片适配记录](ui-redesign/BUSINESS_ENTITY_IMAGE_FIT_20261018.md)。
+## 2026-10-17：股权分红转让算税嵌入页（Issue89，模块候选待验）
+
+**本模块最终交接（覆盖本节下方待验过程状态）**：文档证据检查点 `checkpoint/20261017-equity-income-handoff`，运行源码保持 `539a46eee8f59eba670afb16839942479dbc3c7b` / `checkpoint/20261017-equity-income-page`，[PR144](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/144) OPEN Draft。新入口 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_equity_income_01/START_ABSOLUTE.cmd`；manifest `590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c`，EXE `a3127fbe215e94db37cbba4bb737d6241b65b61d0d271e6c1af1b7fb6578de48`。新包仅替换业务EXE，5561声明文件组包及运行后长度/hash核验通过；统一existing_fix_02保留，未替代整批结论。
+
+最终原生R2 11P/0F/0S、exit0、PID17724释放，两尺寸四态8图逐张通过，DPI96/DPR1；新增2/2轮共16图用完，历史2/2仍保留，R1失败证据保留。系统PATH/offscreen健康、149文库/1506合同、四报告安装验证exit0，HTML资源与17/21页PPTX结构通过。实际START原生0图启动2180ms，wrapper2456/app24468 exit0、正常响应关闭、包内qwindows路径/hash匹配、无强停。源码CI FAILURE且job无steps，不记CI通过；文档head在PR/Issue另行实核。详见模块证据及归档。本文档提交同时修复上一个提交本节末尾经过PS默认管道导致的中文问号，产品源码中文未受影响。
+
+下一步请用户打开上述唯一新入口，进入“智能算税→股权分红转让算税”试用直接溢价输入、完整正文、另存和返回；自测完成，用户尚未验收。源码回退另建工作树固定e3d688191af15bfe8bcf53f588d16a1a5405b8f5，运行回退使用existing_fix_02整目录，不覆盖EXE。没有合并、部署、客户发布或清理。
+
+本模块源码检查点 `checkpoint/20261017-equity-income-page`；起点/源码回退 `e3d688191af15bfe8bcf53f588d16a1a5405b8f5`。任务 [Issue89](https://github.com/jmgim6276-arch/caishui-suiyue/issues/89)，父 Issue88，目标分支 `integration/20261017-existing-functionality`；PR140 源码依赖已在起点内，不含 PR121。共享修改按协调回执限定 mainwindow.cpp 股权嵌入/返回/搜索接线，本记录仅末尾追加。
+
+股权页改为主窗口内页面，按用户裁决直接填写转让溢价所得，横向单选/原股东图示/220ms箭头反馈；问号帮助隐藏，原完整正文立即进入结果栏，原公式、HTML另存及其他模块路径保留。162原文样本和18有效身份/模式组合覆盖；原生首轮10P/1F（测试文件框选名问题，OS退出码未取到），保存定向修正后3P/0F、exit0；最终布局离屏3P/0F，跨模块44P/0F、九项静态通过。业务 Release -O2 编译成功，无全局-ffloat-store。新增截图已用1/2轮共8图，原历史2/2保留；最终视觉轮待协调排队，完整包待生成核验。
+
+Runtime仍为本文件顶部统一 existing_fix_02 整包（源码4796a156c58f162790ae065f26479a31c76e8ef5、manifest5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3），不以构建目录冒充交付；候选状态pending。原补充动画资源缺失，仅恢复选择图示反馈；不自编参考资料。不宣称全部报告等价、干净Windows或用户验收。详见 [模块证据](ui-redesign/EQUITY_INCOME_20261017.md)。下一步完成最终原生轮及新包身份/健康/启动验证，提交草稿PR供用户试用；运行回退仍用existing_fix_02完整目录，不合并、不发布、不清理。
+
+## 2026-10-17：股权补充R6–R9（新02候选待生成）
+
+[Issue89](https://github.com/jmgim6276-arch/caishui-suiyue/issues/89)/[PR144](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/144)继续，起点fb4bd4fce763968baf172f3c47a386e5a7d528fb，源码检查点checkpoint/20261017-equity-income-supplement。删除顶部返回/底部说明与个人股东分红页签；结果仅界面隐藏参数尾部，正文16px、蓝标题/绿数字，原文公式/完整HTML导出保留。旧dividend搜索显式转到个人→有限公司分红模式，普通入口草稿、侧栏/Escape保留；共享回执限定原dispatch范围。
+
+本次离屏10P/0F、原生全套11P/0F/0S、exit0、PID24416释放，9502ms、0图；162原文/18组合及旧个人分红数值对照，跨模块44P/0F、九静态、完整业务Release编译通过。新截图追加待用户答复，历史2/2与上一版新增2/2不重置，本次视觉未验。详见[补充记录](ui-redesign/EQUITY_INCOME_SUPPLEMENT_20261017.md)。
+
+Runtime仍为旧01候选539a46e/manifest590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c，旧01及统一existing_fix_02均保留。新02状态pending，下一步独立组包/身份健康及实际START验证后交用户试用。源码回退fb4bd4f另建工作树，运行回退旧01完整目录；不合并、发布或清理，不记用户验收。
+**R6–R9最终交接**：检查点checkpoint/20261017-equity-income-supplement-handoff，Runtime保持f2efcaa262ec17ae9b26680c3616bec090d0ab7b / checkpoint/20261017-equity-income-supplement。唯一新入口C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_equity_income_02/START_ABSOLUTE.cmd；manifest aecab9edce75ac8aed37b62359817ba0488a4d222339c79e6b50322a4c36e9f8，EXE6b94a19f25acc5957f804f31ec9ae8212519508f2e833f1e34b4fc08b5f8564a。5561文件组包及实际运行后全量校验通过，系统PATH/offscreen健康exit0；实际START wrapper2488/app25568 exit0，2647ms，正常响应关闭、包内qwindows路径/hash匹配，0图、无强停，PID释放。
+
+本次原生11P/0F、跨模块44P/0F和九静态通过；新增截图未获答复，本次没有视觉通过结论，旧历史2/2与上一版新增2/2不重置。证据见补充记录及equity-income-supplement-20261017归档；旧四报告证据不冒充本次重跑。源码CI FAILURE且job无steps，最终文档head在PR144/Issue89另行实核。旧01、统一包及输入保留，下一步用户打开新02入口试用这四项调整；未合并、发布、清理，未记用户验收。
+## 2026-10-18：股权结果去包装标题R10
+
+沿PR144/Issue89与591d84b288f096841d5f4b64489c75fa4a537957续做，源码检查点checkpoint/20261018-equity-result-body。仅结果栏开头隐藏用户指明的标题、复核提示及“原版计算过程与说明”；原正文公式数字、16px绿色数值、完整HTML导出及R6–R9保留。私有呈现/测试变动，无共享产品修改。离屏10P/0F（162原文、18组合及其余正文逐字比较）、ui-shell静态与业务Release编译通过；原生及新03候选待验，不新增截图。
+
+Runtime仍为02候选f2efcaa262ec17ae9b26680c3616bec090d0ab7b，03为pending；02与旧包/统一包保留。详见补充记录R10节。下一步集中0图原生保存及03实际START，核身份后交用户试用；本阶段源码回退591d84b另建工作树，运行回退02整目录，不合并发布清理。
+**R10最终交接**：checkpoint/20261018-equity-result-body-handoff，Runtime17c5a78a7c7bd5bd19caf5461ebcea2553378c6e / checkpoint/20261018-equity-result-body。新03入口C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_equity_income_03/START_ABSOLUTE.cmd；manifest2e4cf2b124a2b8ecdd518e9857027382fb7daa7c2d2efb93dc2dbc8942a31025，EXE993053217ef579f3d15918e60154a090930f9128ba6890b5aeba2f9891732b28。5561全量核验及健康exit0；原生11P/0F/0S、PID12156 exit0；实际START wrapper21912/app22940 exit0、响应/plugin匹配、正常退出，分别8707/2234ms，无强停、0图。证据在equity-result-body-20261018归档，本文档不改运行源码；远端head/tag/CI状态在PR144/Issue89实核。旧02和统一包保留，下一步用户用03试用结果正文；本次无新增截图视觉结论，不合并发布清理，不记用户验收。

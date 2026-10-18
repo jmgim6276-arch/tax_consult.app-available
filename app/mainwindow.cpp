@@ -402,12 +402,22 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     scrollArea->setFrameShape(QFrame::NoFrame);
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scrollArea->setWidgetResizable(true);
+    QWidget* modulePage = scrollArea;
 
     if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
+        // Keep SmartTaxWorkspace directly inside its original scroll area:
+        // existing scene sizing/scroll restoration relies on that parent chain.
+        auto equityPages = new QStackedWidget(m_workspaceStack);
+        equityPages->setObjectName("equityIncomeWorkspaceStack");
+        equityPages->addWidget(scrollArea);
+        modulePage = equityPages;
         SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
         m_smartTax=smartTax;
         connect(smartTax,&SmartTaxWorkspace::ScenarioChanged,this,
-            [this](const QString& id){UpdateSidebarResources(id);});
+            [this, equityPages, scrollArea](const QString& id){
+                equityPages->setCurrentWidget(scrollArea);
+                UpdateSidebarResources(id);
+            });
         connect(m_headerSearch,&QLineEdit::textChanged,smartTax,&SmartTaxWorkspace::SetSearchQuery);
         smartTax->SetAuthorization(m_authorization);
         const QMap<QString, std::function<QDialog*()>> calculatorFactories = {
@@ -422,11 +432,20 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
             {"qlwbc", [this]() { return CreateCalculatorDialog<QLWBCDlg>(this, m_authorization); }},
             {"qgth", [this]() { return CreateCalculatorDialog<QGTHDlg>(this, m_authorization); }},
             {"qkpjs", [this]() { return CreateCalculatorDialog<QKPJSDlg>(this, m_authorization); }},
-            {"qgq", [this]() { return CreateCalculatorDialog<QGQDlg>(this, m_authorization); }}
+            {"qgq", [this, equityPages, scrollArea, smartTax]() {
+                auto page = new QGQDlg(equityPages);
+                page->SetEmbedded(); page->SetAuthorization(m_authorization);
+                equityPages->addWidget(page);
+                connect(page, &QGQDlg::BackRequested, this, [equityPages, scrollArea, smartTax]() {
+                    equityPages->setCurrentWidget(scrollArea);
+                    smartTax->ShowHome();
+                });
+                return page;
+            }}
         };
         QMap<QString, QDialog*> calculatorDialogs;
         connect(smartTax, &SmartTaxWorkspace::CalculatorDialogRequested, this,
-                [this, calculatorFactories, calculatorDialogs](const QString& id) mutable {
+                [this, equityPages, calculatorFactories, calculatorDialogs](const QString& id) mutable {
             if (m_authorization && !m_authorization->Allows("smart-tax")) return;
             const QString key = id == "equity-income" || id == "dividend" ? "qgq" : id;
             const auto factory = calculatorFactories.constFind(key);
@@ -436,7 +455,22 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
                 dialog = factory.value()();
                 calculatorDialogs.insert(key, dialog);
             }
-            if (key == "qgq") static_cast<QGQDlg*>(dialog)->Session()->Activate(id == "dividend" ? "dividend" : "equity-income");
+            if (key == "qgq") {
+                for (int row = 0; row < m_moduleList->count(); ++row)
+                    if (m_moduleList->item(row)->data(Qt::UserRole).toString() == "smart-tax") {
+                        m_moduleList->setCurrentRow(row);
+                        ActivateModule(row);
+                        break;
+                    }
+                auto session = static_cast<QGQDlg*>(dialog)->Session();
+                session->Activate("equity-income");
+                if (id == "dividend")
+                    session->SetValues("equity-income", {{"mode", 0}, {"investor", 0}, {"target", 0}});
+                equityPages->setCurrentWidget(dialog);
+                UpdateSidebarResources("equity-income");
+                dialog->setFocus(Qt::OtherFocusReason);
+                return;
+            }
             dialog->show(); dialog->raise(); dialog->activateWindow();
         });
         scrollArea->setWidget(smartTax);
@@ -462,8 +496,8 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         connect(workspace, &AnalysisWorkspace::ReviewRequested, this, &MainWindow::ReviewRequested);
         connect(workspace, &AnalysisWorkspace::ExportRequested, this, &MainWindow::ExportRequested);
     }
-    m_workspacePages.insert(definition.id, scrollArea);
-    m_workspaceStack->addWidget(scrollArea);
+    m_workspacePages.insert(definition.id, modulePage);
+    m_workspaceStack->addWidget(modulePage);
 
     const QString displayTitle = definition.id == "financial-statements" ? QStringLiteral("财税体检") :
         definition.id == "purchase-sales-invoices" ? QStringLiteral("票据处理") : definition.title;
