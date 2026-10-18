@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-18：统一包周转缓存修复（新候选待验）
+
+当前源码检查点 `checkpoint/20261018-report-center-cache-fix`，base/源码回退70b523819e10086719501a76aaba42fc9a754d20。四模块与六报告入口范围不变。01完整包健康/安装通过、周转8P，但周转后sitecustomize.pyc由清单5ed0bda1…变为8d402349…，01保留作失败证据，不交付。嵌入式Python隔离模式忽略环境变量，周转进程补显式-B；重编生产EXE与周转测试退出0，修后8P且缓存hash不变。
+
+02候选待构建与完整验证，Runtime pending。旧invoice_fix_02该缓存也已漂移，新包仅从existing_fix_02取清单完全匹配的同一文件（294字节/SHA256 5ed0bda1cff461bc6e80d3fffd97cefde27a7b317db53cc118b15cbece9013c0），其他资源逐项验证原清单；旧包不改。下一步02包health/安装/周转/实际START及前后全量hash，再合主线。旧主线回退2dfc08fda9b6a750fe7060828d6166358ebc8ce2。现役说明同步当前六入口及票据能力；不清理、不客户发布。
+
 ## 2026-10-18：四模块统一整合与六类报告中心（源码验证，完整包待验）
 
 [Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。用户“合并.txt”授权PR142–145固定提交整合，另明确移除视频课程、报告中心先接已有入口。本阶段检查点`checkpoint/20261018-report-center-source`，base为四模块整合435a554，公共起点e3d688191af15bfe8bcf53f588d16a1a5405b8f5；主线回退2dfc08fda9b6a750fe7060828d6166358ebc8ce2。四模块来源、六入口/输出/权限映射见[整合记录](REPORT_CENTER_INTEGRATION_20261018.md)。尚未宣称远端合main。

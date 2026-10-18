@@ -113,7 +113,7 @@ public:
             });
         QTimer::singleShot(timeoutMs, this, [this, id] { if (id == sequence && process) Cancel(QStringLiteral("处理超时，未保存文件。")); });
         message = QStringLiteral("正在生成商品周转 Excel…"); Refresh();
-        current->start(python, {"-I", "-S", script});
+        current->start(python, {"-I", "-B", "-S", script});
     }
 protected:
     void hideEvent(QHideEvent* event) override { if (process) Cancel(QStringLiteral("已停止生成。")); QWidget::hideEvent(event); }
