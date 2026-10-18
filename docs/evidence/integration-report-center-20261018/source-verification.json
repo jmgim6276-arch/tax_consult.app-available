@@ -1,0 +1,22 @@
+{
+  "base": "e3d688191af15bfe8bcf53f588d16a1a5405b8f5",
+  "mergedStage": "435a554",
+  "exeSha256": "2ca36bc7a1e25c666c0600527fcc184fc6d1180283ba74b4aa62190b2ef28927",
+  "build": "Qt5.9 MinGW5.3 i686 Release -O2; no global -ffloat-store",
+  "businessBuildExit": 0,
+  "reportCenterOffscreen": 5,
+  "reportCenterNative": 5,
+  "crossModule": 44,
+  "businessEntity": 12,
+  "equityIncomeNative": 11,
+  "equityAutoOpenNative": 6,
+  "invoiceQueuedMain": 5,
+  "staticChecks": 9,
+  "failuresRetained": [
+    "Qt5.9 test compile qEnvironmentVariable unavailable; replaced qgetenv",
+    "initial test launch plugin path absent; own PID8408 ended",
+    "old equity-review test assumes initial rows; access violation",
+    "auto-open test held old table after reset; reacquire current table with unchanged assertions",
+    "equity test print wrapper GBK encoding failed after actual test exit0; logs preserved"
+  ]
+}

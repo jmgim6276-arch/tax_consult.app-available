@@ -87,6 +87,9 @@ private slots:
                 dialog->button(QMessageBox::Yes)->click();
         });
         workspace->findChild<QPushButton*>("smartTaxClearResult")->click();
+        // Reset rebuilds the form; the pre-reset table pointer is no longer valid.
+        table=workspace->findChild<QTableWidget*>("smartTaxShareholders");
+        QVERIFY(table);
         QCOMPARE(table->rowCount(),0);QVERIFY(workspace->ResultHtml().isEmpty());
         QVERIFY(!result->toPlainText().contains(QStringLiteral("分析报告已生成")));
         QCOMPARE(opened.size(),2);

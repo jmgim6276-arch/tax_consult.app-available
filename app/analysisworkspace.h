@@ -35,6 +35,7 @@ public:
     explicit AnalysisWorkspace(const AnalysisModuleDefinition& definition, QWidget* parent = 0);
 
     QString ModuleId() const;
+    void FocusReportEntry(const QString& reportId);
     void SetAuthorization(WorkAuthorization* authorization);
     QStringList SelectedFiles() const;
     AnalysisParameters SelectedParameters() const;

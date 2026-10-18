@@ -1,5 +1,14 @@
 # 当前版本与下次续做
 
+## 2026-10-18：四模块统一整合与六类报告中心（源码验证，完整包待验）
+
+[Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。用户“合并.txt”授权PR142–145固定提交整合，另明确移除视频课程、报告中心先接已有入口。本阶段检查点`checkpoint/20261018-report-center-source`，base为四模块整合435a554，公共起点e3d688191af15bfe8bcf53f588d16a1a5405b8f5；主线回退2dfc08fda9b6a750fe7060828d6166358ebc8ce2。四模块来源、六入口/输出/权限映射见[整合记录](REPORT_CENTER_INTEGRATION_20261018.md)。尚未宣称远端合main。
+
+完整业务Release编译exit0；报告中心离屏5P/原生5P，两尺寸2张图完整；跨模块44P、公司类型12P、股权收入原生11P、股权自动打开原生6P、票据真实queued主窗5P，九静态通过。旧股权测试假设初始两行失效及专用测试重置后持旧表指针的崩溃均保留；后者仅修测试重新取表，产品未改。证据`docs/evidence/integration-report-center-20261018`，不称全部历史套件通过。
+
+新统一完整包pending，资源固定继承invoice_fix_02 manifest124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5全部5564项，含PDF worker及周转worker/template。当前旧统一Runtime4796a156c58f162790ae065f26479a31c76e8ef5和完整existing_fix_02保留。下一步组新包、health/匿名财税四报告、实际START、资源全量核验，再合主线并更新唯一入口。R10、生产账号、干净Windows、统一包用户验收未完成；不清理、不客户发布。
+
+
 ## 2026-10-17：本机续开发与PPT缓存修复（本机候选已验证，待用户试用）
 
 任务[Issue87](https://github.com/jmgim6276-arch/caishui-suiyue/issues/87)，源码起点/回退`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`。修复源码检查点`checkpoint/20261017-local-ppt-bytecode` / `4796a156c58f162790ae065f26479a31c76e8ef5`；本次仅补验证记录，交接检查点`checkpoint/20261017-local-development-handoff`，app树保持`6489fcd16b610af422fffae9e528729638f4ca43`。Qt5.9/MinGW5.3 i686、Rust1.88、开发Python3.11与PowerShell7已配置；原基线业务EXE全新编译，修复后增量编译及部署退出0。9项静态、原跨模块44P/0F/0S、Rust解析器3P/0F及release构建通过。仅修复原版PPT进程写字节码缓存：真实Execute回归修复前exit2、修复后exit0；公式/正文/UI未改。

@@ -159,3 +159,5 @@ include(dialogs/dialogs.pri)
 # Issue 69: property-sale presentation dependency.
 HEADERS += propertysalepanel.h
 HEADERS += procurementpanel.h
+
+HEADERS += reportcenterpage.h

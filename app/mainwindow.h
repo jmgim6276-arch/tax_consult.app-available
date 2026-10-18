@@ -72,11 +72,12 @@ protected:
 
 private slots:
     void ActivateModule(int row);
-    void ShowCoursesPage();
+    void ShowReportCenterPage();
 
 private:
     AnalysisWorkspace* FindWorkspace(const QString& moduleId) const;
     void ShowAccountPage();
+    void OpenReportEntry(const QString& moduleId, const QString& reportId);
     void SetSidebarCollapsed(bool collapsed);
     void UpdateSidebarResources(const QString& scenarioId);
 
@@ -90,8 +91,8 @@ private:
     QLineEdit* m_headerSearch = nullptr;
     SmartTaxWorkspace* m_smartTax = nullptr;
     QPushButton* m_sidebarToggle = nullptr;
-    QPushButton* m_courseButton = nullptr;
-    QWidget* m_coursePage = nullptr;
+    QPushButton* m_reportCenterButton = nullptr;
+    QWidget* m_reportCenterPage = nullptr;
     QMap<QString, AnalysisWorkspace*> m_workspaces;
     QMap<QString, QWidget*> m_workspacePages;
     WorkAuthorization* m_authorization;

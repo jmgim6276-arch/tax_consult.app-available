@@ -1336,3 +1336,21 @@ void AnalysisWorkspace::OpenGeneratedReport()
     else
         m_resultPage->SetExportStatus(QStringLiteral("报告已生成，未能打开。请检查 HTML 或 PPTX 的默认程序后点击“再次打开报告”。"), true);
 }
+
+void AnalysisWorkspace::FocusReportEntry(const QString& reportId)
+{
+    // Navigation preserves imports/results and never starts a report or an export.
+    setProperty("reportCenterTarget", reportId);
+    if (m_invoiceTabs) {
+        m_invoiceTabs->setCurrentIndex(1);
+        QPushButton* target = reportId == "turnover"
+            ? findChild<QPushButton*>("invoiceTurnoverSettings") : m_generateButton;
+        if (target) target->setFocus(Qt::OtherFocusReason);
+    } else if (m_definition.id == "financial-statements") {
+        QPushButton* target = m_resultPage->findChild<QPushButton*>(
+            reportId == "tax" ? "exportTaxReportButton" : "exportReportButton");
+        if (target && target->isVisible()) target->setFocus(Qt::OtherFocusReason);
+        else if (QPushButton* import = findChild<QPushButton*>("financialImportButton"))
+            import->setFocus(Qt::OtherFocusReason);
+    }
+}

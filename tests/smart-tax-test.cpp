@@ -3783,14 +3783,14 @@ void SmartTaxTest::shellNavigationAndHomeFeatures()
     QVERIFY(qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE") || window.grab().save("capture/u4-main-invoice-unavailable-1120.png"));
     window.resize(1360,860);
     auto secondary=window.findChildren<QPushButton*>("secondaryNavigation"); QCOMPARE(secondary.size(),2);
-    QPushButton* course=nullptr;QPushButton* account=nullptr;
+    QPushButton* reports=nullptr;QPushButton* account=nullptr;
     for(QPushButton* button:secondary) {
-        if(button->text()==QStringLiteral("视频课程")) course=button;
+        if(button->text()==QStringLiteral("报告中心")) reports=button;
         if(button->text()==QStringLiteral("我的")) account=button;
     }
-    QVERIFY(course && account);
-    course->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("courseUnavailablePage"));
-    QVERIFY(qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE") || window.grab().save("capture/u5-course-empty-1360.png"));
+    QVERIFY(reports && account);
+    reports->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("reportCenterPage"));
+    QVERIFY(qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE") || window.grab().save("capture/u5-report-center-1360.png"));
     account->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("accountUnavailablePage"));
     QVERIFY(qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE") || window.grab().save("capture/u5-account-shell-1360.png"));
     QTest::mouseClick(menu->viewport(),Qt::LeftButton,Qt::NoModifier,

@@ -1,0 +1,18 @@
+********* Start testing of InvoiceMainTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : InvoiceMainTest::initTestCase()
+PASS   : InvoiceMainTest::workerAuthorizationBoundary()
+QWARN  : InvoiceMainTest::actualQueuedImportAndGeometry() QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : InvoiceMainTest::actualQueuedImportAndGeometry() QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : InvoiceMainTest::actualQueuedImportAndGeometry() QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : InvoiceMainTest::actualQueuedImportAndGeometry() QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : InvoiceMainTest::actualQueuedImportAndGeometry() This plugin does not support propagateSizeHints()
+PASS   : InvoiceMainTest::actualQueuedImportAndGeometry()
+PASS   : InvoiceMainTest::authorizationRevisionAndStaleReplies()
+PASS   : InvoiceMainTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 1394ms
+********* Finished testing of InvoiceMainTest *********
