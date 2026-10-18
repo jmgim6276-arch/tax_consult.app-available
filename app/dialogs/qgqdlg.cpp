@@ -1,146 +1,246 @@
 #include "qgqdlg.h"
 #include "ui_qgqdlg.h"
 #include "calculatordialogsession.h"
-#include "sourceinfodialog.h"
+#include <QButtonGroup>
+#include <QComboBox>
 #include <QDoubleValidator>
-#include <QFontDatabase>
-#include <QFormLayout>
-#include <QHBoxLayout>
+#include <QGridLayout>
 #include <QHideEvent>
+#include <QLineEdit>
+#include <QPainter>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QRegularExpression>
 #include <QScrollArea>
-#include <QSignalBlocker>
+#include <QStyle>
+#include <QTabBar>
+#include <QTextCursor>
+#include <QToolButton>
+#include <QVariantAnimation>
 #include <cmath>
 
 namespace {
-bool MoneyCents(const QString& text, qint64& cents)
+// Original pictures are already embedded. The diagram describes the selection,
+// not a calculated result; its short arrow animation stops when hidden.
+class InvestmentDiagram : public QWidget
 {
-    static const QRegularExpression money(QStringLiteral("^[0-9]+(?:\\.[0-9]{1,2})?$"));
-    bool ok = false;
-    const double value = text.trimmed().toDouble(&ok);
-    if (!ok || !std::isfinite(value) || value > 1000000000000.0 || !money.match(text.trimmed()).hasMatch()) return false;
-    cents = qRound64(value * 100.0);
-    return true;
+public:
+    explicit InvestmentDiagram(QWidget* parent) : QWidget(parent), m_animation(this) {
+        setObjectName("equityInvestmentDiagram");
+        setMinimumSize(360, 132); setMaximumWidth(440);
+        m_animation.setDuration(220); m_animation.setStartValue(0.35); m_animation.setEndValue(1.0);
+        m_animation.setEasingCurve(QEasingCurve::OutCubic);
+        connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+            m_progress = value.toReal(); update();
+        });
+    }
+    void SetSelection(int investor, int target) {
+        m_investor = investor;
+        const QStringList investors = {QStringLiteral("个人股东"), QStringLiteral("有限公司股东"),
+            QStringLiteral("个人独资企业股东"), QStringLiteral("合伙企业股东")};
+        const QStringList targets = {QStringLiteral("有限公司"), QStringLiteral("合伙企业"), QStringLiteral("个人独资企业")};
+        m_investorText = investors.value(investor, QStringLiteral("请选择投资者"));
+        m_targetText = targets.value(target, QStringLiteral("请选择被投资者"));
+        setAccessibleName(m_investorText + QStringLiteral("投资") + m_targetText);
+        m_animation.stop(); m_progress = 1.0;
+        if (isVisible() && style()->styleHint(QStyle::SH_Widget_Animate, nullptr, this)) m_animation.start();
+        update();
+    }
+protected:
+    void hideEvent(QHideEvent* event) override {
+        m_animation.stop(); m_progress = 1.0; QWidget::hideEvent(event);
+    }
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this); p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(QPen(QColor("#BFC9D5"), 1)); p.setBrush(QColor("#F3F7FC"));
+        p.drawRoundedRect(rect().adjusted(1, 1, -1, -1), 10, 10);
+        const QStringList icons = {"equity-natural", "equity-limited", "equity-sole", "equity-partnership"};
+        const QPixmap icon(":/smart-tax/" + icons.value(m_investor));
+        const int center = width() / 2;
+        if (!icon.isNull()) p.drawPixmap(center - 94, 10, 44, 44, icon);
+        QFont textFont = font(); textFont.setPixelSize(15); p.setFont(textFont);
+        p.setPen(QColor("#24313E"));
+        p.drawText(QRect(center - 42, 10, 235, 44), Qt::AlignVCenter | Qt::AlignLeft, m_investorText);
+        p.setPen(QColor("#185FAF")); p.drawText(QRect(center - 75, 55, 58, 30), Qt::AlignCenter, QStringLiteral("投资"));
+        const int tip = 63 + qRound(22 * m_progress);
+        p.setPen(QPen(QColor("#1F6FEB"), 3)); p.drawLine(center, 57, center, tip);
+        p.setBrush(QColor("#1F6FEB"));
+        QPolygon arrow; arrow << QPoint(center - 5, tip - 6) << QPoint(center + 5, tip - 6) << QPoint(center, tip);
+        p.drawPolygon(arrow);
+        p.setPen(Qt::NoPen); p.setBrush(QColor("#E8F1FF"));
+        p.drawRoundedRect(QRect(center - 120, 93, 240, 30), 6, 6);
+        p.setPen(QColor("#185FAF")); textFont.setBold(true); p.setFont(textFont);
+        p.drawText(QRect(center - 120, 93, 240, 30), Qt::AlignCenter, m_targetText);
+    }
+private:
+    QVariantAnimation m_animation;
+    int m_investor = 0;
+    qreal m_progress = 1.0;
+    QString m_investorText, m_targetText;
+};
+
+QWidget* ChoiceRow(QComboBox* model, const QStringList& names, QWidget* parent)
+{
+    auto row = new QWidget(parent);
+    auto layout = new QHBoxLayout(row); layout->setContentsMargins(0, 0, 0, 0); layout->setSpacing(18);
+    auto group = new QButtonGroup(row);
+    model->setParent(row); model->hide(); // Preserve the session value/invalidation boundary.
+    for (int i = 0; i < model->count(); ++i) {
+        auto choice = new QRadioButton(names.value(i, model->itemText(i)), row);
+        choice->setObjectName(model->objectName() + "_choice_" + QString::number(i));
+        choice->setMinimumHeight(28); choice->setToolTip(model->toolTip());
+        choice->setChecked(i == model->currentIndex()); group->addButton(choice, i); layout->addWidget(choice);
+    }
+    layout->addStretch();
+    QObject::connect(group, QOverload<int>::of(&QButtonGroup::buttonClicked), model, &QComboBox::setCurrentIndex);
+    QObject::connect(model, QOverload<int>::of(&QComboBox::currentIndexChanged), row, [group](int index) {
+        group->setExclusive(false);
+        for (auto button : group->buttons()) button->setChecked(group->id(button) == index);
+        group->setExclusive(true);
+    });
+    return row;
 }
 }
 
 QGQDlg::QGQDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGQDlg)
 {
-    ui->setupUi(this);
-    setObjectName("qgqDialog");
+    ui->setupUi(this); setObjectName("qgqDialog");
     ui->verticalLayout->setStretch(1, 1);
+    setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
     setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));
     setStyleSheet(QStringLiteral(
         "QDialog#qgqDialog {background:#F3F5F7;color:#24313E;}"
         "QDialog#qgqDialog QTabWidget::pane,QWidget#calculatorPage_equity-income,QWidget#calculatorPage_dividend {background:#FFFFFF;}"
         "QDialog#qgqDialog QScrollArea,QWidget#equityInputForm {background:#FFFFFF;}"
-        "QLabel {color:#24313E;} QLineEdit,QComboBox,QPlainTextEdit {background:#FFFFFF;color:#24313E;border:1px solid #BFC9D5;border-radius:5px;padding:4px 8px;}"
+        "QLabel,QRadioButton {color:#24313E;} QLineEdit,QComboBox,QPlainTextEdit {background:#FFFFFF;color:#24313E;border:1px solid #BFC9D5;border-radius:5px;padding:4px 8px;}"
         "QLineEdit:focus,QComboBox:focus,QPlainTextEdit:focus {border-color:#4C8DD9;}"
-        "QLineEdit:read-only {background:#F3F5F7;} QComboBox {padding-right:28px;}"
         "QPushButton {color:#185FAF;background:#FFFFFF;border:1px solid #BFC9D5;border-radius:5px;padding:6px 10px;}"
         "QPushButton:hover {background:#EFF6FF;} QPushButton:focus {border-color:#4C8DD9;}"
         "QPushButton[primary=\"true\"] {background:#1F6FEB;color:#FFFFFF;border-color:#1F6FEB;}"
         "QPushButton[primary=\"true\"]:hover {background:#195FC9;}"
         "QPushButton:disabled {color:#596572;background:#E1E5EA;border-color:#D6DCE3;}"));
-    m_session = new CalculatorDialogSession(ui->tabs, {"equity-income", "dividend"}, this);
-    auto dividendInfo = new QPushButton(QStringLiteral("混合持股分红汇总 · 原版说明"), this);
-    dividendInfo->setObjectName("sourceInfo_qgqfhzrjsdlg");
-    dividendInfo->setAccessibleName(QStringLiteral("查看原版混合持股分红汇总历史说明"));
-    ui->footer->insertWidget(1, dividendInfo);
-    connect(dividendInfo, &QPushButton::clicked, this, [this] {
-        SourceInfoDialog dialog("qgqfhzrjsdlg", this); dialog.exec();
-    });
+    m_session = new CalculatorDialogSession(ui->tabs, {"equity-income"}, this);
+    ui->tabs->tabBar()->hide();
     m_mode = findChild<QComboBox*>("calculatorInput_equity-income_mode");
     m_gross = findChild<QLineEdit*>("calculatorInput_equity-income_gross");
-    for (auto scroll : ui->tabs->findChildren<QScrollArea*>()) scroll->widget()->setObjectName("equityInputForm");
-    auto form = qobject_cast<QFormLayout*>(m_gross->parentWidget()->parentWidget()->layout());
-    m_grossLabel = qobject_cast<QLabel*>(form->labelForField(m_gross->parentWidget()));
-    form->insertRow(4, ui->transferDetails);
-    ui->transferDetails->show();
-    auto investor = findChild<QComboBox*>("calculatorInput_equity-income_investor");
-    investor->setItemText(0, QStringLiteral("个人（自然人）"));
-    investor->setItemText(1, QStringLiteral("企业（有限公司）"));
-    investor->setItemText(2, QStringLiteral("企业（个人独资企业）"));
-    investor->setItemText(3, QStringLiteral("企业（合伙企业）"));
-    for (QLineEdit* edit : {ui->price, ui->cost}) {
-        auto validator = new QDoubleValidator(0, 1000000000000.0, 2, edit);
-        validator->setLocale(QLocale::c()); validator->setNotation(QDoubleValidator::StandardNotation);
-        edit->setValidator(validator);
-        edit->setToolTip(QStringLiteral("填写本次转让部分的金额，最多两位小数；没有投资成本请明确填 0。"));
-    }
-    auto shareValidator = new QDoubleValidator(0, 100, 4, ui->share);
-    shareValidator->setLocale(QLocale::c()); shareValidator->setNotation(QDoubleValidator::StandardNotation);
-    ui->share->setValidator(shareValidator);
-    QFont outputFont = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    outputFont.setPixelSize(13); outputFont.setStyleHint(QFont::Monospace);
-    for (auto output : findChildren<QPlainTextEdit*>()) {
-        output->setFont(outputFont);
-        output->document()->setDefaultFont(outputFont);
-        output->setAccessibleName(QStringLiteral("股权所得计算过程"));
-    }
-    for (QLineEdit* edit : {ui->seller, ui->buyer, ui->price, ui->cost, ui->share}) {
-        connect(edit, &QLineEdit::textChanged, this, &QGQDlg::UpdateTransfer);
-        connect(edit, &QLineEdit::returnPressed, this, [this] {
-            findChild<QPushButton*>("calculatorCalculate_equity-income")->click();
-        });
-    }
-    connect(ui->relationship, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &QGQDlg::UpdateTransfer);
-    connect(m_mode, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &QGQDlg::UpdateTransfer);
-    m_session->SetPreflight("equity-income", [this] { return ValidateTransfer(); });
-    connect(m_session, &CalculatorDialogSession::AccessDenied, this, [this] {
-        for (QLineEdit* edit : {ui->seller, ui->buyer, ui->price, ui->cost, ui->share}) {
-            const QSignalBlocker blocker(edit); edit->clear();
+    BuildReferenceLayout();
+    auto validator = new QDoubleValidator(0, 1000000000000.0, 2, m_gross);
+    validator->setLocale(QLocale::c()); validator->setNotation(QDoubleValidator::StandardNotation);
+    m_gross->setValidator(validator); m_gross->setMaxLength(18);
+    m_gross->setToolTip(QStringLiteral("直接填写本次分红收入或股权转让的溢价所得，单位为元，最多两位小数。"));
+    m_session->SetPreflight("equity-income", [this] { return ValidateAmount(); });
+    // Results are available in full immediately; no second report/window or
+    // character-by-character wait is needed to read or save the result.
+    connect(m_session, &CalculatorDialogSession::CalculationShown, this, [this](const QString& id) {
+        findChild<QPushButton*>("calculatorShowAll_" + id)->click();
+        auto output = findChild<QPlainTextEdit*>("calculatorOutput_" + id);
+        QString text = output->toPlainText();
+        const int parameters = text.lastIndexOf(QStringLiteral("\n本次参数（金额：元）"));
+        if (parameters >= 0) text.truncate(parameters);
+        QStringList lines = text.split('\n');
+        const QStringList presentationHeaders = {
+            QStringLiteral("股权分红与转让"),
+            QStringLiteral("按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。"),
+            QStringLiteral("原版计算过程与说明")};
+        while (!lines.isEmpty() && presentationHeaders.contains(lines.first())) lines.removeFirst();
+        text = lines.join('\n');
+        output->setPlainText(text);
+        // Presentation only: keep the session's complete original export HTML.
+        static const QRegularExpression numbers(QStringLiteral("[0-9]+(?:\\.[0-9]+)?(?:%|‰)?"));
+        auto matches = numbers.globalMatch(text);
+        while (matches.hasNext()) {
+            const auto match = matches.next();
+            QTextCursor cursor(output->document()); cursor.setPosition(match.capturedStart());
+            cursor.setPosition(match.capturedEnd(), QTextCursor::KeepAnchor);
+            QTextCharFormat format; format.setForeground(QColor("#087F5B")); format.setFontWeight(QFont::DemiBold);
+            cursor.mergeCharFormat(format);
         }
-        m_dividendAmount.clear();
-        { const QSignalBlocker blocker(ui->relationship); ui->relationship->setCurrentIndex(0); }
-        m_session->SetContext("equity-income", QStringList());
+        output->moveCursor(QTextCursor::Start);
+        auto page = findChild<QWidget*>("calculatorPage_" + id);
+        for (auto label : page->findChildren<QLabel*>(QString(), Qt::FindDirectChildrenOnly))
+            if (label->text().startsWith(QStringLiteral("计算完成"))) label->setText(QStringLiteral("计算完成。"));
     });
-    connect(ui->close, &QPushButton::clicked, this, &QDialog::close);
-    m_mode->setCurrentIndex(m_mode->findData(1.0));
-    UpdateTransfer();
+    connect(m_mode, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &QGQDlg::UpdatePresentation);
+    for (const QString& field : {QString("investor"), QString("target")})
+        connect(findChild<QComboBox*>("calculatorInput_equity-income_" + field),
+            QOverload<int>::of(&QComboBox::currentIndexChanged), this, &QGQDlg::UpdatePresentation);
+    m_mode->setCurrentIndex(m_mode->findData(1.0)); UpdatePresentation();
+}
+
+void QGQDlg::BuildReferenceLayout()
+{
+    ui->intro->setText(QStringLiteral("股权分红 / 转让缴税计算"));
+    QFont titleFont = font(); titleFont.setPixelSize(18); titleFont.setBold(true); ui->intro->setFont(titleFont);
+    ui->intro->setAlignment(Qt::AlignCenter);
+    ui->scope->setText(QStringLiteral("金额单位：元。转让模式直接填写本次股权转让溢价所得。"));
+    auto page = findChild<QWidget*>("calculatorPage_equity-income");
+    auto scroll = page->findChild<QScrollArea*>(); QWidget* oldForm = scroll->takeWidget();
+    auto form = new QWidget(scroll); form->setObjectName("equityInputForm");
+    auto grid = new QGridLayout(form); grid->setContentsMargins(14, 8, 14, 8);
+    grid->setHorizontalSpacing(18); grid->setVerticalSpacing(6);
+    // takeWidget removes the old form from this dialog's child tree.
+    auto investor = oldForm->findChild<QComboBox*>("calculatorInput_equity-income_investor");
+    auto target = oldForm->findChild<QComboBox*>("calculatorInput_equity-income_target");
+    auto rate = oldForm->findChild<QComboBox*>("calculatorInput_equity-income_incomeRate");
+    auto label = [form](const QString& text) { auto value = new QLabel(text, form); value->setMinimumWidth(112); return value; };
+    grid->addWidget(label(QStringLiteral("模式选择：")), 0, 0);
+    grid->addWidget(ChoiceRow(m_mode, {QStringLiteral("分红"), QStringLiteral("股权转让")}, form), 0, 1);
+    auto amountRow = new QWidget(form); auto amountLayout = new QHBoxLayout(amountRow); amountLayout->setContentsMargins(0, 0, 0, 0);
+    m_grossLabel = new QLabel(amountRow); m_grossLabel->setBuddy(m_gross);
+    amountLayout->addWidget(m_grossLabel); amountLayout->addWidget(m_gross); amountLayout->addWidget(new QLabel(QStringLiteral("元"), amountRow));
+    m_gross->setMinimumWidth(120); grid->addWidget(amountRow, 0, 2);
+    grid->addWidget(label(QStringLiteral("投资者身份：")), 1, 0);
+    grid->addWidget(ChoiceRow(investor, {QStringLiteral("个人"), QStringLiteral("有限公司"), QStringLiteral("个人独资企业"), QStringLiteral("合伙企业")}, form), 1, 1, 1, 2);
+    m_rateRow = new QWidget(form); auto rateLayout = new QHBoxLayout(m_rateRow); rateLayout->setContentsMargins(0, 0, 0, 0); rateLayout->setSpacing(18);
+    rateLayout->addWidget(label(QStringLiteral("投资者公司性质：")));
+    rateLayout->addWidget(ChoiceRow(rate, {}, m_rateRow), 1); grid->addWidget(m_rateRow, 2, 0, 1, 3);
+    grid->addWidget(label(QStringLiteral("被投资者身份：")), 3, 0);
+    grid->addWidget(ChoiceRow(target, {QStringLiteral("有限公司"), QStringLiteral("合伙企业"), QStringLiteral("个人独资企业（仅自然人）")}, form), 3, 1, 1, 2);
+    m_diagram = new InvestmentDiagram(form); grid->addWidget(m_diagram, 4, 0, 1, 3, Qt::AlignHCenter);
+    grid->setColumnStretch(2, 1); scroll->setWidget(form);
+    scroll->setMinimumHeight(290); scroll->setMaximumHeight(310);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    delete oldForm; // Every session field has been moved; discard obsolete labels and help rows.
+    for (auto help : findChildren<QToolButton*>()) if (help->objectName().startsWith("calculatorFieldHelp_")) help->hide();
+    for (auto help : findChildren<QPushButton*>()) if (help->objectName().startsWith("calculatorHelp_")) help->hide();
+    for (auto button : findChildren<QPushButton*>()) if (button->objectName().startsWith("calculatorShowAll_")) button->hide();
+    QFont outputFont(QStringLiteral("Microsoft YaHei UI"));
+    outputFont.setPixelSize(16);
+    for (auto output : findChildren<QPlainTextEdit*>()) {
+        output->setFont(outputFont); output->document()->setDefaultFont(outputFont);
+        output->setAccessibleName(QStringLiteral("股权所得完整计算结果")); output->setMinimumHeight(180);
+        auto layout = qobject_cast<QVBoxLayout*>(output->parentWidget()->layout());
+        layout->insertWidget(layout->indexOf(output), new QLabel(QStringLiteral("结果"), output->parentWidget()));
+    }
+    for (auto button : findChildren<QPushButton*>()) { button->setAutoDefault(false); button->setDefault(false); }
 }
 
 QGQDlg::~QGQDlg() { delete m_session; delete ui; }
 void QGQDlg::SetAuthorization(WorkAuthorization* authorization) { m_session->SetAuthorization(authorization); }
+void QGQDlg::SetEmbedded() { m_embedded = true; setWindowFlags(Qt::Widget); setMinimumSize(0, 0); }
+void QGQDlg::reject() { if (m_embedded) { m_session->CancelPending(); emit BackRequested(); } else QDialog::reject(); }
 void QGQDlg::hideEvent(QHideEvent* event) { m_session->CancelPending(); QDialog::hideEvent(event); }
 
-QString QGQDlg::ValidateTransfer() const
+QString QGQDlg::ValidateAmount() const
 {
-    if (!m_transfer) return QString();
-    qint64 price = 0, cost = 0;
-    if (!MoneyCents(ui->price->text(), price) || !MoneyCents(ui->cost->text(), cost))
-        return QStringLiteral("请填写本次转让价格和对应实缴投资，使用非负金额，最多两位小数。没有投资成本请填 0。");
-    if (price <= cost)
-        return QStringLiteral("本工具当前只测算正溢价所得，暂不提供平价或亏损转让税额。");
-    bool ok = false;
-    const double share = ui->share->text().toDouble(&ok);
-    if (!ok || !std::isfinite(share) || share <= 0 || share > 100)
-        return QStringLiteral("请填写大于 0 且不超过 100 的本次转让持股比例（%）。");
+    static const QRegularExpression money(QStringLiteral("^[0-9]+(?:\\.[0-9]{1,2})?$"));
+    bool ok = false; const QString text = m_gross->text().trimmed(); const double amount = text.toDouble(&ok);
+    if (!ok || !std::isfinite(amount) || amount <= 0 || amount > 1000000000000.0 || !money.match(text).hasMatch())
+        return QStringLiteral("请填写大于 0 且不超过一万亿元的金额，最多两位小数；转让模式填写溢价所得。");
     return QString();
 }
 
-void QGQDlg::UpdateTransfer()
+void QGQDlg::UpdatePresentation()
 {
     const bool transfer = m_mode->currentData().toDouble() == 1;
-    if (transfer && !m_transfer) m_dividendAmount = m_gross->text();
-    m_gross->setReadOnly(transfer);
-    ui->transferDetails->setVisible(transfer);
-    m_grossLabel->setText(transfer ? QStringLiteral("本次转让溢价所得（元）") : QStringLiteral("分红收入（元）"));
-    m_gross->setAccessibleName(m_grossLabel->text());
-    if (transfer) {
-        qint64 price = 0, cost = 0;
-        m_gross->setText(MoneyCents(ui->price->text(), price) && MoneyCents(ui->cost->text(), cost)
-            ? QString::number((price - cost) / 100.0, 'f', 2) : QString());
-        m_session->SetContext("equity-income", QStringList()
-            << QStringLiteral("转让方：%1；受让方：%2").arg(ui->seller->text().isEmpty() ? QStringLiteral("未填写") : ui->seller->text(), ui->buyer->text().isEmpty() ? QStringLiteral("未填写") : ui->buyer->text())
-            << QStringLiteral("本次转让价格：%1 元；对应原始实缴投资：%2 元").arg(ui->price->text(), ui->cost->text())
-            << QStringLiteral("本次转让持股比例：%1%；金额已按本次转让部分填写，不再重复乘算。").arg(ui->share->text())
-            << QStringLiteral("转让双方关联关系：%1（复核记录，不参与本模型税额计算）。").arg(ui->relationship->currentText()));
-    } else {
-        if (m_transfer) m_gross->setText(m_dividendAmount);
-        m_session->SetContext("equity-income", QStringList());
-    }
-    m_transfer = transfer;
+    m_grossLabel->setText(transfer ? QStringLiteral("股权转让溢价所得") : QStringLiteral("股份分红收入"));
+    m_gross->setAccessibleName(m_grossLabel->text() + QStringLiteral("（元）"));
+    auto investor = findChild<QComboBox*>("calculatorInput_equity-income_investor");
+    auto target = findChild<QComboBox*>("calculatorInput_equity-income_target");
+    m_rateRow->setVisible(investor->currentIndex() == 1);
+    auto sole = findChild<QRadioButton*>("calculatorInput_equity-income_target_choice_2");
+    sole->setVisible(investor->currentIndex() == 0);
+    if (investor->currentIndex() != 0 && target->currentIndex() == 2) target->setCurrentIndex(-1);
+    static_cast<InvestmentDiagram*>(m_diagram)->SetSelection(investor->currentIndex(), target->currentIndex());
 }

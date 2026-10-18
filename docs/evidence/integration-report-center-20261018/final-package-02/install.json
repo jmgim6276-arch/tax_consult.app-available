@@ -1,0 +1,24 @@
+{
+  "name": "install",
+  "pid": 26900,
+  "exit": 0,
+  "forced": false,
+  "released": true,
+  "elapsed": 34.9744234085083,
+  "args": [
+    "--verify-install",
+    "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_integrated_report_center_02\\匿名示例.xlsx",
+    "C:\\Users\\22865\\Documents\\CaishuiDev\\evidence\\20261018\\integrated-report-center-02\\install-result.json"
+  ],
+  "systemPathOnly": true,
+  "identity": {
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_integrated_report_center_02",
+    "sourceCommit": "33b6de3b8532541433c8d59cef46ad1b3ce77f72",
+    "checkpoint": "checkpoint/20261018-report-center-cache-fix",
+    "manifestSha256": "bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03",
+    "exeSha256": "d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a",
+    "files": 5564,
+    "resourceBase": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_invoice_fix_02",
+    "baseManifestSha256": "124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5"
+  }
+}

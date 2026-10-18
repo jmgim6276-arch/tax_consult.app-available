@@ -1,0 +1,56 @@
+********* Start testing of NextModuleIntegrationTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : NextModuleIntegrationTest::initTestCase()
+QWARN  : NextModuleIntegrationTest::crossModuleRestore(individual-fixed-1248) QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : NextModuleIntegrationTest::crossModuleRestore(individual-fixed-1248) QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : NextModuleIntegrationTest::crossModuleRestore(individual-fixed-1248) QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+QWARN  : NextModuleIntegrationTest::crossModuleRestore(individual-fixed-1248) QFontDatabase: Cannot find font directory c:/Users/qt/work/install/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from http://dejavu-fonts.org for example) or switch to fontconfig.
+PASS   : NextModuleIntegrationTest::crossModuleRestore(individual-fixed-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(invoice-general-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(intermediary-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(property-sale-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(retirement-age-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(pension-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(capital-assessment-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(individual-company-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(procurement-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(vat-sales-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(invoice-uplift-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(property-rental-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(labor-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(vehicle-rental-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(affiliation-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(loan-personal-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(vat-cost-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(vehicle-purchase-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(company-closure-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(internet-labor-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(capital-reduction-1248)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(individual-fixed-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(invoice-general-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(intermediary-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(property-sale-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(retirement-age-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(pension-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(capital-assessment-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(individual-company-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(procurement-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(vat-sales-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(invoice-uplift-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(property-rental-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(labor-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(vehicle-rental-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(affiliation-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(loan-personal-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(vat-cost-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(vehicle-purchase-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(company-closure-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(internet-labor-1360)
+PASS   : NextModuleIntegrationTest::crossModuleRestore(capital-reduction-1360)
+PASS   : NextModuleIntegrationTest::cleanupTestCase()
+Totals: 44 passed, 0 failed, 0 skipped, 0 blacklisted, 10538ms
+********* Finished testing of NextModuleIntegrationTest *********

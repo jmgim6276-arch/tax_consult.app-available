@@ -2,6 +2,7 @@ QT += core gui widgets printsupport
 
 TEMPLATE = app
 HEADERS += propertyrentalpanel.h propertyrentalreport.h
+HEADERS += invoiceturnoverpanel.h
 TARGET = caishui-ui-shell
 CONFIG += c++11
 
@@ -89,6 +90,8 @@ contains(CONFIG, business_engine) {
         legacyfinancialanalysisengine.cpp \
         invoiceimportcontroller.cpp \
         invoicereportrenderer.cpp \
+        historicalinvoicesource.cpp \
+        historicalinvoicerenderer.cpp \
         analysisreportcomposer.cpp \
         nativereportrenderer.cpp \
         historicalfinancialrenderer.cpp \
@@ -108,6 +111,8 @@ contains(CONFIG, business_engine) {
         financialworkbook.h \
         invoiceimportcontroller.h \
         invoicereportrenderer.h \
+        historicalinvoicesource.h \
+        historicalinvoicerenderer.h \
         analysisreportcomposer.h \
         nativereportrenderer.h \
         historicalfinancialrenderer.h \
@@ -154,3 +159,5 @@ include(dialogs/dialogs.pri)
 # Issue 69: property-sale presentation dependency.
 HEADERS += propertysalepanel.h
 HEADERS += procurementpanel.h
+
+HEADERS += reportcenterpage.h

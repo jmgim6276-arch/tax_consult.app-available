@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "reportcenterpage.h"
 #include "startupappearance.h"
 
 #include "analysisworkspace.h"
@@ -154,7 +155,7 @@ QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style
         {"purchase-sales-invoices", {0xf145, "#91A8BF"}}, // ticket
         {"tax-library", {0xf02d, "#91A8BF"}},             // book
         {"contract-library", {0xf006, "#91A8BF"}},        // star-o
-        {"video-courses", {0xf16a, "#91A8BF"}},           // youtube-play
+        {"report-center", {0xf15c, "#397ACC"}},           // file-text
         {"account", {0xf007, "#91A8BF"}}                  // user
     };
     static const int fontId = QFontDatabase::addApplicationFont(
@@ -290,12 +291,12 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     sidebarLayout->addWidget(productDescription);
     sidebarLayout->addSpacing(8);
     sidebarLayout->addWidget(m_moduleList);
-    m_courseButton = new QPushButton(QStringLiteral("视频课程"), sidebar);
-    m_courseButton->setObjectName("secondaryNavigation");
-    m_courseButton->setIcon(ModuleIcon("video-courses",m_courseButton->palette(),style()));
-    m_courseButton->setCheckable(true);
-    m_courseButton->setAccessibleName(QStringLiteral("视频课程，当前未提供课程资源"));
-    sidebarLayout->addWidget(m_courseButton);
+    m_reportCenterButton = new QPushButton(QStringLiteral("报告中心"), sidebar);
+    m_reportCenterButton->setObjectName("secondaryNavigation");
+    m_reportCenterButton->setIcon(ModuleIcon("report-center",m_reportCenterButton->palette(),style()));
+    m_reportCenterButton->setCheckable(true);
+    m_reportCenterButton->setAccessibleName(QStringLiteral("报告中心"));
+    sidebarLayout->addWidget(m_reportCenterButton);
     m_accountButton = new QPushButton(QStringLiteral("我的"), sidebar);
     m_accountButton->setObjectName("secondaryNavigation");
     m_accountButton->setIcon(ModuleIcon("account",m_accountButton->palette(),style()));
@@ -331,20 +332,9 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
         RegisterModule(definition);
     m_moduleList->setFixedHeight(m_moduleList->count() * 54 + 8);
 
-    m_coursePage = new QWidget(m_workspaceStack);
-    m_coursePage->setObjectName("courseUnavailablePage");
-    QVBoxLayout* courseLayout = new QVBoxLayout(m_coursePage);
-    courseLayout->setContentsMargins(40, 36, 40, 36);
-    courseLayout->setSpacing(12);
-    QLabel* courseTitle = new QLabel(QStringLiteral("视频课程"), m_coursePage);
-    courseTitle->setObjectName("pageTitle");
-    courseLayout->addWidget(courseTitle);
-    QLabel* courseMessage = new QLabel(QStringLiteral("当前安装包没有可核实的课程素材。\n课程播放接口也尚未接入；有素材后再开放课程列表与播放。"), m_coursePage);
-    courseMessage->setObjectName("courseUnavailableMessage");
-    courseMessage->setWordWrap(true);
-    courseLayout->addWidget(courseMessage);
-    courseLayout->addStretch();
-    m_workspaceStack->addWidget(m_coursePage);
+    m_reportCenterPage = new ReportCenterPage([this](const QString& moduleId,
+            const QString& reportId) { OpenReportEntry(moduleId, reportId); }, m_workspaceStack);
+    m_workspaceStack->addWidget(m_reportCenterPage);
 #ifndef CAISHUI_ACCOUNT_CLIENT
     m_accountPage = new QWidget(m_workspaceStack);
     m_accountPage->setObjectName("accountUnavailablePage");
@@ -368,7 +358,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
         ActivateModule(m_moduleList->row(item));
         if(item->data(Qt::UserRole).toString()=="smart-tax" && m_smartTax) m_smartTax->ShowHome();
     });
-    connect(m_courseButton, &QPushButton::clicked, this, &MainWindow::ShowCoursesPage);
+    connect(m_reportCenterButton, &QPushButton::clicked, this, &MainWindow::ShowReportCenterPage);
     connect(m_accountButton, &QPushButton::clicked, this, &MainWindow::ShowAccountPage);
     connect(m_sidebarToggle, &QPushButton::clicked, this, [this]() {
         SetSidebarCollapsed(m_sidebar->width() > 100);
@@ -402,12 +392,22 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     scrollArea->setFrameShape(QFrame::NoFrame);
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scrollArea->setWidgetResizable(true);
+    QWidget* modulePage = scrollArea;
 
     if (definition.workflow == AnalysisModuleDefinition::SmartTax) {
+        // Keep SmartTaxWorkspace directly inside its original scroll area:
+        // existing scene sizing/scroll restoration relies on that parent chain.
+        auto equityPages = new QStackedWidget(m_workspaceStack);
+        equityPages->setObjectName("equityIncomeWorkspaceStack");
+        equityPages->addWidget(scrollArea);
+        modulePage = equityPages;
         SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
         m_smartTax=smartTax;
         connect(smartTax,&SmartTaxWorkspace::ScenarioChanged,this,
-            [this](const QString& id){UpdateSidebarResources(id);});
+            [this, equityPages, scrollArea](const QString& id){
+                equityPages->setCurrentWidget(scrollArea);
+                UpdateSidebarResources(id);
+            });
         connect(m_headerSearch,&QLineEdit::textChanged,smartTax,&SmartTaxWorkspace::SetSearchQuery);
         smartTax->SetAuthorization(m_authorization);
         const QMap<QString, std::function<QDialog*()>> calculatorFactories = {
@@ -422,11 +422,20 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
             {"qlwbc", [this]() { return CreateCalculatorDialog<QLWBCDlg>(this, m_authorization); }},
             {"qgth", [this]() { return CreateCalculatorDialog<QGTHDlg>(this, m_authorization); }},
             {"qkpjs", [this]() { return CreateCalculatorDialog<QKPJSDlg>(this, m_authorization); }},
-            {"qgq", [this]() { return CreateCalculatorDialog<QGQDlg>(this, m_authorization); }}
+            {"qgq", [this, equityPages, scrollArea, smartTax]() {
+                auto page = new QGQDlg(equityPages);
+                page->SetEmbedded(); page->SetAuthorization(m_authorization);
+                equityPages->addWidget(page);
+                connect(page, &QGQDlg::BackRequested, this, [equityPages, scrollArea, smartTax]() {
+                    equityPages->setCurrentWidget(scrollArea);
+                    smartTax->ShowHome();
+                });
+                return page;
+            }}
         };
         QMap<QString, QDialog*> calculatorDialogs;
         connect(smartTax, &SmartTaxWorkspace::CalculatorDialogRequested, this,
-                [this, calculatorFactories, calculatorDialogs](const QString& id) mutable {
+                [this, equityPages, calculatorFactories, calculatorDialogs](const QString& id) mutable {
             if (m_authorization && !m_authorization->Allows("smart-tax")) return;
             const QString key = id == "equity-income" || id == "dividend" ? "qgq" : id;
             const auto factory = calculatorFactories.constFind(key);
@@ -436,7 +445,22 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
                 dialog = factory.value()();
                 calculatorDialogs.insert(key, dialog);
             }
-            if (key == "qgq") static_cast<QGQDlg*>(dialog)->Session()->Activate(id == "dividend" ? "dividend" : "equity-income");
+            if (key == "qgq") {
+                for (int row = 0; row < m_moduleList->count(); ++row)
+                    if (m_moduleList->item(row)->data(Qt::UserRole).toString() == "smart-tax") {
+                        m_moduleList->setCurrentRow(row);
+                        ActivateModule(row);
+                        break;
+                    }
+                auto session = static_cast<QGQDlg*>(dialog)->Session();
+                session->Activate("equity-income");
+                if (id == "dividend")
+                    session->SetValues("equity-income", {{"mode", 0}, {"investor", 0}, {"target", 0}});
+                equityPages->setCurrentWidget(dialog);
+                UpdateSidebarResources("equity-income");
+                dialog->setFocus(Qt::OtherFocusReason);
+                return;
+            }
             dialog->show(); dialog->raise(); dialog->activateWindow();
         });
         scrollArea->setWidget(smartTax);
@@ -453,8 +477,12 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         });
     } else {
         AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
+        workspace->SetAuthorization(m_authorization);
+        if (definition.id == QStringLiteral("purchase-sales-invoices"))
+            scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         scrollArea->setWidget(workspace);
         m_workspaces.insert(definition.id, workspace);
+        connect(workspace, &AnalysisWorkspace::InvoiceImportRequested, this, &MainWindow::InvoiceImportRequested);
         connect(workspace, &AnalysisWorkspace::ValidationRequested,
                 this, &MainWindow::ValidationRequested);
         connect(workspace, &AnalysisWorkspace::GenerationRequested,
@@ -462,8 +490,8 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         connect(workspace, &AnalysisWorkspace::ReviewRequested, this, &MainWindow::ReviewRequested);
         connect(workspace, &AnalysisWorkspace::ExportRequested, this, &MainWindow::ExportRequested);
     }
-    m_workspacePages.insert(definition.id, scrollArea);
-    m_workspaceStack->addWidget(scrollArea);
+    m_workspacePages.insert(definition.id, modulePage);
+    m_workspaceStack->addWidget(modulePage);
 
     const QString displayTitle = definition.id == "financial-statements" ? QStringLiteral("财税体检") :
         definition.id == "purchase-sales-invoices" ? QStringLiteral("票据处理") : definition.title;
@@ -513,6 +541,13 @@ void MainWindow::SetFinancialPreview(const QString& moduleId, quint64 requestId,
 {
     AnalysisWorkspace* workspace = FindWorkspace(moduleId);
     if (workspace) workspace->SetFinancialPreview(requestId, preview);
+}
+
+void MainWindow::SetInvoiceImportResult(quint64 requestId, quint64 revision, bool passed,
+                                      const QString& message, const InvoicePreviewData& preview)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(QStringLiteral("purchase-sales-invoices"));
+    if (workspace) workspace->SetInvoiceImportResult(requestId, revision, passed, message, preview);
 }
 
 void MainWindow::SetInvoicePreview(const QString& moduleId, quint64 requestId,
@@ -574,21 +609,39 @@ void MainWindow::ActivateModule(int row)
         m_workspaceStack->setCurrentWidget(page);
         m_headerTitle->setText(m_moduleList->item(row)->data(Qt::UserRole + 1).toString());
         m_headerSearch->setEnabled(moduleId=="smart-tax");
-        m_courseButton->setChecked(false);
+        m_reportCenterButton->setChecked(false);
         m_accountButton->setChecked(false);
         UpdateSidebarResources(m_sidebarScenarioId);
     }
 }
 
-void MainWindow::ShowCoursesPage()
+void MainWindow::ShowReportCenterPage()
 {
-    m_workspaceStack->setCurrentWidget(m_coursePage);
+    m_workspaceStack->setCurrentWidget(m_reportCenterPage);
     m_moduleList->clearSelection();
-    m_headerTitle->setText(QStringLiteral("视频课程"));
+    m_headerTitle->setText(QStringLiteral("报告中心"));
     m_headerSearch->setEnabled(false);
-    m_courseButton->setChecked(true);
+    m_reportCenterButton->setChecked(true);
     m_accountButton->setChecked(false);
     UpdateSidebarResources(m_sidebarScenarioId);
+}
+
+void MainWindow::OpenReportEntry(const QString& moduleId, const QString& reportId)
+{
+    // The center is navigation, never a new entitlement or an authorization bypass.
+    if (m_authorization && !m_authorization->Allows(moduleId)) {
+        ShowAccountPage();
+        return;
+    }
+    for (int row = 0; row < m_moduleList->count(); ++row) {
+        if (m_moduleList->item(row)->data(Qt::UserRole).toString() != moduleId) continue;
+        m_moduleList->setCurrentRow(row);
+        ActivateModule(row); // Also works when returning to the already selected row.
+        if (moduleId == "smart-tax" && m_smartTax) m_smartTax->OpenScenario(reportId);
+        else if (AnalysisWorkspace* workspace = FindWorkspace(moduleId))
+            workspace->FocusReportEntry(reportId);
+        return;
+    }
 }
 
 void MainWindow::ShowAccountPage()
@@ -598,7 +651,7 @@ void MainWindow::ShowAccountPage()
     m_moduleList->clearSelection();
     m_headerTitle->setText(QStringLiteral("我的"));
     m_headerSearch->setEnabled(false);
-    m_courseButton->setChecked(false);
+    m_reportCenterButton->setChecked(false);
     m_accountButton->setChecked(true);
     UpdateSidebarResources(m_sidebarScenarioId);
 }
@@ -651,9 +704,9 @@ void MainWindow::SetSidebarCollapsed(bool collapsed)
         item->setText(collapsed ? QString() : item->data(Qt::UserRole + 1).toString());
         item->setToolTip(item->data(Qt::UserRole + 1).toString());
     }
-    m_courseButton->setText(collapsed ? QString() : QStringLiteral("视频课程"));
+    m_reportCenterButton->setText(collapsed ? QString() : QStringLiteral("报告中心"));
     m_accountButton->setText(collapsed ? QString() : QStringLiteral("我的"));
-    m_courseButton->setToolTip(QStringLiteral("视频课程（当前未提供资源）"));
+    m_reportCenterButton->setToolTip(QStringLiteral("报告中心"));
     m_accountButton->setToolTip(QStringLiteral("我的"));
     m_sidebarToggle->setIcon(style()->standardIcon(collapsed ? QStyle::SP_ArrowRight : QStyle::SP_ArrowLeft));
     m_sidebarToggle->setAccessibleName(collapsed ? QStringLiteral("展开导航") : QStringLiteral("收起导航"));

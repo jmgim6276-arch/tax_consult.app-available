@@ -1,0 +1,13 @@
+from pathlib import Path
+import sys
+repo=Path('C:/Users/22865/Documents/CaishuiDev/worktrees/integration-report-center-20261018')
+p=repo/'scripts/package-report-center-integration.py'
+s=p.read_text(encoding='utf-8')
+s=s.replace('assert not target.exists() and base not in target.parents','assert target.is_dir() and not (target / "manifest.json").exists() and base not in target.parents')
+s=s.replace('target.mkdir(parents=True)',"target.mkdir(parents=True, exist_ok=True)\nfor item in manifest['files']:\n    (target / item['path']).parent.mkdir(parents=True, exist_ok=True)")
+s=s.replace("for entry in manifest['files']:", 'def transfer(entry):')
+s=s.replace("    assert source.stat().st_size == entry['bytes'] and sha(source) == entry['sha256'], entry['path']", "    if source.stat().st_size != entry['bytes'] or sha(source) != entry['sha256']:\n        alternate = Path('C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02') / entry['path']\n        assert alternate.is_file() and alternate.stat().st_size == entry['bytes'] and sha(alternate) == entry['sha256'], entry['path']\n        print('Exact-hash fallback: '+entry['path'], flush=True)\n        source = alternate")
+s=s.replace("    shutil.copy2(exe if entry['path'] == 'program/caishui-ui-shell.exe' else source, dest)", "    chosen = exe if entry['path'] == 'program/caishui-ui-shell.exe' else source\n    if not dest.exists() or dest.stat().st_size != chosen.stat().st_size or sha(dest) != sha(chosen):\n        shutil.copy2(chosen, dest)")
+s=s.replace('manifest.update(sourceCommit=commit',"from concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(max_workers=8) as pool:\n    list(pool.map(transfer, manifest['files']))\nmanifest.update(sourceCommit=commit")
+sys.argv=[str(p),'--base','C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_invoice_fix_02','--destination','C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_integrated_report_center_02','--checkpoint','checkpoint/20261018-report-center-cache-fix']
+exec(compile(s,str(p),'exec'),{'__file__':str(p),'__name__':'__main__'})

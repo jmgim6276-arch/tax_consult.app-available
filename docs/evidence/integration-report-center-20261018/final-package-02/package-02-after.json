@@ -1,0 +1,26 @@
+{
+  "checkedAtUtc": "2026-10-18T15:20:30.391210+00:00",
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_integrated_report_center_02",
+  "sourceCommit": "33b6de3b8532541433c8d59cef46ad1b3ce77f72",
+  "sourceCheckpoint": "checkpoint/20261018-report-center-cache-fix",
+  "manifestSha256": "bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03",
+  "exeSha256": "d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a",
+  "declaredFiles": 5564,
+  "verifiedFileHashes": 5564,
+  "sourceAppTree": "471c203f4cf2893ed5a740fed97080236634f7c9",
+  "requiredResourceContract": [
+    "program/caishui-ui-shell.exe",
+    "program/excel-parser.exe",
+    "program/pdf-parser.exe",
+    "program/Qt5Core.dll",
+    "program/platforms/qwindows.dll",
+    "program/runtime/python/python.exe",
+    "program/invoice-processing-pdf-worker.exe",
+    "program/invoice-turnover-worker.py",
+    "program/invoice-turnover-template.xlsx"
+  ],
+  "issues": [],
+  "passed": true,
+  "applicationOrWorkerExecuted": false,
+  "scope": "Source identities, ancestry, declared resource sizes and SHA256; no functional or visual parity claim"
+}

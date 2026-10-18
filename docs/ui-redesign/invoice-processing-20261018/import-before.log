@@ -1,0 +1,5 @@
+FAIL: one selected sales XLSX immediately populates its table without report parameters
+FAIL: both selected XLSX files show real rows before report settings
+FAIL: invoice page fits viewport without whole-page vertical scrolling
+PASS: invoice page fits viewport without whole-page horizontal scrolling
+RESULT: validations=0 failures=3

@@ -1,5 +1,40 @@
 # 当前版本与下次续做
 
+## 2026-10-18：统一交付入口（四模块＋六类报告中心）
+
+[整合PR146](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/146)；[Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。用户已授权合并固定PR142–145，移除视频课程，报告中心先接六类既有入口。文档检查点`checkpoint/20261018-report-center-verified`，base与运行源码`33b6de3b8532541433c8d59cef46ad1b3ce77f72`，产品app树`471c203f4cf2893ed5a740fed97080236634f7c9`。目标main，整合合并检查点`checkpoint/20261018-report-center-main`；最终远端合并状态及主线回归附于Issue93。下方记录均为阶段历史，以本入口为准。
+
+本机完整包唯一入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_integrated_report_center_02/START_ABSOLUTE.cmd`。manifest SHA256 `bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03`，EXE SHA256 `d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a`。Release -O2/Qt5.9/MinGW5.3，无全局-ffloat-store；全部5564项资源继承invoice_fix_02清单124b8af7，缓存例外按相同原hash从existing_fix_02取回。新包运行验证另存证据，清单pending字段是封包时快照，未覆写其身份。
+
+02健康exit0、仅系统PATH匿名安装exit0：149文库/1506合同，财务与税务HTML/PPTX生成通过；周转8P且缓存仍5ed0bda1；最新源码报告中心5P。实际START PID25400/包装进程6176均正常退出，响应/完整标题/本包Qt插件通过，2.291秒，0截图/无强杀。源码阶段已有跨模块44P、公司类型12P、股权收入11P、股权自动打开6P、票据queued5P、九静态检查；报告中心原生两尺寸2图无裁切。双轴独立复审无阻断，独立验包前后5564项核对记录见`docs/evidence/integration-report-center-20261018/final-package-02`。
+
+01包因周转改写缓存被否决并保留；修复为Python隔离进程显式-B，非业务算法变化。旧套件初始行假设失效及测试重置后悬空指针失败保留；专用测试只重新查表，原断言不减。CI实查FAILURE，GitHub注释为付款/额度导致作业未启动，不能称CI通过。整合回归与用户验收分开；生产账号、干净Windows、全报告等价、R10完整恢复未完成。
+
+源码回退固定`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`另建工作区，运行回退完整`Caishui_20261017_existing_fix_02`。原分支、工作区、包均保留；本次不清理、不客户发布。下一步先核对上述源码标签/PR/完整包身份，使用02包人工试用六入口并反馈具体模块问题；不再接入历史列表、归档或检索。
+
+## 2026-10-18：统一包周转缓存修复（新候选待验）
+
+当前源码检查点 `checkpoint/20261018-report-center-cache-fix`，base/源码回退70b523819e10086719501a76aaba42fc9a754d20。四模块与六报告入口范围不变。01完整包健康/安装通过、周转8P，但周转后sitecustomize.pyc由清单5ed0bda1…变为8d402349…，01保留作失败证据，不交付。嵌入式Python隔离模式忽略环境变量，周转进程补显式-B；重编生产EXE与周转测试退出0，修后8P且缓存hash不变。
+
+02候选待构建与完整验证，Runtime pending。旧invoice_fix_02该缓存也已漂移，新包仅从existing_fix_02取清单完全匹配的同一文件（294字节/SHA256 5ed0bda1cff461bc6e80d3fffd97cefde27a7b317db53cc118b15cbece9013c0），其他资源逐项验证原清单；旧包不改。下一步02包health/安装/周转/实际START及前后全量hash，再合主线。旧主线回退2dfc08fda9b6a750fe7060828d6166358ebc8ce2。现役说明同步当前六入口及票据能力；不清理、不客户发布。
+
+## 2026-10-18：四模块统一整合与六类报告中心（源码验证，完整包待验）
+
+[Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。用户“合并.txt”授权PR142–145固定提交整合，另明确移除视频课程、报告中心先接已有入口。本阶段检查点`checkpoint/20261018-report-center-source`，base为四模块整合435a554，公共起点e3d688191af15bfe8bcf53f588d16a1a5405b8f5；主线回退2dfc08fda9b6a750fe7060828d6166358ebc8ce2。四模块来源、六入口/输出/权限映射见[整合记录](REPORT_CENTER_INTEGRATION_20261018.md)。尚未宣称远端合main。
+
+完整业务Release编译exit0；报告中心离屏5P/原生5P，两尺寸2张图完整；跨模块44P、公司类型12P、股权收入原生11P、股权自动打开原生6P、票据真实queued主窗5P，九静态通过。旧股权测试假设初始两行失效及专用测试重置后持旧表指针的崩溃均保留；后者仅修测试重新取表，产品未改。证据`docs/evidence/integration-report-center-20261018`，不称全部历史套件通过。
+
+新统一完整包pending，资源固定继承invoice_fix_02 manifest124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5全部5564项，含PDF worker及周转worker/template。当前旧统一Runtime4796a156c58f162790ae065f26479a31c76e8ef5和完整existing_fix_02保留。下一步组新包、health/匿名财税四报告、实际START、资源全量核验，再合主线并更新唯一入口。R10、生产账号、干净Windows、统一包用户验收未完成；不清理、不客户发布。
+
+
+## 2026-10-17：本机续开发与PPT缓存修复（本机候选已验证，待用户试用）
+
+任务[Issue87](https://github.com/jmgim6276-arch/caishui-suiyue/issues/87)，源码起点/回退`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`。修复源码检查点`checkpoint/20261017-local-ppt-bytecode` / `4796a156c58f162790ae065f26479a31c76e8ef5`；本次仅补验证记录，交接检查点`checkpoint/20261017-local-development-handoff`，app树保持`6489fcd16b610af422fffae9e528729638f4ca43`。Qt5.9/MinGW5.3 i686、Rust1.88、开发Python3.11与PowerShell7已配置；原基线业务EXE全新编译，修复后增量编译及部署退出0。9项静态、原跨模块44P/0F/0S、Rust解析器3P/0F及release构建通过。仅修复原版PPT进程写字节码缓存：真实Execute回归修复前exit2、修复后exit0；公式/正文/UI未改。
+
+Runtime已验证：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02/START_ABSOLUTE.cmd`；运行源码`4796a156c58f162790ae065f26479a31c76e8ef5`，manifest SHA256 `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`，EXE SHA256 `2db5aa5ce1977101ef25a6c5e0d30119d3a9d56299842cd2f9adde868b10fdf6`，Release -O2、无全局-ffloat-store。资料、worker、PPT运行时和Qt DLL沿用原包声明文件，基线manifest `f35e8afcd85bf2aa216fb5a34cef0614aec411e76451eec67c545badb99b4b8f`；仅替换业务EXE并重建身份清单。仅系统PATH的offscreen健康/匿名安装验证均exit0，149文库/1506合同、财务/税务HTML/PPTX四报告通过，17/21页PPTX的CRC/XML及HTML资源存在性通过；导出前后5561文件全量长度/hash均通过。证据：本机`CaishuiDev/evidence/20261017/fixed-runtime-03`。原桌面包保持保留，运行源码e88d、manifest f35e8afc、EXE1ed9ad4d身份未改。
+
+详见[本机开发与验证](local-development-20261017.md)。整包用户验收、干净Windows、原生界面人工试用和全部报告等价仍待验，历史已知问题未在本轮解决。下一次先核对本交接标签、PR head与上述manifest，再按现有问题逐项完善，优先复现个体户清除状态问题；不重做已验收模块。保持草稿提交，不合并、不部署、不客户发布。
+
 ## 2026-10-16：20个已验收模块统一整合
 
 用户以《最终合并资料》验收20模块并授权合并；[整合PR138](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/138)已MERGED，交接head `d45c55db6ddd1f8300656cd9f8fdd2145265b325`，主线整合提交 `18a007b13973a941e5341b85d13b3e937ff8dc0f` / `checkpoint/20261016-next-integration-main`。20个模块PR117–120、122–137逐个实际MERGED、head与验收来源一致，20份原提交均为main祖先，完整列表见[来源清单](ui-redesign/integration-20261016/module-sources.json)。任务[Issue66](https://github.com/jmgim6276-arch/caishui-suiyue/issues/66)保持整体新包验收待记；下方各模块“待用户验收”属于历史记录，本轮模块验收以用户最终合并资料为准。
@@ -159,3 +194,120 @@ PR103合main后再次重编完整业务和共享测试，退出0；主线应用�
 - 5529文件长度/hash匹配；包内health exit0；原生启动主窗有响应、版本后缀匹配、Toolhelp确认包内qwindows.dll路径及hash，正常退出exit0，总4.406秒含退出。运行脚本直接启动START对应同一EXE与工作目录；未把cmd外层退出当应用退出。原B01失败保留。
 - 本轮原生私有11/0/0与两窗口布局/正文/截图核验通过；选定共享14槽+init/cleanup实跑16/0/0，含12309原数值及54场景，未重跑无条件截图的retirementDateRegression，不称全共享套件通过。九项静态通过。实际证据ui-redesign/evidence/personal-invoice-compact-package-20261016.json。
 - 用户尚未验收；PR128保持Draft，不合并/发行/清理。下一步用户打开新入口检查紧凑正文与六资料链接；按反馈续改，源码回退可另树928a59a，运行回退用旧02或统一整合20261010_02整目录。
+
+## 2026-10-17 开公司类型选择模块阶段（Issue91，独立候选待验）
+
+- 固定base/源码回退 e3d688191af15bfe8bcf53f588d16a1a5405b8f5；分支 codex/business-entity-20261017，检查点 checkpoint/20261017-business-entity-inline，目标 integration/20261017-existing-functionality。PR140为已有基线依赖，PR121不纳入。共享范围由Issue91评论6233003101授权；协调会话01a14461-d238-7520-8213-166ec1adb15f。
+- 紧凑蓝白输入、固定元、完整原分析正文内联与搜索/复制/保存已实现；引擎/公式/原输出不改。五项原教学动画缺素材，标签禁用并说明缺件，未称恢复。
+- 最终原生10P/0F/0S、exit0、8.547秒，564原输出对照及21场景往返通过；两尺寸核图通过。截图2/2轮、4/4张用完，PID释放。九项静态检查及完整business_engine Release编译通过。原空路径警告可由独立原HTML浏览器复现，保留记录。
+- 运行仍以上方existing_fix_02统一包为准；新完整独立候选待核验。当前自测不等于用户验收；原生保存对话框人工操作、干净Windows及全产品等价未验。详见[模块记录](ui-redesign/BUSINESS_ENTITY_20261017.md)。
+- 下一步生成独立包、核对清单与依赖健康，申请0截图原生启动槽，再核远端PR/head/tag交用户试用；不合并、不部署、不清理旧目录。运行回退existing_fix_02整目录。
+
+### 2026-10-17 开公司类型选择独立包交付记录
+
+- PR143为OPEN Draft；应用源码395727106243328cee74c07ef3f05caba04aa2d8 / checkpoint/20261017-business-entity-inline。交接检查点checkpoint/20261017-business-entity-handoff补打包器与证据，应用不变；文档/脚本回退3957271，应用回退e3d6881。
+- 独立试用入口：C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_business_entity_01/START_ABSOLUTE.cmd。最终manifest 50adaf8df6d9550e8bb20929f9c8f3efb7471bd963e2e71518e54ecff8eea072；EXE 03c3ea37cc3e86d5929deee0a9446767a9fe2188cb3cf3517c31d915974023a7。统一existing_fix_02未替换，旧包全部保留。
+- 5564声明文件全量hash/长度通过，CHECK_COPY实际exit0；包内offscreen健康exit0。0截图原生直启同EXE/cwd一次，版本标题/主窗响应/包内qwindows路径及hash通过，2.063秒正常退出exit0，PID4364释放；未实跑START脚本外层。初始漏拷贝启动脚本已补正，历史失败保留。
+- 最终原生私有10P/0F、564原输出对照与21场景生命周期、两尺寸核图、九静态及完整业务Release编译证据见模块记录。远端源码三checks FAILURE，annotation为计费/额度阻止启动，不称CI通过。用户未验收，五项原动画缺素材；原生保存对话框人工操作、干净Windows及全产品等价仍未验。
+- 下一步用户在智能算税→开公司类型选择试用并反馈；按原动画素材到位情况续做。内部候选，保持Draft，不合并/部署/客户发布；运行回退existing_fix_02整目录。
+
+### 2026-10-17 开公司类型选择补充：行业面板及阅读放大
+
+- 沿Issue91/PR143，从5f45eca59ae838e19424b6781ccfc1eb05818ff3续做。源码检查点checkpoint/20261017-business-entity-industry-preview。仅私有页面/测试/打包器及模块文档，旧共享接入不扩。
+- 依用户录屏改为五组行业选择面板，保留47个原取值；正文15→18px，原图600→1200px且原比例，结果栏内部横滚，整页无新增滚动。公式/原全文/导出保持原样；五项动画缺素材继续明确。
+- 本次离屏及Windows原生均12P/0F/0S，含564原输出与21场景往返；原生9.75秒exit0，PID24108释放。补充独立预算1/1轮3/3图已核，旧4/4不重置；不再捕图。完整业务Release增量编译exit0。详见[补充记录](ui-redesign/BUSINESS_ENTITY_SUPPLEMENT_20261017.md)。
+- 新02完整候选待打包核验，暂不改变已交付01与统一existing_fix_02身份；源码回退另树5f45eca，运行回退01整目录。下一步完整包健康/串行0图启动及远端身份核验，再交用户试用；不合并、不发布、不清理。
+
+### 2026-10-17 开公司类型选择补充02包交付
+
+- 应用Runtime 343faa2cdb66e97219e2231d986ff9b8ff61cc24 / checkpoint/20261017-business-entity-industry-preview；证据交接checkpoint/20261017-business-entity-supplement-handoff仅文档，应用不变。PR143继续Draft、目标integration/20261017-existing-functionality。
+- 新入口 C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_business_entity_02/START_ABSOLUTE.cmd。最终manifest 6b99904e72c2a877cd18a07a1c4aa1dfd1eff389bcae644c1f39380d09a666f0；EXE c3207271ceec85defbcc8b84310accc735db0c97d9b067fd0a6b0a070ac1dafd。5564文件全量长度/hash及CHECK_COPY通过；health exit0、1.5秒；0图同EXE/cwd直启版本/响应/包内插件通过、exit0、2.078秒、PID15464正常释放；START外层未实跑。
+- 用户录屏分组行业面板、18px正文和1200px大图已核；本次离屏/原生均12P/0F，旧4/4及补充3/3截图预算用尽。五原教学动画缺素材、原生保存对话框人工操作/干净Windows/全产品等价未验继续保留。源提交远端3 checks实际FAILURE，annotation为付款/额度阻止启动。
+- 旧01及统一existing_fix_02清单复核未变，不覆盖、不合并、不发布、不清理。用户验收待记。下一步用户打开02入口→智能算税→开公司类型选择试用；运行回退旧01整目录，源码另树5f45eca；交接文档回退343faa2。证据见[补充记录](ui-redesign/BUSINESS_ENTITY_SUPPLEMENT_20261017.md)。
+
+### 2026-10-18 开公司类型选择：图片适配小窗口
+
+- 用户新要求替代上一轮固定1200px放大：按结果viewport扣文档边距等比例缩放，上限源图有效像素（七原图均855px宽），考虑DPR，不再超原图放大或横向拖图。18px正文、行业面板、原公式/全文/导出保持。
+- 本阶段base/源码回退021943754168691eb013c1e032ef99814502011f，检查点checkpoint/20261018-business-entity-image-fit；沿PR143，私有页面/测试/打包说明/模块文档范围。
+- 离屏全12P/0F，DPR2定向3P/0F，原生12P/0F、exit0、9.875秒/PID1680释放；含窄宽反复/重载/等比例/不超原像素/无横滚、564原输出与21场景往返。本补充1轮2图核对通过并用尽，旧4+3图保留不重置。完整业务Release增量编译exit0。
+- 03独立完整候选待核验；当前已交付02及统一包身份未变。下一步完整包校验/健康/0图原生启动，核远端head/tag后交用户试用；运行回退02整目录。五项原动画缺素材、用户验收待记。不合并/发布/清理。详见[图片适配记录](ui-redesign/BUSINESS_ENTITY_IMAGE_FIT_20261018.md)。
+
+### 2026-10-18 开公司类型选择图片适配03包交付
+
+- Runtime 9f49690c10a9b2eb5832c848275fe58b8df8b804 / checkpoint/20261018-business-entity-image-fit；文档交接checkpoint/20261018-business-entity-image-fit-handoff，应用不变。沿Draft PR143/既定整合目标。
+- 新入口 C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_business_entity_03/START_ABSOLUTE.cmd。最终manifest 51eba979e24857c5ef36227a00054bcd5f60d693143b95bc6932b504185d2af3；EXE 1ec6568aeac2b88048736fe3b8ef5a7722f61e0ad3c94cf0b3f15f6ae2fd1f0a。5564文件全量长度/hash及CHECK_COPY通过，health exit0/1.578秒，0图同EXE/cwd直启响应/版本/包内插件通过、exit0/3.110秒/PID24888释放；START外层未实跑。
+- 新要求替代旧固定两倍图宽，图片适配viewport且不超原图有效像素，完整宽度可见、无横滚；18px/行业面板/原计算/保存不变。离屏12P、DPR2定向3P、原生12P均0F；FIT两尺寸2图已核且额度用尽。源提交远端3 checks FAILURE，均计费/额度未启动。
+- 旧02及统一包清单复核未变；用户验收待记，原动画缺件及人工保存/干净Windows/全产品等价未验保留。下一步用户打开03→智能算税→开公司类型选择检查图片；运行回退旧02，源码另树0219437，文档回退9f49690。不合并/发布/清理。详见[图片适配记录](ui-redesign/BUSINESS_ENTITY_IMAGE_FIT_20261018.md)。
+## 2026-10-17：股权分红转让算税嵌入页（Issue89，模块候选待验）
+
+**本模块最终交接（覆盖本节下方待验过程状态）**：文档证据检查点 `checkpoint/20261017-equity-income-handoff`，运行源码保持 `539a46eee8f59eba670afb16839942479dbc3c7b` / `checkpoint/20261017-equity-income-page`，[PR144](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/144) OPEN Draft。新入口 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_equity_income_01/START_ABSOLUTE.cmd`；manifest `590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c`，EXE `a3127fbe215e94db37cbba4bb737d6241b65b61d0d271e6c1af1b7fb6578de48`。新包仅替换业务EXE，5561声明文件组包及运行后长度/hash核验通过；统一existing_fix_02保留，未替代整批结论。
+
+最终原生R2 11P/0F/0S、exit0、PID17724释放，两尺寸四态8图逐张通过，DPI96/DPR1；新增2/2轮共16图用完，历史2/2仍保留，R1失败证据保留。系统PATH/offscreen健康、149文库/1506合同、四报告安装验证exit0，HTML资源与17/21页PPTX结构通过。实际START原生0图启动2180ms，wrapper2456/app24468 exit0、正常响应关闭、包内qwindows路径/hash匹配、无强停。源码CI FAILURE且job无steps，不记CI通过；文档head在PR/Issue另行实核。详见模块证据及归档。本文档提交同时修复上一个提交本节末尾经过PS默认管道导致的中文问号，产品源码中文未受影响。
+
+下一步请用户打开上述唯一新入口，进入“智能算税→股权分红转让算税”试用直接溢价输入、完整正文、另存和返回；自测完成，用户尚未验收。源码回退另建工作树固定e3d688191af15bfe8bcf53f588d16a1a5405b8f5，运行回退使用existing_fix_02整目录，不覆盖EXE。没有合并、部署、客户发布或清理。
+
+本模块源码检查点 `checkpoint/20261017-equity-income-page`；起点/源码回退 `e3d688191af15bfe8bcf53f588d16a1a5405b8f5`。任务 [Issue89](https://github.com/jmgim6276-arch/caishui-suiyue/issues/89)，父 Issue88，目标分支 `integration/20261017-existing-functionality`；PR140 源码依赖已在起点内，不含 PR121。共享修改按协调回执限定 mainwindow.cpp 股权嵌入/返回/搜索接线，本记录仅末尾追加。
+
+股权页改为主窗口内页面，按用户裁决直接填写转让溢价所得，横向单选/原股东图示/220ms箭头反馈；问号帮助隐藏，原完整正文立即进入结果栏，原公式、HTML另存及其他模块路径保留。162原文样本和18有效身份/模式组合覆盖；原生首轮10P/1F（测试文件框选名问题，OS退出码未取到），保存定向修正后3P/0F、exit0；最终布局离屏3P/0F，跨模块44P/0F、九项静态通过。业务 Release -O2 编译成功，无全局-ffloat-store。新增截图已用1/2轮共8图，原历史2/2保留；最终视觉轮待协调排队，完整包待生成核验。
+
+Runtime仍为本文件顶部统一 existing_fix_02 整包（源码4796a156c58f162790ae065f26479a31c76e8ef5、manifest5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3），不以构建目录冒充交付；候选状态pending。原补充动画资源缺失，仅恢复选择图示反馈；不自编参考资料。不宣称全部报告等价、干净Windows或用户验收。详见 [模块证据](ui-redesign/EQUITY_INCOME_20261017.md)。下一步完成最终原生轮及新包身份/健康/启动验证，提交草稿PR供用户试用；运行回退仍用existing_fix_02完整目录，不合并、不发布、不清理。
+
+## 2026-10-17：股权补充R6–R9（新02候选待生成）
+
+[Issue89](https://github.com/jmgim6276-arch/caishui-suiyue/issues/89)/[PR144](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/144)继续，起点fb4bd4fce763968baf172f3c47a386e5a7d528fb，源码检查点checkpoint/20261017-equity-income-supplement。删除顶部返回/底部说明与个人股东分红页签；结果仅界面隐藏参数尾部，正文16px、蓝标题/绿数字，原文公式/完整HTML导出保留。旧dividend搜索显式转到个人→有限公司分红模式，普通入口草稿、侧栏/Escape保留；共享回执限定原dispatch范围。
+
+本次离屏10P/0F、原生全套11P/0F/0S、exit0、PID24416释放，9502ms、0图；162原文/18组合及旧个人分红数值对照，跨模块44P/0F、九静态、完整业务Release编译通过。新截图追加待用户答复，历史2/2与上一版新增2/2不重置，本次视觉未验。详见[补充记录](ui-redesign/EQUITY_INCOME_SUPPLEMENT_20261017.md)。
+
+Runtime仍为旧01候选539a46e/manifest590e087aef83fcd5cd575dfc10cf238092c1795fd35e45b28b7986292ce6f51c，旧01及统一existing_fix_02均保留。新02状态pending，下一步独立组包/身份健康及实际START验证后交用户试用。源码回退fb4bd4f另建工作树，运行回退旧01完整目录；不合并、发布或清理，不记用户验收。
+**R6–R9最终交接**：检查点checkpoint/20261017-equity-income-supplement-handoff，Runtime保持f2efcaa262ec17ae9b26680c3616bec090d0ab7b / checkpoint/20261017-equity-income-supplement。唯一新入口C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_equity_income_02/START_ABSOLUTE.cmd；manifest aecab9edce75ac8aed37b62359817ba0488a4d222339c79e6b50322a4c36e9f8，EXE6b94a19f25acc5957f804f31ec9ae8212519508f2e833f1e34b4fc08b5f8564a。5561文件组包及实际运行后全量校验通过，系统PATH/offscreen健康exit0；实际START wrapper2488/app25568 exit0，2647ms，正常响应关闭、包内qwindows路径/hash匹配，0图、无强停，PID释放。
+
+本次原生11P/0F、跨模块44P/0F和九静态通过；新增截图未获答复，本次没有视觉通过结论，旧历史2/2与上一版新增2/2不重置。证据见补充记录及equity-income-supplement-20261017归档；旧四报告证据不冒充本次重跑。源码CI FAILURE且job无steps，最终文档head在PR144/Issue89另行实核。旧01、统一包及输入保留，下一步用户打开新02入口试用这四项调整；未合并、发布、清理，未记用户验收。
+## 2026-10-18：股权结果去包装标题R10
+
+沿PR144/Issue89与591d84b288f096841d5f4b64489c75fa4a537957续做，源码检查点checkpoint/20261018-equity-result-body。仅结果栏开头隐藏用户指明的标题、复核提示及“原版计算过程与说明”；原正文公式数字、16px绿色数值、完整HTML导出及R6–R9保留。私有呈现/测试变动，无共享产品修改。离屏10P/0F（162原文、18组合及其余正文逐字比较）、ui-shell静态与业务Release编译通过；原生及新03候选待验，不新增截图。
+
+Runtime仍为02候选f2efcaa262ec17ae9b26680c3616bec090d0ab7b，03为pending；02与旧包/统一包保留。详见补充记录R10节。下一步集中0图原生保存及03实际START，核身份后交用户试用；本阶段源码回退591d84b另建工作树，运行回退02整目录，不合并发布清理。
+**R10最终交接**：checkpoint/20261018-equity-result-body-handoff，Runtime17c5a78a7c7bd5bd19caf5461ebcea2553378c6e / checkpoint/20261018-equity-result-body。新03入口C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_equity_income_03/START_ABSOLUTE.cmd；manifest2e4cf2b124a2b8ecdd518e9857027382fb7daa7c2d2efb93dc2dbc8942a31025，EXE993053217ef579f3d15918e60154a090930f9128ba6890b5aeba2f9891732b28。5561全量核验及健康exit0；原生11P/0F/0S、PID12156 exit0；实际START wrapper21912/app22940 exit0、响应/plugin匹配、正常退出，分别8707/2234ms，无强停、0图。证据在equity-result-body-20261018归档，本文档不改运行源码；远端head/tag/CI状态在PR144/Issue89实核。旧02和统一包保留，下一步用户用03试用结果正文；本次无新增截图视觉结论，不合并发布清理，不记用户验收。
+## 2026-10-17：Issue92 票据处理阶段1（独立分支，未整合）
+
+检查点 `checkpoint/20261017-invoice-processing-stage1`，固定起点/源码回退 `e3d688191af15bfe8bcf53f588d16a1a5405b8f5`；目标 `integration/20261017-existing-functionality`。进销项参考布局、交易对方映射与独立清空修复；复用 PDFium 新增私有票据 PDF 合并适配。实际适配器、原发票报告、财税/票据状态及 PDF 生命周期定向回归通过，business_engine Release -O2 已构建。详见 [模块阶段记录](ui-redesign/INVOICE_PROCESSING_20261017.md)。
+
+Runtime 仍为现役 `4796a156c58f162790ae065f26479a31c76e8ef5` / existing_fix_02，manifest `5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3`；本阶段完整候选 pending，打包后另记实际身份。OFD、报销单/明细导出、传统电票、工资条、商品周转报告未完成，四页未全部恢复；用户验收与原版全文等价未验。下一步核对独立候选包清单并试用，缺失功能继续依据原源码/接口补齐。不合并、不替代现役包、不客户发布。
+Issue92补充检查点 `checkpoint/20261017-invoice-processing-package-prep`：源码app树与阶段1一致，原生R2局部4图/0F/exit0，2轮额度已用完；修复私有打包脚本并发建目录路径校验问题。Runtime仍pending，现役existing_fix_02身份未变。下一步新目录完整候选校验，不能使用失败01/诊断02目录。
+## 2026-10-17：Issue92 候选03交接（仅本模块试用）
+
+文档交接检查点 `checkpoint/20261017-invoice-processing-handoff`；Runtime源码 `43ca76834c066611522a3c23867ab4c4c55d23cd` / `checkpoint/20261017-invoice-processing-package-prep`，app树与阶段1相同。唯一新入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_invoice_stage1_03/START_ABSOLUTE.cmd`。
+
+manifest SHA256 `f0da02bd36ac4194fea4145d3111ddaccbd0f13438a078b60d1b3779a1949b17`；EXE `f7df184ebb99f7738b91ef6131bc0148cb7a6f1582bc14802f464f9ae7c14d16`；PDF worker `e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea`。继承existing_fix_02完整依赖，新增worker，运行后5562文件完整校验exit0；健康/匿名安装验证exit0，149资料/1506合同、财务税务HTML/PPTX四报告通过，包内PDF11项通过。构建Qt5.9/MinGW5.3 Release-O2无全局ffloat-store。证据见模块目录package；原生R2局部0F/exit0，截图预算2/2用完。
+
+[PR145](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/145)为草稿；43ca768远端Source checks实际failure、job无steps，本机验证不等于CI通过。用户未验收，主窗完整操作/生产账号/干净Windows/全部原报告等价未验。未恢复OFD、报销单/明细导出、传统电票、工资条和商品周转报告。回退仍existing_fix_02整目录（旧manifest5801454a…未改），源码回退固定e3d6881另建工作树。下一步试用03候选的进销项/PDF链路，依据原源码和接口继续补齐缺功能；不合并、不部署、不客户发布。01失败包、02诊断目录均保留且不可作为入口。
+## 2026-10-18：Issue92 补充修复（候选待绑定）
+
+检查点 `checkpoint/20261018-invoice-import-layout`，起点/源码回退86a1273cc62dafca0f9942645fbb39aba4dc0593。用户新要求整页无滚动覆盖旧允许整页滚动；选Excel后空白已复现3F，拆出独立单侧预览queued链路后主窗实测通过，原完整报告参数/双文件门槛不放宽。四批量操作分区恢复，缺接口项明确置灰；行业和报告动作紧凑排列，其余原参数/完整报告在独立窗口。
+
+真实主窗queued导入/报告/两尺寸无滚动与权限代次共5P0F0S，原财税queued3P0F0S，原状态/HTML/PPTX/金额/PDF两宏回归通过。详情[补充记录](ui-redesign/INVOICE_PROCESSING_20261018.md)。本补充单独原生1轮4图，历史2/2不重置。当前Runtime仍为旧候选03源码43ca76834c066611522a3c23867ab4c4c55d23cd；新包pending，未把本次源码冒称已交付。下一步完整包和实际启动核对后交用户试用；OFD/报销/明细导出/电票/工资条/周转原功能缺口仍保留，不合并/发布/清理。
+## 2026-10-18：Issue92 新候选 invoice_fix_01
+
+本节取代上节pending状态。Runtime源码`5545109c6d35ccbd279d73361e7b6676d5108e0e` / `checkpoint/20261018-invoice-import-layout`，入口`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_invoice_fix_01/START_ABSOLUTE.cmd`。manifest `9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4`；EXE `76e3107c654af00932df184c2c40ad421f14cbd803e97e1f34326181919a480a`；worker `e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea`。全5562文件、精确包健康/匿名安装、四报告验证通过；完整主窗两尺寸原生4图已检查，无外层滚动及操作区裁剪。原生图后报告弹窗关闭修补由最终5P0F验证。源码5545109 Source checks实际failure，不称CI通过。
+
+文档交接tag `checkpoint/20261018-invoice-fix-handoff`，Runtime绑定前述5545109。旧stage1_03及existing_fix_02保留。用户真实Excel/生产账号/干净Windows/全部原报告等价与最终验收待记，缺原功能列表不变。下一步用户试用单侧Excel导入与固定页面布局，依据原接口继续补齐缺功能。真实START启动结果见[补充交付记录](ui-redesign/INVOICE_PROCESSING_20261018.md)及package-fix-01/start-native.json。
+
+实际START最终B03已通过：主窗标题含v0.2.0.914、响应及本包qwindows检查通过，app2584/wrapper20012释放，exit0、2592ms、无强制结束、0图。B01启动画面过早关闭及B02缺版本后缀的脚本失败均保留，最终证据`package-fix-01/start-native-b03.json`。不等同用户验收。
+
+## 2026-10-18：Issue92 R7/R9 原进销项报告恢复（新包pending）
+
+检查点`checkpoint/20261018-invoice-original-report`，基于93c03714。恢复只选行业、至少一侧Excel生成原CJxxtj HTML；移除票据额外参数核对按钮，财税四参数不变。同输入实际adapter与用户本机原版25标题/正文、12表全部单元格、15图series/轴数据一致，原随机外观及PPTX等价不在结论内；匿名12项、完整主窗5P0F、原财税3P0F、状态测试通过。见[原报告阶段记录](ui-redesign/INVOICE_ORIGINAL_REPORT_20261018.md)。
+
+Runtime仍invoice_fix_01（源码5545109c6d35ccbd279d73361e7b6676d5108e0e，manifest9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4），新候选pending；旧包/失败/截图预算保留。回退93c03714。下一步商品周转原表接入及批量能力验证后打独立新包；不合并发布，用户验收待记。
+
+R7/R9源检查补记：首次提交2833fe0新生成原报告适配文件带CRLF，git diff --check把CR标为行尾空白；命令未阻止提交。追加检查点`checkpoint/20261018-invoice-original-report-lf`仅统一这四个新文件为仓库LF，ignore-space-at-eol差异为空，无逻辑变化，源码字符契约不变。Runtime仍invoice_fix_01；下一步R8。
+
+## 2026-10-18：Issue92 R8 商品周转恢复（新包pending）
+
+检查点`checkpoint/20261018-invoice-turnover`，基于/源码回退7d1e0c134acea83745f252e3caddbdde1a49b0d4。恢复四键/两项展示设置及原模板Excel导出；同输入原表191行全表值和类型一致，其他ZIP成员未变。匿名1000行等通过，私有panel8P0F、主窗5P0F，Release构建通过。见[阶段记录](ui-redesign/INVOICE_TURNOVER_20261018.md)。Runtime仍invoice_fix_01：源码5545109c6d35ccbd279d73361e7b6676d5108e0e，manifest9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4；新候选pending。下一步独立完整包验证后交付R7/R8/R9，R10缺口保留；不合并发布，旧包和失败证据保留，用户验收待记。
+
+## 2026-10-18：Issue92 invoice_fix_02 完整候选交付
+
+交接检查点`checkpoint/20261018-invoice-fix02-handoff`，基于adea45c0a06a14f4080a6e23997d2deabb2f7974，仅文档与证据。Runtime仍绑定该adea45c / `checkpoint/20261018-invoice-turnover`。入口 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_invoice_fix_02/START_ABSOLUTE.cmd`；manifest `124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5`；EXE `c8b6189b003d32e722247fc097bd99cbeca7ba34c14d27b70a007094df25798f`。完整5564文件校验、精确包健康/安装/财税四报告、包内Python -I -S匿名周转8P0F通过。实际START B01：12900/5024均释放，exit0、2318ms、forced=false、0图，标题/响应/qwindows通过。
+
+本次交付R7/R8/R9：原进销项HTML、行业+单侧生成、周转设置/原表Excel；R10报销/明细识别导出/PDF图片/OFD等仍未接通。真实报告与表格仅本机核验，未上传客户数据。Source checks在adea45c实际failure、job无steps，本机结果不替代CI。用户验收/生产账号/干净Windows及所有格式原版等价待验。证据见[周转阶段及完整包](ui-redesign/INVOICE_TURNOVER_20261018.md)。回退源码adea45c前的7d1e0c1另建树，运行回退整个invoice_fix_01（5545109，manifest9b4a1120…eda4）；旧包与失败证据保留。下一步用户试用fix_02的进销项与周转导出，R10待原接口继续恢复；不合并/部署/客户发布/清理。

@@ -1,0 +1,16 @@
+********* Start testing of TurnoverTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : TurnoverTest::initTestCase()
+PASS   : TurnoverTest::publishAndNoOverwrite()
+PASS   : TurnoverTest::invalidation(0)
+QSYSTEM: TurnoverTest::invalidation(1) QWindowsPipeWriter::write failed. (管道正在被关闭。)
+PASS   : TurnoverTest::invalidation(1)
+QSYSTEM: TurnoverTest::invalidation(2) QWindowsPipeWriter::write failed. (管道正在被关闭。)
+PASS   : TurnoverTest::invalidation(2)
+QSYSTEM: TurnoverTest::invalidation(3) QWindowsPipeWriter::write failed. (管道正在被关闭。)
+PASS   : TurnoverTest::invalidation(3)
+QSYSTEM: TurnoverTest::invalidation(4) QWindowsPipeWriter::write failed. (管道正在被关闭。)
+PASS   : TurnoverTest::invalidation(4)
+PASS   : TurnoverTest::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 1979ms
+********* Finished testing of TurnoverTest *********

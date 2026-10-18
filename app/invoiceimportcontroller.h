@@ -23,6 +23,9 @@ struct InvoiceRecord
     QString unit;
     double quantity;
     double unitPrice;
+    QString rawQuantity;
+    QString rawUnitPrice;
+    QString rawTaxRate;
     double amount;
     double taxRate;
     double taxAmount;
@@ -71,6 +74,7 @@ struct InvoiceAnalysisResult
 class InvoiceImportController
 {
 public:
+    bool ImportFile(const QString& path, QVector<InvoiceRecord>& records, QString& errorMessage) const;
     bool ImportAndAnalyze(const QString& purchasePath,
                           const QString& salesPath,
                           const QString& contextSummary,

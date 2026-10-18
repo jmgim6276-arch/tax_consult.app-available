@@ -1,0 +1,13 @@
+A crash occurred in C:\Users\22865\Documents\CaishuiDev\worktrees\integration-report-center-20261018\build\report-center-test\release\equity-review-test.exe.
+Function time: 705ms Total time: 707ms
+
+Exception address: 0x01c58455
+Exception code   : 0xc0000005
+Nearby symbol    : ZN9QLineEdit7setTextERK7QString
+
+Stack:
+#  1: ZN5QTest15toPrettyUnicodeEPKti() - 0x6efc2370
+#  2: UnhandledExceptionFilter() - 0x75809ae0
+#  3: RtlInitializeExceptionChain() - 0x7775c6f0
+#  4: RtlGetAppContainerNamedObjectPath() - 0x7775c4b0
+

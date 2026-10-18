@@ -1,0 +1,13 @@
+{
+  "source": "343faa2cdb66e97219e2231d986ff9b8ff61cc24",
+  "manifestSha256": "d3a9dec1efc57f76a8fe26dd0b5c2ce19bd2bc3361257f833c434e8ec1a146b0",
+  "exeSha256": "c3207271ceec85defbcc8b84310accc735db0c97d9b067fd0a6b0a070ac1dafd",
+  "startedUtc": "2026-10-17T14:15:21.341909+00:00",
+  "captureCount": 0,
+  "pid": 21976,
+  "exitCode": 0,
+  "processReleased": true,
+  "elapsedSeconds": 1.5,
+  "endedUtc": "2026-10-17T14:15:22.846074+00:00",
+  "verifiedFilesAfterHealth": 5564
+}

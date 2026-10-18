@@ -1,0 +1,22 @@
+********* Start testing of EquityIncomeDialogTests *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+QINFO  : EquityIncomeDialogTests::initTestCase() Platform "windows" DPI 96 DPR 1
+PASS   : EquityIncomeDialogTests::initTestCase()
+PASS   : EquityIncomeDialogTests::dialogsCreatedOnDemand()
+QINFO  : EquityIncomeDialogTests::originalOracle() Verified 162 original equity dialogue outputs without changing golden data
+PASS   : EquityIncomeDialogTests::originalOracle()
+QWARN  : EquityIncomeDialogTests::mappingOutputAndSave() libpng warning: iCCP: known incorrect sRGB profile
+PASS   : EquityIncomeDialogTests::mappingOutputAndSave()
+QWARN  : EquityIncomeDialogTests::validationAndModes() libpng warning: iCCP: known incorrect sRGB profile
+PASS   : EquityIncomeDialogTests::validationAndModes()
+QWARN  : EquityIncomeDialogTests::referenceChoicesAndCompleteResults() libpng warning: iCCP: known incorrect sRGB profile
+QWARN  : EquityIncomeDialogTests::referenceChoicesAndCompleteResults() libpng warning: iCCP: known incorrect sRGB profile
+PASS   : EquityIncomeDialogTests::referenceChoicesAndCompleteResults()
+PASS   : EquityIncomeDialogTests::lifecycleAuthorizationAndCard()
+PASS   : EquityIncomeDialogTests::embeddedNavigationAndAnimation()
+PASS   : EquityIncomeDialogTests::embeddedLayoutAndCapture()
+QINFO  : EquityIncomeDialogTests::saveDialogCancelAndConfirm() SAVE_SELECTION ("C:/Users/22865/AppData/Local/Temp/equity-income-dialog-test-NILLQ2/股权完整结果.html")
+PASS   : EquityIncomeDialogTests::saveDialogCancelAndConfirm()
+PASS   : EquityIncomeDialogTests::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 9485ms
+********* Finished testing of EquityIncomeDialogTests *********

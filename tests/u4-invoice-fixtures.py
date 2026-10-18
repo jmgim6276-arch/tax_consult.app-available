@@ -35,6 +35,12 @@ def main():
     mismatched[1] = "DIFFERENT-COMPANY"
     write_book(output / "mismatch-sales.xlsx", mismatched)
     (output / "corrupt.xlsx").write_bytes(b"not an xlsx workbook")
+    raw = Workbook(); sheet = raw.active
+    sheet.append(HEADERS + ["数量", "单价"])
+    for index, rate in enumerate(["免税", "不征税", "3%"]):
+        row = purchase.copy(); row[0] = f"RAW-{index}"; row[-1] = rate
+        sheet.append(row + ([None, None] if index == 0 else [0, 0]))
+    raw.save(output / "raw-fields.xlsx")
 
 
 if __name__ == "__main__":

@@ -48,6 +48,7 @@ class PersonalInvoicePanel;
 class VehicleRentalPanel;
 class AffiliationPanel;
 class LoanInterestPanel;
+class BusinessEntityPanel;
 namespace TaxCost { class Panel; }
 class VehicleTradePanel;
 class CapitalReductionPanel;
@@ -136,6 +137,8 @@ private:
     AffiliationPanel* m_affiliationPanel = nullptr;
     void ShowLoanInterestPanel();
     LoanInterestPanel* m_loanPanel = nullptr;
+    void ShowBusinessEntityPanel();
+    BusinessEntityPanel* m_businessEntityPanel = nullptr;
     void ShowTaxCostPanel();
     TaxCost::Panel* m_taxCostPanel = nullptr;
     void ShowVehicleTradePanel();

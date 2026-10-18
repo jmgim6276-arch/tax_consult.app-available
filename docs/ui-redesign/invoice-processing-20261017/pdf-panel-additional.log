@@ -1,0 +1,9 @@
+********* Start testing of PdfPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : PdfPanelTest::initTestCase()
+PASS   : PdfPanelTest::rejectsMissingAuthorizationAndWorker()
+FAIL!  : PdfPanelTest::realWorkerLifecycle() 'panel.findChild<QLabel*>("invoicePdfStatus")->text().contains(QStringLiteral("无法启动"))' returned FALSE. ()
+..\..\tests\invoice-processing-pdf-panel-test.cpp(52) : failure location
+PASS   : PdfPanelTest::cleanupTestCase()
+Totals: 3 passed, 1 failed, 0 skipped, 0 blacklisted, 1031ms
+********* Finished testing of PdfPanelTest *********

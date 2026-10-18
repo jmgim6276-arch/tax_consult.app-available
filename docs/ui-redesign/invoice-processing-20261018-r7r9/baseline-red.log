@@ -1,0 +1,5 @@
+FAIL: invoice requires industry, not financial-only parameters
+FAIL: original sales-only report is supported
+PASS: report output generated
+FAIL: original invoice report template is used
+FAIL: original overall analysis section is present

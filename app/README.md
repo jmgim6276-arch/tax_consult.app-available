@@ -36,7 +36,7 @@ U7 源码候选把桌面窗口最小尺寸定为 1248×828；未计算页面及�
 
 `MainWindow::RegisterModule` 注册模块，`AnalysisModuleDefinition` 描述名称和所需文件，`AnalysisWorkspace` 管理文件选择、状态与按钮联动。它只向 `BusinessAnalysisController` 发出：
 
-财税体检采用单一 Excel/PDF 导入入口，校验成功即展示八个真实财务指标，金额波浪、利润示意和比率环执行一次入场动效后停在实际数值。唯一“出具财税分析报告”入口直接进入完整正文与主题选择页，不自动导出报告。票据页面保留票据批量处理、进销项分析、传统电票生成、发放工资条四个录屏页签；当前仅进销项 XLS/XLSX 分析连通现有业务接口，其余三个页签明确说明缺件且没有可执行假按钮。见[财税改版记录](../docs/ui-redesign/FINANCIAL_REVIEW_20261010.md)和[U4 台账](../docs/ui-redesign/U4_LEDGER.md)。
+财税体检采用单一 Excel/PDF 导入入口，校验成功即展示八个真实财务指标，金额波浪、利润示意和比率环执行一次入场动效后停在实际数值。唯一“出具财税分析报告”入口直接进入完整正文与主题选择页，不自动导出报告。票据页面保留票据批量处理、进销项分析、传统电票生成、发放工资条四个录屏页签；现已接进销项原版 HTML、商品周转 XLSX、PDF 合并/拼版导出；批量四组完整恢复（R10）、OFD、传统电票及工资条仍未完成。报告中心复用六类既有报告入口，视频课程已移除。见[财税改版记录](../docs/ui-redesign/FINANCIAL_REVIEW_20261010.md)和[U4 台账](../docs/ui-redesign/U4_LEDGER.md)。
 
 - `ValidationRequested`
 - `ReviewRequested`：财务报表分析，返回 APP 简报

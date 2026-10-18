@@ -33,6 +33,8 @@ public:
     void ShowPreviewReadyState();
 
 public slots:
+    void SetInvoiceImportResult(quint64 requestId, quint64 authorizationRevision, bool passed,
+                                const QString& message, const InvoicePreviewData& preview);
     void SetValidationResult(const QString& moduleId,
                              quint64 requestId,
                              bool passed,
@@ -52,6 +54,7 @@ public slots:
     void SetExportReady(const QString& moduleId, quint64 requestId, const QString& path);
 
 signals:
+    void InvoiceImportRequested(quint64 requestId, quint64 authorizationRevision, const QStringList& files);
     void ValidationRequested(const QString& moduleId,
                              quint64 requestId,
                              const QStringList& filePaths,
@@ -69,11 +72,12 @@ protected:
 
 private slots:
     void ActivateModule(int row);
-    void ShowCoursesPage();
+    void ShowReportCenterPage();
 
 private:
     AnalysisWorkspace* FindWorkspace(const QString& moduleId) const;
     void ShowAccountPage();
+    void OpenReportEntry(const QString& moduleId, const QString& reportId);
     void SetSidebarCollapsed(bool collapsed);
     void UpdateSidebarResources(const QString& scenarioId);
 
@@ -87,8 +91,8 @@ private:
     QLineEdit* m_headerSearch = nullptr;
     SmartTaxWorkspace* m_smartTax = nullptr;
     QPushButton* m_sidebarToggle = nullptr;
-    QPushButton* m_courseButton = nullptr;
-    QWidget* m_coursePage = nullptr;
+    QPushButton* m_reportCenterButton = nullptr;
+    QWidget* m_reportCenterPage = nullptr;
     QMap<QString, AnalysisWorkspace*> m_workspaces;
     QMap<QString, QWidget*> m_workspacePages;
     WorkAuthorization* m_authorization;
