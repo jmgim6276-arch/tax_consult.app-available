@@ -152,6 +152,30 @@ LegacyBusinessAnalysisAdapter::~LegacyBusinessAnalysisAdapter()
     delete m_impl;
 }
 
+AnalysisValidationResult LegacyBusinessAnalysisAdapter::PreviewInvoices(const QStringList& files)
+{
+    if (files.size() != 2)
+        return AnalysisValidationResult(false, QStringLiteral("发票预览需要固定的进项、销项文件位置"));
+    InvoiceAnalysisResult imported;
+    InvoiceImportController importer;
+    QStringList errors;
+    for (int direction = 0; direction < 2; ++direction)
+    {
+        if (files.at(direction).isEmpty()) continue;
+        QString error;
+        QVector<InvoiceRecord>& rows = direction == 0 ? imported.purchaseRecords : imported.salesRecords;
+        if (!importer.ImportFile(files.at(direction), rows, error))
+            errors.append((direction == 0 ? QStringLiteral("进项：") : QStringLiteral("销项：")) + error);
+    }
+    imported.purchase.rowCount = imported.purchaseRecords.size();
+    imported.sales.rowCount = imported.salesRecords.size();
+    AnalysisValidationResult result(errors.isEmpty(), errors.join(QStringLiteral("；")));
+    result.invoicePreview = InvoiceProcessingPreview(imported);
+    if (result.passed) result.message = QStringLiteral("已读取进项 %1 条、销项 %2 条；生成报告前请核对分析参数。")
+        .arg(result.invoicePreview.purchaseCount).arg(result.invoicePreview.salesCount);
+    return result;
+}
+
 AnalysisValidationResult LegacyBusinessAnalysisAdapter::Validate(
     const QString& moduleId,
     const QStringList& filePaths,

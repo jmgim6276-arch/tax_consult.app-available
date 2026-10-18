@@ -33,6 +33,8 @@ public:
     void ShowPreviewReadyState();
 
 public slots:
+    void SetInvoiceImportResult(quint64 requestId, quint64 authorizationRevision, bool passed,
+                                const QString& message, const InvoicePreviewData& preview);
     void SetValidationResult(const QString& moduleId,
                              quint64 requestId,
                              bool passed,
@@ -52,6 +54,7 @@ public slots:
     void SetExportReady(const QString& moduleId, quint64 requestId, const QString& path);
 
 signals:
+    void InvoiceImportRequested(quint64 requestId, quint64 authorizationRevision, const QStringList& files);
     void ValidationRequested(const QString& moduleId,
                              quint64 requestId,
                              const QStringList& filePaths,

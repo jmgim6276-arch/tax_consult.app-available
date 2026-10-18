@@ -298,7 +298,7 @@ if (!financialPpt || financialPpt->count() != 6
     invoice.findChild<QPushButton*>("primaryButton")->click();
     if (invoiceGenerationId == 0) return Fail(QStringLiteral("有效票据文件未进入现有生成链路"));
     invoice.SetReportReady(invoiceGenerationId, QStringLiteral("C:/anonymous/no-output"));
-    if (invoice.findChild<QPushButton*>("primaryButton")->text() != QStringLiteral("生成报告")
+    if (invoice.findChild<QPushButton*>("primaryButton")->text() != QStringLiteral("生成进销项分析报告")
             || invoice.findChild<QFrame*>("statusBanner")->property("state").toString() != QStringLiteral("error"))
         return Fail(QStringLiteral("无实际输出时错误显示报告已生成"));
 

@@ -21,6 +21,9 @@
 #include <QJsonArray>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
+#include <QGroupBox>
+#include <QRadioButton>
+#include <QCheckBox>
 #include <QHideEvent>
 #include <memory>
 
@@ -40,12 +43,18 @@ public:
     explicit InvoiceProcessingPdfPanel(QWidget* parent = nullptr) : QWidget(parent) {
         setObjectName("invoicePdfPanel");
         auto* layout = new QVBoxLayout(this);
+        layout->setContentsMargins(8, 8, 8, 8);
+        layout->setSpacing(8);
+        auto* heading = new QLabel(QStringLiteral("电子票据批量处理 · PDF 文件合并打印"), this);
+        layout->addWidget(heading);
         auto* actions = new QHBoxLayout;
-        select = new QPushButton(QStringLiteral("添加 PDF 票据"), this);
+        select = new QPushButton(QStringLiteral("选择电子发票文件（支持多选）"), this);
         clear = new QPushButton(QStringLiteral("清空列表"), this);
         cancel = new QPushButton(QStringLiteral("取消处理"), this);
         cancel->setEnabled(false);
-        actions->addWidget(select); actions->addWidget(clear); actions->addStretch(); actions->addWidget(cancel);
+        actions->addWidget(select);
+        auto* selectionHelp = new QLabel(QStringLiteral("Ctrl+A 全选，Ctrl+单击多选 PDF 文件"), this);
+        actions->addWidget(selectionHelp, 1); actions->addWidget(clear); actions->addWidget(cancel);
         layout->addLayout(actions);
         table = new QTableWidget(0, 6, this);
         table->setObjectName("invoiceBatchFilesTable");
@@ -53,19 +62,56 @@ public:
         table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
         table->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
         table->verticalHeader()->hide(); table->setEditTriggers(QAbstractItemView::NoEditTriggers);
-        table->setMinimumHeight(280); table->setMaximumHeight(360); layout->addWidget(table);
-        auto* options = new QHBoxLayout;
-        options->addWidget(new QLabel(QStringLiteral("合并打印版式"), this));
+        table->setMinimumHeight(120); table->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Ignored); layout->addWidget(table, 1);
+        auto* groups = new QHBoxLayout;
+        groups->setSpacing(8);
+        auto* mergeGroup = new QGroupBox(QStringLiteral("智能合并打印"), this);
+        mergeGroup->setObjectName("invoiceBatchMergeGroup");
+        auto* mergeLayout = new QVBoxLayout(mergeGroup);
+        mergeLayout->setSpacing(4);
+        mergeLayout->addWidget(new QLabel(QStringLiteral("合并方式："), mergeGroup));
         sheets = new QComboBox(this);
         sheets->addItem(QStringLiteral("保留原页"), 1); sheets->addItem(QStringLiteral("每页两张"), 2); sheets->addItem(QStringLiteral("每页四张"), 4);
+        sheets->hide();
+        const QStringList modes{QStringLiteral("每张发票独立占1页"), QStringLiteral("每2张发票合并成1页"), QStringLiteral("每4张发票合并成1页")};
+        for (int index = 0; index < modes.size(); ++index) {
+            auto* radio = new QRadioButton(modes.at(index), mergeGroup);
+            radio->setChecked(index == 0);
+            connect(radio, &QRadioButton::clicked, this, [this, index] { sheets->setCurrentIndex(index); });
+            mergeLayout->addWidget(radio);
+        }
         orientation = new QComboBox(this); orientation->addItems({QStringLiteral("纵向"), QStringLiteral("横向")});
-        merge = new QPushButton(QStringLiteral("生成合并 PDF"), this); merge->setEnabled(false);
-        options->addWidget(sheets); options->addWidget(orientation); options->addStretch(); options->addWidget(merge); layout->addLayout(options);
+        auto* paperRow = new QHBoxLayout;
+        paperRow->addWidget(new QLabel(QStringLiteral("纸张方向："), mergeGroup)); paperRow->addWidget(orientation);
+        mergeLayout->addLayout(paperRow);
+        mergeLayout->addStretch();
+        merge = new QPushButton(QStringLiteral("生成合并文件"), this); merge->setEnabled(false); mergeLayout->addWidget(merge);
+        groups->addWidget(mergeGroup, 1);
+        const auto unavailable = [&](const QString& title, const QString& name, const QStringList& choices, const QStringList& commands, const QString& reason) {
+            auto* group = new QGroupBox(title, this); group->setObjectName(name);
+            auto* box = new QVBoxLayout(group); box->setSpacing(4);
+            for (const QString& choice : choices) {
+                auto* option = new QCheckBox(choice, group); option->setEnabled(false); option->setToolTip(reason); box->addWidget(option);
+            }
+            auto* explanation = new QLabel(reason, group); explanation->setWordWrap(true); box->addWidget(explanation);
+            box->addStretch();
+            for (const QString& text : commands) { auto* button = new QPushButton(text, group); button->setEnabled(false); button->setToolTip(reason); box->addWidget(button); }
+            groups->addWidget(group, 1);
+        };
+        unavailable(QStringLiteral("一键生成报销单"), "invoiceBatchReimbursementGroup",
+            {QStringLiteral("横向 / 纵向排版"), QStringLiteral("显示每张发票概要"), QStringLiteral("Excel 封面 / PDF 附票")},
+            {QStringLiteral("报销单信息设置"), QStringLiteral("生成报销单")}, QStringLiteral("原报销单填报接口尚未接入"));
+        unavailable(QStringLiteral("全量导出 Excel"), "invoiceBatchExcelGroup",
+            {QStringLiteral("传统电票 / 数电票列设置"), QStringLiteral("自定义列导出设置"), QStringLiteral("首条 / 全部商品明细")},
+            {QStringLiteral("导出 Excel")}, QStringLiteral("原票据明细识别接口尚未接入"));
+        unavailable(QStringLiteral("批量转格式"), "invoiceBatchConvertGroup",
+            {QStringLiteral("图片大尺寸 / 小尺寸")},
+            {QStringLiteral("全部转图片"), QStringLiteral("OFD 格式转 PDF")}, QStringLiteral("原格式转换接口尚未接入"));
+        layout->addLayout(groups);
         status = new QLabel(QStringLiteral("请选择 PDF 票据，每批最多 100 个文件、200 页。"), this);
         status->setObjectName("invoicePdfStatus"); status->setTextFormat(Qt::PlainText); status->setWordWrap(true); layout->addWidget(status);
-        auto* limits = new QLabel(QStringLiteral("报销单、票据明细 Excel、OFD 转换尚未接入；报销状态未登记。合并按列表顺序保留页面内容，生成后可用 PDF 阅读器打印。"), this);
+        auto* limits = new QLabel(QStringLiteral("报销状态未登记。合并按列表顺序保留原内容，生成后可用 PDF 阅读器打印。灰色操作尚未接入。"), this);
         limits->setWordWrap(true); layout->addWidget(limits);
-        layout->addStretch();
         auto* authorizationTimer = new QTimer(this);
         authorizationTimer->setInterval(100);
         connect(authorizationTimer, &QTimer::timeout, this, [this] {

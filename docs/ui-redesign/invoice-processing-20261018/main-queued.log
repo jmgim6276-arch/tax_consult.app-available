@@ -1,0 +1,9 @@
+********* Start testing of InvoiceMainTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : InvoiceMainTest::initTestCase()
+PASS   : InvoiceMainTest::workerAuthorizationBoundary()
+PASS   : InvoiceMainTest::actualQueuedImportAndGeometry()
+PASS   : InvoiceMainTest::authorizationRevisionAndStaleReplies()
+PASS   : InvoiceMainTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 1135ms
+********* Finished testing of InvoiceMainTest *********

@@ -454,8 +454,11 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     } else {
         AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
         workspace->SetAuthorization(m_authorization);
+        if (definition.id == QStringLiteral("purchase-sales-invoices"))
+            scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         scrollArea->setWidget(workspace);
         m_workspaces.insert(definition.id, workspace);
+        connect(workspace, &AnalysisWorkspace::InvoiceImportRequested, this, &MainWindow::InvoiceImportRequested);
         connect(workspace, &AnalysisWorkspace::ValidationRequested,
                 this, &MainWindow::ValidationRequested);
         connect(workspace, &AnalysisWorkspace::GenerationRequested,
@@ -514,6 +517,13 @@ void MainWindow::SetFinancialPreview(const QString& moduleId, quint64 requestId,
 {
     AnalysisWorkspace* workspace = FindWorkspace(moduleId);
     if (workspace) workspace->SetFinancialPreview(requestId, preview);
+}
+
+void MainWindow::SetInvoiceImportResult(quint64 requestId, quint64 revision, bool passed,
+                                      const QString& message, const InvoicePreviewData& preview)
+{
+    AnalysisWorkspace* workspace = FindWorkspace(QStringLiteral("purchase-sales-invoices"));
+    if (workspace) workspace->SetInvoiceImportResult(requestId, revision, passed, message, preview);
 }
 
 void MainWindow::SetInvoicePreview(const QString& moduleId, quint64 requestId,

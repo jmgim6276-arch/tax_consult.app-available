@@ -8,6 +8,7 @@ class LegacyBusinessAnalysisAdapter : public BusinessAnalysisAdapter
 public:
     LegacyBusinessAnalysisAdapter();
     ~LegacyBusinessAnalysisAdapter();
+    AnalysisValidationResult PreviewInvoices(const QStringList& files) override;
 
     AnalysisValidationResult Validate(const QString& moduleId,
                                       const QStringList& filePaths,

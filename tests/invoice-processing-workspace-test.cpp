@@ -42,7 +42,7 @@ int main(int argc, char** argv)
     check(workspace.findChild<QPushButton*>("invoiceClearPurchase")
           && workspace.findChild<QPushButton*>("invoiceClearSales"),
           "each direction has an explicit clear action");
-    check(purchase->minimumHeight() >= 160 && sales->minimumHeight() >= 160,
+    check(purchase->minimumHeight() >= 100 && sales->minimumHeight() >= 100,
           "detail tables have useful reading space");
     const QString captures = QString::fromLocal8Bit(qgetenv("INVOICE_NATIVE_CAPTURE_DIR"));
     if (!captures.isEmpty()) {

@@ -39,6 +39,8 @@
 #include <QCheckBox>
 #include <QFileDialog>
 #include <QFontMetrics>
+#include <QDialog>
+#include <QDialogButtonBox>
 
 namespace {
 QScrollArea* WorkspaceScrollArea(QWidget* workspace)
@@ -491,7 +493,51 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
             });
         }
         workflowLayout->addWidget(m_invoicePanel, 1);
-        workflowLayout->addWidget(m_parametersWidget);
+        QDialog* parameterDialog = new QDialog(this);
+        parameterDialog->setWindowTitle(QStringLiteral("核对报告分析参数"));
+        parameterDialog->resize(760, 220);
+        QVBoxLayout* parameterLayout = new QVBoxLayout(parameterDialog);
+        parameterLayout->addWidget(m_parametersWidget);
+        QDialogButtonBox* parameterButtons = new QDialogButtonBox(QDialogButtonBox::Close, parameterDialog);
+        connect(parameterButtons, &QDialogButtonBox::rejected, parameterDialog, &QDialog::reject);
+        parameterLayout->addWidget(parameterButtons);
+        QHBoxLayout* parameterRow = new QHBoxLayout;
+        parameterRow->addWidget(new QLabel(QStringLiteral("行业设置"), this));
+        QComboBox* sourceIndustry = m_parametersWidget->findChild<QComboBox*>("analysisIndustrySelect");
+        QComboBox* industry = new QComboBox(this);
+        industry->setObjectName("invoiceIndustrySelect");
+        industry->setModel(sourceIndustry->model()); industry->setCurrentIndex(sourceIndustry->currentIndex());
+        industry->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        industry->setMinimumContentsLength(12);
+        connect(industry, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), sourceIndustry, &QComboBox::setCurrentIndex);
+        connect(sourceIndustry, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), industry, &QComboBox::setCurrentIndex);
+        parameterRow->addWidget(industry);
+        QPushButton* moreParameters = new QPushButton(QStringLiteral("核对其他分析参数（必填）"), this);
+        moreParameters->setObjectName("invoiceMoreParameters");
+        connect(moreParameters, &QPushButton::clicked, parameterDialog, &QDialog::exec);
+        parameterRow->addWidget(moreParameters); parameterRow->addStretch();
+        workflowLayout->addLayout(parameterRow);
+        m_invoiceImportStatus = new QLabel(QStringLiteral("选择一侧 Excel 后即显示记录；生成报告需补齐两侧文件并核对参数。"), this);
+        m_invoiceImportStatus->setObjectName("invoiceImportStatus");
+        m_invoiceImportStatus->setTextFormat(Qt::PlainText); m_invoiceImportStatus->setWordWrap(true);
+        m_invoiceImportStatus->setMaximumHeight(42);
+        workflowLayout->addWidget(m_invoiceImportStatus);
+        m_generateButton->setMinimumHeight(34);
+        actionLayout->removeWidget(m_generateButton);
+        actionLayout->addWidget(m_generateButton, 0, 0, Qt::AlignCenter);
+        QPushButton* turnover = new QPushButton(QStringLiteral("生成商品周转分析报告"), this);
+        turnover->setObjectName("invoiceTurnoverReport"); turnover->setEnabled(false);
+        turnover->setToolTip(QStringLiteral("原商品周转报告生成接口尚未接入"));
+        actionLayout->addWidget(turnover, 0, 1, Qt::AlignCenter);
+        QDialog* reportDialog = new QDialog(this);
+        connect(m_inlinePreview, &InlinePreviewWidget::FullViewRequested, reportDialog, &QDialog::accept);
+        reportDialog->setWindowTitle(QStringLiteral("进销项分析报告")); reportDialog->resize(980, 700);
+        QVBoxLayout* reportLayout = new QVBoxLayout(reportDialog); reportLayout->addWidget(m_inlinePreview);
+        m_invoiceReportButton = new QPushButton(QStringLiteral("查看已生成报告"), this);
+        m_invoiceReportButton->setObjectName("invoiceViewReport"); m_invoiceReportButton->setEnabled(false);
+        connect(m_invoiceReportButton, &QPushButton::clicked, reportDialog, &QDialog::exec);
+        actionLayout->addWidget(m_invoiceReportButton, 0, 2, Qt::AlignCenter);
+        m_statusBanner->setMinimumHeight(36);
         m_stepIndicator->hide();
     }
     else if (financialWorkflow)
@@ -532,11 +578,11 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         workflowLayout->addSpacing(10);
         workflowLayout->addLayout(filesLayout);
     }
-    workflowLayout->addSpacing(financialWorkflow ? 2 : 10);
+    workflowLayout->addSpacing(financialWorkflow || invoiceWorkflow ? 2 : 10);
     workflowLayout->addWidget(m_statusBanner);
-    workflowLayout->addSpacing(financialWorkflow ? 2 : 10);
+    workflowLayout->addSpacing(financialWorkflow || invoiceWorkflow ? 2 : 10);
     workflowLayout->addLayout(actionLayout);
-    if (!financialWorkflow)
+    if (!financialWorkflow && !invoiceWorkflow)
     {
         workflowLayout->addSpacing(8);
         workflowLayout->addWidget(m_inlinePreview);
@@ -547,7 +593,59 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
 
 void AnalysisWorkspace::SetAuthorization(WorkAuthorization* authorization)
 {
-    if (m_invoicePdfPanel) m_invoicePdfPanel->SetAuthorization(InvoicePdfAuthorization(authorization));
+    WorkAuthorization* resolved = InvoicePdfAuthorization(authorization);
+    if (m_invoiceAuthorization != resolved) {
+        m_activeInvoiceImportRequest = 0; ++m_invoiceImportSequence;
+        m_invoiceImportedPreview = InvoicePreviewData();
+        if (m_invoicePanel) { InvalidateAnalysisState(); RefreshGenerateButton(); }
+    }
+    m_invoiceAuthorization = resolved;
+    if (m_invoicePdfPanel) m_invoicePdfPanel->SetAuthorization(resolved);
+}
+
+void AnalysisWorkspace::RequestInvoiceImport()
+{
+    if (!m_invoicePanel) return;
+    QStringList files;
+    for (FileSlotWidget* slot : m_fileSlots) files.append(slot->FilePath());
+    m_invoiceImportFiles = files;
+    m_activeInvoiceImportRequest = ++m_invoiceImportSequence;
+    if (files.value(0).isEmpty() && files.value(1).isEmpty()) {
+        m_activeInvoiceImportRequest = 0;
+        m_invoiceImportedPreview = InvoicePreviewData(); m_invoicePreview = m_invoiceImportedPreview;
+        m_invoicePanel->SetPreview(m_invoicePreview);
+        m_invoiceImportStatus->setText(QStringLiteral("列表已清空，请重新选择发票 Excel。"));
+        return;
+    }
+    m_invoiceImportRevision = m_invoiceAuthorization ? m_invoiceAuthorization->Revision() : 0;
+    if (!m_invoiceAuthorization || !m_invoiceAuthorization->Allows(QStringLiteral("purchase-sales-invoices"))) {
+        m_activeInvoiceImportRequest = 0;
+        m_invoiceImportStatus->setText(QStringLiteral("当前账号无票据处理权限，请重新登录。")); return;
+    }
+    m_invoiceImportStatus->setText(QStringLiteral("正在读取发票 Excel…"));
+    emit InvoiceImportRequested(m_activeInvoiceImportRequest, m_invoiceImportRevision, files);
+}
+
+void AnalysisWorkspace::SetInvoiceImportResult(quint64 requestId, quint64 revision, bool passed,
+                                              const QString& message, const InvoicePreviewData& preview)
+{
+    if (!m_invoicePanel || requestId == 0 || requestId != m_activeInvoiceImportRequest) return;
+    QStringList files; for (FileSlotWidget* slot : m_fileSlots) files.append(slot->FilePath());
+    if (files != m_invoiceImportFiles) return;
+    m_activeInvoiceImportRequest = 0;
+    if (!m_invoiceAuthorization || revision != m_invoiceImportRevision
+            || m_invoiceAuthorization->Revision() != revision
+            || !m_invoiceAuthorization->Allows(QStringLiteral("purchase-sales-invoices"))) {
+        m_invoiceImportedPreview = InvoicePreviewData(); m_invoicePreview = m_invoiceImportedPreview;
+        m_invoicePanel->SetPreview(m_invoicePreview);
+        m_invoiceImportStatus->setText(QStringLiteral("读取期间授权已变化，请重新导入。")); return;
+    }
+    m_invoiceImportedPreview = preview; m_invoicePreview = preview;
+    m_invoicePanel->SetPreview(preview);
+    m_invoiceImportStatus->setText(message);
+    m_invoiceImportStatus->setToolTip(message);
+    m_invoiceImportStatus->setProperty("state", passed ? "success" : "error");
+    // A preview never grants report validation or touches its cached context.
 }
 
 QString AnalysisWorkspace::ModuleId() const
@@ -753,7 +851,17 @@ void AnalysisWorkspace::HandleFileChanged()
         return;
     }
     const bool startsNewAnalysis = m_freshParametersRequired;
+    if (m_invoicePanel) {
+        m_activeInvoiceImportRequest = 0;
+        if (m_fileSlots.at(0)->FilePath() != m_invoiceImportFiles.value(0)) {
+            m_invoiceImportedPreview.purchaseCount = 0; m_invoiceImportedPreview.purchaseRows.clear();
+        }
+        if (m_fileSlots.at(1)->FilePath() != m_invoiceImportFiles.value(1)) {
+            m_invoiceImportedPreview.salesCount = 0; m_invoiceImportedPreview.salesRows.clear();
+        }
+    }
     InvalidateAnalysisState();
+    if (m_invoicePanel) { m_invoicePreview = m_invoiceImportedPreview; m_invoicePanel->SetPreview(m_invoicePreview); }
     if (startsNewAnalysis)
     {
         m_freshParametersRequired = false;
@@ -761,6 +869,7 @@ void AnalysisWorkspace::HandleFileChanged()
         m_parametersWidget->Clear();
     }
     UpdateWorkflowState();
+    if (m_invoicePanel) RequestInvoiceImport();
 }
 
 void AnalysisWorkspace::HandleParametersChanged()
@@ -779,7 +888,9 @@ void AnalysisWorkspace::HandleParametersChanged()
     }
     // Preserve other choices while adjusting the same input. File replacement
     // still clears company parameters, even if a parameter was edited first.
+    const InvoicePreviewData imported = m_invoiceImportedPreview;
     InvalidateAnalysisState();
+    if (m_invoicePanel) { m_invoicePreview = imported; m_invoicePanel->SetPreview(imported); }
     UpdateWorkflowState();
 }
 
@@ -999,7 +1110,8 @@ void AnalysisWorkspace::RefreshGenerateButton()
     m_generateButton->setEnabled(enabled);
     m_generateButton->setText(m_generating ? QStringLiteral("正在生成…")
         : (m_financialDashboard ? QStringLiteral("出具财税分析报告")
-            : (m_reportReady ? QStringLiteral("重新生成报告") : QStringLiteral("生成报告"))));
+            : (m_reportReady ? QStringLiteral("重新生成报告") : (m_invoicePanel ? QStringLiteral("生成进销项分析报告") : QStringLiteral("生成报告")))));
+    if (m_invoiceReportButton) m_invoiceReportButton->setEnabled(m_reportReady && !m_generating);
     m_generateButton->setAccessibleDescription(
         enabled ? QStringLiteral("开始生成当前模块的分析报告")
                 : (m_generating ? QStringLiteral("报告正在生成")

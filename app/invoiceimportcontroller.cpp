@@ -309,6 +309,14 @@ InvoiceDirectionSummary::InvoiceDirectionSummary()
 {
 }
 
+bool InvoiceImportController::ImportFile(const QString& path, QVector<InvoiceRecord>& records, QString& errorMessage) const
+{
+    records.clear();
+    errorMessage.clear();
+    if (!LoadInvoiceFile(path, records, errorMessage)) { records.clear(); return false; }
+    return true;
+}
+
 bool InvoiceImportController::ImportAndAnalyze(const QString& purchasePath,
                                                const QString& salesPath,
                                                const QString& contextSummary,

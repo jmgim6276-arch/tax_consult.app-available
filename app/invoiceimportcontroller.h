@@ -71,6 +71,7 @@ struct InvoiceAnalysisResult
 class InvoiceImportController
 {
 public:
+    bool ImportFile(const QString& path, QVector<InvoiceRecord>& records, QString& errorMessage) const;
     bool ImportAndAnalyze(const QString& purchasePath,
                           const QString& salesPath,
                           const QString& contextSummary,

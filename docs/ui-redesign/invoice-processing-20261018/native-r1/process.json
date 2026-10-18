@@ -1,0 +1,16 @@
+{
+  "slot": "I92-SUPPLEMENT-20261018-R1",
+  "exe": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-processing-20261017\\build\\invoice-processing-main\\release\\invoice-processing-main-test.exe",
+  "sha256": "4c4a5da552d1c2b7f346208c32d63c99bfb88cfc5ee3e035656173c777b5cedf",
+  "pid": 24396,
+  "exitCode": 0,
+  "timedOut": false,
+  "released": true,
+  "forced": false,
+  "elapsedMs": 2987,
+  "error": "",
+  "platform": "windows",
+  "started": "2026-10-18T16:08:32.0413302+08:00",
+  "finished": "2026-10-18T16:08:35.0309024+08:00",
+  "imageCount": 4
+}

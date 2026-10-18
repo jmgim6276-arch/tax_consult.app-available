@@ -40,6 +40,8 @@ public:
     void SetPreviewReadyState(const QStringList& fileNames);
 
 public slots:
+    void SetInvoiceImportResult(quint64 requestId, quint64 authorizationRevision, bool passed,
+                                const QString& message, const InvoicePreviewData& preview);
     void SetValidationResult(quint64 requestId, bool passed, const QString& message);
     void SetGenerating(quint64 requestId, bool generating);
     void SetReportReady(quint64 requestId, const QString& reportPath);
@@ -50,6 +52,7 @@ public slots:
     void SetFinancialPreview(quint64 requestId, const FinancialPreviewData& preview);
 
 signals:
+    void InvoiceImportRequested(quint64 requestId, quint64 authorizationRevision, const QStringList& files);
     void ValidationRequested(const QString& moduleId,
                              quint64 requestId,
                              const QStringList& filePaths,
@@ -83,6 +86,7 @@ private:
     void UpdateFinancialDashboard(const AnalysisSummary* summary);
     void UpdateFinancialIdentity();
     void ImportFinancialFiles();
+    void RequestInvoiceImport();
 
 private:
     AnalysisModuleDefinition m_definition;
@@ -124,6 +128,14 @@ private:
     QTabWidget* m_invoiceTabs = 0;
     InvoiceProcessingAnalysisPanel* m_invoicePanel = nullptr;
     InvoiceProcessingPdfPanel* m_invoicePdfPanel = nullptr;
+    WorkAuthorization* m_invoiceAuthorization = nullptr;
+    quint64 m_invoiceImportSequence = 0;
+    quint64 m_activeInvoiceImportRequest = 0;
+    quint64 m_invoiceImportRevision = 0;
+    QStringList m_invoiceImportFiles;
+    InvoicePreviewData m_invoiceImportedPreview;
+    QLabel* m_invoiceImportStatus = nullptr;
+    QPushButton* m_invoiceReportButton = nullptr;
     QFrame* m_financialDashboard = 0;
     QLabel* m_financialCompany = 0;
     QLabel* m_financialPeriod = 0;

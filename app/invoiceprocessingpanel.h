@@ -9,6 +9,7 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <functional>
+#include <QMessageBox>
 
 // Private presentation for purchase-sales-invoices. File validation, request
 // ownership and report generation remain with AnalysisWorkspace/controller.
@@ -21,9 +22,17 @@ public:
         QVBoxLayout* root = new QVBoxLayout(this);
         root->setContentsMargins(0, 0, 0, 0);
         root->setSpacing(8);
+        QHBoxLayout* headingRow = new QHBoxLayout;
         QLabel* heading = new QLabel(QStringLiteral("导入电子税局的进销项发票记录，生成进销项分析报告"), this);
         heading->setWordWrap(true);
-        root->addWidget(heading);
+        headingRow->addWidget(heading, 1);
+        QPushButton* help = new QPushButton(QStringLiteral("导入说明"), this);
+        help->setObjectName("invoiceImportHelp");
+        connect(help, &QPushButton::clicked, this, [this] {
+            QMessageBox::information(this, QStringLiteral("进销项发票导入说明"), QStringLiteral("选择电子税务局导出的进项或销项 Excel（xls/xlsx）。每次选择后独立显示该侧记录，不需要先填写报告参数。\n生成报告前需补齐两侧文件并核对分析参数。原文件不会被修改。"));
+        });
+        headingRow->addWidget(help);
+        root->addLayout(headingRow);
         // Presentation order is sales then purchases; storage order stays
         // purchase=0, sales=1, matching the existing adapter contract.
         for (int direction : {1, 0})
@@ -48,7 +57,7 @@ public:
             fileNames[direction]->setTextFormat(Qt::PlainText);
             fileNames[direction]->setWordWrap(true);
             fileNames[direction]->setTextInteractionFlags(Qt::TextSelectableByMouse);
-            root->addWidget(fileNames[direction]);
+            fileNames[direction]->setVisible(false);
 
             tables[direction] = new QTableWidget(0, 12, this);
             QTableWidget* table = tables[direction];
@@ -61,8 +70,8 @@ public:
                 << QStringLiteral("价税合计") << QStringLiteral("票种")
                 << QStringLiteral("状态") << QStringLiteral("开票人"));
             table->verticalHeader()->hide();
-            table->setMinimumHeight(180);
-            table->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+            table->setMinimumHeight(100);
+            table->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Ignored);
             table->setEditTriggers(QAbstractItemView::NoEditTriggers);
             table->setSelectionBehavior(QAbstractItemView::SelectRows);
             table->setWordWrap(false);
@@ -92,6 +101,7 @@ public:
         if (direction < 0 || direction > 1) return;
         fileNames[direction]->setText(path.isEmpty() ? QStringLiteral("尚未选择文件") : QFileInfo(path).fileName());
         fileNames[direction]->setToolTip(path);
+        clearButtons[direction]->setToolTip(path);
         clearButtons[direction]->setEnabled(!path.isEmpty());
     }
 
