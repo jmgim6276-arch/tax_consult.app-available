@@ -1,6 +1,7 @@
 #include "analysisworkspace.h"
 #include "invoiceprocessingpanel.h"
 #include "invoiceprocessingpdfpanel.h"
+#include "invoiceturnoverpanel.h"
 
 #include "analysisparameterswidget.h"
 #include "fileslotwidget.h"
@@ -515,10 +516,9 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         m_generateButton->setMinimumHeight(34);
         actionLayout->removeWidget(m_generateButton);
         actionLayout->addWidget(m_generateButton, 0, 0, Qt::AlignCenter);
-        QPushButton* turnover = new QPushButton(QStringLiteral("生成商品周转分析报告"), this);
-        turnover->setObjectName("invoiceTurnoverReport"); turnover->setEnabled(false);
-        turnover->setToolTip(QStringLiteral("原商品周转报告生成接口尚未接入"));
-        actionLayout->addWidget(turnover, 0, 1, Qt::AlignCenter);
+        m_invoiceTurnoverPanel = new InvoiceTurnoverPanel(this);
+        m_invoiceTurnoverPanel->SetAuthorization(m_invoiceAuthorization);
+        actionLayout->addWidget(m_invoiceTurnoverPanel, 0, 1, Qt::AlignCenter);
         QDialog* reportDialog = new QDialog(this);
         connect(m_inlinePreview, &InlinePreviewWidget::FullViewRequested, reportDialog, &QDialog::accept);
         reportDialog->setWindowTitle(QStringLiteral("进销项分析报告")); reportDialog->resize(980, 700);
@@ -591,6 +591,7 @@ void AnalysisWorkspace::SetAuthorization(WorkAuthorization* authorization)
     }
     m_invoiceAuthorization = resolved;
     if (m_invoicePdfPanel) m_invoicePdfPanel->SetAuthorization(resolved);
+    if (m_invoiceTurnoverPanel) m_invoiceTurnoverPanel->SetAuthorization(resolved);
 }
 
 void AnalysisWorkspace::RequestInvoiceImport()
@@ -818,6 +819,7 @@ void AnalysisWorkspace::SetModuleError(quint64 requestId, const QString& message
 
 void AnalysisWorkspace::HandleFileChanged()
 {
+    if (m_invoiceTurnoverPanel) m_invoiceTurnoverPanel->SetFiles(SelectedFiles());
     if (m_financialDashboard)
     {
         InvalidateAnalysisState();

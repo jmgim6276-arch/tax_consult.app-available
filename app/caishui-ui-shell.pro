@@ -2,6 +2,7 @@ QT += core gui widgets printsupport
 
 TEMPLATE = app
 HEADERS += propertyrentalpanel.h propertyrentalreport.h
+HEADERS += invoiceturnoverpanel.h
 TARGET = caishui-ui-shell
 CONFIG += c++11
 

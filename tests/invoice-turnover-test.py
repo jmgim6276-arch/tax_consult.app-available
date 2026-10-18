@@ -1,0 +1,101 @@
+"""Independent workbook/type checks; customer paths only accepted via local CLI."""
+import argparse
+import importlib.util
+import json
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+from openpyxl import load_workbook, Workbook
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("turnover", ROOT / "app/invoice-turnover-worker.py")
+worker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(worker)
+
+
+def main():
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--python", required=True)
+    cli.add_argument("--parser", required=True)
+    cli.add_argument("--purchase")
+    cli.add_argument("--sales")
+    cli.add_argument("--reference")
+    args = cli.parse_args()
+    template = ROOT / "app/assets/invoice/spzsbg.xlsx"
+    results = {}
+    with tempfile.TemporaryDirectory(prefix="invoice-turnover-test-") as folder:
+        folder = Path(folder)
+        def invoke(files, output, **options):
+            request = dict(files=files, parser=args.parser, template=str(template), output=str(output),
+                           requestId="anonymous-test", dimensions=[True]*4, purchaseOnly=True, salesOnly=True)
+            request.update(options)
+            proc = subprocess.run([args.python, "-I", "-S", str(ROOT / "app/invoice-turnover-worker.py")],
+                                  input=json.dumps(request).encode(), capture_output=True, timeout=45)
+            result = json.loads(proc.stdout)
+            assert result["requestId"] == request["requestId"]
+            return result
+        def compare_members(path):
+            with zipfile.ZipFile(template) as a, zipfile.ZipFile(path) as b:
+                changed = [name for name in a.namelist() if a.read(name) != b.read(name)]
+                assert changed == ["xl/worksheets/sheet1.xml"]
+            original, actual = load_workbook(template).active, load_workbook(path).active
+            assert str(original.merged_cells) == str(actual.merged_cells)
+            for row in actual:
+                for cell in row:
+                    expected = original.cell(cell.row if cell.row <= original.max_row else 5, cell.column)
+                    assert cell.style_id == expected.style_id
+        headers = ["发票号码", "开票日期", "购方识别号", "销方识别号", "商品名称", "规格型号", "单位", "单价", "数量", "金额", "价税合计"]
+        def book(path, rows, purchase=True):
+            wb = Workbook(); ws = wb.active
+            ws.append(headers)
+            for index, row in enumerate(rows):
+                ws.append([str(index), "2026-01-01", "TEST" if purchase else "OTHER", "OTHER" if purchase else "TEST"] + row)
+            wb.save(path)
+        purchase, sales = folder / "p.xlsx", folder / "s.xlsx"
+        book(purchase, [["中文<&>商品", "001", "件", "0", 0, 12.345, 13], ["中文<&>商品", "001", "件", "0", -2, -1, -1], ["仅进", "", "", "", 1, 1, 1]])
+        book(sales, [["中文<&>商品", "001", "件", "0", 1, 15, 16], ["仅销", "", "", "", 1, 2, 2]], False)
+        output = folder / "result.xlsx"
+        result = invoke([str(purchase), str(sales)], output)
+        assert result["status"] == "ok" and result["rows"] == 3
+        ws = load_workbook(output).active
+        assert [ws.cell(5, i).value for i in (1, 2, 4, 8, 9, 11)] == ["中文<&>商品", "001", "0", "-2", "11.35", "1"]
+        assert all(ws.cell(5, i).data_type == "s" for i in (1, 2, 4, 8, 9, 11))
+        assert ws["E5"].value is None and ws["N5"].value is None
+        compare_members(output); results["matched_groups_types_special_characters"] = True
+        before = output.read_bytes()
+        assert invoke([str(purchase), str(sales)], output)["status"] == "error"
+        assert output.read_bytes() == before; results["no_overwrite"] = True
+        result = invoke([str(purchase), str(sales)], folder / "filtered.xlsx", purchaseOnly=False, salesOnly=False)
+        assert result["rows"] == 1; results["single_side_filters"] = True
+        assert invoke([str(purchase), ""], folder / "single.xlsx")["rows"] == 2
+        assert invoke(["", ""], folder / "empty.xlsx")["status"] == "error"
+        assert not (folder / "empty.xlsx").exists(); results["one_side_and_empty"] = True
+        (folder / "bad.xlsx").write_bytes(b"invalid")
+        assert invoke([str(purchase), str(folder / "bad.xlsx")], folder / "failed.xlsx")["status"] == "error"
+        assert not (folder / "failed.xlsx").exists(); results["failure_no_partial"] = True
+        rows = worker.grouped_rows([dict(name="A", price="001", quantity="0"), dict(name="A", price="1", quantity="2")], [], [True, True, True, False], True, True)
+        assert len(rows) == 1 and rows[0][3] == "" and rows[0][7] == "2"
+        results["dimension_selection"] = True
+        book(purchase, [["产品%04d" % i, "", "件", "0", i, i, i] for i in range(1000)])
+        large = folder / "large.xlsx"
+        assert invoke([str(purchase), ""], large)["rows"] == 1000
+        assert load_workbook(large).active["A1004"].value == "产品0999"
+        compare_members(large); results["extended_1000_rows"] = True
+        if args.reference:
+            local = folder / "private-result.xlsx"
+            result = invoke([args.purchase, args.sales], local)
+            assert result["status"] == "ok"
+            a, b = load_workbook(args.reference).active, load_workbook(local).active
+            assert a.max_row == b.max_row and a.max_column == b.max_column
+            assert all((x.value, x.data_type) == (y.value, y.data_type)
+                       for ra, rb in zip(a, b) for x, y in zip(ra, rb))
+            compare_members(local)
+            results["local_reference_all_cell_values_and_types"] = True
+            results["local_reference_rows"] = result["rows"]
+    print(json.dumps(results, ensure_ascii=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -24,6 +24,7 @@ class QCheckBox;
 class FinancialMetricCard;
 class InvoiceProcessingAnalysisPanel;
 class InvoiceProcessingPdfPanel;
+class InvoiceTurnoverPanel;
 class WorkAuthorization;
 
 class AnalysisWorkspace : public QWidget
@@ -129,6 +130,7 @@ private:
     QTabWidget* m_invoiceTabs = 0;
     InvoiceProcessingAnalysisPanel* m_invoicePanel = nullptr;
     InvoiceProcessingPdfPanel* m_invoicePdfPanel = nullptr;
+    InvoiceTurnoverPanel* m_invoiceTurnoverPanel = nullptr;
     WorkAuthorization* m_invoiceAuthorization = nullptr;
     quint64 m_invoiceImportSequence = 0;
     quint64 m_activeInvoiceImportRequest = 0;

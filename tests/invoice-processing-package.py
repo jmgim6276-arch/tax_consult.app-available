@@ -72,6 +72,15 @@ with ThreadPoolExecutor(max_workers=8) as pool:
 worker_target = destination / "program/invoice-processing-pdf-worker.exe"
 shutil.copy2(worker, worker_target)
 manifest["files"].append({"path": "program/invoice-processing-pdf-worker.exe", "bytes": worker_target.stat().st_size, "sha256": digest(worker_target)})
+manifest["invoiceTurnover"] = {"sourceCommit": commit, "files": []}
+for relative, filename in [("app/invoice-turnover-worker.py", "invoice-turnover-worker.py"),
+                           ("app/assets/invoice/spzsbg.xlsx", "invoice-turnover-template.xlsx")]:
+    original = source / relative
+    target = destination / "program" / filename
+    shutil.copy2(original, target)
+    entry = {"path": "program/" + filename, "bytes": target.stat().st_size, "sha256": digest(target)}
+    manifest["files"].append(entry)
+    manifest["invoiceTurnover"]["files"].append(dict(entry, source=relative))
 (destination / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 manifest_hash = digest(destination / "manifest.json")
 shutil.copy2(base / "START_ABSOLUTE.cmd", destination / "START_ABSOLUTE.cmd")
