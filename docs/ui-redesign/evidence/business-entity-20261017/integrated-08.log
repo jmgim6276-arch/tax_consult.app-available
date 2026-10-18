@@ -1,0 +1,21 @@
+********* Start testing of BusinessEntityTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+QINFO  : BusinessEntityTest::initTestCase() Platform "offscreen" DPI 100 DPR 1
+PASS   : BusinessEntityTest::initTestCase()
+QINFO  : BusinessEntityTest::originalOracle() Original complete business-entity oracle cases: 564
+PASS   : BusinessEntityTest::originalOracle()
+PASS   : BusinessEntityTest::fullTextAndExport()
+QWARN  : BusinessEntityTest::originalRendererProbe() QFSFileEngine::open: No file name specified
+PASS   : BusinessEntityTest::originalRendererProbe()
+PASS   : BusinessEntityTest::clearChangeAndReopen()
+PASS   : BusinessEntityTest::staleReplyAndAuthorization()
+PASS   : BusinessEntityTest::invalidAndBoundaryInputs()
+QWARN  : BusinessEntityTest::layoutAndFeedback() This plugin does not support propagateSizeHints()
+QWARN  : BusinessEntityTest::layoutAndFeedback() QFSFileEngine::open: No file name specified
+QWARN  : BusinessEntityTest::layoutAndFeedback() QFSFileEngine::open: No file name specified
+PASS   : BusinessEntityTest::layoutAndFeedback()
+QWARN  : BusinessEntityTest::workspaceLifecycle() QFSFileEngine::open: No file name specified
+PASS   : BusinessEntityTest::workspaceLifecycle()
+PASS   : BusinessEntityTest::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 5747ms
+********* Finished testing of BusinessEntityTest *********

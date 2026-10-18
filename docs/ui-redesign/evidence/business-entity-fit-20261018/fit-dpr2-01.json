@@ -1,0 +1,18 @@
+{
+  "command": [
+    "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\business-entity-20261017\\build\\business-entity-panel\\release\\business-entity-panel-test.exe",
+    "adaptiveResultPreview"
+  ],
+  "platform": "offscreen",
+  "exeSha256": "4c148e769f7a3869ae733033a955c67b025676febf4d4d0bde58164d581ceecb",
+  "startedUtc": "2026-10-18T05:40:11.479380+00:00",
+  "captureDirectory": null,
+  "pid": 12092,
+  "forcedTermination": false,
+  "exitCode": 0,
+  "elapsedSeconds": 0.5629999999946449,
+  "endedUtc": "2026-10-18T05:40:12.052367+00:00",
+  "processReleased": true,
+  "logSha256": "edb0878055e91b6ce307ed7e8fa6312931e69d0c4d0a2fb04da13e17dbcb6536",
+  "captures": []
+}

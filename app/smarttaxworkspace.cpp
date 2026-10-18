@@ -1,6 +1,7 @@
 #include "smarttaxworkspace.h"
 #include "affiliationpanel.h"
 #include "loaninterestpanel.h"
+#include "businessentitypanel.h"
 #include "taxcostpanel.h"
 #include "companyclosureui.h"
 #include "internetlaborpanel.h"
@@ -1473,6 +1474,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     if(changed) ChangeScenario();
     else if(RetirementUi::IsScenario(id) && m_retirementPanel)ShowRetirementPanel();
     else if(id=="loan-personal" || id=="loan-corporate")ShowLoanInterestPanel();
+    else if(id=="business-entity" && m_businessEntityPanel)ShowBusinessEntityPanel();
     else if(TaxCost::Owns(id) && m_taxCostPanel)ShowTaxCostPanel();
     else if(id=="monthly-payroll" && m_monthlyPanel)ShowMonthlyPayrollPanel();
     else if(id=="procurement" && m_procurementPanel)ShowProcurementPanel();
@@ -1558,6 +1560,7 @@ void SmartTaxWorkspace::ShowCategories()
     if(CurrentScenario().id=="vehicle-rental")InvalidateResult();
     if(m_affiliationPanel)m_affiliationPanel->SetActive(false);
     if(m_loanPanel)m_loanPanel->SetActive(false);
+    if(m_businessEntityPanel){m_businessEntityPanel->SetActive(false);m_businessEntityPanel->RestoreHost();}
     if(m_taxCostPanel)m_taxCostPanel->SetActive(false);
     if(m_vehiclePanel)m_vehiclePanel->SetActive(false);
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
@@ -2232,6 +2235,7 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(m_affiliationPanel){m_affiliationPanel->SetActive(false);m_affiliationPanel->hide();}
     if(m_loanPanel){m_loanPanel->SetActive(false);m_loanPanel->hide();}
+    if(m_businessEntityPanel){m_businessEntityPanel->SetActive(false);m_businessEntityPanel->hide();m_businessEntityPanel->RestoreHost();}
     if(m_taxCostPanel){m_taxCostPanel->SetActive(false);m_taxCostPanel->hide();}
     if(m_formScenarioId=="internet-labor") {
         InternetLaborPanel::ClearResults(m_inputForm);
@@ -2383,6 +2387,9 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     m_bonusPanel=nullptr;
     const SmartTaxScenario scenario=CurrentScenario();
+    if(scenario.id=="business-entity") {
+        m_formScenarioId=scenario.id;ShowBusinessEntityPanel();return;
+    }
     if(scenario.id=="invoice-general" || scenario.id=="invoice-small") {
         m_formScenarioId=scenario.id;ShowInvoiceTaxPanel();return;
     }
@@ -3922,6 +3929,34 @@ void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
     ++m_revision;m_resultHtml=m_monthlyPanel->ResultHtml();
     {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
     m_detail->setMinimumHeight(0);setMinimumHeight(0);
+}
+
+void SmartTaxWorkspace::ShowBusinessEntityPanel()
+{
+    auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
+    if(!m_businessEntityPanel) {
+        m_businessEntityPanel=new BusinessEntityPanel(m_detail);root->addWidget(m_businessEntityPanel,1);
+        m_businessEntityPanel->authorization=[this](){return m_authorization;};
+        const auto scenario=CurrentScenario();
+        m_businessEntityPanel->render=[this,scenario](const SmartTaxResult& result){return RenderResult(result,&scenario);};
+        m_businessEntityPanel->resultChanged=[this](){
+            if(CurrentScenario().id=="business-entity") {++m_revision;m_resultHtml=m_businessEntityPanel->ResultHtml();}
+        };
+    }
+    m_businessEntityPanel->BorrowHost(m_detail,{m_annualFrameOuter,m_annualFrameInner,m_annualLinks,m_recordingCategory,
+        m_breadcrumb,m_categoryTitle,m_intermediaryPaymentHost,m_scenario,m_moreScenarios,findChild<QPushButton*>("smartTaxBack"),
+        m_unitLabel,m_unit,m_introSpacer,m_description,m_materialLinks,m_materialMenuButton,m_basis,m_body,m_bodyLead,m_bodyTrail});
+    root->setContentsMargins(20,12,20,12);root->setSpacing(0);
+    for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
+    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#EDF4FB;color:#163A5F;}"));
+    m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();m_recordingCategory->hide();
+    m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();m_scenario->hide();m_moreScenarios->hide();
+    findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
+    m_introSpacer->hide();m_description->hide();m_materialLinks->hide();m_materialMenuButton->hide();m_basis->hide();
+    m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+    {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
+    m_businessEntityPanel->show();m_businessEntityPanel->SetActive(true);
+    ++m_revision;m_resultHtml=m_businessEntityPanel->ResultHtml();m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
 void SmartTaxWorkspace::ShowLoanInterestPanel()
@@ -6936,6 +6971,7 @@ QString SmartTaxWorkspace::RenderResult(const SmartTaxResult& result,const Smart
 }
 
 QString SmartTaxWorkspace::ResultHtml() const {
+    if(CurrentScenario().id=="business-entity" && m_businessEntityPanel)return m_businessEntityPanel->ResultHtml();
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel)return m_individualPanel->ResultHtml();
     if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel)return m_invoiceTaxPanel->ResultHtml();
     if(PersonalInvoicePanel::Handles(CurrentScenario().id) && m_personalInvoicePanel)return m_personalInvoicePanel->ResultHtml();
@@ -6950,6 +6986,7 @@ QString SmartTaxWorkspace::ResultHtml() const {
 
 bool SmartTaxWorkspace::SaveResult(const QString& path, QString* error) const
 {
+    if(CurrentScenario().id=="business-entity" && m_businessEntityPanel)return m_businessEntityPanel->SaveResult(path,error);
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel)return m_individualPanel->SaveResult(path,error);
     if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel)return m_invoiceTaxPanel->SaveResult(path,error);
     if(PersonalInvoicePanel::Handles(CurrentScenario().id) && m_personalInvoicePanel)return m_personalInvoicePanel->SaveResult(path,error);
