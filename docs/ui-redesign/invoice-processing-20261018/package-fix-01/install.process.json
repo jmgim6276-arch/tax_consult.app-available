@@ -1,0 +1,13 @@
+{
+  "name": "install",
+  "started": "2026-10-18T16:29:19.9755748+08:00",
+  "finished": "2026-10-18T16:29:55.8732502+08:00",
+  "pid": 1308,
+  "exitCode": 0,
+  "timedOut": false,
+  "released": true,
+  "platform": "offscreen",
+  "systemPathOnly": true,
+  "arguments": "--verify-install \"C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_invoice_fix_01\\匿名示例.xlsx\" \"C:\\Users\\22865\\Documents\\CaishuiDev\\evidence\\20261018\\invoice-fix-01\\install-result.json\"",
+  "exeSha256": "76e3107c654af00932df184c2c40ad421f14cbd803e97e1f34326181919a480a"
+}

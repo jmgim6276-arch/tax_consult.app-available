@@ -186,3 +186,10 @@ manifest SHA256 `f0da02bd36ac4194fea4145d3111ddaccbd0f13438a078b60d1b3779a1949b1
 检查点 `checkpoint/20261018-invoice-import-layout`，起点/源码回退86a1273cc62dafca0f9942645fbb39aba4dc0593。用户新要求整页无滚动覆盖旧允许整页滚动；选Excel后空白已复现3F，拆出独立单侧预览queued链路后主窗实测通过，原完整报告参数/双文件门槛不放宽。四批量操作分区恢复，缺接口项明确置灰；行业和报告动作紧凑排列，其余原参数/完整报告在独立窗口。
 
 真实主窗queued导入/报告/两尺寸无滚动与权限代次共5P0F0S，原财税queued3P0F0S，原状态/HTML/PPTX/金额/PDF两宏回归通过。详情[补充记录](ui-redesign/INVOICE_PROCESSING_20261018.md)。本补充单独原生1轮4图，历史2/2不重置。当前Runtime仍为旧候选03源码43ca76834c066611522a3c23867ab4c4c55d23cd；新包pending，未把本次源码冒称已交付。下一步完整包和实际启动核对后交用户试用；OFD/报销/明细导出/电票/工资条/周转原功能缺口仍保留，不合并/发布/清理。
+## 2026-10-18：Issue92 新候选 invoice_fix_01
+
+本节取代上节pending状态。Runtime源码`5545109c6d35ccbd279d73361e7b6676d5108e0e` / `checkpoint/20261018-invoice-import-layout`，入口`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_invoice_fix_01/START_ABSOLUTE.cmd`。manifest `9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4`；EXE `76e3107c654af00932df184c2c40ad421f14cbd803e97e1f34326181919a480a`；worker `e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea`。全5562文件、精确包健康/匿名安装、四报告验证通过；完整主窗两尺寸原生4图已检查，无外层滚动及操作区裁剪。原生图后报告弹窗关闭修补由最终5P0F验证。源码5545109 Source checks实际failure，不称CI通过。
+
+文档交接tag `checkpoint/20261018-invoice-fix-handoff`，Runtime绑定前述5545109。旧stage1_03及existing_fix_02保留。用户真实Excel/生产账号/干净Windows/全部原报告等价与最终验收待记，缺原功能列表不变。下一步用户试用单侧Excel导入与固定页面布局，依据原接口继续补齐缺功能。真实START启动结果见[补充交付记录](ui-redesign/INVOICE_PROCESSING_20261018.md)及package-fix-01/start-native.json。
+
+实际START最终B03已通过：主窗标题含v0.2.0.914、响应及本包qwindows检查通过，app2584/wrapper20012释放，exit0、2592ms、无强制结束、0图。B01启动画面过早关闭及B02缺版本后缀的脚本失败均保留，最终证据`package-fix-01/start-native-b03.json`。不等同用户验收。

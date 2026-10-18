@@ -126,14 +126,17 @@ private slots:
         QVERIFY(viewReport);
         QTRY_VERIFY(viewReport->isEnabled());
         bool previewWasVisible = false;
+        bool fullViewClosedDialog = false;
         QTimer::singleShot(0, [&] {
             auto* preview = workspace->findChild<InlinePreviewWidget*>();
             previewWasVisible = preview && preview->isVisible();
             if (preview) preview->FullViewRequested();
+            fullViewClosedDialog = !QApplication::activeModalWidget();
             if (QWidget* modal = QApplication::activeModalWidget()) modal->close();
         });
         viewReport->click();
         QVERIFY(previewWasVisible);
+        QVERIFY(fullViewClosedDialog);
         QVERIFY(!QApplication::activeModalWidget());
         panel->clearButtons[0]->click();
         QCOMPARE(panel->tables[0]->rowCount(),0); QCOMPARE(panel->tables[1]->rowCount(),1);

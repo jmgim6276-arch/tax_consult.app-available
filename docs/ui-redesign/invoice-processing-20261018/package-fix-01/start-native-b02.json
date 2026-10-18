@@ -1,0 +1,17 @@
+{
+  "entry": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_invoice_fix_01\\START_ABSOLUTE.cmd",
+  "manifestSha256": "9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4",
+  "exeSha256": "76e3107c654af00932df184c2c40ad421f14cbd803e97e1f34326181919a480a",
+  "pid": 11720,
+  "wrapperPid": 24964,
+  "wrapperReleased": true,
+  "responsive": false,
+  "title": "",
+  "qtWindowsPlugin": false,
+  "forced": true,
+  "released": true,
+  "exitCode": -1,
+  "error": "Main window readiness timeout",
+  "screenshots": 0,
+  "elapsedMs": 10171
+}

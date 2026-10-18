@@ -1,0 +1,10 @@
+{
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261018_invoice_fix_01",
+  "sourceCommit": "5545109c6d35ccbd279d73361e7b6676d5108e0e",
+  "checkpoint": "checkpoint/20261018-invoice-import-layout",
+  "manifestSha256": "9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4",
+  "exeSha256": "76e3107c654af00932df184c2c40ad421f14cbd803e97e1f34326181919a480a",
+  "workerSha256": "e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea",
+  "files": 5562,
+  "baseManifestSha256": "5801454aa3667a36549bbcc6e32027b78488c2d8968d09e0a712272c5594fcf3"
+}

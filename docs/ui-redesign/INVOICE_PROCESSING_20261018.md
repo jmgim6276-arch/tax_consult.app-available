@@ -45,3 +45,22 @@ OFD、报销单填报、票据明细识别/Excel导出、图片转换、传统�
 授权槽 I92-SUPPLEMENT-20261018-R1 已完成并释放。PID24396，exit0，2987ms，无强制结束，Windows 96 DPI / DPR1；3P/0F/0S（含初始化及清理）。native-r1 四张图已逐一检查：1248×828、1360×860 的批量页四组和进销项底部按钮均完整可见，导入匿名 Excel 的两侧记录和金额可见，外层滚动范围0。补充截图预算1/1已用完。
 
 截图后补充一行报告弹窗关闭连接，避免“完整查看”后原弹窗遮挡结果页；未改变截图布局。重新编译产品及主窗测试，main-final.log 为5P/0F/0S，包含实际打开报告预览、切换完整查看后无残留模态窗断言。原生截图对应测试EXE SHA256 4c4a5da552d1c2b7f346208c32d63c99bfb88cfc5ee3e035656173c777b5cedf；最终包身份另记，不能混称同一二进制。
+
+## 新独立包交付身份
+
+入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_invoice_fix_01/START_ABSOLUTE.cmd`。
+
+- Runtime源码：`5545109c6d35ccbd279d73361e7b6676d5108e0e`，tag `checkpoint/20261018-invoice-import-layout`（已推送）。
+- manifest SHA256：`9b4a1120f5df41d010538da96282afed6d208acfc8a4867b1c3f4c4a7108eda4`。
+- EXE SHA256：`76e3107c654af00932df184c2c40ad421f14cbd803e97e1f34326181919a480a`。
+- worker SHA256：`e50ba27d230de333f639eded24ce331944fb91b460f0d076d39ff8c78c35cdea`，与已验旧候选相同；其余依赖逐文件绑定manifest。
+- 精确包仅system PATH、offscreen health PID8628和install PID1308均exit0且已释放；149资料、1506合同、财税HTML/PPTX四报告成功。全5562文件校验通过，原始证据在package-fix-01。
+- 源码5545109的Source checks为failure，run39111619322；不能称CI通过。旧失败日志保留。
+
+本阶段文档交接tag计划为`checkpoint/20261018-invoice-fix-handoff`，与Runtime源码区分。旧入口保留；本包是模块试用候选，未获得用户验收，不替代统一现役包。
+
+实际START首轮B01保留失败：wrapper8676/app13276均释放，3832ms，forced=true、exit-1，Close timeout。已响应且本包qwindows加载，但标题仍“正在启动”，测试错误地把启动画面当主窗并过早关闭。只读核对main.cpp的1500ms启动画面流程和mainwindow.cpp主窗标题后，B02脚本改为等待精确主窗标题，产品未修改；B01不能算主窗启动验收。最终测试额外加严完整查看关闭断言，在兜底关闭之前捕获无模态窗状态，main-dialog-final.log仍5P0F0S；此后仅测试/文档改动，产品app树与Runtime5545109一致。
+
+START第二轮B02仍失败：wrapper24964/app11720释放，10171ms，forced=true、exit-1，Main window readiness timeout。脚本标题核查漏掉updateclient.cpp33追加的版本后缀，属于验证脚本缺陷；本次未记录实际窗口标题，不可倒推其主窗就绪。重新遍历app的setWindowTitle并读取实际构建caishui-version.h，B03精确要求“凯旋创智财税专家v3.  v0.2.0.914”，新证据另存，产品及包身份未改变。B01/B02失败均保留。
+
+**实际START最终B03通过**：许可I92-PACKAGE-FIX01-20261018-B03，runner SHA256 `a9cfa10d3683a3f7c0cc1dc71ecc22a634333b3e30eea09c1a864097706756b2`。从新包START入口启动，app2584/wrapper20012均已释放，exit0，2592ms，forced=false，响应true，完整主窗标题“凯旋创智财税专家v3.  v0.2.0.914”，本包qwindows路径匹配且文件hash核对通过，零截图。证据package-fix-01/start-native-b03.json；B01/B02失败分别保留，不宣称所有轮次通过。此项证明实际入口进入主窗并正常退出，不能替代全部业务/用户验收。
