@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-10-21：三项重点问题修复方案（方案阶段，程序未改）
+
+用户已明确：低／中风险不一致，以及报告名称不统一、财务HTML五／七表变化是重点，需要对应修复方案。[实施方案](report-fix-plan-20261021.md)提出统一“财务状况分析报告／税务风险评估报告”；完整输入固定输出资产、负债关键项目表，说明模式仅影响说明文字；PPT低风险等级标题按实际枚举显示。补充澄清：原模式1把两张表改为文字列表，不能称为对应分析数据全部丢失。真实缺资料保留明确说明，不虚构零值补表。
+
+本阶段起点／源码回退 `2eb1491093061f447646cc130bb866251894d53f`，发布检查点 `checkpoint/20261021-report-fix-plan-published`，在现有PR148保存方案。仅修改文档；本轮实际验证为源码边界、文档链接、变更范围和差异检查，未执行修复后测试。原失败及合成报告证据保留，未来按36种主题／说明组合、四类导出、五模板／混配／续页验收。下一步依方案写修复前断言并逐项实现、独立提交和建检查点，不能把当前方案视为修复完成。
+
+Runtime继续维持 `33b6de3b8532541433c8d59cef46ad1b3ce77f72`，完整20261018 `_02`包、入口、manifest `bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03`和EXE `d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a`均未改；资料基线仍为invoice_fix_02 manifest `124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5`。运行回退仍为完整 `Caishui_20261017_existing_fix_02`。不合并、不部署、不客户发布；远端PR/checkpoint与CI状态在交接时另核。
+
+本地初始方案提交 `e48dc352f1e8e2a6a9065d73f8c82fdf1d7968ba` 及标签 `checkpoint/20261021-report-fix-plan` 保留。普通Git推送因缺少本机认证未完成，已终止其交互凭据进程；方案通过既有GitHub连接发布。最终发布检查点使用新的本地annotated tag及同名远端checkpoint分支，不移动旧标签。连接器无tag写入接口，远端annotated tag仍未上传。
+
 ## 2026-10-21：财税体检报告复核阶段（发现等级措辞不一致，产品未改）
 
 关联 [Issue13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13) 与 [Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。本分支 `codex/report-review-20261021` 从当前 main `ba1eb06f586c8e43546ca87f3655d2017514dc4c` 开始，只新增审计／产物检查脚本、证据和[复核报告](report-review-20261021.md)，维护本分支交接文档；产品 app 树、公式与评分未改。阶段检查点 `checkpoint/20261021-report-source-review`，源码回退为上述 base。下一步先确认同一数据 HTML“低风险”／PPT“中风险”是否属于用户反馈，再按同输入同参数定位其余差异；本阶段不修改风险术语。
