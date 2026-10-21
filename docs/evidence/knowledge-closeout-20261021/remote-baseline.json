@@ -1,0 +1,100 @@
+{
+  "p142": {
+    "state": "MERGED",
+    "isDraft": false,
+    "headRefOid": "b69e3fb1cbc46336508bb4bbf545d52a260de741",
+    "mergedAt": "2026-10-18T15:24:22Z",
+    "mergeCommit": {
+      "oid": "598aed6bde65da91d04bd8f6bf90cefb9898180b"
+    }
+  },
+  "p143": {
+    "state": "MERGED",
+    "isDraft": false,
+    "headRefOid": "517ef0d32943179c5a0f00182c94a51790f15d40",
+    "mergedAt": "2026-10-18T15:24:22Z",
+    "mergeCommit": {
+      "oid": "f71578ba3389ba1245918891a841215b0a1746c8"
+    }
+  },
+  "p144": {
+    "state": "MERGED",
+    "isDraft": false,
+    "headRefOid": "b1310215d132dd0431c432e473ed7b2837a06401",
+    "mergedAt": "2026-10-18T15:24:22Z",
+    "mergeCommit": {
+      "oid": "aa8f00c3159e5662f783464c1dbdb867bf882c35"
+    }
+  },
+  "p145": {
+    "state": "MERGED",
+    "isDraft": false,
+    "headRefOid": "7afb1fd530eb8bfd7496c8e92e96fcbffa74323c",
+    "mergedAt": "2026-10-18T15:24:22Z",
+    "mergeCommit": {
+      "oid": "435a5545eed8a84e12cd4cbcfa92b2b18f9e47a2"
+    }
+  },
+  "p146": {
+    "state": "MERGED",
+    "isDraft": false,
+    "headRefOid": "965db8528fbbc9143d1a68b50f6bf0216df259d4",
+    "mergedAt": "2026-10-18T15:24:55Z",
+    "mergeCommit": {
+      "oid": "ba1eb06f586c8e43546ca87f3655d2017514dc4c"
+    }
+  },
+  "main": {
+    "target": {
+      "oid": "ba1eb06f586c8e43546ca87f3655d2017514dc4c"
+    }
+  },
+  "tag": {
+    "target": {
+      "target": {
+        "oid": "ba1eb06f586c8e43546ca87f3655d2017514dc4c"
+      }
+    }
+  },
+  "object": {
+    "statusCheckRollup": {
+      "contexts": {
+        "nodes": [
+          {
+            "name": "regression-checks",
+            "conclusion": "FAILURE",
+            "annotations": {
+              "nodes": [
+                {
+                  "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+                }
+              ]
+            }
+          },
+          {
+            "name": "regression-checks",
+            "conclusion": "FAILURE",
+            "annotations": {
+              "nodes": [
+                {
+                  "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+                }
+              ]
+            }
+          },
+          {
+            "name": "regression-checks",
+            "conclusion": "FAILURE",
+            "annotations": {
+              "nodes": [
+                {
+                  "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

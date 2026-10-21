@@ -1,0 +1,17 @@
+{
+  "scope": "affected Markdown links and anchors, historical text retention, Python AST, navigation template, rule targets, executable source boundary",
+  "markdownFiles": 13,
+  "localLinks": 525,
+  "anchors": 7,
+  "checks": {
+    "historyRetainsPreviousBody": true,
+    "historyRetainsPreviousCurrent": true,
+    "appCodeUnchanged": true,
+    "businessAndBuildUnchanged": true,
+    "rootRulesUnchanged": true,
+    "activeRuntimeTreeMatchesMain": true,
+    "navigationTemplateMatchesDocument": true
+  },
+  "errors": [],
+  "passed": true
+}
