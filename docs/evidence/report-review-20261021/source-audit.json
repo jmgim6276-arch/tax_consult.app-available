@@ -1,0 +1,1526 @@
+{
+  "scope": "Static source differences and package identity; not report content/visual equivalence",
+  "source_base": "ba1eb06f586c8e43546ca87f3655d2017514dc4c",
+  "runtime_source": "33b6de3b8532541433c8d59cef46ad1b3ce77f72",
+  "base_runtime_app_tree_equal": true,
+  "original_zip_sha256": "70d8acac9c8871f0438ff0e244143966d9dfacae3be49d09493e6a89ff35f755",
+  "release_zip_sha256": "59ace4d001b4a8c63212701c58e5afe18586456a633318edb869db92b9f68114",
+  "sources": [
+    {
+      "original": "cwtjdccw.cpp",
+      "runtime": "app/historicalfinancialsource.cpp",
+      "original_sha256": "f1319d4b22f34ffc099c0da34178c3957ed369988ad1e8d3948a3c8e98670f78",
+      "runtime_sha256": "f9d9e9e4f079e1be23a79fb04554fa2a0a6d85f8008c66937a375fe30bf3c8c3",
+      "byte_identical": false,
+      "original_lines": 4383,
+      "runtime_lines": 4363,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 1,
+          "original_count": 1,
+          "runtime_start": 1,
+          "runtime_count": 4
+        },
+        {
+          "operation": "replace",
+          "original_start": 14,
+          "original_count": 1,
+          "runtime_start": 17,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 219,
+          "original_count": 21,
+          "runtime_start": 222,
+          "runtime_count": 7
+        },
+        {
+          "operation": "replace",
+          "original_start": 241,
+          "original_count": 2,
+          "runtime_start": 230,
+          "runtime_count": 2
+        },
+        {
+          "operation": "delete",
+          "original_start": 244,
+          "original_count": 7,
+          "runtime_start": 233,
+          "runtime_count": 0
+        },
+        {
+          "operation": "replace",
+          "original_start": 2137,
+          "original_count": 1,
+          "runtime_start": 2119,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2140,
+          "original_count": 2,
+          "runtime_start": 2122,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 2195,
+          "original_count": 2,
+          "runtime_start": 2177,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 2332,
+          "original_count": 1,
+          "runtime_start": 2314,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2335,
+          "original_count": 2,
+          "runtime_start": 2317,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2372,
+          "original_count": 2,
+          "runtime_start": 2353,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2854,
+          "original_count": 1,
+          "runtime_start": 2834,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjdccw.h",
+      "runtime": "app/historicalfinancialsource.h",
+      "original_sha256": "daa0a0b9ff445885ad31877009e622e693c3a2eaa7a5b9dd3a3872dfddf01097",
+      "runtime_sha256": "0d2cd09878a49bbeb81e37b762eb4c5bf9fbc54338433993b1762e067b37b87d",
+      "byte_identical": false,
+      "original_lines": 81,
+      "runtime_lines": 81,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 1,
+          "original_count": 2,
+          "runtime_start": 1,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 14,
+          "original_count": 1,
+          "runtime_start": 14,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 81,
+          "original_count": 1,
+          "runtime_start": 81,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjdcsw.cpp",
+      "runtime": "app/historicaltaxsource.cpp",
+      "original_sha256": "2f92fb8888cf457cc895a2d374f2db0d259d599b37189deae3c0f58258b46591",
+      "runtime_sha256": "2c1fabe26e89fe42fa9b9121b9766b1d1644bd1a21076746d34437efe99cd50b",
+      "byte_identical": false,
+      "original_lines": 5192,
+      "runtime_lines": 5218,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 1,
+          "original_count": 1,
+          "runtime_start": 1,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 14,
+          "original_count": 1,
+          "runtime_start": 15,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 17,
+          "original_count": 1,
+          "runtime_start": 18,
+          "runtime_count": 22
+        },
+        {
+          "operation": "replace",
+          "original_start": 22,
+          "original_count": 1,
+          "runtime_start": 44,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 100,
+          "original_count": 1,
+          "runtime_start": 122,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 116,
+          "original_count": 2,
+          "runtime_start": 138,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 208,
+          "original_count": 21,
+          "runtime_start": 230,
+          "runtime_count": 6
+        },
+        {
+          "operation": "replace",
+          "original_start": 230,
+          "original_count": 2,
+          "runtime_start": 237,
+          "runtime_count": 2
+        },
+        {
+          "operation": "delete",
+          "original_start": 233,
+          "original_count": 7,
+          "runtime_start": 240,
+          "runtime_count": 0
+        },
+        {
+          "operation": "replace",
+          "original_start": 1001,
+          "original_count": 13,
+          "runtime_start": 1001,
+          "runtime_count": 39
+        },
+        {
+          "operation": "replace",
+          "original_start": 4936,
+          "original_count": 1,
+          "runtime_start": 4962,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4938,
+          "original_count": 1,
+          "runtime_start": 4964,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4940,
+          "original_count": 1,
+          "runtime_start": 4966,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4942,
+          "original_count": 1,
+          "runtime_start": 4968,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4944,
+          "original_count": 1,
+          "runtime_start": 4970,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4946,
+          "original_count": 1,
+          "runtime_start": 4972,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4987,
+          "original_count": 1,
+          "runtime_start": 5013,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4990,
+          "original_count": 1,
+          "runtime_start": 5016,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 5031,
+          "original_count": 1,
+          "runtime_start": 5057,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 5034,
+          "original_count": 1,
+          "runtime_start": 5060,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjdcsw.h",
+      "runtime": "app/historicaltaxsource.h",
+      "original_sha256": "f7ad3f97581cc357c6d73973ee26d34ca61c5169c8cde95e3a4c606b40403dcf",
+      "runtime_sha256": "cc91b024bf7e301bded74dbf6a34a892598d4d64a52032a26f87cf9ee33dbb08",
+      "byte_identical": false,
+      "original_lines": 1242,
+      "runtime_lines": 82,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 1,
+          "original_count": 2,
+          "runtime_start": 1,
+          "runtime_count": 2
+        },
+        {
+          "operation": "delete",
+          "original_start": 37,
+          "original_count": 1,
+          "runtime_start": 37,
+          "runtime_count": 0
+        },
+        {
+          "operation": "delete",
+          "original_start": 66,
+          "original_count": 1,
+          "runtime_start": 65,
+          "runtime_count": 0
+        },
+        {
+          "operation": "delete",
+          "original_start": 70,
+          "original_count": 47,
+          "runtime_start": 68,
+          "runtime_count": 0
+        },
+        {
+          "operation": "delete",
+          "original_start": 120,
+          "original_count": 8,
+          "runtime_start": 71,
+          "runtime_count": 0
+        },
+        {
+          "operation": "replace",
+          "original_start": 139,
+          "original_count": 1104,
+          "runtime_start": 82,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjdccwppt.cpp",
+      "runtime": "app/legacy-ppt/cwtjdccwppt.cpp",
+      "original_sha256": "9174dd98e7f669931ed09b0ff38171305c1471d29d0c8494699b762d8cd1c2d8",
+      "runtime_sha256": "4cfd6902670b4b1ca82353c3a4a699e776cfac37d2f1168b9c51d666a9a7c034",
+      "byte_identical": false,
+      "original_lines": 4297,
+      "runtime_lines": 4318,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "insert",
+          "original_start": 2,
+          "original_count": 0,
+          "runtime_start": 2,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 14,
+          "original_count": 1,
+          "runtime_start": 15,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 23,
+          "original_count": 0,
+          "runtime_start": 24,
+          "runtime_count": 28
+        },
+        {
+          "operation": "replace",
+          "original_start": 39,
+          "original_count": 8,
+          "runtime_start": 68,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 100,
+          "original_count": 1,
+          "runtime_start": 122,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 103,
+          "original_count": 1,
+          "runtime_start": 125,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 209,
+          "original_count": 1,
+          "runtime_start": 231,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 365,
+          "original_count": 1,
+          "runtime_start": 387,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 730,
+          "original_count": 1,
+          "runtime_start": 752,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 949,
+          "original_count": 1,
+          "runtime_start": 971,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1236,
+          "original_count": 1,
+          "runtime_start": 1258,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1462,
+          "original_count": 1,
+          "runtime_start": 1484,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1599,
+          "original_count": 1,
+          "runtime_start": 1621,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1602,
+          "original_count": 2,
+          "runtime_start": 1624,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1756,
+          "original_count": 1,
+          "runtime_start": 1777,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1759,
+          "original_count": 2,
+          "runtime_start": 1780,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 1796,
+          "original_count": 4,
+          "runtime_start": 1817,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2060,
+          "original_count": 1,
+          "runtime_start": 2078,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2153,
+          "original_count": 1,
+          "runtime_start": 2171,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2853,
+          "original_count": 1,
+          "runtime_start": 2871,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3076,
+          "original_count": 1,
+          "runtime_start": 3094,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3614,
+          "original_count": 1,
+          "runtime_start": 3632,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4083,
+          "original_count": 1,
+          "runtime_start": 4101,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4204,
+          "original_count": 2,
+          "runtime_start": 4222,
+          "runtime_count": 4
+        },
+        {
+          "operation": "replace",
+          "original_start": 4254,
+          "original_count": 1,
+          "runtime_start": 4274,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 4273,
+          "original_count": 1,
+          "runtime_start": 4294,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjdccwppt.h",
+      "runtime": "app/legacy-ppt/cwtjdccwppt.h",
+      "original_sha256": "074b782f6d148da172a4bddbde2d98dd851aa0a1f5358840eaba443bf2456bba",
+      "runtime_sha256": "074b782f6d148da172a4bddbde2d98dd851aa0a1f5358840eaba443bf2456bba",
+      "byte_identical": true,
+      "original_lines": 78,
+      "runtime_lines": 78,
+      "class_rename_and_newline_normalized_changes": []
+    },
+    {
+      "original": "cwtjdcswppt.cpp",
+      "runtime": "app/legacy-ppt/cwtjdcswppt.cpp",
+      "original_sha256": "05db4d4b4ae6d784b75b0236fed4694741bb03b8a9cc915daeada8bb468eefb8",
+      "runtime_sha256": "47d62fe0ae5019792249de41e5aa17835cefdf1b22b17e04ac864f9d4e83cc1a",
+      "byte_identical": false,
+      "original_lines": 4591,
+      "runtime_lines": 4763,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "insert",
+          "original_start": 2,
+          "original_count": 0,
+          "runtime_start": 2,
+          "runtime_count": 3
+        },
+        {
+          "operation": "replace",
+          "original_start": 14,
+          "original_count": 1,
+          "runtime_start": 17,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 39,
+          "original_count": 8,
+          "runtime_start": 42,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 81,
+          "original_count": 0,
+          "runtime_start": 77,
+          "runtime_count": 3
+        },
+        {
+          "operation": "replace",
+          "original_start": 100,
+          "original_count": 1,
+          "runtime_start": 99,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 103,
+          "original_count": 1,
+          "runtime_start": 102,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 208,
+          "original_count": 1,
+          "runtime_start": 207,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 212,
+          "original_count": 1,
+          "runtime_start": 211,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 435,
+          "original_count": 1,
+          "runtime_start": 434,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 466,
+          "original_count": 1,
+          "runtime_start": 465,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 636,
+          "original_count": 0,
+          "runtime_start": 635,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 637,
+          "original_count": 0,
+          "runtime_start": 638,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 647,
+          "original_count": 0,
+          "runtime_start": 649,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 648,
+          "original_count": 0,
+          "runtime_start": 652,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 658,
+          "original_count": 0,
+          "runtime_start": 663,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 659,
+          "original_count": 0,
+          "runtime_start": 666,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 669,
+          "original_count": 0,
+          "runtime_start": 677,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 670,
+          "original_count": 0,
+          "runtime_start": 680,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 680,
+          "original_count": 0,
+          "runtime_start": 691,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 681,
+          "original_count": 0,
+          "runtime_start": 694,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 691,
+          "original_count": 0,
+          "runtime_start": 705,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 692,
+          "original_count": 0,
+          "runtime_start": 708,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 702,
+          "original_count": 0,
+          "runtime_start": 719,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 703,
+          "original_count": 0,
+          "runtime_start": 722,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 713,
+          "original_count": 0,
+          "runtime_start": 733,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 714,
+          "original_count": 0,
+          "runtime_start": 736,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 724,
+          "original_count": 0,
+          "runtime_start": 747,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 725,
+          "original_count": 0,
+          "runtime_start": 750,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 944,
+          "original_count": 1,
+          "runtime_start": 970,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1053,
+          "original_count": 1,
+          "runtime_start": 1079,
+          "runtime_count": 11
+        },
+        {
+          "operation": "insert",
+          "original_start": 1061,
+          "original_count": 0,
+          "runtime_start": 1097,
+          "runtime_count": 11
+        },
+        {
+          "operation": "replace",
+          "original_start": 1316,
+          "original_count": 2,
+          "runtime_start": 1363,
+          "runtime_count": 2
+        },
+        {
+          "operation": "insert",
+          "original_start": 1381,
+          "original_count": 0,
+          "runtime_start": 1428,
+          "runtime_count": 9
+        },
+        {
+          "operation": "insert",
+          "original_start": 1530,
+          "original_count": 0,
+          "runtime_start": 1586,
+          "runtime_count": 21
+        },
+        {
+          "operation": "insert",
+          "original_start": 1574,
+          "original_count": 0,
+          "runtime_start": 1651,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 1626,
+          "original_count": 1,
+          "runtime_start": 1705,
+          "runtime_count": 1
+        },
+        {
+          "operation": "delete",
+          "original_start": 1975,
+          "original_count": 1,
+          "runtime_start": 2054,
+          "runtime_count": 0
+        },
+        {
+          "operation": "delete",
+          "original_start": 2003,
+          "original_count": 1,
+          "runtime_start": 2081,
+          "runtime_count": 0
+        },
+        {
+          "operation": "insert",
+          "original_start": 2007,
+          "original_count": 0,
+          "runtime_start": 2084,
+          "runtime_count": 16
+        },
+        {
+          "operation": "replace",
+          "original_start": 2078,
+          "original_count": 1,
+          "runtime_start": 2171,
+          "runtime_count": 1
+        },
+        {
+          "operation": "delete",
+          "original_start": 2497,
+          "original_count": 4,
+          "runtime_start": 2590,
+          "runtime_count": 0
+        },
+        {
+          "operation": "replace",
+          "original_start": 2512,
+          "original_count": 1,
+          "runtime_start": 2601,
+          "runtime_count": 18
+        },
+        {
+          "operation": "delete",
+          "original_start": 2550,
+          "original_count": 1,
+          "runtime_start": 2656,
+          "runtime_count": 0
+        },
+        {
+          "operation": "replace",
+          "original_start": 2558,
+          "original_count": 1,
+          "runtime_start": 2663,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2562,
+          "original_count": 1,
+          "runtime_start": 2667,
+          "runtime_count": 1
+        },
+        {
+          "operation": "delete",
+          "original_start": 2578,
+          "original_count": 1,
+          "runtime_start": 2683,
+          "runtime_count": 0
+        },
+        {
+          "operation": "replace",
+          "original_start": 2584,
+          "original_count": 1,
+          "runtime_start": 2688,
+          "runtime_count": 74
+        },
+        {
+          "operation": "replace",
+          "original_start": 2647,
+          "original_count": 1,
+          "runtime_start": 2824,
+          "runtime_count": 1
+        },
+        {
+          "operation": "delete",
+          "original_start": 2672,
+          "original_count": 1,
+          "runtime_start": 2849,
+          "runtime_count": 0
+        },
+        {
+          "operation": "replace",
+          "original_start": 2692,
+          "original_count": 6,
+          "runtime_start": 2868,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 2861,
+          "original_count": 65,
+          "runtime_start": 3033,
+          "runtime_count": 8
+        },
+        {
+          "operation": "replace",
+          "original_start": 3199,
+          "original_count": 1,
+          "runtime_start": 3314,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3237,
+          "original_count": 1,
+          "runtime_start": 3352,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3355,
+          "original_count": 1,
+          "runtime_start": 3470,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 3521,
+          "original_count": 0,
+          "runtime_start": 3636,
+          "runtime_count": 56
+        },
+        {
+          "operation": "replace",
+          "original_start": 3605,
+          "original_count": 1,
+          "runtime_start": 3776,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3630,
+          "original_count": 1,
+          "runtime_start": 3801,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3686,
+          "original_count": 1,
+          "runtime_start": 3857,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3717,
+          "original_count": 1,
+          "runtime_start": 3888,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3748,
+          "original_count": 1,
+          "runtime_start": 3919,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 3870,
+          "original_count": 1,
+          "runtime_start": 4041,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 4013,
+          "original_count": 0,
+          "runtime_start": 4184,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4021,
+          "original_count": 1,
+          "runtime_start": 4193,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4032,
+          "original_count": 1,
+          "runtime_start": 4204,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 4108,
+          "original_count": 1,
+          "runtime_start": 4280,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjdcswppt.h",
+      "runtime": "app/legacy-ppt/cwtjdcswppt.h",
+      "original_sha256": "941994dbd9fe9953ecef812f6308c36455075c7ca0d1cd6f0050dc4ab3a2052c",
+      "runtime_sha256": "941994dbd9fe9953ecef812f6308c36455075c7ca0d1cd6f0050dc4ab3a2052c",
+      "byte_identical": true,
+      "original_lines": 786,
+      "runtime_lines": 786,
+      "class_rename_and_newline_normalized_changes": []
+    },
+    {
+      "original": "cwtjbaseppt.cpp",
+      "runtime": "app/legacy-ppt/cwtjbaseppt.cpp",
+      "original_sha256": "9bfd8fb5aa1c5c35cd55bebcc858c0c8613b489c3a00b067397e9a93649a868b",
+      "runtime_sha256": "8e3b00399dbb1e372d024cd6037b5d603e5f2aa4b268025f7544e8e7409b5027",
+      "byte_identical": false,
+      "original_lines": 1073,
+      "runtime_lines": 819,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 1,
+          "original_count": 1,
+          "runtime_start": 1,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 9,
+          "original_count": 1,
+          "runtime_start": 9,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 12,
+          "original_count": 0,
+          "runtime_start": 12,
+          "runtime_count": 9
+        },
+        {
+          "operation": "insert",
+          "original_start": 169,
+          "original_count": 0,
+          "runtime_start": 178,
+          "runtime_count": 10
+        },
+        {
+          "operation": "replace",
+          "original_start": 547,
+          "original_count": 1,
+          "runtime_start": 566,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 549,
+          "original_count": 7,
+          "runtime_start": 568,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 558,
+          "original_count": 1,
+          "runtime_start": 571,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 560,
+          "original_count": 136,
+          "runtime_start": 573,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 699,
+          "original_count": 138,
+          "runtime_start": 577,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 948,
+          "original_count": 1,
+          "runtime_start": 689,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 1070,
+          "original_count": 0,
+          "runtime_start": 811,
+          "runtime_count": 5
+        }
+      ]
+    },
+    {
+      "original": "cwtjbaseppt.h",
+      "runtime": "app/legacy-ppt/cwtjbaseppt.h",
+      "original_sha256": "3f31b51c033608e5fa04ad17ec7c003bf325345cee8f851537366f675785c125",
+      "runtime_sha256": "4346684d7560b33f9327d55b6f65d023c99155318428f01d3ea980edcb481f95",
+      "byte_identical": false,
+      "original_lines": 45,
+      "runtime_lines": 46,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "insert",
+          "original_start": 16,
+          "original_count": 0,
+          "runtime_start": 16,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjbase.cpp",
+      "runtime": "cwtjbase.cpp",
+      "original_sha256": "652023ec987dfee0a7a77fdd4e5e5a45b66a9ef37e243774956eedc60aba4011",
+      "runtime_sha256": "fe90c7e32052918e0d0d6fb9b926c196d636ab38d2a0b3bbea27a4055db98136",
+      "byte_identical": false,
+      "original_lines": 3964,
+      "runtime_lines": 3978,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 8,
+          "original_count": 1,
+          "runtime_start": 8,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 11,
+          "original_count": 0,
+          "runtime_start": 11,
+          "runtime_count": 4
+        },
+        {
+          "operation": "replace",
+          "original_start": 74,
+          "original_count": 1,
+          "runtime_start": 78,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 87,
+          "original_count": 1,
+          "runtime_start": 91,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 551,
+          "original_count": 1,
+          "runtime_start": 555,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 564,
+          "original_count": 1,
+          "runtime_start": 568,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 596,
+          "original_count": 1,
+          "runtime_start": 600,
+          "runtime_count": 3
+        },
+        {
+          "operation": "insert",
+          "original_start": 756,
+          "original_count": 0,
+          "runtime_start": 762,
+          "runtime_count": 3
+        },
+        {
+          "operation": "insert",
+          "original_start": 1134,
+          "original_count": 0,
+          "runtime_start": 1143,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1155,
+          "original_count": 1,
+          "runtime_start": 1165,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 1191,
+          "original_count": 0,
+          "runtime_start": 1201,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1220,
+          "original_count": 1,
+          "runtime_start": 1231,
+          "runtime_count": 1
+        },
+        {
+          "operation": "insert",
+          "original_start": 1252,
+          "original_count": 0,
+          "runtime_start": 1263,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1279,
+          "original_count": 1,
+          "runtime_start": 1291,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1350,
+          "original_count": 1,
+          "runtime_start": 1362,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 1992,
+          "original_count": 1,
+          "runtime_start": 2004,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 3962,
+          "original_count": 1,
+          "runtime_start": 3975,
+          "runtime_count": 2
+        }
+      ]
+    },
+    {
+      "original": "cwtjbase.h",
+      "runtime": "cwtjbase.h",
+      "original_sha256": "fd65dcac4532d77ce5bce2f9f9bbf0856466e93f0f4199bfdcc2bbdac0eef1fb",
+      "runtime_sha256": "7d6108a4b039de332812609b84d479b627e4b61b82b2e525bc4840ee171f57af",
+      "byte_identical": false,
+      "original_lines": 2175,
+      "runtime_lines": 2175,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 1019,
+          "original_count": 1,
+          "runtime_start": 1019,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjms.cpp",
+      "runtime": "cwtjms.cpp",
+      "original_sha256": "c5144e66ab42ddc3952eb30477b65b2f974eb39d47f709cd379e33b99539f875",
+      "runtime_sha256": "6f100bd8c6adc3335abe7c0afc8abd83bfe8cd2d22d607344c4b61359d1b5989",
+      "byte_identical": false,
+      "original_lines": 2945,
+      "runtime_lines": 2946,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 2920,
+          "original_count": 1,
+          "runtime_start": 2920,
+          "runtime_count": 2
+        }
+      ]
+    },
+    {
+      "original": "cwtjms.h",
+      "runtime": "cwtjms.h",
+      "original_sha256": "c67b0bf6ecb39ba07dcfd6bbee1b202f73eaeb00891a1ebf8d4e73238d5e9c4c",
+      "runtime_sha256": "c67b0bf6ecb39ba07dcfd6bbee1b202f73eaeb00891a1ebf8d4e73238d5e9c4c",
+      "byte_identical": true,
+      "original_lines": 96,
+      "runtime_lines": 96,
+      "class_rename_and_newline_normalized_changes": []
+    },
+    {
+      "original": "cwtjzb.cpp",
+      "runtime": "cwtjzb.cpp",
+      "original_sha256": "e65155823a609c77643d867f46c542ce27d73853b9ff6410c51f57bf03f67573",
+      "runtime_sha256": "9a0ad9cc29ae044c4cd2d542d631758a55e5140bc9802ed2d581ade23aa4eb94",
+      "byte_identical": false,
+      "original_lines": 27946,
+      "runtime_lines": 27947,
+      "class_rename_and_newline_normalized_changes": [
+        {
+          "operation": "replace",
+          "original_start": 3,
+          "original_count": 1,
+          "runtime_start": 3,
+          "runtime_count": 1
+        },
+        {
+          "operation": "delete",
+          "original_start": 5,
+          "original_count": 1,
+          "runtime_start": 5,
+          "runtime_count": 0
+        },
+        {
+          "operation": "insert",
+          "original_start": 7,
+          "original_count": 0,
+          "runtime_start": 6,
+          "runtime_count": 2
+        },
+        {
+          "operation": "replace",
+          "original_start": 2428,
+          "original_count": 1,
+          "runtime_start": 2429,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 2634,
+          "original_count": 1,
+          "runtime_start": 2635,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 23675,
+          "original_count": 1,
+          "runtime_start": 23676,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 23970,
+          "original_count": 1,
+          "runtime_start": 23971,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 24433,
+          "original_count": 1,
+          "runtime_start": 24434,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 24465,
+          "original_count": 1,
+          "runtime_start": 24466,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 25224,
+          "original_count": 1,
+          "runtime_start": 25225,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 25435,
+          "original_count": 1,
+          "runtime_start": 25436,
+          "runtime_count": 1
+        },
+        {
+          "operation": "replace",
+          "original_start": 25445,
+          "original_count": 1,
+          "runtime_start": 25446,
+          "runtime_count": 1
+        }
+      ]
+    },
+    {
+      "original": "cwtjzb.h",
+      "runtime": "cwtjzb.h",
+      "original_sha256": "656b6ddb0a46cdbade94bbb3cef46304c878c336005fd04158c336eb18337ee4",
+      "runtime_sha256": "656b6ddb0a46cdbade94bbb3cef46304c878c336005fd04158c336eb18337ee4",
+      "byte_identical": true,
+      "original_lines": 256,
+      "runtime_lines": 256,
+      "class_rename_and_newline_normalized_changes": []
+    }
+  ],
+  "package": {
+    "source_commit": "33b6de3b8532541433c8d59cef46ad1b3ce77f72",
+    "checkpoint": "checkpoint/20261018-report-center-cache-fix",
+    "manifest_sha256": "bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03",
+    "exe_sha256": "d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a",
+    "declared_files": 5564,
+    "verified_files": 5564,
+    "build": {
+      "compiler": "Qt5.9 / MinGW5.3 i686",
+      "configuration": "Release business_engine",
+      "flags": "CXXFLAGS      = -fno-keep-inline-dllexport -pipe -finput-charset=UTF-8 -fexec-charset=UTF-8 -finput-charset=UTF-8 -fexec-charset=UTF-8 -O2 -std=gnu++11 -Wextra -Wall -W -fexceptions -mthreads $(DEFINES)"
+    },
+    "user_integration_accepted": false,
+    "clean_windows_tested": false,
+    "legacy_ppt_config": {
+      "runtime": {
+        "pythonpath": "runtime/python/python.exe",
+        "templatedirectory": "templates/ppt",
+        "timeoutms": "120000"
+      },
+      "themes": {
+        "financial": "commercial",
+        "tax": "commercial"
+      }
+    },
+    "templates": [
+      {
+        "name": "cw_commercial.pptx",
+        "sha256": "d09996662fe6aceb4cf7dc35317ae3b93158db84d28cff63662473ed50055930",
+        "stored_slide_parts": 40,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 0
+        }
+      },
+      {
+        "name": "cw_dark.pptx",
+        "sha256": "221715263ab822a045054b3023a7ef847ca034c1e11c812c472052eac332dafc",
+        "stored_slide_parts": 40,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 0
+        }
+      },
+      {
+        "name": "cw_green.pptx",
+        "sha256": "479e29a5e97f6958da8a458c53536a5d9d9a48da6ab11b9552989562f0bcf42f",
+        "stored_slide_parts": 40,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 0
+        }
+      },
+      {
+        "name": "cw_red.pptx",
+        "sha256": "88d96fbbae8d5fd2ace092a6535ffcc56ce36bd6c03b1d03a222f4419693adaa",
+        "stored_slide_parts": 40,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 0
+        }
+      },
+      {
+        "name": "cw_white.pptx",
+        "sha256": "9dd1188b5a88aa1706d1a5125ba2077c13026c11b0c3329020805e4d31ca30ec",
+        "stored_slide_parts": 40,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 0
+        }
+      },
+      {
+        "name": "sw_commercial.pptx",
+        "sha256": "43e31d64d654d8a781e23119dea6d0495a643294d554b9f984a6193fb88721e2",
+        "stored_slide_parts": 107,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 28
+        }
+      },
+      {
+        "name": "sw_dark.pptx",
+        "sha256": "9e044a7b3271b74a6d2142c7f29b6e38d80bc35a7d2e76fbe7f59a1172831ba8",
+        "stored_slide_parts": 107,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 28
+        }
+      },
+      {
+        "name": "sw_green.pptx",
+        "sha256": "005f116b167c99c3163c122d771bc48ada507f982c8e0602fb8690788d276cb1",
+        "stored_slide_parts": 107,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 28
+        }
+      },
+      {
+        "name": "sw_red.pptx",
+        "sha256": "f05953983b90af45ac430a7d1a7a6b62e8bd2e32f03f2200f07500383358bdde",
+        "stored_slide_parts": 107,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 28
+        }
+      },
+      {
+        "name": "sw_white.pptx",
+        "sha256": "76133e3175b8094274560d16e8695163ede3a7e6cf3d7c2b988360532591f386",
+        "stored_slide_parts": 107,
+        "slide_parts_containing_risk_labels": {
+          "低风险": 0,
+          "中风险": 28
+        }
+      }
+    ],
+    "failures": []
+  }
+}

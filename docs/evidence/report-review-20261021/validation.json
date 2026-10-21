@@ -1,0 +1,64 @@
+{
+  "source_base": "ba1eb06f586c8e43546ca87f3655d2017514dc4c",
+  "runtime_source": "33b6de3b8532541433c8d59cef46ad1b3ce77f72",
+  "product_source_modified": false,
+  "build": {
+    "toolchain": "Qt 5.9.0 / MinGW 5.3 i686",
+    "configuration": "Release -O2; no global -ffloat-store",
+    "qmake_exit": 0,
+    "make_exit": 0
+  },
+  "result_flow": {
+    "project": "tests/analysis-result-flow-test.pro",
+    "exit": 0,
+    "platform": "offscreen",
+    "exe_sha256": "dc73f7d6b93e12a396927dd976aca318ecb8a9822e5bca68d9ae0ab6606ad293",
+    "coverage": [
+      "financial-html",
+      "tax-html",
+      "financial-pptx",
+      "tax-pptx",
+      "busy/stale/retry/back/masking"
+    ],
+    "initial_attempt": {
+      "exit_signed": -1073741515,
+      "cause": "MinGW runtime DLL directory omitted from test PATH; corrected PATH and reran successfully"
+    },
+    "stdout_note": "Qt qInfo/qCritical output empty in this host; exit checked; not a screenshot or visual proof"
+  },
+  "render_smoke": {
+    "project": "tests/native-report-smoke.pro",
+    "exit": 0,
+    "platform": "offscreen",
+    "exe_sha256": "82329d618652b019e1625bdda0af333f48db7202f27756e8797c02eeecc70db9",
+    "stdout": "PASS: full native financial/tax HTML/PPTX report package smoke test.",
+    "ppt_runtime": "Isolated copy of supplied 20261018 package; original Python and commercial templates",
+    "input": "Existing synthetic native-report-smoke fixture, not a user workbook"
+  },
+  "post_render_runtime": {
+    "declared_files": 5564,
+    "unchanged_files": 5564,
+    "failures": []
+  },
+  "negative_controls": {
+    "in_memory_exe_tamper_failures": [
+      "Declared length/hash mismatch: program/caishui-ui-shell.exe",
+      "Executable differs from the supplied 20261018 identity"
+    ],
+    "wrong_financial_title_exit": 1,
+    "wrong_financial_title_failures": [
+      "财务分析报告.html: correct_report_type"
+    ]
+  },
+  "limits": [
+    "No independent original executable/result with the same input and parameters",
+    "No Office visual validation",
+    "Specific user sample not provided; reproduced low/medium mismatch may be one part of the reported discrepancy",
+    "No customer release or runtime replacement"
+  ],
+  "risk_label_check": {
+    "command": "python scripts/check-report-review-output.py build/report-review-output --require-risk-label-parity --output docs/evidence/report-review-20261021/risk-label-discrepancy.json",
+    "exit": 1,
+    "result": "Same synthetic tax-rate section: HTML low risk; active PPT page 4 medium risk; unresolved"
+  }
+}

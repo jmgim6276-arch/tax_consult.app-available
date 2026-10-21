@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-10-21：财税体检报告复核阶段（发现等级措辞不一致，产品未改）
+
+关联 [Issue13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13) 与 [Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。本分支 `codex/report-review-20261021` 从当前 main `ba1eb06f586c8e43546ca87f3655d2017514dc4c` 开始，只新增审计／产物检查脚本、证据和[复核报告](report-review-20261021.md)，维护本分支交接文档；产品 app 树、公式与评分未改。阶段检查点 `checkpoint/20261021-report-source-review`，源码回退为上述 base。下一步先确认同一数据 HTML“低风险”／PPT“中风险”是否属于用户反馈，再按同输入同参数定位其余差异；本阶段不修改风险术语。
+
+Runtime 维持 `33b6de3b8532541433c8d59cef46ad1b3ce77f72`，完整包仍为下文 20261018 `_02`，入口和资源基线未变。用户桌面同名 ZIP SHA256 `59ace4d001b4a8c63212701c58e5afe18586456a633318edb869db92b9f68114`，manifest `bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03`，EXE `d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a`。原包、原仓和其他 worktree 保留。运行回退仍为完整 `Caishui_20261017_existing_fix_02`；复核文档不是新程序交付。
+
+本轮实测：原 ZIP 16 文件映射和 175 处源差异范围；发布包 5564/5564 长度/hash一致、十模板齐全；两项 Qt5.9/MinGW5.3 Release 测试新编译并退出0，四类导出请求及合成四报告生成通过，财务/税务 PPT 实际显示17/23页。PPT生成后隔离包5564项仍未改写。额外严格等级检查实际退出1：同一税负率板块HTML低风险／PPT中风险，保留为未修复发现。五税务模板各27个候选部件含中风险，均无低风险。初次UI测试缺MinGW DLL的失败、修正PATH后通过及负向检查均留档于 `docs/evidence/report-review-20261021`；无截图、无Office视觉或完整原工具同输入等价结论。用户尚未提供其他具体偏差样例。
+
+本机普通 Git 网络连接不可用；源码 PR 通过已连接 GitHub 发布。本阶段保留本地 annotated tag，并以同名远端 checkpoint 分支固定提交；连接器没有 tag 写入接口，远端 annotated tag 未上传，不能把远端分支称作标签。远端PR head、检查点分支与本地标签目标应在交接时逐一核对；CI按实际状态报告。不合并、不部署、不客户发布。
+
 ## 2026-10-18：统一交付入口（四模块＋六类报告中心）
 
 [整合PR146](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/146)；[Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。用户已授权合并固定PR142–145，移除视频课程，报告中心先接六类既有入口。文档检查点`checkpoint/20261018-report-center-verified`，base与运行源码`33b6de3b8532541433c8d59cef46ad1b3ce77f72`，产品app树`471c203f4cf2893ed5a740fed97080236634f7c9`。目标main，整合合并检查点`checkpoint/20261018-report-center-main`；最终远端合并状态及主线回归附于Issue93。下方记录均为阶段历史，以本入口为准。
