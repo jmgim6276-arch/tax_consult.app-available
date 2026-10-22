@@ -1,5 +1,7 @@
 # 四模块整合与报告中心
 
+状态：PR142–145固定来源及PR146均已MERGED；整合main为`ba1eb06f586c8e43546ca87f3655d2017514dc4c`。实际主线构建/44P回归已完成，见[最终交接](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93#issuecomment-6251665107)。现役包身份、验收限制和下一步统一查[当前版本](current-version.md)；下文保留本阶段来源与验证证据。
+
 任务：[Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)。用户于2026-10-18以桌面“模块说明/合并.txt”授权合并指定提交，并要求剔除视频课程、接入报告中心。用户已确认先接已有报告入口，不添加历史、归档或检索。独立核查会话转达原六类报告清单，按下表实现。
 
 ## 固定来源与回退
@@ -30,7 +32,7 @@
 
 ## 验证与限制
 
-统一business_engine Release -O2、Qt5.9/MinGW5.3，不添加全局-ffloat-store。新包从已固定invoice_fix_02的5564文件资源清单构建，保留PDF worker、商品周转worker/template、资料库和PPT运行环境，重绑统一源码及EXE身份。源码与完整包验证结果收尾追加。
+统一business_engine Release -O2、Qt5.9/MinGW5.3，不添加全局-ffloat-store。新包从已固定invoice_fix_02的5564文件资源清单构建，保留PDF worker、商品周转worker/template、资料库和PPT运行环境，重绑统一源码及EXE身份。源码与完整包结果见下文及最终交接，不再处于待合主线状态。
 
 原来源有EOF空行检查警告；不改写归档证据内容/hash。CI历史因计费未执行，不称通过。R10批量四组完整恢复、生产账号、干净Windows、全报告严格等价及统一包用户验收仍未完成。六入口导航通过不等于每种报告全内容验收。
 

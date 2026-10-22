@@ -6,13 +6,13 @@
 
 - 当前全部版本仅供内部开发，不向客户分发。选择源码、启动完整业务包、续做或回退前，先读[当前版本与下次续做](docs/current-version.md)，核对检查点和包清单；[9 月 18 日快照](docs/development-checkpoint-20260918.md)仅保留历史边界。
 - `app/` 已提供可独立构建的 Qt Widgets 桌面界面、异步业务 Adapter 和模块注册机制。
-- 当前 Qt 主框架显示智能算税、财税体检、票据处理、财税文库、合同下载、视频课程、我的七项语义，默认选中智能算税；普通 UI 壳对无课程资源、无账号服务给出明确状态。算税真实 54 场景及 U3 进度见[逐场景台账](docs/ui-redesign/U3_LEDGER.md)；当前完整包身份见[版本入口](docs/current-version.md)。
-- 财税体检采用单导入入口、即时八指标预览及唯一报告跳转入口；行业等预设可修改，改参不重算导入预览，完整正文页按选择导出而非自动导出。财税与年度／批量工资已整合并通过内部包验收，运行身份及未验范围见[当前版本](docs/current-version.md)。票据保留四页签，只有进销项 Excel 分析有现役接口，其他三页明确显示缺口；[U4 台账](docs/ui-redesign/U4_LEDGER.md)保留其阶段证据。
+- 当前 Qt 主框架显示智能算税、财税体检、票据处理、财税文库、合同下载、报告中心、我的七项语义，默认选中智能算税；视频课程已移除，普通 UI 壳的账号服务明确显示不可用。报告中心接入六类已有报告生成与查看流程。算税真实 54 场景及 U3 进度见[逐场景台账](docs/ui-redesign/U3_LEDGER.md)；当前完整包身份见[版本入口](docs/current-version.md)。
+- 财税体检采用单导入入口、即时八指标预览及唯一报告跳转入口；行业等预设可修改，改参不重算导入预览，完整正文页按选择导出而非自动导出。财税与年度／批量工资已整合并通过内部包验收，运行身份及未验范围见[当前版本](docs/current-version.md)。票据保留四页签，已接进销项原版 HTML、商品周转 XLSX、PDF 合并/拼版；批量四组完整恢复（R10）、OFD、传统电票和工资条仍有缺口；[U4 台账](docs/ui-redesign/U4_LEDGER.md)保留其阶段证据。
 - 原版资料迁移已接入 1,506 项合同／模板资料和对应算税链接；财税文库保留 149 篇目录及加密原包，本机已复核并接入全部 149 篇原软件 PDF 正文，目录缺件为 0。资料使用独立的本地 `library` 包，不提交到 Git。文库阶段验收包与核验范围见[149 篇正文复核记录](docs/article-batch-audit-20260910.md)，迁移命令见[迁移说明](docs/original-library-migration-20260909.md)。
 - 财务报表的 XLS/XLSX 路径已接入独立 Calamine worker；文本型 PDF 路径已接入隔离的 PDFium worker。两条路径统一进入真实 `ParseCWTJ`、历史 `CWTJ_ZB` 财务规则、`SWTJ_ZB` 税务规则及原生 HTML/PPTX 报告器；扫描件 PDF 会明确提示需要 OCR，首版不内置 OCR。
-- 进销项模块已接入原始发票导入控制器：分别读取税务平台导出的进项和销项 XLS/XLSX，完成字段别名、金额/税额、购销双方身份、发票去重、异常行、主要往来方和商品汇总，再生成原生 HTML/PPTX 报告。
+- 进销项模块已接入原始发票导入控制器：接受税务平台导出的进项和/或销项 XLS/XLSX，选择行业后完成字段别名、金额/税额、购销双方身份、发票去重、异常行、主要往来方和商品汇总，生成原进销项 HTML；商品周转使用原模板导出 XLSX。同目录仍生成通用发票 PPTX 兼容输出，未将它恢复为原版 PPTX 或验证其原版等价。
 - 财务、税务 HTML 均已恢复各自原版章节、图形分支和六种主题，并完成本地对照；财务 HTML 已获用户验收通过（2026-09-11 再次确认），税务阶段 2 于 2026-09-08 通过用户验收。财务、税务 PPTX 已支持显式配置启用的原版运行环境复用，各有五套固定模板及跨页“彩色（混合）”；该本地复用版本于 2026-09-11 获用户验收通过。未配置时使用通用 PPTX，完整跨格式内容核对仍待完成。PPT 配置及验收边界见[原版 PPT 复用说明](docs/legacy-ppt-reuse-20260911.md)，各格式状态见[报告等价恢复](docs/report-parity.md)。
-- 业务版不再链接或部署 LibXL；Excel/PDF 解析、HTML、发票及智能算税不需要 Python。原版 PPT 通过独立 Python 进程生成；普通构建脚本不携带该环境，专用安装打包流程已包含 Python、依赖和模板，并使用安装目录内的相对路径。2026-09-04 已用一份脱敏的单工作簿四表样本、由该样本生成的文本型 PDF 及一组脱敏进销项文件完成真实链路与 PDF 渲染验证；这仍不是 10～20 份客户格式的迁移门槛。
+- 业务版不再链接或部署 LibXL；Excel/PDF 解析、财税与进销项 HTML、智能算税不需要 Python。原版 PPT 和商品周转 XLSX 通过独立 Python 进程生成；普通构建脚本不携带该环境，专用安装打包流程已包含 Python、依赖和模板，并使用安装目录内的相对路径。2026-09-04 已用一份脱敏的单工作簿四表样本、由该样本生成的文本型 PDF 及一组脱敏进销项文件完成真实链路与 PDF 渲染验证；这仍不是 10～20 份客户格式的迁移门槛。
 - 尚缺至少 10 份脱敏金蝶、云账房及旧版 XLS 的会计核准基准，也未完成签名安装器和干净 Windows 验收，正式客户发布仍未完成；当前自动更新验证版的交付与用户验收统一见[A 阶段记录](docs/auto-update-phase-a-20260914.md)。
 - 财务报表分析已接入 APP 简报、按需单份导出和默认程序自动打开；流程与阶段验证见[简报与导出记录](docs/analysis-result-flow-20260911.md)。安装器和自动更新样机已实现，2026-09-14 用户确认更新成功；账号后台第一阶段已新增独立 `backend/`，支持人工开户/开通、四设备和审计，入口与实测范围见[B 阶段记录](docs/backend-phase-b-20260914.md)。账号版正式分发、报告编辑、正式 HTTPS 发布源和生产部署仍待完成。
 - 独立桌面账号验证版 0.3.1.918 提供“我的”、后台预开通手机号注册、自设密码登录、模块鉴权、DPAPI 和设备管理，见[手机号账号说明](docs/phone-account-20260918.md)及 [C 阶段](docs/desktop-account-phase-c-20260914.md)。[3 万账号容量首轮预检](docs/backend-capacity-20260914.md)已实施，未达满设备吞吐目标；服务器配置和域名仍待提供。
@@ -41,7 +41,7 @@ NativeReportRenderer 生成所选报告并交给默认程序打开
           → 无复用配置：AnalysisReportComposer（通用内容）
 ```
 
-进销项模块使用另一条窄链路：两份税务平台 XLS/XLSX → `InvoiceImportController` → 原生发票 HTML/PPTX 报告。两条链路都由业务线程执行，不阻塞 UI。
+进销项模块使用另一条窄链路：进项和/或销项 XLS/XLSX + 行业 → `InvoiceImportController` → `InvoiceReportRenderer::RenderOriginal`。该入口先生成通用报告包，再由 `HistoricalInvoiceRenderer` 替换为原进销项 HTML，PPTX 保留通用输出。商品周转由 `InvoiceTurnoverPanel` 调用包内 Python worker 和原 XLSX 模板；PDF 合并/拼版使用独立 PDF worker。耗时工作通过原线程或隔离进程执行。
 
 智能算税填写场景参数，经 `SmartTaxEngine` 计算并输出 HTML 测算单及 CSV 表格；工资批量／多人／减资支持 Excel、CSV 行数据导入。股权设计和注销清账由 `SmartTaxReports` 生成完整离线 HTML；[注销余额导入](docs/closure-balance-import-20260922.md)已接入财报映射与人工确认。
 
@@ -54,7 +54,7 @@ NativeReportRenderer 生成所选报告并交给默认程序打开
 - `docs/build-windows.md`：UI 壳和财务业务版的构建、验证命令。
 - `docs/report-parity.md`：历史报告等价恢复的已完成范围、证据与剩余门槛。
 - [当前版本与下次续做](docs/current-version.md)：提交标记、实际运行包、证据、回退点和下一步。
-- [模块工作流](docs/module-development-workflow.md)与[任务模板](docs/module-task-template.md)：共同基线、共享改动、任务 PR 与整合验收；[知识收尾凭证](docs/knowledge-closeout-20261011.md)记录本次核对和保留现场。
+- [模块工作流](docs/module-development-workflow.md)与[任务模板](docs/module-task-template.md)：共同基线、共享改动、任务 PR 与整合验收；[知识收尾凭证](docs/knowledge-closeout-20261021.md)记录当前核对和保留现场。
 - [智能算税迁移与验收](docs/smart-tax-internal-validation-20260922.md)、[接入约束](docs/smart-tax-integration.md)；旧版范围保留在[9 月 8 日资料清单](docs/smart-tax-source-inventory-20260908.md)和[股权与注销阶段记录](docs/smart-tax-equity-closure-20260908.md)。
 - [原版恢复计划](docs/original-report-restoration-plan.md)：原版保留原则、HTML/PPTX 关联及剩余跨格式验收要求；两类 HTML 与本地 PPT 复用版本已通过各自阶段验收。
 - `docs/secrets-setup.md`：当前无解析器密钥的约束，以及历史 LibXL 密钥处置要求。
