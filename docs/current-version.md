@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-22：明细覆盖与表格稳定（源码修复第二阶段）
+
+关联Issue13／PR148。检查点 `checkpoint/20261022-report-details`，base／源码回退 `14647a2f6126f9758a3db3267f3e994037b75cca`。财务HTML完整输入的资产／负债关键表始终保留，实际存在的零值／负数关键科目保留在表、文字和柱图；缺少明细明确说明、不补零。财务PPT同步保留这些已有明细；资产明细超过9行按原样式续页，避免表格超出页面。
+
+修改前真实PPT：负数-12.34万元未出现，资产表底端6983857EMU超过页面6858000EMU。修改后压力报告18页、负数／末行科目金额／零值负债可见，所有表格均在页面内。HTML实际源码接口的6主题×6说明×元／万元72组合通过，缺明细说明通过；四报告真实生成及结构检查4/4通过，普通财务／税务PPT仍17／23页。证据 `docs/evidence/report-review-20261021/details-ppt-before.json`、`details-ppt-after.json`、`tables-after.json`。首次续页试验因缺source快照失败、未发布部分报告，修正后重新编译与生成通过。未完成Office文字溢出视觉检查，也未把选择性关键科目分析声明为完整原始报表转储。
+
+Runtime `pending:checkpoint/20261022-report-details`，完整产品包仍未替换，原包身份与资源基线同上一条名称阶段，运行回退仍完整20261017 existing_fix_02。本地annotated tag＋同名远端checkpoint分支，远端tag未上传。下一步按实际枚举修复PPT低风险标题，覆盖五模板、混配及续页，再汇总源码验证与候选状态。PR保持Draft。
+
 ## 2026-10-22：报告名称统一（源码修复第一阶段）
 
 关联 [Issue13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)、[PR148](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/148)。用户已授权实施，并要求先检查生成内容是否遗漏已有数据。检查点 `checkpoint/20261022-report-names`，base／源码回退 `f17e00ad8fbfeb284d846c9f03949684f9353f79`。

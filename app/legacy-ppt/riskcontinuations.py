@@ -86,6 +86,44 @@ def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
     prs._risk_queue=queue
 
 
+def queue_financial_detail_pages(prs, index, rows, insert_table_data):
+    """Keep the original nine-row layout and continue instead of clipping."""
+    if index != 6 or len(rows) <= 9 or len(rows) > 1000 or any(len(row) != 2 for row in rows):
+        raise ValueError('invalid financial detail continuation')
+    slide = prs.slides[index]
+    part = slide.part.partname.lstrip('/')
+    tree = slide.shapes._spTree
+    original = copy.deepcopy(tree)
+    prepared = []
+    try:
+        for start in range(0, len(rows), 9):
+            tree[:] = [copy.deepcopy(child) for child in original]
+            group = rows[start:start+9]
+            if not insert_table_data(prs, index, group):
+                raise ValueError('missing financial detail table')
+            table = next(shape.table for shape in slide.shapes if shape.has_table)
+            while len(table.rows) > len(group)+1:
+                table._tbl.remove(table.rows[-1]._tr)
+            for row in list(table.rows)[1:]:
+                row.height = int(0.605 * 914400)
+            prepared.append(_risk_bytes(slide._element))
+        tree[:] = [copy.deepcopy(child) for child in _risk_xml(prepared[0]).find('{'+_RP+'}cSld/{'+_RP+'}spTree')]
+        snapshot = io.BytesIO()
+        prs.save(snapshot)
+        snapshot.seek(0)
+        source = _risk_read(snapshot)
+        if not hasattr(prs, '_risk_source'):
+            prs._risk_source = source
+        queue = getattr(prs, '_risk_queue', [])
+        if len(queue)+len(prepared)-1 > 1000:
+            raise ValueError('too many financial detail pages')
+        queue.extend((part, part, blob, source) for blob in prepared[1:])
+        prs._risk_queue = queue
+    except Exception:
+        tree[:] = [copy.deepcopy(child) for child in original]
+        raise
+
+
 def queue_tax_asset_pages(prs, rows, insert_table_data, chart_paths=None):
     """Keep five assets per group; pair each chart with its own detail rows."""
     if not rows or len(rows)>15 or any(len(row)!=5 for row in rows):

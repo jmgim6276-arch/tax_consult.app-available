@@ -100,6 +100,9 @@ bool CWTJ_DC_CW_ppt::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresult, bool bH
 
     QString strLine;
     vector<QString> vecLastContent;
+    const QString pageFunctions=CWTJ_Base_ppt::RiskContinuationFunctions();
+    if(pageFunctions.isEmpty()){strError=QStringLiteral("财务明细续页资源缺失");return false;}
+    vecLastContent.push_back(pageFunctions);
     vecLastContent.push_back("from pptx import Presentation\n"
                              "import os\n"
                              "from pptx.oxml.ns import nsdecls\n"
@@ -224,7 +227,7 @@ bool CWTJ_DC_CW_ppt::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresult, bool bH
         vecLastContent.push_back("");
     }
 
-    vecLastContent.push_back("    prs.save(output_ppt)");
+    vecLastContent.push_back("    save_tax_presentation(prs, output_ppt)");
     vecLastContent.push_back("if __name__ == \"__main__\":");
     vecLastContent.push_back("    generate_webpage()");
 
@@ -615,9 +618,6 @@ bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm_png(CWBB &cwbb, vector<ZCFZB_Item>& vec
     std::reverse(veczcChange2.begin(), veczcChange2.end());
     for (size_t i=0; i<veczcChange2.size(); ++i)
     {
-        if ((veczcChange2.at(i).dqc==0.0f && veczcChange2.at(i).dqm==0.0f && veczcChange2.at(i).strName!="存货") || veczcChange2.at(i).dqm<0.0f)
-            continue;
-
         strCategories += "\"" + veczcChange2.at(i).strName + "\", ";
         strQCData += CWTJ_Base::GetStrDouble(bYuan?(veczcChange2.at(i).dqc/10000.0f):veczcChange2.at(i).dqc) + ", ";
         strQMData += CWTJ_Base::GetStrDouble(bYuan?(veczcChange2.at(i).dqm/10000.0f):veczcChange2.at(i).dqm) + ", ";
@@ -693,9 +693,6 @@ bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<ZCFZB_Item>& veczc_c
     for (size_t i=0; i<veczc_change.size(); ++i)
     {
         ZCFZB_Item item = veczc_change.at(i);
-        if ((item.dqc==0.0f && item.dqm==0.0f && item.strName!="存货") || item.dqm<0.0f)
-            continue;
-
         ++nZCXMCount;
     }
 
@@ -764,9 +761,6 @@ bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<ZCFZB_Item>& veczc_c
         for (size_t i=0; i<veczc_change.size(); ++i)
         {
             ZCFZB_Item item = veczc_change.at(i);
-            if ((item.dqc==0.0f && item.dqm==0.0f && item.strName!="存货") || item.dqm<0.0f)
-                continue;
-
             if (qFuzzyCompare(item.dqc, item.dqm))
                 strBDFD = "--";
             else
@@ -804,9 +798,6 @@ bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<ZCFZB_Item>& veczc_c
         for (size_t i=0; i<veczc_change.size(); ++i)
         {
             ZCFZB_Item item = veczc_change.at(i);
-            if ((item.dqc==0.0f && item.dqm==0.0f && item.strName!="存货") || item.dqm<0.0f)
-                continue;
-
             strLine += "[\"" + veczc_change.at(i).strName + "\", \"";
             if (!qFuzzyCompare(item.dqc, item.dqm))
             {
@@ -860,7 +851,10 @@ bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<ZCFZB_Item>& veczc_c
             strLine = strLine.left(strLine.length()-2);
         strLine += "]";
         vecAllLine.push_back(strLine);
-        vecAllLine.push_back("    insert_table_data(prs, " + strSlide + ", zzcbh_gjxm_table_data)");
+        if (nZCXMCount > 9)
+            vecAllLine.push_back("    queue_financial_detail_pages(prs, " + strSlide + ", zzcbh_gjxm_table_data, insert_table_data)");
+        else
+            vecAllLine.push_back("    insert_table_data(prs, " + strSlide + ", zzcbh_gjxm_table_data)");
 
         switch (nZCXMCount)
         {
@@ -1350,7 +1344,7 @@ bool CWTJ_DC_CW_ppt::GenZCFZB_zfzbh_gjxm_png(CWBB &cwbb, vector<ZCFZB_Item> &vec
     vector<double> vecShowData;
     for (ZCFZB_Item item : vecfzxm)
     {
-        if ((item.dqc!=0.0f || item.dqm!=0.0f) && lstxm.contains(item.strName)) // 起码有一个不为0
+        if (lstxm.contains(item.strName)) // 保留来源中真实存在的零余额项目
         {
             vecfz_change.push_back(item);
             vecShowData.push_back(item.dqc);

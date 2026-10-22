@@ -1,0 +1,14 @@
+{
+  "active_pages": 17,
+  "overflow": [
+    {
+      "page": 3,
+      "bottom": 6983857,
+      "slide_height": 6858000
+    }
+  ],
+  "failures": [
+    "Missing parsed financial detail: -12.34",
+    "Financial tables extend below slide bounds"
+  ]
+}

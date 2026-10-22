@@ -1,4 +1,5 @@
 #include "nativereportrenderer.h"
+#include "historicalfinancialsource.h"
 
 #include <QApplication>
 #include <QDir>
@@ -32,6 +33,53 @@ int CountOccurrences(const QString& text, const QString& needle)
     }
     return count;
 }
+
+int CheckDetailCoverage(CWBB report)
+{
+    // These are parsed, present values, including a negative closing asset and
+    // a genuine zero-valued liability. Never synthesize a missing source row.
+    for (ZCFZB_Item& group : report.zcfzb.vecItem)
+        for (ZCFZB_Item& item : group.vecSubItem)
+        {
+            if (item.strName == QStringLiteral("应收账款"))
+                item.dqm = report.zcfzb.strDW == QStringLiteral("元") ? -123400.0 : -12.34;
+            if (item.strName == QStringLiteral("应付账款")) item.dqc = item.dqm = 0.0;
+        }
+    int failures = 0;
+    for (int theme = etheme_lively; theme <= etheme_random; ++theme)
+        for (int mode = 0; mode <= 5; ++mode)
+        {
+            HistoricalFinancialSource::s_nMSType = mode;
+            vector<QString> charts, lines;
+            QString error;
+            bool ok = HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(report, charts, lines, error, ehy_QT, ENUM_Report_Theme(theme));
+            ok = HistoricalFinancialSource::GetZCFZB_zfzbh_gjxm(report, charts, lines, false, error, ehy_QT, ENUM_Report_Theme(theme)) && ok;
+            QString html;
+            for (const QString& line : lines) html += line + '\n';
+            if (!ok || CountOccurrences(html, QStringLiteral("<table")) != 2
+                    || !html.contains(QStringLiteral(">-12.34</td>"))
+                    || !html.contains(QStringLiteral(">应付账款</td>")))
+            {
+                ++failures;
+                QTextStream(stderr) << "FAIL detail coverage: theme=" << theme << " mode=" << mode
+                    << " tables=" << CountOccurrences(html, QStringLiteral("<table"))
+                    << " negative=" << html.contains(QStringLiteral(">-12.34</td>"))
+                    << " zero-row=" << html.contains(QStringLiteral(">应付账款</td>")) << endl;
+            }
+        }
+    CWBB missing = report;
+    missing.zcfzb.vecItem.clear();
+    vector<QString> charts, lines;
+    QString error;
+    bool ok = HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(missing, charts, lines, error, ehy_QT, etheme_lively);
+    ok = HistoricalFinancialSource::GetZCFZB_zfzbh_gjxm(missing, charts, lines, false, error, ehy_QT, etheme_lively) && ok;
+    QString notices;
+    for (const QString& line : lines) notices += line;
+    if (!ok || CountOccurrences(notices, QStringLiteral("不以零值补齐")) != 2
+            || notices.contains(QStringLiteral("<table"))) ++failures;
+    QTextStream(stdout) << "Detail coverage: " << (36-failures) << "/36 combinations passed; missing-detail notice checked" << endl;
+    return failures ? 16 : 0;
+}
 }
 
 int main(int argc, char* argv[])
@@ -41,7 +89,7 @@ int main(int argc, char* argv[])
     if (!outputRoot.isValid())
         return 1;
     QString requestedOutputRoot = outputRoot.path();
-    if (application.arguments().count() > 1)
+    if (application.arguments().count() > 1 && application.arguments().at(1) != "--check-details")
     {
         requestedOutputRoot = application.arguments().at(1);
         if (!QDir().mkpath(requestedOutputRoot))
@@ -90,6 +138,42 @@ int main(int argc, char* argv[])
         }
     }
     report.zcfzb.vecItem = grouped;
+
+    if (application.arguments().contains("--check-details"))
+    {
+        const int yuan = CheckDetailCoverage(report);
+        report.zcfzb.strDW = QStringLiteral("万元");
+        for (ZCFZB_Item& group : report.zcfzb.vecItem)
+        {
+            group.dqc /= 10000.0;
+            group.dqm /= 10000.0;
+            for (ZCFZB_Item& item : group.vecSubItem)
+            { item.dqc /= 10000.0; item.dqm /= 10000.0; }
+        }
+        const int wan = CheckDetailCoverage(report);
+        return yuan ? yuan : wan;
+    }
+
+    if (application.arguments().contains("--coverage-data"))
+    {
+        for (ZCFZB_Item& group : report.zcfzb.vecItem)
+            for (ZCFZB_Item& item : group.vecSubItem)
+            {
+                if (item.strName == QStringLiteral("应收账款")) item.dqm = -123400.0;
+                if (item.strName == QStringLiteral("应付账款")) item.dqc = item.dqm = 0.0;
+            }
+        const QStringList extra = {QStringLiteral("其他应收款"), QStringLiteral("长期待摊费用"),
+            QStringLiteral("长期股权投资"), QStringLiteral("债权投资"),
+            QStringLiteral("其他权益工具投资"), QStringLiteral("投资性房地产")};
+        for (int i = 0; i < extra.size(); ++i)
+        {
+            ZCFZB_Item item;
+            item.strName = extra.at(i);
+            item.dqc = 10000.0 * (i+1);
+            item.dqm = 12300.0 * (i+1);
+            report.zcfzb.vecItem[0].vecSubItem.push_back(item);
+        }
+    }
 
     report.lrb.strBQName = QStringLiteral("本期金额");
     report.lrb.strSQName = QStringLiteral("上期金额");
@@ -211,9 +295,7 @@ int main(int argc, char* argv[])
         QTextStream(stderr) << "Tax narrative must remain literal text" << endl;
         return 15;
     }
-    // The archived s_nMSType == 1 branch omits the asset and liability detail
-    // tables together, independently of the selected theme. Keep the five
-    // mandatory tables and require a complete optional pair in other branches.
+    // Complete input must retain both detail tables in every narrative mode.
     const QStringList requiredTableCaptions = QStringList()
             << QStringLiteral("指标数据说明")
             << QStringLiteral("所有者权益关键项目变动情况说明")
@@ -241,10 +323,10 @@ int main(int argc, char* argv[])
     }
     const bool hasAssetTable = financialHtml.contains(QStringLiteral("资产类关键项目变动情况说明"));
     const bool hasLiabilityTable = financialHtml.contains(QStringLiteral("负债类关键项目变动情况说明"));
-    if (hasAssetTable != hasLiabilityTable
-            || CountOccurrences(financialHtml, QStringLiteral("<table")) != (hasAssetTable ? 7 : 5))
+    if (!hasAssetTable || !hasLiabilityTable
+            || CountOccurrences(financialHtml, QStringLiteral("<table")) != 7)
     {
-        QTextStream(stderr) << "Financial tables do not match an archived layout branch." << endl;
+        QTextStream(stderr) << "Complete financial input must produce seven tables." << endl;
         return 4;
     }
     if (!financialHtml.contains(QStringLiteral("1、资产负债表分析"))
