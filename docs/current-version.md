@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-10-22：桌面单功能报告测试包已验证
+
+关联Issue13／PR148。用户临时测试入口：`C:/Users/22865/Desktop/财税报告测试.lnk`，实际包 `C:/Users/22865/Desktop/财税报告临时测试_20261022_01`，也可双击包内“开始报告测试.cmd”。只进入财税体检，可上传Excel／文本型PDF，随包“匿名示例.xlsx”可先试用；输出归属包内“报告输出”。
+
+包源码精确为 `75e3330647b9fddb96158e3ec60b93a4a061573f`／`checkpoint/20261022-report-test-entry`；本次交付记录base／源码回退同此提交，检查点 `checkpoint/20261022-report-test-desktop-verified`。Runtime `verified:75e3330647b9fddb96158e3ec60b93a4a061573f`仅指本临时单功能包。manifest SHA256 `87806eb360c8aee85b913622f3a7c65f547abbb4ba40a3c86e244b0ca34cff85`，EXE SHA256 `8cbb1e1fa61952bff08423acaefaca95164ac7be991fe978a78a26c34af6f235`，Qt5.9／MinGW5.3 Release，构建配置business_engine＋report_test_entry、无account_client。2560个声明文件在最终位置自检后长度／hash全部匹配，依赖来自原20261018 _02 manifest bd0ece29，含Qt、Excel／PDF worker、Python运行环境与十套PPT模板、许可材料。
+
+从桌面最终位置以Windows平台执行真实匿名文件→校验→分析→四类显式导出，exit0；单工作区、七表、CRC／XML／名称、HTML与PPT等级一致性通过，快捷方式目标已核验。窗口中文与金额已视觉检查。自检输出放在工作区build，交付包“报告输出”保持空目录供用户测试。证据 `docs/evidence/report-test-entry-20261022/desktop-validation.json`。操作与封包方法见[测试入口说明](report-test-entry-20261022.md)。
+
+这是内部临时包，不替代下方20261018 _02完整产品，未合并、未客户发布。整体报告修复前源码回退仍c957aa6前各检查点，完整运行回退保留Caishui_20261017_existing_fix_02。下一步请用户从此唯一桌面入口试用并记录输入／选择／输出差异；不自动合并或发布。远端PR head／CI交接另核，本地annotated tags与同名远端checkpoint分支均保留，远端tag写入限制仍适用。
+
 ## 2026-10-22：单功能报告测试入口（源码通过，桌面包待封装）
 
 关联Issue13／PR148。用户要求临时单一报告入口，base／源码回退 `c957aa6f13fed7e1074f939ef9ee6f4fac406ffb`，检查点 `checkpoint/20261022-report-test-entry`。新增显式构建配置 `business_engine report_test_entry release`，只打开财税体检，绑定包内Excel／PDF解析器和原版PPT环境；输出归属测试目录“报告输出”。正常构建的默认入口与输出设置保持原逻辑，账号变体不启用此测试配置。本会话负责main／mainwindow／构建清单及Adapter可选输出目录接口。

@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "75e3330647b9fddb96158e3ec60b93a4a061573f",
+  "checkpoint": "checkpoint/20261022-report-test-desktop-verified",
+  "package": "C:\\Users\\22865\\Desktop\\财税报告临时测试_20261022_01",
+  "entry": "C:/Users/22865/Desktop/财税报告测试.lnk",
+  "shortcutTargetVerified": true,
+  "manifestSha256": "87806eb360c8aee85b913622f3a7c65f547abbb4ba40a3c86e244b0ca34cff85",
+  "exeSha256": "8cbb1e1fa61952bff08423acaefaca95164ac7be991fe978a78a26c34af6f235",
+  "verifiedFiles": 2560,
+  "totalBytes": 170103334,
+  "nativeWindowsUiFlowExit": 0,
+  "reports": [
+    {
+      "bytes": 83094,
+      "name": "财务状况分析报告.html",
+      "path": "报告输出/财税分析报告/20261022_153558_381/财务状况分析报告.html",
+      "sha256": "25607524537be5f50a6b680c4d4b116a72ebe8039121270abbe39dc9b5d70dd3",
+      "title": "2025-12-31财务状况分析报告",
+      "correct_report_type": true,
+      "required_chapters_present": true,
+      "historical_renderer_used": true,
+      "tables": 7,
+      "chart_containers": 11,
+      "tax_rate_risk_label": null
+    },
+    {
+      "bytes": 105092,
+      "name": "税务风险评估报告.html",
+      "path": "报告输出/财税分析报告/20261022_153558_745/税务风险评估报告.html",
+      "sha256": "21a348672dc6710180a28e7443e26e6cf47e527be489b028b6bfe950eddec3a6",
+      "title": "2025-12-31税务风险评估报告",
+      "correct_report_type": true,
+      "required_chapters_present": true,
+      "historical_renderer_used": true,
+      "tables": 4,
+      "chart_containers": 3,
+      "tax_rate_risk_label": "低风险"
+    },
+    {
+      "bytes": 1067873,
+      "name": "财务状况分析报告.pptx",
+      "path": "报告输出/财税分析报告/20261022_153559_476/财务状况分析报告.pptx",
+      "sha256": "2c4e2db76f0ee5766ff912949ccd1d9501c3b044810406f73cb5feb8b9722326",
+      "crc_ok": true,
+      "all_xml_well_formed": true,
+      "active_slides": 17,
+      "stored_slide_parts": 40,
+      "correct_report_type": true,
+      "tax_rate_risk_labels": []
+    },
+    {
+      "bytes": 3202069,
+      "name": "税务风险评估报告.pptx",
+      "path": "报告输出/财税分析报告/20261022_153602_856/税务风险评估报告.pptx",
+      "sha256": "21a24b01a5a210d2a4f319284db846cddab4fa50baf4bbba5b292cb7ac6fe752",
+      "crc_ok": true,
+      "all_xml_well_formed": true,
+      "active_slides": 21,
+      "stored_slide_parts": 107,
+      "correct_report_type": true,
+      "tax_rate_risk_labels": [
+        "低风险"
+      ]
+    }
+  ],
+  "originalFullPackageUnchanged": true,
+  "scope": "Internal report-only test package; real anonymous Excel/UI/four exports; no Office visual acceptance or customer release"
+}
