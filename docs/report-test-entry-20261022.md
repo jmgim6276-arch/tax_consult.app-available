@@ -12,6 +12,6 @@
 
 构建：Qt5.9／MinGW5.3对 `app/caishui-ui-shell.pro` 使用 `CONFIG+=business_engine CONFIG+=report_test_entry CONFIG+=release`；输出独立 `caishui-report-test.exe`。测试配置不与account_client组合。正常产品构建不包含临时自检入口，MainWindow单工作区参数默认为false，Adapter可选输出根目录默认为原设置。
 
-封包：使用 `scripts/package-report-test.ps1`，传入原20261018 _02目录、全新目标目录和精确源码SHA。脚本验证固定依赖清单，复制所需运行环境与许可、匿名输入、新EXE及启动命令，生成独立manifest；遇已有目录拒绝覆盖。`-Staging`仅供未提交源码验证，manifest明确不标记为已提交候选。
+封包：使用 `scripts/package-report-test.ps1`，传入原20261018 _02目录、全新目标目录、精确源码SHA及同源码构建的 `-PdfParser <pdf-parser.exe>`。脚本验证固定依赖清单，复制所需运行环境与许可、匿名输入、新EXE、新PDF worker及启动命令，生成独立manifest；遇已有目录拒绝覆盖。`-Staging`仅供未提交源码验证，manifest明确不标记为已提交候选。
 
 最终目录真实Windows UI完成校验、分析和四类导出，exit0；2560声明文件生成后hash未变。中文、金额与界面操作区域已检查；Office实际排版及用户自身文件仍待用户试用。本包为临时内部测试，不覆盖原ZIP／完整产品，不代表合并或客户发布。

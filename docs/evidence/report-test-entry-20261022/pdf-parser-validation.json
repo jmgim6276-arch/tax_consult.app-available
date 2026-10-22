@@ -1,0 +1,13 @@
+{
+  "sourceBase": "189bb09db9e03a9d92edfb1668ee81db8a0e0453",
+  "checkpoint": "checkpoint/20261022-pdf-table-data",
+  "customerDataPublished": false,
+  "before": {"privateModelProbeExit": 1, "finalSyntheticTestAgainstBaseReaderExit": 8},
+  "after": {"privateModelProbeExit": 0, "syntheticLayoutExit": 0, "workerGlyphPartsExit": 0,
+    "sourceBalanceRowsChecked": 53, "sourceIncomeRowsChecked": 32, "sourceAmountCellsChecked": 170,
+    "businessModelExpensesAndLossMatchSource": true, "windowsUiFourExportsExit": 0,
+    "htmlLiabilitiesAndEquityAnalysisRestored": true, "activePptTotalsAndDetailsPresent": true,
+    "ordinaryBusinessBuildExit": 0, "reportEntryBuildExit": 0, "pdfWorkerBuildExit": 0,
+    "inputPipelineStaticExit": 0, "businessAdapterStaticExit": 0, "reportPeriodStaticExit": 0},
+  "limits": ["Office layout not tested", "generic PDF layouts outside fixtures not claimed", "zero-revenue expense report omission queued separately", "desktop package unchanged at this source checkpoint"]
+}

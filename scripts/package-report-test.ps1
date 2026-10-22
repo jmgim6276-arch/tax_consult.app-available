@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory=$true)][string]$SourcePackage,
     [Parameter(Mandatory=$true)][string]$Destination,
     [Parameter(Mandatory=$true)][string]$SourceCommit,
+    [Parameter(Mandatory=$true)][string]$PdfParser,
     [string]$Executable = '',
     [string]$Checkpoint = 'checkpoint/20261022-report-test-entry',
     [switch]$Staging
@@ -19,6 +20,7 @@ if ((Get-FileHash -LiteralPath $manifestFile -Algorithm SHA256).Hash.ToLowerInva
     throw 'Source package is not the verified 20261018 _02 baseline.'
 }
 if (-not (Test-Path -LiteralPath $Executable -PathType Leaf)) { throw 'Build the report-test executable first.' }
+if (-not (Test-Path -LiteralPath $PdfParser -PathType Leaf)) { throw 'Build the matching PDF parser first.' }
 $manifest = Get-Content -LiteralPath $manifestFile -Raw -Encoding UTF8 | ConvertFrom-Json
 $directories = @('program/runtime/python/', 'program/templates/ppt/', 'program/platforms/',
     'program/imageformats/', 'program/iconengines/', 'program/printsupport/', 'program/third-party/')
@@ -44,6 +46,7 @@ foreach ($item in $manifest.files) {
     Copy-Item -LiteralPath $source -Destination $target
 }
 Copy-Item -LiteralPath $Executable -Destination (Join-Path $destinationRoot 'program/caishui-report-test.exe')
+Copy-Item -LiteralPath $PdfParser -Destination (Join-Path $destinationRoot 'program/pdf-parser.exe')
 Copy-Item -LiteralPath (Join-Path $sourceRoot '匿名示例.xlsx') -Destination (Join-Path $destinationRoot '匿名示例.xlsx')
 [void](New-Item -ItemType Directory -Path (Join-Path $destinationRoot '报告输出'))
 $launcher = "@echo off`r`ncd /d `"%~dp0program`"`r`nstart `"`" `"caishui-report-test.exe`"`r`n"
@@ -69,7 +72,7 @@ $entries = @(Get-ChildItem -LiteralPath $destinationRoot -Recurse -File | Sort-O
 $identity = [ordered]@{
     schemaVersion=1; kind='internal-report-test'; sourceCommit=$(if ($Staging) {$null} else {$SourceCommit});
     sourceBase=$SourceCommit; uncommittedStaging=[bool]$Staging; checkpoint=$Checkpoint;
-    buildConfiguration='business_engine report_test_entry release; Qt5.9 MinGW5.3 i686';
+    buildConfiguration='business_engine report_test_entry release + matching native PDF worker; Qt5.9 MinGW5.3 i686';
     dependencyManifestSha256=$expectedManifest; entry='开始报告测试.cmd'; files=$entries
 }
 [IO.File]::WriteAllText((Join-Path $destinationRoot 'manifest.json'),($identity|ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false))

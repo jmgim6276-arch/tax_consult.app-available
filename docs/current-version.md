@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-22：PDF 负债／权益数据恢复（源码，配套包待更新）
+
+Issue13／PR148；base与源码回退 `189bb09db9e03a9d92edfb1668ee81db8a0e0453`，检查点 `checkpoint/20261022-pdf-table-data`。修复PDF文字粘连、财务列错位、分离表头与换行总计。合成季度／年度、单位、调序、负数／零值、缺表测试通过，旧reader负向重放exit8；原输入53＋32行的170个金额单元格及费用／亏损全部复核，实际UI四报告exit0。三个Release变体编译通过，见[PDF复核记录](report-pdf-recheck-20261022.md)及 `docs/evidence/report-test-entry-20261022/pdf-parser-validation.json`。
+
+Runtime `pending:checkpoint/20261022-pdf-table-data`。旧桌面 `_01` source仍75e3330，manifest、完整产品及回退身份见下方，均不覆盖。封包现在必须传入匹配的 `-PdfParser`。下一步独立修复零收入时费用组成被跳过的问题，再以新目录封装、验证并更新桌面入口；尚未Office验收、合并或客户发布。远端检查点采用同名分支，本地保留annotated tag。
+
 ## 2026-10-22：桌面单功能报告测试包已验证
 
 关联Issue13／PR148。用户临时测试入口：`C:/Users/22865/Desktop/财税报告测试.lnk`，实际包 `C:/Users/22865/Desktop/财税报告临时测试_20261022_01`，也可双击包内“开始报告测试.cmd”。只进入财税体检，可上传Excel／文本型PDF，随包“匿名示例.xlsx”可先试用；输出归属包内“报告输出”。
