@@ -41,14 +41,16 @@ class RiskHeadings(HTMLParser):
 
 def inspect_html(path, financial):
     text = path.read_text(encoding="utf-8")
+    title_match = re.search(r"<title>(.*?)</title>", text, re.S)
+    title = title_match.group(1) if title_match else ""
     headings = RiskHeadings()
     headings.feed(text)
     required = (["资产负债表分析", "利润表分析", "关键财务指标分析", "总结"] if financial else
                 ["税负率相关指标分析", "企业往来款项税务风险分析", "收入、成本、费用相关税务风险分析",
                  "所有者权益相关税务风险分析", "资产类科目税务风险分析", "应交税费税务风险分析", "税务健康度得分"])
     return {
-        "title": re.search(r"<title>(.*?)</title>", text, re.S).group(1),
-        "correct_report_type": ("财务状况分析报告" if financial else "税务风险评估报告") in text,
+        "title": title,
+        "correct_report_type": title.endswith("财务状况分析报告" if financial else "税务风险评估报告"),
         "required_chapters_present": all(heading in text for heading in required),
         "fixture_amounts_present": all(amount in text for amount in (">120.00</td>", ">72.00</td>")),
         "historical_renderer_used": "data-report-fallback=" not in text,
@@ -74,19 +76,26 @@ def inspect_pptx(path, financial):
         presentation = ET.fromstring(archive.read("ppt/presentation.xml"))
         active = [relationships[node.attrib[relationship_id]] for node in presentation.findall("p:sldIdLst/p:sldId", ns)]
         text_ns = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
-        pages = ["".join(node.text or "" for node in ET.fromstring(archive.read(name)).findall(".//a:t", text_ns))
-                 for name in active]
+        page_xml = [ET.fromstring(archive.read(name)) for name in active]
+        page_shapes = [["".join(node.text or "" for node in shape.findall(".//a:t", text_ns))
+                        for shape in ET.fromstring(archive.read(name)).findall(".//p:sp", ns)] for name in active]
+        pages = ["".join(node.text or "" for node in xml.findall(".//a:t", text_ns)) for xml in page_xml]
         text = " ".join(pages)
         tax_rate_labels = []
-        for page in pages:
-            if "税负率相关指标" in page:
-                tax_rate_labels.extend(re.findall(r"税务风险等级\s*[—－-]+\s*(无风险|低风险|中风险|高风险)", page))
+        for shapes in page_shapes:
+            # Some source templates retain a copied tax-rate decoration on
+            # other sections. Identify the actual conclusion heading exactly.
+            if "税负率相关指标税务风险状态评估" in shapes:
+                for shape in shapes:
+                    match = re.fullmatch(r"税务风险等级\s*[—－|\-]+\s*(无风险|低风险|中风险|高风险)", shape)
+                    if match:
+                        tax_rate_labels.append(match.group(1))
         return {
             "crc_ok": crc_ok,
             "all_xml_well_formed": True,
             "active_slides": len(active),
             "stored_slide_parts": len(all_parts),
-            "correct_report_type": ("财务状况分析报告" if financial else "税务风险评估报告") in text,
+            "correct_report_type": ("财务状况分析报告" if financial else "税务风险评估报告") in pages[0],
             "fixture_amounts_present": "120.00" in text and "72.00" in text,
             "tax_rate_risk_labels": tax_rate_labels,
         }

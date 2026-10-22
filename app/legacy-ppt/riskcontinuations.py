@@ -10,6 +10,7 @@ from pathlib import Path
 import posixpath
 import tempfile
 import zipfile
+import re
 from lxml import etree as ET
 
 _RP = 'http://schemas.openxmlformats.org/presentationml/2006/main'
@@ -44,6 +45,34 @@ def _risk_read(path):
         return {name:archive.read(name) for name in archive.namelist()}
 
 
+def set_tax_risk_level(slide, level):
+    """Normalize only the grade in a risk heading, preserving styled runs."""
+    labels = {0: '无风险', 1: '低风险', 2: '高风险'}
+    if level not in labels:
+        raise ValueError('invalid tax risk level')
+    element = getattr(slide, '_element', slide)
+    containers = list(element.iter('{'+_RP+'}sp'))
+    if element.tag == '{'+_RA+'}p':
+        containers = [element]
+    for container in containers:
+        runs = list(container.iter('{'+_RA+'}t'))
+        value = ''.join(run.text or '' for run in runs)
+        match = re.fullmatch(r'税务风险等级\s*[—－:：|\-]+\s*(健康|无风险|低风险|中风险|高风险)\s*', value)
+        if match is None:
+            continue
+        start, end = match.span(1)
+        replacement = labels[level]
+        offset = 0
+        for run in runs:
+            text = run.text or ''
+            left, right = max(start, offset), min(end, offset+len(text))
+            if left < right:
+                # Three-character grades keep their original run boundaries.
+                part = replacement[left-start:right-start] if end-start == len(replacement) else (replacement if left == start else '')
+                run.text = text[:left-offset] + part + text[right-offset:]
+            offset += len(text)
+
+
 def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
     if level not in (1,2) or len(paragraphs)<6:raise ValueError('invalid risk continuation request')
     source=getattr(prs, '_risk_source', None)
@@ -62,6 +91,7 @@ def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
         # Capture original content before the first four-risk page is filled.
         part=slide.part.partname.lstrip('/')
         element=_risk_xml(source[part])
+        set_tax_risk_level(element, level)
         values={str(i+1):text for i,text in enumerate(group)};values['suggest']=advice+'。'
         small=len(group)==1 and len(advice.encode('utf-16-le'))//2>150
         found=set()

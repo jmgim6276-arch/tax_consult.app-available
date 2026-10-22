@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-22：报告三项修复及数据覆盖复核完成（源码／测试构建）
+
+关联 [Issue13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)、[Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)、[PR148](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/148)。检查点 `checkpoint/20261022-report-risk-and-validation`，本阶段base／源码回退 `d8690124fd5448a471f9f36c95cefd1b604b4fdb`，全部修复前回退 `f17e00ad8fbfeb284d846c9f03949684f9353f79`。此前名称与明细两个阶段检查点保留。
+
+报告统一名称、完整输入固定七表、保留真实负数／零值明细、财务PPT多明细续页已完成；本阶段按实际枚举统一PPT结论标题，覆盖原版／原生路径和续页，未改评分／阈值／计算。72种HTML组合、770份等级矩阵报告／1190结论页、133正文方案及245对整页XML比较通过；商业／混配四报告生成及严格等级检查通过，负向控制仍能检出原失败。业务引擎变体Qt5.9／MinGW5.3 Release编译exit0（未启用可选account_client），UI流程exit0。完整过程、额外模板装饰文字发现及未验范围见[修复记录](report-fixes-20261022.md)，证据 `docs/evidence/report-review-20261021/fix-validation.json`。
+
+Runtime `pending:checkpoint/20261022-report-risk-and-validation`：未重新封装完整产品。已交付包仍为20261018 `_02`，source `33b6de3b8532541433c8d59cef46ad1b3ce77f72`，manifest `bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03`，EXE `d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a`，资料基线 `124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5`；隔离原包5564文件生成后全部hash未变。运行回退完整20261017 existing_fix_02。本地annotated tag及同名远端checkpoint分支；远端tag未上传，连接器无tag写入接口。PR保持Draft，远端head与CI状态交接时核对。下一步从此检查点封装内部候选，做Office及真实匿名工作簿验收；原模板复制的装饰副标题另列发现。未合并、未部署、未客户发布。
+
 ## 2026-10-22：明细覆盖与表格稳定（源码修复第二阶段）
 
 关联Issue13／PR148。检查点 `checkpoint/20261022-report-details`，base／源码回退 `14647a2f6126f9758a3db3267f3e994037b75cca`。财务HTML完整输入的资产／负债关键表始终保留，实际存在的零值／负数关键科目保留在表、文字和柱图；缺少明细明确说明、不补零。财务PPT同步保留这些已有明细；资产明细超过9行按原样式续页，避免表格超出页面。

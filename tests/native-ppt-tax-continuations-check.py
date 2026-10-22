@@ -5,6 +5,7 @@ Whole-input legacy pagination is checked by legacy-ppt-tax-continuations.py.
 from io import BytesIO
 import json
 from pathlib import Path
+_label_oracle = __import__('runpy').run_path(str(Path(__file__).with_name('report-label-oracle-support.py')))
 import posixpath
 import sys
 import textwrap
@@ -18,14 +19,14 @@ root=Path(sys.argv[1]).resolve();templates=Path(sys.argv[2]).resolve()
 ns={'p':'http://schemas.openxmlformats.org/presentationml/2006/main','a':'http://schemas.openxmlformats.org/drawingml/2006/main','r':'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
 def canonical(n):return(n.tag,sorted(n.attrib.items()),n.text,n.tail,[canonical(c) for c in n])
 def execute(lines,prs):
-    scope={'prs':prs,'Pt':Pt};exec(textwrap.dedent('\n'.join(lines)),scope)
+    scope={'prs':prs,'Pt':Pt};_label_oracle['execute'](textwrap.dedent('\n'.join(lines)),scope)
     return scope
 def selected(lines):
     scope=execute(lines,SimpleNamespace(slides=[SimpleNamespace(index=i,shapes=[]) for i in range(107)]))
     return next(v.index for k,v in scope.items() if k.startswith('slide'))
 cache={};files=0
 for manifest in sorted(root.glob('case-*.json')):
-    data=json.loads(manifest.read_text(encoding='utf-8'))
+    data=_label_oracle['body_only'](json.loads(manifest.read_text(encoding='utf-8')))
     for theme in ('commercial','dark','red','green','white'):
         name=manifest.stem+'-'+theme
         template_bytes=(templates/('sw_'+theme+'.pptx')).read_bytes()
