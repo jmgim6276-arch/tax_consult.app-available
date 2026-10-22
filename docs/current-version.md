@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-10-22：PDF复核修复桌面包 _02 已验证
+
+Issue13／PR148；交付记录base／源码回退 `6bbc7608c6ec1bbd3b93dc9d9bcce4d43a030d5d`，本次文档检查点 `checkpoint/20261022-pdf-desktop-verified`。唯一桌面入口仍为 `C:/Users/22865/Desktop/财税报告测试.lnk`，现指向 `C:/Users/22865/Desktop/财税报告临时测试_20261022_02/program/caishui-report-test.exe`。用户原PDF重新生成的四份报告已保存在新版“报告输出／原PDF复核”各次导出目录，连同本地HTML图表资源复制并校验；原输入、旧 `_01` 和旧报告保留。
+
+Runtime `verified:6bbc7608c6ec1bbd3b93dc9d9bcce4d43a030d5d`，对应 `checkpoint/20261022-zero-revenue-expenses`；其依赖解析修复为d19c185／`checkpoint/20261022-pdf-table-data`。Qt5.9／MinGW5.3 Release，business_engine＋report_test_entry，无account_client，配套同源码PDF worker。manifest SHA256 `b2195e2f264224a331c472f689327a4ba2a1e94fffb3743f184e9c35e985e6d6`；EXE `4ca9c08d6e6d079c8eb8aae531e45d775bf4582485544917a5d70e21ff265328`；PDF worker `369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d`。2560个声明文件在最终位置完成两轮实际输入导出后长度与hash全部匹配，快捷方式目标已核验。
+
+Windows最终包：用户文本PDF与匿名Excel各完成校验、分析、财务／税务HTML／PPT四导出，均exit0。原PDF的53行资产负债表、32行利润表，共170金额单元格与业务模型费用／亏损均已私有核对；财务HTML 1.2负债总额／偿债／明细、1.3权益分析、零收入时费用表，以及实际PPT引用页金额均通过。匿名四报告名称、历史渲染、章节、CRC／XML通过。实际UI中文与分析结果页已查看；客户数据与截图未发布。见[PDF复核记录](report-pdf-recheck-20261022.md)及 `docs/evidence/report-test-entry-20261022/pdf-desktop-validation.json`。
+
+这是临时内部测试包，20261018 _02完整产品、原ZIP、资料基线与完整运行回退均沿用下方身份。临时运行回退可选择完整 `_01` 目录（其中仍有本次已复现PDF缺陷）。尚未Office版式验收、完整原工具同输入逐页等价、合并或客户发布。下一步请用户从原桌面入口复测该PDF及其他报表；新增差异继续保留输入／选择／输出对应关系。远端PR head与CI交接另核，本地annotated tags与同名远端checkpoint分支分别核对，远端tag接口限制仍适用。
+
 ## 2026-10-22：零收入时费用明细恢复（源码，待封包）
 
 Issue13／PR148；base与源码回退 `d19c185586f260d5004e7520bc65d0956190db40`，检查点 `checkpoint/20261022-zero-revenue-expenses`。HTML单侧组成独立列示并明确零值／不适用；PPT费用页不再被零收入删除。元／万元六场景红exit21→绿exit0、原明细72组合、普通四报告及真实合成零收入HTML／PPT验证通过。用户PDF再次完成四报告和170金额复核，HTML与实际PPT费用页数据存在。普通／临时业务构建通过。见[PDF复核记录](report-pdf-recheck-20261022.md)及 `docs/evidence/report-test-entry-20261022/zero-revenue-validation.json`。

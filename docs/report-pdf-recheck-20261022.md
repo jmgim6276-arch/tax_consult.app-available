@@ -42,3 +42,9 @@ HTML 现在独立列示实际存在的一侧，同时说明另一侧均为零、
 - 普通业务变体与临时报告入口Release编译通过。原生单测首轮因没有设置Qt平台插件路径而未进入测试；指定已验证运行环境的platforms后执行并得到上述红／绿结果，临时诊断输出已移除。
 
 Runtime仍pending，下一步将这两个独立源码检查点封装新桌面目录并从最终位置验证。Office版式、原工具同输入逐页等价尚未验证。原客户PDF、报告和测试截图不入库。
+
+## 最终桌面验证
+
+运行源码 `6bbc7608c6ec1bbd3b93dc9d9bcce4d43a030d5d` 已封装为桌面 `_02`，原快捷方式已指向新版。原PDF与匿名Excel在最终目录各完成四类导出，exit0；PDF逐格、业务模型、HTML负债／权益／费用与实际PPT页检查继续通过。最终文字检查按章节和金额断言，兼容原随机文案的同义表达，不把单一措辞当作固定结论。声明2560文件在两轮导出后全部长度／hash匹配。四份复核报告连同本地HTML资源复制到新版“报告输出／原PDF复核”，复制后报告hash一致，客户材料不入Git。
+
+交付记录检查点 `checkpoint/20261022-pdf-desktop-verified`，base与源码回退为上述运行源码，运行回退保留 `_01`。程序、worker、manifest精确身份见[当前版本](current-version.md)，匿名验证摘要见 `docs/evidence/report-test-entry-20261022/pdf-desktop-validation.json`。实际UI中文已检查，Office排版仍未验证；下一步用户复测更多文件，未合并或客户发布。源码阶段6bbc760的两个远端regression-checks均completed/failure，steps为空，未将其称为通过；文档最终head状态交接另核。

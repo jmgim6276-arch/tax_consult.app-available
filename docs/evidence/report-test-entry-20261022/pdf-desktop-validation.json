@@ -1,0 +1,22 @@
+{
+  "runtimeSourceCommit": "6bbc7608c6ec1bbd3b93dc9d9bcce4d43a030d5d",
+  "runtimeCheckpoint": "checkpoint/20261022-zero-revenue-expenses",
+  "handoffCheckpoint": "checkpoint/20261022-pdf-desktop-verified",
+  "kind": "internal-report-test",
+  "packageDirectory": "C:/Users/22865/Desktop/财税报告临时测试_20261022_02",
+  "manifestSha256": "b2195e2f264224a331c472f689327a4ba2a1e94fffb3743f184e9c35e985e6d6",
+  "executableSha256": "4ca9c08d6e6d079c8eb8aae531e45d775bf4582485544917a5d70e21ff265328",
+  "pdfWorkerSha256": "369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d",
+  "declaredFilesVerifiedAfterExports": 2560,
+  "desktopShortcutTargetVerified": true,
+  "actualWindowsUi": {"privatePdfFourExportsExit": 0, "anonymousExcelFourExportsExit": 0, "chineseUiVisuallyChecked": true},
+  "privateChecks": {"balanceRows": 53, "incomeRows": 32, "amountCellsMatchSource": 170,
+    "modelExpensesAndLossMatch": true, "htmlLiabilityEquityAndExpenseDataMatch": true,
+    "activeFinancialPptLiabilityEquityAndExpenseDataMatch": true, "fourCopiedReportsHashesMatch": true,
+    "copiedHtmlLocalChartAssetsPresent": true},
+  "anonymousChecks": {"reportTypes": true, "requiredHtmlChapters": true, "historicalRenderer": true, "pptCrcAndXml": true},
+  "customerDataPublished": false,
+  "officeLayoutVerified": false,
+  "mergedOrCustomerReleased": false,
+  "previousPackagePreserved": true
+}
