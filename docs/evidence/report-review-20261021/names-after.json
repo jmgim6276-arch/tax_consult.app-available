@@ -1,0 +1,60 @@
+{
+  "scope": "Synthetic current-renderer smoke; not independent original parity or Office visual QA",
+  "reports": [
+    {
+      "name": "财务状况分析报告.html",
+      "bytes": 82097,
+      "sha256": "f35cae5036d68286ada0bd3c8d5768fef71ee09e082a5ec31d752d6e826ebe09",
+      "title": "2026-06-30财务状况分析报告",
+      "correct_report_type": true,
+      "required_chapters_present": true,
+      "fixture_amounts_present": true,
+      "historical_renderer_used": true,
+      "tables": 7,
+      "chart_containers": 11,
+      "tax_rate_risk_label": null
+    },
+    {
+      "name": "财务状况分析报告.pptx",
+      "bytes": 1093572,
+      "sha256": "ec740de4e57432fa266157cf1de432fe73855d754d5253da6bdc92128cc8a896",
+      "crc_ok": true,
+      "all_xml_well_formed": true,
+      "active_slides": 17,
+      "stored_slide_parts": 40,
+      "correct_report_type": true,
+      "fixture_amounts_present": true,
+      "tax_rate_risk_labels": []
+    },
+    {
+      "name": "税务风险评估报告.html",
+      "bytes": 131905,
+      "sha256": "dff2c34e7e9b5bbf87e394b94d3507306282c49b4441dc5e51bb125268b9f541",
+      "title": "2026-06-30税务风险评估报告",
+      "correct_report_type": true,
+      "required_chapters_present": true,
+      "fixture_amounts_present": true,
+      "historical_renderer_used": true,
+      "tables": 6,
+      "chart_containers": 5,
+      "tax_rate_risk_label": "低风险"
+    },
+    {
+      "name": "税务风险评估报告.pptx",
+      "bytes": 3232627,
+      "sha256": "63f95f326c4c3c283b029b4eb200d54bd4223079c8cc46342de9b42fc910ca32",
+      "crc_ok": true,
+      "all_xml_well_formed": true,
+      "active_slides": 23,
+      "stored_slide_parts": 107,
+      "correct_report_type": true,
+      "fixture_amounts_present": true,
+      "tax_rate_risk_labels": [
+        "中风险"
+      ]
+    }
+  ],
+  "tax_rate_risk_labels_consistent": false,
+  "risk_label_parity_required": false,
+  "failures": []
+}

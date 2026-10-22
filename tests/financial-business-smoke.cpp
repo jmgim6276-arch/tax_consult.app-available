@@ -169,10 +169,10 @@ int main(int argc, char* argv[])
         return Fail(renderError, 7);
     }
 
-    const QString financialHtmlPath = outputDirectory + QStringLiteral("/财务分析报告.html");
-    const QString financialPptxPath = outputDirectory + QStringLiteral("/财务分析报告.pptx");
-    const QString taxHtmlPath = outputDirectory + QStringLiteral("/税务风险分析报告.html");
-    const QString taxPptxPath = outputDirectory + QStringLiteral("/税务风险分析报告.pptx");
+    const QString financialHtmlPath = outputDirectory + QStringLiteral("/财务状况分析报告.html");
+    const QString financialPptxPath = outputDirectory + QStringLiteral("/财务状况分析报告.pptx");
+    const QString taxHtmlPath = outputDirectory + QStringLiteral("/税务风险评估报告.html");
+    const QString taxPptxPath = outputDirectory + QStringLiteral("/税务风险评估报告.pptx");
     QFile financialHtmlFile(financialHtmlPath);
     QFile taxHtmlFile(taxHtmlPath);
     if (!financialHtmlFile.open(QIODevice::ReadOnly | QIODevice::Text)

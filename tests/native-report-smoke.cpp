@@ -182,8 +182,8 @@ int main(int argc, char* argv[])
 
     if (!selectedType.isEmpty())
     {
-        const QString expected = (selection.financial ? QStringLiteral("财务分析报告.")
-                                                       : QStringLiteral("税务风险分析报告.")) + selectedFormat;
+        const QString expected = (selection.financial ? QStringLiteral("财务状况分析报告.")
+                                                       : QStringLiteral("税务风险评估报告.")) + selectedFormat;
         const QStringList actual = QDir(outputDirectory).entryList(QStringList() << "*.html" << "*.pptx", QDir::Files);
         if (actual != (QStringList() << expected)) return 9;
         QFile output(QDir(outputDirectory).filePath(expected));
@@ -194,10 +194,10 @@ int main(int argc, char* argv[])
         return 0;
     }
 
-    const QString financialHtmlPath = outputDirectory + QStringLiteral("/财务分析报告.html");
-    const QString financialPptxPath = outputDirectory + QStringLiteral("/财务分析报告.pptx");
-    const QString taxHtmlPath = outputDirectory + QStringLiteral("/税务风险分析报告.html");
-    const QString taxPptxPath = outputDirectory + QStringLiteral("/税务风险分析报告.pptx");
+    const QString financialHtmlPath = outputDirectory + QStringLiteral("/财务状况分析报告.html");
+    const QString financialPptxPath = outputDirectory + QStringLiteral("/财务状况分析报告.pptx");
+    const QString taxHtmlPath = outputDirectory + QStringLiteral("/税务风险评估报告.html");
+    const QString taxPptxPath = outputDirectory + QStringLiteral("/税务风险评估报告.pptx");
     QFile financialHtmlFile(financialHtmlPath);
     QFile taxHtmlFile(taxHtmlPath);
     if (!financialHtmlFile.open(QIODevice::ReadOnly | QIODevice::Text)
@@ -248,7 +248,7 @@ int main(int argc, char* argv[])
         return 4;
     }
     if (!financialHtml.contains(QStringLiteral("1、资产负债表分析"))
-            || !financialHtml.contains(QStringLiteral("2026年二季度财务分析报告"))
+            || !financialHtml.contains(QStringLiteral("2026年二季度财务状况分析报告"))
             || !financialHtml.contains(QStringLiteral("1.1、资产端："))
             || !financialHtml.contains(QStringLiteral("1.2、负债端："))
             || !financialHtml.contains(QStringLiteral("1.3、所有者权益："))

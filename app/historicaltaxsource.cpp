@@ -107,7 +107,7 @@ bool HistoricalTaxSource::GenerateReport(CWBB &cwbb, SWFX_RESULT& swfxresult, bo
     vecAllLine.push_back("");
     vecAllLine.push_back("<head>");
     vecAllLine.push_back("    <meta charset=\"UTF-8\">");
-    strLine = "    <title>" + strDate + "税务风险分析报告</title>";
+    strLine = "    <title>" + strDate + "税务风险评估报告</title>";
     vecAllLine.push_back(CWTJ_Base::GetHoleSWHtml(etheme));
     vecAllLine.push_back(strLine);
     vecAllLine.push_back("</head>");
@@ -120,7 +120,7 @@ bool HistoricalTaxSource::GenerateReport(CWBB &cwbb, SWFX_RESULT& swfxresult, bo
 #if 1
     vecAllLine.push_back("        <div class=\"header\">");
     vecAllLine.push_back("            <div class=\"logo\">" + TaxTemplateText(strGS) + "</div>");
-    vecAllLine.push_back("            <div class=\"report-title\">" + strBGQ + "税务风险分析报告" + "</div>");
+    vecAllLine.push_back("            <div class=\"report-title\">" + strBGQ + "税务风险评估报告" + "</div>");
     vecAllLine.push_back("            <p class=\"sub-title\">—— " + cwtjms.GetSWSlogon() + " ——</p>");
     vecAllLine.push_back("        </div>");
 #endif
@@ -202,7 +202,7 @@ bool HistoricalTaxSource::GenerateReport(CWBB &cwbb, SWFX_RESULT& swfxresult, bo
 #if 1
         vecLastContent.push_back("        <div class=\"mt-12 text-center\">");
         vecLastContent.push_back("            <div class=\"w-full h-1 bg-gradient-to-r from-success via-primary to-danger rounded-full\"></div>");
-        vecLastContent.push_back("            <p class=\"text-gray-400 text-sm mt-4\">税务风险分析报告 &copy; " + strBGQ.left(4)
+        vecLastContent.push_back("            <p class=\"text-gray-400 text-sm mt-4\">税务风险评估报告 &copy; " + strBGQ.left(4)
                                  + " | 本测评结果基于企业提供的财务数据及既定AI模型生成，仅供税务风险管理参考，不构成税务鉴证意见</p>");
         vecLastContent.push_back("        </div>");
 #endif
@@ -214,7 +214,7 @@ bool HistoricalTaxSource::GenerateReport(CWBB &cwbb, SWFX_RESULT& swfxresult, bo
 #if 1
         vecLastContent.push_back("    <div class=\"mt-12 text-center\">");
         vecLastContent.push_back("        <div class=\"w-full h-1 bg-gradient-to-r from-success via-primary to-danger rounded-full\"></div>");
-        vecLastContent.push_back("        <p class=\"text-gray-400 text-sm mt-4\">税务风险分析报告 &copy; " + strBGQ.left(4)
+        vecLastContent.push_back("        <p class=\"text-gray-400 text-sm mt-4\">税务风险评估报告 &copy; " + strBGQ.left(4)
                                  + " | 本测评结果基于企业提供的财务数据及既定AI模型生成，仅供税务风险管理参考，不构成税务鉴证意见</p>");
         vecLastContent.push_back("    </div>");
 #endif

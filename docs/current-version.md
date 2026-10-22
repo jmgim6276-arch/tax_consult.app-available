@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-10-22：报告名称统一（源码修复第一阶段）
+
+关联 [Issue13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)、[PR148](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/148)。用户已授权实施，并要求先检查生成内容是否遗漏已有数据。检查点 `checkpoint/20261022-report-names`，base／源码回退 `f17e00ad8fbfeb284d846c9f03949684f9353f79`。
+
+报告选择项、HTML标题／正文／页脚、PPT封面、新导出文件名及返回路径统一为“财务状况分析报告／税务风险评估报告”，内部类型ID不变。原始oracle样本保留原文；新名称属于用户授权的预期差异。Qt5.9／MinGW5.3 Release真实生成四报告通过，XML／CRC／类型／合成金额检查4/4通过，UI导出流程测试exit0，证据 `docs/evidence/report-review-20261021/names-after.json`。尚无Office视觉证据。
+
+新增数据覆盖检查已复现：负数资产余额、真实零余额负债被明细筛选排除，模式1无两张明细表（36/36组合失败）。下一步修复这两张表的稳定显示和已有明细覆盖，继续检查PPT容量与风险等级。此阶段不宣称这两项已修复。
+
+Runtime候选 `pending:checkpoint/20261022-report-names`；完整交付包仍为20261018 `_02`，source `33b6de3b8532541433c8d59cef46ad1b3ce77f72`，manifest `bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03`，EXE `d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a`，资料基线 `124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5`。运行回退完整 `Caishui_20261017_existing_fix_02`。本阶段仅测试程序已编译，未重新封装完整产品。保留本地annotated tag及同名远端checkpoint分支；连接器无tag写入接口，远端tag未上传。PR保持Draft，远端检查交接另核。
+
 ## 2026-10-21：三项重点问题修复方案（方案阶段，程序未改）
 
 用户已明确：低／中风险不一致，以及报告名称不统一、财务HTML五／七表变化是重点，需要对应修复方案。[实施方案](report-fix-plan-20261021.md)提出统一“财务状况分析报告／税务风险评估报告”；完整输入固定输出资产、负债关键项目表，说明模式仅影响说明文字；PPT低风险等级标题按实际枚举显示。补充澄清：原模式1把两张表改为文字列表，不能称为对应分析数据全部丢失。真实缺资料保留明确说明，不虚构零值补表。

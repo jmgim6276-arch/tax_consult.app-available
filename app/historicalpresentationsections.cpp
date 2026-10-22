@@ -426,7 +426,7 @@ void HistoricalPresentationSections::Cover(CWBB& cwbb, bool tax, bool maskCompan
         else if (!cwbb.zcfzb.dateBSRQ.isNull())
             strBGQ.sprintf("%04d年%d月份", cwbb.zcfzb.dateBSRQ.year(), cwbb.zcfzb.dateBSRQ.month());
     }
-    strBGQ += tax ? QStringLiteral("税务风险分析报告") : QStringLiteral("财务状况分析报告");
+    strBGQ += tax ? QStringLiteral("税务风险评估报告") : QStringLiteral("财务状况分析报告");
     PresentationTemplateReplacement title;
     title.values["1"].text = strGS;
     title.values["2"].text = strBGQ;

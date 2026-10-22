@@ -109,7 +109,7 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     vecAllLine.push_back("");
     vecAllLine.push_back("<head>");
     vecAllLine.push_back("    <meta charset=\"UTF-8\">");
-    strLine = "    <title>" + strDate + "财务报表分析</title>";
+    strLine = "    <title>" + strDate + "财务状况分析报告</title>";
     vecAllLine.push_back(CWTJ_Base::GetHoleYSHtml(etheme));
     vecAllLine.push_back(strLine);
     vecAllLine.push_back("</head>");
@@ -120,7 +120,7 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     vecAllLine.push_back("    <div class=\"container\">");
     vecAllLine.push_back("        <div class=\"header\">");
     vecAllLine.push_back("            <div class=\"logo\">" + strGS + "</div>");
-    vecAllLine.push_back("            <div class=\"report-title\">" + strBGQ + "财务分析报告" + "</div>");
+    vecAllLine.push_back("            <div class=\"report-title\">" + strBGQ + "财务状况分析报告" + "</div>");
     vecAllLine.push_back("            <p class=\"sub-title\">—— " + cwtjms.GetSlogon() + " ——</p>");
     vecAllLine.push_back("        </div>");
     vecAllLine.push_back("");
@@ -205,7 +205,7 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     {
         vecLastContent.push_back("        <div class=\"mt-12 text-center\">");
         vecLastContent.push_back("            <div class=\"w-full h-1 bg-gradient-to-r from-success via-primary to-danger rounded-full\"></div>");
-        vecLastContent.push_back("            <p class=\"text-gray-400 text-sm mt-4\">财务分析报告 &copy; " + strBGQ.left(4) + "</p>");
+        vecLastContent.push_back("            <p class=\"text-gray-400 text-sm mt-4\">财务状况分析报告 &copy; " + strBGQ.left(4) + "</p>");
         vecLastContent.push_back("        </div>");
         vecLastContent.push_back("    </div>");
     }
@@ -214,7 +214,7 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
         vecLastContent.push_back("    </div>");
         vecLastContent.push_back("    <div class=\"mt-12 text-center\">");
         vecLastContent.push_back("        <div class=\"w-full h-1 bg-gradient-to-r from-success via-primary to-danger rounded-full\"></div>");
-        vecLastContent.push_back("        <p class=\"text-gray-400 text-sm mt-4\">财务分析报告 &copy; " + strBGQ.left(4) + "</p>");
+        vecLastContent.push_back("        <p class=\"text-gray-400 text-sm mt-4\">财务状况分析报告 &copy; " + strBGQ.left(4) + "</p>");
         vecLastContent.push_back("    </div>");
     }
     vecLastContent.push_back("</body>");

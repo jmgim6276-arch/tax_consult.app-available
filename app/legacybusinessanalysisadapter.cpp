@@ -486,6 +486,6 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Export(
             request.appearance.pptTheme.isEmpty() ? request.appearance.financialPptTheme : request.appearance.pptTheme,
             request.appearance.pptTheme.isEmpty() ? request.appearance.taxPptTheme : request.appearance.pptTheme, selection))
         return AnalysisGenerationResult(false, QString(), error);
-    const QString name = selection.financial ? QStringLiteral("财务分析报告") : QStringLiteral("税务风险分析报告");
+    const QString name = selection.financial ? QStringLiteral("财务状况分析报告") : QStringLiteral("税务风险评估报告");
     return AnalysisGenerationResult(true, QDir(directory).filePath(name + QLatin1Char('.') + request.format));
 }

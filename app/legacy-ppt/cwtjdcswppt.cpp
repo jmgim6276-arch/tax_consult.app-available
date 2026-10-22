@@ -258,7 +258,7 @@ bool CWTJ_DC_SW_ppt::GenTitle(CWBB &cwbb, bool bHideGSGjz, vector<QString> &vecA
         else if (!cwbb.zcfzb.dateBSRQ.isNull())
             strBGQ.sprintf("%04d年%d月份", cwbb.zcfzb.dateBSRQ.year(), cwbb.zcfzb.dateBSRQ.month());
     }
-    strBGQ += "税务风险分析报告";
+    strBGQ += "税务风险评估报告";
 
     vecAllLine.push_back("    slide0 = prs.slides[0]");
     if (strGS.length() <= 14) // 字号48

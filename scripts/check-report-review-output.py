@@ -48,7 +48,7 @@ def inspect_html(path, financial):
                  "所有者权益相关税务风险分析", "资产类科目税务风险分析", "应交税费税务风险分析", "税务健康度得分"])
     return {
         "title": re.search(r"<title>(.*?)</title>", text, re.S).group(1),
-        "correct_report_type": ("财务报表分析" if financial else "税务风险分析报告") in text,
+        "correct_report_type": ("财务状况分析报告" if financial else "税务风险评估报告") in text,
         "required_chapters_present": all(heading in text for heading in required),
         "fixture_amounts_present": all(amount in text for amount in (">120.00</td>", ">72.00</td>")),
         "historical_renderer_used": "data-report-fallback=" not in text,
@@ -86,7 +86,7 @@ def inspect_pptx(path, financial):
             "all_xml_well_formed": True,
             "active_slides": len(active),
             "stored_slide_parts": len(all_parts),
-            "correct_report_type": ("财务状况分析报告" if financial else "税务风险分析报告") in text,
+            "correct_report_type": ("财务状况分析报告" if financial else "税务风险评估报告") in text,
             "fixture_amounts_present": "120.00" in text and "72.00" in text,
             "tax_rate_risk_labels": tax_rate_labels,
         }
@@ -100,7 +100,7 @@ def main():
                         help="Fail on the known same-input low/medium tax-rate label discrepancy")
     args = parser.parse_args()
     rows, failures = [], []
-    for financial, name in ((True, "财务分析报告"), (False, "税务风险分析报告")):
+    for financial, name in ((True, "财务状况分析报告"), (False, "税务风险评估报告")):
         for extension in ("html", "pptx"):
             filename = name + "." + extension
             matches = list(args.root.rglob(filename))
@@ -112,8 +112,8 @@ def main():
             failures.extend(filename + ": " + key for key, value in checks.items() if value is False)
             rows.append({"name": filename, "bytes": path.stat().st_size,
                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), **checks})
-    html_labels = [row["tax_rate_risk_label"] for row in rows if row["name"] == "税务风险分析报告.html"]
-    ppt_labels = [row["tax_rate_risk_labels"] for row in rows if row["name"] == "税务风险分析报告.pptx"]
+    html_labels = [row["tax_rate_risk_label"] for row in rows if row["name"] == "税务风险评估报告.html"]
+    ppt_labels = [row["tax_rate_risk_labels"] for row in rows if row["name"] == "税务风险评估报告.pptx"]
     consistent = bool(html_labels and html_labels[0] and ppt_labels and ppt_labels[0]) and all(
         label == html_labels[0] for label in ppt_labels[0])
     if args.require_risk_label_parity and not consistent:

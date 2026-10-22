@@ -318,7 +318,7 @@ QString ImageTag(const QString& fileName, const QString& alt)
 
 QString BuildFinancialHtml(const AnalysisReportDocument& document)
 {
-    QString html = HtmlStart(QStringLiteral("财务分析报告"), document);
+    QString html = HtmlStart(QStringLiteral("财务状况分析报告"), document);
     html += QStringLiteral("<p class=\"lead\">本报告从资产负债结构、经营成果和关键财务指标三个层面展开分析。</p>");
     html += QStringLiteral("<h1>1、资产负债表分析</h1>");
     html += QStringLiteral("<h2>1.1、资产端：%1</h2>").arg(Escape(document.assetSectionTitle));
@@ -387,7 +387,7 @@ QString DimensionTable(const SWFX_RESULT& result)
 
 QString BuildTaxHtml(const AnalysisReportDocument& document)
 {
-    QString html = HtmlStart(QStringLiteral("税务风险分析报告"), document);
+    QString html = HtmlStart(QStringLiteral("税务风险评估报告"), document);
     html += QStringLiteral("<div class=\"panel\"><div class=\"score\">%1 分</div><h2>%2</h2><p>%3</p></div>")
             .arg(QString::number(document.taxResult.nfs), Escape(document.taxResult.strFSTitle), Escape(document.taxResult.strFSMS));
 
@@ -607,10 +607,10 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
     const QString taxPptxContent = BuildTaxHtml(document);
     QString taxHtml;
 
-    const QString financialHtmlPath = root.filePath(QStringLiteral("财务分析报告.html"));
-    const QString financialPptxPath = root.filePath(QStringLiteral("财务分析报告.pptx"));
-    const QString taxHtmlPath = root.filePath(QStringLiteral("税务风险分析报告.html"));
-    const QString taxPptxPath = root.filePath(QStringLiteral("税务风险分析报告.pptx"));
+    const QString financialHtmlPath = root.filePath(QStringLiteral("财务状况分析报告.html"));
+    const QString financialPptxPath = root.filePath(QStringLiteral("财务状况分析报告.pptx"));
+    const QString taxHtmlPath = root.filePath(QStringLiteral("税务风险评估报告.html"));
+    const QString taxPptxPath = root.filePath(QStringLiteral("税务风险评估报告.pptx"));
 
     LegacyPresentationOptions legacyOptions;
     bool legacyEnabled = false;

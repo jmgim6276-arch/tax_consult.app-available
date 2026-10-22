@@ -8,7 +8,7 @@ import {chromium} from 'playwright';
 function findReports(root) {
  return fs.readdirSync(root,{withFileTypes:true}).flatMap(entry=>{
   const file=path.join(root,entry.name);
-  return entry.isDirectory()?findReports(file):entry.name==='税务风险分析报告.html'?[file]:[];
+  return entry.isDirectory()?findReports(file):entry.name==='税务风险评估报告.html'?[file]:[];
  });
 }
 const files=findReports(path.resolve(process.argv[2]));
