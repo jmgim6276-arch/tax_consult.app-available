@@ -20,6 +20,8 @@
 6. Before the next independent feature, commit each completed, verified change separately, push it, and create or update its corresponding PR. This includes documentation and rule changes; the user's standing authorization covers these commits, pushes and PR submissions.
 7. Before reporting completion, verify the remote PR head matches the delivered commit and report the PR URL, commit SHA and actual check status. If submission fails, report the blocker; a local commit or source archive alone is not a submitted PR.
 8. Mark every new commit with a checkpoint tag, base/runtime/rollback references and a next-step hint, including documentation-only commits. Follow `docs/agents/issue-tracker.md` before starting or closing a stage; update `docs/current-version.md` and verify the remote tag and PR head before handoff. Current versions are internal development only; customer distribution requires an explicit change of scope.
+9. At task startup and handoff, run `python scripts/check-development-workflow.py`. For a complete package, run the pinned identity/file check before and after runtime verification as described in `docs/module-development-workflow.md`.
+10. When a retrospective changes the working process, follow `docs/module-development-workflow.md#流程改进的落实与生效`: update its authoritative instruction or executable check, record evidence and adoption status in the task, then submit the checkpoint/PR.
 
 ## Verification
 

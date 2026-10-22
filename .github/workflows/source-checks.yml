@@ -15,6 +15,19 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Set up workflow-check Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Check development handoff documents
+        shell: pwsh
+        run: python scripts/check-development-workflow.py
+
+      - name: Test workflow failure gates
+        shell: pwsh
+        run: python -m unittest discover -s tests -p development_workflow_test.py -v
+
       - name: Check include syntax
         shell: pwsh
         run: ./tests/header-syntax-regression.ps1

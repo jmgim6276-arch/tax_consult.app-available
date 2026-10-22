@@ -1,11 +1,11 @@
 # 当前版本与下次续做
 
-本页是当前源码、完整包、恢复顺序和协调地址的唯一入口。阶段过程查[历史版本](current-version-history.md)，本轮核对和保留现场查[知识收尾凭证](knowledge-closeout-20261021.md)。核对日期：2026-10-21。
+本页是当前源码、完整包、恢复顺序和协调地址的唯一入口。阶段过程查[历史版本](current-version-history.md)，2026-10-21知识核对和保留现场查[收尾凭证](knowledge-closeout-20261021.md)，2026-10-22流程固化见[Issue95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95)。
 
 ## 唯一现役检查点与运行包
 
 - 已合入主线：`ba1eb06f586c8e43546ca87f3655d2017514dc4c` / `checkpoint/20261018-report-center-main`。PR142–145固定来源及整合[PR146](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/146)均已实际MERGED；来源清单见[整合记录](REPORT_CENTER_INTEGRATION_20261018.md)，不再作为未合入业务依赖。
-- 当前文档收尾：`codex/knowledge-closeout-20261021` / `checkpoint/20261021-knowledge-closeout`，base及文档回退为上述主线SHA，PR目标main；最终提交/head/checks和提交状态由[Issue94](https://github.com/jmgim6276-arch/caishui-suiyue/issues/94)承接。本轮只改文档及文档生成模板，运行包和应用源码不变。
+- 当前流程固化：`codex/workflow-enforcement-20261022` / `checkpoint/20261022-workflow-enforcement`，base/本阶段回退`55530ff3eff700c2f225a03e375ce2174c91475c`（[Draft PR147](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/147)），先向该PR分支提交叠加PR；它合入后再核对依赖并转main。最终head/checks见Issue95。本轮只改Agent规则、工作流/模板、开发校验脚本、合成测试及CI，应用源码和02完整包不变。
 - 统一内部试用入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261018_integrated_report_center_02/START_ABSOLUTE.cmd`。
 - Runtime源码：`33b6de3b8532541433c8d59cef46ad1b3ce77f72` / `checkpoint/20261018-report-center-cache-fix`。main与该Runtime的app树相同：`471c203f4cf2893ed5a740fed97080236634f7c9`。文档/merge提交不冒充运行源码。
 - manifest SHA256：`bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03`；EXE SHA256：`d27197de1ac9ebdb7aa6e9ef4cbbb11dabfbd95cf9b65f3a8a4901014e142d7a`。
@@ -26,6 +26,8 @@ CI与本机验证分别记录：PR146最终head的regression-checks仍为FAILURE
 
 待验：02包用户整体验收、生产账号/服务、干净Windows、全部原报告严格等价，以及R10完整恢复。状态为业务源码merged、本机验证完成、内部试用；未作客户发布或生产部署。
 
+2026-10-22流程工具已实现：开工/交接运行`python scripts/check-development-workflow.py`，完整包使用固定身份的`verify-runtime-package.py`校验；使用方法及每次改进的生效状态见[固定工作流](module-development-workflow.md#流程改进的落实与生效)。本机9静态检查、文档门禁130链接/10锚点、11项合成失败场景测试及02包5564项校验通过；凭证见[evidence/workflow-enforcement-20261022](evidence/workflow-enforcement-20261022/)。未重编业务程序、生成报告或启动GUI。此阶段仍依赖未合入PR147，不把已提交当成全部工作区已采用；统一执行器和多套打包流程迁移保留后续待办。
+
 ## 新 Agent 恢复入口
 
 1. 读取本页和[模块工作流](module-development-workflow.md)，核对Git、远端PR/tag和实际包manifest；不要按目录时间选版本。
@@ -43,4 +45,4 @@ CI与本机验证分别记录：PR146最终head的regression-checks仍为FAILURE
 
 业务源码回退`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`时另建工作区，保留当前现场。运行回退使用整个`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02`，不得只换EXE。
 
-02现役包、existing_fix_02回退包、全部分支/worktree、旧候选和失败证据均保留。清场候选及必须保留项见[收尾凭证](knowledge-closeout-20261021.md#清场预览)；本轮未删除、重命名或停服，Codex生成记忆只读。下一步为02包用户试用；合并本文档PR、清理或客户发布分别按授权处理。
+02现役包、existing_fix_02回退包、全部分支/worktree、旧候选和失败证据均保留。清场候选及必须保留项见[收尾凭证](knowledge-closeout-20261021.md#清场预览)；本轮未删除、重命名或停服，Codex生成记忆只读。下一步评审并按授权合入流程PR及其依赖，再让下一任务执行新检查并回填采用结果；02包用户试用继续，清理或客户发布分别按授权处理。
