@@ -167,11 +167,8 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     // 利润表收入分析
     if (!GetLRB_whole(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
         return false;
-    if (cwbb.lrb.dyysr_bq!=0.0f || cwbb.lrb.dyycb_bq!=0.0f)
-    {
-        if (!GetLRB_srcb(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
-            return false;
-    }
+    if (!GetLRB_srcb(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
+        return false;
     if (!GetLRB_zb(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
         return false;
     if (!GetLRB_zbfx(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
@@ -1706,11 +1703,30 @@ bool HistoricalFinancialSource::GetLRB_zb(CWBB &cwbb, vector<QString> &vecAllCha
 // 利润表收入成本组成分析
 bool HistoricalFinancialSource::GetLRB_srcb(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 {
-    if ((cwbb.lrb.dyysr_bq==0.0f&&cwbb.lrb.dqtsy_bq==0.0f&&cwbb.lrb.dtzsy_bq==0&&cwbb.lrb.djcktqsy_bq==0.0f&&cwbb.lrb.dgyjzbdsy_bq==0.0f
-            &&cwbb.lrb.dxyjzss_bq==0.0f&&cwbb.lrb.dzcjzss_bq==0.0f&&cwbb.lrb.dzcczsy_bq==0.0f)
-            || (cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
-            &&cwbb.lrb.dcwfy_bq==0.0f)) // 所有的收入都为0，或者所有的成本都为0的时候，就提前退出了
-        return true;
+    const bool noIncome = cwbb.lrb.dyysr_bq==0.0f&&cwbb.lrb.dqtsy_bq==0.0f&&cwbb.lrb.dtzsy_bq==0&&cwbb.lrb.djcktqsy_bq==0.0f&&cwbb.lrb.dgyjzbdsy_bq==0.0f
+            &&cwbb.lrb.dxyjzss_bq==0.0f&&cwbb.lrb.dzcjzss_bq==0.0f&&cwbb.lrb.dzcczsy_bq==0.0f;
+    const bool noCost = cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
+            &&cwbb.lrb.dcwfy_bq==0.0f;
+    if (noIncome || noCost)
+    {
+        QStringList names;
+        if (noIncome && noCost)
+        {
+            vecAllLine.push_back("            <p class=\"notice\">本期收入及成本费用均为零，无可分析的本期组成金额。</p>");
+            return true;
+        }
+        if (noIncome)
+        {
+            vecAllLine.push_back("            <p class=\"notice\">本期收入合计为零，收入占比不适用；已发生的成本费用继续列示如下。</p>");
+            const double total = cwbb.lrb.dyycb_bq + cwbb.lrb.dsjjfj_bq + cwbb.lrb.dxsfy_bq
+                + cwbb.lrb.dglfy_bq + cwbb.lrb.dyffy_bq + cwbb.lrb.dcwfy_bq;
+            return GetLRB_cbfx(cwbb, vecAllChart, vecAllLine, names, total, strError, ehy, etheme);
+        }
+        vecAllLine.push_back("            <p class=\"notice\">本期成本费用均为零，成本费用占比不适用；已发生的收入继续列示如下。</p>");
+        const double total = cwbb.lrb.dyysr_bq + cwbb.lrb.dqtsy_bq + cwbb.lrb.dtzsy_bq + cwbb.lrb.djcktqsy_bq
+            + cwbb.lrb.dgyjzbdsy_bq + cwbb.lrb.dxyjzss_bq + cwbb.lrb.dzcjzss_bq + cwbb.lrb.dzcczsy_bq;
+        return GetLRB_srfx(cwbb, vecAllChart, vecAllLine, names, total, strError, ehy, etheme);
+    }
 
     QStringList lstSR, lstCB;
     double dTotalSR = 0.0f;

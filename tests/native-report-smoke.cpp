@@ -1,5 +1,6 @@
 #include "nativereportrenderer.h"
 #include "historicalfinancialsource.h"
+#include "../app/legacy-ppt/cwtjdccwppt.h"
 
 #include <QApplication>
 #include <QDir>
@@ -80,6 +81,40 @@ int CheckDetailCoverage(CWBB report)
     QTextStream(stdout) << "Detail coverage: " << (36-failures) << "/36 combinations passed; missing-detail notice checked" << endl;
     return failures ? 16 : 0;
 }
+
+int CheckSingleComposition(CWBB report)
+{
+    for (bool yuan : {true, false})
+        for (int side = 0; side < 3; ++side)
+        {
+            report.lrb = LRB();
+            report.lrb.strDW = yuan ? QStringLiteral("元") : QStringLiteral("万元");
+            report.lrb.strBQName = QStringLiteral("本期金额");
+            report.lrb.strSQName = QStringLiteral("本年累计金额");
+            report.lrb.bSQIsBNLJ = true;
+            const double scale = yuan ? 10000 : 1;
+            if (side == 0) { report.lrb.dglfy_bq = 9 * scale; report.lrb.dcwfy_bq = scale; }
+            if (side == 1) report.lrb.dyysr_bq = 10 * scale;
+            vector<QString> charts, lines; QString error;
+            QStringList names;
+            if (!HistoricalFinancialSource::GetLRB_srcb(report, charts, lines, error, ehy_QT, etheme_lively)) return 20;
+            QString html;
+            for (const QString& line : lines) html += line;
+            const bool cost = html.contains(QStringLiteral("成本项目变动情况说明"));
+            const bool income = html.contains(QStringLiteral("收入项目变动情况说明"));
+            if (cost != (side == 0) || income != (side == 1)
+                || (side == 0 && (!html.contains(QStringLiteral(">9.00</td>")) || !html.contains(QStringLiteral(">1.00</td>"))))
+                || !html.contains(QStringLiteral("notice")))
+            { QTextStream(stderr) << "FAIL: single-sided income/cost data missing, case " << side << endl; return 21; }
+            vector<int> deleted; lines.clear(); double total = side == 0 ? 10 * scale : 0;
+            if (!CWTJ_DC_CW_ppt::GenLRB_cbfx(report, total, lines, deleted, error, ehy_QT, etheme_ppt_commercial)) return 22;
+            int deletedCostPages = 0;
+            for (int page : deleted) if (page >= 25 && page <= 30) ++deletedCostPages;
+            if (deletedCostPages != (side == 0 ? 5 : 6)) return 23;
+        }
+    QTextStream(stdout) << "PASS: zero income/nonzero expenses, income/zero cost, all-zero notices, yuan/wan and PPT page retention" << endl;
+    return 0;
+}
 }
 
 int main(int argc, char* argv[])
@@ -89,7 +124,7 @@ int main(int argc, char* argv[])
     if (!outputRoot.isValid())
         return 1;
     QString requestedOutputRoot = outputRoot.path();
-    if (application.arguments().count() > 1 && application.arguments().at(1) != "--check-details")
+    if (application.arguments().count() > 1 && !application.arguments().at(1).startsWith("--check-"))
     {
         requestedOutputRoot = application.arguments().at(1);
         if (!QDir().mkpath(requestedOutputRoot))
@@ -201,6 +236,18 @@ int main(int argc, char* argv[])
     report.lrb.dsdsfy_sq = 22000.0;
     report.lrb.djlr_bq = 163000.0;
     report.lrb.djlr_sq = 110000.0;
+
+    if (application.arguments().contains("--check-single-composition")) return CheckSingleComposition(report);
+    if (application.arguments().contains("--zero-revenue"))
+    {
+        report.lrb = LRB(); report.lrb.strDW = QStringLiteral("元");
+        report.lrb.strBQName = QStringLiteral("本月金额"); report.lrb.strSQName = QStringLiteral("本年累计金额");
+        report.lrb.bSQIsBNLJ = true;
+        report.lrb.dglfy_bq = report.lrb.dglfy_sq = 90000;
+        report.lrb.dcwfy_bq = report.lrb.dcwfy_sq = 10000;
+        report.lrb.dyylr_bq = report.lrb.dlrze_bq = report.lrb.djlr_bq = -100000;
+        report.lrb.dyylr_sq = report.lrb.dlrze_sq = report.lrb.djlr_sq = -100000;
+    }
 
     SWFX_RESULT result;
     result.nfs = 42;

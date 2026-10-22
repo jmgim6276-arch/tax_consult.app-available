@@ -2482,8 +2482,8 @@ bool CWTJ_DC_CW_ppt::GenLRB_srcb_png(CWBB &cwbb, double& dTotalSR, double& dTota
 {
     if ((cwbb.lrb.dyysr_bq==0.0f&&cwbb.lrb.dqtsy_bq==0.0f&&cwbb.lrb.dtzsy_bq==0&&cwbb.lrb.djcktqsy_bq==0.0f&&cwbb.lrb.dgyjzbdsy_bq==0.0f
             &&cwbb.lrb.dxyjzss_bq==0.0f&&cwbb.lrb.dzcjzss_bq==0.0f&&cwbb.lrb.dzcczsy_bq==0.0f)
-            || (cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
-            &&cwbb.lrb.dcwfy_bq==0.0f)) // 所有的收入都为0，或者所有的成本都为0的时候，就提前退出了
+            && (cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
+            &&cwbb.lrb.dcwfy_bq==0.0f)) // Skip chart generation only when both sides have no amounts.
         return true;
 
     QStringList lstSR, lstCB;
@@ -2754,9 +2754,7 @@ bool CWTJ_DC_CW_ppt::GenLRB_srfx(CWBB &cwbb, double& dTotalSR,
                                  vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 {
     if ((cwbb.lrb.dyysr_bq==0.0f&&cwbb.lrb.dqtsy_bq==0.0f&&cwbb.lrb.dtzsy_bq==0&&cwbb.lrb.djcktqsy_bq==0.0f&&cwbb.lrb.dgyjzbdsy_bq==0.0f
-            &&cwbb.lrb.dxyjzss_bq==0.0f&&cwbb.lrb.dzcjzss_bq==0.0f&&cwbb.lrb.dzcczsy_bq==0.0f)
-            || (cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
-            &&cwbb.lrb.dcwfy_bq==0.0f)) // 所有的收入都为0，或者所有的成本都为0的时候，就提前退出了
+            &&cwbb.lrb.dxyjzss_bq==0.0f&&cwbb.lrb.dzcjzss_bq==0.0f&&cwbb.lrb.dzcczsy_bq==0.0f)) // Skip only the absent income side.
     {
         vecDeletePage.push_back(19);
         vecDeletePage.push_back(20);
@@ -2982,10 +2980,8 @@ void CWTJ_DC_CW_ppt::AddSRCBItem(CWBB& cwbb, QString strName, bool bSQIsBNLJ, bo
 
 bool CWTJ_DC_CW_ppt::GenLRB_cbfx(CWBB &cwbb, double &dTotalCB, vector<QString> &vecAllLine, vector<int> &vecDeletePage, QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 {
-    if ((cwbb.lrb.dyysr_bq==0.0f&&cwbb.lrb.dqtsy_bq==0.0f&&cwbb.lrb.dtzsy_bq==0&&cwbb.lrb.djcktqsy_bq==0.0f&&cwbb.lrb.dgyjzbdsy_bq==0.0f
-            &&cwbb.lrb.dxyjzss_bq==0.0f&&cwbb.lrb.dzcjzss_bq==0.0f&&cwbb.lrb.dzcczsy_bq==0.0f)
-            || (cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
-            &&cwbb.lrb.dcwfy_bq==0.0f)) // 所有的收入都为0，或者所有的成本都为0的时候，就提前退出了
+    if ((cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
+            &&cwbb.lrb.dcwfy_bq==0.0f)) // Skip only the absent cost side.
     {
         vecDeletePage.push_back(25);
         vecDeletePage.push_back(26);

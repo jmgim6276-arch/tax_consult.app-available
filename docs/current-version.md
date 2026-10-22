@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-22：零收入时费用明细恢复（源码，待封包）
+
+Issue13／PR148；base与源码回退 `d19c185586f260d5004e7520bc65d0956190db40`，检查点 `checkpoint/20261022-zero-revenue-expenses`。HTML单侧组成独立列示并明确零值／不适用；PPT费用页不再被零收入删除。元／万元六场景红exit21→绿exit0、原明细72组合、普通四报告及真实合成零收入HTML／PPT验证通过。用户PDF再次完成四报告和170金额复核，HTML与实际PPT费用页数据存在。普通／临时业务构建通过。见[PDF复核记录](report-pdf-recheck-20261022.md)及 `docs/evidence/report-test-entry-20261022/zero-revenue-validation.json`。
+
+Runtime `pending:checkpoint/20261022-zero-revenue-expenses`，已交付运行仍是下方 `_01` source75e3330。下一步从此精确源码封装桌面 `_02`，配套新PDF worker，在最终目录验证用户PDF和匿名Excel，保存新报告并更新唯一快捷方式。原始输入、旧包和原报告保留；尚未Office验收、合并或客户发布。
+
 ## 2026-10-22：PDF 负债／权益数据恢复（源码，配套包待更新）
 
 Issue13／PR148；base与源码回退 `189bb09db9e03a9d92edfb1668ee81db8a0e0453`，检查点 `checkpoint/20261022-pdf-table-data`。修复PDF文字粘连、财务列错位、分离表头与换行总计。合成季度／年度、单位、调序、负数／零值、缺表测试通过，旧reader负向重放exit8；原输入53＋32行的170个金额单元格及费用／亏损全部复核，实际UI四报告exit0。三个Release变体编译通过，见[PDF复核记录](report-pdf-recheck-20261022.md)及 `docs/evidence/report-test-entry-20261022/pdf-parser-validation.json`。
