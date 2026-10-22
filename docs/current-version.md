@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-22：单功能报告测试入口（源码通过，桌面包待封装）
+
+关联Issue13／PR148。用户要求临时单一报告入口，base／源码回退 `c957aa6f13fed7e1074f939ef9ee6f4fac406ffb`，检查点 `checkpoint/20261022-report-test-entry`。新增显式构建配置 `business_engine report_test_entry release`，只打开财税体检，绑定包内Excel／PDF解析器和原版PPT环境；输出归属测试目录“报告输出”。正常构建的默认入口与输出设置保持原逻辑，账号变体不启用此测试配置。本会话负责main／mainwindow／构建清单及Adapter可选输出目录接口。
+
+临时入口和普通业务变体均编译通过；Windows原生UI实测匿名文件校验、分析、财务／税务HTML／PPT四类导出全部通过；验证单工作区、输出归属、七表、9.00／5.00万元、CRC／XML及等级一致性。上传与结果页截图已检查，中文可读，UI shell／Adapter源码检查通过。首轮自检QTimer引用了已离开作用域的路径，按值捕获修正后重测通过，诊断跟踪已清除。证据 `docs/evidence/report-test-entry-20261022/source-validation.json`。
+
+Runtime `pending:checkpoint/20261022-report-test-entry`。下一步以此精确提交打包桌面临时入口、在最终位置自检并建立交付检查点。20261018 _02完整旧包及全部原始输入不覆盖，完整产品source／manifest／EXE和回退身份仍见下方记录。未合并、未客户发布。本地annotated tag及同名远端checkpoint分支，远端tag写入限制仍适用。
+
 ## 2026-10-22：报告三项修复及数据覆盖复核完成（源码／测试构建）
 
 关联 [Issue13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)、[Issue93](https://github.com/jmgim6276-arch/caishui-suiyue/issues/93)、[PR148](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/148)。检查点 `checkpoint/20261022-report-risk-and-validation`，本阶段base／源码回退 `d8690124fd5448a471f9f36c95cefd1b604b4fdb`，全部修复前回退 `f17e00ad8fbfeb284d846c9f03949684f9353f79`。此前名称与明细两个阶段检查点保留。

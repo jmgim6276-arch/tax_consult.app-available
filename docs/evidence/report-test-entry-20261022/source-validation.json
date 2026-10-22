@@ -1,0 +1,71 @@
+{
+  "sourceBase": "c957aa6f13fed7e1074f939ef9ee6f4fac406ffb",
+  "checkpoint": "checkpoint/20261022-report-test-entry",
+  "configuration": "business_engine report_test_entry release; Qt5.9 MinGW5.3 i686",
+  "exeSha256": "8cbb1e1fa61952bff08423acaefaca95164ac7be991fe978a78a26c34af6f235",
+  "reportOnlyAndOrdinaryBusinessBuilds": true,
+  "nativeWindowsUiFlowExit": 0,
+  "singleWorkspace": true,
+  "realWorkbookValidationAndAnalysis": true,
+  "reports": [
+    {
+      "bytes": 82184,
+      "name": "财务状况分析报告.html",
+      "path": "报告输出/财税分析报告/20261022_152001_930/财务状况分析报告.html",
+      "sha256": "81c17dc1ba9015601d25d6481b1a358530b1eb75cbbd25b3f43324cd0d30efcb",
+      "title": "2025-12-31财务状况分析报告",
+      "correct_report_type": true,
+      "required_chapters_present": true,
+      "historical_renderer_used": true,
+      "tables": 7,
+      "chart_containers": 11,
+      "tax_rate_risk_label": null
+    },
+    {
+      "bytes": 106903,
+      "name": "税务风险评估报告.html",
+      "path": "报告输出/财税分析报告/20261022_152002_304/税务风险评估报告.html",
+      "sha256": "35230bbaffe80a8da016362b6492785b76cacbf988fbbdd42b2104780d9b93db",
+      "title": "2025-12-31税务风险评估报告",
+      "correct_report_type": true,
+      "required_chapters_present": true,
+      "historical_renderer_used": true,
+      "tables": 5,
+      "chart_containers": 3,
+      "tax_rate_risk_label": "低风险"
+    },
+    {
+      "bytes": 1069319,
+      "name": "财务状况分析报告.pptx",
+      "path": "报告输出/财税分析报告/20261022_152003_024/财务状况分析报告.pptx",
+      "sha256": "c711439d7d14af39897f5f845175ee8b1c9ea924bd3b4a62cadb9ef320888e29",
+      "crc_ok": true,
+      "all_xml_well_formed": true,
+      "active_slides": 17,
+      "stored_slide_parts": 40,
+      "correct_report_type": true,
+      "tax_rate_risk_labels": []
+    },
+    {
+      "bytes": 3188265,
+      "name": "税务风险评估报告.pptx",
+      "path": "报告输出/财税分析报告/20261022_152006_502/税务风险评估报告.pptx",
+      "sha256": "4ed91e73eb3d081a2c20bfe151593141014cb4e3b2ea70688f918f9eee7fabf5",
+      "crc_ok": true,
+      "all_xml_well_formed": true,
+      "active_slides": 21,
+      "stored_slide_parts": 107,
+      "correct_report_type": true,
+      "tax_rate_risk_labels": [
+        "低风险"
+      ]
+    }
+  ],
+  "screenshotSha256": {
+    "report-test-summary.png": "43b98a1e74d5d96c4ed9b4b1957df7c6fff49f8921c20704c76526f55f482751",
+    "report-test-upload.png": "5aa28a3970248d00468d92cf07bd11ca3e80916de989da6f9b9bd875d63ddf05"
+  },
+  "visualReview": "Windows UI screenshots reviewed: Chinese readable, amounts settled to 9.00 / 5.00万元, unrelated navigation absent, report selection and exports accessible",
+  "initialAttempt": "Self-test QTimer captured block-local input/evidence by reference and crashed; fixed value capture, reran successfully, removed diagnostic traces",
+  "packageStatus": "Staging copy only; final Desktop package pending source checkpoint"
+}

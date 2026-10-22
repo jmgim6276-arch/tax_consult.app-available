@@ -128,6 +128,7 @@ bool LoadBusinessContext(const AnalysisParameters& parameters,
 class LegacyBusinessAnalysisAdapter::Impl
 {
 public:
+    QString outputRoot;
     QString validatedModuleId;
     QStringList validatedFiles;
     QStringList validatedVersions;
@@ -142,9 +143,10 @@ public:
     SWFX_RESULT reviewedTax;
 };
 
-LegacyBusinessAnalysisAdapter::LegacyBusinessAnalysisAdapter()
+LegacyBusinessAnalysisAdapter::LegacyBusinessAnalysisAdapter(const QString& outputRoot)
     : m_impl(new Impl)
 {
+    m_impl->outputRoot = outputRoot;
 }
 
 LegacyBusinessAnalysisAdapter::~LegacyBusinessAnalysisAdapter()
@@ -356,7 +358,7 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Generate(
             m_impl->context.summary,
             outputDirectory,
             renderError,
-            QString(),
+            m_impl->outputRoot,
             m_impl->context.industry,
             static_cast<ENUM_Report_Theme>(financialTheme),
             static_cast<ENUM_Report_Theme>(taxTheme),
@@ -480,7 +482,7 @@ AnalysisGenerationResult LegacyBusinessAnalysisAdapter::Export(
     }
     if (!NativeReportRenderer::RenderReportPackage(outputReport,
             m_impl->reviewedFinancial, m_impl->reviewedTax, m_impl->reviewedContext.summary,
-            directory, error, QString(), m_impl->reviewedContext.industry,
+            directory, error, m_impl->outputRoot, m_impl->reviewedContext.industry,
             static_cast<ENUM_Report_Theme>(financialTheme), static_cast<ENUM_Report_Theme>(taxTheme),
             m_impl->reviewedContext.taxpayerType, m_impl->reviewedContext.enterpriseSize, m_impl->reviewedContext.region,
             request.appearance.pptTheme.isEmpty() ? request.appearance.financialPptTheme : request.appearance.pptTheme,

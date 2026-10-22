@@ -4,6 +4,9 @@
 #include "updateclient.h"
 #include "caishui-version.h"
 #include "startupappearance.h"
+#ifdef CAISHUI_REPORT_TEST_ENTRY
+#include "reporttestentry.h"
+#endif
 #ifdef CAISHUI_ACCOUNT_CLIENT
 #include "accountclient.h"
 #include "account-endpoint.h"
@@ -40,6 +43,10 @@ int main(int argc, char* argv[])
     QFile styleFile(":/styles/styles.qss");
     if (styleFile.open(QIODevice::ReadOnly | QIODevice::Text))
         application.setStyleSheet(QString::fromUtf8(styleFile.readAll()));
+
+#ifdef CAISHUI_REPORT_TEST_ENTRY
+    return RunReportTestEntry(application);
+#endif
 
 #ifdef CAISHUI_BUSINESS_ENGINE
     if (application.arguments().contains("--update-health-check"))
