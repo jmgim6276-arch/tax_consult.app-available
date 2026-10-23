@@ -60,4 +60,6 @@ tests/pdf-financial-layout-test.cpp先红后绿：纵向表头exit2、复合元�
 
 验收文档检查点checkpoint/20261023-financial-import-user-accepted，base/文档回退825855aaea04efecbe0ace4679a65dfb066ab8c0；运行源码仍81eccc3a365740483eb41a32d7589d6efb2becd3。登记前实核实际包manifest/source/EXE与原固定身份一致；本阶段只改文档/验收状态，无重编、启动GUI或重复生成报告。旧包与统一完整产品仍保留。既有运行与金额证据继续归属于81eccc3及原交付检查点，非本次新跑。
 
-Issue96最新协调通知确认无需移植本轮reader，原依赖关系不变；此前对f2c7051的隔离组合消费回归仍仅为历史组合验证，不代表其最新源码已集成本轮改动。下一步协调者源码评审、核依赖PR148/PR152、远端tag与CI，再按另行授权整合。用户验收不视为合并、客户发布、部署或清理授权。CI既有失败/原因未知、远端tag未同步及两项税种仅worksheet的边界均保留。
+验收登记后协调者更正Issue96证据：早期探针不代表当前源码，当前Qt红测证实空金额误取竖排行号，已重新启用固定81eccc3的reader相关差异条件移植，补真实worker/竖排行号/空金额与补偿回归，不取parsecwtj。依据[协调更正](https://github.com/jmgim6276-arch/caishui-suiyue/issues/96#issuecomment-6359757017)，未来整合需按81eccc3固定来源去重。此前对f2c7051的隔离组合消费回归仍仅为历史组合验证，不代表其最新源码已集成本轮改动。下一步协调者源码评审、核依赖PR148/PR152、远端tag与CI，再按另行授权整合。用户验收不视为合并、客户发布、部署或清理授权。CI既有失败/原因未知、远端tag未同步及两项税种仅worksheet的边界均保留。
+
+本依赖更正文档检查点checkpoint/20261023-financial-import-acceptance-dependency，base/文档回退0ac54d2eb679eda13277b95c8b4e4659599ef2dc。仅修正过期协作状态，用户验收结论和运行身份均不变，无重编或重复业务验证。
