@@ -1,0 +1,14 @@
+********* Start testing of CompanyClosureUiTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : CompanyClosureUiTest::initTestCase()
+PASS   : CompanyClosureUiTest::pageScopeAndThreeBalanceGroups()
+PASS   : CompanyClosureUiTest::closureFormFitsBothApprovedWindowSizes()
+PASS   : CompanyClosureUiTest::directReportOpensOnceAndKeepsFormVisible()
+PASS   : CompanyClosureUiTest::oldWanDraftIsNormalizedOnce()
+QINFO  : CompanyClosureUiTest::clearInputsCancelAndConfirm() Closure clear cancellation preserved input
+PASS   : CompanyClosureUiTest::clearInputsCancelAndConfirm()
+PASS   : CompanyClosureUiTest::legacyWanDraftRestoresAsYuanAndResultStaysSavable()
+PASS   : CompanyClosureUiTest::earlyAbaPreservesInputsAndRestoresScrollPolicies()
+PASS   : CompanyClosureUiTest::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 4631ms
+********* Finished testing of CompanyClosureUiTest *********

@@ -1,0 +1,9 @@
+{
+  "command": [
+    "C:/Users/22865/Documents/CaishuiDev/toolchains/Python311/python.exe",
+    "scripts/check-development-workflow.py"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+  "returncode": 0,
+  "elapsedSeconds": 0.159
+}

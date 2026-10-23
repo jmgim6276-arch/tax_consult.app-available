@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "C:/Users/22865/Documents/CaishuiDev/evidence/20261023/closure-auto-import/candidate-start-02.ps1"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+  "returncode": 0,
+  "elapsedSeconds": 2.833
+}

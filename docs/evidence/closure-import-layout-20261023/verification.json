@@ -1,0 +1,226 @@
+{
+  "scope": "Issue96 user feedback revision; customer source data stays local",
+  "base": "54918ecdce1a51dccb08df6b030e343e5383ecd3",
+  "sourceCheckpoint": "checkpoint/20261023-closure-import-layout-source",
+  "commands": {
+    "full-import-final": {
+      "command": [
+        "./release/closure-balance-test.exe"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+      "returncode": 0,
+      "elapsedSeconds": 4.665
+    },
+    "ui-final": {
+      "command": [
+        "./release/company-closure-ui-test.exe"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+      "returncode": 0,
+      "elapsedSeconds": 4.271
+    },
+    "smart-final": {
+      "command": [
+        "./release/smart-tax-test.exe",
+        "scenarioContracts",
+        "sourceOracle",
+        "dialogOracle",
+        "boundaryAndValidation",
+        "reportSourceOracle",
+        "reportValidation",
+        "historicalIntegerTruncation"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+      "returncode": 0,
+      "elapsedSeconds": 19.233
+    },
+    "business-build": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/Qt/Tools/mingw530_32/bin/mingw32-make.exe",
+        "-s",
+        "-j2"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\business-engine",
+      "returncode": 0,
+      "elapsedSeconds": 28.815
+    },
+    "pdf-ui-final": {
+      "command": [
+        "./release/closure-balance-test.exe",
+        "fileSelectionAutofillsAndCancelPreserves"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+      "returncode": 0,
+      "elapsedSeconds": 3.09
+    },
+    "xlsx-ui-final": {
+      "command": [
+        "./release/closure-balance-test.exe",
+        "fileSelectionAutofillsAndCancelPreserves"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+      "returncode": 0,
+      "elapsedSeconds": 3.273
+    },
+    "old-quarter-ui-final": {
+      "command": [
+        "./release/closure-balance-test.exe",
+        "fileSelectionAutofillsAndCancelPreserves"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+      "returncode": 0,
+      "elapsedSeconds": 3.407
+    },
+    "layout-detector-final": {
+      "command": [
+        "C:/Users/22865/.codex/skills/impeccable/scripts/impeccable.cmd",
+        "detect",
+        "--json",
+        "--scope",
+        "layout",
+        "app/smarttaxworkspace.cpp"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.128
+    },
+    "static-input-pipeline": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/input-pipeline-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.459
+    },
+    "static-ui-shell": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/ui-shell-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.628
+    },
+    "static-business-adapter": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/business-adapter-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.468
+    },
+    "static-report-period": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/report-period-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.431
+    },
+    "static-report-assets": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/report-assets-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.57
+    },
+    "static-report-output-path": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/report-output-path-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.418
+    },
+    "static-header-syntax": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/header-syntax-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 1.289
+    },
+    "static-python-reference": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/python-reference-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.463
+    },
+    "static-excel-parser-build": {
+      "command": [
+        "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/excel-parser-build-regression.ps1"
+      ],
+      "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+      "returncode": 0,
+      "elapsedSeconds": 0.459
+    }
+  },
+  "privateSourceBalances": {
+    "newPdf": 18,
+    "newXlsx": 18,
+    "oldQuarterPdf": 18
+  },
+  "screenshots": 0,
+  "uiaNavigation": 0,
+  "sourceFileHashes": {
+    "app/closurebalanceimport.cpp": "1dc672437bcce5a8d131cf9f3b1bd89466beb48f6731d517105a747827b90bae",
+    "app/smarttaxengine.cpp": "6878d5e8325c69ae6140add8bb3e11c6ade92b569072f98a52711e414030c7d7",
+    "app/smarttaxworkspace.cpp": "1c5f37f79c61d11f7e6249445083e677ea23a4f76d37e72b37de6d653a41081e",
+    "tests/closure-balance-test.cpp": "09b59447067f86c82d4d08ab8c0e8fceba6070e2fa059679980ba36a45b8c5fc",
+    "tests/company-closure-ui-test.cpp": "09269e3c2eb897362cd065e146e58206b2b223f3603d065033fc07300766f49e",
+    "tests/smart-tax-test.cpp": "2b30a50f999cd2b375f0171d6d0ded84f86ea2fb7d3b592abf7eca2b71a44f6a"
+  },
+  "executables": {
+    "build/business-engine/release/caishui-ui-shell.exe": "d742cb192ab21412b4a0090ceba82ee53b6622c8c1d222dc7e3e038b45b5f097",
+    "build/closure-balance-test/release/closure-balance-test.exe": "16d6761fed3fd99461f4d56e66c20854a165a5e1095f2b8d584c42e452b9ab18",
+    "build/closure-balance-test/release/company-closure-ui-test.exe": "0b98e064a2fb1b896a6652c484a4fa4baae6f8b0a9b8ca4f0368043ed876e0ae",
+    "build/closure-balance-test/release/smart-tax-test.exe": "46a1678964e3f28c86ec08bee502c84c7a067ea129f91810542048a7740dc6d5"
+  }
+}

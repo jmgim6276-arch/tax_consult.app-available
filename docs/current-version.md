@@ -12,6 +12,33 @@
 - 5564项资源按invoice_fix_02清单`124b8af79785b16c8d2ad9b5f907706c447130c2597c1684db472c35d09b0dd5`构建，含资料、Qt/PDFium、解析器、Python/PPT、PDF worker和周转worker/template。原缓存已漂移，组包时仅从existing_fix_02取回同清单hash文件；来源留痕见整合记录。manifest的pending字段是封包时快照，后续验证在凭证记录，不覆写清单身份。
 - Qt5.9 / MinGW5.3 i686，`business_engine` Release `-O2`，全局无`-ffloat-store`。窗口版本仍0.2.0.914，不能仅凭窗口标题或EXE名称辨别交付物。
 
+## 企业注销自动回填模块阶段（Issue96）
+
+### 2026-10-23 直接打开HTML报告续做
+
+- 用户要求“出具注销算税报告”成功后直接打开HTML，不要页面结果栏；继续Draft PR153，起点/回退`4390ffc66da8c199b28f437510975600c9840336`。运行源码`0eb1c5d74c0ec5cc232aa24fc478db77c31e668a` / `checkpoint/20261023-closure-direct-report-source`；交接文档检查点`checkpoint/20261023-closure-direct-report-verified`不改变app/tests。统一02和此前候选均保留。
+- 注销始终隐藏结果区并复用OpenReport；可见状态说明浏览器另存为及临时文件生命周期，失败提供可操作恢复说明。计算中撤权/授权修订、输入或场景过期不打开。报告正文、公式及其他消费者保持。实现和本轮凭证见[直接打开说明](closure-direct-report-20261023.md)。
+- 原生UI9P、股权6P、导入13P、金额/报告oracle7P及business Release/3静态通过，无新截图。入口`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_direct_report_01/START_ABSOLUTE.cmd`；manifest `c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325`，EXE `09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe`。前后5564/5564通过，系统PATH健康和真实START正常退出0，无强杀。
+- 源码0eb1c5d云端Source checks实际completed/failure，最终文档head/标签/CI交接时另核，不报云端通过。下一步用户在新入口验直接打开与无结果栏；干净Windows、真实默认浏览器渲染与系统失败注入待验，无合并发布清理。
+
+### 2026-10-23 用户反馈续做：行号误填、Excel大额与紧凑布局
+
+- 继续Draft PR153与同一分支，续做起点/本轮回退`54918ecdce1a51dccb08df6b030e343e5383ecd3`；固定共同2030657起点不变。运行源码`5d451ee1549044a7598d35b9b02694e6b12cde39` / `checkpoint/20261023-closure-import-layout-source`，远端annotated tag已解引用一致；交接文档检查点`checkpoint/20261023-closure-import-layout-verified`不改变运行源码。之前所有包与下列历史凭证保留。
+- PDF竖排“行／次”误作空金额的邻列已窄修于注销mapper；Excel解除旧1000万元限制，仅本场景复用10亿元上限，换算元后四舍五入到分并明示。顶部简短完整标签、最长下拉选项留宽，分组间距收紧，公共reader/worker与公式未改。详见[本轮说明](closure-import-layout-20261023.md)。
+- 本轮原生导入13P、UI8P、选定算税/报告9P均0F/0Skip；新增PDF/Excel及旧季度PDF各18项经独立原表参考、实际回填、引擎及报告逐值验证。1248×828、1360×860顶部全部选项完整，空白及导入后均无横纵滚动；未新增截图，未声称像素视觉验收。完整business Release、9静态及布局检测通过。
+- 新试用入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_import_layout_01/START_ABSOLUTE.cmd`。manifest `cf12adf1aab1d65590468f1fa1089f2163a061486faec80ff74bc0a97072485b`，EXE `d742cb192ab21412b4a0090ceba82ee53b6622c8c1d222dc7e3e038b45b5f097`；仅系统PATH健康exit0，真实START新进程31376及包装19176响应/本包Qt通过、正常退出0，无强杀；运行前后各5564/5564固定身份及文件验证通过。首次后验在系统PATH中缺Git而引用校验失败，5564文件已过；环境恢复后新凭证通过，未改包/预期hash。
+- 源码5d451ee的Source checks / regression-checks实际completed/failure，jobs无步骤/日志，当前原因未取得，不报CI通过；最终文档head随远端另核。用户验收、干净Windows与后续整合仍待完成，无合并发布清理。
+
+### 前轮交接（历史凭证）
+
+- 模块源码检查点：`checkpoint/20261023-closure-auto-import-source`；本分支起点/源码回退`2030657e91e297396b04c0c3f53bd312278d2128`，PR目标main。此为模块阶段，统一现役02包及上方入口保持。
+- 选Excel/文本PDF后直接识别18项期末余额并回填，无人工确认/单位选择；默认元，明确万元自动换算；有效报表空白/缺科目为0，错误/歧义不作全0成功。业务公式及报告正文未改，回填不自动分析。
+- 本轮真实样本18/18核对一致，原生导入11P/0F/0Skip，原有注销页面8P/0F/0Skip，算税/报告选定回归11P/0F/0Skip，完整business_engine编译及9项静态检查通过。详细命令、验证限制和待验范围见[模块说明](closure-auto-import-20261023.md)。未沿用历史测试冒充本轮执行，用户验收仍待进行。
+- 模块交接文档检查点：`checkpoint/20261023-closure-auto-import-verified`，base/文档回退为源码检查点`f2c70511f00598dd94f858e0026cefec7a43ddf3`。交付[Draft PR153](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/153)，尚未合并；运行源码保持`f2c70511f00598dd94f858e0026cefec7a43ddf3`，不把后续文档提交当作新运行源码。
+- 注销模块独立试用入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_auto_import_02/START_ABSOLUTE.cmd`。manifest SHA256 `af3196e2e23b41301bb00a76bded35256da8f391b91c60a16818e7604f1a2a25`；EXE SHA256 `79cd0c1e24d5adb1bb674dc568c466918b000ea64389c1fd1affca52814b01ed`。启动前后各5564/5564长度/hash通过；仅系统PATH健康exit0、真实START响应/标题/本包Qt及正常退出0，无强杀/无截图。
+- 源码head的3个云端checks实际FAILURE；交接文档head按最终远端另核，不能把本机通过写成云端通过。首次候选01封包因Windows长路径前缀比较失败，未启动，目录和失败日志保留；成功候选02另建，原统一02包及上方现役入口均未覆盖。
+- 下一步用户在上述独立候选重试同一财报并反馈；新公共reader的Issue98另分支处理，整合后重跑防重复偏移回归。合并、客户发布、生产部署及清理另按明确授权处理。
+
 ## 当前功能与验证边界
 
 侧栏为智能算税、财税体检、票据处理、财税文库、合同下载、报告中心、我的；视频课程已移除。报告中心只导航到财务、税务、进销项、商品周转、企业注销、股权结构六个既有流程，每次按目标模块校验权限，复用输入和结果。未加入报告历史、归档、检索或新的报告引擎。
@@ -70,3 +97,7 @@ CI与本机验证分别记录：PR146最终head的regression-checks仍为FAILURE
 ## 2026-10-23 三模块整合准备
 
 Issue99：用户已授权PR151/152/153及报告依赖PR148合并。此阶段checkpoint/20261023-integration-report-invoice，base/回退cc855d5bf77065f8933ffeeddff8ea55912608a6；接入进销项f68f9d5，保留双方阶段记录。Runtime仍统一02的33b6de3，组合尚未验证；下一步接入注销并运行整合回归。
+
+## 2026-10-23 三模块组合源码待验
+
+Issue99，检查点checkpoint/20261023-integration-three-source；base/回退34fa094，接入注销784d93b。报告与进销项来源见前段；组合尚待构建、规则/需求审阅与回归，不把模块测试视作整合通过。Runtime仍统一02源码33b6de3；下一步完成整合验证并提交main整合PR。

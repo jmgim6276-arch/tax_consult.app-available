@@ -1,0 +1,17 @@
+{
+  "command": [
+    "./release/smart-tax-test.exe",
+    "scenarioContracts",
+    "sourceOracle",
+    "dialogOracle",
+    "calculationExamples",
+    "boundaryAndValidation",
+    "presentationContracts",
+    "reportSourceOracle",
+    "reportValidation",
+    "historicalIntegerTruncation"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+  "returncode": 0,
+  "elapsedSeconds": 18.898
+}

@@ -111,7 +111,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
         QVERIFY(workspace.ResultHtml().isEmpty());QVERIFY(opened.isEmpty());
     }
-    void otherScenarioDoesNotAutoOpen() {
+    void closureAlsoUsesDirectReport() {
         SmartTaxWorkspace workspace;workspace.show();
         QVERIFY(workspace.OpenScenario("company-closure"));
         for(auto edit:workspace.findChildren<QLineEdit*>())
@@ -122,7 +122,8 @@ private slots:
         workspace.findChild<QLineEdit*>("smartTaxInput_totalLiabilities")->setText("100");
         auto calculate=workspace.findChild<QPushButton*>("primaryButton");
         calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
-        QVERIFY(!workspace.ResultHtml().isEmpty());QVERIFY(opened.isEmpty());
+        QVERIFY(!workspace.ResultHtml().isEmpty());CheckOpened(&workspace,1);
+        QVERIFY(!workspace.findChild<QTextBrowser*>("smartTaxResult")->isVisible());
     }
 };
 QTEST_MAIN(EquityReportAutoOpenTest)

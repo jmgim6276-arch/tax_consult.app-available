@@ -1,0 +1,8 @@
+{
+  "command": [
+    "./release/company-closure-ui-test.exe"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+  "returncode": 0,
+  "elapsedSeconds": 4.393
+}

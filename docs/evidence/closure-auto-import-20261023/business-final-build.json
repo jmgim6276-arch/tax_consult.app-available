@@ -1,0 +1,10 @@
+{
+  "command": [
+    "C:/Users/22865/Documents/CaishuiDev/toolchains/Qt/Tools/mingw530_32/bin/mingw32-make.exe",
+    "-s",
+    "-j2"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\business-engine",
+  "returncode": 0,
+  "elapsedSeconds": 28.148
+}
