@@ -17,7 +17,10 @@
 - 模块源码检查点：`checkpoint/20261023-closure-auto-import-source`；本分支起点/源码回退`2030657e91e297396b04c0c3f53bd312278d2128`，PR目标main。此为模块阶段，统一现役02包及上方入口保持。
 - 选Excel/文本PDF后直接识别18项期末余额并回填，无人工确认/单位选择；默认元，明确万元自动换算；有效报表空白/缺科目为0，错误/歧义不作全0成功。业务公式及报告正文未改，回填不自动分析。
 - 本轮真实样本18/18核对一致，原生导入11P/0F/0Skip，原有注销页面8P/0F/0Skip，算税/报告选定回归11P/0F/0Skip，完整business_engine编译及9项静态检查通过。详细命令、验证限制和待验范围见[模块说明](closure-auto-import-20261023.md)。未沿用历史测试冒充本轮执行，用户验收仍待进行。
-- 独立内部候选计划目录`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_auto_import_01`，当前尚未封包/运行验证，不是现役入口。下一步封装此模块候选，固定身份校验并记录PR/head及实际CI；新公共reader的Issue98另分支处理，整合后重跑防重复偏移回归。
+- 模块交接文档检查点：`checkpoint/20261023-closure-auto-import-verified`，base/文档回退为源码检查点`f2c70511f00598dd94f858e0026cefec7a43ddf3`。交付[Draft PR153](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/153)，尚未合并；运行源码保持`f2c70511f00598dd94f858e0026cefec7a43ddf3`，不把后续文档提交当作新运行源码。
+- 注销模块独立试用入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_auto_import_02/START_ABSOLUTE.cmd`。manifest SHA256 `af3196e2e23b41301bb00a76bded35256da8f391b91c60a16818e7604f1a2a25`；EXE SHA256 `79cd0c1e24d5adb1bb674dc568c466918b000ea64389c1fd1affca52814b01ed`。启动前后各5564/5564长度/hash通过；仅系统PATH健康exit0、真实START响应/标题/本包Qt及正常退出0，无强杀/无截图。
+- 源码head的3个云端checks实际FAILURE；交接文档head按最终远端另核，不能把本机通过写成云端通过。首次候选01封包因Windows长路径前缀比较失败，未启动，目录和失败日志保留；成功候选02另建，原统一02包及上方现役入口均未覆盖。
+- 下一步用户在上述独立候选重试同一财报并反馈；新公共reader的Issue98另分支处理，整合后重跑防重复偏移回归。合并、客户发布、生产部署及清理另按明确授权处理。
 
 ## 当前功能与验证边界
 

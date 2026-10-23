@@ -34,3 +34,12 @@
 源码阶段检查点`checkpoint/20261023-closure-auto-import-source`，起点与源码回退均为上述2030657e完整SHA。旧02完整包保持，统一运行入口继续由[当前版本](current-version.md)维护；新内部候选使用独立目录与身份，不覆盖旧包。源码阶段先登记候选待验状态；封包身份、PR及运行验证另以交接文档检查点记录，运行源码仍绑定源码检查点。
 
 Issue98在另一依赖分支修改公共PDF reader/财报解析，不是本任务的先决条件，也未复制到本分支。后续整合该reader时重跑本模块匿名版式、合成PDF和真实本地样本的18项回填验证，确认已有邻列补偿不会重复偏移。
+
+## 独立候选与交接凭证
+
+- [Draft PR153](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/153)；运行源码`f2c70511f00598dd94f858e0026cefec7a43ddf3` / `checkpoint/20261023-closure-auto-import-source`。交接文档检查点`checkpoint/20261023-closure-auto-import-verified`仅补验证记录，不改已编译程序。
+- 试用入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_auto_import_02/START_ABSOLUTE.cmd`。源资源基线为原02完整包的5564项声明文件；只替换本轮构建EXE，保留原资料、workers、Qt/PDFium及PPT环境。
+- manifest SHA256：`af3196e2e23b41301bb00a76bded35256da8f391b91c60a16818e7604f1a2a25`；EXE SHA256：`79cd0c1e24d5adb1bb674dc568c466918b000ea64389c1fd1affca52814b01ed`。窗口版本仍0.2.0.914，按目录和身份区分。
+- 在运行前及全部运行验证后，使用同一固定源码/manifest/EXE身份校验，均5564/5564、exit0。新包仅系统PATH下`--update-health-check 0.2.0.914`实际exit0。真实START新进程22764/包装进程32040：响应/非启动标题/本包qwindows通过，正常关闭真实exit0，自有进程释放，无强杀、0截图、0业务导航。启动校验只覆盖启动范围；同输入18项回填由原生Qt导入测试验证，不冒称在此START槽做过业务导航。
+- 原始小型凭证见[本轮证据目录](evidence/closure-auto-import-20261023/candidate-identity.json)。首次封包01因为Windows路径返回扩展前缀导致边界比较失败，未生成有效manifest、未启动；修正本机辅助脚本后在新目录02重建，保留01及失败日志，不重算原02清单掩盖漂移。
+- 源码head云端3项`regression-checks`实际completed/failure；最终文档head另查并在Issue/PR报告。客户试用、干净Windows和全部报告严格等价仍待验；本轮未合并、客户发布、部署或清理。运行回退继续使用原`Caishui_20261018_integrated_report_center_02`整目录，功能源码回退2030657e，文档回退源码检查点f2c7051。
