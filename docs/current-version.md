@@ -55,4 +55,4 @@ CI与本机验证分别记录：PR146最终head的regression-checks仍为FAILURE
 
 源码检查点 `checkpoint/20261023-invoice-report-auto-open`；base/源码回退 `2030657e91e297396b04c0c3f53bd312278d2128`。实际Qt定向11P、票据完整主窗5P、预览4P、财税queued3P及工作区状态回归通过（QtTest计数含初始化/清理，0跳过）；Release business_engine 编译退出0。原始失败与测试边界见[模块证据](evidence/invoice-report-auto-open-20261023/README.md)。未新增截图或原报告等价结论。
 
-统一02运行包和上述入口仍保持 `33b6de3b8532541433c8d59cef46ad1b3ce77f72`。独立候选计划 `CaishuiDev/packages/Caishui_20261023_invoice_report_auto_open_01/START_ABSOLUTE.cmd`，当前待封包校验；不能用源码通过替代候选运行验证。下一步绑定该源码检查点封包、执行前后身份校验与运行检查，提交草稿PR并交用户试用；未合并、未发布、未清理。
+统一02运行包和上述入口仍保持 `33b6de3b8532541433c8d59cef46ad1b3ce77f72`。独立模块试用包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_invoice_report_auto_open_01/START_ABSOLUTE.cmd` 已完成封包及运行前后5564项同身份校验、健康检查与匿名财税四报告生成验证。runtime为 `29143ed3e43ff85b776e46c32d4af4b9c8baeca2`，具体manifest/EXE及证据见上述模块证据。交接文档检查点 `checkpoint/20261023-invoice-report-handoff`；Draft PR151等待用户试用与协调审阅，源码CI实际失败、原因尚未取得，最终head检查另记PR/Issue97。真实浏览器窗口展示尚待用户确认；未合并、未发布、未清理。

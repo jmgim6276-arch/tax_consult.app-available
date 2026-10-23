@@ -20,6 +20,10 @@ QtTest数字包含init/cleanup。小型最终日志与失败日志随本目录�
 
 ## 交付边界
 
-检查点`checkpoint/20261023-invoice-report-auto-open`。独立候选使用`tests/package-invoice-report-auto-open.py`从固定02清单逐文件校验、复制，替换新编译EXE并记录新身份；拒绝覆盖目录和脏源码。候选校验及试用入口后续记录于本页。统一02及回退包保持。
+源码检查点`checkpoint/20261023-invoice-report-auto-open`，源码/runtime为`29143ed3e43ff85b776e46c32d4af4b9c8baeca2`；交接检查点`checkpoint/20261023-invoice-report-handoff`仅补证据。独立候选使用`tests/package-invoice-report-auto-open.py`从固定02清单逐文件校验、复制，替换新编译EXE并记录新身份；拒绝覆盖目录和脏源码。统一02及回退包保持。
+
+模块试用入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_invoice_report_auto_open_01/START_ABSOLUTE.cmd`。manifest SHA256为`c73f6f1f3c9fd6dea72242b1c89d58d8388f942c70b0ca2e16dd2cbd221d2d81`，EXE SHA256为`481adf1d53bbbc76369b5be3a70040f7212a685ba909de768215a29bbcf74584`。运行前后同一固定身份5564/5564通过；系统PATH、包内依赖健康检查exit0；匿名安装验证实际生成财务/税务HTML/PPTX四份报告通过，文库149篇、合同1506项。证据为本目录candidate-before/after/install/runtime-commands.json及CANDIDATE_IDENTITY.json。封包manifest的pending为历史快照，不改写身份。
+
+[Draft PR151](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/151)未合并。源码提交的三个regression-checks实际为failure；注释端点被连接器拒绝，尚未取得本次失败原因，不能沿用历史付款原因。最终交接head及CI另在PR和Issue97记录。
 
 未验：真实默认浏览器窗口/用户操作验收、干净Windows、生产账号、原报告全格式严格等价。既有截图预算不重置，本轮无新增截图。Impeccable提示旧design sidecar漂移及Windows Qt不在其平台枚举中，本轮沿用原生实现并只改已授权交互，未扩展设计系统整理。
