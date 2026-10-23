@@ -1,0 +1,25 @@
+{
+  "scope": "Internal report-only import fix; anonymized counts and identities, no customer documents, amounts, company metadata or report samples",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/98",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/152",
+  "workflowBaseline": "2030657e91e297396b04c0c3f53bd312278d2128",
+  "acceptedDependency": "557b82c865912b23e65a427836936c885bec2cf6",
+  "mergeCheckpoint": "2656dea4fcf090845ec68c85c1b0d8d157f122b4",
+  "runtimeSource": "81eccc3a365740483eb41a32d7589d6efb2becd3",
+  "runtimeCheckpoint": "checkpoint/20261023-financial-import-fix",
+  "handoffCheckpoint": "checkpoint/20261023-financial-import-desktop-verified",
+  "syntheticModes": {"passed": 14, "failed": 0},
+  "actualCases": [
+    {"case": "new-text-pdf", "completeReports": 1, "balanceGroups": 8, "equityDetails": 3, "balanceAmountChecks": 30, "modeledIncomeAmountChecks": 14, "taxSubdetailCellsRetainedOnlyInWorksheet": 2, "uiExit": 0, "exports": 4},
+    {"case": "new-xlsx", "completeReports": 1, "balanceGroups": 8, "equityDetails": 3, "balanceAmountChecks": 61, "modeledIncomeAmountChecks": 21, "uiExit": 0, "exports": 4},
+    {"case": "accepted-quarterly-pdf", "completeReports": 1, "balanceGroups": 8, "equityDetails": 1, "balanceAmountChecks": 30, "modeledIncomeAmountChecks": 12, "originalOracleAmountCells": 170, "uiExit": 0, "exports": 4}
+  ],
+  "checks": {"originalPdf170Cells": true, "zeroRevenueExpenseRowsHtmlAndActivePpt": true, "liabilityAndEquityContent": true, "recoveredPaidInCapitalInHtmlAndActivePpt": true, "outputNamesAndRequiredChapters": true, "pptCrcAndAllXml": true, "positionedPdfWorkerParts": true, "staticInputPipeline": true, "staticBusinessAdapter": true, "staticReportPeriods": true},
+  "sharedReaderConsumer": {"base": "f2c70511f00598dd94f858e0026cefec7a43ddf3", "overlay": "app/pdfiumfinancialworkbookreader.cpp from runtimeSource", "passed": 11, "failed": 0, "skipped": 0, "scope": "isolated combination; not merged Issue96 code"},
+  "package": {"directory": "Desktop/财税报告临时测试_20261023_01", "manifestSha256": "f2cc0317b47ea3af13143c0185b1456a4efc91f36ec0a63f60e8d895d42ede58", "exeSha256": "b651be35ba068dac0adcd081b275d4483ebfbee51ecb24c9c5ecb63d91208cf9", "pdfWorkerSha256": "369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d", "declaredFiles": 2560, "preRuntimeMismatches": 0, "postRuntimeVerified": 2560, "desktopShortcutReadBack": true, "reviewedReportsCopiedAndHashChecked": 12, "oldAcceptedPackageRetained": true, "completeProductUnchanged": true},
+  "localWorkflow": {"links": 134, "anchors": 10, "errors": 0, "testsPassed": 11, "testsSkipped": 0},
+  "remoteChecksAtRuntimeSource": {"checkRuns": 3, "conclusions": ["failure", "failure", "failure"], "stepsForLatestJob": 0, "jobLog": "404 BlobNotFound", "annotationEndpoint": "connector endpoint not allowed", "cause": "unknown; no CI pass claim"},
+  "remoteTags": {"state": "not synchronized", "nativePush": "exit1 schannel SSL/TLS handshake failed", "local": "annotated tags", "remoteFallback": "same-name checkpoint branches; not tags"},
+  "notVerified": ["Office pixel-level layout", "clean Windows installation", "all external statement formats", "customer acceptance of new package", "complete-product integration", "strict independent historical-report parity"],
+  "release": "Draft PR; no merge, deployment or customer release"
+}

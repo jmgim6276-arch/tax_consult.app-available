@@ -56,4 +56,6 @@ CI与本机验证分别记录：PR146最终head的regression-checks仍为FAILURE
 
 本模块源码检查点checkpoint/20261023-financial-import-fix，基线2656dea4fcf090845ec68c85c1b0d8d157f122b4。已修复纵向行次、复合头部、权益合计别名、无标题权益块首明细与解析错误定位；14匿名模式及三实际输入、12份HTML/PPTX导出通过，共享reader在Issue96固定f2c7051隔离组合11P/0F/0S。详细范围及字段边界见[任务记录](report-import-20261023.md)。Draft [PR152](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/152)仍依赖PR148并叠向codex/report-review-20261021。
 
-运行尚保留已验收单功能临时_02（source6bbc7608c6ec1bbd3b93dc9d9bcce4d43a030d5d，manifest b2195e2f264224a331c472f689327a4ba2a1e94fffb3743f184e9c35e985e6d6），新内部候选待下一交付检查点固定源码/清单身份；未覆盖旧包。统一完整02产品仍source33b6de3，原入口与身份保留。下一步完成新包固定身份与桌面入口验证，协调者复核PR/head/tag与整合路线；未合并、部署或客户发布。
+单功能临时新包`Desktop/财税报告临时测试_20261023_01`已交付，桌面“财税报告测试”指向此包。运行源码81eccc3a365740483eb41a32d7589d6efb2becd3，运行检查点checkpoint/20261023-financial-import-fix；交付文档检查点checkpoint/20261023-financial-import-desktop-verified。manifest f2cc0317b47ea3af13143c0185b1456a4efc91f36ec0a63f60e8d895d42ede58，EXE b651be35ba068dac0adcd081b275d4483ebfbee51ecb24c9c5ecb63d91208cf9，2560项运行前后全部匹配，三实际输入12导出及原PDF170金额复核通过。报告输出/复核样例可直接查阅；[脱敏验证证据](evidence/report-import-20261023/verification.json)。本交付文档提交不等同于EXE源码。
+
+旧已验收单功能_02（source6bbc760、manifest b2195e2f264224a331c472f689327a4ba2a1e94fffb3743f184e9c35e985e6d6）原目录和证据保留用于回退。统一完整02产品仍source33b6de3，原入口与身份保留。新包未获用户验收，未合并、部署或客户发布；Office视觉、干净Windows及其他全部财报格式待验。源码81eccc3的GitHub检查为3failure，原因未知；本地annotated tag尚未同步远端（Git TLS失败），同名checkpoint分支不替代tag。下一步协调者核PR/head/远端tag、依赖PR148与共享reader整合路线，用户复核新包。

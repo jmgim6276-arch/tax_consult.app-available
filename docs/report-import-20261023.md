@@ -39,3 +39,17 @@ tests/pdf-financial-layout-test.cpp先红后绿：纵向表头exit2、复合元�
 共享reader消费回归采用独立detached测试工作区：Issue96固定f2c70511f00598dd94f858e0026cefec7a43ddf3，仅覆盖本轮app/pdfiumfinancialworkbookreader.cpp；未拉其未提交代码或并入本分支。qmake ../../tests/closure-balance-test.pro CONFIG+=release、mingw32-make -j4、release/closure-balance-test.exe，Qt5.9/MinGW5.3，windows平台和既有完整PDF/Calamine workers，未设置SYY_CLOSURE_PRIVATE_*。11 passed/0 failed/0 skipped，包括宽表、header右沿/金额中心相邻列、真实worker和扫描PDF拒绝。此为隔离组合消费测试，不代表96已整合。
 
 本轮还通过pdf-segment-parts实际worker测试（定位parts/旧V1文本与边界保留）、三项静态回归input-pipeline/business-adapter/report-period。运行包候选及最终源码/清单身份将在下一交付检查点登记；旧_02保留。远端检查点暂为同名分支，本地为annotated tag；无远端tag接口时如实保留差异，不冒称tag已同步。
+
+## 桌面交付检查点
+
+交付检查点checkpoint/20261023-financial-import-desktop-verified，源码与运行固定81eccc3a365740483eb41a32d7589d6efb2becd3；本检查点后续仅补交付文档/计数证据，不冒称文档head已编入EXE。内部新包`Desktop/财税报告临时测试_20261023_01`，桌面“财税报告测试”快捷方式已更新并读回目标；旧_02和原件均保留。包入口为开始报告测试.cmd，报告输出/复核样例中已放入新增PDF、新增Excel、原季度PDF的12份复核报告和配套资源，逐导出SHA256一致；原件未复制到包内。
+
+固定清单SHA256 f2cc0317b47ea3af13143c0185b1456a4efc91f36ec0a63f60e8d895d42ede58，EXE b651be35ba068dac0adcd081b275d4483ebfbee51ecb24c9c5ecb63d91208cf9，PDF worker仍369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d。清单声明2560项，运行前全部尺寸/哈希匹配，三输入实际包UI均exit0，各4种导出后复查2560项仍全部匹配；新增的私有报告输出不属于不可变依赖清单。临时包使用清单实际声明的caishui-report-test.exe，执行独立逐文件校验；未把仅适配完整caishui-ui-shell.exe的verify-runtime-package.py冒充本包通过。
+
+导出检查包括实际文件名称/类型/章节、HTML负债与权益内容、恢复的实收资本、活动PPT内容、CRC与全部XML；原模板可按数据展示权益总额或资本及留存收益分项，已分别核对其实际显示金额，未强迫全部模板重复显示合计。三个输入HTML表数为6/7/6，分项由源数据决定；不以不同数据的表数差异推定随机遗漏。原季度PDF固定私有预期再验53资产负债行+32利润行、170金额单元格；零收入的HTML费用表和活动PPT费用页也通过。相关报告仍待用户及Office视觉验收。
+
+[脱敏证据](evidence/report-import-20261023/verification.json)只含身份/计数，不含客户原件、金额或报表内容。源码81eccc3远端3个regression-checks均failure；最新job步骤为空、日志404 BlobNotFound，annotation接口被连接器拒绝，具体原因未知，不报CI通过。原生Git仅推本轮tag尝试exit1，schannel SSL/TLS握手失败；保留本地annotated tag和远端同名checkpoint分支，后者不是tag，交协调者另行核同步。未改全局TLS/认证设置。
+
+后续先核PR152远端head与本交付检查点、运行仍81eccc3、完整产品仍33b6de3；由协调者确认依赖PR148和96共享消费的整合路线。用户验收新包、完整产品整合、干净Windows、Office像素级布局、其他全部财报模板和独立历史报告严格等价均不在本轮已验结论中。回退使用旧桌面_02整个目录；源码回退另开工作区到2656dea或557b82c，不删除现场。
+
+交接文档门禁再次执行：134链接/10锚点/0错误，流程测试11通过/0跳过，均exit0。
