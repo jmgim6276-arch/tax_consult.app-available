@@ -1,33 +1,88 @@
 #include <QtTest>
 #include <QComboBox>
-#include <QTableWidget>
 #include <QCheckBox>
 #include <QPushButton>
 #include <QLineEdit>
 #include <QLabel>
 #include <QTimer>
+#include <QFileDialog>
 #include <QPdfWriter>
 #include <QPainter>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <functional>
 #include "closurebalanceimport.h"
 #include "dialogs/closurebalanceimportdialog.h"
 #include "businessworkbookreader.h"
 #include "smarttaxworkspace.h"
 #include "mainwindow.h"
+
 static void Text(FinancialWorksheet& sheet,int row,int col,const QString& text){FinancialCell cell;cell.type=FinancialCellText;cell.text=text;sheet.SetCell(row,col,cell);}
 static void Number(FinancialWorksheet& sheet,int row,int col,double value){FinancialCell cell;cell.type=FinancialCellNumber;cell.number=value;sheet.SetCell(row,col,cell);}
-static FinancialWorkbook Example(){
+static FinancialWorkbook Book(const FinancialWorksheet& sheet){FinancialWorkbook book;book.AddSheet(sheet);return book;}
+static FinancialWorksheet Example(const QString& unit=QStringLiteral("元"))
+{
     FinancialWorksheet sheet(QStringLiteral("资产负债表"),8,6);
-    Text(sheet,0,0,QStringLiteral("合成企业 / 2026 年二季度 / 金额单位：万元"));
-    Text(sheet,1,0,QStringLiteral("资产"));Text(sheet,1,1,QStringLiteral("期初余额"));Text(sheet,1,2,QStringLiteral("期末余额"));Text(sheet,1,3,QStringLiteral("负债与权益"));Text(sheet,1,4,QStringLiteral("期初余额"));Text(sheet,1,5,QStringLiteral("期末余额"));
-    Text(sheet,2,0,QStringLiteral("存货"));Number(sheet,2,1,12);Number(sheet,2,2,0);
-    Text(sheet,3,0,QStringLiteral("货币资金"));Number(sheet,3,1,99);Number(sheet,3,2,1.234567);
-    Text(sheet,3,3,QStringLiteral("未分配利润"));Number(sheet,3,4,18);Number(sheet,3,5,-2);
+    Text(sheet,0,0,QStringLiteral("匿名企业 / 2026年二季度 / 单位：")+unit);
+    Text(sheet,1,1,QStringLiteral("期初余额"));Text(sheet,1,2,QStringLiteral("期末余额"));
+    Text(sheet,1,4,QStringLiteral("年初余额"));Text(sheet,1,5,QStringLiteral("期末余额"));
+    Text(sheet,2,0,QStringLiteral("存货"));Number(sheet,2,1,900);Number(sheet,2,2,0);
+    Text(sheet,3,0,QStringLiteral("货币资金"));Number(sheet,3,1,99);Number(sheet,3,2,unit==QStringLiteral("万元")?1.234567:12345.67);
+    Text(sheet,3,3,QStringLiteral("未分配利润"));Number(sheet,3,4,18);Number(sheet,3,5,unit==QStringLiteral("万元")?-2:-20000);
     Text(sheet,4,0,QStringLiteral("应收账款"));Text(sheet,4,2,"-");
-    Text(sheet,5,0,QStringLiteral("资产总计"));Number(sheet,5,2,10);
-    Text(sheet,5,3,QStringLiteral("负债合计"));Number(sheet,5,5,3);
-    FinancialWorkbook book;book.AddSheet(sheet);FinancialWorksheet income(QStringLiteral("利润表"),2,2);Text(income,0,0,QStringLiteral("利润表，本期金额不是注销余额"));book.AddSheet(income);return book;
+    Text(sheet,5,0,QStringLiteral("资产总计"));Number(sheet,5,2,unit==QStringLiteral("万元")?10:100000);
+    Text(sheet,5,3,QStringLiteral("负债合计"));Number(sheet,5,5,unit==QStringLiteral("万元")?3:30000);
+    return sheet;
 }
-static void ClearDash(ClosureBalanceImportDialog& dialog){auto preview=dialog.findChild<QTableWidget*>("closureMapping");for(int row=0;row<preview->rowCount();++row)if(preview->item(row,0)->text()==QStringLiteral("应收账款"))preview->selectRow(row);dialog.findChild<QPushButton*>("closureClearMapping")->click();}
+// Retains only the customer's layout pattern: no customer names, IDs or amounts.
+static FinancialWorksheet WidePdfLayout()
+{
+    FinancialWorksheet sheet(QStringLiteral("资产负债表-PDF-1"),39,14);
+    Text(sheet,0,7,QStringLiteral("资产负债表"));Text(sheet,3,13,QStringLiteral("单位：元"));
+    Text(sheet,4,4,QStringLiteral("期末余额"));Text(sheet,4,5,QStringLiteral("年初余额"));
+    Text(sheet,4,12,QStringLiteral("期末余额"));Text(sheet,4,13,QStringLiteral("年初余额"));
+    const QList<QPair<QString,QPoint>> fields={
+        {QStringLiteral("货币资金"),{0,6}},{QStringLiteral("应收账款"),{0,9}},
+        {QStringLiteral("存货"),{0,14}},{QStringLiteral("固定资产账面价值"),{1,26}},
+        {QStringLiteral("无形资产"),{0,31}},{QStringLiteral("其他应收款"),{0,13}},
+        {QStringLiteral("短期借款"),{7,6}},{QStringLiteral("长期借款"),{7,18}},
+        {QStringLiteral("应付账款"),{7,8}},{QStringLiteral("应付职工薪酬"),{7,10}},
+        {QStringLiteral("应交税费"),{7,11}},{QStringLiteral("其他应付款"),{7,14}},
+        {QStringLiteral("实收资本（或股本）"),{8,31}},{QStringLiteral("资本公积"),{7,32}},
+        {QStringLiteral("盈余公积"),{7,33}},{QStringLiteral("未分配利润"),{7,34}},
+        {QStringLiteral("资产合计"),{0,37}},{QStringLiteral("30负债合计"),{7,23}}};
+    for(int i=0;i<fields.size();++i) {
+        const auto p=fields.at(i).second;const int closing=p.x()<7?4:12;
+        Text(sheet,p.y(),p.x(),fields.at(i).first);
+        Number(sheet,p.y(),closing-2,i+1); // Row numbers must never become balances.
+        Number(sheet,p.y(),closing,(i+1)*101.25);
+        Number(sheet,p.y(),closing+1,90000+i); // Distinct opening balances.
+    }
+    return sheet;
+}
+static void Choose(const QString& path)
+{
+    const QString absolute=QFileInfo(path).absoluteFilePath();
+    QTimer::singleShot(0,[absolute](){
+        auto chooser=qobject_cast<QFileDialog*>(QApplication::activeModalWidget());
+        QVERIFY(chooser);QVERIFY(QFileInfo(absolute).isFile());
+        chooser->setDirectory(QFileInfo(absolute).absolutePath());chooser->selectFile(absolute);
+        auto name=chooser->findChild<QLineEdit*>("fileNameEdit");QVERIFY(name);name->setText(absolute);
+        QTimer::singleShot(100,chooser,[chooser,absolute](){
+            QVERIFY(QMetaObject::invokeMethod(chooser,"accept",Qt::DirectConnection));
+        });
+    });
+}
+class OnImportShown : public QObject {
+public:
+    std::function<void()> action;bool ran=false;
+    bool eventFilter(QObject* object,QEvent* event) override {
+        if(!ran && event->type()==QEvent::Show && object->objectName()=="closureBalanceImport"){
+            ran=true;action();
+        }
+        return false;
+    }
+};
 class ClosureBalanceTest : public QObject {
     Q_OBJECT
 private slots:
@@ -35,99 +90,177 @@ private slots:
         qApp->setStyle("Fusion");qApp->setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
         QFile style(":/styles/styles.qss");QVERIFY(style.open(QIODevice::ReadOnly));qApp->setStyleSheet(QString::fromUtf8(style.readAll()));
     }
-    void keyboardMappingAndReconfirmation(){
-        ClosureBalanceImportDialog dialog;
-        dialog.SetWorkbook(Example(),"synthetic.xlsx");dialog.show();
-        auto source=dialog.findChild<QTableWidget*>("closureSource");
-        auto preview=dialog.findChild<QTableWidget*>("closureMapping");
-        auto reviewed=dialog.findChild<QCheckBox*>("closureReviewed");
-        auto apply=dialog.findChild<QPushButton*>("closureApply");
-        dialog.findChild<QComboBox*>("closureUnit")->setCurrentIndex(2);
-        ClearDash(dialog);reviewed->setChecked(true);QVERIFY(apply->isEnabled());
-        preview->selectRow(0);source->setCurrentCell(3,1);source->setFocus();
-        QTest::keyClick(source,Qt::Key_Return);
-        QVERIFY(!reviewed->isChecked());QVERIFY(!apply->isEnabled());
-        QCOMPARE(dialog.Values()["cash"],990000.0);
-        QVERIFY(dialog.isVisible());
-        source->setCurrentCell(3,2);QTest::keyClick(source,Qt::Key_Return);
-        QCOMPARE(dialog.Values()["cash"],12345.67);
-        QVERIFY(source->item(0,0)->toolTip().contains(QStringLiteral("2026 年二季度")));
+    void longWideTableAndNetBalances(){
+        const auto sheet=WidePdfLayout();auto map=ClosureBalanceImport::Suggest(sheet);
+        QCOMPARE(map.size(),18);QCOMPARE(map["shortLoans"],QPoint(12,6));QCOMPARE(map["capital"],QPoint(12,31));
+        QCOMPARE(map["totalAssets"],QPoint(4,37));QCOMPARE(map["totalLiabilities"],QPoint(12,23));
+        QMap<QString,double> values;QString error;
+        QVERIFY2(ClosureBalanceImport::Extract(Book(sheet),values,error),qPrintable(error));
+        QCOMPARE(values.size(),18);QCOMPARE(values["shortLoans"],708.75);QCOMPARE(values["retainedProfit"],1620.0);
+        QCOMPARE(values["totalAssets"],1721.25);QCOMPARE(values["totalLiabilities"],1822.5);
+        auto net=Example();Text(net,6,0,QStringLiteral("固定资产"));Number(net,6,2,900);
+        Text(net,7,0,QStringLiteral("固定资产净值"));Number(net,7,2,700);
+        QVERIFY2(ClosureBalanceImport::Extract(Book(net),values,error),qPrintable(error));QCOMPARE(values["fixedAssets"],700.0);
+        FinancialWorksheet longTable(QStringLiteral("资产负债表"),45,3);
+        Text(longTable,1,1,QStringLiteral("年初金额"));Text(longTable,1,2,QStringLiteral("期末金额"));
+        Text(longTable,40,0,QStringLiteral("货币资金"));Number(longTable,40,1,900);Number(longTable,40,2,1234.56);
+        QVERIFY2(ClosureBalanceImport::Extract(Book(longTable),values,error),qPrintable(error));QCOMPARE(values["cash"],1234.56);
     }
-    void amountAndMapping(){
-        const auto book=Example();const auto& sheet=*book.SheetAt(0);const auto map=ClosureBalanceImport::Suggest(sheet);
-        QCOMPARE(map["cash"],QPoint(2,3));QCOMPARE(map["retainedProfit"],QPoint(5,3));QVERIFY(!map.contains("payroll"));
-        double value=777;QString error;QVERIFY(!ClosureBalanceImport::Amount(sheet,map["cash"],0,value,error));QCOMPARE(value,777.0);
-        QVERIFY(ClosureBalanceImport::Amount(sheet,map["cash"],10000,value,error));QCOMPARE(value,12345.67);
-        QVERIFY(ClosureBalanceImport::Amount(sheet,map["inventory"],1,value,error));QCOMPARE(value,0.0);
-        QVERIFY(ClosureBalanceImport::Amount(sheet,map["retainedProfit"],10000,value,error));QCOMPARE(value,-20000.0);
-        QVERIFY(!ClosureBalanceImport::Amount(sheet,map["receivables"],1,value,error));QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(2,7),1,value,error));
-        FinancialWorksheet invalid("invalid",1,6);Text(invalid,0,0,"1,234.56");Text(invalid,0,1,"12,34.56");Number(invalid,0,2,10000000.01);Number(invalid,0,3,0.001);Text(invalid,0,4,"#VALUE!");
-        QVERIFY(ClosureBalanceImport::Amount(invalid,QPoint(0,0),1,value,error));QCOMPARE(value,1234.56);
-        for(int c=1;c<6;++c)QVERIFY(!ClosureBalanceImport::Amount(invalid,QPoint(c,0),1,value,error));
-        auto duplicate=sheet;Text(duplicate,6,0,QStringLiteral("货币资金"));Number(duplicate,6,2,500);QVERIFY(!ClosureBalanceImport::Suggest(duplicate).contains("cash"));
-        auto noClosing=sheet;Text(noClosing,1,2,QStringLiteral("本期发生额"));QVERIFY(!ClosureBalanceImport::Suggest(noClosing).contains("cash"));
+    void defaultsUnitsAndSheetSelection(){
+        FinancialWorkbook book;FinancialWorksheet cover(QStringLiteral("说明"),2,2);book.AddSheet(cover);
+        FinancialWorksheet income(QStringLiteral("利润表"),3,3);Text(income,0,2,QStringLiteral("期末余额"));
+        Text(income,1,0,QStringLiteral("货币资金"));Number(income,1,2,999999);book.AddSheet(income);book.AddSheet(Example());
+        QMap<QString,double> values;QString error;
+        QVERIFY2(ClosureBalanceImport::Extract(book,values,error),qPrintable(error));
+        QCOMPARE(values.size(),18);QCOMPARE(values["cash"],12345.67);QCOMPARE(values["inventory"],0.0);
+        QCOMPARE(values["receivables"],0.0);QCOMPARE(values["payroll"],0.0);QCOMPARE(values["retainedProfit"],-20000.0);
+        QVERIFY2(ClosureBalanceImport::Extract(Book(Example(QStringLiteral("万元"))),values,error),qPrintable(error));
+        QCOMPARE(values["cash"],12345.67);QCOMPARE(values["retainedProfit"],-20000.0);
+        auto unspecified=Example();Text(unspecified,0,0,QStringLiteral("匿名资产负债表"));
+        QVERIFY(ClosureBalanceImport::Extract(Book(unspecified),values,error));QCOMPARE(values["cash"],12345.67);
     }
-    void reviewAndGeometry(){
-        ClosureBalanceImportDialog dialog;dialog.SetWorkbook(Example(),"synthetic.xlsx");dialog.show();auto unit=dialog.findChild<QComboBox*>("closureUnit");auto reviewed=dialog.findChild<QCheckBox*>("closureReviewed");auto apply=dialog.findChild<QPushButton*>("closureApply");
-        reviewed->setChecked(true);QVERIFY(!apply->isEnabled());unit->setCurrentIndex(2);QVERIFY(!reviewed->isChecked());reviewed->setChecked(true);QVERIFY(!apply->isEnabled());ClearDash(dialog);
-        QCOMPARE(dialog.Values()["inventory"],0.0);QVERIFY(!dialog.Values().contains("receivables"));QCOMPARE(dialog.Values()["cash"],12345.67);reviewed->setChecked(true);QVERIFY(apply->isEnabled());
-        for(const QSize size:{QSize(1080,740),QSize(740,600)}){dialog.resize(size);QTest::qWait(50);QCOMPARE(dialog.size(),size);QVERIFY(dialog.rect().contains(apply->mapTo(&dialog,QPoint())));if(qEnvironmentVariableIsSet("SYY_CAPTURE_CLOSURE")){QDir().mkpath("capture");QVERIFY(dialog.grab().save(QString("capture/closure-import-final-%1.png").arg(size.width())));}}
-        dialog.findChild<QComboBox*>("closureSheet")->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),0);QVERIFY(!reviewed->isChecked());QVERIFY(dialog.Values().isEmpty());
+    void pdfHeaderAlignmentAndBlankSafety(){
+        FinancialWorksheet sheet(QStringLiteral("资产负债表-PDF-1"),3,5);
+        Text(sheet,0,4,QStringLiteral("期末余额"));Text(sheet,1,1,QStringLiteral("货币资金"));Number(sheet,1,3,1234.56);
+        QMap<QString,double> values;QString error;
+        QVERIFY2(ClosureBalanceImport::Extract(Book(sheet),values,error),qPrintable(error));QCOMPARE(values["cash"],1234.56);
+        Text(sheet,0,2,QStringLiteral("年初余额"));
+        QVERIFY(ClosureBalanceImport::Extract(Book(sheet),values,error));QCOMPARE(values["cash"],0.0);
+        Text(sheet,0,2,QString());Text(sheet,0,3,QStringLiteral("行次"));
+        QVERIFY(ClosureBalanceImport::Extract(Book(sheet),values,error));QCOMPARE(values["cash"],0.0);
+        FinancialWorksheet twoSided(QStringLiteral("资产负债表"),2,6);
+        Text(twoSided,0,0,QStringLiteral("资产"));Text(twoSided,0,2,QStringLiteral("期末余额"));
+        Text(twoSided,0,3,QStringLiteral("负债与权益"));Text(twoSided,0,5,QStringLiteral("期末余额"));
+        Text(twoSided,1,0,QStringLiteral("货币资金"));Number(twoSided,1,2,1234.56);
+        QVERIFY(ClosureBalanceImport::Extract(Book(twoSided),values,error));QCOMPARE(values["cash"],1234.56);
     }
-    void confirmCancelAndStale(){
-        MainWindow window;window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);QVERIFY(workspace->OpenScenario("company-closure"));auto cash=workspace->findChild<QLineEdit*>("smartTaxInput_cash");cash->setText("99");auto open=workspace->findChild<QPushButton*>("closureImportBalances");QVERIFY(open);
-        QTimer::singleShot(50,[workspace](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();QVERIFY(dialog);dialog->SetWorkbook(Example(),"synthetic.xlsx");dialog->reject();});open->click();QCOMPARE(cash->text(),QString("99"));
-        QTimer::singleShot(50,[workspace](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();QVERIFY(dialog);dialog->SetWorkbook(Example(),"synthetic.xlsx");dialog->findChild<QComboBox*>("closureUnit")->setCurrentIndex(2);ClearDash(*dialog);dialog->findChild<QCheckBox*>("closureReviewed")->setChecked(true);dialog->findChild<QPushButton*>("closureApply")->click();});open->click();QCOMPARE(cash->text(),QString("12345.67"));QVERIFY(workspace->findChild<QLineEdit*>("smartTaxInput_receivables")->text().isEmpty());QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_inventory")->text(),QString("0.00"));QVERIFY(workspace->ResultHtml().isEmpty());
-        cash->setText("88");QTimer::singleShot(50,[workspace,cash](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();dialog->SetWorkbook(Example(),"synthetic.xlsx");dialog->findChild<QComboBox*>("closureUnit")->setCurrentIndex(2);ClearDash(*dialog);dialog->findChild<QCheckBox*>("closureReviewed")->setChecked(true);cash->setText("77");dialog->findChild<QPushButton*>("closureApply")->click();});open->click();QCOMPARE(cash->text(),QString("77"));
+    void amountFormatsAndLimits(){
+        FinancialWorksheet sheet("amount",1,12);
+        Text(sheet,0,0,"1,234.56");Text(sheet,0,1,QStringLiteral("（1,234.56）"));Text(sheet,0,2,QStringLiteral("－"));
+        Text(sheet,0,3,"12,34.56");Text(sheet,0,4,"#VALUE!");Number(sheet,0,5,0.001);
+        Number(sheet,0,6,10000000);Number(sheet,0,7,-10000000);Number(sheet,0,8,10000000.01);
+        Number(sheet,0,9,-10000000.01);Text(sheet,0,10,"invalid");
+        double value=777;QString error;
+        QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(0,0),0,value,error));QCOMPARE(value,777.0);
+        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(0,0),1,value,error));QCOMPARE(value,1234.56);
+        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(1,0),1,value,error));QCOMPARE(value,-1234.56);
+        for(int col:{2,11}){QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(col,0),1,value,error));QCOMPARE(value,0.0);}
+        for(int col:{3,4,5,8,9,10})QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(col,0),1,value,error));
+        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(6,0),1,value,error));QCOMPARE(value,10000000.0);
+        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(7,0),1,value,error));QCOMPARE(value,-10000000.0);
+        QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(12,0),1,value,error));
+    }
+    void ambiguityAndReadErrorsNeverBecomeZeros(){
+        QMap<QString,double> values;QString error;auto duplicate=Example();
+        Text(duplicate,6,0,QStringLiteral("货币资金"));Number(duplicate,6,2,500);
+        QVERIFY(!ClosureBalanceImport::Suggest(duplicate).contains("cash"));
+        QVERIFY(!ClosureBalanceImport::Extract(Book(duplicate),values,error));QVERIFY(values.isEmpty());
+        auto missingHeader=Example();Text(missingHeader,1,2,QStringLiteral("本期发生额"));
+        QVERIFY(!ClosureBalanceImport::Extract(Book(missingHeader),values,error));QVERIFY(values.isEmpty());
+        auto wrongAmount=Example();Text(wrongAmount,3,2,"#VALUE!");
+        QVERIFY(!ClosureBalanceImport::Extract(Book(wrongAmount),values,error));QVERIFY(values.isEmpty());
+        auto mixed=Example();Text(mixed,0,3,QStringLiteral("单位：万元"));
+        QVERIFY(!ClosureBalanceImport::Extract(Book(mixed),values,error));QVERIFY(values.isEmpty());
+        QVERIFY(!ClosureBalanceImport::Extract(Book(Example(QStringLiteral("千元"))),values,error));
+        FinancialWorkbook periods;periods.AddSheet(Example());auto another=Example();Number(another,3,2,500);periods.AddSheet(another);
+        QVERIFY(!ClosureBalanceImport::Extract(periods,values,error));QVERIFY(values.isEmpty());
+        QVERIFY(!ClosureBalanceImport::Extract(FinancialWorkbook(),values,error));QVERIFY(values.isEmpty());
+        FinancialWorksheet large("large",2001,1);QVERIFY(!ClosureBalanceImport::Extract(Book(large),values,error));
+    }
+    void acceptsWithoutReviewControls(){
+        ClosureBalanceImportDialog dialog;QSignalSpy accepted(&dialog,&QDialog::accepted);
+        QVERIFY(!dialog.findChild<QComboBox*>("closureUnit"));QVERIFY(!dialog.findChild<QCheckBox*>("closureReviewed"));
+        QVERIFY(!dialog.findChild<QPushButton*>("closureApply"));
+        dialog.SetWorkbook(Book(Example()),"synthetic.xlsx");QCOMPARE(accepted.count(),1);
+        QCOMPARE(dialog.Values().size(),18);QCOMPARE(dialog.Values()["cash"],12345.67);QCOMPARE(dialog.Values()["receivables"],0.0);
+        auto invalid=Example();Text(invalid,3,2,"#VALUE!");
+        dialog.SetWorkbook(Book(invalid),"invalid.xlsx");QVERIFY(dialog.Values().isEmpty());QVERIFY(!dialog.Error().isEmpty());
     }
     void actualWorkers(){
-        QVERIFY2(!qgetenv("SYY_EXCEL_PARSER_PATH").isEmpty(),"Set SYY_EXCEL_PARSER_PATH; this acceptance test must run a real worker.");
-        BusinessWorkbookReader reader;FinancialWorkbook book;QString error;
+        QVERIFY2(!qgetenv("SYY_EXCEL_PARSER_PATH").isEmpty(),"Real Calamine worker is required.");
+        BusinessWorkbookReader reader;FinancialWorkbook book;QString error;QMap<QString,double> values;
         for(const char* file:{"closure-balance/annual-yuan.xlsx","closure-balance/quarter-wan.xlsx"}){
-            QVERIFY2(reader.Read(QFINDTESTDATA(file),book,error),qPrintable(error));const auto sheet=book.SheetAt(0);QVERIFY(sheet);auto map=ClosureBalanceImport::Suggest(*sheet);QVERIFY(map.contains("cash"));double value=0;QVERIFY(ClosureBalanceImport::Amount(*sheet,map["cash"],QString(file).contains("wan")?10000:1,value,error));QCOMPARE(value,12345.67);
+            QVERIFY2(reader.Read(QFINDTESTDATA(file),book,error),qPrintable(error));
+            QVERIFY2(ClosureBalanceImport::Extract(book,values,error),qPrintable(error));QCOMPARE(values.size(),18);
+            QCOMPARE(values["cash"],12345.67);QCOMPARE(values["receivables"],0.0);QCOMPARE(values["payroll"],0.0);
         }
         QVERIFY(!reader.Read(QFINDTESTDATA("closure-balance/encrypted.xlsx"),book,error));QVERIFY(!error.isEmpty());
-        QTemporaryDir dir;const auto corrupt=dir.filePath("corrupt.xlsx");QFile f(corrupt);QVERIFY(f.open(QIODevice::WriteOnly));f.write("not a workbook");f.close();QVERIFY(!reader.Read(corrupt,book,error));QVERIFY(!error.isEmpty());
-        ClosureBalanceImportDialog dialog;dialog.show();QVERIFY(dialog.Start(corrupt));QVERIFY(!dialog.Start(corrupt));QTRY_VERIFY(dialog.findChild<QLabel*>("closureImportStatus")->text().startsWith(QStringLiteral("导入失败")));QVERIFY(dialog.Values().isEmpty());
-        QVERIFY2(!qgetenv("SYY_PDF_PARSER_PATH").isEmpty(),"Set SYY_PDF_PARSER_PATH to the real PDFium worker.");
+        QTemporaryDir dir;const auto corrupt=dir.filePath("corrupt.xlsx");QFile f(corrupt);QVERIFY(f.open(QIODevice::WriteOnly));f.write("not a workbook");f.close();
+        QVERIFY(!reader.Read(corrupt,book,error));QVERIFY(!error.isEmpty());
+        ClosureBalanceImportDialog dialog;QSignalSpy rejected(&dialog,&QDialog::rejected);QVERIFY(dialog.Start(corrupt));QVERIFY(!dialog.Start(corrupt));
+        QTRY_COMPARE(rejected.count(),1);QVERIFY(dialog.Values().isEmpty());QVERIFY(dialog.Error().startsWith(QStringLiteral("导入失败")));
+        QVERIFY2(!qgetenv("SYY_PDF_PARSER_PATH").isEmpty(),"Real PDFium worker is required.");
         for(bool scan:{false,true}){
-            const auto path=dir.filePath(scan?"scanned.pdf":"text.pdf");{QPdfWriter pdf(path);pdf.setResolution(72);QPainter p(&pdf);p.setFont(QFont("SimSun",12));if(scan){QImage image(300,80,QImage::Format_RGB32);image.fill(Qt::white);QPainter text(&image);text.drawText(5,30,"Image only, no PDF text");text.end();p.drawImage(30,30,image);}else{p.drawText(30,30,QStringLiteral("资产负债表 合成企业 2026-06-30 单位：元"));p.drawText(30,60,QStringLiteral("项目"));p.drawText(220,60,QStringLiteral("期末余额"));p.drawText(30,90,QStringLiteral("货币资金"));p.drawText(220,90,"12345.67");}p.end();}
-            const bool ok=reader.Read(path,book,error);if(scan){QVERIFY(!ok);QVERIFY(!error.isEmpty());}else{QVERIFY2(ok,qPrintable(error));QVERIFY(book.SheetCount()>0);bool amountFound=false;for(int s=0;s<book.SheetCount();++s){const auto sheet=book.SheetAt(s);for(int r=0;r<sheet->lastRow();++r)for(int c=0;c<sheet->lastColumn();++c){double value=0;if(ClosureBalanceImport::Amount(*sheet,QPoint(c,r),1,value,error) && value==12345.67)amountFound=true;}}QVERIFY(amountFound);}
+            const auto path=dir.filePath(scan?"scanned.pdf":"text.pdf");
+            {QPdfWriter pdf(path);pdf.setResolution(72);QPainter p(&pdf);p.setFont(QFont("SimSun",12));
+                if(scan){QImage image(300,80,QImage::Format_RGB32);image.fill(Qt::white);QPainter text(&image);text.drawText(5,30,"Image only, no PDF text");text.end();p.drawImage(30,30,image);}
+                else {p.drawText(30,30,QStringLiteral("资产负债表 匿名企业 单位：元"));p.drawText(30,60,QStringLiteral("项目"));p.drawText(220,60,QStringLiteral("期末余额"));p.drawText(30,90,QStringLiteral("货币资金"));p.drawText(220,90,"12345.67");}p.end();}
+            const bool ok=reader.Read(path,book,error);
+            if(scan){QVERIFY(!ok);QVERIFY(!error.isEmpty());}
+            else {
+                QVERIFY2(ok,qPrintable(error));
+                QVERIFY2(ClosureBalanceImport::Extract(book,values,error),qPrintable(error));QCOMPARE(values["cash"],12345.67);QCOMPARE(values.size(),18);
+            }
         }
     }
-    void missingDuplicateAndLimits(){
-        ClosureBalanceImportDialog dialog;
-        dialog.SetWorkbook(FinancialWorkbook(),"empty.xlsx");QVERIFY(dialog.Values().isEmpty());
-        FinancialWorkbook large;large.AddSheet(FinancialWorksheet("large",2001,1));
-        dialog.SetWorkbook(large,"large.xlsx");QVERIFY(dialog.Values().isEmpty());
-        QVERIFY(dialog.findChild<QLabel*>("closureImportStatus")->text().contains(QStringLiteral("超过预览范围")));
-        dialog.SetWorkbook(Example(),"synthetic.xlsx");dialog.show();
-        auto unit=dialog.findChild<QComboBox*>("closureUnit");unit->setCurrentIndex(2);ClearDash(dialog);
-        auto preview=dialog.findChild<QTableWidget*>("closureMapping");auto source=dialog.findChild<QTableWidget*>("closureSource");
-        preview->selectRow(1);source->setCurrentCell(3,2);source->setFocus();QTest::keyClick(source,Qt::Key_Return);
-        dialog.findChild<QCheckBox*>("closureReviewed")->setChecked(true);
-        QVERIFY(!dialog.findChild<QPushButton*>("closureApply")->isEnabled());
-        ClearDash(dialog);unit->setCurrentIndex(1);QVERIFY(!dialog.findChild<QCheckBox*>("closureReviewed")->isChecked());
-        double value=0;QString error;FinancialWorksheet boundary("boundary",1,3);
-        Number(boundary,0,0,10000000);Number(boundary,0,1,-10000000);Number(boundary,0,2,-10000000.01);
-        QVERIFY(ClosureBalanceImport::Amount(boundary,QPoint(0,0),1,value,error));QCOMPARE(value,10000000.0);
-        QVERIFY(ClosureBalanceImport::Amount(boundary,QPoint(1,0),1,value,error));QCOMPARE(value,-10000000.0);
-        QVERIFY(!ClosureBalanceImport::Amount(boundary,QPoint(2,0),1,value,error));
+    void fileSelectionAutofillsAndCancelPreserves(){
+        MainWindow window;window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);QVERIFY(workspace->OpenScenario("company-closure"));
+        auto cash=workspace->findChild<QLineEdit*>("smartTaxInput_cash");cash->setText("99");
+        auto open=workspace->findChild<QPushButton*>("closureImportBalances");QVERIFY(open);
+        QTimer::singleShot(0,[](){auto chooser=qobject_cast<QFileDialog*>(QApplication::activeModalWidget());QVERIFY(chooser);chooser->reject();});
+        open->click();QCOMPARE(cash->text(),QString("99"));
+        Choose(QFINDTESTDATA("closure-balance/annual-yuan.xlsx"));open->click();
+        QCOMPARE(cash->text(),QString("12345.67"));QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_receivables")->text(),QString("0.00"));
+        QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_payroll")->text(),QString("0.00"));
+        QCOMPARE(workspace->findChild<QComboBox*>("smartTaxUnit")->currentIndex(),0);QVERIFY(workspace->ResultHtml().isEmpty());
+        QVERIFY(workspace->findChild<QLabel*>("smartTaxStatus")->isVisible());
+        auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);calculate->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+        const QString previous=workspace->ResultHtml();
+        QTemporaryDir dir;const auto bad=dir.filePath("bad.xlsx");QFile file(bad);QVERIFY(file.open(QIODevice::WriteOnly));file.write("bad");file.close();
+        Choose(bad);open->click();QCOMPARE(cash->text(),QString("12345.67"));QCOMPARE(workspace->ResultHtml(),previous);
+        Choose(QFINDTESTDATA("closure-balance/quarter-wan.xlsx"));open->click();QVERIFY(workspace->ResultHtml().isEmpty());
+        QCOMPARE(cash->text(),QString("12345.67"));
+        // Optional local acceptance input; never store customer data in the repo.
+        if(!qgetenv("SYY_CLOSURE_PRIVATE_PDF").isEmpty()) {
+            QFile oracle(QString::fromLocal8Bit(qgetenv("SYY_CLOSURE_PRIVATE_ORACLE")));
+            QVERIFY(oracle.open(QIODevice::ReadOnly));const auto expected=QJsonDocument::fromJson(oracle.readAll()).object();
+            QCOMPARE(expected.size(),18);
+            Choose(QString::fromLocal8Bit(qgetenv("SYY_CLOSURE_PRIVATE_PDF")));open->click();
+            for(auto it=expected.begin();it!=expected.end();++it) {
+                const auto input=workspace->findChild<QLineEdit*>("smartTaxInput_"+it.key());QVERIFY(input);
+                QVERIFY2(input->text()==QString::number(it.value().toDouble(),'f',2),qPrintable(it.key()+QStringLiteral(" private source mismatch")));
+            }
+            qInfo("Private source acceptance: all 18 balances autofilled correctly without confirmation.");
+        }
     }
-    void unitScenarioAndAuthorization(){
+    void changedInputsAndAuthorizationRejectStaleFill(){
         WorkAuthorization authorization;authorization.Grant({"smart-tax"},60000);
-        MainWindow window(nullptr,&authorization);window.show();
-        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("company-closure"));
-        workspace->findChild<QComboBox*>("smartTaxUnit")->setCurrentIndex(1);
-        auto open=workspace->findChild<QPushButton*>("closureImportBalances");
-        QTimer::singleShot(50,[workspace](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();dialog->SetWorkbook(Example(),"synthetic.xlsx");dialog->findChild<QComboBox*>("closureUnit")->setCurrentIndex(2);ClearDash(*dialog);dialog->findChild<QCheckBox*>("closureReviewed")->setChecked(true);dialog->findChild<QPushButton*>("closureApply")->click();});
-        open->click();QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_cash")->text(),QString("12345.67"));QVERIFY(workspace->ResultHtml().isEmpty());
-        QTimer::singleShot(50,[workspace,&authorization](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();dialog->SetWorkbook(Example(),"synthetic.xlsx");authorization.Deny();});
-        open->click();QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_cash")->text(),QString("12345.67"));
-        authorization.Grant({"smart-tax"},60000);
-        QTimer::singleShot(50,[workspace](){auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();dialog->SetWorkbook(Example(),"synthetic.xlsx");dialog->findChild<QComboBox*>("closureUnit")->setCurrentIndex(2);ClearDash(*dialog);dialog->findChild<QCheckBox*>("closureReviewed")->setChecked(true);QVERIFY(workspace->OpenScenario("salary"));dialog->findChild<QPushButton*>("closureApply")->click();});
-        open->click();QVERIFY(!workspace->findChild<QLineEdit*>("smartTaxInput_cash"));QVERIFY(workspace->ResultHtml().isEmpty());
+        MainWindow window(nullptr,&authorization);window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("company-closure"));
+        auto cash=workspace->findChild<QLineEdit*>("smartTaxInput_cash");cash->setText("99");
+        OnImportShown hook;qApp->installEventFilter(&hook);
+        hook.action=[cash](){cash->setText("77");};
+        Choose(QFINDTESTDATA("closure-balance/annual-yuan.xlsx"));workspace->findChild<QPushButton*>("closureImportBalances")->click();
+        QVERIFY(hook.ran);QCOMPARE(cash->text(),QString("77"));
+        hook.ran=false;hook.action=[workspace](){
+            auto dialog=workspace->findChild<ClosureBalanceImportDialog*>();QVERIFY(dialog);
+            QTimer::singleShot(0,dialog,&QDialog::reject);
+        };
+        Choose(QFINDTESTDATA("closure-balance/annual-yuan.xlsx"));workspace->findChild<QPushButton*>("closureImportBalances")->click();
+        QVERIFY(hook.ran);QCOMPARE(cash->text(),QString("77"));
+        hook.ran=false;hook.action=[&authorization](){authorization.Deny();};
+        Choose(QFINDTESTDATA("closure-balance/annual-yuan.xlsx"));workspace->findChild<QPushButton*>("closureImportBalances")->click();
+        QVERIFY(hook.ran);QCOMPARE(cash->text(),QString("77"));
+        authorization.Grant({"smart-tax"},60000);hook.ran=false;hook.action=[workspace](){QVERIFY(workspace->OpenScenario("salary"));};
+        Choose(QFINDTESTDATA("closure-balance/annual-yuan.xlsx"));workspace->findChild<QPushButton*>("closureImportBalances")->click();
+        QVERIFY(hook.ran);QVERIFY(!workspace->findChild<QLineEdit*>("smartTaxInput_cash"));QVERIFY(workspace->ResultHtml().isEmpty());
+        qApp->removeEventFilter(&hook);
     }
 };
-QTEST_MAIN(ClosureBalanceTest)
+int main(int argc,char** argv)
+{
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+    QApplication app(argc,argv);
+    ClosureBalanceTest test;
+    return QTest::qExec(&test,argc,argv);
+}
 #include "closure-balance-test.moc"

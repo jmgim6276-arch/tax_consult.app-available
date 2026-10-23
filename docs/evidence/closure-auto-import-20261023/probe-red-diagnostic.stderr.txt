@@ -1,0 +1,4 @@
+FAIL long balance sheet: cash must map to closing R41C3, actual QMap()
+FAIL closing header alias: cash must map to closing R2C3, actual QMap()
+FAIL fixed assets: explicit net balance must beat generic balance, actual QMap()
+Recognition probe failures: 3

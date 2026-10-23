@@ -1,0 +1,9 @@
+{
+  "scope": "local Markdown links and heading anchors; external URLs and machine paths are not verified",
+  "documents": 9,
+  "localLinks": 133,
+  "anchors": 10,
+  "externalMachinePaths": [],
+  "errors": [],
+  "passed": true
+}

@@ -3095,15 +3095,32 @@ void SmartTaxWorkspace::ChangeScenario()
         connect(import,&QPushButton::clicked,this,[this](){
             if(m_authorization && !m_authorization->Allows("smart-tax"))return;
             const auto revision=m_revision;
+            auto fileOptions=QFileDialog::Options();
+            if(QApplication::testAttribute(Qt::AA_DontUseNativeDialogs))fileOptions|=QFileDialog::DontUseNativeDialog;
+            const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("选择注销时点的财报"),QString(),"Financial statements (*.xlsx *.xls *.pdf)",nullptr,fileOptions);
+            if(path.isEmpty())return;
+            if(revision!=m_revision || CurrentScenario().id!="company-closure" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
             ClosureBalanceImportDialog dialog(this);dialog.SetAuthorization(m_authorization);
-            if(dialog.exec()!=QDialog::Accepted)return;
-            if(revision!=m_revision || CurrentScenario().id!="company-closure" || (m_authorization && !m_authorization->Allows("smart-tax"))){ShowError(QStringLiteral("当前任务或权限已变化，请重新导入核对。"));return;}
+            if(!dialog.Start(path))return;
+            if(dialog.exec()!=QDialog::Accepted){
+                if(revision==m_revision && CurrentScenario().id=="company-closure" &&
+                    (!m_authorization || m_authorization->Allows("smart-tax")) && !dialog.Error().isEmpty()) {
+                    m_status->setText(dialog.Error());m_status->show();
+                }
+                return;
+            }
+            if(revision!=m_revision || CurrentScenario().id!="company-closure" || (m_authorization && !m_authorization->Allows("smart-tax"))){
+                if(CurrentScenario().id=="company-closure" && (!m_authorization || m_authorization->Allows("smart-tax"))) {
+                    m_status->setText(QStringLiteral("输入已变化，本次导入未回填，请重新导入。"));m_status->show();
+                }
+                return;
+            }
             const auto values=dialog.Values();
             for(const auto& field:CurrentScenario().fields)if(field.kind==SmartTaxField::Money){
                 auto edit=qobject_cast<QLineEdit*>(m_inputs.value(field.id));if(!edit)continue;
-                edit->setText(values.contains(field.id)?QString::number(values[field.id]/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),'f',m_currentUnit==SmartTaxRequest::Yuan?2:6):QString());
+                edit->setText(QString::number(values.value(field.id,0),'f',2));
             }
-            Invalidate();m_status->setText(QStringLiteral("已回填 %1 项；未映射项已清空，请补齐并核对后再分析。").arg(values.size()));
+            Invalidate();m_status->setText(QStringLiteral("已按元回填全部18项，空白或缺少的金额已填0。"));m_status->show();
         });
     }
     if(batch)BuildBatchPlanningPanel();
