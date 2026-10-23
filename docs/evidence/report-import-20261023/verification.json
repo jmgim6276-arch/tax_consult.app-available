@@ -20,6 +20,7 @@
   "localWorkflow": {"links": 134, "anchors": 10, "errors": 0, "testsPassed": 11, "testsSkipped": 0},
   "remoteChecksAtRuntimeSource": {"checkRuns": 3, "conclusions": ["failure", "failure", "failure"], "stepsForLatestJob": 0, "jobLog": "404 BlobNotFound", "annotationEndpoint": "connector endpoint not allowed", "cause": "unknown; no CI pass claim"},
   "remoteTags": {"state": "not synchronized", "nativePush": "exit1 schannel SSL/TLS handshake failed", "local": "annotated tags", "remoteFallback": "same-name checkpoint branches; not tags"},
-  "notVerified": ["Office pixel-level layout", "clean Windows installation", "all external statement formats", "customer acceptance of new package", "complete-product integration", "strict independent historical-report parity"],
-  "release": "Draft PR; no merge, deployment or customer release"
+  "notVerified": ["Office pixel-level layout", "clean Windows installation", "all external statement formats", "complete-product integration", "strict independent historical-report parity"],
+  "userAcceptance": {"date": "2026-10-23", "source": "user reply in delivery conversation", "quote": "ok，验收通过", "scope": "current financial import fix and desktop single-report package 20261023_01", "runtimeSource": "81eccc3a365740483eb41a32d7589d6efb2becd3", "checkpoint": "checkpoint/20261023-financial-import-user-accepted", "documentationBase": "825855aaea04efecbe0ace4679a65dfb066ab8c0", "extraTestingDetailsInferred": false},
+  "release": "User accepted internal module test package; Draft PR remains, no merge/deployment/customer release"
 }
