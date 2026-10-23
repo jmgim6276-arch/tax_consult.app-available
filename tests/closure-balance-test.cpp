@@ -4,6 +4,8 @@
 #include <QPushButton>
 #include <QLineEdit>
 #include <QLabel>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QTimer>
 #include <QFileDialog>
 #include <QPdfWriter>
@@ -11,6 +13,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <functional>
+#include <limits>
 #include "closurebalanceimport.h"
 #include "dialogs/closurebalanceimportdialog.h"
 #include "businessworkbookreader.h"
@@ -138,17 +141,30 @@ private slots:
         FinancialWorksheet sheet("amount",1,12);
         Text(sheet,0,0,"1,234.56");Text(sheet,0,1,QStringLiteral("（1,234.56）"));Text(sheet,0,2,QStringLiteral("－"));
         Text(sheet,0,3,"12,34.56");Text(sheet,0,4,"#VALUE!");Number(sheet,0,5,0.001);
-        Number(sheet,0,6,10000000);Number(sheet,0,7,-10000000);Number(sheet,0,8,10000000.01);
-        Number(sheet,0,9,-10000000.01);Text(sheet,0,10,"invalid");
+        Number(sheet,0,6,1000000000);Number(sheet,0,7,-1000000000);Number(sheet,0,8,1000000000.001);
+        Number(sheet,0,9,-1000000000.001);Text(sheet,0,10,"invalid");
         double value=777;QString error;
         QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(0,0),0,value,error));QCOMPARE(value,777.0);
         QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(0,0),1,value,error));QCOMPARE(value,1234.56);
         QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(1,0),1,value,error));QCOMPARE(value,-1234.56);
         for(int col:{2,11}){QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(col,0),1,value,error));QCOMPARE(value,0.0);}
-        for(int col:{3,4,5,8,9,10})QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(col,0),1,value,error));
-        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(6,0),1,value,error));QCOMPARE(value,10000000.0);
-        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(7,0),1,value,error));QCOMPARE(value,-10000000.0);
+        for(int col:{3,4,8,9,10})QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(col,0),1,value,error));
+        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(5,0),1,value,error));QCOMPARE(value,0.0);
+        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(6,0),1,value,error));QCOMPARE(value,1000000000.0);
+        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(7,0),1,value,error));QCOMPARE(value,-1000000000.0);
         QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(12,0),1,value,error));
+        for(const auto& pair:QList<QPair<double,double>>{{1.005,1.01},{-1.005,-1.01},
+            {1.0049,1.00},{-1.0049,-1.00},{1.0051,1.01},{-1.0051,-1.01},
+            {999999999.994,999999999.99},{999999999.995,1000000000.0}}) {
+            Number(sheet,0,0,pair.first);
+            QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(0,0),1,value,error));QCOMPARE(value,pair.second);
+        }
+        Number(sheet,0,0,-0.0001005);
+        QVERIFY(ClosureBalanceImport::Amount(sheet,QPoint(0,0),10000,value,error));QCOMPARE(value,-1.01);
+        for(double raw:{std::numeric_limits<double>::infinity(),-std::numeric_limits<double>::infinity(),
+            std::numeric_limits<double>::quiet_NaN()}) {
+            Number(sheet,0,0,raw);QVERIFY(!ClosureBalanceImport::Amount(sheet,QPoint(0,0),1,value,error));
+        }
     }
     void ambiguityAndReadErrorsNeverBecomeZeros(){
         QMap<QString,double> values;QString error;auto duplicate=Example();
@@ -166,6 +182,18 @@ private slots:
         QVERIFY(!ClosureBalanceImport::Extract(periods,values,error));QVERIFY(values.isEmpty());
         QVERIFY(!ClosureBalanceImport::Extract(FinancialWorkbook(),values,error));QVERIFY(values.isEmpty());
         FinancialWorksheet large("large",2001,1);QVERIFY(!ClosureBalanceImport::Extract(Book(large),values,error));
+    }
+    void largeBalancesAndFractionalYuan(){
+        auto sheet=Example();
+        Number(sheet,3,2,13579135.268);Number(sheet,5,2,87654321.568);
+        Number(sheet,3,5,-12345678.715);Number(sheet,5,5,54321098.12);
+        QMap<QString,double> values;QString error;
+        QVERIFY2(ClosureBalanceImport::Extract(Book(sheet),values,error),qPrintable(error));
+        QCOMPARE(values["cash"],13579135.27);QCOMPARE(values["totalAssets"],87654321.57);
+        QCOMPARE(values["retainedProfit"],-12345678.72);QCOMPARE(values["totalLiabilities"],54321098.12);
+        ClosureBalanceImportDialog dialog;QSignalSpy accepted(&dialog,&QDialog::accepted);
+        dialog.SetWorkbook(Book(sheet),"anonymous-large.xlsx");QCOMPARE(accepted.count(),1);
+        QCOMPARE(dialog.Values(),values);
     }
     void acceptsWithoutReviewControls(){
         ClosureBalanceImportDialog dialog;QSignalSpy accepted(&dialog,&QDialog::accepted);
@@ -225,13 +253,65 @@ private slots:
             QFile oracle(QString::fromLocal8Bit(qgetenv("SYY_CLOSURE_PRIVATE_ORACLE")));
             QVERIFY(oracle.open(QIODevice::ReadOnly));const auto expected=QJsonDocument::fromJson(oracle.readAll()).object();
             QCOMPARE(expected.size(),18);
+            BusinessWorkbookReader reader;FinancialWorkbook book;QString error;QMap<QString,double> values;
+            QVERIFY2(reader.Read(QString::fromLocal8Bit(qgetenv("SYY_CLOSURE_PRIVATE_PDF")),book,error),qPrintable(error));
+            QVERIFY2(ClosureBalanceImport::Extract(book,values,error),qPrintable(error));
+            for(auto it=expected.begin();it!=expected.end();++it)
+                QVERIFY2(values.value(it.key())==it.value().toDouble(),qPrintable(it.key()+QStringLiteral(" private mapper mismatch")));
             Choose(QString::fromLocal8Bit(qgetenv("SYY_CLOSURE_PRIVATE_PDF")));open->click();
             for(auto it=expected.begin();it!=expected.end();++it) {
                 const auto input=workspace->findChild<QLineEdit*>("smartTaxInput_"+it.key());QVERIFY(input);
                 QVERIFY2(input->text()==QString::number(it.value().toDouble(),'f',2),qPrintable(it.key()+QStringLiteral(" private source mismatch")));
             }
+            for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
+                window.resize(size);QCoreApplication::processEvents();QCOMPARE(window.size(),size);
+                auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
+                QTRY_COMPARE(form->verticalScrollBar()->maximum(),0);QTRY_COMPARE(form->horizontalScrollBar()->maximum(),0);
+                const QRect viewport(form->viewport()->mapToGlobal(QPoint()),form->viewport()->size());
+                for(const char* name:{"companyClosureFooter","companyClosureSection_3"}) {
+                    const auto widget=workspace->findChild<QWidget*>(name);QVERIFY(widget);QVERIFY(widget->isVisible());
+                    QVERIFY2(viewport.contains(QRect(widget->mapToGlobal(QPoint()),widget->size())),name);
+                }
+                // The status is a sibling of the scroll area in the input panel.
+                const auto status=workspace->findChild<QLabel*>("smartTaxStatus");QVERIFY(status->isVisible());
+                QVERIFY(window.rect().contains(QRect(status->mapTo(&window,QPoint()),status->size())));
+            }
+            SmartTaxRequest request;request.scenarioId="company-closure";request.unit=SmartTaxRequest::Yuan;
+            for(auto it=expected.begin();it!=expected.end();++it)request.values[it.key()]=it.value().toDouble();
+            for(const char* id:{"taxpayer","enterprise","region"})
+                request.values[id]=workspace->findChild<QComboBox*>(QString("smartTaxInput_")+id)->currentData().toDouble();
+            const auto reference=SmartTaxEngine::Calculate(request);QVERIFY2(reference.ok,qPrintable(reference.error));
+            for(auto it=expected.begin();it!=expected.end();++it)
+                QVERIFY2(reference.inputsInYuan.value(it.key())==it.value().toDouble(),qPrintable(it.key()+QStringLiteral(" private engine mismatch")));
+            calculate->click();QTRY_COMPARE(workspace->ResultHtml(),reference.reportHtml);
             qInfo("Private source acceptance: all 18 balances autofilled correctly without confirmation.");
         }
+    }
+    void verticalPdfRowNumbersDoNotBecomeBalances(){
+        // Generic PDF layout splits the vertical index header around the period
+        // header row. A blank closing balance must not fall back to its row code.
+        FinancialWorksheet generic(QStringLiteral("资产负债表-PDF-1"),5,4);
+        Text(generic,0,1,QStringLiteral("行"));Text(generic,1,0,QStringLiteral("资产"));
+        Text(generic,1,2,QStringLiteral("期末余额"));Text(generic,1,3,QStringLiteral("年初余额"));
+        Text(generic,2,1,QStringLiteral("次"));Text(generic,3,0,QStringLiteral("货币资金"));
+        Number(generic,3,1,1);Number(generic,3,2,12345.67);Number(generic,3,3,87654.32);
+        Text(generic,4,0,QStringLiteral("资本公积"));Number(generic,4,1,49);
+        QMap<QString,double> values;QString error;
+        QVERIFY2(ClosureBalanceImport::Extract(Book(generic),values,error),qPrintable(error));
+        QCOMPARE(values["capitalReserve"],0.0);QCOMPARE(values["cash"],12345.67);
+        QTemporaryDir directory;const QString path=directory.filePath("vertical-rows.pdf");
+        {QPdfWriter pdf(path);pdf.setResolution(72);QPainter p(&pdf);p.setFont(QFont("SimSun",12));
+            p.drawText(30,30,QStringLiteral("资产负债表 匿名企业 单位：元"));
+            p.drawText(30,62,QStringLiteral("资产"));p.drawText(150,53,QStringLiteral("行"));
+            p.drawText(150,71,QStringLiteral("次"));p.drawText(240,62,QStringLiteral("期末余额"));
+            p.drawText(380,62,QStringLiteral("年初余额"));
+            p.drawText(30,105,QStringLiteral("货币资金"));p.drawText(150,105,"1");
+            p.drawText(240,105,"12345.67");p.drawText(380,105,"87654.32");
+            p.drawText(30,135,QStringLiteral("资本公积"));p.drawText(150,135,"49");p.end();}
+        BusinessWorkbookReader reader;FinancialWorkbook book;
+        QVERIFY2(reader.Read(path,book,error),qPrintable(error));
+        QVERIFY2(ClosureBalanceImport::Extract(book,values,error),qPrintable(error));
+        QCOMPARE(values["cash"],12345.67);QCOMPARE(values["capitalReserve"],0.0);
     }
     void changedInputsAndAuthorizationRejectStaleFill(){
         WorkAuthorization authorization;authorization.Grant({"smart-tax"},60000);

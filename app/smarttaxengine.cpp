@@ -264,8 +264,7 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
     const char* labels[]={"货币资金","应收账款","存货","固定资产","无形资产","其他应收款","短期借款","长期借款","应付账款",
         "应付职工薪酬","应交税费","其他应付款","实收资本","资本公积","盈余公积","未分配利润","资产合计","负债合计"};
     for(int i=0;i<18;++i) {
-        SmartTaxField f=Money(keys[i],labels[i],"注销时点的期末余额；单科目最大 1,000 万元",i<16);
-        f.maximum=10000000;
+        SmartTaxField f=Money(keys[i],labels[i],"注销时点的期末余额，单位元、精确到分；单科目最大 10 亿元",i<16);
         if(i==1 || i==5 || i==8 || i==10 || i==11 || i==15) f.minimum=-f.maximum;
         closure<<f;
     }

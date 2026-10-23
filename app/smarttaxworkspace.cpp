@@ -2982,19 +2982,27 @@ void SmartTaxWorkspace::ChangeScenario()
         auto* groupsLayout=new QVBoxLayout(groups);
         groupsLayout->setContentsMargins(0,0,0,0);groupsLayout->setSpacing(8);
         m_form->addWidget(groups);
-        auto* instruction=Label(QStringLiteral("选择企业类型，填写财务报表中相关数据到以下相应编辑框内，测算企业注销时需要缴纳的税款"),"companyClosureInstruction",groups);
+        auto* instruction=Label(QStringLiteral("导入资产负债表自动回填，或手工填写期末余额（单位：元）"),"companyClosureInstruction",groups);
         instruction->setAlignment(Qt::AlignCenter);groupsLayout->addWidget(instruction);
         QWidget* conditions=new QWidget(groups);conditions->setObjectName("companyClosureSection_0");
         auto* conditionRow=new QHBoxLayout(conditions);
-        conditionRow->setContentsMargins(0,0,0,8);conditionRow->setSpacing(12);
+        conditionRow->setContentsMargins(0,0,0,4);conditionRow->setSpacing(8);
         QWidget* importSlot=new QWidget(conditions);importSlot->setObjectName("companyClosureImportSlot");
         auto* importLayout=new QVBoxLayout(importSlot);importLayout->setContentsMargins(0,0,0,0);
-        conditionRow->addWidget(importSlot,3);
+        conditionRow->addWidget(importSlot,1);
+        const QMap<QString,QString> conditionLabels={{"taxpayer",QStringLiteral("企业类型")},
+            {"enterprise",QStringLiteral("企业属性")},{"region",QStringLiteral("所在地区")}};
         for(const QString& id:{QStringLiteral("taxpayer"),QStringLiteral("enterprise"),QStringLiteral("region")}) {
+            m_fieldLabels.value(id)->setText(conditionLabels.value(id));
             m_fieldLabels.value(id)->setFixedWidth(56);
             m_fieldLabels.value(id)->setWordWrap(false);
-            m_inputs.value(id)->setMinimumWidth(86);
-            conditionRow->addWidget(m_fieldCells.value(id),2);
+            auto* choice=qobject_cast<QComboBox*>(m_inputs.value(id));
+            choice->ensurePolished();int textWidth=0;
+            for(int index=0;index<choice->count();++index)
+                textWidth=qMax(textWidth,choice->fontMetrics().width(choice->itemText(index)));
+            choice->setMinimumWidth(textWidth+40);
+            choice->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+            conditionRow->addWidget(m_fieldCells.value(id));
         }
         groupsLayout->addWidget(conditions);
         const QList<QStringList> balances={
@@ -3005,19 +3013,20 @@ void SmartTaxWorkspace::ChangeScenario()
         for(int index=0;index<balances.size();++index) {
             auto* section=new QWidget(groups);section->setObjectName("companyClosureSection_"+QString::number(index+1));
             auto* sectionLayout=new QHBoxLayout(section);
-            sectionLayout->setContentsMargins(0,12,0,12);sectionLayout->setSpacing(16);
+            sectionLayout->setContentsMargins(0,8,0,8);sectionLayout->setSpacing(16);
             auto* heading=Label(titles.at(index),"smartTaxGroupTitle",section);
             heading->setFixedWidth(84);heading->setAlignment(Qt::AlignCenter);sectionLayout->addWidget(heading);
             auto* fields=new QWidget(section);
             fields->setProperty("fieldIds",balances.at(index));fields->setProperty("columns",3);
             auto* grid=new QGridLayout(fields);grid->setContentsMargins(0,0,0,0);
-            grid->setHorizontalSpacing(20);grid->setVerticalSpacing(10);
+            grid->setHorizontalSpacing(16);grid->setVerticalSpacing(8);
             int position=0;
             for(const QString& id:balances.at(index)) {
                 QLabel* label=m_fieldLabels.value(id);
                 for(const SmartTaxField& field:scenario.fields)if(field.id==id)label->setText(field.label);
                 label->setFixedWidth(84);label->setWordWrap(false);
-                m_inputs.value(id)->setMinimumWidth(64);
+                auto* input=m_inputs.value(id);
+                input->setMinimumWidth(input->fontMetrics().width(QStringLiteral("-1000000000.00"))+24);
                 auto* cellLayout=qobject_cast<QVBoxLayout*>(m_fieldCells.value(id)->layout());
                 auto* row=qobject_cast<QHBoxLayout*>(cellLayout->itemAt(0)->layout());
                 auto* unit=Label(QStringLiteral("元"),"companyClosureYuan",m_fieldCells.value(id));
@@ -3076,7 +3085,7 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(scenario.id=="company-closure"){
         auto* importSlot=findChild<QWidget*>("companyClosureImportSlot");
-        auto import=new QPushButton(QStringLiteral("从资产负债表导入数据"),importSlot);
+        auto import=new QPushButton(QStringLiteral("一键从【资产负债表】导入以下数据"),importSlot);
         import->setObjectName("closureImportBalances");importSlot->layout()->addWidget(import);
         m_supportRow->hide();m_status->hide();
         m_calculate->setText(QStringLiteral("出具注销算税报告"));
@@ -3120,7 +3129,7 @@ void SmartTaxWorkspace::ChangeScenario()
                 auto edit=qobject_cast<QLineEdit*>(m_inputs.value(field.id));if(!edit)continue;
                 edit->setText(QString::number(values.value(field.id,0),'f',2));
             }
-            Invalidate();m_status->setText(QStringLiteral("已按元回填全部18项，空白或缺少的金额已填0。"));m_status->show();
+            Invalidate();m_status->setText(QStringLiteral("已按元回填18项，金额四舍五入到分，空白或缺项已填0。"));m_status->show();
         });
     }
     if(batch)BuildBatchPlanningPanel();

@@ -3,6 +3,7 @@
 #include <QSet>
 #include <QStringList>
 #include <cmath>
+#include <limits>
 
 namespace {
 QString Key(QString text)
@@ -65,6 +66,12 @@ SheetMapping MapSheet(const FinancialWorksheet& sheet)
             const int role=HeaderRole(text);if(role)headers[col]=role;
             if(QStringList{QStringLiteral("资产"),QStringLiteral("负债与权益"),QStringLiteral("负债和所有者权益"),QStringLiteral("项目")}.contains(text))sectionColumns.insert(col);
             if(QStringList{QStringLiteral("行次"),QStringLiteral("行号"),QStringLiteral("序号"),QStringLiteral("附注")}.contains(text))rowNumberColumns.insert(col);
+            // A narrow PDF column can print 行 and 次 on separate lines with
+            // the period header between them. Its numeric row codes must never
+            // supply a missing amount via the adjacent-column compensation.
+            if(pdf && text==QStringLiteral("行"))
+                for(int next=row+1;next<=qMin(row+2,sheet.lastRow()-1);++next)
+                    if(Key(sheet.readText(next,col))==QStringLiteral("次"))rowNumberColumns.insert(col);
         }
         for(int col=0;col<sheet.lastColumn();++col) {
             const QString label=Key(sheet.readText(row,col)),id=FieldId(label);
@@ -152,9 +159,15 @@ bool ClosureBalanceImport::Amount(const FinancialWorksheet& sheet,const QPoint& 
         error=QStringLiteral("金额单元格有错误，无法自动回填。");return false;
     }
     const double amount=value*unit;
-    if(!std::isfinite(amount) || std::abs(amount)>10000000){error=QStringLiteral("金额超出本场景单科目 1,000 万元范围。");return false;}
-    if(std::abs(amount*100-std::round(amount*100))>0.0001){error=QStringLiteral("换算后的金额需精确到分。");return false;}
-    yuan=std::round(amount*100)/100;return true;
+    // Check the original amount before rounding so an excessive source cannot
+    // round back into range. Match the closure scene's existing Money ceiling.
+    if(!std::isfinite(amount) || std::abs(amount)>1000000000){error=QStringLiteral("金额超出本场景单科目 10 亿元范围。");return false;}
+    // The input form and historical report use yuan to cents. One ULP toward
+    // the sign corrects binary half-cent representation (e.g. +/-1.005).
+    const double cents=amount*100;
+    yuan=std::round(std::nextafter(cents,std::copysign(std::numeric_limits<double>::infinity(),cents)))/100;
+    if(yuan==0)yuan=0; // Do not display negative zero for a tiny credit balance.
+    return true;
 }
 bool ClosureBalanceImport::Extract(const FinancialWorkbook& workbook,QMap<QString,double>& values,QString& error)
 {

@@ -10,6 +10,7 @@
 #include <QTextBrowser>
 #include <QTemporaryDir>
 #include <QToolButton>
+#include <QStyleOptionComboBox>
 #include "companyclosureui.h"
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
@@ -97,6 +98,7 @@ private slots:
         window.show();QTest::qWait(60);
         for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
             window.resize(size);QCoreApplication::processEvents();
+            QCOMPARE(window.size(),size);
             auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
             QTRY_COMPARE(form->verticalScrollBar()->maximum(),0);
             QTRY_COMPARE(form->horizontalScrollBar()->maximum(),0);
@@ -118,6 +120,18 @@ private slots:
 
             auto import=workspace->findChild<QPushButton*>("closureImportBalances");QVERIFY(import);
             QVERIFY2(viewport.contains(QRect(import->mapToGlobal(QPoint()),import->size())),"balance import action is clipped");
+            for(const char* id:{"taxpayer","enterprise","region"}) {
+                auto field=cell(id);QVERIFY(field);
+                auto label=field->findChild<QLabel*>("smartTaxFieldLabel");QVERIFY(label);
+                QVERIFY2(label->fontMetrics().width(label->text())<=label->contentsRect().width(),qPrintable(label->text()));
+                auto choice=field->findChild<QComboBox*>();QVERIFY(choice);
+                for(int index=0;index<choice->count();++index) {
+                    choice->setCurrentIndex(index);QCoreApplication::processEvents();
+                    QStyleOptionComboBox option;option.initFrom(choice);option.rect=choice->rect();
+                    const QRect edit=choice->style()->subControlRect(QStyle::CC_ComboBox,&option,QStyle::SC_ComboBoxEditField,choice);
+                    QVERIFY2(choice->fontMetrics().width(choice->currentText())<=edit.width(),qPrintable(id+QStringLiteral(" choice is clipped")));
+                }
+            }
             for(QWidget* cell:workspace->findChildren<QWidget*>())
                 if(cell->objectName().startsWith(QStringLiteral("smartTaxField_")) && cell->isVisible())
                     QVERIFY2(viewport.contains(QRect(cell->mapToGlobal(QPoint()),cell->size())),
