@@ -48,3 +48,11 @@ CI与本机验证分别记录：PR146最终head的regression-checks仍为FAILURE
 业务源码回退`2dfc08fda9b6a750fe7060828d6166358ebc8ce2`时另建工作区，保留当前现场。运行回退使用整个`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261017_existing_fix_02`，不得只换EXE。
 
 02现役包、existing_fix_02回退包、全部分支/worktree、旧候选和失败证据均保留。清场候选及必须保留项见[收尾凭证](knowledge-closeout-20261021.md#清场预览)；本轮未删除、重命名或停服，Codex生成记忆只读。下一步由新协调会话执行接管核对、登记新投递地址并发回执，然后接收用户的具体业务任务；02包用户试用继续。清理、客户发布及后续业务PR合并分别按授权处理。
+
+## Issue97 模块阶段：进销项报告直接打开（2026-10-23）
+
+本分支实现[Issue97](https://github.com/jmgim6276-arch/caishui-suiyue/issues/97)：生成成功后调用默认浏览器打开实际 HTML，移除“查看已生成报告”及中间弹窗；打开失败提示保存路径，失效/重复请求与已撤销权限不自动打开。原 HTML/PPTX 生成器、金额、商品周转及财税流程保持。共享范围已获[协调确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/97#issuecomment-6356553501)。
+
+源码检查点 `checkpoint/20261023-invoice-report-auto-open`；base/源码回退 `2030657e91e297396b04c0c3f53bd312278d2128`。实际Qt定向11P、票据完整主窗5P、预览4P、财税queued3P及工作区状态回归通过（QtTest计数含初始化/清理，0跳过）；Release business_engine 编译退出0。原始失败与测试边界见[模块证据](evidence/invoice-report-auto-open-20261023/README.md)。未新增截图或原报告等价结论。
+
+统一02运行包和上述入口仍保持 `33b6de3b8532541433c8d59cef46ad1b3ce77f72`。独立候选计划 `CaishuiDev/packages/Caishui_20261023_invoice_report_auto_open_01/START_ABSOLUTE.cmd`，当前待封包校验；不能用源码通过替代候选运行验证。下一步绑定该源码检查点封包、执行前后身份校验与运行检查，提交草稿PR并交用户试用；未合并、未发布、未清理。

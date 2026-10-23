@@ -1,0 +1,31 @@
+********* Start testing of InvoiceReportAutoOpenTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : InvoiceReportAutoOpenTest::initTestCase()
+FAIL!  : InvoiceReportAutoOpenTest::validHtmlOpensOnce(report-directory) Compared values are not the same
+   Actual   (opened.size()): 0
+   Expected (1)            : 1
+..\..\tests\invoice-report-auto-open-test.cpp(51) : failure location
+FAIL!  : InvoiceReportAutoOpenTest::validHtmlOpensOnce(direct-html) Compared values are not the same
+   Actual   (opened.size()): 0
+   Expected (1)            : 1
+..\..\tests\invoice-report-auto-open-test.cpp(51) : failure location
+FAIL!  : InvoiceReportAutoOpenTest::invalidOutputDoesNotOpen(missing) Compared values are not the same
+   Actual   (workspace.findChild<QLabel*>("statusTitle")->text()): "\u751F\u6210\u8BE6\u7EC6\u62A5\u544A"
+   Expected (QStringLiteral("报告文件不可用"))            : "\u62A5\u544A\u6587\u4EF6\u4E0D\u53EF\u7528"
+..\..\tests\invoice-report-auto-open-test.cpp(80) : failure location
+FAIL!  : InvoiceReportAutoOpenTest::invalidOutputDoesNotOpen(empty) Compared values are not the same
+   Actual   (workspace.findChild<QLabel*>("statusTitle")->text()): "\u751F\u6210\u8BE6\u7EC6\u62A5\u544A"
+   Expected (QStringLiteral("报告文件不可用"))            : "\u62A5\u544A\u6587\u4EF6\u4E0D\u53EF\u7528"
+..\..\tests\invoice-report-auto-open-test.cpp(80) : failure location
+FAIL!  : InvoiceReportAutoOpenTest::invalidOutputDoesNotOpen(whitespace) Compared values are not the same
+   Actual   (workspace.findChild<QLabel*>("statusTitle")->text()): "\u751F\u6210\u8BE6\u7EC6\u62A5\u544A"
+   Expected (QStringLiteral("报告文件不可用"))            : "\u62A5\u544A\u6587\u4EF6\u4E0D\u53EF\u7528"
+..\..\tests\invoice-report-auto-open-test.cpp(80) : failure location
+FAIL!  : InvoiceReportAutoOpenTest::invalidOutputDoesNotOpen(wrong-format) Compared values are not the same
+   Actual   (workspace.findChild<QLabel*>("statusTitle")->text()): "\u751F\u6210\u8BE6\u7EC6\u62A5\u544A"
+   Expected (QStringLiteral("报告文件不可用"))            : "\u62A5\u544A\u6587\u4EF6\u4E0D\u53EF\u7528"
+..\..\tests\invoice-report-auto-open-test.cpp(80) : failure location
+PASS   : InvoiceReportAutoOpenTest::invalidatedAndFailedRequestsDoNotOpen()
+PASS   : InvoiceReportAutoOpenTest::cleanupTestCase()
+Totals: 3 passed, 6 failed, 0 skipped, 0 blacklisted, 3187ms
+********* Finished testing of InvoiceReportAutoOpenTest *********

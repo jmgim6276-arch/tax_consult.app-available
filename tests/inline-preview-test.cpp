@@ -3,6 +3,7 @@
 #include "analysisresultwidget.h"
 #include "fileslotwidget.h"
 #include <QApplication>
+#include <QDesktopServices>
 #include <QFile>
 #include <QImage>
 #include <QLabel>
@@ -18,7 +19,12 @@
 class PreviewTests : public QObject
 {
     Q_OBJECT
+    QList<QUrl> opened;
+public slots:
+    void Capture(const QUrl& url) { opened.append(url); }
 private slots:
+    void init() { opened.clear(); QDesktopServices::setUrlHandler("file", this, "Capture"); }
+    void cleanup() { QDesktopServices::unsetUrlHandler("file"); }
     void documentAndAnimation();
     void invoiceLifecycle();
 };
@@ -94,7 +100,8 @@ void PreviewTests::invoiceLifecycle()
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     QList<FileRequirement> files;
-    files << FileRequirement("invoices", QStringLiteral("合成发票"), QString(), QStringList() << "xlsx");
+    files << FileRequirement("purchase", QStringLiteral("合成进项"), QString(), QStringList() << "xlsx")
+          << FileRequirement("sales", QStringLiteral("合成销项"), QString(), QStringList() << "xlsx");
     AnalysisWorkspace workspace(AnalysisModuleDefinition("purchase-sales-invoices", QStringLiteral("票据分析"), QString(), files));
     connect(&workspace, &AnalysisWorkspace::ValidationRequested, &workspace,
             [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) { workspace.SetValidationResult(id, true, "valid"); });
@@ -102,7 +109,7 @@ void PreviewTests::invoiceLifecycle()
     connect(&workspace, &AnalysisWorkspace::GenerationRequested, &workspace,
             [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) { request = id; });
     QSignalSpy reviews(&workspace, &AnalysisWorkspace::ReviewRequested);
-    workspace.SetPreviewReadyState(QStringList() << "synthetic-invoices.xlsx");
+    workspace.SetPreviewReadyState(QStringList() << "synthetic-purchase.xlsx" << "synthetic-sales.xlsx");
     workspace.findChild<QPushButton*>("primaryButton")->click();
     QVERIFY(request != 0);
     QCOMPARE(reviews.count(), 0);
@@ -115,22 +122,19 @@ void PreviewTests::invoiceLifecycle()
     workspace.SetReportReady(request + 1, temp.path());
     QVERIFY(preview->isHidden());
     workspace.SetReportReady(request, temp.path());
-    QVERIFY(!preview->isHidden() && preview->IsExpanded());
+    QCOMPARE(opened.size(), 1);
+    QCOMPARE(opened.first(), QUrl::fromLocalFile(file.fileName()));
+    QVERIFY(preview->isHidden());
     QCOMPARE(pages->currentIndex(), 0);
-    QCOMPARE(preview->ReportPath(), file.fileName());
-    preview->findChild<QPushButton*>("inlinePreviewFullView")->click();
-    QCOMPARE(pages->currentIndex(), 1);
-    AnalysisResultWidget* result = workspace.findChild<AnalysisResultWidget*>();
-    QCOMPARE(result->findChild<QTextBrowser*>()->accessibleName(), QStringLiteral("票据分析报告"));
-    QVERIFY(result->findChild<QTextBrowser*>()->toPlainText().contains("321.09"));
-    QVERIFY(result->findChild<QPushButton*>("exportReportButton")->isHidden()
-            || !result->findChild<QPushButton*>("exportReportButton")->isVisibleTo(result));
-    result->findChild<QPushButton*>("secondaryButton")->click();
-    QCOMPARE(pages->currentIndex(), 0);
-    QVERIFY(preview->IsExpanded());
+    QVERIFY(!workspace.findChild<QPushButton*>("invoiceViewReport"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QVERIFY(file.readAll().contains("321.09"));
+    file.close();
     workspace.findChild<FileSlotWidget*>()->SetFilePath("another-company.xlsx");
     QVERIFY(preview->isHidden() && preview->ReportPath().isEmpty());
-    QVERIFY(!workspace.SelectedParameters().IsComplete());
+    QCOMPARE(workspace.SelectedParameters().industry, QString("manufacturing"));
+    workspace.SetReportReady(request, temp.path());
+    QCOMPARE(opened.size(), 1);
 }
 
 int main(int argc, char** argv)
