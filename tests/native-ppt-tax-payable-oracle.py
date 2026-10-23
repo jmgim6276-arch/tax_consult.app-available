@@ -1,5 +1,6 @@
 """Execute actual original GenYJSF instructions; compare native maps and real decks."""
 from pathlib import Path
+_label_oracle = __import__('runpy').run_path(str(Path(__file__).with_name('report-label-oracle-support.py')))
 from types import SimpleNamespace
 from zipfile import ZipFile
 import json
@@ -38,10 +39,10 @@ def read(path):
 
 cases=files=0
 for path in sorted(root.glob('case-*.json')):
-    data=json.loads(path.read_text(encoding='utf8'))
+    data=_label_oracle['body_only'](json.loads(path.read_text(encoding='utf8')))
     code=textwrap.dedent('\n'.join(data['lines']))
     slides=Slides();scope={'prs':SimpleNamespace(slides=slides),'os':os,'Pt':Pt,'Cm':Cm}
-    exec(code,scope)
+    _label_oracle['execute'](code,scope)
     actual={index:{r.key:{'text':r.text,'fontSize':int(r.font.size.pt*100) if r.font.size else 0} for r in page.runs if r.changed}
             for index,page in slides.pages.items()}
     expected={r['slide']:r['values'] for r in data['replacements']}
@@ -51,7 +52,7 @@ for path in sorted(root.glob('case-*.json')):
     if not data['decks']:continue
     for theme in ('commercial','dark','red','green','white'):
         prs=Presentation(str(templates/('sw_'+theme+'.pptx')))
-        exec(code,{'prs':prs,'os':os,'Pt':Pt,'Cm':Cm})
+        _label_oracle['execute'](code,{'prs':prs,'os':os,'Pt':Pt,'Cm':Cm})
         deleted=set(data['originalDeleted'])|set(range(1,75))|set(range(88,107))
         for index in sorted(deleted,reverse=True):
             entry=prs.slides._sldIdLst[index];prs.part.drop_rel(entry.rId);prs.slides._sldIdLst.remove(entry)

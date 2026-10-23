@@ -1,5 +1,6 @@
 """Compare actual legacy instructions, detail rows and saved chapter XML."""
 from pathlib import Path
+_label_oracle = __import__('runpy').run_path(str(Path(__file__).with_name('report-label-oracle-support.py')))
 from types import SimpleNamespace
 from zipfile import ZipFile
 import copy
@@ -40,7 +41,7 @@ def read(path):
         return [canonical(ET.fromstring(z.read(posixpath.normpath('ppt/'+rels[p.attrib['{'+ns['r']+'}id']])))) for p in entries]
 cases=files=rows=continued=0
 for path in sorted(root.glob('case-*.json')):
-    data=json.loads(path.read_text(encoding='utf8'));code=textwrap.dedent('\n'.join(data['lines']))
+    data=_label_oracle['body_only'](json.loads(path.read_text(encoding='utf8')));code=textwrap.dedent('\n'.join(data['lines']))
     slides=Slides();tables=[];continuations=[]
     def table(prs,page,values):tables.append({'slide':page,'rows':values})
     def queue(prs,template,first,level,two,paragraphs):
@@ -56,7 +57,7 @@ for path in sorted(root.glob('case-*.json')):
                 for run in slides[page].runs:
                     if run.key in result:run.text=result[run.key]['text'];run.font.size=Pt(result[run.key]['fontSize']/100) if small else None
     scope={'prs':SimpleNamespace(slides=slides),'os':os,'Pt':Pt,'Cm':Cm,'insert_table_data':table,'queue_tax_risk_pages':queue,'input_ppt':''}
-    exec(code,scope)
+    _label_oracle['execute'](code,scope)
     actual={index:{r.key:{'text':r.text,'fontSize':int(r.font.size.pt*100) if r.font.size else 0} for r in page.runs if r.changed} for index,page in slides.pages.items()}
     expected={r['slide']:r['values'] for r in data['replacements']}
     assert actual==expected,(path,'text, placeholder or font mismatch')
@@ -68,8 +69,8 @@ for path in sorted(root.glob('case-*.json')):
     for theme in ('commercial','dark','red','green','white'):
         template=templates/('sw_'+theme+'.pptx');prs=Presentation(str(template))
         scope=dict(helper,prs=prs,input_ppt=str(template),os=os,Pt=Pt,Cm=Cm,copy=copy,RGBColor=RGBColor,parse_xml=parse_xml)
-        exec((root/'table-helper.py').read_text(encoding='utf8'),scope)
-        exec(code,scope)
+        _label_oracle['execute']((root/'table-helper.py').read_text(encoding='utf8'),scope)
+        _label_oracle['execute'](code,scope)
         deleted=set(data['originalDeleted'])|set(range(1,14))|set(range(32,107))
         for index in sorted(deleted,reverse=True):
             entry=prs.slides._sldIdLst[index];prs.part.drop_rel(entry.rId);prs.slides._sldIdLst.remove(entry)

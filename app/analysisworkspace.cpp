@@ -519,14 +519,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         m_invoiceTurnoverPanel = new InvoiceTurnoverPanel(this);
         m_invoiceTurnoverPanel->SetAuthorization(m_invoiceAuthorization);
         actionLayout->addWidget(m_invoiceTurnoverPanel, 0, 1, Qt::AlignCenter);
-        QDialog* reportDialog = new QDialog(this);
-        connect(m_inlinePreview, &InlinePreviewWidget::FullViewRequested, reportDialog, &QDialog::accept);
-        reportDialog->setWindowTitle(QStringLiteral("进销项分析报告")); reportDialog->resize(980, 700);
-        QVBoxLayout* reportLayout = new QVBoxLayout(reportDialog); reportLayout->addWidget(m_inlinePreview);
-        m_invoiceReportButton = new QPushButton(QStringLiteral("查看已生成报告"), this);
-        m_invoiceReportButton->setObjectName("invoiceViewReport"); m_invoiceReportButton->setEnabled(false);
-        connect(m_invoiceReportButton, &QPushButton::clicked, reportDialog, &QDialog::exec);
-        actionLayout->addWidget(m_invoiceReportButton, 0, 2, Qt::AlignCenter);
+        m_inlinePreview->hide();
         m_statusBanner->setMinimumHeight(36);
         m_stepIndicator->hide();
     }
@@ -763,6 +756,13 @@ void AnalysisWorkspace::SetReportReady(quint64 requestId, const QString& reportP
     if (requestId == 0 || requestId != m_activeGenerationRequest)
         return;
 
+    if (m_invoicePanel && m_invoiceAuthorization
+            && !m_invoiceAuthorization->Allows(QStringLiteral("purchase-sales-invoices")))
+    {
+        SetModuleError(requestId, QStringLiteral("此模块当前无有效权限，请重新连接账号服务。"));
+        return;
+    }
+
     m_activeGenerationRequest = 0;
     m_generating = false;
     m_reportReady = false;
@@ -777,6 +777,13 @@ void AnalysisWorkspace::SetReportReady(quint64 requestId, const QString& reportP
         m_generatedFile = m_inlinePreview->ReportPath();
         m_resultPage->SetDocument(m_inlinePreview->PreviewHtml(), m_generatedFile);
         SetStatus("success", QStringLiteral("报告已生成"), QStringLiteral("保存位置：%1").arg(reportPath));
+        if (m_invoicePanel)
+        {
+            m_inlinePreview->hide();
+            if (!QDesktopServices::openUrl(QUrl::fromLocalFile(m_generatedFile)))
+                SetStatus("warning", QStringLiteral("报告已生成，未能打开浏览器"),
+                          QStringLiteral("请检查默认浏览器，或手动打开：%1").arg(m_generatedFile));
+        }
     }
     else
     {
@@ -1113,7 +1120,6 @@ void AnalysisWorkspace::RefreshGenerateButton()
     m_generateButton->setText(m_generating ? QStringLiteral("正在生成…")
         : (m_financialDashboard ? QStringLiteral("出具财税分析报告")
             : (m_reportReady ? QStringLiteral("重新生成报告") : (m_invoicePanel ? QStringLiteral("生成进销项分析报告") : QStringLiteral("生成报告")))));
-    if (m_invoiceReportButton) m_invoiceReportButton->setEnabled(m_reportReady && !m_generating);
     m_generateButton->setAccessibleDescription(
         enabled ? QStringLiteral("开始生成当前模块的分析报告")
                 : (m_generating ? QStringLiteral("报告正在生成")

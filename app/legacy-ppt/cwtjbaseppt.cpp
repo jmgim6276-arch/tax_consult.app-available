@@ -561,6 +561,8 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
     default:
         break;
     }
+    if (!strPage.isEmpty())
+        vecAllLine.push_back(QStringLiteral("    set_tax_risk_level(slide%1, %2)").arg(strPage).arg(int(efxdj)));
 }
 
 bool CWTJ_Base_ppt::GenMatlibPngPython(vector<QString>& lines, QString& error, QString name, bool whole)

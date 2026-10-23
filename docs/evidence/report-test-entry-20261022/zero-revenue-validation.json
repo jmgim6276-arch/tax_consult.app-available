@@ -1,0 +1,14 @@
+{
+  "sourceBase": "d19c185586f260d5004e7520bc65d0956190db40",
+  "checkpoint": "checkpoint/20261022-zero-revenue-expenses",
+  "customerDataPublished": false,
+  "before": {"singleCompositionExit": 21, "previousGeneratedHtmlExpenseCheckExit": 1},
+  "after": {"singleCompositionCases": 6, "singleCompositionExit": 0,
+    "existingDetailCombinations": 72, "existingDetailExit": 0,
+    "ordinaryFourReportsExit": 0, "ordinaryOutputCheckExit": 0,
+    "syntheticZeroRevenueHtmlAndPptExit": 0, "syntheticOutputCheckExit": 0,
+    "privatePdfWindowsFourExportsExit": 0, "privatePdfAll170AmountCellsMatch": true,
+    "privatePdfActualHtmlAndPptExpenseRowsMatch": true,
+    "ordinaryBusinessBuildExit": 0, "reportEntryBuildExit": 0},
+  "limits": ["Office layout not verified", "desktop package not yet replaced at this source checkpoint"]
+}

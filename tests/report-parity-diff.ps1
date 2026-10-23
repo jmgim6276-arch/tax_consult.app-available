@@ -74,8 +74,8 @@ function Assert-OrderedHeadings {
 }
 
 $candidateRoot = [IO.Path]::GetFullPath($CandidateDirectory)
-$candidateFinancialPath = Join-Path $candidateRoot '财务分析报告.html'
-$candidateTaxPath = Join-Path $candidateRoot '税务风险分析报告.html'
+$candidateFinancialPath = Join-Path $candidateRoot '财务状况分析报告.html'
+$candidateTaxPath = Join-Path $candidateRoot '税务风险评估报告.html'
 $candidateFinancial = Read-RequiredFile $candidateFinancialPath
 $candidateTax = Read-RequiredFile $candidateTaxPath
 $referenceFinancial = Read-RequiredFile $ReferenceFinancialHtml
@@ -129,7 +129,7 @@ if ($hasForbiddenRuntime) {
     throw 'Candidate reports reintroduced a script or Python report dependency.'
 }
 
-foreach ($reportName in @('财务分析报告.pptx', '税务风险分析报告.pptx')) {
+foreach ($reportName in @('财务状况分析报告.pptx', '税务风险评估报告.pptx')) {
     $pptxPath = Join-Path $candidateRoot $reportName
     $missingPptx = -not (Test-Path -LiteralPath $pptxPath -PathType Leaf)
     if ($missingPptx -or (Get-Item -LiteralPath $pptxPath).Length -eq 0) {

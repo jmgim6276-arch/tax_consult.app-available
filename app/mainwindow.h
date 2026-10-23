@@ -23,7 +23,8 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget* parent = 0, WorkAuthorization* authorization = nullptr);
+    explicit MainWindow(QWidget* parent = 0, WorkAuthorization* authorization = nullptr,
+                        bool reportTestOnly = false);
     WorkAuthorization* Authorization() const { return m_authorization; }
 #ifdef CAISHUI_ACCOUNT_CLIENT
     void SetAccountClient(class AccountClient* client);

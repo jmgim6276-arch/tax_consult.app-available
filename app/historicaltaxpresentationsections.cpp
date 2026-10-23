@@ -54,6 +54,12 @@ bool HistoricalTaxPresentationSections::RiskConclusion(const QString& paragraphs
         for(int i=0;i<bullets;++i)put(QString::number(i+1),parts[i],smaller?1200:0);
         put("suggest",parts.last()+QStringLiteral("。"),smaller?1100:0);
     }
+    // Normalize the selected heading run without changing scores/page rules.
+    if(level==efx_nofx || parts.size()==1)
+        put(QStringLiteral("健康"),level==efx_nofx?QStringLiteral("无风险"):
+            (level==efx_dfx?QStringLiteral("低风险"):QStringLiteral("高风险")),0);
+    else if(level==efx_dfx)
+        put(QStringLiteral("中风险"),QStringLiteral("低风险"),0);
     replacement.slide=firstSlide+offset;
     plan.replacements.append(replacement);
     for(int i=0;i<(two?10:9);++i)if(i!=offset)plan.deletedSlides.append(firstSlide+i);

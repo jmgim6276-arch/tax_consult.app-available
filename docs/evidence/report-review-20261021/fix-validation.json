@@ -1,0 +1,37 @@
+{
+  "source_base": "d8690124fd5448a471f9f36c95cefd1b604b4fdb",
+  "checkpoint": "checkpoint/20261022-report-risk-and-validation",
+  "product_source_modified": true,
+  "build": {
+    "configuration": "CONFIG+=business_engine CONFIG+=release CAISHUI_APP_VERSION=0.2.0.1022; optional account_client not enabled",
+    "toolchain": "Qt5.9 MinGW5.3 i686; Release -O2",
+    "qmake_exit": 0,
+    "make_exit": 0,
+    "exe_sha256": "d267796b91659182a7d311d7ad6369b59330907f3d775250f4c247b13f042a71",
+    "full_installed_package_built": false
+  },
+  "result_flow_exit": 0,
+  "direct_html_combinations": 72,
+  "risk_plans": 77,
+  "risk_decks": 770,
+  "risk_pages": 1190,
+  "legacy_body_plans": 133,
+  "whole_slide_xml_pairs": 245,
+  "all_four_real_exports": true,
+  "mixed_all_four_real_exports": true,
+  "negative_controls": [
+    "known pre-fix low/medium discrepancy still fails",
+    "incorrect HTML title still fails"
+  ],
+  "post_render_runtime": {
+    "declared_files": 5564,
+    "unchanged_files": 5564,
+    "failures": []
+  },
+  "limits": [
+    "No Office visual acceptance",
+    "No real user workbook acceptance",
+    "Not full original tool equivalence",
+    "Original package unchanged; no release or deployment"
+  ]
+}

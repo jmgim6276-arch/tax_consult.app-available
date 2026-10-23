@@ -4746,7 +4746,9 @@ void SmartTaxTest::reportValidation()
     r.shareholders[0].generalPartner=true; QVERIFY(SmartTaxEngine::Calculate(r).ok);
     r=Example("company-closure"); r.values["totalLiabilities"]=0; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
     r=Example("company-closure"); r.values["cash"]=-0.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
-    r=Example("company-closure"); r.values["cash"]=10000000.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
+    r=Example("company-closure"); r.values["cash"]=10000000.01; QVERIFY(SmartTaxEngine::Calculate(r).ok);
+    r=Example("company-closure"); r.values["cash"]=1000000000; QVERIFY(SmartTaxEngine::Calculate(r).ok);
+    r=Example("company-closure"); r.values["cash"]=1000000000.01; QVERIFY(!SmartTaxEngine::Calculate(r).ok);
     r=Example("company-closure"); r.values["receivables"]=-10; QVERIFY(SmartTaxEngine::Calculate(r).ok);
 }
 

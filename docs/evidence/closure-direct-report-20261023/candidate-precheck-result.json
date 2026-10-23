@@ -1,0 +1,12 @@
+{
+  "checkedAtUtc": "2026-10-23T08:38:07.974252+00:00",
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_closure_direct_report_01",
+  "sourceCommit": "0eb1c5d74c0ec5cc232aa24fc478db77c31e668a",
+  "manifestSha256": "c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325",
+  "exeSha256": "09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe",
+  "declaredFiles": 5564,
+  "verifiedFiles": 5564,
+  "errors": [],
+  "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+  "passed": true
+}

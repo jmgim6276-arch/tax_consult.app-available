@@ -6,7 +6,7 @@
 class LegacyBusinessAnalysisAdapter : public BusinessAnalysisAdapter
 {
 public:
-    LegacyBusinessAnalysisAdapter();
+    explicit LegacyBusinessAnalysisAdapter(const QString& outputRoot = QString());
     ~LegacyBusinessAnalysisAdapter();
     AnalysisValidationResult PreviewInvoices(const QStringList& files) override;
 

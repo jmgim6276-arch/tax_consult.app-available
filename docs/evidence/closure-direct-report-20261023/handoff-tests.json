@@ -1,0 +1,16 @@
+{
+  "command": [
+    "C:/Users/22865/Documents/CaishuiDev/toolchains/Python311/python.exe",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "development_workflow_test.py",
+    "-v"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+  "returncode": 0,
+  "elapsedSeconds": 0.956
+}

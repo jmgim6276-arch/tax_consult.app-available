@@ -1,0 +1,86 @@
+[
+  {
+    "name": "invoice-report-auto-open-qmake",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Qt\\5.9\\mingw53_32\\bin\\qmake.exe",
+      "tests/invoice-report-auto-open-test.pro",
+      "-o",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-report-auto-open\\Makefile",
+      "CONFIG+=release"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "invoice-report-auto-open-make",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Qt\\Tools\\mingw530_32\\bin\\mingw32-make.exe",
+      "-C",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-report-auto-open",
+      "-j4"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "invoice-report-auto-open-test",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-report-auto-open\\release\\invoice-report-auto-open-test.exe"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "invoice-processing-main-qmake",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Qt\\5.9\\mingw53_32\\bin\\qmake.exe",
+      "app/invoiceprocessingtest.pro",
+      "-o",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-processing-main\\Makefile",
+      "CONFIG+=release"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "invoice-processing-main-make",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Qt\\Tools\\mingw530_32\\bin\\mingw32-make.exe",
+      "-C",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-processing-main",
+      "-j4"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "invoice-processing-main-test",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-processing-main\\release\\invoice-processing-main-test.exe"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "inline-preview-test-qmake",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Qt\\5.9\\mingw53_32\\bin\\qmake.exe",
+      "tests/inline-preview-test.pro",
+      "-o",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\inline-preview-test\\Makefile",
+      "CONFIG+=release"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "inline-preview-test-make",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Qt\\Tools\\mingw530_32\\bin\\mingw32-make.exe",
+      "-C",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\inline-preview-test",
+      "-j4"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "inline-preview-test-test",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\inline-preview-test\\release\\inline-preview-test.exe"
+    ],
+    "exit": 1
+  }
+]

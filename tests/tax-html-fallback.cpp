@@ -22,7 +22,7 @@ bool HistoricalTaxRenderer::Build(const CWBB&, const SWFX_RESULT&,
     {
         QDir parent(QDir(blockedOutput).filePath(QStringLiteral("财税分析报告")));
         for (const QString& run : parent.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
-            QDir(parent.filePath(run)).mkdir(QStringLiteral("税务风险分析报告.html"));
+            QDir(parent.filePath(run)).mkdir(QStringLiteral("税务风险评估报告.html"));
     }
     return false;
 }
@@ -58,7 +58,7 @@ int main(int argc, char** argv)
             || error.isEmpty() || !output.isEmpty()) return 2;
     error.clear();
     if (!render(etheme_lively) || calls != 1 || !error.isEmpty()) return 3;
-    QFile htmlFile(QDir(output).filePath(QStringLiteral("税务风险分析报告.html")));
+    QFile htmlFile(QDir(output).filePath(QStringLiteral("税务风险评估报告.html")));
     if (!htmlFile.open(QIODevice::ReadOnly)) return 4;
     const QString html = QString::fromUtf8(htmlFile.readAll());
     htmlFile.close();

@@ -192,7 +192,7 @@ QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style
 }
 }
 
-MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
+MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool reportTestOnly)
     : QMainWindow(parent),
       m_moduleList(0),
       m_workspaceStack(0),
@@ -329,9 +329,11 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
 
     const QList<AnalysisModuleDefinition> modules = ModuleCatalog::DefaultModules();
     for (const AnalysisModuleDefinition& definition : modules)
-        RegisterModule(definition);
+        if (!reportTestOnly || definition.id == QStringLiteral("financial-statements"))
+            RegisterModule(definition);
     m_moduleList->setFixedHeight(m_moduleList->count() * 54 + 8);
 
+    if (!reportTestOnly) {
     m_reportCenterPage = new ReportCenterPage([this](const QString& moduleId,
             const QString& reportId) { OpenReportEntry(moduleId, reportId); }, m_workspaceStack);
     m_workspaceStack->addWidget(m_reportCenterPage);
@@ -351,6 +353,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
     accountLayout->addStretch();
     m_workspaceStack->addWidget(m_accountPage);
 #endif
+    }
 
     connect(m_moduleList, &QListWidget::currentRowChanged,
             this, &MainWindow::ActivateModule);
@@ -366,6 +369,12 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization)
 
     if (m_moduleList->count() > 0)
         m_moduleList->setCurrentRow(0);
+    if (reportTestOnly) {
+        setWindowTitle(QStringLiteral("财税报告临时测试"));
+        brand->setText(QStringLiteral("财税报告临时测试"));
+        m_headerSearch->hide();
+        m_sidebar->hide();
+    }
 }
 
 void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)

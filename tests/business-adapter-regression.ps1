@@ -87,7 +87,7 @@ if ($failures.Count -eq 0) {
     if ($legacy -notmatch 'parameters\.Summary\s*\(') {
         $failures.Add('Generated reports do not receive readable analysis-parameter labels.')
     }
-    foreach ($formatEvidence in @('财务分析报告.html', '财务分析报告.pptx', '税务风险分析报告.html', '税务风险分析报告.pptx', '不构成违法、补税或处罚结论')) {
+    foreach ($formatEvidence in @('财务状况分析报告.html', '财务状况分析报告.pptx', '税务风险评估报告.html', '税务风险评估报告.pptx', '不构成违法、补税或处罚结论')) {
         if ($renderer -notmatch [regex]::Escape($formatEvidence)) {
             $failures.Add("Native report renderer is missing: $formatEvidence")
         }

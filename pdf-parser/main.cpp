@@ -85,6 +85,7 @@ struct TextSegment
     double right;
     double bottom;
     double top;
+    QVector<TextGlyph> glyphs;
 };
 
 template <typename FunctionType>
@@ -198,6 +199,8 @@ QVector<TextSegment> BuildSegments(const QVector<TextGlyph>& glyphs)
             current.right = glyph.right;
             current.bottom = glyph.bottom;
             current.top = glyph.top;
+            current.glyphs.clear();
+            current.glyphs.append(glyph);
             haveCurrent = true;
         }
         else
@@ -207,11 +210,53 @@ QVector<TextSegment> BuildSegments(const QVector<TextGlyph>& glyphs)
             current.left = qMin(current.left, glyph.left);
             current.bottom = qMin(current.bottom, glyph.bottom);
             current.top = qMax(current.top, glyph.top);
+            current.glyphs.append(glyph);
         }
     }
     if (haveCurrent && !current.text.trimmed().isEmpty())
         segments.append(current);
     return segments;
+}
+
+bool IsAmountCharacter(QChar c)
+{
+    return c.isDigit() || QStringLiteral(",，.+-()（）").contains(c);
+}
+
+QJsonObject SegmentValue(const TextSegment& segment, bool includeParts = true)
+{
+    QJsonObject value{{"text", segment.text.trimmed()}, {"left", segment.left},
+        {"right", segment.right}, {"bottom", segment.bottom}, {"top", segment.top}};
+    // Preserve the V1 segment and page text. Optional positioned runs let table
+    // readers separate touching amount/subject cells without guessing digits.
+    if (includeParts && !segment.glyphs.isEmpty())
+    {
+        QJsonArray parts;
+        TextSegment part;
+        bool havePart = false;
+        bool numeric = false;
+        for (const TextGlyph& glyph : segment.glyphs)
+        {
+            const bool nextNumeric = IsAmountCharacter(glyph.character);
+            if (!havePart || numeric != nextNumeric)
+            {
+                if (havePart) parts.append(SegmentValue(part, false));
+                part.text = QString(glyph.character);
+                part.left = glyph.left; part.right = glyph.right;
+                part.bottom = glyph.bottom; part.top = glyph.top;
+                numeric = nextNumeric; havePart = true;
+            }
+            else
+            {
+                part.text.append(glyph.character);
+                part.left = qMin(part.left, glyph.left); part.right = qMax(part.right, glyph.right);
+                part.bottom = qMin(part.bottom, glyph.bottom); part.top = qMax(part.top, glyph.top);
+            }
+        }
+        if (havePart) parts.append(SegmentValue(part, false));
+        if (parts.count() > 1) value.insert(QStringLiteral("parts"), parts);
+    }
+    return value;
 }
 
 QJsonObject ParsePdf(const QJsonObject& request)
@@ -343,13 +388,7 @@ QJsonObject ParsePdf(const QJsonObject& request)
         QJsonArray segmentArray;
         for (const TextSegment& segment : segments)
         {
-            QJsonObject value;
-            value.insert(QStringLiteral("text"), segment.text.trimmed());
-            value.insert(QStringLiteral("left"), segment.left);
-            value.insert(QStringLiteral("right"), segment.right);
-            value.insert(QStringLiteral("bottom"), segment.bottom);
-            value.insert(QStringLiteral("top"), segment.top);
-            segmentArray.append(value);
+            segmentArray.append(SegmentValue(segment));
         }
         haveText = haveText || !pageText.trimmed().isEmpty();
 

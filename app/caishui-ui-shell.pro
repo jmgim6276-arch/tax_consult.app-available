@@ -4,6 +4,14 @@ TEMPLATE = app
 HEADERS += propertyrentalpanel.h propertyrentalreport.h
 HEADERS += invoiceturnoverpanel.h
 TARGET = caishui-ui-shell
+contains(CONFIG, report_test_entry) {
+    !contains(CONFIG, business_engine): error(Report test entry requires business_engine)
+    contains(CONFIG, account_client): error(Report test entry is an independent internal test build)
+    TARGET = caishui-report-test
+    DEFINES += CAISHUI_REPORT_TEST_ENTRY
+    SOURCES += reporttestentry.cpp
+    HEADERS += reporttestentry.h
+}
 CONFIG += c++11
 
 isEmpty(CAISHUI_APP_VERSION): CAISHUI_APP_VERSION = 0.2.0.914

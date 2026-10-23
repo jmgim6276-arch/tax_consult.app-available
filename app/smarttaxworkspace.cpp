@@ -2102,7 +2102,7 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->hide();
         m_body->setHandleWidth(0);m_body->setSizes({1,0});return;
     }
-    if(CurrentScenario().id=="company-closure" && m_resultHtml.isEmpty()) {
+    if(CurrentScenario().id=="company-closure") {
         m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
         m_body->widget(1)->hide();m_body->setHandleWidth(0);m_body->setSizes({1,0});return;
     }
@@ -2589,6 +2589,7 @@ void SmartTaxWorkspace::ChangeScenario()
     if(salaryCategory) {m_recordingCategory->move(sample && scenario.id=="annual-planning"?36:35,13);
         m_recordingCategory->raise();}
     const bool companyClosure=scenario.id=="company-closure";
+    m_status->setTextInteractionFlags(companyClosure?Qt::TextSelectableByMouse:Qt::NoTextInteraction);
     findChild<QPushButton*>("smartTaxBack")->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure && scenario.id!="internet-labor");
     m_unitLabel->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure && scenario.id!="internet-labor");
     m_unit->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure && scenario.id!="internet-labor");
@@ -2982,19 +2983,27 @@ void SmartTaxWorkspace::ChangeScenario()
         auto* groupsLayout=new QVBoxLayout(groups);
         groupsLayout->setContentsMargins(0,0,0,0);groupsLayout->setSpacing(8);
         m_form->addWidget(groups);
-        auto* instruction=Label(QStringLiteral("选择企业类型，填写财务报表中相关数据到以下相应编辑框内，测算企业注销时需要缴纳的税款"),"companyClosureInstruction",groups);
+        auto* instruction=Label(QStringLiteral("导入资产负债表自动回填，或手工填写期末余额（单位：元）"),"companyClosureInstruction",groups);
         instruction->setAlignment(Qt::AlignCenter);groupsLayout->addWidget(instruction);
         QWidget* conditions=new QWidget(groups);conditions->setObjectName("companyClosureSection_0");
         auto* conditionRow=new QHBoxLayout(conditions);
-        conditionRow->setContentsMargins(0,0,0,8);conditionRow->setSpacing(12);
+        conditionRow->setContentsMargins(0,0,0,4);conditionRow->setSpacing(8);
         QWidget* importSlot=new QWidget(conditions);importSlot->setObjectName("companyClosureImportSlot");
         auto* importLayout=new QVBoxLayout(importSlot);importLayout->setContentsMargins(0,0,0,0);
-        conditionRow->addWidget(importSlot,3);
+        conditionRow->addWidget(importSlot,1);
+        const QMap<QString,QString> conditionLabels={{"taxpayer",QStringLiteral("企业类型")},
+            {"enterprise",QStringLiteral("企业属性")},{"region",QStringLiteral("所在地区")}};
         for(const QString& id:{QStringLiteral("taxpayer"),QStringLiteral("enterprise"),QStringLiteral("region")}) {
+            m_fieldLabels.value(id)->setText(conditionLabels.value(id));
             m_fieldLabels.value(id)->setFixedWidth(56);
             m_fieldLabels.value(id)->setWordWrap(false);
-            m_inputs.value(id)->setMinimumWidth(86);
-            conditionRow->addWidget(m_fieldCells.value(id),2);
+            auto* choice=qobject_cast<QComboBox*>(m_inputs.value(id));
+            choice->ensurePolished();int textWidth=0;
+            for(int index=0;index<choice->count();++index)
+                textWidth=qMax(textWidth,choice->fontMetrics().width(choice->itemText(index)));
+            choice->setMinimumWidth(textWidth+40);
+            choice->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+            conditionRow->addWidget(m_fieldCells.value(id));
         }
         groupsLayout->addWidget(conditions);
         const QList<QStringList> balances={
@@ -3005,19 +3014,20 @@ void SmartTaxWorkspace::ChangeScenario()
         for(int index=0;index<balances.size();++index) {
             auto* section=new QWidget(groups);section->setObjectName("companyClosureSection_"+QString::number(index+1));
             auto* sectionLayout=new QHBoxLayout(section);
-            sectionLayout->setContentsMargins(0,12,0,12);sectionLayout->setSpacing(16);
+            sectionLayout->setContentsMargins(0,8,0,8);sectionLayout->setSpacing(16);
             auto* heading=Label(titles.at(index),"smartTaxGroupTitle",section);
             heading->setFixedWidth(84);heading->setAlignment(Qt::AlignCenter);sectionLayout->addWidget(heading);
             auto* fields=new QWidget(section);
             fields->setProperty("fieldIds",balances.at(index));fields->setProperty("columns",3);
             auto* grid=new QGridLayout(fields);grid->setContentsMargins(0,0,0,0);
-            grid->setHorizontalSpacing(20);grid->setVerticalSpacing(10);
+            grid->setHorizontalSpacing(16);grid->setVerticalSpacing(8);
             int position=0;
             for(const QString& id:balances.at(index)) {
                 QLabel* label=m_fieldLabels.value(id);
                 for(const SmartTaxField& field:scenario.fields)if(field.id==id)label->setText(field.label);
                 label->setFixedWidth(84);label->setWordWrap(false);
-                m_inputs.value(id)->setMinimumWidth(64);
+                auto* input=m_inputs.value(id);
+                input->setMinimumWidth(input->fontMetrics().width(QStringLiteral("-1000000000.00"))+24);
                 auto* cellLayout=qobject_cast<QVBoxLayout*>(m_fieldCells.value(id)->layout());
                 auto* row=qobject_cast<QHBoxLayout*>(cellLayout->itemAt(0)->layout());
                 auto* unit=Label(QStringLiteral("元"),"companyClosureYuan",m_fieldCells.value(id));
@@ -3076,7 +3086,7 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(scenario.id=="company-closure"){
         auto* importSlot=findChild<QWidget*>("companyClosureImportSlot");
-        auto import=new QPushButton(QStringLiteral("从资产负债表导入数据"),importSlot);
+        auto import=new QPushButton(QStringLiteral("一键从【资产负债表】导入以下数据"),importSlot);
         import->setObjectName("closureImportBalances");importSlot->layout()->addWidget(import);
         m_supportRow->hide();m_status->hide();
         m_calculate->setText(QStringLiteral("出具注销算税报告"));
@@ -3095,15 +3105,32 @@ void SmartTaxWorkspace::ChangeScenario()
         connect(import,&QPushButton::clicked,this,[this](){
             if(m_authorization && !m_authorization->Allows("smart-tax"))return;
             const auto revision=m_revision;
+            auto fileOptions=QFileDialog::Options();
+            if(QApplication::testAttribute(Qt::AA_DontUseNativeDialogs))fileOptions|=QFileDialog::DontUseNativeDialog;
+            const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("选择注销时点的财报"),QString(),"Financial statements (*.xlsx *.xls *.pdf)",nullptr,fileOptions);
+            if(path.isEmpty())return;
+            if(revision!=m_revision || CurrentScenario().id!="company-closure" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
             ClosureBalanceImportDialog dialog(this);dialog.SetAuthorization(m_authorization);
-            if(dialog.exec()!=QDialog::Accepted)return;
-            if(revision!=m_revision || CurrentScenario().id!="company-closure" || (m_authorization && !m_authorization->Allows("smart-tax"))){ShowError(QStringLiteral("当前任务或权限已变化，请重新导入核对。"));return;}
+            if(!dialog.Start(path))return;
+            if(dialog.exec()!=QDialog::Accepted){
+                if(revision==m_revision && CurrentScenario().id=="company-closure" &&
+                    (!m_authorization || m_authorization->Allows("smart-tax")) && !dialog.Error().isEmpty()) {
+                    m_status->setText(dialog.Error());m_status->show();
+                }
+                return;
+            }
+            if(revision!=m_revision || CurrentScenario().id!="company-closure" || (m_authorization && !m_authorization->Allows("smart-tax"))){
+                if(CurrentScenario().id=="company-closure" && (!m_authorization || m_authorization->Allows("smart-tax"))) {
+                    m_status->setText(QStringLiteral("输入已变化，本次导入未回填，请重新导入。"));m_status->show();
+                }
+                return;
+            }
             const auto values=dialog.Values();
             for(const auto& field:CurrentScenario().fields)if(field.kind==SmartTaxField::Money){
                 auto edit=qobject_cast<QLineEdit*>(m_inputs.value(field.id));if(!edit)continue;
-                edit->setText(values.contains(field.id)?QString::number(values[field.id]/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),'f',m_currentUnit==SmartTaxRequest::Yuan?2:6):QString());
+                edit->setText(QString::number(values.value(field.id,0),'f',2));
             }
-            Invalidate();m_status->setText(QStringLiteral("已回填 %1 项；未映射项已清空，请补齐并核对后再分析。").arg(values.size()));
+            Invalidate();m_status->setText(QStringLiteral("已按元回填18项，金额四舍五入到分，空白或缺项已填0。"));m_status->show();
         });
     }
     if(batch)BuildBatchPlanningPanel();
@@ -6452,6 +6479,11 @@ void SmartTaxWorkspace::Calculate()
         }
     }
     m_runningRevision=m_revision;
+    if(request.scenarioId=="company-closure") {
+        m_status->show();
+        m_closureAuthorization=m_authorization;
+        m_closureAuthorizationRevision=m_authorization?m_authorization->Revision():0;
+    }
     m_runningScenarioId=request.scenarioId;
     m_worker=new SmartTaxCalculationThread(request,this);
     connect(m_worker,&QThread::finished,this,&SmartTaxWorkspace::CalculationFinished);
@@ -6474,6 +6506,10 @@ void SmartTaxWorkspace::CalculationFinished()
     const QString currentRequest=retirement?m_retirementPanel->ScenarioId():CurrentScenario().id;
     if(m_runningRevision!=m_revision || m_runningScenarioId!=currentRequest) {
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
+    }
+    if(currentRequest=="company-closure" && (m_authorization!=m_closureAuthorization ||
+        (m_authorization && (m_authorization->Revision()!=m_closureAuthorizationRevision || !m_authorization->Allows("smart-tax"))))) {
+        InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
     }
     if(m_runningScenarioId=="intermediary")
         m_bossElapsed->setText(QStringLiteral("计算耗时：%1秒").arg(m_bossTimer.elapsed()/1000.0,0,'f',2));
@@ -6809,7 +6845,7 @@ void SmartTaxWorkspace::CalculationFinished()
     m_export->setEnabled(true); m_copy->setEnabled(true); m_clearResult->setEnabled(true);
     m_status->setText(QStringLiteral("计算完成；更改任一参数后需重新计算。"));
     if(CurrentScenario().id=="equity-structure") {m_openReport->hide();OpenReport();}
-    if(CurrentScenario().id=="company-closure") {m_body->widget(1)->show();UpdateBodyLayout();}
+    if(CurrentScenario().id=="company-closure") {UpdateBodyLayout();OpenReport();}
     if(IsSampleScenario(CurrentScenario().id)) {
         UpdateBodyLayout();
         if(CurrentScenario().id=="annual-planning") {
@@ -7042,12 +7078,18 @@ void SmartTaxWorkspace::OpenReport()
         return;
     }
     if(!m_previewDirectory) m_previewDirectory=new QTemporaryDir(QDir::tempPath()+"/caishui-smart-tax-XXXXXX");
-    if(!m_previewDirectory->isValid()) { m_status->setText(QStringLiteral("无法创建本地预览目录，请使用保存报告。")); return; }
+    const bool closure=CurrentScenario().id=="company-closure";
+    if(!m_previewDirectory->isValid()) { m_status->setText(closure?
+        QStringLiteral("无法创建临时报告目录，请检查系统临时目录权限和磁盘空间，重启程序后重试。"):
+        QStringLiteral("无法创建本地预览目录，请使用保存报告。")); return; }
     const QString path=m_previewDirectory->filePath(QUuid::createUuid().toString()+".html");
     QString error;
-    if(!SaveResult(path,&error)) { m_status->setText(QStringLiteral("报告预览失败：")+error); return; }
+    if(!SaveResult(path,&error)) { m_status->setText(QStringLiteral("报告预览失败：")+error+
+        (closure?QStringLiteral("；请检查磁盘空间和目录权限后重新出具报告。"):QString())); return; }
     if(!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) {
-        m_status->setText(QStringLiteral("无法打开默认浏览器，请保存 HTML 报告后双击查看。")); return;
+        m_status->setText(closure?QStringLiteral("无法打开默认浏览器。请在关闭程序前复制此临时文件路径到浏览器打开：%1").arg(QDir::toNativeSeparators(path)):
+            QStringLiteral("无法打开默认浏览器，请保存 HTML 报告后双击查看。")); return;
     }
-    m_status->setText(QStringLiteral("已在浏览器打开本次完整报告；需要留存时请保存 HTML 报告。"));
+    m_status->setText(closure?QStringLiteral("已在浏览器打开注销算税报告；需要留存时请在浏览器中另存为，关闭程序后临时文件将移除。"):
+        QStringLiteral("已在浏览器打开本次完整报告；需要留存时请保存 HTML 报告。"));
 }

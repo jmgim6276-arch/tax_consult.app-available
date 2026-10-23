@@ -1,0 +1,27 @@
+[
+  {
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Python311\\python.exe",
+      "scripts/check-development-workflow.py"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"scope\": \"local Markdown links and heading anchors; external URLs and machine paths are not verified\",\n  \"documents\": 9,\n  \"localLinks\": 131,\n  \"anchors\": 10,\n  \"externalMachinePaths\": [],\n  \"errors\": [],\n  \"passed\": true\n}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Python311\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "development_workflow_test.py",
+      "-v"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "test_agent_rule_pointer_and_check_command_fail_when_missing (development_workflow_test.WorkflowTest.test_agent_rule_pointer_and_check_command_fail_when_missing) ... ok\ntest_all_three_pinned_identities_are_checked (development_workflow_test.WorkflowTest.test_all_three_pinned_identities_are_checked) ... ok\ntest_chinese_and_duplicate_heading_links (development_workflow_test.WorkflowTest.test_chinese_and_duplicate_heading_links) ... ok\ntest_cli_exit_and_receipt_preservation (development_workflow_test.WorkflowTest.test_cli_exit_and_receipt_preservation) ... ok\ntest_complete_package_and_same_size_cache_drift (development_workflow_test.WorkflowTest.test_complete_package_and_same_size_cache_drift) ... ok\ntest_examples_and_machine_paths_are_not_verified (development_workflow_test.WorkflowTest.test_examples_and_machine_paths_are_not_verified) ... ok\ntest_invalid_encoding_and_repository_escape_fail (development_workflow_test.WorkflowTest.test_invalid_encoding_and_repository_escape_fail) ... ok\ntest_malformed_manifest_fails_without_traceback (development_workflow_test.WorkflowTest.test_malformed_manifest_fails_without_traceback) ... ok\ntest_missing_file_and_anchor_fail (development_workflow_test.WorkflowTest.test_missing_file_and_anchor_fail) ... ok\ntest_missing_file_fails (development_workflow_test.WorkflowTest.test_missing_file_fails) ... ok\ntest_unsafe_or_duplicate_manifest_entry_fails (development_workflow_test.WorkflowTest.test_unsafe_or_duplicate_manifest_entry_fails) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 1.170s\n\nOK\n"
+  }
+]

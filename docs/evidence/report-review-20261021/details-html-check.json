@@ -1,0 +1,24 @@
+{
+  "command": "native-report-smoke.exe --check-details",
+  "before": {
+    "combinations": 36,
+    "passed": 0,
+    "failures": [
+      "narrative mode 1 omitted both tables",
+      "negative closing asset absent",
+      "parsed zero liability absent"
+    ]
+  },
+  "after": {
+    "combinations": 72,
+    "passed": 72,
+    "units": [
+      "元",
+      "万元"
+    ],
+    "themes": 6,
+    "narrative_modes": 6,
+    "missing_detail_notice": true
+  },
+  "scope": "Direct actual source renderer methods on synthetic parsed model, not parser or Office visual acceptance"
+}

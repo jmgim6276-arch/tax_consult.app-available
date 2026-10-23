@@ -10,6 +10,7 @@ from pathlib import Path
 import posixpath
 import tempfile
 import zipfile
+import re
 from lxml import etree as ET
 
 _RP = 'http://schemas.openxmlformats.org/presentationml/2006/main'
@@ -44,6 +45,34 @@ def _risk_read(path):
         return {name:archive.read(name) for name in archive.namelist()}
 
 
+def set_tax_risk_level(slide, level):
+    """Normalize only the grade in a risk heading, preserving styled runs."""
+    labels = {0: '无风险', 1: '低风险', 2: '高风险'}
+    if level not in labels:
+        raise ValueError('invalid tax risk level')
+    element = getattr(slide, '_element', slide)
+    containers = list(element.iter('{'+_RP+'}sp'))
+    if element.tag == '{'+_RA+'}p':
+        containers = [element]
+    for container in containers:
+        runs = list(container.iter('{'+_RA+'}t'))
+        value = ''.join(run.text or '' for run in runs)
+        match = re.fullmatch(r'税务风险等级\s*[—－:：|\-]+\s*(健康|无风险|低风险|中风险|高风险)\s*', value)
+        if match is None:
+            continue
+        start, end = match.span(1)
+        replacement = labels[level]
+        offset = 0
+        for run in runs:
+            text = run.text or ''
+            left, right = max(start, offset), min(end, offset+len(text))
+            if left < right:
+                # Three-character grades keep their original run boundaries.
+                part = replacement[left-start:right-start] if end-start == len(replacement) else (replacement if left == start else '')
+                run.text = text[:left-offset] + part + text[right-offset:]
+            offset += len(text)
+
+
 def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
     if level not in (1,2) or len(paragraphs)<6:raise ValueError('invalid risk continuation request')
     source=getattr(prs, '_risk_source', None)
@@ -62,6 +91,7 @@ def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
         # Capture original content before the first four-risk page is filled.
         part=slide.part.partname.lstrip('/')
         element=_risk_xml(source[part])
+        set_tax_risk_level(element, level)
         values={str(i+1):text for i,text in enumerate(group)};values['suggest']=advice+'。'
         small=len(group)==1 and len(advice.encode('utf-16-le'))//2>150
         found=set()
@@ -84,6 +114,44 @@ def queue_tax_risk_pages(prs, template, first, level, two, paragraphs):
     original.text=prepared[0][2].text
     queue.extend((anchor,part,_risk_bytes(element)) for _,part,element in prepared[1:])
     prs._risk_queue=queue
+
+
+def queue_financial_detail_pages(prs, index, rows, insert_table_data):
+    """Keep the original nine-row layout and continue instead of clipping."""
+    if index != 6 or len(rows) <= 9 or len(rows) > 1000 or any(len(row) != 2 for row in rows):
+        raise ValueError('invalid financial detail continuation')
+    slide = prs.slides[index]
+    part = slide.part.partname.lstrip('/')
+    tree = slide.shapes._spTree
+    original = copy.deepcopy(tree)
+    prepared = []
+    try:
+        for start in range(0, len(rows), 9):
+            tree[:] = [copy.deepcopy(child) for child in original]
+            group = rows[start:start+9]
+            if not insert_table_data(prs, index, group):
+                raise ValueError('missing financial detail table')
+            table = next(shape.table for shape in slide.shapes if shape.has_table)
+            while len(table.rows) > len(group)+1:
+                table._tbl.remove(table.rows[-1]._tr)
+            for row in list(table.rows)[1:]:
+                row.height = int(0.605 * 914400)
+            prepared.append(_risk_bytes(slide._element))
+        tree[:] = [copy.deepcopy(child) for child in _risk_xml(prepared[0]).find('{'+_RP+'}cSld/{'+_RP+'}spTree')]
+        snapshot = io.BytesIO()
+        prs.save(snapshot)
+        snapshot.seek(0)
+        source = _risk_read(snapshot)
+        if not hasattr(prs, '_risk_source'):
+            prs._risk_source = source
+        queue = getattr(prs, '_risk_queue', [])
+        if len(queue)+len(prepared)-1 > 1000:
+            raise ValueError('too many financial detail pages')
+        queue.extend((part, part, blob, source) for blob in prepared[1:])
+        prs._risk_queue = queue
+    except Exception:
+        tree[:] = [copy.deepcopy(child) for child in original]
+        raise
 
 
 def queue_tax_asset_pages(prs, rows, insert_table_data, chart_paths=None):

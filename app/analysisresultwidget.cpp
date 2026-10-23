@@ -150,8 +150,8 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
         return combo;
     };
     m_reportType = addChoice(QStringLiteral("报告类型"), "reportTypeSelect");
-    m_reportType->addItem(QStringLiteral("财务分析报告"), QStringLiteral("financial"));
-    m_reportType->addItem(QStringLiteral("税务风险分析报告"), QStringLiteral("tax"));
+    m_reportType->addItem(QStringLiteral("财务状况分析报告"), QStringLiteral("financial"));
+    m_reportType->addItem(QStringLiteral("税务风险评估报告"), QStringLiteral("tax"));
     m_format = addChoice(QStringLiteral("文件格式"), "reportFormatSelect");
     m_format->addItem(QStringLiteral("HTML 网页"), QStringLiteral("html"));
     m_format->addItem(QStringLiteral("PPTX 演示文稿"), QStringLiteral("pptx"));
@@ -338,8 +338,8 @@ void AnalysisResultWidget::BuildFinancialPage()
     QHBoxLayout* modeRow = new QHBoxLayout;
     m_reportType = new QComboBox(this);
     m_reportType->setObjectName("reportTypeSelect");
-    m_reportType->addItem(QStringLiteral("财务分析报告"), QStringLiteral("financial"));
-    m_reportType->addItem(QStringLiteral("税务风险分析报告"), QStringLiteral("tax"));
+    m_reportType->addItem(QStringLiteral("财务状况分析报告"), QStringLiteral("financial"));
+    m_reportType->addItem(QStringLiteral("税务风险评估报告"), QStringLiteral("tax"));
     m_reportType->hide();
     m_format = new QComboBox(this);
     m_format->setObjectName("reportFormatSelect");

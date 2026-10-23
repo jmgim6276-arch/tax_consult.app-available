@@ -32,6 +32,8 @@ struct PdfSegment
     double bottom;
     double right;
     double top;
+    QVector<PdfSegment> parts;
+    bool subjectText = false;
 };
 
 struct PdfRow
@@ -160,7 +162,7 @@ double ColumnCoordinate(const PdfSegment& segment)
     return segment.right;
 }
 
-QVector<PdfRow> ClusterRows(QVector<PdfSegment> segments)
+QVector<PdfRow> ClusterRows(QVector<PdfSegment> segments, bool mergeNumbers = true)
 {
     std::sort(segments.begin(), segments.end(), [](const PdfSegment& left, const PdfSegment& right) {
         const double leftMiddle = (left.top + left.bottom) / 2.0;
@@ -213,7 +215,7 @@ QVector<PdfRow> ClusterRows(QVector<PdfSegment> segments)
         std::sort(row.segments.begin(), row.segments.end(), [](const PdfSegment& left, const PdfSegment& right) {
             return left.left < right.left;
         });
-        MergeNumericFragments(row);
+        if (mergeNumbers) MergeNumericFragments(row);
     }
     return rows;
 }
@@ -229,7 +231,7 @@ QString PageSheetName(const QString& pageText, int pageNumber)
     return QStringLiteral("PDF第%1页").arg(pageNumber);
 }
 
-FinancialWorksheet BuildWorksheet(const QString& pageText,
+FinancialWorksheet BuildGenericWorksheet(const QString& pageText,
                                   int pageNumber,
                                   const QVector<PdfSegment>& segments)
 {
@@ -300,6 +302,206 @@ FinancialWorksheet BuildWorksheet(const QString& pageText,
             }
             sheet.SetCell(rowIndex, columnIndex, cell);
         }
+    }
+    return sheet;
+}
+
+QString HeaderText(QString text)
+{
+    return text.remove(QRegExp(QStringLiteral("\\s")));
+}
+
+bool IsSubjectHeader(const QString& text)
+{
+    return text == QStringLiteral("资产") || text == QStringLiteral("项目")
+        || text == QStringLiteral("科目") || text.startsWith(QStringLiteral("负债和所有者权益"))
+        || text.startsWith(QStringLiteral("负债及所有者权益"));
+}
+
+bool IsAmountHeader(const QString& text)
+{
+    return QRegExp(QStringLiteral("^(期末|期初|年初|年末|本月|本年|本期|上期|上年|当期|年终|月末|季末).*(余额|金额|累计|发生额)$"))
+        .exactMatch(text);
+}
+
+// Use the financial table's physical header columns, rather than treating each
+// different subject-label width as a new column. Generic pages retain V1 layout.
+FinancialWorksheet BuildWorksheet(const QString& pageText, int pageNumber,
+                                  const QVector<PdfSegment>& segments)
+{
+    const QVector<PdfRow> originalRows = ClusterRows(segments);
+    QVector<PdfSegment> headers;
+    double headerMiddle = 0;
+    for (const PdfRow& row : originalRows)
+    {
+        QVector<PdfSegment> candidate;
+        int subjects = 0, amounts = 0;
+        for (int i = 0; i < row.segments.count(); ++i)
+        {
+            PdfSegment s = row.segments[i];
+            if (i + 1 < row.segments.count()
+                && HeaderText(s.text).size() == 1 && HeaderText(row.segments[i + 1].text).size() == 1
+                && IsSubjectHeader(HeaderText(s.text + row.segments[i + 1].text)))
+            {
+                const PdfSegment next = row.segments[++i];
+                s.text += next.text; s.right = next.right;
+            }
+            const QString text = HeaderText(s.text);
+            if (IsSubjectHeader(text)) ++subjects;
+            else if (IsAmountHeader(text)) ++amounts;
+            else if (text != QStringLiteral("行次")) continue;
+            candidate.append(s);
+        }
+        if (subjects > 0 && amounts >= 2)
+        {
+            // A narrow row-index header is often printed vertically, above and
+            // below the amount baseline. Join only the exact 行/次 pair in the
+            // same physical column and within this header's font-height band.
+            for (const PdfSegment& first : segments)
+            {
+                if (HeaderText(first.text) != QStringLiteral("行")) continue;
+                const double height = qMax(row.height, first.top - first.bottom);
+                if (qAbs((first.top + first.bottom) / 2 - row.middle) > height * 1.6) continue;
+                for (const PdfSegment& second : segments)
+                {
+                    if (HeaderText(second.text) != QStringLiteral("次")
+                        || first.bottom <= second.bottom
+                        || first.bottom - second.bottom > height * 2
+                        || qAbs(first.left + first.right - second.left - second.right) > height) continue;
+                    PdfSegment joined = first; joined.text = QStringLiteral("行次");
+                    joined.left = qMin(first.left, second.left); joined.right = qMax(first.right, second.right);
+                    joined.bottom = qMin(first.bottom, second.bottom); joined.top = qMax(first.top, second.top);
+                    candidate.append(joined);
+                    break;
+                }
+            }
+            std::sort(candidate.begin(), candidate.end(), [](const PdfSegment& a, const PdfSegment& b) { return a.left < b.left; });
+            headers = candidate; headerMiddle = row.middle; break;
+        }
+    }
+    FinancialWorksheet generic = BuildGenericWorksheet(pageText, pageNumber, segments);
+    if (headers.isEmpty()) return generic;
+
+    QVector<PdfSegment> expanded;
+    for (const PdfSegment& s : segments)
+    {
+        bool consumedHeader = false;
+        if (HeaderText(s.text) == QStringLiteral("行") || HeaderText(s.text) == QStringLiteral("次"))
+            for (const PdfSegment& header : headers)
+                if (HeaderText(header.text) == QStringLiteral("行次")
+                    && s.left >= header.left - 1 && s.right <= header.right + 1
+                    && s.bottom >= header.bottom - 1 && s.top <= header.top + 1) consumedHeader = true;
+        if (consumedHeader) continue;
+        if ((s.top + s.bottom) / 2 >= headerMiddle || s.parts.isEmpty()) expanded.append(s);
+        else
+        {
+            bool subjectText = false;
+            for (PdfSegment part : s.parts)
+            {
+                subjectText = subjectText || !IsNumericFragment(part.text);
+                part.subjectText = subjectText;
+                expanded.append(part);
+            }
+        }
+    }
+    QVector<PdfRow> rows = ClusterRows(expanded, false);
+    QVector<bool> numericRows;
+    for (const PdfRow& row : rows)
+    {
+        bool hasNumber = false;
+        for (const PdfSegment& s : row.segments)
+        { double number; hasNumber = hasNumber || ParseNumericText(s.text, number); }
+        numericRows.append(hasNumber);
+    }
+    // Wrapped subject lines sit above/below the amount's baseline. Attach only
+    // text-only rows within one font height; ordinary table rows stay distinct.
+    for (int r = 0; r < rows.count(); ++r)
+    {
+        if (numericRows[r] || rows[r].middle >= headerMiddle) continue;
+        int target = -1;
+        double best = 1e9;
+        for (int n = qMax(0, r - 2); n < qMin(rows.count(), r + 3); ++n)
+        {
+            const double distance = qAbs(rows[r].middle - rows[n].middle);
+            if (numericRows[n] && distance <= qMax(rows[r].height, rows[n].height) * 1.1 && distance < best)
+            { target = n; best = distance; }
+        }
+        if (target >= 0) { rows[target].segments += rows[r].segments; rows[r].segments.clear(); }
+    }
+
+    FinancialWorksheet sheet(PageSheetName(pageText, pageNumber), rows.count(),
+                             qMax(headers.count(), generic.lastColumn()));
+    int outputRow = 0;
+    for (const PdfRow& row : rows)
+    {
+        if (row.segments.isEmpty()) continue;
+        if (row.middle > headerMiddle + 1)
+        {
+            // Metadata (company, date and unit) keeps the existing reconstruction.
+            for (int r = 0; r < originalRows.count(); ++r)
+            {
+                if (qAbs(originalRows[r].middle - row.middle) > 1) continue;
+                for (int c = 0; c < generic.lastColumn(); ++c)
+                {
+                    FinancialCell cell; cell.type = generic.cellType(r, c);
+                    cell.text = generic.readText(r, c); cell.number = generic.readNumber(r, c);
+                    sheet.SetCell(outputRow, c, cell);
+                }
+                break;
+            }
+            ++outputRow; continue;
+        }
+        if (qAbs(row.middle - headerMiddle) <= 1)
+        {
+            for (int c = 0; c < headers.count(); ++c)
+            { FinancialCell cell; cell.type = FinancialCellText; cell.text = headers[c].text; sheet.SetCell(outputRow, c, cell); }
+            ++outputRow; continue;
+        }
+        QVector<QVector<PdfSegment> > cells(headers.count());
+        for (const PdfSegment& s : row.segments)
+        {
+            int column = 0;
+            if (IsNumericFragment(s.text) && !s.subjectText)
+            {
+                double best = 1e9;
+                for (int c = 0; c < headers.count(); ++c)
+                {
+                    if (IsSubjectHeader(HeaderText(headers[c].text))) continue;
+                    const double distance = qAbs(s.right - (headers[c].left + headers[c].right) / 2);
+                    if (distance < best) { best = distance; column = c; }
+                }
+                int subject = column;
+                while (subject > 0 && !IsSubjectHeader(HeaderText(headers[subject].text))) --subject;
+                if (subject + 1 < headers.count() && s.right < headers[subject + 1].left - 2) column = subject;
+            }
+            else
+            {
+                for (int c = 1; c < headers.count(); ++c)
+                {
+                    if (IsSubjectHeader(HeaderText(headers[c].text))
+                        && s.left > (headers[c - 1].left + headers[c - 1].right) / 2) column = c;
+                }
+            }
+            cells[column].append(s);
+        }
+        for (int c = 0; c < cells.count(); ++c)
+        {
+            auto fragments = cells[c];
+            const bool subject = IsSubjectHeader(HeaderText(headers[c].text));
+            std::sort(fragments.begin(), fragments.end(), [subject](const PdfSegment& a, const PdfSegment& b) {
+                if (subject && qAbs((a.top + a.bottom - b.top - b.bottom) / 2) > qMax(a.top - a.bottom, b.top - b.bottom) * .45)
+                    return a.top + a.bottom > b.top + b.bottom;
+                return a.left < b.left;
+            });
+            QString text;
+            for (const PdfSegment& s : fragments) text += s.text.trimmed();
+            if (text.isEmpty()) continue;
+            FinancialCell cell;
+            if (!subject && ParseNumericText(text, cell.number)) cell.type = FinancialCellNumber;
+            else { cell.type = FinancialCellText; cell.text = text; }
+            sheet.SetCell(outputRow, c, cell);
+        }
+        ++outputRow;
     }
     return sheet;
 }
@@ -436,6 +638,20 @@ bool PdfiumFinancialWorkbookReader::Read(const QString& filePath,
                 continue;
             }
             segments.append(segment);
+            const QJsonArray parts = value.value(QStringLiteral("parts")).toArray();
+            totalSegments += parts.count();
+            if (totalSegments > kMaximumSegments)
+            { errorMessage = QStringLiteral("PDF 文本片段超过安全上限"); return false; }
+            for (const QJsonValue& partValue : parts)
+            {
+                const QJsonObject part = partValue.toObject();
+                PdfSegment positioned;
+                positioned.text = part.value(QStringLiteral("text")).toString().trimmed();
+                if (positioned.text.isEmpty()
+                    || !ReadFiniteNumber(part, "left", positioned.left) || !ReadFiniteNumber(part, "right", positioned.right)
+                    || !ReadFiniteNumber(part, "bottom", positioned.bottom) || !ReadFiniteNumber(part, "top", positioned.top)) continue;
+                segments.last().parts.append(positioned);
+            }
         }
         if (!segments.isEmpty())
             workbook.AddSheet(BuildWorksheet(pageText, pageNumber, segments));

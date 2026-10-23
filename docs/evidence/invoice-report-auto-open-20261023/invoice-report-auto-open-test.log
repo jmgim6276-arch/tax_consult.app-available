@@ -1,0 +1,16 @@
+********* Start testing of InvoiceReportAutoOpenTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : InvoiceReportAutoOpenTest::initTestCase()
+PASS   : InvoiceReportAutoOpenTest::validHtmlOpensOnce(report-directory)
+PASS   : InvoiceReportAutoOpenTest::validHtmlOpensOnce(direct-html)
+PASS   : InvoiceReportAutoOpenTest::invalidOutputDoesNotOpen(missing)
+PASS   : InvoiceReportAutoOpenTest::invalidOutputDoesNotOpen(empty)
+PASS   : InvoiceReportAutoOpenTest::invalidOutputDoesNotOpen(whitespace)
+PASS   : InvoiceReportAutoOpenTest::invalidOutputDoesNotOpen(wrong-format)
+PASS   : InvoiceReportAutoOpenTest::invalidatedAndFailedRequestsDoNotOpen()
+PASS   : InvoiceReportAutoOpenTest::revokedAuthorizationDoesNotOpen()
+QWARN  : InvoiceReportAutoOpenTest::unavailableBrowserKeepsReportAndShowsPath() This plugin does not support QPlatformServices::openDocument() for 'file:///C:/Users/22865/AppData/Local/Temp/invoice-report-auto-open-test-21ci3k/???????????.html'.
+PASS   : InvoiceReportAutoOpenTest::unavailableBrowserKeepsReportAndShowsPath()
+PASS   : InvoiceReportAutoOpenTest::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 240ms
+********* Finished testing of InvoiceReportAutoOpenTest *********

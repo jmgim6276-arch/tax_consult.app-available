@@ -335,7 +335,7 @@ bool NativePresentationWriter::Write(const QString& path, const QString& html,
     files[QStringLiteral("ppt/slideLayouts/_rels/slideLayout1.xml.rels")] = Rel(Relationship(QStringLiteral("rId1"), QStringLiteral("slideMaster"), QStringLiteral("../slideMasters/slideMaster1.xml"))).toUtf8();
     files[QStringLiteral("ppt/theme/theme1.xml")] = Theme().toUtf8();
     QString ids, relationships = Relationship(QStringLiteral("rId1"), QStringLiteral("slideMaster"), QStringLiteral("slideMasters/slideMaster1.xml"));
-    const bool tax = html.contains(QStringLiteral("<title>税务风险分析报告</title>"));
+    const bool tax = html.contains(QStringLiteral("<title>税务风险评估报告</title>"));
     for (int i = 0; i < slides.size(); ++i)
     {
         const QString name = QStringLiteral("slide%1.xml").arg(i + 1);

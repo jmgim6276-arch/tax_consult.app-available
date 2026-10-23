@@ -109,7 +109,7 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     vecAllLine.push_back("");
     vecAllLine.push_back("<head>");
     vecAllLine.push_back("    <meta charset=\"UTF-8\">");
-    strLine = "    <title>" + strDate + "财务报表分析</title>";
+    strLine = "    <title>" + strDate + "财务状况分析报告</title>";
     vecAllLine.push_back(CWTJ_Base::GetHoleYSHtml(etheme));
     vecAllLine.push_back(strLine);
     vecAllLine.push_back("</head>");
@@ -120,7 +120,7 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     vecAllLine.push_back("    <div class=\"container\">");
     vecAllLine.push_back("        <div class=\"header\">");
     vecAllLine.push_back("            <div class=\"logo\">" + strGS + "</div>");
-    vecAllLine.push_back("            <div class=\"report-title\">" + strBGQ + "财务分析报告" + "</div>");
+    vecAllLine.push_back("            <div class=\"report-title\">" + strBGQ + "财务状况分析报告" + "</div>");
     vecAllLine.push_back("            <p class=\"sub-title\">—— " + cwtjms.GetSlogon() + " ——</p>");
     vecAllLine.push_back("        </div>");
     vecAllLine.push_back("");
@@ -167,11 +167,8 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     // 利润表收入分析
     if (!GetLRB_whole(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
         return false;
-    if (cwbb.lrb.dyysr_bq!=0.0f || cwbb.lrb.dyycb_bq!=0.0f)
-    {
-        if (!GetLRB_srcb(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
-            return false;
-    }
+    if (!GetLRB_srcb(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
+        return false;
     if (!GetLRB_zb(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
         return false;
     if (!GetLRB_zbfx(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
@@ -205,7 +202,7 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     {
         vecLastContent.push_back("        <div class=\"mt-12 text-center\">");
         vecLastContent.push_back("            <div class=\"w-full h-1 bg-gradient-to-r from-success via-primary to-danger rounded-full\"></div>");
-        vecLastContent.push_back("            <p class=\"text-gray-400 text-sm mt-4\">财务分析报告 &copy; " + strBGQ.left(4) + "</p>");
+        vecLastContent.push_back("            <p class=\"text-gray-400 text-sm mt-4\">财务状况分析报告 &copy; " + strBGQ.left(4) + "</p>");
         vecLastContent.push_back("        </div>");
         vecLastContent.push_back("    </div>");
     }
@@ -214,7 +211,7 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
         vecLastContent.push_back("    </div>");
         vecLastContent.push_back("    <div class=\"mt-12 text-center\">");
         vecLastContent.push_back("        <div class=\"w-full h-1 bg-gradient-to-r from-success via-primary to-danger rounded-full\"></div>");
-        vecLastContent.push_back("        <p class=\"text-gray-400 text-sm mt-4\">财务分析报告 &copy; " + strBGQ.left(4) + "</p>");
+        vecLastContent.push_back("        <p class=\"text-gray-400 text-sm mt-4\">财务状况分析报告 &copy; " + strBGQ.left(4) + "</p>");
         vecLastContent.push_back("    </div>");
     }
     vecLastContent.push_back("</body>");
@@ -1706,11 +1703,30 @@ bool HistoricalFinancialSource::GetLRB_zb(CWBB &cwbb, vector<QString> &vecAllCha
 // 利润表收入成本组成分析
 bool HistoricalFinancialSource::GetLRB_srcb(CWBB &cwbb, vector<QString> &vecAllChart, vector<QString> &vecAllLine, QString &strError, ENUM_CWTJ_HY ehy, ENUM_Report_Theme etheme)
 {
-    if ((cwbb.lrb.dyysr_bq==0.0f&&cwbb.lrb.dqtsy_bq==0.0f&&cwbb.lrb.dtzsy_bq==0&&cwbb.lrb.djcktqsy_bq==0.0f&&cwbb.lrb.dgyjzbdsy_bq==0.0f
-            &&cwbb.lrb.dxyjzss_bq==0.0f&&cwbb.lrb.dzcjzss_bq==0.0f&&cwbb.lrb.dzcczsy_bq==0.0f)
-            || (cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
-            &&cwbb.lrb.dcwfy_bq==0.0f)) // 所有的收入都为0，或者所有的成本都为0的时候，就提前退出了
-        return true;
+    const bool noIncome = cwbb.lrb.dyysr_bq==0.0f&&cwbb.lrb.dqtsy_bq==0.0f&&cwbb.lrb.dtzsy_bq==0&&cwbb.lrb.djcktqsy_bq==0.0f&&cwbb.lrb.dgyjzbdsy_bq==0.0f
+            &&cwbb.lrb.dxyjzss_bq==0.0f&&cwbb.lrb.dzcjzss_bq==0.0f&&cwbb.lrb.dzcczsy_bq==0.0f;
+    const bool noCost = cwbb.lrb.dyycb_bq==0.0f&&cwbb.lrb.dsjjfj_bq==0.0f&&cwbb.lrb.dxsfy_bq==0.0f&&cwbb.lrb.dglfy_bq==0.0f&&cwbb.lrb.dyffy_bq==0.0f
+            &&cwbb.lrb.dcwfy_bq==0.0f;
+    if (noIncome || noCost)
+    {
+        QStringList names;
+        if (noIncome && noCost)
+        {
+            vecAllLine.push_back("            <p class=\"notice\">本期收入及成本费用均为零，无可分析的本期组成金额。</p>");
+            return true;
+        }
+        if (noIncome)
+        {
+            vecAllLine.push_back("            <p class=\"notice\">本期收入合计为零，收入占比不适用；已发生的成本费用继续列示如下。</p>");
+            const double total = cwbb.lrb.dyycb_bq + cwbb.lrb.dsjjfj_bq + cwbb.lrb.dxsfy_bq
+                + cwbb.lrb.dglfy_bq + cwbb.lrb.dyffy_bq + cwbb.lrb.dcwfy_bq;
+            return GetLRB_cbfx(cwbb, vecAllChart, vecAllLine, names, total, strError, ehy, etheme);
+        }
+        vecAllLine.push_back("            <p class=\"notice\">本期成本费用均为零，成本费用占比不适用；已发生的收入继续列示如下。</p>");
+        const double total = cwbb.lrb.dyysr_bq + cwbb.lrb.dqtsy_bq + cwbb.lrb.dtzsy_bq + cwbb.lrb.djcktqsy_bq
+            + cwbb.lrb.dgyjzbdsy_bq + cwbb.lrb.dxyjzss_bq + cwbb.lrb.dzcjzss_bq + cwbb.lrb.dzcczsy_bq;
+        return GetLRB_srfx(cwbb, vecAllChart, vecAllLine, names, total, strError, ehy, etheme);
+    }
 
     QStringList lstSR, lstCB;
     double dTotalSR = 0.0f;
@@ -2559,8 +2575,8 @@ bool HistoricalFinancialSource::GetZCFZB_zfzbh_gjxm(CWBB &cwbb, vector<QString> 
     cwbb.zcfzb.Get_xm(vecfzxm, ezcfz_fz);
     if (vecfzxm.empty()) // 这种情况应该是不可能发生的
     {
-        strError = "资产负债表中未解析到任何负债项目";
-        return false;
+        vecAllLine.push_back("            <p class=\"notice\">未提供可用的负债明细，无法展示负债关键项目表；不以零值补齐。</p>");
+        return true;
     }
 
     QList<QString> lstxm = {"应付账款", "应付款项", "合同负债", "应付职工薪酬", "应付工资", "递延所得税负债", "应交税金", "应交税费", "应交税款", "应付税金", "应付税费", "应付税款",
@@ -2568,11 +2584,14 @@ bool HistoricalFinancialSource::GetZCFZB_zfzbh_gjxm(CWBB &cwbb, vector<QString> 
     vector<ZCFZB_Item> vecfz_change;
     for (ZCFZB_Item item : vecfzxm)
     {
-        if ((item.dqc!=0.0f || item.dqm!=0.0f) && lstxm.contains(item.strName)) // 起码有一个不为0
+        if (lstxm.contains(item.strName)) // 保留来源中真实存在的零余额项目
             vecfz_change.push_back(item);
     }
     if (vecfz_change.empty())
+    {
+        vecAllLine.push_back("            <p class=\"notice\">已提供负债汇总，但未提供可匹配的负债关键项目明细；不以零值补齐。</p>");
         return true;
+    }
 
     unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
     std::mt19937 generator(seed);
@@ -2585,7 +2604,7 @@ bool HistoricalFinancialSource::GetZCFZB_zfzbh_gjxm(CWBB &cwbb, vector<QString> 
     bool bYuan = (cwbb.zcfzb.strDW=="元");
     int nXMIndex = 0;
     vector<QString> vecTable;
-    if (s_nMSType != 1)
+    // 明细表始终输出，说明模式只影响后续文字。
     {
         QStringList lstTable;
         lstTable.append("项目");
@@ -2643,7 +2662,7 @@ bool HistoricalFinancialSource::GetZCFZB_zfzbh_gjxm(CWBB &cwbb, vector<QString> 
     else
         vecAllLine.push_back("            <p><b>1.2.2、关键项目</b>：</p>");
     vecAllLine.push_back("            {bar_zcfzb_zfzbh_gjxm_html}");
-    if (s_nMSType != 1)
+    // 明细表始终输出，说明模式只影响后续文字。
     {
         for (QString str1 : vecTable)
         {
@@ -2984,8 +3003,8 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
     cwbb.zcfzb.Get_xm(veczcxm, ezcfz_zc);
     if (veczcxm.empty()) // 这种情况应该是不可能发生的
     {
-        strError = "资产负债表中未解析到任何资产项目";
-        return false;
+        vecAllLine.push_back("            <p class=\"notice\">未提供可用的资产明细，无法展示资产关键项目表；不以零值补齐。</p>");
+        return true;
     }
 
     // 要重点分析的项目
@@ -3019,7 +3038,10 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
             veczc_change.push_back(item);
     }
     if (veczc_change.empty())
+    {
+        vecAllLine.push_back("            <p class=\"notice\">已提供资产汇总，但未提供可匹配的资产关键项目明细；不以零值补齐。</p>");
         return true;
+    }
 
     unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
     std::mt19937 generator(seed);
@@ -3031,9 +3053,6 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
     int nXMIndex = 0;
     for (ZCFZB_Item item : veczc_change)
     {
-        if ((item.dqc==0.0f && item.dqm==0.0f && item.strName!="存货") || item.dqm<0.0f)
-            continue;
-
         ++nXMIndex;
     }
     if (nXMIndex == 0)
@@ -3041,7 +3060,7 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
 
     bool bYuan = (cwbb.zcfzb.strDW=="元");
     vector<QString> vecTable;
-    if (s_nMSType != 1)
+    // 保留已解析的零值和负数，不由说明模式决定明细是否可见。
     {
         QStringList lstTable;
         lstTable.append("项目");
@@ -3057,9 +3076,6 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
         for (int i=veczc_change.size()-1; i>=0; --i)
         {
             ZCFZB_Item item = veczc_change.at(i);
-            if ((item.dqc==0.0f && item.dqm==0.0f && item.strName!="存货") || item.dqm<0.0f)
-                continue;
-
             ++nXMIndex;
             lstTable.clear();
 
@@ -3099,7 +3115,7 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
 
     vecAllLine.push_back("            <p><b>1.1.2、关键项目</b>：</p>");
     vecAllLine.push_back("            {bar_zcfzb_zzcbh_gjxm_html}");
-    if (s_nMSType != 1)
+    // 保留已解析的零值和负数，不由说明模式决定明细是否可见。
     {
         for (QString str1 : vecTable)
         {
@@ -3121,9 +3137,6 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
         for (size_t i=0; i<veczc_change.size(); ++i)
         {
             ZCFZB_Item item = veczc_change.at(i);
-            if ((item.dqc==0.0f && item.dqm==0.0f && item.strName!="存货") || item.dqm<0.0f)
-                continue;
-
             strLine = "                    <li style=\"color: " + strTextColor + "\">";
             if (veczc_change.size() > 1)
             {
@@ -3206,9 +3219,6 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
     strLine = "        .add_xaxis([";
     for (size_t i=0; i<veczc_change.size(); ++i)
     {
-        if ((veczc_change.at(i).dqc==0.0f && veczc_change.at(i).dqm==0.0f && veczc_change.at(i).strName!="存货") || veczc_change.at(i).dqm<0.0f)
-            continue;
-
         strLine += "\"";
         strLine += veczc_change.at(i).strName;
         strLine += "\"";
@@ -3222,9 +3232,6 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
     strLine += "\", [";
     for (size_t i=0; i<veczc_change.size(); ++i)
     {
-        if ((veczc_change.at(i).dqc==0.0f && veczc_change.at(i).dqm==0.0f && veczc_change.at(i).strName!="存货") || veczc_change.at(i).dqm<0.0f)
-            continue;
-
         strLine += CWTJ_Base::GetStrDouble(bYuan?(veczc_change.at(i).dqc/10000.0f):veczc_change.at(i).dqc);
         if (i != veczc_change.size()-1)
             strLine += ", ";
@@ -3243,9 +3250,6 @@ bool HistoricalFinancialSource::GetZCFZB_zzcbh_gjxm(CWBB &cwbb, vector<QString> 
     strLine += "\", [";
     for (size_t i=0; i<veczc_change.size(); ++i)
     {
-        if ((veczc_change.at(i).dqc==0.0f && veczc_change.at(i).dqm==0.0f && veczc_change.at(i).strName!="存货") || veczc_change.at(i).dqm<0.0f)
-            continue;
-
         strLine += CWTJ_Base::GetStrDouble(bYuan?(veczc_change.at(i).dqm/10000.0f):veczc_change.at(i).dqm);
         if (i != veczc_change.size()-1)
             strLine += ", ";

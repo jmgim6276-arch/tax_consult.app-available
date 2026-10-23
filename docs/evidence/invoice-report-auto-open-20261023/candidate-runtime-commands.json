@@ -1,0 +1,61 @@
+[
+  {
+    "name": "candidate-before",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Python311\\python.exe",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\scripts\\verify-runtime-package.py",
+      "--package",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_invoice_report_auto_open_01",
+      "--repo",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022",
+      "--expected-source",
+      "29143ed3e43ff85b776e46c32d4af4b9c8baeca2",
+      "--expected-manifest",
+      "c73f6f1f3c9fd6dea72242b1c89d58d8388f942c70b0ca2e16dd2cbd221d2d81",
+      "--expected-exe",
+      "481adf1d53bbbc76369b5be3a70040f7212a685ba909de768215a29bbcf74584",
+      "--output",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-report-auto-open\\candidate-before.json"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "candidate-health",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_invoice_report_auto_open_01\\program\\caishui-ui-shell.exe",
+      "--update-health-check",
+      "0.2.0.914"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "candidate-install",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_invoice_report_auto_open_01\\program\\caishui-ui-shell.exe",
+      "--verify-install",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-report-auto-open\\financial.xlsx",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-report-auto-open\\candidate-install.json"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "candidate-after",
+    "command": [
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\toolchains\\Python311\\python.exe",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\scripts\\verify-runtime-package.py",
+      "--package",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_invoice_report_auto_open_01",
+      "--repo",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022",
+      "--expected-source",
+      "29143ed3e43ff85b776e46c32d4af4b9c8baeca2",
+      "--expected-manifest",
+      "c73f6f1f3c9fd6dea72242b1c89d58d8388f942c70b0ca2e16dd2cbd221d2d81",
+      "--expected-exe",
+      "481adf1d53bbbc76369b5be3a70040f7212a685ba909de768215a29bbcf74584",
+      "--output",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\invoice-report-20261022\\build\\invoice-report-auto-open\\candidate-after.json"
+    ],
+    "exit": 0
+  }
+]
