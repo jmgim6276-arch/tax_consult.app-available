@@ -1,0 +1,57 @@
+[
+  {
+    "name": "header-syntax",
+    "exit": 0,
+    "seconds": 2.46
+  },
+  {
+    "name": "python-reference",
+    "exit": 0,
+    "seconds": 0.709
+  },
+  {
+    "name": "report-period",
+    "exit": 0,
+    "seconds": 0.702
+  },
+  {
+    "name": "report-output-path",
+    "exit": 0,
+    "seconds": 0.729
+  },
+  {
+    "name": "report-assets",
+    "exit": 0,
+    "seconds": 8.619
+  },
+  {
+    "name": "business-adapter",
+    "exit": 0,
+    "seconds": 0.926
+  },
+  {
+    "name": "input-pipeline",
+    "exit": 0,
+    "seconds": 0.935
+  },
+  {
+    "name": "excel-parser-build",
+    "exit": 0,
+    "seconds": 0.691
+  },
+  {
+    "name": "ui-shell",
+    "exit": 0,
+    "seconds": 7.408
+  },
+  {
+    "name": "documents",
+    "exit": 0,
+    "seconds": 0.141
+  },
+  {
+    "name": "workflow-tests",
+    "exit": 0,
+    "seconds": 2.431
+  }
+]

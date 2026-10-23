@@ -59,7 +59,7 @@ U7 源码候选把桌面窗口最小尺寸定为 1248×828；未计算页面及�
 
 ## 构建
 
-U5 资料入口使用已导入的 `library`：文库可按标题/分类查找，PDF 在完整包内由 PDFium 显示原文并翻页，HTML 在 Qt 内读取；显式“阅读原文”仍调用系统默认程序。合同以真实缩略图分页，打开与“下载工作副本”沿用原有程序及文件复制。当前无正文全文索引。课程素材/播放器未接入时显示空态；普通 UI 壳的“我的”没有账号服务，账号版仍由 `CONFIG+=account_client` 接入现有组件。五个历史说明入口的数据来源、三处缺失动画与验证范围见 [U5 台账](../docs/ui-redesign/U5_LEDGER.md)。
+U5 资料入口使用已导入的 `library`：文库可按标题/分类查找，PDF 在完整包内由 PDFium 显示原文并翻页，HTML 在 Qt 内读取；显式“阅读原文”仍调用系统默认程序。合同以真实缩略图分页，打开与“下载工作副本”沿用原有程序及文件复制。当前无正文全文索引。视频课程入口已移除，报告中心只连接六类既有报告流程；普通 UI 壳的“我的”没有账号服务，账号版仍由 `CONFIG+=account_client` 接入现有组件。五个历史说明入口的数据来源、三处缺失动画与验证范围见 [U5 台账](../docs/ui-redesign/U5_LEDGER.md)。
 
 U6 的 `-ffloat-store` 完整依赖内部候选入口、manifest、四报告自检和整目录回退见 [运行说明](../docs/ui-redesign/RUNBOOK.md)；55 项逐条验收有未完成项，见 [最终报告](../docs/ui-redesign/FINAL_REPORT.md)。普通构建命令仍不自动生成该内部候选。
 
@@ -83,7 +83,7 @@ U6 的 `-ffloat-store` 完整依赖内部候选入口、manifest、四报告自�
 
 业务构建会使用 `excel-parser/target/release/excel-parser.exe`；若它不存在，则调用 `PATH` 中的 Rust 1.88+ Cargo 构建。PDF 入口需要 `pdf-parser.exe` 和同目录的 `pdfium.dll`，可通过 `-PdfParserPath`、`-PdfiumDllPath` 指定已验证文件。若 Qt 工具链不在 `PATH`，同时传入 `-QtRoot` 和 `-MingwRoot`。输出分别位于 `build/ui-shell/deploy/release/` 和 `build/business-engine/deploy/release/`。`-ApplicationVersion <四段版本号>` 同时生成 qmake 文件版本和界面版本。
 
-业务版不需要 LibXL 授权；默认报告模式不需要 Python。原版 PPT 需要 Python 环境及模板：普通业务构建不会自动打包，专用安装流程已提供并配置。业务参数直接在每轮分析的界面中选择，不从进程环境变量读取。
+业务版不需要 LibXL 授权；财税/进销项 HTML 和智能算税为原生实现。原版 PPT 与商品周转 XLSX 需要 Python；周转另需 worker 和原表模板。普通业务构建不自动携带这些外部资源，完整包以清单核对。业务参数直接在每轮分析的界面中选择，不从进程环境变量读取。
 
 两个构建均支持 `-LibraryPath <已导入资料目录>`，将独立的 `library` 数据复制到 EXE 与部署目录旁。业务版执行 `-Deploy` 时必须提供该参数或 `SYY_LIBRARY_PATH`，脚本会在构建前拒绝缺资料的运行目录；只编译源码及普通 UI 壳仍可在没有资料的环境进行。原版私有文档不进入 Git；克隆源码后没有资料时，界面会明确提示资料包缺失。迁移脚本与资料回归命令见[迁移记录](../docs/original-library-migration-20260909.md)。
 

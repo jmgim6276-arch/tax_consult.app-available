@@ -35,7 +35,8 @@
 ## 代码与运行边界
 
 - 原 `cwtjdccwppt.*`、`cwtjdcswppt.*`、`cwtjbaseppt.*` 位于 `app/legacy-ppt/`；归档 SHA-256 与适配清单见 `source-manifest.json`。原计算、绘图、坐标、文字/表格填充、风险分支和条件删页保留。
-- `LegacyPresentationRenderer` 接收现有财务数据、财务/税务结果和四项业务参数，仅在副本上转义 Python 字符串。`LegacyPptRuntime` 调用隔离的外置 Python 进程，Qt 不嵌入 CPython、不链接 `Python.h`，也不引入 LibXL 或原账号组件。
+- `LegacyPresentationRenderer` 接收现有财务数据、财务/税务结果和四项业务参数，仅在副本上转义 Python 字符串。`LegacyPptRuntime` 以`-I -B`调用隔离的外置 Python 进程，Qt 不嵌入 CPython、不链接 `Python.h`，也不引入 LibXL 或原账号组件。
+- 隔离模式会忽略`PYTHON*`环境变量；包内禁写字节码须使用解释器显式`-B`，不能只依赖环境或sitecustomize。商品周转同样使用`-I -B -S`。封包清单不在运行后重算以掩盖漂移；记录本次验证并在运行前后逐文件核对，历史诊断见[本机缓存修复](local-development-20261017.md)。
 - 每份 PPT 使用独立临时目录和模板副本，结束后清除脚本、中间图和中间报告。执行有启动、总时长和输出大小限制；错误信息不暴露财务数据。
 - 彩色先由原生成器产生同输入的五套报告，组合器按相同逻辑页序选择页面并复制全部关系依赖，包括母版、版式、主题、图片、图表及附属资源。五套模板的页 ID 不同，不能按 ID 对应。组合器作为 Qt 资源嵌入，使用旧环境已有 lxml，不新增运行依赖。单份混配报告的五次生成与组合共用 120 秒预算，耗时高于单套模式。
 

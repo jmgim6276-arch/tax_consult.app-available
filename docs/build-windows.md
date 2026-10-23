@@ -6,7 +6,7 @@
 
 仓库能生成默认 UI 壳、包含真实解析/分析/报告链的业务版，以及独立的账号业务验证版。普通 UI 壳和业务构建没有账号限制，不可作为受后台约束的客户版本；账号版使用 `scripts/build-account-client.ps1`，构建参数与实测范围见 [C 阶段](desktop-account-phase-c-20260914.md)。这些 release 目录本身不是客户安装器；2026-09-14 的专用[自动更新验证安装包](auto-update-phase-a-20260914.md)已实现并获用户更新验收；业务版仍需补齐脱敏样本门槛、同输入报告等价验收、第三方许可审查、代码签名安装器和干净 Windows 验收。
 
-验证基线为 Qt 5.9.0 / MinGW GCC 5.3.0 i686 主程序、Rust 1.88+ 构建的 Calamine 独立 worker，以及通过 C API 动态加载 PDFium 的 Qt 独立 worker。2026-09-03 的本机 Calamine worker 为 x64 静态运行时，因此这一组合当前要求 64 位 Windows。当前业务版不链接或部署 LibXL 或 Poppler，主程序不链接 CPython。原版 PPT 通过独立 Python 进程生成；普通构建脚本不携带该运行环境与原模板，专用安装打包流程已将其纳入完整版本目录并配置相对路径。
+验证基线为 Qt 5.9.0 / MinGW GCC 5.3.0 i686 主程序、Rust 1.88+ 构建的 Calamine 独立 worker，以及通过 C API 动态加载 PDFium 的 Qt 独立 worker。2026-09-03 的本机 Calamine worker 为 x64 静态运行时，因此这一组合当前要求 64 位 Windows。当前业务版不链接或部署 LibXL 或 Poppler，主程序不链接 CPython。原版 PPT 及商品周转 XLSX 通过独立 Python 进程生成；普通构建不等于携带完整依赖。完整包须包含Python/PPT环境、周转worker/原表模板、PDF worker与资料，并按现役清单验证。
 
 若本机 PowerShell 执行策略阻止直接运行 `.ps1`，使用 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <脚本路径>` 调用同一脚本；这只影响当前进程，不修改系统执行策略。
 
@@ -50,7 +50,7 @@ Pop-Location
 
 - 上传一份包含资产负债表和利润表的 `.xls`/`.xlsx`，必要时再选择第二份补充文件；
 - 上传记账软件导出的文本型财务 `.pdf`；隔离 worker 设有 15 秒超时、50 MB 文件、200 页、200 万字符和 32 MB 响应上限，无文本或扫描件会返回需要 OCR 的明确错误；
-- 分别上传一份税务平台导出的进项与销项 `.xls`/`.xlsx`，识别汇总表、字段别名、金额税额、购销双方、发票去重、异常状态、往来方及商品，并生成发票分析 HTML/PPTX；
+- 接受税务平台导出的进项和/或销项 `.xls`/`.xlsx`，选择行业后识别汇总表、字段别名、金额税额、购销双方、发票去重、异常状态、往来方及商品，生成原进销项 HTML；同目录PPTX保留通用兼容输出，不作原版PPTX等价结论。商品周转另用包内Python worker与原模板导出XLSX，批量页已接PDF合并/拼版；
 - 通过 JSON 契约调用隔离的 Calamine 进程；30 秒超时、64 MB 响应上限及工作表/行列/单元格限制由双方校验；
 - 每轮分析在界面选择行业、纳税人类型、企业规模和地区，参数与文件作为同一请求快照；
 - `ParseCWTJ` 解析和合并标准财报模型，并把 `元至角分` 等单位标签规范化为规则引擎可识别的 `元`/`万元`；

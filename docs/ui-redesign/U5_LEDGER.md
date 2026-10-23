@@ -1,5 +1,7 @@
 # U5 资源、账号与原版说明台账
 
+> 本页保留U5阶段资源核对。2026-10-18后视频课程已移除，新增报告中心；当前导航及完整包以[当前版本](../current-version.md)为准，下表的课程空态不再是现役入口。
+
 关联 [Issue #46](https://github.com/jmgim6276-arch/caishui-suiyue/issues/46)；起点 `9fd99b27f3deb912afa25f445f1735be90e4780c` / `checkpoint/20260924-ui-redesign-u4-financial-invoice-shell`。本阶段沿用 Qt 5.9、SmartTaxEngine 和既有授权接口；原始录屏决定入口结构，用户选定 B 蓝白配色。下表区分实际资源与当前源码缺件。
 
 | 入口 | 当前可核验事实 | U5 操作及状态 |
