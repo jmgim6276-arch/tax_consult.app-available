@@ -54,6 +54,6 @@ CI与本机验证分别记录：PR146最终head的regression-checks仍为FAILURE
 
 [Issue98](https://github.com/jmgim6276-arch/caishui-suiyue/issues/98)已获协调ACK；工作区paseo/financial-import-20261023、分支codex/financial-import-20261023。从依赖PR148固定557b82c865912b23e65a427836936c885bec2cf6起步，接入统一流程基线2030657e91e297396b04c0c3f53bd312278d2128，两个父提交分别保留，不改写旧分支。当前检查点checkpoint/20261023-report-import-baseline；源码回退557b82c。唯一冲突为本文，采用统一入口正文并将[报告模块原历史](report-module-version-history-20261023.md)完整另存，不覆盖统一运行身份。
 
-本阶段只接入既有文档/流程；可执行源码与依赖557b82c一致。Runtime unchanged:6bbc7608c6ec1bbd3b93dc9d9bcce4d43a030d5d仅指已验收的桌面单功能临时_02（manifest b2195e2f264224a331c472f689327a4ba2a1e94fffb3743f184e9c35e985e6d6），不是上述统一完整02产品。完整包仍source33b6de3，原入口与身份保留。模块阶段与[任务记录](report-import-20261023.md)分开，未合并或发布。
+本模块源码检查点checkpoint/20261023-financial-import-fix，基线2656dea4fcf090845ec68c85c1b0d8d157f122b4。已修复纵向行次、复合头部、权益合计别名、无标题权益块首明细与解析错误定位；14匿名模式及三实际输入、12份HTML/PPTX导出通过，共享reader在Issue96固定f2c7051隔离组合11P/0F/0S。详细范围及字段边界见[任务记录](report-import-20261023.md)。Draft [PR152](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/152)仍依赖PR148并叠向codex/report-review-20261021。
 
-下一步在此依赖分支修复竖排多行表头、复合元数据、权益汇总别名及错误定位，先加入匿名红测，再复核两原件及共享reader消费者。新Draft PR暂叠向codex/report-review-20261021，依赖PR148；基线与路由变更由协调者确认。
+运行尚保留已验收单功能临时_02（source6bbc7608c6ec1bbd3b93dc9d9bcce4d43a030d5d，manifest b2195e2f264224a331c472f689327a4ba2a1e94fffb3743f184e9c35e985e6d6），新内部候选待下一交付检查点固定源码/清单身份；未覆盖旧包。统一完整02产品仍source33b6de3，原入口与身份保留。下一步完成新包固定身份与桌面入口验证，协调者复核PR/head/tag与整合路线；未合并、部署或客户发布。

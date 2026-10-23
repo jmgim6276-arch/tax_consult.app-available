@@ -23,6 +23,94 @@ QString NormalizeReportCurrencyUnit(const QString& label)
     return QString();
 }
 
+
+// Only financial header metadata uses these rules. Do not infer absent dates
+// from the clock, a filename, or the public legacy GetExcelDate helper.
+bool ReadFinancialHeaderDate(const QString& text, QDate& date, bool& malformed)
+{
+    QRegExp chinese(QStringLiteral("((?:19|20)[0-9]{2})年([0-9]{1,2})(?:月|期)(?:([0-9]{1,2})日)?"));
+    QRegExp separated(QStringLiteral("((?:19|20)[0-9]{2})[-/]([0-9]{1,2})(?:[-/]([0-9]{1,2}))?"));
+    for (QRegExp* pattern : {&chinese, &separated})
+    {
+        if (pattern->indexIn(text) < 0) continue;
+        date = QDate(pattern->cap(1).toInt(), pattern->cap(2).toInt(),
+                     pattern->cap(3).isEmpty() ? 1 : pattern->cap(3).toInt());
+        malformed = malformed || !date.isValid();
+        return date.isValid();
+    }
+    if (QRegExp(QStringLiteral("^[0-9]{5}$")).exactMatch(text))
+    {
+        const QString serial = excelDateToString(text.toInt());
+        date = QDate::fromString(serial, QStringLiteral("yyyyMMdd"));
+        malformed = malformed || !date.isValid();
+        return date.isValid();
+    }
+    if (QRegExp(QStringLiteral("^(?:19|20)[0-9]{4}([0-9]{2})?$")).exactMatch(text))
+    {
+        date = QDate::fromString(text + (text.size() == 6 ? QStringLiteral("01") : QString()),
+                                 QStringLiteral("yyyyMMdd"));
+        malformed = malformed || !date.isValid();
+        return date.isValid();
+    }
+    return false;
+}
+
+struct FinancialHeaderDates
+{
+    QList<QDate> dates;
+    QDate start, end;
+    bool malformed = false;
+    void Read(const QString& text)
+    {
+        const int split = text.indexOf(QStringLiteral("至"));
+        QDate first, last;
+        if (split >= 0)
+        {
+            const bool hasFirst = ReadFinancialHeaderDate(text.left(split), first, malformed);
+            if (!hasFirst && !malformed) return; // e.g. 单位：元（精确至分） is not a date range.
+            if (!hasFirst || !ReadFinancialHeaderDate(text.mid(split + 1), last, malformed)
+                || first > last) { malformed = true; return; }
+            if (start.isValid() && (start != first || end != last)) malformed = true;
+            start = first; end = last;
+        }
+        else if (ReadFinancialHeaderDate(text, first, malformed) && !dates.contains(first))
+            dates.append(first);
+    }
+    template<class Report> bool Apply(Report& report, QString& error) const
+    {
+        if (malformed || dates.size() > 2)
+        { error = QStringLiteral("报告期间含无效日期或多组冲突日期，无法可靠解析"); return false; }
+        if (start.isValid())
+        { report.dateSSQStart = start; report.dateSSQEnd = end; }
+        else if (dates.size() == 2)
+        { report.dateSSQStart = qMin(dates[0], dates[1]); report.dateSSQEnd = qMax(dates[0], dates[1]); }
+        else if (dates.size() == 1) report.dateBSRQ = dates[0];
+        if (report.dateSSQStart.isValid())
+            report.bNB = report.dateSSQStart.year() == report.dateSSQEnd.year()
+                && report.dateSSQStart.month() == 1 && report.dateSSQEnd.month() == 12;
+        return true;
+    }
+};
+
+QString FinancialHeaderCompany(QString text)
+{
+    const int company = text.indexOf(QStringLiteral("公司"));
+    int colon = text.indexOf(QRegExp(QStringLiteral("[:：]")));
+    if (colon >= 0 && colon < company) text = text.mid(colon + 1);
+    QRegExp suffix(QStringLiteral("(?:19|20)[0-9]{2}(?:年|[-/])[0-9]{1,2}|(?:金额)?单位[:：]"));
+    const int cut = suffix.indexIn(text, text.indexOf(QStringLiteral("公司")) + 2);
+    if (cut >= 0) text.truncate(cut);
+    return text.trimmed();
+}
+
+bool HasFinancialAmount(const FinancialWorksheet* sheet, int row, int column)
+{
+    if (column < 0) return false;
+    if (sheet->cellType(row, column) == FinancialCellNumber) return true;
+    QString text = sheet->readText(row, column); text.remove(','); text.remove(QStringLiteral("，"));
+    bool ok = false; text.toDouble(&ok); return ok;
+}
+
 enum ENUM_ReportPeriodMatch
 {
     eReportPeriodConflict = 0,
@@ -277,13 +365,23 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
             case eCWBB_none:
                 break;
             case eCWBB_zcfzb:
-                if (GetZCFZB_Content(sheet, cwbb.zcfzb, strSubError))
-                    bHaveCWBBSheet = true;
-                break;
             case eCWBB_lrb:
-                if (GetLRB_Content(sheet, cwbb.lrb, strSubError))
-                    bHaveCWBBSheet = true;
+            {
+                const bool balance = eType == eCWBB_zcfzb;
+                strSubError.clear();
+                const bool parsed = balance ? GetZCFZB_Content(sheet, cwbb.zcfzb, strSubError)
+                                            : GetLRB_Content(sheet, cwbb.lrb, strSubError);
+                if (!parsed || (balance ? cwbb.zcfzb.isEmpty() : cwbb.lrb.isEmpty()))
+                {
+                    strError = strFileName + "\n已识别【" + (balance ? QString("资产负债表") : QString("利润表"))
+                        + "】但解析失败（" + sheet->Name() + "）："
+                        + (strSubError.isEmpty() ? QString("表头、金额栏或项目分组无法可靠识别") : strSubError);
+                    vecCWBB.clear();
+                    return false;
+                }
+                bHaveCWBBSheet = true;
                 break;
+            }
             case eCWBB_xjllb:
                 break;
             }
@@ -485,22 +583,12 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
             if (strValue.isEmpty())
                 continue;
 
+            if (!NormalizeReportCurrencyUnit(strValue).isEmpty())
+                zcfzb.strDW = NormalizeReportCurrencyUnit(strValue);
             if (strValue.indexOf("公司")>0 && strValue.indexOf("归属于")==-1)
             {
-                int nIndex = strValue.indexOf(":");
-                if (nIndex < 0)
-                    nIndex = strValue.indexOf("：");
-
-                if (nIndex < 0)
-                    zcfzb.strGS = strValue;
-                else
-                    zcfzb.strGS = strValue.right(strValue.length()-nIndex-1);
-
+                zcfzb.strGS = FinancialHeaderCompany(strValue);
                 rectbzdw = ZCFZB_Location(i, j);
-            }
-            else if (!NormalizeReportCurrencyUnit(strValue).isEmpty())
-            {
-                zcfzb.strDW = NormalizeReportCurrencyUnit(strValue);
             }
             else if (strValue.indexOf("流动资产")==0 && strValue.indexOf("合计")<0 && strValue.indexOf("总计")<0)
                 rectldzc = ZCFZB_Location(i, j);
@@ -609,8 +697,9 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
     vector<ZCFZB_Location> vecfzhsyzqy_Number;
     vector<ZCFZB_Item> veczc_Item;
     vector<ZCFZB_Item> vecfzhsyzqy_Item;
-    QDate date1, date2;
-    bool bfinddate = false;
+    FinancialHeaderDates headerDates;
+    int liabilityTotalRow = -1;
+    bool hasEquityDetail = false, hasEquityTotal = false;
     for (int i=0; i<nTotalRow; ++i)
     {
         for (int j=0; j<nTotalCol; ++j)
@@ -656,31 +745,7 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
                     SetLeftRightLocation(rectqcleft, rectqcright, ZCFZB_Location(i, j));
             }
 
-            if (i<rectldzc.nrow && (strValue.indexOf("年")>=0 || strValue.indexOf("-")>=0 || isDigitStr(strValue))) // 是日期相关的
-            {
-                if (strValue.indexOf("至") > 0)
-                {
-                    int nZhi = strValue.indexOf("至");
-                    GetExcelDate(strValue.left(nZhi), zcfzb.dateSSQStart);
-                    GetExcelDate(strValue.right(strValue.length()-nZhi-1), zcfzb.dateSSQEnd);
-                    if (zcfzb.dateSSQStart.year()==zcfzb.dateSSQEnd.year() && zcfzb.dateSSQStart.month()==1 && zcfzb.dateSSQEnd.month()==12)
-                        zcfzb.bNB = true;
-                    else
-                        zcfzb.bNB = false;
-                }
-                else
-                {
-                    if (!bfinddate)
-                    {
-                        GetExcelDate(strValue, date1);
-                        bfinddate = true;
-                    }
-                    else
-                    {
-                        GetExcelDate(strValue, date2);
-                    }
-                }
-            }
+            if (i<rectldzc.nrow) headerDates.Read(strValue);
 
             //if (i>=rectldzc.nrow && isDigitStr(strValue) && (strValue.indexOf(".")>=0 || strValue=="0")) // 以前是这样的，但感觉判断的方式不对
             if (i>=rectldzc.nrow && isDigitStr(strValue) && (strValue.indexOf(".")>=0 || strValue=="0")) // 以前是这样的，但感觉判断的方式不对
@@ -697,6 +762,18 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
                 strTemp = strValue;
                 strTemp.replace("（", "(");
                 strTemp.replace("）", ")");
+                if (j >= rectldfz.ncol && strTemp == "负债合计") liabilityTotalRow = i;
+                if (j >= rectldfz.ncol && liabilityTotalRow >= 0 && i > liabilityTotalRow
+                    && (strTemp == "实收资本" || strTemp == "实收资本(或股本)" || strTemp == "股本"
+                        || strTemp == "资本公积" || strTemp == "盈余公积" || strTemp == "未分配利润")) hasEquityDetail = true;
+                if (j >= rectldfz.ncol && liabilityTotalRow >= 0 && i > liabilityTotalRow
+                    && HasFinancialAmount(sheet, i, rectqcright.ncol)
+                    && HasFinancialAmount(sheet, i, rectqmright.ncol))
+                {
+                    if (hasEquityDetail && strTemp == "所有者权益(或股东权益)") strTemp += "合计";
+                    else if (hasEquityTotal && strTemp == "负债和所有者者权益") strTemp = "负债和所有者权益合计";
+                }
+                if (strTemp == "所有者权益(或股东权益)合计") hasEquityTotal = true;
                 item.strName  = strTemp;
                 item.rectThis.setLeft(i);
                 item.rectThis.setTop(j);
@@ -708,29 +785,7 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
             }
         }
     }
-    if (bfinddate && date2.isValid())
-    {
-        if (date1 < date2)
-        {
-            zcfzb.dateSSQStart = date1;
-            zcfzb.dateSSQEnd   = date2;
-        }
-        else
-        {
-            zcfzb.dateSSQStart = date2;
-            zcfzb.dateSSQEnd   = date1;
-        }
-
-        if (zcfzb.dateSSQStart.year()==zcfzb.dateSSQEnd.year() && zcfzb.dateSSQStart.month()==1 && zcfzb.dateSSQEnd.month()==12)
-            zcfzb.bNB = true;
-        else
-            zcfzb.bNB = false;
-    }
-    else if (bfinddate)
-    {
-        zcfzb.dateBSRQ = date1;
-        zcfzb.bNB = false;
-    }
+    if (!headerDates.Apply(zcfzb, strError)) return false;
 
     if (rectqmleft.nrow==-1 || rectqmright.nrow==-1)
     {
@@ -1004,14 +1059,22 @@ void ParseCWTJ::SortZCFZB(vector<ZCFZB_Item> &vecItem, ZCFZB_New &zcfzb, vector<
                 }
             } // 把名称完善，名称有可能是两行拼起来的*/
 
-            if (strName.indexOf(strTemp) >= 0) // 其实像负债合计，前面没有对应内容的，也会进入到这里，是前后呼应的
+            // Some balance sheets start equity directly with paid-in capital,
+            // without a separate section heading. The preceding liability total
+            // and exact equity subtotal delimit that block; its first detail
+            // must not be treated as a heading and discarded.
+            const bool missingEquityHeading = strName == "所有者权益(或股东权益)合计"
+                && (strTemp == "实收资本" || strTemp == "实收资本(或股本)" || strTemp == "股本"
+                    || strTemp == "资本公积" || strTemp == "盈余公积" || strTemp == "未分配利润")
+                && !zcfzb.vecItem.empty() && zcfzb.vecItem.back().strName == "负债合计";
+            if (strName.indexOf(strTemp) >= 0 || missingEquityHeading)
             {
                 ZCFZB_Item item;
                 item.strName = strName;
                 if (item.strName.right(1)==":" || item.strName.right(1)=="：")
                     item.strName = item.strName.left(item.strName.length()-1);
                 item.strName = item.strName.remove(QRegExp("\\s"));
-                item.rectTop.setLeft(rectbegin.nrow);
+                item.rectTop.setLeft(missingEquityHeading ? zcfzb.vecItem.back().rectBottom.left() : rectbegin.nrow);
                 item.rectTop.setTop(rectbegin.ncol); // = rectbegin;
                 item.rectBottom.setLeft(subitem.rectThis.left());
                 item.rectBottom.setTop(subitem.rectThis.top());
@@ -1867,8 +1930,7 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
     }
 
     // 来判断是不是年报
-    QDate date1, date2;
-    bool bfinddate = false;
+    FinancialHeaderDates headerDates;
     bool bNB = false;
     bool bHaveSQ = false;
     for (int i=0; i<nyysr_row; ++i)
@@ -1904,56 +1966,11 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
             if (strValue.indexOf("上年")==0 || strValue.indexOf("上期")==0 || strValue.indexOf("去年")==0 || strValue.indexOf("往年")==0 || strValue.indexOf("往期")==0)
                 bHaveSQ = true;
 
-            if (strValue.indexOf("年")>=0 || strValue.indexOf("-")>=0 || isDigitStr(strValue)) // 是日期相关的
-            {
-                if (strValue.indexOf("至") > 0)
-                {
-                    int nZhi = strValue.indexOf("至");
-                    GetExcelDate(strValue.left(nZhi), lrb.dateSSQStart);
-                    GetExcelDate(strValue.right(strValue.length()-nZhi-1), lrb.dateSSQEnd);
-                    if (lrb.dateSSQStart.year()==lrb.dateSSQEnd.year() && lrb.dateSSQStart.month()==1 && lrb.dateSSQEnd.month()==12)
-                        lrb.bNB = true;
-                    else
-                        lrb.bNB = false;
-                }
-                else
-                {
-                    if (!bfinddate)
-                    {
-                        GetExcelDate(strValue, date1);
-                        bfinddate = true;
-                    }
-                    else
-                    {
-                        GetExcelDate(strValue, date2);
-                    }
-                }
-            }
+            headerDates.Read(strValue);
         }
     }
-    if (bfinddate && date2.isValid())
-    {
-        if (date1 < date2)
-        {
-            lrb.dateSSQStart = date1;
-            lrb.dateSSQEnd   = date2;
-        }
-        else
-        {
-            lrb.dateSSQStart = date2;
-            lrb.dateSSQEnd   = date1;
-        }
-
-        if (lrb.dateSSQStart.year()==lrb.dateSSQEnd.year() && lrb.dateSSQStart.month()==1 && lrb.dateSSQEnd.month()==12)
-            lrb.bNB = true;
-        else
-            lrb.bNB = false;
-    }
-    else if (bfinddate)
-    {
-        lrb.dateBSRQ = date1;
-        lrb.bNB = /*false*/bNB;
-    }
+    if (!headerDates.Apply(lrb, strError)) return false;
+    if (!lrb.dateSSQStart.isValid() && lrb.dateBSRQ.isValid()) lrb.bNB = bNB;
 
     if (lrb.bNB && !bHaveSQ) // 判断出是年报，但是没有上期数据
         lrb.bNB = false;
@@ -2228,17 +2245,8 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
             if (strValue.isEmpty())
                 continue;
 
-            if (i<nbq_row && strValue.indexOf("公司")>0) // 找到了公司名称
-            {
-                int nIndex = strValue.indexOf(":");
-                if (nIndex < 0)
-                    nIndex = strValue.indexOf("：");
-
-                if (nIndex < 0)
-                    lrb.strGS = strValue;
-                else
-                    lrb.strGS = strValue.right(strValue.length()-nIndex-1);
-            }
+            if (i<nbq_row && strValue.indexOf("公司")>0)
+                lrb.strGS = FinancialHeaderCompany(strValue);
 
             if (i<nbq_row && !NormalizeReportCurrencyUnit(strValue).isEmpty())
             {

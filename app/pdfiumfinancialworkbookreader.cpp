@@ -353,7 +353,31 @@ FinancialWorksheet BuildWorksheet(const QString& pageText, int pageNumber,
             candidate.append(s);
         }
         if (subjects > 0 && amounts >= 2)
-        { headers = candidate; headerMiddle = row.middle; break; }
+        {
+            // A narrow row-index header is often printed vertically, above and
+            // below the amount baseline. Join only the exact 行/次 pair in the
+            // same physical column and within this header's font-height band.
+            for (const PdfSegment& first : segments)
+            {
+                if (HeaderText(first.text) != QStringLiteral("行")) continue;
+                const double height = qMax(row.height, first.top - first.bottom);
+                if (qAbs((first.top + first.bottom) / 2 - row.middle) > height * 1.6) continue;
+                for (const PdfSegment& second : segments)
+                {
+                    if (HeaderText(second.text) != QStringLiteral("次")
+                        || first.bottom <= second.bottom
+                        || first.bottom - second.bottom > height * 2
+                        || qAbs(first.left + first.right - second.left - second.right) > height) continue;
+                    PdfSegment joined = first; joined.text = QStringLiteral("行次");
+                    joined.left = qMin(first.left, second.left); joined.right = qMax(first.right, second.right);
+                    joined.bottom = qMin(first.bottom, second.bottom); joined.top = qMax(first.top, second.top);
+                    candidate.append(joined);
+                    break;
+                }
+            }
+            std::sort(candidate.begin(), candidate.end(), [](const PdfSegment& a, const PdfSegment& b) { return a.left < b.left; });
+            headers = candidate; headerMiddle = row.middle; break;
+        }
     }
     FinancialWorksheet generic = BuildGenericWorksheet(pageText, pageNumber, segments);
     if (headers.isEmpty()) return generic;
@@ -361,6 +385,13 @@ FinancialWorksheet BuildWorksheet(const QString& pageText, int pageNumber,
     QVector<PdfSegment> expanded;
     for (const PdfSegment& s : segments)
     {
+        bool consumedHeader = false;
+        if (HeaderText(s.text) == QStringLiteral("行") || HeaderText(s.text) == QStringLiteral("次"))
+            for (const PdfSegment& header : headers)
+                if (HeaderText(header.text) == QStringLiteral("行次")
+                    && s.left >= header.left - 1 && s.right <= header.right + 1
+                    && s.bottom >= header.bottom - 1 && s.top <= header.top + 1) consumedHeader = true;
+        if (consumedHeader) continue;
         if ((s.top + s.bottom) / 2 >= headerMiddle || s.parts.isEmpty()) expanded.append(s);
         else
         {

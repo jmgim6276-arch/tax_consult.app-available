@@ -17,13 +17,13 @@ QJsonObject Segment(QString text, double left, double right, double y)
                        {"bottom", y}, {"top", y + 8}};
 }
 
-QJsonObject Fixture(bool reverse, bool annual, bool missingIncome)
+QJsonObject Fixture(bool reverse, bool annual, bool missingIncome, bool vertical = false)
 {
     QJsonArray segments;
     segments.append(Segment("资产负债表", 240, 310, 800));
     segments.append(Segment("编制单位：合成测试有限公司", 55, 220, 780));
     segments.append(Segment(annual ? "2025-01-01至2025-12-31" : "2026-01-01至2026-03-31", 240, 420, 780));
-    segments.append(Segment(annual ? "单位：万元" : "单位：元", 500, 560, 780));
+    segments.append(Segment(annual ? "单位：万元" : "单位：元（精确至分）", 500, 560, 780));
     for (int side = 0; side < 2; ++side)
     {
         const int x = side * 265;
@@ -33,7 +33,12 @@ QJsonObject Fixture(bool reverse, bool annual, bool missingIncome)
             segments.append(Segment("资", 91, 99, 760));
             segments.append(Segment("产", 115, 123, 760));
         }
-        segments.append(Segment("行次", 165 + x, 175 + x, 760));
+        if (vertical)
+        {
+            segments.append(Segment("行", 165 + x, 175 + x, 766));
+            segments.append(Segment("次", 165 + x, 175 + x, 754));
+        }
+        else segments.append(Segment("行次", 165 + x, 175 + x, 760));
         segments.append(Segment(reverse ? "年初余额" : "期末余额", 197 + x, 229 + x, 760));
         segments.append(Segment(reverse ? "期末余额" : "年初余额", 256 + x, 288 + x, 760));
     }
@@ -97,11 +102,11 @@ QJsonObject Fixture(bool reverse, bool annual, bool missingIncome)
         income.append(Segment("利润表", 240, 310, 800));
         income.append(Segment("编制单位：合成测试有限公司", 55, 220, 780));
         income.append(Segment(annual ? "2025-01-01至2025-12-31" : "2026-01-01至2026-03-31", 240, 420, 780));
-        income.append(Segment(annual ? "单位：万元" : "单位：元", 500, 560, 780));
+        income.append(Segment(annual ? "单位：万元" : "单位：元（精确至分）", 500, 560, 780));
         income.append(Segment("项 目", 55, 140, 760));
         income.append(Segment("行次", 430, 445, 760));
-        income.append(Segment("本月金额", 470, 500, 760));
-        income.append(Segment("本年累计金额", 520, 570, 760));
+        income.append(Segment(annual ? "本年金额" : "本月金额", 470, 500, 760));
+        income.append(Segment(annual ? "上年金额" : "本年累计金额", 520, 570, 760));
         const QStringList names{"一、营业收入", "减：营业成本", "税金及附加", "销售费用", "管理费用",
             "财务费用", "二、营业利润", "加：营业外收入", "减：营业外支出", "三、利润总额", "减：所得税费用", "四、净利润"};
         const double values[] = {0,0,0,0,90,10,-100,0,0,-100,0,-100};
@@ -121,6 +126,66 @@ QJsonObject Fixture(bool reverse, bool annual, bool missingIncome)
     return QJsonObject{{"pages", pages}};
 }
 
+// Exercise the parser through its workbook seam without storing any customer data.
+class MemoryReader : public FinancialWorkbookReader
+{
+public:
+    FinancialWorkbook data;
+    bool Read(const QString&, FinancialWorkbook& book, QString&) override { book = data; return true; }
+};
+
+FinancialWorkbook MetadataVariant(const FinancialWorkbook& source, const QString& mode)
+{
+    FinancialWorkbook result;
+    for (int n = 0; n < source.SheetCount(); ++n)
+    {
+        const auto* input = source.SheetAt(n);
+        FinancialWorksheet sheet(input->Name(), input->lastRow(), input->lastColumn());
+        for (int r = 0; r < input->lastRow(); ++r)
+            for (int c = 0; c < input->lastColumn(); ++c)
+            {
+                FinancialCell cell; cell.type = input->cellType(r, c);
+                cell.text = input->readText(r, c); cell.number = input->readNumber(r, c);
+                if (r == 1) continue; // Replace the whole metadata row, leave all body cells intact.
+                if (mode.contains("alias"))
+                {
+                    if (cell.text == "所有者权益（或股东权益）：")
+                        cell = mode.contains("numeric-heading") ? cell : FinancialCell();
+                    if (cell.text == "所有者权益（或股东权益）合计") cell.text = "所有者权益(或股东权益)";
+                    if (cell.text == "负债和所有者权益（或股东权益）总计") cell.text = "负债和所有者者权益";
+                }
+                if (mode == "broken" && (cell.text.startsWith("期末") || cell.text.startsWith("年初")))
+                    cell.text = "无法识别的金额栏";
+                if (mode.contains("numeric-heading") && n == 0 && input->readText(r, 4) == "所有者权益（或股东权益）：")
+                {
+                    if (c == 4) cell.text = "所有者权益(或股东权益)";
+                    if (c >= 6) { cell.type = FinancialCellNumber; cell.number = 0; }
+                }
+                if (mode.contains("alias") && mode.contains("similar") && cell.text == "短期借款")
+                    cell.text = "所有者权益(或股东权益)";
+                if (mode.contains("alias") && (mode.contains("negative") || mode.contains("zero")) && n == 0 && c >= 6)
+                {
+                    if (input->readText(r, 4) == "实收资本") cell.number = mode.contains("zero") ? 0 : -2000;
+                    if (input->readText(r, 4) == "未分配利润") cell.number += mode.contains("zero") ? 2000 : 4000;
+                }
+                sheet.SetCell(r, c, cell);
+            }
+        FinancialCell metadata; metadata.type = FinancialCellText;
+        const QString date = mode == "invalid-date" ? "2026年02月31日" :
+            mode == "missing-date" ? "" : n == 0 ? "2026年08月31日" :
+            mode == "conflict-date" ? "2026年09月" : "2026年08月";
+        metadata.text = "编制单位：合成测试有限公司" + date + "单位：元";
+        sheet.SetCell(1, 0, metadata);
+        if (mode == "alias-only" || mode == "broken")
+        {
+            metadata.text = "编制单位：合成测试有限公司单位：元"; sheet.SetCell(1, 0, metadata);
+            metadata.text = n == 0 ? "2026年08月31日" : "2026年08月"; sheet.SetCell(1, 2, metadata);
+        }
+        result.AddSheet(sheet);
+    }
+    return result;
+}
+
 int main(int argc, char** argv)
 {
     QCoreApplication app(argc, argv);
@@ -130,7 +195,7 @@ int main(int argc, char** argv)
         const auto request = QJsonDocument::fromJson(input.readAll()).object();
         const QString path = request.value("path").toString();
         const QJsonObject response{{"schemaVersion", 1}, {"requestId", request.value("requestId")},
-            {"status", "ok"}, {"document", Fixture(path.contains("reverse"), path.contains("annual"), path.contains("missing"))}};
+            {"status", "ok"}, {"document", Fixture(path.contains("reverse"), path.contains("annual"), path.contains("missing"), path.contains("vertical"))}};
         QFile output; output.open(stdout, QIODevice::WriteOnly);
         output.write(QJsonDocument(response).toJson(QJsonDocument::Compact));
         return 0;
@@ -138,13 +203,32 @@ int main(int argc, char** argv)
     QTemporaryDir dir;
     qputenv("SYY_PDF_PARSER_PATH", app.applicationFilePath().toLocal8Bit());
     BusinessWorkbookReader reader;
-    for (const QString mode : {QString("quarter"), QString("annual-reverse"), QString("missing")})
+    for (const QString mode : {QString("quarter"), QString("annual-reverse"), QString("missing"),
+            QString("vertical"), QString("composite-alias"), QString("alias-only"), QString("composite-alias-negative"), QString("composite-alias-zero"), QString("composite-alias-similar"), QString("composite-alias-numeric-heading"),
+            QString("invalid-date"), QString("missing-date"), QString("conflict-date"), QString("broken")})
     {
+        if (argc > 2 && mode != QString::fromLocal8Bit(argv[2])) continue;
         const QString path = dir.filePath(mode + ".pdf");
         QFile input(path); input.open(QIODevice::WriteOnly); input.write("%PDF-synthetic-worker-fixture"); input.close();
         vector<CWBB> reports; QString error;
         vector<QString> paths{path};
-        const bool parsed = ParseCWTJ::ParseSelectFiles(paths, reports, error, reader);
+        const bool metadataCase = mode.contains("alias") || mode.endsWith("date") || mode == "broken";
+        MemoryReader memory;
+        FinancialWorkbook original;
+        if (metadataCase)
+        {
+            if (!reader.Read(path, original, error)) return 9;
+            memory.data = MetadataVariant(original, mode);
+        }
+        FinancialWorkbookReader& selected = metadataCase ? static_cast<FinancialWorkbookReader&>(memory) : reader;
+        const bool parsed = ParseCWTJ::ParseSelectFiles(paths, reports, error, selected);
+        if (mode.endsWith("date") || mode == "broken")
+        {
+            if (parsed || !reports.empty()) { QTextStream(stderr) << "FAIL accepted " << mode << endl; return 10; }
+            if (mode == "broken" && (!error.contains("解析") || error.contains("未选择")))
+            { QTextStream(stderr) << "FAIL misleading error: " << error << endl; return 11; }
+            continue;
+        }
         if (mode == "missing")
         {
             if (parsed && reports.size() == 1 && !reports[0].lrb.isEmpty()) return 5;
@@ -153,7 +237,7 @@ int main(int argc, char** argv)
         if (!parsed || reports.size() != 1) { QTextStream(stderr) << "parse failed " << mode << " " << error << endl; return 2; }
         auto& b = reports[0].zcfzb;
         FinancialWorkbook workbook;
-        if (!reader.Read(path, workbook, error)) return 7;
+        if (!selected.Read(path, workbook, error)) return 7;
         bool zeroDetail = false, wrappedTotal = false;
         const auto* sheet = workbook.SheetAt(0);
         for (int r = 0; r < sheet->lastRow(); ++r)
@@ -163,27 +247,42 @@ int main(int argc, char** argv)
                     && sheet->cellType(r, 7) == FinancialCellNumber && sheet->readNumber(r, 7) == 0;
             if (sheet->readText(r, 4) == "负债和所有者权益（或股东权益）总计") wrappedTotal = true;
         }
-        if (!zeroDetail || !wrappedTotal) return 8;
+        if (!zeroDetail || (!metadataCase && !wrappedTotal)) return 8;
+        if (metadataCase)
+        {
+            if (b.strGS != "合成测试有限公司" || reports[0].lrb.strGS != b.strGS
+                || b.dateBSRQ != QDate(2026, 8, 31) || reports[0].lrb.dateBSRQ != QDate(2026, 8, 1)
+                || b.dateSSQStart.isValid() || reports[0].lrb.dateSSQStart.isValid())
+            { QTextStream(stderr) << "FAIL metadata " << mode << endl; return 12; }
+        }
         vector<ZCFZB_Item> debt, equity;
         b.Get_xm(debt, ezcfz_fz); b.Get_xm(equity, ezcfz_syzqy);
         if (b.GetValue("负债合计", true) != 3500 || b.GetValue("负债合计", false) != 3700
                 || b.GetValue("资产总计", true) != 5000 || b.GetValue("资产总计", false) != 3000
                 || b.GetValue("所有者权益(或股东权益)合计", false) != -700
-                || b.GetValue("应收账款", false) != -300 || debt.empty() || equity.empty())
+                || b.GetValue("应收账款", false) != -300 || b.GetValue("实收资本", false) != (mode.contains("zero") ? 0 : mode.contains("negative") ? -2000 : 2000) || debt.empty() || equity.empty())
         { QTextStream(stderr) << "FAIL " << mode << ": totals/negative values/details lost: "
             << b.GetValue("负债合计", true) << "," << b.GetValue("负债合计", false) << ","
             << b.GetValue("资产总计", true) << "," << b.GetValue("资产总计", false) << ","
             << b.GetValue("所有者权益(或股东权益)合计", false) << "," << b.GetValue("应收账款", false)
             << "; detail counts " << debt.size() << "," << equity.size() << endl; return 1; }
+        if (metadataCase && equity.size() != (mode.contains("zero") ? 1 : 2)) return 13;
+        if (mode.contains("similar"))
+        {
+            bool retained = false;
+            for (const auto& item : debt)
+                if (item.strName == "所有者权益(或股东权益)" && item.dqm == 3300) retained = true;
+            if (!retained || b.vecItem.size() != 8) return 14;
+        }
         if (reports[0].lrb.dglfy_bq != 90 || reports[0].lrb.dcwfy_bq != 10
             || reports[0].lrb.djlr_bq != -100 || reports[0].lrb.dyysr_bq != 0
-            || b.dateSSQStart != QDate(mode == "annual-reverse" ? 2025 : 2026, 1, 1)
-            || b.dateSSQEnd != (mode == "annual-reverse" ? QDate(2025, 12, 31) : QDate(2026, 3, 31))
+            || (!metadataCase && (b.dateSSQStart != QDate(mode == "annual-reverse" ? 2025 : 2026, 1, 1)
+            || b.dateSSQEnd != (mode == "annual-reverse" ? QDate(2025, 12, 31) : QDate(2026, 3, 31))))
             || b.strDW != (mode == "annual-reverse" ? "万元" : "元"))
         { QTextStream(stderr) << "FAIL income/period/unit " << mode << ": " << reports[0].lrb.dglfy_bq
             << "," << reports[0].lrb.dcwfy_bq << "," << reports[0].lrb.djlr_bq
             << "," << b.bNB << "," << b.strDW << endl; return 6; }
     }
-    QTextStream(stdout) << "PASS: quarterly/annual/reversed periods/negative values/zero details/missing income" << endl;
+    QTextStream(stdout) << "PASS: 14 layouts/metadata/aliases/equity-heading variants, periods, units, negative/zero amounts and fail-closed diagnostics" << endl;
     return 0;
 }
