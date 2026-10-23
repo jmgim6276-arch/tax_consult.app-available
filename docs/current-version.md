@@ -16,10 +16,11 @@
 
 ### 2026-10-23 用户反馈续做：行号误填、Excel大额与紧凑布局
 
-- 继续Draft PR153与同一分支，续做起点/本轮回退`54918ecdce1a51dccb08df6b030e343e5383ecd3`；固定共同2030657起点不变。源码检查点`checkpoint/20261023-closure-import-layout-source`，独立候选拟建`Caishui_20261023_closure_import_layout_01`；之前所有包与下列历史凭证保留。
+- 继续Draft PR153与同一分支，续做起点/本轮回退`54918ecdce1a51dccb08df6b030e343e5383ecd3`；固定共同2030657起点不变。运行源码`5d451ee1549044a7598d35b9b02694e6b12cde39` / `checkpoint/20261023-closure-import-layout-source`，远端annotated tag已解引用一致；交接文档检查点`checkpoint/20261023-closure-import-layout-verified`不改变运行源码。之前所有包与下列历史凭证保留。
 - PDF竖排“行／次”误作空金额的邻列已窄修于注销mapper；Excel解除旧1000万元限制，仅本场景复用10亿元上限，换算元后四舍五入到分并明示。顶部简短完整标签、最长下拉选项留宽，分组间距收紧，公共reader/worker与公式未改。详见[本轮说明](closure-import-layout-20261023.md)。
 - 本轮原生导入13P、UI8P、选定算税/报告9P均0F/0Skip；新增PDF/Excel及旧季度PDF各18项经独立原表参考、实际回填、引擎及报告逐值验证。1248×828、1360×860顶部全部选项完整，空白及导入后均无横纵滚动；未新增截图，未声称像素视觉验收。完整business Release、9静态及布局检测通过。
-- 运行identity、实际START前后校验及远端head/CI待源码检查点提交后补独立凭证，不把前轮运行结果用于本轮包。用户验收与后续整合仍待完成，无合并发布清理。
+- 新试用入口：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_import_layout_01/START_ABSOLUTE.cmd`。manifest `cf12adf1aab1d65590468f1fa1089f2163a061486faec80ff74bc0a97072485b`，EXE `d742cb192ab21412b4a0090ceba82ee53b6622c8c1d222dc7e3e038b45b5f097`；仅系统PATH健康exit0，真实START新进程31376及包装19176响应/本包Qt通过、正常退出0，无强杀；运行前后各5564/5564固定身份及文件验证通过。首次后验在系统PATH中缺Git而引用校验失败，5564文件已过；环境恢复后新凭证通过，未改包/预期hash。
+- 源码5d451ee的Source checks / regression-checks实际completed/failure，jobs无步骤/日志，当前原因未取得，不报CI通过；最终文档head随远端另核。用户验收、干净Windows与后续整合仍待完成，无合并发布清理。
 
 ### 前轮交接（历史凭证）
 

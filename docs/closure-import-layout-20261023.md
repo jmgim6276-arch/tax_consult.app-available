@@ -28,6 +28,12 @@ Qt5.9 / MinGW5.3 i686，原生windows插件，Release。完整business_engine编
 
 ## 检查点与运行
 
-共同起点/功能回退仍为2030657e91e297396b04c0c3f53bd312278d2128；续做起点/本轮源码回退为54918ecdce1a51dccb08df6b030e343e5383ecd3。本轮源码检查点为`checkpoint/20261023-closure-import-layout-source`，运行包必须绑定此源码；独立候选目录为`Caishui_20261023_closure_import_layout_01`，不覆盖之前任何包。源码提交后固定manifest及EXE hash，运行前后分别全文件校验并另留凭证。
+共同起点/功能回退仍为2030657e91e297396b04c0c3f53bd312278d2128；续做起点/本轮源码回退为54918ecdce1a51dccb08df6b030e343e5383ecd3。本轮运行源码为5d451ee1549044a7598d35b9b02694e6b12cde39 / `checkpoint/20261023-closure-import-layout-source`，远端annotated tag已解引用核对。交接文档检查点`checkpoint/20261023-closure-import-layout-verified`只补凭证，app/tests与运行源码相同。
+
+独立候选入口为`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_import_layout_01/START_ABSOLUTE.cmd`，不覆盖之前任何包。manifest SHA256为`cf12adf1aab1d65590468f1fa1089f2163a061486faec80ff74bc0a97072485b`，EXE SHA256为`d742cb192ab21412b4a0090ceba82ee53b6622c8c1d222dc7e3e038b45b5f097`。同一固定源码/manifest/EXE在运行前后分别独立校验5564/5564，exit0。仅系统PATH健康exit0；实际START新进程31376/包装19176，窗口响应、完整标题、本包qwindows插件通过，正常退出0、自有进程释放，无强杀/截图/业务导航。START只验证启动；实际18项业务链路归属原生Qt测试。
+
+首次后验沿用了健康检查的系统PATH，5564文件已验证，但校验器调用Git解析源码引用时因缺Git报invalid-or-unreadable-package；失败凭证保留，恢复校验器正常环境后以相同固定预期和新凭证通过，包及manifest未改。首次隐私审计将既有历史用例的常见整数金额判为新数据，已按旧版本出现次数检查无新增，未改旧用例或真实参考。
+
+源码5d451ee的Source checks / regression-checks为completed/failure，jobs返回无步骤/日志，当前原因未取得；不冒称云端通过。最终文档head随PR远端另核。公开运行凭证与测试凭证同目录；本轮采用Issue95既有流程并实际执行开工/交接门禁，未增通用流程制度。
 
 最新运行身份、PR远端head/tag和实际CI见[当前版本](current-version.md)。新候选用户验收、干净Windows、其他DPI、全部财报格式及严格原报告等价均不在已验范围。保留原统一02及前轮注销候选02，回退使用整个原目录；没有合并、部署、客户发布或清理。
