@@ -2102,7 +2102,7 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->hide();
         m_body->setHandleWidth(0);m_body->setSizes({1,0});return;
     }
-    if(CurrentScenario().id=="company-closure" && m_resultHtml.isEmpty()) {
+    if(CurrentScenario().id=="company-closure") {
         m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
         m_body->widget(1)->hide();m_body->setHandleWidth(0);m_body->setSizes({1,0});return;
     }
@@ -2589,6 +2589,7 @@ void SmartTaxWorkspace::ChangeScenario()
     if(salaryCategory) {m_recordingCategory->move(sample && scenario.id=="annual-planning"?36:35,13);
         m_recordingCategory->raise();}
     const bool companyClosure=scenario.id=="company-closure";
+    m_status->setTextInteractionFlags(companyClosure?Qt::TextSelectableByMouse:Qt::NoTextInteraction);
     findChild<QPushButton*>("smartTaxBack")->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure && scenario.id!="internet-labor");
     m_unitLabel->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure && scenario.id!="internet-labor");
     m_unit->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !equity && !individualTax && !dualVat && !companyClosure && scenario.id!="internet-labor");
@@ -6478,6 +6479,11 @@ void SmartTaxWorkspace::Calculate()
         }
     }
     m_runningRevision=m_revision;
+    if(request.scenarioId=="company-closure") {
+        m_status->show();
+        m_closureAuthorization=m_authorization;
+        m_closureAuthorizationRevision=m_authorization?m_authorization->Revision():0;
+    }
     m_runningScenarioId=request.scenarioId;
     m_worker=new SmartTaxCalculationThread(request,this);
     connect(m_worker,&QThread::finished,this,&SmartTaxWorkspace::CalculationFinished);
@@ -6500,6 +6506,10 @@ void SmartTaxWorkspace::CalculationFinished()
     const QString currentRequest=retirement?m_retirementPanel->ScenarioId():CurrentScenario().id;
     if(m_runningRevision!=m_revision || m_runningScenarioId!=currentRequest) {
         m_status->setText(QStringLiteral("参数或场景已更改，请重新计算。")); return;
+    }
+    if(currentRequest=="company-closure" && (m_authorization!=m_closureAuthorization ||
+        (m_authorization && (m_authorization->Revision()!=m_closureAuthorizationRevision || !m_authorization->Allows("smart-tax"))))) {
+        InvalidateResult();ShowError(QStringLiteral("智能算税权限已变化，请重新连接后测算。"));return;
     }
     if(m_runningScenarioId=="intermediary")
         m_bossElapsed->setText(QStringLiteral("计算耗时：%1秒").arg(m_bossTimer.elapsed()/1000.0,0,'f',2));
@@ -6835,7 +6845,7 @@ void SmartTaxWorkspace::CalculationFinished()
     m_export->setEnabled(true); m_copy->setEnabled(true); m_clearResult->setEnabled(true);
     m_status->setText(QStringLiteral("计算完成；更改任一参数后需重新计算。"));
     if(CurrentScenario().id=="equity-structure") {m_openReport->hide();OpenReport();}
-    if(CurrentScenario().id=="company-closure") {m_body->widget(1)->show();UpdateBodyLayout();}
+    if(CurrentScenario().id=="company-closure") {UpdateBodyLayout();OpenReport();}
     if(IsSampleScenario(CurrentScenario().id)) {
         UpdateBodyLayout();
         if(CurrentScenario().id=="annual-planning") {
@@ -7068,12 +7078,18 @@ void SmartTaxWorkspace::OpenReport()
         return;
     }
     if(!m_previewDirectory) m_previewDirectory=new QTemporaryDir(QDir::tempPath()+"/caishui-smart-tax-XXXXXX");
-    if(!m_previewDirectory->isValid()) { m_status->setText(QStringLiteral("无法创建本地预览目录，请使用保存报告。")); return; }
+    const bool closure=CurrentScenario().id=="company-closure";
+    if(!m_previewDirectory->isValid()) { m_status->setText(closure?
+        QStringLiteral("无法创建临时报告目录，请检查系统临时目录权限和磁盘空间，重启程序后重试。"):
+        QStringLiteral("无法创建本地预览目录，请使用保存报告。")); return; }
     const QString path=m_previewDirectory->filePath(QUuid::createUuid().toString()+".html");
     QString error;
-    if(!SaveResult(path,&error)) { m_status->setText(QStringLiteral("报告预览失败：")+error); return; }
+    if(!SaveResult(path,&error)) { m_status->setText(QStringLiteral("报告预览失败：")+error+
+        (closure?QStringLiteral("；请检查磁盘空间和目录权限后重新出具报告。"):QString())); return; }
     if(!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) {
-        m_status->setText(QStringLiteral("无法打开默认浏览器，请保存 HTML 报告后双击查看。")); return;
+        m_status->setText(closure?QStringLiteral("无法打开默认浏览器。请在关闭程序前复制此临时文件路径到浏览器打开：%1").arg(QDir::toNativeSeparators(path)):
+            QStringLiteral("无法打开默认浏览器，请保存 HTML 报告后双击查看。")); return;
     }
-    m_status->setText(QStringLiteral("已在浏览器打开本次完整报告；需要留存时请保存 HTML 报告。"));
+    m_status->setText(closure?QStringLiteral("已在浏览器打开注销算税报告；需要留存时请在浏览器中另存为，关闭程序后临时文件将移除。"):
+        QStringLiteral("已在浏览器打开本次完整报告；需要留存时请保存 HTML 报告。"));
 }

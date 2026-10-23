@@ -14,6 +14,12 @@
 
 ## 企业注销自动回填模块阶段（Issue96）
 
+### 2026-10-23 直接打开HTML报告续做
+
+- 用户要求“出具注销算税报告”成功后直接打开HTML，不要页面结果栏；继续Draft PR153，起点/回退`4390ffc66da8c199b28f437510975600c9840336`。源码检查点`checkpoint/20261023-closure-direct-report-source`，候选包pending；统一02和此前候选均保留。
+- 注销始终隐藏结果区并复用OpenReport；可见状态说明浏览器另存为及临时文件生命周期，失败提供可操作恢复说明。计算中撤权/授权修订、输入或场景过期不打开。报告正文、公式及其他消费者保持。实现和本轮凭证见[直接打开说明](closure-direct-report-20261023.md)。
+- 原生UI9P、股权6P、导入13P及business Release/3静态通过，无新截图。下一步独立新包固定身份前后检查、健康和真实START，再提交交接检查点及核对远端CI；用户验收与干净Windows待完成。
+
 ### 2026-10-23 用户反馈续做：行号误填、Excel大额与紧凑布局
 
 - 继续Draft PR153与同一分支，续做起点/本轮回退`54918ecdce1a51dccb08df6b030e343e5383ecd3`；固定共同2030657起点不变。运行源码`5d451ee1549044a7598d35b9b02694e6b12cde39` / `checkpoint/20261023-closure-import-layout-source`，远端annotated tag已解引用一致；交接文档检查点`checkpoint/20261023-closure-import-layout-verified`不改变运行源码。之前所有包与下列历史凭证保留。

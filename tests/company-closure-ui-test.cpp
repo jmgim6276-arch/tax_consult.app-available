@@ -1,6 +1,7 @@
 #include <QtTest>
 #include <QApplication>
 #include <QComboBox>
+#include <QDesktopServices>
 #include <QFile>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -35,7 +36,12 @@ static bool FillValidClosure(SmartTaxWorkspace* workspace)
 class CompanyClosureUiTest : public QObject
 {
     Q_OBJECT
+    QList<QUrl> opened;
+public slots:
+    void Capture(const QUrl& url) {opened<<url;}
 private slots:
+    void init() {opened.clear();QDesktopServices::setUrlHandler("file",this,"Capture");}
+    void cleanup() {QDesktopServices::unsetUrlHandler("file");}
     void initTestCase()
     {
         qApp->setStyle("Fusion");
@@ -137,6 +143,53 @@ private slots:
                     QVERIFY2(viewport.contains(QRect(cell->mapToGlobal(QPoint()),cell->size())),
                         qPrintable(cell->objectName()+QStringLiteral(" is clipped at ")+QString::number(size.width())));
         }
+    }
+
+    void directReportOpensOnceAndKeepsFormVisible()
+    {
+        MainWindow window;window.resize(1248,828);window.show();
+        auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+        QVERIFY(workspace->OpenScenario("company-closure"));QVERIFY(FillValidClosure(workspace));
+        auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
+        calculate->click();calculate->click();
+        QTRY_COMPARE(opened.size(),1);
+        QVERIFY(opened.first().isLocalFile());
+        QFile report(opened.first().toLocalFile());QVERIFY(report.open(QIODevice::ReadOnly));
+        QCOMPARE(report.readAll(),workspace->ResultHtml().toUtf8());
+        for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
+            window.resize(size);QCoreApplication::processEvents();
+            QVERIFY(!result->isVisible());
+            QVERIFY(!workspace->findChild<QPushButton*>("smartTaxExport")->isVisible());
+            auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(form);
+            QTRY_COMPARE(form->verticalScrollBar()->maximum(),0);
+            QTRY_COMPARE(form->horizontalScrollBar()->maximum(),0);
+            const QRect viewport(form->viewport()->mapToGlobal(QPoint()),form->viewport()->size());
+            for(QWidget* cell:workspace->findChildren<QWidget*>())
+                if(cell->objectName().startsWith("smartTaxField_") && cell->isVisible())
+                    QVERIFY(viewport.contains(QRect(cell->mapToGlobal(QPoint()),cell->size())));
+            auto status=workspace->findChild<QLabel*>("smartTaxStatus");QVERIFY(status->isVisible());
+            QVERIFY(status->text().contains(QStringLiteral("浏览器中另存为")));
+        }
+        auto cash=workspace->findChild<QLineEdit*>("smartTaxInput_cash");
+        cash->setText("bad");calculate->click();QVERIFY(workspace->ResultHtml().isEmpty());
+        QCOMPARE(opened.size(),1);QVERIFY(!result->isVisible());
+        cash->setText("1000000001");calculate->click();
+        QTRY_VERIFY(calculate->isEnabled());QVERIFY(workspace->ResultHtml().isEmpty());
+        QCOMPARE(opened.size(),1);
+        cash->setText("100000");calculate->click();cash->setText("100001");
+        QTRY_VERIFY(calculate->isEnabled());QVERIFY(workspace->ResultHtml().isEmpty());
+        QCOMPARE(opened.size(),1);QVERIFY(!result->isVisible());
+        WorkAuthorization authorization;authorization.Grant({"smart-tax"},60000);
+        workspace->SetAuthorization(&authorization);
+        calculate->click();authorization.Deny();
+        QTRY_VERIFY(calculate->isEnabled());QVERIFY(workspace->ResultHtml().isEmpty());
+        QCOMPARE(opened.size(),1);QVERIFY(!result->isVisible());
+        authorization.Grant({"smart-tax"},60000);
+        calculate->click();authorization.Deny();authorization.Grant({"smart-tax"},60000);
+        QTRY_VERIFY(calculate->isEnabled());QVERIFY(workspace->ResultHtml().isEmpty());
+        QCOMPARE(opened.size(),1);
+        workspace->SetAuthorization(nullptr);
     }
 
     void oldWanDraftIsNormalizedOnce()
@@ -245,6 +298,7 @@ private slots:
         QVERIFY(FillValidClosure(workspace));
         auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
         calculate->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+        QCOMPARE(opened.size(),1);
         auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");
         auto form=workspace->findChild<QScrollArea*>("smartTaxFormScroll");
         QVERIFY(result);QVERIFY(form);
@@ -273,6 +327,7 @@ private slots:
         QVERIFY(workspace->OpenScenario("capital-reduction"));
         QVERIFY(workspace->OpenScenario("company-closure"));
         QTRY_VERIFY(calculate->isEnabled());
+        QCOMPARE(opened.size(),1);
         QVERIFY(workspace->ResultHtml().isEmpty());
         QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_cash")->text(),QStringLiteral("100000"));
     }

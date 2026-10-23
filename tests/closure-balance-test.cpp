@@ -1,5 +1,6 @@
 #include <QtTest>
 #include <QComboBox>
+#include <QDesktopServices>
 #include <QCheckBox>
 #include <QPushButton>
 #include <QLineEdit>
@@ -88,7 +89,11 @@ public:
 };
 class ClosureBalanceTest : public QObject {
     Q_OBJECT
+public slots:
+    void Capture(const QUrl&) {}
 private slots:
+    void init(){QDesktopServices::setUrlHandler("file",this,"Capture");}
+    void cleanup(){QDesktopServices::unsetUrlHandler("file");}
     void initTestCase(){
         qApp->setStyle("Fusion");qApp->setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
         QFile style(":/styles/styles.qss");QVERIFY(style.open(QIODevice::ReadOnly));qApp->setStyleSheet(QString::fromUtf8(style.readAll()));

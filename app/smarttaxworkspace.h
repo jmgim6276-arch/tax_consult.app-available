@@ -305,6 +305,8 @@ private:
     QWidget* m_sourceInfoRow = nullptr;
     QMap<QString,QPushButton*> m_sourceInfoButtons;
     quint64 m_revision, m_runningRevision;
+    WorkAuthorization* m_closureAuthorization=nullptr;
+    quint64 m_closureAuthorizationRevision=0;
     QString m_runningScenarioId;
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
