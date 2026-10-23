@@ -15,9 +15,13 @@ public:
     QMap<QString,double> Values() const {return m_values;}
     QString Error() const {return m_error;}
 private:
+    bool AuthorizationCurrent() const;
     QMap<QString,double> m_values;
     QString m_error;
     QLabel* m_status;
     ClosureBalanceReadThread* m_worker = nullptr;
     WorkAuthorization* m_authorization = nullptr;
+    WorkAuthorization* m_readAuthorization = nullptr;
+    quint64 m_readAuthorizationRevision = 0;
+    bool m_hasAuthorizationSnapshot = false;
 };

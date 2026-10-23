@@ -31,18 +31,27 @@ ClosureBalanceImportDialog::ClosureBalanceImportDialog(QWidget* parent):QDialog(
     connect(cancel,&QPushButton::clicked,this,&QDialog::reject);
     auto timer=new QTimer(this);
     connect(timer,&QTimer::timeout,this,[this](){
-        if(m_authorization && !m_authorization->Allows("smart-tax")){m_values.clear();reject();}
+        if(!AuthorizationCurrent()){m_values.clear();reject();}
     });timer->start(100);
+}
+bool ClosureBalanceImportDialog::AuthorizationCurrent() const
+{
+    if(m_hasAuthorizationSnapshot && (m_authorization!=m_readAuthorization ||
+        (m_authorization && m_authorization->Revision()!=m_readAuthorizationRevision)))return false;
+    return !m_authorization || m_authorization->Allows("smart-tax");
 }
 bool ClosureBalanceImportDialog::Start(const QString& path)
 {
     if(m_worker || path.isEmpty() || (m_authorization && !m_authorization->Allows("smart-tax")))return false;
     m_values.clear();m_error.clear();
+    m_readAuthorization=m_authorization;
+    m_readAuthorizationRevision=m_authorization?m_authorization->Revision():0;
+    m_hasAuthorizationSnapshot=true;
     auto worker=new ClosureBalanceReadThread;worker->path=path;m_worker=worker;
     // The bounded reader owns no dialog state; cancel safely detaches it.
     connect(worker,&QThread::finished,this,[this,worker](){
         m_worker=nullptr;
-        if(m_authorization && !m_authorization->Allows("smart-tax")){reject();return;}
+        if(!AuthorizationCurrent()){m_values.clear();reject();return;}
         if(worker->ok)SetWorkbook(worker->workbook,QString());
         else {m_values.clear();m_error=QStringLiteral("导入失败：")+worker->error;reject();}
     });
@@ -52,7 +61,7 @@ void ClosureBalanceImportDialog::SetWorkbook(const FinancialWorkbook& workbook,c
 {
     Q_UNUSED(source);
     m_values.clear();m_error.clear();
-    if(m_authorization && !m_authorization->Allows("smart-tax")){reject();return;}
+    if(!AuthorizationCurrent()){reject();return;}
     QMap<QString,double> values;
     if(!ClosureBalanceImport::Extract(workbook,values,m_error)){reject();return;}
     for(const auto& scenario:SmartTaxEngine::Scenarios())if(scenario.id=="company-closure")

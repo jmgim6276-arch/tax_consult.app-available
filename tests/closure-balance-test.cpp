@@ -142,6 +142,37 @@ private slots:
         Text(twoSided,1,0,QStringLiteral("货币资金"));Number(twoSided,1,2,1234.56);
         QVERIFY(ClosureBalanceImport::Extract(Book(twoSided),values,error));QCOMPARE(values["cash"],1234.56);
     }
+    void explicitHeaderUnitsAreNeverDefaulted(){
+        const QStringList closing={QStringLiteral("期末余额"),QStringLiteral("期末数"),QStringLiteral("期末金额"),
+            QStringLiteral("年末余额"),QStringLiteral("年末数"),QStringLiteral("年末金额"),QStringLiteral("本期期末余额"),
+            QStringLiteral("本年期末余额"),QStringLiteral("本年末余额"),QStringLiteral("本月末余额"),QStringLiteral("期末"),QStringLiteral("年末")};
+        QMap<QString,double> values;QString error;
+        for(const auto& header:closing)for(int headerRow:{1,30})for(const auto& unit:{QStringLiteral("元"),QStringLiteral("万元")}) {
+            FinancialWorksheet sheet(QStringLiteral("资产负债表"),35,3);
+            Text(sheet,headerRow,1,QStringLiteral("年初余额"));
+            Text(sheet,headerRow,2,header+QStringLiteral("（人民币")+unit+QStringLiteral("）"));
+            Text(sheet,headerRow+1,0,QStringLiteral("货币资金"));
+            Number(sheet,headerRow+1,1,999);Number(sheet,headerRow+1,2,2.5);
+            QVERIFY2(ClosureBalanceImport::Extract(Book(sheet),values,error),qPrintable(header+error));
+            QCOMPARE(values["cash"],unit==QStringLiteral("万元")?25000.0:2.5);
+        }
+        // A declaration below row 25 is still authoritative, and a later
+        // conflicting or unsupported declaration must not silently become yuan.
+        FinancialWorksheet sheet(QStringLiteral("资产负债表"),36,3);
+        Text(sheet,28,0,QStringLiteral("单位：万元"));Text(sheet,30,2,QStringLiteral("期末"));
+        Text(sheet,31,0,QStringLiteral("货币资金"));Number(sheet,31,2,2.5);
+        QVERIFY2(ClosureBalanceImport::Extract(Book(sheet),values,error),qPrintable(error));QCOMPARE(values["cash"],25000.0);
+        Text(sheet,0,0,QStringLiteral("单位：元"));
+        QVERIFY(!ClosureBalanceImport::Extract(Book(sheet),values,error));QVERIFY(values.isEmpty());
+        Text(sheet,0,0,QString());
+        for(const auto& unit:{QStringLiteral("千元"),QStringLiteral("百元"),QStringLiteral("亿元")}) {
+            Text(sheet,28,0,QStringLiteral("单位：")+unit);
+            QVERIFY(!ClosureBalanceImport::Extract(Book(sheet),values,error));QVERIFY(values.isEmpty());
+            Text(sheet,28,0,QString());Text(sheet,30,2,QStringLiteral("期末（")+unit+QStringLiteral("）"));
+            QVERIFY(!ClosureBalanceImport::Extract(Book(sheet),values,error));QVERIFY(values.isEmpty());
+            Text(sheet,30,2,QStringLiteral("期末"));
+        }
+    }
     void amountFormatsAndLimits(){
         FinancialWorksheet sheet("amount",1,12);
         Text(sheet,0,0,"1,234.56");Text(sheet,0,1,QStringLiteral("（1,234.56）"));Text(sheet,0,2,QStringLiteral("－"));
@@ -335,6 +366,13 @@ private slots:
         hook.ran=false;hook.action=[&authorization](){authorization.Deny();};
         Choose(QFINDTESTDATA("closure-balance/annual-yuan.xlsx"));workspace->findChild<QPushButton*>("closureImportBalances")->click();
         QVERIFY(hook.ran);QCOMPARE(cash->text(),QString("77"));
+        // Revoke and re-grant synchronously while the real reader is in flight.
+        // A polling Allows() check can miss this entire transition; its old
+        // result must still be discarded by the request's authorization revision.
+        authorization.Grant({"smart-tax"},60000);hook.ran=false;
+        hook.action=[&authorization](){authorization.Deny();authorization.Grant({"smart-tax"},60000);};
+        Choose(QFINDTESTDATA("closure-balance/annual-yuan.xlsx"));workspace->findChild<QPushButton*>("closureImportBalances")->click();
+        QVERIFY(hook.ran);QVERIFY(authorization.Allows("smart-tax"));QCOMPARE(cash->text(),QString("77"));
         authorization.Grant({"smart-tax"},60000);hook.ran=false;hook.action=[workspace](){QVERIFY(workspace->OpenScenario("salary"));};
         Choose(QFINDTESTDATA("closure-balance/annual-yuan.xlsx"));workspace->findChild<QPushButton*>("closureImportBalances")->click();
         QVERIFY(hook.ran);QVERIFY(!workspace->findChild<QLineEdit*>("smartTaxInput_cash"));QVERIFY(workspace->ResultHtml().isEmpty());

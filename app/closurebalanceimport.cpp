@@ -116,12 +116,16 @@ bool SourceUnit(const FinancialWorksheet& sheet,double& unit,QString& error)
 {
     unit=1;QSet<QString> declared;
     const QRegularExpression pattern(QStringLiteral("(?:金额)?单位(?:人民币)?(万元|千元|百元|亿元|元)"));
-    const QRegularExpression headerUnit(QStringLiteral("(?:期末|年末)(?:余额|金额|数)(万元|千元|百元|亿元|元)"));
-    for(int row=0;row<qMin(sheet.lastRow(),25);++row)for(int col=0;col<sheet.lastColumn();++col) {
+    const QRegularExpression headerUnit(QStringLiteral("(?:人民币)?(万元|千元|百元|亿元|元)$"));
+    // Use the same period-header vocabulary as MapSheet, including short
+    // headers such as 期末(万元), and inspect all of the bounded worksheet.
+    for(int row=0;row<sheet.lastRow();++row)for(int col=0;col<sheet.lastColumn();++col) {
         const QString text=Key(sheet.readText(row,col));
-        for(const auto& expression:{pattern,headerUnit}) {
-            const auto match=expression.match(text);if(match.hasMatch())declared.insert(match.captured(1));
-        }
+        const auto declaration=pattern.match(text);
+        if(declaration.hasMatch())declared.insert(declaration.captured(1));
+        const auto suffix=headerUnit.match(text);
+        if(suffix.hasMatch() && HeaderRole(text.left(suffix.capturedStart()))!=0)
+            declared.insert(suffix.captured(1));
     }
     if(declared.size()>1){error=QStringLiteral("原表包含不同金额单位，无法自动回填，请使用单位一致的资产负债表。");return false;}
     if(declared.contains(QStringLiteral("万元")))unit=10000;
