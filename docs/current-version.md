@@ -16,9 +16,10 @@
 
 ### 2026-10-23 直接打开HTML报告续做
 
-- 用户要求“出具注销算税报告”成功后直接打开HTML，不要页面结果栏；继续Draft PR153，起点/回退`4390ffc66da8c199b28f437510975600c9840336`。源码检查点`checkpoint/20261023-closure-direct-report-source`，候选包pending；统一02和此前候选均保留。
+- 用户要求“出具注销算税报告”成功后直接打开HTML，不要页面结果栏；继续Draft PR153，起点/回退`4390ffc66da8c199b28f437510975600c9840336`。运行源码`0eb1c5d74c0ec5cc232aa24fc478db77c31e668a` / `checkpoint/20261023-closure-direct-report-source`；交接文档检查点`checkpoint/20261023-closure-direct-report-verified`不改变app/tests。统一02和此前候选均保留。
 - 注销始终隐藏结果区并复用OpenReport；可见状态说明浏览器另存为及临时文件生命周期，失败提供可操作恢复说明。计算中撤权/授权修订、输入或场景过期不打开。报告正文、公式及其他消费者保持。实现和本轮凭证见[直接打开说明](closure-direct-report-20261023.md)。
-- 原生UI9P、股权6P、导入13P及business Release/3静态通过，无新截图。下一步独立新包固定身份前后检查、健康和真实START，再提交交接检查点及核对远端CI；用户验收与干净Windows待完成。
+- 原生UI9P、股权6P、导入13P、金额/报告oracle7P及business Release/3静态通过，无新截图。入口`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_direct_report_01/START_ABSOLUTE.cmd`；manifest `c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325`，EXE `09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe`。前后5564/5564通过，系统PATH健康和真实START正常退出0，无强杀。
+- 源码0eb1c5d云端Source checks实际completed/failure，最终文档head/标签/CI交接时另核，不报云端通过。下一步用户在新入口验直接打开与无结果栏；干净Windows、真实默认浏览器渲染与系统失败注入待验，无合并发布清理。
 
 ### 2026-10-23 用户反馈续做：行号误填、Excel大额与紧凑布局
 

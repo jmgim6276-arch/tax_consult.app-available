@@ -1,0 +1,10 @@
+{
+  "command": [
+    "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_direct_report_01/program/caishui-ui-shell.exe",
+    "--update-health-check",
+    "0.2.0.914"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+  "returncode": 0,
+  "elapsedSeconds": 1.906
+}

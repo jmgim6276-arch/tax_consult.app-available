@@ -1,0 +1,399 @@
+{
+  "business-make-02": {
+    "command": [
+      "mingw32-make",
+      "-s",
+      "-j2"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\business-engine",
+    "returncode": 0,
+    "elapsedSeconds": 28.263
+  },
+  "business-make": {
+    "command": [
+      "mingw32-make",
+      "-s",
+      "-j2"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\business-engine",
+    "returncode": 0,
+    "elapsedSeconds": 27.6
+  },
+  "business-qmake": {
+    "command": [
+      "qmake",
+      "../../app/caishui-ui-shell.pro",
+      "CONFIG+=business_engine",
+      "CONFIG+=release"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\business-engine",
+    "returncode": 0,
+    "elapsedSeconds": 3.423
+  },
+  "candidate-health": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_direct_report_01/program/caishui-ui-shell.exe",
+      "--update-health-check",
+      "0.2.0.914"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 1.906
+  },
+  "candidate-identity": {
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_closure_direct_report_01",
+    "sourceCommit": "0eb1c5d74c0ec5cc232aa24fc478db77c31e668a",
+    "checkpoint": "checkpoint/20261023-closure-direct-report-source",
+    "manifestSha256": "c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325",
+    "exeSha256": "09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe",
+    "declaredFiles": 5564,
+    "baseManifestSha256": "bd0ece29bb154ed228e05b239d492fe1654bd929199401777da3225715972f03"
+  },
+  "candidate-postcheck-result": {
+    "checkedAtUtc": "2026-10-23T08:39:08.929998+00:00",
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_closure_direct_report_01",
+    "sourceCommit": "0eb1c5d74c0ec5cc232aa24fc478db77c31e668a",
+    "manifestSha256": "c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325",
+    "exeSha256": "09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe",
+    "declaredFiles": 5564,
+    "verifiedFiles": 5564,
+    "errors": [],
+    "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+    "passed": true
+  },
+  "candidate-postcheck": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/Python311/python.exe",
+      "scripts/verify-runtime-package.py",
+      "--package",
+      "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_direct_report_01",
+      "--repo",
+      ".",
+      "--expected-source",
+      "0eb1c5d74c0ec5cc232aa24fc478db77c31e668a",
+      "--expected-manifest",
+      "c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325",
+      "--expected-exe",
+      "09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe",
+      "--output",
+      "C:/Users/22865/Documents/CaishuiDev/evidence/20261023/closure-direct-report/candidate-postcheck-result.json"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 3.047
+  },
+  "candidate-precheck-result": {
+    "checkedAtUtc": "2026-10-23T08:38:07.974252+00:00",
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_closure_direct_report_01",
+    "sourceCommit": "0eb1c5d74c0ec5cc232aa24fc478db77c31e668a",
+    "manifestSha256": "c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325",
+    "exeSha256": "09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe",
+    "declaredFiles": 5564,
+    "verifiedFiles": 5564,
+    "errors": [],
+    "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+    "passed": true
+  },
+  "candidate-precheck": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/Python311/python.exe",
+      "scripts/verify-runtime-package.py",
+      "--package",
+      "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_closure_direct_report_01",
+      "--repo",
+      ".",
+      "--expected-source",
+      "0eb1c5d74c0ec5cc232aa24fc478db77c31e668a",
+      "--expected-manifest",
+      "c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325",
+      "--expected-exe",
+      "09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe",
+      "--output",
+      "C:/Users/22865/Documents/CaishuiDev/evidence/20261023/closure-direct-report/candidate-precheck-result.json"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 2.943
+  },
+  "candidate-start-01": {
+    "entry": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_closure_direct_report_01\\START_ABSOLUTE.cmd",
+    "manifestSha256": "c59a6cf8553d2ac6c437ffc2d727bf9c0e10aac268dd89b45c9159e790a0b325",
+    "exeSha256": "09e1749fa6f94f93a5f4fd2f7796aea11948f66d6d947509bd25106d48d93ebe",
+    "pid": 9332,
+    "wrapperPid": 14304,
+    "wrapperReleased": true,
+    "responsive": true,
+    "title": "凯旋创智财税专家v3.  v0.2.0.914",
+    "qtWindowsPlugin": true,
+    "forced": false,
+    "released": true,
+    "exitCode": 0,
+    "error": "",
+    "screenshots": 0,
+    "lastObservedHandle": 8194156,
+    "elapsedMs": 3112
+  },
+  "candidate-start": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-File",
+      "C:/Users/22865/Documents/CaishuiDev/evidence/20261023/closure-direct-report/candidate-start-01.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 3.715
+  },
+  "equity-make": {
+    "command": [
+      "mingw32-make",
+      "-s",
+      "-j2"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 4.003
+  },
+  "equity-qmake": {
+    "command": [
+      "qmake",
+      "../../tests/equity-report-auto-open-test.pro",
+      "CONFIG+=release"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 2.743
+  },
+  "equity-test": {
+    "command": [
+      "./release/equity-report-auto-open-test.exe"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 3.944
+  },
+  "import-make": {
+    "command": [
+      "mingw32-make",
+      "-s",
+      "-j2"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 4.573
+  },
+  "import-qmake": {
+    "command": [
+      "qmake",
+      "../../tests/closure-balance-test.pro",
+      "CONFIG+=release"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 2.883
+  },
+  "import-test": {
+    "command": [
+      "./release/closure-balance-test.exe"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 5.113
+  },
+  "layout-detector": {
+    "command": [
+      "C:/Users/22865/.codex/skills/impeccable/scripts/impeccable.cmd",
+      "detect",
+      "--json",
+      "--scope",
+      "layout",
+      "app/smarttaxworkspace.cpp"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 0.097
+  },
+  "smart-make": {
+    "command": [
+      "mingw32-make",
+      "-s",
+      "-j2"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 23.561
+  },
+  "smart-qmake": {
+    "command": [
+      "qmake",
+      "../../tests/smart-tax-test.pro",
+      "CONFIG+=release"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 2.728
+  },
+  "smart-test": {
+    "command": [
+      "./release/smart-tax-test.exe",
+      "scenarioContracts",
+      "sourceOracle",
+      "boundaryAndValidation",
+      "reportSourceOracle",
+      "reportValidation"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 13.111
+  },
+  "source-workflow": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/Python311/python.exe",
+      "scripts/check-development-workflow.py"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 0.115
+  },
+  "stage-candidate": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/Python311/python.exe",
+      "C:/Users/22865/Documents/CaishuiDev/evidence/20261023/closure-direct-report/stage_candidate.py"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 21.793
+  },
+  "start-workflow-test": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/Python311/python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "development_workflow_test.py",
+      "-v"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 0.906
+  },
+  "start-workflow": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/Python311/python.exe",
+      "scripts/check-development-workflow.py"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 0.106
+  },
+  "static-header-syntax": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-File",
+      "tests/header-syntax-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 1.13
+  },
+  "static-report-output-path": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-File",
+      "tests/report-output-path-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 0.414
+  },
+  "static-ui-shell": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-File",
+      "tests/ui-shell-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023",
+    "returncode": 0,
+    "elapsedSeconds": 0.733
+  },
+  "ui-make-02": {
+    "command": [
+      "mingw32-make",
+      "-s",
+      "-j2"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 27.225
+  },
+  "ui-make-final": {
+    "command": [
+      "mingw32-make",
+      "-s",
+      "-j2"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 4.354
+  },
+  "ui-make": {
+    "command": [
+      "mingw32-make",
+      "-s",
+      "-j2"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 27.059
+  },
+  "ui-qmake-final": {
+    "command": [
+      "qmake",
+      "../../tests/company-closure-ui-test.pro",
+      "CONFIG+=release"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 2.692
+  },
+  "ui-qmake": {
+    "command": [
+      "qmake",
+      "../../tests/company-closure-ui-test.pro",
+      "CONFIG+=release"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 2.799
+  },
+  "ui-test-02": {
+    "command": [
+      "./release/company-closure-ui-test.exe"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 4.804
+  },
+  "ui-test-final": {
+    "command": [
+      "./release/company-closure-ui-test.exe"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 0,
+    "elapsedSeconds": 4.809
+  },
+  "ui-test": {
+    "command": [
+      "./release/company-closure-ui-test.exe"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\closure-auto-import-20261023\\build\\closure-balance-test",
+    "returncode": 1,
+    "elapsedSeconds": 4.745
+  }
+}
