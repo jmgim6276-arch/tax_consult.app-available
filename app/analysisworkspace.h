@@ -139,7 +139,6 @@ private:
     QStringList m_invoiceImportFiles;
     InvoicePreviewData m_invoiceImportedPreview;
     QLabel* m_invoiceImportStatus = nullptr;
-    QPushButton* m_invoiceReportButton = nullptr;
     QFrame* m_financialDashboard = 0;
     QLabel* m_financialCompany = 0;
     QLabel* m_financialPeriod = 0;

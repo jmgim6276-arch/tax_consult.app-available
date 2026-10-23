@@ -59,3 +59,14 @@ CI与本机验证分别记录：PR146最终head的regression-checks仍为FAILURE
 单功能临时新包`Desktop/财税报告临时测试_20261023_01`已交付，桌面“财税报告测试”指向此包。运行源码81eccc3a365740483eb41a32d7589d6efb2becd3，运行检查点checkpoint/20261023-financial-import-fix；交付文档检查点checkpoint/20261023-financial-import-desktop-verified。manifest f2cc0317b47ea3af13143c0185b1456a4efc91f36ec0a63f60e8d895d42ede58，EXE b651be35ba068dac0adcd081b275d4483ebfbee51ecb24c9c5ecb63d91208cf9，2560项运行前后全部匹配，三实际输入12导出及原PDF170金额复核通过。报告输出/复核样例可直接查阅；[脱敏验证证据](evidence/report-import-20261023/verification.json)。本交付文档提交不等同于EXE源码。
 
 旧已验收单功能_02（source6bbc760、manifest b2195e2f264224a331c472f689327a4ba2a1e94fffb3743f184e9c35e985e6d6）原目录和证据保留用于回退。统一完整02产品仍source33b6de3，原入口与身份保留。2026-10-23用户回复“ok，验收通过”，本轮单功能导入修复与新包已获用户验收；验收文档检查点checkpoint/20261023-financial-import-user-accepted，文档起点/回退825855aaea04efecbe0ace4679a65dfb066ab8c0，运行源码仍81eccc3。未合并、部署或客户发布；不从该回复推断Office像素级比对、干净Windows及其他全部财报格式均已验证。源码81eccc3的GitHub检查为3failure，原因未知；本地annotated tag尚未同步远端（Git TLS失败），同名checkpoint分支不替代tag。下一步协调者完成源码评审并核PR/head/远端tag、依赖PR148与共享reader整合路线。Issue96随后因当前Qt红测发现空金额误取竖排行号，协调者已重新启用固定81eccc3的reader相关差异条件移植，来源及要求见Issue96评论6359757017；不取parsecwtj，后续整合须按固定来源去重。依赖更正文档检查点checkpoint/20261023-financial-import-acceptance-dependency，base/文档回退0ac54d2eb679eda13277b95c8b4e4659599ef2dc，运行仍81eccc3，无重编。
+## Issue97 模块阶段：进销项报告直接打开（2026-10-23）
+
+本分支实现[Issue97](https://github.com/jmgim6276-arch/caishui-suiyue/issues/97)：生成成功后调用默认浏览器打开实际 HTML，移除“查看已生成报告”及中间弹窗；打开失败提示保存路径，失效/重复请求与已撤销权限不自动打开。原 HTML/PPTX 生成器、金额、商品周转及财税流程保持。共享范围已获[协调确认](https://github.com/jmgim6276-arch/caishui-suiyue/issues/97#issuecomment-6356553501)。
+
+源码检查点 `checkpoint/20261023-invoice-report-auto-open`；base/源码回退 `2030657e91e297396b04c0c3f53bd312278d2128`。实际Qt定向11P、票据完整主窗5P、预览4P、财税queued3P及工作区状态回归通过（QtTest计数含初始化/清理，0跳过）；Release business_engine 编译退出0。原始失败与测试边界见[模块证据](evidence/invoice-report-auto-open-20261023/README.md)。未新增截图或原报告等价结论。
+
+统一02运行包和上述入口仍保持 `33b6de3b8532541433c8d59cef46ad1b3ce77f72`。独立模块试用包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261023_invoice_report_auto_open_01/START_ABSOLUTE.cmd` 已完成封包及运行前后5564项同身份校验、健康检查与匿名财税四报告生成验证。runtime为 `29143ed3e43ff85b776e46c32d4af4b9c8baeca2`，具体manifest/EXE及证据见上述模块证据。交接文档检查点 `checkpoint/20261023-invoice-report-handoff`；Draft PR151等待用户试用与协调审阅，源码CI实际失败、原因尚未取得，最终head检查另记PR/Issue97。真实浏览器窗口展示尚待用户确认；未合并、未发布、未清理。
+
+## 2026-10-23 三模块整合准备
+
+Issue99：用户已授权PR151/152/153及报告依赖PR148合并。此阶段checkpoint/20261023-integration-report-invoice，base/回退cc855d5bf77065f8933ffeeddff8ea55912608a6；接入进销项f68f9d5，保留双方阶段记录。Runtime仍统一02的33b6de3，组合尚未验证；下一步接入注销并运行整合回归。

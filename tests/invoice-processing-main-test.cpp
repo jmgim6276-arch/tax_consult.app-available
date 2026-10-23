@@ -6,8 +6,7 @@
 #include "invoiceprocessingpanel.h"
 #include "invoiceprocessingpdfpanel.h"
 #include "inlinepreviewwidget.h"
-#include <QDialog>
-#include <QTimer>
+#include <QDesktopServices>
 #include <QtTest>
 #include <QListWidget>
 #include <QScrollArea>
@@ -36,7 +35,12 @@ public:
 
 class InvoiceMainTest : public QObject {
     Q_OBJECT
+    QList<QUrl> opened;
+public slots:
+    void Capture(const QUrl& url) { opened.append(url); }
 private slots:
+    void init() { opened.clear(); QDesktopServices::setUrlHandler("file", this, "Capture"); }
+    void cleanup() { QDesktopServices::unsetUrlHandler("file"); }
     void workerAuthorizationBoundary() {
         WorkAuthorization authorization;
         auto* adapter=new InvoiceAuthorizationAdapter(&authorization);
@@ -126,26 +130,19 @@ private slots:
         parameters->SetParameters(values);
         QTRY_VERIFY(generate->isEnabled());
         generate->click();
-        auto* viewReport=workspace->findChild<QPushButton*>("invoiceViewReport");
-        QVERIFY(viewReport);
-        QTRY_VERIFY(viewReport->isEnabled());
-        bool previewWasVisible = false;
-        bool fullViewClosedDialog = false;
-        QTimer::singleShot(0, [&] {
-            auto* preview = workspace->findChild<InlinePreviewWidget*>();
-            previewWasVisible = preview && preview->isVisible();
-            if (preview) preview->FullViewRequested();
-            fullViewClosedDialog = !QApplication::activeModalWidget();
-            if (QWidget* modal = QApplication::activeModalWidget()) modal->close();
-        });
-        viewReport->click();
-        QVERIFY(previewWasVisible);
-        QVERIFY(fullViewClosedDialog);
+        QTRY_COMPARE(opened.size(), 1);
+        QVERIFY(!workspace->findChild<QPushButton*>("invoiceViewReport"));
+        QVERIFY(opened.last().isLocalFile());
+        QFile report(opened.last().toLocalFile());
+        QVERIFY(report.open(QIODevice::ReadOnly));
+        QVERIFY(report.readAll().contains("<html"));
+        QCOMPARE(QFileInfo(report).fileName(), QStringLiteral("发票分析报告.html"));
+        QVERIFY(workspace->findChild<InlinePreviewWidget*>()->isHidden());
         QVERIFY(!QApplication::activeModalWidget());
         panel->clearButtons[0]->click();
         QCOMPARE(panel->tables[0]->rowCount(),0); QCOMPARE(panel->tables[1]->rowCount(),1);
         QVERIFY(!generate->isEnabled());
-        QVERIFY(!viewReport->isEnabled());
+        QCOMPARE(opened.size(), 1);
         panel->selectFile(0,fixtures.filePath("missing-header.xlsx"));
         QTRY_VERIFY(workspace->findChild<QLabel*>("invoiceImportStatus")->property("state").toString()=="error");
         QCOMPARE(panel->tables[0]->rowCount(),0); QCOMPARE(panel->tables[1]->rowCount(),1);
@@ -155,6 +152,9 @@ private slots:
         QTest::qWait(250);
         QCOMPARE(panel->tables[0]->rowCount(),0); QCOMPARE(panel->tables[1]->rowCount(),1);
         QTRY_VERIFY(generate->isEnabled());
+        generate->click();
+        QTRY_COMPARE(opened.size(), 2); // A sales-only report opens as well.
+        QVERIFY(QFileInfo(opened.last().toLocalFile()).isFile());
     }
     void authorizationRevisionAndStaleReplies() {
         WorkAuthorization first;

@@ -1,0 +1,12 @@
+{
+  "checkedAtUtc": "2026-10-23T03:34:10.726104+00:00",
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261023_invoice_report_auto_open_01",
+  "sourceCommit": "29143ed3e43ff85b776e46c32d4af4b9c8baeca2",
+  "manifestSha256": "c73f6f1f3c9fd6dea72242b1c89d58d8388f942c70b0ca2e16dd2cbd221d2d81",
+  "exeSha256": "481adf1d53bbbc76369b5be3a70040f7212a685ba909de768215a29bbcf74584",
+  "declaredFiles": 5564,
+  "verifiedFiles": 5564,
+  "errors": [],
+  "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+  "passed": true
+}
