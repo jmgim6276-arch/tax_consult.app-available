@@ -19,6 +19,7 @@
 #include "closurebalanceimport.h"
 #include "historicalinvoicerenderer.h"
 #include "invoiceimportcontroller.h"
+#include "parsecwtj.h"
 #endif
 
 class IntegratedReportGenerator {
@@ -30,7 +31,7 @@ class IntegratedReportGenerator {
     }
     static QString KnownCompany(const QString& company) {
         const QString value=company.trimmed();
-        return value==QStringLiteral("未知企业")||value==QStringLiteral("企业名称未识别")||value==QStringLiteral("未识别企业")?QString():value;
+        return QStringList{QStringLiteral("未知企业"),QStringLiteral("企业名称未识别"),QStringLiteral("未识别企业"),QStringLiteral("未知有限公司"),"***","****公司"}.contains(value)?QString():value;
     }
     static bool Permitted(const IntegratedReportRequest& request, const QString& module) {
         return request.authorization && request.authorization->Allows(module);
@@ -41,20 +42,37 @@ class IntegratedReportGenerator {
         for (const QString& module : draft.allowedModules) if (!Permitted(request, module)) return false;
         return true;
     }
-    static QString Fingerprint(const QStringList& files) {
+    static QString Fingerprint(const QStringList& files, QMap<QString,QString>* unavailable=nullptr) {
         QCryptographicHash hash(QCryptographicHash::Sha256);
         for (const QString& path : files) {
             QFile file(path); QFileInfo info(path);
-            if (!file.open(QIODevice::ReadOnly)) return QString();
+            hash.addData(info.absoluteFilePath().toUtf8()); hash.addData("\0",1);
             hash.addData(info.canonicalFilePath().toUtf8()); hash.addData("\0",1);
-            while (!file.atEnd()) {
-                const QByteArray chunk = file.read(1024 * 1024);
-                if (chunk.isEmpty() && file.error() != QFile::NoError) return QString();
-                hash.addData(chunk);
+            QCryptographicHash content(QCryptographicHash::Sha256);
+            const bool opened=info.isFile() && file.open(QIODevice::ReadOnly);
+            bool readable=opened;
+            while (readable && !file.atEnd()) {
+                const QByteArray chunk=file.read(1024*1024);
+                if(chunk.isEmpty() && file.error()!=QFile::NoError)readable=false;
+                else content.addData(chunk);
+            }
+            if(readable){hash.addData("readable\0",9);hash.addData(content.result());}
+            else{
+                // Initial failures are stable snapshot states, not a global
+                // abort. Appearance/removal/permission/content changes still
+                // change the snapshot and invalidate the whole in-flight job.
+                const QString state=!info.exists()?"missing":!info.isFile()?"not-file":opened?"read-failed":"unreadable";
+                hash.addData(state.toUtf8());hash.addData(QByteArray::number(info.size()));
+                hash.addData(QByteArray::number(info.lastModified().toMSecsSinceEpoch()));
+                if(unavailable)(*unavailable)[path]=QStringLiteral("所选资料在生成开始时不存在或无法读取，请重新选择。");
             }
             hash.addData("\0",1);
         }
         return QString::fromLatin1(hash.result().toHex());
+    }
+    static QString InitialFailure(const QStringList& files,const QMap<QString,QString>& unavailable){
+        for(const QString& path:files)if(unavailable.contains(path))return unavailable.value(path);
+        return QString();
     }
     static QString ReadHtml(const QString& path) {
         QFile file(path);
@@ -125,6 +143,32 @@ class IntegratedReportGenerator {
         return !html.isEmpty();
     }
 #ifdef CAISHUI_BUSINESS_ENGINE
+    static bool NamedClosureSheet(const FinancialWorksheet& sheet){
+        const auto key=[](QString text){return text.normalized(QString::NormalizationForm_KC).remove(QRegularExpression(QStringLiteral("[\\s：:（）()]")));};
+        const QString name=key(sheet.Name());
+        if(name.contains(QStringLiteral("利润表"))||name.contains(QStringLiteral("现金流量")))return false;
+        if(name.contains(QStringLiteral("资产负债")))return true;
+        for(int row=0;row<qMin(15,sheet.lastRow());++row)for(int col=0;col<sheet.lastColumn();++col)
+            if(key(sheet.readText(row,col)).contains(QStringLiteral("资产负债表")))return true;
+        return false;
+    }
+    static QList<QPair<QString,QString>> ClosureIdentities(const FinancialWorkbook& workbook){
+        QList<QPair<QString,QString>> sources;
+        bool hasNamed=false;for(int i=0;i<workbook.SheetCount();++i)hasNamed=hasNamed||NamedClosureSheet(*workbook.SheetAt(i));
+        for(int i=0;i<workbook.SheetCount();++i){
+            // Match Extract's named-balance precedence: an unnamed fallback
+            // table ignored by the combined import cannot supply its identity.
+            if(hasNamed&&!NamedClosureSheet(*workbook.SheetAt(i)))continue;
+            // Ask the original closure reader which individual sheets can
+            // supply balances; metadata never depends on financial Review.
+            FinancialWorkbook single;single.AddSheet(*workbook.SheetAt(i));QMap<QString,double> values;QString error;
+            if(!ClosureBalanceImport::Extract(single,values,error))continue;
+            CWBB parsed;ParseCWTJ::GetZCFZB_Content(workbook.SheetAt(i),parsed.zcfzb,error);
+            const QDate date=parsed.zcfzb.dateSSQEnd.isValid()?parsed.zcfzb.dateSSQEnd:parsed.zcfzb.dateBSRQ;
+            sources.append(qMakePair(KnownCompany(parsed.zcfzb.strGS),date.toString(Qt::ISODate)));
+        }
+        return sources;
+    }
     static QString InvoicePeriod(const InvoiceAnalysisResult& invoices) {
         QStringList dates; bool unknown = false;
         for (const auto& records : {invoices.purchaseRecords,invoices.salesRecords}) for (const auto& row : records) {
@@ -152,6 +196,7 @@ public:
         value.remove(QRegularExpression(QStringLiteral("[\\s()（）]"))); return value.toLower();
     }
     static bool SamePeriod(const QString& financial, const QString& invoice) {
+        if(financial.startsWith(QStringLiteral("多个期间")))return false;
         const auto match = QRegularExpression(QStringLiteral("(20[0-9]{2})[年/-]([0-9]{1,2})")).match(financial);
         if (!match.hasMatch()) return false;
         const QString month = match.captured(1) + '-' + QString("%1").arg(match.captured(2).toInt(),2,10,QLatin1Char('0'));
@@ -181,17 +226,22 @@ public:
         if (!financial.isEmpty() && (Permitted(request,"financial-statements")||Permitted(request,"smart-tax"))) draft.checkedFiles += financial;
         if (hasInvoices && Permitted(request,"purchase-sales-invoices"))
             for (const QString& file : request.invoiceFiles) if (!file.isEmpty()) draft.checkedFiles << file;
-        draft.fingerprint=Fingerprint(draft.checkedFiles);
-        if (!Active(request,draft,cancelled) || draft.fingerprint.isEmpty()) { draft.error=QStringLiteral("资料或授权已失效，请重新生成。"); return draft; }
+        if (!Active(request,draft,cancelled)) { draft.error=QStringLiteral("资料或授权已失效，请重新生成。"); return draft; }
+        QMap<QString,QString> unavailable;
+        draft.fingerprint=Fingerprint(draft.checkedFiles,&unavailable);
+        if (!Active(request,draft,cancelled)) { draft.error=QStringLiteral("资料或授权已失效，请重新生成。"); return draft; }
         if ((!financial.isEmpty()||hasInvoices) && !request.parameters.IsComplete()) { draft.error=QStringLiteral("请完整核对分析参数。"); return draft; }
         draft.context=request.parameters.Summary();
         QString financialCompany, financialPeriod, invoiceCompany, invoicePeriod;
+        QList<QPair<QString,QString>> closureSources;
         QTemporaryDir staging;
         if (!staging.isValid()) { draft.error=QStringLiteral("无法创建报告临时目录。"); return draft; }
         if (progress) progress(0);
         if (!financial.isEmpty()) {
             if (!Permitted(request,"financial-statements")) {
                 for (int i=0;i<2;++i) Fail(draft.sections[i],QStringLiteral("当前账号未授权财税体检。"),"denied");
+            } else if(!InitialFailure(financial,unavailable).isEmpty()){
+                for(int i=0;i<2;++i)Fail(draft.sections[i],InitialFailure(financial,unavailable));
             } else {
 #ifdef CAISHUI_BUSINESS_ENGINE
                 LegacyBusinessAnalysisAdapter adapter(staging.path());
@@ -217,6 +267,7 @@ public:
         if (progress) progress(2);
         if (hasInvoices) {
             if (!Permitted(request,"purchase-sales-invoices")) for (int i=2;i<4;++i) Fail(draft.sections[i],QStringLiteral("当前账号未授权票据处理。"),"denied");
+            else if(!InitialFailure(request.invoiceFiles,unavailable).isEmpty())for(int i=2;i<4;++i)Fail(draft.sections[i],InitialFailure(request.invoiceFiles,unavailable));
             else {
 #ifdef CAISHUI_BUSINESS_ENGINE
                 InvoiceAnalysisResult invoices; InvoiceImportController importer; QString error;
@@ -243,16 +294,10 @@ public:
 #endif
             }
         }
-        QString company=request.company.trimmed();
-        for (const QString& identified : {financialCompany,invoiceCompany}) if (!identified.isEmpty()) {
-            if (!company.isEmpty() && NormalizeCompany(company)!=NormalizeCompany(identified)) {
-                draft.error=QStringLiteral("财务报表、发票或填写的企业名称不一致，不能合并为同一企业报告。"); return draft;
-            }
-            company=identified;
-        }
         if (progress) progress(4);
         if (!financial.isEmpty()) {
             if (!Permitted(request,"smart-tax")) Fail(draft.sections[4],QStringLiteral("当前账号未授权智能算税。"),"denied");
+            else if(!InitialFailure(financial,unavailable).isEmpty())Fail(draft.sections[4],InitialFailure(financial,unavailable));
             else {
 #ifdef CAISHUI_BUSINESS_ENGINE
                 BusinessWorkbookReader reader; FinancialWorkbook combined; QString error; bool valid=true;
@@ -264,11 +309,19 @@ public:
                 SmartTaxRequest closure; closure.scenarioId="company-closure";
                 if (valid) valid=ClosureBalanceImport::Extract(combined,closure.values,error);
                 if (valid) {
+                    closureSources=ClosureIdentities(combined);
+                    QStringList companies,periods;bool unknownCompany=closureSources.isEmpty(),unknownPeriod=closureSources.isEmpty();
+                    for(const auto& source:closureSources){
+                        if(source.first.isEmpty())unknownCompany=true;else if(!companies.contains(source.first))companies<<source.first;
+                        if(source.second.isEmpty())unknownPeriod=true;else if(!periods.contains(source.second))periods<<source.second;
+                    }
+                    const QString closureCompany=unknownCompany||companies.size()!=1?QString():companies.first();
+                    const QString closurePeriod=unknownPeriod?QStringLiteral("资产负债表期末（期间未识别）"):periods.size()==1?periods.first():QStringLiteral("多个期间：")+periods.join(QStringLiteral("、"));
                     closure.values["taxpayer"]=request.parameters.taxpayerType=="general"?1:0;
                     closure.values["enterprise"]=request.parameters.enterpriseSize=="high-tech"?1:request.parameters.enterpriseSize=="general"?2:0;
                     closure.values["region"]=request.parameters.region=="urban"?0:request.parameters.region=="town"?1:2;
                     const auto result=SmartTaxEngine::Calculate(closure);
-                    if (result.ok) Ready(draft.sections[4],result.reportHtml,financialCompany,financialPeriod.isEmpty()?QStringLiteral("资产负债表期末（期间未识别）"):financialPeriod);
+                    if (result.ok) Ready(draft.sections[4],result.reportHtml,closureCompany,closurePeriod);
                     else Fail(draft.sections[4],result.error,result.errorField=="totalAssets"||result.errorField=="totalLiabilities"?"inapplicable":"error");
                 } else Fail(draft.sections[4],error.isEmpty()?QStringLiteral("无法提取注销期末余额。"):error);
 #else
@@ -276,13 +329,26 @@ public:
 #endif
             }
         }
+        QString company=request.company.trimmed();QStringList identifiedCompanies{financialCompany,invoiceCompany};
+        for(const auto& source:closureSources)identifiedCompanies<<source.first;
+        for(const QString& identified:identifiedCompanies)if(!identified.isEmpty()){
+            if(!company.isEmpty() && NormalizeCompany(company)!=NormalizeCompany(identified)){
+                draft.error=QStringLiteral("财务报表、发票或填写的企业名称不一致，不能合并为同一企业报告。");return draft;
+            }
+            company=identified;
+        }
         if (progress) progress(5);
         const bool hasFinancialChapter=draft.sections[0].status=="ready"||draft.sections[1].status=="ready"||draft.sections[4].status=="ready";
         const bool hasInvoiceChapter=draft.sections[2].status=="ready"||draft.sections[3].status=="ready";
         if(hasFinancialChapter&&hasInvoiceChapter){
-            if(financialCompany.isEmpty()||invoiceCompany.isEmpty())draft.confirmationReasons<<QStringLiteral("部分资料未能识别企业名称，请确认这些资料属于同一家企业。");
-            if(!SamePeriod(financialPeriod,invoicePeriod))draft.confirmationReasons<<QStringLiteral("财报期间：%1；发票期间：%2。请确认这些不同期间／口径的资料用于同一份综合报告。")
-                .arg(financialPeriod.isEmpty()?QStringLiteral("未识别"):financialPeriod,invoicePeriod.isEmpty()?QStringLiteral("未识别"):invoicePeriod);
+            bool unknownCompany=invoiceCompany.isEmpty();QStringList mismatchedPeriods;
+            for(int i:{0,1,4})if(draft.sections[i].status=="ready"){
+                const auto& section=draft.sections[i];unknownCompany=unknownCompany||section.company.isEmpty();
+                if(!SamePeriod(section.period,invoicePeriod) && !mismatchedPeriods.contains(section.period))mismatchedPeriods<<section.period;
+            }
+            if(unknownCompany)draft.confirmationReasons<<QStringLiteral("部分资料未能识别企业名称，请确认这些资料属于同一家企业。");
+            for(const QString& period:mismatchedPeriods)draft.confirmationReasons<<QStringLiteral("财报／注销期间：%1；发票期间：%2。请确认这些不同期间／口径的资料用于同一份综合报告。")
+                .arg(period.isEmpty()?QStringLiteral("未识别"):period,invoicePeriod.isEmpty()?QStringLiteral("未识别"):invoicePeriod);
         }
         if (request.includeEquity) {
             if (!Permitted(request,"smart-tax")) Fail(draft.sections[5],QStringLiteral("当前账号未授权智能算税。"),"denied");

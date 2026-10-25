@@ -64,3 +64,29 @@ Qt5.9／MinGW5.3 i686，business_engine Release，未加全局浮点参数。匿
 本机报告引擎测试借用旧02的Excel parser／PDFium／Python和原商品worker，PDF parser使用报告模块的配套新worker（哈希在摘要），通过环境变量明确指定。未来完整包须带正确worker，不能只替换EXE。生成HTML是合成业务产物，不是新完整运行包或客户交付。
 
 下一步核对远端检查点与Draft PR head及实际CI，由协调方安排配套完整包和用户试用。未验：干净Windows、全部行业/主题、更多XLS/PDF模板、扫描/OCR、综合PPTX和打印导出、全产品组合回归。历史整合67P/14F/4skip、main云端两项失败保留；新PR实际状态以远端为准。无规则/公式改动，无生产、合并或客户发布授权。
+
+## 审查修复 · 2026-10-25
+
+协调方审查PR155发现P1/P2，已在首head `afba7c875c7a38056ea97fa84a87fdbcbac2c758` 后补独立修复检查点 `checkpoint/20261025-report-center-review-fixes`；本节为当前修复结论，上文首阶段证据和原四图不改写。[本阶段摘要](evidence/report-center-review-fixes-20261025.json)记录新构建、源hash、夹具、红绿灯和影响面。
+
+P1：`financialCompany/Period` 原先只在财税Review成功时赋值，并在独立注销读取前核对企业。仅smart-tax＋invoice授权，或缺利润表导致Review失败时，注销虽可生成却失去来源身份，异企业被降级为未知确认。原资产负债表解析器同输入能独立读到企业及2025-12-31，故不是名称规范化问题。修复从实际注销余额表调用原 `ParseCWTJ::GetZCFZB_Content` 取身份/日期，所有已知企业在注销后统一硬核对；期间确认按各成功章本身元数据。原解析器的未知占位名保持未知，不能当作已核验企业。
+
+身份选表与原 `ClosureBalanceImport::Extract` 一致：`MapSheet` 依据表名及前15行标题识别named balance并排除利润/现金流量表；`Extract` 的 `hasNamedBalance ? !mapping.balance : mapping.cells.size()<2` 分支决定实际采用表。私有 `NamedClosureSheet` 只对齐该来源选择优先级，再用原Extract判断候选是否可供余额；不重算金额。有明确余额表时，被原流程忽略的无名附表不能提供身份。专用附表含另一企业的夹具先出现2P/1F，修复后通过；原Extract与原算法文件均未改。
+
+P2：原Fingerprint遇到任一初始不可读文件返回空串，使有效发票/股权也全局退出。现在快照区分missing、not-file、unreadable/read-failed与readable内容hash（包括空文件hash），初始失败只使有关章节报错；其他可用章可保存。无权文件不进入checkedFiles，也不打开/读内容。Build结束和Publish前重新比较包含可读状态的快照：文件出现/消失、目录变文件、内容改变仍使整份旧结果失效；不把中途变化当作普通缺资料。
+
+| 验证 | 本轮结果及证据 |
+| --- | --- |
+| P1/P2最小六行复现 | `build/integrated-report-test/review-fix-red-01.log`：2P/6F；metadata探针 `review-fix-probe-01/source-metadata-*.json`；修复 `review-fix-green-01.log`：8P/0F。均含init/cleanup2项 |
+| 选表来源额外复现 | `build/integrated-report-test/source-choice-red-01.log`：2P/1F；最终通过见下行 |
+| 原生产引擎完整回归 | `build/integrated-report-test/review-fix-final-02.log`：28P/0F，包括原12项函数/数据行＋新增14行/用例，另init/cleanup2项 |
+| 冻结副本严格全文 | `build/integrated-report-oracle/review-fix-final-02.log`：28P/0F；仍为两个新进程同初态五章全文比较，无容差/归一化，商品沿用8条件原分组测试 |
+| 原生/业务构建 | 业务EXE与壳、业务UI test重新编译；原生两构建 `review-fix-final-02.log` 各7P/0F，未设置捕获环境变量 |
+| 新HTML离线功能 | `build/review-fix-browser-final/result.json`：六章、24 ECharts＋5 Chart.js、两视口零错误、0新截图 |
+| 静态与工作流 | `build/review-fix-static-results.json` 九项PowerShell7通过；`build/review-fix-workflow.log` 11P；文档门禁在提交前重跑 |
+
+新增用例覆盖financial无权/Review缺利润表两条路径的同/异企业、未知企业保持未知、实际选表优先级、初始缺文件/目录/可读空文件、初始缺票据、Build中文件出现/消失/目录转文件/内容改变，以及初始失败源在Publish前变可读；原授权对象/Revision、取消、改参、内容变更、目标不覆盖等旧回归保留。首阶段夹具未被覆盖，新夹具另存 `fixtures-fix-01`、`fixtures-fix-final`、最终 `fixtures-fix-complete`，旧红灯与过渡23P日志保留。Qt失败日志的qPrintable正文可能混用本机编码，原字节和hash保留，关键元数据另有UTF8 JSON；通过数只解析ASCII Totals行。
+
+旧四图绑定afba及其EXE/HTML，只继续说明未改变的原生布局和HTML外壳。注销章期间显示由Review月份变成自身余额表日期，初始不可读资料现在输出章错误，这些显示变化本轮未新增视觉取证；无头功能不是视觉替代。4/4额度已满，未拍第五张图。源生成器和新HTML hash见本阶段摘要，不能把旧截图重标成新构建。
+
+本修复仅私有组合层/测试及阶段文档，原七个源、公共接口、页面布局、全局QSS和金额算法保持不变。旧02包身份、用户/干净机/全模板/综合PPT及全产品未验边界保留。首head实际三项云端failure为GitHub付款/消费额度未启动（步骤为空）；新head云端状态以PR155和Issue100最新回执为准，不推定通过。下一步交协调方复核P1/P2；不自行合并或发布。

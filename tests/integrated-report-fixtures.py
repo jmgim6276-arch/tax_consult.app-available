@@ -14,6 +14,18 @@ book = load_workbook(finance)
 for sheet in book:
     sheet["A2"] = "编制单位：匿名综合测试企业"
 book.save(finance)
+balance_only = load_workbook(finance)
+for sheet in balance_only.worksheets[1:]:
+    balance_only.remove(sheet)
+balance_only.save(output / "资产负债表-单表.xlsx")
+balance_only.worksheets[0]["A2"] = ""
+balance_only.save(output / "资产负债表-未知企业.xlsx")
+mixed = load_workbook(finance)
+ignored = mixed.copy_worksheet(mixed.worksheets[0])
+ignored.title = "附表"
+ignored["A1"] = "资产项目附表"
+ignored["A2"] = "编制单位：另一匿名企业"
+mixed.save(output / "财报-注销源选择.xlsx")
 for sheet in book:
     sheet["B3"] = "单位：万元"
     for row in sheet.iter_rows(min_row=5):
