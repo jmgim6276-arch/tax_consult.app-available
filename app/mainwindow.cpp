@@ -334,8 +334,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     m_moduleList->setFixedHeight(m_moduleList->count() * 54 + 8);
 
     if (!reportTestOnly) {
-    m_reportCenterPage = new ReportCenterPage([this](const QString& moduleId,
-            const QString& reportId) { OpenReportEntry(moduleId, reportId); }, m_workspaceStack);
+    m_reportCenterPage = new ReportCenterPage(m_authorization, m_workspaceStack);
     m_workspaceStack->addWidget(m_reportCenterPage);
 #ifndef CAISHUI_ACCOUNT_CLIENT
     m_accountPage = new QWidget(m_workspaceStack);

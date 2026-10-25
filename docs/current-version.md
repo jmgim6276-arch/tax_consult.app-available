@@ -35,3 +35,13 @@
 源码回退2030657时另建工作区；运行回退整个旧统一02或各模块已记录候选。原分支、工作区、旧包、失败记录和私有样本全部保留。下一步完成整合PR合入及合后核对，再按实际整合提交准备配套候选运行验证；未验证前不得更新统一包身份。
 
 本次交付文档/凭证base与局部回退5373bf935c44b0ec4bf671ed5f97142141a2bd86，业务源码同该提交；整体回退仍2030657e。测试生成的report-oracle-output、sample-contracts.json及scenario-registry.json留在本地，不提交为产品源码。
+
+## 报告中心模块阶段 · 2026-10-25
+
+本节仅登记 [Issue100](https://github.com/jmgim6276-arch/caishui-suiyue/issues/100) 的独立源码阶段，不更新上方唯一完整运行包。协调已核验 PR154 合入后的固定起点 `a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943` / `checkpoint/20261023-three-modules-main`；本分支 `codex/report-center-20261024`，待提交检查点 `checkpoint/20261025-report-center-integrated-html`，目标 `main`，本阶段源码回退同起点。
+
+六个跳转入口替换为统一导入／手工股权和单文件六章 HTML；缺资料按章标注，跨期间确认，各章列企业／期间。Qt5.9/MinGW5.3 business_engine 构建通过；生产引擎回归14P、独立进程固定随机整文对照14P、两种原生构建各7P、商品汇总8P；本机 PowerShell7 九项静态检查与工作流11项通过。证据、首轮失败和视觉四图额度见[本阶段记录](report-center-integrated-html-20261025.md)。
+
+Runtime 仍为旧统一02的 `33b6de3b8532541433c8d59cef46ad1b3ce77f72`，manifest／EXE及完整入口沿用上方固定值；未替换旧包、未新建完整组合包、未合并／发布。新源码 PDF 测试使用报告模块配套 worker；未来整合包须带配套 worker，不能仅换 EXE。历史组合67P/14F/4skip及main云端两项失败保留，不能由本轮定向成功覆盖。
+
+下一步核对本检查点远端 tag 和 Draft PR head、实际 CI，再交协调方按用户授权准备配套完整包和用户试用；干净 Windows、全部主题／XLS模板／扫描 PDF、PPTX 与全产品回归不属于本轮已验范围。协调thread `01a157d5-3dae-77d0-a7fa-9a2c58db1c86`；本模块thread `01a157d6-93df-7132-a8fa-1f20d20dda6f`。

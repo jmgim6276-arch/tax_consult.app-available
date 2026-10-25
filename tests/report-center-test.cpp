@@ -1,74 +1,98 @@
 #include <QtTest>
-#include <QListWidget>
 #include <QStackedWidget>
-#include <QTabWidget>
-#include <QPushButton>
-#include <QDir>
+#include <QTemporaryDir>
+#include <QScrollBar>
 #include "mainwindow.h"
-#include "analysisworkspace.h"
-#include "smarttaxworkspace.h"
+#include "reportcenterpage.h"
 
 class ReportCenterTest : public QObject {
     Q_OBJECT
-    QPushButton* center(MainWindow& w) {
-        for (auto b : w.findChildren<QPushButton*>("secondaryNavigation"))
-            if (b->text() == QStringLiteral("报告中心")) return b;
+    QList<QUrl> opened;
+    QPushButton* center(MainWindow& window) {
+        for(auto* button:window.findChildren<QPushButton*>("secondaryNavigation"))
+            if(button->text()==QStringLiteral("报告中心"))return button;
         return nullptr;
     }
+    ReportCenterPage* page(MainWindow& window) {
+        return static_cast<ReportCenterPage*>(window.findChild<QWidget*>("reportCenterPage"));
+    }
+    void equity(ReportCenterPage* report) {
+        report->findChild<QGroupBox*>("integratedEquity")->setChecked(true);
+        auto* table=report->findChild<QTableWidget*>("integratedShareholders");
+        static_cast<QDoubleSpinBox*>(table->cellWidget(0,1))->setValue(60);
+        static_cast<QDoubleSpinBox*>(table->cellWidget(1,1))->setValue(40);
+    }
+    void finish(ReportCenterPage* report) {
+        QElapsedTimer time;time.start();
+        while(report->property("reportCenterBusy").toBool()&&time.elapsed()<15000)QTest::qWait(30);
+        QVERIFY2(!report->property("reportCenterBusy").toBool(),"Report worker did not finish");
+    }
+public slots:
+    void capture(const QUrl& url){opened<<url;}
 private slots:
-    void initTestCase() {
-        qApp->setStyle("Fusion"); qApp->setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
-        QFile style(":/styles/styles.qss"); QVERIFY(style.open(QIODevice::ReadOnly));
-        qApp->setStyleSheet(QString::fromUtf8(style.readAll()));
+    void initTestCase(){
+        qApp->setStyle("Fusion");qApp->setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
+        QFile style(":/styles/styles.qss");QVERIFY(style.open(QIODevice::ReadOnly));qApp->setStyleSheet(QString::fromUtf8(style.readAll()));
+        QDesktopServices::setUrlHandler("file",this,"capture");
     }
-    void sixRoutesAndReturn() {
-        MainWindow w; w.resize(1248,828); w.show(); QVERIFY(center(w));
-        auto stack=w.findChild<QStackedWidget*>("workspaceStack"); QVERIFY(stack);
-        auto smart=w.findChild<SmartTaxWorkspace*>(); QVERIFY(smart);
-        for (auto b:w.findChildren<QPushButton*>()) QVERIFY(b->text()!=QStringLiteral("视频课程"));
-        QVERIFY(!w.findChild<QWidget*>("courseUnavailablePage"));
-        const QStringList keys={"financial","tax","invoices","turnover","closure","equity"};
-        for (const QString& key:keys) {
-            center(w)->click(); QCOMPARE(stack->currentWidget()->objectName(),QString("reportCenterPage"));
-            auto button=w.findChild<QPushButton*>("reportCenter_"+key); QVERIFY(button);
-            QTest::mouseClick(button,Qt::LeftButton);
-            QVERIFY(stack->currentWidget()->objectName()!="reportCenterPage");
-            if(key=="invoices"||key=="turnover") {
-                QCOMPARE(w.findChild<QTabWidget*>("invoiceWorkflowTabs")->currentIndex(),1);
-                bool found=false; for(auto a:w.findChildren<AnalysisWorkspace*>())
-                    if(a->ModuleId()=="purchase-sales-invoices") { QCOMPARE(a->property("reportCenterTarget").toString(),key); found=true; }
-                QVERIFY(found);
-            } else if(key=="closure"||key=="equity") {
-                QVERIFY(smart->findChild<QWidget*>("smartTaxDetail")->isVisible());
-            }
-        }
-        // Same selected module is activated again after the directory, not ignored.
-        center(w)->click(); w.findChild<QPushButton*>("reportCenter_equity")->click();
-        QVERIFY(smart->findChild<QWidget*>("smartTaxDetail")->isVisible());
+    void cleanup(){opened.clear();}
+    void cleanupTestCase(){QDesktopServices::unsetUrlHandler("file");}
+    void unifiedInputsStayOnCenter(){
+        MainWindow window;window.show();QVERIFY(center(window));center(window)->click();
+        auto* report=page(window);QVERIFY(report);
+        QCOMPARE(window.findChild<QStackedWidget*>("workspaceStack")->currentWidget(),static_cast<QWidget*>(report));
+        QCOMPARE(report->findChildren<FileSlotWidget*>().size(),4);
+        QVERIFY(report->findChild<QPushButton*>("integratedGenerate"));
+        for(const QString& key:QStringList{"financial","tax","invoices","turnover","closure","equity"})
+            QVERIFY(!report->findChild<QPushButton*>("reportCenter_"+key));
+        QTest::mouseClick(report->findChild<QPushButton*>("integratedGenerate"),Qt::LeftButton);
+        QVERIFY(report->findChild<QLabel*>("integratedReportStatus")->text().contains(QStringLiteral("请先上传")));
+        QCOMPARE(window.findChild<QStackedWidget*>("workspaceStack")->currentWidget(),static_cast<QWidget*>(report));
+        QVERIFY(opened.isEmpty());
+        for(auto* button:window.findChildren<QPushButton*>())QVERIFY(button->text()!=QStringLiteral("视频课程"));
     }
-    void permissionAtClick() {
-        WorkAuthorization auth; auth.Grant({"smart-tax"},60000);
-        MainWindow w(nullptr,&auth); w.show(); auto stack=w.findChild<QStackedWidget*>("workspaceStack");
-        for(const QString& key:QStringList{"financial","tax","invoices","turnover"}) {
-            center(w)->click();w.findChild<QPushButton*>("reportCenter_"+key)->click();
-            QCOMPARE(stack->currentWidget()->objectName(),QString("accountUnavailablePage"));
-        }
-        center(w)->click();auth.Deny();w.findChild<QPushButton*>("reportCenter_equity")->click();
-        QCOMPARE(stack->currentWidget()->objectName(),QString("accountUnavailablePage"));
-        auth.Grant({"financial-statements"},60000); center(w)->click();
-        w.findChild<QPushButton*>("reportCenter_financial")->click();
-        QVERIFY(stack->currentWidget()->objectName()!="accountUnavailablePage");
+    void equityOnlyPublishesOneDocument(){
+        QTemporaryDir output;QVERIFY(output.isValid());MainWindow window;window.show();center(window)->click();
+        auto* report=page(window);report->SetOutputDirectory(output.path());equity(report);
+        QTest::mouseClick(report->findChild<QPushButton*>("integratedGenerate"),Qt::LeftButton);finish(report);
+        QCOMPARE(opened.size(),1);QVERIFY(opened.first().isLocalFile());
+        QFile html(opened.first().toLocalFile());QVERIFY(html.open(QIODevice::ReadOnly));const QString text=QString::fromUtf8(html.readAll());
+        QCOMPARE(text.count("data-report-key="),6);QVERIFY(text.contains("data-report-key='equity' data-status='ready'"));
+        QCOMPARE(text.count("data-status='missing'"),5);QVERIFY(text.contains("srcdoc="));
+        QCOMPARE(QDir(output.path()).entryList({"*.html"},QDir::Files).size(),1);
+        QVERIFY(report->findChild<QPushButton*>("integratedOpen")->isEnabled());
     }
-    void layout() {
-        MainWindow w; w.show();
-        for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {
-            w.resize(size);center(w)->click();QTest::qWait(80);QCOMPARE(w.size(),size);
-            for(const QString& key:QStringList{"financial","tax","invoices","turnover","closure","equity"}) {
-                auto b=w.findChild<QPushButton*>("reportCenter_"+key);QVERIFY(b->isVisible());
-                QVERIFY(w.rect().contains(QRect(b->mapTo(&w,QPoint()),b->size())));
-            }
-            const QString capture=QString::fromLocal8Bit(qgetenv("REPORT_CENTER_CAPTURE_DIR"));
-            if(!capture.isEmpty()) {QDir().mkpath(capture);QVERIFY(w.grab().save(capture+"/report-center-"+QString::number(size.width())+".png"));}
+    void permissionsAtGenerationAndNavigation(){
+        WorkAuthorization authorization;authorization.Grant({"smart-tax"},60000);
+        QTemporaryDir output;MainWindow window(nullptr,&authorization);window.show();center(window)->click();
+        auto* report=page(window);report->SetOutputDirectory(output.path());equity(report);
+        const QString input=output.filePath("anonymous.xlsx");QFile file(input);QVERIFY(file.open(QIODevice::WriteOnly));file.write("not-a-workbook");file.close();
+        for(auto* slot:report->findChildren<FileSlotWidget*>())if(slot->RequirementId()=="integrated-financial")slot->SetFilePath(input);
+        report->findChild<QPushButton*>("integratedGenerate")->click();finish(report);
+        QCOMPARE(opened.size(),1);QFile html(opened.first().toLocalFile());QVERIFY(html.open(QIODevice::ReadOnly));const QString text=QString::fromUtf8(html.readAll());
+        QCOMPARE(text.count("data-status='denied'"),2);QVERIFY(text.contains("data-report-key='equity' data-status='ready'"));
+        authorization.Deny();QTest::qWait(200);QVERIFY(!report->findChild<QPushButton*>("integratedOpen")->isEnabled());
+        const int count=QDir(output.path()).entryList({"*.html"},QDir::Files).size();
+        report->findChild<QPushButton*>("integratedGenerate")->click();finish(report);
+        QCOMPARE(QDir(output.path()).entryList({"*.html"},QDir::Files).size(),count);
+        QCOMPARE(window.findChild<QStackedWidget*>("workspaceStack")->currentWidget(),static_cast<QWidget*>(report));
+    }
+    void cancellationAndParameterEditDiscardResult(){
+        QTemporaryDir output;MainWindow window;window.show();center(window)->click();auto* report=page(window);report->SetOutputDirectory(output.path());equity(report);
+        report->findChild<QPushButton*>("integratedGenerate")->click();report->findChild<QPushButton*>("integratedCancel")->click();finish(report);
+        QVERIFY(QDir(output.path()).entryList({"*.html"},QDir::Files).isEmpty());QVERIFY(opened.isEmpty());
+        report->findChild<QPushButton*>("integratedGenerate")->click();report->findChild<QLineEdit*>("integratedCompany")->setText(QStringLiteral("修改后的企业"));finish(report);
+        QVERIFY(QDir(output.path()).entryList({"*.html"},QDir::Files).isEmpty());QVERIFY(opened.isEmpty());
+    }
+    void nativeLayout(){
+        MainWindow window;window.show();center(window)->click();auto* report=page(window);
+        const QString capture=QString::fromLocal8Bit(qgetenv("REPORT_CENTER_CAPTURE_DIR"));
+        for(const QSize size:{QSize(1248,828),QSize(1360,860)}){
+            window.resize(size);QTest::qWait(80);QCOMPARE(window.size(),size);
+            auto* button=report->findChild<QPushButton*>("integratedGenerate");QVERIFY(button->isVisible());QVERIFY(window.rect().contains(QRect(button->mapTo(&window,QPoint()),button->size())));
+            auto* scroll=report->findChild<QScrollArea*>("reportCenterInputs");QVERIFY(scroll->verticalScrollBar()->maximum()>0);
+            if(size.width()==1360){report->findChild<QGroupBox*>("integratedEquity")->setChecked(true);scroll->verticalScrollBar()->setValue(scroll->verticalScrollBar()->maximum());}
+            if(!capture.isEmpty()){QDir().mkpath(capture);QVERIFY(window.grab().save(capture+"/report-center-"+QString::number(size.width())+".png"));}
         }
     }
 };

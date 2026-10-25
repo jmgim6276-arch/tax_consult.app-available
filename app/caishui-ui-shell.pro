@@ -169,3 +169,5 @@ HEADERS += propertysalepanel.h
 HEADERS += procurementpanel.h
 
 HEADERS += reportcenterpage.h
+HEADERS += integratedreportdocument.h integratedreportgenerator.h integratedreportpage.h
+RESOURCES += reportcenter.qrc

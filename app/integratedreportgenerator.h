@@ -1,0 +1,335 @@
+#ifndef INTEGRATEDREPORTGENERATOR_H
+#define INTEGRATEDREPORTGENERATOR_H
+
+#include "integratedreportdocument.h"
+#include "analysisreview.h"
+#include <QCryptographicHash>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QTemporaryDir>
+#include <QTemporaryFile>
+#include <QUuid>
+#include <functional>
+#include <algorithm>
+#ifdef CAISHUI_BUSINESS_ENGINE
+#include "legacybusinessanalysisadapter.h"
+#include "businessworkbookreader.h"
+#include "closurebalanceimport.h"
+#include "historicalinvoicerenderer.h"
+#include "invoiceimportcontroller.h"
+#endif
+
+class IntegratedReportGenerator {
+    static void Fail(IntegratedReportSection& section, const QString& message, const QString& status = "error") {
+        section.status = status; section.message = message; section.html.clear();
+    }
+    static void Ready(IntegratedReportSection& section, const QString& html, const QString& company, const QString& period) {
+        section.status = "ready"; section.html = html; section.company = company; section.period = period; section.message.clear();
+    }
+    static QString KnownCompany(const QString& company) {
+        const QString value=company.trimmed();
+        return value==QStringLiteral("未知企业")||value==QStringLiteral("企业名称未识别")||value==QStringLiteral("未识别企业")?QString():value;
+    }
+    static bool Permitted(const IntegratedReportRequest& request, const QString& module) {
+        return request.authorization && request.authorization->Allows(module);
+    }
+    static bool Active(const IntegratedReportRequest& request, const IntegratedReportDraft& draft, const std::shared_ptr<std::atomic<bool>>& cancelled) {
+        if (cancelled && cancelled->load()) return false;
+        if (!request.authorization || request.authorization!=draft.authorizationIdentity || request.authorization->Revision() != draft.authorizationRevision) return false;
+        for (const QString& module : draft.allowedModules) if (!Permitted(request, module)) return false;
+        return true;
+    }
+    static QString Fingerprint(const QStringList& files) {
+        QCryptographicHash hash(QCryptographicHash::Sha256);
+        for (const QString& path : files) {
+            QFile file(path); QFileInfo info(path);
+            if (!file.open(QIODevice::ReadOnly)) return QString();
+            hash.addData(info.canonicalFilePath().toUtf8()); hash.addData("\0",1);
+            while (!file.atEnd()) {
+                const QByteArray chunk = file.read(1024 * 1024);
+                if (chunk.isEmpty() && file.error() != QFile::NoError) return QString();
+                hash.addData(chunk);
+            }
+            hash.addData("\0",1);
+        }
+        return QString::fromLatin1(hash.result().toHex());
+    }
+    static QString ReadHtml(const QString& path) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
+    }
+    static QString RequestToken(const IntegratedReportRequest& request) {
+        QJsonObject fields{{"financialFiles",QJsonArray::fromStringList(request.financialFiles)},
+            {"invoiceFiles",QJsonArray::fromStringList(request.invoiceFiles)},{"company",request.company},{"hideCompany",request.hideCompany},
+            {"equity",request.includeEquity},{"target",request.targetType},{"industry",request.parameters.industry},
+            {"taxpayer",request.parameters.taxpayerType},{"size",request.parameters.enterpriseSize},{"region",request.parameters.region},
+            {"financialTheme",request.parameters.reportAppearance.financialHtmlTheme},{"taxTheme",request.parameters.reportAppearance.taxHtmlTheme},
+            {"runtime",request.runtimeRoot}};
+        QJsonArray owners, options;
+        for(const auto& owner:request.shareholders)owners.append(QJsonObject{{"type",owner.type},{"share",owner.share},{"gp",owner.generalPartner},{"slot",owner.slotIndex}});
+        for(bool option:request.turnoverOptions)options.append(option);
+        fields["owners"]=owners;fields["turnover"]=options;
+        return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(fields).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
+    }
+    static void StopProcess(QProcess& process) {
+#ifdef Q_OS_WIN
+        if (process.state() != QProcess::NotRunning && process.processId() > 0) {
+            QProcess terminator;
+            terminator.start(QDir(QString::fromLocal8Bit(qgetenv("SystemRoot"))).filePath("System32/taskkill.exe"),
+                             {"/PID",QString::number(process.processId()),"/T","/F"});
+            terminator.waitForFinished(3000);
+        }
+#endif
+        process.kill(); process.waitForFinished(1000);
+    }
+    static bool Turnover(const IntegratedReportRequest& request, const IntegratedReportDraft& draft,
+                         const std::shared_ptr<std::atomic<bool>>& cancelled, QString& html, QString& error) {
+        if (request.turnoverOptions.size() != 6) { error = QStringLiteral("商品区分条件无效。"); return false; }
+        QTemporaryDir staging;
+        QFile resource(":/report-center/turnover.py"), script(staging.filePath("turnover.py"));
+        if (!staging.isValid() || !resource.open(QIODevice::ReadOnly) || !script.open(QIODevice::WriteOnly)
+                || script.write(resource.readAll()) <= 0) { error = QStringLiteral("综合报告商品周转组件缺失。"); return false; }
+        script.close();
+        const QDir runtime(request.runtimeRoot);
+        const QString python = runtime.filePath("runtime/python/python.exe");
+        const QString original = runtime.filePath("invoice-turnover-worker.py");
+        const QString configuredParser = QString::fromLocal8Bit(qgetenv("SYY_EXCEL_PARSER_PATH"));
+        const QString parser = configuredParser.isEmpty() ? runtime.filePath("excel-parser.exe") : configuredParser;
+        if (!QFileInfo::exists(python) || !QFileInfo::exists(original) || !QFileInfo::exists(parser)) {
+            error = QStringLiteral("商品周转运行组件不完整，请使用配套业务包。"); return false;
+        }
+        const QString id = QUuid::createUuid().toString();
+        QJsonArray dimensions; for (int i=0; i<4; ++i) dimensions.append(request.turnoverOptions[i]);
+        const QJsonObject input{{"requestId",id},{"worker",original},{"parser",parser},
+            {"files",QJsonArray::fromStringList(request.invoiceFiles)}, {"dimensions",dimensions},
+            {"purchaseOnly",request.turnoverOptions[4]},{"salesOnly",request.turnoverOptions[5]}};
+        QProcess process;
+        process.start(python,{"-I","-B","-S",script.fileName()});
+        if (!process.waitForStarted(5000)) { error = QStringLiteral("无法启动商品周转组件。"); return false; }
+        process.write(QJsonDocument(input).toJson(QJsonDocument::Compact) + '\n'); process.closeWriteChannel();
+        QElapsedTimer timer; timer.start(); QByteArray bytes;
+        while (process.state() != QProcess::NotRunning) {
+            process.waitForFinished(100); bytes += process.readAllStandardOutput(); process.readAllStandardError();
+            if (!Active(request,draft,cancelled) || timer.elapsed()>90000 || bytes.size()>128*1024*1024) {
+                StopProcess(process); error = QStringLiteral("商品周转已取消、超时或输出超过上限。"); return false;
+            }
+        }
+        bytes += process.readAllStandardOutput();
+        const QJsonObject result = QJsonDocument::fromJson(bytes).object();
+        if (process.exitStatus()!=QProcess::NormalExit || process.exitCode()!=0 || result.value("status").toString()!="ok" || result.value("requestId").toString()!=id) {
+            error = result.value("message").toString(QStringLiteral("商品周转生成失败。")); return false;
+        }
+        html = result.value("html").toString();
+        return !html.isEmpty();
+    }
+#ifdef CAISHUI_BUSINESS_ENGINE
+    static QString InvoicePeriod(const InvoiceAnalysisResult& invoices) {
+        QStringList dates; bool unknown = false;
+        for (const auto& records : {invoices.purchaseRecords,invoices.salesRecords}) for (const auto& row : records) {
+            QString text = row.issueDate.trimmed(); text.replace('/', '-'); text.replace('.', '-');
+            text.replace(QStringLiteral("年"),"-"); text.replace(QStringLiteral("月"),"-"); text.remove(QStringLiteral("日"));
+            QDate date;
+            for (const auto& format : {"yyyy-MM-dd","yyyy-M-d","yyyyMMdd"}) {
+                date = QDate::fromString(text, format); if (date.isValid()) break;
+            }
+            if (date.isValid()) dates << date.toString("yyyy-MM-dd"); else unknown = true;
+        }
+        if (dates.isEmpty()) return QStringLiteral("未识别开票期间");
+        std::sort(dates.begin(), dates.end());
+        return dates.first()+QStringLiteral(" 至 ")+dates.last()+(unknown?QStringLiteral("（部分开票日期未识别）"):QString());
+    }
+    static ENUM_CWTJ_HY Industry(const QString& value) {
+        const QMap<QString,ENUM_CWTJ_HY> options{{"consumer-retail",ehy_KXP_LSY},{"manufacturing",ehy_ZZY},
+            {"real-estate",ehy_FDC},{"construction",ehy_JZGC},{"software-internet",ehy_RJ_HLW},{"life-services",ehy_SHFW},
+            {"modern-services",ehy_XDFW},{"medical",ehy_YL},{"finance",ehy_JR},{"other",ehy_QT}};
+        return options.value(value,ehy_QT);
+    }
+#endif
+public:
+    static QString NormalizeCompany(QString value) {
+        value.remove(QRegularExpression(QStringLiteral("[\\s()（）]"))); return value.toLower();
+    }
+    static bool SamePeriod(const QString& financial, const QString& invoice) {
+        const auto match = QRegularExpression(QStringLiteral("(20[0-9]{2})[年/-]([0-9]{1,2})")).match(financial);
+        if (!match.hasMatch()) return false;
+        const QString month = match.captured(1) + '-' + QString("%1").arg(match.captured(2).toInt(),2,10,QLatin1Char('0'));
+        return invoice.startsWith(month) && invoice.section(QStringLiteral(" 至 "),1,1).startsWith(month)
+            && !invoice.contains(QStringLiteral("未识别"));
+    }
+    static IntegratedReportDraft Build(const IntegratedReportRequest& request,
+            const std::shared_ptr<std::atomic<bool>>& cancelled = {}, const std::function<void(int)>& progress = {}) {
+        IntegratedReportDraft draft; draft.authorizationRevision = request.authorizationRevision;
+        draft.authorizationIdentity=request.authorization;draft.inputToken=RequestToken(request);
+        draft.hideCompany=request.hideCompany;
+        const QStringList ids{"financial","tax","invoices","turnover","closure","equity"};
+        const QStringList titles{QStringLiteral("财务状况分析报告"),QStringLiteral("税务风险评估报告"),QStringLiteral("进销项分析报告"),
+            QStringLiteral("商品周转分析报告"),QStringLiteral("企业注销报告"),QStringLiteral("股权结构评估报告")};
+        for (int i=0; i<6; ++i) {
+            IntegratedReportSection section; section.id=ids[i]; section.title=titles[i];
+            section.module=i<2?"financial-statements":i<4?"purchase-sales-invoices":"smart-tax";
+            section.message=i<2||i==4?QStringLiteral("未上传可用财务报表。"):i<4?QStringLiteral("未上传进项或销项明细。"):QStringLiteral("未填写股权结构。");
+            draft.sections << section;
+        }
+        QStringList financial; for (const QString& file : request.financialFiles) if (!file.isEmpty()) financial << file;
+        const bool hasInvoices = request.invoiceFiles.size()==2 && (!request.invoiceFiles[0].isEmpty()||!request.invoiceFiles[1].isEmpty());
+        for (const QString& module : QStringList{"financial-statements","purchase-sales-invoices","smart-tax"}) {
+            const bool used=module=="financial-statements"?!financial.isEmpty():module=="purchase-sales-invoices"?hasInvoices:(!financial.isEmpty()||request.includeEquity);
+            if (used && Permitted(request,module)) draft.allowedModules << module;
+        }
+        if (!financial.isEmpty() && (Permitted(request,"financial-statements")||Permitted(request,"smart-tax"))) draft.checkedFiles += financial;
+        if (hasInvoices && Permitted(request,"purchase-sales-invoices"))
+            for (const QString& file : request.invoiceFiles) if (!file.isEmpty()) draft.checkedFiles << file;
+        draft.fingerprint=Fingerprint(draft.checkedFiles);
+        if (!Active(request,draft,cancelled) || draft.fingerprint.isEmpty()) { draft.error=QStringLiteral("资料或授权已失效，请重新生成。"); return draft; }
+        if ((!financial.isEmpty()||hasInvoices) && !request.parameters.IsComplete()) { draft.error=QStringLiteral("请完整核对分析参数。"); return draft; }
+        draft.context=request.parameters.Summary();
+        QString financialCompany, financialPeriod, invoiceCompany, invoicePeriod;
+        QTemporaryDir staging;
+        if (!staging.isValid()) { draft.error=QStringLiteral("无法创建报告临时目录。"); return draft; }
+        if (progress) progress(0);
+        if (!financial.isEmpty()) {
+            if (!Permitted(request,"financial-statements")) {
+                for (int i=0;i<2;++i) Fail(draft.sections[i],QStringLiteral("当前账号未授权财税体检。"),"denied");
+            } else {
+#ifdef CAISHUI_BUSINESS_ENGINE
+                LegacyBusinessAnalysisAdapter adapter(staging.path());
+                const AnalysisReviewResult review=adapter.Review("financial-statements",financial,request.parameters);
+                if (!review.succeeded) for (int i=0;i<2;++i) Fail(draft.sections[i],review.message);
+                else {
+                    financialCompany=KnownCompany(review.summary.company); financialPeriod=review.summary.period;
+                    for (int i=0;i<2;++i) {
+                        if (!Active(request,draft,cancelled)) break;
+                        AnalysisExportRequest output; output.analysisId=review.summary.analysisId;
+                        output.reportType=ids[i]; output.format="html"; output.appearance=request.parameters.reportAppearance; output.hideCompanyName=request.hideCompany;
+                        const auto result=adapter.Export("financial-statements",output);
+                        const QString html=result.succeeded?ReadHtml(result.reportPath):QString();
+                        if (!html.isEmpty()) Ready(draft.sections[i],html,financialCompany,financialPeriod);
+                        else Fail(draft.sections[i],result.message.isEmpty()?QStringLiteral("无法读取生成的HTML。"):result.message);
+                    }
+                }
+#else
+                for (int i=0;i<2;++i) Fail(draft.sections[i],QStringLiteral("当前UI壳未启用财务报表引擎，请使用完整业务版。"));
+#endif
+            }
+        }
+        if (progress) progress(2);
+        if (hasInvoices) {
+            if (!Permitted(request,"purchase-sales-invoices")) for (int i=2;i<4;++i) Fail(draft.sections[i],QStringLiteral("当前账号未授权票据处理。"),"denied");
+            else {
+#ifdef CAISHUI_BUSINESS_ENGINE
+                InvoiceAnalysisResult invoices; InvoiceImportController importer; QString error;
+                if (!importer.ImportAndAnalyze(request.invoiceFiles[0],request.invoiceFiles[1],request.parameters.Summary(),invoices,error)) {
+                    for (int i=2;i<4;++i) Fail(draft.sections[i],error);
+                } else {
+                    invoiceCompany=KnownCompany(invoices.companyName); invoicePeriod=InvoicePeriod(invoices);
+                    if (request.hideCompany && !invoiceCompany.isEmpty()) {
+                        const QString masked=AnalysisDisplayCompany(invoiceCompany,true); invoices.companyName=masked;
+                        for (auto* records : {&invoices.purchaseRecords,&invoices.salesRecords}) for (auto& row : *records) {
+                            if (NormalizeCompany(row.buyerName)==NormalizeCompany(invoiceCompany)) row.buyerName=masked;
+                            if (NormalizeCompany(row.sellerName)==NormalizeCompany(invoiceCompany)) row.sellerName=masked;
+                        }
+                    }
+                    QString html;
+                    if (HistoricalInvoiceRenderer::Build(invoices,Industry(request.parameters.industry),html,error)) Ready(draft.sections[2],html,invoiceCompany,invoicePeriod);
+                    else Fail(draft.sections[2],error);
+                    if (progress) progress(3);
+                    if (Active(request,draft,cancelled) && Turnover(request,draft,cancelled,html,error)) Ready(draft.sections[3],html,invoiceCompany,invoicePeriod);
+                    else Fail(draft.sections[3],error.isEmpty()?QStringLiteral("商品周转已取消。"):error);
+                }
+#else
+                for (int i=2;i<4;++i) Fail(draft.sections[i],QStringLiteral("当前UI壳未启用票据引擎，请使用完整业务版。"));
+#endif
+            }
+        }
+        QString company=request.company.trimmed();
+        for (const QString& identified : {financialCompany,invoiceCompany}) if (!identified.isEmpty()) {
+            if (!company.isEmpty() && NormalizeCompany(company)!=NormalizeCompany(identified)) {
+                draft.error=QStringLiteral("财务报表、发票或填写的企业名称不一致，不能合并为同一企业报告。"); return draft;
+            }
+            company=identified;
+        }
+        if (progress) progress(4);
+        if (!financial.isEmpty()) {
+            if (!Permitted(request,"smart-tax")) Fail(draft.sections[4],QStringLiteral("当前账号未授权智能算税。"),"denied");
+            else {
+#ifdef CAISHUI_BUSINESS_ENGINE
+                BusinessWorkbookReader reader; FinancialWorkbook combined; QString error; bool valid=true;
+                for (const QString& path : financial) {
+                    FinancialWorkbook workbook;
+                    if (!Active(request,draft,cancelled) || !reader.Read(path,workbook,error)) { valid=false; break; }
+                    for(int i=0;i<workbook.SheetCount();++i) combined.AddSheet(*workbook.SheetAt(i));
+                }
+                SmartTaxRequest closure; closure.scenarioId="company-closure";
+                if (valid) valid=ClosureBalanceImport::Extract(combined,closure.values,error);
+                if (valid) {
+                    closure.values["taxpayer"]=request.parameters.taxpayerType=="general"?1:0;
+                    closure.values["enterprise"]=request.parameters.enterpriseSize=="high-tech"?1:request.parameters.enterpriseSize=="general"?2:0;
+                    closure.values["region"]=request.parameters.region=="urban"?0:request.parameters.region=="town"?1:2;
+                    const auto result=SmartTaxEngine::Calculate(closure);
+                    if (result.ok) Ready(draft.sections[4],result.reportHtml,financialCompany,financialPeriod.isEmpty()?QStringLiteral("资产负债表期末（期间未识别）"):financialPeriod);
+                    else Fail(draft.sections[4],result.error,result.errorField=="totalAssets"||result.errorField=="totalLiabilities"?"inapplicable":"error");
+                } else Fail(draft.sections[4],error.isEmpty()?QStringLiteral("无法提取注销期末余额。"):error);
+#else
+                Fail(draft.sections[4],QStringLiteral("当前UI壳未启用财报读取组件，请使用完整业务版。"));
+#endif
+            }
+        }
+        if (progress) progress(5);
+        const bool hasFinancialChapter=draft.sections[0].status=="ready"||draft.sections[1].status=="ready"||draft.sections[4].status=="ready";
+        const bool hasInvoiceChapter=draft.sections[2].status=="ready"||draft.sections[3].status=="ready";
+        if(hasFinancialChapter&&hasInvoiceChapter){
+            if(financialCompany.isEmpty()||invoiceCompany.isEmpty())draft.confirmationReasons<<QStringLiteral("部分资料未能识别企业名称，请确认这些资料属于同一家企业。");
+            if(!SamePeriod(financialPeriod,invoicePeriod))draft.confirmationReasons<<QStringLiteral("财报期间：%1；发票期间：%2。请确认这些不同期间／口径的资料用于同一份综合报告。")
+                .arg(financialPeriod.isEmpty()?QStringLiteral("未识别"):financialPeriod,invoicePeriod.isEmpty()?QStringLiteral("未识别"):invoicePeriod);
+        }
+        if (request.includeEquity) {
+            if (!Permitted(request,"smart-tax")) Fail(draft.sections[5],QStringLiteral("当前账号未授权智能算税。"),"denied");
+            else {
+                SmartTaxRequest equity; equity.scenarioId="equity-structure"; equity.values["targetType"]=request.targetType; equity.shareholders=request.shareholders;
+                const auto result=SmartTaxEngine::Calculate(equity);
+                if (result.ok) Ready(draft.sections[5],result.reportHtml,company,QStringLiteral("本次手工填写的股权结构"));
+                else Fail(draft.sections[5],result.error);
+            }
+        }
+        if (!Active(request,draft,cancelled) || Fingerprint(draft.checkedFiles)!=draft.fingerprint) {
+            draft.error=QStringLiteral("输入文件或授权已改变，本次结果作废，请重新生成。"); return draft;
+        }
+        draft.company=company.isEmpty()?QStringLiteral("企业名称未提供／未识别"):AnalysisDisplayCompany(company,request.hideCompany);
+        for(auto& section:draft.sections){
+            for(const QString& file:request.financialFiles+request.invoiceFiles)if(!file.isEmpty()){
+                for(const QString& path:{file,QFileInfo(file).absoluteFilePath(),QDir::toNativeSeparators(QFileInfo(file).absoluteFilePath())})
+                    section.message.replace(path,QStringLiteral("所选资料"));
+            }
+            section.message.replace(staging.path(),QStringLiteral("报告临时目录"));
+            section.message.replace(QDir::toNativeSeparators(staging.path()),QStringLiteral("报告临时目录"));
+        }
+        if (progress) progress(6);
+        IntegratedReportDocument::Build(draft,draft.error);
+        if (draft.document.toUtf8().size()>128*1024*1024) { draft.document.clear(); draft.error=QStringLiteral("综合报告超过128MB，请缩小明细范围后重试。"); }
+        return draft;
+    }
+    static bool Publish(const IntegratedReportRequest& request, const IntegratedReportDraft& draft, const QString& destination,
+                        const std::shared_ptr<std::atomic<bool>>& cancelled, QString& error, bool confirmed=false) {
+        if(!draft.confirmationReasons.isEmpty()&&!confirmed){error=QStringLiteral("尚未确认企业及资料期间，未保存报告。");return false;}
+        if (!draft.error.isEmpty() || draft.document.isEmpty() || RequestToken(request)!=draft.inputToken || !Active(request,draft,cancelled) || Fingerprint(draft.checkedFiles)!=draft.fingerprint) {
+            error=QStringLiteral("结果、文件或授权已失效，未保存报告。"); return false;
+        }
+        if (QFileInfo::exists(destination) || !QDir().mkpath(QFileInfo(destination).absolutePath())) { error=QStringLiteral("报告目标已存在或目录不可写。"); return false; }
+        QTemporaryFile output(destination+".XXXXXX");
+        if (!output.open()) { error=QStringLiteral("无法创建报告文件。"); return false; }
+        const QByteArray bytes=draft.document.toUtf8();
+        for (int offset=0;offset<bytes.size();offset+=256*1024) {
+            const int length=qMin(256*1024,bytes.size()-offset);
+            if (!Active(request,draft,cancelled) || output.write(bytes.constData()+offset,length)!=length) {
+                error=QStringLiteral("已取消或报告写入失败，未发布报告。"); return false;
+            }
+        }
+        if (!output.flush() || !Active(request,draft,cancelled) || Fingerprint(draft.checkedFiles)!=draft.fingerprint) { error=QStringLiteral("输入或授权已改变，未发布报告。"); return false; }
+        output.close();
+        if (!output.rename(destination)) { error=QStringLiteral("无法保存到目标位置，原文件保持不变。"); return false; }
+        output.setAutoRemove(false); return true;
+    }
+};
+#endif
