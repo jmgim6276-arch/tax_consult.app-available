@@ -35,3 +35,9 @@
 源码回退2030657时另建工作区；运行回退整个旧统一02或各模块已记录候选。原分支、工作区、旧包、失败记录和私有样本全部保留。下一步完成整合PR合入及合后核对，再按实际整合提交准备配套候选运行验证；未验证前不得更新统一包身份。
 
 本次交付文档/凭证base与局部回退5373bf935c44b0ec4bf671ed5f97142141a2bd86，业务源码同该提交；整体回退仍2030657e。测试生成的report-oracle-output、sample-contracts.json及scenario-registry.json留在本地，不提交为产品源码。
+
+## 退休养老金数据模块阶段 · 2026-10-26
+
+[Issue101](https://github.com/jmgim6276-arch/caishui-suiyue/issues/101)：用户确认沿用现有32地区平均月工资表作为2025年度当前估算数据，纠正37地区全部2025元。固定base/源码回退 `a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943`，检查点 `checkpoint/20261026-pension-wage-data`，独立分支codex/retirement-pension-fix-20261026，PR→main。映射和边界见[修复记录](pension-wage-fix-20261026.md)。Qt专用12P/0F/1skip（后台项），原648样本和新74地区单位请求通过；实际用户缓存路径加载3P/0F，未修改用户缓存，0截图。
+
+本阶段Runtime候选pending；用户当前报告中心已验包的EXE源码b5885bc、manifest e0ece6c53c30e9c89904027a018889f67f2e383dbec9129d2734cb04cc3c03b8、EXE fc8a6e101a3ad1efb3b129bda0f801db7248e4253bfb094c3914ecebc4fa1c11及原目录保留，5571声明项校验通过。下一步从此数据检查点另建保留原EXE/资源身份的完整候选，单列数据提交并完成前后校验和实际候选加载；后台集成另续，不改变上方统一包身份。未合并、发布或获本次用户验收。

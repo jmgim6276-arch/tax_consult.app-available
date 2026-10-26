@@ -1,0 +1,271 @@
+{
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/101",
+  "basis": "用户于2026-10-26确认现有32地区平均月工资表按2025年度用于本次养老金估算；非官方计发基数核验",
+  "sourceCommit": "a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943",
+  "source": "SeveranceUi::Wages() in app/severancepanel.h",
+  "sourceBlockSha256": "5ff9f2bec16fb64b86f8b68610b48f7402f7dd87dc5cf81dd453b259f5b916fa",
+  "unit": "CNY/month",
+  "seedVersion": 0,
+  "payloadSha256": "d8ab0c4db69b5e8ecf736e30e50c22ff84867feaa0b8765f58d198d4975af0a6",
+  "mapping": [
+    {
+      "regionId": "beijing",
+      "regionName": "北京",
+      "wageRegion": "北京",
+      "year": 2025,
+      "amount": "11937.00"
+    },
+    {
+      "regionId": "tianjin",
+      "regionName": "天津",
+      "wageRegion": "天津",
+      "year": 2025,
+      "amount": "8540.00"
+    },
+    {
+      "regionId": "hebei",
+      "regionName": "河北",
+      "wageRegion": "河北",
+      "year": 2025,
+      "amount": "6678.00"
+    },
+    {
+      "regionId": "shanxi",
+      "regionName": "山西",
+      "wageRegion": "山西",
+      "year": 2025,
+      "amount": "6997.00"
+    },
+    {
+      "regionId": "inner-mongolia",
+      "regionName": "内蒙古",
+      "wageRegion": "内蒙古",
+      "year": 2025,
+      "amount": "8179.00"
+    },
+    {
+      "regionId": "liaoning-shenyang",
+      "regionName": "辽宁-沈阳",
+      "wageRegion": "辽宁",
+      "year": 2025,
+      "amount": "7264.00"
+    },
+    {
+      "regionId": "liaoning-dalian",
+      "regionName": "辽宁-大连",
+      "wageRegion": "辽宁",
+      "year": 2025,
+      "amount": "7264.00"
+    },
+    {
+      "regionId": "liaoning-other",
+      "regionName": "辽宁-其他",
+      "wageRegion": "辽宁",
+      "year": 2025,
+      "amount": "7264.00"
+    },
+    {
+      "regionId": "jilin-changchun",
+      "regionName": "吉林-长春",
+      "wageRegion": "吉林",
+      "year": 2025,
+      "amount": "7322.00"
+    },
+    {
+      "regionId": "jilin-other",
+      "regionName": "吉林(除长春外)",
+      "wageRegion": "吉林",
+      "year": 2025,
+      "amount": "7322.00"
+    },
+    {
+      "regionId": "heilongjiang",
+      "regionName": "黑龙江",
+      "wageRegion": "黑龙江",
+      "year": 2025,
+      "amount": "7570.00"
+    },
+    {
+      "regionId": "shanghai",
+      "regionName": "上海",
+      "wageRegion": "上海",
+      "year": 2025,
+      "amount": "12434.00"
+    },
+    {
+      "regionId": "jiangsu",
+      "regionName": "江苏",
+      "wageRegion": "江苏",
+      "year": 2025,
+      "amount": "8254.00"
+    },
+    {
+      "regionId": "zhejiang",
+      "regionName": "浙江",
+      "wageRegion": "浙江",
+      "year": 2025,
+      "amount": "8432.83"
+    },
+    {
+      "regionId": "anhui",
+      "regionName": "安徽",
+      "wageRegion": "安徽",
+      "year": 2025,
+      "amount": "7185.00"
+    },
+    {
+      "regionId": "fujian",
+      "regionName": "福建",
+      "wageRegion": "福建",
+      "year": 2025,
+      "amount": "7535.00"
+    },
+    {
+      "regionId": "jiangxi",
+      "regionName": "江西",
+      "wageRegion": "江西",
+      "year": 2025,
+      "amount": "6525.00"
+    },
+    {
+      "regionId": "shandong",
+      "regionName": "山东",
+      "wageRegion": "山东",
+      "year": 2025,
+      "amount": "7506.00"
+    },
+    {
+      "regionId": "guangdong-other",
+      "regionName": "广东(除深圳外)",
+      "wageRegion": "广东",
+      "year": 2025,
+      "amount": "8807.00"
+    },
+    {
+      "regionId": "shenzhen",
+      "regionName": "深圳",
+      "wageRegion": "深圳",
+      "year": 2025,
+      "amount": "14553.33"
+    },
+    {
+      "regionId": "guangxi",
+      "regionName": "广西",
+      "wageRegion": "广西",
+      "year": 2025,
+      "amount": "6905.00"
+    },
+    {
+      "regionId": "hainan",
+      "regionName": "海南",
+      "wageRegion": "海南",
+      "year": 2025,
+      "amount": "8188.00"
+    },
+    {
+      "regionId": "henan",
+      "regionName": "河南",
+      "wageRegion": "河南",
+      "year": 2025,
+      "amount": "6385.00"
+    },
+    {
+      "regionId": "hunan",
+      "regionName": "湖南",
+      "wageRegion": "湖南",
+      "year": 2025,
+      "amount": "6787.00"
+    },
+    {
+      "regionId": "hubei-wuhan-provincial",
+      "regionName": "湖北-武汉和省直",
+      "wageRegion": "湖北",
+      "year": 2025,
+      "amount": "7496.00"
+    },
+    {
+      "regionId": "hubei-group-two",
+      "regionName": "湖北-黄石、十堰、襄阳、宜昌、荆门、随州、恩施",
+      "wageRegion": "湖北",
+      "year": 2025,
+      "amount": "7496.00"
+    },
+    {
+      "regionId": "hubei-group-three",
+      "regionName": "湖北-荆州、鄂州、孝感、黄冈、咸宁、仙桃、天门、潜江、神农架",
+      "wageRegion": "湖北",
+      "year": 2025,
+      "amount": "7496.00"
+    },
+    {
+      "regionId": "chongqing",
+      "regionName": "重庆",
+      "wageRegion": "重庆",
+      "year": 2025,
+      "amount": "7339.00"
+    },
+    {
+      "regionId": "sichuan",
+      "regionName": "四川",
+      "wageRegion": "四川",
+      "year": 2025,
+      "amount": "7646.00"
+    },
+    {
+      "regionId": "guizhou",
+      "regionName": "贵州",
+      "wageRegion": "贵州",
+      "year": 2025,
+      "amount": "7324.50"
+    },
+    {
+      "regionId": "yunnan",
+      "regionName": "云南",
+      "wageRegion": "云南",
+      "year": 2025,
+      "amount": "7263.00"
+    },
+    {
+      "regionId": "tibet",
+      "regionName": "西藏",
+      "wageRegion": "西藏",
+      "year": 2025,
+      "amount": "11777.00"
+    },
+    {
+      "regionId": "shaanxi",
+      "regionName": "陕西",
+      "wageRegion": "陕西",
+      "year": 2025,
+      "amount": "7750.00"
+    },
+    {
+      "regionId": "gansu",
+      "regionName": "甘肃",
+      "wageRegion": "甘肃",
+      "year": 2025,
+      "amount": "7338.00"
+    },
+    {
+      "regionId": "qinghai",
+      "regionName": "青海",
+      "wageRegion": "青海",
+      "year": 2025,
+      "amount": "8816.00"
+    },
+    {
+      "regionId": "ningxia",
+      "regionName": "宁夏",
+      "wageRegion": "宁夏",
+      "year": 2025,
+      "amount": "8258.00"
+    },
+    {
+      "regionId": "xinjiang",
+      "regionName": "新疆",
+      "wageRegion": "新疆",
+      "year": 2025,
+      "amount": "8448.00"
+    }
+  ]
+}
