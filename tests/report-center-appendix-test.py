@@ -115,6 +115,41 @@ class AppendixTest(unittest.TestCase):
             self.assertIn("data-cell='B1'>06:30:00",result['html'])
             self.assertIn("data-cell='C1'>46022",result['html'])
 
+    def test_formula_empty_string_cache_is_distinct_from_missing(self):
+        workbook=Workbook()
+        for column in ('A','B','C'):
+            workbook.active[column+'1']='=IF(TRUE,"","")'
+        workbook.save(self.path)
+        replacement=self.path.with_name('empty-cache.xlsx')
+        with zipfile.ZipFile(self.path) as source,zipfile.ZipFile(replacement,'w') as target:
+            for entry in source.infolist():
+                data=source.read(entry.filename)
+                if entry.filename=='xl/worksheets/sheet1.xml':
+                    data,count=re.subn(rb'<c r="A1">',b'<c r="A1" t="str">',data)
+                    self.assertEqual(count,1)
+                    data,count=re.subn(rb'(<c r="B1">.*?</f>)<v(?:></v>|\s*/>)',rb'\1',data)
+                    self.assertEqual(count,1)
+                    data,count=re.subn(rb'(<c r="C1">.*?</f>)<v(?:></v>|\s*/>)',rb'\1<v>0</v>',data)
+                    self.assertEqual(count,1)
+                target.writestr(entry,data)
+        result=appendix.run(dict(parser=self.parser,path=str(replacement),requestId='empty-cache'))
+        self.assertIn("data-cell='A1'><details><summary>公式（缓存值）",result['html'])
+        self.assertIn("data-cell='B1'>公式无缓存值（未重算）",result['html'])
+        self.assertIn("data-cell='C1'>0<details>",result['html'])
+
+    def test_midnight_time_in_both_date_systems(self):
+        from openpyxl.utils.datetime import CALENDAR_MAC_1904,CALENDAR_WINDOWS_1900
+        for epoch in (CALENDAR_WINDOWS_1900,CALENDAR_MAC_1904):
+            workbook=Workbook();workbook.epoch=epoch
+            workbook.active.append([0,datetime.time(0,0),datetime.datetime(2025,12,31),0])
+            for column in ('A','B'):workbook.active[column+'1'].number_format='h:mm:ss'
+            workbook.save(self.path)
+            result=appendix.run(dict(parser=self.parser,path=str(self.path),requestId='midnight'))
+            for column in ('A','B'):
+                self.assertIn("data-cell='"+column+"1'>00:00:00",result['html'])
+            self.assertIn("data-cell='C1'>2025-12-31",result['html'])
+            self.assertIn("data-cell='D1'>0",result['html'])
+
     def test_default_date_failure_is_not_changed(self):
         request=dict(schemaVersion=1,requestId='default-date',path=str(self.path))
         responses=[]

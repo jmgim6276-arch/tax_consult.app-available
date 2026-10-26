@@ -40,6 +40,18 @@
 
 ## 候选包与下次续做
 
+### 审查修复与数据组合
+
+PR157首业务head为 `787c7002066177f92e083d5f48e202e279be2c97`。协调审阅发现附件两项P2：合法 `t=str` 空字符串公式缓存被当作无缓存；纯时间午夜serial0被显示为日期。两份真实XLSX用例先红2F，修复后附件10P/0F。前者区分存在的空字符串缓存与缺失v节点；后者仅可选worker presentation新增time字段，展示层依原时间格式选择，1900/1904日期系统都测，普通0和日期保持。默认false及旧日期错误协议未变。修复后生产29P、独立oracle29P、Rust3P再次通过，业务EXE/worker/helper已重建；新身份见[修复证据](evidence/report-center-phase2-review-fixes-20261026.json)。
+
+修复检查点 `checkpoint/20261026-report-center-phase2-review-fixes`，base/局部回退787c700（含上述已知P2，不是修复版）。前述六图与ship仅适用于787c700；本次无CSS/outline变化，按协调要求0新截图，两边界显示新视觉未验，documenter已收窄DESIGN证据说明。
+
+封包时协调通知养老金数据已获用户验收，并核定组合依赖。最终候选改为 `Caishui_20261026_report_center_phase2_03`，Runtime提交时仍pending修复检查点。资源底座为 `Caishui_20261026_pension_wage_01`，manifest `3800379cc8b8db5afdb913a11f745ceaed739838e74cc8f28a1576119f49dc44`，程序仍b588，承接数据提交 `503f25f7db1cec531a21635e8a652fc7c699325b` / PR156。与一阶段program仅两数据差异：initial.json SHA256 `f121aa0ded291aee227c1dae982d0ee531f855869cc0b6b0cb60bf30e2977aec`、新增provenance.json `4448f073b9cb35b95f0d974f0ea3efa61350f802c0b070f3e1c9ee6aa71e3482`。新包替换修复后的报告EXE/Excel worker，PDF保持原配套；源码不合并PR156，manifest分别记录程序source、dataSourceCommit/父包/数据hash。养老金Panel用既有503 helper指向新包数据做无图只读检查，不能冒充实际新EXE业务验收；实际EXE另做依赖健康检查。
+
+01已封未交付；02复制完成但封包检查器因养老金底座不含CHECK_COPY.cmd失败，保留失败目录与日志、不补改清单消除失败。03使用已验一阶段的只读检查器模板生成本包固定hash。最终包与父包首次/末次固定身份、八章原生helper、PDF、养老金数据检查回执在外部证据目录 `report-center-phase2-20261026/candidate03`。以回执判断是否通过，不从此pending计划推定。首head三项云端failure的annotations均证实付款/消费额度导致job未启动，未执行源码测试。
+
+下面01计划为首提交历史，已由本节03计划取代。
+
 计划独立候选 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261026_report_center_phase2_01`，提交时 Runtime `pending:checkpoint/20261026-report-center-phase2`；包身份和运行前后固定校验回执写在外部 `C:/Users/22865/Documents/paseo/artifacts/report-center-phase2-20261026`，并回填Issue100/本阶段PR。源码检查成功不等于候选包已验证；须以这些回执判断。
 
 资源来源为用户已验收的一阶段完整独立包 `Caishui_20261025_report_center_acceptance_01`，源码 b5885bc3a0640c3617dcf6807c2c1fc39706f34a，manifest `e0ece6c53c30e9c89904027a018889f67f2e383dbec9129d2734cb04cc3c03b8`，EXE `fc8a6e101a3ad1efb3b129bda0f801db7248e4253bfb094c3914ecebc4fa1c11`，PDF worker `369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d`。新包换本阶段业务EXE及Excel worker，其余按原清单复制核对；一阶段包和旧统一02均保留。

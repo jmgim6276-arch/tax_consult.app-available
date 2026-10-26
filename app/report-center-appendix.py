@@ -42,7 +42,7 @@ def xlsx_metadata(path):
                 fmt_index = int(cell.attrib.get("s", "0"))
                 fmt_id = styles[fmt_index] if fmt_index < len(styles) else "0"
                 cells[cell.attrib["r"]] = dict(formula=None if formula is None else (formula.text or "共享/数组公式"),
-                    cached=formula is None or value is not None and value.text is not None,
+                    cached=formula is None or value is not None and (value.text is not None or cell.attrib.get("t") == "str"),
                     raw=None if value is None else value.text, format=formats.get(fmt_id, BUILTIN_FORMATS.get(fmt_id, "内置格式 " + fmt_id)), formatId=fmt_id)
             result[sheet.attrib["name"]] = dict(state=sheet.attrib.get("state", "visible"), cells=cells,
                 hiddenRows={int(r.attrib["r"]) for r in root.findall("s:sheetData/s:row", NS) if r.attrib.get("hidden") in ("1", "true")},
@@ -109,6 +109,7 @@ def render(workbook, metadata, company="", hide=False):
             add("<th scope='col'>" + column_name(column) + ("（原隐藏）" if hidden else "") + "</th>")
         add("</tr></thead><tbody>")
         dates = {(c["row"], c["column"]): c["display"] for c in presentation.get("dates", [])}
+        times = {(c["row"], c["column"]): c.get("time") for c in presentation.get("dates", [])}
         for row in range(1, rows + 1):
             add("<tr><th scope='row'>" + str(row) + ("（原隐藏）" if row in meta.get("hiddenRows", set()) else "") + "</th>")
             for col in range(1, columns + 1):
@@ -124,8 +125,11 @@ def render(workbook, metadata, company="", hide=False):
                 if key in dates:
                     value = dates[key]
                     # A pure-time format does not carry a calendar date.
-                    if re.search(r"[hs]", fmt, re.I) and not re.search(r"[yd]", fmt, re.I) and " " in value and not fmt.startswith("["):
-                        value = value.split(" ", 1)[1].removesuffix(".000")
+                    if re.search(r"[hs]", fmt, re.I) and not re.search(r"[yd]", fmt, re.I) and not fmt.startswith("["):
+                        if times.get(key):
+                            value = times[key].removesuffix(".000")
+                        elif " " in value:
+                            value = value.split(" ", 1)[1].removesuffix(".000")
                 if cell.get("type") == "number" and re.fullmatch(r"0{2,}", fmt) and str(value).isdigit():
                     value = str(value).zfill(len(fmt))
                 expression = details.get("formula", formula.get("formula"))

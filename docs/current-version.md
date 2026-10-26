@@ -66,3 +66,11 @@ Runtime仍旧02及上方固定三hash，无新完整包。首head三项云端检
 资源与完整运行回退为一阶段已验收包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261025_report_center_acceptance_01/开始报告中心验收.cmd`，source b5885bc3a0640c3617dcf6807c2c1fc39706f34a，manifest e0ece6c53c30e9c89904027a018889f67f2e383dbec9129d2734cb04cc3c03b8，EXE fc8a6e101a3ad1efb3b129bda0f801db7248e4253bfb094c3914ecebc4fa1c11，PDF worker 369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d。保留原资源基线和Qt5.9/MinGW5.3 business_engine -O2配置；新包须配新Excel worker，不只换EXE。
 
 下一步核对远端检查点、叠加PR head/实际CI及独立候选固定身份回执，交用户二阶段验收。未授权合并/客户发布/清理；Word转换、干净Windows、全部模板和全产品回归仍未验。协调与模块thread沿用上节真实地址。
+
+### 二阶段审查修复及候选03
+
+当前模块检查点 `checkpoint/20261026-report-center-phase2-review-fixes`，base/局部回退 `787c7002066177f92e083d5f48e202e279be2c97`，仍为[Draft PR157](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/157)，目标/PR155依赖不变。修正附件空字符串公式缓存与午夜纯时间显示，两真实样例2F→附件10P；生产/独立oracle各29P、Rust3P复测通过。默认worker消费者不变；原图/ship只绑定787c700，本轮0新图，新边界视觉未验。
+
+Runtime `pending:checkpoint/20261026-report-center-phase2-review-fixes`，候选 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261026_report_center_phase2_03`，最终外部回执目录 `C:/Users/22865/Documents/paseo/artifacts/report-center-phase2-20261026/candidate03`。01/02未交付且保留，不当作修复版。协调核定资源底座为已验养老金完整包 `Caishui_20261026_pension_wage_01`，manifest3800379cc8b8db5afdb913a11f745ceaed739838e74cc8f28a1576119f49dc44；程序source/新EXE与dataSourceCommit503f25f7db1cec531a21635e8a652fc7c699325b/PR156分别记录。两数据hash及完整边界见[二阶段记录](report-center-phase2-20261026.md#审查修复与数据组合)。不合PR156源码，不更新统一02。
+
+下一步核对修复tag/PR head、协调复核与新03运行前后固定凭证，再交用户验收；首head云端三failure为额度未启动，新head实际CI另核对。完整运行回退仍一阶段验收包；787c700只用于定位比较，含已知P2不得作为修复完成版。

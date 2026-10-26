@@ -482,7 +482,11 @@ fn parse_workbook_mode(path: &Path, include_presentation: bool) -> Result<Workbo
                             format!("{y:04}-{m:02}-{d:02}")
                         } else { format!("{y:04}-{m:02}-{d:02} {h:02}:{min:02}:{sec:02}.{ms:03}") }
                     } else { format!("{} 天（时长）", date.as_f64()) };
-                    dates.push(serde_json::json!({"row":start.0+r as u32+1,"column":start.1+c as u32+1,"display":display}));
+                    let time = if date.is_datetime() {
+                        let (_, _, _, h, min, sec, ms) = date.to_ymd_hms_milli();
+                        Some(format!("{h:02}:{min:02}:{sec:02}.{ms:03}"))
+                    } else { None };
+                    dates.push(serde_json::json!({"row":start.0+r as u32+1,"column":start.1+c as u32+1,"display":display,"time":time}));
                 }
             }
             let formulas = workbook.worksheet_formula(&name)
