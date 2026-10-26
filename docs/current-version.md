@@ -84,3 +84,13 @@ Runtime `pending:checkpoint/20261026-report-center-phase2-review-fixes`，候选
 新包与养老金父包前后5572项固定清单通过，一阶段旧包5571项前后通过；实际03 CHECK_COPY脚本exit0，绑定当前目录/固定manifest，脚本hash和输出在包外。实际EXE健康exit0；同源原生helper八章3P、PDF3P，养老金只读helper3P/74请求（河北6678），实际新HTML1280宽功能检查0脚本错误/0截图。首UI helper缺测试专用Qt5Test DLL未启动，仅在测试build目录补齐后复测；生产包未改。凭证见[交付证据](evidence/report-center-phase2-delivery-20261026.json)及外部candidate03/delivery.json。
 
 协调已关闭a9ef两项P2，无新增阻断。a9ef三项云端failure仍由annotations确认付款/消费额度导致未启动；本次文档head状态在PR/Issue另核对。下一步用户二阶段试用与反馈；用户尚未验收本成品，未授权合并/客户发布。统一02不变，01/02失败或未交付候选原样保留。回退源码a9ef（文档回退）或完整一阶段包；干净Windows/全部模板/Word/全产品组合仍未验。
+
+## 二阶段已验收与 Word 实施前分析
+
+用户于本轮明确“当前验收已过”，二阶段03用户验收通过；[验收回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/100#issuecomment-6415052948)绑定上节03及固定身份，不推断用户逐项测试覆盖。上节“尚未验收／下一步试用”为当时交付状态，现由本节更新；验收不构成合并或客户发布授权。
+
+新任务仅准备[Word版实施分析报告](report-center-word-plan-20261026.md)，整案批准前不开发。用户已确认正文／标题／表格可编辑、图表图片、Microsoft Word与WPS均兼容。目录字段与更新、宽表、中文字体、渲染依赖、同快照内容对照和双软件验证均列入方案；本轮没有DOCX小样、Word／WPS运行测试或新产品截图，不能把HTML历史页数当Word页码。
+
+文档分支 `codex/report-center-word-plan-20261026`，base/源码回退 `b3b1057fbfa9b3d65e9878743f5730fda187e14b`，检查点 `checkpoint/20261026-report-center-word-plan`。按协调核定，独立文档Draft PR目标 `codex/report-center-phase2-20261026`，依赖PR157→PR155，均不合并。本次只改方案与验收记录，Runtime unchanged仍 `a9efceeb6354f0b46ce3138bbe76157959e393b6` / `checkpoint/20261026-report-center-phase2-review-fixes`，03 manifest、EXE、Excel／PDF worker及养老金503数据身份全部沿用上节，未运行或替换程序包。
+
+用户审阅入口 `C:/Users/22865/Desktop/报告中心Word实施分析_20261026/实施分析报告.html`；证据见[方案索引](evidence/report-center-word-plan-20261026.json)。这是HTML形式的开发前分析报告，不是产品Word样例。下一步等待用户整案验收，批准后先做原生DOCX最小样本与双软件／依赖验证，再全面接入。当前统一02入口和已验03整包均保留。新文档head实际CI在PR／Issue回填，源码静态检查不替代Word兼容测试。

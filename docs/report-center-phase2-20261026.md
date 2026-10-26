@@ -2,6 +2,8 @@
 
 任务：[Issue100](https://github.com/jmgim6276-arch/caishui-suiyue/issues/100)。用户已验收一阶段独立包，并批准二阶段实施方案、封面与目录设计。此阶段基于 `b5885bc3a0640c3617dcf6807c2c1fc39706f34a`，分支 `codex/report-center-phase2-20261026`，检查点 `checkpoint/20261026-report-center-phase2`；叠加 Draft PR 目标 `codex/report-center-20261024`，依赖未合并 PR155。源码回退同 base。没有合并、客户发布或清理授权。
 
+最新验收状态：用户本轮已通过二阶段03，运行源码a9ef、manifest3ce94092及养老金503组合按[交付回执](current-version.md#二阶段独立测试包交付回执)固定，[用户验收回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/100#issuecomment-6415052948)已登记。下文“待用户验收”为各历史阶段当时状态。后续仅进入[Word实施前分析](report-center-word-plan-20261026.md)，整案批准前不开发；不据此扩大Word兼容、合并或客户发布结论。
+
 ## 已批准的结构
 
 封面 → 二级目录（打印第2页开始，允许续页）→ 一、经营优势与亮点 → 二、税务健康度得分 → 三、财务状况分析报告 → 四、税务风险评估报告 → 五、进销项分析报告 → 六、企业科目建议报告 → 七、股权结构报告 → 八、附件：上传资料与数据表。
