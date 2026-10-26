@@ -28,3 +28,11 @@
 私有封包器[stage-pension-wage-package.py](../scripts/stage-pension-wage-package.py)先校验固定原包身份、冻结数据与tag，再仅复制声明文件到全新目录，替换养老金initial并增加来源文件，manifest另记数据来源提交。原启动器使用自身目录，不指回旧包。候选在首次/最后运行前后另做固定身份校验。原PID32476、旧包、源分支/证据保留。下一步完成新候选及实际候选路径加载核验后交用户测试；后台PR121不合入、不启动、不迁移或发布数据。
 
 本轮无新增流程规则；沿用工作流检查、固定身份校验和真实失败回归。云端检查与用户验收在PR/Issue按真实状态交接，不从本机通过推断。
+
+## 完整数据补丁候选已验证
+
+运行入口 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261026_pension_wage_01/START_ABSOLUTE.cmd`；桌面独立“退休金修复测试_20261026”。数据源码 `503f25f7db1cec531a21635e8a652fc7c699325b`，EXE源码仍b5885bc、EXE hash仍fc8a6e101a3ad1efb3b129bda0f801db7248e4253bfb094c3914ecebc4fa1c11。新manifest SHA256 `3800379cc8b8db5afdb913a11f745ceaed739838e74cc8f28a1576119f49dc44`。交付记录检查点 `checkpoint/20261026-pension-wage-delivery`，文档base/回退503f25f。
+
+5572声明项在运行前后全部长度/hash匹配；相对原包只有initial替换、provenance新增及新manifest身份，其他5570声明项和启动器相同，无未声明文件。实际候选initial路径、正式应用缓存路径的Panel测试3P/0F/0skip，读取版本0与上方payload hash，全部37地区×两单位通过。准确候选EXE健康由PID27924实际WaitForExit/ExitCode0核实，进程释放。第一次直接PowerShell调用未捕获GUI程序退出码，未记成功；改用显式等待得到实际退出码。首轮封包冻结比对因工作文件CRLF与Git blob的LF不同而拒绝，统一为已提交字节后重试成功，未改数据内容或绕过校验。
+
+详见[运行前](evidence/pension-wage-20261026/package-before.json)、[运行后](evidence/pension-wage-20261026/package-after.json)、[候选实际加载](evidence/pension-wage-20261026/candidate-path.txt)和[差异/进程交付记录](evidence/pension-wage-20261026/delivery.json)。没有启动完整可见窗口或追加截图；这不是本轮人工视觉/用户验收。桌面快捷方式目标已复核，原用户PID32476仍响应，原目录和EXE保留。用户需从新入口启动以加载新数据；后台集成另行讨论。
