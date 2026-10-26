@@ -1,4 +1,5 @@
 #include "historicalhtmlrenderer.h"
+#include "historicalreportblocks.h"
 #include "historicalchartcompiler.h"
 #include <QDir>
 #include <QDirIterator>
@@ -77,10 +78,12 @@ bool HistoricalHtmlRenderer::Build(const QString& chartSpecification, const QStr
     QString script=QStringLiteral("<script>\nwindow.historicalReportCharts=[];\n");
     for (const HistoricalChart& chart:charts)
     {
+        if (HistoricalReportBlocks::Enabled()) script+="/*report-chart:"+chart.id+":begin*/";
         script+=QStringLiteral("var %1=echarts.init(document.getElementById('%1'),'%2',{renderer:'canvas'});\n")
                 .arg(chart.id,chart.theme);
         script+=chart.id+QStringLiteral(".setOption(")+HistoricalChartCompiler::JavascriptValue(chart.option)
                 +QStringLiteral(");\nwindow.historicalReportCharts.push(")+chart.id+QStringLiteral(");\n");
+        if (HistoricalReportBlocks::Enabled()) script+="/*report-chart:"+chart.id+":end*/";
     }
     // Prevent data text from terminating this generated script element.
     script.replace(QStringLiteral("</"),QStringLiteral("<\\/"));

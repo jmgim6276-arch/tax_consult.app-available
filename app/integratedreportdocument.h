@@ -25,7 +25,6 @@ struct IntegratedReportRequest {
     bool includeEquity = false;
     int targetType = 0;
     QList<SmartTaxRequest::Shareholder> shareholders;
-    QList<bool> turnoverOptions = QList<bool>{true,true,true,true,true,true};
     QString runtimeRoot;
     WorkAuthorization* authorization = nullptr;
     quint64 authorizationRevision = 0;
@@ -46,7 +45,7 @@ struct IntegratedReportDraft {
     bool hideCompany = true;
     int ReadyCount() const {
         int count = 0;
-        for (const auto& section : sections) if (section.status == "ready") ++count;
+        for (const auto& section : sections) if (section.status == "ready" || section.status == "partial") ++count;
         return count;
     }
 };
@@ -112,6 +111,7 @@ public:
         return true;
     }
     static QString Status(const QString& status) {
+        if (status == "partial") return QStringLiteral("部分资料已展示");
         if (status == "ready") return QStringLiteral("已生成");
         if (status == "denied") return QStringLiteral("未获授权");
         if (status == "error") return QStringLiteral("生成失败");
@@ -120,7 +120,7 @@ public:
     }
     static bool Build(IntegratedReportDraft& draft, QString& error) {
         for (auto& section : draft.sections) {
-            if (section.status != "ready") continue;
+            if (section.html.isEmpty()) continue;
             QString resourceError;
             if (!EmbedAssets(section.html, resourceError)) {
                 section.status = "error"; section.message = resourceError; section.html.clear();
@@ -131,34 +131,36 @@ public:
             for(const auto& section:draft.sections)if(section.status!="missing")error+='\n'+section.title+QStringLiteral("：")+section.message;
             return false;
         }
-        QString html = QStringLiteral("<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
-            "<meta name='viewport' content='width=device-width,initial-scale=1'><title>企业综合分析报告</title>"
-            "<style>html{scroll-behavior:smooth}body{margin:0;background:#F3F5F7;color:#1F2933;font:15px/1.7 'Microsoft YaHei UI',sans-serif}"
-            "header,main,footer{max-width:1240px;margin:auto;padding:28px 32px}header{background:#fff}h1{color:#17212B;margin:0 0 12px;font-size:30px}"
-            "h2{color:#174A7A;margin:0 0 12px}p{margin:8px 0}nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:20px}a{color:#185FAF;text-underline-offset:3px}"
-            "a:focus-visible{outline:2px solid #4C8DD9;outline-offset:4px}::selection{background:#C9DEFF}section.chapter{padding:24px 0;border-bottom:1px solid #DDE2E8;scroll-margin-top:16px}"
-            "iframe{display:block;width:100%;border:0;background:#fff;min-height:120px}small,.context{color:#596572}"
-            ".notice{padding:16px;background:#fff}.chapter-head{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}.chapter-head span{font-size:14px;color:#596572}"
-            "footer{font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:700px){header,main,footer{padding:20px 12px}h1{font-size:25px}}"
-            "@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body><header><h1>企业综合分析报告</h1>");
-        html += "<p>" + draft.company.toHtmlEscaped() + "</p><p class='context'>" + draft.context.toHtmlEscaped() + "</p>";
-        html += QStringLiteral("<p class='context'>生成时间：%1 · 已生成 %2 / 6 个章节。各章保留自身资料期间与适用口径。</p>")
-            .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm")).arg(draft.ReadyCount());
-        html += "<nav aria-label='报告目录'>";
-        for (const auto& section : draft.sections)
-            html += "<a href='#chapter-" + section.id + "'>" + section.title.toHtmlEscaped() + " · " + Status(section.status) + "</a>";
-        html += "</nav></header><main>";
+        QFile css(":/report-center/document.css"), outline(":/report-center/outline.js");
+        if(!css.open(QIODevice::ReadOnly)||!outline.open(QIODevice::ReadOnly)){error=QStringLiteral("报告排版资源缺失。");return false;}
+        QString html = QStringLiteral("<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>企业综合分析报告</title><style>")
+            +QString::fromUtf8(css.readAll())+"</style></head><body><header class='cover'><div><h1>企业综合<br>分析报告</h1><p class='company'>"+draft.company.toHtmlEscaped()
+            +QStringLiteral("</p><p class='subtitle'>经营分析 · 财税风险 · 科目建议 · 股权结构</p><dl>");
+        QString financialPeriod,invoicePeriod;
+        for(const auto& section:draft.sections){if(section.id=="financial" || (section.id=="closure"&&financialPeriod.isEmpty()))financialPeriod=section.period;if(section.id=="invoices")invoicePeriod=section.period;}
+        html+="<div><dt>财务资料期间</dt><dd>"+(financialPeriod.isEmpty()?QStringLiteral("未提供／未识别"):financialPeriod.toHtmlEscaped())+"</dd></div>";
+        html+="<div><dt>发票资料期间</dt><dd>"+(invoicePeriod.isEmpty()?QStringLiteral("未提供／未识别"):invoicePeriod.toHtmlEscaped())+"</dd></div>";
+        html+=QStringLiteral("<div><dt>出具日期</dt><dd>%1</dd></div></dl></div><div class='cover-foot'>本报告依据所提供资料生成，各章节保留自身资料期间与适用口径。</div></header>").arg(QDate::currentDate().toString("yyyy年MM月dd日"));
+        html+=QStringLiteral("<nav class='toc' id='report-toc' aria-label='报告目录'><h2>目录</h2><p>点击章节或子项目查看内容 · 目录列至二级</p><ol>");
+        const QStringList numbers{QStringLiteral("一"),QStringLiteral("二"),QStringLiteral("三"),QStringLiteral("四"),QStringLiteral("五"),QStringLiteral("六"),QStringLiteral("七"),QStringLiteral("八")};
+        for(int index=0;index<draft.sections.size();++index){
+            const auto& section=draft.sections[index];
+            html+="<li><a href='#chapter-"+section.id+"'>"+numbers.value(index,QString::number(index+1))+QStringLiteral("、")+section.title.toHtmlEscaped()
+                +"<span class='toc-status'>"+Status(section.status)+"</span></a><ol data-toc-children='"+section.id+"'></ol></li>";
+        }
+        html+="</ol></nav><main><p class='context'>"+draft.context.toHtmlEscaped()+"</p>";
+        int chapterIndex=0;
         for (auto& section : draft.sections) {
             html += "<section class='chapter' id='chapter-" + section.id + "' data-report-key='" + section.id
-                + "' data-status='" + section.status + "'><div class='chapter-head'><h2>" + section.title.toHtmlEscaped()
-                + "</h2><span>" + Status(section.status) + "</span></div><p class='context'>企业："
+                + "' data-status='" + section.status + "'><div class='chapter-head'><h2>" + numbers.value(chapterIndex,QString::number(chapterIndex+1))+QStringLiteral("、")+section.title.toHtmlEscaped()
+                + "</h2><span>" + Status(section.status) + "</span><a href='#report-toc'>返回目录</a></div><p class='context'>企业："
                 + (section.company.isEmpty()?QStringLiteral("未提供／未识别"):AnalysisDisplayCompany(section.company,draft.hideCompany).toHtmlEscaped())
                 + QStringLiteral(" · 资料期间：")
                 + (section.period.isEmpty() ? QStringLiteral("未提供／未识别") : section.period.toHtmlEscaped()) + "</p>";
             if (!section.message.isEmpty()) html += "<p class='notice'>" + section.message.toHtmlEscaped() + "</p>";
-            if (section.status == "ready")
+            if (!section.html.isEmpty())
                 html += "<iframe title='" + section.title.toHtmlEscaped() + "' srcdoc=\"" + section.html.toHtmlEscaped() + "\"></iframe>";
-            html += "</section>";
+            html += "</section>";++chapterIndex;
         }
         html += QStringLiteral("</main><footer><p>本报告按所提供资料分别生成各章节。缺失、失败或不适用的章节不代表没有风险；"
             "财务、税务、注销及股权建议保留原报告的适用范围和免责声明，不作为纳税申报或最终应缴税额凭证。</p>"
@@ -168,12 +170,7 @@ public:
             QFile file(licenses.next());
             if (file.open(QIODevice::ReadOnly)) html += "<pre>" + QString::fromUtf8(file.readAll()).toHtmlEscaped() + "</pre>";
         }
-        html += QStringLiteral("</details></footer><script>(function(){document.querySelectorAll('iframe').forEach(function(frame){"
-            "function fit(){try{var doc=frame.contentDocument;if(!doc)return;var height=Math.max(doc.body?doc.body.scrollHeight:0,doc.documentElement.scrollHeight);"
-            "frame.style.height=Math.max(120,height)+'px';}catch(e){}}frame.addEventListener('load',function(){fit();"
-            "if(window.ResizeObserver&&frame.contentDocument.body)new ResizeObserver(fit).observe(frame.contentDocument.body);"
-            "setTimeout(fit,300);setTimeout(fit,1200);setTimeout(fit,3000);});window.addEventListener('resize',fit);"
-            "if(frame.contentDocument&&frame.contentDocument.readyState==='complete')fit();});document.documentElement.dataset.integratedReportReady='true';})();</script></body></html>");
+        html += "</details></footer><script>"+QString::fromUtf8(outline.readAll())+"</script></body></html>";
         draft.document = html;
         return true;
     }

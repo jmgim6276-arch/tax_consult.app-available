@@ -51,7 +51,9 @@ The batch-payroll panel uses `BatchPlanningTable` for editable inputs, read-only
 | `app/invoiceimportcontroller.*` | Native purchase/sales invoice importer, normalizer and summary model |
 | `app/invoicereportrenderer.*`, `app/historicalinvoicerenderer.*`, `app/historicalinvoicesource.*` | Original-invoice wrapper creates generic HTML/PPTX, then replaces HTML with the adapted original; PPTX remains generic |
 | `app/reportcenterpage.h`, `app/integratedreportpage.h` | One native input form, manual shareholders and background generation/confirmation/publishing; no navigation to other workspaces |
-| `app/integratedreportgenerator.h`, `app/integratedreportdocument.h` | Private request/draft/publish seam, original engine orchestration, per-chapter statuses and single-file HTML with isolated styles/scripts |
+| `app/integratedreportgenerator.h`, `app/integratedreportdocument.h` | Private request/draft/publish seam, original engine orchestration, eight-section outline/statuses and single-file HTML with isolated styles/scripts; phase-two cover/TOC and source-data appendix |
+| `app/integratedreportblocks.h`, `app/historicalreportblocks.h` | Opt-in scoped markers and private summary/score extraction; default independent exports unchanged |
+| `app/report-center-appendix.py`, `app/report-center-outline.js`, `app/report-center-document.css` | All-sheet source display through optional worker presentation, actual-heading numbering/TOC, approved A4 cover |
 | `app/report-center-turnover.py`, `app/reportcenter.qrc` | Private HTML presenter calls unchanged shipped turnover grouping; does not invent opening/closing inventory or turnover days |
 | `app/invoiceturnoverpanel.h`, `app/invoice-turnover-worker.py` | Isolated Python worker and original XLSX template for turnover export; stale/cancelled/unauthorized outputs are rejected |
 | `parsecwtj.*` | Excel financial-statement parsing |

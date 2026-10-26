@@ -1,6 +1,7 @@
 // Adapted from 财报分析相关代码.zip/cwtjdccw.cpp.
 // Report calculations, branch conditions, wording and themes are preserved.
 #include "historicalfinancialsource.h"
+#include "historicalreportblocks.h"
 #include "equityreportsection.h"
 #include <QCoreApplication>
 #include <QFileInfo>
@@ -183,10 +184,12 @@ bool HistoricalFinancialSource::GenerateReport(CWBB &cwbb, CWZT_RESULT& cwztresu
     vecAllLine.push_back("");
 
     // 总结
+    if (HistoricalReportBlocks::Enabled()) vecAllLine.push_back("<!--report-block:financial-summary:begin-->");
     if (!GetSummary(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
         return false;
     if (!GetEnding(cwbb, vecAllChart, vecAllLine, strError, ehy, etheme))
         return false;
+    if (HistoricalReportBlocks::Enabled()) vecAllLine.push_back("<!--report-block:financial-summary:end-->");
 #endif
 
     // 最后收尾的部分

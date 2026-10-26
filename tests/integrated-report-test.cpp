@@ -3,6 +3,7 @@
 #include <QPdfWriter>
 #include <QPainter>
 #include <random>
+#include <thread>
 #include "integratedreportgenerator.h"
 #include "parsecwtj.h"
 #ifdef INTEGRATED_REPORT_ORACLE
@@ -21,10 +22,16 @@ class IntegratedReportTest : public QObject {
         request.hideCompany=false;request.parameters.industry="manufacturing";request.parameters.taxpayerType="general";
         request.parameters.enterpriseSize="small-micro";request.parameters.region="urban";
         request.parameters.reportAppearance.financialHtmlTheme="simple";request.parameters.reportAppearance.taxHtmlTheme="simple";
+        const QString theme=QString::fromLocal8Bit(qgetenv("INTEGRATED_THEME"));
+        if(!theme.isEmpty()){request.parameters.reportAppearance.financialHtmlTheme=theme;request.parameters.reportAppearance.taxHtmlTheme=theme;}
         request.runtimeRoot=QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT"));
         request.includeEquity=true;SmartTaxRequest::Shareholder owner;owner.share=60;request.shareholders<<owner;owner.share=40;request.shareholders<<owner;
         if(complete){request.financialFiles=QStringList{Path(QStringLiteral("财报.xlsx"))};request.invoiceFiles=QStringList{Path(QStringLiteral("进项.xlsx")),Path(QStringLiteral("销项.xlsx"))};}
         return request;
+    }
+    static const IntegratedReportSection& Section(const IntegratedReportDraft& draft,const QString& id){
+        for(const auto& section:draft.sections)if(section.id==id)return section;
+        qFatal("Missing section");return draft.sections.first();
     }
     QString Path(const QString& name)const{return QDir(fixtures).filePath(name);}
     static void Seed(int phase){qsrand(100+phase);std::srand(100+phase);
@@ -35,6 +42,17 @@ class IntegratedReportTest : public QObject {
     IntegratedReportDraft Build(const IntegratedReportRequest& request){return IntegratedReportGenerator::Build(request,{},Seed);}
     void Save(const QString& name,const QString& text){QFile file(QDir(artifacts).filePath(name));QVERIFY(file.open(QIODevice::WriteOnly));QVERIFY(file.write(text.toUtf8())>0);}
 private slots:
+    void blockScopeRestoresAcrossThreadsAndFailure(){
+        QVERIFY(!HistoricalReportBlocks::Enabled());
+        {HistoricalReportBlocks::Scope enabled;QVERIFY(HistoricalReportBlocks::Enabled());
+            {HistoricalReportBlocks::Scope disabled(false);QVERIFY(!HistoricalReportBlocks::Enabled());}
+            QVERIFY(HistoricalReportBlocks::Enabled());bool otherThread=false;
+            std::thread worker([&]{otherThread=HistoricalReportBlocks::Enabled();});worker.join();QVERIFY(!otherThread);
+            try{HistoricalReportBlocks::Scope disabled(false);throw 1;}catch(int){}
+            QVERIFY(HistoricalReportBlocks::Enabled());
+        }
+        QVERIFY(!HistoricalReportBlocks::Enabled());
+    }
     void initTestCase(){
         fixtures=QString::fromLocal8Bit(qgetenv("INTEGRATED_FIXTURES"));artifacts=QString::fromLocal8Bit(qgetenv("INTEGRATED_OUTPUT"));QVERIFY(!fixtures.isEmpty());QVERIFY(!artifacts.isEmpty());QVERIFY(QDir().mkpath(artifacts));
         BusinessWorkbookReader reader;FinancialWorkbook workbook;QString error;QVERIFY2(reader.Read(Path(QStringLiteral("财报.xlsx")),workbook,error),qPrintable(error));
@@ -45,7 +63,7 @@ private slots:
         for(int index=0;index<workbook.SheetCount();++index){if(index)pdf.newPage();const auto* sheet=workbook.SheetAt(index);
             for(int row=0;row<sheet->lastRow();++row)for(int col=0;col<qMin(6,sheet->lastColumn());++col){const QString text=sheet->cellType(row,col)==FinancialCellNumber?QString::number(sheet->readNumber(row,col),'g',15):sheet->readText(row,col);painter.drawText(QPointF(columns[col],24+row*22),text);}}
     }
-    void fullSixChaptersAndIndependentOriginals(){
+    void fullEightChaptersAndIndependentOriginals(){
 #ifdef INTEGRATED_REPORT_ORACLE
         // Separate processes give both entries the original's initial static
         // section/color state. Resetting only a seed cannot restore that state.
@@ -53,29 +71,45 @@ private slots:
 #endif
         const auto request=Request();const auto draft=Build(request);Save("full-diagnostic.html",draft.document.isEmpty()?draft.error:draft.document);
         QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));for(const auto& section:draft.sections)QVERIFY2(section.status=="ready",qPrintable(section.title+": "+section.message));
-        QCOMPARE(draft.ReadyCount(),6);QVERIFY(draft.confirmationReasons.isEmpty());QCOMPARE(draft.document.count("data-report-key="),6);
-        QVERIFY(draft.sections[0].html.contains("11.00"));QVERIFY(draft.sections[0].html.contains("9.00"));
+        QCOMPARE(draft.ReadyCount(),8);QVERIFY(draft.confirmationReasons.isEmpty());QCOMPARE(draft.document.count("data-report-key="),8);
+        QVERIFY(Section(draft,"financial").html.contains("11.00"));QVERIFY(Section(draft,"financial").html.contains("9.00"));
 #ifdef INTEGRATED_REPORT_ORACLE
         QProcess reference;auto environment=QProcessEnvironment::systemEnvironment();
         environment.insert("INTEGRATED_ORACLE_ROLE","independent");environment.insert("INTEGRATED_OUTPUT",QDir(artifacts).filePath("independent"));reference.setProcessEnvironment(environment);
-        reference.start(QCoreApplication::applicationFilePath(),{"fullSixChaptersAndIndependentOriginals","-o",QDir(artifacts).filePath("independent.log,txt")});
+        reference.start(QCoreApplication::applicationFilePath(),{"fullEightChaptersAndIndependentOriginals","-o",QDir(artifacts).filePath("independent.log,txt")});
         QVERIFY(reference.waitForStarted());QVERIFY(reference.waitForFinished(90000));QCOMPARE(reference.exitCode(),0);
-        for(int i:{0,1,2,4,5}){const QString name="original-"+draft.sections[i].id+".html";QFile original(QDir(artifacts).filePath("independent/"+name));QVERIFY(original.open(QIODevice::ReadOnly));
-            Save("combined-"+draft.sections[i].id+".html",draft.sections[i].html);
-            QVERIFY2(QString::fromUtf8(original.readAll())==draft.sections[i].html,qPrintable("Full "+draft.sections[i].id+" HTML differs from independent original entry"));}
+        for(const QString& id:QStringList{"financial","tax","invoices","closure","equity"}){
+            QFile original(QDir(artifacts).filePath("independent/original-"+id+".html"));QVERIFY(original.open(QIODevice::ReadOnly));
+            QString expected=QString::fromUtf8(original.readAll());
+            if(id=="financial"||id=="tax"){
+                QString rest,moved,error;QVERIFY2(IntegratedReportBlocks::Split(expected,id=="financial"?"financial-summary":"tax-score",rest,moved,error),qPrintable(error));
+                QCOMPARE(Section(draft,id).html,rest);QCOMPARE(Section(draft,id=="financial"?"summary":"health").html,moved);
+            }else{
+                if(id=="closure")expected.replace(QStringLiteral("企业注销清账分析报告"),QStringLiteral("企业科目建议报告"));
+                QCOMPARE(Section(draft,id).html,expected);
+            }
+        }
+
 #endif
+        QCOMPARE(draft.sections[0].id,QString("summary"));QCOMPARE(draft.sections[1].id,QString("health"));
+        QVERIFY(!draft.document.contains("data-report-key='turnover'"));
+        QVERIFY(!Section(draft,"financial").html.contains(QStringLiteral("4、总结")));
+        QVERIFY(Section(draft,"summary").html.contains(QStringLiteral("风险与挑战")));
+        QVERIFY(Section(draft,"health").html.contains("overallScoreChart"));
+        QVERIFY(!Section(draft,"tax").html.contains("overallScoreChart"));
+        QVERIFY(Section(draft,"appendix").html.contains(QStringLiteral("资产负债表")));
         QString error;
         const QString destination=QDir(artifacts).filePath("企业综合分析报告.html");QVERIFY2(IntegratedReportGenerator::Publish(request,draft,destination,{},error),qPrintable(error));
     }
     void partialAndNoSuccessfulChapter(){
-        auto request=Request(false);auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),1);QCOMPARE(draft.document.count("data-status='missing'"),5);
+        auto request=Request(false);auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),1);QCOMPARE(draft.document.count("data-status='missing'"),7);
         request.includeEquity=false;draft=Build(request);QVERIFY(!draft.error.isEmpty());QVERIFY(draft.document.isEmpty());
-        request.includeEquity=true;request.shareholders[0].share=59;draft=Build(request);QVERIFY(!draft.error.isEmpty());QCOMPARE(draft.sections[5].status,QString("error"));
-        request=Request(false);request.financialFiles=QStringList{Path(QStringLiteral("损坏.xlsx"))};draft=Build(request);QVERIFY(draft.error.isEmpty());QCOMPARE(draft.ReadyCount(),1);QCOMPARE(draft.sections[0].status,QString("error"));QCOMPARE(draft.sections[4].status,QString("error"));
+        request.includeEquity=true;request.shareholders[0].share=59;draft=Build(request);QVERIFY(!draft.error.isEmpty());QCOMPARE(Section(draft,"equity").status,QString("error"));
+        request=Request(false);request.financialFiles=QStringList{Path(QStringLiteral("损坏.xlsx"))};draft=Build(request);QVERIFY(draft.error.isEmpty());QCOMPARE(draft.ReadyCount(),1);QCOMPARE(Section(draft,"financial").status,QString("error"));QCOMPARE(Section(draft,"closure").status,QString("error"));
     }
     void financialOnlyAndInvoiceOnly(){
-        auto request=Request();request.includeEquity=false;request.invoiceFiles=QStringList{QString(),QString()};auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),3);
-        request.financialFiles.clear();request.invoiceFiles=QStringList{Path(QStringLiteral("进项.xlsx")),QString()};draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),2);QCOMPARE(draft.sections[2].status,QString("ready"));QCOMPARE(draft.sections[3].status,QString("ready"));
+        auto request=Request();request.includeEquity=false;request.invoiceFiles=QStringList{QString(),QString()};auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),6);
+        request.financialFiles.clear();request.invoiceFiles=QStringList{Path(QStringLiteral("进项.xlsx")),QString()};draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),2);QCOMPARE(Section(draft,"invoices").status,QString("ready"));QCOMPARE(Section(draft,"appendix").status,QString("ready"));
     }
     void differentCompanyRejected(){auto request=Request();request.invoiceFiles=QStringList{Path(QStringLiteral("进项-其他企业.xlsx")),QString()};auto draft=Build(request);QVERIFY(draft.error.contains(QStringLiteral("企业名称不一致")));QVERIFY(draft.document.isEmpty());}
     void closureSourceIdentity_data(){
@@ -95,9 +129,9 @@ private slots:
         const bool baselineParsed=ParseCWTJ::GetZCFZB_Content(baseline.SheetAt(0),baselineReport.zcfzb,baselineError);
         Save(QString("source-metadata-%1.json").arg(QTest::currentDataTag()),QString::fromUtf8(QJsonDocument(QJsonObject{{"parsed",baselineParsed},{"error",baselineError},{"company",baselineReport.zcfzb.strGS},{"periodEnd",baselineReport.zcfzb.dateSSQEnd.toString(Qt::ISODate)},{"reported",baselineReport.zcfzb.dateBSRQ.toString(Qt::ISODate)}}).toJson()));
         const auto draft=Build(request);
-        Save(QString("identity-%1.json").arg(QTest::currentDataTag()),QString::fromUtf8(QJsonDocument(QJsonObject{{"error",draft.error},{"closureStatus",draft.sections[4].status},{"closureCompany",draft.sections[4].company},{"closurePeriod",draft.sections[4].period},{"confirmations",QJsonArray::fromStringList(draft.confirmationReasons)}}).toJson()));
+        Save(QString("identity-%1.json").arg(QTest::currentDataTag()),QString::fromUtf8(QJsonDocument(QJsonObject{{"error",draft.error},{"closureStatus",Section(draft,"closure").status},{"closureCompany",Section(draft,"closure").company},{"closurePeriod",Section(draft,"closure").period},{"confirmations",QJsonArray::fromStringList(draft.confirmationReasons)}}).toJson()));
         if(otherCompany){QVERIFY2(draft.error.contains(QStringLiteral("企业名称不一致")),qPrintable(draft.error));QVERIFY(draft.document.isEmpty());}
-        else{QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.sections[4].status,QString("ready"));QCOMPARE(draft.sections[4].company,QStringLiteral("匿名综合测试企业"));QVERIFY(draft.sections[4].period.contains("2025"));QVERIFY(draft.confirmationReasons.isEmpty());}
+        else{QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(Section(draft,"closure").status,QString("ready"));QCOMPARE(Section(draft,"closure").company,QStringLiteral("匿名综合测试企业"));QVERIFY(Section(draft,"closure").period.contains("2025"));QVERIFY(draft.confirmationReasons.isEmpty());}
     }
     void initiallyUnreadableFinancialIsChapterFailure_data(){
         QTest::addColumn<int>("initialState");
@@ -108,8 +142,8 @@ private slots:
         auto request=Request();request.financialFiles=QStringList{input.filePath("missing.xlsx")};
         if(initialState==1)QVERIFY(QDir().mkpath(request.financialFiles[0]));
         if(initialState==2){QFile empty(request.financialFiles[0]);QVERIFY(empty.open(QIODevice::WriteOnly));}
-        const auto draft=Build(request);Save(QString("unreadable-%1.json").arg(QTest::currentDataTag()),QString::fromUtf8(QJsonDocument(QJsonObject{{"error",draft.error},{"financialStatus",draft.sections[0].status},{"invoiceStatus",draft.sections[2].status},{"equityStatus",draft.sections[5].status}}).toJson()));
-        QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.sections[0].status,QString("error"));QCOMPARE(draft.sections[4].status,QString("error"));QCOMPARE(draft.sections[2].status,QString("ready"));QCOMPARE(draft.sections[5].status,QString("ready"));
+        const auto draft=Build(request);Save(QString("unreadable-%1.json").arg(QTest::currentDataTag()),QString::fromUtf8(QJsonDocument(QJsonObject{{"error",draft.error},{"financialStatus",Section(draft,"financial").status},{"invoiceStatus",Section(draft,"invoices").status},{"equityStatus",Section(draft,"equity").status}}).toJson()));
+        QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(Section(draft,"financial").status,QString("error"));QCOMPARE(Section(draft,"closure").status,QString("error"));QCOMPARE(Section(draft,"invoices").status,QString("ready"));QCOMPARE(Section(draft,"equity").status,QString("ready"));
         QTemporaryDir output;QString error;QVERIFY2(IntegratedReportGenerator::Publish(request,draft,output.filePath("partial.html"),{},error),qPrintable(error));
         if(initialState==1)QVERIFY(QDir().rmdir(request.financialFiles[0]));
         if(initialState==2)QVERIFY(QFile::remove(request.financialFiles[0]));
@@ -134,17 +168,17 @@ private slots:
     }
     void initiallyUnreadableInvoiceIsChapterFailure(){
         QTemporaryDir input;auto request=Request();request.invoiceFiles=QStringList{input.filePath("missing.xlsx"),QString()};const auto draft=Build(request);
-        QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.sections[2].status,QString("error"));QCOMPARE(draft.sections[3].status,QString("error"));QCOMPARE(draft.sections[0].status,QString("ready"));QCOMPARE(draft.sections[4].status,QString("ready"));QCOMPARE(draft.sections[5].status,QString("ready"));
+        QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(Section(draft,"invoices").status,QString("error"));QCOMPARE(Section(draft,"appendix").status,QString("partial"));QCOMPARE(Section(draft,"financial").status,QString("ready"));QCOMPARE(Section(draft,"closure").status,QString("ready"));QCOMPARE(Section(draft,"equity").status,QString("ready"));
         QTemporaryDir output;QString error;QVERIFY2(IntegratedReportGenerator::Publish(request,draft,output.filePath("partial.html"),{},error),qPrintable(error));
     }
     void closureUnknownCompanyRemainsUnverified(){
         WorkAuthorization auth;auth.Grant({"smart-tax","purchase-sales-invoices"},60000);auto request=Request();request.authorization=&auth;request.authorizationRevision=auth.Revision();request.includeEquity=false;request.financialFiles=QStringList{Path(QStringLiteral("资产负债表-未知企业.xlsx"))};
-        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.sections[4].status,QString("ready"));QVERIFY(draft.sections[4].company.isEmpty());QCOMPARE(draft.sections[4].period,QString("2025-12-31"));QVERIFY(draft.confirmationReasons.join("\n").contains(QStringLiteral("未能识别企业名称")));
+        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(Section(draft,"closure").status,QString("ready"));QVERIFY(Section(draft,"closure").company.isEmpty());QCOMPARE(Section(draft,"closure").period,QString("2025-12-31"));QVERIFY(draft.confirmationReasons.join("\n").contains(QStringLiteral("未能识别企业名称")));
         QTemporaryDir output;QString error;QVERIFY(!IntegratedReportGenerator::Publish(request,draft,output.filePath("unconfirmed.html"),{},error));QVERIFY(IntegratedReportGenerator::Publish(request,draft,output.filePath("confirmed.html"),{},error,true));
     }
     void closureIdentityUsesOnlySelectedBalanceSheets(){
         WorkAuthorization auth;auth.Grant({"smart-tax","purchase-sales-invoices"},60000);auto request=Request();request.authorization=&auth;request.authorizationRevision=auth.Revision();request.includeEquity=false;request.financialFiles=QStringList{Path(QStringLiteral("财报-注销源选择.xlsx"))};
-        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.sections[4].status,QString("ready"));QCOMPARE(draft.sections[4].company,QStringLiteral("匿名综合测试企业"));QCOMPARE(draft.sections[4].period,QString("2025-12-31"));QVERIFY(draft.confirmationReasons.isEmpty());
+        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(Section(draft,"closure").status,QString("ready"));QCOMPARE(Section(draft,"closure").company,QStringLiteral("匿名综合测试企业"));QCOMPARE(Section(draft,"closure").period,QString("2025-12-31"));QVERIFY(draft.confirmationReasons.isEmpty());
     }
     void crossPeriodConfirmationAndSnapshot(){
         auto request=Request();request.invoiceFiles=QStringList{Path(QStringLiteral("进项-跨期.xlsx")),QString()};auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QVERIFY(!draft.confirmationReasons.isEmpty());
@@ -161,25 +195,25 @@ private slots:
     }
     void unauthorizedInputsNotRead(){
         WorkAuthorization auth;auth.Grant({"smart-tax"},60000);auto request=Request(false);request.authorization=&auth;request.authorizationRevision=auth.Revision();request.invoiceFiles=QStringList{"missing-purchase.xlsx",QString()};
-        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.sections[2].status,QString("denied"));QCOMPARE(draft.sections[3].status,QString("denied"));QVERIFY(draft.checkedFiles.isEmpty());QCOMPARE(draft.ReadyCount(),1);
+        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(Section(draft,"invoices").status,QString("denied"));QCOMPARE(Section(draft,"appendix").status,QString("error"));QVERIFY(draft.checkedFiles.isEmpty());QCOMPARE(draft.ReadyCount(),1);
         auth.Grant({"purchase-sales-invoices"},60000);request=Request();request.authorization=&auth;request.authorizationRevision=auth.Revision();request.financialFiles=QStringList{"missing-financial.xlsx"};request.includeEquity=false;
-        const auto invoiceDraft=Build(request);QVERIFY2(invoiceDraft.error.isEmpty(),qPrintable(invoiceDraft.error));QCOMPARE(invoiceDraft.sections[0].status,QString("denied"));QCOMPARE(invoiceDraft.sections[4].status,QString("denied"));QVERIFY(!invoiceDraft.checkedFiles.contains("missing-financial.xlsx"));QCOMPARE(invoiceDraft.ReadyCount(),2);
+        const auto invoiceDraft=Build(request);QVERIFY2(invoiceDraft.error.isEmpty(),qPrintable(invoiceDraft.error));QCOMPARE(Section(invoiceDraft,"financial").status,QString("denied"));QCOMPARE(Section(invoiceDraft,"closure").status,QString("denied"));QVERIFY(!invoiceDraft.checkedFiles.contains("missing-financial.xlsx"));QCOMPARE(invoiceDraft.ReadyCount(),2);
     }
     void changedSourceRejectedAtPublication(){
         QTemporaryDir temporary;const QString source=temporary.filePath("source.xlsx");QVERIFY(QFile::copy(Path(QStringLiteral("财报.xlsx")),source));auto request=Request(false);request.financialFiles=QStringList{source};const auto draft=Build(request);QVERIFY(draft.error.isEmpty());
         QFile changed(source);QVERIFY(changed.open(QIODevice::Append));changed.write("changed");changed.close();QString error;QVERIFY(!IntegratedReportGenerator::Publish(request,draft,temporary.filePath("stale.html"),{},error));QVERIFY(!QFileInfo::exists(temporary.filePath("stale.html")));
     }
     void yuanWanYuanAndUnsupportedClosure(){
-        auto request=Request();request.invoiceFiles=QStringList{QString(),QString()};request.financialFiles=QStringList{Path(QStringLiteral("财报-万元.xlsx"))};auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),4);
-        request.financialFiles=QStringList{Path(QStringLiteral("财报-零负债.xlsx"))};draft=Build(request);QVERIFY(draft.error.isEmpty());QCOMPARE(draft.sections[4].status,QString("inapplicable"));QVERIFY(draft.sections[4].message.contains(QStringLiteral("零负债")));
+        auto request=Request();request.invoiceFiles=QStringList{QString(),QString()};request.financialFiles=QStringList{Path(QStringLiteral("财报-万元.xlsx"))};auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),7);
+        request.financialFiles=QStringList{Path(QStringLiteral("财报-零负债.xlsx"))};draft=Build(request);QVERIFY(draft.error.isEmpty());QCOMPARE(Section(draft,"closure").status,QString("inapplicable"));QVERIFY(Section(draft,"closure").message.contains(QStringLiteral("零负债")));
     }
     void pdfUsesExistingReader(){auto request=Request();request.invoiceFiles=QStringList{QString(),QString()};request.financialFiles=QStringList{Path(QStringLiteral("财报.pdf"))};const auto draft=Build(request);for(const auto& section:draft.sections)if(section.id=="financial"||section.id=="tax"||section.id=="closure")QVERIFY2(section.status=="ready",qPrintable(section.title+": "+section.message));QVERIFY(draft.error.isEmpty());}
     void fragmentedPdfPreservesOriginalFailureContract(){
         auto request=Request(false);request.financialFiles=QStringList{QDir(artifacts).filePath("qt-fragmented.pdf")};
         QTemporaryDir output;LegacyBusinessAnalysisAdapter original(output.path());const auto reference=original.Review("financial-statements",request.financialFiles,request.parameters);
-        const auto draft=Build(request);QCOMPARE(draft.sections[0].status,reference.succeeded?QString("ready"):QString("error"));
-        if(!reference.succeeded)QCOMPARE(draft.sections[0].message,reference.message);
-        QFile evidence(QDir(artifacts).filePath("qt-pdf-baseline.json"));QVERIFY(evidence.open(QIODevice::WriteOnly));evidence.write(QJsonDocument(QJsonObject{{"originalSucceeded",reference.succeeded},{"originalMessage",reference.message},{"aggregateFinancialStatus",draft.sections[0].status}}).toJson());
+        const auto draft=Build(request);QCOMPARE(Section(draft,"financial").status,reference.succeeded?QString("ready"):QString("error"));
+        if(!reference.succeeded)QCOMPARE(Section(draft,"financial").message,reference.message);
+        QFile evidence(QDir(artifacts).filePath("qt-pdf-baseline.json"));QVERIFY(evidence.open(QIODevice::WriteOnly));evidence.write(QJsonDocument(QJsonObject{{"originalSucceeded",reference.succeeded},{"originalMessage",reference.message},{"aggregateFinancialStatus",Section(draft,"financial").status}}).toJson());
     }
     void embeddedAssetsAndUntrustedMetadata(){
         auto request=Request(false);request.company=QStringLiteral("<script>不执行</script>&企业");const auto draft=Build(request);
@@ -199,7 +233,7 @@ private:
         const auto review=adapter.Review("financial-statements",request.financialFiles,request.parameters);QVERIFY2(review.succeeded,qPrintable(review.message));
         QString error,html;
         for(int i=0;i<2;++i){AnalysisExportRequest output;output.analysisId=review.summary.analysisId;output.reportType=i==0?"financial":"tax";output.format="html";output.hideCompanyName=false;output.appearance=request.parameters.reportAppearance;
-            const auto generated=adapter.Export("financial-statements",output);QVERIFY2(generated.succeeded,qPrintable(generated.message));QFile file(generated.reportPath);QVERIFY(file.open(QIODevice::ReadOnly));html=QString::fromUtf8(file.readAll());
+            HistoricalReportBlocks::Scope scope(qgetenv("INTEGRATED_BLOCK_MODE")!="off");auto generated=adapter.Export("financial-statements",output);QVERIFY2(generated.succeeded,qPrintable(generated.message));QFile file(generated.reportPath);QVERIFY(file.open(QIODevice::ReadOnly));html=QString::fromUtf8(file.readAll());
             QVERIFY2(IntegratedReportDocument::EmbedAssets(html,error),qPrintable(error));Save(i==0?"original-financial.html":"original-tax.html",html);}
         Seed(2);InvoiceAnalysisResult invoices;InvoiceImportController importer;
         QVERIFY(importer.ImportAndAnalyze(request.invoiceFiles[0],request.invoiceFiles[1],request.parameters.Summary(),invoices,error));

@@ -27,6 +27,8 @@ struct ParseRequest {
     schema_version: u32,
     request_id: String,
     path: String,
+    #[serde(default)]
+    include_presentation: bool,
 }
 
 #[derive(Serialize)]
@@ -53,6 +55,8 @@ struct SheetResponse {
     last_row: u32,
     last_column: u32,
     cells: Vec<CellResponse>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    presentation: Option<serde_json::Value>,
 }
 
 #[derive(Serialize)]
@@ -162,7 +166,7 @@ fn parse_request(request: ParseRequest) -> Result<WorkbookResponse, ParserError>
     let path = PathBuf::from(&request.path);
     validate_file(&path)?;
     preflight_ooxml(&path)?;
-    parse_workbook(&path)
+    parse_workbook_mode(&path, request.include_presentation)
 }
 
 fn validate_file(path: &Path) -> Result<(), ParserError> {
@@ -413,10 +417,16 @@ fn enforce_dimensions(row: u32, column: u32, range_cells: u64) -> Result<(), Par
     Ok(())
 }
 
+#[cfg(test)]
 fn parse_workbook(path: &Path) -> Result<WorkbookResponse, ParserError> {
+    parse_workbook_mode(path, false)
+}
+
+fn parse_workbook_mode(path: &Path, include_presentation: bool) -> Result<WorkbookResponse, ParserError> {
     let mut workbook = open_workbook_auto(path)
         .map_err(|_| ParserError::new("INVALID_WORKBOOK", "无法识别或打开 Excel 工作簿"))?;
     let sheet_names = workbook.sheet_names();
+    let sheet_metadata = workbook.sheets_metadata().to_vec();
     if sheet_names.is_empty() {
         return Err(ParserError::new("INVALID_WORKBOOK", "工作簿不包含工作表"));
     }
@@ -440,7 +450,13 @@ fn parse_workbook(path: &Path) -> Result<WorkbookResponse, ParserError> {
             }
             let row = start.0 + relative_row as u32 + 1;
             let column = start.1 + relative_column as u32 + 1;
-            cells.push(map_cell(row, column, data)?);
+            // Presentation requests need the Excel serial as well as the date
+            // label. The legacy request path intentionally retains its mapping.
+            let mapped = match (include_presentation, data) {
+                (true, Data::DateTime(date)) => numeric_cell(row, column, date.as_f64()),
+                _ => map_cell(row, column, data)?,
+            };
+            cells.push(mapped);
         }
         let (last_row, last_column) = end
             .map(|(row, column)| (row + 1, column + 1))
@@ -450,12 +466,45 @@ fn parse_workbook(path: &Path) -> Result<WorkbookResponse, ParserError> {
             last_column,
             u64::from(last_row).saturating_mul(u64::from(last_column)),
         )?;
-        sheets.push(SheetResponse {
-            name,
-            last_row,
-            last_column,
-            cells,
-        });
+        let presentation = if include_presentation {
+            let visibility = sheet_metadata.iter().find(|sheet| sheet.name == name)
+                .map(|sheet| match sheet.visible {
+                    calamine::SheetVisible::Visible => "visible",
+                    calamine::SheetVisible::Hidden => "hidden",
+                    calamine::SheetVisible::VeryHidden => "veryHidden",
+                }).unwrap_or("unknown");
+            let mut dates = Vec::new();
+            for (r, c, value) in range.used_cells() {
+                if let Data::DateTime(date) = value {
+                    let display = if date.is_datetime() {
+                        let (y, m, d, h, min, sec, ms) = date.to_ymd_hms_milli();
+                        if h == 0 && min == 0 && sec == 0 && ms == 0 {
+                            format!("{y:04}-{m:02}-{d:02}")
+                        } else { format!("{y:04}-{m:02}-{d:02} {h:02}:{min:02}:{sec:02}.{ms:03}") }
+                    } else { format!("{} 天（时长）", date.as_f64()) };
+                    let time = if date.is_datetime() {
+                        let (_, _, _, h, min, sec, ms) = date.to_ymd_hms_milli();
+                        Some(format!("{h:02}:{min:02}:{sec:02}.{ms:03}"))
+                    } else { None };
+                    dates.push(serde_json::json!({"row":start.0+r as u32+1,"column":start.1+c as u32+1,"display":display,"time":time}));
+                }
+            }
+            let formulas = workbook.worksheet_formula(&name)
+                .map_err(|_| ParserError::new("INVALID_WORKBOOK", "附件公式元数据无法读取"))?;
+            let formula_start = formulas.start().unwrap_or((0,0));
+            let mut entries = Vec::new();
+            for (r,c,formula) in formulas.used_cells() {
+                if formula.len() > MAX_CELL_TEXT_BYTES || entries.len() >= MAX_NON_EMPTY_CELLS {
+                    return Err(ParserError::new("RESOURCE_LIMIT", "公式元数据超过上限"));
+                }
+                let row=formula_start.0+r as u32;let column=formula_start.1+c as u32;
+                enforce_dimensions(row+1,column+1,u64::from(row+1)*u64::from(column+1))?;
+                entries.push(serde_json::json!({"row":row+1,"column":column+1,"formula":formula,
+                    "cached":range.get_value((row,column)).map(|value| !matches!(value,Data::Empty)).unwrap_or(false)}));
+            }
+            Some(serde_json::json!({"visibility":visibility,"dates":dates,"formulas":entries}))
+        } else { None };
+        sheets.push(SheetResponse { name, last_row, last_column, cells, presentation });
     }
     Ok(WorkbookResponse { sheets })
 }
