@@ -1,0 +1,22 @@
+********* Start testing of RetirementPensionTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+QINFO  : RetirementPensionTest::initTestCase() Loaded data version 0 SHA256 d8ab0c4db69b5e8ecf736e30e50c22ff84867feaa0b8765f58d198d4975af0a6 cache C:/Users/22865/AppData/Local/Caishui Analysis/财税分析工具/retirement-pension/published.json
+PASS   : RetirementPensionTest::initTestCase()
+QINFO  : RetirementPensionTest::confirmedWageInputsAndResults() 您今年56岁，根据最新政策，您将延迟退休16个月，您将在61岁零4个月时退休，退休时间是：2031年5月
+您所在的“河北”地区，2025年的平均养老金计发基数(可理解为平均工资)为：6678 元 
+按上述基数每年3%的增长速度估算，预估您退休前一年，“河北”地区平均养老金计发基数为：7741.63 元
+您今年社保缴费基数为：6000元，除以2025年该地区平均养老金计发基数，估算出平均缴费指数为：0.9
+您总共缴纳养老金的年数为：25 年
+由以上数据推算出，基础养老金为：1837.16 元
+基础养老金=(本人退休年度的上年度当地在岗职工月平均工资+本人指数化月平均缴费工资)÷2×缴费年限×1%
+本人指数化月平均缴费工资=本人退休年度的上年度当地在岗职工月平均工资×本人平均缴费指数 
+个人账户养老金的计算涉及到个人账户储存额，该值是个人(不含单位缴纳)累计缴纳的养老保险总额(还包含每年产生的利息)
+经过大数据测算，个人账户养老金为：1224.59 元
+个人账户养老金=个人账户储存额÷计发月数，61岁退休的计发月数是132 
+退休时个人每月能领取的养老金(养老金=基础养老金+个人账户养老金)总额为： 1837.16 + 1224.59 = 3061.75 元/月
+以上数据经过大数据测算得出，与实际发放情况可能存在一定误差，误差范围在“±1000元”左右
+另注意，如果社保中途存在断缴，或缴费基数有突然大幅波动，都会影响最终的养老金，与上述计算结果的误差将有可能扩大
+PASS   : RetirementPensionTest::confirmedWageInputsAndResults()
+PASS   : RetirementPensionTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 349ms
+********* Finished testing of RetirementPensionTest *********

@@ -1,0 +1,10 @@
+********* Start testing of RetirementPensionTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+PASS   : RetirementPensionTest::initTestCase()
+FAIL!  : RetirementPensionTest::confirmedWageInputsAndResults() Compared doubles are not the same (fuzzy compare)
+   Actual   (request.values.value("localBase")*(unit?10000.0:1.0)): 2025
+   Expected (wage)                                                : 11937
+..\..\tests\retirement-pension-test.cpp(109) : failure location
+PASS   : RetirementPensionTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 12ms
+********* Finished testing of RetirementPensionTest *********

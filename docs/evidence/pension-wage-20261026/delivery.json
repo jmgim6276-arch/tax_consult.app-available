@@ -1,0 +1,25 @@
+{
+  "issue": 101,
+  "runtimeSource": "b5885bc3a0640c3617dcf6807c2c1fc39706f34a",
+  "dataSource": "503f25f7db1cec531a21635e8a652fc7c699325b",
+  "manifestSha256": "3800379cc8b8db5afdb913a11f745ceaed739838e74cc8f28a1576119f49dc44",
+  "changed": [
+    "program/pension-data/initial.json"
+  ],
+  "added": [
+    "program/pension-data/provenance.json"
+  ],
+  "removed": [],
+  "unlistedFilesAfterHealth": [],
+  "actualCacheExisted": false,
+  "candidatePanel": "3 passed, 0 failed, 0 skipped; all37 regions in yuan and 10000-yuan units",
+  "health": {
+    "scope": "exact candidate executable dependency health; no visible window or screenshot",
+    "exitCode": 0,
+    "pid": 27924,
+    "exited": true
+  },
+  "originalProcessPreserved": 32476,
+  "screenshots": 0,
+  "userAccepted": false
+}

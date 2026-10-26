@@ -1,0 +1,12 @@
+{
+  "checkedAtUtc": "2026-10-26T07:13:46.912641+00:00",
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261026_pension_wage_01",
+  "sourceCommit": "b5885bc3a0640c3617dcf6807c2c1fc39706f34a",
+  "manifestSha256": "3800379cc8b8db5afdb913a11f745ceaed739838e74cc8f28a1576119f49dc44",
+  "exeSha256": "fc8a6e101a3ad1efb3b129bda0f801db7248e4253bfb094c3914ecebc4fa1c11",
+  "declaredFiles": 5572,
+  "verifiedFiles": 5572,
+  "errors": [],
+  "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+  "passed": true
+}
