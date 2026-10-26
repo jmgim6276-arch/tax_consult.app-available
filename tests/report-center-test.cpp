@@ -30,6 +30,34 @@ class ReportCenterTest : public QObject {
 public slots:
     void capture(const QUrl& url){opened<<url;}
 private slots:
+    void wordFormatHasGuidanceAndInvalidatesJob(){
+        QTemporaryDir output;MainWindow window;window.show();center(window)->click();auto* report=page(window);report->SetOutputDirectory(output.path());equity(report);
+        auto* format=report->findChild<QComboBox*>("integratedFormat");QVERIFY(format);QCOMPARE(format->currentData().toString(),QString("html"));
+        format->setCurrentIndex(format->findData("docx"));QVERIFY(report->findChild<QPushButton*>("integratedGenerate")->text().contains("Word"));
+        QVERIFY(!report->findChild<QLabel*>("integratedWordHelp")->isHidden());
+        report->findChild<QPushButton*>("integratedGenerate")->click();format->setCurrentIndex(0);finish(report);
+        QVERIFY(QDir(output.path()).entryList(QDir::Files).isEmpty());QVERIFY(opened.isEmpty());
+        format->setCurrentIndex(format->findData("docx"));
+        const QByteArray previous=qgetenv("SYY_WORD_BROWSER_PATH");qputenv("SYY_WORD_BROWSER_PATH","Z:/absent/edge.exe");
+        report->findChild<QPushButton*>("integratedGenerate")->click();finish(report);qputenv("SYY_WORD_BROWSER_PATH",previous);
+        QVERIFY(QDir(output.path()).entryList(QDir::Files).isEmpty());QVERIFY(opened.isEmpty());
+        QVERIFY(report->findChild<QLabel*>("integratedReportStatus")->text().contains("Edge"));
+        QVERIFY(report->findChild<QPushButton*>("integratedGenerate")->isEnabled());
+    }
+    void wordLayoutAtSupportedSizes(){
+        MainWindow window;window.show();center(window)->click();auto* report=page(window);
+        auto* format=report->findChild<QComboBox*>("integratedFormat");format->setCurrentIndex(format->findData("docx"));
+        auto* scroll=report->findChild<QScrollArea*>("reportCenterInputs");
+        const QString capture=QString::fromLocal8Bit(qgetenv("WORD_UI_CAPTURE_DIR"));
+        for(const QSize size:{QSize(1248,828),QSize(1360,860)}){
+            window.resize(size);scroll->ensureWidgetVisible(format,0,100);QTest::qWait(100);
+            auto* help=report->findChild<QLabel*>("integratedWordHelp");
+            QVERIFY(help->isVisible());QVERIFY(help->height()>=help->heightForWidth(help->width()));
+            QVERIFY(window.rect().contains(QRect(format->mapTo(&window,QPoint()),format->size())));
+            QVERIFY(window.rect().contains(QRect(report->findChild<QPushButton*>("integratedGenerate")->mapTo(&window,QPoint()),report->findChild<QPushButton*>("integratedGenerate")->size())));
+            if(!capture.isEmpty()){QDir().mkpath(capture);QVERIFY(window.grab().save(capture+"/word-format-"+QString::number(size.width())+".png"));}
+        }
+    }
     void initTestCase(){
         qApp->setStyle("Fusion");qApp->setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
         QFile style(":/styles/styles.qss");QVERIFY(style.open(QIODevice::ReadOnly));qApp->setStyleSheet(QString::fromUtf8(style.readAll()));

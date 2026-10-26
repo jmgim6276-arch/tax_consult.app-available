@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/100",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/159",
+  "checkpoint": "checkpoint/20261027-report-center-word-layout",
+  "baseCommit": "3d29b9ebd304fc253d95b87dfc4d59b77586660f",
+  "runtimeStatus": "pending complete candidate; do not hand off until coordinator fixed-source/P2 and final visual review",
+  "sourceFiles": [
+    {
+      "path": "app/integratedwordrenderer.cpp",
+      "sha256": "9d0fcb0ae6ad55f863c2aafe35412d75f24e3dc03e131ed9452390ed7cf559a8"
+    },
+    {
+      "path": "app/integratedwordrenderer.h",
+      "sha256": "9e78f76cedff6048cacbda3573b34e170a11f027e751ba8fcc95dda11dc3aae2"
+    },
+    {
+      "path": "app/report-center-word.js",
+      "sha256": "ef37a7972fcc625fe8fda4ec7fc417e7cdb585ab413c6262d11cd51cf566d7c9"
+    },
+    {
+      "path": "app/reportwordwriter.cpp",
+      "sha256": "5f01531bd89545a1815fd65d358f80801716bb2a4f48afaa41a5eb32414f15b1"
+    },
+    {
+      "path": "tests/report-center-word-acceptance.cpp",
+      "sha256": "f09811e6f4756ce42c4b588ad517c6e71ec01c2788c98b7fbf74aa770a30a87e"
+    },
+    {
+      "path": "tests/report-word-cli.cpp",
+      "sha256": "c548ae538887f450bac439a7fee5601ebd8a109e1b3a3dc0d2fc9c0ed1a01705"
+    },
+    {
+      "path": "tests/report-word-html-proof.py",
+      "sha256": "452f10877a139e0c8c07ffaf3b57ff4d310ee32c294741cdc70b224215d12f61"
+    },
+    {
+      "path": "tests/report-word-ledger.py",
+      "sha256": "bdf87dcc8aa2150d2728997b034c3fbb3f14b80446535339c9c0102858d35f2a"
+    },
+    {
+      "path": "tests/report-word-source-map.py",
+      "sha256": "4eaf6bff7b95551463ac21ca6241d42dbb65a06c6a7f92a049a33306a35856ec"
+    },
+    {
+      "path": "tests/report-word-test.cpp",
+      "sha256": "cbeac894eac40124b415a038e52297e89de18415c09829b7c7fee9e7968ba1da"
+    }
+  ],
+  "generator": {
+    "path": "build/report-word-cli/release/report-word-cli.exe",
+    "sha256": "43a7c773b4d7d824161a6d9eef6b1a27ecf3ef252d74685169d60a25a475311c"
+  },
+  "appExeSha256": "a60253e346113ec4fab71319790e120daf9870be0bad358294ecec8e7c3ee17b",
+  "reference": {
+    "htmlSha256": "49bcfeaa0dab6885bc441bf2251a5f2e067e3f87d960909abfb3b23e28ed940a",
+    "snapshotSha256": "bebd495bcc692ae3a0da5767fba470e32162db0b77d87390a223006fe028f063",
+    "docxSha256": "d8f8497ba76d2e19a11e871dd9add0520318f8144202627a7d68cc2397f6b773",
+    "wpsPdfSha256": "03c384854548735ca9240f5988e45ab6b259e73428699f26a106d4b0adadfa65",
+    "sourceTables": 34,
+    "nativeTables": 36,
+    "cells": 875,
+    "images": 29,
+    "paragraphs": 462,
+    "headings": 289
+  },
+  "contentMapping": {
+    "beforeParagraphs": 513,
+    "afterParagraphs": 462,
+    "promotedSubheadings": 5,
+    "removedStandaloneDecorativeBadges": 40,
+    "mergedHeaderParagraphs": [
+      3,
+      1
+    ],
+    "businessListJoins": 4,
+    "beforeHeadings": 284,
+    "afterHeadings": 289,
+    "sourceNumericMarkerInventory": {
+      "headingDecoration": 43,
+      "businessList": 4,
+      "inlineList": 5,
+      "unclassified": 0
+    },
+    "allOtherBusinessTextExact": true,
+    "allTableValuesExact": true,
+    "allOriginal29PngBytesExact": true,
+    "chartDataAxesLegendsEqual": true,
+    "inheritedHtmlPeerH2Pairs": 2
+  },
+  "verification": {
+    "nativeTests": "13 passed, 0 failed, 0 skipped; actual Edge cancellation included",
+    "nativeWarning": "One QProcess destruction state warning; subsequent CIM inventory found no task headless Edge process. No OS sandbox assertion.",
+    "htmlSnapshotDocxCases": 3,
+    "word": {
+      "provider": "Microsoft Word16.0.20326.20232",
+      "pages": 88,
+      "chapters": 8,
+      "tables": 36,
+      "images": 29,
+      "tocPhysicalPage": 2,
+      "saveReopen": true,
+      "pdf": false
+    },
+    "wps": {
+      "provider": "WPS12.1.0.29161",
+      "pages": 93,
+      "chapters": 8,
+      "tables": 36,
+      "images": 29,
+      "tocPhysicalPage": 2,
+      "saveReopen": true,
+      "pdf": true
+    },
+    "inheritedFirstFunctionalChecks": {
+      "commit": "3d29b9ebd304fc253d95b87dfc4d59b77586660f",
+      "business": 30,
+      "ui": 9,
+      "nativePageExport": 3
+    },
+    "visual": {
+      "firstFull84": "fix, preserved",
+      "secondFull93": "fix F1; F2/F3/F4 resolved; all93 individually read",
+      "finiteFollowup": {
+        "captured": 35,
+        "review": "pending",
+        "pages": [
+          2,
+          3,
+          28,
+          30,
+          31,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81
+        ],
+        "matchedUnchangedPages": 58,
+        "dpi": 144
+      },
+      "originalUiAndSmallSample": "five-image limited ship; unchanged UI code and every uncompressed small DOCX part equal; not full-report evidence"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "build/word-f1-final-proof/result.json",
+      "sha256": "c1f699d22779e75633a877b585f8dc9660af4b7d678de4d2db64d11890eb767b"
+    },
+    {
+      "path": "build/word-layout-f1/ledger.json",
+      "sha256": "4e65539fcf6b784c2369c9997ed39693797b9d6c61548da50ca16bfc035852ea"
+    },
+    {
+      "path": "build/word-layout-f1/source-text-map.json",
+      "sha256": "a6fb90fc9d6ba522007ad9ce5deb6d2952bd1f7ac79501542b61285589ba8000"
+    },
+    {
+      "path": "build/word-layout-f1/source-dom-inventory.json",
+      "sha256": "ff22626961610c9a263c8434b9ea20ab6a19dae107170735191594d5bb0f362e"
+    },
+    {
+      "path": "build/word-layout-f1/page-comparison-footer.json",
+      "sha256": "555d81417bc4a47405b29320ef01a4505637f18c0f56dc92b8a7f8f06fe3583a"
+    },
+    {
+      "path": "build/word-layout-f1/page-index.json",
+      "sha256": "f84a8618c35bd40eea9eedaff76a9377cbf95c061cb243da340b4a1d64f6afbe"
+    },
+    {
+      "path": "build/word-layout-f1/word-core/result.json",
+      "sha256": "9784715091a1012d033fbb03b10123110514b20e19396f6f625a430fb124371d"
+    },
+    {
+      "path": "build/word-layout-f1/wps/result.json",
+      "sha256": "66517e53ea30c84df96a06312cff2ef182f6745538dc2eca8fc68eb4b7377c4c"
+    },
+    {
+      "path": "build/word-native-f1-final.log",
+      "sha256": "1d0ee50cd47eeb9ac656085a71011c1e7be175c0db1043abddaab879697cce5e"
+    },
+    {
+      "path": "build/word-layout-final/finish-review.md",
+      "sha256": "3e4e678512be7a68e8694299e42cdae9ca8f75349baede2cda10f6a8f8d72b8e"
+    },
+    {
+      "path": "build/word-layout-final/visual-review.json",
+      "sha256": "e21d7b42d06cdfb191cb95c11597216d53a2458fd749c20577ea2a11417376f9"
+    },
+    {
+      "path": "build/word-layout-final/review-boundary-ack.json",
+      "sha256": "e0fc4e97506cba2c849baa3f76f42bcd30b5ef897b338e05f71779025bc3cf62"
+    },
+    {
+      "path": "build/ci-3d29b9ebd304fc253d95b87dfc4d59b77586660f.json",
+      "sha256": "1965164ca2ce536045a911586f6466b8f0817dc2dbe7b4a127392916e865ff72"
+    }
+  ],
+  "scopeLimits": [
+    "Word normal PDF/printing blocked; latest Word probe explicitly NoPdf",
+    "Safe-mode activation/ROT probe inconclusive; no licensing/account/settings changed",
+    "Inherited source chart overlap/cut edges and accepted HTML heading hierarchy unchanged",
+    "Clean Windows, every theme/real enterprise and whole product regression not verified",
+    "No merge, customer distribution or old package cleanup"
+  ]
+}

@@ -601,6 +601,20 @@ U7 框架及视口证据见[U7 布局记录](docs/ui-redesign/U7_LAYOUT_EVIDENCE
 
 使用 1×、2×、3× 像素图支持高 DPI。窗口调色板切换到深色时，对相同色相使用 `QColor::lighter(150)` 并刷新图标；字体加载失败或未知模块使用标准文件图标。此局部适配不新增整款应用的深色主题开关，不改变模块 ID、顺序、标题、权限或资料加载。
 
+### Report Center Word Export · 2026-10-26
+
+报告中心的 Word 格式是既有操作面与蓝白阅读版式的局部扩展，具体契约见 [Word 表面约定](.impeccable/surfaces/report-center-word-20261026.md)。HTML 仍为默认格式；“报告格式”下拉框、可换行的 Word 说明和隐私控件位于既有“企业与报告外观”分组，状态与生成／取消／打开动作继续固定在滚动输入区外。两种格式复用同一表单与原生 Qt 控件，不把此扩展提升为全局布局或主题改版。
+
+原生 DOCX 延续 `u2-brand-text` 深蓝标题、`text-strong` 正文、`u2-brand-ground` 淡蓝表头与 `u2-brand-border` 细线，使用 Microsoft YaHei、A4 和约 20mm 页边距。打印字号以 `app/reportwordwriter.cpp` 为准：正文 11pt，一级／二级标题 18pt／14pt，封面标题 34pt、企业名 20pt，表格 9.5pt；不直接套用 HTML 的 px 字号。正文、标题与表格采用可编辑的原生结构，标题使用多级编号，真实目录列至二级并从物理第 2 页开始；首次打开或改正文后更新整个目录。宽表改为横向并按列组展开，保留原行列定位和重复首列；实际图表嵌入等比例、字节不变的 PNG。密集财务／税务图块允许局部横向放置，以纸面标签、单位和数值可读为准；当前 writer 对此类图块采用 216 PPI 的放置尺度，其余图块为 300 PPI，不将源 PNG 内既有叠压、平截或低对比度冒称已修复。保留八章内容与顺序，商品周转仍不进入综合报告。
+
+正文同时保留外层分析参数、章节状态与资料期间、notice 和全报告免责声明。仅去掉由原生标题编号替代的旧标题前缀及装饰步骤徽号；业务列表序号、短场景标记、财务值与附件坐标保留，并按语义与后文绑定。版权／免责声明随有效内容收拢，不通过删声明减少页数。范围组件的端点与行业范围以分隔符保持关系；原 HTML 已有的同级业务标题按批准边界保留，不趁本次导出改造源层级。
+
+原五图限定 `ship` 继续仅覆盖 `.impeccable/review/` 中 `word-format-1248.png`、`word-format-1360.png` 两张 Qt 格式控件视口，以及 `word-sample-wps-cover.png`、`word-sample-wps-toc.png`、`word-sample-wps-wide-table.png` 三张 WPS 小样原生 PDF 的物理第 1／2／4 页。UI 源未改；`build/word-layout-f1/small-parts-identity.json` 证明当前 writer 小样的全部 9 个解压 parts 与 style-binding 小样相同。此等同性延续原五图结论，不增加全本视觉批准。
+
+全本证据分批保留：原 84 页完整审查为 `fix`，随后 93 页完整审查为 `fix` 且 F2／F3／F4 已解决；最终有限 Verdict Pass 为 `ship`，仅确认 F1a–d 及修复引入的回归，证据定位见 [交付证据索引](docs/evidence/report-center-word-delivery-20261027.json)，私有原评审为 `build/word-layout-f1/finish-review.md`。评审者逐张新读 35 页，其余 58 页以有序字符、几何、非文字对象和原图流在 0.01pt 精度的匹配复用前次已读记录；这不是全新独立阅读 93 页。F1e 同级 HTML H2 关系依明确协调 ACK 归为继承边界；F2／F3 保留旧 93 页 resolved，F4 在新第 31 页再次确认。结论绑定 runtime/source `f902d8d26faf234b36322cd6a3a2935a54b8e090` 对应的固定报告，不覆盖后续源码变更。
+
+真实 Word NoPdf 核心为 88 页、WPS 原生 PDF 为 93 页；固定参考均为八章、36 表、29 图、目录物理第 2 页并保存重开通过。Word 本机许可仍阻塞原生 PDF，正式 Word 图为 0/3，普通打印与完整双软件打印兼容性未验。独立完整包已完成本机限定验证并获协调批准内部试用，桌面入口已建立；PR159 仍为 Draft，用户尚未验收 Word 成品，不构成合并或客户发布。文档检查点与 runtime/source 分开。实际对照源码、图像与包回执边界见 [最终 Word 设计归档](build/word-documenter-final.md)，旧 [五图归档](build/word-documenter.md)保留为历史。
+
 ## Do's and Don'ts
 
 ### Report Center · 2026-10-25（一阶段历史契约）
