@@ -53,3 +53,16 @@ Runtime 仍为旧统一02的 `33b6de3b8532541433c8d59cef46ad1b3ce77f72`，manife
 生产与两新进程冻结全文回归各28P/0F（各含init/cleanup2项及26个函数/数据行）；壳／业务原生各7P/0F，最新六章HTML离线功能复测0脚本／资源错误、0新图。六行首红2P/6F→8P/0F、额外选表红灯及新边界日志见[审查修复记录](report-center-integrated-html-20261025.md#审查修复--2026-10-25)。旧四图只证明afba阶段布局；注销期间/初始失败章文案显示改变，本轮无追加视觉捕获。
 
 Runtime仍旧02及上方固定三hash，无新完整包。首head三项云端检查因GitHub账号付款/消费额度未启动而failure，不算源码测试执行；修复head的实际CI在PR/Issue回填。下一步核对新标签与PR head后交协调方复核P1/P2，按具体授权再准备配套worker完整包。回退afba仅用于定位/比较，已知P1/P2不可当作修复完成版。
+
+
+## 报告中心二阶段 · 2026-10-26
+
+用户已通过一阶段独立包验收，并批准二阶段方案实施。本模块新分支 `codex/report-center-phase2-20261026`，base/源码回退 `b5885bc3a0640c3617dcf6807c2c1fc39706f34a`；检查点 `checkpoint/20261026-report-center-phase2`。按协调路由新建叠加 Draft PR，目标 `codex/report-center-20261024`、依赖 PR155，保留一阶段head，不据此声称main已合入。阶段说明见[二阶段记录](report-center-phase2-20261026.md)。
+
+封面和二级可续页目录后，八章顺序为经营优势与亮点、税务健康度得分、财务、税务、进销项、企业科目建议、股权结构、上传数据附件。原总结/评分整块移动、其余分析内容保留；商品周转退出综合报告。原引擎标记默认关闭，Excel显示元数据可选，旧消费者协议保持。源码验证生产29P、独立oracle29P、六主题30份默认/标记全文对照、simple5份旧二进制对照、原生各7P、附件8P；详细边界/首败见阶段记录。
+
+本次Runtime `pending:checkpoint/20261026-report-center-phase2`；候选目录 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261026_report_center_phase2_01`。固定身份与运行前后回执发布在 `C:/Users/22865/Documents/paseo/artifacts/report-center-phase2-20261026` 并回填Issue100/PR，以回执判断候选是否已验证。提交时不预填未知manifest/EXE，不变更上方统一02身份。
+
+资源与完整运行回退为一阶段已验收包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261025_report_center_acceptance_01/开始报告中心验收.cmd`，source b5885bc3a0640c3617dcf6807c2c1fc39706f34a，manifest e0ece6c53c30e9c89904027a018889f67f2e383dbec9129d2734cb04cc3c03b8，EXE fc8a6e101a3ad1efb3b129bda0f801db7248e4253bfb094c3914ecebc4fa1c11，PDF worker 369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d。保留原资源基线和Qt5.9/MinGW5.3 business_engine -O2配置；新包须配新Excel worker，不只换EXE。
+
+下一步核对远端检查点、叠加PR head/实际CI及独立候选固定身份回执，交用户二阶段验收。未授权合并/客户发布/清理；Word转换、干净Windows、全部模板和全产品回归仍未验。协调与模块thread沿用上节真实地址。

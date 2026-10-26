@@ -1,5 +1,6 @@
 // Adapted from the archived cwtjdcsw.cpp; business rules and report branches are preserved.
 #include "historicaltaxsource.h"
+#include "historicalreportblocks.h"
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QDir>
@@ -186,7 +187,15 @@ bool HistoricalTaxSource::GenerateReport(CWBB &cwbb, SWFX_RESULT& swfxresult, bo
 #endif
 
     // 总结
+    if (HistoricalReportBlocks::Enabled()) {
+        vecAllLine.push_back("<!--report-block:tax-score:begin-->");
+        vecAllScript.push_back("<!--report-block:tax-score-script:begin-->");
+    }
     GetEnding(cwbb, vecAllChart, vecAllLine, vecAllScript, strError, ehy, etheme, eqylx, eqysx, edq);
+    if (HistoricalReportBlocks::Enabled()) {
+        vecAllLine.push_back("<!--report-block:tax-score:end-->");
+        vecAllScript.push_back("<!--report-block:tax-score-script:end-->");
+    }
 
     // 最后收尾的部分
     for (QString str : vecAllChart)

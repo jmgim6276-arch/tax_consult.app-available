@@ -1,0 +1,169 @@
+"""Read-only presentation of every source sheet; never evaluates formulas."""
+import html
+import json
+import re
+import subprocess
+import sys
+import zipfile
+import posixpath
+import xml.etree.ElementTree as ET
+
+NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+BUILTIN_FORMATS = {"0":"General", "1":"0", "2":"0.00", "3":"#,##0", "4":"#,##0.00",
+    "9":"0%", "10":"0.00%", "11":"0.00E+00", "12":"# ?/?", "13":"# ??/??",
+    "14":"mm-dd-yy", "15":"d-mmm-yy", "16":"d-mmm", "17":"mmm-yy",
+    "18":"h:mm AM/PM", "19":"h:mm:ss AM/PM", "20":"h:mm", "21":"h:mm:ss",
+    "22":"m/d/yy h:mm", "45":"mm:ss", "46":"[h]:mm:ss", "47":"mmss.0", "49":"@"}
+REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+MAX_OUTPUT = 80 * 1024 * 1024
+
+
+def xlsx_metadata(path):
+    # The existing worker performs bounded ZIP/XML preflight before this read.
+    with zipfile.ZipFile(path) as archive:
+        workbook = ET.fromstring(archive.read("xl/workbook.xml"))
+        relationships = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+        targets = {r.attrib["Id"]: r.attrib["Target"] for r in relationships}
+        formats, styles = {}, []
+        if "xl/styles.xml" in archive.namelist():
+            style = ET.fromstring(archive.read("xl/styles.xml"))
+            formats = {n.attrib["numFmtId"]: n.attrib.get("formatCode", "") for n in style.findall("s:numFmts/s:numFmt", NS)}
+            styles = [n.attrib.get("numFmtId", "0") for n in style.findall("s:cellXfs/s:xf", NS)]
+        result = {}
+        for sheet in workbook.findall("s:sheets/s:sheet", NS):
+            target = targets.get(sheet.attrib.get(REL), "")
+            target = target.lstrip("/") if target.startswith("/") else posixpath.normpath("xl/" + target)
+            if not target.startswith("xl/"):
+                raise ValueError("工作表路径无效")
+            root = ET.fromstring(archive.read(target))
+            cells = {}
+            for cell in root.findall("s:sheetData/s:row/s:c", NS):
+                formula, value = cell.find("s:f", NS), cell.find("s:v", NS)
+                fmt_index = int(cell.attrib.get("s", "0"))
+                fmt_id = styles[fmt_index] if fmt_index < len(styles) else "0"
+                cells[cell.attrib["r"]] = dict(formula=None if formula is None else (formula.text or "共享/数组公式"),
+                    cached=formula is None or value is not None and value.text is not None,
+                    raw=None if value is None else value.text, format=formats.get(fmt_id, BUILTIN_FORMATS.get(fmt_id, "内置格式 " + fmt_id)), formatId=fmt_id)
+            result[sheet.attrib["name"]] = dict(state=sheet.attrib.get("state", "visible"), cells=cells,
+                hiddenRows={int(r.attrib["r"]) for r in root.findall("s:sheetData/s:row", NS) if r.attrib.get("hidden") in ("1", "true")},
+                hiddenColumns=[(int(c.attrib["min"]), int(c.attrib["max"])) for c in root.findall("s:cols/s:col", NS) if c.attrib.get("hidden") in ("1", "true")],
+                merges=[m.attrib["ref"] for m in root.findall("s:mergeCells/s:mergeCell", NS)])
+        return result
+
+
+def column_name(number):
+    result = ""
+    while number:
+        number, digit = divmod(number - 1, 26)
+        result = chr(65 + digit) + result
+    return result
+
+
+def coordinate(reference):
+    match = re.fullmatch(r"([A-Z]+)([0-9]+)", reference)
+    if not match:
+        raise ValueError("单元格坐标无效")
+    column = 0
+    for letter in match[1]:
+        column = column * 26 + ord(letter) - 64
+    return int(match[2]), column
+
+
+def render(workbook, metadata, company="", hide=False):
+    def clean(value):
+        value = str(value)
+        if hide and company:
+            value = value.replace(company, "****公司")
+        return html.escape(value, quote=True)
+    parts, length = [], 0
+    def add(value):
+        nonlocal length
+        length += len(value.encode("utf-8"))
+        if length > MAX_OUTPUT:
+            raise ValueError("附件超过80MB支持范围，请缩小明细范围；本文件未截断展示")
+        parts.append(value)
+    count = 0
+    for index, sheet in enumerate(workbook["sheets"]):
+        meta = metadata.get(sheet["name"], {})
+        presentation = sheet.get("presentation", {})
+        state = meta.get("state", presentation.get("visibility", "unknown"))
+        state_label = {"visible": "可见", "hidden": "原隐藏工作表", "veryHidden": "原深度隐藏工作表"}.get(state, "原可见状态未取得")
+        cells = {(cell["row"], cell["column"]): cell for cell in sheet["cells"]}
+        formula_cells = {(c["row"], c["column"]): c for c in presentation.get("formulas", [])}
+        extra = {coordinate(ref): value for ref, value in meta.get("cells", {}).items()}
+        rows, columns = sheet["lastRow"], sheet["lastColumn"]
+        for row, col in set(formula_cells) | set(extra):
+            rows, columns = max(rows, row), max(columns, col)
+        if rows > 200000 or columns > 512 or rows * columns > 2000000:
+            raise ValueError("工作表行列范围超过支持上限，本文件未截断展示")
+        count += len(cells)
+        add("<section class='source-sheet'><h2>" + clean(sheet["name"]) + "</h2><p>" + state_label +
+            " · 原行列范围：" + str(rows) + " 行 × " + str(columns) + " 列 · 已读取 " + str(len(cells)) + " 个非空单元格</p>")
+        if not meta:
+            add("<p>按原单元格值展示；此格式的原行列隐藏状态、合并与显示格式未取得。公式不重新计算。</p>")
+        if meta.get("merges"):
+            add("<p>原合并区域：" + clean("、".join(meta["merges"])) + "；值保留在原起始单元格。</p>")
+        add("<div class='source-table' tabindex='0' aria-label='工作表数据，可横向滚动'><table><thead><tr><th scope='col'>原行号</th>")
+        for column in range(1, columns + 1):
+            hidden = any(lo <= column <= hi for lo, hi in meta.get("hiddenColumns", []))
+            add("<th scope='col'>" + column_name(column) + ("（原隐藏）" if hidden else "") + "</th>")
+        add("</tr></thead><tbody>")
+        dates = {(c["row"], c["column"]): c["display"] for c in presentation.get("dates", [])}
+        for row in range(1, rows + 1):
+            add("<tr><th scope='row'>" + str(row) + ("（原隐藏）" if row in meta.get("hiddenRows", set()) else "") + "</th>")
+            for col in range(1, columns + 1):
+                key = row, col
+                cell, details, formula = cells.get(key, {}), extra.get(key, {}), formula_cells.get(key, {})
+                value = cell.get("text", cell.get("number", cell.get("boolean", "")))
+                if isinstance(value, bool):
+                    value = "TRUE" if value else "FALSE"
+                # Exact OOXML numeric text avoids a second float conversion.
+                if cell.get("type") == "number" and details.get("raw") is not None:
+                    value = details["raw"]
+                fmt = details.get("format", "")
+                if key in dates:
+                    value = dates[key]
+                    # A pure-time format does not carry a calendar date.
+                    if re.search(r"[hs]", fmt, re.I) and not re.search(r"[yd]", fmt, re.I) and " " in value and not fmt.startswith("["):
+                        value = value.split(" ", 1)[1].removesuffix(".000")
+                if cell.get("type") == "number" and re.fullmatch(r"0{2,}", fmt) and str(value).isdigit():
+                    value = str(value).zfill(len(fmt))
+                expression = details.get("formula", formula.get("formula"))
+                cached = details.get("cached", formula.get("cached", True))
+                if expression is not None and not cached:
+                    value = "公式无缓存值（未重算）"
+                add("<td data-cell='" + column_name(col) + str(row) + "'>" + clean(value))
+                if expression is not None:
+                    add("<details><summary>公式" + ("（缓存值）" if cached else "（无缓存）") + "</summary><code>=" + clean(expression) + "</code></details>")
+                if fmt and fmt != "General":
+                    add("<span class='cell-format' title='原显示格式'>格式：" + clean(fmt) + "</span>")
+                add("</td>")
+            add("</tr>")
+        add("</tbody></table></div></section>")
+    return "".join(parts), count
+
+
+def run(request):
+    parser_request = dict(schemaVersion=1, requestId=request["requestId"], path=request["path"], includePresentation=True)
+    process = subprocess.run([request["parser"]], input=json.dumps(parser_request).encode("utf-8"), stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, timeout=90, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if process.returncode or len(process.stdout) > 100 * 1024 * 1024:
+        raise ValueError("附件读取组件失败或结果超过支持范围")
+    response = json.loads(process.stdout)
+    if response.get("requestId") != request["requestId"] or response.get("status") != "ok":
+        raise ValueError(response.get("error", {}).get("message", "附件读取响应无效"))
+    metadata = xlsx_metadata(request["path"]) if request["path"].lower().endswith(".xlsx") else {}
+    body, cells = render(response["workbook"], metadata, request.get("company", ""), request.get("hideCompany", False))
+    return dict(status="ok", html=body, sheets=len(response["workbook"]["sheets"]), cells=cells)
+
+
+if __name__ == "__main__":
+    request = {}
+    try:
+        request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode("utf-8"))
+        result = run(request)
+    except Exception as error:
+        result = dict(status="error", message=str(error) if isinstance(error, ValueError) else "附件无法完整读取，请检查文件或组件")
+    result["requestId"] = request.get("requestId", "")
+    sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + "\n").encode("utf-8"))
+    sys.exit(0 if result["status"] == "ok" else 1)

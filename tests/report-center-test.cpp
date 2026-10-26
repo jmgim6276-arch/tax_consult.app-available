@@ -43,7 +43,7 @@ private slots:
         QCOMPARE(window.findChild<QStackedWidget*>("workspaceStack")->currentWidget(),static_cast<QWidget*>(report));
         QCOMPARE(report->findChildren<FileSlotWidget*>().size(),4);
         QVERIFY(report->findChild<QPushButton*>("integratedGenerate"));
-        for(const QString& key:QStringList{"financial","tax","invoices","turnover","closure","equity"})
+        for(const QString& key:QStringList{"summary","health","financial","tax","invoices","closure","equity","appendix"})
             QVERIFY(!report->findChild<QPushButton*>("reportCenter_"+key));
         QTest::mouseClick(report->findChild<QPushButton*>("integratedGenerate"),Qt::LeftButton);
         QVERIFY(report->findChild<QLabel*>("integratedReportStatus")->text().contains(QStringLiteral("请先上传")));
@@ -57,8 +57,8 @@ private slots:
         QTest::mouseClick(report->findChild<QPushButton*>("integratedGenerate"),Qt::LeftButton);finish(report);
         QCOMPARE(opened.size(),1);QVERIFY(opened.first().isLocalFile());
         QFile html(opened.first().toLocalFile());QVERIFY(html.open(QIODevice::ReadOnly));const QString text=QString::fromUtf8(html.readAll());
-        QCOMPARE(text.count("data-report-key="),6);QVERIFY(text.contains("data-report-key='equity' data-status='ready'"));
-        QCOMPARE(text.count("data-status='missing'"),5);QVERIFY(text.contains("srcdoc="));
+        QCOMPARE(text.count("data-report-key="),8);QVERIFY(text.contains("data-report-key='equity' data-status='ready'"));
+        QCOMPARE(text.count("data-status='missing'"),7);QVERIFY(text.contains("srcdoc="));
         QCOMPARE(QDir(output.path()).entryList({"*.html"},QDir::Files).size(),1);
         QVERIFY(report->findChild<QPushButton*>("integratedOpen")->isEnabled());
     }
@@ -70,7 +70,7 @@ private slots:
         for(auto* slot:report->findChildren<FileSlotWidget*>())if(slot->RequirementId()=="integrated-financial")slot->SetFilePath(input);
         report->findChild<QPushButton*>("integratedGenerate")->click();finish(report);
         QCOMPARE(opened.size(),1);QFile html(opened.first().toLocalFile());QVERIFY(html.open(QIODevice::ReadOnly));const QString text=QString::fromUtf8(html.readAll());
-        QCOMPARE(text.count("data-status='denied'"),2);QVERIFY(text.contains("data-report-key='equity' data-status='ready'"));
+        QCOMPARE(text.count("data-status='denied'"),4);QVERIFY(text.contains("data-report-key='equity' data-status='ready'"));
         authorization.Deny();QTest::qWait(200);QVERIFY(!report->findChild<QPushButton*>("integratedOpen")->isEnabled());
         const int count=QDir(output.path()).entryList({"*.html"},QDir::Files).size();
         report->findChild<QPushButton*>("integratedGenerate")->click();finish(report);
@@ -92,7 +92,7 @@ private slots:
             auto* button=report->findChild<QPushButton*>("integratedGenerate");QVERIFY(button->isVisible());QVERIFY(window.rect().contains(QRect(button->mapTo(&window,QPoint()),button->size())));
             auto* scroll=report->findChild<QScrollArea*>("reportCenterInputs");QVERIFY(scroll->verticalScrollBar()->maximum()>0);
             if(size.width()==1360){report->findChild<QGroupBox*>("integratedEquity")->setChecked(true);scroll->verticalScrollBar()->setValue(scroll->verticalScrollBar()->maximum());}
-            if(!capture.isEmpty()){QDir().mkpath(capture);QVERIFY(window.grab().save(capture+"/report-center-"+QString::number(size.width())+".png"));}
+            if(!capture.isEmpty()&&size.width()==1248){QDir().mkpath(capture);QVERIFY(window.grab().save(capture+"/report-center-"+QString::number(size.width())+".png"));}
         }
     }
 };
