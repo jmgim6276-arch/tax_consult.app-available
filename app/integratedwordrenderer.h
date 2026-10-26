@@ -11,6 +11,7 @@ public:
     // HTML never calls this path. The run owns a new profile and process tree.
     static bool Browser(QString& path, QJsonObject& identity, QString& error);
     static bool Build(const QString& html, QByteArray& package, QString& error,
-                      const std::function<bool()>& active, QJsonObject* evidence=nullptr);
+                      const std::function<bool()>& active, QJsonObject* evidence=nullptr,
+                      QJsonObject* collectedSnapshot=nullptr);
 };
 #endif

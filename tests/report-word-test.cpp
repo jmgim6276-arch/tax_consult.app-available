@@ -57,6 +57,16 @@ private slots:
         qputenv("SYY_WORD_BROWSER_PATH",previous);
         QVERIFY(!IntegratedWordRenderer::Build("<html/>",output,error,[]{return false;}));QVERIFY(output.isEmpty());QVERIFY(error.contains(QStringLiteral("取消")));
     }
+    void wrapperContextStatusAndNoticeAreNativeText(){
+        QJsonObject snapshot=Snapshot({});snapshot["globalContext"]=QStringLiteral("制造业｜一般纳税人｜小微企业｜城区");
+        snapshot["documentNotes"]=QJsonArray{QStringLiteral("不作为纳税申报或最终应缴税额凭证。")};
+        auto section=snapshot["sections"].toArray()[0].toObject();section["status"]="partial";section["notice"]=QStringLiteral("完整读取 1 / 2 个文件。");snapshot["sections"]=QJsonArray{section};
+        QByteArray output;QString error;QVERIFY2(ReportWordWriter::Build(snapshot,output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
+        QVERIFY(xml.contains(snapshot["globalContext"].toString()));QCOMPARE(xml.count(QStringLiteral("部分资料已展示")),1);
+        QCOMPARE(xml.count(section["notice"].toString()),1);QVERIFY(xml.contains(QStringLiteral("不作为纳税申报或最终应缴税额凭证。")));
+        snapshot["globalContext"]=QString(QChar(0));QVERIFY(!ReportWordWriter::Build(snapshot,output,error));QVERIFY(output.isEmpty());
+    }
     void cancellationStopsActualRenderer(){
         const QString source=QString::fromLocal8Bit(qgetenv("WORD_HTML_REFERENCE"));
         if(source.isEmpty())QSKIP("Actual browser cancellation requires a frozen anonymous WORD_HTML_REFERENCE");

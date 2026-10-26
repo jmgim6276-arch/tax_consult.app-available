@@ -18,7 +18,24 @@
             const walker=node.ownerDocument.createTreeWalker(node,NodeFilter.SHOW_TEXT);
             while(walker.nextNode())consumed.add(walker.currentNode);
         }
-        const snapshot={schemaVersion:1,cover:{company:document.querySelector('.cover .company').innerText,fields:Array.from(document.querySelectorAll('.cover dl>div')).map(n=>({label:n.querySelector('dt').innerText,value:n.querySelector('dd').innerText})),note:document.querySelector('.cover-foot').innerText},sections:[],audit:{charts:[],tables:0,cells:0,fonts:[]}};
+        const snapshot={schemaVersion:1,cover:{title:document.querySelector('.cover h1')?.innerText,subtitle:document.querySelector('.cover .subtitle')?.innerText,company:document.querySelector('.cover .company').innerText,fields:Array.from(document.querySelectorAll('.cover dl>div')).map(n=>({label:n.querySelector('dt').innerText,value:n.querySelector('dd').innerText})),note:document.querySelector('.cover-foot').innerText},globalContext:document.querySelector('main>.context')?.innerText||'',documentNotes:Array.from(document.querySelectorAll('body>footer>p')).map(n=>n.innerText),sections:[],audit:{charts:[],tables:0,cells:0,fonts:[],presentationMarkers:0,rangeRows:0}};
+        snapshot.audit.listRows=0;
+        const normalizedMarkers=new WeakSet();
+        function numericBadge(node){
+            if(node.nodeType!==1||!/^\d{1,2}$/.test(node.textContent.trim())||Number(node.textContent.trim())<1||!['rounded-full','step-number','step-icon'].some(c=>node.classList.contains(c)))return false;
+            const box=node.getBoundingClientRect();
+            return box.width>0&&box.width<=48&&box.height<=48;
+        }
+        function presentationBadge(node){
+            if(!numericBadge(node))return false;
+            const next=node.nextElementSibling,heading='h1,h2,h3,h4,h5,h6';
+            return !!(node.closest(heading)||next?.matches(heading)||next?.querySelector(heading));
+        }
+        function consumeBadge(node){consumeTree(node);if(!normalizedMarkers.has(node)){normalizedMarkers.add(node);snapshot.audit.presentationMarkers++;}}
+        function headingTitle(text,key){
+            if(key==='appendix')return text;
+            return text.replace(/^\s*\d{1,2}(?:\.\d{1,2})+(?:[、.．]\s*|\s+(?=分配|[^\d\s年月日元万亿%％倍分/]))/,'');
+        }
         function color(style){
             const m=style.color.match(/\d+/g);if(!m||m.length<3)return '17212B';
             const rgb=m.slice(0,3).map(Number);return rgb.every(c=>c>205)?'17212B':rgb.map(c=>c.toString(16).padStart(2,'0')).join('');
@@ -36,6 +53,7 @@
         function runs(node){
             const result=[];
             function visit(n){
+                if(n.nodeType===1&&presentationBadge(n)){consumeBadge(n);return;}
                 if(n.nodeType===3){
                     consumed.add(n);
                     const style=n.ownerDocument.defaultView.getComputedStyle(n.parentElement);
@@ -64,9 +82,9 @@
             const rawTitle=chapter.querySelector('.chapter-head h2').innerText;
             const title=rawTitle.replace(/^[一二三四五六七八九十]+、\s*/,'');
             const number=rawTitle.slice(0,rawTitle.length-title.length);
-            const section={id:key,title,number,status:chapter.dataset.status,context:chapter.querySelector('.context').innerText,blocks:[]};
+            const section={id:key,title,number,status:chapter.dataset.status,statusLabel:chapter.querySelector('.chapter-head>span')?.innerText||'',notice:chapter.querySelector('.notice')?.innerText||'',context:chapter.querySelector('.context').innerText,blocks:[]};
             snapshot.sections.push(section);
-            if(!doc){section.blocks.push({kind:'paragraph',text:chapter.querySelector('.notice').innerText});continue;}
+            if(!doc)continue;
             if(doc.querySelectorAll('td,th').length+totalCells>100000)throw new Error('Word表格超过10万格，未截断资料');
             doc.querySelectorAll('details').forEach(n=>n.open=true);
             await doc.fonts.ready;await delay(600);
@@ -98,6 +116,9 @@
             (outline?outline.headings:[]).forEach(h=>{const anchor=doc.getElementById(h.anchor);if(anchor)headingMap.set(anchor.parentElement,h);});
             function add(block){
                 if(block.kind==='paragraph'&&!block.text.trim())return;
+                if(block.kind==='paragraph'&&['financial','tax'].includes(key)&&/^(?:财务状况分析报告|税务风险评估报告)\s*©\s*\d{4}(?:\s*[|｜].*)?$/.test(block.text.trim()))block.role='closing';
+                // Preserve source labels and ordinals; bind them to what they introduce.
+                if(block.kind==='paragraph'&&key==='closure'&&block.text.length<=120&&(/^场景\d+$/.test(block.text.trim())||/^[①-⑳]\s/.test(block.text.trim())))block.role='lead-in';
                 if(block.kind==='image'&&++totalImages>200)throw new Error('Word图形超过200幅');
                 totalText+=(block.text||'').length;if(totalText>4000000)throw new Error('Word文字超过支持范围');
                 section.blocks.push(block);
@@ -128,15 +149,33 @@
             function walk(node){
                 if(node.nodeType!==1)return;
                 if(hidden(node)||icon(node)||['SCRIPT','STYLE','LINK','META','NOSCRIPT','TEMPLATE'].includes(node.tagName))return;
+                if(presentationBadge(node)){consumeBadge(node);return;}
                 if(images.has(node)){consumeTree(node);add(images.get(node));return;}
                 if(node.tagName==='TABLE'){consumeTree(node);table(node);return;}
+                if(key==='financial'&&node.classList.contains('header')&&node.querySelector('.report-title')&&!node.querySelector('h1,h2,h3,h4,h5,h6')&&!Array.from(node.childNodes).some(n=>n.nodeType===3&&n.textContent.trim())){
+                    const values=[];Array.from(node.children).forEach(part=>{const text=cleanRuns(runs(part));if(text.length){if(values.length)values.push({text:' · '});values.push(...text);}});
+                    consumeTree(node);add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values,role:'report-header'});return;
+                }
                 if(headingMap.has(node)){
                     consumeTree(node);
-                    const h=headingMap.get(node);add({kind:'heading',level:h.level,text:h.title,number:h.number,anchor:h.anchor});return;
+                    const h=headingMap.get(node);const text=cleanRuns(runs(node)).map(r=>r.text).join('');add({kind:'heading',level:h.level,text:headingTitle(text,key),number:h.number,anchor:h.anchor});return;
+                }
+                // Original financial subheadings are bold paragraphs, not H tags.
+                // Their legacy counters become native level-four (and deeper) headings.
+                const legacy=key==='financial'&&node.tagName==='P'&&node.firstElementChild&&['B','STRONG'].includes(node.firstElementChild.tagName)?node.textContent.trim().match(/^(\d+(?:\.\d+){2,})[、.．]\s*(.+)$/):null;
+                if(legacy){consumeTree(node);add({kind:'heading',level:legacy[1].split('.').length+1,text:legacy[2],anchor:''});return;}
+                const parts=Array.from(node.children);
+                if(node.tagName==='LI'&&parts.length===2&&numericBadge(parts[0])&&parts[1].tagName==='P'&&!parts[1].querySelector('table,canvas,img,h1,h2,h3,h4,h5,h6')){
+                    const values=[{text:parts[0].textContent.trim()+'. '},...cleanRuns(runs(parts[1]))];
+                    consumeTree(node);snapshot.audit.listRows++;add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values});return;
+                }
+                if(parts.length===3&&parts[0].textContent.trim()==='0%'&&parts[2].textContent.trim()==='100%'&&/行业范围\s*[:：]/.test(parts[1].textContent)){
+                    const values=[];parts.forEach((part,index)=>{if(index)values.push({text:' | '});values.push(...cleanRuns(runs(part)));});
+                    consumeTree(node);snapshot.audit.rangeRows++;add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values});return;
                 }
                 if(node.tagName==='IMG'||node.tagName==='IFRAME'||node.tagName==='OBJECT'||node.tagName==='VIDEO'||node.tagName==='SVG'&&node.getBoundingClientRect().width>48&&node.getBoundingClientRect().height>48)throw new Error('报告含尚未转换的图像或媒体，未输出不完整报告');
                 let pending=[];
-                function flush(){const values=cleanRuns(pending);if(values.length)add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values});pending=[];}
+                function flush(){const values=cleanRuns(pending);if(values.length)add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values,role:node.closest('footer,.footer')?'closing':''});pending=[];}
                 for(const child of node.childNodes){
                     if(child.nodeType===3){
                         consumed.add(child);
@@ -164,6 +203,18 @@
             snapshot.audit.fonts.push({section:key,status:doc.fonts.status});
         }
         snapshot.audit.cells=totalCells;snapshot.audit.images=totalImages;
+        document.querySelectorAll('.cover h1,.cover .subtitle,.cover .company,.cover dl dt,.cover dl dd,.cover-foot,main>.context,.chapter-head>h2,.chapter-head>span,.chapter>.context,.chapter>.notice,body>footer>p').forEach(consumeTree);
+        const rootWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let rootTextNodes=0;
+        while(rootWalker.nextNode()){
+            const node=rootWalker.currentNode;if(!node.textContent.trim())continue;
+            let excluded=false;
+            for(let parent=node.parentElement;parent;parent=parent.parentElement){
+                if(hidden(parent)||icon(parent)||['SCRIPT','STYLE','NOSCRIPT','TEMPLATE'].includes(parent.tagName)||parent.matches('nav.toc,footer details,.chapter-head>a')){excluded=true;break;}
+            }
+            if(excluded)continue;
+            rootTextNodes++;if(!consumed.has(node))throw new Error('外层报告包含尚未转换的可见文字，未输出不完整报告');
+        }
+        snapshot.audit.rootTextNodes=rootTextNodes;
         finish({status:'ok',snapshot});
     }catch(error){finish({status:'error',message:String(error.message||error)});}
 })();

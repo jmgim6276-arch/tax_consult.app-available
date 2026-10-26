@@ -77,8 +77,9 @@ bool IntegratedWordRenderer::Browser(QString& path,QJsonObject& identity,QString
     error=QStringLiteral("本Word渲染组件仅支持Windows。");return false;
 #endif
 }
-bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QString& error,const std::function<bool()>& active,QJsonObject* evidence){
+bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QString& error,const std::function<bool()>& active,QJsonObject* evidence,QJsonObject* collectedSnapshot){
     package.clear();error.clear();if(evidence)*evidence={};
+    if(collectedSnapshot)*collectedSnapshot={};
     if(!active||!active()){error=QStringLiteral("Word生成已取消或输入授权已失效。");return false;}
     QString browser;QJsonObject identity;if(!Browser(browser,identity,error))return false;
     QFile resource(":/report-center/word.js");
@@ -130,6 +131,7 @@ bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QStri
     const auto snapshot=response.value("snapshot").toObject();
     if(!ReportWordWriter::Build(snapshot,package,error))return false;
     if(!active()){package.clear();error=QStringLiteral("Word内容或授权已失效，未保存。");return false;}
+    if(collectedSnapshot)*collectedSnapshot=snapshot;
     if(evidence)*evidence={{"browser",identity},{"htmlSha256",Digest(html.toUtf8())},{"snapshotSha256",Digest(QJsonDocument(snapshot).toJson(QJsonDocument::Compact))},
         {"packageSha256",Digest(package)},{"audit",snapshot.value("audit")},{"milliseconds",static_cast<double>(timer.elapsed())}};
     return true;

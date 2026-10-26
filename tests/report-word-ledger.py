@@ -13,6 +13,8 @@ z=zipfile.ZipFile(package);body=E.fromstring(z.read('word/document.xml')).find('
 nodes=list(body);index=next(i for i,n in enumerate(nodes) if n.find('w:pPr/w:pStyle',ns) is not None and n.find('w:pPr/w:pStyle',ns).get(W+'val')=='Heading1')
 relations={n.get('Id'):n.get('Target') for n in E.fromstring(z.read('word/_rels/document.xml.rels'))}
 counts=dict(sections=0,paragraphs=0,headings=0,sourceTables=0,nativeTables=0,sourceCells=0,embeddedImages=0)
+labels={'ready':'已生成','partial':'部分资料已展示','missing':'缺少资料','denied':'未获授权','error':'生成失败','inapplicable':'不适用'}
+if snapshot.get('globalContext'):assert sum(text(n)==snapshot['globalContext'] for n in nodes[:index])==1
 def take(tag,expected=None):
     global index
     while index<len(nodes) and nodes[index].tag==W+'p' and nodes[index].find('w:pPr/w:sectPr',ns) is not None:index+=1
@@ -20,10 +22,18 @@ def take(tag,expected=None):
     if expected is not None:assert norm(text(n))==norm(expected),(index,repr(text(n)),repr(expected))
     return n
 for section in snapshot['sections']:
-    counts['sections']+=1;take('p',section['title']);counts['headings']+=1;take('p',section.get('context',''))
+    counts['sections']+=1;take('p',section['title']);counts['headings']+=1
+    status=section.get('statusLabel',labels.get(section.get('status',''),''))
+    context=section.get('context','')
+    take('p',status+(' ｜ ' if status and context else '')+context)
+    if section.get('notice'):take('p',section['notice'])
     wide=any(len(row)>7 for b in section['blocks'] if b['kind']=='table' for row in b['rows']);cap=10 if wide else 7
     for b in section['blocks']:
-        if b['kind']=='paragraph':take('p',value(b));counts['paragraphs']+=1
+        if b['kind']=='paragraph':
+            n=take('p',value(b));counts['paragraphs']+=1
+            if b.get('role')=='lead-in':
+                assert n.find('w:pPr/w:keepNext',ns) is not None
+                assert n.find('w:pPr/w:keepLines',ns) is not None
         elif b['kind']=='heading':take('p',b['text']);counts['headings']+=1
         elif b['kind']=='image':
             if b.get('alt'):take('p',b['alt'])
@@ -47,6 +57,7 @@ for section in snapshot['sections']:
                         assert norm(text(cell))==norm(value(source)),(i,col,text(cell),value(source))
                 take('p','')
         else:raise AssertionError('Unknown source block')
+for note in snapshot.get('documentNotes',[]):take('p',note)
 assert all(n.tag==W+'sectPr' for n in nodes[index:]),'Unexpected unaccounted native body blocks'
 record=dict(passed=True,sourceSnapshotSha256=hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest(),docxSha256=hashlib.sha256(package.read_bytes()).hexdigest(),counts=counts,scope='Exact ordered headings/paragraphs, all source cells with documented column groups, and byte-identical embedded PNGs; no visual or financial algorithm claim')
 with out.open('x',encoding='utf8') as f:json.dump(record,f,ensure_ascii=False,indent=2)
