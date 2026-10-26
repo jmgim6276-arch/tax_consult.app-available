@@ -110,3 +110,13 @@ Runtime pending:`checkpoint/20261027-report-center-word-export`；独立候选�
 Runtime `pending:checkpoint/20261027-report-center-word-layout`，拟独立包word_01与包外证据位置沿用上一节；最新Release EXE SHA256 a60253e346113ec4fab71319790e120daf9870be0bad358294ecec8e7c3ee17b，尚不视作已验证完整包。基线03固定清单5572项before已通过，接下来核对35页结论、固定提交及协调两P2，再建完整包，做前后固定身份与真实包内两种输入核验。完整运行回退仍已验二阶段03，保持3ce940/01170及两worker／养老金503身份；不会用已知有F1问题的3d29冒充修复完成运行包。
 
 Word普通打印仍因本机环境阻塞，NoPdf不代打印通过。3d29三项云端failure经实际annotations确认均为付款／消费额度导致未启动；新head实际CI另核对。下一步固定修复提交并请求协调闭环，然后独立内部试用；Word许可就绪后补打印，干净Windows／所有主题及全产品组合仍未验。无合并、客户发布、旧包清理授权。
+
+### Word 独立内部试用交付回执
+
+本节取代上节pending状态。文档检查点`checkpoint/20261027-report-center-word-delivery`，base／文档回退f902d8d26faf234b36322cd6a3a2935a54b8e090；文档提交不重建程序，Runtime verified固定为f902／`checkpoint/20261027-report-center-word-layout`。PR159仍Draft，目标`codex/report-center-word-plan-20261026`，依赖158→157→155均未合并。协调两项内容P2已闭环，并通过最后35页有限ship及完整候选复核，允许内部试用；用户Word成品尚未验收。
+
+完整包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261027_report_center_word_01`；manifest `0b62c41b32b95bab877151fda71e8114745d9665df0031cce459725ef609ebb3`，EXE `a60253e346113ec4fab71319790e120daf9870be0bad358294ecec8e7c3ee17b`。Qt5.9／MinGW5.3 business_engine Release -O2、无-ffloat-store；资源底座为已验03的3ce940，程序和dataSourceCommit503分别记录，不合并PR156源码。Excel worker5dcf15103b54ca1c0f74bea090e33ea928bc650006c3956ab708da25af7e9f3b、PDF worker369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d及养老金两数据hash继承上节03。Edge为本机外部依赖（已测156、最低120），不随包分发、不自动安装。
+
+新候选和原03的before／after各5572项通过，真实CHECK_COPY exit0，实际EXE health exit0。同源码原生页面helper使用精确包runtime／匿名资料，xlsx、pdf各3P／0F，分别36／38表，均8章29图；helper不冒称实际EXE UI自动化。最新参考Word NoPdf88页、WPS PDF93页均TOC物理2，保存重开通过；最后35新页逐张读完并有限ship，58等价复用旧已读页，源图／HTML同级层级继承限制不变，Word打印仍未验。证据见[Word交付索引](evidence/report-center-word-delivery-20261027.json)和包外`C:/Users/22865/Documents/paseo/artifacts/report-center-word-20261027/candidate01/delivery.json`。
+
+桌面`C:/Users/22865/Desktop/报告中心Word验收_20261027/开始测试.cmd`，同目录有实际匿名Excel生成的Word样例和9个资料文件；12文件拷贝均核hash。没有客户发布或合并授权。完整运行回退仍已验二阶段03：a9ef、3ce940、01170及原worker／503组合；统一02和所有旧包保留。下一步用户试用Word并反馈，许可就绪后补Word普通打印；干净Windows／所有主题和全产品组合未验。f902三项实际CI failure均账单／消费额度未启动，最终文档head状态在PR/Issue回填，不能当作源测试已执行。

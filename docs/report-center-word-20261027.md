@@ -44,6 +44,16 @@ Word本机显示“未经授权产品”，原生PDF阻塞；已告知用户处�
 
 源码Release编译通过；封装／异常／实际Edge取消13P，HTML→快照→DOCX三case通过。最新参考原生Word16结构88页、WPS12结构／PDF93页，两者均八章、36原生表、29图、目录物理第2页，保存重开通过。Word此次明确NoPdf，正常打印仍未验证；安全模式排查未返回有效结果，不能据此推断打印原因。取消测试出现一次Qt进程状态警告，随后本机进程清点无任务headless残留；不把静态边界检查冒作系统沙箱保证。
 
-视觉分列：首84页为fix；第二93页已逐页读完，F2版权、F3图块尺度、F4范围分隔通过，F1尚有同类徽号和绑定遗漏。集中修复后全文仍93页，非栅格内容／几何／图流比对58页相同；仅页2、3、28、30、31、52–81共35页取得一次144dpi补图授权并已生成，fresh review结论待回填，不预称通过。源图本身叠压／平截、原HTML同级标题结构单列继承限制。原UI两图和WPS小样三图仍为限定ship；小样解压全部parts字节相同，不外推为全本或Word打印通过。
+视觉分列：首84页为fix；第二93页已逐页读完，F2版权、F3图块尺度、F4范围分隔通过，F1尚有同类徽号和绑定遗漏。集中修复后全文仍93页，非栅格内容／几何／图流比对58页相同；页2、3、28、30、31、52–81共35页按准确144dpi预算生成并全部逐张阅读，最终有限Verdict Pass为ship，确认F1a–d已解决、未见本批材料回归。其余58页等价复用前次已读记录，不冒称又独立读了新93页。源图本身叠压／平截、原HTML同级标题结构单列继承限制。原UI两图和WPS小样三图仍为限定ship；最新writer小样全部9个解压parts字节相同，不外推为Word打印通过。
 
-固定参考DOCX `d8f8497ba76d2e19a11e871dd9add0520318f8144202627a7d68cc2397f6b773`；WPS PDF `03c384854548735ca9240f5988e45ab6b259e73428699f26a106d4b0adadfa65`。详细索引见[修复证据](evidence/report-center-word-layout-20261027.json)。独立包仍pending，准备路径沿用word_01；协调需复核固定提交、35页结论及两项内容P2后才交付。新运行包前后固定身份校验、实际包内Excel／PDF输入验证尚待完成。未合并、未客户发布、未清理旧包。
+固定参考DOCX `d8f8497ba76d2e19a11e871dd9add0520318f8144202627a7d68cc2397f6b773`；WPS PDF `03c384854548735ca9240f5988e45ab6b259e73428699f26a106d4b0adadfa65`。[修复检查点证据](evidence/report-center-word-layout-20261027.json)保留当时pending状态，由下节更新交付结果。未合并、未客户发布、未清理旧包。
+
+## 独立内部试用包
+
+文档检查点`checkpoint/20261027-report-center-word-delivery`，base为f902d8d26faf234b36322cd6a3a2935a54b8e090；本次只登记交付，不重新构建。Runtime verified仍为f902／`checkpoint/20261027-report-center-word-layout`，不能把文档head当作EXE源码。协调已闭环两项内容P2，并接受有限35页ship及完整回执，准予内部试用；用户尚未验收Word成品。
+
+完整包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261027_report_center_word_01`，manifest `0b62c41b32b95bab877151fda71e8114745d9665df0031cce459725ef609ebb3`，EXE `a60253e346113ec4fab71319790e120daf9870be0bad358294ecec8e7c3ee17b`。5572项固定清单在运行前后均通过，实际CHECK_COPY exit0；实际包EXE health exit0，PATH仅包program和Windows。同源码MainWindow／ReportCenterPage helper用精确包inputs／workers／外部Edge，Excel和PDF入口各3P／0F，均八章29图，分别36／38表；不同输入附件结构不作同输入表数相等声明。这是helper业务流程验证，不是实际EXE UI自动化。两worker、养老金503及资源继承已验03，03前后5572项不变。
+
+桌面入口`C:/Users/22865/Desktop/报告中心Word验收_20261027/开始测试.cmd`，同目录有实际Excel入口生成的`查看Word样例.docx`、说明和匿名资料；全部12文件拷贝hash核对。首次打开或编辑后更新整个目录。[交付证据索引](evidence/report-center-word-delivery-20261027.json)包含固定身份、前后回执、实际命令、review与documenter身份。
+
+f902三项实际云端failure的annotations仍为付款／消费额度未启动，不计测试通过；最终文档head另核对。Word普通打印仍未验，许可就绪后补验证；干净Windows、全部主题／真实企业组合和全产品回归未验。下一步用户试用Word候选并反馈，不要求重复批准已完成的实现。旧03、统一02及所有失败候选保持原样。

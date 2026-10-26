@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/100",
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/159",
+  "documentationCheckpoint": "checkpoint/20261027-report-center-word-delivery",
+  "documentationBase": "f902d8d26faf234b36322cd6a3a2935a54b8e090",
+  "documentationOnly": true,
+  "runtime": {
+    "status": "verified internal candidate on current machine",
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261027_report_center_word_01",
+    "sourceCommit": "f902d8d26faf234b36322cd6a3a2935a54b8e090",
+    "sourceCheckpoint": "checkpoint/20261027-report-center-word-layout",
+    "manifestSha256": "0b62c41b32b95bab877151fda71e8114745d9665df0031cce459725ef609ebb3",
+    "exeSha256": "a60253e346113ec4fab71319790e120daf9870be0bad358294ecec8e7c3ee17b",
+    "declaredFiles": 5572,
+    "copiedBaseFiles": 5569,
+    "baseManifestSha256": "3ce94092ec6a5d164eb3a90f901a843fd6d1195e87a6934a758b68724bc966ff",
+    "excelParserSha256": "5dcf15103b54ca1c0f74bea090e33ea928bc650006c3956ab708da25af7e9f3b",
+    "pdfParserSha256": "369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d"
+  },
+  "build": {
+    "qt": "5.9",
+    "compiler": "MinGW5.3 i686",
+    "configuration": "Release business_engine -O2 without -ffloat-store"
+  },
+  "data": {
+    "sourceCommit": "503f25f7db1cec531a21635e8a652fc7c699325b",
+    "sourceCheckpoint": "checkpoint/20261026-pension-wage-data",
+    "replacements": [
+      {
+        "path": "program/pension-data/initial.json",
+        "bytes": 11714,
+        "sha256": "f121aa0ded291aee227c1dae982d0ee531f855869cc0b6b0cb60bf30e2977aec"
+      },
+      {
+        "path": "program/pension-data/provenance.json",
+        "bytes": 6369,
+        "sha256": "4448f073b9cb35b95f0d974f0ea3efa61350f802c0b070f3e1c9ee6aa71e3482"
+      }
+    ],
+    "baseManifestSha256": "3ce94092ec6a5d164eb3a90f901a843fd6d1195e87a6934a758b68724bc966ff"
+  },
+  "externalDependencies": [
+    {
+      "component": "Microsoft Edge",
+      "mode": "installed-edge, not bundled",
+      "minimumMajor": 120,
+      "testedVersion": "156.0.4314.42",
+      "perExportIdentityAndCollectionCheck": true
+    }
+  ],
+  "verification": {
+    "pinnedCandidateBeforeAfter": "5572/5572 both passed",
+    "pinnedBase03BeforeAfter": "5572/5572 both passed",
+    "actualCheckCopyExit": 0,
+    "actualExeHealthExit": 0,
+    "nativeHelper": {
+      "xlsx": "3P/0F, eight chapters/36 tables/29 images",
+      "pdf": "3P/0F, eight chapters/38 tables/29 images",
+      "scope": "Same-source MainWindow/ReportCenterPage with exact package inputs/workers and installed Edge, trimmed package+Windows PATH; not actual EXE UI automation or same-input format oracle"
+    },
+    "wordNativePackageTests": "13P/0F/0skip including actual Edge cancellation",
+    "htmlSnapshotDocx": "3 cases passed; partial/no-frame/wrapper/number preservation and unmapped text rejection",
+    "referenceContent": "513→462 paragraphs and284→289 headings explicitly mapped;34 source tables/875cells/29 original PNGs and chart data/axes/legends conserved",
+    "visual": {
+      "disposition": "ship for finite F1a–d and introduced regressions",
+      "newPagesRead": 35,
+      "matchedPriorReviewedPages": 58,
+      "totalWpsPages": 93,
+      "wordPrintingVerified": false,
+      "inherited": "Original PNG artifacts and accepted peer HTML H2 hierarchy retained"
+    },
+    "word": {
+      "provider": "Microsoft Word16.0.20326.20232",
+      "mode": "NoPdf",
+      "pages": 88,
+      "chapters": 8,
+      "tables": 36,
+      "images": 29,
+      "tocPhysicalPage": 2,
+      "saveReopen": true,
+      "printingVerified": false
+    },
+    "wps": {
+      "provider": "12.1.0.29161",
+      "pdfPages": 93,
+      "tocPhysicalPage": 2,
+      "saveReopen": true
+    }
+  },
+  "desktop": {
+    "path": "C:\\Users\\22865\\Desktop\\报告中心Word验收_20261027",
+    "launcher": "C:\\Users\\22865\\Desktop\\报告中心Word验收_20261027\\开始测试.cmd",
+    "wordSample": "C:\\Users\\22865\\Desktop\\报告中心Word验收_20261027\\查看Word样例.docx",
+    "files": 12,
+    "allCopyHashesChecked": true,
+    "sampleOrigin": "Actual same-source native Excel-input page output using this complete package runtime"
+  },
+  "coordinator": {
+    "p2Closed": true,
+    "finiteWpsShipAccepted": true,
+    "completePackageReceiptVerified": true,
+    "internalTrialAllowed": true
+  },
+  "userWordCandidateAccepted": false,
+  "cloudChecks": {
+    "runtimeCommit": "f902d8d26faf234b36322cd6a3a2935a54b8e090",
+    "actualState": "3 completed failure",
+    "annotations": "All jobs were not started because account payments failed or spending limit needs increasing; not tests passed",
+    "documentationHead": "Verify actual pushed head separately in PR/Issue after this documentation checkpoint"
+  },
+  "evidence": [
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\delivery.json",
+      "sha256": "e0d4af5ae6ca74296ab57658f601fd33faae002cced9f6a9105e33d6f8eba203"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\package-before.json",
+      "sha256": "0a0a5b02eff78ec57feacd56ac1a3813517b1472fff33bf8a65e72ae08d83671"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\package-after.json",
+      "sha256": "4bfcd8d82e22205d07fd2bbcf07fc22ee5ec251fe5bbb17f29cf7c895ec8f601"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\base-before.json",
+      "sha256": "b4350baad4110df0bc8b3b09a7c556981186f6a0281411a1418b297c87fad371"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\base-after.json",
+      "sha256": "b863932465e8369458f202a70399521f103536579877c1b59faf80abe99fc035"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\health-receipt.json",
+      "sha256": "efe1cb666674eafe7bbd22882f22be8d2e5aef29c8714e23832a8066803ab982"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\xlsx-receipt.json",
+      "sha256": "91d46e5d9d9ebad81728e4309aab96f0fd2b26cb7ea5360112626f39b9d324fa"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\pdf-receipt.json",
+      "sha256": "de0f676a6c5bbd3f27d663c7501cb91fd74804142666369e238af2969a0e65f8"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\coordinator-verify-01.json",
+      "sha256": "83f1ca6ea5358e42f781abf03ecdad2ce532155665bbbffd1b345ae346cf2870"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\coordinator-final-ack.json",
+      "sha256": "4c4706c26cfbea7df6cfad17e862b2959064d30fa07bc48045e183b4ee93d221"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\desktop-handoff.json",
+      "sha256": "10f5a29dbc7c755f37a4a1c674689f7b91714d70d473150585bbc52716a334be"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-word-20261027\\candidate01\\quality\\word-documenter-final.md",
+      "sha256": "6ce47e71db7f8734c5fad9ccb8157bf64c6902029d640cb35fb964aa43dc1c8c"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\report-center-word-20261026\\build\\word-layout-f1\\finish-review.md",
+      "sha256": "f07f459b563e50ca5e18a898252a947ba76457b38429d37f6b704c14e5402d6a"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\report-center-word-20261026\\build\\word-layout-f1\\visual-review.json",
+      "sha256": "c523c45217cc197884136492c263e8b20bdca877bc5d5e7699d7580f4495ec2a"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\report-center-word-20261026\\build\\ci-f902d8d26faf234b36322cd6a3a2935a54b8e090.json",
+      "sha256": "081aff8488f32ff971206b200b7d7d003c470821f27c3b0d5668141e801307b1"
+    }
+  ],
+  "rollback": {
+    "runtime": "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261026_report_center_phase2_03",
+    "source": "a9efceeb6354f0b46ce3138bbe76157959e393b6",
+    "manifest": "3ce94092ec6a5d164eb3a90f901a843fd6d1195e87a6934a758b68724bc966ff",
+    "exe": "01170d8264bd70daed1ffd0dd6cc6f3bfee8ba2e97098d94ea41ead16cf73171",
+    "allOlderPackagesRetained": true
+  },
+  "limits": [
+    "Word normal printing/PDF still unverified; no account/license/global Office setting modified",
+    "Original PNG overlap/cut/contrast and accepted source peer H2 hierarchy inherited",
+    "Clean Windows/every theme/real enterprise/whole product regression unverified",
+    "No merge or customer distribution; user Word acceptance pending",
+    "Existing design sidecar/Platform drift preserved outside this task"
+  ]
+}
