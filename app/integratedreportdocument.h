@@ -26,6 +26,7 @@ struct IntegratedReportRequest {
     int targetType = 0;
     QList<SmartTaxRequest::Shareholder> shareholders;
     QString runtimeRoot;
+    QString format = QStringLiteral("html");
     WorkAuthorization* authorization = nullptr;
     quint64 authorizationRevision = 0;
 };

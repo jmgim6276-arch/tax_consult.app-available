@@ -1,5 +1,7 @@
 # 报告等价恢复
 
+2026-10-27 报告中心新增 Word 格式是同冻结 HTML 的内容映射，不宣称与不存在的原 Word 样本逐像素等价。正文／表格／图片按块和格对账，Word与WPS实际提供者、编辑／目录、分页和视觉分别登记；本机Word打印仍受许可阻塞，完整WPS逐页初查存在待修版式问题，不能用小样或结构通过替代整本验收。见[实施与未验范围](report-center-word-20261027.md)。
+
 2026-09-21 视觉工具来源更正：本机 `PowerPoint.Application` 的实际 COM 服务端确认为 WPS 演示。仅凭此接口名称形成的“PowerPoint”截图记录不能证明 Microsoft PowerPoint 兼容性；未记录提供者的历史批次保留为具体演示软件待核实。图片和数据对照仍按原范围有效，不扩大软件兼容性结论，详见[来源证据与新检查](native-ppt-tax-radar-20260921.md)。
 
 关联 [Issue #13](https://github.com/jmgim6276-arch/caishui-suiyue/issues/13)。本页维护当前验收范围；各阶段的详细证据分别留在阶段记录中。

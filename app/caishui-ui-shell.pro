@@ -71,6 +71,7 @@ win32: LIBS += -lwinhttp
 include(smarttaxreports.pri)
 include(library.pri)
 include(reading.pri)
+include(reportword.pri)
 contains(CONFIG, account_client) {
     !win32: error(Account client requires Windows)
     isEmpty(CAISHUI_ACCOUNT_URL): error(CAISHUI_ACCOUNT_URL is required)

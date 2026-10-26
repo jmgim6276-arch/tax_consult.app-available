@@ -1,0 +1,53 @@
+"""Compare every frozen source block, grid value and PNG with the actual DOCX."""
+from pathlib import Path
+import sys,json,zipfile,base64,hashlib,xml.etree.ElementTree as E,math
+
+snapshot=json.loads(Path(sys.argv[1]).read_text(encoding='utf8'));package=Path(sys.argv[2]);out=Path(sys.argv[3])
+ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main','a':'http://schemas.openxmlformats.org/drawingml/2006/main','r':'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
+W='{'+ns['w']+'}'
+def text(node):
+    return ''.join(n.text or '' if n.tag==W+'t' else '\n' if n.tag==W+'br' else '' for n in node.iter() if n.tag in (W+'t',W+'br'))
+def value(block):return ''.join(r['text'] for r in block.get('runs',[])) if block.get('runs') else block.get('text','')
+def norm(s):return s.replace('\r\n','\n').replace('\r','\n')
+z=zipfile.ZipFile(package);body=E.fromstring(z.read('word/document.xml')).find('w:body',ns)
+nodes=list(body);index=next(i for i,n in enumerate(nodes) if n.find('w:pPr/w:pStyle',ns) is not None and n.find('w:pPr/w:pStyle',ns).get(W+'val')=='Heading1')
+relations={n.get('Id'):n.get('Target') for n in E.fromstring(z.read('word/_rels/document.xml.rels'))}
+counts=dict(sections=0,paragraphs=0,headings=0,sourceTables=0,nativeTables=0,sourceCells=0,embeddedImages=0)
+def take(tag,expected=None):
+    global index
+    while index<len(nodes) and nodes[index].tag==W+'p' and nodes[index].find('w:pPr/w:sectPr',ns) is not None:index+=1
+    n=nodes[index];index+=1;assert n.tag==W+tag,(index,tag,n.tag)
+    if expected is not None:assert norm(text(n))==norm(expected),(index,repr(text(n)),repr(expected))
+    return n
+for section in snapshot['sections']:
+    counts['sections']+=1;take('p',section['title']);counts['headings']+=1;take('p',section.get('context',''))
+    wide=any(len(row)>7 for b in section['blocks'] if b['kind']=='table' for row in b['rows']);cap=10 if wide else 7
+    for b in section['blocks']:
+        if b['kind']=='paragraph':take('p',value(b));counts['paragraphs']+=1
+        elif b['kind']=='heading':take('p',b['text']);counts['headings']+=1
+        elif b['kind']=='image':
+            if b.get('alt'):take('p',b['alt'])
+            n=take('p');blip=n.find('.//a:blip',ns);assert blip is not None
+            target=relations[blip.get('{'+ns['r']+'}embed')]
+            assert z.read('word/'+target)==base64.b64decode(b['png'])
+            counts['embeddedImages']+=1
+        elif b['kind']=='table':
+            rows=b['rows'];columns=max((len(r) for r in rows),default=0)
+            if not columns:continue
+            counts['sourceTables']+=1;counts['sourceCells']+=len(rows)*columns
+            groups=1 if columns<=cap else math.ceil((columns-1)/(cap-1))
+            for group in range(groups):
+                if groups>1:take('p')
+                table=take('tbl');counts['nativeTables']+=1;actual=table.findall('w:tr',ns);assert len(actual)==len(rows)
+                selected=list(range(columns)) if groups==1 else [0]+list(range(1+group*(cap-1),min(columns,1+(group+1)*(cap-1))))
+                for i,row in enumerate(actual):
+                    cells=row.findall('w:tc',ns);assert len(cells)==len(selected)
+                    for cell,col in zip(cells,selected):
+                        source=rows[i][col] if col<len(rows[i]) else {'text':''}
+                        assert norm(text(cell))==norm(value(source)),(i,col,text(cell),value(source))
+                take('p','')
+        else:raise AssertionError('Unknown source block')
+assert all(n.tag==W+'sectPr' for n in nodes[index:]),'Unexpected unaccounted native body blocks'
+record=dict(passed=True,sourceSnapshotSha256=hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest(),docxSha256=hashlib.sha256(package.read_bytes()).hexdigest(),counts=counts,scope='Exact ordered headings/paragraphs, all source cells with documented column groups, and byte-identical embedded PNGs; no visual or financial algorithm claim')
+with out.open('x',encoding='utf8') as f:json.dump(record,f,ensure_ascii=False,indent=2)
+print(json.dumps(record,ensure_ascii=False))

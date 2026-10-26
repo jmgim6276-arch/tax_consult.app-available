@@ -601,6 +601,14 @@ U7 框架及视口证据见[U7 布局记录](docs/ui-redesign/U7_LAYOUT_EVIDENCE
 
 使用 1×、2×、3× 像素图支持高 DPI。窗口调色板切换到深色时，对相同色相使用 `QColor::lighter(150)` 并刷新图标；字体加载失败或未知模块使用标准文件图标。此局部适配不新增整款应用的深色主题开关，不改变模块 ID、顺序、标题、权限或资料加载。
 
+### Report Center Word Export · 2026-10-26
+
+报告中心的 Word 格式是既有操作面与蓝白阅读版式的局部扩展，具体契约见 [Word 表面约定](.impeccable/surfaces/report-center-word-20261026.md)。HTML 仍为默认格式；“报告格式”下拉框、可换行的 Word 说明和隐私控件位于既有“企业与报告外观”分组，状态与生成／取消／打开动作继续固定在滚动输入区外。两种格式复用同一表单与原生 Qt 控件，不把此扩展提升为全局布局或主题改版。
+
+原生 DOCX 延续 `u2-brand-text` 深蓝标题、`text-strong` 正文、`u2-brand-ground` 淡蓝表头与 `u2-brand-border` 细线，使用 Microsoft YaHei、A4 和约 20mm 页边距。打印字号以 `app/reportwordwriter.cpp` 为准：正文 11pt，一级／二级标题 18pt／14pt，封面标题 34pt、企业名 20pt，表格 9.5pt；不直接套用 HTML 的 px 字号。正文、标题与表格采用可编辑的原生结构，标题使用多级编号，真实目录列至二级并从物理第 2 页开始；首次打开或改正文后更新整个目录。宽表改为横向并按列组展开，保留原行列定位和重复首列；实际图表嵌入等比例 PNG。保留八章内容与顺序，商品周转仍不进入综合报告。
+
+本轮 finish review 的 `ship` 只覆盖 `.impeccable/review/` 中 `word-format-1248.png`、`word-format-1360.png` 两张 Qt 格式控件视口，以及 `word-sample-wps-cover.png`、`word-sample-wps-toc.png`、`word-sample-wps-wide-table.png` 三张 WPS 小样原生 PDF 的物理第 1／2／4 页。图中未展示完整输入顶部、实际图表、长目录续页或宽表后续行列。协调者提供的 Word／WPS 小样编辑、目录与编号核心实测通过属于独立功能证据；本机 Word 未经授权致原生 PDF 导出阻塞，Word 正式图为 0/3，未验正式 Word 排版。完整 WPS 报告原生结构与 PDF 已由协调者验证，但逐页视觉审查另行进行；本轮五图不证明两软件完整兼容或八章全报告视觉通过。实际对照源码与证据边界见 [Word 设计归档](build/word-documenter.md)。
+
 ## Do's and Don'ts
 
 ### Report Center · 2026-10-25（一阶段历史契约）

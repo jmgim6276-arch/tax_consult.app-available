@@ -5,6 +5,7 @@
 #include "integratedreportblocks.h"
 #include "historicalreportblocks.h"
 #include "analysisreview.h"
+#include "integratedwordrenderer.h"
 #include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -86,7 +87,7 @@ class IntegratedReportGenerator {
             {"equity",request.includeEquity},{"target",request.targetType},{"industry",request.parameters.industry},
             {"taxpayer",request.parameters.taxpayerType},{"size",request.parameters.enterpriseSize},{"region",request.parameters.region},
             {"financialTheme",request.parameters.reportAppearance.financialHtmlTheme},{"taxTheme",request.parameters.reportAppearance.taxHtmlTheme},
-            {"runtime",request.runtimeRoot}};
+            {"runtime",request.runtimeRoot},{"format",request.format}};
         QJsonArray owners;
         for(const auto& owner:request.shareholders)owners.append(QJsonObject{{"type",owner.type},{"share",owner.share},{"gp",owner.generalPartner},{"slot",owner.slotIndex}});
         fields["owners"]=owners;
@@ -205,6 +206,7 @@ public:
         IntegratedReportDraft draft; draft.authorizationRevision = request.authorizationRevision;
         draft.authorizationIdentity=request.authorization;draft.inputToken=RequestToken(request);
         draft.hideCompany=request.hideCompany;
+        if(request.format!="html"&&request.format!="docx"){draft.error=QStringLiteral("不支持的报告格式，请选择HTML或Word。");return draft;}
         const QStringList ids{"financial","tax","invoices","closure","equity"};
         const QStringList titles{QStringLiteral("财务状况分析报告"),QStringLiteral("税务风险评估报告"),QStringLiteral("进销项分析报告"),
             QStringLiteral("企业科目建议报告"),QStringLiteral("股权结构评估报告")};
@@ -449,9 +451,14 @@ public:
             error=QStringLiteral("结果、文件或授权已失效，未保存报告。"); return false;
         }
         if (QFileInfo::exists(destination) || !QDir().mkpath(QFileInfo(destination).absolutePath())) { error=QStringLiteral("报告目标已存在或目录不可写。"); return false; }
+        QByteArray bytes;
+        if(request.format=="docx"){
+            if(!IntegratedWordRenderer::Build(draft.document,bytes,error,[&]{return Active(request,draft,cancelled);}))return false;
+        }else if(request.format=="html")bytes=draft.document.toUtf8();
+        else{error=QStringLiteral("不支持的报告格式。");return false;}
+        if(!Active(request,draft,cancelled)||Fingerprint(draft.checkedFiles)!=draft.fingerprint){error=QStringLiteral("输入或授权已改变，未发布报告。");return false;}
         QTemporaryFile output(destination+".XXXXXX");
         if (!output.open()) { error=QStringLiteral("无法创建报告文件。"); return false; }
-        const QByteArray bytes=draft.document.toUtf8();
         for (int offset=0;offset<bytes.size();offset+=256*1024) {
             const int length=qMin(256*1024,bytes.size()-offset);
             if (!Active(request,draft,cancelled) || output.write(bytes.constData()+offset,length)!=length) {

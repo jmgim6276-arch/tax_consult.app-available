@@ -7,6 +7,7 @@ SOURCES -= analysis-review-integration.cpp
 SOURCES += integrated-report-test.cpp ../app/smarttaxengine.cpp ../app/historicaltaxcalculations.cpp ../app/closurebalanceimport.cpp
 include(../app/smarttaxreports.pri)
 include(../app/taxcalculators.pri)
+include(../app/reportword.pri)
 RESOURCES += ../app/reportcenter.qrc
 # Included historical projects use both relative and absolute paths.
 RESOLVED_SOURCES =

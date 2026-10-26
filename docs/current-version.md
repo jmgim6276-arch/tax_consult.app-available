@@ -93,4 +93,12 @@ Runtime `pending:checkpoint/20261026-report-center-phase2-review-fixes`，候选
 
 文档分支 `codex/report-center-word-plan-20261026`，base/源码回退 `b3b1057fbfa9b3d65e9878743f5730fda187e14b`，检查点 `checkpoint/20261026-report-center-word-plan`。按协调核定，独立文档Draft PR目标 `codex/report-center-phase2-20261026`，依赖PR157→PR155，均不合并。本次只改方案与验收记录，Runtime unchanged仍 `a9efceeb6354f0b46ce3138bbe76157959e393b6` / `checkpoint/20261026-report-center-phase2-review-fixes`，03 manifest、EXE、Excel／PDF worker及养老金503数据身份全部沿用上节，未运行或替换程序包。
 
-用户审阅入口 `C:/Users/22865/Desktop/报告中心Word实施分析_20261026/实施分析报告.html`；证据见[方案索引](evidence/report-center-word-plan-20261026.json)。这是HTML形式的开发前分析报告，不是产品Word样例。下一步等待用户整案验收，批准后先做原生DOCX最小样本与双软件／依赖验证，再全面接入。当前统一02入口和已验03整包均保留。新文档head实际CI在PR／Issue回填，源码静态检查不替代Word兼容测试。
+用户审阅入口 `C:/Users/22865/Desktop/报告中心Word实施分析_20261026/实施分析报告.html`；证据见[方案索引](evidence/report-center-word-plan-20261026.json)。这是HTML形式的开发前分析报告，不是产品Word样例。当时下一步为等待整案批准；后续实施由下节更新。当前统一02入口和已验03整包均保留。
+
+## Word 推荐路线实施 · 2026-10-27
+
+用户已明确批准整案并要求按推荐路线修改。分支 `codex/report-center-word-20261026`，base／源码回退 c0edc67ae4fd3cf7507d280e7bc06fd6f518fa2b，检查点 `checkpoint/20261027-report-center-word-export`；新叠加 Draft 目标 `codex/report-center-word-plan-20261026`，依赖PR158→157→155。范围和实测见[Word记录](report-center-word-20261027.md)。
+
+原生DOCX、同冻结HTML采集、可编辑正文／表格、多级编号／二级目录、嵌入图片和格式UI已实现。业务30P、Word包与取消12P、业务UI9P、页面完整导出3P；同快照513段／284标题／34源表→36表／875格／29PNG对账通过。真实Word/WPS编辑、编号、TOC、保存互通已测。Word打印因本机未经授权仍阻塞，不能写双软件整体PASS。UI两尺寸＋WPS小样三页限定ship；样式修复后小样、完整84页视觉批次另列，不借图；全本初查发现转换编号与分页问题，修正及复核完成前不宣称全本通过。
+
+Runtime pending:`checkpoint/20261027-report-center-word-export`；独立候选拟 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261027_report_center_word_01`，未建立固定清单前不填未知hash。运行完整回退仍03及上节3ce940/01170身份，Excel/PDF worker与养老金503数据不变；统一02和旧候选保留。下一步完成有限排版修复、逐页核对、独立包前后固定校验，再交内部试用；Word许可由用户处理后补打印核对。未授权合并／客户发布／清理。

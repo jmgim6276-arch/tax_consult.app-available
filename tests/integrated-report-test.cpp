@@ -4,6 +4,7 @@
 #include <QPainter>
 #include <random>
 #include <thread>
+#include <QTextDocumentFragment>
 #include "integratedreportgenerator.h"
 #include "parsecwtj.h"
 #ifdef INTEGRATED_REPORT_ORACLE
@@ -42,6 +43,29 @@ class IntegratedReportTest : public QObject {
     IntegratedReportDraft Build(const IntegratedReportRequest& request){return IntegratedReportGenerator::Build(request,{},Seed);}
     void Save(const QString& name,const QString& text){QFile file(QDir(artifacts).filePath(name));QVERIFY(file.open(QIODevice::WriteOnly));QVERIFY(file.write(text.toUtf8())>0);}
 private slots:
+    void outputFormatIsBoundToFrozenDraft(){
+        auto request=Request(false);const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));
+        QTemporaryDir output;QString error;auto cancelled=std::make_shared<std::atomic<bool>>(false);
+        request.format="docx";
+        QVERIFY(!IntegratedReportGenerator::Publish(request,draft,output.filePath("changed.docx"),cancelled,error));
+        QVERIFY(QDir(output.path()).entryList(QDir::Files).isEmpty());
+        const auto word=Build(request);QVERIFY2(word.error.isEmpty(),qPrintable(word.error));
+        // Original chart palettes consume a process-local random stream. Compare
+        // every chapter's text/table values, rather than two new random palettes.
+        QCOMPARE(word.sections.size(),draft.sections.size());
+        for(int i=0;i<word.sections.size();++i){
+            QCOMPARE(word.sections[i].id,draft.sections[i].id);QCOMPARE(word.sections[i].title,draft.sections[i].title);
+            QCOMPARE(word.sections[i].status,draft.sections[i].status);QCOMPARE(word.sections[i].period,draft.sections[i].period);
+            QCOMPARE(QTextDocumentFragment::fromHtml(word.sections[i].html).toPlainText(),QTextDocumentFragment::fromHtml(draft.sections[i].html).toPlainText());
+        }
+        const QByteArray previous=qgetenv("SYY_WORD_BROWSER_PATH");qputenv("SYY_WORD_BROWSER_PATH","Z:/absent/edge.exe");
+        const bool saved=IntegratedReportGenerator::Publish(request,word,output.filePath("missing.docx"),cancelled,error);
+        qputenv("SYY_WORD_BROWSER_PATH",previous);QVERIFY(!saved);QVERIFY(error.contains("Edge"));
+        QVERIFY(QDir(output.path()).entryList(QDir::Files).isEmpty());
+        cancelled->store(true);QVERIFY(!IntegratedReportGenerator::Publish(request,word,output.filePath("cancelled.docx"),cancelled,error));
+        QVERIFY(QDir(output.path()).entryList(QDir::Files).isEmpty());
+        request.format="unsupported";QVERIFY(!Build(request).error.isEmpty());
+    }
     void blockScopeRestoresAcrossThreadsAndFailure(){
         QVERIFY(!HistoricalReportBlocks::Enabled());
         {HistoricalReportBlocks::Scope enabled;QVERIFY(HistoricalReportBlocks::Enabled());
