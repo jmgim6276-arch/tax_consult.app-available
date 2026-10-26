@@ -74,3 +74,13 @@ Runtime仍旧02及上方固定三hash，无新完整包。首head三项云端检
 Runtime `pending:checkpoint/20261026-report-center-phase2-review-fixes`，候选 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261026_report_center_phase2_03`，最终外部回执目录 `C:/Users/22865/Documents/paseo/artifacts/report-center-phase2-20261026/candidate03`。01/02未交付且保留，不当作修复版。协调核定资源底座为已验养老金完整包 `Caishui_20261026_pension_wage_01`，manifest3800379cc8b8db5afdb913a11f745ceaed739838e74cc8f28a1576119f49dc44；程序source/新EXE与dataSourceCommit503f25f7db1cec531a21635e8a652fc7c699325b/PR156分别记录。两数据hash及完整边界见[二阶段记录](report-center-phase2-20261026.md#审查修复与数据组合)。不合PR156源码，不更新统一02。
 
 下一步核对修复tag/PR head、协调复核与新03运行前后固定凭证，再交用户验收；首head云端三failure为额度未启动，新head实际CI另核对。完整运行回退仍一阶段验收包；787c700只用于定位比较，含已知P2不得作为修复完成版。
+
+### 二阶段独立测试包交付回执
+
+本节取代上节pending状态。文档交付检查点 `checkpoint/20261026-report-center-phase2-delivery`，base `a9efceeb6354f0b46ce3138bbe76157959e393b6`；本提交只登记验证，不重建程序。Runtime verified业务源码仍a9ef / `checkpoint/20261026-report-center-phase2-review-fixes`，不能把文档head称作重新构建的EXE。PR157仍Draft未合并。
+
+独立候选03入口 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261026_report_center_phase2_03/开始报告中心验收.cmd`；桌面 `C:/Users/22865/Desktop/报告中心二阶段验收_20261026/开始测试.cmd`，同目录有实际生成的匿名HTML预览和测试资料。manifest `3ce94092ec6a5d164eb3a90f901a843fd6d1195e87a6934a758b68724bc966ff`；EXE `01170d8264bd70daed1ffd0dd6cc6f3bfee8ba2e97098d94ea41ead16cf73171`；Excel worker `5dcf15103b54ca1c0f74bea090e33ea928bc650006c3956ab708da25af7e9f3b`，PDF worker保持369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d。养老金数据503/PR156、父包380037与两数据hash沿用上节显式组合，非源码合并。
+
+新包与养老金父包前后5572项固定清单通过，一阶段旧包5571项前后通过；实际03 CHECK_COPY脚本exit0，绑定当前目录/固定manifest，脚本hash和输出在包外。实际EXE健康exit0；同源原生helper八章3P、PDF3P，养老金只读helper3P/74请求（河北6678），实际新HTML1280宽功能检查0脚本错误/0截图。首UI helper缺测试专用Qt5Test DLL未启动，仅在测试build目录补齐后复测；生产包未改。凭证见[交付证据](evidence/report-center-phase2-delivery-20261026.json)及外部candidate03/delivery.json。
+
+协调已关闭a9ef两项P2，无新增阻断。a9ef三项云端failure仍由annotations确认付款/消费额度导致未启动；本次文档head状态在PR/Issue另核对。下一步用户二阶段试用与反馈；用户尚未验收本成品，未授权合并/客户发布。统一02不变，01/02失败或未交付候选原样保留。回退源码a9ef（文档回退）或完整一阶段包；干净Windows/全部模板/Word/全产品组合仍未验。

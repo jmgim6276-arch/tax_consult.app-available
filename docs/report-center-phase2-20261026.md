@@ -40,6 +40,8 @@
 
 ## 候选包与下次续做
 
+最终03已通过限定运行验证，Runtime业务source `a9efceeb6354f0b46ce3138bbe76157959e393b6`。桌面入口、固定hash、实际检查与回退见[当前交付回执](current-version.md#二阶段独立测试包交付回执)和[交付证据](evidence/report-center-phase2-delivery-20261026.json)。下方pending叙述保留为当时的计划历史；判断当前状态以本段和回执为准。用户二阶段成品验收仍待进行。
+
 ### 审查修复与数据组合
 
 PR157首业务head为 `787c7002066177f92e083d5f48e202e279be2c97`。协调审阅发现附件两项P2：合法 `t=str` 空字符串公式缓存被当作无缓存；纯时间午夜serial0被显示为日期。两份真实XLSX用例先红2F，修复后附件10P/0F。前者区分存在的空字符串缓存与缺失v节点；后者仅可选worker presentation新增time字段，展示层依原时间格式选择，1900/1904日期系统都测，普通0和日期保持。默认false及旧日期错误协议未变。修复后生产29P、独立oracle29P、Rust3P再次通过，业务EXE/worker/helper已重建；新身份见[修复证据](evidence/report-center-phase2-review-fixes-20261026.json)。
