@@ -36,3 +36,9 @@
 5572声明项在运行前后全部长度/hash匹配；相对原包只有initial替换、provenance新增及新manifest身份，其他5570声明项和启动器相同，无未声明文件。实际候选initial路径、正式应用缓存路径的Panel测试3P/0F/0skip，读取版本0与上方payload hash，全部37地区×两单位通过。准确候选EXE健康由PID27924实际WaitForExit/ExitCode0核实，进程释放。第一次直接PowerShell调用未捕获GUI程序退出码，未记成功；改用显式等待得到实际退出码。首轮封包冻结比对因工作文件CRLF与Git blob的LF不同而拒绝，统一为已提交字节后重试成功，未改数据内容或绕过校验。
 
 详见[运行前](evidence/pension-wage-20261026/package-before.json)、[运行后](evidence/pension-wage-20261026/package-after.json)、[候选实际加载](evidence/pension-wage-20261026/candidate-path.txt)和[差异/进程交付记录](evidence/pension-wage-20261026/delivery.json)。没有启动完整可见窗口或追加截图；这不是本轮人工视觉/用户验收。桌面快捷方式目标已复核，原用户PID32476仍响应，原目录和EXE保留。用户需从新入口启动以加载新数据；后台集成另行讨论。
+
+## 用户验收记录
+
+2026-10-26，执行会话 `01a1764a-816c-7d80-b51d-2a1a0064e6f4` 中用户回复：“ok，验收通过”。本次退休养老金2025年度平均工资数据修复及上述独立完整候选已获用户验收。验收绑定 [PR156](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/156) 交付head `2c7de5f3f9029d0fb513572558f8fddfcf8515e5`、数据源码503f25f、运行EXE源码b5885bc和manifest3800379c…dc44；原文未逐项列出操作，不扩写用户测试细节。交付JSON中的userAccepted=false保留为验收前冻结证据，以本节更新状态。
+
+本阶段仅更新验收文档，检查点 `checkpoint/20261026-pension-wage-user-accepted`，文档base/回退2c7de5f；运行包、快捷方式和数据hash不变。实际执行现役文档链接/锚点门禁与本记录检查，未重跑业务、GUI或截图。远端本次文档head的检查另核，旧交付head的CI失败/原因未核仍保留。用户验收不扩大为主线合并、后台集成、生产数据发布或客户发行授权；PR保持原状态。下一步同步协调者和Issue101，讨论后台维护与客户端读取的后续范围。
