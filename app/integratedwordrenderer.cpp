@@ -1,5 +1,6 @@
 #include "integratedwordrenderer.h"
 #include "reportwordwriter.h"
+#include "wordrenderjob.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
@@ -20,15 +21,6 @@
 #endif
 
 namespace {
-void Stop(QProcess& process){
-#ifdef Q_OS_WIN
-    if(process.state()!=QProcess::NotRunning&&process.processId()>0){
-        QProcess terminator;terminator.start(QDir(QString::fromLocal8Bit(qgetenv("SystemRoot"))).filePath("System32/taskkill.exe"),
-            {"/PID",QString::number(process.processId()),"/T","/F"});terminator.waitForFinished(3000);
-    }
-#endif
-    process.kill();process.waitForFinished(1000);
-}
 QString Digest(const QByteArray& bytes){return QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex());}
 }
 bool IntegratedWordRenderer::Browser(QString& path,QJsonObject& identity,QString& error){
@@ -77,13 +69,14 @@ bool IntegratedWordRenderer::Browser(QString& path,QJsonObject& identity,QString
     error=QStringLiteral("本Word渲染组件仅支持Windows。");return false;
 #endif
 }
-bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QString& error,const std::function<bool()>& active,QJsonObject* evidence,QJsonObject* collectedSnapshot){
+bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QString& error,const std::function<bool()>& active,QJsonObject* evidence,QJsonObject* collectedSnapshot,const QJsonArray* nativeAppendix){
     package.clear();error.clear();if(evidence)*evidence={};
     if(collectedSnapshot)*collectedSnapshot={};
+    const QJsonArray sourceTables=nativeAppendix?*nativeAppendix:QJsonArray();
     if(!active||!active()){error=QStringLiteral("Word生成已取消或输入授权已失效。");return false;}
     QString browser;QJsonObject identity;if(!Browser(browser,identity,error))return false;
-    QFile resource(":/report-center/word.js");
-    if(!resource.open(QIODevice::ReadOnly)){error=QStringLiteral("Word内容采集组件缺失。");return false;}
+    QFile resource(":/report-center/word.js"),visuals(":/report-center/word-visuals.js");
+    if(!resource.open(QIODevice::ReadOnly)||!visuals.open(QIODevice::ReadOnly)){error=QStringLiteral("Word内容采集组件缺失。");return false;}
     QTemporaryDir staging(QDir::tempPath()+"/caishui-word-XXXXXX");
     if(!staging.isValid()||html.isEmpty()||html.toUtf8().size()>128*1024*1024){error=QStringLiteral("无法准备Word报告内容。");return false;}
     QString document=html;
@@ -99,24 +92,38 @@ bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QStri
             error=QStringLiteral("Word输入包含外部框架资源，未启动转换。");return false;
         }
     }
+    if(nativeAppendix){
+        const QRegularExpression chapter("<section\\b(?=[^>]*\\bdata-report-key=['\"]appendix['\"])[^>]*>[\\s\\S]*?</section\\s*>",QRegularExpression::CaseInsensitiveOption);
+        const auto match=chapter.match(document);
+        if(!match.hasMatch()){error=QStringLiteral("Word附件章节缺失，未使用HTML转写替代。");return false;}
+        QString wrapper=match.captured(0);
+        wrapper.remove(QRegularExpression("<iframe\\b[^>]*>[\\s\\S]*?</iframe\\s*>",QRegularExpression::CaseInsensitiveOption));
+        document.replace(match.capturedStart(),match.capturedLength(),wrapper);
+    }
     const QString policy=QStringLiteral("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src data: 'unsafe-inline' 'unsafe-eval'; style-src data: 'unsafe-inline'; img-src data:; font-src data:; frame-src 'self' data:; connect-src 'none'\">");
     if(!document.contains("<head>")||!document.contains("</body>")){error=QStringLiteral("Word输入不是有效的综合报告。");return false;}
     document.insert(document.indexOf("<head>")+6,policy);
-    document.insert(document.lastIndexOf("</body>"),"<script>"+QString::fromUtf8(resource.readAll())+"</script>");
+    document.insert(document.lastIndexOf("</body>"),"<script>"+QString::fromUtf8(visuals.readAll())+"</script><script>"+QString::fromUtf8(resource.readAll())+"</script>");
     const QString source=staging.filePath("source.html");QFile file(source);
     const QByteArray sourceBytes=document.toUtf8();
     if(!file.open(QIODevice::WriteOnly)||file.write(sourceBytes)!=sourceBytes.size()){error=QStringLiteral("无法写入Word临时内容。");return false;}file.close();document.clear();
     const QString profile=staging.filePath("profile");
     QProcess process;process.setReadChannel(QProcess::StandardOutput);
+    WordRenderJob job(process);if(!job.Prepare(error))return false;
     process.start(browser,{"--headless","--no-first-run","--no-default-browser-check","--disable-background-networking","--disable-component-update","--disable-sync","--metrics-recording-only",
         "--host-resolver-rules=MAP * ~NOTFOUND","--force-prefers-reduced-motion","--window-size=1280,900","--virtual-time-budget=20000","--user-data-dir="+profile,"--dump-dom",QUrl::fromLocalFile(source).toString()});
     if(!process.waitForStarted(5000)){error=QStringLiteral("无法启动Word渲染组件。");return false;}
+    if(!job.AttachAndResume(error)){if(!job.Stop())staging.setAutoRemove(false);return false;}
     QElapsedTimer timer;timer.start();QByteArray output;
     while(process.state()!=QProcess::NotRunning){
         process.waitForFinished(100);output+=process.readAllStandardOutput();process.readAllStandardError();
-        if(!active()||timer.elapsed()>120000||output.size()>160*1024*1024){Stop(process);error=QStringLiteral("Word渲染已取消、超时或超过支持范围。");return false;}
+        if(!active()||timer.elapsed()>120000||output.size()>160*1024*1024){
+            if(!job.Stop())staging.setAutoRemove(false);
+            error=QStringLiteral("Word渲染已取消、超时或超过支持范围。");return false;
+        }
     }
     output+=process.readAllStandardOutput();
+    if(!job.Stop()){staging.setAutoRemove(false);error=QStringLiteral("Word渲染任务尚未完成回收，未保存报告。");return false;}
     if(process.exitStatus()!=QProcess::NormalExit||process.exitCode()!=0||output.size()>160*1024*1024){error=QStringLiteral("Word渲染组件运行失败。");return false;}
     const QByteArray marker="<pre id=\"report-word-result\">";const int start=output.indexOf(marker),end=start<0?-1:output.indexOf("</pre>",start);
     if(start<0||end<0){error=QStringLiteral("Word渲染未返回完整内容，请检查Edge版本或稍后重试。");return false;}
@@ -128,7 +135,21 @@ bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QStri
         error=response.value("message").toString(QStringLiteral("Word内容采集失败。"));return false;
     }
     if(!active()){error=QStringLiteral("Word内容或授权已失效。");return false;}
-    const auto snapshot=response.value("snapshot").toObject();
+    auto snapshot=response.value("snapshot").toObject();
+    if(nativeAppendix){
+        auto sections=snapshot.value("sections").toArray();bool replaced=false;
+        for(int i=0;i<sections.size();++i){auto section=sections[i].toObject();if(section.value("id").toString()=="appendix"){
+            if(replaced){error=QStringLiteral("Word附件章节重复，未保存。");return false;}
+            section["blocks"]=sourceTables;section["nativeSource"]=true;sections[i]=section;replaced=true;
+        }}
+        if(!replaced){error=QStringLiteral("Word附件章节未能接收原表，未保存。");return false;}
+        int tables=0,cells=0;for(const auto& value:sourceTables){const auto block=value.toObject();if(block.value("kind").toString()=="table"){
+            const auto rows=block.value("rows").toArray();int columns=0;for(const auto& row:rows)columns=qMax(columns,row.toArray().size());++tables;cells+=rows.size()*columns;
+        }}
+        snapshot["sections"]=sections;auto audit=snapshot.value("audit").toObject();audit["nativeAppendixDirect"]=true;
+        audit["nativeAppendixTables"]=tables;audit["nativeAppendixCells"]=cells;
+        audit["tables"]=audit.value("tables").toInt()+tables;audit["cells"]=audit.value("cells").toInt()+cells;snapshot["audit"]=audit;
+    }
     if(!ReportWordWriter::Build(snapshot,package,error))return false;
     if(!active()){package.clear();error=QStringLiteral("Word内容或授权已失效，未保存。");return false;}
     if(collectedSnapshot)*collectedSnapshot=snapshot;

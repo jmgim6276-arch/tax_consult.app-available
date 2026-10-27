@@ -105,7 +105,7 @@ class IntegratedReportGenerator {
         process.kill(); process.waitForFinished(1000);
     }
     static bool ReadAppendix(const IntegratedReportRequest& request, const IntegratedReportDraft& draft,
-                         const std::shared_ptr<std::atomic<bool>>& cancelled, const QString& path, const QString& company, QString& html, QString& error) {
+                         const std::shared_ptr<std::atomic<bool>>& cancelled, const QString& path, const QString& company, QString& html, QJsonArray& nativeBlocks, QString& error) {
         QTemporaryDir staging;
         QFile resource(":/report-center/appendix.py"), script(staging.filePath("appendix.py"));
         if (!staging.isValid() || !resource.open(QIODevice::ReadOnly) || !script.open(QIODevice::WriteOnly)
@@ -120,7 +120,7 @@ class IntegratedReportGenerator {
         }
         const QString id = QUuid::createUuid().toString();
         const QJsonObject input{{"requestId",id},{"parser",parser},{"path",path},
-            {"company",company},{"hideCompany",request.hideCompany}};
+            {"company",company},{"hideCompany",request.hideCompany},{"includeNative",request.format=="docx"}};
         QProcess process;
         process.start(python,{"-I","-B","-S",script.fileName()});
         if (!process.waitForStarted(5000)) { error = QStringLiteral("无法启动附件组件。"); return false; }
@@ -138,6 +138,10 @@ class IntegratedReportGenerator {
             error = result.value("message").toString(QStringLiteral("附件生成失败。")); return false;
         }
         html = result.value("html").toString();
+        if(request.format=="docx"){
+            if(!result.value("nativeBlocks").isArray()){error=QStringLiteral("附件原表模型缺失，未使用HTML转写替代。");return false;}
+            nativeBlocks=result.value("nativeBlocks").toArray();
+        }
         return !html.isEmpty();
     }
 #ifdef CAISHUI_BUSINESS_ENGINE
@@ -392,6 +396,7 @@ public:
         appendix.company=company;appendix.period=QStringLiteral("各上传文件原资料期间，见所属分析章节");
         QString attachment=QStringLiteral("<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>body{margin:24px;font:14px/1.75 'Microsoft YaHei',sans-serif;color:#17212b}h1,h2{color:#163a5f}section{margin:24px 0}.source-table{overflow:auto;max-width:100%}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border:1px solid #c7d9ee;padding:8px;min-width:90px;vertical-align:top;white-space:pre-wrap}th{background:#edf4fb}td{max-width:420px;overflow-wrap:anywhere}.cell-format{display:block;font-size:11px;color:#596572}code{white-space:pre-wrap}a:focus-visible,.source-table:focus-visible{outline:2px solid #1768b3}@media print{.source-table{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}</style></head><body><p>完整展示上传工作表的原行列数据；公式只展示文件中的缓存值，未重新计算。原文件未嵌入报告。</p>");
         QStringList allFiles;for(const QString& path:request.financialFiles+request.invoiceFiles)if(!path.isEmpty()&&!allFiles.contains(path))allFiles<<path;
+        if(request.format=="docx"&&!allFiles.isEmpty())appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",QStringLiteral("完整展示上传工作表的原行列数据；公式只展示文件中的缓存值，未重新计算。原文件未嵌入报告。")}});
         int goodFiles=0,failedFiles=0;
         for(int fileIndex=0;fileIndex<allFiles.size();++fileIndex){
             if(!Active(request,draft,cancelled)){draft.error=QStringLiteral("附件读取已取消或授权失效。");return draft;}
@@ -399,7 +404,11 @@ public:
             const QString role=request.financialFiles.contains(path)?QStringLiteral("财务资料"):QStringLiteral("发票资料");
             const QString name=request.hideCompany?role+QString::number(fileIndex+1):QFileInfo(path).fileName();
             attachment+="<section class='source-file'><h1>"+name.toHtmlEscaped()+"</h1><p>"+role+"</p>";
-            QString content,error;bool ok=false;
+            if(request.format=="docx"){
+                appendix.nativeWordBlocks.append(QJsonObject{{"kind","heading"},{"level",2},{"text",name},{"anchor",""}});
+                appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",role}});
+            }
+            QString content,error;QJsonArray nativeContent;bool ok=false;
             if(!draft.checkedFiles.contains(path))error=QStringLiteral("未获资料所属模块授权，未读取此文件。");
             else if(unavailable.contains(path))error=unavailable.value(path);
             else if(QFileInfo(path).suffix().compare("pdf",Qt::CaseInsensitive)==0){
@@ -407,29 +416,37 @@ public:
                 BusinessWorkbookReader reader;FinancialWorkbook workbook;
                 if(reader.Read(path,workbook,error)){
                     content=QStringLiteral("<p>PDF提取数据：以下是文本型PDF读取器重建的行列，非原页版式；扫描图片不支持。</p>");
+                    if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","paragraph"},{"text",QStringLiteral("PDF提取数据：以下是文本型PDF读取器重建的行列，非原页版式；扫描图片不支持。")}});
                     for(int sheetIndex=0;sheetIndex<workbook.SheetCount();++sheetIndex){
                         const auto* sheet=workbook.SheetAt(sheetIndex);
                         QString sheetName=sheet->Name();if(request.hideCompany&&!company.isEmpty())sheetName.replace(company,QStringLiteral("****公司"));
                         content+="<h2>"+sheetName.toHtmlEscaped()+"</h2><div class='source-table' tabindex='0'><table>";
+                        if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","heading"},{"level",3},{"text",sheetName},{"anchor",""}});
+                        QJsonArray nativeRows;
                         for(int row=0;row<sheet->lastRow();++row){
                             content+="<tr><th>"+QString::number(row+1)+"</th>";
+                            QJsonArray nativeRow;if(request.format=="docx")nativeRow.append(QJsonObject{{"text",QString::number(row+1)},{"header",true}});
                             for(int col=0;col<sheet->lastColumn();++col){
                                 QString value=sheet->cellType(row,col)==FinancialCellNumber?QString::number(sheet->readNumber(row,col),'g',17):sheet->readText(row,col);
                                 if(request.hideCompany&&!company.isEmpty())value.replace(company,QStringLiteral("****公司"));
                                 content+="<td>"+value.toHtmlEscaped()+"</td>";
+                                if(request.format=="docx")nativeRow.append(QJsonObject{{"text",value}});
                             }
                             content+="</tr>";
+                            if(request.format=="docx")nativeRows.append(nativeRow);
                             if(content.size()>40*1024*1024 || !Active(request,draft,cancelled)){error=QStringLiteral("PDF附件超过范围或已取消，未截断展示。");break;}
                         }
                         content+="</table></div>";if(!error.isEmpty())break;
+                        if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","table"},{"rows",nativeRows}});
                     }
                     ok=error.isEmpty();
                 }
 #else
                 error=QStringLiteral("当前UI壳未启用PDF资料读取。");
 #endif
-            }else ok=ReadAppendix(request,draft,cancelled,path,company,content,error);
-            if(ok){attachment+=content;++goodFiles;}else{attachment+="<p class='source-error'>"+error.toHtmlEscaped()+"</p>";++failedFiles;}
+            }else ok=ReadAppendix(request,draft,cancelled,path,company,content,nativeContent,error);
+            if(ok){attachment+=content;++goodFiles;if(request.format=="docx")for(const auto& block:nativeContent)appendix.nativeWordBlocks.append(block);}
+            else{attachment+="<p class='source-error'>"+error.toHtmlEscaped()+"</p>";++failedFiles;if(request.format=="docx")appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",error}});}
             attachment+="</section>";
             if(attachment.size()>60*1024*1024){draft.error=QStringLiteral("完整附件超过支持范围，请缩小明细范围后重试。");return draft;}
         }
@@ -453,7 +470,9 @@ public:
         if (QFileInfo::exists(destination) || !QDir().mkpath(QFileInfo(destination).absolutePath())) { error=QStringLiteral("报告目标已存在或目录不可写。"); return false; }
         QByteArray bytes;
         if(request.format=="docx"){
-            if(!IntegratedWordRenderer::Build(draft.document,bytes,error,[&]{return Active(request,draft,cancelled);}))return false;
+            const QJsonArray* sourceTables=nullptr;for(const auto& section:draft.sections)if(section.id=="appendix")sourceTables=&section.nativeWordBlocks;
+            if(!sourceTables){error=QStringLiteral("Word附件章节缺失，未保存不完整报告。");return false;}
+            if(!IntegratedWordRenderer::Build(draft.document,bytes,error,[&]{return Active(request,draft,cancelled);},nullptr,nullptr,sourceTables))return false;
         }else if(request.format=="html")bytes=draft.document.toUtf8();
         else{error=QStringLiteral("不支持的报告格式。");return false;}
         if(!Active(request,draft,cancelled)||Fingerprint(draft.checkedFiles)!=draft.fingerprint){error=QStringLiteral("输入或授权已改变，未发布报告。");return false;}

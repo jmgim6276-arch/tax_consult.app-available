@@ -8,6 +8,7 @@
 #include <QtGui/private/qzipreader_p.h>
 #include "reportwordwriter.h"
 #include "integratedwordrenderer.h"
+#include "wordrenderjob.h"
 
 class ReportWordTest:public QObject {
     Q_OBJECT
@@ -16,6 +17,35 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void ownedProcessStartupFailureIsReaped(){
+        QProcess process;WordRenderJob job(process);QString error;QVERIFY2(job.Prepare(error),qPrintable(error));
+        process.start("Z:/missing-word-renderer.exe");QVERIFY(!process.waitForStarted(5000));
+        QVERIFY(job.Stop());QCOMPARE(process.state(),QProcess::NotRunning);
+    }
+    void stoppedRootCannotJoinAndIsReaped(){
+#ifdef Q_OS_WIN
+        QProcess process;WordRenderJob job(process);QString error;QVERIFY(job.Prepare(error));
+        process.start(QDir(QString::fromLocal8Bit(qgetenv("SystemRoot"))).filePath("System32/cmd.exe"),{"/c","exit","0"});
+        QVERIFY(process.waitForStarted(5000));const auto native=process.pid();QVERIFY(native);
+        QVERIFY(TerminateProcess(native->hProcess,1));QCOMPARE(WaitForSingleObject(native->hProcess,5000),DWORD(WAIT_OBJECT_0));
+        QVERIFY(!job.AttachAndResume(error));QVERIFY(!error.isEmpty());QVERIFY(job.Stop());QCOMPARE(process.state(),QProcess::NotRunning);
+#else
+        QSKIP("Windows-specific ownership failure gate");
+#endif
+    }
+    void nativeAppendixBypassesHtmlTables(){
+        const QString html=QStringLiteral("<html><head></head><body><header class='cover'><h1>综合报告</h1><p class='company'>匿名合成</p><dl></dl><p class='cover-foot'>合成说明</p></header><main><section class='chapter' data-report-key='appendix' data-status='ready'><div class='chapter-head'><h2>一、附件</h2><span>已生成</span></div><p class='context'>合成期间</p><iframe srcdoc=\"&lt;html&gt;&lt;body&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;HTML中转哨兵&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;\"></iframe></section></main><footer><p>合成声明</p></footer><script>document.documentElement.dataset.integratedReportReady='true';</script></body></html>");
+        QJsonArray row{QJsonObject{{"text",QStringLiteral("原表业务文字格式：保留")}},QJsonObject{{"text","0"}},QJsonObject{{"text","-12.50"}},QJsonObject{{"text","001234"}},QJsonObject{{"text","00:00:00"}}};
+        QJsonArray blocks{QJsonObject{{"kind","table"},{"rows",QJsonArray{row}}}};const QJsonArray frozen=blocks;int calls=0;
+        QByteArray output;QString error;QJsonObject snapshot;
+        QVERIFY2(IntegratedWordRenderer::Build(html,output,error,[&]{if(++calls==2)blocks.append(QJsonObject{{"kind","paragraph"},{"text","later-mutable-state"}});return true;},nullptr,&snapshot,&blocks),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);const QByteArray xml=zip.fileData("word/document.xml");
+        QVERIFY(!xml.contains(QStringLiteral("HTML中转哨兵").toUtf8()));
+        QVERIFY(xml.contains(QStringLiteral("原表业务文字格式：保留").toUtf8()));QVERIFY(xml.contains("001234"));QVERIFY(xml.contains("00:00:00"));
+        QVERIFY(!xml.contains("later-mutable-state"));QVERIFY(calls>=2);
+        QCOMPARE(snapshot["sections"].toArray().first().toObject()["blocks"].toArray(),frozen);
+        QVERIFY(snapshot["audit"].toObject()["nativeAppendixDirect"].toBool());
+    }
     void nativePackagePreservesSpecialValues(){
         const QString text=QStringLiteral("零 0 负数 -12.50 前导零 00123 日期 2025-12-31 时间 00:00:00 <&> 引号\" 中文 😀");
         QJsonArray rows{QJsonArray{QJsonObject{{"text",text}}}};
@@ -71,8 +101,12 @@ private slots:
         const QString source=QString::fromLocal8Bit(qgetenv("WORD_HTML_REFERENCE"));
         if(source.isEmpty())QSKIP("Actual browser cancellation requires a frozen anonymous WORD_HTML_REFERENCE");
         QFile file(source);QVERIFY(file.open(QIODevice::ReadOnly));QByteArray output;QString error;int checks=0;QElapsedTimer time;time.start();
-        QVERIFY(!IntegratedWordRenderer::Build(QString::fromUtf8(file.readAll()),output,error,[&]{return ++checks<2;}));
-        QVERIFY2(checks>=2,qPrintable(error));QVERIFY(output.isEmpty());QVERIFY(error.contains(QStringLiteral("取消")));QVERIFY(time.elapsed()<15000);
+        const QString html=QString::fromUtf8(file.readAll());
+        for(int attempt=0;attempt<3;++attempt){
+            checks=0;time.restart();
+            QVERIFY(!IntegratedWordRenderer::Build(html,output,error,[&]{return ++checks<2;}));
+            QVERIFY2(checks>=2,qPrintable(error));QVERIFY(output.isEmpty());QVERIFY(error.contains(QStringLiteral("取消")));QVERIFY(time.elapsed()<15000);
+        }
     }
 };
 QTEST_APPLESS_MAIN(ReportWordTest)

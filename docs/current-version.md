@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-27 Word 用户反馈修复进行中
+
+本模块本轮检查点 `checkpoint/20261027-report-center-word-feedback`，base／源码回退 `90cede0ee2655374fc55b6dec54d4abe26095102`。独立分支 `codex/report-center-word-feedback-20261027` 叠加 PR159，目标 `codex/report-center-word-20261026`，依赖159→158→157→155均不合并。修复圆环中心、六评分条图片和财务指标行；综合 HTML／Word 仅删指定两块，附件从冻结原表模型直写 Word，HTML 隐藏格式码。算法、公共 reader 和独立报告不变。详见[本轮记录](report-center-word-feedback-20261027.md)。
+
+业务31P、Word16P、附件12P、删文3P及最小采集七信号通过；真实取消三次保留15秒门槛，原约63秒失败留档。三组同源 HTML／WPS 六图经 fresh review 仅局部 `ship`；整本分页和附件视觉待核定，不复用旧93页结论。
+
+Runtime pending:`checkpoint/20261027-report-center-word-feedback`，新完整候选拟 `Caishui_20261027_report_center_word_feedback_01`，尚未固定清单和运行验收。旧 Word_01 回退 source f902d8d26faf234b36322cd6a3a2935a54b8e090、manifest0b62c41b32b95bab877151fda71e8114745d9665df0031cce459725ef609ebb3、EXEa60253e346113ec4fab71319790e120daf9870be0bad358294ecec8e7c3ee17b不变；两 worker／养老金503数据沿用。下一步固定源码交协调复核 Job 生命周期，完成有限整本视觉及新旧完整包前后校验，再交内部试用。Word普通打印仍未验，无合并、客户发布或旧证据清理授权。
+
 本页维护统一源码、实际运行入口和协调地址。合并授权与来源见[Issue99](https://github.com/jmgim6276-arch/caishui-suiyue/issues/99)；此前各模块阶段保留在[整合前版本记录](current-version-pre-integration-20261023.md)，不据其历史状态选择当前源码。
 
 ## 唯一现役检查点与运行包

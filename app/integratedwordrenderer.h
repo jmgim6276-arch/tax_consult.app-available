@@ -2,6 +2,7 @@
 #define INTEGRATEDWORDRENDERER_H
 #include <QByteArray>
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QString>
 #include <functional>
 
@@ -12,6 +13,6 @@ public:
     static bool Browser(QString& path, QJsonObject& identity, QString& error);
     static bool Build(const QString& html, QByteArray& package, QString& error,
                       const std::function<bool()>& active, QJsonObject* evidence=nullptr,
-                      QJsonObject* collectedSnapshot=nullptr);
+                      QJsonObject* collectedSnapshot=nullptr,const QJsonArray* nativeAppendix=nullptr);
 };
 #endif

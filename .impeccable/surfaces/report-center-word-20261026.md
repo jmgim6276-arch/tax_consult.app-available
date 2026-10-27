@@ -2,7 +2,7 @@
 
 Mode: Operate（报告中心）与 Read（原生 DOCX）。本轮是既有界面和已验蓝白报告的功能扩展，code-led，无新视觉世界或批准 comp。
 
-用户已批准原生 DOCX 推荐路线：正文、标题、表格可编辑，图表嵌入 PNG，并要求 Word／WPS 核验。保留封面、二级可续页目录及八章顺序与全部分析内容；不恢复商品周转。首次打开或修改正文后更新整个目录。两软件原生结构与核心功能已分别实测，Word 普通打印／PDF 仍未验。
+用户已批准原生 DOCX 推荐路线：正文、标题、表格可编辑，图表嵌入 PNG，并要求 Word／WPS 核验。保留封面、二级可续页目录及八章顺序；分析正文仅按后文用户反馈指定的综合副本目标删除两处，其余内容保留，不恢复商品周转。首次打开或修改正文后更新整个目录。旧检查点的两软件原生结构与核心功能已分别实测，Word 普通打印／PDF 仍未验；本轮核验边界见末段。
 
 报告中心只增加格式选择、Word 说明、对应生成状态与默认应用打开。HTML 默认。取消、格式变化、输入变化与撤权使旧结果失效。沿用原 Qt Widgets 版式、配色、按钮及滚动输入区；不扩大改造既有灰色分组或其他模块。
 
@@ -14,7 +14,7 @@ DOCX 沿用蓝色 163A5F、正文 17212B、淡蓝表头 EDF4FB 与边线 C7D9EE�
 
 全本审查历史不覆盖：原84页 `build/word-full-finish-review.md` 为 `fix`；随后93页 `build/word-layout-final/finish-review.md` 为 `fix`，F2版权、F3图块尺度、F4范围分隔 resolved，仍有F1。最终 `build/word-layout-f1/finish-review.md`／`visual-review.json` 为有限 `ship`：F1a–d均resolved，未发现这些修复引入的材料回归。评审者新读35页（2、3、28、30、31、52–81），其余58页经 `page-comparison-footer.json` 的有序字符／几何／非文字对象／原图流0.01pt匹配复用前次完整93页审查；不称为全新独立全本阅读。F1e按已批准继承边界处理；F2／F3沿用等价旧页的resolved，F4由新31页再次确认。源PNG内既有平截、重叠和低对比度仍为继承限制。
 
-固定 runtime/source 为 `f902d8d26faf234b36322cd6a3a2935a54b8e090`，标签 `checkpoint/20261027-report-center-word-layout`。有限结论绑定 `word-layout-f1` 的 pin／ledger／source-text-map／source-dom-inventory／page-comparison-footer／page-index：DOCX `d8f8497b…6b773`、PDF `03c38485…dfa65`、CLI `43a7c773…5311c`。当前源文件与冻结pin匹配；34源表→36原生表、875源格、29原PNG守恒。13P（含实际取消）与HTML→snapshot→DOCX三case是独立功能／内容证据，不能替代视觉或财税算法验证。
+历史固定 runtime/source 为 `f902d8d26faf234b36322cd6a3a2935a54b8e090`，标签 `checkpoint/20261027-report-center-word-layout`。有限结论绑定 `word-layout-f1` 的 pin／ledger／source-text-map／source-dom-inventory／page-comparison-footer／page-index：DOCX `d8f8497b…6b773`、PDF `03c38485…dfa65`、CLI `43a7c773…5311c`。当时源文件与冻结pin匹配；34源表→36原生表、875源格、29原PNG守恒。这组数值不描述本轮反馈修改后的源码或报告。13P（含实际取消）与HTML→snapshot→DOCX三case是独立功能／内容证据，不能替代视觉或财税算法验证。
 
 真实 Word NoPdf为88页、WPS原生PDF为93页；本固定参考均8章／36表／29图，目录物理第2页、保存重开通过。Word显示未经授权，原生PDF仍阻塞，正式Word图0/3；WPS评分不代验Word普通打印或完整双软件打印兼容性。
 
@@ -23,3 +23,17 @@ DOCX 沿用蓝色 163A5F、正文 17212B、淡蓝表头 EDF4FB 与边线 C7D9EE�
 预算分批保留：小样WPS3/3、正式Word0/3、UI2/2；全本84页、93页和最终35页补图各按精确协调ACK登记，不重置或互相折抵。一次Word诊断调用自动输出2区域，实际2图，含账户仅私有，不作评审或公开依据。本documenter没有新截图或渲染。最终设计归档见 `build/word-documenter-final.md`。
 
 本轮为 Windows Qt 原生界面，Impeccable HTML/CSS detector 无原生判定能力；由实际原生截图与 finish reviewer 核对。先前 sidecar 漂移和 Platform 不识别保持原样，不顺带修复。
+
+## 2026-10-27 用户反馈修正（当前源码）
+
+仍为普通 Read 模式扩展，保留既有白纸、深蓝编号标题、Microsoft YaHei 与原生可编辑文字／表格；未选择新视觉世界、未新增系统 token 或装饰资产。
+
+评分环现在将 canvas 与中心分数／满分说明一起合成为一张 PNG，修复此前中心文字缺失、落在图外的导出缺陷，不能将该问题归为继承源图限制。六个评分条分别合成得分、权重与比例进度图；每个小标题保留为独立的原生编号标题，在图外可编辑。财务 `data-card` 的名称、数值及可选累计说明依语义合成一个原生段落，保留符号、单位与来源文字；writer 为指标段落设置 keepLines。已有图表 PNG 仍按原字节放置；上述组合图是从同一源 DOM 的实际样式生成，非新主题设计。具体实现为 `app/report-center-word.js`、`app/report-center-word-visuals.js`、`app/reportwordwriter.cpp`。
+
+综合 HTML 与 Word 共同使用 `IntegratedReportDocument::AudienceCopy` 的受限删除：仅 `closure` 移除精确段落“来源：cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked。保留原版报告逻辑和措辞；未据此核准现行政策或个案适用性。”；仅 `equity` 移除 id 为 `smart-tax-context` 的“本次分析参数与口径”section。企业科目建议的其他口径、股权其他分析、外层参数与全报告声明保留。删除清单记录目标、字符数与哈希；`build/business-regression-final/direct-word-deletions.json` 为本轮两项记录。独立原报告、解析器与财税算法没有因此改动。
+
+附件由 `app/report-center-appendix.py` 在同次只读解析中同时产出 HTML 与原生 Word 块，二者共享单元格值处理；Word 使用原生块，不读取附件 HTML 生成表格。`app/integratedwordrenderer.cpp` 在渲染前冻结块数组、移除附件 iframe，之后直接写入附件章节；缺失模型或章节时失败，不回退到 HTML。表格保留全部已读取工作表的行列范围、空白单元格、原行号／列号及已取得的隐藏标记，空表也保留标题与状态；宽表沿用既有横向分组与重复首列。原表数据可编辑，但不复刻 Excel 合并、字体或打印版式，Word 不保留可计算公式。公式展示缓存值，无缓存明确提示“公式无缓存值（未重算）”；HTML 继续提供公式详情，去掉自动生成的“格式：…”显示代码，不删除普通业务文字。文本型 PDF 附件仍是原读取器重建的行列，不能称为原页版式。
+
+源码／功能证据已查阅：`build/presentation-final.log` 为3P／0F，`build/appendix-full-green-02.log` 为12项通过，`build/native-appendix-green-02.log` 确认附件绕过HTML且使用冻结模型，`build/business-regression-final.log` 为31P／0F，`build/minimal-final-02/checks.json` 七项通过；这是已有记录，本documenter未重跑。证据不替代真实全本视觉、所有Excel格式或财税计算有效性验收。
+
+本轮 fresh finish review `build/feedback-finish-review.md` 为 `ship`，严格限定评分环、六评分条与财务指标。评审者完整读取用户三张反馈图及 `build/paired-six-capture/` 的六张配对图，并核对冻结输入、摘录与20个源码／测试哈希。HTML与Word摘录来自同一冻结HTML；原独立Word和HTML时间不同，不能断言二者重算值相同。配对HTML实际CSS视口1256×808（图像1280×900）；WPS12.1.0.29161原生PDF摘录仅物理第3页，144dpi。局部环中心64／满分100分、六条分值与权重、四项财务名称／数值／累计说明均通过配对核对，原深浅色与图形模式保留。完整报告分页、封面／目录、真实跨页标题绑定、直接原表附件版式、综合删除／格式代码的视觉检查及Microsoft Word原生打印均不属于六图结论，仍待独立核验。本documenter未开浏览器、未渲染或增加截图；后续源码或布局变化须重查对应证据。

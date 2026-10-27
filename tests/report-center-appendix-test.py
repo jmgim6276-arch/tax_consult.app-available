@@ -18,6 +18,26 @@ spec.loader.exec_module(appendix)
 
 
 class AppendixTest(unittest.TestCase):
+    def test_html_does_not_display_format_codes(self):
+        result = appendix.run(dict(parser=self.parser, path=str(self.path), requestId="no-format-code"))
+        self.assertNotIn("class='cell-format'", result["html"])
+        self.assertNotIn("格式：0.00%", result["html"])
+
+    def test_native_tables_come_from_all_original_sheets(self):
+        result = appendix.run(dict(parser=self.parser, path=str(self.path), requestId="native", includeNative=True))
+        blocks = result["nativeBlocks"]
+        tables = [b["rows"] for b in blocks if b["kind"] == "table"]
+        self.assertEqual(len(tables), 3)
+        self.assertEqual(tables[0][1][1]["text"], "匿名测试企业")
+        self.assertEqual(tables[0][1][2]["text"], "001234")
+        self.assertEqual(tables[0][1][3]["text"], "0")
+        self.assertEqual(tables[0][1][4]["text"], "-12.5")
+        self.assertEqual(tables[0][2][2]["text"], "公式无缓存值（未重算）")
+        self.assertEqual(tables[0][2][0]["text"], "2（原隐藏）")
+        self.assertEqual(tables[1][3][3]["text"], "完整保留末单元格")
+        self.assertTrue(any(b.get("text") == "未参与分析的表" for b in blocks))
+        self.assertTrue(any(b.get("text") == "空表" for b in blocks))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -74,8 +94,9 @@ class AppendixTest(unittest.TestCase):
     def test_full_sheets_hidden_metadata_and_formula_without_cache(self):
         result = appendix.run(dict(parser=self.parser, path=str(self.path), requestId="fixture"))
         self.assertEqual(result["sheets"], 3)
-        for value in ["未参与分析的表", "完整保留末单元格", "原深度隐藏工作表", "空表", "原隐藏", "公式无缓存值", "001234", "-12.5", "2025-12-31", "A4:C4", "0.00%"]:
+        for value in ["未参与分析的表", "完整保留末单元格", "原深度隐藏工作表", "空表", "原隐藏", "公式无缓存值", "001234", "-12.5", "2025-12-31", "A4:C4"]:
             self.assertIn(value, result["html"])
+        self.assertNotIn("class='cell-format'", result["html"])
         self.assertIn("&lt;script&gt;", result["html"])
         self.assertNotIn("<script>", result["html"])
 

@@ -6,6 +6,9 @@
         document.open();document.write('<!doctype html><html><head><meta charset="utf-8"></head><body><pre id="report-word-result">'+encoded+'</pre></body></html>');document.close();
     };
     try {
+        // Native-only appendices can finish without any iframe await. Wait for
+        // parsing to finish before document.open() replaces the result document.
+        if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
         for(let elapsed=0;document.documentElement.dataset.integratedReportReady!=='true';elapsed+=100){
             if(elapsed>=12000)throw new Error('报告内容或标题尚未就绪');
             await delay(100);
@@ -20,6 +23,7 @@
         }
         const snapshot={schemaVersion:1,cover:{title:document.querySelector('.cover h1')?.innerText,subtitle:document.querySelector('.cover .subtitle')?.innerText,company:document.querySelector('.cover .company').innerText,fields:Array.from(document.querySelectorAll('.cover dl>div')).map(n=>({label:n.querySelector('dt').innerText,value:n.querySelector('dd').innerText})),note:document.querySelector('.cover-foot').innerText},globalContext:document.querySelector('main>.context')?.innerText||'',documentNotes:Array.from(document.querySelectorAll('body>footer>p')).map(n=>n.innerText),sections:[],audit:{charts:[],tables:0,cells:0,fonts:[],presentationMarkers:0,rangeRows:0}};
         snapshot.audit.listRows=0;
+        snapshot.audit.visuals=[];snapshot.audit.metrics=[];
         const normalizedMarkers=new WeakSet();
         function numericBadge(node){
             if(node.nodeType!==1||!/^\d{1,2}$/.test(node.textContent.trim())||Number(node.textContent.trim())<1||!['rounded-full','step-number','step-icon'].some(c=>node.classList.contains(c)))return false;
@@ -114,6 +118,27 @@
             const outline=(window.integratedReportOutline||[]).find(n=>n.key===key);
             const headingMap=new Map();
             (outline?outline.headings:[]).forEach(h=>{const anchor=doc.getElementById(h.anchor);if(anchor)headingMap.set(anchor.parentElement,h);});
+            const visualHeadings=new Map();
+            if(key==='health'){
+                const ring=doc.getElementById('overallScoreChart');
+                if(ring){
+                    const wrapper=ring.parentElement;
+                    if(wrapper.querySelectorAll('canvas').length!==1||!Array.from(wrapper.children).some(n=>n!==ring&&n.innerText.trim()))throw new Error('评分环图结构无法完整转换');
+                    const captured=await window.integratedWordVisuals.capture(wrapper);
+                    const block={kind:'image',png:captured.png,alt:'',chartId:'overallScoreChartComposite',engine:'dom',visualRole:'health-ring',sourceText:captured.text};
+                    images.set(wrapper,block);snapshot.audit.visuals.push({section:key,id:block.chartId,role:block.visualRole,text:captured.text,width:captured.width,height:captured.height});
+                }
+                let index=0;
+                for(const bar of doc.querySelectorAll('.progress-bar')){
+                    const card=bar.parentElement,heading=card.querySelector('h4'),line=card.firstElementChild;
+                    if(!heading||!line.contains(heading)||heading.parentElement===line)throw new Error('详细评分条结构无法完整转换');
+                    const captured=await window.integratedWordVisuals.capture(card,{omit:heading.parentElement,align:line});
+                    const block={kind:'image',png:captured.png,alt:'',chartId:'health-score-bar-'+(++index),engine:'dom',visualRole:'score-bar',sourceText:captured.text};
+                    images.set(card,block);visualHeadings.set(card,heading);
+                    const fill=bar.querySelector('.progress-value');
+                    snapshot.audit.visuals.push({section:key,id:block.chartId,role:block.visualRole,text:captured.text,width:captured.width,height:captured.height,barWidth:bar.getBoundingClientRect().width,fillWidth:fill?fill.getBoundingClientRect().width:0});
+                }
+            }
             function add(block){
                 if(block.kind==='paragraph'&&!block.text.trim())return;
                 if(block.kind==='paragraph'&&['financial','tax'].includes(key)&&/^(?:财务状况分析报告|税务风险评估报告)\s*©\s*\d{4}(?:\s*[|｜].*)?$/.test(block.text.trim()))block.role='closing';
@@ -150,8 +175,21 @@
                 if(node.nodeType!==1)return;
                 if(hidden(node)||icon(node)||['SCRIPT','STYLE','LINK','META','NOSCRIPT','TEMPLATE'].includes(node.tagName))return;
                 if(presentationBadge(node)){consumeBadge(node);return;}
-                if(images.has(node)){consumeTree(node);add(images.get(node));return;}
+                if(images.has(node)){
+                    const heading=visualHeadings.get(node);
+                    if(heading){const h=headingMap.get(heading);if(!h)throw new Error('评分条标题未进入编号体系');add({kind:'heading',level:h.level,text:headingTitle(cleanRuns(runs(heading)).map(r=>r.text).join(''),key),number:h.number,anchor:h.anchor});}
+                    consumeTree(node);add(images.get(node));return;
+                }
                 if(node.tagName==='TABLE'){consumeTree(node);table(node);return;}
+                if(key==='financial'&&node.classList.contains('data-card')){
+                    const parts=Array.from(node.children);
+                    if(parts.length>=2&&parts.length<=3&&parts[1].tagName==='P'&&['SPAN','STRONG'].includes(parts[0].tagName)&&(!parts[2]||parts[2].tagName==='SMALL')){
+                        const label=cleanRuns(runs(parts[1])),value=cleanRuns(runs(parts[0])),comparison=parts[2]?cleanRuns(runs(parts[2])):[];
+                        const values=[...label,{text:'：'},...value];if(comparison.length)values.push({text:'，'},...comparison);
+                        consumeTree(node);add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values,role:'metric'});
+                        snapshot.audit.metrics.push({section:key,label:label.map(r=>r.text).join(''),value:value.map(r=>r.text).join(''),comparison:comparison.map(r=>r.text).join('')});return;
+                    }
+                }
                 if(key==='financial'&&node.classList.contains('header')&&node.querySelector('.report-title')&&!node.querySelector('h1,h2,h3,h4,h5,h6')&&!Array.from(node.childNodes).some(n=>n.nodeType===3&&n.textContent.trim())){
                     const values=[];Array.from(node.children).forEach(part=>{const text=cleanRuns(runs(part));if(text.length){if(values.length)values.push({text:' · '});values.push(...text);}});
                     consumeTree(node);add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values,role:'report-header'});return;
