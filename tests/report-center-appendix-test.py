@@ -18,6 +18,35 @@ spec.loader.exec_module(appendix)
 
 
 class AppendixTest(unittest.TestCase):
+    def test_native_merge_ranges_keep_blank_coordinates(self):
+        for merges in ([], ["A1:C1"], ["A1:C1", "A3:B4"]):
+            with self.subTest(merges=merges):
+                workbook = Workbook(); sheet = workbook.active
+                sheet["A1"] = "合并标题"; sheet["A2"] = 0; sheet["C2"] = "普通单元格"; sheet["C4"] = "末格"
+                for area in merges: sheet.merge_cells(area)
+                workbook.save(self.path)
+                result = appendix.run(dict(parser=self.parser, path=str(self.path), requestId="native-merges", includeNative=True))
+                blocks = result["nativeBlocks"]
+                notes = [b["text"] for b in blocks if b["kind"] == "paragraph"]
+                if merges:
+                    expected = "原合并区域：" + "、".join(merges) + "；值保留在原起始单元格。"
+                    self.assertIn(expected, notes); self.assertIn(expected, result["html"])
+                else:
+                    self.assertFalse(any("原合并区域：" in n for n in notes))
+                rows = next(b["rows"] for b in blocks if b["kind"] == "table")
+                self.assertEqual((len(rows), len(rows[0])), (5, 4))
+                self.assertEqual(rows[1][1]["text"], "合并标题")
+                self.assertEqual([rows[1][c]["text"] for c in (2, 3)], ["", ""])
+                self.assertEqual(rows[2][1]["text"], "0"); self.assertEqual(rows[2][2]["text"], "")
+                self.assertEqual(rows[4][3]["text"], "末格")
+
+    def test_native_preserves_unavailable_merge_metadata_notice(self):
+        workbook = dict(sheets=[dict(name="旧格式表", lastRow=1, lastColumn=1, cells=[])])
+        blocks = []; content, _ = appendix.render(workbook, {}, "", False, native=blocks)
+        note = "按原单元格值展示；此格式的原行列隐藏状态、合并与显示格式未取得。公式不重新计算。"
+        self.assertIn(note, content)
+        self.assertTrue(any(b.get("text") == note for b in blocks))
+
     def test_html_does_not_display_format_codes(self):
         result = appendix.run(dict(parser=self.parser, path=str(self.path), requestId="no-format-code"))
         self.assertNotIn("class='cell-format'", result["html"])

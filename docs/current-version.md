@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-27 Word 原表合并范围复核修正
+
+本节更新下节反馈阶段：源码检查点 `checkpoint/20261027-report-center-word-merge-notes`，base／局部源码回退0c821ed7296fc20f725e6619272bc11e0c804502，仍为[Draft PR160](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/160)，目标与未合并依赖不变。协调P2发现直写附件漏合并范围说明；现保留原合并范围、起始值／空格坐标及元数据未取得说明，不仿造物理合并。2项新增测试先3F，修正后附件14P、完整业务31P；图文采集代码未变，docer复核，未扩大局部ship。
+
+Runtime pending:`checkpoint/20261027-report-center-word-merge-notes`，最终候选改独立 `Caishui_20261027_report_center_word_feedback_02`。01保留且不交付（0c821ed、manifest8eaf7b9d7752a49157b61020df0d2f9e2d7c5353041389eb1a5eaadeafb8e22f、EXEb1148042dbcb9c11f0eb3844fc306c18436630f3fed2cc73ff490a61ac70ced6）；其完整清单／实际EXE健康／CHECK_COPY通过，页面helper因缺测试Qt5Test DLL启动失败留档，已仅在helper旁补同工具链DLL，未修改01。完整运行回退仍旧Word_01及下节固定身份。下一步02原生Excel/PDF样例与整本有限视觉、前后校验。0c821ed三项云端failure的实际annotations均为付款／消费额度未启动，非源测试执行；新head另核。
+
 ## 2026-10-27 Word 用户反馈修复进行中
 
 本模块本轮检查点 `checkpoint/20261027-report-center-word-feedback`，base／源码回退 `90cede0ee2655374fc55b6dec54d4abe26095102`。独立分支 `codex/report-center-word-feedback-20261027` 叠加 PR159，目标 `codex/report-center-word-20261026`，依赖159→158→157→155均不合并。修复圆环中心、六评分条图片和财务指标行；综合 HTML／Word 仅删指定两块，附件从冻结原表模型直写 Word，HTML 隐藏格式码。算法、公共 reader 和独立报告不变。详见[本轮记录](report-center-word-feedback-20261027.md)。

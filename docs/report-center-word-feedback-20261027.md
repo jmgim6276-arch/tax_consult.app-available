@@ -1,5 +1,11 @@
 # 报告中心 Word 用户反馈修复
 
+## 协调复核修正
+
+源码0c821ed的PR160复核发现附件合并范围说明遗漏（P2）；本轮只删除格式码并未授权删除该信息。新增单／多／无合并及空格、零值坐标用例先出现3项预期失败；最小补回原合并范围、起始值说明及元数据未知说明后，附件全14P、业务全31P通过。Word保留原网格和说明，不模拟物理合并。图形／指标代码未变，原局部ship不扩成附件视觉结论；documenter已复核。
+
+修正检查点 `checkpoint/20261027-report-center-word-merge-notes`，base0c821ed7296fc20f725e6619272bc11e0c804502，新完整候选改feedback_02，Runtime仍pending。feedback_01保留不交付，其实际EXE健康和CHECK_COPY通过；首次helper因缺测试Qt5Test DLL启动失败保留，已只在helper旁补工具链DLL，不污染产品包。最终02同源UI样例和整本有限复核待验。0c821ed三项云端failure已核annotations，均因付款／消费额度未启动；不算测试执行。
+
 任务：[Issue100](https://github.com/jmgim6276-arch/caishui-suiyue/issues/100)。用户提供 Word、HTML 与三张截图，确认附件直接展示可编辑原表、不嵌文件。本轮不改算法、公共 reader 或独立原版报告。
 
 ## 来源与行为

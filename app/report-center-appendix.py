@@ -107,9 +107,15 @@ def render(workbook, metadata, company="", hide=False, native=None):
             native.append(dict(kind="paragraph", text=state_label+" · 原行列范围："+str(rows)+" 行 × "+str(columns)+" 列"))
             native_rows.append([dict(text="原行号", header=True)]+[dict(text=column_name(c)+("（原隐藏）" if any(lo <= c <= hi for lo,hi in meta.get("hiddenColumns",[])) else ""), header=True) for c in range(1,columns+1)])
         if not meta:
-            add("<p>按原单元格值展示；此格式的原行列隐藏状态、合并与显示格式未取得。公式不重新计算。</p>")
+            note = "按原单元格值展示；此格式的原行列隐藏状态、合并与显示格式未取得。公式不重新计算。"
+            add("<p>" + note + "</p>")
+            if native is not None:
+                native.append(dict(kind="paragraph", text=note))
         if meta.get("merges"):
-            add("<p>原合并区域：" + clean("、".join(meta["merges"])) + "；值保留在原起始单元格。</p>")
+            note = "原合并区域：" + "、".join(meta["merges"]) + "；值保留在原起始单元格。"
+            add("<p>" + clean(note) + "</p>")
+            if native is not None:
+                native.append(dict(kind="paragraph", text=plain(note)))
         add("<div class='source-table' tabindex='0' aria-label='工作表数据，可横向滚动'><table><thead><tr><th scope='col'>原行号</th>")
         for column in range(1, columns + 1):
             hidden = any(lo <= column <= hi for lo, hi in meta.get("hiddenColumns", []))
