@@ -39,11 +39,11 @@ private slots:
         QVERIFY2(!report->property("reportCenterBusy").toBool(),"UI worker timeout");
         const QString status=report->findChild<QLabel*>("integratedReportStatus")->text();QVERIFY2(opened.size()==1,qPrintable(status));
         const QString path=opened.first().toLocalFile();QVERIFY(path.endsWith(".docx"));QZipReader zip(path);const QByteArray xml=zip.fileData("word/document.xml");
-        QVERIFY(xml.contains(" TOC "));QCOMPARE(xml.count("w:pStyle w:val=\"Heading1\""),8);QCOMPARE(xml.count("<w:drawing>"),29);
+        QVERIFY(xml.contains(" TOC "));QCOMPARE(xml.count("w:pStyle w:val=\"Heading1\""),8);QCOMPARE(xml.count("<w:drawing>"),35);
         QVERIFY(xml.count("<w:tbl>")>=34);QVERIFY(xml.contains(QStringLiteral("附件").toUtf8()));QVERIFY(xml.contains(QStringLiteral("经营优势与亮点").toUtf8()));
         QVERIFY(report->findChild<QPushButton*>("integratedOpen")->isEnabled());
         QSaveFile evidence(QDir(output).filePath("native-word-result.json"));QVERIFY(evidence.open(QIODevice::WriteOnly));
-        evidence.write(QJsonDocument(QJsonObject{{"passed",true},{"source",QString::fromLocal8Bit(qgetenv("SYY_ACCEPTANCE_SOURCE"))},{"package",root},{"docx",path},{"financialInput",pdfInput?"pdf":"xlsx"},{"chapters",8},{"images",29},{"tables",xml.count("<w:tbl>")},{"uiStatus",status},{"screenshots",0},{"method","Same-source native MainWindow/ReportCenterPage; package inputs/runtime; real installed Edge and native OOXML"}}).toJson());QVERIFY(evidence.commit());
+        evidence.write(QJsonDocument(QJsonObject{{"passed",true},{"source",QString::fromLocal8Bit(qgetenv("SYY_ACCEPTANCE_SOURCE"))},{"package",root},{"docx",path},{"financialInput",pdfInput?"pdf":"xlsx"},{"chapters",8},{"images",35},{"tables",xml.count("<w:tbl>")},{"uiStatus",status},{"screenshots",0},{"method","Same-source native MainWindow/ReportCenterPage; package inputs/runtime; real installed Edge and native OOXML"}}).toJson());QVERIFY(evidence.commit());
         QDesktopServices::unsetUrlHandler("file");
     }
 };

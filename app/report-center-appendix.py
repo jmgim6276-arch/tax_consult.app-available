@@ -69,12 +69,14 @@ def coordinate(reference):
     return int(match[2]), column
 
 
-def render(workbook, metadata, company="", hide=False):
-    def clean(value):
+def render(workbook, metadata, company="", hide=False, native=None):
+    def plain(value):
         value = str(value)
         if hide and company:
             value = value.replace(company, "****公司")
-        return html.escape(value, quote=True)
+        return value
+    def clean(value):
+        return html.escape(plain(value), quote=True)
     parts, length = [], 0
     def add(value):
         nonlocal length
@@ -99,10 +101,21 @@ def render(workbook, metadata, company="", hide=False):
         count += len(cells)
         add("<section class='source-sheet'><h2>" + clean(sheet["name"]) + "</h2><p>" + state_label +
             " · 原行列范围：" + str(rows) + " 行 × " + str(columns) + " 列 · 已读取 " + str(len(cells)) + " 个非空单元格</p>")
+        native_rows = [] if native is not None else None
+        if native is not None:
+            native.append(dict(kind="heading", level=3, text=plain(sheet["name"]), anchor=""))
+            native.append(dict(kind="paragraph", text=state_label+" · 原行列范围："+str(rows)+" 行 × "+str(columns)+" 列"))
+            native_rows.append([dict(text="原行号", header=True)]+[dict(text=column_name(c)+("（原隐藏）" if any(lo <= c <= hi for lo,hi in meta.get("hiddenColumns",[])) else ""), header=True) for c in range(1,columns+1)])
         if not meta:
-            add("<p>按原单元格值展示；此格式的原行列隐藏状态、合并与显示格式未取得。公式不重新计算。</p>")
+            note = "按原单元格值展示；此格式的原行列隐藏状态、合并与显示格式未取得。公式不重新计算。"
+            add("<p>" + note + "</p>")
+            if native is not None:
+                native.append(dict(kind="paragraph", text=note))
         if meta.get("merges"):
-            add("<p>原合并区域：" + clean("、".join(meta["merges"])) + "；值保留在原起始单元格。</p>")
+            note = "原合并区域：" + "、".join(meta["merges"]) + "；值保留在原起始单元格。"
+            add("<p>" + clean(note) + "</p>")
+            if native is not None:
+                native.append(dict(kind="paragraph", text=plain(note)))
         add("<div class='source-table' tabindex='0' aria-label='工作表数据，可横向滚动'><table><thead><tr><th scope='col'>原行号</th>")
         for column in range(1, columns + 1):
             hidden = any(lo <= column <= hi for lo, hi in meta.get("hiddenColumns", []))
@@ -112,6 +125,7 @@ def render(workbook, metadata, company="", hide=False):
         times = {(c["row"], c["column"]): c.get("time") for c in presentation.get("dates", [])}
         for row in range(1, rows + 1):
             add("<tr><th scope='row'>" + str(row) + ("（原隐藏）" if row in meta.get("hiddenRows", set()) else "") + "</th>")
+            native_row = [dict(text=str(row)+("（原隐藏）" if row in meta.get("hiddenRows", set()) else ""), header=True)] if native is not None else None
             for col in range(1, columns + 1):
                 key = row, col
                 cell, details, formula = cells.get(key, {}), extra.get(key, {}), formula_cells.get(key, {})
@@ -136,14 +150,18 @@ def render(workbook, metadata, company="", hide=False):
                 cached = details.get("cached", formula.get("cached", True))
                 if expression is not None and not cached:
                     value = "公式无缓存值（未重算）"
+                if native is not None:
+                    native_row.append(dict(text=plain(value)))
                 add("<td data-cell='" + column_name(col) + str(row) + "'>" + clean(value))
                 if expression is not None:
                     add("<details><summary>公式" + ("（缓存值）" if cached else "（无缓存）") + "</summary><code>=" + clean(expression) + "</code></details>")
-                if fmt and fmt != "General":
-                    add("<span class='cell-format' title='原显示格式'>格式：" + clean(fmt) + "</span>")
                 add("</td>")
+            if native is not None:
+                native_rows.append(native_row)
             add("</tr>")
         add("</tbody></table></div></section>")
+        if native is not None:
+            native.append(dict(kind="table", rows=native_rows))
     return "".join(parts), count
 
 
@@ -157,8 +175,12 @@ def run(request):
     if response.get("requestId") != request["requestId"] or response.get("status") != "ok":
         raise ValueError(response.get("error", {}).get("message", "附件读取响应无效"))
     metadata = xlsx_metadata(request["path"]) if request["path"].lower().endswith(".xlsx") else {}
-    body, cells = render(response["workbook"], metadata, request.get("company", ""), request.get("hideCompany", False))
-    return dict(status="ok", html=body, sheets=len(response["workbook"]["sheets"]), cells=cells)
+    native = [] if request.get("includeNative", False) else None
+    body, cells = render(response["workbook"], metadata, request.get("company", ""), request.get("hideCompany", False), native)
+    result = dict(status="ok", html=body, sheets=len(response["workbook"]["sheets"]), cells=cells)
+    if native is not None:
+        result["nativeBlocks"] = native
+    return result
 
 
 if __name__ == "__main__":

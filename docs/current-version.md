@@ -1,5 +1,40 @@
 # 当前版本与下次续做
 
+## 2026-10-28 Word 反馈修复内部验收入口
+
+当前本模块交付记录检查点 `checkpoint/20261028-report-center-word-feedback-delivery`，base／实际Runtime均 `f72945657a1a06806c8544af1fc1767641cd3e6e`（`checkpoint/20261028-report-center-word-binding`）。本检查点仅收尾文档，不冒称用文档head重建EXE；Draft PR160目标及159→158→157→155依赖不变，均未合并。
+
+独立完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261027_report_center_word_feedback_03`；manifest `55e599f8df15dabab8d365a82c5dd4d3a4fad2591f8f109fc43a59dec288efc0`、EXE `9171548713db36e49a6d4d3dd1f0fdbde6eaca50e4840e0f24a2b7f463de7ca5`。5572项前后校验、实际EXE健康／CHECK_COPY、同源原生页面xlsx/pdf各3P通过；页面helper不称实际EXE UI自动化。worker、养老金503资源及Qt5.9/MinGW5.3 Release -O2基线沿用旧Word_01，旧01/02/统一包均保留。
+
+桌面 `C:/Users/22865/Desktop/报告中心Word修复验收_20261028/开始报告中心验收.cmd`，同目录Word示例为已复核WPS保存副本，SHA `ae5ba0b3caaac989096f889a392789f92cb22b50ead59674b4cadeab65114ad4`。原始UI导出另留，打开／编辑后更新整个目录；示例不是原始导出字节。WPS91页34表35图／目录第2页，Word原始88页、WPS副本转Word91页，均保存重开通过，Word普通打印未验。
+
+最终有限 `ship`：F1/F2/F3评分resolved，45变化页新看，46页按有序文字／0.01pt几何／对象／原图流匹配旧已读页，逐页核新页脚；不是全91页重新阅读，也不是新旧同页号复用。完整旧93页fix、恢复评审事实及前期失败均保留。初报46变化/45复用已纠正；原表数据267坐标／350含表头、4表→6物理分列表，早期440误报不沿用。证据见[反馈交付](evidence/report-center-word-feedback-delivery-20261028.json)及[阶段记录](report-center-word-feedback-20261027.md)。
+
+本机Word17P、流程11P通过；业务31P／附件14P／删文3P为此前1cfc验证，未改其算法与解析。Runtime源码三项云端failure均已核为付款／额度导致未启动，文档head另查。不将云端失败报通过。源码局部回退f729456，完整运行回退旧Word_01/source f902d8d及既定三hash；下一步用户验收本桌面版本，未授权合并／客户发布，干净Windows、全主题／全产品与Word普通打印仍未验。
+
+
+## 2026-10-28 Word 语义分页修正
+
+检查点 `checkpoint/20261028-report-center-word-binding`，base／局部源码回退 `1cfc974f71bc6eccf8d641b313e03e8ddcd3b9a5`，继续 Draft PR160 及原未合并依赖。反馈02已通过5572项完整清单前后、实际EXE健康和CHECK_COPY、同源原生页面Excel/PDF各3P；WPS固定93页复核为fix，不交付。旧reviewer未落盘的结论不追认，新reviewer只读已有93张完成正式复核，要求健康标签、税务指标单元及核查列表编号的三项绑定修正。
+
+私有Word层完成集中修正，真实采集到原生OOXML回归先复现缺绑定，修正后Word17P／0F（包含三次实际取消）；三项Release构建通过。相同冻结诊断HTML的文字、表格、图形语义及图表数据／配置守恒，33图字节相同，两幅再次采集PNG不同，不称全图字节等价。原业务31P、附件14P、删文3P沿用1cfc阶段，本次不改计算／解析／删除边界。
+
+Runtime pending:`checkpoint/20261028-report-center-word-binding`，独立候选 `Caishui_20261027_report_center_word_feedback_03`。02保留：manifest `825e30307c975f8d762fbc019b4d89f9fc2dde8ebb9e2a1fa385ae8dd2c1f7ff`、EXE `70b4d426decfcbccc525dd8d8633b38c83ec697fa8ba89b8e60c8caf7d614b8c`。完整运行回退仍旧Word_01及下节身份。下一步固定03运行与新页数／变化范围，协调核定有限补图后交同一reviewer评分，再准备桌面内部验收入口；尚无最终ship或用户验收，Word普通打印仍未验，不合并或客户发布。
+
+## 2026-10-27 Word 原表合并范围复核修正
+
+本节更新下节反馈阶段：源码检查点 `checkpoint/20261027-report-center-word-merge-notes`，base／局部源码回退0c821ed7296fc20f725e6619272bc11e0c804502，仍为[Draft PR160](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/160)，目标与未合并依赖不变。协调P2发现直写附件漏合并范围说明；现保留原合并范围、起始值／空格坐标及元数据未取得说明，不仿造物理合并。2项新增测试先3F，修正后附件14P、完整业务31P；图文采集代码未变，docer复核，未扩大局部ship。
+
+Runtime pending:`checkpoint/20261027-report-center-word-merge-notes`，最终候选改独立 `Caishui_20261027_report_center_word_feedback_02`。01保留且不交付（0c821ed、manifest8eaf7b9d7752a49157b61020df0d2f9e2d7c5353041389eb1a5eaadeafb8e22f、EXEb1148042dbcb9c11f0eb3844fc306c18436630f3fed2cc73ff490a61ac70ced6）；其完整清单／实际EXE健康／CHECK_COPY通过，页面helper因缺测试Qt5Test DLL启动失败留档，已仅在helper旁补同工具链DLL，未修改01。完整运行回退仍旧Word_01及下节固定身份。下一步02原生Excel/PDF样例与整本有限视觉、前后校验。0c821ed三项云端failure的实际annotations均为付款／消费额度未启动，非源测试执行；新head另核。
+
+## 2026-10-27 Word 用户反馈修复进行中
+
+本模块本轮检查点 `checkpoint/20261027-report-center-word-feedback`，base／源码回退 `90cede0ee2655374fc55b6dec54d4abe26095102`。独立分支 `codex/report-center-word-feedback-20261027` 叠加 PR159，目标 `codex/report-center-word-20261026`，依赖159→158→157→155均不合并。修复圆环中心、六评分条图片和财务指标行；综合 HTML／Word 仅删指定两块，附件从冻结原表模型直写 Word，HTML 隐藏格式码。算法、公共 reader 和独立报告不变。详见[本轮记录](report-center-word-feedback-20261027.md)。
+
+业务31P、Word16P、附件12P、删文3P及最小采集七信号通过；真实取消三次保留15秒门槛，原约63秒失败留档。三组同源 HTML／WPS 六图经 fresh review 仅局部 `ship`；整本分页和附件视觉待核定，不复用旧93页结论。
+
+Runtime pending:`checkpoint/20261027-report-center-word-feedback`，新完整候选拟 `Caishui_20261027_report_center_word_feedback_01`，尚未固定清单和运行验收。旧 Word_01 回退 source f902d8d26faf234b36322cd6a3a2935a54b8e090、manifest0b62c41b32b95bab877151fda71e8114745d9665df0031cce459725ef609ebb3、EXEa60253e346113ec4fab71319790e120daf9870be0bad358294ecec8e7c3ee17b不变；两 worker／养老金503数据沿用。下一步固定源码交协调复核 Job 生命周期，完成有限整本视觉及新旧完整包前后校验，再交内部试用。Word普通打印仍未验，无合并、客户发布或旧证据清理授权。
+
 本页维护统一源码、实际运行入口和协调地址。合并授权与来源见[Issue99](https://github.com/jmgim6276-arch/caishui-suiyue/issues/99)；此前各模块阶段保留在[整合前版本记录](current-version-pre-integration-20261023.md)，不据其历史状态选择当前源码。
 
 ## 唯一现役检查点与运行包

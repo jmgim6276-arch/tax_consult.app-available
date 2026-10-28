@@ -109,19 +109,25 @@ private slots:
                 QString rest,moved,error;QVERIFY2(IntegratedReportBlocks::Split(expected,id=="financial"?"financial-summary":"tax-score",rest,moved,error),qPrintable(error));
                 QCOMPARE(Section(draft,id).html,rest);QCOMPARE(Section(draft,id=="financial"?"summary":"health").html,moved);
             }else{
-                if(id=="closure")expected.replace(QStringLiteral("企业注销清账分析报告"),QStringLiteral("企业科目建议报告"));
+                if(id=="closure"){
+                    expected.replace(QStringLiteral("企业注销清账分析报告"),QStringLiteral("企业科目建议报告"));
+                    expected.remove(QStringLiteral("<p>来源：cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked。保留原版报告逻辑和措辞；未据此核准现行政策或个案适用性。</p>"));
+                }
+                if(id=="equity")expected.remove(QRegularExpression("<section class='smart-tax-context' id='smart-tax-context'>[\\s\\S]*?</section>"));
                 QCOMPARE(Section(draft,id).html,expected);
             }
         }
 
 #endif
         QCOMPARE(draft.sections[0].id,QString("summary"));QCOMPARE(draft.sections[1].id,QString("health"));
+        QCOMPARE(draft.presentationChanges.size(),2);
         QVERIFY(!draft.document.contains("data-report-key='turnover'"));
         QVERIFY(!Section(draft,"financial").html.contains(QStringLiteral("4、总结")));
         QVERIFY(Section(draft,"summary").html.contains(QStringLiteral("风险与挑战")));
         QVERIFY(Section(draft,"health").html.contains("overallScoreChart"));
         QVERIFY(!Section(draft,"tax").html.contains("overallScoreChart"));
         QVERIFY(Section(draft,"appendix").html.contains(QStringLiteral("资产负债表")));
+        QVERIFY(!Section(draft,"appendix").html.contains("class='cell-format'"));
         QString error;
         const QString destination=QDir(artifacts).filePath("企业综合分析报告.html");QVERIFY2(IntegratedReportGenerator::Publish(request,draft,destination,{},error),qPrintable(error));
     }
@@ -130,6 +136,32 @@ private slots:
         request.includeEquity=false;draft=Build(request);QVERIFY(!draft.error.isEmpty());QVERIFY(draft.document.isEmpty());
         request.includeEquity=true;request.shareholders[0].share=59;draft=Build(request);QVERIFY(!draft.error.isEmpty());QCOMPARE(Section(draft,"equity").status,QString("error"));
         request=Request(false);request.financialFiles=QStringList{Path(QStringLiteral("损坏.xlsx"))};draft=Build(request);QVERIFY(draft.error.isEmpty());QCOMPARE(draft.ReadyCount(),1);QCOMPARE(Section(draft,"financial").status,QString("error"));QCOMPARE(Section(draft,"closure").status,QString("error"));
+    }
+    void nativeAppendixRetainsEverySourceCell(){
+        auto request=Request();request.format="docx";const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));
+        const auto& appendix=Section(draft,"appendix");QVERIFY(!appendix.nativeWordBlocks.isEmpty());
+        QList<QJsonArray> tables;for(const auto& value:appendix.nativeWordBlocks){const auto block=value.toObject();if(block["kind"].toString()=="table")tables<<block["rows"].toArray();}
+        int table=0,checkedCells=0;QStringList files=request.financialFiles+request.invoiceFiles;files.removeDuplicates();
+        for(const auto& path:files){
+            BusinessWorkbookReader reader;FinancialWorkbook workbook;QString error;QVERIFY2(reader.Read(path,workbook,error),qPrintable(error));
+            for(int index=0;index<workbook.SheetCount();++index){
+                const auto* sheet=workbook.SheetAt(index);QVERIFY(table<tables.size());const auto rows=tables[table++];
+                QCOMPARE(rows.size(),sheet->lastRow()+1);
+                for(int row=0;row<sheet->lastRow();++row){const auto cells=rows[row+1].toArray();QCOMPARE(cells.size(),sheet->lastColumn()+1);
+                    QVERIFY(cells[0].toObject()["text"].toString().startsWith(QString::number(row+1)));
+                    for(int column=0;column<sheet->lastColumn();++column){
+                        const QString value=cells[column+1].toObject()["text"].toString();
+                        if(sheet->cellType(row,column)==FinancialCellNumber){bool ok=false;const double actual=value.toDouble(&ok);QVERIFY(ok);QCOMPARE(actual,sheet->readNumber(row,column));}
+                        else QCOMPARE(value,sheet->readText(row,column));
+                        ++checkedCells;
+                    }
+                }
+            }
+        }
+        QCOMPARE(table,tables.size());QVERIFY(checkedCells>0);
+        Save("direct-word-source.html",draft.document);
+        Save("direct-word-appendix.json",QString::fromUtf8(QJsonDocument(appendix.nativeWordBlocks).toJson()));
+        Save("direct-word-deletions.json",QString::fromUtf8(QJsonDocument(draft.presentationChanges).toJson()));
     }
     void financialOnlyAndInvoiceOnly(){
         auto request=Request();request.includeEquity=false;request.invoiceFiles=QStringList{QString(),QString()};auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),6);

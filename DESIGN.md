@@ -609,12 +609,28 @@ U7 框架及视口证据见[U7 布局记录](docs/ui-redesign/U7_LAYOUT_EVIDENCE
 
 正文同时保留外层分析参数、章节状态与资料期间、notice 和全报告免责声明。仅去掉由原生标题编号替代的旧标题前缀及装饰步骤徽号；业务列表序号、短场景标记、财务值与附件坐标保留，并按语义与后文绑定。版权／免责声明随有效内容收拢，不通过删声明减少页数。范围组件的端点与行业范围以分隔符保持关系；原 HTML 已有的同级业务标题按批准边界保留，不趁本次导出改造源层级。
 
+**2026-10-27 用户反馈修正。** 当前综合报告另按用户指定移除企业科目建议中的一条来源说明，以及股权章节的“本次分析参数与口径”面板；其余正文、外层分析参数与全报告声明继续保留。删除仅作用于报告中心 HTML／Word 综合副本，独立报告及财税解析、算法不变。精确目标与源码依据见 [Word 表面约定](.impeccable/surfaces/report-center-word-20261026.md)。
+
+Word 评分环改为包含中心分数与满分说明的完整 PNG，修复此前只截 canvas 导致中心文字缺失的导出缺陷；六个详细评分条分别输出包含得分、权重和进度的 PNG，小标题仍是原生可编辑编号标题。原有配色与图形关系保留。财务指标改为原生“名称：数值，累计说明”段落，保留标签、单位和负号，并使同一段落的各行保持在一起；不再沿卡片子元素拆散阅读顺序。
+
+附件现在由同次只读工作表模型直接生成原生可编辑表格，Word 采集前去掉附件 iframe，并将已冻结的原表块交给 writer；不嵌原文件，也不经附件 HTML 转写。保留工作表、原行号／列号、空白单元格和已取得的隐藏状态；宽表继续采用既有横向分组规则。原合并区域以可编辑说明保留，值仍在原起始单元格，其他坐标保留空白；未取得元数据时也保留明确说明。“原表”指原始行列数据，不仿制 Word 物理合并或 Excel 字体、版式。公式使用文件缓存值，未缓存时明确提示且不重算；HTML 附件不再展示“格式：…”代码，仍保留单元格数据及公式详情。
+
+本轮 fresh finish review 为局部 `ship`，只覆盖评分环、六个评分条和财务指标：评审者完整核对用户三张反馈图与 `build/paired-six-capture/` 六张 HTML／WPS 配对图，结论见 `build/feedback-finish-review.md`。配对图来自同一冻结 HTML，WPS 图仅为三个原生摘录的物理第 3 页；不是全本分页或 Microsoft Word 打印证据。下列旧报告及包回执继续只绑定原检查点；本轮完整报告分页、标题与图形跨页关系、直接附件视觉和 Word 原生打印仍待独立核验，不能沿用旧 `ship` 或从六图外推。
+
 原五图限定 `ship` 继续仅覆盖 `.impeccable/review/` 中 `word-format-1248.png`、`word-format-1360.png` 两张 Qt 格式控件视口，以及 `word-sample-wps-cover.png`、`word-sample-wps-toc.png`、`word-sample-wps-wide-table.png` 三张 WPS 小样原生 PDF 的物理第 1／2／4 页。UI 源未改；`build/word-layout-f1/small-parts-identity.json` 证明当前 writer 小样的全部 9 个解压 parts 与 style-binding 小样相同。此等同性延续原五图结论，不增加全本视觉批准。
 
 全本证据分批保留：原 84 页完整审查为 `fix`，随后 93 页完整审查为 `fix` 且 F2／F3／F4 已解决；最终有限 Verdict Pass 为 `ship`，仅确认 F1a–d 及修复引入的回归，证据定位见 [交付证据索引](docs/evidence/report-center-word-delivery-20261027.json)，私有原评审为 `build/word-layout-f1/finish-review.md`。评审者逐张新读 35 页，其余 58 页以有序字符、几何、非文字对象和原图流在 0.01pt 精度的匹配复用前次已读记录；这不是全新独立阅读 93 页。F1e 同级 HTML H2 关系依明确协调 ACK 归为继承边界；F2／F3 保留旧 93 页 resolved，F4 在新第 31 页再次确认。结论绑定 runtime/source `f902d8d26faf234b36322cd6a3a2935a54b8e090` 对应的固定报告，不覆盖后续源码变更。
 
 真实 Word NoPdf 核心为 88 页、WPS 原生 PDF 为 93 页；固定参考均为八章、36 表、29 图、目录物理第 2 页并保存重开通过。Word 本机许可仍阻塞原生 PDF，正式 Word 图为 0/3，普通打印与完整双软件打印兼容性未验。独立完整包已完成本机限定验证并获协调批准内部试用，桌面入口已建立；PR159 仍为 Draft，用户尚未验收 Word 成品，不构成合并或客户发布。文档检查点与 runtime/source 分开。实际对照源码、图像与包回执边界见 [最终 Word 设计归档](build/word-documenter-final.md)，旧 [五图归档](build/word-documenter.md)保留为历史。
 
+
+### 2026-10-28 Word 语义分页修正与有限视觉结论
+
+本轮仍为既有白纸／深蓝原生报告的普通 Read 延伸，沿用现有 world 与 token。`build/final93-finish-review.md` 的新完整93页 `fix` 记录保留，不恢复未落盘旧签发。源码将健康标签设为 lead-in 绑定解释，tax stat-card 非末段形成 keepNext 链，LI 数字与 P 说明同段并设 keepLines；`build/binding-word-full.log` 为17P／0F。
+
+正式五节 `build/feedback03-verdict.md` 为有限 `ship`：F1／F2／F3均 resolved，无本批新增 material 回归。评审者逐张新看45张变化页，其余46页按 `build/feedback03-page-comparison.json` 的 matchingOldPage 复用旧93页视觉证据；匹配包括0.01pt精度的文字／字符几何、页尺寸、非文字对象与图流，页脚另核连续。不称本轮全新阅读91页。冻结身份见 `build/feedback03-capture/batch-pin.json` 与 page-index.json：source `f72945657a1a06806c8544af1fc1767641cd3e6e`，exact WPS DOCX `ae5ba0b3caaac989096f889a392789f92cb22b50ead59674b4cadeab65114ad4`，PDF `95563fbbf8b18434caae2b98d6235abbee43f607456c22891d46e24896416273`。
+
+Office回执分别位于 `build/feedback03-wps/result.json`、`build/feedback03-word/result.json`、`build/feedback03-wps-to-word/result.json`：WPS91页、34表、35图、目录物理第2页；trueWord raw88页、WPS副本转Word91页，均保存重开。NoPdf 不证明 Word 原生打印；有限结论不覆盖全部输入／主题、算法或法规审计。评分图、八章、原图、受限删除与附件坐标约束及继承源图边界保持。Runtime完整03仍绑定上述source，本轮最后文档提交不重建或改变runtime；不预填交付完成或未知文档SHA。本documenter未截图、渲染或读取客户文件，不修sidecar及Windows平台历史漂移。归档见 `build/binding-documenter-final.md`。
 ## Do's and Don'ts
 
 ### Report Center · 2026-10-25（一阶段历史契约）

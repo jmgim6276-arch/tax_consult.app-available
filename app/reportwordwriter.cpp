@@ -203,7 +203,7 @@ public:
                 }else if(kind=="paragraph"){
                     const QString role=block.value("role").toString();
                     body+=P(Runs(block),role=="closing"||role=="report-header"?QString("Context"):QString("Normal"),
-                        (keepNext||role=="report-header"||role=="lead-in"?QString("<w:keepNext/>"):QString())+(role=="lead-in"?QString("<w:keepLines/>"):QString())+(role=="closing"?QString("<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"240\" w:lineRule=\"exact\"/>"):role=="report-header"?QString("<w:spacing w:after=\"60\" w:line=\"240\" w:lineRule=\"auto\"/>"):(keepNext?QString("<w:spacing w:after=\"0\"/>"):QString())));
+                        (keepNext||role=="report-header"||role=="lead-in"?QString("<w:keepNext/>"):QString())+(role=="lead-in"||role=="metric"||role=="list-item"?QString("<w:keepLines/>"):QString())+(role=="closing"?QString("<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"240\" w:lineRule=\"exact\"/>"):role=="report-header"?QString("<w:spacing w:after=\"60\" w:line=\"240\" w:lineRule=\"auto\"/>"):(keepNext?QString("<w:spacing w:after=\"0\"/>"):QString())));
                 }
                 else if(kind=="image"){if(!Image(block,keepNext))break;}
                 else if(kind=="table"){if(!Table(block,keepNext))break;}

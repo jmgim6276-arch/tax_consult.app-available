@@ -6,11 +6,14 @@
 #include "smarttaxengine.h"
 #include "workauthorization.h"
 #include <QDateTime>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QMimeDatabase>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <atomic>
@@ -35,6 +38,7 @@ struct IntegratedReportSection {
     QString id, title, module;
     QString company, period, html, message;
     QString status = QStringLiteral("missing");
+    QJsonArray nativeWordBlocks;
 };
 
 struct IntegratedReportDraft {
@@ -44,6 +48,7 @@ struct IntegratedReportDraft {
     quint64 authorizationRevision = 0;
     WorkAuthorization* authorizationIdentity = nullptr;
     bool hideCompany = true;
+    QJsonArray presentationChanges;
     int ReadyCount() const {
         int count = 0;
         for (const auto& section : sections) if (section.status == "ready" || section.status == "partial") ++count;
@@ -95,6 +100,22 @@ class IntegratedReportDocument {
         return true;
     }
 public:
+    // Report-center presentation copy only; standalone source reports are intact.
+    static QString AudienceCopy(const QString& id,QString html,QJsonArray* changes=nullptr){
+        const auto record=[&](const QString& kind,const QString& removed){
+            if(changes)changes->append(QJsonObject{{"section",id},{"kind",kind},{"characters",removed.size()},
+                {"sha256",QString::fromLatin1(QCryptographicHash::hash(removed.toUtf8(),QCryptographicHash::Sha256).toHex())}});
+        };
+        if(id=="equity"){
+            const QRegularExpression context("<section\\b[^>]*\\bid\\s*=\\s*(['\"])smart-tax-context\\1[^>]*>[\\s\\S]*?</section\\s*>",QRegularExpression::CaseInsensitiveOption);
+            auto match=context.match(html);
+            while(match.hasMatch()){record("requested-equity-parameter-panel",match.captured(0));html.remove(match.capturedStart(),match.capturedLength());match=context.match(html);}
+        }else if(id=="closure"){
+            const QString source=QStringLiteral("<p>来源：cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked。保留原版报告逻辑和措辞；未据此核准现行政策或个案适用性。</p>");
+            if(html.contains(source)){record("requested-closure-source-note",source);html.remove(source);}
+        }
+        return html;
+    }
     static bool EmbedAssets(QString& html, QString& error) {
         const QRegularExpression tags("<(?:script|link|img)\\b[^>]*\\b(?:src|href)\\s*=\\s*([\"'])([^\"']+)\\1[^>]*>",
                                      QRegularExpression::CaseInsensitiveOption);
@@ -120,8 +141,10 @@ public:
         return QStringLiteral("缺少资料");
     }
     static bool Build(IntegratedReportDraft& draft, QString& error) {
+        draft.presentationChanges=QJsonArray();
         for (auto& section : draft.sections) {
             if (section.html.isEmpty()) continue;
+            section.html=AudienceCopy(section.id,section.html,&draft.presentationChanges);
             QString resourceError;
             if (!EmbedAssets(section.html, resourceError)) {
                 section.status = "error"; section.message = resourceError; section.html.clear();
