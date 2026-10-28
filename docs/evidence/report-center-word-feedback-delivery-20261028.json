@@ -1,0 +1,88 @@
+{
+  "checkpoint": "checkpoint/20261028-report-center-word-feedback-delivery",
+  "baseCommit": "f72945657a1a06806c8544af1fc1767641cd3e6e",
+  "runtime": {
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261027_report_center_word_feedback_03",
+    "sourceCommit": "f72945657a1a06806c8544af1fc1767641cd3e6e",
+    "sourceCheckpoint": "checkpoint/20261028-report-center-word-binding",
+    "manifestSha256": "55e599f8df15dabab8d365a82c5dd4d3a4fad2591f8f109fc43a59dec288efc0",
+    "exeSha256": "9171548713db36e49a6d4d3dd1f0fdbde6eaca50e4840e0f24a2b7f463de7ca5",
+    "declaredFiles": 5572,
+    "copiedBaseFiles": 5569,
+    "baseManifestSha256": "0b62c41b32b95bab877151fda71e8114745d9665df0031cce459725ef609ebb3",
+    "excelParserSha256": "5dcf15103b54ca1c0f74bea090e33ea928bc650006c3956ab708da25af7e9f3b",
+    "pdfParserSha256": "369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d"
+  },
+  "desktop": {
+    "desktop": "C:\\Users\\22865\\Desktop\\报告中心Word修复验收_20261028",
+    "sampleSha256": "ae5ba0b3caaac989096f889a392789f92cb22b50ead59674b4cadeab65114ad4",
+    "manifestSha256": "b8f140fcf3530469dc9807109000a3c9aa8580b5296ed92c1921ab507b3c9419",
+    "files": 10
+  },
+  "sample": {
+    "sha256": "ae5ba0b3caaac989096f889a392789f92cb22b50ead59674b4cadeab65114ad4",
+    "kind": "Exact separately WPS-saved and reopened reviewed copy; raw UI output retained separately"
+  },
+  "visual": {
+    "disposition": "ship",
+    "newPagesRead": 45,
+    "equivalentOldPagesReused": 46,
+    "totalPages": 91,
+    "scope": "Reviewer verdict on F1/F2/F3 and 45 changed pages; 46 mapped old pages geometrically equivalent excluding separately verified footer. Not a new independent91page reading or Word printing pass."
+  },
+  "sourceData": {
+    "worksheets": 4,
+    "rawCoordinates": 267,
+    "withHeaders": 350,
+    "physicalTables": 6,
+    "mergedFixture": false,
+    "mergeNotesSeparatelyTested": true
+  },
+  "checks": {
+    "filesBeforeAfter": 5572,
+    "actualExeHealth": true,
+    "actualCheckCopy": true,
+    "nativeXlsxPassed": 3,
+    "nativePdfPassed": 3,
+    "wordRegressionPassed": 17
+  },
+  "wps": {
+    "pages": 91,
+    "tables": 34,
+    "images": 35,
+    "tocPage": 2,
+    "docxSha256": "ae5ba0b3caaac989096f889a392789f92cb22b50ead59674b4cadeab65114ad4",
+    "pdfSha256": "95563fbbf8b18434caae2b98d6235abbee43f607456c22891d46e24896416273",
+    "savedAndReopened": true
+  },
+  "wordNoPdf": {
+    "pages": 88,
+    "tables": 34,
+    "images": 35,
+    "tocPage": 2,
+    "savedAndReopened": true
+  },
+  "wpsToWordNoPdf": {
+    "pages": 91,
+    "tables": 34,
+    "images": 35,
+    "tocPage": 2,
+    "savedAndReopened": true
+  },
+  "limits": [
+    "Word ordinary printing unverified",
+    "No customer release or merge; user acceptance pending",
+    "Existing source chart clipping retained",
+    "Cloud CI3 failures: account billing/spending prevented start"
+  ],
+  "cloudCi": {
+    "source": "f72945657a1a06806c8544af1fc1767641cd3e6e",
+    "checks": 3,
+    "conclusion": "failure",
+    "reason": "Billing/spending block before jobs start; verified actual annotations"
+  },
+  "reviewSha256": "252e373b547dbff59ef5372757debcf4ad1ef7a2f52f2a3b19064c7687b636f1",
+  "privateDeliverySha256": "1f1ec3e5d4e929079ee91396f08a35dddcd8faa6740b537ca078535d834932af",
+  "userAcceptance": false,
+  "merged": false
+}

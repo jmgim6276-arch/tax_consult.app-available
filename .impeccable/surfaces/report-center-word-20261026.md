@@ -38,8 +38,10 @@ DOCX 沿用蓝色 163A5F、正文 17212B、淡蓝表头 EDF4FB 与边线 C7D9EE�
 
 本轮 fresh finish review `build/feedback-finish-review.md` 为 `ship`，严格限定评分环、六评分条与财务指标。评审者完整读取用户三张反馈图及 `build/paired-six-capture/` 的六张配对图，并核对冻结输入、摘录与20个源码／测试哈希。HTML与Word摘录来自同一冻结HTML；原独立Word和HTML时间不同，不能断言二者重算值相同。配对HTML实际CSS视口1256×808（图像1280×900）；WPS12.1.0.29161原生PDF摘录仅物理第3页，144dpi。局部环中心64／满分100分、六条分值与权重、四项财务名称／数值／累计说明均通过配对核对，原深浅色与图形模式保留。完整报告分页、封面／目录、真实跨页标题绑定、直接原表附件版式、综合删除／格式代码的视觉检查及Microsoft Word原生打印均不属于六图结论，仍待独立核验。本documenter未开浏览器、未渲染或增加截图；后续源码或布局变化须重查对应证据。
 
-### 2026-10-28 Word 全本复核后的语义分页修正（待视觉复核）
+### 2026-10-28 Word 语义分页修正与有限视觉结论
 
-本轮仍是既有白纸／深蓝原生报告的普通 Read 延伸，沿用现有视觉世界与 token。新完整93页复核 `build/final93-finish-review.md` 的 disposition 为 `fix`，不是恢复此前未落盘的 reviewer 签发，也不继承旧批次 ship。该报告记录健康标签悬空、税务指标名称与值跨页、核查列表裸编号三项；93页是该固定输入的审查范围，不是后续固定页数目标。
+本轮仍为既有白纸／深蓝原生报告的普通 Read 延伸，沿用现有 world 与 token。`build/final93-finish-review.md` 的新完整93页 `fix` 记录保留，不恢复未落盘旧签发。源码将健康标签设为 lead-in 绑定解释，tax stat-card 非末段形成 keepNext 链，LI 数字与 P 说明同段并设 keepLines；`build/binding-word-full.log` 为17P／0F。
 
-当前源码将健康维度标签标为 lead-in，与随后解释保持连续；税务 stat-card 的非末段组成 keepNext 链，保留名称、数值与期间；符合结构的 LI 数字与 P 说明合为同一原生段落并设 keepLines。只修语义绑定，不锁住整个长章节。`build/binding-word-full.log` 记录17P／0F，为功能证据，不证明分页视觉已经通过。目前尚无这三项修正后的最终补图、最终 ship 或本轮交付；旧批次结论不覆盖此后源码。原有评分图、八章顺序、原图字节、受限删除与附件坐标约束继续有效。本次文档更新未读取客户数据、截图或渲染，未修改 sidecar 或 Windows 平台历史漂移。
+正式五节 `build/feedback03-verdict.md` 为有限 `ship`：F1／F2／F3均 resolved，无本批新增 material 回归。评审者逐张新看45张变化页，其余46页按 `build/feedback03-page-comparison.json` 的 matchingOldPage 复用旧93页视觉证据；匹配包括0.01pt精度的文字／字符几何、页尺寸、非文字对象与图流，页脚另核连续。不称本轮全新阅读91页。冻结身份见 `build/feedback03-capture/batch-pin.json` 与 page-index.json：source `f72945657a1a06806c8544af1fc1767641cd3e6e`，exact WPS DOCX `ae5ba0b3caaac989096f889a392789f92cb22b50ead59674b4cadeab65114ad4`，PDF `95563fbbf8b18434caae2b98d6235abbee43f607456c22891d46e24896416273`。
+
+Office回执分别位于 `build/feedback03-wps/result.json`、`build/feedback03-word/result.json`、`build/feedback03-wps-to-word/result.json`：WPS91页、34表、35图、目录物理第2页；trueWord raw88页、WPS副本转Word91页，均保存重开。NoPdf 不证明 Word 原生打印；有限结论不覆盖全部输入／主题、算法或法规审计。评分图、八章、原图、受限删除与附件坐标约束及继承源图边界保持。Runtime完整03仍绑定上述source，本轮最后文档提交不重建或改变runtime；不预填交付完成或未知文档SHA。本documenter未截图、渲染或读取客户文件，不修sidecar及Windows平台历史漂移。归档见 `build/binding-documenter-final.md`。
