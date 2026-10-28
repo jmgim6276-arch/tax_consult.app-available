@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-29 附件表头与打印修正进行中
+
+本模块检查点 `checkpoint/20261029-report-center-appendix-layout`，base/局部回退 `9a51b3dddf68bee2ac671c00086fce767c39801d`，仍Draft PR161叠加PR160及原依赖。附件合成业务列标用于续页，原始表头、元数据、空格及数据行原序保留；PDF数字采用最短往返表示，非发票列宽兼顾正文与表头，标题链绑定；HTML打印附件转外层横向表格。财税计算、正文及已确认删除范围不变。
+
+Runtime pending:`checkpoint/20261029-report-center-appendix-layout`，下一完整候选独立batch_02。已有batch_01仍固定9a51b3d，manifest 44e9f2a2435d9f3fa9aafbbcfe52e7d1ae0687868528480807364cb2dd1da08d、EXE 831889200f24e19bd691a9335a5244ef992885dbdf0f635f3ce9e62438ea4702，不覆盖。完整回退仍已验收Word反馈03/source f72945657a1a06806c8544af1fc1767641cd3e6e及下节身份。
+
+新投影4P，Word完整19P后表头补充断言4P；原生完整资料生成3P。诊断03 WPS155页47表42图、目录2、保存重开；Excel6868格及PDF1334格/190数字与原模型、实际Word、冻结HTML一致，Word参考快照全部9152格/42图逐块通过。前版170页fix和171页六图fix保留；155页未视觉验收，不能宣称ship。下一步最终源码重建并固定新完整包，复跑Word/WPS/HTML和有限变化页复核、前后清单及桌面入口；不合并、客户发布或清理旧证据。详见[阶段记录](report-center-batch-import-20261028.md)。
+
 ## 2026-10-28 报告资料核对窗口修正
 
 本模块检查点 `checkpoint/20261028-report-center-batch-review-ui`，base/局部回退 `546253449064a33645b600e5a860b4e0ed1a5c91`，仍Draft PR161叠加PR160及原依赖。核对窗口直接显示原因、对应文件和处理方式，支持说明区局部滚动，按钮改为“确认核对／取消”。同源MainWindow在1366×768/100%默认、十股东和核对框三张已复核；FIX后仅核对框补1张，默认/十股东沿用旧图及几何回归。独立reviewer对F1/F2评分resolved，有限ship不等于报告或完整EXE验收。

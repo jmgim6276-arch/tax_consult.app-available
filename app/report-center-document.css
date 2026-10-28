@@ -24,7 +24,22 @@ section.chapter{padding:32px 0;border-bottom:1px solid #d6dce3;scroll-margin-top
 .chapter-head{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}.chapter-head h2{color:#163a5f;margin:0;font-size:26px}.chapter-head span,.context{font-size:14px;color:#596572}
 .chapter-head>a{margin-left:auto;font-size:13px}.notice{padding:16px;background:#fff;white-space:pre-wrap}
 iframe{display:block;width:100%;border:0;background:#fff;min-height:120px}
+.report-print-appendix{display:none}
 footer{font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:700px){header.cover{min-height:85vh;margin:0 auto;padding:32px 24px}.cover h1{font-size:34px;margin:60px 0 28px}.cover .company{font-size:22px}.cover .subtitle{margin-bottom:48px}.cover dl div{grid-template-columns:84px 1fr;gap:10px}.toc{margin:20px auto;padding:32px 24px}main,footer{padding:20px 12px}.chapter-head h2{font-size:23px}}
 @media print{body{background:#fff}header.cover{width:100%;min-height:250mm;margin:0;padding:0;border-top:3mm solid #163a5f;break-after:page}.cover h1{margin-top:32mm}.toc{max-width:none;margin:0;padding:0;break-before:page;break-after:page}.toc>ol>li{break-inside:auto}.toc>ol>li>a{break-after:avoid}main,footer{max-width:none;padding:0}.chapter{break-before:page}.chapter-head>a{display:none}iframe{overflow:visible}a{color:inherit;text-decoration:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page report-appendix{size:A4 landscape;margin:12mm}
+@media print{
+    .chapter[data-report-key="appendix"]{page:report-appendix}
+    .chapter.appendix-print-ready>iframe{display:none}
+    .report-print-appendix{display:block;font:9pt/1.25 'Microsoft YaHei',sans-serif;color:#17212b}
+    .report-print-appendix h1{font-size:16pt}.report-print-appendix h2{font-size:12pt}
+    .report-print-appendix h1,.report-print-appendix h2{color:#163a5f;break-after:avoid}
+    .report-print-appendix .source-file>p{break-after:avoid}
+    .report-print-appendix .source-table{overflow:visible;width:100%}
+    .report-print-appendix table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    .report-print-appendix th,.report-print-appendix td{border:1px solid #c7d9ee;padding:2px 3px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+    .report-print-appendix th{background:#edf4fb}.report-print-appendix thead{display:table-header-group;break-inside:avoid}
+    .report-print-appendix tr{break-inside:avoid}
+}

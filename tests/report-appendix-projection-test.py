@@ -10,6 +10,18 @@ spec.loader.exec_module(appendix)
 
 
 class ProjectionTest(unittest.TestCase):
+    def test_business_labels_preserve_original_header_and_data_coordinates(self):
+        values=[['余额表','','',''],['科目编码','科目名称','期初余额',''],['','','借方金额','贷方金额'],['1001','现金','-0.10','']]
+        cells=[dict(row=r,column=c,text=v) for r,row in enumerate(values,1) for c,v in enumerate(row,1)]
+        workbook=dict(sheets=[dict(name='余额表',lastRow=4,lastColumn=4,cells=cells)])
+        blocks=[];html,_=appendix.render(workbook,{},native=blocks)
+        rows=next(b['rows'] for b in blocks if b['kind']=='table')
+        self.assertEqual(rows[0][3]['text'],'C\n期初余额\n借方金额')
+        self.assertEqual(rows[0][4]['text'],'D\n贷方金额')
+        for r,values in enumerate(values,1):
+            self.assertEqual([c['text'] for c in rows[r][1:]],values)
+        self.assertIn("data-cell='C4'>-0.10",html)
+
     def test_invoice_workbook_non_invoice_sheet_preserves_all_data(self):
         workbook=dict(sheets=[dict(name='说明',lastRow=2,lastColumn=2,cells=[
             dict(row=1,column=1,text='ORIGINAL-NOTE'),dict(row=2,column=2,text='-7.50')])])

@@ -91,6 +91,46 @@
         frame.addEventListener('load',prepare);
         window.addEventListener('resize',fit);
         window.addEventListener('beforeprint',fit);
+        // An iframe is a single replaced box to the print formatter. Print the
+        // appendix's original table DOM in the outer document so rows can flow
+        // onto named landscape pages and thead can repeat on every page.
+        const chapter=frame.closest('.chapter');
+        if(chapter.dataset.reportKey==='appendix'){
+            let printCopy=null;
+            window.addEventListener('beforeprint',()=>{
+                if(printCopy)printCopy.remove();
+                const doc=frame.contentDocument;if(!doc||!doc.body)return;
+                printCopy=document.createElement('div');printCopy.className='report-print-appendix';
+                for(const child of doc.body.children)if(!['SCRIPT','STYLE'].includes(child.tagName))printCopy.append(document.importNode(child,true));
+                printCopy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+                printCopy.querySelectorAll('table').forEach(table=>{
+                    const rows=Array.from(table.rows),columns=rows.reduce((count,row)=>Math.max(count,row.cells.length),0);if(!columns)return;
+                    const labels=new Set(['科目编码','科目代码','科目名称','期初余额','期末余额','本期发生额','本年累计发生额','借方','贷方','借方金额','贷方金额','项目','行次','年初余额','年末余额','本期金额','上期金额','本年累计金额','本月金额','期末数','年初数','本年累计数','本月数']);
+                    let headerRows=1;const businessHeaders=[];
+                    rows.slice(0,12).forEach((row,index)=>{
+                        if(Array.from(row.cells).filter(cell=>labels.has(cell.textContent.replace(/\s+/g,''))).length>=2){headerRows=index+1;businessHeaders.push(row);}
+                    });
+                    const head=table.tHead||table.createTHead();
+                    // Repeat only business labels. Titles/company metadata in a
+                    // tall header can suppress header repetition in Chromium.
+                    // Original rows remain in place, with every source value.
+                    if(table.dataset.businessHeader!=='true')businessHeaders.forEach(row=>{const copy=row.cloneNode(true);copy.cells[0].textContent='';head.append(copy);});
+                    if(!head.rows.length)head.append(rows[0]);
+                    const invoice=Array.from(rows[0].cells).some(cell=>cell.textContent.trim()==='发票号码');
+                    const weights=Array.from({length:columns},(_,column)=>{
+                        if(column===0)return 3;
+                        const lengths=rows.slice(headerRows).map(row=>Array.from(row.cells[column]?.textContent||'').reduce((n,c)=>n+(c.charCodeAt(0)>255?2:1),0)).sort((a,b)=>a-b);
+                        const headingWeight=rows.slice(0,headerRows).reduce((weight,row)=>(row.cells[column]?.textContent||'').split('\n').reduce((largest,line)=>Math.max(largest,Math.min(16,Array.from(line).reduce((n,c)=>n+(c.charCodeAt(0)>255?2:1),0))),weight),0);
+                        return invoice?10:Math.max(2,headingWeight,Math.min(30,lengths[Math.floor(lengths.length*.9)]||2));
+                    });
+                    const total=weights.reduce((a,b)=>a+b,0);const group=document.createElement('colgroup');
+                    weights.forEach(weight=>{const col=document.createElement('col');col.style.width=(100*weight/total)+'%';group.append(col);});
+                    table.prepend(group);
+                });
+                frame.after(printCopy);chapter.classList.add('appendix-print-ready');
+            });
+            window.addEventListener('afterprint',()=>{if(printCopy){printCopy.remove();printCopy=null;}chapter.classList.remove('appendix-print-ready');});
+        }
         if(frame.contentDocument && frame.contentDocument.readyState==='complete')prepare();
     });
     updateToc();

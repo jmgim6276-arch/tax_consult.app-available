@@ -3,6 +3,7 @@
 
 #include "integratedreportdocument.h"
 #include "integratedreportblocks.h"
+#include "reportappendixlayout.h"
 #include "historicalreportblocks.h"
 #include "analysisreview.h"
 #include "integratedwordrenderer.h"
@@ -449,22 +450,26 @@ public:
                     for(int sheetIndex=0;sheetIndex<workbook.SheetCount();++sheetIndex){
                         const auto* sheet=workbook.SheetAt(sheetIndex);
                         QString sheetName=sheet->Name();if(request.hideCompany&&!company.isEmpty())sheetName.replace(company,QStringLiteral("****公司"));
-                        content+="<h2>"+sheetName.toHtmlEscaped()+"</h2><div class='source-table' tabindex='0'><table>";
+                        content+="<h2>"+sheetName.toHtmlEscaped()+"</h2><div class='source-table' tabindex='0'><table data-business-header='true'>";
+                        const int tableHeaderPosition=content.size();
                         if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","heading"},{"level",3},{"text",sheetName},{"anchor",""}});
                         QJsonArray nativeRows;
                         for(int row=0;row<sheet->lastRow();++row){
                             content+="<tr><th>"+QString::number(row+1)+"</th>";
-                            QJsonArray nativeRow;if(request.format=="docx")nativeRow.append(QJsonObject{{"text",QString::number(row+1)},{"header",true}});
+                            QJsonArray nativeRow;nativeRow.append(QJsonObject{{"text",QString::number(row+1)},{"header",true}});
                             for(int col=0;col<sheet->lastColumn();++col){
-                                QString value=sheet->cellType(row,col)==FinancialCellNumber?QString::number(sheet->readNumber(row,col),'g',17):sheet->readText(row,col);
+                                QString value=sheet->cellType(row,col)==FinancialCellNumber?ReportAppendixLayout::Number(sheet->readNumber(row,col)):sheet->readText(row,col);
                                 if(request.hideCompany&&!company.isEmpty())value.replace(company,QStringLiteral("****公司"));
                                 content+="<td>"+value.toHtmlEscaped()+"</td>";
-                                if(request.format=="docx")nativeRow.append(QJsonObject{{"text",value}});
+                                nativeRow.append(QJsonObject{{"text",value}});
                             }
                             content+="</tr>";
-                            if(request.format=="docx")nativeRows.append(nativeRow);
+                            nativeRows.append(nativeRow);
                             if(content.size()>40*1024*1024 || !Active(request,draft,cancelled)){error=QStringLiteral("PDF附件超过范围或已取消，未截断展示。");break;}
                         }
+                        const auto labels=ReportAppendixLayout::Labels(nativeRows);QString header="<thead><tr>";
+                        for(const auto& label:labels)header+="<th>"+label.toObject().value("text").toString().toHtmlEscaped()+"</th>";
+                        header+="</tr></thead>";content.insert(tableHeaderPosition,header);nativeRows.prepend(labels);
                         content+="</table></div>";if(!error.isEmpty())break;
                         if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","table"},{"rows",nativeRows},{"sourceAppendix",true}});
                     }

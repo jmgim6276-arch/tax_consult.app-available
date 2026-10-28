@@ -9,6 +9,7 @@
 #include "reportwordwriter.h"
 #include "integratedwordrenderer.h"
 #include "wordrenderjob.h"
+#include "reportappendixlayout.h"
 
 class ReportWordTest:public QObject {
     Q_OBJECT
@@ -17,6 +18,32 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void appendixBusinessHeadersAndNumbers(){
+        QJsonArray rows;
+        const QList<QStringList> source={{"A","B","C","D"},{QStringLiteral("余额表"),"","",""},
+            {QStringLiteral("科目编码"),QStringLiteral("科目名称"),QStringLiteral("期初余额"),""},
+            {"","",QStringLiteral("借方金额"),QStringLiteral("贷方金额")},{"1001",QStringLiteral("现金"),"128126.29","-0.10"}};
+        for(const auto& values:source){QJsonArray row;for(const auto& value:values)row.append(QJsonObject{{"text",value}});rows.append(row);}
+        QCOMPARE(ReportAppendixLayout::HeaderRows(rows),4);
+        const auto labels=ReportAppendixLayout::Labels(rows);
+        QCOMPARE(labels[2].toObject().value("text").toString(),QStringLiteral("期初余额\n借方金额"));
+        QVERIFY(!QJsonDocument(labels).toJson().contains(QStringLiteral("余额表").toUtf8()));
+        QCOMPARE(ReportAppendixLayout::Number(128126.29),QString("128126.29"));
+        QCOMPARE(ReportAppendixLayout::Number(-0.1),QString("-0.1"));
+        for(double value:{128126.29,-0.1,0.0,123456789012345.67,0.000000123456789})
+            QCOMPARE(ReportAppendixLayout::Number(value).toDouble(),value);
+        QByteArray output;QString error;
+        QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"rows",rows}}}),output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);
+        const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
+        QCOMPARE(xml.count("<w:tblHeader/>"),1);QCOMPARE(xml.count("<w:tr>"),5);
+        QCOMPARE(xml.count(">128126.29</w:t>"),1);
+        QCOMPARE(xml.count(">-0.10</w:t>"),1);
+        QJsonArray widthRows;
+        for(int r=0;r<30;++r)widthRows.append(QJsonArray{QJsonObject{{"text",QString::number(r)}},QJsonObject{{"text",""}},QJsonObject{{"text","-128126.29"}}});
+        const auto widths=ReportAppendixLayout::Widths(widthRows,3,14570);
+        QCOMPARE(widths[0],600);QVERIFY(widths[1]<widths[2]);QCOMPARE(widths[0]+widths[1]+widths[2],14570);
+    }
     void appendixKeepsAllColumnsAndRepeatsHeader(){
         QJsonArray rows;for(int r=0;r<40;++r){QJsonArray row;for(int c=0;c<11;++c)row.append(QJsonObject{{"text",QString("r%1c%2").arg(r).arg(c)}});rows.append(row);}
         QByteArray output;QString error;
