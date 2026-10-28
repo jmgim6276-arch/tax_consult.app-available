@@ -52,7 +52,7 @@ public:
         auto* description=new QLabel(QStringLiteral("上传同一企业的资料，填写股权信息，生成 HTML 或 Word 综合报告。未提供的章节会明确标注。"),this);
         description->setObjectName("pageDescription");description->setWordWrap(true);layout->addWidget(description);
         auto* body=new QWidget(this);auto* columns=new QHBoxLayout(body);columns->setContentsMargins(0,0,0,0);columns->setSpacing(20);
-        m_batch=new ReportBatchPanel(body);columns->addWidget(m_batch,1);
+        m_batch=new ReportBatchPanel(body);m_batch->SetAuthorization(m_authorization);columns->addWidget(m_batch,1);
         QString runtime=QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT"));if(runtime.isEmpty())runtime=QCoreApplication::applicationDirPath();m_batch->SetRuntime(runtime);
         auto* right=new QWidget(body);auto* inputs=new QVBoxLayout(right);inputs->setContentsMargins(0,0,0,0);inputs->setSpacing(10);columns->addWidget(right,1);
         m_parameters=new AnalysisParametersWidget(right);m_parameters->setObjectName("integratedParameters");
@@ -86,7 +86,7 @@ public:
         connect(m_generate,&QPushButton::clicked,this,[this]{m_requestedFormat="html";Start();});connect(m_generateWord,&QPushButton::clicked,this,[this]{m_requestedFormat="docx";Start();});connect(m_cancel,&QPushButton::clicked,this,[this]{Changed();m_message->setText(QStringLiteral("正在取消，本次结果不会保存。"));});
         auto* timer=new QTimer(this);timer->setInterval(150);m_observedRevision=m_authorization->Revision();
         connect(timer,&QTimer::timeout,this,[this]{
-            if(m_authorization->Revision()!=m_observedRevision){m_observedRevision=m_authorization->Revision();m_batch->Cancel();Changed();}if(!m_job)return;
+            if(m_authorization->Revision()!=m_observedRevision){m_observedRevision=m_authorization->Revision();m_batch->Cancel();m_batch->RefreshAuthorization();Changed();}if(!m_job)return;
             const QStringList phases{QStringLiteral("读取财报与分析"),QStringLiteral("生成财税内容"),QStringLiteral("分析进销项"),QStringLiteral("核对资料期间"),QStringLiteral("生成企业科目建议"),QStringLiteral("生成股权章节"),QStringLiteral("展示附件与整合目录")};
             if(!m_job->cancelled->load())m_message->setText(m_job->publishing?(m_job->request.format=="docx"?QStringLiteral("正在转换 Word 正文、表格与图形，可随时取消…"):QStringLiteral("正在保存综合报告…")):phases.value(m_job->phase.load())+QStringLiteral("…"));
         });timer->start();
@@ -112,6 +112,7 @@ private:
         for(const auto& selected:m_batch->Selection().value("appendix").toArray()){
             const auto file=files[selected.toInt()].toObject();IntegratedReportAttachment attachment;
             attachment.path=file.value("path").toString();attachment.originalPath=file.value("originalPath").toString();
+            attachment.snapshotHash=file.value("sha256").toString();
             const auto names=file.value("sources").toArray();attachment.name=names.isEmpty()?QStringLiteral("资料"):names[0].toString();
             attachment.invoice=file.value("inspection").toObject().contains("invoice");
             attachment.module=attachment.invoice?"purchase-sales-invoices":"financial-statements";request.attachments<<attachment;

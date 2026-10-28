@@ -30,10 +30,12 @@ def normalized(value):
     return re.sub(r'[\s()（）]', '', str(value)).lower()
 
 
-def describe_workbook(workbook):
+def describe_workbook(workbook, declared_module=''):
     """Classify by sheet content; never infer invoice direction from a filename."""
-    result = {'roles': [], 'sheets': [], 'invoiceCandidates': [], 'companies': []}
+    result = {'roles': [], 'sheets': [], 'invoiceCandidates': [], 'companies': [], 'issues': []}
     for sheet in workbook.get('sheets', []):
+        if any(not cell.get('cached', True) for cell in sheet.get('presentation', {}).get('formulas', [])):
+            result['issues'].append('工作表“' + sheet.get('name', '') + '”有公式缺少已保存的计算结果，请在Excel或WPS计算并保存后重新导入。')
         cells = {(c['row'], c['column']): str(c.get('text', c.get('number', c.get('value', ''))))
                  for c in sheet.get('cells', [])}
         for cell in sheet.get('presentation', {}).get('dates', []):
@@ -56,7 +58,7 @@ def describe_workbook(workbook):
             if company and company not in result['companies']:
                 result['companies'].append(company)
         candidates = []
-        for row in first_rows:
+        for row in ([] if declared_module == 'financial-statements' else first_rows):
             headers = {re.sub(r'\s', '', v): c for (r, c), v in cells.items() if r == row}
             if '开票日期' not in headers or not any(k in headers for k in ('金额', '不含税金额')):
                 continue
@@ -127,7 +129,7 @@ def resolve_invoice_directions(items):
     return items
 
 
-def inspect_staged(result, runtime):
+def inspect_staged(result, runtime, declared_module=''):
     """Use the shipped parsers, keeping full analysis fields in the originals."""
     runtime = Path(runtime)
     for item in result['files']:
@@ -155,8 +157,20 @@ def inspect_staged(result, runtime):
                 workbook = {'sheets': sheets}
             else:
                 workbook = response['workbook']
-            item['inspection'] = describe_workbook(workbook)
-            item['status'] = 'recognized' if item['inspection']['roles'] else 'attachment'
+            item['inspection'] = describe_workbook(workbook, declared_module)
+            roles = item['inspection']['roles']
+            if declared_module == 'financial-statements' and not any(role in roles for role in ('balance','profit','cashflow','ledger')):
+                item['inspection']['issues'].append('所选资料未识别为财务报表或余额表，请核对文件类型。')
+            if declared_module == 'purchase-sales-invoices' and 'invoice' not in roles:
+                item['inspection']['issues'].append('所选资料未识别为发票明细，请核对文件类型。')
+            if declared_module == 'purchase-sales-invoices':
+                item['inspection']['roles'] = [role for role in roles if role == 'invoice']
+                item['inspection']['companies'] = []
+            if item['inspection']['issues']:
+                item['status'] = 'error'
+                item['message'] = '\n'.join(item['inspection']['issues'])
+            else:
+                item['status'] = 'recognized' if item['inspection']['roles'] else 'attachment'
         except (ImportFailure, OSError, ValueError, KeyError, subprocess.TimeoutExpired):
             item['status'] = 'error'
             item['message'] = '无法完整识别，请更换资料或检查配套读取组件。'
@@ -181,6 +195,9 @@ def selection_plan(files, choices=None):
         raise ImportFailure('排除资料的选择无效。')
     roles = ('balance', 'profit', 'cashflow', 'ledger', 'purchase', 'sales')
     candidates = {role: [] for role in roles}
+    assigned = {index: side for side in ('purchase', 'sales')
+                for index in (choices.get(side, []) if isinstance(choices.get(side, []), list) else [])
+                if type(index) is int}
     problems = []
     for index, item in enumerate(files):
         if index in excluded:
@@ -192,7 +209,7 @@ def selection_plan(files, choices=None):
             if role in candidates:
                 candidates[role].append(index)
         if 'invoice' in item.get('inspection', {}):
-            direction = item.get('direction')
+            direction = assigned.get(index, item.get('direction'))
             if direction in ('purchase', 'sales'):
                 candidates[direction].append(index)
             elif index not in choices.get('purchase', []) + choices.get('sales', []):
@@ -405,7 +422,7 @@ def main():
         else:
             result = stage(request['sources'], request['stagingParent'])
             if request.get('runtimeRoot'):
-                result = inspect_staged(result, request['runtimeRoot'])
+                result = inspect_staged(result, request['runtimeRoot'], request.get('declaredModule', ''))
                 result['selection'] = selection_plan(result['files'])
     except Exception as error:
         result = {'status': 'error', 'message': str(error) if isinstance(error, ImportFailure)

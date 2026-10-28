@@ -93,7 +93,7 @@ class IntegratedReportGenerator {
         for(const auto& owner:request.shareholders)owners.append(QJsonObject{{"type",owner.type},{"share",owner.share},{"gp",owner.generalPartner},{"slot",owner.slotIndex}});
         fields["owners"]=owners;
         fields["purchaseFiles"]=QJsonArray::fromStringList(request.purchaseFiles);fields["salesFiles"]=QJsonArray::fromStringList(request.salesFiles);
-        QJsonArray attachments;for(const auto& item:request.attachments)attachments.append(QJsonObject{{"path",item.path},{"name",item.name},{"module",item.module},{"original",item.originalPath},{"invoice",item.invoice}});
+        QJsonArray attachments;for(const auto& item:request.attachments)attachments.append(QJsonObject{{"path",item.path},{"name",item.name},{"module",item.module},{"original",item.originalPath},{"invoice",item.invoice},{"snapshotHash",item.snapshotHash}});
         fields["attachments"]=attachments;QJsonObject sources;for(auto it=request.sourceFingerprints.begin();it!=request.sourceFingerprints.end();++it)sources[it.key()]=it.value();fields["sourceFingerprints"]=sources;
         return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(fields).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
     }
@@ -243,6 +243,12 @@ public:
             if(!item.originalPath.isEmpty()&&!draft.checkedFiles.contains(item.originalPath))draft.checkedFiles<<item.originalPath;
         }
         if (!Active(request,draft,cancelled)) { draft.error=QStringLiteral("资料或授权已失效，请重新生成。"); return draft; }
+        for(const auto& item:request.attachments)if(draft.checkedFiles.contains(item.path)&&!item.snapshotHash.isEmpty()){
+            QFile file(item.path);QCryptographicHash hash(QCryptographicHash::Sha256);
+            if(!file.open(QIODevice::ReadOnly)||!hash.addData(&file)||QString::fromLatin1(hash.result().toHex())!=item.snapshotHash){
+                draft.error=QStringLiteral("导入资料的冻结副本已改变，请重新导入。");return draft;
+            }
+        }
         for(auto it=request.sourceFingerprints.begin();it!=request.sourceFingerprints.end();++it)if(draft.checkedFiles.contains(it.key())){
             QFile source(it.key());QCryptographicHash hash(QCryptographicHash::Sha256);
             if(!source.open(QIODevice::ReadOnly)||!hash.addData(&source)||QString::fromLatin1(hash.result().toHex())!=it.value()){

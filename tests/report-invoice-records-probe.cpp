@@ -26,7 +26,7 @@ static QString Fingerprint(const InvoiceAnalysisResult& r,const QString& error,b
     return QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex());
 }
 int main(int argc,char** argv){
-    QCoreApplication app(argc,argv);const auto args=app.arguments();if(args.size()!=3)return 2;
+    QCoreApplication app(argc,argv);const auto args=app.arguments();if(args.size()!=3&&args.size()!=4)return 2;
     const QList<QPair<QString,QString>> inputs{{args[1],args[2]},{args[1],QString()},{QString(),args[2]},
         {QString(),QString()},{args[2],args[1]},{args[1]+".missing",args[2]}};
     QJsonArray evidence;InvoiceImportController importer;
@@ -60,9 +60,25 @@ int main(int argc,char** argv){
             ||merged.size()!=3||audit.duplicateRows!=2||merged[0].amount!=-12.50||merged[2].productName!="item-b")return 30;
     second.buyerTaxId="different-company";
     if(ReportInvoiceBatch::Merge({{row},{second}},merged,audit,mergeError)||!merged.isEmpty())return 31;
+    InvoiceRecord revised=row;revised.amount=99;
+    if(ReportInvoiceBatch::Merge({{row},{revised}},merged,audit,mergeError)||!merged.isEmpty())return 33;
+    revised=row;revised.status="changed-status";
+    if(ReportInvoiceBatch::Merge({{row},{revised}},merged,audit,mergeError)||!merged.isEmpty())return 34;
+    revised=row;revised.quantity=20;
+    if(ReportInvoiceBatch::Merge({{row},{revised}},merged,audit,mergeError)||!merged.isEmpty())return 35;
+    // Legitimate two-price lines within one file and subset re-exports survive.
+    revised=row;revised.amount=99;
+    if(!ReportInvoiceBatch::Merge({{row,revised},{row}},merged,audit,mergeError)||merged.size()!=2)return 36;
     InvoiceAnalysisResult mismatch;QString mismatchError;
     if(importer.AnalyzeRecords({row},{second},QString(),mismatch,mismatchError)
             ||!mismatchError.contains(QStringLiteral("识别号不一致"))||!mismatch.purchaseRecords.isEmpty())return 32;
+    if(args.size()==4){
+        InvoiceAnalysisResult batch;QString error;
+        if(ReportInvoiceBatch::Read({args[3]+"/mixed.xlsx"},{args[3]+"/sales.xlsx"},QString(),[]{return true;},batch,error)
+                ||!batch.purchaseRecords.isEmpty()||!error.contains(QStringLiteral("不同企业")))return 37;
+        if(!ReportInvoiceBatch::Read({args[3]+"/same-subject.xlsx"},{args[3]+"/sales.xlsx"},QString(),[]{return true;},batch,error)
+                ||batch.purchaseRecords.size()!=2||batch.salesRecords.size()!=1)return 38;
+    }
 #endif
     QTextStream(stdout)<<QJsonDocument(evidence).toJson();return 0;
 }

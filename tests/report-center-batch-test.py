@@ -10,6 +10,12 @@ spec.loader.exec_module(batch)
 
 
 class BatchStagingTest(unittest.TestCase):
+    def test_missing_formula_cache_requires_reimport_but_cached_zero_does_not(self):
+        for cached in (True,False):
+            result=batch.describe_workbook({'sheets':[{'name':'资产负债表','cells':[],
+                'presentation':{'formulas':[{'row':2,'column':2,'cached':cached}]}}]})
+            self.assertEqual(bool(result['issues']),not cached)
+
     def test_duplicate_financial_versions_require_choice(self):
         files = [{'status': 'recognized', 'inspection': {'roles': roles}}
                  for roles in (['balance', 'profit', 'cashflow'], ['balance'], ['profit'])]
@@ -31,7 +37,9 @@ class BatchStagingTest(unittest.TestCase):
         files = [{'status': 'recognized', 'direction': 'unresolved',
                   'inspection': {'roles': ['invoice'], 'invoice': {'rowCount': 1}}}]
         self.assertFalse(batch.selection_plan(files)['ready'])
-        self.assertTrue(batch.selection_plan(files, {'purchase': [0]})['ready'])
+        selected=batch.selection_plan(files, {'purchase': [0]})
+        self.assertTrue(selected['ready'])
+        self.assertEqual(selected['candidates']['purchase'],[0])
         with self.assertRaises(batch.ImportFailure):
             batch.selection_plan(files, {'purchase': [0], 'sales': [0]})
 

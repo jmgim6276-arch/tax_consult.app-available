@@ -43,6 +43,16 @@ class IntegratedReportTest : public QObject {
     IntegratedReportDraft Build(const IntegratedReportRequest& request){return IntegratedReportGenerator::Build(request,{},Seed);}
     void Save(const QString& name,const QString& text){QFile file(QDir(artifacts).filePath(name));QVERIFY(file.open(QIODevice::WriteOnly));QVERIFY(file.write(text.toUtf8())>0);}
 private slots:
+    void batchSnapshotAndOriginalHashesRejectSameSizeEdits(){
+        QTemporaryDir temp;QVERIFY(temp.isValid());
+        const QString original=temp.filePath("original.xlsx"),snapshot=temp.filePath("snapshot.xlsx");
+        auto write=[](const QString& path,const QByteArray& bytes){QFile file(path);return file.open(QIODevice::WriteOnly)&&file.write(bytes)==bytes.size();};
+        QVERIFY(write(original,"AAAA"));QVERIFY(write(snapshot,"AAAA"));
+        auto request=Request(false);IntegratedReportAttachment item;item.path=snapshot;item.originalPath=original;item.module="financial-statements";
+        item.snapshotHash=QString::fromLatin1(QCryptographicHash::hash("AAAA",QCryptographicHash::Sha256).toHex());request.attachments<<item;request.sourceFingerprints[original]=item.snapshotHash;
+        QVERIFY(write(snapshot,"BBBB"));auto changed=Build(request);QVERIFY(changed.error.contains(QStringLiteral("冻结副本已改变")));
+        QVERIFY(write(snapshot,"AAAA"));QVERIFY(write(original,"BBBB"));changed=Build(request);QVERIFY(changed.error.contains(QStringLiteral("原资料已改变")));
+    }
     void outputFormatIsBoundToFrozenDraft(){
         auto request=Request(false);const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));
         QTemporaryDir output;QString error;auto cancelled=std::make_shared<std::atomic<bool>>(false);
@@ -146,6 +156,19 @@ private slots:
             BusinessWorkbookReader reader;FinancialWorkbook workbook;QString error;QVERIFY2(reader.Read(path,workbook,error),qPrintable(error));
             for(int index=0;index<workbook.SheetCount();++index){
                 const auto* sheet=workbook.SheetAt(index);QVERIFY(table<tables.size());const auto rows=tables[table++];
+                if(request.invoiceFiles.contains(path)){
+                    const QStringList labels{QStringLiteral("序号"),QStringLiteral("发票代码"),QStringLiteral("发票号码"),QStringLiteral("数电发票号码"),QStringLiteral("购方识别号"),QStringLiteral("购买方名称"),QStringLiteral("开票日期"),QStringLiteral("金额"),QStringLiteral("税额"),QStringLiteral("价税合计"),QStringLiteral("发票风险等级")};
+                    QCOMPARE(rows.size(),sheet->lastRow());QCOMPARE(rows[0].toArray().size(),labels.size());
+                    for(int column=0;column<labels.size();++column){
+                        QCOMPARE(rows[0].toArray()[column].toObject()["text"].toString(),labels[column]);int source=-1;
+                        for(int col=0;col<sheet->lastColumn();++col){QString name=sheet->readText(0,col);if(name==QStringLiteral("购方名称"))name=QStringLiteral("购买方名称");if(name==labels[column])source=col;}
+                        for(int row=1;row<sheet->lastRow();++row){const QString actual=rows[row].toArray()[column].toObject()["text"].toString();
+                            if(source<0)QVERIFY(actual.isEmpty());
+                            else if(sheet->cellType(row,source)==FinancialCellNumber){bool ok=false;const double value=actual.toDouble(&ok);QVERIFY(ok);QCOMPARE(value,sheet->readNumber(row,source));}
+                            else QCOMPARE(actual,sheet->readText(row,source));++checkedCells;
+                        }
+                    }continue;
+                }
                 QCOMPARE(rows.size(),sheet->lastRow()+1);
                 for(int row=0;row<sheet->lastRow();++row){const auto cells=rows[row+1].toArray();QCOMPARE(cells.size(),sheet->lastColumn()+1);
                     QVERIFY(cells[0].toObject()["text"].toString().startsWith(QString::number(row+1)));

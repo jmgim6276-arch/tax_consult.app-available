@@ -23,10 +23,22 @@
 - helper首次缺配套DLL停在loader，未进入测试；仅隔离build目录补旧03运行DLL和同工具链Qt5Test后通过。旧包未改。helper不是新完整EXE的端到端验收。
 - 本地证据在 build/native-acceptance、build/word-tests、build/invoice-records*、build/appendix-results.txt、build/real-projection-results.json；原资料与报告不提交Git。
 
+## 导入边界复核修正
+
+检查点 `checkpoint/20261028-report-center-batch-guards`，base为foundation `3fa75545ff0e1406275b00bcc013aa86161cdf3d`，继续Draft PR161。协调评审指出的混合企业漏税号、整工作簿错误投影、导入缺权限门禁三项已修正：按已知税号/名称共同检查主体；逐工作表识别发票表头后才投影11列；双权限允许混合目录/ZIP，单权限只选择对应模块文件，无权限不创建读取任务。权限版本、到期及撤权在启动、读取和结果采用时检查，重新授权不恢复旧任务。
+
+新增跨文件同一发票行金额/数量/状态冲突拒绝，保留源内重复、多价格行及子集重叠；冻结副本与原文件分别验证SHA256。缺公式缓存明确作为资料错误；手动指定发票方向后候选统计更新，其他附件计入分类。
+
+本机当前源码：批量13P、逐表投影3P、生产worker读取4P、原生界面/权限14P、冻结副本及原表两项定向测试连同init/cleanup共4P；发票实际reader混合主体拒绝及同主体缺税号接受、重叠/冲突检查exit0；原LegacyBusinessAnalysisAdapter真实worker验证exit0。Word实际取消三次的定向测试3P（沿用未变Word引擎）。基础编译/生成证据仍属于3fa，最终完整包尚未重建。
+
+证据：build/native-acceptance/final-guard-results-configured.txt、build/batch-reader-results.txt、build/integrated-guards/results.txt、build/invoice-records-edge.json、build/legacy-invoice/results-configured.txt、build/word-tests/cancel-results.txt。复跑时曾缺测试环境变量导致2F，配置后14P；legacy首次误填parser路径失败，改为实际excel-parser.exe后exit0，失败日志保留。新增边界测试不冒称全部先红后绿。
+
+纠正foundation结构记录：发票文件中的非发票辅助工作表保留完整原格，不要求全部表都11列；上文“5表全部11列”是修正前证据，不能作为最终验收。实际每表每格、图形语义、Word/WPS与完整包仍待后续验证。
+
 ## 尚待完成
 
-1. 完成导入边界与冻结/授权测试，检查跨文件冲突发票、企业混杂、读取取消、源文件改变；复跑原 legacy adapter 发票集成。
-2. 资料状态需明确缺公式缓存等不完整输入，核对目录跳过记录可读性、其他附件统计、公司/期间展示；重复财报不能在无法证明等价时自动任选。
+1. 导入边界、冻结/授权、混合主体、冲突及原legacy adapter回归已完成上述定向验证；最终固定完整包再运行端到端资料组合。
+2. 核对目录跳过记录可读性、公司/期间展示及状态视觉；重复财报不能在无法证明等价时自动任选。
 3. 实际Word/WPS宽表、长表重复表头、窄序号列、完整数值与小表分页视觉验证；PDF表头及附录行距一并复核。HTML浏览器实看和原表逐格对账。
 4. 完整新包固定源码/manifest/EXE身份，前后清单校验、实际EXE健康及报告入口；桌面入口、样例和使用说明。当前无新交付包。
 5. 最终实际浏览器取消测试、Impeccable finish review/verdict/DESIGN.md及文档交接。页面3张预算已ACK：默认/10股东/核对对话框，在1366×768/100%；CUA原生pipe两通道不可用，尚未捕获，不将其算产品失败。报告页数固定后另核变化页范围。

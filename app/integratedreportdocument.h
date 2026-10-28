@@ -21,7 +21,7 @@
 #include <memory>
 
 struct IntegratedReportAttachment {
-    QString path, name, module, originalPath;
+    QString path, name, module, originalPath, snapshotHash;
     bool invoice = false;
 };
 

@@ -42,10 +42,12 @@ public:
         const QByteArray input=QJsonDocument(request).toJson(QJsonDocument::Compact)+'\n';
         if(input.size()>1024*1024){error=QStringLiteral("资料选择超过支持范围。");return false;}
         QProcess process;WordRenderJob job(process);
+        if(!active()){error=QStringLiteral("资料导入授权已失效，未启动读取。");return false;}
         if(!job.Prepare(error)){error.replace(QStringLiteral("Word渲染"),QStringLiteral("资料导入"));return false;}
         process.start(python,{"-I","-B","-S",script.fileName()});
         if(!process.waitForStarted(5000)){error=QStringLiteral("无法启动资料导入组件。");return false;}
-        if(!job.AttachAndResume(error)){
+        if(!active()||!job.AttachAndResume(error)){
+            if(error.isEmpty())error=QStringLiteral("资料导入授权已失效，未读取资料。");
             error.replace(QStringLiteral("Word渲染"),QStringLiteral("资料导入"));
             if(!job.Stop())storage->setAutoRemove(false);return false;
         }

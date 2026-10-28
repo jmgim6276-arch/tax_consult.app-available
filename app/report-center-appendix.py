@@ -30,6 +30,8 @@ def invoice_columns(cells):
         label = aliases.get(label, label)
         if label in INVOICE_COLUMNS:
             candidates.setdefault(row, {}).setdefault(label, col)
+    candidates = {row: mapping for row, mapping in candidates.items()
+                  if len(mapping) >= 2 and any(label in mapping for label in ("发票代码", "发票号码", "数电发票号码"))}
     header = max(candidates, key=lambda row: len(candidates[row]), default=0)
     mapping = candidates.get(header, {})
     return header, [mapping.get(label) for label in INVOICE_COLUMNS]
@@ -115,8 +117,11 @@ def render(workbook, metadata, company="", hide=False, native=None, invoice=Fals
             raise ValueError("工作表行列范围超过支持上限，本文件未截断展示")
         count += len(cells)
         add("<section class='source-sheet'><h2>" + clean(sheet["name"]) + "</h2>")
-        header, selected = invoice_columns(cells) if invoice else (0, list(range(1, columns + 1)))
-        labels = list(INVOICE_COLUMNS) if invoice else ["序号"] + [column_name(c) for c in selected]
+        header, selected = invoice_columns(cells) if invoice else (0, [])
+        sheet_invoice = invoice and header > 0
+        if not sheet_invoice:
+            selected = list(range(1, columns + 1))
+        labels = list(INVOICE_COLUMNS) if sheet_invoice else ["序号"] + [column_name(c) for c in selected]
         native_rows = [] if native is not None else None
         if native is not None:
             native.append(dict(kind="heading", level=3, text=plain(sheet["name"]), anchor=""))
@@ -128,10 +133,10 @@ def render(workbook, metadata, company="", hide=False, native=None, invoice=Fals
         dates = {(c["row"], c["column"]): c["display"] for c in presentation.get("dates", [])}
         times = {(c["row"], c["column"]): c.get("time") for c in presentation.get("dates", [])}
         for row in range(1, rows + 1):
-            if invoice and row == header:
+            if sheet_invoice and row == header:
                 continue
-            add("<tr>" + ("" if invoice else "<th scope='row'>" + str(row) + "</th>"))
-            native_row = ([] if invoice else [dict(text=str(row), header=True)]) if native is not None else None
+            add("<tr>" + ("" if sheet_invoice else "<th scope='row'>" + str(row) + "</th>"))
+            native_row = ([] if sheet_invoice else [dict(text=str(row), header=True)]) if native is not None else None
             for col in selected:
                 key = row, col
                 cell, details, formula = cells.get(key, {}), extra.get(key, {}), formula_cells.get(key, {})

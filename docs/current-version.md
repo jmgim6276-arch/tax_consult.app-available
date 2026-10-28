@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-28 报告批量导入边界修正
+
+本模块检查点 `checkpoint/20261028-report-center-batch-guards`，base/局部源码回退 `3fa75545ff0e1406275b00bcc013aa86161cdf3d`，继续[Draft PR161](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/161)，目标PR160及未合并依赖不变。混合主体、逐表附件投影和导入权限三项协调评审问题已修正，新增冲突/缓存/冻结副本检查；详见[阶段记录](report-center-batch-import-20261028.md)。
+
+本机批量13P、投影3P、生产reader4P、原生UI/权限14P、冻结/原表定向4P、实际发票reader与旧adapter exit0；Word取消定向3P。最终完整EXE、HTML/Word/WPS排版及桌面交付仍未完成，不能当作验收通过。Runtime pending:`checkpoint/20261028-report-center-batch-guards`；当前完整运行回退仍已验收03包/source f72945657a1a06806c8544af1fc1767641cd3e6e、manifest 55e599f8df15dabab8d365a82c5dd4d3a4fad2591f8f109fc43a59dec288efc0、EXE 9171548713db36e49a6d4d3dd1f0fdbde6eaca50e4840e0f24a2b7f463de7ca5。Qt5.9/MinGW5.3 Release -O2、worker和养老金503资源不变。
+
+下一步同源MainWindow三张定额Qt窗口截图（默认/十股东/核对框，1366×768/100%，不替代完整EXE验证），再完成实际报告和独立完整包；不合并、不客户发布、不清理旧包。
+
 ## 2026-10-28 报告中心批量导入进行中
 
 检查点 `checkpoint/20261028-report-center-batch-foundation`，base/源码回退 `ad3461f1854e9e38ff54b3c37c1f65dcf32904cb`；分支 `codex/report-center-batch-import-20261028`，目标 PR160 分支，160→159→158→157→155依赖不变。关联[Issue102](https://github.com/jmgim6276-arch/caishui-suiyue/issues/102)和[实施证据及待办](report-center-batch-import-20261028.md)。用户已授权实施，尚未本阶段验收。

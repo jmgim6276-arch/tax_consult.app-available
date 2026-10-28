@@ -1,6 +1,7 @@
 #ifndef REPORTBATCHPANEL_H
 #define REPORTBATCHPANEL_H
 #include "reportbatchimport.h"
+#include "workauthorization.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
@@ -21,11 +22,16 @@ public:
     QJsonObject request,result;QString runtime,error;
     std::shared_ptr<QTemporaryDir> storage;
     std::shared_ptr<std::atomic<bool>> cancelled{new std::atomic<bool>(false)};
+    WorkAuthorization* authorization=nullptr;quint64 revision=0;QStringList requiredModules;
     bool succeeded=false;
     explicit ReportBatchTask(QObject* parent):QThread(parent){}
+    bool Active()const{
+        if(cancelled->load()||!authorization||authorization->Revision()!=revision||requiredModules.isEmpty())return false;
+        for(const auto& module:requiredModules)if(!authorization->Allows(module))return false;return true;
+    }
 protected:
     void run() override {
-        succeeded=ReportBatchImport::Run(request,runtime,storage,[this]{return !cancelled->load();},result,error);
+        succeeded=ReportBatchImport::Run(request,runtime,storage,[this]{return Active();},result,error);
     }
 };
 
@@ -34,6 +40,8 @@ class ReportBatchPanel : public QWidget {
     QPushButton *folder=nullptr,*zip=nullptr,*add=nullptr,*review=nullptr,*clear=nullptr,*cancel=nullptr;
     QJsonObject catalog,selection;QStringList sources;QString runtime,error;
     ReportBatchTask* task=nullptr;std::shared_ptr<QTemporaryDir> storage;
+    WorkAuthorization* authorization=nullptr;
+    bool MayInspect()const{return authorization&&(authorization->Allows("financial-statements")||authorization->Allows("purchase-sales-invoices"));}
     std::function<void()> changed;
     const QStringList roles{"balance","profit","cashflow","ledger","purchase","sales"};
     const QStringList titles{QStringLiteral("资产负债表"),QStringLiteral("利润表"),QStringLiteral("现金流量表"),QStringLiteral("余额及其他附件"),QStringLiteral("进项发票"),QStringLiteral("销项发票")};
@@ -44,13 +52,28 @@ class ReportBatchPanel : public QWidget {
     }
     void Refresh(){
         const auto candidates=selection.value("candidates").toObject(),selected=selection.value("selected").toObject();
+        const auto files=catalog.value("files").toArray();
         for(int row=0;row<roles.size();++row){
-            const int count=candidates.value(roles[row]).toArray().size(),used=selected.value(roles[row]).toArray().size();
+            int count=candidates.value(roles[row]).toArray().size(),used=selected.value(roles[row]).toArray().size();
+            if(roles[row]=="ledger")for(int i=0;i<files.size();++i)if(files[i].toObject().value("status").toString()=="attachment"){
+                if(!selection.value("excluded").toArray().contains(i))++count;
+                if(selection.value("appendix").toArray().contains(i))++used;
+            }
+            QString read=count?QStringLiteral("%1份资料").arg(count):QStringLiteral("未提供");
+            if(count&&(roles[row]=="purchase"||roles[row]=="sales")){
+                int lines=0;for(const auto& index:candidates.value(roles[row]).toArray())lines+=files[index.toInt()].toObject().value("inspection").toObject().value("invoice").toObject().value("rowCount").toInt();
+                read=QStringLiteral("%1份 / %2条").arg(count).arg(lines);
+            }
             summary->setItem(row,0,new QTableWidgetItem(titles[row]));
-            summary->setItem(row,1,new QTableWidgetItem(count?QStringLiteral("%1份资料").arg(count):QStringLiteral("未提供")));
+            summary->setItem(row,1,new QTableWidgetItem(read));
             summary->setItem(row,2,new QTableWidgetItem(count>used?(selection.value("ready").toBool()?QStringLiteral("已核对 / 采用%1份").arg(used):QStringLiteral("待核对 / 已选%1份").arg(used)):used?QStringLiteral("已归类"):QStringLiteral("—")));
         }
         const bool busy=task!=nullptr;for(auto* button:{folder,zip,add,review,clear})button->setEnabled(!busy);
+        const bool financial=authorization&&authorization->Allows("financial-statements"),invoices=authorization&&authorization->Allows("purchase-sales-invoices");
+        folder->setEnabled(!busy&&financial&&invoices);zip->setEnabled(!busy&&financial&&invoices);add->setEnabled(!busy&&(financial||invoices));
+        const QString scopeHint=QStringLiteral("混合文件夹/ZIP需要财税体检和进销项两项权限；单项权限请明确选择对应资料文件。");
+        folder->setToolTip(scopeHint);zip->setToolTip(scopeHint);
+        add->setText(financial&&!invoices?QStringLiteral("选择财务资料"):invoices&&!financial?QStringLiteral("选择发票资料"):QStringLiteral("添加文件"));
         review->setEnabled(!busy&&!catalog.isEmpty());cancel->setVisible(busy);
         if(busy)status->setText(QStringLiteral("正在读取并核对资料…"));
         else if(!error.isEmpty())status->setText(error);
@@ -60,14 +83,27 @@ class ReportBatchPanel : public QWidget {
     }
     void Run(QJsonObject request,bool scan,const QStringList& nextSources=QStringList()){
         if(task)return;
+        if(!MayInspect()){error=QStringLiteral("当前账号未获财税体检或进销项资料导入权限，未读取资料。");Refresh();if(changed)changed();return;}
+        const bool financial=authorization->Allows("financial-statements"),invoices=authorization->Allows("purchase-sales-invoices");
+        QStringList modules;if(financial)modules<<"financial-statements";if(invoices)modules<<"purchase-sales-invoices";
+        if(scan&&!(financial&&invoices)){
+            for(const auto& value:request.value("sources").toArray()){
+                const QFileInfo file(value.toString());const QString extension=file.suffix().toLower();
+                if(!file.isFile()||!QStringList{"xls","xlsx","pdf"}.contains(extension)){
+                    error=QStringLiteral("当前为单模块权限，请清空混合资料后，仅选择按钮所示类型的Excel或PDF文件；未读取文件夹或ZIP。");Refresh();if(changed)changed();return;
+                }
+            }
+            request["declaredModule"]=modules.first();
+        }
         error.clear();auto* job=new ReportBatchTask(this);task=job;job->request=request;job->runtime=runtime;
+        job->authorization=authorization;job->revision=authorization->Revision();job->requiredModules=modules;
         job->storage=scan?std::make_shared<QTemporaryDir>():storage;Refresh();if(changed)changed();
         connect(job,&QThread::finished,this,[this,job,scan,nextSources]{
             task=nullptr;
-            if(job->succeeded&&!job->cancelled->load()){
+            if(job->succeeded&&job->Active()){
                 if(scan){catalog=job->result;storage=job->storage;sources=nextSources;}
                 selection=job->result.value("selection").toObject();
-            }else error=job->cancelled->load()?QStringLiteral("已取消导入，未采用本次结果。"):job->error;
+            }else error=!job->Active()?QStringLiteral("导入已取消或授权已改变，未采用本次结果。"):job->error;
             job->deleteLater();Refresh();if(changed)changed();
         });job->start();
     }
@@ -95,6 +131,7 @@ class ReportBatchPanel : public QWidget {
             QStringList details{Name(i)};for(const auto& company:info.value("companies").toArray())details<<company.toString();
             if(!info.value("period").toString().isEmpty())details<<info.value("period").toString();
             auto* name=new QTableWidgetItem(details.join(" ｜ "));name->setToolTip(details.join('\n'));table->setItem(i,0,name);
+            if(!file.value("message").toString().isEmpty())name->setToolTip(details.join('\n')+'\n'+file.value("message").toString());
             auto* direction=new QComboBox(table);direction->addItem(QStringLiteral("非发票 / 待确认"),"");
             if(file.value("inspection").toObject().contains("invoice")){
                 direction->addItem(QStringLiteral("进项发票"),"purchase");direction->addItem(QStringLiteral("销项发票"),"sales");
@@ -143,6 +180,8 @@ public:
     }
     ~ReportBatchPanel() override{if(task){task->cancelled->store(true);task->wait();}}
     void SetRuntime(const QString& value){runtime=value;}
+    void SetAuthorization(WorkAuthorization* value){authorization=value;Refresh();}
+    void RefreshAuthorization(){Refresh();}
     void SetChanged(const std::function<void()>& callback){changed=callback;}
     void Cancel(){if(task)task->cancelled->store(true);}
     bool Busy()const{return task!=nullptr;}

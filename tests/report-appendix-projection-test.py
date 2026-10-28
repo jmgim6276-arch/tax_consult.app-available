@@ -10,6 +10,16 @@ spec.loader.exec_module(appendix)
 
 
 class ProjectionTest(unittest.TestCase):
+    def test_invoice_workbook_non_invoice_sheet_preserves_all_data(self):
+        workbook=dict(sheets=[dict(name='说明',lastRow=2,lastColumn=2,cells=[
+            dict(row=1,column=1,text='ORIGINAL-NOTE'),dict(row=2,column=2,text='-7.50')])])
+        blocks=[]
+        html,_=appendix.render(workbook,{},native=blocks,invoice=True)
+        self.assertIn('ORIGINAL-NOTE',html)
+        rows=next(b['rows'] for b in blocks if b['kind']=='table')
+        self.assertEqual([c['text'] for c in rows[1]],['1','ORIGINAL-NOTE',''])
+        self.assertEqual([c['text'] for c in rows[2]],['2','','-7.50'])
+
     def test_reordered_alias_missing_columns_and_source_unchanged(self):
         labels = ['金额', '销方名称', '发票号码', '购方名称', '开票日期', '序号']
         data = ['-12.50', '分析保留的销方', '000123', '匿名客户', '2026-09-01', '7']

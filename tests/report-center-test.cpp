@@ -30,6 +30,51 @@ class ReportCenterTest : public QObject {
 public slots:
     void capture(const QUrl& url){opened<<url;}
 private slots:
+    void importTaskPinsEveryPermissionAndRevision(){
+        WorkAuthorization authorization;
+        for(int mode=0;mode<3;++mode){
+            authorization.Grant({"financial-statements","purchase-sales-invoices"},60000);
+            ReportBatchTask task(nullptr);task.authorization=&authorization;task.revision=authorization.Revision();
+            task.requiredModules=QStringList{"financial-statements","purchase-sales-invoices"};task.storage=std::make_shared<QTemporaryDir>();
+            task.runtime=QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT"));task.request=QJsonObject{{"sources",QJsonArray{"Z:/never-read.xlsx"}}};
+            if(mode==0)authorization.Grant({"financial-statements","purchase-sales-invoices"},60000);
+            if(mode==1){authorization.Grant({"financial-statements","purchase-sales-invoices"},0);task.revision=authorization.Revision();}
+            if(mode==2){authorization.Grant({"financial-statements"},60000);task.revision=authorization.Revision();}
+            task.start();QVERIFY(task.wait(5000));QVERIFY(!task.succeeded);QVERIFY(task.result.isEmpty());
+            QCOMPARE(QDir(task.storage->path()).entryList(QDir::Files|QDir::Dirs|QDir::NoDotAndDotDot).size(),0);
+        }
+    }
+    void revocationDuringImportDiscardsItsResult(){
+        WorkAuthorization authorization;authorization.Grant({"financial-statements"},60000);
+        ReportBatchTask task(nullptr);task.authorization=&authorization;task.revision=authorization.Revision();task.requiredModules=QStringList{"financial-statements"};
+        task.storage=std::make_shared<QTemporaryDir>();task.runtime=QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT"));
+        task.request=QJsonObject{{"sources",QJsonArray{QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_FINANCIAL"))}},{"declaredModule","financial-statements"}};
+        task.start();QElapsedTimer timer;timer.start();
+        while(task.isRunning()&&QDir(task.storage->path()).entryList({"batch-*.py"},QDir::Files).isEmpty()&&timer.elapsed()<5000)QTest::qWait(1);
+        QVERIFY(task.isRunning());authorization.Deny();QVERIFY(task.wait(10000));QVERIFY(!task.succeeded);QVERIFY(task.result.isEmpty());
+    }
+    void unlicensedImportNeverStartsOrCreatesStorage(){
+        WorkAuthorization authorization;authorization.Grant({"smart-tax"},60000);
+        ReportBatchPanel panel;panel.SetAuthorization(&authorization);panel.SetRuntime("Z:/missing-runtime");
+        panel.ImportSources({"Z:/customer-data.xlsx"});
+        QVERIFY(!panel.Busy());QVERIFY(!panel.Storage());QVERIFY(panel.Catalog().isEmpty());
+        QVERIFY(panel.findChild<QLabel*>("reportImportStatus")->text().contains(QStringLiteral("未读取资料")));
+        authorization.Grant({"financial-statements"},0);panel.ImportSources({"Z:/customer-data.xlsx"});
+        QVERIFY(!panel.Busy());QVERIFY(!panel.Storage());
+    }
+    void singleModuleRequiresExplicitFilesBeforeReading(){
+        WorkAuthorization authorization;authorization.Grant({"financial-statements"},60000);
+        ReportBatchPanel panel;panel.SetAuthorization(&authorization);panel.SetRuntime("Z:/missing-runtime");
+        QTemporaryDir directory;QVERIFY(directory.isValid());panel.ImportSources({directory.path()});
+        QVERIFY(!panel.Busy());QVERIFY(!panel.Storage());QVERIFY(panel.Catalog().isEmpty());
+        QVERIFY(!panel.findChild<QPushButton*>("reportImportFolder")->isEnabled());
+        QVERIFY(!panel.findChild<QPushButton*>("reportImportZip")->isEnabled());
+        QVERIFY(panel.findChild<QPushButton*>("reportImportFiles")->text().contains(QStringLiteral("财务")));
+        authorization.Grant({"purchase-sales-invoices"},60000);panel.RefreshAuthorization();
+        QVERIFY(panel.findChild<QPushButton*>("reportImportFiles")->text().contains(QStringLiteral("发票")));
+        authorization.Grant({"financial-statements","purchase-sales-invoices"},60000);panel.RefreshAuthorization();
+        QVERIFY(panel.findChild<QPushButton*>("reportImportFolder")->isEnabled());
+    }
     void wordButtonsAndParameterChangesInvalidateJob(){
         QTemporaryDir output;MainWindow window;window.show();center(window)->click();auto* report=page(window);report->SetOutputDirectory(output.path());equity(report);
         QVERIFY(!report->findChild<QComboBox*>("integratedFormat"));
