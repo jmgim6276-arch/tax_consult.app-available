@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-28 Word 语义分页修正
+
+检查点 `checkpoint/20261028-report-center-word-binding`，base／局部源码回退 `1cfc974f71bc6eccf8d641b313e03e8ddcd3b9a5`，继续 Draft PR160 及原未合并依赖。反馈02已通过5572项完整清单前后、实际EXE健康和CHECK_COPY、同源原生页面Excel/PDF各3P；WPS固定93页复核为fix，不交付。旧reviewer未落盘的结论不追认，新reviewer只读已有93张完成正式复核，要求健康标签、税务指标单元及核查列表编号的三项绑定修正。
+
+私有Word层完成集中修正，真实采集到原生OOXML回归先复现缺绑定，修正后Word17P／0F（包含三次实际取消）；三项Release构建通过。相同冻结诊断HTML的文字、表格、图形语义及图表数据／配置守恒，33图字节相同，两幅再次采集PNG不同，不称全图字节等价。原业务31P、附件14P、删文3P沿用1cfc阶段，本次不改计算／解析／删除边界。
+
+Runtime pending:`checkpoint/20261028-report-center-word-binding`，独立候选 `Caishui_20261027_report_center_word_feedback_03`。02保留：manifest `825e30307c975f8d762fbc019b4d89f9fc2dde8ebb9e2a1fa385ae8dd2c1f7ff`、EXE `70b4d426decfcbccc525dd8d8633b38c83ec697fa8ba89b8e60c8caf7d614b8c`。完整运行回退仍旧Word_01及下节身份。下一步固定03运行与新页数／变化范围，协调核定有限补图后交同一reviewer评分，再准备桌面内部验收入口；尚无最终ship或用户验收，Word普通打印仍未验，不合并或客户发布。
+
 ## 2026-10-27 Word 原表合并范围复核修正
 
 本节更新下节反馈阶段：源码检查点 `checkpoint/20261027-report-center-word-merge-notes`，base／局部源码回退0c821ed7296fc20f725e6619272bc11e0c804502，仍为[Draft PR160](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/160)，目标与未合并依赖不变。协调P2发现直写附件漏合并范围说明；现保留原合并范围、起始值／空格坐标及元数据未取得说明，不仿造物理合并。2项新增测试先3F，修正后附件14P、完整业务31P；图文采集代码未变，docer复核，未扩大局部ship。

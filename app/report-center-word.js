@@ -203,9 +203,12 @@
                 const legacy=key==='financial'&&node.tagName==='P'&&node.firstElementChild&&['B','STRONG'].includes(node.firstElementChild.tagName)?node.textContent.trim().match(/^(\d+(?:\.\d+){2,})[、.．]\s*(.+)$/):null;
                 if(legacy){consumeTree(node);add({kind:'heading',level:legacy[1].split('.').length+1,text:legacy[2],anchor:''});return;}
                 const parts=Array.from(node.children);
-                if(node.tagName==='LI'&&parts.length===2&&numericBadge(parts[0])&&parts[1].tagName==='P'&&!parts[1].querySelector('table,canvas,img,h1,h2,h3,h4,h5,h6')){
+                // List badges can stretch with their flex row; their rendered
+                // dimensions do not determine their ordinal meaning.
+                const listMarker=parts[0]&&parts[0].tagName==='SPAN'&&/^[1-9]\d?$/.test(parts[0].textContent.trim())&&['rounded-full','step-number','step-icon'].some(c=>parts[0].classList.contains(c));
+                if(node.tagName==='LI'&&parts.length===2&&listMarker&&parts[1].tagName==='P'&&!parts[1].querySelector('table,canvas,img,h1,h2,h3,h4,h5,h6')){
                     const values=[{text:parts[0].textContent.trim()+'. '},...cleanRuns(runs(parts[1]))];
-                    consumeTree(node);snapshot.audit.listRows++;add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values});return;
+                    consumeTree(node);snapshot.audit.listRows++;add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values,role:'list-item'});return;
                 }
                 if(parts.length===3&&parts[0].textContent.trim()==='0%'&&parts[2].textContent.trim()==='100%'&&/行业范围\s*[:：]/.test(parts[1].textContent)){
                     const values=[];parts.forEach((part,index)=>{if(index)values.push({text:' | '});values.push(...cleanRuns(runs(part)));});
@@ -213,7 +216,11 @@
                 }
                 if(node.tagName==='IMG'||node.tagName==='IFRAME'||node.tagName==='OBJECT'||node.tagName==='VIDEO'||node.tagName==='SVG'&&node.getBoundingClientRect().width>48&&node.getBoundingClientRect().height>48)throw new Error('报告含尚未转换的图像或媒体，未输出不完整报告');
                 let pending=[];
-                function flush(){const values=cleanRuns(pending);if(values.length)add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values,role:node.closest('footer,.footer')?'closing':''});pending=[];}
+                let paragraphRole=node.closest('footer,.footer')?'closing':'';
+                const parent=node.parentElement;
+                if(key==='health'&&node.tagName==='DIV'&&parent?.classList.contains('flex-col')&&parent.children.length===2&&parent.firstElementChild===node&&node.nextElementSibling.tagName==='P'&&node.querySelector('span.font-medium')&&!node.querySelector('h1,h2,h3,h4,h5,h6'))paragraphRole='lead-in';
+                if(key==='tax'&&node.tagName==='P'&&parent?.classList.contains('stat-card')&&Array.from(parent.children).every(n=>n.tagName==='P')&&node.nextElementSibling)paragraphRole='lead-in';
+                function flush(){const values=cleanRuns(pending);if(values.length)add({kind:'paragraph',text:values.map(r=>r.text).join(''),runs:values,role:paragraphRole});pending=[];}
                 for(const child of node.childNodes){
                     if(child.nodeType===3){
                         consumed.add(child);

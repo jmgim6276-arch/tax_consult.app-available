@@ -17,6 +17,36 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void sourceCardLabelsStayWithTheirContent(){
+        const QString health=QStringLiteral("<div class='flex flex-col'><div class='flex items-center mb-2'><span class='text-green-500 font-medium'>税负率指标</span></div><p>维度说明内容。</p></div><p>独立说明。</p>");
+        const QString tax=QStringLiteral("<div class='stat-card'><p>营业成本变动率</p><p>+11.11%</p><p>上期: 4.50万元 → 本期: 5.00万元</p></div><p>下一段内容。</p><ul><li class='flex'><span class='rounded-full' style='display:block;width:100px;height:60px'>1</span><p>需核查的完整说明。</p></li></ul>");
+        QString html="<html><head></head><body><header class='cover'><h1>Test</h1><p class='company'>Anonymous</p><p class='cover-foot'>Test</p></header><main>";
+        for(const auto& pair:QList<QPair<QString,QString>>{{"health",health},{"tax",tax}}){
+            html+="<section class='chapter' data-report-key='"+pair.first+"' data-status='ready'><div class='chapter-head'><h2>测试</h2></div><p class='context'>Test</p><iframe srcdoc=\""+("<html><body>"+pair.second+"</body></html>").toHtmlEscaped()+"\"></iframe></section>";
+        }
+        QFile outline(":/report-center/outline.js");QVERIFY(outline.open(QIODevice::ReadOnly));
+        html+="</main><script>"+QString::fromUtf8(outline.readAll())+"</script></body></html>";
+        QByteArray output;QString error;QJsonObject snapshot;
+        QVERIFY2(IntegratedWordRenderer::Build(html,output,error,[]{return true;},nullptr,&snapshot),qPrintable(error));
+        const auto sections=snapshot["sections"].toArray();QCOMPARE(sections.size(),2);
+        const auto healthBlocks=sections[0].toObject()["blocks"].toArray();QCOMPARE(healthBlocks.size(),3);
+        QCOMPARE(healthBlocks[0].toObject()["role"].toString(),QString("lead-in"));
+        QVERIFY(healthBlocks[1].toObject()["role"].toString()!="lead-in");
+        const auto taxBlocks=sections[1].toObject()["blocks"].toArray();QCOMPARE(taxBlocks.size(),5);
+        QCOMPARE(taxBlocks[0].toObject()["role"].toString(),QString("lead-in"));
+        QCOMPARE(taxBlocks[1].toObject()["role"].toString(),QString("lead-in"));
+        QVERIFY(taxBlocks[2].toObject()["role"].toString()!="lead-in");
+        QCOMPARE(taxBlocks[4].toObject()["text"].toString(),QStringLiteral("1. 需核查的完整说明。"));
+        QCOMPARE(taxBlocks[4].toObject()["role"].toString(),QString("list-item"));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);
+        const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
+        for(const QString& text:QStringList{QStringLiteral("税负率指标"),QStringLiteral("营业成本变动率"),"+11.11%"}){
+            const int pos=xml.indexOf(text);QVERIFY(pos>=0);const int start=xml.lastIndexOf("<w:p>",pos);
+            QVERIFY(xml.mid(start,pos-start).contains("<w:keepNext/>"));
+            QCOMPARE(xml.count(text),1);
+        }
+        QVERIFY(xml.contains(QStringLiteral("上期: 4.50万元 → 本期: 5.00万元")));
+    }
     void ownedProcessStartupFailureIsReaped(){
         QProcess process;WordRenderJob job(process);QString error;QVERIFY2(job.Prepare(error),qPrintable(error));
         process.start("Z:/missing-word-renderer.exe");QVERIFY(!process.waitForStarted(5000));

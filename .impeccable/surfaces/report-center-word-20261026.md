@@ -37,3 +37,9 @@ DOCX 沿用蓝色 163A5F、正文 17212B、淡蓝表头 EDF4FB 与边线 C7D9EE�
 源码／功能证据已查阅：`build/presentation-final.log` 为3P／0F，初轮附件12项通过；协调P2修正后 `build/merge-native-full-green.log` 为14项通过，覆盖无合并／单合并／多合并坐标及元数据未取得说明，`build/business-merge-final.log` 重跑31P／0F。`build/native-appendix-green-02.log` 确认附件绕过HTML且使用冻结模型，`build/minimal-final-02/checks.json` 七项通过；这是已有记录，本documenter未重跑。P2只补附件说明，未改图形、指标或布局，不扩展原局部六图结论。证据不替代真实全本视觉、所有Excel格式或财税计算有效性验收。
 
 本轮 fresh finish review `build/feedback-finish-review.md` 为 `ship`，严格限定评分环、六评分条与财务指标。评审者完整读取用户三张反馈图及 `build/paired-six-capture/` 的六张配对图，并核对冻结输入、摘录与20个源码／测试哈希。HTML与Word摘录来自同一冻结HTML；原独立Word和HTML时间不同，不能断言二者重算值相同。配对HTML实际CSS视口1256×808（图像1280×900）；WPS12.1.0.29161原生PDF摘录仅物理第3页，144dpi。局部环中心64／满分100分、六条分值与权重、四项财务名称／数值／累计说明均通过配对核对，原深浅色与图形模式保留。完整报告分页、封面／目录、真实跨页标题绑定、直接原表附件版式、综合删除／格式代码的视觉检查及Microsoft Word原生打印均不属于六图结论，仍待独立核验。本documenter未开浏览器、未渲染或增加截图；后续源码或布局变化须重查对应证据。
+
+### 2026-10-28 Word 全本复核后的语义分页修正（待视觉复核）
+
+本轮仍是既有白纸／深蓝原生报告的普通 Read 延伸，沿用现有视觉世界与 token。新完整93页复核 `build/final93-finish-review.md` 的 disposition 为 `fix`，不是恢复此前未落盘的 reviewer 签发，也不继承旧批次 ship。该报告记录健康标签悬空、税务指标名称与值跨页、核查列表裸编号三项；93页是该固定输入的审查范围，不是后续固定页数目标。
+
+当前源码将健康维度标签标为 lead-in，与随后解释保持连续；税务 stat-card 的非末段组成 keepNext 链，保留名称、数值与期间；符合结构的 LI 数字与 P 说明合为同一原生段落并设 keepLines。只修语义绑定，不锁住整个长章节。`build/binding-word-full.log` 记录17P／0F，为功能证据，不证明分页视觉已经通过。目前尚无这三项修正后的最终补图、最终 ship 或本轮交付；旧批次结论不覆盖此后源码。原有评分图、八章顺序、原图字节、受限删除与附件坐标约束继续有效。本次文档更新未读取客户数据、截图或渲染，未修改 sidecar 或 Windows 平台历史漂移。
