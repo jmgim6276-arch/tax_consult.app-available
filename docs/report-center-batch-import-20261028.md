@@ -37,6 +37,10 @@
 
 ## 尚待完成
 
+界面复核补充：源码5462534的三张Qt QWidget同源截图及身份在本机artifacts/report-center-batch-20261028/ui-guards；独立review提出F1核对原因仅tooltip、F2英文按钮。检查点 `checkpoint/20261028-report-center-batch-review-ui` 修正为只读可滚动原因/文件/处理说明和中文按钮；ui-fix只补核对框1张（协调ACK），默认/十股东不重拍，几何与说明可见性helper3P。ui-review.md保留FIX，ui-verdict.md将F1/F2评为resolved、有限ship，非完整报告或EXE结论。
+
+03回退包首次本轮前校验发现唯一sitecustomize.cpython-38.pyc长度/hash漂移，原manifest和其余5571文件不变。保留base-before.json与base-drift-sitecustomize.pyc，从02包取与03清单SHA256精确相同的原字节恢复，仅修复该缓存，base-restored-before.json为5572项通过。未将重算manifest当修复，具体触发进程尚未认定；后续测试明确PYTHONDONTWRITEBYTECODE=1。
+
 1. 导入边界、冻结/授权、混合主体、冲突及原legacy adapter回归已完成上述定向验证；最终固定完整包再运行端到端资料组合。
 2. 核对目录跳过记录可读性、公司/期间展示及状态视觉；重复财报不能在无法证明等价时自动任选。
 3. 实际Word/WPS宽表、长表重复表头、窄序号列、完整数值与小表分页视觉验证；PDF表头及附录行距一并复核。HTML浏览器实看和原表逐格对账。

@@ -18,4 +18,4 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Verification status
 
-实施中，尚无界面视觉验收；12项私有导入逻辑测试及Qt原生进程调用样表验证不证明布局或报告输出已完成。
+实现仍在验收中。5462534同源MainWindow Qt截图覆盖1366×768/100%默认、十股东和920×560核对框；后续核对框原因说明/中文按钮修复只补1张，默认和十股东沿用原图及几何回归。独立reviewer对F1/F2有限ship；报告成品、实际完整EXE与交付仍待，不把helper截图视作整体完成。证据在本机artifacts/report-center-batch-20261028/ui-review.md、ui-verdict.md及ui-guards/ui-fix，不含客户数据。

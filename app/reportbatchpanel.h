@@ -12,6 +12,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QTableWidget>
+#include <QTextEdit>
 #include <QThread>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -142,10 +143,30 @@ class ReportBatchPanel : public QWidget {
             if(file.value("status").toString()=="error")name->setText(Name(i)+QStringLiteral("（读取失败）"));
             table->setCellWidget(i,1,direction);table->setCellWidget(i,2,exclude);directions<<direction;excluded<<exclude;
         }layout->addWidget(table,1);
-        QStringList issues;for(const auto& value:selection.value("problems").toArray())issues<<value.toObject().value("reason").toString();
-        for(const auto& value:catalog.value("skipped").toArray()){const auto item=value.toObject();issues<<item.value("source").toString()+QStringLiteral("：")+item.value("reason").toString();}
-        if(!issues.isEmpty()){auto* notes=new QLabel(QStringLiteral("%1条核对或跳过记录（悬停查看详情）").arg(issues.size()),dialog);notes->setToolTip(issues.join('\n'));layout->addWidget(notes);}
+        QStringList issues;
+        for(const auto& value:selection.value("problems").toArray()){
+            const auto problem=value.toObject();QStringList related;
+            if(problem.contains("file")){
+                const int index=problem.value("file").toInt();related<<Name(index);
+                const QString message=files[index].toObject().value("message").toString();if(!message.isEmpty())related<<message;
+            }
+            for(const auto& index:problem.value("candidates").toArray())related<<Name(index.toInt());
+            issues<<problem.value("reason").toString()+QStringLiteral("\n对应资料：")+related.join(QStringLiteral("；"));
+        }
+        for(const auto& value:catalog.value("skipped").toArray()){
+            const auto item=value.toObject();const QString reason=item.value("reason").toString();
+            const QString action=reason.contains(QStringLiteral("完全相同"))||reason.contains(QStringLiteral("锁文件"))
+                    ?QStringLiteral("无需处理。") : QStringLiteral("如需纳入报告，请解压或另存为支持的实际资料文件后添加。");
+            issues<<QStringLiteral("已跳过：")+item.value("source").toString()+QStringLiteral("\n")+reason+QStringLiteral("。")+action;
+        }
+        if(!issues.isEmpty()){
+            layout->addWidget(new QLabel(QStringLiteral("需核对与已跳过的资料（%1项）").arg(issues.size()),dialog));
+            auto* notes=new QTextEdit(dialog);notes->setObjectName("reportReviewIssues");notes->setReadOnly(true);
+            notes->setPlainText(issues.join("\n\n"));notes->setMinimumHeight(100);notes->setMaximumHeight(150);layout->addWidget(notes);
+        }
         auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,dialog);layout->addWidget(buttons);
+        buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("确认核对"));
+        buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));
         connect(buttons,&QDialogButtonBox::rejected,dialog,&QDialog::reject);
         connect(buttons,&QDialogButtonBox::accepted,dialog,[this,dialog,financial,directions,excluded,files]{
             QJsonObject choices;for(int r=0;r<3;++r){QJsonArray values;const int i=financial[r]->currentData().toInt();if(i>=0)values.append(i);choices[roles[r]]=values;}
