@@ -105,7 +105,9 @@ private slots:
 #endif
         const auto request=Request();const auto draft=Build(request);Save("full-diagnostic.html",draft.document.isEmpty()?draft.error:draft.document);
         QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));for(const auto& section:draft.sections)QVERIFY2(section.status=="ready",qPrintable(section.title+": "+section.message));
-        QCOMPARE(draft.ReadyCount(),8);QVERIFY(draft.confirmationReasons.isEmpty());QCOMPARE(draft.document.count("data-report-key="),8);
+        QCOMPARE(draft.ReadyCount(),8);QVERIFY(draft.confirmationReasons.isEmpty());
+        int chapters=0;auto matches=QRegularExpression("<section\\b[^>]*\\bdata-report-key=").globalMatch(draft.document);
+        while(matches.hasNext()){matches.next();++chapters;}QCOMPARE(chapters,8);
         QVERIFY(Section(draft,"financial").html.contains("11.00"));QVERIFY(Section(draft,"financial").html.contains("9.00"));
 #ifdef INTEGRATED_REPORT_ORACLE
         QProcess reference;auto environment=QProcessEnvironment::systemEnvironment();
@@ -150,7 +152,7 @@ private slots:
     void nativeAppendixRetainsEverySourceCell(){
         auto request=Request();request.format="docx";const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));
         const auto& appendix=Section(draft,"appendix");QVERIFY(!appendix.nativeWordBlocks.isEmpty());
-        QList<QJsonArray> tables;for(const auto& value:appendix.nativeWordBlocks){const auto block=value.toObject();if(block["kind"].toString()=="table")tables<<block["rows"].toArray();}
+        QList<QJsonArray> tables;QList<int> headerCounts;for(const auto& value:appendix.nativeWordBlocks){const auto block=value.toObject();if(block["kind"].toString()=="table"){tables<<block["rows"].toArray();headerCounts<<block.value("repeatHeaderRows").toInt(1);}}
         int table=0,checkedCells=0;QStringList files=request.financialFiles+request.invoiceFiles;files.removeDuplicates();
         for(const auto& path:files){
             BusinessWorkbookReader reader;FinancialWorkbook workbook;QString error;QVERIFY2(reader.Read(path,workbook,error),qPrintable(error));
@@ -169,8 +171,9 @@ private slots:
                         }
                     }continue;
                 }
-                QCOMPARE(rows.size(),sheet->lastRow()+1);
-                for(int row=0;row<sheet->lastRow();++row){const auto cells=rows[row+1].toArray();QCOMPARE(cells.size(),sheet->lastColumn()+1);
+                const int headerCount=headerCounts[table-1];QVERIFY(headerCount>=1&&headerCount<=13);
+                QCOMPARE(rows.size(),sheet->lastRow()+headerCount);
+                for(int row=0;row<sheet->lastRow();++row){const auto cells=rows[row+headerCount].toArray();QCOMPARE(cells.size(),sheet->lastColumn()+1);
                     QVERIFY(cells[0].toObject()["text"].toString().startsWith(QString::number(row+1)));
                     for(int column=0;column<sheet->lastColumn();++column){
                         const QString value=cells[column+1].toObject()["text"].toString();

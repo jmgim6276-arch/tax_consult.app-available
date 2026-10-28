@@ -77,7 +77,7 @@ inline QJsonArray RepeatHeaders(const QJsonArray& rows) {
     const QSet<QString> directions={QStringLiteral("借方"),QStringLiteral("贷方"),QStringLiteral("借方金额"),QStringLiteral("贷方金额")};
     for(int r=1;r<original.size();++r){const auto row=original[r].toArray();
         for(int col=1;col<row.size();++col)if(directions.contains(row[col].toObject().value("text").toString())){
-            bool parent=false;for(int above=0;above<r;++above){const auto candidate=original[above].toArray();parent=parent||(col<candidate.size()&&!candidate[col].toObject().value("text").toString().isEmpty());}
+            bool parent=true;for(int above=0;above<r;++above){const auto candidate=original[above].toArray();parent=parent&&(col<candidate.size()&&!candidate[col].toObject().value("text").toString().isEmpty());}
             ambiguous=ambiguous||!parent;
         }
     }

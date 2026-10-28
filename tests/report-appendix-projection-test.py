@@ -43,6 +43,9 @@ class ProjectionTest(unittest.TestCase):
         self.assertEqual(headers[0][3],'C\n期初余额\n本期金额\n贷方金额')
         self.assertEqual(headers[0][6],'F\n期末余额\n本期金额\n贷方金额')
         self.assertEqual(headers[0][4],'D');self.assertEqual(headers[0][7],'G')
+        for merges in (['B1:C1','E1:F1'], []):
+            self.assertEqual(appendix.business_headers(cells,7,merges),
+                             [['序号','A','B','C','D','E','F','G']]+[['']+row for row in values])
         # A conflicting nonempty source cell invalidates propagation.
         cells[(1,3)]['text']='独立列'
         self.assertNotIn('期初余额',appendix.business_headers(cells,7,['B1:C1'])[0][3])

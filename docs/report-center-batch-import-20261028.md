@@ -72,3 +72,7 @@ HTML fixed04诊断续验：125页、42横向页，6492个非空展示值全部�
 固定132456b后候选02首5572项校验、实际EXE健康/CHECK_COPY通过，匿名XLSX/PDF及完整资料各3P。最终WPS155页46表42图，目录2及保存重开；旧170页保守字符/0.01pt几何/对象/图流比较得到93变化、62匹配，尚未批准捕获。协调双轴Spec发现P2：贷方列只拼本列非空内容，丢失上级期间；因此02保留不交付，未花费93图预算。CI Source checks run40745451459/job123017895149 failure，steps=null、日志404，无已确认原因。
 
 检查点 `checkpoint/20261029-report-center-header-parent` 修正为仅依据明确source merge范围传播装饰父标题，多级合并保留各级；冲突非空源格不覆盖，未合并空列不填。无可靠合并证据的Excel/PDF方向多级头保留原业务多行重复，不把公司/期间元数据纳入。表格携带repeatHeaderRows，Word重复对应头行；所有原始行原序保持，公司掩码覆盖新增显示标签。新投影7P覆盖多级/无合并/空列/冲突/隐私；Word19P0F0skip。实际生产worker读取余额表D4:E4/F4:G4/H4:I4元数据，三组父标签及借贷完整、327原始行/3270含行号单元格与旧呈现器一致，文件SHA未变。证据build/parent-header-real-result.json及build/word-tests/parent-header-results.txt。下一候选必须新03，最终生成/Office/视觉/包后验/桌面入口仍待完成。
+
+协调后续三层反例：仅顶层有明确merge、中间层为空时，any-parent判断仍合成，故03也保留不交付。检查点 `checkpoint/20261029-report-center-header-ancestors` 改为逐层all-parent证据，任一未知回原多行；Python完整merge/仅顶层merge/无merge三组和C++有/无中间层对照补齐。投影7P、真实327原行不变，Word新回归ancestor-header-results.txt。不扩大到财税计算或源格填充。
+
+03实际来源f563528、manifest f804b8e3a89521f29e19580fc839bf53adccb0cb7fc060f8a2def8c83b93318b、EXEc8edaf03e90f5d1014bf028ab507e5e49b9d9d57df5771fb7e91653c6923b1be；5572前验/健康/full3P通过，WPS152页47表42图目录2保存重开。Excel6868格、三PDF1334格190数值、参考9152格42图对账通过，数据源SHA复核不变。旧170到03映射89变化/63匹配；预算尚未批准，没有捕89图。综合业务32P（03worker，非独立oracle），章节测试由裸字符串计数改实际section标签，原格对账按明确repeatHeaderRows跳过装饰头后覆盖全部源格。02运行后5572项通过、Word151页保存重开；03后验仍待归档。f563528 CI40750708698 failure/job123036319050 steps=null，原因未确认。最终候选04必须等待固定P2复核，再做新包/样例/视觉，不把已通过结构证据提升为完成。

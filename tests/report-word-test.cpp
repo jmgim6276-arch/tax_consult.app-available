@@ -32,6 +32,14 @@ private slots:
         QCOMPARE(repeated.size(),2);
         QCOMPARE(repeated[0].toArray()[3].toObject().value("text").toString(),QString());
         QCOMPARE(repeated[1].toArray()[3].toObject().value("text").toString(),QStringLiteral("贷方金额"));
+        QJsonArray threeLevels;
+        const QList<QStringList> levels={{"1",QStringLiteral("期初余额"),QStringLiteral("期初余额"),QStringLiteral("期末余额")},
+            {"2",QStringLiteral("本期金额"),"",QStringLiteral("本期金额")},
+            {"3",QStringLiteral("借方金额"),QStringLiteral("贷方金额"),QStringLiteral("借方金额")}};
+        for(const auto& values:levels){QJsonArray row;for(const auto& value:values)row.append(QJsonObject{{"text",value}});threeLevels.append(row);}
+        QCOMPARE(ReportAppendixLayout::RepeatHeaders(threeLevels).size(),3);
+        auto middle=threeLevels[1].toArray();middle[2]=QJsonObject{{"text",QStringLiteral("本期金额")}};threeLevels[1]=middle;
+        QCOMPARE(ReportAppendixLayout::RepeatHeaders(threeLevels).size(),1);
         QCOMPARE(ReportAppendixLayout::Number(128126.29),QString("128126.29"));
         QCOMPARE(ReportAppendixLayout::Number(-0.1),QString("-0.1"));
         for(double value:{128126.29,-0.1,0.0,123456789012345.67,0.000000123456789})

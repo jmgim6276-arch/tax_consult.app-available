@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-29 多层表头逐级证据修正
+
+检查点 `checkpoint/20261029-report-center-header-ancestors`，base/局部回退f563528a5c81f60f65727d27950262503fd90d11，Draft PR161和依赖不变。协调P2续审指出三层表头仅顶层合并时仍可能丢中间层；现在每一上级关系均须有本列证据，任一级未知即重复原业务多行。Python/C++保持一致；投影7P新增完整/仅顶层/无合并对照，真实327原行不变；Word回归记录在ancestor-header-results.txt。03固定f563528的业务全套32P，默认模式非独立oracle。
+
+Runtime pending:`checkpoint/20261029-report-center-header-ancestors`，下个候选04须等该P2固定复核再组装。03保留不交付：manifest f804b8e3a89521f29e19580fc839bf53adccb0cb7fc060f8a2def8c83b93318b、EXEc8edaf03e90f5d1014bf028ab507e5e49b9d9d57df5771fb7e91653c6923b1be；5572前验、health/full3P，WPS152页47表42图目录2及重开。新旧映射89变化/63匹配，未捕新图；Excel6868格、PDF1334格及9152格参考快照通过仍只属03。下一步P2复核、最终完整包/样例/变化页、实际Word/HTML、前后校验与桌面交付；完整回退仍已验收Word反馈03。
+
 ## 2026-10-29 续页父表头关系修正
 
 检查点 `checkpoint/20261029-report-center-header-parent`，base/局部回退132456b3eb20ffba784421ec710ee0f150b7d854，继续Draft PR161。协调Spec P2发现合成贷方列缺上级期间，故候选02不交付、93张变化页未捕获。现仅依据XLSX明确合并范围传播显示父标题，原格不填；证据不足时Excel/PDF重复原业务多行表头，不猜填父子关系，原数据行不变。派生表头也应用公司掩码。

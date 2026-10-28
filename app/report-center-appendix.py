@@ -115,7 +115,7 @@ def business_headers(cells, columns, merges=()):
                     headers[r][c] = value
     ordered = list(headers.values())
     directions = {'借方', '贷方', '借方金额', '贷方金额'}
-    ambiguous = any(value in directions and not any(parent[col] for parent in ordered[:index])
+    ambiguous = any(value in directions and not all(parent[col] for parent in ordered[:index])
                     for index, row in enumerate(ordered) if index for col, value in enumerate(row))
     if ambiguous:
         # Missing merge evidence: repeat the original multirow header, without
