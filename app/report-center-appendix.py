@@ -88,19 +88,45 @@ def coordinate(reference):
     return int(match[2]), column
 
 
-def business_labels(cells, columns):
+def business_headers(cells, columns, merges=()):
     known = set('科目编码 科目代码 科目名称 科目 期初余额 期末余额 本期发生额 本年累计发生额 借方 贷方 借方金额 贷方金额 项目 行次 年初余额 年末余额 本期金额 上期金额 本年累计金额 本月金额 期末数 年初数 本年累计数 本月数'.split())
-    headers = []
+    headers = {}
     for row in range(1, 13):
         values = [str(cells.get((row, col), {}).get('text', '')).strip() for col in range(1, columns + 1)]
         if sum(re.sub(r'\s+', '', value) in known for value in values) >= 2:
-            headers.append(values)
+            headers[row] = values
+    original = {row: values[:] for row, values in headers.items()}
+    # Only explicit source merge ranges establish a parent's column coverage.
+    for merge in merges:
+        if not re.fullmatch(r'[A-Z]+[0-9]+:[A-Z]+[0-9]+', merge):
+            continue
+        first, last = map(coordinate, merge.split(':'))
+        top, left = first; bottom, right = last
+        if top not in headers or not (1 <= left <= right <= columns) or bottom < top:
+            continue
+        value = original[top][left-1]
+        if not value or any(str(cells.get((r, c), {}).get('text', '')).strip()
+                            for r in range(top, min(bottom, 12)+1) for c in range(left, right+1)
+                            if (r, c) != first):
+            continue
+        for r in headers:
+            if top <= r <= bottom:
+                for c in range(left-1, right):
+                    headers[r][c] = value
+    ordered = list(headers.values())
+    directions = {'借方', '贷方', '借方金额', '贷方金额'}
+    ambiguous = any(value in directions and not any(parent[col] for parent in ordered[:index])
+                    for index, row in enumerate(ordered) if index for col, value in enumerate(row))
+    if ambiguous:
+        # Missing merge evidence: repeat the original multirow header, without
+        # filling blank parent cells or changing the source grid.
+        return [['序号'] + [column_name(c) for c in range(1, columns+1)]] + [[''] + row for row in original.values()]
     labels = [column_name(col) for col in range(1, columns + 1)]
     for col in range(columns):
-        values = [row[col] for row in headers if row[col]]
+        values = [row[col] for row in ordered if row[col]]
         if values:
             labels[col] += '\n' + '\n'.join(dict.fromkeys(values))
-    return ['序号'] + labels
+    return [['序号'] + labels]
 
 
 def render(workbook, metadata, company="", hide=False, native=None, invoice=False):
@@ -136,15 +162,18 @@ def render(workbook, metadata, company="", hide=False, native=None, invoice=Fals
         sheet_invoice = invoice and header > 0
         if not sheet_invoice:
             selected = list(range(1, columns + 1))
-        labels = list(INVOICE_COLUMNS) if sheet_invoice else business_labels(cells, columns)
+        header_rows = [list(INVOICE_COLUMNS)] if sheet_invoice else business_headers(cells, columns, meta.get('merges', []))
         native_rows = [] if native is not None else None
         if native is not None:
             native.append(dict(kind="heading", level=3, text=plain(sheet["name"]), anchor=""))
-            native_rows.append([dict(text=label, header=True) for label in labels])
-        add("<div class='source-table' tabindex='0' aria-label='工作表数据，可横向滚动'><table data-business-header='true'><thead><tr>")
-        for label in labels:
-            add("<th scope='col'>" + clean(label) + "</th>")
-        add("</tr></thead><tbody>")
+            native_rows.extend([[dict(text=plain(label), header=True) for label in labels] for labels in header_rows])
+        add("<div class='source-table' tabindex='0' aria-label='工作表数据，可横向滚动'><table data-business-header='true'><thead>")
+        for labels in header_rows:
+            add('<tr>')
+            for label in labels:
+                add("<th scope='col'>" + clean(label) + "</th>")
+            add('</tr>')
+        add("</thead><tbody>")
         dates = {(c["row"], c["column"]): c["display"] for c in presentation.get("dates", [])}
         times = {(c["row"], c["column"]): c.get("time") for c in presentation.get("dates", [])}
         for row in range(1, rows + 1):
@@ -185,7 +214,7 @@ def render(workbook, metadata, company="", hide=False, native=None, invoice=Fals
             add("</tr>")
         add("</tbody></table></div></section>")
         if native is not None:
-            native.append(dict(kind="table", rows=native_rows, sourceAppendix=True))
+            native.append(dict(kind="table", rows=native_rows, sourceAppendix=True, repeatHeaderRows=len(header_rows)))
     return "".join(parts), count
 
 

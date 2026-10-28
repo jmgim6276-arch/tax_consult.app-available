@@ -28,6 +28,10 @@ private slots:
         const auto labels=ReportAppendixLayout::Labels(rows);
         QCOMPARE(labels[2].toObject().value("text").toString(),QStringLiteral("期初余额\n借方金额"));
         QVERIFY(!QJsonDocument(labels).toJson().contains(QStringLiteral("余额表").toUtf8()));
+        const auto repeated=ReportAppendixLayout::RepeatHeaders(rows);
+        QCOMPARE(repeated.size(),2);
+        QCOMPARE(repeated[0].toArray()[3].toObject().value("text").toString(),QString());
+        QCOMPARE(repeated[1].toArray()[3].toObject().value("text").toString(),QStringLiteral("贷方金额"));
         QCOMPARE(ReportAppendixLayout::Number(128126.29),QString("128126.29"));
         QCOMPARE(ReportAppendixLayout::Number(-0.1),QString("-0.1"));
         for(double value:{128126.29,-0.1,0.0,123456789012345.67,0.000000123456789})
@@ -43,6 +47,10 @@ private slots:
         for(int r=0;r<30;++r)widthRows.append(QJsonArray{QJsonObject{{"text",QString::number(r)}},QJsonObject{{"text",""}},QJsonObject{{"text","-128126.29"}}});
         const auto widths=ReportAppendixLayout::Widths(widthRows,3,14570);
         QCOMPARE(widths[0],600);QVERIFY(widths[1]<widths[2]);QCOMPARE(widths[0]+widths[1]+widths[2],14570);
+        QJsonArray preserved=repeated;for(const auto& row:rows)preserved.append(row);
+        QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"repeatHeaderRows",2},{"rows",preserved}}}),output,error),qPrintable(error));
+        QBuffer extra(&output);extra.open(QIODevice::ReadOnly);QZipReader extraZip(&extra);
+        QCOMPARE(extraZip.fileData("word/document.xml").count("<w:tblHeader/>"),2);
     }
     void appendixKeepsAllColumnsAndRepeatsHeader(){
         QJsonArray rows;for(int r=0;r<40;++r){QJsonArray row;for(int c=0;c<11;++c)row.append(QJsonObject{{"text",QString("r%1c%2").arg(r).arg(c)}});rows.append(row);}

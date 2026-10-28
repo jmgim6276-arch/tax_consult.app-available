@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-29 续页父表头关系修正
+
+检查点 `checkpoint/20261029-report-center-header-parent`，base/局部回退132456b3eb20ffba784421ec710ee0f150b7d854，继续Draft PR161。协调Spec P2发现合成贷方列缺上级期间，故候选02不交付、93张变化页未捕获。现仅依据XLSX明确合并范围传播显示父标题，原格不填；证据不足时Excel/PDF重复原业务多行表头，不猜填父子关系，原数据行不变。派生表头也应用公司掩码。
+
+投影7P，Word19P0F0skip；真实余额表三组合并父标题核对通过，327原始行/3270含行号单元格与旧呈现器一致。Runtime pending:`checkpoint/20261029-report-center-header-parent`，下一候选独立batch_03。02保留：source132456b、manifest b1db690493562c23cb13adc340a2829743e334303d021dbcc7d8ceac52f8f16e、EXE3130795a575f4ad1cf7aa6d6163cdd714e5e0336affc6d5e8fb8149ee6373472；5572前验、实际health/CHECK_COPY、full/xlsx/pdf各3P，WPS155页46表42图目录2。旧170→02的93变化/62匹配仅供预算，不是视觉通过。CI132456b的Source checks40745451459 failure，job无steps、日志404，原因未确认，不沿用付款原因。下一步重建03并固定成品/页数/映射，再核有限捕获；完整回退仍已验收Word反馈03，无合并、客户发布或清理。
+
 ## 2026-10-29 附件表头与打印修正进行中
 
 本模块检查点 `checkpoint/20261029-report-center-appendix-layout`，base/局部回退 `9a51b3dddf68bee2ac671c00086fce767c39801d`，仍Draft PR161叠加PR160及原依赖。附件合成业务列标用于续页，原始表头、元数据、空格及数据行原序保留；PDF数字采用最短往返表示，非发票列宽兼顾正文与表头，标题链绑定；HTML打印附件转外层横向表格。财税计算、正文及已确认删除范围不变。

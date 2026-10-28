@@ -467,11 +467,12 @@ public:
                             nativeRows.append(nativeRow);
                             if(content.size()>40*1024*1024 || !Active(request,draft,cancelled)){error=QStringLiteral("PDF附件超过范围或已取消，未截断展示。");break;}
                         }
-                        const auto labels=ReportAppendixLayout::Labels(nativeRows);QString header="<thead><tr>";
-                        for(const auto& label:labels)header+="<th>"+label.toObject().value("text").toString().toHtmlEscaped()+"</th>";
-                        header+="</tr></thead>";content.insert(tableHeaderPosition,header);nativeRows.prepend(labels);
+                        const auto headers=ReportAppendixLayout::RepeatHeaders(nativeRows);QString header="<thead>";
+                        for(const auto& row:headers){header+="<tr>";for(const auto& label:row.toArray())header+="<th>"+label.toObject().value("text").toString().toHtmlEscaped()+"</th>";header+="</tr>";}
+                        header+="</thead>";content.insert(tableHeaderPosition,header);
+                        for(int row=headers.size()-1;row>=0;--row)nativeRows.prepend(headers[row]);
                         content+="</table></div>";if(!error.isEmpty())break;
-                        if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","table"},{"rows",nativeRows},{"sourceAppendix",true}});
+                        if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","table"},{"rows",nativeRows},{"sourceAppendix",true},{"repeatHeaderRows",headers.size()}});
                     }
                     ok=error.isEmpty();
                 }

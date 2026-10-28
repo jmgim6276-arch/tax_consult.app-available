@@ -67,5 +67,26 @@ inline QJsonArray Labels(const QJsonArray& rows) {
         result.append(QJsonObject{{"text",col==0?QStringLiteral("序号"):labels.join("\n")},{"header",true}});
     }return result;
 }
+inline QJsonArray RepeatHeaders(const QJsonArray& rows) {
+    QJsonArray original;
+    for(int r=0;r<qMin(12,rows.size());++r){const auto row=rows[r].toArray();int hits=0;
+        for(const auto& cell:row)if(IsLabel(cell.toObject().value("text").toString()))++hits;
+        if(hits>=2)original.append(row);
+    }
+    bool ambiguous=false;
+    const QSet<QString> directions={QStringLiteral("借方"),QStringLiteral("贷方"),QStringLiteral("借方金额"),QStringLiteral("贷方金额")};
+    for(int r=1;r<original.size();++r){const auto row=original[r].toArray();
+        for(int col=1;col<row.size();++col)if(directions.contains(row[col].toObject().value("text").toString())){
+            bool parent=false;for(int above=0;above<r;++above){const auto candidate=original[above].toArray();parent=parent||(col<candidate.size()&&!candidate[col].toObject().value("text").toString().isEmpty());}
+            ambiguous=ambiguous||!parent;
+        }
+    }
+    if(!ambiguous)return QJsonArray{Labels(rows)};
+    // The PDF grid has no source merge metadata. Keep the actual multirow
+    // header instead of inventing which period an empty parent belongs to.
+    QJsonArray headers;
+    for(const auto& value:original){QJsonArray row=value.toArray();for(int col=0;col<row.size();++col){auto cell=row[col].toObject();cell["header"]=true;if(col==0)cell["text"]="";row[col]=cell;}headers.append(row);}
+    return headers;
+}
 }
 #endif

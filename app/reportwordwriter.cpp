@@ -137,7 +137,7 @@ class Writer {
         // Repeated first columns are navigation aids, not additional source data.
         const int cap=landscape?10:7;
         const bool source=appendixChapter||block.value("sourceAppendix").toBool();
-        const int headerRows=1;
+        const int headerRows=source?qBound(1,block.value("repeatHeaderRows").toInt(1),qMin(13,rows.size())):1;
         const int groups=source||columns<=cap?1:(columns-1+cap-2)/(cap-1);
         for(int group=0;group<groups;++group){
             QList<int> selected;
