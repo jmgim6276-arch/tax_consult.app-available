@@ -22,6 +22,7 @@
 #include "closurebalanceimport.h"
 #include "historicalinvoicerenderer.h"
 #include "invoiceimportcontroller.h"
+#include "reportinvoicebatch.h"
 #include "parsecwtj.h"
 #endif
 
@@ -91,6 +92,9 @@ class IntegratedReportGenerator {
         QJsonArray owners;
         for(const auto& owner:request.shareholders)owners.append(QJsonObject{{"type",owner.type},{"share",owner.share},{"gp",owner.generalPartner},{"slot",owner.slotIndex}});
         fields["owners"]=owners;
+        fields["purchaseFiles"]=QJsonArray::fromStringList(request.purchaseFiles);fields["salesFiles"]=QJsonArray::fromStringList(request.salesFiles);
+        QJsonArray attachments;for(const auto& item:request.attachments)attachments.append(QJsonObject{{"path",item.path},{"name",item.name},{"module",item.module},{"original",item.originalPath},{"invoice",item.invoice}});
+        fields["attachments"]=attachments;QJsonObject sources;for(auto it=request.sourceFingerprints.begin();it!=request.sourceFingerprints.end();++it)sources[it.key()]=it.value();fields["sourceFingerprints"]=sources;
         return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(fields).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
     }
     static void StopProcess(QProcess& process) {
@@ -119,7 +123,8 @@ class IntegratedReportGenerator {
             error = QStringLiteral("附件运行组件不完整，请使用配套业务包。"); return false;
         }
         const QString id = QUuid::createUuid().toString();
-        const QJsonObject input{{"requestId",id},{"parser",parser},{"path",path},
+        bool invoice=request.invoiceFiles.contains(path);for(const auto& item:request.attachments)if(item.path==path)invoice=item.invoice;
+        const QJsonObject input{{"requestId",id},{"parser",parser},{"path",path},{"invoiceProjection",invoice},
             {"company",company},{"hideCompany",request.hideCompany},{"includeNative",request.format=="docx"}};
         QProcess process;
         process.start(python,{"-I","-B","-S",script.fileName()});
@@ -221,15 +226,29 @@ public:
             draft.sections << section;
         }
         QStringList financial; for (const QString& file : request.financialFiles) if (!file.isEmpty()) financial << file;
-        const bool hasInvoices = request.invoiceFiles.size()==2 && (!request.invoiceFiles[0].isEmpty()||!request.invoiceFiles[1].isEmpty());
+        const QStringList purchase=request.purchaseFiles.isEmpty()?QStringList{request.invoiceFiles.value(0)}:request.purchaseFiles;
+        const QStringList sales=request.salesFiles.isEmpty()?QStringList{request.invoiceFiles.value(1)}:request.salesFiles;
+        QStringList invoiceSources;for(const auto& path:purchase+sales)if(!path.isEmpty())invoiceSources<<path;
+        const bool hasInvoices=!invoiceSources.isEmpty();
         for (const QString& module : QStringList{"financial-statements","purchase-sales-invoices","smart-tax"}) {
-            const bool used=module=="financial-statements"?!financial.isEmpty():module=="purchase-sales-invoices"?hasInvoices:(!financial.isEmpty()||request.includeEquity);
+            bool used=module=="financial-statements"?!financial.isEmpty():module=="purchase-sales-invoices"?hasInvoices:(!financial.isEmpty()||request.includeEquity);
+            for(const auto& item:request.attachments)used=used||item.module==module;
             if (used && Permitted(request,module)) draft.allowedModules << module;
         }
         if (!financial.isEmpty() && (Permitted(request,"financial-statements")||Permitted(request,"smart-tax"))) draft.checkedFiles += financial;
         if (hasInvoices && Permitted(request,"purchase-sales-invoices"))
-            for (const QString& file : request.invoiceFiles) if (!file.isEmpty()) draft.checkedFiles << file;
+            for (const QString& file : invoiceSources) if (!file.isEmpty()) draft.checkedFiles << file;
+        for(const auto& item:request.attachments)if(Permitted(request,item.module)){
+            if(!draft.checkedFiles.contains(item.path))draft.checkedFiles<<item.path;
+            if(!item.originalPath.isEmpty()&&!draft.checkedFiles.contains(item.originalPath))draft.checkedFiles<<item.originalPath;
+        }
         if (!Active(request,draft,cancelled)) { draft.error=QStringLiteral("资料或授权已失效，请重新生成。"); return draft; }
+        for(auto it=request.sourceFingerprints.begin();it!=request.sourceFingerprints.end();++it)if(draft.checkedFiles.contains(it.key())){
+            QFile source(it.key());QCryptographicHash hash(QCryptographicHash::Sha256);
+            if(!source.open(QIODevice::ReadOnly)||!hash.addData(&source)||QString::fromLatin1(hash.result().toHex())!=it.value()){
+                draft.error=QStringLiteral("导入后的原资料已改变，请重新导入并核对。");return draft;
+            }
+        }
         QMap<QString,QString> unavailable;
         draft.fingerprint=Fingerprint(draft.checkedFiles,&unavailable);
         if (!Active(request,draft,cancelled)) { draft.error=QStringLiteral("资料或授权已失效，请重新生成。"); return draft; }
@@ -271,11 +290,14 @@ public:
         if (progress) progress(2);
         if (hasInvoices) {
             if (!Permitted(request,"purchase-sales-invoices")) for (int i=2;i<3;++i) Fail(draft.sections[i],QStringLiteral("当前账号未授权票据处理。"),"denied");
-            else if(!InitialFailure(request.invoiceFiles,unavailable).isEmpty())for(int i=2;i<3;++i)Fail(draft.sections[i],InitialFailure(request.invoiceFiles,unavailable));
+            else if(!InitialFailure(invoiceSources,unavailable).isEmpty())for(int i=2;i<3;++i)Fail(draft.sections[i],InitialFailure(invoiceSources,unavailable));
             else {
 #ifdef CAISHUI_BUSINESS_ENGINE
                 InvoiceAnalysisResult invoices; InvoiceImportController importer; QString error;
-                if (!importer.ImportAndAnalyze(request.invoiceFiles[0],request.invoiceFiles[1],request.parameters.Summary(),invoices,error)) {
+                const bool batch=!request.purchaseFiles.isEmpty()||!request.salesFiles.isEmpty();
+                const bool imported=batch?ReportInvoiceBatch::Read(purchase,sales,request.parameters.Summary(),[&]{return Active(request,draft,cancelled);},invoices,error)
+                    :importer.ImportAndAnalyze(request.invoiceFiles.value(0),request.invoiceFiles.value(1),request.parameters.Summary(),invoices,error);
+                if (!imported) {
                     for (int i=2;i<3;++i) Fail(draft.sections[i],error);
                 } else {
                     invoiceCompany=KnownCompany(invoices.companyName); invoicePeriod=InvoicePeriod(invoices);
@@ -373,7 +395,7 @@ public:
             section.message.replace(staging.path(),QStringLiteral("报告临时目录"));
             section.message.replace(QDir::toNativeSeparators(staging.path()),QStringLiteral("报告临时目录"));
         }
-        if (!draft.ReadyCount()) { IntegratedReportDocument::Build(draft,draft.error); return draft; }
+        if (!draft.ReadyCount()&&request.attachments.isEmpty()) { IntegratedReportDocument::Build(draft,draft.error); return draft; }
         IntegratedReportSection summary=draft.sections[0], score=draft.sections[1];
         summary.id="summary";summary.title=QStringLiteral("经营优势与亮点");
         score.id="health";score.title=QStringLiteral("税务健康度得分");
@@ -394,15 +416,17 @@ public:
         if (progress) progress(6);
         IntegratedReportSection appendix;appendix.id="appendix";appendix.title=QStringLiteral("附件：上传资料与数据表");
         appendix.company=company;appendix.period=QStringLiteral("各上传文件原资料期间，见所属分析章节");
-        QString attachment=QStringLiteral("<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>body{margin:24px;font:14px/1.75 'Microsoft YaHei',sans-serif;color:#17212b}h1,h2{color:#163a5f}section{margin:24px 0}.source-table{overflow:auto;max-width:100%}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border:1px solid #c7d9ee;padding:8px;min-width:90px;vertical-align:top;white-space:pre-wrap}th{background:#edf4fb}td{max-width:420px;overflow-wrap:anywhere}.cell-format{display:block;font-size:11px;color:#596572}code{white-space:pre-wrap}a:focus-visible,.source-table:focus-visible{outline:2px solid #1768b3}@media print{.source-table{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}</style></head><body><p>完整展示上传工作表的原行列数据；公式只展示文件中的缓存值，未重新计算。原文件未嵌入报告。</p>");
-        QStringList allFiles;for(const QString& path:request.financialFiles+request.invoiceFiles)if(!path.isEmpty()&&!allFiles.contains(path))allFiles<<path;
-        if(request.format=="docx"&&!allFiles.isEmpty())appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",QStringLiteral("完整展示上传工作表的原行列数据；公式只展示文件中的缓存值，未重新计算。原文件未嵌入报告。")}});
+        QString attachment=QStringLiteral("<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>body{margin:24px;font:14px/1.35 'Microsoft YaHei',sans-serif;color:#17212b}h1,h2{color:#163a5f}section{margin:24px 0}.source-table{overflow:auto;max-width:100%}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border:1px solid #c7d9ee;padding:3px 5px;min-width:54px;vertical-align:top;white-space:pre-wrap}th{background:#edf4fb}td:first-child,th:first-child{min-width:24px;width:36px;padding:3px;text-align:center}td{max-width:420px;overflow-wrap:anywhere}.cell-format{display:block;font-size:11px;color:#596572}code{white-space:pre-wrap}a:focus-visible,.source-table:focus-visible{outline:2px solid #1768b3}@media print{.source-table{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}</style></head><body>");
+        QStringList allFiles;
+        if(request.attachments.isEmpty()){for(const QString& path:request.financialFiles+request.invoiceFiles)if(!path.isEmpty()&&!allFiles.contains(path))allFiles<<path;}
+        else for(const auto& item:request.attachments)if(!item.path.isEmpty()&&!allFiles.contains(item.path))allFiles<<item.path;
         int goodFiles=0,failedFiles=0;
         for(int fileIndex=0;fileIndex<allFiles.size();++fileIndex){
             if(!Active(request,draft,cancelled)){draft.error=QStringLiteral("附件读取已取消或授权失效。");return draft;}
             const QString path=allFiles[fileIndex];
-            const QString role=request.financialFiles.contains(path)?QStringLiteral("财务资料"):QStringLiteral("发票资料");
-            const QString name=request.hideCompany?role+QString::number(fileIndex+1):QFileInfo(path).fileName();
+            QString role=request.financialFiles.contains(path)?QStringLiteral("财务资料"):QStringLiteral("发票资料");QString originalName=QFileInfo(path).fileName();
+            for(const auto& item:request.attachments)if(item.path==path){role=item.invoice?QStringLiteral("发票资料"):QStringLiteral("财务资料");originalName=item.name;}
+            const QString name=request.hideCompany?role+QString::number(fileIndex+1):originalName;
             attachment+="<section class='source-file'><h1>"+name.toHtmlEscaped()+"</h1><p>"+role+"</p>";
             if(request.format=="docx"){
                 appendix.nativeWordBlocks.append(QJsonObject{{"kind","heading"},{"level",2},{"text",name},{"anchor",""}});
@@ -415,8 +439,7 @@ public:
 #ifdef CAISHUI_BUSINESS_ENGINE
                 BusinessWorkbookReader reader;FinancialWorkbook workbook;
                 if(reader.Read(path,workbook,error)){
-                    content=QStringLiteral("<p>PDF提取数据：以下是文本型PDF读取器重建的行列，非原页版式；扫描图片不支持。</p>");
-                    if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","paragraph"},{"text",QStringLiteral("PDF提取数据：以下是文本型PDF读取器重建的行列，非原页版式；扫描图片不支持。")}});
+                    content.clear();
                     for(int sheetIndex=0;sheetIndex<workbook.SheetCount();++sheetIndex){
                         const auto* sheet=workbook.SheetAt(sheetIndex);
                         QString sheetName=sheet->Name();if(request.hideCompany&&!company.isEmpty())sheetName.replace(company,QStringLiteral("****公司"));
@@ -437,7 +460,7 @@ public:
                             if(content.size()>40*1024*1024 || !Active(request,draft,cancelled)){error=QStringLiteral("PDF附件超过范围或已取消，未截断展示。");break;}
                         }
                         content+="</table></div>";if(!error.isEmpty())break;
-                        if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","table"},{"rows",nativeRows}});
+                        if(request.format=="docx")nativeContent.append(QJsonObject{{"kind","table"},{"rows",nativeRows},{"sourceAppendix",true}});
                     }
                     ok=error.isEmpty();
                 }

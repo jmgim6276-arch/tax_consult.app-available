@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-28 报告中心批量导入进行中
+
+检查点 `checkpoint/20261028-report-center-batch-foundation`，base/源码回退 `ad3461f1854e9e38ff54b3c37c1f65dcf32904cb`；分支 `codex/report-center-batch-import-20261028`，目标 PR160 分支，160→159→158→157→155依赖不变。关联[Issue102](https://github.com/jmgim6276-arch/caishui-suiyue/issues/102)和[实施证据及待办](report-center-batch-import-20261028.md)。用户已授权实施，尚未本阶段验收。
+
+批量导入12P、投影2P、附件14P、原生界面10P、同源页面XLSX/PDF双格式各3P；Word17P/0F/1skip（实际取消待复跑）。完整business编译通过，最终新包未构建/交付；不把页面helper等同实际交付EXE。记录保留启动DLL失败、828高度两红、原税务随机图数导致的固定断言失败。
+
+Runtime pending:`checkpoint/20261028-report-center-batch-foundation`。仍回退已验收03包/source `f72945657a1a06806c8544af1fc1767641cd3e6e`、manifest `55e599f8df15dabab8d365a82c5dd4d3a4fad2591f8f109fc43a59dec288efc0`、EXE `9171548713db36e49a6d4d3dd1f0fdbde6eaca50e4840e0f24a2b7f463de7ca5`；Qt5.9/MinGW5.3 Release -O2及养老金503资源沿用。下一步完成导入边界/完整原表对账、实际Word/WPS和页面3张视觉，再准备新完整测试包与桌面入口；不合并、客户发布或清理旧包。
+
 ## 2026-10-28 Word 反馈修复内部验收入口
 
 当前本模块交付记录检查点 `checkpoint/20261028-report-center-word-feedback-delivery`，base／实际Runtime均 `f72945657a1a06806c8544af1fc1767641cd3e6e`（`checkpoint/20261028-report-center-word-binding`）。本检查点仅收尾文档，不冒称用文档head重建EXE；Draft PR160目标及159→158→157→155依赖不变，均未合并。

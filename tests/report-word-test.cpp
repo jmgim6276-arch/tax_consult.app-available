@@ -17,6 +17,18 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void appendixKeepsAllColumnsAndRepeatsHeader(){
+        QJsonArray rows;for(int r=0;r<40;++r){QJsonArray row;for(int c=0;c<11;++c)row.append(QJsonObject{{"text",QString("r%1c%2").arg(r).arg(c)}});rows.append(row);}
+        QByteArray output;QString error;
+        QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"rows",rows}}}),output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);
+        const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
+        QCOMPARE(xml.count("<w:tbl>"),1);QCOMPARE(xml.count("<w:gridCol "),11);
+        QCOMPARE(xml.count("<w:tr>"),40);QCOMPARE(xml.count("<w:tblHeader/>"),1);
+        QVERIFY(xml.contains("w:orient=\"landscape\""));QVERIFY(!xml.contains(QStringLiteral("原表列组")));
+        for(int r=0;r<40;++r)for(int c=0;c<11;++c)QCOMPARE(xml.count(">"+QString("r%1c%2").arg(r).arg(c)+"</w:t>"),1);
+        QVERIFY(xml.contains("<w:gridCol w:w=\"600\"/>"));
+    }
     void sourceCardLabelsStayWithTheirContent(){
         const QString health=QStringLiteral("<div class='flex flex-col'><div class='flex items-center mb-2'><span class='text-green-500 font-medium'>税负率指标</span></div><p>维度说明内容。</p></div><p>独立说明。</p>");
         const QString tax=QStringLiteral("<div class='stat-card'><p>营业成本变动率</p><p>+11.11%</p><p>上期: 4.50万元 → 本期: 5.00万元</p></div><p>下一段内容。</p><ul><li class='flex'><span class='rounded-full' style='display:block;width:100px;height:60px'>1</span><p>需核查的完整说明。</p></li></ul>");

@@ -16,12 +16,23 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QTemporaryDir>
 #include <atomic>
 #include <memory>
 
+struct IntegratedReportAttachment {
+    QString path, name, module, originalPath;
+    bool invoice = false;
+};
+
 struct IntegratedReportRequest {
+    // Keep imported snapshots alive across background analysis and publication.
+    std::shared_ptr<QTemporaryDir> inputStorage;
+    QList<IntegratedReportAttachment> attachments;
+    QMap<QString,QString> sourceFingerprints;
     QStringList financialFiles;
     QStringList invoiceFiles = QStringList{QString(), QString()};
+    QStringList purchaseFiles, salesFiles;
     AnalysisParameters parameters;
     QString company;
     bool hideCompany = true;

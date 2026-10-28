@@ -1,0 +1,43 @@
+"""Presentation selection must preserve exact values and every source sheet."""
+import copy
+import importlib.util
+from pathlib import Path
+import unittest
+
+spec = importlib.util.spec_from_file_location('appendix', Path(__file__).resolve().parents[1] / 'app/report-center-appendix.py')
+appendix = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(appendix)
+
+
+class ProjectionTest(unittest.TestCase):
+    def test_reordered_alias_missing_columns_and_source_unchanged(self):
+        labels = ['金额', '销方名称', '发票号码', '购方名称', '开票日期', '序号']
+        data = ['-12.50', '分析保留的销方', '000123', '匿名客户', '2026-09-01', '7']
+        cells = [dict(row=r, column=c, text=v) for r, values in enumerate([labels, data], 1) for c, v in enumerate(values, 1)]
+        workbook = dict(sheets=[dict(name='信息汇总表', lastRow=2, lastColumn=6, cells=cells), dict(name='空工作表', lastRow=0, lastColumn=0, cells=[])])
+        before = copy.deepcopy(workbook)
+        blocks = []
+        html, _ = appendix.render(workbook, {}, native=blocks, invoice=True)
+        tables = [b['rows'] for b in blocks if b['kind'] == 'table']
+        self.assertEqual(len(tables), 2)
+        self.assertEqual([c['text'] for c in tables[0][0]], list(appendix.INVOICE_COLUMNS))
+        self.assertEqual([c['text'] for c in tables[0][1]], ['7', '', '000123', '', '', '匿名客户', '2026-09-01', '-12.50', '', '', ''])
+        self.assertEqual(workbook, before)
+        self.assertNotIn('分析保留的销方', html)
+        self.assertNotIn('原行列范围', html)
+        self.assertFalse(any(b['kind'] == 'paragraph' for b in blocks))
+
+    def test_non_invoice_grid_keeps_blanks_hidden_rows_and_merged_positions(self):
+        workbook = dict(sheets=[dict(name='余额表', lastRow=3, lastColumn=3, cells=[dict(row=1,column=1,text='合并标题'),dict(row=3,column=3,text='-0.10')])])
+        metadata = {'余额表': dict(state='hidden', hiddenRows={3}, hiddenColumns=[(3,3)], merges=['A1:C1'])}
+        blocks = []
+        html, _ = appendix.render(workbook, metadata, native=blocks)
+        rows = next(b['rows'] for b in blocks if b['kind'] == 'table')
+        self.assertEqual([c['text'] for c in rows[1]], ['1', '合并标题', '', ''])
+        self.assertEqual([c['text'] for c in rows[3]], ['3', '', '', '-0.10'])
+        for note in ['隐藏', '原合并区域', '非空单元格', '公式不重新计算']:
+            self.assertNotIn(note, html)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

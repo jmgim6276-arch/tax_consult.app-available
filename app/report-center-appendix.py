@@ -16,6 +16,23 @@ BUILTIN_FORMATS = {"0":"General", "1":"0", "2":"0.00", "3":"#,##0", "4":"#,##0.0
     "22":"m/d/yy h:mm", "45":"mm:ss", "46":"[h]:mm:ss", "47":"mmss.0", "49":"@"}
 REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 MAX_OUTPUT = 80 * 1024 * 1024
+INVOICE_COLUMNS = ("序号", "发票代码", "发票号码", "数电发票号码", "购方识别号", "购买方名称", "开票日期", "金额", "税额", "价税合计", "发票风险等级")
+
+
+def invoice_columns(cells):
+    """Select presentation columns only; never modify the analysis workbook."""
+    aliases = {"购方名称": "购买方名称", "购买方纳税人识别号": "购方识别号"}
+    candidates = {}
+    for (row, col), cell in cells.items():
+        if row > 30:
+            continue
+        label = str(cell.get("text", "")).strip()
+        label = aliases.get(label, label)
+        if label in INVOICE_COLUMNS:
+            candidates.setdefault(row, {}).setdefault(label, col)
+    header = max(candidates, key=lambda row: len(candidates[row]), default=0)
+    mapping = candidates.get(header, {})
+    return header, [mapping.get(label) for label in INVOICE_COLUMNS]
 
 
 def xlsx_metadata(path):
@@ -69,7 +86,7 @@ def coordinate(reference):
     return int(match[2]), column
 
 
-def render(workbook, metadata, company="", hide=False, native=None):
+def render(workbook, metadata, company="", hide=False, native=None, invoice=False):
     def plain(value):
         value = str(value)
         if hide and company:
@@ -88,8 +105,6 @@ def render(workbook, metadata, company="", hide=False, native=None):
     for index, sheet in enumerate(workbook["sheets"]):
         meta = metadata.get(sheet["name"], {})
         presentation = sheet.get("presentation", {})
-        state = meta.get("state", presentation.get("visibility", "unknown"))
-        state_label = {"visible": "可见", "hidden": "原隐藏工作表", "veryHidden": "原深度隐藏工作表"}.get(state, "原可见状态未取得")
         cells = {(cell["row"], cell["column"]): cell for cell in sheet["cells"]}
         formula_cells = {(c["row"], c["column"]): c for c in presentation.get("formulas", [])}
         extra = {coordinate(ref): value for ref, value in meta.get("cells", {}).items()}
@@ -99,34 +114,25 @@ def render(workbook, metadata, company="", hide=False, native=None):
         if rows > 200000 or columns > 512 or rows * columns > 2000000:
             raise ValueError("工作表行列范围超过支持上限，本文件未截断展示")
         count += len(cells)
-        add("<section class='source-sheet'><h2>" + clean(sheet["name"]) + "</h2><p>" + state_label +
-            " · 原行列范围：" + str(rows) + " 行 × " + str(columns) + " 列 · 已读取 " + str(len(cells)) + " 个非空单元格</p>")
+        add("<section class='source-sheet'><h2>" + clean(sheet["name"]) + "</h2>")
+        header, selected = invoice_columns(cells) if invoice else (0, list(range(1, columns + 1)))
+        labels = list(INVOICE_COLUMNS) if invoice else ["序号"] + [column_name(c) for c in selected]
         native_rows = [] if native is not None else None
         if native is not None:
             native.append(dict(kind="heading", level=3, text=plain(sheet["name"]), anchor=""))
-            native.append(dict(kind="paragraph", text=state_label+" · 原行列范围："+str(rows)+" 行 × "+str(columns)+" 列"))
-            native_rows.append([dict(text="原行号", header=True)]+[dict(text=column_name(c)+("（原隐藏）" if any(lo <= c <= hi for lo,hi in meta.get("hiddenColumns",[])) else ""), header=True) for c in range(1,columns+1)])
-        if not meta:
-            note = "按原单元格值展示；此格式的原行列隐藏状态、合并与显示格式未取得。公式不重新计算。"
-            add("<p>" + note + "</p>")
-            if native is not None:
-                native.append(dict(kind="paragraph", text=note))
-        if meta.get("merges"):
-            note = "原合并区域：" + "、".join(meta["merges"]) + "；值保留在原起始单元格。"
-            add("<p>" + clean(note) + "</p>")
-            if native is not None:
-                native.append(dict(kind="paragraph", text=plain(note)))
-        add("<div class='source-table' tabindex='0' aria-label='工作表数据，可横向滚动'><table><thead><tr><th scope='col'>原行号</th>")
-        for column in range(1, columns + 1):
-            hidden = any(lo <= column <= hi for lo, hi in meta.get("hiddenColumns", []))
-            add("<th scope='col'>" + column_name(column) + ("（原隐藏）" if hidden else "") + "</th>")
+            native_rows.append([dict(text=label, header=True) for label in labels])
+        add("<div class='source-table' tabindex='0' aria-label='工作表数据，可横向滚动'><table><thead><tr>")
+        for label in labels:
+            add("<th scope='col'>" + clean(label) + "</th>")
         add("</tr></thead><tbody>")
         dates = {(c["row"], c["column"]): c["display"] for c in presentation.get("dates", [])}
         times = {(c["row"], c["column"]): c.get("time") for c in presentation.get("dates", [])}
         for row in range(1, rows + 1):
-            add("<tr><th scope='row'>" + str(row) + ("（原隐藏）" if row in meta.get("hiddenRows", set()) else "") + "</th>")
-            native_row = [dict(text=str(row)+("（原隐藏）" if row in meta.get("hiddenRows", set()) else ""), header=True)] if native is not None else None
-            for col in range(1, columns + 1):
+            if invoice and row == header:
+                continue
+            add("<tr>" + ("" if invoice else "<th scope='row'>" + str(row) + "</th>"))
+            native_row = ([] if invoice else [dict(text=str(row), header=True)]) if native is not None else None
+            for col in selected:
                 key = row, col
                 cell, details, formula = cells.get(key, {}), extra.get(key, {}), formula_cells.get(key, {})
                 value = cell.get("text", cell.get("number", cell.get("boolean", "")))
@@ -152,16 +158,14 @@ def render(workbook, metadata, company="", hide=False, native=None):
                     value = "公式无缓存值（未重算）"
                 if native is not None:
                     native_row.append(dict(text=plain(value)))
-                add("<td data-cell='" + column_name(col) + str(row) + "'>" + clean(value))
-                if expression is not None:
-                    add("<details><summary>公式" + ("（缓存值）" if cached else "（无缓存）") + "</summary><code>=" + clean(expression) + "</code></details>")
+                add("<td" + (" data-cell='" + column_name(col) + str(row) + "'" if col is not None else "") + ">" + clean(value))
                 add("</td>")
             if native is not None:
                 native_rows.append(native_row)
             add("</tr>")
         add("</tbody></table></div></section>")
         if native is not None:
-            native.append(dict(kind="table", rows=native_rows))
+            native.append(dict(kind="table", rows=native_rows, sourceAppendix=True))
     return "".join(parts), count
 
 
@@ -176,7 +180,7 @@ def run(request):
         raise ValueError(response.get("error", {}).get("message", "附件读取响应无效"))
     metadata = xlsx_metadata(request["path"]) if request["path"].lower().endswith(".xlsx") else {}
     native = [] if request.get("includeNative", False) else None
-    body, cells = render(response["workbook"], metadata, request.get("company", ""), request.get("hideCompany", False), native)
+    body, cells = render(response["workbook"], metadata, request.get("company", ""), request.get("hideCompany", False), native, request.get("invoiceProjection", False))
     result = dict(status="ok", html=body, sheets=len(response["workbook"]["sheets"]), cells=cells)
     if native is not None:
         result["nativeBlocks"] = native
