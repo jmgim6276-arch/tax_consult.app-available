@@ -1,0 +1,128 @@
+{
+  "business-adapter-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\business-adapter-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: real financial parsing, tax-risk rules, native reports, and explicit context are wired behind the Adapter.\n",
+    "stderr": ""
+  },
+  "excel-parser-build-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\excel-parser-build-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: Excel parser source builds use an ASCII-safe, cleaned Cargo target directory.\n",
+    "stderr": ""
+  },
+  "header-syntax-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\header-syntax-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: public source files contain no doubled angle bracket in include directives.\n",
+    "stderr": ""
+  },
+  "input-pipeline-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\input-pipeline-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: financial PDF and purchase/sales invoice inputs reach executable analysis pipelines.\n",
+    "stderr": ""
+  },
+  "python-reference-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\python-reference-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: both Excel import paths have one pResult release and propagate Python call failure.\n",
+    "stderr": ""
+  },
+  "report-assets-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\report-assets-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: 51 pinned report assets/licenses match their hashes; all Qt resources exist.\n",
+    "stderr": ""
+  },
+  "report-output-path-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\report-output-path-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: invoice report path escaping uses a copy and preserves the caller-owned path.\n",
+    "stderr": ""
+  },
+  "report-period-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\report-period-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: report-period matching, fallback, ambiguity, conflict, and missing-date guards are active.\n",
+    "stderr": ""
+  },
+  "ui-shell-regression": {
+    "command": [
+      "C:/Users/22865/Documents/CaishuiDev/toolchains/PowerShell7/pwsh.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\ui-shell-regression.ps1"
+    ],
+    "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029",
+    "exit_code": 0,
+    "stdout": "PASS: modular Qt UI shell structure and workflow safeguards are present.\n",
+    "stderr": ""
+  }
+}

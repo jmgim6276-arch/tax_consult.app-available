@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\22865\\Documents\\paseo\\evidence\\annual-planning-implementation-20261029-01a186ac\\red\\smart-tax-test.exe",
+    "annualAutomaticPreview",
+    "annualPreviewInvalidation",
+    "annualTabPaintBounds"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\paseo\\evidence\\annual-planning-implementation-20261029-01a186ac\\red",
+  "seconds": 25.281000000002678,
+  "exit_code": 4,
+  "stdout": "********* Start testing of SmartTaxTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : SmartTaxTest::initTestCase()\nFAIL!  : SmartTaxTest::annualAutomaticPreview() '!social->text().isEmpty() && !fund->text().isEmpty()' returned FALSE. ()\nC:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\smart-tax-test.cpp(2024) : failure location\nFAIL!  : SmartTaxTest::annualPreviewInvalidation() '!social->text().isEmpty()' returned FALSE. ()\nC:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\smart-tax-test.cpp(2057) : failure location\nFAIL!  : SmartTaxTest::annualTabPaintBounds(1248) '!item.clipped' returned FALSE. (annual-planning: �����滮 needs 56 px, clip 52 px)\nC:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\smart-tax-test.cpp(2102) : failure location\nFAIL!  : SmartTaxTest::annualTabPaintBounds(1360) '!item.clipped' returned FALSE. (annual-planning: �����滮 needs 56 px, clip 52 px)\nC:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\annual-planning-20261029\\tests\\smart-tax-test.cpp(2102) : failure location\nPASS   : SmartTaxTest::cleanupTestCase()\nTotals: 2 passed, 4 failed, 0 skipped, 0 blacklisted, 24927ms\n********* Finished testing of SmartTaxTest *********\n",
+  "stderr": ""
+}

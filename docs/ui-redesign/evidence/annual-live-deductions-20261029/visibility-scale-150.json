@@ -1,0 +1,11 @@
+{
+  "command": [
+    "C:\\Users\\22865\\Documents\\paseo\\evidence\\annual-planning-implementation-20261029-01a186ac\\green04-visibility\\smart-tax-test.exe",
+    "annualTabPaintBounds",
+    "annualTabLabels"
+  ],
+  "scale": "1.5",
+  "exit_code": 0,
+  "stdout": "********* Start testing of SmartTaxTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : SmartTaxTest::initTestCase()\nPASS   : SmartTaxTest::annualTabPaintBounds(1248)\nPASS   : SmartTaxTest::annualTabPaintBounds(1360)\nPASS   : SmartTaxTest::annualTabLabels()\nPASS   : SmartTaxTest::cleanupTestCase()\nTotals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 3132ms\n********* Finished testing of SmartTaxTest *********\n",
+  "stderr": ""
+}

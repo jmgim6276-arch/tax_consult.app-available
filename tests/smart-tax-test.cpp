@@ -98,6 +98,8 @@
 #include <QCryptographicHash>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QPaintEngine>
+#include <QPainter>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -113,6 +115,49 @@ public slots:
     void Capture(const QUrl& value) { opened = value; }
 };
 namespace {
+// Inspect the real drawTextItem clip, not the outer tab rectangle returned by
+// SE_TabBarTabText. Qt 5.9 can measure a tab at one font and paint at another.
+class TabTextPaintDevice : public QPaintDevice
+{
+public:
+    struct Item { QString text; QRectF bounds, clip; bool clipped; int pixelSize; };
+    class Engine : public QPaintEngine {
+    public:
+        QList<Item> items;
+        Engine() : QPaintEngine(QPaintEngine::AllFeatures) {}
+        bool begin(QPaintDevice*) override { return true; }
+        bool end() override { return true; }
+        Type type() const override { return QPaintEngine::User; }
+        void updateState(const QPaintEngineState&) override {}
+        void drawPixmap(const QRectF&,const QPixmap&,const QRectF&) override {}
+        void drawRects(const QRect*,int) override {}
+        void drawRects(const QRectF*,int) override {}
+        void drawLines(const QLine*,int) override {}
+        void drawLines(const QLineF*,int) override {}
+        void drawPoints(const QPoint*,int) override {}
+        void drawPoints(const QPointF*,int) override {}
+        void drawPolygon(const QPoint*,int,PolygonDrawMode) override {}
+        void drawPolygon(const QPointF*,int,PolygonDrawMode) override {}
+        void drawPath(const QPainterPath&) override {}
+        void drawTextItem(const QPointF& point,const QTextItem& text) override {
+            if(text.text().isEmpty())return;
+            const QRectF bounds(point.x(),point.y()-text.ascent(),text.width(),text.ascent()+text.descent());
+            const QRectF clip=painter()->clipBoundingRect();
+            items.append({text.text(),bounds,clip,painter()->hasClipping() && !clip.contains(bounds),text.font().pixelSize()});
+        }
+    };
+    mutable Engine engine;
+    QPaintEngine* paintEngine() const override { return &engine; }
+protected:
+    int metric(PaintDeviceMetric value) const override {
+        if(value==PdmWidth || value==PdmHeight)return 4096;
+        if(value==PdmDpiX || value==PdmDpiY || value==PdmPhysicalDpiX || value==PdmPhysicalDpiY)return 96;
+        if(value==PdmDepth)return 32;
+        if(value==PdmDevicePixelRatio)return 1;
+        if(value==PdmDevicePixelRatioScaled)return 65536;
+        return 0;
+    }
+};
 QWidget* ActiveScenarioInput(SmartTaxWorkspace* workspace,const QString& id)
 {
     const QString name="smartTaxInput_"+id;
@@ -245,6 +290,12 @@ private slots:
     void annualFieldIcons();
     void annualRecordedSampleC();
     void annualTabLabels();
+    void annualAutomaticPreview();
+    void annualPreviewInvalidation();
+    void annualPreviewRulesAndUnits();
+    void annualPreviewVisibilityABA();
+    void annualTabPaintBounds_data();
+    void annualTabPaintBounds();
     void sidebarRecordingArticles();
     void recordingFooterLinks();
     void peopleSyncSourceBehavior();
@@ -1961,6 +2012,219 @@ void SmartTaxTest::annualTabLabels()
         QTest::mouseClick(tabs,Qt::LeftButton,Qt::NoModifier,rect.center());
         QCOMPARE(tabs->currentIndex(),index);
         QCOMPARE(tabs->tabData(index).toString(),tabs->tabData(tabs->currentIndex()).toString());
+    }
+}
+
+void SmartTaxTest::annualAutomaticPreview()
+{
+    MainWindow window;window.setAttribute(Qt::WA_DontShowOnScreen);window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto input=[&](const char* id){return qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,id));};
+    auto gross=input("gross"),social=input("social"),fund=input("fund");QVERIFY(gross && social && fund);
+    gross->setText("777777");QTest::qWait(350);QVERIFY(social->text().isEmpty());
+    ConfirmAnnualSocial(workspace,2);
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty() && !fund->text().isEmpty(),3000);
+    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(social->isReadOnly() && fund->isReadOnly());
+    auto button=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(button->isEnabled());
+    const QString previewSocial=social->text(),previewFund=fund->text();
+    button->click();QTRY_VERIFY_WITH_TIMEOUT(button->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    QCOMPARE(social->text(),previewSocial);QCOMPARE(fund->text(),previewFund);
+    const QString official=workspace->ResultHtml();QTest::qWait(450);QCOMPARE(workspace->ResultHtml(),official);
+
+    gross->setText("300000");gross->setText("500000");gross->setText("650000");
+    QVERIFY(social->text().isEmpty());QVERIFY(fund->text().isEmpty());QVERIFY(workspace->ResultHtml().isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty() && !fund->text().isEmpty(),3000);
+    const QString latestSocial=social->text(),latestFund=fund->text();
+    button->click();QTRY_VERIFY_WITH_TIMEOUT(button->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    QCOMPARE(social->text(),latestSocial);QCOMPARE(fund->text(),latestFund);
+
+    ConfirmAnnualSocial(workspace,1);fund->setText("500.00");
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    QCOMPARE(fund->text(),QStringLiteral("500.00"));QVERIFY(!fund->isReadOnly());
+    fund->setText("-1");QTest::qWait(450);QVERIFY(social->text().isEmpty());
+    fund->setText("500.00");gross->setText("777777");
+    // Clicking immediately must not wait for, or share state with, the preview.
+    button->click();QTRY_VERIFY_WITH_TIMEOUT(button->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    QCOMPARE(fund->text(),QStringLiteral("500.00"));
+    const QString immediate=workspace->ResultHtml();QTest::qWait(450);QCOMPARE(workspace->ResultHtml(),immediate);
+    gross->setText("450000");
+    QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    button->click();QTRY_VERIFY_WITH_TIMEOUT(button->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    const QString whilePreview=workspace->ResultHtml();QTest::qWait(450);
+    QCOMPARE(workspace->ResultHtml(),whilePreview);QCOMPARE(fund->text(),QStringLiteral("500.00"));
+}
+
+void SmartTaxTest::annualPreviewInvalidation()
+{
+    MainWindow window;window.setAttribute(Qt::WA_DontShowOnScreen);window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("annual-planning"));
+    ConfirmAnnualSocial(workspace,2);
+    auto input=[&](const char* id){return qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,id));};
+    auto gross=input("gross"),social=input("social"),fund=input("fund");
+    gross->setText("777777");QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    gross->setText("100000");
+    QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    gross->clear();QTest::qWait(450);
+    QVERIFY(social->text().isEmpty());QVERIFY(fund->text().isEmpty());QVERIFY(workspace->ResultHtml().isEmpty());
+    gross->setText("invalid");QTest::qWait(450);QVERIFY(social->text().isEmpty());
+    gross->setText("777777");
+    QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    QVERIFY(workspace->OpenScenario("monthly-payroll"));QTest::qWait(450);
+    QVERIFY(workspace->OpenScenario("annual-planning"));
+    gross=input("gross");social=input("social");fund=input("fund");
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    const QString previous=social->text();
+    QTimer::singleShot(0,workspace,[&](){auto dialog=workspace->findChild<SocialContributionDialog*>();QVERIFY(dialog);dialog->reject();});
+    workspace->findChild<QCheckBox*>("sampleLinkedSocial")->click();
+    QCOMPARE(social->text(),previous);QVERIFY(workspace->findChild<QCheckBox*>("sampleLinkedBoth")->isChecked());
+
+    WorkAuthorization authorization;authorization.Grant({"smart-tax"},60000);workspace->SetAuthorization(&authorization);
+    gross->setText("350000");
+    // Start the actual UI worker, then revoke and re-grant before its queued reply.
+    QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    authorization.Deny();authorization.Grant({"smart-tax"},60000);
+    QTest::qWait(500);QVERIFY(social->text().isEmpty());QVERIFY(fund->text().isEmpty());
+    workspace->SetAuthorization(nullptr);gross->setText("350001");
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    gross->setText("350002");
+    QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    gross->setText("350003");
+    QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    auto button=workspace->findChild<QPushButton*>("primaryButton");button->click();
+    QTRY_VERIFY_WITH_TIMEOUT(button->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    QVERIFY(workspace->ResultHtml().contains("350003") || workspace->ResultHtml().contains("350,003"));
+
+    gross->setText("350004");QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    auto workers=workspace->findChildren<QThread*>(QString(),Qt::FindDirectChildrenOnly);QVERIFY(!workers.isEmpty());
+    QSignalSpy destroyed(workers.first(),&QObject::destroyed);
+    window.close(); // Hiding prevents publication; destruction waits for the bounded worker.
+    QTest::qWait(450);QVERIFY(social->text().isEmpty());QCOMPARE(destroyed.count(),1);
+}
+
+void SmartTaxTest::annualPreviewRulesAndUnits()
+{
+    QTemporaryDir temporary;QVERIFY(temporary.isValid());
+    const QByteArray previous=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+    struct Restore {QByteArray value;~Restore(){if(value.isEmpty())qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+        else qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",value);}} restore{previous};
+    const QString path=temporary.filePath("regions.json");
+    QVERIFY(QFile::copy(QFINDTESTDATA("../app/assets/social-contribution/regions.json"),path));
+    qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(path));
+    MainWindow window;window.setAttribute(Qt::WA_DontShowOnScreen);window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("annual-planning"));
+    ConfirmAnnualSocial(workspace,2);
+    auto input=[&](const char* id){return qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,id));};
+    auto gross=input("gross"),social=input("social"),fund=input("fund");
+    gross->setText("777777");QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    const double socialYuan=social->text().toDouble(),fundYuan=fund->text().toDouble();
+    auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");unit->setCurrentIndex(1);
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    QCOMPARE(gross->text().toDouble(),77.7777);
+    QVERIFY(std::abs(social->text().toDouble()*10000-socialYuan)<0.001);
+    QVERIFY(std::abs(fund->text().toDouble()*10000-fundYuan)<0.001);
+    const QString wanSocial=social->text(),wanFund=fund->text();
+    auto button=workspace->findChild<QPushButton*>("primaryButton");button->click();
+    QTRY_VERIFY_WITH_TIMEOUT(button->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    QCOMPARE(social->text(),wanSocial);QCOMPARE(fund->text(),wanFund);
+    gross->setText("77.7777001");QTest::qWait(450);QVERIFY(social->text().isEmpty());
+    gross->setText("-1");QTest::qWait(450);QVERIFY(social->text().isEmpty());
+    gross->setText("0");QTest::qWait(450);QVERIFY(social->text().isEmpty());
+    gross->setText("77.7777");
+    QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    QFile file(path);QVERIFY(file.open(QIODevice::ReadOnly));const QByteArray original=file.readAll();file.close();
+    QJsonObject changed=QJsonDocument::fromJson(original).object();
+    QJsonArray regions=changed.value("regions").toArray();QJsonObject first=regions[0].toObject();
+    first["version"]=first.value("version").toInt()+1;regions[0]=first;changed["regions"]=regions;
+    QVERIFY(file.open(QIODevice::WriteOnly|QIODevice::Truncate));file.write(QJsonDocument(changed).toJson());file.close();
+    QTest::qWait(500);QVERIFY(social->text().isEmpty());QVERIFY(fund->text().isEmpty());
+    QVERIFY(workspace->ResultHtml().isEmpty());
+}
+
+void SmartTaxTest::annualPreviewVisibilityABA()
+{
+    MainWindow window;window.setAttribute(Qt::WA_DontShowOnScreen);window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("annual-planning"));
+    ConfirmAnnualSocial(workspace,2);
+    auto input=[&](const char* id){return qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,id));};
+    auto gross=input("gross"),social=input("social"),fund=input("fund");
+    auto modules=window.findChild<QListWidget*>("moduleList");QVERIFY(modules);
+    const int financial=ModuleRow(modules,"financial-statements"),smart=ModuleRow(modules,"smart-tax");
+    QVERIFY(financial>=0 && smart>=0);
+    gross->setText("400000");
+    QTimer* previewTimer=nullptr;
+    for(auto timer:workspace->findChildren<QTimer*>(QString(),Qt::FindDirectChildrenOnly))
+        if(timer->isSingleShot() && timer->interval()==300)previewTimer=timer;
+    QVERIFY(previewTimer && previewTimer->isActive());
+    modules->setCurrentRow(financial);QVERIFY(!previewTimer->isActive());
+    modules->setCurrentRow(smart);QVERIFY(previewTimer->isActive());
+    auto finishWithoutDelivery=[&](){
+        const auto workers=workspace->findChildren<QThread*>(QString(),Qt::FindDirectChildrenOnly);
+        if(workers.isEmpty())return false;
+        // The real thread completes, but its GUI reply remains queued until
+        // after the actual navigation ABA. This avoids a timing-dependent test.
+        workers.first()->wait();return true;
+    };
+    gross->setText("777777");QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    QVERIFY(finishWithoutDelivery());
+    modules->setCurrentRow(financial);QVERIFY(!workspace->isVisible());
+    modules->setCurrentRow(smart);QVERIFY(workspace->isVisible());
+    QCOMPARE(window.findChild<SmartTaxWorkspace*>(),workspace);
+    QCoreApplication::sendPostedEvents(workspace,QEvent::MetaCall);
+    QVERIFY2(social->text().isEmpty() && fund->text().isEmpty(),"navigation accepted a reply from before Hide");
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+
+    gross->setText("450000");QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    QVERIFY(finishWithoutDelivery());window.close();window.show();
+    QCoreApplication::sendPostedEvents(workspace,QEvent::MetaCall);
+    QVERIFY2(social->text().isEmpty() && fund->text().isEmpty(),"close/show accepted a reply from before Hide");
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    auto button=workspace->findChild<QPushButton*>("primaryButton");button->click();
+    QTRY_VERIFY_WITH_TIMEOUT(button->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    const QString official=workspace->ResultHtml(),amount=social->text();
+    modules->setCurrentRow(financial);modules->setCurrentRow(smart);
+    QCOMPARE(workspace->ResultHtml(),official);QCOMPARE(social->text(),amount);
+    QTest::qWait(350);QCOMPARE(workspace->ResultHtml(),official);QCOMPARE(social->text(),amount);
+    ConfirmAnnualSocial(workspace,1);fund->setText("500.00");
+    modules->setCurrentRow(financial);modules->setCurrentRow(smart);
+    QCOMPARE(fund->text(),QStringLiteral("500.00"));
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    QCOMPARE(fund->text(),QStringLiteral("500.00"));
+}
+
+void SmartTaxTest::annualTabPaintBounds_data()
+{
+    QTest::addColumn<QSize>("size");
+    QTest::newRow("1248")<<QSize(1248,828);QTest::newRow("1360")<<QSize(1360,860);
+}
+
+void SmartTaxTest::annualTabPaintBounds()
+{
+    QFETCH(QSize,size);
+    MainWindow window;window.setAttribute(Qt::WA_DontShowOnScreen);window.resize(size);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("annual-planning"));
+    auto tabs=workspace->findChild<QTabBar*>("smartTaxScenario");QCOMPARE(tabs->count(),11);
+    for(int page=0;page<11;++page) {
+        QTest::mouseClick(tabs,Qt::LeftButton,Qt::NoModifier,tabs->tabRect(page).center());QTest::qWait(25);
+        QCOMPARE(tabs->currentIndex(),page);QCOMPARE(window.size(),size);
+        for(int focus=0;focus<3;++focus) {
+            if(focus){QApplication::setActiveWindow(&window);tabs->setFocus(Qt::TabFocusReason);}
+            else tabs->clearFocus();
+            if(focus==2) {
+                QMouseEvent hover(QEvent::MouseMove,tabs->tabRect((page+1)%11).center(),
+                    Qt::NoButton,Qt::NoButton,Qt::NoModifier);
+                QApplication::sendEvent(tabs,&hover);
+            }
+            TabTextPaintDevice device;QPainter painter(&device);tabs->render(&painter);painter.end();
+            QCOMPARE(device.engine.items.size(),11);
+            for(const auto& item:device.engine.items) {
+                QCOMPARE(item.pixelSize,14);
+                QVERIFY2(!item.clipped,qPrintable(QStringLiteral("%1: %2 needs %3 px, clip %4 px")
+                    .arg(tabs->tabData(page).toString(),item.text).arg(item.bounds.width()).arg(item.clip.width())));
+                QVERIFY2(QRectF(tabs->rect()).contains(item.bounds),qPrintable(item.text+" outside bar"));
+            }
+            for(int tab=0;tab<11;++tab)QVERIFY(tabs->rect().contains(tabs->tabRect(tab)));
+        }
     }
 }
 
