@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-30 HTML下载状态独立修复，P1仍待补齐
+
+拟检查点`checkpoint/20261030-report-center-save-state`，base/源码回退df23c0b5b36b2f2eeb32be0fa3cbf977e79fa37e；仅exchange.js与阶段文档。下载发起不再清除原页dirty，副本中的提示按已包含的交流内容初始化。旧完整HTML仅替换本次JS的实际按钮路径：模拟阻止下载红→绿；真实Edge下载落盘39312251字节/hash1e421c267e02a18a7f77470b6b0a8e2661aaac919d565e4b610ad0659da2fffa，重开九章/31画布/41目录及填写文字保留，未修改时无关闭提醒。最终EXE嵌入资源验证仍待，不把注入测试等同最终包。
+
+协调续审P2已关闭，P1仍有“同名或空名但税号不同”反例；原名称冲突修复不足，接下来在worker原始身份仍在内存时补全冻结集合的匿名等价组/冲突状态，不输出原税号/hash，并覆盖跨批追加、换方向/排除/缺ID。02与视觉仍等待；01保持修复前证据，已验收05不变。Runtime pending:candidate02，PR162/依赖链与CI失败边界保留。
+
 ## 2026-10-30 全Sheet冲突修复及工作表级选择
 
 协调复核568e355发现全Sheet身份遗漏及同簿同类冲突漏提示，候选01停止交付/视觉并保留：manifest8dc5eea58ddb6dcc61ebdbfdabea80f7f7fffc6ba57156c0bf1d5486db5366a2、EXEcde074c50d3a44be3a35142540e60e119fd334f933f8c0c73186e8c9679831eb。拟新检查点`checkpoint/20261030-report-center-sheet-selection`，base/源码回退568e355，Runtime pending:独立candidate02，已验收05与annual不变。

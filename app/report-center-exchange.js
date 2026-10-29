@@ -43,6 +43,7 @@
         copy.querySelectorAll('.appendix-print-ready').forEach(node => node.classList.remove('appendix-print-ready'));
         copy.querySelectorAll('iframe').forEach(node => { delete node.dataset.outlineReady; node.style.height='120px'; });
         copy.querySelectorAll('[data-toc-children]').forEach(node => node.replaceChildren());
+        copy.querySelector('#report-save-status').textContent = '本文件已包含保存时的交流内容；修改后请再次另存。';
         delete copy.dataset.integratedReportReady;
         return new Blob(['<!doctype html>\n', copy.outerHTML], {type:'text/html;charset=utf-8'});
     }
@@ -54,7 +55,9 @@
             const link = document.createElement('a');link.href=url;
             link.download='企业综合分析报告_交流记录_' + new Date().toISOString().replace(/[:.]/g,'-') + '.html';
             document.body.append(link);link.click();link.remove();
-            dirty=false;status.textContent='完整报告下载已发起，请确认下载完成。';
+            // A download click has no reliable completion/cancellation signal.
+            // Keep the source page's unsaved-change reminder until it closes.
+            status.textContent='完整报告下载已发起，请确认下载完成后再关闭本页。';
         } catch (error) { status.textContent='另存未完成：' + error.message + '。当前填写内容仍保留。'; }
         if(url)setTimeout(()=>URL.revokeObjectURL(url),30000);
     });
