@@ -1,0 +1,17 @@
+{
+  "configuration": "Qt5.9 / MinGW5.3 i686 business_engine Release -O2; no new compiler policy",
+  "sourceBase": "f6d95c1aee8672870d994c4b5539037fc5a61ceb",
+  "productSourceSha256": {
+    "app/smarttaxworkspace.cpp": "0e9ff3cf714c39d3925418c48a1ac6fc2db3e190394ee8ed9839644c3d23e974",
+    "app/smarttaxworkspace.h": "153f5f703f1fb95866fe17bb42ad22cd9f9a905229c20d7fcbee4af7f3162c8a",
+    "app/mainwindow.cpp": "89a22eaa674c5ebd2d1f3c18f7aa393ee8bb189735822bdb8a3541313ec13aa1"
+  },
+  "exeSha256": "7ea921f0ea64cb097ae046fff0773a8f387da1256d37a08ce74527a3c4c8c59c",
+  "freshObjects": [
+    "smarttaxworkspace.o",
+    "mainwindow.o",
+    "moc_smarttaxworkspace.o"
+  ],
+  "reusedDependencyBuild": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\report-center-batch-import-20261028\\build\\business",
+  "scope": "Incremental complete business EXE link. Fixed combo source; incremental object reuse from unchanged report05 dependencies, not a clean rebuild."
+}

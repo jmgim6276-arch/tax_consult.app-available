@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program\\caishui-ui-shell.exe",
+    "--update-health-check",
+    "0.2.0.914"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "sourceCommit": "f6d95c1aee8672870d994c4b5539037fc5a61ceb",
+  "runtimeRoot": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "seconds": 2.235000000000582,
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "",
+  "method": "Actual product EXE health"
+}

@@ -1,10 +1,20 @@
 # 当前版本与下次续做
 
-## 2026-10-29 ?????????? 05???????
+## 2026-10-29 报告05 + 年薪修复内部试用包
 
-?????? `checkpoint/20261029-annual-report05-trial-source`?base/?? `54670d95572a04465e9d71b7b4b8e3e9ae59990f`??????????? 05 ?????? PR163 ?? `f83e1b9373f8739ad03f7f5877e8f375d9fbe114` ?????????? `codex/report-center-batch-import-20261028`??? PR161 ? PR163??????
+本模块交付检查点 `checkpoint/20261029-annual-report05-trial-delivery`，base/源码回退 `f6d95c1aee8672870d994c4b5539037fc5a61ceb`，Runtime unchanged:f6d95c1。此阶段仅文档及证据，实际组合 EXE 来源为 `checkpoint/20261029-annual-report05-trial-source` / f6d95c1；不要用文档 head 冒充。Draft PR164 目标报告批量分支，依赖 PR161 与 PR163，未合并。
 
-Runtime pending:`checkpoint/20261029-annual-report05-trial-source`???????????????????????????? 05 ???????????????????????????? `Caishui_20261029_annual_report05_01`??? source/manifest/EXE ????????????88 ?? oracle???/??/??????? EXE???[????](annual-report05-trial-20261029.md)?
+独立完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261029_annual_report05_01`，manifest `6d42d5e0d277d0c97a81af8d611955131f6cd8dc61c7e69ac2673f9f20749208`，EXE `7ea921f0ea64cb097ae046fff0773a8f387da1256d37a08ce74527a3c4c8c59c`。固定 report05(54670d9/实际92cd5d2)+年薪f83组合，147依赖对象复用、3对象重编完整链接，5571资源保持05原字节；worker与养老金503保留。
+
+新包与原05均前后5572/5572通过。年薪15P含88原始算例对照、报告16P含真实点击往返、匿名HTML/Word3P、实际EXE health与CHECK_COPY exit0，workflow11P及两项静态检查通过。实际新包PID26120出现响应主窗口后已结束；此前隐藏测试PID472已结束，原05 PID25332及旧入口未动。sky/cua native pipe不可用，未完成实际EXE交互或视觉验收，不把同源helper混称为实际UI通过。失败回执均保留。
+
+独立桌面目录 `C:/Users/22865/Desktop/报告05+年薪内部试用_20261029` 已备，协调独立核验前不给用户新入口。源码f6的CI三次failure，无steps且日志404，原因未知；交付head即时CI另见PR164回执。尚未用户验收、干净Windows验证、合并或客户发布。详情见[组合记录](annual-report05-trial-20261029.md)；下方统一及报告05身份继续有效。
+
+## 2026-10-29 年薪修复叠加报告中心 05：独立试用源码
+
+本模块源码检查点 `checkpoint/20261029-annual-report05-trial-source`；base/回退 `54670d95572a04465e9d71b7b4b8e3e9ae59990f`。协调授权从报告中心05交付源码叠加 PR163 固定 `f83e1b9373f8739ad03f7f5877e8f375d9fbe114` 的三个文件；目标 `codex/report-center-batch-import-20261028`，依赖 PR161 与 PR163，均不合并。
+
+源码阶段为 Runtime pending:`checkpoint/20261029-annual-report05-trial-source`，仅固定组合，尚未构建新包。原报告05已验收身份和入口继续保留，见下节。后续构建、运行和交付详见[组合记录](annual-report05-trial-20261029.md)。源码阶段新增说明因 PowerShell 管道默认编码产生问号，交付阶段已用 UTF-8 修正，不重写源码检查点或 runtime 身份。
 
 
 ## 2026-10-29 报告中心批量资料内部验收交付

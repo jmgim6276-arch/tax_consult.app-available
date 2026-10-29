@@ -1,0 +1,9 @@
+{
+  "base": "54670d95572a04465e9d71b7b4b8e3e9ae59990f",
+  "annualSource": "f83e1b9373f8739ad03f7f5877e8f375d9fbe114",
+  "files": {
+    "app/smarttaxworkspace.cpp": "0e9ff3cf714c39d3925418c48a1ac6fc2db3e190394ee8ed9839644c3d23e974",
+    "app/smarttaxworkspace.h": "153f5f703f1fb95866fe17bb42ad22cd9f9a905229c20d7fcbee4af7f3162c8a",
+    "tests/smart-tax-test.cpp": "46453dff95abcad3501b1b7789a63e933f2fd80cd8c24b18e6202675c79953fb"
+  }
+}
