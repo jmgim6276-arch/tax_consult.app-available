@@ -90,6 +90,7 @@ class IntegratedReportGenerator {
             {"equity",request.includeEquity},{"target",request.targetType},{"industry",request.parameters.industry},
             {"financial",request.includeFinancial},{"tax",request.includeTax},{"invoices",request.includeInvoices},{"closure",request.includeClosure},
             {"sourceCompanies",QJsonArray::fromStringList(request.sourceCompanies)},
+            {"analysisSources",request.analysisSources},
             {"taxpayer",request.parameters.taxpayerType},{"size",request.parameters.enterpriseSize},{"region",request.parameters.region},
             {"financialTheme",request.parameters.reportAppearance.financialHtmlTheme},{"taxTheme",request.parameters.reportAppearance.taxHtmlTheme},
             {"runtime",request.runtimeRoot},{"format",request.format}};
@@ -250,6 +251,11 @@ public:
         for(const auto& item:request.attachments)if(Permitted(request,item.module)){
             if(!draft.checkedFiles.contains(item.path))draft.checkedFiles<<item.path;
             if(!item.originalPath.isEmpty()&&!draft.checkedFiles.contains(item.originalPath))draft.checkedFiles<<item.originalPath;
+        }
+        for(const auto& value:request.analysisSources){const auto mapping=value.toObject();if(!draft.checkedFiles.contains(mapping.value("path").toString()))continue;
+            for(const auto& keys:QList<QPair<QString,QString>>{{"sourcePath","sourceSha256"},{"path","sha256"}}){const QString path=mapping.value(keys.first).toString(),expected=mapping.value(keys.second).toString();QFile file(path);QCryptographicHash hash(QCryptographicHash::Sha256);
+                if(expected.size()!=64||!file.open(QIODevice::ReadOnly)||!hash.addData(&file)||QString::fromLatin1(hash.result().toHex())!=expected){draft.error=QStringLiteral("原资料或工作表分析副本已改变，请重新导入并核对。");return draft;}if(!draft.checkedFiles.contains(path))draft.checkedFiles<<path;
+            }
         }
         if (!Active(request,draft,cancelled)) { draft.error=QStringLiteral("资料或授权已失效，请重新生成。"); return draft; }
         for(const auto& item:request.attachments)if(draft.checkedFiles.contains(item.path)&&!item.snapshotHash.isEmpty()){

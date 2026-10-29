@@ -148,30 +148,40 @@ class ReportBatchPanel : public QWidget {
         for(int role=0;role<2;++role){
             auto* combo=new QComboBox(dialog);combo->setMinimumContentsLength(35);combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
             combo->addItem(QStringLiteral("不用于分析"),-1);
-            for(const auto& index:candidates.value(roles[role]).toArray())combo->addItem(Name(index.toInt()),index.toInt());
-            const auto current=selected.value(roles[role]).toArray();if(current.size()==1)combo->setCurrentIndex(combo->findData(current[0].toInt()));
+            for(const auto& index:candidates.value(roles[role]).toArray()){
+                const auto file=catalog.value("files").toArray()[index.toInt()].toObject();const auto sheets=file.value("inspection").toObject().value("sheets").toArray();bool added=false;
+                if(file.value("extension").toString()!=".pdf")for(int s=0;s<sheets.size();++s)if(sheets[s].toObject().value("roles").toArray().contains(roles[role])){combo->addItem(Name(index.toInt())+" / "+sheets[s].toObject().value("name").toString(),index.toInt());combo->setItemData(combo->count()-1,s,Qt::UserRole+1);added=true;}
+                if(!added)combo->addItem(Name(index.toInt()),index.toInt());
+            }
+            const auto current=selected.value(roles[role]).toArray();if(current.size()==1){const auto selectedSheets=selection.value("selectedSheets").toObject().value(roles[role]).toObject();const QString key=QString::number(current[0].toInt());for(int option=1;option<combo->count();++option)if(combo->itemData(option).toInt()==current[0].toInt()&&(!combo->itemData(option,Qt::UserRole+1).isValid()||(selectedSheets.contains(key)&&combo->itemData(option,Qt::UserRole+1).toInt()==selectedSheets.value(key).toInt())))combo->setCurrentIndex(option);}
             financial<<combo;form->addRow(titles[role],combo);
         }layout->addLayout(form);
-        const auto files=catalog.value("files").toArray();auto* table=new QTableWidget(files.size(),3,dialog);
-        table->setHorizontalHeaderLabels({QStringLiteral("资料文件"),QStringLiteral("发票方向 / 类型"),QStringLiteral("排除资料")});
-        table->horizontalHeader()->setSectionResizeMode(0,QHeaderView::Stretch);table->setColumnWidth(1,170);table->setColumnWidth(2,90);
-        table->setEditTriggers(QAbstractItemView::NoEditTriggers);QList<QComboBox*> directions;QList<QCheckBox*> excluded;
+        const auto files=catalog.value("files").toArray();auto* table=new QTableWidget(0,4,dialog);
+        table->setHorizontalHeaderLabels({QStringLiteral("资料文件 / 工作表"),QStringLiteral("发票方向"),QStringLiteral("用于分析"),QStringLiteral("排除整文件")});
+        table->horizontalHeader()->setSectionResizeMode(0,QHeaderView::Stretch);table->setColumnWidth(1,150);table->setColumnWidth(2,80);table->setColumnWidth(3,95);
+        table->setEditTriggers(QAbstractItemView::NoEditTriggers);QList<QComboBox*> directions;QList<QCheckBox*> excluded,analyzed;QList<int> rowFiles,rowSheets;
         for(int i=0;i<files.size();++i){
             const auto file=files[i].toObject();const auto info=file.value("inspection").toObject();
+            auto invoiceTables=info.value("invoice").toObject().value("tables").toArray();if(invoiceTables.isEmpty())invoiceTables.append(QJsonObject());
+            for(const auto& unit:invoiceTables){const auto data=unit.toObject();const int sheet=data.contains("sheetIndex")?data.value("sheetIndex").toInt():-1;const int row=table->rowCount();table->insertRow(row);
             QStringList details{Name(i)};for(const auto& company:info.value("companies").toArray())details<<company.toString();
+            if(!data.value("sheet").toString().isEmpty())details<<data.value("sheet").toString();
             if(!info.value("period").toString().isEmpty())details<<info.value("period").toString();
-            auto* name=new QTableWidgetItem(details.join(" ｜ "));name->setToolTip(details.join('\n'));table->setItem(i,0,name);
+            auto* name=new QTableWidgetItem(details.join(" ｜ "));name->setToolTip(details.join('\n'));table->setItem(row,0,name);
             if(!file.value("message").toString().isEmpty())name->setToolTip(details.join('\n')+'\n'+file.value("message").toString());
             auto* direction=new QComboBox(table);direction->addItem(QStringLiteral("非发票 / 待确认"),"");
             if(file.value("inspection").toObject().contains("invoice")){
                 direction->addItem(QStringLiteral("进项发票"),"purchase");direction->addItem(QStringLiteral("销项发票"),"sales");
-                for(const QString side:{QString("purchase"),QString("sales")})if(selected.value(side).toArray().contains(i))direction->setCurrentIndex(direction->findData(side));
+                QString side=choices.value("invoiceDirections").toObject().value(QString::number(i)+":"+QString::number(sheet)).toString();if(side.isEmpty())side=data.value("direction").toString();if(side.isEmpty())side=file.value("direction").toString();const int option=direction->findData(side);if(option>=0)direction->setCurrentIndex(option);
             }else direction->setEnabled(false);
+            auto* analyze=new QCheckBox(table);analyze->setEnabled(info.contains("invoice"));bool use=invoiceTables.size()==1;
+            for(const QString side:{QString("purchase"),QString("sales")}){const auto selectedSheet=selection.value("selectedSheets").toObject().value(side).toObject();if(selectedSheet.contains(QString::number(i))&&selectedSheet.value(QString::number(i)).toInt()==sheet)use=true;}analyze->setChecked(use&&info.contains("invoice"));
             auto* exclude=new QCheckBox(table);exclude->setAccessibleName(QStringLiteral("排除第%1份资料").arg(i+1));
             exclude->setChecked(selection.value("excluded").toArray().contains(i));
             if(file.value("status").toString()=="error")name->setText(Name(i)+QStringLiteral("（读取失败）"));
-            table->setCellWidget(i,1,direction);table->setCellWidget(i,2,exclude);directions<<direction;excluded<<exclude;
-        }layout->addWidget(table,1);
+            table->setCellWidget(row,1,direction);table->setCellWidget(row,2,analyze);table->setCellWidget(row,3,exclude);directions<<direction;excluded<<exclude;analyzed<<analyze;rowFiles<<i;rowSheets<<sheet;
+            }
+        }for(int row=0;row<excluded.size();++row)connect(excluded[row],&QCheckBox::toggled,dialog,[excluded,rowFiles,row](bool checked){for(int other=0;other<excluded.size();++other)if(rowFiles[other]==rowFiles[row])excluded[other]->setChecked(checked);});layout->addWidget(table,1);
         QStringList issues;
         for(const auto& value:selection.value("problems").toArray()){
             const auto problem=value.toObject();QStringList related;
@@ -197,13 +207,15 @@ class ReportBatchPanel : public QWidget {
         buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("确认核对"));
         buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));
         connect(buttons,&QDialogButtonBox::rejected,dialog,&QDialog::reject);
-        connect(buttons,&QDialogButtonBox::accepted,dialog,[this,dialog,financial,directions,excluded,files]{
-            QJsonObject choices;for(int r=0;r<2;++r){QJsonArray values;const int i=financial[r]->currentData().toInt();if(i>=0)values.append(i);choices[roles[r]]=values;}
-            QJsonArray purchase,sales,removed;
+        connect(buttons,&QDialogButtonBox::accepted,dialog,[this,dialog,financial,directions,excluded,analyzed,rowFiles,rowSheets,files]{
+            QJsonObject choices,sheetChoices;for(int r=0;r<2;++r){QJsonArray values;const int i=financial[r]->currentData().toInt();if(i>=0){values.append(i);if(financial[r]->currentData(Qt::UserRole+1).isValid())sheetChoices[roles[r]]=QJsonObject{{QString::number(i),financial[r]->currentData(Qt::UserRole+1).toInt()}};}choices[roles[r]]=values;}choices["sheets"]=sheetChoices;
+            QJsonArray purchase,sales,removed,analysis;QJsonObject invoiceDirections;
             for(int i=0;i<directions.size();++i){
-                if(excluded[i]->isChecked()){removed.append(i);continue;}
-                const QString side=directions[i]->currentData().toString();if(side=="purchase")purchase.append(i);else if(side=="sales")sales.append(i);
+                const int file=rowFiles[i];if(excluded[i]->isChecked()){if(!removed.contains(file))removed.append(file);continue;}
+                const QString key=QString::number(file)+":"+QString::number(rowSheets[i]);const QString side=directions[i]->currentData().toString();invoiceDirections[key]=side;
+                if(side=="purchase"&&!purchase.contains(file))purchase.append(file);else if(side=="sales"&&!sales.contains(file))sales.append(file);if(analyzed[i]->isChecked())analysis.append(key);
             }
+            choices["invoiceDirections"]=invoiceDirections;choices["invoiceAnalysis"]=analysis;
             choices["purchase"]=purchase;choices["sales"]=sales;choices["excluded"]=removed;
             for(int r=0;r<2;++r){QJsonArray values;for(const auto& value:choices.value(roles[r]).toArray())if(!removed.contains(value))values.append(value);choices[roles[r]]=values;}
             dialog->accept();Run(QJsonObject{{"action","select"},{"files",files},{"choices",choices}},false);
@@ -248,6 +260,7 @@ public:
     const QJsonObject& Selection()const{return selection;}
     std::shared_ptr<QTemporaryDir> Storage()const{return storage;}
     QStringList Paths(const QString& role)const{
+        if(role!="appendix"&&selection.value("analysisPaths").toObject().contains(role)){QStringList paths;for(const auto& path:selection.value("analysisPaths").toObject().value(role).toArray())paths<<path.toString();return paths;}
         const auto indices=role=="financial"||role=="appendix"?selection.value(role).toArray():selection.value("selected").toObject().value(role).toArray();
         const auto files=catalog.value("files").toArray();QStringList paths;
         for(const auto& index:indices)if(index.toInt()>=0&&index.toInt()<files.size())paths<<files[index.toInt()].toObject().value("path").toString();return paths;

@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-10-30 全Sheet冲突修复及工作表级选择
+
+协调复核568e355发现全Sheet身份遗漏及同簿同类冲突漏提示，候选01停止交付/视觉并保留：manifest8dc5eea58ddb6dcc61ebdbfdabea80f7f7fffc6ba57156c0bf1d5486db5366a2、EXEcde074c50d3a44be3a35142540e60e119fd334f933f8c0c73186e8c9679831eb。拟新检查点`checkpoint/20261030-report-center-sheet-selection`，base/源码回退568e355，Runtime pending:独立candidate02，已验收05与annual不变。
+
+已补财报具体Sheet选择、每张发票Sheet方向与分析版本，支持同簿进销分别取分析副本；整簿附件仍1份，全部Sheet本方企业核验独立于正文勾选。XLSX仅过滤workbook表引用，选中Sheet/样式/共享字符串/公式缓存等part原字节保留；XLS副本只采用生产reader标量缓存值，不计算公式或替代原表附件。原件hash/Sheet索引名/角色/副本hash冻结到请求，分析前双hash核验与发布前fingerprint保留。均为报告私有改动，无公共reader/算法修改。
+
+实际结果分别为Python17P、生产reader11P、UI17P；普通综合46P/0F/1skip（仅新增严格随机输入对照case须oracle）。既有oracle生成私有随机固定副本，新增Sheet→独立工作簿完整financial/tax/closure HTML对照3P/0skip；旧原报告独立对照另3P/0skip。脚本/原源/生成源hash见build/oracle/oracle-src/manifest.json。未删图表或排序放宽；产品随机行为不改。原两次随机对照失败、重用目录导致Publish保护失败与修正后新目录结果均保留。[实施记录](report-center-customer-template-implementation-20261030.md)有证据路径。
+
+下一步固定提交供协调者P1/P2续审，复核后才准备02与7张预算的视觉；实际Word/WPS、完整包前后核验仍未完成，01不得作为可验收交付。
+
 ## 2026-10-30 客户模板核心实施，运行包仍待验证
 
 用户已明确“确认进入实施”，授权[第二版及全Sheet补充](report-center-customer-template-plan-v2-20261029.md)。实施起点dd28ffa0de4246526c6a1eb4cf5dd7c31c9c71f8，拟检查点`checkpoint/20261030-report-center-template-core`，仍Issue103/Draft PR162，固定PR base54670d9及162→161→160→159→158→157→155依赖保持。产品修改局限报告私有页、batch、生成/文档、Word桥/写入器和qrc私有资源；无公共授权/MainWindow/工资改动。

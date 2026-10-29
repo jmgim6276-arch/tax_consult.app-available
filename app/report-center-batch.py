@@ -14,6 +14,7 @@ import sys
 import tempfile
 import subprocess
 import zipfile
+import xml.etree.ElementTree as ET
 
 SUPPORTED = {'.xls', '.xlsx', '.pdf'}
 MAX_ENTRIES = 2000
@@ -33,7 +34,7 @@ def normalized(value):
 def describe_workbook(workbook, declared_module=''):
     """Classify by sheet content; never infer invoice direction from a filename."""
     result = {'roles': [], 'sheets': [], 'invoiceCandidates': [], 'companies': [], 'issues': []}
-    for sheet in workbook.get('sheets', []):
+    for sheet_index,sheet in enumerate(workbook.get('sheets', [])):
         if any(not cell.get('cached', True) for cell in sheet.get('presentation', {}).get('formulas', [])):
             result['issues'].append('工作表“' + sheet.get('name', '') + '”有公式缺少已保存的计算结果，请在Excel或WPS计算并保存后重新导入。')
         cells = {(c['row'], c['column']): str(c.get('text', c.get('number', c.get('value', ''))))
@@ -68,6 +69,7 @@ def describe_workbook(workbook, declared_module=''):
                 col = next((headers[k] for k in aliases if k in headers), None)
                 return cells.get((rr, col), '').strip()
             records = []
+            complete_records = []
             for rr in sorted(set(r for r, _ in cells if r > row)):
                 if not values(('发票号码',), rr) and not values(('数电发票号码', '全面数字化电子发票号码'), rr):
                     continue
@@ -76,7 +78,9 @@ def describe_workbook(workbook, declared_module=''):
                                 'buyerName': values(('购方名称', '购买方名称'), rr),
                                 'sellerName': values(('销方名称', '销售方名称'), rr),
                                 'date': values(('开票日期',), rr)})
-            candidates.append({'sheet': sheet['name'], 'rows': records,
+                complete_records.append({key: cells.get((rr, col), '') for key, col in sorted(headers.items())})
+            candidates.append({'sheet': sheet['name'], 'sheetIndex':sheet_index, 'rows': records,
+                               'fingerprint': hashlib.sha256(json.dumps(complete_records, ensure_ascii=False, sort_keys=True).encode('utf8')).hexdigest(),
                                'score': len(headers) + (3 if '信息汇总' in sheet['name'] else 0)})
         if candidates:
             roles.append('invoice')
@@ -87,9 +91,13 @@ def describe_workbook(workbook, declared_module=''):
         result['sheets'].append({'name': sheet['name'], 'roles': roles,
                                  'rows': sheet.get('lastRow', 0), 'columns': sheet.get('lastColumn', 0)})
     if result['invoiceCandidates']:
-        selected = max(result['invoiceCandidates'], key=lambda x: x['score'])
+        selected = dict(max(result['invoiceCandidates'], key=lambda x: x['score']))
+        selected['identityRows'] = [row for candidate in result['invoiceCandidates'] for row in candidate['rows']]
+        selected['sheetNames'] = [candidate['sheet'] for candidate in result['invoiceCandidates']]
+        selected['analysisSheetCount'] = len({candidate['fingerprint'] for candidate in result['invoiceCandidates'] if candidate['rows']})
+        selected['tables'] = result['invoiceCandidates']
         result['invoice'] = selected
-        dates = sorted(set(row['date'][:10] for row in selected['rows'] if row['date']))
+        dates = sorted(set(row['date'][:10] for row in selected['identityRows'] if row['date']))
         result['period'] = ' ~ '.join([dates[0], dates[-1]]) if dates else ''
     del result['invoiceCandidates']
     return result
@@ -97,10 +105,11 @@ def describe_workbook(workbook, declared_module=''):
 
 def resolve_invoice_directions(items):
     """A unique shared identity is required; ambiguity stays visible to the user."""
-    invoices = [(i, item['inspection']['invoice']['rows']) for i, item in enumerate(items)
-                if 'invoice' in item.get('inspection', {})]
+    invoices = [(i,table) for i,item in enumerate(items) if 'invoice' in item.get('inspection',{})
+                for table in item['inspection']['invoice'].get('tables',[item['inspection']['invoice']])]
     subjects = None
-    for _, rows in invoices:
+    for _, table in invoices:
+        rows=table['rows']
         buyers = {normalized(r['buyerId']) for r in rows if r['buyerId']}
         sellers = {normalized(r['sellerId']) for r in rows if r['sellerId']}
         # The company must occur on one consistent side of every record.
@@ -115,17 +124,24 @@ def resolve_invoice_directions(items):
     if subjects and companies:
         subjects = {subject for subject in subjects if all(
             any(normalized(r[side + 'Id']) == subject and normalized(r[side + 'Name']) in companies
-                for r in rows for side in ('buyer', 'seller')) for _, rows in invoices)}
+                for r in table['rows'] for side in ('buyer', 'seller')) for _, table in invoices)}
     # A single invoice may have two plausible subjects. Do not choose the first.
     subject = next(iter(subjects)) if subjects and len(subjects) == 1 else None
-    for index, rows in invoices:
+    for index, table in invoices:
+        rows=table['rows']
         directions = []
         if subject and all(normalized(r['buyerId']) == subject for r in rows):
             directions.append('purchase')
         if subject and all(normalized(r['sellerId']) == subject for r in rows):
             directions.append('sales')
-        items[index]['direction'] = directions[0] if len(directions) == 1 else 'unresolved'
-        items[index]['needsConfirmation'] = len(directions) != 1
+        table['direction'] = directions[0] if len(directions) == 1 else 'unresolved'
+        table['needsConfirmation'] = len(directions) != 1
+    for item in items:
+        invoice=item.get('inspection',{}).get('invoice')
+        if not invoice:continue
+        directions={table['direction'] for table in invoice.get('tables',[invoice])}
+        item['direction']=next(iter(directions)) if len(directions)==1 else 'mixed'
+        item['needsConfirmation']='unresolved' in directions
     return items
 
 
@@ -181,9 +197,13 @@ def inspect_staged(result, runtime, declared_module=''):
     for item in result['files']:
         invoice = item.get('inspection', {}).get('invoice')
         if invoice:
-            invoice['buyerNames'] = list(dict.fromkeys(row['buyerName'] for row in invoice['rows'] if row['buyerName']))
-            invoice['sellerNames'] = list(dict.fromkeys(row['sellerName'] for row in invoice['rows'] if row['sellerName']))
+            identity_rows = invoice.pop('identityRows',invoice['rows'])
+            invoice['buyerNames'] = list(dict.fromkeys(row['buyerName'] for row in identity_rows if row['buyerName']))
+            invoice['sellerNames'] = list(dict.fromkeys(row['sellerName'] for row in identity_rows if row['sellerName']))
             invoice['rowCount'] = len(invoice.pop('rows'))
+            for table in invoice.get('tables',[]):
+                rows=table.pop('rows');table['rowCount']=len(rows)
+                for side in ('buyer','seller'):table[side+'Names']=list(dict.fromkeys(row[side+'Name'] for row in rows if row[side+'Name']))
     return result
 
 
@@ -200,9 +220,10 @@ def selection_plan(files, choices=None, analysis_roles=None):
         raise ImportFailure('排除资料的选择无效。')
     roles = ('balance', 'profit', 'cashflow', 'ledger', 'purchase', 'sales')
     candidates = {role: [] for role in roles}
-    assigned = {index: side for side in ('purchase', 'sales')
-                for index in (choices.get(side, []) if isinstance(choices.get(side, []), list) else [])
-                if type(index) is int}
+    assigned = {index: side for side in ('purchase', 'sales') for index in (choices.get(side,[]) if isinstance(choices.get(side,[]),list) else []) if type(index) is int}
+    sheet_choices=choices.get('sheets',{})
+    invoice_units=[]
+    source_companies=[]
     problems = []
     for index, item in enumerate(files):
         if index in excluded:
@@ -213,12 +234,18 @@ def selection_plan(files, choices=None, analysis_roles=None):
         for role in item.get('inspection', {}).get('roles', []):
             if role in candidates:
                 candidates[role].append(index)
-        if 'invoice' in item.get('inspection', {}):
-            direction = assigned.get(index, item.get('direction'))
-            if direction in ('purchase', 'sales'):
-                candidates[direction].append(index)
-            elif index not in choices.get('purchase', []) + choices.get('sales', []):
-                problems.append({'file': index, 'reason': '请确认进项或销项方向。'})
+        info=item.get('inspection',{})
+        source_companies.extend(info.get('companies',[]))
+        if 'invoice' in info:
+            for table in info['invoice'].get('tables',[info['invoice']]):
+                sheet_index=table.get('sheetIndex',-1);key=str(index)+':'+str(sheet_index)
+                direction=choices.get('invoiceDirections',{}).get(key,assigned.get(index,table.get('direction',item.get('direction'))))
+                invoice_units.append((index,sheet_index,key,direction,table))
+                if direction in ('purchase','sales'):
+                    if index not in candidates[direction]:candidates[direction].append(index)
+                    name_key='buyer' if direction=='purchase' else 'seller'
+                    source_companies.extend(table.get(name_key+'Names',[row[name_key+'Name'] for row in table.get('identityRows',table.get('rows',[]))]))
+                else:problems.append({'file':index,'reason':'请确认工作表“'+table.get('sheet','发票')+'”的进项或销项方向。'})
     selected = {}
     for role in roles:
         permitted = candidates[role]
@@ -242,11 +269,13 @@ def selection_plan(files, choices=None, analysis_roles=None):
             selected[role] = list(permitted)
         if role in ('balance', 'profit') and role in needed and len(selected[role]) > 1:
             raise ImportFailure('每类财报只能选择一个分析版本，原资料仍可保留在附件。')
-    if set(selected['purchase']) & set(selected['sales']):
-        raise ImportFailure('同一发票文件不能同时作为进项和销项。')
+    for i in set(selected['purchase']) & set(selected['sales']):
+        if len(files[i].get('inspection',{}).get('invoice',{}).get('tables',[]))<2:
+            raise ImportFailure('同一发票工作表不能同时作为进项和销项。')
     # The incumbent engine reads whole workbooks. Selecting a combined workbook
     # and an overlapping separate sheet would feed the same report twice.
     financial = sorted({index for role in ('balance','profit') if role in needed for index in selected[role]})
+    selected_sheets={role:{} for role in ('balance','profit','purchase','sales')}
     for role in ('balance', 'profit'):
         if role not in needed:
             continue
@@ -254,9 +283,129 @@ def selection_plan(files, choices=None, analysis_roles=None):
         if len(providers) > 1:
             problems.append({'role': role, 'candidates': providers,
                              'reason': '综合工作簿已包含该表，请统一选择综合版本或分文件版本。'})
-    return {'candidates': candidates, 'selected': selected, 'financial': financial,
+        for i in providers:
+            if files[i].get('extension')=='.pdf':continue
+            matching=[s for s,sheet in enumerate(files[i].get('inspection',{}).get('sheets',[])) if role in sheet.get('roles',[])]
+            chosen=sheet_choices.get(role,{}).get(str(i))
+            if chosen is not None and (type(chosen) is not int or chosen not in matching):raise ImportFailure('所选财报工作表无效，请重新核对。')
+            if len(matching)>1 and chosen is None:
+                problems.append({'file':i,'role':role,'reason':'同一工作簿包含多张同类财报工作表，请选择具体工作表作为分析版本。全部原表仍保留附件。'})
+            elif matching:selected_sheets[role][str(i)]=matching[0] if chosen is None else chosen
+    for side in ('purchase','sales'):
+        if side not in needed:continue
+        for i in selected[side]:
+            units=[unit for unit in invoice_units if unit[0]==i and unit[3]==side]
+            if not units:continue
+            explicit=choices.get('invoiceAnalysis')
+            picked=[unit for unit in units if unit[2] in explicit] if explicit is not None else units
+            if explicit is None and len({unit[4].get('fingerprint',unit[2]) for unit in units})==1:picked=[max(units,key=lambda u:u[4].get('score',0))]
+            if len(picked)>1:problems.append({'file':i,'reason':'同一文件有多张记录不同的发票工作表，请仅勾选本方向采用的一个分析版本；其他表仍进附件。'})
+            elif picked:selected_sheets[side][str(i)]=picked[0][1]
+    companies={normalized(name) for name in source_companies if name}
+    if len(companies) > 1:
+        problems.append({'reason':'保留资料中识别到不同企业名称，请移除或纠正不属于同一企业的资料；取消正文勾选不能跳过此核验。'})
+    return {'candidates': candidates, 'selected': selected, 'financial': financial,'selectedSheets':selected_sheets,'sourceCompanies':list(dict.fromkeys(source_companies)),
             'appendix': [i for i, item in enumerate(files) if i not in excluded and item.get('status') != 'error'],
             'excluded': excluded, 'problems': problems, 'ready': not problems}
+
+
+def analysis_copies(files, selection, runtime, parent):
+    """Select worksheet versions privately; the original remains the appendix source."""
+    selection['analysisPaths']={role:[] for role in ('financial','purchase','sales')}
+    selection['analysisSources']=[]
+    if not selection['ready']:return
+    selected=selection['selectedSheets']
+    plans=[]
+    for i in selection['financial']:
+        indices=sorted({selected[role][str(i)] for role in ('balance','profit') if str(i) in selected[role]})
+        ambiguous=any(sum(role in s.get('roles',[]) for s in files[i].get('inspection',{}).get('sheets',[]))>1 for role in ('balance','profit') if str(i) in selected[role])
+        plans.append(('financial',i,indices,ambiguous))
+    for role in ('purchase','sales'):
+        for key,sheet in selected[role].items():
+            i=int(key);plans.append((role,i,[sheet],len(files[i]['inspection']['invoice'].get('tables',[]))>1))
+    ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    root=Path(tempfile.mkdtemp(prefix='analysis-',dir=str(parent))) if any(p[3] for p in plans) else None
+    def digest(path):
+        value=hashlib.sha256()
+        with Path(path).open('rb') as stream:
+            for block in iter(lambda:stream.read(1024*1024),b''):value.update(block)
+        return value.hexdigest()
+    try:
+        for role,i,indices,derive in plans:
+            item=files[i];source=Path(item['path']);path=source;mode='original'
+            if digest(source)!=item['sha256']:raise ImportFailure('原始资料已改变，请重新导入后选择工作表。')
+            if derive:
+                path=root/(role+'-'+str(i)+'-'+('_'.join(map(str,indices)))+'.xlsx')
+                if source.suffix.lower()=='.xlsx':
+                    with zipfile.ZipFile(source) as original,zipfile.ZipFile(path,'x') as output:
+                        if sum(entry.file_size for entry in original.infolist())>MAX_BYTES:raise ImportFailure('工作簿展开后超过512MB，无法安全生成分析副本。')
+                        book=ET.fromstring(original.read('xl/workbook.xml'));sheets=book.find('{'+ns+'}sheets');all_sheets=list(sheets)
+                        if any(index<0 or index>=len(all_sheets) for index in indices):raise ImportFailure('工作表选择已失效，请重新导入。')
+                        for index,sheet in enumerate(all_sheets):
+                            if index not in indices:sheets.remove(sheet)
+                        names=book.find('{'+ns+'}definedNames')
+                        if names is not None:
+                            for name in list(names):
+                                if 'localSheetId' in name.attrib:
+                                    old_index=int(name.attrib['localSheetId'])
+                                    if old_index not in indices:names.remove(name)
+                                    else:name.set('localSheetId',str(indices.index(old_index)))
+                        for view in book.findall('.//{'+ns+'}workbookView'):view.set('activeTab','0');view.set('firstSheet','0')
+                        for entry in original.infolist():output.writestr(entry,ET.tostring(book,encoding='utf-8',xml_declaration=True) if entry.filename=='xl/workbook.xml' else original.read(entry))
+                    mode='original-xlsx-parts'
+                else:
+                    request={'schemaVersion':1,'requestId':'analysis-copy','path':str(source),'includePresentation':True}
+                    process=subprocess.run([str(Path(runtime)/'excel-parser.exe')],input=(json.dumps(request)+'\n').encode('utf8'),stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=45,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                    response=json.loads(process.stdout)
+                    if process.returncode or response.get('status')!='ok' or response.get('requestId')!='analysis-copy':raise ImportFailure('无法读取所选工作表，未生成分析副本。')
+                    workbook=response['workbook']
+                    if describe_workbook(workbook)['issues']:raise ImportFailure('工作表公式缺少已保存结果，请计算保存后重新导入。')
+                    write_value_workbook(path,[workbook['sheets'][index] for index in indices])
+                    mode='cached-reader-values'
+            if digest(source)!=item['sha256']:raise ImportFailure('原始资料在选择工作表时发生变化，未采用分析副本。')
+            selection['analysisPaths'][role].append(str(path))
+            selection['analysisSources'].append({'role':role,'file':i,'sourcePath':str(source),'sourceSha256':item['sha256'],'sheets':indices,'sheetNames':[item['inspection']['sheets'][s]['name'] for s in indices if s>=0],'path':str(path),'sha256':digest(path),'mode':mode})
+    except Exception:
+        if root is not None:
+            root.resolve().relative_to(Path(parent).resolve());shutil.rmtree(root)
+        raise
+
+
+def write_value_workbook(path,sheets):
+    """Copy scalar values from the production XLS reader, never evaluate formulas."""
+    ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    def node(tag,attrs=None):return ET.Element('{'+ns+'}'+tag,attrs or {})
+    def column(value):
+        text=''
+        while value:value,rem=divmod(value-1,26);text=chr(65+rem)+text
+        return text
+    book=node('workbook');listing=ET.SubElement(book,'{'+ns+'}sheets')
+    relationships=ET.Element('Relationships',xmlns='http://schemas.openxmlformats.org/package/2006/relationships')
+    content=ET.Element('Types',xmlns='http://schemas.openxmlformats.org/package/2006/content-types')
+    ET.SubElement(content,'Default',Extension='rels',ContentType='application/vnd.openxmlformats-package.relationships+xml')
+    ET.SubElement(content,'Default',Extension='xml',ContentType='application/xml')
+    ET.SubElement(content,'Override',PartName='/xl/workbook.xml',ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml')
+    with zipfile.ZipFile(path,'x',compression=zipfile.ZIP_DEFLATED) as output:
+        for index,sheet in enumerate(sheets,1):
+            ET.SubElement(listing,'{'+ns+'}sheet',{'name':sheet['name'],'sheetId':str(index),'{'+rel+'}id':'rId'+str(index)})
+            ET.SubElement(relationships,'Relationship',Id='rId'+str(index),Type=rel+'/worksheet',Target='worksheets/sheet'+str(index)+'.xml')
+            ET.SubElement(content,'Override',PartName='/xl/worksheets/sheet'+str(index)+'.xml',ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml')
+            xml=node('worksheet');data=ET.SubElement(xml,'{'+ns+'}sheetData');rows={}
+            for cell in sorted(sheet.get('cells',[]),key=lambda c:(c['row'],c['column'])):
+                r=cell['row'];row=rows.get(r)
+                if row is None:row=ET.SubElement(data,'{'+ns+'}row',r=str(r));rows[r]=row
+                target=ET.SubElement(row,'{'+ns+'}c',r=column(cell['column'])+str(r));kind=cell.get('type')
+                if kind=='number':ET.SubElement(target,'{'+ns+'}v').text=repr(cell['number'])
+                elif kind=='boolean':target.set('t','b');ET.SubElement(target,'{'+ns+'}v').text='1' if cell['boolean'] else '0'
+                elif kind=='error':target.set('t','e');ET.SubElement(target,'{'+ns+'}v').text=cell.get('text','#VALUE!')
+                elif kind=='text':
+                    target.set('t','inlineStr');value=ET.SubElement(ET.SubElement(target,'{'+ns+'}is'),'{'+ns+'}t');value.set('{http://www.w3.org/XML/1998/namespace}space','preserve');value.text=cell.get('text','')
+                else:raise ImportFailure('所选XLS工作表含不支持的单元格类型，请另存XLSX后导入。')
+            output.writestr('xl/worksheets/sheet'+str(index)+'.xml',ET.tostring(xml,encoding='utf-8',xml_declaration=True))
+        output.writestr('xl/workbook.xml',ET.tostring(book,encoding='utf-8',xml_declaration=True));output.writestr('xl/_rels/workbook.xml.rels',ET.tostring(relationships,encoding='utf-8',xml_declaration=True))
+        output.writestr('[Content_Types].xml',ET.tostring(content,encoding='utf-8',xml_declaration=True))
+        output.writestr('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>')
 
 
 def stage(sources, parent, cancelled=lambda: False):
@@ -426,11 +575,13 @@ def main():
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode('utf8'))
         if request.get('action') == 'select':
             result = {'status': 'ok', 'selection': selection_plan(request['files'], request.get('choices'), request.get('analysisRoles'))}
+            analysis_copies(request['files'],result['selection'],request['runtimeRoot'],request['stagingParent'])
         else:
             result = stage(request['sources'], request['stagingParent'])
             if request.get('runtimeRoot'):
                 result = inspect_staged(result, request['runtimeRoot'], request.get('declaredModule', ''))
                 result['selection'] = selection_plan(result['files'], analysis_roles=request.get('analysisRoles'))
+                analysis_copies(result['files'],result['selection'],request['runtimeRoot'],request['stagingParent'])
     except Exception as error:
         result = {'status': 'error', 'message': str(error) if isinstance(error, ImportFailure)
                   else '资料无法完整读取，请检查文件是否可用。'}

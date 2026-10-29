@@ -128,10 +128,9 @@ private:
             attachment.invoice=file.value("inspection").toObject().contains("invoice");
             attachment.module=attachment.invoice?"purchase-sales-invoices":"financial-statements";request.attachments<<attachment;
             const auto info=file.value("inspection").toObject();for(const auto& company:info.value("companies").toArray())if(!company.toString().isEmpty())request.sourceCompanies<<company.toString();
-            const auto sides=m_batch->Selection().value("selected").toObject();QString side;
-            if(sides.value("purchase").toArray().contains(selected))side="buyerNames";else if(sides.value("sales").toArray().contains(selected))side="sellerNames";
-            if(!side.isEmpty())for(const auto& value:info.value("invoice").toObject().value(side).toArray()){const auto name=value.toString();if(!name.isEmpty()&&!request.sourceCompanies.contains(name))request.sourceCompanies<<name;}
         }
+        request.sourceCompanies.clear();for(const auto& name:m_batch->Selection().value("sourceCompanies").toArray())request.sourceCompanies<<name.toString();
+        request.analysisSources=m_batch->Selection().value("analysisSources").toArray();for(const auto& value:request.analysisSources){const auto mapping=value.toObject();request.sourceFingerprints[mapping.value("path").toString()]=mapping.value("sha256").toString();request.sourceFingerprints[mapping.value("sourcePath").toString()]=mapping.value("sourceSha256").toString();}
         const auto fingerprints=catalog.value("sourceFingerprints").toObject();
         for(auto it=fingerprints.begin();it!=fingerprints.end();++it)request.sourceFingerprints[it.key()]=it.value().toString();
         request.parameters=m_parameters->Parameters();request.hideCompany=m_hideCompany->isChecked();request.parameters.reportAppearance.financialHtmlTheme=m_theme->currentData().toString();request.parameters.reportAppearance.taxHtmlTheme=m_theme->currentData().toString();

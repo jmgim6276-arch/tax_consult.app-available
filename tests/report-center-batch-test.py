@@ -10,6 +10,34 @@ spec.loader.exec_module(batch)
 
 
 class BatchStagingTest(unittest.TestCase):
+    def test_same_workbook_duplicate_financial_sheet_cannot_select_itself(self):
+        info=batch.describe_workbook({'sheets':[{'name':name,'cells':[{'row':1,'column':1,'text':'资产负债表'}]} for name in ('本期','上期')]})
+        files=[{'status':'recognized','inspection':info}]
+        for choices in (None,{'balance':[0]}):
+            result=batch.selection_plan(files,choices,analysis_roles=['balance']);self.assertFalse(result['ready'])
+            self.assertTrue(any('工作表' in x['reason'] for x in result['problems']))
+        self.assertTrue(batch.selection_plan(files,analysis_roles=[])['ready'])
+        chosen=batch.selection_plan(files,{'balance':[0],'sheets':{'balance':{'0':1}}},analysis_roles=['balance'])
+        self.assertTrue(chosen['ready']);self.assertEqual(chosen['selectedSheets']['balance'],{'0':1})
+        other={'status':'recognized','inspection':{'roles':['balance']}}
+        self.assertTrue(batch.selection_plan(files+[other],{'balance':[1]},analysis_roles=['balance'])['ready'])
+
+    def test_multiple_invoice_sheets_require_proven_identical_records(self):
+        def sheet(name,buyer,number):
+            rows=[['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称'],[number,'2026-09-01','10',buyer,buyer,'s','Seller']]
+            return {'name':name,'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate(rows,1) for c,v in enumerate(row,1)]}
+        for buyer,number,duplicate in [('a','0001',True),('a','0002',False),('b','0002',False)]:
+            info=batch.describe_workbook({'sheets':[sheet('一','a','0001'),sheet('二',buyer,number)]})
+            file={'status':'recognized','inspection':info};result=batch.selection_plan([file],{'purchase':[0]})
+            self.assertEqual(result['ready'],duplicate)
+            self.assertEqual({r['buyerName'] for r in info['invoice']['identityRows']},{'a',buyer})
+            batch.resolve_invoice_directions([file]);self.assertEqual(file['needsConfirmation'],buyer=='a')
+            if not duplicate and buyer=='a':self.assertTrue(batch.selection_plan([file],{'purchase':[0]},analysis_roles=[])['ready'])
+            if not duplicate and buyer=='a':
+                chosen=batch.selection_plan([file],{'purchase':[0],'invoiceAnalysis':['0:1']})
+                self.assertTrue(chosen['ready']);self.assertEqual(chosen['selectedSheets']['purchase'],{'0':1})
+            if buyer=='b':self.assertFalse(batch.selection_plan([file],{'purchase':[0]},analysis_roles=[])['ready'])
+
     def test_attachment_only_versions_do_not_block_generation(self):
         files=[{'status':'recognized','inspection':{'roles':roles}} for roles in
                (['balance','profit','cashflow'],['balance','profit','cashflow'],['ledger'],['ledger'])]

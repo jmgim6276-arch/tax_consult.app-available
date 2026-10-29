@@ -4,12 +4,75 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+import json,subprocess,hashlib,datetime
 from openpyxl import Workbook
 
 spec=importlib.util.spec_from_file_location('batch',Path(__file__).resolve().parents[1]/'app/report-center-batch.py')
 batch=importlib.util.module_from_spec(spec);spec.loader.exec_module(batch)
 
 class ReaderTest(unittest.TestCase):
+    def test_real_xls_reader_values_survive_private_analysis_conversion(self):
+        path=Path(__file__).parent/'smart-tax-restoration/fixtures/payroll-reordered.xls'
+        original=self.read(path)
+        with tempfile.TemporaryDirectory() as folder:
+            target=Path(folder)/'selected.xlsx';batch.write_value_workbook(target,original['sheets'])
+            converted=self.read(target)
+            self.assertEqual([(s['name'],s['cells']) for s in converted['sheets']],[(s['name'],s['cells']) for s in original['sheets']])
+    def read(self,path):
+        request={'schemaVersion':1,'requestId':'sheet-check','path':str(path),'includePresentation':True}
+        result=subprocess.run([str(Path(os.environ['SYY_REPORT_RUNTIME_ROOT'])/'excel-parser.exe')],input=(json.dumps(request)+'\n').encode(),stdout=subprocess.PIPE,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        value=json.loads(result.stdout);self.assertEqual(value['status'],'ok');return value['workbook']
+
+    def test_sheet_choice_preserves_production_reader_cells_and_original(self):
+        book=Workbook();book.active.title='版本甲';book.active.append(['资产负债表','编制单位：匿名企业']);book.active.append(['年度','2025-12-31']);book.active.append(['项目','期末余额','年初余额'])
+        book.active.append(['货币资金',0,-10]);other=book.copy_worksheet(book.active);other.title='版本乙';other.cell(4,2,12345.678901234)
+        other['D5']='0000123';other['F5']=datetime.datetime(2026,1,2);other.merge_cells('A6:C6');other['A6']=' 单位：万元 '
+        book.create_sheet('利润').append(['利润表','编制单位：匿名企业'])
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path=root/'anonymous.xlsx';book.save(path);original=path.read_bytes()
+            catalog=batch.inspect_staged(batch.stage([str(path)],root),os.environ['SYY_REPORT_RUNTIME_ROOT'])
+            plan=batch.selection_plan(catalog['files'],{'balance':[0],'profit':[0],'sheets':{'balance':{'0':1}}},['balance','profit'])
+            self.assertTrue(plan['ready']);batch.analysis_copies(catalog['files'],plan,os.environ['SYY_REPORT_RUNTIME_ROOT'],root)
+            mapping=plan['analysisSources'][0];self.assertEqual(mapping['sheets'],[1,2]);self.assertEqual(mapping['mode'],'original-xlsx-parts')
+            before=self.read(path)['sheets'];after=self.read(mapping['path'])['sheets']
+            self.assertEqual([s['name'] for s in after],['版本乙','利润'])
+            self.assertEqual([s['cells'] for s in after],[before[i]['cells'] for i in (1,2)])
+            self.assertEqual(after[0].get('presentation'),before[1].get('presentation'))
+            self.assertEqual(path.read_bytes(),original);self.assertEqual(plan['appendix'],[0])
+            Path(catalog['files'][0]['path']).write_bytes(b'changed')
+            with self.assertRaises(batch.ImportFailure):batch.analysis_copies(catalog['files'],plan,os.environ['SYY_REPORT_RUNTIME_ROOT'],root)
+
+    def test_one_workbook_purchase_and_sales_get_separate_analysis_copies(self):
+        book=self.invoice();book.active.cell(2,4,'own');book.active.cell(2,5,'Anonymous')
+        second=book.copy_worksheet(book.active);second.title='销项';second.cell(2,1,'000002');second.cell(2,4,'customer');second.cell(2,5,'Customer');second.cell(2,6,'own');second.cell(2,7,'Anonymous')
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path=root/'anonymous.xlsx';book.save(path)
+            catalog=batch.inspect_staged(batch.stage([str(path)],root),os.environ['SYY_REPORT_RUNTIME_ROOT']);plan=batch.selection_plan(catalog['files'])
+            self.assertTrue(plan['ready']);self.assertEqual(plan['sourceCompanies'],['Anonymous'])
+            batch.analysis_copies(catalog['files'],plan,os.environ['SYY_REPORT_RUNTIME_ROOT'],root)
+            self.assertEqual(len(self.read(plan['analysisPaths']['purchase'][0])['sheets']),1)
+            self.assertEqual(self.read(plan['analysisPaths']['sales'][0])['sheets'][0]['name'],'销项')
+            self.assertEqual(plan['appendix'],[0]);self.assertEqual(len(catalog['files'][0]['inspection']['sheets']),2)
+
+    def test_cached_scalar_writer_is_read_by_production_component(self):
+        cells=[{'row':1,'column':1,'type':'text','text':' 0000123 '},{'row':2,'column':4,'type':'number','number':-12345.678901234},{'row':3,'column':2,'type':'number','number':0},{'row':4,'column':1,'type':'boolean','boolean':True}]
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'anonymous.xlsx';batch.write_value_workbook(path,[{'name':'选定表','cells':cells}])
+            self.assertEqual(self.read(path)['sheets'][0]['cells'],cells)
+
+    def test_every_invoice_sheet_identity_is_checked_even_without_body(self):
+        for side in ('buyer','seller'):
+            for blank_id in (False,True):
+                book=self.invoice();second=book.copy_worksheet(book.active);second.title='另一张'
+                second.cell(2,5 if side=='buyer' else 7,'OtherCompany')
+                second.cell(2,4 if side=='buyer' else 6,'' if blank_id else 'other-id')
+                file=self.inspect(book);invoice=file['inspection']['invoice']
+                names=invoice['buyerNames' if side=='buyer' else 'sellerNames']
+                self.assertIn('OtherCompany',names);self.assertEqual(len(names),2)
+                self.assertNotIn('rows',invoice);self.assertNotIn('identityRows',invoice)
+                result=batch.selection_plan([file],{'purchase' if side=='buyer' else 'sales':[0]},analysis_roles=[])
+                self.assertFalse(result['ready']);self.assertTrue(any('企业' in x['reason'] for x in result['problems']))
+
     def test_four_real_sheets_classify_by_content(self):
         book=Workbook();book.remove(book.active)
         for i,title in enumerate(['资产负债表','利润表','现金流量表','科目余额表']):

@@ -35,3 +35,23 @@ Issue103，用户已批准第二版与全Sheet补充。起点dd28ffa0de4246526c6
 实际数据只税务/只科目/只进销项/全选/全不选已完成定向3P：各所选正文ready，五次附件原生块逐字节一致，分别留存HTML。此不把32无来源组合扩大成32次全部实际分析。同源native UI→HTML/Word与实际Word/WPS、候选包固定前后清单、EXE健康及7张有限视觉仍待。另一台电脑/Chrome/实际Windows选择器与正常打印尚未验证。现有正文图表裁切/拥挤不在本阶段重排范围，不将新增交流页通过扩成全本视觉通过。
 
 已验收batch_05保持；新candidate01必须独立目录。拟核心检查点`checkpoint/20261030-report-center-template-core`，源码回退dd28，运行回退05，下一步完成上述实体验证再给桌面测试入口。
+
+## 协调复核后的工作表级修复
+
+568e355协调复核发现：主发票Sheet的身份字段不足以核验全部附件；同簿双balance导入未提示冲突（原Closure不同值在生成时已有拒绝，不能称默选首张）。先增加红测试：17项1F/1E，分别为ready未阻断/全身份数据缺失。最初整文件阻断只作止漏，不当作完整满足“用户不拆文件”的要求；随后实现私有Sheet选择。
+
+财报下拉以“文件/工作表”选择同类版本；每张发票Sheet分别标进销方向、勾选分析版本。独立且不同记录的同方向多Sheet必须选择具体版本，不能按max静默丢一张；完整表头和全部记录值相同、行序相同才可证明重复。相反方向可同簿分别分析，两份私有副本，附件整簿只保留一次。全部本方身份（含空ID时的已知名称）进入主体核验，取消正文不能绕过；原始税号/identityRows均在worker出进程前删除。
+
+`selectedSheets`/`analysisSources`冻结文件索引、原件hash、Sheet索引/名称、角色、分析路径/hash和转换模式。XLSX过滤workbook.xml引用，相关表part/共享字符串/样式/公式已保存值原字节保留；生产reader实读只出现选中表，逐cells及presentation相同。XLS只按生产reader标量创建分析XLSX（行列/数值/字符串/布尔/错误），不计算公式；不把缓存缺失写0、不宣称还原XLS排版，完整原表仍由原件进入附件。不支持类型明确失败。原件与副本在选择前后/生成前检查hash，请求token含完整映射，原件或选择变化使旧结果无效。
+
+本地结果按suite记录：
+
+- `build/sheet-model02.txt`：Python17P，含同簿双balance显式选Sheet与换选他文件、同企不同发票记录/重复证明/混企。
+- `build/sheet-reader03.txt`：生产reader11P，含两方向及空/非空ID、同簿进销双副本、日期/合并头/前导零/负数/零/精度、原件变动拒绝、真实XLS标量往返；原簿字节不变，附件清单1份。
+- `build/ui/sheet-results.txt`：17P，实际匿名双balance通过核对选Sheet2，analysis映射含profit1/balance2；取消全部正文后分析路径清空、整簿附件仍1份。
+- `build/integrated/sheet-full02-results.txt`：46P/0F/1skip。唯一skip为新增严格全文随机对照case，普通构建无oracle配置；既有case未改skip。
+- `build/oracle/sheet02-results.txt`：新增Sheet选择→独立工作簿完整财务/税务/科目建议HTML逐字节相同，3P/0F/0skip；旧原文对照`full-original02-results.txt`另3P/0F/0skip。两侧真实生产reader与分析链，各独立进程同初态；没有mock解析或输出。使用仓库已有prepare-integrated-oracle.py，仅私有生成源码冻结随机生成器/时间种子，脚本及每个原/生成源hash、替换数量在build/oracle/oracle-src/manifest.json，产品代码不改。
+
+新增精确对照前两次失败保留：同进程有旧静态随机状态；独立进程仍用时间初始化mt，导致文案与行序变化，不只是配色。启用已有oracle后通过，未删内容/排序/削弱断言。全suite45P1F1skip及旧oracle2P1F仅由于重复使用输出目录，Publish按设计拒绝覆盖现有目标；各自全新目录重跑后结果如上。另一次新增测试Publish参数顺序编译失败已修。构建时发现business初始Makefile缺qrc子文件依赖，已明确环境后重新qmake并强制rcc，旧build日志与过期hash保留，不把旧EXE当修复版。
+
+候选01仅作为修复前证据，停止交付且无视觉捕获；02须固定新源、P1/P2续审及完整包/Office/有限视觉验证。协调者仍未最终关闭两项，不能把上列局部通过扩为完整交付。

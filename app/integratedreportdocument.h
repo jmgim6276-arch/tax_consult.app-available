@@ -31,6 +31,7 @@ struct IntegratedReportRequest {
     QList<IntegratedReportAttachment> attachments;
     QMap<QString,QString> sourceFingerprints;
     QStringList sourceCompanies;
+    QJsonArray analysisSources;
     QStringList financialFiles;
     QStringList invoiceFiles = QStringList{QString(), QString()};
     QStringList purchaseFiles, salesFiles;

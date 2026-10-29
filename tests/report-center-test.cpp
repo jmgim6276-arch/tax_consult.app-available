@@ -30,6 +30,18 @@ class ReportCenterTest : public QObject {
 public slots:
     void capture(const QUrl& url){opened<<url;}
 private slots:
+    void duplicateSheetCanBeChosenWithoutSplittingUpload(){
+        const QString input=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_AMBIGUOUS"));if(input.isEmpty())QSKIP("Set anonymous duplicate balance fixture");
+        MainWindow window;window.show();center(window)->click();auto* report=page(window);auto* batch=static_cast<ReportBatchPanel*>(report->findChild<QWidget*>("reportBatchPanel"));batch->ImportSources({input});
+        QElapsedTimer timer;timer.start();while(batch->Busy()&&timer.elapsed()<60000)QTest::qWait(30);QVERIFY(!batch->Ready());
+        report->findChild<QPushButton*>("reportReviewFiles")->click();QDialog* review=nullptr;for(auto* dialog:batch->findChildren<QDialog*>())if(dialog->isVisible())review=dialog;QVERIFY(review);
+        const auto combos=review->findChildren<QComboBox*>();QVERIFY(combos.size()>=2);int option=-1;for(int i=0;i<combos[0]->count();++i)if(combos[0]->itemData(i,Qt::UserRole+1).toInt()==2)option=i;QVERIFY(option>=0);combos[0]->setCurrentIndex(option);
+        review->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();timer.restart();while(batch->Busy()&&timer.elapsed()<60000)QTest::qWait(30);QVERIFY2(batch->Ready(),qPrintable(report->findChild<QLabel*>("reportImportStatus")->text()));
+        QCOMPARE(batch->Paths("financial").size(),1);QVERIFY(batch->Paths("financial").first()!=batch->Paths("appendix").first());QCOMPARE(batch->Selection().value("appendix").toArray().size(),1);
+        const auto mapping=batch->Selection().value("analysisSources").toArray().first().toObject();QCOMPARE(mapping.value("sheets").toArray(),QJsonArray({1,2}));QVERIFY(!mapping.value("sha256").toString().isEmpty());
+        for(const QString& group:QStringList{"financial","tax","invoices","closure","equity"})report->findChild<QCheckBox*>("reportInclude_"+group)->setChecked(false);
+        timer.restart();while(batch->Busy()&&timer.elapsed()<60000)QTest::qWait(30);QVERIFY(batch->Ready());QVERIFY(batch->Paths("financial").isEmpty());QCOMPARE(batch->Paths("appendix").size(),1);
+    }
     void everyImportEntryReadsAllSheets(){
         const QString input=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_MULTISHEET"));if(input.isEmpty())QSKIP("Set SYY_REPORT_TEST_MULTISHEET to the anonymous four-Sheet workbook");QVERIFY(QFileInfo::exists(input));
         for(const auto& entry:QStringList{"reportImportUnified","reportImport_balance","reportImport_profit","reportImport_cashflow","reportImport_ledger","reportImport_purchase","reportImport_sales"}){
