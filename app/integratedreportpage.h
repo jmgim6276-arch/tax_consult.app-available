@@ -123,6 +123,7 @@ private:
         for(const auto& selected:m_batch->Selection().value("appendix").toArray()){
             const auto file=files[selected.toInt()].toObject();IntegratedReportAttachment attachment;
             attachment.path=file.value("path").toString();attachment.originalPath=file.value("originalPath").toString();
+            for(const auto& path:file.value("originalPaths").toArray())attachment.originalPaths<<path.toString();
             attachment.snapshotHash=file.value("sha256").toString();
             const auto names=file.value("sources").toArray();attachment.name=names.isEmpty()?QStringLiteral("资料"):names[0].toString();
             attachment.invoice=file.value("inspection").toObject().contains("invoice");
@@ -130,6 +131,7 @@ private:
             const auto info=file.value("inspection").toObject();for(const auto& company:info.value("companies").toArray())if(!company.toString().isEmpty())request.sourceCompanies<<company.toString();
         }
         request.sourceCompanies.clear();for(const auto& name:m_batch->Selection().value("sourceCompanies").toArray())request.sourceCompanies<<name.toString();
+        request.sourceIdentities=m_batch->Selection().value("sourceIdentities").toArray();
         request.analysisSources=m_batch->Selection().value("analysisSources").toArray();for(const auto& value:request.analysisSources){const auto mapping=value.toObject();request.sourceFingerprints[mapping.value("path").toString()]=mapping.value("sha256").toString();request.sourceFingerprints[mapping.value("sourcePath").toString()]=mapping.value("sourceSha256").toString();}
         const auto fingerprints=catalog.value("sourceFingerprints").toObject();
         for(auto it=fingerprints.begin();it!=fingerprints.end();++it)request.sourceFingerprints[it.key()]=it.value().toString();

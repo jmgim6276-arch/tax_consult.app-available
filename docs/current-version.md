@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-30 全集合身份作用域及追加导入修复
+
+拟检查点`checkpoint/20261030-report-center-identity-scope`，base/源码回退a8cce83bf6714ad7387925c2ffe7c4aa83acff38。继续P1剩余同名/空名不同税号：完整scan在worker内建立一次性匿名等价组，出进程仅scope/组/冲突/未知状态，无税号或税号哈希。新追加会重读完整集合建立新scope，不混用旧组；只按文件指纹重映射人工方向、Sheet、排除选择。同批唯一已确认主体且只匹配一方时可自动采用新文件，两方都匹配仍核对。select再次检查保留原件及冻结副本hash，纯附件也执行。
+
+RequestToken绑定sourceIdentities，生成器在全不选及多组选择均拒绝已知冲突/跨scope，未知税号仅“未完全核验”确认，不能覆盖已知冲突或异名。追加失败保留旧选择，失败结果不自动重规划为成功。普通综合48P/0F/1专用oracle skip、UI18P（追加/人工方向/排除重入换向）、Python18P/生产reader19P；新增生成器多组合定向3P。去重别名也逐个绑定原件hash，第二来源改动使旧核验和发布失效，附件仍1份。具体红绿及当前oracle见[实施记录](report-center-customer-template-implementation-20261030.md)。
+
+Release business EXE 4f397b514d466fc6d5c140a7ea37ec6e8fe3512eeb34272bf86bc55d1f97e83d，batch源a21deb5e8151e57b66fdfd66b12aab94be5e47dd1fd7e4145d6f241dd9d009d8；尚未组新完整包。Runtime pending:candidate02，01继续停止交付；已验收05不变。下一步固定head给协调者P1续审，未核定关闭前不组02/不捕7张视觉。PR162及依赖链、CI失败/Office未验边界保持。
+
 ## 2026-10-30 HTML下载状态独立修复，P1仍待补齐
 
 拟检查点`checkpoint/20261030-report-center-save-state`，base/源码回退df23c0b5b36b2f2eeb32be0fa3cbf977e79fa37e；仅exchange.js与阶段文档。下载发起不再清除原页dirty，副本中的提示按已包含的交流内容初始化。旧完整HTML仅替换本次JS的实际按钮路径：模拟阻止下载红→绿；真实Edge下载落盘39312251字节/hash1e421c267e02a18a7f77470b6b0a8e2661aaac919d565e4b610ad0659da2fffa，重开九章/31画布/41目录及填写文字保留，未修改时无关闭提醒。最终EXE嵌入资源验证仍待，不把注入测试等同最终包。

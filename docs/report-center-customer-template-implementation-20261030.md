@@ -63,3 +63,17 @@ Issue103，用户已批准第二版与全Sheet补充。起点dd28ffa0de4246526c6
 证据`build/download-red02/suppressed-result.json`为红；`build/download-green`有模拟未下载与真实按钮下载两组绿。真实落盘文件39312251字节/SHA256 1e421c267e02a18a7f77470b6b0a8e2661aaac919d565e4b610ad0659da2fffa；新配置断网重开九章/31canvas/41目录，填写文字保留，初始beforeunload不拦截。这里只以模拟“不发生下载”覆盖取消/阻止分支，没有声称操作过系统另存对话框取消；真实落盘是另一组。使用旧完整HTML替换本次单文件JS（hash e25b8df33644440a6dd069a352167d61dd9a338e5ffb8a606927c1b8f26fa1c7），最终重新编译EXE/完整包的原生输出仍待；首个夹具因相对profile路径无DOM结果保留。
 
 df23续审：P2已关闭；P1异名反例已拒绝，但同名/空名不同税号仍可绕过，尚未关闭。后续独立身份修复必须给匿名组明确整集合作用域，跨批追加重建、方向/排除变化重核、不同已知ID拒绝、未知不冒充核验，ID与hash不出worker。此处不将P1尚存的df23当完整可交付版。
+
+## 完整集合内的本方身份冲突
+
+P1剩余反例红证据`build/identity-reader-red.txt`，13项2F：同/空名称的已知不同本方税号未被拒绝；跨worker批次不能以碰巧相同的group编号当同主体。修复在原始身份仍在worker内时，从全部候选Sheet建立匿名等价组。每次完整scan产生新随机scope，只返回同scope内组号、conflict/unknown状态，不返回税号或税号哈希；整表/源文件内容指纹仍作去重和冻结，不当作身份ID。客户原始值仍留在既有授权的冻结资料及必要分析副本供原算法读取，metadata不含原税号。
+
+追加从全sources重新stage/inspect，不拼接旧身份组。旧人工方向、Sheet分析版本、排除选择按不可变文件hash重映射；旧的空财报选择不抑制首次新增财报，新发票文件也不会因旧采用列表被静默漏掉。同批已确认唯一主体只匹配一方时可自动采用新资料，两方均匹配或不唯一继续明确核对。追加失败不清旧选择，也不因分析组选项变化把失败自动覆盖为旧目录成功。
+
+select核验所有保留冻结资料及已记录原路径hash，原件变动要求重新导入，纯附件也不跳过。sourceIdentities的scope/组/方向/未知/冲突状态冻结到请求token；生成器再检查已知冲突及跨scope，适用于全不选、财务、税务、发票、科目、全选。缺ID只注明未完全核验并确认同属一家企业，不称核验通过，不覆盖任何已知ID冲突/异名混企。排除/重入/方向切换会重新核对与使旧结果失效。
+
+实际结果：Python模型`identity-model-final.txt`18P；生产reader`identity-reader-final02.txt`18P，覆盖双方向同名/空名、同表/跨文件已知冲突夹有缺ID、跨scope、完整重建追加、同主体自动采用、两侧都匹配不猜、原件变化、合法零值等既有回归。UI`identity-results.txt`18P包含真实追加/保留方向/税号冲突/排除后采用/重入换向；普通综合`identity-full-results.txt`47P/0F/1专门oracle skip。新增多组生成器防线/未知不能覆盖异名/换向旧token拒绝`identity-target02-results.txt`定向3P。最末仅增加规范化后空标识视为缺失的边界，Python重跑18P，资源重新编译；C++产品逻辑未改。
+
+去重别名额外红证据`identity-alias-red.txt`19项1F：原先仅首个原路径检查，第二相同文件来源变化未使核验失效。现stage记录originalPaths，workerselect/请求token/生成与发布指纹覆盖保留条目的所有别名，附件仍只1份；`identity-alias-green.txt`19P，普通最终`identity-alias-full-results.txt`48P/0F/1专门skip，最终UI`identity-alias-results.txt`18P。P1主体阶段旧原文/选表严格oracle分别`identity-original-results.txt`/`identity-sheet-results.txt`各3P，均在别名扩展前；未将其表述为最终运行包验证。
+
+本阶段Release业务EXE 4f397b514d466fc6d5c140a7ea37ec6e8fe3512eeb34272bf86bc55d1f97e83d，batch源SHA256 a21deb5e8151e57b66fdfd66b12aab94be5e47dd1fd7e4145d6f241dd9d009d8。P1仍交协调者固定源续审，不自行宣称已关闭；候选02/Office/7图视觉仍待。

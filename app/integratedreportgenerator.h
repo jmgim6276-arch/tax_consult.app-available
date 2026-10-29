@@ -91,6 +91,7 @@ class IntegratedReportGenerator {
             {"financial",request.includeFinancial},{"tax",request.includeTax},{"invoices",request.includeInvoices},{"closure",request.includeClosure},
             {"sourceCompanies",QJsonArray::fromStringList(request.sourceCompanies)},
             {"analysisSources",request.analysisSources},
+            {"sourceIdentities",request.sourceIdentities},
             {"taxpayer",request.parameters.taxpayerType},{"size",request.parameters.enterpriseSize},{"region",request.parameters.region},
             {"financialTheme",request.parameters.reportAppearance.financialHtmlTheme},{"taxTheme",request.parameters.reportAppearance.taxHtmlTheme},
             {"runtime",request.runtimeRoot},{"format",request.format}};
@@ -98,7 +99,7 @@ class IntegratedReportGenerator {
         for(const auto& owner:request.shareholders)owners.append(QJsonObject{{"type",owner.type},{"share",owner.share},{"gp",owner.generalPartner},{"slot",owner.slotIndex}});
         fields["owners"]=owners;
         fields["purchaseFiles"]=QJsonArray::fromStringList(request.purchaseFiles);fields["salesFiles"]=QJsonArray::fromStringList(request.salesFiles);
-        QJsonArray attachments;for(const auto& item:request.attachments)attachments.append(QJsonObject{{"path",item.path},{"name",item.name},{"module",item.module},{"original",item.originalPath},{"invoice",item.invoice},{"snapshotHash",item.snapshotHash}});
+        QJsonArray attachments;for(const auto& item:request.attachments)attachments.append(QJsonObject{{"path",item.path},{"name",item.name},{"module",item.module},{"original",item.originalPath},{"originalPaths",QJsonArray::fromStringList(item.originalPaths)},{"invoice",item.invoice},{"snapshotHash",item.snapshotHash}});
         fields["attachments"]=attachments;QJsonObject sources;for(auto it=request.sourceFingerprints.begin();it!=request.sourceFingerprints.end();++it)sources[it.key()]=it.value();fields["sourceFingerprints"]=sources;
         return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(fields).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
     }
@@ -226,6 +227,14 @@ public:
         draft.authorizationIdentity=request.authorization;draft.inputToken=RequestToken(request);
         draft.hideCompany=request.hideCompany;
         if(request.format!="html"&&request.format!="docx"){draft.error=QStringLiteral("不支持的报告格式，请选择HTML或Word。");return draft;}
+        QSet<QString> identityScopes;QSet<int> identityGroups;bool identityUnknown=false;
+        for(const auto& value:request.sourceIdentities){const auto identity=value.toObject();const QString scope=identity.value("scope").toString(),direction=identity.value("direction").toString();const auto group=identity.value("group");
+            if(scope.isEmpty()||(direction!="purchase"&&direction!="sales")||(!group.isNull()&&(!group.isDouble()||group.toDouble()!=group.toInt()||group.toInt()<0))){draft.error=QStringLiteral("资料主体核验记录无效，请重新导入完整资料。");return draft;}
+            if(identity.value("conflict").toBool()){draft.error=QStringLiteral("上传资料存在不同本方企业税号，不能生成同一企业的综合报告。");return draft;}
+            identityScopes.insert(scope);if(!group.isNull())identityGroups.insert(group.toInt());identityUnknown=identityUnknown||identity.value("unknown").toBool();
+        }
+        if(identityScopes.size()>1||identityGroups.size()>1){draft.error=QStringLiteral("资料身份批次或本方企业税号存在冲突，请重新核对完整资料；取消正文勾选不能跳过此核验。");return draft;}
+        if(identityUnknown)draft.confirmationReasons<<QStringLiteral("部分上传发票缺少本方税号，主体尚未完全核验。请确认这些资料属于同一家企业。");
         const QStringList ids{"financial","tax","invoices","closure","equity"};
         const QStringList titles{QStringLiteral("财务状况分析报告"),QStringLiteral("税务风险评估报告"),QStringLiteral("进销项分析报告"),
             QStringLiteral("企业科目建议报告"),QStringLiteral("股权结构评估报告")};
@@ -251,6 +260,7 @@ public:
         for(const auto& item:request.attachments)if(Permitted(request,item.module)){
             if(!draft.checkedFiles.contains(item.path))draft.checkedFiles<<item.path;
             if(!item.originalPath.isEmpty()&&!draft.checkedFiles.contains(item.originalPath))draft.checkedFiles<<item.originalPath;
+            for(const auto& path:item.originalPaths)if(!path.isEmpty()&&!draft.checkedFiles.contains(path))draft.checkedFiles<<path;
         }
         for(const auto& value:request.analysisSources){const auto mapping=value.toObject();if(!draft.checkedFiles.contains(mapping.value("path").toString()))continue;
             for(const auto& keys:QList<QPair<QString,QString>>{{"sourcePath","sourceSha256"},{"path","sha256"}}){const QString path=mapping.value(keys.first).toString(),expected=mapping.value(keys.second).toString();QFile file(path);QCryptographicHash hash(QCryptographicHash::Sha256);

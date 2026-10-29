@@ -10,6 +10,11 @@ spec.loader.exec_module(batch)
 
 
 class BatchStagingTest(unittest.TestCase):
+    def test_append_remaps_decisions_by_hash_without_reusing_identity_groups(self):
+        previous={'hashes':['old-content'],'available':{'balance':False,'profit':False},'choices':{'balance':[],'profit':[],'purchase':[0],'sales':[],'invoiceDirections':{'0:0':'purchase'},'invoiceAnalysis':['0:0'],'invoiceAnalysisFiles':[0]}}
+        mapped=batch.remap_choices([{'sha256':'new-content'},{'sha256':'old-content'}],previous)
+        self.assertEqual(mapped['invoiceDirections'],{'1:0':'purchase'});self.assertEqual(mapped['invoiceAnalysisFiles'],[1]);self.assertEqual(mapped['invoiceAnalysis'],['1:0'])
+        self.assertNotIn('purchase',mapped);self.assertNotIn('balance',mapped);self.assertNotIn('identityScope',mapped)
     def test_same_workbook_duplicate_financial_sheet_cannot_select_itself(self):
         info=batch.describe_workbook({'sheets':[{'name':name,'cells':[{'row':1,'column':1,'text':'资产负债表'}]} for name in ('本期','上期')]})
         files=[{'status':'recognized','inspection':info}]

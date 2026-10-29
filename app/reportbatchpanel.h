@@ -105,12 +105,15 @@ class ReportBatchPanel : public QWidget {
         else if(selection.value("ready").toBool()){
             int sheets=0;for(const auto& index:selection.value("appendix").toArray())sheets+=files[index.toInt()].toObject().value("inspection").toObject().value("sheets").toArray().size();
             status->setText(QStringLiteral("已识别%1个工作表；全部保留资料进入附件，勾选只控制分析正文。").arg(sheets));
+            if(!selection.value("identityWarnings").toArray().isEmpty())status->setText(status->text()+QStringLiteral("部分本方税号缺失，主体尚未完全核验。"));
         }else status->setText(QStringLiteral("存在重复财报、方向待确认或读取失败，请点击“核对资料”。"));
         status->setToolTip(status->text());
     }
     void Run(QJsonObject request,bool scan,const QStringList& nextSources=QStringList()){
         if(task)return;
-        request["analysisRoles"]=analysisRoles;if(scan)choices=QJsonObject();else choices=request.value("choices").toObject();
+        if(scan&&request.value("preserveChoices").toBool()&&!catalog.isEmpty()){QJsonArray hashes;QJsonObject available;for(const auto& value:catalog.value("files").toArray()){const auto file=value.toObject();hashes.append(file.value("sha256"));for(const auto& role:file.value("inspection").toObject().value("roles").toArray())available[role.toString()]=true;}request["previousSelection"]=QJsonObject{{"hashes",hashes},{"choices",choices},{"available",available}};}
+        request["analysisRoles"]=analysisRoles;if(!scan)choices=request.value("choices").toObject();
+        if(!scan)request["sourceFingerprints"]=catalog.value("sourceFingerprints");
         if(!MayInspect()){error=QStringLiteral("当前账号未获财税体检或进销项资料导入权限，未读取资料。");Refresh();if(changed)changed();return;}
         const bool financial=authorization->Allows("financial-statements"),invoices=authorization->Allows("purchase-sales-invoices");
         QStringList modules;if(financial)modules<<"financial-statements";if(invoices)modules<<"purchase-sales-invoices";
@@ -129,11 +132,11 @@ class ReportBatchPanel : public QWidget {
         connect(job,&QThread::finished,this,[this,job,scan,nextSources]{
             task=nullptr;
             if(job->succeeded&&job->Active()){
-                if(scan){catalog=job->result;storage=job->storage;sources=nextSources;}
+                if(scan){catalog=job->result;storage=job->storage;sources=nextSources;choices=job->result.value("choices").toObject();}
                 selection=job->result.value("selection").toObject();
             }else error=!job->Active()?QStringLiteral("导入已取消或授权已改变，未采用本次结果。"):job->error;
             job->deleteLater();Refresh();if(changed)changed();
-            if(!catalog.isEmpty()&&job->request.value("analysisRoles").toArray()!=analysisRoles)
+            if(job->succeeded&&job->Active()&&!catalog.isEmpty()&&job->request.value("analysisRoles").toArray()!=analysisRoles)
                 QTimer::singleShot(0,this,[this]{Run(QJsonObject{{"action","select"},{"files",catalog.value("files")},{"choices",choices}},false);});
         });job->start();
     }
@@ -183,6 +186,7 @@ class ReportBatchPanel : public QWidget {
             }
         }for(int row=0;row<excluded.size();++row)connect(excluded[row],&QCheckBox::toggled,dialog,[excluded,rowFiles,row](bool checked){for(int other=0;other<excluded.size();++other)if(rowFiles[other]==rowFiles[row])excluded[other]->setChecked(checked);});layout->addWidget(table,1);
         QStringList issues;
+        for(const auto& warning:selection.value("identityWarnings").toArray())issues<<warning.toString();
         for(const auto& value:selection.value("problems").toArray()){
             const auto problem=value.toObject();QStringList related;
             if(problem.contains("file")){
@@ -216,6 +220,7 @@ class ReportBatchPanel : public QWidget {
                 if(side=="purchase"&&!purchase.contains(file))purchase.append(file);else if(side=="sales"&&!sales.contains(file))sales.append(file);if(analyzed[i]->isChecked())analysis.append(key);
             }
             choices["invoiceDirections"]=invoiceDirections;choices["invoiceAnalysis"]=analysis;
+            QJsonArray analysisFiles;for(int file:rowFiles)if(!analysisFiles.contains(file))analysisFiles.append(file);choices["invoiceAnalysisFiles"]=analysisFiles;
             choices["purchase"]=purchase;choices["sales"]=sales;choices["excluded"]=removed;
             for(int r=0;r<2;++r){QJsonArray values;for(const auto& value:choices.value(roles[r]).toArray())if(!removed.contains(value))values.append(value);choices[roles[r]]=values;}
             dialog->accept();Run(QJsonObject{{"action","select"},{"files",files},{"choices",choices}},false);
@@ -267,7 +272,7 @@ public:
     }
     void ImportSources(const QStringList& paths,bool replace=true){
         if(task)return;QStringList next=replace?paths:sources+paths;next.removeDuplicates();
-        Run(QJsonObject{{"sources",QJsonArray::fromStringList(next)}},true,next);
+        Run(QJsonObject{{"sources",QJsonArray::fromStringList(next)},{"preserveChoices",!replace}},true,next);
     }
 };
 #endif

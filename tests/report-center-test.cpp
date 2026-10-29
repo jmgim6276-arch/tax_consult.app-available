@@ -30,6 +30,17 @@ class ReportCenterTest : public QObject {
 public slots:
     void capture(const QUrl& url){opened<<url;}
 private slots:
+    void appendKeepsConfirmedDirectionAndRechecksIdentity(){
+        const QString root=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_IDENTITY_DIR"));if(root.isEmpty())QSKIP("Set anonymous identity fixtures");
+        WorkAuthorization authorization;authorization.Grant({"purchase-sales-invoices"},60000);ReportBatchPanel panel;panel.SetAuthorization(&authorization);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT")));panel.SetAnalysisRoles({});panel.show();
+        auto wait=[&]{QElapsedTimer timer;timer.start();while(panel.Busy()&&timer.elapsed()<60000)QTest::qWait(30);};
+        auto review=[&](const QString& side,bool excludeSecond){panel.findChild<QPushButton*>("reportReviewFiles")->click();QDialog* dialog=nullptr;for(auto* candidate:panel.findChildren<QDialog*>())if(candidate->isVisible())dialog=candidate;QVERIFY(dialog);for(auto* combo:dialog->findChildren<QComboBox*>()){int option=combo->findData(side);if(option>=0)combo->setCurrentIndex(option);}for(auto* check:dialog->findChildren<QCheckBox*>())if(check->accessibleName()==QStringLiteral("排除第2份资料"))check->setChecked(excludeSecond);dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();wait();};
+        panel.ImportSources({QDir(root).filePath("part0.xlsx")});wait();review("purchase",false);QVERIFY(panel.Ready());
+        panel.ImportSources({QDir(root).filePath("part1.xlsx")},false);wait();QVERIFY(!panel.Ready());QCOMPARE(panel.Catalog().value("files").toArray().size(),2);QVERIFY(panel.Selection().value("sourceIdentities").toArray()[0].toObject().value("direction").toString()=="purchase");
+        review("purchase",false);QVERIFY(!panel.Ready());bool conflict=false;for(const auto& problem:panel.Selection().value("problems").toArray())conflict=conflict||problem.toObject().value("reason").toString().contains(QStringLiteral("税号"));QVERIFY(conflict);
+        review("purchase",true);QVERIFY(panel.Ready());QCOMPARE(panel.Selection().value("appendix").toArray().size(),1);
+        review("sales",false);QVERIFY(panel.Ready());QCOMPARE(panel.Selection().value("appendix").toArray().size(),2);for(const auto& identity:panel.Selection().value("sourceIdentities").toArray())QCOMPARE(identity.toObject().value("direction").toString(),QString("sales"));
+    }
     void duplicateSheetCanBeChosenWithoutSplittingUpload(){
         const QString input=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_AMBIGUOUS"));if(input.isEmpty())QSKIP("Set anonymous duplicate balance fixture");
         MainWindow window;window.show();center(window)->click();auto* report=page(window);auto* batch=static_cast<ReportBatchPanel*>(report->findChild<QWidget*>("reportBatchPanel"));batch->ImportSources({input});

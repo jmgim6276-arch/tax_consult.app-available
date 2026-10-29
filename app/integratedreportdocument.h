@@ -22,6 +22,7 @@
 
 struct IntegratedReportAttachment {
     QString path, name, module, originalPath, snapshotHash;
+    QStringList originalPaths;
     bool invoice = false;
 };
 
@@ -32,6 +33,7 @@ struct IntegratedReportRequest {
     QMap<QString,QString> sourceFingerprints;
     QStringList sourceCompanies;
     QJsonArray analysisSources;
+    QJsonArray sourceIdentities;
     QStringList financialFiles;
     QStringList invoiceFiles = QStringList{QString(), QString()};
     QStringList purchaseFiles, salesFiles;

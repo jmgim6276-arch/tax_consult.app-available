@@ -15,6 +15,7 @@ import tempfile
 import subprocess
 import zipfile
 import xml.etree.ElementTree as ET
+import uuid
 
 SUPPORTED = {'.xls', '.xlsx', '.pdf'}
 MAX_ENTRIES = 2000
@@ -193,6 +194,21 @@ def inspect_staged(result, runtime, declared_module=''):
             item['status'] = 'error'
             item['message'] = '无法完整识别，请更换资料或检查配套读取组件。'
     resolve_invoice_directions(result['files'])
+    # Equivalence classes have one complete-catalog scope. Raw tax identifiers
+    # never leave this worker; a later direction choice uses only these states.
+    identity_scope=uuid.uuid4().hex;identity_groups={}
+    for item in result['files']:
+        invoice=item.get('inspection',{}).get('invoice')
+        if not invoice:continue
+        for table in invoice.get('tables',[invoice]):
+            table['identityScope']=identity_scope
+            for side in ('buyer','seller'):
+                ids={normalized(row[side+'Id']) for row in table['rows'] if normalized(row[side+'Id'])}
+                for identity in ids:
+                    if identity not in identity_groups:identity_groups[identity]=len(identity_groups)
+                table[side+'IdentityConflict']=len(ids)>1
+                table[side+'IdentityUnknown']=not table['rows'] or any(not normalized(row[side+'Id']) for row in table['rows'])
+                table[side+'IdentityGroup']=identity_groups[next(iter(ids))] if len(ids)==1 else None
     # Raw invoice identifiers are only needed inside this process for matching.
     for item in result['files']:
         invoice = item.get('inspection', {}).get('invoice')
@@ -223,7 +239,16 @@ def selection_plan(files, choices=None, analysis_roles=None):
     assigned = {index: side for side in ('purchase', 'sales') for index in (choices.get(side,[]) if isinstance(choices.get(side,[]),list) else []) if type(index) is int}
     sheet_choices=choices.get('sheets',{})
     invoice_units=[]
-    source_companies=[]
+    source_companies=[];source_identities=[];identity_scopes=set();identity_groups=set();identity_warnings=[]
+    hints=set()
+    for i,item in enumerate(files):
+        if i in excluded:continue
+        invoice=item.get('inspection',{}).get('invoice',{})
+        for table in invoice.get('tables',[invoice] if invoice else []):
+            key=str(i)+':'+str(table.get('sheetIndex',-1));side=choices.get('invoiceDirections',{}).get(key,assigned.get(i))
+            name='buyer' if side=='purchase' else 'seller' if side=='sales' else None
+            if name and table.get('identityScope') and table.get(name+'IdentityGroup') is not None and not table.get(name+'IdentityConflict'):hints.add((table['identityScope'],table[name+'IdentityGroup']))
+    hint=next(iter(hints)) if len(hints)==1 else None
     problems = []
     for index, item in enumerate(files):
         if index in excluded:
@@ -240,11 +265,21 @@ def selection_plan(files, choices=None, analysis_roles=None):
             for table in info['invoice'].get('tables',[info['invoice']]):
                 sheet_index=table.get('sheetIndex',-1);key=str(index)+':'+str(sheet_index)
                 direction=choices.get('invoiceDirections',{}).get(key,assigned.get(index,table.get('direction',item.get('direction'))))
+                if hint and key not in choices.get('invoiceDirections',{}) and index not in assigned:
+                    matches=[side for side,name in [('purchase','buyer'),('sales','seller')] if (table.get('identityScope'),table.get(name+'IdentityGroup'))==hint and not table.get(name+'IdentityConflict')]
+                    if len(matches)==1:direction=matches[0]
                 invoice_units.append((index,sheet_index,key,direction,table))
                 if direction in ('purchase','sales'):
                     if index not in candidates[direction]:candidates[direction].append(index)
                     name_key='buyer' if direction=='purchase' else 'seller'
                     source_companies.extend(table.get(name_key+'Names',[row[name_key+'Name'] for row in table.get('identityRows',table.get('rows',[]))]))
+                    scope=table.get('identityScope')
+                    if scope:
+                        identity_scopes.add(scope);group=table.get(name_key+'IdentityGroup');unknown=table.get(name_key+'IdentityUnknown',False)
+                        source_identities.append({'file':index,'sheet':sheet_index,'direction':direction,'scope':scope,'group':group,'unknown':unknown,'conflict':table.get(name_key+'IdentityConflict',False)})
+                        if group is not None:identity_groups.add(group)
+                        if table.get(name_key+'IdentityConflict'):problems.append({'file':index,'reason':'工作表内识别到不同本方企业税号，请纠正或移除混合企业资料。'})
+                        if unknown and not identity_warnings:identity_warnings.append('部分发票缺少本方税号，主体尚未完全核验；不能将缺失值当作相同税号。')
                 else:problems.append({'file':index,'reason':'请确认工作表“'+table.get('sheet','发票')+'”的进项或销项方向。'})
     selected = {}
     for role in roles:
@@ -296,7 +331,7 @@ def selection_plan(files, choices=None, analysis_roles=None):
         for i in selected[side]:
             units=[unit for unit in invoice_units if unit[0]==i and unit[3]==side]
             if not units:continue
-            explicit=choices.get('invoiceAnalysis')
+            explicit=choices.get('invoiceAnalysis') if i in choices.get('invoiceAnalysisFiles',selected[side]) else None
             picked=[unit for unit in units if unit[2] in explicit] if explicit is not None else units
             if explicit is None and len({unit[4].get('fingerprint',unit[2]) for unit in units})==1:picked=[max(units,key=lambda u:u[4].get('score',0))]
             if len(picked)>1:problems.append({'file':i,'reason':'同一文件有多张记录不同的发票工作表，请仅勾选本方向采用的一个分析版本；其他表仍进附件。'})
@@ -304,9 +339,62 @@ def selection_plan(files, choices=None, analysis_roles=None):
     companies={normalized(name) for name in source_companies if name}
     if len(companies) > 1:
         problems.append({'reason':'保留资料中识别到不同企业名称，请移除或纠正不属于同一企业的资料；取消正文勾选不能跳过此核验。'})
-    return {'candidates': candidates, 'selected': selected, 'financial': financial,'selectedSheets':selected_sheets,'sourceCompanies':list(dict.fromkeys(source_companies)),
+    if len(identity_scopes)>1:problems.append({'reason':'资料来自不同识别批次，身份组不能跨批比较；请重新导入完整资料集合。'})
+    elif len(identity_groups)>1:problems.append({'reason':'保留资料中识别到不同本方企业税号；名称相同或取消正文勾选均不能跳过此冲突，请纠正或移除相关资料。'})
+    return {'candidates': candidates, 'selected': selected, 'financial': financial,'selectedSheets':selected_sheets,'sourceCompanies':list(dict.fromkeys(source_companies)),'sourceIdentities':source_identities,'identityWarnings':identity_warnings,
             'appendix': [i for i, item in enumerate(files) if i not in excluded and item.get('status') != 'error'],
             'excluded': excluded, 'problems': problems, 'ready': not problems}
+
+
+def remap_choices(files,previous):
+    """Carry user decisions by immutable content, never carry identity groups."""
+    old=previous.get('choices',{});hashes=previous.get('hashes',[])
+    current={item['sha256']:i for i,item in enumerate(files)}
+    def index(value):return current.get(hashes[value]) if type(value) is int and 0<=value<len(hashes) else None
+    def indices(values):return list(dict.fromkeys(index(value) for value in values if index(value) is not None))
+    result={}
+    for role in ('balance','profit'):
+        if role not in old:continue
+        values=indices(old[role])
+        if values or (not old[role] and previous.get('available',{}).get(role)):result[role]=values
+    if 'excluded' in old:result['excluded']=indices(old['excluded'])
+    sheets={}
+    for role,choices in old.get('sheets',{}).items():
+        for key,sheet in choices.items():
+            new=index(int(key))
+            if new is not None:sheets.setdefault(role,{})[str(new)]=sheet
+    if sheets:result['sheets']=sheets
+    def remap_key(key):
+        file,sheet=key.split(':',1);new=index(int(file))
+        return str(new)+':'+sheet if new is not None else None
+    directions={}
+    for key,side in old.get('invoiceDirections',{}).items():
+        new=remap_key(key)
+        if new is not None:directions[new]=side
+    if directions:result['invoiceDirections']=directions
+    if 'invoiceAnalysis' in old:
+        result['invoiceAnalysis']=[]
+        for key in old['invoiceAnalysis']:
+            new=remap_key(key)
+            if new is not None:result['invoiceAnalysis'].append(new)
+        result['invoiceAnalysisFiles']=indices(old.get('invoiceAnalysisFiles',list(range(len(hashes)))))
+    return result
+
+
+def validate_catalog_sources(files,excluded,source_fingerprints):
+    paths={}
+    for i,item in enumerate(files):
+        if i in excluded:continue
+        paths[item['path']]=item['sha256']
+        for original in [item.get('originalPath')]+item.get('originalPaths',[]):
+            if original in source_fingerprints:paths[original]=source_fingerprints[original]
+    for path,expected in paths.items():
+        digest=hashlib.sha256()
+        try:
+            with Path(path).open('rb') as stream:
+                for block in iter(lambda:stream.read(1024*1024),b''):digest.update(block)
+        except OSError:raise ImportFailure('原资料或冻结副本不可读取，请重新导入完整资料。')
+        if digest.hexdigest()!=expected:raise ImportFailure('原资料或冻结副本已改变，旧身份核验无效，请重新导入完整资料。')
 
 
 def analysis_copies(files, selection, runtime, parent):
@@ -468,12 +556,14 @@ def stage(sources, parent, cancelled=lambda: False):
         if fingerprint in identities:
             destination.unlink()
             files[identities[fingerprint]]['sources'].append(name)
+            originals=files[identities[fingerprint]]['originalPaths']
+            if str(source_path) not in originals:originals.append(str(source_path))
             skipped.append({'source': name, 'reason': '内容完全相同，已合并',
                             'duplicateOf': identities[fingerprint]})
         else:
             identities[fingerprint] = len(files)
             files.append({'path': str(destination), 'sources': [name],
-                          'originalPath': str(source_path), 'sha256': fingerprint,
+                          'originalPath': str(source_path), 'originalPaths':[str(source_path)], 'sha256': fingerprint,
                           'bytes': length, 'extension': destination.suffix})
 
     def regular(path, display):
@@ -575,12 +665,15 @@ def main():
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode('utf8'))
         if request.get('action') == 'select':
             result = {'status': 'ok', 'selection': selection_plan(request['files'], request.get('choices'), request.get('analysisRoles'))}
+            validate_catalog_sources(request['files'],result['selection']['excluded'],request.get('sourceFingerprints',{}))
             analysis_copies(request['files'],result['selection'],request['runtimeRoot'],request['stagingParent'])
         else:
             result = stage(request['sources'], request['stagingParent'])
             if request.get('runtimeRoot'):
                 result = inspect_staged(result, request['runtimeRoot'], request.get('declaredModule', ''))
-                result['selection'] = selection_plan(result['files'], analysis_roles=request.get('analysisRoles'))
+                result['choices']=remap_choices(result['files'],request.get('previousSelection',{}))
+                result['selection'] = selection_plan(result['files'],result['choices'],request.get('analysisRoles'))
+                validate_catalog_sources(result['files'],result['selection']['excluded'],result['sourceFingerprints'])
                 analysis_copies(result['files'],result['selection'],request['runtimeRoot'],request['stagingParent'])
     except Exception as error:
         result = {'status': 'error', 'message': str(error) if isinstance(error, ImportFailure)

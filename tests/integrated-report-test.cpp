@@ -44,6 +44,20 @@ class IntegratedReportTest : public QObject {
     IntegratedReportDraft Build(const IntegratedReportRequest& request){return IntegratedReportGenerator::Build(request,{},Seed);}
     void Save(const QString& name,const QString& text){QFile file(QDir(artifacts).filePath(name));QVERIFY(file.open(QIODevice::WriteOnly));QVERIFY(file.write(text.toUtf8())>0);}
 private slots:
+    void everyDuplicateOriginRemainsBoundToPublication(){
+        QTemporaryDir sources,output;QVERIFY(sources.isValid());const QString a=sources.filePath("a.xlsx"),b=sources.filePath("b.xlsx"),staged=sources.filePath("staged.xlsx");for(const auto& path:QStringList{a,b,staged})QVERIFY(QFile::copy(Path(QStringLiteral("财报.xlsx")),path));QFile input(staged);QVERIFY(input.open(QIODevice::ReadOnly));const QString hash=QString::fromLatin1(QCryptographicHash::hash(input.readAll(),QCryptographicHash::Sha256).toHex());input.close();
+        auto request=Request(false);request.includeFinancial=request.includeTax=request.includeInvoices=request.includeClosure=request.includeEquity=false;IntegratedReportAttachment attachment;attachment.path=staged;attachment.name="duplicate";attachment.module="financial-statements";attachment.originalPath=a;attachment.originalPaths=QStringList{a,b};attachment.snapshotHash=hash;request.attachments<<attachment;request.sourceFingerprints[a]=hash;request.sourceFingerprints[b]=hash;
+        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QVERIFY(!draft.document.isEmpty());QFile changed(b);QVERIFY(changed.open(QIODevice::Append));changed.write("changed");changed.close();QString error;const QString target=output.filePath("stale.html");QVERIFY(!IntegratedReportGenerator::Publish(request,draft,target,{},error,true));QVERIFY(!QFileInfo::exists(target));QVERIFY(!Build(request).error.isEmpty());
+    }
+    void invoiceIdentityStateIsCheckedAndFrozenWithoutAnalysisBodies(){
+        auto request=Request(false);request.includeFinancial=request.includeTax=request.includeInvoices=request.includeClosure=request.includeEquity=false;
+        const QJsonObject first{{"file",0},{"sheet",0},{"direction","purchase"},{"scope","one-catalog"},{"group",0},{"unknown",false}};
+        for(int mask:{0,1,2,4,8,31})for(int mode=0;mode<3;++mode){request.includeFinancial=mask&1;request.includeTax=mask&2;request.includeInvoices=mask&4;request.includeClosure=mask&8;request.includeEquity=mask&16;auto second=first;second["file"]=1;if(mode==0){second["group"]=1;second["unknown"]=true;}else if(mode==1)second["scope"]="another-catalog";else second["conflict"]=true;request.sourceIdentities=QJsonArray{first,second};const auto draft=Build(request);QVERIFY(draft.document.isEmpty());QVERIFY(!draft.error.isEmpty());}
+        request.includeFinancial=request.includeTax=request.includeInvoices=request.includeClosure=request.includeEquity=false;
+        auto unknown=first;unknown["unknown"]=true;request.sourceIdentities=QJsonArray{unknown};const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QVERIFY(!draft.confirmationReasons.isEmpty());QVERIFY(!draft.document.isEmpty());
+        auto changed=request;unknown["direction"]="sales";changed.sourceIdentities=QJsonArray{unknown};QTemporaryDir output;QString error;QVERIFY(!IntegratedReportGenerator::Publish(changed,draft,output.filePath("stale.html"),{},error,true));
+        request.sourceCompanies=QStringList{QStringLiteral("匿名甲企业"),QStringLiteral("匿名乙企业")};const auto mixed=Build(request);QVERIFY(mixed.document.isEmpty());QVERIFY(!mixed.error.isEmpty());
+    }
     void selectedWorksheetMatchesIndependentStandaloneWorkbook(){
 #ifndef INTEGRATED_REPORT_ORACLE
         QSKIP("Exact report comparison uses the deterministic historical oracle target");
