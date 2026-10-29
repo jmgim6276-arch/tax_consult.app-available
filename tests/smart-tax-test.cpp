@@ -293,6 +293,7 @@ private slots:
     void annualAutomaticPreview();
     void annualPreviewInvalidation();
     void annualPreviewRulesAndUnits();
+    void annualPreviewVisibilityABA();
     void annualTabPaintBounds_data();
     void annualTabPaintBounds();
     void sidebarRecordingArticles();
@@ -2138,6 +2139,57 @@ void SmartTaxTest::annualPreviewRulesAndUnits()
     QVERIFY(file.open(QIODevice::WriteOnly|QIODevice::Truncate));file.write(QJsonDocument(changed).toJson());file.close();
     QTest::qWait(500);QVERIFY(social->text().isEmpty());QVERIFY(fund->text().isEmpty());
     QVERIFY(workspace->ResultHtml().isEmpty());
+}
+
+void SmartTaxTest::annualPreviewVisibilityABA()
+{
+    MainWindow window;window.setAttribute(Qt::WA_DontShowOnScreen);window.resize(1248,828);window.show();
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("annual-planning"));
+    ConfirmAnnualSocial(workspace,2);
+    auto input=[&](const char* id){return qobject_cast<QLineEdit*>(ActiveScenarioInput(workspace,id));};
+    auto gross=input("gross"),social=input("social"),fund=input("fund");
+    auto modules=window.findChild<QListWidget*>("moduleList");QVERIFY(modules);
+    const int financial=ModuleRow(modules,"financial-statements"),smart=ModuleRow(modules,"smart-tax");
+    QVERIFY(financial>=0 && smart>=0);
+    gross->setText("400000");
+    QTimer* previewTimer=nullptr;
+    for(auto timer:workspace->findChildren<QTimer*>(QString(),Qt::FindDirectChildrenOnly))
+        if(timer->isSingleShot() && timer->interval()==300)previewTimer=timer;
+    QVERIFY(previewTimer && previewTimer->isActive());
+    modules->setCurrentRow(financial);QVERIFY(!previewTimer->isActive());
+    modules->setCurrentRow(smart);QVERIFY(previewTimer->isActive());
+    auto finishWithoutDelivery=[&](){
+        const auto workers=workspace->findChildren<QThread*>(QString(),Qt::FindDirectChildrenOnly);
+        if(workers.isEmpty())return false;
+        // The real thread completes, but its GUI reply remains queued until
+        // after the actual navigation ABA. This avoids a timing-dependent test.
+        workers.first()->wait();return true;
+    };
+    gross->setText("777777");QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    QVERIFY(finishWithoutDelivery());
+    modules->setCurrentRow(financial);QVERIFY(!workspace->isVisible());
+    modules->setCurrentRow(smart);QVERIFY(workspace->isVisible());
+    QCOMPARE(window.findChild<SmartTaxWorkspace*>(),workspace);
+    QCoreApplication::sendPostedEvents(workspace,QEvent::MetaCall);
+    QVERIFY2(social->text().isEmpty() && fund->text().isEmpty(),"navigation accepted a reply from before Hide");
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+
+    gross->setText("450000");QVERIFY(QMetaObject::invokeMethod(workspace,"StartAnnualPreview",Qt::DirectConnection));
+    QVERIFY(finishWithoutDelivery());window.close();window.show();
+    QCoreApplication::sendPostedEvents(workspace,QEvent::MetaCall);
+    QVERIFY2(social->text().isEmpty() && fund->text().isEmpty(),"close/show accepted a reply from before Hide");
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    auto button=workspace->findChild<QPushButton*>("primaryButton");button->click();
+    QTRY_VERIFY_WITH_TIMEOUT(button->isEnabled() && !workspace->ResultHtml().isEmpty(),30000);
+    const QString official=workspace->ResultHtml(),amount=social->text();
+    modules->setCurrentRow(financial);modules->setCurrentRow(smart);
+    QCOMPARE(workspace->ResultHtml(),official);QCOMPARE(social->text(),amount);
+    QTest::qWait(350);QCOMPARE(workspace->ResultHtml(),official);QCOMPARE(social->text(),amount);
+    ConfirmAnnualSocial(workspace,1);fund->setText("500.00");
+    modules->setCurrentRow(financial);modules->setCurrentRow(smart);
+    QCOMPARE(fund->text(),QStringLiteral("500.00"));
+    QTRY_VERIFY_WITH_TIMEOUT(!social->text().isEmpty(),3000);
+    QCOMPARE(fund->text(),QStringLiteral("500.00"));
 }
 
 void SmartTaxTest::annualTabPaintBounds_data()

@@ -98,6 +98,8 @@
 #include <QWheelEvent>
 #include <QFocusEvent>
 #include <QResizeEvent>
+#include <QHideEvent>
+#include <QShowEvent>
 #include <QStyle>
 #include <QStyleOptionFrame>
 #include <functional>
@@ -2152,6 +2154,20 @@ void SmartTaxWorkspace::ClearFieldErrors()
             input->style()->polish(input);
         }
     }
+}
+
+void SmartTaxWorkspace::hideEvent(QHideEvent* event)
+{
+    // Module navigation preserves the form, so ChangeScenario is not involved.
+    // A hide/show ABA must still reject the reply queued before the hide.
+    CancelAnnualPreview();
+    QWidget::hideEvent(event);
+}
+
+void SmartTaxWorkspace::showEvent(QShowEvent* event)
+{
+    QWidget::showEvent(event);
+    if(m_resultHtml.isEmpty())QueueAnnualPreview();
 }
 
 void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)

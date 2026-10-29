@@ -32,6 +32,8 @@ class QGridLayout;
 class QHBoxLayout;
 class QFrame;
 class QResizeEvent;
+class QHideEvent;
+class QShowEvent;
 class QScrollArea;
 class ScenarioHelpDialog;
 class ContractTemplateDialog;
@@ -77,6 +79,8 @@ signals:
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
+    void hideEvent(QHideEvent* event) override;
+    void showEvent(QShowEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private slots:
