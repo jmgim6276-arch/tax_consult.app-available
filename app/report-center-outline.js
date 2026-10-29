@@ -9,6 +9,11 @@
     const trimNumber = text => text.replace(/^\s*(?:[一二三四五六七八九十百]+[、.]|[（(][一二三四五六七八九十百\d]+[）)]|\d+(?:、|\.(?!\d)))\s*/, '');
     const frames = Array.from(document.querySelectorAll('.chapter iframe'));
     const outlines = new Map();
+    const toolbarHeight = () => Math.ceil(document.querySelector('.report-actions')?.getBoundingClientRect().height || 0);
+    const updateToolbarHeight = () => document.documentElement.style.setProperty('--report-toolbar-height', toolbarHeight() + 'px');
+    updateToolbarHeight();window.addEventListener('resize', updateToolbarHeight);
+    const toolbar = document.querySelector('.report-actions');
+    if (toolbar && 'ResizeObserver' in window) new ResizeObserver(updateToolbarHeight).observe(toolbar);
     function updateToc() {
         frames.forEach(frame => {
             const key = frame.closest('.chapter').dataset.reportKey;
@@ -25,7 +30,7 @@
                     const node = frame.contentDocument.getElementById(item.anchor);
                     if (node) {
                         const top = frame.getBoundingClientRect().top + window.scrollY + node.getBoundingClientRect().top;
-                        window.scrollTo({top: top - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+                        window.scrollTo({top: top - toolbarHeight() - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
                         node.focus({preventScroll:true});
                     }
                 });

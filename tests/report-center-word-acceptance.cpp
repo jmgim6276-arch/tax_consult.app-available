@@ -36,7 +36,7 @@ private slots:
             int selected=-1;const auto files=batch->Catalog().value("files").toArray();
             for(int i=0;i<files.size();++i)for(const auto& source:files[i].toObject().value("sources").toArray())if(QFileInfo(source.toString()).fileName()==chosenFinancial)selected=i;
             QVERIFY(selected>=0);const auto combos=review->findChildren<QComboBox*>();QVERIFY(combos.size()>=2);
-            for(int i=0;i<2;++i){const int option=combos[i]->findData(selected);QVERIFY(option>=0);combos[i]->setCurrentIndex(option);}
+            for(int i=0;i<2;++i){int option=combos[i]->findData(selected);const QString sheet=QString::fromLocal8Bit(qgetenv("SYY_ACCEPTANCE_BALANCE_SHEET"));if(i==0&&!sheet.isEmpty())for(int j=0;j<combos[i]->count();++j)if(combos[i]->itemData(j).toInt()==selected&&combos[i]->itemText(j).endsWith(" / "+sheet))option=j;QVERIFY(option>=0);combos[i]->setCurrentIndex(option);}
             review->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
             importTimer.restart();while(batch->Busy()&&importTimer.elapsed()<180000)QTest::qWait(30);
         }

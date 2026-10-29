@@ -1,5 +1,7 @@
 @page{size:A4;margin:20mm}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:var(--report-toolbar-height,72px)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{html{scroll-padding-top:0}}
 body{margin:0;background:#f3f5f7;color:#17212b;font:15px/1.75 'Microsoft YaHei UI','Microsoft YaHei',sans-serif}
 *{box-sizing:border-box}
 a{color:#1768b3;text-underline-offset:4px}

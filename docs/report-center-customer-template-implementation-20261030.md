@@ -77,3 +77,13 @@ select核验所有保留冻结资料及已记录原路径hash，原件变动要�
 去重别名额外红证据`identity-alias-red.txt`19项1F：原先仅首个原路径检查，第二相同文件来源变化未使核验失效。现stage记录originalPaths，workerselect/请求token/生成与发布指纹覆盖保留条目的所有别名，附件仍只1份；`identity-alias-green.txt`19P，普通最终`identity-alias-full-results.txt`48P/0F/1专门skip，最终UI`identity-alias-results.txt`18P。P1主体阶段旧原文/选表严格oracle分别`identity-original-results.txt`/`identity-sheet-results.txt`各3P，均在别名扩展前；未将其表述为最终运行包验证。
 
 本阶段Release业务EXE 4f397b514d466fc6d5c140a7ea37ec6e8fe3512eeb34272bf86bc55d1f97e83d，batch源SHA256 a21deb5e8151e57b66fdfd66b12aab94be5e47dd1fd7e4145d6f241dd9d009d8。P1仍交协调者固定源续审，不自行宣称已关闭；候选02/Office/7图视觉仍待。
+
+## 候选02实测与目录栏收尾
+
+协调者续审已关闭P1/P2（源码及匿名内存reader范围，非独立真实Excel复跑）。私有证据根`C:/Users/22865/Documents/paseo/artifacts/report-center-template-20261030/candidate02`，source8c372b7、manifest3208c180b3796368613b0c277a4dcf9f94313617d9db4d90e655e794fe37b355，5581项前验通过。实际EXE health/install均exit0；同源MainWindow helper四表、PDF、同簿进销、多版本各3P，非EXE UI自动化。四表36表34图；XML与参考相同、参考全部有序块/格/图对账通过，实际图字节仅既有随机词云/液体等差异单列。02旧资源嵌入EXE9项静态精确匹配，不当运行证明。
+
+share-persistence三轮（编辑后两次重开另存）9章/31画布/41目录、中文换行/引号/script字面量/emoji均保留，原文件hash不变，未发现外部script/link/img加载依赖。share-button真实下载与模拟不执行下载均保持原页dirty，避免误报保存完成。均隔离Edge，非另一台电脑/Chrome实测。
+
+office-word03为实际Microsoft Word16.0：空白86页、填写90段后92页，36表34图，目录第2页，9个原生一级编号，两个可编辑空白原生区域；首区90→92页，建议在92页，保存重开通过。office-wps04为WPS12.1.0.29161：空白/填写另存重开通过，PDF90/92页。WPS COM表范围页值不可靠，pdf-flow-proof独立验证90段各一次横跨90—92页、建议92页。先前UTF8无BOM脚本解析失败、文档未关闭前hash锁定失败、WPS03错误依赖COM末页的失败均保留，不改写为通过。仅Word/WPS编辑/结构/续页，不是全文视觉或原生打印验收。
+
+目录DOM回归发现一级/二级标题实际Top47.5/13.5，小于固定保存栏Bottom71.25（build/navigation-red02），02保留不交付。协调者明确允许私有CSS/outline最小修复并新建03，不重置7张预算。本次按实际栏高而非固定像素设置根scroll-padding、二级偏移，ResizeObserver与窗口变化更新；打印CSS清零，reduce-motion沿用系统偏好。默认绿119.5/85.5≥71.25，640窄窗长状态、125%缩放长状态、移除栏、隐藏栏均通过，记录在build/navigation-green*。隐藏栏只是模拟，不声称实际打印。首轮navigation-red因平滑动画未结束、栏未在视口而假绿，保留且不采信；正式回归需实际可见标题和栏底坐标。最终03实际嵌入/保存重开与7张有限视觉仍待。
