@@ -98,6 +98,8 @@
 #include <QWheelEvent>
 #include <QFocusEvent>
 #include <QResizeEvent>
+#include <QHideEvent>
+#include <QShowEvent>
 #include <QStyle>
 #include <QStyleOptionFrame>
 #include <functional>
@@ -921,6 +923,10 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     : QWidget(parent), m_shareholders(0), m_records(0), m_shareTotal(0), m_previewDirectory(0), m_worker(0), m_revision(0), m_runningRevision(0), m_currentUnit(SmartTaxRequest::Yuan)
 {
     setObjectName("smartTaxWorkspace");
+    m_annualPreviewTimer=new QTimer(this);
+    m_annualPreviewTimer->setSingleShot(true);
+    m_annualPreviewTimer->setInterval(300);
+    connect(m_annualPreviewTimer,&QTimer::timeout,this,&SmartTaxWorkspace::StartAnnualPreview);
     m_scenarios=SmartTaxEngine::Scenarios();
     QVBoxLayout* pages=new QVBoxLayout(this);
     // Keep the recording's narrow white gutter around the recolored workspace.
@@ -1460,7 +1466,8 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     m_activeScenarioId=id;
     m_moreScenarios->hide();
     m_scenario->setStyleSheet(category==0 ? QStringLiteral(
-        "QTabBar#smartTaxScenario::tab{min-height:28px;padding:0 10px;margin-right:3px;font-size:14px;}"
+        "QTabBar#smartTaxScenario{font-size:14px;}"
+        "QTabBar#smartTaxScenario::tab{min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
         "QTabBar#smartTaxScenario::tab:selected{background:%1;color:%2;border-bottom:%3;}")
         .arg(extraTab?QStringLiteral("#EDF4FB"):QStringLiteral("#1768B3"),
              extraTab?QStringLiteral("#164B82"):QStringLiteral("#FFFFFF"),
@@ -2149,6 +2156,20 @@ void SmartTaxWorkspace::ClearFieldErrors()
     }
 }
 
+void SmartTaxWorkspace::hideEvent(QHideEvent* event)
+{
+    // Module navigation preserves the form, so ChangeScenario is not involved.
+    // A hide/show ABA must still reject the reply queued before the hide.
+    CancelAnnualPreview();
+    QWidget::hideEvent(event);
+}
+
+void SmartTaxWorkspace::showEvent(QShowEvent* event)
+{
+    QWidget::showEvent(event);
+    if(m_resultHtml.isEmpty())QueueAnnualPreview();
+}
+
 void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
 {
     QWidget::resizeEvent(event);
@@ -2203,6 +2224,11 @@ bool SmartTaxWorkspace::eventFilter(QObject* watched, QEvent* event)
 
 SmartTaxWorkspace::~SmartTaxWorkspace()
 {
+    CancelAnnualPreview();
+    if(m_annualPreviewWorker) {
+        disconnect(m_annualPreviewWorker,nullptr,this,nullptr);
+        m_annualPreviewWorker->wait();delete m_annualPreviewWorker;
+    }
     // Work is bounded (allocation budget <= 10 million); the worker never touches widgets.
     if(m_worker) { disconnect(m_worker,0,this,0); m_worker->wait(); delete m_worker; }
     if(m_importWorker){disconnect(m_importWorker,0,this,0);m_importWorker->wait();delete m_importWorker;}
@@ -2218,6 +2244,7 @@ SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
 
 void SmartTaxWorkspace::ChangeScenario()
 {
+    CancelAnnualPreview();
     if(m_individualPanel){m_individualPanel->SetActive(false);m_individualPanel->hide();}
     if(IndividualTaxPanel::Handles(m_formScenarioId))
         m_scenario->setVisible(m_scenario->count()>1 && m_categoryIndex!=14);
@@ -2564,7 +2591,7 @@ void SmartTaxWorkspace::ChangeScenario()
         "QRadioButton::indicator,QCheckBox::indicator{width:12px;height:12px;border:1px solid #1768B3;background:#FFFFFF;}"
         "QRadioButton::indicator{border-radius:7px;}"
         "QRadioButton::indicator:checked,QCheckBox::indicator:checked{background:#1768B3;border-color:#1768B3;}"
-        "QTabBar#smartTaxScenario{background:#FFFFFF;border:0;}"
+        "QTabBar#smartTaxScenario{background:#FFFFFF;border:0;font-size:14px;}"
         "QTabBar#smartTaxScenario::tab{background:#EDF4FB;color:#164B82;border:1px solid #C7D9EE;min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
         "QTabBar#smartTaxScenario::tab:selected{background:#1768B3;color:#FFFFFF;border-bottom:2px solid #8EC9FF;}"
         "QPushButton#primaryButton{background:#1768B3;color:#FFFFFF;border:1px solid #1768B3;border-radius:4px;min-height:29px;padding:0 16px;font-size:15px;}"
@@ -3941,10 +3968,12 @@ void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
     }
     root->setContentsMargins(12,37,12,14);root->setSpacing(6);
     for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
-    m_scenario->setStyleSheet(QStringLiteral("QTabBar#smartTaxScenario::tab{background:#EDF4FB;color:#164B82;border:1px solid #C7D9EE;min-height:28px;padding:0 6px;margin-right:3px;font-size:13px;}"
+    m_scenario->setStyleSheet(QStringLiteral("QTabBar#smartTaxScenario{font-size:14px;}"
+        "QTabBar#smartTaxScenario::tab{background:#EDF4FB;color:#164B82;border:1px solid #C7D9EE;min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
         "QTabBar#smartTaxScenario::tab:selected{background:#1768B3;color:white;border-bottom:2px solid #8EC9FF;}"));
     m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"
-        "QTabBar#smartTaxScenario::tab{background:#EDF4FB;color:#164B82;border:1px solid #C7D9EE;min-height:28px;padding:0 6px;margin-right:3px;font-size:13px;}"
+        "QTabBar#smartTaxScenario{font-size:14px;}"
+        "QTabBar#smartTaxScenario::tab{background:#EDF4FB;color:#164B82;border:1px solid #C7D9EE;min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
         "QTabBar#smartTaxScenario::tab:selected{background:#1768B3;color:white;border-bottom:2px solid #8EC9FF;}"));
     m_recordingCategory->move(20,13);m_recordingCategory->show();m_recordingCategory->raise();
     m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();
@@ -5758,10 +5787,12 @@ void SmartTaxWorkspace::Invalidate()
         RefreshEquityBoard();
     }
     InvalidateResult();
+    QueueAnnualPreview();
 }
 
 void SmartTaxWorkspace::InvalidateResult()
 {
+    CancelAnnualPreview();
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel){m_individualPanel->ClearResults();return;}
     if((CurrentScenario().id=="invoice-general" || CurrentScenario().id=="invoice-small") && m_invoiceTaxPanel) {
         m_invoiceTaxPanel->ClearResult();return;
@@ -5813,14 +5844,7 @@ void SmartTaxWorkspace::InvalidateResult()
         return;
     }
     if(CurrentScenario().id=="annual-planning") {
-        if(QLineEdit* social=qobject_cast<QLineEdit*>(m_inputs.value("social"))) {
-            const QSignalBlocker blocker(social);social->clear();
-        }
-        const auto mode=qobject_cast<QComboBox*>(m_inputs.value("linked"));
-        if((!mode || mode->currentData().toInt()!=1))
-            if(QLineEdit* fund=qobject_cast<QLineEdit*>(m_inputs.value("fund"))) {
-                const QSignalBlocker blocker(fund);fund->clear();
-            }
+        ClearAnnualComputedAmounts();
     }
     if(CurrentScenario().id=="multi-source-income")
         m_result->setProperty("multiSourceOriginalHtml",QVariant());
@@ -5968,6 +5992,124 @@ void SmartTaxWorkspace::OpenHelp(const SmartTaxScenario& scenario,const QString&
     dialog->Open(anchor);
 }
 
+void SmartTaxWorkspace::CancelAnnualPreview()
+{
+    ++m_annualPreviewRevision;
+    m_annualPreviewPending=false;
+    if(m_annualPreviewTimer)m_annualPreviewTimer->stop();
+}
+
+void SmartTaxWorkspace::QueueAnnualPreview()
+{
+    if(CurrentScenario().id=="annual-planning")m_annualPreviewTimer->start(300);
+}
+
+void SmartTaxWorkspace::ClearAnnualComputedAmounts()
+{
+    const auto mode=qobject_cast<QComboBox*>(m_inputs.value("linked"));
+    for(const char* id:{"social","fund"}) {
+        if(QString::fromLatin1(id)=="fund" && mode && mode->currentData().toInt()==1)continue;
+        if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value(id))) {
+            const QSignalBlocker blocker(edit);edit->clear();
+        }
+    }
+}
+
+bool SmartTaxWorkspace::BuildAnnualPlanningRequest(SmartTaxRequest* request,QString* error,QString* field) const
+{
+    *request=SmartTaxRequest();request->scenarioId="annual-planning";request->unit=m_currentUnit;
+    const auto linked=qobject_cast<QComboBox*>(m_inputs.value("linked"));
+    const int mode=linked?linked->currentData().toInt():0;
+    *field="linked";
+    if(mode==0 || m_socialRules.regionId.isEmpty()) {
+        *error=QStringLiteral("请选择一种社保缴费模式，并在社保配置窗口点“确定”。");return false;
+    }
+    *field="social";
+    if(!SocialContribution::IsCurrent(m_socialRules,error))return false;
+    request->requireSocialConfirmation=true;
+    request->hasSocialRules=true;request->socialRules=m_socialRules;
+    if(m_deductions.confirmed) {
+        *field="special";
+        if(!DeductionItems::IsCurrent(m_deductions,error))return false;
+        request->deductions=m_deductions;
+    }
+    for(const SmartTaxField& f:CurrentScenario().fields) {
+        *field=f.id;
+        // Computed deductions are outputs, never inputs to a subsequent preview.
+        if(f.id=="social" || (f.id=="fund" && mode==2)) {request->values.insert(f.id,0);continue;}
+        QWidget* widget=m_inputs.value(f.id);
+        if(auto combo=qobject_cast<QComboBox*>(widget))request->values.insert(f.id,combo->currentData().toDouble());
+        else if(auto edit=qobject_cast<QLineEdit*>(widget)) {
+            const QString text=edit->text().trimmed();
+            if(text.isEmpty() && (f.id=="special" || f.id=="fund")) {request->values.insert(f.id,0);continue;}
+            bool ok=false;const double value=text.toDouble(&ok);
+            if(text.isEmpty() || !ok || !std::isfinite(value)) {
+                *error=QStringLiteral("请为“%1”填写有效数字。").arg(f.label);return false;
+            }
+            request->values.insert(f.id,value);
+        } else { *error=QStringLiteral("年薪输入不完整，请重新打开本页。");return false; }
+    }
+    error->clear();field->clear();return true;
+}
+
+void SmartTaxWorkspace::ApplyAnnualComputedAmounts(const SmartTaxResult& result)
+{
+    const auto mode=qobject_cast<QComboBox*>(m_inputs.value("linked"));
+    for(const SmartTaxRow& row:result.rows) {
+        const QString field=row.id=="adjustedSocial"?QStringLiteral("social"):
+            row.id=="adjustedFund" && mode && mode->currentData().toInt()==2?QStringLiteral("fund"):QString();
+        if(auto edit=qobject_cast<QLineEdit*>(m_inputs.value(field))) {
+            const QSignalBlocker blocker(edit);
+            edit->setText(QString::number(row.value/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),
+                'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
+        }
+    }
+    UpdateAnnualComputedFields();
+}
+
+void SmartTaxWorkspace::StartAnnualPreview()
+{
+    m_annualPreviewTimer->stop();
+    if(CurrentScenario().id!="annual-planning" || !m_detail->isVisible() || !m_resultHtml.isEmpty())return;
+    if(m_authorization && !m_authorization->Allows("smart-tax")) {
+        ClearAnnualComputedAmounts();return;
+    }
+    if(m_annualPreviewWorker || m_worker) {m_annualPreviewPending=true;return;}
+    SmartTaxRequest request;QString error,field;
+    if(!BuildAnnualPlanningRequest(&request,&error,&field)) {
+        ClearAnnualComputedAmounts();m_status->setText(error);return;
+    }
+    const quint64 revision=m_annualPreviewRevision;
+    WorkAuthorization* const authorization=m_authorization;
+    const quint64 authorizationRevision=authorization?authorization->Revision():0;
+    auto worker=new SmartTaxCalculationThread(request,this);
+    m_annualPreviewWorker=worker;
+    m_annualPreviewPending=false;
+    connect(worker,&QThread::finished,this,[this,worker,revision,authorization,authorizationRevision,request](){
+        const SmartTaxResult result=worker->result;
+        m_annualPreviewWorker=nullptr;worker->deleteLater();
+        const bool current=revision==m_annualPreviewRevision && CurrentScenario().id=="annual-planning" &&
+            m_detail->isVisible() && !m_worker && m_resultHtml.isEmpty() && m_currentUnit==request.unit &&
+            m_authorization==authorization && (!m_authorization ||
+                (m_authorization->Revision()==authorizationRevision && m_authorization->Allows("smart-tax")));
+        if(current) {
+            SmartTaxRequest checked;QString error,field;
+            if(!BuildAnnualPlanningRequest(&checked,&error,&field) || !result.ok) {
+                ClearAnnualComputedAmounts();m_status->setText(error.isEmpty()?result.error:error);
+            } else {
+                ApplyAnnualComputedAmounts(result);
+                m_status->setText(QStringLiteral("已按规划月工资更新个人缴费，点击“测算”查看完整方案。"));
+            }
+        }
+        // A newer valid input can arrive while the bounded old job is finishing.
+        // Coalesce it; never terminate a calculation thread or touch formal state.
+        if(m_annualPreviewPending && !m_annualPreviewTimer->isActive()) {
+            m_annualPreviewPending=false;m_annualPreviewTimer->start(0);
+        }
+    });
+    worker->start();
+}
+
 void SmartTaxWorkspace::UpdateAnnualComputedFields()
 {
     if(CurrentScenario().id!="annual-planning")return;
@@ -6055,7 +6197,7 @@ bool SmartTaxWorkspace::ConfigureSocialContribution(int requestedMode)
     setValue("extraFundRate",m_socialRules.rates[6].employee,false);
     Invalidate();
     UpdateAnnualComputedFields();
-    m_status->setText(QStringLiteral("已确认 %1 参数 v%2；输入年收入后点“测算”，个人缴费按规划月工资自动填写。")
+    m_status->setText(QStringLiteral("已确认 %1 参数 v%2；输入年收入后自动更新个人缴费，点击“测算”查看完整方案。")
         .arg(m_socialRules.regionName).arg(m_socialRules.version));
     return true;
 }
@@ -6389,30 +6531,12 @@ void SmartTaxWorkspace::Calculate()
             ShowError(error.isEmpty()?QStringLiteral("请先通过专项附加扣除弹窗确认本页扣除条件。"):error,"special");return;
         }
     }
-    int annualMode=0;
     if(request.scenarioId=="annual-planning") {
-        request.requireSocialConfirmation=true;
-        const auto linked=qobject_cast<QComboBox*>(m_inputs.value("linked"));
-        annualMode=linked?linked->currentData().toInt():0;
-        if(annualMode==0 || m_socialRules.regionId.isEmpty()) {
-            ShowError(QStringLiteral("请选择一种社保缴费模式，并在社保配置窗口点“确定”。"),"linked");return;
-        }
-    }
-    if(request.scenarioId=="annual-planning" && m_deductions.confirmed) {
-        QString error;
-        if(!DeductionItems::IsCurrent(m_deductions,&error)){ShowError(error,"special");return;}
-        request.deductions=m_deductions;
-    }
-    if(request.scenarioId=="annual-planning" && !m_socialRules.regionId.isEmpty()) {
-        const auto linked=qobject_cast<QComboBox*>(m_inputs.value("linked"));
-        if(linked && linked->currentData().toInt()>0) {
-            QString error;
-            if(!SocialContribution::IsCurrent(m_socialRules,&error)) {ShowError(error,"social");return;}
-            request.hasSocialRules=true;request.socialRules=m_socialRules;
-        }
+        QString error,field;
+        if(!BuildAnnualPlanningRequest(&request,&error,&field)){ShowError(error,field);return;}
     }
     for(const SmartTaxField& f : CurrentScenario().fields) {
-        if(retirement)break; // Private panel already supplied the selected calculation's original contract.
+        if(retirement || request.scenarioId=="annual-planning")break; // Already supplied by the scenario-specific input boundary.
         QWidget* input=m_inputs.value(f.id);
         if(request.scenarioId=="internet-labor" && f.id=="salaryAnnual") {
             const QComboBox* employed=qobject_cast<QComboBox*>(m_inputs.value("employed"));
@@ -6435,11 +6559,6 @@ void SmartTaxWorkspace::Calculate()
             if(request.scenarioId=="property-rental" && f.id=="rent" &&
                (text.isEmpty() || (ok && value==0))) {
                 ShowError(QStringLiteral("请输入月租金"),f.id);return;
-            }
-            if(request.scenarioId=="annual-planning" && text.isEmpty() &&
-               (f.id=="social" || f.id=="special" ||
-                (f.id=="fund" && (annualMode==1 || annualMode==2)))) {
-                request.values.insert(f.id,0);continue;
             }
             if(text.isEmpty() || !ok || !std::isfinite(value)) { ShowError(QStringLiteral("请为“%1”填写有效数字。").arg(f.label),f.id); return; }
             request.values.insert(f.id,value);
@@ -6499,6 +6618,9 @@ void SmartTaxWorkspace::CalculationFinished()
 {
     SmartTaxResult result=m_worker->result;
     m_worker->deleteLater(); m_worker=0; m_calculate->setEnabled(true);
+    if(m_annualPreviewPending && CurrentScenario().id=="annual-planning") {
+        m_annualPreviewPending=false;m_annualPreviewTimer->start(0);
+    }
     if(m_retirementPanel)m_retirementPanel->SetBusy(false);
     if(CurrentScenario().id=="capital-assessment" && m_capitalPanel)m_capitalPanel->SetBusy(false);
     if(CurrentScenario().id=="batch-planning")m_calculate->setEnabled(!m_importWorker && m_records && m_records->rowCount()>0);
@@ -6573,18 +6695,7 @@ void SmartTaxWorkspace::CalculationFinished()
     }
     if(!result.ok) { ShowError(result.error,result.errorField); return; }
     if(CurrentScenario().id=="annual-planning") {
-        // The historical calculation returns the final deductions separately from
-        // its configuration preview. Publish only fields adjusted by this mode.
-        for(const SmartTaxRow& row:result.rows) {
-            const QString field=row.id=="adjustedSocial"?QStringLiteral("social"):
-                row.id=="adjustedFund"?QStringLiteral("fund"):QString();
-            if(field.isEmpty())continue;
-            if(QLineEdit* edit=qobject_cast<QLineEdit*>(m_inputs.value(field))) {
-                const QSignalBlocker blocker(edit);
-                edit->setText(QString::number(row.value/(m_currentUnit==SmartTaxRequest::Yuan?1:10000),
-                    'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
-            }
-        }
+        ApplyAnnualComputedAmounts(result);
     }
     if(CurrentScenario().id=="property-rental") {
         if(m_authorization && !m_authorization->Allows("smart-tax")) {
