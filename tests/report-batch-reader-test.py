@@ -10,6 +10,22 @@ spec=importlib.util.spec_from_file_location('batch',Path(__file__).resolve().par
 batch=importlib.util.module_from_spec(spec);spec.loader.exec_module(batch)
 
 class ReaderTest(unittest.TestCase):
+    def test_four_real_sheets_classify_by_content(self):
+        book=Workbook();book.remove(book.active)
+        for i,title in enumerate(['资产负债表','利润表','现金流量表','科目余额表']):
+            sheet=book.create_sheet('Sheet'+str(i+1));sheet.append([title]);sheet.append(['编制单位：匿名企业'])
+        for scope in ('','financial-statements'):
+            file=self.inspect(book,scope);self.assertEqual(file['status'],'recognized')
+            self.assertEqual(file['inspection']['roles'],['balance','profit','cashflow','ledger'])
+            self.assertEqual(len(file['inspection']['sheets']),4)
+
+    def test_mixed_known_types_rejected_whole_in_single_scope(self):
+        book=self.invoice();book.create_sheet('资产负债表').append(['资产负债表'])
+        for scope in ('financial-statements','purchase-sales-invoices'):
+            file=self.inspect(book,scope);self.assertEqual(file['status'],'error')
+            self.assertNotIn('invoice',file['inspection']);self.assertEqual(file['inspection']['sheets'],[])
+            self.assertEqual(batch.selection_plan([file])['appendix'],[])
+        self.assertEqual(self.inspect(book)['status'],'recognized')
     def inspect(self,book,scope=''):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);path=root/'anonymous.xlsx';book.save(path)

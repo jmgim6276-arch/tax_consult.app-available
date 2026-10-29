@@ -43,6 +43,38 @@ class IntegratedReportTest : public QObject {
     IntegratedReportDraft Build(const IntegratedReportRequest& request){return IntegratedReportGenerator::Build(request,{},Seed);}
     void Save(const QString& name,const QString& text){QFile file(QDir(artifacts).filePath(name));QVERIFY(file.open(QIODevice::WriteOnly));QVERIFY(file.write(text.toUtf8())>0);}
 private slots:
+    void selectedRealReportsKeepEveryAppendixCell(){
+        QByteArray appendix;
+        for(int mask:{31,2,8,4,0}){
+            auto request=Request();request.includeFinancial=mask&1;request.includeTax=mask&2;request.includeInvoices=mask&4;request.includeClosure=mask&8;request.includeEquity=mask&16;
+            const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));
+            const auto cells=QJsonDocument(Section(draft,"appendix").nativeWordBlocks).toJson(QJsonDocument::Compact);QVERIFY(!cells.isEmpty());
+            if(appendix.isEmpty())appendix=cells;else QCOMPARE(cells,appendix);
+            for(const auto& section:draft.sections)if(section.id!="exchange")QVERIFY2(section.status=="ready",qPrintable(section.id+": "+section.message));
+            Save(QStringLiteral("selected-%1.html").arg(mask),draft.document);
+        }
+    }
+    void allGroupSelectionsKeepTemplateAndOnlySelectedBodies(){
+        const QMap<QString,int> bits{{"summary",1},{"financial",1},{"health",2},{"tax",2},{"invoices",4},{"closure",8},{"equity",16}};
+        for(int mask=0;mask<32;++mask){
+            auto request=Request(false);request.includeFinancial=mask&1;request.includeTax=mask&2;request.includeInvoices=mask&4;request.includeClosure=mask&8;request.includeEquity=mask&16;
+            const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QSet<QString> actual;
+            for(const auto& section:draft.sections)actual.insert(section.id);
+            QSet<QString> expected{"exchange"};for(auto it=bits.begin();it!=bits.end();++it)if(mask&it.value())expected.insert(it.key());
+            QCOMPARE(actual,expected);QCOMPARE(Section(draft,"exchange").status,QString("template"));
+            QVERIFY(draft.document.contains("data-exchange-field"));
+            auto changed=request;changed.includeTax=!request.includeTax;QTemporaryDir output;QString error;
+            QVERIFY(!IntegratedReportGenerator::Publish(changed,draft,output.filePath("stale.html"),{},error,true));
+        }
+    }
+    void attachmentsSurviveAllGroupsDisabled(){
+        auto request=Request(false);request.includeFinancial=request.includeTax=request.includeInvoices=request.includeClosure=request.includeEquity=false;
+        IntegratedReportAttachment item;item.path=Path(QStringLiteral("财报.xlsx"));item.module="financial-statements";request.attachments<<item;
+        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));
+        QCOMPARE(draft.sections.size(),2);QCOMPARE(Section(draft,"appendix").status,QString("ready"));
+        QVERIFY(Section(draft,"appendix").html.contains(QStringLiteral("资产负债")));
+        QCOMPARE(draft.sections.last().id,QString("exchange"));
+    }
     void invoiceTimestampPeriod_data(){
         QTest::addColumn<QString>("name");QTest::addColumn<QString>("expected");QTest::addColumn<bool>("confirm");
         QTest::newRow("month-end")<<QString("month-end")<<QString("2025-12-01 至 2025-12-31")<<false;
@@ -123,10 +155,10 @@ private slots:
         if(qgetenv("INTEGRATED_ORACLE_ROLE")=="independent"){IndependentOriginals();return;}
 #endif
         const auto request=Request();const auto draft=Build(request);Save("full-diagnostic.html",draft.document.isEmpty()?draft.error:draft.document);
-        QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));for(const auto& section:draft.sections)QVERIFY2(section.status=="ready",qPrintable(section.title+": "+section.message));
+        QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));for(const auto& section:draft.sections)QVERIFY2(section.status==(section.id=="exchange"?"template":"ready"),qPrintable(section.title+": "+section.message));
         QCOMPARE(draft.ReadyCount(),8);QVERIFY(draft.confirmationReasons.isEmpty());
         int chapters=0;auto matches=QRegularExpression("<section\\b[^>]*\\bdata-report-key=").globalMatch(draft.document);
-        while(matches.hasNext()){matches.next();++chapters;}QCOMPARE(chapters,8);
+        while(matches.hasNext()){matches.next();++chapters;}QCOMPARE(chapters,9);
         QVERIFY(Section(draft,"financial").html.contains("11.00"));QVERIFY(Section(draft,"financial").html.contains("9.00"));
 #ifdef INTEGRATED_REPORT_ORACLE
         QProcess reference;auto environment=QProcessEnvironment::systemEnvironment();
@@ -163,9 +195,9 @@ private slots:
         const QString destination=QDir(artifacts).filePath("企业综合分析报告.html");QVERIFY2(IntegratedReportGenerator::Publish(request,draft,destination,{},error),qPrintable(error));
     }
     void partialAndNoSuccessfulChapter(){
-        auto request=Request(false);auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),1);QCOMPARE(draft.document.count("data-status='missing'"),7);
-        request.includeEquity=false;draft=Build(request);QVERIFY(!draft.error.isEmpty());QVERIFY(draft.document.isEmpty());
-        request.includeEquity=true;request.shareholders[0].share=59;draft=Build(request);QVERIFY(!draft.error.isEmpty());QCOMPARE(Section(draft,"equity").status,QString("error"));
+        auto request=Request(false);auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));QCOMPARE(draft.ReadyCount(),1);QCOMPARE(draft.document.count("data-status='missing'"),6);
+        request.includeEquity=false;draft=Build(request);QVERIFY(draft.error.isEmpty());QCOMPARE(draft.ReadyCount(),0);QVERIFY(!draft.document.isEmpty());
+        request.includeEquity=true;request.shareholders[0].share=59;draft=Build(request);QVERIFY(draft.error.isEmpty());QCOMPARE(Section(draft,"equity").status,QString("error"));
         request=Request(false);request.financialFiles=QStringList{Path(QStringLiteral("损坏.xlsx"))};draft=Build(request);QVERIFY(draft.error.isEmpty());QCOMPARE(draft.ReadyCount(),1);QCOMPARE(Section(draft,"financial").status,QString("error"));QCOMPARE(Section(draft,"closure").status,QString("error"));
     }
     void nativeAppendixRetainsEverySourceCell(){

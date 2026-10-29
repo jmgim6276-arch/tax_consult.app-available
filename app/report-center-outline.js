@@ -87,6 +87,7 @@
             // resize-observer loop that repeatedly changes the iframe viewport.
             [250,1000,3000].forEach(delay => setTimeout(fit,delay));
             doc.querySelectorAll('details').forEach(node=>node.addEventListener('toggle',fit));
+            if(key==='exchange')doc.addEventListener('input',fit);
         }
         frame.addEventListener('load',prepare);
         window.addEventListener('resize',fit);

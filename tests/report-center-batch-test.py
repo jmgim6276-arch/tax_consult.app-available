@@ -10,6 +10,22 @@ spec.loader.exec_module(batch)
 
 
 class BatchStagingTest(unittest.TestCase):
+    def test_attachment_only_versions_do_not_block_generation(self):
+        files=[{'status':'recognized','inspection':{'roles':roles}} for roles in
+               (['balance','profit','cashflow'],['balance','profit','cashflow'],['ledger'],['ledger'])]
+        result=batch.selection_plan(files,analysis_roles=[])
+        self.assertTrue(result['ready']);self.assertEqual(result['financial'],[])
+        self.assertEqual(result['appendix'],[0,1,2,3])
+        self.assertFalse(batch.selection_plan(files,analysis_roles=['balance'])['ready'])
+        chosen=batch.selection_plan(files,{'balance':[0]},analysis_roles=['balance'])
+        self.assertTrue(chosen['ready']);self.assertEqual(chosen['financial'],[0])
+
+    def test_all_four_sheets_are_classified_even_from_financial_scope(self):
+        workbook={'sheets':[{'name':'Sheet'+str(i),'cells':[{'row':1,'column':1,'text':name}]}
+                  for i,name in enumerate(['资产负债表','利润表','现金流量表','科目余额表'])]}
+        result=batch.describe_workbook(workbook,'financial-statements')
+        self.assertEqual(result['roles'],['balance','profit','cashflow','ledger'])
+        self.assertEqual(len(result['sheets']),4)
     def test_missing_formula_cache_requires_reimport_but_cached_zero_does_not(self):
         for cached in (True,False):
             result=batch.describe_workbook({'sheets':[{'name':'资产负债表','cells':[],

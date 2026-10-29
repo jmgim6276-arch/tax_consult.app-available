@@ -12,7 +12,7 @@ class WordAcceptance:public QObject {
 public slots:
     void capture(const QUrl& url){opened<<url;}
 private slots:
-    void nativeInputsToEightChapterWord(){
+    void nativeInputsToNineChapterWord(){
         const QString root=QString::fromLocal8Bit(qgetenv("SYY_ACCEPTANCE_PACKAGE_ROOT"));
         const QString output=QString::fromLocal8Bit(qgetenv("SYY_ACCEPTANCE_OUTPUT"));QVERIFY(!root.isEmpty()&&!output.isEmpty());
         qApp->setStyle("Fusion");qApp->setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
@@ -35,8 +35,8 @@ private slots:
             for(auto* dialog:batch->findChildren<QDialog*>())if(dialog->isVisible())review=dialog;QVERIFY(review);
             int selected=-1;const auto files=batch->Catalog().value("files").toArray();
             for(int i=0;i<files.size();++i)for(const auto& source:files[i].toObject().value("sources").toArray())if(QFileInfo(source.toString()).fileName()==chosenFinancial)selected=i;
-            QVERIFY(selected>=0);const auto combos=review->findChildren<QComboBox*>();QVERIFY(combos.size()>=3);
-            for(int i=0;i<3;++i){const int option=combos[i]->findData(selected);QVERIFY(option>=0);combos[i]->setCurrentIndex(option);}
+            QVERIFY(selected>=0);const auto combos=review->findChildren<QComboBox*>();QVERIFY(combos.size()>=2);
+            for(int i=0;i<2;++i){const int option=combos[i]->findData(selected);QVERIFY(option>=0);combos[i]->setCurrentIndex(option);}
             review->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
             importTimer.restart();while(batch->Busy()&&importTimer.elapsed()<180000)QTest::qWait(30);
         }
@@ -45,7 +45,7 @@ private slots:
         report->findChild<AnalysisParametersWidget*>("integratedParameters")->SetParameters(parameters);
         auto* theme=report->findChild<QComboBox*>("integratedTheme");theme->setCurrentIndex(theme->findData("simple"));
         QVERIFY(!report->findChild<QComboBox*>("integratedFormat"));
-        report->findChild<QGroupBox*>("integratedEquity")->setChecked(true);auto* owners=report->findChild<QTableWidget*>("integratedShareholders");
+        report->findChild<QCheckBox*>("reportInclude_equity")->setChecked(true);auto* owners=report->findChild<QTableWidget*>("integratedShareholders");
         static_cast<QDoubleSpinBox*>(owners->cellWidget(0,1))->setValue(60);static_cast<QDoubleSpinBox*>(owners->cellWidget(1,1))->setValue(40);
         report->findChild<QPushButton*>("integratedGenerate")->click();QElapsedTimer htmlTimer;htmlTimer.start();
         while(htmlTimer.elapsed()<180000){QTest::qWait(30);
@@ -55,7 +55,7 @@ private slots:
         QFile html(opened.first().toLocalFile());QVERIFY(html.open(QIODevice::ReadOnly));const QByteArray htmlBytes=html.readAll();
         int chapterCount=0;auto chapterMatches=QRegularExpression("<section\\b[^>]*\\bdata-report-key=").globalMatch(QString::fromUtf8(htmlBytes));
         while(chapterMatches.hasNext()){chapterMatches.next();++chapterCount;}
-        QCOMPARE(chapterCount,8);QVERIFY(htmlBytes.contains(QStringLiteral("购买方名称").toUtf8()));
+        QCOMPARE(chapterCount,9);QVERIFY(htmlBytes.contains(QStringLiteral("购买方名称").toUtf8()));
         QVERIFY(!htmlBytes.contains(QStringLiteral("原行列范围").toUtf8()));
         QString frozenWordHtml;QJsonArray frozenAppendix;
         report->findChild<QPushButton*>("integratedGenerateWord")->click();QElapsedTimer timer;timer.start();
@@ -70,7 +70,7 @@ private slots:
         QVERIFY2(!report->property("reportCenterBusy").toBool(),"UI worker timeout");
         const QString status=report->findChild<QLabel*>("integratedReportStatus")->text();QVERIFY2(opened.size()==2,qPrintable(status));
         const QString path=opened.last().toLocalFile();QVERIFY(path.endsWith(".docx"));QZipReader zip(path);const QByteArray xml=zip.fileData("word/document.xml");
-        QVERIFY(xml.contains(" TOC "));QCOMPARE(xml.count("w:pStyle w:val=\"Heading1\""),8);
+        QVERIFY(xml.contains(" TOC "));QCOMPARE(xml.count("w:pStyle w:val=\"Heading1\""),9);
         // Legacy tax variants select different chart layouts. Compare against
         // this export's frozen source, never an earlier generation's count.
         QVERIFY(!frozenWordHtml.isEmpty());QByteArray reference;QString referenceError;QJsonObject snapshot;
@@ -89,19 +89,21 @@ private slots:
         QCOMPARE(actualAlts,expectedAlts); // Not only a total count: preserve every ordered image identity.
         QFile frozen(QDir(output).filePath("frozen-word-source.html"));QVERIFY(frozen.open(QIODevice::WriteOnly));frozen.write(frozenWordHtml.toUtf8());frozen.close();
         int expectedSourceTables=0;for(const auto& block:frozenAppendix)if(block.toObject().value("kind").toString()=="table")++expectedSourceTables;
-        const int appendixStart=xml.lastIndexOf("<w:pStyle w:val=\"Heading1\"");QVERIFY(appendixStart>=0);
-        QCOMPARE(xml.mid(appendixStart).count("<w:tbl>"),expectedSourceTables); // No horizontal duplication.
+        const int exchangeStart=xml.lastIndexOf("<w:pStyle w:val=\"Heading1\"");QVERIFY(exchangeStart>=0);
+        const int appendixStart=xml.lastIndexOf("<w:pStyle w:val=\"Heading1\"",exchangeStart-1);QVERIFY(appendixStart>=0);
+        QCOMPARE(xml.mid(appendixStart,exchangeStart-appendixStart).count("<w:tbl>"),expectedSourceTables); // No horizontal duplication.
+        QCOMPARE(xml.mid(exchangeStart).count("<w:tbl>"),2);QVERIFY(xml.contains(QStringLiteral("交流内容留存").toUtf8()));
         if(!pdfInput&&customInput.isEmpty())QCOMPARE(expectedSourceTables,4);
         QList<int> tableColumns;QXmlStreamReader reader(xml);int columns=0;
         while(!reader.atEnd()){reader.readNext();if(reader.isStartElement()&&reader.name()=="tbl")columns=0;
             if(reader.isStartElement()&&reader.name()=="gridCol")++columns;
             if(reader.isEndElement()&&reader.name()=="tbl")tableColumns<<columns;}
         QVERIFY(!reader.hasError());QVERIFY(tableColumns.size()>=4);
-        if(customInput.isEmpty()){QCOMPARE(tableColumns[tableColumns.size()-1],11);QCOMPARE(tableColumns[tableColumns.size()-2],11);}
+        if(customInput.isEmpty()){QCOMPARE(tableColumns[tableColumns.size()-3],11);QCOMPARE(tableColumns[tableColumns.size()-4],11);}
         QVERIFY(xml.contains(QStringLiteral("附件").toUtf8()));QVERIFY(xml.contains(QStringLiteral("经营优势与亮点").toUtf8()));
         QVERIFY(!report->findChild<QPushButton*>("integratedOpen"));
         QSaveFile evidence(QDir(output).filePath("native-word-result.json"));QVERIFY(evidence.open(QIODevice::WriteOnly));
-        evidence.write(QJsonDocument(QJsonObject{{"passed",true},{"source",QString::fromLocal8Bit(qgetenv("SYY_ACCEPTANCE_SOURCE"))},{"package",root},{"docx",path},{"financialInput",pdfInput?"pdf":"xlsx"},{"chapters",8},{"images",expectedImages},{"tables",xml.count("<w:tbl>")},{"uiStatus",status},{"screenshots",0},{"method","Same-source native MainWindow/ReportCenterPage; package inputs/runtime; actual Edge; image count checked against this export's frozen HTML"}}).toJson());QVERIFY(evidence.commit());
+        evidence.write(QJsonDocument(QJsonObject{{"passed",true},{"source",QString::fromLocal8Bit(qgetenv("SYY_ACCEPTANCE_SOURCE"))},{"package",root},{"docx",path},{"financialInput",pdfInput?"pdf":"xlsx"},{"chapters",9},{"images",expectedImages},{"tables",xml.count("<w:tbl>")},{"uiStatus",status},{"screenshots",0},{"method","Same-source native MainWindow/ReportCenterPage; package inputs/runtime; actual Edge; image count checked against this export's frozen HTML"}}).toJson());QVERIFY(evidence.commit());
         QDesktopServices::unsetUrlHandler("file");
     }
 };

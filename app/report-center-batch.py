@@ -53,12 +53,12 @@ def describe_workbook(workbook, declared_module=''):
                 roles.append(role)
         if not roles and '科目' in heading and ('期末余额' in heading or '本期发生' in heading):
             roles.append('ledger')
-        for match in re.finditer(r'编制单位\s*[:：]\s*([^\r\n]+)', heading):
+        for match in re.finditer(r'(?:编制单位|账套名称)\s*[:：]\s*([^\r\n]+)', heading):
             company = re.split(r'\s{2,}|\s+(?:单位|日期|期间|会计|报表|币种)\s*[:：]', match[1])[0].strip()
             if company and company not in result['companies']:
                 result['companies'].append(company)
         candidates = []
-        for row in ([] if declared_module == 'financial-statements' else first_rows):
+        for row in first_rows:
             headers = {re.sub(r'\s', '', v): c for (r, c), v in cells.items() if r == row}
             if '开票日期' not in headers or not any(k in headers for k in ('金额', '不含税金额')):
                 continue
@@ -159,10 +159,12 @@ def inspect_staged(result, runtime, declared_module=''):
                 workbook = response['workbook']
             item['inspection'] = describe_workbook(workbook, declared_module)
             roles = item['inspection']['roles']
-            if declared_module == 'financial-statements' and not any(role in roles for role in ('balance','profit','cashflow','ledger')):
-                item['inspection']['issues'].append('所选资料未识别为财务报表或余额表，请核对文件类型。')
-            if declared_module == 'purchase-sales-invoices' and 'invoice' not in roles:
-                item['inspection']['issues'].append('所选资料未识别为发票明细，请核对文件类型。')
+            finance = any(role in roles for role in ('balance','profit','cashflow','ledger'))
+            scope_error = ((declared_module == 'financial-statements' and ('invoice' in roles or not finance))
+                           or (declared_module == 'purchase-sales-invoices' and ('invoice' not in roles or finance)))
+            if scope_error:
+                item['inspection'] = {'roles': [], 'sheets': [], 'companies': [], 'issues': [
+                    '资料包含未授权或不符合声明的类型，整份文件未采用；请使用仅含当前授权类型的独立文件。']}
             if declared_module == 'purchase-sales-invoices':
                 item['inspection']['roles'] = [role for role in roles if role == 'invoice']
                 item['inspection']['companies'] = []
@@ -179,17 +181,20 @@ def inspect_staged(result, runtime, declared_module=''):
     for item in result['files']:
         invoice = item.get('inspection', {}).get('invoice')
         if invoice:
+            invoice['buyerNames'] = list(dict.fromkeys(row['buyerName'] for row in invoice['rows'] if row['buyerName']))
+            invoice['sellerNames'] = list(dict.fromkeys(row['sellerName'] for row in invoice['rows'] if row['sellerName']))
             invoice['rowCount'] = len(invoice.pop('rows'))
     return result
 
 
-def selection_plan(files, choices=None):
+def selection_plan(files, choices=None, analysis_roles=None):
     """Resolve analysis sources separately from the complete appendix inventory.
 
     Keys in choices are the visible classification rows, values are file indices.
     Financial overlap is never silently won by directory order or timestamps.
     """
     choices = choices or {}
+    needed = set(('balance','profit','purchase','sales') if analysis_roles is None else analysis_roles)
     excluded = choices.get('excluded', [])
     if not isinstance(excluded, list) or any(type(i) is not int or i < 0 or i >= len(files) for i in excluded):
         raise ImportFailure('排除资料的选择无效。')
@@ -229,20 +234,22 @@ def selection_plan(files, choices=None):
                 if not valid or files[i].get('status') == 'error':
                     raise ImportFailure('所选资料不符合该类别，请重新核对。')
             selected[role] = list(dict.fromkeys(requested))
-        elif role in ('balance', 'profit', 'cashflow') and len(permitted) > 1:
+        elif role in ('balance', 'profit') and role in needed and len(permitted) > 1:
             selected[role] = []
             problems.append({'role': role, 'candidates': permitted,
                              'reason': '存在多份同类财报，请核对企业、期间并选择采用版本。'})
         else:
             selected[role] = list(permitted)
-        if role in ('balance', 'profit', 'cashflow') and len(selected[role]) > 1:
+        if role in ('balance', 'profit') and role in needed and len(selected[role]) > 1:
             raise ImportFailure('每类财报只能选择一个分析版本，原资料仍可保留在附件。')
     if set(selected['purchase']) & set(selected['sales']):
         raise ImportFailure('同一发票文件不能同时作为进项和销项。')
     # The incumbent engine reads whole workbooks. Selecting a combined workbook
     # and an overlapping separate sheet would feed the same report twice.
-    financial = sorted(set(selected['balance'] + selected['profit']))
+    financial = sorted({index for role in ('balance','profit') if role in needed for index in selected[role]})
     for role in ('balance', 'profit'):
+        if role not in needed:
+            continue
         providers = [i for i in financial if role in files[i].get('inspection', {}).get('roles', [])]
         if len(providers) > 1:
             problems.append({'role': role, 'candidates': providers,
@@ -418,12 +425,12 @@ def main():
     try:
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode('utf8'))
         if request.get('action') == 'select':
-            result = {'status': 'ok', 'selection': selection_plan(request['files'], request.get('choices'))}
+            result = {'status': 'ok', 'selection': selection_plan(request['files'], request.get('choices'), request.get('analysisRoles'))}
         else:
             result = stage(request['sources'], request['stagingParent'])
             if request.get('runtimeRoot'):
                 result = inspect_staged(result, request['runtimeRoot'], request.get('declaredModule', ''))
-                result['selection'] = selection_plan(result['files'])
+                result['selection'] = selection_plan(result['files'], analysis_roles=request.get('analysisRoles'))
     except Exception as error:
         result = {'status': 'error', 'message': str(error) if isinstance(error, ImportFailure)
                   else '资料无法完整读取，请检查文件是否可用。'}

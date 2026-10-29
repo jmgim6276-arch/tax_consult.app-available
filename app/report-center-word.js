@@ -14,7 +14,7 @@
             await delay(100);
         }
         const chapters=Array.from(document.querySelectorAll('section.chapter'));
-        if(!chapters.length||chapters.length>8)throw new Error('报告章节结构无效');
+        if(!chapters.length||chapters.length>9)throw new Error('报告章节结构无效');
         let totalCells=0,totalImages=0,totalText=0;
         const consumed=new WeakSet();
         function consumeTree(node){
@@ -172,6 +172,9 @@
             }
             const blockTags=new Set(['DIV','P','LI','SECTION','ARTICLE','MAIN','HEADER','FOOTER','DETAILS','SUMMARY','DL','DT','DD','UL','OL','FIGURE','FIGCAPTION','PRE','TABLE','H1','H2','H3','H4','H5','H6','HR']);
             function walk(node){
+                if(node.nodeType===1&&key==='exchange'&&node.hasAttribute('data-exchange-field')){
+                    consumeTree(node);add({kind:'table',writingArea:true,rows:[[{text:node.innerText||''}]]});return;
+                }
                 if(node.nodeType!==1)return;
                 if(hidden(node)||icon(node)||['SCRIPT','STYLE','LINK','META','NOSCRIPT','TEMPLATE'].includes(node.tagName))return;
                 if(presentationBadge(node)){consumeBadge(node);return;}
@@ -254,7 +257,7 @@
             const node=rootWalker.currentNode;if(!node.textContent.trim())continue;
             let excluded=false;
             for(let parent=node.parentElement;parent;parent=parent.parentElement){
-                if(hidden(parent)||icon(parent)||['SCRIPT','STYLE','NOSCRIPT','TEMPLATE'].includes(parent.tagName)||parent.matches('nav.toc,footer details,.chapter-head>a')){excluded=true;break;}
+                if(hidden(parent)||icon(parent)||['SCRIPT','STYLE','NOSCRIPT','TEMPLATE'].includes(parent.tagName)||parent.matches('nav.toc,footer details,.chapter-head>a,.report-actions')){excluded=true;break;}
             }
             if(excluded)continue;
             rootTextNodes++;if(!consumed.has(node))throw new Error('外层报告包含尚未转换的可见文字，未输出不完整报告');

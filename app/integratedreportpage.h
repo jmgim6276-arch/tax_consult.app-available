@@ -47,30 +47,36 @@ public:
     explicit ReportCenterPage(WorkAuthorization* authorization,QWidget* parent=nullptr)
         : QWidget(parent),m_authorization(authorization?authorization:&m_developmentAuthorization) {
         setObjectName("reportCenterPage");
-        auto* layout=new QVBoxLayout(this);layout->setContentsMargins(24,16,24,16);layout->setSpacing(10);
+        auto* layout=new QVBoxLayout(this);layout->setContentsMargins(16,10,16,10);layout->setSpacing(6);
         auto* title=new QLabel(QStringLiteral("报告中心"),this);title->setObjectName("pageTitle");layout->addWidget(title);
         auto* description=new QLabel(QStringLiteral("上传同一企业的资料，填写股权信息，生成 HTML 或 Word 综合报告。未提供的章节会明确标注。"),this);
-        description->setObjectName("pageDescription");description->setWordWrap(true);layout->addWidget(description);
-        auto* body=new QWidget(this);auto* columns=new QHBoxLayout(body);columns->setContentsMargins(0,0,0,0);columns->setSpacing(20);
-        m_batch=new ReportBatchPanel(body);m_batch->SetAuthorization(m_authorization);columns->addWidget(m_batch,1);
+        description->setObjectName("pageDescription");description->hide();title->setToolTip(description->text());
+        auto* body=this;
+        m_batch=new ReportBatchPanel(body);m_batch->SetAuthorization(m_authorization);layout->addWidget(m_batch);
         QString runtime=QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT"));if(runtime.isEmpty())runtime=QCoreApplication::applicationDirPath();m_batch->SetRuntime(runtime);
-        auto* right=new QWidget(body);auto* inputs=new QVBoxLayout(right);inputs->setContentsMargins(0,0,0,0);inputs->setSpacing(10);columns->addWidget(right,1);
+        auto* right=this;auto* inputs=layout;
+        auto* groups=new QHBoxLayout;groups->addWidget(new QLabel(QStringLiteral("生成内容"),this));
+        const QStringList keys{"financial","tax","invoices","closure","equity"},labels{QStringLiteral("财务分析"),QStringLiteral("税务分析"),QStringLiteral("进销项分析"),QStringLiteral("企业科目建议"),QStringLiteral("股权结构")};
+        for(int i=0;i<keys.size();++i){auto* box=new QCheckBox(labels[i],this);box->setObjectName("reportInclude_"+keys[i]);box->setChecked(i<4);m_groups<<box;groups->addWidget(box);}groups->addStretch();layout->addLayout(groups);
         m_parameters=new AnalysisParametersWidget(right);m_parameters->setObjectName("integratedParameters");
         AnalysisParameters defaults;defaults.industry="software-internet";defaults.taxpayerType="small-scale";defaults.enterpriseSize="small-micro";defaults.region="town";
         m_parameters->SetParameters(defaults);inputs->addWidget(m_parameters);
+        m_parameters->findChild<QWidget*>("analysisParametersHeader")->hide();m_parameters->findChild<QWidget*>("analysisParametersBody")->layout()->setContentsMargins(8,2,8,6);
+        m_parameters->setStyleSheet("QWidget#integratedParameters{background:#f3f7fc;border:1px solid #ceddec;border-radius:6px}");
         m_theme=new QComboBox(this);m_theme->setObjectName("integratedTheme");for(const auto& theme:FinancialHtmlThemeOptions())m_theme->addItem(theme.label,theme.value);
         const int random=m_theme->findData("random");if(random>=0)m_theme->setCurrentIndex(random);
         m_hideCompany=new QCheckBox(QStringLiteral("隐藏公司名称"),this);m_hideCompany->setChecked(true);m_hideCompany->setToolTip(QStringLiteral("仅处理报告显示，保留原始资料。"));
-        m_equity=new QGroupBox(QStringLiteral("股权结构（选填）"),body);m_equity->setObjectName("integratedEquity");m_equity->setCheckable(true);
-        auto* equityLayout=new QVBoxLayout(m_equity);equityLayout->setContentsMargins(10,10,10,10);equityLayout->setSpacing(6);m_equity->setToolTip(QStringLiteral("填写1–10位股东，持股比例合计须为100%。"));
-        m_target=new QComboBox(m_equity);m_target->setObjectName("integratedTargetType");m_target->addItems({QStringLiteral("有限公司"),QStringLiteral("合伙企业")});equityLayout->addWidget(m_target);
+        m_equity=new QGroupBox(QStringLiteral("股权结构 · 勾选后填写"),body);m_equity->setObjectName("integratedEquity");
+        auto* equityLayout=new QVBoxLayout(m_equity);equityLayout->setContentsMargins(8,8,8,6);equityLayout->setSpacing(4);m_equity->setToolTip(QStringLiteral("填写1–10位股东，持股比例合计须为100%。"));
+        m_equity->setStyleSheet("QGroupBox#integratedEquity{background:#f1f9f8;border:1px solid #c6ddda;border-radius:6px;margin-top:14px}QGroupBox#integratedEquity::title{subcontrol-origin:margin;left:8px;padding:0 4px;color:#255c62}");
+        m_target=new QComboBox(m_equity);m_target->setObjectName("integratedTargetType");m_target->addItems({QStringLiteral("有限公司"),QStringLiteral("合伙企业")});
         m_shareholders=new QTableWidget(0,3,m_equity);m_shareholders->setObjectName("integratedShareholders");m_shareholders->setHorizontalHeaderLabels({QStringLiteral("股东身份"),QStringLiteral("持股比例（%）"),QStringLiteral("GP 普通合伙人")});
-        m_shareholders->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);m_shareholders->verticalHeader()->setDefaultSectionSize(26);m_shareholders->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);equityLayout->addWidget(m_shareholders);
+        m_shareholders->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);m_shareholders->horizontalHeader()->setFixedHeight(24);m_shareholders->verticalHeader()->setDefaultSectionSize(26);m_shareholders->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);m_shareholders->setMinimumHeight(76);equityLayout->addWidget(m_shareholders);
         auto* ownerActions=new QHBoxLayout;auto* add=new QPushButton(QStringLiteral("添加股东"),m_equity);add->setObjectName("integratedAddOwner");
         auto* remove=new QPushButton(QStringLiteral("删除所选股东"),m_equity);remove->setObjectName("integratedRemoveOwner");m_total=new QLabel(m_equity);
-        ownerActions->addWidget(add);ownerActions->addWidget(remove);ownerActions->addStretch();ownerActions->addWidget(m_total);equityLayout->addLayout(ownerActions);
-        AddOwner();AddOwner();m_equity->setChecked(false);inputs->addWidget(m_equity);inputs->addStretch();layout->addWidget(body,1);
-        m_message=new QLabel(QStringLiteral("可只提供部分资料；报告固定保留八个板块，分别说明生成状态。"),this);m_message->setObjectName("integratedReportStatus");m_message->setWordWrap(true);m_message->setTextInteractionFlags(Qt::TextSelectableByMouse);layout->addWidget(m_message);
+        ownerActions->addWidget(new QLabel(QStringLiteral("企业类型"),m_equity));ownerActions->addWidget(m_target);ownerActions->addWidget(add);ownerActions->addWidget(remove);ownerActions->addStretch();ownerActions->addWidget(m_total);equityLayout->insertLayout(0,ownerActions);
+        AddOwner();AddOwner();m_equity->setEnabled(false);inputs->addWidget(m_equity,1);
+        m_message=new QLabel(QStringLiteral("一次导入可自动识别多个工作表；所有保留资料进入附件，客户交流模板固定置于末尾。"),this);m_message->setObjectName("integratedReportStatus");m_message->setWordWrap(true);m_message->setTextInteractionFlags(Qt::TextSelectableByMouse);layout->addWidget(m_message);
         auto* actions=new QHBoxLayout;actions->addWidget(new QLabel(QStringLiteral("图文主题"),this));actions->addWidget(m_theme);actions->addWidget(m_hideCompany);actions->addStretch();
         m_generate=new QPushButton(QStringLiteral("生成HTML报告"),this);m_generate->setObjectName("integratedGenerate");m_generate->setMinimumHeight(40);
         m_generateWord=new QPushButton(QStringLiteral("生成Word报告"),this);m_generateWord->setObjectName("integratedGenerateWord");m_generateWord->setMinimumHeight(40);
@@ -79,7 +85,12 @@ public:
         m_batch->SetChanged([this]{Changed();const bool enabled=!m_job&&!m_batch->Busy();m_generate->setEnabled(enabled);m_generateWord->setEnabled(enabled);});
         connect(m_parameters,&AnalysisParametersWidget::ParametersChanged,this,[this]{Changed();});
         connect(m_theme,static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),this,[this]{Changed();});connect(m_hideCompany,&QCheckBox::toggled,this,[this]{Changed();});
-        connect(m_equity,&QGroupBox::toggled,this,[this]{Changed();});
+        for(auto* box:m_groups)connect(box,&QCheckBox::toggled,this,[this]{
+            Changed();m_equity->setEnabled(m_groups[4]->isChecked());QStringList needed;
+            if(m_groups[0]->isChecked()||m_groups[1]->isChecked()||m_groups[3]->isChecked())needed<<"balance";
+            if(m_groups[0]->isChecked()||m_groups[1]->isChecked())needed<<"profit";
+            if(m_groups[2]->isChecked())needed<<"purchase"<<"sales";m_batch->SetAnalysisRoles(needed);
+        });
         connect(m_target,static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),this,[this]{UpdateTotal();Changed();});
         connect(add,&QPushButton::clicked,this,[this]{if(m_shareholders->rowCount()<10){AddOwner();Changed();}});
         connect(remove,&QPushButton::clicked,this,[this]{if(m_shareholders->currentRow()>=0){m_shareholders->removeRow(m_shareholders->currentRow());UpdateTotal();Changed();}});
@@ -102,7 +113,7 @@ private:
         connect(share,static_cast<void(QDoubleSpinBox::*)(double)>(&QDoubleSpinBox::valueChanged),this,[this]{UpdateTotal();Changed();});connect(gp,&QCheckBox::toggled,this,[this]{Changed();});UpdateTotal();
     }
     void UpdateTotal(){
-        m_shareholders->setFixedHeight(32+qMax(3,m_shareholders->rowCount())*26);double total=0;for(int row=0;row<m_shareholders->rowCount();++row){total+=static_cast<QDoubleSpinBox*>(m_shareholders->cellWidget(row,1))->value();static_cast<QCheckBox*>(m_shareholders->cellWidget(row,2))->setEnabled(m_target->currentIndex()==1);}if(m_total)m_total->setText(QStringLiteral("比例合计：%1%").arg(total,0,'f',2));
+        double total=0;for(int row=0;row<m_shareholders->rowCount();++row){total+=static_cast<QDoubleSpinBox*>(m_shareholders->cellWidget(row,1))->value();static_cast<QCheckBox*>(m_shareholders->cellWidget(row,2))->setEnabled(m_target->currentIndex()==1);}if(m_total)m_total->setText(QStringLiteral("比例合计：%1%").arg(total,0,'f',2));
     }
     void Changed(){++m_sequence;m_reportPath.clear();if(m_job)m_job->cancelled->store(true);else if(m_message)m_message->setText(QStringLiteral("资料或参数已更新，请生成综合报告。"));}
     IntegratedReportRequest Request()const{
@@ -116,16 +127,21 @@ private:
             const auto names=file.value("sources").toArray();attachment.name=names.isEmpty()?QStringLiteral("资料"):names[0].toString();
             attachment.invoice=file.value("inspection").toObject().contains("invoice");
             attachment.module=attachment.invoice?"purchase-sales-invoices":"financial-statements";request.attachments<<attachment;
+            const auto info=file.value("inspection").toObject();for(const auto& company:info.value("companies").toArray())if(!company.toString().isEmpty())request.sourceCompanies<<company.toString();
+            const auto sides=m_batch->Selection().value("selected").toObject();QString side;
+            if(sides.value("purchase").toArray().contains(selected))side="buyerNames";else if(sides.value("sales").toArray().contains(selected))side="sellerNames";
+            if(!side.isEmpty())for(const auto& value:info.value("invoice").toObject().value(side).toArray()){const auto name=value.toString();if(!name.isEmpty()&&!request.sourceCompanies.contains(name))request.sourceCompanies<<name;}
         }
         const auto fingerprints=catalog.value("sourceFingerprints").toObject();
         for(auto it=fingerprints.begin();it!=fingerprints.end();++it)request.sourceFingerprints[it.key()]=it.value().toString();
         request.parameters=m_parameters->Parameters();request.hideCompany=m_hideCompany->isChecked();request.parameters.reportAppearance.financialHtmlTheme=m_theme->currentData().toString();request.parameters.reportAppearance.taxHtmlTheme=m_theme->currentData().toString();
         request.format=m_requestedFormat;
-        request.includeEquity=m_equity->isChecked();request.targetType=m_target->currentIndex();for(int row=0;row<m_shareholders->rowCount();++row){SmartTaxRequest::Shareholder owner;owner.type=static_cast<QComboBox*>(m_shareholders->cellWidget(row,0))->currentIndex();owner.share=static_cast<QDoubleSpinBox*>(m_shareholders->cellWidget(row,1))->value();owner.generalPartner=m_target->currentIndex()==1&&static_cast<QCheckBox*>(m_shareholders->cellWidget(row,2))->isChecked();request.shareholders<<owner;}
+        request.includeFinancial=m_groups[0]->isChecked();request.includeTax=m_groups[1]->isChecked();request.includeInvoices=m_groups[2]->isChecked();request.includeClosure=m_groups[3]->isChecked();
+        request.includeEquity=m_groups[4]->isChecked();request.targetType=m_target->currentIndex();for(int row=0;row<m_shareholders->rowCount();++row){SmartTaxRequest::Shareholder owner;owner.type=static_cast<QComboBox*>(m_shareholders->cellWidget(row,0))->currentIndex();owner.share=static_cast<QDoubleSpinBox*>(m_shareholders->cellWidget(row,1))->value();owner.generalPartner=m_target->currentIndex()==1&&static_cast<QCheckBox*>(m_shareholders->cellWidget(row,2))->isChecked();request.shareholders<<owner;}
         request.runtimeRoot=QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT"));if(request.runtimeRoot.isEmpty())request.runtimeRoot=QCoreApplication::applicationDirPath();request.authorization=m_authorization;request.authorizationRevision=m_authorization->Revision();return request;
     }
     void Start(){
-        if(m_job||m_batch->Busy())return;if(m_batch->HasFiles()&&!m_batch->Ready()){m_message->setText(QStringLiteral("请先核对资料版本、方向和读取状态。"));return;}const auto request=Request();if(!m_batch->HasFiles()&&!request.includeEquity){m_message->setText(QStringLiteral("请先上传财报、进销项明细，或勾选并填写股权结构。"));return;}
+        if(m_job||m_batch->Busy())return;if(m_batch->HasFiles()&&!m_batch->Ready()){m_message->setText(QStringLiteral("请先核对资料版本、方向和读取状态。"));return;}const auto request=Request();
         const quint64 sequence=++m_sequence;auto* task=new IntegratedReportTask(this);task->request=request;Run(task,sequence);
     }
     void Run(IntegratedReportTask* task,quint64 sequence){
@@ -133,7 +149,7 @@ private:
         connect(task,&QThread::finished,this,[this,task,sequence]{
             m_job=nullptr;m_generate->setEnabled(true);m_generateWord->setEnabled(true);m_cancel->hide();setProperty("reportCenterBusy",false);task->deleteLater();
             if(sequence!=m_sequence||task->cancelled->load()||m_authorization->Revision()!=task->request.authorizationRevision){m_message->setText(QStringLiteral("输入或授权已改变，本次结果作废，请重新生成。"));return;}
-            if(task->publishing){if(!task->published){m_message->setText(task->error);return;}m_reportPath=task->destination;m_message->setText(QStringLiteral("已生成 %1 / 8 个板块，其余章节已标注原因。\n%2").arg(task->draft.ReadyCount()).arg(m_reportPath));OpenReport();return;}
+            if(task->publishing){if(!task->published){m_message->setText(task->error);return;}m_reportPath=task->destination;int analysisCount=0;for(const auto& section:task->draft.sections)if(section.status!="template")++analysisCount;m_message->setText(QStringLiteral("已生成 %1 / %2 个资料板块，交流模板已附于末尾；未就绪章节已标注原因。\n%3").arg(task->draft.ReadyCount()).arg(analysisCount).arg(m_reportPath));OpenReport();return;}
             if(!task->draft.error.isEmpty()){m_message->setText(task->draft.error);return;}
             if(!task->draft.confirmationReasons.isEmpty()){
                 const auto request=task->request;const auto draft=task->draft;
@@ -156,7 +172,7 @@ private:
     void OpenReport(){if(!QDesktopServices::openUrl(QUrl::fromLocalFile(m_reportPath)))m_message->setText(QStringLiteral("报告已保存，默认应用未能打开，请从此位置打开：\n%1").arg(m_reportPath));}
     WorkAuthorization m_developmentAuthorization{false};WorkAuthorization* m_authorization;
     ReportBatchPanel* m_batch;AnalysisParametersWidget* m_parameters;QComboBox *m_theme,*m_target;QCheckBox* m_hideCompany;QString m_requestedFormat="html";
-    QGroupBox* m_equity;QTableWidget* m_shareholders;QLabel *m_total=nullptr,*m_message=nullptr;
+    QList<QCheckBox*> m_groups;QGroupBox* m_equity;QTableWidget* m_shareholders;QLabel *m_total=nullptr,*m_message=nullptr;
     QPushButton *m_generate=nullptr,*m_cancel=nullptr,*m_generateWord=nullptr;IntegratedReportTask* m_job=nullptr;quint64 m_sequence=0,m_observedRevision=0;QString m_outputDirectory,m_reportPath;
 };
 #endif
