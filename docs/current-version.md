@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-29 客户模板与离线分享：仅分析，方案待验收
+
+用户已明确上一阶段batch_05验收通过，记录于[Issue102](https://github.com/jmgim6276-arch/caishui-suiyue/issues/102#issuecomment-6491605309)。新的[Issue103](https://github.com/jmgim6276-arch/caishui-suiyue/issues/103)按用户要求先提交[分析及实施方案](report-center-customer-template-plan-20261029.md)，方案通过后才修改产品。已确认按财务/税务/进销项/科目建议/股权五组选择，未选正文及专属附件排除、共用资料保留，HTML交流可填写并另存完整文件；本期先离线文件分享。方案包含全宽资料区、下方参数与可局部滚动股权、统一导入菜单、末尾两空白交流子节及32种组合的验收范围。全不选生成交流空白模板等建议随本方案待整体验收，不视为已实施。
+
+本分析检查点 `checkpoint/20261029-report-center-customer-template-plan`，base/源码回退54670d95572a04465e9d71b7b4b8e3e9ae59990f；独立分支codex/report-center-customer-template-20261029，文档PR目标codex/report-center-batch-import-20261028，161→160→159→158→157→155未合入依赖保持。Runtime unchanged：92cd5d289793cf71f933fad25a60fa8de04891bb / 已验收batch_05，manifest c2dbd353533f91087f43638c1a186d7be25c893c66bacdaaa00184ba944961e7、EXE63da675d59f73924d6ec05b62993850d6a89028e6a67afba9c2454eb5757b2cc，本次两项哈希已只读核对。完整运行回退仍已验收05，旧Word反馈03继续保留。
+
+本次只有文档和静态核查：已有真实HTML约37.9MiB，8内嵌章节、50处内嵌加载依赖，未发现外部script/link/img等加载地址；源码已有EmbedAssets，但Word桥/写入器等仍有八章假设。此为方案证据，不等同新增功能、另存持久化、跨电脑兼容或新UI视觉通过。此前CI失败和交互/打印未验等原边界保留；本检查点CI另查。本轮无编译、运行包修改、产品实现或部署。下一步用户验收桌面“报告中心客户模板_分析及实施方案_20261029.txt”；确认后再认领实施及安排原生布局/新报告验证。
+
 ## 2026-10-29 报告中心批量资料内部验收交付
 
 交付检查点 `checkpoint/20261029-report-center-batch-delivery`，base/源码回退 `92cd5d289793cf71f933fad25a60fa8de04891bb`。本次仅测试及文档变更，Runtime unchanged：`92cd5d289793cf71f933fad25a60fa8de04891bb` / `checkpoint/20261029-report-center-period-pagination`；不以测试/文档head冒充EXE来源。[Draft PR161](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/161)仍叠加160→159→158→157→155，未合并。Issue102保持待用户验收反馈，不代表客户发行。
