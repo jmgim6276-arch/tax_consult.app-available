@@ -35,3 +35,11 @@
 源码回退2030657时另建工作区；运行回退整个旧统一02或各模块已记录候选。原分支、工作区、旧包、失败记录和私有样本全部保留。下一步完成整合PR合入及合后核对，再按实际整合提交准备配套候选运行验证；未验证前不得更新统一包身份。
 
 本次交付文档/凭证base与局部回退5373bf935c44b0ec4bf671ed5f97142141a2bd86，业务源码同该提交；整体回退仍2030657e。测试生成的report-oracle-output、sample-contracts.json及scenario-registry.json留在本地，不提交为产品源码。
+
+## 年薪自动回显与工资页签模块阶段（2026-10-29，未整合）
+
+[Issue104](https://github.com/jmgim6276-arch/caishui-suiyue/issues/104)已获用户方案确认及协调范围ACK。独立工作区 `C:/Users/22865/Documents/CaishuiDev/worktrees/annual-planning-20261029`，分支 `codex/annual-planning-20261029`，PR目标main；固定起点/源码回退 `a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943` / `checkpoint/20261023-three-modules-main`，已由Issue99及远端确认。模块检查点 `checkpoint/20261029-annual-live-deductions-tabs`。
+
+本分支确认配置后的年薪社保/公积金在停止输入约300ms后按原规划引擎自动回显，正式结果仍点测算后显示；单社保手填、旧任务/权限/规则隔离保留。工资分类11页签统一14px测量与绘制。原生定向14通过（其中一个槽内含88原工资基准）、Qt125/150%各5通过、九静态检查及增量业务EXE链接通过。两张真实Qt集成截图、首次失败、对象来源及未验范围见[模块交接](ui-redesign/ANNUAL_LIVE_DEDUCTIONS_20261029.md)。
+
+模块Runtime为 `pending:checkpoint/20261029-annual-live-deductions-tabs`，尚无新完整包/用户验收。本机链接EXE SHA256 `a94fd45d1312ba705449561f5d835141a0c434c0c55b06101bbc9f5a63c836ad` 不替代运行交付；统一旧02及上文manifest/EXE身份未变。已验报告05仍独立保留（运行源码92cd5d2、交付54670d9，未合链），本分支不叠加报告链。下一步核验模块Draft PR head/tag/实际CI并试用/协调独立组合候选，不覆盖05、不合并或发布。

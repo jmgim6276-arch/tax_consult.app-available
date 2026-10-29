@@ -1,0 +1,17 @@
+{
+  "configuration": "Qt5.9 / MinGW5.3 i686 business_engine Release -O2; no new compiler policy",
+  "sourceBase": "a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943",
+  "productSourceSha256": {
+    "app/smarttaxworkspace.cpp": "920b3e7f9efc9bd0581c284239ab8590f8fc36ca14a4786fdc6d5812e535e338",
+    "app/smarttaxworkspace.h": "755a0c5f1e81b82ccb58e3a5050a3ecb27fdda59c2033182510be2a1249de329",
+    "app/mainwindow.cpp": "d2e729467cb87407e68ec3ccf3f7a9cd0487f9768f138a47122f9eb931bf40d4"
+  },
+  "exeSha256": "a94fd45d1312ba705449561f5d835141a0c434c0c55b06101bbc9f5a63c836ad",
+  "freshObjects": [
+    "smarttaxworkspace.o",
+    "mainwindow.o",
+    "moc_smarttaxworkspace.o"
+  ],
+  "reusedDependencyBuild": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\integration-three-modules-20261023\\build\\business-integration",
+  "scope": "Incremental complete business EXE link. No package built or installed; no customer runtime or report05 changes."
+}
