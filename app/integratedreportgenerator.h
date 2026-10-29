@@ -15,6 +15,7 @@
 #include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QUuid>
+#include <QTime>
 #include <functional>
 #include <algorithm>
 #ifdef CAISHUI_BUSINESS_ENGINE
@@ -182,6 +183,11 @@ class IntegratedReportGenerator {
         for (const auto& records : {invoices.purchaseRecords,invoices.salesRecords}) for (const auto& row : records) {
             QString text = row.issueDate.trimmed(); text.replace('/', '-'); text.replace('.', '-');
             text.replace(QStringLiteral("年"),"-"); text.replace(QStringLiteral("月"),"-"); text.remove(QStringLiteral("日"));
+            // Exported invoice dates may include a local time. Accept the
+            // complete timestamp only; never truncate junk or shift its day.
+            const auto timestamp = QRegularExpression(QStringLiteral("^([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})[ T]([0-9]{2}):([0-9]{2}):([0-9]{2})$")).match(text);
+            if (timestamp.hasMatch() && QTime(timestamp.captured(2).toInt(), timestamp.captured(3).toInt(), timestamp.captured(4).toInt()).isValid())
+                text = timestamp.captured(1);
             QDate date;
             for (const auto& format : {"yyyy-MM-dd","yyyy-M-d","yyyyMMdd"}) {
                 date = QDate::fromString(text, format); if (date.isValid()) break;

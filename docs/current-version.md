@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-29 最终验收期间与附件分页收尾
+
+检查点 `checkpoint/20261029-report-center-period-pagination`，base/局部回退 `cc81c037c87bfea52b3d3739d01b6ea0fff98f15`，Draft PR161及未合入依赖不变。完整04已生成，Word150页/WPS152页，48表42图、目录2、保存重开；实际HTML/Word附件8357展示格对账通过，04及已验收回退03前后5572项通过。cc81 Source checks run40753938244成功，历史失败保留。
+
+04视觉仍FIX：90变化页实际读、62按旧图映射复用；PDF附件标题只带元数据及空尾续页需收尾。HTML8页定向读取证明所选宽表/续页可读，但封面发票时间戳未识别期间。现仅私有元数据支持严格日期+有效时分秒，不截垃圾、不转换时区；十组真实reader→Build正反例12P，未知部分仍触发确认。Word源表将前置元数据/业务头与首行绑定，少量空尾与最后非空行绑定，保留所有源格；Word20P0F0skip，实际取消已跑。完整程序和原生生成helper重新编译通过；05实际生成/有限视觉和桌面入口尚待完成。
+
+Runtime pending:`checkpoint/20261029-report-center-period-pagination`；04保留不交付，manifest `5948d812067bb6d6f4276b1fa0a0f012e5ea297a57ef7f3238eaae3bcd413ba1`，EXE `b430456f07d3ed67848fa6094ddc37b8242a70c26b9f3eff4fb6b81b513a790a`。下一候选独立batch_05，不复用04截图预算；完整回退仍已验收Word反馈03。正文旧图内裁切/重叠等范围外观察保留，不改财税计算或源文案；无合并、客户发布或清理。
+
 ## 2026-10-29 多层表头逐级证据修正
 
 检查点 `checkpoint/20261029-report-center-header-ancestors`，base/局部回退f563528a5c81f60f65727d27950262503fd90d11，Draft PR161和依赖不变。协调P2续审指出三层表头仅顶层合并时仍可能丢中间层；现在每一上级关系均须有本列证据，任一级未知即重复原业务多行。Python/C++保持一致；投影7P新增完整/仅顶层/无合并对照，真实327原行不变；Word回归记录在ancestor-header-results.txt。03固定f563528的业务全套32P，默认模式非独立oracle。

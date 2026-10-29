@@ -59,6 +59,25 @@ invoice("进项.xlsx", True)
 invoice("销项.xlsx", False)
 invoice("进项-跨期.xlsx", True, date="2026-01-05")
 invoice("进项-其他企业.xlsx", True, company="另一匿名企业")
+timestamp_cases = {
+    "month-end": ["2025-12-31 23:59:59", "2025-12-01 00:00:00", "2025-12-15T12:30:45"],
+    "cross-year": ["2026-01-01 00:00:00", "2025-12-31 23:59:59", "2025-12-15 12:00:00"],
+    "leap-day": ["2024-02-29 23:59:59"] * 3,
+    "bad-day": ["2025-02-29 12:00:00"] * 3,
+    "bad-hour": ["2025-12-05 24:00:00"] * 3,
+    "bad-minute": ["2025-12-05 12:60:00"] * 3,
+    "bad-second": ["2025-12-05 12:00:60"] * 3,
+    "trailing-junk": ["2025-12-05 12:00:00 garbage"] * 3,
+    "timezone": ["2025-12-05T23:30:00-05:00"] * 3,
+    "partial": ["2025-12-01 00:00:00", "2025-12-31 23:59:59", "unknown"],
+}
+for case, dates in timestamp_cases.items():
+    name = "invoice-timestamp-" + case + ".xlsx"
+    invoice(name, True)
+    timestamp_book = load_workbook(output / name)
+    for row, date in enumerate(dates, 2):
+        timestamp_book.active.cell(row, 2, date)
+    timestamp_book.save(output / name)
 (output / "损坏.xlsx").write_bytes(b"invalid synthetic workbook")
 
 def text_pdf(path, workbook):

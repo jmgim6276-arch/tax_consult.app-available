@@ -18,6 +18,21 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void appendixMetadataAndBlankTailStayWithData(){
+        QJsonArray rows;
+        for(int r=0;r<40;++r){QJsonArray row;row.append(QJsonObject{{"text",QString::number(r)}});
+            row.append(QJsonObject{{"text",r==0?QString("A"):r==1?QStringLiteral("编制单位：匿名企业"):r==2?QStringLiteral("项目"):r>=37?QString():QString("item%1").arg(r)}});
+            row.append(QJsonObject{{"text",r==0?QString("B"):r==2?QStringLiteral("本月金额"):r>=37?QString():QString("123.45")}});rows.append(row);}
+        QByteArray output;QString error;
+        QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"rows",rows}}}),output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);
+        const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
+        const auto parts=xml.split("<w:tr>");QCOMPARE(parts.size(),41);
+        for(int r:{0,1,2,36,37,38})QVERIFY(parts[r+1].section("</w:tr>",0,0).contains("<w:keepNext/>"));
+        for(int r:{3,20,39})QVERIFY(!parts[r+1].section("</w:tr>",0,0).contains("<w:keepNext/>"));
+        QCOMPARE(xml.count("<w:tblHeader/>"),1);QCOMPARE(xml.count("<w:tc>"),120);
+        for(int r=3;r<37;++r)QCOMPARE(xml.count(">item"+QString::number(r)+"</w:t>"),1);
+    }
     void appendixBusinessHeadersAndNumbers(){
         QJsonArray rows;
         const QList<QStringList> source={{"A","B","C","D"},{QStringLiteral("余额表"),"","",""},

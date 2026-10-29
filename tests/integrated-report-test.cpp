@@ -43,6 +43,25 @@ class IntegratedReportTest : public QObject {
     IntegratedReportDraft Build(const IntegratedReportRequest& request){return IntegratedReportGenerator::Build(request,{},Seed);}
     void Save(const QString& name,const QString& text){QFile file(QDir(artifacts).filePath(name));QVERIFY(file.open(QIODevice::WriteOnly));QVERIFY(file.write(text.toUtf8())>0);}
 private slots:
+    void invoiceTimestampPeriod_data(){
+        QTest::addColumn<QString>("name");QTest::addColumn<QString>("expected");QTest::addColumn<bool>("confirm");
+        QTest::newRow("month-end")<<QString("month-end")<<QString("2025-12-01 至 2025-12-31")<<false;
+        QTest::newRow("cross-year")<<QString("cross-year")<<QString("2025-12-15 至 2026-01-01")<<true;
+        QTest::newRow("leap-day")<<QString("leap-day")<<QString("2024-02-29 至 2024-02-29")<<true;
+        for(const auto& name:{"bad-day","bad-hour","bad-minute","bad-second","trailing-junk","timezone"})
+            QTest::newRow(name)<<QString(name)<<QStringLiteral("未识别开票期间")<<true;
+        QTest::newRow("partial")<<QString("partial")<<QStringLiteral("2025-12-01 至 2025-12-31（部分开票日期未识别）")<<true;
+    }
+    void invoiceTimestampPeriod(){
+        QFETCH(QString,name);QFETCH(QString,expected);QFETCH(bool,confirm);
+        auto request=Request();request.includeEquity=false;
+        request.invoiceFiles=QStringList{Path("invoice-timestamp-"+name+".xlsx"),QString()};
+        const auto draft=Build(request);QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));
+        QCOMPARE(Section(draft,"invoices").status,QString("ready"));
+        QCOMPARE(Section(draft,"invoices").period,expected);
+        QCOMPARE(!draft.confirmationReasons.isEmpty(),confirm);
+        if(confirm){QTemporaryDir out;QString error;QVERIFY(!IntegratedReportGenerator::Publish(request,draft,out.filePath("unconfirmed.html"),{},error));}
+    }
     void batchSnapshotAndOriginalHashesRejectSameSizeEdits(){
         QTemporaryDir temp;QVERIFY(temp.isValid());
         const QString original=temp.filePath("original.xlsx"),snapshot=temp.filePath("snapshot.xlsx");

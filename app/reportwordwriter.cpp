@@ -147,15 +147,24 @@ class Writer {
             const int width=landscape?14570:9638,colWidth=width/selected.size();
             QList<int> widths;if(source)widths=ReportAppendixLayout::Widths(rows,columns,width);
             else for(int col:selected){Q_UNUSED(col);widths<<colWidth;}
-            int estimatedHeight=0;
+            int estimatedHeight=0;QList<int> rowHeights;
             for(const auto& rowValue:rows){const auto row=rowValue.toArray();int lines=1;
                 for(int i=0;i<selected.size();++i){const int col=selected[i];if(col>=row.size())continue;
                     const auto text=row[col].toObject().value("text").toString();int cellLines=0;
                     for(const auto& line:text.split('\n'))cellLines+=qMax(1,(line.size()*190+qMax(1,widths[i]-100)-1)/qMax(1,widths[i]-100));
                     lines=qMax(lines,cellLines);
-                }estimatedHeight+=lines*240+80;
+                }const int height=lines*240+80;estimatedHeight+=height;rowHeights<<height;
             }
             const bool keepWhole=source&&estimatedHeight<(landscape?5000:9000);
+            const int leadRows=source?qMax(headerRows,ReportAppendixLayout::HeaderRows(rows)):headerRows;
+            int lastContent=rows.size()-1;
+            if(source)while(lastContent>=leadRows){
+                bool nonempty=false;const auto values=rows[lastContent].toArray();
+                for(int col=1;col<values.size();++col)nonempty=nonempty||!values[col].toObject().value("text").toString().trimmed().isEmpty();
+                if(nonempty)break;--lastContent;
+            }
+            int tailHeight=0;for(int row=qMax(0,lastContent);row<rowHeights.size();++row)tailHeight+=rowHeights[row];
+            const bool keepTail=source&&lastContent>=leadRows&&rows.size()-lastContent-1<=8&&tailHeight<=2500;
             QString table="<w:tbl><w:tblPr><w:tblW w:w=\""+QString::number(width)+"\" w:type=\"dxa\"/><w:tblBorders><w:top w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:left w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:bottom w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:right w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:insideH w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:insideV w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/></w:tblBorders><w:tblLayout w:type=\"fixed\"/><w:tblCellMar><w:top w:w=\"70\" w:type=\"dxa\"/><w:left w:w=\"75\" w:type=\"dxa\"/><w:bottom w:w=\"70\" w:type=\"dxa\"/><w:right w:w=\"75\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>";
             if(source){table.replace("w:w=\"70\"","w:w=\"40\"");table.replace("w:w=\"75\"","w:w=\"50\"");}
             for(int cellWidth:widths)table+="<w:gridCol w:w=\""+QString::number(cellWidth)+"\"/>";table+="</w:tblGrid>";
@@ -165,7 +174,7 @@ class Writer {
                 if(maxLength<400)table+="<w:cantSplit/>";
                 if(row<headerRows)table+="<w:tblHeader/>";table+="</w:trPr>";
                 for(int i=0;i<selected.size();++i){const int col=selected[i];const auto cell=col<values.size()?values[col].toObject():QJsonObject();const bool header=row==0||cell.value("header").toBool();
-                    const QString binding=((keepWhole&&row<rows.size()-1)||(source&&row<headerRows&&row<rows.size()-1)||(row==rows.size()-1&&keepNext))?QString("<w:keepNext/>"):QString();
+                    const QString binding=(((keepWhole||(source&&row<leadRows)||(keepTail&&row>=lastContent))&&row<rows.size()-1)||(row==rows.size()-1&&keepNext))?QString("<w:keepNext/>"):QString();
                     const QString spacing=source?QString("<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>"):QString();
                     table+="<w:tc><w:tcPr><w:tcW w:w=\""+QString::number(widths[i])+"\" w:type=\"dxa\"/>"+(header?"<w:shd w:val=\"clear\" w:fill=\"EDF4FB\"/>":"")+"<w:vAlign w:val=\"top\"/></w:tcPr>"+P(Runs(cell),"TableText",binding+spacing)+"</w:tc>";
                 }table+="</w:tr>";
