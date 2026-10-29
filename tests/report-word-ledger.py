@@ -45,7 +45,7 @@ for section in snapshot['sections']:
             rows=b['rows'];columns=max((len(r) for r in rows),default=0)
             if not columns:continue
             counts['sourceTables']+=1;counts['sourceCells']+=len(rows)*columns
-            groups=1 if columns<=cap else math.ceil((columns-1)/(cap-1))
+            groups=1 if b.get('sourceAppendix') or section['id']=='appendix' or columns<=cap else math.ceil((columns-1)/(cap-1))
             for group in range(groups):
                 if groups>1:take('p')
                 table=take('tbl');counts['nativeTables']+=1;actual=table.findall('w:tr',ns);assert len(actual)==len(rows)

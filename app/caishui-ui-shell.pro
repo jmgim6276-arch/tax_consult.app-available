@@ -171,6 +171,7 @@ HEADERS += procurementpanel.h
 
 HEADERS += reportcenterpage.h
 HEADERS += integratedreportdocument.h integratedreportgenerator.h integratedreportpage.h
+HEADERS += reportbatchimport.h reportbatchpanel.h reportinvoicebatch.h
 RESOURCES += reportcenter.qrc
 
 HEADERS += integratedreportblocks.h historicalreportblocks.h

@@ -631,6 +631,18 @@ Word 评分环改为包含中心分数与满分说明的完整 PNG，修复此�
 正式五节 `build/feedback03-verdict.md` 为有限 `ship`：F1／F2／F3均 resolved，无本批新增 material 回归。评审者逐张新看45张变化页，其余46页按 `build/feedback03-page-comparison.json` 的 matchingOldPage 复用旧93页视觉证据；匹配包括0.01pt精度的文字／字符几何、页尺寸、非文字对象与图流，页脚另核连续。不称本轮全新阅读91页。冻结身份见 `build/feedback03-capture/batch-pin.json` 与 page-index.json：source `f72945657a1a06806c8544af1fc1767641cd3e6e`，exact WPS DOCX `ae5ba0b3caaac989096f889a392789f92cb22b50ead59674b4cadeab65114ad4`，PDF `95563fbbf8b18434caae2b98d6235abbee43f607456c22891d46e24896416273`。
 
 Office回执分别位于 `build/feedback03-wps/result.json`、`build/feedback03-word/result.json`、`build/feedback03-wps-to-word/result.json`：WPS91页、34表、35图、目录物理第2页；trueWord raw88页、WPS副本转Word91页，均保存重开。NoPdf 不证明 Word 原生打印；有限结论不覆盖全部输入／主题、算法或法规审计。评分图、八章、原图、受限删除与附件坐标约束及继承源图边界保持。Runtime完整03仍绑定上述source，本轮最后文档提交不重建或改变runtime；不预填交付完成或未知文档SHA。本documenter未截图、渲染或读取客户文件，不修sidecar及Windows平台历史漂移。归档见 `build/binding-documenter-final.md`。
+### 2026-10-29 候选05附件与保留边界（当前局部覆盖）
+
+当前实现绑定 runtime/source `92cd5d289793cf71f933fad25a60fa8de04891bb`，沿用蓝白报告与原生可编辑表格，不新增设计系统。本节覆盖上述旧Word阶段的附件横向分组与格式下拉框描述；旧阶段视觉结论仍只绑定各自源码。当前界面采用[批量入口约定](.impeccable/surfaces/report-center-batch-20261028.md)中的两列与底部HTML／Word双按钮，普通正文宽表规则不因此改变。
+
+原生附件表格保持整表列结构，不横拆列，以列宽分配及单元格换行承载宽表。财务原表保留读取范围内所有原格、空行、原始元数据及表头行；重复业务表头不替代原始行。父表头覆盖关系仅来自真实合并元数据，缺少证据时保留原多行表头，不猜填父级。发票沿用专用列映射，不以此承诺所有源列都展示。
+
+标题、来源元数据与表头绑定首数据行；短空尾绑定末条有效数据，不通过删空行压缩页数。Word当前短尾绑定限最多8个空尾行且估算高度不超过2500 twips，不外推为所有长尾或高单元格均不分页。发票期间严格识别完整合法日期或时分秒合法的时间戳，不截断垃圾尾缀、不跨日换算；有无效日期时明确标注部分未识别。
+
+受限删除必须区分章节：仅删除 `equity` 中整个 `smart-tax-context` 参数面板，以及 `closure` 的指定来源说明句。`closure` 的“本次分析参数与口径”面板保留，其余正文、外层参数及声明保留；旧审查若误判closure面板应删除，不构成系统规则。此约束只适用于综合副本，不推广至独立报告。
+
+证据根为 `C:/Users/22865/Documents/paseo/artifacts/report-center-batch-20261028/candidate05`。`html-print-final/capture8/parent-review.json` 对实际Edge打印页1、2、83、84、99、100、120、121有限ship，覆盖封面期间、目录、发票整列、借贷父表头和财报元数据／续页；不是全124页或交互浏览器验收。WPS最终结论见同证据根的 `final-visual-review.md`：disposition为ship，仅覆盖已评分附件修复与期间显示。73张变化图全部实际阅读；其余82页按matchingOldPage追溯，其中22页来自候选04已读新图、60页来自候选01已读旧图，不能称155页全新阅读。155页页脚核对通过。R1在新143／145页确认标题、元数据、表头与首数据同页，R2在新149页确认空尾随末条有效合计收尾，均resolved。正文既有图内截字、拥挤、孤立编号与小标题分页仍为范围外限制，原空格占用空间保留，不宣称全本无缺陷、逐格视觉审计或Word与WPS分页一致。旧03结论只绑定旧源码。
+
 ## Do's and Don'ts
 
 ### Report Center · 2026-10-25（一阶段历史契约）

@@ -1,4 +1,5 @@
 #include "reportwordwriter.h"
+#include "reportappendixlayout.h"
 #include <QBuffer>
 #include <QImageReader>
 #include <QJsonArray>
@@ -94,7 +95,7 @@ class Writer {
     QMap<QString,QByteArray> files;
     QString body,rels;
     int bookmarks=0,images=0,cells=0,blocks=0,sectionImages=0;
-    bool landscape=false,largePlotPaper=false,financialChapter=false;
+    bool landscape=false,largePlotPaper=false,financialChapter=false,appendixChapter=false;
     QString error;
     QString Bookmark(const QString& text,const QString& anchor,int level,bool chapter=false,bool compact=false){
         const QString name=QString("report_%1").arg(++bookmarks);
@@ -135,22 +136,47 @@ class Writer {
         cells+=rows.size()*columns;
         // Repeated first columns are navigation aids, not additional source data.
         const int cap=landscape?10:7;
-        const int groups=columns<=cap?1:(columns-1+cap-2)/(cap-1);
+        const bool source=appendixChapter||block.value("sourceAppendix").toBool();
+        const int headerRows=source?qBound(1,block.value("repeatHeaderRows").toInt(1),qMin(13,rows.size())):1;
+        const int groups=source||columns<=cap?1:(columns-1+cap-2)/(cap-1);
         for(int group=0;group<groups;++group){
             QList<int> selected;
             if(groups==1){for(int col=0;col<columns;++col)selected<<col;}
             else{selected<<0;for(int col=1+group*(cap-1);col<qMin(columns,1+(group+1)*(cap-1));++col)selected<<col;
                 body+=P(Run(QStringLiteral("原表列组 %1 / %2，保留原行序；首列重复用于定位。").arg(group+1).arg(groups)),"Caption");}
             const int width=landscape?14570:9638,colWidth=width/selected.size();
+            QList<int> widths;if(source)widths=ReportAppendixLayout::Widths(rows,columns,width);
+            else for(int col:selected){Q_UNUSED(col);widths<<colWidth;}
+            int estimatedHeight=0;QList<int> rowHeights;
+            for(const auto& rowValue:rows){const auto row=rowValue.toArray();int lines=1;
+                for(int i=0;i<selected.size();++i){const int col=selected[i];if(col>=row.size())continue;
+                    const auto text=row[col].toObject().value("text").toString();int cellLines=0;
+                    for(const auto& line:text.split('\n'))cellLines+=qMax(1,(line.size()*190+qMax(1,widths[i]-100)-1)/qMax(1,widths[i]-100));
+                    lines=qMax(lines,cellLines);
+                }const int height=lines*240+80;estimatedHeight+=height;rowHeights<<height;
+            }
+            const bool keepWhole=source&&estimatedHeight<(landscape?5000:9000);
+            const int leadRows=source?qMax(headerRows,ReportAppendixLayout::HeaderRows(rows)):headerRows;
+            int lastContent=rows.size()-1;
+            if(source)while(lastContent>=leadRows){
+                bool nonempty=false;const auto values=rows[lastContent].toArray();
+                for(int col=1;col<values.size();++col)nonempty=nonempty||!values[col].toObject().value("text").toString().trimmed().isEmpty();
+                if(nonempty)break;--lastContent;
+            }
+            int tailHeight=0;for(int row=qMax(0,lastContent);row<rowHeights.size();++row)tailHeight+=rowHeights[row];
+            const bool keepTail=source&&lastContent>=leadRows&&rows.size()-lastContent-1<=8&&tailHeight<=2500;
             QString table="<w:tbl><w:tblPr><w:tblW w:w=\""+QString::number(width)+"\" w:type=\"dxa\"/><w:tblBorders><w:top w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:left w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:bottom w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:right w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:insideH w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:insideV w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/></w:tblBorders><w:tblLayout w:type=\"fixed\"/><w:tblCellMar><w:top w:w=\"70\" w:type=\"dxa\"/><w:left w:w=\"75\" w:type=\"dxa\"/><w:bottom w:w=\"70\" w:type=\"dxa\"/><w:right w:w=\"75\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>";
-            for(int col:selected){Q_UNUSED(col)table+="<w:gridCol w:w=\""+QString::number(colWidth)+"\"/>";}table+="</w:tblGrid>";
+            if(source){table.replace("w:w=\"70\"","w:w=\"40\"");table.replace("w:w=\"75\"","w:w=\"50\"");}
+            for(int cellWidth:widths)table+="<w:gridCol w:w=\""+QString::number(cellWidth)+"\"/>";table+="</w:tblGrid>";
             for(int row=0;row<rows.size();++row){const auto values=rows[row].toArray();table+="<w:tr><w:trPr>";
                 // Very tall cells must be allowed to split; ordinary rows stay together.
                 int maxLength=0;for(const auto& value:values)maxLength=qMax(maxLength,value.toObject().value("text").toString().size());
                 if(maxLength<400)table+="<w:cantSplit/>";
-                if(row==0)table+="<w:tblHeader/>";table+="</w:trPr>";
-                for(int col:selected){const auto cell=col<values.size()?values[col].toObject():QJsonObject();const bool header=row==0||cell.value("header").toBool();
-                    table+="<w:tc><w:tcPr><w:tcW w:w=\""+QString::number(colWidth)+"\" w:type=\"dxa\"/>"+(header?"<w:shd w:val=\"clear\" w:fill=\"EDF4FB\"/>":"")+"<w:vAlign w:val=\"top\"/></w:tcPr>"+P(Runs(cell),"TableText",row==rows.size()-1&&keepNext?QString("<w:keepNext/>"):QString())+"</w:tc>";
+                if(row<headerRows)table+="<w:tblHeader/>";table+="</w:trPr>";
+                for(int i=0;i<selected.size();++i){const int col=selected[i];const auto cell=col<values.size()?values[col].toObject():QJsonObject();const bool header=row==0||cell.value("header").toBool();
+                    const QString binding=(((keepWhole||(source&&row<leadRows)||(keepTail&&row>=lastContent))&&row<rows.size()-1)||(row==rows.size()-1&&keepNext))?QString("<w:keepNext/>"):QString();
+                    const QString spacing=source?QString("<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>"):QString();
+                    table+="<w:tc><w:tcPr><w:tcW w:w=\""+QString::number(widths[i])+"\" w:type=\"dxa\"/>"+(header?"<w:shd w:val=\"clear\" w:fill=\"EDF4FB\"/>":"")+"<w:vAlign w:val=\"top\"/></w:tcPr>"+P(Runs(cell),"TableText",binding+spacing)+"</w:tc>";
                 }table+="</w:tr>";
                 if(table.size()>64*1024*1024){error=QStringLiteral("Word表格正文超过支持范围，未截断输出。");return false;}
             }body+=table+"</w:tbl>"+P("<w:r><w:rPr><w:sz w:val=\"2\"/></w:rPr><w:t/></w:r>","Normal",(keepNext?QString("<w:keepNext/>"):QString())+"<w:spacing w:after=\"0\" w:line=\"20\" w:lineRule=\"exact\"/>");
@@ -178,6 +204,7 @@ public:
         for(int sectionIndex=0;sectionIndex<sections.size();++sectionIndex){
             const auto section=sections[sectionIndex].toObject();bool wide=false;
             financialChapter=section.value("id").toString()=="financial";largePlotPaper=financialChapter||section.value("id").toString()=="tax";sectionImages=0;
+            appendixChapter=section.value("id").toString()=="appendix";
             for(const auto& value:section.value("blocks").toArray())if(value.toObject().value("kind").toString()=="table")for(const auto& row:value.toObject().value("rows").toArray())wide=wide||row.toArray().size()>7;
             for(const auto& value:section.value("blocks").toArray())if(largePlotPaper&&value.toObject().value("kind").toString()=="image"){
                 const QByteArray header=QByteArray::fromBase64(value.toObject().value("png").toString().left(32).toLatin1());
@@ -196,7 +223,7 @@ public:
             for(int blockIndex=0;blockIndex<content.size();++blockIndex){
                 if(++blocks>MaxBlocks){error=QStringLiteral("Word内容超过支持范围，未截断输出。");break;}
                 const auto block=content[blockIndex].toObject();const QString kind=block.value("kind").toString();
-                const bool keepNext=blockIndex+1<content.size()?content[blockIndex+1].toObject().value("role").toString()=="closing":sectionIndex==sections.size()-1&&!snapshot.value("documentNotes").toArray().isEmpty();
+                const bool keepNext=(appendixChapter&&kind=="paragraph"&&blockIndex+1<content.size())||(blockIndex+1<content.size()?content[blockIndex+1].toObject().value("role").toString()=="closing":sectionIndex==sections.size()-1&&!snapshot.value("documentNotes").toArray().isEmpty());
                 if(kind=="heading"){
                     const int level=block.value("level").toInt();if(level<2||level>9){error=QStringLiteral("Word标题层级无效。");break;}
                     body+=Bookmark(block.value("text").toString(),block.value("anchor").toString(),level,false,financialChapter&&sectionImages==0);

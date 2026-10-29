@@ -9,6 +9,7 @@
 #include "reportwordwriter.h"
 #include "integratedwordrenderer.h"
 #include "wordrenderjob.h"
+#include "reportappendixlayout.h"
 
 class ReportWordTest:public QObject {
     Q_OBJECT
@@ -17,6 +18,75 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void appendixMetadataAndBlankTailStayWithData(){
+        QJsonArray rows;
+        for(int r=0;r<40;++r){QJsonArray row;row.append(QJsonObject{{"text",QString::number(r)}});
+            row.append(QJsonObject{{"text",r==0?QString("A"):r==1?QStringLiteral("编制单位：匿名企业"):r==2?QStringLiteral("项目"):r>=37?QString():QString("item%1").arg(r)}});
+            row.append(QJsonObject{{"text",r==0?QString("B"):r==2?QStringLiteral("本月金额"):r>=37?QString():QString("123.45")}});rows.append(row);}
+        QByteArray output;QString error;
+        QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"rows",rows}}}),output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);
+        const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
+        const auto parts=xml.split("<w:tr>");QCOMPARE(parts.size(),41);
+        for(int r:{0,1,2,36,37,38})QVERIFY(parts[r+1].section("</w:tr>",0,0).contains("<w:keepNext/>"));
+        for(int r:{3,20,39})QVERIFY(!parts[r+1].section("</w:tr>",0,0).contains("<w:keepNext/>"));
+        QCOMPARE(xml.count("<w:tblHeader/>"),1);QCOMPARE(xml.count("<w:tc>"),120);
+        for(int r=3;r<37;++r)QCOMPARE(xml.count(">item"+QString::number(r)+"</w:t>"),1);
+    }
+    void appendixBusinessHeadersAndNumbers(){
+        QJsonArray rows;
+        const QList<QStringList> source={{"A","B","C","D"},{QStringLiteral("余额表"),"","",""},
+            {QStringLiteral("科目编码"),QStringLiteral("科目名称"),QStringLiteral("期初余额"),""},
+            {"","",QStringLiteral("借方金额"),QStringLiteral("贷方金额")},{"1001",QStringLiteral("现金"),"128126.29","-0.10"}};
+        for(const auto& values:source){QJsonArray row;for(const auto& value:values)row.append(QJsonObject{{"text",value}});rows.append(row);}
+        QCOMPARE(ReportAppendixLayout::HeaderRows(rows),4);
+        const auto labels=ReportAppendixLayout::Labels(rows);
+        QCOMPARE(labels[2].toObject().value("text").toString(),QStringLiteral("期初余额\n借方金额"));
+        QVERIFY(!QJsonDocument(labels).toJson().contains(QStringLiteral("余额表").toUtf8()));
+        const auto repeated=ReportAppendixLayout::RepeatHeaders(rows);
+        QCOMPARE(repeated.size(),2);
+        QCOMPARE(repeated[0].toArray()[3].toObject().value("text").toString(),QString());
+        QCOMPARE(repeated[1].toArray()[3].toObject().value("text").toString(),QStringLiteral("贷方金额"));
+        QJsonArray threeLevels;
+        const QList<QStringList> levels={{"1",QStringLiteral("期初余额"),QStringLiteral("期初余额"),QStringLiteral("期末余额")},
+            {"2",QStringLiteral("本期金额"),"",QStringLiteral("本期金额")},
+            {"3",QStringLiteral("借方金额"),QStringLiteral("贷方金额"),QStringLiteral("借方金额")}};
+        for(const auto& values:levels){QJsonArray row;for(const auto& value:values)row.append(QJsonObject{{"text",value}});threeLevels.append(row);}
+        QCOMPARE(ReportAppendixLayout::RepeatHeaders(threeLevels).size(),3);
+        auto middle=threeLevels[1].toArray();middle[2]=QJsonObject{{"text",QStringLiteral("本期金额")}};threeLevels[1]=middle;
+        QCOMPARE(ReportAppendixLayout::RepeatHeaders(threeLevels).size(),1);
+        QCOMPARE(ReportAppendixLayout::Number(128126.29),QString("128126.29"));
+        QCOMPARE(ReportAppendixLayout::Number(-0.1),QString("-0.1"));
+        for(double value:{128126.29,-0.1,0.0,123456789012345.67,0.000000123456789})
+            QCOMPARE(ReportAppendixLayout::Number(value).toDouble(),value);
+        QByteArray output;QString error;
+        QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"rows",rows}}}),output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);
+        const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
+        QCOMPARE(xml.count("<w:tblHeader/>"),1);QCOMPARE(xml.count("<w:tr>"),5);
+        QCOMPARE(xml.count(">128126.29</w:t>"),1);
+        QCOMPARE(xml.count(">-0.10</w:t>"),1);
+        QJsonArray widthRows;
+        for(int r=0;r<30;++r)widthRows.append(QJsonArray{QJsonObject{{"text",QString::number(r)}},QJsonObject{{"text",""}},QJsonObject{{"text","-128126.29"}}});
+        const auto widths=ReportAppendixLayout::Widths(widthRows,3,14570);
+        QCOMPARE(widths[0],600);QVERIFY(widths[1]<widths[2]);QCOMPARE(widths[0]+widths[1]+widths[2],14570);
+        QJsonArray preserved=repeated;for(const auto& row:rows)preserved.append(row);
+        QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"repeatHeaderRows",2},{"rows",preserved}}}),output,error),qPrintable(error));
+        QBuffer extra(&output);extra.open(QIODevice::ReadOnly);QZipReader extraZip(&extra);
+        QCOMPARE(extraZip.fileData("word/document.xml").count("<w:tblHeader/>"),2);
+    }
+    void appendixKeepsAllColumnsAndRepeatsHeader(){
+        QJsonArray rows;for(int r=0;r<40;++r){QJsonArray row;for(int c=0;c<11;++c)row.append(QJsonObject{{"text",QString("r%1c%2").arg(r).arg(c)}});rows.append(row);}
+        QByteArray output;QString error;
+        QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"rows",rows}}}),output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);
+        const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
+        QCOMPARE(xml.count("<w:tbl>"),1);QCOMPARE(xml.count("<w:gridCol "),11);
+        QCOMPARE(xml.count("<w:tr>"),40);QCOMPARE(xml.count("<w:tblHeader/>"),1);
+        QVERIFY(xml.contains("w:orient=\"landscape\""));QVERIFY(!xml.contains(QStringLiteral("原表列组")));
+        for(int r=0;r<40;++r)for(int c=0;c<11;++c)QCOMPARE(xml.count(">"+QString("r%1c%2").arg(r).arg(c)+"</w:t>"),1);
+        QVERIFY(xml.contains("<w:gridCol w:w=\"600\"/>"));
+    }
     void sourceCardLabelsStayWithTheirContent(){
         const QString health=QStringLiteral("<div class='flex flex-col'><div class='flex items-center mb-2'><span class='text-green-500 font-medium'>税负率指标</span></div><p>维度说明内容。</p></div><p>独立说明。</p>");
         const QString tax=QStringLiteral("<div class='stat-card'><p>营业成本变动率</p><p>+11.11%</p><p>上期: 4.50万元 → 本期: 5.00万元</p></div><p>下一段内容。</p><ul><li class='flex'><span class='rounded-full' style='display:block;width:100px;height:60px'>1</span><p>需核查的完整说明。</p></li></ul>");

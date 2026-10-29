@@ -354,6 +354,14 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
 #endif
     }
 
+    // Report center's compact layout has a separately verified 768px minimum.
+    // Observe the stack so account and module navigation restore their limit.
+    const auto syncReportMinimum = [this]() {
+        setMinimumHeight(m_reportCenterPage && m_workspaceStack->currentWidget()==m_reportCenterPage ? 768 : 828);
+    };
+    connect(m_workspaceStack,&QStackedWidget::currentChanged,this,[syncReportMinimum](int){syncReportMinimum();});
+    syncReportMinimum();
+
     connect(m_moduleList, &QListWidget::currentRowChanged,
             this, &MainWindow::ActivateModule);
     connect(m_moduleList, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
