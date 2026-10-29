@@ -108,7 +108,7 @@ private slots:
         QFile style(":/styles/styles.qss");QVERIFY(style.open(QIODevice::ReadOnly));qApp->setStyleSheet(QString::fromUtf8(style.readAll()));
         QDesktopServices::setUrlHandler("file",this,"capture");
     }
-    void cleanup(){opened.clear();}
+    void cleanup(){opened.clear();QDesktopServices::setUrlHandler("file",this,"capture");}
     void cleanupTestCase(){QDesktopServices::unsetUrlHandler("file");}
     void unifiedInputsStayOnCenter(){
         MainWindow window;window.show();QVERIFY(center(window));center(window)->click();
@@ -124,13 +124,26 @@ private slots:
         QVERIFY(opened.isEmpty());
         for(auto* button:window.findChildren<QPushButton*>())QVERIFY(button->text()!=QStringLiteral("视频课程"));
     }
+    void failedDefaultOpenRetainsSavedReport(){
+        QTemporaryDir output;QVERIFY(output.isValid());MainWindow window;window.show();center(window)->click();
+        auto* report=page(window);report->SetOutputDirectory(output.path());equity(report);
+        // Qt returns false when a registered URL handler cannot be invoked.
+        // Exercise the real openUrl failure branch without changing OS defaults.
+        QDesktopServices::setUrlHandler("file",this,"missingAcceptanceHandler");
+        QTest::mouseClick(report->findChild<QPushButton*>("integratedGenerate"),Qt::LeftButton);finish(report);
+        const auto files=QDir(output.path()).entryList({"*.html"},QDir::Files);QCOMPARE(files.size(),1);
+        const QString path=QDir(output.path()).filePath(files.first());QVERIFY(QFileInfo(path).size()>0);
+        const QString status=report->findChild<QLabel*>("integratedReportStatus")->text();
+        QVERIFY2(status.contains(QStringLiteral("默认应用未能打开")),qPrintable(status));
+        QVERIFY(status.contains(path));QVERIFY(opened.isEmpty());
+    }
     void equityOnlyPublishesOneDocument(){
         QTemporaryDir output;QVERIFY(output.isValid());MainWindow window;window.show();center(window)->click();
         auto* report=page(window);report->SetOutputDirectory(output.path());equity(report);
         QTest::mouseClick(report->findChild<QPushButton*>("integratedGenerate"),Qt::LeftButton);finish(report);
         QCOMPARE(opened.size(),1);QVERIFY(opened.first().isLocalFile());
         QFile html(opened.first().toLocalFile());QVERIFY(html.open(QIODevice::ReadOnly));const QString text=QString::fromUtf8(html.readAll());
-        QCOMPARE(text.count("data-report-key="),8);QVERIFY(text.contains("data-report-key='equity' data-status='ready'"));
+        QCOMPARE(text.count(QRegularExpression("<section\\b[^>]*data-report-key=")),8);QVERIFY(text.contains("data-report-key='equity' data-status='ready'"));
         QCOMPARE(text.count("data-status='missing'"),7);QVERIFY(text.contains("srcdoc="));
         QCOMPARE(QDir(output.path()).entryList({"*.html"},QDir::Files).size(),1);
         QVERIFY(!report->findChild<QPushButton*>("integratedOpen"));

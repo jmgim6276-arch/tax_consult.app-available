@@ -1,5 +1,21 @@
 # 当前版本与下次续做
 
+## 2026-10-29 报告中心批量资料内部验收交付
+
+交付检查点 `checkpoint/20261029-report-center-batch-delivery`，base/源码回退 `92cd5d289793cf71f933fad25a60fa8de04891bb`。本次仅测试及文档变更，Runtime unchanged：`92cd5d289793cf71f933fad25a60fa8de04891bb` / `checkpoint/20261029-report-center-period-pagination`；不以测试/文档head冒充EXE来源。[Draft PR161](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/161)仍叠加160→159→158→157→155，未合并。Issue102保持待用户验收反馈，不代表客户发行。
+
+唯一该模块交付候选：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261028_report_center_batch_05`，manifest `c2dbd353533f91087f43638c1a186d7be25c893c66bacdaaa00184ba944961e7`，EXE `63da675d59f73924d6ec05b62993850d6a89028e6a67afba9c2454eb5757b2cc`。Qt5.9/MinGW5.3 i686 Release -O2无ffloat-store，worker和养老金503资源基线沿用已验收03。运行前、后、桌面实际启动后及协调独立5572项均通过；实际health/CHECK_COPY exit0。完整回退仍Word反馈03/source f72945657a1a06806c8544af1fc1767641cd3e6e，manifest 55e599f8df15dabab8d365a82c5dd4d3a4fad2591f8f109fc43a59dec288efc0、EXE 9171548713db36e49a6d4d3dd1f0fdbde6eaca50e4840e0f24a2b7f463de7ca5，本轮后验5572项通过；旧候选与失败不删除。
+
+桌面入口：`C:/Users/22865/Desktop/报告中心批量资料验收_20261029/启动报告中心.cmd`；同目录含校验入口、验收说明、匿名资料和真实/匿名HTML+Word样例。实际启动精确05 EXE并出现响应窗口，样例复制哈希核对通过。私有完整证据根 `C:/Users/22865/Documents/paseo/artifacts/report-center-batch-20261028/candidate05`。
+
+最终：实际full/xlsx/pdf各3P；Excel6868原格、PDF1334原格190数字、HTML/Word8357展示格一致；参考快照9149格42图精确对账。首次Word与参考XML相同，完整资料39/42图字节一致，另3图为词云/液体/DOM复采差异另核语义。实际Word raw151页/WPS155页47表42图，目录2及保存重开；交付WPS副本再由Word保存重开155页，匿名交付副本88页，两软件结构保持。
+
+WPS有限ship：73变化图全部实际读，82页追溯（22来自04、60来自01），155页页脚核验通过；标题首数据、空尾独立续页及发票期间修复已评分resolved。HTML实际Edge打印124页41横向，6517非空值找到；8页打印视觉有限ship。不是全155张新读或全124页视觉，也不是浏览器互动/Word原生打印验收。正文既有图内裁切/拥挤、孤立编号和原空网格空间占用保留为范围外限制，未改分析内容。
+
+日期12P、Word20P0F0skip含实际取消；最终UI15P含1366×768/100%、十股东、授权变化和Qt默认打开失败保留文件/路径提示。UI首轮裸字符串章节计数被CSS误命中，改为真实section匹配后15P，旧失败保留。批量13P、投影7P、reader4P、03业务32P及ZIP真实等价按原来源记账；32P非独立oracle。92cd CI Source checks 40816699398两次failure，jobs123259339519/123273988905无steps，首日志404，原因未知；当前交付检查点CI须另查，不能沿用cc81成功。
+
+实现与内部验收材料已备。下一步用户从上述桌面入口试用并反馈；不自动合并、客户发布、清理或扩改正文图表。逐项范围证据见[阶段记录](report-center-batch-import-20261028.md)。
+
 ## 2026-10-29 最终验收期间与附件分页收尾
 
 检查点 `checkpoint/20261029-report-center-period-pagination`，base/局部回退 `cc81c037c87bfea52b3d3739d01b6ea0fff98f15`，Draft PR161及未合入依赖不变。完整04已生成，Word150页/WPS152页，48表42图、目录2、保存重开；实际HTML/Word附件8357展示格对账通过，04及已验收回退03前后5572项通过。cc81 Source checks run40753938244成功，历史失败保留。
