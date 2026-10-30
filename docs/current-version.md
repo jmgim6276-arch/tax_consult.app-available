@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-10-30 客户管理v2私有桌面候选
+
+关联[Issue105](https://github.com/jmgim6276-arch/caishui-suiyue/issues/105)，新树分支codex/customer-management-report04-20261030、固定base/源码回退fde7e302526f496427ca3fc0a86ee4ca02c9d075，PR目标codex/report-center-customer-template-20261029及报告04前序未合依赖保持，不含PR164年薪或后来报告方向修改。拟检查点checkpoint/20261030-customer-desktop-v2-api。仅账号私有Client/Widget、定向tests/docs、新增customer-v2-*隔离脚本；无WorkAuthorization/MainWindow/moduleIds/.pro/全局样式改变。
+
+固定服务e9096c61334915ad5bf082c4009741a53e9a8590/[Draft PR106](https://github.com/jmgim6276-arch/caishui-suiyue/pull/106)，不是本仓历史四设备backend。实现v2手机号/一次24小时试用提示、两设备、后台换机/重注册、非空密码且无128位截断、64KiB JSON预算和旧DPAPI迁移。[本阶段记录](customer-management-v2-20261030.md)说明接口、真实测试和边界。
+
+完整账号业务helper与实际本机主程序Qt5.9/MinGW5.3 Release-O2已编，最终62P/0F（58功能+4无图几何）含4份匿名HTML/PPTX导出和无财务标记上传，几何为1248×828/1360×860、96DPI/DPR1；0图。内部组包/脚本/视觉尚待核定，Runtime pending:checkpoint/20261030-customer-desktop-v2-api。未连接生产scm、未迁移真实库或发布；旧报告04/年薪包不变，04 source1b4d793f62074ec3a10828c4424a9e61b065c17d及其清单保持，仍为完整运行回退。
+
+服务e909 GitHub checks三个failure原因未知；本桌面head CI另核。GCM无非交互凭据，连接器无tag写接口，协调ACK以固定SHA+远端checkpoint分支记录，annotated tag仅本地且远端tag待补，不把分支冒称tag。下一步固定新head审查与独立候选前后校验，通过无图几何后提交精确四图计划核定；不合并/部署/客户发行。
+
 ## 2026-10-30 核对流程修复04内部验收收尾
 
 拟文档交付检查点`checkpoint/20261030-report-center-review-delivery`，base/源码回退1b4d793f62074ec3a10828c4424a9e61b065c17d。Runtime verified且不随文档head改变：source1b4d793f62074ec3a10828c4424a9e61b065c17d / `checkpoint/20261030-report-center-review-empty-company`。独立完整包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261030_report_center_template_04`，manifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0，EXE1fe6fd02bff0956c6f8c5f408b95f06d2e69e79b16fd81d3afe9bcc023fa8577；Qt5.9/MinGW5.3 i686 Release-O2，无ffloat-store，worker/library/PPT及资料基线沿用已验收05。

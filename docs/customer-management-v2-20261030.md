@@ -1,0 +1,43 @@
+# 客户管理v2桌面与本机隔离验收
+
+关联[Issue105](https://github.com/jmgim6276-arch/caishui-suiyue/issues/105)，用户已授权先同步GitHub后实施。新桌面树固定base/源码回退 `fde7e302526f496427ca3fc0a86ee4ca02c9d075`，分支 `codex/customer-management-report04-20261030`，Draft PR目标 `codex/report-center-customer-template-20261029`，报告04及其未合入PR链保持；不包含PR164年薪或后来报告方向修改。
+
+## 服务与桌面合同
+
+使用[服务Draft PR106](https://github.com/jmgim6276-arch/caishui-suiyue/pull/106)固定 `e9096c61334915ad5bf082c4009741a53e9a8590`，依赖服务PR41。不是本仓历史四设备backend；不修改该backend冒充线上变更。新协议POST `/api/v2/register`、login、refresh、logout，GET session；全部路径无末尾斜杠。登录使用phone，account_id仅作原样字符串，不转数值或要求UUID；device_id仍为UUID。
+
+首次新手机号注册立即获得一次24小时试用，注册成功显示服务器到期时间并转登录。密码只要求非空和两次相同，不显示明文切换，不设置产品位数/组成规则。Qt输入框不在128位截断；序列化后的JSON请求统一64KiB预算，包含UTF8和转义开销，超限明确拒绝，不截密码。员工后台密码规则未改变。
+
+固定登记两台设备可以同时使用；普通退出只结束本机会话，保留安装身份/登记名额。换机只能由后台释放指定设备，客户端没有释放/重置凭证入口。忘记密码按后台删除登录身份→同号重新注册→后台核实恢复剩余权益，不重送试用、不延长原期限或绕过停用。
+
+五个moduleIds与WorkAuthorization/MainWindow/报告和年薪的保护接口保持。联网确认最多150秒单调有效期，并受服务器期限约束；请求失败或收到停用/撤销立即拒绝新工作。已有历史无起止日期授权按服务判定保留，但仍只给150秒在线新鲜度。15分钟访问令牌与30天刷新会话不能延长业务授权。
+
+DPAPI保留原安装UUID和设备secret；升级到v2时清掉旧协议refresh，要求密码登录，不复制/伪造新设备。刷新发送前先持久移除旧凭据，single-flight；响应丢失不重放。重新登录只替换本设备会话，不依赖测试重置数据。密码不持久化，API不接财务数据。
+
+## 实测与失败记录
+
+Qt5.9/MinGW5.3 i686 Release-O2完整 `business_engine account_client account_verification account_local_rehearsal` 实编；独立实际主程序 `business_engine account_client account_local_rehearsal` 同样已编，无QtTest或report_test_entry、无ffloat-store。实际程序的内部地址为127.0.0.1:18787，目标HTTPS scm只记后续部署配置，不向该域名创建测试账号。
+
+`tests/verify-customer-management-v2.py` 调用真实Qt/WinHTTP/DPAPI与隔离canonical service，58P/0F记录在 `build/customer-v2-verification/74d4e8632e53/receipt.json`，含双机/第三台/后台换A保B、到期续期、停用、重注册核实、长Unicode/空/确认密码、UTF8/JSON转义请求容量、历史无期限授权、旧DPAPI迁移、已消费refresh与丢回复、断网和实际完整主窗口权限保护。
+
+最终增加无图几何后 `build/customer-v2-verification/0af593911606/receipt.json` 实际62P/0F（58功能+4几何），四态实际尺寸1248×828/1360×860、96DPI、DPR1、账号控件全部在窗内且高度至少30px，0图。
+
+同次实际匿名Excel解析、财务/税务HTML和PPTX共四份导出通过，退出后文件保留；原有报告输出目录保持，本次生成合成报告记录在私有local-reports.json。只证明本次输入/格式与授权链路，不替代各报告oracle、完整报告中心或所有年薪回归。账号网络观察器白名单与财务路径标记检查通过，日志不保存密码/token或请求正文。
+
+失败保留：首轮缺DLL exitC0000135、0检查；第二轮Qt平台插件启动阻塞、0HTTP，手工仅停止该自有helper；补固定Qt插件路径后功能通过。无图几何首轮误将全局workspaceSearch的26px高度纳入账号控件断言，be3c3fbfccca为58P/4F；修正只测账号控件，没有改全局样式/搜索高度，最终62P如上。
+
+服务44P/0skip、协调受控交错4P续审关闭两处竞态；本仓开工/交接文档门禁与流程11P分别记账。服务e909 GitHub CI三个failure，原因未知；桌面本head提交后另核，不能用本机结果替代CI。
+
+## 内部候选与视觉
+
+`scripts/customer-v2-stage.py` 只从固定报告04清单校验继承program运行文件，换入本任务实际主程序，并带固定e909服务源码和专用启动器，不带数据库、凭据、旧种子或测试控制接口。独立目录，不覆盖04/年薪。`customer-v2-launch.py` 先核清单，仅绑定loopback独立端口，端口占用即失败；状态在包外受ACL保护，重复启动不清库、不重送试用、不重设密码。Windows Job只管理本次子进程，关闭客户端停止独立服务。启动、退出和前后校验记录需另核后才是完整候选通过。
+
+当前运行包待组装，Runtime pending。旧已验收报告04 source1b4d793f62074ec3a10828c4424a9e61b065c17d保持，manifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0，EXE1fe6fd02bff0956c6f8c5f408b95f06d2e69e79b16fd81d3afe9bcc023fa8577。
+
+视觉尚未捕获。计划只有Qt helper实际MainWindow中的注册/已登录两态×1248×828与1360×860；原1120被既有最小窗宽钳制，不声称1120实测。需固定源码/helper/实际EXE/服务身份、无图几何通过及协调核定后一次最多四张。helper不是实际交付EXE截图，未验生产后台浏览器或完整产品视觉。
+
+## 后续与上云边界
+
+服务已接入现有养老金草稿/发布模块并验证角色隔离，没有复制旧all-2025种子或修改客户端503数据。固定来源未找到独立社保app；社保现役数据、服务数据库/路径/commit仍待确认。scm现有路由不能直接覆盖。正式上云需确认部署身份、备份恢复演练、DNS/证书/代理与员工认证、升级过渡及真实服务器容量；本任务未部署、合并或客户发布。
+
+检查点 `checkpoint/20261030-customer-desktop-v2-api`；Git非交互认证与连接器tag写入限制沿用协调ACK：本地annotated tag、远端同名checkpoint分支及固定完整SHA，远端分支不是tag，远端tag待补。下一步固定桌面源码续审，组独立内部候选/验证脚本与四态视觉，再提供用户试用；源码回退fde7、完整运行回退保持原04。

@@ -26,10 +26,8 @@ public:
     QString DeviceId() const { return m_state.value("device_id").toString(); }
     void Login(const QString& username, const QString& password, const QString& deviceName);
     void Register(const QString& phone, const QString& password);
-    void Activate(const QString& token, const QString& password, const QString& phone = QString());
     void Check();
     void Logout();
-    void Release(const QString& deviceId);
     static QString StateDirectory(const QUrl& origin);
 signals:
     void Changed();
@@ -52,6 +50,7 @@ private:
     QString m_message;
     QString m_runUsername;
     QString m_registerPhone;
+    QString m_expectedPhone;
     AccountTransport* m_transport = nullptr;
     QTimer m_timer;
     bool m_started = false, m_loggedOut = false;
