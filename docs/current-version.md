@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-10-30 客户管理v2本机验收03收尾
+
+关联[Issue105](https://github.com/jmgim6276-arch/caishui-suiyue/issues/105)/[Draft PR165](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/165)，文档检查点checkpoint/20261030-customer-local-delivery-api，base/文档源码回退85df77c491edd07756d57fc9cf3ca5087e7a9793。Runtime verified且不随文档head改变：完整包source85df77c491edd07756d57fc9cf3ca5087e7a9793，实际EXE source85a828325767442c7d231565066b50e20b6f2ea8，服务e9096c61334915ad5bf082c4009741a53e9a8590。独立包C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261030_customer_v2_local_03，manifest b5222565e1bed966ff31d12401de11c06bcfe64afd6f2231a18bbf2089fd1125，EXE9d146b0993302a1f2122cbe2199ee7a08e21db4a0e1b1d72a4737b9dd6fb1773。Qt5.9/MinGW5.3 i686 Release-O2，actual business_engine/account_client/account_local_rehearsal；EXE无QtTest/report_test_entry，无ffloat-store。继承报告04清单program资料/worker/PPT/503资源，未混未整合年薪/Word方向修改。
+
+固定5608项前验、正常运行后、桌面实际入口后均通过。实际主窗口两次启动/响应/WM_CLOSE→launcher exit0、后台login/CSS200；复用失败02状态的owner凭据文件/密码hash及非空试用期限不变，非splash冒充主窗。桌面新入口C:/Users/22865/Desktop/客户管理本机验收_03_20261030/启动客户管理.cmd，亦实际两次开启精确主窗并正常关闭；首次创建独立owner后重复启动保持，不在日志/GitHub输出凭据。退出后本次服务停止、18787不留监听。隔离SQLite backup→restore19表，计数、授权/试用、owner hash、integrity及foreign_key均通过，非生产恢复。
+
+账号服务44P、Qt全链62P含4报告导出、启动器6P、流程11P分别记账；85a helper仅注册/已登录×1248×828/1360×860四图一次完成并全看，脚本更新不重拍，无实际EXE/后台/报告新增截图。协调固定head源码续审关闭发现；最终包协调独立核验与用户试用结论另记。所有私有证据在artifacts/customer-management-implementation-20261030，具体凭据及已保留失败见[实施记录](customer-management-v2-20261030.md)。local01/02保留不交付，原04/年薪入口与完整回退保持。
+
+本包仅当前电脑的loopback隔离验收，不能复制为跨电脑客户包。scm.uf-tree.com仅后续目标，未部署/改生产库或DNS，社保独立后台来源及现役部署身份仍未知。PR165/106 Draft未合；85df真实CI两项failure原因未知，本次文档head另核。GCM受限的远端checkpoint均为分支非tag、本地annotated tag保留，远端tag待补。协调已独立逐项核5608文件bytes/hash零差异、读恢复与桌面两次正常关闭回执，核定固定local03可供用户本机内部验收；用户尚未试用。实际上云另核服务器身份/备份/升级/容量，不因本机通过自动合并或发布。
+
 ## 2026-10-30 客户管理Windows本机启动适配
 
 同Issue105/Draft PR165，base/源码回退2bce172beb630c3fb36b759a824efff37afa3e3a，检查点checkpoint/20261030-customer-local-runtime-api。local02完整前验5608通过，但真实启动两次均因PID就绪超时、未起主EXE，smoke-evidence-02保留；失败期间owner与凭据持久保留，未改旧包。新真实子进程测试证实venv redirector PID与Python进程不同，另真实HTTP检查admin CSS404。先保2红失败再改用真实解释器+同venv依赖路径，PID/Job归属与bind记录一致；仅loopback启动器提供StaticFilesHandler。组包从固定Git对象取启动器，并核EXE复制前后不变。

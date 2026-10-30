@@ -1,5 +1,22 @@
 # 客户管理v2桌面与本机隔离验收
 
+当前可供核定的内部候选为local03；下方“待组/待验”的local01/02叙述均为保留的阶段历史。用户试用/正式部署仍未发生。
+
+## 最终本机候选回执
+
+- 桌面入口：`C:/Users/22865/Desktop/客户管理本机验收_03_20261030/启动客户管理.cmd`；同目录提供校验、打开本机后台和仅本机查看初始管理员登录信息的入口。凭据留在ACL保护的LocalAppData状态中，不在包/源码/公开回执。
+- 包：`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261030_customer_v2_local_03`，source85df77c491edd07756d57fc9cf3ca5087e7a9793、executableSource85a828325767442c7d231565066b50e20b6f2ea8、servicee9096c61334915ad5bf082c4009741a53e9a8590；manifest b5222565e1bed966ff31d12401de11c06bcfe64afd6f2231a18bbf2089fd1125、EXE9d146b0993302a1f2122cbe2199ee7a08e21db4a0e1b1d72a4737b9dd6fb1773。
+- 固定5608项校验 `local03-pre.json`、`local03-post-normal.json`、`local03-post-desktop.json` 均通过，清单未重写。实际程序不带测试入口；只有本机loopback例外，非正式客户分发。
+- `normal-close-evidence-03/receipt.json`：两次识别精确真实主窗口及响应，WM_CLOSE后launcher exit0、后台登录/CSS200；原02 owner文件/密码hash及非空试用起止不变。先前smoke-evidence-03仅splash阶段/受控终止，不作真实主窗证据；旧记录保留。
+- `desktop-entry-evidence-03/receipt.json`：从实际桌面CMD两次启动同一主窗口、正常关闭/exit0，首次初始化独立owner、第二次完整保留。没有新截图；辅助入口没有被用于输出凭据到工具日志。
+- `backup-restore-receipt.json`：隔离数据库backup及restore19表，计数、权限/试用字段、owner密码hash、一致性与外键全部通过；不是现役生产库恢复。
+
+上述证据相对根均为 `C:/Users/22865/Documents/paseo/artifacts/customer-management-implementation-20261030`。账号服务44P、Qt62P含匿名4报告导出、launcher6P、流程11P各有原日志。四图范围保持85a Qt helper，`capture-index.json`含精确尺寸/hash和实际查看记录，未扩展为实际EXE/后台/报告视觉。协调源码续审关闭所有本轮确定发现；最终包与用户验收分别记账。
+
+两仓Draft PR均未合入；服务e909三个、桌面85df两个GitHub checks实际failure、原因未知，本次文档head另核。本地通过不替代CI。远端checkpoint按协调ACK固定SHA+分支，非tag，annotated tag仅本地待后补远端。当前内测尚未上云或给客户发行，旧04/年薪包保留。
+
+协调最终独立核定：固定local03清单5608项bytes+SHA256全通过、0缺失差异，读19表恢复及桌面两次真实主窗正常关闭回执后，允许提供用户本机内部验收；不代表用户已验收或生产就绪。PRODUCT按协调限定只同步账号事实，旧版本/旧四设备压测数字保留历史属性，DESIGN和其他产品口径不改。
+
 关联[Issue105](https://github.com/jmgim6276-arch/caishui-suiyue/issues/105)，用户已授权先同步GitHub后实施。新桌面树固定base/源码回退 `fde7e302526f496427ca3fc0a86ee4ca02c9d075`，分支 `codex/customer-management-report04-20261030`，Draft PR目标 `codex/report-center-customer-template-20261029`，报告04及其未合入PR链保持；不包含PR164年薪或后来报告方向修改。
 
 ## 服务与桌面合同
