@@ -67,9 +67,12 @@ def main():
         target.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(path,target)
         if sha(target) != item['sha256']:
             raise RuntimeError('Copy changed concurrently')
+    executable_sha = sha(executable)
     shutil.copy2(executable,destination/'program/caishui-ui-shell.exe')
+    if sha(executable) != executable_sha or sha(destination/'program/caishui-ui-shell.exe') != executable_sha:
+        raise RuntimeError('Executable changed during staging')
     scripts = destination/'scripts'; scripts.mkdir()
-    shutil.copy2(repo/'scripts/customer-v2-launch.py',scripts/'customer-v2-launch.py')
+    (scripts/'customer-v2-launch.py').write_bytes(subprocess.check_output(['git','show',source+':scripts/customer-v2-launch.py'],cwd=repo))
     archive = subprocess.check_output(['git','archive',SERVICE,'account-service'],cwd=service)
     with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
         for member in bundle.getmembers():

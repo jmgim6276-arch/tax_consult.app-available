@@ -38,6 +38,8 @@ local01已组source85a、5608项、manifest95d2357a14960ee774adf797c5e98b9c4a4c9
 
 协调审查启动器P2：预检端口释放后，foreign服务可能抢占且返回health200，本child尚未失败退出便误启client。真实隔离foreign HTTP200+延迟失败子进程红测1F（launcher-red.log）已保存；现改为成功bind之后原子写私有ready文件，本次随机nonce+PID+port证明，父进程持续确认自有server、失败只停自有client。旧ready启动前清除，当前nonce匹配才清理；不把任意HTTP200当就绪。launcher-final4.log为4P（ready缺件/旧件/错身份、运行期服务退出、过早正常退出）。后续实际包进程/持久状态验收单列，不将这些受控测试冒称已跑完整启动。
 
+local02 source2bce，manifest8422cdee22c1db0c1250c3f74b23a98a2af58438a93a09f84f12a0035ae14698，5608项前验通过。真实启动两次均就绪超时、主EXE未启动，保留在私有smoke-evidence-02，冻结不交付。实测Windows venv redirector的Popen PID与实际Python PID不同，另原WSGI不提供admin CSS（真实HTTP404）；新增两项测试红2F后修复，launcher-runtime-green6.log为6P。现在直接运行实际base解释器，显式带同venv的Django依赖路径，保证PID/Job与bind证明一致；内部loopback才包装StaticFilesHandler，不改生产配置。组包从固定Git对象读取launcher，不依赖拷贝时可变工作区。local03仍待实际候选验证，不能把6P当成完整包通过。
+
 ## 后续与上云边界
 
 服务已接入现有养老金草稿/发布模块并验证角色隔离，没有复制旧all-2025种子或修改客户端503数据。固定来源未找到独立社保app；社保现役数据、服务数据库/路径/commit仍待确认。scm现有路由不能直接覆盖。正式上云需确认部署身份、备份恢复演练、DNS/证书/代理与员工认证、升级过渡及真实服务器容量；本任务未部署、合并或客户发布。

@@ -52,6 +52,20 @@ def configure(package, state):
     django.setup()
 
 
+def server_python():
+    # Windows venv python.exe is a redirector with a different PID from Python.
+    # Execute the real interpreter so the post-bind PID and owned handle match.
+    interpreter = Path(getattr(sys, '_base_executable', sys.executable)).resolve()
+    if not interpreter.is_file():
+        raise RuntimeError('The real Python interpreter could not be located')
+    return str(interpreter)
+
+
+def wrap_local_application(application):
+    from django.contrib.staticfiles.handlers import StaticFilesHandler
+    return StaticFilesHandler(application)
+
+
 def wait_service(server, state, nonce):
     ready = state / 'ready.private.json'
     for _ in range(100):
@@ -121,16 +135,19 @@ def main():
     parser.add_argument('--state', type=Path)
     parser.add_argument('--verify', action='store_true')
     parser.add_argument('--serve', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--python-site', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--smoke-seconds', type=int, help=argparse.SUPPRESS)
     args = parser.parse_args()
     package = args.package.resolve()
     if args.serve:
+        if args.python_site:
+            sys.path.insert(0, str(args.python_site.resolve()))
         configure(package, args.state.resolve())
         from account_service.wsgi import application
         class QuietHandler(WSGIRequestHandler):
             def log_message(self, format, *args):
                 pass
-        with make_server('127.0.0.1', PORT, application, handler_class=QuietHandler) as server:
+        with make_server('127.0.0.1', PORT, wrap_local_application(application), handler_class=QuietHandler) as server:
             nonce = os.environ.pop('SYY_CUSTOMER_V2_READY_NONCE', '')
             if not nonce:
                 raise RuntimeError('Owned readiness nonce is required')
@@ -190,7 +207,9 @@ def main():
     ready.unlink(missing_ok=True)
     try:
         with (state / 'server.log').open('ab') as log:
-            server = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '--package', str(package), '--state', str(state), '--serve'],
+            import django
+            python_site = str(Path(django.__file__).resolve().parent.parent)
+            server = subprocess.Popen([server_python(), str(Path(__file__).resolve()), '--package', str(package), '--state', str(state), '--serve', '--python-site', python_site],
                                       stdout=log, stderr=log, env=dict(os.environ, SYY_CUSTOMER_V2_READY_NONCE=nonce),
                                       creationflags=subprocess.CREATE_NO_WINDOW)
             job.add(server)

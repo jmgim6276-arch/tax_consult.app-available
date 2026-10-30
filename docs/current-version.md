@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-10-30 客户管理Windows本机启动适配
+
+同Issue105/Draft PR165，base/源码回退2bce172beb630c3fb36b759a824efff37afa3e3a，检查点checkpoint/20261030-customer-local-runtime-api。local02完整前验5608通过，但真实启动两次均因PID就绪超时、未起主EXE，smoke-evidence-02保留；失败期间owner与凭据持久保留，未改旧包。新真实子进程测试证实venv redirector PID与Python进程不同，另真实HTTP检查admin CSS404。先保2红失败再改用真实解释器+同venv依赖路径，PID/Job归属与bind记录一致；仅loopback启动器提供StaticFilesHandler。组包从固定Git对象取启动器，并核EXE复制前后不变。
+
+启动器定向6P/0F，包含真实进程PID和真实HTTP静态资源；app与85a仍无差异，原62P、EXE9d146b及helper77988e2b/85a四图证据保持，未重编/重拍。Runtime pending:checkpoint/20261030-customer-local-runtime-api，新local03待组及实际启动/关闭/重复持久状态/前后全项验证。local01/02冻结不交付，完整回退仍原报告04。下一步固定head续审并完成local03证据；无生产/合并/客户发行。
+
 ## 2026-10-30 客户管理启动器身份修复与有限视觉
 
 同Issue105/Draft PR165，base/源码回退85a828325767442c7d231565066b50e20b6f2ea8，检查点checkpoint/20261030-customer-launcher-identity-api。协调Spec指出预检端口释放后可能被foreign服务抢占，单health200不足以证明本child就绪；真实隔离foreign HTTP200红测1F已保留。现child真实bind后在ACL状态路径原子写本次随机nonce/PID/port，父进程核对且检查存活，启动前清旧ready、启动后持续监控，仅终止自有client/server。4项启动器定向测试通过，缺/旧/错ready、服务退出、过早正常退出不可冒充startup通过。
