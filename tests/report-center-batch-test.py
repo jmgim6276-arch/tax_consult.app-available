@@ -10,6 +10,143 @@ spec.loader.exec_module(batch)
 
 
 class BatchStagingTest(unittest.TestCase):
+    def test_empty_company_does_not_take_neighboring_metadata_as_its_name(self):
+        metadata=('会小企01表','会小企02表','2026年9月30日','2026-09','单位：元','元','万元','币种：人民币','编制日期：2026-09-30')
+        sheets=[{'name':'附件'+str(i),'cells':[{'row':1,'column':1,'text':'科目余额表'},
+            {'row':2,'column':1,'text':'编制单位：'},{'row':2,'column':6,'text':value}]} for i,value in enumerate(metadata)]
+        info=batch.describe_workbook({'sheets':sheets})
+        self.assertEqual(info['companies'],[])
+        self.assertTrue(batch.selection_plan([{'status':'recognized','inspection':info}],analysis_roles=[])['ready'])
+        valid='匿名会小企01表研究有限公司'
+        info=batch.describe_workbook({'sheets':[{'name':'余额表','cells':[{'row':1,'column':1,'text':'编制单位：'+valid}]}]})
+        self.assertEqual(info['companies'],[valid])
+
+    def test_invoice_choice_is_scoped_to_one_direction_and_remapped_by_hash(self):
+        sheets=[]
+        for i in range(4):
+            purchase=i<2;buyer,seller=('own','other') if purchase else ('other','own')
+            rows=[['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称'],
+                ['000001','2026-09-01',str(10+i),buyer,buyer,seller,seller]]
+            sheets.append({'name':'表'+str(i),'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate(rows,1) for c,v in enumerate(row,1)]})
+        files=[{'sha256':'same','status':'recognized','inspection':batch.describe_workbook({'sheets':sheets})}]
+        choices={'invoiceDirections':{'0:'+str(i):('purchase' if i<2 else 'sales') for i in range(4)},
+            'invoiceAnalysis':['0:0'],'invoiceAnalysisGroups':['0:purchase']}
+        plan=batch.selection_plan(files,choices,['purchase','sales'])
+        self.assertFalse(plan['ready']);self.assertTrue(any(p.get('direction')=='sales' for p in plan['problems']))
+        choices['invoiceAnalysis']+=['0:2'];choices['invoiceAnalysisGroups']+=['0:sales']
+        self.assertTrue(batch.selection_plan(files,choices,['purchase','sales'])['ready'])
+        remapped=batch.remap_choices([{'sha256':'new'},files[0]],{'hashes':['same'],'choices':choices})
+        self.assertEqual(remapped['invoiceAnalysisGroups'],['1:purchase','1:sales'])
+
+    def test_invoice_richer_sheet_is_not_a_wildcard_for_different_records(self):
+        headers=['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称']
+        base=[['000001','2026-09-01','10','own','匿名本方','other','匿名对方'],['000002','2026-09-02','20','own','匿名本方','other','匿名对方']]
+        def sheet(name,rows,extra=False):
+            data=[headers+(['商品'] if extra else [])]+[row+(['匿名商品'] if extra else []) for row in rows]
+            return {'name':name,'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate(data,1) for c,v in enumerate(row,1)]}
+        variations=[]
+        for col,value in ((1,'2026-09-03'),(2,'11'),(3,'different'),(0,'000009')):
+            changed=[row[:] for row in base];changed[0][col]=value;variations.append(changed)
+        variations.extend([list(reversed(base)),base+[base[0]],[[*base[0][:2],'',*base[0][3:]],base[1]]])
+        for rows in variations:
+            info=batch.describe_workbook({'sheets':[sheet('完整表',base,True),sheet('另一表',rows)]})
+            plan=batch.selection_plan([{'status':'recognized','inspection':info}],{'purchase':[0]},['purchase'])
+            self.assertFalse(plan['ready'])
+
+    def test_company_label_can_be_separate_without_erasing_valid_name_text(self):
+        name='匿名会小企研究有限公司'
+        info=batch.describe_workbook({'sheets':[{'name':'资产负债表','cells':[
+            {'row':1,'column':1,'text':'资产负债表'},{'row':2,'column':1,'text':'编制单位：'},
+            {'row':2,'column':2,'text':name},{'row':2,'column':5,'text':'会小企01表'}]}]})
+        self.assertEqual(info['companies'],[name])
+
+    def test_invoice_superset_auto_adopts_only_proven_complete_sheet(self):
+        def sheet(name,extra,amount='10'):
+            headers=['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称']
+            values=['000001','2026-09-01',amount,'own','匿名本方','other','匿名对方']
+            if extra:headers+=['货物或应税劳务名称'];values+=['匿名商品']
+            return {'name':name,'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate([headers,values],1) for c,v in enumerate(row,1)]}
+        for amount,expected in [('10',True),('11',False)]:
+            info=batch.describe_workbook({'sheets':[sheet('完整表',True),sheet('基础表',False,amount)]})
+            files=[{'status':'recognized','inspection':info}]
+            plan=batch.selection_plan(files,{'purchase':[0]},['purchase'])
+            self.assertEqual(plan['ready'],expected)
+            if expected:self.assertEqual(plan['selectedSheets']['purchase'],{'0':0})
+            self.assertEqual(plan['appendix'],[0]);self.assertEqual(len(info['sheets']),2)
+
+    def test_company_cell_does_not_absorb_neighboring_form_code(self):
+        sheets=[]
+        for i,title in enumerate(('资产负债表','利润表','现金流量表'),1):
+            sheets.append({'name':title,'cells':[{'row':1,'column':1,'text':title},
+                {'row':2,'column':1,'text':'编制单位：匿名测试企业'},
+                {'row':2,'column':4,'text':'会小企0'+str(i)+'表'}]})
+        info=batch.describe_workbook({'sheets':sheets})
+        self.assertEqual(info['companies'],['匿名测试企业'])
+        plan=batch.selection_plan([{'status':'recognized','inspection':info}],analysis_roles=['balance','profit'])
+        self.assertTrue(plan['ready']);self.assertEqual(plan['appendix'],[0])
+
+    def test_company_conflict_names_each_related_file_and_sheet(self):
+        files=[]
+        for i,name in enumerate(('匿名甲企业','匿名乙企业')):
+            info=batch.describe_workbook({'sheets':[{'name':'资产负债表','cells':[
+                {'row':1,'column':1,'text':'资产负债表'},{'row':2,'column':1,'text':'编制单位：'+name}]}]})
+            files.append({'status':'recognized','inspection':info})
+        plan=batch.selection_plan(files,analysis_roles=[])
+        issue=next(p for p in plan['problems'] if '企业名称' in p['reason'])
+        self.assertEqual(issue['candidates'],[0,1])
+        self.assertEqual({(s['file'],s['sheet']) for s in issue['sources']},{(0,0),(1,0)})
+        remaining=batch.selection_plan(files,{'excluded':[1]},[])
+        self.assertTrue(remaining['ready']);self.assertEqual(remaining['sourceCompanies'],['匿名甲企业'])
+
+    def test_append_remaps_decisions_by_hash_without_reusing_identity_groups(self):
+        previous={'hashes':['old-content'],'available':{'balance':False,'profit':False},'choices':{'balance':[],'profit':[],'purchase':[0],'sales':[],'invoiceDirections':{'0:0':'purchase'},'invoiceAnalysis':['0:0'],'invoiceAnalysisFiles':[0]}}
+        mapped=batch.remap_choices([{'sha256':'new-content'},{'sha256':'old-content'}],previous)
+        self.assertEqual(mapped['invoiceDirections'],{'1:0':'purchase'});self.assertEqual(mapped['invoiceAnalysisFiles'],[1]);self.assertEqual(mapped['invoiceAnalysis'],['1:0'])
+        self.assertNotIn('purchase',mapped);self.assertNotIn('balance',mapped);self.assertNotIn('identityScope',mapped)
+    def test_same_workbook_duplicate_financial_sheet_cannot_select_itself(self):
+        info=batch.describe_workbook({'sheets':[{'name':name,'cells':[{'row':1,'column':1,'text':'资产负债表'}]} for name in ('本期','上期')]})
+        files=[{'status':'recognized','inspection':info}]
+        for choices in (None,{'balance':[0]}):
+            result=batch.selection_plan(files,choices,analysis_roles=['balance']);self.assertFalse(result['ready'])
+            self.assertTrue(any('工作表' in x['reason'] for x in result['problems']))
+        self.assertTrue(batch.selection_plan(files,analysis_roles=[])['ready'])
+        chosen=batch.selection_plan(files,{'balance':[0],'sheets':{'balance':{'0':1}}},analysis_roles=['balance'])
+        self.assertTrue(chosen['ready']);self.assertEqual(chosen['selectedSheets']['balance'],{'0':1})
+        other={'status':'recognized','inspection':{'roles':['balance']}}
+        self.assertTrue(batch.selection_plan(files+[other],{'balance':[1]},analysis_roles=['balance'])['ready'])
+
+    def test_multiple_invoice_sheets_require_proven_identical_records(self):
+        def sheet(name,buyer,number):
+            rows=[['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称'],[number,'2026-09-01','10',buyer,buyer,'s','Seller']]
+            return {'name':name,'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate(rows,1) for c,v in enumerate(row,1)]}
+        for buyer,number,duplicate in [('a','0001',True),('a','0002',False),('b','0002',False)]:
+            info=batch.describe_workbook({'sheets':[sheet('一','a','0001'),sheet('二',buyer,number)]})
+            file={'status':'recognized','inspection':info};result=batch.selection_plan([file],{'purchase':[0]})
+            self.assertEqual(result['ready'],duplicate)
+            self.assertEqual({r['buyerName'] for r in info['invoice']['identityRows']},{'a',buyer})
+            batch.resolve_invoice_directions([file]);self.assertEqual(file['needsConfirmation'],buyer=='a')
+            if not duplicate and buyer=='a':self.assertTrue(batch.selection_plan([file],{'purchase':[0]},analysis_roles=[])['ready'])
+            if not duplicate and buyer=='a':
+                chosen=batch.selection_plan([file],{'purchase':[0],'invoiceAnalysis':['0:1']})
+                self.assertTrue(chosen['ready']);self.assertEqual(chosen['selectedSheets']['purchase'],{'0':1})
+            if buyer=='b':self.assertFalse(batch.selection_plan([file],{'purchase':[0]},analysis_roles=[])['ready'])
+
+    def test_attachment_only_versions_do_not_block_generation(self):
+        files=[{'status':'recognized','inspection':{'roles':roles}} for roles in
+               (['balance','profit','cashflow'],['balance','profit','cashflow'],['ledger'],['ledger'])]
+        result=batch.selection_plan(files,analysis_roles=[])
+        self.assertTrue(result['ready']);self.assertEqual(result['financial'],[])
+        self.assertEqual(result['appendix'],[0,1,2,3])
+        self.assertFalse(batch.selection_plan(files,analysis_roles=['balance'])['ready'])
+        chosen=batch.selection_plan(files,{'balance':[0]},analysis_roles=['balance'])
+        self.assertTrue(chosen['ready']);self.assertEqual(chosen['financial'],[0])
+
+    def test_all_four_sheets_are_classified_even_from_financial_scope(self):
+        workbook={'sheets':[{'name':'Sheet'+str(i),'cells':[{'row':1,'column':1,'text':name}]}
+                  for i,name in enumerate(['资产负债表','利润表','现金流量表','科目余额表'])]}
+        result=batch.describe_workbook(workbook,'financial-statements')
+        self.assertEqual(result['roles'],['balance','profit','cashflow','ledger'])
+        self.assertEqual(len(result['sheets']),4)
     def test_missing_formula_cache_requires_reimport_but_cached_zero_does_not(self):
         for cached in (True,False):
             result=batch.describe_workbook({'sheets':[{'name':'资产负债表','cells':[],

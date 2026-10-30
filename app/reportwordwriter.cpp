@@ -137,7 +137,7 @@ class Writer {
         // Repeated first columns are navigation aids, not additional source data.
         const int cap=landscape?10:7;
         const bool source=appendixChapter||block.value("sourceAppendix").toBool();
-        const int headerRows=source?qBound(1,block.value("repeatHeaderRows").toInt(1),qMin(13,rows.size())):1;
+        const int headerRows=block.value("writingArea").toBool()?0:source?qBound(1,block.value("repeatHeaderRows").toInt(1),qMin(13,rows.size())):1;
         const int groups=source||columns<=cap?1:(columns-1+cap-2)/(cap-1);
         for(int group=0;group<groups;++group){
             QList<int> selected;
@@ -169,11 +169,12 @@ class Writer {
             if(source){table.replace("w:w=\"70\"","w:w=\"40\"");table.replace("w:w=\"75\"","w:w=\"50\"");}
             for(int cellWidth:widths)table+="<w:gridCol w:w=\""+QString::number(cellWidth)+"\"/>";table+="</w:tblGrid>";
             for(int row=0;row<rows.size();++row){const auto values=rows[row].toArray();table+="<w:tr><w:trPr>";
+                if(block.value("writingArea").toBool())table+="<w:trHeight w:val=\"2000\" w:hRule=\"atLeast\"/>";
                 // Very tall cells must be allowed to split; ordinary rows stay together.
                 int maxLength=0;for(const auto& value:values)maxLength=qMax(maxLength,value.toObject().value("text").toString().size());
-                if(maxLength<400)table+="<w:cantSplit/>";
+                if(maxLength<400&&!block.value("writingArea").toBool())table+="<w:cantSplit/>";
                 if(row<headerRows)table+="<w:tblHeader/>";table+="</w:trPr>";
-                for(int i=0;i<selected.size();++i){const int col=selected[i];const auto cell=col<values.size()?values[col].toObject():QJsonObject();const bool header=row==0||cell.value("header").toBool();
+                for(int i=0;i<selected.size();++i){const int col=selected[i];const auto cell=col<values.size()?values[col].toObject():QJsonObject();const bool header=!block.value("writingArea").toBool()&&(row==0||cell.value("header").toBool());
                     const QString binding=(((keepWhole||(source&&row<leadRows)||(keepTail&&row>=lastContent))&&row<rows.size()-1)||(row==rows.size()-1&&keepNext))?QString("<w:keepNext/>"):QString();
                     const QString spacing=source?QString("<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>"):QString();
                     table+="<w:tc><w:tcPr><w:tcW w:w=\""+QString::number(widths[i])+"\" w:type=\"dxa\"/>"+(header?"<w:shd w:val=\"clear\" w:fill=\"EDF4FB\"/>":"")+"<w:vAlign w:val=\"top\"/></w:tcPr>"+P(Runs(cell),"TableText",binding+spacing)+"</w:tc>";
@@ -187,7 +188,7 @@ public:
         if(snapshot.value("schemaVersion").toInt()!=1||!snapshot.value("sections").isArray()||snapshot.value("sections").toArray().isEmpty()
                 ||!LegalJson(snapshot.value("cover"))||!LegalJson(snapshot.value("sections"))||!LegalJson(snapshot.value("globalContext"))||!LegalJson(snapshot.value("documentNotes"))){
             message=QStringLiteral("Word内容快照无效。");return false;}
-        const auto sections=snapshot.value("sections").toArray();if(sections.size()>8){message=QStringLiteral("Word章节数量无效。");return false;}
+        const auto sections=snapshot.value("sections").toArray();if(sections.size()>9){message=QStringLiteral("Word章节数量无效。");return false;}
         const auto cover=snapshot.value("cover").toObject();
         body+=P(Run(cover.value("title").toString(QStringLiteral("企业综合\n分析报告"))),"Title","<w:spacing w:before=\"1300\" w:after=\"400\"/>");
         body+=P(Run(cover.value("company").toString()),"Company","<w:spacing w:after=\"300\"/>");
@@ -214,7 +215,7 @@ public:
             const bool hasGlobal=sectionIndex==0&&!snapshot.value("globalContext").toString().isEmpty();
             if(hasGlobal)body+=P(Run(snapshot.value("globalContext").toString()),"Context","<w:pageBreakBefore/><w:keepNext/>");
             body+=Bookmark(section.value("title").toString(),section.value("id").toString(),1,!hasGlobal,financialChapter);
-            const QMap<QString,QString> labels{{"ready",QStringLiteral("已生成")},{"missing",QStringLiteral("缺少资料")},{"denied",QStringLiteral("未获授权")},{"error",QStringLiteral("生成失败")},{"partial",QStringLiteral("部分资料已展示")},{"inapplicable",QStringLiteral("不适用")}};
+            const QMap<QString,QString> labels{{"template",QStringLiteral("填写模板")},{"ready",QStringLiteral("已生成")},{"missing",QStringLiteral("缺少资料")},{"denied",QStringLiteral("未获授权")},{"error",QStringLiteral("生成失败")},{"partial",QStringLiteral("部分资料已展示")},{"inapplicable",QStringLiteral("不适用")}};
             const QString status=section.value("statusLabel").toString(labels.value(section.value("status").toString()));
             const QString context=section.value("context").toString();
             body+=P(Run(status+(status.isEmpty()||context.isEmpty()?QString():QStringLiteral(" ｜ "))+context),"Context",financialChapter?QString("<w:spacing w:line=\"240\" w:lineRule=\"auto\"/>"):QString());

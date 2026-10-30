@@ -22,6 +22,7 @@
 
 struct IntegratedReportAttachment {
     QString path, name, module, originalPath, snapshotHash;
+    QStringList originalPaths;
     bool invoice = false;
 };
 
@@ -30,12 +31,16 @@ struct IntegratedReportRequest {
     std::shared_ptr<QTemporaryDir> inputStorage;
     QList<IntegratedReportAttachment> attachments;
     QMap<QString,QString> sourceFingerprints;
+    QStringList sourceCompanies;
+    QJsonArray analysisSources;
+    QJsonArray sourceIdentities;
     QStringList financialFiles;
     QStringList invoiceFiles = QStringList{QString(), QString()};
     QStringList purchaseFiles, salesFiles;
     AnalysisParameters parameters;
     QString company;
     bool hideCompany = true;
+    bool includeFinancial = true, includeTax = true, includeInvoices = true, includeClosure = true;
     bool includeEquity = false;
     int targetType = 0;
     QList<SmartTaxRequest::Shareholder> shareholders;
@@ -144,6 +149,7 @@ public:
         return true;
     }
     static QString Status(const QString& status) {
+        if (status == "template") return QStringLiteral("填写模板");
         if (status == "partial") return QStringLiteral("部分资料已展示");
         if (status == "ready") return QStringLiteral("已生成");
         if (status == "denied") return QStringLiteral("未获授权");
@@ -161,23 +167,29 @@ public:
                 section.status = "error"; section.message = resourceError; section.html.clear();
             }
         }
-        if (!draft.ReadyCount()) {
+        bool hasTemplate=false;for(const auto& section:draft.sections)hasTemplate=hasTemplate||section.status=="template";
+        if (!draft.ReadyCount()&&!hasTemplate) {
             error = QStringLiteral("没有可生成的章节，请补充有效资料或检查组件。");
             for(const auto& section:draft.sections)if(section.status!="missing")error+='\n'+section.title+QStringLiteral("：")+section.message;
             return false;
         }
         QFile css(":/report-center/document.css"), outline(":/report-center/outline.js");
         if(!css.open(QIODevice::ReadOnly)||!outline.open(QIODevice::ReadOnly)){error=QStringLiteral("报告排版资源缺失。");return false;}
+        QStringList scope;const QMap<QString,QString> labels{{"financial",QStringLiteral("财务分析")},{"tax",QStringLiteral("税务分析")},
+            {"invoices",QStringLiteral("进销项分析")},{"closure",QStringLiteral("科目建议")},{"equity",QStringLiteral("股权结构")},
+            {"appendix",QStringLiteral("上传资料附件")},{"exchange",QStringLiteral("客户日常交流")}};
+        for(const auto& section:draft.sections)if(labels.contains(section.id))scope<<labels.value(section.id);
         QString html = QStringLiteral("<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>企业综合分析报告</title><style>")
             +QString::fromUtf8(css.readAll())+"</style></head><body><header class='cover'><div><h1>企业综合<br>分析报告</h1><p class='company'>"+draft.company.toHtmlEscaped()
-            +QStringLiteral("</p><p class='subtitle'>经营分析 · 财税风险 · 科目建议 · 股权结构</p><dl>");
+            +QStringLiteral("</p><p class='subtitle'>")+scope.join(QStringLiteral(" · ")).toHtmlEscaped()+"</p><dl>";
         QString financialPeriod,invoicePeriod;
-        for(const auto& section:draft.sections){if(section.id=="financial" || (section.id=="closure"&&financialPeriod.isEmpty()))financialPeriod=section.period;if(section.id=="invoices")invoicePeriod=section.period;}
-        html+="<div><dt>财务资料期间</dt><dd>"+(financialPeriod.isEmpty()?QStringLiteral("未提供／未识别"):financialPeriod.toHtmlEscaped())+"</dd></div>";
-        html+="<div><dt>发票资料期间</dt><dd>"+(invoicePeriod.isEmpty()?QStringLiteral("未提供／未识别"):invoicePeriod.toHtmlEscaped())+"</dd></div>";
+        bool showFinancial=false,showInvoices=false;
+        for(const auto& section:draft.sections){if(section.id=="financial"||section.id=="tax"||section.id=="closure"){showFinancial=true;if(financialPeriod.isEmpty())financialPeriod=section.period;}if(section.id=="invoices"){showInvoices=true;invoicePeriod=section.period;}}
+        if(showFinancial)html+="<div><dt>财务资料期间</dt><dd>"+(financialPeriod.isEmpty()?QStringLiteral("未提供／未识别"):financialPeriod.toHtmlEscaped())+"</dd></div>";
+        if(showInvoices)html+="<div><dt>发票资料期间</dt><dd>"+(invoicePeriod.isEmpty()?QStringLiteral("未提供／未识别"):invoicePeriod.toHtmlEscaped())+"</dd></div>";
         html+=QStringLiteral("<div><dt>出具日期</dt><dd>%1</dd></div></dl></div><div class='cover-foot'>本报告依据所提供资料生成，各章节保留自身资料期间与适用口径。</div></header>").arg(QDate::currentDate().toString("yyyy年MM月dd日"));
-        html+=QStringLiteral("<nav class='toc' id='report-toc' aria-label='报告目录'><h2>目录</h2><p>点击章节或子项目查看内容 · 目录列至二级</p><ol>");
-        const QStringList numbers{QStringLiteral("一"),QStringLiteral("二"),QStringLiteral("三"),QStringLiteral("四"),QStringLiteral("五"),QStringLiteral("六"),QStringLiteral("七"),QStringLiteral("八")};
+        html+=QStringLiteral("<div class='report-actions'><button type='button' id='report-save-copy'>另存完整报告</button><span id='report-save-status' role='status'>交流内容可填写；修改后请另存。</span></div><nav class='toc' id='report-toc' aria-label='报告目录'><h2>目录</h2><p>点击章节或子项目查看内容 · 目录列至二级</p><ol>");
+        const QStringList numbers{QStringLiteral("一"),QStringLiteral("二"),QStringLiteral("三"),QStringLiteral("四"),QStringLiteral("五"),QStringLiteral("六"),QStringLiteral("七"),QStringLiteral("八"),QStringLiteral("九")};
         for(int index=0;index<draft.sections.size();++index){
             const auto& section=draft.sections[index];
             html+="<li><a href='#chapter-"+section.id+"'>"+numbers.value(index,QString::number(index+1))+QStringLiteral("、")+section.title.toHtmlEscaped()
@@ -205,7 +217,8 @@ public:
             QFile file(licenses.next());
             if (file.open(QIODevice::ReadOnly)) html += "<pre>" + QString::fromUtf8(file.readAll()).toHtmlEscaped() + "</pre>";
         }
-        html += "</details></footer><script>"+QString::fromUtf8(outline.readAll())+"</script></body></html>";
+        QFile exchange(":/report-center/exchange.js");if(!exchange.open(QIODevice::ReadOnly)){error=QStringLiteral("报告另存组件缺失。");return false;}
+        html += "</details></footer><script>"+QString::fromUtf8(outline.readAll())+"</script><script>"+QString::fromUtf8(exchange.readAll())+"</script></body></html>";
         draft.document = html;
         return true;
     }

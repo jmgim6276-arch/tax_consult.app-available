@@ -18,6 +18,14 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void nineChaptersAndEditableEmptyWritingAreas(){
+        auto snapshot=Snapshot({QJsonObject{{"kind","table"},{"writingArea",true},{"rows",QJsonArray{QJsonArray{QJsonObject{{"text",""}}}}}}});
+        QJsonArray sections;for(int i=0;i<9;++i)sections.append(snapshot.value("sections").toArray().first());snapshot["sections"]=sections;
+        QByteArray output;QString error;QVERIFY2(ReportWordWriter::Build(snapshot,output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);const QByteArray xml=zip.fileData("word/document.xml");
+        QCOMPARE(xml.count("<w:tbl>"),9);QCOMPARE(xml.count("<w:trHeight w:val=\"2000\" w:hRule=\"atLeast\"/>"),9);
+        sections.append(sections.first());snapshot["sections"]=sections;QVERIFY(!ReportWordWriter::Build(snapshot,output,error));
+    }
     void appendixMetadataAndBlankTailStayWithData(){
         QJsonArray rows;
         for(int r=0;r<40;++r){QJsonArray row;row.append(QJsonObject{{"text",QString::number(r)}});
