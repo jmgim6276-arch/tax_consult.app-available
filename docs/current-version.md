@@ -1,5 +1,19 @@
 # 当前版本与下次续做
 
+## 2026-10-30 核对流程修复04内部验收收尾
+
+拟文档交付检查点`checkpoint/20261030-report-center-review-delivery`，base/源码回退1b4d793f62074ec3a10828c4424a9e61b065c17d。Runtime verified且不随文档head改变：source1b4d793f62074ec3a10828c4424a9e61b065c17d / `checkpoint/20261030-report-center-review-empty-company`。独立完整包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261030_report_center_template_04`，manifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0，EXE1fe6fd02bff0956c6f8c5f408b95f06d2e69e79b16fd81d3afe9bcc023fa8577；Qt5.9/MinGW5.3 i686 Release-O2，无ffloat-store，worker/library/PPT及资料基线沿用已验收05。
+
+用户03反馈的邻格表号污染、空编制单位元数据、空关联来源已修复；严格完整覆盖的发票Sheet自动采用，真正差异仍待选。默认仅待处理项，可展开全部，一次综合财报选择带出另一类未选表，应用后重算；权限/身份/来源冻结不绕过。模型25P、生产reader21P、UI20P；ffede的综合48P/1专用oracle skip按原提交继承，未冒称本次重跑。协调源审P2续审关闭。[反馈实施记录](report-center-review-feedback-20261030.md)包含各红绿与真实路径。
+
+04自身5581项运行前/后/桌面启动后均通过，实际CHECK_COPY及桌面校验exit0，实际EXE health/install exit0。用户原7文件同源MainWindow路径HTML+Word3P（49表42图），匿名四表另3P（37表34图）；不是打包EXE报告操作自动化。实际Word/冻结参考XML相同、有序块/格/图对账通过，原随机图差异单列；Excel6868原格、PDF1334格/190数值、实际首HTML及DOCX8357展示格通过。PDF独立原reader模型为历史复用，仅在3原PDF SHA逐一不变后比较新04输出，不称本次新reader模型生成。
+
+新4态均实际查看，capture-index SHAe50aed500d668bc2440c188822d71b29b56ae98737fd0a49dfb1d6ff88f5d5d7；fresh reviewer同时打开用户失败图，五段完整、disposition ship、无material fixes，仅新4个Qt态。documenter完成，仅同步PRODUCT本scope，DESIGN/sidecar不变，旧叙述漂移披露未修。4/4图一次完成，无追加，无新HTML/Word像素、非全文审查；旧03图只作不变样式证据。私有证据`C:/Users/22865/Documents/paseo/artifacts/report-center-template-20261030/candidate04`。
+
+新桌面入口已备`C:/Users/22865/Desktop/报告中心核对修复验收_04_20261030/启动报告中心04.cmd`，含说明、校验、匿名资料及2份本次实际生成的匿名HTML/Word样例。原客户报告仅私有QA，不复制入匿名样例。实际桌面CMD拉起精确04自有进程36812、窗口响应，随后只结束该测试进程；旧03/05和annual未改。本包不含PR164年薪改动，保留原年薪入口。最终交付回执待协调核定后提供用户试用，Issue103仍待本阶段反馈。
+
+PR162 Draft未合并、固定base54670d9及前序依赖保持。source1b4 CI41005191367实际failure，原因未知；本次文档head另核，不以本机结果替代CI。另一电脑/Chrome、正常打印、新全文Word/WPS排版仍未扩大验证，旧图裁切/拥挤保持。源码文档回退1b4，内部03冻结保留，完整已验收回退05。下一步协调核对最终head/tag/CI/桌面回执后，用户从独立04入口用原资料验收；不合并、客户发行或清理。
+
 ## 2026-10-30 空企业名元数据边界续修
 
 拟检查点`checkpoint/20261030-report-center-review-empty-company`，base/源码回退ffede909e0f397554de1263d61cf3826a7281ab3。协调Spec续审复现P2：编制单位为空时取右侧独立表号仍伪混企。新增匿名红测覆盖独立表号/日期/期间/单位/币种9值，修复仅在标签值边界将明确元数据保持为未知，不继续抓其他列，不全局删合法名称子串。模型25P、生产reader21P、UI20P；综合48P/1专用oracle skip沿用ffede适用范围，不冒称本次重跑。
