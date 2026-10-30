@@ -1,5 +1,19 @@
 # 当前版本与下次续做
 
+## 2026-10-30 客户模板03内部验收收尾
+
+拟交付文档检查点`checkpoint/20261030-report-center-template-delivery`，base7cf8cec6f3c72692ebc58cfdc2e82fbfaf36ec75。Runtime verified且不随文档head改变：source7cf8cec6f3c72692ebc58cfdc2e82fbfaf36ec75 / `checkpoint/20261030-report-center-toolbar-navigation`，完整独立包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261030_report_center_template_03`；manifest c9fdc559811d120c02912623b29c1c6078b24d5e01808ae1179cb5ff5ca410bc，EXE49cfb13ba472202f7119ed4f53d89f9f4f0eaf1670716000a10fa3422379b3b5。Qt5.9/MinGW5.3 i686 Release-O2无ffloat-store；资料/worker/library/PPT与已验收05清单继承，新增明确合成匿名示例，未集成并行annual。
+
+03自身5581项前后校验、实际CHECK_COPY、实际EXE health/install均通过。四表/PDF/同簿进销/多版本分别同源MainWindow生成HTML+Word各3P；9个RCC资源与EXE静态精确匹配。每个Word按本次冻结HTML做有序块/格/图对账，实际与参考XML相同，图差异仅单列既有随机词云/液体等；原税务随机布局让不同生成表数/图数可不同，未拿02固定数冒充03。实际Microsoft Word87→93页，WPS91→93页，37表34图、目录第2页、9一级编号、保存重开和90段跨页通过。
+
+HTML98391291dc5ca9f5930a9b695d860cd95817550047a8072910e5b9fa3f66a414；实际按钮下载并隔离重开048d51672098724e676239204557aea1d383c244b28c43f1465e0459f7a5dc6b，两个填写值保留、初始无未存提醒，原页发起下载仍dirty。另两次重开另存共三轮9章/29画布/41目录稳定，无外部script/link/img依赖；原件hash不变。成品原生HTML导航及下载副本125%长状态导航均通过。
+
+有限视觉7态全部实际查看：3个原生1366×768状态、2个HTML交流状态、WPS Word格式91/93页。首次两张CLI全灰作废保留；协调只批准2次替换，CDP先无图预检后每态1图，累计9次捕获/7有效态，不扩大成全文。私有证据`C:/Users/22865/Documents/paseo/artifacts/report-center-template-20261030/candidate03`。独立finish-review五段完整，disposition ship且仅这7态、无material fixes；documenter完成对应比对，DESIGN/sidecar不变，仅PRODUCT本scope描述同步。既有设计文档旧布局/视频叙述漂移保留披露，不借机修复。
+
+独立桌面内部验收入口已备：`C:/Users/22865/Desktop/报告中心客户模板验收_03_20261030/启动报告中心.cmd`，同目录含说明、校验入口、三个匿名示例文件夹及4个实际HTML/Word样例。样例复制hash一致；真实桌面CMD启动精确03自有进程，窗口响应，通过后只结束该测试进程，不动旧/annual。桌面校验exit0，启动后5581项再次通过；协调独立5581项亦通过。最终回执随文档head/tag/PR/CI核定，不把此阶段待用户试用记为已验收。
+
+Draft PR162仍未合并，固定PR base54670d9及162→161→160→159→158→157→155依赖保持。7cf8 Source checks40970506266实际failure，原因未确认；文档head检查另查。非另一电脑/Chrome实测，非Microsoft Word像素、全文视觉或正常打印验收，旧图裁切/拥挤保留。01/02均保留不交付，完整运行回退为已验收05（manifest c2dbd353533f91087f43638c1a186d7be25c893c66bacdaaa00184ba944961e7，EXE63da675d59f73924d6ec05b62993850d6a89028e6a67afba9c2454eb5757b2cc）；旧桌面及annual入口不变。下一步协调核对最终回执后供用户从独立03入口试用并反馈；本包不含PR164年薪修改，两入口可同时保留，勿合并或客户发行。
+
 ## 2026-10-30 目录固定栏偏移收尾，准备独立03
 
 拟检查点`checkpoint/20261030-report-center-toolbar-navigation`，base/源码回退8c372b773a15be0125c4878810e030c50272c915。协调复核已关闭全Sheet身份与选择P1/P2。完整02已固定并完成5581项前验、实际EXE health/install、四表/PDF/同簿进销/多版本各3P及静态9资源匹配；但目录跳转标题被新固定保存栏遮住，02保留不交付，03须独立组包。02 manifest3208c180b3796368613b0c277a4dcf9f94313617d9db4d90e655e794fe37b355，EXE4f397b514d466fc6d5c140a7ea37ec6e8fe3512eeb34272bf86bc55d1f97e83d。

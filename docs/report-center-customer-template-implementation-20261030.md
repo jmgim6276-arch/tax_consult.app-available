@@ -87,3 +87,21 @@ share-persistence三轮（编辑后两次重开另存）9章/31画布/41目录�
 office-word03为实际Microsoft Word16.0：空白86页、填写90段后92页，36表34图，目录第2页，9个原生一级编号，两个可编辑空白原生区域；首区90→92页，建议在92页，保存重开通过。office-wps04为WPS12.1.0.29161：空白/填写另存重开通过，PDF90/92页。WPS COM表范围页值不可靠，pdf-flow-proof独立验证90段各一次横跨90—92页、建议92页。先前UTF8无BOM脚本解析失败、文档未关闭前hash锁定失败、WPS03错误依赖COM末页的失败均保留，不改写为通过。仅Word/WPS编辑/结构/续页，不是全文视觉或原生打印验收。
 
 目录DOM回归发现一级/二级标题实际Top47.5/13.5，小于固定保存栏Bottom71.25（build/navigation-red02），02保留不交付。协调者明确允许私有CSS/outline最小修复并新建03，不重置7张预算。本次按实际栏高而非固定像素设置根scroll-padding、二级偏移，ResizeObserver与窗口变化更新；打印CSS清零，reduce-motion沿用系统偏好。默认绿119.5/85.5≥71.25，640窄窗长状态、125%缩放长状态、移除栏、隐藏栏均通过，记录在build/navigation-green*。隐藏栏只是模拟，不声称实际打印。首轮navigation-red因平滑动画未结束、栏未在视口而假绿，保留且不采信；正式回归需实际可见标题和栏底坐标。最终03实际嵌入/保存重开与7张有限视觉仍待。
+
+## 独立03最终成品证据
+
+source7cf8cec6f3c72692ebc58cfdc2e82fbfaf36ec75，`checkpoint/20261030-report-center-toolbar-navigation`，manifest c9fdc559811d120c02912623b29c1c6078b24d5e01808ae1179cb5ff5ca410bc，EXE49cfb13ba472202f7119ed4f53d89f9f4f0eaf1670716000a10fa3422379b3b5。证据根同上替换candidate03；before-runtime/after-runtime各5581项通过，实际CHECK_COPY exit0，health1.87s/install46.70s exit0。9项RCC静态精确匹配。05重建前5572项仍通过，未改旧包。
+
+四表/PDF/同簿进销/多版本各3P。四表37表34图/6附件表；PDF35表/4附件表；同簿36表/4附件表；版本36表/5附件表，后三者也34图。版本实际选择候选Sheet2。各自参考snapshot全部有序块/格/图精确对账，实际Word XML与参考相同；每例2张既有随机图字节差异单列，未放宽图数量/顺序。原税务引擎自行选择旧布局，03税务与02新一轮生成可能不同；本轮未修改其代码，不以02成品的36表/31画布强断言03。
+
+03原生完整HTML SHA98391291dc5ca9f5930a9b695d860cd95817550047a8072910e5b9fa3f66a414（39328057字节）；实际按钮下载 SHA048d51672098724e676239204557aea1d383c244b28c43f1465e0459f7a5dc6b（39325157字节）。share-button首轮真实下载CLI150s超时但文件已落盘，失败保留；无其他同轮浏览器导出并发时，独立real-only重试exit0，不能把首失败改为通过或证明其成因。两个字段重开均保留，beforeunload初始false；原页下载前后均dirty。模拟不下载的分支也保留提醒。share-persistence三轮全部9章/29画布/41目录，特殊文字保留，输出SHA dbc252f98194211f88e5c707d9a5578fdd0a0e3b5c44ad2df96dcfe72bd92792稳定，原件不变。navigation-native一级119.5/二级85.5≥栏底71.25；实际下载副本125%长状态为171.8/138.2≥123.55，均在视口内。
+
+03 actual Microsoft Word（office-word）空白87页/填写93页，目录2，37表34图，九一级编号，第一交流区91→93页、建议93页，保存重开通过。WPS（office-wps04）空白91页/填写93页，PDF独立核90段各一次跨91—93页、建议93页。首次直接调用PS1被ExecutionPolicy阻止，没有打开Office；仅新子进程Bypass执行私有测试脚本后通过，不改机器策略。WPS COM末页不可靠边界仍保留。
+
+有限视觉按固定capture-plan：3个MainWindow1366×768同源helper、2个实际HTML1342×761交流状态、WPS Word格式91/93页120dpi。首批index SHA994de06df25ca500bbbda38e709205984a105569f4af1575e8a9ee58b52d53df，逐张打开发现HTML2图全灰，DOM正确不作视觉通过。协调明确仅准2次同状态补取，不重置预算；先无截图CDP预检字体/可见/rAF，再各1图，replacement index SHA2ae5d83cb83e6fb7ccfa01f611d7668dcb45f39b4e9ddad62518680b47dac586，supersedes原失败2图。累计9捕获/7有效态，全部实际查看；5张原有效图未重拍，产品/源文件hash不变。viewed-capture-summary SHA0155593a6c446b62a777cc8446ea8da17ed13fd3b5464a5338f24f6d50287f39。独立finish-review/documenter另行核定，非全文/实际EXE UI/实际Word像素声明。
+
+单次web detector 8项（6字号advisory、字体fallback warning、selection色advisory）交独立评审，原封面/字号等既有世界不擅自改。native不运行web detector。CI7cf8 run40970506266 failure，原因未知；最终文档head另核，不以本机结果冒充CI成功。另一电脑、Chrome、正常打印与原图裁切/拥挤均未扩大验证。
+
+无历史fork的fresh finish-reviewer实际开7图核尺寸/hash，五段完整、disposition ship，仅7态且无material fixes；finish-review.md SHA995ec146a9c511590767f08a04e983f5285608fa8bbf8d253ca866a68e46f70e。8条detector判断为既有/误解析且非material，不再运行。documenter实际开7图与源码/设计对比，documentation-review.md SHA6f7a6e44a606273e54ff652a89c7d5f2c70381e7139b35d08334845aeb4b1aab；只同步PRODUCT报告定位，DESIGN SHA79d4ac26679880471cb1a66a13c827392cf1c4d4ba8c7a68661994441366bc78/sidecar SHA30b1066dbf5f4bed49f46a71a9f1641d4be475aa018ab70f095d5e769b51b8ab均不变。既有旧布局/视频叙述漂移披露而未修复，无新增shipping raster。
+
+协调独立coordinator-verify-01.json为5581/5581；桌面新入口`C:/Users/22865/Desktop/报告中心客户模板验收_03_20261030`单独准备，desktop-entry.json列4样例源/目标/hash及两个启动/校验脚本。实际桌面CMD拉起精确新03路径的自有进程14476、窗口响应；只结束该测试进程，非EXE报告操作自动化。桌面校验exit0；after-desktop-runtime再次5581项通过。内部样例包括完整HTML空白/真实按钮填写副本、Microsoft Word保存重开的空白/90段填写副本，三个匿名示例分别测试；指导明确本包为报告新功能、不包含PR164年薪修复，保留双入口。旧05/annual/01/02不覆盖，用户本阶段验收待反馈。
