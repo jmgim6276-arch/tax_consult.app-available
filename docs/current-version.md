@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-10-30 Word竖版宽表离线样稿
+
+用户同意先看发票表、科目余额表竖版样稿，再选整份方向，未改产品。任务[Issue107](https://github.com/jmgim6276-arch/caishui-suiyue/issues/107)，独立`portrait-table-sample-20261030`树与`codex/portrait-table-sample-20261030`分支，base/源码回退ec9d87cef0391f703d1fdaf470d23d027f4783c1；拟检查点`checkpoint/20261030-portrait-table-sample`，Draft PR叠PR162分支，未合入链保持。
+
+Runtime unchanged：source1b4d793f62074ec3a10828c4424a9e61b065c17d，04完整包及原入口不变；manifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0 / EXE1fe6fd02bff0956c6f8c5f408b95f06d2e69e79b16fd81d3afe9bcc023fa8577本轮只读核对，无重建或运行产品，不做新完整包回归声明。03/05/annual/客户管理不变。
+
+两份匿名原生Word表，A4竖版、20mm边距、9.5pt；发票109×11含表头，余额328×10含表头。金融数值/全部行列/空格保留。余额仅前三个单值元数据行跨已证空格展示，物理格3280→3256，虚拟展开精确还原，其他325行10列不变，3个非空/公式/行号反例拒绝。实际Word/WPS编辑及保存重开通过，最终7/19页；4479虚拟格逐格对账，WPS26页文字几何及293不同金额单行预检通过。Word PDF仍受既有Office许可限制未验，不称普通打印通过。
+
+原4图fresh review为fix，仅余额元数据竖排F1；协调批准2张余额替换，发票两图保留，共6捕获/4最终状态，不扩为全26页。同reviewer复评F1 resolved、disposition ship仅覆盖修复项，无该批可见回归；fresh documenter完成，DESIGN/sidecar不变，既有视频课程叙述漂移披露未修。[样稿实施记录](portrait-table-sample-20261030.md)含私有证据与脚本范围。桌面独立样稿目录`C:/Users/22865/Desktop/报告中心Word竖版样稿_20261030`已准备，待远程身份/协调交付核验及用户看样，不是整份报告全竖批准。
+
+下一步核定远程head/tag/PR、实际CI及样稿清单后给用户看样；确认长编号换行、字号和页数取舍后，再明确全稿方向方案，不自动实施生产导出或合并发布。
+
 ## 2026-10-30 用户确认04本阶段验收通过
 
 用户原话：“好的本阶段验收通过。准备下一阶段的修改”。本轮仅登记报告中心04（含核对流程修复）的用户验收，不扩为全产品验收、合并、部署或客户发行授权。拟检查点`checkpoint/20261030-report-center-review-accepted`，base/文档回退fde7e302526f496427ca3fc0a86ee4ca02c9d075；PR162继续Draft，状态为用户已验收、待具体整合授权。
