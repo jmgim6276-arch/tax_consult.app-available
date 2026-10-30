@@ -12,7 +12,6 @@ import socket
 import subprocess
 import sys
 import time
-import urllib.request
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 
 PORT = 18787
@@ -51,6 +50,37 @@ def configure(package, state):
                       SYY_ACCOUNT_ALLOWED_HOSTS='127.0.0.1,localhost')
     import django
     django.setup()
+
+
+def wait_service(server, state, nonce):
+    ready = state / 'ready.private.json'
+    for _ in range(100):
+        if server.poll() is not None:
+            raise RuntimeError('Owned local service failed; see external server.log')
+        try:
+            record = json.loads(ready.read_text(encoding='utf-8'))
+            if record == {'pid': server.pid, 'nonce': nonce, 'port': PORT} and server.poll() is None:
+                return
+        except (OSError, ValueError):
+            pass
+        time.sleep(.1)
+    raise RuntimeError('Owned local service startup timed out')
+
+
+def monitor_children(server, client, smoke_seconds=None):
+    deadline = time.monotonic() + smoke_seconds if smoke_seconds else None
+    while client.poll() is None:
+        if server.poll() is not None:
+            client.terminate(); client.wait(timeout=15)
+            raise RuntimeError('Owned local service exited; only its owned client was stopped')
+        if deadline is not None and time.monotonic() >= deadline:
+            client.terminate(); client.wait(timeout=15)
+            return
+        time.sleep(.1)
+    if client.returncode:
+        raise RuntimeError('Client exited unsuccessfully')
+    if deadline is not None and time.monotonic() < deadline:
+        raise RuntimeError('Actual customer executable exited during startup smoke')
 
 
 class ChildJob:
@@ -101,6 +131,13 @@ def main():
             def log_message(self, format, *args):
                 pass
         with make_server('127.0.0.1', PORT, application, handler_class=QuietHandler) as server:
+            nonce = os.environ.pop('SYY_CUSTOMER_V2_READY_NONCE', '')
+            if not nonce:
+                raise RuntimeError('Owned readiness nonce is required')
+            state = args.state.resolve()
+            temporary = state / f'ready.{os.getpid()}.tmp'
+            temporary.write_text(json.dumps({'pid': os.getpid(), 'nonce': nonce, 'port': PORT}), encoding='utf-8')
+            temporary.replace(state / 'ready.private.json')
             server.serve_forever()
         return
     manifest = verify(package)
@@ -148,42 +185,36 @@ def main():
     print(f'Admin: http://127.0.0.1:{PORT}/admin/ ; private credentials: {credential}', flush=True)
     print('Closing the application ends only this launcher-owned local service. Trial and customer records persist.', flush=True)
     job = ChildJob(); server = client = None
+    nonce = secrets.token_hex(32)
+    ready = state / 'ready.private.json'
+    ready.unlink(missing_ok=True)
     try:
         with (state / 'server.log').open('ab') as log:
             server = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '--package', str(package), '--state', str(state), '--serve'],
-                                      stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
+                                      stdout=log, stderr=log, env=dict(os.environ, SYY_CUSTOMER_V2_READY_NONCE=nonce),
+                                      creationflags=subprocess.CREATE_NO_WINDOW)
             job.add(server)
-            for _ in range(100):
-                if server.poll() is not None:
-                    raise RuntimeError('Owned local service failed; see external server.log')
-                try:
-                    with urllib.request.urlopen(f'http://127.0.0.1:{PORT}/health', timeout=.3) as response:
-                        if response.status == 200:
-                            break
-                except OSError:
-                    time.sleep(.1)
-            else:
-                raise RuntimeError('Owned local service startup timed out')
+            wait_service(server, state, nonce)
             program = package / 'program'
             env = {key: value for key, value in os.environ.items() if not key.startswith('SYY_ACCOUNT_') and key != 'DJANGO_SETTINGS_MODULE'}
             env.update(QT_QPA_PLATFORM_PLUGIN_PATH=str(program / 'platforms'), QT_OPENGL='software')
+            if server.poll() is not None:
+                raise RuntimeError('Owned service exited before the client could start')
             client = subprocess.Popen([str(program / 'caishui-ui-shell.exe')], cwd=program, env=env)
             job.add(client)
             print('Owned service PID', server.pid, 'client PID', client.pid, 'source', manifest['sourceCommit'], flush=True)
-            if args.smoke_seconds:
-                time.sleep(args.smoke_seconds)
-                if client.poll() is not None:
-                    raise RuntimeError('Actual customer executable exited during startup smoke')
-                client.terminate()
-            result = client.wait()
-            print('Owned client exit', result, flush=True)
-            if result and not args.smoke_seconds:
-                raise RuntimeError('Client exited unsuccessfully')
+            monitor_children(server, client, args.smoke_seconds)
+            print('Owned client exit', client.returncode, flush=True)
     finally:
         for process in (client, server):
             if process is not None and process.poll() is None:
                 process.terminate(); process.wait(timeout=15)
         job.close()
+        try:
+            if json.loads(ready.read_text(encoding='utf-8')).get('nonce') == nonce:
+                ready.unlink()
+        except (OSError, ValueError):
+            pass
         verify(package)
 
 

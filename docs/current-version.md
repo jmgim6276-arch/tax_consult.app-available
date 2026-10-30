@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-30 客户管理启动器身份修复与有限视觉
+
+同Issue105/Draft PR165，base/源码回退85a828325767442c7d231565066b50e20b6f2ea8，检查点checkpoint/20261030-customer-launcher-identity-api。协调Spec指出预检端口释放后可能被foreign服务抢占，单health200不足以证明本child就绪；真实隔离foreign HTTP200红测1F已保留。现child真实bind后在ACL状态路径原子写本次随机nonce/PID/port，父进程核对且检查存活，启动前清旧ready、启动后持续监控，仅终止自有client/server。4项启动器定向测试通过，缺/旧/错ready、服务退出、过早正常退出不可冒充startup通过。
+
+产品代码未变，实际EXE仍源于85a，SHA9d146b0993302a1f2122cbe2199ee7a08e21db4a0e1b1d72a4737b9dd6fb1773；helper77988e2b0d36d4924154878bdeb3befd7cf93488cd3c67cb99dd20a451356819。已按协调批准一次4PNG全部捕获并逐张实际查看：9823b840e07d，注册/已登录×1248×828与1360×860、96DPI/DPR1；无裁切或泄密。只属85a的Qt helper四态，不是实际EXE截图或全产品视觉；脚本变更不重拍。该轮58P/0F只省略已跑的4报告导出，前次全62P/4实际报告证据保持。
+
+local01 source85a已组清单5608项、manifest95d2357a14960ee774adf797c5e98b9c4a4c9cc20b8fab22e1fb78958ea81532；因启动器问题冻结保留不交付。Runtime pending:checkpoint/20261030-customer-launcher-identity-api，新local02待组/前后验证。PR165原85a GitHub两个regression-checks failure、原因未知，本head另核。下一步固定修复head续审并验证local02启动/退出/重复启动持久状态和完整包身份；不部署/合并/客户发行。
+
 ## 2026-10-30 客户管理v2私有桌面候选
 
 关联[Issue105](https://github.com/jmgim6276-arch/caishui-suiyue/issues/105)，新树分支codex/customer-management-report04-20261030、固定base/源码回退fde7e302526f496427ca3fc0a86ee4ca02c9d075，PR目标codex/report-center-customer-template-20261029及报告04前序未合依赖保持，不含PR164年薪或后来报告方向修改。拟检查点checkpoint/20261030-customer-desktop-v2-api。仅账号私有Client/Widget、定向tests/docs、新增customer-v2-*隔离脚本；无WorkAuthorization/MainWindow/moduleIds/.pro/全局样式改变。

@@ -32,9 +32,11 @@ Qt5.9/MinGW5.3 i686 Release-O2完整 `business_engine account_client account_ver
 
 `scripts/customer-v2-stage.py` 只从固定报告04清单校验继承program运行文件，换入本任务实际主程序，并带固定e909服务源码和专用启动器，不带数据库、凭据、旧种子或测试控制接口。独立目录，不覆盖04/年薪。`customer-v2-launch.py` 先核清单，仅绑定loopback独立端口，端口占用即失败；状态在包外受ACL保护，重复启动不清库、不重送试用、不重设密码。Windows Job只管理本次子进程，关闭客户端停止独立服务。启动、退出和前后校验记录需另核后才是完整候选通过。
 
-当前运行包待组装，Runtime pending。旧已验收报告04 source1b4d793f62074ec3a10828c4424a9e61b065c17d保持，manifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0，EXE1fe6fd02bff0956c6f8c5f408b95f06d2e69e79b16fd81d3afe9bcc023fa8577。
+local01已组source85a、5608项、manifest95d2357a14960ee774adf797c5e98b9c4a4c9cc20b8fab22e1fb78958ea81532；因启动器审查问题冻结不交付，local02及运行验收待完成，Runtime pending。旧已验收报告04 source1b4d793f62074ec3a10828c4424a9e61b065c17d保持，manifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0，EXE1fe6fd02bff0956c6f8c5f408b95f06d2e69e79b16fd81d3afe9bcc023fa8577。
 
-视觉尚未捕获。计划只有Qt helper实际MainWindow中的注册/已登录两态×1248×828与1360×860；原1120被既有最小窗宽钳制，不声称1120实测。需固定源码/helper/实际EXE/服务身份、无图几何通过及协调核定后一次最多四张。helper不是实际交付EXE截图，未验生产后台浏览器或完整产品视觉。
+视觉已按协调批准一次4PNG完成，私有目录9823b840e07d。Qt helper实际MainWindow注册/已登录两态×1248×828与1360×860、96DPI/DPR1；全部逐张查看，字段/主操作/设备/退出提示完整，无reset或释放按钮、无密码明文/token。仅此四态有限通过；helper不是实际交付EXE截图，未验生产后台浏览器或完整产品视觉。四图归属85a；后续只改脚本，无重拍。
+
+协调审查启动器P2：预检端口释放后，foreign服务可能抢占且返回health200，本child尚未失败退出便误启client。真实隔离foreign HTTP200+延迟失败子进程红测1F（launcher-red.log）已保存；现改为成功bind之后原子写私有ready文件，本次随机nonce+PID+port证明，父进程持续确认自有server、失败只停自有client。旧ready启动前清除，当前nonce匹配才清理；不把任意HTTP200当就绪。launcher-final4.log为4P（ready缺件/旧件/错身份、运行期服务退出、过早正常退出）。后续实际包进程/持久状态验收单列，不将这些受控测试冒称已跑完整启动。
 
 ## 后续与上云边界
 

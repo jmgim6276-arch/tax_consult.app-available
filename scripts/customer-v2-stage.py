@@ -29,10 +29,14 @@ def main():
     for name in ('base', 'executable', 'service-source', 'destination', 'python'):
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--source', required=True)
+    parser.add_argument('--executable-source', required=True)
     args = parser.parse_args()
     repo = Path(__file__).resolve().parent.parent
     base, executable, destination, service = (x.resolve() for x in (args.base,args.executable,args.destination,args.service_source))
     source = subprocess.check_output(['git','rev-parse',args.source+'^{commit}'], cwd=repo, text=True).strip()
+    executable_source = subprocess.check_output(['git','rev-parse',args.executable_source+'^{commit}'], cwd=repo, text=True).strip()
+    if subprocess.check_output(['git','diff','--name-only',executable_source,source,'--','app'],cwd=repo,text=True).strip():
+        raise RuntimeError('Application source changed since the executable was built')
     if subprocess.check_output(['git','diff','--name-only',source],cwd=repo,text=True).strip():
         raise RuntimeError('Worktree differs from supplied fixed source')
     if destination.exists() or base==destination or base in destination.parents:
@@ -93,7 +97,7 @@ def main():
         '源码：'+source+'\n服务：'+SERVICE+'\n旧报告04/年薪运行包保持不变。\n',encoding='utf-8-sig')
     files = [{'path':p.relative_to(destination).as_posix(),'bytes':p.stat().st_size,'sha256':sha(p)}
              for p in sorted(destination.rglob('*')) if p.is_file()]
-    manifest = {'schemaVersion':1,'internalOnly':True,'sourceCommit':source,'serviceCommit':SERVICE,
+    manifest = {'schemaVersion':1,'internalOnly':True,'sourceCommit':source,'executableSourceCommit':executable_source,'serviceCommit':SERVICE,
                 'baseManifestSha256':BASE_MANIFEST,'accountOrigin':'http://127.0.0.1:18787',
                 'productionTarget':'https://scm.uf-tree.com','productionDeployed':False,
                 'build':'Qt5.9 MinGW5.3 i686 Release-O2 business_engine account_client account_local_rehearsal; no test entry',
