@@ -32,9 +32,24 @@ def normalized(value):
     return re.sub(r'[\s()（）]', '', str(value)).lower()
 
 
+def sheet_companies(cells, first_rows):
+    """Read the labeled cell, without appending neighboring form codes."""
+    names=[]
+    for (row,column),text in sorted(cells.items()):
+        if row not in first_rows[:8]:continue
+        for match in re.finditer(r'(?:编制单位|账套名称)\s*[:：]\s*([^\r\n]*)',text):
+            value=match[1].strip()
+            if not value:
+                value=next((v.strip() for (r,c),v in sorted(cells.items()) if r==row and c>column and v.strip()),'')
+            value=re.split(r'\s{2,}|\s+(?:(?:单位|日期|期间|会计|报表|币种|表号)\s*[:：]|(?:会小企|小企会|会企|企会)\s*\d+\s*表)',value)[0].strip()
+            if value and value not in names:names.append(value)
+    return names
+
+
 def describe_workbook(workbook, declared_module=''):
     """Classify by sheet content; never infer invoice direction from a filename."""
-    result = {'roles': [], 'sheets': [], 'invoiceCandidates': [], 'companies': [], 'issues': []}
+    result = {'roles': [], 'sheets': [], 'invoiceCandidates': [], 'companies': [], 'companySources': [], 'issues': []}
+    invoice_records={};invoice_safe={}
     for sheet_index,sheet in enumerate(workbook.get('sheets', [])):
         if any(not cell.get('cached', True) for cell in sheet.get('presentation', {}).get('formulas', [])):
             result['issues'].append('工作表“' + sheet.get('name', '') + '”有公式缺少已保存的计算结果，请在Excel或WPS计算并保存后重新导入。')
@@ -55,12 +70,12 @@ def describe_workbook(workbook, declared_module=''):
                 roles.append(role)
         if not roles and '科目' in heading and ('期末余额' in heading or '本期发生' in heading):
             roles.append('ledger')
-        for match in re.finditer(r'(?:编制单位|账套名称)\s*[:：]\s*([^\r\n]+)', heading):
-            company = re.split(r'\s{2,}|\s+(?:单位|日期|期间|会计|报表|币种)\s*[:：]', match[1])[0].strip()
-            if company and company not in result['companies']:
-                result['companies'].append(company)
+        for company in sheet_companies(cells,first_rows):
+            if company not in result['companies']:result['companies'].append(company)
+            result['companySources'].append({'sheet':sheet_index,'company':company})
         candidates = []
         for row in first_rows:
+            labels=[re.sub(r'\s','',v) for (r,c),v in cells.items() if r==row and v.strip()]
             headers = {re.sub(r'\s', '', v): c for (r, c), v in cells.items() if r == row}
             if '开票日期' not in headers or not any(k in headers for k in ('金额', '不含税金额')):
                 continue
@@ -82,16 +97,29 @@ def describe_workbook(workbook, declared_module=''):
                 complete_records.append({key: cells.get((rr, col), '') for key, col in sorted(headers.items())})
             candidates.append({'sheet': sheet['name'], 'sheetIndex':sheet_index, 'rows': records,
                                'fingerprint': hashlib.sha256(json.dumps(complete_records, ensure_ascii=False, sort_keys=True).encode('utf8')).hexdigest(),
-                               'score': len(headers) + (3 if '信息汇总' in sheet['name'] else 0)})
+                               'score': len(headers) + (3 if '信息汇总' in sheet['name'] else 0), '_records':complete_records,
+                               '_safe':len(labels)==len(set(labels)) and bool(complete_records) and all(record.get('开票日期','').strip() and record.get('金额',record.get('不含税金额','')).strip() for record in complete_records)})
         if candidates:
             roles.append('invoice')
-            result['invoiceCandidates'].append(max(candidates, key=lambda x: x['score']))
+            candidate=max(candidates, key=lambda x: x['score'])
+            invoice_records[sheet_index]=candidate.pop('_records')
+            invoice_safe[sheet_index]=candidate.pop('_safe')
+            result['invoiceCandidates'].append(candidate)
         for role in roles:
             if role not in result['roles']:
                 result['roles'].append(role)
         result['sheets'].append({'name': sheet['name'], 'roles': roles,
                                  'rows': sheet.get('lastRow', 0), 'columns': sheet.get('lastColumn', 0)})
     if result['invoiceCandidates']:
+        # Only adopt a richer sheet automatically when it preserves every row
+        # and every field of all other sheets. Raw comparison records stay local.
+        for candidate in result['invoiceCandidates']:
+            rows=invoice_records[candidate['sheetIndex']];covers=[]
+            for other in result['invoiceCandidates']:
+                subset=invoice_records[other['sheetIndex']]
+                if invoice_safe[candidate['sheetIndex']] and invoice_safe[other['sheetIndex']] and len(rows)==len(subset) and all(all(key in full and full[key]==value for key,value in part.items()) for full,part in zip(rows,subset)):
+                    covers.append(other['sheetIndex'])
+            candidate['coversSheets']=covers
         selected = dict(max(result['invoiceCandidates'], key=lambda x: x['score']))
         selected['identityRows'] = [row for candidate in result['invoiceCandidates'] for row in candidate['rows']]
         selected['sheetNames'] = [candidate['sheet'] for candidate in result['invoiceCandidates']]
@@ -185,6 +213,7 @@ def inspect_staged(result, runtime, declared_module=''):
             if declared_module == 'purchase-sales-invoices':
                 item['inspection']['roles'] = [role for role in roles if role == 'invoice']
                 item['inspection']['companies'] = []
+                item['inspection']['companySources'] = []
             if item['inspection']['issues']:
                 item['status'] = 'error'
                 item['message'] = '\n'.join(item['inspection']['issues'])
@@ -239,7 +268,7 @@ def selection_plan(files, choices=None, analysis_roles=None):
     assigned = {index: side for side in ('purchase', 'sales') for index in (choices.get(side,[]) if isinstance(choices.get(side,[]),list) else []) if type(index) is int}
     sheet_choices=choices.get('sheets',{})
     invoice_units=[]
-    source_companies=[];source_identities=[];identity_scopes=set();identity_groups=set();identity_warnings=[]
+    source_companies=[];company_sources=[];source_identities=[];identity_scopes=set();identity_groups=set();identity_warnings=[]
     hints=set()
     for i,item in enumerate(files):
         if i in excluded:continue
@@ -261,6 +290,8 @@ def selection_plan(files, choices=None, analysis_roles=None):
                 candidates[role].append(index)
         info=item.get('inspection',{})
         source_companies.extend(info.get('companies',[]))
+        details=info.get('companySources') or [{'sheet':None,'company':name} for name in info.get('companies',[])]
+        company_sources.extend(dict(detail,file=index) for detail in details)
         if 'invoice' in info:
             for table in info['invoice'].get('tables',[info['invoice']]):
                 sheet_index=table.get('sheetIndex',-1);key=str(index)+':'+str(sheet_index)
@@ -273,14 +304,15 @@ def selection_plan(files, choices=None, analysis_roles=None):
                     if index not in candidates[direction]:candidates[direction].append(index)
                     name_key='buyer' if direction=='purchase' else 'seller'
                     source_companies.extend(table.get(name_key+'Names',[row[name_key+'Name'] for row in table.get('identityRows',table.get('rows',[]))]))
+                    company_sources.extend({'file':index,'sheet':sheet_index,'company':name} for name in table.get(name_key+'Names',[row[name_key+'Name'] for row in table.get('identityRows',table.get('rows',[]))]))
                     scope=table.get('identityScope')
                     if scope:
                         identity_scopes.add(scope);group=table.get(name_key+'IdentityGroup');unknown=table.get(name_key+'IdentityUnknown',False)
                         source_identities.append({'file':index,'sheet':sheet_index,'direction':direction,'scope':scope,'group':group,'unknown':unknown,'conflict':table.get(name_key+'IdentityConflict',False)})
                         if group is not None:identity_groups.add(group)
-                        if table.get(name_key+'IdentityConflict'):problems.append({'file':index,'reason':'工作表内识别到不同本方企业税号，请纠正或移除混合企业资料。'})
+                        if table.get(name_key+'IdentityConflict'):problems.append({'file':index,'sources':[{'file':index,'sheet':sheet_index}],'reason':'工作表内识别到不同本方企业税号，请纠正或移除混合企业资料。'})
                         if unknown and not identity_warnings:identity_warnings.append('部分发票缺少本方税号，主体尚未完全核验；不能将缺失值当作相同税号。')
-                else:problems.append({'file':index,'reason':'请确认工作表“'+table.get('sheet','发票')+'”的进项或销项方向。'})
+                else:problems.append({'file':index,'sources':[{'file':index,'sheet':sheet_index}],'reason':'请确认工作表“'+table.get('sheet','发票')+'”的进项或销项方向。'})
     selected = {}
     for role in roles:
         permitted = candidates[role]
@@ -324,23 +356,29 @@ def selection_plan(files, choices=None, analysis_roles=None):
             chosen=sheet_choices.get(role,{}).get(str(i))
             if chosen is not None and (type(chosen) is not int or chosen not in matching):raise ImportFailure('所选财报工作表无效，请重新核对。')
             if len(matching)>1 and chosen is None:
-                problems.append({'file':i,'role':role,'reason':'同一工作簿包含多张同类财报工作表，请选择具体工作表作为分析版本。全部原表仍保留附件。'})
+                problems.append({'file':i,'role':role,'sources':[{'file':i,'sheet':s} for s in matching],'reason':'同一工作簿包含多张同类财报工作表，请选择具体工作表作为分析版本。全部原表仍保留附件。'})
             elif matching:selected_sheets[role][str(i)]=matching[0] if chosen is None else chosen
     for side in ('purchase','sales'):
         if side not in needed:continue
         for i in selected[side]:
             units=[unit for unit in invoice_units if unit[0]==i and unit[3]==side]
             if not units:continue
-            explicit=choices.get('invoiceAnalysis') if i in choices.get('invoiceAnalysisFiles',selected[side]) else None
+            groups=choices.get('invoiceAnalysisGroups')
+            confirmed=(str(i)+':'+side in groups) if isinstance(groups,list) else i in choices.get('invoiceAnalysisFiles',selected[side])
+            explicit=choices.get('invoiceAnalysis') if confirmed else None
             picked=[unit for unit in units if unit[2] in explicit] if explicit is not None else units
             if explicit is None and len({unit[4].get('fingerprint',unit[2]) for unit in units})==1:picked=[max(units,key=lambda u:u[4].get('score',0))]
-            if len(picked)>1:problems.append({'file':i,'reason':'同一文件有多张记录不同的发票工作表，请仅勾选本方向采用的一个分析版本；其他表仍进附件。'})
+            if explicit is None:
+                covering=[unit for unit in units if all(other[1] in unit[4].get('coversSheets',[]) for other in units)]
+                if covering:picked=[max(covering,key=lambda u:u[4].get('score',0))]
+            if len(picked)>1:problems.append({'file':i,'direction':side,'sources':[{'file':i,'sheet':unit[1]} for unit in units],'reason':'同一文件有多张记录不同的发票工作表，请仅勾选本方向采用的一个分析版本；其他表仍进附件。'})
             elif picked:selected_sheets[side][str(i)]=picked[0][1]
     companies={normalized(name) for name in source_companies if name}
     if len(companies) > 1:
-        problems.append({'reason':'保留资料中识别到不同企业名称，请移除或纠正不属于同一企业的资料；取消正文勾选不能跳过此核验。'})
-    if len(identity_scopes)>1:problems.append({'reason':'资料来自不同识别批次，身份组不能跨批比较；请重新导入完整资料集合。'})
-    elif len(identity_groups)>1:problems.append({'reason':'保留资料中识别到不同本方企业税号；名称相同或取消正文勾选均不能跳过此冲突，请纠正或移除相关资料。'})
+        problems.append({'candidates':sorted({s['file'] for s in company_sources}),'sources':company_sources,'reason':'保留资料中识别到不同企业名称，请移除或纠正不属于同一企业的资料；取消正文勾选不能跳过此核验。'})
+    identity_sources=[{'file':s['file'],'sheet':s['sheet']} for s in source_identities]
+    if len(identity_scopes)>1:problems.append({'candidates':sorted({s['file'] for s in source_identities}),'sources':identity_sources,'reason':'资料来自不同识别批次，身份组不能跨批比较；请重新导入完整资料集合。'})
+    elif len(identity_groups)>1:problems.append({'candidates':sorted({s['file'] for s in source_identities}),'sources':identity_sources,'reason':'保留资料中识别到不同本方企业税号；名称相同或取消正文勾选均不能跳过此冲突，请纠正或移除相关资料。'})
     return {'candidates': candidates, 'selected': selected, 'financial': financial,'selectedSheets':selected_sheets,'sourceCompanies':list(dict.fromkeys(source_companies)),'sourceIdentities':source_identities,'identityWarnings':identity_warnings,
             'appendix': [i for i, item in enumerate(files) if i not in excluded and item.get('status') != 'error'],
             'excluded': excluded, 'problems': problems, 'ready': not problems}
@@ -378,6 +416,11 @@ def remap_choices(files,previous):
             new=remap_key(key)
             if new is not None:result['invoiceAnalysis'].append(new)
         result['invoiceAnalysisFiles']=indices(old.get('invoiceAnalysisFiles',list(range(len(hashes)))))
+    if 'invoiceAnalysisGroups' in old:
+        result['invoiceAnalysisGroups']=[]
+        for key in old['invoiceAnalysisGroups']:
+            new=remap_key(key)
+            if new is not None:result['invoiceAnalysisGroups'].append(new)
     return result
 
 

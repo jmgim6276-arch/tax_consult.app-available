@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-30 用户03反馈：自动采用与待选流程修复
+
+用户反馈核对反复无法通过，03不视为用户验收。拟检查点`checkpoint/20261030-report-center-review-simplify`，base/源码回退5598ccf0770d6d3634f268130c7222dd49fc0ad1，同Issue103/PR162。真实本机复现：仅保留综合XLS仍混企，原因是编制单位邻格表号拼进企业名；冲突来源为空。现按单元格/明确边界识别；完整/基础发票Sheet仅在严格逐行全字段覆盖证明时自动采用完整表，原附件全保留，真金额/日期/ID/行数/方向等差异仍待选。
+
+UI默认仅待处理项目，可展开全部；选择同一综合财报带出另一类未选表，应用后重算剩余项。发票人工选择按文件/方向绑定，冲突精确关联文件/Sheet，权限/身份/冻结/取消不绕过。[本次反馈记录](report-center-review-feedback-20261030.md)含红绿、范围与边界。模型24P、生产reader20P、UI20P、综合48P/0F/1原专用oracle skip；本机7份原输入选择综合财报后ready、全部7附件保留，源数据只本机。新截图0，尚未视觉通过或用户验收。
+
+Release business EXE c6e2ab8892038c481f078571d34a1b080b1ebe057fd6f1b4e8bd7f547dbf2de9已编译；Runtime pending:candidate04，不能当新完整包。现行03 source7cf8cec6f3c72692ebc58cfdc2e82fbfaf36ec75/manifest c9fdc559811d120c02912623b29c1c6078b24d5e01808ae1179cb5ff5ca410bc/EXE49cfb13ba472202f7119ed4f53d89f9f4f0eaf1670716000a10fa3422379b3b5冻结保留，旧05/annual不动。下一步固定head协调复核，再独立04及核对态精确截图计划；无新增截图许可、无合并/客户发行/清理。
+
 ## 2026-10-30 客户模板03内部验收收尾
 
 拟交付文档检查点`checkpoint/20261030-report-center-template-delivery`，base7cf8cec6f3c72692ebc58cfdc2e82fbfaf36ec75。Runtime verified且不随文档head改变：source7cf8cec6f3c72692ebc58cfdc2e82fbfaf36ec75 / `checkpoint/20261030-report-center-toolbar-navigation`，完整独立包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261030_report_center_template_03`；manifest c9fdc559811d120c02912623b29c1c6078b24d5e01808ae1179cb5ff5ca410bc，EXE49cfb13ba472202f7119ed4f53d89f9f4f0eaf1670716000a10fa3422379b3b5。Qt5.9/MinGW5.3 i686 Release-O2无ffloat-store；资料/worker/library/PPT与已验收05清单继承，新增明确合成匿名示例，未集成并行annual。

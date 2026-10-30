@@ -11,6 +11,32 @@ spec=importlib.util.spec_from_file_location('batch',Path(__file__).resolve().par
 batch=importlib.util.module_from_spec(spec);spec.loader.exec_module(batch)
 
 class ReaderTest(unittest.TestCase):
+    def test_complete_and_basic_invoice_sheets_adopt_108_and_18_records(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);paths=[]
+            book=Workbook();book.remove(book.active)
+            for i,title in enumerate(('资产负债表','利润表','现金流量表'),1):
+                sheet=book.create_sheet(title);sheet.append([title]);sheet.append(['编制单位：匿名本方','','','会小企0'+str(i)+'表'])
+            path=root/'financial.xlsx';book.save(path);paths.append(str(path))
+            for side,count in [('sales',108),('purchase',18)]:
+                book=Workbook();full=book.active;full.title='信息汇总表'
+                headers=['发票号码','开票日期','金额','购方识别号','购买方名称','销方识别号','销方名称']
+                full.append(headers+['货物或应税劳务名称'])
+                basic=book.create_sheet('发票基础信息');basic.append(headers)
+                for i in range(count):
+                    own=('own-private-id','匿名本方');other=('other-'+str(i),'匿名对方')
+                    buyer,seller=(own,other) if side=='purchase' else (other,own)
+                    row=[str(i+1).zfill(8),'2026-09-01','10',*buyer,*seller]
+                    full.append(row+['匿名商品']);basic.append(row)
+                path=root/(side+'.xlsx');book.save(path);paths.append(str(path))
+            catalog=batch.inspect_staged(batch.stage(paths,root),os.environ['SYY_REPORT_RUNTIME_ROOT'])
+            plan=batch.selection_plan(catalog['files'])
+            self.assertTrue(plan['ready']);self.assertEqual(plan['appendix'],[0,1,2])
+            self.assertEqual(plan['selectedSheets']['sales'],{'1':0});self.assertEqual(plan['selectedSheets']['purchase'],{'2':0})
+            self.assertEqual([catalog['files'][i]['inspection']['invoice']['rowCount'] for i in (1,2)],[108,18])
+            self.assertEqual(sum(len(f['inspection']['sheets']) for f in catalog['files']),7)
+            self.assertNotIn('own-private-id',json.dumps(catalog));self.assertNotIn('_records',json.dumps(catalog))
+
     def test_changed_duplicate_origin_invalidates_frozen_identity(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);first=root/'first.xlsx';second=root/'copy.xlsx';self.invoice().save(first);second.write_bytes(first.read_bytes())

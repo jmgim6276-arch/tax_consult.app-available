@@ -30,6 +30,28 @@ class ReportCenterTest : public QObject {
 public slots:
     void capture(const QUrl& url){opened<<url;}
 private slots:
+    void oneWorkbookChoiceFillsTheOtherFinancialRole(){
+        const QString input=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_FINANCIAL"));QVERIFY(QFileInfo::exists(input));const QString pdf=QFileInfo(input).dir().filePath(QStringLiteral("财报.pdf"));QVERIFY(QFileInfo::exists(pdf));
+        WorkAuthorization authorization;authorization.Grant({"financial-statements","purchase-sales-invoices"},60000);ReportBatchPanel panel;panel.SetAuthorization(&authorization);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT")));panel.SetAnalysisRoles({"balance","profit"});panel.show();panel.ImportSources({input,pdf});
+        auto wait=[&]{QElapsedTimer timer;timer.start();while(panel.Busy()&&timer.elapsed()<60000)QTest::qWait(30);};wait();QVERIFY(!panel.Ready());panel.findChild<QPushButton*>("reportReviewFiles")->click();QPointer<QDialog> dialog;for(auto* candidate:panel.findChildren<QDialog*>())if(candidate->isVisible())dialog=candidate;QVERIFY(dialog);
+        auto* balance=dialog->findChild<QComboBox*>("reportReview_balance");auto* profit=dialog->findChild<QComboBox*>("reportReview_profit");QVERIFY(balance&&profit);QCOMPARE(balance->currentData().toInt(),-2);QCOMPARE(profit->currentData().toInt(),-2);
+        const int option=balance->findData(0);QVERIFY(option>0);balance->setCurrentIndex(option-1);balance->setFocus();QTest::keyClick(balance,Qt::Key_Down);QCOMPARE(balance->currentData().toInt(),0);QCOMPARE(profit->currentData().toInt(),0);
+        dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();wait();QVERIFY(panel.Ready());QCOMPARE(panel.Selection().value("appendix").toArray().size(),2);QVERIFY(!dialog||!dialog->isVisible());
+    }
+
+    void reviewShowsOnlyUnresolvedChoices(){
+        const QString input=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_AMBIGUOUS"));QVERIFY(!input.isEmpty());
+        WorkAuthorization authorization;authorization.Grant({"financial-statements","purchase-sales-invoices"},60000);
+        ReportBatchPanel panel;panel.SetAuthorization(&authorization);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT")));panel.SetAnalysisRoles({"balance","profit"});panel.show();panel.ImportSources({input});
+        auto wait=[&]{QElapsedTimer timer;timer.start();while(panel.Busy()&&timer.elapsed()<60000)QTest::qWait(30);};wait();QVERIFY(!panel.Ready());
+        panel.findChild<QPushButton*>("reportReviewFiles")->click();QPointer<QDialog> dialog;for(auto* candidate:panel.findChildren<QDialog*>())if(candidate->isVisible())dialog=candidate;QVERIFY(dialog);
+        int visible=0;for(auto* combo:dialog->findChildren<QComboBox*>())if(combo->isVisible())++visible;QCOMPARE(visible,1);
+        auto* all=dialog->findChild<QCheckBox*>("reportReviewShowAll");QVERIFY(all);all->setChecked(true);int expanded=0;for(auto* combo:dialog->findChildren<QComboBox*>())if(combo->isVisible())++expanded;QVERIFY(expanded>visible);all->setChecked(false);
+        auto* balance=dialog->findChild<QComboBox*>("reportReview_balance");QVERIFY(balance);int option=-1;for(int i=0;i<balance->count();++i)if(balance->itemData(i,Qt::UserRole+1).isValid()&&balance->itemData(i,Qt::UserRole+1).toInt()==2)option=i;QVERIFY(option>=0);balance->setCurrentIndex(option);
+        dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();wait();QVERIFY(panel.Ready());QCOMPARE(panel.Selection().value("appendix").toArray().size(),1);QVERIFY(!dialog||!dialog->isVisible());
+        QCOMPARE(panel.findChild<QPushButton*>("reportReviewFiles")->text(),QStringLiteral("查看资料"));
+    }
+
     void appendKeepsConfirmedDirectionAndRechecksIdentity(){
         const QString root=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_IDENTITY_DIR"));if(root.isEmpty())QSKIP("Set anonymous identity fixtures");
         WorkAuthorization authorization;authorization.Grant({"purchase-sales-invoices"},60000);ReportBatchPanel panel;panel.SetAuthorization(&authorization);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT")));panel.SetAnalysisRoles({});panel.show();
