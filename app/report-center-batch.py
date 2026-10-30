@@ -42,6 +42,12 @@ def sheet_companies(cells, first_rows):
             if not value:
                 value=next((v.strip() for (r,c),v in sorted(cells.items()) if r==row and c>column and v.strip()),'')
             value=re.split(r'\s{2,}|\s+(?:(?:单位|日期|期间|会计|报表|币种|表号)\s*[:：]|(?:会小企|小企会|会企|企会)\s*\d+\s*表)',value)[0].strip()
+            compact=re.sub(r'\s','',value)
+            metadata=(re.fullmatch(r'(?:会小企|小企会|会企|企会)\d+表',compact)
+                      or re.match(r'^(?:单位|日期|期间|会计期间|报表日期|编制日期|币种|表号|纳税人识别号|统一社会信用代码)[:：]',compact)
+                      or re.fullmatch(r'\d+(?:[年/月.\-]\d+){0,2}[月日]?',compact)
+                      or compact in ('元','万元','人民币','人民币元','人民币万元','CNY','资产负债表','利润表','现金流量表','科目余额表'))
+            if metadata:continue
             if value and value not in names:names.append(value)
     return names
 

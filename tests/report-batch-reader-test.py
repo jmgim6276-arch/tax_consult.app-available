@@ -11,6 +11,13 @@ spec=importlib.util.spec_from_file_location('batch',Path(__file__).resolve().par
 batch=importlib.util.module_from_spec(spec);spec.loader.exec_module(batch)
 
 class ReaderTest(unittest.TestCase):
+    def test_empty_company_and_neighboring_form_codes_remain_unknown(self):
+        book=Workbook();book.remove(book.active)
+        for i,metadata in enumerate(('会小企01表','会小企02表','2026年9月30日','单位：元')):
+            sheet=book.create_sheet('附件'+str(i));sheet.append(['科目余额表']);sheet.append(['编制单位：','','','','',metadata])
+        file=self.inspect(book);self.assertEqual(file['inspection']['companies'],[])
+        plan=batch.selection_plan([file],analysis_roles=[]);self.assertTrue(plan['ready']);self.assertEqual(plan['sourceCompanies'],[])
+
     def test_complete_and_basic_invoice_sheets_adopt_108_and_18_records(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);paths=[]

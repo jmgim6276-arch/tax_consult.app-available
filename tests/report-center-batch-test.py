@@ -10,6 +10,17 @@ spec.loader.exec_module(batch)
 
 
 class BatchStagingTest(unittest.TestCase):
+    def test_empty_company_does_not_take_neighboring_metadata_as_its_name(self):
+        metadata=('会小企01表','会小企02表','2026年9月30日','2026-09','单位：元','元','万元','币种：人民币','编制日期：2026-09-30')
+        sheets=[{'name':'附件'+str(i),'cells':[{'row':1,'column':1,'text':'科目余额表'},
+            {'row':2,'column':1,'text':'编制单位：'},{'row':2,'column':6,'text':value}]} for i,value in enumerate(metadata)]
+        info=batch.describe_workbook({'sheets':sheets})
+        self.assertEqual(info['companies'],[])
+        self.assertTrue(batch.selection_plan([{'status':'recognized','inspection':info}],analysis_roles=[])['ready'])
+        valid='匿名会小企01表研究有限公司'
+        info=batch.describe_workbook({'sheets':[{'name':'余额表','cells':[{'row':1,'column':1,'text':'编制单位：'+valid}]}]})
+        self.assertEqual(info['companies'],[valid])
+
     def test_invoice_choice_is_scoped_to_one_direction_and_remapped_by_hash(self):
         sheets=[]
         for i in range(4):

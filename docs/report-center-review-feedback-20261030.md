@@ -24,3 +24,9 @@ Issue103，用户截图指出核对反复无法通过，希望已识别自动采
 - 普通综合48P/0F/1skip；skip仍为需要专用随机固定oracle的原case，不是本次新增跳过。未改财税算法或Word渲染/报告内容。Release业务/验收helper编译通过；最终完整04自身与有限新视觉仍待。
 
 拟检查点checkpoint/20261030-report-center-review-simplify，Runtime pending:独立candidate04；源码回退5598，内部运行回退03，已验收完整回退05。下一步固定head交协调源审，再新建04与只覆盖本次核对流程的有限视觉计划；不重用03的已完成预算，不合并或客户发行。
+
+## 空编制单位的独立元数据边界
+
+ffede909源审新增P2，空标签向右取首个非空值会把独立会小企01/02表等元数据作为企业，附件-only也误报混企。匿名red/green在build/review-feedback/empty-company-*，9个表号、日期/期间、单位/币种值的旧行为已实际为红。现在仅明确标签值的整体元数据不作企业名，保持未知，合法名称含表号文字子串不删除；生产reader同路径新增通过。最新模型25P、reader21P、UI20P，EXE1fe6fd02bff0956c6f8c5f408b95f06d2e69e79b16fd81d3afe9bcc023fa8577。综合48P/1原oracle skip属于前个ffede，未重写范围。
+
+新检查点拟checkpoint/20261030-report-center-review-empty-company，base/回退ffede909。04 staging与新截图仍0，须新head续审后再执行；4态计划当前仅登记，非捕获许可。
