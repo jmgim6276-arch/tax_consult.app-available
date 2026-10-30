@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-10-30 年薪两项修复：用户已验收，待具体整合授权
+
+用户在本任务会话明确反馈“验收通过”，范围为年薪规划每月社保/公积金即时回显和顶部11页签文字裁切修复，见[Issue104验收回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/104#issuecomment-6513482010)。协调已登记同一结论。报告客户模板新需求独立待反馈；PR163/164仍未合并，下一步等待具体整合授权。
+
+本次仅文档登记，检查点 `checkpoint/20261030-annual-report05-acceptance`，base/文档回退 `b8dc5eeb662f72ecf596bd236e9f1ce5f125921b`，Runtime unchanged:`f6d95c1aee8672870d994c4b5539037fc5a61ceb`。验收包仍为 `Caishui_20261029_annual_report05_01`，manifest `6d42d5e0d277d0c97a81af8d611955131f6cd8dc61c7e69ac2673f9f20749208`，EXE `7ea921f0ea64cb097ae046fff0773a8f387da1256d37a08ce74527a3c4c8c59c`；包、清单和旧交付凭证均保持原身份。详见[模块记录](annual-report05-trial-20261029.md)。
+
+本轮验证文档与流程门禁，不重跑或重记旧业务测试。旧交付b8的CI三项failure、无steps且日志404、原因未明仍保留；本文档检查点实际CI另在PR164交接回执登记。用户验收不扩展为干净Windows验证、CI通过、主线整合或客户发布。
+
 ## 2026-10-29 报告05 + 年薪修复内部试用包
 
 本模块交付检查点 `checkpoint/20261029-annual-report05-trial-delivery`，base/源码回退 `f6d95c1aee8672870d994c4b5539037fc5a61ceb`，Runtime unchanged:f6d95c1。此阶段仅文档及证据，实际组合 EXE 来源为 `checkpoint/20261029-annual-report05-trial-source` / f6d95c1；不要用文档 head 冒充。Draft PR164 目标报告批量分支，依赖 PR161 与 PR163，未合并。
