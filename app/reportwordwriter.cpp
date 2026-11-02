@@ -52,10 +52,9 @@ QString Rel(const QString& id,const QString& type,const QString& target){
     return "<Relationship Id=\""+id+"\" Type=\""+R+"/"+type+"\" Target=\""+X(target)+"\"/>";
 }
 QString Relationships(const QString& body){return Xml("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"+body+"</Relationships>");}
-QString Section(bool landscape,bool cover=false){
+QString Section(bool cover=false){
     return "<w:sectPr>"+(cover?QString():"<w:footerReference w:type=\"default\" r:id=\"rIdFooter\"/>")
-        +"<w:type w:val=\"nextPage\"/><w:pgSz w:w=\""+(landscape?"16838":"11906")+"\" w:h=\""+(landscape?"11906":"16838")+"\""
-        +(landscape?" w:orient=\"landscape\"":"")+"/><w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:header=\"567\" w:footer=\"567\" w:gutter=\"0\"/>"
+        +"<w:type w:val=\"nextPage\"/><w:pgSz w:w=\"11906\" w:h=\"16838\" w:orient=\"portrait\"/><w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:header=\"567\" w:footer=\"567\" w:gutter=\"0\"/>"
         +"<w:pgNumType w:fmt=\"decimal\"/>"+(cover?"<w:titlePg/>":"")+"</w:sectPr>";
 }
 QString Fonts(){return "<w:rFonts w:ascii=\"Microsoft YaHei\" w:hAnsi=\"Microsoft YaHei\" w:eastAsia=\"Microsoft YaHei\" w:cs=\"Microsoft YaHei\"/>";}
@@ -72,7 +71,7 @@ QString Styles(){
         if(item.first=="Title"||item.first=="Company"||item.first=="TOCHeading"||item.first=="Caption")out+="<w:keepNext/>";
         if(item.first=="TOC2")out+="<w:ind w:left=\"400\"/>";
         if(item.first=="TableText")out+="<w:spacing w:after=\"40\" w:line=\"260\" w:lineRule=\"auto\"/>";
-        out+="</w:pPr><w:rPr>"+Fonts()+"<w:sz w:val=\""+QString::number(item.second)+"\"/>";
+        out+="</w:pPr><w:rPr>"+(item.first=="TableText"?QString("<w:rFonts w:ascii=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:eastAsia=\"宋体\"/>"):Fonts())+"<w:sz w:val=\""+QString::number(item.second)+"\"/>";
         if(item.first=="Title"||item.first=="TOCHeading")out+="<w:b/><w:color w:val=\"163A5F\"/>";
         out+="</w:rPr></w:style>";
     }
@@ -95,7 +94,7 @@ class Writer {
     QMap<QString,QByteArray> files;
     QString body,rels;
     int bookmarks=0,images=0,cells=0,blocks=0,sectionImages=0;
-    bool landscape=false,largePlotPaper=false,financialChapter=false,appendixChapter=false;
+    bool largePlotPaper=false,financialChapter=false,appendixChapter=false;
     QString error;
     QString Bookmark(const QString& text,const QString& anchor,int level,bool chapter=false,bool compact=false){
         const QString name=QString("report_%1").arg(++bookmarks);
@@ -105,7 +104,6 @@ class Writer {
             (chapter?"<w:pageBreakBefore/>":QString())+"<w:numPr><w:ilvl w:val=\""+QString::number(level-1)+"\"/><w:numId w:val=\"1\"/></w:numPr>"
             +(compact?QString("<w:spacing w:before=\"%1\" w:after=\"80\" w:line=\"240\" w:lineRule=\"auto\"/>").arg(level==1?0:160):QString()));
     }
-    void Switch(bool value){if(landscape!=value){body+="<w:p><w:pPr>"+Section(landscape)+"</w:pPr></w:p>";landscape=value;}}
     bool Image(const QJsonObject& block,bool keepNext=false){
         if(++images>MaxImages){error=QStringLiteral("Word图形超过200幅，未生成不完整报告。");return false;}
         ++sectionImages;
@@ -116,11 +114,11 @@ class Writer {
         QBuffer input;input.setData(png);input.open(QIODevice::ReadOnly);QImageReader reader(&input,"png");const QSize size=reader.size();
         if(size.width()<=0||size.height()<=0||qint64(size.width())*size.height()>24000000||reader.read().isNull()){error=QStringLiteral("Word图形损坏或像素超过上限。");return false;}
         const QString path=QString("media/image%1.png").arg(images),id=QString("rIdImage%1").arg(images);files["word/"+path]=png;rels+=Rel(id,"image",path);
-        // Preserve source PNG bytes. A small plot may use 216 PPI so 24px
-        // source labels reach about 8pt; wide plots get landscape paper.
-        const double paperWidth=landscape?(financialChapter&&sectionImages==1?200.0:largePlotPaper?250.0:230.0):160.0;
+        // Preserve the complete source PNG and its aspect ratio. Use the
+        // portrait text width; never crop a plot to fit the new paper size.
+        const double paperWidth=170.0;
         double width=qMin(paperWidth,size.width()*25.4/(largePlotPaper?216.0:300.0)),height=width*size.height()/size.width();
-        const double maxHeight=landscape?(largePlotPaper?140.0:135.0):215.0;if(height>maxHeight){width*=maxHeight/height;height=maxHeight;}
+        const double maxHeight=215.0;if(height>maxHeight){width*=maxHeight/height;height=maxHeight;}
         const QString cx=QString::number(qRound64(width*36000)),cy=QString::number(qRound64(height*36000));
         QString draw="<w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\""+cx+"\" cy=\""+cy+"\"/><wp:docPr id=\""+QString::number(images)+"\" name=\"图形"+QString::number(images)+"\" descr=\""+X(block.value("alt").toString())+"\"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect=\"1\"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><pic:pic><pic:nvPicPr><pic:cNvPr id=\"0\" name=\""+path+"\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\""+id+"\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\""+cx+"\" cy=\""+cy+"\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
         if(!block.value("alt").toString().isEmpty())body+=P(Run(block.value("alt").toString()),"Caption");
@@ -135,17 +133,14 @@ class Writer {
         if(columns>513||rows.size()>200000||qint64(rows.size())*columns+cells>MaxCells){error=QStringLiteral("Word表格超过10万格支持范围；未截断数据，请使用HTML查看完整资料。");return false;}
         cells+=rows.size()*columns;
         // Repeated first columns are navigation aids, not additional source data.
-        const int cap=landscape?10:7;
         const bool source=appendixChapter||block.value("sourceAppendix").toBool();
         const int headerRows=block.value("writingArea").toBool()?0:source?qBound(1,block.value("repeatHeaderRows").toInt(1),qMin(13,rows.size())):1;
-        const int groups=source||columns<=cap?1:(columns-1+cap-2)/(cap-1);
+        const int groups=1;
         for(int group=0;group<groups;++group){
             QList<int> selected;
-            if(groups==1){for(int col=0;col<columns;++col)selected<<col;}
-            else{selected<<0;for(int col=1+group*(cap-1);col<qMin(columns,1+(group+1)*(cap-1));++col)selected<<col;
-                body+=P(Run(QStringLiteral("原表列组 %1 / %2，保留原行序；首列重复用于定位。").arg(group+1).arg(groups)),"Caption");}
-            const int width=landscape?14570:9638,colWidth=width/selected.size();
-            QList<int> widths;if(source)widths=ReportAppendixLayout::Widths(rows,columns,width);
+            for(int col=0;col<columns;++col)selected<<col;
+            const int width=9638,colWidth=width/selected.size();
+            QList<int> widths;if(source)widths=ReportAppendixLayout::PortraitWidths(rows,columns,width);
             else for(int col:selected){Q_UNUSED(col);widths<<colWidth;}
             int estimatedHeight=0;QList<int> rowHeights;
             for(const auto& rowValue:rows){const auto row=rowValue.toArray();int lines=1;
@@ -155,7 +150,7 @@ class Writer {
                     lines=qMax(lines,cellLines);
                 }const int height=lines*240+80;estimatedHeight+=height;rowHeights<<height;
             }
-            const bool keepWhole=source&&estimatedHeight<(landscape?5000:9000);
+            const bool keepWhole=source&&estimatedHeight<9000;
             const int leadRows=source?qMax(headerRows,ReportAppendixLayout::HeaderRows(rows)):headerRows;
             int lastContent=rows.size()-1;
             if(source)while(lastContent>=leadRows){
@@ -166,7 +161,7 @@ class Writer {
             int tailHeight=0;for(int row=qMax(0,lastContent);row<rowHeights.size();++row)tailHeight+=rowHeights[row];
             const bool keepTail=source&&lastContent>=leadRows&&rows.size()-lastContent-1<=8&&tailHeight<=2500;
             QString table="<w:tbl><w:tblPr><w:tblW w:w=\""+QString::number(width)+"\" w:type=\"dxa\"/><w:tblBorders><w:top w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:left w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:bottom w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:right w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:insideH w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/><w:insideV w:val=\"single\" w:sz=\"4\" w:color=\"C7D9EE\"/></w:tblBorders><w:tblLayout w:type=\"fixed\"/><w:tblCellMar><w:top w:w=\"70\" w:type=\"dxa\"/><w:left w:w=\"75\" w:type=\"dxa\"/><w:bottom w:w=\"70\" w:type=\"dxa\"/><w:right w:w=\"75\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>";
-            if(source){table.replace("w:w=\"70\"","w:w=\"40\"");table.replace("w:w=\"75\"","w:w=\"50\"");}
+            if(source){table.replace("w:w=\"70\"","w:w=\"40\"");table.replace("w:w=\"75\"","w:w=\"24\"");}
             for(int cellWidth:widths)table+="<w:gridCol w:w=\""+QString::number(cellWidth)+"\"/>";table+="</w:tblGrid>";
             for(int row=0;row<rows.size();++row){const auto values=rows[row].toArray();table+="<w:tr><w:trPr>";
                 if(block.value("writingArea").toBool())table+="<w:trHeight w:val=\"2000\" w:hRule=\"atLeast\"/>";
@@ -174,10 +169,14 @@ class Writer {
                 int maxLength=0;for(const auto& value:values)maxLength=qMax(maxLength,value.toObject().value("text").toString().size());
                 if(maxLength<400&&!block.value("writingArea").toBool())table+="<w:cantSplit/>";
                 if(row<headerRows)table+="<w:tblHeader/>";table+="</w:trPr>";
+                const bool metadata=source&&ReportAppendixLayout::PortraitMetadataRow(rows,row,headerRows);
                 for(int i=0;i<selected.size();++i){const int col=selected[i];const auto cell=col<values.size()?values[col].toObject():QJsonObject();const bool header=!block.value("writingArea").toBool()&&(row==0||cell.value("header").toBool());
+                    if(metadata&&i>1)continue;
+                    const int span=metadata&&i==1?columns-1:1;
+                    int cellWidth=0;for(int k=i;k<i+span;++k)cellWidth+=widths[k];
                     const QString binding=(((keepWhole||(source&&row<leadRows)||(keepTail&&row>=lastContent))&&row<rows.size()-1)||(row==rows.size()-1&&keepNext))?QString("<w:keepNext/>"):QString();
                     const QString spacing=source?QString("<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>"):QString();
-                    table+="<w:tc><w:tcPr><w:tcW w:w=\""+QString::number(widths[i])+"\" w:type=\"dxa\"/>"+(header?"<w:shd w:val=\"clear\" w:fill=\"EDF4FB\"/>":"")+"<w:vAlign w:val=\"top\"/></w:tcPr>"+P(Runs(cell),"TableText",binding+spacing)+"</w:tc>";
+                    table+="<w:tc><w:tcPr><w:tcW w:w=\""+QString::number(cellWidth)+"\" w:type=\"dxa\"/>"+(span>1?QString("<w:gridSpan w:val=\"%1\"/>").arg(span):QString())+(header?"<w:shd w:val=\"clear\" w:fill=\"EDF4FB\"/>":"")+"<w:vAlign w:val=\"top\"/></w:tcPr>"+P(Runs(cell),"TableText",binding+spacing)+"</w:tc>";
                 }table+="</w:tr>";
                 if(table.size()>64*1024*1024){error=QStringLiteral("Word表格正文超过支持范围，未截断输出。");return false;}
             }body+=table+"</w:tbl>"+P("<w:r><w:rPr><w:sz w:val=\"2\"/></w:rPr><w:t/></w:r>","Normal",(keepNext?QString("<w:keepNext/>"):QString())+"<w:spacing w:after=\"0\" w:line=\"20\" w:lineRule=\"exact\"/>");
@@ -195,7 +194,7 @@ public:
         body+=P(Run(cover.value("subtitle").toString(QStringLiteral("经营分析 · 财税风险 · 科目建议 · 股权结构"))),"Subtitle");
         for(const auto& item:cover.value("fields").toArray())body+=P(Run(item.toObject().value("label").toString()+QStringLiteral("：")+item.toObject().value("value").toString()),"Normal");
         body+=P(Run(cover.value("note").toString()),"Context","<w:spacing w:before=\"1600\"/>");
-        body+="<w:p><w:pPr>"+Section(false,true)+"</w:pPr></w:p>";
+        body+="<w:p><w:pPr>"+Section(true)+"</w:pPr></w:p>";
         body+=P(Run(QStringLiteral("目录")),"TOCHeading");
         body+=P(Run(QStringLiteral("目录列至二级。首次打开或修改正文后，请选择“更新整个目录”以显示当前页码。")),"Context");
         body+=P("<w:r><w:fldChar w:fldCharType=\"begin\" w:dirty=\"true\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> TOC \\o \"1-2\" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r>");
@@ -203,15 +202,9 @@ public:
             for(const auto& item:section.value("blocks").toArray()){const auto block=item.toObject();if(block.value("kind").toString()=="heading"&&block.value("level").toInt()==2)body+=P(Run(block.value("number").toString()+block.value("text").toString()),"TOC2");}}
         body+=P("<w:r><w:fldChar w:fldCharType=\"end\"/></w:r>");
         for(int sectionIndex=0;sectionIndex<sections.size();++sectionIndex){
-            const auto section=sections[sectionIndex].toObject();bool wide=false;
+            const auto section=sections[sectionIndex].toObject();
             financialChapter=section.value("id").toString()=="financial";largePlotPaper=financialChapter||section.value("id").toString()=="tax";sectionImages=0;
             appendixChapter=section.value("id").toString()=="appendix";
-            for(const auto& value:section.value("blocks").toArray())if(value.toObject().value("kind").toString()=="table")for(const auto& row:value.toObject().value("rows").toArray())wide=wide||row.toArray().size()>7;
-            for(const auto& value:section.value("blocks").toArray())if(largePlotPaper&&value.toObject().value("kind").toString()=="image"){
-                const QByteArray header=QByteArray::fromBase64(value.toObject().value("png").toString().left(32).toLatin1());
-                if(header.size()>=24&&header.startsWith(QByteArray::fromHex("89504e470d0a1a0a"))){quint32 width=0;for(int i=16;i<20;++i)width=(width<<8)|static_cast<uchar>(header[i]);wide=wide||width>=2550;}
-            }
-            Switch(wide);
             const bool hasGlobal=sectionIndex==0&&!snapshot.value("globalContext").toString().isEmpty();
             if(hasGlobal)body+=P(Run(snapshot.value("globalContext").toString()),"Context","<w:pageBreakBefore/><w:keepNext/>");
             body+=Bookmark(section.value("title").toString(),section.value("id").toString(),1,!hasGlobal,financialChapter);
@@ -242,7 +235,7 @@ public:
         if(!error.isEmpty()){message=error;return false;}
         for(const auto& note:snapshot.value("documentNotes").toArray())body+=P(Run(note.toString()),"Context","<w:spacing w:before=\"0\" w:after=\"0\"/>");
         const QString root="<w:document xmlns:w=\""+W+"\" xmlns:r=\""+R+"\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><w:body>";
-        files["word/document.xml"]=Xml(root+body+Section(landscape)+"</w:body></w:document>").toUtf8();
+        files["word/document.xml"]=Xml(root+body+Section()+"</w:body></w:document>").toUtf8();
         files["word/styles.xml"]=Styles().toUtf8();files["word/numbering.xml"]=Numbering().toUtf8();
         files["word/settings.xml"]=Xml("<w:settings xmlns:w=\""+W+"\"><w:updateFields w:val=\"true\"/><w:defaultTabStop w:val=\"420\"/><w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"15\"/></w:compat></w:settings>").toUtf8();
         files["word/footer1.xml"]=Xml("<w:ftr xmlns:w=\""+W+"\">"+P("<w:fldSimple w:instr=\" PAGE \" w:dirty=\"true\">"+Run(QString())+"</w:fldSimple>","Context","<w:jc w:val=\"center\"/>")+"</w:ftr>").toUtf8();

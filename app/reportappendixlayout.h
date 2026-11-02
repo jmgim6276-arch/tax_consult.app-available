@@ -55,6 +55,57 @@ inline QList<int> Widths(const QJsonArray& rows,int columns,int width) {
     for(int i=0;i<weights.size();++i){const int value=i==weights.size()-1?width-used:(width-first)*weights[i]/total;result<<value;used+=value;}
     return result;
 }
+// Word-only portrait presentation. Profiles match the complete heading signature,
+// not a filename or a customer's data; unfamiliar grids retain weighted widths.
+inline QList<int> PortraitWidths(const QJsonArray& rows,int columns,int width) {
+    QStringList labels;for(const auto& value:rows.first().toArray())labels<<value.toObject().value("text").toString();
+    const QStringList invoice={QStringLiteral("序号"),QStringLiteral("发票代码"),QStringLiteral("发票号码"),QStringLiteral("数电发票号码"),QStringLiteral("购方识别号"),QStringLiteral("购买方名称"),QStringLiteral("开票日期"),QStringLiteral("金额"),QStringLiteral("税额"),QStringLiteral("价税合计"),QStringLiteral("发票风险等级")};
+    auto purchase=invoice;purchase[4]=QStringLiteral("销方识别号");purchase[5]=QStringLiteral("销售方名称");
+    const QStringList ledger={QStringLiteral("序号"),QStringLiteral("A\n序号"),QStringLiteral("B\n科目编码"),QStringLiteral("C\n科目"),QStringLiteral("D\n期初余额\n借方金额"),QStringLiteral("E\n期初余额\n贷方金额"),QStringLiteral("F\n本期发生额\n借方金额"),QStringLiteral("G\n本期发生额\n贷方金额"),QStringLiteral("H\n期末余额\n借方金额"),QStringLiteral("I\n期末余额\n贷方金额")};
+    QList<int> weights;
+    if(labels==invoice||labels==purchase)weights={6,10,13,18,16,22,18,18,18,18,13};
+    else if(labels==ledger)weights={6,6,14,24,20,20,20,20,20,20};
+    QList<int> result;int used=0;
+    if(weights.isEmpty())result=Widths(rows,columns,width);
+    else for(int i=0;i<weights.size();++i){int n=i==weights.size()-1?width-used:qRound(width*weights[i]/170.0);result<<n;used+=n;}
+    // Reserve a complete financial amount at 9.5pt Times New Roman. Digits are
+    // 95 twips, punctuation half that; identifiers remain free to wrap. Take
+    // space from flexible text columns, never by dropping a source column.
+    QList<int> minimum;int minimumTotal=0;
+    const QRegularExpression amount("^[+-]?[0-9][0-9,]*\\.[0-9]{1,4}%?$");
+    for(int col=0;col<columns;++col){int need=col==0?340:150;
+        for(const auto& rowValue:rows){const auto row=rowValue.toArray();if(col>=row.size())continue;
+            const QString text=row[col].toObject().value("text").toString();
+            if(!amount.match(text).hasMatch())continue;
+            int length=80;for(const QChar ch:text)length+=ch.isDigit()?95:ch=='%'?160:ch=='-'||ch=='+'?95:48;
+            need=qMax(need,length);
+        }minimum<<need;minimumTotal+=need;
+    }
+    if(minimumTotal<width){
+        int deficit=0,surplus=0;for(int col=0;col<columns;++col){deficit+=qMax(0,minimum[col]-result[col]);surplus+=qMax(0,result[col]-minimum[col]);}
+        if(deficit&&surplus>=deficit){int remaining=deficit,available=surplus;
+            for(int col=0;col<columns;++col){const int room=qMax(0,result[col]-minimum[col]);
+                if(room){const int take=available==room?remaining:qMin(room,qRound(double(remaining)*room/available));result[col]-=take;remaining-=take;available-=room;}
+                else result[col]=minimum[col];
+            }
+        }
+    }
+    return result;
+}
+inline bool PortraitMetadataRow(const QJsonArray& rows,int row,int headerRows) {
+    if(row<headerRows||row>=qMin(13,rows.size()))return false;
+    const auto values=rows[row].toArray();
+    if(values.size()<3)return false;
+    const QString locator=values[0].toObject().value("text").toString();
+    if(!QRegularExpression("^[1-9][0-9]*$").match(locator).hasMatch())return false;
+    const auto cell=values[1].toObject();const QString text=cell.value("text").toString();
+    if(text.startsWith('=')||!cell.value("formula").toString().isEmpty())return false;
+    if(!text.contains(QRegularExpression(QStringLiteral("科目余额表|编制单位[：:]|会计期间[：:]|期间[：:]|日期[：:]"))))return false;
+    for(int col=2;col<values.size();++col){const auto value=values[col].toObject();
+        if(!value.value("text").toString().isEmpty()||!value.value("runs").toArray().isEmpty()||!value.value("formula").toString().isEmpty())return false;
+    }
+    return true;
+}
 inline QJsonArray Labels(const QJsonArray& rows) {
     int columns=0;for(const auto& row:rows)columns=qMax(columns,row.toArray().size());
     QJsonArray result;

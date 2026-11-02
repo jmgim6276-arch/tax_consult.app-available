@@ -39,6 +39,7 @@ private slots:
         for(int r:{0,1,2,36,37,38})QVERIFY(parts[r+1].section("</w:tr>",0,0).contains("<w:keepNext/>"));
         for(int r:{3,20,39})QVERIFY(!parts[r+1].section("</w:tr>",0,0).contains("<w:keepNext/>"));
         QCOMPARE(xml.count("<w:tblHeader/>"),1);QCOMPARE(xml.count("<w:tc>"),120);
+        QCOMPARE(xml.count("<w:gridSpan w:val=\"2\"/>"),0);
         for(int r=3;r<37;++r)QCOMPARE(xml.count(">item"+QString::number(r)+"</w:t>"),1);
     }
     void appendixBusinessHeadersAndNumbers(){
@@ -91,9 +92,32 @@ private slots:
         const QString xml=QString::fromUtf8(zip.fileData("word/document.xml"));
         QCOMPARE(xml.count("<w:tbl>"),1);QCOMPARE(xml.count("<w:gridCol "),11);
         QCOMPARE(xml.count("<w:tr>"),40);QCOMPARE(xml.count("<w:tblHeader/>"),1);
-        QVERIFY(xml.contains("w:orient=\"landscape\""));QVERIFY(!xml.contains(QStringLiteral("原表列组")));
+        QVERIFY(!xml.contains("w:orient=\"landscape\""));QVERIFY(!xml.contains(QStringLiteral("原表列组")));
+        QCOMPARE(xml.count("<w:pgSz w:w=\"11906\" w:h=\"16838\" w:orient=\"portrait\"/>"),2);
         for(int r=0;r<40;++r)for(int c=0;c<11;++c)QCOMPARE(xml.count(">"+QString("r%1c%2").arg(r).arg(c)+"</w:t>"),1);
         QVERIFY(xml.contains("<w:gridCol w:w=\"600\"/>"));
+    }
+    void portraitMetadataNeverConsumesNonemptyCells(){
+        QJsonArray rows{QJsonArray{QJsonObject{{"text",QStringLiteral("序号")}},QJsonObject{{"text","A"}},QJsonObject{{"text","B"}}},
+            QJsonArray{QJsonObject{{"text","1"}},QJsonObject{{"text",QStringLiteral("编制单位：测试")}},QJsonObject{{"text",""}}}};
+        QVERIFY(ReportAppendixLayout::PortraitMetadataRow(rows,1,1));
+        for(const auto& protectedCell:QList<QJsonObject>{QJsonObject{{"text","0"}},QJsonObject{{"text"," "}},QJsonObject{{"formula","=1"}},QJsonObject{{"runs",QJsonArray{QJsonObject{{"text","value"}}}}}}){
+            auto modified=rows;auto row=modified[1].toArray();row[2]=protectedCell;modified[1]=row;
+            QVERIFY(!ReportAppendixLayout::PortraitMetadataRow(modified,1,1));
+        }
+        QVERIFY(!ReportAppendixLayout::PortraitMetadataRow(rows,1,2));
+        auto row=rows[1].toArray();row[1]=QJsonObject{{"text",QStringLiteral("普通业务记录")}};rows[1]=row;
+        QVERIFY(!ReportAppendixLayout::PortraitMetadataRow(rows,1,1));
+    }
+    void portraitReservesAmountWidthWithoutLosingColumns(){
+        QJsonArray rows;
+        for(int r=0;r<30;++r){QJsonArray row;for(int c=0;c<12;++c)
+            row.append(QJsonObject{{"text",c==0?QString::number(r):c==3?(r==20?QString("-12345678.90"):QString("1.00")):c==1?QStringLiteral("较长科目名称用于验证分配列宽"):QString()}});
+            rows.append(row);
+        }
+        const auto widths=ReportAppendixLayout::PortraitWidths(rows,12,9638);
+        QCOMPARE(widths.size(),12);int total=0;for(int width:widths){QVERIFY(width>0);total+=width;}QCOMPARE(total,9638);
+        QVERIFY(widths[3]>=1173);
     }
     void sourceCardLabelsStayWithTheirContent(){
         const QString health=QStringLiteral("<div class='flex flex-col'><div class='flex items-center mb-2'><span class='text-green-500 font-medium'>税负率指标</span></div><p>维度说明内容。</p></div><p>独立说明。</p>");

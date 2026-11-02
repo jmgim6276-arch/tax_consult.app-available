@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-02 综合Word全A4竖版实施中
+
+用户已明确全部转换竖版；[Issue108](https://github.com/jmgim6276-arch/caishui-suiyue/issues/108)，独立树/分支 `report-word-portrait-20261102` / `codex/report-word-portrait-20261102`。base/源码回退cd31b67ef9835d2eeb74fab7b51e488387a46752，拟检查点 `checkpoint/20261102-report-word-portrait-source`，Draft叠PR166，旧依赖未合入。此前“待选择方向”是历史状态，本次已进入实施。
+
+封面至交流统一A4竖版；全列纵向分页、样稿列宽、金额列最小宽度及安全元数据跨空格展示。候选02同冻结真实快照9章/49表/9158格/42图精确对账，全分节竖版；候选01实际Word/WPS保存重开通过。候选02实际Office、金额预检、有限视觉及完整包仍待完成，详见[实施记录](report-word-portrait-20261102.md)。启动门禁通过；初轮21P/1明确skip及新增金额测试3P。私有证据不进Git。
+
+Runtime pending：全竖版新独立候选；当前已验收04仍source1b4d793f62074ec3a10828c4424a9e61b065c17d，manifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0 / EXE1fe6fd02bff0956c6f8c5f408b95f06d2e69e79b16fd81d3afe9bcc023fa8577，旧入口不变。下一步先核对候选02Office/金额及固定视觉计划，再新包前后核验。无合并/发布/清理授权。
+
 ## 2026-10-30 Word竖版宽表离线样稿
 
 用户同意先看发票表、科目余额表竖版样稿，再选整份方向，未改产品。任务[Issue107](https://github.com/jmgim6276-arch/caishui-suiyue/issues/107)，独立`portrait-table-sample-20261030`树与`codex/portrait-table-sample-20261030`分支，base/源码回退ec9d87cef0391f703d1fdaf470d23d027f4783c1；拟检查点`checkpoint/20261030-portrait-table-sample`，Draft PR叠PR162分支，未合入链保持。
