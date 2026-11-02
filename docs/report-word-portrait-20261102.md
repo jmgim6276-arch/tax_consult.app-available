@@ -2,6 +2,8 @@
 
 ## 当前结论（2026-11-02，取代下方阶段性 pending）
 
+用户已明确回复“好的，验收通过”，本阶段全竖版 Word 内部验收完成。验收对象为下述固定 a85 运行包；后续修改以此为已验收基线。下方“下一步用户验收”为交付时历史记录。本次仅登记结果，不改变运行包或扩大既有验证范围。
+
 生产源码 `a85c157685cb8303b810cbc50bbc651ee923af57`，检查点 `checkpoint/20261102-report-word-portrait-fix`；[PR167](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/167) 保持 Draft。全部分节 A4 竖版，表格保留全列及可编辑性。以下源码阶段/候选记录为历史，不代表当前待办。
 
 独立包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261102_report_word_portrait_01`，manifest `ee04c03d6d248c94cc505496c6ce67fc94cc011d879effd6b6614bb0237f0a54`，EXE `e4f9279ff4aa6761d1d36653699610220bf0d0faf0931bdf7b8edf7e885be9fa`。固定清单 before/after 均5581项通过；实际 CHECK_COPY、EXE health/install 均退出0。桌面 `C:/Users/22865/Desktop/报告中心Word全竖版验收_20261102/开始测试.cmd` 已实际启动精确新EXE并验证响应窗口，随后仅关闭自有窗口；目录含两份匿名导出样例与资料。
