@@ -1,5 +1,19 @@
 # 当前版本与下次续做
 
+## 2026-11-02 登录local03运行证据与待手工验收
+
+关联[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[反馈110](https://github.com/jmgim6276-arch/caishui-suiyue/issues/110)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)。本次仅收录证据与[表面说明](../.impeccable/surfaces/account-login-shell-20261102.md)，base/文档回退f254206a8715f423868695a5c6e7152e1561ca24，检查点checkpoint/20261102-customer-login-runtime-evidence-api；不重编程序。Runtime unchanged:f254206a8715f423868695a5c6e7152e1561ca24，完整包仍为待完成手工验收的候选，不能因文档提交改为整体verified。
+
+固定包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261102_customer_login_local_03`，source/executableSource f254206a8715f423868695a5c6e7152e1561ca24、service345314934a243a266889b0eebf2c71e75c5444f4；manifest bfd10ce8db508c5eaa450708f6fa54cb77b62759baa7888f9ed1392f35c76207，EXE adce822fe99cd7cf725a432fa1a2c5c4f06bb7610a58d41db7285b43cb23ac20。Qt5.9/MinGW5.3 i686 Release-O2 business_engine/account_client/account_local_rehearsal，无test入口；继承固定报告04资料/worker/PPT/503资源，baseManifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0。5619项运行前及初次运行后bytes/hash/固定checkpoint全P，收据build/login-package-03-before.json及after-initial-runtime.json；后者不是正常退出后的回执。
+
+用户已手动正常关闭旧03，确认原client/listener消失后建立原DB/WAL/owner凭据/DPAPI基线。实际prepare只读复制原19表并在新state迁移，完整性/自然键/权益试用/密码hash/同用户安装身份保持；旧源在prepare、初次启动、API/后台处理及测试收尾后均全项不变。包内START已实际启动新client22280/owned service7096，OS标题“财税分析工具 · 登录”、响应正常，后台login/CSS均200。当前新窗口仍运行，未强行结束。新桌面入口`C:/Users/22865/Desktop/客户管理登录界面验收_20261102/启动客户管理.cmd`已建，尚未实际从该入口重启。
+
+实际新副本中仅自建合成QA账号走register201/login200/feedback201；真实HTTP后台CSRF登录、反馈列表、原文只读、状态/备注保存及actor/time+1条审计通过。QA账号现已正常停用，试用和密码未重置，已处理反馈及审计保留。暂存DPAPI测试fixture未写入live profile，执行脚本已禁用，不把API登录称为界面密码登录。私有回执build/runtime-03-evidence/，不提交账号、令牌、库或含电话二维码截图。
+
+F1/F2的第二轮5图已获批准并一次完成，原reviewer结论ship仅覆盖返回按钮裁切与提示色，5图无可见回归；contact按来源/布局等价复用。两轮共11图/最终6状态，截图预算结束。最终索引SHA8c1180f31fc63d78132ded1ce62e43c0f782ab9df4970efb4f9a702787742ff0，helper07e237e1b991e6ea653ac2c196a715d64f99dabc3340f212ae27626a180befa5；完整business/account helper85P/0F，prepare22P及实际Qt/Python DPAPI互通独立记账。本轮未重跑四报告，其实际导出仍属于85f/86P。f254实际三项CI success；服务345仍两success/一旧并发429 failure，原因未定。
+
+下一步：用户正常关闭当前新登录窗后，核launcher client exit0/自有服务停止/端口释放，再从桌面入口原样重开，不注入凭据或改记住选择；真实UI输入/勾选记住后的重启、GUI退出和旧03重开仍需实际操作。Computer Use native pipe不可用（os error2），CUA亦无可用app/browser，未改用自制UI控制。实现已提交，完整手工验收未完成。旧03/local01/02保留；原03此次5608文件hash一致，但旧manifest缺sourceCheckpoint使当前通用门禁失败，不能写全门禁通过。完整回退仍下方旧03及其原外部state；scm.uf-tree.com仅后续目标，未部署/DNS/生产迁移/合并/客户发行。本地annotated tag与远端checkpoint分支分别核验，远端分支不是tag，接口限制沿用已披露例外。
+
 ## 2026-11-02 登录界面F1/F2修复候选
 
 同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退170009a5c0e1c07a47435de72bdc05339fb8df64，拟检查点checkpoint/20261102-customer-login-visual-api。协调已独立关闭原prepare P2并实跑22P，170009a三项CI实际success。按固定plan-v2获批首轮6PNG，helper82P/0F（省略此前已验4报告），输出build/customer-v2-verification/bd38ab298250；全部逐张查看，索引.impeccable/review/login-shell-20261102-round1/index.json SHA2f8eeeb8fd8c61cd01158f3231f7134d36f7b3a7a70640391b496e7b4fbc5c2a，helper/EXE/app来源与下方记录不变，非实际EXE/后台/报告截图。
