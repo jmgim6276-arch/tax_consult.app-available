@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-02 登录包源码清单修复候选
+
+同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退85f910b520d3f275fbc150d5604e886172734768，拟检查点checkpoint/20261102-customer-login-package-api。仅私有stage脚本与阶段文档；app/相对85f无变化，实际EXE仍85f/d1f06441b7cff78c14513d37e83c4874d80bd9714c28c98b4326db235666d5c2，helper88b804f31d7f9e940b94c5a6d5405801f673be124edde4274a7431a2c415ed95，原86P/四报告及源码审查对象不变。源码85f三项CI实际success。
+
+local01在新目录组出5619项，manifest c46e12fe77e4d658e4992fd83433e9676e04928b21a6f46305478b7e38077cd7，通用前验文件hash均匹配但因missing-runtime-checkpoint失败，证据build/login-package-01-before.json保留，01冻结不交付。原因是清单漏sourceCheckpoint字段，并非缺少实际运行验收标签；stage新增必填checkpoint、验证标签解引用与source一致后写入清单。Runtime pending:checkpoint/20261102-customer-login-package-api，新local02另组/前后验证，不能改01清单掩盖失败。
+
+真实合成e909 19表+同用户DPAPI，经01内固定345 Django迁移到独立目标、精确自然键/旧行/权益/密码hash/完整性/重复复用均通过，收据build/login-prepare-integration/2a9d9e42731c/receipt.json；不涉及原03。当前原03仍占18787，未动其进程/数据。截图0张，等待协调85f源码结果和六图计划核定；生产/合并/用户验收/新包真实启动均未完成。旧03完整回退保持。
+
 ## 2026-11-02 启动登录与我的页面候选
 
 关联[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[反馈110](https://github.com/jmgim6276-arch/caishui-suiyue/issues/110)，固定base/源码回退44407af5052ccf56292f1d4b1a36eb52f8ed5440，新树/分支customer-login-shell-20261102/codex/customer-login-shell-20261102，Draft叠PR165及报告04前序依赖，不含后来的年薪/报告Word修改。检查点checkpoint/20261102-customer-login-shell-api，Runtime pending；旧03仍为下方已核完整回退，未改旧包/库/DPAPI。服务345314934a243a266889b0eebf2c71e75c5444f4/Draft PR111已获协调固定head审查及隔离Qt联调许可。

@@ -30,10 +30,13 @@ def main():
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--source', required=True)
     parser.add_argument('--executable-source', required=True)
+    parser.add_argument('--checkpoint', required=True)
     args = parser.parse_args()
     repo = Path(__file__).resolve().parent.parent
     base, executable, destination, service = (x.resolve() for x in (args.base,args.executable,args.destination,args.service_source))
     source = subprocess.check_output(['git','rev-parse',args.source+'^{commit}'], cwd=repo, text=True).strip()
+    if not args.checkpoint.startswith('checkpoint/') or subprocess.check_output(['git','rev-parse','refs/tags/'+args.checkpoint+'^{commit}'],cwd=repo,text=True).strip()!=source:
+        raise RuntimeError('Source checkpoint does not resolve to the fixed package source')
     executable_source = subprocess.check_output(['git','rev-parse',args.executable_source+'^{commit}'], cwd=repo, text=True).strip()
     if subprocess.check_output(['git','diff','--name-only',executable_source,source,'--','app'],cwd=repo,text=True).strip():
         raise RuntimeError('Application source changed since the executable was built')
@@ -110,7 +113,7 @@ def main():
         '源码：'+source+'\n服务：'+SERVICE+'\n',encoding='utf-8-sig')
     files = [{'path':p.relative_to(destination).as_posix(),'bytes':p.stat().st_size,'sha256':sha(p)}
              for p in sorted(destination.rglob('*')) if p.is_file()]
-    manifest = {'schemaVersion':1,'internalOnly':True,'sourceCommit':source,'executableSourceCommit':executable_source,'serviceCommit':SERVICE,
+    manifest = {'schemaVersion':1,'internalOnly':True,'sourceCommit':source,'sourceCheckpoint':args.checkpoint,'executableSourceCommit':executable_source,'serviceCommit':SERVICE,
                 'baseManifestSha256':BASE_MANIFEST,'accountOrigin':'http://127.0.0.1:18787',
                 'productionTarget':'https://scm.uf-tree.com','productionDeployed':False,
                 'build':'Qt5.9 MinGW5.3 i686 Release-O2 business_engine account_client account_local_rehearsal; no test entry',
