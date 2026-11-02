@@ -363,3 +363,6 @@ Word普通打印仍因本机环境阻塞，NoPdf不代打印通过。3d29三项�
 新候选和原03的before／after各5572项通过，真实CHECK_COPY exit0，实际EXE health exit0。同源码原生页面helper使用精确包runtime／匿名资料，xlsx、pdf各3P／0F，分别36／38表，均8章29图；helper不冒称实际EXE UI自动化。最新参考Word NoPdf88页、WPS PDF93页均TOC物理2，保存重开通过；最后35新页逐张读完并有限ship，58等价复用旧已读页，源图／HTML同级层级继承限制不变，Word打印仍未验。证据见[Word交付索引](evidence/report-center-word-delivery-20261027.json)和包外`C:/Users/22865/Documents/paseo/artifacts/report-center-word-20261027/candidate01/delivery.json`。
 
 桌面`C:/Users/22865/Desktop/报告中心Word验收_20261027/开始测试.cmd`，同目录有实际匿名Excel生成的Word样例和9个资料文件；12文件拷贝均核hash。没有客户发布或合并授权。完整运行回退仍已验二阶段03：a9ef、3ce940、01170及原worker／503组合；统一02和所有旧包保留。下一步用户试用Word并反馈，许可就绪后补Word普通打印；干净Windows／所有主题和全产品组合未验。f902三项实际CI failure均账单／消费额度未启动，最终文档head状态在PR/Issue回填，不能当作源测试已执行。
+# 2026-11-02 Word 全竖版内部验收收口
+
+本阶段文档检查点 `checkpoint/20261102-report-word-portrait-delivery`，base/文档回退 `a85c157685cb8303b810cbc50bbc651ee923af57`；Runtime verified 同一 a85，运行检查点 `checkpoint/20261102-report-word-portrait-fix`。文档提交不重建程序。PR167 Draft，叠PR166/162，未合并。完整证据及明确边界见[全竖版实施](report-word-portrait-20261102.md)。新独立包 Caishui_20261102_report_word_portrait_01 前后5581文件及桌面启动核验通过；旧04及入口保留。下一步用户验收，Word打印/干净Windows仍未验。无发布/合并/清理授权。

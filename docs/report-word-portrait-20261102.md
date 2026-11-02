@@ -1,5 +1,19 @@
 # 综合 Word 全竖版实施
 
+## 当前结论（2026-11-02，取代下方阶段性 pending）
+
+生产源码 `a85c157685cb8303b810cbc50bbc651ee923af57`，检查点 `checkpoint/20261102-report-word-portrait-fix`；[PR167](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/167) 保持 Draft。全部分节 A4 竖版，表格保留全列及可编辑性。以下源码阶段/候选记录为历史，不代表当前待办。
+
+独立包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261102_report_word_portrait_01`，manifest `ee04c03d6d248c94cc505496c6ce67fc94cc011d879effd6b6614bb0237f0a54`，EXE `e4f9279ff4aa6761d1d36653699610220bf0d0faf0931bdf7b8edf7e885be9fa`。固定清单 before/after 均5581项通过；实际 CHECK_COPY、EXE health/install 均退出0。桌面 `C:/Users/22865/Desktop/报告中心Word全竖版验收_20261102/开始测试.cmd` 已实际启动精确新EXE并验证响应窗口，随后仅关闭自有窗口；目录含两份匿名导出样例与资料。
+
+同源 MainWindow QtTest 使用新包真实 runtime/输入及 Edge，四表、PDF各3P；不是EXE UI自动化。新参考与快照逐项对账分别9章/37表/859格/34图、9章/35表/1059格/34图；实际导出的 document.xml 与参考一致。真实冻结完整报告为9章/49表/9158格/42张字节一致PNG。最终Word测试23P/1专用浏览器取消测试跳过，真实render→writer20场景、投影7项通过。
+
+实际 WPS、Word03 保存重开通过：空白120页，填写后122页，目录物理第2页。Word03输入是WPS保存副本。Office空白副本49表9158虚拟格逐格相等；填写副本仅对账前47表9156格，最后两张单格交流表已填写，交由原生编辑测试验证。Office保存重编码图片，审计仅确认42图片实例，不声称全42图内容/字节等价；原始Writer输出才验证PNG字节一致。
+
+固定视觉预算为21次捕获/18个最终代表页：初轮16页，修复后5页替换/补充；候选03对02仅93–113页内容流/资源改变，未变代表页按等价证明复用。fresh review发现的余额表元信息竖排F1已关闭，修复批次有限ship；不声称120页逐页或Word像素验证。Word普通打印、干净Windows、全产品组合未验。
+
+私有证据根 `C:/Users/22865/Documents/paseo/artifacts/report-word-portrait-20261102`：`package-before.json`、`package-after.json`、`desktop-launch.json`、`desktop-files.json`、`candidate03/office-content-audit.json`、`candidate03/word-real/result.json`、`candidate03/wps-real/result.json`、两份capture index及finish-verdict02.md。原04保留，下一步用户验收；无合并、发布或清理。
+
 任务：[Issue108](https://github.com/jmgim6276-arch/caishui-suiyue/issues/108)。用户于2026-11-02确认“ok，可以全部转换成竖版”。承接[竖版样稿](portrait-table-sample-20261030.md)，本次进入生产导出实现；不把样稿验收当作完整报告验收。
 
 ## 基线与范围
