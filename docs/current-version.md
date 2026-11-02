@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-02 启动登录与我的页面候选
+
+关联[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[反馈110](https://github.com/jmgim6276-arch/caishui-suiyue/issues/110)，固定base/源码回退44407af5052ccf56292f1d4b1a36eb52f8ed5440，新树/分支customer-login-shell-20261102/codex/customer-login-shell-20261102，Draft叠PR165及报告04前序依赖，不含后来的年薪/报告Word修改。检查点checkpoint/20261102-customer-login-shell-api，Runtime pending；旧03仍为下方已核完整回退，未改旧包/库/DPAPI。服务345314934a243a266889b0eebf2c71e75c5444f4/Draft PR111已获协调固定head审查及隔离Qt联调许可。
+
+新增独立启动登录/注册、保留名称的记住密码、四项账号信息/200码点反馈/客服图/退出；只有验证成功才创建业务主窗，退出和401销毁旧输入后返回登录，support无业务授权/设备名额，登录前公共客服仅二维码。小Qt69P为中间证据，最终全business Qt86P含四份合成财税HTML/PPTX实际导出，prepare故障/保留12P含精确元数据自然键校验；失败日志保留。图片只在私有本机包，原像素与真实二维码保留。接口、生命周期、图片及新state副本方案见[实施记录](customer-login-shell-20261102.md)。当前旧03仍占18787，不接管现有进程；新副本/新包/视觉/实际入口尚未完成。下一步固定源码送审与六图预算核定，再完成独立新包运行及原03隔离证明。服务345真实CI两success/一failure（旧并发注册429/429），原因未定；生产目标scm.uf-tree.com未部署，Draft未合/未客户发布；远端checkpoint分支非tag的接口限制如旧记录。
+
 ## 2026-10-30 客户管理v2本机验收03收尾
 
 关联[Issue105](https://github.com/jmgim6276-arch/caishui-suiyue/issues/105)/[Draft PR165](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/165)，文档检查点checkpoint/20261030-customer-local-delivery-api，base/文档源码回退85df77c491edd07756d57fc9cf3ca5087e7a9793。Runtime verified且不随文档head改变：完整包source85df77c491edd07756d57fc9cf3ca5087e7a9793，实际EXE source85a828325767442c7d231565066b50e20b6f2ea8，服务e9096c61334915ad5bf082c4009741a53e9a8590。独立包C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261030_customer_v2_local_03，manifest b5222565e1bed966ff31d12401de11c06bcfe64afd6f2231a18bbf2089fd1125，EXE9d146b0993302a1f2122cbe2199ee7a08e21db4a0e1b1d72a4737b9dd6fb1773。Qt5.9/MinGW5.3 i686 Release-O2，actual business_engine/account_client/account_local_rehearsal；EXE无QtTest/report_test_entry，无ffloat-store。继承报告04清单program资料/worker/PPT/503资源，未混未整合年薪/Word方向修改。

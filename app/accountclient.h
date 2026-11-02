@@ -19,6 +19,9 @@ public:
     bool Start();
     bool Busy() const { return m_transport != nullptr; }
     bool HasSession() const { return !m_access.isEmpty(); }
+    bool HasSupport() const { return !m_support.isEmpty() && m_clock.elapsed() < m_supportDeadline; }
+    bool RememberPassword() const { return m_state.value("remember_password").toBool(true); }
+    QString RememberedPhone() const { return m_state.value("remembered_phone").toString(); }
     bool MustReopen() const { return m_loggedOut; }
     QString Message() const { return m_message; }
     QString Username() const { return m_info.value("username").toString(); }
@@ -28,10 +31,13 @@ public:
     void Register(const QString& phone, const QString& password);
     void Check();
     void Logout();
+    void SetRememberPassword(bool remember);
+    void SubmitFeedback(const QString& submissionId, const QString& content);
     static QString StateDirectory(const QUrl& origin);
 signals:
     void Changed();
     void Registered(const QString& phone);
+    void FeedbackFinished(bool success, const QString& message);
 private:
     void Send(const QString& action, const QString& path, const QJsonObject& data = QJsonObject(), bool get = false);
     void Finished(const QString& action);
@@ -45,12 +51,15 @@ private:
     WorkAuthorization* m_authorization;
     QJsonObject m_state, m_info;
     QByteArray m_access;
+    QByteArray m_support;
     QElapsedTimer m_clock, m_requestClock;
     qint64 m_accessDeadline = 0, m_retryDeadline = 0;
+    qint64 m_supportDeadline = 0;
     QString m_message;
     QString m_runUsername;
     QString m_registerPhone;
     QString m_expectedPhone;
+    QString m_pendingPassword;
     AccountTransport* m_transport = nullptr;
     QTimer m_timer;
     bool m_started = false, m_loggedOut = false;

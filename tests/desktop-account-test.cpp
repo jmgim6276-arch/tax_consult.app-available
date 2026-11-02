@@ -2,6 +2,7 @@
 #include "accountclient.h"
 #include "accounttransport.h"
 #include "accountwidget.h"
+#include "accountlogindialog.h"
 #include <QApplication>
 #include <QDir>
 #include <QFile>
@@ -11,7 +12,10 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTextStream>
-#include <QTabWidget>
+#include <QStackedWidget>
+#include <QCheckBox>
+#include <QPlainTextEdit>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QFileInfo>
 #include <QMessageBox>
@@ -19,7 +23,11 @@
 #include <QListWidget>
 #include <QLabel>
 #include <QScreen>
+#include <QPointer>
+#include <QAbstractButton>
+#include <QUuid>
 #ifdef CAISHUI_ACCOUNT_CLIENT
+#include "accountsessionflow.h"
 #include "mainwindow.h"
 #include "businessanalysiscontroller.h"
 #include "smarttaxworkspace.h"
@@ -65,7 +73,7 @@ static bool Geometry(QWidget& window, const QJsonObject& config, const QString& 
     return fits;
 }
 int main(int argc, char** argv) {
-    QApplication app(argc, argv); app.setApplicationVersion("0.4.0.1030");
+    QApplication app(argc, argv); app.setApplicationVersion("0.4.1.1102");
     QStandardPaths::setTestModeEnabled(true); app.setStyle("Fusion"); app.setFont(QFont("Microsoft YaHei UI", 10));
     if (app.arguments().size() != 2) return 2;
     QFile configFile(app.arguments()[1]); if (!configFile.open(QIODevice::ReadOnly)) return 2;
@@ -97,27 +105,43 @@ int main(int argc, char** argv) {
         AccountWidget widget(&client); widget.resize(900,720); widget.show();
 #endif
         QTest::qWait(60);
-        auto* forms = widget.findChild<QTabWidget*>("accountForms");
-        passed &= Check(forms->count()==2 && forms->tabText(0)==QStringLiteral("登录") && forms->tabText(1)==QStringLiteral("注册"), "only login and register tabs");
-        auto* registrationPassword = widget.findChild<QLineEdit*>("accountRegisterPassword");
-        auto* registrationConfirm = widget.findChild<QLineEdit*>("accountRegisterConfirm");
+        AccountLoginDialog dialog(&client); dialog.show();
+        auto* forms = dialog.findChild<QStackedWidget*>("accountLoginPages");
+#ifdef CAISHUI_ACCOUNT_CLIENT
+        passed &= Check(Geometry(dialog,config,"login",QSize(460,600)),"standalone login native geometry");
+        if(config.value("capture_ui").toBool()) dialog.grab().save(config.value("evidence").toString()+"/login-460x600.png");
+#endif
+        bool publicContact=false;
+        QTimer::singleShot(0,[&] {
+            if(auto* contact=qobject_cast<QDialog*>(QApplication::activeModalWidget())) {
+                publicContact=contact->objectName()=="accountContactDialog" && contact->findChild<QWidget*>("accountSupportImage") && !client.HasSession() && !client.HasSupport();
+#ifdef CAISHUI_ACCOUNT_CLIENT
+                passed &= Check(Geometry(*contact,config,"public-contact",QSize(360,420)),"public contact native geometry");
+                if(config.value("capture_ui").toBool()) contact->grab().save(config.value("evidence").toString()+"/contact-360x420.png");
+#endif
+                if(auto* back=contact->findChild<QPushButton*>("accountContactBack")) back->click(); else contact->reject();
+            }
+        });
+        for(auto* button : forms->widget(0)->findChildren<QPushButton*>()) if(button->property("accountContact").toBool()) button->click();
+        passed &= Check(publicContact,"forgot password and device replacement contact is reachable before login without credentials");
+        passed &= Check(forms && forms->count()==3 && !widget.findChild<QLineEdit*>("accountPassword"), "standalone login registration and support; no password form in My");
+        auto* registrationPassword = dialog.findChild<QLineEdit*>("accountRegisterPassword");
+        auto* registrationConfirm = dialog.findChild<QLineEdit*>("accountRegisterConfirm");
         const QString longPassword = QString(5000, QChar(0x5bc6)) + " !1";
         registrationPassword->setText(longPassword);
         passed &= Check(registrationPassword->text()==longPassword && registrationPassword->echoMode()==QLineEdit::Password
             && registrationPassword->actions().isEmpty(), "long Unicode password untruncated and no reveal action");
-        forms->setCurrentIndex(1);
+        forms->widget(0)->findChild<QPushButton*>("accountLink")->click();
 #ifdef CAISHUI_ACCOUNT_CLIENT
-        passed &= Check(Geometry(window,config,"registration",QSize(1248,828)),"registration small native geometry");
+        passed &= Check(Geometry(dialog,config,"registration",QSize(460,600)),"standalone registration native geometry");
         if (config.value("capture_ui").toBool()) {
-            window.grab().save(config.value("evidence").toString()+"/register-1248x828.png");
+            dialog.grab().save(config.value("evidence").toString()+"/register-460x600.png");
         }
-        passed &= Check(Geometry(window,config,"registration",QSize(1360,860)),"registration large native geometry");
-        if (config.value("capture_ui").toBool()) window.grab().save(config.value("evidence").toString()+"/register-1360x860.png");
 #endif
-        widget.findChild<QLineEdit*>("accountRegisterPhone")->setText(active.value("username").toString());
+        dialog.findChild<QLineEdit*>("accountRegisterPhone")->setText(active.value("username").toString());
         registrationPassword->setText("1"); registrationConfirm->setText("2");
         auto* registerButton = forms->widget(1)->findChild<QPushButton*>("accountPrimary"); registerButton->click();
-        passed &= Check(!client.Busy() && widget.findChild<QLabel*>("accountStatus")->text().contains(QStringLiteral("两次密码不一致")), "password confirmation mismatch");
+        passed &= Check(!client.Busy() && dialog.findChild<QLabel*>("accountStatus")->text().contains(QStringLiteral("两次密码不一致")), "password confirmation mismatch");
         client.Register("not-a-phone", "1"); passed &= Check(!client.Busy() && client.Message().contains(QStringLiteral("11 位")), "invalid phone rejected");
         client.Register(active.value("username").toString(), ""); passed &= Check(!client.Busy() && client.Message().contains(QStringLiteral("不能为空")), "empty password rejected");
         registrationConfirm->setText("1"); registerButton->click(); Wait(client);
@@ -127,16 +151,28 @@ int main(int argc, char** argv) {
         passed &= Check(client.Message().contains(QStringLiteral("已注册")), "duplicate cannot replace password");
         client.Login(active.value("username").toString(), "wrong", "Synthetic A"); Wait(client);
         passed &= Check(!client.HasSession() && !policy.Allows("smart-tax"), "wrong password denied");
-        widget.findChild<QLineEdit*>("accountPassword")->setText("1");
+        dialog.findChild<QLineEdit*>("accountPassword")->setText("1");
         forms->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); client.Check(); Wait(client);
         passed &= Check(client.HasSession() && policy.Allows("smart-tax") && policy.Allows("financial-statements"), "real form login accepts one character password");
         passed &= Check(!client.Info().value("account_id").toString().isEmpty() && client.Info().value("device_limit").toInt()==2, "opaque account id and two device contract");
         AccountStore store(stateDir); QJsonObject saved; store.Read(&saved); installation=saved.value("installation_id").toString();
         passed &= Check(saved.value("protocol_version").toInt()==2 && !saved.contains("password") && !saved.contains("account_id"), "DPAPI v2 state excludes password and account id");
-        QFile encrypted(stateDir+"/session.dpapi"); encrypted.open(QIODevice::ReadOnly); const QByteArray bytes=encrypted.readAll();
+        QFile encrypted(stateDir+"/session.dpapi"); encrypted.open(QIODevice::ReadOnly); const QByteArray bytes=encrypted.readAll(); encrypted.close();
         passed &= Check(!bytes.contains("refresh_token") && !bytes.contains("installation_id"), "DPAPI data encrypted on disk");
+        auto* feedback=widget.findChild<QPlainTextEdit*>("accountFeedback");
+        auto* submit=widget.findChild<QPushButton*>("accountPrimary");
+        feedback->setPlainText(QString(199,QChar(0x5bc6))+QString::fromUtf8("😀"));
+        passed &= Check(submit->isEnabled() && widget.findChild<QLabel*>("accountCounter")->text().startsWith("200"), "feedback counts Unicode codepoints");
+        feedback->insertPlainText("x"); passed &= Check(!submit->isEnabled(), "201 feedback codepoints disabled without truncation");
+        feedback->setPlainText(QStringLiteral("匿名桌面反馈重试测试")); Control(config,"drop_feedback");
+        submit->click(); Wait(client);
+        passed &= Check(!feedback->toPlainText().isEmpty() && widget.findChild<QLabel*>("accountFeedbackResult")->text().contains(QStringLiteral("未完成")), "lost feedback response keeps input");
+        submit->click(); Wait(client);
+        passed &= Check(feedback->toPlainText().isEmpty() && widget.findChild<QLabel*>("accountFeedbackResult")->text().contains(QStringLiteral("提交成功")), "same submission retry succeeds and clears only on confirmation");
         WorkAuthorization secondPolicy; AccountClient second(origin, secondDir, true, &secondPolicy); second.Start();
         second.Login(active.value("username").toString(), "1", "Synthetic B"); Wait(second); client.Check(); Wait(client);
+        if (!(second.HasSession() && secondPolicy.Allows("smart-tax") && policy.Allows("smart-tax") && client.Info().value("devices").toArray().size()==2))
+            QTextStream(stdout) << "DIAGNOSTIC two devices: " << second.HasSession() << ' ' << secondPolicy.Allows("smart-tax") << ' ' << policy.Allows("smart-tax") << ' ' << client.Info().value("devices").toArray().size() << " messages: " << second.Message() << " / " << client.Message() << '\n';
         passed &= Check(second.HasSession() && secondPolicy.Allows("smart-tax") && policy.Allows("smart-tax") && client.Info().value("devices").toArray().size()==2, "two fixed devices concurrently authorized");
         QTemporaryDir thirdDir; WorkAuthorization thirdPolicy; AccountClient third(origin, thirdDir.path(), true, &thirdPolicy); third.Start();
         third.Login(active.value("username").toString(), "1", "Synthetic C"); Wait(third);
@@ -198,6 +234,22 @@ int main(int argc, char** argv) {
         const QMap<QString,QString> fragments {{"expired",QStringLiteral("已到期")},{"not_started",QStringLiteral("尚未生效")},
             {"pending",QStringLiteral("尚未开通")},{"disabled",QStringLiteral("已停用")},{"staff",QStringLiteral("手机号或密码不正确")}};
         passed &= Check(!client.HasSession() && !policy.Allows("smart-tax") && client.Message().contains(fragments.value(item.value("case").toString())),item.value("case").toString().toLatin1().constData());
+        if (item.value("case").toString()=="expired" || item.value("case").toString()=="pending") {
+            AccountLoginDialog help(&client); help.show();
+            passed &= Check(client.HasSupport() && help.findChild<QStackedWidget*>("accountLoginPages")->currentIndex()==2, "first denied login has independent reachable support");
+#ifdef CAISHUI_ACCOUNT_CLIENT
+            if(item.value("case").toString()=="expired") {
+                passed &= Check(Geometry(help,config,"support",QSize(620,760)),"standalone support native geometry");
+                if(config.value("capture_ui").toBool()) help.grab().save(config.value("evidence").toString()+"/support-620x760.png");
+            }
+#endif
+            QJsonObject saved; AccountStore(dir.path()).Read(&saved);
+            passed &= Check(!saved.contains("support_token") && !saved.contains("password") && !saved.contains("refresh_token"), "support credential never persisted");
+            QSignalSpy result(&client,&AccountClient::FeedbackFinished);
+            client.SubmitFeedback(QUuid::createUuid().toString().mid(1,36),QStringLiteral("匿名到期账号求助")); Wait(client);
+            passed &= Check(result.count()==1 && result.at(0).at(0).toBool() && !client.HasSession() && !policy.Allows("smart-tax"), "support feedback grants no business access");
+            client.Logout(); Wait(client); passed &= Check(!client.HasSupport() && client.MustReopen(), "support logout clears credential");
+        }
     }
     {
         QTemporaryDir dir; AccountClient client(origin,dir.path(),true,&policy); client.Start();
@@ -302,6 +354,118 @@ int main(int argc, char** argv) {
         bool preserved = reportsOk;
         for (const QString& path : reportPaths) preserved &= QFileInfo(path).isFile();
         passed &= Check(preserved, "logout preserves exported local files");
+    }
+#endif
+    {
+        QTemporaryDir directory; const auto item=config.value("remember").toObject();
+        {
+            AccountClient client(origin,directory.path(),true,&policy); client.Start();
+            AccountLoginDialog login(&client);
+            auto* remember=login.findChild<QCheckBox*>("accountRememberPassword");
+            passed &= Check(remember && remember->text()==QStringLiteral("记住密码"), "remember password keeps requested literal label");
+            remember->setChecked(true);
+            client.Login(item.value("username").toString(),item.value("password").toString(),"Synthetic remember"); Wait(client);
+            QJsonObject state; AccountStore(directory.path()).Read(&state);
+            passed &= Check(state.contains("refresh_token") && !state.contains("password"), "checked remember persists only protected refresh");
+            remember->setChecked(false); AccountStore(directory.path()).Read(&state);
+            passed &= Check(!state.contains("refresh_token") && !state.contains("remembered_phone") && client.HasSession(), "uncheck removes old persisted login but retains live session");
+        }
+        {
+            AccountClient client(origin,directory.path(),true,&policy); client.Start();
+            passed &= Check(!client.Busy() && !client.HasSession() && !client.RememberPassword(), "unchecked restart requires password and keeps preference");
+            client.Login(item.value("username").toString(),item.value("password").toString(),"Synthetic remember"); Wait(client);
+            client.SetRememberPassword(true);
+        }
+        {
+            AccountClient client(origin,directory.path(),true,&policy); client.Start(); Wait(client);
+            passed &= Check(client.HasSession() && policy.Allows("smart-tax"), "checked restart authenticates without password input");
+            client.Logout(); Wait(client);
+        }
+        {
+            AccountClient client(origin,directory.path(),true,&policy); client.Start();
+            passed &= Check(!client.Busy() && !client.HasSession(), "logout prevents remembered login on next start");
+        }
+    }
+#ifdef CAISHUI_ACCOUNT_CLIENT
+    {
+        QTemporaryDir directory; const auto item=config.value("flow").toObject();
+        int phase=0; bool flowPassed=true; QPointer<MainWindow> previous;
+        QTimer driver; driver.setInterval(25);
+        QObject::connect(&driver,&QTimer::timeout,[&] {
+            AccountLoginDialog* login=nullptr; MainWindow* main=nullptr; int mains=0;
+            for (QWidget* top : QApplication::topLevelWidgets()) {
+                if (auto* value=qobject_cast<AccountLoginDialog*>(top)) if(value->isVisible()) login=value;
+                if (auto* value=qobject_cast<MainWindow*>(top)) { ++mains; if(value->isVisible()) main=value; }
+            }
+            if (phase==0 && login) {
+                QTextStream(stdout) << "FLOW: initial login\n";
+                flowPassed &= mains==0;
+                login->findChild<QCheckBox*>("accountRememberPassword")->setChecked(false);
+                login->findChild<QLineEdit*>("accountPhone")->setText(item.value("username").toString());
+                login->findChild<QLineEdit*>("accountPassword")->setText("wrong");
+                login->findChild<QStackedWidget*>("accountLoginPages")->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); phase=1;
+            } else if (phase==1 && login && login->findChild<QLineEdit*>("accountPassword")->isEnabled()) {
+                QTextStream(stdout) << "FLOW: failed login then retry\n";
+                flowPassed &= mains==0;
+                login->findChild<QLineEdit*>("accountPassword")->setText(item.value("password").toString());
+                login->findChild<QStackedWidget*>("accountLoginPages")->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); phase=2;
+            } else if (phase==2 && main) {
+                QTextStream(stdout) << "FLOW: first workspace\n";
+                phase=3; flowPassed &= mains==1; previous=main;
+                auto edits=main->findChildren<QLineEdit*>(); if(!edits.isEmpty()) edits.first()->setText("SYNTHETIC_PREVIOUS_INPUT"); else flowPassed=false;
+                auto* logout=main->findChild<AccountWidget*>()->findChild<QPushButton*>("accountLogout");
+                QTimer::singleShot(0,[] { if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) box->button(QMessageBox::No)->click(); });
+                logout->click(); flowPassed &= main->isVisible();
+                QTimer::singleShot(0,[] { if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) box->button(QMessageBox::Yes)->click(); });
+                logout->click();
+            } else if (phase==3 && login) {
+                QTextStream(stdout) << "FLOW: fresh login after logout\n";
+                flowPassed &= previous.isNull() && mains==0 && login->findChild<QLineEdit*>("accountPassword")->text().isEmpty();
+                login->findChild<QLineEdit*>("accountPhone")->setText(item.value("username").toString());
+                login->findChild<QLineEdit*>("accountPassword")->setText(item.value("password").toString());
+                login->findChild<QStackedWidget*>("accountLoginPages")->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); phase=4;
+            } else if (phase==4 && main) {
+                QTextStream(stdout) << "FLOW: second workspace then normal close\n";
+                flowPassed &= mains==1;
+                for(auto* edit : main->findChildren<QLineEdit*>()) flowPassed &= !edit->text().contains("SYNTHETIC_PREVIOUS_INPUT");
+                phase=5; main->close();
+            }
+        });
+        QTimer watchdog; watchdog.setSingleShot(true);
+        QObject::connect(&watchdog,&QTimer::timeout,[&] { QTextStream(stdout)<<"FLOW timeout phase "<<phase<<'\n'; flowPassed=false; for(auto* top : QApplication::topLevelWidgets()) top->close(); });
+        driver.start(); watchdog.start(60000);
+        const int result=RunAccountApplication(app,origin,directory.path(),true); driver.stop(); watchdog.stop();
+        passed &= Check(flowPassed && phase==5 && result==0, "production lifecycle: no main before login, failed login stays, single main, cancel logout, destroy old input then relogin and normal close");
+        QTimer cancel; cancel.setInterval(25);
+        QObject::connect(&cancel,&QTimer::timeout,[] { for(auto* top : QApplication::topLevelWidgets()) if(auto* login=qobject_cast<AccountLoginDialog*>(top)) login->reject(); });
+        QTemporaryDir cancelled; cancel.start(); const int cancelResult=RunAccountApplication(app,origin,cancelled.path(),true); cancel.stop();
+        bool noMain=true; for(auto* top : QApplication::topLevelWidgets()) noMain &= !qobject_cast<MainWindow*>(top);
+        passed &= Check(cancelResult==0 && noMain, "startup cancel exits without constructing workspace");
+        int forcedPhase=0; bool forcedPassed=true; QPointer<MainWindow> revokedWindow;
+        QTimer revokeDriver; revokeDriver.setInterval(25);
+        QObject::connect(&revokeDriver,&QTimer::timeout,[&] {
+            AccountLoginDialog* login=nullptr; MainWindow* main=nullptr; int mains=0;
+            for(auto* top : QApplication::topLevelWidgets()) {
+                if(auto* value=qobject_cast<AccountLoginDialog*>(top)) if(value->isVisible()) login=value;
+                if(auto* value=qobject_cast<MainWindow*>(top)) { ++mains; if(value->isVisible()) main=value; }
+            }
+            if(forcedPhase==0 && login) {
+                login->findChild<QLineEdit*>("accountPhone")->setText(item.value("username").toString());
+                login->findChild<QLineEdit*>("accountPassword")->setText(item.value("password").toString());
+                login->findChild<QStackedWidget*>("accountLoginPages")->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); forcedPhase=1;
+            } else if(forcedPhase==1 && main) {
+                revokedWindow=main; forcedPhase=2;
+                Control(config,"disable",{{"phone",item.value("username")}});
+                main->findChild<AccountWidget*>()->findChild<QPushButton*>("accountSecondary")->click();
+            } else if(forcedPhase==2 && login) {
+                forcedPassed &= mains==0 && revokedWindow.isNull(); forcedPhase=3; login->reject();
+            }
+        });
+        QTimer revokeWatchdog; revokeWatchdog.setSingleShot(true);
+        QObject::connect(&revokeWatchdog,&QTimer::timeout,[&] { forcedPassed=false; for(auto* top:QApplication::topLevelWidgets()) top->close(); });
+        QTemporaryDir revokedDirectory; revokeDriver.start(); revokeWatchdog.start(60000);
+        const int revokedResult=RunAccountApplication(app,origin,revokedDirectory.path(),true); revokeDriver.stop(); revokeWatchdog.stop();
+        passed &= Check(forcedPassed && forcedPhase==3 && revokedResult==0,"backend 401 destroys active workspace and returns fresh login");
     }
 #endif
     return passed ? 0 : 1;

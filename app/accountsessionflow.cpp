@@ -1,0 +1,75 @@
+#include "accountsessionflow.h"
+#include "accountclient.h"
+#include "accountlogindialog.h"
+#include "businessanalysisadapter.h"
+#include "businessanalysiscontroller.h"
+#include "mainwindow.h"
+#include "updateclient.h"
+#include <QApplication>
+#include <QEventLoop>
+#include <QMessageBox>
+#include <QTimer>
+#include <QEvent>
+
+namespace {
+class WorkspaceCloseObserver : public QObject {
+public:
+    WorkspaceCloseObserver(MainWindow& window, QEventLoop& loop) : m_window(window),m_loop(loop) { window.installEventFilter(this); }
+protected:
+    bool eventFilter(QObject* watched,QEvent* event) override {
+        if (watched==&m_window && event->type()==QEvent::Close)
+            QTimer::singleShot(0,this,[this] { if (!m_window.isVisible()) m_loop.quit(); });
+        return false;
+    }
+private:
+    MainWindow& m_window;
+    QEventLoop& m_loop;
+};
+}
+
+int RunAccountApplication(QApplication& application, const QUrl& origin,
+                          const QString& stateDirectory, bool allowLoopback)
+{
+    const bool oldQuit = application.quitOnLastWindowClosed();
+    application.setQuitOnLastWindowClosed(false);
+    int result = 0;
+    for (;;) {
+        WorkAuthorization authorization;
+        AccountClient client(origin,stateDirectory,allowLoopback,&authorization);
+        if (!client.Start()) {
+            QMessageBox::information(nullptr,QStringLiteral("账号服务"),client.Message()); result=28; break;
+        }
+        {
+            AccountLoginDialog login(&client);
+            if (login.exec()!=QDialog::Accepted) {
+                if (client.MustReopen()) continue;
+                break;
+            }
+        }
+        if (!client.HasSession() || client.MustReopen()) continue;
+        // Nothing in the business workspace exists before verified login.
+        // Stack destruction waits for the old worker before another login starts.
+        {
+            MainWindow window(nullptr,&authorization);
+            window.SetAccountClient(&client);
+            UpdateClient updateClient(&window);
+            BusinessAnalysisController analysisController(&window,CreateBusinessAnalysisAdapter());
+            QEventLoop session;
+            WorkspaceCloseObserver closeObserver(window,session);
+            QObject::connect(&application,&QApplication::lastWindowClosed,&session,&QEventLoop::quit);
+            QObject::connect(&application,&QCoreApplication::aboutToQuit,&session,&QEventLoop::quit);
+            bool closing = false;
+            QObject::connect(&client,&AccountClient::Changed,&window,[&] {
+                if (client.MustReopen() && !closing) {
+                    closing=true;
+                    QTimer::singleShot(0,&window,[&] { window.close(); session.quit(); });
+                }
+            });
+            window.show(); session.exec();
+            authorization.Deny(); window.hide();
+        }
+        if (!client.MustReopen()) break;
+    }
+    application.setQuitOnLastWindowClosed(oldQuit);
+    return result;
+}
