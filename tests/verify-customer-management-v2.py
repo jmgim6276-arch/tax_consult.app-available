@@ -41,7 +41,7 @@ def fixture_data(state, port):
     data = {'origin': f'http://127.0.0.1:{port}', 'evidence': str(state),
             'active': {'username': '13900000001', 'password': '1'},
             'long': {'username': '13900000002'}, 'denials': []}
-    for index, name in enumerate(('expired', 'not_started', 'pending', 'disabled', 'staff', 'full', 'loss', 'reregister', 'legacy', 'replay'), start=10):
+    for index, name in enumerate(('expired', 'not_started', 'pending', 'disabled', 'staff', 'full', 'loss', 'reregister', 'legacy', 'replay', 'remember', 'flow'), start=10):
         phone, password = f'1390000{index:04}', secrets.token_urlsafe(30)
         data[name] = {'username': phone, 'password': password}
         if name == 'staff':
@@ -84,17 +84,22 @@ def serve(state, port):
                 'paths': [], 'refresh_requests': 0, 'dropped_refresh_responses': 0, 'logged_values': False}
     allowed = {'/api/v2/register': {'phone', 'password'},
                '/api/v2/login': {'phone', 'password', 'installation_id', 'device_secret', 'device_name', 'client_version'},
-               '/api/v2/refresh': {'refresh_token'}, '/api/v2/logout': set(), '/api/v2/session': set()}
+               '/api/v2/refresh': {'refresh_token'}, '/api/v2/logout': set(), '/api/v2/session': set(),
+               '/api/v2/support/login': {'phone', 'password'}, '/api/v2/support/logout': set(),
+               '/api/v2/feedback': {'submission_id', 'content'}}
     drop_refresh = False
+    drop_feedback = False
 
     def boundary(environ, start_response):
-        nonlocal drop_refresh
+        nonlocal drop_refresh, drop_feedback
         control = state / 'control.private.json'
         if control.exists():
             command = json.loads(control.read_text(encoding='utf-8')); control.unlink()
             action = command['action']
             if action == 'drop_refresh':
                 drop_refresh = True
+            elif action == 'drop_feedback':
+                drop_feedback = True
             else:
                 access = CustomerAccess.objects.get(user__username=command['phone'])
                 actor = get_user_model().objects.get(username='synthetic-v2-owner')
@@ -119,8 +124,11 @@ def serve(state, port):
         observed['financial_marker_sent'] |= b'SYNTHETIC_FINANCE_DO_NOT_SEND' in body
         if path == '/api/v2/refresh':
             observed['refresh_requests'] += 1
-        if path == '/api/v2/refresh' and drop_refresh:
-            drop_refresh = False
+        if (path == '/api/v2/refresh' and drop_refresh) or (path == '/api/v2/feedback' and drop_feedback):
+            if path == '/api/v2/refresh':
+                drop_refresh = False
+            else:
+                drop_feedback = False
             # Apply a real successful rotation but discard its reply, emulating
             # an ambiguous network failure without ever replaying its token.
             result = application(environ, lambda status, headers, exc_info=None: None)
@@ -129,7 +137,8 @@ def serve(state, port):
             finally:
                 if hasattr(result, 'close'):
                     result.close()
-            observed['dropped_refresh_responses'] += 1
+            if path == '/api/v2/refresh':
+                observed['dropped_refresh_responses'] += 1
             start_response('503 Service Unavailable', [('Content-Type', 'application/json')])
             response = [b'{"code":"retry_later"}']
         else:
@@ -152,6 +161,7 @@ def main():
     parser.add_argument('--runtime', type=Path)
     parser.add_argument('--synthetic-workbook', type=Path)
     parser.add_argument('--capture-ui', action='store_true')
+    parser.add_argument('--capture-set', choices=('all','replacements'), default='all')
     parser.add_argument('--serve', type=int, help=argparse.SUPPRESS)
     parser.add_argument('--state', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -173,6 +183,7 @@ def main():
         probe.bind(('127.0.0.1', 0)); port = probe.getsockname()[1]
     data = fixture_data(state, port)
     data['capture_ui'] = args.capture_ui
+    data['capture_set'] = args.capture_set
     if args.runtime and args.synthetic_workbook:
         book = state / 'SYNTHETIC_FINANCE_DO_NOT_SEND.xlsx'
         shutil.copyfile(args.synthetic_workbook, book)

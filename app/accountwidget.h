@@ -3,23 +3,20 @@
 #include <QWidget>
 class AccountClient;
 class QLabel;
-class QLineEdit;
-class QListWidget;
+class QPlainTextEdit;
 class QPushButton;
-class QTabWidget;
 class AccountWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit AccountWidget(AccountClient* client, QWidget* parent = nullptr);
+    explicit AccountWidget(AccountClient* client, QWidget* parent = nullptr, bool supportView = false);
 private:
     void Update();
+    void UpdateFeedback();
     AccountClient* m_client;
-    QLabel *m_status, *m_summary;
-    QTabWidget* m_forms;
-    QWidget* m_session;
-    QLineEdit *m_username, *m_password, *m_registerPhone, *m_registerPassword, *m_registerConfirm;
-    QListWidget* m_devices;
-    QPushButton *m_login, *m_register, *m_retry, *m_logout;
+    QLabel *m_status, *m_facts[4], *m_counter, *m_result, *m_devices;
+    QPlainTextEdit* m_feedback;
+    QPushButton *m_submit, *m_retry, *m_logout;
+    QString m_submissionId;
 };
 #endif

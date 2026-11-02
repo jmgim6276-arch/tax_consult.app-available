@@ -8,6 +8,7 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QUuid>
+#include <QVector>
 
 namespace {
 bool Token(const QString& value) {
@@ -75,18 +76,27 @@ bool AccountClient::Start()
 
 bool AccountClient::Save()
 {
-    if (m_store.Write(m_state)) return true;
+    QJsonObject persisted = m_state;
+    if (!RememberPassword()) { persisted.remove("refresh_token"); persisted.remove("remembered_phone"); }
+    if (m_store.Write(persisted)) return true;
     m_authorization->Deny(); m_access.clear();
     m_message = QStringLiteral("无法安全保存登录凭证。请检查当前 Windows 用户的磁盘和文件权限，再重新打开软件。");
     m_started = false;
     emit Changed(); return false;
 }
 
+void AccountClient::SetRememberPassword(bool remember)
+{
+    m_state.insert("remember_password", remember);
+    Save();
+}
+
 void AccountClient::Fail(const QString& code, bool clearSession)
 {
     m_authorization->Deny();
     if (clearSession) {
-        m_access.clear(); m_info = QJsonObject(); m_state.remove("refresh_token");
+        if (!m_runUsername.isEmpty()) m_loggedOut = true;
+        m_access.clear(); m_support.clear(); m_info = QJsonObject(); m_state.remove("refresh_token");
         if (!Save()) return;
     }
     static const QMap<QString, QString> messages = {
@@ -136,10 +146,12 @@ void AccountClient::Login(const QString& username, const QString& password, cons
     QJsonObject data {{"phone", username}, {"password", password},
         {"installation_id", m_state.value("installation_id")}, {"device_secret", m_state.value("device_secret")},
         {"device_name", deviceName.trimmed()}, {"client_version", QCoreApplication::applicationVersion()}};
-    m_authorization->Deny(); m_info = QJsonObject(); m_access.clear();
+    m_authorization->Deny(); m_info = QJsonObject(); m_access.clear(); m_support.clear();
     m_state.remove("refresh_token"); if (!Save()) return;
     m_expectedPhone = username;
+    m_pendingPassword = password;
     Send("login", "/api/v2/login", data);
+    if (!Busy()) m_pendingPassword.clear();
 }
 
 void AccountClient::Register(const QString& phone, const QString& password)
@@ -159,9 +171,11 @@ void AccountClient::Send(const QString& action, const QString& path, const QJson
     if (m_clock.elapsed() < m_retryDeadline) { Fail("rate_limited"); return; }
     m_requestClock.restart();
     m_message = action == "login" ? QStringLiteral("正在登录…") : QStringLiteral("正在连接账号服务…");
-    const bool authenticated = action == "me" || action == "logout";
+    QByteArray credential;
+    if (action == "me" || action == "logout") credential = m_access;
+    if (action == "support-logout" || action == "feedback") credential = HasSession() ? m_access : m_support;
     m_transport = new AccountTransport(m_origin, path, get ? QByteArray() : body,
-                                       authenticated ? m_access : QByteArray(), get, this);
+                                       credential, get, this);
     connect(m_transport, &QThread::finished, this, [this, action]() { Finished(action); });
     m_transport->start(); emit Changed();
 }
@@ -181,6 +195,10 @@ void AccountClient::Refresh()
 void AccountClient::Check()
 {
     if (!m_started || Busy() || m_loggedOut) return;
+    if (!m_support.isEmpty()) {
+        if (!HasSupport()) { m_support.clear(); m_info = QJsonObject(); m_message = QStringLiteral("客服会话已到期，请重新登录。"); emit Changed(); }
+        return;
+    }
     if (!m_access.isEmpty() && m_clock.elapsed() + 180000 < m_accessDeadline)
         Send("me", "/api/v2/session", QJsonObject(), true);
     else if (!m_state.value("refresh_token").toString().isEmpty()) Refresh();
@@ -189,11 +207,24 @@ void AccountClient::Check()
 
 void AccountClient::Logout()
 {
-    if (Busy() || !HasSession() || m_clock.elapsed() < m_retryDeadline) return;
+    if (Busy() || (!HasSession() && m_support.isEmpty())) return;
     m_authorization->Deny();
     m_state.remove("refresh_token");
     if (!Save()) return;
-    Send("logout", "/api/v2/logout");
+    // Local sign-out always completes, even during a server retry window.
+    m_retryDeadline = 0;
+    Send(HasSession() ? "logout" : "support-logout", HasSession() ? "/api/v2/logout" : "/api/v2/support/logout");
+}
+
+void AccountClient::SubmitFeedback(const QString& submissionId, const QString& content)
+{
+    if (Busy() || !m_started || m_loggedOut) return;
+    if (!HasSession() && !HasSupport()) { emit FeedbackFinished(false, QStringLiteral("请重新登录后提交反馈。")); return; }
+    if (QUuid(submissionId).isNull() || content.trimmed().isEmpty() || content.toUcs4().size() > 200) {
+        emit FeedbackFinished(false, QStringLiteral("请填写1至200字的意见或建议。")); return;
+    }
+    if (m_clock.elapsed() < m_retryDeadline) { emit FeedbackFinished(false, QStringLiteral("操作较频繁，请稍后重试；填写内容已保留。")); return; }
+    Send("feedback", "/api/v2/feedback", {{"submission_id", submissionId}, {"content", content}});
 }
 
 void AccountClient::Finished(const QString& action)
@@ -202,17 +233,45 @@ void AccountClient::Finished(const QString& action)
     m_transport->deleteLater(); m_transport = nullptr;
     const QJsonDocument document = QJsonDocument::fromJson(reply.body);
     const QJsonObject data = document.object();
-    if (action == "logout") {
-        m_access.clear(); m_info = QJsonObject(); m_loggedOut = true;
+    if (action == "logout" || action == "support-logout") {
+        m_access.clear(); m_support.clear(); m_info = QJsonObject(); m_loggedOut = true;
         m_message = reply.error.isEmpty() && reply.status == 200
-            ? QStringLiteral("已退出，保留本机登记。重新登录或切换账号时，请关闭并重新打开软件。")
-            : QStringLiteral("本机凭证已移除，服务端退出尚未确认。请重新打开软件登录；需要换机请联系管理员。");
+            ? QStringLiteral("已退出，保留本机设备登记。")
+            : QStringLiteral("本机凭证已移除，服务端退出尚未确认。请重新登录；换机请联系管理员。");
         emit Changed(); return;
     }
+    if (action == "feedback") {
+        const bool success = reply.error.isEmpty() && reply.status == 201 && data.value("code").toString() == "feedback_submitted"
+            && !QUuid(data.value("feedback_id").toString()).isNull();
+        QString message = success ? QStringLiteral("提交成功，客服将在后台查看并处理您的意见。")
+            : QStringLiteral("提交未完成，请检查网络后重试；填写内容已保留。");
+        if (reply.status == 429) message = QStringLiteral("反馈提交较频繁，请稍后再试；填写内容已保留。");
+        if (data.value("code").toString() == "submission_conflict") message = QStringLiteral("提交内容已变化，请修改内容后重新提交。");
+        if (reply.status == 401) { Fail("session_invalid", true); message = QStringLiteral("登录已失效，请重新登录后提交。"); }
+        emit FeedbackFinished(success, message); emit Changed(); return;
+    }
+    if (action == "support-login") {
+        m_pendingPassword.clear();
+        const QJsonObject account = data.value("account").toObject();
+        const QString status = account.value("status").toString();
+        if (!reply.error.isEmpty() || reply.status != 200 || data.value("scope").toString() != "support"
+            || !Token(data.value("support_token").toString()) || data.value("expires_in").toInt() != 900
+            || account.value("username").toString() != m_expectedPhone || account.value("account_id").toString().isEmpty()
+            || (status != "expired" && status != "pending_review" && status != "pending")
+            || account.value("can_start_work").toBool()) {
+            if (reply.status == 429) m_retryDeadline = m_clock.elapsed() + qMax(60, reply.retryAfter)*1000;
+            Fail(reply.status == 429 ? "rate_limited" : (reply.error.isEmpty() ? "invalid_session" : reply.error), true); return;
+        }
+        m_support = data.value("support_token").toString().toLatin1();
+        m_supportDeadline = m_clock.elapsed() + 900000 - m_requestClock.elapsed();
+        m_info = account; Fail(status); return;
+    }
     if (!reply.error.isEmpty() || !document.isObject()) {
+        m_pendingPassword.clear();
         Fail(action == "refresh" ? "refresh_uncertain" : (reply.error.isEmpty() ? "invalid_response" : reply.error), action == "refresh"); return;
     }
     if (reply.status < 200 || reply.status >= 300) {
+        m_pendingPassword.clear();
         if (reply.status == 429) m_retryDeadline = m_clock.elapsed() + qMax(60, reply.retryAfter)*1000;
         Fail(data.value("code").toString(),
              reply.status == 401 || action == "refresh"); return;
@@ -229,8 +288,15 @@ void AccountClient::Finished(const QString& action)
     }
     if (action == "login" || action == "refresh") {
         if (action == "login" && data.value("status").toString() != "active" && !data.value("can_use").toBool()) {
+            const QString status = data.value("status").toString();
+            if ((status == "expired" || status == "pending_review" || status == "pending") && !m_pendingPassword.isEmpty()) {
+                const QString password = m_pendingPassword; m_pendingPassword.clear();
+                Send("support-login", "/api/v2/support/login", {{"phone", m_expectedPhone}, {"password", password}}); return;
+            }
+            m_pendingPassword.clear();
             Fail(data.value("status").toString(), true); return;
         }
+        m_pendingPassword.clear();
         if (!Token(data.value("access_token").toString()) || !Token(data.value("refresh_token").toString())
             || data.value("token_type").toString() != "Bearer" || QUuid(data.value("device_id").toString()).isNull()
             || data.value("expires_in").toInt() < 1 || data.value("expires_in").toInt() > 900) {
@@ -261,6 +327,10 @@ void AccountClient::Finished(const QString& action)
             Fail("invalid_response", true); return;
         }
         m_runUsername = data.value("username").toString();
+        if (m_state.value("remembered_phone").toString() != m_runUsername) {
+            m_state.insert("remembered_phone", m_runUsername);
+            if (!Save()) return;
+        }
         const QString status = data.value("status").toString();
         if (status != "active" || !data.value("can_start_work").toBool()) { Fail(status); return; }
         if ((!entitlement.value("starts_at").isNull() && !start.isValid())

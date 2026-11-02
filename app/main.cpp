@@ -9,7 +9,9 @@
 #endif
 #ifdef CAISHUI_ACCOUNT_CLIENT
 #include "accountclient.h"
+#include "accountsessionflow.h"
 #include "account-endpoint.h"
+#include <QStandardPaths>
 #endif
 #ifdef CAISHUI_BUSINESS_ENGINE
 #include "installverification.h"
@@ -62,6 +64,17 @@ int main(int argc, char* argv[])
         return RunInstallVerification(application.arguments());
 #endif
 
+#ifdef CAISHUI_ACCOUNT_CLIENT
+    const QUrl accountOrigin(QString::fromLatin1(CAISHUI_ACCOUNT_ORIGIN));
+#ifdef CAISHUI_ACCOUNT_LOCAL_REHEARSAL
+    const bool allowLoopback = true;
+    const QString accountDirectory=QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/CaishuiAnalysis/customer-login-rehearsal-20261102/desktop-account";
+#else
+    const bool allowLoopback = false;
+    const QString accountDirectory=AccountClient::StateDirectory(accountOrigin);
+#endif
+    return RunAccountApplication(application,accountOrigin,accountDirectory,allowLoopback);
+#else
     const QScreen* screen = application.primaryScreen();
     QSplashScreen splash(StartupAppearance::SplashPixmap(screen ? screen->devicePixelRatio() : 1));
     splash.setObjectName("startupSplash");
@@ -77,27 +90,8 @@ int main(int argc, char* argv[])
     };
     showStartupMessage(QStringLiteral("正在加载分析引擎…"));
 
-#ifdef CAISHUI_ACCOUNT_CLIENT
-    showStartupMessage(QStringLiteral("正在准备账号服务…"));
-    WorkAuthorization authorization;
-    const QUrl accountOrigin(QString::fromLatin1(CAISHUI_ACCOUNT_ORIGIN));
-#ifdef CAISHUI_ACCOUNT_LOCAL_REHEARSAL
-    const bool allowLoopback = true;
-#else
-    const bool allowLoopback = false;
-#endif
-    AccountClient accountClient(accountOrigin, AccountClient::StateDirectory(accountOrigin), allowLoopback, &authorization);
-    if (!accountClient.Start()) {
-        splash.hide();
-        QMessageBox::information(nullptr, QStringLiteral("账号服务"), accountClient.Message()); return 28;
-    }
-    showStartupMessage(QStringLiteral("正在加载工作区与资料目录…"));
-    MainWindow window(nullptr, &authorization);
-    window.SetAccountClient(&accountClient);
-#else
     showStartupMessage(QStringLiteral("正在加载工作区与资料目录…"));
     MainWindow window;
-#endif
     UpdateClient updateClient(&window);
     BusinessAnalysisController analysisController(
         &window,
@@ -112,4 +106,5 @@ int main(int argc, char* argv[])
     });
 
     return application.exec();
+#endif
 }
