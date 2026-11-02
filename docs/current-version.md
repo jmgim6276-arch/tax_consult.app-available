@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-02 登录界面F1/F2修复候选
+
+同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退170009a5c0e1c07a47435de72bdc05339fb8df64，拟检查点checkpoint/20261102-customer-login-visual-api。协调已独立关闭原prepare P2并实跑22P，170009a三项CI实际success。按固定plan-v2获批首轮6PNG，helper82P/0F（省略此前已验4报告），输出build/customer-v2-verification/bd38ab298250；全部逐张查看，索引.impeccable/review/login-shell-20261102-round1/index.json SHA2f8eeeb8fd8c61cd01158f3231f7134d36f7b3a7a70640391b496e7b4fbc5c2a，helper/EXE/app来源与下方记录不变，非实际EXE/后台/报告截图。
+
+fresh impeccable_finish_reviewer独立结论fix，仅F1客服返回按钮被祖先viewport裁9px、F2原生提示色#8e949d对白3.06:1。已保留原6图与报告build/impeccable-finish-review-round1.md，不自行追加截图。先补祖先可见区域检查，原UI真实helper81P/1F红测在ed9112d00c82/receipt.json；现将客服返回移到滚动外footer、该页反馈116高，保207px二维码；Qt5.9私有原生编辑子类仅空且无IME预编辑时绘制不透明#596572提示（对白计算5.95:1），保正文/选择/密码遮罩/焦点/只读禁用及无障碍描述。
+
+新完整business/account helper85P/0F、0图，收据build/customer-v2-verification/5041d5f72a47，含新增手机/反馈IME提交、选择、只读/禁用与祖先几何；本轮未重跑4报告，原86P/实际四报告仍属于85f。新实际Release EXE adce822fe99cd7cf725a432fa1a2c5c4f06bb7610a58d41db7285b43cb23ac20、helper07e237e1b991e6ea653ac2c196a715d64f99dabc3340f212ae27626a180befa5；编译无QtTest生产入口。仅私有UI及定向测试改变，授权/业务算法/服务345和prepare身份修复不变。
+
+local02已组且当前门禁5619项全P，source170009a/app85f/service345，manifest d73bbe7166b1a2232b081db2d9fba0776fba167aeaad3355c668673b9f6d0451、EXEd1f064…；因UI修复后续另组local03，02保留不覆盖。实际包prepare对占用18787明确拒绝，未创建新state，旧listener4360保留；原03当前只读5608文件hash全匹配，但旧manifest缺sourceCheckpoint使当前门禁失败，不能称此次通用全P、不改原包。Runtime pending:checkpoint/20261102-customer-login-visual-api；下一步固定新head/替换5图计划与contact复用证据交协调，获准后一次替换并交原reviewer评分，再documenter/新包实际启动和旧03隔离。原03/生产/DNS/合并/客户发行不变。
+
 ## 2026-11-02 登录副本桌面身份保持修复候选
 
 同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退0739ff917495ab28a39f13478273f2e5e11e4e89，拟检查点checkpoint/20261102-customer-desktop-identity-api。协调Spec实证P2：已有目标DPAPI缺失后prepare仍复用，AccountClient会当新安装。原14项中的缺失/损坏2F保留build/login-test/prepare-identity-red.log。

@@ -161,6 +161,7 @@ def main():
     parser.add_argument('--runtime', type=Path)
     parser.add_argument('--synthetic-workbook', type=Path)
     parser.add_argument('--capture-ui', action='store_true')
+    parser.add_argument('--capture-set', choices=('all','replacements'), default='all')
     parser.add_argument('--serve', type=int, help=argparse.SUPPRESS)
     parser.add_argument('--state', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -182,6 +183,7 @@ def main():
         probe.bind(('127.0.0.1', 0)); port = probe.getsockname()[1]
     data = fixture_data(state, port)
     data['capture_ui'] = args.capture_ui
+    data['capture_set'] = args.capture_set
     if args.runtime and args.synthetic_workbook:
         book = state / 'SYNTHETIC_FINANCE_DO_NOT_SEND.xlsx'
         shutil.copyfile(args.synthetic_workbook, book)

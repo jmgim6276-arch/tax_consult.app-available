@@ -17,10 +17,10 @@
 
 namespace {
 QLineEdit* Field(QWidget* parent, QFormLayout* form, const QString& label, const char* name, bool password) {
-    auto* field=new QLineEdit(parent); field->setObjectName(name); field->setAccessibleName(label); field->setMinimumHeight(42);
+    auto* field=new AccountPresentation::HintLineEdit(parent); field->setObjectName(name); field->setAccessibleName(label); field->setMinimumHeight(42);
     field->setMaxLength(password ? std::numeric_limits<int>::max() : 11);
     if (password) { field->setEchoMode(QLineEdit::Password); field->setInputMethodHints(Qt::ImhHiddenText|Qt::ImhNoPredictiveText); }
-    else { field->setPlaceholderText(QStringLiteral("请输入11位手机号")); field->setInputMethodHints(Qt::ImhDigitsOnly); field->setValidator(new QRegularExpressionValidator(QRegularExpression("1[3-9][0-9]{9}"),field)); }
+    else { field->SetHint(QStringLiteral("请输入11位手机号")); field->setInputMethodHints(Qt::ImhDigitsOnly); field->setValidator(new QRegularExpressionValidator(QRegularExpression("1[3-9][0-9]{9}"),field)); }
     form->addRow(label,field); return field;
 }
 }

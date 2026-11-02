@@ -39,9 +39,9 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
     auto* divider=new QFrame(content); divider->setObjectName("accountDivider"); divider->setFixedHeight(1); layout->addWidget(divider);
     auto* heading=new QHBoxLayout(); heading->addWidget(Text(QStringLiteral("意见与建议"),"accountSectionTitle",content)); heading->addStretch();
     m_counter=Text(QStringLiteral("0 / 200字"),"accountCounter",content); heading->addWidget(m_counter); layout->addLayout(heading);
-    m_feedback=new QPlainTextEdit(content); m_feedback->setObjectName("accountFeedback"); m_feedback->setAccessibleName(QStringLiteral("意见与建议，最多200字"));
-    m_feedback->setPlaceholderText(QStringLiteral("请填写使用软件时的意见或建议，客服将在后台查看。"));
-    m_feedback->setMinimumHeight(116); m_feedback->setMaximumHeight(160); m_feedback->setTabChangesFocus(true); layout->addWidget(m_feedback);
+    auto* feedback=new AccountPresentation::HintTextEdit(content); m_feedback=feedback; m_feedback->setObjectName("accountFeedback"); m_feedback->setAccessibleName(QStringLiteral("意见与建议，最多200字"));
+    feedback->SetHint(QStringLiteral("请填写使用软件时的意见或建议，客服将在后台查看。"));
+    m_feedback->setMinimumHeight(116); m_feedback->setMaximumHeight(supportView ? 116 : 160); m_feedback->setTabChangesFocus(true); layout->addWidget(m_feedback);
     auto* feedbackActions=new QHBoxLayout();
     m_result=Text(QString(),"accountFeedbackResult",content); feedbackActions->addWidget(m_result,1);
     m_submit=new QPushButton(QStringLiteral("提交"),content); m_submit->setObjectName("accountPrimary"); m_submit->setAccessibleName(QStringLiteral("提交意见反馈")); m_submit->setMinimumWidth(112);
@@ -56,7 +56,9 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
     m_retry=new QPushButton(QStringLiteral("刷新账号状态"),content); m_retry->setObjectName("accountSecondary"); m_retry->setVisible(!supportView); actions->addWidget(m_retry);
     auto* files=new QPushButton(QStringLiteral("打开本地文件…"),content); files->setObjectName("accountSecondary"); files->setVisible(!supportView); actions->addWidget(files); actions->addStretch();
     m_logout=new QPushButton(supportView ? QStringLiteral("返回登录") : QStringLiteral("退出登录"),content); m_logout->setObjectName("accountLogout"); actions->addWidget(m_logout);
-    layout->addLayout(actions); layout->addStretch();
+    if (supportView) { actions->setContentsMargins(24,8,24,12); outer->addLayout(actions); }
+    else layout->addLayout(actions);
+    layout->addStretch();
     connect(client,&AccountClient::Changed,this,&AccountWidget::Update);
     connect(m_feedback,&QPlainTextEdit::textChanged,this,[this] { m_submissionId=QUuid::createUuid().toString().mid(1,36); m_result->clear(); UpdateFeedback(); });
     connect(m_submit,&QPushButton::clicked,this,[this] { m_client->SubmitFeedback(m_submissionId,m_feedback->toPlainText()); });

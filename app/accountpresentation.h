@@ -5,6 +5,11 @@
 #include <QFile>
 #include <QImage>
 #include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QInputMethodEvent>
+#include <QStyleOptionFrame>
+#include <QTextDocument>
 #include <QPainter>
 #include <QStandardPaths>
 #include <QWidget>
@@ -18,6 +23,50 @@ inline void Style(QWidget* widget) {
     QFile file(":/account/account.qss");
     if (file.open(QIODevice::ReadOnly)) widget->setStyleSheet(QString::fromUtf8(file.readAll()));
 }
+// Qt5.9 attenuates native placeholder text. Draw an opaque hint while retaining
+// native editing, selection, masking, IME and accessible input controls.
+class HintLineEdit : public QLineEdit {
+public:
+    explicit HintLineEdit(QWidget* parent) : QLineEdit(parent) {}
+    void SetHint(const QString& hint) { m_hint=hint; setAccessibleDescription(hint); update(); }
+protected:
+    void inputMethodEvent(QInputMethodEvent* event) override {
+        m_preediting=!event->preeditString().isEmpty(); QLineEdit::inputMethodEvent(event); update();
+    }
+    void focusOutEvent(QFocusEvent* event) override { QLineEdit::focusOutEvent(event); m_preediting=false; update(); }
+    void paintEvent(QPaintEvent* event) override {
+        QLineEdit::paintEvent(event);
+        if (!text().isEmpty() || m_hint.isEmpty() || m_preediting || echoMode()!=QLineEdit::Normal) return;
+        QStyleOptionFrame option; initStyleOption(&option);
+        QRect area=style()->subElementRect(QStyle::SE_LineEditContents,&option,this).adjusted(2,0,-2,0);
+        const auto margins=textMargins(); area.adjust(margins.left(),margins.top(),-margins.right(),-margins.bottom());
+        QPainter painter(this); painter.setFont(font()); painter.setPen(QColor("#596572"));
+        painter.drawText(area,(alignment() & Qt::AlignHorizontal_Mask)|Qt::AlignVCenter,fontMetrics().elidedText(m_hint,Qt::ElideRight,area.width()));
+    }
+private:
+    QString m_hint;
+    bool m_preediting=false;
+};
+class HintTextEdit : public QPlainTextEdit {
+public:
+    explicit HintTextEdit(QWidget* parent) : QPlainTextEdit(parent) {}
+    void SetHint(const QString& hint) { m_hint=hint; setAccessibleDescription(hint); viewport()->update(); }
+protected:
+    void inputMethodEvent(QInputMethodEvent* event) override {
+        m_preediting=!event->preeditString().isEmpty(); QPlainTextEdit::inputMethodEvent(event); viewport()->update();
+    }
+    void focusOutEvent(QFocusEvent* event) override { QPlainTextEdit::focusOutEvent(event); m_preediting=false; viewport()->update(); }
+    void paintEvent(QPaintEvent* event) override {
+        QPlainTextEdit::paintEvent(event);
+        if (!toPlainText().isEmpty() || m_hint.isEmpty() || m_preediting) return;
+        const qreal margin=document()->documentMargin(); QRectF area(viewport()->rect()); area.adjust(margin,margin,-margin,-margin);
+        QPainter painter(viewport()); painter.setFont(font()); painter.setPen(QColor("#596572"));
+        painter.drawText(area,Qt::AlignTop|Qt::AlignLeft|Qt::TextWordWrap,m_hint);
+    }
+private:
+    QString m_hint;
+    bool m_preediting=false;
+};
 // Original references stay private. Draw only the image region at runtime.
 class Image : public QWidget {
 public:

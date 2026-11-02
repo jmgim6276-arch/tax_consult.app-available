@@ -35,3 +35,5 @@ prepare定向12P：真实WAL备份、19表/权益/hash保持、迁移与备份�
 失败证据均保留在ignored build：首Qt缺DLL退出0xc0000135（补正确MinGW运行依赖后执行），两次68P/1F源于测试读取DPAPI后未关句柄阻止原子替换；关夹具句柄并仅手机号变化时保存后69P。完整流程旧测试modal.done未触发真实按钮、主窗关闭等待超时，改真实按钮驱动及独立Close观察后通过；help布局返回按钮曾超出760高，紧凑四列后几何通过。prepare首轮与外部18787冲突；测试改用隔离随机端口后，fixture未关SQLite连接又阻止rename，显式关闭后9P。未提高重试或降低旧断言。日志以首次/diagnostic/fixed命名区分，不覆盖失败。
 
 Runtime pending:checkpoint/20261102-customer-login-shell-api。尚无本轮视觉截图、独立审美复核、新完整包/实际入口或旧03前后隔离验证；不得把上述86P称为这些已完成。下一步固定源码head送协调审查、明确六图计划后一次批量验证，完成skill要求的fresh finish reviewer/documenter，再新包固定身份前后校验和实际运行。服务345实际CI两项success/一项failure，失败job125092716938为旧并发注册429/429与201/409不符，原因仍未定；并非计费未启动。旧local03全目录回退不变；scm.uf-tree.com仅后续目标，未部署/DNS/生产迁移/合并/客户发行。远端checkpoint能力限制沿用已披露例外：本地annotated tag与远端同SHA checkpoint分支分别核实，分支不是远端tag。
+
+后续进度以current-version顶部为准：170009a完成prepare22P复核与local02门禁；首6图已批准捕获并经fresh reviewer判fix（F1祖先裁切/F2提示色对比）。修复后新helper85P/0图，原6图保留，替换5图尚待新固定身份/预算核定，contact仅按来源与布局等价证据复用，不自动重拍。local02及旧失败01不覆盖，新的完整运行包/实际入口及原03隔离尚待完成；不得继续用最初“尚无截图”历史段落覆盖这些进度。

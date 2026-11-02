@@ -26,6 +26,8 @@
 #include <QPointer>
 #include <QAbstractButton>
 #include <QUuid>
+#include <QInputMethodEvent>
+#include <QTextCursor>
 #ifdef CAISHUI_ACCOUNT_CLIENT
 #include "accountsessionflow.h"
 #include "mainwindow.h"
@@ -59,9 +61,13 @@ static bool Geometry(QWidget& window, const QJsonObject& config, const QString& 
     bool fits=window.size()==requested; QJsonArray controls;
     for (auto* item : window.findChildren<QWidget*>()) {
         if (!item->isVisible() || !item->objectName().startsWith("account")
-            || !(qobject_cast<QLineEdit*>(item) || qobject_cast<QPushButton*>(item))) continue;
+            || !(qobject_cast<QLineEdit*>(item) || qobject_cast<QPushButton*>(item) || qobject_cast<QPlainTextEdit*>(item)
+                 || qobject_cast<QCheckBox*>(item) || item->objectName()=="accountSupportImage")) continue;
         const QRect bounds(item->mapTo(&window,QPoint()),item->size());
-        fits &= window.rect().contains(bounds) && item->height()>=30;
+        bool ancestorFits=true;
+        for(QWidget* ancestor=item->parentWidget(); ancestor && ancestor!=&window; ancestor=ancestor->parentWidget())
+            ancestorFits &= ancestor->rect().contains(QRect(item->mapTo(ancestor,QPoint()),item->size()));
+        fits &= window.rect().contains(bounds) && item->height()>=(qobject_cast<QCheckBox*>(item) ? 28 : 30) && ancestorFits;
         controls.append(QJsonObject{{"name",item->objectName()},{"x",bounds.x()},{"y",bounds.y()},{"width",bounds.width()},{"height",bounds.height()}});
     }
     const QString path=config.value("evidence").toString()+"/geometry.json"; QJsonArray records;
@@ -117,13 +123,18 @@ int main(int argc, char** argv) {
                 publicContact=contact->objectName()=="accountContactDialog" && contact->findChild<QWidget*>("accountSupportImage") && !client.HasSession() && !client.HasSupport();
 #ifdef CAISHUI_ACCOUNT_CLIENT
                 passed &= Check(Geometry(*contact,config,"public-contact",QSize(360,420)),"public contact native geometry");
-                if(config.value("capture_ui").toBool()) contact->grab().save(config.value("evidence").toString()+"/contact-360x420.png");
+                if(config.value("capture_ui").toBool() && config.value("capture_set").toString()!="replacements") contact->grab().save(config.value("evidence").toString()+"/contact-360x420.png");
 #endif
                 if(auto* back=contact->findChild<QPushButton*>("accountContactBack")) back->click(); else contact->reject();
             }
         });
         for(auto* button : forms->widget(0)->findChildren<QPushButton*>()) if(button->property("accountContact").toBool()) button->click();
         passed &= Check(publicContact,"forgot password and device replacement contact is reachable before login without credentials");
+        auto* phoneInput=dialog.findChild<QLineEdit*>("accountPhone"); phoneInput->setFocus();
+        QInputMethodEvent phonePreedit("139",{}); QApplication::sendEvent(phoneInput,&phonePreedit);
+        QInputMethodEvent phoneCommit; phoneCommit.setCommitString("13900000001"); QApplication::sendEvent(phoneInput,&phoneCommit);
+        phoneInput->selectAll();
+        passed &= Check(phoneInput->text()=="13900000001" && phoneInput->selectedText()=="13900000001" && !phoneInput->accessibleDescription().isEmpty(),"native phone IME commit selection and accessible hint preserved"); phoneInput->clear();
         passed &= Check(forms && forms->count()==3 && !widget.findChild<QLineEdit*>("accountPassword"), "standalone login registration and support; no password form in My");
         auto* registrationPassword = dialog.findChild<QLineEdit*>("accountRegisterPassword");
         auto* registrationConfirm = dialog.findChild<QLineEdit*>("accountRegisterConfirm");
@@ -161,6 +172,15 @@ int main(int argc, char** argv) {
         passed &= Check(!bytes.contains("refresh_token") && !bytes.contains("installation_id"), "DPAPI data encrypted on disk");
         auto* feedback=widget.findChild<QPlainTextEdit*>("accountFeedback");
         auto* submit=widget.findChild<QPushButton*>("accountPrimary");
+        feedback->setFocus();
+        QInputMethodEvent feedbackPreedit(QStringLiteral("建议"),{}); QApplication::sendEvent(feedback,&feedbackPreedit);
+        QInputMethodEvent feedbackCommit; feedbackCommit.setCommitString(QStringLiteral("建议")); QApplication::sendEvent(feedback,&feedbackCommit);
+        feedback->selectAll();
+        passed &= Check(feedback->toPlainText()==QStringLiteral("建议") && feedback->textCursor().selectedText()==QStringLiteral("建议") && !feedback->accessibleDescription().isEmpty(),"native feedback IME selection and accessible hint preserved");
+        feedback->setReadOnly(true); QTest::keyClicks(feedback,"x");
+        feedback->setEnabled(false); QTest::keyClicks(feedback,"x");
+        passed &= Check(feedback->toPlainText()==QStringLiteral("建议"),"native feedback readonly and disabled editing preserved");
+        feedback->setEnabled(true); feedback->setReadOnly(false); feedback->clear();
         feedback->setPlainText(QString(199,QChar(0x5bc6))+QString::fromUtf8("😀"));
         passed &= Check(submit->isEnabled() && widget.findChild<QLabel*>("accountCounter")->text().startsWith("200"), "feedback counts Unicode codepoints");
         feedback->insertPlainText("x"); passed &= Check(!submit->isEnabled(), "201 feedback codepoints disabled without truncation");
