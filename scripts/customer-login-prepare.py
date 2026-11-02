@@ -1,12 +1,16 @@
 """Same-user local03 snapshot into an independent local rehearsal, once only."""
 import argparse
 from contextlib import closing
+import ctypes
+from ctypes import wintypes
 import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import shutil
+import secrets
 import socket
 import sqlite3
 import subprocess
@@ -26,6 +30,56 @@ EXPECTED_KEYS = {
     'permissions': {('accounts',model,action+'_'+model) for model in NEW_MODELS for action in ('add','change','delete','view')},
     'migrations': {('accounts',name) for name in NEW_MIGRATIONS},
 }
+
+
+class Blob(ctypes.Structure):
+    _fields_=[('size',wintypes.DWORD),('data',ctypes.POINTER(ctypes.c_ubyte))]
+
+
+def dpapi(value, protect=False):
+    incoming_buffer=ctypes.create_string_buffer(value)
+    incoming=Blob(len(value),ctypes.cast(incoming_buffer,ctypes.POINTER(ctypes.c_ubyte)))
+    outgoing=Blob()
+    api=ctypes.WinDLL('crypt32',use_last_error=True)
+    function=api.CryptProtectData if protect else api.CryptUnprotectData
+    function.argtypes=[ctypes.POINTER(Blob),wintypes.LPCWSTR if protect else ctypes.c_void_p,
+                       ctypes.c_void_p,ctypes.c_void_p,ctypes.c_void_p,wintypes.DWORD,ctypes.POINTER(Blob)]
+    if not function(ctypes.byref(incoming),'Caishui account' if protect else None,None,None,None,1,ctypes.byref(outgoing)):
+        raise RuntimeError('Desktop credential cannot be protected/read by this Windows user; preserve it')
+    try:
+        return ctypes.string_at(outgoing.data,outgoing.size)
+    finally:
+        ctypes.memset(outgoing.data,0,outgoing.size)
+        kernel=ctypes.WinDLL('kernel32',use_last_error=True); kernel.LocalFree.argtypes=[ctypes.c_void_p]; kernel.LocalFree(outgoing.data)
+
+
+def identity_digest(state):
+    try:
+        installation=state['installation_id']; secret=state['device_secret']
+        valid=(isinstance(state,dict) and state.get('origin')==ORIGIN and state.get('protocol_version')==2
+               and isinstance(installation,str) and uuid.UUID(installation).int!=0
+               and isinstance(secret,str) and re.fullmatch(r'[A-Za-z0-9_-]{43,128}',secret)
+               and not {'password','access_token','support_token'} & state.keys())
+        if not valid: raise ValueError('invalid desktop state')
+        return hashlib.sha256((ORIGIN+'\0'+str(uuid.UUID(installation))+'\0'+secret).encode()).hexdigest()
+    except (KeyError,TypeError,ValueError,AttributeError):
+        raise RuntimeError('Desktop credential has an invalid identity or origin; preserve it') from None
+
+
+def read_desktop_state(path):
+    try:
+        if not path.is_file() or path.stat().st_size>32768: raise ValueError('missing or too large')
+        state=json.loads(dpapi(path.read_bytes()).decode('utf-8')); identity_digest(state); return state
+    except (OSError,ValueError,UnicodeError):
+        raise RuntimeError('Desktop credential is missing or damaged; preserve it and contact the administrator') from None
+
+
+def create_desktop_identity(path):
+    # This seeds an unregistered installation only, with no account or token.
+    state={'origin':ORIGIN,'protocol_version':2,'installation_id':str(uuid.uuid4()),'device_secret':secrets.token_urlsafe(32)}
+    encrypted=dpapi(json.dumps(state,separators=(',',':')).encode(),protect=True)
+    with path.open('xb') as file: file.write(encrypted)
+    return identity_digest(state)
 
 
 def metadata_keys(db, metadata):
@@ -84,6 +138,12 @@ def validate_existing(target):
     recorded={name:{tuple(value) for value in record.get('addedNaturalKeys',{}).get(name,[])} for name in EXPECTED_KEYS}
     if recorded != EXPECTED_KEYS or record.get('metadataNaturalKeysExpected') is not True:
         raise RuntimeError('Existing target metadata seal differs; preserve it')
+    desktop=target/'desktop-account/session.dpapi'
+    if target.resolve() not in desktop.resolve().parents or record.get('desktopInitialized') is not True:
+        raise RuntimeError('Desktop identity seal is incomplete; preserve the existing target')
+    expected=record.get('desktopIdentityDigest')
+    if not isinstance(expected,str) or not re.fullmatch('[0-9a-f]{64}',expected) or identity_digest(read_desktop_state(desktop))!=expected:
+        raise RuntimeError('Desktop installation identity changed; preserve the existing target')
     if not (target/'service.private.json').is_file():
         raise RuntimeError('Existing target credentials are missing; preserve the target')
     with closing(readonly(target/'isolated.sqlite3')) as db:
@@ -135,6 +195,10 @@ def prepare(source, target, desktop_source, migrate, protect, check_port=require
                 desktop = stage/'desktop-account'; desktop.mkdir(); protect(desktop)
                 if tracked[2].is_file():
                     shutil.copy2(tracked[2],desktop/'session.dpapi')
+                    desktop_identity=identity_digest(read_desktop_state(desktop/'session.dpapi'))
+                else:
+                    desktop_identity=create_desktop_identity(desktop/'session.dpapi')
+                record.update(desktopInitialized=True,desktopIdentityDigest=desktop_identity)
                 migrate(stage)
                 with closing(readonly(stage/'isolated.sqlite3')) as migrated:
                     keys=metadata_keys(migrated,metadata)
@@ -149,7 +213,7 @@ def prepare(source, target, desktop_source, migrate, protect, check_port=require
                                   integrityPassed=healthy(migrated),newSchemaPresent=NEW_TABLES.issubset(tables(migrated)),
                                   sourceCredentialsPreserved=digest(stage/'service.private.json')==before[1],
                                   desktopCredentialCopied=before[2] is not None,
-                                  desktopCopyMatches=digest(desktop/'session.dpapi')==before[2],
+                                  desktopCopyMatches=before[2] is None or digest(desktop/'session.dpapi')==before[2],
                                   originalDesktopUnchanged=[digest(path) for path in tracked]==before)
                 required = ('originalDataCountsPreserved','originalMetadataRowsPreserved','newMetadataCountsExpected','metadataNaturalKeysExpected','rightsAndTrialPreserved','passwordHashesPreserved','integrityPassed','newSchemaPresent','sourceCredentialsPreserved','desktopCopyMatches','originalDesktopUnchanged')
                 if not all(record[key] for key in required):

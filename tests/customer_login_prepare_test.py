@@ -4,9 +4,11 @@ from contextlib import closing
 import json
 from pathlib import Path
 import socket
+import secrets
 import sqlite3
 import tempfile
 import unittest
+import uuid
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('customer_login_prepare',ROOT/'scripts/customer-login-prepare.py')
@@ -20,7 +22,7 @@ class PreparationTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory(); self.root=Path(self.temp.name)
         self.source=self.root/'old03'; self.source.mkdir(); self.target=self.root/'new'; self.desktop=self.root/'old-desktop'; self.desktop.mkdir()
         (self.source/'launcher.lock').write_bytes(b'0'); (self.source/'service.private.json').write_text('{"synthetic":"not-a-real-credential"}')
-        (self.desktop/'session.dpapi').write_bytes(b'synthetic-protected-bytes')
+        prepare.create_desktop_identity(self.desktop/'session.dpapi')
         self.writer=sqlite3.connect(self.source/'isolated.sqlite3')
         self.writer.execute('PRAGMA journal_mode=WAL')
         self.writer.execute('CREATE TABLE django_migrations(id INTEGER PRIMARY KEY,app TEXT,name TEXT)')
@@ -124,6 +126,69 @@ class PreparationTests(unittest.TestCase):
                 db.execute("UPDATE auth_permission SET codename='unexpected_permission' WHERE codename='view_supportsession'"); db.commit()
         with self.assertRaisesRegex(RuntimeError,'preservation'): self.run_prepare(wrong)
         self.assertFalse(self.target.exists())
+
+    def test_missing_target_desktop_credential_is_not_a_new_installation(self):
+        self.run_prepare(); desktop=self.target/'desktop-account/session.dpapi'; desktop.unlink()
+        with self.assertRaisesRegex(RuntimeError,'[Dd]esktop'):
+            self.run_prepare()
+        self.assertFalse(desktop.exists())
+
+    def test_damaged_target_desktop_credential_is_preserved_and_rejected(self):
+        self.run_prepare(); desktop=self.target/'desktop-account/session.dpapi'; desktop.write_bytes(b'damaged')
+        with self.assertRaisesRegex(RuntimeError,'[Dd]esktop'):
+            self.run_prepare()
+        self.assertEqual(desktop.read_bytes(),b'damaged')
+
+    def replace_state(self,path,state):
+        temporary=path.with_suffix('.new')
+        temporary.write_bytes(prepare.dpapi(json.dumps(state).encode(),protect=True)); temporary.replace(path)
+
+    def test_first_preparation_without_source_credential_seeds_one_identity(self):
+        (self.desktop/'session.dpapi').unlink()
+        record=self.run_prepare(); target=self.target/'desktop-account/session.dpapi'
+        self.assertFalse(record['desktopCredentialCopied']); self.assertTrue(record['desktopInitialized'])
+        self.assertEqual(prepare.identity_digest(prepare.read_desktop_state(target)),record['desktopIdentityDigest'])
+        self.assertNotIn('refresh_token',prepare.read_desktop_state(target)); self.assertTrue(self.run_prepare()['reused'])
+
+    def test_first_seeded_identity_cannot_be_silently_recreated(self):
+        (self.desktop/'session.dpapi').unlink(); self.run_prepare()
+        target=self.target/'desktop-account/session.dpapi'; target.unlink()
+        with self.assertRaisesRegex(RuntimeError,'[Dd]esktop'): self.run_prepare()
+        self.assertFalse(target.exists())
+
+    def test_token_rotation_preserves_stable_identity(self):
+        record=self.run_prepare(); target=self.target/'desktop-account/session.dpapi'
+        state=prepare.read_desktop_state(target); state['refresh_token']=secrets.token_urlsafe(48)
+        before=prepare.digest(target); self.replace_state(target,state)
+        self.assertNotEqual(before,prepare.digest(target)); self.assertTrue(self.run_prepare()['reused'])
+        self.assertEqual(prepare.identity_digest(prepare.read_desktop_state(target)),record['desktopIdentityDigest'])
+
+    def test_logout_and_unchecked_remember_keep_the_installation(self):
+        self.run_prepare(); target=self.target/'desktop-account/session.dpapi'
+        state=prepare.read_desktop_state(target); state['remember_password']=False
+        state.pop('refresh_token',None); state.pop('remembered_phone',None); self.replace_state(target,state)
+        self.assertTrue(self.run_prepare()['reused'])
+
+    def test_replaced_installation_is_rejected_without_importing_old_state(self):
+        self.run_prepare(); target=self.target/'desktop-account/session.dpapi'
+        state=prepare.read_desktop_state(target); state['installation_id']=str(uuid.uuid4()); self.replace_state(target,state)
+        before=prepare.digest(target)
+        with self.assertRaisesRegex(RuntimeError,'[Dd]esktop'): self.run_prepare()
+        self.assertEqual(prepare.digest(target),before)
+
+    def test_cross_origin_desktop_identity_is_rejected(self):
+        self.run_prepare(); target=self.target/'desktop-account/session.dpapi'
+        state=prepare.read_desktop_state(target); state['origin']='https://other.invalid'; self.replace_state(target,state)
+        with self.assertRaisesRegex(RuntimeError,'[Dd]esktop'): self.run_prepare()
+
+    def test_missing_desktop_identity_seal_is_not_upgraded_in_place(self):
+        self.run_prepare(); seal=self.target/'preparation.json'; record=json.loads(seal.read_text()); record.pop('desktopInitialized'); seal.write_text(json.dumps(record))
+        with self.assertRaisesRegex(RuntimeError,'[Dd]esktop'): self.run_prepare()
+
+    def test_invalid_source_desktop_credential_never_publishes_target(self):
+        original=self.desktop/'session.dpapi'; original.write_bytes(b'invalid source')
+        with self.assertRaisesRegex(RuntimeError,'[Dd]esktop'): self.run_prepare()
+        self.assertFalse(self.target.exists()); self.assertEqual(original.read_bytes(),b'invalid source')
 
     def test_old_metadata_row_change_is_rejected(self):
         def wrong(stage):

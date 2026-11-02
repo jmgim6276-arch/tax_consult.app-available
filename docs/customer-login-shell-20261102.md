@@ -24,6 +24,8 @@
 
 新旧服务库与桌面凭据独立，同origin不跨库共写refresh。18787已占用明确拒绝，不停止已有实例。迁移允许新增3条content type、12条默认模型permission、3条migration元数据，原元数据逐行不变，其余原表计数及权益/试用/密码hash保持；未将合法追加当成账号变化。源03主动运行验证时产生的正常变化另记，不能把它说成只读核对。此副本仅当前电脑/Windows用户，不是生产迁移或跨电脑迁移保证。
 
+协调复审发现已有目标缺桌面DPAPI会静默作为新安装，原14项2F已保留。现发布前总有有效DPAPI，源不存在时只初始化未登记安装身份；seal绑定稳定origin/installation/secret摘要，后续缺件/损坏/身份变化拒绝复用，不从03自动重导入。不能锁死整个DPAPI文件hash：refresh、退出、remember变化必须允许。新增22P与真实Qt/Python DPAPI互通、Qt实际token/remember/logout写后seal继续有效证据见当前版本顶部；旧12P仅为前阶段，不能当作覆盖此P2。新local02需使用修复后的固定head，01保持失败证据，不改包内文件补漏。
+
 ## 实测与待验
 
 Qt小helper69P/0F为中间证据；最终完整business_engine/account_client helper86P/0F，包括生产RunAccountApplication的失败登录、单主窗、取消/确认退出、销毁输入、重新登录、正常关闭、启动取消及后台401，以及登录前公共客服。真实WinHTTP/DPAPI、记住/取消/恢复勾选与重启、双设备保B/第三台限制、5000字符密码/64KiB预算、support/反馈丢回执重试均通过。合成Excel实际解析/分析、财务和税务HTML/PPTX四报告重新导出并确认退出后文件保留，收据build/customer-v2-verification/e414da8babad/receipt.json与local-reports.json；0图。单纯编译壳不替代完整业务构建，没有生产服务/云端容量结论。

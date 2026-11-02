@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-02 登录副本桌面身份保持修复候选
+
+同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退0739ff917495ab28a39f13478273f2e5e11e4e89，拟检查点checkpoint/20261102-customer-desktop-identity-api。协调Spec实证P2：已有目标DPAPI缺失后prepare仍复用，AccountClient会当新安装。原14项中的缺失/损坏2F保留build/login-test/prepare-identity-red.log。
+
+首次目标发布前始终有可由当前Windows用户读取的DPAPI：有源则核origin/protocol/UUID/secret保留原installation，无源仅初始化未登记安装身份、不含账号或token。seal记录稳定origin+installation+device_secret摘要；复用必须有有效文件且身份匹配，缺失/损坏/跨origin/换identity/旧seal缺件明确拒绝并保留，不自动重导入03。正常refresh轮换、记住勾选变化或退出只改变凭据，不改变身份，不能以整文件hash拦截。
+
+prepare现22P/0F，含首次无源、复制后/初次初始化后丢文件、损坏源/目标、不同origin/身份/缺seal、正常token/退出/不记住与元数据自然键/失败隔离。真实合成e90919表/当前用户DPAPI经固定345 Django迁移再P，收据build/login-prepare-integration/5d63dba3a6ce；额外实际Qt5.9/32位AccountStore读取Python DPAPI、写refresh、退出/取消记住后Python继续核seal三项通过，证据build/identity-interop，非跨机器承诺。
+
+app/相对85f910b520d3f275fbc150d5604e886172734768仍零差异，实际EXEd1f06441b7cff78c14513d37e83c4874d80bd9714c28c98b4326db235666d5c2、helper88b804f31d7f9e940b94c5a6d5405801f673be124edde4274a7431a2c415ed95及原86P/四报告证据保持，不重编/重拍。Runtime pending:checkpoint/20261102-customer-desktop-identity-api；local01失败冻结，local02待以新固定源码/检查点另组和前后校验。现0图，下一步送协调固定head复审P2和核六图计划；原03/生产/域名/合并/客户发行不变。
+
 ## 2026-11-02 登录包源码清单修复候选
 
 同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退85f910b520d3f275fbc150d5604e886172734768，拟检查点checkpoint/20261102-customer-login-package-api。仅私有stage脚本与阶段文档；app/相对85f无变化，实际EXE仍85f/d1f06441b7cff78c14513d37e83c4874d80bd9714c28c98b4326db235666d5c2，helper88b804f31d7f9e940b94c5a6d5405801f673be124edde4274a7431a2c415ed95，原86P/四报告及源码审查对象不变。源码85f三项CI实际success。
