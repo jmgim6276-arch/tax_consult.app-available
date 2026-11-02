@@ -65,6 +65,7 @@ inline QList<int> PortraitWidths(const QJsonArray& rows,int columns,int width) {
     QList<int> weights;
     if(labels==invoice||labels==purchase)weights={6,10,13,18,16,22,18,18,18,18,13};
     else if(labels==ledger)weights={6,6,14,24,20,20,20,20,20,20};
+    if(weights.size()!=columns)weights.clear();
     QList<int> result;int used=0;
     if(weights.isEmpty())result=Widths(rows,columns,width);
     else for(int i=0;i<weights.size();++i){int n=i==weights.size()-1?width-used:qRound(width*weights[i]/170.0);result<<n;used+=n;}
@@ -99,10 +100,10 @@ inline bool PortraitMetadataRow(const QJsonArray& rows,int row,int headerRows) {
     const QString locator=values[0].toObject().value("text").toString();
     if(!QRegularExpression("^[1-9][0-9]*$").match(locator).hasMatch())return false;
     const auto cell=values[1].toObject();const QString text=cell.value("text").toString();
-    if(text.startsWith('=')||!cell.value("formula").toString().isEmpty())return false;
-    if(!text.contains(QRegularExpression(QStringLiteral("科目余额表|编制单位[：:]|会计期间[：:]|期间[：:]|日期[：:]"))))return false;
+    if(text.startsWith('=')||cell.contains("formula")||cell.value("mergeProtected").toBool())return false;
+    if(!text.contains(QRegularExpression(QStringLiteral("^(?:科目)?余额表$|^账套名称[：:]|编制单位[：:]|会计期间[：:]|期间[：:]|日期[：:]"))))return false;
     for(int col=2;col<values.size();++col){const auto value=values[col].toObject();
-        if(!value.value("text").toString().isEmpty()||!value.value("runs").toArray().isEmpty()||!value.value("formula").toString().isEmpty())return false;
+        if(!value.value("text").toString().isEmpty()||!value.value("runs").toArray().isEmpty()||value.contains("formula")||value.value("mergeProtected").toBool())return false;
     }
     return true;
 }

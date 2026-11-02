@@ -206,7 +206,12 @@ def render(workbook, metadata, company="", hide=False, native=None, invoice=Fals
                 if expression is not None and not cached:
                     value = "公式无缓存值（未重算）"
                 if native is not None:
-                    native_row.append(dict(text=plain(value)))
+                    native_cell = dict(text=plain(value))
+                    # A cached empty formula is not an empty source cell. Keep
+                    # this presentation guard without exposing its expression.
+                    if expression is not None:
+                        native_cell["mergeProtected"] = True
+                    native_row.append(native_cell)
                 add("<td" + (" data-cell='" + column_name(col) + str(row) + "'" if col is not None else "") + ">" + clean(value))
                 add("</td>")
             if native is not None:

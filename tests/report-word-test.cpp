@@ -101,6 +101,12 @@ private slots:
         QJsonArray rows{QJsonArray{QJsonObject{{"text",QStringLiteral("序号")}},QJsonObject{{"text","A"}},QJsonObject{{"text","B"}}},
             QJsonArray{QJsonObject{{"text","1"}},QJsonObject{{"text",QStringLiteral("编制单位：测试")}},QJsonObject{{"text",""}}}};
         QVERIFY(ReportAppendixLayout::PortraitMetadataRow(rows,1,1));
+        for(const auto& title:QStringList{QStringLiteral("余额表"),QStringLiteral("账套名称:匿名账套")}){
+            auto modified=rows;auto row=modified[1].toArray();row[1]=QJsonObject{{"text",title}};modified[1]=row;
+            QVERIFY(ReportAppendixLayout::PortraitMetadataRow(modified,1,1));
+            row[2]=QJsonObject{{"text","0"}};modified[1]=row;
+            QVERIFY(!ReportAppendixLayout::PortraitMetadataRow(modified,1,1));
+        }
         for(const auto& protectedCell:QList<QJsonObject>{QJsonObject{{"text","0"}},QJsonObject{{"text"," "}},QJsonObject{{"formula","=1"}},QJsonObject{{"runs",QJsonArray{QJsonObject{{"text","value"}}}}}}){
             auto modified=rows;auto row=modified[1].toArray();row[2]=protectedCell;modified[1]=row;
             QVERIFY(!ReportAppendixLayout::PortraitMetadataRow(modified,1,1));
@@ -118,6 +124,14 @@ private slots:
         const auto widths=ReportAppendixLayout::PortraitWidths(rows,12,9638);
         QCOMPARE(widths.size(),12);int total=0;for(int width:widths){QVERIFY(width>0);total+=width;}QCOMPARE(total,9638);
         QVERIFY(widths[3]>=1173);
+    }
+    void portraitProfileWithLongerDataRowKeepsExtraColumn(){
+        const QStringList labels={QStringLiteral("序号"),QStringLiteral("发票代码"),QStringLiteral("发票号码"),QStringLiteral("数电发票号码"),QStringLiteral("购方识别号"),QStringLiteral("购买方名称"),QStringLiteral("开票日期"),QStringLiteral("金额"),QStringLiteral("税额"),QStringLiteral("价税合计"),QStringLiteral("发票风险等级")};
+        QJsonArray header,row;for(const auto& label:labels){header.append(QJsonObject{{"text",label}});row.append(QJsonObject{{"text","0"}});}row.append(QJsonObject{{"text","EXTRA-COLUMN"}});
+        const QJsonArray rows{header,row};const auto widths=ReportAppendixLayout::PortraitWidths(rows,12,9638);QCOMPARE(widths.size(),12);
+        QByteArray output;QString error;QVERIFY2(ReportWordWriter::Build(Snapshot({QJsonObject{{"kind","table"},{"sourceAppendix",true},{"rows",rows}}}),output,error),qPrintable(error));
+        QBuffer buffer(&output);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);const auto xml=zip.fileData("word/document.xml");
+        QCOMPARE(xml.count("<w:gridCol "),12);QCOMPARE(xml.count("<w:tc>"),24);QCOMPARE(xml.count(">EXTRA-COLUMN</w:t>"),1);
     }
     void sourceCardLabelsStayWithTheirContent(){
         const QString health=QStringLiteral("<div class='flex flex-col'><div class='flex items-center mb-2'><span class='text-green-500 font-medium'>税负率指标</span></div><p>维度说明内容。</p></div><p>独立说明。</p>");

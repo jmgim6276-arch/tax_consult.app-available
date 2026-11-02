@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-02 竖版候选03修复待复核
+
+[Issue108](https://github.com/jmgim6276-arch/caishui-suiyue/issues/108) / [PR167](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/167) Draft叠166；拟检查点 `checkpoint/20261102-report-word-portrait-fix`，base/源码回退a3b4dcc31ced8824b5d4794a17c740f32b1605ae。候选03修复余额表前两元信息竖排，实际native适配保留空公式保护，专用列宽拒绝不等长行签名。23P/1明确skip、真实render→Writer20场景、投影7P；9章/49表/9158格/42图有序通过；WPS120页/286种金额单行、几何无越界。最终重生DOCX各解压部件等同候选03，ZIP时间戳单列。
+
+初轮16图review为fix，仅余额元信息F1；页脚疑似finding撤回。新替换计划/Word03/完整包待验，不称已交付。详见[实施记录](report-word-portrait-20261102.md)。Runtime pending：全竖版独立候选；已验收04 source1b4d793f62074ec3a10828c4424a9e61b065c17d及原入口不变，本轮5581文件只读核验P。下一步固定修复head供源码续审，核定F1替换图与包前后验证。
+
 ## 2026-11-02 综合Word全A4竖版实施中
 
 用户已明确全部转换竖版；[Issue108](https://github.com/jmgim6276-arch/caishui-suiyue/issues/108)，独立树/分支 `report-word-portrait-20261102` / `codex/report-word-portrait-20261102`。base/源码回退cd31b67ef9835d2eeb74fab7b51e488387a46752，拟检查点 `checkpoint/20261102-report-word-portrait-source`，Draft叠PR166，旧依赖未合入。此前“待选择方向”是历史状态，本次已进入实施。
