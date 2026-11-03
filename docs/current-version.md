@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-03 弹窗资料后台客户端候选
+
+关联 [Issue116](https://github.com/jmgim6276-arch/caishui-suiyue/issues/116)，详情见[接入记录](content-admin-client-20261103.md)。base/源码回退61f76a588378a3bc5e849ec32642d86c235bb088，检查点checkpoint/20261103-content-admin-client-api。Runtime pending:checkpoint/20261103-content-admin-client-api；已编译候选不替换已验收云端包f254206。内容清单、固定会话版本、各参数/帮助/动画/客服/DOCX接入已实现；配套服务必须先升级。
+
+实际Qt内容测试4P，隔离发布44项/四类既有参数读取器/9模板填充通过，配套服务88P；完整业务/account helper85P/0F，真实公开/私有内容下载和数据外发边界通过，收据563fa8280b32，0截图。本轮未重跑四报告导出。浏览器/native控制不可用，新增后台视觉与人工验收待补齐，独立复核recapture；不能使用旧登录截图证明本轮。旧 `Caishui_20261103_customer_cloud_01` 继续作为现行及回退包，无生产数据改动。下一步核对源码PR，再补齐视觉验收和授权服务器连接，部署后才发行客户端。
+
 ## 2026-11-02 登录local03运行证据与待手工验收
 
 关联[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[反馈110](https://github.com/jmgim6276-arch/caishui-suiyue/issues/110)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)。本次仅收录证据与[表面说明](../.impeccable/surfaces/account-login-shell-20261102.md)，base/文档回退f254206a8715f423868695a5c6e7152e1561ca24，检查点checkpoint/20261102-customer-login-runtime-evidence-api；不重编程序。Runtime unchanged:f254206a8715f423868695a5c6e7152e1561ca24，完整包仍为待完成手工验收的候选，不能因文档提交改为整体verified。

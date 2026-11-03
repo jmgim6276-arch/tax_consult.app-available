@@ -1,4 +1,5 @@
 #pragma once
+#include "contentcatalog.h"
 
 #include <QDialog>
 #include <QHBoxLayout>
@@ -17,6 +18,17 @@ struct Step { QString title, text, left, right, flow; };
 struct Lesson { QString title, sources; QVector<Step> steps; };
 inline Lesson Content(int topic)
 {
+    const QString key="loan-interest-lesson-"+QString::number(topic);
+    if(ContentCatalog::Current().entries.contains(key)) {
+        const auto doc=ContentCatalog::Document(key);
+        Lesson lesson;lesson.title=doc.value("title").toString();lesson.sources=doc.value("sources").toString();
+        for(const auto value:doc.value("steps").toArray()) {
+            const auto step=value.toObject();lesson.steps.append({step.value("title").toString(),step.value("text").toString(),
+                step.value("left").toString(),step.value("right").toString(),step.value("flow").toString()});
+        }
+        if(lesson.steps.isEmpty()) {lesson.title=QStringLiteral("说明资料暂不可用");lesson.steps.append({QStringLiteral("请联系客服"),QStringLiteral("资料已撤回或超过适用期。"),QString(),QString(),QString()});}
+        return lesson;
+    }
     const QString natural=QStringLiteral("<a href='https://liaoning.chinatax.gov.cn/art/2020/10/30/art_99_51832.html'>国税函〔2009〕777号</a>");
     const QString related=QStringLiteral("<a href='https://fgk.chinatax.gov.cn/zcfgk/c102416/c5203296/content.html'>财税〔2008〕121号</a>");
     const QString rates=QStringLiteral("<a href='https://shanghai.chinatax.gov.cn/zcfw/zcfgk/qysds/201106/t306342.html'>税务总局公告2011年第34号</a>");

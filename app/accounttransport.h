@@ -16,7 +16,7 @@ class AccountTransport : public QThread
 {
 public:
     AccountTransport(const QUrl& origin, const QString& path, const QByteArray& body,
-                     const QByteArray& access, bool get, QObject* parent = nullptr);
+                     const QByteArray& access, bool get, QObject* parent = nullptr, int maxBytes = 65536);
     AccountReply reply;
     static bool ValidOrigin(const QUrl& origin, bool allowLoopback);
 protected:
@@ -26,5 +26,6 @@ private:
     QString m_path;
     QByteArray m_body, m_access;
     bool m_get;
+    int m_maxBytes;
 };
 #endif

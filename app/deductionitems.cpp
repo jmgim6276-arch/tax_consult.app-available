@@ -1,4 +1,5 @@
 #include "deductionitems.h"
+#include "contentcatalog.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDate>
@@ -70,8 +71,7 @@ qint64 DeductionResult::WithholdingCents(int months) const
 QString DeductionItems::DataPath()
 {
     const QByteArray override=qgetenv("SYY_DEDUCTION_RULES_DATA");
-    if(!override.isEmpty())return QString::fromLocal8Bit(override);
-    return QCoreApplication::applicationDirPath()+QStringLiteral("/deduction-items/rules.json");
+    return ContentCatalog::Path("deduction-items",override.isEmpty()?QCoreApplication::applicationDirPath()+QStringLiteral("/deduction-items/rules.json"):QString::fromLocal8Bit(override));
 }
 
 DeductionRules DeductionItems::Load(QString* error)

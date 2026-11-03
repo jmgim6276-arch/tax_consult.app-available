@@ -1,5 +1,6 @@
 #include "accountsessionflow.h"
 #include "accountclient.h"
+#include "contentsync.h"
 #include "accountlogindialog.h"
 #include "businessanalysisadapter.h"
 #include "businessanalysiscontroller.h"
@@ -34,11 +35,14 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
     application.setQuitOnLastWindowClosed(false);
     int result = 0;
     for (;;) {
+        ContentCatalog::Reset();
         WorkAuthorization authorization;
         AccountClient client(origin,stateDirectory,allowLoopback,&authorization);
         if (!client.Start()) {
             QMessageBox::information(nullptr,QStringLiteral("账号服务"),client.Message()); result=28; break;
         }
+        QString publicError;
+        SyncWorkspaceContent(client,stateDirectory+"/public-content",&publicError,true);
         {
             AccountLoginDialog login(&client);
             if (login.exec()!=QDialog::Accepted) {
@@ -47,6 +51,11 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
             }
         }
         if (!client.HasSession() || client.MustReopen()) continue;
+        QString contentError;
+        if (!SyncWorkspaceContent(client,stateDirectory+"/content",&contentError)) {
+            QMessageBox::information(nullptr,QStringLiteral("软件资料"),contentError);
+            result=29;break;
+        }
         // Nothing in the business workspace exists before verified login.
         // Stack destruction waits for the old worker before another login starts.
         {

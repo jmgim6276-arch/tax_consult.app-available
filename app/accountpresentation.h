@@ -1,5 +1,6 @@
 #ifndef ACCOUNTPRESENTATION_H
 #define ACCOUNTPRESENTATION_H
+#include "contentcatalog.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -73,10 +74,21 @@ public:
     Image(bool support, QWidget* parent) : QWidget(parent), m_support(support) {
         setObjectName(support ? "accountSupportImage" : "accountLogo");
         setAccessibleName(support ? QStringLiteral("售后联系二维码") : QStringLiteral("软件标识"));
+        const QString contentKey=support?"support-qr":"support-logo";
+        const bool managed=ContentCatalog::Current().entries.contains(contentKey);
+        if(managed) {
+            QImage image(ContentCatalog::Path(contentKey));
+            if(!image.isNull()) {
+                m_image=image;m_source=image.rect();
+                const auto crop=ContentCatalog::Current().entries.value(contentKey).value("catalog").toObject().value("cropRect").toArray();
+                if(crop.size()==4) {const QRect region(crop[0].toInt(),crop[1].toInt(),crop[2].toInt(),crop[3].toInt());if(image.rect().contains(region))m_source=region;}
+            }
+        }
         const QStringList roots {
             QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/CaishuiAnalysis/account-images",
             QCoreApplication::applicationDirPath()+"/account-images"};
         for (const QString& root : roots) {
+            if(managed)break;
             QImage image(QDir(root).filePath(support ? "support.png" : "logo.png"));
             if (!image.isNull()) { m_image=image; m_source=image.rect(); break; }
             image.load(QDir(root).filePath(support ? "reference-my.png" : "reference-login.png"));

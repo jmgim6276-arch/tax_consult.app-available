@@ -1,3 +1,4 @@
+#include "contentcatalog.h"
 #pragma once
 
 #include "smarttaxengine.h"
@@ -330,6 +331,17 @@ private:
             "<tr><td>不超过30000元</td><td>5%</td><td>0</td></tr><tr><td>超过30000至90000元</td><td>10%</td><td>1500</td></tr>"
             "<tr><td>超过90000至300000元</td><td>20%</td><td>10500</td></tr><tr><td>超过300000至500000元</td><td>30%</td><td>40500</td></tr>"
             "<tr><td>超过500000元</td><td>35%</td><td>65500</td></tr></table><p>沿用本软件原计算口径；个体户按原200万元以内部分减半规则计算，个人独资企业/合伙企业不套用该项减半。非正所得个税为0。</p>"));
+        if(ContentCatalog::Current().entries.contains("business-income-rates")) {
+            const auto data=ContentCatalog::Document("business-income-rates");
+            QString html=QStringLiteral("<h3>经营所得五级税率参考</h3><table cellpadding='6'><tr><th>适用范围</th><th>税率</th><th>速算扣除数</th></tr>");
+            for(const auto value:data.value("entries").toArray()) {
+                const auto row=value.toObject();
+                html+=QStringLiteral("<tr><td>%1</td><td>%2%</td><td>%3</td></tr>").arg(row.value("name").toString().toHtmlEscaped()).arg(row.value("value").toDouble()).arg(row.value("quickDeduction").toDouble());
+            }
+            html+=QStringLiteral("</table><p>%1</p>").arg(data.value("note").toString().toHtmlEscaped());
+            if(data.isEmpty())html=QStringLiteral("参考资料已撤回或超过适用期，请联系客服。");
+            text->setHtml(html);
+        }
         auto buttons=new QDialogButtonBox(QDialogButtonBox::Close,&dialog);buttons->button(QDialogButtonBox::Close)->setText(QStringLiteral("返回表单"));
         layout->addWidget(buttons);connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);dialog.exec();
     }

@@ -7,8 +7,9 @@
 #endif
 
 AccountTransport::AccountTransport(const QUrl& origin, const QString& path, const QByteArray& body,
-                                   const QByteArray& access, bool get, QObject* parent)
-    : QThread(parent), m_origin(origin), m_path(path), m_body(body), m_access(access), m_get(get) {}
+                                   const QByteArray& access, bool get, QObject* parent, int maxBytes)
+    : QThread(parent), m_origin(origin), m_path(path), m_body(body), m_access(access), m_get(get),
+      m_maxBytes(qBound(1,maxBytes,16*1024*1024)) {}
 
 bool AccountTransport::ValidOrigin(const QUrl& origin, bool allowLoopback)
 {
@@ -65,7 +66,7 @@ void AccountTransport::run()
         char buffer[8192]; DWORD read = 0;
         if (!WinHttpReadData(request.value, buffer, sizeof(buffer), &read)) return;
         if (!read) break;
-        if (reply.body.size() + int(read) > 65536 || timer.elapsed() > 20000) {
+        if (reply.body.size() + int(read) > m_maxBytes || timer.elapsed() > 20000) {
             reply.body.clear(); reply.error = "invalid_response"; return;
         }
         reply.body.append(buffer, int(read));

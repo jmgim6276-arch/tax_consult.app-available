@@ -1,3 +1,4 @@
+#include "../contentcatalog.h"
 #include "scenariohelpdialog.h"
 #include "readingview.h"
 #include <QVBoxLayout>
@@ -37,7 +38,7 @@ QString ScenarioHelpDialog::Html(const SmartTaxScenario& scenario)
         for(const auto& field:scenario.recordColumns)html+=FieldHtml(field,"record-");
     }
     html+=QStringLiteral("<h3><a name='original'></a>原版字段提示（历史对照）</h3><p>以下保留源码中的原文，未在本次逐条核准现行政策；可能与当前表单的必填校验或已列出的规则疑点不同。原文不能覆盖上方场景限制，也不代表缺源专题或演示已恢复。</p>");
-    QFile file(":/smart-tax/source-help.json");QJsonObject tips;
+    QFile file(ContentCatalog::Path("source-help",":/smart-tax/source-help.json"));QJsonObject tips;
     if(file.open(QIODevice::ReadOnly))tips=QJsonDocument::fromJson(file.readAll()).object();
     QString stem=QRegularExpression("(q\\w+)\\.cpp").match(scenario.source).captured(1);
     if(stem.isEmpty() && scenario.id=="labor")stem="qlwbcdlg";

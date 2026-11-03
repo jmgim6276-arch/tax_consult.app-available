@@ -1,4 +1,5 @@
 #pragma once
+#include "contentcatalog.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -36,8 +37,8 @@ public:
     static QString DataPath()
     {
         const QByteArray path=qgetenv("SYY_MINIMUM_WAGE_DATA");
-        return path.isEmpty()?QCoreApplication::applicationDirPath()+QStringLiteral("/minimum-wage/regions.json"):
-            QFile::decodeName(path);
+        return ContentCatalog::Path("minimum-wage",path.isEmpty()?QCoreApplication::applicationDirPath()+QStringLiteral("/minimum-wage/regions.json"):
+            QFile::decodeName(path));
     }
 
     bool Load(QString* error=nullptr)

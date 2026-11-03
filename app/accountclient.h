@@ -33,6 +33,7 @@ public:
     void Logout();
     void SetRememberPassword(bool remember);
     void SubmitFeedback(const QString& submissionId, const QString& content);
+    AccountTransport* ContentRequest(const QString& path, QObject* parent);
     static QString StateDirectory(const QUrl& origin);
 signals:
     void Changed();

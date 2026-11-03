@@ -10,6 +10,13 @@
 #include <QUuid>
 #include <QVector>
 
+AccountTransport* AccountClient::ContentRequest(const QString& path,QObject* parent)
+{
+    if (path!="/api/v2/content/public" && path!="/api/v2/content/manifest" &&
+        !QRegularExpression("^/api/v2/content/versions/[1-9][0-9]*$").match(path).hasMatch()) return nullptr;
+    return new AccountTransport(m_origin,path,QByteArray(),m_access,true,parent,16*1024*1024);
+}
+
 namespace {
 bool Token(const QString& value) {
     return QRegularExpression("^[A-Za-z0-9_-]{43,128}$").match(value).hasMatch();

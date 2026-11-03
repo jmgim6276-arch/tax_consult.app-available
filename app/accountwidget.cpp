@@ -49,7 +49,14 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
     auto* contact=new QHBoxLayout(); contact->setSpacing(24);
     auto* contactText=new QVBoxLayout(); contactText->addStretch();
     contactText->addWidget(Text(QStringLiteral("售后联系方式"),"accountSectionTitle",content));
-    contactText->addWidget(Text(QStringLiteral("扫码联系客服\n开通、续期、换机及账号问题均可咨询。"),"accountDescription",content));
+    const auto support=ContentCatalog::Document("support-config");
+    QStringList contactLines;
+    if(ContentCatalog::Current().entries.contains("support-config")) {
+        for(const QString& key:{QString("contactText"),QString("phone"),QString("serviceHours"),QString("notice")})
+            if(!support.value(key).toString().isEmpty())contactLines<<support.value(key).toString();
+        if(contactLines.isEmpty())contactLines<<QStringLiteral("客服信息暂不可用，请联系软件提供方。");
+    } else contactLines<<QStringLiteral("扫码联系客服\n开通、续期、换机及账号问题均可咨询。");
+    contactText->addWidget(Text(contactLines.join("\n"),"accountDescription",content));
     m_devices=Text(QString(),"accountDescription",content); contactText->addWidget(m_devices); contactText->addStretch();
     contact->addLayout(contactText,1); contact->addWidget(new AccountPresentation::Image(true,content)); contact->addStretch(); layout->addLayout(contact);
     auto* actions=new QHBoxLayout();

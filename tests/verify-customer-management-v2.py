@@ -38,6 +38,14 @@ def fixture_data(state, port):
     from accounts.models import CustomerAccess
     call_command('migrate', interactive=False, verbosity=0)
     owner = get_user_model().objects.create_superuser('synthetic-v2-owner', password=secrets.token_urlsafe(30))
+    from contentcatalog.models import ContentDraft
+    from contentcatalog import services as content_services
+    for key, kind in (("support-config", "support"), ("help-fixture", "help")):
+        draft = ContentDraft.objects.create(key=key, kind=kind, title="Synthetic content",
+            source="Synthetic content protocol fixture", document={"contactText": "Synthetic support"})
+        fingerprint = content_services.snapshot(draft)[2]
+        content_services.review(owner, draft.pk, fingerprint, "Synthetic review")
+        content_services.publish(owner, draft.pk, fingerprint, "Synthetic publication")
     data = {'origin': f'http://127.0.0.1:{port}', 'evidence': str(state),
             'active': {'username': '13900000001', 'password': '1'},
             'long': {'username': '13900000002'}, 'denials': []}
@@ -87,6 +95,10 @@ def serve(state, port):
                '/api/v2/refresh': {'refresh_token'}, '/api/v2/logout': set(), '/api/v2/session': set(),
                '/api/v2/support/login': {'phone', 'password'}, '/api/v2/support/logout': set(),
                '/api/v2/feedback': {'submission_id', 'content'}}
+    from contentcatalog.models import ContentPublication
+    content_paths = {'/api/v2/content/public', '/api/v2/content/manifest'} | {
+        '/api/v2/content/versions/' + str(pk) for pk in ContentPublication.objects.values_list('pk', flat=True)}
+    allowed.update({path: set() for path in content_paths})
     drop_refresh = False
     drop_feedback = False
 
@@ -119,6 +131,8 @@ def serve(state, port):
         if path not in observed['paths']:
             observed['paths'].append(path)
         observed['unknown_json_fields'] |= path not in allowed
+        if path in content_paths:
+            observed['unknown_json_fields'] |= environ.get('REQUEST_METHOD') != 'GET' or bool(body) or bool(environ.get('QUERY_STRING'))
         if body:
             observed['unknown_json_fields'] |= bool(set(json.loads(body)) - allowed.get(path, set()))
         observed['financial_marker_sent'] |= b'SYNTHETIC_FINANCE_DO_NOT_SEND' in body
@@ -224,7 +238,8 @@ def main():
             receipt.update(json_field_allowlist_verified=not observed['unknown_json_fields'],
                            no_financial_marker_sent=not observed['financial_marker_sent'],
                            capture_count=len(list(state.glob('*.png'))))
-            receipt['passed'] = result.returncode==0 and receipt['json_field_allowlist_verified'] and receipt['no_financial_marker_sent']
+            receipt['content_downloads_observed'] = sum(path.startswith('/api/v2/content/versions/') for path in observed.get('paths', []))
+            receipt['passed'] = result.returncode==0 and receipt['json_field_allowlist_verified'] and receipt['no_financial_marker_sent'] and receipt['content_downloads_observed'] == 2
     finally:
         if server is not None:
             server.terminate(); server.wait(timeout=20)
