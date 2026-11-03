@@ -368,3 +368,60 @@ Word普通打印仍因本机环境阻塞，NoPdf不代打印通过。3d29三项�
 用户现已回复“好的，验收通过”。验收登记检查点 `checkpoint/20261102-report-word-portrait-accepted`，base/文档回退 `73a39b96cda1ed78452b7455ec54a04a14434d8a`，Runtime unchanged `a85c157685cb8303b810cbc50bbc651ee923af57`。已验收包及manifest身份沿用下述交付记录，不重编、不改包。下一步接收新阶段需求；既有未验证范围保留，PR167仍Draft，验收不代表合并、发布或清理授权。
 
 本阶段文档检查点 `checkpoint/20261102-report-word-portrait-delivery`，base/文档回退 `a85c157685cb8303b810cbc50bbc651ee923af57`；Runtime verified 同一 a85，运行检查点 `checkpoint/20261102-report-word-portrait-fix`。文档提交不重建程序。PR167 Draft，叠PR166/162，未合并。完整证据及明确边界见[全竖版实施](report-word-portrait-20261102.md)。新独立包 Caishui_20261102_report_word_portrait_01 前后5581文件及桌面启动核验通过；旧04及入口保留。下一步用户验收，Word打印/干净Windows仍未验。无发布/合并/清理授权。
+
+## 票据批量处理 P0 源码候选 · 2026-11-03
+
+用户已批准[Issue113方案](https://github.com/jmgim6276-arch/caishui-suiyue/issues/113)，实现跟踪[Issue115](https://github.com/jmgim6276-arch/caishui-suiyue/issues/115)。本模块分支 `codex/invoice-batch-p0-20261103`，开发 base/源码回退 `67d231b0dda8832ed355904dede0a733c74b10b6`，检查点 `checkpoint/20261103-invoice-batch-p0-source`。按协调 ACK，Draft PR 叠向 `codex/report-word-portrait-20261102`、依赖 PR167 及其未合入链；不是 main 合入或客户发布。仅改私有 PDF panel/worker、定向测试、专用打包脚本及本节/PRODUCT 票据段落。
+
+本次实现队列多选/拖入/移除/单项排序、逐项错误和重复内容提示、默认保留重复、源文件 SHA256 凭证、授权指针与 Revision 检查、真实文件进度/取消、打开结果、原页方向禁用；原有 A4 2/4 页拼版保留。智能裁剪默认关闭；开启时取全部页面对象边界并保留 12pt 留白，旋转、批注、边界不明或无明显空白明确回退原页。未按文字识别猜测发票区域，未修改输入。报销、Excel 明细、OFD 转换及票号/购方识别仍是后续阶段。
+
+实测：新增 worker 10P（含印章/二维码形状/多票边界及旋转回退）、原 PDF 11P；普通/账号 panel 各 7P（包含 Qt init/cleanup，实际功能槽各5项），覆盖坏文件恢复、排序、重复保留、撤权再授权和替换对象、文件检查后变更及旧生命周期。Qt offscreen 字体目录警告属于非视觉 helper，不能作为界面视觉通过。首 helper 缺平台插件路径导致启动阻塞，仅终止自有进程并显式设置插件路径后复测通过。新脚本 PowerShell UTF-8 BOM 修复后语法检查通过；尚未实际打包。
+
+完整 business_engine Release -O2 / Qt5.9 MinGW5.3 i686 编译 exit0，无全局 -ffloat-store。本轮 EXE SHA256 `b39c1489b215a39bae90c4b7a7b39e350bbb61f3499510a9aae756e8a309bdb2`，PDF batch worker `451fd7b45d05c89e8625fc0ab09d7ab3889bdbbd4aa91911e3a77582a158299e`。运行状态 `pending:checkpoint/20261103-invoice-batch-p0-source`；拟新独立包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261103_invoice_batch_p0_01`，没有预填新清单身份。构建证据在 worktree `build/invoice-batch-product/build-exit.txt`、panel/account results、worker `legacy-regression-02/results.json`；新增10P为本轮真实运行输出。
+
+父包/完整运行回退固定 `Caishui_20261102_report_word_portrait_01`，Runtime source `a85c157685cb8303b810cbc50bbc651ee923af57`（不同于67d文档head），manifest `ee04c03d6d248c94cc505496c6ce67fc94cc011d879effd6b6614bb0237f0a54`，EXE `e4f9279ff4aa6761d1d36653699610220bf0d0faf0931bdf7b8edf7e885be9fa`。父包5581项已通过本轮 before，凭证 `C:/Users/22865/Documents/paseo/artifacts/invoice-batch-p0-20261103/parent-before.json`。专用脚本仅替换本模块主EXE/worker，其他父清单项逐一核同；保留父包数据503/PR156与外部Edge依赖。
+
+下一步：固定远端 Draft/head/tag，协调两轴审查；再核定1248×828、1360×860及合成PDF精确页单的视觉预算，完成实际界面/输出内容核对、完整包前后固定身份和启动验证，再交内部试用。当前未截图、未完成视觉、未交付、未获本模块用户验收；不借用原模块的视觉或全产品验证结论。协调thread `01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，模块thread `01a162ad-1517-7df3-bf4f-2f8cf51aa973`。
+
+### P0 审查修复候选
+
+本节更新上一候选状态。首候选 `1127848d6e702d334e2c06fb5f155d07f1b567b5` 已提交 [Draft PR169](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/169)，Source checks 实际 success（run41615992793）。两轴审查发现批注印章在 N-up 中丢失、坏文件阻断有效项与打包复制后未核固定身份三项。新检查点 `checkpoint/20261103-invoice-batch-p0-review-fixes`，base/局部源码回退1127848；该回退含已知问题，不能作为修复完成版。原开发base、PR167依赖和完整运行回退不变。
+
+修复：N-up 在最终输出前逐页检查批注，对任何批注/印章/表单明确拒绝，提示使用原页；Stamp/Widget/FreeText 原页外观流保留，Widget 直接字段值及对应文字外观定向核同（不声称完整交互式表单树/编辑兼容）。坏文件保留错误行，默认所有有效项勾选、所有重复有效项保留，参与数量/页数和不参与数量明确显示；只有用户勾选才排除有效项，追加、重排、移除保留同条目选择，参与0拒绝生成，选择变化取消任务并使旧结果入口失效。纠正首候选“先删除坏文件”的契约，PRODUCT与试用说明同步。打包复制后及写清单前将两目标EXE与Expected固定hash对照，任何漂移保留失败目录并拒写manifest。
+
+红绿证据：`build/invoice-batch-worker/annotation-before.txt` 真worker印章反例首败；`build/queue-review-red/results.txt` 用112旧header+新增契约测试复现坏行阻有效项；`build/package-race-before.log` 用112打包逻辑、控制Copy-Item后篡改目标worker复现仍写manifest，修复 `build/package-race-after.log` 明确拒绝且无manifest。测试目录是隔离故障证据，不是运行包。
+
+修复实测新增worker13P（含加密/OFD隔离、50MiB/100MiB/101文件边界）、旧PDF11P；普通/账号panel各8P（含init/cleanup，功能槽各6），`results-review.txt` 记录。完整业务版重编exit0，EXE `4b31a5e68219effba841b5820545bb00b895da5f1481b0ec2902e03ac0ebfb22`、worker `7def8409ca018acfcf64e4d1983f972a7db8a1b10856ba7692627cc99f13250f`；文档门禁161链接/10锚点通过。Runtime仍pending，新独立候选拟`Caishui_20261103_invoice_batch_p0_02`，未预填清单hash。
+
+旧01已生成但未运行/未交付，绑定112、manifest `8629844dc80344b1a600ffff47d495e0aba11d3d6f062e66b6df16ed54719176`、5583项，只保留诊断。首视觉计划2主窗+7PDF共9图因审查阻断未获放行，实际0捕获；包外helper只做无截图几何验证（外层滚动0/操作按钮均可见），不能冒称视觉通过。下一步复审固定修复SHA，更新同预算身份、获核定后检查视觉，再02包前后清单/启动/输出验证并交内部试用。未合并、未发布、未用户验收，干净Windows/全产品未验。
+
+### P0 错误定位修复
+
+协调两轴已关闭 d28569f5a3584f00ab64ccb17f2f93e3b706731c 的上述三项，Spec独立复跑worker13P和两panel各8P；Standards检查受控打包证据但未独立重跑。另发现参与列表过滤后错误序号未回映：原列表[坏文件、正常、批注]会错误指向第2项。本检查点 `checkpoint/20261103-invoice-batch-p0-error-location`（base/局部回退d285）修复所有逐文件失败为结构化fileIndex/page，UI经jobRows显示原行号、文件名、页码；覆盖取消勾选、重排和相同路径重复项。
+
+新增测试在原d285真worker上失败（`build/invoice-batch-panel/results-index-red2.txt`）；第一版测试误选隐藏组合框导致测到原页模式，已保留首失败记录并修正为点击真实2页单选按钮，该首失败不算产品反例。修复后普通/账号panel各9P（功能槽各7），worker13P，通过并重编完整业务版exit0。EXE `cdb8b45a6fe3b10f18d7dd182d0f21e9d34a366387e01fadacea7cd858507ceb`，worker `77533ed76e33e64f590070f9e2d92f21abd3ce4d3d255b187bdf5f611721086e`。
+
+Runtime pending本检查点；拟03独立包。02绑定d285/manifest `bff9388447723218e1d43124952d022b97745538dd445f7c6689359b14ed699a`，5583项before通过，未运行验收/未交付，仅保留。d285远端Source checks run41623380711实际success。累计仍0截图，9图预算未放行；下一步固定本修复审查、同预算更新身份，完成03前后核验及视觉/实际启动后交试用。完整回退仍已验父包a85/ee04，不能把局部回退d285称最终合格包。
+
+### P0 可见内容裁剪修订
+
+当前检查点 `checkpoint/20261103-invoice-batch-p0-visible-crop`，base/局部源码回退 `c2be69934ddb95031665457620d3fce3e6841845`。实际样本暴露整页白色背景和已有紧CropBox使旧对象并集裁剪全部回退；新增144 DPI非纯白像素检测，交叉核对对象与文字范围，向外取整留12pt，保留内容流。已有紧CropBox但大MediaBox时规范到原可见区域。旋转/批注仍回退；单边2048pt、单页8M像素、整批512M像素上限明确回退，取消/撤权可终止子进程。
+
+实测worker17P，普通/账号panel各10P（含init/cleanup，功能槽各8），新增200页裁剪中取消/撤权；完整business_engine Release -O2构建exit0。EXE `8152c5d4835e2c79d3358883a17057f4f4bff0dad8b6a419de80cb7a35c20407`，worker `73198a358dad675d059a2002e3f337e6acc6af6bdc546067bda99175d48973ad`。白色背景反例在旧worker失败后修复；覆盖浅灰细线、小字、透明图像、非零裁切框及超大页回退。4份私有原样本中2份页面面积约减少51%，另2份已紧保留；Poppler独立144/216 DPI共8次原CropBox可见区与输出像素完全相同，字符和原文件hash保持。只在内存比较，未保存/查看新页图；证据包外 `user-samples-private-03`，不提交客户信息。
+
+Runtime pending新检查点，拟独立04包；03绑定c2，manifest `5b86ee46eb8644724a10bf344c1ea0ba836cb623bc41d4f608064e14c9d53fbd`，仅保留未交付。c2远端Source checks run41625580648 success，协调已关闭原定位问题；本裁剪修订仍需固定head审查。累计0捕获，原9图预算更新身份后核定。下一步审查新head、完成04完整包前后固定身份校验、预算内视觉及实际启动后交内部试用；父包完整回退a85/ee04保持。未合并、未客户发布、未用户验收。
+### P0 独立04试用交付记录
+
+文档检查点 `checkpoint/20261103-invoice-batch-p0-trial-delivery`，base/文档回退 `c42c2425ec5dc594df049740e9db620edfd0066b`。本次仅记录交付与局部surface契约，修正上一段worker hash誊写多一个d；业务/Runtime仍c42。原父包及统一入口不替换，PR169仍Draft叠PR167，未合并或客户发布。
+
+内部试用入口：`C:/Users/22865/Desktop/票据批量处理验收_20261103/开始测试.cmd`；附试用说明、合成PDF与只读完整校验。完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261103_invoice_batch_p0_04`，manifest `10c8d9df8edbcefced34c38c8360e6c359e54688df04a0bff92020633d6fa8dc`，EXE `8152c5d4835e2c79d3358883a17057f4f4bff0dad8b6a419de80cb7a35c20407`，worker `73198a358dad675d059a2002e3f337e6acc6af6bdc546067bda99175d48973ad`；配置、资料503/PR156、外部Edge依赖与父包固定来源保持。
+
+本轮04 before/after各5583项、父包before/after各5581项全通过；桌面完整检查5583项通过。实际包仅带包内DLL的清环境health及install exit0，worker17P；149文章/1506合同可读，合成财报完成财务/税务HTML和PPT四导出。桌面入口实际启动04精确EXE，PID39824主窗有响应；测试后仅对自有PID执行Stop-Process受控终止，不宣称正常用户退出。首次精简PATH找不到powershell，已改桌面cmd为系统绝对路径并复验通过。桌面原生自动化两入口均native pipe unavailable(os error2)，真实点击流程没有自动复核，交人工试用；不以probe冒称实际EXE操作。
+
+c42本轮worker17P、两panel各10P、旧PDF11P；完整构建exit0、Source checks run41632271169 success。旧PDF首次parser路径误写失败，修正实际pdf-parser.exe后11P；初打包65位誊写hash在建目录前被校验拒绝，正确hash后04成功。首失败均保留。前序测试/审查只适用各自历史提交。
+
+协调两轴c42无确定新增缺陷，独立Spec worker17P及15组合成浅色细线检查通过。plan04 SHA256 `8e441667f4375cb385e2a50883095883b1283071fe8aef72f18093fdd8f8a9bb`批准2主窗+7PDF，实际9/9无重试；独立fresh视觉review disposition ship，无P0 material finding。范围限96DPI/DPR1 probe主窗和合成页；Poppler Symbol/ArialUnicode警告已披露，样张文字可读；不认证真实扫码/高DPI/全状态。固定原plan保留捕获前0状态，最终index和receipt明确9/9消耗。局部契约见 `.impeccable/surfaces/app-invoiceprocessingpdfpanel-h.md`，历史DESIGN/侧车漂移未修。
+
+证据根 `C:/Users/22865/Documents/paseo/artifacts/invoice-batch-p0-20261103`：`delivery-receipt-04.json` SHA256 `222c263a47e3cbcf1b87ec231f28b7fd6f56c2389d9980188fbf3a3621533096`绑定桌面全文件/运行/测试/9图证据；`candidate04-before.json`/`candidate04-after.json`、`parent-before.json`/`parent-after.json`、`runtime04/`、`visual-capture-04/finish-review-independent.md`。私有票据只留本地。01/02/03候选仅留追溯，不交付。
+
+完整回退父包 `Caishui_20261102_report_word_portrait_01`（Runtime a85、manifest ee04，完整值见上）；源码回退按原67d开发基线或c42文档回退分别标明。协调最终独立复核04全部5583项bytes/hash无差异、桌面5文件和证据共43项hash全通过，核定固定c42包可供内部试用。下一步核对本次文档远端head/tag与实际CI后交用户P0试用；用户尚未验收。P1识别/Excel、P2报销、P3格式转换继续待办，重复/购方异常提示但默认全计入规则留给相应阶段。新包未验证干净Windows及全产品回归。

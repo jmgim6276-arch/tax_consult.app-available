@@ -25,6 +25,13 @@
 #include <QRadioButton>
 #include <QCheckBox>
 #include <QHideEvent>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
+#include <QUrl>
+#include <QProgressBar>
+#include <QDesktopServices>
+#include <QHash>
 #include <memory>
 
 inline WorkAuthorization* InvoicePdfAuthorization(WorkAuthorization* authorization) {
@@ -42,6 +49,7 @@ class InvoiceProcessingPdfPanel : public QWidget
 public:
     explicit InvoiceProcessingPdfPanel(QWidget* parent = nullptr) : QWidget(parent) {
         setObjectName("invoicePdfPanel");
+        setAcceptDrops(true);
         auto* layout = new QVBoxLayout(this);
         layout->setContentsMargins(8, 8, 8, 8);
         layout->setSpacing(8);
@@ -56,9 +64,19 @@ public:
         auto* selectionHelp = new QLabel(QStringLiteral("Ctrl+A 全选，Ctrl+单击多选 PDF 文件"), this);
         actions->addWidget(selectionHelp, 1); actions->addWidget(clear); actions->addWidget(cancel);
         layout->addLayout(actions);
+        auto* queueActions = new QHBoxLayout;
+        remove = new QPushButton(QStringLiteral("移除所选"), this);
+        up = new QPushButton(QStringLiteral("上移"), this);
+        down = new QPushButton(QStringLiteral("下移"), this);
+        remove->setObjectName("invoiceBatchRemove"); up->setObjectName("invoiceBatchUp"); down->setObjectName("invoiceBatchDown");
+        queueActions->addWidget(remove); queueActions->addWidget(up); queueActions->addWidget(down);
+        queueActions->addWidget(new QLabel(QStringLiteral("支持拖入文件；按列表顺序合并，重复文件默认保留。"), this), 1);
+        layout->addLayout(queueActions);
         table = new QTableWidget(0, 6, this);
         table->setObjectName("invoiceBatchFilesTable");
-        table->setHorizontalHeaderLabels({QStringLiteral("序号"), QStringLiteral("文件类型"), QStringLiteral("文件名"), QStringLiteral("页数"), QStringLiteral("文件路径"), QStringLiteral("报销状态")});
+        table->setHorizontalHeaderLabels({QStringLiteral("参与 / 序号"), QStringLiteral("文件类型"), QStringLiteral("文件名"), QStringLiteral("页数"), QStringLiteral("文件路径"), QStringLiteral("检查状态")});
+        table->setSelectionBehavior(QAbstractItemView::SelectRows);
+        table->setSelectionMode(QAbstractItemView::ExtendedSelection);
         table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
         table->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
         table->verticalHeader()->hide(); table->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -73,7 +91,7 @@ public:
         sheets = new QComboBox(this);
         sheets->addItem(QStringLiteral("保留原页"), 1); sheets->addItem(QStringLiteral("每页两张"), 2); sheets->addItem(QStringLiteral("每页四张"), 4);
         sheets->hide();
-        const QStringList modes{QStringLiteral("每张发票独立占1页"), QStringLiteral("每2张发票合并成1页"), QStringLiteral("每4张发票合并成1页")};
+        const QStringList modes{QStringLiteral("保留原页面尺寸"), QStringLiteral("每2页合并至1张 A4"), QStringLiteral("每4页合并至1张 A4")};
         for (int index = 0; index < modes.size(); ++index) {
             auto* radio = new QRadioButton(modes.at(index), mergeGroup);
             radio->setChecked(index == 0);
@@ -81,9 +99,15 @@ public:
             mergeLayout->addWidget(radio);
         }
         orientation = new QComboBox(this); orientation->addItems({QStringLiteral("纵向"), QStringLiteral("横向")});
+        orientation->setEnabled(false);
+        connect(sheets, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, [this](int index) { orientation->setEnabled(index != 0); });
         auto* paperRow = new QHBoxLayout;
         paperRow->addWidget(new QLabel(QStringLiteral("纸张方向："), mergeGroup)); paperRow->addWidget(orientation);
         mergeLayout->addLayout(paperRow);
+        smartCrop = new QCheckBox(QStringLiteral("智能裁去外围空白"), mergeGroup);
+        smartCrop->setObjectName("invoiceBatchSmartCrop");
+        smartCrop->setToolTip(QStringLiteral("默认保留原页。开启后检查全部可见像素，并交叉核对对象与文字边界；旋转、批注、边界不明或超出资源上限时保留原页并提示。"));
+        mergeLayout->addWidget(smartCrop);
         mergeLayout->addStretch();
         merge = new QPushButton(QStringLiteral("生成合并文件"), this); merge->setEnabled(false); mergeLayout->addWidget(merge);
         groups->addWidget(mergeGroup, 1);
@@ -110,12 +134,19 @@ public:
         layout->addLayout(groups);
         status = new QLabel(QStringLiteral("请选择 PDF 票据，每批最多 100 个文件、200 页。"), this);
         status->setObjectName("invoicePdfStatus"); status->setTextFormat(Qt::PlainText); status->setWordWrap(true); layout->addWidget(status);
+        auto* resultRow = new QHBoxLayout;
+        progress = new QProgressBar(this); progress->setObjectName("invoiceBatchProgress"); progress->setRange(0, 1); progress->setValue(0);
+        openFile = new QPushButton(QStringLiteral("打开文件"), this); openFolder = new QPushButton(QStringLiteral("打开目录"), this);
+        openFile->setEnabled(false); openFolder->setEnabled(false);
+        resultRow->addWidget(progress, 1); resultRow->addWidget(openFile); resultRow->addWidget(openFolder); layout->addLayout(resultRow);
+        connect(openFile, &QPushButton::clicked, this, [this] { OpenResult(false); });
+        connect(openFolder, &QPushButton::clicked, this, [this] { OpenResult(true); });
         auto* limits = new QLabel(QStringLiteral("报销状态未登记。合并按列表顺序保留原内容，生成后可用 PDF 阅读器打印。灰色操作尚未接入。"), this);
         limits->setWordWrap(true); layout->addWidget(limits);
         auto* authorizationTimer = new QTimer(this);
         authorizationTimer->setInterval(100);
         connect(authorizationTimer, &QTimer::timeout, this, [this] {
-            if (process && !Allowed()) Cancel(QStringLiteral("账号授权已失效，已停止处理，未发布输出文件。"));
+            if (process && !JobAuthorized()) Cancel(QStringLiteral("账号授权已失效，已停止处理，未发布输出文件。"));
         });
         authorizationTimer->start();
         connect(select, &QPushButton::clicked, this, [this] {
@@ -123,6 +154,19 @@ public:
             if (!added.isEmpty()) SetFiles(files + added);
         });
         connect(clear, &QPushButton::clicked, this, [this] { SetFiles({}); });
+        connect(remove, &QPushButton::clicked, this, [this] {
+            QStringList retained; QList<bool> choices;
+            for (int row = 0; row < files.size(); ++row) if (!table->selectionModel()->isRowSelected(row, QModelIndex())) { retained.append(files.at(row)); choices.append(included.at(row)); }
+            SetQueue(retained, choices);
+        });
+        connect(table, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* item) {
+            if (changingRows || item->column() != 0 || !inspected) return;
+            included[item->row()] = item->checkState() == Qt::Checked;
+            Cancel(QString()); lastOutput.clear(); openFile->setEnabled(false); openFolder->setEnabled(false);
+            status->setText(SelectionSummary());
+        });
+        connect(up, &QPushButton::clicked, this, [this] { MoveSelected(-1); });
+        connect(down, &QPushButton::clicked, this, [this] { MoveSelected(1); });
         connect(cancel, &QPushButton::clicked, this, [this] { Cancel(QStringLiteral("已取消，未发布输出文件。")); });
         connect(merge, &QPushButton::clicked, this, [this] {
             const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("保存合并 PDF（请选择新文件名）"), QString(), QStringLiteral("PDF (*.pdf)"));
@@ -130,44 +174,91 @@ public:
         });
     }
     ~InvoiceProcessingPdfPanel() { Stop(); }
-    void SetAuthorization(WorkAuthorization* value) { authorization = value; }
+    void SetAuthorization(WorkAuthorization* value) {
+        if (authorization != value && process) Cancel(QStringLiteral("账号授权已变更，请重新处理。"));
+        authorization = value;
+    }
     void SetWorkerPath(const QString& value) { workerPath = value; }
     void SetTimeout(int milliseconds) { timeoutMs = qMax(1, milliseconds); }
     void SetFiles(const QStringList& value) {
-        Cancel(QString()); files = value; inspected = false; Refresh(); table->setRowCount(files.size());
+        if (value.size() > 100) { status->setText(QStringLiteral("每批最多 100 个文件，请减少后重新添加。当前列表保持不变。")); return; }
+        QHash<QString, QList<bool>> previous;
+        for (int i = 0; i < files.size(); ++i) previous[files.at(i)].append(included.at(i));
+        QList<bool> choices;
+        for (const QString& path : value) choices.append(previous[path].isEmpty() ? true : previous[path].takeFirst());
+        SetQueue(value, choices);
+    }
+    void SetQueue(const QStringList& value, const QList<bool>& choices) {
+        changingRows = true; inspected = false;
+        Cancel(QString()); files = value; included = choices; hashes = QJsonArray(); pageCounts.clear(); fileBytes.clear();
+        lastOutput.clear(); openFile->setEnabled(false); openFolder->setEnabled(false);
+        Refresh(); table->setRowCount(files.size());
         for (int row = 0; row < files.size(); ++row) {
             QFileInfo info(files.at(row));
             QStringList cells{QString::number(row + 1), info.suffix().toUpper(), info.fileName(), QStringLiteral("待检查"), info.absoluteFilePath(), QStringLiteral("未登记")};
             for (int col = 0; col < cells.size(); ++col) { auto* item = new QTableWidgetItem(cells.at(col)); item->setToolTip(cells.at(col)); table->setItem(row, col, item); }
+            table->item(row, 0)->setFlags(table->item(row, 0)->flags() & ~Qt::ItemIsUserCheckable);
         }
-        if (files.isEmpty()) status->setText(QStringLiteral("列表已清空。")); else Start(QStringLiteral("inspect"));
+        changingRows = false;
+        if (files.isEmpty()) status->setText(QStringLiteral("列表已清空。")); else Start(QStringLiteral("inspectBatch"));
     }
     void StartMerge(const QString& output) {
-        if (!inspected || process) return;
+        if (!CanMerge() || process) { if (!process) status->setText(SelectionSummary()); return; }
         if (QFileInfo::exists(output) || QFileInfo(output).suffix().compare("pdf", Qt::CaseInsensitive)) { status->setText(QStringLiteral("请选择尚不存在的 PDF 文件名。")); return; }
         destination = output; Start(QStringLiteral("merge"));
     }
-    void Cancel(const QString& message) { ++sequence; Stop(); Refresh(); if (!message.isEmpty()) status->setText(message); }
+    void Cancel(const QString& message) { ++sequence; Stop(); progress->setRange(0, 1); progress->setValue(0); progress->setFormat(QStringLiteral("未处理")); Refresh(); if (!message.isEmpty()) status->setText(message); }
     bool IsBusy() const { return process != nullptr; }
 protected:
+    void dragEnterEvent(QDragEnterEvent* event) override {
+        if (event->mimeData()->hasUrls()) event->acceptProposedAction();
+    }
+    void dropEvent(QDropEvent* event) override {
+        QStringList added;
+        for (const QUrl& url : event->mimeData()->urls()) if (url.isLocalFile()) added.append(url.toLocalFile());
+        if (!added.isEmpty()) { SetFiles(files + added); event->acceptProposedAction(); }
+    }
     void hideEvent(QHideEvent* event) override { if (process) Cancel(QStringLiteral("已停止处理，未发布输出文件。")); QWidget::hideEvent(event); }
 private:
+    void OpenResult(bool folder) {
+        if (lastOutput.isEmpty() || !QFileInfo::exists(lastOutput)) { status->setText(QStringLiteral("输出文件已移动或删除，请重新生成。")); return; }
+        const QString path = folder ? QFileInfo(lastOutput).absolutePath() : lastOutput;
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) status->setText(QStringLiteral("无法打开，请在文件管理器中打开：%1").arg(path));
+    }
+    void MoveSelected(int delta) {
+        const auto selected = table->selectionModel()->selectedRows();
+        if (selected.size() != 1) { status->setText(QStringLiteral("请选中一个文件后调整顺序。")); return; }
+        const int from = selected.first().row(), to = from + delta;
+        if (to < 0 || to >= files.size()) return;
+        QStringList reordered = files; reordered.move(from, to); QList<bool> choices = included; choices.move(from, to); SetQueue(reordered, choices); table->selectRow(to);
+    }
     bool Allowed() const { return authorization && authorization->Allows(QStringLiteral("purchase-sales-invoices")); }
+    bool JobAuthorized() const { return Allowed() && authorization == jobAuthorization && authorization->Revision() == jobRevision; }
     bool Publish(const QString& source) {
-        if (!Allowed() || QFileInfo::exists(destination)) return false;
+        if (!JobAuthorized() || QFileInfo::exists(destination)) return false;
         QFile input(source);
         QTemporaryFile target(destination + QStringLiteral(".XXXXXX"));
         if (!input.open(QIODevice::ReadOnly) || input.size() <= 0 || !target.open()) return false;
         while (!input.atEnd()) {
             const QByteArray bytes = input.read(1024 * 1024);
-            if (!Allowed() || bytes.isEmpty() || target.write(bytes) != bytes.size()) return false;
+            if (!JobAuthorized() || bytes.isEmpty() || target.write(bytes) != bytes.size()) return false;
         }
         if (!target.flush()) return false;
         target.close();
-        if (!Allowed() || !target.rename(destination)) return false;
+        if (!JobAuthorized() || !target.rename(destination)) return false;
         target.setAutoRemove(false); return true;
     }
-    void Refresh() { select->setEnabled(!process); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(process); merge->setEnabled(inspected && !process); }
+    int SelectedCount(int* pages = nullptr, qint64* bytes = nullptr) const {
+        int count = 0, totalPages = 0; qint64 totalBytes = 0;
+        for (int i = 0; i < hashes.size(); ++i) if (included.value(i) && hashes.at(i).toString().size() == 64) { ++count; totalPages += pageCounts.value(i); totalBytes += fileBytes.value(i); }
+        if (pages) *pages = totalPages; if (bytes) *bytes = totalBytes; return count;
+    }
+    bool CanMerge() const { int pages; qint64 bytes; return inspected && SelectedCount(&pages, &bytes) > 0 && pages <= 200 && bytes <= 100 * 1024 * 1024; }
+    QString SelectionSummary() const {
+        int pages; const int count = SelectedCount(&pages);
+        return QStringLiteral("本次参与 %1 个文件、%2 页；不参与 %3 项（错误或未勾选），错误行保留。请核对首列勾选；最多 200 页 / 100 MB。").arg(count).arg(pages).arg(files.size() - count);
+    }
+    void Refresh() { select->setEnabled(!process); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(process); merge->setEnabled(CanMerge() && !process); merge->setText(QStringLiteral("生成合并文件（%1 项）").arg(SelectedCount())); remove->setEnabled(!files.isEmpty()); up->setEnabled(!process && files.size() > 1); down->setEnabled(!process && files.size() > 1); }
     void Stop() {
         if (process) { process->disconnect(this); process->kill(); process->waitForFinished(1000); process->deleteLater(); process = nullptr; }
         staging.reset();
@@ -175,15 +266,37 @@ private:
     void Start(const QString& operation) {
         if (process) return;
         if (!Allowed()) { status->setText(QStringLiteral("当前账号未授权票据处理，请重新登录后重试。")); return; }
+        jobAuthorization = authorization; jobRevision = authorization->Revision();
         const QString executable = workerPath.isEmpty() ? QDir(QCoreApplication::applicationDirPath()).filePath("invoice-processing-pdf-worker.exe") : workerPath;
         if (!QFileInfo(executable).isFile()) { status->setText(QStringLiteral("PDF 处理组件缺失，请使用完整安装包。")); return; }
         staging.reset(new QTemporaryDir);
         if (!staging->isValid()) { status->setText(QStringLiteral("无法创建临时工作目录。")); staging.reset(); return; }
         const QString temporaryOutput = staging->filePath("merged.pdf");
         const quint64 id = ++sequence;
-        QJsonArray inputs; for (const QString& path : files) inputs.append(path);
+        QJsonArray inputs, selectedHashes; jobRows.clear();
+        for (int i = 0; i < files.size(); ++i) if (operation != "merge" || (included.value(i) && hashes.at(i).toString().size() == 64)) {
+            inputs.append(files.at(i)); jobRows.append(i); if (operation == "merge") selectedHashes.append(hashes.at(i));
+        }
+        progressBuffer.clear(); progress->setRange(0, inputs.size()); progress->setValue(0);
+        progress->setFormat(operation == "merge" ? QStringLiteral("读取页面 %v / %m") : QStringLiteral("检查文件 %v / %m"));
         QJsonObject request{{"schemaVersion", 1}, {"requestId", QString::number(id)}, {"operation", operation}, {"inputs", inputs}, {"output", temporaryOutput}, {"pagesPerSheet", sheets->currentData().toInt()}, {"landscape", orientation->currentIndex() == 1}};
+        if (operation == "merge") { request.insert("expectedHashes", selectedHashes); request.insert("allowDuplicates", true); request.insert("smartCrop", smartCrop->isChecked()); }
+        request.insert("progress", true);
         process = new QProcess(this); QProcess* current = process;
+        connect(current, &QProcess::readyReadStandardError, this, [this, current, id, operation] {
+            if (id != sequence || current != process) return;
+            progressBuffer += current->readAllStandardError();
+            int end;
+            while ((end = progressBuffer.indexOf('\n')) >= 0) {
+                const QJsonObject event = QJsonDocument::fromJson(progressBuffer.left(end)).object(); progressBuffer.remove(0, end + 1);
+                if (event.value("requestId").toString() != QString::number(id) || event.value("event").toString() != "progress") continue;
+                const int done = event.value("completed").toInt(), total = event.value("total").toInt();
+                if (total != jobRows.size() || done < progress->value() || done > total) continue;
+                progress->setValue(done);
+                if (operation == "merge" && done == total) { progress->setRange(0, 0); progress->setFormat(QStringLiteral("正在拼版并保存")); }
+            }
+            if (progressBuffer.size() > 65536) progressBuffer.clear();
+        });
         connect(current, &QProcess::started, this, [current, request] { current->write(QJsonDocument(request).toJson(QJsonDocument::Compact)); current->closeWriteChannel(); });
         connect(current, &QProcess::errorOccurred, this, [this, id](QProcess::ProcessError error) {
             if (id == sequence && error == QProcess::FailedToStart) Cancel(QStringLiteral("PDF 处理组件无法启动。"));
@@ -192,19 +305,63 @@ private:
             if (id != sequence || current != process) return;
             const QJsonObject result = QJsonDocument::fromJson(current->readAllStandardOutput()).object();
             QString message;
-            bool ok = Allowed() && exitStatus == QProcess::NormalExit && code == 0 && result.value("ok").toBool() && result.value("requestId").toString() == QString::number(id);
-            if (!Allowed()) message = QStringLiteral("账号授权已失效，未发布输出文件。");
-            else if (!ok) message = result.value("error").toString(QStringLiteral("PDF 处理失败或返回数据无效。"));
-            else if (operation == "inspect") {
+            bool ok = JobAuthorized() && exitStatus == QProcess::NormalExit && code == 0 && result.value("ok").toBool() && result.value("requestId").toString() == QString::number(id);
+            if (!JobAuthorized()) message = QStringLiteral("账号授权已失效，未发布输出文件。");
+            else if (!ok) {
+                message = result.value("error").toString(QStringLiteral("PDF 处理失败或返回数据无效。"));
+                const int index = result.value("fileIndex").toInt(-1);
+                if (index >= 0 && index < jobRows.size()) {
+                    const int row = jobRows.at(index);
+                    const int page = result.value("page").toInt();
+                    message = QStringLiteral("列表第 %1 项（%2）%3：%4").arg(row + 1).arg(QFileInfo(files.at(row)).fileName())
+                        .arg(page > 0 ? QStringLiteral("第 %1 页").arg(page) : QString()).arg(message);
+                }
+            }
+            else if (operation == "inspectBatch") {
                 const QJsonArray rows = result.value("files").toArray();
                 ok = rows.size() == files.size();
-                for (int row = 0; ok && row < rows.size(); ++row) ok = rows.at(row).toObject().value("pages").toInt() > 0;
-                if (ok) { for (int row = 0; row < rows.size(); ++row) table->item(row, 3)->setText(QString::number(rows.at(row).toObject().value("pages").toInt())); inspected = true; }
-                message = ok ? QStringLiteral("已检查 %1 个文件，共 %2 页。").arg(files.size()).arg(result.value("pages").toInt()) : QStringLiteral("PDF 页数返回无效。");
+                if (ok) {
+                    changingRows = true; hashes = QJsonArray(); pageCounts.clear(); fileBytes.clear();
+                    for (int row = 0; row < rows.size(); ++row) {
+                        const QJsonObject detail = rows.at(row).toObject();
+                        const bool valid = detail.value("ok").toBool() && detail.value("pages").toInt() > 0;
+                        table->item(row, 3)->setText(valid ? QString::number(detail.value("pages").toInt()) : QStringLiteral("—"));
+                        const QString state = !valid ? QStringLiteral("不参与：") + detail.value("error").toString(QStringLiteral("检查失败")) : detail.contains("duplicateOf") ? QStringLiteral("与第 %1 项重复，默认保留").arg(detail.value("duplicateOf").toInt() + 1) : QStringLiteral("可合并");
+                        table->item(row, 5)->setText(state); table->item(row, 5)->setToolTip(state);
+                        const QString hash = detail.value("sha256").toString();
+                        hashes.append(valid ? hash : QString()); pageCounts.append(detail.value("pages").toInt()); fileBytes.append(qint64(detail.value("bytes").toDouble()));
+                        table->item(row, 0)->setCheckState(valid && included.value(row) ? Qt::Checked : Qt::Unchecked);
+                        if (valid) table->item(row, 0)->setFlags(table->item(row, 0)->flags() | Qt::ItemIsUserCheckable);
+                        else table->item(row, 0)->setFlags(table->item(row, 0)->flags() & ~Qt::ItemIsUserCheckable);
+                    }
+                    inspected = true; changingRows = false;
+                }
+                message = inspected ? SelectionSummary() : QStringLiteral("检查结果无效，请重新检查。");
             } else {
                 ok = Publish(temporaryOutput);
+                if (ok) { lastOutput = destination; openFile->setEnabled(true); openFolder->setEnabled(true); }
                 message = ok ? QStringLiteral("已生成：%1").arg(destination) : QStringLiteral("保存失败：目录不可写或目标文件已存在。");
+                if (ok && !result.value("cropResults").toArray().isEmpty()) {
+                    int retained = 0;
+                    QStringList summaries;
+                    for (int i = 0; i < files.size(); ++i) summaries.append(QString());
+                    for (const QJsonValue& value : result.value("cropResults").toArray()) {
+                        const QJsonObject crop = value.toObject();
+                        const int sourceIndex = crop.value("fileIndex").toInt(-1);
+                        const int index = sourceIndex >= 0 && sourceIndex < jobRows.size() ? jobRows.at(sourceIndex) : -1;
+                        const QString text = crop.value("message").toString();
+                        if (text.contains(QStringLiteral("保留原页"))) ++retained;
+                        if (index >= 0 && index < summaries.size()) summaries[index] += QStringLiteral("第 %1 页：%2\n").arg(crop.value("page").toInt()).arg(text);
+                    }
+                    for (int i = 0; i < summaries.size(); ++i) {
+                        if (summaries.at(i).isEmpty()) continue;
+                        table->item(i, 5)->setText(summaries.at(i).contains(QStringLiteral("保留原页")) ? QStringLiteral("部分或全部保留原页，详见提示") : QStringLiteral("已裁去外围空白"));
+                        table->item(i, 5)->setToolTip(summaries.at(i));
+                    }
+                    message += QStringLiteral("\n裁剪结果：%1 页保留原页；逐页原因可查看“检查状态”提示。请打开文件核对后打印。").arg(retained);
+                }
             }
+            progress->setRange(0, 1); progress->setValue(ok ? 1 : 0); progress->setFormat(ok ? QStringLiteral("处理完成") : QStringLiteral("未完成"));
             current->deleteLater(); process = nullptr; staging.reset(); Refresh(); status->setText(message);
         });
         QTimer::singleShot(timeoutMs, this, [this, id] { if (id == sequence && process) Cancel(QStringLiteral("处理超时，未发布输出文件。")); });
@@ -212,6 +369,17 @@ private:
         current->start(executable, QStringList());
     }
     WorkAuthorization* authorization = nullptr;
+    WorkAuthorization* jobAuthorization = nullptr;
+    quint64 jobRevision = 0;
+    QJsonArray hashes;
+    QList<bool> included;
+    QVector<int> pageCounts, jobRows;
+    QVector<qint64> fileBytes;
+    bool changingRows = false;
+    QByteArray progressBuffer;
+    QString lastOutput;
+    QProgressBar* progress;
+    QPushButton *openFile, *openFolder;
     QProcess* process = nullptr;
     std::unique_ptr<QTemporaryDir> staging;
     quint64 sequence = 0;
@@ -221,7 +389,8 @@ private:
     QString destination, workerPath;
     QTableWidget* table;
     QLabel* status;
-    QPushButton *select, *clear, *cancel, *merge;
+    QPushButton *select, *clear, *cancel, *merge, *remove, *up, *down;
     QComboBox *sheets, *orientation;
+    QCheckBox* smartCrop;
 };
 #endif
