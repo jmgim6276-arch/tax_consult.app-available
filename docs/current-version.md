@@ -368,3 +368,17 @@ Word普通打印仍因本机环境阻塞，NoPdf不代打印通过。3d29三项�
 用户现已回复“好的，验收通过”。验收登记检查点 `checkpoint/20261102-report-word-portrait-accepted`，base/文档回退 `73a39b96cda1ed78452b7455ec54a04a14434d8a`，Runtime unchanged `a85c157685cb8303b810cbc50bbc651ee923af57`。已验收包及manifest身份沿用下述交付记录，不重编、不改包。下一步接收新阶段需求；既有未验证范围保留，PR167仍Draft，验收不代表合并、发布或清理授权。
 
 本阶段文档检查点 `checkpoint/20261102-report-word-portrait-delivery`，base/文档回退 `a85c157685cb8303b810cbc50bbc651ee923af57`；Runtime verified 同一 a85，运行检查点 `checkpoint/20261102-report-word-portrait-fix`。文档提交不重建程序。PR167 Draft，叠PR166/162，未合并。完整证据及明确边界见[全竖版实施](report-word-portrait-20261102.md)。新独立包 Caishui_20261102_report_word_portrait_01 前后5581文件及桌面启动核验通过；旧04及入口保留。下一步用户验收，Word打印/干净Windows仍未验。无发布/合并/清理授权。
+
+## 票据批量处理 P0 源码候选 · 2026-11-03
+
+用户已批准[Issue113方案](https://github.com/jmgim6276-arch/caishui-suiyue/issues/113)，实现跟踪[Issue115](https://github.com/jmgim6276-arch/caishui-suiyue/issues/115)。本模块分支 `codex/invoice-batch-p0-20261103`，开发 base/源码回退 `67d231b0dda8832ed355904dede0a733c74b10b6`，检查点 `checkpoint/20261103-invoice-batch-p0-source`。按协调 ACK，Draft PR 叠向 `codex/report-word-portrait-20261102`、依赖 PR167 及其未合入链；不是 main 合入或客户发布。仅改私有 PDF panel/worker、定向测试、专用打包脚本及本节/PRODUCT 票据段落。
+
+本次实现队列多选/拖入/移除/单项排序、逐项错误和重复内容提示、默认保留重复、源文件 SHA256 凭证、授权指针与 Revision 检查、真实文件进度/取消、打开结果、原页方向禁用；原有 A4 2/4 页拼版保留。智能裁剪默认关闭；开启时取全部页面对象边界并保留 12pt 留白，旋转、批注、边界不明或无明显空白明确回退原页。未按文字识别猜测发票区域，未修改输入。报销、Excel 明细、OFD 转换及票号/购方识别仍是后续阶段。
+
+实测：新增 worker 10P（含印章/二维码形状/多票边界及旋转回退）、原 PDF 11P；普通/账号 panel 各 7P（包含 Qt init/cleanup，实际功能槽各5项），覆盖坏文件恢复、排序、重复保留、撤权再授权和替换对象、文件检查后变更及旧生命周期。Qt offscreen 字体目录警告属于非视觉 helper，不能作为界面视觉通过。首 helper 缺平台插件路径导致启动阻塞，仅终止自有进程并显式设置插件路径后复测通过。新脚本 PowerShell UTF-8 BOM 修复后语法检查通过；尚未实际打包。
+
+完整 business_engine Release -O2 / Qt5.9 MinGW5.3 i686 编译 exit0，无全局 -ffloat-store。本轮 EXE SHA256 `b39c1489b215a39bae90c4b7a7b39e350bbb61f3499510a9aae756e8a309bdb2`，PDF batch worker `451fd7b45d05c89e8625fc0ab09d7ab3889bdbbd4aa91911e3a77582a158299e`。运行状态 `pending:checkpoint/20261103-invoice-batch-p0-source`；拟新独立包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261103_invoice_batch_p0_01`，没有预填新清单身份。构建证据在 worktree `build/invoice-batch-product/build-exit.txt`、panel/account results、worker `legacy-regression-02/results.json`；新增10P为本轮真实运行输出。
+
+父包/完整运行回退固定 `Caishui_20261102_report_word_portrait_01`，Runtime source `a85c157685cb8303b810cbc50bbc651ee923af57`（不同于67d文档head），manifest `ee04c03d6d248c94cc505496c6ce67fc94cc011d879effd6b6614bb0237f0a54`，EXE `e4f9279ff4aa6761d1d36653699610220bf0d0faf0931bdf7b8edf7e885be9fa`。父包5581项已通过本轮 before，凭证 `C:/Users/22865/Documents/paseo/artifacts/invoice-batch-p0-20261103/parent-before.json`。专用脚本仅替换本模块主EXE/worker，其他父清单项逐一核同；保留父包数据503/PR156与外部Edge依赖。
+
+下一步：固定远端 Draft/head/tag，协调两轴审查；再核定1248×828、1360×860及合成PDF精确页单的视觉预算，完成实际界面/输出内容核对、完整包前后固定身份和启动验证，再交内部试用。当前未截图、未完成视觉、未交付、未获本模块用户验收；不借用原模块的视觉或全产品验证结论。协调thread `01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，模块thread `01a162ad-1517-7df3-bf4f-2f8cf51aa973`。

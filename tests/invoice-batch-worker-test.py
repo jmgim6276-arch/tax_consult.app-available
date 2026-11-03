@@ -1,0 +1,160 @@
+"""P0 contracts against the real child process; fixtures contain no customer data."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import DecodedStreamObject, NameObject
+
+spec = importlib.util.spec_from_file_location('existing_pdf_fixture', Path(__file__).with_name('invoice-processing-pdf-test.py'))
+fixture = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(fixture)
+
+class BatchWorker(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory(prefix='invoice-batch-')
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.a = self.root / 'source.pdf'
+        fixture.pdf(self.a, ['First 12345.67', 'Second -25.50'])
+
+    def call(self, operation, inputs, **options):
+        request = dict(schemaVersion=1, requestId='batch-test', operation=operation,
+                       inputs=[str(p) for p in inputs], **options)
+        run = subprocess.run([os.environ['INVOICE_TEST_WORKER']], input=json.dumps(request).encode(),
+                             capture_output=True, timeout=20)
+        result = json.loads(run.stdout)
+        self.assertEqual(result['requestId'], request['requestId'])
+        self.assertEqual(run.returncode, 0 if result['ok'] else 1)
+        events = [json.loads(line) for line in run.stderr.splitlines() if line.startswith(b'{')]
+        return result, events
+
+    def test_inspection_retains_good_rows_around_bad_file(self):
+        bad = self.root / 'broken.pdf'
+        bad.write_bytes(b'broken')
+        result, events = self.call('inspectBatch', [self.a, bad, self.a])
+        self.assertTrue(result['ok'])
+        self.assertEqual([r['ok'] for r in result['files']], [True, False, True])
+        self.assertEqual([r['index'] for r in result['files']], [0, 1, 2])
+        self.assertEqual(result['files'][2]['duplicateOf'], 0)
+        self.assertEqual(result['files'][0]['sha256'], hashlib.sha256(self.a.read_bytes()).hexdigest())
+        self.assertEqual([e['completed'] for e in events], [1, 2, 3])
+
+    def test_explicit_duplicate_policy_preserves_pages(self):
+        rejected, _ = self.call('merge', [self.a, self.a], output=str(self.root/'rejected.pdf'))
+        self.assertFalse(rejected['ok'])
+        allowed, _ = self.call('merge', [self.a, self.a], allowDuplicates=True,
+                               output=str(self.root/'allowed.pdf'))
+        self.assertTrue(allowed['ok'])
+        self.assertEqual(allowed['pages'], 4)
+        reread, _ = self.call('inspect', [self.root/'allowed.pdf'])
+        self.assertEqual(reread['pages'], 4)
+
+    def test_changed_content_never_publishes(self):
+        fingerprint = hashlib.sha256(self.a.read_bytes()).hexdigest()
+        fixture.pdf(self.a, ['Replaced invoice'])
+        output = self.root/'changed.pdf'
+        result, _ = self.call('merge', [self.a], expectedHashes=[fingerprint], output=str(output))
+        self.assertFalse(result['ok'])
+        self.assertFalse(output.exists())
+
+    def test_inspection_reports_whole_batch_page_limit(self):
+        result, _ = self.call('inspectBatch', [self.a] * 100)
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['pages'], 200)
+        self.assertEqual(result['batchError'], '')
+        b = self.root/'three.pdf'
+        fixture.pdf(b, ['1', '2', '3'])
+        result, _ = self.call('inspectBatch', [self.a] * 99 + [b])
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['pages'], 201)
+        self.assertTrue(result['batchError'])
+
+    def test_crop_preserves_all_text_and_original_bytes(self):
+        original = self.a.read_bytes()
+        output = self.root/'crop.pdf'
+        result, _ = self.call('merge', [self.a], smartCrop=True, output=str(output))
+        self.assertTrue(result['ok'], result)
+        self.assertEqual(len(result['cropResults']), 2)
+        before, after = PdfReader(self.a), PdfReader(output)
+        for source, target in zip(before.pages, after.pages):
+            self.assertEqual(source.extract_text(), target.extract_text())
+            self.assertLess(float(target.mediabox.height), float(source.mediabox.height))
+        self.assertEqual(self.a.read_bytes(), original)
+
+    def test_crop_rotated_page_falls_back_explicitly(self):
+        writer = PdfWriter()
+        writer.add_page(PdfReader(self.a).pages[0].rotate(90))
+        rotated = self.root/'rotated.pdf'
+        with rotated.open('wb') as stream:
+            writer.write(stream)
+        output = self.root/'rotation-output.pdf'
+        result, _ = self.call('merge', [rotated], smartCrop=True, output=str(output))
+        self.assertTrue(result['ok'], result)
+        self.assertIn('保留原页', result['cropResults'][0]['message'])
+        self.assertEqual(PdfReader(output).pages[0].mediabox, PdfReader(rotated).pages[0].mediabox)
+
+    def test_cropped_nup_preserves_text_for_both_orientations(self):
+        for per_page in (2, 4):
+            for landscape in (False, True):
+                output = self.root/f'crop-{per_page}-{landscape}.pdf'
+                result, _ = self.call('merge', [self.a], smartCrop=True, pagesPerSheet=per_page,
+                                      landscape=landscape, output=str(output))
+                self.assertTrue(result['ok'], result)
+                reader = PdfReader(output)
+                text = ''.join(page.extract_text() for page in reader.pages)
+                self.assertIn('First 12345.67', text)
+                self.assertIn('Second -25.50', text)
+                self.assertEqual(len(reader.pages), 1)
+                self.assertAlmostEqual(float(reader.pages[0].mediabox.width), 842 if landscape else 595, places=0)
+
+    def test_crop_keeps_distant_stamp_qr_and_second_ticket_bounds(self):
+        writer = PdfWriter()
+        page = writer.add_page(PdfReader(self.a).pages[0])
+        stream = DecodedStreamObject()
+        # QR-like blocks at the upper right, red stamp at bottom, second ticket box.
+        drawing = b'\n0 0 0 rg 500 700 30 30 re f\n1 0 0 RG 2 w 50 30 70 20 re S\n0 0 0 RG 50 200 480 180 re S\n'
+        stream.set_data(page.get_contents().get_data() + drawing)
+        page[NameObject('/Contents')] = writer._add_object(stream)
+        source = self.root/'distant-content.pdf'
+        with source.open('wb') as file:
+            writer.write(file)
+        original = source.read_bytes()
+        output = self.root/'distant-crop.pdf'
+        result, _ = self.call('merge', [source], smartCrop=True, output=str(output))
+        self.assertTrue(result['ok'], result)
+        box = PdfReader(output).pages[0].mediabox
+        self.assertLessEqual(float(box.left), 38)
+        self.assertLessEqual(float(box.bottom), 18)
+        self.assertGreaterEqual(float(box.right), 542)
+        self.assertGreaterEqual(float(box.top), 742)
+        self.assertEqual(source.read_bytes(), original)
+
+    def test_full_page_background_retains_original_with_reason(self):
+        writer = PdfWriter()
+        page = writer.add_page(PdfReader(self.a).pages[0])
+        stream = DecodedStreamObject()
+        stream.set_data(b'1 1 1 rg 0 0 595 842 re f\n0 0 0 rg\n' + page.get_contents().get_data())
+        page[NameObject('/Contents')] = writer._add_object(stream)
+        source = self.root/'background.pdf'
+        with source.open('wb') as file:
+            writer.write(file)
+        result, _ = self.call('merge', [source], smartCrop=True, output=str(self.root/'background-output.pdf'))
+        self.assertTrue(result['ok'], result)
+        self.assertIn('保留原页', result['cropResults'][0]['message'])
+
+    def test_inspection_size_budget_is_explicit_and_keeps_rows(self):
+        large = self.root/'oversized.pdf'
+        with large.open('wb') as file:
+            file.truncate(50 * 1024 * 1024 + 1)
+        result, _ = self.call('inspectBatch', [self.a, large, self.a])
+        self.assertEqual([row['ok'] for row in result['files']], [True, False, True])
+        self.assertTrue(result['batchError'])
+
+if __name__ == '__main__':
+    unittest.main(testRunner=unittest.TextTestRunner(stream=sys.stdout, verbosity=2))
