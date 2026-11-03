@@ -407,6 +407,21 @@ Runtime pending本检查点；拟03独立包。02绑定d285/manifest `bff9388447
 
 当前检查点 `checkpoint/20261103-invoice-batch-p0-visible-crop`，base/局部源码回退 `c2be69934ddb95031665457620d3fce3e6841845`。实际样本暴露整页白色背景和已有紧CropBox使旧对象并集裁剪全部回退；新增144 DPI非纯白像素检测，交叉核对对象与文字范围，向外取整留12pt，保留内容流。已有紧CropBox但大MediaBox时规范到原可见区域。旋转/批注仍回退；单边2048pt、单页8M像素、整批512M像素上限明确回退，取消/撤权可终止子进程。
 
-实测worker17P，普通/账号panel各10P（含init/cleanup，功能槽各8），新增200页裁剪中取消/撤权；完整business_engine Release -O2构建exit0。EXE `8152c5d4835e2c79d3358883a17057f4f4bff0dad8b6a419de80cb7a35c20407`，worker `73198a358ddad675d059a2002e3f337e6acc6af6bdc546067bda99175d48973ad`。白色背景反例在旧worker失败后修复；覆盖浅灰细线、小字、透明图像、非零裁切框及超大页回退。4份私有原样本中2份页面面积约减少51%，另2份已紧保留；Poppler独立144/216 DPI共8次原CropBox可见区与输出像素完全相同，字符和原文件hash保持。只在内存比较，未保存/查看新页图；证据包外 `user-samples-private-03`，不提交客户信息。
+实测worker17P，普通/账号panel各10P（含init/cleanup，功能槽各8），新增200页裁剪中取消/撤权；完整business_engine Release -O2构建exit0。EXE `8152c5d4835e2c79d3358883a17057f4f4bff0dad8b6a419de80cb7a35c20407`，worker `73198a358dad675d059a2002e3f337e6acc6af6bdc546067bda99175d48973ad`。白色背景反例在旧worker失败后修复；覆盖浅灰细线、小字、透明图像、非零裁切框及超大页回退。4份私有原样本中2份页面面积约减少51%，另2份已紧保留；Poppler独立144/216 DPI共8次原CropBox可见区与输出像素完全相同，字符和原文件hash保持。只在内存比较，未保存/查看新页图；证据包外 `user-samples-private-03`，不提交客户信息。
 
 Runtime pending新检查点，拟独立04包；03绑定c2，manifest `5b86ee46eb8644724a10bf344c1ea0ba836cb623bc41d4f608064e14c9d53fbd`，仅保留未交付。c2远端Source checks run41625580648 success，协调已关闭原定位问题；本裁剪修订仍需固定head审查。累计0捕获，原9图预算更新身份后核定。下一步审查新head、完成04完整包前后固定身份校验、预算内视觉及实际启动后交内部试用；父包完整回退a85/ee04保持。未合并、未客户发布、未用户验收。
+### P0 独立04试用交付记录
+
+文档检查点 `checkpoint/20261103-invoice-batch-p0-trial-delivery`，base/文档回退 `c42c2425ec5dc594df049740e9db620edfd0066b`。本次仅记录交付与局部surface契约，修正上一段worker hash誊写多一个d；业务/Runtime仍c42。原父包及统一入口不替换，PR169仍Draft叠PR167，未合并或客户发布。
+
+内部试用入口：`C:/Users/22865/Desktop/票据批量处理验收_20261103/开始测试.cmd`；附试用说明、合成PDF与只读完整校验。完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261103_invoice_batch_p0_04`，manifest `10c8d9df8edbcefced34c38c8360e6c359e54688df04a0bff92020633d6fa8dc`，EXE `8152c5d4835e2c79d3358883a17057f4f4bff0dad8b6a419de80cb7a35c20407`，worker `73198a358dad675d059a2002e3f337e6acc6af6bdc546067bda99175d48973ad`；配置、资料503/PR156、外部Edge依赖与父包固定来源保持。
+
+本轮04 before/after各5583项、父包before/after各5581项全通过；桌面完整检查5583项通过。实际包仅带包内DLL的清环境health及install exit0，worker17P；149文章/1506合同可读，合成财报完成财务/税务HTML和PPT四导出。桌面入口实际启动04精确EXE，PID39824主窗有响应；测试后仅对自有PID执行Stop-Process受控终止，不宣称正常用户退出。首次精简PATH找不到powershell，已改桌面cmd为系统绝对路径并复验通过。桌面原生自动化两入口均native pipe unavailable(os error2)，真实点击流程没有自动复核，交人工试用；不以probe冒称实际EXE操作。
+
+c42本轮worker17P、两panel各10P、旧PDF11P；完整构建exit0、Source checks run41632271169 success。旧PDF首次parser路径误写失败，修正实际pdf-parser.exe后11P；初打包65位誊写hash在建目录前被校验拒绝，正确hash后04成功。首失败均保留。前序测试/审查只适用各自历史提交。
+
+协调两轴c42无确定新增缺陷，独立Spec worker17P及15组合成浅色细线检查通过。plan04 SHA256 `8e441667f4375cb385e2a50883095883b1283071fe8aef72f18093fdd8f8a9bb`批准2主窗+7PDF，实际9/9无重试；独立fresh视觉review disposition ship，无P0 material finding。范围限96DPI/DPR1 probe主窗和合成页；Poppler Symbol/ArialUnicode警告已披露，样张文字可读；不认证真实扫码/高DPI/全状态。固定原plan保留捕获前0状态，最终index和receipt明确9/9消耗。局部契约见 `.impeccable/surfaces/app-invoiceprocessingpdfpanel-h.md`，历史DESIGN/侧车漂移未修。
+
+证据根 `C:/Users/22865/Documents/paseo/artifacts/invoice-batch-p0-20261103`：`delivery-receipt-04.json` SHA256 `222c263a47e3cbcf1b87ec231f28b7fd6f56c2389d9980188fbf3a3621533096`绑定桌面全文件/运行/测试/9图证据；`candidate04-before.json`/`candidate04-after.json`、`parent-before.json`/`parent-after.json`、`runtime04/`、`visual-capture-04/finish-review-independent.md`。私有票据只留本地。01/02/03候选仅留追溯，不交付。
+
+完整回退父包 `Caishui_20261102_report_word_portrait_01`（Runtime a85、manifest ee04，完整值见上）；源码回退按原67d开发基线或c42文档回退分别标明。协调最终独立复核04全部5583项bytes/hash无差异、桌面5文件和证据共43项hash全通过，核定固定c42包可供内部试用。下一步核对本次文档远端head/tag与实际CI后交用户P0试用；用户尚未验收。P1识别/Excel、P2报销、P3格式转换继续待办，重复/购方异常提示但默认全计入规则留给相应阶段。新包未验证干净Windows及全产品回归。
