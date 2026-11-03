@@ -184,6 +184,8 @@ class BatchWorker(unittest.TestCase):
                 output = self.root/f'{subtype}-{pages}.pdf'
                 result, _ = self.call('merge',[source],pagesPerSheet=pages,smartCrop=True,output=str(output))
                 self.assertFalse(result['ok'], (subtype,pages,result))
+                self.assertEqual(result['fileIndex'], 0)
+                self.assertEqual(result['page'], 1)
                 self.assertFalse(output.exists())
 
     def test_encrypted_and_unsupported_rows_do_not_hide_valid_files(self):

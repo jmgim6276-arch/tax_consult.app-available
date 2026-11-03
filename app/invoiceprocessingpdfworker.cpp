@@ -87,6 +87,12 @@ struct Document {
 QJsonObject Error(const QString& message) {
     return QJsonObject{{"ok", false}, {"error", message}};
 }
+QJsonObject FileError(const QString& message, int index, int page = 0) {
+    QJsonObject result = Error(message);
+    result.insert("fileIndex", index);
+    if (page > 0) result.insert("page", page);
+    return result;
+}
 
 // Retain every page object, including stamps, images and separate tickets.
 // Never infer the invoice rectangle from text or remove "unimportant" content.
@@ -213,36 +219,36 @@ QJsonObject Process(const QJsonObject& request)
     {
         const QFileInfo info(inputs.at(index).toString());
         if (!info.isFile() || info.suffix().compare("pdf", Qt::CaseInsensitive) != 0)
-            return Error(QStringLiteral("第 %1 项不是可读取的 PDF；OFD 需要原转换组件").arg(index + 1));
+            return FileError(QStringLiteral("不是可读取的 PDF；OFD 需要原转换组件"), index);
         const QString identity = info.canonicalFilePath().toCaseFolded();
         if (seen.contains(identity) && !request.value("allowDuplicates").toBool())
-            return Error(QStringLiteral("第 %1 项重复选择，请移除重复文件").arg(index + 1));
+            return FileError(QStringLiteral("重复选择，请移除重复文件"), index);
         seen.insert(identity);
         if (info.size() <= 0 || info.size() > 50 * 1024 * 1024 || bytesRead + info.size() > 100 * 1024 * 1024)
-            return Error(QStringLiteral("单文件须小于 50 MB，一批总计不超过 100 MB"));
+            return FileError(QStringLiteral("单文件不超过 50 MB，一批总计不超过 100 MB"), index);
         QFile file(info.absoluteFilePath());
-        if (!file.open(QIODevice::ReadOnly)) return Error(QStringLiteral("无法读取第 %1 个文件").arg(index + 1));
+        if (!file.open(QIODevice::ReadOnly)) return FileError(QStringLiteral("无法读取文件"), index);
         const QByteArray bytes = file.read(50 * 1024 * 1024 + 1);
         if (bytes.isEmpty() || bytes.size() > 50 * 1024 * 1024 || !file.atEnd()
                 || bytesRead + bytes.size() > 100 * 1024 * 1024)
-            return Error(QStringLiteral("读取时文件内容超出处理上限"));
+            return FileError(QStringLiteral("读取时文件内容超出处理上限"), index);
         bytesRead += bytes.size();
         const QString fingerprint = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex());
         if (request.contains("expectedHashes") && expectedHashes.at(index).toString() != fingerprint)
-            return Error(QStringLiteral("第 %1 个文件检查后已变化，请重新检查。").arg(index + 1));
+            return FileError(QStringLiteral("文件检查后已变化，请重新检查。"), index);
         Document source(api, api.load(bytes.constData(), size_t(bytes.size()), nullptr));
-        if (!source.value) return Error(QStringLiteral("第 %1 个 PDF 损坏或需要打开密码").arg(index + 1));
+        if (!source.value) return FileError(QStringLiteral("PDF 损坏或需要打开密码"), index);
         const int count = api.count(source.value);
         if (count <= 0 || count > 200 || pages + count > 200)
-            return Error(QStringLiteral("一批最多处理 200 页，且文件须包含可读取页面"));
+            return FileError(QStringLiteral("一批最多处理 200 页，且文件须包含可读取页面"), index);
         if (operation == "merge" && perPage > 1) {
             for (int pageIndex = 0; pageIndex < count; ++pageIndex) {
                 void* page = api.loadPage(source.value, pageIndex);
-                if (!page) return Error(QStringLiteral("第 %1 个文件第 %2 页无法检查，请使用原页模式。").arg(index + 1).arg(pageIndex + 1));
+                if (!page) return FileError(QStringLiteral("页面无法检查，请使用原页模式。"), index, pageIndex + 1);
                 const int annotations = api.annotationCount(page);
                 api.closePage(page);
                 if (annotations != 0)
-                    return Error(QStringLiteral("第 %1 个文件第 %2 页含批注、印章或表单，当前拼版无法保证外观完整；请选择保留原页模式。").arg(index + 1).arg(pageIndex + 1));
+                    return FileError(QStringLiteral("含批注、印章或表单，当前拼版无法保证外观完整；请选择保留原页模式。"), index, pageIndex + 1);
             }
         }
         if (operation == "merge" && request.value("smartCrop").toBool()) {
@@ -250,7 +256,7 @@ QJsonObject Process(const QJsonObject& request)
                 cropResults.append(QJsonObject{{"fileIndex", index}, {"page", page + 1}, {"message", CropPage(api, source.value, page)}});
         }
         if (operation == "merge" && !api.importPages(merged.value, source.value, nullptr, pages))
-            return Error(QStringLiteral("第 %1 个 PDF 页面导入失败").arg(index + 1));
+            return FileError(QStringLiteral("PDF 页面导入失败"), index);
         details.append(QJsonObject{{"index", index}, {"pages", count}, {"sha256", fingerprint}, {"bytes", bytes.size()}});
         pages += count;
         Progress(request, index + 1, inputs.size());

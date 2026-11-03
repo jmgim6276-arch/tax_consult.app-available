@@ -137,6 +137,35 @@ private slots:
         QVERIFY(!panel.IsBusy()); QVERIFY(!QFileInfo::exists(empty));
         QVERIFY(panel.findChild<QLabel*>("invoicePdfStatus")->text().contains(QStringLiteral("参与 0")));
     }
+    void failureIdentifiesOriginalQueueRow() {
+        QTemporaryDir directory; QVERIFY(directory.isValid());
+        const QString good=directory.filePath("good.pdf"), bad=directory.filePath("bad.pdf"), stamp=directory.filePath("stamp.pdf");
+        { QPdfWriter writer(good); QPainter painter(&writer); painter.drawText(100,100,"GOOD"); }
+        { QFile file(bad); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("broken"); }
+        { QFile file(stamp); QVERIFY(file.open(QIODevice::WriteOnly)); file.write(
+            "%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"
+            "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"
+            "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [4 0 R] >> endobj\n"
+            "4 0 obj << /Type /Annot /Subtype /Stamp /Rect [50 50 150 150] /F 4 /AP << /N 5 0 R >> >> endobj\n"
+            "5 0 obj << /Type /XObject /Subtype /Form /BBox [0 0 100 100] /Length 27 >> stream\n1 0 0 rg 0 0 100 100 re f\nendstream\nendobj\n"
+            "trailer << /Root 1 0 R >>\n%%EOF"); }
+        WorkAuthorization authorization(false); InvoiceProcessingPdfPanel panel; panel.SetAuthorization(&authorization);
+        panel.SetWorkerPath(QString::fromLocal8Bit(qgetenv("INVOICE_TEST_WORKER")));
+        auto* table=panel.findChild<QTableWidget*>("invoiceBatchFilesTable");
+        auto* status=panel.findChild<QLabel*>("invoicePdfStatus");
+        panel.findChildren<QRadioButton*>().at(1)->click();
+        panel.SetFiles({bad,good,stamp,stamp}); QTRY_VERIFY(!panel.IsBusy());
+        QCOMPARE(table->item(2,3)->text(),QString("1"));
+        panel.StartMerge(directory.filePath("first.pdf")); QTRY_VERIFY(!panel.IsBusy());
+        QVERIFY2(status->text().contains(QStringLiteral("第 3 项（stamp.pdf）第 1 页")),qPrintable(status->text()));
+        table->item(1,0)->setCheckState(Qt::Unchecked); table->item(2,0)->setCheckState(Qt::Unchecked);
+        panel.StartMerge(directory.filePath("second.pdf")); QTRY_VERIFY(!panel.IsBusy());
+        QVERIFY2(status->text().contains(QStringLiteral("第 4 项（stamp.pdf）第 1 页")),qPrintable(status->text()));
+        table->selectRow(3); panel.findChild<QPushButton*>("invoiceBatchUp")->click(); QTRY_VERIFY(!panel.IsBusy());
+        panel.StartMerge(directory.filePath("third.pdf")); QTRY_VERIFY(!panel.IsBusy());
+        QVERIFY2(status->text().contains(QStringLiteral("第 3 项（stamp.pdf）第 1 页")),qPrintable(status->text()));
+        for(const char* name:{"first.pdf","second.pdf","third.pdf"}) QVERIFY(!QFileInfo::exists(directory.filePath(name)));
+    }
 };
 QTEST_MAIN(PdfPanelTest)
 #include "invoice-processing-pdf-panel-test.moc"

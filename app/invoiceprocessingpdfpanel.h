@@ -307,7 +307,16 @@ private:
             QString message;
             bool ok = JobAuthorized() && exitStatus == QProcess::NormalExit && code == 0 && result.value("ok").toBool() && result.value("requestId").toString() == QString::number(id);
             if (!JobAuthorized()) message = QStringLiteral("账号授权已失效，未发布输出文件。");
-            else if (!ok) message = result.value("error").toString(QStringLiteral("PDF 处理失败或返回数据无效。"));
+            else if (!ok) {
+                message = result.value("error").toString(QStringLiteral("PDF 处理失败或返回数据无效。"));
+                const int index = result.value("fileIndex").toInt(-1);
+                if (index >= 0 && index < jobRows.size()) {
+                    const int row = jobRows.at(index);
+                    const int page = result.value("page").toInt();
+                    message = QStringLiteral("列表第 %1 项（%2）%3：%4").arg(row + 1).arg(QFileInfo(files.at(row)).fileName())
+                        .arg(page > 0 ? QStringLiteral("第 %1 页").arg(page) : QString()).arg(message);
+                }
+            }
             else if (operation == "inspectBatch") {
                 const QJsonArray rows = result.value("files").toArray();
                 ok = rows.size() == files.size();

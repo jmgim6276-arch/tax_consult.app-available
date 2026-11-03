@@ -394,3 +394,11 @@ Word普通打印仍因本机环境阻塞，NoPdf不代打印通过。3d29三项�
 修复实测新增worker13P（含加密/OFD隔离、50MiB/100MiB/101文件边界）、旧PDF11P；普通/账号panel各8P（含init/cleanup，功能槽各6），`results-review.txt` 记录。完整业务版重编exit0，EXE `4b31a5e68219effba841b5820545bb00b895da5f1481b0ec2902e03ac0ebfb22`、worker `7def8409ca018acfcf64e4d1983f972a7db8a1b10856ba7692627cc99f13250f`；文档门禁161链接/10锚点通过。Runtime仍pending，新独立候选拟`Caishui_20261103_invoice_batch_p0_02`，未预填清单hash。
 
 旧01已生成但未运行/未交付，绑定112、manifest `8629844dc80344b1a600ffff47d495e0aba11d3d6f062e66b6df16ed54719176`、5583项，只保留诊断。首视觉计划2主窗+7PDF共9图因审查阻断未获放行，实际0捕获；包外helper只做无截图几何验证（外层滚动0/操作按钮均可见），不能冒称视觉通过。下一步复审固定修复SHA，更新同预算身份、获核定后检查视觉，再02包前后清单/启动/输出验证并交内部试用。未合并、未发布、未用户验收，干净Windows/全产品未验。
+
+### P0 错误定位修复
+
+协调两轴已关闭 d28569f5a3584f00ab64ccb17f2f93e3b706731c 的上述三项，Spec独立复跑worker13P和两panel各8P；Standards检查受控打包证据但未独立重跑。另发现参与列表过滤后错误序号未回映：原列表[坏文件、正常、批注]会错误指向第2项。本检查点 `checkpoint/20261103-invoice-batch-p0-error-location`（base/局部回退d285）修复所有逐文件失败为结构化fileIndex/page，UI经jobRows显示原行号、文件名、页码；覆盖取消勾选、重排和相同路径重复项。
+
+新增测试在原d285真worker上失败（`build/invoice-batch-panel/results-index-red2.txt`）；第一版测试误选隐藏组合框导致测到原页模式，已保留首失败记录并修正为点击真实2页单选按钮，该首失败不算产品反例。修复后普通/账号panel各9P（功能槽各7），worker13P，通过并重编完整业务版exit0。EXE `cdb8b45a6fe3b10f18d7dd182d0f21e9d34a366387e01fadacea7cd858507ceb`，worker `77533ed76e33e64f590070f9e2d92f21abd3ce4d3d255b187bdf5f611721086e`。
+
+Runtime pending本检查点；拟03独立包。02绑定d285/manifest `bff9388447723218e1d43124952d022b97745538dd445f7c6689359b14ed699a`，5583项before通过，未运行验收/未交付，仅保留。d285远端Source checks run41623380711实际success。累计仍0截图，9图预算未放行；下一步固定本修复审查、同预算更新身份，完成03前后核验及视觉/实际启动后交试用。完整回退仍已验父包a85/ee04，不能把局部回退d285称最终合格包。
