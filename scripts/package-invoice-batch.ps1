@@ -54,15 +54,20 @@ foreach ($entry in $parent.files) {
     else { Copy-Item -LiteralPath (Inside $sourceRoot $entry.path) -Destination $target; VerifyFile $target $entry }
 }
 foreach ($relative in $replacements.Keys) { if (-not $seen.ContainsKey($relative)) { throw 'Replacement missing from parent manifest.' } }
+if ((Hash (Inside $targetRoot 'program/caishui-ui-shell.exe')) -ne $ExpectedExecutableSha256 -or
+    (Hash (Inside $targetRoot 'program/invoice-processing-pdf-worker.exe')) -ne $ExpectedWorkerSha256) {
+    throw 'Copied build identity mismatch. Candidate directory retained for diagnosis; no manifest published.'
+}
 $launcher = "@echo off`r`ncd /d `"%~dp0program`"`r`nstart `"`" `"%~dp0program\caishui-ui-shell.exe`"`r`n"
 [IO.File]::WriteAllText((Join-Path $targetRoot 'START_INVOICE_BATCH.cmd'), $launcher, [Text.Encoding]::ASCII)
 $instructions = @'
 票据批量处理 P0 内部试用
 
 请使用 START_INVOICE_BATCH.cmd 启动，再进入“票据处理 → 票据批量处理”。
-支持 PDF 多选、拖入、移除、单项排序；坏文件需明确移除后再生成。
+支持 PDF 多选、拖入、移除、单项排序；错误行保留显示且不参与合并，不阻止有效文件。
+首列勾选决定本次参与文件；默认所有有效文件参与。生成前请核对参与数量、页数和不参与项。
 相同内容文件会提示重复，默认保留，可由你选择移除。这里尚不识别票号或购方信息。
-保留原页或每张 A4 拼入 2/4 个源页面，可选横向、纵向。
+保留原页或每张 A4 拼入 2/4 个源页面，可选横向、纵向。含批注、印章或表单的页面禁止2/4页拼版，请选择原页模式。
 智能裁剪默认关闭；开启后保留所有页面对象的边界和留白。旋转、批注、边界不明或整页背景等情况保留原页并提示。
 生成后请打开文件核对二维码、印章、备注及多票内容，再打印。原 PDF 不修改。
 每批最多 100 文件、200 页，单文件 50 MiB、总计 100 MiB；输出选择新的 PDF 文件名。
@@ -75,6 +80,14 @@ $instructions = @'
 $entries = @(Get-ChildItem -LiteralPath $targetRoot -Recurse -File | Sort-Object FullName | ForEach-Object {
     [ordered]@{path=$_.FullName.Substring($targetRoot.Length+1).Replace('\','/'); bytes=$_.Length; sha256=(Hash $_.FullName)}
 })
+$recordedExe = @($entries | Where-Object { $_.path -eq 'program/caishui-ui-shell.exe' })
+$recordedWorker = @($entries | Where-Object { $_.path -eq 'program/invoice-processing-pdf-worker.exe' })
+if ($recordedExe.Count -ne 1 -or $recordedWorker.Count -ne 1 -or
+    $recordedExe[0].sha256 -ne $ExpectedExecutableSha256 -or $recordedWorker[0].sha256 -ne $ExpectedWorkerSha256 -or
+    (Hash (Inside $targetRoot 'program/caishui-ui-shell.exe')) -ne $ExpectedExecutableSha256 -or
+    (Hash (Inside $targetRoot 'program/invoice-processing-pdf-worker.exe')) -ne $ExpectedWorkerSha256) {
+    throw 'Copied build identity mismatch. Candidate directory retained for diagnosis; no manifest published.'
+}
 $manifest = [ordered]@{
     schemaVersion=1; scope='Issue115 invoice batch P0 internal trial; dependent on PR167; not merged or customer released';
     sourceCommit=$SourceCommit; sourceCheckpoint=$Checkpoint; developmentBase=$developmentBase;

@@ -99,8 +99,9 @@ private slots:
         panel.SetFiles({first, bad, second, first}); QTRY_VERIFY(!panel.IsBusy());
         QCOMPARE(table->item(0, 3)->text(), QString("1")); QCOMPARE(table->item(2, 3)->text(), QString("1"));
         QVERIFY(table->item(3, 5)->text().contains(QStringLiteral("重复")));
-        const QString rejected = directory.filePath("rejected.pdf"); panel.StartMerge(rejected);
-        QVERIFY(!panel.IsBusy()); QVERIFY(!QFileInfo::exists(rejected));
+        const QString validOnly = directory.filePath("valid-only.pdf"); panel.StartMerge(validOnly);
+        QTRY_VERIFY(!panel.IsBusy()); QVERIFY(QFileInfo::exists(validOnly));
+        QCOMPARE(table->rowCount(), 4); QVERIFY(table->item(1, 5)->text().contains(QStringLiteral("不参与")));
         table->selectRow(1); panel.findChild<QPushButton*>("invoiceBatchRemove")->click(); QTRY_VERIFY(!panel.IsBusy());
         QCOMPARE(table->rowCount(), 3);
         table->selectRow(1); panel.findChild<QPushButton*>("invoiceBatchUp")->click(); QTRY_VERIFY(!panel.IsBusy());
@@ -113,6 +114,28 @@ private slots:
         panel.SetFiles(excessive); QCOMPARE(table->rowCount(), 3); QVERIFY(!panel.IsBusy());
         panel.SetFiles({first, second}); table->selectRow(0); panel.findChild<QPushButton*>("invoiceBatchRemove")->click();
         QTRY_VERIFY(!panel.IsBusy()); QCOMPARE(table->rowCount(), 1); QCOMPARE(table->item(0, 2)->text(), QString("second.pdf"));
+    }
+    void participationSurvivesReorderAppendAndCancelsOldJob() {
+        QTemporaryDir directory; QVERIFY(directory.isValid());
+        const QString a = directory.filePath("a.pdf"), b = directory.filePath("b.pdf");
+        { QPdfWriter writer(a); QPainter painter(&writer); painter.drawText(100,100,"A"); }
+        { QPdfWriter writer(b); QPainter painter(&writer); painter.drawText(100,100,"B"); }
+        WorkAuthorization authorization(false); InvoiceProcessingPdfPanel panel; panel.SetAuthorization(&authorization);
+        panel.SetWorkerPath(QString::fromLocal8Bit(qgetenv("INVOICE_TEST_WORKER")));
+        auto* table = panel.findChild<QTableWidget*>("invoiceBatchFilesTable");
+        panel.SetFiles({a,a}); QTRY_VERIFY(!panel.IsBusy());
+        QCOMPARE(table->item(0,0)->checkState(), Qt::Checked); QCOMPARE(table->item(1,0)->checkState(), Qt::Checked);
+        table->item(0,0)->setCheckState(Qt::Unchecked);
+        table->selectRow(0); panel.findChild<QPushButton*>("invoiceBatchDown")->click(); QTRY_VERIFY(!panel.IsBusy());
+        QCOMPARE(table->item(0,0)->checkState(), Qt::Checked); QCOMPARE(table->item(1,0)->checkState(), Qt::Unchecked);
+        panel.SetFiles({a,a,b}); QTRY_VERIFY(!panel.IsBusy());
+        QCOMPARE(table->item(1,0)->checkState(), Qt::Unchecked); QCOMPARE(table->item(2,0)->checkState(), Qt::Checked);
+        const QString stale = directory.filePath("stale-selection.pdf"); panel.StartMerge(stale);
+        table->item(2,0)->setCheckState(Qt::Unchecked); QTRY_VERIFY(!panel.IsBusy()); QVERIFY(!QFileInfo::exists(stale));
+        table->item(0,0)->setCheckState(Qt::Unchecked);
+        const QString empty = directory.filePath("empty-selection.pdf"); panel.StartMerge(empty);
+        QVERIFY(!panel.IsBusy()); QVERIFY(!QFileInfo::exists(empty));
+        QVERIFY(panel.findChild<QLabel*>("invoicePdfStatus")->text().contains(QStringLiteral("参与 0")));
     }
 };
 QTEST_MAIN(PdfPanelTest)

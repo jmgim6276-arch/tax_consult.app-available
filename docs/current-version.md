@@ -382,3 +382,15 @@ Word普通打印仍因本机环境阻塞，NoPdf不代打印通过。3d29三项�
 父包/完整运行回退固定 `Caishui_20261102_report_word_portrait_01`，Runtime source `a85c157685cb8303b810cbc50bbc651ee923af57`（不同于67d文档head），manifest `ee04c03d6d248c94cc505496c6ce67fc94cc011d879effd6b6614bb0237f0a54`，EXE `e4f9279ff4aa6761d1d36653699610220bf0d0faf0931bdf7b8edf7e885be9fa`。父包5581项已通过本轮 before，凭证 `C:/Users/22865/Documents/paseo/artifacts/invoice-batch-p0-20261103/parent-before.json`。专用脚本仅替换本模块主EXE/worker，其他父清单项逐一核同；保留父包数据503/PR156与外部Edge依赖。
 
 下一步：固定远端 Draft/head/tag，协调两轴审查；再核定1248×828、1360×860及合成PDF精确页单的视觉预算，完成实际界面/输出内容核对、完整包前后固定身份和启动验证，再交内部试用。当前未截图、未完成视觉、未交付、未获本模块用户验收；不借用原模块的视觉或全产品验证结论。协调thread `01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，模块thread `01a162ad-1517-7df3-bf4f-2f8cf51aa973`。
+
+### P0 审查修复候选
+
+本节更新上一候选状态。首候选 `1127848d6e702d334e2c06fb5f155d07f1b567b5` 已提交 [Draft PR169](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/169)，Source checks 实际 success（run41615992793）。两轴审查发现批注印章在 N-up 中丢失、坏文件阻断有效项与打包复制后未核固定身份三项。新检查点 `checkpoint/20261103-invoice-batch-p0-review-fixes`，base/局部源码回退1127848；该回退含已知问题，不能作为修复完成版。原开发base、PR167依赖和完整运行回退不变。
+
+修复：N-up 在最终输出前逐页检查批注，对任何批注/印章/表单明确拒绝，提示使用原页；Stamp/Widget/FreeText 原页外观流保留，Widget 直接字段值及对应文字外观定向核同（不声称完整交互式表单树/编辑兼容）。坏文件保留错误行，默认所有有效项勾选、所有重复有效项保留，参与数量/页数和不参与数量明确显示；只有用户勾选才排除有效项，追加、重排、移除保留同条目选择，参与0拒绝生成，选择变化取消任务并使旧结果入口失效。纠正首候选“先删除坏文件”的契约，PRODUCT与试用说明同步。打包复制后及写清单前将两目标EXE与Expected固定hash对照，任何漂移保留失败目录并拒写manifest。
+
+红绿证据：`build/invoice-batch-worker/annotation-before.txt` 真worker印章反例首败；`build/queue-review-red/results.txt` 用112旧header+新增契约测试复现坏行阻有效项；`build/package-race-before.log` 用112打包逻辑、控制Copy-Item后篡改目标worker复现仍写manifest，修复 `build/package-race-after.log` 明确拒绝且无manifest。测试目录是隔离故障证据，不是运行包。
+
+修复实测新增worker13P（含加密/OFD隔离、50MiB/100MiB/101文件边界）、旧PDF11P；普通/账号panel各8P（含init/cleanup，功能槽各6），`results-review.txt` 记录。完整业务版重编exit0，EXE `4b31a5e68219effba841b5820545bb00b895da5f1481b0ec2902e03ac0ebfb22`、worker `7def8409ca018acfcf64e4d1983f972a7db8a1b10856ba7692627cc99f13250f`；文档门禁161链接/10锚点通过。Runtime仍pending，新独立候选拟`Caishui_20261103_invoice_batch_p0_02`，未预填清单hash。
+
+旧01已生成但未运行/未交付，绑定112、manifest `8629844dc80344b1a600ffff47d495e0aba11d3d6f062e66b6df16ed54719176`、5583项，只保留诊断。首视觉计划2主窗+7PDF共9图因审查阻断未获放行，实际0捕获；包外helper只做无截图几何验证（外层滚动0/操作按钮均可见），不能冒称视觉通过。下一步复审固定修复SHA，更新同预算身份、获核定后检查视觉，再02包前后清单/启动/输出验证并交内部试用。未合并、未发布、未用户验收，干净Windows/全产品未验。

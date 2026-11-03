@@ -235,6 +235,16 @@ QJsonObject Process(const QJsonObject& request)
         const int count = api.count(source.value);
         if (count <= 0 || count > 200 || pages + count > 200)
             return Error(QStringLiteral("一批最多处理 200 页，且文件须包含可读取页面"));
+        if (operation == "merge" && perPage > 1) {
+            for (int pageIndex = 0; pageIndex < count; ++pageIndex) {
+                void* page = api.loadPage(source.value, pageIndex);
+                if (!page) return Error(QStringLiteral("第 %1 个文件第 %2 页无法检查，请使用原页模式。").arg(index + 1).arg(pageIndex + 1));
+                const int annotations = api.annotationCount(page);
+                api.closePage(page);
+                if (annotations != 0)
+                    return Error(QStringLiteral("第 %1 个文件第 %2 页含批注、印章或表单，当前拼版无法保证外观完整；请选择保留原页模式。").arg(index + 1).arg(pageIndex + 1));
+            }
+        }
         if (operation == "merge" && request.value("smartCrop").toBool()) {
             for (int page = 0; page < count; ++page)
                 cropResults.append(QJsonObject{{"fileIndex", index}, {"page", page + 1}, {"message", CropPage(api, source.value, page)}});

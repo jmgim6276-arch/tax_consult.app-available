@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import DecodedStreamObject, NameObject
+from pypdf.generic import DecodedStreamObject, NameObject, DictionaryObject, ArrayObject, NumberObject, TextStringObject
 
 spec = importlib.util.spec_from_file_location('existing_pdf_fixture', Path(__file__).with_name('invoice-processing-pdf-test.py'))
 fixture = importlib.util.module_from_spec(spec)
@@ -155,6 +155,57 @@ class BatchWorker(unittest.TestCase):
         result, _ = self.call('inspectBatch', [self.a, large, self.a])
         self.assertEqual([row['ok'] for row in result['files']], [True, False, True])
         self.assertTrue(result['batchError'])
+
+    def test_annotation_appearance_is_preserved_or_nup_rejected(self):
+        for subtype in ('Stamp', 'Widget', 'FreeText'):
+            writer = PdfWriter(); page = writer.add_blank_page(width=595, height=842)
+            appearance = DecodedStreamObject(); appearance.set_data(b'1 0 0 rg 0 0 100 100 re f')
+            appearance.update({NameObject('/Type'):NameObject('/XObject'), NameObject('/Subtype'):NameObject('/Form'),
+                               NameObject('/BBox'):ArrayObject([NumberObject(v) for v in [0,0,100,100]])})
+            annotation = DictionaryObject({NameObject('/Type'):NameObject('/Annot'), NameObject('/Subtype'):NameObject('/'+subtype),
+                NameObject('/F'):NumberObject(4), NameObject('/Rect'):ArrayObject([NumberObject(v) for v in [50,50,150,150]]),
+                NameObject('/AP'):DictionaryObject({NameObject('/N'):writer._add_object(appearance)})})
+            if subtype == 'Widget':
+                annotation.update({NameObject('/FT'):NameObject('/Tx'), NameObject('/T'):TextStringObject('TestAmount'), NameObject('/V'):TextStringObject('12345.67')})
+                font = DictionaryObject({NameObject('/Type'):NameObject('/Font'), NameObject('/Subtype'):NameObject('/Type1'), NameObject('/BaseFont'):NameObject('/Helvetica')})
+                appearance[NameObject('/Resources')] = DictionaryObject({NameObject('/Font'):DictionaryObject({NameObject('/F1'):writer._add_object(font)})})
+                appearance.set_data(b'0 0 0 rg BT /F1 12 Tf 5 40 Td (12345.67) Tj ET')
+            page[NameObject('/Annots')] = ArrayObject([writer._add_object(annotation)])
+            source = self.root/f'{subtype}.pdf'
+            with source.open('wb') as file: writer.write(file)
+            original = self.root/f'{subtype}-original.pdf'
+            result, _ = self.call('merge',[source],smartCrop=True,output=str(original))
+            self.assertTrue(result['ok'], result)
+            saved = PdfReader(original).pages[0]['/Annots'][0].get_object()['/AP']['/N'].get_object().get_data()
+            self.assertEqual(saved, appearance.get_data())
+            if subtype == 'Widget':
+                self.assertEqual(PdfReader(original).pages[0]['/Annots'][0].get_object()['/V'], '12345.67')
+            for pages in (2,4):
+                output = self.root/f'{subtype}-{pages}.pdf'
+                result, _ = self.call('merge',[source],pagesPerSheet=pages,smartCrop=True,output=str(output))
+                self.assertFalse(result['ok'], (subtype,pages,result))
+                self.assertFalse(output.exists())
+
+    def test_encrypted_and_unsupported_rows_do_not_hide_valid_files(self):
+        encrypted = self.root/'encrypted.pdf'; writer = PdfWriter()
+        writer.add_page(PdfReader(self.a).pages[0]); writer.encrypt('synthetic-test-password')
+        with encrypted.open('wb') as file: writer.write(file)
+        unsupported = self.root/'example.ofd'; unsupported.write_bytes(b'synthetic unsupported OFD')
+        result, _ = self.call('inspectBatch', [encrypted,self.a,unsupported])
+        self.assertEqual([row['ok'] for row in result['files']], [False,True,False])
+        self.assertTrue(result['files'][0]['error']); self.assertTrue(result['files'][2]['error'])
+
+    def test_exact_size_boundaries_and_file_count(self):
+        exact = self.root/'exact-50MiB.pdf'; exact.write_bytes(self.a.read_bytes())
+        with exact.open('ab') as file: file.truncate(50*1024*1024)
+        result, _ = self.call('inspectBatch', [exact,exact])
+        self.assertTrue(all(row['ok'] for row in result['files']), result)
+        self.assertEqual(result['batchError'], '')
+        result, _ = self.call('inspectBatch', [exact,exact,self.a])
+        self.assertEqual([row['ok'] for row in result['files']], [True,True,False])
+        self.assertTrue(result['batchError'])
+        result, _ = self.call('inspectBatch', [self.a]*101)
+        self.assertFalse(result['ok'])
 
 if __name__ == '__main__':
     unittest.main(testRunner=unittest.TextTestRunner(stream=sys.stdout, verbosity=2))
