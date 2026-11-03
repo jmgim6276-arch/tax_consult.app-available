@@ -402,3 +402,11 @@ Word普通打印仍因本机环境阻塞，NoPdf不代打印通过。3d29三项�
 新增测试在原d285真worker上失败（`build/invoice-batch-panel/results-index-red2.txt`）；第一版测试误选隐藏组合框导致测到原页模式，已保留首失败记录并修正为点击真实2页单选按钮，该首失败不算产品反例。修复后普通/账号panel各9P（功能槽各7），worker13P，通过并重编完整业务版exit0。EXE `cdb8b45a6fe3b10f18d7dd182d0f21e9d34a366387e01fadacea7cd858507ceb`，worker `77533ed76e33e64f590070f9e2d92f21abd3ce4d3d255b187bdf5f611721086e`。
 
 Runtime pending本检查点；拟03独立包。02绑定d285/manifest `bff9388447723218e1d43124952d022b97745538dd445f7c6689359b14ed699a`，5583项before通过，未运行验收/未交付，仅保留。d285远端Source checks run41623380711实际success。累计仍0截图，9图预算未放行；下一步固定本修复审查、同预算更新身份，完成03前后核验及视觉/实际启动后交试用。完整回退仍已验父包a85/ee04，不能把局部回退d285称最终合格包。
+
+### P0 可见内容裁剪修订
+
+当前检查点 `checkpoint/20261103-invoice-batch-p0-visible-crop`，base/局部源码回退 `c2be69934ddb95031665457620d3fce3e6841845`。实际样本暴露整页白色背景和已有紧CropBox使旧对象并集裁剪全部回退；新增144 DPI非纯白像素检测，交叉核对对象与文字范围，向外取整留12pt，保留内容流。已有紧CropBox但大MediaBox时规范到原可见区域。旋转/批注仍回退；单边2048pt、单页8M像素、整批512M像素上限明确回退，取消/撤权可终止子进程。
+
+实测worker17P，普通/账号panel各10P（含init/cleanup，功能槽各8），新增200页裁剪中取消/撤权；完整business_engine Release -O2构建exit0。EXE `8152c5d4835e2c79d3358883a17057f4f4bff0dad8b6a419de80cb7a35c20407`，worker `73198a358ddad675d059a2002e3f337e6acc6af6bdc546067bda99175d48973ad`。白色背景反例在旧worker失败后修复；覆盖浅灰细线、小字、透明图像、非零裁切框及超大页回退。4份私有原样本中2份页面面积约减少51%，另2份已紧保留；Poppler独立144/216 DPI共8次原CropBox可见区与输出像素完全相同，字符和原文件hash保持。只在内存比较，未保存/查看新页图；证据包外 `user-samples-private-03`，不提交客户信息。
+
+Runtime pending新检查点，拟独立04包；03绑定c2，manifest `5b86ee46eb8644724a10bf344c1ea0ba836cb623bc41d4f608064e14c9d53fbd`，仅保留未交付。c2远端Source checks run41625580648 success，协调已关闭原定位问题；本裁剪修订仍需固定head审查。累计0捕获，原9图预算更新身份后核定。下一步审查新head、完成04完整包前后固定身份校验、预算内视觉及实际启动后交内部试用；父包完整回退a85/ee04保持。未合并、未客户发布、未用户验收。

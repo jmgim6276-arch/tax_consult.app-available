@@ -106,7 +106,7 @@ public:
         mergeLayout->addLayout(paperRow);
         smartCrop = new QCheckBox(QStringLiteral("智能裁去外围空白"), mergeGroup);
         smartCrop->setObjectName("invoiceBatchSmartCrop");
-        smartCrop->setToolTip(QStringLiteral("默认保留原页。开启后保留全部内容边界；旋转、批注或边界不明的页面保留原页，并在结果中提示。"));
+        smartCrop->setToolTip(QStringLiteral("默认保留原页。开启后检查全部可见像素，并交叉核对对象与文字边界；旋转、批注、边界不明或超出资源上限时保留原页并提示。"));
         mergeLayout->addWidget(smartCrop);
         mergeLayout->addStretch();
         merge = new QPushButton(QStringLiteral("生成合并文件"), this); merge->setEnabled(false); mergeLayout->addWidget(merge);

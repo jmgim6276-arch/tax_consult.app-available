@@ -135,7 +135,7 @@ class BatchWorker(unittest.TestCase):
         self.assertGreaterEqual(float(box.top), 742)
         self.assertEqual(source.read_bytes(), original)
 
-    def test_full_page_background_retains_original_with_reason(self):
+    def test_white_page_background_does_not_prevent_real_whitespace_crop(self):
         writer = PdfWriter()
         page = writer.add_page(PdfReader(self.a).pages[0])
         stream = DecodedStreamObject()
@@ -146,7 +146,64 @@ class BatchWorker(unittest.TestCase):
             writer.write(file)
         result, _ = self.call('merge', [source], smartCrop=True, output=str(self.root/'background-output.pdf'))
         self.assertTrue(result['ok'], result)
-        self.assertIn('保留原页', result['cropResults'][0]['message'])
+        self.assertIn('已裁去', result['cropResults'][0]['message'])
+        self.assertLess(float(PdfReader(self.root/'background-output.pdf').pages[0].mediabox.height), 100)
+
+    def test_faint_edge_lines_and_small_text_are_retained(self):
+        writer = PdfWriter(); page = writer.add_page(PdfReader(self.a).pages[0])
+        stream = DecodedStreamObject()
+        stream.set_data(b'1 1 1 rg 0 0 595 842 re f\n0 0 0 rg\n' + page.get_contents().get_data() +
+                        b'\n0.996078 0.996078 0.996078 RG 0.1 w 8 15 m 587 15 l S\nBT /F1 1 Tf 10 40 Td (tiny edge) Tj ET\n')
+        page[NameObject('/Contents')] = writer._add_object(stream)
+        source=self.root/'faint.pdf'
+        with source.open('wb') as file: writer.write(file)
+        output=self.root/'faint-output.pdf'
+        result,_=self.call('merge',[source],smartCrop=True,output=str(output))
+        self.assertTrue(result['ok'],result)
+        box=PdfReader(output).pages[0].mediabox
+        self.assertLessEqual(float(box.left),8); self.assertLessEqual(float(box.bottom),15)
+        self.assertGreaterEqual(float(box.right),587)
+        self.assertIn('tiny edge',PdfReader(output).pages[0].extract_text())
+
+    def test_existing_cropbox_normalizes_a4_without_losing_visible_content(self):
+        writer=PdfWriter(); page=writer.add_page(PdfReader(self.a).pages[0])
+        page.cropbox.lower_left=(0,432); page.cropbox.upper_right=(595,842)
+        stream=DecodedStreamObject();stream.set_data(page.get_contents().get_data()+b'\n0 0 0 RG 1 w 12 444 571 386 re S\n')
+        page[NameObject('/Contents')]=writer._add_object(stream)
+        source=self.root/'cropbox.pdf'
+        with source.open('wb') as file: writer.write(file)
+        output=self.root/'cropbox-output.pdf'
+        result,_=self.call('merge',[source],smartCrop=True,output=str(output))
+        self.assertTrue(result['ok'],result)
+        self.assertIn('原裁切框',result['cropResults'][0]['message'])
+        self.assertEqual(PdfReader(output).pages[0].mediabox, PdfReader(source).pages[0].cropbox)
+
+    def test_transparent_edge_image_is_not_treated_as_blank(self):
+        writer=PdfWriter();page=writer.add_page(PdfReader(self.a).pages[0])
+        mask=DecodedStreamObject(); mask.set_data(bytes([1])*100)
+        mask.update({NameObject('/Type'):NameObject('/XObject'),NameObject('/Subtype'):NameObject('/Image'),NameObject('/Width'):NumberObject(10),NameObject('/Height'):NumberObject(10),NameObject('/BitsPerComponent'):NumberObject(8),NameObject('/ColorSpace'):NameObject('/DeviceGray')})
+        image=DecodedStreamObject();image.set_data(bytes([0])*300)
+        image.update({NameObject('/Type'):NameObject('/XObject'),NameObject('/Subtype'):NameObject('/Image'),NameObject('/Width'):NumberObject(10),NameObject('/Height'):NumberObject(10),NameObject('/BitsPerComponent'):NumberObject(8),NameObject('/ColorSpace'):NameObject('/DeviceRGB'),NameObject('/SMask'):writer._add_object(mask)})
+        page['/Resources'][NameObject('/XObject')]=DictionaryObject({NameObject('/Im1'):writer._add_object(image)})
+        stream=DecodedStreamObject();stream.set_data(page.get_contents().get_data()+b'\nq 10 0 0 10 20 20 cm /Im1 Do Q\n')
+        page[NameObject('/Contents')]=writer._add_object(stream)
+        source=self.root/'transparent.pdf'
+        with source.open('wb') as file:writer.write(file)
+        output=self.root/'transparent-output.pdf'
+        result,_=self.call('merge',[source],smartCrop=True,output=str(output))
+        self.assertTrue(result['ok'],result)
+        box=PdfReader(output).pages[0].mediabox
+        self.assertLessEqual(float(box.left),20);self.assertLessEqual(float(box.bottom),20)
+
+    def test_oversized_page_falls_back_before_bitmap_allocation(self):
+        writer=PdfWriter();page=writer.add_page(PdfReader(self.a).pages[0]);page.mediabox.upper_right=(3000,3000)
+        source=self.root/'huge.pdf'
+        with source.open('wb') as file:writer.write(file)
+        output=self.root/'huge-output.pdf'
+        result,_=self.call('merge',[source],smartCrop=True,output=str(output))
+        self.assertTrue(result['ok'],result)
+        self.assertIn('上限',result['cropResults'][0]['message'])
+        self.assertEqual(PdfReader(output).pages[0].mediabox,PdfReader(source).pages[0].mediabox)
 
     def test_inspection_size_budget_is_explicit_and_keeps_rows(self):
         large = self.root/'oversized.pdf'

@@ -166,6 +166,23 @@ private slots:
         QVERIFY2(status->text().contains(QStringLiteral("第 3 项（stamp.pdf）第 1 页")),qPrintable(status->text()));
         for(const char* name:{"first.pdf","second.pdf","third.pdf"}) QVERIFY(!QFileInfo::exists(directory.filePath(name)));
     }
+    void cancellationAndRevocationDuringCrop() {
+        QTemporaryDir directory; QVERIFY(directory.isValid());
+        const QString source=directory.filePath("many-pages.pdf");
+        { QPdfWriter writer(source); QPainter painter(&writer);
+          for(int i=0;i<200;++i) { if(i) QVERIFY(writer.newPage()); painter.drawText(100,100,QString("Synthetic invoice %1").arg(i)); } }
+        WorkAuthorization authorization; authorization.Grant({"purchase-sales-invoices"},60000);
+        InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&authorization);
+        panel.SetWorkerPath(QString::fromLocal8Bit(qgetenv("INVOICE_TEST_WORKER")));
+        panel.SetFiles({source});QTRY_VERIFY(!panel.IsBusy());
+        panel.findChild<QCheckBox*>("invoiceBatchSmartCrop")->setChecked(true);
+        const QString cancelled=directory.filePath("cancelled-crop.pdf");
+        panel.StartMerge(cancelled);QTest::qWait(80);QVERIFY(panel.IsBusy());panel.Cancel("cancelled");
+        QVERIFY(!panel.IsBusy());QVERIFY(!QFileInfo::exists(cancelled));
+        const QString revoked=directory.filePath("revoked-crop.pdf");
+        panel.StartMerge(revoked);QTest::qWait(80);QVERIFY(panel.IsBusy());authorization.Deny();
+        QTRY_VERIFY(!panel.IsBusy());QVERIFY(!QFileInfo::exists(revoked));
+    }
 };
 QTEST_MAIN(PdfPanelTest)
 #include "invoice-processing-pdf-panel-test.moc"
