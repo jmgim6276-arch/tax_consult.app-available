@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-04 统一测试运行包与安装器制作中
+
+用户明确授权生成可发给别人测试的统一运行包和EXE安装版，OFD阶段暂不处理。关联[Issue121](https://github.com/jmgim6276-arch/caishui-suiyue/issues/121)和[制作记录](unified-tester-package-20261104.md)。固定产品源码9bd2876d1a47378ca1816c61d9fc931765371662/检查点checkpoint/20261104-accepted-three-main-final；独立分支codex/unified-tester-package-20261104，本阶段checkpoint/20261104-unified-tester-packaging，base/源码回退9bd。生产HTTPS新EXE0.4.2.1104已编译，SHA9242520973554c3f72576592ae8ab2b9ec7716b1784159704a2c3851640af365，业务源不变。
+
+Runtime pending:新统一候选，父包cloud02清单6d661fbe4ee39322b5e193b32e42f1cab2a9619ac79e39d356f0d2ddf607a282只读继承。新包与Setup.exe尚待生成/完整性/安装卸载/实际运行核验，不以原组合回归当新包通过。现役服务30f8及旧包不变，账号缓存不分发，票据169/171/OFD不纳本轮。下一步核打包源码并生成独立候选，测试后回填清单与桌面交付路径。
+
 ## 2026-11-04 三项授权源码已合入主线
 
 本条为当前协调入口，关联[Issue119](https://github.com/jmgim6276-arch/caishui-suiyue/issues/119)及[整合记录](integration-accepted-three-20261104.md)。用户《合并.txt》授权年薪PR164/e885、报告PR167/67d、客户客户端PR170/35b及后台PR117/02fd；本轮排除票据PR169/171。桌面base/整体回退a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943；检查点checkpoint/20261104-accepted-three-verified，局部base d2a5f03e0de96286f13768853509f6c235452e77。业务代码无冲突，产品和历史文档双方保留；仅补年薪测试目标缺少既有Word renderer链接。
