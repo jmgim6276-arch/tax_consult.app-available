@@ -25,3 +25,22 @@
 候选02的首次非空目录拒绝exit12正确，但正向安装选用130字符根目录，加最长132字符相对路径超过传统Windows路径上限，逐项验证失败（一个lxml XSL缺失）。该候选不交付。新增按最大UTF-16相对长度计算安装根上限，超限exit17且创建目录前退出；每个SetOutPath/File检查错误，解压失败exit16且不登记完成。卸载跳过已缺失文件，对已存在文件删除失败仍保留登记与卸载器。仅核实并移除本次失败测试自己的注册键以便复测；其目录/日志保留。安装候选03使用同一未漂移payload，验证待实际结束。
 
 修复检查点checkpoint/20261104-unified-installer-path-guard，base1ad0359；业务源与旧包不改。隔离业务helper使用新包实际运行时已完成93P（四报告和资料/账号），无生产库/真实票据和截图。
+
+## 最终验证与交付
+
+候选03 Setup.exe 实测通过，安装到本机独立短中文空格目录，退出0，5569清单文件逐项bytes/hash一致；默认当前用户安装，未改其他产品。非空目录拒绝12、超长目录拒绝17（未创建）、重复安装拒绝11；清环境实际安装后EXE健康0。真实本版进程运行时拒卸载14，另用文件共享占用反例也拒卸载14并保全部文件和卸载登记。结束仅自有smoke进程后，正常卸载去除5569载荷和注册项，同时保留根目录及program目录两份模拟用户报告。并非干净Windows或普通用户完整业务点击验收。
+
+证据：build/installer-smoke-result03.json、installer-smoke03.log；失败候选02 installer-smoke-result.json和目录保留。Setup由固定44bf对应安装逻辑编译，本轮最后仅文档收尾。实际包前/后/最终receipt分别build/package-before.json、package-after-business.json、package-final.json，均5569/5569。实际健康和窗口记录package-health-result.json/package-window-result.json；初始账号版--verify-install未执行诊断，已明确不计通过。
+
+隔离业务helper使用本包runtime后93P，4份财务/税务HTML/PPTX；网络白名单与无财务标记外发通过，临时服务已停止，截图0。完整receipt位于整合树build/customer-v2-verification/c0eb05576aa0；package-business-result.log记录调用和结果。本包PDFworker11P含实际合并输出读回，未合并OFD能力不进入本包。原main年薪/Word测试仅按原来源继承。
+
+桌面目录：C:/Users/22865/Desktop/财税专家统一测试版_20261104。
+
+| 产物 | 大小（字节） | SHA256 |
+| --- | --- | --- |
+| Caishui-Unified-Test-0.4.2.1104-Setup.exe | 254911755 | c62c86c2e874ff50da7f13b30bae5eced4dc65db23d95ca0cc0e9c6b446f8649 |
+| 统一运行包_0.4.2.1104.zip | 322707862 | 40a3caf534832352692a46a97c0dbea2599e1b847002da61d1dcffdb17984438 |
+
+ZIP逐项来自固定清单，另含manifest，共5570项，独立CRC全通过；桌面Setup复制后hash再次一致。附测试说明、给测试人员说明和SHA256.txt。可只发送Setup.exe，ZIP是免安装备用；使用者自有手机号登录或注册，试用/开通按真实后台，不提供管理员密码。测试版未签名，真实其他电脑的界面/Edge/Office行为需测试反馈。本任务授权测试分发，不扩大为其他客户生产发布。
+
+最终检查点checkpoint/20261104-unified-tester-delivery，base44bf4e9，产品Runtime verified:9bd2876；下一步收集外部测试反馈，保留旧云02/报告/年薪及失败候选，OFD另等安排。

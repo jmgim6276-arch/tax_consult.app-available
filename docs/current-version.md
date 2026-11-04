@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-04 统一测试版0.4.2.1104已交付
+
+用户授权向他人测试分发，关联[Issue121](https://github.com/jmgim6276-arch/caishui-suiyue/issues/121)和[安装/验证记录](unified-tester-package-20261104.md)。固定业务源码9bd2876d1a47378ca1816c61d9fc931765371662/checkpoint/20261104-accepted-three-main-final；生产HTTPS https://scm.uf-tree.com，Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，无测试入口或本机服务。打包/文档head与产品源码分开；本交付检查点checkpoint/20261104-unified-tester-delivery，base/文档回退44bf4e93c9a28002353762fddfd88ca2526805cb。
+
+Runtime verified:9bd2876d1a47378ca1816c61d9fc931765371662；完整包C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261104_unified_tester_01，5569项，manifest4dfde380e18da767cc55525697cb90bb5fc679c5a96f4d002c786f9324f27433，EXE9242520973554c3f72576592ae8ab2b9ec7716b1784159704a2c3851640af365。运行前/业务测试后/最终全项均P；实际EXE健康exit0、版本窗口响应；受控终止仅自有测试进程，未称正常退出。隔离同源helper使用本包runtime93P/0F（含四报告、资料与账号），PDF worker11P；主线年薪12P/Word23P1skip按原源适用范围继承，未冒称本轮重跑Office全稿。
+
+桌面交付C:/Users/22865/Desktop/财税专家统一测试版_20261104：Setup.exe254911755字节/SHA c62c86c2e874ff50da7f13b30bae5eced4dc65db23d95ca0cc0e9c6b446f8649；免安装ZIP322707862字节/SHA40a3caf534832352692a46a97c0dbea2599e1b847002da61d1dcffdb17984438，5570条目CRC通过，附测试说明和SHA256。Setup中文空格目录实装5569项hash一致、精简环境健康0、非空目录/超长目录/已安装版本拒绝、运行中及占用时卸载拒绝14、关闭后卸载成功且两份模拟用户报告保留。旧安装失败及日志保留，不覆盖或清理原包。安装器未签名，干净Windows及真实其他电脑验收待测试者反馈。
+
+现役后台仍30f8，部署公钥和原云02/报告/年薪包保留；不含票据PR169/171/OFD或本机账号DPAPI/库。新打包源码PR174，提交/CI另核，不把文档head当新EXE。下一步把Setup.exe发测试人员，按测试说明反馈；业务修改从9bd实际运行源码和本包清单识别，票据阶段另等用户安排。以下pending均保留为当时证据，由本条替代当前状态。
+
 ## 2026-11-04 统一安装器路径与卸载保护复核中
 
 关联Issue121，检查点checkpoint/20261104-unified-installer-path-guard，base/局部回退1ad03592bc2286b8607a0217d6af0ca42f94bcb0。产品仍9bd/EXE924252...af365，统一包5569项/manifest4dfde380e18da767cc55525697cb90bb5fc679c5a96f4d002c786f9324f27433前验通过，实际健康exit0/窗口响应；隔离同源helper使用新包资料完成93P（含四报告导出），不当真实EXE点击验收。
