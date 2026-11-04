@@ -1,5 +1,5 @@
 """Isolated local invoice recognition and export. No network or account data."""
-import hashlib,json,os,subprocess,sys
+import copy,hashlib,json,os,subprocess,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from invoicebatch_model import parse_document,validate_records
@@ -29,6 +29,7 @@ def checked_inputs(request):
 def run(request):
     if request.get('schemaVersion')!=1 or not request.get('requestId'):raise ValueError('票据请求格式无效')
     inputs=checked_inputs(request); operation=request.get('operation')
+    sys.path.insert(0,str(Path(request.get('runtimeDirectory',''))/'invoicebatch-deps'))
     if operation=='recognize':
         records=[];pages=0
         for n,entry in enumerate(inputs):
@@ -43,6 +44,7 @@ def run(request):
                 if pages>200:raise ValueError('超过200页上限')
                 record=parse_document(document)
             record.update(path=entry['path'],sha256=entry['sha256'],sourceIndex=entry.get('sourceIndex',n),included=True)
+            record['originalFields']=copy.deepcopy(record['fields']);record['originalItems']=copy.deepcopy(record['items'])
             records.append(record)
         progress(request,len(inputs),len(inputs));checked_inputs(request)
         return dict(records=validate_records(records))
@@ -54,6 +56,10 @@ def run(request):
     if not records:raise ValueError('请至少选择一条参与记录')
     root=Path(request['outputDirectory'])
     if not root.is_dir():raise ValueError('暂存目录不存在')
+    if operation=='reimbursement':
+        from invoicebatch_reimbursement import export_reimbursement
+        result=export_reimbursement(records,root,request.get('options',{}),request)
+        checked_inputs(request);return result
     if operation=='excel':
         target=root/'发票明细.xlsx'
         if target.exists():raise ValueError('输出文件已存在')

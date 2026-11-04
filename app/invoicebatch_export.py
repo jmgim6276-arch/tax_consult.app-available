@@ -52,5 +52,5 @@ def export_excel(records,path,options):
                 else:sheet.write_string(n,c,str(value),warn if typ=='warnings' and value else text)
             for c,(typ,key,_,_) in enumerate(columns):
                 if typ=='field' and key in r.get('evidence',{}):
-                    ev=r['evidence'][key];sheet.write_comment(n,c,'来源第%s页；原文：%s'%(ev.get('page','?'),ev.get('text','')))
+                    ev=r['evidence'][key];sheet.write_comment(n,c,'来源第%s页；原文：%s\n初始识别：%s\n本次采用：%s'%(ev.get('page','?'),ev.get('text',''),r.get('originalFields',{}).get(key,''),r['fields'].get(key,'')))
         sheet.set_landscape();sheet.fit_to_pages(1,0);sheet.repeat_rows(0);sheet.set_paper(9)

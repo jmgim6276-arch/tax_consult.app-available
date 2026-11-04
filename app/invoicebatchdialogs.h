@@ -19,6 +19,24 @@
 #include <QGridLayout>
 #include <QSet>
 #include <QMap>
+#include <QLineEdit>
+#include <QFormLayout>
+#include <QDate>
+#include <QMenu>
+
+inline bool InvoiceBatchReimbursementSettings(QWidget* parent,QJsonObject& settings) {
+    QDialog dialog(parent);dialog.setWindowTitle(QStringLiteral("报销单信息设置"));dialog.resize(580,520);auto* layout=new QVBoxLayout(&dialog);auto* form=new QFormLayout;layout->addLayout(form);QMap<QString,QLineEdit*> edits;
+    const QStringList keys={"company","person","department","date","reason","bank","account","approved"};
+    const QStringList labels={QStringLiteral("公司名称"),QStringLiteral("报销人"),QStringLiteral("报销部门"),QStringLiteral("报销日期"),QStringLiteral("报销事由"),QStringLiteral("收款方开户银行"),QStringLiteral("收款方银行账号"),QStringLiteral("核定金额（可留空）")};
+    for(int i=0;i<keys.size();++i){auto* edit=new QLineEdit(settings.value(keys[i]).toString(keys[i]=="date"?QDate::currentDate().toString("yyyy-MM-dd"):QString()));edit->setMaxLength(500);edits.insert(keys[i],edit);form->addRow(labels[i],edit);}
+    auto* summary=new QCheckBox(QStringLiteral("显示每张发票概要"));summary->setChecked(settings.value("summaries").toBool(true));layout->addWidget(summary);
+    auto* excel=new QCheckBox(QStringLiteral("同时生成 Excel 封面"));excel->setChecked(settings.value("excelCover").toBool());layout->addWidget(excel);
+    auto* landscape=new QCheckBox(QStringLiteral("横向排版（默认纵向）"));landscape->setChecked(settings.value("landscape").toBool());layout->addWidget(landscape);
+    auto* note=new QLabel(QStringLiteral("申请金额按参与记录的价税合计汇总；重复票、购方异常默认计入。附件页数自动统计。核定金额和审批栏由人工填写，生成不代表已报销。"));note->setWordWrap(true);layout->addWidget(note);
+    auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);layout->addWidget(buttons);QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+    if(dialog.exec()!=QDialog::Accepted)return false;
+    for(auto it=edits.begin();it!=edits.end();++it)settings.insert(it.key(),it.value()->text().trimmed());settings.insert("summaries",summary->isChecked());settings.insert("excelCover",excel->isChecked());settings.insert("landscape",landscape->isChecked());return true;
+}
 
 inline QList<QPair<QString,QString>> InvoiceBatchFields(bool items=false) {
     const QString keys=items?QStringLiteral("name,spec,unit,quantity,price,amount,rate,tax"):QStringLiteral("code,number,date,check,machine,buyer,buyerId,buyerAddress,buyerBank,seller,sellerId,sellerAddress,sellerBank,password,remarks,payee,reviewer,issuer,amount,tax,total");
@@ -71,6 +89,7 @@ inline bool InvoiceBatchExcelSettings(QWidget* parent,QJsonObject& settings){
     auto* custom=new QWidget;auto* col=new QVBoxLayout(custom);auto* note=new QLabel(QStringLiteral("最多5列；双击单元格修改。列名必填，宽度可留空或填写2–80；固定内容可留空。"));note->setWordWrap(true);col->addWidget(note);auto* table=new QTableWidget(0,3);table->setHorizontalHeaderLabels({QStringLiteral("列名"),QStringLiteral("列宽"),QStringLiteral("每行固定内容")});table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);col->addWidget(table);
     for(const auto& v:settings.value("custom").toArray()){const auto item=v.toObject();int row=table->rowCount();table->insertRow(row);int c=0;for(const auto& key:{QString("name"),QString("width"),QString("value")})table->setItem(row,c++,new QTableWidgetItem(item.value(key).toVariant().toString()));}
     auto* buttonsRow=new QHBoxLayout;for(int i=0;i<3;++i){auto* b=new QPushButton(QStringList{QStringLiteral("新增"),QStringLiteral("删除所选"),QStringLiteral("清空")}.at(i));buttonsRow->addWidget(b);QObject::connect(b,&QPushButton::clicked,&dialog,[table,i]{if(i==0&&table->rowCount()<5){int r=table->rowCount();table->insertRow(r);for(int c=0;c<3;++c)table->setItem(r,c,new QTableWidgetItem);}else if(i==1&&table->currentRow()>=0)table->removeRow(table->currentRow());else if(i==2)table->setRowCount(0);});}col->addLayout(buttonsRow);
+    table->setContextMenuPolicy(Qt::CustomContextMenu);QObject::connect(table,&QWidget::customContextMenuRequested,&dialog,[table](const QPoint& point){const int row=table->rowAt(point.y());if(row<0)return;QMenu menu(table);auto* remove=menu.addAction(QStringLiteral("删除此列"));if(menu.exec(table->viewport()->mapToGlobal(point))==remove)table->removeRow(row);});
     auto* before=new QCheckBox(QStringLiteral("自定义列放在发票字段之前"));before->setChecked(settings.value("customBefore").toBool());col->addWidget(before);tabs->addTab(custom,QStringLiteral("自定义列"));
     auto* allItems=new QCheckBox(QStringLiteral("导出全部商品（取消则只导出首项）"));allItems->setChecked(settings.value("allItems").toBool(true));layout->addWidget(allItems);
     auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);layout->addWidget(buttons);QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);

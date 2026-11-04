@@ -442,3 +442,13 @@ Issue118 / Draft PR171，检查点 `checkpoint/20261104-invoice-batch-data`；ba
 真实XLSX按导入记录一行，29/19字段独立设置，首商品/全部商品横向展开，最多5自定义列；长号文本、金额数字、固定值防公式解释。核对修改保留，来源变化拒绝输出。私有Python任务由Windows Job限制子进程生命周期，取消/撤权/旧代次无发布，验证后同卷目录原子发布并接入共用完成弹窗。
 
 实测普通及账号原生Qt panel各14P（含init/cleanup），新增实际parser→脚本→XLSX发布、篡改来源拒绝和人工核对；Python6P覆盖合成PDF字段、折扣空列、长号/动态列/固定值、限额与一分钱差异。开发流程161链接/10锚点通过。截图0；不是视觉或完整包验收。Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，04与父包身份不变。下一步提交远端检查点并继续报销PDF/Excel及图片/OFD转换，再构建独立完整包。
+
+### P2 报销源码与 P1 验证补充
+
+检查点 `checkpoint/20261104-invoice-batch-reimbursement`；base/局部回退196f2b7626f763c6ad8cde5871e825df69d52444，Issue118 / Draft PR171。报销按同一参与快照生成PDF封面、明细、页合计、四审批区及原PDF worker四合一附票，可选真实Excel封面。重复记录各计一次、多商品不重复累计，购方异常提示；缺失价税合计拒绝生成金额不明报销单，用户可核对补全。报销状态仅手动本批登记，更改队列清除。设置支持方向、概要、公司/人/部门/日期/事由/银行/账号/核定额，申请金额与附件页数按参与记录计算。
+
+P1新增原始字段/商品快照和导出单元格来源、初始值、采用值注释，以及自定义列右键删除。独立openpyxl逐格对照合成预期、长号文本/数值类型、负折扣和固定内容。Python共10P，新增报销重复/取消参与、缺金额拒绝、11记录分页/负数；普通及账号原生panel各14P，均本树重编运行。首次独立reader测试把空字符串预期写为None，保留失败并改为真实空字符串语义后通过。此为程序/内容检查，视觉仍待预算固定，0截图，不称版式完全验收。
+
+纠正P1时间顺序：196文档提前记账号14P；首次运行误用普通exe名，第二次漏MinGW运行路径无输出，最终精确account-test.exe及Qt/MinGW PATH复跑14P exit0，证据build/account/results-p1-runtime.txt。196 Source checks run41770406200 success。不改历史提交，不把先前环境失败当通过。
+
+新增依赖锁app/invoicebatch-dependencies.json：reportlab4.0.9/pypdf4.3.1及chardet5.2.0，以本地独立目录加载，保留许可证和可替换源码；Pillow/typing_extensions/XlsxWriter复用原包。尚未写入旧04。Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b；下一步图片/OFD真实转换与边界测试，最后完整新包及视觉验证。

@@ -127,9 +127,12 @@ public:
             for (const QString& text : commands) { auto* button = new QPushButton(text, group); button->setEnabled(false); button->setToolTip(reason); box->addWidget(button); }
             groups->addWidget(group, 1);
         };
-        unavailable(QStringLiteral("一键生成报销单"), "invoiceBatchReimbursementGroup",
-            {QStringLiteral("横向 / 纵向排版"), QStringLiteral("显示每张发票概要"), QStringLiteral("Excel 封面 / PDF 附票")},
-            {QStringLiteral("报销单信息设置"), QStringLiteral("生成报销单")}, QStringLiteral("原报销单填报接口尚未接入"));
+        auto* reimbursementGroup=new QGroupBox(QStringLiteral("一键生成报销单"),this);reimbursementGroup->setObjectName("invoiceBatchReimbursementGroup");auto* reimbursementLayout=new QVBoxLayout(reimbursementGroup);
+        auto* reimbursementNote=new QLabel(QStringLiteral("报销封面 + 四张一页附票；重复票默认计入。"));reimbursementNote->setWordWrap(true);reimbursementLayout->addWidget(reimbursementNote);reimbursementLayout->addStretch();
+        reimbursementSettingsButton=new QPushButton(QStringLiteral("报销单信息设置"));reimbursementButton=new QPushButton(QStringLiteral("生成报销单"));reimbursementLayout->addWidget(reimbursementSettingsButton);reimbursementLayout->addWidget(reimbursementButton);
+        reimbursed=new QCheckBox(QStringLiteral("本批已报销（人工登记）"));reimbursementLayout->addWidget(reimbursed);groups->addWidget(reimbursementGroup,1);
+        connect(reimbursementSettingsButton,&QPushButton::clicked,this,[this]{InvoiceBatchReimbursementSettings(this,reimbursementOptions);});
+        connect(reimbursementButton,&QPushButton::clicked,this,[this]{if(batchRecords.isEmpty())Recognize("reimbursement");else ExportData("reimbursement");});
         auto* excelGroup = new QGroupBox(QStringLiteral("全量导出 Excel"),this);excelGroup->setObjectName("invoiceBatchExcelGroup");
         auto* excelLayout = new QVBoxLayout(excelGroup);excelLayout->setSpacing(4);
         auto* excelNote = new QLabel(QStringLiteral("一条导入记录一行，商品横向展开；未识别字段留空待核对。"));excelNote->setWordWrap(true);excelLayout->addWidget(excelNote);excelLayout->addStretch();
@@ -172,7 +175,7 @@ public:
         connect(table, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* item) {
             if (changingRows || item->column() != 0 || !inspected) return;
             included[item->row()] = item->checkState() == Qt::Checked;
-            Cancel(QString()); batchRecords=QJsonArray(); lastOutput.clear(); openFile->setEnabled(false); openFolder->setEnabled(false);
+            Cancel(QString()); batchRecords=QJsonArray(); reimbursed->setChecked(false); lastOutput.clear(); openFile->setEnabled(false); openFolder->setEnabled(false);
             status->setText(SelectionSummary());
         });
         connect(up, &QPushButton::clicked, this, [this] { MoveSelected(-1); });
@@ -201,7 +204,7 @@ public:
     }
     void SetQueue(const QStringList& value, const QList<bool>& choices) {
         changingRows = true; inspected = false;
-        Cancel(QString()); batchRecords=QJsonArray(); files = value; included = choices; hashes = QJsonArray(); pageCounts.clear(); fileBytes.clear();
+        Cancel(QString()); batchRecords=QJsonArray(); reimbursed->setChecked(false); files = value; included = choices; hashes = QJsonArray(); pageCounts.clear(); fileBytes.clear();
         lastOutput.clear(); openFile->setEnabled(false); openFolder->setEnabled(false);
         Refresh(); table->setRowCount(files.size());
         for (int row = 0; row < files.size(); ++row) {
@@ -263,7 +266,7 @@ private:
         const QString folder=QFileDialog::getExistingDirectory(this,QStringLiteral("选择保存文件夹"));
         if(folder.isEmpty()||before!=sequence||!Allowed())return;
         QJsonArray inputs;for(const auto& value:batchRecords){const auto record=value.toObject();inputs.append(QJsonObject{{"path",record.value("path")},{"sha256",record.value("sha256")},{"sourceIndex",record.value("sourceIndex")}});}
-        DataTask(QJsonObject{{"operation",operation},{"inputs",inputs},{"records",batchRecords},{"destinationDirectory",folder},{"options",excelOptions}},[this](const QJsonObject&,const QString& path){
+        DataTask(QJsonObject{{"operation",operation},{"inputs",inputs},{"records",batchRecords},{"destinationDirectory",folder},{"options",operation=="reimbursement"?reimbursementOptions:excelOptions}},[this](const QJsonObject&,const QString& path){
             lastOutput=path;openFile->setEnabled(true);openFolder->setEnabled(true);status->setText(QStringLiteral("已生成：%1").arg(path));const quint64 token=sequence;
             completionPrompt=InvoiceBatchAskOpen(this,path,[this,token,path]{return token==sequence&&JobAuthorized()&&lastOutput==path;},[this]{OpenResult(false);});
         });
@@ -306,7 +309,7 @@ private:
         int pages; const int count = SelectedCount(&pages);
         return QStringLiteral("本次参与 %1 个文件、%2 页；不参与 %3 项（错误或未勾选），错误行保留。请核对首列勾选；最多 200 页 / 100 MB。").arg(count).arg(pages).arg(files.size() - count);
     }
-    void Refresh() { const bool busy=IsBusy();select->setEnabled(!busy); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(busy); merge->setEnabled(CanMerge() && !busy); merge->setText(QStringLiteral("生成合并文件（%1 项）").arg(SelectedCount())); remove->setEnabled(!files.isEmpty()); up->setEnabled(!busy && files.size() > 1); down->setEnabled(!busy && files.size() > 1);reviewButton->setEnabled(!busy&&CanMerge());excelButton->setEnabled(!busy&&CanMerge());excelSettingsButton->setEnabled(!busy); }
+    void Refresh() { const bool busy=IsBusy();select->setEnabled(!busy); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(busy); merge->setEnabled(CanMerge() && !busy); merge->setText(QStringLiteral("生成合并文件（%1 项）").arg(SelectedCount())); remove->setEnabled(!files.isEmpty()); up->setEnabled(!busy && files.size() > 1); down->setEnabled(!busy && files.size() > 1);reviewButton->setEnabled(!busy&&CanMerge());excelButton->setEnabled(!busy&&CanMerge());excelSettingsButton->setEnabled(!busy);reimbursementButton->setEnabled(!busy&&CanMerge());reimbursementSettingsButton->setEnabled(!busy);reimbursed->setEnabled(!busy&&!files.isEmpty()); }
     void Stop() {
         tasks->Cancel();
         if (completionPrompt) completionPrompt->reject();
@@ -437,6 +440,9 @@ private:
     InvoiceBatchTasks* tasks;
     QJsonArray batchRecords;
     QJsonObject excelOptions;
+    QJsonObject reimbursementOptions;
+    QPushButton *reimbursementSettingsButton,*reimbursementButton;
+    QCheckBox* reimbursed;
     QPushButton *reviewButton,*excelButton,*excelSettingsButton;
     QPointer<QMessageBox> completionPrompt;
     QProgressBar* progress;

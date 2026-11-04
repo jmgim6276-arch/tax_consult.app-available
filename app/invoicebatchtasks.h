@@ -48,12 +48,13 @@ public:
         const QString folder=request.value("destinationDirectory").toString();
         temp.reset(folder.isEmpty()?new QTemporaryDir:new QTemporaryDir(QDir(folder).filePath(".invoicebatch-XXXXXX")));
         if (!temp->isValid()) { temp.reset(); failed(QStringLiteral("无法创建临时目录，请选择可写文件夹。")); return; }
-        for (const QString& file : {QString("invoicebatch_worker.py"),QString("invoicebatch_model.py"),QString("invoicebatch_export.py")}) {
+        for (const QString& file : {QString("invoicebatch_worker.py"),QString("invoicebatch_model.py"),QString("invoicebatch_export.py"),QString("invoicebatch_reimbursement.py")}) {
             if (!QFile::copy(":/invoicebatch/"+file,temp->filePath(file))) { Cancel(); failed(QStringLiteral("票据处理脚本缺失。")); return; }
         }
         const QString output=temp->filePath("output");QDir().mkpath(output);
         request.insert("schemaVersion",1);request.insert("requestId",QString::number(id));request.insert("outputDirectory",output);
         request.insert("parser",base.filePath("pdf-parser.exe"));request.insert("runtimeDirectory",base.absolutePath());
+        request.insert("pdfWorker",base.filePath("invoice-processing-pdf-worker.exe"));
         process=new QProcess(this);auto* child=process;
         auto env=QProcessEnvironment::systemEnvironment();env.remove("PYTHONPATH");env.remove("PYTHONHOME");env.insert("PYTHONDONTWRITEBYTECODE","1");child->setProcessEnvironment(env);
         connect(child,&QProcess::started,this,[this,child,request,failed] {
