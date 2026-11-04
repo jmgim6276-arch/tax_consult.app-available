@@ -425,3 +425,12 @@ c42本轮worker17P、两panel各10P、旧PDF11P；完整构建exit0、Source che
 证据根 `C:/Users/22865/Documents/paseo/artifacts/invoice-batch-p0-20261103`：`delivery-receipt-04.json` SHA256 `222c263a47e3cbcf1b87ec231f28b7fd6f56c2389d9980188fbf3a3621533096`绑定桌面全文件/运行/测试/9图证据；`candidate04-before.json`/`candidate04-after.json`、`parent-before.json`/`parent-after.json`、`runtime04/`、`visual-capture-04/finish-review-independent.md`。私有票据只留本地。01/02/03候选仅留追溯，不交付。
 
 完整回退父包 `Caishui_20261102_report_word_portrait_01`（Runtime a85、manifest ee04，完整值见上）；源码回退按原67d开发基线或c42文档回退分别标明。协调最终独立复核04全部5583项bytes/hash无差异、桌面5文件和证据共43项hash全通过，核定固定c42包可供内部试用。下一步核对本次文档远端head/tag与实际CI后交用户P0试用；用户尚未验收。P1识别/Excel、P2报销、P3格式转换继续待办，重复/购方异常提示但默认全计入规则留给相应阶段。新包未验证干净Windows及全产品回归。
+## 票据批处理后续 · 2026-11-04 完成后查看弹窗
+
+用户明确四组生成完成均询问是否打开，并要求继续报销单、Excel明细及OFD转换。关联Issue118（续113/115），新独立树/分支invoice-batch-completion-20261104 / codex/invoice-batch-completion-20261104，base/源码回退5ac2767cecc55350d6e98cdd810b781b17f36272；拟checkpoint/20261104-invoice-batch-completion-prompt，Draft叠PR169未合链。协调认领私有invoicebatch*、panel/worker/测试/打包，以及必要.pro票据注册块，不混账号或全局样式。
+
+新增四组共用私有完成对话框，当前PDF合并在原子发布成功并刷新状态后接入；一次询问打开查看/暂不查看，拒绝仍保留结果；失败/取消不弹，撤权或旧代次关闭且不执行打开。其余三组随下一阶段实际输出接入，不以共有函数称三组已经完成。进销项直接HTML范围不变。
+
+Windows原生普通/账号panel各12P（含init/cleanup），实测拒绝、接受、过时、失败、取消和真实发布。新增弹窗在Qt5.9 offscreen字体缺失环境show阶段崩溃，gdb/分段定位记录在build/panel及debug-panel；同二进制Windows平台12P通过，移除诊断代码。没有把offscreen失败称产品已修，也未用它证明视觉；本阶段新增截图0，待固定身份最小弹窗计划。
+
+Runtime unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，父P0完整04/source/manifest/入口保持上一节已验身份，新功能尚未重建完整包。下一步固定首阶段head/tag/PR，继续文本票据识别/核对和Excel导出，再报销和OFD；最终统一完整新包验证交付。旧04不覆盖；本轮继续实施不是P0用户验收或合并授权。

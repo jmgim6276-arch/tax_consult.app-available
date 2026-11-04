@@ -6,6 +6,38 @@
 class PdfPanelTest : public QObject {
     Q_OBJECT
 private slots:
+    void completionPromptChoicesAndInvalidation() {
+        QWidget parent;
+        bool current = true;
+        int opened = 0;
+        QPointer<QMessageBox> box = InvoiceBatchAskOpen(&parent, "generated.pdf", [&] { return current; }, [&] { ++opened; });
+        QVERIFY(box); box->button(QMessageBox::No)->click(); QCOMPARE(opened, 0);
+        box = InvoiceBatchAskOpen(&parent, "generated.pdf", [&] { return current; }, [&] { ++opened; });
+        box->button(QMessageBox::Yes)->click(); QCOMPARE(opened, 1);
+        box = InvoiceBatchAskOpen(&parent, "generated.pdf", [&] { return current; }, [&] { ++opened; });
+        current = false; box->button(QMessageBox::Yes)->click(); QCOMPARE(opened, 1);
+        QVERIFY(!InvoiceBatchAskOpen(&parent, "stale.pdf", [&] { return current; }, [&] { ++opened; }));
+    }
+    void publishedOutputPromptsOnceAndKeepsDeclinedFile() {
+        QTemporaryDir directory;
+        const QString source = directory.filePath("input.pdf"), output = directory.filePath("output.pdf");
+        { QPdfWriter writer(source); QPainter painter(&writer); painter.drawText(100, 100, "Invoice 42.00"); }
+        WorkAuthorization authorization(false);
+        InvoiceProcessingPdfPanel panel; panel.SetAuthorization(&authorization);
+        panel.SetWorkerPath(QString::fromLocal8Bit(qgetenv("INVOICE_TEST_WORKER")));
+        panel.SetFiles({source}); QTRY_VERIFY(!panel.IsBusy());
+        QVERIFY(!panel.findChild<QMessageBox*>("invoiceBatchCompletionPrompt"));
+        panel.StartMerge(output); QTRY_VERIFY(!panel.IsBusy());
+        auto* box = panel.findChild<QMessageBox*>("invoiceBatchCompletionPrompt");
+        QVERIFY(box); QVERIFY(QFileInfo::exists(output));
+        QCOMPARE(panel.findChildren<QMessageBox*>("invoiceBatchCompletionPrompt").size(), 1);
+        box->button(QMessageBox::No)->click(); QTest::qWait(10);
+        QVERIFY(QFileInfo::exists(output));
+        panel.StartMerge(output); QTest::qWait(10);
+        QVERIFY(!panel.findChild<QMessageBox*>("invoiceBatchCompletionPrompt"));
+        panel.StartMerge(directory.filePath("cancelled.pdf")); panel.Cancel(QString()); QTest::qWait(50);
+        QVERIFY(!panel.findChild<QMessageBox*>("invoiceBatchCompletionPrompt"));
+    }
     void buildAuthorizationBoundary() {
         WorkAuthorization denied;
         QCOMPARE(InvoicePdfAuthorization(&denied), &denied);

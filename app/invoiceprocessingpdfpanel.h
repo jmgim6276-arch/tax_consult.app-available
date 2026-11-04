@@ -11,6 +11,8 @@
 #include <QHeaderView>
 #include <QComboBox>
 #include <QFileDialog>
+#include <QPointer>
+#include "invoicebatchcompletion.h"
 #include <QFileInfo>
 #include <QCoreApplication>
 #include <QDir>
@@ -218,7 +220,7 @@ protected:
         for (const QUrl& url : event->mimeData()->urls()) if (url.isLocalFile()) added.append(url.toLocalFile());
         if (!added.isEmpty()) { SetFiles(files + added); event->acceptProposedAction(); }
     }
-    void hideEvent(QHideEvent* event) override { if (process) Cancel(QStringLiteral("已停止处理，未发布输出文件。")); QWidget::hideEvent(event); }
+    void hideEvent(QHideEvent* event) override { if (completionPrompt) completionPrompt->reject(); if (process) Cancel(QStringLiteral("已停止处理，未发布输出文件。")); QWidget::hideEvent(event); }
 private:
     void OpenResult(bool folder) {
         if (lastOutput.isEmpty() || !QFileInfo::exists(lastOutput)) { status->setText(QStringLiteral("输出文件已移动或删除，请重新生成。")); return; }
@@ -260,6 +262,7 @@ private:
     }
     void Refresh() { select->setEnabled(!process); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(process); merge->setEnabled(CanMerge() && !process); merge->setText(QStringLiteral("生成合并文件（%1 项）").arg(SelectedCount())); remove->setEnabled(!files.isEmpty()); up->setEnabled(!process && files.size() > 1); down->setEnabled(!process && files.size() > 1); }
     void Stop() {
+        if (completionPrompt) completionPrompt->reject();
         if (process) { process->disconnect(this); process->kill(); process->waitForFinished(1000); process->deleteLater(); process = nullptr; }
         staging.reset();
     }
@@ -363,6 +366,12 @@ private:
             }
             progress->setRange(0, 1); progress->setValue(ok ? 1 : 0); progress->setFormat(ok ? QStringLiteral("处理完成") : QStringLiteral("未完成"));
             current->deleteLater(); process = nullptr; staging.reset(); Refresh(); status->setText(message);
+            if (ok && operation != "inspectBatch") {
+                const QString published = lastOutput;
+                completionPrompt = InvoiceBatchAskOpen(this, published,
+                    [this, id, published] { return id == sequence && JobAuthorized() && lastOutput == published; },
+                    [this] { OpenResult(false); });
+            }
         });
         QTimer::singleShot(timeoutMs, this, [this, id] { if (id == sequence && process) Cancel(QStringLiteral("处理超时，未发布输出文件。")); });
         status->setText(QStringLiteral("正在处理 PDF…")); Refresh();
@@ -378,6 +387,7 @@ private:
     bool changingRows = false;
     QByteArray progressBuffer;
     QString lastOutput;
+    QPointer<QMessageBox> completionPrompt;
     QProgressBar* progress;
     QPushButton *openFile, *openFolder;
     QProcess* process = nullptr;
