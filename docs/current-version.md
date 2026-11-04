@@ -452,3 +452,11 @@ P1新增原始字段/商品快照和导出单元格来源、初始值、采用�
 纠正P1时间顺序：196文档提前记账号14P；首次运行误用普通exe名，第二次漏MinGW运行路径无输出，最终精确account-test.exe及Qt/MinGW PATH复跑14P exit0，证据build/account/results-p1-runtime.txt。196 Source checks run41770406200 success。不改历史提交，不把先前环境失败当通过。
 
 新增依赖锁app/invoicebatch-dependencies.json：reportlab4.0.9/pypdf4.3.1及chardet5.2.0，以本地独立目录加载，保留许可证和可替换源码；Pillow/typing_extensions/XlsxWriter复用原包。尚未写入旧04。Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b；下一步图片/OFD真实转换与边界测试，最后完整新包及视觉验证。
+
+### 千分位金额与商品追溯修复
+
+检查点 `checkpoint/20261104-invoice-batch-money-audit`，base/源码回退737b228e9d5d30a1e6bd614cbe1fe5b2accf6aef。协调Spec在196发现真实PDF的12,000.00被截为12；737仍受影响，两个源码阶段均不得交付。当前真实PDF链红测复现后改为完整金额token解析，合法三位千分组、负数、括号、人民币前缀/元后缀支持；非法分组、非人民币符号、额外单位/后缀不猜。未知金额保留空与核对提示。
+
+商品使用稳定标识，人工编辑保留原来源页/y，新增获得独立id；XLSX新增商品修改追溯表，按id记录逐字段初始/采用值及新增/删除状态，重排不串来源。独立测试3P：真实PDF→12000→openpyxl数值12000→报销PDF12000.00，金额token正反例及商品增删重排追溯对账。证据build/money-red.txt与money-green-final.txt；原测试没有覆盖千分位，不能称旧阶段无缺陷。
+
+本检查点只修上述模型/导出/核对与测试；图片工作区尚未提交，未将其作为本检查点证据。Runtime unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，旧04不改，截图0。下一步固定修复复核，继续图片/OFD及完整包验证。

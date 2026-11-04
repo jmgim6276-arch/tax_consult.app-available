@@ -54,3 +54,18 @@ def export_excel(records,path,options):
                 if typ=='field' and key in r.get('evidence',{}):
                     ev=r['evidence'][key];sheet.write_comment(n,c,'来源第%s页；原文：%s\n初始识别：%s\n本次采用：%s'%(ev.get('page','?'),ev.get('text',''),r.get('originalFields',{}).get(key,''),r['fields'].get(key,'')))
         sheet.set_landscape();sheet.fit_to_pages(1,0);sheet.repeat_rows(0);sheet.set_paper(9)
+        audit=book.add_worksheet('商品修改追溯')
+        labels=['导入记录','来源文件','商品标识','状态','来源页','来源位置Y','字段','初始识别','本次采用']
+        for c,label in enumerate(labels):audit.write_string(0,c,label,title);audit.set_column(c,c,18 if c<7 else 35)
+        audit.freeze_panes(1,0);row=1
+        for n,r in enumerate(records,1):
+            original={item['id']:item for item in r.get('originalItems',[]) if item.get('id')}
+            current={item['id']:item for item in r.get('items',[]) if item.get('id')}
+            for identity in dict.fromkeys(list(original)+list(current)):
+                old=original.get(identity,{});new=current.get(identity,{});source=old.get('source',new.get('source',{}))
+                state='新增' if not old else '删除' if not new else '修改' if any(old.get(k,'')!=new.get(k,'') for k,_ in ITEM) else '保留'
+                for key,label in ITEM:
+                    values=[str(n),Path(r.get('path','')).name,identity,state,str(source.get('page','')),str(source.get('y','')),label,old.get(key,''),new.get(key,'')]
+                    for c,value in enumerate(values):audit.write_string(row,c,str(value),text)
+                    row+=1
+        audit.autofilter(0,0,max(1,row-1),8)

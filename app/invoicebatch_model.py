@@ -16,8 +16,14 @@ def compact(value):
     return re.sub(r'\s+', '', str(value)).replace('：',':').replace('￥','¥')
 
 def decimal(value):
-    text=compact(value).replace(',','').replace('，','').replace('¥','')
-    if not re.fullmatch(r'[-+]?\d+(?:\.\d+)?',text): return None
+    text=compact(value).replace('，',',')
+    text=re.sub(r'^(?:CNY|RMB|¥)','',text,flags=re.I)
+    if text.endswith('元'):text=text[:-1]
+    negative=text.startswith(('(','（')) and text.endswith((')','）'))
+    if negative:text=text[1:-1]
+    if not re.fullmatch(r'[-+]?(?:\d+|[1-9]\d{0,2}(?:,\d{3})+)(?:\.\d+)?',text):return None
+    if negative and text.startswith(('-','+')):return None
+    text=('-' if negative else '')+text.replace(',','')
     try:
         number=Decimal(text)
         return number if number.is_finite() and abs(number)<Decimal('1e15') else None
@@ -84,11 +90,17 @@ def parse_document(document):
                     text=compact(''.join(c['text'] for c in half)); m=re.search(r'(?:识别号|信用代码):?([A-Z0-9]{15,20})(?![A-Z0-9])',text)
                     if m:put(('buyerId' if not fields['buyerId'] else 'sellerId') if kind=='traditional' else ('buyerId' if n==0 else 'sellerId'),m[1],page_no,row)
             if '价税合计' in t:
-                m=re.search(r'小写[)）]?:?¥?([-+]?\d+(?:\.\d+)?)',t)
-                if m:put('total',m[1],page_no,row)
+                m=re.search(r'小写[)）]?:?(.+)$',t)
+                if m:
+                    amount=decimal(m[1])
+                    if amount is not None:put('total',format(amount,'f'),page_no,row)
+                    else:notes.append('价税合计格式不明确，请按原票核对')
             elif re.match(r'^合计',t):
-                values=re.findall(r'¥([-+]?\d+(?:\.\d+)?)',t)
-                if len(values)==2:put('amount',values[0],page_no,row);put('tax',values[1],page_no,row)
+                values=re.findall(r'¥([^¥]+)',t)
+                amounts=[decimal(v) for v in values]
+                if len(amounts)==2 and all(v is not None for v in amounts):
+                    put('amount',format(amounts[0],'f'),page_no,row);put('tax',format(amounts[1],'f'),page_no,row)
+                else:notes.append('合计金额或税额格式不明确，请按原票核对')
         # Locate a genuine item header and assign columns geometrically, so
         # split numeric glyphs and empty discount quantity/price stay in place.
         header=next((r for r in rows if ('项目名称' in r['compact'] or '货物或应税劳务' in r['compact']) and '金额' in r['compact'] and '税额' in r['compact']),None)
@@ -109,7 +121,7 @@ def parse_document(document):
                         values[columns[col][0]]+=cell['text']
                     values={k:compact(v) for k,v in values.items()}
                     if values['name'] and any(values[k] for k in ('amount','tax','quantity','price')):
-                        values['source']={'page':page_no,'y':row['y']};items.append(values)
+                        values['id']='p%d-item%d'%(page_no,len(items)+1);values['source']={'page':page_no,'y':row['y']};items.append(values)
                     elif values['name'] and items and not any(values[k] for k in ('amount','tax','quantity','price','rate')):
                         items[-1]['name']+=values['name']
         else:notes.append('第%d页未识别商品表，需核对'%page_no)

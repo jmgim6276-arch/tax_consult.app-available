@@ -23,6 +23,7 @@
 #include <QFormLayout>
 #include <QDate>
 #include <QMenu>
+#include <QUuid>
 
 inline bool InvoiceBatchReimbursementSettings(QWidget* parent,QJsonObject& settings) {
     QDialog dialog(parent);dialog.setWindowTitle(QStringLiteral("报销单信息设置"));dialog.resize(580,520);auto* layout=new QVBoxLayout(&dialog);auto* form=new QFormLayout;layout->addLayout(form);QMap<QString,QLineEdit*> edits;
@@ -70,11 +71,11 @@ public:
 private:
     void Save(){for(int r=0;r<records.size();++r){auto record=records[r].toObject();auto fields=record.value("fields").toObject();bool changed=false;int c=4;for(const auto& field:InvoiceBatchFields()){const QString value=table->item(r,c++)->text().trimmed();changed|=value!=fields.value(field.first).toString();fields.insert(field.first,value);}record.insert("fields",fields);record.insert("included",table->item(r,0)->checkState()==Qt::Checked);record.insert("reviewed",table->item(r,1)->checkState()==Qt::Checked);if(changed)record.insert("manuallyEdited",true);records[r]=record;}}
     void EditItems(){const int r=table->currentRow();if(r<0)return;auto record=records[r].toObject();QDialog dialog(this);dialog.setWindowTitle(QStringLiteral("商品明细与来源原文"));dialog.resize(900,600);auto* layout=new QVBoxLayout(&dialog);auto* tabs=new QTabWidget(&dialog);auto* grid=new QTableWidget(0,8,tabs);QStringList labels;for(const auto& f:InvoiceBatchFields(true))labels<<f.second;grid->setHorizontalHeaderLabels(labels);
-        for(const auto& value:record.value("items").toArray()){int row=grid->rowCount();grid->insertRow(row);int c=0;for(const auto& f:InvoiceBatchFields(true))grid->setItem(row,c++,new QTableWidgetItem(value.toObject().value(f.first).toString()));}
+        for(const auto& value:record.value("items").toArray()){int row=grid->rowCount();grid->insertRow(row);int c=0;for(const auto& f:InvoiceBatchFields(true))grid->setItem(row,c++,new QTableWidgetItem(value.toObject().value(f.first).toString()));grid->item(row,0)->setData(Qt::UserRole,value.toObject());}
         tabs->addTab(grid,QStringLiteral("商品明细（可修改）"));auto* raw=new QTextEdit;raw->setReadOnly(true);raw->setPlainText(record.value("rawText").toString());tabs->addTab(raw,QStringLiteral("识别原文"));layout->addWidget(tabs);
         auto* row=new QHBoxLayout;auto* add=new QPushButton(QStringLiteral("新增商品"));auto* remove=new QPushButton(QStringLiteral("删除所选商品"));row->addWidget(add);row->addWidget(remove);layout->addLayout(row);connect(add,&QPushButton::clicked,&dialog,[grid]{if(grid->rowCount()<200){int r=grid->rowCount();grid->insertRow(r);for(int c=0;c<8;++c)grid->setItem(r,c,new QTableWidgetItem);}});connect(remove,&QPushButton::clicked,&dialog,[grid]{if(grid->currentRow()>=0)grid->removeRow(grid->currentRow());});
         auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);layout->addWidget(buttons);connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
-        if(dialog.exec()==QDialog::Accepted){QJsonArray items;for(int row=0;row<grid->rowCount();++row){QJsonObject item;int c=0;for(const auto& f:InvoiceBatchFields(true))item.insert(f.first,grid->item(row,c++)->text().trimmed());items.append(item);}record.insert("items",items);record.insert("manuallyEdited",true);records[r]=record;}
+        if(dialog.exec()==QDialog::Accepted){QJsonArray items;for(int row=0;row<grid->rowCount();++row){QJsonObject item=grid->item(row,0)->data(Qt::UserRole).toJsonObject();if(item.value("id").toString().isEmpty())item.insert("id","manual-"+QUuid::createUuid().toString());int c=0;for(const auto& f:InvoiceBatchFields(true))item.insert(f.first,grid->item(row,c++)->text().trimmed());items.append(item);}record.insert("items",items);record.insert("manuallyEdited",true);records[r]=record;}
     }
     QJsonArray records;QTableWidget* table;
 };
