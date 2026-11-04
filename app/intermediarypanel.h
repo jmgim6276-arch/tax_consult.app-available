@@ -1,3 +1,4 @@
+#include "contentcatalog.h"
 #pragma once
 #include "intermediaryrenderer.h"
 #include <QDialog>
@@ -47,7 +48,7 @@ public:
         setObjectName("intermediaryHelpDialog");setAttribute(Qt::WA_DeleteOnClose);setWindowTitle(title);
         auto root=new QVBoxLayout(this);
         auto image=new QLabel(this);image->setObjectName("intermediaryHelpImage");image->setAlignment(Qt::AlignCenter);
-        auto movie=new QMovie(QDir(IntermediaryReport::AssetDirectory()).filePath(topic+".gif"),QByteArray(),this);
+        auto movie=new QMovie(ContentCatalog::Path("animation-intermediary-"+topic,QDir(IntermediaryReport::AssetDirectory()).filePath(topic+".gif")),QByteArray(),this);
         movie->setObjectName("intermediaryHelpMovie");
         const bool ready=movie->isValid();setProperty("animationReady",ready);
         if(ready) {

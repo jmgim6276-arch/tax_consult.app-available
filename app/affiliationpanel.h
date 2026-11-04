@@ -1,3 +1,4 @@
+#include "contentcatalog.h"
 #pragma once
 
 #include "smarttaxengine.h"
@@ -273,7 +274,7 @@ private:
         m_fields["gross"]->setFocus();
     }
     void OpenHelp(int index,const QString& title) {
-        QFile file(":/smart-tax/source-help.json");QString source;
+        QFile file(ContentCatalog::Path("source-help",":/smart-tax/source-help.json"));QString source;
         if(file.open(QIODevice::ReadOnly)) {
             const auto notes=QJsonDocument::fromJson(file.readAll()).object().value("qgkdlg").toArray();
             if(index>=0 && index<notes.size())source=notes.at(index).toString();

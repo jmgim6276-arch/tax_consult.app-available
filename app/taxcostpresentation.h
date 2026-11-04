@@ -1,4 +1,5 @@
 #pragma once
+#include "contentcatalog.h"
 #include "smarttaxengine.h"
 
 // Issue84: wording transcribed from hash-pinned qsfldsdlg.cpp calc1/calc2.
@@ -47,8 +48,16 @@ inline QString Html(const QStringList& lines,int visible=-1) {
     }
     return html+"</body></html>";
 }
-struct Industry { const char* name;double rate; };
+struct Industry { QString name;double rate; };
 inline QList<Industry> Industries(bool income) {
+    const QString key=income?"industry-income":"industry-vat";
+    if(ContentCatalog::Current().entries.contains(key)) {
+        QList<Industry> rows;
+        for(const auto value:ContentCatalog::Document(key).value("entries").toArray()) {
+            const auto item=value.toObject();rows.append({item.value("name").toString(),item.value("value").toDouble()});
+        }
+        return rows;
+    }
     // User's original-table screenshots 210914 / 210924; not current official thresholds.
     if(!income)return {{"农副产品加工",3.5},{"食品饮料",4.5},{"纺织品(化纤)",2.25},{"纺织服装/皮革羽毛(绒)及制品",2.91},
         {"造纸及纸制品业",5},{"建材产品",4.98},{"化工产品",3.35},{"医药制造业",8.5},{"卷烟加工",12.5},{"塑料制品业",3.5},

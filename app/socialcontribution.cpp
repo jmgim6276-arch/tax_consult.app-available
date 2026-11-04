@@ -1,4 +1,5 @@
 #include "socialcontribution.h"
+#include "contentcatalog.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDate>
@@ -78,8 +79,7 @@ bool SocialContributionRules::IsValid() const
 QString SocialContribution::DataPath()
 {
     const QByteArray override=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
-    if(!override.isEmpty())return QFile::decodeName(override);
-    return QCoreApplication::applicationDirPath()+QStringLiteral("/social-contribution/regions.json");
+    return ContentCatalog::Path("social-contribution",override.isEmpty()?QCoreApplication::applicationDirPath()+QStringLiteral("/social-contribution/regions.json"):QFile::decodeName(override));
 }
 
 bool SocialContribution::Load(QList<SocialContributionRules>* regions, QString* error)

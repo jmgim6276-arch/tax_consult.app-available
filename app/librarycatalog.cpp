@@ -1,4 +1,5 @@
 #include "librarycatalog.h"
+#include "contentcatalog.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -54,6 +55,21 @@ bool LibraryCatalog::Load(QString* error)
         ids.insert(entry.id); m_entries.append(entry);
     }
     m_relations = root.value("relatedCategories").toObject();
+    for(auto it=ContentCatalog::Current().entries.constBegin();it!=ContentCatalog::Current().entries.constEnd();++it) {
+        const auto metadata=it.value();
+        if(metadata.value("kind").toString()!="contract")continue;
+        const auto catalog=metadata.value("catalog").toObject();
+        const QString id=catalog.value("replacesId").toString();
+        if(!id.isEmpty())for(int i=m_entries.size()-1;i>=0;--i)if(m_entries.at(i).id==id)m_entries.removeAt(i);
+        LibraryEntry entry;entry.id="published-"+it.key();entry.title=metadata.value("title").toString();
+        entry.collection="contracts";entry.group=catalog.value("group").toString(QStringLiteral("后台发布模板"));
+        entry.category=catalog.value("category").toString(QStringLiteral("合同与收据"));
+        entry.path="@content/"+it.key()+".docx";entry.format="docx";
+        entry.status=ContentCatalog::Available(metadata)?"ready":"withdrawn";
+        entry.note=metadata.value("source").toString();
+        for(const auto value:catalog.value("scenarios").toArray())entry.scenarios<<value.toString();
+        m_entries.append(entry);
+    }
     return true;
 }
 
@@ -85,6 +101,11 @@ QString LibraryCatalog::FilePath(const QString& relative) const
 
 QString LibraryCatalog::FilePath(const QString& relative, const QString& root) const
 {
+    if(relative.startsWith("@content/") && relative.endsWith(".docx")) {
+        const QString key=relative.mid(9,relative.size()-14);
+        const auto entry=ContentCatalog::Current().entries.value(key);
+        return entry.value("kind").toString()=="contract"?ContentCatalog::Path(key):QString();
+    }
     if (relative.isEmpty() || QDir::isAbsolutePath(relative) || relative.contains(':') ||
         relative.contains('\\') || relative.split('/').contains("..")) return QString();
     const QFileInfo file(QDir(m_directory).filePath(relative));

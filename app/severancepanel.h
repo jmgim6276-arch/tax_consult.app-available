@@ -1,5 +1,6 @@
 #ifndef SEVERANCEPANEL_H
 #define SEVERANCEPANEL_H
+#include "contentcatalog.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QButtonGroup>
@@ -33,8 +34,15 @@
 // Issue #60: presentation and the original annual-value input bridge only.
 // The recovered Severance method and its oracle remain independent of this UI.
 namespace SeveranceUi {
-struct WageReference { const char* region; double monthly; };
+struct WageReference { QString region; double monthly; };
 inline QList<WageReference> Wages() {
+    if(ContentCatalog::Current().entries.contains("average-wage")) {
+        QList<WageReference> rows;
+        for(const auto value:ContentCatalog::Document("average-wage").value("entries").toArray()) {
+            const auto item=value.toObject();rows.append({item.value("name").toString(),item.value("value").toDouble()});
+        }
+        return rows;
+    }
     return {{"北京",11937},{"天津",8540},{"河北",6678},{"山西",6997},{"内蒙古",8179},
         {"辽宁",7264},{"吉林",7322},{"黑龙江",7570},{"上海",12434},{"江苏",8254},
         {"浙江",8432.83},{"安徽",7185},{"福建",7535},{"江西",6525},{"山东",7506},
@@ -45,6 +53,11 @@ inline QList<WageReference> Wages() {
 }
 inline QStringList OriginalNotes()
 {
+    if(ContentCatalog::Current().entries.contains("severance-notes")) {
+        QStringList notes;
+        for(const auto note:ContentCatalog::Document("severance-notes").value("notes").toArray())notes<<note.toString();
+        return notes;
+    }
     return {
         QString::fromUtf8(R"SEV(<p>主动辞职是员工基于自身意愿，<strong style="color:#e8e810;font-size:17px;">主动</strong>向用人单位表示解除劳动合同的行为</p>
 <p></p>
@@ -244,7 +257,7 @@ public:
         auto first=new QHBoxLayout;first->setContentsMargins(0,0,0,0);first->setSpacing(12);
         auto area=new QWidget(this);auto areaRow=new QHBoxLayout(area);areaRow->setContentsMargins(0,0,0,0);areaRow->setSpacing(4);
         areaRow->addWidget(new QLabel(QStringLiteral("所在地区"),area));m_region=new QComboBox(area);m_region->setObjectName("severanceRegion");
-        for(const WageReference& wage:Wages())m_region->addItem(QString::fromUtf8(wage.region),wage.monthly);
+        for(const WageReference& wage:Wages())m_region->addItem(wage.region,wage.monthly);
         m_region->setFixedSize(100,26);areaRow->addWidget(m_region);first->addWidget(area);
         const QMap<QString,QString> shortLabels={{"employmentDate",QStringLiteral("入职日期")},{"averageSalary",QStringLiteral("过去12个月平均月工资")},
             {"asOfDate",QStringLiteral("测算日期")},{"lastSalary",QStringLiteral("员工上月工资")}};
@@ -318,7 +331,7 @@ private:
         table->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);table->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         table->setAlternatingRowColors(true);table->setStyleSheet("QTableWidget{background:#FFFFFF;alternate-background-color:#F3F7FC;color:#163A5F;gridline-color:#C7D9EE;font-size:13px;}QHeaderView::section{background:#1768B3;color:white;font-size:13px;padding:2px;}");
         int row=0;for(const WageReference& wage:Wages()) {
-            for(int col=0;col<2;++col){auto item=new QTableWidgetItem(col==0?QString::fromUtf8(wage.region):QString::number(wage.monthly,'f',2));item->setTextAlignment(Qt::AlignCenter);table->setItem(row,col,item);}++row;
+            for(int col=0;col<2;++col){auto item=new QTableWidgetItem(col==0?wage.region:QString::number(wage.monthly,'f',2));item->setTextAlignment(Qt::AlignCenter);table->setItem(row,col,item);}++row;
         }
         table->setFixedHeight(Wages().size()*19+table->horizontalHeader()->sizeHint().height()+4);layout->addWidget(table);
         auto close=new QPushButton(QStringLiteral("关闭"),dialog);close->setObjectName("severanceWageClose");layout->addWidget(close,0,Qt::AlignRight);
@@ -343,7 +356,7 @@ public:
         if(topic<4) {
             QString directory=QString::fromLocal8Bit(qgetenv("SYY_SEVERANCE_HELP_PATH"));
             if(directory.isEmpty())directory=QCoreApplication::applicationDirPath()+QStringLiteral("/severance-help");
-            m_movie=new QMovie(directory+"/"+files.value(topic),QByteArray(),this);m_movie->setObjectName("severanceOriginalMovie");
+            m_movie=new QMovie(ContentCatalog::Path("animation-severance-"+QString::number(topic),directory+"/"+files.value(topic)),QByteArray(),this);m_movie->setObjectName("severanceOriginalMovie");
             if(m_movie->isValid()) {
                 m_movie->jumpToFrame(0);QSize size=m_movie->currentImage().size();size.scale(QSize(964,580),Qt::KeepAspectRatio);
                 m_movie->setScaledSize(size);display->setFixedSize(size);display->setMovie(m_movie);
@@ -352,10 +365,15 @@ public:
         } else {
             delete display;
             auto note=new QLabel(QStringLiteral("根据原版离职说明分步演示"),this);note->setStyleSheet("color:#526D88;font-size:13px;");root->addWidget(note);
-            const QStringList steps=topic==4?QStringList{QStringLiteral("不能胜任工作"),QStringLiteral("经培训或调岗"),
+            QStringList steps=topic==4?QStringList{QStringLiteral("不能胜任工作"),QStringLiteral("经培训或调岗"),
                 QStringLiteral("仍无法胜任"),QStringLiteral("非过错性辞退"),QStringLiteral("测算 N+1 补偿")}:
                 QStringList{QStringLiteral("客观情况发生重大变化"),QStringLiteral("劳动合同无法履行"),
                     QStringLiteral("单位与员工协商"),QStringLiteral("未能就变更内容达成协议"),QStringLiteral("测算 N+1 补偿")};
+            const QString lessonKey="severance-lesson-"+QString::number(topic);
+            if(ContentCatalog::Current().entries.contains(lessonKey)) {
+                steps.clear();for(const auto step:ContentCatalog::Document(lessonKey).value("steps").toArray())steps<<step.toString();
+                if(steps.isEmpty())steps<<QStringLiteral("说明资料暂不可用，请联系客服。");
+            }
             for(int index=0;index<steps.size();++index) {
                 auto label=new QLabel(QString::number(index+1)+QStringLiteral("　")+steps[index],this);label->setObjectName("severanceHelpStep_"+QString::number(index));
                 label->setMinimumHeight(42);m_steps<<label;root->addWidget(label);

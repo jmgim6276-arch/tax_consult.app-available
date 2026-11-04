@@ -1,5 +1,10 @@
 # 当前版本与下次续做
 
+## 2026-11-04 三项桌面源码已整合，组合验证待完成
+
+关联[Issue119](https://github.com/jmgim6276-arch/caishui-suiyue/issues/119)。用户《合并.txt》授权PR164/e885、PR167/67d与PR170/35b；当前已接入三者与必要祖先，排除票据169/171。检查点checkpoint/20261104-accepted-customer-integration，base/局部回退768c4bdf26002888b4088c7f8e2b0fdb064d16a1，整轮回退a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943。代码无冲突；PRODUCT同段保留全竖版与账号v2，current-version历史阶段双方保留。Runtime unchanged:cf7b4aacc220a8c8eab8ae358f53961b4602b9af；现役云02与报告/年薪旧包仍按各自身份，尚无新统一包，不称组合运行通过。下一步受影响模块组合编译/回归与独立整合审查，通过后按授权合入main。客户资料页面视觉仍待用户验收。
+
+
 ## 2026-11-04 三项整合：年薪已接入
 
 Issue119，检查点checkpoint/20261104-accepted-annual-integration，base/局部回退c0a3fbec6ec75d5d9b20c02d5f325ef057b4cc49；固定e885fc50039c018193b75ee6851a05358cb9ec01与报告67d同时保留，仅current-version历史段冲突按双方保留。Runtime unchanged:f6d95c1aee8672870d994c4b5539037fc5a61ceb（原年薪包），新统一运行包未构建；源码受影响模块回归待客户接入后运行。下一步整合客户35b，旧包/部署不变。
@@ -44,6 +49,106 @@ Runtime unchanged：source1b4d793f62074ec3a10828c4424a9e61b065c17d / `checkpoint
 新阶段用户提出Word报告希望全横或全竖，不再混排。当前仅确认方向选择需求，用户询问竖版是否需重排，尚未选定方向/生成前可选方式。静态已定位reportwordwriter.cpp的分节、图形尺寸和表宽逻辑；现有A4、20mm边距下横版表宽约257mm、竖版约170mm，全竖须适配宽表/宽图及分页，不能仅替换方向值或缩小字号。下一步先确定统一方向及方案，再新Issue/隔离分支推进，不在本验收登记中改产品，不改客户管理基于fde7的新树。
 
 原CI fde7 run41016550136为failure（job无steps、日志404，原因未知），本次文档head另查；用户验收不改写CI结果或原未验边界。04作为新报告修改的已验收运行基线保留；文档回退fde7，03/05归档保留，不自动合并/发布/清理。
+
+## 2026-11-04 资料管理简化云端02
+
+关联 [Issue116](https://github.com/jmgim6276-arch/caishui-suiyue/issues/116)/[PR170](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/170)。本条仅部署文档；base/文档回退cf7b4aacc220a8c8eab8ae358f53961b4602b9af，检查点checkpoint/20261104-content-simple-client-deployed-api。Runtime unchanged:cf7b4aacc220a8c8eab8ae358f53961b4602b9af，实际服务30f8b056a95cc033254ba83db13b8333996e1917已上线。完整包Caishui_20261104_content_cloud_02，桌面入口“客户管理云端版_20261104_简化版/启动云端版.cmd”。上一完整包cloud01及候选simple_candidate_01保持，后者manifest9edbd3f7bfbf616e2b80b041829a3b47944b163105f4fc0d4017ec08091bd4cb，EXEd8d10ad98407e6b2b51b5e271c67cf072f754d4268df065088811e2eaa531303。
+
+客户端隔离89P，服务器Linux93P，真实HTTPS后台登录、资料列表/静态样式、数值编辑入口、历史与差异、权限隔离通过；44项原发布版本不变。用户要求部署公钥保留，后续不得自动删除。PR未合并。视觉仍recapture，不宣称用户已验收这轮页面或新桌面入口。下一步用户核对真实界面；需修复时以此运行来源和完整包为基线，不覆盖旧包。
+
+## 2026-11-04 资料升级提示简化候选（上线前记录）
+
+关联 [Issue116](https://github.com/jmgim6276-arch/caishui-suiyue/issues/116)，见[实现与验证记录](content-upgrade-20261104.md)。base/源码回退86af68fca553bddddcaa2aa7d16934b23154976a，检查点checkpoint/20261104-content-upgrade-quiet-api。Runtime pending:checkpoint/20261104-content-upgrade-quiet-api；线上及回退完整包Caishui_20261104_content_cloud_01仍为客户端86af68f、服务5c2ec46，manifest875e7d25c32a5a8794065dd420f94d1344817b5c86e59e5ef674a18efafb7325。此前44项已于11月4日上线，下方旧阶段“未部署”描述仅指当时。
+
+去除日常同步弹窗；实际下载/修复才显示“正在升级”原生不定进度，公开检查静默。生产配置实际编译通过，Qt隔离89P/0F与外发边界通过，收据81d8daafe1d5；服务93P与44项1200模板响应通过。没有本轮视觉截图，独立reviewer为recapture，不算视觉验收通过。本轮未重跑四报告、未更新生产。下一步补齐视觉验证，待恢复已撤销的部署连接后更新后台/collectstatic，再验收候选；已验收云端包保持。
+
+## 2026-11-03 弹窗资料后台客户端候选
+
+关联 [Issue116](https://github.com/jmgim6276-arch/caishui-suiyue/issues/116)，详情见[接入记录](content-admin-client-20261103.md)。base/源码回退61f76a588378a3bc5e849ec32642d86c235bb088，检查点checkpoint/20261103-content-admin-client-api。Runtime pending:checkpoint/20261103-content-admin-client-api；已编译候选不替换已验收云端包f254206。内容清单、固定会话版本、各参数/帮助/动画/客服/DOCX接入已实现；配套服务必须先升级。
+
+实际Qt内容测试4P，隔离发布44项/四类既有参数读取器/9模板填充通过，配套服务88P；完整业务/account helper85P/0F，真实公开/私有内容下载和数据外发边界通过，收据563fa8280b32，0截图。本轮未重跑四报告导出。浏览器/native控制不可用，新增后台视觉与人工验收待补齐，独立复核recapture；不能使用旧登录截图证明本轮。旧 `Caishui_20261103_customer_cloud_01` 继续作为现行及回退包，无生产数据改动。下一步核对源码PR，再补齐视觉验收和授权服务器连接，部署后才发行客户端。
+
+## 2026-11-02 登录local03运行证据与待手工验收
+
+关联[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[反馈110](https://github.com/jmgim6276-arch/caishui-suiyue/issues/110)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)。本次仅收录证据与[表面说明](../.impeccable/surfaces/account-login-shell-20261102.md)，base/文档回退f254206a8715f423868695a5c6e7152e1561ca24，检查点checkpoint/20261102-customer-login-runtime-evidence-api；不重编程序。Runtime unchanged:f254206a8715f423868695a5c6e7152e1561ca24，完整包仍为待完成手工验收的候选，不能因文档提交改为整体verified。
+
+固定包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261102_customer_login_local_03`，source/executableSource f254206a8715f423868695a5c6e7152e1561ca24、service345314934a243a266889b0eebf2c71e75c5444f4；manifest bfd10ce8db508c5eaa450708f6fa54cb77b62759baa7888f9ed1392f35c76207，EXE adce822fe99cd7cf725a432fa1a2c5c4f06bb7610a58d41db7285b43cb23ac20。Qt5.9/MinGW5.3 i686 Release-O2 business_engine/account_client/account_local_rehearsal，无test入口；继承固定报告04资料/worker/PPT/503资源，baseManifest810b52040003bb8b34990b1d1f44c7e3af8a00d6c7f8356a7bd8ef9efc20e6a0。5619项运行前及初次运行后bytes/hash/固定checkpoint全P，收据build/login-package-03-before.json及after-initial-runtime.json；后者不是正常退出后的回执。
+
+用户已手动正常关闭旧03，确认原client/listener消失后建立原DB/WAL/owner凭据/DPAPI基线。实际prepare只读复制原19表并在新state迁移，完整性/自然键/权益试用/密码hash/同用户安装身份保持；旧源在prepare、初次启动、API/后台处理及测试收尾后均全项不变。包内START已实际启动新client22280/owned service7096，OS标题“财税分析工具 · 登录”、响应正常，后台login/CSS均200。当前新窗口仍运行，未强行结束。新桌面入口`C:/Users/22865/Desktop/客户管理登录界面验收_20261102/启动客户管理.cmd`已建，尚未实际从该入口重启。
+
+实际新副本中仅自建合成QA账号走register201/login200/feedback201；真实HTTP后台CSRF登录、反馈列表、原文只读、状态/备注保存及actor/time+1条审计通过。QA账号现已正常停用，试用和密码未重置，已处理反馈及审计保留。暂存DPAPI测试fixture未写入live profile，执行脚本已禁用，不把API登录称为界面密码登录。私有回执build/runtime-03-evidence/，不提交账号、令牌、库或含电话二维码截图。
+
+F1/F2的第二轮5图已获批准并一次完成，原reviewer结论ship仅覆盖返回按钮裁切与提示色，5图无可见回归；contact按来源/布局等价复用。两轮共11图/最终6状态，截图预算结束。最终索引SHA8c1180f31fc63d78132ded1ce62e43c0f782ab9df4970efb4f9a702787742ff0，helper07e237e1b991e6ea653ac2c196a715d64f99dabc3340f212ae27626a180befa5；完整business/account helper85P/0F，prepare22P及实际Qt/Python DPAPI互通独立记账。本轮未重跑四报告，其实际导出仍属于85f/86P。f254实际三项CI success；服务345仍两success/一旧并发429 failure，原因未定。
+
+下一步：用户正常关闭当前新登录窗后，核launcher client exit0/自有服务停止/端口释放，再从桌面入口原样重开，不注入凭据或改记住选择；真实UI输入/勾选记住后的重启、GUI退出和旧03重开仍需实际操作。Computer Use native pipe不可用（os error2），CUA亦无可用app/browser，未改用自制UI控制。实现已提交，完整手工验收未完成。旧03/local01/02保留；原03此次5608文件hash一致，但旧manifest缺sourceCheckpoint使当前通用门禁失败，不能写全门禁通过。完整回退仍下方旧03及其原外部state；scm.uf-tree.com仅后续目标，未部署/DNS/生产迁移/合并/客户发行。本地annotated tag与远端checkpoint分支分别核验，远端分支不是tag，接口限制沿用已披露例外。
+
+## 2026-11-02 登录界面F1/F2修复候选
+
+同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退170009a5c0e1c07a47435de72bdc05339fb8df64，拟检查点checkpoint/20261102-customer-login-visual-api。协调已独立关闭原prepare P2并实跑22P，170009a三项CI实际success。按固定plan-v2获批首轮6PNG，helper82P/0F（省略此前已验4报告），输出build/customer-v2-verification/bd38ab298250；全部逐张查看，索引.impeccable/review/login-shell-20261102-round1/index.json SHA2f8eeeb8fd8c61cd01158f3231f7134d36f7b3a7a70640391b496e7b4fbc5c2a，helper/EXE/app来源与下方记录不变，非实际EXE/后台/报告截图。
+
+fresh impeccable_finish_reviewer独立结论fix，仅F1客服返回按钮被祖先viewport裁9px、F2原生提示色#8e949d对白3.06:1。已保留原6图与报告build/impeccable-finish-review-round1.md，不自行追加截图。先补祖先可见区域检查，原UI真实helper81P/1F红测在ed9112d00c82/receipt.json；现将客服返回移到滚动外footer、该页反馈116高，保207px二维码；Qt5.9私有原生编辑子类仅空且无IME预编辑时绘制不透明#596572提示（对白计算5.95:1），保正文/选择/密码遮罩/焦点/只读禁用及无障碍描述。
+
+新完整business/account helper85P/0F、0图，收据build/customer-v2-verification/5041d5f72a47，含新增手机/反馈IME提交、选择、只读/禁用与祖先几何；本轮未重跑4报告，原86P/实际四报告仍属于85f。新实际Release EXE adce822fe99cd7cf725a432fa1a2c5c4f06bb7610a58d41db7285b43cb23ac20、helper07e237e1b991e6ea653ac2c196a715d64f99dabc3340f212ae27626a180befa5；编译无QtTest生产入口。仅私有UI及定向测试改变，授权/业务算法/服务345和prepare身份修复不变。
+
+local02已组且当前门禁5619项全P，source170009a/app85f/service345，manifest d73bbe7166b1a2232b081db2d9fba0776fba167aeaad3355c668673b9f6d0451、EXEd1f064…；因UI修复后续另组local03，02保留不覆盖。实际包prepare对占用18787明确拒绝，未创建新state，旧listener4360保留；原03当前只读5608文件hash全匹配，但旧manifest缺sourceCheckpoint使当前门禁失败，不能称此次通用全P、不改原包。Runtime pending:checkpoint/20261102-customer-login-visual-api；下一步固定新head/替换5图计划与contact复用证据交协调，获准后一次替换并交原reviewer评分，再documenter/新包实际启动和旧03隔离。原03/生产/DNS/合并/客户发行不变。
+
+## 2026-11-02 登录副本桌面身份保持修复候选
+
+同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退0739ff917495ab28a39f13478273f2e5e11e4e89，拟检查点checkpoint/20261102-customer-desktop-identity-api。协调Spec实证P2：已有目标DPAPI缺失后prepare仍复用，AccountClient会当新安装。原14项中的缺失/损坏2F保留build/login-test/prepare-identity-red.log。
+
+首次目标发布前始终有可由当前Windows用户读取的DPAPI：有源则核origin/protocol/UUID/secret保留原installation，无源仅初始化未登记安装身份、不含账号或token。seal记录稳定origin+installation+device_secret摘要；复用必须有有效文件且身份匹配，缺失/损坏/跨origin/换identity/旧seal缺件明确拒绝并保留，不自动重导入03。正常refresh轮换、记住勾选变化或退出只改变凭据，不改变身份，不能以整文件hash拦截。
+
+prepare现22P/0F，含首次无源、复制后/初次初始化后丢文件、损坏源/目标、不同origin/身份/缺seal、正常token/退出/不记住与元数据自然键/失败隔离。真实合成e90919表/当前用户DPAPI经固定345 Django迁移再P，收据build/login-prepare-integration/5d63dba3a6ce；额外实际Qt5.9/32位AccountStore读取Python DPAPI、写refresh、退出/取消记住后Python继续核seal三项通过，证据build/identity-interop，非跨机器承诺。
+
+app/相对85f910b520d3f275fbc150d5604e886172734768仍零差异，实际EXEd1f06441b7cff78c14513d37e83c4874d80bd9714c28c98b4326db235666d5c2、helper88b804f31d7f9e940b94c5a6d5405801f673be124edde4274a7431a2c415ed95及原86P/四报告证据保持，不重编/重拍。Runtime pending:checkpoint/20261102-customer-desktop-identity-api；local01失败冻结，local02待以新固定源码/检查点另组和前后校验。现0图，下一步送协调固定head复审P2和核六图计划；原03/生产/域名/合并/客户发行不变。
+
+## 2026-11-02 登录包源码清单修复候选
+
+同[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[Draft PR168](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/168)，base/源码回退85f910b520d3f275fbc150d5604e886172734768，拟检查点checkpoint/20261102-customer-login-package-api。仅私有stage脚本与阶段文档；app/相对85f无变化，实际EXE仍85f/d1f06441b7cff78c14513d37e83c4874d80bd9714c28c98b4326db235666d5c2，helper88b804f31d7f9e940b94c5a6d5405801f673be124edde4274a7431a2c415ed95，原86P/四报告及源码审查对象不变。源码85f三项CI实际success。
+
+local01在新目录组出5619项，manifest c46e12fe77e4d658e4992fd83433e9676e04928b21a6f46305478b7e38077cd7，通用前验文件hash均匹配但因missing-runtime-checkpoint失败，证据build/login-package-01-before.json保留，01冻结不交付。原因是清单漏sourceCheckpoint字段，并非缺少实际运行验收标签；stage新增必填checkpoint、验证标签解引用与source一致后写入清单。Runtime pending:checkpoint/20261102-customer-login-package-api，新local02另组/前后验证，不能改01清单掩盖失败。
+
+真实合成e909 19表+同用户DPAPI，经01内固定345 Django迁移到独立目标、精确自然键/旧行/权益/密码hash/完整性/重复复用均通过，收据build/login-prepare-integration/2a9d9e42731c/receipt.json；不涉及原03。当前原03仍占18787，未动其进程/数据。截图0张，等待协调85f源码结果和六图计划核定；生产/合并/用户验收/新包真实启动均未完成。旧03完整回退保持。
+
+## 2026-11-02 启动登录与我的页面候选
+
+关联[Issue109](https://github.com/jmgim6276-arch/caishui-suiyue/issues/109)/[反馈110](https://github.com/jmgim6276-arch/caishui-suiyue/issues/110)，固定base/源码回退44407af5052ccf56292f1d4b1a36eb52f8ed5440，新树/分支customer-login-shell-20261102/codex/customer-login-shell-20261102，Draft叠PR165及报告04前序依赖，不含后来的年薪/报告Word修改。检查点checkpoint/20261102-customer-login-shell-api，Runtime pending；旧03仍为下方已核完整回退，未改旧包/库/DPAPI。服务345314934a243a266889b0eebf2c71e75c5444f4/Draft PR111已获协调固定head审查及隔离Qt联调许可。
+
+新增独立启动登录/注册、保留名称的记住密码、四项账号信息/200码点反馈/客服图/退出；只有验证成功才创建业务主窗，退出和401销毁旧输入后返回登录，support无业务授权/设备名额，登录前公共客服仅二维码。小Qt69P为中间证据，最终全business Qt86P含四份合成财税HTML/PPTX实际导出，prepare故障/保留12P含精确元数据自然键校验；失败日志保留。图片只在私有本机包，原像素与真实二维码保留。接口、生命周期、图片及新state副本方案见[实施记录](customer-login-shell-20261102.md)。当前旧03仍占18787，不接管现有进程；新副本/新包/视觉/实际入口尚未完成。下一步固定源码送审与六图预算核定，再完成独立新包运行及原03隔离证明。服务345真实CI两success/一failure（旧并发注册429/429），原因未定；生产目标scm.uf-tree.com未部署，Draft未合/未客户发布；远端checkpoint分支非tag的接口限制如旧记录。
+
+## 2026-10-30 客户管理v2本机验收03收尾
+
+关联[Issue105](https://github.com/jmgim6276-arch/caishui-suiyue/issues/105)/[Draft PR165](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/165)，文档检查点checkpoint/20261030-customer-local-delivery-api，base/文档源码回退85df77c491edd07756d57fc9cf3ca5087e7a9793。Runtime verified且不随文档head改变：完整包source85df77c491edd07756d57fc9cf3ca5087e7a9793，实际EXE source85a828325767442c7d231565066b50e20b6f2ea8，服务e9096c61334915ad5bf082c4009741a53e9a8590。独立包C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261030_customer_v2_local_03，manifest b5222565e1bed966ff31d12401de11c06bcfe64afd6f2231a18bbf2089fd1125，EXE9d146b0993302a1f2122cbe2199ee7a08e21db4a0e1b1d72a4737b9dd6fb1773。Qt5.9/MinGW5.3 i686 Release-O2，actual business_engine/account_client/account_local_rehearsal；EXE无QtTest/report_test_entry，无ffloat-store。继承报告04清单program资料/worker/PPT/503资源，未混未整合年薪/Word方向修改。
+
+固定5608项前验、正常运行后、桌面实际入口后均通过。实际主窗口两次启动/响应/WM_CLOSE→launcher exit0、后台login/CSS200；复用失败02状态的owner凭据文件/密码hash及非空试用期限不变，非splash冒充主窗。桌面新入口C:/Users/22865/Desktop/客户管理本机验收_03_20261030/启动客户管理.cmd，亦实际两次开启精确主窗并正常关闭；首次创建独立owner后重复启动保持，不在日志/GitHub输出凭据。退出后本次服务停止、18787不留监听。隔离SQLite backup→restore19表，计数、授权/试用、owner hash、integrity及foreign_key均通过，非生产恢复。
+
+账号服务44P、Qt全链62P含4报告导出、启动器6P、流程11P分别记账；85a helper仅注册/已登录×1248×828/1360×860四图一次完成并全看，脚本更新不重拍，无实际EXE/后台/报告新增截图。协调固定head源码续审关闭发现；最终包协调独立核验与用户试用结论另记。所有私有证据在artifacts/customer-management-implementation-20261030，具体凭据及已保留失败见[实施记录](customer-management-v2-20261030.md)。local01/02保留不交付，原04/年薪入口与完整回退保持。
+
+本包仅当前电脑的loopback隔离验收，不能复制为跨电脑客户包。scm.uf-tree.com仅后续目标，未部署/改生产库或DNS，社保独立后台来源及现役部署身份仍未知。PR165/106 Draft未合；85df真实CI两项failure原因未知，本次文档head另核。GCM受限的远端checkpoint均为分支非tag、本地annotated tag保留，远端tag待补。协调已独立逐项核5608文件bytes/hash零差异、读恢复与桌面两次正常关闭回执，核定固定local03可供用户本机内部验收；用户尚未试用。实际上云另核服务器身份/备份/升级/容量，不因本机通过自动合并或发布。
+
+## 2026-10-30 客户管理Windows本机启动适配
+
+同Issue105/Draft PR165，base/源码回退2bce172beb630c3fb36b759a824efff37afa3e3a，检查点checkpoint/20261030-customer-local-runtime-api。local02完整前验5608通过，但真实启动两次均因PID就绪超时、未起主EXE，smoke-evidence-02保留；失败期间owner与凭据持久保留，未改旧包。新真实子进程测试证实venv redirector PID与Python进程不同，另真实HTTP检查admin CSS404。先保2红失败再改用真实解释器+同venv依赖路径，PID/Job归属与bind记录一致；仅loopback启动器提供StaticFilesHandler。组包从固定Git对象取启动器，并核EXE复制前后不变。
+
+启动器定向6P/0F，包含真实进程PID和真实HTTP静态资源；app与85a仍无差异，原62P、EXE9d146b及helper77988e2b/85a四图证据保持，未重编/重拍。Runtime pending:checkpoint/20261030-customer-local-runtime-api，新local03待组及实际启动/关闭/重复持久状态/前后全项验证。local01/02冻结不交付，完整回退仍原报告04。下一步固定head续审并完成local03证据；无生产/合并/客户发行。
+
+## 2026-10-30 客户管理启动器身份修复与有限视觉
+
+同Issue105/Draft PR165，base/源码回退85a828325767442c7d231565066b50e20b6f2ea8，检查点checkpoint/20261030-customer-launcher-identity-api。协调Spec指出预检端口释放后可能被foreign服务抢占，单health200不足以证明本child就绪；真实隔离foreign HTTP200红测1F已保留。现child真实bind后在ACL状态路径原子写本次随机nonce/PID/port，父进程核对且检查存活，启动前清旧ready、启动后持续监控，仅终止自有client/server。4项启动器定向测试通过，缺/旧/错ready、服务退出、过早正常退出不可冒充startup通过。
+
+产品代码未变，实际EXE仍源于85a，SHA9d146b0993302a1f2122cbe2199ee7a08e21db4a0e1b1d72a4737b9dd6fb1773；helper77988e2b0d36d4924154878bdeb3befd7cf93488cd3c67cb99dd20a451356819。已按协调批准一次4PNG全部捕获并逐张实际查看：9823b840e07d，注册/已登录×1248×828与1360×860、96DPI/DPR1；无裁切或泄密。只属85a的Qt helper四态，不是实际EXE截图或全产品视觉；脚本变更不重拍。该轮58P/0F只省略已跑的4报告导出，前次全62P/4实际报告证据保持。
+
+local01 source85a已组清单5608项、manifest95d2357a14960ee774adf797c5e98b9c4a4c9cc20b8fab22e1fb78958ea81532；因启动器问题冻结保留不交付。Runtime pending:checkpoint/20261030-customer-launcher-identity-api，新local02待组/前后验证。PR165原85a GitHub两个regression-checks failure、原因未知，本head另核。下一步固定修复head续审并验证local02启动/退出/重复启动持久状态和完整包身份；不部署/合并/客户发行。
+
+## 2026-10-30 客户管理v2私有桌面候选
+
+关联[Issue105](https://github.com/jmgim6276-arch/caishui-suiyue/issues/105)，新树分支codex/customer-management-report04-20261030、固定base/源码回退fde7e302526f496427ca3fc0a86ee4ca02c9d075，PR目标codex/report-center-customer-template-20261029及报告04前序未合依赖保持，不含PR164年薪或后来报告方向修改。拟检查点checkpoint/20261030-customer-desktop-v2-api。仅账号私有Client/Widget、定向tests/docs、新增customer-v2-*隔离脚本；无WorkAuthorization/MainWindow/moduleIds/.pro/全局样式改变。
+
+固定服务e9096c61334915ad5bf082c4009741a53e9a8590/[Draft PR106](https://github.com/jmgim6276-arch/caishui-suiyue/pull/106)，不是本仓历史四设备backend。实现v2手机号/一次24小时试用提示、两设备、后台换机/重注册、非空密码且无128位截断、64KiB JSON预算和旧DPAPI迁移。[本阶段记录](customer-management-v2-20261030.md)说明接口、真实测试和边界。
+
+完整账号业务helper与实际本机主程序Qt5.9/MinGW5.3 Release-O2已编，最终62P/0F（58功能+4无图几何）含4份匿名HTML/PPTX导出和无财务标记上传，几何为1248×828/1360×860、96DPI/DPR1；0图。内部组包/脚本/视觉尚待核定，Runtime pending:checkpoint/20261030-customer-desktop-v2-api。未连接生产scm、未迁移真实库或发布；旧报告04/年薪包不变，04 source1b4d793f62074ec3a10828c4424a9e61b065c17d及其清单保持，仍为完整运行回退。
+
+服务e909 GitHub checks三个failure原因未知；本桌面head CI另核。GCM无非交互凭据，连接器无tag写接口，协调ACK以固定SHA+远端checkpoint分支记录，annotated tag仅本地且远端tag待补，不把分支冒称tag。下一步固定新head审查与独立候选前后校验，通过无图几何后提交精确四图计划核定；不合并/部署/客户发行。
 
 ## 2026-10-30 核对流程修复04内部验收收尾
 

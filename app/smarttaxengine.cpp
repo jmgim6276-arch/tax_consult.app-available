@@ -1,4 +1,5 @@
 #include "smarttaxengine.h"
+#include "contentcatalog.h"
 #include "historicaltaxcalculations.h"
 #include "smarttaxreports.h"
 #include "smarttaxrestoration.h"
@@ -284,6 +285,8 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         if (candidate.id==request.scenarioId) { scenario=candidate; break; }
     if (scenario.id.isEmpty()) return Error(r,"", "未找到此计算场景。");
     r.title=scenario.title; r.basis=scenario.basis; r.source=scenario.source;
+    const QString contentVersion=ContentCatalog::VersionId();
+    if(!contentVersion.isEmpty())r.source+=QStringLiteral("；后台资料版本：")+contentVersion;
     if (request.unit!=SmartTaxRequest::Yuan && request.unit!=SmartTaxRequest::TenThousandYuan)
         return Error(r,"", "金额单位无效，请选择元或万元。");
     QMap<QString,double> v;
