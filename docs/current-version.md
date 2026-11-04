@@ -1,6 +1,12 @@
 # 当前版本与下次续做
 
-## 2026-11-04 资料升级提示简化候选
+## 2026-11-04 资料管理简化云端02
+
+关联 [Issue116](https://github.com/jmgim6276-arch/caishui-suiyue/issues/116)/[PR170](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/170)。本条仅部署文档；base/文档回退cf7b4aacc220a8c8eab8ae358f53961b4602b9af，检查点checkpoint/20261104-content-simple-client-deployed-api。Runtime unchanged:cf7b4aacc220a8c8eab8ae358f53961b4602b9af，实际服务30f8b056a95cc033254ba83db13b8333996e1917已上线。完整包Caishui_20261104_content_cloud_02，桌面入口“客户管理云端版_20261104_简化版/启动云端版.cmd”。上一完整包cloud01及候选simple_candidate_01保持，后者manifest9edbd3f7bfbf616e2b80b041829a3b47944b163105f4fc0d4017ec08091bd4cb，EXEd8d10ad98407e6b2b51b5e271c67cf072f754d4268df065088811e2eaa531303。
+
+客户端隔离89P，服务器Linux93P，真实HTTPS后台登录、资料列表/静态样式、数值编辑入口、历史与差异、权限隔离通过；44项原发布版本不变。用户要求部署公钥保留，后续不得自动删除。PR未合并。视觉仍recapture，不宣称用户已验收这轮页面或新桌面入口。下一步用户核对真实界面；需修复时以此运行来源和完整包为基线，不覆盖旧包。
+
+## 2026-11-04 资料升级提示简化候选（上线前记录）
 
 关联 [Issue116](https://github.com/jmgim6276-arch/caishui-suiyue/issues/116)，见[实现与验证记录](content-upgrade-20261104.md)。base/源码回退86af68fca553bddddcaa2aa7d16934b23154976a，检查点checkpoint/20261104-content-upgrade-quiet-api。Runtime pending:checkpoint/20261104-content-upgrade-quiet-api；线上及回退完整包Caishui_20261104_content_cloud_01仍为客户端86af68f、服务5c2ec46，manifest875e7d25c32a5a8794065dd420f94d1344817b5c86e59e5ef674a18efafb7325。此前44项已于11月4日上线，下方旧阶段“未部署”描述仅指当时。
 
