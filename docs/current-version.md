@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-04 资料升级提示简化候选
+
+关联 [Issue116](https://github.com/jmgim6276-arch/caishui-suiyue/issues/116)，见[实现与验证记录](content-upgrade-20261104.md)。base/源码回退86af68fca553bddddcaa2aa7d16934b23154976a，检查点checkpoint/20261104-content-upgrade-quiet-api。Runtime pending:checkpoint/20261104-content-upgrade-quiet-api；线上及回退完整包Caishui_20261104_content_cloud_01仍为客户端86af68f、服务5c2ec46，manifest875e7d25c32a5a8794065dd420f94d1344817b5c86e59e5ef674a18efafb7325。此前44项已于11月4日上线，下方旧阶段“未部署”描述仅指当时。
+
+去除日常同步弹窗；实际下载/修复才显示“正在升级”原生不定进度，公开检查静默。生产配置实际编译通过，Qt隔离89P/0F与外发边界通过，收据81d8daafe1d5；服务93P与44项1200模板响应通过。没有本轮视觉截图，独立reviewer为recapture，不算视觉验收通过。本轮未重跑四报告、未更新生产。下一步补齐视觉验证，待恢复已撤销的部署连接后更新后台/collectstatic，再验收候选；已验收云端包保持。
+
 ## 2026-11-03 弹窗资料后台客户端候选
 
 关联 [Issue116](https://github.com/jmgim6276-arch/caishui-suiyue/issues/116)，详情见[接入记录](content-admin-client-20261103.md)。base/源码回退61f76a588378a3bc5e849ec32642d86c235bb088，检查点checkpoint/20261103-content-admin-client-api。Runtime pending:checkpoint/20261103-content-admin-client-api；已编译候选不替换已验收云端包f254206。内容清单、固定会话版本、各参数/帮助/动画/客服/DOCX接入已实现；配套服务必须先升级。

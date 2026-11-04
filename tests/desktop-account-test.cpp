@@ -30,10 +30,26 @@
 #include <QTextCursor>
 #ifdef CAISHUI_ACCOUNT_CLIENT
 #include "accountsessionflow.h"
+#include "contentsync.h"
 #include "mainwindow.h"
 #include "businessanalysiscontroller.h"
 #include "smarttaxworkspace.h"
 #include <QStackedWidget>
+class UpgradeObserver : public QObject {
+public:
+    int shown=0;
+    bool presentationOk=true;
+    bool eventFilter(QObject* object,QEvent* event) override {
+        auto* dialog=qobject_cast<QProgressDialog*>(object);
+        if(dialog && event->type()==QEvent::Show && dialog->objectName()=="contentUpgradeProgress") {
+            ++shown;
+            presentationOk &= dialog->windowTitle()==QStringLiteral("正在升级")
+                && dialog->labelText()==QStringLiteral("正在升级，请稍候…")
+                && dialog->minimum()==0 && dialog->maximum()==0;
+        }
+        return false;
+    }
+};
 class CountingAdapter : public BusinessAnalysisAdapter {
 public:
     int calls = 0;
@@ -165,6 +181,27 @@ int main(int argc, char** argv) {
         dialog.findChild<QLineEdit*>("accountPassword")->setText("1");
         forms->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); client.Check(); Wait(client);
         passed &= Check(client.HasSession() && policy.Allows("smart-tax") && policy.Allows("financial-statements"), "real form login accepts one character password");
+#ifdef CAISHUI_ACCOUNT_CLIENT
+        {
+            UpgradeObserver observer; app.installEventFilter(&observer);
+            QTemporaryDir content; QString error;
+            passed &= Check(SyncWorkspaceContent(client,content.path(),&error,true) && observer.shown==0,
+                "public content check has no synchronization dialog");
+            passed &= Check(SyncWorkspaceContent(client,content.path(),&error) && observer.shown==1 && observer.presentationOk,
+                "actual private update shows indeterminate upgrade activity");
+            passed &= Check(SyncWorkspaceContent(client,content.path(),&error) && observer.shown==1,
+                "valid cached content enters silently without update dialog");
+            const auto entries=ContentCatalog::Current().entries;
+            for(auto it=entries.constBegin();it!=entries.constEnd();++it) {
+                if(it.key()=="support-config")continue;
+                QFile corrupt(content.path()+"/"+it.value().value("sha256").toString());
+                corrupt.open(QIODevice::WriteOnly);corrupt.write("damaged");corrupt.close();break;
+            }
+            passed &= Check(SyncWorkspaceContent(client,content.path(),&error) && observer.shown==2,
+                "damaged cache repairs through upgrade activity");
+            app.removeEventFilter(&observer);ContentCatalog::Reset();
+        }
+#endif
         passed &= Check(!client.Info().value("account_id").toString().isEmpty() && client.Info().value("device_limit").toInt()==2, "opaque account id and two device contract");
         AccountStore store(stateDir); QJsonObject saved; store.Read(&saved); installation=saved.value("installation_id").toString();
         passed &= Check(saved.value("protocol_version").toInt()==2 && !saved.contains("password") && !saved.contains("account_id"), "DPAPI v2 state excludes password and account id");

@@ -42,7 +42,7 @@ def fixture_data(state, port):
     from contentcatalog import services as content_services
     for key, kind in (("support-config", "support"), ("help-fixture", "help")):
         draft = ContentDraft.objects.create(key=key, kind=kind, title="Synthetic content",
-            source="Synthetic content protocol fixture", document={"contactText": "Synthetic support"})
+            source="Synthetic content protocol fixture", document={"contactText": "Synthetic " + key})
         fingerprint = content_services.snapshot(draft)[2]
         content_services.review(owner, draft.pk, fingerprint, "Synthetic review")
         content_services.publish(owner, draft.pk, fingerprint, "Synthetic publication")
@@ -239,6 +239,7 @@ def main():
                            no_financial_marker_sent=not observed['financial_marker_sent'],
                            capture_count=len(list(state.glob('*.png'))))
             receipt['content_downloads_observed'] = sum(path.startswith('/api/v2/content/versions/') for path in observed.get('paths', []))
+            # paths records distinct URLs, not the number of downloads/cache repairs.
             receipt['passed'] = result.returncode==0 and receipt['json_field_allowlist_verified'] and receipt['no_financial_marker_sent'] and receipt['content_downloads_observed'] == 2
     finally:
         if server is not None:

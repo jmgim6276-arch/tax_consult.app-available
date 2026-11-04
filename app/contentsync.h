@@ -15,9 +15,9 @@
 
 inline bool SyncWorkspaceContent(AccountClient& client,const QString& directory,QString* error,bool publicOnly=false)
 {
-    QProgressDialog progress(QStringLiteral("正在核对已发布资料…"),QString(),0,0);
-    progress.setWindowTitle(QStringLiteral("同步软件资料"));progress.setMinimumDuration(0);
-    progress.setWindowModality(Qt::ApplicationModal);progress.show();
+    // Routine manifest/cache verification is silent. Show activity only when
+    // an authenticated workspace really needs new or repaired content.
+    std::unique_ptr<QProgressDialog> progress;
     auto fetch=[&](const QString& path,AccountReply* reply) {
         for(int attempt=0;attempt<3;++attempt) {
             std::unique_ptr<AccountTransport> request(client.ContentRequest(path,nullptr));
@@ -49,12 +49,22 @@ inline bool SyncWorkspaceContent(AccountClient& client,const QString& directory,
         if(!ContentCatalog::Available(entry))continue;
         total+=entry.value("bytes").toInt();
         if(total>128*1024*1024) { *error=QStringLiteral("资料总量超过限制，请联系客服。");return false; }
-        progress.setLabelText(QStringLiteral("正在核对资料：%1").arg(entry.value("title").toString()));
         QFile cached(directory+"/"+entry.value("sha256").toString());
         bool valid=cached.open(QIODevice::ReadOnly) && cached.size()==entry.value("bytes").toInt()
             && QString::fromLatin1(QCryptographicHash::hash(cached.readAll(),QCryptographicHash::Sha256).toHex())==entry.value("sha256").toString();
         cached.close();
         if(valid)continue;
+        if(!publicOnly && !progress) {
+            progress.reset(new QProgressDialog(QStringLiteral("正在升级，请稍候…"),QString(),0,0));
+            progress->setObjectName(QStringLiteral("contentUpgradeProgress"));
+            progress->setWindowTitle(QStringLiteral("正在升级"));
+            progress->setCancelButton(nullptr);
+            progress->setMinimumDuration(0);
+            progress->setMinimumWidth(360);
+            progress->setWindowModality(Qt::ApplicationModal);
+            progress->setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint);
+            progress->show();
+        }
         AccountReply payload;
         if(!fetch(entry.value("url").toString(),&payload) || !ContentCatalog::SavePayload(directory,entry,payload.body)) {
             *error=QStringLiteral("资料下载或校验失败：%1。请重新登录。").arg(entry.value("title").toString());return false;
