@@ -175,3 +175,7 @@ HEADERS += reportbatchimport.h reportbatchpanel.h reportinvoicebatch.h
 RESOURCES += reportcenter.qrc
 
 HEADERS += integratedreportblocks.h historicalreportblocks.h
+
+# Issue118: private invoice batch processing resources.
+HEADERS += invoicebatchcompletion.h invoicebatchtasks.h
+RESOURCES += invoicebatch.qrc

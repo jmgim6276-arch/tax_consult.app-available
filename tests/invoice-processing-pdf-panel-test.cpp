@@ -6,6 +6,31 @@
 class PdfPanelTest : public QObject {
     Q_OBJECT
 private slots:
+    void dataWorkerPublishesXlsxAndRejectsChangedSource() {
+        QTemporaryDir dir;QVERIFY(dir.isValid());const QString source=dir.filePath("source.pdf");
+        {QPdfWriter writer(source);QPainter painter(&writer);painter.drawText(100,100,"Synthetic invoice");}
+        QFile f(source);QVERIFY(f.open(QIODevice::ReadOnly));const QString hash=QString::fromLatin1(QCryptographicHash::hash(f.readAll(),QCryptographicHash::Sha256).toHex());f.close();
+        const QJsonArray inputs{QJsonObject{{"path",source},{"sha256",hash}}};
+        WorkAuthorization auth(false);InvoiceBatchTasks tasks(this);tasks.SetRuntime(QString::fromLocal8Bit(qgetenv("INVOICE_BATCH_RUNTIME")));
+        bool finished=false;QString error,output;QJsonArray records;
+        tasks.Start(QJsonObject{{"operation","recognize"},{"inputs",inputs}},&auth,[]{return true;},[&](const QJsonObject& r,const QString&){records=r.value("records").toArray();finished=true;},[&](const QString& e){error=e;finished=true;});
+        QTRY_VERIFY(finished);QVERIFY2(error.isEmpty(),qPrintable(error));QCOMPARE(records.size(),1);
+        finished=false;
+        QJsonObject request{{"operation","excel"},{"inputs",inputs},{"records",records},{"destinationDirectory",dir.path()}};
+        tasks.Start(request,&auth,[]{return true;},[&](const QJsonObject&,const QString& p){output=p;finished=true;},[&](const QString& e){error=e;finished=true;});
+        QTRY_VERIFY(finished);QVERIFY2(error.isEmpty(),qPrintable(error));QVERIFY(QFileInfo(output).size()>0);
+        QFile xlsx(output);QVERIFY(xlsx.open(QIODevice::ReadOnly));QCOMPARE(xlsx.read(2),QByteArray("PK"));
+        QVERIFY(f.open(QIODevice::Append));f.write("changed");f.close();finished=false;
+        tasks.Start(request,&auth,[]{return true;},[&](const QJsonObject&,const QString&){QFAIL("Changed source published");},[&](const QString& e){error=e;finished=true;});
+        QTRY_VERIFY(finished);QVERIFY(!error.isEmpty());QCOMPARE(QDir(dir.path()).entryList({QStringLiteral("票据处理_*")},QDir::Dirs).size(),1);
+    }
+    void reviewPreservesEditsAndParticipation() {
+        QJsonObject record{{"fields",QJsonObject{{"number","12345678901234567890"}}},{"included",true},{"reviewed",false}};
+        QWidget parent;InvoiceBatchReview dialog(QJsonArray{record},&parent);auto* table=dialog.findChild<QTableWidget*>("invoiceBatchReviewTable");
+        table->item(0,0)->setCheckState(Qt::Unchecked);table->item(0,5)->setText("98765432109876543210");
+        dialog.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+        const auto saved=dialog.Records()[0].toObject();QVERIFY(!saved.value("included").toBool());QVERIFY(!saved.value("reviewed").toBool());QVERIFY(saved.value("manuallyEdited").toBool());QCOMPARE(saved.value("fields").toObject().value("number").toString(),QString("98765432109876543210"));
+    }
     void completionPromptChoicesAndInvalidation() {
         QWidget parent;
         bool current = true;

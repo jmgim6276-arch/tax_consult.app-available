@@ -434,3 +434,11 @@ c42本轮worker17P、两panel各10P、旧PDF11P；完整构建exit0、Source che
 Windows原生普通/账号panel各12P（含init/cleanup），实测拒绝、接受、过时、失败、取消和真实发布。新增弹窗在Qt5.9 offscreen字体缺失环境show阶段崩溃，gdb/分段定位记录在build/panel及debug-panel；同二进制Windows平台12P通过，移除诊断代码。没有把offscreen失败称产品已修，也未用它证明视觉；本阶段新增截图0，待固定身份最小弹窗计划。
 
 Runtime unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，父P0完整04/source/manifest/入口保持上一节已验身份，新功能尚未重建完整包。下一步固定首阶段head/tag/PR，继续文本票据识别/核对和Excel导出，再报销和OFD；最终统一完整新包验证交付。旧04不覆盖；本轮继续实施不是P0用户验收或合并授权。
+
+### P1 识别核对与 Excel 源码阶段
+
+Issue118 / Draft PR171，检查点 `checkpoint/20261104-invoice-batch-data`；base/源码回退 f4a02dd8be733cead47738fc51b19f70eb9bf3c2。新增私有文本PDF位置识别、可编辑票头/商品/参与选择，原文和字段位置保留；未知为空，重复票/购方异常默认计入。当前识别针对数字票常见文本布局，传统票及扫描票未宣称完整自动识别，未识别可手动补全；同文件多票号要求拆分。
+
+真实XLSX按导入记录一行，29/19字段独立设置，首商品/全部商品横向展开，最多5自定义列；长号文本、金额数字、固定值防公式解释。核对修改保留，来源变化拒绝输出。私有Python任务由Windows Job限制子进程生命周期，取消/撤权/旧代次无发布，验证后同卷目录原子发布并接入共用完成弹窗。
+
+实测普通及账号原生Qt panel各14P（含init/cleanup），新增实际parser→脚本→XLSX发布、篡改来源拒绝和人工核对；Python6P覆盖合成PDF字段、折扣空列、长号/动态列/固定值、限额与一分钱差异。开发流程161链接/10锚点通过。截图0；不是视觉或完整包验收。Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，04与父包身份不变。下一步提交远端检查点并继续报销PDF/Excel及图片/OFD转换，再构建独立完整包。
