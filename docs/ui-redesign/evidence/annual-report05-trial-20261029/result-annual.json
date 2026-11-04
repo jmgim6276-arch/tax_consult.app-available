@@ -1,0 +1,25 @@
+{
+  "command": [
+    "C:\\Users\\22865\\Documents\\paseo\\evidence\\annual-report05-trial-20261029\\test-annual\\annual-test.exe",
+    "annualAutomaticPreview",
+    "annualPreviewInvalidation",
+    "annualTabPaintBounds",
+    "annualPreviewVisibilityABA",
+    "annualPreviewRulesAndUnits",
+    "annualAdjustedDeductions",
+    "annualOptionalFundAndAlignedInputs",
+    "annualTabLabels",
+    "annualFieldIcons",
+    "historicalIntegerTruncation",
+    "deductionAnnualBridge",
+    "restoredPayrollOracle"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "sourceCommit": "f6d95c1aee8672870d994c4b5539037fc5a61ceb",
+  "runtimeRoot": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "seconds": 33.07799999999406,
+  "exit_code": 0,
+  "stdout": "********* Start testing of SmartTaxTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : SmartTaxTest::initTestCase()\nPASS   : SmartTaxTest::annualAutomaticPreview()\nPASS   : SmartTaxTest::annualPreviewInvalidation()\nPASS   : SmartTaxTest::annualTabPaintBounds(1248)\nPASS   : SmartTaxTest::annualTabPaintBounds(1360)\nPASS   : SmartTaxTest::annualPreviewVisibilityABA()\nPASS   : SmartTaxTest::annualPreviewRulesAndUnits()\nPASS   : SmartTaxTest::annualAdjustedDeductions()\nPASS   : SmartTaxTest::annualOptionalFundAndAlignedInputs()\nPASS   : SmartTaxTest::annualTabLabels()\nPASS   : SmartTaxTest::annualFieldIcons()\nPASS   : SmartTaxTest::historicalIntegerTruncation()\nPASS   : SmartTaxTest::deductionAnnualBridge()\nQINFO  : SmartTaxTest::restoredPayrollOracle() Compared 88 complete original payroll/table cases\nPASS   : SmartTaxTest::restoredPayrollOracle()\nPASS   : SmartTaxTest::cleanupTestCase()\nTotals: 15 passed, 0 failed, 0 skipped, 0 blacklisted, 32862ms\n********* Finished testing of SmartTaxTest *********\n",
+  "stderr": "",
+  "method": "Same-source native helper with fixed package workers/resources"
+}

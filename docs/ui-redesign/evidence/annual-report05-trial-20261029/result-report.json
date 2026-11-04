@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\22865\\Documents\\paseo\\evidence\\annual-report05-trial-20261029\\test-report\\report-test.exe"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "sourceCommit": "f6d95c1aee8672870d994c4b5539037fc5a61ceb",
+  "runtimeRoot": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "seconds": 14.219000000011874,
+  "exit_code": 1,
+  "stdout": "********* Start testing of ReportCenterTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : ReportCenterTest::initTestCase()\nPASS   : ReportCenterTest::importTaskPinsEveryPermissionAndRevision()\nPASS   : ReportCenterTest::revocationDuringImportDiscardsItsResult()\nPASS   : ReportCenterTest::unlicensedImportNeverStartsOrCreatesStorage()\nPASS   : ReportCenterTest::singleModuleRequiresExplicitFilesBeforeReading()\nPASS   : ReportCenterTest::wordButtonsAndParameterChangesInvalidateJob()\nPASS   : ReportCenterTest::tenOwnersAtSupportedSizes()\nPASS   : ReportCenterTest::unifiedInputsStayOnCenter()\nQWARN  : ReportCenterTest::failedDefaultOpenRetainsSavedReport() QMetaObject::invokeMethod: No such method ReportCenterTest::missingAcceptanceHandler(QUrl)\nPASS   : ReportCenterTest::failedDefaultOpenRetainsSavedReport()\nPASS   : ReportCenterTest::equityOnlyPublishesOneDocument()\nPASS   : ReportCenterTest::permissionsAtGenerationAndNavigation()\nPASS   : ReportCenterTest::cancellationAndParameterEditDiscardResult()\nPASS   : ReportCenterTest::nativeLayout()\nPASS   : ReportCenterTest::reportMinimumRestoresAcrossAllStackRoutes()\nFAIL!  : ReportCenterTest::annualReportRoundTrip() Compared values are not the same\n   Actual   (window.minimumHeight()): 768\n   Expected (828)                   : 828\nC:\\Users\\22865\\Documents\\paseo\\evidence\\annual-report05-trial-20261029\\report-center-test.cpp(203) : failure location\nPASS   : ReportCenterTest::cleanupTestCase()\nTotals: 15 passed, 1 failed, 0 skipped, 0 blacklisted, 13991ms\n********* Finished testing of ReportCenterTest *********\n",
+  "stderr": "",
+  "method": "Same-source native helper with fixed package workers/resources"
+}

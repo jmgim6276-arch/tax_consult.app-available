@@ -1,5 +1,10 @@
 # 当前版本与下次续做
 
+## 2026-11-04 三项整合：年薪已接入
+
+Issue119，检查点checkpoint/20261104-accepted-annual-integration，base/局部回退c0a3fbec6ec75d5d9b20c02d5f325ef057b4cc49；固定e885fc50039c018193b75ee6851a05358cb9ec01与报告67d同时保留，仅current-version历史段冲突按双方保留。Runtime unchanged:f6d95c1aee8672870d994c4b5539037fc5a61ceb（原年薪包），新统一运行包未构建；源码受影响模块回归待客户接入后运行。下一步整合客户35b，旧包/部署不变。
+
+
 ## 2026-11-04 三项整合：报告依赖已接入
 
 关联[Issue119](https://github.com/jmgim6276-arch/caishui-suiyue/issues/119)，用户《合并.txt》授权年薪PR164、报告PR167、客户PR170/服务PR117整合；票据PR169/171留后续。检查点checkpoint/20261104-accepted-report-integration，base/源码回退a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943。报告固定67d231b及其必要祖先接入，年薪和客户随后整合。Runtime unchanged:a85c157685cb8303b810cbc50bbc651ee923af57；旧完整包与部署未改变，新统一运行包尚未构建。启动文档门禁124links/8anchors通过；组合回归待三项合齐后运行。下一步整合年薪e885与客户35b、后台02fd并验证。
@@ -145,6 +150,31 @@ Runtime pending:客户模板candidate01。已验收05保持92cd5d289793cf71f933f
 本分析检查点 `checkpoint/20261029-report-center-customer-template-plan`，base/源码回退54670d95572a04465e9d71b7b4b8e3e9ae59990f；独立分支codex/report-center-customer-template-20261029，文档PR目标codex/report-center-batch-import-20261028，161→160→159→158→157→155未合入依赖保持。Runtime unchanged：92cd5d289793cf71f933fad25a60fa8de04891bb / 已验收batch_05，manifest c2dbd353533f91087f43638c1a186d7be25c893c66bacdaaa00184ba944961e7、EXE63da675d59f73924d6ec05b62993850d6a89028e6a67afba9c2454eb5757b2cc，本次两项哈希已只读核对。完整运行回退仍已验收05，旧Word反馈03继续保留。
 
 本次只有文档和静态核查：已有真实HTML约37.9MiB，8内嵌章节、50处内嵌加载依赖，未发现外部script/link/img等加载地址；源码已有EmbedAssets，但Word桥/写入器等仍有八章假设。此为方案证据，不等同新增功能、另存持久化、跨电脑兼容或新UI视觉通过。此前CI失败和交互/打印未验等原边界保留；本检查点CI另查。本轮无编译、运行包修改、产品实现或部署。下一步用户验收桌面“报告中心客户模板_分析及实施方案_20261029.txt”；确认后再认领实施及安排原生布局/新报告验证。
+
+## 2026-10-30 年薪两项修复：用户已验收，待具体整合授权
+
+用户在本任务会话明确反馈“验收通过”，范围为年薪规划每月社保/公积金即时回显和顶部11页签文字裁切修复，见[Issue104验收回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/104#issuecomment-6513482010)。协调已登记同一结论。报告客户模板新需求独立待反馈；PR163/164仍未合并，下一步等待具体整合授权。
+
+本次仅文档登记，检查点 `checkpoint/20261030-annual-report05-acceptance`，base/文档回退 `b8dc5eeb662f72ecf596bd236e9f1ce5f125921b`，Runtime unchanged:`f6d95c1aee8672870d994c4b5539037fc5a61ceb`。验收包仍为 `Caishui_20261029_annual_report05_01`，manifest `6d42d5e0d277d0c97a81af8d611955131f6cd8dc61c7e69ac2673f9f20749208`，EXE `7ea921f0ea64cb097ae046fff0773a8f387da1256d37a08ce74527a3c4c8c59c`；包、清单和旧交付凭证均保持原身份。详见[模块记录](annual-report05-trial-20261029.md)。
+
+本轮验证文档与流程门禁，不重跑或重记旧业务测试。旧交付b8的CI三项failure、无steps且日志404、原因未明仍保留；本文档检查点实际CI另在PR164交接回执登记。用户验收不扩展为干净Windows验证、CI通过、主线整合或客户发布。
+
+## 2026-10-29 报告05 + 年薪修复内部试用包
+
+本模块交付检查点 `checkpoint/20261029-annual-report05-trial-delivery`，base/源码回退 `f6d95c1aee8672870d994c4b5539037fc5a61ceb`，Runtime unchanged:f6d95c1。此阶段仅文档及证据，实际组合 EXE 来源为 `checkpoint/20261029-annual-report05-trial-source` / f6d95c1；不要用文档 head 冒充。Draft PR164 目标报告批量分支，依赖 PR161 与 PR163，未合并。
+
+独立完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261029_annual_report05_01`，manifest `6d42d5e0d277d0c97a81af8d611955131f6cd8dc61c7e69ac2673f9f20749208`，EXE `7ea921f0ea64cb097ae046fff0773a8f387da1256d37a08ce74527a3c4c8c59c`。固定 report05(54670d9/实际92cd5d2)+年薪f83组合，147依赖对象复用、3对象重编完整链接，5571资源保持05原字节；worker与养老金503保留。
+
+新包与原05均前后5572/5572通过。年薪15P含88原始算例对照、报告16P含真实点击往返、匿名HTML/Word3P、实际EXE health与CHECK_COPY exit0，workflow11P及两项静态检查通过。实际新包PID26120出现响应主窗口后已结束；此前隐藏测试PID472已结束，原05 PID25332及旧入口未动。sky/cua native pipe不可用，未完成实际EXE交互或视觉验收，不把同源helper混称为实际UI通过。失败回执均保留。
+
+独立桌面目录 `C:/Users/22865/Desktop/报告05+年薪内部试用_20261029` 已备，协调独立核验前不给用户新入口。源码f6的CI三次failure，无steps且日志404，原因未知；交付head即时CI另见PR164回执。尚未用户验收、干净Windows验证、合并或客户发布。详情见[组合记录](annual-report05-trial-20261029.md)；下方统一及报告05身份继续有效。
+
+## 2026-10-29 年薪修复叠加报告中心 05：独立试用源码
+
+本模块源码检查点 `checkpoint/20261029-annual-report05-trial-source`；base/回退 `54670d95572a04465e9d71b7b4b8e3e9ae59990f`。协调授权从报告中心05交付源码叠加 PR163 固定 `f83e1b9373f8739ad03f7f5877e8f375d9fbe114` 的三个文件；目标 `codex/report-center-batch-import-20261028`，依赖 PR161 与 PR163，均不合并。
+
+源码阶段为 Runtime pending:`checkpoint/20261029-annual-report05-trial-source`，仅固定组合，尚未构建新包。原报告05已验收身份和入口继续保留，见下节。后续构建、运行和交付详见[组合记录](annual-report05-trial-20261029.md)。源码阶段新增说明因 PowerShell 管道默认编码产生问号，交付阶段已用 UTF-8 修正，不重写源码检查点或 runtime 身份。
+
 
 ## 2026-10-29 报告中心批量资料内部验收交付
 

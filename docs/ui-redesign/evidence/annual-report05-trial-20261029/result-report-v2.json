@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\22865\\Documents\\paseo\\evidence\\annual-report05-trial-20261029\\test-report-v2\\report-test.exe"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "sourceCommit": "f6d95c1aee8672870d994c4b5539037fc5a61ceb",
+  "runtimeRoot": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "seconds": 19.077999999994063,
+  "exit_code": 0,
+  "stdout": "********* Start testing of ReportCenterTest *********\nConfig: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)\nPASS   : ReportCenterTest::initTestCase()\nPASS   : ReportCenterTest::importTaskPinsEveryPermissionAndRevision()\nPASS   : ReportCenterTest::revocationDuringImportDiscardsItsResult()\nPASS   : ReportCenterTest::unlicensedImportNeverStartsOrCreatesStorage()\nPASS   : ReportCenterTest::singleModuleRequiresExplicitFilesBeforeReading()\nPASS   : ReportCenterTest::wordButtonsAndParameterChangesInvalidateJob()\nPASS   : ReportCenterTest::tenOwnersAtSupportedSizes()\nPASS   : ReportCenterTest::unifiedInputsStayOnCenter()\nQWARN  : ReportCenterTest::failedDefaultOpenRetainsSavedReport() QMetaObject::invokeMethod: No such method ReportCenterTest::missingAcceptanceHandler(QUrl)\nPASS   : ReportCenterTest::failedDefaultOpenRetainsSavedReport()\nPASS   : ReportCenterTest::equityOnlyPublishesOneDocument()\nPASS   : ReportCenterTest::permissionsAtGenerationAndNavigation()\nPASS   : ReportCenterTest::cancellationAndParameterEditDiscardResult()\nPASS   : ReportCenterTest::nativeLayout()\nPASS   : ReportCenterTest::reportMinimumRestoresAcrossAllStackRoutes()\nPASS   : ReportCenterTest::annualReportRoundTrip()\nPASS   : ReportCenterTest::cleanupTestCase()\nTotals: 16 passed, 0 failed, 0 skipped, 0 blacklisted, 18653ms\n********* Finished testing of ReportCenterTest *********\n",
+  "stderr": "",
+  "method": "Package copy check or scaled helper"
+}
