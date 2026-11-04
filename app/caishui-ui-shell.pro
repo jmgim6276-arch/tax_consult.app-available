@@ -3,6 +3,7 @@ QT += core gui widgets printsupport
 TEMPLATE = app
 HEADERS += propertyrentalpanel.h propertyrentalreport.h
 HEADERS += invoiceturnoverpanel.h
+HEADERS += contentcatalog.h contentsync.h
 TARGET = caishui-ui-shell
 contains(CONFIG, report_test_entry) {
     !contains(CONFIG, business_engine): error(Report test entry requires business_engine)
@@ -71,6 +72,7 @@ win32: LIBS += -lwinhttp
 include(smarttaxreports.pri)
 include(library.pri)
 include(reading.pri)
+include(reportword.pri)
 contains(CONFIG, account_client) {
     !win32: error(Account client requires Windows)
     isEmpty(CAISHUI_ACCOUNT_URL): error(CAISHUI_ACCOUNT_URL is required)
@@ -78,8 +80,9 @@ contains(CONFIG, account_client) {
     contains(CONFIG, account_local_rehearsal): DEFINES += CAISHUI_ACCOUNT_LOCAL_REHEARSAL
     ACCOUNT_HEADER_CONTENT = "static const char CAISHUI_ACCOUNT_ORIGIN[] = \"$$CAISHUI_ACCOUNT_URL\";"
     write_file($$OUT_PWD/account-endpoint.h, ACCOUNT_HEADER_CONTENT)
-    SOURCES += accountclient.cpp accounttransport.cpp accountstore.cpp accountwidget.cpp
-    HEADERS += accountclient.h accounttransport.h accountstore.h accountwidget.h workauthorization.h $$OUT_PWD/account-endpoint.h
+    SOURCES += accountclient.cpp accounttransport.cpp accountstore.cpp accountwidget.cpp accountlogindialog.cpp accountsessionflow.cpp
+    HEADERS += accountclient.h accounttransport.h accountstore.h accountwidget.h accountlogindialog.h accountsessionflow.h accountpresentation.h workauthorization.h $$OUT_PWD/account-endpoint.h
+    RESOURCES += account.qrc
     LIBS += -lwinhttp -lcrypt32 -lbcrypt
 }
 
@@ -169,3 +172,8 @@ HEADERS += propertysalepanel.h
 HEADERS += procurementpanel.h
 
 HEADERS += reportcenterpage.h
+HEADERS += integratedreportdocument.h integratedreportgenerator.h integratedreportpage.h
+HEADERS += reportbatchimport.h reportbatchpanel.h reportinvoicebatch.h
+RESOURCES += reportcenter.qrc
+
+HEADERS += integratedreportblocks.h historicalreportblocks.h

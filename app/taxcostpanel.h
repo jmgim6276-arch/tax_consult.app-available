@@ -17,7 +17,7 @@ public:
         auto ok=buttons->button(QDialogButtonBox::Ok);ok->setText(QStringLiteral("确认"));ok->setEnabled(selected>=0);
         buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));
         for(int i=0;i<entries.size();++i) {
-            auto choice=new QPushButton(QStringLiteral("%1%  %2").arg(entries[i].rate).arg(QString::fromUtf8(entries[i].name)),this);
+            auto choice=new QPushButton(QStringLiteral("%1%  %2").arg(entries[i].rate).arg(entries[i].name),this);
             choice->setObjectName(QString("taxCostIndustry_%1").arg(i));choice->setCheckable(true);choice->setMinimumHeight(income?42:36);
             choice->setChecked(i==selected);group->addButton(choice,i);grid->addWidget(choice,i/columns,i%columns);
             connect(choice,&QPushButton::clicked,this,[this,i,ok](){m_selected=i;ok->setEnabled(true);});
@@ -127,7 +127,7 @@ private:
     QComboBox* Rate(const QString& name){auto combo=new QComboBox(this);combo->setObjectName(name);for(int rate:{13,9,6})combo->addItem(QString::number(rate)+"%",rate);return combo;}
     void ShowMovie(int s){
         QDialog dialog(this);dialog.setObjectName("taxCostMovieDialog");dialog.setWindowTitle(s?QStringLiteral("企业所得税税负率计算方式"):QStringLiteral("增值税税负率计算方式"));
-        auto root=new QVBoxLayout(&dialog);auto image=new QLabel(&dialog);QMovie movie(s?":/tax-cost/sdssfl.gif":":/tax-cost/zzssfl.gif");
+        auto root=new QVBoxLayout(&dialog);auto image=new QLabel(&dialog);QMovie movie(ContentCatalog::Path(s?"animation-income-cost":"animation-vat-cost",s?":/tax-cost/sdssfl.gif":":/tax-cost/zzssfl.gif"));
         image->setMovie(&movie);root->addWidget(image);auto controls=new QDialogButtonBox(QDialogButtonBox::Close,&dialog);auto pause=controls->addButton(QStringLiteral("暂停"),QDialogButtonBox::ActionRole);
         controls->button(QDialogButtonBox::Close)->setText(QStringLiteral("关闭"));root->addWidget(controls);connect(controls,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
         connect(pause,&QPushButton::clicked,&dialog,[&](){bool paused=movie.state()!=QMovie::Paused;movie.setPaused(paused);pause->setText(paused?QStringLiteral("继续"):QStringLiteral("暂停"));});

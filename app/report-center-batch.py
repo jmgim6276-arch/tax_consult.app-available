@@ -1,0 +1,736 @@
+"""Private report-center input staging; originals are never changed.
+
+The caller owns the staging directory for the complete import/generation job.
+Only a fully staged response may be consumed. Failure removes this job's files.
+"""
+import hashlib
+import json
+import os
+import re
+from pathlib import Path, PurePosixPath
+import shutil
+import stat
+import sys
+import tempfile
+import subprocess
+import zipfile
+import xml.etree.ElementTree as ET
+import uuid
+
+SUPPORTED = {'.xls', '.xlsx', '.pdf'}
+MAX_ENTRIES = 2000
+MAX_FILES = 200
+MAX_BYTES = 512 * 1024 * 1024
+MAX_DEPTH = 8
+
+
+class ImportFailure(ValueError):
+    pass
+
+
+def normalized(value):
+    return re.sub(r'[\s()（）]', '', str(value)).lower()
+
+
+def sheet_companies(cells, first_rows):
+    """Read the labeled cell, without appending neighboring form codes."""
+    names=[]
+    for (row,column),text in sorted(cells.items()):
+        if row not in first_rows[:8]:continue
+        for match in re.finditer(r'(?:编制单位|账套名称)\s*[:：]\s*([^\r\n]*)',text):
+            value=match[1].strip()
+            if not value:
+                value=next((v.strip() for (r,c),v in sorted(cells.items()) if r==row and c>column and v.strip()),'')
+            value=re.split(r'\s{2,}|\s+(?:(?:单位|日期|期间|会计|报表|币种|表号)\s*[:：]|(?:会小企|小企会|会企|企会)\s*\d+\s*表)',value)[0].strip()
+            compact=re.sub(r'\s','',value)
+            metadata=(re.fullmatch(r'(?:会小企|小企会|会企|企会)\d+表',compact)
+                      or re.match(r'^(?:单位|日期|期间|会计期间|报表日期|编制日期|币种|表号|纳税人识别号|统一社会信用代码)[:：]',compact)
+                      or re.fullmatch(r'\d+(?:[年/月.\-]\d+){0,2}[月日]?',compact)
+                      or compact in ('元','万元','人民币','人民币元','人民币万元','CNY','资产负债表','利润表','现金流量表','科目余额表'))
+            if metadata:continue
+            if value and value not in names:names.append(value)
+    return names
+
+
+def describe_workbook(workbook, declared_module=''):
+    """Classify by sheet content; never infer invoice direction from a filename."""
+    result = {'roles': [], 'sheets': [], 'invoiceCandidates': [], 'companies': [], 'companySources': [], 'issues': []}
+    invoice_records={};invoice_safe={}
+    for sheet_index,sheet in enumerate(workbook.get('sheets', [])):
+        if any(not cell.get('cached', True) for cell in sheet.get('presentation', {}).get('formulas', [])):
+            result['issues'].append('工作表“' + sheet.get('name', '') + '”有公式缺少已保存的计算结果，请在Excel或WPS计算并保存后重新导入。')
+        cells = {(c['row'], c['column']): str(c.get('text', c.get('number', c.get('value', ''))))
+                 for c in sheet.get('cells', [])}
+        for cell in sheet.get('presentation', {}).get('dates', []):
+            cells[cell['row'], cell['column']] = cell['display']
+        first_rows = sorted(set(r for r, _ in cells))[:30]
+        heading = '\n'.join(' '.join(v for (r, c), v in sorted(cells.items()) if r == row)
+                            for row in first_rows[:8])
+        dates = re.findall(r'(?:19|20)\d{2}\s*[年/.-]\s*\d{1,2}\s*[月/.-]\s*\d{1,2}\s*日?', heading)
+        if dates:
+            result['period'] = ' ~ '.join(dict.fromkeys(date.strip() for date in dates))
+        roles = []
+        for title, role in [('资产负债表', 'balance'), ('利润表', 'profit'),
+                            ('现金流量表', 'cashflow'), ('科目余额表', 'ledger')]:
+            if title in heading or title in sheet.get('name', ''):
+                roles.append(role)
+        if not roles and '科目' in heading and ('期末余额' in heading or '本期发生' in heading):
+            roles.append('ledger')
+        for company in sheet_companies(cells,first_rows):
+            if company not in result['companies']:result['companies'].append(company)
+            result['companySources'].append({'sheet':sheet_index,'company':company})
+        candidates = []
+        for row in first_rows:
+            labels=[re.sub(r'\s','',v) for (r,c),v in cells.items() if r==row and v.strip()]
+            headers = {re.sub(r'\s', '', v): c for (r, c), v in cells.items() if r == row}
+            if '开票日期' not in headers or not any(k in headers for k in ('金额', '不含税金额')):
+                continue
+            if not any(k in headers for k in ('发票号码', '数电发票号码', '全面数字化电子发票号码')):
+                continue
+            def values(aliases, rr):
+                col = next((headers[k] for k in aliases if k in headers), None)
+                return cells.get((rr, col), '').strip()
+            records = []
+            complete_records = []
+            for rr in sorted(set(r for r, _ in cells if r > row)):
+                if not values(('发票号码',), rr) and not values(('数电发票号码', '全面数字化电子发票号码'), rr):
+                    continue
+                records.append({'buyerId': values(('购方识别号', '购买方纳税人识别号'), rr),
+                                'sellerId': values(('销方识别号', '销售方纳税人识别号'), rr),
+                                'buyerName': values(('购方名称', '购买方名称'), rr),
+                                'sellerName': values(('销方名称', '销售方名称'), rr),
+                                'date': values(('开票日期',), rr)})
+                complete_records.append({key: cells.get((rr, col), '') for key, col in sorted(headers.items())})
+            candidates.append({'sheet': sheet['name'], 'sheetIndex':sheet_index, 'rows': records,
+                               'fingerprint': hashlib.sha256(json.dumps(complete_records, ensure_ascii=False, sort_keys=True).encode('utf8')).hexdigest(),
+                               'score': len(headers) + (3 if '信息汇总' in sheet['name'] else 0), '_records':complete_records,
+                               '_safe':len(labels)==len(set(labels)) and bool(complete_records) and all(record.get('开票日期','').strip() and record.get('金额',record.get('不含税金额','')).strip() for record in complete_records)})
+        if candidates:
+            roles.append('invoice')
+            candidate=max(candidates, key=lambda x: x['score'])
+            invoice_records[sheet_index]=candidate.pop('_records')
+            invoice_safe[sheet_index]=candidate.pop('_safe')
+            result['invoiceCandidates'].append(candidate)
+        for role in roles:
+            if role not in result['roles']:
+                result['roles'].append(role)
+        result['sheets'].append({'name': sheet['name'], 'roles': roles,
+                                 'rows': sheet.get('lastRow', 0), 'columns': sheet.get('lastColumn', 0)})
+    if result['invoiceCandidates']:
+        # Only adopt a richer sheet automatically when it preserves every row
+        # and every field of all other sheets. Raw comparison records stay local.
+        for candidate in result['invoiceCandidates']:
+            rows=invoice_records[candidate['sheetIndex']];covers=[]
+            for other in result['invoiceCandidates']:
+                subset=invoice_records[other['sheetIndex']]
+                if invoice_safe[candidate['sheetIndex']] and invoice_safe[other['sheetIndex']] and len(rows)==len(subset) and all(all(key in full and full[key]==value for key,value in part.items()) for full,part in zip(rows,subset)):
+                    covers.append(other['sheetIndex'])
+            candidate['coversSheets']=covers
+        selected = dict(max(result['invoiceCandidates'], key=lambda x: x['score']))
+        selected['identityRows'] = [row for candidate in result['invoiceCandidates'] for row in candidate['rows']]
+        selected['sheetNames'] = [candidate['sheet'] for candidate in result['invoiceCandidates']]
+        selected['analysisSheetCount'] = len({candidate['fingerprint'] for candidate in result['invoiceCandidates'] if candidate['rows']})
+        selected['tables'] = result['invoiceCandidates']
+        result['invoice'] = selected
+        dates = sorted(set(row['date'][:10] for row in selected['identityRows'] if row['date']))
+        result['period'] = ' ~ '.join([dates[0], dates[-1]]) if dates else ''
+    del result['invoiceCandidates']
+    return result
+
+
+def resolve_invoice_directions(items):
+    """A unique shared identity is required; ambiguity stays visible to the user."""
+    invoices = [(i,table) for i,item in enumerate(items) if 'invoice' in item.get('inspection',{})
+                for table in item['inspection']['invoice'].get('tables',[item['inspection']['invoice']])]
+    subjects = None
+    for _, table in invoices:
+        rows=table['rows']
+        buyers = {normalized(r['buyerId']) for r in rows if r['buyerId']}
+        sellers = {normalized(r['sellerId']) for r in rows if r['sellerId']}
+        # The company must occur on one consistent side of every record.
+        options = set()
+        if rows and len(buyers) == 1 and all(r['buyerId'] for r in rows):
+            options |= buyers
+        if rows and len(sellers) == 1 and all(r['sellerId'] for r in rows):
+            options |= sellers
+        subjects = options if subjects is None else subjects & options
+    companies = {normalized(company) for item in items
+                 for company in item.get('inspection', {}).get('companies', []) if company}
+    if subjects and companies:
+        subjects = {subject for subject in subjects if all(
+            any(normalized(r[side + 'Id']) == subject and normalized(r[side + 'Name']) in companies
+                for r in table['rows'] for side in ('buyer', 'seller')) for _, table in invoices)}
+    # A single invoice may have two plausible subjects. Do not choose the first.
+    subject = next(iter(subjects)) if subjects and len(subjects) == 1 else None
+    for index, table in invoices:
+        rows=table['rows']
+        directions = []
+        if subject and all(normalized(r['buyerId']) == subject for r in rows):
+            directions.append('purchase')
+        if subject and all(normalized(r['sellerId']) == subject for r in rows):
+            directions.append('sales')
+        table['direction'] = directions[0] if len(directions) == 1 else 'unresolved'
+        table['needsConfirmation'] = len(directions) != 1
+    for item in items:
+        invoice=item.get('inspection',{}).get('invoice')
+        if not invoice:continue
+        directions={table['direction'] for table in invoice.get('tables',[invoice])}
+        item['direction']=next(iter(directions)) if len(directions)==1 else 'mixed'
+        item['needsConfirmation']='unresolved' in directions
+    return items
+
+
+def inspect_staged(result, runtime, declared_module=''):
+    """Use the shipped parsers, keeping full analysis fields in the originals."""
+    runtime = Path(runtime)
+    for item in result['files']:
+        parser = runtime / ('pdf-parser.exe' if item['extension'] == '.pdf' else 'excel-parser.exe')
+        request = {'schemaVersion': 1, 'requestId': 'batch-inspect', 'path': item['path']}
+        if item['extension'] != '.pdf':
+            request['includePresentation'] = True
+        try:
+            process = subprocess.run([str(parser)], input=(json.dumps(request) + '\n').encode('utf8'),
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=45,
+                                     creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            if process.returncode or len(process.stdout) > 64 * 1024 * 1024:
+                raise ImportFailure('资料读取失败或超过组件容量。')
+            response = json.loads(process.stdout)
+            if response.get('status') != 'ok' or response.get('requestId') != 'batch-inspect':
+                raise ImportFailure('资料无法识别，请核对文件格式。')
+            if item['extension'] == '.pdf':
+                # Text classification only: the existing C++ PDF reader remains
+                # responsible for reconstructing financial tables for analysis.
+                sheets = []
+                for i, page in enumerate(response.get('document', {}).get('pages', [])):
+                    text = '\n'.join(s.get('text', '') for s in page.get('segments', []))
+                    sheets.append({'name': 'PDF %d' % (i + 1), 'lastRow': 1, 'lastColumn': 1,
+                                   'cells': [{'row': 1, 'column': 1, 'text': text}]})
+                workbook = {'sheets': sheets}
+            else:
+                workbook = response['workbook']
+            item['inspection'] = describe_workbook(workbook, declared_module)
+            roles = item['inspection']['roles']
+            finance = any(role in roles for role in ('balance','profit','cashflow','ledger'))
+            scope_error = ((declared_module == 'financial-statements' and ('invoice' in roles or not finance))
+                           or (declared_module == 'purchase-sales-invoices' and ('invoice' not in roles or finance)))
+            if scope_error:
+                item['inspection'] = {'roles': [], 'sheets': [], 'companies': [], 'issues': [
+                    '资料包含未授权或不符合声明的类型，整份文件未采用；请使用仅含当前授权类型的独立文件。']}
+            if declared_module == 'purchase-sales-invoices':
+                item['inspection']['roles'] = [role for role in roles if role == 'invoice']
+                item['inspection']['companies'] = []
+                item['inspection']['companySources'] = []
+            if item['inspection']['issues']:
+                item['status'] = 'error'
+                item['message'] = '\n'.join(item['inspection']['issues'])
+            else:
+                item['status'] = 'recognized' if item['inspection']['roles'] else 'attachment'
+        except (ImportFailure, OSError, ValueError, KeyError, subprocess.TimeoutExpired):
+            item['status'] = 'error'
+            item['message'] = '无法完整识别，请更换资料或检查配套读取组件。'
+    resolve_invoice_directions(result['files'])
+    # Equivalence classes have one complete-catalog scope. Raw tax identifiers
+    # never leave this worker; a later direction choice uses only these states.
+    identity_scope=uuid.uuid4().hex;identity_groups={}
+    for item in result['files']:
+        invoice=item.get('inspection',{}).get('invoice')
+        if not invoice:continue
+        for table in invoice.get('tables',[invoice]):
+            table['identityScope']=identity_scope
+            for side in ('buyer','seller'):
+                ids={normalized(row[side+'Id']) for row in table['rows'] if normalized(row[side+'Id'])}
+                for identity in ids:
+                    if identity not in identity_groups:identity_groups[identity]=len(identity_groups)
+                table[side+'IdentityConflict']=len(ids)>1
+                table[side+'IdentityUnknown']=not table['rows'] or any(not normalized(row[side+'Id']) for row in table['rows'])
+                table[side+'IdentityGroup']=identity_groups[next(iter(ids))] if len(ids)==1 else None
+    # Raw invoice identifiers are only needed inside this process for matching.
+    for item in result['files']:
+        invoice = item.get('inspection', {}).get('invoice')
+        if invoice:
+            identity_rows = invoice.pop('identityRows',invoice['rows'])
+            invoice['buyerNames'] = list(dict.fromkeys(row['buyerName'] for row in identity_rows if row['buyerName']))
+            invoice['sellerNames'] = list(dict.fromkeys(row['sellerName'] for row in identity_rows if row['sellerName']))
+            invoice['rowCount'] = len(invoice.pop('rows'))
+            for table in invoice.get('tables',[]):
+                rows=table.pop('rows');table['rowCount']=len(rows)
+                for side in ('buyer','seller'):table[side+'Names']=list(dict.fromkeys(row[side+'Name'] for row in rows if row[side+'Name']))
+    return result
+
+
+def selection_plan(files, choices=None, analysis_roles=None):
+    """Resolve analysis sources separately from the complete appendix inventory.
+
+    Keys in choices are the visible classification rows, values are file indices.
+    Financial overlap is never silently won by directory order or timestamps.
+    """
+    choices = choices or {}
+    needed = set(('balance','profit','purchase','sales') if analysis_roles is None else analysis_roles)
+    excluded = choices.get('excluded', [])
+    if not isinstance(excluded, list) or any(type(i) is not int or i < 0 or i >= len(files) for i in excluded):
+        raise ImportFailure('排除资料的选择无效。')
+    roles = ('balance', 'profit', 'cashflow', 'ledger', 'purchase', 'sales')
+    candidates = {role: [] for role in roles}
+    assigned = {index: side for side in ('purchase', 'sales') for index in (choices.get(side,[]) if isinstance(choices.get(side,[]),list) else []) if type(index) is int}
+    sheet_choices=choices.get('sheets',{})
+    invoice_units=[]
+    source_companies=[];company_sources=[];source_identities=[];identity_scopes=set();identity_groups=set();identity_warnings=[]
+    hints=set()
+    for i,item in enumerate(files):
+        if i in excluded:continue
+        invoice=item.get('inspection',{}).get('invoice',{})
+        for table in invoice.get('tables',[invoice] if invoice else []):
+            key=str(i)+':'+str(table.get('sheetIndex',-1));side=choices.get('invoiceDirections',{}).get(key,assigned.get(i))
+            name='buyer' if side=='purchase' else 'seller' if side=='sales' else None
+            if name and table.get('identityScope') and table.get(name+'IdentityGroup') is not None and not table.get(name+'IdentityConflict'):hints.add((table['identityScope'],table[name+'IdentityGroup']))
+    hint=next(iter(hints)) if len(hints)==1 else None
+    problems = []
+    for index, item in enumerate(files):
+        if index in excluded:
+            continue
+        if item.get('status') == 'error':
+            problems.append({'file': index, 'reason': '读取失败，请排除或更换资料。'})
+            continue
+        for role in item.get('inspection', {}).get('roles', []):
+            if role in candidates:
+                candidates[role].append(index)
+        info=item.get('inspection',{})
+        source_companies.extend(info.get('companies',[]))
+        details=info.get('companySources') or [{'sheet':None,'company':name} for name in info.get('companies',[])]
+        company_sources.extend(dict(detail,file=index) for detail in details)
+        if 'invoice' in info:
+            for table in info['invoice'].get('tables',[info['invoice']]):
+                sheet_index=table.get('sheetIndex',-1);key=str(index)+':'+str(sheet_index)
+                direction=choices.get('invoiceDirections',{}).get(key,assigned.get(index,table.get('direction',item.get('direction'))))
+                if hint and key not in choices.get('invoiceDirections',{}) and index not in assigned:
+                    matches=[side for side,name in [('purchase','buyer'),('sales','seller')] if (table.get('identityScope'),table.get(name+'IdentityGroup'))==hint and not table.get(name+'IdentityConflict')]
+                    if len(matches)==1:direction=matches[0]
+                invoice_units.append((index,sheet_index,key,direction,table))
+                if direction in ('purchase','sales'):
+                    if index not in candidates[direction]:candidates[direction].append(index)
+                    name_key='buyer' if direction=='purchase' else 'seller'
+                    source_companies.extend(table.get(name_key+'Names',[row[name_key+'Name'] for row in table.get('identityRows',table.get('rows',[]))]))
+                    company_sources.extend({'file':index,'sheet':sheet_index,'company':name} for name in table.get(name_key+'Names',[row[name_key+'Name'] for row in table.get('identityRows',table.get('rows',[]))]))
+                    scope=table.get('identityScope')
+                    if scope:
+                        identity_scopes.add(scope);group=table.get(name_key+'IdentityGroup');unknown=table.get(name_key+'IdentityUnknown',False)
+                        source_identities.append({'file':index,'sheet':sheet_index,'direction':direction,'scope':scope,'group':group,'unknown':unknown,'conflict':table.get(name_key+'IdentityConflict',False)})
+                        if group is not None:identity_groups.add(group)
+                        if table.get(name_key+'IdentityConflict'):problems.append({'file':index,'sources':[{'file':index,'sheet':sheet_index}],'reason':'工作表内识别到不同本方企业税号，请纠正或移除混合企业资料。'})
+                        if unknown and not identity_warnings:identity_warnings.append('部分发票缺少本方税号，主体尚未完全核验；不能将缺失值当作相同税号。')
+                else:problems.append({'file':index,'sources':[{'file':index,'sheet':sheet_index}],'reason':'请确认工作表“'+table.get('sheet','发票')+'”的进项或销项方向。'})
+    selected = {}
+    for role in roles:
+        permitted = candidates[role]
+        requested = choices.get(role)
+        if requested is not None:
+            if not isinstance(requested, list) or any(type(i) is not int or i < 0 or i >= len(files) for i in requested):
+                raise ImportFailure('资料选择无效，请重新核对。')
+            for i in requested:
+                if i in excluded:
+                    raise ImportFailure('已排除的资料不能同时用于分析。')
+                info = files[i].get('inspection', {})
+                valid = 'invoice' in info if role in ('purchase', 'sales') else role in info.get('roles', [])
+                if not valid or files[i].get('status') == 'error':
+                    raise ImportFailure('所选资料不符合该类别，请重新核对。')
+            selected[role] = list(dict.fromkeys(requested))
+        elif role in ('balance', 'profit') and role in needed and len(permitted) > 1:
+            selected[role] = []
+            problems.append({'role': role, 'candidates': permitted,
+                             'reason': '存在多份同类财报，请核对企业、期间并选择采用版本。'})
+        else:
+            selected[role] = list(permitted)
+        if role in ('balance', 'profit') and role in needed and len(selected[role]) > 1:
+            raise ImportFailure('每类财报只能选择一个分析版本，原资料仍可保留在附件。')
+    for i in set(selected['purchase']) & set(selected['sales']):
+        if len(files[i].get('inspection',{}).get('invoice',{}).get('tables',[]))<2:
+            raise ImportFailure('同一发票工作表不能同时作为进项和销项。')
+    # The incumbent engine reads whole workbooks. Selecting a combined workbook
+    # and an overlapping separate sheet would feed the same report twice.
+    financial = sorted({index for role in ('balance','profit') if role in needed for index in selected[role]})
+    selected_sheets={role:{} for role in ('balance','profit','purchase','sales')}
+    for role in ('balance', 'profit'):
+        if role not in needed:
+            continue
+        providers = [i for i in financial if role in files[i].get('inspection', {}).get('roles', [])]
+        if len(providers) > 1:
+            problems.append({'role': role, 'candidates': providers,
+                             'reason': '综合工作簿已包含该表，请统一选择综合版本或分文件版本。'})
+        for i in providers:
+            if files[i].get('extension')=='.pdf':continue
+            matching=[s for s,sheet in enumerate(files[i].get('inspection',{}).get('sheets',[])) if role in sheet.get('roles',[])]
+            chosen=sheet_choices.get(role,{}).get(str(i))
+            if chosen is not None and (type(chosen) is not int or chosen not in matching):raise ImportFailure('所选财报工作表无效，请重新核对。')
+            if len(matching)>1 and chosen is None:
+                problems.append({'file':i,'role':role,'sources':[{'file':i,'sheet':s} for s in matching],'reason':'同一工作簿包含多张同类财报工作表，请选择具体工作表作为分析版本。全部原表仍保留附件。'})
+            elif matching:selected_sheets[role][str(i)]=matching[0] if chosen is None else chosen
+    for side in ('purchase','sales'):
+        if side not in needed:continue
+        for i in selected[side]:
+            units=[unit for unit in invoice_units if unit[0]==i and unit[3]==side]
+            if not units:continue
+            groups=choices.get('invoiceAnalysisGroups')
+            confirmed=(str(i)+':'+side in groups) if isinstance(groups,list) else i in choices.get('invoiceAnalysisFiles',selected[side])
+            explicit=choices.get('invoiceAnalysis') if confirmed else None
+            picked=[unit for unit in units if unit[2] in explicit] if explicit is not None else units
+            if explicit is None and len({unit[4].get('fingerprint',unit[2]) for unit in units})==1:picked=[max(units,key=lambda u:u[4].get('score',0))]
+            if explicit is None:
+                covering=[unit for unit in units if all(other[1] in unit[4].get('coversSheets',[]) for other in units)]
+                if covering:picked=[max(covering,key=lambda u:u[4].get('score',0))]
+            if len(picked)>1:problems.append({'file':i,'direction':side,'sources':[{'file':i,'sheet':unit[1]} for unit in units],'reason':'同一文件有多张记录不同的发票工作表，请仅勾选本方向采用的一个分析版本；其他表仍进附件。'})
+            elif picked:selected_sheets[side][str(i)]=picked[0][1]
+    companies={normalized(name) for name in source_companies if name}
+    if len(companies) > 1:
+        problems.append({'candidates':sorted({s['file'] for s in company_sources}),'sources':company_sources,'reason':'保留资料中识别到不同企业名称，请移除或纠正不属于同一企业的资料；取消正文勾选不能跳过此核验。'})
+    identity_sources=[{'file':s['file'],'sheet':s['sheet']} for s in source_identities]
+    if len(identity_scopes)>1:problems.append({'candidates':sorted({s['file'] for s in source_identities}),'sources':identity_sources,'reason':'资料来自不同识别批次，身份组不能跨批比较；请重新导入完整资料集合。'})
+    elif len(identity_groups)>1:problems.append({'candidates':sorted({s['file'] for s in source_identities}),'sources':identity_sources,'reason':'保留资料中识别到不同本方企业税号；名称相同或取消正文勾选均不能跳过此冲突，请纠正或移除相关资料。'})
+    return {'candidates': candidates, 'selected': selected, 'financial': financial,'selectedSheets':selected_sheets,'sourceCompanies':list(dict.fromkeys(source_companies)),'sourceIdentities':source_identities,'identityWarnings':identity_warnings,
+            'appendix': [i for i, item in enumerate(files) if i not in excluded and item.get('status') != 'error'],
+            'excluded': excluded, 'problems': problems, 'ready': not problems}
+
+
+def remap_choices(files,previous):
+    """Carry user decisions by immutable content, never carry identity groups."""
+    old=previous.get('choices',{});hashes=previous.get('hashes',[])
+    current={item['sha256']:i for i,item in enumerate(files)}
+    def index(value):return current.get(hashes[value]) if type(value) is int and 0<=value<len(hashes) else None
+    def indices(values):return list(dict.fromkeys(index(value) for value in values if index(value) is not None))
+    result={}
+    for role in ('balance','profit'):
+        if role not in old:continue
+        values=indices(old[role])
+        if values or (not old[role] and previous.get('available',{}).get(role)):result[role]=values
+    if 'excluded' in old:result['excluded']=indices(old['excluded'])
+    sheets={}
+    for role,choices in old.get('sheets',{}).items():
+        for key,sheet in choices.items():
+            new=index(int(key))
+            if new is not None:sheets.setdefault(role,{})[str(new)]=sheet
+    if sheets:result['sheets']=sheets
+    def remap_key(key):
+        file,sheet=key.split(':',1);new=index(int(file))
+        return str(new)+':'+sheet if new is not None else None
+    directions={}
+    for key,side in old.get('invoiceDirections',{}).items():
+        new=remap_key(key)
+        if new is not None:directions[new]=side
+    if directions:result['invoiceDirections']=directions
+    if 'invoiceAnalysis' in old:
+        result['invoiceAnalysis']=[]
+        for key in old['invoiceAnalysis']:
+            new=remap_key(key)
+            if new is not None:result['invoiceAnalysis'].append(new)
+        result['invoiceAnalysisFiles']=indices(old.get('invoiceAnalysisFiles',list(range(len(hashes)))))
+    if 'invoiceAnalysisGroups' in old:
+        result['invoiceAnalysisGroups']=[]
+        for key in old['invoiceAnalysisGroups']:
+            new=remap_key(key)
+            if new is not None:result['invoiceAnalysisGroups'].append(new)
+    return result
+
+
+def validate_catalog_sources(files,excluded,source_fingerprints):
+    paths={}
+    for i,item in enumerate(files):
+        if i in excluded:continue
+        paths[item['path']]=item['sha256']
+        for original in [item.get('originalPath')]+item.get('originalPaths',[]):
+            if original in source_fingerprints:paths[original]=source_fingerprints[original]
+    for path,expected in paths.items():
+        digest=hashlib.sha256()
+        try:
+            with Path(path).open('rb') as stream:
+                for block in iter(lambda:stream.read(1024*1024),b''):digest.update(block)
+        except OSError:raise ImportFailure('原资料或冻结副本不可读取，请重新导入完整资料。')
+        if digest.hexdigest()!=expected:raise ImportFailure('原资料或冻结副本已改变，旧身份核验无效，请重新导入完整资料。')
+
+
+def analysis_copies(files, selection, runtime, parent):
+    """Select worksheet versions privately; the original remains the appendix source."""
+    selection['analysisPaths']={role:[] for role in ('financial','purchase','sales')}
+    selection['analysisSources']=[]
+    if not selection['ready']:return
+    selected=selection['selectedSheets']
+    plans=[]
+    for i in selection['financial']:
+        indices=sorted({selected[role][str(i)] for role in ('balance','profit') if str(i) in selected[role]})
+        ambiguous=any(sum(role in s.get('roles',[]) for s in files[i].get('inspection',{}).get('sheets',[]))>1 for role in ('balance','profit') if str(i) in selected[role])
+        plans.append(('financial',i,indices,ambiguous))
+    for role in ('purchase','sales'):
+        for key,sheet in selected[role].items():
+            i=int(key);plans.append((role,i,[sheet],len(files[i]['inspection']['invoice'].get('tables',[]))>1))
+    ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    root=Path(tempfile.mkdtemp(prefix='analysis-',dir=str(parent))) if any(p[3] for p in plans) else None
+    def digest(path):
+        value=hashlib.sha256()
+        with Path(path).open('rb') as stream:
+            for block in iter(lambda:stream.read(1024*1024),b''):value.update(block)
+        return value.hexdigest()
+    try:
+        for role,i,indices,derive in plans:
+            item=files[i];source=Path(item['path']);path=source;mode='original'
+            if digest(source)!=item['sha256']:raise ImportFailure('原始资料已改变，请重新导入后选择工作表。')
+            if derive:
+                path=root/(role+'-'+str(i)+'-'+('_'.join(map(str,indices)))+'.xlsx')
+                if source.suffix.lower()=='.xlsx':
+                    with zipfile.ZipFile(source) as original,zipfile.ZipFile(path,'x') as output:
+                        if sum(entry.file_size for entry in original.infolist())>MAX_BYTES:raise ImportFailure('工作簿展开后超过512MB，无法安全生成分析副本。')
+                        book=ET.fromstring(original.read('xl/workbook.xml'));sheets=book.find('{'+ns+'}sheets');all_sheets=list(sheets)
+                        if any(index<0 or index>=len(all_sheets) for index in indices):raise ImportFailure('工作表选择已失效，请重新导入。')
+                        for index,sheet in enumerate(all_sheets):
+                            if index not in indices:sheets.remove(sheet)
+                        names=book.find('{'+ns+'}definedNames')
+                        if names is not None:
+                            for name in list(names):
+                                if 'localSheetId' in name.attrib:
+                                    old_index=int(name.attrib['localSheetId'])
+                                    if old_index not in indices:names.remove(name)
+                                    else:name.set('localSheetId',str(indices.index(old_index)))
+                        for view in book.findall('.//{'+ns+'}workbookView'):view.set('activeTab','0');view.set('firstSheet','0')
+                        for entry in original.infolist():output.writestr(entry,ET.tostring(book,encoding='utf-8',xml_declaration=True) if entry.filename=='xl/workbook.xml' else original.read(entry))
+                    mode='original-xlsx-parts'
+                else:
+                    request={'schemaVersion':1,'requestId':'analysis-copy','path':str(source),'includePresentation':True}
+                    process=subprocess.run([str(Path(runtime)/'excel-parser.exe')],input=(json.dumps(request)+'\n').encode('utf8'),stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=45,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                    response=json.loads(process.stdout)
+                    if process.returncode or response.get('status')!='ok' or response.get('requestId')!='analysis-copy':raise ImportFailure('无法读取所选工作表，未生成分析副本。')
+                    workbook=response['workbook']
+                    if describe_workbook(workbook)['issues']:raise ImportFailure('工作表公式缺少已保存结果，请计算保存后重新导入。')
+                    write_value_workbook(path,[workbook['sheets'][index] for index in indices])
+                    mode='cached-reader-values'
+            if digest(source)!=item['sha256']:raise ImportFailure('原始资料在选择工作表时发生变化，未采用分析副本。')
+            selection['analysisPaths'][role].append(str(path))
+            selection['analysisSources'].append({'role':role,'file':i,'sourcePath':str(source),'sourceSha256':item['sha256'],'sheets':indices,'sheetNames':[item['inspection']['sheets'][s]['name'] for s in indices if s>=0],'path':str(path),'sha256':digest(path),'mode':mode})
+    except Exception:
+        if root is not None:
+            root.resolve().relative_to(Path(parent).resolve());shutil.rmtree(root)
+        raise
+
+
+def write_value_workbook(path,sheets):
+    """Copy scalar values from the production XLS reader, never evaluate formulas."""
+    ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    def node(tag,attrs=None):return ET.Element('{'+ns+'}'+tag,attrs or {})
+    def column(value):
+        text=''
+        while value:value,rem=divmod(value-1,26);text=chr(65+rem)+text
+        return text
+    book=node('workbook');listing=ET.SubElement(book,'{'+ns+'}sheets')
+    relationships=ET.Element('Relationships',xmlns='http://schemas.openxmlformats.org/package/2006/relationships')
+    content=ET.Element('Types',xmlns='http://schemas.openxmlformats.org/package/2006/content-types')
+    ET.SubElement(content,'Default',Extension='rels',ContentType='application/vnd.openxmlformats-package.relationships+xml')
+    ET.SubElement(content,'Default',Extension='xml',ContentType='application/xml')
+    ET.SubElement(content,'Override',PartName='/xl/workbook.xml',ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml')
+    with zipfile.ZipFile(path,'x',compression=zipfile.ZIP_DEFLATED) as output:
+        for index,sheet in enumerate(sheets,1):
+            ET.SubElement(listing,'{'+ns+'}sheet',{'name':sheet['name'],'sheetId':str(index),'{'+rel+'}id':'rId'+str(index)})
+            ET.SubElement(relationships,'Relationship',Id='rId'+str(index),Type=rel+'/worksheet',Target='worksheets/sheet'+str(index)+'.xml')
+            ET.SubElement(content,'Override',PartName='/xl/worksheets/sheet'+str(index)+'.xml',ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml')
+            xml=node('worksheet');data=ET.SubElement(xml,'{'+ns+'}sheetData');rows={}
+            for cell in sorted(sheet.get('cells',[]),key=lambda c:(c['row'],c['column'])):
+                r=cell['row'];row=rows.get(r)
+                if row is None:row=ET.SubElement(data,'{'+ns+'}row',r=str(r));rows[r]=row
+                target=ET.SubElement(row,'{'+ns+'}c',r=column(cell['column'])+str(r));kind=cell.get('type')
+                if kind=='number':ET.SubElement(target,'{'+ns+'}v').text=repr(cell['number'])
+                elif kind=='boolean':target.set('t','b');ET.SubElement(target,'{'+ns+'}v').text='1' if cell['boolean'] else '0'
+                elif kind=='error':target.set('t','e');ET.SubElement(target,'{'+ns+'}v').text=cell.get('text','#VALUE!')
+                elif kind=='text':
+                    target.set('t','inlineStr');value=ET.SubElement(ET.SubElement(target,'{'+ns+'}is'),'{'+ns+'}t');value.set('{http://www.w3.org/XML/1998/namespace}space','preserve');value.text=cell.get('text','')
+                else:raise ImportFailure('所选XLS工作表含不支持的单元格类型，请另存XLSX后导入。')
+            output.writestr('xl/worksheets/sheet'+str(index)+'.xml',ET.tostring(xml,encoding='utf-8',xml_declaration=True))
+        output.writestr('xl/workbook.xml',ET.tostring(book,encoding='utf-8',xml_declaration=True));output.writestr('xl/_rels/workbook.xml.rels',ET.tostring(relationships,encoding='utf-8',xml_declaration=True))
+        output.writestr('[Content_Types].xml',ET.tostring(content,encoding='utf-8',xml_declaration=True))
+        output.writestr('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+
+
+def stage(sources, parent, cancelled=lambda: False):
+    """Snapshot a bounded file set; return paths, fingerprints and skip reasons."""
+    if not sources:
+        raise ImportFailure('请先选择文件夹、ZIP或资料文件。')
+    target = Path(tempfile.mkdtemp(prefix='report-import-', dir=str(parent)))
+    files, skipped, identities = [], [], {}
+    source_fingerprints = {}
+    total = entries = candidates = 0
+
+    def check():
+        if cancelled():
+            raise ImportFailure('已取消资料导入。')
+
+    def count():
+        nonlocal entries
+        check()
+        entries += 1
+        if entries > MAX_ENTRIES:
+            raise ImportFailure('资料目录超过2000个项目，请缩小导入范围。')
+
+    def accept(name):
+        leaf = PurePosixPath(name.replace('\\', '/')).name
+        if leaf.startswith('~$'):
+            skipped.append({'source': name, 'reason': 'Office临时锁文件'})
+            return False
+        if Path(leaf).suffix.lower() not in SUPPORTED:
+            skipped.append({'source': name, 'reason': '仅支持XLS、XLSX和文本PDF资料；包内压缩文件不展开'})
+            return False
+        return True
+
+    def copy(stream, name, source_path, declared_size):
+        nonlocal total, candidates
+        candidates += 1
+        if candidates > MAX_FILES:
+            raise ImportFailure('一次最多导入200份资料，请分批选择。')
+        if declared_size < 0 or total + declared_size > MAX_BYTES:
+            raise ImportFailure('资料展开后超过512MB，请缩小导入范围。')
+        destination = target / ('%04d%s' % (candidates, Path(name).suffix.lower()))
+        digest = hashlib.sha256()
+        length = 0
+        with destination.open('xb') as output:
+            while True:
+                check()
+                block = stream.read(1024 * 1024)
+                if not block:
+                    break
+                length += len(block)
+                total += len(block)
+                if total > MAX_BYTES or length > declared_size:
+                    raise ImportFailure('资料在读取时发生变化或超过512MB，请重新选择。')
+                digest.update(block)
+                output.write(block)
+        if length != declared_size:
+            raise ImportFailure('资料在读取时发生变化，请重新选择。')
+        fingerprint = digest.hexdigest()
+        if Path(source_path).suffix.lower() != '.zip':
+            source_fingerprints[str(source_path)] = fingerprint
+        if fingerprint in identities:
+            destination.unlink()
+            files[identities[fingerprint]]['sources'].append(name)
+            originals=files[identities[fingerprint]]['originalPaths']
+            if str(source_path) not in originals:originals.append(str(source_path))
+            skipped.append({'source': name, 'reason': '内容完全相同，已合并',
+                            'duplicateOf': identities[fingerprint]})
+        else:
+            identities[fingerprint] = len(files)
+            files.append({'path': str(destination), 'sources': [name],
+                          'originalPath': str(source_path), 'originalPaths':[str(source_path)], 'sha256': fingerprint,
+                          'bytes': length, 'extension': destination.suffix})
+
+    def regular(path, display):
+        if not accept(display):
+            return
+        before = path.stat()
+        with path.open('rb') as source:
+            copy(source, display, path, before.st_size)
+        after = path.stat()
+        if (before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino):
+            raise ImportFailure('资料在读取时发生变化，请重新选择。')
+
+    def archive(path):
+        before = path.stat()
+        def file_digest():
+            digest = hashlib.sha256()
+            with path.open('rb') as stream:
+                while True:
+                    check()
+                    block = stream.read(1024 * 1024)
+                    if not block:
+                        return digest.hexdigest()
+                    digest.update(block)
+        original_digest = file_digest()
+        with zipfile.ZipFile(path) as bundle:
+            infos = bundle.infolist()
+            if len(infos) + entries > MAX_ENTRIES:
+                raise ImportFailure('ZIP超过2000个项目，请缩小导入范围。')
+            expanded = 0
+            for item in infos:
+                count()
+                raw = item.filename.replace('\\', '/')
+                parts = PurePosixPath(raw).parts
+                if not parts or raw.startswith('/') or any(p in ('..', '.') or ':' in p for p in parts):
+                    raise ImportFailure('ZIP包含无效路径，请重新打包资料。')
+                if len(parts) > MAX_DEPTH + 1:
+                    raise ImportFailure('ZIP目录层级超过8层，请简化目录。')
+                mode = item.external_attr >> 16
+                if stat.S_ISLNK(mode):
+                    raise ImportFailure('ZIP包含链接，请仅打包实际资料文件。')
+                if item.flag_bits & 1:
+                    raise ImportFailure('暂不支持密码ZIP，请解密后导入。')
+                expanded += item.file_size
+                if expanded > MAX_BYTES:
+                    raise ImportFailure('ZIP展开后超过512MB，请缩小导入范围。')
+                if item.is_dir():
+                    continue
+                display = path.name + '/' + raw
+                if accept(display):
+                    with bundle.open(item) as stream:
+                        copy(stream, display, path, item.file_size)
+        after = path.stat()
+        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns) or file_digest() != original_digest:
+            raise ImportFailure('ZIP在读取时发生变化，请重新选择。')
+        source_fingerprints[str(path)] = original_digest
+
+    def visit(path, display, depth, top=False):
+        count()
+        info = path.lstat()
+        reparse = bool(getattr(info, 'st_file_attributes', 0) & 0x400)
+        if path.is_symlink() or reparse:
+            skipped.append({'source': display, 'reason': '链接或重解析目录不导入'})
+            return
+        if path.is_dir():
+            if depth > MAX_DEPTH:
+                raise ImportFailure('资料目录层级超过8层，请简化目录。')
+            # Bound traversal while enumerating, rather than materializing an
+            # unbounded directory or following junctions outside the selection.
+            with os.scandir(path) as children:
+                for child in children:
+                    visit(Path(child.path), display + '/' + child.name, depth + 1)
+        elif path.is_file():
+            if path.suffix.lower() == '.zip' and top:
+                archive(path)
+            else:
+                regular(path, display)
+        else:
+            skipped.append({'source': display, 'reason': '不是普通文件'})
+
+    try:
+        for source in sources:
+            check()
+            path = Path(source).absolute()
+            visit(path, path.name, 0, True)
+        if not files:
+            raise ImportFailure('未找到可读取的XLS、XLSX或PDF资料。')
+        check()
+        return {'status': 'ok', 'directory': str(target), 'files': files,
+                'skipped': skipped, 'bytesRead': total, 'sourceFingerprints': source_fingerprints}
+    except BaseException:
+        # target is always the fresh child created above, never a source path.
+        shutil.rmtree(target)
+        raise
+
+
+def main():
+    request = {}
+    try:
+        request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode('utf8'))
+        if request.get('action') == 'select':
+            result = {'status': 'ok', 'selection': selection_plan(request['files'], request.get('choices'), request.get('analysisRoles'))}
+            validate_catalog_sources(request['files'],result['selection']['excluded'],request.get('sourceFingerprints',{}))
+            analysis_copies(request['files'],result['selection'],request['runtimeRoot'],request['stagingParent'])
+        else:
+            result = stage(request['sources'], request['stagingParent'])
+            if request.get('runtimeRoot'):
+                result = inspect_staged(result, request['runtimeRoot'], request.get('declaredModule', ''))
+                result['choices']=remap_choices(result['files'],request.get('previousSelection',{}))
+                result['selection'] = selection_plan(result['files'],result['choices'],request.get('analysisRoles'))
+                validate_catalog_sources(result['files'],result['selection']['excluded'],result['sourceFingerprints'])
+                analysis_copies(result['files'],result['selection'],request['runtimeRoot'],request['stagingParent'])
+    except Exception as error:
+        result = {'status': 'error', 'message': str(error) if isinstance(error, ImportFailure)
+                  else '资料无法完整读取，请检查文件是否可用。'}
+    result['requestId'] = request.get('requestId', '')
+    sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + '\n').encode('utf8'))
+    return 0 if result['status'] == 'ok' else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

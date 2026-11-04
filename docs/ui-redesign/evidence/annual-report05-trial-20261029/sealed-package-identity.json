@@ -1,0 +1,14 @@
+{
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01",
+  "sourceCommit": "f6d95c1aee8672870d994c4b5539037fc5a61ceb",
+  "sourceCheckpoint": "checkpoint/20261029-annual-report05-trial-source",
+  "manifestSha256": "6d42d5e0d277d0c97a81af8d611955131f6cd8dc61c7e69ac2673f9f20749208",
+  "exeSha256": "7ea921f0ea64cb097ae046fff0773a8f387da1256d37a08ce74527a3c4c8c59c",
+  "declaredFiles": 5572,
+  "preservedReport05Files": 5571,
+  "baseManifestSha256": "c2dbd353533f91087f43638c1a186d7be25c893c66bacdaaa00184ba944961e7",
+  "excelParserSha256": "5dcf15103b54ca1c0f74bea090e33ea928bc650006c3956ab708da25af7e9f3b",
+  "pdfParserSha256": "369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d",
+  "cleanWindowsTested": false,
+  "userIntegrationAccepted": false
+}

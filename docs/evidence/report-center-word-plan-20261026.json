@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "kind": "planning only; source inspection and existing evidence, no new product runtime or Word tests",
+  "base": "b3b1057fbfa9b3d65e9878743f5730fda187e14b",
+  "checkpoint": "checkpoint/20261026-report-center-word-plan",
+  "runtimeSource": "a9efceeb6354f0b46ce3138bbe76157959e393b6",
+  "runtimeManifestSha256": "3ce94092ec6a5d164eb3a90f901a843fd6d1195e87a6934a758b68724bc966ff",
+  "phase2UserAccepted": true,
+  "userConfirmation": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/100#issuecomment-6415052948",
+  "confirmed": {
+    "editable": "headings, paragraphs, tables",
+    "charts": "images",
+    "targets": [
+      "Microsoft Word",
+      "WPS"
+    ]
+  },
+  "proposedNotYetApproved": [
+    "native DOCX conversion route",
+    "first open may need one full TOC update",
+    "wide table landscape then ordered column groups",
+    "sample-first implementation and dependency selection"
+  ],
+  "source": [
+    {
+      "path": "app/integratedreportdocument.h",
+      "sha256": "e36a9cc790568c8bd0a05f931c277d2dedb74e966b009d64811758d213f0db16"
+    },
+    {
+      "path": "app/integratedreportgenerator.h",
+      "sha256": "faa0d0dbf2074c553f360eb930a5fcc32542c09cd9530034100694336a94769a"
+    },
+    {
+      "path": "app/integratedreportpage.h",
+      "sha256": "f45a1b8a696e981e459cd6a86806bc821d33425c5cb41273f81f51e2c9f1da44"
+    },
+    {
+      "path": "app/report-center-outline.js",
+      "sha256": "694b86c5516c3af49ce80f938c39f6bcfd7b30605373b0b7503096f06fb9e378"
+    },
+    {
+      "path": "app/report-center-appendix.py",
+      "sha256": "aefa365b824fe3ddda9dc9064dbd13610ac74d343b7957954fe41cb99fd7514c"
+    },
+    {
+      "path": "app/contracttemplate.cpp",
+      "sha256": "b0ef80d5fe71db368c0bfab7907ee4ec4b53bb1529cd5825e5b18757a2c210bf"
+    },
+    {
+      "path": "app/nativepresentationwriter.cpp",
+      "sha256": "d5d4707cd2993603e6918cbffabcb0cfe5bb3c617c2fe838c474f2d7e6a04bad"
+    }
+  ],
+  "priorAnonymousSnapshot": {
+    "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\native-report-center-02\\企业综合分析报告_20261026_171338_bd9569b3.html",
+    "sha256": "49bcfeaa0dab6885bc441bf2251a5f2e067e3f87d960909abfb3b23e28ed940a",
+    "scope": "existing candidate03 browser evidence inspected, not rerun",
+    "sections": [
+      {
+        "id": "summary",
+        "status": "ready",
+        "headings": 11,
+        "echarts": 1,
+        "chartjs": 0
+      },
+      {
+        "id": "health",
+        "status": "ready",
+        "headings": 12,
+        "echarts": 0,
+        "chartjs": 2
+      },
+      {
+        "id": "financial",
+        "status": "ready",
+        "headings": 6,
+        "echarts": 10,
+        "chartjs": 0
+      },
+      {
+        "id": "tax",
+        "status": "ready",
+        "headings": 34,
+        "echarts": 3,
+        "chartjs": 3
+      },
+      {
+        "id": "invoices",
+        "status": "ready",
+        "headings": 16,
+        "echarts": 8,
+        "chartjs": 0
+      },
+      {
+        "id": "closure",
+        "status": "ready",
+        "headings": 172,
+        "echarts": 0,
+        "chartjs": 0
+      },
+      {
+        "id": "equity",
+        "status": "ready",
+        "headings": 18,
+        "echarts": 2,
+        "chartjs": 0
+      },
+      {
+        "id": "appendix",
+        "status": "ready",
+        "headings": 7,
+        "echarts": 0,
+        "chartjs": 0
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\report-center-word-plan-20261026\\docs\\report-center-word-plan-20261026.md",
+      "bytes": 20472,
+      "sha256": "8f8900e5a355bfbc3180c08d5cf7989e0a1a916457cc288930eabf36263f55d3"
+    },
+    {
+      "path": "C:\\Users\\22865\\Desktop\\报告中心Word实施分析_20261026\\实施分析报告.html",
+      "bytes": 26415,
+      "sha256": "54144ecc3c955f63fa21c817631114b8b1527fd6a70b84ac9ca49f32a674751d"
+    },
+    {
+      "path": "C:\\Users\\22865\\Desktop\\报告中心Word实施分析_20261026\\说明.txt",
+      "bytes": 358,
+      "sha256": "dcf99cb272b562bd2c4d46229dbb389db954c48a82b088aa5fdb750005c017a5"
+    }
+  ],
+  "productCodeChanged": false,
+  "newPackage": false,
+  "newDocx": false,
+  "newProductScreenshots": 0,
+  "verification": {
+    "startupGate": "131 local links / 10 anchors / 0 errors",
+    "handoffGate": "133 local links / 10 anchors / 0 errors",
+    "affectedDocs": "19 local links / 4 anchors / 0 errors",
+    "workflowTests": "11P",
+    "planningHtml": "two measured widths, 12 sections, seven tables match source, 12 local links valid, no document-wide horizontal overflow, 0 screenshots",
+    "firstFailure": "QA expected eight tables; source has seven. Original DOM retained. Expected count corrected to source Markdown table count; report artifact unchanged.",
+    "productRuntime": "not executed; unchanged package identity only inspected",
+    "wordWps": "not tested; planned acceptance gates"
+  },
+  "verificationEvidence": [
+    {
+      "path": "build/word-plan-startup-gate.log",
+      "bytes": 476,
+      "sha256": "4afa71e528c2b29002d9a493b131f2558eb6539eb86bbffc21764466c3ffc06e"
+    },
+    {
+      "path": "build/word-plan-handoff-gate.log",
+      "bytes": 476,
+      "sha256": "9b8a65e6db6d10528849bb678993fd78412e64a73f62ecf8113c9b776870c17b"
+    },
+    {
+      "path": "build/word-plan-documents-gate.log",
+      "bytes": 472,
+      "sha256": "94dae563ca1c11e471ef05db038592ac3b229050eb9c7a0903ade3abd7829e59"
+    },
+    {
+      "path": "build/word-plan-workflow-tests.log",
+      "bytes": 3956,
+      "sha256": "95ac4c486b00871c0f7fff2c193b582db018a70d6402cfdcc4b1beed46472fc6"
+    },
+    {
+      "path": "build/word-plan-browser-02/result.json",
+      "bytes": 2757,
+      "sha256": "9631b8d2edc2e23eb9a3c341f29aafce5dc657569356df13bbc816287d2dce89"
+    }
+  ]
+}

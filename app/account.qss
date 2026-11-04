@@ -1,0 +1,27 @@
+QDialog#accountLoginDialog, QWidget#accountWorkspace, QWidget#accountHelpWorkspace { background: #ffffff; color: #1e293b; }
+QLabel { background: transparent; color: #334155; }
+QLabel#accountHeading { font-size: 24px; font-weight: 600; color: #123b67; }
+QLabel#accountSectionTitle { font-size: 17px; font-weight: 600; color: #1e293b; }
+QLabel#accountDescription, QLabel#accountCounter, QLabel#accountFactLabel { font-size: 13px; color: #526477; }
+QLabel#accountFactValue { font-size: 18px; font-weight: 600; color: #123b67; }
+QLabel#accountStatus { font-size: 13px; color: #334155; }
+QLabel#accountFeedbackResult { font-size: 13px; color: #235b45; }
+QLabel#accountCounter[overLimit="true"] { color: #a32424; }
+QLineEdit, QPlainTextEdit { background: #ffffff; color: #1e293b; border: 1px solid #a8b8c8; border-radius: 6px; padding: 9px 11px; selection-background-color: #cce2fa; selection-color: #123b67; }
+QLineEdit:focus, QPlainTextEdit:focus { border: 2px solid #2071c5; padding: 8px 10px; }
+QLineEdit:disabled, QPlainTextEdit:disabled { background: #f3f6f9; color: #526477; }
+QPushButton { min-height: 36px; padding: 0 18px; border-radius: 6px; background: #ffffff; border: 1px solid #9cafc2; color: #254864; }
+QPushButton:hover { background: #edf4fc; border-color: #2071c5; }
+QPushButton:pressed { background: #d9e9fa; }
+QPushButton:focus { border: 2px solid #124d88; }
+QPushButton#accountPrimary { background: #1F6FEB; border: 1px solid #1F6FEB; color: #ffffff; font-weight: 600; }
+QPushButton#accountPrimary:hover { background: #195FC9; }
+QPushButton#accountPrimary:pressed { background: #124D9E; }
+QPushButton:disabled, QPushButton#accountPrimary:disabled { background: #e3e9f0; color: #56697b; border-color: #c4d0dd; }
+QPushButton#accountLink { background: transparent; border: none; color: #145da0; padding: 0 4px; min-height: 30px; }
+QPushButton#accountLink:hover { color: #0d467c; text-decoration: underline; }
+QPushButton#accountLink:focus { border: 2px solid #2071c5; }
+QCheckBox { color: #334155; spacing: 8px; min-height: 28px; }
+QCheckBox:focus { border: 1px solid #2071c5; border-radius: 3px; }
+QFrame#accountDivider { background: #dce5ee; max-height: 1px; border: none; }
+QScrollArea { border: none; background: #ffffff; }

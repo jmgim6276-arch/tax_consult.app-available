@@ -1,3 +1,4 @@
+#include "../contentcatalog.h"
 #include "sourceinfodialog.h"
 
 #include <QDialogButtonBox>
@@ -37,7 +38,7 @@ QString MissingResource(const QString& id)
 
 QString SourceInfoDialog::Html(const QString& sourceId)
 {
-    QFile file(":/smart-tax/source-info.json");
+    QFile file(ContentCatalog::Path("source-info",":/smart-tax/source-info.json"));
     if (!file.open(QIODevice::ReadOnly)) return QStringLiteral("<p>原始说明资源未接入，无法显示正文。</p>");
     const QJsonObject source = QJsonDocument::fromJson(file.readAll()).object().value(sourceId).toObject();
     if (source.isEmpty() || Title(sourceId).isEmpty()) return QStringLiteral("<p>未找到可核验的原始说明。</p>");

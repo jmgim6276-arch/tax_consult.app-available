@@ -15,6 +15,7 @@
 #include <QPointer>
 
 class QComboBox;
+class QTimer;
 class QCheckBox;
 class QVBoxLayout;
 class QSplitter;
@@ -31,6 +32,8 @@ class QGridLayout;
 class QHBoxLayout;
 class QFrame;
 class QResizeEvent;
+class QHideEvent;
+class QShowEvent;
 class QScrollArea;
 class ScenarioHelpDialog;
 class ContractTemplateDialog;
@@ -76,6 +79,8 @@ signals:
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
+    void hideEvent(QHideEvent* event) override;
+    void showEvent(QShowEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private slots:
@@ -84,6 +89,7 @@ private slots:
     void Invalidate();
     void Calculate();
     void CalculationFinished();
+    void StartAnnualPreview();
     void Reset();
     void Export();
     void OpenReport();
@@ -174,6 +180,11 @@ private:
     bool ConfigureSocialContribution(int requestedMode);
     void SelectAnnualSocialMode(int requestedMode);
     void UpdateAnnualComputedFields();
+    bool BuildAnnualPlanningRequest(SmartTaxRequest* request,QString* error,QString* field) const;
+    void QueueAnnualPreview();
+    void CancelAnnualPreview();
+    void ClearAnnualComputedAmounts();
+    void ApplyAnnualComputedAmounts(const SmartTaxResult& result);
     void OpenDeductionItems();
     void OpenIncomeFormsSocialContribution();
     void OpenIntermediarySocialContribution();
@@ -297,6 +308,10 @@ private:
     QWidget* m_inputForm;
     QScrollArea* m_formScroll = nullptr;
     SmartTaxCalculationThread* m_worker;
+    QTimer* m_annualPreviewTimer = nullptr;
+    SmartTaxCalculationThread* m_annualPreviewWorker = nullptr;
+    quint64 m_annualPreviewRevision = 0;
+    bool m_annualPreviewPending = false;
     SmartTaxRecordImportThread* m_importWorker = nullptr;
     QPushButton* m_recordImport = nullptr;
     QPushButton* m_sourceHelp = nullptr;

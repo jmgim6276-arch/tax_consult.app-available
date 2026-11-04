@@ -1,0 +1,105 @@
+{
+  "base": "787c7002066177f92e083d5f48e202e279be2c97",
+  "checkpoint": "checkpoint/20261026-report-center-phase2-review-fixes",
+  "source": [
+    {
+      "path": "app/report-center-appendix.py",
+      "bytes": 10337,
+      "sha256": "e7ba774dc789e73bbf0648bdb68d0e351123e433fb3a2867dfbc1da84b501f7e"
+    },
+    {
+      "path": "excel-parser/src/main.rs",
+      "bytes": 22278,
+      "sha256": "486556cd907a9cfecc50e54b3c96b655bb864959506d0826ba6425a5ed3606c9"
+    },
+    {
+      "path": "tests/report-center-appendix-test.py",
+      "bytes": 8563,
+      "sha256": "5c6bb48d6976232ad01a75a1f945e2e7e5ff4a18f03ad0c4bb031c3f4466ca71"
+    }
+  ],
+  "candidateArtifacts": [
+    {
+      "path": "build/report-center-business/release/caishui-ui-shell.exe",
+      "bytes": 21625856,
+      "sha256": "01170d8264bd70daed1ffd0dd6cc6f3bfee8ba2e97098d94ea41ead16cf73171"
+    },
+    {
+      "path": "excel-parser/target/release/excel-parser.exe",
+      "bytes": 1104384,
+      "sha256": "5dcf15103b54ca1c0f74bea090e33ea928bc650006c3956ab708da25af7e9f3b"
+    },
+    {
+      "path": "build/report-center-business-ui/release/report-center-phase2-acceptance.exe",
+      "bytes": 21629440,
+      "sha256": "61f3db7147f254270f47a5c735302da6902f14bb054caa4b822e0b698b0ec7f5"
+    },
+    {
+      "path": "build/integrated-report-test/results-review/企业综合分析报告.html",
+      "bytes": 39322883,
+      "sha256": "a9af3490a7e4080e39a96c6a58b074345813790055c6732504efe0792c4935b8"
+    }
+  ],
+  "logs": [
+    {
+      "path": "build/phase2-review-acceptance-build.log",
+      "bytes": 6374,
+      "sha256": "e0c93bf735ac6949ae584387bba98b799e6f2525778280d3ffc625079e0bde92"
+    },
+    {
+      "path": "build/phase2-review-app-build.log",
+      "bytes": 6038,
+      "sha256": "a2438a2c815f0cc18557ac8543e011d4f1e954a66a1e4bbfc8de4213588658aa"
+    },
+    {
+      "path": "build/phase2-review-green.log",
+      "bytes": 3550,
+      "sha256": "f1957248faa3dc52f934174d26abca753260c8611dc6f4b44c193b98c93b9c53"
+    },
+    {
+      "path": "build/phase2-review-oracle-build.log",
+      "bytes": 17756,
+      "sha256": "f040a40d85be10f65df4291829081e275a9fd67d93827d2af83f657de62ea8c4"
+    },
+    {
+      "path": "build/phase2-review-oracle.log",
+      "bytes": 2478,
+      "sha256": "ac51a8c2cef18add1f158031ff6fb6772eccf9feb96309658666895c5405d433"
+    },
+    {
+      "path": "build/phase2-review-production-build.log",
+      "bytes": 5874,
+      "sha256": "a93bca541b037a60688b71c1024e1362ccee3e3c461612105244ef02a38d1489"
+    },
+    {
+      "path": "build/phase2-review-production.log",
+      "bytes": 2478,
+      "sha256": "e138980e12b7a40bc9fcbe784e82b214a8f8789400113eca052fc23fb9ae1e8a"
+    },
+    {
+      "path": "build/phase2-review-red.log",
+      "bytes": 6852,
+      "sha256": "7226442a64acd8c0a95a530b34f74fabc8ae8bbdeb6b026a375131b483f8a414"
+    },
+    {
+      "path": "build/phase2-review-rust-tests.log",
+      "bytes": 2582,
+      "sha256": "08f1cacfea2ca936ee96a96fb1b2792dacb20375fc153d6e77dbb774e8b13612"
+    },
+    {
+      "path": "build/phase2-review-worker-build.log",
+      "bytes": 1082,
+      "sha256": "0802bce66048c48cf2802c562f322de5b914640f6267df7939145cc1df6ba033"
+    }
+  ],
+  "results": {
+    "red": "2F",
+    "appendix": "10P/0F",
+    "production": "29P/0F",
+    "oracle": "29P/0F",
+    "rust": "3P/0F"
+  },
+  "visual": "No new captures. Earlier six-capture ship covers 787c700 only; new edge-case display visually unverified.",
+  "dataSource": "503f25f7db1cec531a21635e8a652fc7c699325b",
+  "package": "Caishui_20261026_report_center_phase2_03; pending external pinned receipts"
+}

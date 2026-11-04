@@ -1,3 +1,4 @@
+#include "contentcatalog.h"
 #include "capitalreductionpanel.h"
 #include "smarttaxtabulario.h"
 #include <QVBoxLayout>
@@ -297,7 +298,7 @@ void CapitalReductionPanel::Refresh()
 }
 void CapitalReductionPanel::ShowOriginalHelp(int index)
 {
-    QFile file(":/smart-tax/source-help.json");QString text;
+    QFile file(ContentCatalog::Path("source-help",":/smart-tax/source-help.json"));QString text;
     if(file.open(QIODevice::ReadOnly)){const QJsonArray help=QJsonDocument::fromJson(file.readAll()).object().value("qjzdlg").toArray();if(index>=0&&index<help.size())text=help.at(index).toString();}
     if(text.isEmpty())text=QStringLiteral("本项原版说明资料尚未提供。");
     QMessageBox::information(this,QStringLiteral("企业减资输入说明"),text);

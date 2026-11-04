@@ -1,0 +1,110 @@
+#include "accountlogindialog.h"
+#include "accountclient.h"
+#include "accountpresentation.h"
+#include "accountwidget.h"
+#include <QCheckBox>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QRegularExpressionValidator>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QStackedWidget>
+#include <QTimer>
+#include <QVBoxLayout>
+#include <limits>
+
+namespace {
+QLineEdit* Field(QWidget* parent, QFormLayout* form, const QString& label, const char* name, bool password) {
+    auto* field=new AccountPresentation::HintLineEdit(parent); field->setObjectName(name); field->setAccessibleName(label); field->setMinimumHeight(42);
+    field->setMaxLength(password ? std::numeric_limits<int>::max() : 11);
+    if (password) { field->setEchoMode(QLineEdit::Password); field->setInputMethodHints(Qt::ImhHiddenText|Qt::ImhNoPredictiveText); }
+    else { field->SetHint(QStringLiteral("请输入11位手机号")); field->setInputMethodHints(Qt::ImhDigitsOnly); field->setValidator(new QRegularExpressionValidator(QRegularExpression("1[3-9][0-9]{9}"),field)); }
+    form->addRow(label,field); return field;
+}
+}
+
+AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) : QDialog(parent),m_client(client)
+{
+    setObjectName("accountLoginDialog"); setWindowTitle(QStringLiteral("财税分析工具 · 登录"));
+    setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint); setModal(true); AccountPresentation::Style(this);
+    auto* outer=new QVBoxLayout(this); outer->setContentsMargins(32,24,32,20); outer->setSpacing(16);
+    m_pages=new QStackedWidget(this); m_pages->setObjectName("accountLoginPages"); outer->addWidget(m_pages,1);
+    m_loginPage=new QWidget(m_pages); m_pages->addWidget(m_loginPage);
+    auto* login=new QVBoxLayout(m_loginPage); login->setContentsMargins(0,0,0,0); login->setSpacing(16);
+    login->addWidget(new AccountPresentation::Image(false,m_loginPage),0,Qt::AlignHCenter);
+    login->addWidget(AccountPresentation::Text(QStringLiteral("登录财税分析工具"),"accountHeading",m_loginPage),0,Qt::AlignHCenter);
+    auto* loginForm=new QFormLayout(); loginForm->setRowWrapPolicy(QFormLayout::WrapAllRows); loginForm->setVerticalSpacing(8);
+    m_phone=Field(m_loginPage,loginForm,QStringLiteral("手机号（+86）"),"accountPhone",false);
+    m_password=Field(m_loginPage,loginForm,QStringLiteral("密码"),"accountPassword",true); login->addLayout(loginForm);
+    m_phone->setText(client->RememberedPhone());
+    m_remember=new QCheckBox(QStringLiteral("记住密码"),m_loginPage); m_remember->setObjectName("accountRememberPassword"); m_remember->setChecked(client->RememberPassword());
+    m_remember->setToolTip(QStringLiteral("勾选后，下次启动自动验证登录，无需再次输入密码。")); login->addWidget(m_remember);
+    auto* buttons=new QHBoxLayout(); m_login=new QPushButton(QStringLiteral("登录"),m_loginPage); m_login->setObjectName("accountPrimary"); m_login->setDefault(true);
+    auto* cancel=new QPushButton(QStringLiteral("取消"),m_loginPage); buttons->addWidget(m_login,1); buttons->addWidget(cancel,1); login->addLayout(buttons);
+    auto* links=new QHBoxLayout();
+    m_registerLink=new QPushButton(QStringLiteral("首次使用？注册账号"),m_loginPage); m_registerLink->setObjectName("accountLink"); m_registerLink->setAccessibleName(QStringLiteral("注册账号")); links->addWidget(m_registerLink,1);
+    auto* contact=new QPushButton(QStringLiteral("联系客服"),m_loginPage); contact->setObjectName("accountLink"); contact->setProperty("accountContact",true); links->addWidget(contact); login->addLayout(links);
+    login->addWidget(AccountPresentation::Text(QStringLiteral("忘记密码或需要换机？请联系客服核实处理。"),"accountDescription",m_loginPage)); login->addStretch();
+    connect(contact,&QPushButton::clicked,this,[this] {
+        QDialog dialog(this); dialog.setObjectName("accountContactDialog"); dialog.setWindowTitle(QStringLiteral("售后联系方式")); dialog.setWindowFlags(dialog.windowFlags() & ~Qt::WindowContextHelpButtonHint);
+        auto* content=new QVBoxLayout(&dialog); content->setContentsMargins(24,24,24,24); content->setSpacing(16);
+        content->addWidget(AccountPresentation::Text(QStringLiteral("联系客服"),"accountSectionTitle",&dialog));
+        content->addWidget(new AccountPresentation::Image(true,&dialog),0,Qt::AlignHCenter);
+        content->addWidget(AccountPresentation::Text(QStringLiteral("扫码咨询开通、续期、换机或忘记密码的处理。"),"accountDescription",&dialog));
+        auto* back=new QPushButton(QStringLiteral("返回登录"),&dialog); back->setObjectName("accountContactBack"); content->addWidget(back);
+        connect(back,&QPushButton::clicked,&dialog,&QDialog::reject); dialog.setFixedSize(360,420); dialog.exec();
+    });
+    m_registerPage=new QWidget(m_pages); m_pages->addWidget(m_registerPage);
+    auto* registration=new QVBoxLayout(m_registerPage); registration->setContentsMargins(0,0,0,0); registration->setSpacing(16);
+    registration->addWidget(AccountPresentation::Text(QStringLiteral("注册账号"),"accountHeading",m_registerPage));
+    registration->addWidget(AccountPresentation::Text(QStringLiteral("首次注册可试用24小时，正式开通与续期请联系客服。"),"accountDescription",m_registerPage));
+    auto* registerForm=new QFormLayout(); registerForm->setRowWrapPolicy(QFormLayout::WrapAllRows); registerForm->setVerticalSpacing(8);
+    m_registerPhone=Field(m_registerPage,registerForm,QStringLiteral("手机号（+86）"),"accountRegisterPhone",false);
+    m_registerPassword=Field(m_registerPage,registerForm,QStringLiteral("设置密码"),"accountRegisterPassword",true);
+    m_confirm=Field(m_registerPage,registerForm,QStringLiteral("确认密码"),"accountRegisterConfirm",true); registration->addLayout(registerForm);
+    registration->addWidget(AccountPresentation::Text(QStringLiteral("密码必填，两次输入须一致。重新注册不会重新赠送试用。"),"accountDescription",m_registerPage));
+    m_register=new QPushButton(QStringLiteral("确认注册"),m_registerPage); m_register->setObjectName("accountPrimary"); registration->addWidget(m_register);
+    m_back=new QPushButton(QStringLiteral("返回登录"),m_registerPage); m_back->setObjectName("accountLink"); registration->addWidget(m_back); registration->addStretch();
+    m_helpPage=new AccountWidget(client,m_pages,true); m_pages->addWidget(m_helpPage);
+    m_status=AccountPresentation::Text(client->Message(),"accountStatus",this); m_status->setAccessibleName(QStringLiteral("登录操作结果")); outer->addWidget(m_status);
+    connect(cancel,&QPushButton::clicked,this,&QDialog::reject);
+    connect(m_registerLink,&QPushButton::clicked,this,[this] { m_registerPhone->setText(m_phone->text()); ShowForm(1); });
+    connect(m_back,&QPushButton::clicked,this,[this] { ShowForm(0); });
+    connect(m_remember,&QCheckBox::toggled,client,&AccountClient::SetRememberPassword);
+    connect(m_login,&QPushButton::clicked,this,[this] { const QString password=m_password->text(); m_password->clear(); m_client->Login(m_phone->text().trimmed(),password,QStringLiteral("我的电脑")); });
+    connect(m_password,&QLineEdit::returnPressed,m_login,&QPushButton::click);
+    connect(m_register,&QPushButton::clicked,this,[this] {
+        if (m_registerPassword->text()!=m_confirm->text()) { m_status->setText(QStringLiteral("两次密码不一致，请重新确认。")); m_confirm->setFocus(); return; }
+        const QString phone=m_registerPhone->text().trimmed(),password=m_registerPassword->text(); m_registerPassword->clear(); m_confirm->clear(); m_client->Register(phone,password);
+    });
+    connect(m_confirm,&QLineEdit::returnPressed,m_register,&QPushButton::click);
+    connect(client,&AccountClient::Registered,this,[this](const QString& phone) { m_phone->setText(phone); ShowForm(0); m_password->setFocus(); });
+    connect(client,&AccountClient::Changed,this,&AccountLoginDialog::Update);
+    ShowForm(0); Update();
+}
+
+void AccountLoginDialog::ShowForm(int index)
+{
+    layout()->setContentsMargins(index==2 ? 16 : 32,index==2 ? 12 : 24,index==2 ? 16 : 32,index==2 ? 12 : 20);
+    m_status->setVisible(index!=2);
+    m_password->clear(); m_registerPassword->clear(); m_confirm->clear(); m_pages->setCurrentIndex(index);
+    m_login->setDefault(index==0); m_register->setDefault(index==1);
+    setMinimumSize(index==2 ? QSize(620,700) : QSize(460,580));
+    resize(index==2 ? QSize(620,760) : QSize(460,600));
+    setWindowTitle(index==2 ? QStringLiteral("财税分析工具 · 账号与客服") : index==1 ? QStringLiteral("财税分析工具 · 注册") : QStringLiteral("财税分析工具 · 登录"));
+}
+
+void AccountLoginDialog::Update()
+{
+    m_status->setText(m_client->Message());
+    const bool busy=m_client->Busy(); m_loginPage->setEnabled(!busy); m_registerPage->setEnabled(!busy);
+    if (m_client->MustReopen()) { QTimer::singleShot(0,this,&QDialog::reject); return; }
+    const bool help=m_client->HasSupport() || (!busy && m_client->HasSession() && !m_client->Info().isEmpty() && !m_client->Info().value("can_start_work").toBool());
+    if (help) { if (m_pages->currentIndex()!=2) ShowForm(2); }
+    else if (m_pages->currentIndex()==2) ShowForm(0);
+    if (!busy && m_client->HasSession() && m_client->Info().value("status").toString()=="active" && m_client->Info().value("can_start_work").toBool() && !m_acceptQueued) {
+        m_acceptQueued=true; QTimer::singleShot(0,this,[this] { if (m_client->HasSession() && !m_client->Busy() && !m_client->MustReopen()) accept(); else m_acceptQueued=false; });
+    }
+}

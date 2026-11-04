@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cmd.exe",
+    "/d",
+    "/c",
+    "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\CHECK_COPY.cmd",
+    "--no-pause"
+  ],
+  "cwd": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "sourceCommit": "f6d95c1aee8672870d994c4b5539037fc5a61ceb",
+  "runtimeRoot": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261029_annual_report05_01\\program",
+  "seconds": 32.953000000008615,
+  "exit_code": 0,
+  "stdout": "Checking this extracted package. This may take a few minutes.\nChecked 500 files...\nChecked 1000 files...\nChecked 1500 files...\nChecked 2000 files...\nChecked 2500 files...\nChecked 3000 files...\nChecked 3500 files...\nChecked 4000 files...\nChecked 4500 files...\nChecked 5000 files...\nChecked 5500 files...\nPASS: 5572 declared files match the original package.\nYou may now run START_ABSOLUTE.cmd. New-PC runtime testing is still required.\nCheck exit code: 0\n",
+  "stderr": "",
+  "method": "Package copy check or scaled helper"
+}

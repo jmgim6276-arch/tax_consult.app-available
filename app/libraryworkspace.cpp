@@ -563,8 +563,14 @@ void LibraryWorkspace::SaveEntry()
     const LibraryEntry* entry = SelectedEntry();
     if (!entry || !m_catalog.IsAvailable(*entry)) return;
     const QString source = m_catalog.FilePath(entry->path);
+    QString downloadName=QFileInfo(source).fileName();
+    if(entry->path.startsWith("@content/")) {
+        downloadName=entry->title;
+        for(const QChar character:QString("<>:\"/\\|?*"))downloadName.replace(character,'_');
+        downloadName=downloadName.left(100)+".docx";
+    }
     const QString destination = QFileDialog::getSaveFileName(this, QStringLiteral("保存资料副本"),
-        QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QFileInfo(source).fileName()),
+        QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(downloadName),
         entry->format + " (*." + QFileInfo(source).suffix() + ")");
     if (destination.isEmpty()) return;
     QString error;

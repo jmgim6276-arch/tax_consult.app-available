@@ -1,3 +1,4 @@
+#include "contentcatalog.h"
 #pragma once
 
 #include "taxburdenpanel.h"
@@ -23,12 +24,19 @@
 // 170315.png). They are selectable historical references, not new tax rules.
 namespace InvoiceUpliftUi {
 struct IndustryMargin {
-    const char* industry;
-    const char* percent;
+    QString industry;
+    QString percent;
 };
 
-inline const QList<IndustryMargin>& Margins()
+inline QList<IndustryMargin> Margins()
 {
+    if(ContentCatalog::Current().entries.contains("industry-margin")) {
+        QList<IndustryMargin> rows;
+        for(const auto value:ContentCatalog::Document("industry-margin").value("entries").toArray()) {
+            const auto item=value.toObject();rows.append({item.value("name").toString(),QString::number(item.value("value").toDouble(),'g',12)});
+        }
+        return rows;
+    }
     static const QList<IndustryMargin> values={
         {"食品、饮料","31.08"}, {"农、林、牧、渔业","20.42"},
         {"纺织、服装、皮毛","19.29"}, {"木材、家具","27.02"},
@@ -79,15 +87,15 @@ public:
         for(int index=0;index<Margins().size();++index) {
             const auto item=Margins().at(index);
             auto button=new QPushButton(QStringLiteral("%1：%2%")
-                .arg(QString::fromUtf8(item.industry),QString::fromLatin1(item.percent)),this);
+                .arg(item.industry,item.percent),this);
             button->setObjectName(QStringLiteral("invoiceUpliftMargin_%1").arg(index));
-            button->setProperty("marginPercent",QString::fromLatin1(item.percent));
+            button->setProperty("marginPercent",item.percent);
             button->setCheckable(true);button->setMinimumSize(234,27);
             m_options<<button;grid->addWidget(button,index/2,index%2);
             connect(button,&QPushButton::clicked,this,[this,index](){Select(index);});
             bool valid=false;
             const double value=current.toDouble(&valid);
-            if(valid && qAbs(value-QString::fromLatin1(item.percent).toDouble())<0.000001)
+            if(valid && qAbs(value-item.percent.toDouble())<0.000001)
                 m_selected=index;
         }
         layout->addWidget(actions);
@@ -97,7 +105,7 @@ public:
 
     QString SelectedPercent() const
     {
-        return m_selected<0?QString():QString::fromLatin1(Margins().at(m_selected).percent);
+        return m_selected<0?QString():Margins().at(m_selected).percent;
     }
 
 private:
@@ -168,7 +176,7 @@ inline QWidget* Fields(QWidget* parent,const QMap<QString,QWidget*>& cells,
 
 inline QString OriginalNotes(const QList<int>& indices)
 {
-    QFile file(QStringLiteral(":/smart-tax/source-help.json"));
+    QFile file(ContentCatalog::Path("source-help",QStringLiteral(":/smart-tax/source-help.json")));
     if(!file.open(QIODevice::ReadOnly))return QString();
     const auto notes=QJsonDocument::fromJson(file.readAll()).object().value("qkpjddlg").toArray();
     QStringList selected;

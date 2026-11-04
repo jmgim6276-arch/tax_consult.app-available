@@ -1,0 +1,459 @@
+{
+  "base": "afba7c875c7a38056ea97fa84a87fdbcbac2c758",
+  "originalBusinessBase": "a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943",
+  "checkpoint": "checkpoint/20261025-report-center-review-fixes",
+  "scope": "Issue100 / PR155 P1 closure source identity and P2 initial unreadability vs in-flight snapshot changes; private generator only",
+  "logEncoding": "ASCII totals parsed with replacement for mixed local-8-bit Qt failure text; raw log bytes unchanged; structured metadata JSON remains UTF-8",
+  "source": [
+    {
+      "path": "app/integratedreportgenerator.h",
+      "bytes": 29605,
+      "sha256": "bc56fc1e143b1ca7378dcbb9c366276f75f347abe0926a1329858db800da137e"
+    },
+    {
+      "path": "app/integratedreportdocument.h",
+      "bytes": 10730,
+      "sha256": "92c354bbc81062c35dadb0ccae7ae646bbee0d90967b6abc8bd9ca5dcbafb906"
+    },
+    {
+      "path": "app/integratedreportpage.h",
+      "bytes": 18626,
+      "sha256": "a8e0df2ca1f797d44c41b0ea645aadffbeba93d3867f530183885968c902d91c"
+    },
+    {
+      "path": "tests/integrated-report-test.cpp",
+      "bytes": 24780,
+      "sha256": "1748ce78d1f216c6f03cd700fc0fdc941b624535a4262d742b4fc33dcd47e263"
+    },
+    {
+      "path": "tests/integrated-report-fixtures.py",
+      "bytes": 5903,
+      "sha256": "5f86fd1aa5bada5e9a8e10b30fabe2a26736decfd05cb83e5fca525a26c980d6"
+    }
+  ],
+  "originalProductionSourcesUnchanged": [
+    {
+      "path": "cwtjbase.cpp",
+      "sha256": "fe90c7e32052918e0d0d6fb9b926c196d636ab38d2a0b3bbea27a4055db98136"
+    },
+    {
+      "path": "cwtjms.cpp",
+      "sha256": "6f100bd8c6adc3335abe7c0afc8abd83bfe8cd2d22d607344c4b61359d1b5989"
+    },
+    {
+      "path": "cwtjzb.cpp",
+      "sha256": "9a0ad9cc29ae044c4cd2d542d631758a55e5140bc9802ed2d581ade23aa4eb94"
+    },
+    {
+      "path": "swtjzb.cpp",
+      "sha256": "e8e936d9c195c03c235ebfa9eeafbbbd2fd1ec6e6321e421c28739e3b5fab822"
+    },
+    {
+      "path": "app/historicalfinancialsource.cpp",
+      "sha256": "2c60e787da4f20bba7d0d0a30675d3e7eaa17bee5efeba2939fcdcf8b5026dc6"
+    },
+    {
+      "path": "app/historicaltaxsource.cpp",
+      "sha256": "cb68a3cf3ef3003d553935c39dccd3b414f5bb23c7cdf158cf54c194ec03a444"
+    },
+    {
+      "path": "app/historicalchartcompiler.cpp",
+      "sha256": "73dbf193ab03af0ec249a849ca0c119f704bb19cf70fdd0f435ada338dfa5d53"
+    }
+  ],
+  "redSixRows": {
+    "path": "build/integrated-report-test/review-fix-red-01.log",
+    "bytes": 2008,
+    "sha256": "576d06ec8da5bf69093231dfe45f97f139c8f121e32648d1e4cc53dc575f8c2b",
+    "passed": 2,
+    "failed": 6,
+    "skipped": 0
+  },
+  "greenSixRows": {
+    "path": "build/integrated-report-test/review-fix-green-01.log",
+    "bytes": 906,
+    "sha256": "30f47775a89719a32cec50ee91e75d38b64388d99bb0c02bf1fd059990c1edb5",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actualSourceChoiceRed": {
+    "path": "build/integrated-report-test/source-choice-red-01.log",
+    "bytes": 645,
+    "sha256": "ad881d06cf5a22b8582276ea7b8700e66a3e3100fc026fe7f7e007fb09264956",
+    "passed": 2,
+    "failed": 1,
+    "skipped": 0
+  },
+  "sourceMetadataProbe": [
+    {
+      "path": "build/integrated-report-test/review-fix-probe-01/source-metadata-financial-denied-conflict.json",
+      "bytes": 134,
+      "sha256": "1d21741dfe7abf62fa51248fa742a195a505da14fbbad92d4f19c5782c4ac6d4"
+    },
+    {
+      "path": "build/integrated-report-test/review-fix-probe-01/source-metadata-financial-denied-same.json",
+      "bytes": 134,
+      "sha256": "1d21741dfe7abf62fa51248fa742a195a505da14fbbad92d4f19c5782c4ac6d4"
+    },
+    {
+      "path": "build/integrated-report-test/review-fix-probe-01/source-metadata-review-failed-conflict.json",
+      "bytes": 134,
+      "sha256": "1d21741dfe7abf62fa51248fa742a195a505da14fbbad92d4f19c5782c4ac6d4"
+    },
+    {
+      "path": "build/integrated-report-test/review-fix-probe-01/source-metadata-review-failed-same.json",
+      "bytes": 134,
+      "sha256": "1d21741dfe7abf62fa51248fa742a195a505da14fbbad92d4f19c5782c4ac6d4"
+    }
+  ],
+  "production": {
+    "path": "build/integrated-report-test/review-fix-final-02.log",
+    "bytes": 2400,
+    "sha256": "9283a206b5636e861c573343bf3da8e830fda333dac8e6473a8219cb29455baf",
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0
+  },
+  "controlledCopyOracle": {
+    "path": "build/integrated-report-oracle/review-fix-final-02.log",
+    "bytes": 2400,
+    "sha256": "ab2ebe5b56abdaff8784963289b75a9c9ff2e5b0bbe2ce52bed364178fafec1e",
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "method": "two fresh processes with identical frozen initial random inputs; five complete chapters exactly equal; no text normalization; original seven generated copies unchanged"
+  },
+  "counting": "28 includes init/cleanup 2 and 26 test functions/data rows; 14 additional rows/cases over the first head; five full-document comparisons are one test case, not all-input parity",
+  "nativeShell": {
+    "path": "build/report-center-ui/review-fix-final-02.log",
+    "bytes": 682,
+    "sha256": "30bddd5b1b0c4ef602d28a0f9d2ed16bb3efb4635a44e9c94d80fff03bf0c5e9",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "nativeBusiness": {
+    "path": "build/report-center-business-ui/review-fix-final-02.log",
+    "bytes": 682,
+    "sha256": "2dcb954bc519555c64f661c9015f2048e15b24bd95d8e6aec89a3833b2bc083b",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "candidateArtifacts": [
+    {
+      "path": "build/report-center-business/release/caishui-ui-shell.exe",
+      "bytes": 21593600,
+      "sha256": "fc8a6e101a3ad1efb3b129bda0f801db7248e4253bfb094c3914ecebc4fa1c11"
+    },
+    {
+      "path": "build/report-center-business-ui/release/report-center-business-test.exe",
+      "bytes": 21616128,
+      "sha256": "e69e445581a5de5ccf8f9046042e57a98c191c1fe0328ec1cb7b0240f2f8903d"
+    },
+    {
+      "path": "build/integrated-report-test/release/integrated-report-test.exe",
+      "bytes": 17036288,
+      "sha256": "5aa59ef4bffb41c8f45998f40646fa75614bf819514e25e9e6cd9f17945cf102"
+    },
+    {
+      "path": "build/integrated-report-oracle/release/integrated-report-oracle.exe",
+      "bytes": 17071616,
+      "sha256": "afbb72b656cf830fb00de447078fe58cf2513627cde7dce126a78d28b730377d"
+    },
+    {
+      "path": "build/integrated-report-test/review-fix-final-02/企业综合分析报告.html",
+      "bytes": 26225599,
+      "sha256": "a75ebcd7c7e6c09cccfe050063161336dac81a22683631bc57de10e5ffedca1a"
+    }
+  ],
+  "offlineBrowser": {
+    "result": {
+      "path": "build/review-fix-browser-final/result.json",
+      "bytes": 21430,
+      "sha256": "fad3f117e294ecea7540bf43b9ec059bd070a2c94dc122f0a16571469fbfe8f7"
+    },
+    "views": [
+      {
+        "viewport": [
+          1256,
+          761
+        ],
+        "echarts": 24,
+        "chartjs": 5,
+        "sections": [
+          {
+            "id": "financial",
+            "textLength": 3500,
+            "height": 10507,
+            "contentHeight": 10507,
+            "errors": []
+          },
+          {
+            "id": "tax",
+            "textLength": 4306,
+            "height": 8875,
+            "contentHeight": 8875,
+            "errors": []
+          },
+          {
+            "id": "invoices",
+            "textLength": 714,
+            "height": 6573,
+            "contentHeight": 6573,
+            "errors": []
+          },
+          {
+            "id": "turnover",
+            "textLength": 208,
+            "height": 316,
+            "contentHeight": 316,
+            "errors": []
+          },
+          {
+            "id": "closure",
+            "textLength": 18515,
+            "height": 26812,
+            "contentHeight": 26812,
+            "errors": []
+          },
+          {
+            "id": "equity",
+            "textLength": 2669,
+            "height": 5050,
+            "contentHeight": 5050,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "viewport": [
+          816,
+          761
+        ],
+        "echarts": 24,
+        "chartjs": 5,
+        "sections": [
+          {
+            "id": "financial",
+            "textLength": 3500,
+            "height": 12513,
+            "contentHeight": 12513,
+            "errors": []
+          },
+          {
+            "id": "tax",
+            "textLength": 4306,
+            "height": 12771,
+            "contentHeight": 12771,
+            "errors": []
+          },
+          {
+            "id": "invoices",
+            "textLength": 714,
+            "height": 7323,
+            "contentHeight": 7323,
+            "errors": []
+          },
+          {
+            "id": "turnover",
+            "textLength": 208,
+            "height": 388,
+            "contentHeight": 388,
+            "errors": []
+          },
+          {
+            "id": "closure",
+            "textLength": 18515,
+            "height": 35020,
+            "contentHeight": 35020,
+            "errors": []
+          },
+          {
+            "id": "equity",
+            "textLength": 2669,
+            "height": 5789,
+            "contentHeight": 5789,
+            "errors": []
+          }
+        ]
+      }
+    ],
+    "networkPolicy": "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data:; style-src 'unsafe-inline' data:; img-src data:; font-src data:; frame-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'",
+    "networkIsolation": "Remote document loads denied by CSP; all host names resolve to NOTFOUND in the isolated test browser; host network settings unchanged",
+    "newScreenshots": 0
+  },
+  "fixtureFiles": [
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/损坏.xlsx",
+      "bytes": 26,
+      "sha256": "b9fca256c2b33d6ef4e56181cf6209514908eacd1b72b0b07d60fecbe442cad8"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/财报-mismatched-period.xlsx",
+      "bytes": 6439,
+      "sha256": "2f8f26c2ae3677a8dc8cd210f1cec8e127e024e5d0e268c4da7bf88ca5003b3b"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/财报-万元.xlsx",
+      "bytes": 6456,
+      "sha256": "87c5d0720f20f481a61dceebc07413877f06cc3e253795448ed21ee9d2131736"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/财报-注销源选择.xlsx",
+      "bytes": 7564,
+      "sha256": "638665560048f9ff1b2a18a7f8c1b9e3fc0d7a238b690f0f810e43faa7f5235b"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/财报-零负债.xlsx",
+      "bytes": 6448,
+      "sha256": "a707ef528914d2ffff2753b144a61bf2cab79ffa37656d17d8fb555429889fcb"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/财报.pdf",
+      "bytes": 8091,
+      "sha256": "3591719627f192b3ebbdc5692465a0ed9edfba09adc6b84b2e2243ac40db4a58"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/财报.xlsx",
+      "bytes": 6447,
+      "sha256": "bac15c90b3911eaf9cf181635da1c3fa4dc3ddb2a40be9e7c482b6e979e7b770"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/资产负债表-单表.xlsx",
+      "bytes": 5500,
+      "sha256": "e50e9174b52a92d9b7c340a21891fb4bc979dc540b3016480a75f3b47cc82a50"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/资产负债表-未知企业.xlsx",
+      "bytes": 5471,
+      "sha256": "efb31ae2fd997f781119674519c6ba1d0c544ca898bc1305f2800522f9d3cf5e"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/进项-其他企业.xlsx",
+      "bytes": 5393,
+      "sha256": "a756e96697258d285eb7396d33c94295d653eb0b318a4a6285928572c4a53a45"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/进项-跨期.xlsx",
+      "bytes": 5396,
+      "sha256": "2fe3e5581bd5e17fc0967592f62cd7658ad2f500f42db83d303dc309e900e0aa"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/进项.xlsx",
+      "bytes": 5397,
+      "sha256": "621cf37b6d408caa6f4727dd9132344f1b112dbeec6adc522e7996d43310f004"
+    },
+    {
+      "path": "build/integrated-report-test/fixtures-fix-complete/销项.xlsx",
+      "bytes": 5397,
+      "sha256": "3eb43a0716f75803c43048d974ca239d235d4845c2d97a6a9a6e4e7becf074ad"
+    }
+  ],
+  "staticChecks": [
+    {
+      "exit": 0,
+      "check": "header-syntax"
+    },
+    {
+      "exit": 0,
+      "check": "python-reference"
+    },
+    {
+      "exit": 0,
+      "check": "report-period"
+    },
+    {
+      "exit": 0,
+      "check": "report-output-path"
+    },
+    {
+      "exit": 0,
+      "check": "report-assets"
+    },
+    {
+      "exit": 0,
+      "check": "business-adapter"
+    },
+    {
+      "exit": 0,
+      "check": "input-pipeline"
+    },
+    {
+      "exit": 0,
+      "check": "excel-parser-build"
+    },
+    {
+      "exit": 0,
+      "check": "ui-shell"
+    }
+  ],
+  "workflowTests": {
+    "path": "build/review-fix-workflow.log",
+    "bytes": 3936,
+    "sha256": "73e69b63508f041a0c0cb7ae388c405b36567cbc589ac613f879aca7c14e10e4",
+    "passed": 11
+  },
+  "sourceSelectionContract": {
+    "originalFile": "app/closurebalanceimport.cpp",
+    "MapSheet": "name/body first 15 rows select balance; profit/cashflow names excluded",
+    "Extract": "hasNamedBalance and mapping.otherStatement || (hasNamedBalance ? !mapping.balance : mapping.cells.size()<2)",
+    "privateCounterpart": "NamedClosureSheet plus original per-sheet Extract; only identities filtered, amounts remain original Extract"
+  },
+  "visualEvidence": {
+    "originalCheckpoint": "checkpoint/20261025-report-center-integrated-html",
+    "originalBaseHead": "afba7c875c7a38056ea97fa84a87fdbcbac2c758",
+    "budgetUsed": 4,
+    "budgetMax": 4,
+    "newScreenshots": 0,
+    "retained": [
+      {
+        "path": ".impeccable\\review\\report-center-20261024\\round1\\report-center-1248.png",
+        "bytes": 74396,
+        "sha256": "0f78f650ece31aa2fcd633a8fedceadf7f696b1583f4a23cc1ad7aa5b0fad049",
+        "size": [
+          1248,
+          828
+        ]
+      },
+      {
+        "path": ".impeccable\\review\\report-center-20261024\\round1\\report-center-1360.png",
+        "bytes": 75660,
+        "sha256": "394a2b698e9f53cbcd3447e400c189e036326002db31b291811355b74c6c51d5",
+        "size": [
+          1360,
+          860
+        ]
+      },
+      {
+        "path": ".impeccable\\review\\report-center-20261024\\round1\\html\\report-1280.png",
+        "bytes": 81624,
+        "sha256": "84948880a0e0f3dfac19fd2b938eed6703e82130096f0fcc811b00e7c22f1a11",
+        "size": [
+          1280,
+          900
+        ]
+      },
+      {
+        "path": ".impeccable\\review\\report-center-20261024\\round1\\html\\report-840.png",
+        "bytes": 77271,
+        "sha256": "dc1f38c78434db2fc1497ce8b853a00ebb4db6002454650acef66235e1af2660",
+        "size": [
+          840,
+          900
+        ]
+      }
+    ],
+    "stillApplicable": "Unchanged native page layout and first-stage HTML wrapper",
+    "notVisuallyRetested": "Closure metadata now uses actual closing date and unreadable sources now have chapter errors; old captures are not rebound to new generator/build"
+  },
+  "retainedHistoricalLogs": [
+    "build/integrated-report-test/review-fix-probe-01.log",
+    "build/integrated-report-test/review-fix-final-01.log",
+    "build/integrated-report-oracle/review-fix-final-01.log"
+  ],
+  "runtime": "old unified 02 unchanged; no new complete runtime package",
+  "cloud": "Base afba had 3 failure checks; annotations report payment/spending-limit prevented jobs starting. Actual fix-head status to be reported in PR155 and Issue100 after push.",
+  "next": "Coordinator re-review P1/P2, no merge or customer publication authorization; preserve full-product/clean-Windows/all-template/PPTX limits"
+}

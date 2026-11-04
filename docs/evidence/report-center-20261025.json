@@ -1,0 +1,572 @@
+{
+  "base": "a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943",
+  "checkpoint": "checkpoint/20261025-report-center-integrated-html",
+  "scope": "Issue100 module source; synthetic local artifacts, no new complete runtime package",
+  "capturedBuildSources": {
+    "base": "a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943",
+    "checkpoint": "checkpoint/20261025-report-center-integrated-html",
+    "state": "precommit build; hashes bind captures to unchanged private implementation",
+    "files": {
+      "app/mainwindow.cpp": "9d3bf7cb4d4894c60ca2d620f532def06130f2d07cbea5f51f2a4655b1bc0761",
+      "app/caishui-ui-shell.pro": "f33a646ba7ee3d98e99a61a36b6db9b80e3e6e6bf0c2358842d93a6461820f25",
+      "app/reportcenterpage.h": "a23a81998abcc7007c87c11c3bf7ed722ccab8014238d4b8c8d7b4d287f5c210",
+      "app/integratedreportdocument.h": "92c354bbc81062c35dadb0ccae7ae646bbee0d90967b6abc8bd9ca5dcbafb906",
+      "app/integratedreportgenerator.h": "86c9a683fdc5dd24a957373787064f44785d62a6308e46488521bf97ad334253",
+      "app/integratedreportpage.h": "a8e0df2ca1f797d44c41b0ea645aadffbeba93d3867f530183885968c902d91c",
+      "app/report-center-turnover.py": "53ed26f1b80dae72f88186ac35b844720837537349d74ca227af33ef1ff93985",
+      "app/reportcenter.qrc": "8eea62966aa2985e52788ae8aee79e0c9810c1849f5eaa300a01fc2e05c597a9",
+      "build/report-center-business/release/caishui-ui-shell.exe": "e13d900318c3949b5f32c75a422939729fe51c00dcbe3d8cac08d119c8204752",
+      "build/report-center-business-ui/release/report-center-business-test.exe": "4b0a63a2dad8fcb71d223381a7c52c9fec757e54af9dda102f575c6e2dde3cf3",
+      "build/integrated-report-test/release/integrated-report-test.exe": "51e903e760410a6ca23909058e9a3ab861b4c1f1083041362f97a5b73c74c2f4"
+    }
+  },
+  "productionEnginesUnchangedFromBase": [
+    {
+      "source": "cwtjbase.cpp",
+      "sourceSha256": "fe90c7e32052918e0d0d6fb9b926c196d636ab38d2a0b3bbea27a4055db98136",
+      "normalizedTextSha256": "e9961efaa9cf8bdb9d2da6e39a4ac8a558f986ad814e2225f422f6558c2ab6fb",
+      "generatedSha256": "c222a27380fbd939f9aa38166fae4192284051a3a5fb08f83ca7e20efcccdf6d",
+      "normalizedGeneratedTextSha256": "ce2eb9f3be8b968286cf14d71f273818b796ab3cd276c82181be4c5aa672d43a",
+      "generators": 6,
+      "seeds": 0
+    },
+    {
+      "source": "cwtjms.cpp",
+      "sourceSha256": "6f100bd8c6adc3335abe7c0afc8abd83bfe8cd2d22d607344c4b61359d1b5989",
+      "normalizedTextSha256": "84fa58766208884a4327893def2197fb5c9461311d03cbb594569087815a7db7",
+      "generatedSha256": "04e86d344f872b5d9ee4987807327b755c9dc12cba6499140ea06fd5b7d38d2c",
+      "normalizedGeneratedTextSha256": "f4835a231547e926d922850110dbb9b2a72cf528550760b40628ba361bb84b96",
+      "generators": 2,
+      "seeds": 0
+    },
+    {
+      "source": "cwtjzb.cpp",
+      "sourceSha256": "9a0ad9cc29ae044c4cd2d542d631758a55e5140bc9802ed2d581ade23aa4eb94",
+      "normalizedTextSha256": "7847a36c7552c2fefde49236a612cef22d4ddb27a327866cacbc7fcb6b0f0079",
+      "generatedSha256": "49f9c4d33efefb4d2d4620b8ee3c5fb5d4f57aefabf9852804031c7e47e82081",
+      "normalizedGeneratedTextSha256": "c22dddd77bf2b555a8dce462776bb4f50953c17cad25d9bc3f99f210ac1224da",
+      "generators": 2,
+      "seeds": 0
+    },
+    {
+      "source": "swtjzb.cpp",
+      "sourceSha256": "e8e936d9c195c03c235ebfa9eeafbbbd2fd1ec6e6321e421c28739e3b5fab822",
+      "normalizedTextSha256": "05cf3e0687d7fcc5d8f7d7c9e36ff07321ca1ea04ec25a83524d9805ad8814db",
+      "generatedSha256": "24d393989bb1c5a696173b16bf36e9749676002ba4361329e683e839e84d8aec",
+      "normalizedGeneratedTextSha256": "e3f2e604480d0fd1ab1822d641346eba945231e1e0cbd27e322be025c517761b",
+      "generators": 2,
+      "seeds": 0
+    },
+    {
+      "source": "app/historicalfinancialsource.cpp",
+      "sourceSha256": "2c60e787da4f20bba7d0d0a30675d3e7eaa17bee5efeba2939fcdcf8b5026dc6",
+      "normalizedTextSha256": "f38fbee692304ee637f7fcb0daf875739322b3fbd574ff8653f79edd63175a7e",
+      "generatedSha256": "15aa9553d565c520556a69828c7a871372b21b7905eb4d852320c5150422c4a2",
+      "normalizedGeneratedTextSha256": "5c1a0a3b920b44c36c098e65f7908d120def85fbd35ccb5cf4693a1bf1edf26f",
+      "generators": 0,
+      "seeds": 2
+    },
+    {
+      "source": "app/historicaltaxsource.cpp",
+      "sourceSha256": "cb68a3cf3ef3003d553935c39dccd3b414f5bb23c7cdf158cf54c194ec03a444",
+      "normalizedTextSha256": "cb68a3cf3ef3003d553935c39dccd3b414f5bb23c7cdf158cf54c194ec03a444",
+      "generatedSha256": "4ccc6e27c26197d57323da305a75a819a14ef9bcb1103716b92656f3c1ebf278",
+      "normalizedGeneratedTextSha256": "471a8da9f7c1391ec69dbc3c4d2a4a06ae381b9cc58b22fc889d06c27633f6b3",
+      "generators": 0,
+      "seeds": 1
+    },
+    {
+      "source": "app/historicalchartcompiler.cpp",
+      "sourceSha256": "73dbf193ab03af0ec249a849ca0c119f704bb19cf70fdd0f435ada338dfa5d53",
+      "normalizedTextSha256": "73dbf193ab03af0ec249a849ca0c119f704bb19cf70fdd0f435ada338dfa5d53",
+      "generatedSha256": "d222b04e8beb76fe3f21e98fd85caed4ae35d3fb78d1e8886dd2b5ca1b7e424d",
+      "normalizedGeneratedTextSha256": "9d5b2e67624cd663bc9d47f16568594334e8a139d0869fa83a56cb5350e51775",
+      "generators": 1,
+      "seeds": 0
+    }
+  ],
+  "realProductionRegression": {
+    "passed": 14,
+    "failed": 0,
+    "includesInitAndCleanup": true,
+    "log": "build/integrated-report-test/results-04.log"
+  },
+  "controlledCopyOracle": {
+    "passed": 14,
+    "failed": 0,
+    "method": "Two fresh processes; fixed random inputs in seven generated test copies; five full chapters strictly equal; no content normalization",
+    "log": "build/integrated-report-oracle/results-04.log"
+  },
+  "turnoverOriginalRows": {
+    "passedCombinations": 8
+  },
+  "nativeUi": {
+    "shellPassed": 7,
+    "businessPassed": 7
+  },
+  "browser": {
+    "source": {
+      "path": "build\\integrated-report-test\\results-03\\企业综合分析报告.html",
+      "bytes": 26220659,
+      "sha256": "35375253023b4331ff59cec3357600c2fb3c8e1f2bcf3772a5c26bee8ae8ab7a"
+    },
+    "views": [
+      {
+        "viewport": [
+          1256,
+          808
+        ],
+        "errors": [],
+        "sections": [
+          {
+            "id": "financial",
+            "status": "ready",
+            "textLength": 3536,
+            "height": 10194,
+            "contentHeight": 10194,
+            "echarts": 11,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "tax",
+            "status": "ready",
+            "textLength": 4320,
+            "height": 8810,
+            "contentHeight": 8810,
+            "echarts": 3,
+            "chartjs": 5,
+            "errors": []
+          },
+          {
+            "id": "invoices",
+            "status": "ready",
+            "textLength": 714,
+            "height": 6573,
+            "contentHeight": 6573,
+            "echarts": 8,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "turnover",
+            "status": "ready",
+            "textLength": 208,
+            "height": 316,
+            "contentHeight": 316,
+            "echarts": 0,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "closure",
+            "status": "ready",
+            "textLength": 18515,
+            "height": 26812,
+            "contentHeight": 26812,
+            "echarts": 0,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "equity",
+            "status": "ready",
+            "textLength": 2669,
+            "height": 5050,
+            "contentHeight": 5050,
+            "echarts": 2,
+            "chartjs": 0,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "viewport": [
+          816,
+          808
+        ],
+        "errors": [],
+        "sections": [
+          {
+            "id": "financial",
+            "status": "ready",
+            "textLength": 3536,
+            "height": 12412,
+            "contentHeight": 12412,
+            "echarts": 11,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "tax",
+            "status": "ready",
+            "textLength": 4320,
+            "height": 12765,
+            "contentHeight": 12765,
+            "echarts": 3,
+            "chartjs": 5,
+            "errors": []
+          },
+          {
+            "id": "invoices",
+            "status": "ready",
+            "textLength": 714,
+            "height": 7323,
+            "contentHeight": 7323,
+            "echarts": 8,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "turnover",
+            "status": "ready",
+            "textLength": 208,
+            "height": 388,
+            "contentHeight": 388,
+            "echarts": 0,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "closure",
+            "status": "ready",
+            "textLength": 18515,
+            "height": 35020,
+            "contentHeight": 35020,
+            "echarts": 0,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "equity",
+            "status": "ready",
+            "textLength": 2669,
+            "height": 5789,
+            "contentHeight": 5789,
+            "echarts": 2,
+            "chartjs": 0,
+            "errors": []
+          }
+        ]
+      }
+    ],
+    "policy": "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data:; style-src 'unsafe-inline' data:; img-src data:; font-src data:; frame-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'",
+    "fullResult": {
+      "path": ".impeccable\\review\\report-center-20261024\\round1\\html\\result.json",
+      "bytes": 21663,
+      "sha256": "749bfd9d9eae31d19114fd1a2a756f39e04f4cebde8b68538096bef9bea46271"
+    }
+  },
+  "browserOfflineRetest": {
+    "networkIsolation": "Remote document loads denied by CSP; all host names resolve to NOTFOUND in the isolated test browser; host network settings unchanged",
+    "views": [
+      {
+        "viewport": [
+          1256,
+          761
+        ],
+        "errors": [],
+        "sections": [
+          {
+            "id": "financial",
+            "status": "ready",
+            "textLength": 3536,
+            "height": 10194,
+            "contentHeight": 10194,
+            "echarts": 11,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "tax",
+            "status": "ready",
+            "textLength": 4320,
+            "height": 8810,
+            "contentHeight": 8810,
+            "echarts": 3,
+            "chartjs": 5,
+            "errors": []
+          },
+          {
+            "id": "invoices",
+            "status": "ready",
+            "textLength": 714,
+            "height": 6573,
+            "contentHeight": 6573,
+            "echarts": 8,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "turnover",
+            "status": "ready",
+            "textLength": 208,
+            "height": 316,
+            "contentHeight": 316,
+            "echarts": 0,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "closure",
+            "status": "ready",
+            "textLength": 18515,
+            "height": 26812,
+            "contentHeight": 26812,
+            "echarts": 0,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "equity",
+            "status": "ready",
+            "textLength": 2669,
+            "height": 5050,
+            "contentHeight": 5050,
+            "echarts": 2,
+            "chartjs": 0,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "viewport": [
+          816,
+          761
+        ],
+        "errors": [],
+        "sections": [
+          {
+            "id": "financial",
+            "status": "ready",
+            "textLength": 3536,
+            "height": 12412,
+            "contentHeight": 12412,
+            "echarts": 11,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "tax",
+            "status": "ready",
+            "textLength": 4320,
+            "height": 12765,
+            "contentHeight": 12765,
+            "echarts": 3,
+            "chartjs": 5,
+            "errors": []
+          },
+          {
+            "id": "invoices",
+            "status": "ready",
+            "textLength": 714,
+            "height": 7323,
+            "contentHeight": 7323,
+            "echarts": 8,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "turnover",
+            "status": "ready",
+            "textLength": 208,
+            "height": 388,
+            "contentHeight": 388,
+            "echarts": 0,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "closure",
+            "status": "ready",
+            "textLength": 18515,
+            "height": 35020,
+            "contentHeight": 35020,
+            "echarts": 0,
+            "chartjs": 0,
+            "errors": []
+          },
+          {
+            "id": "equity",
+            "status": "ready",
+            "textLength": 2669,
+            "height": 5789,
+            "contentHeight": 5789,
+            "echarts": 2,
+            "chartjs": 0,
+            "errors": []
+          }
+        ]
+      }
+    ],
+    "fullResult": {
+      "path": "build\\browser-offline-final\\result.json",
+      "bytes": 21823,
+      "sha256": "30cef4844afdd9272ba917549b7dad4d295d579f4dec4b8d21add33fa0a5558f"
+    }
+  },
+  "visualBudget": {
+    "approvedMax": 4,
+    "used": 4,
+    "captures": [
+      {
+        "path": ".impeccable\\review\\report-center-20261024\\round1\\report-center-1248.png",
+        "bytes": 74396,
+        "sha256": "0f78f650ece31aa2fcd633a8fedceadf7f696b1583f4a23cc1ad7aa5b0fad049",
+        "size": [
+          1248,
+          828
+        ]
+      },
+      {
+        "path": ".impeccable\\review\\report-center-20261024\\round1\\report-center-1360.png",
+        "bytes": 75660,
+        "sha256": "394a2b698e9f53cbcd3447e400c189e036326002db31b291811355b74c6c51d5",
+        "size": [
+          1360,
+          860
+        ]
+      },
+      {
+        "path": ".impeccable\\review\\report-center-20261024\\round1\\html\\report-1280.png",
+        "bytes": 81624,
+        "sha256": "84948880a0e0f3dfac19fd2b938eed6703e82130096f0fcc811b00e7c22f1a11",
+        "size": [
+          1280,
+          900
+        ]
+      },
+      {
+        "path": ".impeccable\\review\\report-center-20261024\\round1\\html\\report-840.png",
+        "bytes": 77271,
+        "sha256": "dc1f38c78434db2fc1497ce8b853a00ebb4db6002454650acef66235e1af2660",
+        "size": [
+          840,
+          900
+        ]
+      }
+    ],
+    "verdict": "ship to internal draft review; narrow original fixed-width charts scroll horizontally"
+  },
+  "fixtures": [
+    {
+      "path": "build\\integrated-report-test\\fixtures\\损坏.xlsx",
+      "bytes": 26,
+      "sha256": "b9fca256c2b33d6ef4e56181cf6209514908eacd1b72b0b07d60fecbe442cad8"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\财报-mismatched-period.xlsx",
+      "bytes": 6438,
+      "sha256": "dc009f263648387df0a359999e7fabec6b5e6f80e1c4a8a25630f40d43b8a1a6"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\财报-raw.json",
+      "bytes": 19740,
+      "sha256": "93e7851a2dc38bfccbb2560b489e32d102b940dcbb344bee0d4e5ca8323487a1"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\财报-万元.xlsx",
+      "bytes": 6455,
+      "sha256": "78ea336b2659d3243db45a2abe971eb1fe5500e902adebea39dc718942f32fe9"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\财报-零负债.xlsx",
+      "bytes": 6447,
+      "sha256": "b9cb0facd384dd57c183b57f90ee69ff5f1b0510a7230518433fe01ace5de6f1"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\财报.pdf",
+      "bytes": 8091,
+      "sha256": "3591719627f192b3ebbdc5692465a0ed9edfba09adc6b84b2e2243ac40db4a58"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\财报.xlsx",
+      "bytes": 6446,
+      "sha256": "07eefee8b663f007415892e3384a638edba95360a8aba2ba7f80ab320488440c"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\进项-其他企业.xlsx",
+      "bytes": 5392,
+      "sha256": "f7a7d47fdd8e38ff5c4b7f738852795b5f445afca38caaf2a8eb66f7df1ef3af"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\进项-跨期.xlsx",
+      "bytes": 5395,
+      "sha256": "eca1c031c93fb3355630e5dfb0fd358c27b9d26f55ab88382f703987419484d1"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\进项.xlsx",
+      "bytes": 5396,
+      "sha256": "6849094bc5ef84230e35bcc0f0aa33dc61f2fe7838d0f5e0d219252b774e2a63"
+    },
+    {
+      "path": "build\\integrated-report-test\\fixtures\\销项.xlsx",
+      "bytes": 5396,
+      "sha256": "05096094455f743515f331d6a7ac90efdee100ad9c0aff5b0e7d68e454d63c54"
+    }
+  ],
+  "logs": [
+    {
+      "path": "build\\integrated-report-test\\results-03.log",
+      "bytes": 1205,
+      "sha256": "3839f67e86d0a6f8904565f6c1a420967b9e8b36f96fc2c078563479489adc92"
+    },
+    {
+      "path": "build\\integrated-report-test\\results-04.log",
+      "bytes": 1205,
+      "sha256": "ff5c21cd6055cccbee205a1967c4ab67ada0f4561cbd29410d5e756b74b56d0c"
+    },
+    {
+      "path": "build\\integrated-report-oracle\\results-04.log",
+      "bytes": 1205,
+      "sha256": "c6c3877e18301c43d1dfa81472c093f4d63caf9a321ae91f0c5a137d86ce87a7"
+    },
+    {
+      "path": "build\\report-center-ui\\results-02.log",
+      "bytes": 681,
+      "sha256": "dd3610d3d3babd6dca27398ffa2ddd16dc9a48a13c79a0213a388de5e862cf27"
+    },
+    {
+      "path": ".impeccable\\review\\report-center-20261024\\round1\\native-tests.log",
+      "bytes": 681,
+      "sha256": "466f6cba92f1accafa6ef794f487f1f49bf4b324b18f16fbad56bf9252796dd1"
+    },
+    {
+      "path": "build\\report-center-workflow-tests.log",
+      "bytes": 3936,
+      "sha256": "f924b12348005d76bdaf6bb4033d4dbec49daf19e06dba282b9d2de1990701e4"
+    },
+    {
+      "path": "build\\report-center-pwsh7-static-results.json",
+      "bytes": 333,
+      "sha256": "33e263300642d0d23836d55709528dae36de26bbfc1f3b241c2fbc6011b5b883"
+    }
+  ],
+  "parser": {
+    "path": "C:\\Users\\22865\\Documents\\paseo\\caishui-report-review\\build\\pdf-parser-review\\release\\pdf-parser.exe",
+    "bytes": 43008,
+    "sha256": "369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d"
+  },
+  "oldRuntimeFinalVerification": {
+    "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-intake-20261024\\handoff-20261025-complete.json",
+    "bytes": 585,
+    "sha256": "0c11b859006445d7add96d09032860f512a628c283d7a376c3248de4c203e05e"
+  },
+  "retainedFailures": [
+    "build/integrated-report-test/results-01.log",
+    "build/integrated-report-test/results-02.log",
+    "build/integrated-report-test/results-02/pdf-qt-with-cover-failed.pdf",
+    "build/integrated-report-test/results-02/pdf-qt-raw.json",
+    "build/integrated-report-oracle/results-01",
+    "build/integrated-report-oracle/results-02",
+    "build/integrated-report-oracle/results-03",
+    "build/browser-functional-01/result.json",
+    "build/report-center-static-results.json"
+  ],
+  "limits": [
+    "Original first two-page Qt PDF bytes were overwritten before retention; its extraction/log remains",
+    "Not all industries/themes/XLS/PDF layouts; no OCR/PPTX/clean-Windows/full-product acceptance",
+    "Native browser control stopped because URL could not be verified; no underlying cause established",
+    "Historical combined 67P/14F/4skip and main two failing CI checks are unchanged historical results"
+  ]
+}

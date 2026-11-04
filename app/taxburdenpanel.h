@@ -1,5 +1,6 @@
 #ifndef TAXBURDENPANEL_H
 #define TAXBURDENPANEL_H
+#include "contentcatalog.h"
 
 #include "smarttaxengine.h"
 #include <QCoreApplication>
@@ -22,6 +23,13 @@ struct IndustryRate {
 
 inline QVector<IndustryRate> IndustryRates()
 {
+    if(ContentCatalog::Current().entries.contains("industry-vat")) {
+        QVector<IndustryRate> rows;
+        for(const auto value:ContentCatalog::Document("industry-vat").value("entries").toArray()) {
+            const auto item=value.toObject();rows.append({item.value("name").toString(),item.value("value").toDouble()});
+        }
+        return rows;
+    }
     // Issue84 screenshot 2026-10-14 210914.png (SHA256
     // 15dae44ba0a014371eadb37ac0fe92fcd50718d7aefae51e386a0be66d4f3263).
     // These are historical reference values, not current official thresholds.
@@ -94,7 +102,7 @@ public:
         display->setAlignment(Qt::AlignCenter);layout->addWidget(display);
         QString directory=QString::fromLocal8Bit(qgetenv("SYY_TAX_BURDEN_HELP_PATH"));
         if(directory.isEmpty())directory=QCoreApplication::applicationDirPath()+"/tax-burden-help";
-        auto movie=new QMovie(directory+(abnormal?"/zzssflyc.gif":"/zzssfl.gif"),QByteArray(),this);
+        auto movie=new QMovie(ContentCatalog::Path(abnormal?"animation-vat-abnormal":"animation-vat-burden",directory+(abnormal?"/zzssflyc.gif":"/zzssfl.gif")),QByteArray(),this);
         movie->setObjectName("taxBurdenHelpMovie");
         setProperty("animationReady",movie->isValid());
         if(movie->isValid()) {

@@ -1,4 +1,5 @@
 #include "contracttemplate.h"
+#include "contentcatalog.h"
 
 #include <QBuffer>
 #include <QCryptographicHash>
@@ -25,6 +26,14 @@ QByteArray Read(const QString& path) {
     return file.readAll();
 }
 QJsonObject Definition(const QByteArray& hash) {
+    for(const auto& entry:ContentCatalog::Current().entries) {
+        if(entry.value("kind").toString()=="contract" && ContentCatalog::Available(entry)
+            && entry.value("sha256").toString().toLatin1()==hash) {
+            auto definition=entry.value("catalog").toObject();
+            if(definition.value("fields").toArray().isEmpty())return {};
+            definition.insert("title",entry.value("title"));return definition;
+        }
+    }
     QFile file(":/contracts/templates.json");
     if (!file.open(QIODevice::ReadOnly)) return {};
     for (const auto& value:QJsonDocument::fromJson(file.readAll()).array()) {
