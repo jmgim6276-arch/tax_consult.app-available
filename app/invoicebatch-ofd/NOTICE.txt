@@ -1,0 +1,45 @@
+Invoice batch OFD converter — internal local runtime
+
+The wrapper source is InvoiceBatchOfd.java. OFDRW 2.5.1 uses PDFBox 3.0.8 for PDF export.
+The exact 37 runtime JARs, SHA256, Maven coordinates and declared licenses are in
+dependencies.lock.json. Maven's resolved tree and original artifact POM files are
+included under licenses. No iText or PyMuPDF is included. org.json is explicitly
+20240303 (Public Domain), replacing the transitive 20141113 version.
+
+OFDRW is MIT, Copyright (c) 2020 Quan guanyu. Its complete license is included.
+TwelveMonkeys and dom4j BSD notices, SLF4J MIT and Zip4j Apache-2.0 notices are
+included separately where the original JAR contains no notice file. Apache,
+Bouncy Castle, Jaxen and XML API notices are retained from the original JARs.
+XML APIs include Apache, W3C and SAX notices; consult all included license files.
+
+UJMP core 0.3.0 is LGPL-3.0. Its complete license and corresponding source JAR
+are included in licenses/ujmp-core-0.3.0. It remains an unmodified separate JAR
+in lib; replacement/relinking and debugging modifications to this library are
+not restricted by this internal package. Source and build information:
+https://github.com/ujmp/universal-java-matrix-package
+https://repo.maven.apache.org/maven2/org/ujmp/ujmp-core/0.3.0/
+
+The private jre is created with jlink from unmodified Eclipse Temurin OpenJDK
+17.0.21+9 for Windows x64. OpenJDK is GPL-2.0 with the Classpath Exception.
+Complete runtime notices, GPL text, Classpath Exception and assembly exception
+are retained under jre/legal; version/vendor metadata is in jre/release.
+Corresponding upstream source and distribution information:
+https://github.com/adoptium/jdk17u/tree/551f220d8884
+https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21%2B9
+https://adoptium.net/temurin/release-notes/
+This is a local internal test package, not a customer distribution approval.
+
+Rebuild the wrapper with JDK17 javac --release 8 -encoding UTF-8, classpath lib/*.
+Use pom.xml to resolve runtime dependencies and verify every JAR against the lock.
+Create invoicebatch-ofd-1.0.0.jar from the compiled class. The test build uses a fixed
+jar timestamp 2026-11-04T00:00:00Z. jlink modules: java.base,java.desktop,java.xml,
+java.logging,java.naming,java.management,java.security.jgss,java.scripting,
+jdk.charsets,jdk.unsupported; --strip-debug --no-header-files --no-man-pages
+--compress=2. Development Maven 3.10.0 and the full JDK are not required at runtime.
+
+Conversion runs without downloading resources. Archives with external references,
+path traversal, XML entities/scripts, encryption or excessive resources are
+rejected. PDF output is a conversion copy; original OFD files remain unchanged.
+Font substitution and complex signed/sealed/encrypted supplier documents have
+not been exhaustively validated. Original OFD digital signature validation is
+not carried over to the PDF copy.

@@ -6,6 +6,33 @@
 class PdfPanelTest : public QObject {
     Q_OBJECT
 private slots:
+    void conversionCancellationAndRevocationRemoveStaging() {
+        const QString runtime=QString::fromLocal8Bit(qgetenv("INVOICE_BATCH_COMPLETE_RUNTIME"));if(runtime.isEmpty())QSKIP("Complete private runtime required");
+        const QString source=QString::fromLocal8Bit(qgetenv("INVOICE_OFD_FIXTURE"));QFile file(source);QVERIFY(file.open(QIODevice::ReadOnly));const QString hash=QString::fromLatin1(QCryptographicHash::hash(file.readAll(),QCryptographicHash::Sha256).toHex());file.close();
+        QJsonArray inputs;for(int i=0;i<80;++i)inputs.append(QJsonObject{{"path",source},{"sha256",hash}});
+        QTemporaryDir dir;WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);InvoiceBatchTasks tasks(this);tasks.SetRuntime(runtime);bool done=false,failed=false;
+        const QJsonObject request{{"operation","ofd"},{"inputs",inputs},{"destinationDirectory",dir.path()}};
+        auto success=[&](const QJsonObject&,const QString&){done=true;};auto failure=[&](const QString&){failed=true;};
+        tasks.Start(request,&auth,[]{return true;},success,failure);QTest::qWait(800);QVERIFY(tasks.Busy());tasks.Cancel();QVERIFY(!tasks.Busy());QVERIFY(!done);QCOMPARE(QDir(dir.path()).entryList(QDir::AllEntries|QDir::Hidden|QDir::NoDotAndDotDot).size(),0);
+        tasks.Start(request,&auth,[]{return true;},success,failure);QTest::qWait(800);QVERIFY(tasks.Busy());auth.Deny();QTRY_VERIFY(!tasks.Busy());QVERIFY(failed);QVERIFY(!done);QCOMPARE(QDir(dir.path()).entryList(QDir::AllEntries|QDir::Hidden|QDir::NoDotAndDotDot).size(),0);
+    }
+    void fourDataActionsPromptAfterPublishing() {
+        const QString runtime=QString::fromLocal8Bit(qgetenv("INVOICE_BATCH_COMPLETE_RUNTIME"));
+        if(runtime.isEmpty())QSKIP("Complete private runtime is required for four-action integration");
+        QTemporaryDir dir;const QString source=dir.filePath("synthetic.pdf");{QPdfWriter writer(source);QPainter painter(&writer);painter.drawText(100,100,"Synthetic invoice");}
+        WorkAuthorization auth(false);InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);panel.SetBatchRuntime(runtime);panel.SetWorkerPath(runtime+"/invoice-processing-pdf-worker.exe");panel.SetFiles({source});QTRY_VERIFY(!panel.IsBusy());
+        int prompts=0;QTimer driver;driver.setInterval(30);
+        connect(&driver,&QTimer::timeout,&panel,[&]{
+
+            if(auto* review=dynamic_cast<InvoiceBatchReview*>(QApplication::activeModalWidget())){auto* table=review->findChild<QTableWidget*>("invoiceBatchReviewTable");for(int r=0;r<table->rowCount();++r){table->item(r,5)->setText("12345678");table->item(r,22)->setText("10.00");table->item(r,23)->setText("2.00");table->item(r,24)->setText("12.00");}review->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();return;}
+            if(auto* dialog=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){const bool folder=dialog->fileMode()==QFileDialog::Directory||dialog->fileMode()==QFileDialog::DirectoryOnly;const QString selected=folder?dir.path():QString::fromLocal8Bit(qgetenv("INVOICE_OFD_FIXTURE"));dialog->setDirectory(folder?dir.path():QFileInfo(selected).absolutePath());dialog->selectFile(selected);if(auto* edit=dialog->findChild<QLineEdit*>("fileNameEdit"))edit->setText(selected);QMetaObject::invokeMethod(dialog,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));return;}
+            for(auto* box:panel.findChildren<QMessageBox*>("invoiceBatchCompletionPrompt"))if(box->isVisible()){++prompts;box->button(QMessageBox::No)->click();}
+        });driver.start();
+        for(const QString& label:{QStringLiteral("导出 Excel"),QStringLiteral("生成报销单"),QStringLiteral("全部转图片"),QStringLiteral("OFD 格式转 PDF")}){
+            const int before=prompts;QPushButton* action=nullptr;for(auto* button:panel.findChildren<QPushButton*>())if(button->text()==label){action=button;break;}QVERIFY(action);QVERIFY(action->isEnabled());action->click();QElapsedTimer elapsed;elapsed.start();while(prompts==before&&elapsed.elapsed()<20000)QTest::qWait(20);QVERIFY2(prompts==before+1,qPrintable(panel.findChild<QLabel*>("invoicePdfStatus")->text()));QVERIFY(!panel.IsBusy());
+        }
+        QCOMPARE(QDir(dir.path()).entryList({QStringLiteral("票据处理_*")},QDir::Dirs).size(),4);
+    }
     void dataWorkerPublishesXlsxAndRejectsChangedSource() {
         QTemporaryDir dir;QVERIFY(dir.isValid());const QString source=dir.filePath("source.pdf");
         {QPdfWriter writer(source);QPainter painter(&writer);painter.drawText(100,100,"Synthetic invoice");}
@@ -249,5 +276,5 @@ private slots:
         QTRY_VERIFY(!panel.IsBusy());QVERIFY(!QFileInfo::exists(revoked));
     }
 };
-QTEST_MAIN(PdfPanelTest)
+int main(int argc,char** argv) { QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);QApplication app(argc,argv);PdfPanelTest test;return QTest::qExec(&test,argc,argv); }
 #include "invoice-processing-pdf-panel-test.moc"

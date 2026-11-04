@@ -67,7 +67,7 @@ def export_reimbursement(records,root,options,request):
     c.save()
     attached=root/'attachments.tmp.pdf'
     call=dict(schemaVersion=1,requestId=request['requestId'],operation='merge',inputs=[r['path'] for r in records],expectedHashes=[r['sha256'] for r in records],output=str(attached),pagesPerSheet=4,landscape=bool(options.get('landscape')),allowDuplicates=True,smartCrop=bool(options.get('smartCrop',True)))
-    result=subprocess.run([request['pdfWorker']],input=json.dumps(call,ensure_ascii=False).encode('utf8'),capture_output=True,timeout=90)
+    result=subprocess.run([request['pdfWorker']],input=json.dumps(call,ensure_ascii=False).encode('utf8'),capture_output=True,timeout=90,creationflags=0x08000000 if os.name=='nt' else 0)
     answer=json.loads(result.stdout)
     if result.returncode or not answer.get('ok'):raise ValueError('附票合成失败，未发布报销单')
     target=root/'费用报销单.pdf';writer=PdfWriter()

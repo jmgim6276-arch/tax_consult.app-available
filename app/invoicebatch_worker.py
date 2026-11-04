@@ -30,6 +30,10 @@ def run(request):
     if request.get('schemaVersion')!=1 or not request.get('requestId'):raise ValueError('票据请求格式无效')
     inputs=checked_inputs(request); operation=request.get('operation')
     sys.path.insert(0,str(Path(request.get('runtimeDirectory',''))/'invoicebatch-deps'))
+    if operation=='ofd':
+        from invoicebatch_ofd import export_ofd
+        result=export_ofd(inputs,request['outputDirectory'],request,progress)
+        checked_inputs(request);return result
     if operation=='images':
         from invoicebatch_images import export_images
         result=export_images(inputs,request['outputDirectory'],request.get('options',{}),request,progress)
@@ -39,7 +43,7 @@ def run(request):
         for n,entry in enumerate(inputs):
             progress(request,n,len(inputs))
             call=dict(schemaVersion=1,requestId=request['requestId'],path=entry['path'])
-            result=subprocess.run([request['parser']],input=json.dumps(call,ensure_ascii=False).encode('utf8'),capture_output=True,timeout=45)
+            result=subprocess.run([request['parser']],input=json.dumps(call,ensure_ascii=False).encode('utf8'),capture_output=True,timeout=45,creationflags=0x08000000 if os.name=='nt' else 0)
             data=json.loads(result.stdout)
             if result.returncode or data.get('status')!='ok':
                 record=dict(kind='digital',fields={},items=[],notes=[data.get('error',{}).get('message','无法识别票据')],requiresSplit=False,reviewed=False,rawText='',evidence={})

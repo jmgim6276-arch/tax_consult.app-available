@@ -137,6 +137,7 @@ public:
         imageCrop=new QCheckBox(QStringLiteral("裁去图片外围空白"));imageCrop->setChecked(true);convertLayout->addWidget(imageCrop);convertLayout->addStretch();
         imageButton=new QPushButton(QStringLiteral("全部转图片"));convertLayout->addWidget(imageButton);ofdButton=new QPushButton(QStringLiteral("OFD 格式转 PDF"));ofdButton->setEnabled(false);convertLayout->addWidget(ofdButton);groups->addWidget(convertGroup,1);
         connect(imageButton,&QPushButton::clicked,this,[this]{ConvertImages();});
+        connect(ofdButton,&QPushButton::clicked,this,[this]{ConvertOfd();});
         layout->addLayout(groups);
         status = new QLabel(QStringLiteral("请选择 PDF 票据，每批最多 100 个文件、200 页。"), this);
         status->setObjectName("invoicePdfStatus"); status->setTextFormat(Qt::PlainText); status->setWordWrap(true); layout->addWidget(status);
@@ -147,7 +148,7 @@ public:
         resultRow->addWidget(progress, 1); resultRow->addWidget(openFile); resultRow->addWidget(openFolder); layout->addLayout(resultRow);
         connect(openFile, &QPushButton::clicked, this, [this] { OpenResult(false); });
         connect(openFolder, &QPushButton::clicked, this, [this] { OpenResult(true); });
-        auto* limits = new QLabel(QStringLiteral("报销状态未登记。合并按列表顺序保留原内容，生成后可用 PDF 阅读器打印。灰色操作尚未接入。"), this);
+        auto* limits = new QLabel(QStringLiteral("合并和图片按列表勾选；报销/Excel可在核对窗口调整参与记录。OFD转换按钮另选OFD文件。"), this);
         limits->setWordWrap(true); layout->addWidget(limits);
         auto* authorizationTimer = new QTimer(this);
         authorizationTimer->setInterval(100);
@@ -240,8 +241,9 @@ private:
             [this](const QString& error){progress->setRange(0,1);progress->setValue(0);progress->setFormat(QStringLiteral("未完成"));Refresh();status->setText(error);});Refresh();
     }
     void Recognize(const QString& next) {
-        if(!CanMerge()||IsBusy())return;
-        if(!batchRecords.isEmpty()) { ReviewRecords(batchRecords,next);return; }
+        if(!CanMerge()||IsBusy()||!Allowed())return;
+        if(!batchRecords.isEmpty()&&RecordsCurrent()) { ReviewRecords(batchRecords,next);return; }
+        batchRecords=QJsonArray();
         const QJsonArray inputs=BatchInputs();
         DataTask(QJsonObject{{"operation","recognize"},{"inputs",inputs}},[this,next](const QJsonObject& result,const QString&){
             ReviewRecords(result.value("records").toArray(),next);
@@ -250,12 +252,13 @@ private:
     void ReviewRecords(const QJsonArray& records,const QString& next) {
             const quint64 token=sequence;InvoiceBatchReview review(records,this);
             if(review.exec()==QDialog::Accepted && token==sequence && JobAuthorized()){
-                batchRecords=review.Records();status->setText(QStringLiteral("已保留本次核对结果；导出前仍可调整参与记录。"));
+                batchRecords=review.Records();batchAuthorization=authorization;batchRevision=authorization->Revision();status->setText(QStringLiteral("已保留本次核对结果；导出前仍可调整参与记录。"));
                 if(!next.isEmpty())ExportData(next);
             }else status->setText(QStringLiteral("已取消采用核对结果。"));
     }
     void ExportData(const QString& operation) {
         if(IsBusy()||batchRecords.isEmpty()||!Allowed())return;
+        if(!RecordsCurrent()){batchRecords=QJsonArray();Recognize(operation);return;}
         const quint64 before=sequence;
         const QString folder=QFileDialog::getExistingDirectory(this,QStringLiteral("选择保存文件夹"));
         if(folder.isEmpty()||before!=sequence||!Allowed())return;
@@ -274,6 +277,16 @@ private:
         const QJsonObject options{{"large",imageSize->currentIndex()==0},{"format",imageFormat->currentText()},{"crop",imageCrop->isChecked()}};
         DataTask(QJsonObject{{"operation","images"},{"inputs",BatchInputs()},{"destinationDirectory",folder},{"options",options}},[this](const QJsonObject&,const QString& path){ShowGenerated(path);});
     }
+    void ConvertOfd() {
+        if(IsBusy()||!Allowed())return;const quint64 before=sequence;
+        const QStringList paths=QFileDialog::getOpenFileNames(this,QStringLiteral("选择需要转换的 OFD 文件"),QString(),QStringLiteral("OFD 文件 (*.ofd)"));
+        if(paths.isEmpty()||before!=sequence||!Allowed())return;
+        if(paths.size()>100){status->setText(QStringLiteral("OFD每批最多100个文件。"));return;}
+        QJsonArray inputs;qint64 total=0;
+        for(const QString& path:paths){QFile file(path);const qint64 size=QFileInfo(path).size();total+=size;if(size>50*1024*1024||total>100*1024*1024){status->setText(QStringLiteral("OFD超过单文件50MiB或整批100MiB上限。"));return;}QCryptographicHash hash(QCryptographicHash::Sha256);if(!file.open(QIODevice::ReadOnly)||!hash.addData(&file)){status->setText(QStringLiteral("无法读取OFD文件：%1").arg(path));return;}inputs.append(QJsonObject{{"path",QFileInfo(path).absoluteFilePath()},{"sha256",QString::fromLatin1(hash.result().toHex())}});}
+        const QString folder=QFileDialog::getExistingDirectory(this,QStringLiteral("选择转换 PDF 的保存文件夹"));if(folder.isEmpty()||before!=sequence||!Allowed())return;
+        DataTask(QJsonObject{{"operation","ofd"},{"inputs",inputs},{"destinationDirectory",folder}},[this](const QJsonObject&,const QString& path){ShowGenerated(path);});
+    }
     void OpenResult(bool folder) {
         if (lastOutput.isEmpty() || !QFileInfo::exists(lastOutput)) { status->setText(QStringLiteral("输出文件已移动或删除，请重新生成。")); return; }
         const QString path = folder && !QFileInfo(lastOutput).isDir() ? QFileInfo(lastOutput).absolutePath() : lastOutput;
@@ -287,6 +300,7 @@ private:
         QStringList reordered = files; reordered.move(from, to); QList<bool> choices = included; choices.move(from, to); SetQueue(reordered, choices); table->selectRow(to);
     }
     bool Allowed() const { return authorization && authorization->Allows(QStringLiteral("purchase-sales-invoices")); }
+    bool RecordsCurrent() const {return Allowed()&&batchAuthorization==authorization&&batchRevision==authorization->Revision();}
     bool JobAuthorized() const { return Allowed() && authorization == jobAuthorization && authorization->Revision() == jobRevision; }
     bool Publish(const QString& source) {
         if (!JobAuthorized() || QFileInfo::exists(destination)) return false;
@@ -312,7 +326,7 @@ private:
         int pages; const int count = SelectedCount(&pages);
         return QStringLiteral("本次参与 %1 个文件、%2 页；不参与 %3 项（错误或未勾选），错误行保留。请核对首列勾选；最多 200 页 / 100 MB。").arg(count).arg(pages).arg(files.size() - count);
     }
-    void Refresh() { const bool busy=IsBusy();select->setEnabled(!busy); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(busy); merge->setEnabled(CanMerge() && !busy); merge->setText(QStringLiteral("生成合并文件（%1 项）").arg(SelectedCount())); remove->setEnabled(!files.isEmpty()); up->setEnabled(!busy && files.size() > 1); down->setEnabled(!busy && files.size() > 1);reviewButton->setEnabled(!busy&&CanMerge());excelButton->setEnabled(!busy&&CanMerge());excelSettingsButton->setEnabled(!busy);reimbursementButton->setEnabled(!busy&&CanMerge());reimbursementSettingsButton->setEnabled(!busy);reimbursed->setEnabled(!busy&&!files.isEmpty());imageButton->setEnabled(!busy&&CanMerge());imageSize->setEnabled(!busy);imageFormat->setEnabled(!busy);imageCrop->setEnabled(!busy); }
+    void Refresh() { const bool busy=IsBusy();select->setEnabled(!busy); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(busy); merge->setEnabled(CanMerge() && !busy); merge->setText(QStringLiteral("生成合并文件（%1 项）").arg(SelectedCount())); remove->setEnabled(!files.isEmpty()); up->setEnabled(!busy && files.size() > 1); down->setEnabled(!busy && files.size() > 1);reviewButton->setEnabled(!busy&&Allowed()&&CanMerge());excelButton->setEnabled(!busy&&Allowed()&&CanMerge());excelSettingsButton->setEnabled(!busy);reimbursementButton->setEnabled(!busy&&Allowed()&&CanMerge());reimbursementSettingsButton->setEnabled(!busy);reimbursed->setEnabled(!busy&&!files.isEmpty());imageButton->setEnabled(!busy&&CanMerge());imageSize->setEnabled(!busy);imageFormat->setEnabled(!busy);imageCrop->setEnabled(!busy);ofdButton->setEnabled(!busy&&Allowed()); }
     void Stop() {
         tasks->Cancel();
         if (completionPrompt) completionPrompt->reject();
@@ -442,6 +456,8 @@ private:
     QString lastOutput;
     InvoiceBatchTasks* tasks;
     QJsonArray batchRecords;
+    WorkAuthorization* batchAuthorization=nullptr;
+    quint64 batchRevision=0;
     QJsonObject excelOptions;
     QJsonObject reimbursementOptions;
     QPushButton *reimbursementSettingsButton,*reimbursementButton;

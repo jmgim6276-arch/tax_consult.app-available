@@ -468,3 +468,15 @@ P1新增原始字段/商品快照和导出单元格来源、初始值、采用�
 实际Python数据11P（含图片尺寸、裁边、两格式与重复命名），另金额追溯3P；两原生panel各15P，新增真实商品编辑模态操作验证id/来源页未丢。构建与测试在build/panel、build/account、build/data-tests-images-final.txt。仍0新截图，未将尺寸/容器检查当视觉保真。协调已按固定6b8独立13P关闭千分位P1与商品追溯P2，旧196/737不倒写通过。
 
 OFD仍下一阶段；独立Java/Maven工具下载遇HTTP/TLS/中断，保留日志并按官方摘要核验后才使用。Runtime unchanged:c42c2425ec5dc594df049740e9db620edfd0066b；旧04不改。下一步OFD真实离线转换与独立内容核对，再最终完整包和预算视觉。
+
+### OFD 转换与四组流程源码阶段
+
+检查点 `checkpoint/20261104-invoice-batch-ofd`，base/局部回退0b98abb9865b6090e49561157bdfc8d936c8b47b。OFD按钮另选文件及输出目录，经压缩包/路径/XML/资源边界检查后调用固定ofdrw2.5.1 + PDFBox3.0.8，生成独立PDF目录并询问打开。拒绝越界、外部资源、缺失资源、脚本/SVG、加密及超限；不上传本地票据。转换副本不保留原OFD签名验证效力，真实供应商复杂字体/签章兼容性未全面验证。
+
+离线37个runtime JAR的版本/SHA256/许可证记录在app/invoicebatch-ofd/dependencies.lock.json；Maven原树及各原pom/notice留完整组件目录，JSON旧20141113由20240303 Public Domain替换并实测。UJMP LGPL3独立可替换jar及源码jar/许可证保留；Python的reportlab/pypdf/chardet与原包Pillow等依赖按前锁。Temurin17.0.21+9 x64官方ZIP SHA256 98518ecf554465057ee5509462631deeee374bc368c12a411d225cd29381f84b，jlink生成私有JRE，保留GPL/Classpath/assembly及来源；Maven3.10.0工具ZIP官方SHA512核验。首次网络403/TLS/断流和Maven插件解析失败均保留，续传校验与镜像解析成功后才使用。仅内部候选，非客户分发批准。
+
+实际Python数据11P、金额追溯3P、OFD2P：手写合成OFD经独立ofdrw/PDFBox转换，再以pypdf核中文、金额、两页及物理尺寸，以PDFium/Pillow核红色印章图像；拒绝坏包/外部引用/缺资源/脚本/超页。首提取测试因固定字距产生空格失败，改为忽略提取空格后对照完整字符，非删除文字或改预期金额。私有原4份PDF本地货币基准、重复/购方提示、openpyxl、报销及源hash均通过，私有值/文件不入GitHub。
+
+普通与账号原生Qt各17P，包括识别核对→Excel、报销、图片、OFD四种实际生成后各一次弹窗/拒绝保留，以及80份OFD处理中取消/撤权无发布且暂存清空。文件选择器由测试程序设定返回值，不冒称真实Windows选择器点击；早期helper误判Qt5.9 DirectoryOnly导致等待/一次错误目录，已纠正，首失败日志保留。并行账号首测暴露Windows退出后的短时文件句柄，任务Job退出后只对本次临时目录有界重试清理，普通/账号再测17P。授权修订变化不复用旧核对缓存。完整business_engine Release构建已exit0；最后SVG拒绝规则有独立2P，资源打包重编随后完成，最终EXE/完整包身份待下一阶段固定。
+
+新增独立完整打包脚本scripts/invoicebatch-package.py，固定父04 source/manifest/5583项，验证源与复制后各文件、组件清单与新EXE，拒绝覆盖旧目录。当前Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，旧统一入口不变；此轮用户三项main整合明确排除票据169/171，本树未合新main。Impeccable机械检测[]，原设计侧车漂移未扩修；新增截图0，拟固定13图计划待核。下一步固定源码/两轴复核、重编最后资源，完整新候选前后核验、13图预算验收后交用户独立试用。

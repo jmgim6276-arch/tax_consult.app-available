@@ -12,6 +12,7 @@
 #include <QProcessEnvironment>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QThread>
 #include <QUuid>
 #include <QDateTime>
 #include <functional>
@@ -32,7 +33,7 @@ public:
         ++generation;
         if (process) { process->disconnect(this); process->kill(); process->waitForFinished(1000); process->deleteLater(); process=nullptr; }
         CloseJob();
-        temp.reset();
+        Cleanup();
     }
     void SetRuntime(const QString& path) { runtime=path; }
     void Start(QJsonObject request, WorkAuthorization* auth, const std::function<bool()>& current,
@@ -48,7 +49,7 @@ public:
         const QString folder=request.value("destinationDirectory").toString();
         temp.reset(folder.isEmpty()?new QTemporaryDir:new QTemporaryDir(QDir(folder).filePath(".invoicebatch-XXXXXX")));
         if (!temp->isValid()) { temp.reset(); failed(QStringLiteral("无法创建临时目录，请选择可写文件夹。")); return; }
-        for (const QString& file : {QString("invoicebatch_worker.py"),QString("invoicebatch_model.py"),QString("invoicebatch_export.py"),QString("invoicebatch_reimbursement.py"),QString("invoicebatch_images.py")}) {
+        for (const QString& file : {QString("invoicebatch_worker.py"),QString("invoicebatch_model.py"),QString("invoicebatch_export.py"),QString("invoicebatch_reimbursement.py"),QString("invoicebatch_images.py"),QString("invoicebatch_ofd.py")}) {
             if (!QFile::copy(":/invoicebatch/"+file,temp->filePath(file))) { Cancel(); failed(QStringLiteral("票据处理脚本缺失。")); return; }
         }
         const QString output=temp->filePath("output");QDir().mkpath(output);
@@ -97,17 +98,34 @@ public:
                     if(error.isEmpty() && valid() && QDir().rename(output,target))opened=entry.isEmpty()?target:QDir(target).filePath(entry);
                     else if(error.isEmpty())error=QStringLiteral("保存失败或任务已变化，未发布输出。");
                 }
-                temp.reset();if(error.isEmpty())done(result,opened);else failed(error);
+                Cleanup();if(error.isEmpty())done(result,opened);else failed(error);
             });
         auto* timer=new QTimer(child);timer->setInterval(100);
         connect(timer,&QTimer::timeout,this,[this,id,valid,failed] { if(id==generation && process && !valid()){Cancel();failed(QStringLiteral("任务或授权已变化，已取消处理。"));} });timer->start();
-        QTimer::singleShot(120000,this,[this,id,failed]{if(id==generation && process){Cancel();failed(QStringLiteral("处理超时，未发布输出。"));}});
+        QTimer::singleShot(300000,this,[this,id,failed]{if(id==generation && process){Cancel();failed(QStringLiteral("处理超时，未发布输出。"));}});
         child->start(python,QStringList()<<"-B"<<temp->filePath("invoicebatch_worker.py"));
     }
 private:
+    void Cleanup() {
+        if(temp && temp->isValid()) {
+            // Windows can retain a short-lived file handle after the job exits.
+            // Retry only this job's QTemporaryDir, never the user's destination.
+            const QString path=temp->path();
+            for(int attempt=0;attempt<50;++attempt) {
+                if(!QFileInfo::exists(path)||QDir(path).removeRecursively()){temp->setAutoRemove(false);break;}
+                QThread::msleep(20);
+            }
+        }
+        temp.reset();
+    }
     void CloseJob() {
 #ifdef Q_OS_WIN
-        if(job){CloseHandle(job);job=nullptr;}
+        if(job){
+            TerminateJobObject(job,1);const DWORD start=GetTickCount();
+            JOBOBJECT_BASIC_ACCOUNTING_INFORMATION accounting={};
+            while(QueryInformationJobObject(job,JobObjectBasicAccountingInformation,&accounting,sizeof(accounting),nullptr)&&accounting.ActiveProcesses&&DWORD(GetTickCount()-start)<1000)Sleep(5);
+            CloseHandle(job);job=nullptr;
+        }
 #endif
     }
 #ifdef Q_OS_WIN
