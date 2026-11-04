@@ -36,6 +36,9 @@ HEADERS += ../app/analysisresultwidget.h
 include(../app/reading.pri)
 include(../app/dialogs/dialogs.pri)
 
+# MainWindow includes the report-center Word path in the combined product.
+include(../app/reportword.pri)
+
 SOURCES += ../app/inlinepreviewwidget.cpp
 HEADERS += ../app/inlinepreviewwidget.h
 
