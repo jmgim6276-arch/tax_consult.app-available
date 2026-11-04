@@ -35,3 +35,9 @@
 报告全竖版包仍a85、manifest ee04，年薪独立包仍f6d、manifest6d42，完整值见各原版本记录。新整合源码和上述旧运行身份明确分开。部署公钥按用户要求保留；没有迁移现役数据库、更新DNS或发行客户包。
 
 本轮检查点 `checkpoint/20261104-accepted-three-verified`，base d2a5f03，Runtime unchanged:cf7b4aa。下一步：核最终整合 PR/head/CI后按授权合入桌面main，登记远端主线与合并检查点；后续统一完整包需从该主线重新构建并验证，票据工作待下一轮合并。
+
+## 合并终态
+
+桌面PR172已合main=b7b71a1e2dc03a25dd4d8d748f3d142b6084da59，原PR164/167/170均显示merged。验证head3e18af5的Source checks run41791097260 success。远端annotated checkpoint/20261104-accepted-three-main指向b7b71a1。后台PR117及收尾PR120均merged，main=07a78470990077649e66c76f33019d6f0c26eea5；文档head073ee1b Source checks run41791452070 success，远端检查点按已披露例外为分支。部署和原运行包未替换。
+
+本收尾检查点checkpoint/20261104-accepted-three-closeout，base/文档回退b7b71a1；以后通过该检查点解析本文档版本，不把文档提交当新EXE。此处更新替代前面当时的下一步待合并描述。

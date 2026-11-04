@@ -1,12 +1,12 @@
 # 当前版本与下次续做
 
-## 2026-11-04 三项授权整合：验证完成待主线提交
+## 2026-11-04 三项授权源码已合入主线
 
 本条为当前协调入口，关联[Issue119](https://github.com/jmgim6276-arch/caishui-suiyue/issues/119)及[整合记录](integration-accepted-three-20261104.md)。用户《合并.txt》授权年薪PR164/e885、报告PR167/67d、客户客户端PR170/35b及后台PR117/02fd；本轮排除票据PR169/171。桌面base/整体回退a1f9671214f42ddbeca9ecf49b2a84b2ddd9b943；检查点checkpoint/20261104-accepted-three-verified，局部base d2a5f03e0de96286f13768853509f6c235452e77。业务代码无冲突，产品和历史文档双方保留；仅补年薪测试目标缺少既有Word renderer链接。
 
-本树组合构建通过：账号/资料89P、年薪12P、Word23P/1既有明确skip、流程11P；后台独立93P。两轴整合审查无确定缺陷。后台PR117已合main=1b8ed0a74a2eb0b2fe49fa0620c56fabb6dcd7c3，远端checkpoint为分支而非tag，CLI凭据限制例外保留。桌面最终PR/CI待核后按授权合main，不能把历史年薪CI失败记为通过。
+本树组合构建通过：账号/资料89P、年薪12P、Word23P/1既有明确skip、流程11P；后台独立93P。两轴整合审查无确定缺陷。后台PR117已合main=1b8ed0a74a2eb0b2fe49fa0620c56fabb6dcd7c3，远端checkpoint为分支而非tag，CLI凭据限制例外保留。桌面整合PR172已合入main=b7b71a1e2dc03a25dd4d8d748f3d142b6084da59；PR164/167/170均已显示merged。整合head3e18af5 Source checks run41791097260 success，不改写历史年薪CI失败。
 
-Runtime unchanged:cf7b4aacc220a8c8eab8ae358f53961b4602b9af；服务仍30f8b056a95cc033254ba83db13b8333996e1917，云02 manifest6d661fbe4ee39322b5e193b32e42f1cab2a9619ac79e39d356f0d2ddf607a282。没有新统一完整包，旧报告/年薪/云端包各自保持；资料页视觉待验收，部署公钥保留。下一步合并桌面main并登记远端身份；统一运行包后续从合后主线新建验证。以下日期段为历史证据，不以其中旧pending或未授权状态覆盖本条。
+Runtime unchanged:cf7b4aacc220a8c8eab8ae358f53961b4602b9af；服务仍30f8b056a95cc033254ba83db13b8333996e1917，云02 manifest6d661fbe4ee39322b5e193b32e42f1cab2a9619ac79e39d356f0d2ddf607a282。没有新统一完整包，旧报告/年薪/云端包各自保持；资料页视觉待验收，部署公钥保留。合并检查点checkpoint/20261104-accepted-three-main已推送。后台文档PR120也已合main=07a78470990077649e66c76f33019d6f0c26eea5。本收尾文档检查点checkpoint/20261104-accepted-three-closeout，base/文档回退b7b71a1；下一步如需统一运行包，从合后主线新建并验证，票据后续工作继续独立。以下日期段为历史证据，不以其中旧pending或未授权状态覆盖本条。
 
 ## 2026-11-04 三项桌面源码已整合，组合验证待完成
 
