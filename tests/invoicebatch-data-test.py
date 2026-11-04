@@ -79,5 +79,14 @@ class DataTest(unittest.TestCase):
         expected={'序号':1,'发票号码':'12345678901234567890','开票日期':'2026-11-04','购买方名称':'人工核对购买方','销售方名称':'合成销售方','合计金额':15,'合计税额':.45,'价税合计':15.45,'项目名称_1':'合成服务','单价_1':10,'数量_1':2,'金额_1':20,'税率_1':'3%','税额_1':.6,'项目名称_2':'折扣','数量_2':'','单价_2':'','金额_2':-5,'税额_2':-.15,'部门':'+1+2','人工核对':'未人工核对'}
         for label,value in expected.items():self.assertEqual(sheet.cell(2,headers[label]).value,value,label)
         self.assertEqual(sheet.cell(2,headers['发票号码']).data_type,'s');self.assertEqual(sheet.cell(2,headers['价税合计']).data_type,'n');self.assertEqual(sheet.cell(2,headers['部门']).data_type,'s');book.close()
+    def test_pdf_images_sizes_crop_and_duplicate_names(self):
+        from PIL import Image
+        path=self.pdf();entry=self.entry(path)
+        result=self.call('images',[entry,entry],options={'large':True,'format':'PNG','crop':True});self.assertTrue(result['ok'],result);self.assertEqual(len(result['outputs']),2);self.assertEqual(len(set(result['outputs'])),2)
+        with Image.open(self.root/result['outputs'][0]) as image:self.assertEqual(image.width,2382);self.assertLess(image.height,3000);self.assertEqual(image.format,'PNG')
+        for name in result['outputs']:(self.root/name).unlink()
+        result=self.call('images',[entry],options={'large':False,'format':'JPEG','crop':False});self.assertTrue(result['ok'],result)
+        with Image.open(self.root/result['outputs'][0]) as image:self.assertEqual(image.width,1191);self.assertEqual(image.height,1686);self.assertEqual(image.format,'JPEG')
+        self.assertEqual(self.entry(path),entry)
 
 if __name__=='__main__':unittest.main(testRunner=unittest.TextTestRunner(stream=sys.stdout,verbosity=2))

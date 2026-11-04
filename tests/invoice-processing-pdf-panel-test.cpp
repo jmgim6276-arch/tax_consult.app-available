@@ -31,6 +31,14 @@ private slots:
         dialog.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
         const auto saved=dialog.Records()[0].toObject();QVERIFY(!saved.value("included").toBool());QVERIFY(!saved.value("reviewed").toBool());QVERIFY(saved.value("manuallyEdited").toBool());QCOMPARE(saved.value("fields").toObject().value("number").toString(),QString("98765432109876543210"));
     }
+    void itemEditingKeepsStableSource() {
+        QJsonObject item{{"id","original-item"},{"name","original"},{"source",QJsonObject{{"page",2},{"y",300}}}};
+        QJsonObject record{{"items",QJsonArray{item}},{"originalItems",QJsonArray{item}}};QWidget parent;InvoiceBatchReview review(QJsonArray{record},&parent);
+        review.findChild<QTableWidget*>("invoiceBatchReviewTable")->selectRow(0);
+        QTimer::singleShot(10,&review,[&]{auto* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);auto* grid=dialog->findChild<QTableWidget*>();QVERIFY(grid);grid->item(0,0)->setText("changed");dialog->accept();});
+        for(auto* button:review.findChildren<QPushButton*>())if(button->text()==QStringLiteral("商品明细 / 原文")){button->click();break;}
+        review.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();const auto saved=review.Records()[0].toObject().value("items").toArray()[0].toObject();QCOMPARE(saved.value("name").toString(),QString("changed"));QCOMPARE(saved.value("id").toString(),QString("original-item"));QCOMPARE(saved.value("source").toObject().value("page").toInt(),2);
+    }
     void completionPromptChoicesAndInvalidation() {
         QWidget parent;
         bool current = true;

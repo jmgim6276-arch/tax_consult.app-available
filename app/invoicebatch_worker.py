@@ -30,6 +30,10 @@ def run(request):
     if request.get('schemaVersion')!=1 or not request.get('requestId'):raise ValueError('票据请求格式无效')
     inputs=checked_inputs(request); operation=request.get('operation')
     sys.path.insert(0,str(Path(request.get('runtimeDirectory',''))/'invoicebatch-deps'))
+    if operation=='images':
+        from invoicebatch_images import export_images
+        result=export_images(inputs,request['outputDirectory'],request.get('options',{}),request,progress)
+        checked_inputs(request);return result
     if operation=='recognize':
         records=[];pages=0
         for n,entry in enumerate(inputs):

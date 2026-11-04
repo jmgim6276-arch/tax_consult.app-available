@@ -48,7 +48,7 @@ public:
         const QString folder=request.value("destinationDirectory").toString();
         temp.reset(folder.isEmpty()?new QTemporaryDir:new QTemporaryDir(QDir(folder).filePath(".invoicebatch-XXXXXX")));
         if (!temp->isValid()) { temp.reset(); failed(QStringLiteral("无法创建临时目录，请选择可写文件夹。")); return; }
-        for (const QString& file : {QString("invoicebatch_worker.py"),QString("invoicebatch_model.py"),QString("invoicebatch_export.py"),QString("invoicebatch_reimbursement.py")}) {
+        for (const QString& file : {QString("invoicebatch_worker.py"),QString("invoicebatch_model.py"),QString("invoicebatch_export.py"),QString("invoicebatch_reimbursement.py"),QString("invoicebatch_images.py")}) {
             if (!QFile::copy(":/invoicebatch/"+file,temp->filePath(file))) { Cancel(); failed(QStringLiteral("票据处理脚本缺失。")); return; }
         }
         const QString output=temp->filePath("output");QDir().mkpath(output);

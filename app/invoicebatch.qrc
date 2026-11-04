@@ -3,4 +3,5 @@
 <file>invoicebatch_model.py</file>
 <file>invoicebatch_export.py</file>
 <file>invoicebatch_reimbursement.py</file>
+<file>invoicebatch_images.py</file>
 </qresource></RCC>
