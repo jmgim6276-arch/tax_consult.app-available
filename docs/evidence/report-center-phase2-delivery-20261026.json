@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "checkpoint/20261026-report-center-phase2-delivery",
+  "documentationOnly": true,
+  "runtimeSource": "a9efceeb6354f0b46ce3138bbe76157959e393b6",
+  "runtimeCheckpoint": "checkpoint/20261026-report-center-phase2-review-fixes",
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261026_report_center_phase2_03",
+  "manifestSha256": "3ce94092ec6a5d164eb3a90f901a843fd6d1195e87a6934a758b68724bc966ff",
+  "exeSha256": "01170d8264bd70daed1ffd0dd6cc6f3bfee8ba2e97098d94ea41ead16cf73171",
+  "excelParserSha256": "5dcf15103b54ca1c0f74bea090e33ea928bc650006c3956ab708da25af7e9f3b",
+  "pdfParserSha256": "369477bc1761634d5389a98122ade65defd6f3922566bb1604797ff8979f736d",
+  "dataSourceCommit": "503f25f7db1cec531a21635e8a652fc7c699325b",
+  "parentManifestSha256": "3800379cc8b8db5afdb913a11f745ceaed739838e74cc8f28a1576119f49dc44",
+  "desktopEntry": "C:\\Users\\22865\\Desktop\\报告中心二阶段验收_20261026\\开始测试.cmd",
+  "preview": "C:\\Users\\22865\\Desktop\\报告中心二阶段验收_20261026\\查看示例报表.html",
+  "previewSha256": "49bcfeaa0dab6885bc441bf2251a5f2e067e3f87d960909abfb3b23e28ed940a",
+  "checks": {
+    "package": "5572/5572 before and after",
+    "copyChecker": "actual script exit 0",
+    "actualExeHealth": "exit 0",
+    "nativeEightChapters": "3P/0F same-source helper; first attempt missing test-only Qt5Test DLL, fixed only test build folder",
+    "pdf": "3P/0F package worker through same-source helper",
+    "pension": "3P/0F, 74 cases, data503 existing user cache read-only; separate503 helper with unchanged Panel/engine source",
+    "browser": "one 1280 width, eight sections, charts and TOC, 0 script errors, 0 screenshots"
+  },
+  "visual": "Earlier six valid captures bind787c700; no new capture for two appendix boundary display fixes",
+  "ci": "business a9ef three failure; annotations confirm billing/spending limit job not started",
+  "userPhase2Accepted": false,
+  "customerPublished": false,
+  "receipts": [
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\pinned-candidate-identity.json",
+      "bytes": 901,
+      "sha256": "0009f4afcfdd3c15481f4924b7ac84aaf7234d51866203c02b280b4d9162d006"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\candidate-before.json",
+      "bytes": 581,
+      "sha256": "3d3e7f1818d0100edf90558a5aaa6664292a4debee86b597ff8896ad58d786cc"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\candidate-after.json",
+      "bytes": 581,
+      "sha256": "9f7bf6dff9b0db9e0d040bda113a886c41233037c3d9a8c878a1c6d14aa3acbd"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\base-before.json",
+      "bytes": 573,
+      "sha256": "41f457853b4c59220e89232dca2b1e1f4847442139667d866c26c2e6f45b772d"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\base-after.json",
+      "bytes": 573,
+      "sha256": "08d54efbfef7ad8ec67877122f8945dfbcd0919c19abb4641fe11838fa588577"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\copy-checker.json",
+      "bytes": 569,
+      "sha256": "27c87ce424e6b2db2395aaca2f5daa0764c59141b8081327a91b610b14ea23d9"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\copy-checker.log",
+      "bytes": 456,
+      "sha256": "bcf548603c2bd1b69380b1775f121e0f71a241168ddc124c54c6d285dc087b30"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\health-waited.json",
+      "bytes": 813,
+      "sha256": "74e4e0e5746b366479cf0f2b5b36417fb67dc005771cee83a1a9b6e2c2d3b735"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\ui-waited.json",
+      "bytes": 948,
+      "sha256": "aee934815936b2570a475e569171adeafbd08ff488bb722b694efec4f8168dfc"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\ui-02-waited.json",
+      "bytes": 941,
+      "sha256": "857e46ff057af99fa916ccc2ba51c4a1ffb387359ef307b30b2c9953bdba3ec6"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\native-eight-chapter-02.log",
+      "bytes": 484,
+      "sha256": "f3cd375a5e24a2376b4a93b58c11f0d1f551c0c6e50ee5b089008ef0c284693f"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\pdf-waited.json",
+      "bytes": 955,
+      "sha256": "e9ecb8371855a44c11634e47b595274f3c58820bce06076beb275c9c9c7c70c9"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\package-pdf-input.log",
+      "bytes": 454,
+      "sha256": "b8e77ec73f477fea6ec1570c26d6a55301ccf17ed1612330ed56b1d144c4f65b"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\pension-panel.json",
+      "bytes": 1268,
+      "sha256": "ab1a07387750c74daa4a283db62ee9bd0417646fc0914e7b36cd30ceaa83ba9a"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\pension-panel.log",
+      "bytes": 1929,
+      "sha256": "3b4d0226a100e1286170fffe3a7ea500588c34b4e389513bb00d3cca756399ff"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\browser-native-final\\result.json",
+      "bytes": 1062922,
+      "sha256": "65f22a3a5cdd38fdc1932a8d27aa15f65eb1426932fa287d9913f5a9f6afa09a"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\report-center-phase2-20261026\\candidate03\\delivery.json",
+      "bytes": 5045,
+      "sha256": "11f53fe0440a8ea2205500b122d2e8cbc25ce485a6f630799cc233e212d00821"
+    }
+  ]
+}

@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/100",
+  "base": "b5885bc3a0640c3617dcf6807c2c1fc39706f34a",
+  "checkpoint": "checkpoint/20261026-report-center-phase2",
+  "source": [
+    {
+      "path": "app/caishui-ui-shell.pro",
+      "bytes": 5699,
+      "sha256": "d14569ce9bac795a87965b1a125999bde5c196c46094fbf034a36718b09f6401"
+    },
+    {
+      "path": "app/historicalfinancialsource.cpp",
+      "bytes": 234023,
+      "sha256": "2873b3136810e84a59ce786d1717fabdd279903b9aa39333a336e9bd02698e8b"
+    },
+    {
+      "path": "app/historicalhtmlrenderer.cpp",
+      "bytes": 6053,
+      "sha256": "220fddef9b4ec34f81ec83789c63b01765178e67263c59f5a8558ef99f66cd20"
+    },
+    {
+      "path": "app/historicaltaxsource.cpp",
+      "bytes": 332627,
+      "sha256": "89d5549d2aa68e404256741d06c9ec764a0546804e4dc8da0ee833a925712f6c"
+    },
+    {
+      "path": "app/integratedreportdocument.h",
+      "bytes": 10568,
+      "sha256": "e36a9cc790568c8bd0a05f931c277d2dedb74e966b009d64811758d213f0db16"
+    },
+    {
+      "path": "app/integratedreportgenerator.h",
+      "bytes": 35276,
+      "sha256": "faa0d0dbf2074c553f360eb930a5fcc32542c09cd9530034100694336a94769a"
+    },
+    {
+      "path": "app/integratedreportpage.h",
+      "bytes": 17816,
+      "sha256": "f45a1b8a696e981e459cd6a86806bc821d33425c5cb41273f81f51e2c9f1da44"
+    },
+    {
+      "path": "app/reportcenter.qrc",
+      "bytes": 291,
+      "sha256": "d3bb974e43ca3f063b2b17f7a9c257b703d7a8b94455e0bab544075863f22dd9"
+    },
+    {
+      "path": "excel-parser/src/main.rs",
+      "bytes": 22018,
+      "sha256": "b1fc704145f84625b5a71a23008a1ad699336b001d1e3a95df376cbe38c839fe"
+    },
+    {
+      "path": "tests/integrated-report-test.cpp",
+      "bytes": 27414,
+      "sha256": "53aec585e41ecf5b9b52251d3c687c83f2d6eabaef314ac88cd0d5f5c964311b"
+    },
+    {
+      "path": "tests/report-center-test.cpp",
+      "bytes": 7276,
+      "sha256": "4a291f6ad067af609b4ec39cef6e707e3829f0b8b084311e9b75f880801f56e6"
+    },
+    {
+      "path": "tests/report-center-test.pro",
+      "bytes": 157,
+      "sha256": "83ce638828a7b3e6ec0f01a4cdef84705e1f56984b03a495ef1d445de799a63d"
+    },
+    {
+      "path": "app/historicalreportblocks.h",
+      "bytes": 584,
+      "sha256": "0d6d11c04124d71c2e5283a5382e56ba65d05b002a72750f82cc277b4e3012f5"
+    },
+    {
+      "path": "app/integratedreportblocks.h",
+      "bytes": 2808,
+      "sha256": "77f166a233f191fd4d922165b8146da3a99aa02c7e10cebe9640d8f17343dee7"
+    },
+    {
+      "path": "app/report-center-appendix.py",
+      "bytes": 10065,
+      "sha256": "7190f6b2b6fd000d6814e05455470ab52d572bb30cf97cb36a9a8f5ae3b1bb00"
+    },
+    {
+      "path": "app/report-center-document.css",
+      "bytes": 3151,
+      "sha256": "d018ab0985cc82056d68d4ba44b0feee8aa80cce0eefd0aa066eb58abd3897ff"
+    },
+    {
+      "path": "app/report-center-outline.js",
+      "bytes": 6012,
+      "sha256": "4f7cab256c765f704de92fc7c7cf0ba13c9910926f4492cbddac0c682bf7fe9a"
+    },
+    {
+      "path": "tests/report-center-appendix-test.py",
+      "bytes": 6395,
+      "sha256": "715065bc5ee3560dae12878befef1605900f2e88e58b8cac90a1ebffc5b2813d"
+    },
+    {
+      "path": "tests/report-center-phase2-acceptance.cpp",
+      "bytes": 3951,
+      "sha256": "bbf6dce1b445f855c0371e1164f14ab0612eb7a3a3b5b413856a456451d9421f"
+    },
+    {
+      "path": "tests/report-center-phase2-acceptance.pro",
+      "bytes": 175,
+      "sha256": "b77b3358a311e745bc63be5693289ad0025adcb157472821763cb984e7285dca"
+    },
+    {
+      "path": "tests/report-center-phase2-browser.py",
+      "bytes": 4678,
+      "sha256": "7b12bc94e6da44430b9167b7179eb965808dfb8fb2bd4ea8f0b1b810dc18bc77"
+    },
+    {
+      "path": "tests/report-center-phase2-matrix.py",
+      "bytes": 2812,
+      "sha256": "3a51c85bb2082c87db0493cba8b459e02754f17c398f32f1672c91a38a964cdd"
+    }
+  ],
+  "candidateArtifacts": [
+    {
+      "path": "build/report-center-business/release/caishui-ui-shell.exe",
+      "bytes": 21625344,
+      "sha256": "255d2b5a49f492108dfea1e1801ed0ed61aae7f12ec88decf8fe841b8db41807"
+    },
+    {
+      "path": "excel-parser/target/release/excel-parser.exe",
+      "bytes": 1103360,
+      "sha256": "8475cb9afba778cbaa79c05ab226f016102e089bd7cec1589bfcf76a897472f6"
+    },
+    {
+      "path": "build/integrated-report-test/results-final/企业综合分析报告.html",
+      "bytes": 39308504,
+      "sha256": "82c82fe012b1fc86866a00d8bfc46f2222a218867a86cd846937fa679a8bf73d"
+    },
+    {
+      "path": "build/browser-final/result.json",
+      "bytes": 2101643,
+      "sha256": "6a7b47d4b7c5200813a911d38fbfcb4c0606514f62c869ca8fe13c7de6199710"
+    },
+    {
+      "path": "build/browser-dark/result.json",
+      "bytes": 1167387,
+      "sha256": "067782e5eb4ef4c9b6514291c1bafa0d2eb5c6f553d640f79066dafaa5a8489a"
+    },
+    {
+      "path": "build/phase2-matrix-01/result.json",
+      "bytes": 5283,
+      "sha256": "ee7d78c3ad8bd8fee1513775516cdf0d511d377ff0e967ba4e1939f06824e442"
+    },
+    {
+      "path": "build/phase2-matrix-random-02/result.json",
+      "bytes": 1061,
+      "sha256": "f5cb4fe6d3278731f99bec0f3571f63647cdea48fb47bc0eee9717c2f1563dbe"
+    },
+    {
+      "path": "build/phase2-print-proof.json",
+      "bytes": 133,
+      "sha256": "35af388d0fdae160055a81022876bc60b417e4ee97ab1b70b6d2ddf4de5e0bd8"
+    },
+    {
+      "path": "build/phase2-finish-review.md",
+      "bytes": 5635,
+      "sha256": "51696cf0c9aa61d6e7eb25696ef87cedfba27d8742d7db30896a1bd30a421c5a"
+    },
+    {
+      "path": "build/phase2-documenter.md",
+      "bytes": 2056,
+      "sha256": "e9c497a623f9875af6d03e6b17ad52fb5e1dbaf455cb7875e1a102743c3d81ff"
+    }
+  ],
+  "logs": [
+    {
+      "path": "build/phase2-acceptance-build.log",
+      "bytes": 12988,
+      "sha256": "bf62561f79f6d443358a85e67579e881c09ab6fe1d771d82bb153e141f41f983"
+    },
+    {
+      "path": "build/phase2-app-build-02.log",
+      "bytes": 1328848,
+      "sha256": "25884cb6abe3308552fb416a95017b9807712647d6ae9be90c99381b135c87cf"
+    },
+    {
+      "path": "build/phase2-app-build-03.log",
+      "bytes": 6038,
+      "sha256": "a2438a2c815f0cc18557ac8543e011d4f1e954a66a1e4bbfc8de4213588658aa"
+    },
+    {
+      "path": "build/phase2-app-build.log",
+      "bytes": 2764,
+      "sha256": "e30157ea0d3fdfd4c634c2737b85aa9cc8d53d0f10a9315f36ce77aada1efb1a"
+    },
+    {
+      "path": "build/phase2-app-final-build.log",
+      "bytes": 108640,
+      "sha256": "ad1a7b855024bdffd8bd275d1ece025124c1a16a1bf7d2ceb3fa0d8684a4776f"
+    },
+    {
+      "path": "build/phase2-appendix-tests-01.log",
+      "bytes": 1238,
+      "sha256": "fd3e823278f07a0a67b0b757d95c4237086f45c590d831c09cdc62707139fe73"
+    },
+    {
+      "path": "build/phase2-appendix-tests-02.log",
+      "bytes": 14354,
+      "sha256": "b9fed99438c4666755de3979437c84589ce67197986f53767d862048aaa06db6"
+    },
+    {
+      "path": "build/phase2-appendix-tests-03.log",
+      "bytes": 13778,
+      "sha256": "eb1a392fd285b8e942c9d71ecaecc4836ddc00a1de6abbbcf9ddcdef5c5777ef"
+    },
+    {
+      "path": "build/phase2-appendix-tests-04.log",
+      "bytes": 2552,
+      "sha256": "ac8892548f6a0d85c3495b1da22c29eb9fd4465f5e370347931da28a49974c24"
+    },
+    {
+      "path": "build/phase2-appendix-tests-05.log",
+      "bytes": 3028,
+      "sha256": "b2216eb0337d3c0f93acdda316994015e1cbbbe1fd1abf26302d29f55db0a834"
+    },
+    {
+      "path": "build/phase2-compile.log",
+      "bytes": 1032612,
+      "sha256": "31c7ba842189b4d8742fcdc089d0c478cce86ae2b523105c36d14f4796ff3c0f"
+    },
+    {
+      "path": "build/phase2-native-business-01.log",
+      "bytes": 681,
+      "sha256": "3ca50501af98cddad0c113d49722b1381a09d66f2192ef2ce16cabe8c0a22706"
+    },
+    {
+      "path": "build/phase2-native-business-build.log",
+      "bytes": 1406428,
+      "sha256": "15cdfe4f63eea43413dd29cb2a93df60fdc74b90fd1a96324afdc5e24fdcb68d"
+    },
+    {
+      "path": "build/phase2-native-business-final-build.log",
+      "bytes": 119594,
+      "sha256": "ac71f3e216b6e40acba69e23339ee29ff74c72e891ae0a324e7ce306933d9b24"
+    },
+    {
+      "path": "build/phase2-native-layout-capture.log",
+      "bytes": 425,
+      "sha256": "39407c69c64590d73f2232e59ac217beb37aacda2cc769b410d6ce46f28cfa4a"
+    },
+    {
+      "path": "build/phase2-native-shell-01.log",
+      "bytes": 993,
+      "sha256": "1c57543d5cb6eded785c497e52d0dcde84c8210a03c83f9a43ecc3f5a9560521"
+    },
+    {
+      "path": "build/phase2-native-shell-02.log",
+      "bytes": 681,
+      "sha256": "c0545c051bb5fd102022e7a272611fe314b7f10cfdcb4f52b0e3224bcaeb2782"
+    },
+    {
+      "path": "build/phase2-native-shell-build-02.log",
+      "bytes": 5446,
+      "sha256": "011cb16b593517ffa9b26c3fb00ce7706f08a4eb364bb9d2934eaedabd754aa3"
+    },
+    {
+      "path": "build/phase2-native-shell-build.log",
+      "bytes": 684934,
+      "sha256": "bed895cb0354033668b2c1521d8e445dfe37776f5e45b082d18c7f6ab3ccf439"
+    },
+    {
+      "path": "build/phase2-oracle-build-02.log",
+      "bytes": 14650,
+      "sha256": "21027a49ca94b96c25a58ce0d644284c16e959e057a33f420fdb5115bf44cca0"
+    },
+    {
+      "path": "build/phase2-oracle-build-03.log",
+      "bytes": 5906,
+      "sha256": "0a0f2bea44694c222b5a9cd93b92fa4a8a31ea8835e525d2f8a2243bbd142c50"
+    },
+    {
+      "path": "build/phase2-oracle-build.log",
+      "bytes": 1055050,
+      "sha256": "81c7cf8bdcc63d81d8d626e21e830448b40ac72c640deb535b40915332c25f13"
+    },
+    {
+      "path": "build/phase2-oracle-tests-01.log",
+      "bytes": 2478,
+      "sha256": "2ff38ebc9f7e2f0e0f87ecdba03be64460186202d6d1ca8319a05f8b8963c6af"
+    },
+    {
+      "path": "build/phase2-parser-build-02.log",
+      "bytes": 1082,
+      "sha256": "53ac0694c3c8b5216710d21de34a41d855fb3968832bc45f3bc8923ca902bcd9"
+    },
+    {
+      "path": "build/phase2-parser-build.log",
+      "bytes": 3054,
+      "sha256": "1d00e1038f383dd443d5f616837e738aef287b35d9082f8b5cca4f4be7eb1683"
+    },
+    {
+      "path": "build/phase2-parser-test.log",
+      "bytes": 4556,
+      "sha256": "934329f3d0d5c2a6df97b2a9cff4a92d02147839e1664415b95dfb1217b3fe6c"
+    },
+    {
+      "path": "build/phase2-production-final-build.log",
+      "bytes": 114476,
+      "sha256": "55d2dc14f1f62e5f0cbb660c2728fc8c0196aad76957b7d01d26989b97efa709"
+    },
+    {
+      "path": "build/phase2-production-final-tests.log",
+      "bytes": 2478,
+      "sha256": "b40bf759f8903af17e87068df2aa44f24ef116d9aca47f9bdae3eb2e193ec951"
+    },
+    {
+      "path": "build/phase2-static-business-adapter.log",
+      "bytes": 230,
+      "sha256": "a194fcb4c6d6056a39d862951f9440bdc39b23939e9a36728f00d85df6c8edd3"
+    },
+    {
+      "path": "build/phase2-static-excel-parser-build.log",
+      "bytes": 172,
+      "sha256": "64ad7e199c13aa0e6a228d5e14db47e29e8f9ecd0bb5cd3df6808abd3a40936f"
+    },
+    {
+      "path": "build/phase2-static-header-syntax.log",
+      "bytes": 168,
+      "sha256": "a2e847a20b361775bc2dcd8769588a272f6afd47cb393529bf2ce68aed418873"
+    },
+    {
+      "path": "build/phase2-static-input-pipeline.log",
+      "bytes": 186,
+      "sha256": "69425da79710c0164c75a09d38e3dc1c46acfe8eb8f0cb35d1ace1ddfe46ad0b"
+    },
+    {
+      "path": "build/phase2-static-python-reference.log",
+      "bytes": 184,
+      "sha256": "f550d093bb61f6623bb15baf7c7fe3797f95d05e538cd4d786ac490928daada2"
+    },
+    {
+      "path": "build/phase2-static-report-assets.log",
+      "bytes": 170,
+      "sha256": "3ddea36ff10eaceb7822ec5723401acd76ec967f7f979cec8a9ae9a2746f498d"
+    },
+    {
+      "path": "build/phase2-static-report-output-path.log",
+      "bytes": 172,
+      "sha256": "04b8bd588041fe125c352b38d10c6a042ced3aa6db3f82d8bf0f9827d62c9e5f"
+    },
+    {
+      "path": "build/phase2-static-report-period.log",
+      "bytes": 198,
+      "sha256": "8cc14158e917431626d7baec3b68b4ba558af4388e8c1d9211fc0c7680da4982"
+    },
+    {
+      "path": "build/phase2-static-ui-shell.log",
+      "bytes": 150,
+      "sha256": "e8a20d96f00352c1b548d11b8699228db7359cbb3edea27fc392c24b25fd942b"
+    },
+    {
+      "path": "build/phase2-tests-01.log",
+      "bytes": 2402,
+      "sha256": "6a876091afd64ae07ebd8078eb2b2ca71e70cd920e99631bbbe7087453ea0ee6"
+    },
+    {
+      "path": "build/phase2-workflow-gate.log",
+      "bytes": 816,
+      "sha256": "fbab93cf5c26bf81afebd285720d437f7361c450c06b517523dbf1f05550d81c"
+    },
+    {
+      "path": "build/phase2-workflow-tests.log",
+      "bytes": 3956,
+      "sha256": "bb894ba6de6534cac448de94a4069b887d48cc6d26bf21b33c1c087c2075451d"
+    }
+  ],
+  "captures": [
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round1/appendix.png",
+      "bytes": 5867,
+      "sha256": "d7755dd36e3d776eea31dbfdf65791a12396b44a67aa36fe750ae560d06f16ae"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round1/contents-narrow.png",
+      "bytes": 4618,
+      "sha256": "d130d17c1112cee2804267ac5d1e62bd4203400f8145631b48c41c825fa208c0"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round1/contents.png",
+      "bytes": 8499,
+      "sha256": "599c4de6beb0cbab11801d7e6c15b48d839d34f8248f64fce6b4553dc5a9797e"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round1/cover.png",
+      "bytes": 38575,
+      "sha256": "340e1850cb54b9a4eafdc24c6f4dc1ccdb2f60b6b767369b70e11e50a45b1ba4"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round1/opening.png",
+      "bytes": 10495,
+      "sha256": "9701573e953901dcf90bdfe738893ec8c4328380e7b9cc09319ef4e3e3a26daa"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round1/report-center-1248.png",
+      "bytes": 71949,
+      "sha256": "32ddee6ce915cd55c7be23684a5da028d9841e70cb94a76ec89a241d92325bd0"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round2/appendix.png",
+      "bytes": 66843,
+      "sha256": "16393b2e76773c3ab994f5ce091e401327d53c3d3f40a34cb4502e102494ce99"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round2/contents-narrow.png",
+      "bytes": 56878,
+      "sha256": "090629e2065e6bdce1fe0babde6ac3d5180ff2eca18c07794167d9eb23526c5a"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round2/contents.png",
+      "bytes": 78476,
+      "sha256": "e8dc905f5614e9b185359c1d48b8a60cd86206a9fb67082c7ee997836ddb10bd"
+    },
+    {
+      "path": ".impeccable/review/report-center-phase2-20261026/round2/opening.png",
+      "bytes": 164747,
+      "sha256": "3b161f0d4dc5291d472532cf2ef58e5f5977da9dbff3429d917bd5a3956cea9f"
+    }
+  ],
+  "verification": {
+    "production": "29P/0F",
+    "frozenOracle": "29P/0F",
+    "nativeBusiness": "7P/0F",
+    "nativeShell": "7P/0F",
+    "appendix": "8P/0F",
+    "defaultMarkerComparisons": 30,
+    "oldBinaryComparisons": 5,
+    "workflowTests": 11,
+    "staticChecks": 9,
+    "visualDisposition": "ship at six effective captures",
+    "visualFailedOriginals": 4,
+    "visualReplacementAllowanceUsed": 4
+  },
+  "limits": [
+    "Initial blank captures retained and excluded; replacement captures load actual unchanged document before scrolling.",
+    "Six theme string comparisons do not imply six theme browser visual coverage.",
+    "Legacy typed Excel date default error unchanged; only optional presentation path handles dates.",
+    "No Word export, clean Windows, all XLS templates or full product acceptance.",
+    "Package identity/runtime receipts external and pending until generated."
+  ]
+}

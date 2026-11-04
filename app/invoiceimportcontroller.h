@@ -75,6 +75,14 @@ class InvoiceImportController
 {
 public:
     bool ImportFile(const QString& path, QVector<InvoiceRecord>& records, QString& errorMessage) const;
+    // Value parameters preserve callers that pass result's own record vectors.
+    // Import/combination policy belongs to the caller; this applies the same
+    // identity checks, summaries and findings as the existing file entry.
+    bool AnalyzeRecords(QVector<InvoiceRecord> purchaseRecords,
+                        QVector<InvoiceRecord> salesRecords,
+                        const QString& contextSummary,
+                        InvoiceAnalysisResult& result,
+                        QString& errorMessage) const;
     bool ImportAndAnalyze(const QString& purchasePath,
                           const QString& salesPath,
                           const QString& contextSummary,

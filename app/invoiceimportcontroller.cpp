@@ -340,6 +340,29 @@ bool InvoiceImportController::ImportAndAnalyze(const QString& purchasePath,
         return false;
     }
 
+    return AnalyzeRecords(result.purchaseRecords, result.salesRecords, contextSummary, result, errorMessage);
+}
+
+bool InvoiceImportController::AnalyzeRecords(QVector<InvoiceRecord> purchaseRecords,
+                                             QVector<InvoiceRecord> salesRecords,
+                                             const QString& contextSummary,
+                                             InvoiceAnalysisResult& result,
+                                             QString& errorMessage) const
+{
+    result = InvoiceAnalysisResult();
+    errorMessage.clear();
+    if (purchaseRecords.isEmpty() && salesRecords.isEmpty())
+    {
+        errorMessage = QStringLiteral("请至少选择一份进项或销项发票文件");
+        return false;
+    }
+    if (purchaseRecords.size() > kMaximumInvoiceRows || salesRecords.size() > kMaximumInvoiceRows)
+    {
+        errorMessage = QStringLiteral("发票明细超过 20 万行首版处理上限");
+        return false;
+    }
+    result.purchaseRecords = std::move(purchaseRecords);
+    result.salesRecords = std::move(salesRecords);
     const QString purchaseCompany = MostFrequent(result.purchaseRecords, true, false);
     const QString salesCompany = MostFrequent(result.salesRecords, false, false);
     const QString purchaseTaxId = MostFrequent(result.purchaseRecords, true, true);

@@ -334,8 +334,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     m_moduleList->setFixedHeight(m_moduleList->count() * 54 + 8);
 
     if (!reportTestOnly) {
-    m_reportCenterPage = new ReportCenterPage([this](const QString& moduleId,
-            const QString& reportId) { OpenReportEntry(moduleId, reportId); }, m_workspaceStack);
+    m_reportCenterPage = new ReportCenterPage(m_authorization, m_workspaceStack);
     m_workspaceStack->addWidget(m_reportCenterPage);
 #ifndef CAISHUI_ACCOUNT_CLIENT
     m_accountPage = new QWidget(m_workspaceStack);
@@ -354,6 +353,14 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     m_workspaceStack->addWidget(m_accountPage);
 #endif
     }
+
+    // Report center's compact layout has a separately verified 768px minimum.
+    // Observe the stack so account and module navigation restore their limit.
+    const auto syncReportMinimum = [this]() {
+        setMinimumHeight(m_reportCenterPage && m_workspaceStack->currentWidget()==m_reportCenterPage ? 768 : 828);
+    };
+    connect(m_workspaceStack,&QStackedWidget::currentChanged,this,[syncReportMinimum](int){syncReportMinimum();});
+    syncReportMinimum();
 
     connect(m_moduleList, &QListWidget::currentRowChanged,
             this, &MainWindow::ActivateModule);

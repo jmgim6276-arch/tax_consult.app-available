@@ -1,0 +1,161 @@
+{
+  "base": "c0edc67ae4fd3cf7507d280e7bc06fd6f518fa2b",
+  "checkpoint": "checkpoint/20261027-report-center-word-export",
+  "issue": "https://github.com/jmgim6276-arch/caishui-suiyue/issues/100",
+  "status": "Functional source checkpoint, internal Draft; full WPS visual fixes/verification and package pending; Word printing blocked by local licensing",
+  "source": [
+    {
+      "path": "app/reportwordwriter.cpp",
+      "sha256": "6be472df24a48aa0380954b9fc25ee6644476ab7b238f56f1bf06751be8f8e12"
+    },
+    {
+      "path": "app/reportwordwriter.h",
+      "sha256": "f43567fb92b749bf52cce07cb5da81101b3c1acd298b179cc94df3974d492330"
+    },
+    {
+      "path": "app/integratedwordrenderer.cpp",
+      "sha256": "81e9e0dfe9a70cf191412213f5b730fd38829bd7db94a14750f61997feac331a"
+    },
+    {
+      "path": "app/integratedwordrenderer.h",
+      "sha256": "78a13117eb132cd5f9ddba416eb7c29b8e4d54900c381d08e824bcd4efe03fb1"
+    },
+    {
+      "path": "app/report-center-word.js",
+      "sha256": "a3498830ebf8a8b8a581acc8c8be518b3887790969f12e18a828bc1c658d2f29"
+    },
+    {
+      "path": "app/integratedreportgenerator.h",
+      "sha256": "9aadb314e0754c7b0de23c0de9ba28daa2c42f0fb8ee0c3eeff1c01bd46ccc52"
+    },
+    {
+      "path": "app/integratedreportdocument.h",
+      "sha256": "2f3be4fb63ff0e890b607f58a9010c3d8218d32c6fd18d5280efb7df3ecf7793"
+    },
+    {
+      "path": "app/integratedreportpage.h",
+      "sha256": "2101f29a4e3d4caafeaf82b0ba2e5341643f928002c956fff9a0df3aa336a12f"
+    },
+    {
+      "path": "app/reportword.pri",
+      "sha256": "e6f539509568a96bf0e262b5579e92c43bb133640daf204b81659b9e6e23190b"
+    },
+    {
+      "path": "app/reportcenter.qrc",
+      "sha256": "91eeba6f157e0d4799165505f1ff4800c6b3269d2a095b69868c815526595565"
+    },
+    {
+      "path": "app/caishui-ui-shell.pro",
+      "sha256": "19d50356a1201beef1186517ed84f35072e9342a75251eeaf12a8863af9a7665"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "build/word-native-test-03.log",
+      "sha256": "7c2b0a434259b1e84bc854ac6ad82000c21b4a87c1ff65bafacb3d66ccb12f20"
+    },
+    {
+      "path": "build/word-integrated-regression-04.log",
+      "sha256": "53422d7be7e4a8ba7e4a97803b6972e684cfd995bb8fac035359426390448ae1"
+    },
+    {
+      "path": "build/word-ui-regression-01.log",
+      "sha256": "0e042fd90539c9c89508100782e1cdc69afb53ab94a0bf3a481a59ac328af7e8"
+    },
+    {
+      "path": "build/word-ui-full-01.log",
+      "sha256": "18930b941f67b7e5ebf771a067d369fee76de8213163bdccf8f9e8d2dd05e1b6"
+    },
+    {
+      "path": "build/word-offline-probe-01.log",
+      "sha256": "c62c258eed673b9ccd57d5cbb4e36add2f19e5d2f9674de80d15cb53465dbba8"
+    },
+    {
+      "path": "build/sample-word-style-binding/result.json",
+      "sha256": "feab8e0f52adc24c7f4177f81f09886d9a4d3cdea2779776055e2d950a60a581"
+    },
+    {
+      "path": "build/sample-wps-style-binding/result.json",
+      "sha256": "2cb0d411febe79ba2570eadccdec2c33450d4ad8d69c038b90550d44e6a7e612"
+    },
+    {
+      "path": "build/interop-wps-style-binding/result.json",
+      "sha256": "5ebc979aeff2a94fe2d84506981f48d7201d0490027305d72cbc436dab4154b2"
+    },
+    {
+      "path": "build/interop-word-style-binding/result.json",
+      "sha256": "7d6c5b4efb73aec9ef0f7b6ce455e99a5668ff4523f52c7eaf2a32cff96cc4a8"
+    },
+    {
+      "path": "build/full-word-ledger/result.json",
+      "sha256": "aa9a67e472499e41b9682a4a229920d7eb6ceecee3cf680a2c4bd49edd5c1158"
+    },
+    {
+      "path": "build/full-wps-ledger/result.json",
+      "sha256": "becfd6493b24ce59e297498920f9d0fa4c64e6a47df763959c5c2410afeeb5f0"
+    },
+    {
+      "path": "build/collected-01/ledger-result.json",
+      "sha256": "60d4d66daab62c1c0989309815b91c4320dcbf8c57c57309db4b0c83c8b99321"
+    },
+    {
+      "path": "build/word-finish-review.md",
+      "sha256": "a88ba1f9cb717b7873d8ddd3aec1fbae3236702369810d0cdd9b068a029aaa2b"
+    },
+    {
+      "path": "build/word-documenter.md",
+      "sha256": "d58f6dd49b9a778e37c270a57187a85e7c51809853e1a746175d73c8cbcc03ef"
+    },
+    {
+      "path": "build/word-doc-gate-source.log",
+      "sha256": "62453fe8bc436fb622789c992396372b144b114051b8d0113eb1211466732df3"
+    }
+  ],
+  "tests": {
+    "integrated": 30,
+    "wordNative": 12,
+    "businessUi": 9,
+    "nativePageEightChapter": 3
+  },
+  "providers": {
+    "word": "Microsoft Word 16.0.20326.20232",
+    "wps": "WPS 12.1.0.29161",
+    "edge": "Microsoft Edge 156.0.4314.42"
+  },
+  "ledger": {
+    "passed": true,
+    "sourceSnapshotSha256": "923d58e59d200f8fb897358e58cb8011bedd8c250959578da3b32d8400eff8d5",
+    "docxSha256": "300f989306fdaa19a640c39a883b2538b6c6d5620e6591db56fc8f5f25bc1c48",
+    "counts": {
+      "sections": 8,
+      "paragraphs": 513,
+      "headings": 284,
+      "sourceTables": 34,
+      "nativeTables": 36,
+      "sourceCells": 875,
+      "embeddedImages": 29
+    },
+    "scope": "Exact ordered headings/paragraphs, all source cells with documented column groups, and byte-identical embedded PNGs; no visual or financial algorithm claim"
+  },
+  "visualScope": {
+    "uiSizes": [
+      "1248x828",
+      "1360x860"
+    ],
+    "initialWpsSamplePages": [
+      1,
+      2,
+      4
+    ],
+    "initialDisposition": "ship, five captures only",
+    "wordFormalImages": 0,
+    "wpsFullPagesRendered": 84,
+    "wpsFullVerdict": "pending; observed legacy counters and pagination issues require fixes"
+  },
+  "runtime": {
+    "status": "pending",
+    "package": "Caishui_20261027_report_center_word_01",
+    "rollback": "Caishui_20261026_report_center_phase2_03",
+    "baseManifest": "3ce94092ec6a5d164eb3a90f901a843fd6d1195e87a6934a758b68724bc966ff"
+  }
+}
