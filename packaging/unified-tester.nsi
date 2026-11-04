@@ -73,6 +73,12 @@ Function un.onInit
 FunctionEnd
 
 Section "统一运行环境" Main
+  StrLen $0 $INSTDIR
+  ${If} $0 > ${MaxInstallDirLength}
+    MessageBox MB_ICONSTOP "安装路径过长，请选择较短的目录，例如 D:\CaishuiTest。未修改该目录。" /SD IDOK
+    SetErrorLevel 17
+    Abort
+  ${EndIf}
   ; Never overlay an existing product or a user's populated directory.
   IfFileExists "$INSTDIR\*.*" 0 empty
     MessageBox MB_ICONSTOP "请选择空目录。现有文件没有被修改。" /SD IDOK

@@ -129,12 +129,18 @@ def installer(args, repo):
     build.mkdir()
     install, delete = [], []
     directories = set()
+    max_relative = max(len(str(p.relative_to(root)).encode('utf-16-le')) // 2 for p in paths)
     for p in paths:
         relative = p.relative_to(root)
         sub = str(relative.parent)
+        install.append('ClearErrors')
         install.append('SetOutPath "$INSTDIR' + ('\\' + nsis(sub) if sub != '.' else '') + '"')
         install.append('File "' + nsis(p) + '"')
-        delete.extend(['ClearErrors', 'Delete "$INSTDIR\\' + nsis(relative) + '"',
+        install.extend(['${If} ${Errors}',
+                        'MessageBox MB_ICONSTOP "文件解压失败，请选择较短的空目录后重试。未登记为安装成功。" /SD IDOK',
+                        'SetErrorLevel 16', 'Abort', '${EndIf}'])
+        delete.extend(['IfFileExists "$INSTDIR\\' + nsis(relative) + '" 0 +5',
+                       'ClearErrors', 'Delete "$INSTDIR\\' + nsis(relative) + '"',
                        'IfErrors 0 +2', 'StrCpy $R9 "1"'])
         directories.update(parent for parent in relative.parents if str(parent) != '.')
     # Delete only package files. User-created reports and AppData are never recursively removed.
@@ -142,7 +148,8 @@ def installer(args, repo):
         delete.append('RMDir "$INSTDIR\\' + nsis(directory) + '"')
     (build / 'payload-files.nsh').write_text('\n'.join(install), encoding='utf-8-sig')
     (build / 'payload-remove.nsh').write_text('\n'.join(delete), encoding='utf-8-sig')
-    command = [str(args.compiler), '-V2', '-INPUTCHARSET', 'UTF8', '-DIncludeDir=' + str(build.resolve()),
+    command = [str(args.compiler), '-V2', '-INPUTCHARSET', 'UTF8',
+               '-DMaxInstallDirLength=' + str(249 - max_relative), '-DIncludeDir=' + str(build.resolve()),
                '-DInstallerOutput=' + str(target.resolve()), str(repo / 'packaging/unified-tester.nsi')]
     log = build / 'compiler.log'
     with log.open('wb') as stream:

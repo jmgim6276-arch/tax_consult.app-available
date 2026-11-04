@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-04 统一安装器路径与卸载保护复核中
+
+关联Issue121，检查点checkpoint/20261104-unified-installer-path-guard，base/局部回退1ad03592bc2286b8607a0217d6af0ca42f94bcb0。产品仍9bd/EXE924252...af365，统一包5569项/manifest4dfde380e18da767cc55525697cb90bb5fc679c5a96f4d002c786f9324f27433前验通过，实际健康exit0/窗口响应；隔离同源helper使用新包资料完成93P（含四报告导出），不当真实EXE点击验收。
+
+安装候选02在过长中文自定义目录安装后缺少一个长路径XSL，实测失败保留，不能交付。已补按最长相对路径限制安装根目录、逐文件解压失败中止且不登记成功；卸载跳过已缺失文件，实际删除失败保留卸载入口。失败测试自身注册项经InstallLocation及专用测试根核对后移除以便复测，旧产品未操作，失败目录和日志保留。新候选03继续安装/卸载验证，当前不算通过。下一步固定修复复审后完成短中文空格目录、文件占用拒卸载及正常卸载报告保留验证，再交用户Setup.exe。
+
 ## 2026-11-04 统一测试运行包与安装器制作中
 
 用户明确授权生成可发给别人测试的统一运行包和EXE安装版，OFD阶段暂不处理。关联[Issue121](https://github.com/jmgim6276-arch/caishui-suiyue/issues/121)和[制作记录](unified-tester-package-20261104.md)。固定产品源码9bd2876d1a47378ca1816c61d9fc931765371662/检查点checkpoint/20261104-accepted-three-main-final；独立分支codex/unified-tester-package-20261104，本阶段checkpoint/20261104-unified-tester-packaging，base/源码回退9bd。生产HTTPS新EXE0.4.2.1104已编译，SHA9242520973554c3f72576592ae8ab2b9ec7716b1784159704a2c3851640af365，业务源不变。
