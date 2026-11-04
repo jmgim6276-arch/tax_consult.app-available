@@ -35,27 +35,47 @@ VIAddVersionKey /LANG=2052 "LegalCopyright" "Caishui Analysis 2026"
 Function .onInit
   SetShellVarContext current
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "本测试版需要64位Windows 10或Windows 11。"
+    MessageBox MB_ICONSTOP "本测试版需要64位Windows 10或Windows 11。" /SD IDOK
     SetErrorLevel 10
     Quit
   ${EndIf}
   ${IfNot} ${AtLeastWin10}
-    MessageBox MB_ICONSTOP "本测试版需要Windows 10或Windows 11。"
+    MessageBox MB_ICONSTOP "本测试版需要Windows 10或Windows 11。" /SD IDOK
     SetErrorLevel 10
     Quit
   ${EndIf}
   ReadRegStr $0 HKCU "${APPKEY}" "UninstallString"
   ${If} $0 != ""
-    MessageBox MB_ICONSTOP "本版本已安装，请先卸载此测试版或直接使用已有入口。"
+    MessageBox MB_ICONSTOP "本版本已安装，请先卸载此测试版或直接使用已有入口。" /SD IDOK
     SetErrorLevel 11
     Quit
   ${EndIf}
 FunctionEnd
 
+Function un.onInit
+  SetShellVarContext current
+  ReadRegStr $0 HKCU "${APPKEY}" "InstallLocation"
+  ${If} $0 != $INSTDIR
+    MessageBox MB_ICONSTOP "卸载位置与本版本登记不一致，未删除文件。" /SD IDOK
+    SetErrorLevel 13
+    Quit
+  ${EndIf}
+  ; Opening for write without writing detects a running image before any deletion.
+  IfFileExists "$INSTDIR\program\caishui-ui-shell.exe" 0 unlocked
+  System::Call 'kernel32::CreateFileW(w "$INSTDIR\program\caishui-ui-shell.exe", i 0x40000000, i 7, p 0, i 3, i 0, p 0) p.r0'
+  ${If} $0 == -1
+    MessageBox MB_ICONSTOP "请先关闭本版本软件，再运行卸载。文件和卸载入口均已保留。" /SD IDOK
+    SetErrorLevel 14
+    Quit
+  ${EndIf}
+  System::Call 'kernel32::CloseHandle(p r0)'
+  unlocked:
+FunctionEnd
+
 Section "统一运行环境" Main
   ; Never overlay an existing product or a user's populated directory.
   IfFileExists "$INSTDIR\*.*" 0 empty
-    MessageBox MB_ICONSTOP "请选择空目录。现有文件没有被修改。"
+    MessageBox MB_ICONSTOP "请选择空目录。现有文件没有被修改。" /SD IDOK
     SetErrorLevel 12
     Abort
   empty:
@@ -77,7 +97,13 @@ SectionEnd
 
 Section "Uninstall"
   SetShellVarContext current
+  StrCpy $R9 "0"
   !include "${IncludeDir}\payload-remove.nsh"
+  ${If} $R9 != "0"
+    MessageBox MB_ICONSTOP "部分文件仍被占用或无法删除。卸载入口已保留，请关闭相关程序后重试。" /SD IDOK
+    SetErrorLevel 15
+    Abort
+  ${EndIf}
   Delete "$INSTDIR\卸载测试版.exe"
   RMDir "$INSTDIR"
   Delete "$DESKTOP\财税专家（统一测试版）.lnk"

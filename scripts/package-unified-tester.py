@@ -134,14 +134,15 @@ def installer(args, repo):
         sub = str(relative.parent)
         install.append('SetOutPath "$INSTDIR' + ('\\' + nsis(sub) if sub != '.' else '') + '"')
         install.append('File "' + nsis(p) + '"')
-        delete.append('Delete "$INSTDIR\\' + nsis(relative) + '"')
+        delete.extend(['ClearErrors', 'Delete "$INSTDIR\\' + nsis(relative) + '"',
+                       'IfErrors 0 +2', 'StrCpy $R9 "1"'])
         directories.update(parent for parent in relative.parents if str(parent) != '.')
     # Delete only package files. User-created reports and AppData are never recursively removed.
     for directory in sorted(directories, key=lambda p: (len(p.parts), str(p)), reverse=True):
         delete.append('RMDir "$INSTDIR\\' + nsis(directory) + '"')
     (build / 'payload-files.nsh').write_text('\n'.join(install), encoding='utf-8-sig')
     (build / 'payload-remove.nsh').write_text('\n'.join(delete), encoding='utf-8-sig')
-    command = [str(args.compiler), '-V2', '-DIncludeDir=' + str(build.resolve()),
+    command = [str(args.compiler), '-V2', '-INPUTCHARSET', 'UTF8', '-DIncludeDir=' + str(build.resolve()),
                '-DInstallerOutput=' + str(target.resolve()), str(repo / 'packaging/unified-tester.nsi')]
     log = build / 'compiler.log'
     with log.open('wb') as stream:
