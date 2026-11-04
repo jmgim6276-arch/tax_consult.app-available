@@ -480,3 +480,9 @@ OFD仍下一阶段；独立Java/Maven工具下载遇HTTP/TLS/中断，保留日�
 普通与账号原生Qt各17P，包括识别核对→Excel、报销、图片、OFD四种实际生成后各一次弹窗/拒绝保留，以及80份OFD处理中取消/撤权无发布且暂存清空。文件选择器由测试程序设定返回值，不冒称真实Windows选择器点击；早期helper误判Qt5.9 DirectoryOnly导致等待/一次错误目录，已纠正，首失败日志保留。并行账号首测暴露Windows退出后的短时文件句柄，任务Job退出后只对本次临时目录有界重试清理，普通/账号再测17P。授权修订变化不复用旧核对缓存。完整business_engine Release构建已exit0；最后SVG拒绝规则有独立2P，资源打包重编随后完成，最终EXE/完整包身份待下一阶段固定。
 
 新增独立完整打包脚本scripts/invoicebatch-package.py，固定父04 source/manifest/5583项，验证源与复制后各文件、组件清单与新EXE，拒绝覆盖旧目录。当前Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，旧统一入口不变；此轮用户三项main整合明确排除票据169/171，本树未合新main。Impeccable机械检测[]，原设计侧车漂移未扩修；新增截图0，拟固定13图计划待核。下一步固定源码/两轴复核、重编最后资源，完整新候选前后核验、13图预算验收后交用户独立试用。
+
+### 最终任务退出确认
+
+检查点 `checkpoint/20261104-invoice-batch-termination`，base/局部回退6bc79faeeb86e93a8aac6c794153bfbe698fe3d0。Windows Job结束必须实际查询ActiveProcesses为0后才允许发布；查询失败或1秒等待超时明确失败并保留诊断暂存目录，取消同样不伪称清空。已停止进程后的短时文件句柄仅对本任务目录有界重试，仍不能清理时记录并保留诊断。未人为注入操作系统Job查询失败，异常分支为静态检查；实际取消/撤权回归普通与账号各17P、0skip。
+
+最后QRC资源及business_engine完整Release重编exit0，EXE SHA256 f17b631749c4552e66d3ed4b24388061c9f53046cc532f27e62bc072ca1286fa。实际同源MainWindow对象探针在1248×828和1360×860、96DPI/DPR1均无外层滚动且全部动作在视口内，尚0截图；不是打包EXE自动点击。Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，最终独立包待本提交后生成。下一步固定本head、组件清单和13图计划，完成新包前后核验与有限视觉，旧入口保持。

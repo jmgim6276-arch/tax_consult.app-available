@@ -15,6 +15,7 @@
 #include <QThread>
 #include <QUuid>
 #include <QDateTime>
+#include <QDebug>
 #include <functional>
 #include <memory>
 #ifdef Q_OS_WIN
@@ -32,8 +33,8 @@ public:
     void Cancel() {
         ++generation;
         if (process) { process->disconnect(this); process->kill(); process->waitForFinished(1000); process->deleteLater(); process=nullptr; }
-        CloseJob();
-        Cleanup();
+        if(CloseJob()) Cleanup();
+        else PreserveDiagnostics();
     }
     void SetRuntime(const QString& path) { runtime=path; }
     void Start(QJsonObject request, WorkAuthorization* auth, const std::function<bool()>& current,
@@ -75,7 +76,11 @@ public:
             [this,child,id,request,output,folder,valid,done,failed](int code,QProcess::ExitStatus status) {
                 if(id!=generation || child!=process)return;
                 const QByteArray data=child->readAllStandardOutput();child->deleteLater();process=nullptr;
-                CloseJob();
+                if(!CloseJob()) {
+                    const QString retained=PreserveDiagnostics();
+                    failed(QStringLiteral("未能确认后台任务已停止，未发布输出。诊断目录：%1").arg(retained));
+                    return;
+                }
                 const QJsonObject result=QJsonDocument::fromJson(data).object();
                 QString error;
                 if(!valid())error=QStringLiteral("任务或授权已变化，未发布输出。");
@@ -106,6 +111,13 @@ public:
         child->start(python,QStringList()<<"-B"<<temp->filePath("invoicebatch_worker.py"));
     }
 private:
+    QString PreserveDiagnostics() {
+        const QString path=temp?temp->path():QString();
+        if(temp)temp->setAutoRemove(false);
+        temp.reset();
+        qWarning()<<"Invoice batch staging retained; process termination or cleanup was not confirmed:"<<path;
+        return path;
+    }
     void Cleanup() {
         if(temp && temp->isValid()) {
             // Windows can retain a short-lived file handle after the job exits.
@@ -115,18 +127,26 @@ private:
                 if(!QFileInfo::exists(path)||QDir(path).removeRecursively()){temp->setAutoRemove(false);break;}
                 QThread::msleep(20);
             }
+            if(QFileInfo::exists(path)){PreserveDiagnostics();return;}
         }
         temp.reset();
     }
-    void CloseJob() {
+    bool CloseJob() {
 #ifdef Q_OS_WIN
         if(job){
             TerminateJobObject(job,1);const DWORD start=GetTickCount();
             JOBOBJECT_BASIC_ACCOUNTING_INFORMATION accounting={};
-            while(QueryInformationJobObject(job,JobObjectBasicAccountingInformation,&accounting,sizeof(accounting),nullptr)&&accounting.ActiveProcesses&&DWORD(GetTickCount()-start)<1000)Sleep(5);
+            bool stopped=false;
+            do {
+                if(!QueryInformationJobObject(job,JobObjectBasicAccountingInformation,&accounting,sizeof(accounting),nullptr))break;
+                if(!accounting.ActiveProcesses){stopped=true;break;}
+                Sleep(5);
+            } while(DWORD(GetTickCount()-start)<1000);
             CloseHandle(job);job=nullptr;
+            return stopped;
         }
 #endif
+        return true;
     }
 #ifdef Q_OS_WIN
     HANDLE job=nullptr;
