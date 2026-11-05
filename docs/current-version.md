@@ -2,6 +2,10 @@
 
 ## 2026-11-05 票据反馈第二轮实施中
 
+授权边界修复检查点拟 checkpoint/20261105-invoice-feedback-auth，局部base/rollback 37458974e2d5d098f339f447a9affa977b5018ab。固定374两轴复核：规范无确定硬违规；需求轴发现保存目录对话框期间同授权对象Deny→Grant可发布旧records的P2。已用真实Qt测试复现成功弹窗误出现（aba-red），修复返回后RecordsCurrent检查及DataTask固定batch授权身份/revision，aba-green通过；普通/账号全回归各20P、三构建exit0。分页疑虑经Excel16实际11票及长概要10票横纵各2页、逐页完整表头/合计/审批证据撤回，未据文档猜测改分页。
+
+374诊断候选feedback_01保留（manifest f80f7dcc6ee63b63e6231018d93bb92cdd9b0ca4b2be3778d267c84484f2ee82，EXE07d988213954b79e1d25b63f7e0b4fe7a5a90873a1a9007e87035ca210015ee9，6190项运行前通过、health/install0、Qt19P各），不得交付。完整reader18项首轮17P/1旧测试缺PDF显式格式，补默认Excel数值和显式PDF后money3P；失败日志保留。新运行候选pending，下一步新固定包、精准修复复核和更新9图身份计划；新捕获仍0，旧14保留。本次不改报销Python输出及打印样例，沿用相同哈希证据。
+
 更新检查点拟 checkpoint/20261105-invoice-feedback-direct，局部base/rollback 12ce3c24207f154716b35a28248be39e0e374af0；Draft PR175已建立，整阶段base6a4不变。四组控件独立、默认Excel/可选PDF、无强制核对、多企业抬头选择、底部结果区移除已实现。合并勾选不会清除财务修正；异常在列表提示，缺金额明确指出文件；企业选择取消或授权revision变化不继续保存。模块打包脚本获协调扩围，仅新增固定complete02父包选择，旧P0固定身份保留，无增量模式保留原607组件来源。
 
 本次实际Qt5.9/MinGW5.3 business_engine Release O2编译成功，普通/账号定向测试各19P无skip，独立reader13P，固定父包身份单测1P，手动设计检测[]。首Qt启动缺平台插件路径，修正测试环境后通过；首PowerShell构建包装返回1但EXE产生，随后用subprocess记录实际三构建exit0，不据旧包装结果冒称通过。本机Excel16只读导出初版横/纵样例各2页、原参考1页，文字和金额检查通过；新增长概要分页后最终样例及视觉待核。未捕获新图，已核定9图预算（5Qt/3输出/1私有参考），待固定身份批准一次执行。Runtime仍02，未制作/交付新包。下一步固定源码双轴评审、完整新包身份校验及9图验收；不替换统一版本。

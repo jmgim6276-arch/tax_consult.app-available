@@ -62,6 +62,14 @@ private slots:
         generate->click();QCOMPARE(companies,1);QCOMPARE(reviews,1);QCOMPARE(folders,0);
         revoke=true;generate->click();QCOMPARE(companies,2);QCOMPARE(folders,0);QVERIFY(!panel.findChild<QMessageBox*>("invoiceBatchCompletionPrompt"));QCOMPARE(QDir(dir.path()).entryList(QDir::AllEntries|QDir::Hidden|QDir::NoDotAndDotDot).size(),0);
     }
+    void folderAuthorizationAbaRejectsOldRecognizedRecords() {
+        const QString runtime=QString::fromLocal8Bit(qgetenv("INVOICE_BATCH_COMPLETE_RUNTIME"));QVERIFY(!runtime.isEmpty());
+        const QString source=QString::fromLocal8Bit(qgetenv("INVOICE_PDF_FIXTURE"));QTemporaryDir dir;WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);
+        InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);panel.SetBatchRuntime(runtime);panel.SetWorkerPath(runtime+"/invoice-processing-pdf-worker.exe");panel.SetFiles({source});QTRY_VERIFY(!panel.IsBusy());
+        int folders=0;QTimer driver;driver.setInterval(20);connect(&driver,&QTimer::timeout,&panel,[&]{if(auto* dialog=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){++folders;auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);dialog->setDirectory(dir.path());dialog->selectFile(dir.path());QMetaObject::invokeMethod(dialog,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));}});driver.start();
+        QPushButton* exportButton=nullptr;for(auto* button:panel.findChildren<QPushButton*>())if(button->text()==QStringLiteral("导出 Excel"))exportButton=button;QVERIFY(exportButton);exportButton->click();QTRY_COMPARE(folders,1);QTRY_VERIFY(!panel.IsBusy());
+        QVERIFY(!panel.findChild<QMessageBox*>("invoiceBatchCompletionPrompt"));QCOMPARE(QDir(dir.path()).entryList(QDir::AllEntries|QDir::Hidden|QDir::NoDotAndDotDot).size(),0);
+    }
     void dataWorkerPublishesXlsxAndRejectsChangedSource() {
         QTemporaryDir dir;QVERIFY(dir.isValid());const QString source=dir.filePath("source.pdf");
         {QPdfWriter writer(source);QPainter painter(&writer);painter.drawText(100,100,"Synthetic invoice");}

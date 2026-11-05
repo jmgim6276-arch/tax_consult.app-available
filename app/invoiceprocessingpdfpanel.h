@@ -237,7 +237,12 @@ private:
     }
     void DataTask(QJsonObject request,const std::function<void(const QJsonObject&,const QString&)>& done) {
         if(IsBusy()||!Allowed())return;
-        Cancel(QString());jobAuthorization=authorization;jobRevision=authorization->Revision();const quint64 token=sequence;
+        const bool usesRecords=request.value("operation").toString()=="excel"||request.value("operation").toString()=="reimbursement";
+        WorkAuthorization* const expectedAuthorization=usesRecords?batchAuthorization:authorization;
+        const quint64 expectedRevision=usesRecords?batchRevision:authorization->Revision();
+        if(usesRecords&&!RecordsCurrent()){status->setText(QStringLiteral("账号授权已变更，请重新生成以获取当前票据信息。"));return;}
+        Cancel(QString());jobAuthorization=expectedAuthorization;jobRevision=expectedRevision;const quint64 token=sequence;
+        if(!JobAuthorized()||(usesRecords&&!RecordsCurrent())){status->setText(QStringLiteral("账号授权已变更，请重新生成。"));return;}
         status->setText(QStringLiteral("正在处理票据，请稍候；可以取消。"));progress->setRange(0,0);
         tasks->Start(request,authorization,[this,token]{return sequence==token&&JobAuthorized();},
             [this,done](const QJsonObject& result,const QString& path){progress->setRange(0,1);progress->setValue(1);progress->setFormat(QStringLiteral("处理完成"));Refresh();done(result,path);},
@@ -273,7 +278,8 @@ private:
             options.insert("company",company);
         }
         const QString folder=QFileDialog::getExistingDirectory(this,QStringLiteral("选择保存文件夹"));
-        if(folder.isEmpty()||before!=sequence||!Allowed())return;
+        if(folder.isEmpty()||before!=sequence)return;
+        if(!RecordsCurrent()){batchRecords=QJsonArray();status->setText(QStringLiteral("账号授权已变更，本次未生成；请重新点击生成或导出。"));return;}
         QJsonArray inputs,records;for(const auto& value:batchRecords){auto record=value.toObject();record.insert("included",true);records.append(record);inputs.append(QJsonObject{{"path",record.value("path")},{"sha256",record.value("sha256")},{"sourceIndex",record.value("sourceIndex")}});}
         DataTask(QJsonObject{{"operation",operation},{"inputs",inputs},{"records",records},{"destinationDirectory",folder},{"options",options}},[this](const QJsonObject&,const QString& path){
             ShowGenerated(path);
