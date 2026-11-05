@@ -1,5 +1,14 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮：参考旋转方向修正（候选pending）
+
+Issue124 / Draft PR177，拟checkpoint/20261105-invoice-fourup-direction，base/rollback ef60111d04d86d9fc1679a1d61601223eb4d38e3。获准六图已实际捕获并逐张查看：reference1/product5，累计24→30，索引c34eb98988222e8f87989c417ead97cadd1f39cc2699f94e49ec09aabc696f89。对4.pdf复查发现原候选为顺时针、参考为逆时针；worker仅将纵向4-up有效横页追加旋转由+1改+3。矩阵方向断言旧红新绿，直接合并/PDF附票均检查，混合Rotate/CropBox及原17worker回归P。UI/模型/模板字节未变，复用ef编译UI及原打印输出，不新增无关捕获。
+
+03包保留诊断不交付：ef/manifest3456118fe744206c5c19c7bc250810162b7650d45b9d9df94067393164a38f34/EXEb04c9ee024403e6228ac90296f91fde41bdd48844c5f107ef14f0d9e1d9bfa23；前后6190P、health/install0、Qt21P各/reader18P。03桌面入口已实测PID32500响应，启动期首次Close未退出，稳定主窗Close后退出，ExitCode null；不称全点击验收。旧六图、首次计数断言失败脚本均保留。
+
+下一步固定新worker04包，定向复核及唯一四合一增量图计划；其余五图同hash复用。当前累计30，尚未增量捕获。不合main/客户发布。
+
+
 ## 2026-11-05 票据第三轮：拆字负号边界（候选pending）
 
 Issue124 / Draft PR177，拟checkpoint/20261105-invoice-sign-boundary，base/rollback 6d69524debfa1ae52a2adeb6353eac2a49c5d6f6。6d续审确认备注P2关闭、归列仍有name尾负号被误吃的P2；新增拆字负数量反例先红后绿。名称跨界例外现仅下划线，不含正负号/小数标点，数量-1保留负号。匿名5P、数据13P、原四票worker→XLSX独立readerP，普通/账号Qt21P各，三构建0。worker和纵向模板未改。

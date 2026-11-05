@@ -344,7 +344,7 @@ QJsonObject Process(const QJsonObject& request)
             // Width/height already include the source CropBox and Rotate.
             // Only landscape pages need a quarter turn in portrait cells.
             if (api.pageWidth(page) > api.pageHeight(page))
-                api.setRotation(page, (api.rotation(page) + 1) % 4);
+                api.setRotation(page, (api.rotation(page) + 3) % 4);
             api.closePage(page);
         }
     }
