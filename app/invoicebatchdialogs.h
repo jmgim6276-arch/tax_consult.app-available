@@ -36,13 +36,28 @@ inline bool InvoiceBatchReimbursementSettings(QWidget* parent,QJsonObject& setti
     for(auto it=edits.begin();it!=edits.end();++it)settings.insert(it.key(),it.value()->text().trimmed());return true;
 }
 
-inline bool InvoiceBatchChooseCompany(QWidget* parent,const QStringList& companies,QString& company) {
+inline QString InvoiceBatchCompanyKey(const QString& value) {
+    QString key;for(const QChar c:value.normalized(QString::NormalizationForm_KC))if(!c.isSpace())key+=c;return key;
+}
+inline QStringList InvoiceBatchCompanies(const QJsonArray& records,QStringList& labels) {
+    QStringList names,keys,ids;labels.clear();
+    for(const auto& value:records){
+        const auto fields=value.toObject().value("fields").toObject();const QString name=fields.value("buyer").toString().trimmed();
+        const QString key=InvoiceBatchCompanyKey(name),id=InvoiceBatchCompanyKey(fields.value("buyerId").toString());
+        if(key.isEmpty())continue;
+        bool found=false;for(int i=0;i<keys.size();++i)if(keys[i]==key&&ids[i]==id){found=true;break;}
+        if(!found){names.append(name);keys.append(key);ids.append(id);}
+    }
+    for(int i=0;i<names.size();++i){QString label=names[i];if(keys.count(keys[i])>1)label+=QStringLiteral("（税号：")+(ids[i].isEmpty()?QStringLiteral("未识别"):ids[i])+QStringLiteral("）");labels.append(label);}
+    return names;
+}
+inline bool InvoiceBatchChooseCompany(QWidget* parent,const QStringList& companies,QString& company,const QStringList& labels=QStringList()) {
     if(companies.size()==1){company=companies.first();return true;}
     if(companies.isEmpty())return true;
     QDialog dialog(parent);dialog.setObjectName("invoiceBatchCompanyDialog");dialog.setWindowTitle(QStringLiteral("请选择报销企业主体"));dialog.resize(620,360);
     auto* layout=new QVBoxLayout(&dialog);auto* note=new QLabel(QStringLiteral("票据包含多个购买方，请选择报销单抬头。全部导入票据仍计入金额；双击企业名称即可选择。"));note->setWordWrap(true);layout->addWidget(note);
     auto* table=new QTableWidget(companies.size(),1,&dialog);table->setObjectName("invoiceBatchCompanyTable");table->setHorizontalHeaderLabels({QStringLiteral("购买方名称")});table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);table->setSelectionBehavior(QAbstractItemView::SelectRows);table->setSelectionMode(QAbstractItemView::SingleSelection);table->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    for(int row=0;row<companies.size();++row){auto* item=new QTableWidgetItem(companies[row]);item->setToolTip(companies[row]);table->setItem(row,0,item);}layout->addWidget(table,1);
+    for(int row=0;row<companies.size();++row){const QString label=labels.size()==companies.size()?labels[row]:companies[row];auto* item=new QTableWidgetItem(label);item->setToolTip(label);table->setItem(row,0,item);}layout->addWidget(table,1);
     auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("选择"));buttons->button(QDialogButtonBox::Ok)->setEnabled(false);buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));layout->addWidget(buttons);
     QObject::connect(table,&QTableWidget::itemSelectionChanged,&dialog,[table,buttons]{buttons->button(QDialogButtonBox::Ok)->setEnabled(table->currentRow()>=0);});
     QObject::connect(table,&QTableWidget::cellDoubleClicked,&dialog,[&dialog](int,int){dialog.accept();});QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);

@@ -72,7 +72,7 @@ def parse_document(document):
             m=re.search(r'开票日期:?(\d{4})[年/-](\d{1,2})[月/-](\d{1,2})日?',t)
             if m:put('date','%s-%02d-%02d'%(m[1],int(m[2]),int(m[3])),page_no,row)
             for key,label in [('issuer','开票人'),('reviewer','复核'),('payee','收款人')]:
-                m=re.search(label+r':([^:]+?)(?=收款人:|复核:|开票人:|$)',t)
+                m=re.search(label+r'(?:人)?:([^:;；]+?)(?=收款人:|复核(?:人)?:|开票人:|[;；]|$)',t)
                 if m:put(key,m[1],page_no,row)
             # Digital invoices place buyer and seller side by side; traditional
             # invoices stack two party blocks. Preserve the source positions.
@@ -101,22 +101,64 @@ def parse_document(document):
                 if len(amounts)==2 and all(v is not None for v in amounts):
                     put('amount',format(amounts[0],'f'),page_no,row);put('tax',format(amounts[1],'f'),page_no,row)
                 else:notes.append('合计金额或税额格式不明确，请按原票核对')
+        # Digital remarks occupy the area between the total and issuer. The
+        # vertical 备 / 注 label is separate from its content in text objects.
+        total_row=next((r for r in rows if '价税合计' in r['compact']),None)
+        issuer_row=next((r for r in rows if '开票人' in r['compact']),None)
+        if kind=='digital' and total_row and issuer_row:
+            region=[r for r in rows if issuer_row['y']<r['y']<total_row['y']]
+            labels=[c for r in region for c in r['cells'] if compact(c['text']) in ('备','注','备注')]
+            if labels:
+                # Only the left-aligned label column defines the margin;
+                # identical glyphs inside the body are ordinary remark text.
+                left=min(c['left'] for c in labels)
+                labels=[c for c in labels if abs(c['left']-left)<8]
+                label_text={compact(c['text']) for c in labels}
+                if not ('备注' in label_text or {'备','注'}<=label_text):labels=[]
+            if labels:
+                edge=max(c['right'] for c in labels)
+                content=[' '.join(c['text'].strip() for c in r['cells'] if c['left']>edge+2) for r in region]
+                remarks='\n'.join(t for t in content if t)
+                if remarks:put('remarks',remarks,page_no,region[0])
         # Locate a genuine item header and assign columns geometrically, so
         # split numeric glyphs and empty discount quantity/price stay in place.
         header=next((r for r in rows if ('项目名称' in r['compact'] or '货物或应税劳务' in r['compact']) and '金额' in r['compact'] and '税额' in r['compact']),None)
         if header:
             columns=[]
             aliases={'项目名称':'name','货物或应税劳务、服务名称':'name','货物或应税劳务名称':'name','规格型号':'spec','单位':'unit','数量':'quantity','单价':'price','金额':'amount','税率':'rate','税率/征收率':'rate','税额':'tax'}
-            for cell in header['cells']:
-                key=aliases.get(compact(cell['text']))
-                if key:columns.append((key,(cell['left']+cell['right'])/2))
+            # PDF text objects may contain one glyph each (e.g. 单 + 位).
+            # Match consecutive fragments only against known complete labels;
+            # their combined extent retains the actual column position.
+            cells=header['cells']; index=0
+            while index<len(cells):
+                label=''; match=None
+                for end in range(index,len(cells)):
+                    label+=compact(cells[end]['text'])
+                    if label in aliases:match=(end,aliases[label])
+                    if not any(alias.startswith(label) for alias in aliases):break
+                if match:
+                    end,key=match
+                    columns.append((key,(cells[index]['left']+cells[end]['right'])/2))
+                    index=end+1
+                else:index+=1
             if len(columns)>=4:
                 columns.sort(key=lambda c:c[1]); bounds=[(columns[i][1]+columns[i+1][1])/2 for i in range(len(columns)-1)]
                 for row in rows:
                     if row['y']>=header['y']-3:continue
                     if re.match(r'^合计',row['compact']) or '价税合计' in row['compact']:break
                     values={key:'' for key,_ in ITEM}
+                    fragments=[]
                     for cell in row['cells']:
+                        column=lambda c:sum((c['left']+c['right'])/2>b for b in bounds)
+                        same_column=fragments and column(fragments[-1])==column(cell)
+                        # A touching underscore can finish the name across a
+                        # geometric boundary. Signs and decimal punctuation
+                        # must stay in their assigned numeric columns.
+                        name_suffix=fragments and columns[column(fragments[-1])][0]=='name' and re.fullmatch(r'_+',cell['text'])
+                        if fragments and (same_column or name_suffix) and 0<=cell['left']-fragments[-1]['right']<2:
+                            fragments[-1]['text']+=cell['text'];fragments[-1]['right']=cell['right']
+                        else:fragments.append(dict(cell))
+                    for cell in fragments:
                         x=(cell['left']+cell['right'])/2; col=sum(x>b for b in bounds)
                         values[columns[col][0]]+=cell['text']
                     values={k:compact(v) for k,v in values.items()}

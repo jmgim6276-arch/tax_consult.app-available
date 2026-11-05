@@ -39,6 +39,11 @@ private slots:
         int images=0,reimbursements=0;for(const auto& folder:QDir(dir.path()).entryList({QStringLiteral("票据处理_*")},QDir::Dirs)){QDir output(dir.filePath(folder));images+=output.entryList({"*.png"},QDir::Files).size();if(output.exists(QStringLiteral("费用报销单.xlsx"))){++reimbursements;QProcess reader;reader.start(runtime+"/runtime/python/python.exe",{"-B","-c","import sys,zipfile,xml.etree.ElementTree as E;z=zipfile.ZipFile(sys.argv[1]);r=E.fromstring(z.read('xl/worksheets/sheet1.xml'));n={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'};d={c.get('r'):c.find('s:v',n).text for c in r.findall('.//s:c',n) if c.find('s:v',n) is not None};assert float(d['I7'])==float(d['S7']);assert float(d['P3'])==2*float(d['I7'])",output.filePath(QStringLiteral("费用报销单.xlsx"))});QVERIFY(reader.waitForFinished());QCOMPARE(reader.exitCode(),0);}}
         QCOMPARE(images,2);QCOMPARE(reimbursements,1);QVERIFY(panel.findChild<QProgressBar*>("invoiceBatchProgress")->isHidden());
     }
+    void companyCandidatesNormalizeNamesWithoutChangingRecords() {
+        QJsonArray records;for(const auto& pair:QList<QPair<QString,QString>>{{QStringLiteral("合成（北京）公司"),"ID1"},{QStringLiteral("合成 (北京) 公司"),"ID1"},{QStringLiteral("合成(北京)公司"),"ID2"},{QStringLiteral("其它公司"),"ID3"}})records.append(QJsonObject{{"fields",QJsonObject{{"buyer",pair.first},{"buyerId",pair.second}}},{"included",true}});
+        const QJsonArray original=records;QStringList labels;const auto names=InvoiceBatchCompanies(records,labels);
+        QCOMPARE(names.size(),3);QCOMPARE(names.first(),QStringLiteral("合成（北京）公司"));QVERIFY(labels[0].contains("ID1"));QVERIFY(labels[1].contains("ID2"));QCOMPARE(labels[2],QStringLiteral("其它公司"));QCOMPARE(records,original);
+    }
     void companySelectionRequiresExplicitChoiceAndSupportsCancel() {
         QWidget parent;QString company="unchanged";
         QTimer::singleShot(10,&parent,[]{auto* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);QVERIFY(!dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->isEnabled());dialog->reject();});

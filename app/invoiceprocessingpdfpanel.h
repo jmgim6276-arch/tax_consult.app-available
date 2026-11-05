@@ -272,9 +272,9 @@ private:
         const quint64 before=sequence;
         QJsonObject options=operation=="reimbursement"?reimbursementOptions:excelOptions;
         if(operation=="reimbursement"){
-            QStringList companies;for(const auto& value:batchRecords){const QString name=value.toObject().value("fields").toObject().value("buyer").toString().trimmed();if(!name.isEmpty()&&!companies.contains(name))companies.append(name);}
+            QStringList labels;const QStringList companies=InvoiceBatchCompanies(batchRecords,labels);
             QString company=options.value("company").toString();
-            if(!InvoiceBatchChooseCompany(this,companies,company)||before!=sequence||!RecordsCurrent())return;
+            if(!InvoiceBatchChooseCompany(this,companies,company,labels)||before!=sequence||!RecordsCurrent())return;
             options.insert("company",company);
         }
         const QString folder=QFileDialog::getExistingDirectory(this,QStringLiteral("选择保存文件夹"));

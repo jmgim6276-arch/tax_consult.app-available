@@ -89,6 +89,8 @@ def export_reimbursement(records,root,options,request):
 
 def export_cover_excel(records,path,options,total):
     """One printable sheet; each 15-row page follows the supplied two-column form."""
+    if not options.get('landscape',True):
+        return export_portrait_excel(records,path,options,total)
     import xlsxwriter
     widths=[292,2891,658,402,512,2742,1828,3876,2489,914,2596,2891,768,402,402,2742,1865,4059,2489,914,2011]
     heights=[34,21,30,32,13,30,33,33,33,33,33,30,13,26,85]
@@ -160,3 +162,61 @@ def export_cover_excel(records,path,options,total):
         sheet.print_area(0,1,len(groups)*15-1,20)
         sheet.set_h_pagebreaks([15*i for i in range(1,len(groups))])
         sheet.hide_gridlines(2)
+
+
+def export_portrait_excel(records,path,options,total):
+    """Portrait form: ten single-column invoice slots and two approval rows."""
+    import xlsxwriter
+    widths=[292,2891,768,402,2048,2742,3145,6034,2489,914,182,475,2377,1097,292]
+    base=[34,21,30,30,30,30,13,30]+[33]*10+[30,13,26,85,85]
+    def height(value,left,right,font=12):
+        capacity=max(1,sum(widths[left:right+1])/256*.82*11/font)
+        return sum(max(1,math.ceil(sum(2 if unicodedata.east_asian_width(c) in 'WF' else 1 for c in line)/capacity)) for line in str(value).split('\n'))*(font+4)+4
+    for row,left,right,key in [(2,5,6,'person'),(2,8,12,'department'),(4,5,6,'bank'),(4,8,12,'account'),(5,5,12,'reason')]:base[row]=max(base[row],height(options.get(key,''),left,right))
+    limit=800
+    if sum(base)>limit:raise ValueError('报销信息超出版面，请缩短报销事由、部门或银行名称后重新生成。')
+    groups=[];heights=[];group=[];current=list(base)
+    for index,r in enumerate(records):
+        summary='、'.join(i.get('name','') for i in r.get('items',[])) if options.get('summaries',True) else ''
+        needed=max(33,height(summary,1,4,11))
+        if sum(base)+needed-33>limit:raise ValueError('第%d项的发票概要过长，请取消“显示每张发票概要”后重新生成；票据和金额仍全部计入。'%(index+1))
+        if len(group)==10 or sum(current)+needed-33>limit:
+            groups.append(group);heights.append(current);group=[];current=list(base)
+        current[8+len(group)]=needed;group.append(r)
+    if group:groups.append(group);heights.append(current)
+    with xlsxwriter.Workbook(str(path),{'strings_to_formulas':False,'strings_to_urls':False}) as book:
+        sheet=book.add_worksheet('报销单')
+        common={'font_name':'楷体','font_size':12,'valign':'vcenter','align':'center','text_wrap':True,'border':1,'border_color':'#5B7690'}
+        text=book.add_format(common);label=book.add_format(dict(common,font_size=14,bg_color='#EDF4FA'))
+        detail=book.add_format(dict(common,font_name='微软雅黑',font_size=11,num_format='@'))
+        money=book.add_format(dict(common,font_name='微软雅黑',font_size=11,num_format='0.00'))
+        amount=book.add_format(dict(common,num_format='0.00"元"'))
+        title=book.add_format({'font_name':'楷体','font_size':18,'align':'center','valign':'vcenter','font_color':'#174F80'})
+        heading=book.add_format({'font_name':'楷体','font_size':16,'align':'center','valign':'vcenter'})
+        blank=book.add_format({'font_name':'楷体','font_size':12,'valign':'vcenter'})
+        for col,width in enumerate(widths):sheet.set_column(col,col,width/256)
+        for page,group in enumerate(groups):
+            start=page*23
+            for row,h in enumerate(heights[page]):sheet.set_row(start+row,h)
+            def merge(row,left,right,value='',fmt=text):
+                if left==right:sheet.write(start+row,left,value,fmt)
+                else:sheet.merge_range(start+row,left,start+row,right,value,fmt)
+            merge(0,1,12,str(options.get('company','')),title)
+            merge(1,5,7,'费 用 报 销 单',heading);merge(1,8,12,str(options.get('date','')),blank)
+            for row,left_label,left_value,right_label,right_value in [(2,'报销人',options.get('person',''),'报销部门',options.get('department','')),(3,'申请报销金额',float(total),'核定报销金额',float(decimal(options['approved'])) if str(options.get('approved','')).strip() else ''),(4,'收款方\n开户银行',options.get('bank',''),'收款方\n银行账号',options.get('account',''))]:
+                merge(row,1,4,left_label);merge(row,5,6,left_value,amount if row==3 else text);merge(row,7,7,right_label);merge(row,8,12,right_value,money if row==3 else text)
+            merge(5,1,4,'报销事由');merge(5,5,12,str(options.get('reason','')))
+            merge(6,1,12,'',blank)
+            for left,right,value in [(1,4,'报销项目'),(5,7,'发票号码'),(8,12,'价税合计')]:merge(7,left,right,value,label)
+            for slot in range(10):
+                r=group[slot] if slot<len(group) else None;row=8+slot
+                summary='、'.join(i.get('name','') for i in r.get('items',[])) if r and options.get('summaries',True) else ''
+                merge(row,1,4,summary,detail);merge(row,5,7,r['fields'].get('number','') if r else '',detail)
+                merge(row,8,12,float(decimal(r['fields']['total'])) if r else '',money)
+                if r:sheet.write_comment(start+row,8,'来源：'+Path(r.get('path','')).name+'\n'+'；'.join(r.get('warnings',[])))
+            merge(18,1,7,'本 页 报 销 金 额 汇 总',label);merge(18,8,12,float(sum((decimal(r['fields']['total']) for r in group),Decimal(0))),money)
+            merge(19,1,12,'',blank);merge(20,1,12,'审 批 项',label)
+            for row,left,right in [(21,'领导审批','分管领导'),(22,'总经理','财务部')]:
+                merge(row,1,4,left,detail);merge(row,5,6,'',detail);merge(row,7,7,right,detail);merge(row,8,12,'',detail)
+        sheet.set_paper(9);sheet.set_portrait();sheet.set_margins(.2,.2,.25,.25);sheet.fit_to_pages(1,0)
+        sheet.print_area(0,1,len(groups)*23-1,12);sheet.set_h_pagebreaks([23*i for i in range(1,len(groups))]);sheet.hide_gridlines(2)
