@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮：企业候选去重（实施中）
+
+Issue124 / Draft PR177，拟checkpoint/20261105-invoice-company，base/rollback e2c7bc5a0548587168f5dfa41ef960fb538abb53。仅候选使用NFKC及空白归一化；同名同税号合并，异税号保留并显示税号区分，返回首个原始名称。原records/审计/金额不变，不合并票据。普通/账号真实Qt各21P无skip，含归一化、不变性、取消、授权ABA和四操作成功询问。私有构建辅助脚本首BOM读取失败保留，修正后构建/运行0。
+
+运行包仍a87/feedback_02未改；新包pending。下一步单栏纵向报销和纵向四合一、固定新worker包及视觉核验。独立内部用途，旧入口保留；不合main、不发布。
+
+
 ## 2026-11-05 票据第三轮：识别分片修复（实施中）
 
 Issue124；新分支 codex/invoice-batch-feedback3-20261105，base/rollback 936d7501ec1cacef772d762e6289119715b2371a，拟检查点 checkpoint/20261105-invoice-fragments。依赖PR175/171/169，PR目标codex/invoice-batch-feedback-20261105。运行仍为上一条已钉a87/feedback_02，尚无新包。
