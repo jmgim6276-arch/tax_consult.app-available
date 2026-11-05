@@ -22,7 +22,9 @@ https://repo.maven.apache.org/maven2/org/ujmp/ujmp-core/0.3.0/
 The private jre is created with jlink from unmodified Eclipse Temurin OpenJDK
 17.0.21+9 for Windows x64. OpenJDK is GPL-2.0 with the Classpath Exception.
 Complete runtime notices, GPL text, Classpath Exception and assembly exception
-are retained under jre/legal; version/vendor metadata is in jre/release.
+are retained under jre/legal. The jlink jre/release records version and modules;
+the original JDK release file records the vendor and full 17.0.21+9 build identity
+(a copy is included as licenses/original-jdk-release.txt).
 Corresponding upstream source and distribution information:
 https://github.com/adoptium/jdk17u/tree/551f220d8884
 https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21%2B9

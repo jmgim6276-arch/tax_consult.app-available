@@ -32,8 +32,9 @@ def main():
         if entry['path'].casefold() in seen:raise ValueError('Duplicate parent path')
         seen.add(entry['path'].casefold());verify(inside(parent,entry['path']),entry)
     for entry in additions:
-        if not entry['path'].startswith(('invoicebatch-deps/','invoicebatch-ofd/')) or entry['path'].casefold() in seen:raise ValueError('Component boundary mismatch')
-        seen.add(entry['path'].casefold());verify(inside(components,entry['path']),entry)
+        final_name='program/'+entry['path']
+        if not entry['path'].startswith(('invoicebatch-deps/','invoicebatch-ofd/')) or final_name.casefold() in seen:raise ValueError('Component boundary mismatch')
+        seen.add(final_name.casefold());verify(inside(components,entry['path']),entry)
     target.mkdir(parents=True)
     for entry in manifest['files']:
         dst=inside(target,entry['path']);dst.parent.mkdir(parents=True,exist_ok=True)
@@ -53,9 +54,11 @@ def main():
 识别针对有文本的常见PDF；扫描件和不熟悉布局可能需手动补全，不宣称OCR或官方验真。商品增删修改保留原值/来源追溯。
 报销状态仅本批人工登记，生成不代表已审批或已报销。超长报销内容若超出版面会明确拒绝，请缩短或关闭概要。
 每批100文件/200页，单文件50MiB/整批100MiB；图片另有像素上限。处理可取消，原文件不修改，输出使用独立目录不覆盖。
+图片单次渲染或缩放限制16M像素，整批512M累计包含裁前渲染和裁后放大输出，超限不发布。
 OFD组件为离线Java x64，需64位Windows。已测合成文字/多页/印章图像；真实供应商字体、复杂签章/加密文件兼容性未全面验证，请核对转换副本；PDF不保留原OFD签名验证效力。
 原PDF批注/表单四合一仍受原合并组件限制；不支持时明确失败，不生成缺附件的报销单。
 旧试用包保留。此为内部候选，未合并或客户发布；保留完整目录及许可证，第三方库可按各自许可证替换。
+本包仅用于票据模块独立验收，不包含统一0.4.2.1104的新年薪/客户管理整合，不替代统一测试版或Setup.exe。
 ''',encoding='utf-8-sig')
     entries=[dict(path=str(f.relative_to(target)).replace('\\','/'),bytes=f.stat().st_size,sha256=sha(f)) for f in sorted(target.rglob('*')) if f.is_file()]
     if next(e for e in entries if e['path']=='program/caishui-ui-shell.exe')['sha256']!=a.exe_sha:raise ValueError('Final executable mismatch')

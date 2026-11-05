@@ -3,6 +3,9 @@ import ctypes as C
 import math,re
 from pathlib import Path
 
+MAX_PAGE_PIXELS=16_000_000
+MAX_BATCH_PIXELS=512_000_000
+
 def export_images(inputs,root,options,request,progress):
     from PIL import Image,ImageChops
     dll=Path(request['pdfWorker']).parent/'pdfium.dll'
@@ -35,8 +38,9 @@ def export_images(inputs,root,options,request,progress):
                     try:
                         w,h=width(page),height(page)
                         if not math.isfinite(w+h) or w<=0 or h<=0:raise ValueError('PDF页面尺寸无效')
-                        out_h=math.ceil(target_width*h/w);pixels+=target_width*out_h
-                        if target_width*out_h>16_000_000 or pixels>512_000_000:raise ValueError('图片转换超过单页16M/整批512M像素限制，请缩小尺寸或批次')
+                        out_h=math.ceil(target_width*h/w);render_pixels=target_width*out_h
+                        if render_pixels>MAX_PAGE_PIXELS or pixels+render_pixels>MAX_BATCH_PIXELS:raise ValueError('图片转换超过单页16M/整批512M像素限制，请缩小尺寸或批次')
+                        pixels+=render_pixels
                         bitmap=create(target_width,out_h,0)
                         if not bitmap:raise ValueError('图片内存不足，请缩小尺寸或批次')
                         try:
@@ -48,7 +52,12 @@ def export_images(inputs,root,options,request,progress):
                             if box:
                                 margin=max(4,round(target_width*12/w));box=(max(0,box[0]-margin),max(0,box[1]-margin),min(image.width,box[2]+margin),min(image.height,box[3]+margin));image=image.crop(box)
                                 resized_h=round(image.height*target_width/image.width)
-                                if target_width*resized_h>16_000_000:raise ValueError('裁剪后图片比例超限，请关闭裁剪或缩小尺寸')
+                                final_pixels=target_width*resized_h
+                                if final_pixels>MAX_PAGE_PIXELS:raise ValueError('裁剪后图片比例超限，请关闭裁剪或缩小尺寸')
+                                # The batch budget counts both initial rendering and the
+                                # final resized output. Reserve before the allocation.
+                                if pixels+final_pixels>MAX_BATCH_PIXELS:raise ValueError('裁剪后图片超过整批512M像素限制，请缩小尺寸或批次')
+                                pixels+=final_pixels
                                 image=image.resize((target_width,resized_h),Image.Resampling.LANCZOS)
                         filename='%03d_%s_第%03d页.%s'%(index+1,stem,page_index+1,'png' if fmt=='PNG' else 'jpg');target=Path(root)/filename
                         if target.exists():raise ValueError('图片输出重名，未覆盖已有文件')

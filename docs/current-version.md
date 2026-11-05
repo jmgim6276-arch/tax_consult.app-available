@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据后续恢复与图片预算修复（当前模块入口）
+
+用户已恢复OFD后续验收与票据打包；本分支Issue118 / Draft PR171仍独立于main，依赖PR169，未合并或外发。协调核main为9bd2876d1a47378ca1816c61d9fc931765371662，当前统一外测版0.4.2.1104不变；本候选不含该main的新年薪/客户整合，不替换统一Setup或入口。以下为本模块当前权威状态；历史pending条目保留其当时证据。
+
+拟检查点`checkpoint/20261105-invoice-batch-pixel-budget`，base/局部源码回退226e306da99586b63bf1ec3e252af21a9b43c005。Spec独立发现裁后放大漏计整批像素P2：2页1000×100pt细线页各输出1191×4610，而旧版仅累计裁前142920像素。最小真实PDFium红测复现后，整批512M计裁前渲染与裁后输出分配，在create/resize之前检查；每次分配16M上限保持，未通过运行参数放宽生产阈值。隔离测试仅替换模块常量，覆盖两页合计恰好、少1像素及首渲染前拒绝，并记录第二次resize未调用；未跑200页压力样本。红/绿为build/images-budget-red.txt、images-budget-green.txt。
+
+普通/账号Qt本轮各17P、0skip；完整business_engine Release及探针重新链接成功。Python数据首次漏Qt运行目录导致parser不可启动，保留build/data-budget.txt，补实际依赖路径后结果另记，不覆盖失败。原OFD2P与金额3P在226的适用证据保留。NOTICE纠正jlink release不含vendor/+9完整身份，组件新增原JDK release副本；37JAR未变。打包脚本按最终program路径去重，独立模块范围与像素口径写入README。
+
+Runtime pending: 新02。已生成的01仅诊断候选：source226e306da99586b63bf1ec3e252af21a9b43c005，manifest3d34e9ea01618f1918c35fbf58f204055fd3b6ad5dbf5923b134a4e0334f4652，EXEf17b631749c4552e66d3ed4b24388061c9f53046cc532f27e62bc072ca1286fa；运行前6189项通过，但尚未运行且有上述像素缺陷，不交付。父P0-04原manifest10c8d9df8edbcefced34c38c8360e6c359e54688df04a0bff92020633d6fa8dc未变，恢复时只有sitecustomize.pyc漂移，5582/5583一致，不能称全通过。已按协调许可在新parent-exact-recovery目录逐项恢复原5583精确快照，唯一缓存取旧P0-03同原hash5ed0bda1cff461bc6e80d3fffd97cefde27a7b317db53cc118b15cbece9013c0；旧04未写。失败/来源/恢复收据保留在paseo/artifacts/invoice-batch-finish-20261104，不改旧清单掩盖漂移。
+
+新截图仍0，13图计划需更新修复源码/EXE/helper/组件身份并由协调核定后捕获。下一步固定本修复续审，另组02完整包，包前后核验、真实runtime和预算视觉后准备独立内部入口；不得借用统一包外测授权。
+
 ## 2026-11-02 竖版候选03修复待复核
 
 [Issue108](https://github.com/jmgim6276-arch/caishui-suiyue/issues/108) / [PR167](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/167) Draft叠166；拟检查点 `checkpoint/20261102-report-word-portrait-fix`，base/源码回退a3b4dcc31ced8824b5d4794a17c740f32b1605ae。候选03修复余额表前两元信息竖排，实际native适配保留空公式保护，专用列宽拒绝不等长行签名。23P/1明确skip、真实render→Writer20场景、投影7P；9章/49表/9158格/42图有序通过；WPS120页/286种金额单行、几何无越界。最终重生DOCX各解压部件等同候选03，ZIP时间戳单列。
