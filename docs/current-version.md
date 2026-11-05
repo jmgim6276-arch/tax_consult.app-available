@@ -1,5 +1,19 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据完整功能02内部验收交付（当前模块入口）
+
+Issue118 / Draft PR171，依赖PR169，拟文档检查点`checkpoint/20261105-invoice-batch-complete-delivery`，base/文档回退67d0dd89217683f75f8b398953a6bacdf4571ce9。当前仅票据独立内部验收，未合main或外发；统一外测0.4.2.1104及Setup入口不变，本包不含main9bd的新年薪/客户整合。用户本阶段验收待反馈，不能把原进销项验收扩大到本阶段。
+
+Runtime verified且本次文档不改变：source516c6882e841e8c1ff126007cca07d2f5eb06a2a / checkpoint/20261105-invoice-batch-pixel-budget，完整包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261105_invoice_batch_complete_02`；manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda，EXE1a69596b66bada164baad383f435ddbc1ad26c9ad0f2bcefed9ac22dfac5b70d。新增组件607项清单23ad5176ec1b93b3f64a58e7c82e5ef977e64d036e491bd0269d694d38b56293，37JAR与Python锁/原许可证保留，原JDK release副本随组件附带。Qt5.9/MinGW5.3 business_engine Release-O2，无ffloat-store。旧父04缓存漂移首证据及原清单精确恢复快照保留，未写旧04；01仅诊断候选不得交付。
+
+实际EXE无开发Qt路径health/install exit0，普通/账号同源Qt测试链接实际包运行组件各17P；包内parser/Python/Java/依赖的独立reader16P。源码像素低预算红绿及OFD字符位置2P另列，后者是测试fixture显式字距修正，运行代码未变。包运行前、运行后、桌面入口启动后均6190项P，协调另独立6190项P。Qt测试第一次缺Qt5Test.dll启动失败后补测试工具路径、桌面检测首次路径分隔符比较误判，均保留失败，不冒称首次全通过；实际桌面CMD拉起精确02自有PID46664且窗口响应，随后CloseMainWindow正常关闭，退出码未取得记null，不声称进程exit0。
+
+视觉plan-v3首13图一次捕获并逐张查看，原index31fbfda9164441a170f22f4d3c142c28882fd96688125de1dc124c3519791622。OFD原合成样本未给DeltaX，原点无位移导致叠字；按官方表46语义修正合成字距并独立核72字形坐标，保留原图。获批仅替换1页，PNGd1a16b13cbfa0f6518112c170eee4743095c2cd7fb4309b7fc2bf6485f4f4770；累计14捕获/13最终态，fresh reviewer F1 resolved、disposition ship且无本范围material回归。只覆盖指定synthetic/Qt probe状态，不宣称转换器缺省字距bug修复、真实复杂OFD全面兼容、实际EXE全点击或Office/打印机验收。fresh documenter只读完成finish-documentation-independent-01.md，确认沿用既有原生Operate系统；旧P0 surface、根DESIGN/侧车及Platform枚举历史漂移保留披露，未旁修，仅同步本scope版本说明。
+
+桌面独立入口`C:/Users/22865/Desktop/票据批处理完整验收_20261105/开始验收.cmd`，含固定身份快速校验、完整6190项校验、使用说明及合成PDF/OFD/Excel样例；实际完整校验已P。进入票据处理→票据批量处理：四组成功保存后询问打开，取消/失败/撤权不弹成功；报销/Excel/图片与OFD功能均可试用。扫描票未知字段需人工核对；重复票/购方异常默认计入；报销状态仅人工本批登记，生成不是审批或报销；OFD副本不保留原签名验证效力。
+
+私有证据在paseo/artifacts/invoice-batch-finish-20261104（before/after、desktop02-start、原/补索引、fresh review及delivery-receipt02），未把真实票据写入GitHub。运行516c Source checks41960060691 success；本次文档head/远端tag/PR及CI在最终回执另核，不能据源码本地结果替代CI。下一步用户从独立入口验收，再按新授权协调与当前main整合；不自动合并、替换统一包、客户分发或清理旧包。
+
 ## 2026-11-05 独立票据02运行通过、OFD合成字距验收修正
 
 当前模块交付仍待最后视觉复核；拟检查点`checkpoint/20261105-invoice-batch-ofd-fixture`，base/局部回退516c6882e841e8c1ff126007cca07d2f5eb06a2a。本次仅测试与记录，Runtime unchanged:516c6882e841e8c1ff126007cca07d2f5eb06a2a。02完整包Caishui_20261105_invoice_batch_complete_02，manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda，EXE1a69596b66bada164baad383f435ddbc1ad26c9ad0f2bcefed9ac22dfac5b70d；运行前/后6190项均通过。实际EXE health/install均exit0，无开发Qt路径；两Qt测试exe首次缺Qt5Test.dll不能启动，保留runtime02失败记录，补仅测试工具依赖后普通/账号各17P。独立reader使用实际包parser/Python/Java/依赖目录16P（源码脚本与QRC同源），与实际EXE运行区分。像素P2及Standards已获协调独立续审关闭，516c Source checks41960060691 success。
