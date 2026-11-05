@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-05 原生启动与版本管理源码阶段（完整候选待验）
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)/Draft PR176叠PR174。检查点拟checkpoint/20261105-desktop-launch-version，base/源码回退c759c0ade65873a349b139874f79a7e38bc2c156。0.4.3.1105集中版本、无控制台根EXE、完成页运行、按版本安装及旧卸载入口保护、用户手动更新提示和复制版本/显示信息已实现。详见[阶段与UX发现](desktop-delivery-20261105.md)和[版本发布流程](desktop-release-process.md)。
+
+Runtime pending:checkpoint/20261105-desktop-launch-version。生产账号编译exit0；18组100%–500%模拟几何/可达检查、32更新协议/取消断言、真实NSIS夹具8场景及9静态门禁通过。新完整Setup/ZIP、固定源码视觉图、实际新包前后校验待闭环；0图。正式程序更新源尚未核实/发布，空配置不会冒报最新版。现役0.4.2.1104仍为下方9bd/4dfde380，旧包保留。下一步固定本源码、封装独立候选并做实际启动/安装与视觉验证；未合main或部署真实更新渠道。
+
 ## 2026-11-05 桌面显示适配源码阶段（候选待验证）
 
 [Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)；独立desktop-delivery-20261105，base/源码回退1fe15628be37961c6b8407a38ac8395e14285dbd，依赖PR174。检查点拟checkpoint/20261105-desktop-display-adaptation。修复主窗固定最小尺寸导致高DPI下超出工作区，增加按当前页画布、按需滚动、登录及过大弹窗适配；业务和账号授权逻辑保持原接口。详见[阶段记录](desktop-delivery-20261105.md)。

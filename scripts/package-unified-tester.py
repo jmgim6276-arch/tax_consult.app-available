@@ -6,11 +6,37 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
+import ctypes
+import importlib.util
+from urllib.parse import urlsplit
 
-BASE_SHA = '6d661fbe4ee39322b5e193b32e42f1cab2a9619ac79e39d356f0d2ddf607a282'
-SOURCE = '9bd2876d1a47378ca1816c61d9fc931765371662'
-CHECKPOINT = 'checkpoint/20261104-accepted-three-main-final'
-VERSION = '0.4.2.1104'
+REPO = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('release_version', REPO / 'scripts/release-version.py')
+release_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(release_module)
+VERSION, CHANNEL = release_module.release_version(REPO)
+
+
+def executable_version(path):
+    """Read the PE fixed version, independent of filenames or a window title."""
+    api = ctypes.windll.version
+    api.GetFileVersionInfoSizeW.argtypes = [ctypes.c_wchar_p, ctypes.c_void_p]
+    api.GetFileVersionInfoW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
+    api.VerQueryValueW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_void_p, ctypes.c_void_p]
+    length = api.GetFileVersionInfoSizeW(str(path), None)
+    if not length:
+        raise ValueError('Missing executable version')
+    buffer = ctypes.create_string_buffer(length)
+    pointer, size = ctypes.c_void_p(), ctypes.c_uint()
+    if not api.GetFileVersionInfoW(str(path), 0, length, buffer) or not api.VerQueryValueW(buffer, '\\', ctypes.byref(pointer), ctypes.byref(size)):
+        raise ValueError('Invalid executable version')
+    data = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))
+    return '.'.join(map(str, (data[2] >> 16, data[2] & 65535, data[3] >> 16, data[3] & 65535)))
+
+
+def https_url(value):
+    url = urlsplit(value)
+    return url.scheme == 'https' and bool(url.hostname) and not (url.username or url.password or url.query or url.fragment) and url.port in (None, 443)
 
 
 def sha(path):
@@ -39,13 +65,19 @@ def stage(args, repo):
     base, dest, exe = args.base.resolve(), args.destination.resolve(), args.executable.resolve()
     if dest.exists() or base == dest or base in dest.parents or dest in base.parents:
         raise ValueError('Use a new destination outside the base package')
-    if sha(base / 'manifest.json') != BASE_SHA:
+    if sha(base / 'manifest.json') != args.base_manifest:
         raise ValueError('Unexpected base manifest')
     if sha(exe) != args.expected_exe:
         raise ValueError('Unexpected executable')
-    if subprocess.check_output(['git', 'rev-parse', CHECKPOINT + '^{commit}'], cwd=repo, text=True).strip() != SOURCE:
+    if executable_version(exe) != VERSION or executable_version(args.launcher.resolve()) != VERSION:
+        raise ValueError('Executable/launcher version differs from the product release')
+    if sha(args.launcher) != args.expected_launcher:
+        raise ValueError('Unexpected native launcher')
+    if args.update_feed and not https_url(args.update_feed):
+        raise ValueError('Use an approved public HTTPS release feed without credentials or query parameters')
+    if subprocess.check_output(['git', 'rev-parse', args.checkpoint + '^{commit}'], cwd=repo, text=True).strip() != args.source:
         raise ValueError('Unexpected source checkpoint')
-    if subprocess.check_output(['git', 'diff', '--name-only', SOURCE, '--', 'app'], cwd=repo, text=True).strip():
+    if subprocess.check_output(['git', 'diff', '--name-only', args.source, '--', 'app'], cwd=repo, text=True).strip():
         raise ValueError('Product source differs from the pinned build')
     manifest = json.loads((base / 'manifest.json').read_text(encoding='utf-8-sig'))
     seen = set()
@@ -58,7 +90,7 @@ def stage(args, repo):
             raise ValueError('Base package drift: ' + f['path'])
     dest.mkdir(parents=True)
     for f in manifest['files']:
-        if not f['path'].startswith('program/'):
+        if not f['path'].startswith(('program/', '匿名测试资料/')):
             continue
         src = checked_path(base, f['path'])
         out = checked_path(dest, f['path'])
@@ -75,11 +107,11 @@ def stage(args, repo):
         if path.is_file() and (path.name.lower().endswith(('.sqlite3', '.dpapi', '.pem', '.key')) or
                                path.name.lower() in ('.env', 'service.private.json', 'synthetic.private.json')):
             raise ValueError('Private state must not be distributed: ' + path.name)
-    (dest / '开始使用.cmd').write_text('@echo off\r\nsetlocal\r\ncd /d "%~dp0program"\r\n'
-        'set "QT_PLUGIN_PATH="\r\nset "QT_QPA_PLATFORM_PLUGIN_PATH="\r\n'
-        'start "" "%~dp0program\\caishui-ui-shell.exe"\r\n', encoding='utf-8')
+    shutil.copyfile(args.launcher, dest / '财税专家.exe')
+    (dest / 'program/desktop-update.json').write_text(json.dumps(dict(schemaVersion=1,
+        product='caishui-expert', channel=CHANNEL, feedUrl=args.update_feed or ''), ensure_ascii=False, indent=2), encoding='utf-8')
     guide = (repo / 'packaging/unified-tester-guide.txt').read_text(encoding='utf-8-sig')
-    (dest / '测试说明.txt').write_text(guide, encoding='utf-8-sig')
+    (dest / '测试说明.txt').write_text(guide.replace('@VERSION@', VERSION), encoding='utf-8-sig')
     if args.samples:
         for name in ('财报.xlsx', '财报.pdf', '进项.xlsx', '销项.xlsx'):
             src = args.samples / name
@@ -89,12 +121,14 @@ def stage(args, repo):
             out.parent.mkdir(exist_ok=True)
             shutil.copyfile(src, out)
     files = [entry(dest, p) for p in sorted(dest.rglob('*')) if p.is_file()]
-    output = dict(schemaVersion=1, version=VERSION, sourceCommit=SOURCE,
-        executableSourceCommit=SOURCE, sourceCheckpoint=CHECKPOINT,
+    output = dict(schemaVersion=1, version=VERSION, channel=CHANNEL, sourceCommit=args.source,
+        executableSourceCommit=args.source, sourceCheckpoint=args.checkpoint,
         serviceCommit='30f8b056a95cc033254ba83db13b8333996e1917',
-        accountOrigin='https://scm.uf-tree.com', internalOnly=False,
-        distributionScope='User-authorized external testing; OFD and unmerged invoice work excluded',
-        baseManifestSha256=BASE_SHA, build='Qt5.9 MinGW5.3 i686 Release-O2 business_engine account_client; no test/local server entry',
+        accountOrigin='https://scm.uf-tree.com', internalOnly=not args.external_test,
+        distributionScope='User-authorized external testing' if args.external_test else 'Issue123 internal acceptance candidate; existing external release preserved',
+        baseManifestSha256=args.base_manifest, launcherSha256=args.expected_launcher,
+        updateMode='notify and user installs; production feed configured' if args.update_feed else 'notify and user installs; feed not configured',
+        build='Qt5.9 MinGW5.3 i686 Release-O2 business_engine account_client; no test/local server entry',
         files=files)
     # Recheck the replacement against its independently supplied identity before sealing.
     if sha(dest / 'program/caishui-ui-shell.exe') != args.expected_exe:
@@ -109,7 +143,7 @@ def installer(args, repo):
     if sha(root / 'manifest.json') != args.expected_manifest:
         raise ValueError('Unexpected installer manifest')
     manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
-    if manifest['sourceCommit'] != SOURCE or manifest['version'] != VERSION:
+    if not re.fullmatch('[0-9a-f]{40}', manifest.get('sourceCommit', '')) or manifest['version'] != VERSION:
         raise ValueError('Unexpected installer source')
     paths, names = [], set()
     for f in manifest['files']:
@@ -121,8 +155,10 @@ def installer(args, repo):
             raise ValueError('Installer payload drift: ' + f['path'])
         paths.append(p)
     paths.append(root / 'manifest.json')
+    if '财税专家.exe'.casefold() not in names or executable_version(root / '财税专家.exe') != VERSION:
+        raise ValueError('Missing or mismatched native program entry')
     args.output.mkdir(parents=True, exist_ok=True)
-    target = args.output / 'Caishui-Unified-Test-0.4.2.1104-Setup.exe'
+    target = args.output / ('Caishui-Test-' + VERSION + '-Setup.exe')
     if target.exists():
         raise ValueError('Do not overwrite an existing installer')
     build = args.output / 'installer-build'
@@ -149,6 +185,7 @@ def installer(args, repo):
     (build / 'payload-files.nsh').write_text('\n'.join(install), encoding='utf-8-sig')
     (build / 'payload-remove.nsh').write_text('\n'.join(delete), encoding='utf-8-sig')
     command = [str(args.compiler), '-V2', '-INPUTCHARSET', 'UTF8',
+               '-DAppVersion=' + VERSION,
                '-DMaxInstallDirLength=' + str(249 - max_relative), '-DIncludeDir=' + str(build.resolve()),
                '-DInstallerOutput=' + str(target.resolve()), str(repo / 'packaging/unified-tester.nsi')]
     log = build / 'compiler.log'
@@ -169,6 +206,13 @@ def main():
     for name in ('base', 'destination', 'executable'):
         stage_parser.add_argument('--' + name, type=Path, required=True)
     stage_parser.add_argument('--expected-exe', required=True)
+    stage_parser.add_argument('--launcher', type=Path, required=True)
+    stage_parser.add_argument('--expected-launcher', required=True)
+    stage_parser.add_argument('--base-manifest', required=True)
+    stage_parser.add_argument('--source', required=True)
+    stage_parser.add_argument('--checkpoint', required=True)
+    stage_parser.add_argument('--update-feed', default='')
+    stage_parser.add_argument('--external-test', action='store_true', help='Only after explicit authorization for external testing')
     stage_parser.add_argument('--samples', type=Path)
     install_parser = commands.add_parser('installer')
     for name in ('package', 'output', 'compiler'):
@@ -178,6 +222,9 @@ def main():
     expected = args.expected_exe if args.command == 'stage' else args.expected_manifest
     if not re.fullmatch('[0-9a-f]{64}', expected):
         parser.error('Expected SHA256 must be 64 lowercase hex characters')
+    if args.command == 'stage' and (not re.fullmatch('[0-9a-f]{40}', args.source) or
+            not all(re.fullmatch('[0-9a-f]{64}', value) for value in (args.base_manifest,args.expected_launcher))):
+        parser.error('Supply a fixed source SHA and independent base/launcher SHA256 values')
     repo = Path(__file__).resolve().parent.parent
     (stage if args.command == 'stage' else installer)(args, repo)
 

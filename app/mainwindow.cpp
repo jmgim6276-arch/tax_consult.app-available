@@ -200,7 +200,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
       m_authorization(authorization)
 {
     setObjectName("mainWindow");
-    setWindowTitle(QStringLiteral("凯旋创智财税专家v3."));
+    setWindowTitle(QStringLiteral("凯旋创智财税专家"));
     setWindowIcon(StartupAppearance::WindowIcon());
     AdaptiveWindow::Fit(this, QSize(1248, 828));
 
@@ -223,7 +223,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     brandIcon->setObjectName("workspaceBrandIcon");
     brandIcon->setFixedWidth(36);
     headerLayout->addWidget(brandIcon);
-    QLabel* brand = new QLabel(QStringLiteral("凯旋创智财税专家v3."), header);
+    QLabel* brand = new QLabel(QStringLiteral("凯旋创智财税专家"), header);
     brand->setObjectName("workspaceBrand");
     brand->setMinimumWidth(145);
     headerLayout->addWidget(brand);

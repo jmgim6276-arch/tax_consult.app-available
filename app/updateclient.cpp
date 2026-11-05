@@ -1,4 +1,6 @@
 #include "updateclient.h"
+#include "manualupdatefetch.h"
+#include "caishui-version.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -11,9 +13,35 @@
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTimer>
+#include <QDesktopServices>
+#include <QMessageBox>
+#include <QApplication>
+#include <QClipboard>
+#include <QScreen>
+#include <QWindow>
+#include <QSysInfo>
+#include <QPainter>
+#include <QFontMetrics>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
+
+namespace {
+class UpdateStatusLabel : public QLabel {
+public:
+    explicit UpdateStatusLabel(QWidget* parent):QLabel(parent){setTextFormat(Qt::PlainText);}
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter painter(this);painter.setFont(font());painter.setPen(palette().color(foregroundRole()));
+        painter.drawText(contentsRect(),Qt::AlignLeft|Qt::AlignVCenter,
+            fontMetrics().elidedText(text(),Qt::ElideRight,contentsRect().width()));
+    }
+    bool event(QEvent* event) override {
+        if(event->type()==QEvent::ToolTip)setToolTip(text());
+        return QLabel::event(event);
+    }
+};
+}
 
 QString UpdateClient::ManagedRoot()
 {
@@ -28,14 +56,30 @@ QString UpdateClient::ManagedRoot()
 
 UpdateClient::UpdateClient(QMainWindow* window)
     : QObject(window), m_root(ManagedRoot()), m_process(new QProcess(this)),
-      m_label(new QLabel(window)), m_button(new QPushButton(QStringLiteral("检查更新"), window))
+      m_label(new UpdateStatusLabel(window)), m_button(new QPushButton(QStringLiteral("检查更新"), window)),m_window(window)
 {
     window->setWindowTitle(window->windowTitle() + QStringLiteral("  v") + QCoreApplication::applicationVersion());
     m_label->setText(QStringLiteral("当前版本 v") + QCoreApplication::applicationVersion());
+    m_label->setMinimumWidth(0);m_label->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    m_label->setObjectName("programUpdateStatus");
+    m_button->setObjectName("checkForUpdates");m_button->setAccessibleName(QStringLiteral("检查程序更新"));
     window->statusBar()->addWidget(m_label, 1);
     window->statusBar()->addPermanentWidget(m_button);
-    m_button->setVisible(!m_root.isEmpty());
-    connect(m_button, &QPushButton::clicked, this, [this]() { Check(); });
+    auto* copyVersion=new QPushButton(QStringLiteral("复制版本信息"),window);
+    copyVersion->setObjectName("copyVersionInformation");
+    copyVersion->setToolTip(QStringLiteral("复制版本和显示配置，便于向客服反馈问题"));
+    window->statusBar()->addPermanentWidget(copyVersion);
+    connect(copyVersion,&QPushButton::clicked,this,[this,window] {
+        auto* screen=window->windowHandle() ? window->windowHandle()->screen() : QApplication::primaryScreen();
+        const QRect available=screen ? screen->availableGeometry() : QRect();
+        const QString information=QStringLiteral("财税专家 v%1\nWindows内核 %2\n可用工作区 %3×%4\n窗口 %5×%6\n显示倍率 %7；逻辑DPI %8")
+            .arg(QCoreApplication::applicationVersion(),QSysInfo::kernelVersion()).arg(available.width()).arg(available.height())
+            .arg(window->width()).arg(window->height()).arg(screen ? screen->devicePixelRatio() : 1)
+            .arg(screen ? screen->logicalDotsPerInch() : 96);
+        QApplication::clipboard()->setText(information);
+        m_label->setText(QStringLiteral("版本和显示信息已复制，可粘贴给客服；未包含账号或财务资料。"));
+    });
+    connect(m_button, &QPushButton::clicked, this, [this]() { if(m_root.isEmpty())CheckManual();else Check(); });
     connect(m_process, &QProcess::readyReadStandardOutput, this, [this]() { ReadProgress(); });
     connect(m_process, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             this, [this](int code, QProcess::ExitStatus status) {
@@ -65,15 +109,65 @@ UpdateClient::UpdateClient(QMainWindow* window)
         // Spread repeat checks across devices. Server-side jitter and rollout
         // assignment will be integrated with the account service in phase B.
         timer->start(6 * 60 * 60 * 1000 + (QCoreApplication::applicationPid() % 600) * 1000);
-    }
+    } else QTimer::singleShot(2500,this,[this] { CheckManual(true); });
 }
 
 UpdateClient::~UpdateClient()
 {
+    if(m_fetch){m_fetch->Cancel();m_fetch->wait();}
     if (m_process->state() != QProcess::NotRunning) {
         m_process->kill();
         m_process->waitForFinished(5000);
     }
+}
+
+void UpdateClient::CheckManual(bool automatic)
+{
+    if(m_fetch)return;
+    if(!m_available.version.isEmpty()){if(!automatic)ShowAvailableRelease();return;}
+    QFile configuration(QCoreApplication::applicationDirPath()+"/desktop-update.json");
+    if(!configuration.open(QIODevice::ReadOnly)||configuration.size()>65536){
+        if(automatic)return;
+        m_label->setText(QStringLiteral("当前版本 v%1 · 更新渠道尚未配置，请联系发布方获取新版。").arg(QCoreApplication::applicationVersion()));return;
+    }
+    const auto config=QJsonDocument::fromJson(configuration.readAll()).object();
+    const QUrl feed(config.value("feedUrl").toString());const QString channel=config.value("channel").toString();
+    if(config.value("schemaVersion").toInt()!=1 || config.value("product").toString()!="caishui-expert" ||
+       !ManualUpdates::Https(feed)||channel!=QString::fromLatin1(CAISHUI_CHANNEL)){
+        if(automatic)return;
+        m_label->setText(QStringLiteral("当前版本 v%1 · 更新渠道尚未配置或配置无效，请联系发布方。").arg(QCoreApplication::applicationVersion()));return;
+    }
+    m_button->setEnabled(false);m_label->setText(QStringLiteral("正在检查程序更新，可继续使用…"));
+    auto* request=new ManualUpdateFetch(feed,this);m_fetch=request;
+    connect(request,&QThread::finished,this,[this,request,feed,channel] {
+        m_fetch=nullptr;m_button->setEnabled(true);ManualUpdates::Release release;
+        if(!request->succeeded || !ManualUpdates::Parse(request->bytes,feed,channel,&release))
+            m_label->setText(QStringLiteral("暂时无法获取有效的更新信息，可继续使用；稍后重试。"));
+        else if(ManualUpdates::Compare(release.version,QCoreApplication::applicationVersion())>0){
+            m_available=release;m_button->setText(QStringLiteral("下载新版"));
+            m_label->setText(QStringLiteral("发现新版 v%1，点击“下载新版”查看说明。").arg(release.version));
+        }else m_label->setText(QStringLiteral("当前版本 v%1；此渠道暂无更高版本。").arg(QCoreApplication::applicationVersion()));
+        request->deleteLater();
+    });
+    request->start();
+}
+
+void UpdateClient::ShowAvailableRelease()
+{
+    if(auto* existing=m_window->findChild<QMessageBox*>("programUpdateDialog")){existing->raise();existing->activateWindow();return;}
+    auto* dialog=new QMessageBox(QMessageBox::Information,QStringLiteral("发现程序更新"),
+        QStringLiteral("新版 v%1（当前 v%2）\n\n%3\n\n下载后请关闭软件，再运行安装程序。账号和自行保存的报告会保留。")
+        .arg(m_available.version,QCoreApplication::applicationVersion(),m_available.notes),QMessageBox::NoButton,m_window);
+    dialog->setObjectName("programUpdateDialog");dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->setTextFormat(Qt::PlainText);
+    dialog->setDetailedText(QStringLiteral("发布来源：%1\n安装包：%2 MB\nSHA256：%3\n源码：%4")
+        .arg(m_available.download.host()).arg(m_available.bytes/1024.0/1024.0,0,'f',1).arg(m_available.sha256,m_available.source));
+    auto* download=dialog->addButton(QStringLiteral("前往下载"),QMessageBox::AcceptRole);
+    dialog->addButton(QStringLiteral("稍后"),QMessageBox::RejectRole);
+    const QUrl url=m_available.download;
+    connect(download,&QPushButton::clicked,this,[this,url] {
+        if(!QDesktopServices::openUrl(url))m_label->setText(QStringLiteral("浏览器未能打开下载页，请检查默认浏览器后重试。"));
+    });
+    dialog->show();
 }
 
 void UpdateClient::Check()

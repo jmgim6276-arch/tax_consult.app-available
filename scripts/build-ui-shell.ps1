@@ -2,7 +2,7 @@ param(
     [ValidateSet('debug', 'release')]
     [string]$Configuration = 'release',
     [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')]
-    [string]$ApplicationVersion = '0.2.0.914',
+    [string]$ApplicationVersion = '',
     [string]$QtRoot = '',
     [string]$MingwRoot = '',
     [string]$ExcelParserPath = '',
@@ -17,6 +17,11 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+if (-not $ApplicationVersion) {
+    $versionLine = Select-String -LiteralPath (Join-Path $repoRoot 'app\product-version.pri') -Pattern '^CAISHUI_RELEASE_VERSION\s*=\s*(\d+\.\d+\.\d+\.\d+)\s*$'
+    if (-not $versionLine) { throw 'Missing product release version.' }
+    $ApplicationVersion = $versionLine.Matches[0].Groups[1].Value
+}
 $projectFile = Join-Path $repoRoot 'app\caishui-ui-shell.pro'
 $buildVariant = if ($EnableBusinessEngine) { 'business-engine' } else { 'ui-shell' }
 $buildDir = [IO.Path]::GetFullPath((Join-Path $repoRoot "build\$buildVariant"))

@@ -5,28 +5,43 @@ RequestExecutionLevel user
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
+!include "WordFunc.nsh"
+!ifndef AppVersion
+  !error "AppVersion must come from the product release configuration"
+!endif
+!ifndef ProductId
+  !define ProductId "CaishuiExpertTest"
+!endif
+!ifndef AppName
+  !define AppName "财税专家"
+!endif
 !ifndef IncludeDir
   !error "IncludeDir is required"
 !endif
 !ifndef InstallerOutput
   !error "InstallerOutput is required"
 !endif
-Name "财税专家（统一测试版）"
+Name "${AppName}（测试版）"
 OutFile "${InstallerOutput}"
-InstallDir "$LOCALAPPDATA\Programs\CaishuiUnifiedTest\0.4.2.1104"
+InstallDir "$LOCALAPPDATA\Programs\Caishui\Test\${AppVersion}"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
 ShowInstDetails show
 ShowUninstDetails show
-VIProductVersion "0.4.2.1104"
-VIAddVersionKey /LANG=2052 "ProductName" "财税专家统一测试版"
+VIProductVersion "${AppVersion}"
+VIAddVersionKey /LANG=2052 "ProductName" "${AppName}测试版"
 VIAddVersionKey /LANG=2052 "FileDescription" "完整离线安装程序"
-VIAddVersionKey /LANG=2052 "FileVersion" "0.4.2.1104"
+VIAddVersionKey /LANG=2052 "FileVersion" "${AppVersion}"
 VIAddVersionKey /LANG=2052 "LegalCopyright" "Caishui Analysis 2026"
-!define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CaishuiUnifiedTest0421104"
+!define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${ProductId}-${AppVersion}"
+!define APPSTATE "Software\CaishuiAnalysis\Desktop\${ProductId}"
+Var PreviousLocation
+Var PreviousVersion
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\财税专家.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "运行${AppName}"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -39,6 +54,24 @@ Function .onInit
     SetErrorLevel 10
     Quit
   ${EndIf}
+  ReadRegStr $PreviousLocation HKCU "${APPSTATE}" "InstallLocation"
+  ReadRegStr $PreviousVersion HKCU "${APPSTATE}" "DisplayVersion"
+  !if "${ProductId}" == "CaishuiExpertTest"
+    ${If} $PreviousLocation == ""
+      ReadRegStr $PreviousLocation HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CaishuiUnifiedTest0421104" "InstallLocation"
+      ${If} $PreviousLocation != ""
+        StrCpy $PreviousVersion "0.4.2.1104"
+      ${EndIf}
+    ${EndIf}
+  !endif
+  ${If} $PreviousVersion != ""
+    ${VersionCompare} "$PreviousVersion" "${AppVersion}" $0
+    ${If} $0 == 1
+      MessageBox MB_ICONSTOP "已安装更高版本 $PreviousVersion。旧安装包未修改现有版本。" /SD IDOK
+      SetErrorLevel 18
+      Quit
+    ${EndIf}
+  ${EndIf}
   ${IfNot} ${AtLeastWin10}
     MessageBox MB_ICONSTOP "本测试版需要Windows 10或Windows 11。" /SD IDOK
     SetErrorLevel 10
@@ -46,7 +79,7 @@ Function .onInit
   ${EndIf}
   ReadRegStr $0 HKCU "${APPKEY}" "UninstallString"
   ${If} $0 != ""
-    MessageBox MB_ICONSTOP "本版本已安装，请先卸载此测试版或直接使用已有入口。" /SD IDOK
+    MessageBox MB_ICONINFORMATION "版本 ${AppVersion} 已安装，请使用桌面入口。需要修复时，可卸载此版本后重新安装；请保留自行保存的报告。" /SD IDOK
     SetErrorLevel 11
     Quit
   ${EndIf}
@@ -88,17 +121,23 @@ Section "统一运行环境" Main
   SetOverwrite off
   !include "${IncludeDir}\payload-files.nsh"
   WriteUninstaller "$INSTDIR\卸载测试版.exe"
-  CreateShortcut "$DESKTOP\财税专家（统一测试版）.lnk" "$INSTDIR\program\caishui-ui-shell.exe" "" "$INSTDIR\program\caishui-ui-shell.exe"
-  CreateDirectory "$SMPROGRAMS\财税专家（统一测试版）"
-  CreateShortcut "$SMPROGRAMS\财税专家（统一测试版）\启动.lnk" "$INSTDIR\program\caishui-ui-shell.exe"
-  CreateShortcut "$SMPROGRAMS\财税专家（统一测试版）\测试说明.lnk" "$INSTDIR\测试说明.txt"
-  CreateShortcut "$SMPROGRAMS\财税专家（统一测试版）\卸载.lnk" "$INSTDIR\卸载测试版.exe"
-  WriteRegStr HKCU "${APPKEY}" "DisplayName" "财税专家（统一测试版）"
-  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "0.4.2.1104"
+  ; Shortcut working directory is deliberate, not the last extracted subfolder.
+  SetOutPath "$INSTDIR"
+  CreateShortcut "$DESKTOP\${AppName}.lnk" "$INSTDIR\财税专家.exe" "" "$INSTDIR\财税专家.exe"
+  CreateDirectory "$SMPROGRAMS\${AppName}"
+  CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\财税专家.exe"
+  CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
+  CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
+  WriteRegStr HKCU "${APPKEY}" "DisplayName" "${AppName}（测试版 ${AppVersion}）"
+  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "${AppVersion}"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${APPKEY}" "UninstallString" '$\"$INSTDIR\卸载测试版.exe$\"'
   WriteRegDWORD HKCU "${APPKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${APPKEY}" "NoRepair" 1
+  WriteRegStr HKCU "${APPSTATE}" "PreviousInstallLocation" "$PreviousLocation"
+  WriteRegStr HKCU "${APPSTATE}" "PreviousVersion" "$PreviousVersion"
+  WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "${AppVersion}"
 SectionEnd
 
 Section "Uninstall"
@@ -112,10 +151,15 @@ Section "Uninstall"
   ${EndIf}
   Delete "$INSTDIR\卸载测试版.exe"
   RMDir "$INSTDIR"
-  Delete "$DESKTOP\财税专家（统一测试版）.lnk"
-  Delete "$SMPROGRAMS\财税专家（统一测试版）\启动.lnk"
-  Delete "$SMPROGRAMS\财税专家（统一测试版）\测试说明.lnk"
-  Delete "$SMPROGRAMS\财税专家（统一测试版）\卸载.lnk"
-  RMDir "$SMPROGRAMS\财税专家（统一测试版）"
+  ; Removing a retained old version must never remove the active new shortcuts.
+  ReadRegStr $0 HKCU "${APPSTATE}" "InstallLocation"
+  ${If} $0 == $INSTDIR
+    Delete "$DESKTOP\${AppName}.lnk"
+    Delete "$SMPROGRAMS\${AppName}\启动.lnk"
+    Delete "$SMPROGRAMS\${AppName}\测试说明.lnk"
+    Delete "$SMPROGRAMS\${AppName}\卸载.lnk"
+    RMDir "$SMPROGRAMS\${AppName}"
+    DeleteRegKey HKCU "${APPSTATE}"
+  ${EndIf}
   DeleteRegKey HKCU "${APPKEY}"
 SectionEnd

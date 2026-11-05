@@ -5,6 +5,7 @@ HEADERS += propertyrentalpanel.h propertyrentalreport.h
 HEADERS += invoiceturnoverpanel.h
 HEADERS += contentcatalog.h contentsync.h
 HEADERS += adaptivewindow.h
+HEADERS += manualupdates.h manualupdatefetch.h
 TARGET = caishui-ui-shell
 contains(CONFIG, report_test_entry) {
     !contains(CONFIG, business_engine): error(Report test entry requires business_engine)
@@ -16,9 +17,11 @@ contains(CONFIG, report_test_entry) {
 }
 CONFIG += c++11
 
-isEmpty(CAISHUI_APP_VERSION): CAISHUI_APP_VERSION = 0.2.0.914
+include(product-version.pri)
+isEmpty(CAISHUI_APP_VERSION): CAISHUI_APP_VERSION = $$CAISHUI_RELEASE_VERSION
 VERSION = $$CAISHUI_APP_VERSION
 VERSION_HEADER_CONTENT = "static const char CAISHUI_VERSION[] = \"$$VERSION\";"
+VERSION_HEADER_CONTENT += "static const char CAISHUI_CHANNEL[] = \"$$CAISHUI_RELEASE_CHANNEL\";"
 write_file($$OUT_PWD/caishui-version.h, VERSION_HEADER_CONTENT)
 INCLUDEPATH += $$OUT_PWD
 HEADERS += $$OUT_PWD/caishui-version.h
@@ -147,10 +150,11 @@ win32-g++ {
 }
 
 win32 {
-    QMAKE_TARGET_PRODUCT = 财税分析工具 UI 壳
-    QMAKE_TARGET_DESCRIPTION = 财务报表与进销项发票分析桌面应用壳
+    QMAKE_TARGET_PRODUCT = 凯旋创智财税专家
+    QMAKE_TARGET_DESCRIPTION = 财税分析与智能算税桌面应用
     QMAKE_TARGET_COMPANY = Caishui Analysis
     QMAKE_TARGET_COPYRIGHT = Copyright 2026
+    RC_ICONS = assets/caishui.ico
 }
 
 # Test-only executable: the customer entry has no verification command or

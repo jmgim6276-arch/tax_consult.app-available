@@ -2,6 +2,11 @@
 #include "accountclient.h"
 #include "accountlogindialog.h"
 #include "adaptivewindow.h"
+#include "startupappearance.h"
+#include "updateclient.h"
+#include "accountwidget.h"
+#include "dialogs/qgzchdlg.h"
+#include <QLabel>
 #include <QApplication>
 #include <QFile>
 #include <QFont>
@@ -26,9 +31,12 @@ int main(int argc, char** argv)
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
     QApplication app(argc, argv);
+    app.setApplicationVersion("0.4.3.1105");
     app.setStyle("Fusion"); app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));
     QFile style(":/styles/styles.qss");
     if (style.open(QIODevice::ReadOnly)) app.setStyleSheet(QString::fromUtf8(style.readAll()));
+    if(argc==3 && QString::fromLocal8Bit(argv[1])=="--export-icon")
+        return StartupAppearance::WindowIcon().pixmap(64,64).save(QString::fromLocal8Bit(argv[2]),"PNG") ? 0 : 3;
     if (argc < 3) return 2;
     const QSize available(QString::fromLocal8Bit(argv[1]).toInt(), QString::fromLocal8Bit(argv[2]).toInt());
     QRect workArea(QPoint(),available);
@@ -36,6 +44,7 @@ int main(int argc, char** argv)
     QJsonArray rows;
     bool passed = true;
     MainWindow window;
+    UpdateClient updates(&window);
     auto check = [&](QWidget& widget, const QString& name) {
         widget.resize(available); widget.show(); settle();
         const bool fits = widget.width() <= available.width() && widget.height() <= available.height();
@@ -63,6 +72,10 @@ int main(int argc, char** argv)
     }
     window.findChild<QPushButton*>("secondaryNavigation")->click();
     check(window, "report-center");
+    auto* updateButton=window.findChild<QPushButton*>("checkForUpdates");updateButton->click();settle();
+    const auto updateStatus=window.findChild<QLabel*>("programUpdateStatus")->text();
+    const bool honestUnconfigured=updateStatus.contains(QStringLiteral("未配置")) && !updateStatus.contains(QStringLiteral("最新版"));
+    rows.append(QJsonObject{{"state","unconfigured-update-channel"},{"passed",honestUnconfigured}});passed=passed && honestUnconfigured;
     workArea=QRect(0,0,400,260);
     QEvent changed(QEvent::ScreenChangeInternal); QApplication::sendEvent(&window,&changed); settle();
     const bool movedFits=window.width()<=workArea.width() && window.height()<=workArea.height();
@@ -73,6 +86,8 @@ int main(int argc, char** argv)
     AccountLoginDialog login(&client);
     check(login, "login"); login.findChild<QPushButton*>("accountLink")->click();
     check(login, "registration"); login.hide();
+    QDialog support;auto* supportLayout=new QVBoxLayout(&support);supportLayout->addWidget(new AccountWidget(&client,&support,true));
+    check(support,"account-support");support.hide();
     QDialog largeDialog;
     auto* dialogLayout=new QVBoxLayout(&largeDialog);
     dialogLayout->addWidget(new QPushButton("First action",&largeDialog));
@@ -80,6 +95,11 @@ int main(int argc, char** argv)
     dialogLayout->addWidget(new QPushButton("Last action",&largeDialog));
     largeDialog.setFixedSize(1400,1000);
     check(largeDialog,"oversized-dialog");largeDialog.hide();
+    QDialog absoluteDialog;absoluteDialog.setFixedSize(1400,1000);
+    auto* absoluteButton=new QPushButton("Absolute action",&absoluteDialog);absoluteButton->setGeometry(1100,900,160,40);
+    check(absoluteDialog,"absolute-position-dialog");absoluteDialog.hide();
+    passed=passed && absoluteButton->geometry()==QRect(1100,900,160,40);
+    QGZCHDlg payroll;check(payroll,"payroll-calculator-dialog");payroll.hide();
     const QJsonObject result{{"passed", passed}, {"availableWidth", available.width()}, {"availableHeight", available.height()},
         {"platform", app.platformName()}, {"dpr", app.primaryScreen()->devicePixelRatio()}, {"states", rows}};
     const QByteArray bytes = QJsonDocument(result).toJson();

@@ -84,17 +84,29 @@ protected:
         auto* window = qobject_cast<QWidget*>(object);
         if (m_adjusting || !window || !window->isWindow() ||
             (!qobject_cast<QDialog*>(window) && !qobject_cast<QMainWindow*>(window))) return false;
+        // Windows owns the layout of native file/print/font/color pickers.
+        for(const char* native : {"QFileDialog","QPrintDialog","QFontDialog","QColorDialog"})
+            if(window->inherits(native))return false;
         if (event->type() != QEvent::Show && event->type() != QEvent::ScreenChangeInternal && event->type() != QEvent::Resize)
             return false;
         if (window->isMinimized() || window->isFullScreen()) return false;
         m_adjusting = true;
         const QRect area = m_workArea(window);
-        if (qobject_cast<QDialog*>(window) && window->layout() && !window->property("adaptiveDialog").toBool() &&
+        if (qobject_cast<QDialog*>(window) && !window->property("adaptiveDialog").toBool() &&
             (window->minimumSizeHint().width() > area.width() || window->minimumSizeHint().height() > area.height() ||
              window->width() > area.width() || window->height() > area.height())) {
             window->setProperty("adaptiveDialog", true);
             auto* content = new QWidget;
-            content->setLayout(window->layout());
+            if(window->layout())content->setLayout(window->layout());
+            else {
+                // Preserve the coordinate canvas of older designer dialogs.
+                content->setMinimumSize(window->size().expandedTo(window->minimumSize()));
+                const auto children=window->findChildren<QWidget*>(QString(),Qt::FindDirectChildrenOnly);
+                for(auto* child:children)if(!child->isWindow()) {
+                    const bool hidden=child->isHidden();const QRect geometry=child->geometry();
+                    child->setParent(content);child->setGeometry(geometry);if(!hidden)child->show();
+                }
+            }
             auto* layout = new QVBoxLayout(window);
             layout->setContentsMargins(0, 0, 0, 0);
             layout->addWidget(Viewport(content, window, "adaptiveDialogViewport"));

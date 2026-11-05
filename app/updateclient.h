@@ -4,11 +4,13 @@
 #include <QObject>
 #include <QString>
 #include <QByteArray>
+#include "manualupdates.h"
 
 class QMainWindow;
 class QLabel;
 class QPushButton;
 class QProcess;
+class ManualUpdateFetch;
 
 // Issue #10: the UI asks the standalone updater to stage; activation only occurs
 // at the next launcher start. Analysis and report workers never perform updates.
@@ -23,12 +25,17 @@ public:
 private:
     void Check();
     void ReadProgress();
+    void CheckManual(bool automatic=false);
+    void ShowAvailableRelease();
     QString m_root;
     QProcess* m_process;
     QLabel* m_label;
     QPushButton* m_button;
     QByteArray m_output;
     QString m_status;
+    ManualUpdateFetch* m_fetch=nullptr;
+    ManualUpdates::Release m_available;
+    QMainWindow* m_window;
 };
 
 // Windows shared byte-range lock also used by the Rust launcher. A directly
