@@ -1,5 +1,11 @@
 # 桌面交付与显示适配
 
+## 复制完整性P2修复
+
+检查点checkpoint/20261105-launcher-package-integrity，base b0b168d。两轴审查仅此确定finding；stage现在在复制后及写manifest前两次将目标启动器SHA256与独立expected_launcher比较，不匹配即失败，保留目录但不发布清单。`tests/desktop-packaging-drift-test.py`通过真实PE版本探针和本轮固定程序/启动器，注入复制时漂移、清点后封清单前漂移；两个红反例转绿，并有无漂移封包正例，共3P。异常断言限定到目标哈希错误，不能以其他预检失败制造通过。旧红/新绿目录分别为build/evidence/launcher-drift-red和launcher-drift-green。
+
+这是打包/测试修复，产品app树和两个运行EXE保持cb3/b663/880身份；使用修复recipe重封02，既有01不作为最终交付。产品源码、测试fixture及打包recipe检查点分列，不把新文档/打包提交当重新构建的业务EXE。六图仍未捕获，待02及包含QSS/环境参数的完整绑定续核。
+
 ## 视觉fixture追溯
 
 测试检查点checkpoint/20261105-desktop-visual-fixture，base cb3；仅测试/文档，产品app树7db8a6b3944211d65cc0ee71b38a2817b9cf44ee未变。fixture显式指定单一state与新输出路径才调用grab；preflight不保存图，现有PNG拒绝覆盖。应用版本取同一产品构建的生成头，不使用独立写死的显示版本。

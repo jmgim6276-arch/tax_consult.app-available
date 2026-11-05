@@ -108,6 +108,8 @@ def stage(args, repo):
                                path.name.lower() in ('.env', 'service.private.json', 'synthetic.private.json')):
             raise ValueError('Private state must not be distributed: ' + path.name)
     shutil.copyfile(args.launcher, dest / '财税专家.exe')
+    if sha(dest / '财税专家.exe') != args.expected_launcher:
+        raise ValueError('Native launcher changed during copy')
     (dest / 'program/desktop-update.json').write_text(json.dumps(dict(schemaVersion=1,
         product='caishui-expert', channel=CHANNEL, feedUrl=args.update_feed or ''), ensure_ascii=False, indent=2), encoding='utf-8')
     guide = (repo / 'packaging/unified-tester-guide.txt').read_text(encoding='utf-8-sig')
@@ -133,6 +135,8 @@ def stage(args, repo):
     # Recheck the replacement against its independently supplied identity before sealing.
     if sha(dest / 'program/caishui-ui-shell.exe') != args.expected_exe:
         raise ValueError('Executable drift before manifest')
+    if sha(dest / '财税专家.exe') != args.expected_launcher:
+        raise ValueError('Native launcher drift before manifest')
     (dest / 'manifest.json').write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(dict(package=str(dest), count=len(files), manifest=sha(dest / 'manifest.json'),
                           executable=args.expected_exe), ensure_ascii=False))

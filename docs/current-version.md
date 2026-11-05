@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-05 打包复制完整性修复（业务运行源未变）
+
+检查点checkpoint/20261105-launcher-package-integrity，base/源码回退b0b168d04ebea8e902cafac0756c68c1898c931f。两轴审查唯一P2为启动器复制后/封清单前未按独立expected复核；两个注入漂移红测后新增两处目标hash校验，3项定向测试转绿（含固定输入正例）。不符保留失败候选且不写manifest，旧失败证据保留。
+
+产品app树、EXE与根启动器未变：source cb3、EXE b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73、launcher 88070ab7e56552278d234e5cc14f8e5420cafd871f966c60cf3bb9df949f9346；无需为打包脚本修复重建业务。下一步用本修复recipe生成完整02候选，核前后固定清单及实际Setup，再按更新的完整绑定申请最多6图；当前0图。当前对外0.4.2.1104和旧候选均保留，未合main或发布更新渠道。
+
 ## 2026-11-05 视觉fixture固定（产品源码未变）
 
 测试检查点checkpoint/20261105-desktop-visual-fixture，base/文档回退cb3cbaac1901463ffe39b80e63569bbde9465236。仅补充显式单图捕获/无图预检fixture及输入绑定；产品app树未改变，运行源仍cb3，候选仍Caishui_20261105_desktop_delivery_01/manifest e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5、EXE b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73。5570前验及根入口精简环境health0；完整安装仍待最终闭环。
