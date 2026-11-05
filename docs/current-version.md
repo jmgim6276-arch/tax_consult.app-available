@@ -1,5 +1,21 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据反馈第二轮独立内部验收交付（当前模块入口）
+
+Issue122 / Draft PR175，依赖PR169/171，目标codex/invoice-batch-completion-20261104，不合main、不替换统一外测/Setup。拟交付文档检查点 checkpoint/20261105-invoice-feedback-delivery；本次文档base/rollback a87ecec0e3d2e56b42987d2836ddea3e71604e87，运行源码不变。整阶段回退为6a4bf11d38f22bb3f56ca0e15781524204360628及原complete_02完整包。
+
+当前运行source a87ecec0e3d2e56b42987d2836ddea3e71604e87 / checkpoint/20261105-invoice-feedback-auth；完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261105_invoice_batch_feedback_02`。manifest d1eae1b7fe9d248671566167e92af6305379a564b74246029bc57bb30a8abdef，EXE6c0876dfa4268c050100180c8a6d79c3c73e2c8a473bb0d199f3e59655f4f7d1，6190项。Qt5.9/MinGW5.3 business_engine Release O2，界面版本0.2.0.915不是唯一身份；继承已钉complete_02全部依赖和607组件来源，父manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda，原包保持。feedback_01是发现授权P2前的诊断包，不交付。
+
+四组操作独立：首列勾选仅影响合并；报销、Excel、图片处理全部导入文件。报销默认真实XLSX双栏/合计/审批区，可选PDF附票；多个购方选择只决定抬头，金额仍全量。传统29/数电19/自定义列分别设置。报销和Excel无强制核对，修正识别信息为可选；缺失金额指出具体文件，重复票及购方异常默认计入并在列表提示。底部常驻结果区删除，成功保存询问打开；合并勾选不丢财务修正，取消/失败/授权变更不发布旧结果。
+
+实际新包health/install均exit0（无开发Qt路径），普通/账号Qt各20P无skip，包内parser/Python/Java及依赖独立reader18P。固定包运行前、桌面启动后及最终6190项均P，协调独立6190P。固定授权ABA反例原红测误弹成功，a87修复后绿测通过并经独立Spec复测；Standards无确定硬违规，Source checks41993559481 success。旧money测试默认PDF断言已显式区分格式，首失败保留。测试首Qt平台路径、首PowerShell构建包装返回1、本地probe BOM及桌面直接PS1策略拒绝均保留说明；后续正确环境/启动方式通过，未改系统执行策略。
+
+plan-auth SHA8edb90c8aa77069935ad14b5bb0a0842ebd2c4f754130d494c12feda93a1b546一次捕获9图并逐张查看；新索引471e67f7f604f644d82abfd4ecc21aa6e90c9bfc0ecb87918052fbb96d3f48c3。5张Qt实际类probe（1240×720/960×640、企业选择、报销设置、长路径成功提示），3张真实Excel16输出打印页，1张私有原xls参考；Qt96dpi/DPR1、PDF120dpi。旧14捕获/13最终态保留，累计23捕获；本轮原参考不是产品输出。原xls90%与新fitWide1的参数差异已记录，结构参考不等于同输入逐像素还原。11票及长概要10票横纵均经Excel实际打印成2页，每页表头/合计/审批完整；Python输出在374→a87未变，沿用固定文件哈希。fresh视觉报告feedback-visual-review-01.md正式disposition ship，逐张original查看3用户参考和9图、核hash/尺寸，无material visual finding；英文原生按钮、竖向更紧凑等适配如实记录，不扩为实际EXE全点击/高DPI/所有打印通过。
+
+桌面入口 `C:/Users/22865/Desktop/票据批处理改进验收_20261105/开始验收.cmd`，附固定身份/完整6190校验和合成PDF/OFD/横纵XLSX样例。实际CMD拉起精确02自有PID41800且窗口响应，随后CloseMainWindow正常退出；退出码未取得记null。UIA无子控件，不称实际EXE全点击已验。旧桌面入口保留。私有证据 `paseo/artifacts/invoice-feedback-20261105`，包含前后校验、runtime-feedback02、ABA红绿、Excel打印与9图索引及verification-notes。真实公司/发票样例未提交或公开。
+
+fresh文档报告feedback-documentation-01.md（SHA a51da3b0cedd5eb74a2ce9eb62026209902d97fd590ba953e18379d4571c07e6）确认ordinary extension及证据边界一致，只读且未改系统文件；开工/交接门禁161链接/10锚点均通过。下一步用户从新独立入口验收；本次文档远端head/tag/CI在最终交付回执核对。用户本轮尚未验收；不能扩展为全部Office/打印机/供应商OFD兼容、OCR或官方验真，也不自动合并/发布。旧P0 surface、设计侧车/Platform历史漂移保持原状，未扩改全局UI。
+
 ## 2026-11-05 票据反馈第二轮实施中
 
 授权边界修复检查点拟 checkpoint/20261105-invoice-feedback-auth，局部base/rollback 37458974e2d5d098f339f447a9affa977b5018ab。固定374两轴复核：规范无确定硬违规；需求轴发现保存目录对话框期间同授权对象Deny→Grant可发布旧records的P2。已用真实Qt测试复现成功弹窗误出现（aba-red），修复返回后RecordsCurrent检查及DataTask固定batch授权身份/revision，aba-green通过；普通/账号全回归各20P、三构建exit0。分页疑虑经Excel16实际11票及长概要10票横纵各2页、逐页完整表头/合计/审批证据撤回，未据文档猜测改分页。
