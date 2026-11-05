@@ -22,6 +22,9 @@
 #include <QTimer>
 #include <QEventLoop>
 #include <QVBoxLayout>
+#include <QFileInfo>
+#include <QDir>
+#include "caishui-version.h"
 #include <cstdio>
 
 static void settle() { QEventLoop loop; QTimer::singleShot(30, &loop, &QEventLoop::quit); loop.exec(); }
@@ -31,7 +34,7 @@ int main(int argc, char** argv)
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
     QApplication app(argc, argv);
-    app.setApplicationVersion("0.4.3.1105");
+    app.setApplicationVersion(QString::fromLatin1(CAISHUI_VERSION));
     app.setStyle("Fusion"); app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));
     QFile style(":/styles/styles.qss");
     if (style.open(QIODevice::ReadOnly)) app.setStyleSheet(QString::fromUtf8(style.readAll()));
@@ -42,11 +45,21 @@ int main(int argc, char** argv)
     QRect workArea(QPoint(),available);
     AdaptiveWindow::Policy displayPolicy(&app, [&workArea](QWidget*) { return workArea; });
     QJsonArray rows;
+    QJsonObject capture;
+    const auto arguments=app.arguments();
+    const int captureArgument=arguments.indexOf("--capture-state"),outputArgument=arguments.indexOf("--capture-output");
+    const QString captureState=captureArgument>=0 ? arguments.value(captureArgument+1) : QString();
+    const QString captureOutput=outputArgument>=0 ? arguments.value(outputArgument+1) : QString();
+    const bool preflight=arguments.contains("--preflight");
+    if(!captureState.isEmpty() && (captureOutput.isEmpty() || QFileInfo::exists(captureOutput)))return 4;
     bool passed = true;
     MainWindow window;
     UpdateClient updates(&window);
     auto check = [&](QWidget& widget, const QString& name) {
-        widget.resize(available); widget.show(); settle();
+        QSize desired=available;
+        if(!captureState.isEmpty() && (name=="login" || name=="registration"))desired=QSize(460,600).boundedTo(available);
+        if(!captureState.isEmpty() && name=="account-support")desired=QSize(620,760).boundedTo(available);
+        widget.resize(desired); widget.show(); settle();
         const bool fits = widget.width() <= available.width() && widget.height() <= available.height();
         QJsonArray unreachable;
         for (auto* button : widget.findChildren<QPushButton*>()) {
@@ -64,6 +77,23 @@ int main(int argc, char** argv)
         rows.append(QJsonObject{{"state", name}, {"width", widget.width()}, {"height", widget.height()},
             {"minimumWidth", widget.minimumSize().width()}, {"minimumHeight", widget.minimumSize().height()}, {"fits", fits}, {"unreachable", unreachable}});
         passed = passed && fits && unreachable.isEmpty();
+        if(name==captureState) {
+            for(auto* scroll:widget.findChildren<QScrollArea*>()) {
+                scroll->horizontalScrollBar()->setValue(0);scroll->verticalScrollBar()->setValue(0);
+            }
+            settle();
+            capture=QJsonObject{{"state",name},{"logicalWidth",widget.width()},{"logicalHeight",widget.height()},
+                {"dpr",widget.devicePixelRatioF()},{"platform",app.platformName()},
+                {"screenLogicalDpi",app.primaryScreen()->logicalDotsPerInch()},
+                {"screenWidth",app.primaryScreen()->geometry().width()},{"screenHeight",app.primaryScreen()->geometry().height()},
+                {"output",captureOutput},{"captured",!preflight}};
+            if(!preflight) {
+                QDir().mkpath(QFileInfo(captureOutput).absolutePath());
+                const auto pixmap=widget.grab();
+                if(!pixmap.save(captureOutput,"PNG"))passed=false;
+                capture["pixelWidth"]=pixmap.width();capture["pixelHeight"]=pixmap.height();
+            }
+        }
     };
     auto* modules = window.findChild<QListWidget*>("moduleList");
     for (int row = 0; row < modules->count(); ++row) {
@@ -101,7 +131,7 @@ int main(int argc, char** argv)
     passed=passed && absoluteButton->geometry()==QRect(1100,900,160,40);
     QGZCHDlg payroll;check(payroll,"payroll-calculator-dialog");payroll.hide();
     const QJsonObject result{{"passed", passed}, {"availableWidth", available.width()}, {"availableHeight", available.height()},
-        {"platform", app.platformName()}, {"dpr", app.primaryScreen()->devicePixelRatio()}, {"states", rows}};
+        {"platform", app.platformName()}, {"dpr", app.primaryScreen()->devicePixelRatio()}, {"states", rows},{"capture",capture}};
     const QByteArray bytes = QJsonDocument(result).toJson();
     std::fwrite(bytes.constData(), 1, size_t(bytes.size()), stdout);
     return passed ? 0 : 7;

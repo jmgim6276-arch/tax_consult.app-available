@@ -1,0 +1,16 @@
+{
+  "productSource": "cb3cbaac1901463ffe39b80e63569bbde9465236",
+  "appTree": "7db8a6b3944211d65cc0ee71b38a2817b9cf44ee",
+  "productExe": "b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73",
+  "manifest": "e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5",
+  "helperSourceSha256": "3a54bdea95a966001f78b941ad44bc414d1006c0188e1737932ecd383cdbbacd",
+  "helperExeSha256": "f477c4644e8b53050e71e817c4b5a69e7f282d19a40749b71f21bf39d8b43e1c",
+  "testCheckpoint": "checkpoint/20261105-desktop-visual-fixture",
+  "capturePlan": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\capture-plan.json",
+  "capturePlanSha256": "454070116b89933c2925582571cc97884040d321b1be75e5d1540b9e1b6b7b28",
+  "inputInventory": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\capture-inputs.json",
+  "inputInventorySha256": "81773bdec87fcd50127dea4db93cdae4fe8be299a4d468de457c9db43fd02041",
+  "inputCount": 178,
+  "data": "Empty business models; unstarted anonymous AccountClient; no real login or user files",
+  "captureCount": 0
+}

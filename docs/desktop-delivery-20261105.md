@@ -1,5 +1,13 @@
 # 桌面交付与显示适配
 
+## 视觉fixture追溯
+
+测试检查点checkpoint/20261105-desktop-visual-fixture，base cb3；仅测试/文档，产品app树7db8a6b3944211d65cc0ee71b38a2817b9cf44ee未变。fixture显式指定单一state与新输出路径才调用grab；preflight不保存图，现有PNG拒绝覆盖。应用版本取同一产品构建的生成头，不使用独立写死的显示版本。
+
+[绑定凭证](evidence/desktop-delivery-20261105/capture-binding.json)记录产品EXE、helper源码/EXE、六态计划、178项明确文件输入（链接对象/显式库、Qt运行时与平台、相关系统字体、生成版本和fixture）。计划及全量输入清单实际位于paseo/artifacts/desktop-delivery-20261105/visual。fixture使用空业务模型和未启动的匿名AccountClient，不操作真实登录、用户文件或账号缓存；Windows内核及系统显示环境作为宿主条件，不伪称可穷举的fixture文件。
+
+产品源码审查发现启动器复制后/封清单前未独立复核哈希，两个注入漂移反例均红，失败候选保留build/evidence/launcher-drift-red。等待Spec结果齐套后批量修复；此时0截图，尚无最终视觉通过结论。
+
 ## 原生入口与版本源码阶段
 
 检查点拟checkpoint/20261105-desktop-launch-version，base/源码回退c759c0ade65873a349b139874f79a7e38bc2c156。产品版本0.4.3.1105，Runtime pending本检查点。原生Unicode启动器、完成页直接运行、版本集中配置、按版本独立安装及旧卸载器保护共享入口已实现。文件属性沿用现有品牌图标，移除内部UI壳名称和主窗残留v3文本；未变更applicationName/账号缓存路径。

@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-05 视觉fixture固定（产品源码未变）
+
+测试检查点checkpoint/20261105-desktop-visual-fixture，base/文档回退cb3cbaac1901463ffe39b80e63569bbde9465236。仅补充显式单图捕获/无图预检fixture及输入绑定；产品app树未改变，运行源仍cb3，候选仍Caishui_20261105_desktop_delivery_01/manifest e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5、EXE b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73。5570前验及根入口精简环境health0；完整安装仍待最终闭环。
+
+fixture与计划指纹见[捕获绑定](evidence/desktop-delivery-20261105/capture-binding.json)。真实计划路径在artifacts/desktop-delivery-20261105/visual/capture-plan.json，178项链接/Qt运行时/相关字体/fixture输入已另存哈希清单。Windows平台六态无图预检通过，产品exe与helper身份分列；当前0图，尚未获得捕获批准。下一步等待固定源码审查齐套，批量修复打包P2并续审，然后按核定计划采图；保留全部失败证据与原0.4.2.1104。
+
 ## 2026-11-05 原生启动与版本管理源码阶段（完整候选待验）
 
 [Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)/Draft PR176叠PR174。检查点拟checkpoint/20261105-desktop-launch-version，base/源码回退c759c0ade65873a349b139874f79a7e38bc2c156。0.4.3.1105集中版本、无控制台根EXE、完成页运行、按版本安装及旧卸载入口保护、用户手动更新提示和复制版本/显示信息已实现。详见[阶段与UX发现](desktop-delivery-20261105.md)和[版本发布流程](desktop-release-process.md)。
