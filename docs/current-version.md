@@ -1,5 +1,49 @@
 # 当前版本与下次续做
 
+## 2026-11-05 桌面测试候选0.4.3.1105验收交付
+
+关联[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)和[Draft PR176](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/176)，依赖未合PR174。最终文档检查点checkpoint/20261105-desktop-delivery-verified，base/文档回退3b376aed3ee379af923baecca2c61c46971a05fa。产品运行源cb3cbaac1901463ffe39b80e63569bbde9465236，打包recipe dd66a22e2cda07626772a5a011cdae27a306d04b，renderer fixture b0b168d04ebea8e902cafac0756c68c1898c931f，验证工具3b376aed3ee379af923baecca2c61c46971a05fa；文档提交不代表重新编译业务。Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，生产账号HTTPS配置沿用原包，未操作真实登录。
+
+Runtime verified:cb3cbaac1901463ffe39b80e63569bbde9465236（仅[本轮桌面交付验证范围](desktop-delivery-20261105.md)）。完整候选Caishui_20261105_desktop_delivery_02，5570项；manifest e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5，程序b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73，根启动器88070ab7e56552278d234e5cc14f8e5420cafd871f966c60cf3bb9df949f9346。资源、library、workers及PPT运行时继承旧统一包并逐项匹配固定清单，未带真实财务/账号数据。安装/采图后的同身份5570项复核均通过，旧0.4.2.1104亦5569项后验通过。
+
+桌面目录C:/Users/22865/Desktop/财税专家测试版_0.4.3.1105包含Setup、完整ZIP、测试说明、SHA256和版本记录；复制后按独立预期哈希复核。Setup 255279460字节/SHA fe02089e8de9eb27b6977f10d7ee05fa4de4074f76a8069c46821190ec453602，实际安装/卸载11项通过；ZIP 325333512字节/SHA 4ad7f2f857e34aeab8590f2ae8f753d684a2c28a0d5542ee7ace1255a586a49c，5571条目CRC及文件哈希通过。详见[最终凭证](evidence/desktop-delivery-20261105/final-delivery.json)。旧桌面发行和所有旧包保留。
+
+18组100%–500%工作区模拟、32项更新协议/取消、8项真实NSIS合成升级场景、3项打包漂移、9项静态门禁及11项流程测试通过。固定计划仅采6图且无重拍；独立视觉终审ship，无material finding，限Windows Qt QWidget fixture/DPR模拟，未作产品EXE登录自动化。文档复核保留既有设计，历史context/platform/sidecar漂移只披露，不宣称修复。3b的CI42009931380 success仅属3b；最终文档head、远端tag及其实际CI在PR176交接核对，不借用前序CI。
+
+当前为本轮测试验收候选，用户验收、PR合并、其他电脑及Office/WPS实测未完成；不将有限样本称所有屏幕均已实测。正式程序更新清单/下载渠道未发布，空配置如实提示；无现役后台部署或main合并，不含OFD新修改。下一步按测试说明验收，之后另行确定更新清单与下载托管、代码签名和混合DPI实机验证。源码整体回退1fe1562，运行包回退保留的0.4.2.1104/source9bd/manifest4dfde380。下方均为历史阶段记录，以本条替代其中0图/待安装等旧状态。
+
+## 2026-11-05 完整02候选与验证工具固定（待最终六图）
+
+检查点checkpoint/20261105-desktop-verification-tools，base/文档回退dd66a22e2cda07626772a5a011cdae27a306d04b；仅测试/文档，产品运行源仍cb3、打包recipe dd66、renderer fixture b0，app树7db8a6b3944211d65cc0ee71b38a2817b9cf44ee未变。修复后完整02候选在新目录重现相同5570项manifest e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5，程序b663、根启动器880身份不变。
+
+实际Setup02 SHA256 fe02089e8de9eb27b6977f10d7ee05fa4de4074f76a8069c46821190ec453602，255279460字节；本机完整安装/占用拒卸载/普通卸载等11项通过，安装后5570项前后及拒卸载后均匹配，根EXE精简环境health0，两份模拟用户报告保留，原快捷方式快照已恢复。ZIP SHA256 4ad7f2f857e34aeab8590f2ae8f753d684a2c28a0d5542ee7ace1255a586a49c，5571条目CRC与逐文件哈希均匹配。候选/产物仍在packages与本树build中，尚未作为最终桌面入口交付。
+
+完整六图计划与绑定见[固定计划凭证](evidence/desktop-delivery-20261105/capture-binding-final.json)：明确Qt DPR模拟、产品/根启动器/probe、QSS、环境和178项输入哈希。六态Windows无图预检通过，当前0图，尚待协调核准。下一步只按此固定计划采集并逐图复核，然后同身份后验和桌面交付。dd66的远端CI42006220264 success仅属于dd66，不代本检查点CI；用户试用、其他电脑/Office及真实渠道发布未完成。
+
+## 2026-11-05 打包复制完整性修复（业务运行源未变）
+
+检查点checkpoint/20261105-launcher-package-integrity，base/源码回退b0b168d04ebea8e902cafac0756c68c1898c931f。两轴审查唯一P2为启动器复制后/封清单前未按独立expected复核；两个注入漂移红测后新增两处目标hash校验，3项定向测试转绿（含固定输入正例）。不符保留失败候选且不写manifest，旧失败证据保留。
+
+产品app树、EXE与根启动器未变：source cb3、EXE b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73、launcher 88070ab7e56552278d234e5cc14f8e5420cafd871f966c60cf3bb9df949f9346；无需为打包脚本修复重建业务。下一步用本修复recipe生成完整02候选，核前后固定清单及实际Setup，再按更新的完整绑定申请最多6图；当前0图。当前对外0.4.2.1104和旧候选均保留，未合main或发布更新渠道。
+
+## 2026-11-05 视觉fixture固定（产品源码未变）
+
+测试检查点checkpoint/20261105-desktop-visual-fixture，base/文档回退cb3cbaac1901463ffe39b80e63569bbde9465236。仅补充显式单图捕获/无图预检fixture及输入绑定；产品app树未改变，运行源仍cb3，候选仍Caishui_20261105_desktop_delivery_01/manifest e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5、EXE b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73。5570前验及根入口精简环境health0；完整安装仍待最终闭环。
+
+fixture与计划指纹见[捕获绑定](evidence/desktop-delivery-20261105/capture-binding.json)。真实计划路径在artifacts/desktop-delivery-20261105/visual/capture-plan.json，178项链接/Qt运行时/相关字体/fixture输入已另存哈希清单。Windows平台六态无图预检通过，产品exe与helper身份分列；当前0图，尚未获得捕获批准。下一步等待固定源码审查齐套，批量修复打包P2并续审，然后按核定计划采图；保留全部失败证据与原0.4.2.1104。
+
+## 2026-11-05 原生启动与版本管理源码阶段（完整候选待验）
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)/Draft PR176叠PR174。检查点拟checkpoint/20261105-desktop-launch-version，base/源码回退c759c0ade65873a349b139874f79a7e38bc2c156。0.4.3.1105集中版本、无控制台根EXE、完成页运行、按版本安装及旧卸载入口保护、用户手动更新提示和复制版本/显示信息已实现。详见[阶段与UX发现](desktop-delivery-20261105.md)和[版本发布流程](desktop-release-process.md)。
+
+Runtime pending:checkpoint/20261105-desktop-launch-version。生产账号编译exit0；18组100%–500%模拟几何/可达检查、32更新协议/取消断言、真实NSIS夹具8场景及9静态门禁通过。新完整Setup/ZIP、固定源码视觉图、实际新包前后校验待闭环；0图。正式程序更新源尚未核实/发布，空配置不会冒报最新版。现役0.4.2.1104仍为下方9bd/4dfde380，旧包保留。下一步固定本源码、封装独立候选并做实际启动/安装与视觉验证；未合main或部署真实更新渠道。
+
+## 2026-11-05 桌面显示适配源码阶段（候选待验证）
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)；独立desktop-delivery-20261105，base/源码回退1fe15628be37961c6b8407a38ac8395e14285dbd，依赖PR174。检查点拟checkpoint/20261105-desktop-display-adaptation。修复主窗固定最小尺寸导致高DPI下超出工作区，增加按当前页画布、按需滚动、登录及过大弹窗适配；业务和账号授权逻辑保持原接口。详见[阶段记录](desktop-delivery-20261105.md)。
+
+Runtime pending:checkpoint/20261105-desktop-display-adaptation；新生产账号构建参数0.4.3.1105，未交付新完整包。已交付统一版仍9bd/0.4.2.1104及下方4dfde380清单，原Setup/ZIP和所有旧包保留。首轮10组模拟工作区几何与按钮可达检查通过；新增弹窗/跨屏检查与生产账号构建exit0，0新图，不称全屏幕或其他电脑均已验证。下一步完成源码提交/PR，再做原生入口、版本与手动检查更新；未合并main、部署或发布更新渠道。
+
 ## 2026-11-04 统一测试版0.4.2.1104已交付
 
 用户授权向他人测试分发，关联[Issue121](https://github.com/jmgim6276-arch/caishui-suiyue/issues/121)和[安装/验证记录](unified-tester-package-20261104.md)。固定业务源码9bd2876d1a47378ca1816c61d9fc931765371662/checkpoint/20261104-accepted-three-main-final；生产HTTPS https://scm.uf-tree.com，Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，无测试入口或本机服务。打包/文档head与产品源码分开；本交付检查点checkpoint/20261104-unified-tester-delivery，base/文档回退44bf4e93c9a28002353762fddfd88ca2526805cb。

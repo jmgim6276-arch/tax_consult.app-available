@@ -1,0 +1,263 @@
+{
+  "scope": "Simulated work areas and QT_SCALE_FACTOR; not a change to Windows display settings",
+  "cases": [
+    {
+      "screen": [
+        1366,
+        768
+      ],
+      "scale": 1,
+      "workArea": [
+        1366,
+        708
+      ],
+      "dpr": 1,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 1,
+      "workArea": [
+        1920,
+        1020
+      ],
+      "dpr": 1,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 1.25,
+      "workArea": [
+        1536,
+        804
+      ],
+      "dpr": 1.25,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 1.5,
+      "workArea": [
+        1280,
+        660
+      ],
+      "dpr": 1.5,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 1.75,
+      "workArea": [
+        1097,
+        557
+      ],
+      "dpr": 1.75,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 2,
+      "workArea": [
+        960,
+        480
+      ],
+      "dpr": 2,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 2.5,
+      "workArea": [
+        768,
+        372
+      ],
+      "dpr": 2.5,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 3,
+      "workArea": [
+        640,
+        300
+      ],
+      "dpr": 3,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 4,
+      "workArea": [
+        480,
+        210
+      ],
+      "dpr": 4,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "scale": 5,
+      "workArea": [
+        384,
+        160
+      ],
+      "dpr": 5,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        2560,
+        1440
+      ],
+      "scale": 1.5,
+      "workArea": [
+        1706,
+        900
+      ],
+      "dpr": 1.5,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        3840,
+        2160
+      ],
+      "scale": 2,
+      "workArea": [
+        1920,
+        1020
+      ],
+      "dpr": 2,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        3840,
+        2160
+      ],
+      "scale": 3,
+      "workArea": [
+        1280,
+        660
+      ],
+      "dpr": 3,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        3840,
+        2160
+      ],
+      "scale": 4,
+      "workArea": [
+        960,
+        480
+      ],
+      "dpr": 4,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        3440,
+        1440
+      ],
+      "scale": 1.25,
+      "workArea": [
+        2752,
+        1092
+      ],
+      "dpr": 1.25,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        1080,
+        1920
+      ],
+      "scale": 1.5,
+      "workArea": [
+        720,
+        1220
+      ],
+      "dpr": 1.5,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "scale": 1.25,
+      "workArea": [
+        640,
+        420
+      ],
+      "dpr": 1.25,
+      "states": 14,
+      "passed": true
+    },
+    {
+      "screen": [
+        480,
+        360
+      ],
+      "scale": 1,
+      "workArea": [
+        480,
+        300
+      ],
+      "dpr": 1,
+      "states": 14,
+      "passed": true
+    }
+  ],
+  "releaseProtocolAssertions": 32,
+  "syntheticInstallerChecks": 8,
+  "staticSourceChecks": 9,
+  "newScreenshots": 0,
+  "productionFeedConfigured": false,
+  "otherComputersVerified": false
+}

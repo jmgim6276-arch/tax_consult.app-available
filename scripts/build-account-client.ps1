@@ -2,11 +2,16 @@ param(
     [Parameter(Mandatory=$true)][string]$ApiOrigin,
     [Parameter(Mandatory=$true)][string]$QtRoot,
     [Parameter(Mandatory=$true)][string]$MingwRoot,
-    [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')][string]$ApplicationVersion = '0.3.1.918',
+    [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')][string]$ApplicationVersion = '',
     [switch]$LocalRehearsal
 )
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+if (-not $ApplicationVersion) {
+    $versionLine = Select-String -LiteralPath (Join-Path $repo 'app\product-version.pri') -Pattern '^CAISHUI_RELEASE_VERSION\s*=\s*(\d+\.\d+\.\d+\.\d+)\s*$'
+    if (-not $versionLine) { throw 'Missing product release version.' }
+    $ApplicationVersion = $versionLine.Matches[0].Groups[1].Value
+}
 $uri = [Uri]$ApiOrigin
 if (-not $uri.IsAbsoluteUri -or $uri.UserInfo -or $uri.Query -or $uri.Fragment -or $uri.AbsolutePath -ne '/' -or
     $ApiOrigin -notmatch '^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$') { throw 'ApiOrigin must be a single HTTP(S) origin without credentials, path, query or fragment.' }

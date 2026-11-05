@@ -1,0 +1,183 @@
+{
+  "version": "0.4.3.1105",
+  "status": "test-acceptance-candidate; user acceptance pending",
+  "documentationCheckpoint": "checkpoint/20261105-desktop-delivery-verified",
+  "productSource": "cb3cbaac1901463ffe39b80e63569bbde9465236",
+  "packagerSource": "dd66a22e2cda07626772a5a011cdae27a306d04b",
+  "rendererFixture": "b0b168d04ebea8e902cafac0756c68c1898c931f",
+  "verificationToolsSource": "3b376aed3ee379af923baecca2c61c46971a05fa",
+  "build": "Qt 5.9 / MinGW 5.3 i686 Release-O2 business_engine account_client; production HTTPS account configuration inherited",
+  "package": "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261105_desktop_delivery_02",
+  "manifestSha256": "e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5",
+  "programSha256": "b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73",
+  "launcherSha256": "88070ab7e56552278d234e5cc14f8e5420cafd871f966c60cf3bb9df949f9346",
+  "declaredFiles": 5570,
+  "deliveryDirectory": "C:\\Users\\22865\\Desktop\\财税专家测试版_0.4.3.1105",
+  "artifacts": [
+    {
+      "name": "Caishui-Test-0.4.3.1105-Setup.exe",
+      "bytes": 255279460,
+      "sha256": "fe02089e8de9eb27b6977f10d7ee05fa4de4074f76a8069c46821190ec453602"
+    },
+    {
+      "name": "Caishui-0.4.3.1105-Portable.zip",
+      "bytes": 325333512,
+      "sha256": "4ad7f2f857e34aeab8590f2ae8f753d684a2c28a0d5542ee7ace1255a586a49c"
+    }
+  ],
+  "checks": {
+    "packageBeforeAndAfter": 5570,
+    "actualFullInstaller": 11,
+    "syntheticNsisUpgrade": 8,
+    "protocolAndCancellation": 32,
+    "displaySimulations": 18,
+    "displayScaleRange": "100%-500%",
+    "packagingDrift": 3,
+    "existingStaticGates": 9,
+    "developmentWorkflowUnitTests": 11,
+    "portableEntries": 5571,
+    "portableCrcAndEveryFileHash": true,
+    "nativeLauncherHealthExit": 0,
+    "previousReleaseAfter": 5569
+  },
+  "evidencePaths": [
+    "build/evidence/package02-before.json",
+    "build/evidence/package02-final.json",
+    "build/evidence/actual-installer02/result.json",
+    "build/evidence/portable-archive.json",
+    "build/evidence/display-matrix-04.json",
+    "build/evidence/installer-upgrade-03/result.json",
+    "build/evidence/launcher-drift-final",
+    "build/evidence/previous-release-after.json"
+  ],
+  "visual": {
+    "planSha256": "3010ec1151cec7dd4e47f82d15c17fd8b6e96b8f4afd6341eda77b2923a7f20c",
+    "captured": 6,
+    "budget": 6,
+    "recaptures": 0,
+    "index": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\capture-final\\result.json",
+    "indexSha256": "8bfe8f47a50fbdef7cb1b1e8595d0a084ddf6c52c53d47f47ab197214317ba69",
+    "frames": [
+      {
+        "captured": true,
+        "dpr": 1,
+        "logicalHeight": 828,
+        "logicalWidth": 1248,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\01-smart-100.png",
+        "pixelHeight": 828,
+        "pixelWidth": 1248,
+        "platform": "windows",
+        "screenHeight": 1080,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1920,
+        "state": "smart-tax",
+        "sha256": "cd97bfa6276746e0b11b8bcefd8f862e2f1dbfdc09b684daf4d1a16edaa6c94f"
+      },
+      {
+        "captured": true,
+        "dpr": 1.5,
+        "logicalHeight": 660,
+        "logicalWidth": 1280,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\02-smart-150.png",
+        "pixelHeight": 990,
+        "pixelWidth": 1920,
+        "platform": "windows",
+        "screenHeight": 720,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1280,
+        "state": "smart-tax",
+        "sha256": "c6029ce65db9870c4f8196d2561166ee8db28b7315dc82a640104d46114e923f"
+      },
+      {
+        "captured": true,
+        "dpr": 1.5,
+        "logicalHeight": 660,
+        "logicalWidth": 1280,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\03-financial-150.png",
+        "pixelHeight": 990,
+        "pixelWidth": 1920,
+        "platform": "windows",
+        "screenHeight": 720,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1280,
+        "state": "financial-statements",
+        "sha256": "a97ebab2241c6d4dfcdb32598d49ec2470f741accf257098e8aee6d38c94e1c4"
+      },
+      {
+        "captured": true,
+        "dpr": 1.5,
+        "logicalHeight": 660,
+        "logicalWidth": 1280,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\04-report-150.png",
+        "pixelHeight": 990,
+        "pixelWidth": 1920,
+        "platform": "windows",
+        "screenHeight": 720,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1280,
+        "state": "report-center",
+        "sha256": "1be968fd993e60725f12aabdc856b5df0b4f27dabb98e728b9f6622b69143fb2"
+      },
+      {
+        "captured": true,
+        "dpr": 1.5,
+        "logicalHeight": 600,
+        "logicalWidth": 460,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\05-login-150.png",
+        "pixelHeight": 900,
+        "pixelWidth": 690,
+        "platform": "windows",
+        "screenHeight": 720,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1280,
+        "state": "login",
+        "sha256": "72f0aa42fa24290bcfd53025ba79d0e7599e1ab0ccf707249d0b6df70100947a"
+      },
+      {
+        "captured": true,
+        "dpr": 1.5,
+        "logicalHeight": 660,
+        "logicalWidth": 620,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\06-support-150.png",
+        "pixelHeight": 990,
+        "pixelWidth": 930,
+        "platform": "windows",
+        "screenHeight": 720,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1280,
+        "state": "account-support",
+        "sha256": "4a976a116c0ee19d1a2cfb6ecf394b2ec5a7eb97437c29152f7bdb65f5836418"
+      }
+    ],
+    "scope": "Windows Qt QWidget render with process-local DPR simulation; not production login automation",
+    "reviewDisposition": "ship; no material finding in six frames",
+    "reviewArtifact": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\desktop-visual-review-01.md",
+    "reviewSha256": "0e1a92bbb2b1579427b9674801d6041bff2eeb954505c7abc421958f9eacd756",
+    "documenterArtifact": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\desktop-documentation-01.md",
+    "documenterSha256": "2470e433a6d89b65c60b83cccbd797e901d80134f1b941b5c3f195657a11e7f6"
+  },
+  "coordinatorPostcheck": {
+    "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\coordinator-after-capture-20261105.json",
+    "sha256": "3718316878627fa44baf76e476429b1233e79aebb0875cab47af146447a4fdd5"
+  },
+  "sourceOnlyCi": {
+    "commit": "3b376aed3ee379af923baecca2c61c46971a05fa",
+    "runId": 42009931380,
+    "conclusion": "success",
+    "scope": "verification-tools head only; final documentation CI checked separately in PR176"
+  },
+  "scope": {
+    "productionFeedPublished": false,
+    "installerSigned": false,
+    "normalLoginAutomated": false,
+    "crossMachineTested": false,
+    "actualMixedDpiMonitorDragTested": false,
+    "newOfficeWpsAcceptance": false,
+    "mergedToMain": false,
+    "includesNewOfdChanges": false,
+    "legacyReleasePreserved": true
+  },
+  "rollback": "retained 0.4.2.1104/source9bd2876d1a47378ca1816c61d9fc931765371662/manifest4dfde380e18da767cc55525697cb90bb5fc679c5a96f4d002c786f9324f27433",
+  "nextStep": "user acceptance; separately scope HTTPS update hosting/signing and real mixed-DPI/cross-machine testing",
+  "checkedAtUtc": "2026-11-05T10:40:13.865624+00:00"
+}
