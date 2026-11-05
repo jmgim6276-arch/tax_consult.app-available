@@ -20,6 +20,13 @@ def prepare(records,options):
     return total
 
 def export_reimbursement(records,root,options,request):
+    total=prepare(records,options);root=Path(root)
+    output_format=options.get('format','xlsx')
+    if output_format not in ('xlsx','pdf'):raise ValueError('报销单格式无效')
+    if output_format=='xlsx':
+        target=root/'费用报销单.xlsx'
+        export_cover_excel(records,target,options,total)
+        return dict(outputs=[target.name],open=target.name,total=format(total,'.2f'),recordCount=len(records))
     from reportlab.pdfgen import canvas
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
@@ -27,7 +34,6 @@ def export_reimbursement(records,root,options,request):
     from reportlab.platypus import Paragraph,Table,TableStyle
     from reportlab.lib import colors
     from pypdf import PdfReader,PdfWriter
-    total=prepare(records,options);root=Path(root)
     font=Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts/simsun.ttc'
     if not font.is_file():raise ValueError('缺少宋体字体，无法生成完整中文报销单')
     pdfmetrics.registerFont(TTFont('InvoiceSong',str(font),subfontIndex=0))
@@ -80,19 +86,57 @@ def export_reimbursement(records,root,options,request):
     return dict(outputs=outputs,open=target.name,total=format(total,'.2f'),recordCount=len(records),uniqueInvoices=unique,attachmentPages=attachment_pages)
 
 def export_cover_excel(records,path,options,total):
+    """One printable sheet; each 15-row page follows the supplied two-column form."""
     import xlsxwriter
+    widths=[292,2891,658,402,512,2742,1828,3876,2489,914,2596,2891,768,402,402,2742,1865,4059,2489,914,2011]
+    heights=[34,21,30,32,13,30,33,33,33,33,33,30,13,26,85]
+    groups=[records[i:i+10] for i in range(0,len(records),10)]
     with xlsxwriter.Workbook(str(path),{'strings_to_formulas':False,'strings_to_urls':False}) as book:
-        sheet=book.add_worksheet('费用报销单');text=book.add_format({'border':1,'text_wrap':True,'num_format':'@'});money=book.add_format({'border':1,'num_format':'0.00'});title=book.add_format({'bold':True,'align':'center','font_size':16})
-        sheet.set_column(0,0,26);sheet.set_column(1,1,32);sheet.set_column(2,2,26);sheet.set_column(3,3,32)
-        sheet.merge_range(0,0,0,3,str(options.get('company','')),title);sheet.merge_range(1,0,1,3,'费用报销单',title)
-        rows=[['报销人',options.get('person',''),'报销部门',options.get('department','')],['报销日期',options.get('date',''),'申请报销金额',float(total)],['收款方开户银行',options.get('bank',''),'收款方银行账号',options.get('account','')],['报销事由',options.get('reason',''),'核定金额',options.get('approved','')]]
-        for row,values in enumerate(rows,2):
-            for col,value in enumerate(values):
-                if isinstance(value,float):sheet.write_number(row,col,value,money)
-                else:sheet.write_string(row,col,str(value),text)
-        for col,label in enumerate(['报销项目','发票号码','价税合计（元）','核对提示']):sheet.write_string(7,col,label,text)
-        for row,r in enumerate(records,8):
-            sheet.write_string(row,0,'、'.join(i.get('name','') for i in r.get('items',[])),text);sheet.write_string(row,1,r['fields'].get('number',''),text);sheet.write_number(row,2,float(decimal(r['fields']['total'])),money);sheet.write_string(row,3,'；'.join(r.get('warnings',[])),text)
-        end=8+len(records);sheet.write_string(end,1,'报销金额汇总',text);sheet.write_number(end,2,float(total),money)
-        for col,label in enumerate(['领导审批','分管领导','总经理','财务部']):sheet.write_string(end+2,col,label,text);sheet.write_blank(end+3,col,None,text)
-        sheet.set_row(end+3,55);sheet.set_paper(9);sheet.fit_to_pages(1,0);sheet.repeat_rows(7);sheet.set_print_scale(85)
+        sheet=book.add_worksheet('报销单')
+        common={'font_name':'楷体','font_size':12,'valign':'vcenter','align':'center','text_wrap':True,'border':1,'border_color':'#5B7690'}
+        text=book.add_format(common)
+        title=book.add_format({'font_name':'楷体','font_size':18,'align':'center','valign':'vcenter','font_color':'#174F80'})
+        heading=book.add_format({'font_name':'楷体','font_size':16,'align':'center','valign':'vcenter'})
+        label=book.add_format(dict(common,font_size=14,bg_color='#EDF4FA'))
+        detail=book.add_format(dict(common,font_name='微软雅黑',font_size=11,num_format='@'))
+        money=book.add_format(dict(common,font_name='微软雅黑',font_size=11,num_format='0.00'))
+        amount=book.add_format(dict(common,num_format='0.00"元"'))
+        blank=book.add_format({'font_name':'楷体','font_size':12,'valign':'vcenter'})
+        for col,width in enumerate(widths):sheet.set_column(col,col,width/256)
+        for page,group in enumerate(groups):
+            start=page*15
+            for row,height in enumerate(heights):sheet.set_row(start+row,height)
+            def merge(row,left,right,value='',fmt=text):
+                if left==right:sheet.write(start+row,left,value,fmt)
+                else:sheet.merge_range(start+row,left,start+row,right,value,fmt)
+            merge(0,1,20,str(options.get('company','')),title)
+            merge(1,5,17,'费 用 报 销 单',heading);merge(1,18,20,str(options.get('date','')),blank)
+            for left,right,value in [(1,4,'报销人'),(5,6,options.get('person','')),(7,7,'报销部门'),(8,10,options.get('department','')),(11,14,'申请报销金额'),(17,17,'核定报销金额')]:merge(2,left,right,str(value))
+            merge(2,15,16,float(total),amount)
+            approved=options.get('approved','');merge(2,18,20,float(decimal(approved)) if str(approved).strip() else '',money)
+            for left,right,value in [(1,4,'收款方\n开户银行'),(5,6,options.get('bank','')),(7,7,'收款方\n银行账号'),(8,10,options.get('account','')),(11,14,'报销事由'),(15,20,options.get('reason',''))]:merge(3,left,right,str(value))
+            merge(4,1,10,'',blank);merge(4,11,20,'',blank)
+            for offset in (0,10):
+                for left,right,value in [(1,4,'报销项目'),(5,7,'发票号码'),(8,10,'价税合计')]:merge(5,left+offset,right+offset,value,label)
+            for slot in range(10):
+                row=6+slot//2;offset=10*(slot%2)
+                r=group[slot] if slot<len(group) else None
+                summary='、'.join(i.get('name','') for i in r.get('items',[])) if r and options.get('summaries',True) else ''
+                merge(row,1+offset,4+offset,summary,detail)
+                merge(row,5+offset,7+offset,r['fields'].get('number','') if r else '',detail)
+                merge(row,8+offset,10+offset,float(decimal(r['fields']['total'])) if r else '',money)
+                if r:
+                    comment='来源：'+Path(r.get('path','')).name+'\n'+'；'.join(r.get('warnings',[]))
+                    sheet.write_comment(start+row,8+offset,comment)
+            merge(11,1,14,'本 页 报 销 金 额 汇 总',label)
+            merge(11,15,20,float(sum((decimal(r['fields']['total']) for r in group),Decimal(0))),money)
+            merge(12,1,10,'',blank);merge(12,11,20,'',blank)
+            merge(13,1,20,'审 批 项',label)
+            for left,right,value in [(1,4,'领导审批'),(5,6,''),(7,7,'分管领导'),(8,10,''),(11,14,'总经理'),(15,16,''),(17,17,'财务部'),(18,20,'')]:merge(14,left,right,value,detail)
+        sheet.set_paper(9)
+        if options.get('landscape',True):sheet.set_landscape()
+        else:sheet.set_portrait()
+        sheet.set_margins(.2,.2,.25,.25);sheet.fit_to_pages(1,0)
+        sheet.print_area(0,1,len(groups)*15-1,20)
+        sheet.set_h_pagebreaks([15*i for i in range(1,len(groups))])
+        sheet.hide_gridlines(2)

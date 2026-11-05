@@ -19,7 +19,7 @@ class DataTest(unittest.TestCase):
         for x,y,t in [(300,800,'发票号码:12345678901234567890'),(300,780,'开票日期:2026年11月04日'),(30,740,'名称:合成购买方'),(320,740,'名称:合成销售方'),(30,710,'纳税人识别号:TEST12345678901234'),(320,710,'纳税人识别号:TEST98765432109876'),(40,680,'项目名称'),(200,680,'单价'),(290,680,'数量'),(390,680,'金额'),(460,680,'税率'),(540,680,'税额'),(20,650,'合成服务'),(200,650,'10.00'),(290,650,'2'),(390,650,'20.00'),(460,650,'3%'),(540,650,'0.60'),(20,630,'折扣'),(390,630,'-5.00'),(460,630,'3%'),(540,630,'-0.15'),(40,590,'合计'),(390,590,'¥15.00'),(540,590,'¥0.45'),(30,550,'价税合计（大写）'),(380,550,'（小写）¥15.45'),(30,500,'开票人:合成人')]:c.drawString(x,y,t)
         c.save();return path
     def call(self,operation,inputs,**kwargs):
-        request=dict(schemaVersion=1,requestId='synthetic',operation=operation,inputs=inputs,parser=str(PROGRAM/'pdf-parser.exe'),pdfWorker=str(PROGRAM/'invoice-processing-pdf-worker.exe'),runtimeDirectory=str(REPO/'build'),outputDirectory=str(self.root),**kwargs)
+        request=dict(schemaVersion=1,requestId='synthetic',operation=operation,inputs=inputs,parser=str(PROGRAM/'pdf-parser.exe'),pdfWorker=str(PROGRAM/'invoice-processing-pdf-worker.exe'),runtimeDirectory=str(PROGRAM),outputDirectory=str(self.root),**kwargs)
         env=dict(os.environ,PATH=str(PROGRAM)+';'+os.environ['PATH'])
         result=subprocess.run([str(PROGRAM/'runtime/python/python.exe'),'-B',str(REPO/'app/invoicebatch_worker.py')],input=json.dumps(request,ensure_ascii=False).encode('utf8'),capture_output=True,env=env,timeout=60)
         return json.loads(result.stdout)
@@ -53,14 +53,32 @@ class DataTest(unittest.TestCase):
         from pypdf import PdfReader
         from openpyxl import load_workbook
         path=self.pdf();entry=self.entry(path);records=self.call('recognize',[entry,entry])['records']
-        result=self.call('reimbursement',[entry,entry],records=records,options={'excelCover':True,'company':'合成公司','date':'2026-11-04'})
+        result=self.call('reimbursement',[entry,entry],records=records,options={'format':'pdf','excelCover':True,'company':'合成公司','date':'2026-11-04'})
         self.assertTrue(result['ok'],result);self.assertEqual(result['total'],'30.90');self.assertEqual(result['recordCount'],2);self.assertEqual(result['uniqueInvoices'],1)
         pdf=PdfReader(self.root/'费用报销单.pdf');self.assertEqual(len(pdf.pages),2);self.assertIn('30.90',pdf.pages[0].extract_text());self.assertIn('领导审批',pdf.pages[0].extract_text())
-        book=load_workbook(self.root/'报销封面.xlsx');sheet=book.active;self.assertEqual(sheet['B9'].value,'12345678901234567890');self.assertEqual(sheet['C9'].value,15.45);self.assertEqual(sheet['C11'].value,30.90);book.close()
+        book=load_workbook(self.root/'报销封面.xlsx');sheet=book.active;self.assertEqual(sheet['F7'].value,'12345678901234567890');self.assertEqual(sheet['I7'].value,15.45);self.assertEqual(sheet['P12'].value,30.90);book.close()
         records[1]['included']=False
         # Worker writes into a fresh private staging directory per invocation.
         (self.root/'费用报销单.pdf').unlink();(self.root/'报销封面.xlsx').unlink()
-        result=self.call('reimbursement',[entry,entry],records=records,options={});self.assertTrue(result['ok'],result);self.assertEqual(result['total'],'15.45');self.assertEqual(result['attachmentPages'],1)
+        result=self.call('reimbursement',[entry,entry],records=records,options={'format':'pdf'});self.assertTrue(result['ok'],result);self.assertEqual(result['total'],'15.45');self.assertEqual(result['attachmentPages'],1)
+    def test_default_reimbursement_is_excel_template_with_all_records(self):
+        from openpyxl import load_workbook
+        path=self.pdf();entry=self.entry(path);records=self.call('recognize',[entry]*11)['records']
+        records[-1]['fields'].update(total='-15.45',buyer='另一个合成主体')
+        result=self.call('reimbursement',[entry]*11,records=records,options={'company':'选定合成主体','account':'0012345678901234567890'})
+        self.assertTrue(result['ok'],result);self.assertEqual(result['total'],'139.05');self.assertEqual(result['recordCount'],11)
+        self.assertEqual(result['outputs'],['费用报销单.xlsx']);self.assertFalse((self.root/'费用报销单.pdf').exists())
+        book=load_workbook(self.root/'费用报销单.xlsx');sheet=book.active
+        self.assertEqual(sheet.title,'报销单');self.assertEqual(sheet['B1'].value,'选定合成主体')
+        self.assertEqual(sheet['I4'].value,'0012345678901234567890');self.assertEqual(sheet['I4'].data_type,'s')
+        self.assertEqual(sheet['F7'].value,'12345678901234567890');self.assertEqual(sheet['P7'].value,'12345678901234567890')
+        self.assertEqual(sheet['I7'].value,15.45);self.assertEqual(sheet['I7'].data_type,'n')
+        self.assertEqual(sheet['P3'].value,139.05);self.assertEqual(sheet['P12'].value,154.5)
+        self.assertEqual(sheet['I22'].value,-15.45);self.assertEqual(sheet['P27'].value,-15.45)
+        self.assertIn('B1:U1',str(sheet.merged_cells));self.assertIn('B14:U14',str(sheet.merged_cells))
+        self.assertEqual(sheet.page_setup.orientation,'landscape');self.assertEqual([b.id for b in sheet.row_breaks.brk],[15])
+        self.assertTrue(sheet['I7'].comment);self.assertFalse(any(c.data_type=='f' for row in sheet for c in row));book.close()
+
     def test_reimbursement_missing_total_refused(self):
         path=self.pdf();entry=self.entry(path);records=self.call('recognize',[entry])['records'];records[0]['fields']['total']=''
         result=self.call('reimbursement',[entry],records=records,options={});self.assertFalse(result['ok']);self.assertFalse((self.root/'费用报销单.pdf').exists())
@@ -68,7 +86,7 @@ class DataTest(unittest.TestCase):
         from pypdf import PdfReader
         path=self.pdf();entry=self.entry(path);records=self.call('recognize',[entry]*11)['records']
         records[-1]['fields'].update(amount='-15.00',tax='-0.45',total='-15.45')
-        result=self.call('reimbursement',[entry]*11,records=records,options={'reason':'合成中文事由，验证分页和负数金额','summaries':False})
+        result=self.call('reimbursement',[entry]*11,records=records,options={'format':'pdf','reason':'合成中文事由，验证分页和负数金额','summaries':False})
         self.assertTrue(result['ok'],result);self.assertEqual(result['total'],'139.05');pdf=PdfReader(self.root/'费用报销单.pdf');self.assertEqual(len(pdf.pages),5)
         self.assertIn('154.50',pdf.pages[0].extract_text());self.assertIn('-15.45',pdf.pages[1].extract_text())
     def test_xlsx_independent_reader_cell_contract(self):

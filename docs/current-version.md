@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据反馈第二轮实施中
+
+Issue122：用户要求四组操作独立、报销默认 Excel、取消强制核对和底部冗余结果区。新树 invoice-batch-feedback-20261105，base/rollback 6a4bf11d38f22bb3f56ca0e15781524204360628，拟检查点 checkpoint/20261105-invoice-reimbursement-xlsx。依赖 PR169/171，新 Draft PR 目标 codex/invoice-batch-completion-20261104；不合 main、不替换统一外测包。
+
+本阶段完成默认 Excel 报销后端：按用户私有参考结构生成双栏、每页十条明细、汇总和审批区，号码/账号保留文本，金额为数值；可显式选择 PDF 附票。真实样本仅本地只读分析，提交均为合成数据。实际包02的 Python/parser/dependencies 运行源码定向测试12项通过；首次测试发现新增测试文本通过 PowerShell 管道编码损坏及旧测试未指定 PDF，已修正后重跑。尚未新编译、视觉验收或交付，不能把数据测试当界面通过。
+
+Runtime unchanged:516c6882e841e8c1ff126007cca07d2f5eb06a2a；包02及 manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda 保留。下一步实现独立控件、直接生成及企业抬头选择，随后编译、评审和新包验收。新阶段截图0张，旧14捕获/13最终态保留。
+
 ## 2026-11-05 票据完整功能02内部验收交付（当前模块入口）
 
 Issue118 / Draft PR171，依赖PR169，拟文档检查点`checkpoint/20261105-invoice-batch-complete-delivery`，base/文档回退67d0dd89217683f75f8b398953a6bacdf4571ce9。当前仅票据独立内部验收，未合main或外发；统一外测0.4.2.1104及Setup入口不变，本包不含main9bd的新年薪/客户整合。用户本阶段验收待反馈，不能把原进销项验收扩大到本阶段。
