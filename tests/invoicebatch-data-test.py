@@ -82,6 +82,20 @@ class DataTest(unittest.TestCase):
     def test_reimbursement_missing_total_refused(self):
         path=self.pdf();entry=self.entry(path);records=self.call('recognize',[entry])['records'];records[0]['fields']['total']=''
         result=self.call('reimbursement',[entry],records=records,options={});self.assertFalse(result['ok']);self.assertFalse((self.root/'费用报销单.pdf').exists())
+    def test_excel_wrapping_repaginates_without_dropping_records(self):
+        from openpyxl import load_workbook
+        path=self.pdf();entry=self.entry(path);records=self.call('recognize',[entry]*10)['records']
+        for index,r in enumerate(records):
+            r['fields']['number']='123456789012345678%02d'%index;r['items']=[dict(name='用于验证完整换行的较长报销项目名称')]
+        result=self.call('reimbursement',[entry]*10,records=records,options={});self.assertTrue(result['ok'],result)
+        book=load_workbook(self.root/'费用报销单.xlsx');sheet=book.active
+        self.assertEqual(len(sheet.row_breaks.brk),1);self.assertGreater(sheet.row_dimensions[7].height,33)
+        numbers=[c.value for row in sheet for c in row if isinstance(c.value,str) and c.value.startswith('123456789012345678')]
+        self.assertEqual(sorted(numbers),sorted(r['fields']['number'] for r in records));book.close()
+        (self.root/'费用报销单.xlsx').unlink()
+        records[0]['items']=[dict(name='过长概要'*100)]
+        result=self.call('reimbursement',[entry]*10,records=records,options={});self.assertFalse(result['ok']);self.assertFalse((self.root/'费用报销单.xlsx').exists())
+        result=self.call('reimbursement',[entry]*10,records=records,options={'summaries':False});self.assertTrue(result['ok'],result);self.assertEqual(result['recordCount'],10)
     def test_reimbursement_pagination_and_red_record(self):
         from pypdf import PdfReader
         path=self.pdf();entry=self.entry(path);records=self.call('recognize',[entry]*11)['records']

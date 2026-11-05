@@ -27,6 +27,7 @@
 #include <QTemporaryFile>
 #include <QGroupBox>
 #include <QRadioButton>
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QHideEvent>
 #include <QDragEnterEvent>
@@ -54,12 +55,13 @@ public:
     explicit InvoiceProcessingPdfPanel(QWidget* parent = nullptr) : QWidget(parent) {
         tasks = new InvoiceBatchTasks(this);
         reimbursementOptions.insert("date",QDate::currentDate().toString("yyyy-MM-dd"));
+        reimbursementOptions.insert("format","xlsx");reimbursementOptions.insert("landscape",true);
         setObjectName("invoicePdfPanel");
         setAcceptDrops(true);
         auto* layout = new QVBoxLayout(this);
         layout->setContentsMargins(8, 8, 8, 8);
         layout->setSpacing(8);
-        auto* heading = new QLabel(QStringLiteral("电子票据批量处理 · PDF 文件合并打印"), this);
+        auto* heading = new QLabel(QStringLiteral("电子票据批量处理"), this);
         layout->addWidget(heading);
         auto* actions = new QHBoxLayout;
         select = new QPushButton(QStringLiteral("选择电子发票文件（支持多选）"), this);
@@ -80,7 +82,7 @@ public:
         layout->addLayout(queueActions);
         table = new QTableWidget(0, 6, this);
         table->setObjectName("invoiceBatchFilesTable");
-        table->setHorizontalHeaderLabels({QStringLiteral("参与 / 序号"), QStringLiteral("文件类型"), QStringLiteral("文件名"), QStringLiteral("页数"), QStringLiteral("文件路径"), QStringLiteral("检查状态")});
+        table->setHorizontalHeaderLabels({QStringLiteral("合并 / 序号"), QStringLiteral("文件类型"), QStringLiteral("文件名"), QStringLiteral("页数"), QStringLiteral("文件路径"), QStringLiteral("检查状态")});
         table->setSelectionBehavior(QAbstractItemView::SelectRows);
         table->setSelectionMode(QAbstractItemView::ExtendedSelection);
         table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
@@ -118,19 +120,24 @@ public:
         merge = new QPushButton(QStringLiteral("生成合并文件"), this); merge->setEnabled(false); mergeLayout->addWidget(merge);
         groups->addWidget(mergeGroup, 1);
         auto* reimbursementGroup=new QGroupBox(QStringLiteral("一键生成报销单"),this);reimbursementGroup->setObjectName("invoiceBatchReimbursementGroup");auto* reimbursementLayout=new QVBoxLayout(reimbursementGroup);
-        auto* reimbursementNote=new QLabel(QStringLiteral("报销封面 + 四张一页附票；重复票默认计入。"));reimbursementNote->setWordWrap(true);reimbursementLayout->addWidget(reimbursementNote);reimbursementLayout->addStretch();
-        reimbursementSettingsButton=new QPushButton(QStringLiteral("报销单信息设置"));reimbursementButton=new QPushButton(QStringLiteral("生成报销单"));reimbursementLayout->addWidget(reimbursementSettingsButton);reimbursementLayout->addWidget(reimbursementButton);
+        auto* directionRow=new QHBoxLayout;auto* directionGroup=new QButtonGroup(this);
+        for(int i=0;i<2;++i){auto* radio=new QRadioButton(i==0?QStringLiteral("横向排版"):QStringLiteral("纵向排版"),reimbursementGroup);radio->setObjectName(i==0?"invoiceReimbursementLandscape":"invoiceReimbursementPortrait");directionGroup->addButton(radio);radio->setChecked(i==0);directionRow->addWidget(radio);connect(radio,&QRadioButton::clicked,this,[this,i]{reimbursementOptions.insert("landscape",i==0);});}reimbursementLayout->addLayout(directionRow);
+        reimbursementSettingsButton=new QPushButton(QStringLiteral("报销单信息设置"));reimbursementLayout->addWidget(reimbursementSettingsButton);
+        auto* summary=new QCheckBox(QStringLiteral("显示每张发票概要"));summary->setChecked(true);reimbursementLayout->addWidget(summary);connect(summary,&QCheckBox::toggled,this,[this](bool checked){reimbursementOptions.insert("summaries",checked);});
+        auto* formatGroup=new QButtonGroup(this);
+        for(int i=0;i<2;++i){auto* radio=new QRadioButton(i==0?QStringLiteral("Excel 报销单"):QStringLiteral("PDF 报销单（附发票）"),reimbursementGroup);radio->setObjectName(i==0?"invoiceReimbursementXlsx":"invoiceReimbursementPdf");formatGroup->addButton(radio);radio->setChecked(i==0);reimbursementLayout->addWidget(radio);connect(radio,&QRadioButton::clicked,this,[this,i]{reimbursementOptions.insert("format",i==0?"xlsx":"pdf");});}
+        reimbursementLayout->addStretch();reimbursementButton=new QPushButton(QStringLiteral("生成报销单"));reimbursementLayout->addWidget(reimbursementButton);
         reimbursed=new QCheckBox(QStringLiteral("本批已报销（人工登记）"));reimbursementLayout->addWidget(reimbursed);groups->addWidget(reimbursementGroup,1);
         connect(reimbursementSettingsButton,&QPushButton::clicked,this,[this]{InvoiceBatchReimbursementSettings(this,reimbursementOptions);});
-        connect(reimbursementButton,&QPushButton::clicked,this,[this]{if(batchRecords.isEmpty())Recognize("reimbursement");else ExportData("reimbursement");});
+        connect(reimbursementButton,&QPushButton::clicked,this,[this]{Recognize("reimbursement");});
         auto* excelGroup = new QGroupBox(QStringLiteral("全量导出 Excel"),this);excelGroup->setObjectName("invoiceBatchExcelGroup");
         auto* excelLayout = new QVBoxLayout(excelGroup);excelLayout->setSpacing(4);
-        auto* excelNote = new QLabel(QStringLiteral("一条导入记录一行，商品横向展开；未识别字段留空待核对。"));excelNote->setWordWrap(true);excelLayout->addWidget(excelNote);excelLayout->addStretch();
-        reviewButton = new QPushButton(QStringLiteral("识别 / 核对票据"));excelSettingsButton = new QPushButton(QStringLiteral("字段 / 自定义列设置"));excelButton = new QPushButton(QStringLiteral("导出 Excel"));
-        excelLayout->addWidget(reviewButton);excelLayout->addWidget(excelSettingsButton);excelLayout->addWidget(excelButton);groups->addWidget(excelGroup,1);
-        connect(reviewButton,&QPushButton::clicked,this,[this]{Recognize(QString());});
-        connect(excelSettingsButton,&QPushButton::clicked,this,[this]{InvoiceBatchExcelSettings(this,excelOptions);});
-        connect(excelButton,&QPushButton::clicked,this,[this]{if(batchRecords.isEmpty())Recognize("excel");else ExportData("excel");});
+        for(int i=0;i<3;++i){auto* button=new QPushButton(QStringList{QStringLiteral("传统电票（29项）设置"),QStringLiteral("数电票（19项）设置"),QStringLiteral("自定义列设置")}.at(i));excelSettingsButtons.append(button);excelLayout->addWidget(button);connect(button,&QPushButton::clicked,this,[this,i]{InvoiceBatchExcelSettings(this,excelOptions,i);});}
+        auto* itemGroup=new QButtonGroup(this);
+        for(int i=0;i<2;++i){auto* radio=new QRadioButton(i==0?QStringLiteral("导出全部商品"):QStringLiteral("只导出首项商品"),excelGroup);radio->setObjectName(i==0?"invoiceExcelAllItems":"invoiceExcelFirstItem");itemGroup->addButton(radio);radio->setChecked(i==0);excelLayout->addWidget(radio);connect(radio,&QRadioButton::clicked,this,[this,i]{excelOptions.insert("allItems",i==0);});}
+        excelLayout->addStretch();excelButton=new QPushButton(QStringLiteral("导出 Excel"));excelLayout->addWidget(excelButton);groups->addWidget(excelGroup,1);
+        reviewButton=new QPushButton(QStringLiteral("修正识别信息（可选）"),this);queueActions->insertWidget(3,reviewButton);connect(reviewButton,&QPushButton::clicked,this,[this]{Recognize(QString());});
+        connect(excelButton,&QPushButton::clicked,this,[this]{Recognize("excel");});
         auto* convertGroup=new QGroupBox(QStringLiteral("批量转格式"),this);convertGroup->setObjectName("invoiceBatchConvertGroup");auto* convertLayout=new QVBoxLayout(convertGroup);
         imageSize=new QComboBox;imageSize->addItems({QStringLiteral("大尺寸 · 宽2382像素"),QStringLiteral("小尺寸 · 宽1191像素")});convertLayout->addWidget(imageSize);
         imageFormat=new QComboBox;imageFormat->addItems({"PNG","JPEG"});convertLayout->addWidget(imageFormat);
@@ -141,15 +148,9 @@ public:
         layout->addLayout(groups);
         status = new QLabel(QStringLiteral("请选择 PDF 票据，每批最多 100 个文件、200 页。"), this);
         status->setObjectName("invoicePdfStatus"); status->setTextFormat(Qt::PlainText); status->setWordWrap(true); layout->addWidget(status);
-        auto* resultRow = new QHBoxLayout;
-        progress = new QProgressBar(this); progress->setObjectName("invoiceBatchProgress"); progress->setRange(0, 1); progress->setValue(0);
-        openFile = new QPushButton(QStringLiteral("打开文件"), this); openFolder = new QPushButton(QStringLiteral("打开目录"), this);
-        openFile->setEnabled(false); openFolder->setEnabled(false);
-        resultRow->addWidget(progress, 1); resultRow->addWidget(openFile); resultRow->addWidget(openFolder); layout->addLayout(resultRow);
-        connect(openFile, &QPushButton::clicked, this, [this] { OpenResult(false); });
-        connect(openFolder, &QPushButton::clicked, this, [this] { OpenResult(true); });
-        auto* limits = new QLabel(QStringLiteral("合并和图片按列表勾选；报销/Excel可在核对窗口调整参与记录。OFD转换按钮另选OFD文件。"), this);
-        limits->setWordWrap(true); layout->addWidget(limits);
+        // Operational feedback stays above the list; no persistent generated-file area.
+        layout->removeWidget(status);layout->insertWidget(3,status);
+        progress=new QProgressBar(this);progress->setObjectName("invoiceBatchProgress");progress->setRange(0,1);progress->setValue(0);progress->hide();layout->insertWidget(4,progress);
         auto* authorizationTimer = new QTimer(this);
         authorizationTimer->setInterval(100);
         connect(authorizationTimer, &QTimer::timeout, this, [this] {
@@ -169,8 +170,10 @@ public:
         connect(table, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* item) {
             if (changingRows || item->column() != 0 || !inspected) return;
             included[item->row()] = item->checkState() == Qt::Checked;
-            Cancel(QString()); batchRecords=QJsonArray(); reimbursed->setChecked(false); lastOutput.clear(); openFile->setEnabled(false); openFolder->setEnabled(false);
-            status->setText(SelectionSummary());
+            // A merge-only selection change must not discard financial edits or
+            // cancel an independent reimbursement/Excel/image snapshot.
+            if(process)Cancel(QString());else Refresh();
+            if(!tasks->Busy())status->setText(SelectionSummary());
         });
         connect(up, &QPushButton::clicked, this, [this] { MoveSelected(-1); });
         connect(down, &QPushButton::clicked, this, [this] { MoveSelected(1); });
@@ -200,7 +203,7 @@ public:
     void SetQueue(const QStringList& value, const QList<bool>& choices) {
         changingRows = true; inspected = false;
         Cancel(QString()); batchRecords=QJsonArray(); reimbursed->setChecked(false); files = value; included = choices; hashes = QJsonArray(); pageCounts.clear(); fileBytes.clear();
-        lastOutput.clear(); openFile->setEnabled(false); openFolder->setEnabled(false);
+        lastOutput.clear();
         Refresh(); table->setRowCount(files.size());
         for (int row = 0; row < files.size(); ++row) {
             QFileInfo info(files.at(row));
@@ -230,7 +233,7 @@ protected:
     void hideEvent(QHideEvent* event) override { if (completionPrompt) completionPrompt->reject(); if (IsBusy()) Cancel(QStringLiteral("已停止处理，未发布输出文件。")); QWidget::hideEvent(event); }
 private:
     QJsonArray BatchInputs() const {
-        QJsonArray inputs;for(int row=0;row<files.size();++row)if(included.value(row)&&!hashes.at(row).toString().isEmpty())inputs.append(QJsonObject{{"path",QFileInfo(files[row]).absoluteFilePath()},{"sha256",hashes.at(row)},{"sourceIndex",row}});return inputs;
+        QJsonArray inputs;for(int row=0;row<files.size();++row)if(row<hashes.size()&&!hashes.at(row).toString().isEmpty())inputs.append(QJsonObject{{"path",QFileInfo(files[row]).absoluteFilePath()},{"sha256",hashes.at(row)},{"sourceIndex",row}});return inputs;
     }
     void DataTask(QJsonObject request,const std::function<void(const QJsonObject&,const QString&)>& done) {
         if(IsBusy()||!Allowed())return;
@@ -241,18 +244,20 @@ private:
             [this](const QString& error){progress->setRange(0,1);progress->setValue(0);progress->setFormat(QStringLiteral("未完成"));Refresh();status->setText(error);});Refresh();
     }
     void Recognize(const QString& next) {
-        if(!CanMerge()||IsBusy()||!Allowed())return;
-        if(!batchRecords.isEmpty()&&RecordsCurrent()) { ReviewRecords(batchRecords,next);return; }
+        if(!CanProcessAll()||IsBusy()||!Allowed())return;
+        if(!batchRecords.isEmpty()&&RecordsCurrent()) { if(next.isEmpty())ReviewRecords(batchRecords,next);else ExportData(next);return; }
         batchRecords=QJsonArray();
         const QJsonArray inputs=BatchInputs();
         DataTask(QJsonObject{{"operation","recognize"},{"inputs",inputs}},[this,next](const QJsonObject& result,const QString&){
-            ReviewRecords(result.value("records").toArray(),next);
+            batchRecords=result.value("records").toArray();batchAuthorization=authorization;batchRevision=authorization->Revision();
+            for(const auto& value:batchRecords){const auto record=value.toObject();const int row=record.value("sourceIndex").toInt(-1);if(row<0||row>=table->rowCount())continue;QStringList warnings;for(const auto& warning:record.value("warnings").toArray())warnings.append(warning.toString());table->item(row,5)->setText(warnings.isEmpty()?QStringLiteral("已识别"):warnings.join(QStringLiteral("；")));table->item(row,5)->setToolTip(warnings.join('\n'));}
+            if(next.isEmpty())ReviewRecords(batchRecords,next);else ExportData(next);
         });
     }
     void ReviewRecords(const QJsonArray& records,const QString& next) {
-            const quint64 token=sequence;InvoiceBatchReview review(records,this);
+            const quint64 token=sequence;InvoiceBatchReview review(records,this,true);
             if(review.exec()==QDialog::Accepted && token==sequence && JobAuthorized()){
-                batchRecords=review.Records();batchAuthorization=authorization;batchRevision=authorization->Revision();status->setText(QStringLiteral("已保留本次核对结果；导出前仍可调整参与记录。"));
+                batchRecords=review.Records();batchAuthorization=authorization;batchRevision=authorization->Revision();status->setText(QStringLiteral("已保留修正信息；报销和 Excel 默认使用全部导入票据。"));
                 if(!next.isEmpty())ExportData(next);
             }else status->setText(QStringLiteral("已取消采用核对结果。"));
     }
@@ -260,19 +265,26 @@ private:
         if(IsBusy()||batchRecords.isEmpty()||!Allowed())return;
         if(!RecordsCurrent()){batchRecords=QJsonArray();Recognize(operation);return;}
         const quint64 before=sequence;
+        QJsonObject options=operation=="reimbursement"?reimbursementOptions:excelOptions;
+        if(operation=="reimbursement"){
+            QStringList companies;for(const auto& value:batchRecords){const QString name=value.toObject().value("fields").toObject().value("buyer").toString().trimmed();if(!name.isEmpty()&&!companies.contains(name))companies.append(name);}
+            QString company=options.value("company").toString();
+            if(!InvoiceBatchChooseCompany(this,companies,company)||before!=sequence||!RecordsCurrent())return;
+            options.insert("company",company);
+        }
         const QString folder=QFileDialog::getExistingDirectory(this,QStringLiteral("选择保存文件夹"));
         if(folder.isEmpty()||before!=sequence||!Allowed())return;
-        QJsonArray inputs;for(const auto& value:batchRecords){const auto record=value.toObject();inputs.append(QJsonObject{{"path",record.value("path")},{"sha256",record.value("sha256")},{"sourceIndex",record.value("sourceIndex")}});}
-        DataTask(QJsonObject{{"operation",operation},{"inputs",inputs},{"records",batchRecords},{"destinationDirectory",folder},{"options",operation=="reimbursement"?reimbursementOptions:excelOptions}},[this](const QJsonObject&,const QString& path){
+        QJsonArray inputs,records;for(const auto& value:batchRecords){auto record=value.toObject();record.insert("included",true);records.append(record);inputs.append(QJsonObject{{"path",record.value("path")},{"sha256",record.value("sha256")},{"sourceIndex",record.value("sourceIndex")}});}
+        DataTask(QJsonObject{{"operation",operation},{"inputs",inputs},{"records",records},{"destinationDirectory",folder},{"options",options}},[this](const QJsonObject&,const QString& path){
             ShowGenerated(path);
         });
     }
     void ShowGenerated(const QString& path) {
-        lastOutput=path;openFile->setEnabled(true);openFolder->setEnabled(true);status->setText(QStringLiteral("已生成：%1").arg(path));const quint64 token=sequence;
+        lastOutput=path;status->setText(QStringLiteral("处理完成。"));const quint64 token=sequence;
         completionPrompt=InvoiceBatchAskOpen(this,path,[this,token,path]{return token==sequence&&JobAuthorized()&&lastOutput==path;},[this]{OpenResult(false);});
     }
     void ConvertImages() {
-        if(IsBusy()||!CanMerge()||!Allowed())return;const quint64 before=sequence;
+        if(IsBusy()||!CanProcessAll()||!Allowed())return;const quint64 before=sequence;
         const QString folder=QFileDialog::getExistingDirectory(this,QStringLiteral("选择图片保存文件夹"));if(folder.isEmpty()||sequence!=before||!Allowed())return;
         const QJsonObject options{{"large",imageSize->currentIndex()==0},{"format",imageFormat->currentText()},{"crop",imageCrop->isChecked()}};
         DataTask(QJsonObject{{"operation","images"},{"inputs",BatchInputs()},{"destinationDirectory",folder},{"options",options}},[this](const QJsonObject&,const QString& path){ShowGenerated(path);});
@@ -324,9 +336,13 @@ private:
     bool CanMerge() const { int pages; qint64 bytes; return inspected && SelectedCount(&pages, &bytes) > 0 && pages <= 200 && bytes <= 100 * 1024 * 1024; }
     QString SelectionSummary() const {
         int pages; const int count = SelectedCount(&pages);
-        return QStringLiteral("本次参与 %1 个文件、%2 页；不参与 %3 项（错误或未勾选），错误行保留。请核对首列勾选；最多 200 页 / 100 MB。").arg(count).arg(pages).arg(files.size() - count);
+        return QStringLiteral("合并勾选 %1 个文件、%2 页，排除 %3 项。报销、Excel、图片使用全部导入文件；有错误请先移除或重新导入。最多 200 页 / 100 MB。").arg(count).arg(pages).arg(files.size() - count);
     }
-    void Refresh() { const bool busy=IsBusy();select->setEnabled(!busy); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(busy); merge->setEnabled(CanMerge() && !busy); merge->setText(QStringLiteral("生成合并文件（%1 项）").arg(SelectedCount())); remove->setEnabled(!files.isEmpty()); up->setEnabled(!busy && files.size() > 1); down->setEnabled(!busy && files.size() > 1);reviewButton->setEnabled(!busy&&Allowed()&&CanMerge());excelButton->setEnabled(!busy&&Allowed()&&CanMerge());excelSettingsButton->setEnabled(!busy);reimbursementButton->setEnabled(!busy&&Allowed()&&CanMerge());reimbursementSettingsButton->setEnabled(!busy);reimbursed->setEnabled(!busy&&!files.isEmpty());imageButton->setEnabled(!busy&&CanMerge());imageSize->setEnabled(!busy);imageFormat->setEnabled(!busy);imageCrop->setEnabled(!busy);ofdButton->setEnabled(!busy&&Allowed()); }
+    bool CanProcessAll() const {
+        if(!inspected||files.isEmpty()||hashes.size()!=files.size())return false;
+        int pages=0;qint64 bytes=0;for(int i=0;i<files.size();++i){if(hashes[i].toString().size()!=64)return false;pages+=pageCounts.value(i);bytes+=fileBytes.value(i);}return pages<=200&&bytes<=100*1024*1024;
+    }
+    void Refresh() { const bool busy=IsBusy();select->setEnabled(!busy); clear->setEnabled(!files.isEmpty()); cancel->setEnabled(busy); merge->setEnabled(CanMerge() && !busy); merge->setText(QStringLiteral("生成合并文件（%1 项）").arg(SelectedCount())); remove->setEnabled(!files.isEmpty()); up->setEnabled(!busy && files.size() > 1); down->setEnabled(!busy && files.size() > 1);reviewButton->setEnabled(!busy&&Allowed()&&CanProcessAll());excelButton->setEnabled(!busy&&Allowed()&&CanProcessAll());for(auto* button:excelSettingsButtons)button->setEnabled(!busy);reimbursementButton->setEnabled(!busy&&Allowed()&&CanProcessAll());reimbursementSettingsButton->setEnabled(!busy);reimbursed->setEnabled(!busy&&!files.isEmpty());imageButton->setEnabled(!busy&&Allowed()&&CanProcessAll());progress->setVisible(busy);imageSize->setEnabled(!busy);imageFormat->setEnabled(!busy);imageCrop->setEnabled(!busy);ofdButton->setEnabled(!busy&&Allowed()); }
     void Stop() {
         tasks->Cancel();
         if (completionPrompt) completionPrompt->reject();
@@ -409,8 +425,8 @@ private:
                 message = inspected ? SelectionSummary() : QStringLiteral("检查结果无效，请重新检查。");
             } else {
                 ok = Publish(temporaryOutput);
-                if (ok) { lastOutput = destination; openFile->setEnabled(true); openFolder->setEnabled(true); }
-                message = ok ? QStringLiteral("已生成：%1").arg(destination) : QStringLiteral("保存失败：目录不可写或目标文件已存在。");
+                if (ok) { lastOutput = destination; }
+                message = ok ? QStringLiteral("处理完成。") : QStringLiteral("保存失败：目录不可写或目标文件已存在。");
                 if (ok && !result.value("cropResults").toArray().isEmpty()) {
                     int retained = 0;
                     QStringList summaries;
@@ -465,10 +481,10 @@ private:
     QComboBox *imageSize,*imageFormat;
     QCheckBox* imageCrop;
     QPushButton *imageButton,*ofdButton;
-    QPushButton *reviewButton,*excelButton,*excelSettingsButton;
+    QPushButton *reviewButton,*excelButton;
+    QList<QPushButton*> excelSettingsButtons;
     QPointer<QMessageBox> completionPrompt;
     QProgressBar* progress;
-    QPushButton *openFile, *openFolder;
     QProcess* process = nullptr;
     std::unique_ptr<QTemporaryDir> staging;
     quint64 sequence = 0;

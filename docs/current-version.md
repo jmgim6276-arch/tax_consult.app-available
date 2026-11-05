@@ -2,6 +2,10 @@
 
 ## 2026-11-05 票据反馈第二轮实施中
 
+更新检查点拟 checkpoint/20261105-invoice-feedback-direct，局部base/rollback 12ce3c24207f154716b35a28248be39e0e374af0；Draft PR175已建立，整阶段base6a4不变。四组控件独立、默认Excel/可选PDF、无强制核对、多企业抬头选择、底部结果区移除已实现。合并勾选不会清除财务修正；异常在列表提示，缺金额明确指出文件；企业选择取消或授权revision变化不继续保存。模块打包脚本获协调扩围，仅新增固定complete02父包选择，旧P0固定身份保留，无增量模式保留原607组件来源。
+
+本次实际Qt5.9/MinGW5.3 business_engine Release O2编译成功，普通/账号定向测试各19P无skip，独立reader13P，固定父包身份单测1P，手动设计检测[]。首Qt启动缺平台插件路径，修正测试环境后通过；首PowerShell构建包装返回1但EXE产生，随后用subprocess记录实际三构建exit0，不据旧包装结果冒称通过。本机Excel16只读导出初版横/纵样例各2页、原参考1页，文字和金额检查通过；新增长概要分页后最终样例及视觉待核。未捕获新图，已核定9图预算（5Qt/3输出/1私有参考），待固定身份批准一次执行。Runtime仍02，未制作/交付新包。下一步固定源码双轴评审、完整新包身份校验及9图验收；不替换统一版本。
+
 Issue122：用户要求四组操作独立、报销默认 Excel、取消强制核对和底部冗余结果区。新树 invoice-batch-feedback-20261105，base/rollback 6a4bf11d38f22bb3f56ca0e15781524204360628，拟检查点 checkpoint/20261105-invoice-reimbursement-xlsx。依赖 PR169/171，新 Draft PR 目标 codex/invoice-batch-completion-20261104；不合 main、不替换统一外测包。
 
 本阶段完成默认 Excel 报销后端：按用户私有参考结构生成双栏、每页十条明细、汇总和审批区，号码/账号保留文本，金额为数值；可显式选择 PDF 附票。真实样本仅本地只读分析，提交均为合成数据。实际包02的 Python/parser/dependencies 运行源码定向测试12项通过；首次测试发现新增测试文本通过 PowerShell 管道编码损坏及旧测试未指定 PDF，已修正后重跑。尚未新编译、视觉验收或交付，不能把数据测试当界面通过。

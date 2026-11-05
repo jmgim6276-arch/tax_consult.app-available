@@ -30,13 +30,23 @@ inline bool InvoiceBatchReimbursementSettings(QWidget* parent,QJsonObject& setti
     const QStringList keys={"company","person","department","date","reason","bank","account","approved"};
     const QStringList labels={QStringLiteral("公司名称"),QStringLiteral("报销人"),QStringLiteral("报销部门"),QStringLiteral("报销日期"),QStringLiteral("报销事由"),QStringLiteral("收款方开户银行"),QStringLiteral("收款方银行账号"),QStringLiteral("核定金额（可留空）")};
     for(int i=0;i<keys.size();++i){auto* edit=new QLineEdit(settings.value(keys[i]).toString(keys[i]=="date"?QDate::currentDate().toString("yyyy-MM-dd"):QString()));edit->setMaxLength(500);edits.insert(keys[i],edit);form->addRow(labels[i],edit);}
-    auto* summary=new QCheckBox(QStringLiteral("显示每张发票概要"));summary->setChecked(settings.value("summaries").toBool(true));layout->addWidget(summary);
-    auto* excel=new QCheckBox(QStringLiteral("同时生成 Excel 封面"));excel->setChecked(settings.value("excelCover").toBool());layout->addWidget(excel);
-    auto* landscape=new QCheckBox(QStringLiteral("横向排版（默认纵向）"));landscape->setChecked(settings.value("landscape").toBool());layout->addWidget(landscape);
     auto* note=new QLabel(QStringLiteral("申请金额按参与记录的价税合计汇总；重复票、购方异常默认计入。附件页数自动统计。核定金额和审批栏由人工填写，生成不代表已报销。"));note->setWordWrap(true);layout->addWidget(note);
     auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);layout->addWidget(buttons);QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
     if(dialog.exec()!=QDialog::Accepted)return false;
-    for(auto it=edits.begin();it!=edits.end();++it)settings.insert(it.key(),it.value()->text().trimmed());settings.insert("summaries",summary->isChecked());settings.insert("excelCover",excel->isChecked());settings.insert("landscape",landscape->isChecked());return true;
+    for(auto it=edits.begin();it!=edits.end();++it)settings.insert(it.key(),it.value()->text().trimmed());return true;
+}
+
+inline bool InvoiceBatchChooseCompany(QWidget* parent,const QStringList& companies,QString& company) {
+    if(companies.size()==1){company=companies.first();return true;}
+    if(companies.isEmpty())return true;
+    QDialog dialog(parent);dialog.setObjectName("invoiceBatchCompanyDialog");dialog.setWindowTitle(QStringLiteral("请选择报销企业主体"));dialog.resize(620,360);
+    auto* layout=new QVBoxLayout(&dialog);auto* note=new QLabel(QStringLiteral("票据包含多个购买方，请选择报销单抬头。全部导入票据仍计入金额；双击企业名称即可选择。"));note->setWordWrap(true);layout->addWidget(note);
+    auto* table=new QTableWidget(companies.size(),1,&dialog);table->setObjectName("invoiceBatchCompanyTable");table->setHorizontalHeaderLabels({QStringLiteral("购买方名称")});table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);table->setSelectionBehavior(QAbstractItemView::SelectRows);table->setSelectionMode(QAbstractItemView::SingleSelection);table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    for(int row=0;row<companies.size();++row){auto* item=new QTableWidgetItem(companies[row]);item->setToolTip(companies[row]);table->setItem(row,0,item);}layout->addWidget(table,1);
+    auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("选择"));buttons->button(QDialogButtonBox::Ok)->setEnabled(false);buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));layout->addWidget(buttons);
+    QObject::connect(table,&QTableWidget::itemSelectionChanged,&dialog,[table,buttons]{buttons->button(QDialogButtonBox::Ok)->setEnabled(table->currentRow()>=0);});
+    QObject::connect(table,&QTableWidget::cellDoubleClicked,&dialog,[&dialog](int,int){dialog.accept();});QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+    if(dialog.exec()!=QDialog::Accepted||table->currentRow()<0)return false;company=companies[table->currentRow()];return true;
 }
 
 inline QList<QPair<QString,QString>> InvoiceBatchFields(bool items=false) {
@@ -49,12 +59,13 @@ inline bool InvoiceBatchDigitalField(const QString& key) { return QString("numbe
 
 class InvoiceBatchReview : public QDialog {
 public:
-    explicit InvoiceBatchReview(const QJsonArray& input,QWidget* parent):QDialog(parent),records(input) {
+    explicit InvoiceBatchReview(const QJsonArray& input,QWidget* parent,bool allRecords=false):QDialog(parent),records(input) {
         setWindowTitle(QStringLiteral("核对票据信息"));resize(1060,640);auto* layout=new QVBoxLayout(this);
-        auto* note=new QLabel(QStringLiteral("重复票、购方不一致默认保留并计入。可修改识别结果、核对商品明细或取消参与；空白字段表示未识别，金额以原票为准。此处不是发票真伪查验。"));note->setWordWrap(true);layout->addWidget(note);
+        auto* note=new QLabel(allRecords?QStringLiteral("全部导入票据用于报销和 Excel，重复票、购方不一致也计入。此处可选修正票头和商品；空白字段表示未识别，金额以原票为准。需排除文件请返回列表移除。此处不是发票真伪查验。"):QStringLiteral("重复票、购方不一致默认保留并计入。可修改识别结果、核对商品明细或取消参与；空白字段表示未识别，金额以原票为准。此处不是发票真伪查验。"));note->setWordWrap(true);layout->addWidget(note);
         table=new QTableWidget(records.size(),InvoiceBatchFields().size()+4,this);table->setObjectName("invoiceBatchReviewTable");
         QStringList labels={QStringLiteral("参与"),QStringLiteral("已核对"),QStringLiteral("来源文件"),QStringLiteral("核对提示")};for(const auto& field:InvoiceBatchFields())labels<<field.second;
         table->setHorizontalHeaderLabels(labels);table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);table->setColumnWidth(2,180);table->setColumnWidth(3,230);layout->addWidget(table,1);
+        if(allRecords)table->setColumnHidden(0,true);
         for(int r=0;r<records.size();++r){const auto record=records[r].toObject();
             for(int c=0;c<2;++c){auto* item=new QTableWidgetItem;item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);item->setCheckState(record.value(c==0?"included":"reviewed").toBool(c==0)?Qt::Checked:Qt::Unchecked);table->setItem(r,c,item);}
             auto* source=new QTableWidgetItem(QFileInfo(record.value("path").toString()).fileName());source->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);source->setToolTip(record.value("path").toString());table->setItem(r,2,source);
@@ -80,7 +91,7 @@ private:
     QJsonArray records;QTableWidget* table;
 };
 
-inline bool InvoiceBatchExcelSettings(QWidget* parent,QJsonObject& settings){
+inline bool InvoiceBatchExcelSettings(QWidget* parent,QJsonObject& settings,int initialTab=0){
     QDialog dialog(parent);dialog.setWindowTitle(QStringLiteral("Excel 导出设置"));dialog.resize(760,580);auto* layout=new QVBoxLayout(&dialog);auto* tabs=new QTabWidget;layout->addWidget(tabs);
     QMap<QString,QList<QCheckBox*>> checks;
     for(const QString& kind:{QString("traditional"),QString("digital")}){auto* page=new QWidget;auto* column=new QVBoxLayout(page);auto* toggles=new QHBoxLayout;auto* all=new QPushButton(QStringLiteral("全选"));auto* none=new QPushButton(QStringLiteral("取消全选"));toggles->addWidget(all);toggles->addWidget(none);column->addLayout(toggles);auto* grid=new QGridLayout;column->addLayout(grid);int n=0;
@@ -92,9 +103,9 @@ inline bool InvoiceBatchExcelSettings(QWidget* parent,QJsonObject& settings){
     auto* buttonsRow=new QHBoxLayout;for(int i=0;i<3;++i){auto* b=new QPushButton(QStringList{QStringLiteral("新增"),QStringLiteral("删除所选"),QStringLiteral("清空")}.at(i));buttonsRow->addWidget(b);QObject::connect(b,&QPushButton::clicked,&dialog,[table,i]{if(i==0&&table->rowCount()<5){int r=table->rowCount();table->insertRow(r);for(int c=0;c<3;++c)table->setItem(r,c,new QTableWidgetItem);}else if(i==1&&table->currentRow()>=0)table->removeRow(table->currentRow());else if(i==2)table->setRowCount(0);});}col->addLayout(buttonsRow);
     table->setContextMenuPolicy(Qt::CustomContextMenu);QObject::connect(table,&QWidget::customContextMenuRequested,&dialog,[table](const QPoint& point){const int row=table->rowAt(point.y());if(row<0)return;QMenu menu(table);auto* remove=menu.addAction(QStringLiteral("删除此列"));if(menu.exec(table->viewport()->mapToGlobal(point))==remove)table->removeRow(row);});
     auto* before=new QCheckBox(QStringLiteral("自定义列放在发票字段之前"));before->setChecked(settings.value("customBefore").toBool());col->addWidget(before);tabs->addTab(custom,QStringLiteral("自定义列"));
-    auto* allItems=new QCheckBox(QStringLiteral("导出全部商品（取消则只导出首项）"));allItems->setChecked(settings.value("allItems").toBool(true));layout->addWidget(allItems);
+    tabs->setCurrentIndex(initialTab);
     auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);layout->addWidget(buttons);QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
     QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{QSet<QString> names;for(int r=0;r<table->rowCount();++r){const QString name=table->item(r,0)->text().trimmed(),width=table->item(r,1)->text().trimmed();bool ok=true;double w=width.isEmpty()?12:width.toDouble(&ok);if(name.isEmpty()||names.contains(name)||!ok||w<2||w>80){QMessageBox::warning(&dialog,QStringLiteral("请检查设置"),QStringLiteral("列名不能为空或重复，列宽须为2–80或留空。"));return;}names.insert(name);}dialog.accept();});
     if(dialog.exec()!=QDialog::Accepted)return false;
-    for(auto it=checks.begin();it!=checks.end();++it){QJsonArray list;for(auto* c:it.value())if(c->isChecked())list.append(c->property("field").toString());settings.insert(it.key(),list);}QJsonArray columns;for(int r=0;r<table->rowCount();++r)columns.append(QJsonObject{{"name",table->item(r,0)->text().trimmed()},{"width",table->item(r,1)->text().trimmed()},{"value",table->item(r,2)->text()}});settings.insert("custom",columns);settings.insert("customBefore",before->isChecked());settings.insert("allItems",allItems->isChecked());return true;
+    for(auto it=checks.begin();it!=checks.end();++it){QJsonArray list;for(auto* c:it.value())if(c->isChecked())list.append(c->property("field").toString());settings.insert(it.key(),list);}QJsonArray columns;for(int r=0;r<table->rowCount();++r)columns.append(QJsonObject{{"name",table->item(r,0)->text().trimmed()},{"width",table->item(r,1)->text().trimmed()},{"value",table->item(r,2)->text()}});settings.insert("custom",columns);settings.insert("customBefore",before->isChecked());return true;
 }

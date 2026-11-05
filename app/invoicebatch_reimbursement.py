@@ -1,5 +1,5 @@
 """Reimbursement cover and attachments from the same selected record snapshot."""
-import json,os,subprocess
+import json,os,subprocess,math,unicodedata
 from pathlib import Path
 from decimal import Decimal
 from xml.sax.saxutils import escape
@@ -7,10 +7,12 @@ from invoicebatch_model import decimal,validate_records
 
 def prepare(records,options):
     validate_records(records)
-    for r in records:
+    for index,r in enumerate(records,1):
         value=decimal(r['fields'].get('total',''))
         if r.get('requiresSplit') or value is None or value!=value.quantize(Decimal('.01')):
-            raise ValueError('参与票据存在缺失或无效价税合计，请先核对；同文件多票请拆分')
+            source=Path(r.get('path','')).name
+            if r.get('requiresSplit'):raise ValueError('第%d项（%s）包含多个票号，请拆分后重新导入。'%(index,source))
+            raise ValueError('第%d项（%s）缺少有效的两位小数价税合计，请在“修正识别信息”中填写该金额后重新生成。'%(index,source))
     total=sum((decimal(r['fields']['total']) for r in records),Decimal(0))
     if abs(total)>=Decimal('1e12'):raise ValueError('报销金额超过本次导出范围')
     approved=str(options.get('approved','')).strip()
@@ -90,7 +92,25 @@ def export_cover_excel(records,path,options,total):
     import xlsxwriter
     widths=[292,2891,658,402,512,2742,1828,3876,2489,914,2596,2891,768,402,402,2742,1865,4059,2489,914,2011]
     heights=[34,21,30,32,13,30,33,33,33,33,33,30,13,26,85]
-    groups=[records[i:i+10] for i in range(0,len(records),10)]
+    def text_height(value,left,right,font=12):
+        # Merged cells do not auto-fit in Excel. Reserve conservative wrapped
+        # line height, including explicit newlines, rather than clip the text.
+        capacity=max(1,sum(widths[left:right+1])/256*.82*11/font)
+        lines=sum(max(1,math.ceil(sum(2 if unicodedata.east_asian_width(c) in 'WF' else 1 for c in line)/capacity)) for line in str(value).split('\n'))
+        return lines*(font+4)+4
+    base_heights=list(heights)
+    for row,left,right,value in [(2,5,6,options.get('person','')),(2,8,10,options.get('department','')),(3,5,6,options.get('bank','')),(3,8,10,options.get('account','')),(3,15,20,options.get('reason',''))]:
+        base_heights[row]=max(base_heights[row],text_height(value,left,right))
+    groups=[];page_heights=[];group=[];current=list(base_heights)
+    if sum(current)>540:raise ValueError('报销信息超出版面，请缩短报销事由、部门或银行名称后重新生成。')
+    for index in range(0,len(records),2):
+        pair=records[index:index+2]
+        needed=max([33]+[text_height('、'.join(i.get('name','') for i in r.get('items',[])),1,4,11) for r in pair]) if options.get('summaries',True) else 33
+        if sum(base_heights)+needed-33>540:raise ValueError('第%d项附近的发票概要过长，请取消“显示每张发票概要”后重新生成；票据和金额仍全部计入。'%(index+1))
+        if len(group)==10 or sum(current)+needed-33>540:
+            groups.append(group);page_heights.append(current);group=[];current=list(base_heights)
+        current[6+len(group)//2]=needed;group.extend(pair)
+    if group:groups.append(group);page_heights.append(current)
     with xlsxwriter.Workbook(str(path),{'strings_to_formulas':False,'strings_to_urls':False}) as book:
         sheet=book.add_worksheet('报销单')
         common={'font_name':'楷体','font_size':12,'valign':'vcenter','align':'center','text_wrap':True,'border':1,'border_color':'#5B7690'}
@@ -105,7 +125,7 @@ def export_cover_excel(records,path,options,total):
         for col,width in enumerate(widths):sheet.set_column(col,col,width/256)
         for page,group in enumerate(groups):
             start=page*15
-            for row,height in enumerate(heights):sheet.set_row(start+row,height)
+            for row,height in enumerate(page_heights[page]):sheet.set_row(start+row,height)
             def merge(row,left,right,value='',fmt=text):
                 if left==right:sheet.write(start+row,left,value,fmt)
                 else:sheet.merge_range(start+row,left,start+row,right,value,fmt)
