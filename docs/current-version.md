@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮：纵向四合一（实施中）
+
+Issue124 / Draft PR177，拟checkpoint/20261105-invoice-fourup，base/rollback 86b7b14575ac5398ae171401ae5f4f18f9df23c7。仅perPage=4且纵向时按有效CropBox/Rotate后的宽高对横页追加90度旋转，保留纵页/原页/两拼/横向；原文件不写回。新worker定向几何先红后绿，独立pdfplumber验证混合尺寸、旋转、裁框、文字边界与方向；PDF报销附票smartCrop消费者通过。原合并11断言、批处理17测试通过，含批注/AP/表单多拼拒绝、裁切和哈希边界。API依据PDFium public/fpdf_edit.h。
+
+运行包仍a87；下一步受控替换新worker及UI构建、固定候选/视觉计划/独立复核。已有包入口和24次捕获保留，新产品捕获0，视觉pending。
+
+
 ## 2026-11-05 票据第三轮：纵向单栏报销（实施中）
 
 Issue124 / Draft PR177，拟checkpoint/20261105-invoice-portrait，base/rollback da72a6f0becde395c79a5b650ae4e6d4501c5c00。纵向XLSX独立23行单栏10票位、四行基本信息、两行审批，按用户XLS列宽/行高/合并区域实现；横向原模板保留。超长内容按高度分页/明确拒绝，金额与票号类型不变。独立reader回归1P覆盖11条含负值、页合计、文本票号、审批和来源批注；Excel16真实打印4票1页、11票2页，尚未新产品栅格捕获，视觉核验pending。私有证据invoice-feedback3-20261105/portrait-{4,11}.{xlsx,pdf}。

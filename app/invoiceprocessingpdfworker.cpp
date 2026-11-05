@@ -38,6 +38,7 @@ struct Api {
     void* (*loadPage)(void*, int) = nullptr;
     void (*closePage)(void*) = nullptr;
     int (*rotation)(void*) = nullptr;
+    void (*setRotation)(void*, int) = nullptr;
     int (*annotationCount)(void*) = nullptr;
     int (*objectCount)(void*) = nullptr;
     void* (*object)(void*, int) = nullptr;
@@ -74,6 +75,7 @@ struct Api {
         RESOLVE(loadPage, "FPDF_LoadPage");
         RESOLVE(closePage, "FPDF_ClosePage");
         RESOLVE(rotation, "FPDFPage_GetRotation");
+        RESOLVE(setRotation, "FPDFPage_SetRotation");
         RESOLVE(annotationCount, "FPDFPage_GetAnnotCount");
         RESOLVE(objectCount, "FPDFPage_CountObjects");
         RESOLVE(object, "FPDFPage_GetObject");
@@ -335,6 +337,17 @@ QJsonObject Process(const QJsonObject& request)
     }
     if (operation == "inspect") return QJsonObject{{"ok", true}, {"pages", pages}, {"files", details}};
     const bool landscape = request.value("landscape").toBool(false);
+    if (perPage == 4 && !landscape) {
+        for (int index = 0; index < pages; ++index) {
+            void* page = api.loadPage(merged.value, index);
+            if (!page) return Error(QStringLiteral("页面无法读取，未生成拼版。"));
+            // Width/height already include the source CropBox and Rotate.
+            // Only landscape pages need a quarter turn in portrait cells.
+            if (api.pageWidth(page) > api.pageHeight(page))
+                api.setRotation(page, (api.rotation(page) + 1) % 4);
+            api.closePage(page);
+        }
+    }
     Document imposed(api, perPage == 1 ? nullptr : api.nup(merged.value,
         landscape ? 842.0f : 595.0f, landscape ? 595.0f : 842.0f,
         perPage == 4 || (perPage == 2 && landscape) ? 2 : 1,
