@@ -109,6 +109,13 @@ def parse_document(document):
             region=[r for r in rows if issuer_row['y']<r['y']<total_row['y']]
             labels=[c for r in region for c in r['cells'] if compact(c['text']) in ('备','注','备注')]
             if labels:
+                # Only the left-aligned label column defines the margin;
+                # identical glyphs inside the body are ordinary remark text.
+                left=min(c['left'] for c in labels)
+                labels=[c for c in labels if abs(c['left']-left)<8]
+                label_text={compact(c['text']) for c in labels}
+                if not ('备注' in label_text or {'备','注'}<=label_text):labels=[]
+            if labels:
                 edge=max(c['right'] for c in labels)
                 content=[' '.join(c['text'].strip() for c in r['cells'] if c['left']>edge+2) for r in region]
                 remarks='\n'.join(t for t in content if t)
@@ -142,7 +149,13 @@ def parse_document(document):
                     values={key:'' for key,_ in ITEM}
                     fragments=[]
                     for cell in row['cells']:
-                        if fragments and 0<=cell['left']-fragments[-1]['right']<2:
+                        column=lambda c:sum((c['left']+c['right'])/2>b for b in bounds)
+                        same_column=fragments and column(fragments[-1])==column(cell)
+                        # A separately drawn trailing punctuation belongs to
+                        # the touching name, but numbers in adjacent columns
+                        # must never be glued even when their gap is tiny.
+                        name_suffix=fragments and columns[column(fragments[-1])][0]=='name' and re.fullmatch(r'[_/.,*()（）-]+',cell['text'])
+                        if fragments and (same_column or name_suffix) and 0<=cell['left']-fragments[-1]['right']<2:
                             fragments[-1]['text']+=cell['text'];fragments[-1]['right']=cell['right']
                         else:fragments.append(dict(cell))
                     for cell in fragments:

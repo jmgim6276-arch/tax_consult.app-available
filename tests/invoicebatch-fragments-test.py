@@ -5,6 +5,19 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app'))
 from invoicebatch_model import parse_document
 
 class FragmentTest(unittest.TestCase):
+    def test_adjacent_numbers_never_merge_across_columns(self):
+        cells=[]
+        for x,y,text,w in [(40,200,'项目名称',40),(295,200,'数量',10),(320,200,'单价',10),(400,200,'金额',20),(550,200,'税额',20),(40,180,'合成商品',40),(306,180,'1',6),(313,180,'12.00',25),(400,180,'12.00',25),(550,180,'0.00',25),(40,160,'合计',30)]:cells.append(dict(left=x,right=x+w,bottom=y,text=text))
+        item=parse_document(dict(pages=[dict(number=1,width=595,segments=cells)]))['items'][0]
+        self.assertEqual(item['quantity'],'1');self.assertEqual(item['price'],'12.00')
+
+    def test_remark_body_label_glyph_is_not_a_margin_label(self):
+        cells=[]
+        for x,y,text,w in [(40,108,'价税合计（大写）',120),(400,108,'（小写）¥10.00',100),(17,76,'备',8),(17,59,'注',8),(55,18,'开票人：合成丙',100)]:cells.append(dict(left=x,right=x+w,bottom=y,text=text))
+        for i,text in enumerate('请注意保存'):cells.append(dict(left=45+i*9,right=53+i*9,bottom=80,text=text))
+        f=parse_document(dict(pages=[dict(number=1,width=595,segments=cells)]))['fields']
+        self.assertEqual(f['remarks'].replace(' ',''),'请注意保存')
+
     def test_vertical_remarks_and_signatory_alias(self):
         cells=[]
         for x,y,text in [(40,108,'价税合计（大写）'),(400,108,'（小写）¥10.00'),(33,90,'收款人:合成甲;'),(114,90,'复核人:合成乙;'),(17,76,'备'),(17,59,'注'),(55,18,'开票人：合成丙')]:

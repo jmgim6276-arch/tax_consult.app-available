@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮：独立复核边界修复（候选pending）
+
+Issue124 / Draft PR177，拟checkpoint/20261105-invoice-fragment-boundaries，base/rollback 14da6f6184a068e7ed7f4bed3726221638457bf5。固定14da两轴：Standards无确定违规，Spec发现两P2，已用匿名反例先红后绿：相邻数量/单价不能跨列拼接；备注正文“注”不属于左侧标签。现在仅同列紧邻片段合并，名称尾部独立标点有限例外；备注标签限最左对齐列且须完整“备注”或成对“备/注”。匿名4P、原数据13P、原四票worker→XLSX独立readerP；普通/账号Qt各21P，三构建0。
+
+14da诊断包feedback3_01保留不交付：manifest439cddcc29e9c6700689ce1daf9e2ea18284e6e1f3502ac1c98c8bd2189e2d7b，EXE06a8c64ca1cb3632db9f379c1c9dd6e98382521134cd4a205efa353c95c47c49，6190项；worker4d3d6d9139f72de94913eaaaf0dbc7ceb014136a82ef3289127dd5531f905d3a。本次worker和模板未变，沿用几何/打印证据。运行当前仍用户旧a87包；新feedback3_02候选pending，待固定修复复核/完整包运行/视觉核准。新产品捕获0，累计24，不合main或发布。
+
+
 ## 2026-11-05 票据第三轮：受控完整包准备（候选pending）
 
 Issue124 / Draft PR177，拟checkpoint/20261105-invoice-feedback3-runtime，base/rollback 35259ce923626f0efd3f806cfe8953f7730f5b38；整阶段rollback936d7501ec1cacef772d762e6289119715b2371a。新增固定feedback02父包（a87、manifest d1eae1b7fe9d248671566167e92af6305379a564b74246029bc57bb30a8abdef、6190项），旧p0/complete02不改。新worker路径与独立expected SHA必须同时提供；复制后和封清单前分别核验；清单replacements记录worker。普通/账号Qt21P各、model2P/data13P、portrait1P、geometry两消费者1P、merge11断言/worker17P、package固定身份1P。门禁161链接10锚点通过，界面detector空结果。
