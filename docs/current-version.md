@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-05 独立票据02运行通过、OFD合成字距验收修正
+
+当前模块交付仍待最后视觉复核；拟检查点`checkpoint/20261105-invoice-batch-ofd-fixture`，base/局部回退516c6882e841e8c1ff126007cca07d2f5eb06a2a。本次仅测试与记录，Runtime unchanged:516c6882e841e8c1ff126007cca07d2f5eb06a2a。02完整包Caishui_20261105_invoice_batch_complete_02，manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda，EXE1a69596b66bada164baad383f435ddbc1ad26c9ad0f2bcefed9ac22dfac5b70d；运行前/后6190项均通过。实际EXE health/install均exit0，无开发Qt路径；两Qt测试exe首次缺Qt5Test.dll不能启动，保留runtime02失败记录，补仅测试工具依赖后普通/账号各17P。独立reader使用实际包parser/Python/Java/依赖目录16P（源码脚本与QRC同源），与实际EXE运行区分。像素P2及Standards已获协调独立续审关闭，516c Source checks41960060691 success。
+
+批准plan-v3的13张均一次捕获并逐张查看，index SHA31fbfda9164441a170f22f4d3c142c28882fd96688125de1dc124c3519791622。发现OFD样本叠字，旧文字提取/页数通过不能作为版式通过。固定2.5.1官方源包ofdrw-core TextCode.java说明DeltaX缺省为X方向无偏移，converter TextLayoutEngine亦按delta推进；独立pdfplumber测原PDF文字x0均42.519pt，与原样本未声明DeltaX相符。问题是合成输入未表达预期字距，本次未修改产品或猜测缺省字宽，也不称转换器修复。
+
+合成样本补显式Latin2.4mm/中文行4mm步进，新增独立PDF字符原点断言；旧样本真实红测第二字42.519 vs49.3228，修正后OFD2P通过。旧OFD/PDF/13图及红测均保留。实际02运行组件生成的新两页PDF每页36字形坐标逐个与独立预期相符，最小1页替换计划位于原artifact/ofd-spacing-fix/replacement-plan.json，尚未捕获，待协调核定；不能把样本修正扩大为真实供应商所有OFD兼容认证。
+
+下一步执行获批单页替换、fresh视觉复核、独立桌面入口与最终包复核，文档交付检查点继续保持运行source516c。统一0.4.2.1104/原Setup不变，01保留诊断，父04缓存漂移首证据与精确恢复快照继续保留。
+
 ## 2026-11-05 票据后续恢复与图片预算修复（当前模块入口）
 
 用户已恢复OFD后续验收与票据打包；本分支Issue118 / Draft PR171仍独立于main，依赖PR169，未合并或外发。协调核main为9bd2876d1a47378ca1816c61d9fc931765371662，当前统一外测版0.4.2.1104不变；本候选不含该main的新年薪/客户整合，不替换统一Setup或入口。以下为本模块当前权威状态；历史pending条目保留其当时证据。

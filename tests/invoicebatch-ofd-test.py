@@ -13,7 +13,7 @@ def synthetic_ofd(path,pages=2,extra=None):
       'Doc_0/PublicRes.xml':f'<ofd:Res xmlns:ofd="{ns}" BaseLoc="Res"><ofd:Fonts><ofd:Font ID="1" FontName="SimSun" FamilyName="宋体"/></ofd:Fonts><ofd:MultiMedias><ofd:MultiMedia ID="2" Type="Image" Format="PNG"><ofd:MediaFile>stamp.png</ofd:MediaFile></ofd:MultiMedia></ofd:MultiMedias></ofd:Res>',
       'Doc_0/Res/stamp.png':png.getvalue()}
     for i in range(pages):
-        entries[f'Doc_0/Pages/Page_{i}/Content.xml']=f'<ofd:Page xmlns:ofd="{ns}"><ofd:Area><ofd:PhysicalBox>0 0 210 100</ofd:PhysicalBox></ofd:Area><ofd:Content><ofd:Layer ID="{100+i}" Type="Body"><ofd:TextObject ID="{200+i}" Boundary="15 10 180 12" Font="1" Size="4"><ofd:TextCode X="0" Y="5">SYNTHETIC-INVOICE-000{i+1}</ofd:TextCode></ofd:TextObject><ofd:TextObject ID="{300+i}" Boundary="15 30 180 12" Font="1" Size="4"><ofd:TextCode X="0" Y="5">合成票据 12,000.00</ofd:TextCode></ofd:TextObject><ofd:ImageObject ID="{400+i}" ResourceID="2" Boundary="150 60 35 17.5" CTM="35 0 0 17.5 0 0"/></ofd:Layer></ofd:Content></ofd:Page>'
+        entries[f'Doc_0/Pages/Page_{i}/Content.xml']=f'<ofd:Page xmlns:ofd="{ns}"><ofd:Area><ofd:PhysicalBox>0 0 210 100</ofd:PhysicalBox></ofd:Area><ofd:Content><ofd:Layer ID="{100+i}" Type="Body"><ofd:TextObject ID="{200+i}" Boundary="15 10 180 12" Font="1" Size="4"><ofd:TextCode X="0" Y="5" DeltaX="2.4">SYNTHETIC-INVOICE-000{i+1}</ofd:TextCode></ofd:TextObject><ofd:TextObject ID="{300+i}" Boundary="15 30 180 12" Font="1" Size="4"><ofd:TextCode X="0" Y="5" DeltaX="4">合成票据 12,000.00</ofd:TextCode></ofd:TextObject><ofd:ImageObject ID="{400+i}" ResourceID="2" Boundary="150 60 35 17.5" CTM="35 0 0 17.5 0 0"/></ofd:Layer></ofd:Content></ofd:Page>'
     if extra:entries.update(extra)
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
         for name,value in entries.items():z.writestr(name,value.encode('utf8') if isinstance(value,str) else value)
@@ -30,11 +30,19 @@ class OfdTest(module.DataTest):
         with self.assertRaises(ValueError):inspect_ofd(path)
     def test_real_conversion_chinese_pages_and_stamp(self):
         from pypdf import PdfReader
+        import pdfplumber
         from PIL import Image
         path=synthetic_ofd(self.root/'synthetic.ofd');entry=self.entry(path);self.assertEqual(inspect_ofd(path),2)
         result=self.call('ofd',[entry]);self.assertTrue(result['ok'],result);pdf_path=self.root/result['outputs'][0];reader=PdfReader(pdf_path);self.assertEqual(len(reader.pages),2)
         for i,page in enumerate(reader.pages):
             text=''.join(page.extract_text().split());self.assertIn('SYNTHETIC-INVOICE-000'+str(i+1),text);self.assertIn('12,000.00',text);self.assertIn('合成票据',text);self.assertAlmostEqual(float(page.mediabox.width),210*72/25.4,places=1)
+        # Text extraction alone does not detect overprinted glyphs. Compare
+        # actual PDF glyph origins with the fixture's explicit OFD advances.
+        with pdfplumber.open(pdf_path) as geometry:
+            for page in geometry.pages:
+                for offset,length,advance in [(0,22,2.4),(22,14,4.0)]:
+                    for index,char in enumerate(page.chars[offset:offset+length]):
+                        self.assertAlmostEqual(char['x0'],(15+index*advance)*72/25.4,places=2)
         images=self.call('images',[self.entry(pdf_path)],options={'large':False,'format':'PNG','crop':False});self.assertTrue(images['ok'],images)
         with Image.open(self.root/images['outputs'][0]) as image:
             red=sum(1 for r,g,b in image.convert('RGB').getdata() if r>170 and g<100 and b<100);self.assertGreater(red,200)
