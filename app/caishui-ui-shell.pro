@@ -4,6 +4,7 @@ TEMPLATE = app
 HEADERS += propertyrentalpanel.h propertyrentalreport.h
 HEADERS += invoiceturnoverpanel.h
 HEADERS += contentcatalog.h contentsync.h
+HEADERS += adaptivewindow.h
 TARGET = caishui-ui-shell
 contains(CONFIG, report_test_entry) {
     !contains(CONFIG, business_engine): error(Report test entry requires business_engine)

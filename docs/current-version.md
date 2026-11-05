@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-05 桌面显示适配源码阶段（候选待验证）
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)；独立desktop-delivery-20261105，base/源码回退1fe15628be37961c6b8407a38ac8395e14285dbd，依赖PR174。检查点拟checkpoint/20261105-desktop-display-adaptation。修复主窗固定最小尺寸导致高DPI下超出工作区，增加按当前页画布、按需滚动、登录及过大弹窗适配；业务和账号授权逻辑保持原接口。详见[阶段记录](desktop-delivery-20261105.md)。
+
+Runtime pending:checkpoint/20261105-desktop-display-adaptation；新生产账号构建参数0.4.3.1105，未交付新完整包。已交付统一版仍9bd/0.4.2.1104及下方4dfde380清单，原Setup/ZIP和所有旧包保留。首轮10组模拟工作区几何与按钮可达检查通过；新增弹窗/跨屏检查与生产账号构建exit0，0新图，不称全屏幕或其他电脑均已验证。下一步完成源码提交/PR，再做原生入口、版本与手动检查更新；未合并main、部署或发布更新渠道。
+
 ## 2026-11-04 统一测试版0.4.2.1104已交付
 
 用户授权向他人测试分发，关联[Issue121](https://github.com/jmgim6276-arch/caishui-suiyue/issues/121)和[安装/验证记录](unified-tester-package-20261104.md)。固定业务源码9bd2876d1a47378ca1816c61d9fc931765371662/checkpoint/20261104-accepted-three-main-final；生产HTTPS https://scm.uf-tree.com，Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，无测试入口或本机服务。打包/文档head与产品源码分开；本交付检查点checkpoint/20261104-unified-tester-delivery，base/文档回退44bf4e93c9a28002353762fddfd88ca2526805cb。

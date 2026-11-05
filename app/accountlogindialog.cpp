@@ -2,6 +2,7 @@
 #include "accountclient.h"
 #include "accountpresentation.h"
 #include "accountwidget.h"
+#include "adaptivewindow.h"
 #include <QCheckBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -29,7 +30,10 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
 {
     setObjectName("accountLoginDialog"); setWindowTitle(QStringLiteral("财税分析工具 · 登录"));
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint); setModal(true); AccountPresentation::Style(this);
-    auto* outer=new QVBoxLayout(this); outer->setContentsMargins(32,24,32,20); outer->setSpacing(16);
+    auto* formContent=new QWidget(this); formContent->setObjectName("accountFormContent");
+    auto* outer=new QVBoxLayout(formContent); outer->setContentsMargins(32,24,32,20); outer->setSpacing(16);
+    auto* shell=new QVBoxLayout(this); shell->setContentsMargins(0,0,0,0);
+    shell->addWidget(AdaptiveWindow::Viewport(formContent,this,"accountFormViewport"));
     m_pages=new QStackedWidget(this); m_pages->setObjectName("accountLoginPages"); outer->addWidget(m_pages,1);
     m_loginPage=new QWidget(m_pages); m_pages->addWidget(m_loginPage);
     auto* login=new QVBoxLayout(m_loginPage); login->setContentsMargins(0,0,0,0); login->setSpacing(16);
@@ -87,12 +91,11 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
 
 void AccountLoginDialog::ShowForm(int index)
 {
-    layout()->setContentsMargins(index==2 ? 16 : 32,index==2 ? 12 : 24,index==2 ? 16 : 32,index==2 ? 12 : 20);
+    findChild<QWidget*>("accountFormContent")->layout()->setContentsMargins(index==2 ? 16 : 32,index==2 ? 12 : 24,index==2 ? 16 : 32,index==2 ? 12 : 20);
     m_status->setVisible(index!=2);
     m_password->clear(); m_registerPassword->clear(); m_confirm->clear(); m_pages->setCurrentIndex(index);
     m_login->setDefault(index==0); m_register->setDefault(index==1);
-    setMinimumSize(index==2 ? QSize(620,700) : QSize(460,580));
-    resize(index==2 ? QSize(620,760) : QSize(460,600));
+    AdaptiveWindow::Fit(this,index==2 ? QSize(620,760) : QSize(460,600));
     setWindowTitle(index==2 ? QStringLiteral("财税分析工具 · 账号与客服") : index==1 ? QStringLiteral("财税分析工具 · 注册") : QStringLiteral("财税分析工具 · 登录"));
 }
 

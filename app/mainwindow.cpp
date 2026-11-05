@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "reportcenterpage.h"
 #include "startupappearance.h"
+#include "adaptivewindow.h"
 
 #include "analysisworkspace.h"
 #include "modulecatalog.h"
@@ -201,12 +202,11 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     setObjectName("mainWindow");
     setWindowTitle(QStringLiteral("凯旋创智财税专家v3."));
     setWindowIcon(StartupAppearance::WindowIcon());
-    setMinimumSize(1248, 828);
-    resize(1248, 828);
+    AdaptiveWindow::Fit(this, QSize(1248, 828));
 
     QWidget* centralWidget = new QWidget(this);
     centralWidget->setObjectName("appRoot");
-    setCentralWidget(centralWidget);
+    setCentralWidget(AdaptiveWindow::Viewport(centralWidget, this, "applicationViewport"));
 
     QVBoxLayout* windowLayout = new QVBoxLayout(centralWidget);
     windowLayout->setContentsMargins(0, 0, 0, 0);
@@ -320,9 +320,9 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     QVBoxLayout* contentLayout = new QVBoxLayout(content);
     contentLayout->setContentsMargins(0, 0, 0, 0);
     contentLayout->setSpacing(0);
-    m_workspaceStack = new QStackedWidget(content);
+    m_workspaceStack = new AdaptiveWindow::PageStack(content);
     m_workspaceStack->setObjectName("workspaceStack");
-    contentLayout->addWidget(m_workspaceStack, 1);
+    contentLayout->addWidget(AdaptiveWindow::Viewport(m_workspaceStack, content, "workspaceViewport"), 1);
 
     shellLayout->addWidget(sidebar);
     shellLayout->addWidget(content, 1);
@@ -354,13 +354,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
 #endif
     }
 
-    // Report center's compact layout has a separately verified 768px minimum.
-    // Observe the stack so account and module navigation restore their limit.
-    const auto syncReportMinimum = [this]() {
-        setMinimumHeight(m_reportCenterPage && m_workspaceStack->currentWidget()==m_reportCenterPage ? 768 : 828);
-    };
-    connect(m_workspaceStack,&QStackedWidget::currentChanged,this,[syncReportMinimum](int){syncReportMinimum();});
-    syncReportMinimum();
+    connect(m_workspaceStack, &QStackedWidget::currentChanged, centralWidget, [centralWidget](int) { centralWidget->updateGeometry(); });
 
     connect(m_moduleList, &QListWidget::currentRowChanged,
             this, &MainWindow::ActivateModule);
@@ -406,7 +400,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     scrollArea->setObjectName(definition.workflow == AnalysisModuleDefinition::SmartTax ?
         "smartTaxScrollArea" : "analysisScrollArea");
     scrollArea->setFrameShape(QFrame::NoFrame);
-    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     scrollArea->setWidgetResizable(true);
     QWidget* modulePage = scrollArea;
 
@@ -494,8 +488,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     } else {
         AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
         workspace->SetAuthorization(m_authorization);
-        if (definition.id == QStringLiteral("purchase-sales-invoices"))
-            scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         scrollArea->setWidget(workspace);
         m_workspaces.insert(definition.id, workspace);
         connect(workspace, &AnalysisWorkspace::InvoiceImportRequested, this, &MainWindow::InvoiceImportRequested);

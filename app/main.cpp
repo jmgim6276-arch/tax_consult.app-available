@@ -4,6 +4,7 @@
 #include "updateclient.h"
 #include "caishui-version.h"
 #include "startupappearance.h"
+#include "adaptivewindow.h"
 #ifdef CAISHUI_REPORT_TEST_ENTRY
 #include "reporttestentry.h"
 #endif
@@ -34,6 +35,7 @@ int main(int argc, char* argv[])
     QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
 
     QApplication application(argc, argv);
+    AdaptiveWindow::Policy displayPolicy(&application);
     qRegisterMetaType<AnalysisParameters>("AnalysisParameters");
     application.setApplicationName(QStringLiteral("财税分析工具"));
     application.setApplicationVersion(QString::fromLatin1(CAISHUI_VERSION));
