@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮：受控完整包准备（候选pending）
+
+Issue124 / Draft PR177，拟checkpoint/20261105-invoice-feedback3-runtime，base/rollback 35259ce923626f0efd3f806cfe8953f7730f5b38；整阶段rollback936d7501ec1cacef772d762e6289119715b2371a。新增固定feedback02父包（a87、manifest d1eae1b7fe9d248671566167e92af6305379a564b74246029bc57bb30a8abdef、6190项），旧p0/complete02不改。新worker路径与独立expected SHA必须同时提供；复制后和封清单前分别核验；清单replacements记录worker。普通/账号Qt21P各、model2P/data13P、portrait1P、geometry两消费者1P、merge11断言/worker17P、package固定身份1P。门禁161链接10锚点通过，界面detector空结果。
+
+新业务EXE0.2.0.916构建中，运行候选pending，包身份和新视觉证据待回填。旧a87包入口保留。下一步完整父包→新UI/worker候选、运行前后6190核验、精确视觉计划和独立复核。不合main或客户发布。
+
+
 ## 2026-11-05 票据第三轮：纵向四合一（实施中）
 
 Issue124 / Draft PR177，拟checkpoint/20261105-invoice-fourup，base/rollback 86b7b14575ac5398ae171401ae5f4f18f9df23c7。仅perPage=4且纵向时按有效CropBox/Rotate后的宽高对横页追加90度旋转，保留纵页/原页/两拼/横向；原文件不写回。新worker定向几何先红后绿，独立pdfplumber验证混合尺寸、旋转、裁框、文字边界与方向；PDF报销附票smartCrop消费者通过。原合并11断言、批处理17测试通过，含批注/AP/表单多拼拒绝、裁切和哈希边界。API依据PDFium public/fpdf_edit.h。
