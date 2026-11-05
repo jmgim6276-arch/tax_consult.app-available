@@ -5,6 +5,12 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app'))
 from invoicebatch_model import parse_document
 
 class FragmentTest(unittest.TestCase):
+    def test_split_negative_quantity_keeps_its_sign(self):
+        cells=[]
+        for x,y,text,w in [(40,200,'项目名称',40),(295,200,'数量',10),(320,200,'单价',10),(400,200,'金额',20),(550,200,'税额',20),(40,180,'Syntheticitem',139),(180,180,'-',4),(185,180,'1',6),(320,180,'12.00',25),(400,180,'-12.00',30),(550,180,'0.00',25),(40,160,'合计',30)]:cells.append(dict(left=x,right=x+w,bottom=y,text=text))
+        item=parse_document(dict(pages=[dict(number=1,width=595,segments=cells)]))['items'][0]
+        self.assertEqual(item['name'],'Syntheticitem');self.assertEqual(item['quantity'],'-1')
+
     def test_adjacent_numbers_never_merge_across_columns(self):
         cells=[]
         for x,y,text,w in [(40,200,'项目名称',40),(295,200,'数量',10),(320,200,'单价',10),(400,200,'金额',20),(550,200,'税额',20),(40,180,'合成商品',40),(306,180,'1',6),(313,180,'12.00',25),(400,180,'12.00',25),(550,180,'0.00',25),(40,160,'合计',30)]:cells.append(dict(left=x,right=x+w,bottom=y,text=text))

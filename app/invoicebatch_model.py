@@ -151,10 +151,10 @@ def parse_document(document):
                     for cell in row['cells']:
                         column=lambda c:sum((c['left']+c['right'])/2>b for b in bounds)
                         same_column=fragments and column(fragments[-1])==column(cell)
-                        # A separately drawn trailing punctuation belongs to
-                        # the touching name, but numbers in adjacent columns
-                        # must never be glued even when their gap is tiny.
-                        name_suffix=fragments and columns[column(fragments[-1])][0]=='name' and re.fullmatch(r'[_/.,*()（）-]+',cell['text'])
+                        # A touching underscore can finish the name across a
+                        # geometric boundary. Signs and decimal punctuation
+                        # must stay in their assigned numeric columns.
+                        name_suffix=fragments and columns[column(fragments[-1])][0]=='name' and re.fullmatch(r'_+',cell['text'])
                         if fragments and (same_column or name_suffix) and 0<=cell['left']-fragments[-1]['right']<2:
                             fragments[-1]['text']+=cell['text'];fragments[-1]['right']=cell['right']
                         else:fragments.append(dict(cell))

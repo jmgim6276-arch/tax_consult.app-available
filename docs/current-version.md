@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮：拆字负号边界（候选pending）
+
+Issue124 / Draft PR177，拟checkpoint/20261105-invoice-sign-boundary，base/rollback 6d69524debfa1ae52a2adeb6353eac2a49c5d6f6。6d续审确认备注P2关闭、归列仍有name尾负号被误吃的P2；新增拆字负数量反例先红后绿。名称跨界例外现仅下划线，不含正负号/小数标点，数量-1保留负号。匿名5P、数据13P、原四票worker→XLSX独立readerP，普通/账号Qt21P各，三构建0。worker和纵向模板未改。
+
+6d诊断feedback3_02保留不交付：manifest291efb525d72766e067eb31027a03adb4951b53d4e0b12b1f359bd7c668c9482，EXE332a94f724971dfa2ceabae15dcff328878cb256d58601b0a34c9d1092090505，6190；运行前后6190P、health/install0、Qt21P各/reader18P。下一步固定负号修复复核、新feedback3_03包和更新视觉身份。旧计划保留，原参考路径已UTF8复核存在；当前仍累计24/产品0，六图未捕获。用户现行仍a87入口，不合main或发布。
+
+
 ## 2026-11-05 票据第三轮：独立复核边界修复（候选pending）
 
 Issue124 / Draft PR177，拟checkpoint/20261105-invoice-fragment-boundaries，base/rollback 14da6f6184a068e7ed7f4bed3726221638457bf5。固定14da两轴：Standards无确定违规，Spec发现两P2，已用匿名反例先红后绿：相邻数量/单价不能跨列拼接；备注正文“注”不属于左侧标签。现在仅同列紧邻片段合并，名称尾部独立标点有限例外；备注标签限最左对齐列且须完整“备注”或成对“备/注”。匿名4P、原数据13P、原四票worker→XLSX独立readerP；普通/账号Qt各21P，三构建0。
