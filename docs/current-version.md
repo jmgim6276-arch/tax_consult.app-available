@@ -1,5 +1,20 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮独立内部验收交付（当前模块入口）
+
+Issue124 / Draft PR177，目标codex/invoice-batch-feedback-20261105，依赖PR175/171/169；拟文档检查点checkpoint/20261105-invoice-feedback3-delivery。文档base/rollback及固定运行source均75e309908232571e712746cbba38edde7ce6cd98（checkpoint/20261105-invoice-fourup-direction）；整阶段回退936d7501ec1cacef772d762e6289119715b2371a及原a87/feedback_02。旧统一桌面与安装器不替换，不合main/客户发布。
+
+当前完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261105_invoice_batch_feedback3_04`：manifest df2faba16f14d1f7b896d98b4c5ca819e6f520149fd54d3c8ac0bb749891277b，EXE b04c9ee024403e6228ac90296f91fde41bdd48844c5f107ef14f0d9e1d9bfa23，worker658590559a63f64e67da1b0a6b48506400ae7a75a77f75d3965f5a7a427cd0ee，6190项。Qt5.9/MinGW5.3 business_engine Release O2，界面0.2.0.916。仅worker在75重编；UI/probe复用ef60111同字节构建，模型/纵向报销模板未变。父包固定a87/manifest d1eae1b7fe9d248671566167e92af6305379a564b74246029bc57bb30a8abdef及607组件来源；新worker复制后/封清单前独立SHA核验。03及更早诊断包均保留不交付。
+
+用户本轮四项：纵向四合一按4.pdf逆时针90度旋转有效横页并2×2排版，既有Rotate/CropBox和其他布局保留；纵向XLSX按用户XLS单栏10票位、两行四审批，横向双栏保留；企业候选NFKC/空白归一化，同名同税号合并、异税号显示区分，原记录/金额/审计不变；补齐分字表头商品列、备注和收款/复核，拆字正负号与小数留数值列。正常操作直接生成，修正识别信息可选；不把未知字段猜成数据，不承诺OCR或官方验真。重复票及购方异常仍提示且默认全部计入；四组成功保存后询问打开。
+
+匿名模型5P（含独立-1/+1/.5续审）、真实parser数据13P、portrait结构1P、两消费者方向/Rotate/CropBox混合几何1P、原worker17P、merge11断言P、固定父包测试1P；普通/账号Qt各21P无skip。04实际health/install0（无开发QtPATH），独立reader18P；运行前/后/最终6190P，协调亦独立6190P。首次两轴发现近距跨列/备注同字、续审负号P2，分别先红后绿固定6d/ef；75方向修复定向两轴无新增确定缺陷。Source checks42020734497 success。原票四记录商品2/0/0/1→2/1/1/1，原软件额外商品块未照抄；私有原票/导出不提交。
+
+实际Excel16纵向4票1页、11票2页，逐页标题/合计/审批完整；原参考90%与新fitWide1、配色/留白不同，按结构适配，不称同参数逐像素复刻。原六图计划3859ea5d96ce5de1136f82586c6e760dda32362224db12c094dfed379d89a83b，索引c34eb98988222e8f87989c417ead97cadd1f39cc2699f94e49ec09aabc696f89；方向增量计划28ad5ec1c8404e8d666762b983cbd1806b6f247d46bfa54de0ef74ee5cee30bc，索引7cf1d79508ea475a55913963ee5ce7505337c07b1344be4e829e6b606a7608a1，新四拼PNG5cf9941ef510b0e56d6412e7720a7b6b65d76f8e18b68a642863958d57cfafa8。旧23+本轮参考2+产品6=累计31，最终态参考2/产品5；旧方向图保留被替代。Qt真实类probe620×360/96dpi/DPR1、PDF120dpi整页，不称实际EXE全点击或高DPI全覆盖。首次捕获计数断言在渲染前失败0图，重准后6图一次完成，再获准方向1图；不隐瞒失败。视觉review01整体ship已被review02方向fix撤回；同reviewer最终review03确认F1 resolved并ship（SHA d5a0bdec8c31bc598cf1d638ea893e0a82cb1f385e4e4c73e37b5728fc87d68b），其余视觉结论沿用原范围，三份报告依序保留。
+
+最终桌面入口 `C:/Users/22865/Desktop/票据批处理最终验收_20261105/开始验收.cmd`，附独立身份/完整校验与合成4票/11票XLSX及打印PDF。已从实际CMD拉起固定04 PID48076、主窗响应、CloseMainWindow正常退出，ExitCode null；保留03启动期首次Close未退出的诊断回执。旧入口保留。私有证据paseo/artifacts/invoice-feedback3-20261105。fresh文档feedback3-documentation-01.md（SHA1787fbec6d7403f12b85c485bab5f9d4ffb9a53833aaded2a799aa35d2fba2f3）确认ordinary extension及证据边界，未改全局设计规则；本条已更新review03限定ship。开工/收口门禁161链接10锚点P。下一步用户从最终入口验收；本次文档远端head/tag/CI另记交付回执，用户验收待反馈。项目历史设计侧车/Platform/P0漂移未扩改。
+
+
 ## 2026-11-05 票据第三轮：参考旋转方向修正（候选pending）
 
 Issue124 / Draft PR177，拟checkpoint/20261105-invoice-fourup-direction，base/rollback ef60111d04d86d9fc1679a1d61601223eb4d38e3。获准六图已实际捕获并逐张查看：reference1/product5，累计24→30，索引c34eb98988222e8f87989c417ead97cadd1f39cc2699f94e49ec09aabc696f89。对4.pdf复查发现原候选为顺时针、参考为逆时针；worker仅将纵向4-up有效横页追加旋转由+1改+3。矩阵方向断言旧红新绿，直接合并/PDF附票均检查，混合Rotate/CropBox及原17worker回归P。UI/模型/模板字节未变，复用ef编译UI及原打印输出，不新增无关捕获。
