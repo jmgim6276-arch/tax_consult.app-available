@@ -19,12 +19,15 @@ private slots:
     void fourDataActionsPromptAfterPublishing() {
         const QString runtime=QString::fromLocal8Bit(qgetenv("INVOICE_BATCH_COMPLETE_RUNTIME"));
         if(runtime.isEmpty())QSKIP("Complete private runtime is required for four-action integration");
-        QTemporaryDir dir;const QString source=dir.filePath("synthetic.pdf");{QPdfWriter writer(source);QPainter painter(&writer);painter.drawText(100,100,"Synthetic invoice");}
-        WorkAuthorization auth(false);InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);panel.SetBatchRuntime(runtime);panel.SetWorkerPath(runtime+"/invoice-processing-pdf-worker.exe");panel.SetFiles({source});QTRY_VERIFY(!panel.IsBusy());
-        int prompts=0;QTimer driver;driver.setInterval(30);
+        QTemporaryDir dir;const QString source=dir.filePath("synthetic.pdf");QVERIFY(QFile::copy(QString::fromLocal8Bit(qgetenv("INVOICE_PDF_FIXTURE")),source));
+        WorkAuthorization auth(false);InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);panel.SetBatchRuntime(runtime);panel.SetWorkerPath(runtime+"/invoice-processing-pdf-worker.exe");panel.SetFiles({source,source});QTRY_VERIFY(!panel.IsBusy());
+        auto* queue=panel.findChild<QTableWidget*>("invoiceBatchFilesTable");for(int row=0;row<2;++row)queue->item(row,0)->setCheckState(Qt::Unchecked);
+        QVERIFY(panel.findChild<QRadioButton*>("invoiceReimbursementXlsx")->isChecked());QVERIFY(panel.findChild<QRadioButton*>("invoiceReimbursementLandscape")->isChecked());
+        panel.findChild<QRadioButton*>("invoiceExcelFirstItem")->click();QVERIFY(panel.findChild<QRadioButton*>("invoiceReimbursementXlsx")->isChecked());
+        int prompts=0,reviews=0;QTimer driver;driver.setInterval(30);
         connect(&driver,&QTimer::timeout,&panel,[&]{
 
-            if(auto* review=dynamic_cast<InvoiceBatchReview*>(QApplication::activeModalWidget())){auto* table=review->findChild<QTableWidget*>("invoiceBatchReviewTable");for(int r=0;r<table->rowCount();++r){table->item(r,5)->setText("12345678");table->item(r,22)->setText("10.00");table->item(r,23)->setText("2.00");table->item(r,24)->setText("12.00");}review->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();return;}
+            if(auto* review=dynamic_cast<InvoiceBatchReview*>(QApplication::activeModalWidget())){++reviews;review->reject();return;}
             if(auto* dialog=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){const bool folder=dialog->fileMode()==QFileDialog::Directory||dialog->fileMode()==QFileDialog::DirectoryOnly;const QString selected=folder?dir.path():QString::fromLocal8Bit(qgetenv("INVOICE_OFD_FIXTURE"));dialog->setDirectory(folder?dir.path():QFileInfo(selected).absolutePath());dialog->selectFile(selected);if(auto* edit=dialog->findChild<QLineEdit*>("fileNameEdit"))edit->setText(selected);QMetaObject::invokeMethod(dialog,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));return;}
             for(auto* box:panel.findChildren<QMessageBox*>("invoiceBatchCompletionPrompt"))if(box->isVisible()){++prompts;box->button(QMessageBox::No)->click();}
         });driver.start();
@@ -32,6 +35,40 @@ private slots:
             const int before=prompts;QPushButton* action=nullptr;for(auto* button:panel.findChildren<QPushButton*>())if(button->text()==label){action=button;break;}QVERIFY(action);QVERIFY(action->isEnabled());action->click();QElapsedTimer elapsed;elapsed.start();while(prompts==before&&elapsed.elapsed()<20000)QTest::qWait(20);QVERIFY2(prompts==before+1,qPrintable(panel.findChild<QLabel*>("invoicePdfStatus")->text()));QVERIFY(!panel.IsBusy());
         }
         QCOMPARE(QDir(dir.path()).entryList({QStringLiteral("票据处理_*")},QDir::Dirs).size(),4);
+        QCOMPARE(reviews,0);QVERIFY(queue->item(1,5)->text().contains(QStringLiteral("重复")));
+        int images=0,reimbursements=0;for(const auto& folder:QDir(dir.path()).entryList({QStringLiteral("票据处理_*")},QDir::Dirs)){QDir output(dir.filePath(folder));images+=output.entryList({"*.png"},QDir::Files).size();if(output.exists(QStringLiteral("费用报销单.xlsx"))){++reimbursements;QProcess reader;reader.start(runtime+"/runtime/python/python.exe",{"-B","-c","import sys,zipfile,xml.etree.ElementTree as E;z=zipfile.ZipFile(sys.argv[1]);r=E.fromstring(z.read('xl/worksheets/sheet1.xml'));n={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'};d={c.get('r'):c.find('s:v',n).text for c in r.findall('.//s:c',n) if c.find('s:v',n) is not None};assert float(d['I7'])==float(d['S7']);assert float(d['P3'])==2*float(d['I7'])",output.filePath(QStringLiteral("费用报销单.xlsx"))});QVERIFY(reader.waitForFinished());QCOMPARE(reader.exitCode(),0);}}
+        QCOMPARE(images,2);QCOMPARE(reimbursements,1);QVERIFY(panel.findChild<QProgressBar*>("invoiceBatchProgress")->isHidden());
+    }
+    void companySelectionRequiresExplicitChoiceAndSupportsCancel() {
+        QWidget parent;QString company="unchanged";
+        QTimer::singleShot(10,&parent,[]{auto* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());QVERIFY(dialog);QVERIFY(!dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->isEnabled());dialog->reject();});
+        QVERIFY(!InvoiceBatchChooseCompany(&parent,{"Company A","Company B"},company));QCOMPARE(company,QString("unchanged"));
+        QTimer::singleShot(10,&parent,[]{auto* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());auto* table=dialog->findChild<QTableWidget*>("invoiceBatchCompanyTable");table->selectRow(1);QMetaObject::invokeMethod(table,"cellDoubleClicked",Qt::DirectConnection,Q_ARG(int,1),Q_ARG(int,0));});
+        QVERIFY(InvoiceBatchChooseCompany(&parent,{"Company A","Company B"},company));QCOMPARE(company,QString("Company B"));
+        QVERIFY(InvoiceBatchChooseCompany(&parent,{"Company C"},company));QCOMPARE(company,QString("Company C"));
+    }
+    void companyCancelAndRevocationDoNotPublishOrDiscardEditsOnMergeSelection() {
+        const QString runtime=QString::fromLocal8Bit(qgetenv("INVOICE_BATCH_COMPLETE_RUNTIME"));QVERIFY(!runtime.isEmpty());
+        const QString source=QString::fromLocal8Bit(qgetenv("INVOICE_PDF_FIXTURE"));QTemporaryDir dir;WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);
+        InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);panel.SetBatchRuntime(runtime);panel.SetWorkerPath(runtime+"/invoice-processing-pdf-worker.exe");panel.SetFiles({source,source});QTRY_VERIFY(!panel.IsBusy());
+        int reviews=0,companies=0,folders=0;bool revoke=false;QTimer driver;driver.setInterval(20);
+        connect(&driver,&QTimer::timeout,&panel,[&]{
+            if(auto* review=dynamic_cast<InvoiceBatchReview*>(QApplication::activeModalWidget())){++reviews;auto* table=review->findChild<QTableWidget*>("invoiceBatchReviewTable");QVERIFY(table->isColumnHidden(0));table->item(0,9)->setText("Company A");table->item(1,9)->setText("Company B");review->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();return;}
+            if(auto* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())){if(dialog->objectName()=="invoiceBatchCompanyDialog"){++companies;if(revoke){auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);dialog->findChild<QTableWidget*>()->selectRow(1);dialog->accept();}else dialog->reject();return;}}
+            if(auto* dialog=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){++folders;dialog->reject();}
+        });driver.start();
+        QPushButton *edit=nullptr,*generate=nullptr;for(auto* button:panel.findChildren<QPushButton*>()){if(button->text()==QStringLiteral("修正识别信息（可选）"))edit=button;if(button->text()==QStringLiteral("生成报销单"))generate=button;}QVERIFY(edit);QVERIFY(generate);edit->click();QTRY_COMPARE(reviews,1);
+        auto* queue=panel.findChild<QTableWidget*>("invoiceBatchFilesTable");queue->item(0,0)->setCheckState(Qt::Unchecked);queue->item(1,0)->setCheckState(Qt::Unchecked);
+        generate->click();QCOMPARE(companies,1);QCOMPARE(reviews,1);QCOMPARE(folders,0);
+        revoke=true;generate->click();QCOMPARE(companies,2);QCOMPARE(folders,0);QVERIFY(!panel.findChild<QMessageBox*>("invoiceBatchCompletionPrompt"));QCOMPARE(QDir(dir.path()).entryList(QDir::AllEntries|QDir::Hidden|QDir::NoDotAndDotDot).size(),0);
+    }
+    void folderAuthorizationAbaRejectsOldRecognizedRecords() {
+        const QString runtime=QString::fromLocal8Bit(qgetenv("INVOICE_BATCH_COMPLETE_RUNTIME"));QVERIFY(!runtime.isEmpty());
+        const QString source=QString::fromLocal8Bit(qgetenv("INVOICE_PDF_FIXTURE"));QTemporaryDir dir;WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);
+        InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);panel.SetBatchRuntime(runtime);panel.SetWorkerPath(runtime+"/invoice-processing-pdf-worker.exe");panel.SetFiles({source});QTRY_VERIFY(!panel.IsBusy());
+        int folders=0;QTimer driver;driver.setInterval(20);connect(&driver,&QTimer::timeout,&panel,[&]{if(auto* dialog=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){++folders;auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);dialog->setDirectory(dir.path());dialog->selectFile(dir.path());QMetaObject::invokeMethod(dialog,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));}});driver.start();
+        QPushButton* exportButton=nullptr;for(auto* button:panel.findChildren<QPushButton*>())if(button->text()==QStringLiteral("导出 Excel"))exportButton=button;QVERIFY(exportButton);exportButton->click();QTRY_COMPARE(folders,1);QTRY_VERIFY(!panel.IsBusy());
+        QVERIFY(!panel.findChild<QMessageBox*>("invoiceBatchCompletionPrompt"));QCOMPARE(QDir(dir.path()).entryList(QDir::AllEntries|QDir::Hidden|QDir::NoDotAndDotDot).size(),0);
     }
     void dataWorkerPublishesXlsxAndRejectsChangedSource() {
         QTemporaryDir dir;QVERIFY(dir.isValid());const QString source=dir.filePath("source.pdf");
@@ -227,7 +264,7 @@ private slots:
         table->item(0,0)->setCheckState(Qt::Unchecked);
         const QString empty = directory.filePath("empty-selection.pdf"); panel.StartMerge(empty);
         QVERIFY(!panel.IsBusy()); QVERIFY(!QFileInfo::exists(empty));
-        QVERIFY(panel.findChild<QLabel*>("invoicePdfStatus")->text().contains(QStringLiteral("参与 0")));
+        QVERIFY(panel.findChild<QLabel*>("invoicePdfStatus")->text().contains(QStringLiteral("勾选 0")));
     }
     void failureIdentifiesOriginalQueueRow() {
         QTemporaryDir directory; QVERIFY(directory.isValid());

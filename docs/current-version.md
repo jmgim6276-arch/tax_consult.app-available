@@ -1,5 +1,37 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据反馈第二轮独立内部验收交付（当前模块入口）
+
+Issue122 / Draft PR175，依赖PR169/171，目标codex/invoice-batch-completion-20261104，不合main、不替换统一外测/Setup。拟交付文档检查点 checkpoint/20261105-invoice-feedback-delivery；本次文档base/rollback a87ecec0e3d2e56b42987d2836ddea3e71604e87，运行源码不变。整阶段回退为6a4bf11d38f22bb3f56ca0e15781524204360628及原complete_02完整包。
+
+当前运行source a87ecec0e3d2e56b42987d2836ddea3e71604e87 / checkpoint/20261105-invoice-feedback-auth；完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261105_invoice_batch_feedback_02`。manifest d1eae1b7fe9d248671566167e92af6305379a564b74246029bc57bb30a8abdef，EXE6c0876dfa4268c050100180c8a6d79c3c73e2c8a473bb0d199f3e59655f4f7d1，6190项。Qt5.9/MinGW5.3 business_engine Release O2，界面版本0.2.0.915不是唯一身份；继承已钉complete_02全部依赖和607组件来源，父manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda，原包保持。feedback_01是发现授权P2前的诊断包，不交付。
+
+四组操作独立：首列勾选仅影响合并；报销、Excel、图片处理全部导入文件。报销默认真实XLSX双栏/合计/审批区，可选PDF附票；多个购方选择只决定抬头，金额仍全量。传统29/数电19/自定义列分别设置。报销和Excel无强制核对，修正识别信息为可选；缺失金额指出具体文件，重复票及购方异常默认计入并在列表提示。底部常驻结果区删除，成功保存询问打开；合并勾选不丢财务修正，取消/失败/授权变更不发布旧结果。
+
+实际新包health/install均exit0（无开发Qt路径），普通/账号Qt各20P无skip，包内parser/Python/Java及依赖独立reader18P。固定包运行前、桌面启动后及最终6190项均P，协调独立6190P。固定授权ABA反例原红测误弹成功，a87修复后绿测通过并经独立Spec复测；Standards无确定硬违规，Source checks41993559481 success。旧money测试默认PDF断言已显式区分格式，首失败保留。测试首Qt平台路径、首PowerShell构建包装返回1、本地probe BOM及桌面直接PS1策略拒绝均保留说明；后续正确环境/启动方式通过，未改系统执行策略。
+
+plan-auth SHA8edb90c8aa77069935ad14b5bb0a0842ebd2c4f754130d494c12feda93a1b546一次捕获9图并逐张查看；新索引471e67f7f604f644d82abfd4ecc21aa6e90c9bfc0ecb87918052fbb96d3f48c3。5张Qt实际类probe（1240×720/960×640、企业选择、报销设置、长路径成功提示），3张真实Excel16输出打印页，1张私有原xls参考；Qt96dpi/DPR1、PDF120dpi。旧14捕获/13最终态保留，累计23捕获；本轮原参考不是产品输出。原xls90%与新fitWide1的参数差异已记录，结构参考不等于同输入逐像素还原。11票及长概要10票横纵均经Excel实际打印成2页，每页表头/合计/审批完整；Python输出在374→a87未变，沿用固定文件哈希。fresh视觉报告feedback-visual-review-01.md正式disposition ship，逐张original查看3用户参考和9图、核hash/尺寸，无material visual finding；英文原生按钮、竖向更紧凑等适配如实记录，不扩为实际EXE全点击/高DPI/所有打印通过。
+
+桌面入口 `C:/Users/22865/Desktop/票据批处理改进验收_20261105/开始验收.cmd`，附固定身份/完整6190校验和合成PDF/OFD/横纵XLSX样例。实际CMD拉起精确02自有PID41800且窗口响应，随后CloseMainWindow正常退出；退出码未取得记null。UIA无子控件，不称实际EXE全点击已验。旧桌面入口保留。私有证据 `paseo/artifacts/invoice-feedback-20261105`，包含前后校验、runtime-feedback02、ABA红绿、Excel打印与9图索引及verification-notes。真实公司/发票样例未提交或公开。
+
+fresh文档报告feedback-documentation-01.md（SHA a51da3b0cedd5eb74a2ce9eb62026209902d97fd590ba953e18379d4571c07e6）确认ordinary extension及证据边界一致，只读且未改系统文件；开工/交接门禁161链接/10锚点均通过。下一步用户从新独立入口验收；本次文档远端head/tag/CI在最终交付回执核对。用户本轮尚未验收；不能扩展为全部Office/打印机/供应商OFD兼容、OCR或官方验真，也不自动合并/发布。旧P0 surface、设计侧车/Platform历史漂移保持原状，未扩改全局UI。
+
+## 2026-11-05 票据反馈第二轮实施中
+
+授权边界修复检查点拟 checkpoint/20261105-invoice-feedback-auth，局部base/rollback 37458974e2d5d098f339f447a9affa977b5018ab。固定374两轴复核：规范无确定硬违规；需求轴发现保存目录对话框期间同授权对象Deny→Grant可发布旧records的P2。已用真实Qt测试复现成功弹窗误出现（aba-red），修复返回后RecordsCurrent检查及DataTask固定batch授权身份/revision，aba-green通过；普通/账号全回归各20P、三构建exit0。分页疑虑经Excel16实际11票及长概要10票横纵各2页、逐页完整表头/合计/审批证据撤回，未据文档猜测改分页。
+
+374诊断候选feedback_01保留（manifest f80f7dcc6ee63b63e6231018d93bb92cdd9b0ca4b2be3778d267c84484f2ee82，EXE07d988213954b79e1d25b63f7e0b4fe7a5a90873a1a9007e87035ca210015ee9，6190项运行前通过、health/install0、Qt19P各），不得交付。完整reader18项首轮17P/1旧测试缺PDF显式格式，补默认Excel数值和显式PDF后money3P；失败日志保留。新运行候选pending，下一步新固定包、精准修复复核和更新9图身份计划；新捕获仍0，旧14保留。本次不改报销Python输出及打印样例，沿用相同哈希证据。
+
+更新检查点拟 checkpoint/20261105-invoice-feedback-direct，局部base/rollback 12ce3c24207f154716b35a28248be39e0e374af0；Draft PR175已建立，整阶段base6a4不变。四组控件独立、默认Excel/可选PDF、无强制核对、多企业抬头选择、底部结果区移除已实现。合并勾选不会清除财务修正；异常在列表提示，缺金额明确指出文件；企业选择取消或授权revision变化不继续保存。模块打包脚本获协调扩围，仅新增固定complete02父包选择，旧P0固定身份保留，无增量模式保留原607组件来源。
+
+本次实际Qt5.9/MinGW5.3 business_engine Release O2编译成功，普通/账号定向测试各19P无skip，独立reader13P，固定父包身份单测1P，手动设计检测[]。首Qt启动缺平台插件路径，修正测试环境后通过；首PowerShell构建包装返回1但EXE产生，随后用subprocess记录实际三构建exit0，不据旧包装结果冒称通过。本机Excel16只读导出初版横/纵样例各2页、原参考1页，文字和金额检查通过；新增长概要分页后最终样例及视觉待核。未捕获新图，已核定9图预算（5Qt/3输出/1私有参考），待固定身份批准一次执行。Runtime仍02，未制作/交付新包。下一步固定源码双轴评审、完整新包身份校验及9图验收；不替换统一版本。
+
+Issue122：用户要求四组操作独立、报销默认 Excel、取消强制核对和底部冗余结果区。新树 invoice-batch-feedback-20261105，base/rollback 6a4bf11d38f22bb3f56ca0e15781524204360628，拟检查点 checkpoint/20261105-invoice-reimbursement-xlsx。依赖 PR169/171，新 Draft PR 目标 codex/invoice-batch-completion-20261104；不合 main、不替换统一外测包。
+
+本阶段完成默认 Excel 报销后端：按用户私有参考结构生成双栏、每页十条明细、汇总和审批区，号码/账号保留文本，金额为数值；可显式选择 PDF 附票。真实样本仅本地只读分析，提交均为合成数据。实际包02的 Python/parser/dependencies 运行源码定向测试12项通过；首次测试发现新增测试文本通过 PowerShell 管道编码损坏及旧测试未指定 PDF，已修正后重跑。尚未新编译、视觉验收或交付，不能把数据测试当界面通过。
+
+Runtime unchanged:516c6882e841e8c1ff126007cca07d2f5eb06a2a；包02及 manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda 保留。下一步实现独立控件、直接生成及企业抬头选择，随后编译、评审和新包验收。新阶段截图0张，旧14捕获/13最终态保留。
+
 ## 2026-11-05 票据完整功能02内部验收交付（当前模块入口）
 
 Issue118 / Draft PR171，依赖PR169，拟文档检查点`checkpoint/20261105-invoice-batch-complete-delivery`，base/文档回退67d0dd89217683f75f8b398953a6bacdf4571ce9。当前仅票据独立内部验收，未合main或外发；统一外测0.4.2.1104及Setup入口不变，本包不含main9bd的新年薪/客户整合。用户本阶段验收待反馈，不能把原进销项验收扩大到本阶段。

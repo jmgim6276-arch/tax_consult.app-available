@@ -1,9 +1,19 @@
-"""Create a new complete internal invoice candidate from the pinned P0 package."""
+"""Create a new complete internal invoice candidate from a pinned prior package."""
 import argparse,hashlib,json,shutil,subprocess
 from pathlib import Path,PurePosixPath
 
-PARENT_SOURCE='c42c2425ec5dc594df049740e9db620edfd0066b'
-PARENT_MANIFEST='10c8d9df8edbcefced34c38c8360e6c359e54688df04a0bff92020633d6fa8dc'
+BASELINES={
+    'p0':('c42c2425ec5dc594df049740e9db620edfd0066b','10c8d9df8edbcefced34c38c8360e6c359e54688df04a0bff92020633d6fa8dc',5583),
+    'complete02':('516c6882e841e8c1ff126007cca07d2f5eb06a2a','d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda',6190),
+}
+
+def read_parent(parent,baseline):
+    source,expected,count=BASELINES[baseline]
+    if sha(parent/'manifest.json')!=expected:raise ValueError('Parent manifest mismatch')
+    manifest=json.loads((parent/'manifest.json').read_text(encoding='utf-8-sig'))
+    if manifest['sourceCommit']!=source or len(manifest['files'])!=count:raise ValueError('Parent source/count mismatch')
+    return manifest
+
 def sha(path):
     h=hashlib.sha256()
     with Path(path).open('rb') as f:
@@ -16,18 +26,25 @@ def verify(path,entry):
     if path.is_symlink() or not path.is_file() or path.stat().st_size!=entry['bytes'] or sha(path)!=entry['sha256']:raise ValueError('File mismatch: '+entry['path'])
 def main():
     p=argparse.ArgumentParser()
-    for arg in ('parent','destination','commit','checkpoint','exe','exe-sha','components','components-manifest','components-sha'):p.add_argument('--'+arg,required=True)
+    for arg in ('parent','destination','commit','checkpoint','exe','exe-sha'):p.add_argument('--'+arg,required=True)
+    p.add_argument('--parent-baseline',choices=BASELINES,default='p0')
+    for arg in ('components','components-manifest','components-sha'):p.add_argument('--'+arg)
     a=p.parse_args();repo=Path(__file__).resolve().parents[1]
     def git(*args):return subprocess.check_output(['git','-C',str(repo),*args],text=True).strip()
     if git('rev-parse','HEAD')!=a.commit or git('rev-parse',a.checkpoint+'^{commit}')!=a.commit:raise ValueError('Source identity mismatch')
     if git('status','--porcelain','--untracked-files=no'):raise ValueError('Tracked working tree must be clean')
-    parent=Path(a.parent).resolve();target=Path(a.destination).resolve();components=Path(a.components).resolve()
+    parent=Path(a.parent).resolve();target=Path(a.destination).resolve()
+    parent_source,parent_manifest,_=BASELINES[a.parent_baseline]
+    if a.parent_baseline=='complete02':
+        if any((a.components,a.components_manifest,a.components_sha)):raise ValueError('Complete02 already includes all components; additions are not allowed')
+    elif not all((a.components,a.components_manifest,a.components_sha)):raise ValueError('P0 requires the pinned component additions')
+    components=Path(a.components).resolve() if a.components else None
     if target.exists() or parent==target or parent in target.parents:raise ValueError('Use a new separate destination')
-    if sha(parent/'manifest.json')!=PARENT_MANIFEST:raise ValueError('Parent manifest mismatch')
-    manifest=json.loads((parent/'manifest.json').read_text(encoding='utf-8-sig'))
-    if manifest['sourceCommit']!=PARENT_SOURCE or len(manifest['files'])!=5583:raise ValueError('Parent source/count mismatch')
-    if sha(a.exe)!=a.exe_sha or sha(a.components_manifest)!=a.components_sha:raise ValueError('New build/component identity mismatch')
-    additions=json.loads(Path(a.components_manifest).read_text(encoding='utf8'))['files'];seen=set()
+    manifest=read_parent(parent,a.parent_baseline)
+    if sha(a.exe)!=a.exe_sha:raise ValueError('New executable identity mismatch')
+    if a.components_manifest and sha(a.components_manifest)!=a.components_sha:raise ValueError('Component identity mismatch')
+    additions=json.loads(Path(a.components_manifest).read_text(encoding='utf8'))['files'] if a.components_manifest else []
+    seen=set()
     for entry in manifest['files']:
         if entry['path'].casefold() in seen:raise ValueError('Duplicate parent path')
         seen.add(entry['path'].casefold());verify(inside(parent,entry['path']),entry)
@@ -47,10 +64,10 @@ def main():
 双击 START_INVOICE_BATCH.cmd → 票据处理 → 票据批量处理。
 四组操作成功保存后均询问“打开查看 / 暂不查看”，失败或取消不提示成功。
 1. 合并打印：列表首列勾选参与项，保留原页或A4两张/四张，选择方向和裁空白。
-2. 报销单：先识别/核对，填写报销单信息，再选择保存文件夹；输出PDF封面和四合一附票，可选Excel封面。
-3. Excel：票头/商品可人工核对，29/19字段独立设置，最多5自定义列，长票号文本保存；附商品修改追溯表。
+2. 报销单：默认直接生成Excel双栏报销单，可选PDF封面和四合一附票。信息设置可选；多个购买方时选择抬头，全部导入票据仍计入。
+3. Excel：直接导出全部导入票据，传统29/数电19字段及自定义列分别设置，可选全部或首项商品；长票号文本保存。修正识别信息为可选入口，非强制步骤。
 4. 转格式：列表PDF可转PNG/JPEG大小图片；OFD按钮另选OFD文件，再选保存文件夹，输出PDF副本。
-重复票、购方不一致默认计入并提示。报销按参与的导入记录累计一次，多商品不重复累计；金额未知须先补全。
+合并首列勾选只影响合并；报销、Excel、图片均使用全部导入文件。重复票、购方不一致默认计入并在检查状态提示。报销每条导入记录累计一次，多商品不重复累计；金额未知明确提示具体文件，补全后再生成。
 识别针对有文本的常见PDF；扫描件和不熟悉布局可能需手动补全，不宣称OCR或官方验真。商品增删修改保留原值/来源追溯。
 报销状态仅本批人工登记，生成不代表已审批或已报销。超长报销内容若超出版面会明确拒绝，请缩短或关闭概要。
 每批100文件/200页，单文件50MiB/整批100MiB；图片另有像素上限。处理可取消，原文件不修改，输出使用独立目录不覆盖。
@@ -62,8 +79,8 @@ OFD组件为离线Java x64，需64位Windows。已测合成文字/多页/印章�
 ''',encoding='utf-8-sig')
     entries=[dict(path=str(f.relative_to(target)).replace('\\','/'),bytes=f.stat().st_size,sha256=sha(f)) for f in sorted(target.rglob('*')) if f.is_file()]
     if next(e for e in entries if e['path']=='program/caishui-ui-shell.exe')['sha256']!=a.exe_sha:raise ValueError('Final executable mismatch')
-    manifest.update(scope='Issue118 complete invoice batch internal candidate; Draft PR171; not merged/released',sourceCommit=a.commit,sourceCheckpoint=a.checkpoint,developmentBase='5ac2767cecc55350d6e98cdd810b781b17f36272',baseRuntimeSource=PARENT_SOURCE,baseManifestSha256=PARENT_MANIFEST,componentManifestSha256=a.components_sha,files=entries,replacements=[dict(path='program/caishui-ui-shell.exe',sha256=a.exe_sha)],userIntegrationAccepted=False,cleanWindowsTested=False)
-    if sha(parent/'manifest.json')!=PARENT_MANIFEST:raise ValueError('Parent changed during packaging')
+    manifest.update(scope='Issue122 invoice batch feedback internal candidate; Draft PR175; not merged/released',sourceCommit=a.commit,sourceCheckpoint=a.checkpoint,developmentBase='6a4bf11d38f22bb3f56ca0e15781524204360628',baseRuntimeSource=parent_source,baseManifestSha256=parent_manifest,componentManifestSha256=a.components_sha or manifest.get('componentManifestSha256'),files=entries,replacements=[dict(path='program/caishui-ui-shell.exe',sha256=a.exe_sha),dict(path='INVOICE_BATCH_README.txt',sha256=sha(target/'INVOICE_BATCH_README.txt'))],userIntegrationAccepted=False,cleanWindowsTested=False)
+    if sha(parent/'manifest.json')!=parent_manifest:raise ValueError('Parent changed during packaging')
     (target/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf8')
     print(json.dumps(dict(package=str(target),sourceCommit=a.commit,manifestSha256=sha(target/'manifest.json'),exeSha256=a.exe_sha,files=len(entries))))
 if __name__=='__main__':main()

@@ -14,7 +14,9 @@ class MoneyTest(module.DataTest):
         from pypdf import PdfReader
         path=self.pdf();entry=self.entry(path);records=self.call('recognize',[entry])['records'];self.assertEqual(module.decimal(records[0]['fields']['total']),12000)
         result=self.call('excel',[entry],records=records,options={});self.assertTrue(result['ok'],result);book=load_workbook(self.root/'发票明细.xlsx');sheet=book.active;headers={c.value:c.column for c in sheet[1]};self.assertEqual(sheet.cell(2,headers['价税合计']).value,12000);book.close()
-        result=self.call('reimbursement',[entry],records=records,options={});self.assertTrue(result['ok'],result);self.assertEqual(result['total'],'12000.00');self.assertIn('12000.00',PdfReader(self.root/'费用报销单.pdf').pages[0].extract_text())
+        result=self.call('reimbursement',[entry],records=records,options={});self.assertTrue(result['ok'],result);self.assertEqual(result['total'],'12000.00')
+        book=load_workbook(self.root/'费用报销单.xlsx');self.assertEqual(book.active['I7'].value,12000);self.assertEqual(book.active['P3'].value,12000);book.close()
+        result=self.call('reimbursement',[entry],records=records,options={'format':'pdf'});self.assertTrue(result['ok'],result);self.assertIn('12000.00',PdfReader(self.root/'费用报销单.pdf').pages[0].extract_text())
     def test_complete_decimal_tokens(self):
         for text,value in [('12,000.00',12000),('¥-12,000.50',-12000.5),('（12,000.50）',-12000.5),('RMB 12,000.00 元',12000),(' 1 2 . 0 0 ',12)]:self.assertEqual(module.decimal(text),module.decimal(str(value)),text)
         for text in ['12,00.00','1,2','12,000.00abc','12.00万元','$12.00','12.00/13.00','(−12.00)','(-12.00)','1.2.3']:self.assertIsNone(module.decimal(text),text)
