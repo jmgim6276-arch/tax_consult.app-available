@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-05 完整02候选与验证工具固定（待最终六图）
+
+检查点checkpoint/20261105-desktop-verification-tools，base/文档回退dd66a22e2cda07626772a5a011cdae27a306d04b；仅测试/文档，产品运行源仍cb3、打包recipe dd66、renderer fixture b0，app树7db8a6b3944211d65cc0ee71b38a2817b9cf44ee未变。修复后完整02候选在新目录重现相同5570项manifest e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5，程序b663、根启动器880身份不变。
+
+实际Setup02 SHA256 fe02089e8de9eb27b6977f10d7ee05fa4de4074f76a8069c46821190ec453602，255279460字节；本机完整安装/占用拒卸载/普通卸载等11项通过，安装后5570项前后及拒卸载后均匹配，根EXE精简环境health0，两份模拟用户报告保留，原快捷方式快照已恢复。ZIP SHA256 4ad7f2f857e34aeab8590f2ae8f753d684a2c28a0d5542ee7ace1255a586a49c，5571条目CRC与逐文件哈希均匹配。候选/产物仍在packages与本树build中，尚未作为最终桌面入口交付。
+
+完整六图计划与绑定见[固定计划凭证](evidence/desktop-delivery-20261105/capture-binding-final.json)：明确Qt DPR模拟、产品/根启动器/probe、QSS、环境和178项输入哈希。六态Windows无图预检通过，当前0图，尚待协调核准。下一步只按此固定计划采集并逐图复核，然后同身份后验和桌面交付。dd66的远端CI42006220264 success仅属于dd66，不代本检查点CI；用户试用、其他电脑/Office及真实渠道发布未完成。
+
 ## 2026-11-05 打包复制完整性修复（业务运行源未变）
 
 检查点checkpoint/20261105-launcher-package-integrity，base/源码回退b0b168d04ebea8e902cafac0756c68c1898c931f。两轴审查唯一P2为启动器复制后/封清单前未按独立expected复核；两个注入漂移红测后新增两处目标hash校验，3项定向测试转绿（含固定输入正例）。不符保留失败候选且不写manifest，旧失败证据保留。

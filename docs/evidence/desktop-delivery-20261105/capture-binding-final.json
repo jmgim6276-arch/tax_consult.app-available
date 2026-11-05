@@ -1,0 +1,31 @@
+{
+  "product": {
+    "source": "cb3cbaac1901463ffe39b80e63569bbde9465236",
+    "version": "0.4.3.1105",
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261105_desktop_delivery_02",
+    "manifest": "e8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5",
+    "exe": "b66321b1be240a8d603d317e5ceb0e0b40fe1fb0d26ad35c8d969ec0eef7ae73",
+    "count": 5570,
+    "launcher": "88070ab7e56552278d234e5cc14f8e5420cafd871f966c60cf3bb9df949f9346",
+    "packagerSource": "dd66a22e2cda07626772a5a011cdae27a306d04b"
+  },
+  "verificationToolsCheckpoint": "checkpoint/20261105-desktop-verification-tools",
+  "rendererFixture": "b0b168d04ebea8e902cafac0756c68c1898c931f",
+  "plan": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-delivery-20261105\\visual\\capture-plan-final.json",
+  "planSha256": "3010ec1151cec7dd4e47f82d15c17fd8b6e96b8f4afd6341eda77b2923a7f20c",
+  "planIncludes": [
+    "root launcher",
+    "product/probe/source",
+    "main/account QSS",
+    "process-local Qt DPR parameters",
+    "178 link/runtime/font input inventory"
+  ],
+  "scope": "Windows Qt QWidget rendering with process-local DPR simulation; no real login or cross-machine claim",
+  "nativePreflightStates": 6,
+  "capturedImages": 0,
+  "actualInstallerChecks": 11,
+  "installerSha256": "fe02089e8de9eb27b6977f10d7ee05fa4de4074f76a8069c46821190ec453602",
+  "portableSha256": "4ad7f2f857e34aeab8590f2ae8f753d684a2c28a0d5542ee7ace1255a586a49c",
+  "portableEntries": 5571,
+  "productionFeedPublished": false
+}
