@@ -1,5 +1,14 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮：识别分片修复（实施中）
+
+Issue124；新分支 codex/invoice-batch-feedback3-20261105，base/rollback 936d7501ec1cacef772d762e6289119715b2371a，拟检查点 checkpoint/20261105-invoice-fragments。依赖PR175/171/169，PR目标codex/invoice-batch-feedback-20261105。运行仍为上一条已钉a87/feedback_02，尚无新包。
+
+原票分字表头导致商品遗漏；私有模型拼接完整表头并保留几何位置，连续文字片段先复原，备注区域与复核人别名补齐。匿名分字/续行及备注两测试先红后绿；现有真实parser/worker数据回归13P；私有四原票实际worker→XLSX独立reader通过，商品数从2/0/0/1变2/1/1/1，折扣空数量保留。原软件额外商品列不作为原票事实，不猜补不存在字段。真实公司票据未提交。
+
+下一步企业候选归一化（不去重票、不改金额）、单栏纵向报销、纵向四合一worker定向修复；协调已批准局部worker和受控打包替换，须覆盖直接合并/PDF附票与Rotate/CropBox/混合页。默认直接生成、修正可选。旧23捕获加本轮参考1=24，产品新捕获0；新包与视觉验收pending，不合main、不替换旧入口。
+
+
 ## 2026-11-05 票据反馈第二轮独立内部验收交付（当前模块入口）
 
 Issue122 / Draft PR175，依赖PR169/171，目标codex/invoice-batch-completion-20261104，不合main、不替换统一外测/Setup。拟交付文档检查点 checkpoint/20261105-invoice-feedback-delivery；本次文档base/rollback a87ecec0e3d2e56b42987d2836ddea3e71604e87，运行源码不变。整阶段回退为6a4bf11d38f22bb3f56ca0e15781524204360628及原complete_02完整包。
