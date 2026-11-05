@@ -1,5 +1,41 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据完整功能02内部验收交付（当前模块入口）
+
+Issue118 / Draft PR171，依赖PR169，拟文档检查点`checkpoint/20261105-invoice-batch-complete-delivery`，base/文档回退67d0dd89217683f75f8b398953a6bacdf4571ce9。当前仅票据独立内部验收，未合main或外发；统一外测0.4.2.1104及Setup入口不变，本包不含main9bd的新年薪/客户整合。用户本阶段验收待反馈，不能把原进销项验收扩大到本阶段。
+
+Runtime verified且本次文档不改变：source516c6882e841e8c1ff126007cca07d2f5eb06a2a / checkpoint/20261105-invoice-batch-pixel-budget，完整包`C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261105_invoice_batch_complete_02`；manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda，EXE1a69596b66bada164baad383f435ddbc1ad26c9ad0f2bcefed9ac22dfac5b70d。新增组件607项清单23ad5176ec1b93b3f64a58e7c82e5ef977e64d036e491bd0269d694d38b56293，37JAR与Python锁/原许可证保留，原JDK release副本随组件附带。Qt5.9/MinGW5.3 business_engine Release-O2，无ffloat-store。旧父04缓存漂移首证据及原清单精确恢复快照保留，未写旧04；01仅诊断候选不得交付。
+
+实际EXE无开发Qt路径health/install exit0，普通/账号同源Qt测试链接实际包运行组件各17P；包内parser/Python/Java/依赖的独立reader16P。源码像素低预算红绿及OFD字符位置2P另列，后者是测试fixture显式字距修正，运行代码未变。包运行前、运行后、桌面入口启动后均6190项P，协调另独立6190项P。Qt测试第一次缺Qt5Test.dll启动失败后补测试工具路径、桌面检测首次路径分隔符比较误判，均保留失败，不冒称首次全通过；实际桌面CMD拉起精确02自有PID46664且窗口响应，随后CloseMainWindow正常关闭，退出码未取得记null，不声称进程exit0。
+
+视觉plan-v3首13图一次捕获并逐张查看，原index31fbfda9164441a170f22f4d3c142c28882fd96688125de1dc124c3519791622。OFD原合成样本未给DeltaX，原点无位移导致叠字；按官方表46语义修正合成字距并独立核72字形坐标，保留原图。获批仅替换1页，PNGd1a16b13cbfa0f6518112c170eee4743095c2cd7fb4309b7fc2bf6485f4f4770；累计14捕获/13最终态，fresh reviewer F1 resolved、disposition ship且无本范围material回归。只覆盖指定synthetic/Qt probe状态，不宣称转换器缺省字距bug修复、真实复杂OFD全面兼容、实际EXE全点击或Office/打印机验收。fresh documenter只读完成finish-documentation-independent-01.md，确认沿用既有原生Operate系统；旧P0 surface、根DESIGN/侧车及Platform枚举历史漂移保留披露，未旁修，仅同步本scope版本说明。
+
+桌面独立入口`C:/Users/22865/Desktop/票据批处理完整验收_20261105/开始验收.cmd`，含固定身份快速校验、完整6190项校验、使用说明及合成PDF/OFD/Excel样例；实际完整校验已P。进入票据处理→票据批量处理：四组成功保存后询问打开，取消/失败/撤权不弹成功；报销/Excel/图片与OFD功能均可试用。扫描票未知字段需人工核对；重复票/购方异常默认计入；报销状态仅人工本批登记，生成不是审批或报销；OFD副本不保留原签名验证效力。
+
+私有证据在paseo/artifacts/invoice-batch-finish-20261104（before/after、desktop02-start、原/补索引、fresh review及delivery-receipt02），未把真实票据写入GitHub。运行516c Source checks41960060691 success；本次文档head/远端tag/PR及CI在最终回执另核，不能据源码本地结果替代CI。下一步用户从独立入口验收，再按新授权协调与当前main整合；不自动合并、替换统一包、客户分发或清理旧包。
+
+## 2026-11-05 独立票据02运行通过、OFD合成字距验收修正
+
+当前模块交付仍待最后视觉复核；拟检查点`checkpoint/20261105-invoice-batch-ofd-fixture`，base/局部回退516c6882e841e8c1ff126007cca07d2f5eb06a2a。本次仅测试与记录，Runtime unchanged:516c6882e841e8c1ff126007cca07d2f5eb06a2a。02完整包Caishui_20261105_invoice_batch_complete_02，manifest d3aae04b5e2fa17b93df4858e21284405883185cf1d551b41167675dac95ffda，EXE1a69596b66bada164baad383f435ddbc1ad26c9ad0f2bcefed9ac22dfac5b70d；运行前/后6190项均通过。实际EXE health/install均exit0，无开发Qt路径；两Qt测试exe首次缺Qt5Test.dll不能启动，保留runtime02失败记录，补仅测试工具依赖后普通/账号各17P。独立reader使用实际包parser/Python/Java/依赖目录16P（源码脚本与QRC同源），与实际EXE运行区分。像素P2及Standards已获协调独立续审关闭，516c Source checks41960060691 success。
+
+批准plan-v3的13张均一次捕获并逐张查看，index SHA31fbfda9164441a170f22f4d3c142c28882fd96688125de1dc124c3519791622。发现OFD样本叠字，旧文字提取/页数通过不能作为版式通过。固定2.5.1官方源包ofdrw-core TextCode.java说明DeltaX缺省为X方向无偏移，converter TextLayoutEngine亦按delta推进；独立pdfplumber测原PDF文字x0均42.519pt，与原样本未声明DeltaX相符。问题是合成输入未表达预期字距，本次未修改产品或猜测缺省字宽，也不称转换器修复。
+
+合成样本补显式Latin2.4mm/中文行4mm步进，新增独立PDF字符原点断言；旧样本真实红测第二字42.519 vs49.3228，修正后OFD2P通过。旧OFD/PDF/13图及红测均保留。实际02运行组件生成的新两页PDF每页36字形坐标逐个与独立预期相符，最小1页替换计划位于原artifact/ofd-spacing-fix/replacement-plan.json，尚未捕获，待协调核定；不能把样本修正扩大为真实供应商所有OFD兼容认证。
+
+下一步执行获批单页替换、fresh视觉复核、独立桌面入口与最终包复核，文档交付检查点继续保持运行source516c。统一0.4.2.1104/原Setup不变，01保留诊断，父04缓存漂移首证据与精确恢复快照继续保留。
+
+## 2026-11-05 票据后续恢复与图片预算修复（当前模块入口）
+
+用户已恢复OFD后续验收与票据打包；本分支Issue118 / Draft PR171仍独立于main，依赖PR169，未合并或外发。协调核main为9bd2876d1a47378ca1816c61d9fc931765371662，当前统一外测版0.4.2.1104不变；本候选不含该main的新年薪/客户整合，不替换统一Setup或入口。以下为本模块当前权威状态；历史pending条目保留其当时证据。
+
+拟检查点`checkpoint/20261105-invoice-batch-pixel-budget`，base/局部源码回退226e306da99586b63bf1ec3e252af21a9b43c005。Spec独立发现裁后放大漏计整批像素P2：2页1000×100pt细线页各输出1191×4610，而旧版仅累计裁前142920像素。最小真实PDFium红测复现后，整批512M计裁前渲染与裁后输出分配，在create/resize之前检查；每次分配16M上限保持，未通过运行参数放宽生产阈值。隔离测试仅替换模块常量，覆盖两页合计恰好、少1像素及首渲染前拒绝，并记录第二次resize未调用；未跑200页压力样本。红/绿为build/images-budget-red.txt、images-budget-green.txt。
+
+普通/账号Qt本轮各17P、0skip；完整business_engine Release及探针重新链接成功。Python数据首次漏Qt运行目录导致parser不可启动，保留build/data-budget.txt，补实际依赖路径后结果另记，不覆盖失败。原OFD2P与金额3P在226的适用证据保留。NOTICE纠正jlink release不含vendor/+9完整身份，组件新增原JDK release副本；37JAR未变。打包脚本按最终program路径去重，独立模块范围与像素口径写入README。
+
+Runtime pending: 新02。已生成的01仅诊断候选：source226e306da99586b63bf1ec3e252af21a9b43c005，manifest3d34e9ea01618f1918c35fbf58f204055fd3b6ad5dbf5923b134a4e0334f4652，EXEf17b631749c4552e66d3ed4b24388061c9f53046cc532f27e62bc072ca1286fa；运行前6189项通过，但尚未运行且有上述像素缺陷，不交付。父P0-04原manifest10c8d9df8edbcefced34c38c8360e6c359e54688df04a0bff92020633d6fa8dc未变，恢复时只有sitecustomize.pyc漂移，5582/5583一致，不能称全通过。已按协调许可在新parent-exact-recovery目录逐项恢复原5583精确快照，唯一缓存取旧P0-03同原hash5ed0bda1cff461bc6e80d3fffd97cefde27a7b317db53cc118b15cbece9013c0；旧04未写。失败/来源/恢复收据保留在paseo/artifacts/invoice-batch-finish-20261104，不改旧清单掩盖漂移。
+
+新截图仍0，13图计划需更新修复源码/EXE/helper/组件身份并由协调核定后捕获。下一步固定本修复续审，另组02完整包，包前后核验、真实runtime和预算视觉后准备独立内部入口；不得借用统一包外测授权。
+
 ## 2026-11-02 竖版候选03修复待复核
 
 [Issue108](https://github.com/jmgim6276-arch/caishui-suiyue/issues/108) / [PR167](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/167) Draft叠166；拟检查点 `checkpoint/20261102-report-word-portrait-fix`，base/源码回退a3b4dcc31ced8824b5d4794a17c740f32b1605ae。候选03修复余额表前两元信息竖排，实际native适配保留空公式保护，专用列宽拒绝不等长行签名。23P/1明确skip、真实render→Writer20场景、投影7P；9章/49表/9158格/42图有序通过；WPS120页/286种金额单行、几何无越界。最终重生DOCX各解压部件等同候选03，ZIP时间戳单列。
@@ -425,3 +461,64 @@ c42本轮worker17P、两panel各10P、旧PDF11P；完整构建exit0、Source che
 证据根 `C:/Users/22865/Documents/paseo/artifacts/invoice-batch-p0-20261103`：`delivery-receipt-04.json` SHA256 `222c263a47e3cbcf1b87ec231f28b7fd6f56c2389d9980188fbf3a3621533096`绑定桌面全文件/运行/测试/9图证据；`candidate04-before.json`/`candidate04-after.json`、`parent-before.json`/`parent-after.json`、`runtime04/`、`visual-capture-04/finish-review-independent.md`。私有票据只留本地。01/02/03候选仅留追溯，不交付。
 
 完整回退父包 `Caishui_20261102_report_word_portrait_01`（Runtime a85、manifest ee04，完整值见上）；源码回退按原67d开发基线或c42文档回退分别标明。协调最终独立复核04全部5583项bytes/hash无差异、桌面5文件和证据共43项hash全通过，核定固定c42包可供内部试用。下一步核对本次文档远端head/tag与实际CI后交用户P0试用；用户尚未验收。P1识别/Excel、P2报销、P3格式转换继续待办，重复/购方异常提示但默认全计入规则留给相应阶段。新包未验证干净Windows及全产品回归。
+## 票据批处理后续 · 2026-11-04 完成后查看弹窗
+
+用户明确四组生成完成均询问是否打开，并要求继续报销单、Excel明细及OFD转换。关联Issue118（续113/115），新独立树/分支invoice-batch-completion-20261104 / codex/invoice-batch-completion-20261104，base/源码回退5ac2767cecc55350d6e98cdd810b781b17f36272；拟checkpoint/20261104-invoice-batch-completion-prompt，Draft叠PR169未合链。协调认领私有invoicebatch*、panel/worker/测试/打包，以及必要.pro票据注册块，不混账号或全局样式。
+
+新增四组共用私有完成对话框，当前PDF合并在原子发布成功并刷新状态后接入；一次询问打开查看/暂不查看，拒绝仍保留结果；失败/取消不弹，撤权或旧代次关闭且不执行打开。其余三组随下一阶段实际输出接入，不以共有函数称三组已经完成。进销项直接HTML范围不变。
+
+Windows原生普通/账号panel各12P（含init/cleanup），实测拒绝、接受、过时、失败、取消和真实发布。新增弹窗在Qt5.9 offscreen字体缺失环境show阶段崩溃，gdb/分段定位记录在build/panel及debug-panel；同二进制Windows平台12P通过，移除诊断代码。没有把offscreen失败称产品已修，也未用它证明视觉；本阶段新增截图0，待固定身份最小弹窗计划。
+
+Runtime unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，父P0完整04/source/manifest/入口保持上一节已验身份，新功能尚未重建完整包。下一步固定首阶段head/tag/PR，继续文本票据识别/核对和Excel导出，再报销和OFD；最终统一完整新包验证交付。旧04不覆盖；本轮继续实施不是P0用户验收或合并授权。
+
+### P1 识别核对与 Excel 源码阶段
+
+Issue118 / Draft PR171，检查点 `checkpoint/20261104-invoice-batch-data`；base/源码回退 f4a02dd8be733cead47738fc51b19f70eb9bf3c2。新增私有文本PDF位置识别、可编辑票头/商品/参与选择，原文和字段位置保留；未知为空，重复票/购方异常默认计入。当前识别针对数字票常见文本布局，传统票及扫描票未宣称完整自动识别，未识别可手动补全；同文件多票号要求拆分。
+
+真实XLSX按导入记录一行，29/19字段独立设置，首商品/全部商品横向展开，最多5自定义列；长号文本、金额数字、固定值防公式解释。核对修改保留，来源变化拒绝输出。私有Python任务由Windows Job限制子进程生命周期，取消/撤权/旧代次无发布，验证后同卷目录原子发布并接入共用完成弹窗。
+
+实测普通及账号原生Qt panel各14P（含init/cleanup），新增实际parser→脚本→XLSX发布、篡改来源拒绝和人工核对；Python6P覆盖合成PDF字段、折扣空列、长号/动态列/固定值、限额与一分钱差异。开发流程161链接/10锚点通过。截图0；不是视觉或完整包验收。Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，04与父包身份不变。下一步提交远端检查点并继续报销PDF/Excel及图片/OFD转换，再构建独立完整包。
+
+### P2 报销源码与 P1 验证补充
+
+检查点 `checkpoint/20261104-invoice-batch-reimbursement`；base/局部回退196f2b7626f763c6ad8cde5871e825df69d52444，Issue118 / Draft PR171。报销按同一参与快照生成PDF封面、明细、页合计、四审批区及原PDF worker四合一附票，可选真实Excel封面。重复记录各计一次、多商品不重复累计，购方异常提示；缺失价税合计拒绝生成金额不明报销单，用户可核对补全。报销状态仅手动本批登记，更改队列清除。设置支持方向、概要、公司/人/部门/日期/事由/银行/账号/核定额，申请金额与附件页数按参与记录计算。
+
+P1新增原始字段/商品快照和导出单元格来源、初始值、采用值注释，以及自定义列右键删除。独立openpyxl逐格对照合成预期、长号文本/数值类型、负折扣和固定内容。Python共10P，新增报销重复/取消参与、缺金额拒绝、11记录分页/负数；普通及账号原生panel各14P，均本树重编运行。首次独立reader测试把空字符串预期写为None，保留失败并改为真实空字符串语义后通过。此为程序/内容检查，视觉仍待预算固定，0截图，不称版式完全验收。
+
+纠正P1时间顺序：196文档提前记账号14P；首次运行误用普通exe名，第二次漏MinGW运行路径无输出，最终精确account-test.exe及Qt/MinGW PATH复跑14P exit0，证据build/account/results-p1-runtime.txt。196 Source checks run41770406200 success。不改历史提交，不把先前环境失败当通过。
+
+新增依赖锁app/invoicebatch-dependencies.json：reportlab4.0.9/pypdf4.3.1及chardet5.2.0，以本地独立目录加载，保留许可证和可替换源码；Pillow/typing_extensions/XlsxWriter复用原包。尚未写入旧04。Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b；下一步图片/OFD真实转换与边界测试，最后完整新包及视觉验证。
+
+### 千分位金额与商品追溯修复
+
+检查点 `checkpoint/20261104-invoice-batch-money-audit`，base/源码回退737b228e9d5d30a1e6bd614cbe1fe5b2accf6aef。协调Spec在196发现真实PDF的12,000.00被截为12；737仍受影响，两个源码阶段均不得交付。当前真实PDF链红测复现后改为完整金额token解析，合法三位千分组、负数、括号、人民币前缀/元后缀支持；非法分组、非人民币符号、额外单位/后缀不猜。未知金额保留空与核对提示。
+
+商品使用稳定标识，人工编辑保留原来源页/y，新增获得独立id；XLSX新增商品修改追溯表，按id记录逐字段初始/采用值及新增/删除状态，重排不串来源。独立测试3P：真实PDF→12000→openpyxl数值12000→报销PDF12000.00，金额token正反例及商品增删重排追溯对账。证据build/money-red.txt与money-green-final.txt；原测试没有覆盖千分位，不能称旧阶段无缺陷。
+
+本检查点只修上述模型/导出/核对与测试；图片工作区尚未提交，未将其作为本检查点证据。Runtime unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，旧04不改，截图0。下一步固定修复复核，继续图片/OFD及完整包验证。
+
+### PDF 图片源码阶段
+
+检查点 `checkpoint/20261104-invoice-batch-images`，base/局部回退6b8b6b95c87cdb1b0299b43b22463f76fe396c62。复用原包PDFium在私有Python进程逐页渲染，PNG/JPEG、宽2382/1191、可选外围留白裁剪，文件名含导入序号/原名/页码，重复不覆盖；200页及单页16M/全批512M像素边界。共用暂存校验/目录原子发布和完成询问，打开为输出文件夹。授权切换清本次核对缓存并停止私有任务，启动合并检查全部任务忙状态。
+
+实际Python数据11P（含图片尺寸、裁边、两格式与重复命名），另金额追溯3P；两原生panel各15P，新增真实商品编辑模态操作验证id/来源页未丢。构建与测试在build/panel、build/account、build/data-tests-images-final.txt。仍0新截图，未将尺寸/容器检查当视觉保真。协调已按固定6b8独立13P关闭千分位P1与商品追溯P2，旧196/737不倒写通过。
+
+OFD仍下一阶段；独立Java/Maven工具下载遇HTTP/TLS/中断，保留日志并按官方摘要核验后才使用。Runtime unchanged:c42c2425ec5dc594df049740e9db620edfd0066b；旧04不改。下一步OFD真实离线转换与独立内容核对，再最终完整包和预算视觉。
+
+### OFD 转换与四组流程源码阶段
+
+检查点 `checkpoint/20261104-invoice-batch-ofd`，base/局部回退0b98abb9865b6090e49561157bdfc8d936c8b47b。OFD按钮另选文件及输出目录，经压缩包/路径/XML/资源边界检查后调用固定ofdrw2.5.1 + PDFBox3.0.8，生成独立PDF目录并询问打开。拒绝越界、外部资源、缺失资源、脚本/SVG、加密及超限；不上传本地票据。转换副本不保留原OFD签名验证效力，真实供应商复杂字体/签章兼容性未全面验证。
+
+离线37个runtime JAR的版本/SHA256/许可证记录在app/invoicebatch-ofd/dependencies.lock.json；Maven原树及各原pom/notice留完整组件目录，JSON旧20141113由20240303 Public Domain替换并实测。UJMP LGPL3独立可替换jar及源码jar/许可证保留；Python的reportlab/pypdf/chardet与原包Pillow等依赖按前锁。Temurin17.0.21+9 x64官方ZIP SHA256 98518ecf554465057ee5509462631deeee374bc368c12a411d225cd29381f84b，jlink生成私有JRE，保留GPL/Classpath/assembly及来源；Maven3.10.0工具ZIP官方SHA512核验。首次网络403/TLS/断流和Maven插件解析失败均保留，续传校验与镜像解析成功后才使用。仅内部候选，非客户分发批准。
+
+实际Python数据11P、金额追溯3P、OFD2P：手写合成OFD经独立ofdrw/PDFBox转换，再以pypdf核中文、金额、两页及物理尺寸，以PDFium/Pillow核红色印章图像；拒绝坏包/外部引用/缺资源/脚本/超页。首提取测试因固定字距产生空格失败，改为忽略提取空格后对照完整字符，非删除文字或改预期金额。私有原4份PDF本地货币基准、重复/购方提示、openpyxl、报销及源hash均通过，私有值/文件不入GitHub。
+
+普通与账号原生Qt各17P，包括识别核对→Excel、报销、图片、OFD四种实际生成后各一次弹窗/拒绝保留，以及80份OFD处理中取消/撤权无发布且暂存清空。文件选择器由测试程序设定返回值，不冒称真实Windows选择器点击；早期helper误判Qt5.9 DirectoryOnly导致等待/一次错误目录，已纠正，首失败日志保留。并行账号首测暴露Windows退出后的短时文件句柄，任务Job退出后只对本次临时目录有界重试清理，普通/账号再测17P。授权修订变化不复用旧核对缓存。完整business_engine Release构建已exit0；最后SVG拒绝规则有独立2P，资源打包重编随后完成，最终EXE/完整包身份待下一阶段固定。
+
+新增独立完整打包脚本scripts/invoicebatch-package.py，固定父04 source/manifest/5583项，验证源与复制后各文件、组件清单与新EXE，拒绝覆盖旧目录。当前Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，旧统一入口不变；此轮用户三项main整合明确排除票据169/171，本树未合新main。Impeccable机械检测[]，原设计侧车漂移未扩修；新增截图0，拟固定13图计划待核。下一步固定源码/两轴复核、重编最后资源，完整新候选前后核验、13图预算验收后交用户独立试用。
+
+### 最终任务退出确认
+
+检查点 `checkpoint/20261104-invoice-batch-termination`，base/局部回退6bc79faeeb86e93a8aac6c794153bfbe698fe3d0。Windows Job结束必须实际查询ActiveProcesses为0后才允许发布；查询失败或1秒等待超时明确失败并保留诊断暂存目录，取消同样不伪称清空。已停止进程后的短时文件句柄仅对本任务目录有界重试，仍不能清理时记录并保留诊断。未人为注入操作系统Job查询失败，异常分支为静态检查；实际取消/撤权回归普通与账号各17P、0skip。
+
+最后QRC资源及business_engine完整Release重编exit0，EXE SHA256 f17b631749c4552e66d3ed4b24388061c9f53046cc532f27e62bc072ca1286fa。实际同源MainWindow对象探针在1248×828和1360×860、96DPI/DPR1均无外层滚动且全部动作在视口内，尚0截图；不是打包EXE自动点击。Runtime仍unchanged:c42c2425ec5dc594df049740e9db620edfd0066b，最终独立包待本提交后生成。下一步固定本head、组件清单和13图计划，完成新包前后核验与有限视觉，旧入口保持。
