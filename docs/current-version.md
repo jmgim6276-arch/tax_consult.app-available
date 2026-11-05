@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 2026-11-05 票据第三轮：纵向单栏报销（实施中）
+
+Issue124 / Draft PR177，拟checkpoint/20261105-invoice-portrait，base/rollback da72a6f0becde395c79a5b650ae4e6d4501c5c00。纵向XLSX独立23行单栏10票位、四行基本信息、两行审批，按用户XLS列宽/行高/合并区域实现；横向原模板保留。超长内容按高度分页/明确拒绝，金额与票号类型不变。独立reader回归1P覆盖11条含负值、页合计、文本票号、审批和来源批注；Excel16真实打印4票1页、11票2页，尚未新产品栅格捕获，视觉核验pending。私有证据invoice-feedback3-20261105/portrait-{4,11}.{xlsx,pdf}。
+
+运行仍a87旧包；下一步worker纵向4-up旋转及两消费者回归、新worker受控打包和固定视觉计划。累计24捕获不变；不合并/发布。
+
+
 ## 2026-11-05 票据第三轮：企业候选去重（实施中）
 
 Issue124 / Draft PR177，拟checkpoint/20261105-invoice-company，base/rollback e2c7bc5a0548587168f5dfa41ef960fb538abb53。仅候选使用NFKC及空白归一化；同名同税号合并，异税号保留并显示税号区分，返回首个原始名称。原records/审计/金额不变，不合并票据。普通/账号真实Qt各21P无skip，含归一化、不变性、取消、授权ABA和四操作成功询问。私有构建辅助脚本首BOM读取失败保留，修正后构建/运行0。
