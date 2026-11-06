@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-06 报告中心生产实施阶段2（原生流程待完整候选）
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125) / [Draft PR182](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/182)，叠179→176→174未合。检查点 `checkpoint/20261106-report-center-flow-native`，base/源码回退 `20888c6109cba646457a3b33ca009851ec93f67d`。共享发票策略接真实Python，统一上传/资料详情/按需参数股权/单生成按钮已接Qt。25+21 Python、11组实际跨语言选表及6类错误合同通过；原生24P/1专用视觉skip。核对弹窗任务释放UAF经GDB定位并修复，32次复现回归及取消/撤权/关闭边界通过；1366五态无图预检通过、0图。
+
+Runtime pending:checkpoint/20261106-report-center-flow-native，仅新普通business_engine内部开发入口（非账号外测、非财报专用test entry）；EXE e3023e3fecdf006b3cf9f4e8949f756e3f76acdf072928c9c0e71a758fc84e98，516项app输入绑定另存。当前统一完整运行包仍下方1105/cb3/e8e754，不含1106显示独立修复。本轮新完整候选、实际HTML/Word及视觉待闭环，详见[实施记录](report-center-flow-implementation-20261106.md)。下一步固定源码续审、生成独立完整候选并前后核验，再申请五态捕获。无合并/发布/清理授权。
+
 ## 2026-11-06 报告中心生产实施阶段1（共享选表策略）
 
 用户已确认新方案，关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)。本树report-center-flow-20261106，固定base/源码回退1ba26235f359bd5ba805e87b2f8173ccb58cd0b8，新PR叠PR179实际分支，依赖179→176→174未合；检查点 `checkpoint/20261106-report-invoice-policy-shared`。Runtime unchanged cb3cbaac1901463ffe39b80e63569bbde9465236，完整0.4.3.1105包沿用下方身份。阶段1提取共享canonical/评分合同，实际Importer提取前后11组输出hash完全相同；尚未完成Python消费/UI/完整业务包，不把源码测试称生产交付。下一步按[实施记录](report-center-flow-implementation-20261106.md)接真实Python与原生UI。无合并/发布/清理授权。

@@ -17,3 +17,19 @@ Qt5.9/MinGW5.3 Release编译actual importer probe。提取前11组合成Excel，
 私有证据根 `C:/Users/22865/Documents/paseo/artifacts/report-center-flow-20261106`，policy-before03/result.json与policy-after02/result.json及policy.json。before前两次是测试运行时PATH/输出编码准备问题，证据保留。初次policy导出归一化字符串转义已在提交前修复，再导出和对比通过。
 
 当前无新业务EXE/完整包/产品截图；旧原型3图不能证明真实产品。下一步Python实际消费合同与候选自动采用、原生UI实现、定向验证和完整候选。无合并/发布/清理授权。
+
+## 阶段2：真实导入与原生操作流程
+
+检查点 `checkpoint/20261106-report-center-flow-native`，局部base/源码回退 `20888c6109cba646457a3b33ca009851ec93f67d`。PR182继续叠179，不合主线。普通business_engine开发入口由协调确认，区别于旧financial-only report_test_entry及account_client外测产品；main/MainWindow未改。仅独立内部验收，统一交付入口不变。
+
+Python只消费Run注入的真实C++合同，缺失/错误合同立即失败。每个文件每个已确认方向，按canonical唯一字段数+信息汇总3分选最低8分以上的最佳Sheet；同分取较早Sheet，不再显示发票版本选择。各Sheet仍参加企业身份核验，低分未采用Sheet也不绕过身份检查；原表完整附件、跨文件资料和未知方向询问保留。
+
+原生页面改为统一上传/补充，文件夹/ZIP收在其他方式；资料卡显示六类状态，查看资料展示所有Sheet及“已采用/仅附件”，必要时才打开待确认。五组正文勾选、默认四组；参数摘要可展开，股权勾选后填写且保留输入；HTML默认/Word单选，单一生成/打开报告按钮，取消、重试和更换保存位置接原任务。1366×768全展开预检发现按钮越界后，仅压缩报告中心局部间距；五态无图预检02全部通过且外层横纵滚动范围为0。
+
+实际验证：Python单元25P，真实reader21P；原生policy→Python→实际Importer的11组结果一致、6种错误合同明确失败。Qt5.9/MinGW5.3 Release-O2业务构建exit0；原生MainWindow测试24P、1专用视觉入口明确skip。原生用匿名Excel/PDF覆盖自动选择、只读详情、四Sheet同传、版本、方向、授权/撤权、取消和结果隔离，修改测试等待排队重选完全收敛；旧固定最小高度断言改为本分支既有AdaptiveWindow的240最小高度语义及1366无外层滚动，未修改公共适配。
+
+核对弹窗UAF：native-test04出现0xc0000005；最小oneWorkbookChoiceFillsTheOtherFinancialRole连续8次复现1次，GDB第3轮定位到ReviewContents finished第二槽调用已释放ReportBatchTask::Active（reportbatchpanel.h原275行）。Run第一槽已deleteLater，两个队列槽之间可能处理延迟释放。修复让Run先保存授权接纳/角色状态，deleteLater后不再读取job；弹窗只消费Run已应用/拒绝的页面结果，不持有任务裸指针。取消/撤权仍由Run判定并显示错误，关闭弹窗由QObject连接上下文自动取消回调。原最小复现32次全绿，另加核对取消、撤权、关闭弹窗及关闭页面时取消读取的真实测试。失败日志和GDB栈保留，不以次数代替生命周期分析。
+
+私有证据根同上：policy-python/result.json、native-test07.txt、lifecycle-red-7.txt、lifecycle-gdb-3.txt、lifecycle-green-1..32.txt、preflight02-*.json。QtTest初次缺插件PATH/测试入口适配失败保留为准备/失败证据；不是通过凭证。build-binding.json绑定516个app输入，SHA256 `0d43238363922944bf06bd4db3c139b0c41475a4cc5f38226241a0c03ed59a50`，新EXE `e3023e3fecdf006b3cf9f4e8949f756e3f76acdf072928c9c0e71a758fc84e98`。主界面对象及Word helper重用同源Release业务对象；生命周期诊断helper为同源-O2 -g，区别于产品EXE。
+
+当前0张新截图。下一步固定此源码送两轴续审，再以完整1105基线5570项独立复制候选、固定清单/EXE身份；完成实际入口与同源原生HTML/Word导出、新候选前后核验，再核定五态采图计划。未验证其他电脑、真实系统缩放、Word/WPS人工排版或新安装器，不宣称已交付。
