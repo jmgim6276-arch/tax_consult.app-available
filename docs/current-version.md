@@ -1,5 +1,18 @@
 # 当前版本与下次续做
 
+## 2026-11-06 工资条本地阶段独立验收交付（邮件功能未完成）
+
+Issue126 / Draft PR183，拟 checkpoint/20261106-payslip-local-delivery。文档 base/rollback 986b5a08bd89adcb177bd5e4feb5112d9ae087e9；产品 runtime 固定 131d333f4cb1ca747dc6ec71d7508192326e34ed，不重建。独立桌面入口 `C:/Users/22865/Desktop/工资条本地验收_20261106/开始验收.cmd`，含匿名工资表与验收说明；只供本地导入、选列、预览、导出验收，用户尚未验收。未并入统一测试包，未部署或客户发布。
+
+完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_payslip_local_02`，0.2.0.918，Qt5.9/MinGW5.3 business_engine Release O2；manifest 7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d；EXE dde3dca875b98e27f6dfe1bb8f930cad28df6ef155335f8914d873bd6dff9ace；6412 文件。资料/worker 基线及运行历史沿用下条，包未变。
+
+独立两轴续审关闭原 ABA、公式缓存错误、预览差异及打包独立 expected 问题，无新增确定 finding；独立 Qt ABA/换表5P（含init/cleanup）、worker8P、recipe3P。作者实际包 health/install0、UI9P/reader8P及fixture Qt10P沿用131。当前六态首次捕获且仅六张，逐张 original；fresh视觉 ship 限六态生产面板helper，fresh文档 ordinary extension 无全局修改。saved实际280×169而计划308×169，由输出路径自适应，已披露且审定有效；初次尺寸断言失败保留，无重拍。英文标准按钮、helper字体与完整app差异、旧sidecar漂移不升级为全局规范或完整产品视觉结论。工资条累计6图、原票据历史36图另计。
+
+私有证据 `C:/Users/22865/Documents/paseo/artifacts/payslip-implementation-20261106`：visual02-index.json SHA018203392a7b0c15167cef6d2c8e9599874ce1fa5bd6eeb8a0d8b53608a89bf8；visual02-plan.json SHA46740c3325cde8b4e3fe81d91ca1e01dfa77ae28835e4099482f9a0de5fe3667；payslip-visual-review-01.md SHAb31ec3d1d01572787a2ae60b73c40e5a8dfec2f1e16640a9f546493607682629；payslip-documentation-01.md SHAab2a0dc2bda9cd6435df3948b13b705051c338835d10f77b895db42e33bbc5a7。作者和协调采后均6412P，协调凭证coordinator-after-capture02.json。门禁及本次远端检查状态另记交付回执，无新增流程规则。
+
+用户明确系统统一邮箱尚未配置；后台/AccountClient/MainWindow未扩改，无真实发送/发送联调。用户提及原程序邮箱并询问费用，仅公开DNS知网易托管，账号归属与套餐未知，不将其配置为可用发件人。下一步先用户验收本地功能，再确认可管理的发件邮箱与后台实施边界，安全配置后开展受控发送联调。源回退986；运行回退旧invoice_portrait_wrap_02整包及原桌面入口，不覆盖旧包。
+
+
 ## 2026-11-06 工资条本地候选运行与票据测试契约更新（待独立续审）
 
 Issue126/PR183，拟checkpoint/20261106-payslip-workspace-tests；文档及测试base/rollback131d333f4cb1ca747dc6ec71d7508192326e34ed。产品源码固定131，未变；只更新两处旧票据viewport断言及测试资源/既有reportword链接依赖（均获协调认领），对应3页签、实际批量表与工资条控件。进销项旧FileSlotWidgets本来已隐藏，改验现役两个导入按钮可见且完整落在workspace内，不降低原裁切/滚动要求；其它slot不改。
