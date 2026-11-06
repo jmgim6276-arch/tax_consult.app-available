@@ -39,3 +39,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 私有证据根 `C:/Users/22865/Documents/paseo/artifacts/report-center-ui-20261106`。`walkthrough/result.json`绑定HTML SHA `bab19ceb2b2a5ee4ac16294d6559aa6bb1994150bdf1217595539f7e7404520d`，当前0截图；后续锁定3态1366×768/DPR1预算（空、就绪、待处理），先向协调提交完整计划再采集。全局DESIGN及sidecar保持历史证据，不因单原型刷新漂移。
 
 下一步固定原型源码、执行批准的有限视觉复核并交用户试用；用户选择/修改意见是设计验收，之后另行确定生产实现。无合并、发布或清理授权。
+
+## 继续补充资料
+
+首次预览尚未采图；交付前补齐上传后的“补充资料”入口，可继续载入合成补充文件，不清空本次正文勾选、参数或股权。缺资料情景可由此演示补齐，仍保留全部合成附件。当前源码检查点 `checkpoint/20261106-report-center-prototype-supplement`，base/回退9b63a8f917f87ca247e1e198ffb3303b2cfad3ff；Runtime unchanged cb3。
+
+`walkthrough02/result.json`为最终14条状态记录，HTML SHA `9a4283727876697e2bf0833a1e8119f7824980d754a28b7a67166b53894154ec`。原13条记录保留为修复前证据。旧capture-plan不得用于新源，固定新计划后才采同样3图，当前仍0图。
