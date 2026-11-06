@@ -64,6 +64,29 @@ class PayslipTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '缓存'):
             m.prepare(req)
 
+    def test_preview_uses_same_edited_email_and_selected_row(self):
+        req = self.request()
+        req['columns'] = [0, 1, 3]
+        req['edits'] = {'2': {'email': 'changed@example.invalid'}}
+        result = m.prepare(req)
+        self.assertEqual(result['previews'][0]['fields'][1], ['邮箱', 'changed@example.invalid'])
+        self.assertEqual(result['messages'][0]['recipient'], 'changed@example.invalid')
+        w = openpyxl.load_workbook(io.BytesIO(base64.b64decode(result['messages'][0]['attachment'])))
+        self.assertEqual(w.active['B4'].value, result['previews'][0]['fields'][1][1])
+        w.close()
+
+    def test_formula_cached_error_is_blocked(self):
+        import zipfile
+        self.sheet['D2'] = '=1/0'
+        self.save()
+        with zipfile.ZipFile(self.path) as z:
+            members = {n: z.read(n) for n in z.namelist()}
+        members['xl/worksheets/sheet1.xml'] = members['xl/worksheets/sheet1.xml'].replace(b'<c r="D2" s="2"><f>1/0</f><v></v></c>', b'<c r="D2" s="2" t="e"><f>1/0</f><v>#DIV/0!</v></c>')
+        with zipfile.ZipFile(self.path, 'w') as z:
+            for n, data in members.items(): z.writestr(n, data)
+        self.assertTrue(m.read_book(self.path)['sheets'][0]['rows'][0]['error'])
+        with self.assertRaises(ValueError): m.prepare(self.request())
+
     def test_hidden_rows_and_dates(self):
         self.sheet.row_dimensions[3].hidden = True
         import datetime

@@ -86,6 +86,12 @@ def main():
         raise ValueError('Inputs changed during packaging')
     entries = [dict(path=str(f.relative_to(target)).replace('\\', '/'), bytes=f.stat().st_size, sha256=sha(f)) for f in sorted(target.rglob('*')) if f.is_file()]
     verify(target, entries)
+    # Recheck against independent inputs after scanning, not against the hashes
+    # just observed in the destination. A modified copy must never be blessed.
+    verify(target, [e for e in manifest['files'] if e['path'] != 'program/caishui-ui-shell.exe'])
+    verify(target / 'program/payslip-deps', component_entries)
+    if sha(target / 'program/caishui-ui-shell.exe') != a.exe_sha or sha(target / 'program/invoice-processing-pdf-worker.exe') != WORKER_SHA:
+        raise ValueError('Final executable identity mismatch')
     manifest.update(sourceCommit=a.source, sourceCheckpoint=a.checkpoint, scope='Issue126 payslip local candidate; PR183; mail service pending; internal only',
                     baseRuntimeSource=PARENT_SOURCE, baseManifestSha256=PARENT_MANIFEST,
                     payslipComponentManifestSha256=a.component_manifest_sha, files=entries, userIntegrationAccepted=False,

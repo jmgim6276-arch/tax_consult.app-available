@@ -73,8 +73,9 @@ def read_book(path, parser=None):
                 for row in source:
                     cells = []
                     for cell in row:
-                        value = values[source.title].cell(cell.row, cell.column).value
-                        error = '单元格错误或公式缺少缓存，请重新计算后保存' if cell.data_type == 'e' or (cell.data_type == 'f' and value is None) else ''
+                        cached = values[source.title].cell(cell.row, cell.column)
+                        value = cached.value
+                        error = '单元格错误或公式缺少缓存，请重新计算后保存' if cell.data_type == 'e' or cached.data_type == 'e' or (cell.data_type == 'f' and value is None) else ''
                         try:
                             label = display(value, cell.number_format)
                         except ValueError as e:
@@ -176,6 +177,7 @@ def prepare(request):
         raise ValueError('请选择不重复的员工记录。')
     edits = request.get('edits', {})
     messages = []
+    previews = []
     for row in sheet['rows']:
         key = str(row['sourceRow'])
         if row['sourceRow'] not in selected:
@@ -223,6 +225,7 @@ def prepare(request):
         attachment = stream.getvalue()
         filename = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', company + '_' + month + '_工资条_' + name)[:160] + '_' + key + '.xlsx'
         sha = hashlib.sha256(attachment).hexdigest()
+        previews.append({'sourceRow': row['sourceRow'], 'fields': [[headers[col], values[col]] for col in columns]})
         messages.append({'sourceRow': row['sourceRow'], 'recipient': email, 'name': name,
                          'subject': subject, 'body': body, 'filename': filename,
                          'attachment': base64.b64encode(attachment).decode(), 'sha256': sha})
@@ -232,7 +235,7 @@ def prepare(request):
         raise ValueError('选择的员工记录已失效，请重新导入。')
     if sum(len(m['attachment']) for m in messages) > 100 * 1024 * 1024:
         raise ValueError('本批附件超过100MB，请拆分发送。')
-    return {'messages': messages}
+    return {'messages': messages, 'previews': previews}
 
 
 def main():

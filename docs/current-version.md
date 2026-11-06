@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-06 工资条授权和输出边界修复（候选pending）
+
+Issue126 / PR183，拟checkpoint/20261106-payslip-boundaries；base/rollback283353b5a7095f50689ce84594e8ac6e655d0fe9。8fa两轴发现目录/发送确认授权ABA（Standards P2、Spec P1），公式缓存错误漏阻断、修改邮箱后附件预览不一致；283配方发现封清单前只自校验不能拒绝扫描间漂移。均保留旧代码/定向红测，再批量修复。
+
+现在模态之前冻结auth对象、revision、数据epoch，启动/完成/发布再次核；缓存cell错误也阻断；预览与附件共用worker字段而非旧grid。Windows Job覆盖Python及XLS parser子进程，撤权测试实测PID消失；缺邮件服务时设置弹窗明确未配置；姓名邮箱核对列不重复展示原列。Qt9P无skip（含2 modal ABA红→绿、ordinary revision0、真实文件夹导出、未知提交mock、XLS子进程回收）；Python3.8/i686 worker8P、XLS格式/隐藏表P；封清单阶段以独立父/组件/EXE expected复核，扫描间漂移红→绿，包3P。初期fixture SaveAs斜杠路径失败及子进程test DWORD overload编译失败均已修正并保留诊断。UI新捕获仍0，旧36图不变。
+
+用户明确统一发件邮箱“尚未配置”；当前不接后台/accountclient/mainwindow，发送禁用，本地预览导出可继续。协调另推进统一包且不纳本工资条分支。下一步固定修复head两轴续审、重新构建0.2.0.918完整本地候选和精确6态计划。运行入口仍旧已验e3/02；本阶段不称工资条完整发送完成，未发邮件、未部署或发布。
+
 ## 2026-11-06 工资条本地完整候选准备（pending）
 
 Issue126 / Draft PR183，拟checkpoint/20261106-payslip-package；base/rollback8fa4422c63d3c4941c4f83133390af9cad7461df。本地产品逻辑固定8fa，两轴review中；0.2.0.918 business_engine Release构建0，继承旧全量财税代码unused变量警告，非零告警不改为失败或无警告。仅新增私有payslip-package.py与定向组件校验测试，固定已验父02 sourcee3/manifest87c0/6190、旧worker658不变；新EXE及独立221组件按expected SHA复制后和封清单前核验，新目录及NOTICE/README，不改invoicebatch旧基线。

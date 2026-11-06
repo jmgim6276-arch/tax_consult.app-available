@@ -33,6 +33,31 @@ private slots:
         qInfo()<<"export";panel.findChild<QPushButton*>("payslipExport")->click();QTRY_COMPARE_WITH_TIMEOUT(prompts,1,15000);QCOMPARE(QDir(out.path()).entryList(QDir::Dirs|QDir::NoDotAndDotDot).size(),1);
         auth.Deny();QTest::qWait(600);QVERIFY(!panel.findChild<QPushButton*>("payslipExport")->isEnabled());
     }
+    void folderAuthorizationAbaDoesNotPublish() {
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
+        QTRY_COMPARE_WITH_TIMEOUT(panel.findChild<QTableWidget*>("payslipTable")->rowCount(),2,15000);panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));QTemporaryDir out;
+        QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* folder=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){answer.stop();auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);folder->setDirectory(out.path());folder->selectFile(out.path());folder->findChild<QLineEdit*>("fileNameEdit")->setText(out.path());QMetaObject::invokeMethod(folder,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));}});answer.start();panel.findChild<QPushButton*>("payslipExport")->click();QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),15000);QCOMPARE(QDir(out.path()).entryList(QDir::AllEntries|QDir::NoDotAndDotDot|QDir::Hidden).size(),0);
+    }
+    void confirmationAuthorizationAbaDoesNotSubmit() {
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);MockMail mail;PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetService(&mail);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
+        QTRY_COMPARE_WITH_TIMEOUT(panel.findChild<QTableWidget*>("payslipTable")->rowCount(),2,15000);panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))if(box->standardButtons().testFlag(QMessageBox::Yes)){answer.stop();auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);box->button(QMessageBox::Yes)->click();}});answer.start();panel.findChild<QPushButton*>("payslipSend")->click();QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),15000);QCOMPARE(mail.submitted,0);
+    }
+    void missingServiceSettingsExplainsConfiguration() {
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.show();
+        panel.findChild<QPushButton*>("payslipSenderSettings")->click();QTRY_VERIFY(panel.findChild<QMessageBox*>("payslipSenderDialog"));panel.findChild<QMessageBox*>("payslipSenderDialog")->accept();
+    }
+    void revocationStopsXlsParserChild() {
+#ifdef Q_OS_WIN
+        const QString runtime=QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME"));
+        const QString parser=runtime+"/excel-parser.exe",saved=runtime+"/excel-parser-test-backup.exe";
+        QVERIFY(!QFileInfo::exists(saved));QVERIFY(QFile::rename(parser,saved));
+        struct Restore {QString parser,saved;~Restore(){QFile::remove(parser);QFile::rename(saved,parser);qunsetenv("PAYSLIP_CHILD_PID");}} restore{parser,saved};
+        QVERIFY(QFile::copy(QCoreApplication::applicationFilePath(),parser));QTemporaryDir temp;const QString pidFile=temp.filePath("child.pid");qputenv("PAYSLIP_CHILD_PID",pidFile.toLocal8Bit());
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(runtime);panel.show();QString source=QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE"));source.replace(".xlsx",".xls");panel.Load(source);
+        QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(pidFile),15000);QFile pid(pidFile);QVERIFY(pid.open(QIODevice::ReadOnly));const DWORD child=pid.readAll().trimmed().toULong();HANDLE handle=OpenProcess(SYNCHRONIZE,FALSE,child);QVERIFY(handle);
+        auth.Deny();QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),5000);const DWORD stopped=WaitForSingleObject(handle,5000);CloseHandle(handle);QCOMPARE(stopped,DWORD(WAIT_OBJECT_0));
+#endif
+    }
     void ordinaryBuildRevisionZeroCanPreview() {
         WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();
         panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));auto* grid=panel.findChild<QTableWidget*>("payslipTable");QTRY_COMPARE_WITH_TIMEOUT(grid->rowCount(),2,15000);
@@ -55,6 +80,10 @@ private slots:
         auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);QTest::qWait(600);QCOMPARE(grid->rowCount(),0);
     }
 };
-int main(int argc,char** argv){QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);QApplication app(argc,argv);PayslipPanelTest test;return QTest::qExec(&test,argc,argv);}
+int main(int argc,char** argv){
+#ifdef Q_OS_WIN
+    if(QFileInfo(QString::fromLocal8Bit(argv[0])).baseName()=="excel-parser") {QCoreApplication app(argc,argv);QFile pid(QString::fromLocal8Bit(qgetenv("PAYSLIP_CHILD_PID")));if(!pid.open(QIODevice::WriteOnly))return 2;pid.write(QByteArray::number(qulonglong(GetCurrentProcessId())));pid.close();QThread::sleep(60);return 0;}
+#endif
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);QApplication app(argc,argv);PayslipPanelTest test;return QTest::qExec(&test,argc,argv);}
 #include "payslip-panel-test.moc"
 
