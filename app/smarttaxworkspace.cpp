@@ -1602,8 +1602,10 @@ void SmartTaxWorkspace::FilterCategories()
     m_grid->setContentsMargins(0,0,0,0);
     m_grid->setHorizontalSpacing(24);
     m_grid->setVerticalSpacing(27);
-    const int available=m_home->isVisible()?qMax(m_categoryGrid->width(),m_home->width()-172):872;
-    m_gridColumns=available>=820 ? 4 : available>=620 ? 3 : 2;
+    // Keep the reference catalog's four columns at every desktop density.
+    // A smaller work area scrolls the existing canvas instead of stretching
+    // the recorded card artwork across two wide columns.
+    m_gridColumns=4;
     for(int i=0;i<4;++i) m_grid->setColumnStretch(i,i<m_gridColumns?1:0);
     const QString query=m_search->text().trimmed();
     int shown=0;

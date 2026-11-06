@@ -2,6 +2,7 @@
 #include "accountclient.h"
 #include "accountlogindialog.h"
 #include "adaptivewindow.h"
+#include "desktopdisplaypolicy.h"
 #include "startupappearance.h"
 #include "updateclient.h"
 #include "accountwidget.h"
@@ -31,8 +32,7 @@ static void settle() { QEventLoop loop; QTimer::singleShot(30, &loop, &QEventLoo
 
 int main(int argc, char** argv)
 {
-    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-    QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    DesktopDisplayPolicy::Initialize();
     QApplication app(argc, argv);
     app.setApplicationVersion(QString::fromLatin1(CAISHUI_VERSION));
     app.setStyle("Fusion"); app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));

@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-06 固定100%显示密度源码阶段（新候选待验）
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)外测反馈0.4.3.1105在150%智能算税两列/大图标，用户随后明确选择整个程序保持100%的文字图标大小与四列。独立desktop-density-20261106/base040e79124a27a64ab02caebb3a18b0e06be383cc，拟Draft叠PR176，仍依赖PR174。源码检查点checkpoint/20261106-desktop-density-source，Runtime pending此候选；候选版本0.4.3.1106，尚无新完整包交付。现有0.4.3.1105完整02包、旧0.4.2.1104及六图均保留不变。
+
+集中pre-QApplication固定Windows本进程100%坐标/96DPI字体，仍使用原生DPI-aware窗口；智能算税仅移除列数断点固定四列，保留小屏滚动，不改全局QSS、业务算法、鉴权或报告内容。实际Qt Windows显式DPR2复现两列3/3；共享初始化修复后18例密度检查通过，字体13px、卡片76逻辑=76物理px、四列、DPR1，Windows awareness2。用户设备自动取整根因仍为有Qt5.9源码依据的推断，未取得其完整显示信息；旧76→114只证明缩放发生，不倒写为此前已确认缺陷。
+
+范围、来源、失败与验证边界见[本轮记录](desktop-density-20261106.md)及[源码摘要](evidence/desktop-density-20261106/source-summary.json)。当前0新图；生产账号构建exit0、生产对象重新链接的密度18例与综合显示18组通过（含登录/报告/典型弹窗/小窗滚动），9项静态门禁与11项流程测试通过；新完整候选与视觉验证待闭环，新图另按固定计划申请。源码回退040e791，完整运行回退下条0.4.3.1105/cb3/e8e754；下一步固定源码审查和完整候选后，请用户在原150%电脑复测。没有main合并或渠道发布。
+
 ## 2026-11-05 桌面测试候选0.4.3.1105验收交付
 
 关联[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)和[Draft PR176](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/176)，依赖未合PR174。最终文档检查点checkpoint/20261105-desktop-delivery-verified，base/文档回退3b376aed3ee379af923baecca2c61c46971a05fa。产品运行源cb3cbaac1901463ffe39b80e63569bbde9465236，打包recipe dd66a22e2cda07626772a5a011cdae27a306d04b，renderer fixture b0b168d04ebea8e902cafac0756c68c1898c931f，验证工具3b376aed3ee379af923baecca2c61c46971a05fa；文档提交不代表重新编译业务。Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，生产账号HTTPS配置沿用原包，未操作真实登录。

@@ -1,4 +1,4 @@
-"""Exercise actual Qt pages at simulated logical work areas and scale factors."""
+"""Exercise real Qt pages with fixed 100% density and simulated work areas."""
 import argparse
 import json
 import os
@@ -22,12 +22,14 @@ for width,height,scale in cases:
     env=dict(os.environ,QT_QPA_PLATFORM='offscreen',QT_PLUGIN_PATH=str(args.qt/'plugins'),
              QT_SCALE_FACTOR=str(scale),QT_DEBUG_PLUGINS='0',
              PATH=str(args.qt/'bin')+os.pathsep+os.environ['PATH'])
-    logical=(int(width/scale),max(160,int(height/scale)-60))
+    # The Windows application now uses native pixel coordinates regardless of
+    # the inherited Qt factor. Do not divide its work area by that factor.
+    logical=(width,max(160,height-60))
     result=subprocess.run([str(args.executable.resolve()),*map(str,logical)],env=env,capture_output=True,timeout=60)
     try: data=json.loads(result.stdout.decode('utf-8'))
     except (ValueError,UnicodeError): data={'passed':False,'stderr':result.stderr.decode('utf-8',errors='replace')[-2000:]}
     rows.append(dict(physicalScreen=[width,height],scale=scale,logicalWorkArea=logical,exit=result.returncode,**data))
     print(f'{width}x{height} @{scale}: exit={result.returncode}, passed={data["passed"]}',flush=True)
 args.output.parent.mkdir(parents=True,exist_ok=True)
-args.output.write_text(json.dumps(dict(scope='Simulated work areas and QT_SCALE_FACTOR; not a change to Windows display settings',cases=rows),ensure_ascii=False,indent=2),encoding='utf-8')
+args.output.write_text(json.dumps(dict(scope='Fixed 100% application density, simulated native work areas and inherited QT_SCALE_FACTOR; not actual Windows DPI changes',cases=rows),ensure_ascii=False,indent=2),encoding='utf-8')
 raise SystemExit(0 if all(r['exit']==0 and r['passed'] for r in rows) else 1)

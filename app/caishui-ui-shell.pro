@@ -4,7 +4,7 @@ TEMPLATE = app
 HEADERS += propertyrentalpanel.h propertyrentalreport.h
 HEADERS += invoiceturnoverpanel.h
 HEADERS += contentcatalog.h contentsync.h
-HEADERS += adaptivewindow.h
+HEADERS += adaptivewindow.h desktopdisplaypolicy.h
 HEADERS += manualupdates.h manualupdatefetch.h
 TARGET = caishui-ui-shell
 contains(CONFIG, report_test_entry) {

@@ -6,6 +6,8 @@
 
 Windows desktop (Qt Widgets); financial files and analysis run locally. The local-source update rehearsal is user-verified. The independent account backend and desktop online login are locally implemented and tested; production deployment and capacity acceptance remain pending. Current account candidate: [customer v2 internal rehearsal](docs/customer-management-v2-20261030.md); [phase C](docs/desktop-account-phase-c-20260914.md) remains historical evidence.
 
+2026-11-06用户明确选择Windows应用固定100%文字/图标大小、智能算税保持四列，不随系统150%/200%放大。窗口仍按可用工作区限界，小屏通过滚动操作完整画布；系统缩放设置不变。实现与实测边界见[固定显示密度](docs/desktop-density-20261106.md)。
+
 ## Users
 
 主要用户是财税代账行业从业人员和财税咨询人员。他们通常同时管理多家企业，日常核心工作是代理记账和纳税申报，并需要向企业客户解释经营与涉税风险。
