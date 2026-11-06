@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-06 工资条修复源文件行尾校正
+
+Issue126 / PR183，拟checkpoint/20261106-payslip-boundaries-lf；base/rollback1d8977c4272ca0df228d334681c76bd4be3e90ce。上个修复提交命令未在diff-check非零处停止，新增私有.h/.cpp被Python Windows文本写入转为CRLF，出现trailing-whitespace报告；本次恢复原UTF8/LF字节，不改逻辑。1d首次远端推送TLS EOF失败保留，本次推两检查点；源修复/测试证据沿用下条，运行候选仍pending。下一步固定最新LF检查点续审及重编。
+
 ## 2026-11-06 工资条授权和输出边界修复（候选pending）
 
 Issue126 / PR183，拟checkpoint/20261106-payslip-boundaries；base/rollback283353b5a7095f50689ce84594e8ac6e655d0fe9。8fa两轴发现目录/发送确认授权ABA（Standards P2、Spec P1），公式缓存错误漏阻断、修改邮箱后附件预览不一致；283配方发现封清单前只自校验不能拒绝扫描间漂移。均保留旧代码/定向红测，再批量修复。
