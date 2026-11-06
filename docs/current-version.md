@@ -1,5 +1,60 @@
 # 当前版本与下次续做
 
+## 2026-11-06 工资条本地阶段独立验收交付（邮件功能未完成）
+
+Issue126 / Draft PR183，拟 checkpoint/20261106-payslip-local-delivery。文档 base/rollback 986b5a08bd89adcb177bd5e4feb5112d9ae087e9；产品 runtime 固定 131d333f4cb1ca747dc6ec71d7508192326e34ed，不重建。独立桌面入口 `C:/Users/22865/Desktop/工资条本地验收_20261106/开始验收.cmd`，含匿名工资表与验收说明；只供本地导入、选列、预览、导出验收，用户尚未验收。未并入统一测试包，未部署或客户发布。
+
+完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_payslip_local_02`，0.2.0.918，Qt5.9/MinGW5.3 business_engine Release O2；manifest 7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d；EXE dde3dca875b98e27f6dfe1bb8f930cad28df6ef155335f8914d873bd6dff9ace；6412 文件。资料/worker 基线及运行历史沿用下条，包未变。
+
+独立两轴续审关闭原 ABA、公式缓存错误、预览差异及打包独立 expected 问题，无新增确定 finding；独立 Qt ABA/换表5P（含init/cleanup）、worker8P、recipe3P。作者实际包 health/install0、UI9P/reader8P及fixture Qt10P沿用131。当前六态首次捕获且仅六张，逐张 original；fresh视觉 ship 限六态生产面板helper，fresh文档 ordinary extension 无全局修改。saved实际280×169而计划308×169，由输出路径自适应，已披露且审定有效；初次尺寸断言失败保留，无重拍。英文标准按钮、helper字体与完整app差异、旧sidecar漂移不升级为全局规范或完整产品视觉结论。工资条累计6图、原票据历史36图另计。
+
+私有证据 `C:/Users/22865/Documents/paseo/artifacts/payslip-implementation-20261106`：visual02-index.json SHA018203392a7b0c15167cef6d2c8e9599874ce1fa5bd6eeb8a0d8b53608a89bf8；visual02-plan.json SHA46740c3325cde8b4e3fe81d91ca1e01dfa77ae28835e4099482f9a0de5fe3667；payslip-visual-review-01.md SHAb31ec3d1d01572787a2ae60b73c40e5a8dfec2f1e16640a9f546493607682629；payslip-documentation-01.md SHAab2a0dc2bda9cd6435df3948b13b705051c338835d10f77b895db42e33bbc5a7。作者和协调采后均6412P，协调凭证coordinator-after-capture02.json。门禁及本次远端检查状态另记交付回执，无新增流程规则。
+
+用户明确系统统一邮箱尚未配置；后台/AccountClient/MainWindow未扩改，无真实发送/发送联调。用户提及原程序邮箱并询问费用，仅公开DNS知网易托管，账号归属与套餐未知，不将其配置为可用发件人。下一步先用户验收本地功能，再确认可管理的发件邮箱与后台实施边界，安全配置后开展受控发送联调。源回退986；运行回退旧invoice_portrait_wrap_02整包及原桌面入口，不覆盖旧包。
+
+
+## 2026-11-06 工资条本地候选运行与票据测试契约更新（待独立续审）
+
+Issue126/PR183，拟checkpoint/20261106-payslip-workspace-tests；文档及测试base/rollback131d333f4cb1ca747dc6ec71d7508192326e34ed。产品源码固定131，未变；只更新两处旧票据viewport断言及测试资源/既有reportword链接依赖（均获协调认领），对应3页签、实际批量表与工资条控件。进销项旧FileSlotWidgets本来已隐藏，改验现役两个导入按钮可见且完整落在workspace内，不降低原裁切/滚动要求；其它slot不改。
+
+workspace状态测试build/run0，smarttax仅secondaryModuleViewport 3P含init/cleanup，无截图。旧smarttax缺IntegratedWordRenderer链接失败、补依赖后旧FileSlot可见断言失败均保留；新v3通过。门禁161链接10锚点P。产品131 Source checks42191517126 success；本次测试文档检查另核。
+
+内部候选 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_payslip_local_02`：runtime source131，0.2.0.918 business_engine Release O2，manifest7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d、EXEdde3dca875b98e27f6dfe1bb8f930cad28df6ef155335f8914d873bd6dff9ace、6412项，worker658未变。独立组件manifest114187e72c88f6e808ef5826f6ca10bba7351a5b139de5a95d3d9420ad25fdfc/221项，父e3/87c0/6190。前/后6412P，实际health/install0（无开发QtPATH）、包内UI9P（Job回收另fixture验证，不在包里替换parser）、包内reader8P；fixture Qt10P及XLS格式/隐藏表P。01 sourcea72/manifest702e80e2仅诊断保留。
+
+续审与视觉待协调，probe六态dry3P但0捕获，旧36图保持。尚未创建本阶段桌面交付入口，候选不称完整邮件功能。系统邮箱用户确认未配置，后台和AccountClient/mainwindow未改，无真实邮件；后续需统一发件地址/显示名/服务商安全配置与受控收件箱。下一步产品131及配方修复定向续审通过后再核精确六图及本地交付，发送服务另协调实现；不纳本轮统一测试包、不部署发布。
+
+## 2026-11-06 工资条换表草稿隔离
+
+Issue126/PR183，拟checkpoint/20261106-payslip-batch-draft；base/rollbacka72b676fdaa20a22181bc39f25aa85f9d1264e26。按已核验设计避免上一企业内容带入，成功重新导入及清空本批时重置公司、月份与邮件模板；取消或导入失败保留原批次。新增真实Qt换表测试通过，当前全套Qt10P无skip。其余固定修复证据沿用下条，worker8P/包3P，当前a72候选01仅诊断不交付。下一步以本检查点续审并重编新本地候选，统一发件邮箱仍未配置，后台未扩改，UI新图0。
+
+## 2026-11-06 工资条修复源文件行尾校正
+
+Issue126 / PR183，拟checkpoint/20261106-payslip-boundaries-lf；base/rollback1d8977c4272ca0df228d334681c76bd4be3e90ce。上个修复提交命令未在diff-check非零处停止，新增私有.h/.cpp被Python Windows文本写入转为CRLF，出现trailing-whitespace报告；本次恢复原UTF8/LF字节，不改逻辑。1d首次远端推送TLS EOF失败保留，本次推两检查点；源修复/测试证据沿用下条，运行候选仍pending。下一步固定最新LF检查点续审及重编。
+
+## 2026-11-06 工资条授权和输出边界修复（候选pending）
+
+Issue126 / PR183，拟checkpoint/20261106-payslip-boundaries；base/rollback283353b5a7095f50689ce84594e8ac6e655d0fe9。8fa两轴发现目录/发送确认授权ABA（Standards P2、Spec P1），公式缓存错误漏阻断、修改邮箱后附件预览不一致；283配方发现封清单前只自校验不能拒绝扫描间漂移。均保留旧代码/定向红测，再批量修复。
+
+现在模态之前冻结auth对象、revision、数据epoch，启动/完成/发布再次核；缓存cell错误也阻断；预览与附件共用worker字段而非旧grid。Windows Job覆盖Python及XLS parser子进程，撤权测试实测PID消失；缺邮件服务时设置弹窗明确未配置；姓名邮箱核对列不重复展示原列。Qt9P无skip（含2 modal ABA红→绿、ordinary revision0、真实文件夹导出、未知提交mock、XLS子进程回收）；Python3.8/i686 worker8P、XLS格式/隐藏表P；封清单阶段以独立父/组件/EXE expected复核，扫描间漂移红→绿，包3P。初期fixture SaveAs斜杠路径失败及子进程test DWORD overload编译失败均已修正并保留诊断。UI新捕获仍0，旧36图不变。
+
+用户明确统一发件邮箱“尚未配置”；当前不接后台/accountclient/mainwindow，发送禁用，本地预览导出可继续。协调另推进统一包且不纳本工资条分支。下一步固定修复head两轴续审、重新构建0.2.0.918完整本地候选和精确6态计划。运行入口仍旧已验e3/02；本阶段不称工资条完整发送完成，未发邮件、未部署或发布。
+
+## 2026-11-06 工资条本地完整候选准备（pending）
+
+Issue126 / Draft PR183，拟checkpoint/20261106-payslip-package；base/rollback8fa4422c63d3c4941c4f83133390af9cad7461df。本地产品逻辑固定8fa，两轴review中；0.2.0.918 business_engine Release构建0，继承旧全量财税代码unused变量警告，非零告警不改为失败或无警告。仅新增私有payslip-package.py与定向组件校验测试，固定已验父02 sourcee3/manifest87c0/6190、旧worker658不变；新EXE及独立221组件按expected SHA复制后和封清单前核验，新目录及NOTICE/README，不改invoicebatch旧基线。
+
+完整包pending，编译后需增量确认最终qrc嵌入8fa脚本。真实邮件服务仍未接入，不把本地包当全工资条交付；backend/accountclient/mainwindow保持未改，等协调回执。拟六态视觉只获范围建议，尚未批准捕获，新0/旧36图保持。下一步固定包身份、前后运行校验、两轴修复与精确视觉计划；旧e3/02入口保留。
+
+## 2026-11-06 工资条本地实施与服务合同（实施中）
+
+Issue126，用户回复“好的，可以进行”，设计稿61d791/PR181据此通过并获准实施。独立树codex/payslip-implementation-20261106，base/rollback17b92387e075d5ae624e5d8b9e88229427cc6031；拟checkpoint/20261106-payslip-local，PR叠181。本阶段接入私有工资条panel/worker/service seam，删除传统电票生成占位入口，不改批量29字段/工资算法。
+
+已实现：XLS/XLSX可见Sheet与非隐藏行导入；列映射、独立显示/附件列勾选和顺序、姓名邮箱本批修正、逐人附件/预览与本地导出保存后询问；系统邮箱缺配置时明确不可发送。来源SHA变化/合并数据/无缓存公式/错误单元格/不支持数字格式拒绝，不能靠静默降级。输出值化，无源公式/隐藏表或其他员工内容。姓名邮箱和附件绑定；未知提交mock先query同key，无盲重发。账号修订后清除旧数据，普通构建revision0亦可使用。
+
+新私有依赖openpyxl3.1.5/xlrd2.0.2/et_xmlfile2.0.0，官方PyPI JSON与wheel SHA逐项核对、Python3.8兼容、MIT/BSD许可证随包；闭包221文件/payslip-deps独立清单，未改旧02包或共享parser。32位真实runtime worker6P、匿名Excel16生成XLS格式/隐藏表检查P；Qt3业务slots+init/cleanup共5P无skip，覆盖实际导入→预览→选目录→导出→询问、模拟未知提交查询及授权ABA。旧Qt launcher未带完整包DLL时超时，之后固定包DLL；首次cold6.7s超过默认5s断言，定向等待改15s，原诊断保留。UI捕获0，旧票据36图不变。
+
+系统邮件接口草案docs/payslip-service-contract-20261106.txt；现无可用工资条线上服务，后台/AccountClient/mainwindow扩展仍等协调认领。未改后台、未发邮件；mock不是已完成真实发送。business_engine0.2.0.918构建中，完整候选pending。当前运行仍已验e3/02。下一步固定本地head两轴、完整业务编译和独立组件包；后台回执后接真实会话服务并做受控联调，不部署或客户发布。
+
 ## 2026-11-06 发放工资条设计说明待用户核验
 
 新Issue126，独立设计分支codex/payslip-design-20261106，base/rollback bfdbca0e6febf43309b662ab138e798495f284af；拟checkpoint/20261106-payslip-design，文档PR叠PR178。用户要求删除传统电票生成占位页签、补齐发放工资条，先说明文档核验再代码。已确认系统统一发件邮箱、列可选择；后台发送/独立显示与附件列/保留时长等为设计建议，不冒称现有能力或已批准部署。

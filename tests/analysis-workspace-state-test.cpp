@@ -178,22 +178,23 @@ if (!financialPpt || financialPpt->count() != 6
         QStringLiteral("票据处理"), QStringLiteral("进销项 Excel 分析"), invoiceRequirements));
     QTabWidget* invoiceTabs = invoice.findChild<QTabWidget*>("invoiceWorkflowTabs");
     QTableWidget* invoiceFiles = invoice.findChild<QTableWidget*>("invoiceSelectedFilesTable");
-    if (!invoiceTabs || invoiceTabs->count() != 4 || invoiceTabs->currentIndex() != 1
+    if (!invoiceTabs || invoiceTabs->count() != 3 || invoiceTabs->currentIndex() != 1
             || invoiceTabs->tabText(0) != QStringLiteral("票据批量处理")
             || invoiceTabs->tabText(1) != QStringLiteral("进销项分析")
-            || invoiceTabs->tabText(2) != QStringLiteral("传统电票生成")
-            || invoiceTabs->tabText(3) != QStringLiteral("发放工资条")
+            || invoiceTabs->tabText(2) != QStringLiteral("发放工资条")
             || !invoiceFiles || invoiceFiles->rowCount() != 2)
-        return Fail(QStringLiteral("票据四页签或真实进销项文件表缺失"));
+        return Fail(QStringLiteral("票据三页签或真实进销项文件表缺失"));
     if (!invoiceTabs->widget(0)->findChild<QTableWidget*>("invoiceBatchFilesTable")
             || !invoiceTabs->widget(0)->findChild<QLabel*>("invoicePdfStatus"))
         return Fail(QStringLiteral("票据 PDF 面板缺失"));
-    for (int index : {2, 3})
-    {
-        if (invoiceTabs->widget(index)->findChildren<QPushButton*>().size() != 0
-                || invoiceTabs->widget(index)->findChild<QLabel*>("invoiceUnavailableDetail") == 0)
-            return Fail(QStringLiteral("缺失票据能力显示了可执行按钮或未解释缺口"));
-    }
+    QWidget* payslip = invoiceTabs->widget(2);
+    if (!payslip->findChild<QTableWidget*>("payslipTable")
+            || !payslip->findChild<QPushButton*>("payslipImport")
+            || !payslip->findChild<QPushButton*>("payslipPreview")
+            || !payslip->findChild<QPushButton*>("payslipExport")
+            || !payslip->findChild<QPushButton*>("payslipSend")
+            || payslip->findChild<QLabel*>("invoiceUnavailableDetail"))
+        return Fail(QStringLiteral("工资条真实导入预览导出控件缺失或仍显示占位"));
     quint64 invoiceRequestId = 0;
     QObject::connect(&invoice, &AnalysisWorkspace::ValidationRequested,
                      [&](const QString&, quint64 id, const QStringList&, const AnalysisParameters&) {

@@ -2,6 +2,7 @@
 #include "invoiceprocessingpanel.h"
 #include "invoiceprocessingpdfpanel.h"
 #include "invoiceturnoverpanel.h"
+#include "payslippanel.h"
 
 #include "analysisparameterswidget.h"
 #include "fileslotwidget.h"
@@ -451,10 +452,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         workflowLayout->setContentsMargins(12, 12, 12, 12);
         workflowLayout->setSpacing(0);
         m_invoiceTabs->addTab(analysisTab, QStringLiteral("进销项分析"));
-        addUnavailableTab(QStringLiteral("传统电票生成"),
-                          QStringLiteral("原版此页用于根据已开发票信息生成 PDF 版式。目前缺少原版式生成组件，暂不能生成文件。"));
-        addUnavailableTab(QStringLiteral("发放工资条"),
-                          QStringLiteral("当前工程没有工资条导入、列校验或发送接口。此页暂不能导入或发送工资条。"));
+        m_payslipPanel = new PayslipPanel(m_invoiceTabs);
+        m_invoiceTabs->addTab(m_payslipPanel, QStringLiteral("发放工资条"));
         m_invoiceTabs->setCurrentWidget(analysisTab);
         rootLayout->addWidget(m_invoiceTabs);
 
@@ -584,6 +583,7 @@ void AnalysisWorkspace::SetAuthorization(WorkAuthorization* authorization)
     }
     m_invoiceAuthorization = resolved;
     if (m_invoicePdfPanel) m_invoicePdfPanel->SetAuthorization(resolved);
+    if (m_payslipPanel) m_payslipPanel->SetAuthorization(resolved);
     if (m_invoiceTurnoverPanel) m_invoiceTurnoverPanel->SetAuthorization(resolved);
 }
 

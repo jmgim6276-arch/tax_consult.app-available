@@ -708,19 +708,10 @@ void SmartTaxTest::secondaryModuleViewport()
                 << area->verticalScrollBar()->maximum() << area->horizontalScrollBar()->maximum();
         QCOMPARE(area->verticalScrollBar()->maximum(), 0);
         QCOMPARE(area->horizontalScrollBar()->maximum(), 0);
+        // Both current workspaces keep their legacy FileSlotWidgets hidden;
+        // visible import controls are the module-specific buttons checked below.
         for (FileSlotWidget* slot : workspace->findChildren<FileSlotWidget*>())
-        {
-            if (moduleId == QStringLiteral("financial-statements"))
-            {
-                QVERIFY(!slot->isVisible());
-                continue;
-            }
-            QVERIFY(slot->isVisible());
-            QVERIFY(slot->height() <= 96);
-            auto browse = slot->findChild<QPushButton*>("secondaryButton");
-            QVERIFY(browse && browse->isVisible());
-            QVERIFY(browse->mapTo(slot, QPoint(browse->width(), browse->height())).x() <= slot->width());
-        }
+            QVERIFY(!slot->isVisible());
         if (moduleId == QStringLiteral("financial-statements"))
         {
             auto importButton = workspace->findChild<QPushButton*>("financialImportButton");
@@ -731,18 +722,28 @@ void SmartTaxTest::secondaryModuleViewport()
         }
         else
         {
+            for (const char* name : {"invoiceImportPurchase", "invoiceImportSales"}) {
+                auto* browse = workspace->findChild<QPushButton*>(name);
+                QVERIFY(browse && browse->isVisible());
+                QVERIFY(QRect(QPoint(0, 0), workspace->size()).contains(QRect(browse->mapTo(workspace, QPoint(0, 0)), browse->size())));
+            }
             auto tabs = workspace->findChild<QTabWidget*>("invoiceWorkflowTabs");
-            QVERIFY(tabs && tabs->count() == 4);
-            auto batchTable = tabs->widget(0)->findChild<QTableWidget*>("invoiceBatchUnavailableTable");
+            QVERIFY(tabs && tabs->count() == 3);
+            auto batchTable = tabs->widget(0)->findChild<QTableWidget*>("invoiceBatchFilesTable");
             QVERIFY(batchTable && batchTable->columnCount() == 6);
-            QCOMPARE(tabs->widget(0)->findChildren<QFrame*>("invoiceUnavailableCapability").count(), 4);
+            QCOMPARE(tabs->tabText(2), QStringLiteral("发放工资条"));
+            QVERIFY(tabs->widget(0)->findChild<QWidget*>("invoiceBatchMergeGroup"));
+            QVERIFY(tabs->widget(2)->findChild<QTableWidget*>("payslipTable"));
+            QVERIFY(tabs->widget(2)->findChild<QPushButton*>("payslipImport"));
+            QVERIFY(tabs->widget(2)->findChild<QPushButton*>("payslipExport"));
+            QVERIFY(!tabs->widget(2)->findChild<QPushButton*>("payslipSend")->isEnabled());
             for (int tab = 0; tab < tabs->count(); ++tab)
             {
                 tabs->setCurrentIndex(tab);
                 QTest::qWait(20);
                 qInfo() << "SECONDARY_INVOICE_TAB_SCROLL" << tab << area->verticalScrollBar()->maximum();
                 QCOMPARE(area->verticalScrollBar()->maximum(), 0);
-                if (tab != 1) QCOMPARE(tabs->widget(tab)->findChildren<QPushButton*>().count(), 0);
+                if (tab != 1) QVERIFY(tabs->widget(tab)->findChildren<QPushButton*>().count() > 0);
             }
         }
     }
