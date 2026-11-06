@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-06 报告中心生产实施阶段1（共享选表策略）
+
+用户已确认新方案，关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)。本树report-center-flow-20261106，固定base/源码回退1ba26235f359bd5ba805e87b2f8173ccb58cd0b8，新PR叠PR179实际分支，依赖179→176→174未合；检查点 `checkpoint/20261106-report-invoice-policy-shared`。Runtime unchanged cb3cbaac1901463ffe39b80e63569bbde9465236，完整0.4.3.1105包沿用下方身份。阶段1提取共享canonical/评分合同，实际Importer提取前后11组输出hash完全相同；尚未完成Python消费/UI/完整业务包，不把源码测试称生产交付。下一步按[实施记录](report-center-flow-implementation-20261106.md)接真实Python与原生UI。无合并/发布/清理授权。
+
 ## 2026-11-06 报告中心操作流程原型（设计稿，非生产实施）
 
 用户确认发票多Sheet沿用票据处理策略，检查点 `checkpoint/20261106-report-center-sheet-policy`，base/文档回退 `fd92d1c295ee2536b4f3d243f3160da3018ddb4c`；Runtime unchanged `cb3cbaac1901463ffe39b80e63569bbde9465236`。拟按每文件各方向候选识别字段数评分，“信息汇总”加优先级，同分取前表，自动采用1张；其余原表仅附件。仅原型详情提示/方案更新，不改生产选择器与完整包。旧3图/limited ship绑定旧9a4283，不冒称新版视觉通过；本次15条走查记录另存walkthrough06。下一步确认完整设计后再定生产实施，详情见[选表规则](report-center-click-flow-prototype-20261106.md)。下方交付为历史。

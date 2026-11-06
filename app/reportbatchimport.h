@@ -2,6 +2,7 @@
 #define REPORTBATCHIMPORT_H
 
 #include "wordrenderjob.h"
+#include "invoiceheaderpolicy.h"
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -38,6 +39,7 @@ public:
             error=QStringLiteral("无法准备资料导入组件。");return false;
         }
         script.close();
+        request["invoicePolicy"]=InvoiceHeaderPolicy::ToJson();
         request["requestId"]=id;request["stagingParent"]=storage->path();request["runtimeRoot"]=runtime;
         const QByteArray input=QJsonDocument(request).toJson(QJsonDocument::Compact)+'\n';
         if(input.size()>1024*1024){error=QStringLiteral("资料选择超过支持范围。");return false;}
