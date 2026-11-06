@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-06 固定100%显示0.4.3.1106用户验收通过
+
+用户在本会话回复“ok，验收通过”，确认本轮固定100%文字/图标大小、智能算税四列的150%使用场景通过。凭证见[用户验收记录](evidence/desktop-density-20261106/user-acceptance.json)。本次只记录此显示验收，不将简短确认扩大为新Setup安装/卸载、实际混合DPI拖动、Office/WPS、全部业务、合并或发行授权。
+
+检查点checkpoint/20261106-desktop-density-accepted，base/文档回退53d225a61d7a63fa34f462a8148015a9b830bdd3；关联PR180/Issue123，产品源仍a6749656d5935a85cc26c578090e84744f718417，0.4.3.1106，Runtime unchanged:a6749656d5935a85cc26c578090e84744f718417。完整包manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa/5570项、程序8bf6d7afb76921b4e5714c68500bc6270adc9ce0e89944b54b53d834dbb68efd、根入口eea1316a89252a5bb8054fc9e9c1c8db1503d0dc5db5a415b491c668e09a6884、ZIP674ca0e2fb0d3cf06b3991cc80da10266a7b4015bc55bd57ed6eb46402af3063及Setup fcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa均未重建/修改；本轮未新增捕获或运行测试。
+
+实际Setup11项仍BLOCKED / NOT RUN（0项），其他未验范围和旧版保留同下条。PR180仍按其依赖链交协调处理，无main合并或更新渠道发布。本条覆盖下方“用户原150%待复测/待反馈”状态；下条为交付时验证快照。下一步由协调将此显示已验版本纳入后续统一测试包的固定来源，具体整合范围另登记；当前53d225a的CI42185523829 success仅属于该head，新验收文档head及远端tag/PR/CI交接另核。
+
 ## 2026-11-06 固定100%显示候选0.4.3.1106交付
 
 [Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)/[Draft PR180](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/180)叠PR176并依赖PR174。用户明确选择整个程序文字/图标保持100%大小、智能算税固定四列，Windows150%/200%设置不变。交付文档检查点checkpoint/20261106-desktop-density-delivery，base/文档回退656b0d55114490855e96afd722a4aaf18fa21bab；产品/fixture/packager源均a6749656d5935a85cc26c578090e84744f718417，验证工具656b0d5；后续提交不重建产品。
