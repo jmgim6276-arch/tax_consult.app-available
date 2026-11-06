@@ -8,26 +8,32 @@ class PdfPanelTest : public QObject {
 private slots:
     void portraitWrappedGenerationAndVisibleFailure() {
         const QString runtime=QString::fromLocal8Bit(qgetenv("INVOICE_BATCH_COMPLETE_RUNTIME"));QVERIFY(!runtime.isEmpty());
-        for(const int scenario:{0,1,2,3,4,5}){
+        for(const int scenario:{0,1,2,3,4,5,6,7,8,9}){
             const int lines=scenario==0?5:40;bool interrupted=false;
             QTemporaryDir dir;const QString source=dir.filePath("wrapped.pdf");
             const QString script=QStringLiteral("import sys\nsys.path.insert(0,sys.argv[1]+'/invoicebatch-deps')\nfrom reportlab.pdfgen import canvas\nfrom reportlab.pdfbase import pdfmetrics\nfrom reportlab.pdfbase.cidfonts import UnicodeCIDFont\npdfmetrics.registerFont(UnicodeCIDFont('STSong-Light'))\nc=canvas.Canvas(sys.argv[2],pagesize=(595,842));c.setFont('STSong-Light',10)\nfor x,y,t in [(300,800,'发票号码:12345678901234567890'),(300,780,'开票日期:2026年11月06日'),(30,740,'名称:合成购买方'),(320,740,'名称:合成销售方'),(40,680,'项目名称'),(200,680,'单价'),(290,680,'数量'),(390,680,'金额'),(460,680,'税率'),(540,680,'税额'),(200,650,'20.00'),(290,650,'1'),(390,650,'20.00'),(460,650,'0%'),(540,650,'0.00'),(40,150,'合计'),(390,150,'¥20.00'),(540,150,'¥0.00'),(30,120,'价税合计（大写）'),(380,120,'（小写）¥20.00'),(30,80,'开票人:合成人')]:c.drawString(x,y,t)\nfor i in range(int(sys.argv[3])):c.drawString(20,650-i*12,'合成运输服务明细')\nc.save()\n");
             QProcess fixture;fixture.start(runtime+"/runtime/python/python.exe",{"-B","-c",script,runtime,source,QString::number(lines)});QVERIFY(fixture.waitForFinished());QCOMPARE(fixture.exitCode(),0);
-            WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);panel.SetBatchRuntime(runtime);panel.SetWorkerPath(runtime+"/invoice-processing-pdf-worker.exe");panel.resize(1240,720);panel.show();panel.SetFiles({source});QTRY_VERIFY(!panel.IsBusy());
+            WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},scenario==9?10000:60000);InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);panel.SetBatchRuntime(runtime);panel.SetWorkerPath(runtime+"/invoice-processing-pdf-worker.exe");panel.resize(1240,720);panel.show();panel.SetFiles({source});QTRY_VERIFY(!panel.IsBusy());
             panel.findChild<QRadioButton*>("invoiceReimbursementPortrait")->click();int folders=0,success=0,failure=0,reviews=0;QTimer driver;driver.setInterval(20);
             connect(&driver,&QTimer::timeout,&panel,[&]{
                 if(auto* review=dynamic_cast<InvoiceBatchReview*>(QApplication::activeModalWidget())){++reviews;review->reject();}
                 if(auto* folder=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){++folders;folder->setDirectory(dir.path());folder->selectFile(dir.path());if(auto* edit=folder->findChild<QLineEdit*>("fileNameEdit"))edit->setText(dir.path());QMetaObject::invokeMethod(folder,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));
-                    if(scenario>=2)QTimer::singleShot(0,&panel,[&]{QVERIFY(panel.IsBusy());interrupted=true;if(scenario==2)panel.Cancel("test cancel");else if(scenario==3)panel.SetFiles({source});else if(scenario==4)auth.Deny();else panel.hide();});}
+                    if(scenario>=2&&scenario<=5)QTimer::singleShot(0,&panel,[&]{QVERIFY(panel.IsBusy());interrupted=true;if(scenario==2)panel.Cancel("test cancel");else if(scenario==3)panel.SetFiles({source});else if(scenario==4)auth.Deny();else panel.hide();});}
                 for(auto* box:panel.findChildren<QMessageBox*>())if(box->isVisible()){
                     if(box->objectName()=="invoiceBatchCompletionPrompt"){++success;box->button(QMessageBox::No)->click();}
-                    if(box->objectName()=="invoiceBatchFailurePrompt"){++failure;QVERIFY(box->text().contains(QStringLiteral("概要过长")));box->accept();}
+                    if(box->objectName()=="invoiceBatchFailurePrompt"){if(!failure)++failure;QVERIFY(box->text().contains(QStringLiteral("概要过长")));if(scenario<6)box->accept();}
                 }
             });driver.start();QPushButton* generate=nullptr;for(auto* b:panel.findChildren<QPushButton*>())if(b->text()==QStringLiteral("生成报销单"))generate=b;QVERIFY(generate);generate->click();
             QElapsedTimer elapsed;elapsed.start();while(!success&&!failure&&!(interrupted&&!panel.IsBusy())&&elapsed.elapsed()<15000)QTest::qWait(20);
-            if(scenario>=2){QVERIFY(interrupted);QTest::qWait(400);}
-            QCOMPARE(folders,1);QCOMPARE(reviews,0);QCOMPARE(success,scenario==0?1:0);QCOMPARE(failure,scenario==1?1:0);QVERIFY(!panel.IsBusy());
+            if(scenario>=2&&scenario<=5){QVERIFY(interrupted);QTest::qWait(400);}
+            QCOMPARE(folders,1);QCOMPARE(reviews,0);QCOMPARE(success,scenario==0?1:0);QCOMPARE(failure,scenario==1||scenario>=6?1:0);QVERIFY(!panel.IsBusy());
             QCOMPARE(QDir(dir.path()).entryList({QStringLiteral("票据处理_*")},QDir::Dirs).size(),lines==5?1:0);
+            if(scenario>=6){
+                driver.stop();QPointer<QMessageBox> box=panel.findChild<QMessageBox*>("invoiceBatchFailurePrompt");QVERIFY(box&&box->isVisible());
+                if(scenario==6)auth.Deny();else if(scenario==7)panel.SetFiles({source});else if(scenario==8)panel.hide();
+                QTRY_VERIFY_WITH_TIMEOUT(!box||!box->isVisible(),12000);
+                QCOMPARE(QDir(dir.path()).entryList(QDir::AllEntries|QDir::Hidden|QDir::NoDotAndDotDot).size(),1);
+            }
         }
     }
     void conversionCancellationAndRevocationRemoveStaging() {

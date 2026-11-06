@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-06 报销失败提示显示期失效关闭（候选 pending）
+
+Issue124 / Draft PR178，拟 checkpoint/20261106-invoice-error-lifetime；base/rollback 19ac46c34a569db124554fb93960f55f7ceca5f9。baa两轴Standards无确定违规，Spec独立portrait3P但发现P2：错误弹窗出现后撤权不自动关闭。新增显示后撤权反例真实红；现在box所属100ms timer沿用成功询问的当前任务/授权检查，并检查页面可见性。普通/账号Qt各22P无skip，覆盖显示前取消/换源/撤权/隐藏，显示后撤权/自然到期/换源/隐藏；无最终或临时输出残留。仅panel提示生命周期及测试改变，分页/模型/worker不变；UI detector空结果。
+
+诊断候选01保留不交付：source19ac46c34a569db124554fb93960f55f7ceca5f9，manifest40a2a391fd2aaa41b76df78760622a25983982dafe6dc24151d7edfa5693008a，EXEc6e45880e38ab035cd9254b12f62b71eace6b398db4b00eb0b216af74b822d76；6190前校验P、health/install0，后续runtime为修复主动停止，不能称完整通过。helper两次目录驱动失败0捕获，补原测试DontUseNativeDialogs属性后dry run通过；仅测试驱动，产品仍原生选目录。旧04/累计31图保留，新捕获0。
+
+下一步固定P2续审、新候选02前后校验和精确5图计划。0.2.0.917重编中；运行用户入口仍旧04，不合main/客户发布。
+
 ## 2026-11-06 纵向报销修复完整包准备（pending）
 
 Issue124 / Draft PR178，拟 checkpoint/20261106-invoice-portrait-runtime；base/rollback baa48017d7ecc06683a4438945eb7a8b47c00baf。产品逻辑固定baa，Qt22P各/portrait3P/data13P；0.2.0.917 business_engine Release O2构建0。仅新增固定feedback3_04父包基线（75e309908232571e712746cbba38edde7ce6cd98/manifest df2faba16f14d1f7b896d98b4c5ca819e6f520149fd54d3c8ac0bb749891277b/6190），禁止添加组件，显式传入未变worker658590559a63f64e67da1b0a6b48506400ae7a75a77f75d3965f5a7a427cd0ee；旧基线含义不变。README说明概要换行分页与极长提示。

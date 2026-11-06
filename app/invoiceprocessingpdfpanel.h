@@ -252,7 +252,10 @@ private:
                 if(reportFailure&&sequence==token&&JobAuthorized()&&isVisible()){
                     auto* box=new QMessageBox(QMessageBox::Warning,QStringLiteral("报销单未生成"),error,QMessageBox::Ok,this);
                     box->setObjectName("invoiceBatchFailurePrompt");box->setTextFormat(Qt::PlainText);box->setAttribute(Qt::WA_DeleteOnClose);box->setWindowModality(Qt::WindowModal);
-                    box->button(QMessageBox::Ok)->setText(QStringLiteral("知道了"));completionPrompt=box;box->open();
+                    box->button(QMessageBox::Ok)->setText(QStringLiteral("知道了"));
+                    auto* timer=new QTimer(box);
+                    connect(timer,&QTimer::timeout,box,[this,token,box]{if(sequence!=token||!JobAuthorized()||!isVisible())box->reject();});
+                    timer->start(100);completionPrompt=box;box->open();
                 }
             });Refresh();
     }
