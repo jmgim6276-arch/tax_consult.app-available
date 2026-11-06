@@ -41,3 +41,8 @@ HEADERS += ../app/inlinepreviewwidget.h
 
 # Issue 69: property-sale presentation dependency.
 HEADERS += ../app/propertysalepanel.h
+
+include(../app/payslip.pri)
+
+# Existing MainWindow report publisher links the native Word renderer.
+include(../app/reportword.pri)

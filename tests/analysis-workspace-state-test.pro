@@ -29,3 +29,5 @@ HEADERS += \
 
 SOURCES += ../app/inlinepreviewwidget.cpp
 HEADERS += ../app/inlinepreviewwidget.h
+
+include(../app/payslip.pri)

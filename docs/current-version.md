@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-06 工资条本地候选运行与票据测试契约更新（待独立续审）
+
+Issue126/PR183，拟checkpoint/20261106-payslip-workspace-tests；文档及测试base/rollback131d333f4cb1ca747dc6ec71d7508192326e34ed。产品源码固定131，未变；只更新两处旧票据viewport断言及测试资源/既有reportword链接依赖（均获协调认领），对应3页签、实际批量表与工资条控件。进销项旧FileSlotWidgets本来已隐藏，改验现役两个导入按钮可见且完整落在workspace内，不降低原裁切/滚动要求；其它slot不改。
+
+workspace状态测试build/run0，smarttax仅secondaryModuleViewport 3P含init/cleanup，无截图。旧smarttax缺IntegratedWordRenderer链接失败、补依赖后旧FileSlot可见断言失败均保留；新v3通过。门禁161链接10锚点P。产品131 Source checks42191517126 success；本次测试文档检查另核。
+
+内部候选 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_payslip_local_02`：runtime source131，0.2.0.918 business_engine Release O2，manifest7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d、EXEdde3dca875b98e27f6dfe1bb8f930cad28df6ef155335f8914d873bd6dff9ace、6412项，worker658未变。独立组件manifest114187e72c88f6e808ef5826f6ca10bba7351a5b139de5a95d3d9420ad25fdfc/221项，父e3/87c0/6190。前/后6412P，实际health/install0（无开发QtPATH）、包内UI9P（Job回收另fixture验证，不在包里替换parser）、包内reader8P；fixture Qt10P及XLS格式/隐藏表P。01 sourcea72/manifest702e80e2仅诊断保留。
+
+续审与视觉待协调，probe六态dry3P但0捕获，旧36图保持。尚未创建本阶段桌面交付入口，候选不称完整邮件功能。系统邮箱用户确认未配置，后台和AccountClient/mainwindow未改，无真实邮件；后续需统一发件地址/显示名/服务商安全配置与受控收件箱。下一步产品131及配方修复定向续审通过后再核精确六图及本地交付，发送服务另协调实现；不纳本轮统一测试包、不部署发布。
+
 ## 2026-11-06 工资条换表草稿隔离
 
 Issue126/PR183，拟checkpoint/20261106-payslip-batch-draft；base/rollbacka72b676fdaa20a22181bc39f25aa85f9d1264e26。按已核验设计避免上一企业内容带入，成功重新导入及清空本批时重置公司、月份与邮件模板；取消或导入失败保留原批次。新增真实Qt换表测试通过，当前全套Qt10P无skip。其余固定修复证据沿用下条，worker8P/包3P，当前a72候选01仅诊断不交付。下一步以本检查点续审并重编新本地候选，统一发件邮箱仍未配置，后台未扩改，UI新图0。
