@@ -33,6 +33,10 @@ private slots:
         qInfo()<<"export";panel.findChild<QPushButton*>("payslipExport")->click();QTRY_COMPARE_WITH_TIMEOUT(prompts,1,15000);QCOMPARE(QDir(out.path()).entryList(QDir::Dirs|QDir::NoDotAndDotDot).size(),1);
         auth.Deny();QTest::qWait(600);QVERIFY(!panel.findChild<QPushButton*>("payslipExport")->isEnabled());
     }
+    void replacingWorkbookClearsPreviousCompanyAndMailDraft() {
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();const QString path=QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE"));panel.Load(path);QTRY_COMPARE_WITH_TIMEOUT(panel.findChild<QTableWidget*>("payslipTable")->rowCount(),2,15000);
+        panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("上一公司"));panel.findChild<QPlainTextEdit*>("payslipBody")->setPlainText(QStringLiteral("上一公司的私人正文"));QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* b=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())){answer.stop();b->button(QMessageBox::Yes)->click();}});answer.start();panel.Load(path);QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),15000);QVERIFY(panel.findChild<QLineEdit*>("payslipCompany")->text().isEmpty());QVERIFY(!panel.findChild<QPlainTextEdit*>("payslipBody")->toPlainText().contains(QStringLiteral("上一公司")));
+    }
     void folderAuthorizationAbaDoesNotPublish() {
         WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
         QTRY_COMPARE_WITH_TIMEOUT(panel.findChild<QTableWidget*>("payslipTable")->rowCount(),2,15000);panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));QTemporaryDir out;

@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-06 工资条换表草稿隔离
+
+Issue126/PR183，拟checkpoint/20261106-payslip-batch-draft；base/rollbacka72b676fdaa20a22181bc39f25aa85f9d1264e26。按已核验设计避免上一企业内容带入，成功重新导入及清空本批时重置公司、月份与邮件模板；取消或导入失败保留原批次。新增真实Qt换表测试通过，当前全套Qt10P无skip。其余固定修复证据沿用下条，worker8P/包3P，当前a72候选01仅诊断不交付。下一步以本检查点续审并重编新本地候选，统一发件邮箱仍未配置，后台未扩改，UI新图0。
+
 ## 2026-11-06 工资条修复源文件行尾校正
 
 Issue126 / PR183，拟checkpoint/20261106-payslip-boundaries-lf；base/rollback1d8977c4272ca0df228d334681c76bd4be3e90ce。上个修复提交命令未在diff-check非零处停止，新增私有.h/.cpp被Python Windows文本写入转为CRLF，出现trailing-whitespace报告；本次恢复原UTF8/LF字节，不改逻辑。1d首次远端推送TLS EOF失败保留，本次推两检查点；源修复/测试证据沿用下条，运行候选仍pending。下一步固定最新LF检查点续审及重编。
