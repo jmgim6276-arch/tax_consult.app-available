@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-06 纵向报销阶段用户验收通过／下一阶段准备
+
+用户明确反馈：“好。目前这个阶段验收通过，准备下一阶段”。验收对应上一条交付bc234fec6341491998968adf8aa7a7b4e8bbcd69、独立02包运行e3a4cc2f51adfdcf59d0883181aa8a3fc9e57a31（0.2.0.917）；仅记录本阶段通过，不推断用户逐项操作细节。完整包、桌面入口及36图证据沿用下条，未重编、未替换统一版。
+
+Issue124 / PR178，拟检查点checkpoint/20261106-invoice-portrait-accepted；本次文档base/rollback bc234fec6341491998968adf8aa7a7b4e8bbcd69，运行source及身份未变。下一阶段先由协调agent确认统一整合基线、依赖PR顺序与剩余票据任务；准备范围为已验票据模块整合与回归清单，不重复实现已完成四组功能/OFD。用户暂不需补充文件；若后续确定新的业务或真实OFD兼容性样本需求再列清单。此阶段不等于main合并或客户发布授权。
+
 ## 2026-11-06 纵向 Excel 报销修复独立验收交付（当前模块入口）
 
 Issue124 / Draft PR178，目标codex/invoice-batch-feedback3-20261105，依赖PR177/175/171/169。拟文档检查点checkpoint/20261106-invoice-portrait-delivery；文档base/rollback及固定运行source e3a4cc2f51adfdcf59d0883181aa8a3fc9e57a31（checkpoint/20261106-invoice-error-lifetime），整阶段回退733ae06c22d17a6dd90a4077002fce7d35ea2544及旧04包。用户反馈旧纵向默认概要无法生成，本条取代11月5日当前入口；旧入口保留。
