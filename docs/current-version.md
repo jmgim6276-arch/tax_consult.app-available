@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-06 固定100%显示候选0.4.3.1106交付
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)/[Draft PR180](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/180)叠PR176并依赖PR174。用户明确选择整个程序文字/图标保持100%大小、智能算税固定四列，Windows150%/200%设置不变。交付文档检查点checkpoint/20261106-desktop-density-delivery，base/文档回退656b0d55114490855e96afd722a4aaf18fa21bab；产品/fixture/packager源均a6749656d5935a85cc26c578090e84744f718417，验证工具656b0d5；后续提交不重建产品。
+
+Runtime verified:a6749656d5935a85cc26c578090e84744f718417（限定免安装包完整性、根EXE健康和本轮Qt fixture/可达验证；新Setup实际安装未验）。包Caishui_20261106_desktop_density_01，5570项，manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa，程序8bf6d7afb76921b4e5714c68500bc6270adc9ce0e89944b54b53d834dbb68efd，根入口eea1316a89252a5bb8054fc9e9c1c8db1503d0dc5db5a415b491c668e09a6884。Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，既有生产HTTPS配置；资料/library/workers/PPT运行时继承0.4.3.1105并逐项匹配固定基线。完整包前、健康/ZIP后及采图后5570项通过，协调方独立前后亦5570通过；旧0.4.3.1105源包5570后验通过。
+
+桌面C:/Users/22865/Desktop/财税专家测试版_0.4.3.1106_固定100显示提供完整ZIP、Setup、测试说明、SHA256和版本记录。ZIP325333545字节/SHA674ca0e2fb0d3cf06b3991cc80da10266a7b4015bc55bd57ed6eb46402af3063，5571条目CRC/全SHA通过，建议先免安装在原150%电脑对比。Setup255285707字节/SHAfcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa已构建并校验；**本轮新Setup实际安装/卸载11项BLOCKED / NOT RUN（0项）**：本机已有用户旧版且未发现可用隔离设施。真实guard在安装前拒绝，稳定/目标键、四个快捷方式及旧D盘两EXE哈希前后相同；未切换安装、恢复用户登记、关进程或启用系统功能。旧版历史Setup11项不能代本轮，安装器NotSigned。
+
+生产编译exit0；生产对象密度18项、综合可达18组（登录/报告/工资/过大弹窗/小工作区）通过，9静态/11流程/5拒绝guard测试通过。六图按计划5c8119444f64e224a9fec3b871dbc8ab639f4fb35754a7d604e9a15da97dc988一次完成6/6、无重拍；实施方和fresh视觉终审逐图查看，ship，无本轮material finding。三个1248×828智能算税fixture在继承因子1/1.5/2、生效DPR1时输出同SHA794f874d39012c0b55130814abecadec62910ef65adbd6907b9133b4a129dcf0，四列/24类及文字图标一致；不是用户真实Windows150%或登录/跨屏实测。详见[最终记录](desktop-density-20261106.md)与[固定凭证](evidence/desktop-density-20261106/final-delivery.json)。
+
+产品两轴无确定finding；5c9未运行的旧安装恢复模式因并发交错被否决，已删除路径，656拒绝已有键模式两轴通过，不宣称CAS被修好。a674 CI42175974587、656 CI42183593557 success各自归属明确，最终文档head/远端tag/PR及其CI另在交接核对。用户原150%电脑、真实混合DPI拖动和Office/WPS仍待实测；未改业务算法/鉴权/报告内容/OFD，不含其他独立模块候选，无main合并或正式更新渠道发布。下一步按测试说明用免安装包复测100%大小与四列，再在隔离环境补Setup测试。整体源码回退040e791，完整运行回退保留0.4.3.1105/cb3/e8e754；旧D安装、原包与所有失败证据保留，下方阶段状态均由本条覆盖。
+
 ## 2026-11-06 安装验证收窄为拒绝已有安装（产品源未变）
 
 检查点checkpoint/20261106-installer-isolation-guard，base/文档回退5c9ee8403254a0cf1fac00364e28e74926521a0e；产品运行源仍a6749656d5935a85cc26c578090e84744f718417，app/EXE/5570项完整候选身份不变。两轴发现5c9旧版保留模式不能保护所有并发交错：卸载可能先删外部额外值，再将空键误当己方删除；读快照后Delete/Create或快捷方式恢复也非原子，12项受控测试未覆盖该交错。该模式从未实际执行，现已移除，不再尝试恢复用户稳定安装键。5c9与其测试结果留作历史失败设计，不宣称旧版恢复已实测通过。
