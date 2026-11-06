@@ -174,16 +174,26 @@ def export_portrait_excel(records,path,options,total):
         return sum(max(1,math.ceil(sum(2 if unicodedata.east_asian_width(c) in 'WF' else 1 for c in line)/capacity)) for line in str(value).split('\n'))*(font+4)+4
     for row,left,right,key in [(2,5,6,'person'),(2,8,12,'department'),(4,5,6,'bank'),(4,8,12,'account'),(5,5,12,'reason')]:base[row]=max(base[row],height(options.get(key,''),left,right))
     limit=800
-    if sum(base)>limit:raise ValueError('报销信息超出版面，请缩短报销事由、部门或银行名称后重新生成。')
-    groups=[];heights=[];group=[];current=list(base)
+    fixed_height=sum(base)-sum(base[8:18])
+    if fixed_height+33>limit:raise ValueError('报销信息超出版面，请缩短报销事由、部门或银行名称后重新生成。')
+    groups=[];heights=[];group=[];row_heights=[]
+    def finish_page():
+        current=list(base)
+        for slot,needed in enumerate(row_heights):current[8+slot]=needed
+        # Empty template slots may yield space to wrapped invoice text. Only
+        # occupied rows consume the pagination budget; never drop a record.
+        empty=10-len(group)
+        blank_slots=min(empty,max(0,int((limit-fixed_height-sum(row_heights))//33)))
+        for slot in range(len(group),10):current[8+slot]=33 if slot-len(group)<blank_slots else 0
+        groups.append(list(group));heights.append(current)
     for index,r in enumerate(records):
         summary='、'.join(i.get('name','') for i in r.get('items',[])) if options.get('summaries',True) else ''
         needed=max(33,height(summary,1,4,11))
-        if sum(base)+needed-33>limit:raise ValueError('第%d项的发票概要过长，请取消“显示每张发票概要”后重新生成；票据和金额仍全部计入。'%(index+1))
-        if len(group)==10 or sum(current)+needed-33>limit:
-            groups.append(group);heights.append(current);group=[];current=list(base)
-        current[8+len(group)]=needed;group.append(r)
-    if group:groups.append(group);heights.append(current)
+        if fixed_height+needed>limit:raise ValueError('第%d项的发票概要过长，请取消“显示每张发票概要”后重新生成；票据和金额仍全部计入。'%(index+1))
+        if len(group)==10 or fixed_height+sum(row_heights)+needed>limit:
+            finish_page();group=[];row_heights=[]
+        row_heights.append(needed);group.append(r)
+    if group:finish_page()
     with xlsxwriter.Workbook(str(path),{'strings_to_formulas':False,'strings_to_urls':False}) as book:
         sheet=book.add_worksheet('报销单')
         common={'font_name':'楷体','font_size':12,'valign':'vcenter','align':'center','text_wrap':True,'border':1,'border_color':'#5B7690'}

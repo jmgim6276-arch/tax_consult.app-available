@@ -244,9 +244,20 @@ private:
         Cancel(QString());jobAuthorization=expectedAuthorization;jobRevision=expectedRevision;const quint64 token=sequence;
         if(!JobAuthorized()||(usesRecords&&!RecordsCurrent())){status->setText(QStringLiteral("账号授权已变更，请重新生成。"));return;}
         status->setText(QStringLiteral("正在处理票据，请稍候；可以取消。"));progress->setRange(0,0);
+        const bool reportFailure=request.value("operation").toString()=="reimbursement";
         tasks->Start(request,authorization,[this,token]{return sequence==token&&JobAuthorized();},
             [this,done](const QJsonObject& result,const QString& path){progress->setRange(0,1);progress->setValue(1);progress->setFormat(QStringLiteral("处理完成"));Refresh();done(result,path);},
-            [this](const QString& error){progress->setRange(0,1);progress->setValue(0);progress->setFormat(QStringLiteral("未完成"));Refresh();status->setText(error);});Refresh();
+            [this,token,reportFailure](const QString& error){
+                progress->setRange(0,1);progress->setValue(0);progress->setFormat(QStringLiteral("未完成"));Refresh();status->setText(error);
+                if(reportFailure&&sequence==token&&JobAuthorized()&&isVisible()){
+                    auto* box=new QMessageBox(QMessageBox::Warning,QStringLiteral("报销单未生成"),error,QMessageBox::Ok,this);
+                    box->setObjectName("invoiceBatchFailurePrompt");box->setTextFormat(Qt::PlainText);box->setAttribute(Qt::WA_DeleteOnClose);box->setWindowModality(Qt::WindowModal);
+                    box->button(QMessageBox::Ok)->setText(QStringLiteral("知道了"));
+                    auto* timer=new QTimer(box);
+                    connect(timer,&QTimer::timeout,box,[this,token,box]{if(sequence!=token||!JobAuthorized()||!isVisible())box->reject();});
+                    timer->start(100);completionPrompt=box;box->open();
+                }
+            });Refresh();
     }
     void Recognize(const QString& next) {
         if(!CanProcessAll()||IsBusy()||!Allowed())return;
