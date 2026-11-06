@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-06 报告中心F1布局修复（新候选待核）
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/PR182，检查点 `checkpoint/20261106-report-center-flow-inset`，base/源码回退46d15117a71f26b8a0dee0ac773c0d3fc562e4ff。首轮原生五图fresh review仅F1为fix：全部展开时外滚与按钮贴底。只改股东表可视上限154→126；稳定布局断言先红后绿，五态0外滚且不可见、expanded按钮底留白10，24P/1视觉skip。当前累计5图，必要expanded增量1图仍未批准。
+
+Runtime pending:本F1独立02；新EXE20a73651b737b22904cc0ec1a131ae65438009089a824e2b8aefb4e09d1996e6。原01完整包source46d/manifest3bd6901fa704cdf5636164296349bee393eb57621b8510426c899f3988f2b45b/E302前/实际9章HTML Word后/捕获后5575项全P，属于原候选。首轮helper181678未先备份被红测试重链覆盖，原图/源/产品仍在，该历史binary缺失限制已记录；新helper/源码构建输入已另封只读快照。详[实施与限制](report-center-flow-implementation-20261106.md)。下一步固定新源码及02身份、续审后核准仅expanded替换图，原四图仅旧源复用；现有统一版仍原入口，不合并/发布/清理。
+
 ## 2026-11-06 报告中心生产实施阶段2（原生流程待完整候选）
 
 [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125) / [Draft PR182](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/182)，叠179→176→174未合。检查点 `checkpoint/20261106-report-center-flow-native`，base/源码回退 `20888c6109cba646457a3b33ca009851ec93f67d`。共享发票策略接真实Python，统一上传/资料详情/按需参数股权/单生成按钮已接Qt。25+21 Python、11组实际跨语言选表及6类错误合同通过；原生24P/1专用视觉skip。核对弹窗任务释放UAF经GDB定位并修复，32次复现回归及取消/撤权/关闭边界通过；1366五态无图预检通过、0图。

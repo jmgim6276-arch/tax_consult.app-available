@@ -45,16 +45,24 @@ private slots:
         }else if(state=="pending"||state=="details"){
             report->findChild<QPushButton*>("reportReviewFiles")->click();surface=nullptr;for(auto* dialog:batch->findChildren<QDialog*>())if(dialog->isVisible())surface=dialog;QVERIFY(surface);
         }else QVERIFY(state=="empty"||state=="ready");
-        QTest::qWait(120);QCOMPARE(window.size(),QSize(1366,768));QJsonArray bounds;
+        for(int i=0;i<5;++i){QCoreApplication::sendPostedEvents(nullptr,QEvent::LayoutRequest);QTest::qWait(100);}QCOMPARE(window.size(),QSize(1366,768));QJsonArray bounds;
         auto* viewport=window.findChild<QScrollArea*>("applicationViewport");QVERIFY(viewport);QCOMPARE(viewport->horizontalScrollBar()->maximum(),0);QCOMPARE(viewport->verticalScrollBar()->maximum(),0);
+        QVERIFY(!viewport->horizontalScrollBar()->isVisible());QVERIFY(!viewport->verticalScrollBar()->isVisible());
+        auto* generate=report->findChild<QPushButton*>("integratedGenerate");QVERIFY(generate->mapTo(&window,QPoint(0,generate->height())).y()<=window.height()-10);
         for(const QString& name:QStringList{"reportBatchPanel","integratedParameterSummary","integratedParameters","integratedEquity","integratedShareholders","integratedGenerate","integratedFormatWord"}){
             auto* widget=report->findChild<QWidget*>(name);QVERIFY(widget);if(!widget->isVisible())continue;const QRect rect(widget->mapTo(&window,QPoint()),widget->size());
             QVERIFY2(window.rect().contains(rect),qPrintable(name+QString(" %1,%2 %3x%4").arg(rect.x()).arg(rect.y()).arg(rect.width()).arg(rect.height())));
             bounds.append(QJsonObject{{"name",name},{"x",rect.x()},{"y",rect.y()},{"width",rect.width()},{"height",rect.height()}});
         }
-        QJsonObject result{{"state",state},{"source",QString::fromLocal8Bit(qgetenv("SYY_FLOW_VISUAL_SOURCE"))},{"qt",qVersion()},{"platform",QGuiApplication::platformName()},{"font",qApp->font().family()},{"pointSize",qApp->font().pointSize()},{"dpr",surface->devicePixelRatioF()},{"width",surface->width()},{"height",surface->height()},{"widgets",bounds},{"capture",qgetenv("SYY_FLOW_VISUAL_CAPTURE")=="1"},{"method","Same-source QtTest MainWindow; Windows platform; QWidget content grab; no OS chrome or native mouse claim"}};
-        if(qgetenv("SYY_FLOW_VISUAL_CAPTURE")=="1"){QVERIFY(!QFileInfo::exists(output+".png"));QVERIFY(surface->grab().save(output+".png"));}
+        QJsonObject result{{"state",state},{"source",QString::fromLocal8Bit(qgetenv("SYY_FLOW_VISUAL_SOURCE"))},{"qt",qVersion()},{"platform",QGuiApplication::platformName()},{"font",qApp->font().family()},{"pointSize",qApp->font().pointSize()},{"dpr",surface->devicePixelRatioF()},{"width",surface->width()},{"height",surface->height()},{"widgets",bounds},{"outerHorizontalRange",viewport->horizontalScrollBar()->maximum()},{"outerVerticalRange",viewport->verticalScrollBar()->maximum()},{"outerHorizontalVisible",viewport->horizontalScrollBar()->isVisible()},{"outerVerticalVisible",viewport->verticalScrollBar()->isVisible()},{"generateBottomInset",window.height()-generate->mapTo(&window,QPoint(0,generate->height())).y()},{"capture",qgetenv("SYY_FLOW_VISUAL_CAPTURE")=="1"},{"method","Same-source QtTest MainWindow; Windows platform; QWidget content grab; no OS chrome or native mouse claim"}};
+        bool captureGeometryStable=true;
+        if(qgetenv("SYY_FLOW_VISUAL_CAPTURE")=="1"){
+            QVERIFY(!QFileInfo::exists(output+".png"));QVERIFY(surface->grab().save(output+".png"));
+            const QJsonObject after{{"outerHorizontalRange",viewport->horizontalScrollBar()->maximum()},{"outerVerticalRange",viewport->verticalScrollBar()->maximum()},{"outerHorizontalVisible",viewport->horizontalScrollBar()->isVisible()},{"outerVerticalVisible",viewport->verticalScrollBar()->isVisible()},{"generateBottomInset",window.height()-generate->mapTo(&window,QPoint(0,generate->height())).y()}};
+            for(auto it=after.begin();it!=after.end();++it)captureGeometryStable=captureGeometryStable&&result.value(it.key())==it.value();result["postCaptureGeometry"]=after;result["captureGeometryStable"]=captureGeometryStable;
+        }
         QSaveFile receipt(output+".json");QVERIFY(receipt.open(QIODevice::WriteOnly));receipt.write(QJsonDocument(result).toJson());QVERIFY(receipt.commit());
+        QVERIFY2(captureGeometryStable,"Capture changed settled layout; keep the generated image and metadata for review");
     }
     void automaticInvoiceChoiceHasReadonlyDetails(){
         const QString input=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_AUTO_INVOICE"));QVERIFY(QFileInfo::exists(input));

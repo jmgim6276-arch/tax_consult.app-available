@@ -33,3 +33,13 @@ Python只消费Run注入的真实C++合同，缺失/错误合同立即失败。�
 私有证据根同上：policy-python/result.json、native-test07.txt、lifecycle-red-7.txt、lifecycle-gdb-3.txt、lifecycle-green-1..32.txt、preflight02-*.json。QtTest初次缺插件PATH/测试入口适配失败保留为准备/失败证据；不是通过凭证。build-binding.json绑定516个app输入，SHA256 `0d43238363922944bf06bd4db3c139b0c41475a4cc5f38226241a0c03ed59a50`，新EXE `e3023e3fecdf006b3cf9f4e8949f756e3f76acdf072928c9c0e71a758fc84e98`。主界面对象及Word helper重用同源Release业务对象；生命周期诊断helper为同源-O2 -g，区别于产品EXE。
 
 当前0张新截图。下一步固定此源码送两轴续审，再以完整1105基线5570项独立复制候选、固定清单/EXE身份；完成实际入口与同源原生HTML/Word导出、新候选前后核验，再核定五态采图计划。未验证其他电脑、真实系统缩放、Word/WPS人工排版或新安装器，不宣称已交付。
+
+## F1：全部展开时操作区底部留白
+
+首轮固定五图已按协调批准各捕获一次；原尺寸独立fresh review结论fix，仅F1：expanded有外层滚动，生成按钮y728–768贴边，原0范围预检不足以证明稳定布局。原图、索引和review01完整保留，不改写为通过。详私有visual/finish-review01.md。
+
+检查点 `checkpoint/20261106-report-center-flow-inset`，base/源码回退 `46d15117a71f26b8a0dee0ac773c0d3fc562e4ff`。产品仅将股东表最高可视高度154改126，仍可内部滚动到第10行；未改上传/内容/算法或其他公共文件。测试先加5轮LayoutRequest/事件收敛后的滚动条可见性、底留白断言，原产品在visual/inset-red.txt明确失败（按钮底留白不足10）；修复后五态无图green全部通过，expanded底留白10、两向外滚范围0且不可见。原生24P/1专用视觉skip。捕获fixture新增前/后geometry一致性检查，实际补拍仍待批准，当前累计5图。
+
+原首轮helper181678f8e6f2b2321a08a37f616e223ddac32d6b8680b51d648d730c163686d6在红测同目录重链时未先归档，已被新红测78327753473db7928b275caec5ff12c1b2195d5845de1e9a90a626b540440e0a覆盖；旧binary缺失，不能称552输入当前仍全部匹配，也不能重编假称恢复。原当时核验、5PNG、Git46d源归档、01完整产品E302及所有失败日志保留。该证据限制须随交付披露，详visual/legacy-evidence-limit.json。后续使用独立center-inset-test/word-inset-test构建目录，固定前将helper及524项源码/构建输入复制为只读快照visual/inset-inputs-02，不再把活动构建目录当历史binary保存位置。
+
+新业务EXE `20a73651b737b22904cc0ec1a131ae65438009089a824e2b8aefb4e09d1996e6`，build-binding02.json另封516项app输入。Runtime pending:本F1独立02候选；下一步新完整包5575项前后核验、实际导出、两轴续审和固定expanded单图增量计划。其他四图仅可列为原46d代表态，不能冒称新源码截图。无合并/发布/清理授权。
