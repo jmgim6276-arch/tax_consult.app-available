@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-06 报告中心操作优化内部验收交付
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR182](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/182)，依赖179→176→174未合；文档检查点 `checkpoint/20261106-report-center-flow-delivery`，base/文档回退cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0。本次文档不重编业务。Runtime verified:cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0，仅独立内部报告中心候选02；包Caishui_20261106_report_center_flow_02，5575项，manifest a37ca2a8e33bea6731e2513f0b2fa6698508803025c0cea1331d7ee978a7f79b，EXE20a73651b737b22904cc0ec1a131ae65438009089a824e2b8aefb4e09d1996e6。[固定凭证](evidence/report-center-flow-20261106/delivery.json)与[实施记录](report-center-flow-implementation-20261106.md)分列源码/运行/视觉范围。
+
+统一上传/补充→自动归类→只处理待确认→单按钮HTML/Word已接真实流程；共享canonical评分每文件每方向选1表，其余全原表附件。25+21 Python、真实跨语言11组+6错误合同、原生24P/1明确视觉skip；02实际HTML/Word3P（9章37表34图/6原表/全竖）。四次5575项全验P，实际program/root health0及响应版本主窗/关闭观察已记录。02的37按DOCX XML确认，旧交接误写38另更正，01历史38不混用。
+
+首轮5图fix仅F1；局部表高修复后补1图，累计6，fresh F1复判ship，底留白10、无外层滚动；四态旧源46d图只按原范围复用。文档复核完成，全局设计文件未动；旧181678 helper未保存二进制的历史限制明确披露，当前helper/524输入已只读封存。桌面 `C:/Users/22865/Desktop/报告中心操作优化测试_20261106_02/开始测试.lnk`，附匿名资料、四步说明和实际示例。独立普通business_engine内部版，无账号登录；统一版未替换、不含独立1106密度修复，Office人工/真实DPI/其他电脑/新安装器未验。重启后会话消息工具不可用，闭环索引及更正通过Issue/PR持久交接，不冒称再次直达。
+
+用户验收待反馈；无合并/发布/清理授权。运行整体回退仍完整1105/cb3/e8e754，01及所有失败证据保留。以下各阶段pending和0图为当时历史，由本条更新当前模块交付状态。
+
 ## 2026-11-06 报告中心F1布局修复（新候选待核）
 
 [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/PR182，检查点 `checkpoint/20261106-report-center-flow-inset`，base/源码回退46d15117a71f26b8a0dee0ac773c0d3fc562e4ff。首轮原生五图fresh review仅F1为fix：全部展开时外滚与按钮贴底。只改股东表可视上限154→126；稳定布局断言先红后绿，五态0外滚且不可见、expanded按钮底留白10，24P/1视觉skip。当前累计5图，必要expanded增量1图仍未批准。

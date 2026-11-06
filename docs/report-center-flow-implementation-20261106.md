@@ -43,3 +43,17 @@ Python只消费Run注入的真实C++合同，缺失/错误合同立即失败。�
 原首轮helper181678f8e6f2b2321a08a37f616e223ddac32d6b8680b51d648d730c163686d6在红测同目录重链时未先归档，已被新红测78327753473db7928b275caec5ff12c1b2195d5845de1e9a90a626b540440e0a覆盖；旧binary缺失，不能称552输入当前仍全部匹配，也不能重编假称恢复。原当时核验、5PNG、Git46d源归档、01完整产品E302及所有失败日志保留。该证据限制须随交付披露，详visual/legacy-evidence-limit.json。后续使用独立center-inset-test/word-inset-test构建目录，固定前将helper及524项源码/构建输入复制为只读快照visual/inset-inputs-02，不再把活动构建目录当历史binary保存位置。
 
 新业务EXE `20a73651b737b22904cc0ec1a131ae65438009089a824e2b8aefb4e09d1996e6`，build-binding02.json另封516项app输入。Runtime pending:本F1独立02候选；下一步新完整包5575项前后核验、实际导出、两轴续审和固定expanded单图增量计划。其他四图仅可列为原46d代表态，不能冒称新源码截图。无合并/发布/清理授权。
+
+## 独立内部候选02交付
+
+文档交付检查点 `checkpoint/20261106-report-center-flow-delivery`，base/文档回退cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0；Runtime verified同cfa，仅以下内部候选验证范围，未重编业务。固定[交付凭证](evidence/report-center-flow-20261106/delivery.json)区分文档head与产品source。
+
+完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_report_center_flow_02`，5575项声明文件，manifest `a37ca2a8e33bea6731e2513f0b2fa6698508803025c0cea1331d7ee978a7f79b`，EXE `20a73651b737b22904cc0ec1a131ae65438009089a824e2b8aefb4e09d1996e6`。运行前、实际导出后、捕获后及最终实际启动后四次全项通过；协调另独立核前验。实际program/root health均0；实际根入口启动到带v0.4.3.1105标题的响应主窗并响应关闭请求，root exit0，子退出码未获取；不是原生报告页鼠标验收。首试提前关启动页受控终止，次试无版本精确标题谓词false但实际带版本主窗存在，原回执和解释均保留。
+
+同源不可变快照helper原生24P/1专用视觉入口明确skip，实际HTML/Word导出3P。当前02匿名成品为9章、37表、34图、附件6个原工作表，两节均竖版；37已直接计DOCX w:tbl并与原生回执相符。此前02交接文本误沿用01的38，另有count-correction说明且桌面记录已更正；旧绑定包不改写，01的38只属其历史结果。结构校验不替代Word/WPS人工视觉。
+
+按协调批准首次5图及F1单图补充，累计6图，无自动重拍。fresh reviewer independently判F1 resolved/ship：新cfa expanded无外层滚动、按钮完整且底留白10，捕获前后geometry一致，无观察到修复引入回归。其他四图只复用旧46d代表态；旧失败expanded保留，不宣称五态均为新cfa截图。fresh documenter已完成普通扩展核对，PRODUCT/DESIGN/sidecar不变；既有窗口最小尺寸/账号叙述漂移仅披露，未顺带修复。首轮181678 helper缺失限制随桌面验收记录披露，当前b35a helper/524输入只读快照完整；不再声称旧552输入当前全匹配。
+
+桌面入口 `C:/Users/22865/Desktop/报告中心操作优化测试_20261106_02/开始测试.lnk`，指向本候选根EXE，已核目标/工作目录与根88070ab7哈希；同目录有匿名资料入口、四步说明、实际02 HTML/Word示例（复制哈希一致）、验收记录与版本信息。普通business_engine内部入口、不含账号登录；资源仍1105，不含1106独立密度修复。未新做安装器、真实系统DPI、其他电脑或Office人工复验；不纳入统一外测，不合并/发布/清理。
+
+恢复中断后codex_tui会话消息工具不再可用，未冒称再次直达协调；完整闭环索引与37表更正改写入Issue125及PR182持久记录。此前协调两轴与单图批准均已取得，不因无关统一包范围重复等待。本阶段实现及内部交付完成，用户验收待反馈；下一步按实际使用反馈修正，再由协调按另行授权决定整合。
