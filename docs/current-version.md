@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-06 纵向报销修复完整包准备（pending）
+
+Issue124 / Draft PR178，拟 checkpoint/20261106-invoice-portrait-runtime；base/rollback baa48017d7ecc06683a4438945eb7a8b47c00baf。产品逻辑固定baa，Qt22P各/portrait3P/data13P；0.2.0.917 business_engine Release O2构建0。仅新增固定feedback3_04父包基线（75e309908232571e712746cbba38edde7ce6cd98/manifest df2faba16f14d1f7b896d98b4c5ca819e6f520149fd54d3c8ac0bb749891277b/6190），禁止添加组件，显式传入未变worker658590559a63f64e67da1b0a6b48506400ae7a75a77f75d3965f5a7a427cd0ee；旧基线含义不变。README说明概要换行分页与极长提示。
+
+新完整包pending，旧04保留；下一步固定身份封包、运行前后6190校验、独立review及绑定候选的5图计划。当前新图0/累计31，不合main/客户发布；整阶段回退733及旧04。
+
 ## 2026-11-06 纵向 Excel 概要换行生成修复（候选 pending）
 
 Issue124，拟 checkpoint/20261106-invoice-portrait-wrap；base/rollback 733ae06c22d17a6dd90a4077002fce7d35ea2544，目标 codex/invoice-batch-feedback3-20261105，依赖 PR177/175/171/169。旧04完整包与入口保留，运行 source75e309908232571e712746cbba38edde7ce6cd98/manifest df2faba16f14d1f7b896d98b4c5ca819e6f520149fd54d3c8ac0bb749891277b 未变。新0.2.0.917候选 pending，不含统一桌面版本更新。
