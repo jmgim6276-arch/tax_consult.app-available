@@ -1,0 +1,244 @@
+{
+  "source": "a6749656d5935a85cc26c578090e84744f718417",
+  "version": "0.4.3.1106",
+  "package": "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_desktop_density_01",
+  "manifest": "ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa",
+  "exe": "8bf6d7afb76921b4e5714c68500bc6270adc9ce0e89944b54b53d834dbb68efd",
+  "launcher": "eea1316a89252a5bb8054fc9e9c1c8db1503d0dc5db5a415b491c668e09a6884",
+  "count": 5570,
+  "packagerSource": "a6749656d5935a85cc26c578090e84744f718417",
+  "status": "user accepted fixed100% display; other stated validation limits retained",
+  "documentationCheckpoint": "checkpoint/20261106-desktop-density-accepted",
+  "verificationToolsSource": "656b0d55114490855e96afd722a4aaf18fa21bab",
+  "productSource": "a6749656d5935a85cc26c578090e84744f718417",
+  "fixtureSource": "a6749656d5935a85cc26c578090e84744f718417",
+  "installer": {
+    "name": "Caishui-Test-0.4.3.1106-Setup.exe",
+    "bytes": 255285707,
+    "sha256": "fcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa",
+    "actualInstallChecksRun": 0,
+    "actualInstallStatus": "blocked by existing user installation and no usable isolated test facility",
+    "signed": false
+  },
+  "portable": {
+    "version": "0.4.3.1106",
+    "source": "a6749656d5935a85cc26c578090e84744f718417",
+    "manifest": "ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa",
+    "archive": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-density-20261106\\build\\portable-candidate01\\Caishui-0.4.3.1106-Portable.zip",
+    "entries": 5571,
+    "crcPassed": true,
+    "allEntryHashesVerified": true,
+    "passed": true,
+    "bytes": 325333545,
+    "sha256": "674ca0e2fb0d3cf06b3991cc80da10266a7b4015bc55bd57ed6eb46402af3063"
+  },
+  "guard": {
+    "guardRefusedBeforeMutation": true,
+    "actualInstallerChecksRun": 0,
+    "actualInstallerStatus": "blocked: existing installation; no usable isolation found",
+    "registryAndShortcutsAndTwoOldExecutableHashesUnchanged": true,
+    "installerSha256": "fcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa",
+    "scriptHead": "656b0d55114490855e96afd722a4aaf18fa21bab",
+    "isolationCommandsAvailable": false,
+    "processesStopped": false,
+    "usersCreated": false,
+    "scope": "readonly rejection verification; no install/uninstall/restoration performed"
+  },
+  "checks": {
+    "productionBuildExit": 0,
+    "productionObjectsDensityCases": 18,
+    "productionObjectsDisplayCases": 18,
+    "staticGates": 9,
+    "workflowTests": 11,
+    "isolationGuardUnitTests": 5,
+    "packageFilesBefore": 5570,
+    "packageFilesAfterHealthZip": 5570,
+    "actualRootHealthExit": 0,
+    "oldPackageAfter": 5570,
+    "packageFilesAfterCapture": 5570
+  },
+  "visual": {
+    "plan": "C:/Users/22865/Documents/paseo/artifacts/desktop-density-20261106/visual/capture-plan.json",
+    "planSha256": "5c8119444f64e224a9fec3b871dbc8ab639f4fb35754a7d604e9a15da97dc988",
+    "budget": 6,
+    "captured": 6,
+    "scope": "Native Qt fixture at fixed100% density with inherited input factors; not real Windows150% or product login automation",
+    "recaptures": 0,
+    "index": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\visual\\capture-01\\result.json",
+    "indexSha256": "c9948a2ddbc40af11e4feea33e209453112d807ffabbb55d9f34c06148b0f747",
+    "frames": [
+      {
+        "captured": true,
+        "dpr": 1,
+        "logicalHeight": 828,
+        "logicalWidth": 1248,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\visual\\01-smart-100.png",
+        "pixelHeight": 828,
+        "pixelWidth": 1248,
+        "platform": "windows",
+        "screenHeight": 1080,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1920,
+        "state": "smart-tax",
+        "sha256": "794f874d39012c0b55130814abecadec62910ef65adbd6907b9133b4a129dcf0"
+      },
+      {
+        "captured": true,
+        "dpr": 1,
+        "logicalHeight": 828,
+        "logicalWidth": 1248,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\visual\\02-smart-150.png",
+        "pixelHeight": 828,
+        "pixelWidth": 1248,
+        "platform": "windows",
+        "screenHeight": 1080,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1920,
+        "state": "smart-tax",
+        "sha256": "794f874d39012c0b55130814abecadec62910ef65adbd6907b9133b4a129dcf0"
+      },
+      {
+        "captured": true,
+        "dpr": 1,
+        "logicalHeight": 828,
+        "logicalWidth": 1248,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\visual\\03-smart-200.png",
+        "pixelHeight": 828,
+        "pixelWidth": 1248,
+        "platform": "windows",
+        "screenHeight": 1080,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1920,
+        "state": "smart-tax",
+        "sha256": "794f874d39012c0b55130814abecadec62910ef65adbd6907b9133b4a129dcf0"
+      },
+      {
+        "captured": true,
+        "dpr": 1,
+        "logicalHeight": 600,
+        "logicalWidth": 460,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\visual\\04-login-150.png",
+        "pixelHeight": 600,
+        "pixelWidth": 460,
+        "platform": "windows",
+        "screenHeight": 1080,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1920,
+        "state": "login",
+        "sha256": "efeb5f7636c66519ee2b724ffe19b7730d4e342804563ddb19741e2bb037d2fb"
+      },
+      {
+        "captured": true,
+        "dpr": 1,
+        "logicalHeight": 660,
+        "logicalWidth": 1280,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\visual\\05-report-150.png",
+        "pixelHeight": 660,
+        "pixelWidth": 1280,
+        "platform": "windows",
+        "screenHeight": 1080,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1920,
+        "state": "report-center",
+        "sha256": "f71f89d9ad997e96ba88c428d996a67f44fc853fe8a666bd9011f80b05d1a910"
+      },
+      {
+        "captured": true,
+        "dpr": 1,
+        "logicalHeight": 660,
+        "logicalWidth": 1280,
+        "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\visual\\06-payroll-200.png",
+        "pixelHeight": 660,
+        "pixelWidth": 1280,
+        "platform": "windows",
+        "screenHeight": 1080,
+        "screenLogicalDpi": 96,
+        "screenWidth": 1920,
+        "state": "payroll-calculator-dialog",
+        "sha256": "b0da3c7b70e0351ff5d79a927e9675917294388071756194366674a84d004090"
+      }
+    ],
+    "smartThreeByteIdentical": true,
+    "authorViewedOriginalFrames": 6,
+    "independentReview": {
+      "disposition": "ship",
+      "scope": "fixed six Qt fixture frames only; no material finding",
+      "artifact": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\density-visual-review-01.md",
+      "sha256": "df4570c9cabf9880121b4c3cbfd9fe82682df34e46ea4deb52955a28eaa9cbd9"
+    }
+  },
+  "unverified": [
+    "actual mixed-DPI monitor drag",
+    "new Setup install/uninstall",
+    "new Office/WPS acceptance"
+  ],
+  "productionFeedPublished": false,
+  "mergedToMain": false,
+  "oldInstalledFilesModified": false,
+  "otherProcessesStopped": false,
+  "sourceReview": {
+    "productSource": "a6749656d5935a85cc26c578090e84744f718417",
+    "axes": "Standards and Spec: no definite finding; coordinator thread replies only, no standalone report file",
+    "guardToolsSource": "656b0d55114490855e96afd722a4aaf18fa21bab",
+    "guardReview": "both axes pass for removing preservation path and refusing existing keys; not CAS repair or actual Setup acceptance",
+    "oldModeSource": "5c9ee8403254a0cf1fac00364e28e74926521a0e",
+    "oldModeActualInstallerExecuted": false
+  },
+  "sourceCi": {
+    "productHead": "a6749656d5935a85cc26c578090e84744f718417",
+    "productRun": 42175974587,
+    "toolsHead": "656b0d55114490855e96afd722a4aaf18fa21bab",
+    "toolsRun": 42183593557,
+    "conclusion": "success",
+    "scope": "source-only checks; final documentation head CI checked separately"
+  },
+  "deliveryDirectory": "C:/Users/22865/Desktop/财税专家测试版_0.4.3.1106_固定100显示",
+  "rollback": "Retained0.4.3.1105/sourcecb3cbaac1901463ffe39b80e63569bbde9465236/manifeste8e754e2361cdfef35ee4812e413cf43ceb3eb0a17947f7868bd200de26176d5; source baseline040e79124a27a64ab02caebb3a18b0e06be383cc",
+  "coordinatorPackageChecks": [
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\coordinator-before01.json",
+      "sha256": "8d283f6e2d1241a8d55a44e75d1cdd2c3d3fabe6e622865c0fd31de5902376d1"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\coordinator-after-capture01.json",
+      "sha256": "592a7d564713817ac9efab2ce0e4b250ff51341e4dc4e24b9d8a0a4a49fd8e8d"
+    }
+  ],
+  "documentationReview": {
+    "artifact": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-density-20261106\\density-documentation-01.md",
+    "sha256": "ca8ebd418aa1ca59972c692d7556e57bd26119800fdcd2d20c48b0bc6b6804b7",
+    "disposition": "ordinary extension; no global design rewrite; scoped evidence reconciled"
+  },
+  "appTree": "1cfb390d894b496fd963fc21ab78b2cf913a910b",
+  "productSourceCheckpoint": "checkpoint/20261106-desktop-density-source",
+  "verificationToolsCheckpoint": "checkpoint/20261106-installer-isolation-guard",
+  "captureExecutorSource": "a6749656d5935a85cc26c578090e84744f718417",
+  "checkedAtUtc": "2026-11-06T08:07:35.604303+00:00",
+  "documentationGate": {
+    "localLinks": 189,
+    "anchors": 10,
+    "extraDocumentLinks": 2,
+    "errors": 0
+  },
+  "userAcceptance": {
+    "date": "2026-11-06",
+    "status": "passed",
+    "userMessage": "ok，验收通过",
+    "source": "User reply in desktop version/display task conversation",
+    "scope": "0.4.3.1106 fixed100% application text/icon size and smart-tax four-column display in the150% usage scenario",
+    "version": "0.4.3.1106",
+    "productSource": "a6749656d5935a85cc26c578090e84744f718417",
+    "manifest": "ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa",
+    "exe": "8bf6d7afb76921b4e5714c68500bc6270adc9ce0e89944b54b53d834dbb68efd",
+    "launcher": "eea1316a89252a5bb8054fc9e9c1c8db1503d0dc5db5a415b491c668e09a6884",
+    "portableSha256": "674ca0e2fb0d3cf06b3991cc80da10266a7b4015bc55bd57ed6eb46402af3063",
+    "installerSha256": "fcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa",
+    "documentationCheckpoint": "checkpoint/20261106-desktop-density-accepted",
+    "notInferred": [
+      "new Setup installation/uninstallation acceptance",
+      "actual mixed-DPI monitor dragging",
+      "Office/WPS or all business flows",
+      "PR/main merge or production/update-channel publication"
+    ]
+  }
+}

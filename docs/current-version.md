@@ -1,5 +1,49 @@
 # 当前版本与下次续做
 
+## 2026-11-06 固定100%显示0.4.3.1106用户验收通过
+
+用户在本会话回复“ok，验收通过”，确认本轮固定100%文字/图标大小、智能算税四列的150%使用场景通过。凭证见[用户验收记录](evidence/desktop-density-20261106/user-acceptance.json)。本次只记录此显示验收，不将简短确认扩大为新Setup安装/卸载、实际混合DPI拖动、Office/WPS、全部业务、合并或发行授权。
+
+检查点checkpoint/20261106-desktop-density-accepted，base/文档回退53d225a61d7a63fa34f462a8148015a9b830bdd3；关联PR180/Issue123，产品源仍a6749656d5935a85cc26c578090e84744f718417，0.4.3.1106，Runtime unchanged:a6749656d5935a85cc26c578090e84744f718417。完整包manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa/5570项、程序8bf6d7afb76921b4e5714c68500bc6270adc9ce0e89944b54b53d834dbb68efd、根入口eea1316a89252a5bb8054fc9e9c1c8db1503d0dc5db5a415b491c668e09a6884、ZIP674ca0e2fb0d3cf06b3991cc80da10266a7b4015bc55bd57ed6eb46402af3063及Setup fcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa均未重建/修改；本轮未新增捕获或运行测试。
+
+实际Setup11项仍BLOCKED / NOT RUN（0项），其他未验范围和旧版保留同下条。PR180仍按其依赖链交协调处理，无main合并或更新渠道发布。本条覆盖下方“用户原150%待复测/待反馈”状态；下条为交付时验证快照。下一步由协调将此显示已验版本纳入后续统一测试包的固定来源，具体整合范围另登记；当前53d225a的CI42185523829 success仅属于该head，新验收文档head及远端tag/PR/CI交接另核。
+
+## 2026-11-06 固定100%显示候选0.4.3.1106交付
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)/[Draft PR180](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/180)叠PR176并依赖PR174。用户明确选择整个程序文字/图标保持100%大小、智能算税固定四列，Windows150%/200%设置不变。交付文档检查点checkpoint/20261106-desktop-density-delivery，base/文档回退656b0d55114490855e96afd722a4aaf18fa21bab；产品/fixture/packager源均a6749656d5935a85cc26c578090e84744f718417，验证工具656b0d5；后续提交不重建产品。
+
+Runtime verified:a6749656d5935a85cc26c578090e84744f718417（限定免安装包完整性、根EXE健康和本轮Qt fixture/可达验证；新Setup实际安装未验）。包Caishui_20261106_desktop_density_01，5570项，manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa，程序8bf6d7afb76921b4e5714c68500bc6270adc9ce0e89944b54b53d834dbb68efd，根入口eea1316a89252a5bb8054fc9e9c1c8db1503d0dc5db5a415b491c668e09a6884。Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，既有生产HTTPS配置；资料/library/workers/PPT运行时继承0.4.3.1105并逐项匹配固定基线。完整包前、健康/ZIP后及采图后5570项通过，协调方独立前后亦5570通过；旧0.4.3.1105源包5570后验通过。
+
+桌面C:/Users/22865/Desktop/财税专家测试版_0.4.3.1106_固定100显示提供完整ZIP、Setup、测试说明、SHA256和版本记录。ZIP325333545字节/SHA674ca0e2fb0d3cf06b3991cc80da10266a7b4015bc55bd57ed6eb46402af3063，5571条目CRC/全SHA通过，建议先免安装在原150%电脑对比。Setup255285707字节/SHAfcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa已构建并校验；**本轮新Setup实际安装/卸载11项BLOCKED / NOT RUN（0项）**：本机已有用户旧版且未发现可用隔离设施。真实guard在安装前拒绝，稳定/目标键、四个快捷方式及旧D盘两EXE哈希前后相同；未切换安装、恢复用户登记、关进程或启用系统功能。旧版历史Setup11项不能代本轮，安装器NotSigned。
+
+生产编译exit0；生产对象密度18项、综合可达18组（登录/报告/工资/过大弹窗/小工作区）通过，9静态/11流程/5拒绝guard测试通过。六图按计划5c8119444f64e224a9fec3b871dbc8ab639f4fb35754a7d604e9a15da97dc988一次完成6/6、无重拍；实施方和fresh视觉终审逐图查看，ship，无本轮material finding。三个1248×828智能算税fixture在继承因子1/1.5/2、生效DPR1时输出同SHA794f874d39012c0b55130814abecadec62910ef65adbd6907b9133b4a129dcf0，四列/24类及文字图标一致；不是用户真实Windows150%或登录/跨屏实测。详见[最终记录](desktop-density-20261106.md)与[固定凭证](evidence/desktop-density-20261106/final-delivery.json)。
+
+产品两轴无确定finding；5c9未运行的旧安装恢复模式因并发交错被否决，已删除路径，656拒绝已有键模式两轴通过，不宣称CAS被修好。a674 CI42175974587、656 CI42183593557 success各自归属明确，最终文档head/远端tag/PR及其CI另在交接核对。用户原150%电脑、真实混合DPI拖动和Office/WPS仍待实测；未改业务算法/鉴权/报告内容/OFD，不含其他独立模块候选，无main合并或正式更新渠道发布。下一步按测试说明用免安装包复测100%大小与四列，再在隔离环境补Setup测试。整体源码回退040e791，完整运行回退保留0.4.3.1105/cb3/e8e754；旧D安装、原包与所有失败证据保留，下方阶段状态均由本条覆盖。
+
+## 2026-11-06 安装验证收窄为拒绝已有安装（产品源未变）
+
+检查点checkpoint/20261106-installer-isolation-guard，base/文档回退5c9ee8403254a0cf1fac00364e28e74926521a0e；产品运行源仍a6749656d5935a85cc26c578090e84744f718417，app/EXE/5570项完整候选身份不变。两轴发现5c9旧版保留模式不能保护所有并发交错：卸载可能先删外部额外值，再将空键误当己方删除；读快照后Delete/Create或快捷方式恢复也非原子，12项受控测试未覆盖该交错。该模式从未实际执行，现已移除，不再尝试恢复用户稳定安装键。5c9与其测试结果留作历史失败设计，不宣称旧版恢复已实测通过。
+
+实际Setup执行器恢复refusal-only，且任何已存在稳定键或目标版本键（含空键/未知值）均在安装和证据目录创建前拒绝，5项guard正反例通过。只读探查未发现可用WindowsSandbox、Get-VM、VMware/VirtualBox命令；未创建系统用户、启用功能或关闭其他进程。新Setup实际11项受已有安装/缺少可用隔离设施限制，记为未运行，旧版历史11项不能代本轮。保留源包5570前后、实际根EXE健康0及ZIP5571 CRC/全哈希证据。
+
+下一步定向复核本安全收窄工具，六图按本机Qt fixture固定密度范围单独核准并复核，交用户用原150%电脑复测；Setup本机实装缺口明确披露。当前0新图，原计划5c8119及所有固定输入不变；旧D盘安装、旧包及其他进程未被改动。Runtime pending:checkpoint/20261106-desktop-density-source，无main合并或渠道发布。下条为已撤销、未执行的旧版恢复工具阶段。
+
+## 2026-11-06 安装验证的旧版恢复工具（产品源未变）
+
+检查点checkpoint/20261106-installer-preserve-verifier，base/文档回退a6749656d5935a85cc26c578090e84744f718417，PR180叠PR176。产品源仍a674965，0.4.3.1106；完整5570项候选manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa，程序8bf6d7afb76921b4e5714c68500bc6270adc9ce0e89944b54b53d834dbb68efd，根启动器eea1316a89252a5bb8054fc9e9c1c8db1503d0dc5db5a415b491c668e09a6884。5570项前验、真实根入口精简环境health0及ZIP/health后5570后验通过；Setup fcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa/255285707字节，ZIP674ca0e2fb0d3cf06b3991cc80da10266a7b4015bc55bd57ed6eb46402af3063/325333545字节，5571条目CRC及哈希通过。
+
+真实Setup验证默认guard发现用户已有D:/Drivers/应用下载/0.4.3.1105而在变更前停止，未安装或修改现有文件/登记。另有独立票据候选进程在运行，不关闭也不操作。协调允许测试工具扩展显式旧版保留模式，先固定送审再执行：新版本登记必须不存在、固定旧路径/版本/EXE/根入口哈希；测试前保存全部原类型注册值、目录元数据及快捷方式字节/目标/存在性；仅在新测试根安装。finally恢复必须符合本测试写入状态或已确认由本测试卸载删除的状态，遇并发变化保留并报错，不强制覆盖，也不宣称抵御进程被杀。12项恢复正反例通过；实际保留模式尚待独立复核后执行，不能记作新Setup11项已通过。
+
+当前0新图；六态无图预检通过，固定计划SHA5c8119444f64e224a9fec3b871dbc8ab639f4fb35754a7d604e9a15da97dc988含194项输入与12项固定文件，继承因子和生效DPR1分列，尚未批准捕获。产品a674两轴协调复核无确定finding（仅会话回执，无独立报告文件），精确CI42175974587 success；不借作本工具检查点CI。下一步工具复审、真实新Setup与恢复边界、六图核准/复核及用户150%复测。旧包保留，无main合并或渠道发布，Runtime pending:checkpoint/20261106-desktop-density-source。
+
+## 2026-11-06 固定100%显示密度源码阶段（新候选待验）
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)外测反馈0.4.3.1105在150%智能算税两列/大图标，用户随后明确选择整个程序保持100%的文字图标大小与四列。独立desktop-density-20261106/base040e79124a27a64ab02caebb3a18b0e06be383cc，拟Draft叠PR176，仍依赖PR174。源码检查点checkpoint/20261106-desktop-density-source，Runtime pending此候选；候选版本0.4.3.1106，尚无新完整包交付。现有0.4.3.1105完整02包、旧0.4.2.1104及六图均保留不变。
+
+集中pre-QApplication固定Windows本进程100%坐标/96DPI字体，仍使用原生DPI-aware窗口；智能算税仅移除列数断点固定四列，保留小屏滚动，不改全局QSS、业务算法、鉴权或报告内容。实际Qt Windows显式DPR2复现两列3/3；共享初始化修复后18例密度检查通过，字体13px、卡片76逻辑=76物理px、四列、DPR1，Windows awareness2。用户设备自动取整根因仍为有Qt5.9源码依据的推断，未取得其完整显示信息；旧76→114只证明缩放发生，不倒写为此前已确认缺陷。
+
+范围、来源、失败与验证边界见[本轮记录](desktop-density-20261106.md)及[源码摘要](evidence/desktop-density-20261106/source-summary.json)。当前0新图；生产账号构建exit0、生产对象重新链接的密度18例与综合显示18组通过（含登录/报告/典型弹窗/小窗滚动），9项静态门禁与11项流程测试通过；新完整候选与视觉验证待闭环，新图另按固定计划申请。源码回退040e791，完整运行回退下条0.4.3.1105/cb3/e8e754；下一步固定源码审查和完整候选后，请用户在原150%电脑复测。没有main合并或渠道发布。
+
 ## 2026-11-05 桌面测试候选0.4.3.1105验收交付
 
 关联[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)和[Draft PR176](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/176)，依赖未合PR174。最终文档检查点checkpoint/20261105-desktop-delivery-verified，base/文档回退3b376aed3ee379af923baecca2c61c46971a05fa。产品运行源cb3cbaac1901463ffe39b80e63569bbde9465236，打包recipe dd66a22e2cda07626772a5a011cdae27a306d04b，renderer fixture b0b168d04ebea8e902cafac0756c68c1898c931f，验证工具3b376aed3ee379af923baecca2c61c46971a05fa；文档提交不代表重新编译业务。Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，生产账号HTTPS配置沿用原包，未操作真实登录。

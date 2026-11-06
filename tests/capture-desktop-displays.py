@@ -32,7 +32,9 @@ for index,item in enumerate(plan['frames'],1):
     for name in list(env):
         if name.startswith(('QT_','SYY_','PYTHON','QML')):env.pop(name)
     env.update(environment['common'])
-    env['QT_SCALE_FACTOR']=str(item['dpr'])
+    # Fixed-density candidates deliberately normalize this inherited input;
+    # record it separately from the expected effective rendering DPR.
+    env['QT_SCALE_FACTOR']=str(item.get('inputScaleFactor',item['dpr']))
     command=[plan['helper'],str(item['workWidth']),str(item['workHeight']),
         '--capture-state',item['state'],'--capture-output',item['output']]
     if args.mode=='preflight':command.append('--preflight')
@@ -50,4 +52,4 @@ for index,item in enumerate(plan['frames'],1):
         results.append(actual)
     print(args.mode+' '+str(index)+' passed',flush=True)
 (args.receipts/'result.json').write_text(json.dumps(dict(planSha256=args.expected_plan,mode=args.mode,
-    scope='Windows Qt QWidget render with process-local DPR simulation; not production login automation',frames=results),indent=2),encoding='utf-8')
+    scope=plan.get('scope','Windows Qt QWidget render with process-local DPR simulation; not production login automation'),frames=results),indent=2),encoding='utf-8')

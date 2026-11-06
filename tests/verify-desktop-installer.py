@@ -25,8 +25,17 @@ def value(key,name):
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER,key) as opened:return winreg.QueryValueEx(opened,name)[0]
     except FileNotFoundError:return None
 
-if value(own_key,'InstallLocation') or value(state_key,'InstallLocation'):
-    raise ValueError('An installation already owns this product key; it will not be changed by this test')
+def require_unused_install_keys(registry, keys):
+    # An empty/malformed registration is still somebody else's state. Refuse
+    # before creating evidence, installing, or touching shared shortcuts.
+    for key in keys:
+        try:
+            with registry.OpenKey(registry.HKEY_CURRENT_USER,key):
+                raise ValueError('An install key already exists; use an isolated test profile')
+        except FileNotFoundError:
+            pass
+
+require_unused_install_keys(winreg,(own_key,state_key))
 evidence.mkdir(parents=True)
 
 def sha(path):

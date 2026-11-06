@@ -5,6 +5,7 @@
 #include "caishui-version.h"
 #include "startupappearance.h"
 #include "adaptivewindow.h"
+#include "desktopdisplaypolicy.h"
 #ifdef CAISHUI_REPORT_TEST_ENTRY
 #include "reporttestentry.h"
 #endif
@@ -31,8 +32,7 @@
 
 int main(int argc, char* argv[])
 {
-    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-    QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    DesktopDisplayPolicy::Initialize();
 
     QApplication application(argc, argv);
     AdaptiveWindow::Policy displayPolicy(&application);

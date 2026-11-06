@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-06",
+  "status": "passed",
+  "userMessage": "ok，验收通过",
+  "source": "User reply in desktop version/display task conversation",
+  "scope": "0.4.3.1106 fixed100% application text/icon size and smart-tax four-column display in the150% usage scenario",
+  "version": "0.4.3.1106",
+  "productSource": "a6749656d5935a85cc26c578090e84744f718417",
+  "manifest": "ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa",
+  "exe": "8bf6d7afb76921b4e5714c68500bc6270adc9ce0e89944b54b53d834dbb68efd",
+  "launcher": "eea1316a89252a5bb8054fc9e9c1c8db1503d0dc5db5a415b491c668e09a6884",
+  "portableSha256": "674ca0e2fb0d3cf06b3991cc80da10266a7b4015bc55bd57ed6eb46402af3063",
+  "installerSha256": "fcd56153420d0f333bfc212e62c6eee850c60c7929cf9f6a7e0543881310cefa",
+  "documentationCheckpoint": "checkpoint/20261106-desktop-density-accepted",
+  "notInferred": [
+    "new Setup installation/uninstallation acceptance",
+    "actual mixed-DPI monitor dragging",
+    "Office/WPS or all business flows",
+    "PR/main merge or production/update-channel publication"
+  ]
+}
