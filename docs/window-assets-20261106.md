@@ -24,8 +24,22 @@
 
 首次运行旧library-test时漏设SYY_SKIP_CAPTURE=1，旧测试默认产生5张UI图；这属于未计划捕获。已停止新捕获，五图保留、未查看、不用于最终视觉验收，累计不得重置。路径/命令/环境/时间/来源哈希见[偏差记录](evidence/window-assets-20261106/library-capture-deviation.json)。
 
-本轮私有scripts/run-library-regression.py已强制关闭捕获并检测意外PNG，16P/0新增图；不修改历史图和全局测试规则。后续拟对固定源码、完整包、helper、输入与环境锁定四帧（智能算税常规/最大化、合同常规/最大化），须按核准计划执行一次；已有5+新增4=累计9，当前四帧尚未批准/执行。tests/capture-window-assets.py在preflight模式不生成图，capture模式才按固定路径单次捕获，首个差异停止，不自动重拍。
+本轮私有scripts/run-library-regression.py已强制关闭捕获并检测意外PNG，16P/0新增图；不修改历史图和全局测试规则。后续拟对固定源码、完整包、helper、输入与环境锁定四帧（智能算税常规/最大化、合同常规/最大化），须按核准计划执行一次；已有5+新增4=累计9，源码检查点时四帧尚未批准/执行；后续完成状态以下节为准。tests/capture-window-assets.py在preflight模式不生成图，capture模式才按固定路径单次捕获，首个差异停止，不自动重拍。
+
+## 完整包与固定四帧（限定验证通过）
+
+产品源码f2f1714850ebefc38d116ca4663088e8a36e5c38 / checkpoint/20261106-window-assets-source，Draft PR184，叠PR180；源码CI42200538485 success。协调两轴无确定finding，且独立原生继承2一组P/0图；原功能helper17e14ee135a28f5de134b14f95e122b4bcc72d8997fb570e9d622c1fff8e0dd7保留。最终视觉helper02为0f4f8c0ef2cbc40ac4d45520fbe5f18c30c6fb610a6f9e08cc6c272071b90abf，仅修正JSON范围描述并显式include cstdlib，产品对象未变。
+
+独立完整包Caishui_20261106_window_assets_01，5570项，manifest 446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9。资源、library、workers、PPT继承已验1106的固定manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa；Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client/既有生产HTTPS。完整包运行前、根EXE health0后、采图后均5570项通过；协调另有独立前后5570通过。不是只有EXE的替换交付。
+
+协调核准计划aa66d4e13bd5af9ec2c629f99932ace58736c768dd0799fbcd396355a713cffd，12固定文件+241输入hash全部锁定；使用新包真实library，常规1248×828/max1920×1009，继承1.5/生效DPR1。无图preflight4/4通过后，各态仅一次生成4/4，无重拍；累计误采5+核准4=9。实施方逐张original查看新四图：24卡正常/max固定尺寸和比例、四列居中留白；真实资料首张125×203→186×301，10项和名称/底部操作完整，页码2/151和选择保持。旧误采5仍未查看、不用于验收。fresh视觉逐张original复核为ship，限四帧、无material finding；fresh documenter判定普通局部扩展，保留全局PRODUCT/DESIGN/QSS。采前pending表述已在本节归档回填，旧误采图不转作证据。凭证：[视觉终审](evidence/window-assets-20261106/window-assets-visual-review-01.md)、[文档复核](evidence/window-assets-20261106/window-assets-documentation-01.md)。
+
+桌面C:/Users/22865/Desktop/财税专家测试版_0.4.3.1107_窗口显示优化，提供完整ZIP、Setup、说明、SHA和版本记录。ZIP325066803字节，SHA6b887344b8babe71984bb00f049ab03e2341dbc4ff495b1b1f397c538693b0ea，5571条目CRC及全文件SHA通过。Setup255288741字节，SHAf18977a32a2df8063ccc449fa268e5e1bdacee49817a71f1502ae57d2b5d1c7f，构建exit0、全负载复核通过、复制同hash；安装器NotSigned。本轮实际安装/卸载BLOCKED / NOT RUN（0项）：只读确认已有D:/Drivers/应用下载/0.4.3.1105登记，新1107键不存在；未执行Setup或卸载器、未变更旧安装/快捷方式/注册表。推荐本轮先解压运行包，双击根“财税专家.exe”，不运行脚本。适用64位Windows10/11是交付目标，当前编译为兼容i686客户端，不代表已覆盖所有系统实机。
+
+固定凭证见[交付索引](evidence/window-assets-20261106/final-delivery.json)。文件校验/fixture视觉不能替代用户新需求验收、真实登录/业务全链、实际混合DPI拖动或Office/WPS实测。正式更新频道未发布。
 
 ## 续做与回退
 
-源码检查点checkpoint/20261106-window-assets-source；完整运行包身份、视觉审查、远程PR/CI及最终交付状态随后另记。当前新包pending，不能用源代码编译通过替代完整包验证。保留已验收0.4.3.1106完整包Caishui_20261106_desktop_density_01（5570项，manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa）及桌面旧ZIP/Setup；源码回退4a6cb4c603862fdee7a377a5aff421419443aca2。下一步固定源码两轴复核、制作独立1107包并核准最小四帧计划；不合main、不发布更新频道、不混入其他独立模块。
+交付文档检查点checkpoint/20261106-window-assets-delivery，base源码f2f1714850ebefc38d116ca4663088e8a36e5c38，产品/Runtime verified仍为该f2f（仅限完整包完整性/根EXE健康/本轮fixture范围）；文档不重建产品。下一步核对远端PR/tag/最终head CI并请用户复测新需求；只作为独立1107候选，不自动合main、发布更新频道或混入其他模块。
+
+源码回退4a6cb4c603862fdee7a377a5aff421419443aca2，完整运行回退仍保留1106包及桌面ZIP/Setup，5570项manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa。所有旧包、旧D盘安装和失败证据保留。
