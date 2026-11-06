@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-06 纵向 Excel 概要换行生成修复（候选 pending）
+
+Issue124，拟 checkpoint/20261106-invoice-portrait-wrap；base/rollback 733ae06c22d17a6dd90a4077002fce7d35ea2544，目标 codex/invoice-batch-feedback3-20261105，依赖 PR177/175/171/169。旧04完整包与入口保留，运行 source75e309908232571e712746cbba38edde7ce6cd98/manifest df2faba16f14d1f7b896d98b4c5ca819e6f520149fd54d3c8ac0bb749891277b 未变。新0.2.0.917候选 pending，不含统一桌面版本更新。
+
+原问题：10个固定票位占满787pt，默认概要换行超过800pt即拒绝，错误只在状态栏；原四票旧纵向失败、横向成功。现在 occupied rows 按实际概要高度分页，仅隐藏多余空票位；短10票位结构、金额/票号/审批不变。单项超过一整页仍明确拒绝，未截断概要或静默关闭选项。报销失败仅当前授权/当前任务/可见页面弹纯文本提示，四组成功询问沿用。
+
+先红后绿：portrait3P、真实parser data13P，原四票默认概要纵向新成功51.50；Excel16实际打印短11两页、长11三页、单长一页，每页合计及审批完整。普通/账号Qt各22P无skip，含真实选文件夹→发布→成功询问、极长失败无输出、取消/换源/撤权/隐藏无过期提示。第一次Qt目录驱动选择不正确导致断言失败，保留日志并修正fileNameEdit后通过；产品无对应失败。UI detector空结果。私有证据paseo/artifacts/invoice-portrait-wrap-20261106，不提交原票/输出。
+
+下一步固定head提交Draft PR及两轴review、固定04父包新完整候选校验、精确5图计划审批。累计31图不变，新捕获0；当前仅范围确认，尚未捕获。用户验收pending，不合main/客户发布。
+
 ## 2026-11-05 票据第三轮独立内部验收交付（当前模块入口）
 
 Issue124 / Draft PR177，目标codex/invoice-batch-feedback-20261105，依赖PR175/171/169；拟文档检查点checkpoint/20261105-invoice-feedback3-delivery。文档base/rollback及固定运行source均75e309908232571e712746cbba38edde7ce6cd98（checkpoint/20261105-invoice-fourup-direction）；整阶段回退936d7501ec1cacef772d762e6289119715b2371a及原a87/feedback_02。旧统一桌面与安装器不替换，不合main/客户发布。
