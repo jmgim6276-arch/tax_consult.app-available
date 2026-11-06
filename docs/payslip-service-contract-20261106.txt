@@ -1,0 +1,17 @@
+工资条客户端与统一邮件服务接口草案
+
+本地导入预览导出已进入实现。本文件为待后台负责人核定的私有service seam合同，不代表当前线上已有接口。
+客户端不读取系统SMTP密码；由账户Client内部发出同源、禁止重定向、有效会话下的请求。客户端身份不能指定租户ID；服务端从会话确定客户及工资条模块权限。
+
+逻辑动作
+status：返回available、sender及发送/附件额度。未配置则available=false。
+submit：提交稳定key和messages，每项包含sourceRow、recipient、name、subject、body、filename、attachment（base64）和sha256；仅含该员工工资条。适配器可拆为start/upload/commit；不可在全部附件校验完成前开始投递。相同key且相同内容返回同一批次，内容不同拒绝。
+query：凭批次ID或稳定key查询，同账户隔离。返回id、complete及items[sourceRow,state]；状态含queued/sending/accepted/failed/unknown/cancelled，accepted仅代表服务接受。网络提交结果未知必须先查询同key，不能另建任务盲目发送。
+cancel：请求取消未开始项；已有accepted或sending不承诺撤回。需幂等，返回实际状态。
+
+容量
+不提高现有账号接口16KB通用限制。附件上传须由工资条专用路由设有上限并逐条上传，服务端校验xlsx实际内容/压缩边界/摘要与收件归属，不依赖客户端后缀或数值。本地暂限1000人/200列/20MB源文件，附件合计100MB，服务端最终额度以status为准。
+
+鉴权和生命周期
+每次请求、每次入队与实际投递前重新核对账户有效/模块权限。会话失效后不启动未发送项。凭证不暴露给panel，context失效后不回调，授权revision或session代次改变后旧结果不写入新会话。
+批次ID与恢复key可按用户/来源隔离保存，不保存工资金额/正文/附件到一般日志；临时附件和状态保留期限按已核验设计及运维策略执行。真实连接需服务器地址、统一发件服务配置和受控测试收件人；本轮未发送邮件。

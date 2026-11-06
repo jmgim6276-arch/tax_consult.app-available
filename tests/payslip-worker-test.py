@@ -1,0 +1,119 @@
+import base64
+import importlib.util
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+import openpyxl
+
+spec = importlib.util.spec_from_file_location('payslip', Path(__file__).resolve().parents[1] / 'app/payslip_worker.py')
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+
+class PayslipTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / '工资.xlsx'
+        self.book = openpyxl.Workbook()
+        self.sheet = self.book.active
+        self.sheet.append(['姓名', '邮箱', '工号', '实发', '备注'])
+        self.sheet.append(['合成人甲', 'one@example.invalid', 7, 1234.5, '=literal'])
+        self.sheet['E2'].data_type = 's'
+        self.sheet['C2'].number_format = '00000'
+        self.sheet['D2'].number_format = '#,##0.00'
+        self.sheet.append(['合成人乙', 'two@example.invalid', '00008', -12.5, '不应泄露'])
+        self.book.create_sheet('隐藏工资').sheet_state = 'hidden'
+        self.save()
+
+    def save(self):
+        self.book.save(self.path)
+
+    def tearDown(self):
+        self.book.close()
+        self.tmp.cleanup()
+
+    def request(self):
+        return dict(path=str(self.path), sha256=m.digest(self.path), sheet=0, nameColumn=0, emailColumn=1,
+                    columns=[0, 2, 3, 4], selected=[2], company='合成公司', month='2026年11月',
+                    subject='{公司名称} 工资条 {姓名}', body='{姓名}：附件为{工资所属月份}工资条。')
+
+    def test_visible_values_and_individual_attachment(self):
+        source = m.read_book(self.path)
+        self.assertEqual(len(source['sheets']), 1)
+        self.assertEqual(source['sheets'][0]['rows'][0]['values'][2:4], ['00007', '1,234.50'])
+        message = m.prepare(self.request())['messages'][0]
+        w = openpyxl.load_workbook(io.BytesIO(base64.b64decode(message['attachment'])))
+        values = [str(c.value) for row in w.active for c in row if c.value is not None]
+        self.assertIn('00007', values)
+        self.assertIn('1,234.50', values)
+        self.assertNotIn('不应泄露', values)
+        self.assertEqual(len(w.sheetnames), 1)
+        self.assertTrue(all(c.data_type != 'f' for row in w.active for c in row))
+        self.assertEqual(message['sha256'], m.prepare(self.request())['messages'][0]['sha256'])
+        w.close()
+
+    def test_source_change_cached_formula_and_external_links(self):
+        req = self.request()
+        self.sheet['D2'] = '=1+2'
+        self.save()
+        with self.assertRaisesRegex(ValueError, '来源'):
+            m.prepare(req)
+        req['sha256'] = m.digest(self.path)
+        with self.assertRaisesRegex(ValueError, '缓存'):
+            m.prepare(req)
+
+    def test_hidden_rows_and_dates(self):
+        self.sheet.row_dimensions[3].hidden = True
+        import datetime
+        self.sheet['D2'] = datetime.date(2026, 11, 6)
+        self.sheet['D2'].number_format = 'yyyy-mm-dd'
+        self.save()
+        rows = m.read_book(self.path)['sheets'][0]['rows']
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['sourceRow'], 2)
+        self.assertEqual(rows[0]['values'][3], '2026-11-06')
+
+    def test_mapping_duplicates_and_unknown_rows(self):
+        req = self.request()
+        req['emailColumn'] = 0
+        with self.assertRaises(ValueError):
+            m.prepare(req)
+        req = self.request()
+        req['selected'] = [2, 3]
+        req['edits'] = {'3': {'email': 'one@example.invalid'}}
+        with self.assertRaisesRegex(ValueError, '相同'):
+            m.prepare(req)
+        req = self.request()
+        req['selected'] = [999]
+        with self.assertRaisesRegex(ValueError, '失效'):
+            m.prepare(req)
+
+    def test_columns_templates_and_literal_cells(self):
+        req = self.request()
+        req['columns'] = [0]
+        msg = m.prepare(req)['messages'][0]
+        w = openpyxl.load_workbook(io.BytesIO(base64.b64decode(msg['attachment'])))
+        self.assertEqual(w.active.max_row, 3)
+        w.close()
+        for key, value in [('body', '{未知}'), ('subject', 'x\r\nBcc:other'), ('month', '2026年99月')]:
+            bad = dict(req, **{key: value})
+            with self.assertRaises(ValueError):
+                m.prepare(bad)
+        req['columns'] = [2]
+        with self.assertRaisesRegex(ValueError, '姓名'):
+            m.prepare(req)
+
+    def test_merged_unknown_format_and_errors_are_visible(self):
+        self.sheet['D2'].number_format = '$0.00'
+        self.save()
+        self.assertTrue(m.read_book(self.path)['sheets'][0]['rows'][0]['error'])
+        self.sheet.merge_cells('A2:B2')
+        self.save()
+        with self.assertRaisesRegex(ValueError, '合并'):
+            m.read_book(self.path)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

@@ -26,6 +26,7 @@ class InvoiceProcessingAnalysisPanel;
 class InvoiceProcessingPdfPanel;
 class InvoiceTurnoverPanel;
 class WorkAuthorization;
+class PayslipPanel;
 
 class AnalysisWorkspace : public QWidget
 {
@@ -132,6 +133,7 @@ private:
     InvoiceProcessingAnalysisPanel* m_invoicePanel = nullptr;
     InvoiceProcessingPdfPanel* m_invoicePdfPanel = nullptr;
     InvoiceTurnoverPanel* m_invoiceTurnoverPanel = nullptr;
+    PayslipPanel* m_payslipPanel = nullptr;
     WorkAuthorization* m_invoiceAuthorization = nullptr;
     quint64 m_invoiceImportSequence = 0;
     quint64 m_activeInvoiceImportRequest = 0;
