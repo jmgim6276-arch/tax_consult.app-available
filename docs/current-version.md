@@ -2,6 +2,8 @@
 
 ## 2026-11-06 报告中心操作流程原型（设计稿，非生产实施）
 
+原型交付文档检查点 `checkpoint/20261106-report-center-prototype-delivery`，base/文档回退 `bdedbf765dcbaf82f24d1d101460bc3c9f3c870f`；Runtime unchanged `cb3cbaac1901463ffe39b80e63569bbde9465236`，下述完整包不变。设计稿PR179，HTML原型仍固定bdedbf/9a4283；桌面“报告中心交互设计预览_20261106/打开预览.html”核同hash。14条无图走查及固定3张浏览器代表态复核完成，fresh finish结论ship限3态，非真实Qt/产品能力验证。下一步用户试用原型，生产实施待另定；详见[原型交付](report-center-click-flow-prototype-20261106.md)。下方0图/pending为历史状态。
+
 原型补充入口检查点 `checkpoint/20261106-report-center-prototype-supplement`，base/源码回退9b63a8f917f87ca247e1e198ffb3303b2cfad3ff，Runtime unchanged cb3。上传后可继续补充合成资料，保留本次填写；最终14条状态记录通过，旧13条保留，仍0截图。下一步新计划绑定本head后核准3图并交用户试用，生产包未变。
 
 关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)，用户认可“上传→生成、少阅读少点击”方向。文档/原型检查点 `checkpoint/20261106-report-center-click-prototype`，base/源码回退 `040e79124a27a64ab02caebb3a18b0e06be383cc`；Runtime unchanged `cb3cbaac1901463ffe39b80e63569bbde9465236`，下述0.4.3.1105完整包身份及交付结论不变。新树report-center-ui-20261106只含[单文件交互原型与方案](report-center-click-flow-prototype-20261106.md)，PR叠176→174未合链，合成资料/模拟反馈，不读取真实文件、不生成正式报告。13条无截图点击状态记录通过，3态视觉复核与用户设计验收待完成。下一步按固定计划有限采图后交原型试用；不提前改生产Qt，不合并/发布/清理。

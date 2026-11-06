@@ -1,5 +1,13 @@
 # 报告中心点击流程原型
 
+## 当前交付（取代下方历史待办）
+
+原型源码固定 `bdedbf765dcbaf82f24d1d101460bc3c9f3c870f` / `checkpoint/20261106-report-center-prototype-supplement`，HTML SHA `9a4283727876697e2bf0833a1e8119f7824980d754a28b7a67166b53894154ec`。桌面 `C:/Users/22865/Desktop/报告中心交互设计预览_20261106/打开预览.html` 同hash，可双击试用。[Draft PR179](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/179) 为设计稿，用户尚未验收原型，生产Qt及0.4.3.1105完整包均未修改。
+
+协调核准capture-plan02后一次捕获3图，均1366×768/DPR1/Edge156.0.4314.58：空、正常就绪、单项待处理；根逐张查看有效，无补拍。独立fresh finish reviewer为ship，严格限此3态合成浏览器预览，未提供QUALITY BAR card，评判以用户已选择的Operate契约为准；不是全流程视觉、原生Qt、真实文件/保存选择器、高DPI或产品引擎验证。14条DOM点击记录另证明原型路径。缺资料允许部分生成的既定要求保留，待核对/期间未确认/异企/股权比例不足明确阻止模拟生成。
+
+同证据根 `capture-plan02.json`、`capture/result.json`、`walkthrough02/result.json`、`finish-review.md`、`documentation-review.md`、`delivery.json` 记录来源及范围。全局PRODUCT、DESIGN与sidecar保持原文件，原有漂移只披露。下一步用户点击试用并确认/修正设计，再按协调基线实施真实Qt。无新生产能力、合并、发布或清理授权。
+
 [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)。用户要求优先改善不会操作、只愿简单点击、不愿阅读长文字的问题，并认可“上传资料→生成报告”的方向。本阶段交付可点击设计稿，供用户试用；未授权把模拟逻辑接入生产。
 
 ## 原型与方向
