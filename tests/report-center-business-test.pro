@@ -3,6 +3,7 @@ include(../app/caishui-ui-shell.pro)
 QT += testlib
 CONFIG += console
 TARGET = report-center-business-test
+RC_ICONS = $$absolute_path(../app/assets/caishui.ico, $$PWD)
 # App-local paths stay app-local when this verification entry replaces main.
 RESOLVED_SOURCES =
 for(source, SOURCES): RESOLVED_SOURCES += $$absolute_path($$source, $$PWD/../app)

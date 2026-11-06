@@ -28,6 +28,45 @@ class ImportFailure(ValueError):
     pass
 
 
+_invoice_policy = None
+_invoice_aliases = {}
+
+
+def configure_invoice_policy(policy):
+    """Accept only the native versioned contract; never guess a fallback."""
+    global _invoice_policy, _invoice_aliases
+    _invoice_policy = None
+    _invoice_aliases = {}
+    expected = {'schema': 'invoice-header-policy', 'version': 1,
+                'maximumHeaderRows': 30, 'minimumScore': 8, 'summaryBonus': 3,
+                'summaryName': '信息汇总', 'normalizationPattern': r'[\s\r\n:：()（）_-]'}
+    if not isinstance(policy, dict) or any(type(policy.get(k)) is not type(v) or policy[k] != v for k, v in expected.items()):
+        raise ImportFailure('发票选表规则缺失或版本不匹配，请使用配套完整程序。')
+    aliases = policy.get('aliases')
+    required = {'amount', 'issueDate', 'invoiceNumber', 'digitalNumber', 'buyerTaxId', 'buyerName', 'sellerTaxId', 'sellerName'}
+    if not isinstance(aliases, dict) or not required.issubset(aliases):
+        raise ImportFailure('发票字段规则不完整，未采用本次资料。')
+    lookup = {}
+    for key, values in aliases.items():
+        if not isinstance(key, str) or not isinstance(values, list) or not values:
+            raise ImportFailure('发票字段规则无效，未采用本次资料。')
+        for value in values:
+            if not isinstance(value, str) or not value:
+                raise ImportFailure('发票字段别名无效，未采用本次资料。')
+            normalized_header = re.sub(policy['normalizationPattern'], '', value.strip().lower())
+            if normalized_header in lookup and lookup[normalized_header] != key:
+                raise ImportFailure('发票字段规则冲突，未采用本次资料。')
+            lookup[normalized_header] = key
+    _invoice_policy = policy
+    _invoice_aliases = lookup
+
+
+def canonical_invoice_field(value):
+    if _invoice_policy is None:
+        raise ImportFailure('发票选表规则尚未提供，未读取资料。')
+    return _invoice_aliases.get(re.sub(_invoice_policy['normalizationPattern'], '', str(value).strip().lower()), '')
+
+
 def normalized(value):
     return re.sub(r'[\s()（）]', '', str(value)).lower()
 
@@ -54,8 +93,9 @@ def sheet_companies(cells, first_rows):
 
 def describe_workbook(workbook, declared_module=''):
     """Classify by sheet content; never infer invoice direction from a filename."""
-    result = {'roles': [], 'sheets': [], 'invoiceCandidates': [], 'companies': [], 'companySources': [], 'issues': []}
-    invoice_records={};invoice_safe={}
+    if _invoice_policy is None:
+        raise ImportFailure('发票选表规则尚未提供，未读取资料。')
+    result = {'roles': [], 'sheets': [], 'invoiceCandidates': [], 'companies': [], 'companySources': [], 'issues': [], 'invoicePolicyVersion': 1}
     for sheet_index,sheet in enumerate(workbook.get('sheets', [])):
         if any(not cell.get('cached', True) for cell in sheet.get('presentation', {}).get('formulas', [])):
             result['issues'].append('工作表“' + sheet.get('name', '') + '”有公式缺少已保存的计算结果，请在Excel或WPS计算并保存后重新导入。')
@@ -80,36 +120,37 @@ def describe_workbook(workbook, declared_module=''):
             if company not in result['companies']:result['companies'].append(company)
             result['companySources'].append({'sheet':sheet_index,'company':company})
         candidates = []
-        for row in first_rows:
-            labels=[re.sub(r'\s','',v) for (r,c),v in cells.items() if r==row and v.strip()]
-            headers = {re.sub(r'\s', '', v): c for (r, c), v in cells.items() if r == row}
-            if '开票日期' not in headers or not any(k in headers for k in ('金额', '不含税金额')):
+        for row in range(1, min(sheet.get('lastRow', max((r for r, _ in cells), default=0)), _invoice_policy['maximumHeaderRows']) + 1):
+            headers = {}
+            for (r, c), value in sorted(cells.items()):
+                if r != row:
+                    continue
+                field = canonical_invoice_field(value)
+                if field and field not in headers:
+                    headers[field] = c
+            if not {'amount', 'issueDate'}.issubset(headers) or not ({'invoiceNumber', 'digitalNumber'} & set(headers)):
                 continue
-            if not any(k in headers for k in ('发票号码', '数电发票号码', '全面数字化电子发票号码')):
-                continue
-            def values(aliases, rr):
-                col = next((headers[k] for k in aliases if k in headers), None)
-                return cells.get((rr, col), '').strip()
+            score = len(headers) + (_invoice_policy['summaryBonus'] if _invoice_policy['summaryName'] in sheet['name'] else 0)
+            def values(field, rr):
+                return cells.get((rr, headers.get(field)), '').strip()
             records = []
             complete_records = []
             for rr in sorted(set(r for r, _ in cells if r > row)):
-                if not values(('发票号码',), rr) and not values(('数电发票号码', '全面数字化电子发票号码'), rr):
+                if not values('invoiceNumber', rr) and not values('digitalNumber', rr):
                     continue
-                records.append({'buyerId': values(('购方识别号', '购买方纳税人识别号'), rr),
-                                'sellerId': values(('销方识别号', '销售方纳税人识别号'), rr),
-                                'buyerName': values(('购方名称', '购买方名称'), rr),
-                                'sellerName': values(('销方名称', '销售方名称'), rr),
-                                'date': values(('开票日期',), rr)})
+                records.append({'buyerId': values('buyerTaxId', rr),
+                                'sellerId': values('sellerTaxId', rr),
+                                'buyerName': values('buyerName', rr),
+                                'sellerName': values('sellerName', rr),
+                                'date': values('issueDate', rr)})
                 complete_records.append({key: cells.get((rr, col), '') for key, col in sorted(headers.items())})
             candidates.append({'sheet': sheet['name'], 'sheetIndex':sheet_index, 'rows': records,
                                'fingerprint': hashlib.sha256(json.dumps(complete_records, ensure_ascii=False, sort_keys=True).encode('utf8')).hexdigest(),
-                               'score': len(headers) + (3 if '信息汇总' in sheet['name'] else 0), '_records':complete_records,
-                               '_safe':len(labels)==len(set(labels)) and bool(complete_records) and all(record.get('开票日期','').strip() and record.get('金额',record.get('不含税金额','')).strip() for record in complete_records)})
+                               'score': score, '_records':complete_records})
         if candidates:
             roles.append('invoice')
             candidate=max(candidates, key=lambda x: x['score'])
-            invoice_records[sheet_index]=candidate.pop('_records')
-            invoice_safe[sheet_index]=candidate.pop('_safe')
+            candidate.pop('_records')
             result['invoiceCandidates'].append(candidate)
         for role in roles:
             if role not in result['roles']:
@@ -117,15 +158,6 @@ def describe_workbook(workbook, declared_module=''):
         result['sheets'].append({'name': sheet['name'], 'roles': roles,
                                  'rows': sheet.get('lastRow', 0), 'columns': sheet.get('lastColumn', 0)})
     if result['invoiceCandidates']:
-        # Only adopt a richer sheet automatically when it preserves every row
-        # and every field of all other sheets. Raw comparison records stay local.
-        for candidate in result['invoiceCandidates']:
-            rows=invoice_records[candidate['sheetIndex']];covers=[]
-            for other in result['invoiceCandidates']:
-                subset=invoice_records[other['sheetIndex']]
-                if invoice_safe[candidate['sheetIndex']] and invoice_safe[other['sheetIndex']] and len(rows)==len(subset) and all(all(key in full and full[key]==value for key,value in part.items()) for full,part in zip(rows,subset)):
-                    covers.append(other['sheetIndex'])
-            candidate['coversSheets']=covers
         selected = dict(max(result['invoiceCandidates'], key=lambda x: x['score']))
         selected['identityRows'] = [row for candidate in result['invoiceCandidates'] for row in candidate['rows']]
         selected['sheetNames'] = [candidate['sheet'] for candidate in result['invoiceCandidates']]
@@ -369,16 +401,19 @@ def selection_plan(files, choices=None, analysis_roles=None):
         for i in selected[side]:
             units=[unit for unit in invoice_units if unit[0]==i and unit[3]==side]
             if not units:continue
-            groups=choices.get('invoiceAnalysisGroups')
-            confirmed=(str(i)+':'+side in groups) if isinstance(groups,list) else i in choices.get('invoiceAnalysisFiles',selected[side])
-            explicit=choices.get('invoiceAnalysis') if confirmed else None
-            picked=[unit for unit in units if unit[2] in explicit] if explicit is not None else units
-            if explicit is None and len({unit[4].get('fingerprint',unit[2]) for unit in units})==1:picked=[max(units,key=lambda u:u[4].get('score',0))]
-            if explicit is None:
-                covering=[unit for unit in units if all(other[1] in unit[4].get('coversSheets',[]) for other in units)]
-                if covering:picked=[max(covering,key=lambda u:u[4].get('score',0))]
-            if len(picked)>1:problems.append({'file':i,'direction':side,'sources':[{'file':i,'sheet':unit[1]} for unit in units],'reason':'同一文件有多张记录不同的发票工作表，请仅勾选本方向采用的一个分析版本；其他表仍进附件。'})
-            elif picked:selected_sheets[side][str(i)]=picked[0][1]
+            # Per file and direction: same native score, stable workbook order.
+            # Different rows alone never require the user to choose a version.
+            if any(type(unit[4].get('score')) is not int for unit in units):
+                raise ImportFailure('发票选表信息缺失，请重新导入。')
+            eligible = [unit for unit in units if unit[4]['score'] >= _invoice_policy['minimumScore']]
+            if not eligible:
+                problems.append({'file': i, 'direction': side, 'sources': [{'file': i, 'sheet': unit[1]} for unit in units], 'reason': '发票工作表可识别字段不足，不能用于分析；请补充标准发票表或取消该分析板块。'})
+                continue
+            picked = max(eligible, key=lambda unit: (unit[4]['score'], -unit[1]))
+            if picked[4].get('rowCount', len(picked[4].get('rows', []))) == 0:
+                problems.append({'file': i, 'direction': side, 'reason': '自动采用的发票工作表没有有效明细，请补充资料。'})
+                continue
+            selected_sheets[side][str(i)] = picked[1]
     companies={normalized(name) for name in source_companies if name}
     if len(companies) > 1:
         problems.append({'candidates':sorted({s['file'] for s in company_sources}),'sources':company_sources,'reason':'保留资料中识别到不同企业名称，请移除或纠正不属于同一企业的资料；取消正文勾选不能跳过此核验。'})
@@ -497,7 +532,7 @@ def analysis_copies(files, selection, runtime, parent):
                     response=json.loads(process.stdout)
                     if process.returncode or response.get('status')!='ok' or response.get('requestId')!='analysis-copy':raise ImportFailure('无法读取所选工作表，未生成分析副本。')
                     workbook=response['workbook']
-                    if describe_workbook(workbook)['issues']:raise ImportFailure('工作表公式缺少已保存结果，请计算保存后重新导入。')
+                    if any(not cell.get('cached', True) for sheet in workbook.get('sheets', []) for cell in sheet.get('presentation', {}).get('formulas', [])):raise ImportFailure('工作表公式缺少已保存结果，请计算保存后重新导入。')
                     write_value_workbook(path,[workbook['sheets'][index] for index in indices])
                     mode='cached-reader-values'
             if digest(source)!=item['sha256']:raise ImportFailure('原始资料在选择工作表时发生变化，未采用分析副本。')
@@ -712,6 +747,7 @@ def main():
     request = {}
     try:
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode('utf8'))
+        configure_invoice_policy(request.get('invoicePolicy'))
         if request.get('action') == 'select':
             result = {'status': 'ok', 'selection': selection_plan(request['files'], request.get('choices'), request.get('analysisRoles'))}
             validate_catalog_sources(request['files'],result['selection']['excluded'],request.get('sourceFingerprints',{}))
