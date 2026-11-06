@@ -1,0 +1,71 @@
+{
+  "cause": "Existing library-test.cpp defaults to capture when SYY_SKIP_CAPTURE unset; author omitted suppression env",
+  "count": 5,
+  "images": [
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\capture\\articles-1120.png",
+      "bytes": 159854,
+      "sha256": "fba4ade792114c969d4baa9a3dc637921ba326f8f642050cb0a5f1cc3cefe62c",
+      "lastWriteUtc": "2026-11-06T09:46:17.349639+00:00"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\capture\\contracts-1360.png",
+      "bytes": 147116,
+      "sha256": "4ced486d447e0f88f4cda37f2419efbd1ff8dce7ea9b74dfad05719feb5c97ac",
+      "lastWriteUtc": "2026-11-06T09:46:15.469635+00:00"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\capture\\contracts-empty-1120.png",
+      "bytes": 7742,
+      "sha256": "d598e46d4b4513f9926c9c01b215a817f049f4b3da6ae81ff441f9971da5f174",
+      "lastWriteUtc": "2026-11-06T09:46:16.062780+00:00"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\capture\\contracts-loan-1120.png",
+      "bytes": 15068,
+      "sha256": "38470b3bdae8f88d23ce4487cecaea5fadd1b19d15c8609f055fab9c3e01a471",
+      "lastWriteUtc": "2026-11-06T09:46:15.922723+00:00"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\capture\\templates-1120.png",
+      "bytes": 8973,
+      "sha256": "de0e874cefb4bbce4a15dd3ca4018f16e2b2a0eda81f8a977c4cab4e4a7214eb",
+      "lastWriteUtc": "2026-11-06T09:46:16.612584+00:00"
+    }
+  ],
+  "authorViewed": false,
+  "approvedCapture": false,
+  "usedAsFinalVisualAcceptance": false,
+  "action": "retain, count all five, no new captures until a fixed approved plan; force no-capture regression runner",
+  "command": "build/library-test/release/library-test.exe -o build/evidence/library-test.xml,xml",
+  "workingDirectory": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106",
+  "environment": {
+    "QT_QPA_PLATFORM": "offscreen",
+    "SYY_LIBRARY_PATH": "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_desktop_density_01/program/library",
+    "SYY_SKIP_CAPTURE": "not set (capture default enabled)"
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\tests\\library-test.cpp",
+      "sha256": "e3262eed6b12bba607b77c51ee2343100882b5e15d41b6da4ddc5302f38acdf9"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\app\\libraryworkspace.cpp",
+      "sha256": "84affae420163f6af61703598698eb01665fad9d43fdfcece99e69d653e48428"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\app\\libraryworkspace.h",
+      "sha256": "5e886ea6e4338f49bfefbcd2f4812a5a03c9712fcdb618e1454285e14b47197e"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\app\\styles.qss",
+      "sha256": "7431e6b88b3b588f09b15000cb5d9bbc35f4ffe4edcb0f837bf6c64f9b89f6ad"
+    },
+    {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\library-test\\release\\library-test.exe",
+      "sha256": "a3a66dfb2f52300a68a73b27bda6c402b50e538fd653deb8bd6ee179b04f6195"
+    }
+  ],
+  "noCaptureCorrection": "scripts/run-library-regression.py forced SYY_SKIP_CAPTURE=1;16P/0F/0new captures in library-no-capture-01",
+  "priorCountMustRemain": 5
+}

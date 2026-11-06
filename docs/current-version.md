@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-06 最大化图标/合同封面独立候选0.4.3.1107（源码验证完成，完整包pending）
+
+[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)，依赖PR180/codex/desktop-density-20261106；本模块分支codex/desktop-window-assets-20261106。源码检查点checkpoint/20261106-window-assets-source，base/回退4a6cb4c603862fdee7a377a5aff421419443aca2；Runtime pending:checkpoint/20261106-window-assets-source。本次仅固定智能算税24卡200×76（198×74原画+边框）及四列居中、合同可见列表原图等比随窗口放大和小窗口滚动。保留已验收1106固定100%初始化，未混入其他模块。
+
+完整产品编译exit0/PE1107，程序SHA b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b，根入口d9a755320183a473bc27f628e64867b0fd3c4c06c4d977d5bd1edeb567c6d383。新完整包/manifest待制作；仍保留当前已验收完整包Caishui_20261106_desktop_density_01，5570项，manifest ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa，产品源a6749656d5935a85cc26c578090e84744f718417。新原生生产对象3组、通用模拟矩阵18组、资料功能16P/0新增图、九静态及11流程测试通过。
+
+旧资料测试默认产生未计划UI图5张，均保留且未查看/不当最终视觉验收；私有runner已证明16P/0新增图，后续拟核准4帧，必须累计5+4=9。详见[任务记录](window-assets-20261106.md)。真实Windows缩放/混合DPI、Office/WPS、新Setup安装/卸载及用户新需求验收未做。下一步在固定源码两轴复核后制作独立1107完整包，核准四帧后最终视觉验收并记录远程PR/tag/CI；不合main或发布更新频道。旧D盘安装与历史全部包保持。
+
 ## 2026-11-06 固定100%显示0.4.3.1106用户验收通过
 
 用户在本会话回复“ok，验收通过”，确认本轮固定100%文字/图标大小、智能算税四列的150%使用场景通过。凭证见[用户验收记录](evidence/desktop-density-20261106/user-acceptance.json)。本次只记录此显示验收，不将简短确认扩大为新Setup安装/卸载、实际混合DPI拖动、Office/WPS、全部业务、合并或发行授权。

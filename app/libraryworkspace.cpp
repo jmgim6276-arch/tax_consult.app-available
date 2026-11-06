@@ -30,6 +30,7 @@
 #include <QStyle>
 #include <QTextBrowser>
 #include <QTextDocument>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
 #include <QUrl>
@@ -291,7 +292,7 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
         m_contractGrid->setGridSize(QSize(148, 250));
         m_contractGrid->setSpacing(3);
         m_contractGrid->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        m_contractGrid->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_contractGrid->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         m_contractGrid->viewport()->installEventFilter(this);
         list->addWidget(m_contractGrid, 1);
         pageControls = new QHBoxLayout;
@@ -390,11 +391,41 @@ void LibraryWorkspace::showEvent(QShowEvent* event)
 bool LibraryWorkspace::eventFilter(QObject* watched, QEvent* event)
 {
     if (m_contractGrid && watched == m_contractGrid->viewport() && event->type() == QEvent::Resize) {
-        const int cardWidth = qMax(104, (m_contractGrid->viewport()->width() - 8) / 5);
-        m_contractGrid->setGridSize(QSize(cardWidth, 250));
-        m_contractGrid->setIconSize(QSize(cardWidth - 12, 188));
+        // Coalesce resize notifications; never repopulate the page or reset
+        // its selected contract while the user changes the window size.
+        if(!m_contractGrid->property("thumbnailResizePending").toBool()) {
+            m_contractGrid->setProperty("thumbnailResizePending",true);
+            QTimer::singleShot(0,this,[this](){
+                m_contractGrid->setProperty("thumbnailResizePending",false);
+                UpdateContractGridGeometry();
+            });
+        }
     }
     return QWidget::eventFilter(watched, event);
+}
+
+void LibraryWorkspace::UpdateContractGridGeometry()
+{
+    if(!m_contractGrid)return;
+    const QSize viewport=m_contractGrid->viewport()->size();
+    // Keep room for the scrollbar even while it is hidden. Otherwise its
+    // appearance can make the last column wrap and feed back into row sizing.
+    const int cellWidth=qMax(104,(viewport.width()-8-m_contractGrid->verticalScrollBar()->sizeHint().width())/5);
+    const int captionHeight=2*m_contractGrid->fontMetrics().height()+28;
+    const int rowHeight=qMax(100,(viewport.height()-8)/2);
+    const QSize bounds(qMax(64,cellWidth-16),qMax(188,rowHeight-captionHeight));
+    const QSize iconSize=QSize(132,188).scaled(bounds,Qt::KeepAspectRatio);
+    const QSize cellSize(cellWidth,iconSize.height()+captionHeight);
+    if(m_contractGrid->gridSize()!=cellSize)m_contractGrid->setGridSize(cellSize);
+    if(m_contractGrid->iconSize()!=iconSize)m_contractGrid->setIconSize(iconSize);
+    for(int n=0;n<m_contractGrid->count();++n) {
+        auto* item=m_contractGrid->item(n);
+        if(item->sizeHint()!=cellSize)item->setSizeHint(cellSize);
+        if(item->data(Qt::UserRole+2).toSize()==iconSize)continue;
+        const QPixmap original=item->data(Qt::UserRole+1).value<QPixmap>();
+        item->setIcon(QIcon(original.scaled(iconSize,Qt::KeepAspectRatio,Qt::SmoothTransformation)));
+        item->setData(Qt::UserRole+2,iconSize);
+    }
 }
 
 void LibraryWorkspace::Filter()
@@ -455,10 +486,11 @@ void LibraryWorkspace::ShowContractPage()
         }
         QListWidgetItem* item = new QListWidgetItem(QIcon(picture), entry.title, m_contractGrid);
         item->setData(Qt::UserRole, entry.id);
+        item->setData(Qt::UserRole+1,picture);
         item->setToolTip(entry.title + QStringLiteral("\n") + entry.format);
-        item->setSizeHint(QSize(148, 250));
         if (!m_catalog.IsAvailable(entry)) item->setForeground(QColor("#69798A"));
     }
+    UpdateContractGridGeometry();
     m_pageInfo->setText(QStringLiteral("%1 / %2").arg(m_contractPage + 1).arg(pages));
     m_previousPage->setEnabled(m_contractPage > 0);
     m_nextPage->setEnabled(m_contractPage + 1 < pages);

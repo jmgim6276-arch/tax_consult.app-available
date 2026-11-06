@@ -1,0 +1,64 @@
+{
+  "window-assets-production-01.json": {
+    "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\window-assets-production-01.json",
+    "sha256": "c806640a7017b87318e05a80747a82e9a968782fc21b8cdd0e279a2b82795600",
+    "passed": true,
+    "caseCount": 3,
+    "capturedImages": 0,
+    "metrics": {
+      "smartCardSizeStable": true,
+      "contractCoverGrows": true,
+      "contractSelectionPageStable": true,
+      "everyContractItemReachable": true,
+      "normalMaxRestoreItemsFit": true,
+      "coverAspectPreserved": true,
+      "normalPortrait": [
+        142,
+        203
+      ],
+      "maximizedPortrait": [
+        211,
+        301
+      ]
+    }
+  },
+  "display-production-01.json": {
+    "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\display-production-01.json",
+    "sha256": "3ea93dfed43a84ee44ba3dc275fc8df4c0994c68c7f088fcba19c56600a57236",
+    "passed": true,
+    "caseCount": 18,
+    "capturedImages": 0
+  },
+  "library-no-capture-01/result.json": {
+    "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\library-no-capture-01\\result.json",
+    "sha256": "2a643a0d3a339bb0ff3e7518e592e66ce6c64815002831e665d1e807cfa70765",
+    "passed": true,
+    "caseCount": 0,
+    "capturedImages": 0
+  },
+  "productionBuild": {
+    "exit": 0,
+    "version": "0.4.3.1107",
+    "configuration": "Qt5.9 / MinGW5.3 i686 Release-O2 business_engine account_client; existing production HTTPS"
+  },
+  "staticChecks": {
+    "count": 9,
+    "passed": 9,
+    "checks": [
+      "header-syntax",
+      "python-reference",
+      "report-period",
+      "report-output-path",
+      "report-assets (51 pinned)",
+      "business-adapter",
+      "input-pipeline",
+      "excel-parser-build",
+      "ui-shell"
+    ]
+  },
+  "workflowTests": {
+    "passed": 11,
+    "failed": 0
+  },
+  "scope": "Native production-object fixtures with inherited factors; generic work-area matrix simulated. No actual OS DPI changes, login, Office/WPS or Setup install/uninstall."
+}
