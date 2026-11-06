@@ -2,6 +2,8 @@
 
 ## 2026-11-06 报告中心操作流程原型（设计稿，非生产实施）
 
+用户确认发票多Sheet沿用票据处理策略，检查点 `checkpoint/20261106-report-center-sheet-policy`，base/文档回退 `fd92d1c295ee2536b4f3d243f3160da3018ddb4c`；Runtime unchanged `cb3cbaac1901463ffe39b80e63569bbde9465236`。拟按每文件各方向候选识别字段数评分，“信息汇总”加优先级，同分取前表，自动采用1张；其余原表仅附件。仅原型详情提示/方案更新，不改生产选择器与完整包。旧3图/limited ship绑定旧9a4283，不冒称新版视觉通过；本次15条走查记录另存walkthrough06。下一步确认完整设计后再定生产实施，详情见[选表规则](report-center-click-flow-prototype-20261106.md)。下方交付为历史。
+
 原型交付文档检查点 `checkpoint/20261106-report-center-prototype-delivery`，base/文档回退 `bdedbf765dcbaf82f24d1d101460bc3c9f3c870f`；Runtime unchanged `cb3cbaac1901463ffe39b80e63569bbde9465236`，下述完整包不变。设计稿PR179，HTML原型仍固定bdedbf/9a4283；桌面“报告中心交互设计预览_20261106/打开预览.html”核同hash。14条无图走查及固定3张浏览器代表态复核完成，fresh finish结论ship限3态，非真实Qt/产品能力验证。下一步用户试用原型，生产实施待另定；详见[原型交付](report-center-click-flow-prototype-20261106.md)。下方0图/pending为历史状态。
 
 原型补充入口检查点 `checkpoint/20261106-report-center-prototype-supplement`，base/源码回退9b63a8f917f87ca247e1e198ffb3303b2cfad3ff，Runtime unchanged cb3。上传后可继续补充合成资料，保留本次填写；最终14条状态记录通过，旧13条保留，仍0截图。下一步新计划绑定本head后核准3图并交用户试用，生产包未变。
