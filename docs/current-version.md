@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-06 报告中心操作流程原型（设计稿，非生产实施）
+
+关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)，用户认可“上传→生成、少阅读少点击”方向。文档/原型检查点 `checkpoint/20261106-report-center-click-prototype`，base/源码回退 `040e79124a27a64ab02caebb3a18b0e06be383cc`；Runtime unchanged `cb3cbaac1901463ffe39b80e63569bbde9465236`，下述0.4.3.1105完整包身份及交付结论不变。新树report-center-ui-20261106只含[单文件交互原型与方案](report-center-click-flow-prototype-20261106.md)，PR叠176→174未合链，合成资料/模拟反馈，不读取真实文件、不生成正式报告。13条无截图点击状态记录通过，3态视觉复核与用户设计验收待完成。下一步按固定计划有限采图后交原型试用；不提前改生产Qt，不合并/发布/清理。
+
 ## 2026-11-05 桌面测试候选0.4.3.1105验收交付
 
 关联[Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)和[Draft PR176](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/176)，依赖未合PR174。最终文档检查点checkpoint/20261105-desktop-delivery-verified，base/文档回退3b376aed3ee379af923baecca2c61c46971a05fa。产品运行源cb3cbaac1901463ffe39b80e63569bbde9465236，打包recipe dd66a22e2cda07626772a5a011cdae27a306d04b，renderer fixture b0b168d04ebea8e902cafac0756c68c1898c931f，验证工具3b376aed3ee379af923baecca2c61c46971a05fa；文档提交不代表重新编译业务。Qt5.9/MinGW5.3 i686 Release-O2 business_engine account_client，生产账号HTTPS配置沿用原包，未操作真实登录。
