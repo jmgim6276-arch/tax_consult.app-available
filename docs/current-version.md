@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-06 工资条本地完整候选准备（pending）
+
+Issue126 / Draft PR183，拟checkpoint/20261106-payslip-package；base/rollback8fa4422c63d3c4941c4f83133390af9cad7461df。本地产品逻辑固定8fa，两轴review中；0.2.0.918 business_engine Release构建0，继承旧全量财税代码unused变量警告，非零告警不改为失败或无警告。仅新增私有payslip-package.py与定向组件校验测试，固定已验父02 sourcee3/manifest87c0/6190、旧worker658不变；新EXE及独立221组件按expected SHA复制后和封清单前核验，新目录及NOTICE/README，不改invoicebatch旧基线。
+
+完整包pending，编译后需增量确认最终qrc嵌入8fa脚本。真实邮件服务仍未接入，不把本地包当全工资条交付；backend/accountclient/mainwindow保持未改，等协调回执。拟六态视觉只获范围建议，尚未批准捕获，新0/旧36图保持。下一步固定包身份、前后运行校验、两轴修复与精确视觉计划；旧e3/02入口保留。
+
 ## 2026-11-06 工资条本地实施与服务合同（实施中）
 
 Issue126，用户回复“好的，可以进行”，设计稿61d791/PR181据此通过并获准实施。独立树codex/payslip-implementation-20261106，base/rollback17b92387e075d5ae624e5d8b9e88229427cc6031；拟checkpoint/20261106-payslip-local，PR叠181。本阶段接入私有工资条panel/worker/service seam，删除传统电票生成占位入口，不改批量29字段/工资算法。
