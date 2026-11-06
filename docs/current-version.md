@@ -1,5 +1,21 @@
 # 当前版本与下次续做
 
+## 2026-11-06 纵向 Excel 报销修复独立验收交付（当前模块入口）
+
+Issue124 / Draft PR178，目标codex/invoice-batch-feedback3-20261105，依赖PR177/175/171/169。拟文档检查点checkpoint/20261106-invoice-portrait-delivery；文档base/rollback及固定运行source e3a4cc2f51adfdcf59d0883181aa8a3fc9e57a31（checkpoint/20261106-invoice-error-lifetime），整阶段回退733ae06c22d17a6dd90a4077002fce7d35ea2544及旧04包。用户反馈旧纵向默认概要无法生成，本条取代11月5日当前入口；旧入口保留。
+
+新完整包 `C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_invoice_portrait_wrap_02`：manifest87c0f0c3e7ed841e12b3ed5d70bf76085a72980327be7640ddeb5a8a104d4b76、EXEd288b21338e15906f059afcf0d104d0a08f9b5b91cc49ded821854280acf74d5、worker658590559a63f64e67da1b0a6b48506400ae7a75a77f75d3965f5a7a427cd0ee未变、6190项。固定父包旧feedback3_04 source75/manifestdf2f（完整身份见下文）；Qt5.9/MinGW5.3 business_engine Release O2，界面0.2.0.917。UI及嵌入Python重新构建，模型/worker未改；01诊断包不交付。
+
+修复原因：旧纵向固定10票位已占787pt，默认概要换行即超800pt预算；现在按占用票行实际高度分页，仅隐藏必要空票位，保留完整概要、票号、金额与审批。原四票保持默认概要新成功51.50；单项超过整页明确拒绝并弹纯文本提示。错误提示显示前后都检查任务/授权/可见状态；成功文件发布后询问打开沿用。企业候选/重复全部计入/可选修正及其它已验功能不变。
+
+验证：portrait3P/data13P，普通/账号Qt各22P无skip；实际文件夹→发布→询问、极长失败无最终/临时输出；显示前取消/换源/撤权/隐藏，显示后撤权/自然到期/换源/隐藏P。两轴首次发现显示后撤权不关闭P2，真实红测后修复，固定e3续审已关闭；Standards无新增。完整包health/install0（无开发QtPATH）、两Qt各22P、独立reader18P；前/后/采后6190P，协调独立6190P。Source checks42159588353 success（e3），文档远端检查另记交付回执。
+
+Excel16实际打印原四票一页、短11两页、长11三页、单长一页；长11每页5/5/1、页合计12/12/2.4=26.4，完整三行概要/票号顺序/审批/页边界P。批准计划0fae2413e6969f6606b547d4f870e4886e6934cacdf96ddb22b4e891f87a4177一次5图，索引ef5957d7155e8b1d46551dd50d5eaa635386b4102f03f4b9abf33e221d39d94a，旧31+新5=36，无补拍。原四票、长首尾PDF120dpi整页993×1404；真实Qt生产类helper成功313×184、失败500×102，96dpi/DPR1。中页仅文字/边界验证；不声称同参数像素复刻、全部页视觉、高DPI或实际EXE全点击。fresh视觉portrait-visual-review-01.md SHA3430fb3e802fb5c4f7e7c4db6d1d6199d9f62199f055396f250d7f63d2dc0329 disposition ship仅五图范围，无material fixes。
+
+新桌面入口 `C:/Users/22865/Desktop/纵向报销修复验收_20261106/开始验收.cmd`，附身份/完整校验与合成长11/短11/单长XLSX和打印PDF；无真实票据样本。实际CMD拉起固定02 PID42164，标题0.2.0.917、主窗响应、CloseMainWindow正常退出，ExitCode null；首次探针/路径斜杠比较失配，归一化后找到同一已启动进程，未重启或触碰原统一桌面进程。Qt首次目录driver断言、helper两次native目录驱动失败（均0图）、P2红测均保留。产品目录行为未变，helper才禁native便于驱动。
+
+私有证据paseo/artifacts/invoice-portrait-wrap-20261106，交付receipt02；开工/收口门禁161链接10锚点P，UI detector[]。fresh文档portrait-documentation-01.md SHAa8fbc9f14d02e47bec3ada909a51e10a83e8653540307104036f3949fe723321确认ordinary extension，无需新增设计规则；协调采后独立6190P。下一步用户由新入口验收；不替换统一0.4.3.1105或安装器，不合main/客户发布。全局设计侧车/Platform/P0历史漂移不扩改。
+
 ## 2026-11-06 报销失败提示显示期失效关闭（候选 pending）
 
 Issue124 / Draft PR178，拟 checkpoint/20261106-invoice-error-lifetime；base/rollback 19ac46c34a569db124554fb93960f55f7ceca5f9。baa两轴Standards无确定违规，Spec独立portrait3P但发现P2：错误弹窗出现后撤权不自动关闭。新增显示后撤权反例真实红；现在box所属100ms timer沿用成功询问的当前任务/授权检查，并检查页面可见性。普通/账号Qt各22P无skip，覆盖显示前取消/换源/撤权/隐藏，显示后撤权/自然到期/换源/隐藏；无最终或临时输出残留。仅panel提示生命周期及测试改变，分页/模型/worker不变；UI detector空结果。
