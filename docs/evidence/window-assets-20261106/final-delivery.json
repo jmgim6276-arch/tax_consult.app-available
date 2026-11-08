@@ -1,0 +1,328 @@
+{
+  "version": "0.4.3.1107",
+  "source": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+  "checkpoint": "checkpoint/20261106-window-assets-source",
+  "base": "4a6cb4c603862fdee7a377a5aff421419443aca2",
+  "manifest": "446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9",
+  "exe": "b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b",
+  "launcher": "d9a755320183a473bc27f628e64867b0fd3c4c06c4d977d5bd1edeb567c6d383",
+  "files": 5570,
+  "package": "C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_window_assets_01",
+  "desktop": "C:\\Users\\22865\\Desktop\\财税专家测试版_0.4.3.1107_窗口显示优化",
+  "artifacts": [
+    {
+      "name": "统一运行包_0.4.3.1107.zip",
+      "bytes": 325066803,
+      "sha256": "6b887344b8babe71984bb00f049ab03e2341dbc4ff495b1b1f397c538693b0ea"
+    },
+    {
+      "name": "Caishui-Test-0.4.3.1107-Setup.exe",
+      "bytes": 255288741,
+      "sha256": "f18977a32a2df8063ccc449fa268e5e1bdacee49817a71f1502ae57d2b5d1c7f"
+    }
+  ],
+  "pr": "https://github.com/jmgim6276-arch/tax_consult.app-available/pull/184",
+  "sourceCI": {
+    "run": 42200538485,
+    "status": "success"
+  },
+  "scope": "Independent internal acceptance candidate; no merge or update-feed publication, other module candidates not included",
+  "visual": {
+    "plan": "aa66d4e13bd5af9ec2c629f99932ace58736c768dd0799fbcd396355a713cffd",
+    "priorUnplannedRetainedUnviewed": 5,
+    "approvedNewCaptured": 4,
+    "total": 9,
+    "authorViewed": "4/4 original",
+    "freshReview": "ship within four frames; no material finding; final archival reconciliation done in delivery checkpoint"
+  },
+  "setupActual": "BLOCKED / NOT RUN (0 checks); existing D user install preserved",
+  "unverified": [
+    "Actual OS DPI changes/mixed-DPI dragging",
+    "Office/WPS real opening",
+    "User acceptance for new maximize changes"
+  ],
+  "rollback": {
+    "source": "4a6cb4c603862fdee7a377a5aff421419443aca2",
+    "package": "Caishui_20261106_desktop_density_01",
+    "manifest": "ba8c9a5fadb677cef0908c4f8b85f1064766de4ae33d68839bf8537f9b20beaa"
+  },
+  "receipts": {
+    "package-before-runtime.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\package-before-runtime.json",
+      "sha256": "a2e09221f99b8120c1326835ab2988200a9139875732a602126c30b4f829f38c",
+      "record": {
+        "checkedAtUtc": "2026-11-06T10:12:28.173600+00:00",
+        "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261106_window_assets_01",
+        "sourceCommit": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+        "manifestSha256": "446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9",
+        "exeSha256": "b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b",
+        "declaredFiles": 5570,
+        "verifiedFiles": 5570,
+        "errors": [],
+        "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+        "passed": true
+      }
+    },
+    "package-after-health.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\package-after-health.json",
+      "sha256": "1697effd0984967e8fce539bb04774f92437e90fdfcfe233999106798440a807",
+      "record": {
+        "checkedAtUtc": "2026-11-06T10:15:06.933939+00:00",
+        "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261106_window_assets_01",
+        "sourceCommit": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+        "manifestSha256": "446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9",
+        "exeSha256": "b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b",
+        "declaredFiles": 5570,
+        "verifiedFiles": 5570,
+        "errors": [],
+        "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+        "passed": true
+      }
+    },
+    "package-after-visual.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\package-after-visual.json",
+      "sha256": "3b32e898b185f0b6ba0e47bf88a69f45b73567c8c77303c91de19d62a1ec5b8c",
+      "record": {
+        "checkedAtUtc": "2026-11-06T10:21:47.671866+00:00",
+        "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261106_window_assets_01",
+        "sourceCommit": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+        "manifestSha256": "446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9",
+        "exeSha256": "b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b",
+        "declaredFiles": 5570,
+        "verifiedFiles": 5570,
+        "errors": [],
+        "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+        "passed": true
+      }
+    },
+    "launcher-health.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\launcher-health.json",
+      "sha256": "d03254e1d6a635064c22cb76fc5c223b4483687381688a33bc74ba682cae2227",
+      "record": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "",
+        "scope": "Native root EXE health; no login/business/installer acceptance"
+      }
+    },
+    "installer-not-run.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\installer-not-run.json",
+      "sha256": "8237d85b7d823fb0da51c69d855c0f4b948c89b4fc70d8541877663cf02bf3ec",
+      "record": {
+        "checkedAtUtc": "2026-11-06T10:14:55.594684+00:00",
+        "setupActualTests": "BLOCKED / NOT RUN",
+        "performedChecks": 0,
+        "scope": "Read-only registry preflight; existing user install. No Setup or uninstaller invoked; no keys/shortcuts/D files changed. No usable isolated environment known from1106 investigation.",
+        "records": [
+          {
+            "key": "Software\\CaishuiAnalysis\\Desktop\\CaishuiExpertTest",
+            "exists": true,
+            "values": {
+              "InstallLocation": "D:\\Drivers\\应用下载\\0.4.3.1105",
+              "DisplayVersion": "0.4.3.1105"
+            }
+          },
+          {
+            "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CaishuiExpertTest-0.4.3.1107",
+            "exists": false
+          }
+        ]
+      }
+    },
+    "zip-result.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\zip-result.json",
+      "sha256": "cf0acdd4d3f1a55ee86aa79de3526a2b19d4bc57dada1de1feef867be5f34592",
+      "record": {
+        "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\window-assets-1107-artifacts\\统一运行包_0.4.3.1107.zip",
+        "bytes": 325066803,
+        "sha256": "6b887344b8babe71984bb00f049ab03e2341dbc4ff495b1b1f397c538693b0ea",
+        "entries": 5571,
+        "crc": "passed",
+        "allSha": "passed",
+        "source": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+        "manifest": "446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9"
+      }
+    },
+    "visual-approval.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\visual-approval.json",
+      "sha256": "5b2f35c980f8b96f10b543813afed0bf44a9705f0a47605029ef50736b735a94",
+      "record": {
+        "approvedAtUtc": "2026-11-06T10:19:46.973717+00:00",
+        "coordinatorThread": "01a157d5-3dae-77d0-a7fa-9a2c58db1c86",
+        "planSha256": "aa66d4e13bd5af9ec2c629f99932ace58736c768dd0799fbcd396355a713cffd",
+        "approval": "批准仅此固定4态各1图（smart/contract normal1248x828,max1920x1009，DPR1），累计误采5+4=9，无自动重拍；helper02与原probe身份分列，产品f2f不变。生成后逐张original+fresh视觉/文档复核，采后固定5570校验及索引回根。",
+        "priorUnplannedCaptures": 5,
+        "newApprovedCaptures": 4,
+        "total": 9
+      }
+    },
+    "visual-preflight-01/result.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\visual-preflight-01\\result.json",
+      "sha256": "7b5bb37c495228318721034ba0b348235a81da051e227895a81d98e344bdf9e3",
+      "record": {
+        "planSha256": "aa66d4e13bd5af9ec2c629f99932ace58736c768dd0799fbcd396355a713cffd",
+        "mode": "preflight",
+        "scope": "Four scoped MainWindow fixture frames bound to production objects/current library. Smart24 fixed geometry/art aspect and contract10 normal/max proportional cover/readable labels; OS scaling, login and Setup untested. Five accidental old-library-test frames retained unviewed, not acceptance. Stop on first mismatch, no retries.",
+        "priorCaptures": 5,
+        "newCaptures": 0,
+        "frames": [
+          {
+            "captured": false,
+            "dpr": 1,
+            "height": 828,
+            "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\visual\\01-smart-normal.png",
+            "state": "smart-normal",
+            "width": 1248
+          },
+          {
+            "captured": false,
+            "dpr": 1,
+            "height": 1009,
+            "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\visual\\02-smart-maximized.png",
+            "state": "smart-maximized",
+            "width": 1920
+          },
+          {
+            "captured": false,
+            "dpr": 1,
+            "height": 828,
+            "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\visual\\03-contract-normal.png",
+            "state": "contract-normal",
+            "width": 1248
+          },
+          {
+            "captured": false,
+            "dpr": 1,
+            "height": 1009,
+            "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\visual\\04-contract-maximized.png",
+            "state": "contract-maximized",
+            "width": 1920
+          }
+        ]
+      }
+    },
+    "visual-capture-01/result.json": {
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\desktop-window-assets-20261106\\build\\evidence\\visual-capture-01\\result.json",
+      "sha256": "21939559af2b1457b40d7a0d10340e51555b997bd8252af6ced810acdd4128f2",
+      "record": {
+        "planSha256": "aa66d4e13bd5af9ec2c629f99932ace58736c768dd0799fbcd396355a713cffd",
+        "mode": "capture",
+        "scope": "Four scoped MainWindow fixture frames bound to production objects/current library. Smart24 fixed geometry/art aspect and contract10 normal/max proportional cover/readable labels; OS scaling, login and Setup untested. Five accidental old-library-test frames retained unviewed, not acceptance. Stop on first mismatch, no retries.",
+        "priorCaptures": 5,
+        "newCaptures": 4,
+        "frames": [
+          {
+            "captured": true,
+            "dpr": 1,
+            "height": 828,
+            "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\visual\\01-smart-normal.png",
+            "pixelHeight": 828,
+            "pixelWidth": 1248,
+            "state": "smart-normal",
+            "width": 1248,
+            "sha256": "a08d72c4ae5a157a1a24135239de0a5ba8632c1a34b93326021b91979a56962e"
+          },
+          {
+            "captured": true,
+            "dpr": 1,
+            "height": 1009,
+            "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\visual\\02-smart-maximized.png",
+            "pixelHeight": 1009,
+            "pixelWidth": 1920,
+            "state": "smart-maximized",
+            "width": 1920,
+            "sha256": "137ade4a86c1274afc40d745b576e1c5352c34eaee8c7dd6c915fcdaee928970"
+          },
+          {
+            "captured": true,
+            "dpr": 1,
+            "height": 828,
+            "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\visual\\03-contract-normal.png",
+            "pixelHeight": 828,
+            "pixelWidth": 1248,
+            "state": "contract-normal",
+            "width": 1248,
+            "sha256": "1b2c9378611c143a979f1f715747928e25f32753fdada3398c412be56a918e74"
+          },
+          {
+            "captured": true,
+            "dpr": 1,
+            "height": 1009,
+            "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\visual\\04-contract-maximized.png",
+            "pixelHeight": 1009,
+            "pixelWidth": 1920,
+            "state": "contract-maximized",
+            "width": 1920,
+            "sha256": "b32a060ddb5d6cb8f1153548c6a94599ab369305d4377b89b20ac2ccd5137f70"
+          }
+        ]
+      }
+    },
+    "coordinator-before01.json": {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\coordinator-before01.json",
+      "sha256": "6668529fbb25dbd8907b6ca386fd9cd05cfc8f6780b8d631f66bcb7b1342004c",
+      "record": {
+        "checkedAtUtc": "2026-11-06T10:15:38.091139+00:00",
+        "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261106_window_assets_01",
+        "sourceCommit": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+        "manifestSha256": "446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9",
+        "exeSha256": "b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b",
+        "declaredFiles": 5570,
+        "verifiedFiles": 5570,
+        "errors": [],
+        "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+        "passed": true
+      }
+    },
+    "coordinator-after-capture01.json": {
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\coordinator-after-capture01.json",
+      "sha256": "d2adeb450320a7558c7e0cdbab7480b6a45de86097f07ef5f383d4c3b1b6133c",
+      "record": {
+        "checkedAtUtc": "2026-11-06T10:22:27.864727+00:00",
+        "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261106_window_assets_01",
+        "sourceCommit": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+        "manifestSha256": "446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9",
+        "exeSha256": "b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b",
+        "declaredFiles": 5570,
+        "verifiedFiles": 5570,
+        "errors": [],
+        "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+        "passed": true
+      }
+    }
+  },
+  "installerBuild": {
+    "exit": 0,
+    "bytes": 255288741,
+    "sha256": "f18977a32a2df8063ccc449fa268e5e1bdacee49817a71f1502ae57d2b5d1c7f",
+    "actualInstallUninstall": "NOT RUN"
+  },
+  "review": {
+    "sourceStandards": "No confirmed finding, coordinator reviewed4a6→f2f",
+    "sourceSpec": "No confirmed finding; coordinator ran original probe17e14ee1 under inherited2, P/0captures",
+    "visualAuthor": "Viewed four approved PNGs original; same smart24 size/aspect, contract10 grows proportionately/labels/actions/page/selection intact",
+    "freshVisualAndDocumentation": {
+      "visual": "ship, no material finding within4frames",
+      "documentation": "ordinary extension, no global design changes",
+      "receipts": {
+        "window-assets-visual-review-01.md": {
+          "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\window-assets-visual-review-01.md",
+          "sha256": "50fdc0787db21b6e714090d9a3641e072e91e238a960fd772fc5b017eaebdd3f"
+        },
+        "window-assets-documentation-01.md": {
+          "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\desktop-window-assets-20261106\\window-assets-documentation-01.md",
+          "sha256": "06603077778ca175bfb115d2f2ec89a4ad2ef473dc8f1994d3e7be47916d9ab4"
+        }
+      }
+    },
+    "visualHelper02Sha256": "0f4f8c0ef2cbc40ac4d45520fbe5f18c30c6fb610a6f9e08cc6c272071b90abf",
+    "originalFunctionalHelperSha256": "17e14ee135a28f5de134b14f95e122b4bcc72d8997fb570e9d622c1fff8e0dd7",
+    "helperDifference": "Only accurate JSON scope metadata and explicit cstdlib include; same production-linked objects. Both identities retained."
+  },
+  "deliveryDocumentation": {
+    "checkpoint": "checkpoint/20261106-window-assets-delivery",
+    "base": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+    "runtimeSourceUnchanged": "f2f1714850ebefc38d116ca4663088e8a36e5c38",
+    "remoteHeadAndCI": "verify at handoff; not self-referential in this file"
+  }
+}

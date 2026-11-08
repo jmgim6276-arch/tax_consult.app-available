@@ -40,6 +40,7 @@ private slots:
 
 private:
     const LibraryEntry* SelectedEntry() const;
+    void UpdateContractGridGeometry();
     LibraryCatalog m_catalog;
     QString m_collection;
     QString m_loadError;
