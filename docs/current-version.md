@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-08 窗口显示优化0.4.3.1107用户核验通过
+
+用户在本会话回复“核验通过”，登记0.4.3.1107的本轮窗口显示需求通过：最大化时智能算税24卡保持原100%大小/四列、不拉长；合同下载可见封面随窗口等比放大。凭证见[用户核验记录](evidence/window-assets-20261106/user-acceptance.json)。本次仅记录该使用范围的用户确认，Setup实际安装/卸载仍BLOCKED / NOT RUN（0项），真实混合DPI跨屏、Office/WPS及全业务不由简短答复推定通过；合并/发行/其他独立候选或统一包整合另按已核定范围处理。
+
+验收文档检查点checkpoint/20261108-window-assets-accepted，base/文档回退8e9f78c9ffec4f89673a1fd515e3f2ac13f74999/checkpoint/20261106-window-assets-delivery；产品源码仍f2f1714850ebefc38d116ca4663088e8a36e5c38，Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38。关联Issue123/PR184，目标仍codex/desktop-density-20261106（PR180）。完整包Caishui_20261106_window_assets_01/5570项，manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9，程序b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b，根d9a755320183a473bc27f628e64867b0fd3c4c06c4d977d5bd1edeb567c6d383，ZIP6b887344b8babe71984bb00f049ab03e2341dbc4ff495b1b1f397c538693b0ea和Setupf18977a32a2df8063ccc449fa268e5e1bdacee49817a71f1502ae57d2b5d1c7f均未重建/修改；本轮仅复核上述固定身份，未新增运行测试或UI图。既有累计9图和所有失败证据保留。
+
+本条覆盖下方1107“用户待验”状态；下条保留交付时快照。源f2f CI42200538485、交付文档8e9 CI42203247433 success均属历史固定head，新核验文档head/remote tag/PR/CI在本阶段交接核对。下一步由协调将该已验UI来源登记到后续明确范围的整合记录；独立1107与旧统一业务包继续保留，不自动纳入新票据/工资条/报告候选或发布更新频道。
+
 ## 2026-11-06 最大化图标/合同封面独立候选0.4.3.1107（完整包与限定视觉验证通过，用户待验）
 
 [Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123)/[Draft PR184](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/184)，依赖PR180/codex/desktop-density-20261106。交付文档checkpoint/20261106-window-assets-delivery，base源码f2f1714850ebefc38d116ca4663088e8a36e5c38/checkpoint/20261106-window-assets-source；Runtime verified:f2f1714850ebefc38d116ca4663088e8a36e5c38，限完整包/根EXE健康/本轮Qt fixture。文档不重建产品。此次只固定24算税卡200×76（198×74原画+边框）四列居中，以及合同可见列表封面等比放大、保留标题与小窗滚动/页码选择；沿用已验1106固定100%初始化，不混入其他模块。
