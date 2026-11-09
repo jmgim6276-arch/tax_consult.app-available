@@ -25,6 +25,16 @@ private slots:
         auto messages=draft["messages"].toArray();auto item=messages[0].toObject();item["filename"]=QString(80,QChar(0x5408))+".xlsx";messages[0]=item;changed=draft;changed["messages"]=messages;QVERIFY(!manifest.Build(changed,limits,&error));
         limits.maxItems=1;QVERIFY(!manifest.Build(draft,limits,&error));
     }
+    void serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() {
+        QFile file(QFINDTESTDATA("fixtures/payroll-mail-manifest-v1.json"));QVERIFY(file.open(QIODevice::ReadOnly));const auto vector=QJsonDocument::fromJson(file.readAll()).object();
+        auto server=vector["limits"].toObject();server["maxItems"]=2000000;server["maxAttachmentBytes"]=double(2LL*1024*1024*1024);server["maxBatchBytes"]=double(4LL*1024*1024*1024);
+        PayslipMailLimits limits;QVERIFY(limits.Read(server));QCOMPARE(limits.maxItems,1000);QCOMPARE(limits.maxAttachmentBytes,100LL*1024*1024);QCOMPARE(limits.maxBatchBytes,100LL*1024*1024);
+        for(const QString address:QStringList{".alice@example.invalid","alice.@example.invalid","alice@example-.invalid","alice@-example.invalid","a..b@example.invalid"})QVERIFY(!PayslipMailManifest::Email(address));
+        QVERIFY(PayslipMailManifest::Email("a.b+payroll@sub-domain.example.invalid"));
+        QString error;PayslipMailManifest manifest;auto draft=vector["draft"].toObject();auto messages=draft["messages"].toArray();auto item=messages[0].toObject();
+        for(int control=0x80;control<=0x9f;++control){item["filename"]=QString("payslip")+QChar(control)+".xlsx";messages[0]=item;draft["messages"]=messages;QVERIFY(!manifest.Build(draft,limits,&error));QCOMPARE(error,QString("invalid_attachment_filename"));}
+        server["maxItems"]=1.5;QVERIFY(!limits.Read(server));
+    }
     void ordinarySessionStatusAndMultipart() {
         QTemporaryDir dir;WorkAuthorization auth;AccountClient client(origin(),dir.path(),true,&auth);login(client);
         const auto generation=client.PayrollGeneration();QVERIFY(client.PayrollContextCurrent(generation));

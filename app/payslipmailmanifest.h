@@ -1,6 +1,7 @@
 #pragma once
 #include <QtCore>
 #include <algorithm>
+#include <cmath>
 
 // Contract e6bbe057 / blob3a89a9ed, not JSON-key-order hashing. Only metadata
 // participates; attachments remain local IPC base64 until one item is uploaded.
@@ -9,12 +10,12 @@ struct PayslipMailLimits {
     qint64 maxAttachmentBytes=0,maxBatchBytes=0;
     bool Read(const QJsonObject& value) {
         const auto integer=[](const QJsonValue& v,qint64 cap)->qint64{
-            const double n=v.toDouble(-1);return qIsFinite(n)&&n>0&&n<=double(cap)&&qFloor(n)==n?qint64(n):0;
+            const double n=v.toDouble(-1);return qIsFinite(n)&&n>0&&n<=double(cap)&&std::floor(n)==n?qint64(n):0;
         };
-        maxItems=int(integer(value["maxItems"],1000000));
-        maxAttachmentBytes=integer(value["maxAttachmentBytes"],1024LL*1024*1024);
-        maxBatchBytes=integer(value["maxBatchBytes"],1024LL*1024*1024);
-        maxItems=qMin(maxItems,1000);maxAttachmentBytes=qMin(maxAttachmentBytes,100LL*1024*1024);maxBatchBytes=qMin(maxBatchBytes,100LL*1024*1024);
+        const qint64 safeInteger=9007199254740991LL;
+        maxItems=int(qMin(integer(value["maxItems"],safeInteger),qint64(1000)));
+        maxAttachmentBytes=qMin(integer(value["maxAttachmentBytes"],safeInteger),100LL*1024*1024);
+        maxBatchBytes=qMin(integer(value["maxBatchBytes"],safeInteger),100LL*1024*1024);
         return value["controlJsonBytes"].toInt()==16384&&value["maxItemMetadataBytes"].toInt()==16384
             &&maxItems>0&&maxAttachmentBytes>0&&maxBatchBytes>0;
     }
@@ -38,7 +39,7 @@ struct PayslipMailManifest {
     QString displayName,senderRevision,batchKey,payloadSha256;
     QVector<PayslipMailItem> items;
     static bool Email(const QString& value) {
-        return value.size()<=254&&!value.contains("..")&&QRegularExpression("^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9][A-Za-z0-9.-]*\\.[A-Za-z]{2,63}$").match(value).hasMatch();
+        return value.size()<=254&&QRegularExpression("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}$").match(value).hasMatch();
     }
     static bool Revision(const QString& value){return QRegularExpression("^(0|[1-9][0-9]{0,19})$").match(value).hasMatch();}
     static bool Plain(const QString& value,int limit,bool title) {
@@ -70,6 +71,7 @@ struct PayslipMailManifest {
             const QString subject=m["subject"].toString();QString body=m["body"].toString();body.replace("\r\n","\n").replace('\r','\n');
             if(!Plain(subject,50,true)||!Plain(body,500,false)){*error="invalid_mail_content";return false;}
             const QString filename=m["filename"].toString();
+            for(QChar c:filename)if(c.category()==QChar::Other_Control){*error="invalid_attachment_filename";return false;}
             if(filename.isEmpty()||filename.toUcs4().size()>160||filename.toUtf8().size()>240||!filename.endsWith(".xlsx",Qt::CaseInsensitive)
                ||QRegularExpression("[<>:\"/\\\\|?*\\x00-\\x1f\\x7f]").match(filename).hasMatch()){*error="invalid_attachment_filename";return false;}
             const QString encoded=m["attachment"].toString();

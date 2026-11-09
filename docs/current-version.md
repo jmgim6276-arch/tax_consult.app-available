@@ -2,6 +2,8 @@
 
 ## 2026-11-09 工资条 v2 账户接入：受控工厂、传输与摘要模型阶段
 
+审查修复续点 `checkpoint/20261109-payslip-account-boundaries`，base/源码回退 `cd2c37d0fb872e8f696c7d9d3317fff85a55915a`。独立 Standards 无确定硬问题；Spec 三项P2已修：较大服务端限额先按安全整数解析再取本地较小值（避免Qt5.9 qFloor返回int的溢出）、点原子/域名标签邮箱边界、附件名C1控制字符拒绝。新增真实Qt边界用例；首次新用例暴露qFloor溢出，失败凭证保留，修复后传输/模型11P/0F。普通v2消费者89P仍绑定cd2阶段，修复只影响私有manifest，不重称新消费者执行。后续服务状态机与新后台联调仍待完成；完整包与运行source不变。
+
 关联 [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。用户已批准第二版设计并明确实施；本条仅记录账户接入基础阶段，不代表工资条第二版已完成。基线/源码回退 `ef561eb3199b870ccf4cfa840bd31b738367db06`，目标分支 `codex/desktop-window-assets-20261106`，独立分支 `codex/payslip-account-integration-20261109`，本阶段检查点 `checkpoint/20261109-payslip-account-wire`。旧私有编辑器/确认阶段 PR187 固定 `12841cd3a3d0490f047b46e148895f560455a790`，尚未把旧 mainwindow/analysisworkspace 或整个票据模块复制到本基线。
 
 本阶段增加普通 v2 AccountClient 内部的工资条请求工厂、会话代次失效处理、异步 WinHTTP 二进制 multipart 传输和合同长度前缀摘要模型；不暴露 token getter，工作线程不持有 AccountClient/UI 原始指针。请求/响应控制 JSON 16KB，附件单个解码并持有不可变内存快照，分块上传，全局最多四个传输状态、100MB 附件内存；取消/退出/刷新及迟到回复均检查原上下文。接口依据后台合同 PR127 的固定 `e6bbe05705a315324e3880e1d2659c07d311e0cc` / blob `3a89a9edfd30f654634f5d595957e0177d9ae0fb`，合同 SHA256 `00b500c967c235177abc3331f95ae62246281bca2392557ee0eefda0370b22a1`，不将旧账户后台当作工资条后台实现。
