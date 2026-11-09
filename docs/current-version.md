@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条原稿核对页面续点
+
+同一私有分支/Issue126 / [Draft PR191](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/191)，base/源码回退 `7ff575d3754033a3009d0cd4d104f214a8d609cf`，检查点 `checkpoint/20261109-payslip-original-ui`。协调明确允许在191私有范围补原稿核对，不修改MainWindow/analysisworkspace或带入190；私有服务bind-draft依赖独立[PR192](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/192) / `4cb7a6eaf9c5c6a42168a887d8c6e6a121e0403b`（6d基线，服务18P，Standards静读通过；Spec限制保留，CI42611397017 failure原因待查）。
+
+恢复后可点击核对原工资表，进入仅核原任务的编辑模式：重新导入、还原原批公司/月/模板/员工选择/附件列并逐人预览，原显示名称从原任务快照回填。核对并绑定原稿的确认页沿用所有冻结逐人详情，确认后仅调用bind-draft；新submit始终禁用。绑定成功再次锁定输入，选择明确failed/retryAllowed项仍有独立retry确认；unknown保持不可选。绑定返回替代id/key或不完整结果拒绝；缺原稿、匹配失败、迟到回复或权限变化保持原任务/清空本地私有内容，不认领新批。核对时暂停本地自动查询，避免worker与任务查询并行；导入文件夹对话框也冻结授权快照。
+
+Qt5.9/MinGW5.3 Release实际28P/0F/0skip（原24+4），含身份不一致绑定拒绝、迟到绑定失效、真正Panel从原文件导入/预览/冻结确认/bind再独立retry且submit=0（即使canSend=false仍能只核对）、导入对话框授权变化不载入。证据外部 `paseo/artifacts/payslip-task-ui-20261109/panel-b65ca06569`；detector[]、diff-check通过。最初f5be34d10c三项失败确认空JSON的非const[]读取会插null，误判已有原稿，已改value读取与按messages实际内容判定；原失败保留。只读兼容代码没有放宽实际附件hash。
+
+先实测未改的386 worker输出确定性：真实内置Python3.8/i686，两个独立进程间隔2.2秒，同输入两位员工附件SHA/ZIP条目顺序与日期/CRC/文档属性hash均一致；记录Python/xlsxwriter/openpyxl版本及source/fixture hash，worker相对386无差异。证据 `determinism-8c403ac4f3`。前helper遗漏产品依赖路径、Git文本CRLF比较假设错误的失败原证据保留；修验证helper后通过，未修改worker或历史digest。只保证该固定worker/依赖/输入可重建，不承诺其他依赖版本产生同字节；无法重建的历史附件保持只查询，不能重算原hash或改key重发。
+
+本续点新独立Standards审查/CI待固定点。Spec审核路径按协调停止，不重试或换执行者；191/190/188未取得结论不倒填。尚未将本Panel与现代Service实际装配/HTTP联调，原生布局/高DPI视觉和新完整包仍待验；测试stub不当作真实后台/SMTP证明。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一5570项完整包及manifest/EXE仍下条，新截图/包/SMTP/部署0。无新增流程规则。下一步固定本续点/静审与依赖路由，准备最小现代装配白名单及同一固定包的视觉计划。
+
 ## 2026-11-09 工资条任务明确拒绝修正
 
 续点 `checkpoint/20261109-payslip-task-refusal`，base/源码回退 `7a3304d249a18336827664ccc745cee557f39419`，同一Issue126 / [Draft PR191](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/191)。Standards静读发现P2：提交在创建任务前已明确拒绝时，页面仍保留临时key、无法结束或重新编辑。本次仅在submit响应三个标志均为显式bool且definitiveFailure=true/queryRequired=false/recoveryRequired=false时释放本次本地占位，工资表和邮件输入保持供修正；缺任一标志或未知结果仍保留任务，不按错误文案猜测能否重发。两处状态中文映射统一，uploaded在工资表和任务明细均显示附件已上传。
