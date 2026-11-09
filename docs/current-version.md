@@ -1,5 +1,19 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条界面无图预检与固定采图提案
+
+拟检查点 `checkpoint/20261109-payslip-visual-preflight`，base/源码回退 `c44a418b2a85cc29b480cdc31c73e918f4eb55e2`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。仅私有helper/执行器/计划与文档；生产app仍d48f8ea5b56a6fbeab68f22598da034de82bcc2f，候选01/source d48/manifest acbc7e3d4a7b2a6699f80ba6272d8b19b7cbd37b704013f59cdd6d724f7f1d0b/5793项及旧统一入口均不变。c44的中文编码P2已由原Standards逐段独立续审关闭，不替代Spec；精确c44云端42639222282 failure/job129235515458无steps/logs，原因未取得。
+
+完整[无图预检与待核计划](payslip-v2-visual-preflight-20261109.md)：helper复用d48实际产品164个对象、qrc/QSS/字体/worker与固定包环境，仅私有入口/不限权UI授权/无网络VisualMail不同，未运行真实登录或SMTP。helper EXE937f785c437510a378a48413a5e4d6493571e57414158d4cfb4c104dfca87a81；helper-only Qt5Test.dll8d4cd17720ef3daef222fce391c8556b90004b4cf9521f5abcbff02f34863354只在外部测试环境，不加入候选包。实际字体页面13px、消息框12px，密度策略将继承1/1.5都归一DPR1，不能称OS150%实测。
+
+普通1248×828及较小1024×650客户端，各六态×继承1/1.5，共24态无图流程/实际visibleRegion通过。邮件字段/发送操作与任务表末行/查询/重试在正常内层滚动后完整可见，换标签保留同一私有模拟任务。首loader缺helper专用DLL、初次漏滚实际analysisScrollArea的两份红例、仅露15px的弱信号均保留；改正常祖先滚动并等队列布局后严格全表/末行通过，没有产品缺陷成立或生产修复。诊断probe已从最终helper移除，原证据在外部debug目录。
+
+计划SHA79de0bcd15728aa14ae07783562cfac966233c450e898def134e4b715542f857，绑定helper源码/pro/EXE、164对象清单、匿名输入、包身份、QSS、字体、环境及原6图。新增预算提案7张（六态继承1，邮件编辑区另继承1.5），原工资条6保留、合计将13，历史票据36另记；当前新图0，须协调确认后单独显式capture，不自动重试/覆盖。错误plan SHA在创建凭证/图前拒绝已实测，非全执行器穷尽测试。外部证据paseo/artifacts/payslip-modern-assembly-20261109的visual-helper-1109-final、visual-preflight-1109-final/small及visual-plan-1109。与计划绑定的七态preflight及前后5793项文件核验另留实际凭证，不冒充采图或视觉验收。
+
+后台owner已另固定factory Draft PR132：remote f6df4c0010e2bc17690e4def81da50fd11f0aa68/local491502391f31e23af55268f97d252f275480c11b同tree807face16d493df0df5583c61928de777ba9dd3b；作者payroll111P/skip3，两轴报0开放，完整171有旧accounts并发429之1F，CI42644941864三job无执行，Linux/后台视觉仍未闭。probe/send默认关，18086停，无生产/真实SMTP；这是owner回报，不冒称本客户端重跑。普通Check清空、独立Spec未取得、CI失败和未验系统150%继续保留。
+
+下一步核本阶段PR/head/tag并向协调提交固定7图预算；获准后按固定计划采图并逐张看原图。然后提出最小实际Django/fakeSMTP新增联调范围，与原后台owner安排新匿名DB，不使用用户真实地址或旧授权码、不部署、不替换旧统一入口。整体目标继续，无新增流程规则。
+
 ## 2026-11-09 工资条第二版独立完整候选包
 
 本修复阶段拟检查点 `checkpoint/20261109-payslip-package-docs-utf8`，base/源码回退 `e55e170bfa65a2a80628bfd7bd0dd040061e77e1`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)叠PR192。e55新增中文被PowerShell管道转码为问号，独立Standards报告P2；本阶段从可信d48文档恢复后，以UTF-8文件脚本写入并核实际字节，保留e55失败历史，不声称已关闭独立复核。产品app仍d48，候选包未受影响。
