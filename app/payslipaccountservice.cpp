@@ -78,6 +78,7 @@ QString PayslipAccountService::Message(const QString& code){
     if(code.startsWith("recovery_"))return QStringLiteral("无法安全恢复原工资条任务，请保留当前记录并联系管理员核对，暂勿重新发送。（%1）").arg(code);
     if(code=="no_recovery_record")return QStringLiteral("当前账号没有可恢复的工资条任务。");
     if(code=="original_draft_required")return QStringLiteral("请重新导入原工资表，并预览确认同一批次后再重试。");
+    if(code=="original_draft_mismatch")return QStringLiteral("当前原稿与上次任务不一致。请核对原批显示名称、发件版本、收件人、邮件内容和附件，原任务仍保留且不会重新发送。");
     if(code=="pending_operation")return QStringLiteral("上一次操作结果尚待核对，请先恢复原操作，不能创建替代重试。");
     if(code=="revision_conflict")return QStringLiteral("发送状态已变化，请刷新后重新核对并确认。");
     if(code=="recovery_budget_exhausted")return QStringLiteral("本次自动恢复已达到上限，原任务标识已保留，请稍后查询，暂勿重新发送。");
@@ -95,6 +96,7 @@ void PayslipAccountService::Request(const QString& action,const QJsonObject& dat
     QString error;if(!OpenRecord(&error)){Fail(error);return;}
     if(action=="status"){Status([this](bool){Finish(m_status);});return;}
     if(action=="submit"){Submit(data);return;}
+    if(action=="bind-draft"){BindDraft(data);return;}
     if(action=="query"||action=="recover"){
         if(m_record.isEmpty()){Fail("no_recovery_record");return;}
         if(!data["id"].toString().isEmpty()&&data["id"].toString()!=m_record.value("batchId").toString()){Fail("invalid_request");return;}
@@ -166,6 +168,27 @@ void PayslipAccountService::Submit(const QJsonObject& draft){
             if(!SaveRecord()){Fail("recovery_storage_error");return;}
         }
         Start();
+    });
+}
+void PayslipAccountService::BindDraft(const QJsonObject& draft){
+    if(m_record.isEmpty()){Fail("no_recovery_record");return;}
+    Status([this,draft](bool){
+        PayslipMailLimits limits;if(!limits.Read(m_status["limits"].toObject())){Fail("invalid_response",true);return;}
+        if(draft["senderRevision"]!=m_status["senderRevision"]||draft["sender"].toString()!=m_status["sender"].toString()){Fail("sender_revision_changed",true);return;}
+        QString error;PayslipMailManifest candidate;
+        if(!candidate.Build(draft,limits,&error)){Fail(error,true);return;}
+        for(const auto& item:candidate.items){item.Decode(&error);if(!error.isEmpty()){Fail(error,true);return;}}
+        if(candidate.batchKey!=m_record["batchKey"].toString()||candidate.payloadSha256!=m_record["payloadSha256"].toString()||candidate.items.size()!=m_record["itemCount"].toInt()){
+            Fail("original_draft_mismatch",true);return;
+        }
+        // The candidate matches the protected original key/digest; Query
+        // verifies the current original batch. Binding only restores memory;
+        // it never resumes an upload
+        // or commit, including when a previous operation is still unknown.
+        Query([this,candidate](const QJsonObject& snapshot){
+            if(snapshot["senderRevision"].toString()!=candidate.senderRevision||snapshot["displayName"].toString()!=candidate.displayName){Fail("original_draft_mismatch",true);return;}
+            m_manifest=candidate;Finish(Logical(snapshot));
+        });
     });
 }
 void PayslipAccountService::Start(){

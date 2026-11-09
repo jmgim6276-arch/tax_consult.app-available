@@ -43,6 +43,7 @@ private:
     void Backoff(const Response&,const std::function<void()>&);
     void Status(const std::function<void(bool)>&);
     void Submit(const QJsonObject&);
+    void BindDraft(const QJsonObject&);
     void Start();
     void ContinueSubmit(const QJsonObject&);
     void Upload(int);
