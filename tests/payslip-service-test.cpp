@@ -70,6 +70,63 @@ private slots:
         {PayslipAccountService restored(client.data(),origin,root.path());QVERIFY(Call(restored,"recover"));QVERIFY2(error.isEmpty(),qPrintable(error));QCOMPARE(result["counts"].toObject()["queued"].toInt(),2);QVERIFY(!result["originalDraftLoaded"].toBool());}
         QCOMPARE(Events()["commits"].toInt(),before["commits"].toInt());QCOMPARE(Events()["starts"].toInt(),before["starts"].toInt());QCOMPARE(Events()["uploads"].toInt(),before["uploads"].toInt());
     }
+    void bindOriginalDraftAfterRestartOnlyQueriesBeforeExplicitRetry(){
+        QTemporaryDir root;QJsonObject draft,original;
+        {PayslipAccountService first(client.data(),origin,root.path());QVERIFY(Call(first,"status"));draft=Draft("failure");
+            auto messages=draft["messages"].toArray();auto item=messages[0].toObject();item["subject"]=QStringLiteral("重启绑定独立匿名用例");messages[0]=item;draft["messages"]=messages;
+            QVERIFY(Call(first,"submit",draft));QVERIFY2(error.isEmpty(),qPrintable(error));original=result;QCOMPARE(result["counts"].toObject()["failed"].toInt(),1);}
+        const auto before=Events();PayslipAccountService restored(client.data(),origin,root.path());
+        QVERIFY(Call(restored,"recover"));QVERIFY2(error.isEmpty(),qPrintable(error));QVERIFY(!result["originalDraftLoaded"].toBool());
+        QVERIFY(Call(restored,"retry",{{"confirmed",true},{"expectedRevision",result["revision"]},{"sourceRows",QJsonArray{2}}}));QVERIFY(!error.isEmpty());
+        QVERIFY(Call(restored,"bind-draft",draft));QVERIFY2(error.isEmpty(),qPrintable(error));QCOMPARE(result["id"],original["id"]);QCOMPARE(result["key"],original["key"]);QVERIFY(result["originalDraftLoaded"].toBool());QCOMPARE(result["counts"].toObject()["unknown"].toInt(),1);
+        for(const auto& counter:QStringList{"starts","uploads","commits","retries","cancels","enqueued"})QCOMPARE(Events()[counter].toInt(),before[counter].toInt());
+        const auto revision=result["revision"].toString();
+        QVERIFY(Call(restored,"retry",{{"confirmed",false},{"expectedRevision",revision},{"sourceRows",QJsonArray{2}}}));QVERIFY(!error.isEmpty());
+        QVERIFY(Call(restored,"retry",{{"confirmed",true},{"expectedRevision",revision},{"sourceRows",QJsonArray{3}}}));QVERIFY(!error.isEmpty());
+        QVERIFY(Call(restored,"retry",{{"confirmed",true},{"expectedRevision",revision},{"sourceRows",QJsonArray{2}}}));QVERIFY2(error.isEmpty(),qPrintable(error));QCOMPARE(Events()["retries"].toInt(),before["retries"].toInt()+1);QCOMPARE(result["counts"].toObject()["unknown"].toInt(),1);
+    }
+    void bindRejectsChangedContentAndActualAttachmentBytes(){
+        QTemporaryDir root;QJsonObject draft,original;
+        {PayslipAccountService first(client.data(),origin,root.path());QVERIFY(Call(first,"status"));draft=Draft("bind-content");QVERIFY(Call(first,"submit",draft));QVERIFY2(error.isEmpty(),qPrintable(error));original=result;}
+        const auto before=Events();PayslipAccountService restored(client.data(),origin,root.path());
+        for(const auto& field:QStringList{"displayName","senderRevision","sender","recipient","subject","body","filename","attachment","rehashed-attachment","sourceRow"}){
+            auto changed=draft;
+            if(field=="displayName")changed[field]="changed";
+            else if(field=="senderRevision")changed[field]="8";
+            else if(field=="sender")changed[field]="other@example.invalid";
+            else {
+                auto messages=changed["messages"].toArray();auto item=messages[0].toObject();
+                if(field=="attachment"||field=="rehashed-attachment"){
+                    const QByteArray bytes="different-binary-bytes";item["attachment"]=QString::fromLatin1(bytes.toBase64());
+                    if(field=="rehashed-attachment")item["sha256"]=QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex());
+                }else if(field=="sourceRow")item[field]=90;
+                else item[field]=field=="recipient"?QString("changed@example.invalid"):field=="filename"?QString("changed.xlsx"):QString("changed-content");
+                messages[0]=item;changed["messages"]=messages;
+            }
+            QVERIFY(Call(restored,"bind-draft",changed));QVERIFY2(!error.isEmpty(),qPrintable(field));QVERIFY(result["recoveryRequired"].toBool());
+            QVERIFY(Call(restored,"query"));QVERIFY2(error.isEmpty(),qPrintable(error));QCOMPARE(result["id"],original["id"]);QCOMPARE(result["key"],original["key"]);QVERIFY(!result["originalDraftLoaded"].toBool());
+        }
+        for(const auto& counter:QStringList{"starts","uploads","commits","retries","cancels","enqueued"})QCOMPARE(Events()[counter].toInt(),before[counter].toInt());
+        QVERIFY(Call(restored,"bind-draft",draft));QVERIFY2(error.isEmpty(),qPrintable(error));QVERIFY(result["originalDraftLoaded"].toBool());
+    }
+    void bindUnfinishedUnknownOperationNeverResumesIt(){
+        QTemporaryDir root;QJsonObject draft;
+        {PayslipAccountService first(client.data(),origin,root.path());QVERIFY(Call(first,"status"));draft=Draft("unknown-read");
+            // Distinct anonymous case from the earlier unknown-read test,
+            // frozen before its first submit; never replace an unknown batch.
+            auto messages=draft["messages"].toArray();auto item=messages[0].toObject();item["subject"]=QStringLiteral("原稿绑定独立匿名用例");messages[0]=item;draft["messages"]=messages;
+            QVERIFY(Call(first,"submit",draft));QVERIFY(!error.isEmpty());QVERIFY(result["queryRequired"].toBool());}
+        const auto before=Events();
+        {PayslipAccountService restored(client.data(),origin,root.path());QVERIFY(Call(restored,"bind-draft",draft));QVERIFY2(error.isEmpty(),qPrintable(error));QVERIFY(result["originalDraftLoaded"].toBool());QCOMPARE(result["counts"].toObject()["queued"].toInt(),2);}
+        for(const auto& counter:QStringList{"starts","uploads","commits","retries","cancels","enqueued"})QCOMPARE(Events()[counter].toInt(),before[counter].toInt());
+    }
+    void bindRequiresOriginalOwnerAndExistingRecord(){
+        QTemporaryDir root;QJsonObject draft;
+        {PayslipAccountService first(client.data(),origin,root.path());QVERIFY(Call(first,"status"));draft=Draft("bind-owner");QVERIFY(Call(first,"submit",draft));QVERIFY2(error.isEmpty(),qPrintable(error));}
+        QTemporaryDir otherDirectory;WorkAuthorization auth;AccountClient other(origin,otherDirectory.path(),true,&auth);QVERIFY(other.Start());other.Login("13900000009","anonymous-test-password","bind-other-owner");QTRY_VERIFY_WITH_TIMEOUT(!other.Busy(),10000);QVERIFY(other.HasSession());
+        const auto before=Events();PayslipAccountService isolated(&other,origin,root.path());QVERIFY(Call(isolated,"bind-draft",draft));QVERIFY(!error.isEmpty());QVERIFY(!isolated.Busy());
+        for(const auto& counter:QStringList{"starts","uploads","commits","retries","cancels","enqueued"})QCOMPARE(Events()[counter].toInt(),before[counter].toInt());
+    }
     void journalWithoutBatchIdRecoversByKeyWithoutSending(){
         QTemporaryDir root;QJsonObject draft;
         {PayslipAccountService service(client.data(),origin,root.path());QVERIFY(Call(service,"status"));draft=Draft("start-unknown-read");QVERIFY(Call(service,"submit",draft));QVERIFY(!error.isEmpty());QVERIFY(result["queryRequired"].toBool());}

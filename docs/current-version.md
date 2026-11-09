@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条原稿恢复纯绑定阶段（整体目标继续）
+
+独立分支 `codex/payslip-draft-recovery-20261109`，base/源码回退 `6d3173aadf843abfba61517555c01ed0c7ebcef5`，检查点 `checkpoint/20261109-payslip-draft-recovery`；Draft叠 `codex/payslip-account-integration-20261109` / PR188，关联同一[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。协调允许仅私有Service纯bind-draft/model验证/tests/docs；实际仅service.cpp/.h、tests/docs，没有带入190会话观察候选或修改共享装配/授权/传输/后台接口。
+
+新增本地私有action bind-draft：先按既有origin与真实owner隔离打开受保护原记录，再读取当前status/限额；重建规范化manifest，实际逐个Decode附件核对bytes与SHA256，将规范化batchKey、payloadSha256、itemCount与受保护原记录匹配，并检查当前发件地址/revision与原任务快照revision/显示名称。Query完整原批后才恢复内存manifest，既不新建任务也不恢复上传/提交；匹配失败保留原任务。不保存原稿、收件人或附件明文。绑定成功之后的retry仍需原确认参数、expectedRevision及后台明确failed/retryAllowed，unknown不能重试。
+
+Qt5.9/MinGW5.3 Release实际18P/0F/0skip，含原14项及4项恢复场景：重启后正确原稿仅查询再显式retry、10种成文/身份字段/实际附件bytes改动拒绝且原key保留、未知操作绑定不重放、其他owner无原记录拒绝。测试前后核源hash不变；模拟HTTP服务已停止。证据外部 `paseo/artifacts/payslip-draft-recovery-20261109/service-445feccf0d`。本阶段未重跑实际071 Django HTTP或普通账号89项，不用旧证据冒充本轮；新UI/包/SMTP均0。
+
+失败原证据保留：service-0ca4817418中Qt5 JSON引用比较链接失败；service-d68b2af253及service-3010c6a9fe中测试保存revision引用失效、与前用例相同canonical key复用了已重试状态。修为值类型，并在每个独立匿名用例首次提交前冻结不同测试成文，未改变已未知批次或重发；日志按原字节保存，辅助打印编码错误也保留。生产service逻辑未因这些fixture失败放宽。文档门禁、diff-check通过；本阶段Standards独立静审/CI待固定点，Spec审核路径已有自动拒绝并按协调停止，不由其他阶段/作者测试补写通过；PR188/190/191相关缺口保留。
+
+Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一完整包 `Caishui_20261106_window_assets_01` / 5570项，manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9、EXEb47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b。无部署/真实凭据/连接或发信，无新增流程规范。下一步固定检查点/PR及Standards复核，私有Panel接原稿核对与逐人预览，现代装配及同包视觉验收仍另核。
+
 ## 2026-11-09 工资条上传关闭顺序补充验证
 
 测试续点 `checkpoint/20261109-payslip-account-teardown`，base/源码回退 `1da050b8f229b161547ef9b81c09a132095c427c`；产品app源未改。补齐hold-upload过程中AccountClient先销毁、Service先销毁两种顺序，验证已确实持有附件内存及在途controller，再关闭，检查callback次数、250ms内关闭、LiveStates=0及AttachmentBytesInFlight=0；全服务mock14P/0F，无skip，模拟服务已停止。外部证据 `paseo/artifacts/payslip-account-integration-20261109/service-3b03e96979`；1da的wire11P/普通消费者89P仍是同一产品源码证据，不冒称为本次重跑。
