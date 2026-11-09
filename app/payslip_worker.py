@@ -154,6 +154,35 @@ def email_valid(value):
     return len(value) <= 254 and bool(re.fullmatch(r'[A-Za-z0-9.!#$%&\x27*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}', value)) and '..' not in value
 
 
+def normalize_mail(value):
+    return str(value).replace('\r\n', '\n').replace('\r', '\n')
+
+
+def expand_mail(template, mapping, maximum, label):
+    template = normalize_mail(template)
+    if not template.strip():
+        raise ValueError(label + '不能为空。')
+    if len(template) > maximum:
+        raise ValueError(label + '模板超出%d字。' % (len(template) - maximum))
+    if label == '邮件标题' and '\n' in template:
+        raise ValueError('邮件标题不能换行。')
+    tokens = re.compile(r'\{([^{}]*)\}|（(\w+)）|\((\w+)\)')
+    remainder = tokens.sub('', template)
+    if '{' in remainder or '}' in remainder or re.search(r'[（(](?:姓名|工资所属月份|公司名称)', remainder):
+        raise ValueError('变量括号不完整，请使用插入变量。')
+    def replace(match):
+        key = next(g for g in match.groups() if g is not None)
+        if key not in mapping:
+            raise ValueError('未知变量：%s。' % key)
+        return mapping[key]
+    result = tokens.sub(replace, template)
+    if label == '邮件标题' and ('\n' in result or '\r' in result):
+        raise ValueError('邮件标题替换后不能包含换行。')
+    if len(result) > maximum:
+        raise ValueError(label + '替换后超出%d字。' % (len(result) - maximum))
+    return result
+
+
 def prepare(request):
     book = read_book(request['path'], Path(request.get('runtime', '')) / 'excel-parser.exe')
     if book['sha256'] != request['sha256']:
@@ -176,6 +205,19 @@ def prepare(request):
     if not selected or len(set(selected)) != len(selected):
         raise ValueError('请选择不重复的员工记录。')
     edits = request.get('edits', {})
+    purpose = request.get('purpose', 'send')
+    if purpose not in ('export', 'preview', 'send'):
+        raise ValueError('不支持的工资条用途。')
+    display_name = str(request.get('displayName', '')).strip()
+    mail_errors = []
+    raw_name = str(request.get('displayName', ''))
+    if purpose != 'export':
+        if any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in raw_name):
+            mail_errors.append('发件显示名称不能包含换行或控制字符。')
+        elif not display_name:
+            mail_errors.append('请填写发件显示名称。')
+        elif len(display_name) > 40:
+            mail_errors.append('发件显示名称超过40字，请缩短。')
     messages = []
     previews = []
     for row in sheet['rows']:
@@ -188,21 +230,19 @@ def prepare(request):
         edit = edits.get(key, {})
         name = str(edit.get('name', values[name_col])).strip()
         email = str(edit.get('email', values[email_col])).strip()
-        if not name or len(name) > 120 or not email_valid(email):
+        if not name or len(name) > 120 or (purpose != 'export' and not email_valid(email)):
             raise ValueError('第%d行的姓名或邮箱无效。' % row['sourceRow'])
         values[name_col], values[email_col] = name, email
         mapping = {'姓名': name, '工资所属月份': month, '公司名称': company}
-        def expand(template, maximum):
-            for k, v in mapping.items():
-                template = template.replace('（' + k + '）', '{' + k + '}')
-                template = template.replace('{' + k + '}', v)
-            if not template.strip() or len(template) > maximum or '{' in template or '}' in template:
-                raise ValueError('邮件内容为空、含未知变量或替换后超过长度限制。')
-            return template
-        subject = expand(request['subject'], 50)
-        if '\n' in subject or '\r' in subject:
-            raise ValueError('邮件标题不能换行。')
-        body = expand(request['body'], 500)
+        expanded = {}
+        for field, limit, label in [('subject', 50, '邮件标题'), ('body', 500, '邮件正文')]:
+            expanded[field] = ''
+            if purpose != 'export':
+                try:
+                    expanded[field] = expand_mail(request.get(field, ''), mapping, limit, label)
+                except ValueError as exc:
+                    mail_errors.append('第%d行：%s' % (row['sourceRow'], exc))
+        subject, body = expanded['subject'], expanded['body']
         import xlsxwriter
         stream = io.BytesIO()
         with xlsxwriter.Workbook(stream, {'in_memory': True, 'strings_to_formulas': False, 'strings_to_urls': False}) as wb:
@@ -229,13 +269,15 @@ def prepare(request):
         messages.append({'sourceRow': row['sourceRow'], 'recipient': email, 'name': name,
                          'subject': subject, 'body': body, 'filename': filename,
                          'attachment': base64.b64encode(attachment).decode(), 'sha256': sha})
-    if len({m['recipient'].casefold() for m in messages}) != len(messages):
+    if purpose != 'export' and len({m['recipient'].casefold() for m in messages}) != len(messages):
         raise ValueError('所选员工存在相同收件邮箱，请核对后分开处理。')
     if len(messages) != len(selected):
         raise ValueError('选择的员工记录已失效，请重新导入。')
     if sum(len(m['attachment']) for m in messages) > 100 * 1024 * 1024:
         raise ValueError('本批附件超过100MB，请拆分发送。')
-    return {'messages': messages, 'previews': previews}
+    if purpose == 'send' and mail_errors:
+        raise ValueError('\n'.join(mail_errors[:8]) + ('\n另有%d项问题。' % (len(mail_errors)-8) if len(mail_errors)>8 else ''))
+    return {'messages': messages, 'previews': previews, 'mailErrors': mail_errors, 'displayName': display_name}
 
 
 def main():

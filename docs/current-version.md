@@ -1,5 +1,18 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条邮件设置v2客户端阶段（整体目标实施中）
+
+用户目标明确“实施代码……版本二……就按这个改”，设计293e5218已获准实施。Issue126；独立树codex/payslip-mail-v2-20261109，base/rollback a86d536c28852f6fe49b135b3e5aafe9e1f9fc64，拟checkpoint/20261109-payslip-mail-client，PR叠设计PR185。当前仅认领私有panel/worker/editor/tests与payslip.pri；新增PayslipMailEditor承接参考布局、中文说明、默认保密模板、分别恢复、三变量插入、模板实时Unicode计数、用户填写显示名、窄宽自适应及六行正文/可调区域。
+
+worker按preview/export/send分离：export不依赖邮件字段，preview带mailErrors仍可核附件，send校验所有选中行成文。模板与成文50/500；三括号单遍替换，不递归解析员工姓名；未知/残缺变量、显示名/替换后标题CRLF均阻断。预览展示实际发件地址/显示名称/成文计数；批次确认列排除原因，冻结显示名和服务配置revision，内容摘要参与稳定key。服务接收不称已送达。显示名换表清空；恢复默认仅修改目标字段并默认保留原稿。
+
+本阶段Qt5.9/MinGW5.3 Release编译0，Qt13P含init/cleanup无skip；包含真实坏模板导出、后续员工成文超限、恢复取消/覆盖、变量插入、Unicode/换行、原授权ABA（增强确认框确实出现）、未知提交查询和Job回收。worker11P；Python3.8/i68611P。impeccable detector []；本轮新UI捕获0，原工资条6/票据36不变。私有证据C:/Users/22865/Documents/paseo/artifacts/payslip-mail-v2-20261109；未构建或交付新完整包。新header保持UTF8/LF。独立两轴复核待固定本检查点。
+
+整体任务仍需已验v2账号适配、实际后台/队列/SMTP、恢复/重试、受控联调、完整包和精确视觉验证。本树继承旧/api/v1账号；协调已核已验统一源ef561eb3199b870ccf4cfa840bd31b738367db06有/api/v2，但该源无票据批量/工资条，不得整文件覆盖、旧client补token getter冒充集成。已提交只读依赖清单（login/sessionflow/widget/qrc、support/feedback/content消费者及测试），共享AccountClient/Transport/MainWindow暂不编辑，待合同及最小迁移范围固定；后台负责人另定owner/active/发送权限，不能将票据权限自动视为SMTP授权。
+
+当前运行保持131/02包manifest7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d，EXEdde3dca875b98e27f6dfe1bb8f930cad28df6ef155335f8914d873bd6dff9ace，旧入口保留。未配置凭据、未连接/认证/发信，未纳统一包/部署/发布。下一步私有客户端两轴复核，再在协调认领的v2基线完成后台及adapter；新凭据走安全配置并指定受控收件人后才联调。整体goal保持active，本提交不是完整工资条交付。
+
+
 ## 2026-11-09 工资条邮件设置整改设计待核验
 
 Issue126，本阶段独立文档分支 codex/payslip-mail-design-20261109，base/rollback c79c69131c6cf63fc7d3a46486dd8259885e0171；拟checkpoint/20261109-payslip-mail-design，文档PR叠PR183。用户11-09给出邮件设置截图，要求先设计；确认自有163完整发件地址及邮箱端已开POP3/SMTP，发件显示名称由普通用户在程序填写。地址按秘密边界留在用户会话，源码/方案使用系统发件地址代称；凭据不写文档、Git、日志，不做SMTP连接/认证或发信。已建议用户撤销聊天中出现的授权码并重新生成，尚无撤销完成证据。

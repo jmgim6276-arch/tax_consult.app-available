@@ -5,7 +5,7 @@ class MockMail : public PayslipService {
 public:
     int submitted=0,queried=0;QJsonObject sent;
     void Request(const QString& action,const QJsonObject& data,const Reply& reply) override {
-        if(action=="status"){reply({{"available",true},{"sender","system@example.invalid"}},{});return;}
+        if(action=="status"){reply({{"available",true},{"sender","system@example.invalid"},{"senderRevision","mock-1"}},{});return;}
         if(action=="submit"){++submitted;sent=data;reply({},"network_unknown");return;}
         if(action=="query"){
             ++queried;QJsonArray items;for(const auto& v:sent["messages"].toArray())items.append(QJsonObject{{"sourceRow",v.toObject()["sourceRow"]},{"state","accepted"}});
@@ -18,6 +18,33 @@ public:
 class PayslipPanelTest : public QObject {
     Q_OBJECT
 private slots:
+    void templateUnicodeAliasesAndSinglePass() {
+        QString error;const QMap<QString,QString> values{{QStringLiteral("姓名"),QStringLiteral("甲（公司名称）")},{QStringLiteral("公司名称"),QStringLiteral("合成公司")},{QStringLiteral("工资所属月份"),QStringLiteral("2026年11月")}};
+        QCOMPARE(PayslipMailEditor::Expand(QStringLiteral("{姓名}(工资所属月份)（公司名称）"),values,50,QStringLiteral("邮件标题"),&error),QStringLiteral("甲（公司名称）2026年11月合成公司"));QVERIFY(error.isEmpty());
+        const QString emoji=QString::fromUtf8("😀");QCOMPARE(PayslipMailEditor::Count(emoji.repeated(50)),50);
+        PayslipMailEditor::Expand(emoji.repeated(51),values,50,QStringLiteral("邮件标题"),&error);QVERIFY(error.contains(QStringLiteral("超出1字")));
+        error.clear();PayslipMailEditor::Expand(QStringLiteral("（未知）"),values,50,QStringLiteral("邮件标题"),&error);QVERIFY(error.contains(QStringLiteral("未知变量")));
+        error.clear();PayslipMailEditor::Expand(QStringLiteral("（姓名"),values,50,QStringLiteral("邮件标题"),&error);QVERIFY(error.contains(QStringLiteral("括号不完整")));
+        QVERIFY(!PayslipMailEditor::DisplayError(QStringLiteral("x\r\nBcc:a")).isEmpty());
+        error.clear();auto injected=values;injected[QStringLiteral("姓名")]=QStringLiteral("甲\r\nBcc:other");PayslipMailEditor::Expand(QStringLiteral("{姓名}"),injected,50,QStringLiteral("邮件标题"),&error);QVERIFY(error.contains(QStringLiteral("换行")));
+    }
+    void restoreIsIndependentAndCounterDoesNotTruncate() {
+        PayslipMailEditor editor;editor.resize(900,500);editor.show();editor.company->setText(QStringLiteral("合成公司"));editor.displayName->setText(QStringLiteral("合成人事"));editor.subject->setText(QString(51,QChar('x')));editor.body->setPlainText(QStringLiteral("保留的私人正文"));
+        QCOMPARE(editor.subject->text().size(),51);QVERIFY(editor.findChild<QLabel*>("payslipSubjectCount")->text().contains(QStringLiteral("超限")));
+        QTimer answer;answer.setInterval(20);bool restore=false;connect(&answer,&QTimer::timeout,&editor,[&]{if(auto* b=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))if(b->objectName()=="payslipRestorePrompt")b->button(restore?QMessageBox::Yes:QMessageBox::No)->click();});answer.start();
+        editor.findChild<QPushButton*>("payslipResetSubject")->click();QCOMPARE(editor.subject->text().size(),51);
+        restore=true;editor.findChild<QPushButton*>("payslipResetSubject")->click();QCOMPARE(editor.subject->text(),PayslipMailEditor::DefaultSubject());
+        QCOMPARE(editor.body->toPlainText(),QStringLiteral("保留的私人正文"));QCOMPARE(editor.company->text(),QStringLiteral("合成公司"));QCOMPARE(editor.displayName->text(),QStringLiteral("合成人事"));
+        editor.subject->setFocus();QTest::qWait(10);editor.subject->setCursorPosition(0);editor.findChild<QPushButton*>("payslipInsertVariable0")->click();QVERIFY(editor.subject->text().startsWith(QStringLiteral("（姓名）")));
+    }
+    void badMailStillExportsAndLaterRowIsValidated() {
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
+        auto* grid=panel.findChild<QTableWidget*>("payslipTable");QTRY_COMPARE_WITH_TIMEOUT(grid->rowCount(),2,15000);panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));panel.findChild<QLineEdit*>("payslipDisplayName")->setText(QStringLiteral("合成人事"));
+        grid->item(1,2)->setText(QString(51,QChar(0x957F)));panel.findChild<QLineEdit*>("payslipSubject")->setText(QStringLiteral("{姓名}"));QVERIFY(panel.findChild<QLabel*>("payslipMailValidation")->text().contains(QStringLiteral("第3行")));
+        panel.findChild<QLineEdit*>("payslipDisplayName")->clear();panel.findChild<QPlainTextEdit*>("payslipBody")->setPlainText(QStringLiteral("{未知}"));
+        QTemporaryDir out;QTimer driver;driver.setInterval(20);int prompts=0;connect(&driver,&QTimer::timeout,&panel,[&]{if(auto* folder=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){folder->setDirectory(out.path());folder->selectFile(out.path());folder->findChild<QLineEdit*>("fileNameEdit")->setText(out.path());QMetaObject::invokeMethod(folder,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));}for(auto* box:panel.findChildren<QMessageBox*>("invoiceBatchCompletionPrompt"))if(box->isVisible()){++prompts;box->button(QMessageBox::No)->click();}});driver.start();
+        panel.findChild<QPushButton*>("payslipExport")->click();QTRY_COMPARE_WITH_TIMEOUT(prompts,1,15000);QCOMPARE(QDir(out.path()).entryList(QDir::Dirs|QDir::NoDotAndDotDot).size(),1);
+    }
     void importPreviewExportAndAuthorization() {
         WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);
         PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.resize(1200,760);panel.show();
@@ -35,7 +62,7 @@ private slots:
     }
     void replacingWorkbookClearsPreviousCompanyAndMailDraft() {
         WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();const QString path=QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE"));panel.Load(path);QTRY_COMPARE_WITH_TIMEOUT(panel.findChild<QTableWidget*>("payslipTable")->rowCount(),2,15000);
-        panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("上一公司"));panel.findChild<QPlainTextEdit*>("payslipBody")->setPlainText(QStringLiteral("上一公司的私人正文"));QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* b=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())){answer.stop();b->button(QMessageBox::Yes)->click();}});answer.start();panel.Load(path);QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),15000);QVERIFY(panel.findChild<QLineEdit*>("payslipCompany")->text().isEmpty());QVERIFY(!panel.findChild<QPlainTextEdit*>("payslipBody")->toPlainText().contains(QStringLiteral("上一公司")));
+        panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("上一公司"));panel.findChild<QLineEdit*>("payslipDisplayName")->setText(QStringLiteral("上一公司人事"));panel.findChild<QPlainTextEdit*>("payslipBody")->setPlainText(QStringLiteral("上一公司的私人正文"));QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* b=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())){answer.stop();b->button(QMessageBox::Yes)->click();}});answer.start();panel.Load(path);QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),15000);QVERIFY(panel.findChild<QLineEdit*>("payslipCompany")->text().isEmpty());QVERIFY(panel.findChild<QLineEdit*>("payslipDisplayName")->text().isEmpty());QVERIFY(!panel.findChild<QPlainTextEdit*>("payslipBody")->toPlainText().contains(QStringLiteral("上一公司")));
     }
     void folderAuthorizationAbaDoesNotPublish() {
         WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
@@ -44,7 +71,7 @@ private slots:
     }
     void confirmationAuthorizationAbaDoesNotSubmit() {
         WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);MockMail mail;PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetService(&mail);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
-        QTRY_COMPARE_WITH_TIMEOUT(panel.findChild<QTableWidget*>("payslipTable")->rowCount(),2,15000);panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))if(box->standardButtons().testFlag(QMessageBox::Yes)){answer.stop();auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);box->button(QMessageBox::Yes)->click();}});answer.start();panel.findChild<QPushButton*>("payslipSend")->click();QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),15000);QCOMPARE(mail.submitted,0);
+        QTRY_COMPARE_WITH_TIMEOUT(panel.findChild<QTableWidget*>("payslipTable")->rowCount(),2,15000);panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));panel.findChild<QLineEdit*>("payslipDisplayName")->setText(QStringLiteral("合成人事"));bool confirmationSeen=false;QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))if(box->standardButtons().testFlag(QMessageBox::Yes)){confirmationSeen=true;answer.stop();auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);box->button(QMessageBox::Yes)->click();}});answer.start();panel.findChild<QPushButton*>("payslipSend")->click();QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),15000);QCOMPARE(mail.submitted,0);QVERIFY(confirmationSeen);
     }
     void missingServiceSettingsExplainsConfiguration() {
         WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.show();
@@ -72,7 +99,7 @@ private slots:
         PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetService(&mail);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();
         panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
         auto* grid=panel.findChild<QTableWidget*>("payslipTable");QTRY_COMPARE_WITH_TIMEOUT(grid->rowCount(),2,15000);
-        panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));
+        panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));panel.findChild<QLineEdit*>("payslipDisplayName")->setText(QStringLiteral("合成人事"));
         QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[]{if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))if(box->standardButtons().testFlag(QMessageBox::Yes))box->button(QMessageBox::Yes)->click();});answer.start();
         panel.findChild<QPushButton*>("payslipSend")->click();
         QTRY_COMPARE_WITH_TIMEOUT(mail.submitted,1,15000);QTRY_VERIFY_WITH_TIMEOUT(mail.queried>0,10000);
@@ -81,6 +108,7 @@ private slots:
         QCOMPARE(mail.sent["messages"].toArray()[0].toObject()["recipient"].toString(),QString("employee1@example.invalid"));
         QVERIFY(!mail.sent["messages"].toArray()[0].toObject()["attachment"].toString().isEmpty());
         QVERIFY(!mail.sent["key"].toString().isEmpty());
+        QCOMPARE(mail.sent["displayName"].toString(),QStringLiteral("合成人事"));QCOMPARE(mail.sent["senderRevision"].toString(),QString("mock-1"));
         auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);QTest::qWait(600);QCOMPARE(grid->rowCount(),0);
     }
 };
