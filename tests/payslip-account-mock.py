@@ -123,7 +123,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(201, {'sourceRow': metadata['sourceRow'], 'itemState': 'uploaded'})
 
 
-record()
-server = Server(('127.0.0.1', 0), Handler)
-print('http://127.0.0.1:%d' % server.server_address[1], flush=True)
-server.serve_forever()
+if __name__ == '__main__':
+    record()
+    server = Server(('127.0.0.1', 0), Handler)
+    print('http://127.0.0.1:%d' % server.server_address[1], flush=True)
+    server.serve_forever()

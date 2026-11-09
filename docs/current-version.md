@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条 v2 私有服务与任务恢复阶段
+
+关联 [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126) / [PR188](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/188)。本阶段检查点 `checkpoint/20261109-payslip-account-service`，base/源码回退 `3cc48642fad01538bfd13ed451a8acd9ece836c9`。新增私有 PayslipAccountService，将普通 v2 会话受控工厂接入 status/start/逐项 binary upload/commit/全页 query/cancel/显式 retry。沿用旧私有客户端的同一13行 PayslipService 边界，blob `e53b0ab558107b5c63094b3e4f36a732a8b98227` 与原文件相同；未迁移整个票据链或覆盖 mainwindow/analysisworkspace。
+
+批次内容和摘要冻结；仅逐项解码附件，先全部上传再提交。服务 origin 与真实 owner 各自散列隔离的当前用户 DPAPI 恢复记录只保存任务/操作标识、摘要、来源行及期限，不保存工资正文、收件人、文件名、附件或SMTP秘密。恢复只查询；显式副作用使用原批次/操作，不跨会话自动重放。最多三次退避恢复；全页 revision/counts 不一致时有界重查，不把首50项当全批。只有服务端明确 failed/retryAllowed 且原冻结草稿重新确认后才重试；unknown 不可重试或清除为普通完成。可显式关闭无unknown的终态记录后处理下一批。
+
+本机 Qt5.9/MinGW5.3 Release：专用服务 mock11P/0F，含 start/upload/commit 丢响应、60项分页revision变更、明确失败重试/unknown拒绝、达到恢复预算、仅有key未保存batchId时重启按key查询、DPAPI过期/损坏拒绝、跨owner与未配置拒发、logout停止退避并完成回调。实际 Qt→Django HTTP 绑定后台远端 `07103f4e10802ae35b4a3f7c80af3818d90741fc` / tree `01fc6915f4fba25f0068ade7d58080268e908d29`，运行实现 `deffc847dad790d0b413c2c15f3fc9cab40fa34f`，只用本机匿名DB与mock adapter。三个独立Qt进程各3P/0F、退出0：前两进程证明真实xlsx上传/同批提交重放，以及关闭后DPAPI自动续登录同owner、只查询原批再取消；第三进程由后台正常mock worker产生一项明确failed/一项unknown后，证明仅失败项显式retry、混入unknown拒绝、取消仅停止未开始项。60项分页和响应丢失仍仅mock验证，不称Django故障注入或真实SMTP证明。
+
+外部证据 `paseo/artifacts/payslip-account-integration-20261109`：`service-309f66457b`（11P）、`service-http-7e9c966cc1`（最终双进程）、`service-http-retry-59b496edc3`（retry实HTTP）。三个实HTTP使用同一测试EXE SHA256 `60399b2dfca3852db422395a43959cc36dd2b7d7ce4251ea30d87bfa7676353b`；最终服务CPP SHA256 `906312afd4f60d93e9e6b70248e4dd9794cb5f6e6441fbb15069f92b5c5682ab`。失败保留：首次Qt测试比较JSON引用的链接错误、测试引用跨结果更新失效、真实登录helper漏applicationVersion（未绕过鉴权）、严格journal校验发现可选字段[]意外插null；修为value只读后新匿名case验证，旧失败记录及unknown项不重发。原消费者89P的隔离02fd后台证据另存，不与新工资条HTTP或后台自身35/128P合并统计。
+
+Runtime unchanged: `f2f1714850ebefc38d116ca4663088e8a36e5c38`。唯一完整包仍 `Caishui_20261106_window_assets_01` / 5570项，manifest `446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9`，EXE `b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b`；无新包/截图/实际SMTP连接认证发信/部署。下一步先固定本阶段并独立两轴审查，再协调现代UI装配、失败/恢复/重试交互、独立包和视觉验收；后台SMTP adapter、管理员安全配置/连接验证由协调另立后续阶段，不能将mock/locmem实现当成第二版整体完成。新凭据、受控收件人及生产权限/额度策略仍待落实，不影响继续已授权实现。
+
 ## 2026-11-09 工资条 v2 账户接入：受控工厂、传输与摘要模型阶段
 
 审查修复续点 `checkpoint/20261109-payslip-account-boundaries`，base/源码回退 `cd2c37d0fb872e8f696c7d9d3317fff85a55915a`。独立 Standards 无确定硬问题；Spec 三项P2已修：较大服务端限额先按安全整数解析再取本地较小值（避免Qt5.9 qFloor返回int的溢出）、点原子/域名标签邮箱边界、附件名C1控制字符拒绝。新增真实Qt边界用例；首次新用例暴露qFloor溢出，失败凭证保留，修复后传输/模型11P/0F。普通v2消费者89P仍绑定cd2阶段，修复只影响私有manifest，不重称新消费者执行。后续服务状态机与新后台联调仍待完成；完整包与运行source不变。
