@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条采图执行器失败后验补齐（仍未采图）
+
+拟检查点 `checkpoint/20261109-payslip-capture-postcheck`，base/源码回退 `ff029935f3fa69f67d235ed53cd20cb82f65868a`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。原Standards静读发现P2：执行器在helper异常/timeout/JSON或几何失败后跳过post-package；原成功七态的pre/post凭证仍有效。本阶段只修私有执行器finally、绑定计划与文档，不改产品app、helper二进制、候选包或统一入口。
+
+任何helper启动尝试后均在finally按同一d48/acbc/4646固定身份留post-package凭证；原运行错误和post校验错误分别保留，后验失败不覆盖原错误，不自动重试或补拍。真实同一生产对象helper读取包内工资表后，故意计划宽1249而实际1248：ff旧执行器红例无post，新执行器保留原AssertionError且post5793P。该无图反例只证明此失败路径，不冒称穷尽所有异常。
+
+新计划SHA `647e592ac7bd1aa082ee299cef88bf2218c1577ca1ed8fc3cf94b79cb87aa2a8` 替代原79de计划，仅更新runner hash、续点和后验说明；原7帧的输出、像素、字体、helper937f785c437510a378a48413a5e4d6493571e57414158d4cfb4c104dfca87a81、输入、包身份与预算不变。协调已批准原7帧一次采图；因固定执行器指纹变化，暂停采图等待新SHA重绑，当前新图0，不增加或重拍。原工资条6张和票据历史36张继续保留。
+
+产品app tree仍3875377bd0cdad2cdd1e078aab366bdd2de0eaf0，产品source d48f8ea5b56a6fbeab68f22598da034de82bcc2f；candidate01/manifest acbc7e3d4a7b2a6699f80ba6272d8b19b7cbd37b704013f59cdd6d724f7f1d0b/5793不变。24态普通/小窗口的helper预检仍是相同helper证据；新runner绑定七态正例与pre/post留独立凭证。详见[无图预检记录](payslip-v2-visual-preflight-20261109.md)及外部visual-failure-postcheck、visual-plan-1109/postcheck-bound-preflight。
+
+ff精确CI42645742665 failure/job129258389095无steps/logs，原因未取；本修复CI及原Standards P2续审另核。Spec路径仍停止，普通Check清空/真实SMTP未接/未验系统150%等边界不变。下一步固定修复head/tag与原Standards续审，再把新计划SHA交协调重绑原7帧；后台f6df固定源匿名联调范围已获协调同意，待与owner固定fixture/端口/计数/退出证据后执行，不改生产开关。整体任务继续。
+
 ## 2026-11-09 工资条界面无图预检与固定采图提案
 
 拟检查点 `checkpoint/20261109-payslip-visual-preflight`，base/源码回退 `c44a418b2a85cc29b480cdc31c73e918f4eb55e2`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。仅私有helper/执行器/计划与文档；生产app仍d48f8ea5b56a6fbeab68f22598da034de82bcc2f，候选01/source d48/manifest acbc7e3d4a7b2a6699f80ba6272d8b19b7cbd37b704013f59cdd6d724f7f1d0b/5793项及旧统一入口均不变。c44的中文编码P2已由原Standards逐段独立续审关闭，不替代Spec；精确c44云端42639222282 failure/job129235515458无steps/logs，原因未取得。

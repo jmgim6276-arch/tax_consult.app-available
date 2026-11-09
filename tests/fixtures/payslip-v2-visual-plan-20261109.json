@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "proposed; new capture budget requires coordinator confirmation",
-  "helperCheckpoint": "checkpoint/20261109-payslip-visual-preflight",
+  "helperCheckpoint": "checkpoint/20261109-payslip-capture-postcheck",
   "helperBase": "c44a418b2a85cc29b480cdc31c73e918f4eb55e2",
   "productSource": "d48f8ea5b56a6fbeab68f22598da034de82bcc2f",
   "productExeSha256": "4646f09f98a39fb89b07872b5a72251db7a8a97d7907a58f3564f9812d3cf926",
@@ -34,7 +34,7 @@
     {
       "name": "runner",
       "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\tests\\payslip-v2-visual-capture.py",
-      "sha256": "4ca730f636b9e2fb44cae649b04666dc3672f1ff7e2ea57575da517bcd728ebb"
+      "sha256": "96fc884c07f9d6c705f8e619ddedc3567ddc5b796a38993ede3b9e1a10a8d6f6"
     },
     {
       "name": "helperExe",
@@ -225,5 +225,7 @@
     "wait for queued dynamic layout before normal scrollbar drag; table and last row must be fully visible"
   ],
   "noAutomaticRetries": true,
-  "existingPackageAndEntryUnchanged": true
+  "existingPackageAndEntryUnchanged": true,
+  "supersedesPlanSha256": "79de0bcd15728aa14ae07783562cfac966233c450e898def134e4b715542f857",
+  "postCheckOnHelperFailure": true
 }
