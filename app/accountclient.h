@@ -54,7 +54,7 @@ private:
     bool Save();
     void Refresh();
     void InvalidatePayrollContext();
-    void DenyPayrollAuthorization();
+    bool DenyPayrollAuthorization();
     void ObservePayrollAuthorization(const QString& kind,quint64 before,const QJsonObject& identity=QJsonObject());
     quint64 m_payrollObservationSequence=0,m_meAuthorizationRevision=0,m_meObservationSequence=0,m_meGeneration=0;
     qint64 m_observedAccessDeadline=0;

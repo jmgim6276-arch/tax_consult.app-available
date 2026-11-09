@@ -73,6 +73,12 @@ private slots:
         connect(&client,&AccountClient::PayrollAuthorizationObserved,this,[&](const QJsonObject& value){if(value["kind"].toString()=="verified_renewal"){auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);}});
         client.Check();QTRY_VERIFY_WITH_TIMEOUT(!client.Busy(),10000);QVERIFY(!context.Active(&auth));context.Observe(client.PayrollAuthorizationContext(),&auth);QVERIFY(!context.Active(&auth));QVERIFY(context.PrincipalEpoch()!=epoch);
     }
+    void logoutFromInvalidationObserverCannotBeUndoneByOldReply(){
+        QTemporaryDir directory;WorkAuthorization auth;AccountClient client(Origin(),directory.path(),true,&auth);PayslipAuthorizationContext context;QVector<QJsonObject> events;Bind(client,auth,context,events);QVERIFY(Login(client));bool requested=false;events.clear();
+        connect(&client,&AccountClient::PayrollAuthorizationObserved,this,[&](const QJsonObject& value){if(!requested&&value["kind"].toString()=="invalidated"){requested=true;client.Logout();}});
+        Control({{"mode","revision_changed"}});client.Check();QTRY_VERIFY_WITH_TIMEOUT(requested,10000);QTRY_VERIFY_WITH_TIMEOUT(!client.Busy(),10000);QVERIFY(!client.HasSession());QVERIFY(!auth.Allows("purchase-sales-invoices"));QVERIFY(!context.Active(&auth));
+        for(const auto& value:events)QCOMPARE(value["kind"].toString(),QString("invalidated"));
+    }
     void observationsContainNoAccountCredentials(){
         QTemporaryDir directory;WorkAuthorization auth;AccountClient client(Origin(),directory.path(),true,&auth);QVector<QJsonObject> events;connect(&client,&AccountClient::PayrollAuthorizationObserved,this,[&](const QJsonObject& value){events.append(value);});QVERIFY(Login(client));
         for(const auto& event:events){const auto json=QJsonDocument(event).toJson();QVERIFY(!json.contains("access_token"));QVERIFY(!json.contains("refresh_token"));QVERIFY(!json.contains("password"));QVERIFY(!json.contains(QByteArray(43,'A')));QVERIFY(!json.contains("anonymous-owner"));}

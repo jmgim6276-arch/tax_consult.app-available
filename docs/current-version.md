@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-09 会话通知重入修正
+
+本续点 `checkpoint/20261109-payslip-observation-reentry`，base/源码回退 `46b5d840479ba32ee7b26077d2b46ec72aa49f87`，同一Issue126 / [PR190](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/190)。Standards静读发现P2：非续期Deny的同步观察槽若执行公开Logout，旧me随后仍可能Grant。现在冻结本响应的generation/授权观察/请求计时，每次同步通知后及任何Grant前重验；仅本处理自身的明确失效递增可更新预期generation，退出/替换/失效后直接停止旧响应。通知使用独立值副本，Deny观察可终止已被删除的调用者，避免继续修改失效上下文。
+
+Qt5.9/MinGW5.3 Release：专项27P/0F（新增公开Logout观察重入，退出后全局gate保持拒绝）、服务mock14P/0F、工厂/传输/摘要11P/0F、实际普通v2消费者89P/0F（02fd隔离源，2份资料下载，白名单/无财务标记，服务停止）。普通正常续期及观察槽退出两个同用例均以固定旧源编译得到红退出1、修正版编译绿退出0；红绿各自冻结匹配头文件/源文件并核输入未漂移，正常行为验证没有执行此前被拒的异常探针。证据外部 `paseo/artifacts/payslip-account-observation-20261109/authorization-da4946c0fd`、`service-0f4c3bcf09`、`normal-red-green-a0186901b3`、`logout-red-green-51db19217b`。
+
+本阶段独立Spec任务在工具remote-compact环节被自动安全审核拒绝，未取得结论；已停止重试，不换执行者绕过，拒绝原文及动作保存在外部review-limitation.json。Standards修正续审及本续点CI另核。前依赖PR188追加Spec仍未取得，本轮不代替或倒填。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一5570项完整包仍不变，无新UI/截图/SMTP/部署。私有panel尚未接本候选保留输入；下一步按协调处理评审局限与后续独立工作，恢复/重试UI及共享装配继续分阶段。
+
 ## 2026-11-09 工资条私有上下文与受控正常续期候选
 
 独立分支 `codex/payslip-account-observation-20261109`，base/源码回退 `6d3173aadf843abfba61517555c01ed0c7ebcef5`；目标叠加 `codex/payslip-account-integration-20261109` / PR188，关联同一Issue126。检查点 `checkpoint/20261109-payslip-account-observation`。协调已明确允许AccountClient既有/session核验块的最小候选及只读观察通知；不改全局WorkAuthorization类，不修改MainWindow/analysisworkspace，不把前阶段未取得的追加Spec结论补写为通过。
