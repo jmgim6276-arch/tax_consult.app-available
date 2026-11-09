@@ -1,0 +1,103 @@
+{
+  "runtime": {
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261109_report_center_ready_02",
+    "sourceCommit": "1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a",
+    "checkpoint": "checkpoint/20261109-report-review-copy",
+    "manifestSha256": "7cbcd62d66cf8d8fe469a5dc6b1bd246082fa204cec35a73a4ced21a77af0191",
+    "exeSha256": "71f619aef0b3dace84d082d06d89d39760997b99aa4cadfd7ed672c321f12dc9",
+    "files": 5577
+  },
+  "desktop": "C:\\Users\\22865\\Desktop\\报告中心体验优化测试_20261109_02",
+  "desktopFiles": {
+    "匿名测试资料.lnk": "146f3612a533fda7664aa0f752a549c88ca0fbea0dc687c7af9d88d6605f4cab",
+    "开始测试.lnk": "fd76f8bd94788f07f88620043a0ea3b446d81e5df0475fcd72748f27536c20e0",
+    "测试说明.txt": "1d6922202f87ed60160ed5668ee3d5f378a69d09a9dc438a3f2b3d3cad95101c",
+    "生成示例/企业综合分析报告_20261109_145219_4a1125eb.html": "13a523c715f7315d269c880e95e2bcdea0bfce9c341c7a2448d7c9fc09e419e5",
+    "生成示例/企业综合分析报告_20261109_145223_b17f9d02.docx": "3217aedf49521cf1874a5a9847b89362f050a578f585d68bf86053a50ba9963e"
+  },
+  "checks": {
+    "package-before02.json": {
+      "checkedAtUtc": "2026-11-09T06:51:58.707235+00:00",
+      "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261109_report_center_ready_02",
+      "sourceCommit": "1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a",
+      "manifestSha256": "7cbcd62d66cf8d8fe469a5dc6b1bd246082fa204cec35a73a4ced21a77af0191",
+      "exeSha256": "71f619aef0b3dace84d082d06d89d39760997b99aa4cadfd7ed672c321f12dc9",
+      "declaredFiles": 5577,
+      "verifiedFiles": 5577,
+      "errors": [],
+      "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+      "passed": true
+    },
+    "package-after02.json": {
+      "checkedAtUtc": "2026-11-09T06:53:53.586655+00:00",
+      "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261109_report_center_ready_02",
+      "sourceCommit": "1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a",
+      "manifestSha256": "7cbcd62d66cf8d8fe469a5dc6b1bd246082fa204cec35a73a4ced21a77af0191",
+      "exeSha256": "71f619aef0b3dace84d082d06d89d39760997b99aa4cadfd7ed672c321f12dc9",
+      "declaredFiles": 5577,
+      "verifiedFiles": 5577,
+      "errors": [],
+      "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+      "passed": true
+    },
+    "health02.json": [
+      {
+        "entry": "program\\caishui-ui-shell.exe",
+        "exit": 0
+      },
+      {
+        "entry": "财税专家.exe",
+        "exit": 0
+      }
+    ],
+    "startup02.json": {
+      "entry": "root launcher",
+      "versionWindowFound": true,
+      "title": "凯旋创智财税专家  v0.4.3.1105",
+      "responding": true,
+      "closeRequested": true,
+      "exited": true
+    }
+  },
+  "word": {
+    "chapters": 9,
+    "docx": "C:/Users/22865/Documents/paseo/artifacts/report-center-ready-20261109/word-export02/企业综合分析报告_20261109_145223_b17f9d02.docx",
+    "financialInput": "xlsx",
+    "images": 34,
+    "method": "Same-source native MainWindow/ReportCenterPage; package inputs/runtime; actual Edge; image count checked against this export's frozen HTML",
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261109_report_center_ready_02",
+    "passed": true,
+    "screenshots": 0,
+    "source": "1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a",
+    "tables": 36,
+    "uiStatus": "已生成 8 / 8 个资料板块，交流模板已附于末尾；未就绪章节已标注原因。\nC:/Users/22865/Documents/paseo/artifacts/report-center-ready-20261109/word-export02/企业综合分析报告_20261109_145223_b17f9d02.docx"
+  },
+  "visual": {
+    "firstSource": "8001109ba6683fb5e1dc4bcc312971b7dab7e695",
+    "firstStates": [
+      "empty",
+      "ready",
+      "pending",
+      "unclassified",
+      "equity-prompt",
+      "expanded"
+    ],
+    "replacementSource": "1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a",
+    "replacementState": "unclassified",
+    "totalCaptures": 7,
+    "viewport": [
+      1366,
+      768
+    ],
+    "dpr": 1,
+    "review": "All six inspected; misleading unknown-sheet copy corrected and replacement inspected; no clipping or outer scroll in covered states",
+    "method": "Same-source Qt fixture content capture, not OS chrome or physical mouse acceptance"
+  },
+  "limits": [
+    "Internal business_engine; no account_client",
+    "No new installer or other-machine test",
+    "No Word/WPS manual visual acceptance",
+    "Small-file worker latency roughly unchanged; native readiness extra reads remain",
+    "Unified external entry unchanged; no merge/release"
+  ]
+}

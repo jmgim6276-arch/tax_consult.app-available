@@ -13,6 +13,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QPushButton>
+#include <QToolButton>
 #include <QScrollArea>
 #include <QPointer>
 #include <QSet>
@@ -25,6 +26,8 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <atomic>
+#include <QMutex>
+#include <QMutexLocker>
 
 class ReportBatchTask : public QThread {
 public:
@@ -33,6 +36,8 @@ public:
     std::shared_ptr<std::atomic<bool>> cancelled{new std::atomic<bool>(false)};
     WorkAuthorization* authorization=nullptr;quint64 revision=0;QStringList requiredModules;
     bool succeeded=false;
+    QMutex progressMutex;QString progressText;
+    QString Progress(){QMutexLocker lock(&progressMutex);return progressText;}
     explicit ReportBatchTask(QObject* parent):QThread(parent){}
     bool Active()const{
         if(cancelled->load()||!authorization||authorization->Revision()!=revision||requiredModules.isEmpty())return false;
@@ -40,15 +45,24 @@ public:
     }
 protected:
     void run() override {
-        succeeded=ReportBatchImport::Run(request,runtime,storage,[this]{return Active();},result,error);
+        succeeded=ReportBatchImport::Run(request,runtime,storage,[this]{return Active();},result,error,[this](const QJsonObject& state){
+            QString text;const QString phase=state.value("phase").toString();
+            if(phase=="staging")text=QStringLiteral("正在读取并核验原文件…");
+            else if(phase=="recognize")text=QStringLiteral("正在识别 %1/%2：%3").arg(state.value("completed").toInt()+1).arg(state.value("total").toInt()).arg(QFileInfo(state.value("name").toString()).fileName());
+            else if(phase=="identity")text=QStringLiteral("已读取全部文件，正在核对企业与资料期间…");
+            else if(phase=="prepare")text=QStringLiteral("正在准备分析资料，全部原表将保留为附件…");
+            QMutexLocker lock(&progressMutex);progressText=text;
+        });
     }
 };
 
 class ReportBatchPanel : public QWidget {
     QLabel *status=nullptr,*heading=nullptr,*emptyHint=nullptr;
-    QWidget* materialBody=nullptr;QList<QLabel*> materialStatus;QPushButton* upload=nullptr;
+    QWidget* materialBody=nullptr;QList<QLabel*> materialStatus;QToolButton* upload=nullptr;
+    QPointer<QDialog> reviewDialog;
+    QJsonObject reviewDraft;
     QPushButton *folder=nullptr,*zip=nullptr,*add=nullptr,*review=nullptr,*clear=nullptr,*cancel=nullptr;
-    QJsonObject catalog,selection;QStringList sources;QString runtime,error;
+    QJsonObject catalog,selection;QStringList sources;QString runtime,error,importFeedback;
     ReportBatchTask* task=nullptr;std::shared_ptr<QTemporaryDir> storage;
     WorkAuthorization* authorization=nullptr;
     bool MayInspect()const{return authorization&&(authorization->Allows("financial-statements")||authorization->Allows("purchase-sales-invoices"));}
@@ -65,10 +79,16 @@ class ReportBatchPanel : public QWidget {
     const QStringList roles{"balance","profit","cashflow","ledger","purchase","sales"};
     const QStringList titles{QStringLiteral("资产负债表"),QStringLiteral("利润表"),QStringLiteral("现金流量表"),QStringLiteral("科目余额表及其他"),QStringLiteral("进项发票"),QStringLiteral("销项发票")};
     QJsonArray analysisRoles=QJsonArray{"balance","profit","purchase","sales"};QJsonObject choices;
+    bool HasUnclassified()const{
+        const auto files=catalog.value("files").toArray();const auto labels=choices.value("sheetRoles").toObject();
+        for(int i=0;i<files.size();++i){const auto file=files[i].toObject();if(file.value("status").toString()=="error"||selection.value("excluded").toArray().contains(i))continue;const auto sheets=file.value("inspection").toObject().value("sheets").toArray();
+            for(int s=0;s<sheets.size();++s)if(sheets[s].toObject().value("roles").toArray().isEmpty()&&!labels.contains(QString::number(i)+":"+QString::number(s)))return true;
+        }return false;
+    }
     QList<QMenu*> importMenus;
-    QPushButton* ImportMenu(QWidget* parent){
-        auto* button=new QPushButton(QStringLiteral("导入资料"),parent);auto* menu=new QMenu(button);button->setMenu(menu);importMenus<<menu;
-        for(auto* source:{folder,zip,add}){auto* action=menu->addAction(source->text());connect(action,&QAction::triggered,source,&QPushButton::click);}
+    QToolButton* ImportMenu(QWidget* parent){
+        auto* button=new QToolButton(parent);auto* menu=new QMenu(button);button->setMenu(menu);button->setPopupMode(QToolButton::MenuButtonPopup);importMenus<<menu;
+        for(auto* source:{folder,zip}){auto* action=menu->addAction(source->text());connect(action,&QAction::triggered,source,&QPushButton::click);}
         return button;
     }
     QString Name(int index) const {
@@ -85,9 +105,10 @@ class ReportBatchPanel : public QWidget {
                 if(!selection.value("excluded").toArray().contains(i))++count;
                 if(selection.value("appendix").toArray().contains(i))++used;
             }
-            const QString state=used?QStringLiteral("已采用%1份").arg(used):count?QStringLiteral("待确认"):QStringLiteral("未提供");
+            bool appendixOnly=false;QString unavailableReason;for(const auto& value:selection.value("availabilityProblems").toArray()){const auto problem=value.toObject();if(problem.value("direction").toString()==roles[row]){appendixOnly=true;unavailableReason=problem.value("reason").toString();}}
+            const QString state=used?QStringLiteral("已采用%1份").arg(used):appendixOnly?QStringLiteral("仅附件"):count?QStringLiteral("待确认"):QStringLiteral("未提供");
             auto* label=materialStatus[row];label->setText(state);QStringList origins;
-            for(const auto& index:candidates.value(roles[row]).toArray())origins<<Name(index.toInt());label->setToolTip(origins.join('\n'));
+            for(const auto& index:candidates.value(roles[row]).toArray())origins<<Name(index.toInt());if(!unavailableReason.isEmpty())origins<<unavailableReason;label->setToolTip(origins.join('\n'));
             label->setStyleSheet(used?"color:#176b35":count?"color:#7a5700":"color:#596572");
         }
         const bool busy=task!=nullptr;for(auto* button:{folder,zip,add,review,clear})button->setEnabled(!busy);
@@ -96,7 +117,7 @@ class ReportBatchPanel : public QWidget {
         const QString scopeHint=QStringLiteral("混合文件夹/ZIP需要财税体检和进销项两项权限；单项权限请明确选择对应资料文件。");
         folder->setToolTip(scopeHint);zip->setToolTip(scopeHint);
         add->setText(financial&&!invoices?QStringLiteral("选择财务资料"):invoices&&!financial?QStringLiteral("选择发票资料"):QStringLiteral("添加文件"));
-        for(auto* menu:importMenus){menu->parentWidget()->setEnabled(!busy&&MayInspect());const auto actions=menu->actions();const QList<QPushButton*> buttons{folder,zip,add};for(int i=0;i<3;++i){actions[i]->setText(buttons[i]->text());actions[i]->setEnabled(buttons[i]->isEnabled());actions[i]->setToolTip(buttons[i]->toolTip());}}
+        for(auto* menu:importMenus){menu->parentWidget()->setEnabled(!busy&&MayInspect());const auto actions=menu->actions();const QList<QPushButton*> buttons{folder,zip};for(int i=0;i<buttons.size();++i){actions[i]->setText(buttons[i]->text());actions[i]->setEnabled(buttons[i]->isEnabled());actions[i]->setToolTip(buttons[i]->toolTip());}}
         review->setEnabled(!busy&&!catalog.isEmpty());cancel->setVisible(busy);
         const int pending=selection.value("problems").toArray().size();review->setText(pending?QStringLiteral("处理待确认（%1）").arg(pending):QStringLiteral("查看资料"));
         const bool has=!catalog.isEmpty();materialBody->setVisible(has);emptyHint->setVisible(!has);
@@ -104,7 +125,7 @@ class ReportBatchPanel : public QWidget {
         upload->setProperty("empty",!has);upload->style()->unpolish(upload);upload->style()->polish(upload);
         heading->setText(busy?QStringLiteral("正在识别资料…"):!has?QStringLiteral("先上传企业资料"):pending?QStringLiteral("有%1项需要确认").arg(pending):QStringLiteral("资料已读取"));
         review->setVisible(has);clear->setVisible(has);
-        if(busy)status->setText(QStringLiteral("自动识别中，不用逐表选择。"));
+        if(busy)status->setText(importFeedback.isEmpty()?QStringLiteral("自动识别中，不用逐表选择。"):importFeedback);
         else if(!error.isEmpty())status->setText(error);
         else if(has&&!CatalogPermitted())status->setText(QStringLiteral("包含未授权资料，请移除相关文件。"));
         else if(!has)status->setText(QStringLiteral("Excel / 文本PDF · 可多选文件"));
@@ -117,11 +138,13 @@ class ReportBatchPanel : public QWidget {
     }
     void Run(QJsonObject request,bool scan,const QStringList& nextSources=QStringList()){
         if(task)return;
+        if(scan&&request.value("preserveChoices").toBool())request["inspectionCache"]=catalog.value("inspectionCache");
         if(scan&&request.value("preserveChoices").toBool()&&!catalog.isEmpty()){QJsonArray hashes;QJsonObject available;for(const auto& value:catalog.value("files").toArray()){const auto file=value.toObject();hashes.append(file.value("sha256"));for(const auto& role:file.value("inspection").toObject().value("roles").toArray())available[role.toString()]=true;}request["previousSelection"]=QJsonObject{{"hashes",hashes},{"choices",choices},{"available",available}};}
         request["analysisRoles"]=analysisRoles;if(!scan)choices=request.value("choices").toObject();
         if(!scan)request["sourceFingerprints"]=catalog.value("sourceFingerprints");
         if(!MayInspect()){error=QStringLiteral("当前账号未获财税体检或进销项资料导入权限，未读取资料。");Refresh();if(changed)changed();return;}
         const bool financial=authorization->Allows("financial-statements"),invoices=authorization->Allows("purchase-sales-invoices");
+        if(!(financial&&invoices))request["declaredModule"]=financial?"financial-statements":"purchase-sales-invoices";
         QStringList modules;if(financial)modules<<"financial-statements";if(invoices)modules<<"purchase-sales-invoices";
         if(scan&&!(financial&&invoices)){
             for(const auto& value:request.value("sources").toArray()){
@@ -138,12 +161,16 @@ class ReportBatchPanel : public QWidget {
         connect(job,&QThread::finished,this,[this,job,scan,nextSources]{
             task=nullptr;const bool accepted=job->succeeded&&job->Active();const auto completedRoles=job->request.value("analysisRoles").toArray();
             if(accepted){
-                if(scan){catalog=job->result;storage=job->storage;sources=nextSources;choices=job->result.value("choices").toObject();}
+                reviewDraft=QJsonObject();
+                if(scan){catalog=job->result;catalog["replaced"]=!job->request.value("preserveChoices").toBool();storage=job->storage;sources=nextSources;choices=job->result.value("choices").toObject();}
+                else if(job->result.contains("files")){catalog["files"]=job->result.value("files");choices=job->result.value("choices").toObject();}
                 selection=job->result.value("selection").toObject();
             }else error=!job->Active()?QStringLiteral("导入已取消或授权已改变，未采用本次结果。"):job->error;
             job->deleteLater();Refresh();if(changed)changed();
             if(accepted&&!catalog.isEmpty()&&completedRoles!=analysisRoles)
                 QTimer::singleShot(0,this,[this]{Run(QJsonObject{{"action","select"},{"files",catalog.value("files")},{"choices",choices}},false);});
+            else if(accepted&&scan&&(!selection.value("problems").toArray().isEmpty()||HasUnclassified()))
+                QTimer::singleShot(0,this,[this]{if(!task&&!reviewDialog&&(!selection.value("problems").toArray().isEmpty()||HasUnclassified()))Review(false,true);});
         });job->start();
     }
     void ShowMaterials(){
@@ -165,15 +192,19 @@ class ReportBatchPanel : public QWidget {
         layout->addWidget(table);auto* actions=new QHBoxLayout;auto* adjust=new QPushButton(QStringLiteral("调整资料"),dialog);auto* close=new QPushButton(QStringLiteral("关闭"),dialog);actions->addWidget(adjust);actions->addStretch();actions->addWidget(close);layout->addLayout(actions);
         connect(close,&QPushButton::clicked,dialog,&QDialog::accept);connect(adjust,&QPushButton::clicked,dialog,[this,dialog]{dialog->close();Review(true);});dialog->open();
     }
-    void Review(bool adjust=false){
+    void Review(bool adjust=false,bool recognition=false){
         if(task||catalog.isEmpty())return;
-        if(Ready()&&!adjust){ShowMaterials();return;}
-        auto* dialog=new QDialog(this);dialog->setWindowTitle(QStringLiteral("选择待确认的资料"));
+        if(reviewDialog){reviewDialog->raise();reviewDialog->activateWindow();return;}
+        if(Ready()&&!adjust&&!recognition){ShowMaterials();return;}
+        auto* dialog=new QDialog(this);reviewDialog=dialog;dialog->setObjectName("reportReviewDialog");dialog->setWindowTitle(QStringLiteral("识别完成 · 确认剩余资料"));
+        dialog->setStyleSheet("QDialog#reportReviewDialog{background:#ffffff}QLabel#reportReviewHeading{background:#eaf2ff;color:#17467b;padding:14px;font-size:18px;font-weight:600;border-radius:6px}QTableWidget,QTextEdit{background:#f5f8fc;border:1px solid #cad8e8;selection-background-color:#dceaff;selection-color:#163a5f}QHeaderView::section{background:#eaf2ff;color:#17467b;border:0;padding:7px}QPushButton{background:#1f6feb;color:white;border:1px solid #1f6feb;border-radius:5px;padding:7px 16px}QPushButton:hover{background:#195fc9}QPushButton:disabled{background:#e1e5ea;color:#596572;border-color:#d6dce3}QComboBox{background:white;min-height:28px;border:1px solid #a5bad2;border-radius:4px;padding-left:6px}");
         dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->setWindowModality(Qt::WindowModal);dialog->resize(920,560);
         ReviewContents(dialog,adjust);dialog->open();
     }
     void ReviewContents(QDialog* dialog,bool adjust=false){
-        auto* layout=new QVBoxLayout(dialog);auto* instruction=new QLabel(QStringLiteral("只需处理以下项目，其余资料已自动采用。原表仍保留在附件。"),dialog);
+        auto* layout=new QVBoxLayout(dialog);layout->setContentsMargins(18,16,18,16);layout->setSpacing(10);
+        auto* heading=new QLabel(QStringLiteral("识别完成，只需确认以下资料"),dialog);heading->setObjectName("reportReviewHeading");layout->addWidget(heading);
+        auto* instruction=new QLabel(QStringLiteral("其余资料已自动处理，原表保留在附件。"),dialog);
         instruction->setWordWrap(true);layout->addWidget(instruction);
         const auto problems=selection.value("problems").toArray();QSet<QString> pendingRoles;QSet<int> pendingFiles;
         for(const auto& value:problems){const auto problem=value.toObject();const auto role=problem.value("role").toString();if(role=="balance"||role=="profit"){pendingRoles.insert(role);continue;}if(!problem.value("direction").toString().isEmpty())continue;if(problem.contains("file"))pendingFiles.insert(problem.value("file").toInt());for(const auto& i:problem.value("candidates").toArray())pendingFiles.insert(i.toInt());}
@@ -195,6 +226,16 @@ class ReportBatchPanel : public QWidget {
             financial<<combo;form->addRow(titles[role],combo);
         }
         for(int r=0;r<2;++r)connect(financial[r],QOverload<int>::of(&QComboBox::activated),dialog,[financial,r](int){const int file=financial[r]->currentData().toInt();auto* other=financial[1-r];if(file<0||other->currentData().toInt()>=0)return;int matching=-1,count=0;for(int i=2;i<other->count();++i)if(other->itemData(i).toInt()==file){matching=i;++count;}if(count==1)other->setCurrentIndex(matching);});
+        QMap<QString,QComboBox*> manualRoles;const auto catalogFiles=catalog.value("files").toArray();
+        for(int i=0;i<catalogFiles.size();++i){const auto file=catalogFiles[i].toObject();if(file.value("status").toString()=="error"||selection.value("excluded").toArray().contains(i))continue;const auto sheets=file.value("inspection").toObject().value("sheets").toArray();
+            for(int s=0;s<sheets.size();++s){const auto sheet=sheets[s].toObject();if(!sheet.value(sheet.contains("detectedRoles")?"detectedRoles":"roles").toArray().isEmpty())continue;
+                const QString key=QString::number(i)+":"+QString::number(s);auto* combo=new QComboBox(questionWidget);combo->setObjectName("reportManualRole_"+key);combo->addItem(QStringLiteral("仅保留附件"),"attachment");
+                if(authorization&&authorization->Allows("financial-statements"))for(int r=0;r<4;++r)combo->addItem(titles[r],roles[r]);
+                const QString role=reviewDraft.value("sheetRoles").toObject().value(key).toString(choices.value("sheetRoles").toObject().value(key).toString("attachment"));combo->setCurrentIndex(qMax(0,combo->findData(role)));combo->setToolTip(QStringLiteral("指定资料类型后仍会核验表内数据，不会仅凭选择生成报告。"));
+                form->addRow(QFileInfo(Name(i)).fileName().left(24)+" / "+sheet.value("name").toString().left(24),combo);manualRoles[key]=combo;
+                connect(combo,QOverload<int>::of(&QComboBox::currentIndexChanged),dialog,[this,combo,key]{auto labels=reviewDraft.value("sheetRoles").toObject();labels[key]=combo->currentData().toString();reviewDraft["sheetRoles"]=labels;});
+            }
+        }
         auto* showAll=new QCheckBox(QStringLiteral("展开全部资料（可调整版本、方向或移除文件）"),dialog);showAll->setObjectName("reportReviewShowAll");showAll->setChecked(adjust);layout->addWidget(showAll);
         const auto files=catalog.value("files").toArray();auto* table=new QTableWidget(0,4,dialog);
         table->setObjectName("reportReviewFilesTable");table->setMinimumHeight(110);table->setMaximumHeight(215);
@@ -224,7 +265,17 @@ class ReportBatchPanel : public QWidget {
             table->setCellWidget(row,1,direction);table->setCellWidget(row,2,analyze);table->setCellWidget(row,3,exclude);directions<<direction;excluded<<exclude;analyzed<<analyze;rowFiles<<i;rowSheets<<sheet;
             }
         }for(int row=0;row<excluded.size();++row)connect(excluded[row],&QCheckBox::toggled,dialog,[excluded,rowFiles,row](bool checked){for(int other=0;other<excluded.size();++other)if(rowFiles[other]==rowFiles[row])excluded[other]->setChecked(checked);});layout->addWidget(table,1);
-        auto visibility=[this,form,financial,pendingRoles,pendingFiles,showAll,table,directions,rowFiles,questionScroll]{const bool all=showAll->isChecked();int questions=0;
+        // Closing is a pause, not a discard. Drafts belong to this exact catalog;
+        // successful import/apply clears them before building another form.
+        const auto draftFinancial=reviewDraft.value("financial").toArray(),draftDirections=reviewDraft.value("directions").toArray(),draftExcluded=reviewDraft.value("excluded").toArray();
+        if(draftFinancial.size()==financial.size())for(int i=0;i<financial.size();++i)financial[i]->setCurrentIndex(draftFinancial[i].toInt());
+        if(draftDirections.size()==directions.size())for(int i=0;i<directions.size();++i)directions[i]->setCurrentIndex(draftDirections[i].toInt());
+        if(draftExcluded.size()==excluded.size())for(int i=0;i<excluded.size();++i)excluded[i]->setChecked(draftExcluded[i].toBool());
+        auto saveDraft=[this,financial,directions,excluded]{QJsonArray a,b,c;for(auto* combo:financial)a.append(combo->currentIndex());for(auto* combo:directions)b.append(combo->currentIndex());for(auto* box:excluded)c.append(box->isChecked());reviewDraft["financial"]=a;reviewDraft["directions"]=b;reviewDraft["excluded"]=c;};
+        for(auto* combo:financial)connect(combo,QOverload<int>::of(&QComboBox::currentIndexChanged),dialog,[saveDraft]{saveDraft();});
+        for(auto* combo:directions)connect(combo,QOverload<int>::of(&QComboBox::currentIndexChanged),dialog,[saveDraft]{saveDraft();});
+        for(auto* box:excluded)connect(box,&QCheckBox::toggled,dialog,[saveDraft]{saveDraft();});
+        auto visibility=[this,form,financial,pendingRoles,pendingFiles,showAll,table,directions,rowFiles,questionScroll,manualRoles]{const bool all=showAll->isChecked();int questions=manualRoles.size();
             for(int r=0;r<2;++r){bool visible=all||pendingRoles.contains(roles[r]);financial[r]->setVisible(visible);form->labelForField(financial[r])->setVisible(visible);if(visible)++questions;}
             questionScroll->setVisible(questions>0);questionScroll->setMinimumHeight(qMin(185,questions*38+12));int visibleRows=0;
             for(int row=0;row<rowFiles.size();++row){const QString side=directions[row]->currentData().toString();const bool unknown=directions[row]->count()>1&&side!="purchase"&&side!="sales";const bool visible=all||unknown||pendingFiles.contains(rowFiles[row]);table->setRowHidden(row,!visible);if(visible)++visibleRows;directions[row]->setEnabled(directions[row]->count()>1&&(all||unknown));}
@@ -248,13 +299,13 @@ class ReportBatchPanel : public QWidget {
                     ?QStringLiteral("无需处理。") : QStringLiteral("如需纳入报告，请解压或另存为支持的实际资料文件后添加。");
             issues<<QStringLiteral("已跳过：")+item.value("source").toString()+QStringLiteral("\n")+reason+QStringLiteral("。")+action;
         }
-        layout->addWidget(new QLabel(problems.isEmpty()?QStringLiteral("当前没有需要确认的项目。未调整时可直接关闭并生成报告。"):QStringLiteral("待处理原因（%1项）").arg(problems.size()),dialog));
+        layout->addWidget(new QLabel(problems.isEmpty()?(manualRoles.isEmpty()?QStringLiteral("资料已确认，可关闭返回报告中心。"):QStringLiteral("未识别表格可指定类型，也可仅保留附件。")):QStringLiteral("待处理原因（%1项）").arg(problems.size()),dialog));
         auto* notes=new QTextEdit(dialog);notes->setObjectName("reportReviewIssues");notes->setReadOnly(true);notes->setPlainText(issues.isEmpty()?QStringLiteral("已识别资料将自动采用，全部保留原表进入附件。"):issues.join("\n\n"));notes->setMinimumHeight(80);notes->setMaximumHeight(150);layout->addWidget(notes);
         auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,dialog);layout->addWidget(buttons);
         buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("应用选择并继续"));
         buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("关闭"));
         connect(buttons,&QDialogButtonBox::rejected,dialog,&QDialog::reject);
-        connect(buttons,&QDialogButtonBox::accepted,dialog,[this,dialog,financial,directions,excluded,analyzed,rowFiles,rowSheets,files,notes,buttons]{
+        connect(buttons,&QDialogButtonBox::accepted,dialog,[this,dialog,financial,directions,excluded,analyzed,rowFiles,rowSheets,files,notes,buttons,manualRoles]{
             for(int r=0;r<2;++r)if(financial[r]->isVisible()&&financial[r]->currentData().toInt()==-2){notes->setPlainText(QStringLiteral("请先选择%1用于正文的版本；如果不需要，可明确选择“不用于分析”。").arg(titles[r]));return;}
             QJsonObject choices,sheetChoices;for(int r=0;r<2;++r){QJsonArray values;const int i=financial[r]->currentData().toInt();if(i>=0){values.append(i);if(financial[r]->currentData(Qt::UserRole+1).isValid())sheetChoices[roles[r]]=QJsonObject{{QString::number(i),financial[r]->currentData(Qt::UserRole+1).toInt()}};}choices[roles[r]]=values;}choices["sheets"]=sheetChoices;
             QJsonArray purchase,sales,removed,analysis,analysisGroups;QJsonObject invoiceDirections;
@@ -269,6 +320,10 @@ class ReportBatchPanel : public QWidget {
             choices["invoiceAnalysisGroups"]=analysisGroups;
             QJsonArray analysisFiles;for(int file:rowFiles)if(!analysisFiles.contains(file))analysisFiles.append(file);choices["invoiceAnalysisFiles"]=analysisFiles;
             choices["purchase"]=purchase;choices["sales"]=sales;choices["excluded"]=removed;
+            auto labels=this->choices.value("sheetRoles").toObject();for(auto it=manualRoles.begin();it!=manualRoles.end();++it)labels[it.key()]=it.value()->currentData().toString();choices["sheetRoles"]=labels;
+            // A newly assigned financial role needs automatic version selection,
+            // not the empty choice made while it was still unclassified.
+            for(auto it=manualRoles.begin();it!=manualRoles.end();++it){const QString role=it.value()->currentData().toString();if((role=="balance"||role=="profit")&&role!=this->choices.value("sheetRoles").toObject().value(it.key()).toString()&&choices.value(role).toArray().isEmpty())choices.remove(role);}
             for(int r=0;r<2;++r){QJsonArray values;for(const auto& value:choices.value(roles[r]).toArray())if(!removed.contains(value))values.append(value);choices[roles[r]]=values;}
             buttons->button(QDialogButtonBox::Ok)->setEnabled(false);notes->setPlainText(QStringLiteral("正在应用选择并重新检查剩余项目…"));Run(QJsonObject{{"action","select"},{"files",files},{"choices",choices}},false);auto* job=task;
             if(!job){buttons->button(QDialogButtonBox::Ok)->setEnabled(true);notes->setPlainText(error);return;}
@@ -283,20 +338,21 @@ public:
         folder=new QPushButton(QStringLiteral("选择文件夹"),this);zip=new QPushButton(QStringLiteral("导入ZIP"),this);add=new QPushButton(QStringLiteral("添加文件"),this);folder->hide();zip->hide();add->hide();
         folder->setObjectName("reportImportFolder");zip->setObjectName("reportImportZip");add->setObjectName("reportImportFiles");
         auto* top=new QHBoxLayout;heading=new QLabel(QStringLiteral("先上传企业资料"),this);heading->setStyleSheet("font-size:17px;font-weight:600;color:#163a5f");top->addWidget(heading);top->addStretch();
-        upload=new QPushButton(QStringLiteral("上传资料"),this);upload->setObjectName("reportImportUpload");auto* more=ImportMenu(this);more->setText(QStringLiteral("其他方式"));more->setObjectName("reportImportMore");
+        upload=ImportMenu(this);upload->setText(QStringLiteral("上传资料"));upload->setObjectName("reportImportUpload");upload->setAccessibleName(QStringLiteral("上传资料；右侧菜单可选择文件夹或ZIP"));
         review=new QPushButton(QStringLiteral("查看资料"),this);review->setObjectName("reportReviewFiles");clear=new QPushButton(QStringLiteral("清空"),this);clear->setObjectName("reportClearFiles");cancel=new QPushButton(QStringLiteral("取消读取"),this);cancel->setObjectName("reportImportCancel");
-        for(auto* button:{upload,more,review,clear,cancel})top->addWidget(button);layout->addLayout(top);
+        top->addWidget(upload);for(auto* button:{review,clear,cancel})top->addWidget(button);layout->addLayout(top);
         emptyHint=new QLabel(QStringLiteral("一次选择多个文件，工作表自动归类。"),this);layout->addWidget(emptyHint);
         status=new QLabel(this);status->setObjectName("reportImportStatus");status->setWordWrap(true);status->setTextInteractionFlags(Qt::TextSelectableByMouse);layout->addWidget(status);
         materialBody=new QWidget(this);auto* grid=new QGridLayout(materialBody);grid->setContentsMargins(0,2,0,0);grid->setHorizontalSpacing(20);grid->setVerticalSpacing(4);
         for(int i=0;i<roles.size();++i){auto* cell=new QWidget(materialBody);auto* row=new QHBoxLayout(cell);row->setContentsMargins(0,4,0,4);auto* title=new QLabel(titles[i],cell);title->setWordWrap(true);auto* state=new QLabel(cell);state->setObjectName("reportMaterial_"+roles[i]);state->setWordWrap(true);materialStatus<<state;row->addWidget(title);row->addStretch();row->addWidget(state);grid->addWidget(cell,i/3,i%3);grid->setColumnStretch(i%3,1);}layout->addWidget(materialBody);
-        setStyleSheet("QWidget#reportBatchPanel{background:#f3f7fc;border:1px solid #ceddec;border-radius:6px}QPushButton#reportImportUpload[empty=\"true\"]{background:#1f6feb;color:white;border:1px solid #1f6feb;padding:9px 22px;font-weight:600}QPushButton#reportImportUpload:disabled{background:#e1e5ea;color:#596572;border-color:#d6dce3}");
-        connect(upload,&QPushButton::clicked,add,&QPushButton::click);
+        setStyleSheet("QWidget#reportBatchPanel{background:#f3f7fc;border:1px solid #ceddec;border-radius:6px}QPushButton,QToolButton#reportImportUpload{background:#1f6feb;color:white;border:1px solid #1f6feb;border-radius:5px;padding:7px 14px}QToolButton#reportImportUpload{padding-right:28px;font-weight:600}QToolButton#reportImportUpload::menu-button{width:22px;border-left:1px solid #b8d2fa}QPushButton:hover,QToolButton#reportImportUpload:hover{background:#195fc9}QPushButton:disabled,QToolButton#reportImportUpload:disabled{background:#e1e5ea;color:#596572;border-color:#d6dce3}");
+        connect(upload,&QToolButton::clicked,add,&QPushButton::click);
         connect(folder,&QPushButton::clicked,this,[this]{const QString path=QFileDialog::getExistingDirectory(this,QStringLiteral("选择资料文件夹"));if(!path.isEmpty())ImportSources({path},false);});
         connect(zip,&QPushButton::clicked,this,[this]{const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("导入资料ZIP"),QString(),"ZIP (*.zip)");if(!path.isEmpty())ImportSources({path},false);});
         connect(add,&QPushButton::clicked,this,[this]{const auto paths=QFileDialog::getOpenFileNames(this,QStringLiteral("添加资料文件"),QString(),"Excel / PDF (*.xls *.xlsx *.pdf)");if(!paths.isEmpty())ImportSources(paths,false);});
         connect(review,&QPushButton::clicked,this,[this]{Review();});connect(cancel,&QPushButton::clicked,this,[this]{Cancel();});
         connect(clear,&QPushButton::clicked,this,[this]{if(task)return;if(QMessageBox::question(this,QStringLiteral("清空资料"),QStringLiteral("清空本次上传的资料？"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;catalog=QJsonObject();selection=QJsonObject();storage.reset();sources.clear();error.clear();Refresh();if(changed)changed();});Refresh();
+        auto* progressTimer=new QTimer(this);progressTimer->setInterval(100);connect(progressTimer,&QTimer::timeout,this,[this]{if(task){const QString text=task->Progress();if(!text.isEmpty())status->setText(importFeedback+QStringLiteral("\n")+text);}});progressTimer->start();
     }
     ~ReportBatchPanel() override{if(task){task->cancelled->store(true);task->wait();}}
     void SetRuntime(const QString& value){runtime=value;}
@@ -322,6 +378,9 @@ public:
     }
     void ImportSources(const QStringList& paths,bool replace=true){
         if(task)return;QStringList next=replace?paths:sources+paths;next.removeDuplicates();
+        QStringList names;for(const auto& path:paths)names<<QFileInfo(path).fileName().left(60);
+        importFeedback=names.size()==1?QStringLiteral("已加入：%1").arg(names.first()):QStringLiteral("已加入 %1 份资料").arg(names.size());
+        if(names.size()==1)for(const auto& title:QStringList{QStringLiteral("资产负债表"),QStringLiteral("利润表"),QStringLiteral("现金流量表"),QStringLiteral("科目余额表")})if(names.first().contains(title)){importFeedback+=QStringLiteral(" · 疑似%1，正在核验内容").arg(title);break;}
         Run(QJsonObject{{"sources",QJsonArray::fromStringList(next)},{"preserveChoices",!replace}},true,next);
     }
 };

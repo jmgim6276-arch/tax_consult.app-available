@@ -16,6 +16,7 @@ import subprocess
 import zipfile
 import xml.etree.ElementTree as ET
 import uuid
+import time
 
 SUPPORTED = {'.xls', '.xlsx', '.pdf'}
 MAX_ENTRIES = 2000
@@ -71,15 +72,15 @@ def normalized(value):
     return re.sub(r'[\s()（）]', '', str(value)).lower()
 
 
-def sheet_companies(cells, first_rows):
+def sheet_companies(row_cells, first_rows):
     """Read the labeled cell, without appending neighboring form codes."""
     names=[]
-    for (row,column),text in sorted(cells.items()):
-        if row not in first_rows[:8]:continue
+    for row,column,text in ((row,column,text) for row in first_rows[:8]
+                            for column,text in row_cells[row]):
         for match in re.finditer(r'(?:编制单位|账套名称)\s*[:：]\s*([^\r\n]*)',text):
             value=match[1].strip()
             if not value:
-                value=next((v.strip() for (r,c),v in sorted(cells.items()) if r==row and c>column and v.strip()),'')
+                value=next((v.strip() for c,v in row_cells[row] if c>column and v.strip()),'')
             value=re.split(r'\s{2,}|\s+(?:(?:单位|日期|期间|会计|报表|币种|表号)\s*[:：]|(?:会小企|小企会|会企|企会)\s*\d+\s*表)',value)[0].strip()
             compact=re.sub(r'\s','',value)
             metadata=(re.fullmatch(r'(?:会小企|小企会|会企|企会)\d+表',compact)
@@ -103,8 +104,16 @@ def describe_workbook(workbook, declared_module=''):
                  for c in sheet.get('cells', [])}
         for cell in sheet.get('presentation', {}).get('dates', []):
             cells[cell['row'], cell['column']] = cell['display']
-        first_rows = sorted(set(r for r, _ in cells))[:30]
-        heading = '\n'.join(' '.join(v for (r, c), v in sorted(cells.items()) if r == row)
+        # Index once: header/identity checks must not sort the whole sheet per row.
+        # Preserve column order and last-cell-wins/date-display semantics above.
+        row_cells = {}
+        for (row, column), value in cells.items():
+            row_cells.setdefault(row, []).append((column, value))
+        for values_in_row in row_cells.values():
+            values_in_row.sort(key=lambda entry: entry[0])
+        ordered_rows = sorted(row_cells)
+        first_rows = ordered_rows[:30]
+        heading = '\n'.join(' '.join(v for c, v in row_cells[row])
                             for row in first_rows[:8])
         dates = re.findall(r'(?:19|20)\d{2}\s*[年/.-]\s*\d{1,2}\s*[月/.-]\s*\d{1,2}\s*日?', heading)
         if dates:
@@ -116,15 +125,13 @@ def describe_workbook(workbook, declared_module=''):
                 roles.append(role)
         if not roles and '科目' in heading and ('期末余额' in heading or '本期发生' in heading):
             roles.append('ledger')
-        for company in sheet_companies(cells,first_rows):
+        for company in sheet_companies(row_cells,first_rows):
             if company not in result['companies']:result['companies'].append(company)
             result['companySources'].append({'sheet':sheet_index,'company':company})
         candidates = []
-        for row in range(1, min(sheet.get('lastRow', max((r for r, _ in cells), default=0)), _invoice_policy['maximumHeaderRows']) + 1):
+        for row in range(1, min(sheet.get('lastRow', ordered_rows[-1] if ordered_rows else 0), _invoice_policy['maximumHeaderRows']) + 1):
             headers = {}
-            for (r, c), value in sorted(cells.items()):
-                if r != row:
-                    continue
+            for c, value in row_cells.get(row, []):
                 field = canonical_invoice_field(value)
                 if field and field not in headers:
                     headers[field] = c
@@ -135,7 +142,9 @@ def describe_workbook(workbook, declared_module=''):
                 return cells.get((rr, headers.get(field)), '').strip()
             records = []
             complete_records = []
-            for rr in sorted(set(r for r, _ in cells if r > row)):
+            for rr in ordered_rows:
+                if rr <= row:
+                    continue
                 if not values('invoiceNumber', rr) and not values('digitalNumber', rr):
                     continue
                 records.append({'buyerId': values('buyerTaxId', rr),
@@ -212,35 +221,81 @@ def resolve_invoice_directions(items):
     return items
 
 
-def inspect_staged(result, runtime, declared_module=''):
+def inspection_cache_key(item, parser, declared_module, parser_hashes):
+    if str(parser) not in parser_hashes:
+        parser_hashes[str(parser)] = hashlib.sha256(parser.read_bytes()).hexdigest()
+    if '_script' not in parser_hashes:
+        parser_hashes['_script'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    identity = [item['sha256'], item['extension'], declared_module, parser_hashes[str(parser)],
+                parser_hashes['_script'], _invoice_policy]
+    return hashlib.sha256(json.dumps(identity, sort_keys=True).encode('utf8')).hexdigest()
+
+
+def read_inspection_cache(previous):
+    """Only consume the immutable receipt from this panel's previous import.
+
+    The file is private to the temporary import storage. Cache corruption is a
+    miss, never authority to bypass parsing or complete-catalog identity checks.
+    """
+    try:
+        path = Path(previous['path'])
+        if path.stat().st_size > 128 * 1024 * 1024:
+            return {}
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != previous['sha256']:
+            return {}
+        value = json.loads(data)
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def inspect_staged(result, runtime, declared_module='', previous_cache=None, progress=None):
     """Use the shipped parsers, keeping full analysis fields in the originals."""
     runtime = Path(runtime)
-    for item in result['files']:
+    cache = read_inspection_cache(previous_cache or {})
+    next_cache = {}; parser_hashes = {}; reused = 0; started = time.perf_counter()
+    for index, item in enumerate(result['files']):
         parser = runtime / ('pdf-parser.exe' if item['extension'] == '.pdf' else 'excel-parser.exe')
+        if progress:
+            progress('recognize', index, len(result['files']), item.get('sources', ['资料'])[0])
         request = {'schemaVersion': 1, 'requestId': 'batch-inspect', 'path': item['path']}
         if item['extension'] != '.pdf':
             request['includePresentation'] = True
         try:
-            process = subprocess.run([str(parser)], input=(json.dumps(request) + '\n').encode('utf8'),
+            key = inspection_cache_key(item, parser, declared_module, parser_hashes)
+            if key in cache:
+                # Raw per-sheet identities are re-grouped with ALL current files
+                # below. Never reuse old batch-scoped identity-group numbers.
+                item['inspection'] = json.loads(json.dumps(cache[key]))
+                reused += 1
+            else:
+                process = subprocess.run([str(parser)], input=(json.dumps(request) + '\n').encode('utf8'),
                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=45,
                                      creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-            if process.returncode or len(process.stdout) > 64 * 1024 * 1024:
-                raise ImportFailure('资料读取失败或超过组件容量。')
-            response = json.loads(process.stdout)
-            if response.get('status') != 'ok' or response.get('requestId') != 'batch-inspect':
-                raise ImportFailure('资料无法识别，请核对文件格式。')
-            if item['extension'] == '.pdf':
+                if len(process.stdout) > 64 * 1024 * 1024:
+                    raise ImportFailure('资料读取失败或超过组件容量。')
+                response = json.loads(process.stdout)
+                if process.returncode or response.get('status') != 'ok' or response.get('requestId') != 'batch-inspect':
+                    detail = str(response.get('error', {}).get('message', ''))
+                    if any(word in detail.lower() for word in ('password', 'encrypt', '密码', '加密')):
+                        raise ImportFailure('文件已加密或需要密码，请解密并另存后重新上传。')
+                    raise ImportFailure('文件无法读取，请检查格式或文件是否损坏，并用Excel/WPS或PDF软件另存后重新上传。')
+                if item['extension'] == '.pdf':
                 # Text classification only: the existing C++ PDF reader remains
                 # responsible for reconstructing financial tables for analysis.
-                sheets = []
-                for i, page in enumerate(response.get('document', {}).get('pages', [])):
-                    text = '\n'.join(s.get('text', '') for s in page.get('segments', []))
-                    sheets.append({'name': 'PDF %d' % (i + 1), 'lastRow': 1, 'lastColumn': 1,
+                    sheets = []
+                    for i, page in enumerate(response.get('document', {}).get('pages', [])):
+                        text = '\n'.join(s.get('text', '') for s in page.get('segments', []))
+                        sheets.append({'name': 'PDF %d' % (i + 1), 'lastRow': 1, 'lastColumn': 1,
                                    'cells': [{'row': 1, 'column': 1, 'text': text}]})
-                workbook = {'sheets': sheets}
-            else:
-                workbook = response['workbook']
-            item['inspection'] = describe_workbook(workbook, declared_module)
+                    workbook = {'sheets': sheets}
+                    if not any(cell['text'].strip() for sheet in sheets for cell in sheet['cells']):
+                        raise ImportFailure('PDF没有可识别的文字，可能是扫描件；请上传原始Excel或可选择文字的PDF。')
+                else:
+                    workbook = response['workbook']
+                item['inspection'] = describe_workbook(workbook, declared_module)
+            next_cache[key] = json.loads(json.dumps(item['inspection']))
             roles = item['inspection']['roles']
             finance = any(role in roles for role in ('balance','profit','cashflow','ledger'))
             scope_error = ((declared_module == 'financial-statements' and ('invoice' in roles or not finance))
@@ -257,12 +312,35 @@ def inspect_staged(result, runtime, declared_module=''):
                 item['message'] = '\n'.join(item['inspection']['issues'])
             else:
                 item['status'] = 'recognized' if item['inspection']['roles'] else 'attachment'
-        except (ImportFailure, OSError, ValueError, KeyError, subprocess.TimeoutExpired):
+        except ImportFailure as failure:
+            item['status'] = 'error'
+            item['message'] = str(failure)
+        except subprocess.TimeoutExpired:
+            item['status'] = 'error'
+            item['message'] = '此文件读取超时，请缩小文件或另存后重新上传。'
+        except FileNotFoundError:
+            item['status'] = 'error'
+            item['message'] = '资料或配套读取组件缺失，请重新选择资料或使用完整程序。'
+        except (OSError, ValueError, KeyError):
             item['status'] = 'error'
             item['message'] = '无法完整识别，请更换资料或检查配套读取组件。'
+    # Keep private raw inspection data only in temporary storage, never in UI
+    # JSON or logs. Source bytes are still staged/hashed on every import.
+    data = json.dumps(next_cache, ensure_ascii=False).encode('utf8')
+    if len(data) <= 128 * 1024 * 1024:
+        path = Path(result['directory']) / 'inspection-cache.json'
+        try:
+            path.write_bytes(data)
+            result['inspectionCache'] = {'path': str(path), 'sha256': hashlib.sha256(data).hexdigest()}
+        except OSError:
+            pass  # Cache is optional; readable originals remain authoritative.
+    result['inspectionMetrics'] = {'files': len(result['files']), 'reused': reused,
+                                   'elapsedMs': round((time.perf_counter()-started)*1000, 2)}
+    if progress:
+        progress('identity', len(result['files']), len(result['files']), '')
     resolve_invoice_directions(result['files'])
     # Equivalence classes have one complete-catalog scope. Raw tax identifiers
-    # never leave this worker; a later direction choice uses only these states.
+    # never enter the UI response; later direction choices use only these states.
     identity_scope=uuid.uuid4().hex;identity_groups={}
     for item in result['files']:
         invoice=item.get('inspection',{}).get('invoice')
@@ -288,6 +366,39 @@ def inspect_staged(result, runtime, declared_module=''):
                 rows=table.pop('rows');table['rowCount']=len(rows)
                 for side in ('buyer','seller'):table[side+'Names']=list(dict.fromkeys(row[side+'Name'] for row in rows if row[side+'Name']))
     return result
+
+
+def apply_sheet_roles(files, choices, declared_module=''):
+    """Manual labels never replace detected roles or identity evidence."""
+    overrides = choices.get('sheetRoles', {})
+    if not isinstance(overrides, dict):
+        raise ImportFailure('工作表类型选择无效。')
+    known_keys = set()
+    for index, item in enumerate(files):
+        info = item.get('inspection', {})
+        changed = False
+        for sheet_index, sheet in enumerate(info.get('sheets', [])):
+            key = str(index)+':'+str(sheet_index)
+            if key not in overrides:
+                continue
+            known_keys.add(key)
+            role = overrides[key]
+            detected = sheet.get('detectedRoles', sheet.get('roles', []))
+            if detected or item.get('status') == 'error' or role not in ('attachment','balance','profit','cashflow','ledger'):
+                raise ImportFailure('只能为未识别的可读工作表指定类型；已识别内容和读取错误不能覆盖。')
+            if role != 'attachment' and declared_module == 'purchase-sales-invoices':
+                raise ImportFailure('当前账号未授权财务资料类型。')
+            sheet['detectedRoles'] = list(detected)
+            sheet['roles'] = [] if role == 'attachment' else [role]
+            changed = True
+        if changed:
+            info['roles'] = list(dict.fromkeys(role for sheet in info['sheets'] for role in sheet.get('roles', [])))
+            item['status'] = 'recognized' if info['roles'] else 'attachment'
+            for role in ('balance','profit','cashflow','ledger'):
+                if role in choices and role not in info['roles']:
+                    choices[role] = [value for value in choices[role] if value != index]
+    if set(overrides) != known_keys:
+        raise ImportFailure('工作表选择已失效，请重新导入。')
 
 
 def selection_plan(files, choices=None, analysis_roles=None):
@@ -317,6 +428,7 @@ def selection_plan(files, choices=None, analysis_roles=None):
             if name and table.get('identityScope') and table.get(name+'IdentityGroup') is not None and not table.get(name+'IdentityConflict'):hints.add((table['identityScope'],table[name+'IdentityGroup']))
     hint=next(iter(hints)) if len(hints)==1 else None
     problems = []
+    availability_problems = []
     for index, item in enumerate(files):
         if index in excluded:
             continue
@@ -398,7 +510,7 @@ def selection_plan(files, choices=None, analysis_roles=None):
             elif matching:selected_sheets[role][str(i)]=matching[0] if chosen is None else chosen
     for side in ('purchase','sales'):
         if side not in needed:continue
-        for i in selected[side]:
+        for i in list(selected[side]):
             units=[unit for unit in invoice_units if unit[0]==i and unit[3]==side]
             if not units:continue
             # Per file and direction: same native score, stable workbook order.
@@ -407,11 +519,13 @@ def selection_plan(files, choices=None, analysis_roles=None):
                 raise ImportFailure('发票选表信息缺失，请重新导入。')
             eligible = [unit for unit in units if unit[4]['score'] >= _invoice_policy['minimumScore']]
             if not eligible:
-                problems.append({'file': i, 'direction': side, 'sources': [{'file': i, 'sheet': unit[1]} for unit in units], 'reason': '发票工作表可识别字段不足，不能用于分析；请补充标准发票表或取消该分析板块。'})
+                availability_problems.append({'file': i, 'direction': side, 'sources': [{'file': i, 'sheet': unit[1]} for unit in units], 'reason': '发票字段不足，仅保留附件；补充标准发票明细后可用于分析。'})
+                selected[side].remove(i)
                 continue
             picked = max(eligible, key=lambda unit: (unit[4]['score'], -unit[1]))
             if picked[4].get('rowCount', len(picked[4].get('rows', []))) == 0:
-                problems.append({'file': i, 'direction': side, 'reason': '自动采用的发票工作表没有有效明细，请补充资料。'})
+                availability_problems.append({'file': i, 'direction': side, 'reason': '发票没有有效明细，仅保留附件；请补充资料。'})
+                selected[side].remove(i)
                 continue
             selected_sheets[side][str(i)] = picked[1]
     companies={normalized(name) for name in source_companies if name}
@@ -422,7 +536,7 @@ def selection_plan(files, choices=None, analysis_roles=None):
     elif len(identity_groups)>1:problems.append({'candidates':sorted({s['file'] for s in source_identities}),'sources':identity_sources,'reason':'保留资料中识别到不同本方企业税号；名称相同或取消正文勾选均不能跳过此冲突，请纠正或移除相关资料。'})
     return {'candidates': candidates, 'selected': selected, 'financial': financial,'selectedSheets':selected_sheets,'sourceCompanies':list(dict.fromkeys(source_companies)),'sourceIdentities':source_identities,'identityWarnings':identity_warnings,
             'appendix': [i for i, item in enumerate(files) if i not in excluded and item.get('status') != 'error'],
-            'excluded': excluded, 'problems': problems, 'ready': not problems}
+            'excluded': excluded, 'problems': problems, 'availabilityProblems': availability_problems, 'ready': not problems}
 
 
 def remap_choices(files,previous):
@@ -451,6 +565,11 @@ def remap_choices(files,previous):
         new=remap_key(key)
         if new is not None:directions[new]=side
     if directions:result['invoiceDirections']=directions
+    labels={}
+    for key,role in old.get('sheetRoles',{}).items():
+        new=remap_key(key)
+        if new is not None:labels[new]=role
+    if labels:result['sheetRoles']=labels
     if 'invoiceAnalysis' in old:
         result['invoiceAnalysis']=[]
         for key in old['invoiceAnalysis']:
@@ -747,18 +866,35 @@ def main():
     request = {}
     try:
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode('utf8'))
+        def progress(phase, completed=0, total=0, name=''):
+            if not request.get('progressPath'):
+                return
+            target = Path(request['progressPath'])
+            if target.parent.resolve() != Path(request['stagingParent']).resolve():
+                raise ImportFailure('读取进度位置无效。')
+            pending = target.with_suffix('.pending')
+            try:
+                pending.write_text(json.dumps({'phase':phase,'completed':completed,'total':total,
+                                          'name':name,'requestId':request.get('requestId','')},ensure_ascii=False),encoding='utf8')
+                os.replace(pending,target)
+            except OSError:
+                pass  # Progress reporting cannot invalidate readable inputs.
         configure_invoice_policy(request.get('invoicePolicy'))
+        progress('staging')
         if request.get('action') == 'select':
-            result = {'status': 'ok', 'selection': selection_plan(request['files'], request.get('choices'), request.get('analysisRoles'))}
+            apply_sheet_roles(request['files'],request.get('choices',{}),request.get('declaredModule',''))
+            result = {'status': 'ok', 'files':request['files'], 'choices':request.get('choices',{}), 'selection': selection_plan(request['files'], request.get('choices'), request.get('analysisRoles'))}
             validate_catalog_sources(request['files'],result['selection']['excluded'],request.get('sourceFingerprints',{}))
             analysis_copies(request['files'],result['selection'],request['runtimeRoot'],request['stagingParent'])
         else:
             result = stage(request['sources'], request['stagingParent'])
             if request.get('runtimeRoot'):
-                result = inspect_staged(result, request['runtimeRoot'], request.get('declaredModule', ''))
+                result = inspect_staged(result, request['runtimeRoot'], request.get('declaredModule', ''), request.get('inspectionCache'), progress)
                 result['choices']=remap_choices(result['files'],request.get('previousSelection',{}))
+                apply_sheet_roles(result['files'],result['choices'],request.get('declaredModule',''))
                 result['selection'] = selection_plan(result['files'],result['choices'],request.get('analysisRoles'))
                 validate_catalog_sources(result['files'],result['selection']['excluded'],result['sourceFingerprints'])
+                progress('prepare',len(result['files']),len(result['files']))
                 analysis_copies(result['files'],result['selection'],request['runtimeRoot'],request['stagingParent'])
     except Exception as error:
         result = {'status': 'error', 'message': str(error) if isinstance(error, ImportFailure)

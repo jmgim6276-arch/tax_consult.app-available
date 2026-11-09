@@ -1,5 +1,35 @@
 # 当前版本与下次续做
 
+## 2026-11-09 报告中心体验优化内部测试交付
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，文档检查点checkpoint/20261109-report-ready-delivery，base/文档回退1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a。Runtime verified:1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a，普通business_engine独立内部02；manifest 7cbcd62d66cf8d8fe469a5dc6b1bd246082fa204cec35a73a4ced21a77af0191，EXE71f619aef0b3dace84d082d06d89d39760997b99aa4cadfd7ed672c321f12dc9。[固定凭证](evidence/report-center-ready-20261109/delivery.json)。
+
+上传即刻反馈、真实阶段、增量缓存、待确认自动蓝色弹窗、参数常驻、就绪章节选择、股权待填/本次排除已交独立测试入口。原生29P/1视觉skip，文案定向3P，最终02真实HTML/Word3P（9章37表34图，6张原表可编辑/全竖）。前后5577项校验、program/root health0及实际根启动响应主窗/关闭通过。六态视觉6张加1张文案补图已查看（5态沿8001109范围复用），1366×768/DPR1无外滚/底按钮可见；冻结helper/source绑定保留。
+
+桌面“报告中心体验优化测试_20261109_02/开始测试.lnk”，附匿名样表、说明、实际HTML/Word示例。小文件worker耗时基本持平；大表15000行980→444ms，不代表整次UI/生成耗时。统一外测入口未替换，不含独立1106密度修复，无账号/安装器/其他电脑/Word-WPS人工排版新验收。源码1f1c1e7 CI42574835211 success；本条文档CI另核。下一步用户试用反馈；无合并/发布/清理。详[实施与限制](report-center-ready-20261109.md)。
+
+## 2026-11-09 未识别表格提示修正（最终候选待核）
+
+[PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，检查点checkpoint/20261109-report-review-copy，base/回退8001109ba6683fb5e1dc4bcc312971b7dab7e695。Runtime pending:checkpoint/20261109-report-review-copy，旧交付仍沿下条。首候选01前后5577项全验、实际HTML/Word3P（9章37表34图）、六态1366视觉已检查；仅发现未识别表格提示误称无待确认，修正一句文案并定向3P，产品/helper重编通过。下一步独立02包、该弹窗1张补图（本任务原6张保留，预计累计7）、实际导出及桌面入口。详[实施记录](report-center-ready-20261109.md)。
+
+## 2026-11-09 上传进度与增量读取（完整候选待核验）
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，检查点`checkpoint/20261109-report-upload-feedback`，base/源码回退cad0a8873e3158ca1f6b469da113a20c3621e022。Runtime pending:checkpoint/20261109-report-upload-feedback；旧内部02仍cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0，manifest a37ca2a8e33bea6731e2513f0b2fa6698508803025c0cea1331d7ee978a7f79b，统一入口未替换。
+
+首次上传即时反馈/真实阶段、补传私有检查缓存、未识别类型恢复、弱发票仅附件、企业切换股权重填和保存预检已接线。29原生通过/1视觉skip；新增7项缓存边界通过；产品/Word helper编译通过。大表worker中位980→444ms，小文件基本持平；不是整次UI/生成耗时。0新截图，完整包/实际导出待核；详[实施](report-center-ready-20261109.md)。下一步固定新候选身份、视觉/HTML/Word核验并交独立内部入口，无合并/发布/清理。
+
+## 2026-11-09 报告中心自动核对与就绪状态接线（整体实施中）
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，叠PR182未合链。检查点 `checkpoint/20261109-report-ready-native`，base/源码回退6143fe986ace9da249c6cc5284a837c9b0da9343。Runtime unchanged:cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0，旧完整02及统一外测入口不变，包身份沿下条。
+
+原生上传分裂按钮、仅待确认自动蓝色弹窗和关闭草稿、参数常驻、股权默认待填/本次排除、可生成性与用户选择分离已接线。业务QtTest26P/1视觉skip；新增实际HTML本次排除股权定向通过。helper及源码hash私有stage-ui01封存；0张新截图，无新产品完整包。第一阶段6143/标签远端一致、PR186 CI42561052058 success仅属于6143，不借用为本阶段CI。详[实施](report-center-ready-20261109.md)。下一步完成上传进度、增量复用、低质资料隔离/未识别恢复、边界和视觉/完整包实测；整体目标未完成，无合并/发布/清理。
+
+## 2026-11-09 报告中心就绪状态与首次上传优化（实施中）
+
+用户确认完整方案及边界，关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)。独立树/分支report-center-ready-20261109，base/源码回退236f4f779a3e44cbca48b99c57df8cc5023bd017，叠未合PR182→179→176→174。检查点 `checkpoint/20261109-report-header-index`。Runtime unchanged:cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0；完整内部02/manifest a37ca2a8e33bea6731e2513f0b2fa6698508803025c0cea1331d7ee978a7f79b、EXE20a73651b737b22904cc0ec1a131ae65438009089a824e2b8aefb4e09d1996e6及统一外测入口不变。
+
+本阶段仅消除首次识别的重复全表排序，7类冻结分类、25单元及21真实读取通过。10002行/60012单元单Sheet分类七次中位226.79→25.37ms，仅分类而非整次上传。详[实施记录](report-center-ready-20261109.md)。下一步自动核对弹窗、上传入口、展开参数、可生成性与选择分离、股权待填写、增量读取及边界；完整构建/运行/视觉/内部试用包待完成。无合并/发布/清理授权。
+
 ## 2026-11-06 报告中心操作优化内部验收交付
 
 [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR182](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/182)，依赖179→176→174未合；文档检查点 `checkpoint/20261106-report-center-flow-delivery`，base/文档回退cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0。本次文档不重编业务。Runtime verified:cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0，仅独立内部报告中心候选02；包Caishui_20261106_report_center_flow_02，5575项，manifest a37ca2a8e33bea6731e2513f0b2fa6698508803025c0cea1331d7ee978a7f79b，EXE20a73651b737b22904cc0ec1a131ae65438009089a824e2b8aefb4e09d1996e6。[固定凭证](evidence/report-center-flow-20261106/delivery.json)与[实施记录](report-center-flow-implementation-20261106.md)分列源码/运行/视觉范围。
