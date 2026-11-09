@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-09 未识别表格提示修正（最终候选待核）
+
+[PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，检查点checkpoint/20261109-report-review-copy，base/回退8001109ba6683fb5e1dc4bcc312971b7dab7e695。Runtime pending:checkpoint/20261109-report-review-copy，旧交付仍沿下条。首候选01前后5577项全验、实际HTML/Word3P（9章37表34图）、六态1366视觉已检查；仅发现未识别表格提示误称无待确认，修正一句文案并定向3P，产品/helper重编通过。下一步独立02包、该弹窗1张补图（本任务原6张保留，预计累计7）、实际导出及桌面入口。详[实施记录](report-center-ready-20261109.md)。
+
 ## 2026-11-09 上传进度与增量读取（完整候选待核验）
 
 [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，检查点`checkpoint/20261109-report-upload-feedback`，base/源码回退cad0a8873e3158ca1f6b469da113a20c3621e022。Runtime pending:checkpoint/20261109-report-upload-feedback；旧内部02仍cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0，manifest a37ca2a8e33bea6731e2513f0b2fa6698508803025c0cea1331d7ee978a7f79b，统一入口未替换。

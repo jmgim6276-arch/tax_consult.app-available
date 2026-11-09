@@ -299,7 +299,7 @@ class ReportBatchPanel : public QWidget {
                     ?QStringLiteral("无需处理。") : QStringLiteral("如需纳入报告，请解压或另存为支持的实际资料文件后添加。");
             issues<<QStringLiteral("已跳过：")+item.value("source").toString()+QStringLiteral("\n")+reason+QStringLiteral("。")+action;
         }
-        layout->addWidget(new QLabel(problems.isEmpty()?QStringLiteral("当前没有需要确认的项目。未调整时可直接关闭并生成报告。"):QStringLiteral("待处理原因（%1项）").arg(problems.size()),dialog));
+        layout->addWidget(new QLabel(problems.isEmpty()?(manualRoles.isEmpty()?QStringLiteral("资料已确认，可关闭返回报告中心。"):QStringLiteral("未识别表格可指定类型，也可仅保留附件。")):QStringLiteral("待处理原因（%1项）").arg(problems.size()),dialog));
         auto* notes=new QTextEdit(dialog);notes->setObjectName("reportReviewIssues");notes->setReadOnly(true);notes->setPlainText(issues.isEmpty()?QStringLiteral("已识别资料将自动采用，全部保留原表进入附件。"):issues.join("\n\n"));notes->setMinimumHeight(80);notes->setMaximumHeight(150);layout->addWidget(notes);
         auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,dialog);layout->addWidget(buttons);
         buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("应用选择并继续"));
