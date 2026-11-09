@@ -28,6 +28,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QSignalBlocker>
+#include <QTemporaryFile>
 
 // Validate through the existing readers before offering a chapter. No renderer
 // or report export runs here; inputs and storage are owned for the whole job.
@@ -74,15 +75,29 @@ class IntegratedReportTask : public QThread {
 public:
     IntegratedReportRequest request;
     IntegratedReportDraft draft;
-    QString destination, error;
+    QString destination, error, preflightRoot;
     std::shared_ptr<std::atomic<bool>> cancelled{new std::atomic<bool>(false)};
     std::atomic<int> phase{0};
     bool publishing=false, published=false, confirmed=false;
+    bool savePreflightFailure=false;
     explicit IntegratedReportTask(QObject* parent) : QThread(parent) {}
 protected:
     void run() override {
         if(publishing)published=IntegratedReportGenerator::Publish(request,draft,destination,cancelled,error,confirmed);
-        else draft=IntegratedReportGenerator::Build(request,cancelled,[this](int value){phase.store(value);});
+        else {
+            if(!preflightRoot.isEmpty()){
+                QTemporaryFile probe(QDir(preflightRoot).filePath(".report-write-check-XXXXXX"));
+                if(!QDir().mkpath(preflightRoot)||!probe.open()||probe.write("check")!=5||!probe.flush()){
+                    savePreflightFailure=true;draft.error=QStringLiteral("报告保存位置不可写，请更换保存位置后重试。");return;
+                }
+            }
+            if(request.format=="docx"){
+                QString browser;QJsonObject identity;
+                if(!IntegratedWordRenderer::Browser(browser,identity,draft.error))return;
+                if(!QFile::exists(":/report-center/word.js")||!QFile::exists(":/report-center/word-visuals.js")){draft.error=QStringLiteral("Word内容组件缺失，请使用完整程序；也可以生成HTML。");return;}
+            }
+            draft=IntegratedReportGenerator::Build(request,cancelled,[this](int value){phase.store(value);});
+        }
     }
 };
 
@@ -144,13 +159,14 @@ public:
 private:
     void CheckEquitySubject(){
         if(m_batch->Busy())return;
+        const QString catalog=m_batch->Catalog().value("directory").toString();if(catalog.isEmpty())return;
         QStringList names;for(const auto& value:m_batch->Selection().value("sourceCompanies").toArray()){const QString name=IntegratedReportGenerator::NormalizeCompany(value.toString());if(!name.isEmpty()&&!names.contains(name))names<<name;}
-        if(names.size()!=1)return;
-        if(!m_equitySubject.isEmpty()&&m_equitySubject!=names.first()){
+        const bool unknownReplacement=names.size()!=1&&!m_equityCatalog.isEmpty()&&catalog!=m_equityCatalog&&m_batch->Catalog().value("replaced").toBool();
+        if(unknownReplacement||(names.size()==1&&!m_equitySubject.isEmpty()&&m_equitySubject!=names.first())){
             for(int i=0;i<m_shareholders->rowCount();++i){auto* share=static_cast<QDoubleSpinBox*>(m_shareholders->cellWidget(i,1));QSignalBlocker block(share);share->setValue(0);}
-            UpdateTotal();m_equity->setTitle(QStringLiteral("企业已切换，请重新填写股权"));
+            UpdateTotal();m_equity->setTitle(unknownReplacement?QStringLiteral("新资料企业未确定，请重新填写股权"):QStringLiteral("企业已切换，请重新填写股权"));
         }
-        m_equitySubject=names.first();
+        m_equityCatalog=catalog;if(names.size()==1)m_equitySubject=names.first();
     }
     void ApplyAvailability(){
         const QStringList titles{QStringLiteral("财务分析"),QStringLiteral("税务分析"),QStringLiteral("进销项分析"),QStringLiteral("企业科目建议"),QStringLiteral("股权结构")};
@@ -163,7 +179,7 @@ private:
             else if(m_readiness||m_batch->Busy())reason=QStringLiteral("核验中");
             else if(enabled)reason=QStringLiteral("可生成");
             else if(!m_reasons[i].isEmpty())reason=m_reasons[i];
-            else if(i==2)reason=QStringLiteral("缺进项或销项");
+            else if(i==2)reason=m_batch->Selection().value("availabilityProblems").toArray().isEmpty()?QStringLiteral("缺进项或销项"):QStringLiteral("发票明细需补充");
             else if(selected.value("balance").toArray().isEmpty())reason=QStringLiteral("缺资产负债表");
             else if(i<2&&selected.value("profit").toArray().isEmpty())reason=QStringLiteral("缺利润表");
             else reason=QStringLiteral("资料待确认");
@@ -270,7 +286,9 @@ private:
         StartRequest(Request());
     }
     void StartRequest(const IntegratedReportRequest& request){
-        const quint64 sequence=++m_sequence;auto* task=new IntegratedReportTask(this);task->request=request;Run(task,sequence);
+        const quint64 sequence=++m_sequence;auto* task=new IntegratedReportTask(this);task->request=request;
+        task->preflightRoot=m_outputDirectory.isEmpty()?QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("财税分析报告")):m_outputDirectory;
+        Run(task,sequence);
     }
     void Run(IntegratedReportTask* task,quint64 sequence){
         m_job=task;m_lastFailure=false;m_saveFailure=false;UpdateActions();setProperty("reportCenterBusy",true);
@@ -278,7 +296,7 @@ private:
             m_job=nullptr;UpdateActions();setProperty("reportCenterBusy",false);task->deleteLater();
             if(sequence!=m_sequence||task->cancelled->load()||m_authorization->Revision()!=task->request.authorizationRevision){m_message->setText(QStringLiteral("输入或授权已改变，本次结果作废，请重新生成。"));return;}
             if(task->publishing){if(!task->published){m_lastFailure=true;m_saveFailure=true;m_message->setText(task->error);UpdateActions();return;}m_reportPath=task->destination;UpdateActions();int analysisCount=0;for(const auto& section:task->draft.sections)if(section.status!="template")++analysisCount;m_message->setText(QStringLiteral("已生成 %1 / %2 个资料板块，交流模板已附于末尾；未就绪章节已标注原因。\n%3").arg(task->draft.ReadyCount()).arg(analysisCount).arg(m_reportPath));OpenReport();return;}
-            if(!task->draft.error.isEmpty()){m_lastFailure=true;m_message->setText(task->draft.error);UpdateActions();return;}
+            if(!task->draft.error.isEmpty()){m_lastFailure=true;m_saveFailure=task->savePreflightFailure;m_message->setText(task->draft.error);UpdateActions();return;}
             if(!task->draft.confirmationReasons.isEmpty()){
                 const auto request=task->request;const auto draft=task->draft;
                 auto* confirmation=new QMessageBox(QMessageBox::Question,QStringLiteral("核对企业与资料期间"),draft.confirmationReasons.join("\n\n")+QStringLiteral("\n\n确认用于同一份综合报告吗？"),QMessageBox::Yes|QMessageBox::Cancel,this);
@@ -305,7 +323,7 @@ private:
     QPushButton *m_generate=nullptr,*m_cancel=nullptr,*m_retryOutput=nullptr;IntegratedReportTask* m_job=nullptr;quint64 m_sequence=0,m_observedRevision=0;QString m_outputDirectory,m_reportPath;
     QPointer<QMessageBox> m_equityConfirmation;
     ReportReadinessTask* m_readiness=nullptr;QString m_readinessKey;
-    QString m_equitySubject;
+    QString m_equitySubject,m_equityCatalog;
     QList<bool> m_ready{false,false,false,false};QStringList m_reasons{QString(),QString(),QString(),QString()};
     int m_groupChoice[5]={-1,-1,-1,-1,-1};
 };

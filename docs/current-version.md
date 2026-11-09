@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-09 上传进度与增量读取（完整候选待核验）
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，检查点`checkpoint/20261109-report-upload-feedback`，base/源码回退cad0a8873e3158ca1f6b469da113a20c3621e022。Runtime pending:checkpoint/20261109-report-upload-feedback；旧内部02仍cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0，manifest a37ca2a8e33bea6731e2513f0b2fa6698508803025c0cea1331d7ee978a7f79b，统一入口未替换。
+
+首次上传即时反馈/真实阶段、补传私有检查缓存、未识别类型恢复、弱发票仅附件、企业切换股权重填和保存预检已接线。29原生通过/1视觉skip；新增7项缓存边界通过；产品/Word helper编译通过。大表worker中位980→444ms，小文件基本持平；不是整次UI/生成耗时。0新截图，完整包/实际导出待核；详[实施](report-center-ready-20261109.md)。下一步固定新候选身份、视觉/HTML/Word核验并交独立内部入口，无合并/发布/清理。
+
 ## 2026-11-09 报告中心自动核对与就绪状态接线（整体实施中）
 
 [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，叠PR182未合链。检查点 `checkpoint/20261109-report-ready-native`，base/源码回退6143fe986ace9da249c6cc5284a837c9b0da9343。Runtime unchanged:cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0，旧完整02及统一外测入口不变，包身份沿下条。

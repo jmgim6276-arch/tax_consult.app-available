@@ -16,6 +16,7 @@ verify = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verify)
 
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--build-directory', type=Path, default=repo/'build/business-engine')
 for name in ('base', 'destination', 'fixtures', 'build-binding'):
     parser.add_argument('--' + name, type=Path, required=True)
 for name in ('source', 'checkpoint', 'expected-exe'):
@@ -33,7 +34,7 @@ if args.source != head or tag != head:
 receipt = verify.verify_package(base, BASE_SOURCE, BASE_MANIFEST, BASE_EXE)
 if not receipt['passed']:
     raise ValueError('Base package failed its pinned complete check: ' + json.dumps(receipt['errors']))
-exe = repo / 'build/business-engine/release/caishui-ui-shell.exe'
+exe = args.build_directory.resolve() / 'release/caishui-ui-shell.exe'
 if verify.sha(exe) != args.expected_exe:
     raise ValueError('New executable differs from independent expected hash')
 binding = json.loads(args.build_binding.read_text(encoding='utf-8'))
@@ -61,7 +62,7 @@ for entry in manifest['files']:
     if verify.sha(destination) != expected:
         raise ValueError('Copy differs from independent expected hash: ' + relative)
     files.append(dict(path=relative, bytes=destination.stat().st_size, sha256=expected))
-for name in ('进项多Sheet.xlsx', '四表.xlsx', '重复财报.xlsx', 'part0.xlsx', 'part1.xlsx'):
+for name in ('进项多Sheet.xlsx', '四表.xlsx', '重复财报.xlsx', 'part0.xlsx', 'part1.xlsx', '未识别.xlsx', '另一企业.xlsx'):
     source = args.fixtures / name
     expected = verify.sha(source)
     destination = target / '匿名测试资料' / name
@@ -75,9 +76,9 @@ guide = target / '测试说明.txt'
 guide.write_text('报告中心操作优化 · 内部验收版\n'
     '打开“财税专家.exe”，进入左侧“报告中心”。这是独立开发入口，无账号登录，仅用于本阶段验收。\n'
     '1. 点击“上传资料”，可同时选择多个 Excel / 文本 PDF；后续用“补充资料”继续添加。\n'
-    '2. 自动识别后直接生成。仅方向或版本无法确定时，点击“处理待确认”。\n'
+    '2. 识别结束仅待确认资料自动弹窗；可指定未识别工作表的类型，也可仅保留附件。关闭后可继续处理。\n'
     '3. “查看资料”显示采用情况；发票每个文件每个方向自动选一张 Sheet，其余原表仍在附件。\n'
-    '4. 按需勾选报告内容、修改参数或填写股权；选择 HTML / Word，点击“生成报告”。\n'
+    '4. 可生成的报告自动勾选，可自行取消；参数直接修改。股权默认待填写，可在生成时选择“本次不含股权”。选择HTML / Word后点击“生成报告”。\n'
     '匿名资料：财报.xlsx + 进项多Sheet.xlsx + 销项.xlsx，可测试自动选表与完整附件；四表.xlsx 测试一次上传四类财务表；part0.xlsx 测试未知方向提示。\n'
     '本版沿用 0.4.3.1105 资源基线，不含独立的 1106 显示密度修复；未替换现有统一版。\n'
     '运行验收凭证另存，清单中的 pending 不代表已做其他电脑、Word/WPS 人工排版或安装器验证。\n', encoding='utf-8')
