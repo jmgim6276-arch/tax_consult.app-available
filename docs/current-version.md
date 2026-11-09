@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-09 报告中心下拉修复内部交付
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR189](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/189)，叠PR186；交付检查点checkpoint/20261109-report-choice-delivery，base/文档测试回退a13096cb0230900a3a59e901385cadf015e02f6e。Runtime verified:a13096cb0230900a3a59e901385cadf015e02f6e，仅独立普通business_engine内部包Caishui_20261109_report_center_dropdown_01，manifest e6a815b8e8e476656755e317747a13a9066b69182cd4168e304824a485c60ccb，EXE3c80edc8600aba5afd9839b19be46c0985b07e4149523893c08643a751a8b0ff。
+
+白色选中行、文件/Sheet分行、长名省略/提示、宽高/滚动已交。新包定向6P，补强非0 Sheet及字段存在断言，附件2份/映射正确；前后5577项、program/root health0、实际根响应启动/关闭通过。累计5图已看，范围与复用见[实施](report-center-dropdown-20261109.md)/[证据](evidence/report-center-dropdown-20261109/delivery.json)。桌面“报告中心下拉修复测试_20261109_01/开始测试.lnk”。
+
+源码CI42583323144 failure；首job/重试job均返回0执行步骤，初日志404，原因未定，未称绿色。本机native/产品编译/header/11项workflow/文档通过；交付head CI另核。下一步用户验收及核查云端执行失败；不新增HTML/Word全量、其他电脑/安装器验收。统一外测未替换，旧内部包保留，无合并/发布/清理。
+
 ## 2026-11-09 报告中心下拉可读性修复（候选待核）
 
 关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)，叠未合PR186；检查点checkpoint/20261109-report-choice-readable，base/源码回退2f7280b2462c37c04261a8b478db8ce7e9d66d78。Runtime pending:checkpoint/20261109-report-choice-readable，旧体验02仍下条1f1c1e7及固定清单，统一入口未替换。

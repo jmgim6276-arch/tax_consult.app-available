@@ -27,15 +27,17 @@ private slots:
         const QString capture=QString::fromLocal8Bit(qgetenv("SYY_CHOICE_CAPTURE"));
         if(!capture.isEmpty()){QVERIFY(!QFileInfo::exists(capture));QVERIFY(view->window()->grab().save(capture));}
         QVERIFY2(dark>30,"Selected candidate must retain dark, readable text; white-on-white reproduces the reported blank row");
-        const QVariant file=combo->itemData(3),sheet=combo->itemData(3,Qt::UserRole+1);
-        QTest::keyClick(view,Qt::Key_Down);QTest::keyClick(view,Qt::Key_Return);QCOMPARE(combo->currentIndex(),3);
+        const int target=combo->count()-1;const QVariant file=combo->itemData(target),sheet=combo->itemData(target,Qt::UserRole+1);QVERIFY(sheet.isValid());QVERIFY(sheet.toInt()>0);
+        while(view->currentIndex().row()<target)QTest::keyClick(view,Qt::Key_Down);
+        QTest::keyClick(view,Qt::Key_Return);QCOMPARE(combo->currentIndex(),target);
         QCOMPARE(combo->currentData(),file);QCOMPARE(combo->currentData(Qt::UserRole+1),sheet);
-        QVERIFY(combo->toolTip().contains(combo->itemData(3,Qt::ToolTipRole).toString()));
-        combo->setCurrentIndex(1);QVERIFY(combo->toolTip().isEmpty());combo->setCurrentIndex(3);
-        auto* profit=dialog->findChild<QComboBox*>("reportReview_profit");QVERIFY(profit);profit->setCurrentIndex(3);
+        QVERIFY(combo->toolTip().contains(combo->itemData(target,Qt::ToolTipRole).toString()));
+        combo->setCurrentIndex(1);QVERIFY(combo->toolTip().isEmpty());combo->setCurrentIndex(target);
+        auto* profit=dialog->findChild<QComboBox*>("reportReview_profit");QVERIFY(profit);profit->setCurrentIndex(profit->count()-1);
         dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();QTRY_VERIFY_WITH_TIMEOUT(!panel.Busy(),60000);
         QVERIFY(panel.Ready());QCOMPARE(panel.Selection().value("selected").toObject().value("balance").toArray(),QJsonArray{file.toInt()});
-        QCOMPARE(panel.Selection().value("selectedSheets").toObject().value("balance").toObject().value(QString::number(file.toInt())).toInt(),sheet.toInt());
+        const auto actualSheets=panel.Selection().value("selectedSheets").toObject().value("balance").toObject();QVERIFY(actualSheets.contains(QString::number(file.toInt())));
+        QCOMPARE(actualSheets.value(QString::number(file.toInt())).toInt(),sheet.toInt());
         QCOMPARE(panel.Paths("appendix").size(),2);
     }
     void longCandidatesAndManyOptionsStayWithinScreen(){

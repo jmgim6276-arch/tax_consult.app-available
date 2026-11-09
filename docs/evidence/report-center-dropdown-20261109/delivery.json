@@ -1,0 +1,98 @@
+{
+  "runtime": {
+    "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261109_report_center_dropdown_01",
+    "sourceCommit": "a13096cb0230900a3a59e901385cadf015e02f6e",
+    "checkpoint": "checkpoint/20261109-report-choice-readable",
+    "manifestSha256": "e6a815b8e8e476656755e317747a13a9066b69182cd4168e304824a485c60ccb",
+    "exeSha256": "3c80edc8600aba5afd9839b19be46c0985b07e4149523893c08643a751a8b0ff",
+    "files": 5577
+  },
+  "desktop": "C:\\Users\\22865\\Desktop\\报告中心下拉修复测试_20261109_01",
+  "desktopFiles": {
+    "先看这里.txt": "95e3243a18951d868017a9df74e625e8578e4f0f2cbb6dd2d072b694e0087dde",
+    "匿名测试资料.lnk": "17fee52eacc2991bb94cbead2466b4484e445eeb2710ccdbc291215c509a5858",
+    "开始测试.lnk": "95e762d69c0cacae64f97b20597eaad73e2b01fc8e9665e6763ce4b42a911e79"
+  },
+  "checks": {
+    "package-before01.json": {
+      "checkedAtUtc": "2026-11-09T08:05:28.347502+00:00",
+      "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261109_report_center_dropdown_01",
+      "sourceCommit": "a13096cb0230900a3a59e901385cadf015e02f6e",
+      "manifestSha256": "e6a815b8e8e476656755e317747a13a9066b69182cd4168e304824a485c60ccb",
+      "exeSha256": "3c80edc8600aba5afd9839b19be46c0985b07e4149523893c08643a751a8b0ff",
+      "declaredFiles": 5577,
+      "verifiedFiles": 5577,
+      "errors": [],
+      "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+      "passed": true
+    },
+    "package-after02.json": {
+      "checkedAtUtc": "2026-11-09T08:19:05.933525+00:00",
+      "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261109_report_center_dropdown_01",
+      "sourceCommit": "a13096cb0230900a3a59e901385cadf015e02f6e",
+      "manifestSha256": "e6a815b8e8e476656755e317747a13a9066b69182cd4168e304824a485c60ccb",
+      "exeSha256": "3c80edc8600aba5afd9839b19be46c0985b07e4149523893c08643a751a8b0ff",
+      "declaredFiles": 5577,
+      "verifiedFiles": 5577,
+      "errors": [],
+      "scope": "declared file sizes and SHA256 at this time; no runtime or business acceptance claim",
+      "passed": true
+    },
+    "health01.json": [
+      {
+        "entry": "program\\caishui-ui-shell.exe",
+        "exit": 0
+      },
+      {
+        "entry": "财税专家.exe",
+        "exit": 0
+      }
+    ],
+    "startup01.json": {
+      "entry": "root launcher",
+      "versionWindowFound": true,
+      "title": "凯旋创智财税专家  v0.4.3.1105",
+      "responding": true,
+      "closeRequested": true,
+      "exited": true
+    }
+  },
+  "nativeTests": {
+    "receipt": "choice-package02.txt",
+    "sha256": "c639b893832fd74b7b8b2a4104d32e00f9c3e21d0e6bf913578ff3ebae0c10c4",
+    "passed": 6,
+    "failed": 0,
+    "scope": "same-source native ReportBatchPanel and real Python worker against candidate runtime; selected row dark text 261; keyboard-selected nonzero Sheet index and 2 retained source files; 24 options scrolling/width; type/invoice mouse and disabled value"
+  },
+  "visual": {
+    "captures": 5,
+    "firstRound": 4,
+    "replacement": "long-pdf-and-sheets",
+    "images": {
+      "visual01\\financial-excel.png": "3c780ac6fe5676fdfcd610172b11fdeea1ee9ca13304db4ab3b537602d75665e",
+      "visual01\\invoice.png": "aaa8c5767a6b747c17c7e24072d7963c44098b16229b49a5d8eb1cec783f7f26",
+      "visual01\\long-pdf-and-sheets.png": "2da8136779845ac8da947e5a5adc45da2a154dc49bddb92e2d9f5879226fb9c3",
+      "visual01\\type.png": "e6e66333630e8c1d7a04eecb9f30e24b8b378887a1d37068980cc5dd0a8aa3a2",
+      "visual02\\long-pdf-and-sheets.png": "e20ed7183799232856a50feda3c275c9f00e67925028e283da53b7c83c188d0c"
+    },
+    "scope": "actual anonymous Excel review popup plus representative long PDF/sheet/type/invoice labels; three earlier images reused within unchanged rendering scope; final tooltip-only cleanup unpictured",
+    "review": "All 5 viewed; long width defect corrected and replacement viewed"
+  },
+  "ci": {
+    "source": "a13096cb0230900a3a59e901385cadf015e02f6e",
+    "run": 42583323144,
+    "conclusion": "failure",
+    "initialJob": 129047047845,
+    "retriedJob": 129049720672,
+    "stepsReturned": [],
+    "logs": "initial retrieval BlobNotFound404",
+    "cause": "undetermined; not reported as successful checks"
+  },
+  "limits": [
+    "ordinary business_engine internal development entry",
+    "no new account-client distribution or installer",
+    "no new HTML/Word full report parity run",
+    "no other-machine/DPI claim",
+    "user acceptance pending; no merge/release/cleanup"
+  ]
+}

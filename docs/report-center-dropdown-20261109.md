@@ -19,3 +19,11 @@ tests/report-choice-test.pro原生Qt5.9/Fusion/微软雅黑10定向6P：白行�
 ## 检查点与续做
 
 checkpoint/20261109-report-choice-readable，base/回退2f7280b，Runtime pending:同标签。旧报告体验02仍1f1c1e7/manifest7cbcd62d66cf8d8fe469a5dc6b1bd246082fa204cec35a73a4ced21a77af0191，统一外测入口未替换。下一步独立完整包前后身份/启动、同源码helper对新runtime定向回归及桌面测试交付。无新流程制度修改；只是既有Qt seam加实际选中行可读性回归，不增全局门禁。
+
+## 独立测试交付
+
+[Draft PR189](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/189)，运行源码a13096cb0230900a3a59e901385cadf015e02f6e，完整内部Caishui_20261109_report_center_dropdown_01；manifest e6a815b8e8e476656755e317747a13a9066b69182cd4168e304824a485c60ccb，EXE3c80edc8600aba5afd9839b19be46c0985b07e4149523893c08643a751a8b0ff，5577项前后全匹配，实际program/root health0、根启动响应/关闭通过。桌面“报告中心下拉修复测试_20261109_01/开始测试.lnk”，附匿名资料与四步说明。详[固定证据](evidence/report-center-dropdown-20261109/delivery.json)。
+
+最终补强映射断言：键盘选重复财报最后一张副本（非0 Sheet），要求返回字段确实存在并等于原Sheet索引；防止缺字段被toInt默认为0误判成功。新包runtime下6P/0F，mapping-helper与源码绑定保留。此交付提交仅测试/文档，app树与a130完全相同，不重编业务。
+
+源CI42583323144结论failure，首job129047047845返回0steps/日志404，重试job129049720672仍failure/0steps；原因未定，不宣称绿色或计费原因。本机native6P、产品编译、header静态、11项workflow测试及文档门禁通过。后续精确文档head CI另核。用户试用待反馈，无合并/发布/清理；云端未通过状态必须在交接保留，未以本地通过覆盖。
