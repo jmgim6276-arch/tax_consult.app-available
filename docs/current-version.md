@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条私有上下文与受控正常续期候选
+
+独立分支 `codex/payslip-account-observation-20261109`，base/源码回退 `6d3173aadf843abfba61517555c01ed0c7ebcef5`；目标叠加 `codex/payslip-account-integration-20261109` / PR188，关联同一Issue126。检查点 `checkpoint/20261109-payslip-account-observation`。协调已明确允许AccountClient既有/session核验块的最小候选及只读观察通知；不改全局WorkAuthorization类，不修改MainWindow/analysisworkspace，不把前阶段未取得的追加Spec结论补写为通过。
+
+先完整解析临时响应，再仅在同可信owner/device、同权限revision和规范化modules、原授权仍有效、请求期间无失效/未观察Revision变化时，正常续期只执行Grant，不插入暂态Deny。其余情况保持Deny路径；请求generation已失效的旧me不能恢复授权。新鲜度仍为原150秒上限并减网络耗时，原响应校验、账号/设备/客服及到期门槛不放宽。权限revision缺失/空值/错误或无法精确表示时，私有上下文拒绝保留。
+
+新增只读观察包含sequence、授权before/after、owner/device散列、权限revision/modules及网络generation；不包含用户名、token、密码、工资或附件。各实际Deny写入点统一观察，未覆盖的原授权变化通过实际Revision/gate不匹配拒绝保留。私有context模型仅记录状态，不授予权限；正常续期可保持输入epoch，但总是使旧发送确认失效；失效、身份/权限变化、事件缺失/乱序及重入不能复活旧输入。该核心尚未接入panel，用户页面保留行为仍待该阶段独立核验后装配。
+
+Qt5.9/MinGW5.3 Release实际通过：私有授权/上下文26P/0F（正常续期、token轮换、人工Deny/Grant、owner/device/权限变化、revision缺失/空/null/非整数/不安全数值、模块错误、旧响应、到期边界、refresh失败、事件缺失/乱序、观察回调重入）；服务mock14P/0F、工厂/传输/摘要11P/0F；普通v2消费者89P/0F（实际隔离02fd后台，资料下载2份、JSON白名单、进程停止，无截图）。同一个普通me计数用例，以6d旧函数体编译红证据退出1（原Deny+Grant多一次Revision），以本候选函数体编译绿证据退出0；只验证正常续期，不执行此前被拒的异常探针。
+
+外部证据 `paseo/artifacts/payslip-account-observation-20261109`：`authorization-87d2ef6767`、`normal-renewal-red-green/receipt.json`、`service-3cd160d828`、`lifetime-wire-qt.txt`、`service-inflight-consumer-run.stdout.txt`。源码CI及本阶段两轴审查提交后另核，前阶段追加Spec仍未取得，不用本轮代替。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一完整包仍Caishui_20261106_window_assets_01/5570项，manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9，EXEb47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b。无新产品截图/包、真实SMTP或部署；下一步独立评审本候选，按结论修正后再给私有panel接上下文/恢复/重试，现代装配另核。
+
 ## 2026-11-09 工资条上传关闭顺序补充验证
 
 测试续点 `checkpoint/20261109-payslip-account-teardown`，base/源码回退 `1da050b8f229b161547ef9b81c09a132095c427c`；产品app源未改。补齐hold-upload过程中AccountClient先销毁、Service先销毁两种顺序，验证已确实持有附件内存及在途controller，再关闭，检查callback次数、250ms内关闭、LiveStates=0及AttachmentBytesInFlight=0；全服务mock14P/0F，无skip，模拟服务已停止。外部证据 `paseo/artifacts/payslip-account-integration-20261109/service-3b03e96979`；1da的wire11P/普通消费者89P仍是同一产品源码证据，不冒称为本次重跑。

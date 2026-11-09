@@ -1,6 +1,7 @@
 #include "accountclient.h"
 #include "accounttransport.h"
 #include "payslipmailtransport.h"
+#include "payslipauthorizationcontext.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -60,6 +61,38 @@ bool AccountClient::PayrollContextCurrent(quint64 generation) const
     return generation == m_payrollGeneration && m_started && !m_loggedOut
         && !m_access.isEmpty() && m_support.isEmpty() && m_clock.elapsed() < m_accessDeadline
         && !m_info.value("account_id").toString().isEmpty();
+}
+
+QJsonObject AccountClient::PayrollAuthorizationContext() const
+{
+    auto result=m_payrollAuthorization;
+    if(!result.isEmpty()){
+        result["networkGeneration"]=QString::number(m_payrollGeneration);
+        if(result.value("active").toBool()&&(result.value("authorizationAfter").toString()!=QString::number(m_authorization->Revision())
+            ||!m_authorization->Allows("purchase-sales-invoices")||!PayrollContextCurrent(m_payrollGeneration))){
+            result["kind"]="invalidated";result["active"]=false;result["identity"]=QJsonObject();
+        }
+    }
+    return result;
+}
+
+void AccountClient::ObservePayrollAuthorization(const QString& requestedKind,quint64 before,const QJsonObject& identity)
+{
+    const auto after=m_authorization->Revision();
+    const bool active=requestedKind!="invalidated"&&!identity.isEmpty()&&after==before+1
+        &&m_authorization->Allows("purchase-sales-invoices")&&PayrollContextCurrent(m_payrollGeneration);
+    m_observedAccessDeadline=active?m_accessDeadline:0;
+    m_payrollAuthorization={{"sequence",QString::number(++m_payrollObservationSequence)},
+        {"kind",active?requestedKind:QString("invalidated")},{"identity",active?identity:QJsonObject()},
+        {"authorizationBefore",QString::number(before)},{"authorizationAfter",QString::number(after)},
+        {"networkGeneration",QString::number(m_payrollGeneration)},{"active",active}};
+    emit PayrollAuthorizationObserved(m_payrollAuthorization);
+}
+
+void AccountClient::DenyPayrollAuthorization()
+{
+    const auto before=m_authorization->Revision();m_authorization->Deny();
+    ObservePayrollAuthorization("invalidated",before);
 }
 
 void AccountClient::InvalidatePayrollContext()
@@ -125,7 +158,7 @@ bool AccountClient::Save()
     QJsonObject persisted = m_state;
     if (!RememberPassword()) { persisted.remove("refresh_token"); persisted.remove("remembered_phone"); }
     if (m_store.Write(persisted)) return true;
-    InvalidatePayrollContext(); m_authorization->Deny(); m_access.clear();
+    InvalidatePayrollContext(); DenyPayrollAuthorization(); m_access.clear();
     m_message = QStringLiteral("无法安全保存登录凭证。请检查当前 Windows 用户的磁盘和文件权限，再重新打开软件。");
     m_started = false;
     emit Changed(); return false;
@@ -140,7 +173,7 @@ void AccountClient::SetRememberPassword(bool remember)
 void AccountClient::Fail(const QString& code, bool clearSession)
 {
     InvalidatePayrollContext();
-    m_authorization->Deny();
+    DenyPayrollAuthorization();
     if (clearSession) {
         if (!m_runUsername.isEmpty()) m_loggedOut = true;
         m_access.clear(); m_support.clear(); m_info = QJsonObject(); m_state.remove("refresh_token");
@@ -194,7 +227,7 @@ void AccountClient::Login(const QString& username, const QString& password, cons
     QJsonObject data {{"phone", username}, {"password", password},
         {"installation_id", m_state.value("installation_id")}, {"device_secret", m_state.value("device_secret")},
         {"device_name", deviceName.trimmed()}, {"client_version", QCoreApplication::applicationVersion()}};
-    m_authorization->Deny(); m_info = QJsonObject(); m_access.clear(); m_support.clear();
+    DenyPayrollAuthorization(); m_info = QJsonObject(); m_access.clear(); m_support.clear();
     m_state.remove("refresh_token"); if (!Save()) return;
     m_expectedPhone = username;
     m_pendingPassword = password;
@@ -218,6 +251,9 @@ void AccountClient::Send(const QString& action, const QString& path, const QJson
     if (!get && body.size() > 65536) { Fail("request_too_large"); return; }
     if (m_clock.elapsed() < m_retryDeadline) { Fail("rate_limited"); return; }
     m_requestClock.restart();
+    if(action=="me"){
+        m_meAuthorizationRevision=m_authorization->Revision();m_meObservationSequence=m_payrollObservationSequence;m_meGeneration=m_payrollGeneration;
+    }
     m_message = action == "login" ? QStringLiteral("正在登录…") : QStringLiteral("正在连接账号服务…");
     QByteArray credential;
     if (action == "me" || action == "logout") credential = m_access;
@@ -258,7 +294,7 @@ void AccountClient::Logout()
 {
     if (Busy() || (!HasSession() && m_support.isEmpty())) return;
     InvalidatePayrollContext();
-    m_authorization->Deny();
+    DenyPayrollAuthorization();
     m_state.remove("refresh_token");
     if (!Save()) return;
     // Local sign-out always completes, even during a server retry window.
@@ -362,7 +398,10 @@ void AccountClient::Finished(const QString& action)
         Send("me", "/api/v2/session", QJsonObject(), true); return;
     }
     if (action == "me") {
-        m_authorization->Deny();
+        // Parse a complete temporary result before deciding whether this is a
+        // continuous renewal. Every rejected or changed result keeps the Deny
+        // path; an old response never re-grants after its request was invalidated.
+        if(!m_started||m_loggedOut||m_meGeneration!=m_payrollGeneration){DenyPayrollAuthorization();emit Changed();return;}
         const QJsonObject entitlement = data.value("entitlement").toObject();
         const QDateTime server = Date(data.value("server_time"));
         const QDateTime end = Date(entitlement.value("expires_at"));
@@ -372,35 +411,65 @@ void AccountClient::Finished(const QString& action)
             || data.value("device_limit").toInt() != 2 || !Phone(data.value("username").toString())
             || (!m_expectedPhone.isEmpty() && m_expectedPhone != data.value("username").toString())
             || !data.value("devices").isArray() || data.value("devices").toArray().size() > 2) {
+            DenyPayrollAuthorization();
             Fail("invalid_response", true); return;
         }
-        if (m_info.value("account_id") != data.value("account_id")
-            || m_info.value("authorization_revision") != data.value("authorization_revision")
-            || m_info.value("status") != data.value("status")) InvalidatePayrollContext();
-        m_info = data;
         if (!m_runUsername.isEmpty() && m_runUsername != data.value("username").toString()) {
+            DenyPayrollAuthorization();
             Fail("invalid_response", true); return;
         }
+        const QString status = data.value("status").toString();
+        const bool active=status=="active"&&data.value("can_start_work").toBool();
+        const bool validEntitlement=(!entitlement.value("starts_at").isNull()?start.isValid():true)
+            &&(!entitlement.value("expires_at").isNull()?end.isValid():true)
+            &&(!start.isValid()||server>=start)&&(!end.isValid()||server<end)&&entitlement.value("modules").isArray();
+        QSet<QString> modules;bool moduleFieldsValid=entitlement.value("modules").isArray();
+        const QSet<QString> known {"financial-statements", "purchase-sales-invoices", "smart-tax", "tax-library", "contract-library"};
+        for(const auto value:entitlement.value("modules").toArray()){
+            if(known.contains(value.toString()))modules.insert(value.toString());
+            else moduleFieldsValid=false;
+        }
+        const auto permissions=PayslipAuthorizationContext::Revision(data.value("authorization_revision"));
+        QJsonObject identity;
+        if(!permissions.isEmpty()&&moduleFieldsValid&&!QUuid(DeviceId()).isNull())
+            identity={{"ownerHash",PayslipAuthorizationContext::Hash(accountId)},{"deviceHash",PayslipAuthorizationContext::Hash(DeviceId())},
+                {"permissionsRevision",permissions},{"modules",PayslipAuthorizationContext::Modules(modules)}};
+        const auto rawBefore=m_authorization->Revision();const auto observedBefore=m_payrollObservationSequence;
+        const bool sameAccount=m_info.value("account_id")==data.value("account_id")
+            &&m_info.value("authorization_revision")==data.value("authorization_revision")&&m_info.value("status")==data.value("status");
+        bool renewal=active&&validEntitlement&&!identity.isEmpty()&&sameAccount
+            &&m_payrollAuthorization.value("active").toBool()&&m_payrollAuthorization.value("identity").toObject()==identity
+            &&m_payrollAuthorization.value("authorizationAfter").toString()==QString::number(rawBefore)
+            &&m_meAuthorizationRevision==rawBefore&&m_meObservationSequence==observedBefore
+            &&m_observedAccessDeadline>m_clock.elapsed()&&m_authorization->Allows("purchase-sales-invoices")
+            &&PayrollContextCurrent(m_payrollGeneration)
+            &&qMin<qint64>(150000,end.isValid()?server.msecsTo(end):150000)-m_requestClock.elapsed()>0;
+        if(!renewal)DenyPayrollAuthorization();
+        if(!sameAccount||m_payrollAuthorization.value("identity").toObject()!=identity)InvalidatePayrollContext();
+        m_info=data;
         m_runUsername = data.value("username").toString();
         if (m_state.value("remembered_phone").toString() != m_runUsername) {
             m_state.insert("remembered_phone", m_runUsername);
             if (!Save()) return;
         }
-        const QString status = data.value("status").toString();
-        if (status != "active" || !data.value("can_start_work").toBool()) { Fail(status); return; }
-        if ((!entitlement.value("starts_at").isNull() && !start.isValid())
-            || (!entitlement.value("expires_at").isNull() && !end.isValid())
-            || (start.isValid() && server < start) || (end.isValid() && server >= end)
-            || !entitlement.value("modules").isArray()) { Fail("invalid_response", true); return; }
-        QSet<QString> modules;
-        const QSet<QString> known {"financial-statements", "purchase-sales-invoices", "smart-tax", "tax-library", "contract-library"};
-        for (const auto value : entitlement.value("modules").toArray()) if (known.contains(value.toString())) modules.insert(value.toString());
+        if(!active){Fail(status);return;}
+        if(!validEntitlement){Fail("invalid_response",true);return;}
+        // A synchronous observer or a monotonic expiry may have invalidated the
+        // old grant while a protected local save was in progress.
+        if(renewal&&(m_authorization->Revision()!=rawBefore||m_payrollObservationSequence!=observedBefore
+            ||!m_authorization->Allows("purchase-sales-invoices")||m_observedAccessDeadline<=m_clock.elapsed())){
+            DenyPayrollAuthorization();renewal=false;
+        }
         // This stage is online-only. A short, monotonic freshness window is
         // bounded by server entitlement expiry; changing Windows time adds no time.
-        m_authorization->Grant(modules, qMin<qint64>(150000, end.isValid() ? server.msecsTo(end) : 150000) - m_requestClock.elapsed());
+        const auto window=qMin<qint64>(150000,end.isValid()?server.msecsTo(end):150000)-m_requestClock.elapsed();
+        if(renewal&&window<=0){DenyPayrollAuthorization();renewal=false;}
+        const auto grantBefore=m_authorization->Revision();
+        m_authorization->Grant(modules,window);
         const QString kind = data.value("authorization_kind").toString() == "trial" ? QStringLiteral("试用") : QStringLiteral("使用");
         m_message = end.isValid() ? QStringLiteral("已登录，%1有效至 %2。财务文件与报告保存在本机。").arg(kind, end.toLocalTime().toString("yyyy-MM-dd HH:mm"))
                                  : QStringLiteral("已登录，沿用历史授权，持续联网核验。财务文件与报告保存在本机。");
+        ObservePayrollAuthorization(renewal?QString("verified_renewal"):QString("verified_initial"),renewal?rawBefore:grantBefore,identity);
     }
     emit Changed();
 }

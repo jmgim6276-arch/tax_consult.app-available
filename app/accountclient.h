@@ -40,11 +40,13 @@ public:
     PayslipMailTransport* PayrollRequest(PayslipWireRequest request, QObject* parent);
     quint64 PayrollGeneration() const { return m_payrollGeneration; }
     bool PayrollContextCurrent(quint64 generation) const;
+    QJsonObject PayrollAuthorizationContext() const;
     static QString StateDirectory(const QUrl& origin);
 signals:
     void Changed();
     void Registered(const QString& phone);
     void FeedbackFinished(bool success, const QString& message);
+    void PayrollAuthorizationObserved(const QJsonObject& observation);
 private:
     void Send(const QString& action, const QString& path, const QJsonObject& data = QJsonObject(), bool get = false);
     void Finished(const QString& action);
@@ -52,6 +54,11 @@ private:
     bool Save();
     void Refresh();
     void InvalidatePayrollContext();
+    void DenyPayrollAuthorization();
+    void ObservePayrollAuthorization(const QString& kind,quint64 before,const QJsonObject& identity=QJsonObject());
+    quint64 m_payrollObservationSequence=0,m_meAuthorizationRevision=0,m_meObservationSequence=0,m_meGeneration=0;
+    qint64 m_observedAccessDeadline=0;
+    QJsonObject m_payrollAuthorization;
     quint64 m_payrollGeneration = 1;
     QSet<PayslipMailTransport*> m_payrollRequests;
     QUrl m_origin;
