@@ -2,6 +2,7 @@
 #include "workauthorization.h"
 #include "payslipservice.h"
 #include "payslipmaileditor.h"
+#include "paysliptaskview.h"
 #include "invoicebatchcompletion.h"
 #include <QtWidgets>
 #include <QJsonDocument>
@@ -36,27 +37,27 @@ public:
         auto* notice=new QLabel(QStringLiteral("注意：支持.xls/.xlsx，文件不能加密；首行标题、一行一位员工，默认首个可见工作表。姓名/邮箱可按标题识别或手动选择；附件列独立选择，请逐人预览。"),this);notice->setObjectName("payslipImportNotice");notice->setWordWrap(true);root->addWidget(notice);
         auto* actions=new QHBoxLayout;root->addLayout(actions);preview=Button(actions,"预览工资条","payslipPreview");exportFiles=Button(actions,"导出工资条","payslipExport");send=Button(actions,"发送邮件","payslipSend");cancel=Button(actions,"取消发送","payslipCancel");actions->addStretch();
         status=new QLabel(QStringLiteral("请选择 .xls 或 .xlsx 文件；首行标题，一行一位员工。"),this);status->setWordWrap(true);status->setTextFormat(Qt::PlainText);status->setObjectName("payslipStatus");root->addWidget(status);
+        task=new PayslipTaskView(this);root->addWidget(task);task->changed=[this](const QJsonObject& result){ApplyTask(result);Refresh();};
         connect(import,&QPushButton::clicked,this,[this]{const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("选择工资条文件"),QString(),"Excel (*.xlsx *.xls)");if(!path.isEmpty())Load(path);});
         connect(clear,&QPushButton::clicked,this,[this]{if(Busy())return;++epoch;book={};ResetMail();columns.clear();shown.clear();grid->clear();grid->setRowCount(0);sheets->clear();Refresh();status->setText(QStringLiteral("本批已清空。"));});
         connect(sheets,static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),this,[this](int){if(!loading)ChooseMapping();});
         connect(display,&QPushButton::clicked,this,[this]{ChooseColumns(false);});connect(attach,&QPushButton::clicked,this,[this]{ChooseColumns(true);});
         connect(settings,&QPushButton::clicked,this,[this]{CheckService(true);});
         connect(preview,&QPushButton::clicked,this,[this]{Preview();});connect(exportFiles,&QPushButton::clicked,this,[this]{Export();});connect(send,&QPushButton::clicked,this,[this]{Send();});
-        connect(cancel,&QPushButton::clicked,this,[this]{if(!taskId.isEmpty()||!taskKey.isEmpty())Call("cancel",TaskQuery(),[this](const QJsonObject& r,const QString& e){ApplyTask(r,e);});});
+        connect(cancel,&QPushButton::clicked,task,[this]{task->Cancel();});
         connect(grid,&QTableWidget::itemChanged,this,[this](QTableWidgetItem* item){if(!loading){++epoch;if(item->column()==2||item->column()==3)ValidateRows();else UpdateMailValidation();}});
         connect(grid,&QTableWidget::cellDoubleClicked,this,[this](int,int col){if(col!=2&&col!=3)Preview();});
         auto changed=[this]{++epoch;UpdateMailValidation();};connect(company,&QLineEdit::textChanged,this,changed);connect(subject,&QLineEdit::textChanged,this,changed);connect(body,&QPlainTextEdit::textChanged,this,changed);connect(month,&QDateEdit::dateChanged,this,changed);connect(displayName,&QLineEdit::textChanged,this,changed);
         timer=new QTimer(this);connect(timer,&QTimer::timeout,this,[this]{
             if(!Allowed() || (process && revision!=auth->Revision())){StopWorker();if(dialog)dialog->reject();serviceReady=false;Refresh();}
-            if(!book.isEmpty()&&auth&&loadedRevision!=auth->Revision()){book={};grid->setRowCount(0);loadedRevision=0;taskId.clear();taskKey.clear();pending={};status->setText(QStringLiteral("账号授权已变化，请重新导入工资表。"));}
-            if((!taskId.isEmpty()||!taskKey.isEmpty())&&!networkBusy&&Allowed()&&(!pollClock.isValid()||pollClock.elapsed()>3000)){pollClock.restart();Call("query",TaskQuery(),[this](const QJsonObject& r,const QString& e){ApplyTask(r,e);});}
+            if(!book.isEmpty()&&auth&&loadedRevision!=auth->Revision()){book={};grid->setRowCount(0);loadedRevision=0;task->Invalidate();status->setText(QStringLiteral("账号授权已变化，请重新导入工资表。"));}
         });timer->start(500);Refresh();
     }
     ~PayslipPanel(){StopWorker();}
-    void SetAuthorization(WorkAuthorization* value){if(auth!=value){++epoch;StopWorker();book={};grid->setRowCount(0);}auth=value;Refresh();}
+    void SetAuthorization(WorkAuthorization* value){if(auth!=value){++epoch;StopWorker();book={};grid->setRowCount(0);}auth=value;task->SetAuthorization(value);Refresh();}
     void SetRuntime(const QString& value){runtime=value;}
-    void SetService(PayslipService* value){service=value;CheckService(false);}
-    bool Busy() const{return process||networkBusy||!taskId.isEmpty()||!taskKey.isEmpty();}
+    void SetService(PayslipService* value){++epoch;service=value;task->SetDispatch(value?PayslipTaskView::Dispatch([this](const QString& action,const QJsonObject& data,const PayslipService::Reply& done){Call(action,data,done);}):PayslipTaskView::Dispatch());CheckService(false);}
+    bool Busy() const{return process||networkBusy||task->Busy();}
     void Load(const QString& path){
         if(Busy()||!Allowed())return;const auto frozen=Capture();
         if(!book.isEmpty() && QMessageBox::question(this,QStringLiteral("替换当前工资表"),QStringLiteral("重新导入将替换本批数据，是否继续？"))!=QMessageBox::Yes)return;
@@ -78,12 +79,12 @@ private:
     }
     void StopWorker(){if(process){auto* old=process;process=nullptr;old->disconnect(this);old->kill();old->waitForFinished(1000);old->deleteLater();}CloseJob();}
     WorkAuthorization* auth=nullptr;QString runtime;PayslipService* service=nullptr;QJsonObject book;QList<int> columns,shown;int nameColumn=-1,emailColumn=-1;bool loading=false,networkBusy=false,serviceReady=false;quint64 revision=0,loadedRevision=0;
-    QProcess* process=nullptr;QTemporaryDir staging;QPointer<QDialog> dialog;QTimer* timer;QString taskId,taskKey;QJsonObject pending;QElapsedTimer pollClock;QTableWidget* grid;QComboBox* sheets;PayslipMailEditor* mailEditor;QLineEdit *company,*subject,*displayName;QString senderAddress,senderRevision;QDateEdit* month;QPlainTextEdit* body;QLabel *status,*sender;QPushButton *import,*clear,*preview,*exportFiles,*send,*cancel;
+    QProcess* process=nullptr;QTemporaryDir staging;QPointer<QDialog> dialog;QTimer* timer;PayslipTaskView* task;QTableWidget* grid;QComboBox* sheets;PayslipMailEditor* mailEditor;QLineEdit *company,*subject,*displayName;QString senderAddress,senderRevision;QDateEdit* month;QPlainTextEdit* body;QLabel *status,*sender;QPushButton *import,*clear,*preview,*exportFiles,*send,*cancel;
     QPushButton* Button(QHBoxLayout* row,const char* label,const char* name){auto* b=new QPushButton(QString::fromUtf8(label),this);b->setObjectName(name);row->addWidget(b);return b;}
     bool Allowed() const{return auth&&auth->Allows("purchase-sales-invoices");}
     QJsonObject Sheet() const{const auto all=book["sheets"].toArray();return sheets->currentIndex()>=0&&sheets->currentIndex()<all.size()?all[sheets->currentIndex()].toObject():QJsonObject();}
     QStringList Headers() const{QStringList h;for(const auto& v:Sheet()["headers"].toArray())h<<v.toString();return h;}
-    void Refresh(){const bool enabled=Allowed()&&!Busy();import->setEnabled(enabled);clear->setEnabled(enabled&&!book.isEmpty());sheets->setEnabled(enabled);preview->setEnabled(enabled&&grid->rowCount()>0);exportFiles->setEnabled(enabled&&grid->rowCount()>0);send->setEnabled(enabled&&serviceReady&&grid->rowCount()>0);cancel->setEnabled(Allowed()&&(!taskId.isEmpty()||!taskKey.isEmpty())&&!networkBusy);grid->setEnabled(enabled);mailEditor->setEnabled(enabled);}
+    void Refresh(){const bool enabled=Allowed()&&!Busy();import->setEnabled(enabled);clear->setEnabled(enabled&&!book.isEmpty());sheets->setEnabled(enabled);preview->setEnabled(enabled&&grid->rowCount()>0);exportFiles->setEnabled(enabled&&grid->rowCount()>0);send->setEnabled(enabled&&serviceReady&&grid->rowCount()>0);cancel->setEnabled(task->CanCancel()&&!networkBusy);grid->setEnabled(enabled);mailEditor->setEnabled(enabled);}
     void Error(const QString& text){status->setText(text);auto* box=new QMessageBox(QMessageBox::Warning,QStringLiteral("工资条处理未完成"),text,QMessageBox::Ok,this);box->setTextFormat(Qt::PlainText);box->setAttribute(Qt::WA_DeleteOnClose);box->open();dialog=box;}
     void Run(QJsonObject request,const std::function<void(const QJsonObject&)>& done){RunFrozen(request,Capture(),done);}
     void RunFrozen(QJsonObject request,const Snapshot& frozen,const std::function<void(const QJsonObject&)>& done){
@@ -138,12 +139,14 @@ private:
 
     void ShowSenderSettings(){auto* b=new QMessageBox(QMessageBox::Information,QStringLiteral("发件邮箱设置"),sender->text()+QStringLiteral("\n系统管理员负责配置发件地址和额度，客户端不保存邮箱密码。"),QMessageBox::Ok,this);b->setObjectName("payslipSenderDialog");b->setTextFormat(Qt::PlainText);b->setAttribute(Qt::WA_DeleteOnClose);b->open();dialog=b;}
     void CheckService(bool show){
+        if(networkBusy||task->Working()){status->setText(QStringLiteral("正在核对工资条任务，请稍候再查看发件设置。"));return;}
         if(!service){serviceReady=false;senderAddress.clear();senderRevision.clear();sender->setText(QStringLiteral("系统统一邮箱：服务尚未配置"));if(show)ShowSenderSettings();Refresh();return;}
         Call("status",{},[this,show](const QJsonObject& r,const QString& e){
             const auto address=r["sender"].toString(),version=r["senderRevision"].toString();
             if(senderAddress!=address||senderRevision!=version){++epoch;senderAddress=address;senderRevision=version;}
             serviceReady=e.isEmpty()&&r["available"].toBool()&&Email(address);
             sender->setText(QStringLiteral("系统统一邮箱：%1 · %2").arg(Email(address)?address:QStringLiteral("尚未配置"),serviceReady?QStringLiteral("连接可用"):r["message"].toString(QStringLiteral("服务尚未配置或未通过验证"))));if(show)ShowSenderSettings();
+            if(!task->Busy())task->Recover();
         });
     }
 
@@ -165,12 +168,11 @@ private:
             details<<QStringLiteral("排除记录：\n")+(reasons.isEmpty()?QStringLiteral("本批没有排除记录。"):reasons.join('\n'));
             confirm.setInformativeText(QStringLiteral("展开详情可逐人核对收件人、成文标题与正文、附件名称及字段。"));confirm.setDetailedText(details.join(QStringLiteral("\n\n----------------\n\n")));confirm.setButtonText(QMessageBox::Yes,QStringLiteral("确认发送"));confirm.setButtonText(QMessageBox::No,QStringLiteral("返回核对"));confirm.setDefaultButton(QMessageBox::No);dialog=&confirm;
             if(confirm.exec()!=QMessageBox::Yes||!Current(checked))return;
-            pending=QJsonObject{{"messages",r["messages"]},{"displayName",displayName->text().trimmed()},{"senderRevision",senderRevision},{"sender",senderAddress}};
-            const QByteArray stable=QJsonDocument(pending).toJson(QJsonDocument::Compact);pending["key"]=QString::fromLatin1(QCryptographicHash::hash(stable,QCryptographicHash::Sha256).toHex());taskKey=pending["key"].toString();
-            Call("submit",pending,[this](const QJsonObject& result,const QString& error){if(!error.isEmpty()){status->setText(QStringLiteral("提交结果待确认，请勿重新发送。"));return;}taskId=result["id"].toString();ApplyTask(result,{});});
+            QJsonObject pending{{"messages",r["messages"]},{"displayName",displayName->text().trimmed()},{"senderRevision",senderRevision},{"sender",senderAddress}};
+            const QByteArray stable=QJsonDocument(pending).toJson(QJsonDocument::Compact);pending["key"]=QString::fromLatin1(QCryptographicHash::hash(stable,QCryptographicHash::Sha256).toHex());
+            task->Submit(pending,r["previews"].toArray());
         });
     }
 
-    QJsonObject TaskQuery()const{return taskId.isEmpty()?QJsonObject{{"key",taskKey}}:QJsonObject{{"id",taskId}};}
-    void ApplyTask(const QJsonObject& r,const QString& error){if(!error.isEmpty()){status->setText(QStringLiteral("正在恢复发送状态，暂勿重复发送。"));return;}if(!r["id"].toString().isEmpty())taskId=r["id"].toString();int count=0;for(const auto& v:r["items"].toArray()){const auto m=v.toObject();for(int row=0;row<grid->rowCount();++row)if(grid->item(row,1)->text().toInt()==m["sourceRow"].toInt()){const QString state=m["state"].toString();const QMap<QString,QString> labels{{"queued",QStringLiteral("排队中")},{"sending",QStringLiteral("发送中")},{"accepted",QStringLiteral("已提交邮箱服务")},{"failed",QStringLiteral("发送失败")},{"unknown",QStringLiteral("结果待确认")},{"cancelled",QStringLiteral("已取消")}};grid->item(row,5)->setText(labels.value(state,QStringLiteral("结果待确认")));if(state=="accepted")++count;}}status->setText(QStringLiteral("系统邮箱已接收%1封；接受投递不代表员工已收到或阅读。").arg(count));if(r["complete"].toBool()){taskId.clear();taskKey.clear();pending={};}}
+    void ApplyTask(const QJsonObject& r){loading=true;for(const auto& v:r["items"].toArray()){const auto m=v.toObject();for(int row=0;row<grid->rowCount();++row)if(grid->item(row,1)->text().toInt()==m["sourceRow"].toInt()){const QMap<QString,QString> labels{{"queued",QStringLiteral("排队中")},{"sending",QStringLiteral("发送中")},{"accepted",QStringLiteral("已提交邮箱服务")},{"failed",QStringLiteral("发送失败")},{"unknown",QStringLiteral("结果待核对")},{"cancelled",QStringLiteral("已取消")}};grid->item(row,5)->setText(labels.value(m["state"].toString(),QStringLiteral("结果待核对")));}}loading=false;}
 };

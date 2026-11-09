@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条私有任务页面阶段（整体目标继续）
+
+独立分支 `codex/payslip-task-ui-20261109`，base/源码回退 `386ef1e9cf03721f5f5e0b8eb8524c59deabf56f`，检查点 `checkpoint/20261109-payslip-task-ui`，Draft叠 `codex/payslip-mail-v2-20261109` / PR187，关联同一[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。协调允许仅Panel/私有Service必要兼容/worker冻结字段/tests/docs，本阶段实际只改Panel、新私有任务视图与构建登记/tests/docs；没有带入PR190会话观察候选，没有修改AccountClient、WorkAuthorization、MainWindow或analysisworkspace。严格沿用实际Revision变化即清空输入与私有任务视图。
+
+新增PayslipTaskView承接恢复查询、完整批次计数/逐项结果、最多20次且120秒的自动查询预算、手动继续查询、停止本地查询、显式确认取消、选择明确失败项重试、显式结束已核对终态记录。停止查询不发cancel；恢复只发recover/query，不提交或重发。取消携带confirmed/expectedRevision；重试携带所选来源行、confirmed/expectedRevision，使用原批冻结的收件人/成文/附件名与字段详情确认；unknown不能选择重试，也不能作为普通完成清除。所有终态须显式结束，无unknown且无待核对操作才允许关闭；计数来自服务完整结果，不从当前工资表可见行累加。网络查询失败即暂停自动查询，保留原标识手动核对；提交未知先查询原任务。
+
+Qt5.9/MinGW5.3 Release编译及私有页面测试实际23P/0F/0skip，含原14项与9项任务场景：无需工资表恢复60项、查询预算/手动继续、暂停不取消、仅失败项冻结详情重试、unknown保留、确认取消revision、确认期间撤权/迟到查询、网络错误暂停、权限变化后立即手动查询不能认领旧内容。首次22P后补最后一项并重跑23P。证据外部 `paseo/artifacts/payslip-task-ui-20261109/panel-dc0bc08a95`；机械detector输出[]。未改worker，13P仍属386历史证据，不冒称本次重跑。
+
+未验与待办：独立两轴新阶段审查、原生新布局视觉验收、现代Service实际UI联调/装配与新完整包。重启恢复没有原冻结草稿时禁止重试；原稿重新导入及纯核对绑定入口仍待下一阶段，不能视为已完成。PR188/190未取得的独立Spec结论保持原限制，不由本UI阶段倒填。SMTP/安全配置由后台独立续做，无真实凭据、连接/认证/发信、部署或新增截图；工资条历史6图/票据36图预算不重置。无新增流程规范。
+
+本树继承旧独立工资条UI，仅用02历史包作为测试runtime；当前协调唯一完整包仍 `Caishui_20261106_window_assets_01` / 5570项，Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9、EXEb47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b。该包未修改，尚无新产品交付。下一步固定本UI检查点/PR并独立复核，再补原稿核对恢复能力及协调最小现代装配；不复制整套旧workspace。
+
 ## 2026-11-09 工资条邮件 v2 合同边界对齐阶段
 
 关联 [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126) / [PR187](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/187)。本续点 `checkpoint/20261109-payslip-mail-boundaries`，base/源码回退 `12841cd3a3d0490f047b46e148895f560455a790`。保持同一私有编辑/worker范围：最终完整附件名同时满足160字符/240 UTF8字节，长公司/姓名均保留部分并保留唯一来源行后缀；预览、导出及发信草稿用同一文件名。文件名控制字符替换，模板/成文控制字符校验与合同一致，正文换行统一LF；邮件点原子及域名标签边界提前校验。错误邮件仍不阻止本地附件导出。
