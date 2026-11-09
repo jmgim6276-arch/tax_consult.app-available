@@ -174,5 +174,5 @@ private:
         });
     }
 
-    void ApplyTask(const QJsonObject& r){loading=true;for(const auto& v:r["items"].toArray()){const auto m=v.toObject();for(int row=0;row<grid->rowCount();++row)if(grid->item(row,1)->text().toInt()==m["sourceRow"].toInt()){const QMap<QString,QString> labels{{"queued",QStringLiteral("排队中")},{"sending",QStringLiteral("发送中")},{"accepted",QStringLiteral("已提交邮箱服务")},{"failed",QStringLiteral("发送失败")},{"unknown",QStringLiteral("结果待核对")},{"cancelled",QStringLiteral("已取消")}};grid->item(row,5)->setText(labels.value(m["state"].toString(),QStringLiteral("结果待核对")));}}loading=false;}
+    void ApplyTask(const QJsonObject& r){loading=true;for(const auto& v:r["items"].toArray()){const auto m=v.toObject();for(int row=0;row<grid->rowCount();++row)if(grid->item(row,1)->text().toInt()==m["sourceRow"].toInt())grid->item(row,5)->setText(PayslipTaskStateLabel(m["state"].toString()));}loading=false;}
 };

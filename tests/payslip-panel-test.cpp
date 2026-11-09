@@ -81,6 +81,16 @@ private slots:
         view.SetDispatch([&](const QString&,const QJsonObject&,const PayslipService::Reply& reply){++requests;reply(Task({"queued"}),{});});view.Submit(Draft(),{});QCOMPARE(requests,1);
         auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);view.findChild<QPushButton*>("payslipTaskQuery")->click();QCOMPARE(requests,1);QTest::qWait(300);QVERIFY(!view.Busy());
     }
+    void definitiveSubmitRefusalReleasesOnlyWithAllExplicitFlags() {
+        WorkAuthorization auth(false);
+        const QJsonObject known{{"definitiveFailure",true},{"queryRequired",false},{"recoveryRequired",false}};
+        for(int missing=-1;missing<3;++missing){
+            PayslipTaskView view;view.SetAuthorization(&auth);auto flags=known;
+            if(missing>=0)flags.remove(QStringList{"definitiveFailure","queryRequired","recoveryRequired"}[missing]);
+            view.SetDispatch([&](const QString&,const QJsonObject&,const PayslipService::Reply& reply){reply(flags,QStringLiteral("发件设置已变化"));});view.Submit(Draft(),{});
+            QCOMPARE(view.Busy(),missing>=0);QVERIFY(!view.CanCancel());
+        }
+    }
     void templateUnicodeAliasesAndSinglePass() {
         QString error;const QMap<QString,QString> values{{QStringLiteral("姓名"),QStringLiteral("甲（公司名称）")},{QStringLiteral("公司名称"),QStringLiteral("合成公司")},{QStringLiteral("工资所属月份"),QStringLiteral("2026年11月")}};
         QCOMPARE(PayslipMailEditor::Expand(QStringLiteral("{姓名}(工资所属月份)（公司名称）"),values,50,QStringLiteral("邮件标题"),&error,true),QStringLiteral("甲（公司名称）2026年11月合成公司"));QVERIFY(error.isEmpty());

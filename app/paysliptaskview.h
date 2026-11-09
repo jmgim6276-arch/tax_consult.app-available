@@ -5,6 +5,11 @@
 #include <QJsonArray>
 #include <cmath>
 
+inline QString PayslipTaskStateLabel(const QString& state){
+    const QMap<QString,QString> labels{{"uploaded",QStringLiteral("附件已上传")},{"queued",QStringLiteral("排队中")},{"sending",QStringLiteral("发送中")},{"accepted",QStringLiteral("已提交邮箱服务")},{"failed",QStringLiteral("发送失败")},{"unknown",QStringLiteral("结果待核对")},{"cancelled",QStringLiteral("已取消")}};
+    return labels.value(state,QStringLiteral("结果待核对"));
+}
+
 // Owns only the current view and frozen confirmation details. Durable task
 // identity and all side effects remain the service's responsibility.
 class PayslipTaskView : public QWidget {
@@ -105,6 +110,10 @@ private:
         dispatch(action,data,[this,self,token,action](const QJsonObject& result,const QString& error){
             if(!self||!Current(token))return;working=false;
             if(!error.isEmpty()){
+                const bool noTask=action=="submit"&&result["definitiveFailure"].isBool()&&result["definitiveFailure"].toBool()
+                    &&result["queryRequired"].isBool()&&!result["queryRequired"].toBool()
+                    &&result["recoveryRequired"].isBool()&&!result["recoveryRequired"].toBool();
+                if(noTask){Invalidate();summary->setText(error+QStringLiteral("\n本次未创建发送任务，可修改后重新核对。"));Notify();return;}
                 valid=false;
                 if(action=="recover"&&!result["recoveryRequired"].toBool()&&id.isEmpty()&&key.isEmpty())active=false;else active=true;
                 if(action=="submit"&&(result["queryRequired"].toBool()||!result["definitiveFailure"].toBool())){
@@ -130,7 +139,7 @@ private:
             const auto item=value.toObject();const int row=table->rowCount();table->insertRow(row);
             QJsonObject message;for(const auto& entry:draft["messages"].toArray())if(entry.toObject()["sourceRow"]==item["sourceRow"])message=entry.toObject();
             const bool retryable=CanRetry()&&item["state"].toString()=="failed"&&item["retryAllowed"].toBool()&&!message.isEmpty();
-            const QStringList values{QString(),QString::number(item["sourceRow"].toInt()),message["name"].toString(),message["recipient"].toString(),State(item["state"].toString()),item["errorCode"].toString()};
+            const QStringList values{QString(),QString::number(item["sourceRow"].toInt()),message["name"].toString(),message["recipient"].toString(),PayslipTaskStateLabel(item["state"].toString()),item["errorCode"].toString()};
             for(int c=0;c<values.size();++c){auto* cell=new QTableWidgetItem(values[c]);cell->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);if(c==0&&retryable){cell->setFlags(cell->flags()|Qt::ItemIsUserCheckable);cell->setCheckState(Qt::Unchecked);}table->setItem(row,c,cell);}
         }
         table->blockSignals(false);
@@ -138,7 +147,6 @@ private:
             .arg(total).arg(counts["awaitingUpload"].toInt()+counts["uploaded"].toInt()+counts["queued"].toInt()).arg(counts["sending"].toInt()).arg(counts["accepted"].toInt()).arg(counts["failed"].toInt()).arg(counts["unknown"].toInt()).arg(counts["cancelled"].toInt())
             .arg(snapshot["recoveryRequired"].toBool()?QStringLiteral("结果或操作仍待核对，原任务会保留。"):snapshot["complete"].toBool()?QStringLiteral("核对后可结束本批。"):QString()));return true;
     }
-    static QString State(const QString& state){const QMap<QString,QString> labels{{"uploaded",QStringLiteral("附件已上传")},{"queued",QStringLiteral("排队中")},{"sending",QStringLiteral("发送中")},{"accepted",QStringLiteral("已提交邮箱服务")},{"failed",QStringLiteral("发送失败")},{"unknown",QStringLiteral("结果待核对")},{"cancelled",QStringLiteral("已取消")}};return labels.value(state,QStringLiteral("结果待核对"));}
     QString RetryDetails(const QJsonArray& rows)const{
         QStringList details;
         for(const auto& source:rows)for(const auto& entry:draft["messages"].toArray()){

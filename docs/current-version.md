@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条任务明确拒绝修正
+
+续点 `checkpoint/20261109-payslip-task-refusal`，base/源码回退 `7a3304d249a18336827664ccc745cee557f39419`，同一Issue126 / [Draft PR191](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/191)。Standards静读发现P2：提交在创建任务前已明确拒绝时，页面仍保留临时key、无法结束或重新编辑。本次仅在submit响应三个标志均为显式bool且definitiveFailure=true/queryRequired=false/recoveryRequired=false时释放本次本地占位，工资表和邮件输入保持供修正；缺任一标志或未知结果仍保留任务，不按错误文案猜测能否重发。两处状态中文映射统一，uploaded在工资表和任务明细均显示附件已上传。
+
+Qt5.9/MinGW5.3 Release实际24P/0F/0skip，新增明确拒绝三个标志的完整/逐一缺失场景；证据外部 `paseo/artifacts/payslip-task-ui-20261109/panel-cb7997049c`。文档门禁及diff-check通过。7a的Source checks42606339898 failure，原因尚未取得；新续点CI另核，未宣称通过。新UI-only Spec静态任务也在remote compact被自动安全审核拒绝，未取得结论，已停止该路径、不重试不换执行者；原文存外部review-limitation.json，前依赖188/190缺口继续保留。Standards修正续审待固定点。
+
+Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一5570项完整包/manifest/EXE身份仍下条；新包/截图/真实SMTP/部署均0。下一步固定本修正与Standards续审，再按协调允许的独立6d服务分支实现原稿纯绑定核对，随后私有Panel补入口；没有取得审查结论的阶段不冒称两轴闭环，现代共享装配仍另核。
+
 ## 2026-11-09 工资条私有任务页面阶段（整体目标继续）
 
 独立分支 `codex/payslip-task-ui-20261109`，base/源码回退 `386ef1e9cf03721f5f5e0b8eb8524c59deabf56f`，检查点 `checkpoint/20261109-payslip-task-ui`，Draft叠 `codex/payslip-mail-v2-20261109` / PR187，关联同一[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。协调允许仅Panel/私有Service必要兼容/worker冻结字段/tests/docs，本阶段实际只改Panel、新私有任务视图与构建登记/tests/docs；没有带入PR190会话观察候选，没有修改AccountClient、WorkAuthorization、MainWindow或analysisworkspace。严格沿用实际Revision变化即清空输入与私有任务视图。
