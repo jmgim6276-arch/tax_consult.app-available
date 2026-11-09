@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-09 报告中心体验优化内部测试交付
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，文档检查点checkpoint/20261109-report-ready-delivery，base/文档回退1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a。Runtime verified:1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a，普通business_engine独立内部02；manifest 7cbcd62d66cf8d8fe469a5dc6b1bd246082fa204cec35a73a4ced21a77af0191，EXE71f619aef0b3dace84d082d06d89d39760997b99aa4cadfd7ed672c321f12dc9。[固定凭证](evidence/report-center-ready-20261109/delivery.json)。
+
+上传即刻反馈、真实阶段、增量缓存、待确认自动蓝色弹窗、参数常驻、就绪章节选择、股权待填/本次排除已交独立测试入口。原生29P/1视觉skip，文案定向3P，最终02真实HTML/Word3P（9章37表34图，6张原表可编辑/全竖）。前后5577项校验、program/root health0及实际根启动响应主窗/关闭通过。六态视觉6张加1张文案补图已查看（5态沿8001109范围复用），1366×768/DPR1无外滚/底按钮可见；冻结helper/source绑定保留。
+
+桌面“报告中心体验优化测试_20261109_02/开始测试.lnk”，附匿名样表、说明、实际HTML/Word示例。小文件worker耗时基本持平；大表15000行980→444ms，不代表整次UI/生成耗时。统一外测入口未替换，不含独立1106密度修复，无账号/安装器/其他电脑/Word-WPS人工排版新验收。源码1f1c1e7 CI42574835211 success；本条文档CI另核。下一步用户试用反馈；无合并/发布/清理。详[实施与限制](report-center-ready-20261109.md)。
+
 ## 2026-11-09 未识别表格提示修正（最终候选待核）
 
 [PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，检查点checkpoint/20261109-report-review-copy，base/回退8001109ba6683fb5e1dc4bcc312971b7dab7e695。Runtime pending:checkpoint/20261109-report-review-copy，旧交付仍沿下条。首候选01前后5577项全验、实际HTML/Word3P（9章37表34图）、六态1366视觉已检查；仅发现未识别表格提示误称无待确认，修正一句文案并定向3P，产品/helper重编通过。下一步独立02包、该弹窗1张补图（本任务原6张保留，预计累计7）、实际导出及桌面入口。详[实施记录](report-center-ready-20261109.md)。
