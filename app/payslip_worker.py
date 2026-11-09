@@ -151,11 +151,30 @@ def read_book(path, parser=None):
 
 
 def email_valid(value):
-    return len(value) <= 254 and bool(re.fullmatch(r'[A-Za-z0-9.!#$%&\x27*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}', value)) and '..' not in value
+    return len(value) <= 254 and bool(re.fullmatch(r'[A-Za-z0-9!#$%&\x27*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&\x27*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}', value))
 
 
 def normalize_mail(value):
     return str(value).replace('\r\n', '\n').replace('\r', '\n')
+
+
+def mail_controls(value, single_line):
+    import unicodedata
+    return any((unicodedata.category(c) in ('Cc', 'Zl', 'Zp') if single_line
+                else (ord(c) < 32 and c not in '\n\t') or ord(c) == 127) for c in value)
+
+
+def attachment_filename(company, month, name, source_row):
+    # Bound the complete final name, including the unique row suffix. Trim both
+    # long identity parts so a Chinese company cannot hide the employee name.
+    clean = lambda value: re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f-\x9f]', '_', value)
+    parts = [clean(company), clean(name)]
+    def joined():
+        return '%s_%s_工资条_%s_%d.xlsx' % (parts[0], month, parts[1], source_row)
+    while len(joined()) > 160 or len(joined().encode('utf8')) > 240:
+        index = 0 if len(parts[0].encode('utf8')) >= len(parts[1].encode('utf8')) else 1
+        parts[index] = parts[index][:-1]
+    return joined()
 
 
 def expand_mail(template, mapping, maximum, label, single_line=False):
@@ -166,6 +185,8 @@ def expand_mail(template, mapping, maximum, label, single_line=False):
         raise ValueError(label + '模板超出%d字。' % (len(template) - maximum))
     if single_line and '\n' in template:
         raise ValueError('邮件标题不能换行。')
+    if mail_controls(template, single_line):
+        raise ValueError(label + '不能包含控制字符。')
     tokens = re.compile(r'\{([^{}]*)\}|（(\w+)）|\((\w+)\)')
     remainder = tokens.sub('', template)
     if '{' in remainder or '}' in remainder or re.search(r'[（(](?:姓名|工资所属月份|公司名称)', remainder):
@@ -178,6 +199,9 @@ def expand_mail(template, mapping, maximum, label, single_line=False):
     result = tokens.sub(replace, template)
     if single_line and ('\n' in result or '\r' in result):
         raise ValueError('邮件标题替换后不能包含换行。')
+    result = normalize_mail(result)
+    if mail_controls(result, single_line):
+        raise ValueError(label + '替换后不能包含控制字符。')
     if len(result) > maximum:
         raise ValueError(label + '替换后超出%d字。' % (len(result) - maximum))
     return result
@@ -212,7 +236,7 @@ def prepare(request):
     mail_errors = []
     raw_name = str(request.get('displayName', ''))
     if purpose != 'export':
-        if any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in raw_name):
+        if mail_controls(raw_name, True):
             mail_errors.append('发件显示名称不能包含换行或控制字符。')
         elif not display_name:
             mail_errors.append('请填写发件显示名称。')
@@ -263,7 +287,7 @@ def prepare(request):
             ws.fit_to_pages(1, 0)
             ws.print_area(0, 0, len(columns) + 1, 1)
         attachment = stream.getvalue()
-        filename = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', company + '_' + month + '_工资条_' + name)[:160] + '_' + key + '.xlsx'
+        filename = attachment_filename(company, month, name, row['sourceRow'])
         sha = hashlib.sha256(attachment).hexdigest()
         previews.append({'sourceRow': row['sourceRow'], 'fields': [[headers[col], values[col]] for col in columns]})
         messages.append({'sourceRow': row['sourceRow'], 'recipient': email, 'name': name,

@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条邮件 v2 合同边界对齐阶段
+
+关联 [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126) / [PR187](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/187)。本续点 `checkpoint/20261109-payslip-mail-boundaries`，base/源码回退 `12841cd3a3d0490f047b46e148895f560455a790`。保持同一私有编辑/worker范围：最终完整附件名同时满足160字符/240 UTF8字节，长公司/姓名均保留部分并保留唯一来源行后缀；预览、导出及发信草稿用同一文件名。文件名控制字符替换，模板/成文控制字符校验与合同一致，正文换行统一LF；邮件点原子及域名标签边界提前校验。错误邮件仍不阻止本地附件导出。
+
+Qt5.9/MinGW5.3 Release构建通过，私有panel/编辑逻辑14P/0F；worker13P/0F，真实嵌入Python3.8/i686同样13P。新增长中文文件名、同名行唯一后缀、三种用途文件名一致、控制字符及替换值测试。外部证据 `paseo/artifacts/payslip-mail-v2-20261109/boundary-qt.txt`、`boundary2-worker.stderr.txt`、`boundary2-python32.stderr.txt`；一次PowerShell传递嵌套引号的测试启动语法错误改为独立脚本重跑，原错误未算通过。无新产品截图、SMTP操作或新完整包。
+
+Runtime unchanged: `131d333f4cb1ca747dc6ec71d7508192326e34ed`（旧独立工资条本地包02历史产品）；本私有树未覆盖协调的唯一现代窗口包。下一步将本续点与现代账户服务适配共同核验，完整交付仍待后台联调、UI装配、独立包和受控真实测试。现代接入独立 PR188 / cd2c37d，二者没有通过复制旧workspace整合。
+
 ## 2026-11-09 工资条v2客户端复核修正（整体目标继续）
 
 Issue126 / Draft PR187，拟checkpoint/20261109-payslip-mail-confirmation，base/rollback2a5e9fe761cd6edefdaf152c2ce1287874838d06。2a5两轴Standards无硬违规，仅P3单行规则不宜绑定文案；Spec发现P2最终确认缺逐人冻结详情。现从已冻结worker messages/previews生成每人来源行、姓名、收件人、成文标题/正文、附件文件名/字段值与排除原因，确认框提供可滚动详情入口，不重读原始工资表；确认后仍复核快照。单行规则改为显式bool，不受本地化文案改变影响。

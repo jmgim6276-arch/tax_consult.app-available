@@ -20,7 +20,7 @@ public:
     static int Count(const QString& value) { return Normalize(value).toUcs4().size(); }
     static QString DisplayError(const QString& value) {
         const QString clean=value.trimmed();
-        for (QChar c:value) if(c.category()==QChar::Other_Control)
+        for (QChar c:value) if(c.category()==QChar::Other_Control||c.category()==QChar::Separator_Line||c.category()==QChar::Separator_Paragraph)
             return QStringLiteral("发件显示名称不能包含换行或控制字符。");
         if(clean.isEmpty()) return QStringLiteral("请填写发件显示名称。");
         if(Count(clean)>40) return QStringLiteral("发件显示名称超过40字，请缩短。");
@@ -34,6 +34,7 @@ public:
         if(singleLine && input.contains('\n')) {
             *error=QStringLiteral("邮件标题不能换行。"); return input;
         }
+        if(Controls(input,singleLine)){*error=label+QStringLiteral("不能包含控制字符。");return input;}
         // Parse the original template once: replacement values are never reparsed.
         const QRegularExpression token(QStringLiteral("\\{([^{}]*)\\}|（([\\p{L}\\p{N}_]+)）|\\(([\\p{L}\\p{N}_]+)\\)"));
         auto matches=token.globalMatch(input); int pos=0; QString out;
@@ -48,8 +49,9 @@ public:
         if(syntax.contains('{')||syntax.contains('}')||QRegularExpression(QStringLiteral("[（(](?:姓名|工资所属月份|公司名称)")).match(syntax).hasMatch()) { *error=QStringLiteral("变量括号不完整，请使用插入变量。"); return input; }
         if(singleLine&&(out.contains('\n')||out.contains('\r')))
             *error=QStringLiteral("邮件标题替换后不能包含换行。");
+        else if(Controls(out,singleLine)) *error=label+QStringLiteral("替换后不能包含控制字符。");
         else if(Count(out)>limit) *error=label+QStringLiteral("替换后超出%1字。").arg(Count(out)-limit);
-        return out;
+        return Normalize(out);
     }
 
     explicit PayslipMailEditor(QWidget* parent=nullptr):QWidget(parent) {
@@ -117,6 +119,13 @@ protected:
         return QWidget::eventFilter(watched,event);
     }
 private:
+    static bool Controls(const QString& value,bool singleLine){
+        for(QChar c:value){
+            if(singleLine&&(c.category()==QChar::Other_Control||c.category()==QChar::Separator_Line||c.category()==QChar::Separator_Paragraph))return true;
+            if(!singleLine&&((c.unicode()<32&&c!='\n'&&c!='\r'&&c!='\t')||c.unicode()==127))return true;
+        }
+        return false;
+    }
     QGridLayout* heading;QLabel *monthLabel,*subjectLabel,*subjectCount,*bodyCount,*validation;
     QWidget* subjectActions;QPushButton *subjectReset,*bodyReset;bool editingSubject=false;int arrangement=-1;
     void Arrange() {

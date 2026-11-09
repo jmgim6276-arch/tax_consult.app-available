@@ -37,6 +37,14 @@ private slots:
         QCOMPARE(editor.body->toPlainText(),QStringLiteral("保留的私人正文"));QCOMPARE(editor.company->text(),QStringLiteral("合成公司"));QCOMPARE(editor.displayName->text(),QStringLiteral("合成人事"));
         editor.subject->setFocus();QTest::qWait(10);editor.subject->setCursorPosition(0);editor.findChild<QPushButton*>("payslipInsertVariable0")->click();QVERIFY(editor.subject->text().startsWith(QStringLiteral("（姓名）")));
     }
+    void controlCharactersAreValidatedInTemplateAndEmployeeValues() {
+        QString error;QMap<QString,QString> values{{QStringLiteral("姓名"),QString("x")+QChar(0)}};
+        PayslipMailEditor::Expand(QStringLiteral("{姓名}"),values,50,QStringLiteral("标题"),&error,true);QVERIFY(error.contains(QStringLiteral("控制字符")));
+        error.clear();PayslipMailEditor::Expand(QString("body")+QChar(127),values,500,QStringLiteral("正文"),&error);QVERIFY(error.contains(QStringLiteral("控制字符")));
+        error.clear();QCOMPARE(PayslipMailEditor::Expand(QString("a\r\nb\tc"),values,500,QStringLiteral("正文"),&error),QString("a\nb\tc"));QVERIFY(error.isEmpty());
+        error.clear();PayslipMailEditor::Expand(QString("a\tb"),values,50,QStringLiteral("标题"),&error,true);QVERIFY(!error.isEmpty());
+        QVERIFY(!PayslipMailEditor::DisplayError(QString("HR")+QChar(0x2028)).isEmpty());
+    }
     void badMailStillExportsAndLaterRowIsValidated() {
         WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
         auto* grid=panel.findChild<QTableWidget*>("payslipTable");QTRY_COMPARE_WITH_TIMEOUT(grid->rowCount(),2,15000);panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));panel.findChild<QLineEdit*>("payslipDisplayName")->setText(QStringLiteral("合成人事"));

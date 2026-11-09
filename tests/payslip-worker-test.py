@@ -172,6 +172,36 @@ class PayslipTest(unittest.TestCase):
         for display in ['', '名'*41, '名称\r\nBcc:injection', 'x\x7f']:
             with self.assertRaises(ValueError):m.prepare(dict(self.request(),displayName=display))
 
+    def test_complete_filename_bounds_preserve_identity_and_unique_row(self):
+        req = dict(self.request(), company='公司'*60, selected=[2,3], subject='工资条', body='请查收。',
+                   edits={'2': {'name':'员工'*60}, '3': {'name':'员工'*60}})
+        sent = m.prepare(req)['messages']
+        preview = m.prepare(dict(req,purpose='preview'))['messages']
+        exported = m.prepare(dict(req,purpose='export'))['messages']
+        self.assertNotEqual(sent[0]['filename'], sent[1]['filename'])
+        for index, item in enumerate(sent):
+            filename = item['filename']
+            self.assertLessEqual(len(filename),160)
+            self.assertLessEqual(len(filename.encode('utf8')),240)
+            self.assertIn('公司',filename)
+            self.assertIn('员工',filename)
+            self.assertTrue(filename.endswith('_%d.xlsx' % item['sourceRow']))
+            self.assertEqual(filename,preview[index]['filename'])
+            self.assertEqual(filename,exported[index]['filename'])
+        for bad in ['.alice@example.invalid','alice.@example.invalid','a@-bad.example','a@bad-.example']:
+            self.assertFalse(m.email_valid(bad))
+        self.assertNotIn('\x85',m.attachment_filename('公司\x85','2026年11月','员工',2))
+
+    def test_mail_control_characters_before_and_after_substitution(self):
+        mapping={'姓名':'甲\x00','公司名称':'公司','工资所属月份':'月份'}
+        for title in [True,False]:
+            for text in ['正文\x00','正文\x7f','{姓名}']:
+                with self.assertRaisesRegex(ValueError,'控制字符'):
+                    m.expand_mail(text,mapping,500,'邮件',title)
+        self.assertEqual(m.expand_mail('甲\r\n乙\t丙',mapping,500,'邮件'), '甲\n乙\t丙')
+        with self.assertRaises(ValueError):m.expand_mail('甲\t乙',mapping,50,'邮件',True)
+        with self.assertRaises(ValueError):m.prepare(dict(self.request(),displayName='人事\u2028部'))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
