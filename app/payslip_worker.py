@@ -158,13 +158,13 @@ def normalize_mail(value):
     return str(value).replace('\r\n', '\n').replace('\r', '\n')
 
 
-def expand_mail(template, mapping, maximum, label):
+def expand_mail(template, mapping, maximum, label, single_line=False):
     template = normalize_mail(template)
     if not template.strip():
         raise ValueError(label + '不能为空。')
     if len(template) > maximum:
         raise ValueError(label + '模板超出%d字。' % (len(template) - maximum))
-    if label == '邮件标题' and '\n' in template:
+    if single_line and '\n' in template:
         raise ValueError('邮件标题不能换行。')
     tokens = re.compile(r'\{([^{}]*)\}|（(\w+)）|\((\w+)\)')
     remainder = tokens.sub('', template)
@@ -176,7 +176,7 @@ def expand_mail(template, mapping, maximum, label):
             raise ValueError('未知变量：%s。' % key)
         return mapping[key]
     result = tokens.sub(replace, template)
-    if label == '邮件标题' and ('\n' in result or '\r' in result):
+    if single_line and ('\n' in result or '\r' in result):
         raise ValueError('邮件标题替换后不能包含换行。')
     if len(result) > maximum:
         raise ValueError(label + '替换后超出%d字。' % (len(result) - maximum))
@@ -239,7 +239,7 @@ def prepare(request):
             expanded[field] = ''
             if purpose != 'export':
                 try:
-                    expanded[field] = expand_mail(request.get(field, ''), mapping, limit, label)
+                    expanded[field] = expand_mail(request.get(field, ''), mapping, limit, label, single_line=field == 'subject')
                 except ValueError as exc:
                     mail_errors.append('第%d行：%s' % (row['sourceRow'], exc))
         subject, body = expanded['subject'], expanded['body']

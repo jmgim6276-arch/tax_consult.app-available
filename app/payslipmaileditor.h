@@ -27,11 +27,11 @@ public:
         return {};
     }
     static QString Expand(const QString& source, const QMap<QString,QString>& values,
-                          int limit, const QString& label, QString* error) {
+                          int limit, const QString& label, QString* error, bool singleLine=false) {
         const QString input=Normalize(source);
         if(input.trimmed().isEmpty()) { *error=label+QStringLiteral("不能为空。"); return input; }
         if(Count(input)>limit) { *error=label+QStringLiteral("模板超出%1字。").arg(Count(input)-limit); return input; }
-        if(label==QStringLiteral("邮件标题") && input.contains('\n')) {
+        if(singleLine && input.contains('\n')) {
             *error=QStringLiteral("邮件标题不能换行。"); return input;
         }
         // Parse the original template once: replacement values are never reparsed.
@@ -46,7 +46,7 @@ public:
         const QString tail=input.mid(pos); out+=tail;
         QString syntax=input; syntax.remove(token);
         if(syntax.contains('{')||syntax.contains('}')||QRegularExpression(QStringLiteral("[（(](?:姓名|工资所属月份|公司名称)")).match(syntax).hasMatch()) { *error=QStringLiteral("变量括号不完整，请使用插入变量。"); return input; }
-        if(label==QStringLiteral("邮件标题")&&(out.contains('\n')||out.contains('\r')))
+        if(singleLine&&(out.contains('\n')||out.contains('\r')))
             *error=QStringLiteral("邮件标题替换后不能包含换行。");
         else if(Count(out)>limit) *error=label+QStringLiteral("替换后超出%1字。").arg(Count(out)-limit);
         return out;

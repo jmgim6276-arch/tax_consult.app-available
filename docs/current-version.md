@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条v2客户端复核修正（整体目标继续）
+
+Issue126 / Draft PR187，拟checkpoint/20261109-payslip-mail-confirmation，base/rollback2a5e9fe761cd6edefdaf152c2ce1287874838d06。2a5两轴Standards无硬违规，仅P3单行规则不宜绑定文案；Spec发现P2最终确认缺逐人冻结详情。现从已冻结worker messages/previews生成每人来源行、姓名、收件人、成文标题/正文、附件文件名/字段值与排除原因，确认框提供可滚动详情入口，不重读原始工资表；确认后仍复核快照。单行规则改为显式bool，不受本地化文案改变影响。
+
+Qtbuild0/13P含init/cleanup无skip，实际确认详情断言含两位收件人、成文、附件与00007/1,234.50，原ABA/Job不退化；worker11P和32bit11P。中间测试tuple替换误加参数导致1项测试错误，已修复并保留诊断；初次push TLS失败后重试成功，首次PR connector失败先查未创建再重试得PR187。新增精确续审待本检查点固定，不将作者测试当独立关闭。新图0，未交付新包，产品runtime仍131/02。下一步定向续审后继续已验v2账号及后台真实接入，整体goal active；未认证发信或部署。
+
+
 ## 2026-11-09 工资条邮件设置v2客户端阶段（整体目标实施中）
 
 用户目标明确“实施代码……版本二……就按这个改”，设计293e5218已获准实施。Issue126；独立树codex/payslip-mail-v2-20261109，base/rollback a86d536c28852f6fe49b135b3e5aafe9e1f9fc64，拟checkpoint/20261109-payslip-mail-client，PR叠设计PR185。当前仅认领私有panel/worker/editor/tests与payslip.pri；新增PayslipMailEditor承接参考布局、中文说明、默认保密模板、分别恢复、三变量插入、模板实时Unicode计数、用户填写显示名、窄宽自适应及六行正文/可调区域。

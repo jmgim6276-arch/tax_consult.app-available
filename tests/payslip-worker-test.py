@@ -140,16 +140,18 @@ class PayslipTest(unittest.TestCase):
 
     def test_mail_unicode_limits_aliases_and_single_pass(self):
         mapping = {'姓名': '员工（公司名称）', '公司名称': '合成公司', '工资所属月份': '2026年11月'}
-        self.assertEqual(m.expand_mail('{姓名}(工资所属月份)（公司名称）', mapping, 50, '邮件标题'),
+        self.assertEqual(m.expand_mail('{姓名}(工资所属月份)（公司名称）', mapping, 50, '邮件标题', True),
                          '员工（公司名称）2026年11月合成公司')
-        self.assertEqual(m.expand_mail('😀'*50, mapping, 50, '邮件标题'), '😀'*50)
+        self.assertEqual(m.expand_mail('😀'*50, mapping, 50, '邮件标题', True), '😀'*50)
         self.assertEqual(len(m.expand_mail('文'*499+'\r\n', mapping, 500, '邮件正文')), 500)
         for source, limit, label in [('😀'*51,50,'邮件标题'), ('文'*501,500,'邮件正文'),
                                       ('（未知）',50,'邮件标题'), ('{姓名',50,'邮件标题'),
                                       ('（姓名',50,'邮件标题'), ('(姓名）',50,'邮件标题')]:
-            with self.assertRaises(ValueError): m.expand_mail(source,mapping,limit,label)
+            with self.assertRaises(ValueError): m.expand_mail(source,mapping,limit,label,single_line=label=='邮件标题')
         with self.assertRaisesRegex(ValueError,'换行'):
-            m.expand_mail('{姓名}',dict(mapping,姓名='甲\r\nBcc:other'),50,'邮件标题')
+            m.expand_mail('{姓名}',dict(mapping,姓名='甲\r\nBcc:other'),50,'邮件标题',True)
+        with self.assertRaises(ValueError):
+            m.expand_mail('{姓名}',dict(mapping,姓名='甲\nother'),50,'任意文案',single_line=True)
 
     def test_export_independent_of_mail_and_preview_explains_errors(self):
         req=dict(self.request(),purpose='export',displayName='',subject='x'*51,body='{未知}')

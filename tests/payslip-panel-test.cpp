@@ -20,13 +20,13 @@ class PayslipPanelTest : public QObject {
 private slots:
     void templateUnicodeAliasesAndSinglePass() {
         QString error;const QMap<QString,QString> values{{QStringLiteral("姓名"),QStringLiteral("甲（公司名称）")},{QStringLiteral("公司名称"),QStringLiteral("合成公司")},{QStringLiteral("工资所属月份"),QStringLiteral("2026年11月")}};
-        QCOMPARE(PayslipMailEditor::Expand(QStringLiteral("{姓名}(工资所属月份)（公司名称）"),values,50,QStringLiteral("邮件标题"),&error),QStringLiteral("甲（公司名称）2026年11月合成公司"));QVERIFY(error.isEmpty());
+        QCOMPARE(PayslipMailEditor::Expand(QStringLiteral("{姓名}(工资所属月份)（公司名称）"),values,50,QStringLiteral("邮件标题"),&error,true),QStringLiteral("甲（公司名称）2026年11月合成公司"));QVERIFY(error.isEmpty());
         const QString emoji=QString::fromUtf8("😀");QCOMPARE(PayslipMailEditor::Count(emoji.repeated(50)),50);
-        PayslipMailEditor::Expand(emoji.repeated(51),values,50,QStringLiteral("邮件标题"),&error);QVERIFY(error.contains(QStringLiteral("超出1字")));
-        error.clear();PayslipMailEditor::Expand(QStringLiteral("（未知）"),values,50,QStringLiteral("邮件标题"),&error);QVERIFY(error.contains(QStringLiteral("未知变量")));
-        error.clear();PayslipMailEditor::Expand(QStringLiteral("（姓名"),values,50,QStringLiteral("邮件标题"),&error);QVERIFY(error.contains(QStringLiteral("括号不完整")));
+        PayslipMailEditor::Expand(emoji.repeated(51),values,50,QStringLiteral("邮件标题"),&error,true);QVERIFY(error.contains(QStringLiteral("超出1字")));
+        error.clear();PayslipMailEditor::Expand(QStringLiteral("（未知）"),values,50,QStringLiteral("邮件标题"),&error,true);QVERIFY(error.contains(QStringLiteral("未知变量")));
+        error.clear();PayslipMailEditor::Expand(QStringLiteral("（姓名"),values,50,QStringLiteral("邮件标题"),&error,true);QVERIFY(error.contains(QStringLiteral("括号不完整")));
         QVERIFY(!PayslipMailEditor::DisplayError(QStringLiteral("x\r\nBcc:a")).isEmpty());
-        error.clear();auto injected=values;injected[QStringLiteral("姓名")]=QStringLiteral("甲\r\nBcc:other");PayslipMailEditor::Expand(QStringLiteral("{姓名}"),injected,50,QStringLiteral("邮件标题"),&error);QVERIFY(error.contains(QStringLiteral("换行")));
+        error.clear();auto injected=values;injected[QStringLiteral("姓名")]=QStringLiteral("甲\r\nBcc:other");PayslipMailEditor::Expand(QStringLiteral("{姓名}"),injected,50,QStringLiteral("邮件标题"),&error,true);QVERIFY(error.contains(QStringLiteral("换行")));error.clear();PayslipMailEditor::Expand(QStringLiteral("{姓名}"),injected,50,QStringLiteral("任意文案"),&error,true);QVERIFY(!error.isEmpty());
     }
     void restoreIsIndependentAndCounterDoesNotTruncate() {
         PayslipMailEditor editor;editor.resize(900,500);editor.show();editor.company->setText(QStringLiteral("合成公司"));editor.displayName->setText(QStringLiteral("合成人事"));editor.subject->setText(QString(51,QChar('x')));editor.body->setPlainText(QStringLiteral("保留的私人正文"));
@@ -100,10 +100,10 @@ private slots:
         panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
         auto* grid=panel.findChild<QTableWidget*>("payslipTable");QTRY_COMPARE_WITH_TIMEOUT(grid->rowCount(),2,15000);
         panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));panel.findChild<QLineEdit*>("payslipDisplayName")->setText(QStringLiteral("合成人事"));
-        QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[]{if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))if(box->standardButtons().testFlag(QMessageBox::Yes))box->button(QMessageBox::Yes)->click();});answer.start();
+        QString capturedDetails;QTimer answer;answer.setInterval(20);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))if(box->standardButtons().testFlag(QMessageBox::Yes)){capturedDetails=box->detailedText();box->button(QMessageBox::Yes)->click();}});answer.start();
         panel.findChild<QPushButton*>("payslipSend")->click();
         QTRY_COMPARE_WITH_TIMEOUT(mail.submitted,1,15000);QTRY_VERIFY_WITH_TIMEOUT(mail.queried>0,10000);
-        QCOMPARE(mail.submitted,1);QCOMPARE(mail.sent["messages"].toArray().size(),2);
+        QCOMPARE(mail.submitted,1);QVERIFY(capturedDetails.contains("employee1@example.invalid"));QVERIFY(capturedDetails.contains("employee2@example.invalid"));QVERIFY(capturedDetails.contains("00007"));QVERIFY(capturedDetails.contains("1,234.50"));QVERIFY(capturedDetails.contains(".xlsx"));QVERIFY(capturedDetails.contains(QStringLiteral("附件为您")));QVERIFY(!capturedDetails.contains(QStringLiteral("（姓名）")));QCOMPARE(mail.sent["messages"].toArray().size(),2);
         QCOMPARE(grid->item(0,5)->text(),QStringLiteral("已提交邮箱服务"));
         QCOMPARE(mail.sent["messages"].toArray()[0].toObject()["recipient"].toString(),QString("employee1@example.invalid"));
         QVERIFY(!mail.sent["messages"].toArray()[0].toObject()["attachment"].toString().isEmpty());

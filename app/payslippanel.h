@@ -122,7 +122,7 @@ private:
         if(company->text().trimmed().isEmpty())issues<<QStringLiteral("请填写公司名称。");
         for(int row=0;row<grid->rowCount();++row){if(!grid->item(row,0)||grid->item(row,0)->checkState()!=Qt::Checked)continue;
             const QMap<QString,QString> values{{QStringLiteral("姓名"),grid->item(row,2)->text().trimmed()},{QStringLiteral("公司名称"),company->text().trimmed()},{QStringLiteral("工资所属月份"),month->date().toString("yyyy年MM月")}};
-            QString error;PayslipMailEditor::Expand(subject->text(),values,50,QStringLiteral("邮件标题"),&error);if(!error.isEmpty())issues<<QStringLiteral("第%1行：%2").arg(grid->item(row,1)->text(),error);
+            QString error;PayslipMailEditor::Expand(subject->text(),values,50,QStringLiteral("邮件标题"),&error,true);if(!error.isEmpty())issues<<QStringLiteral("第%1行：%2").arg(grid->item(row,1)->text(),error);
             error.clear();PayslipMailEditor::Expand(body->toPlainText(),values,500,QStringLiteral("邮件正文"),&error);if(!error.isEmpty())issues<<QStringLiteral("第%1行：%2").arg(grid->item(row,1)->text(),error);
         }
         mailEditor->SetIssues(issues);return issues;
@@ -155,7 +155,15 @@ private:
             const auto checked=Capture();QStringList fields,reasons;for(int c:columns)fields<<Headers()[c];
             for(int row=0;row<grid->rowCount();++row)if(grid->item(row,0)->checkState()!=Qt::Checked)reasons<<QStringLiteral("第%1行：%2").arg(grid->item(row,1)->text(),grid->item(row,4)->text()==QStringLiteral("可发送")?QStringLiteral("未选择"):grid->item(row,4)->text());
             QMessageBox confirm(QMessageBox::Question,QStringLiteral("确认发送工资条"),QStringLiteral("实际发件邮箱：%1\n发件显示名称：%2\n公司：%3\n月份：%4\n发送%5人，排除%6人\n附件字段：%7\n确认后上传逐人工资条和邮件内容。是否发送？").arg(senderAddress,displayName->text().trimmed(),company->text(),month->date().toString("yyyy年MM月")).arg(r["messages"].toArray().size()).arg(reasons.size()).arg(fields.join("、")),QMessageBox::Yes|QMessageBox::No,this);
-            confirm.setObjectName("payslipSendConfirmation");confirm.setTextFormat(Qt::PlainText);confirm.setDetailedText(reasons.isEmpty()?QStringLiteral("本批没有排除记录。"):reasons.join('\n'));confirm.setButtonText(QMessageBox::Yes,QStringLiteral("确认发送"));confirm.setButtonText(QMessageBox::No,QStringLiteral("返回核对"));confirm.setDefaultButton(QMessageBox::No);dialog=&confirm;
+            confirm.setObjectName("payslipSendConfirmation");confirm.setTextFormat(Qt::PlainText);QStringList details;
+            for(const auto& value:r["messages"].toArray()){
+                const auto m=value.toObject();QStringList attachmentFields;
+                for(const auto& preview:r["previews"].toArray())if(preview.toObject()["sourceRow"]==m["sourceRow"])
+                    for(const auto& field:preview.toObject()["fields"].toArray()){const auto pair=field.toArray();attachmentFields<<pair[0].toString()+QStringLiteral("：")+pair[1].toString();}
+                details<<QStringLiteral("来源行：%1\n员工：%2\n收件人：%3\n邮件标题：%4\n邮件正文：\n%5\n附件文件名：%6\n附件字段与值：\n%7").arg(m["sourceRow"].toInt()).arg(m["name"].toString(),m["recipient"].toString(),m["subject"].toString(),m["body"].toString(),m["filename"].toString(),attachmentFields.join('\n'));
+            }
+            details<<QStringLiteral("排除记录：\n")+(reasons.isEmpty()?QStringLiteral("本批没有排除记录。"):reasons.join('\n'));
+            confirm.setInformativeText(QStringLiteral("展开详情可逐人核对收件人、成文标题与正文、附件名称及字段。"));confirm.setDetailedText(details.join(QStringLiteral("\n\n----------------\n\n")));confirm.setButtonText(QMessageBox::Yes,QStringLiteral("确认发送"));confirm.setButtonText(QMessageBox::No,QStringLiteral("返回核对"));confirm.setDefaultButton(QMessageBox::No);dialog=&confirm;
             if(confirm.exec()!=QMessageBox::Yes||!Current(checked))return;
             pending=QJsonObject{{"messages",r["messages"]},{"displayName",displayName->text().trimmed()},{"senderRevision",senderRevision},{"sender",senderAddress}};
             const QByteArray stable=QJsonDocument(pending).toJson(QJsonDocument::Compact);pending["key"]=QString::fromLatin1(QCryptographicHash::hash(stable,QCryptographicHash::Sha256).toHex());taskKey=pending["key"].toString();
