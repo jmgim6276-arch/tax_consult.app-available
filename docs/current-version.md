@@ -1,5 +1,25 @@
 # 当前版本与下次续做
 
+## 2026-11-09 会话通知重入修正
+
+本续点 `checkpoint/20261109-payslip-observation-reentry`，base/源码回退 `46b5d840479ba32ee7b26077d2b46ec72aa49f87`，同一Issue126 / [PR190](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/190)。Standards静读发现P2：非续期Deny的同步观察槽若执行公开Logout，旧me随后仍可能Grant。现在冻结本响应的generation/授权观察/请求计时，每次同步通知后及任何Grant前重验；仅本处理自身的明确失效递增可更新预期generation，退出/替换/失效后直接停止旧响应。通知使用独立值副本，Deny观察可终止已被删除的调用者，避免继续修改失效上下文。
+
+Qt5.9/MinGW5.3 Release：专项27P/0F（新增公开Logout观察重入，退出后全局gate保持拒绝）、服务mock14P/0F、工厂/传输/摘要11P/0F、实际普通v2消费者89P/0F（02fd隔离源，2份资料下载，白名单/无财务标记，服务停止）。普通正常续期及观察槽退出两个同用例均以固定旧源编译得到红退出1、修正版编译绿退出0；红绿各自冻结匹配头文件/源文件并核输入未漂移，正常行为验证没有执行此前被拒的异常探针。证据外部 `paseo/artifacts/payslip-account-observation-20261109/authorization-da4946c0fd`、`service-0f4c3bcf09`、`normal-red-green-a0186901b3`、`logout-red-green-51db19217b`。
+
+本阶段独立Spec任务在工具remote-compact环节被自动安全审核拒绝，未取得结论；已停止重试，不换执行者绕过，拒绝原文及动作保存在外部review-limitation.json。Standards修正续审及本续点CI另核。前依赖PR188追加Spec仍未取得，本轮不代替或倒填。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一5570项完整包仍不变，无新UI/截图/SMTP/部署。私有panel尚未接本候选保留输入；下一步按协调处理评审局限与后续独立工作，恢复/重试UI及共享装配继续分阶段。
+
+## 2026-11-09 工资条私有上下文与受控正常续期候选
+
+独立分支 `codex/payslip-account-observation-20261109`，base/源码回退 `6d3173aadf843abfba61517555c01ed0c7ebcef5`；目标叠加 `codex/payslip-account-integration-20261109` / PR188，关联同一Issue126。检查点 `checkpoint/20261109-payslip-account-observation`。协调已明确允许AccountClient既有/session核验块的最小候选及只读观察通知；不改全局WorkAuthorization类，不修改MainWindow/analysisworkspace，不把前阶段未取得的追加Spec结论补写为通过。
+
+先完整解析临时响应，再仅在同可信owner/device、同权限revision和规范化modules、原授权仍有效、请求期间无失效/未观察Revision变化时，正常续期只执行Grant，不插入暂态Deny。其余情况保持Deny路径；请求generation已失效的旧me不能恢复授权。新鲜度仍为原150秒上限并减网络耗时，原响应校验、账号/设备/客服及到期门槛不放宽。权限revision缺失/空值/错误或无法精确表示时，私有上下文拒绝保留。
+
+新增只读观察包含sequence、授权before/after、owner/device散列、权限revision/modules及网络generation；不包含用户名、token、密码、工资或附件。各实际Deny写入点统一观察，未覆盖的原授权变化通过实际Revision/gate不匹配拒绝保留。私有context模型仅记录状态，不授予权限；正常续期可保持输入epoch，但总是使旧发送确认失效；失效、身份/权限变化、事件缺失/乱序及重入不能复活旧输入。该核心尚未接入panel，用户页面保留行为仍待该阶段独立核验后装配。
+
+Qt5.9/MinGW5.3 Release实际通过：私有授权/上下文26P/0F（正常续期、token轮换、人工Deny/Grant、owner/device/权限变化、revision缺失/空/null/非整数/不安全数值、模块错误、旧响应、到期边界、refresh失败、事件缺失/乱序、观察回调重入）；服务mock14P/0F、工厂/传输/摘要11P/0F；普通v2消费者89P/0F（实际隔离02fd后台，资料下载2份、JSON白名单、进程停止，无截图）。同一个普通me计数用例，以6d旧函数体编译红证据退出1（原Deny+Grant多一次Revision），以本候选函数体编译绿证据退出0；只验证正常续期，不执行此前被拒的异常探针。
+
+外部证据 `paseo/artifacts/payslip-account-observation-20261109`：`authorization-87d2ef6767`、`normal-renewal-red-green/receipt.json`、`service-3cd160d828`、`lifetime-wire-qt.txt`、`service-inflight-consumer-run.stdout.txt`。源码CI及本阶段两轴审查提交后另核，前阶段追加Spec仍未取得，不用本轮代替。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一完整包仍Caishui_20261106_window_assets_01/5570项，manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9，EXEb47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b。无新产品截图/包、真实SMTP或部署；下一步独立评审本候选，按结论修正后再给私有panel接上下文/恢复/重试，现代装配另核。
+
 ## 2026-11-09 工资条上传关闭顺序补充验证
 
 测试续点 `checkpoint/20261109-payslip-account-teardown`，base/源码回退 `1da050b8f229b161547ef9b81c09a132095c427c`；产品app源未改。补齐hold-upload过程中AccountClient先销毁、Service先销毁两种顺序，验证已确实持有附件内存及在途controller，再关闭，检查callback次数、250ms内关闭、LiveStates=0及AttachmentBytesInFlight=0；全服务mock14P/0F，无skip，模拟服务已停止。外部证据 `paseo/artifacts/payslip-account-integration-20261109/service-3b03e96979`；1da的wire11P/普通消费者89P仍是同一产品源码证据，不冒称为本次重跑。
