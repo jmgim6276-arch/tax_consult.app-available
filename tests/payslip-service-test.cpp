@@ -103,6 +103,12 @@ private slots:
         QElapsedTimer elapsed;elapsed.start();delete account;QTRY_VERIFY_WITH_TIMEOUT(done,1000);QVERIFY(elapsed.elapsed()<1000);QVERIFY(!problem.isEmpty());QVERIFY(!service.Busy());
         const int starts=Events()["starts"].toInt();QTest::qWait(150);QCOMPARE(Events()["starts"].toInt(),starts);
     }
+    void accountDestructionWithActiveControllerIsSafe(){
+        QTemporaryDir directory,root;WorkAuthorization auth;auto* account=new AccountClient(origin,directory.path(),true,&auth);QVERIFY(account->Start());account->Login("13900000000","anonymous-test-password","inflight-lifetime-test");QTRY_VERIFY_WITH_TIMEOUT(!account->Busy(),10000);QVERIFY(account->HasSession());
+        PayslipAccountService service(account,origin,root.path());QVERIFY(Call(service,"status"));const auto draft=Draft("hold-start");const int before=Events()["heldServiceStart"].toInt();bool done=false;QString problem;
+        service.Request("submit",draft,[&](const QJsonObject&,const QString& error){done=true;problem=error;});QTRY_VERIFY_WITH_TIMEOUT(Events()["heldServiceStart"].toInt()>before,10000);QVERIFY(!service.findChildren<PayslipMailTransport*>().isEmpty());QVERIFY(service.Busy());QVERIFY(!done);
+        QElapsedTimer elapsed;elapsed.start();delete account;QVERIFY(elapsed.elapsed()<250);QTRY_VERIFY_WITH_TIMEOUT(done,1000);QVERIFY(!problem.isEmpty());QVERIFY(!service.Busy());QTRY_COMPARE_WITH_TIMEOUT(PayslipMailTransport::LiveStates(),0,3000);
+    }
     void logoutCompletesPendingCallbackAndStopsBackoff(){
         QTemporaryDir root;PayslipAccountService service(client.data(),origin,root.path());QVERIFY(Call(service,"status"));auto draft=Draft("always-unknown");auto messages=draft["messages"].toArray();auto item=messages[0].toObject();item["body"]="SYNTHETIC_SESSION_CHANGE";messages[0]=item;draft["messages"]=messages;
         const int commits=Events()["commits"].toInt();bool finished=false;QString problem;

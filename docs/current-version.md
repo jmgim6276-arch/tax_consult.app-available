@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条服务在途销毁顺序修复
+
+本续点 `checkpoint/20261109-payslip-account-destruction`，base/源码回退 `3aebcc4c9c5a0448a1481710a4e627f14488f254`，同一Issue126/PR188。Standards已关闭前条退避P2；Spec续审进一步验证Qt5.9最小同拓扑：QObject发出destroyed时派生AccountClient的请求QSet已析构，service删除在途controller仍会回调其destroyed→AccountClient lambda，导致访问已销毁容器（独立探针0xC0000005）。现在在AccountClient派生析构体内先断开每个工资条controller到本对象的回调，再Cancel/clear；保留异步状态直到HANDLE_CLOSING，不延长析构等待。
+
+Qt5.9/MinGW5.3 Release全部实际通过：服务mock13P/0F（新增完整AccountClient+Service在途start销毁，且含无transport长退避销毁两窗）、受控工厂/传输/摘要11P/0F、普通v2消费者89P/0F（02fd隔离后台，资料下载2份，进程停止）。外部证据 `paseo/artifacts/payslip-account-integration-20261109/service-9989b79554`、`lifetime-wire-qt.txt`、`service-inflight-consumer-run.stdout.txt`；服务测试EXE SHA256 `1c200f6ccd83263e4d155989ab936007fcae7cb0ee3702ed93ff8c66b482d392`。原3a最小拓扑复现与b5失败记录保留；新源独立续审/CI另核。
+
+下方Qt→071三个实HTTP进程继续明确属于b5阶段的历史证据，本补丁未重开该服务，也未做SMTP。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一5570项完整包不变；无新截图/包/部署。下一步闭环销毁顺序续审，再按已准备的私有context字段/事件表协调可信授权观察来源并实现panel恢复/重试/停止本地查询，现代装配与后台SMTP配置继续独立阶段。
+
 ## 2026-11-09 工资条服务退避生命周期修复
 
 本续点 `checkpoint/20261109-payslip-account-lifetime`，base/源码回退 `b5eb536e59355e3920be90e74473ec8740451438`，关联同一Issue126/PR188。独立Spec对b5静读及匿名mock11P通过；Standards另独立复现P2：服务已进入Retry-After3600退避、无在途transport时销毁AccountClient，不发Changed，Busy/回调会保留至计时器到期。现在监听destroyed并立即Invalidate，终结本地回调并使旧退避回调失效，不取消或重发后台邮件。新增用例先确认transport controller已销毁且服务仍Busy，才销毁账号，断言1秒内完成回调、释放Busy且没有新增start。

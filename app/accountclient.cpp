@@ -45,7 +45,15 @@ AccountClient::AccountClient(const QUrl& origin, const QString& directory, bool 
     connect(&m_timer, &QTimer::timeout, this, &AccountClient::Check);
 }
 
-AccountClient::~AccountClient() { InvalidatePayrollContext(); if (m_transport) m_transport->wait(); }
+AccountClient::~AccountClient() {
+    // QObject emits destroyed after derived members have been destroyed. A
+    // service may then delete its controllers; their destroyed callbacks must
+    // no longer reach this object's already-destroyed request set.
+    const auto requests=m_payrollRequests;
+    for(auto* request:requests)disconnect(request,nullptr,this,nullptr);
+    InvalidatePayrollContext();m_payrollRequests.clear();
+    if(m_transport)m_transport->wait();
+}
 
 bool AccountClient::PayrollContextCurrent(quint64 generation) const
 {

@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 import socket
+import time
 import uuid
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
@@ -44,6 +45,8 @@ class Handler(base.Handler):
         if not self.owner():self.error('session_invalid',401);return
         if self.path.endswith('/batches/start'):
             counters['starts']+=1;audit();batch=self.find(data['batchKey'],True)
+            if data['displayName']=='hold-start':
+                base.record(heldServiceStart=base.events.get('heldServiceStart',0)+1);time.sleep(4)
             if data['displayName']=='long-backoff':
                 base.record(longBackoffStarted=base.events.get('longBackoffStarted',0)+1)
                 self.reply(429,{'error':{'code':'rate_limited','queryRequired':True,'retryable':True,'requestId':str(uuid.uuid4())}},{'Retry-After':'3600'});return
