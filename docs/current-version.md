@@ -1,5 +1,37 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条原稿核对页面续点
+
+同一私有分支/Issue126 / [Draft PR191](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/191)，base/源码回退 `7ff575d3754033a3009d0cd4d104f214a8d609cf`，检查点 `checkpoint/20261109-payslip-original-ui`。协调明确允许在191私有范围补原稿核对，不修改MainWindow/analysisworkspace或带入190；私有服务bind-draft依赖独立[PR192](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/192) / `4cb7a6eaf9c5c6a42168a887d8c6e6a121e0403b`（6d基线，服务18P，Standards静读通过；Spec限制保留，CI42611397017 failure原因待查）。
+
+恢复后可点击核对原工资表，进入仅核原任务的编辑模式：重新导入、还原原批公司/月/模板/员工选择/附件列并逐人预览，原显示名称从原任务快照回填。核对并绑定原稿的确认页沿用所有冻结逐人详情，确认后仅调用bind-draft；新submit始终禁用。绑定成功再次锁定输入，选择明确failed/retryAllowed项仍有独立retry确认；unknown保持不可选。绑定返回替代id/key或不完整结果拒绝；缺原稿、匹配失败、迟到回复或权限变化保持原任务/清空本地私有内容，不认领新批。核对时暂停本地自动查询，避免worker与任务查询并行；导入文件夹对话框也冻结授权快照。
+
+Qt5.9/MinGW5.3 Release实际28P/0F/0skip（原24+4），含身份不一致绑定拒绝、迟到绑定失效、真正Panel从原文件导入/预览/冻结确认/bind再独立retry且submit=0（即使canSend=false仍能只核对）、导入对话框授权变化不载入。证据外部 `paseo/artifacts/payslip-task-ui-20261109/panel-b65ca06569`；detector[]、diff-check通过。最初f5be34d10c三项失败确认空JSON的非const[]读取会插null，误判已有原稿，已改value读取与按messages实际内容判定；原失败保留。只读兼容代码没有放宽实际附件hash。
+
+先实测未改的386 worker输出确定性：真实内置Python3.8/i686，两个独立进程间隔2.2秒，同输入两位员工附件SHA/ZIP条目顺序与日期/CRC/文档属性hash均一致；记录Python/xlsxwriter/openpyxl版本及source/fixture hash，worker相对386无差异。证据 `determinism-8c403ac4f3`。前helper遗漏产品依赖路径、Git文本CRLF比较假设错误的失败原证据保留；修验证helper后通过，未修改worker或历史digest。只保证该固定worker/依赖/输入可重建，不承诺其他依赖版本产生同字节；无法重建的历史附件保持只查询，不能重算原hash或改key重发。
+
+本续点新独立Standards审查/CI待固定点。Spec审核路径按协调停止，不重试或换执行者；191/190/188未取得结论不倒填。尚未将本Panel与现代Service实际装配/HTTP联调，原生布局/高DPI视觉和新完整包仍待验；测试stub不当作真实后台/SMTP证明。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一5570项完整包及manifest/EXE仍下条，新截图/包/SMTP/部署0。无新增流程规则。下一步固定本续点/静审与依赖路由，准备最小现代装配白名单及同一固定包的视觉计划。
+
+## 2026-11-09 工资条任务明确拒绝修正
+
+续点 `checkpoint/20261109-payslip-task-refusal`，base/源码回退 `7a3304d249a18336827664ccc745cee557f39419`，同一Issue126 / [Draft PR191](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/191)。Standards静读发现P2：提交在创建任务前已明确拒绝时，页面仍保留临时key、无法结束或重新编辑。本次仅在submit响应三个标志均为显式bool且definitiveFailure=true/queryRequired=false/recoveryRequired=false时释放本次本地占位，工资表和邮件输入保持供修正；缺任一标志或未知结果仍保留任务，不按错误文案猜测能否重发。两处状态中文映射统一，uploaded在工资表和任务明细均显示附件已上传。
+
+Qt5.9/MinGW5.3 Release实际24P/0F/0skip，新增明确拒绝三个标志的完整/逐一缺失场景；证据外部 `paseo/artifacts/payslip-task-ui-20261109/panel-cb7997049c`。文档门禁及diff-check通过。7a的Source checks42606339898 failure，原因尚未取得；新续点CI另核，未宣称通过。新UI-only Spec静态任务也在remote compact被自动安全审核拒绝，未取得结论，已停止该路径、不重试不换执行者；原文存外部review-limitation.json，前依赖188/190缺口继续保留。Standards修正续审待固定点。
+
+Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一5570项完整包/manifest/EXE身份仍下条；新包/截图/真实SMTP/部署均0。下一步固定本修正与Standards续审，再按协调允许的独立6d服务分支实现原稿纯绑定核对，随后私有Panel补入口；没有取得审查结论的阶段不冒称两轴闭环，现代共享装配仍另核。
+
+## 2026-11-09 工资条私有任务页面阶段（整体目标继续）
+
+独立分支 `codex/payslip-task-ui-20261109`，base/源码回退 `386ef1e9cf03721f5f5e0b8eb8524c59deabf56f`，检查点 `checkpoint/20261109-payslip-task-ui`，Draft叠 `codex/payslip-mail-v2-20261109` / PR187，关联同一[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。协调允许仅Panel/私有Service必要兼容/worker冻结字段/tests/docs，本阶段实际只改Panel、新私有任务视图与构建登记/tests/docs；没有带入PR190会话观察候选，没有修改AccountClient、WorkAuthorization、MainWindow或analysisworkspace。严格沿用实际Revision变化即清空输入与私有任务视图。
+
+新增PayslipTaskView承接恢复查询、完整批次计数/逐项结果、最多20次且120秒的自动查询预算、手动继续查询、停止本地查询、显式确认取消、选择明确失败项重试、显式结束已核对终态记录。停止查询不发cancel；恢复只发recover/query，不提交或重发。取消携带confirmed/expectedRevision；重试携带所选来源行、confirmed/expectedRevision，使用原批冻结的收件人/成文/附件名与字段详情确认；unknown不能选择重试，也不能作为普通完成清除。所有终态须显式结束，无unknown且无待核对操作才允许关闭；计数来自服务完整结果，不从当前工资表可见行累加。网络查询失败即暂停自动查询，保留原标识手动核对；提交未知先查询原任务。
+
+Qt5.9/MinGW5.3 Release编译及私有页面测试实际23P/0F/0skip，含原14项与9项任务场景：无需工资表恢复60项、查询预算/手动继续、暂停不取消、仅失败项冻结详情重试、unknown保留、确认取消revision、确认期间撤权/迟到查询、网络错误暂停、权限变化后立即手动查询不能认领旧内容。首次22P后补最后一项并重跑23P。证据外部 `paseo/artifacts/payslip-task-ui-20261109/panel-dc0bc08a95`；机械detector输出[]。未改worker，13P仍属386历史证据，不冒称本次重跑。
+
+未验与待办：独立两轴新阶段审查、原生新布局视觉验收、现代Service实际UI联调/装配与新完整包。重启恢复没有原冻结草稿时禁止重试；原稿重新导入及纯核对绑定入口仍待下一阶段，不能视为已完成。PR188/190未取得的独立Spec结论保持原限制，不由本UI阶段倒填。SMTP/安全配置由后台独立续做，无真实凭据、连接/认证/发信、部署或新增截图；工资条历史6图/票据36图预算不重置。无新增流程规范。
+
+本树继承旧独立工资条UI，仅用02历史包作为测试runtime；当前协调唯一完整包仍 `Caishui_20261106_window_assets_01` / 5570项，Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9、EXEb47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b。该包未修改，尚无新产品交付。下一步固定本UI检查点/PR并独立复核，再补原稿核对恢复能力及协调最小现代装配；不复制整套旧workspace。
+
 ## 2026-11-09 工资条邮件 v2 合同边界对齐阶段
 
 关联 [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126) / [PR187](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/187)。本续点 `checkpoint/20261109-payslip-mail-boundaries`，base/源码回退 `12841cd3a3d0490f047b46e148895f560455a790`。保持同一私有编辑/worker范围：最终完整附件名同时满足160字符/240 UTF8字节，长公司/姓名均保留部分并保留唯一来源行后缀；预览、导出及发信草稿用同一文件名。文件名控制字符替换，模板/成文控制字符校验与合同一致，正文换行统一LF；邮件点原子及域名标签边界提前校验。错误邮件仍不阻止本地附件导出。

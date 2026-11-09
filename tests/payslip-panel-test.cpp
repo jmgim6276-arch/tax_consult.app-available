@@ -6,10 +6,11 @@ public:
     int submitted=0,queried=0;QJsonObject sent;
     void Request(const QString& action,const QJsonObject& data,const Reply& reply) override {
         if(action=="status"){reply({{"available",true},{"sender","system@example.invalid"},{"senderRevision","mock-1"}},{});return;}
+        if(action=="recover"){reply({{"definitiveFailure",true},{"recoveryRequired",false}},"no_recovery_record");return;}
         if(action=="submit"){++submitted;sent=data;reply({},"network_unknown");return;}
         if(action=="query"){
             ++queried;QJsonArray items;for(const auto& v:sent["messages"].toArray())items.append(QJsonObject{{"sourceRow",v.toObject()["sourceRow"]},{"state","accepted"}});
-            reply({{"id","mock-task"},{"complete",true},{"items",items}},{});return;
+            reply({{"id","mock-task"},{"revision","1"},{"complete",true},{"items",items},{"counts",QJsonObject{{"awaitingUpload",0},{"uploaded",0},{"queued",0},{"sending",0},{"accepted",items.size()},{"failed",0},{"unknown",0},{"cancelled",0}}}},{});return;
         }
         reply({},"unsupported");
     }
@@ -17,7 +18,118 @@ public:
 
 class PayslipPanelTest : public QObject {
     Q_OBJECT
+    static QJsonObject Task(const QStringList& states,const QString& revision="7") {
+        QJsonObject counts{{"awaitingUpload",0},{"uploaded",0},{"queued",0},{"sending",0},{"accepted",0},{"failed",0},{"unknown",0},{"cancelled",0}};QJsonArray items;bool complete=true;int row=2;
+        for(const auto& state:states){counts[state]=counts[state].toInt()+1;items.append(QJsonObject{{"sourceRow",row++},{"state",state},{"retryAllowed",state=="failed"}});if(state=="queued"||state=="sending"||state=="uploaded")complete=false;}
+        return {{"id","task-1"},{"key","key-1"},{"revision",revision},{"displayName",QStringLiteral("合成人事")},{"senderRevision","7"},{"complete",complete},{"counts",counts},{"items",items},{"originalDraftLoaded",true},{"recoveryRequired",states.contains("unknown")},{"cancel_allowed",!complete}};
+    }
+    static QJsonObject Draft() {
+        QJsonArray messages;for(int row=2;row<=3;++row)messages.append(QJsonObject{{"sourceRow",row},{"name",QStringLiteral("合成员工%1").arg(row)},{"recipient",QString("employee%1@example.invalid").arg(row)},{"subject",QStringLiteral("冻结标题")},{"body",QStringLiteral("冻结正文")},{"filename",QString("pay_%1.xlsx").arg(row)}});
+        return {{"key","draft-key"},{"messages",messages},{"sender","system@example.invalid"},{"displayName",QStringLiteral("合成人事")}};
+    }
 private slots:
+    void originalBindingKeepsTaskIdentityAndNeverSubmits(){
+        WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);QStringList actions;bool wrong=true;
+        view.SetDispatch([&](const QString& action,const QJsonObject&,const PayslipService::Reply& reply){actions<<action;auto task=Task({"failed","unknown"});task["originalDraftLoaded"]=action=="bind-draft";if(action=="bind-draft"&&wrong)task["key"]="replacement-key";reply(task,{});});view.Recover();
+        QVERIFY(view.NeedsOriginalDraft());QVERIFY(view.CanBindOriginal());view.BindOriginal(Draft(),{});QVERIFY(view.NeedsOriginalDraft());QVERIFY(!view.OriginalLoaded());QVERIFY(!view.CanBindOriginal());
+        wrong=false;view.findChild<QPushButton*>("payslipTaskQuery")->click();view.BindOriginal(Draft(),{});QVERIFY(view.OriginalLoaded());QVERIFY(!view.NeedsOriginalDraft());QCOMPARE(actions,(QStringList{"recover","bind-draft","query","bind-draft"}));
+    }
+    void lateOriginalBindingAfterAuthorizationChangeIsIgnored(){
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipTaskView view;view.SetAuthorization(&auth);PayslipService::Reply held;
+        view.SetDispatch([&](const QString& action,const QJsonObject&,const PayslipService::Reply& reply){if(action=="bind-draft")held=reply;else{auto task=Task({"failed","unknown"});task["originalDraftLoaded"]=false;reply(task,{});}});view.Recover();view.BindOriginal(Draft(),{});QVERIFY(bool(held));auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);held(Task({"failed","unknown"}),{});QVERIFY(!view.OriginalLoaded());QTest::qWait(300);QVERIFY(!view.Busy());
+    }
+    void recoveredPanelReimportsPreviewsAndBindsBeforeSeparateRetry(){
+        class RecoveryMail:public PayslipService {
+        public:
+            QJsonObject state,sent;int submitted=0,bound=0,retried=0;
+            void Request(const QString& action,const QJsonObject& data,const Reply& reply)override{
+                if(action=="status"){reply({{"available",false},{"sender","system@example.invalid"},{"senderRevision","7"}},{});return;}
+                if(action=="submit"){++submitted;reply({},"unexpected-submit");return;}
+                if(action=="bind-draft"){++bound;sent=data;state["originalDraftLoaded"]=true;}
+                if(action=="retry")++retried;
+                reply(state,{});
+            }
+        }mail;
+        mail.state=Task({"failed","unknown"});mail.state["originalDraftLoaded"]=false;
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.SetService(&mail);panel.show();
+        QString details;int confirmations=0;QTimer driver;driver.setInterval(10);
+        connect(&driver,&QTimer::timeout,&panel,[&]{
+            if(auto* file=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){const auto path=QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE"));file->setDirectory(QFileInfo(path).absolutePath());file->selectFile(path);if(auto* edit=file->findChild<QLineEdit*>("fileNameEdit"))edit->setText(path);QMetaObject::invokeMethod(file,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));}
+            if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))if(box->objectName()=="payslipOriginalConfirmation"||box->objectName()=="payslipTaskRetryConfirmation"){++confirmations;details=box->detailedText();box->button(QMessageBox::Yes)->click();}
+        });driver.start();
+        panel.findChild<QPushButton*>("payslipTaskOriginal")->click();auto* grid=panel.findChild<QTableWidget*>("payslipTable");QTRY_COMPARE_WITH_TIMEOUT(grid->rowCount(),2,15000);
+        panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));QCOMPARE(panel.findChild<QLineEdit*>("payslipDisplayName")->text(),QStringLiteral("合成人事"));QVERIFY(!panel.findChild<QPushButton*>("payslipSend")->isEnabled());
+        panel.findChild<QPushButton*>("payslipPreview")->click();QTRY_VERIFY_WITH_TIMEOUT(panel.findChild<QDialog*>("payslipPreviewDialog"),15000);panel.findChild<QDialog*>("payslipPreviewDialog")->reject();
+        panel.findChild<QPushButton*>("payslipBindOriginal")->click();QTRY_COMPARE_WITH_TIMEOUT(mail.bound,1,15000);QCOMPARE(mail.submitted,0);QCOMPARE(confirmations,1);QVERIFY(details.contains("employee1@example.invalid"));QVERIFY(details.contains("1,234.50"));QVERIFY(!mail.sent["messages"].toArray().first().toObject()["attachment"].toString().isEmpty());QVERIFY(!panel.findChild<QLineEdit*>("payslipCompany")->isEnabled());
+        auto* table=panel.findChild<QTableWidget*>("payslipTaskTable");table->item(0,0)->setCheckState(Qt::Checked);QVERIFY(!table->item(1,0)->flags().testFlag(Qt::ItemIsUserCheckable));panel.findChild<QPushButton*>("payslipTaskRetry")->click();QCOMPARE(mail.retried,1);QCOMPARE(confirmations,2);QCOMPARE(mail.submitted,0);
+    }
+    void importDialogAuthorizationChangeDoesNotLoadUnderNewGrant(){
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();
+        QTimer driver;driver.setInterval(10);connect(&driver,&QTimer::timeout,&panel,[&]{if(auto* file=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())){driver.stop();auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);const auto path=QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE"));file->selectFile(path);if(auto* edit=file->findChild<QLineEdit*>("fileNameEdit"))edit->setText(path);QMetaObject::invokeMethod(file,"done",Qt::DirectConnection,Q_ARG(int,QDialog::Accepted));}});driver.start();panel.findChild<QPushButton*>("payslipImport")->click();QTest::qWait(350);QCOMPARE(panel.findChild<QTableWidget*>("payslipTable")->rowCount(),0);
+    }
+    void recoveryWithoutWorkbookOnlyQueriesAndUsesBatchCounts() {
+        WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);QStringList actions;QStringList states;for(int i=0;i<60;++i)states<<"accepted";
+        view.SetDispatch([&](const QString& action,const QJsonObject&,const PayslipService::Reply& reply){actions<<action;reply(Task(states),{});});view.Recover();
+        QCOMPARE(actions,QStringList{"recover"});QVERIFY(view.Busy());QVERIFY(view.findChild<QLabel*>("payslipTaskSummary")->text().contains(QStringLiteral("本批60人")));QCOMPARE(view.findChild<QTableWidget*>("payslipTaskTable")->rowCount(),60);
+        QVERIFY(!view.findChild<QPushButton*>("payslipTaskRetry")->isEnabled());QVERIFY(view.findChild<QPushButton*>("payslipTaskClose")->isEnabled());
+    }
+    void queryBudgetPausesAndManualQueryResumesSameTask() {
+        WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);int submits=0,queries=0;QString lastId;
+        view.SetDispatch([&](const QString& action,const QJsonObject& data,const PayslipService::Reply& reply){if(action=="submit")++submits;if(action=="query"){++queries;lastId=data["id"].toString();}reply(Task({"queued"}),{});});view.Submit(Draft(),{});
+        auto* poll=view.findChild<QTimer*>("payslipTaskPoll");for(int i=0;i<22;++i)QMetaObject::invokeMethod(poll,"timeout",Qt::DirectConnection);
+        QCOMPARE(submits,1);QCOMPARE(queries,20);QVERIFY(!poll->isActive());QVERIFY(view.Busy());QVERIFY(view.findChild<QLabel*>("payslipTaskSummary")->text().contains(QStringLiteral("自动查询已暂停")));
+        view.findChild<QPushButton*>("payslipTaskQuery")->click();QCOMPARE(queries,21);QCOMPARE(lastId,QString("task-1"));QVERIFY(poll->isActive());
+    }
+    void stopPollingDoesNotCancelOrResend() {
+        WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);QStringList actions;
+        view.SetDispatch([&](const QString& action,const QJsonObject&,const PayslipService::Reply& reply){actions<<action;reply(Task({"queued"}),{});});view.Submit(Draft(),{});
+        view.findChild<QPushButton*>("payslipTaskPause")->click();auto* poll=view.findChild<QTimer*>("payslipTaskPoll");QMetaObject::invokeMethod(poll,"timeout",Qt::DirectConnection);QCOMPARE(actions,QStringList{"submit"});QVERIFY(view.Busy());QVERIFY(!poll->isActive());
+    }
+    void retryOnlySelectedFailedRowsWithFrozenDetailsAndRevision() {
+        WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);QJsonObject retry;int retries=0;QString details;
+        view.SetDispatch([&](const QString& action,const QJsonObject& data,const PayslipService::Reply& reply){if(action=="retry"){++retries;retry=data;reply(Task({"queued","unknown"},"8"),{});}else reply(Task({"failed","unknown"}),{});});
+        view.Submit(Draft(),QJsonArray{QJsonObject{{"sourceRow",2},{"fields",QJsonArray{QJsonArray{QStringLiteral("实发"),QString("1,234.50")}}}}});
+        auto* table=view.findChild<QTableWidget*>("payslipTaskTable");QVERIFY(table->item(0,0)->flags().testFlag(Qt::ItemIsUserCheckable));QVERIFY(!table->item(1,0)->flags().testFlag(Qt::ItemIsUserCheckable));table->item(0,0)->setCheckState(Qt::Checked);
+        QTimer answer;answer.setInterval(10);connect(&answer,&QTimer::timeout,&view,[&]{if(auto* box=view.findChild<QMessageBox*>("payslipTaskRetryConfirmation")){answer.stop();details=box->detailedText();QCOMPARE(box->defaultButton(),box->button(QMessageBox::No));box->button(QMessageBox::Yes)->click();}});answer.start();view.findChild<QPushButton*>("payslipTaskRetry")->click();
+        QCOMPARE(retries,1);QCOMPARE(retry["sourceRows"].toArray(),QJsonArray{2});QCOMPARE(retry["expectedRevision"].toString(),QString("7"));QVERIFY(retry["confirmed"].toBool());QVERIFY(details.contains("employee2@example.invalid"));QVERIFY(!details.contains("employee3@example.invalid"));QVERIFY(details.contains(QStringLiteral("冻结正文")));QVERIFY(details.contains("1,234.50"));
+    }
+    void unknownTerminalTaskCannotCloseOrRetry() {
+        WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);view.SetDispatch([&](const QString&,const QJsonObject&,const PayslipService::Reply& reply){auto result=Task({"unknown"});result["recoveryRequired"]=false;reply(result,{});});view.Submit(Draft(),{});
+        QVERIFY(view.Busy());QVERIFY(!view.findChild<QPushButton*>("payslipTaskClose")->isEnabled());QVERIFY(!view.findChild<QPushButton*>("payslipTaskRetry")->isEnabled());QVERIFY(!view.findChild<QTimer*>("payslipTaskPoll")->isActive());
+    }
+    void cancelIsExplicitAndCarriesExpectedRevision() {
+        WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);QJsonObject cancelled;int cancels=0;
+        view.SetDispatch([&](const QString& action,const QJsonObject& data,const PayslipService::Reply& reply){if(action=="cancel"){++cancels;cancelled=data;reply(Task({"cancelled"},"8"),{});}else reply(Task({"queued"}),{});});view.Submit(Draft(),{});QVERIFY(view.CanCancel());
+        QTimer answer;answer.setInterval(10);connect(&answer,&QTimer::timeout,&view,[&]{if(auto* box=view.findChild<QMessageBox*>("payslipTaskCancelConfirmation")){answer.stop();box->button(QMessageBox::Yes)->click();}});answer.start();view.Cancel();
+        QCOMPARE(cancels,1);QVERIFY(cancelled["confirmed"].toBool());QCOMPARE(cancelled["expectedRevision"].toString(),QString("7"));QVERIFY(view.Busy());QVERIFY(view.findChild<QPushButton*>("payslipTaskClose")->isEnabled());
+    }
+    void revocationDuringConfirmationAndLateQueryCannotRestoreTask() {
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipTaskView view;view.SetAuthorization(&auth);int cancels=0;PayslipService::Reply held;
+        view.SetDispatch([&](const QString& action,const QJsonObject&,const PayslipService::Reply& reply){if(action=="cancel")++cancels;if(action=="query")held=reply;else reply(Task({"queued"}),{});});view.Submit(Draft(),{});
+        QTimer answer;answer.setInterval(10);connect(&answer,&QTimer::timeout,&view,[&]{if(auto* box=view.findChild<QMessageBox*>("payslipTaskCancelConfirmation")){answer.stop();auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);box->button(QMessageBox::Yes)->click();}});answer.start();view.Cancel();QCOMPARE(cancels,0);QTest::qWait(300);QVERIFY(!view.Busy());
+        view.findChild<QPushButton*>("payslipTaskQuery")->click(); // recovery gets a fresh task
+        view.findChild<QPushButton*>("payslipTaskQuery")->click();QVERIFY(bool(held));auth.Deny();QTest::qWait(300);held(Task({"accepted"}),{});QVERIFY(!view.Busy());QCOMPARE(view.findChild<QTableWidget*>("payslipTaskTable")->rowCount(),0);
+    }
+    void queryErrorStopsPollingAndKeepsOriginalTaskUntilManualQuery() {
+        WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);int queries=0;QString recoveredId;
+        view.SetDispatch([&](const QString& action,const QJsonObject& data,const PayslipService::Reply& reply){if(action=="query"){++queries;recoveredId=data["id"].toString();reply({{"recoveryRequired",true}},QStringLiteral("连接暂不可用"));}else reply(Task({"queued"}),{});});view.Submit(Draft(),{});
+        auto* poll=view.findChild<QTimer*>("payslipTaskPoll");QMetaObject::invokeMethod(poll,"timeout",Qt::DirectConnection);QMetaObject::invokeMethod(poll,"timeout",Qt::DirectConnection);QCOMPARE(queries,1);QVERIFY(!poll->isActive());QVERIFY(view.Busy());QVERIFY(!view.CanCancel());view.findChild<QPushButton*>("payslipTaskQuery")->click();QCOMPARE(queries,2);QCOMPARE(recoveredId,QString("task-1"));
+    }
+    void immediateManualQueryCannotAdoptChangedAuthorization() {
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipTaskView view;view.SetAuthorization(&auth);int requests=0;
+        view.SetDispatch([&](const QString&,const QJsonObject&,const PayslipService::Reply& reply){++requests;reply(Task({"queued"}),{});});view.Submit(Draft(),{});QCOMPARE(requests,1);
+        auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);view.findChild<QPushButton*>("payslipTaskQuery")->click();QCOMPARE(requests,1);QTest::qWait(300);QVERIFY(!view.Busy());
+    }
+    void definitiveSubmitRefusalReleasesOnlyWithAllExplicitFlags() {
+        WorkAuthorization auth(false);
+        const QJsonObject known{{"definitiveFailure",true},{"queryRequired",false},{"recoveryRequired",false}};
+        for(int missing=-1;missing<3;++missing){
+            PayslipTaskView view;view.SetAuthorization(&auth);auto flags=known;
+            if(missing>=0)flags.remove(QStringList{"definitiveFailure","queryRequired","recoveryRequired"}[missing]);
+            view.SetDispatch([&](const QString&,const QJsonObject&,const PayslipService::Reply& reply){reply(flags,QStringLiteral("发件设置已变化"));});view.Submit(Draft(),{});
+            QCOMPARE(view.Busy(),missing>=0);QVERIFY(!view.CanCancel());
+        }
+    }
     void templateUnicodeAliasesAndSinglePass() {
         QString error;const QMap<QString,QString> values{{QStringLiteral("姓名"),QStringLiteral("甲（公司名称）")},{QStringLiteral("公司名称"),QStringLiteral("合成公司")},{QStringLiteral("工资所属月份"),QStringLiteral("2026年11月")}};
         QCOMPARE(PayslipMailEditor::Expand(QStringLiteral("{姓名}(工资所属月份)（公司名称）"),values,50,QStringLiteral("邮件标题"),&error,true),QStringLiteral("甲（公司名称）2026年11月合成公司"));QVERIFY(error.isEmpty());
