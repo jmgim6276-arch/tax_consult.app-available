@@ -29,6 +29,11 @@ int main(int argc, char** argv)
         if (passed) qInfo("PASS: %s", message);
         else { qCritical("FAIL: %s", message); ++failures; }
     };
+    auto* tabs = workspace.findChild<QTabWidget*>("invoiceWorkflowTabs");
+    check(tabs && tabs->count()==3, "invoice batch, analysis and real payslip are the three tabs");
+    if(tabs){check(tabs->tabText(0)==QStringLiteral("票据批量处理")&&tabs->tabText(1)==QStringLiteral("进销项分析"),"existing invoice entry order retained");check(tabs->tabText(2)==QStringLiteral("发放工资条"),"traditional placeholder removed and real payslip entry present");}
+    auto* payslip=workspace.findChild<QWidget*>("payslipPanel");
+    check(payslip && !payslip->findChild<QPushButton*>("payslipSend")->isEnabled(),"payslip without service cannot send");
     QTableWidget* purchase = workspace.findChild<QTableWidget*>("invoicePurchaseDetailsTable");
     QTableWidget* sales = workspace.findChild<QTableWidget*>("invoiceSalesDetailsTable");
     check(purchase && sales, "purchase and sales tables exist");

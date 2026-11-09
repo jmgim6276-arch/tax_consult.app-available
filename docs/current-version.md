@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条v2现代页面装配源码候选
+
+独立分支 `codex/payslip-modern-assembly-20261109`，base/源码回退 `4cb7a6eaf9c5c6a42168a887d8c6e6a121e0403b`，拟检查点 `checkpoint/20261109-payslip-modern-assembly`，Draft叠 `codex/payslip-draft-recovery-20261109` / PR192，关联[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。私有UI来源5c81fe06ffac4cfaffae01f3f4465c600cd3ea89，仅工资条白名单及独立完成提示工具，无旧票据/OFD链。协调已核准6共享文件方法块与必要消费者测试guard。完整范围、接口、来源和限制见[装配记录](payslip-mail-v2-implementation.md)。
+
+实际本机：Qt5.9/MinGW5.3 Release普通shell与business/account均build0；页面31P、页面到真实Service匿名HTTP6P、完整MainWindow注入/在途关闭4P、Service18P、wire/model11P、普通v2消费者89P且外层白名单通过、边界反例6P；worker开发Python13P/内置3.8-i68613P；进销项workspace及匿名财报原生HTML/PPTX冒烟通过，非全格式等价。标准文档门禁与流程11P通过。外部证据 `paseo/artifacts/payslip-modern-assembly-20261109`，各测试源hash/EXE/失败记录分开保存，模拟服务与隔离02fd服务均停止；无新产品截图/SMTP。
+
+原89内层P但外层新增status路径失败，保留55fe6a0538eb原receipt。仅放行精确GET空body空query的payroll-mail/status并增反例后完整复跑，3次实测均符合，其他工资条路径仍拒绝。窗口测试图标路径问题修在测试工程，不改产品图标。历史编译warning保留。当前严格Revision失效，未引入190正常续期保留输入候选；实际Check导致本地工资表失效已如实验证，不能称此体验限制已解决。
+
+独立Spec的自动审核拒绝限制继续保留，不重试或换人绕过，不用作者/Standards测试补写通过。装配阶段新Standards与精确CI待固定提交；下方4cb/5c等云端失败原因未取得，不称通过。后台SMTP/config/factory由独立owner推进，当前没有真实邮箱连接/认证/发信或部署，也未重开071实际HTTP。无新增流程规范，仅按新增精确只读接口同步消费者防护与反例。
+
+Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，协调唯一完整包 `Caishui_20261106_window_assets_01` / 5570项，manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9，EXEb47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b。本阶段尚未新交付完整包/用户验收/视觉验收；独立测试EXE不是交付。下一步先固定源和PR状态，独立完整候选另目录，核源/包/helper/输入后再申请视觉状态与100/150计划，不自动截图或替换统一入口。整体goal继续。
+
 ## 2026-11-09 工资条原稿恢复纯绑定阶段（整体目标继续）
 
 独立分支 `codex/payslip-draft-recovery-20261109`，base/源码回退 `6d3173aadf843abfba61517555c01ed0c7ebcef5`，检查点 `checkpoint/20261109-payslip-draft-recovery`；Draft叠 `codex/payslip-account-integration-20261109` / PR188，关联同一[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。协调允许仅私有Service纯bind-draft/model验证/tests/docs；实际仅service.cpp/.h、tests/docs，没有带入190会话观察候选或修改共享装配/授权/传输/后台接口。
