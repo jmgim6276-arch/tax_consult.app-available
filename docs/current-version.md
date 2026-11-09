@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-09 报告中心自动核对与就绪状态接线（整体实施中）
+
+[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，叠PR182未合链。检查点 `checkpoint/20261109-report-ready-native`，base/源码回退6143fe986ace9da249c6cc5284a837c9b0da9343。Runtime unchanged:cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0，旧完整02及统一外测入口不变，包身份沿下条。
+
+原生上传分裂按钮、仅待确认自动蓝色弹窗和关闭草稿、参数常驻、股权默认待填/本次排除、可生成性与用户选择分离已接线。业务QtTest26P/1视觉skip；新增实际HTML本次排除股权定向通过。helper及源码hash私有stage-ui01封存；0张新截图，无新产品完整包。第一阶段6143/标签远端一致、PR186 CI42561052058 success仅属于6143，不借用为本阶段CI。详[实施](report-center-ready-20261109.md)。下一步完成上传进度、增量复用、低质资料隔离/未识别恢复、边界和视觉/完整包实测；整体目标未完成，无合并/发布/清理。
+
 ## 2026-11-09 报告中心就绪状态与首次上传优化（实施中）
 
 用户确认完整方案及边界，关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)。独立树/分支report-center-ready-20261109，base/源码回退236f4f779a3e44cbca48b99c57df8cc5023bd017，叠未合PR182→179→176→174。检查点 `checkpoint/20261109-report-header-index`。Runtime unchanged:cfa16a4c2cb7306c32432c9b9dd5060b23b0cfe0；完整内部02/manifest a37ca2a8e33bea6731e2513f0b2fa6698508803025c0cea1331d7ee978a7f79b、EXE20a73651b737b22904cc0ec1a131ae65438009089a824e2b8aefb4e09d1996e6及统一外测入口不变。
