@@ -14,6 +14,7 @@ PayslipAccountService::PayslipAccountService(AccountClient* client,const QUrl& o
     :QObject(parent),m_client(client),m_origin(origin),m_root(root.isEmpty()?AccountClient::StateDirectory(origin)+"/payroll-mail":root) {
     // Identical interface to private client checkpoint 12841cd; no UI dependency.
     if(client)connect(client,&AccountClient::Changed,this,[this]{if(m_generation&&(!m_client||m_generation!=m_client->PayrollGeneration()||!Context()))Invalidate();});
+    if(client)connect(client,&QObject::destroyed,this,[this]{Invalidate();});
 }
 PayslipAccountService::~PayslipAccountService(){if(m_transport){disconnect(m_transport,nullptr,this,nullptr);delete m_transport;}m_reply={};}
 

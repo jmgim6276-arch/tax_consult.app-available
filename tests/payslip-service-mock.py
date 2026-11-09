@@ -44,6 +44,9 @@ class Handler(base.Handler):
         if not self.owner():self.error('session_invalid',401);return
         if self.path.endswith('/batches/start'):
             counters['starts']+=1;audit();batch=self.find(data['batchKey'],True)
+            if data['displayName']=='long-backoff':
+                base.record(longBackoffStarted=base.events.get('longBackoffStarted',0)+1)
+                self.reply(429,{'error':{'code':'rate_limited','queryRequired':True,'retryable':True,'requestId':str(uuid.uuid4())}},{'Retry-After':'3600'});return
             if batch is None:
                 batch={**data,'owner':self.owner(),'id':str(uuid.uuid4()),'revision':1,'items':{},'operations':{},'committed':False,'drops':set(),'changed_page':False};batches[batch['id']]=batch
             elif batch['payloadSha256']!=data['payloadSha256']:self.error('idempotency_conflict');return

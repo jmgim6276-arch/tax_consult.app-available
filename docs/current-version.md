@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条服务退避生命周期修复
+
+本续点 `checkpoint/20261109-payslip-account-lifetime`，base/源码回退 `b5eb536e59355e3920be90e74473ec8740451438`，关联同一Issue126/PR188。独立Spec对b5静读及匿名mock11P通过；Standards另独立复现P2：服务已进入Retry-After3600退避、无在途transport时销毁AccountClient，不发Changed，Busy/回调会保留至计时器到期。现在监听destroyed并立即Invalidate，终结本地回调并使旧退避回调失效，不取消或重发后台邮件。新增用例先确认transport controller已销毁且服务仍Busy，才销毁账号，断言1秒内完成回调、释放Busy且没有新增start。
+
+Qt5.9/MinGW5.3 Release构建及服务mock12P/0F，证据外部 `paseo/artifacts/payslip-account-integration-20261109/service-fba776a47c`，服务进程已停止；原独立复现保留在 `standards-destruction-repro`。下方三个Qt→Django实HTTP进程及普通消费者89P明确绑定b5阶段，不改称本次重跑；本次改动只新增销毁观察与用例，未重开后台/SMTP连接。b5 Source checks42576814523已success；本续点CI及独立续审另核。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，完整包仍下方5570项原目录，无新包/截图。下一步先闭环本P2，再按协调范围实现私有panel恢复/重试/有界查询交互和现代装配，SMTP配置实现另由后台续做；整体目标继续。
+
 ## 2026-11-09 工资条 v2 私有服务与任务恢复阶段
 
 关联 [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126) / [PR188](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/188)。本阶段检查点 `checkpoint/20261109-payslip-account-service`，base/源码回退 `3cc48642fad01538bfd13ed451a8acd9ece836c9`。新增私有 PayslipAccountService，将普通 v2 会话受控工厂接入 status/start/逐项 binary upload/commit/全页 query/cancel/显式 retry。沿用旧私有客户端的同一13行 PayslipService 边界，blob `e53b0ab558107b5c63094b3e4f36a732a8b98227` 与原文件相同；未迁移整个票据链或覆盖 mainwindow/analysisworkspace。

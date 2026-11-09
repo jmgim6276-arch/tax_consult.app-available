@@ -95,6 +95,14 @@ private slots:
         QVERIFY(Call(isolated,"submit",draft));QVERIFY(!error.isEmpty());QCOMPARE(Events()["starts"].toInt(),before["starts"].toInt());
         PayslipWireRequest query;query.kind=PayslipWireRequest::Query;query.batchId=first["id"].toString();auto* wire=other.PayrollRequest(query,this);QVERIFY(wire);wire->Start();QTRY_VERIFY_WITH_TIMEOUT(wire->IsFinished(),10000);QCOMPARE(wire->Reply().status,404);delete wire;
     }
+    void accountDestructionDuringLongBackoffCompletesCallback(){
+        QTemporaryDir directory,root;WorkAuthorization auth;auto* account=new AccountClient(origin,directory.path(),true,&auth);QVERIFY(account->Start());account->Login("13900000000","anonymous-test-password","backoff-lifetime-test");QTRY_VERIFY_WITH_TIMEOUT(!account->Busy(),10000);QVERIFY(account->HasSession());
+        PayslipAccountService service(account,origin,root.path());QVERIFY(Call(service,"status"));const auto draft=Draft("long-backoff");const int before=Events()["longBackoffStarted"].toInt();bool done=false;QString problem;
+        service.Request("submit",draft,[&](const QJsonObject&,const QString& error){done=true;problem=error;});QTRY_VERIFY_WITH_TIMEOUT(Events()["longBackoffStarted"].toInt()>before,10000);
+        QTRY_VERIFY_WITH_TIMEOUT(service.findChildren<PayslipMailTransport*>().isEmpty(),3000);QVERIFY(service.Busy());QVERIFY(!done);
+        QElapsedTimer elapsed;elapsed.start();delete account;QTRY_VERIFY_WITH_TIMEOUT(done,1000);QVERIFY(elapsed.elapsed()<1000);QVERIFY(!problem.isEmpty());QVERIFY(!service.Busy());
+        const int starts=Events()["starts"].toInt();QTest::qWait(150);QCOMPARE(Events()["starts"].toInt(),starts);
+    }
     void logoutCompletesPendingCallbackAndStopsBackoff(){
         QTemporaryDir root;PayslipAccountService service(client.data(),origin,root.path());QVERIFY(Call(service,"status"));auto draft=Draft("always-unknown");auto messages=draft["messages"].toArray();auto item=messages[0].toObject();item["body"]="SYNTHETIC_SESSION_CHANGE";messages[0]=item;draft["messages"]=messages;
         const int commits=Events()["commits"].toInt();bool finished=false;QString problem;
