@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条 v2 账户接入：受控工厂、传输与摘要模型阶段
+
+关联 [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。用户已批准第二版设计并明确实施；本条仅记录账户接入基础阶段，不代表工资条第二版已完成。基线/源码回退 `ef561eb3199b870ccf4cfa840bd31b738367db06`，目标分支 `codex/desktop-window-assets-20261106`，独立分支 `codex/payslip-account-integration-20261109`，本阶段检查点 `checkpoint/20261109-payslip-account-wire`。旧私有编辑器/确认阶段 PR187 固定 `12841cd3a3d0490f047b46e148895f560455a790`，尚未把旧 mainwindow/analysisworkspace 或整个票据模块复制到本基线。
+
+本阶段增加普通 v2 AccountClient 内部的工资条请求工厂、会话代次失效处理、异步 WinHTTP 二进制 multipart 传输和合同长度前缀摘要模型；不暴露 token getter，工作线程不持有 AccountClient/UI 原始指针。请求/响应控制 JSON 16KB，附件单个解码并持有不可变内存快照，分块上传，全局最多四个传输状态、100MB 附件内存；取消/退出/刷新及迟到回复均检查原上下文。接口依据后台合同 PR127 的固定 `e6bbe05705a315324e3880e1d2659c07d311e0cc` / blob `3a89a9edfd30f654634f5d595957e0177d9ae0fb`，合同 SHA256 `00b500c967c235177abc3331f95ae62246281bca2392557ee0eefda0370b22a1`，不将旧账户后台当作工资条后台实现。
+
+本机 Qt5.9/MinGW5.3 Release 构建通过；匿名 loopback 传输/模型测试 10P/0F，覆盖实际二进制/借用缓冲区冻结、16KB 边界、重定向拒绝、受阻请求销毁释放、会话变更/过期/支持凭证拒绝和 golden vector。实际普通 v2 消费者回归 89P/0F，隔离后台源码 `02fd18be86993cce1e6e7f706ddf45f1f0cb5ca2`，下载两份资料且服务停止；这只证明账户/客服/资料兼容，不证明新工资条后端联调。证据在外部 `paseo/artifacts/payslip-account-integration-20261109`：`wire-checks.json`、`wire-qt.txt`、`consumer-checks.json`、`consumer3-run.stdout.txt`；首次测试环境缺 Git PATH、首次编译 Qt5.9 集合构造不兼容的失败凭证保留，修复后重跑通过。前后台独立摘要均为 `b6cda5802172aff17a746c0cdb4e5d282d054d5b3c7f0a97f4f031494f7dad41`。无新产品截图，无实际 SMTP 连接/认证/发信，无部署。
+
+Runtime unchanged: `f2f1714850ebefc38d116ca4663088e8a36e5c38`。唯一完整包仍 `Caishui_20261106_window_assets_01` / 5570项，manifest `446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9`，EXE `b47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b`；本阶段测试 EXE 不是产品交付。下一步先独立两轴审查本检查点，再实现工资条服务提交/恢复/分页查询/重试/取消，绑定后台固定实现做真实 HTTP 隔离联调；之后才整合 UI、独立打包和视觉验收。凭证安全配置及受控收件测试待用户提供相应输入，聊天中曾出现的旧授权码不使用。
+
 ## 2026-11-08 窗口显示优化0.4.3.1107用户核验通过
 
 用户在本会话回复“核验通过”，登记0.4.3.1107的本轮窗口显示需求通过：最大化时智能算税24卡保持原100%大小/四列、不拉长；合同下载可见封面随窗口等比放大。凭证见[用户核验记录](evidence/window-assets-20261106/user-acceptance.json)。本次仅记录该使用范围的用户确认，Setup实际安装/卸载仍BLOCKED / NOT RUN（0项），真实混合DPI跨屏、Office/WPS及全业务不由简短答复推定通过；合并/发行/其他独立候选或统一包整合另按已核定范围处理。
