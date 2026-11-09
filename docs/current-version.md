@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-09 报告中心下拉修复用户验收通过
+
+用户原话“好的。核验通过”，记录为本阶段用户验收通过；不推断用户使用的软件、资料范围或逐项操作。关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR189](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/189)。验收记录检查点checkpoint/20261109-report-choice-accepted，base/文档回退a2671ea985436d8513e72d25d7b66cd36acb8621。
+
+Runtime unchanged:a13096cb0230900a3a59e901385cadf015e02f6e，完整包Caishui_20261109_report_center_dropdown_01；manifest e6a815b8e8e476656755e317747a13a9066b69182cd4168e304824a485c60ccb，EXE3c80edc8600aba5afd9839b19be46c0985b07e4149523893c08643a751a8b0ff，桌面测试入口沿下条保留。本次仅记录验收，不重编/重跑业务。[验收凭证](evidence/report-center-dropdown-20261109/acceptance.json)。
+
+已有本机/完整包证据沿下条；交付head CI42585954133仍failure（0steps），不是用户验收可覆盖的云端通过。新文档head检查另核。下一步等待下一阶段需求，云端执行失败仍需协调排查；不合并/发布/清理，旧包和证据保留。
+
 ## 2026-11-09 报告中心下拉修复内部交付
 
 [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR189](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/189)，叠PR186；交付检查点checkpoint/20261109-report-choice-delivery，base/文档测试回退a13096cb0230900a3a59e901385cadf015e02f6e。Runtime verified:a13096cb0230900a3a59e901385cadf015e02f6e，仅独立普通business_engine内部包Caishui_20261109_report_center_dropdown_01，manifest e6a815b8e8e476656755e317747a13a9066b69182cd4168e304824a485c60ccb，EXE3c80edc8600aba5afd9839b19be46c0985b07e4149523893c08643a751a8b0ff。

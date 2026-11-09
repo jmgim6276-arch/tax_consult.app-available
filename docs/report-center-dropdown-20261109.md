@@ -27,3 +27,9 @@ checkpoint/20261109-report-choice-readable，base/回退2f7280b，Runtime pendin
 最终补强映射断言：键盘选重复财报最后一张副本（非0 Sheet），要求返回字段确实存在并等于原Sheet索引；防止缺字段被toInt默认为0误判成功。新包runtime下6P/0F，mapping-helper与源码绑定保留。此交付提交仅测试/文档，app树与a130完全相同，不重编业务。
 
 源CI42583323144结论failure，首job129047047845返回0steps/日志404，重试job129049720672仍failure/0steps；原因未定，不宣称绿色或计费原因。本机native6P、产品编译、header静态、11项workflow测试及文档门禁通过。后续精确文档head CI另核。用户试用待反馈，无合并/发布/清理；云端未通过状态必须在交接保留，未以本地通过覆盖。
+
+## 用户验收
+
+2026-11-09，用户原话：“好的。核验通过”。本阶段下拉可读性修复记为用户验收通过；没有补充具体资料或逐项步骤，因此不扩大原有测试范围。验收运行包仍为a13096c/完整dropdown01及原固定身份；桌面入口与包保留。详[验收凭证](evidence/report-center-dropdown-20261109/acceptance.json)。
+
+本次为文档记录，检查点checkpoint/20261109-report-choice-accepted，base/回退a2671ea；不重编业务。交付head CI42585954133失败/0steps状态保留，新文档head另核；用户验收不代表合并或发布授权。下一步接收新阶段需求，云端执行问题留协调待查。

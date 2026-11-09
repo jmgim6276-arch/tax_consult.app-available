@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-09",
+  "userStatement": "好的。核验通过",
+  "status": "user-accepted",
+  "stage": "report-center dropdown readability and long labels",
+  "acceptedDeliveryCommit": "a2671ea985436d8513e72d25d7b66cd36acb8621",
+  "runtimeSource": "a13096cb0230900a3a59e901385cadf015e02f6e",
+  "package": "Caishui_20261109_report_center_dropdown_01",
+  "manifestSha256": "e6a815b8e8e476656755e317747a13a9066b69182cd4168e304824a485c60ccb",
+  "exeSha256": "3c80edc8600aba5afd9839b19be46c0985b07e4149523893c08643a751a8b0ff",
+  "scope": "User overall acceptance only; no additional input, action or environment coverage inferred",
+  "ciAtAcceptance": {
+    "deliveryHeadRun": 42585954133,
+    "conclusion": "failure",
+    "stepsReturned": 0
+  },
+  "releaseAuthorization": "none"
+}
