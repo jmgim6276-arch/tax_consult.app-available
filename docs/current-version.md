@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-09 报告中心下拉可读性修复（候选待核）
+
+关联[Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)，叠未合PR186；检查点checkpoint/20261109-report-choice-readable，base/源码回退2f7280b2462c37c04261a8b478db8ce7e9d66d78。Runtime pending:checkpoint/20261109-report-choice-readable，旧体验02仍下条1f1c1e7及固定清单，统一入口未替换。
+
+用户截图的版本高亮白行已原生复现（深色文字0）；单配色探针271通过。局部选择器统一选中/悬停/键盘绘制、文件Sheet分行/中省略/完整提示、宽高限制/滚动，原文件Sheet索引不变。定向6P、产品编译通过；新任务固定4图+长名宽限制补1图已查看，最终Tooltip清理不改变绘制。详[实现与范围](report-center-dropdown-20261109.md)。下一步新完整包前后核验/启动和桌面入口；不是本轮HTML/Word全量回归，无合并/发布/清理。
+
 ## 2026-11-09 报告中心体验优化内部测试交付
 
 [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125)/[Draft PR186](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/186)，文档检查点checkpoint/20261109-report-ready-delivery，base/文档回退1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a。Runtime verified:1f1c1e7b2cff908f4ba65b4ca35b22450774cd2a，普通business_engine独立内部02；manifest 7cbcd62d66cf8d8fe469a5dc6b1bd246082fa204cec35a73a4ced21a77af0191，EXE71f619aef0b3dace84d082d06d89d39760997b99aa4cadfd7ed672c321f12dc9。[固定凭证](evidence/report-center-ready-20261109/delivery.json)。

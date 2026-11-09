@@ -2,6 +2,7 @@
 #define REPORTBATCHPANEL_H
 #include "reportbatchimport.h"
 #include "workauthorization.h"
+#include "reportchoicecombo.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
@@ -213,13 +214,13 @@ class ReportBatchPanel : public QWidget {
         QList<QComboBox*> financial;
         const auto candidates=selection.value("candidates").toObject(),selected=selection.value("selected").toObject();
         for(int role=0;role<2;++role){
-            auto* combo=new QComboBox(questionWidget);combo->setObjectName("reportReview_"+roles[role]);combo->setMinimumContentsLength(28);combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+            auto* combo=new ReportChoiceCombo(questionWidget);combo->setObjectName("reportReview_"+roles[role]);combo->setMinimumContentsLength(28);combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
             combo->addItem(QStringLiteral("请选择用于正文的版本"),-2);
             combo->addItem(QStringLiteral("不用于分析"),-1);
             for(const auto& index:candidates.value(roles[role]).toArray()){
                 const auto file=catalog.value("files").toArray()[index.toInt()].toObject();const auto sheets=file.value("inspection").toObject().value("sheets").toArray();bool added=false;
-                if(file.value("extension").toString()!=".pdf")for(int s=0;s<sheets.size();++s)if(sheets[s].toObject().value("roles").toArray().contains(roles[role])){combo->addItem(QFileInfo(Name(index.toInt())).fileName()+" / "+sheets[s].toObject().value("name").toString(),index.toInt());combo->setItemData(combo->count()-1,s,Qt::UserRole+1);combo->setItemData(combo->count()-1,Name(index.toInt()),Qt::ToolTipRole);added=true;}
-                if(!added){combo->addItem(QFileInfo(Name(index.toInt())).fileName(),index.toInt());combo->setItemData(combo->count()-1,Name(index.toInt()),Qt::ToolTipRole);}
+                if(file.value("extension").toString()!=".pdf")for(int s=0;s<sheets.size();++s)if(sheets[s].toObject().value("roles").toArray().contains(roles[role])){const QString sheet=sheets[s].toObject().value("name").toString();combo->addItem(QFileInfo(Name(index.toInt())).fileName()+" / "+sheet,index.toInt());combo->setItemData(combo->count()-1,s,Qt::UserRole+1);combo->SetSource(combo->count()-1,QFileInfo(Name(index.toInt())).fileName(),sheet,Name(index.toInt()));added=true;}
+                if(!added){combo->addItem(QFileInfo(Name(index.toInt())).fileName(),index.toInt());combo->SetSource(combo->count()-1,QFileInfo(Name(index.toInt())).fileName(),QString(),Name(index.toInt()));}
             }
             if(!pendingRoles.contains(roles[role])||choices.contains(roles[role]))combo->setCurrentIndex(1);
             const auto current=selected.value(roles[role]).toArray();if(current.size()==1){const auto selectedSheets=selection.value("selectedSheets").toObject().value(roles[role]).toObject();const QString key=QString::number(current[0].toInt());for(int option=1;option<combo->count();++option)if(combo->itemData(option).toInt()==current[0].toInt()&&(!combo->itemData(option,Qt::UserRole+1).isValid()||(selectedSheets.contains(key)&&combo->itemData(option,Qt::UserRole+1).toInt()==selectedSheets.value(key).toInt())))combo->setCurrentIndex(option);}
@@ -229,7 +230,7 @@ class ReportBatchPanel : public QWidget {
         QMap<QString,QComboBox*> manualRoles;const auto catalogFiles=catalog.value("files").toArray();
         for(int i=0;i<catalogFiles.size();++i){const auto file=catalogFiles[i].toObject();if(file.value("status").toString()=="error"||selection.value("excluded").toArray().contains(i))continue;const auto sheets=file.value("inspection").toObject().value("sheets").toArray();
             for(int s=0;s<sheets.size();++s){const auto sheet=sheets[s].toObject();if(!sheet.value(sheet.contains("detectedRoles")?"detectedRoles":"roles").toArray().isEmpty())continue;
-                const QString key=QString::number(i)+":"+QString::number(s);auto* combo=new QComboBox(questionWidget);combo->setObjectName("reportManualRole_"+key);combo->addItem(QStringLiteral("仅保留附件"),"attachment");
+                const QString key=QString::number(i)+":"+QString::number(s);auto* combo=new ReportChoiceCombo(questionWidget);combo->setObjectName("reportManualRole_"+key);combo->addItem(QStringLiteral("仅保留附件"),"attachment");
                 if(authorization&&authorization->Allows("financial-statements"))for(int r=0;r<4;++r)combo->addItem(titles[r],roles[r]);
                 const QString role=reviewDraft.value("sheetRoles").toObject().value(key).toString(choices.value("sheetRoles").toObject().value(key).toString("attachment"));combo->setCurrentIndex(qMax(0,combo->findData(role)));combo->setToolTip(QStringLiteral("指定资料类型后仍会核验表内数据，不会仅凭选择生成报告。"));
                 form->addRow(QFileInfo(Name(i)).fileName().left(24)+" / "+sheet.value("name").toString().left(24),combo);manualRoles[key]=combo;
@@ -251,7 +252,7 @@ class ReportBatchPanel : public QWidget {
             if(!info.value("period").toString().isEmpty())details<<info.value("period").toString();
             auto* name=new QTableWidgetItem(details.join(" ｜ "));name->setToolTip(Name(i)+'\n'+details.join('\n'));table->setItem(row,0,name);
             if(!file.value("message").toString().isEmpty())name->setToolTip(details.join('\n')+'\n'+file.value("message").toString());
-            auto* direction=new QComboBox(table);direction->addItem(QStringLiteral("非发票 / 待确认"),"");
+            auto* direction=new ReportChoiceCombo(table);direction->addItem(QStringLiteral("非发票 / 待确认"),"");
             if(file.value("inspection").toObject().contains("invoice")){
                 direction->addItem(QStringLiteral("进项发票"),"purchase");direction->addItem(QStringLiteral("销项发票"),"sales");
                 QString side=choices.value("invoiceDirections").toObject().value(QString::number(i)+":"+QString::number(sheet)).toString();if(side.isEmpty())side=data.value("direction").toString();if(side.isEmpty())side=file.value("direction").toString();const int option=direction->findData(side);if(option>=0)direction->setCurrentIndex(option);
