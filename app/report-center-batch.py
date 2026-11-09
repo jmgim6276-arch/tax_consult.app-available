@@ -71,15 +71,15 @@ def normalized(value):
     return re.sub(r'[\s()（）]', '', str(value)).lower()
 
 
-def sheet_companies(cells, first_rows):
+def sheet_companies(row_cells, first_rows):
     """Read the labeled cell, without appending neighboring form codes."""
     names=[]
-    for (row,column),text in sorted(cells.items()):
-        if row not in first_rows[:8]:continue
+    for row,column,text in ((row,column,text) for row in first_rows[:8]
+                            for column,text in row_cells[row]):
         for match in re.finditer(r'(?:编制单位|账套名称)\s*[:：]\s*([^\r\n]*)',text):
             value=match[1].strip()
             if not value:
-                value=next((v.strip() for (r,c),v in sorted(cells.items()) if r==row and c>column and v.strip()),'')
+                value=next((v.strip() for c,v in row_cells[row] if c>column and v.strip()),'')
             value=re.split(r'\s{2,}|\s+(?:(?:单位|日期|期间|会计|报表|币种|表号)\s*[:：]|(?:会小企|小企会|会企|企会)\s*\d+\s*表)',value)[0].strip()
             compact=re.sub(r'\s','',value)
             metadata=(re.fullmatch(r'(?:会小企|小企会|会企|企会)\d+表',compact)
@@ -103,8 +103,16 @@ def describe_workbook(workbook, declared_module=''):
                  for c in sheet.get('cells', [])}
         for cell in sheet.get('presentation', {}).get('dates', []):
             cells[cell['row'], cell['column']] = cell['display']
-        first_rows = sorted(set(r for r, _ in cells))[:30]
-        heading = '\n'.join(' '.join(v for (r, c), v in sorted(cells.items()) if r == row)
+        # Index once: header/identity checks must not sort the whole sheet per row.
+        # Preserve column order and last-cell-wins/date-display semantics above.
+        row_cells = {}
+        for (row, column), value in cells.items():
+            row_cells.setdefault(row, []).append((column, value))
+        for values_in_row in row_cells.values():
+            values_in_row.sort(key=lambda entry: entry[0])
+        ordered_rows = sorted(row_cells)
+        first_rows = ordered_rows[:30]
+        heading = '\n'.join(' '.join(v for c, v in row_cells[row])
                             for row in first_rows[:8])
         dates = re.findall(r'(?:19|20)\d{2}\s*[年/.-]\s*\d{1,2}\s*[月/.-]\s*\d{1,2}\s*日?', heading)
         if dates:
@@ -116,15 +124,13 @@ def describe_workbook(workbook, declared_module=''):
                 roles.append(role)
         if not roles and '科目' in heading and ('期末余额' in heading or '本期发生' in heading):
             roles.append('ledger')
-        for company in sheet_companies(cells,first_rows):
+        for company in sheet_companies(row_cells,first_rows):
             if company not in result['companies']:result['companies'].append(company)
             result['companySources'].append({'sheet':sheet_index,'company':company})
         candidates = []
-        for row in range(1, min(sheet.get('lastRow', max((r for r, _ in cells), default=0)), _invoice_policy['maximumHeaderRows']) + 1):
+        for row in range(1, min(sheet.get('lastRow', ordered_rows[-1] if ordered_rows else 0), _invoice_policy['maximumHeaderRows']) + 1):
             headers = {}
-            for (r, c), value in sorted(cells.items()):
-                if r != row:
-                    continue
+            for c, value in row_cells.get(row, []):
                 field = canonical_invoice_field(value)
                 if field and field not in headers:
                     headers[field] = c
@@ -135,7 +141,9 @@ def describe_workbook(workbook, declared_module=''):
                 return cells.get((rr, headers.get(field)), '').strip()
             records = []
             complete_records = []
-            for rr in sorted(set(r for r, _ in cells if r > row)):
+            for rr in ordered_rows:
+                if rr <= row:
+                    continue
                 if not values('invoiceNumber', rr) and not values('digitalNumber', rr):
                     continue
                 records.append({'buyerId': values('buyerTaxId', rr),
