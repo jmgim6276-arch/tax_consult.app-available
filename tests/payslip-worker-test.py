@@ -37,7 +37,8 @@ class PayslipTest(unittest.TestCase):
     def request(self):
         return dict(path=str(self.path), sha256=m.digest(self.path), sheet=0, nameColumn=0, emailColumn=1,
                     columns=[0, 2, 3, 4], selected=[2], company='合成公司', month='2026年11月',
-                    subject='{公司名称} 工资条 {姓名}', body='{姓名}：附件为{工资所属月份}工资条。')
+                    subject='{公司名称} 工资条 {姓名}', body='{姓名}：附件为{工资所属月份}工资条。',
+                    displayName='合成公司人事部', purpose='send')
 
     def test_visible_values_and_individual_attachment(self):
         source = m.read_book(self.path)
@@ -136,6 +137,70 @@ class PayslipTest(unittest.TestCase):
         self.save()
         with self.assertRaisesRegex(ValueError, '合并'):
             m.read_book(self.path)
+
+    def test_mail_unicode_limits_aliases_and_single_pass(self):
+        mapping = {'姓名': '员工（公司名称）', '公司名称': '合成公司', '工资所属月份': '2026年11月'}
+        self.assertEqual(m.expand_mail('{姓名}(工资所属月份)（公司名称）', mapping, 50, '邮件标题', True),
+                         '员工（公司名称）2026年11月合成公司')
+        self.assertEqual(m.expand_mail('😀'*50, mapping, 50, '邮件标题', True), '😀'*50)
+        self.assertEqual(len(m.expand_mail('文'*499+'\r\n', mapping, 500, '邮件正文')), 500)
+        for source, limit, label in [('😀'*51,50,'邮件标题'), ('文'*501,500,'邮件正文'),
+                                      ('（未知）',50,'邮件标题'), ('{姓名',50,'邮件标题'),
+                                      ('（姓名',50,'邮件标题'), ('(姓名）',50,'邮件标题')]:
+            with self.assertRaises(ValueError): m.expand_mail(source,mapping,limit,label,single_line=label=='邮件标题')
+        with self.assertRaisesRegex(ValueError,'换行'):
+            m.expand_mail('{姓名}',dict(mapping,姓名='甲\r\nBcc:other'),50,'邮件标题',True)
+        with self.assertRaises(ValueError):
+            m.expand_mail('{姓名}',dict(mapping,姓名='甲\nother'),50,'任意文案',single_line=True)
+
+    def test_export_independent_of_mail_and_preview_explains_errors(self):
+        req=dict(self.request(),purpose='export',displayName='',subject='x'*51,body='{未知}')
+        exported=m.prepare(req)
+        self.assertEqual(len(exported['messages']),1)
+        self.assertEqual(exported['messages'][0]['subject'],'')
+        req['purpose']='preview'
+        preview=m.prepare(req)
+        self.assertEqual(preview['messages'][0]['sha256'],exported['messages'][0]['sha256'])
+        self.assertGreaterEqual(len(preview['mailErrors']),3)
+        req['purpose']='send'
+        with self.assertRaises(ValueError):m.prepare(req)
+
+    def test_later_employee_expanded_limit_and_display_name(self):
+        req=dict(self.request(),selected=[2,3],subject='{姓名}')
+        req['edits']={'3':{'name':'长'*51}}
+        with self.assertRaisesRegex(ValueError,'第3行.*超出1字'):m.prepare(req)
+        for display in ['', '名'*41, '名称\r\nBcc:injection', 'x\x7f']:
+            with self.assertRaises(ValueError):m.prepare(dict(self.request(),displayName=display))
+
+    def test_complete_filename_bounds_preserve_identity_and_unique_row(self):
+        req = dict(self.request(), company='公司'*60, selected=[2,3], subject='工资条', body='请查收。',
+                   edits={'2': {'name':'员工'*60}, '3': {'name':'员工'*60}})
+        sent = m.prepare(req)['messages']
+        preview = m.prepare(dict(req,purpose='preview'))['messages']
+        exported = m.prepare(dict(req,purpose='export'))['messages']
+        self.assertNotEqual(sent[0]['filename'], sent[1]['filename'])
+        for index, item in enumerate(sent):
+            filename = item['filename']
+            self.assertLessEqual(len(filename),160)
+            self.assertLessEqual(len(filename.encode('utf8')),240)
+            self.assertIn('公司',filename)
+            self.assertIn('员工',filename)
+            self.assertTrue(filename.endswith('_%d.xlsx' % item['sourceRow']))
+            self.assertEqual(filename,preview[index]['filename'])
+            self.assertEqual(filename,exported[index]['filename'])
+        for bad in ['.alice@example.invalid','alice.@example.invalid','a@-bad.example','a@bad-.example']:
+            self.assertFalse(m.email_valid(bad))
+        self.assertNotIn('\x85',m.attachment_filename('公司\x85','2026年11月','员工',2))
+
+    def test_mail_control_characters_before_and_after_substitution(self):
+        mapping={'姓名':'甲\x00','公司名称':'公司','工资所属月份':'月份'}
+        for title in [True,False]:
+            for text in ['正文\x00','正文\x7f','{姓名}']:
+                with self.assertRaisesRegex(ValueError,'控制字符'):
+                    m.expand_mail(text,mapping,500,'邮件',title)
+        self.assertEqual(m.expand_mail('甲\r\n乙\t丙',mapping,500,'邮件'), '甲\n乙\t丙')
+        with self.assertRaises(ValueError):m.expand_mail('甲\t乙',mapping,50,'邮件',True)
+        with self.assertRaises(ValueError):m.prepare(dict(self.request(),displayName='人事\u2028部'))
 
 
 if __name__ == '__main__':
