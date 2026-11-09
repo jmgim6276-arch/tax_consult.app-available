@@ -85,6 +85,7 @@ contains(CONFIG, account_client) {
     ACCOUNT_HEADER_CONTENT = "static const char CAISHUI_ACCOUNT_ORIGIN[] = \"$$CAISHUI_ACCOUNT_URL\";"
     write_file($$OUT_PWD/account-endpoint.h, ACCOUNT_HEADER_CONTENT)
     SOURCES += accountclient.cpp accounttransport.cpp accountstore.cpp accountwidget.cpp accountlogindialog.cpp accountsessionflow.cpp
+    include(payslipaccount.pri)
     HEADERS += accountclient.h accounttransport.h accountstore.h accountwidget.h accountlogindialog.h accountsessionflow.h accountpresentation.h workauthorization.h $$OUT_PWD/account-endpoint.h
     RESOURCES += account.qrc
     LIBS += -lwinhttp -lcrypt32 -lbcrypt
