@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条独立内部候选版本登记
+
+协调核准内部候选 `0.4.3.1109`，不占预留0.4.4、不复用1107。拟检查点 `checkpoint/20261109-payslip-candidate-version`，base/源码回退 `dca82025beabdf7c3d6e8a8bc0527b0961a962be`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)叠PR192。仅更新单一product-version.pri版本登记与本续做记录；下条dca二进制仍属于1107旧构建，本版本尚待从固定新源重编主程序和根启动器，两者PE版本、recipe、说明、manifest必须一致，不能临时覆盖版本而保留脚本1107。
+
+dca的Standards静读无新增确定项（不代Spec）；远端head/peeledtag核同。精确CI42631113926 failure，job129207353959无steps/logs，未获原因，不称通过；更新PR说明时一次connector网络失败，正文需另核，不假称已更新。当前版本读取检查为1109，功能代码相对dca无差异；下条31/6/4/18/11/89等验证明确仍属dca功能源码阶段。
+
+Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，旧5570项统一包不变。下一步在独立目录重编1109主程序/原生根启动器，按父manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9与工资条02 manifest7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d的221项payslip-deps固定来源生成recipe/独立依赖清单，复制后及封单前复核。无新图/候选包/真实SMTP/部署，不换旧入口；Spec/CI/严格Revision体验限制继续保留。
+
 ## 2026-11-09 工资条v2现代页面装配源码候选
 
 独立分支 `codex/payslip-modern-assembly-20261109`，base/源码回退 `4cb7a6eaf9c5c6a42168a887d8c6e6a121e0403b`，拟检查点 `checkpoint/20261109-payslip-modern-assembly`，Draft叠 `codex/payslip-draft-recovery-20261109` / PR192，关联[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。私有UI来源5c81fe06ffac4cfaffae01f3f4465c600cd3ea89，仅工资条白名单及独立完成提示工具，无旧票据/OFD链。协调已核准6共享文件方法块与必要消费者测试guard。完整范围、接口、来源和限制见[装配记录](payslip-mail-v2-implementation.md)。
