@@ -102,6 +102,8 @@ class Handler(base.Handler):
         if not self.owner():self.error('session_invalid',401);return
         batch=self.find(self.path.split('/')[-4])
         if not batch:self.error('batch_not_found',404);return
+        if batch['displayName'].startswith('hold-upload-'):
+            base.record(heldServiceUpload=base.events.get('heldServiceUpload',0)+1);time.sleep(4)
         raw=self.rfile.read(int(self.headers.get('Content-Length',0)))
         document=BytesParser(policy=default).parsebytes(('Content-Type: '+self.headers['Content-Type']+'\r\nMIME-Version: 1.0\r\n\r\n').encode()+raw)
         parts={p.get_param('name',header='Content-Disposition'):p.get_payload(decode=True) for p in document.iter_parts()}

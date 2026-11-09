@@ -109,6 +109,18 @@ private slots:
         service.Request("submit",draft,[&](const QJsonObject&,const QString& error){done=true;problem=error;});QTRY_VERIFY_WITH_TIMEOUT(Events()["heldServiceStart"].toInt()>before,10000);QVERIFY(!service.findChildren<PayslipMailTransport*>().isEmpty());QVERIFY(service.Busy());QVERIFY(!done);
         QElapsedTimer elapsed;elapsed.start();delete account;QVERIFY(elapsed.elapsed()<250);QTRY_VERIFY_WITH_TIMEOUT(done,1000);QVERIFY(!problem.isEmpty());QVERIFY(!service.Busy());QTRY_COMPARE_WITH_TIMEOUT(PayslipMailTransport::LiveStates(),0,3000);
     }
+    void uploadTeardownInBothOwnershipOrdersReleasesAllStates(){
+        for(bool accountFirst:{true,false}){
+            QTemporaryDir directory,root;WorkAuthorization auth;QScopedPointer<AccountClient> account(new AccountClient(origin,directory.path(),true,&auth));QVERIFY(account->Start());account->Login("13900000000","anonymous-test-password","upload-teardown-test");QTRY_VERIFY_WITH_TIMEOUT(!account->Busy(),10000);QVERIFY(account->HasSession());
+            QScopedPointer<PayslipAccountService> service(new PayslipAccountService(account.data(),origin,root.path()));QVERIFY(Call(*service,"status"));const auto draft=Draft(accountFirst?"hold-upload-account":"hold-upload-service");const int before=Events()["heldServiceUpload"].toInt();int callbacks=0;QString problem;
+            service->Request("submit",draft,[&](const QJsonObject&,const QString& error){++callbacks;problem=error;});QTRY_VERIFY_WITH_TIMEOUT(Events()["heldServiceUpload"].toInt()>before,10000);QVERIFY(!service->findChildren<PayslipMailTransport*>().isEmpty());QVERIFY(PayslipMailTransport::AttachmentBytesInFlight()>=attachment.size());
+            QElapsedTimer elapsed;elapsed.start();
+            if(accountFirst){account.reset();QTRY_COMPARE_WITH_TIMEOUT(callbacks,1,1000);QVERIFY(!problem.isEmpty());QVERIFY(!service->Busy());service.reset();}
+            else {service.reset();account.reset();}
+            QVERIFY(elapsed.elapsed()<250);QTRY_COMPARE_WITH_TIMEOUT(PayslipMailTransport::LiveStates(),0,3000);QCOMPARE(PayslipMailTransport::AttachmentBytesInFlight(),qint64(0));
+            QTest::qWait(150);QCOMPARE(callbacks,accountFirst?1:0);
+        }
+    }
     void logoutCompletesPendingCallbackAndStopsBackoff(){
         QTemporaryDir root;PayslipAccountService service(client.data(),origin,root.path());QVERIFY(Call(service,"status"));auto draft=Draft("always-unknown");auto messages=draft["messages"].toArray();auto item=messages[0].toObject();item["body"]="SYNTHETIC_SESSION_CHANGE";messages[0]=item;draft["messages"]=messages;
         const int commits=Events()["commits"].toInt();bool finished=false;QString problem;

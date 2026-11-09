@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-09 工资条上传关闭顺序补充验证
+
+测试续点 `checkpoint/20261109-payslip-account-teardown`，base/源码回退 `1da050b8f229b161547ef9b81c09a132095c427c`；产品app源未改。补齐hold-upload过程中AccountClient先销毁、Service先销毁两种顺序，验证已确实持有附件内存及在途controller，再关闭，检查callback次数、250ms内关闭、LiveStates=0及AttachmentBytesInFlight=0；全服务mock14P/0F，无skip，模拟服务已停止。外部证据 `paseo/artifacts/payslip-account-integration-20261109/service-3b03e96979`；1da的wire11P/普通消费者89P仍是同一产品源码证据，不冒称为本次重跑。
+
+Standards对1da提前disconnect的静读续审通过；b5业务Spec独立11P通过。追加Spec续审工具未完成执行，未称已取得该追加独立结论；由协调继续正常源码复核。最小拓扑曾确定复现异常，固定3a完整组件探针本轮exit0，两类证据分别保留，不宣称实际组件每次发生异常。Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，唯一5570项完整包不变；无新UI截图、包、SMTP或部署。下一步协调闭环后，从独立阶段核定的最小/session授权更新候选与可信观察事件开始，覆盖正常续期及中途失效反例，再实现私有panel恢复/重试；不直接改全局授权类或共享装配。
+
 ## 2026-11-09 工资条服务在途销毁顺序修复
 
 本续点 `checkpoint/20261109-payslip-account-destruction`，base/源码回退 `3aebcc4c9c5a0448a1481710a4e627f14488f254`，同一Issue126/PR188。Standards已关闭前条退避P2；Spec续审进一步验证Qt5.9最小同拓扑：QObject发出destroyed时派生AccountClient的请求QSet已析构，service删除在途controller仍会回调其destroyed→AccountClient lambda，导致访问已销毁容器（独立探针0xC0000005）。现在在AccountClient派生析构体内先断开每个工资条controller到本对象的回调，再Cancel/clear；保留异步状态直到HANDLE_CLOSING，不延长析构等待。
