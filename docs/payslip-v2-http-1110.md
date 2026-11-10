@@ -1,6 +1,6 @@
 # 工资条第二版：实际账户与本地模拟SMTP联调
 
-关联[任务126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)、[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)、后台[Draft PR132](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/132)。本阶段base/源码回退ca331cf3ed272ea6a788bf7d41d3f9afe3ca4f1e，拟检查点checkpoint/20261110-payslip-http-run01。仅私有验收归档与文档，不改产品或后台源码，不部署或更换统一入口。
+关联[任务126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)、[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)、后台[Draft PR132](https://github.com/jmgim6276-arch/caishui-suiyue/pull/132)。本阶段base/源码回退ca331cf3ed272ea6a788bf7d41d3f9afe3ca4f1e，拟检查点checkpoint/20261110-payslip-http-run01。仅私有验收归档与文档，不改产品或后台源码，不部署或更换统一入口。
 
 ## 实测结论
 

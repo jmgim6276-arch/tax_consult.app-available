@@ -1,0 +1,83 @@
+import json
+from pathlib import Path
+ROOT=Path(__file__).parent
+OUT=Path('C:/Users/22865/Desktop/工资条本机内测_20261110')
+OUT.mkdir(exist_ok=False)
+BACKEND=Path('C:/Users/22865/Documents/CaishuiDev/worktrees/payroll-mail-windows-local-20261110')
+PYTHON=Path('C:/Users/22865/Documents/CaishuiDev/worktrees/payroll-mail-config-20261109/build/config-venv/Scripts/python.exe')
+DATA=Path('C:/Users/22865/AppData/Local/CaishuiLocalMail')
+EXPECTED='7a6c383b5706a2dfed9f50f6a40454f9a5238963'
+EXPECTED_CODE_TREE='f933710aa2c84e93a4e509f5c560da39dce0e697'
+show=f'''@echo off
+chcp 65001 >nul
+setlocal
+title 工资条本机内测账号
+set "localBackendCode="
+for /f %%G in ('git -C "{BACKEND}" rev-parse HEAD:account-service') do set "localBackendCode=%%G"
+if not "%localBackendCode%"=="{EXPECTED_CODE_TREE}" goto source_changed
+git -C "{BACKEND}" diff --quiet HEAD -- account-service
+if errorlevel 1 goto source_changed
+if /i "%~1"=="--check" goto check_only
+echo adminUser / adminPassword 用于登录邮箱配置页面。
+echo customerPhone / customerPassword 用于登录工资条内测软件。
+echo.
+pushd "{BACKEND/'account-service'}"
+"{PYTHON}" -m payrollmail.local_backend show-credentials --root "{DATA}"
+set "localViewCode=%ERRORLEVEL%"
+popd
+echo.
+echo 按任意键关闭本窗口。
+pause >nul
+exit /b %localViewCode%
+:check_only
+pushd "{BACKEND/'account-service'}"
+"{PYTHON}" -c "import django; from payrollmail import local_backend"
+set "localCheckCode=%ERRORLEVEL%"
+popd
+exit /b %localCheckCode%
+:source_changed
+echo 本机后台源码版本已变化，请先联系当前任务核对版本。没有读取登录凭据。
+pause
+exit /b 2
+'''
+open_config='''@echo off
+start "" "http://127.0.0.1:18087/admin/payrollmail/senderstate/"
+'''
+for name,content in [('查看本机账号.cmd',show),('打开邮箱配置.cmd',open_config)]:
+    (OUT/name).write_bytes(content.replace('\n','\r\n').encode('utf8'))
+guide='''工资条邮件设置 · 本机内测
+
+一、查看账号与打开配置
+1. 双击“查看本机账号.cmd”。窗口中的 adminUser / adminPassword 用于后台登录；customerPhone / customerPassword 用于工资条内测软件登录。
+2. 双击“打开邮箱配置.cmd”，或在浏览器打开 http://127.0.0.1:18087/admin/payrollmail/senderstate/。
+3. 使用上一步的管理员账号登录，在发件邮箱配置表单中填写新配置。
+
+二、填写163发件参数
+服务器：smtp.163.com
+端口：465
+连接已采用SSL/TLS并校验证书，不需另选加密方式。
+SMTP用户名：你的完整163邮箱地址。
+发件地址：同一个完整163邮箱地址。
+授权码：在163邮箱重新生成后，直接填入本机页面。不要使用此前聊天中的旧码，也不要把新码发到聊天中。
+先保存配置，预期状态为“尚未验证”。本轮连接验证与发送均关闭；填写完成后告诉我，再单独进行连接验证与受控投递。
+
+三、使用工资条软件
+内测软件根入口：C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261110_payslip_v2_candidate_02\\财税专家.exe
+使用 customerPhone / customerPassword 登录，再进入“票据处理 → 发放工资条”。
+发件显示名称由你在软件中填写。当前可以导入、选择附件列和本地预览；邮箱未验证时发送按钮不可用。
+真实测试投递还需要一个你可控的收件箱，以及明确的测试确认；不需要真实员工工资。
+
+本次为独立本机内测，后台仅监听127.0.0.1:18087。登录有效期7天。旧软件目录与桌面入口保持原样。
+本机数据目录：C:\\Users\\22865\\AppData\\Local\\CaishuiLocalMail
+目录与密钥使用Windows当前用户保护；账号以DPAPI密文保存，查看工具在你的Windows账户下显示内测账号。
+
+后台当前已启动。需要停止时，可在PowerShell执行下行命令（不包含密码）：
+& 'C:/Users/22865/Documents/CaishuiDev/worktrees/payroll-mail-windows-local-20261110/scripts/start-local-mail-backend.ps1' -Action stop -Python 'C:/Users/22865/Documents/CaishuiDev/worktrees/payroll-mail-config-20261109/build/config-venv/Scripts/python.exe' -DataRoot 'C:/Users/22865/AppData/Local/CaishuiLocalMail'
+再次启动使用同一脚本，将 -Action stop 改为 -Action serve。不要重复bootstrap或覆盖现有数据。
+
+参数来源：华为云WeLink官方配置文档 https://support.huaweicloud.com/faq-welink/faq-welink.pdf
+授权码操作参考：https://consumer.huawei.com/cn/support/content/zh-cn15872099/
+'''
+(OUT/'使用说明.txt').write_text(guide,encoding='utf8',newline='\r\n')
+(ROOT/'user-tools.json').write_text(json.dumps({'directory':str(OUT),'backendCommit':EXPECTED,'backendCodeTree':EXPECTED_CODE_TREE,'configUrl':'http://127.0.0.1:18087/admin/payrollmail/senderstate/','providerSecretInFiles':False,'showCredentialsInvokedByAgent':False,'files':[p.name for p in OUT.iterdir()]},ensure_ascii=False,indent=2),encoding='utf8')
+print(json.dumps({'created':str(OUT),'files':3,'secretsInFiles':False,'credentialsNotDisplayedByAgent':True},ensure_ascii=True))

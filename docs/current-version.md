@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条本机保护后台与配置入口就绪（真实邮箱待用户填写）
+
+拟检查点 `checkpoint/20261110-payslip-local-18087`，base/源码回退 `81e0aadb7e008dcc1464eafb2dabb2056dc23bd4`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。仅私有验收/用户工具归档与说明，app仍f186/树e785860ad9fc23eb0e9c35a8df6be8d4afcec518，candidate02 0.4.3.1110/5793，manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19/EXEb14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c不变；旧统一5570与桌面入口保持。
+
+用户已选本机内测，独立持久root AppData/Local/CaishuiLocalMail 已建立，Windows当前用户DPAPI/私有DACL保护，不复用run01或SYNTHETIC。后台local7a6/remote80a/tree2766、新[后台PR133](https://github.com/jmgim6276-arch/caishui-suiyue/pull/133)，owner58P/skip3、定向11P及新模块两轴0开放；另一Windows身份未实测。运行仅127.0.0.1:18087，启动PID38496/实际监听48608，双网络flagFalse。真实邮箱/授权码未录入；按用户用途保持运行，非生产部署。
+
+根actual RunAccountApplication无图run02：6.265秒普通合成登录/内容/工资tab/3行导入/发送禁用及本地预览4P，严格同runId与本次UTC后status200/unconfigured/canSendFalse/双flagFalse P，batch前后0/prepost5793P。原测试P2在源码及实际证据后由原Standards关闭；run01缺Django在读凭据/启动前失败，保留并改已验证venv新目录，不补跑邮件。后台另核admin真实CSRF登录/配置表单200/密码空widget10P，DB发件配置/批/attempt/操作0。
+
+桌面“工资条本机内测_20261110”已提供本人查看账号.cmd、打开邮箱配置.cmd、使用说明；不含秘密，agent只--check并未显示密码。详见[配置入口、固定身份与验收](payslip-v2-local-18087.md)。下一步用户本人填新163授权码保存，再单独连接验证/指定受控邮箱投递；当前不自动真实probe/send。新后台PR在caishui-suiyue仓库，修正早期文档误链。
+
+三项视觉限定ship/fresh文档核对沿用，工资18/票据36不增，全局旧设计漂移保留。旧客户端Spec自动审核拒绝仍停止，新Windows审查不替代；普通Check清空、真实provider/生产EXE点击/OS150/干净Windows/用户本阶段验收等缺口继续。81e CI42762691940 failure/job129651889409无steps/logs，后台80a云端42771490302 failure原因未取得，本head另核。无新增流程规则或发布；本阶段为用户手动继续，goal随后由用户清除，当前无goal，不新建或标complete，整体未完成。
+
 ## 2026-11-10 工资条实际账户/Django/本地模拟SMTP联调通过（真实邮箱未验）
 
 拟检查点 `checkpoint/20261110-payslip-http-run01`，base/源码回退 `ca331cf3ed272ea6a788bf7d41d3f9afe3ca4f1e`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段仅私有测试源/匿名表/recipe归档与文档，产品仍f186/1110、app tree e785860ad9fc23eb0e9c35a8df6be8d4afcec518；candidate02仍manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19、EXEb14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c、5793项，旧统一5570及候选01/桌面入口不变。

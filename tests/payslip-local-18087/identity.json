@@ -1,0 +1,22 @@
+{
+  "productSource": "f18697d2342fa2c6999ec6da59065a118f7c0f76",
+  "helperSha256": "3d24b9971fb63e1adcbe232adbda4fe4bc0939bd1cc21bfe59f8f3a2be6c56e3",
+  "backendLocal": "7a6c383b5706a2dfed9f50f6a40454f9a5238963",
+  "backendRemote": "80a87fb080880d13018f038d2a19103de8a5a418",
+  "backendTree": "2766eeb3d66ae0f7ed9d378593a642462e942e96",
+  "backendCodeTree": "f933710aa2c84e93a4e509f5c560da39dce0e697",
+  "archives": {
+    "build-local-smoke.recipe.txt": "c73935e46a89e3848e6f7483373e9a005bea00b88d5818790e87981f3fdfadc1",
+    "local_status_gate.py": "63726e32fdf8ec3034265edff2ed1d39866cd394e811a54527a6ef850fb85921",
+    "make-user-tools.recipe.txt": "ee9b456f2bcf4336e3b0e33a51eefef515812e713bcca72f2a9a5854f99b3b6b",
+    "payslip-local-smoke.cpp": "68d60720ace17ac604288ebbaf0fbaf44f2f561c03ff699328525b38552159fa",
+    "payslip-local-smoke.pro": "95e8f46f636f27ef5fdf714b31e82e1bc4758a7f77c4fca9115e080f88eba343",
+    "run-local-smoke.recipe.txt": "2920aaff2006535af13e8db4d232369ea0651bd9ad1054e59a60f8a76746bcd1",
+    "test_status_gate.py": "342070434bcff631928944b8f443717238b24ade59d0a4140d7f316cf7d8de45",
+    "使用说明.txt": "27a1b26fe06b081a64ee34c9a8db125798c55a805e89870be4d4387c80966d97",
+    "打开邮箱配置.cmd": "4c8de1bc889cfd9115cf9532199163914a03d934eab8c4a162913f2b6ed3b986",
+    "查看本机账号.cmd": "c6afb0b23b4b8b17567f293010b309f44ad16e65c411f0755b40ec161629f61b"
+  },
+  "noCredentialsOrDatabase": true,
+  "scope": "Exact private no-image local-backend smoke and human-only helper source archives; recipes retain historical machine paths and are not general CI/installer entries."
+}
