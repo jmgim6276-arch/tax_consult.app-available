@@ -1,5 +1,25 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条客户装配交接检查点
+
+检查点checkpoint/20261110-payslip-customer-handoff，文档base/回退53d8f8b8e1f6a071ff0e4dc7398cacfd5f28b44d；产品运行源码仍8f341898556370ca232fef8ca8fb41034875f22d，编译/验证/未验边界同下条。仅本任务私有证据目录加-text，保持原始SHA证据跨checkout不受Windows行尾转换影响；不改共享.gitattributes、产品或运行包。下一步核该tag/新Draft PR远端head与实际CI，将22项app patch及221依赖manifest交协调整合，未做客户发行/生产部署/SMTP。
+
+## 2026-11-10 工资条客户免配置源码验证通过（统一安装器与生产待完成）
+
+检查点checkpoint/20261110-payslip-customer-verified，产品源码8f341898556370ca232fef8ca8fb41034875f22d/base ef561eb3199b870ccf4cfa840bd31b738367db06，分支codex/payslip-customer-assembly-20261110。正式HTTPS完整business/account编译0、529app输入前后相同；内部PE1107/EXE d96c53ddac63b9c1da8917c9d44bcb08002d40c9dd1b61bcdcd41352a4ee0c0f，不是可分发安装器。实际服务19P/页面34P/会话wire11P/流水线6P/窗口装配4P/请求边界6P；0失败/跳过/新图，无真实登录或SMTP。Standards静读无确定新finding，旧客户端Spec安全拒绝未重试/未替代；普通Check清表限制保留。
+
+221依赖固定清单SHA4a1d1c07c257f731e13b01b0ac6c8013422e11ae85d5c9ea6b927d94f0889751与父包一致，只交协调最小app patch/清单。协调归属版本、报告a130整合、.pro两行、launcher/manifest/安装器，本树未写统一树。现网scm.uf-tree.com仍30f8b05/payroll404，本机rev1/unverified不是正式ready。后台134/135为独立候选，尚待Linux验证/迁移恢复/规则与受控SMTP，未部署、迁移、发放真实权限或启用发送。客户安装目标是普通登录后使用，无SMTP或本机配置脚本。
+
+详见[范围与实际证据](payslip-customer-assembly-20261110.md)。文档回退8f341，整体源码回退ef561；原完整包Caishui_20261106_window_assets_01/5570及candidate02/5793保持，尚无新统一运行包。下一步核远端新Draft PR/head/tag/CI，协调整合并验证统一安装器，继续保持生产未就绪禁发。无本阶段用户验收、客户发行或新goal，无新增流程规则。
+
+## 2026-11-10 工资条客户免配置源码候选（编译待验）
+
+拟检查点 `checkpoint/20261110-payslip-customer-source`，base/源码回退ef561eb3199b870ccf4cfa840bd31b738367db06，分支codex/payslip-customer-assembly-20261110，关联[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。用户要求客户安装后使用、SMTP由发行方统一配置；已从f186最小移植22项app差异及原工资tests，加入status404禁发反例。协调核准AccountClient工厂/失效/析构与既有装配方法块，AccountStore/Transport/WorkAuth不变，不导190。正式目标HTTPS scm.uf-tree.com，无local_rehearsal；此源码未编译、未交中间EXE，版本1107仅内部编译，产品版本/installer归协调。
+
+现网只读为30f8旧release，payroll404；本机用户已保存rev1/unverified、batch/attempt0/双false，不是正式ready。发行方正式配置仍须后台部署后在HTTPS管理入口完成；不把SMTP秘密或本机脚本装入客户包，不自动probe/send或部署。详见[装配范围与待验记录](payslip-customer-assembly-20261110.md)。本树未含协调统一树未提交报告a130差异，.pro两行交协调合并。
+
+原统一Caishui_20261106_window_assets_01/f2f1714850ebefc38d116ca4663088e8a36e5c38/5570与桌面入口保持；candidate02 f186/a964/5793及本机保护后台独立保留。下一步固定本源码后编译正式profile并做会话/404/页面/边界定向回归，交最小patch/221依赖清单，随后协调统一安装包。旧Spec/CI/Check限制和无用户本阶段验收继续，无新增流程规则或新goal。
+
 ## 2026-11-08 窗口显示优化0.4.3.1107用户核验通过
 
 用户在本会话回复“核验通过”，登记0.4.3.1107的本轮窗口显示需求通过：最大化时智能算税24卡保持原100%大小/四列、不拉长；合同下载可见封面随窗口等比放大。凭证见[用户核验记录](evidence/window-assets-20261106/user-acceptance.json)。本次仅记录该使用范围的用户确认，Setup实际安装/卸载仍BLOCKED / NOT RUN（0项），真实混合DPI跨屏、Office/WPS及全业务不由简短答复推定通过；合并/发行/其他独立候选或统一包整合另按已核定范围处理。

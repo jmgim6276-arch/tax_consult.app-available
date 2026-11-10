@@ -27,7 +27,7 @@ public:
                         bool reportTestOnly = false);
     WorkAuthorization* Authorization() const { return m_authorization; }
 #ifdef CAISHUI_ACCOUNT_CLIENT
-    void SetAccountClient(class AccountClient* client);
+    void SetAccountClient(class AccountClient* client, class PayslipService* payslipService = nullptr);
 #endif
 
     void RegisterModule(const AnalysisModuleDefinition& definition);

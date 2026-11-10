@@ -1,0 +1,77 @@
+********* Start testing of PayslipPanelTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+INFO   : PayslipPanelTest::initTestCase() entering
+PASS   : PayslipPanelTest::initTestCase()
+INFO   : PayslipPanelTest::hiddenPanelStopsLocalWorkerBeforeAnyResultOrDialog() entering
+PASS   : PayslipPanelTest::hiddenPanelStopsLocalWorkerBeforeAnyResultOrDialog()
+INFO   : PayslipPanelTest::hiddenPanelPausesUnknownSubmissionAndResumesOnlyManually() entering
+PASS   : PayslipPanelTest::hiddenPanelPausesUnknownSubmissionAndResumesOnlyManually()
+INFO   : PayslipPanelTest::lateSenderSettingsCannotOpenDialogOrRestartPollingWhenHidden() entering
+PASS   : PayslipPanelTest::lateSenderSettingsCannotOpenDialogOrRestartPollingWhenHidden()
+INFO   : PayslipPanelTest::originalBindingKeepsTaskIdentityAndNeverSubmits() entering
+PASS   : PayslipPanelTest::originalBindingKeepsTaskIdentityAndNeverSubmits()
+INFO   : PayslipPanelTest::lateOriginalBindingAfterAuthorizationChangeIsIgnored() entering
+PASS   : PayslipPanelTest::lateOriginalBindingAfterAuthorizationChangeIsIgnored()
+INFO   : PayslipPanelTest::recoveredPanelReimportsPreviewsAndBindsBeforeSeparateRetry() entering
+PASS   : PayslipPanelTest::recoveredPanelReimportsPreviewsAndBindsBeforeSeparateRetry()
+INFO   : PayslipPanelTest::importDialogAuthorizationChangeDoesNotLoadUnderNewGrant() entering
+PASS   : PayslipPanelTest::importDialogAuthorizationChangeDoesNotLoadUnderNewGrant()
+INFO   : PayslipPanelTest::recoveryWithoutWorkbookOnlyQueriesAndUsesBatchCounts() entering
+PASS   : PayslipPanelTest::recoveryWithoutWorkbookOnlyQueriesAndUsesBatchCounts()
+INFO   : PayslipPanelTest::queryBudgetPausesAndManualQueryResumesSameTask() entering
+PASS   : PayslipPanelTest::queryBudgetPausesAndManualQueryResumesSameTask()
+INFO   : PayslipPanelTest::stopPollingDoesNotCancelOrResend() entering
+PASS   : PayslipPanelTest::stopPollingDoesNotCancelOrResend()
+INFO   : PayslipPanelTest::retryOnlySelectedFailedRowsWithFrozenDetailsAndRevision() entering
+PASS   : PayslipPanelTest::retryOnlySelectedFailedRowsWithFrozenDetailsAndRevision()
+INFO   : PayslipPanelTest::unknownTerminalTaskCannotCloseOrRetry() entering
+PASS   : PayslipPanelTest::unknownTerminalTaskCannotCloseOrRetry()
+INFO   : PayslipPanelTest::cancelIsExplicitAndCarriesExpectedRevision() entering
+PASS   : PayslipPanelTest::cancelIsExplicitAndCarriesExpectedRevision()
+INFO   : PayslipPanelTest::revocationDuringConfirmationAndLateQueryCannotRestoreTask() entering
+PASS   : PayslipPanelTest::revocationDuringConfirmationAndLateQueryCannotRestoreTask()
+INFO   : PayslipPanelTest::queryErrorStopsPollingAndKeepsOriginalTaskUntilManualQuery() entering
+PASS   : PayslipPanelTest::queryErrorStopsPollingAndKeepsOriginalTaskUntilManualQuery()
+INFO   : PayslipPanelTest::immediateManualQueryCannotAdoptChangedAuthorization() entering
+PASS   : PayslipPanelTest::immediateManualQueryCannotAdoptChangedAuthorization()
+INFO   : PayslipPanelTest::definitiveSubmitRefusalReleasesOnlyWithAllExplicitFlags() entering
+PASS   : PayslipPanelTest::definitiveSubmitRefusalReleasesOnlyWithAllExplicitFlags()
+INFO   : PayslipPanelTest::templateUnicodeAliasesAndSinglePass() entering
+PASS   : PayslipPanelTest::templateUnicodeAliasesAndSinglePass()
+INFO   : PayslipPanelTest::restoreIsIndependentAndCounterDoesNotTruncate() entering
+PASS   : PayslipPanelTest::restoreIsIndependentAndCounterDoesNotTruncate()
+INFO   : PayslipPanelTest::controlCharactersAreValidatedInTemplateAndEmployeeValues() entering
+PASS   : PayslipPanelTest::controlCharactersAreValidatedInTemplateAndEmployeeValues()
+INFO   : PayslipPanelTest::badMailStillExportsAndLaterRowIsValidated() entering
+PASS   : PayslipPanelTest::badMailStillExportsAndLaterRowIsValidated()
+INFO   : PayslipPanelTest::importPreviewExportAndAuthorization() entering
+QINFO  : PayslipPanelTest::importPreviewExportAndAuthorization() load
+QINFO  : PayslipPanelTest::importPreviewExportAndAuthorization() loaded
+QINFO  : PayslipPanelTest::importPreviewExportAndAuthorization() preview
+QINFO  : PayslipPanelTest::importPreviewExportAndAuthorization() previewed
+QINFO  : PayslipPanelTest::importPreviewExportAndAuthorization() export
+PASS   : PayslipPanelTest::importPreviewExportAndAuthorization()
+INFO   : PayslipPanelTest::replacingWorkbookClearsPreviousCompanyAndMailDraft() entering
+PASS   : PayslipPanelTest::replacingWorkbookClearsPreviousCompanyAndMailDraft()
+INFO   : PayslipPanelTest::folderAuthorizationAbaDoesNotPublish() entering
+PASS   : PayslipPanelTest::folderAuthorizationAbaDoesNotPublish()
+INFO   : PayslipPanelTest::confirmationAuthorizationAbaDoesNotSubmit() entering
+PASS   : PayslipPanelTest::confirmationAuthorizationAbaDoesNotSubmit()
+INFO   : PayslipPanelTest::missingServiceSettingsExplainsConfiguration() entering
+PASS   : PayslipPanelTest::missingServiceSettingsExplainsConfiguration()
+INFO   : PayslipPanelTest::revocationStopsXlsParserChild() entering
+PASS   : PayslipPanelTest::revocationStopsXlsParserChild()
+INFO   : PayslipPanelTest::ordinaryBuildRevisionZeroCanPreview() entering
+PASS   : PayslipPanelTest::ordinaryBuildRevisionZeroCanPreview()
+INFO   : PayslipPanelTest::unknownSubmissionQueriesBeforeRetryAndKeepsEmployeeBinding() entering
+PASS   : PayslipPanelTest::unknownSubmissionQueriesBeforeRetryAndKeepsEmployeeBinding()
+INFO   : PayslipPanelTest::desktopMailHeadingIsCompactAndNarrowHeadingWraps() entering
+PASS   : PayslipPanelTest::desktopMailHeadingIsCompactAndNarrowHeadingWraps()
+INFO   : PayslipPanelTest::localDialogButtonsUseChineseAndDetailsToggleNormally() entering
+PASS   : PayslipPanelTest::localDialogButtonsUseChineseAndDetailsToggleNormally()
+INFO   : PayslipPanelTest::failedWorkerCannotPublishPreparedStatus() entering
+PASS   : PayslipPanelTest::failedWorkerCannotPublishPreparedStatus()
+INFO   : PayslipPanelTest::cleanupTestCase() entering
+PASS   : PayslipPanelTest::cleanupTestCase()
+Totals: 34 passed, 0 failed, 0 skipped, 0 blacklisted, 44686ms
+********* Finished testing of PayslipPanelTest *********

@@ -1,0 +1,55 @@
+{
+  "source": "8f341898556370ca232fef8ca8fb41034875f22d",
+  "base": "ef561eb3199b870ccf4cfa840bd31b738367db06",
+  "intendedDocumentationCheckpoint": "checkpoint/20261110-payslip-customer-verified",
+  "internalHttpsCompilePassed": true,
+  "customerInstallerBuilt": false,
+  "origin": "https://scm.uf-tree.com",
+  "livePayrollStatus": 404,
+  "exeSha256": "d96c53ddac63b9c1da8917c9d44bcb08002d40c9dd1b61bcdcd41352a4ee0c0f",
+  "peVersion": "0.4.3.1107",
+  "distributedVersionAssigned": false,
+  "qtPassed": {
+    "service": 19,
+    "panel": 34,
+    "wire": 11,
+    "pipeline": 6,
+    "window": 4
+  },
+  "boundaryPassed": 6,
+  "sourceInputsUnchanged": true,
+  "appPatchSha256": "17af7f4b2d8d44444e6ade9cd61e4ead53d82e29ef7af6fa358413ce7a995b94",
+  "appPatchFiles": 22,
+  "dependencyFiles": 221,
+  "dependencyManifestSha256": "4a1d1c07c257f731e13b01b0ac6c8013422e11ae85d5c9ea6b927d94f0889751",
+  "evidenceSha256": {
+    "https-receipt.json": "00a62336feb78b56dad946f2db7ee61aeb81ce0cf5f1e018652fd767d24225b4",
+    "https-inputs.json": "371480718eec16551c0eca8d12e6ec1648e7193e76edc9d292c9723150dc15c3",
+    "dependencies-receipt.json": "e9bca45b75c1754e0da62ad73500abe416380dcd671da09550db5c3ed1c3fde8",
+    "import-receipt.json": "06b135ba3ab06779c0911d558c88db84963b9363af9d0d2a29617e7352cc7bd9",
+    "service-qt.txt": "bf16e56c88e1d3c6cea069a5c9b44f8573e372ede2b14fb3c277e45e8bb33fe4",
+    "service-inputs.json": "e2c630e4e8c811abb8defb2652b364f84768e62a90086e597295e0cc0bc6f3c8",
+    "panel-qt.txt": "f81a81f6fd1aecc16935dd70d8df0d82bb7e23ebd19bc37e279264f65fb98ea1",
+    "wire-qt.txt": "8583e926f4564959d354f0cd9b0301ade00661f7fa9c53701e22ce7fb46cf1a1",
+    "pipeline-qt.txt": "8c537e76aa47bac2e8b5e145f07fa4b45b8265f823075bb83e9028eb50cf462c",
+    "pipeline-inputs.json": "d6efbcb95a086230f0aab9153bde98601954f620efbd98002035a0a0be99d349",
+    "window-qt.txt": "1fa930ce3e8078fe8a9e56ee236351907accfa8431a7d54841e7640a05cd654e",
+    "window-inputs.json": "21b6a31c827cae15b0070fe0f5796ade85f1ba9ab33a01eed2dc8db63b4b5d48",
+    "boundary.txt": "24fa369e72c69e2dc2a5204d6ff70fa8bcbba82b8716e7e6065875381003426b"
+  },
+  "screenshotsAdded": 0,
+  "review": {
+    "standards": "No definite new finding; static only, incremental vs ef561.",
+    "clientSpec": "Stopped after automatic safety rejection; not replaced or retried."
+  },
+  "productionChanged": false,
+  "smtpRun": false,
+  "userAcceptance": false,
+  "limits": [
+    "No unified installer or runtime health run for this compile",
+    "No live login or SMTP",
+    "Production payroll endpoint absent",
+    "CI belongs to final pushed head, queried separately",
+    "Ordinary account Check still clears workbook"
+  ]
+}

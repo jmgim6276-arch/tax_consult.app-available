@@ -1,0 +1,42 @@
+********* Start testing of PayslipServiceTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+INFO   : PayslipServiceTest::initTestCase() entering
+PASS   : PayslipServiceTest::initTestCase()
+INFO   : PayslipServiceTest::missingStatusEndpointCannotSubmitOrBecomeAvailable() entering
+PASS   : PayslipServiceTest::missingStatusEndpointCannotSubmitOrBecomeAvailable()
+INFO   : PayslipServiceTest::submitReplayRecoverAndCancel() entering
+PASS   : PayslipServiceTest::submitReplayRecoverAndCancel()
+INFO   : PayslipServiceTest::droppedResponsesReuseSameBatchAndOperation() entering
+PASS   : PayslipServiceTest::droppedResponsesReuseSameBatchAndOperation()
+INFO   : PayslipServiceTest::paginationRestartsOnRevisionChangeAndReturnsAllRows() entering
+PASS   : PayslipServiceTest::paginationRestartsOnRevisionChangeAndReturnsAllRows()
+INFO   : PayslipServiceTest::explicitRetryExcludesUnknownAndPreservesFrozenDraft() entering
+PASS   : PayslipServiceTest::explicitRetryExcludesUnknownAndPreservesFrozenDraft()
+INFO   : PayslipServiceTest::recoveryAfterUnknownDoesNotReplaySideEffects() entering
+PASS   : PayslipServiceTest::recoveryAfterUnknownDoesNotReplaySideEffects()
+INFO   : PayslipServiceTest::bindOriginalDraftAfterRestartOnlyQueriesBeforeExplicitRetry() entering
+PASS   : PayslipServiceTest::bindOriginalDraftAfterRestartOnlyQueriesBeforeExplicitRetry()
+INFO   : PayslipServiceTest::bindRejectsChangedContentAndActualAttachmentBytes() entering
+PASS   : PayslipServiceTest::bindRejectsChangedContentAndActualAttachmentBytes()
+INFO   : PayslipServiceTest::bindUnfinishedUnknownOperationNeverResumesIt() entering
+PASS   : PayslipServiceTest::bindUnfinishedUnknownOperationNeverResumesIt()
+INFO   : PayslipServiceTest::bindRequiresOriginalOwnerAndExistingRecord() entering
+PASS   : PayslipServiceTest::bindRequiresOriginalOwnerAndExistingRecord()
+INFO   : PayslipServiceTest::journalWithoutBatchIdRecoversByKeyWithoutSending() entering
+PASS   : PayslipServiceTest::journalWithoutBatchIdRecoversByKeyWithoutSending()
+INFO   : PayslipServiceTest::journalContainsNoWageAndCorruptionFailsClosed() entering
+PASS   : PayslipServiceTest::journalContainsNoWageAndCorruptionFailsClosed()
+INFO   : PayslipServiceTest::otherOwnerCannotRecoverAndUnconfiguredCannotSend() entering
+PASS   : PayslipServiceTest::otherOwnerCannotRecoverAndUnconfiguredCannotSend()
+INFO   : PayslipServiceTest::accountDestructionDuringLongBackoffCompletesCallback() entering
+PASS   : PayslipServiceTest::accountDestructionDuringLongBackoffCompletesCallback()
+INFO   : PayslipServiceTest::accountDestructionWithActiveControllerIsSafe() entering
+PASS   : PayslipServiceTest::accountDestructionWithActiveControllerIsSafe()
+INFO   : PayslipServiceTest::uploadTeardownInBothOwnershipOrdersReleasesAllStates() entering
+PASS   : PayslipServiceTest::uploadTeardownInBothOwnershipOrdersReleasesAllStates()
+INFO   : PayslipServiceTest::logoutCompletesPendingCallbackAndStopsBackoff() entering
+PASS   : PayslipServiceTest::logoutCompletesPendingCallbackAndStopsBackoff()
+INFO   : PayslipServiceTest::cleanupTestCase() entering
+PASS   : PayslipServiceTest::cleanupTestCase()
+Totals: 19 passed, 0 failed, 0 skipped, 0 blacklisted, 44215ms
+********* Finished testing of PayslipServiceTest *********

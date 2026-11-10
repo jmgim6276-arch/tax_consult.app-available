@@ -1,0 +1,16 @@
+********* Start testing of PayslipPipelineTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+INFO   : PayslipPipelineTest::initTestCase() entering
+PASS   : PayslipPipelineTest::initTestCase()
+INFO   : PayslipPipelineTest::actualXlsxRestartsBindsThenRetriesOnlyFailedAndCancelsQueued() entering
+PASS   : PayslipPipelineTest::actualXlsxRestartsBindsThenRetriesOnlyFailedAndCancelsQueued()
+INFO   : PayslipPipelineTest::hiddenSubmittedTaskDoesNotPollCancelOrResubmit() entering
+PASS   : PayslipPipelineTest::hiddenSubmittedTaskDoesNotPollCancelOrResubmit()
+INFO   : PayslipPipelineTest::normalAccountCheckDropsLateQueryAndOnlyManualRecoveryRestoresView() entering
+PASS   : PayslipPipelineTest::normalAccountCheckDropsLateQueryAndOnlyManualRecoveryRestoresView()
+INFO   : PayslipPipelineTest::logoutDuringQueryDoesNotRestoreOldPanelOrResend() entering
+PASS   : PayslipPipelineTest::logoutDuringQueryDoesNotRestoreOldPanelOrResend()
+INFO   : PayslipPipelineTest::cleanupTestCase() entering
+PASS   : PayslipPipelineTest::cleanupTestCase()
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 19319ms
+********* Finished testing of PayslipPipelineTest *********

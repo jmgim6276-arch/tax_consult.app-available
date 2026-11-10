@@ -7,8 +7,11 @@
 #include <QObject>
 #include <QTimer>
 #include <QUrl>
+#include <QSet>
 
 class AccountTransport;
+class PayslipMailTransport;
+struct PayslipWireRequest;
 class AccountClient : public QObject
 {
     Q_OBJECT
@@ -34,6 +37,9 @@ public:
     void SetRememberPassword(bool remember);
     void SubmitFeedback(const QString& submissionId, const QString& content);
     AccountTransport* ContentRequest(const QString& path, QObject* parent);
+    PayslipMailTransport* PayrollRequest(PayslipWireRequest request, QObject* parent);
+    quint64 PayrollGeneration() const { return m_payrollGeneration; }
+    bool PayrollContextCurrent(quint64 generation) const;
     static QString StateDirectory(const QUrl& origin);
 signals:
     void Changed();
@@ -45,6 +51,9 @@ private:
     void Fail(const QString& code, bool clearSession = false);
     bool Save();
     void Refresh();
+    void InvalidatePayrollContext();
+    quint64 m_payrollGeneration = 1;
+    QSet<PayslipMailTransport*> m_payrollRequests;
     QUrl m_origin;
     const bool m_allowLoopback;
     AccountStore m_store;
