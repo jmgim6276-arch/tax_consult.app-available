@@ -1,0 +1,56 @@
+{
+  "source": "58133f20c85b851462a224c2fa16abfc87f197b7",
+  "images": {
+    "round1-panel.png": "628e0d2dc318f57f9b777edaf563693bc77fa6ef0f01dce6385bee0b70d8f4bf",
+    "round1-settings.png": "e2c4d835f4cf15423702d9c7bd0de6c86846f9e4f13e83ea6c4fc2f7d692219b",
+    "round2-panel.png": "bad79cfe995b1509b21e828d90fdd05574ad685645272b4222f4499ae9be259a",
+    "round2-settings.png": "6167f1895ceba2f822775938935b001019415aa68d9574910714935fa662ddc5"
+  },
+  "reviewer": "implementation author; not independent review",
+  "firstRound": "fix: obsolete double-click preview hint and clipped optional sender placeholder",
+  "verdict": "Both named findings resolved by author; separate limited pixel review agrees. Not full application acceptance.",
+  "scope": "Native Qt anonymous 2-row fixture, panel1000x680, dialog428x99, DPR1, Microsoft YaHei UI9. No SMTP, full-app or other-machine claim.",
+  "captures": {
+    "historical": 18,
+    "round1": 2,
+    "round2": 2,
+    "total": 22,
+    "retakes": 0
+  },
+  "round1Limit": "Runner executed qmake/build and no fresh package precheck; input hashes unchanged before tool receipt/after JSON; package after5792 and no extras passed. Plan preflight refers to original XLS; separate anonymous preflight fd78e96d.",
+  "round2": {
+    "passed": true,
+    "captureOnly": true,
+    "planSha256": "2f72b3b1f2cce33acc4e5441cf0b10bb44419fd78901387d677b1215b8d6f40b",
+    "images": {
+      "panel.png": "bad79cfe995b1509b21e828d90fdd05574ad685645272b4222f4499ae9be259a",
+      "settings.png": "6167f1895ceba2f822775938935b001019415aa68d9574910714935fa662ddc5"
+    }
+  },
+  "round2Limit": "Outer independent expected-plan assertion was requested after capture; not executed retroactively. No plan mutation occurred.",
+  "preservedFailures": "QtTest DLL absent on first v2 preflight, finally package verification ran; fixed path with pinned Qt5Test.dll then preflight passed. First post-capture wrapper variable collision interrupted input verification after successful package check; separate hash verification completed.",
+  "oldSpec": "Prior client Spec auto-refusal unresolved; this review does not replace it.",
+  "independentPixelReview": {
+    "role": "Reused inspect_payroll_sample; independent of implementation author, has earlier sample context; not original reviewer, not fresh-context or blind review",
+    "method": "view_image all four original files",
+    "findings": {
+      "obsoletePreviewHint": "resolved",
+      "clippedOptionalNameHint": "resolved"
+    },
+    "directVisualRegression": "none observed in supplied static screenshots",
+    "limits": "Not interaction, SMTP, source Spec, all-DPI or whole-app validation."
+  },
+  "documentReview": {
+    "role": "existing impeccable_documenter",
+    "method": "read-only documents and evidence hashes, no image review",
+    "findings": "Update stale pending-capture wording and identify author vs independent limited review; preserve first capture process gaps, old Spec refusal and old-package-only integrity scope."
+  },
+  "ci": {
+    "source": "58133f20c85b851462a224c2fa16abfc87f197b7",
+    "run": 42815030029,
+    "job": 129825830355,
+    "conclusion": "failure",
+    "steps": [],
+    "logs": "404 BlobNotFound; no executable CI evidence"
+  }
+}

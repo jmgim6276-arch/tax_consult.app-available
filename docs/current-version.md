@@ -1,5 +1,16 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条参考整改验证归档
+
+文档检查点 `checkpoint/20261110-payslip-reference-evidence`，base/文档回退 `58133f20c85b851462a224c2fa16abfc87f197b7`，[Draft PR196](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/196)，产品源码保持58133f2，未因文档重建。Runtime unchanged:d77f2a893cc3be9cf738193d44806ab34943737c；现有统一0.4.4.1110包身份仍见下文，新完整包由协调构建中。
+
+修后2图已采，总计22（旧18+原2+修后2），不重拍。作者复核两项resolved；复用inspect_payroll_sample角色逐张看4原图，同意旧双击提示删除、可选说明完整，无直接视觉回归。该角色独立于作者但有既有样表上下文，非原reviewer/非fresh/非盲审，只是有限像素复核，不替代业务Spec。既有documenter只读核文档/哈希，指出待采状态和身份需更新，本条已同步。[原图与限定结论](evidence/payslip-reference-20261110/visual-review.json)保留全部4图身份。
+
+v2 capture-only执行器计划2f72b3b1f2cce33acc4e5441cf0b10bb44419fd78901387d677b1215b8d6f40b，11输入前后固定，旧02全部5792/无extra前后通过；仅证明旧包未漂移，不代表新整合包验证。后到的外层expected-plan断言未执行，不追认已做；原轮含重编/缺新采前包校验的缺口保留。无新增UI源码。
+
+源58133f2精确CI42815030029/job129825830355 failure，steps=[]，logs404 BlobNotFound，不称CI通过。定向panel36、worker15、wire12、service20及原XLS/6附件证据见阶段说明。真实6封尚未发送，后台账号与附件已固定准备；下一步受控发送收尾及协调完整包交付。历史Spec拒绝、安装实装与其他机器未验边界保留；无main合并/客户发布/清理或新流程规则。
+
+
 ## 2026-11-10 工资条参考图两处修正候选
 
 检查点 `checkpoint/20261110-payslip-reference-visual-fixes`，base/源码回退 `77b427780fb0c99a258dbe83c1899b9ef73478d9`，[Draft PR196](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/196)。原2张图核对为fix：底部保留已移除双击预览提示、设置说明截断。本次仅改正该提示和输入框最小宽280，明确空名直接使用系统邮箱；panel36再验通过，匿名无图预检1000×680/弹窗428×99/DPR1通过。追加2图已获协调确认，先固定新计划，当前未采；原图/失败记录保留。
