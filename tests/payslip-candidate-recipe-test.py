@@ -41,6 +41,15 @@ class RecipeGuards(unittest.TestCase):
     def test_archive_exactly_matches_sealed_recipe(self):
         self.assertEqual(hashlib.sha256(ARCHIVE.read_bytes()).hexdigest(), ARCHIVE_SHA)
 
+    def test_1110_archive_keeps_the_same_verified_file_guards(self):
+        next_archive = REPO / 'packaging/payslip-v2-candidate-1110.recipe.txt'
+        self.assertEqual(hashlib.sha256(next_archive.read_bytes()).hexdigest(),
+                         '65f851855105aa6c30e1b0c12ca7201a335b99a4e4ac4861988ba64fb84c9156')
+        next_tree = ast.parse(next_archive.read_text(encoding='utf8'))
+        next_guards = ast.Module(body=[node for node in next_tree.body if isinstance(node, ast.FunctionDef)
+                                      and node.name in ('inside', 'check')], type_ignores=[])
+        self.assertEqual(ast.dump(next_guards), ast.dump(guards))
+
     def test_valid_expected_file_passes(self):
         check(self.root, [self.entry])
 

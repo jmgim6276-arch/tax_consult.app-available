@@ -1,5 +1,21 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条1110候选02已核与五帧修复计划（尚未采图）
+
+拟检查点 `checkpoint/20261110-payslip-candidate02`，base/源码回退 `f18697d2342fa2c6999ec6da59065a118f7c0f76`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。产品源码仍f186/树e785860ad9fc23eb0e9c35a8df6be8d4afcec518，本阶段仅完整候选身份、私有helper/执行器和文档；详见[候选02与五帧计划](payslip-v2-candidate02-20261110.md)。上一条“待重编”为历史，1110主程序/原生根launcher已实际重编。
+
+独立内部包Caishui_20261110_payslip_v2_candidate_02，0.4.3.1110/5793项，manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19，主EXE b14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c，根launcher f3dba33cd9089311cb3f0e40dd852fed5b49d1cd7c12a59b485534c56a6e4e70。Qt5.9/MinGW5.3-i686 Release-O2 business/account/rehearsal，无版本覆盖或float-store；source/PE/recipe/manifest一致。精确recipe65f85185…归档，守卫7P仅限inside/check及AST同。
+
+实际pre/post与协调独立均5793P；最小PATH根/direct health0、错版本21、包内worker13P及两人独立附件通过。最终未声明文件0，旧统一5570/所选依赖221/candidate01的5793原hash再核P。没有替换旧5570统一入口或桌面入口；整目录回退仍旧window_assets_01，候选01保留。
+
+helper65ae81eb…复用f186实际164产品对象，私有入口/不限权UI授权/无网络mock不同。常窗1248×828与小客户端1024×650共24态无图P；常窗邮件区990px月份130/标题376同排，小窗766px换行。完成提示、三个中文按钮、字段操作和任务末行完整visibleRegion元数据P。绑定计划五态另无图P，pre/post5793P。新runner错误SHA提前拒绝、实际worker后错误几何保留原错与post5793P，均0图。
+
+精确五帧提案SHA2caba062873ba9dd73b63577045b57f300fc6dca0078c1d7cc49a4ee4163756a，计划及输入见链接文档。loaded/task/preview/confirmation/sender，像素1248×828/1248×828/700×570/337×228/409×95，字体13/13/13/12/12px，继承1有效DPR1。当前新图0，工资累计13（旧6+原7），票据36；获准后只增5至18，不自动采/补拍。继承1.5也DPR1，未测OS150%，控件元数据不代像素复验。
+
+f186源码全套34P/定向6P及原Standards无新确定项为上一源码阶段证据；f186云端42742863876 failure/job129587931536无steps/logs，本阶段云端另核。独立Spec自动安全审核拒绝路径仍停止，视觉/作者/Standards不代替。普通Check清空限制、真实SMTP/生产登录/部署未验继续；包地址18087未启动，匿名实际Django/fakeSMTP范围已准但尚未启动。用户go on手动继续与goal usageLimited分开，未改goal状态。无新增流程规则。
+
+下一步固定远端head/tag、原Standards工具续审与精确云端状态，交协调核准此五帧；回同视觉reviewer只评分三项修复，最后fresh documenter保留既有设计取证，再执行已授权匿名实际链路。整体目标未完成。
+
 ## 2026-11-10 工资条三项局部修复源码（1110，完整包待重编）
 
 拟检查点 `checkpoint/20261110-payslip-visual-fixes`，base/源码回退 `773bf037790de364dafbfc714fdb154c3bbe67c7`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。用户go on的手动继续指令内完成已协调的私有修复；goal usageLimited未自行改为active/complete，也未新建goal。仅payslippanel/payslipmaileditor、单一版本pri、定向测试和文档，无共享装配/全局翻译/QSS/后台改动。

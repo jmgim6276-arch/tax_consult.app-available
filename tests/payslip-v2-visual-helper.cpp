@@ -116,6 +116,13 @@ int main(int argc,char** argv) {
     QPointer<QWidget> target=&window;QJsonObject measured;bool imageWritten=false;
     auto observe=[&](QWidget* widget){
         QCoreApplication::processEvents();measured=Measure(widget);
+        QJsonObject labels;
+        if(auto* box=qobject_cast<QMessageBox*>(widget)) {
+            for(auto* button:box->buttons())labels[QString::number(int(box->buttonRole(button)))]=button->text();
+        } else if(auto* buttons=widget->findChild<QDialogButtonBox*>()) {
+            if(auto* close=buttons->button(QDialogButtonBox::Close))labels["close"]=close->text();
+        }
+        result["dialogButtonLabels"]=labels;
         if(capture){const auto pixmap=widget->grab();imageWritten=pixmap.save(output,"PNG");}
     };
     if(state!="empty"&&state!="sender") {
@@ -174,6 +181,10 @@ int main(int argc,char** argv) {
     result["capture"]=measured;result["captured"]=capture&&imageWritten;
     result["mainWindow"]=Measure(&window);result["panel"]=Measure(panel);
     result["sendEnabled"]=panel->findChild<QPushButton*>("payslipSend")->isEnabled();
+    result["localStatusText"]=panel->findChild<QLabel*>("payslipStatus")->text();
+    auto* month=panel->findChild<QDateEdit*>("payslipMonth");auto* subject=panel->findChild<QLineEdit*>("payslipSubject");
+    result["mailHeading"]=QJsonObject{{"sameRow",qAbs(month->geometry().center().y()-subject->geometry().center().y())<=1},
+        {"monthWidth",month->width()},{"subjectWidth",subject->width()}};
     QJsonObject viewports;
     for(auto* ancestor=panel->parentWidget();ancestor;ancestor=ancestor->parentWidget())if(auto* scroll=qobject_cast<QScrollArea*>(ancestor)) {
         auto* bar=scroll->verticalScrollBar();viewports[scroll->objectName()]=QJsonObject{{"verticalValue",bar->value()},{"verticalMaximum",bar->maximum()},{"viewport",Rect(scroll->viewport()->rect())}};
