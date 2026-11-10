@@ -1,5 +1,19 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条三项局部修复源码（1110，完整包待重编）
+
+拟检查点 `checkpoint/20261110-payslip-visual-fixes`，base/源码回退 `773bf037790de364dafbfc714fdb154c3bbe67c7`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。用户go on的手动继续指令内完成已协调的私有修复；goal usageLimited未自行改为active/complete，也未新建goal。仅payslippanel/payslipmaileditor、单一版本pri、定向测试和文档，无共享装配/全局翻译/QSS/后台改动。
+
+新上下文视觉reviewer为fork-none通用角色，harness未实际注入shipped定义，初读索引见一条状态先验已披露，不能称完全盲审；其逐图像素复核给fix，除状态滞留外要求宽区同排及三个按钮中文。原规范reviewer逐图、该受限新上下文复核和未来documenter分别记录，均不替代停止的Spec。
+
+当前源码修复：RunFrozen只有在当前授权/任务、job确认停止且worker成功后结束本地读取/生成提示，done回调前写准备完成；Load与Export回调的专属提示保留。邮件头按控件实际最小宽计算可同排阈值、限制月份控件宽度，990px同排/766px自然换行；依据已批设计正文“本次参考图”与第二章首段。预览关闭、确认展开/收起详情、发件设置确定只在三个私有dialog中文化，Qt原生展开/收起保留。
+
+实测红例2P/4F（Preview状态、Task状态、990同排、Close英文）；首修定向4P/2F保留：原生控件顶边差1px不是行错位，改用行中心判定；Qt会在点击后重置details文本，改为带dialog context的零时回调。定向6P后全套34P/0F/0skip，含Load/Export专属提示、失败worker不得成功、隐藏终止/旧授权/恢复重试等原回归。均无新图/真实SMTP。外部证据visual-fixes-red-62e2ccd4、visual-fixes-targeted-60d9a4fa、visual-fixes-targeted-b944cd41、visual-fixes-full-a362d210，源hash执行前后冻结。
+
+单一版本登记0.4.3.1110，协调已准独立candidate02；主程序及根launcher尚待从固定本源码重编，不能把旧1109二进制改名。现有candidate01仍source d48/manifest acbc/EXE4646/5793，统一旧5570入口也不变。七图/工资累计13/票据36保留；当前仅源码与控件测试通过，不称三个视觉finding已获修后像素验收。原7图预算已耗尽，delta5（loaded/task/preview/confirmation/sender）只是待固定计划提案，不能自动采图。
+
+下一步固定远端head/tag和Standards源码续审，重编1110主程序与原生launcher，构造新完整02并同身份前后实核，再绑定helper/输入/尺寸/字体/delta计划交协调。documenter须在最后修复后用新上下文仅读证据核对既有设计，不擅改DESIGN或sidecar。真实Django/fakeSMTP范围已获准，尚未启动；Spec/CI失败及普通Check清空等限制继续，无新增流程规范。
+
 ## 2026-11-10 工资条七图已采与独立视觉复核
 
 拟检查点 `checkpoint/20261110-payslip-visual-review`，base/源码回退 `d1898222de198f4d68b805cdc8885256087140b1`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段只记录实际采图和原独立规范reviewer逐图复核结果；新上下文视觉reviewer另进行中，documenter尚未完成；产品app仍d48/树3875377bd0cdad2cdd1e078aab366bdd2de0eaf0，候选01/source d48/manifest acbc/5793及旧统一入口均不变。d189失败后验P2已由原Standards定向静读关闭，当前新问题如下。

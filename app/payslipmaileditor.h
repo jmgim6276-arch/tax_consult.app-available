@@ -67,6 +67,8 @@ public:
         monthLabel=new QLabel(QStringLiteral("工资所属月份"),this);
         month=new QDateEdit(QDate::currentDate().addMonths(-1),this); month->setObjectName("payslipMonth");
         month->setDisplayFormat("yyyy年MM月");month->setCalendarPopup(true);
+        month->setMinimumWidth(qMax(130,month->minimumSizeHint().width()));
+        month->setMaximumWidth(qMax(180,month->minimumWidth()));
         subjectLabel=new QLabel(QStringLiteral("邮件标题（最多50字）"),this);
         subject=new QLineEdit(DefaultSubject(),this);subject->setObjectName("payslipSubject");
         subjectCount=new QLabel(this);subjectCount->setObjectName("payslipSubjectCount");
@@ -129,7 +131,10 @@ private:
     QGridLayout* heading;QLabel *monthLabel,*subjectLabel,*subjectCount,*bodyCount,*validation;
     QWidget* subjectActions;QPushButton *subjectReset,*bodyReset;bool editingSubject=false;int arrangement=-1;
     void Arrange() {
-        const int narrow=width()<1050;if(narrow==arrangement)return;arrangement=narrow;
+        const int spacing=heading->horizontalSpacing()<0?6:heading->horizontalSpacing();
+        const int wideMinimum=monthLabel->sizeHint().width()+qMax(month->minimumWidth(),month->sizeHint().width())
+            +subjectLabel->sizeHint().width()+200+subjectActions->minimumSizeHint().width()+4*spacing;
+        const int narrow=width()<wideMinimum;if(narrow==arrangement)return;arrangement=narrow;
         for(auto* w:QList<QWidget*>{monthLabel,month,subjectLabel,subject,subjectActions})heading->removeWidget(w);
         heading->addWidget(monthLabel,0,0);heading->addWidget(month,0,1);
         if(narrow){heading->addWidget(subjectLabel,1,0);heading->addWidget(subject,1,1);heading->addWidget(subjectActions,2,0,1,2);}
@@ -142,6 +147,7 @@ private:
             auto palette=label->palette();palette.setColor(QPalette::WindowText,n>maximum?QColor("#B42318"):this->palette().color(QPalette::WindowText));label->setPalette(palette);
         };
         count(subjectCount,subject->text(),50);count(bodyCount,body->toPlainText(),500);
+        Arrange();
     }
     void Restore(bool title) {
         const auto before=title?subject->text():body->toPlainText();const auto standard=title?DefaultSubject():DefaultBody();
