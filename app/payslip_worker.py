@@ -133,6 +133,9 @@ def read_book(path, parser=None):
             book.release_resources()
     if not sheets:
         raise ValueError('没有可读取的可见工作表。')
+    sheets = [sheet for sheet in sheets if any(c['text'] or c['error'] for row in sheet['cells'] for c in row)]
+    if not sheets:
+        raise ValueError('没有包含工资数据的工作表。')
     for sheet in sheets:
         cells = sheet.pop('cells')
         if not cells or not cells[0]:
@@ -220,11 +223,11 @@ def prepare(request):
     columns = request['columns']
     if name_col == email_col or not all(isinstance(c, int) and 0 <= c < len(headers) for c in [name_col, email_col] + columns):
         raise ValueError('姓名、邮箱或附件列设置无效。')
-    if name_col not in columns or len(set(columns)) != len(columns):
-        raise ValueError('附件须包含姓名，且列不能重复。')
+    if not columns or len(set(columns)) != len(columns):
+        raise ValueError('请至少选择一个附件列，且列不能重复。')
     company, month = request['company'].strip(), request['month']
-    if not company or len(company) > 120 or not re.fullmatch(r'\d{4}年(?:0[1-9]|1[0-2])月', month):
-        raise ValueError('请填写公司名称和工资所属月份。')
+    if len(company) > 120 or not re.fullmatch(r'\d{4}年(?:0[1-9]|1[0-2])月', month):
+        raise ValueError('公司名称过长或工资所属月份无效。')
     selected = request['selected']
     if not selected or len(set(selected)) != len(selected):
         raise ValueError('请选择不重复的员工记录。')
@@ -238,8 +241,6 @@ def prepare(request):
     if purpose != 'export':
         if mail_controls(raw_name, True):
             mail_errors.append('发件显示名称不能包含换行或控制字符。')
-        elif not display_name:
-            mail_errors.append('请填写发件显示名称。')
         elif len(display_name) > 40:
             mail_errors.append('发件显示名称超过40字，请缩短。')
     messages = []

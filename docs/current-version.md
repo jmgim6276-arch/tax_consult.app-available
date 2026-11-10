@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-10 Payslip reference UI unified candidate 0.4.5.1110
+
+Checkpoint `checkpoint/20261110-unified-payslip-reference-source`; base/source rollback `74d6257184a5aec0d88497fa3b04441568ccc2c6`. Integrates only the six private payslip product files and four tests from product `58133f20c85b851462a224c2fa16abfc87f197b7`, documented at `44e67d5523ab31c3942d958d6e9d7a53f15fecc6` / [PR196](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/196). User approved the simplified screenshot-led UI, one shared display/attachment column selection, unchanged XLS import and optional empty display name. No new invoice/OFD or unrelated pending module is added.
+
+Version becomes 0.4.5.1110; runtime pending this source checkpoint. Existing 0.4.4.1110 complete02, ZIP and installer remain unchanged and usable within their documented limits. The new version needs its own main/launcher build and complete-package checks, not inherited passes.
+
+Module-owner evidence: panel36/worker15/wire12/service20; initial service timing failure and unchanged rerun passes retained. Original XLS two employees and six attachments checked separately from anonymous screenshot fixture. Four new images total22; author and a reused non-fresh, non-original reviewer resolved two text/cropping findings, limited to depicted states. Initial capture executor rebuilt helper but bytes stayed equal; second capture-only flow has package pre/post but did not perform the later requested outer expected-plan assertion. Those limits remain; no retroactive strict-flow or business Spec pass. Source58133 CI42815030029 failure, no steps/logs404. Final backend empty-name compatibility and six-attempt guard are separately owned, no real delivery implied.
+
+Next: compile this fixed source for formal HTTPS, verify new complete package and generate versioned ZIP/Setup, preserve all previous evidence. Six real sends await the separate explicit execution gate and are not triggered by packaging. No new workflow rule.
+
 ## 2026-11-10 Unified 0.4.4.1110 test ZIP and Setup delivered
 
 Documentation checkpoint `checkpoint/20261110-unified-test-delivery`, base/document rollback `d77f2a893cc3be9cf738193d44806ab34943737c`. Runtime verified within the stated scope: that same product source, new complete `Caishui_20261110_unified_test_02`, 5792 files, manifest `6ad8582e8d837ccac5fb5862b694ec149a6b19a460bf88482a7e9eb116ddde0d`, EXE `160bafd5f7f828b7c7f453c3e1fa49a2f8362dd1211f04c17ec9fb25b0ce8df8`. [PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195) remains Draft, not merged.

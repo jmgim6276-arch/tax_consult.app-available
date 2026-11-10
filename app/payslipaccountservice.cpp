@@ -240,7 +240,7 @@ void PayslipAccountService::Commit(const QJsonObject& snapshot){
 bool PayslipAccountService::ValidSnapshot(const QJsonObject& value)const{
     if(!Id(value["batchId"].toString())||value["batchKey"].toString()!=m_record["batchKey"].toString()
        ||(!m_record.value("batchId").toString().isEmpty()&&value["batchId"].toString()!=m_record.value("batchId").toString())
-       ||!PayslipMailManifest::Revision(value["revision"].toString())||!PayslipMailManifest::Revision(value["senderRevision"].toString())||!PayslipMailManifest::Plain(value["displayName"].toString(),40,true)||!value["complete"].isBool()||!value["cancel_allowed"].isBool()
+       ||!PayslipMailManifest::Revision(value["revision"].toString())||!PayslipMailManifest::Revision(value["senderRevision"].toString())||!value["displayName"].isString()||!PayslipMailManifest::Plain(value["displayName"].toString(),40,true,true)||!value["complete"].isBool()||!value["cancel_allowed"].isBool()
        ||!QStringList{"awaiting_upload","staged","queued","running","completed","cancelled","needs_review"}.contains(value["state"].toString())||!value["items"].isArray()||!value["counts"].isObject())return false;
     int total=0;const auto counts=value["counts"].toObject();for(const auto& key:CountKeys){const auto n=counts[key].toDouble(-1);if(n<0||n>1000||std::floor(n)!=n)return false;total+=int(n);}
     return total==m_record["itemCount"].toInt();

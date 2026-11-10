@@ -42,8 +42,8 @@ struct PayslipMailManifest {
         return value.size()<=254&&QRegularExpression("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}$").match(value).hasMatch();
     }
     static bool Revision(const QString& value){return QRegularExpression("^(0|[1-9][0-9]{0,19})$").match(value).hasMatch();}
-    static bool Plain(const QString& value,int limit,bool title) {
-        if(value.trimmed().isEmpty()||value.toUcs4().size()>limit)return false;
+    static bool Plain(const QString& value,int limit,bool title,bool allowEmpty=false) {
+        if((!allowEmpty&&value.trimmed().isEmpty())||value.toUcs4().size()>limit)return false;
         for(QChar c:value){
             if(title&&(c.category()==QChar::Other_Control||c.category()==QChar::Separator_Line||c.category()==QChar::Separator_Paragraph))return false;
             if(!title&&((c.unicode()<32&&c!='\n'&&c!='\t')||c.unicode()==127))return false;
@@ -59,8 +59,8 @@ struct PayslipMailManifest {
     }
     bool Build(const QJsonObject& draft,const PayslipMailLimits& limits,QString* error) {
         items.clear();payloadSha256.clear();batchKey.clear();const QString rawName=draft["displayName"].toString();displayName=rawName.trimmed();senderRevision=draft["senderRevision"].toString();
-        for(QChar c:rawName)if(c.category()==QChar::Other_Control){*error="invalid_sender_draft";return false;}
-        if(!Plain(displayName,40,true)||!Revision(senderRevision)){*error="invalid_sender_draft";return false;}
+        if(!Plain(rawName,40,true,true)){*error="invalid_sender_draft";return false;}
+        if(!Plain(displayName,40,true,true)||!Revision(senderRevision)){*error="invalid_sender_draft";return false;}
         const auto messages=draft["messages"].toArray();if(messages.isEmpty()||messages.size()>limits.maxItems){*error="item_limit_exceeded";return false;}
         QSet<int> rows;QSet<QString> recipients;qint64 total=0;
         for(const auto& value:messages){
