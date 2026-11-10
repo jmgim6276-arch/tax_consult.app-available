@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条七图已采与独立视觉复核
+
+拟检查点 `checkpoint/20261110-payslip-visual-review`，base/源码回退 `d1898222de198f4d68b805cdc8885256087140b1`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段只记录实际采图和原独立规范reviewer逐图复核结果；新上下文视觉reviewer另进行中，documenter尚未完成；产品app仍d48/树3875377bd0cdad2cdd1e078aab366bdd2de0eaf0，候选01/source d48/manifest acbc/5793及旧统一入口均不变。d189失败后验P2已由原Standards定向静读关闭，当前新问题如下。
+
+已按协调重绑批准的647e计划一次采完7帧，pre/post同固定d48/acbc/4646均5793P，未重拍。作者和独立Standards首次逐张original查看全部7图；新增7、工资累计13，票据历史36另记。完整[七图复核记录](payslip-v2-visual-review-20261110.md)，外部visual-plan-1109/visual-index.json SHA c69e8ff55c71d85087893127115ed056a8e37e8cc3770358d7942c9edf23e282，visualPass=false，P2开放。原79de计划未采，不重置预算。
+
+唯一确定视觉P2：task图已显示失败/未知，仍残留“正在读取或生成工资条……”；需结束本地已完成的进度提示。其余六图无确定重叠/按钮裁切；底部滚动状态、正文自己的滚动区和标准按钮English限制如实保留。实际DPR均1，1与继承1.5两张loaded字节相同，不称系统150%；模拟服务状态不证明SMTP，独立视觉复核不代业务Spec。CI failure/无日志、Spec未取得、普通Check清空等限制继续。
+
+协调已准私有RunFrozen成功后/done前完成提示修复，实际Preview/Task断言先红后绿，核Load/Export专属提示和失败/旧回调；允许独立candidate02版本0.4.3.1110，旧1109_01和7图保留。先固定本记录，再单独修复/重编完整候选前后实核。原7图预算耗尽，修后task1帧只是提议，须新固定计划另核，不自动采图。匿名实际Django/fakeSMTP联调已定范围，服务尚未启动；用户当前go on手动继续与本线程goal usageLimited分开记录，不新建goal或冒称完成。
+
 ## 2026-11-09 工资条采图执行器失败后验补齐（仍未采图）
 
 拟检查点 `checkpoint/20261109-payslip-capture-postcheck`，base/源码回退 `ff029935f3fa69f67d235ed53cd20cb82f65868a`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。原Standards静读发现P2：执行器在helper异常/timeout/JSON或几何失败后跳过post-package；原成功七态的pre/post凭证仍有效。本阶段只修私有执行器finally、绑定计划与文档，不改产品app、helper二进制、候选包或统一入口。

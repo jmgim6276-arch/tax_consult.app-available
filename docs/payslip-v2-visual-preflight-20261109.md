@@ -1,5 +1,7 @@
 # 工资条第二版界面预检与待核采图计划
 
+当前结论以[七图复核记录](payslip-v2-visual-review-20261110.md)为准：按647e计划实际已采7、工资累计13，视觉P2开放。以下为采图前计划及执行器修复历史，其中“新增图0／尚未采图”指各自当时状态，不是当前计数。
+
 关联[任务126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)和[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。产品源码仍为d48f8ea5b56a6fbeab68f22598da034de82bcc2f；本阶段只增加私有核验入口、执行器、计划和文档，没有修改生产页面、授权、账号入口或候选包。新增图片为0。原7张预算已获协调确认，当前因执行器失败后验修复更新指纹，待重绑新计划SHA后按原7帧执行，不增加或重拍。
 
 ## 固定输入与执行边界
