@@ -162,7 +162,7 @@ private slots:
         QVERIFY(PayslipMailEditor::DisplayError("").isEmpty());
         panel.findChild<QPushButton*>("payslipSenderSettings")->click();
         auto* settings=panel.findChild<QDialog*>("payslipSenderDialog");QVERIFY(settings);
-        auto* name=settings->findChild<QLineEdit*>("payslipOptionalDisplayName");QVERIFY(name);name->clear();
+        auto* name=settings->findChild<QLineEdit*>("payslipOptionalDisplayName");QVERIFY(name);QVERIFY(name->width()>=280);name->clear();
         settings->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
         QVERIFY(panel.findChild<QLineEdit*>("payslipDisplayName")->text().isEmpty());
     }
@@ -177,6 +177,7 @@ private slots:
             for(int i=0;i<list->count();++i)list->item(i)->setCheckState(list->item(i)->data(Qt::UserRole).toInt()==2?Qt::Checked:Qt::Unchecked);
             dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
         });choose.start();panel.findChild<QPushButton*>("payslipDisplayColumns")->click();
+        QVERIFY(!panel.findChild<QLabel*>("payslipStatus")->text().contains(QStringLiteral("双击")));
         QVERIFY(grid->isColumnHidden(6));QVERIFY(grid->isColumnHidden(7));QVERIFY(!grid->isColumnHidden(8));
         panel.findChild<QPushButton*>("payslipPreview")->click();QTRY_VERIFY_WITH_TIMEOUT(panel.findChild<QDialog*>("payslipPreviewDialog"),15000);
         const auto text=panel.findChild<QTextBrowser*>("payslipPreviewText")->toPlainText();

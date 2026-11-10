@@ -31,6 +31,10 @@
 
 ## 后续与边界
 
+77b源首次2图位于`payslip-reference-capture-01`，视觉判定fix：底部旧双击预览文案失效、设置弹窗说明截断。原计划`payslip-reference-visual-plan.json`与旧runner不覆盖；捕获路径含qmake/build且缺新采前包校验，不追认流程通过。采前仅工具回执证明10hash一致；采后10hash无漂移，完整02全部5792及无额外文件通过。后验包装脚本exec覆盖局部root导致后续plan定位失败，已独立补核且保留错误。原plan的preflight为真实XLS无图9d871473，匿名无图为fd78e96d，两个来源分别记录。
+
+两处私有修正后panel36通过（`payslip-reference-e2047b33`），无图预检主面板1000×680、弹窗428×99、DPR1。协调批准追加2图，总预算旧18+初次2+修后2=22，不自动重拍。新`reference-capture-v2.py`仅执行固定exe，固定hash及旧02全文件前后检查，失败也finally后验；视觉结论待固定新source后执行。源77b CI42813943483 failure，未以本机测试替代。
+
 本源码阶段运行包仍是 `Caishui_20261110_unified_test_02`，产品 `d77f2a893cc3be9cf738193d44806ab34943737c`，5792项，manifest `6ad8582e8d837ccac5fb5862b694ec149a6b19a460bf88482a7e9eb116ddde0d`，主EXE `160bafd5f7f828b7c7f453c3e1fa49a2f8362dd1211f04c17ec9fb25b0ce8df8`。旧包未改，新包待协调构建。
 
 受控发送限定已确认普通账号、样表两个收件人、3批各2封，原始工资数据独立附件、测试轮次标题/测试说明正文；失败/不明不补发。后台唯一写入方负责临时授权和策略恢复，不在客户端保存 SMTP 密码，不开放其他客户或安装长期调度。当前仅附件准备完成，不代表已投递。SMTP接受不等于收件箱实际收到。

@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条参考图两处修正候选
+
+检查点 `checkpoint/20261110-payslip-reference-visual-fixes`，base/源码回退 `77b427780fb0c99a258dbe83c1899b9ef73478d9`，[Draft PR196](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/196)。原2张图核对为fix：底部保留已移除双击预览提示、设置说明截断。本次仅改正该提示和输入框最小宽280，明确空名直接使用系统邮箱；panel36再验通过，匿名无图预检1000×680/弹窗428×99/DPR1通过。追加2图已获协调确认，先固定新计划，当前未采；原图/失败记录保留。
+
+原采图执行器缺采前完整包校验且含qmake/build，不追认严格流程通过；采前工具回执10hash一致、采后10hash/旧02全部5792及无额外文件通过。新capture-only执行器带固定输入和包前后验证，另存不覆盖。原计划preflight指原始XLS无图结果，匿名预检另在fd78e96d，已区分。Runtime unchanged:d77f2a893cc3be9cf738193d44806ab34943737c，完整入口及身份仍为下条0.4.4.1110。下一步新计划2图有限复核、受控6封及协调新包。原源77b的CI42813943483为failure，未称通过；后续提交另核。无流程规则变更/合并/发布/清理。
+
 ## 2026-11-10 工资条参考页面整改源码候选
 
 模块检查点 `checkpoint/20261110-payslip-reference-source`，基线/源码回退 `74d6257184a5aec0d88497fa3b04441568ccc2c6`，目标 `integration/unified-test-20261110`，依赖 Draft PR195。[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126) 用户已确认精简参考布局、统一列选择、显示名可空和限定6封测试。实现/失败记录见[阶段说明](payslip-reference-20261110.md)。
