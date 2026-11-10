@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-10 Unified 0.4.4.1110 test ZIP and Setup delivered
+
+Documentation checkpoint `checkpoint/20261110-unified-test-delivery`, base/document rollback `d77f2a893cc3be9cf738193d44806ab34943737c`. Runtime verified within the stated scope: that same product source, new complete `Caishui_20261110_unified_test_02`, 5792 files, manifest `6ad8582e8d837ccac5fb5862b694ec149a6b19a460bf88482a7e9eb116ddde0d`, EXE `160bafd5f7f828b7c7f453c3e1fa49a2f8362dd1211f04c17ec9fb25b0ce8df8`. [PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195) remains Draft, not merged.
+
+Desktop `C:/Users/22865/Desktop/Caishui-Test-0.4.4.1110` contains the complete ZIP and Setup.exe, instructions and a local test shortcut. Both deliver the same pinned payload. Detailed identities, actual checks, preserved failed attempts and limits are in [delivery record](unified-test-delivery-20261110.md). Complete-package pre/post5792 passed, launcher/main health0 and wrong-version21; package worker13, integrated panel34/report choice6/cache7, earlier report25/boundary6/workflow11 passed. ZIP all-file and manifest verification passed; installer compiled and payload recheck passed, but actual installation/uninstallation and clean-Windows testing were not run.
+
+This supplies the requested software test package with report improvements and payslip import/preview/export over the formal HTTPS account service. New invoice/OFD is excluded. Real mail sending is still not enabled/validated; customers do not configure SMTP. Prior Spec refusal, strict Check input clearing, CI failure without steps, and other-PC/whole-report limits remain. Initial runner failures and cache-contaminated candidate01/first ZIP are retained; clean02 uses the exact unchanged manifest and fixed bytes. Old packages and production rollback evidence remain. Next: user testing of this fixed delivery and separate server-side email readiness. No new workflow rule.
+
 ## 2026-11-10 Unified test package 0.4.4.1110 build in progress
 
 Checkpoint `checkpoint/20261110-unified-test-version`, base/document rollback `92d28590d25cada7bef1ab87db8c801232cbe102`, product integration `4270a97f351f120bccc3e00c5507642d2aeac3ef`. Only the single product version changes to 0.4.4.1110. A new production HTTPS executable and native launcher must be rebuilt; no old binary is renamed. Runtime pending: this checkpoint. PR195 remains Draft.
