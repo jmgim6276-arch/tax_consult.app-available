@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条客户装配交接检查点
+
+检查点checkpoint/20261110-payslip-customer-handoff，文档base/回退53d8f8b8e1f6a071ff0e4dc7398cacfd5f28b44d；产品运行源码仍8f341898556370ca232fef8ca8fb41034875f22d，编译/验证/未验边界同下条。仅本任务私有证据目录加-text，保持原始SHA证据跨checkout不受Windows行尾转换影响；不改共享.gitattributes、产品或运行包。下一步核该tag/新Draft PR远端head与实际CI，将22项app patch及221依赖manifest交协调整合，未做客户发行/生产部署/SMTP。
+
 ## 2026-11-10 工资条客户免配置源码验证通过（统一安装器与生产待完成）
 
 检查点checkpoint/20261110-payslip-customer-verified，产品源码8f341898556370ca232fef8ca8fb41034875f22d/base ef561eb3199b870ccf4cfa840bd31b738367db06，分支codex/payslip-customer-assembly-20261110。正式HTTPS完整business/account编译0、529app输入前后相同；内部PE1107/EXE d96c53ddac63b9c1da8917c9d44bcb08002d40c9dd1b61bcdcd41352a4ee0c0f，不是可分发安装器。实际服务19P/页面34P/会话wire11P/流水线6P/窗口装配4P/请求边界6P；0失败/跳过/新图，无真实登录或SMTP。Standards静读无确定新finding，旧客户端Spec安全拒绝未重试/未替代；普通Check清表限制保留。
