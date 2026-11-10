@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条三项修复视觉复判完成（内部候选，联调继续）
+
+拟检查点 `checkpoint/20261110-payslip-visual-verdict`，base/源码回退 `b480bb9d7640d52fa4992e41dbd22e800d1f0df0`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段只同步实际视觉复判/文档证据，产品仍f186/1110、app tree e785860ad9fc23eb0e9c35a8df6be8d4afcec518；candidate02仍manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19、EXEb14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c、5793项。旧统一5570入口及候选01保留不变。
+
+协调批准精确2caba五帧一次采完，无重拍，作者/同reviewer逐张original；作者pre/post与协调采后均5793P。工资新增5/累计18，票据36另记。完成提示、宽区月/标题同排、三个相关中文按钮均resolved，reviewer disposition ship仅三项Verdict Pass及直接回归，不全表面批准。fresh documenter只读核图/源/批准设计完成；两通用角色未注入shipped角色、视觉首读先验限制披露。全局PRODUCT/DESIGN/sidecar/README旧漂移保留，不擅自改写。完整证据/范围见[视觉复判记录](payslip-v2-visual-verdict-20261110.md)，原候选02“尚未采”与原索引pending为历史，结论另存verdict-pass/documenter而不覆盖原证据。
+
+b480 CI42754696895 failure/job129626235837无执行steps/可用日志，原因未取得；本纯文档head云端另核。独立Spec自动安全审核拒绝路径仍停止，不重试/替代；普通Check清空限制未改、DPR1未验OS150、真实邮箱/生产登录/SMTP/部署和用户本阶段验收未完成。三人匿名actual AccountSessionFlow/Django/fakeSMTP链路当前准备中尚未启动，无额外截图。无新增流程规则，go on手动继续与goal usageLimited分开。下一步核远端head/tag并与后台owner按固定fixture/三人输入执行联调；整体目标未完成。
+
 ## 2026-11-10 工资条1110候选02已核与五帧修复计划（尚未采图）
 
 拟检查点 `checkpoint/20261110-payslip-candidate02`，base/源码回退 `f18697d2342fa2c6999ec6da59065a118f7c0f76`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。产品源码仍f186/树e785860ad9fc23eb0e9c35a8df6be8d4afcec518，本阶段仅完整候选身份、私有helper/执行器和文档；详见[候选02与五帧计划](payslip-v2-candidate02-20261110.md)。上一条“待重编”为历史，1110主程序/原生根launcher已实际重编。

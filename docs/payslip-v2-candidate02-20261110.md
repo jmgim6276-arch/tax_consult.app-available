@@ -1,5 +1,7 @@
 # 工资条第二版候选02与修后五帧计划
 
+当前结果见[五帧复判](payslip-v2-visual-verdict-20261110.md)：计划已获准并一次采完，新增5/工资累计18，原三项均resolved；以下提案为固定检查点b480时的历史。包与产品身份不变。
+
 关联[任务126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)和[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段固定完整1110候选、私有验证工具及证据；不改变已固定的产品源码f186，不替换旧统一入口。五帧计划仍待协调批准，当前新增截图0，工资条累计13，票据历史36另记。
 
 ## 可恢复身份
