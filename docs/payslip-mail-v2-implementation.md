@@ -1,6 +1,6 @@
 # 工资条邮件 v2 装配记录
 
-当前1110独立候选及修后五帧待核计划见[候选02记录](payslip-v2-candidate02-20261110.md)。产品source f186，manifest a9644e27…/5793，运行前后及协调独立实核通过；旧1109与下列阶段为历史证据。[五帧复判](payslip-v2-visual-verdict-20261110.md)现已完成，工资累计18，原三项resolved，仅限修复清单；真实SMTP未验。
+当前1110独立候选及五帧计划历史见[候选02记录](payslip-v2-candidate02-20261110.md)。产品source f186，manifest a9644e27…/5793，运行前后及协调独立实核通过；旧1109与下列阶段为历史证据。[五帧复判](payslip-v2-visual-verdict-20261110.md)现已完成，工资累计18，原三项resolved，仅限修复清单；[实际账户与本地模拟SMTP联调](payslip-v2-http-1110.md)已通过，真实服务商未验。
 
 关联[任务126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。用户批准的设计为[设计PR185](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/185)，DOCX SHA256为`293e5218f6e6878ee53af2a527e62dac3daf934771be7c0f7486cbe5583cf94e`。此记录描述内部候选，不代表完整产品已验收、已合并或已具备真实SMTP配置。
 

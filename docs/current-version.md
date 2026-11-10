@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条实际账户/Django/本地模拟SMTP联调通过（真实邮箱未验）
+
+拟检查点 `checkpoint/20261110-payslip-http-run01`，base/源码回退 `ca331cf3ed272ea6a788bf7d41d3f9afe3ca4f1e`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段仅私有测试源/匿名表/recipe归档与文档，产品仍f186/1110、app tree e785860ad9fc23eb0e9c35a8df6be8d4afcec518；candidate02仍manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19、EXEb14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c、5793项，旧统一5570及候选01/桌面入口不变。
+
+实际22.520秒：私有main复用164产品对象，调用actual RunAccountApplication普通合成登录/非空内容/Client/Service/MainWindow，包内worker导入匿名三人、preview3/send确认1、只failed重试确认1。真实Django491/f6df同tree807face及本地fakeTLS：1batch/start1/PUT3/commit1/retry1/Attempt4；首accepted1failed1unknown1，最终accepted2unknown1；probe1无DATA，发送4DATA、角色次数1/2/1，unknown不重发或关闭。三个实际存储XLSX姓名/原显示金额/字段逐项匹配，无其他人/邮箱列/公式，SHA与DB及SMTP MIME匹配。作者pre/post5793P，0新图（工资18/票据36）。详见[联调记录与原字节归档](payslip-v2-http-1110.md)。
+
+后台owner与客户端独立核计数/附件/关闭：fixture STOP exit0，5child及worker/请求线程均停、18086/59866关闭、leaseidle/guard释放，匿名临时现场保留。首probe child34656 exit1、其余四child0；verify completed/rev3ready有证据，但原日志无法唯一归因该1，不能称所有child正常exit0，不为补解释重跑。原Standards静读wrapper无新确定项，不代业务Spec。
+
+三项视觉限定ship及fresh documenter核对已完成，全局设计/资料旧漂移保留。ca331 CI42760113263 failure/job129643554821无steps/可用日志，本归档head另核；独立Spec自动安全审核拒绝仍停止。普通Check清空限制未改。真实163/服务商、受控收件箱、部署、生产EXE登录点击/OS150与用户本阶段验收尚未完成；已询问真实配置使用本机内测或已有测试服务器，未自动连接。旧聊天码不用，新的凭据只在受保护后台填写。无新增流程规则，手动go on与goal usageLimited分开，整体未完成。下一步核远端head/tag/PR和环境答复后给具体配置入口；旧统一包继续作为当前入口。
+
 ## 2026-11-10 工资条三项修复视觉复判完成（内部候选，联调继续）
 
 拟检查点 `checkpoint/20261110-payslip-visual-verdict`，base/源码回退 `b480bb9d7640d52fa4992e41dbd22e800d1f0df0`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段只同步实际视觉复判/文档证据，产品仍f186/1110、app tree e785860ad9fc23eb0e9c35a8df6be8d4afcec518；candidate02仍manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19、EXEb14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c、5793项。旧统一5570入口及候选01保留不变。
