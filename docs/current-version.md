@@ -1,5 +1,30 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条参考整改验证归档
+
+文档检查点 `checkpoint/20261110-payslip-reference-evidence`，base/文档回退 `58133f20c85b851462a224c2fa16abfc87f197b7`，[Draft PR196](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/196)，产品源码保持58133f2，未因文档重建。Runtime unchanged:d77f2a893cc3be9cf738193d44806ab34943737c；现有统一0.4.4.1110包身份仍见下文，新完整包由协调构建中。
+
+修后2图已采，总计22（旧18+原2+修后2），不重拍。作者复核两项resolved；复用inspect_payroll_sample角色逐张看4原图，同意旧双击提示删除、可选说明完整，无直接视觉回归。该角色独立于作者但有既有样表上下文，非原reviewer/非fresh/非盲审，只是有限像素复核，不替代业务Spec。既有documenter只读核文档/哈希，指出待采状态和身份需更新，本条已同步。[原图与限定结论](evidence/payslip-reference-20261110/visual-review.json)保留全部4图身份。
+
+v2 capture-only执行器计划2f72b3b1f2cce33acc4e5441cf0b10bb44419fd78901387d677b1215b8d6f40b，11输入前后固定，旧02全部5792/无extra前后通过；仅证明旧包未漂移，不代表新整合包验证。后到的外层expected-plan断言未执行，不追认已做；原轮含重编/缺新采前包校验的缺口保留。无新增UI源码。
+
+源58133f2精确CI42815030029/job129825830355 failure，steps=[]，logs404 BlobNotFound，不称CI通过。定向panel36、worker15、wire12、service20及原XLS/6附件证据见阶段说明。真实6封尚未发送，后台账号与附件已固定准备；下一步受控发送收尾及协调完整包交付。历史Spec拒绝、安装实装与其他机器未验边界保留；无main合并/客户发布/清理或新流程规则。
+
+
+## 2026-11-10 工资条参考图两处修正候选
+
+检查点 `checkpoint/20261110-payslip-reference-visual-fixes`，base/源码回退 `77b427780fb0c99a258dbe83c1899b9ef73478d9`，[Draft PR196](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/196)。原2张图核对为fix：底部保留已移除双击预览提示、设置说明截断。本次仅改正该提示和输入框最小宽280，明确空名直接使用系统邮箱；panel36再验通过，匿名无图预检1000×680/弹窗428×99/DPR1通过。追加2图已获协调确认，先固定新计划，当前未采；原图/失败记录保留。
+
+原采图执行器缺采前完整包校验且含qmake/build，不追认严格流程通过；采前工具回执10hash一致、采后10hash/旧02全部5792及无额外文件通过。新capture-only执行器带固定输入和包前后验证，另存不覆盖。原计划preflight指原始XLS无图结果，匿名预检另在fd78e96d，已区分。Runtime unchanged:d77f2a893cc3be9cf738193d44806ab34943737c，完整入口及身份仍为下条0.4.4.1110。下一步新计划2图有限复核、受控6封及协调新包。原源77b的CI42813943483为failure，未称通过；后续提交另核。无流程规则变更/合并/发布/清理。
+
+## 2026-11-10 工资条参考页面整改源码候选
+
+模块检查点 `checkpoint/20261110-payslip-reference-source`，基线/源码回退 `74d6257184a5aec0d88497fa3b04441568ccc2c6`，目标 `integration/unified-test-20261110`，依赖 Draft PR195。[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126) 用户已确认精简参考布局、统一列选择、显示名可空和限定6封测试。实现/失败记录见[阶段说明](payslip-reference-20261110.md)。
+
+本轮源码定向验证：panel36、worker15、wire12通过；服务首轮19P/1F，原封不动的失败项重跑通过，完整复跑20P（`service-08f5a29640/qt.txt`）。原始XLS旧拒绝/新2人，6附件逐格核验通过；Qt实样无图加载通过。视觉与新完整包待验，真实邮件未发送。历史Spec拒绝/CI状态不由这些测试替代。
+
+Runtime unchanged: `d77f2a893cc3be9cf738193d44806ab34943737c`；当前唯一完整入口仍为下条0.4.4.1110/`Caishui_20261110_unified_test_02`，manifest `6ad8582e8d837ccac5fb5862b694ec149a6b19a460bf88482a7e9eb116ddde0d`，EXE `160bafd5f7f828b7c7f453c3e1fa49a2f8362dd1211f04c17ec9fb25b0ce8df8`。不修改旧包或统一版本号。下一步固定2图计划并核验、提交PR、配套后台空名及受控6封验证，再交协调构建；无main合并/客户发布/清理。无新流程规则。
+
 ## 2026-11-10 Unified 0.4.4.1110 test ZIP and Setup delivered
 
 Documentation checkpoint `checkpoint/20261110-unified-test-delivery`, base/document rollback `d77f2a893cc3be9cf738193d44806ab34943737c`. Runtime verified within the stated scope: that same product source, new complete `Caishui_20261110_unified_test_02`, 5792 files, manifest `6ad8582e8d837ccac5fb5862b694ec149a6b19a460bf88482a7e9eb116ddde0d`, EXE `160bafd5f7f828b7c7f453c3e1fa49a2f8362dd1211f04c17ec9fb25b0ce8df8`. [PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195) remains Draft, not merged.

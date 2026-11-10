@@ -40,6 +40,25 @@ class PayslipTest(unittest.TestCase):
                     subject='{公司名称} 工资条 {姓名}', body='{姓名}：附件为{工资所属月份}工资条。',
                     displayName='合成公司人事部', purpose='send')
 
+    def test_blank_tabs_do_not_reject_valid_payroll(self):
+        self.book.create_sheet('空白二')
+        self.book.create_sheet('空白三')
+        self.sheet.cell(12, 1).number_format = '0.00'
+        self.save()
+        result = m.read_book(self.path)
+        self.assertEqual(len(result['sheets']), 1)
+        self.assertEqual([row['sourceRow'] for row in result['sheets'][0]['rows']], [2, 3])
+
+    def test_optional_identity_and_hidden_name_email_attachment(self):
+        result = m.prepare(dict(self.request(), company='', displayName='', columns=[3],
+                                subject='工资条（姓名）', body='请查收（工资所属月份）工资条。'))
+        self.assertEqual(result['displayName'], '')
+        self.assertEqual(result['mailErrors'], [])
+        self.assertEqual(result['previews'][0]['fields'], [['实发', '1,234.50']])
+        self.assertEqual(result['messages'][0]['recipient'], 'one@example.invalid')
+        with self.assertRaises(ValueError):
+            m.prepare(dict(self.request(), columns=[]))
+
     def test_visible_values_and_individual_attachment(self):
         source = m.read_book(self.path)
         self.assertEqual(len(source['sheets']), 1)
@@ -126,8 +145,7 @@ class PayslipTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.prepare(bad)
         req['columns'] = [2]
-        with self.assertRaisesRegex(ValueError, '姓名'):
-            m.prepare(req)
+        self.assertEqual(m.prepare(req)['previews'][0]['fields'], [['工号', '00007']])
 
     def test_merged_unknown_format_and_errors_are_visible(self):
         self.sheet['D2'].number_format = '$0.00'
@@ -161,7 +179,7 @@ class PayslipTest(unittest.TestCase):
         req['purpose']='preview'
         preview=m.prepare(req)
         self.assertEqual(preview['messages'][0]['sha256'],exported['messages'][0]['sha256'])
-        self.assertGreaterEqual(len(preview['mailErrors']),3)
+        self.assertGreaterEqual(len(preview['mailErrors']),2)
         req['purpose']='send'
         with self.assertRaises(ValueError):m.prepare(req)
 
@@ -169,7 +187,7 @@ class PayslipTest(unittest.TestCase):
         req=dict(self.request(),selected=[2,3],subject='{姓名}')
         req['edits']={'3':{'name':'长'*51}}
         with self.assertRaisesRegex(ValueError,'第3行.*超出1字'):m.prepare(req)
-        for display in ['', '名'*41, '名称\r\nBcc:injection', 'x\x7f']:
+        for display in ['名'*41, '名称\r\nBcc:injection', 'x\x7f']:
             with self.assertRaises(ValueError):m.prepare(dict(self.request(),displayName=display))
 
     def test_complete_filename_bounds_preserve_identity_and_unique_row(self):

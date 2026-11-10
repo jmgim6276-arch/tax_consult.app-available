@@ -13,6 +13,13 @@ class PayslipAccountTest:public QObject {
         QVERIFY(client.Start());client.Login(phone,"anonymous-test-password","payroll-protocol-test");QTRY_VERIFY_WITH_TIMEOUT(!client.Busy(),10000);QVERIFY(client.HasSession());
     }
 private slots:
+    void optionalDisplayNamePreservesCanonicalEmptyValue() {
+        QFile file(QFINDTESTDATA("fixtures/payroll-mail-manifest-v1.json"));QVERIFY(file.open(QIODevice::ReadOnly));const auto vector=QJsonDocument::fromJson(file.readAll()).object();
+        PayslipMailLimits limits;QVERIFY(limits.Read(vector["limits"].toObject()));QString error;PayslipMailManifest manifest;auto draft=vector["draft"].toObject();draft["displayName"]="";
+        QVERIFY2(manifest.Build(draft,limits,&error),qPrintable(error));QCOMPARE(manifest.StartControl()["displayName"].toString(),QString());
+        const auto emptyHash=manifest.payloadSha256;draft["displayName"]="HR";QVERIFY(manifest.Build(draft,limits,&error));QVERIFY(manifest.payloadSha256!=emptyHash);
+        for(const auto& value:QStringList{QString("\r\n"),QString(QChar(0x2028)),QString(41,'x')}){draft["displayName"]=value;QVERIFY(!manifest.Build(draft,limits,&error));}
+    }
     void initTestCase(){QVERIFY(origin().isValid());}
     void canonicalManifestVectorAndLimits() {
         QFile file(QFINDTESTDATA("fixtures/payroll-mail-manifest-v1.json"));QVERIFY(file.open(QIODevice::ReadOnly));const auto vector=QJsonDocument::fromJson(file.readAll()).object();
