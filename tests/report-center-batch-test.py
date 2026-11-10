@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -7,6 +8,7 @@ import zipfile
 spec = importlib.util.spec_from_file_location('batch', Path(__file__).parents[1] / 'app/report-center-batch.py')
 batch = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(batch)
+batch.configure_invoice_policy(json.loads((Path(__file__).parent/'fixtures/invoice-header-policy.json').read_text(encoding='utf-8')))
 
 
 class BatchStagingTest(unittest.TestCase):
@@ -25,33 +27,33 @@ class BatchStagingTest(unittest.TestCase):
         sheets=[]
         for i in range(4):
             purchase=i<2;buyer,seller=('own','other') if purchase else ('other','own')
-            rows=[['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称'],
+            rows=[['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称','税额'],
                 ['000001','2026-09-01',str(10+i),buyer,buyer,seller,seller]]
             sheets.append({'name':'表'+str(i),'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate(rows,1) for c,v in enumerate(row,1)]})
         files=[{'sha256':'same','status':'recognized','inspection':batch.describe_workbook({'sheets':sheets})}]
         choices={'invoiceDirections':{'0:'+str(i):('purchase' if i<2 else 'sales') for i in range(4)},
             'invoiceAnalysis':['0:0'],'invoiceAnalysisGroups':['0:purchase']}
         plan=batch.selection_plan(files,choices,['purchase','sales'])
-        self.assertFalse(plan['ready']);self.assertTrue(any(p.get('direction')=='sales' for p in plan['problems']))
+        self.assertTrue(plan['ready']);self.assertEqual(plan['selectedSheets']['purchase'],{'0':0});self.assertEqual(plan['selectedSheets']['sales'],{'0':2})
         choices['invoiceAnalysis']+=['0:2'];choices['invoiceAnalysisGroups']+=['0:sales']
         self.assertTrue(batch.selection_plan(files,choices,['purchase','sales'])['ready'])
         remapped=batch.remap_choices([{'sha256':'new'},files[0]],{'hashes':['same'],'choices':choices})
         self.assertEqual(remapped['invoiceAnalysisGroups'],['1:purchase','1:sales'])
 
-    def test_invoice_richer_sheet_is_not_a_wildcard_for_different_records(self):
-        headers=['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称']
+    def test_invoice_richer_sheet_is_automatic_for_different_records(self):
+        headers=['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称','税额']
         base=[['000001','2026-09-01','10','own','匿名本方','other','匿名对方'],['000002','2026-09-02','20','own','匿名本方','other','匿名对方']]
         def sheet(name,rows,extra=False):
-            data=[headers+(['商品'] if extra else [])]+[row+(['匿名商品'] if extra else []) for row in rows]
+            data=[headers+(['商品名称'] if extra else [])]+[row+(['匿名商品'] if extra else []) for row in rows]
             return {'name':name,'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate(data,1) for c,v in enumerate(row,1)]}
         variations=[]
-        for col,value in ((1,'2026-09-03'),(2,'11'),(3,'different'),(0,'000009')):
+        for col,value in ((1,'2026-09-03'),(2,'11'),(0,'000009')):
             changed=[row[:] for row in base];changed[0][col]=value;variations.append(changed)
         variations.extend([list(reversed(base)),base+[base[0]],[[*base[0][:2],'',*base[0][3:]],base[1]]])
         for rows in variations:
             info=batch.describe_workbook({'sheets':[sheet('完整表',base,True),sheet('另一表',rows)]})
             plan=batch.selection_plan([{'status':'recognized','inspection':info}],{'purchase':[0]},['purchase'])
-            self.assertFalse(plan['ready'])
+            self.assertTrue(plan['ready']);self.assertEqual(plan['selectedSheets']['purchase'],{'0':0})
 
     def test_company_label_can_be_separate_without_erasing_valid_name_text(self):
         name='匿名会小企研究有限公司'
@@ -60,13 +62,13 @@ class BatchStagingTest(unittest.TestCase):
             {'row':2,'column':2,'text':name},{'row':2,'column':5,'text':'会小企01表'}]}]})
         self.assertEqual(info['companies'],[name])
 
-    def test_invoice_superset_auto_adopts_only_proven_complete_sheet(self):
+    def test_invoice_richest_auto_adopts_independently_of_other_records(self):
         def sheet(name,extra,amount='10'):
-            headers=['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称']
+            headers=['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称','税额']
             values=['000001','2026-09-01',amount,'own','匿名本方','other','匿名对方']
             if extra:headers+=['货物或应税劳务名称'];values+=['匿名商品']
             return {'name':name,'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate([headers,values],1) for c,v in enumerate(row,1)]}
-        for amount,expected in [('10',True),('11',False)]:
+        for amount,expected in [('10',True),('11',True)]:
             info=batch.describe_workbook({'sheets':[sheet('完整表',True),sheet('基础表',False,amount)]})
             files=[{'status':'recognized','inspection':info}]
             plan=batch.selection_plan(files,{'purchase':[0]},['purchase'])
@@ -115,20 +117,20 @@ class BatchStagingTest(unittest.TestCase):
         other={'status':'recognized','inspection':{'roles':['balance']}}
         self.assertTrue(batch.selection_plan(files+[other],{'balance':[1]},analysis_roles=['balance'])['ready'])
 
-    def test_multiple_invoice_sheets_require_proven_identical_records(self):
+    def test_multiple_invoice_sheets_use_first_tie_but_keep_identity_guard(self):
         def sheet(name,buyer,number):
-            rows=[['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称'],[number,'2026-09-01','10',buyer,buyer,'s','Seller']]
+            rows=[['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称','税额'],[number,'2026-09-01','10',buyer,buyer,'s','Seller']]
             return {'name':name,'cells':[{'row':r,'column':c,'text':v} for r,row in enumerate(rows,1) for c,v in enumerate(row,1)]}
         for buyer,number,duplicate in [('a','0001',True),('a','0002',False),('b','0002',False)]:
             info=batch.describe_workbook({'sheets':[sheet('一','a','0001'),sheet('二',buyer,number)]})
             file={'status':'recognized','inspection':info};result=batch.selection_plan([file],{'purchase':[0]})
-            self.assertEqual(result['ready'],duplicate)
+            self.assertEqual(result['ready'],buyer=='a')
             self.assertEqual({r['buyerName'] for r in info['invoice']['identityRows']},{'a',buyer})
             batch.resolve_invoice_directions([file]);self.assertEqual(file['needsConfirmation'],buyer=='a')
             if not duplicate and buyer=='a':self.assertTrue(batch.selection_plan([file],{'purchase':[0]},analysis_roles=[])['ready'])
             if not duplicate and buyer=='a':
                 chosen=batch.selection_plan([file],{'purchase':[0],'invoiceAnalysis':['0:1']})
-                self.assertTrue(chosen['ready']);self.assertEqual(chosen['selectedSheets']['purchase'],{'0':1})
+                self.assertTrue(chosen['ready']);self.assertEqual(chosen['selectedSheets']['purchase'],{'0':0})
             if buyer=='b':self.assertFalse(batch.selection_plan([file],{'purchase':[0]},analysis_roles=[])['ready'])
 
     def test_attachment_only_versions_do_not_block_generation(self):
@@ -172,7 +174,7 @@ class BatchStagingTest(unittest.TestCase):
 
     def test_unresolved_invoice_can_be_assigned_but_not_to_both_sides(self):
         files = [{'status': 'recognized', 'direction': 'unresolved',
-                  'inspection': {'roles': ['invoice'], 'invoice': {'rowCount': 1}}}]
+                  'inspection': {'roles': ['invoice'], 'invoice': {'rowCount': 1, 'score':8, 'sheetIndex':0}}}]
         self.assertFalse(batch.selection_plan(files)['ready'])
         selected=batch.selection_plan(files, {'purchase': [0]})
         self.assertTrue(selected['ready'])

@@ -1,5 +1,6 @@
 """Batch classifications through the production Excel worker, anonymous inputs."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -9,6 +10,7 @@ from openpyxl import Workbook
 
 spec=importlib.util.spec_from_file_location('batch',Path(__file__).resolve().parents[1]/'app/report-center-batch.py')
 batch=importlib.util.module_from_spec(spec);spec.loader.exec_module(batch)
+batch.configure_invoice_policy(json.loads((Path(__file__).parent/'fixtures/invoice-header-policy.json').read_text(encoding='utf-8')))
 
 class ReaderTest(unittest.TestCase):
     def test_empty_company_and_neighboring_form_codes_remain_unknown(self):
@@ -211,8 +213,8 @@ class ReaderTest(unittest.TestCase):
 
     def invoice(self):
         book=Workbook();sheet=book.active;sheet.title='信息汇总表'
-        sheet.append(['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称'])
-        sheet.append(['000001','2026-09-01',10,'buyer','Buyer','seller','Seller'])
+        sheet.append(['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称','税额'])
+        sheet.append(['000001','2026-09-01',10,'buyer','Buyer','seller','Seller',0])
         return book
 
     def test_formula_without_cache_is_not_ready(self):

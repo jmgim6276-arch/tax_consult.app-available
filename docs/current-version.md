@@ -1,5 +1,17 @@
 # 当前版本与下次续做
 
+## 2026-11-10 Unified test integration preflight (not delivered)
+
+Checkpoint: `checkpoint/20261110-unified-preflight`. Base and source rollback: `ef561eb3199b870ccf4cfa840bd31b738367db06`. This isolated integration combines report source `a13096cb0230900a3a59e901385cadf015e02f6e` with payslip source `8f341898556370ca232fef8ca8fb41034875f22d` ([PR194](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/194)), preserving the desktop baseline. Tasks: [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125), [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126).
+
+Runtime pending: `checkpoint/20261110-unified-preflight`. The complete rollback package remains `Caishui_20261106_window_assets_01`, source f2f1714850ebefc38d116ca4663088e8a36e5c38, manifest 446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9. No existing package or desktop entry was changed.
+
+Actual integration checks: clean patch application and diff check; production HTTPS `business_engine account_client` compilation exit 0, Qt5.9/MinGW5.3 i686 Release, no local rehearsal. Internal EXE SHA256 7069383c7f040cb8e056f9d5cf950372e036fdce58d6f0f4be23577c1c450e52. Version remains 0.4.3.1107 for this internal preflight only, not a new delivery. Report batch tests 25 passed; account request boundary 6 passed; workflow tests 11 passed; document links passed. Build evidence: C:/Users/22865/Documents/paseo/artifacts/unified-test-20261110-build-preflight.log. Module-owner tests are separate from these integration checks.
+
+Invoice choice remains pending: the accepted new invoice chain contains OFD; the user previously deferred OFD. This preflight retains the old invoice feature set, except the report's shared sheet-selection policy. No new invoice/OFD chain was applied. Production https://scm.uf-tree.com is healthy but payroll status returns 404; deployment, quotas, grants and controlled real SMTP acceptance remain pending. The local Windows backend is not a customer dependency. Prior client Spec review rejection remains unresolved and was not retried or replaced. Hosted CI has not passed by inference from local checks.
+
+Next: resolve invoice scope, verify the assembled native/report/runtime paths, assign the delivery version, rebuild launcher and full package, and produce the ZIP plus installer with independent pre/post identity checks. Production deployment and real sending require their concrete authorized steps. No main merge, production mutation, distribution or cleanup occurred. No new workflow rule was introduced.
+
 ## 2026-11-08 窗口显示优化0.4.3.1107用户核验通过
 
 用户在本会话回复“核验通过”，登记0.4.3.1107的本轮窗口显示需求通过：最大化时智能算税24卡保持原100%大小/四列、不拉长；合同下载可见封面随窗口等比放大。凭证见[用户核验记录](evidence/window-assets-20261106/user-acceptance.json)。本次仅记录该使用范围的用户确认，Setup实际安装/卸载仍BLOCKED / NOT RUN（0项），真实混合DPI跨屏、Office/WPS及全业务不由简短答复推定通过；合并/发行/其他独立候选或统一包整合另按已核定范围处理。
