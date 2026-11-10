@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-10 Unified test package 0.4.4.1110 build in progress
+
+Checkpoint `checkpoint/20261110-unified-test-version`, base/document rollback `92d28590d25cada7bef1ab87db8c801232cbe102`, product integration `4270a97f351f120bccc3e00c5507642d2aeac3ef`. Only the single product version changes to 0.4.4.1110. A new production HTTPS executable and native launcher must be rebuilt; no old binary is renamed. Runtime pending: this checkpoint. PR195 remains Draft.
+
+The user requested a runnable unified package and EXE for others to test. This delivery preserves old invoice features and excludes the deferred OFD chain, so the optional newer invoice choice does not block report and payslip testing. It includes the accepted desktop baseline, report a13096c and customer payslip 8f34189. SMTP/operator configuration stays server-side; this package does not contain local-backend scripts, credentials or admin accounts. Mail sending is currently disabled server-side and is not part of the ready-to-test claim.
+
+Next: build from this fixed source, assemble a new complete directory from pinned 5570-file parent and 221 payslip dependency files, verify independently before/after runtime checks, create ZIP and Setup. Keep all previous packages and installers. Backend deployment and validation details below still apply. This entry is not a delivery or test pass.
+
 ## 2026-11-10 Production payroll module deployed; client package still pending
 
 Documentation checkpoint: `checkpoint/20261110-unified-backend-status`. Base/document rollback: `4270a97f351f120bccc3e00c5507642d2aeac3ef`; product source remains that same commit, with no rebuild or package delivery in this documentation stage. [Draft PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195) remains the unified candidate.
