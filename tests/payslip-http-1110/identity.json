@@ -1,0 +1,18 @@
+{
+  "productSource": "f18697d2342fa2c6999ec6da59065a118f7c0f76",
+  "productAppTree": "e785860ad9fc23eb0e9c35a8df6be8d4afcec518",
+  "backendLocalHead": "491502391f31e23af55268f97d252f275480c11b",
+  "backendRemoteHead": "f6df4c0010e2bc17690e4def81da50fd11f0aa68",
+  "backendTree": "807face16d493df0df5583c61928de777ba9dd3b",
+  "backendFixtureSha256": "02fc4d60b9c1f1e38ff120a768f627397c187fffa4aecbfc8dbadbf11c6e2e63",
+  "helperSha256": "f80683d326714ed00963b0ea42a2ed11c3ffa6d3978c6d7d95c4c375632b5d5e",
+  "archives": {
+    "anonymous-three.xlsx": "004be8c2824120030e1e7eabe3506f6399383be4ad3e3f9cda2b0f5aff161866",
+    "audit-run01.recipe.txt": "d60950fb598244a40a28e5fe0a6905e6680ac3c5882690ffaf9e0c3a8956015b",
+    "build-driver.recipe.txt": "b5b150a52a6ecb9edf6b7a26ab89b69666369f6c67cb963ed5f812d1273274db",
+    "payslip-http-driver.cpp": "0bf7411086c3ea0bc83ec7b9a7717f0eae9157374f75369956a7f2d2c3982c27",
+    "payslip-http-driver.pro": "f5e659fc8e48070bd836b15df947753d9d72f62790db9d3432dec958ebe4e83e",
+    "run-driver.recipe.txt": "c7d1e82103b1fc6323180430acb9c97e8d3b9946cd823cbecc9de17a44b566c9"
+  },
+  "scope": "Exact private run01 source/fixture archives. Local machine-specific recipes are evidence, not a general CI or installed product entry. No credentials, state DB, compiled objects or executable committed."
+}

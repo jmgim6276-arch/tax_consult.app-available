@@ -1,0 +1,72 @@
+import collections,ctypes,hashlib,json,socket,xml.etree.ElementTree as ET,zipfile
+from pathlib import Path
+ROOT=Path(__file__).parent;ART=ROOT.parent
+SERVER=ART.parent/'payroll-http-1110-run01';CLIENT=ART/'http-1110-run01-client'
+OUT=CLIENT/'independent-audit.json';assert not OUT.exists()
+def read(path):return json.loads(path.read_text(encoding='utf8'))
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+ready=read(SERVER/'ready.json');final=read(SERVER/'exit.json');db=read(SERVER/'exit-db.json');ui=read(CLIENT/'ui-result.json')
+assert ui['passed'] and read(CLIENT/'receipt.json')['passed']
+assert all(final['checks'].values()) and len(final['checks'])==11
+assert all(final[k] for k in ['workerExited','httpRequestsExited','smtpRequestsExited','leaseIdle'])
+assert all(final['portsClosed'].values()) and all(row['exitCode'] is not None for row in final['children'])
+assert final['witnesses']=={'child':'released_with_idle_lease','callback':'released_with_idle_lease'}
+counts=final['httpRequests']
+assert counts['POST /api/v2/login']==1 and counts['GET /api/v2/content/public']==1 and counts['GET /api/v2/content/manifest']==1
+assert sum(v for k,v in counts.items() if k.endswith('/batches/start'))==1
+assert sum(v for k,v in counts.items() if k.startswith('PUT ') and k.endswith('/attachment'))==3
+assert sum(v for k,v in counts.items() if k.endswith('/commit'))==1
+assert sum(v for k,v in counts.items() if k.endswith('/retry'))==1
+assert not any('/cancel' in k for k in counts)
+assert all(' 2' in k for k in final['httpStatuses'])
+sessions=final['smtp'];probes=[r for r in sessions if r['recipient'] is None];sends=[r for r in sessions if r['recipient'] is not None]
+assert len(probes)==1 and len(sends)==4
+assert not {'MAIL','RCPT','DATA'}.intersection(probes[0]['commands'])
+assert collections.Counter(r['recipient'] for r in sends)=={'accepted':1,'failed':2,'unknown':1}
+commands=collections.Counter(c for r in sends for c in r['commands'])
+assert all(commands[c]==4 for c in ['MAIL','RCPT','DATA'])
+assert db['operations']=={'commit':1,'retry':1} and len(db['attempts'])==4
+assert collections.Counter(r['state'] for r in db['items'])=={'accepted':2,'unknown':1}
+unknown=[r for r in db['attempts'] if r['recipientKind']=='unknown'];assert len(unknown)==1 and unknown[0]['state']=='unknown' and not unknown[0]['proof']
+
+storage=Path(ready['temporaryRoot'])/'attachments';files=list(storage.iterdir());assert len(files)==3 and all(p.is_file() for p in files)
+byhash={sha(p):p for p in files};assert set(byhash)=={r['sha256'] for r in db['items']}
+ns={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+expected={2:('匿名甲','5000.00','500.00','5500.00'),3:('匿名乙','6000.00','600.00','6600.00'),4:('匿名丙','7000.00','700.00','7700.00')}
+attachments=[]
+for row in db['items']:
+    p=byhash[row['sha256']]
+    with zipfile.ZipFile(p) as z:
+        ss=ET.fromstring(z.read('xl/sharedStrings.xml'))
+        strings=[''.join(s.itertext()) for s in ss.findall('s:si',ns)]
+        sheets=[name for name in z.namelist() if name.startswith('xl/worksheets/sheet') and name.endswith('.xml')];assert len(sheets)==1
+        cells=ET.fromstring(z.read(sheets[0]));assert not cells.findall('.//s:f',ns)
+        values=[]
+        for c in cells.findall('.//s:c',ns):
+            v=c.find('s:v',ns)
+            if v is not None:values.append(strings[int(v.text)] if c.attrib.get('t')=='s' else v.text)
+        name,base,performance,net=expected[row['source_row']]
+        assert values==['匿名联调公司 工资条','工资所属月份','2026年10月','姓名',name,'基本工资',base,'绩效工资',performance,'实发工资',net],values
+        assert not any('@' in text or '邮箱' in text for text in strings)
+        assert not any(other in strings for other in ['匿名甲','匿名乙','匿名丙'] if other!=name)
+    attachments.append({'sourceRow':row['source_row'],'sha256':row['sha256'],'onlyOwnNameAndExpectedDisplayedAmounts':True,'emailColumnAbsent':True,'formulasAbsent':True,'smtpAttachmentHashMatched':all(r['attachmentHashes']==[row['sha256']] for r in sends if r['recipient']==row['recipientKind'])})
+    assert attachments[-1]['smtpAttachmentHashMatched']
+
+ports={}
+for port in [18086,ready['smtpPort']]:
+    with socket.socket() as sock:sock.settimeout(1);ports[str(port)]=sock.connect_ex(('127.0.0.1',port))!=0
+assert all(ports.values())
+kernel=ctypes.WinDLL('kernel32',use_last_error=True);kernel.OpenProcess.restype=ctypes.c_void_p
+kernel.GetExitCodeProcess.argtypes=[ctypes.c_void_p,ctypes.POINTER(ctypes.c_ulong)];kernel.CloseHandle.argtypes=[ctypes.c_void_p]
+processes=[]
+for pid in [ready['fixturePid'],*[r['pid'] for r in final['children']]]:
+    handle=kernel.OpenProcess(0x1000,False,pid)
+    if handle:
+        code=ctypes.c_ulong();assert kernel.GetExitCodeProcess(handle,ctypes.byref(code));kernel.CloseHandle(handle);gone=code.value!=259
+    else:
+        code=None;gone=ctypes.get_last_error()==87
+    assert gone,('process still active or status unknown',pid)
+    processes.append({'pid':pid,'notRunning':True})
+record={'passed':True,'uiAndBackendAndSmtpCountersMatched':True,'source':'f18697d2342fa2c6999ec6da59065a118f7c0f76','backendTree':ready['tree'],'logical':{'start':1,'uploads':3,'commit':1,'retry':1,'attempts':4},'smtp':{'probe':1,'sends':4,'MAIL':4,'RCPT':4,'DATA':4,'perRecipientSends':{'accepted':1,'failed':2,'unknown':1}},'finalStates':{'accepted':2,'unknown':1},'attachments':attachments,'portsClosedIndependently':ports,'ownedProcessesNotRunning':processes,'leaseIdle':True,'witnesses':final['witnesses'],'childExitCodesRetained':[r['exitCode'] for r in final['children']],'probeExitOneExplanationPending':True,'screenshots':0,'realProvider':False,'temporaryRootRetained':True,'evidenceHashes':{p.name:sha(p) for p in [SERVER/'exit.json',SERVER/'exit-db.json',SERVER/'commit-complete.json',SERVER/'retry-complete.json',CLIENT/'ui-result.json',CLIENT/'pre-package.json',CLIENT/'post-package.json']},'scope':'Independent read-only run01 counter/attachment-content/port/PID audit; no service restart or external SMTP. First child exit1 retained pending owner classification, not asserted all-zero.'}
+with OUT.open('x',encoding='utf8',newline='\n') as f:json.dump(record,f,indent=2);f.write('\n')
+print(json.dumps({'passed':True,'attachments':len(attachments),'portsClosed':ports,'ownedProcessesNotRunning':len(processes),'childExitCodes':record['childExitCodesRetained'],'realProvider':False}),flush=True)

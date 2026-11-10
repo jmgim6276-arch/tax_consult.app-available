@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "series": "repair1110",
+  "status": "proposed delta5; not yet approved for images",
+  "helperCheckpoint": "checkpoint/20261110-payslip-candidate02",
+  "productSource": "f18697d2342fa2c6999ec6da59065a118f7c0f76",
+  "productExeSha256": "b14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c",
+  "manifestSha256": "a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19",
+  "package": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261110_payslip_v2_candidate_02",
+  "repo": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109",
+  "runtime": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261110_payslip_v2_candidate_02\\program",
+  "helper": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\build\\payslip-visual-helper-1110\\release\\payslip-v2-visual-helper.exe",
+  "fixture": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261110_payslip_v2_candidate_02\\匿名测试资料\\工资条.xlsx",
+  "environmentFile": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\environment.json",
+  "workingDirectory": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\working",
+  "productionBuildInventory": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-helper-1110\\fixed-build-inputs.json",
+  "linkedUnchangedProductionObjects": 164,
+  "priorPayslipIndex": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\prior-images-clean.json",
+  "priorPayslipCaptures": 13,
+  "historicalInvoiceCaptures": 36,
+  "newCaptureBudget": 5,
+  "totalPayslipAfterCapture": 18,
+  "fixedFiles": [
+    {
+      "name": "helperCpp",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\tests\\payslip-v2-visual-helper.cpp",
+      "sha256": "bf0b1257fcf8129eab23d2d6c76fec3f4d2b9f673ffe3fc005a0bb4b08579a30"
+    },
+    {
+      "name": "helperPro",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\tests\\payslip-v2-visual-helper.pro",
+      "sha256": "cd984d6c782924e818309d6e7d80b6a020b7bd3db6a6ae14a51375d9efe4851c"
+    },
+    {
+      "name": "runner",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\tests\\payslip-v2-visual-delta.py",
+      "sha256": "cc259439029d7f48cc6a07c2952435ee3d21aa700b8c477a65c349bad2f176c2"
+    },
+    {
+      "name": "helperExe",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\build\\payslip-visual-helper-1110\\release\\payslip-v2-visual-helper.exe",
+      "sha256": "65ae81ebde06701d184ae47f50d83f425bce2ed4ea118a472b8ce1d22246cc1f"
+    },
+    {
+      "name": "productionObjects",
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-helper-1110\\fixed-build-inputs.json",
+      "sha256": "f775749397ed4e0dce144bacf8b760391cddc966fd3311f78ec6f3b16c5a8e03"
+    },
+    {
+      "name": "trackedProductInputs",
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\candidate-build-1110\\inputs.json",
+      "sha256": "bee542bccd3c01cabc0d2a5bead2c4d67a20ac19c10ad4ee11110426e8cea521"
+    },
+    {
+      "name": "manifest",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261110_payslip_v2_candidate_02\\manifest.json",
+      "sha256": "a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19"
+    },
+    {
+      "name": "mainExe",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261110_payslip_v2_candidate_02\\program\\caishui-ui-shell.exe",
+      "sha256": "b14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c"
+    },
+    {
+      "name": "rootLauncher",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261110_payslip_v2_candidate_02\\财税专家.exe",
+      "sha256": "f3dba33cd9089311cb3f0e40dd852fed5b49d1cd7c12a59b485534c56a6e4e70"
+    },
+    {
+      "name": "fixture",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\packages\\Caishui_20261110_payslip_v2_candidate_02\\匿名测试资料\\工资条.xlsx",
+      "sha256": "a601071be085b0cb5ee6e040e0f20852180474d5ed2b64737117db587066a9bd"
+    },
+    {
+      "name": "qss",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\app\\styles.qss",
+      "sha256": "7431e6b88b3b588f09b15000cb5d9bbc35f4ffe4edcb0f837bf6c64f9b89f6ad"
+    },
+    {
+      "name": "worker",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\app\\payslip_worker.py",
+      "sha256": "75b336d885b68ac941559420b31e92a8a116c9d528d021cbc4bae5c912699844"
+    },
+    {
+      "name": "densityPolicy",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\app\\desktopdisplaypolicy.h",
+      "sha256": "a4886502d28f4d32b60d23ebfbfedc8d02ddaf28571ced0c2835ce483dff827a"
+    },
+    {
+      "name": "adaptivePolicy",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\app\\adaptivewindow.h",
+      "sha256": "a5e361ef7e94f725522f89590fbc3b00332c9af841b90694f7f86b4b5dde308c"
+    },
+    {
+      "name": "testLibraryOnly",
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-helper-1109\\test-runtime\\Qt5Test.dll",
+      "sha256": "8d4cd17720ef3daef222fce391c8556b90004b4cf9521f5abcbff02f34863354"
+    },
+    {
+      "name": "packageVerifier",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\scripts\\verify-runtime-package.py",
+      "sha256": "0041e5837d15a35de33b722bcf4a0ae7b336993daf46bccc01a9dc73c0f56547"
+    },
+    {
+      "name": "environment",
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\environment.json",
+      "sha256": "677f00e688181aa7e85786dc1c6c28ed0691ea863f9444ef9bc40250a50ddf1b"
+    },
+    {
+      "name": "priorThirteenCleanIndex",
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\prior-images-clean.json",
+      "sha256": "34526a6a0a1df21ae81187287eaec4398c43bfc5953100f0bb94d69d282e4a82"
+    },
+    {
+      "name": "normalPreflight",
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-preflight-1110-normal\\receipt.json",
+      "sha256": "a7f3822b442ec09fdcf81c1b3ebb7da5fbac2714fa20541907456363a5fe4779"
+    },
+    {
+      "name": "smallPreflight",
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-preflight-1110-small\\receipt.json",
+      "sha256": "174c2df95674a65b11d7726de71c64b7408f368feadadfb9a26f34b253716d38"
+    },
+    {
+      "name": "reachability",
+      "path": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\reachability.json",
+      "sha256": "025049691fc6328ba6170e67f6e564f090d8eb78b53a279b57d3b1eec6819f00"
+    },
+    {
+      "name": "recipe",
+      "path": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-modern-assembly-20261109\\packaging\\payslip-v2-candidate-1110.recipe.txt",
+      "sha256": "65f851855105aa6c30e1b0c12ca7201a335b99a4e4ac4861988ba64fb84c9156"
+    },
+    {
+      "name": "installedFont-msyh.ttc",
+      "path": "C:\\Windows\\Fonts\\msyh.ttc",
+      "sha256": "d79c55e68b1131eea0cc1c47be4f572d964f28c682e143db2ad09c1e4cb07a3f"
+    },
+    {
+      "name": "installedFont-msyhbd.ttc",
+      "path": "C:\\Windows\\Fonts\\msyhbd.ttc",
+      "sha256": "4508821b3dffe01f0ef5e5326a3e60df705a44633858811f67b6982dce3f6ee6"
+    },
+    {
+      "name": "installedFont-msyhl.ttc",
+      "path": "C:\\Windows\\Fonts\\msyhl.ttc",
+      "sha256": "7e9bdf90bb5d3fe1b5975fc8ae31944b8fa674122261f92c28d4ec0b9c482fa1"
+    }
+  ],
+  "frames": [
+    {
+      "state": "loaded",
+      "inheritedScaleFactor": "1",
+      "effectiveDpr": 1,
+      "width": 1248,
+      "height": 828,
+      "fontFamily": "Microsoft YaHei UI",
+      "fontPixelSize": 13,
+      "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\captures\\repair-1110-loaded.png",
+      "caption": "私有模拟服务与匿名工资表的修后界面，不是实际登录或SMTP状态。"
+    },
+    {
+      "state": "task",
+      "inheritedScaleFactor": "1",
+      "effectiveDpr": 1,
+      "width": 1248,
+      "height": 828,
+      "fontFamily": "Microsoft YaHei UI",
+      "fontPixelSize": 13,
+      "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\captures\\repair-1110-task.png",
+      "caption": "私有模拟服务与匿名工资表的修后界面，不是实际登录或SMTP状态。"
+    },
+    {
+      "state": "preview",
+      "inheritedScaleFactor": "1",
+      "effectiveDpr": 1,
+      "width": 700,
+      "height": 570,
+      "fontFamily": "Microsoft YaHei UI",
+      "fontPixelSize": 13,
+      "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\captures\\repair-1110-preview.png",
+      "caption": "私有模拟服务与匿名工资表的修后界面，不是实际登录或SMTP状态。"
+    },
+    {
+      "state": "confirmation",
+      "inheritedScaleFactor": "1",
+      "effectiveDpr": 1,
+      "width": 337,
+      "height": 228,
+      "fontFamily": "Microsoft YaHei UI",
+      "fontPixelSize": 12,
+      "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\captures\\repair-1110-confirmation.png",
+      "caption": "私有模拟服务与匿名工资表的修后界面，不是实际登录或SMTP状态。"
+    },
+    {
+      "state": "sender",
+      "inheritedScaleFactor": "1",
+      "effectiveDpr": 1,
+      "width": 409,
+      "height": 95,
+      "fontFamily": "Microsoft YaHei UI",
+      "fontPixelSize": 12,
+      "output": "C:\\Users\\22865\\Documents\\paseo\\artifacts\\payslip-modern-assembly-20261109\\visual-plan-1110\\captures\\repair-1110-sender.png",
+      "caption": "私有模拟服务与匿名工资表的修后界面，不是实际登录或SMTP状态。"
+    }
+  ],
+  "newCapturesSoFar": 0,
+  "actualOs150PercentTested": false,
+  "scope": "Only five repair frames for the three existing visual findings; production MainWindow/Panel/qrc objects reused, private entry/unrestricted UI authorization/VisualMail differ. No actual login or SMTP. Effective DPR1, no OS150 claim.",
+  "noAutomaticRetries": true,
+  "existingPackagesAndEntryUnchanged": true
+}

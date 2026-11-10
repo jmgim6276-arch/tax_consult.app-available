@@ -1,0 +1,49 @@
+import hashlib,importlib.util,json,os,subprocess,sys
+from pathlib import Path
+ROOT=Path(__file__).parent;ART=ROOT.parent
+REPO=Path('C:/Users/22865/Documents/CaishuiDev/worktrees/payslip-modern-assembly-20261109')
+OUT=ART/'http-1110-run01-client';OUT.mkdir(exist_ok=False)
+READY=Path('C:/Users/22865/Documents/paseo/artifacts/payroll-http-1110-run01/ready.json')
+PACKAGE=Path('C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261110_payslip_v2_candidate_02')
+SOURCE='f18697d2342fa2c6999ec6da59065a118f7c0f76';MANIFEST='a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19';EXE='b14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c'
+def sha(p):
+    with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def write(name,data):
+    with (OUT/name).open('x',encoding='utf8',newline='\n') as f:json.dump(data,f,indent=2);f.write('\n')
+build=json.loads((ROOT/'build-receipt.json').read_text(encoding='utf8'))
+assert build['passed'] and build['helperSha256']=='f80683d326714ed00963b0ea42a2ed11c3ffa6d3978c6d7d95c4c375632b5d5e'
+for path,digest in json.loads((ROOT/'fixed-driver-inputs.json').read_text(encoding='utf8')).items():assert sha(path)==digest
+assert sha(build['helper'])==build['helperSha256']
+assert sha(ROOT/'anonymous-three.xlsx')=='004be8c2824120030e1e7eabe3506f6399383be4ad3e3f9cda2b0f5aff161866'
+fixture_script=ART.parent/'payroll-factory-4915023/http_fixture.py'
+assert sha(fixture_script)=='02fc4d60b9c1f1e38ff120a768f627397c187fffa4aecbfc8dbadbf11c6e2e63'
+ready=json.loads(READY.read_text(encoding='utf8'))
+assert ready['http']=='http://127.0.0.1:18086' and ready['tree']=='807face16d493df0df5583c61928de777ba9dd3b'
+load=json.loads((ROOT/'worker-load.stdout.json').read_text(encoding='utf8'))['result']['sheets']
+assert len(load)==1 and len(load[0]['rows'])==3
+assert [r['values'][1] for r in load[0]['rows']]==['accepted@example.invalid','failed@example.invalid','unknown@example.invalid']
+spec=importlib.util.spec_from_file_location('verify',REPO/'scripts/verify-runtime-package.py');verify=importlib.util.module_from_spec(spec);spec.loader.exec_module(verify)
+def package_check(name):
+    result=verify.verify_package(PACKAGE,SOURCE,MANIFEST,EXE,REPO);write(name+'.json',result)
+    assert result['passed'] and result['verifiedFiles']==5793
+env={k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','SYSTEMDRIVE','WINDIR','COMSPEC','TEMP','TMP','USERPROFILE')}
+isolated=Path(ready['temporaryRoot'])/'driver-env';isolated.mkdir(exist_ok=False)
+for name in ('appdata','localappdata','matplotlib'):(isolated/name).mkdir()
+env.update(PATH=str(PACKAGE/'program')+';C:/Windows/System32;C:/Windows',QT_QPA_PLATFORM='windows',QT_QPA_PLATFORM_PLUGIN_PATH=str(PACKAGE/'program/platforms'),SYY_LIBRARY_PATH=str(PACKAGE/'program/library'),PYTHONDONTWRITEBYTECODE='1',APPDATA=str(isolated/'appdata'),LOCALAPPDATA=str(isolated/'localappdata'),MPLCONFIGDIR=str(isolated/'matplotlib'))
+write('fixed-run.json',{'source':SOURCE,'manifest':MANIFEST,'exe':EXE,'helper':build['helperSha256'],'xlsx':build['xlsxSha256'],'fixtureScript':sha(fixture_script),'backendTree':ready['tree'],'realProvider':False,'screenshots':0,'privateEntry':True,'productionExeClickAutomation':False,'ordinaryCheckDisabled':False})
+attempted=False;run_error=None;post_error=None;code=None
+try:
+    package_check('pre-package')
+    attempted=True
+    p=subprocess.run([build['helper'],'--ready',str(READY),'--fixture',str(ROOT/'anonymous-three.xlsx'),'--runtime',str(PACKAGE/'program'),'--output',str(OUT/'ui-result.json')],cwd=ROOT,env=env,capture_output=True,timeout=105)
+    code=p.returncode;(OUT/'driver.stdout.txt').write_bytes(p.stdout);(OUT/'driver.stderr.txt').write_bytes(p.stderr)
+    ui=json.loads((OUT/'ui-result.json').read_text(encoding='utf8'))
+    assert code==0 and ui['passed'] and ui['loginClicks']==ui['sendConfirmations']==ui['retryConfirmations']==1 and ui['previewed']==3
+except Exception as error:run_error={'type':type(error).__name__,'message':str(error)}
+finally:
+    if attempted:
+        try:package_check('post-package')
+        except Exception as error:post_error={'type':type(error).__name__,'message':str(error)}
+write('receipt.json',{'passed':run_error is None and post_error is None,'driverExit':code,'helperAttempted':attempted,'runError':run_error,'postError':post_error,'captures':0,'realProvider':False,'backendExitPending':True,'scope':'Client actual-flow/UI assertions only; must combine independent fixture SMTP/DB/logical counters and owned-process exit before claiming integrated outcome.'})
+print(json.dumps({'passed':run_error is None and post_error is None,'driverExit':code,'runError':run_error,'postError':post_error,'captures':0}),flush=True)
+sys.exit(0 if run_error is None and post_error is None else 1)

@@ -1,0 +1,34 @@
+import hashlib,json,os,subprocess,sys
+from pathlib import Path
+ROOT=Path(__file__).parent;ART=ROOT.parent
+REPO=Path('C:/Users/22865/Documents/CaishuiDev/worktrees/payslip-modern-assembly-20261109')
+PRODUCT=REPO/'build/payslip-candidate-1110'
+QT=Path('C:/Users/22865/Documents/CaishuiDev/toolchains/Qt/5.9/mingw53_32')
+MG=Path('C:/Users/22865/Documents/CaishuiDev/toolchains/Qt/Tools/mingw530_32')
+PACKAGE=Path('C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261110_payslip_v2_candidate_02');RUNTIME=PACKAGE/'program'
+BUILD=ROOT/'build';BUILD.mkdir(exist_ok=False)
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+inputs=json.loads((ART/'candidate-build-1110/inputs.json').read_text(encoding='utf8'))
+assert all(sha(REPO/p)==h for p,h in inputs.items())
+objects=sorted(p for p in (PRODUCT/'release').glob('*.o') if p.name!='main.o');assert len(objects)==164
+response=ROOT/'production-objects.rsp';response.write_text('\n'.join('"'+p.as_posix()+'"' for p in objects)+'\n',encoding='utf8',newline='\n')
+fixed={str(p):sha(p) for p in [*objects,ROOT/'payslip-http-driver.cpp',ROOT/'payslip-http-driver.pro',response,ROOT/'anonymous-three.xlsx']}
+(ROOT/'fixed-driver-inputs.json').write_text(json.dumps(fixed,indent=2),encoding='utf8')
+env=dict(os.environ,PATH=str(QT/'bin')+';'+str(MG/'bin')+';'+os.environ.get('PATH',''))
+checks=[]
+for name,args in [('qmake',[QT/'bin/qmake.exe',ROOT/'payslip-http-driver.pro','CONFIG+=release','APP_DIR='+(REPO/'app').as_posix(),'PRODUCTION_BUILD='+PRODUCT.as_posix(),'PRODUCTION_OBJECT_RESPONSE='+response.as_posix()]),('build',[MG/'bin/mingw32-make.exe','-j2'])]:
+    p=subprocess.run(list(map(str,args)),cwd=BUILD,env=env,capture_output=True,timeout=180)
+    (ROOT/(name+'.stdout.txt')).write_bytes(p.stdout);(ROOT/(name+'.stderr.txt')).write_bytes(p.stderr)
+    checks.append({'step':name,'exit':p.returncode});print(name,p.returncode,flush=True)
+    if p.returncode:print(p.stderr[-2500:].decode('utf8','replace'));sys.exit(p.returncode)
+assert all(sha(Path(p))==h for p,h in fixed.items())
+worker_env={key:value for key,value in os.environ.items() if key.upper() in ('SYSTEMROOT','SYSTEMDRIVE','WINDIR','COMSPEC','TEMP','TMP','USERPROFILE')}
+worker_env.update(PATH='C:/Windows/System32;C:/Windows',PYTHONDONTWRITEBYTECODE='1')
+request={'operation':'load','path':str(ROOT/'anonymous-three.xlsx'),'runtime':str(RUNTIME)}
+p=subprocess.run([str(RUNTIME/'runtime/python/python.exe'),'-B',str(REPO/'app/payslip_worker.py')],input=json.dumps(request).encode('utf8'),cwd=ROOT,env=worker_env,capture_output=True,timeout=30)
+(ROOT/'worker-load.stdout.json').write_bytes(p.stdout);(ROOT/'worker-load.stderr.txt').write_bytes(p.stderr)
+load=json.loads(p.stdout.decode('utf8'));assert p.returncode==0 and load['ok']
+exe=BUILD/'release/payslip-http-driver.exe'
+record={'passed':True,'productSource':'f18697d2342fa2c6999ec6da59065a118f7c0f76','helper':str(exe),'helperSha256':sha(exe),'linkedUnchangedProductionObjects':164,'inputCount':len(fixed),'checks':checks,'xlsxSha256':sha(ROOT/'anonymous-three.xlsx'),'fixtureLoadPassed':True,'serviceStarted':False,'captures':0,'scope':'Private actual AccountSessionFlow entry, not production EXE click automation; fixture real HTTP/fake SMTP has not run.'}
+(ROOT/'build-receipt.json').write_text(json.dumps(record,indent=2),encoding='utf8')
+print(json.dumps(record),flush=True)

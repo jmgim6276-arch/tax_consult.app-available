@@ -1,5 +1,137 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条本机保护后台与配置入口就绪（真实邮箱待用户填写）
+
+拟检查点 `checkpoint/20261110-payslip-local-18087`，base/源码回退 `81e0aadb7e008dcc1464eafb2dabb2056dc23bd4`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。仅私有验收/用户工具归档与说明，app仍f186/树e785860ad9fc23eb0e9c35a8df6be8d4afcec518，candidate02 0.4.3.1110/5793，manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19/EXEb14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c不变；旧统一5570与桌面入口保持。
+
+用户已选本机内测，独立持久root AppData/Local/CaishuiLocalMail 已建立，Windows当前用户DPAPI/私有DACL保护，不复用run01或SYNTHETIC。后台local7a6/remote80a/tree2766、新[后台PR133](https://github.com/jmgim6276-arch/caishui-suiyue/pull/133)，owner58P/skip3、定向11P及新模块两轴0开放；另一Windows身份未实测。运行仅127.0.0.1:18087，启动PID38496/实际监听48608，双网络flagFalse。真实邮箱/授权码未录入；按用户用途保持运行，非生产部署。
+
+根actual RunAccountApplication无图run02：6.265秒普通合成登录/内容/工资tab/3行导入/发送禁用及本地预览4P，严格同runId与本次UTC后status200/unconfigured/canSendFalse/双flagFalse P，batch前后0/prepost5793P。原测试P2在源码及实际证据后由原Standards关闭；run01缺Django在读凭据/启动前失败，保留并改已验证venv新目录，不补跑邮件。后台另核admin真实CSRF登录/配置表单200/密码空widget10P，DB发件配置/批/attempt/操作0。
+
+桌面“工资条本机内测_20261110”已提供本人查看账号.cmd、打开邮箱配置.cmd、使用说明；不含秘密，agent只--check并未显示密码。详见[配置入口、固定身份与验收](payslip-v2-local-18087.md)。下一步用户本人填新163授权码保存，再单独连接验证/指定受控邮箱投递；当前不自动真实probe/send。新后台PR在caishui-suiyue仓库，修正早期文档误链。
+
+三项视觉限定ship/fresh文档核对沿用，工资18/票据36不增，全局旧设计漂移保留。旧客户端Spec自动审核拒绝仍停止，新Windows审查不替代；普通Check清空、真实provider/生产EXE点击/OS150/干净Windows/用户本阶段验收等缺口继续。81e CI42762691940 failure/job129651889409无steps/logs，后台80a云端42771490302 failure原因未取得，本head另核。无新增流程规则或发布；本阶段为用户手动继续，goal随后由用户清除，当前无goal，不新建或标complete，整体未完成。
+
+## 2026-11-10 工资条实际账户/Django/本地模拟SMTP联调通过（真实邮箱未验）
+
+拟检查点 `checkpoint/20261110-payslip-http-run01`，base/源码回退 `ca331cf3ed272ea6a788bf7d41d3f9afe3ca4f1e`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段仅私有测试源/匿名表/recipe归档与文档，产品仍f186/1110、app tree e785860ad9fc23eb0e9c35a8df6be8d4afcec518；candidate02仍manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19、EXEb14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c、5793项，旧统一5570及候选01/桌面入口不变。
+
+实际22.520秒：私有main复用164产品对象，调用actual RunAccountApplication普通合成登录/非空内容/Client/Service/MainWindow，包内worker导入匿名三人、preview3/send确认1、只failed重试确认1。真实Django491/f6df同tree807face及本地fakeTLS：1batch/start1/PUT3/commit1/retry1/Attempt4；首accepted1failed1unknown1，最终accepted2unknown1；probe1无DATA，发送4DATA、角色次数1/2/1，unknown不重发或关闭。三个实际存储XLSX姓名/原显示金额/字段逐项匹配，无其他人/邮箱列/公式，SHA与DB及SMTP MIME匹配。作者pre/post5793P，0新图（工资18/票据36）。详见[联调记录与原字节归档](payslip-v2-http-1110.md)。
+
+后台owner与客户端独立核计数/附件/关闭：fixture STOP exit0，5child及worker/请求线程均停、18086/59866关闭、leaseidle/guard释放，匿名临时现场保留。首probe child34656 exit1、其余四child0；verify completed/rev3ready有证据，但原日志无法唯一归因该1，不能称所有child正常exit0，不为补解释重跑。原Standards静读wrapper无新确定项，不代业务Spec。
+
+三项视觉限定ship及fresh documenter核对已完成，全局设计/资料旧漂移保留。ca331 CI42760113263 failure/job129643554821无steps/可用日志，本归档head另核；独立Spec自动安全审核拒绝仍停止。普通Check清空限制未改。真实163/服务商、受控收件箱、部署、生产EXE登录点击/OS150与用户本阶段验收尚未完成；已询问真实配置使用本机内测或已有测试服务器，未自动连接。旧聊天码不用，新的凭据只在受保护后台填写。无新增流程规则，手动go on与goal usageLimited分开，整体未完成。下一步核远端head/tag/PR和环境答复后给具体配置入口；旧统一包继续作为当前入口。
+
+## 2026-11-10 工资条三项修复视觉复判完成（内部候选，联调继续）
+
+拟检查点 `checkpoint/20261110-payslip-visual-verdict`，base/源码回退 `b480bb9d7640d52fa4992e41dbd22e800d1f0df0`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段只同步实际视觉复判/文档证据，产品仍f186/1110、app tree e785860ad9fc23eb0e9c35a8df6be8d4afcec518；candidate02仍manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19、EXEb14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c、5793项。旧统一5570入口及候选01保留不变。
+
+协调批准精确2caba五帧一次采完，无重拍，作者/同reviewer逐张original；作者pre/post与协调采后均5793P。工资新增5/累计18，票据36另记。完成提示、宽区月/标题同排、三个相关中文按钮均resolved，reviewer disposition ship仅三项Verdict Pass及直接回归，不全表面批准。fresh documenter只读核图/源/批准设计完成；两通用角色未注入shipped角色、视觉首读先验限制披露。全局PRODUCT/DESIGN/sidecar/README旧漂移保留，不擅自改写。完整证据/范围见[视觉复判记录](payslip-v2-visual-verdict-20261110.md)，原候选02“尚未采”与原索引pending为历史，结论另存verdict-pass/documenter而不覆盖原证据。
+
+b480 CI42754696895 failure/job129626235837无执行steps/可用日志，原因未取得；本纯文档head云端另核。独立Spec自动安全审核拒绝路径仍停止，不重试/替代；普通Check清空限制未改、DPR1未验OS150、真实邮箱/生产登录/SMTP/部署和用户本阶段验收未完成。三人匿名actual AccountSessionFlow/Django/fakeSMTP链路当前准备中尚未启动，无额外截图。无新增流程规则，go on手动继续与goal usageLimited分开。下一步核远端head/tag并与后台owner按固定fixture/三人输入执行联调；整体目标未完成。
+
+## 2026-11-10 工资条1110候选02已核与五帧修复计划（尚未采图）
+
+拟检查点 `checkpoint/20261110-payslip-candidate02`，base/源码回退 `f18697d2342fa2c6999ec6da59065a118f7c0f76`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。产品源码仍f186/树e785860ad9fc23eb0e9c35a8df6be8d4afcec518，本阶段仅完整候选身份、私有helper/执行器和文档；详见[候选02与五帧计划](payslip-v2-candidate02-20261110.md)。上一条“待重编”为历史，1110主程序/原生根launcher已实际重编。
+
+独立内部包Caishui_20261110_payslip_v2_candidate_02，0.4.3.1110/5793项，manifest a9644e273688d73999bb0f59a28fee07b635fd254bc1e19d19ff3aad9b534e19，主EXE b14db780387e6d745f485194ec514071a439be974b4b25ad03b9433a3fce448c，根launcher f3dba33cd9089311cb3f0e40dd852fed5b49d1cd7c12a59b485534c56a6e4e70。Qt5.9/MinGW5.3-i686 Release-O2 business/account/rehearsal，无版本覆盖或float-store；source/PE/recipe/manifest一致。精确recipe65f85185…归档，守卫7P仅限inside/check及AST同。
+
+实际pre/post与协调独立均5793P；最小PATH根/direct health0、错版本21、包内worker13P及两人独立附件通过。最终未声明文件0，旧统一5570/所选依赖221/candidate01的5793原hash再核P。没有替换旧5570统一入口或桌面入口；整目录回退仍旧window_assets_01，候选01保留。
+
+helper65ae81eb…复用f186实际164产品对象，私有入口/不限权UI授权/无网络mock不同。常窗1248×828与小客户端1024×650共24态无图P；常窗邮件区990px月份130/标题376同排，小窗766px换行。完成提示、三个中文按钮、字段操作和任务末行完整visibleRegion元数据P。绑定计划五态另无图P，pre/post5793P。新runner错误SHA提前拒绝、实际worker后错误几何保留原错与post5793P，均0图。
+
+精确五帧提案SHA2caba062873ba9dd73b63577045b57f300fc6dca0078c1d7cc49a4ee4163756a，计划及输入见链接文档。loaded/task/preview/confirmation/sender，像素1248×828/1248×828/700×570/337×228/409×95，字体13/13/13/12/12px，继承1有效DPR1。当前新图0，工资累计13（旧6+原7），票据36；获准后只增5至18，不自动采/补拍。继承1.5也DPR1，未测OS150%，控件元数据不代像素复验。
+
+f186源码全套34P/定向6P及原Standards无新确定项为上一源码阶段证据；f186云端42742863876 failure/job129587931536无steps/logs，本阶段云端另核。独立Spec自动安全审核拒绝路径仍停止，视觉/作者/Standards不代替。普通Check清空限制、真实SMTP/生产登录/部署未验继续；包地址18087未启动，匿名实际Django/fakeSMTP范围已准但尚未启动。用户go on手动继续与goal usageLimited分开，未改goal状态。无新增流程规则。
+
+下一步固定远端head/tag、原Standards工具续审与精确云端状态，交协调核准此五帧；回同视觉reviewer只评分三项修复，最后fresh documenter保留既有设计取证，再执行已授权匿名实际链路。整体目标未完成。
+
+## 2026-11-10 工资条三项局部修复源码（1110，完整包待重编）
+
+拟检查点 `checkpoint/20261110-payslip-visual-fixes`，base/源码回退 `773bf037790de364dafbfc714fdb154c3bbe67c7`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。用户go on的手动继续指令内完成已协调的私有修复；goal usageLimited未自行改为active/complete，也未新建goal。仅payslippanel/payslipmaileditor、单一版本pri、定向测试和文档，无共享装配/全局翻译/QSS/后台改动。
+
+新上下文视觉reviewer为fork-none通用角色，harness未实际注入shipped定义，初读索引见一条状态先验已披露，不能称完全盲审；其逐图像素复核给fix，除状态滞留外要求宽区同排及三个按钮中文。原规范reviewer逐图、该受限新上下文复核和未来documenter分别记录，均不替代停止的Spec。
+
+当前源码修复：RunFrozen只有在当前授权/任务、job确认停止且worker成功后结束本地读取/生成提示，done回调前写准备完成；Load与Export回调的专属提示保留。邮件头按控件实际最小宽计算可同排阈值、限制月份控件宽度，990px同排/766px自然换行；依据已批设计正文“本次参考图”与第二章首段。预览关闭、确认展开/收起详情、发件设置确定只在三个私有dialog中文化，Qt原生展开/收起保留。
+
+实测红例2P/4F（Preview状态、Task状态、990同排、Close英文）；首修定向4P/2F保留：原生控件顶边差1px不是行错位，改用行中心判定；Qt会在点击后重置details文本，改为带dialog context的零时回调。定向6P后全套34P/0F/0skip，含Load/Export专属提示、失败worker不得成功、隐藏终止/旧授权/恢复重试等原回归。均无新图/真实SMTP。外部证据visual-fixes-red-62e2ccd4、visual-fixes-targeted-60d9a4fa、visual-fixes-targeted-b944cd41、visual-fixes-full-a362d210，源hash执行前后冻结。
+
+单一版本登记0.4.3.1110，协调已准独立candidate02；主程序及根launcher尚待从固定本源码重编，不能把旧1109二进制改名。现有candidate01仍source d48/manifest acbc/EXE4646/5793，统一旧5570入口也不变。七图/工资累计13/票据36保留；当前仅源码与控件测试通过，不称三个视觉finding已获修后像素验收。原7图预算已耗尽，delta5（loaded/task/preview/confirmation/sender）只是待固定计划提案，不能自动采图。
+
+下一步固定远端head/tag和Standards源码续审，重编1110主程序与原生launcher，构造新完整02并同身份前后实核，再绑定helper/输入/尺寸/字体/delta计划交协调。documenter须在最后修复后用新上下文仅读证据核对既有设计，不擅改DESIGN或sidecar。真实Django/fakeSMTP范围已获准，尚未启动；Spec/CI失败及普通Check清空等限制继续，无新增流程规范。
+
+## 2026-11-10 工资条七图已采与独立视觉复核
+
+拟检查点 `checkpoint/20261110-payslip-visual-review`，base/源码回退 `d1898222de198f4d68b805cdc8885256087140b1`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。本阶段只记录实际采图和原独立规范reviewer逐图复核结果；新上下文视觉reviewer另进行中，documenter尚未完成；产品app仍d48/树3875377bd0cdad2cdd1e078aab366bdd2de0eaf0，候选01/source d48/manifest acbc/5793及旧统一入口均不变。d189失败后验P2已由原Standards定向静读关闭，当前新问题如下。
+
+已按协调重绑批准的647e计划一次采完7帧，pre/post同固定d48/acbc/4646均5793P，未重拍。作者和独立Standards首次逐张original查看全部7图；新增7、工资累计13，票据历史36另记。完整[七图复核记录](payslip-v2-visual-review-20261110.md)，外部visual-plan-1109/visual-index.json SHA c69e8ff55c71d85087893127115ed056a8e37e8cc3770358d7942c9edf23e282，visualPass=false，P2开放。原79de计划未采，不重置预算。
+
+唯一确定视觉P2：task图已显示失败/未知，仍残留“正在读取或生成工资条……”；需结束本地已完成的进度提示。其余六图无确定重叠/按钮裁切；底部滚动状态、正文自己的滚动区和标准按钮English限制如实保留。实际DPR均1，1与继承1.5两张loaded字节相同，不称系统150%；模拟服务状态不证明SMTP，独立视觉复核不代业务Spec。CI failure/无日志、Spec未取得、普通Check清空等限制继续。
+
+协调已准私有RunFrozen成功后/done前完成提示修复，实际Preview/Task断言先红后绿，核Load/Export专属提示和失败/旧回调；允许独立candidate02版本0.4.3.1110，旧1109_01和7图保留。先固定本记录，再单独修复/重编完整候选前后实核。原7图预算耗尽，修后task1帧只是提议，须新固定计划另核，不自动采图。匿名实际Django/fakeSMTP联调已定范围，服务尚未启动；用户当前go on手动继续与本线程goal usageLimited分开记录，不新建goal或冒称完成。
+
+## 2026-11-09 工资条采图执行器失败后验补齐（仍未采图）
+
+拟检查点 `checkpoint/20261109-payslip-capture-postcheck`，base/源码回退 `ff029935f3fa69f67d235ed53cd20cb82f65868a`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。原Standards静读发现P2：执行器在helper异常/timeout/JSON或几何失败后跳过post-package；原成功七态的pre/post凭证仍有效。本阶段只修私有执行器finally、绑定计划与文档，不改产品app、helper二进制、候选包或统一入口。
+
+任何helper启动尝试后均在finally按同一d48/acbc/4646固定身份留post-package凭证；原运行错误和post校验错误分别保留，后验失败不覆盖原错误，不自动重试或补拍。真实同一生产对象helper读取包内工资表后，故意计划宽1249而实际1248：ff旧执行器红例无post，新执行器保留原AssertionError且post5793P。该无图反例只证明此失败路径，不冒称穷尽所有异常。
+
+新计划SHA `647e592ac7bd1aa082ee299cef88bf2218c1577ca1ed8fc3cf94b79cb87aa2a8` 替代原79de计划，仅更新runner hash、续点和后验说明；原7帧的输出、像素、字体、helper937f785c437510a378a48413a5e4d6493571e57414158d4cfb4c104dfca87a81、输入、包身份与预算不变。协调已批准原7帧一次采图；因固定执行器指纹变化，暂停采图等待新SHA重绑，当前新图0，不增加或重拍。原工资条6张和票据历史36张继续保留。
+
+产品app tree仍3875377bd0cdad2cdd1e078aab366bdd2de0eaf0，产品source d48f8ea5b56a6fbeab68f22598da034de82bcc2f；candidate01/manifest acbc7e3d4a7b2a6699f80ba6272d8b19b7cbd37b704013f59cdd6d724f7f1d0b/5793不变。24态普通/小窗口的helper预检仍是相同helper证据；新runner绑定七态正例与pre/post留独立凭证。详见[无图预检记录](payslip-v2-visual-preflight-20261109.md)及外部visual-failure-postcheck、visual-plan-1109/postcheck-bound-preflight。
+
+ff精确CI42645742665 failure/job129258389095无steps/logs，原因未取；本修复CI及原Standards P2续审另核。Spec路径仍停止，普通Check清空/真实SMTP未接/未验系统150%等边界不变。下一步固定修复head/tag与原Standards续审，再把新计划SHA交协调重绑原7帧；后台f6df固定源匿名联调范围已获协调同意，待与owner固定fixture/端口/计数/退出证据后执行，不改生产开关。整体任务继续。
+
+## 2026-11-09 工资条界面无图预检与固定采图提案
+
+拟检查点 `checkpoint/20261109-payslip-visual-preflight`，base/源码回退 `c44a418b2a85cc29b480cdc31c73e918f4eb55e2`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)。仅私有helper/执行器/计划与文档；生产app仍d48f8ea5b56a6fbeab68f22598da034de82bcc2f，候选01/source d48/manifest acbc7e3d4a7b2a6699f80ba6272d8b19b7cbd37b704013f59cdd6d724f7f1d0b/5793项及旧统一入口均不变。c44的中文编码P2已由原Standards逐段独立续审关闭，不替代Spec；精确c44云端42639222282 failure/job129235515458无steps/logs，原因未取得。
+
+完整[无图预检与待核计划](payslip-v2-visual-preflight-20261109.md)：helper复用d48实际产品164个对象、qrc/QSS/字体/worker与固定包环境，仅私有入口/不限权UI授权/无网络VisualMail不同，未运行真实登录或SMTP。helper EXE937f785c437510a378a48413a5e4d6493571e57414158d4cfb4c104dfca87a81；helper-only Qt5Test.dll8d4cd17720ef3daef222fce391c8556b90004b4cf9521f5abcbff02f34863354只在外部测试环境，不加入候选包。实际字体页面13px、消息框12px，密度策略将继承1/1.5都归一DPR1，不能称OS150%实测。
+
+普通1248×828及较小1024×650客户端，各六态×继承1/1.5，共24态无图流程/实际visibleRegion通过。邮件字段/发送操作与任务表末行/查询/重试在正常内层滚动后完整可见，换标签保留同一私有模拟任务。首loader缺helper专用DLL、初次漏滚实际analysisScrollArea的两份红例、仅露15px的弱信号均保留；改正常祖先滚动并等队列布局后严格全表/末行通过，没有产品缺陷成立或生产修复。诊断probe已从最终helper移除，原证据在外部debug目录。
+
+计划SHA79de0bcd15728aa14ae07783562cfac966233c450e898def134e4b715542f857，绑定helper源码/pro/EXE、164对象清单、匿名输入、包身份、QSS、字体、环境及原6图。新增预算提案7张（六态继承1，邮件编辑区另继承1.5），原工资条6保留、合计将13，历史票据36另记；当前新图0，须协调确认后单独显式capture，不自动重试/覆盖。错误plan SHA在创建凭证/图前拒绝已实测，非全执行器穷尽测试。外部证据paseo/artifacts/payslip-modern-assembly-20261109的visual-helper-1109-final、visual-preflight-1109-final/small及visual-plan-1109。与计划绑定的七态preflight及前后5793项文件核验另留实际凭证，不冒充采图或视觉验收。
+
+后台owner已另固定factory Draft PR132：remote f6df4c0010e2bc17690e4def81da50fd11f0aa68/local491502391f31e23af55268f97d252f275480c11b同tree807face16d493df0df5583c61928de777ba9dd3b；作者payroll111P/skip3，两轴报0开放，完整171有旧accounts并发429之1F，CI42644941864三job无执行，Linux/后台视觉仍未闭。probe/send默认关，18086停，无生产/真实SMTP；这是owner回报，不冒称本客户端重跑。普通Check清空、独立Spec未取得、CI失败和未验系统150%继续保留。
+
+下一步核本阶段PR/head/tag并向协调提交固定7图预算；获准后按固定计划采图并逐张看原图。然后提出最小实际Django/fakeSMTP新增联调范围，与原后台owner安排新匿名DB，不使用用户真实地址或旧授权码、不部署、不替换旧统一入口。整体目标继续，无新增流程规则。
+
+## 2026-11-09 工资条第二版独立完整候选包
+
+本修复阶段拟检查点 `checkpoint/20261109-payslip-package-docs-utf8`，base/源码回退 `e55e170bfa65a2a80628bfd7bd0dd040061e77e1`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)叠PR192。e55新增中文被PowerShell管道转码为问号，独立Standards报告P2；本阶段从可信d48文档恢复后，以UTF-8文件脚本写入并核实际字节，保留e55失败历史，不声称已关闭独立复核。产品app仍d48，候选包未受影响。
+
+独立内部候选 `Caishui_20261109_payslip_v2_candidate_01`：主程序及原生根启动器实际从 `d48f8ea5b56a6fbeab68f22598da034de82bcc2f` / `checkpoint/20261109-payslip-candidate-version` 重编，单一版本登记、两者PE、recipe、manifest和说明均 `0.4.3.1109`，未复用1107二进制或占0.4.4。构建为Qt5.9/MinGW5.3-i686/Release-O2 business_engine account_client account_local_rehearsal，服务地址明确为本机18087，外置后台未启动；不是生产账号包或SMTP就绪结论。
+
+候选5793项：原统一父5570中5567未替换原字节、替换主EXE/根启动器/说明3项；只增工资条依赖221项及匿名工资表/recipe2项。基包manifest `446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9`，依赖只取02包manifest `7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d` 的program/payslip-deps/，没有旧票据/OFD链。候选manifest `acbc7e3d4a7b2a6699f80ba6272d8b19b7cbd37b704013f59cdd6d724f7f1d0b`；EXE `4646f09f98a39fb89b07872b5a72251db7a8a97d7907a58f3564f9812d3cf926`；launcher `9f540c24bc8e9e9aec82d98aa61e4979ebb7091b5d9207eb50b459c19aea41c2`。
+
+原父5570和依赖221先核，目标创建前固定独立expected清单，复制后及封单前重核5793。运行前后同一source/manifest/exe各5793P，协调独立5793P；末次未声明文件0，原父5570和所选依赖221再核不变。最小PATH仅Windows：真实根health0、主程序health0、错误版本拒绝21；包内Python3.8/i686 worker13P，自带两人匿名表分别生成独立附件通过。account_client入口不支持verify-install，未运行或声称install通过；无实际登录、071Django重跑、全报告等价、干净Windows或视觉结论。
+
+精确[历史recipe源码归档](../packaging/payslip-v2-candidate-1109.recipe.txt) SHA `7ae20a868ed0292854cb61800eb2eb5f7f25f101494658a9416b0a4b5f046711`，为固定本机位置的历史执行来源，非通用入口。原inside/check守卫6P覆盖归档身份、合法文件、同长漂移、缺件/长度/hash、大小写重复、目录越界，未验证prepare/stage完整分支。外部证据 `paseo/artifacts/payslip-modern-assembly-20261109` 的candidate-build-1109、candidate-package-1109-v2、candidate-runtime-1109及coordinator-candidate01-check.json。构建记录脚本误查Makefile、首recipe默认GBK读UTF8（目标未建）失败均保留；独立finalizer核生成头/PE/source通过，显式UTF8的v2 recipe在新证据目录重做，没有回填旧失败。
+
+限制继续：普通Check严格Revision清空工资表；dca独立Standards无新确定项，e55新增文档P2本次修复待独立续审；Spec自动安全审核拒绝路径停止、不重试换人。d48云端42632861027 failure/job129213323633无steps/logs，e55云端42638503322 failure原因未取，本修复云端另核，均不称通过。后台owner正在修复factory回调超时并继续完整回归/审查，18086保持停；没有真实SMTP连接、认证、发信、部署或新图，100%/150%视觉计划尚待固定和协调。
+
+旧统一完整入口仍 `Caishui_20261106_window_assets_01`，source f2f1714850ebefc38d116ca4663088e8a36e5c38/5570项，桌面入口未换。包回退用旧整目录。下一步核修复PR/head/tag与独立Standards，固定视觉helper、输入、状态和预算；实际Django联调等后台新固定head。整体目标继续，候选不代表用户验收、合并或客户发布，无新增流程规则。
+
+## 2026-11-09 工资条独立内部候选版本登记
+
+协调核准内部候选 `0.4.3.1109`，不占预留0.4.4、不复用1107。拟检查点 `checkpoint/20261109-payslip-candidate-version`，base/源码回退 `dca82025beabdf7c3d6e8a8bc0527b0961a962be`，同一[Draft PR193](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/193)叠PR192。仅更新单一product-version.pri版本登记与本续做记录；下条dca二进制仍属于1107旧构建，本版本尚待从固定新源重编主程序和根启动器，两者PE版本、recipe、说明、manifest必须一致，不能临时覆盖版本而保留脚本1107。
+
+dca的Standards静读无新增确定项（不代Spec）；远端head/peeledtag核同。精确CI42631113926 failure，job129207353959无steps/logs，未获原因，不称通过；更新PR说明时一次connector网络失败，正文需另核，不假称已更新。当前版本读取检查为1109，功能代码相对dca无差异；下条31/6/4/18/11/89等验证明确仍属dca功能源码阶段。
+
+Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，旧5570项统一包不变。下一步在独立目录重编1109主程序/原生根启动器，按父manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9与工资条02 manifest7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d的221项payslip-deps固定来源生成recipe/独立依赖清单，复制后及封单前复核。无新图/候选包/真实SMTP/部署，不换旧入口；Spec/CI/严格Revision体验限制继续保留。
+
+## 2026-11-09 工资条v2现代页面装配源码候选
+
+独立分支 `codex/payslip-modern-assembly-20261109`，base/源码回退 `4cb7a6eaf9c5c6a42168a887d8c6e6a121e0403b`，拟检查点 `checkpoint/20261109-payslip-modern-assembly`，Draft叠 `codex/payslip-draft-recovery-20261109` / PR192，关联[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。私有UI来源5c81fe06ffac4cfaffae01f3f4465c600cd3ea89，仅工资条白名单及独立完成提示工具，无旧票据/OFD链。协调已核准6共享文件方法块与必要消费者测试guard。完整范围、接口、来源和限制见[装配记录](payslip-mail-v2-implementation.md)。
+
+实际本机：Qt5.9/MinGW5.3 Release普通shell与business/account均build0；页面31P、页面到真实Service匿名HTTP6P、完整MainWindow注入/在途关闭4P、Service18P、wire/model11P、普通v2消费者89P且外层白名单通过、边界反例6P；worker开发Python13P/内置3.8-i68613P；进销项workspace及匿名财报原生HTML/PPTX冒烟通过，非全格式等价。标准文档门禁与流程11P通过。外部证据 `paseo/artifacts/payslip-modern-assembly-20261109`，各测试源hash/EXE/失败记录分开保存，模拟服务与隔离02fd服务均停止；无新产品截图/SMTP。
+
+原89内层P但外层新增status路径失败，保留55fe6a0538eb原receipt。仅放行精确GET空body空query的payroll-mail/status并增反例后完整复跑，3次实测均符合，其他工资条路径仍拒绝。窗口测试图标路径问题修在测试工程，不改产品图标。历史编译warning保留。当前严格Revision失效，未引入190正常续期保留输入候选；实际Check导致本地工资表失效已如实验证，不能称此体验限制已解决。
+
+独立Spec的自动审核拒绝限制继续保留，不重试或换人绕过，不用作者/Standards测试补写通过。装配阶段新Standards与精确CI待固定提交；下方4cb/5c等云端失败原因未取得，不称通过。后台SMTP/config/factory由独立owner推进，当前没有真实邮箱连接/认证/发信或部署，也未重开071实际HTTP。无新增流程规范，仅按新增精确只读接口同步消费者防护与反例。
+
+Runtime unchanged:f2f1714850ebefc38d116ca4663088e8a36e5c38，协调唯一完整包 `Caishui_20261106_window_assets_01` / 5570项，manifest446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9，EXEb47c6ec6c45d5d276e06fb1bd8bae1a92383ff81c63d7a485680de2070cc573b。本阶段尚未新交付完整包/用户验收/视觉验收；独立测试EXE不是交付。下一步先固定源和PR状态，独立完整候选另目录，核源/包/helper/输入后再申请视觉状态与100/150计划，不自动截图或替换统一入口。整体goal继续。
+
 ## 2026-11-09 工资条原稿恢复纯绑定阶段（整体目标继续）
 
 独立分支 `codex/payslip-draft-recovery-20261109`，base/源码回退 `6d3173aadf843abfba61517555c01ed0c7ebcef5`，检查点 `checkpoint/20261109-payslip-draft-recovery`；Draft叠 `codex/payslip-account-integration-20261109` / PR188，关联同一[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。协调允许仅私有Service纯bind-draft/model验证/tests/docs；实际仅service.cpp/.h、tests/docs，没有带入190会话观察候选或修改共享装配/授权/传输/后台接口。

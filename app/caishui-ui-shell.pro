@@ -74,6 +74,7 @@ HEADERS += \
 RESOURCES += resources.qrc
 win32: LIBS += -lwinhttp
 include(smarttaxreports.pri)
+include(payslip.pri)
 include(library.pri)
 include(reading.pri)
 include(reportword.pri)

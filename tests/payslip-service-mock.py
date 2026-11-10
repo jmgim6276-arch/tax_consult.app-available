@@ -1,5 +1,6 @@
 """Anonymous in-memory HTTP failure fixture. No SMTP, production account or file."""
 import hashlib
+import os
 import importlib.util
 import json
 import socket
@@ -92,6 +93,14 @@ class Handler(base.Handler):
         batch=self.find(parsed.path.split('/')[-1],'/by-key/' in parsed.path)
         if not batch:self.error('batch_not_found',404);return
         counters['queries']+=1;audit();cursor=parse_qs(parsed.query).get('cursor',[''])[0]
+        control_path=os.environ.get('PAYSLIP_PIPELINE_CONTROL')
+        if control_path:
+            control_file=Path(control_path)
+            try:control=json.loads(control_file.read_text(encoding='utf8'))
+            except (OSError,ValueError):control={}
+            if control.get('holdMode')==batch['displayName']:
+                control['holdMode']='';control_file.write_text(json.dumps(control),encoding='utf8')
+                base.record(heldPipelineQuery=base.events.get('heldPipelineQuery',0)+1);time.sleep(1.2)
         if (batch['displayName']=='unknown-read' and batch['committed']) or batch['displayName']=='start-unknown-read':
             batch['read_failures']=batch.get('read_failures',0)+1
             if batch['read_failures']<=3:self.error('service_unavailable',503,True);return

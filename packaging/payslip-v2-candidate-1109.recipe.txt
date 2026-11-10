@@ -1,0 +1,164 @@
+"""Private pinned assembly recipe: complete modern parent plus payslip-only dependencies.
+
+prepare freezes independent expected files before destination exists; stage never
+recomputes expected hashes from destination. Existing packages are read-only.
+"""
+import concurrent.futures, hashlib, importlib.util, json, re, shutil, subprocess, sys
+from pathlib import Path, PurePosixPath
+
+sys.stdout.reconfigure(encoding='utf8',errors='replace')
+ROOT=Path(__file__).parent
+REPO=Path('C:/Users/22865/Documents/CaishuiDev/worktrees/payslip-modern-assembly-20261109')
+BASE=Path('C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_window_assets_01')
+DEPS=Path('C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261106_payslip_local_02')
+DEST=Path('C:/Users/22865/Documents/CaishuiDev/packages/Caishui_20261109_payslip_v2_candidate_01')
+SOURCE='d48f8ea5b56a6fbeab68f22598da034de82bcc2f'
+TAG='checkpoint/20261109-payslip-candidate-version'
+BASE_HASH='446c30aca98a6c780928eaa53262076cda6e8e06e3480cee4294943cf8d277d9'
+DEPS_HASH='7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d'
+EXE_HASH='4646f09f98a39fb89b07872b5a72251db7a8a97d7907a58f3564f9812d3cf926'
+LAUNCHER_HASH='9f540c24bc8e9e9aec82d98aa61e4979ebb7091b5d9207eb50b459c19aea41c2'
+OUT=ROOT/'candidate-package-1109-v2'
+spec=importlib.util.spec_from_file_location('helpers',REPO/'scripts/package-unified-tester.py')
+helpers=importlib.util.module_from_spec(spec);spec.loader.exec_module(helpers)
+sha=helpers.sha
+
+def write_new(path,value):
+    with path.open('x',encoding='utf8',newline='\n') as f:
+        json.dump(value,f,ensure_ascii=False,indent=2);f.write('\n')
+
+def inside(root,name):
+    assert isinstance(name,str) and name and '\\' not in name and ':' not in name
+    assert not PurePosixPath(name).is_absolute() and all(x not in ('','..','.') for x in name.split('/'))
+    path=(root/name).resolve();path.relative_to(root.resolve());return path
+
+def check(root,items):
+    names=[x['path'].casefold() for x in items];assert len(names)==len(set(names))
+    def one(f):
+        p=inside(root,f['path'])
+        assert type(f['bytes']) is int and f['bytes']>=0 and re.fullmatch('[0-9a-f]{64}',f['sha256'])
+        assert p.is_file() and p.stat().st_size==f['bytes'] and sha(p)==f['sha256'], f['path']
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:list(pool.map(one,items))
+
+def source_check():
+    assert helpers.VERSION=='0.4.3.1109' and helpers.CHANNEL=='test'
+    assert subprocess.check_output(['git','rev-parse',TAG+'^{commit}'],cwd=REPO,text=True).strip()==SOURCE
+    assert not subprocess.check_output(['git','diff','--name-only',SOURCE,'--','app','packaging/desktop-launcher.cpp'],cwd=REPO,text=True).strip()
+
+def prepare():
+    assert not OUT.exists() and not DEST.exists()
+    source_check()
+    assert sha(BASE/'manifest.json')==BASE_HASH and sha(DEPS/'manifest.json')==DEPS_HASH
+    base=json.loads((BASE/'manifest.json').read_text(encoding='utf-8-sig'))
+    deps=json.loads((DEPS/'manifest.json').read_text(encoding='utf-8-sig'))
+    assert base['sourceCommit']=='f2f1714850ebefc38d116ca4663088e8a36e5c38' and len(base['files'])==5570
+    assert deps['sourceCommit']=='131d333f4cb1ca747dc6ec71d7508192326e34ed'
+    assert not any(x['path'].startswith('program/payslip-deps/') for x in base['files'])
+    selected=[x for x in deps['files'] if x['path'].startswith('program/payslip-deps/')]
+    assert len(selected)==221
+    check(BASE,base['files']);check(DEPS,selected)
+    print('verified parent5570 and selected dependencies221',flush=True)
+    build=json.loads((ROOT/'candidate-build-1109/receipt.json').read_text(encoding='utf-8-sig'))
+    assert build['source']==SOURCE and build['version']=='0.4.3.1109'
+    exe=Path(build['executable']);launcher=Path(build['launcher'])
+    assert sha(exe)==build['exe_sha256']==EXE_HASH and sha(launcher)==build['launcher_sha256']==LAUNCHER_HASH
+    assert helpers.executable_version(exe)==helpers.executable_version(launcher)=='0.4.3.1109'
+    OUT.mkdir()
+    write_new(OUT/'payslip-dependencies.expected.json',{'parentManifestSha256':DEPS_HASH,'sourceCommit':deps['sourceCommit'],'selection':'program/payslip-deps/ only','files':selected})
+    guide=OUT/'测试说明.txt'
+    guide.write_text('''财税专家 工资条邮件设置第二版 0.4.3.1109（独立内部候选）
+
+从本目录的“财税专家.exe”启动，保留整个目录。现有统一完整包及桌面入口未替换。
+此候选配置本机匿名联调服务 http://127.0.0.1:18087；服务尚未随包启动。
+本包不是可直接连接生产账号的正式交付。没有联调服务时不能登录业务页。
+
+本地验收路径：登录后 → 票据处理 → 发放工资条。
+1. 导入匿名测试资料/工资条.xlsx。第一行是标题，一行一人；姓名、邮箱可选择映射。
+2. 表格显示列与工资条附件列分别选择；附件仅含该员工自己的行。
+3. 填写公司、工资月份、发件显示名称。发件邮箱由后台配置，显示名称由用户填写。
+4. 邮件标题和正文分别有恢复按钮，支持姓名、工资所属月份、公司名称变量。
+5. 逐人预览标题、正文和附件；本地导出后询问是否打开生成内容。
+6. 邮件发送前再次逐人确认。恢复任务只查询原任务；核对原稿不会新建或发送。
+7. 仅对后台明确失败且允许重试的员工另行确认重试；未知结果保留，不自动重发。
+
+当前限制：真实SMTP未接通、未验证、未发信；后台配置及投递工厂仍由后台阶段推进。
+没有真实发件凭据或受控测试收件人，未授权时不能发送。请勿在聊天中提供授权码。
+普通账号Check更新会使已导入的工资表失效，需要重新导入；该体验限制仍存在。
+云端Source checks失败，原因未取得；独立Spec审核未完成；100%/150%视觉尚未验收。
+仅保留现代进销项功能与本包既有业务资源；没有合入旧票据批量处理/OFD实现链。
+本机健康检查/匿名样例结果单独记录，不能作为全报表等价或干净Windows通过证明。
+
+回退：继续使用原Caishui_20261106_window_assets_01完整目录，勿跨目录替换EXE。
+''',encoding='utf-8-sig')
+    import xlsxwriter
+    sample=OUT/'工资条.xlsx'
+    with xlsxwriter.Workbook(str(sample)) as book:
+        book.set_properties({'created':__import__('datetime').datetime(2026,1,1)})
+        sheet=book.add_worksheet('工资表')
+        for i,row in enumerate([['姓名','邮箱','基本工资','绩效工资','实发工资'],['示例甲','employee-a@example.com',5000,500,5500],['示例乙','employee-b@example.com',6000,600,6600]]):sheet.write_row(i,0,row)
+        sheet.set_column(0,0,12);sheet.set_column(1,1,28);sheet.set_column(2,4,14)
+    provenance={'schemaVersion':1,'version':'0.4.3.1109','sourceCommit':SOURCE,'sourceCheckpoint':TAG,
+        'baseManifestSha256':BASE_HASH,'dependenciesParentManifestSha256':DEPS_HASH,
+        'dependenciesExpectedSha256':sha(OUT/'payslip-dependencies.expected.json'),'dependencyPrefix':'program/payslip-deps/',
+        'recipeSha256':sha(Path(__file__)),'mainExecutableSha256':EXE_HASH,'launcherSha256':LAUNCHER_HASH,
+        'accountOrigin':'http://127.0.0.1:18087','serviceStarted':False,'realSmtpReady':False,
+        'internalOnly':True,'existingUnifiedEntryReplaced':False,'captures':0}
+    write_new(OUT/'candidate-recipe.json',provenance)
+    replacements={'program/caishui-ui-shell.exe':exe,'财税专家.exe':launcher,'测试说明.txt':guide}
+    entries=[]
+    for f in base['files']:
+        name=f['path']
+        if name in replacements:
+            p=replacements[name];entries.append(dict(path=name,bytes=p.stat().st_size,sha256=sha(p),source=str(p),kind='replacement'))
+        else:entries.append(dict(f,source=str(inside(BASE,name)),kind='unchanged-parent'))
+    for f in selected:entries.append(dict(f,source=str(inside(DEPS,f['path'])),kind='payslip-dependency'))
+    for name,p in [('匿名测试资料/工资条.xlsx',sample),('candidate-recipe.json',OUT/'candidate-recipe.json')]:
+        entries.append(dict(path=name,bytes=p.stat().st_size,sha256=sha(p),source=str(p),kind='candidate-metadata-or-sample'))
+    assert len(entries)==5793 and not any('invoicebatch-deps/' in x['path'] for x in entries)
+    write_new(OUT/'expected-files.json',{'files':entries})
+    write_new(OUT/'plan.json',dict(provenance,destination=str(DEST),expectedFilesSha256=sha(OUT/'expected-files.json'),files=len(entries),unchangedParent=sum(x['kind']=='unchanged-parent' for x in entries)))
+    print(json.dumps({'prepared':True,'destinationExists':DEST.exists(),'files':len(entries),'plan':str(OUT/'plan.json')}),flush=True)
+
+def stage():
+    assert not DEST.exists()
+    source_check()
+    plan=json.loads((OUT/'plan.json').read_text(encoding='utf-8-sig'));assert plan['recipeSha256']==sha(Path(__file__))
+    assert plan['expectedFilesSha256']==sha(OUT/'expected-files.json')
+    assert plan['dependenciesExpectedSha256']==sha(OUT/'payslip-dependencies.expected.json')
+    assert sha(BASE/'manifest.json')==BASE_HASH and sha(DEPS/'manifest.json')==DEPS_HASH
+    entries=json.loads((OUT/'expected-files.json').read_text(encoding='utf-8-sig'))['files']
+    assert len(entries)==5793
+    for e in entries:
+        p=Path(e['source']);assert p.stat().st_size==e['bytes'] and sha(p)==e['sha256'], e['path']
+    for parent in (BASE,DEPS,REPO,OUT):
+        assert parent.resolve()!=DEST.resolve() and parent.resolve() not in DEST.resolve().parents and DEST.resolve() not in parent.resolve().parents
+    DEST.mkdir()
+    for e in entries:
+        p=inside(DEST,e['path']);p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(e['source'],p)
+    check(DEST,entries)
+    write_new(OUT/'after-copy.json',{'passed':True,'files':len(entries),'unchangedParent':plan['unchangedParent'],'allReplacementAndDependencyHashesIndependentlyChecked':True})
+    assert helpers.executable_version(DEST/'program/caishui-ui-shell.exe')==helpers.executable_version(DEST/'财税专家.exe')=='0.4.3.1109'
+    actual={p.relative_to(DEST).as_posix() for p in DEST.rglob('*') if p.is_file()}
+    assert actual=={x['path'] for x in entries}
+    assert not any(Path(p).suffix.lower() in ('.sqlite3','.dpapi','.pem','.key') for p in actual)
+    check(DEST,entries)
+    assert sha(DEST/'program/caishui-ui-shell.exe')==EXE_HASH and sha(DEST/'财税专家.exe')==LAUNCHER_HASH
+    manifest=dict(schemaVersion=1,version='0.4.3.1109',channel='test',sourceCommit=SOURCE,executableSourceCommit=SOURCE,sourceCheckpoint=TAG,
+        serviceCommit=None,accountOrigin='http://127.0.0.1:18087',internalOnly=True,
+        distributionScope='Issue126 independent internal candidate; local rehearsal backend is external and not started; existing unified entry preserved',
+        baseManifestSha256=BASE_HASH,launcherSha256=LAUNCHER_HASH,updateMode='notify and user installs; feed not configured',
+        build='Qt5.9 MinGW5.3 i686 Release-O2 business_engine account_client account_local_rehearsal; no global float-store',
+        dependenciesParentManifestSha256=DEPS_HASH,dependenciesExpectedSha256=plan['dependenciesExpectedSha256'],recipeSha256=plan['recipeSha256'],
+        mailServiceReady=False,knownLimits=['real SMTP not connected or tested','strict Check Revision clears local input','independent Spec not obtained','Source checks failure without logs','100%/150% visual pending','old invoice/OFD chain excluded'],
+        files=[{k:e[k] for k in ('path','bytes','sha256')} for e in sorted(entries,key=lambda x:x['path'])])
+    write_new(DEST/'manifest.json',manifest)
+    # The verifier receives this sealed identity from the assembly receipt,
+    # never from the manifest currently being checked at runtime.
+    receipt=dict(plan,manifestSha256=sha(DEST/'manifest.json'),exeSha256=EXE_HASH,launcherSha256=LAUNCHER_HASH,
+        copiedAndPreSealVerified=True,files=len(entries),runtimeVerificationPending=True)
+    write_new(OUT/'assembly-receipt.json',receipt)
+    assert sha(BASE/'manifest.json')==BASE_HASH and sha(DEPS/'manifest.json')==DEPS_HASH
+    print(json.dumps(receipt,ensure_ascii=False),flush=True)
+
+assert len(sys.argv)==2 and sys.argv[1] in ('prepare','stage')
+(prepare if sys.argv[1]=='prepare' else stage)()

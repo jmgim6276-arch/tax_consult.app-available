@@ -1,5 +1,6 @@
 #include "accountsessionflow.h"
 #include "accountclient.h"
+#include "payslipaccountservice.h"
 #include "contentsync.h"
 #include "accountlogindialog.h"
 #include "businessanalysisadapter.h"
@@ -59,8 +60,9 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
         // Nothing in the business workspace exists before verified login.
         // Stack destruction waits for the old worker before another login starts.
         {
+            PayslipAccountService payslipService(&client,origin,stateDirectory+"/payroll-mail");
             MainWindow window(nullptr,&authorization);
-            window.SetAccountClient(&client);
+            window.SetAccountClient(&client,&payslipService);
             UpdateClient updateClient(&window);
             BusinessAnalysisController analysisController(&window,CreateBusinessAnalysisAdapter());
             QEventLoop session;
