@@ -1,0 +1,398 @@
+********* Start testing of PayslipAccountTest *********
+Config: Using QtTest library 5.9.0, Qt 5.9.0 (i386-little_endian-ilp32 shared (dynamic) release build; by GCC 5.3.0)
+INFO   : PayslipAccountTest::initTestCase() entering
+INFO   : PayslipAccountTest::initTestCase() QVERIFY(origin().isValid())
+..\..\tests\payslip-account-test.cpp(16) : failure location
+PASS   : PayslipAccountTest::initTestCase()
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() entering
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() testdata fixtures/payroll-mail-manifest-v1.json not found relative to test binary [C:\Users\22865\Documents\CaishuiDev\worktrees\payslip-customer-assembly-20261110\build\payslip-account-test\release\fixtures\payroll-mail-manifest-v1.json]; checking next location
+..\..\tests\payslip-account-test.cpp(18) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() testdata fixtures/payroll-mail-manifest-v1.json not found in tests install path [C:\Users\22865\Documents\CaishuiDev\worktrees\payslip-customer-assembly-20261110\build\payslip-account-test\release\tests\payslipaccounttest\fixtures\payroll-mail-manifest-v1.json]; checking next location
+..\..\tests\payslip-account-test.cpp(18) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() testdata fixtures/payroll-mail-manifest-v1.json was located at C:\Users\22865\Documents\CaishuiDev\worktrees\payslip-customer-assembly-20261110\tests\fixtures\payroll-mail-manifest-v1.json
+..\..\tests\payslip-account-test.cpp(18) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(file.open(QIODevice::ReadOnly))
+..\..\tests\payslip-account-test.cpp(18) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(limits.Read(vector["limits"].toObject()))
+..\..\tests\payslip-account-test.cpp(19) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(20) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QCOMPARE(manifest.payloadSha256, vector["expectedPayloadSha256"].toString())
+..\..\tests\payslip-account-test.cpp(20) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QCOMPARE(manifest.batchKey, vector["expectedBatchKey"].toString())
+..\..\tests\payslip-account-test.cpp(20) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QCOMPARE(manifest.items.first().metadata["sourceRow"].toInt(), 2)
+..\..\tests\payslip-account-test.cpp(20) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QCOMPARE(manifest.items.last().metadata["recipient"].toString(), QString("Alice@example.invalid"))
+..\..\tests\payslip-account-test.cpp(21) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QCOMPARE(manifest.items.first().Decode(&error), QByteArray("xyz"))
+..\..\tests\payslip-account-test.cpp(21) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(manifest.Build(changed,limits,&error))
+..\..\tests\payslip-account-test.cpp(22) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(manifest.payloadSha256!=original)
+..\..\tests\payslip-account-test.cpp(22) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(manifest.Build(changed,limits,&error))
+..\..\tests\payslip-account-test.cpp(23) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(manifest.payloadSha256!=original)
+..\..\tests\payslip-account-test.cpp(23) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(!manifest.Build(changed,limits,&error))
+..\..\tests\payslip-account-test.cpp(24) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(manifest.payloadSha256.isEmpty())
+..\..\tests\payslip-account-test.cpp(24) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(!manifest.Build(changed,limits,&error))
+..\..\tests\payslip-account-test.cpp(25) : failure location
+INFO   : PayslipAccountTest::canonicalManifestVectorAndLimits() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(26) : failure location
+PASS   : PayslipAccountTest::canonicalManifestVectorAndLimits()
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() entering
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() testdata fixtures/payroll-mail-manifest-v1.json not found relative to test binary [C:\Users\22865\Documents\CaishuiDev\worktrees\payslip-customer-assembly-20261110\build\payslip-account-test\release\fixtures\payroll-mail-manifest-v1.json]; checking next location
+..\..\tests\payslip-account-test.cpp(29) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() testdata fixtures/payroll-mail-manifest-v1.json not found in tests install path [C:\Users\22865\Documents\CaishuiDev\worktrees\payslip-customer-assembly-20261110\build\payslip-account-test\release\tests\payslipaccounttest\fixtures\payroll-mail-manifest-v1.json]; checking next location
+..\..\tests\payslip-account-test.cpp(29) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() testdata fixtures/payroll-mail-manifest-v1.json was located at C:\Users\22865\Documents\CaishuiDev\worktrees\payslip-customer-assembly-20261110\tests\fixtures\payroll-mail-manifest-v1.json
+..\..\tests\payslip-account-test.cpp(29) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(file.open(QIODevice::ReadOnly))
+..\..\tests\payslip-account-test.cpp(29) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(limits.Read(server))
+..\..\tests\payslip-account-test.cpp(31) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(limits.maxItems, 1000)
+..\..\tests\payslip-account-test.cpp(31) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(limits.maxAttachmentBytes, 100LL*1024*1024)
+..\..\tests\payslip-account-test.cpp(31) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(limits.maxBatchBytes, 100LL*1024*1024)
+..\..\tests\payslip-account-test.cpp(31) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!PayslipMailManifest::Email(address))
+..\..\tests\payslip-account-test.cpp(32) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!PayslipMailManifest::Email(address))
+..\..\tests\payslip-account-test.cpp(32) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!PayslipMailManifest::Email(address))
+..\..\tests\payslip-account-test.cpp(32) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!PayslipMailManifest::Email(address))
+..\..\tests\payslip-account-test.cpp(32) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!PayslipMailManifest::Email(address))
+..\..\tests\payslip-account-test.cpp(32) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(PayslipMailManifest::Email("a.b+payroll@sub-domain.example.invalid"))
+..\..\tests\payslip-account-test.cpp(33) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!manifest.Build(draft,limits,&error))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QCOMPARE(error, QString("invalid_attachment_filename"))
+..\..\tests\payslip-account-test.cpp(35) : failure location
+INFO   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected() QVERIFY(!limits.Read(server))
+..\..\tests\payslip-account-test.cpp(36) : failure location
+PASS   : PayslipAccountTest::serverLimitsClampAndInvalidAddressesAndControlNamesAreRejected()
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() entering
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(client.HasSession())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(client.PayrollContextCurrent(generation))
+..\..\tests\payslip-account-test.cpp(40) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(status)
+..\..\tests\payslip-account-test.cpp(41) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(status->IsFinished())
+..\..\tests\payslip-account-test.cpp(41) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QCOMPARE(status->Reply().status, 200)
+..\..\tests\payslip-account-test.cpp(41) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(status->Reply().error.isEmpty())
+..\..\tests\payslip-account-test.cpp(41) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(upload)
+..\..\tests\payslip-account-test.cpp(44) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(upload->IsFinished())
+..\..\tests\payslip-account-test.cpp(44) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QCOMPARE(upload->Reply().status, 201)
+..\..\tests\payslip-account-test.cpp(44) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QVERIFY(upload->Reply().error.isEmpty())
+..\..\tests\payslip-account-test.cpp(44) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QCOMPARE((events()["uploadBytes"].toInt()), attachment.size())
+..\..\tests\payslip-account-test.cpp(45) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QCOMPARE(events()["uploadSha256"].toString(), QString::fromLatin1(QCryptographicHash::hash(attachment,QCryptographicHash::Sha256).toHex()))
+..\..\tests\payslip-account-test.cpp(45) : failure location
+INFO   : PayslipAccountTest::ordinarySessionStatusAndMultipart() QCOMPARE((PayslipMailTransport::LiveStates()), 0)
+..\..\tests\payslip-account-test.cpp(46) : failure location
+PASS   : PayslipAccountTest::ordinarySessionStatusAndMultipart()
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() entering
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(client.HasSession())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(!client.PayrollRequest(request,this))
+..\..\tests\payslip-account-test.cpp(50) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(bounded)
+..\..\tests\payslip-account-test.cpp(51) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(!client.PayrollRequest(request,this))
+..\..\tests\payslip-account-test.cpp(52) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(!client.PayrollRequest(request,this))
+..\..\tests\payslip-account-test.cpp(53) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(54) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(54) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(54) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(54) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QVERIFY(!client.PayrollRequest(PayslipWireRequest(),this))
+..\..\tests\payslip-account-test.cpp(54) : failure location
+INFO   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected() QCOMPARE(PayslipMailTransport::LiveStates(), 0)
+..\..\tests\payslip-account-test.cpp(54) : failure location
+PASS   : PayslipAccountTest::invalidUploadAndControlBudgetAreRejected()
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() entering
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QVERIFY(client.HasSession())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(60) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QVERIFY(transport->IsFinished())
+..\..\tests\payslip-account-test.cpp(60) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QCOMPARE(transport->Reply().error, cursor=="redirect"?QString("redirect_rejected"):QString("response_too_large"))
+..\..\tests\payslip-account-test.cpp(61) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(60) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QVERIFY(transport->IsFinished())
+..\..\tests\payslip-account-test.cpp(60) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QCOMPARE(transport->Reply().error, cursor=="redirect"?QString("redirect_rejected"):QString("response_too_large"))
+..\..\tests\payslip-account-test.cpp(61) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QVERIFY(transport->Reply().body.isEmpty())
+..\..\tests\payslip-account-test.cpp(61) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QCOMPARE(events()["redirectTargetCalls"].toInt(), 0)
+..\..\tests\payslip-account-test.cpp(63) : failure location
+INFO   : PayslipAccountTest::redirectAndOversizedResponseStayBounded() QCOMPARE((PayslipMailTransport::LiveStates()), 0)
+..\..\tests\payslip-account-test.cpp(63) : failure location
+PASS   : PayslipAccountTest::redirectAndOversizedResponseStayBounded()
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() entering
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() QVERIFY(client.HasSession())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(68) : failure location
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() QVERIFY(events()["holdStarted"].toInt()>initial)
+..\..\tests\payslip-account-test.cpp(68) : failure location
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() QVERIFY(elapsed.elapsed()<250)
+..\..\tests\payslip-account-test.cpp(69) : failure location
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() QCOMPARE((PayslipMailTransport::LiveStates()), 0)
+..\..\tests\payslip-account-test.cpp(69) : failure location
+INFO   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang() QCOMPARE(PayslipMailTransport::AttachmentBytesInFlight(), qint64(0))
+..\..\tests\payslip-account-test.cpp(69) : failure location
+PASS   : PayslipAccountTest::cancellingBlockedRequestDestroysWithoutUiHang()
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() entering
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(client.HasSession())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(74) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(events()["holdStarted"].toInt()>initial)
+..\..\tests\payslip-account-test.cpp(74) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(!client.PayrollContextCurrent(frozen))
+..\..\tests\payslip-account-test.cpp(75) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(transport->IsFinished())
+..\..\tests\payslip-account-test.cpp(75) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(75) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QVERIFY(!client.HasSession())
+..\..\tests\payslip-account-test.cpp(75) : failure location
+INFO   : PayslipAccountTest::logoutInvalidatesPendingContext() QCOMPARE((PayslipMailTransport::LiveStates()), 0)
+..\..\tests\payslip-account-test.cpp(75) : failure location
+PASS   : PayslipAccountTest::logoutInvalidatesPendingContext()
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() entering
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(client.HasSession())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(80) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(events()["holdStarted"].toInt()>initial)
+..\..\tests\payslip-account-test.cpp(80) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(!client.PayrollContextCurrent(generation))
+..\..\tests\payslip-account-test.cpp(80) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(81) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(client.PayrollContextCurrent(client.PayrollGeneration()))
+..\..\tests\payslip-account-test.cpp(81) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(transport->IsFinished())
+..\..\tests\payslip-account-test.cpp(81) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QCOMPARE(transport->Reply().error, QString("session_context_changed"))
+..\..\tests\payslip-account-test.cpp(81) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(transport->Reply().body.isEmpty())
+..\..\tests\payslip-account-test.cpp(81) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(client.HasSession())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(transport)
+..\..\tests\payslip-account-test.cpp(84) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(events()["holdStarted"].toInt()>initial)
+..\..\tests\payslip-account-test.cpp(84) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(elapsed.elapsed()<250)
+..\..\tests\payslip-account-test.cpp(84) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(transport->IsFinished())
+..\..\tests\payslip-account-test.cpp(85) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QCOMPARE(transport->Reply().error, QString("session_context_changed"))
+..\..\tests\payslip-account-test.cpp(85) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QVERIFY(transport->Reply().body.isEmpty())
+..\..\tests\payslip-account-test.cpp(85) : failure location
+INFO   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies() QCOMPARE((PayslipMailTransport::LiveStates()), 0)
+..\..\tests\payslip-account-test.cpp(86) : failure location
+PASS   : PayslipAccountTest::refreshAndClientDestructionHideOldReplies()
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() entering
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(89) : failure location
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(89) : failure location
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() QVERIFY(client.HasSupport())
+..\..\tests\payslip-account-test.cpp(89) : failure location
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() QVERIFY(!client.PayrollRequest(PayslipWireRequest(),this))
+..\..\tests\payslip-account-test.cpp(89) : failure location
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() QVERIFY(client.Start())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() QVERIFY(!client.Busy())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() QVERIFY(client.HasSession())
+..\..\tests\payslip-account-test.cpp(13) : failure location
+INFO   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest() QVERIFY(!client.PayrollRequest(PayslipWireRequest(),this))
+..\..\tests\payslip-account-test.cpp(90) : failure location
+PASS   : PayslipAccountTest::supportAndExpiredAccessCannotCreatePayrollRequest()
+INFO   : PayslipAccountTest::cleanupTestCase() entering
+PASS   : PayslipAccountTest::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 3150ms
+********* Finished testing of PayslipAccountTest *********

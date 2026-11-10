@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条客户免配置源码验证通过（统一安装器与生产待完成）
+
+检查点checkpoint/20261110-payslip-customer-verified，产品源码8f341898556370ca232fef8ca8fb41034875f22d/base ef561eb3199b870ccf4cfa840bd31b738367db06，分支codex/payslip-customer-assembly-20261110。正式HTTPS完整business/account编译0、529app输入前后相同；内部PE1107/EXE d96c53ddac63b9c1da8917c9d44bcb08002d40c9dd1b61bcdcd41352a4ee0c0f，不是可分发安装器。实际服务19P/页面34P/会话wire11P/流水线6P/窗口装配4P/请求边界6P；0失败/跳过/新图，无真实登录或SMTP。Standards静读无确定新finding，旧客户端Spec安全拒绝未重试/未替代；普通Check清表限制保留。
+
+221依赖固定清单SHA4a1d1c07c257f731e13b01b0ac6c8013422e11ae85d5c9ea6b927d94f0889751与父包一致，只交协调最小app patch/清单。协调归属版本、报告a130整合、.pro两行、launcher/manifest/安装器，本树未写统一树。现网scm.uf-tree.com仍30f8b05/payroll404，本机rev1/unverified不是正式ready。后台134/135为独立候选，尚待Linux验证/迁移恢复/规则与受控SMTP，未部署、迁移、发放真实权限或启用发送。客户安装目标是普通登录后使用，无SMTP或本机配置脚本。
+
+详见[范围与实际证据](payslip-customer-assembly-20261110.md)。文档回退8f341，整体源码回退ef561；原完整包Caishui_20261106_window_assets_01/5570及candidate02/5793保持，尚无新统一运行包。下一步核远端新Draft PR/head/tag/CI，协调整合并验证统一安装器，继续保持生产未就绪禁发。无本阶段用户验收、客户发行或新goal，无新增流程规则。
+
 ## 2026-11-10 工资条客户免配置源码候选（编译待验）
 
 拟检查点 `checkpoint/20261110-payslip-customer-source`，base/源码回退ef561eb3199b870ccf4cfa840bd31b738367db06，分支codex/payslip-customer-assembly-20261110，关联[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。用户要求客户安装后使用、SMTP由发行方统一配置；已从f186最小移植22项app差异及原工资tests，加入status404禁发反例。协调核准AccountClient工厂/失效/析构与既有装配方法块，AccountStore/Transport/WorkAuth不变，不导190。正式目标HTTPS scm.uf-tree.com，无local_rehearsal；此源码未编译、未交中间EXE，版本1107仅内部编译，产品版本/installer归协调。

@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "app/payslippanel.h": "e332aaaa00eba9d594f2148c1af5d1188dc56d40cc4e12e59393dd5c5f83983c",
+    "app/paysliptaskview.h": "c260725076d19d2fd9bd15eafc482098b49ed01f00b619b02a01bb1f0f2631b7",
+    "app/payslipmaileditor.h": "23075e0008430dbe6973a245b2cfe6581504acaecab03a8a536d8bfa0950438a",
+    "app/payslip_worker.py": "75b336d885b68ac941559420b31e92a8a116c9d528d021cbc4bae5c912699844",
+    "app/payslipaccountservice.cpp": "6b68b756753b84953fd38cdbcc362366fab9f55bfaeced565d46c1d833151717",
+    "app/accountclient.cpp": "41c3ae2fe268145111418bff7001b6bcf1e3c66da8240a9efa2e35a021e88e7d",
+    "tests/payslip-pipeline-test.cpp": "a4e4fd1be926486de258807d64f1f9a6b6deb8d48c021415d48fa4d0346587e0",
+    "tests/payslip-pipeline-test.pro": "dc037ddb33b932addc4ab656244cdc2c772327501b9f75209448aae86d7f2018",
+    "tests/payslip-service-mock.py": "3909523321b7d9328cd5fc01192249450c03b003737b1af7f33b1821a649b0ff"
+  },
+  "mock_stopped": true,
+  "smtp": false,
+  "captures": 0
+}

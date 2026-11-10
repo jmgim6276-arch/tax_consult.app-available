@@ -1,0 +1,13 @@
+{
+  "sha256": {
+    "app/payslipaccountservice.cpp": "6b68b756753b84953fd38cdbcc362366fab9f55bfaeced565d46c1d833151717",
+    "app/payslipaccountservice.h": "3f5465454c85465c8691c26fb3704d310d9793329ce7c4caf6b620d0fa4d7560",
+    "app/payslipmailmanifest.h": "aa71562c9146500c3f0c962a358d726364abe03cc741a7856e5012db9f3dcf5c",
+    "app/accountclient.cpp": "41c3ae2fe268145111418bff7001b6bcf1e3c66da8240a9efa2e35a021e88e7d",
+    "tests/payslip-service-test.cpp": "895af72468d6d47f838120f8012333021d8d940c2838b0910e37432c8e5a64c8",
+    "tests/payslip-service-mock.py": "3909523321b7d9328cd5fc01192249450c03b003737b1af7f33b1821a649b0ff"
+  },
+  "mock_stopped": true,
+  "smtp": false,
+  "captures": 0
+}

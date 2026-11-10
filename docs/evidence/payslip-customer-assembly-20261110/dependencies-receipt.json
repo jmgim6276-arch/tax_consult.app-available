@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "count": 221,
+  "selection": "program/payslip-deps/ only",
+  "parentPackage": "Caishui_20261106_payslip_local_02",
+  "parentManifestSha256": "7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d",
+  "expectedManifestSha256": "4a1d1c07c257f731e13b01b0ac6c8013422e11ae85d5c9ea6b927d94f0889751",
+  "allBytesAndHashesMatch": true,
+  "scopeAndCasefoldDuplicatesChecked": true,
+  "copiedRuntimeFiles": 0,
+  "excluded": [
+    "SMTP credentials",
+    "Django",
+    "local administrator scripts",
+    "publisher configuration"
+  ],
+  "customerInstallerBuilt": false
+}

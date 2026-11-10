@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "source": "8f341898556370ca232fef8ca8fb41034875f22d",
+  "executable": "C:\\Users\\22865\\Documents\\CaishuiDev\\worktrees\\payslip-customer-assembly-20261110\\build\\payslip-customer-https\\release\\caishui-ui-shell.exe",
+  "exeSha256": "d96c53ddac63b9c1da8917c9d44bcb08002d40c9dd1b61bcdcd41352a4ee0c0f",
+  "peVersion": "0.4.3.1107",
+  "internalCompileOnly": true,
+  "distributedVersionAssigned": false,
+  "origin": "https://scm.uf-tree.com",
+  "localRehearsalDefined": false,
+  "testEntryDefined": false,
+  "sourceInputsUnchanged": true,
+  "trackedAppFiles": 529,
+  "checks": [
+    {
+      "step": "qmake",
+      "exit": 0
+    },
+    {
+      "step": "build",
+      "exit": 0
+    }
+  ],
+  "customerInstaller": false,
+  "livePayrollStatus": 404,
+  "realLoginOrSmtpRun": false,
+  "captures": 0,
+  "scope": "Full business/account HTTPS profile compiled; internal source validation only. Coordinator owns version/root launcher/manifest/installer and report integration."
+}

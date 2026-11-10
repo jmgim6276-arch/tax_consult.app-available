@@ -13,3 +13,16 @@
 原三项视觉限定复判和旧18工资图/36票据图保留，本阶段不自动新图；旧客户端Spec拒绝仍停止，新范围协调不等于审查通过。普通Check清空工资表限制保留。旧完整包与所有本机配置/现场保留，不在本阶段清理或迁移。用户已清除goal，不新建或标complete；本阶段属于后续明确的客户交付任务。无新增流程规则。
 
 下一步：从固定本源码编译正式HTTPS profile，运行定向模块与账户边界回归，提供最小装配patch及221项工资依赖清单给协调统一安装器；后台部署须先完成具体可审计划，未授权执行生产或真实发送。
+
+
+## 2026-11-10 固定源码验证与交接
+
+产品源码8f341898556370ca232fef8ca8fb41034875f22d，文档/清单检查点checkpoint/20261110-payslip-customer-verified，文档回退8f341，整体源码回退ef561。正式HTTPS完整business_engine/account_client编译通过，529个app输入前后一致，无local_rehearsal/测试入口/float-store。PE版本1107、EXE SHA d96c53ddac63b9c1da8917c9d44bcb08002d40c9dd1b61bcdcd41352a4ee0c0f；仅内部编译，没有客户安装器或根启动器健康验证。
+
+本新基线实际Qt服务19P（含HTML404对status和有效submit均禁发）、页面34P、会话wire11P、流水线6P、窗口真实服务装配4P；请求边界Python6P。均0F/0skip，匿名本机mock已停，无SMTP或真实登录，0新图。私有runner的源码哈希/固定日志见[evidence](evidence/payslip-customer-assembly-20261110/results.json)。Standards增量静读无确定新finding；客户端业务Spec此前被自动安全审查拒绝，本轮未重试，也不以测试/Standards/后台新模块审查替代。普通Check清空工作簿限制仍在。
+
+221项工资依赖均与固定父manifest7e1c3a77f7430ca1bacd5fe7b9c1330795e4973f606231ecf7bf22e1721c832d一致；[依赖清单](evidence/payslip-customer-assembly-20261110/payslip-dependencies.expected.json) SHA 4a1d1c07c257f731e13b01b0ac6c8013422e11ae85d5c9ea6b927d94f0889751，仅program/payslip-deps/，长度/哈希/路径/大小写重复检查通过，未复制运行包。协调负责将该清单和22项app最小patch合入统一候选，合并.pro两行、分配版本并重建整个安装器；本树不含未提交报告a130差异。
+
+后台Linux候选[PR134](https://github.com/jmgim6276-arch/caishui-suiyue/pull/134)及单客户授权[PR135](https://github.com/jmgim6276-arch/caishui-suiyue/pull/135)已准备；生产仍30f8b05/status404。Linux实测/备份迁移演练/真实SMTP受控收件/业务额度及角色规则仍待完成，CI无执行失败独立披露。未部署或启用发送。本机已保存rev1/unverified不搬运，发行方须在正式HTTPS管理入口配置；客户无需SMTP/后台账号/本机脚本。
+
+下一步先核本检查点与新Draft PR远端head，交协调统一安装器并保持404禁发；生产变更与真实SMTP另行明确授权后执行。旧完整包5570、私有candidate02/5793、本机保护配置均保留；无用户对此新阶段验收或客户发行。前文“编译待验”为源码阶段快照，由本条实际结果覆盖。

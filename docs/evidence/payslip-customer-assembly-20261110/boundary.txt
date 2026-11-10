@@ -1,0 +1,11 @@
+test_any_body_is_rejected_even_empty_json (__main__.ReadonlyPayrollBoundaryTest.test_any_body_is_rejected_even_empty_json) ... ok
+test_empty_get_is_allowed (__main__.ReadonlyPayrollBoundaryTest.test_empty_get_is_allowed) ... ok
+test_existing_json_field_limits_stay_closed (__main__.ReadonlyPayrollBoundaryTest.test_existing_json_field_limits_stay_closed) ... ok
+test_non_get_methods_are_rejected (__main__.ReadonlyPayrollBoundaryTest.test_non_get_methods_are_rejected) ... ok
+test_other_payroll_routes_and_path_variants_are_rejected (__main__.ReadonlyPayrollBoundaryTest.test_other_payroll_routes_and_path_variants_are_rejected) ... ok
+test_query_is_rejected (__main__.ReadonlyPayrollBoundaryTest.test_query_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
