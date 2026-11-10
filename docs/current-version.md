@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条客户免配置源码候选（编译待验）
+
+拟检查点 `checkpoint/20261110-payslip-customer-source`，base/源码回退ef561eb3199b870ccf4cfa840bd31b738367db06，分支codex/payslip-customer-assembly-20261110，关联[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。用户要求客户安装后使用、SMTP由发行方统一配置；已从f186最小移植22项app差异及原工资tests，加入status404禁发反例。协调核准AccountClient工厂/失效/析构与既有装配方法块，AccountStore/Transport/WorkAuth不变，不导190。正式目标HTTPS scm.uf-tree.com，无local_rehearsal；此源码未编译、未交中间EXE，版本1107仅内部编译，产品版本/installer归协调。
+
+现网只读为30f8旧release，payroll404；本机用户已保存rev1/unverified、batch/attempt0/双false，不是正式ready。发行方正式配置仍须后台部署后在HTTPS管理入口完成；不把SMTP秘密或本机脚本装入客户包，不自动probe/send或部署。详见[装配范围与待验记录](payslip-customer-assembly-20261110.md)。本树未含协调统一树未提交报告a130差异，.pro两行交协调合并。
+
+原统一Caishui_20261106_window_assets_01/f2f1714850ebefc38d116ca4663088e8a36e5c38/5570与桌面入口保持；candidate02 f186/a964/5793及本机保护后台独立保留。下一步固定本源码后编译正式profile并做会话/404/页面/边界定向回归，交最小patch/221依赖清单，随后协调统一安装包。旧Spec/CI/Check限制和无用户本阶段验收继续，无新增流程规则或新goal。
+
 ## 2026-11-08 窗口显示优化0.4.3.1107用户核验通过
 
 用户在本会话回复“核验通过”，登记0.4.3.1107的本轮窗口显示需求通过：最大化时智能算税24卡保持原100%大小/四列、不拉长；合同下载可见封面随窗口等比放大。凭证见[用户核验记录](evidence/window-assets-20261106/user-acceptance.json)。本次仅记录该使用范围的用户确认，Setup实际安装/卸载仍BLOCKED / NOT RUN（0项），真实混合DPI跨屏、Office/WPS及全业务不由简短答复推定通过；合并/发行/其他独立候选或统一包整合另按已核定范围处理。

@@ -1,5 +1,6 @@
 #include "accountclient.h"
 #include "accounttransport.h"
+#include "payslipmailtransport.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -44,7 +45,45 @@ AccountClient::AccountClient(const QUrl& origin, const QString& directory, bool 
     connect(&m_timer, &QTimer::timeout, this, &AccountClient::Check);
 }
 
-AccountClient::~AccountClient() { if (m_transport) m_transport->wait(); }
+AccountClient::~AccountClient() {
+    // QObject emits destroyed after derived members have been destroyed. A
+    // service may then delete its controllers; their destroyed callbacks must
+    // no longer reach this object's already-destroyed request set.
+    const auto requests=m_payrollRequests;
+    for(auto* request:requests)disconnect(request,nullptr,this,nullptr);
+    InvalidatePayrollContext();m_payrollRequests.clear();
+    if(m_transport)m_transport->wait();
+}
+
+bool AccountClient::PayrollContextCurrent(quint64 generation) const
+{
+    return generation == m_payrollGeneration && m_started && !m_loggedOut
+        && !m_access.isEmpty() && m_support.isEmpty() && m_clock.elapsed() < m_accessDeadline
+        && !m_info.value("account_id").toString().isEmpty();
+}
+
+void AccountClient::InvalidatePayrollContext()
+{
+    ++m_payrollGeneration;
+    const auto requests=m_payrollRequests;
+    for (auto* request:requests) request->Cancel();
+}
+
+PayslipMailTransport* AccountClient::PayrollRequest(PayslipWireRequest request, QObject* parent)
+{
+    // This entry never exposes access credentials, accepts support credentials,
+    // or changes the general account/content request budgets.
+    if (QThread::currentThread()!=thread() || Busy() || !PayrollContextCurrent(m_payrollGeneration)
+        || !request.Validate().isEmpty() || PayslipMailTransport::LiveStates()>=4
+        || PayslipMailTransport::AttachmentBytesInFlight()+request.attachment.size()>100LL*1024*1024) return nullptr;
+    auto* transport=new PayslipMailTransport(m_origin,std::move(request),m_access,
+        m_accessDeadline-m_clock.elapsed(),m_payrollGeneration,parent);
+    const QPointer<AccountClient> self(this);const auto generation=m_payrollGeneration;
+    transport->m_contextCurrent=[self,generation]{return self&&self->PayrollContextCurrent(generation);};
+    m_payrollRequests.insert(transport);
+    connect(transport,&QObject::destroyed,this,[this,transport]{m_payrollRequests.remove(transport);});
+    return transport;
+}
 
 QString AccountClient::StateDirectory(const QUrl& origin)
 {
@@ -86,7 +125,7 @@ bool AccountClient::Save()
     QJsonObject persisted = m_state;
     if (!RememberPassword()) { persisted.remove("refresh_token"); persisted.remove("remembered_phone"); }
     if (m_store.Write(persisted)) return true;
-    m_authorization->Deny(); m_access.clear();
+    InvalidatePayrollContext(); m_authorization->Deny(); m_access.clear();
     m_message = QStringLiteral("无法安全保存登录凭证。请检查当前 Windows 用户的磁盘和文件权限，再重新打开软件。");
     m_started = false;
     emit Changed(); return false;
@@ -100,6 +139,7 @@ void AccountClient::SetRememberPassword(bool remember)
 
 void AccountClient::Fail(const QString& code, bool clearSession)
 {
+    InvalidatePayrollContext();
     m_authorization->Deny();
     if (clearSession) {
         if (!m_runUsername.isEmpty()) m_loggedOut = true;
@@ -142,6 +182,7 @@ void AccountClient::Fail(const QString& code, bool clearSession)
 void AccountClient::Login(const QString& username, const QString& password, const QString& deviceName)
 {
     if (!m_started || Busy() || m_loggedOut) return;
+    InvalidatePayrollContext();
     if (!m_runUsername.isEmpty() && m_runUsername != username) {
         m_message = QStringLiteral("切换账号前请关闭并重新打开软件，以清空上一账号的本轮输入和结果。"); emit Changed(); return;
     }
@@ -190,6 +231,7 @@ void AccountClient::Send(const QString& action, const QString& path, const QJson
 void AccountClient::Refresh()
 {
     if (Busy() || m_clock.elapsed() < m_retryDeadline) return;
+    InvalidatePayrollContext();
     const QString refresh = m_state.value("refresh_token").toString();
     if (!Token(refresh)) { Fail("invalid_session", true); return; }
     // Persist consumption before the network call: crash/ambiguous responses
@@ -215,6 +257,7 @@ void AccountClient::Check()
 void AccountClient::Logout()
 {
     if (Busy() || (!HasSession() && m_support.isEmpty())) return;
+    InvalidatePayrollContext();
     m_authorization->Deny();
     m_state.remove("refresh_token");
     if (!Save()) return;
@@ -241,6 +284,7 @@ void AccountClient::Finished(const QString& action)
     const QJsonDocument document = QJsonDocument::fromJson(reply.body);
     const QJsonObject data = document.object();
     if (action == "logout" || action == "support-logout") {
+        InvalidatePayrollContext();
         m_access.clear(); m_support.clear(); m_info = QJsonObject(); m_loggedOut = true;
         m_message = reply.error.isEmpty() && reply.status == 200
             ? QStringLiteral("已退出，保留本机设备登记。")
@@ -312,6 +356,7 @@ void AccountClient::Finished(const QString& action)
         m_state.insert("refresh_token", data.value("refresh_token"));
         m_state.insert("device_id", data.value("device_id"));
         if (!Save()) return;
+        InvalidatePayrollContext();
         m_access = data.value("access_token").toString().toLatin1();
         m_accessDeadline = m_clock.elapsed() + data.value("expires_in").toInt()*1000 - m_requestClock.elapsed();
         Send("me", "/api/v2/session", QJsonObject(), true); return;
@@ -329,6 +374,9 @@ void AccountClient::Finished(const QString& action)
             || !data.value("devices").isArray() || data.value("devices").toArray().size() > 2) {
             Fail("invalid_response", true); return;
         }
+        if (m_info.value("account_id") != data.value("account_id")
+            || m_info.value("authorization_revision") != data.value("authorization_revision")
+            || m_info.value("status") != data.value("status")) InvalidatePayrollContext();
         m_info = data;
         if (!m_runUsername.isEmpty() && m_runUsername != data.value("username").toString()) {
             Fail("invalid_response", true); return;

@@ -2,6 +2,7 @@
 #include "invoiceprocessingpanel.h"
 #include "invoiceprocessingpdfpanel.h"
 #include "invoiceturnoverpanel.h"
+#include "payslippanel.h"
 
 #include "analysisparameterswidget.h"
 #include "fileslotwidget.h"
@@ -390,60 +391,6 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     {
         m_invoiceTabs = new QTabWidget(m_uploadPage);
         m_invoiceTabs->setObjectName("invoiceWorkflowTabs");
-        const auto addUnavailableTab = [this](const QString& title, const QString& explanation) {
-            QWidget* tab = new QWidget(m_invoiceTabs);
-            QVBoxLayout* tabLayout = new QVBoxLayout(tab);
-            tabLayout->setContentsMargins(14, 12, 14, 12);
-            QFrame* notice = new QFrame(tab);
-            notice->setObjectName("invoiceUnavailableNotice");
-            QVBoxLayout* noticeLayout = new QVBoxLayout(notice);
-            noticeLayout->setContentsMargins(14, 10, 14, 10);
-            QLabel* heading = new QLabel(title, notice);
-            heading->setObjectName("invoiceUnavailableTitle");
-            QLabel* detail = new QLabel(explanation, notice);
-            detail->setObjectName("invoiceUnavailableDetail");
-            detail->setWordWrap(true);
-            noticeLayout->addWidget(heading);
-            noticeLayout->addSpacing(3);
-            noticeLayout->addWidget(detail);
-            tabLayout->addWidget(notice);
-            if (title == QStringLiteral("票据批量处理"))
-            {
-                QTableWidget* fileList = new QTableWidget(0, 6, tab);
-                fileList->setObjectName("invoiceBatchUnavailableTable");
-                fileList->setHorizontalHeaderLabels(QStringList()
-                    << QStringLiteral("序号") << QStringLiteral("文件类型") << QStringLiteral("文件名")
-                    << QStringLiteral("页数") << QStringLiteral("文件路径") << QStringLiteral("报销状态"));
-                fileList->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
-                fileList->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
-                fileList->verticalHeader()->hide();
-                fileList->setEditTriggers(QAbstractItemView::NoEditTriggers);
-                fileList->setMinimumHeight(280);
-                tabLayout->addWidget(fileList, 1);
-                QHBoxLayout* capabilities = new QHBoxLayout();
-                capabilities->setSpacing(8);
-                const QStringList names = {QStringLiteral("智能合并打印"),
-                    QStringLiteral("生成报销单"), QStringLiteral("全量导出 Excel"),
-                    QStringLiteral("批量转格式")};
-                for (const QString& name : names)
-                {
-                    QFrame* panel = new QFrame(tab);
-                    panel->setObjectName("invoiceUnavailableCapability");
-                    QVBoxLayout* panelLayout = new QVBoxLayout(panel);
-                    panelLayout->setContentsMargins(8, 8, 8, 8);
-                    QLabel* label = new QLabel(name, panel);
-                    label->setObjectName("invoiceUnavailableCapabilityTitle");
-                    panelLayout->addWidget(label);
-                    QLabel* state = new QLabel(QStringLiteral("当前包未接入"), panel);
-                    state->setObjectName("invoiceUnavailableCapabilityState");
-                    panelLayout->addWidget(state);
-                    capabilities->addWidget(panel, 1);
-                }
-                tabLayout->addLayout(capabilities);
-            }
-            tabLayout->addStretch();
-            m_invoiceTabs->addTab(tab, title);
-        };
         m_invoicePdfPanel = new InvoiceProcessingPdfPanel(m_invoiceTabs);
         m_invoiceTabs->addTab(m_invoicePdfPanel, QStringLiteral("票据批量处理"));
         QWidget* analysisTab = new QWidget(m_invoiceTabs);
@@ -451,10 +398,8 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         workflowLayout->setContentsMargins(12, 12, 12, 12);
         workflowLayout->setSpacing(0);
         m_invoiceTabs->addTab(analysisTab, QStringLiteral("进销项分析"));
-        addUnavailableTab(QStringLiteral("传统电票生成"),
-                          QStringLiteral("原版此页用于根据已开发票信息生成 PDF 版式。目前缺少原版式生成组件，暂不能生成文件。"));
-        addUnavailableTab(QStringLiteral("发放工资条"),
-                          QStringLiteral("当前工程没有工资条导入、列校验或发送接口。此页暂不能导入或发送工资条。"));
+        m_payslipPanel = new PayslipPanel(m_invoiceTabs);
+        m_invoiceTabs->addTab(m_payslipPanel, QStringLiteral("发放工资条"));
         m_invoiceTabs->setCurrentWidget(analysisTab);
         rootLayout->addWidget(m_invoiceTabs);
 
@@ -584,7 +529,13 @@ void AnalysisWorkspace::SetAuthorization(WorkAuthorization* authorization)
     }
     m_invoiceAuthorization = resolved;
     if (m_invoicePdfPanel) m_invoicePdfPanel->SetAuthorization(resolved);
+    if (m_payslipPanel) m_payslipPanel->SetAuthorization(resolved);
     if (m_invoiceTurnoverPanel) m_invoiceTurnoverPanel->SetAuthorization(resolved);
+}
+
+void AnalysisWorkspace::SetPayslipService(PayslipService* service)
+{
+    if (m_payslipPanel) m_payslipPanel->SetService(service);
 }
 
 void AnalysisWorkspace::RequestInvoiceImport()

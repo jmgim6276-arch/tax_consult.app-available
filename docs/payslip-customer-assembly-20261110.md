@@ -1,0 +1,15 @@
+# 工资条客户免配置装配候选
+
+关联[任务126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。用户明确普通客户从exe安装后使用工资条，不填写SMTP参数、授权码或本机后台账号；发件邮箱由发行方统一维护。用户随后表示入口已可使用且完成填写，后台只读核本机revision1/unverified、批/尝试0、两网络flagFalse；未复现或宣称修复双击问题，不读取/搬运新授权码、不自动认证或发信。
+
+正式目标为https://scm.uf-tree.com。后台只读核TLS/health200，但生产仍release30f8b05、无payroll模块/worker，工资status404；本机配置已保存不等于正式服务就绪。后台owner正在独立准备Linux部署/worker/额度/回退方案，未改生产。发行方将在正式HTTPS管理入口统一配置，客户仅普通登录、导入、选择列、显示名称及确认发送。SMTP秘密和Django/本机admin/桌面脚本均不进入客户包。
+
+本独立树基于统一候选ef561eb3199b870ccf4cfa840bd31b738367db06，移植原产品f18697d2342fa2c6999ec6da59065a118f7c0f76的22项app差异，排除product-version.pri。工资私有文件与AnalysisWorkspace/MainWindow/AccountSessionFlow方法块、.pro两行依赖，以及AccountClient类型化工厂/当前会话失效/析构断连块均已协调。AccountStore、AccountTransport、WorkAuthorization与global样式无差异，不导PR190。status属于工资私有Wire/Transport，不是generic transport改动。
+
+原Cpp/header字节一致；.pro只有checkout行尾差异且逻辑文本一致，首次严格raw断言失败保留。统一树未写，报告a130的8项未提交差异不复制进本树；.pro最终由协调合并两模块。版本/launcher/manifest/安装器归协调，本树保留1107仅内部编译，不向客户交付中间EXE或占用版本号。
+
+本源码检查点checkpoint/20261110-payslip-customer-source，base/回退ef561；编译与新基线回归待执行，不能用原f186结果改称本次通过。已加入status HTML404时不可available/canSend、真实有效稿也不能start/upload/commit的定向反例，与原会话销毁/失效/边界回归一同执行。正式编译使用business_engine account_client和HTTPS，不定义account_local_rehearsal。修后实际结果另记。
+
+原三项视觉限定复判和旧18工资图/36票据图保留，本阶段不自动新图；旧客户端Spec拒绝仍停止，新范围协调不等于审查通过。普通Check清空工资表限制保留。旧完整包与所有本机配置/现场保留，不在本阶段清理或迁移。用户已清除goal，不新建或标complete；本阶段属于后续明确的客户交付任务。无新增流程规则。
+
+下一步：从固定本源码编译正式HTTPS profile，运行定向模块与账户边界回归，提供最小装配patch及221项工资依赖清单给协调统一安装器；后台部署须先完成具体可审计划，未授权执行生产或真实发送。

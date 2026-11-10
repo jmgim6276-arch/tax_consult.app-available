@@ -25,6 +25,8 @@ class FinancialMetricCard;
 class InvoiceProcessingAnalysisPanel;
 class InvoiceProcessingPdfPanel;
 class InvoiceTurnoverPanel;
+class PayslipPanel;
+class PayslipService;
 class WorkAuthorization;
 
 class AnalysisWorkspace : public QWidget
@@ -37,6 +39,7 @@ public:
     QString ModuleId() const;
     void FocusReportEntry(const QString& reportId);
     void SetAuthorization(WorkAuthorization* authorization);
+    void SetPayslipService(PayslipService* service);
     QStringList SelectedFiles() const;
     AnalysisParameters SelectedParameters() const;
     void SetPreviewReadyState(const QStringList& fileNames);
@@ -131,6 +134,7 @@ private:
     QTabWidget* m_invoiceTabs = 0;
     InvoiceProcessingAnalysisPanel* m_invoicePanel = nullptr;
     InvoiceProcessingPdfPanel* m_invoicePdfPanel = nullptr;
+    PayslipPanel* m_payslipPanel = nullptr;
     InvoiceTurnoverPanel* m_invoiceTurnoverPanel = nullptr;
     WorkAuthorization* m_invoiceAuthorization = nullptr;
     quint64 m_invoiceImportSequence = 0;
