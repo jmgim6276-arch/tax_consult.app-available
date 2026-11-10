@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-10 Production payroll module deployed; client package still pending
+
+Documentation checkpoint: `checkpoint/20261110-unified-backend-status`. Base/document rollback: `4270a97f351f120bccc3e00c5507642d2aeac3ef`; product source remains that same commit, with no rebuild or package delivery in this documentation stage. [Draft PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195) remains the unified candidate.
+
+The backend owner completed the authorized module deployment to the existing https://scm.uf-tree.com service: remote source `43ad48661b897c051b9962824b4863c6a67e8eae`, local `a705288821f39e764312d2ca25f5d089f7f6b95b`, tree `0363aa6216817f7e5595cf71b44e144c9407a12f`. Owner reports migrations 0001-0006 complete, approved/probe/send false, worker/timer not enabled, and Grant/SenderRevision/Batch/Attempt all empty. Production rollback evidence is retained by the owner at `/root/scm-payroll-backup-20261110`; this is not a client package path.
+
+Coordinator independently checked public HTTPS with normal TLS validation: health 200/status ok and anonymous payroll status 401. The client agent additionally verified old anonymous session 401, admin login 200, and both payroll admin entrances redirecting anonymous users (six checks total), with receipt `C:/Users/22865/Documents/paseo/artifacts/payslip-scm-module-20261110/after-235be47776.json`. Its first TLS timeout/SSH disconnect and successful unchanged retry are preserved separately. Anonymous endpoint checks do not prove authenticated customer use or email delivery.
+
+The earlier production 404 record below is historical. Real SMTP verification, controlled delivery, operator configuration, quotas and customer grant decisions remain pending; no sending is enabled. Backend final Linux evidence is 225 total: 223 passed and two Windows-only skips, not 225 passed. Client Spec/hosted CI limitations are not erased by backend deployment. Full ZIP and installer remain unbuilt; old packages are unchanged. Next: finish fixed client integration runtime verification and packaging, resolve pending invoice scope, and obtain the backend owner's final deployment receipt. No new workflow rule.
+
 ## 2026-11-10 Unified test integration preflight (not delivered)
 
 Checkpoint: `checkpoint/20261110-unified-preflight`. Base and source rollback: `ef561eb3199b870ccf4cfa840bd31b738367db06`. This isolated integration combines report source `a13096cb0230900a3a59e901385cadf015e02f6e` with payslip source `8f341898556370ca232fef8ca8fb41034875f22d` ([PR194](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/194)), preserving the desktop baseline. Tasks: [Issue125](https://github.com/jmgim6276-arch/caishui-suiyue/issues/125), [Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126).
