@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-10 Unified 0.4.5.1110 reference UI test delivery
+
+Documentation checkpoint `checkpoint/20261110-unified-reference-delivery`; base/document rollback `34712edb6584168c0580f47d9e1a4daa96df7d31`. Product remains that source/checkpoint/20261110-unified-payslip-reference-source; this stage only archives recipe and actual delivery. [Draft PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195), not main-merged.
+
+Current complete candidate `Caishui_20261110_unified_reference_01`, 5792files, manifest `66c15cf0df141dd19b35601812c62a7950fe0b7d1354817b47e15c0a9a41d393`, EXE `2e4e930ef5ea8615ff061914ca114fc60aaa901aa92296cd1cd93b810dcbcbf7`. Desktop `C:/Users/22865/Desktop/Caishui-Test-0.4.5.1110` has ZIP/Setup/instructions/local shortcut. [Complete identities and evidence](unified-reference-delivery-20261110.md). Formal HTTPS build/root launcher rebuilt; before/after5792 and no-extra checks passed, root/main health0 and wrong-version21, integrated native panel36/package Python worker15 passed. ZIP all members+manifest verified; Setup compiler and payload verification passed, actual install/uninstall not run.
+
+Only user-approved payslip reference UI changes are new: simplified controls, one display/attachment column selection, exact empty display name, original XLS/empty-sheet handling. Other modules retain0.4.4.1110, with new invoice/OFD still excluded. This is not every outstanding agent project. Module visual-role/execution gaps, original service timing failure, strict Check input clearing and business Spec refusal remain documented. Source CI42816651739/job129831315368 failure/no steps or logs; doc head checked separately, no cloud pass claim.
+
+Six controlled real sends are a separate backend/client operation, not initiated or validated by this package. No normal-customer sending or inbox-receipt claim. All old packages/ZIP/installers retained; full rollback0.4.4.1110 complete02/source d77f2a8/manifest6ad858… remains. Next: user tests the new fixed UI, separately finish controlled sending evidence. No cleanup, main merge or new workflow rule.
+
 ## 2026-11-10 Payslip reference UI unified candidate 0.4.5.1110
 
 Checkpoint `checkpoint/20261110-unified-payslip-reference-source`; base/source rollback `74d6257184a5aec0d88497fa3b04441568ccc2c6`. Integrates only the six private payslip product files and four tests from product `58133f20c85b851462a224c2fa16abfc87f197b7`, documented at `44e67d5523ab31c3942d958d6e9d7a53f15fecc6` / [PR196](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/196). User approved the simplified screenshot-led UI, one shared display/attachment column selection, unchanged XLS import and optional empty display name. No new invoice/OFD or unrelated pending module is added.
