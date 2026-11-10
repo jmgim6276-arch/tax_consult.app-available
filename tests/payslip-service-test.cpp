@@ -52,6 +52,15 @@ private slots:
         QCOMPARE(Events()["commits"].toInt(),before["commits"].toInt());
         QCOMPARE(Events()["status404"].toInt()-before["status404"].toInt(),2);
     }
+    void emptyDisplayNameSurvivesSubmitRecoverAndBinding(){
+        QTemporaryDir root;QJsonObject draft;QJsonValue id;
+        {PayslipAccountService service(client.data(),origin,root.path());QVERIFY(Call(service,"status"));draft=Draft("");
+            QVERIFY(Call(service,"submit",draft));QVERIFY2(error.isEmpty(),qPrintable(error));id=result["id"];QCOMPARE(result["displayName"].toString(),QString());}
+        {PayslipAccountService service(client.data(),origin,root.path());QVERIFY(Call(service,"recover"));QVERIFY2(error.isEmpty(),qPrintable(error));QCOMPARE(result["id"].toString(),id.toString());
+            QVERIFY(Call(service,"bind-draft",draft));QVERIFY2(error.isEmpty(),qPrintable(error));QVERIFY(result["originalDraftLoaded"].toBool());
+            QVERIFY(Call(service,"cancel",{{"confirmed",true},{"expectedRevision",result["revision"]}}));QVERIFY(error.isEmpty());
+            QVERIFY(Call(service,"close",{{"confirmed",true}}));QVERIFY(error.isEmpty());}
+    }
     void submitReplayRecoverAndCancel(){
         QTemporaryDir root;QJsonObject submitted;QJsonObject draft;
         {PayslipAccountService service(client.data(),origin,root.path());QVERIFY(Call(service,"status"));QVERIFY(error.isEmpty());QVERIFY(result["available"].toBool());const auto runName=QString::fromLocal8Bit(qgetenv("PAYSLIP_HTTP_RUN_NAME"));draft=Draft(runName.isEmpty()?QString("ordinary"):runName);

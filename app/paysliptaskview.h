@@ -105,6 +105,7 @@ private:
         pause->setEnabled(Allowed()&&automatic);details->setEnabled(active&&table->rowCount()>0);
         retry->setVisible(active);close->setVisible(active);retry->setEnabled(enabled&&CanRetry()&&!Selected().isEmpty());close->setEnabled(enabled&&CanClose());
         original->setVisible(NeedsOriginalDraft());original->setEnabled(enabled&&valid&&NeedsOriginalDraft());
+        setVisible(active||working);query->setVisible(active);pause->hide();
         table->setEnabled(enabled);retry->setToolTip(CanRetry()?QStringLiteral("仅允许重试明确失败且后台允许重试的项目。"):QStringLiteral("须保留原批冻结内容并核对后重试；恢复查询不会重新生成或发送附件。"));
     }
     void Notify(){Refresh();if(changed)changed(snapshot);}

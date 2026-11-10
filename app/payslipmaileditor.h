@@ -9,10 +9,10 @@ public:
     QPlainTextEdit* body;
 
     static QString DefaultSubject() {
-        return QStringLiteral("（公司名称）（工资所属月份）工资条 — （姓名）");
+        return QStringLiteral("**公司（工资所属月份）工资条 — （姓名）");
     }
     static QString DefaultBody() {
-        return QStringLiteral("尊敬的（姓名）：\n    您好！\n    附件为您（工资所属月份）的工资条，请及时查收。为保障个人隐私及公司信息安全，请妥善保管相关内容，切勿向任何第三方透露工资条具体数据及敏感信息，并遵守公司保密制度。\n    若对工资明细存在疑问或需进一步咨询，请联系本公司人事或财务。\n    祝您工作顺利！\n    （公司名称）人力资源部");
+        return QStringLiteral("尊敬的（姓名）：\n    您好！\n    附件为您（工资所属月份）的工资条，请及时查收。为保障个人隐私及公司信息安全，请妥善保管相关内容，切勿向任何第三方透露工资条具体数据及敏感信息，并遵守公司保密制度。\n    若对工资明细存在疑问或需进一步咨询，请联系本公司人事或财务。\n    祝您工作顺利！\n    **公司 人力资源部");
     }
     static QString Normalize(QString value) {
         return value.replace("\r\n", "\n").replace('\r', '\n');
@@ -22,7 +22,6 @@ public:
         const QString clean=value.trimmed();
         for (QChar c:value) if(c.category()==QChar::Other_Control||c.category()==QChar::Separator_Line||c.category()==QChar::Separator_Paragraph)
             return QStringLiteral("发件显示名称不能包含换行或控制字符。");
-        if(clean.isEmpty()) return QStringLiteral("请填写发件显示名称。");
         if(Count(clean)>40) return QStringLiteral("发件显示名称超过40字，请缩短。");
         return {};
     }
@@ -46,7 +45,7 @@ public:
         }
         const QString tail=input.mid(pos); out+=tail;
         QString syntax=input; syntax.remove(token);
-        if(syntax.contains('{')||syntax.contains('}')||QRegularExpression(QStringLiteral("[（(](?:姓名|工资所属月份|公司名称)")).match(syntax).hasMatch()) { *error=QStringLiteral("变量括号不完整，请使用插入变量。"); return input; }
+        if(syntax.contains('{')||syntax.contains('}')||QRegularExpression(QStringLiteral("[（(](?:姓名|工资所属月份|公司名称)")).match(syntax).hasMatch()) { *error=QStringLiteral("变量括号不完整，请核对姓名或工资所属月份的括号。"); return input; }
         if(singleLine&&(out.contains('\n')||out.contains('\r')))
             *error=QStringLiteral("邮件标题替换后不能包含换行。");
         else if(Controls(out,singleLine)) *error=label+QStringLiteral("替换后不能包含控制字符。");
@@ -57,12 +56,9 @@ public:
     explicit PayslipMailEditor(QWidget* parent=nullptr):QWidget(parent) {
         setObjectName("payslipMailEditor");
         auto* root=new QVBoxLayout(this); root->setContentsMargins(0,0,0,0);
-        auto* identity=new QFormLayout;
-        displayName=new QLineEdit(this); displayName->setObjectName("payslipDisplayName");
-        displayName->setPlaceholderText(QStringLiteral("由您填写，例如：示例公司人事部（最多40字）"));
-        identity->addRow(QStringLiteral("发件显示名称"),displayName);
-        company=new QLineEdit(this); company->setObjectName("payslipCompany"); company->setMaxLength(120);
-        identity->addRow(QStringLiteral("公司名称"),company); root->addLayout(identity);
+        // Retain draft fields for older task binding; identity is edited only in settings.
+        displayName=new QLineEdit(this); displayName->setObjectName("payslipDisplayName");displayName->hide();
+        company=new QLineEdit(this);company->setObjectName("payslipCompany");company->hide();
         heading=new QGridLayout; root->addLayout(heading);
         monthLabel=new QLabel(QStringLiteral("工资所属月份"),this);
         month=new QDateEdit(QDate::currentDate().addMonths(-1),this); month->setObjectName("payslipMonth");
@@ -83,15 +79,8 @@ public:
         bodyCount=new QLabel(this);bodyCount->setObjectName("payslipBodyCount");bodyTools->addWidget(bodyCount);bodyTools->addStretch();
         bodyReset=new QPushButton(QStringLiteral("恢复正文"),this);bodyReset->setObjectName("payslipResetBody");
         bodyReset->setToolTip(QStringLiteral("将邮件正文恢复为默认模板"));bodyTools->addWidget(bodyReset);root->addLayout(bodyTools);
-        auto* variables=new QHBoxLayout;
-        auto* note=new QLabel(QStringLiteral("逐人替换变量："),this);variables->addWidget(note);
-        const QStringList keys{QStringLiteral("姓名"),QStringLiteral("工资所属月份"),QStringLiteral("公司名称")};
-        for(int i=0;i<keys.size();++i) {
-            const QString value=QStringLiteral("（%1）").arg(keys[i]);auto* b=new QPushButton(value,this);
-            b->setObjectName(QString("payslipInsertVariable%1").arg(i));b->setToolTip(QStringLiteral("插入到最近编辑的标题或正文光标处"));variables->addWidget(b);
-            connect(b,&QPushButton::clicked,this,[this,value]{if(editingSubject){subject->insert(value);subject->setFocus();}else{body->insertPlainText(value);body->setFocus();}});
-        }
-        variables->addStretch();root->addLayout(variables);
+        auto* note=new QLabel(QStringLiteral("发送时，（姓名）替换为员工姓名，（工资所属月份）替换为所选月份；公司名称可直接编辑。"),this);
+        note->setWordWrap(true);root->addWidget(note);
         body=new QPlainTextEdit(DefaultBody(),this);body->setObjectName("payslipBody");
         body->setMinimumHeight(fontMetrics().lineSpacing()*6+16);root->addWidget(body,1);
         validation=new QLabel(this);validation->setObjectName("payslipMailValidation");validation->setWordWrap(true);validation->setTextFormat(Qt::PlainText);root->addWidget(validation);
@@ -102,7 +91,7 @@ public:
         connect(subjectReset,&QPushButton::clicked,this,[this]{Restore(true);});
         connect(bodyReset,&QPushButton::clicked,this,[this]{Restore(false);});
         connect(subjectHelp,&QPushButton::clicked,this,[this]{
-            QMessageBox::information(this,QStringLiteral("邮件变量与字数"),QStringLiteral("姓名、工资所属月份、公司名称会逐人替换。支持全角括号、半角括号和花括号。模板与替换后的标题最多50字、正文最多500字，空格、标点和换行均计数；超限会保留内容供您修改。"));
+            QMessageBox::information(this,QStringLiteral("邮件变量与字数"),QStringLiteral("姓名和工资所属月份会逐人替换，公司名称请直接编辑。支持全角括号、半角括号和花括号。模板与替换后的标题最多50字、正文最多500字，空格、标点和换行均计数；超限会保留内容供您修改。"));
         });
         Arrange();UpdateCounts();
     }
@@ -111,7 +100,7 @@ public:
         subject->setText(DefaultSubject());body->setPlainText(DefaultBody());
     }
     void SetIssues(const QStringList& issues) {
-        validation->setText(issues.isEmpty()?QStringLiteral("可逐人预览邮件和附件，发送前会检查全部所选员工。"):issues.mid(0,4).join('\n'));
+        validation->setText(issues.mid(0,4).join('\n'));validation->setVisible(!issues.isEmpty());
         validation->setProperty("mailInvalid",!issues.isEmpty());
     }
 protected:

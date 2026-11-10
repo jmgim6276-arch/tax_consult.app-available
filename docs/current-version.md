@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-10 工资条参考页面整改源码候选
+
+模块检查点 `checkpoint/20261110-payslip-reference-source`，基线/源码回退 `74d6257184a5aec0d88497fa3b04441568ccc2c6`，目标 `integration/unified-test-20261110`，依赖 Draft PR195。[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126) 用户已确认精简参考布局、统一列选择、显示名可空和限定6封测试。实现/失败记录见[阶段说明](payslip-reference-20261110.md)。
+
+本轮源码定向验证：panel36、worker15、wire12通过；服务首轮19P/1F，原封不动的失败项重跑通过，完整复跑20P（`service-08f5a29640/qt.txt`）。原始XLS旧拒绝/新2人，6附件逐格核验通过；Qt实样无图加载通过。视觉与新完整包待验，真实邮件未发送。历史Spec拒绝/CI状态不由这些测试替代。
+
+Runtime unchanged: `d77f2a893cc3be9cf738193d44806ab34943737c`；当前唯一完整入口仍为下条0.4.4.1110/`Caishui_20261110_unified_test_02`，manifest `6ad8582e8d837ccac5fb5862b694ec149a6b19a460bf88482a7e9eb116ddde0d`，EXE `160bafd5f7f828b7c7f453c3e1fa49a2f8362dd1211f04c17ec9fb25b0ce8df8`。不修改旧包或统一版本号。下一步固定2图计划并核验、提交PR、配套后台空名及受控6封验证，再交协调构建；无main合并/客户发布/清理。无新流程规则。
+
 ## 2026-11-10 Unified 0.4.4.1110 test ZIP and Setup delivered
 
 Documentation checkpoint `checkpoint/20261110-unified-test-delivery`, base/document rollback `d77f2a893cc3be9cf738193d44806ab34943737c`. Runtime verified within the stated scope: that same product source, new complete `Caishui_20261110_unified_test_02`, 5792 files, manifest `6ad8582e8d837ccac5fb5862b694ec149a6b19a460bf88482a7e9eb116ddde0d`, EXE `160bafd5f7f828b7c7f453c3e1fa49a2f8362dd1211f04c17ec9fb25b0ce8df8`. [PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195) remains Draft, not merged.

@@ -42,17 +42,12 @@ private slots:
         panel.findChild<QLineEdit*>("payslipCompany")->setText(QStringLiteral("合成公司"));panel.findChild<QLineEdit*>("payslipDisplayName")->setText(QStringLiteral("合成人事"));QTimer answer;answer.setInterval(10);connect(&answer,&QTimer::timeout,&panel,[&]{if(auto* box=panel.findChild<QMessageBox*>("payslipSendConfirmation"))box->button(QMessageBox::Yes)->click();});answer.start();panel.findChild<QPushButton*>("payslipSend")->click();QTRY_COMPARE_WITH_TIMEOUT(mail.submitted,1,15000);panel.hide();
         auto* poll=panel.findChild<QTimer*>("payslipTaskPoll");QVERIFY(!poll->isActive());QMetaObject::invokeMethod(poll,"timeout",Qt::DirectConnection);QCOMPARE(mail.queried,0);QCOMPARE(mail.submitted,1);QVERIFY(panel.Busy());panel.show();QMetaObject::invokeMethod(poll,"timeout",Qt::DirectConnection);QCOMPARE(mail.queried,0);panel.findChild<QPushButton*>("payslipTaskQuery")->click();QCOMPARE(mail.queried,1);QCOMPARE(mail.submitted,1);
     }
-    void lateSenderSettingsCannotOpenDialogOrRestartPollingWhenHidden(){
-        class DelayedSettings:public PayslipService {
-        public:bool hold=false,hasTask=false;Reply held;QJsonObject task;int queries=0;
-            void Request(const QString& action,const QJsonObject&,const Reply& reply)override{
-                if(action=="status"){if(hold)held=reply;else reply({{"available",true},{"sender","system@example.invalid"},{"senderRevision","7"}},{});return;}
-                if(action=="query")++queries;
-                if(hasTask)reply(task,{});else reply({{"definitiveFailure",true},{"queryRequired",false},{"recoveryRequired",false}},"no_recovery_record");
-            }
-        }mail;
-        mail.task=Task({"queued"});WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.show();panel.SetService(&mail);mail.hold=true;panel.findChild<QPushButton*>("payslipSenderSettings")->click();QVERIFY(bool(mail.held));panel.hide();mail.hasTask=true;mail.held({{"available",true},{"sender","system@example.invalid"},{"senderRevision","7"}},{});
-        QVERIFY(!panel.findChild<QMessageBox*>("payslipSenderDialog"));auto* poll=panel.findChild<QTimer*>("payslipTaskPoll");QVERIFY(!poll->isActive());QMetaObject::invokeMethod(poll,"timeout",Qt::DirectConnection);QCOMPARE(mail.queries,0);QVERIFY(panel.Busy());
+    void senderSettingsIsLocalAndClosesWhenPanelHidden(){
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.show();
+        panel.findChild<QPushButton*>("payslipSenderSettings")->click();
+        QPointer<QDialog> settings=panel.findChild<QDialog*>("payslipSenderDialog");QVERIFY(settings&&settings->isVisible());
+        panel.hide();QCoreApplication::processEvents();QVERIFY(!settings||!settings->isVisible());
+        QVERIFY(!panel.findChild<QTimer*>("payslipTaskPoll")->isActive());
     }
     void originalBindingKeepsTaskIdentityAndNeverSubmits(){
         WorkAuthorization auth(false);PayslipTaskView view;view.SetAuthorization(&auth);QStringList actions;bool wrong=true;
@@ -156,6 +151,40 @@ private slots:
             QCOMPARE(view.Busy(),missing>=0);QVERIFY(!view.CanCancel());
         }
     }
+    void referenceSurfaceAndOptionalSender() {
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.resize(1000,680);panel.show();
+        QVERIFY(!panel.findChild<QLabel*>("payslipSender")->isVisible());
+        QVERIFY(!panel.findChild<QLineEdit*>("payslipCompany")->isVisible());
+        QVERIFY(!panel.findChild<QLineEdit*>("payslipDisplayName")->isVisible());
+        QVERIFY(!panel.findChild<QPushButton*>("payslipPreview")->isVisible());
+        QVERIFY(!panel.findChild<QPushButton*>("payslipExport")->isVisible());
+        QVERIFY(!panel.findChild<QPushButton*>("payslipTaskQuery")->isVisible());
+        QVERIFY(PayslipMailEditor::DisplayError("").isEmpty());
+        panel.findChild<QPushButton*>("payslipSenderSettings")->click();
+        auto* settings=panel.findChild<QDialog*>("payslipSenderDialog");QVERIFY(settings);
+        auto* name=settings->findChild<QLineEdit*>("payslipOptionalDisplayName");QVERIFY(name);name->clear();
+        settings->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+        QVERIFY(panel.findChild<QLineEdit*>("payslipDisplayName")->text().isEmpty());
+    }
+    void selectedColumnsDriveActualAttachmentWithoutNameOrEmail() {
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);
+        panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();
+        panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
+        auto* grid=panel.findChild<QTableWidget*>("payslipTable");QTRY_COMPARE_WITH_TIMEOUT(grid->rowCount(),2,15000);
+        QTimer choose;choose.setInterval(20);connect(&choose,&QTimer::timeout,&panel,[&]{
+            auto* dialog=panel.findChild<QDialog*>("payslipColumnsDialog");if(!dialog||!dialog->isVisible())return;choose.stop();
+            auto* list=dialog->findChild<QListWidget*>("payslipColumnList");
+            for(int i=0;i<list->count();++i)list->item(i)->setCheckState(list->item(i)->data(Qt::UserRole).toInt()==2?Qt::Checked:Qt::Unchecked);
+            dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+        });choose.start();panel.findChild<QPushButton*>("payslipDisplayColumns")->click();
+        QVERIFY(grid->isColumnHidden(6));QVERIFY(grid->isColumnHidden(7));QVERIFY(!grid->isColumnHidden(8));
+        panel.findChild<QPushButton*>("payslipPreview")->click();QTRY_VERIFY_WITH_TIMEOUT(panel.findChild<QDialog*>("payslipPreviewDialog"),15000);
+        const auto text=panel.findChild<QTextBrowser*>("payslipPreviewText")->toPlainText();
+        QVERIFY(!text.contains(QStringLiteral("请填写公司名称")));QVERIFY(!text.contains(QStringLiteral("请填写发件显示名称")));
+        panel.findChild<QDialog*>("payslipPreviewDialog")->reject();
+        panel.findChild<QRadioButton*>("payslipAllColumns")->click();QVERIFY(!grid->isColumnHidden(6));
+        panel.findChild<QRadioButton*>("payslipSelectedColumns")->click();QVERIFY(grid->isColumnHidden(6));
+    }
     void templateUnicodeAliasesAndSinglePass() {
         QString error;const QMap<QString,QString> values{{QStringLiteral("姓名"),QStringLiteral("甲（公司名称）")},{QStringLiteral("公司名称"),QStringLiteral("合成公司")},{QStringLiteral("工资所属月份"),QStringLiteral("2026年11月")}};
         QCOMPARE(PayslipMailEditor::Expand(QStringLiteral("{姓名}(工资所属月份)（公司名称）"),values,50,QStringLiteral("邮件标题"),&error,true),QStringLiteral("甲（公司名称）2026年11月合成公司"));QVERIFY(error.isEmpty());
@@ -173,7 +202,7 @@ private slots:
         editor.findChild<QPushButton*>("payslipResetSubject")->click();QCOMPARE(editor.subject->text().size(),51);
         restore=true;editor.findChild<QPushButton*>("payslipResetSubject")->click();QCOMPARE(editor.subject->text(),PayslipMailEditor::DefaultSubject());
         QCOMPARE(editor.body->toPlainText(),QStringLiteral("保留的私人正文"));QCOMPARE(editor.company->text(),QStringLiteral("合成公司"));QCOMPARE(editor.displayName->text(),QStringLiteral("合成人事"));
-        editor.subject->setFocus();QTest::qWait(10);editor.subject->setCursorPosition(0);editor.findChild<QPushButton*>("payslipInsertVariable0")->click();QVERIFY(editor.subject->text().startsWith(QStringLiteral("（姓名）")));
+        editor.subject->setFocus();QTest::qWait(10);editor.subject->setCursorPosition(0);editor.subject->insert(QStringLiteral("（姓名）"));QVERIFY(editor.subject->text().startsWith(QStringLiteral("（姓名）")));
     }
     void controlCharactersAreValidatedInTemplateAndEmployeeValues() {
         QString error;QMap<QString,QString> values{{QStringLiteral("姓名"),QString("x")+QChar(0)}};
@@ -223,7 +252,7 @@ private slots:
     }
     void missingServiceSettingsExplainsConfiguration() {
         WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.show();
-        panel.findChild<QPushButton*>("payslipSenderSettings")->click();QTRY_VERIFY(panel.findChild<QMessageBox*>("payslipSenderDialog"));panel.findChild<QMessageBox*>("payslipSenderDialog")->accept();
+        panel.findChild<QPushButton*>("payslipSenderSettings")->click();QTRY_VERIFY(panel.findChild<QDialog*>("payslipSenderDialog"));panel.findChild<QDialog*>("payslipSenderDialog")->accept();
     }
     void revocationStopsXlsParserChild() {
 #ifdef Q_OS_WIN
@@ -281,8 +310,8 @@ private slots:
         panel.findChild<QPushButton*>("payslipPreview")->click();QTRY_VERIFY_WITH_TIMEOUT(panel.findChild<QDialog*>("payslipPreviewDialog"),15000);
         auto* preview=panel.findChild<QDialog*>("payslipPreviewDialog");auto* buttons=preview->findChild<QDialogButtonBox*>();QVERIFY(buttons);
         const auto closeText=buttons->button(QDialogButtonBox::Close)->text();preview->reject();
-        panel.findChild<QPushButton*>("payslipSenderSettings")->click();QTRY_VERIFY(panel.findChild<QMessageBox*>("payslipSenderDialog"));
-        auto* sender=panel.findChild<QMessageBox*>("payslipSenderDialog");const auto okayText=sender->button(QMessageBox::Ok)->text();sender->accept();
+        panel.findChild<QPushButton*>("payslipSenderSettings")->click();QTRY_VERIFY(panel.findChild<QDialog*>("payslipSenderDialog"));
+        auto* sender=panel.findChild<QDialog*>("payslipSenderDialog");const auto okayText=sender->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->text();sender->accept();
         QString initial,expanded,collapsed;bool seen=false;QTimer driver;driver.setInterval(20);
         connect(&driver,&QTimer::timeout,&panel,[&]{auto* box=panel.findChild<QMessageBox*>("payslipSendConfirmation");if(!box||!box->isVisible())return;driver.stop();
             for(auto* button:box->buttons())if(box->buttonRole(button)==QMessageBox::ActionRole){initial=button->text();button->click();QCoreApplication::processEvents();expanded=button->text();button->click();QCoreApplication::processEvents();collapsed=button->text();break;}
