@@ -1,0 +1,10 @@
+{
+  "python": "existing packaged CPython 3.8 win32",
+  "wheels": [
+    {"name":"reportlab","version":"4.0.9","file":"reportlab-4.0.9-py3-none-any.whl","sha256":"c9656216321897486e323be138f7aea67851cedc116b8cc35f8ec7f8cc763538","license":"BSD","source":"https://pypi.org/project/reportlab/4.0.9/"},
+    {"name":"pypdf","version":"4.3.1","file":"pypdf-4.3.1-py3-none-any.whl","sha256":"64b31da97eda0771ef22edb1bfecd5deee4b72c3d1736b7df2689805076d6418","license":"BSD-3-Clause","source":"https://pypi.org/project/pypdf/4.3.1/"},
+    {"name":"chardet","version":"5.2.0","file":"chardet-5.2.0-py3-none-any.whl","sha256":"e1cf59446890a00105fe7b7912492ea04b6e6f06d4b742b2c788469e34c82970","license":"LGPL-2.1-or-later","source":"https://github.com/chardet/chardet/tree/5.2.0"}
+  ],
+  "reused": ["Pillow 10.4.0", "typing_extensions 4.13.2", "XlsxWriter 3.2.9"],
+  "distribution": "Keep each wheel's license and dist-info. Ship unmodified replaceable Python sources, including chardet LGPL license; add source URL and no restriction on replacement/debugging of these libraries. Load Windows SimSun at runtime; do not redistribute system font."
+}
