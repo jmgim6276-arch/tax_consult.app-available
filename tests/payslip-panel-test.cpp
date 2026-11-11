@@ -28,6 +28,49 @@ class PayslipPanelTest : public QObject {
         return {{"key","draft-key"},{"messages",messages},{"sender","system@example.invalid"},{"displayName",QStringLiteral("合成人事")}};
     }
 private slots:
+    void sendAvailabilityIsVisibleAndRefreshNeverSubmits(){
+        class StatusMail:public MockMail {
+        public:
+            bool ready=false;int statusCalls=0;
+            void Request(const QString& action,const QJsonObject& data,const Reply& reply)override{
+                if(action=="status"){++statusCalls;reply({{"available",ready},{"sender","private-sender@example.invalid"},{"senderRevision","mock-1"},{"message","private-sender@example.invalid"}},{});return;}
+                MockMail::Request(action,data,reply);
+            }
+        }mail;
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetService(&mail);panel.show();
+        auto* hint=panel.findChild<QLabel*>("payslipSendHint");auto* send=panel.findChild<QPushButton*>("payslipSend");auto* refresh=panel.findChild<QPushButton*>("payslipRefreshService");
+        QVERIFY(hint&&hint->isVisible());QVERIFY(!send->isEnabled());QVERIFY(hint->text().contains(QStringLiteral("暂不可用")));QVERIFY(!hint->text().contains("@"));
+        QVERIFY(refresh->isEnabled());mail.ready=true;refresh->click();QCOMPARE(mail.statusCalls,2);QCOMPARE(mail.submitted,0);
+        QVERIFY(hint->text().contains(QStringLiteral("先导入")));QVERIFY(!send->isEnabled());QVERIFY(panel.findChild<QLabel*>("payslipSender")->isHidden());
+        panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
+        QTRY_VERIFY_WITH_TIMEOUT(send->isEnabled(),15000);QCOMPARE(hint->text(),QStringLiteral("发送服务可用。"));
+        auto* subject=panel.findChild<QLineEdit*>("payslipSubject");auto* body=panel.findChild<QPlainTextEdit*>("payslipBody");auto* grid=panel.findChild<QTableWidget*>("payslipTable");
+        subject->setText(QStringLiteral("保留标题"));body->setPlainText(QStringLiteral("保留正文"));
+        panel.findChild<QRadioButton*>("payslipAllColumns")->setChecked(true);const int columnCount=grid->columnCount();
+        refresh->click();QCOMPARE(grid->rowCount(),2);QCOMPARE(grid->columnCount(),columnCount);QVERIFY(panel.findChild<QRadioButton*>("payslipAllColumns")->isChecked());QCOMPARE(subject->text(),QStringLiteral("保留标题"));QCOMPARE(body->toPlainText(),QStringLiteral("保留正文"));QCOMPARE(mail.submitted,0);
+        auth.Deny();QTRY_VERIFY_WITH_TIMEOUT(!send->isEnabled(),1500);QVERIFY(hint->text().contains(QStringLiteral("请登录")));QVERIFY(!refresh->isEnabled());QCOMPARE(mail.submitted,0);
+    }
+    void pendingServiceStatusRemainsDisabledAndDoesNotExposeSender(){
+        class PendingMail:public MockMail {
+        public:
+            Reply pending;
+            void Request(const QString& action,const QJsonObject& data,const Reply& reply)override{if(action=="status"){pending=reply;return;}MockMail::Request(action,data,reply);}
+        }mail;
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetService(&mail);panel.show();
+        auto* hint=panel.findChild<QLabel*>("payslipSendHint");auto* refresh=panel.findChild<QPushButton*>("payslipRefreshService");
+        QVERIFY(hint->text().contains(QStringLiteral("正在核对")));QVERIFY(!refresh->isEnabled());
+        mail.pending({},"network_error");QVERIFY(hint->text().contains(QStringLiteral("暂不可用")));QVERIFY(refresh->isEnabled());QCOMPARE(mail.submitted,0);
+    }
+    void staleServiceReplyCannotEnableNewAuthorization(){
+        class PendingMail:public MockMail {
+        public:
+            Reply pending;
+            void Request(const QString& action,const QJsonObject& data,const Reply& reply)override{if(action=="status"){pending=reply;return;}MockMail::Request(action,data,reply);}
+        }mail;
+        WorkAuthorization auth;auth.Grant({"purchase-sales-invoices"},60000);PayslipPanel panel;panel.SetAuthorization(&auth);panel.SetService(&mail);panel.show();
+        auth.Deny();auth.Grant({"purchase-sales-invoices"},60000);mail.pending({{"available",true},{"sender","old-account@example.invalid"},{"senderRevision","mock-1"}},{});
+        QVERIFY(!panel.findChild<QPushButton*>("payslipSend")->isEnabled());QVERIFY(!panel.findChild<QLabel*>("payslipSendHint")->text().contains(QStringLiteral("服务可用")));QCOMPARE(mail.submitted,0);
+    }
     void hiddenPanelStopsLocalWorkerBeforeAnyResultOrDialog(){
 #ifdef Q_OS_WIN
         QTemporaryDir runtime;QVERIFY(QDir().mkpath(runtime.filePath("runtime/python")));QVERIFY(QFile::copy(QCoreApplication::applicationFilePath(),runtime.filePath("runtime/python/python.exe")));
