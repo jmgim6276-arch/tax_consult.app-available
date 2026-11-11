@@ -36,9 +36,17 @@ int main(int argc,char** argv)
     if(simulatedDpi>=0)factors=DesktopDisplayPolicy::EffectiveMapMatches();
     else factors=!DesktopDisplayPolicy::Current().namedMap && qgetenv("QT_AUTO_SCREEN_SCALE_FACTOR")=="1";
     const bool passed=attributes && privateSafe && matrix && stylesheet && factors;
-    const QJsonObject result{{"passed",passed},{"simulatedNativeDpi",simulatedDpi},{"actualNativeObservation",NativeDisplayProbe::ToJson(actual)},
+    bool mismatchNotice=false;
+    {
+        const auto saved=DesktopDisplayPolicy::Current();
+        DesktopDisplayPolicy::Current().namedMap=true;DesktopDisplayPolicy::Current().effectiveMapVerified=false;
+        DesktopDisplayPolicy::MonitorChanges observe(&app);QMainWindow mismatch;
+        mismatch.show();app.processEvents();mismatchNotice=mismatch.statusBar()->currentMessage().contains(QString::fromUtf8("当前显示配置未能匹配"));
+        mismatch.close();DesktopDisplayPolicy::Current()=saved;
+    }
+    const QJsonObject result{{"passed",passed && mismatchNotice},{"mismatchNoticePassed",mismatchNotice},{"simulatedNativeDpi",simulatedDpi},{"actualNativeObservation",NativeDisplayProbe::ToJson(actual)},
         {"effectiveDpr",app.primaryScreen()->devicePixelRatio()},{"effectiveMapMatched",DesktopDisplayPolicy::Current().effectiveMapVerified},
         {"privacyNegativePassed",privateSafe},{"readabilityBudgetMatrix",matrix},{"immutableStyleSheet",stylesheet},
         {"diagnostic",snapshot},{"captures",0},{"scope",simulatedDpi==0?"Actual native OS observation; settings untouched":"Synthetic native-DPI observation on unchanged host; NOT actual Windows150/300"}};
-    const auto bytes=QJsonDocument(result).toJson();fwrite(bytes.constData(),1,bytes.size(),stdout);return passed?0:7;
+    const auto bytes=QJsonDocument(result).toJson();fwrite(bytes.constData(),1,bytes.size(),stdout);return passed && mismatchNotice?0:7;
 }

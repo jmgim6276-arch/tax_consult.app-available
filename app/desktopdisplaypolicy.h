@@ -91,6 +91,7 @@ class MonitorChanges : public QObject, public QAbstractNativeEventFilter {
 public:
     explicit MonitorChanges(QApplication* app) : QObject(app) {
         app->installNativeEventFilter(this);
+        app->installEventFilter(this);
         auto observe=[this](QScreen* screen) {
             connect(screen,&QScreen::logicalDotsPerInchChanged,this,[this](qreal){Schedule();});
             connect(screen,&QScreen::physicalDotsPerInchChanged,this,[this](qreal){Schedule();});
@@ -106,6 +107,13 @@ public:
 #else
         Q_UNUSED(message);
 #endif
+        return false;
+    }
+protected:
+    bool eventFilter(QObject* object,QEvent* event) override {
+        if(event->type()==QEvent::Show && Current().namedMap && !Current().effectiveMapVerified)
+            if(auto* window=qobject_cast<QMainWindow*>(object))
+                window->statusBar()->showMessage(QStringLiteral("当前显示配置未能匹配，请复制版本信息联系支持。"));
         return false;
     }
 private:
