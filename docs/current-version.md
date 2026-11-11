@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-11 工资条邮件发送部分用户验收通过
+
+文档检查点 `checkpoint/20261111-payslip-mail-partial-accepted`，base/文档回退 `a3005f3e0d55b71e8c03206e27e8040251135bf9`，仍属[PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195)/[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。本阶段只登记验收，产品源码仍 `34712edb6584168c0580f47d9e1a4daa96df7d31`，0.4.5.1110包/ZIP/Setup身份沿下条不变，无重编、重测、补发或新截图。
+
+工资条Agent会话01a162ad-1517-7df3-bf4f-2f8cf51aa973转达用户11/11确认：两个邮箱各收到3封，并确认工资条邮件发送项目部分验收通过。用户收件确认与服务器SMTP接受回执分列；不推断用户逐格检查附件或完成安装器验收。协调此前只读核实际脱敏凭证 `C:/Users/22865/Documents/paseo/artifacts/payroll-production-20261110/six-final-redacted-20261111.json`：三轮各accepted2，consumed/Attempt总6，未补发，空displayName成功。此流程使用正常客户端服务辅助器，不是生产EXE手点全流程。
+
+测试收尾已证实policy原字节恢复approved/probe/send=false，临时Grant禁用，lease idle、无SMTP子进程、窗口inactive/MainPID0，web active。该验收不表示常态发送已开放。用户新规则“发送资格与账号使用权限一致、无需独立开通”另阶段处理中，灰按钮原因提示亦待后续固定源码/验证；不可用本次部分验收覆盖其未完成状态。历史Spec/视觉角色/CI/安装器未验限制保留，不合main、不清理、不扩大发信授权。下一步完成已授权的统一资格及状态提示技术收尾，无需用户重复提供邮箱资料。无新增流程规则。
+
 ## 2026-11-10 Unified 0.4.5.1110 reference UI test delivery
 
 Documentation checkpoint `checkpoint/20261110-unified-reference-delivery`; base/document rollback `34712edb6584168c0580f47d9e1a4daa96df7d31`. Product remains that source/checkpoint/20261110-unified-payslip-reference-source; this stage only archives recipe and actual delivery. [Draft PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195), not main-merged.

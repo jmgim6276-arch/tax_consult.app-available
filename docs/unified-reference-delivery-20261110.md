@@ -27,6 +27,8 @@ Source34712 CI42816651739/job129831315368 is failure with no steps/log URL retur
 
 ## Backend and rollback
 
+2026-11-11 acceptance update: the payslip agent relayed the user's confirmation that both mailboxes received three messages each and that the email-sending portion was accepted. Coordinator read the final redacted receipt: six SMTP accepted across three rounds, six attempts, no extra attempts; policy restored, temporary grant disabled and all children exited. Inbox receipt is user-confirmed, distinct from server evidence. This is a limited normal-client-service helper test, not a manual production-EXE end-to-end or installer acceptance. Account-use/send eligibility unification and everyday sending operations remain separate pending work; package bytes are unchanged.
+
 SMTP connectivity, the empty-name server extension, limited six-attempt execution and customer receipts are backend-owned stages. Manifest serviceCommit15ba0ef is the previously independently verified production snapshot, clearly marked as such; later compatible server updates are recorded separately without rewriting this sealed package. Six real test emails are not counted as executed merely because the package is complete, and SMTP acceptance is distinct from inbox receipt.
 
 The old0.4.4.1110 complete02, ZIP/Setup and all earlier evidence remain. Runtime rollback uses that complete directory, source d77f2a893cc3be9cf738193d44806ab34943737c, manifest6ad8582e8d837ccac5fb5862b694ec149a6b19a460bf88482a7e9eb116ddde0d. Source baseline74d6257184a5aec0d88497fa3b04441568ccc2c6 remains available. No main merge, cleanup, automatic production sending or new workflow rule. Next: user tests this fixed UI package; backend controlled sending and real receipt remain separately evidenced.
