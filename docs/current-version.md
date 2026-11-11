@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-11 Unified 0.4.6.1111 Setup and ZIP delivered
+
+Documentation checkpoint `checkpoint/20261111-unified-daily-delivery`; base/document rollback `430eb49d3fdc9dd67932c6211c5489989d93fa1e`, runtime remains that product. [Delivery identities, validation and limitations](unified-daily-delivery-20261111.md). Complete02 manifest `434c1d353a4e7d5f5abea6400e4907f2e24a7af4bf087169ca13c439d42ccbc7`, 5792 files/noextras. Main EXE `632f8397eb97210cfa513c7c7aea9e92182ea16d842a783ef84086e9913d1357`. Desktop `C:/Users/22865/Desktop/Caishui-0.4.6.1111` contains customer-named Setup (255737622bytes, SHA d16283f8c9bbcd05215780a25ea845c9ea5f4904c82ce3f647867443e33f7323), ZIP (325642137bytes, SHA 3af3d9f9adf54ad71a4f4266212759d6aa6cc18b6781579e2d7d00a0924cdac9) and instructions.
+
+Actual new build0, root/main health0, wrong version21, worker15, integrated panel39/0skip, complete-package postcheck5792, ZIP5793 all hashes and NSIS compiler/payload checks passed. Pre-runtime assembly and client independent checks passed. Actual install/uninstall/clean Windows NOT RUN, existing installation untouched. Corrected stale inherited distribution text by rejecting initial01 and stopping only own incomplete installer; all rejected artifacts preserved. No extra SMTP or new images. Backend daily-enabled and independent normal-client status ready; six original user-confirmed emails unchanged. Source CI42953621690/job130303447024 did not execute, not green; documentation CI checked separately. PR195 still Draft and stacked on desktop dependency, not main. Next: user acceptance and separately authorized main-bound dependency review. Old packages retained; no new workflow rule.
+
 ## 2026-11-11 Unified customer handoff candidate 0.4.6.1111
 
 Checkpoint `checkpoint/20261111-unified-daily-source`; base/source rollback `5608a088efec1c6e998b5d256e3e14ebb424c2ec`. Runtime pending this checkpoint. User expanded scope to daily payroll sending and a complete customer Setup/ZIP, relayed by module owner; prepare a reviewable PR, do not merge main or publish an automatic-update channel. Existing 0.4.5.1110 package remains unchanged.
