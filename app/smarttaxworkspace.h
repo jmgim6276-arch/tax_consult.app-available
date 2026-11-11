@@ -70,6 +70,7 @@ public:
     void OpenLibraryArticle(const QString& id);
     void SetSearchQuery(const QString& query);
     void ShowHome();
+    void SetDisplayScale(qreal factor);
     void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
 
 signals:
@@ -103,6 +104,7 @@ private slots:
     void ToggleFavorite(int index);
 
 private:
+    qreal m_displayScale = 1;
     SmartTaxScenario CurrentScenario() const;
     QString RenderResult(const SmartTaxResult& result,const SmartTaxScenario* reportScenario=nullptr) const;
     void ShowError(const QString& message, const QString& field = QString());

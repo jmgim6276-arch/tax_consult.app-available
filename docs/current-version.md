@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-11 Automatic system DPI and maximized readability source candidate
+
+Checkpoint `checkpoint/20261111-display-system-readability`; base/source rollback `82323665dc80ee725ab12ab2d4ed6950c8568bec`. [Scope, evidence and limitations](desktop-system-display-20261111.md), [Issue123](https://github.com/jmgim6276-arch/caishui-suiyue/issues/123). Native Windows S is applied once; ordinary window1248×828 bounded to work area, maximized client-budget R1–1.5 for Qt UI stylesheet/fonts/navigation/24 proportional four-column cards, restored from original baselines. Manual scale controls/settings and the isolated NO-GO proxy architecture are absent. Root QObject/controller/auth ownership is preserved; exported document generation is unchanged.
+
+Qt5.9/MinGW production account-client Release build passed; native map/privacy/budget/style-negative6 passed. Product regression final evidence is being finalized before checkpoint submission; real Windows150/300, customer4K100, real IME/multiple screens/clean install remain UNKNOWN. This is not user acceptance of a newly delivered package. Existing delivered0.4.6.1111 source430eb49/complete02 manifest434c1d35/EXE632f8397 remains unchanged and excludes new OFD; no installer/ZIP or version bump here. Next: finish fixed-source tests/two-axis review and submit main-target PR; coordinator then integrates and builds a new complete OFD package. All earlier artifacts/failures retained; no new workflow rule.
+
 ## 2026-11-11 Client main merge completed; backend merge blocked separately
 
 [PR198](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/198) was merged under the user's explicit four-module authorization (including new invoice/OFD). Actual client main merge `e874ff5fe0756d432bd9f7a8fdadbae7f0ae965e`, checkpoint `checkpoint/20261111-main-accepted-four`; former main/rollback `9bd2876d1a47378ca1816c61d9fc931765371662`. Product app tree equals verified integration `2f24f5175940e845d65560f24af823c2560dad8d`; no post-verification product change. PR184/195/178 histories and integrated report/payslip products are included. Keep old branches/worktrees/packages/evidence. This closeout documentation checkpoint is `checkpoint/20261111-main-merge-record`, base/document rollback e874ff5; no new runtime build or package delivery in closeout.

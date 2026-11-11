@@ -35,6 +35,8 @@ int main(int argc, char* argv[])
     DesktopDisplayPolicy::Initialize();
 
     QApplication application(argc, argv);
+    DesktopDisplayPolicy::AfterApplication();
+    DesktopDisplayPolicy::MonitorChanges monitorChanges(&application);
     AdaptiveWindow::Policy displayPolicy(&application);
     qRegisterMetaType<AnalysisParameters>("AnalysisParameters");
     application.setApplicationName(QStringLiteral("财税分析工具"));
