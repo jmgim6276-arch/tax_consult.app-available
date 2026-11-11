@@ -34,7 +34,9 @@ public:
         grid=new QTableWidget(split);grid->setObjectName("payslipTable");grid->setAlternatingRowColors(true);grid->setSelectionBehavior(QAbstractItemView::SelectRows);grid->setSortingEnabled(false);grid->setMinimumHeight(100);split->addWidget(grid);
         auto* mailArea=new QWidget(split);auto* mail=new QVBoxLayout(mailArea);mail->setContentsMargins(0,0,0,0);auto* identity=new QHBoxLayout;mail->addLayout(identity);
         auto* settings=new QPushButton(QStringLiteral("发件邮箱设置"),mailArea);settings->setObjectName("payslipSenderSettings");identity->addWidget(settings);
-        sender=new QLabel(QStringLiteral("系统统一邮箱：尚未连接服务"),mailArea);sender->setObjectName("payslipSender");sender->setWordWrap(true);sender->setTextFormat(Qt::PlainText);sender->hide();identity->addStretch();
+        sender=new QLabel(QStringLiteral("系统统一邮箱：尚未连接服务"),mailArea);sender->setObjectName("payslipSender");sender->setWordWrap(true);sender->setTextFormat(Qt::PlainText);sender->hide();
+        sendHint=new QLabel(mailArea);sendHint->setObjectName("payslipSendHint");sendHint->setWordWrap(true);sendHint->setTextFormat(Qt::PlainText);identity->addWidget(sendHint,1);
+        refreshService=Button(identity,"刷新状态","payslipRefreshService");
         mailEditor=new PayslipMailEditor(mailArea);mail->addWidget(mailEditor,1);split->addWidget(mailArea);split->setStretchFactor(0,3);split->setStretchFactor(1,2);split->setCollapsible(0,false);split->setCollapsible(1,false);
         company=mailEditor->company;month=mailEditor->month;subject=mailEditor->subject;body=mailEditor->body;displayName=mailEditor->displayName;
         auto* notice=new QLabel(QStringLiteral("注意：支持.xls/.xlsx，文件不能加密；首行标题、一行一位员工，读取首个有效工作表。须包含姓名、邮箱列；所选列同步用于表格和工资条附件。"),this);notice->setObjectName("payslipImportNotice");notice->setWordWrap(true);root->addWidget(notice);
@@ -52,6 +54,7 @@ public:
         connect(display,&QPushButton::clicked,this,[this]{ChooseColumns(false);});
         connect(allColumns,&QRadioButton::toggled,this,[this](bool all){if(loading||OperationBusy()||book.isEmpty())return;++epoch;if(all){shown.clear();for(int i=0;i<Headers().size();++i)shown<<i;}else shown=customColumns;ApplyColumns();});
         connect(settings,&QPushButton::clicked,this,[this]{ShowSenderSettings();});
+        connect(refreshService,&QPushButton::clicked,this,[this]{CheckService(false);});
         connect(preview,&QPushButton::clicked,this,[this]{Preview();});connect(exportFiles,&QPushButton::clicked,this,[this]{Export();});connect(send,&QPushButton::clicked,this,[this]{Send();});
         connect(cancel,&QPushButton::clicked,task,[this]{task->Cancel();});
         connect(bind,&QPushButton::clicked,this,[this]{PrepareMail(true);});
@@ -93,13 +96,24 @@ private:
     }
     void StopWorker(){if(process){auto* old=process;process=nullptr;old->disconnect(this);old->kill();old->waitForFinished(1000);old->deleteLater();}CloseJob();}
     WorkAuthorization* auth=nullptr;QString runtime;PayslipService* service=nullptr;QJsonObject book;QList<int> columns,shown,customColumns;QRadioButton *allColumns,*selectedColumns;int nameColumn=-1,emailColumn=-1;bool loading=false,networkBusy=false,serviceReady=false,rebuilding=false;quint64 revision=0,loadedRevision=0;
-    QProcess* process=nullptr;QTemporaryDir staging;QPointer<QDialog> dialog;QTimer* timer;PayslipTaskView* task=nullptr;QTableWidget* grid;QComboBox* sheets;PayslipMailEditor* mailEditor;QLineEdit *company,*subject,*displayName;QString senderAddress,senderRevision;QDateEdit* month;QPlainTextEdit* body;QLabel *status,*sender;QPushButton *import,*clear,*preview,*exportFiles,*send,*cancel,*bind;
+    QProcess* process=nullptr;QTemporaryDir staging;QPointer<QDialog> dialog;QTimer* timer;PayslipTaskView* task=nullptr;QTableWidget* grid;QComboBox* sheets;PayslipMailEditor* mailEditor;QLineEdit *company,*subject,*displayName;QString senderAddress,senderRevision;QDateEdit* month;QPlainTextEdit* body;QLabel *status,*sender,*sendHint;QPushButton *import,*clear,*preview,*exportFiles,*send,*cancel,*bind,*refreshService;
     QPushButton* Button(QHBoxLayout* row,const char* label,const char* name){auto* b=new QPushButton(QString::fromUtf8(label),this);b->setObjectName(name);row->addWidget(b);return b;}
     bool Allowed() const{return auth&&auth->Allows("purchase-sales-invoices");}
     bool OperationBusy()const{return process||networkBusy||task->Working()||(task->Busy()&&!rebuilding);}
     QJsonObject Sheet() const{const auto all=book["sheets"].toArray();return sheets->currentIndex()>=0&&sheets->currentIndex()<all.size()?all[sheets->currentIndex()].toObject():QJsonObject();}
     QStringList Headers() const{QStringList h;for(const auto& v:Sheet()["headers"].toArray())h<<v.toString();return h;}
-    void Refresh(){const bool enabled=Allowed()&&!OperationBusy();import->setEnabled(enabled);clear->setEnabled(enabled&&!book.isEmpty());sheets->setEnabled(enabled);preview->setEnabled(enabled&&grid->rowCount()>0);exportFiles->setEnabled(enabled&&grid->rowCount()>0);send->setEnabled(enabled&&!task->Busy()&&!rebuilding&&serviceReady&&grid->rowCount()>0);cancel->setEnabled(task->CanCancel()&&!networkBusy&&!process);bind->hide();bind->setEnabled(enabled&&rebuilding&&task->CanBindOriginal()&&grid->rowCount()>0);task->setEnabled(Allowed()&&!process);grid->setEnabled(enabled);mailEditor->setEnabled(enabled);allColumns->setEnabled(enabled);selectedColumns->setEnabled(enabled);}
+    void Refresh(){const bool enabled=Allowed()&&!OperationBusy();import->setEnabled(enabled);clear->setEnabled(enabled&&!book.isEmpty());sheets->setEnabled(enabled);preview->setEnabled(enabled&&grid->rowCount()>0);exportFiles->setEnabled(enabled&&grid->rowCount()>0);send->setEnabled(enabled&&!task->Busy()&&!rebuilding&&serviceReady&&grid->rowCount()>0);cancel->setEnabled(task->CanCancel()&&!networkBusy&&!process);bind->hide();bind->setEnabled(enabled&&rebuilding&&task->CanBindOriginal()&&grid->rowCount()>0);task->setEnabled(Allowed()&&!process);grid->setEnabled(enabled);mailEditor->setEnabled(enabled);allColumns->setEnabled(enabled);selectedColumns->setEnabled(enabled);
+        refreshService->setEnabled(enabled&&!task->Busy()&&service);
+        const QString reason=!Allowed()?QStringLiteral("请登录具有票据处理使用权限的账号。"):
+            process?QStringLiteral("正在处理工资表，请稍候。"):
+            networkBusy?QStringLiteral("正在核对邮件服务或任务，请稍候。"):
+            rebuilding?QStringLiteral("请先完成原发送任务的核对。"):
+            task->Busy()?QStringLiteral("已有发送任务，请查看下方任务状态。"):
+            !serviceReady?QStringLiteral("发送服务暂不可用，请刷新状态；仍不可用请联系管理员。"):
+            grid->rowCount()==0?QStringLiteral("发送服务可用，请先导入工资表。"):
+            QStringLiteral("发送服务可用。");
+        sendHint->setText(reason);send->setToolTip(reason);
+    }
     void Error(const QString& text){status->setText(text);auto* box=new QMessageBox(QMessageBox::Warning,QStringLiteral("工资条处理未完成"),text,QMessageBox::Ok,this);box->setTextFormat(Qt::PlainText);box->setAttribute(Qt::WA_DeleteOnClose);box->open();dialog=box;}
     void Run(QJsonObject request,const std::function<void(const QJsonObject&)>& done){RunFrozen(request,Capture(),done);}
     void RunFrozen(QJsonObject request,const Snapshot& frozen,const std::function<void(const QJsonObject&)>& done){
