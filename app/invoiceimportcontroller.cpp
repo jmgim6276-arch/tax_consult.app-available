@@ -1,6 +1,7 @@
 #include "invoiceimportcontroller.h"
 
 #include "financialworkbook.h"
+#include "invoiceheaderpolicy.h"
 
 #include <QFileInfo>
 #include <QRegExp>
@@ -12,13 +13,6 @@
 namespace
 {
 const int kMaximumInvoiceRows = 200000;
-
-QString NormalizeHeader(QString value)
-{
-    value = value.trimmed().toLower();
-    value.remove(QRegExp(QStringLiteral("[\\s\\r\\n:：()（）_-]")));
-    return value;
-}
 
 QString NormalizeCompany(QString value)
 {
@@ -47,44 +41,7 @@ double ParseNumber(QString value)
 
 QString CanonicalField(const QString& header)
 {
-    const QString normalized = NormalizeHeader(header);
-    const QMap<QString, QStringList> aliases = {
-        { QStringLiteral("invoiceCode"), QStringList() << QStringLiteral("发票代码") },
-        { QStringLiteral("invoiceNumber"), QStringList() << QStringLiteral("发票号码") },
-        { QStringLiteral("digitalNumber"), QStringList() << QStringLiteral("数电发票号码") << QStringLiteral("全面数字化电子发票号码") },
-        { QStringLiteral("sellerTaxId"), QStringList() << QStringLiteral("销方识别号") << QStringLiteral("销售方纳税人识别号") },
-        { QStringLiteral("sellerName"), QStringList() << QStringLiteral("销方名称") << QStringLiteral("销售方名称") },
-        { QStringLiteral("buyerTaxId"), QStringList() << QStringLiteral("购方识别号") << QStringLiteral("购买方纳税人识别号") },
-        { QStringLiteral("buyerName"), QStringList() << QStringLiteral("购方名称") << QStringLiteral("购买方名称") },
-        { QStringLiteral("issueDate"), QStringList() << QStringLiteral("开票日期") << QStringLiteral("发票日期") },
-        { QStringLiteral("taxClassCode"), QStringList() << QStringLiteral("税收分类编码") },
-        { QStringLiteral("businessType"), QStringList() << QStringLiteral("特定业务类型") },
-        { QStringLiteral("productName"), QStringList() << QStringLiteral("货物或应税劳务名称") << QStringLiteral("商品名称") << QStringLiteral("项目名称") },
-        { QStringLiteral("specification"), QStringList() << QStringLiteral("规格型号") },
-        { QStringLiteral("unit"), QStringList() << QStringLiteral("单位") },
-        { QStringLiteral("quantity"), QStringList() << QStringLiteral("数量") },
-        { QStringLiteral("unitPrice"), QStringList() << QStringLiteral("单价") },
-        { QStringLiteral("amount"), QStringList() << QStringLiteral("金额") << QStringLiteral("不含税金额") },
-        { QStringLiteral("taxRate"), QStringList() << QStringLiteral("税率") << QStringLiteral("征收率") },
-        { QStringLiteral("taxAmount"), QStringList() << QStringLiteral("税额") },
-        { QStringLiteral("totalAmount"), QStringList() << QStringLiteral("价税合计") << QStringLiteral("含税金额") },
-        { QStringLiteral("source"), QStringList() << QStringLiteral("发票来源") },
-        { QStringLiteral("invoiceType"), QStringList() << QStringLiteral("发票票种") << QStringLiteral("发票类型") },
-        { QStringLiteral("status"), QStringList() << QStringLiteral("发票状态") },
-        { QStringLiteral("positive"), QStringList() << QStringLiteral("是否正数发票") },
-        { QStringLiteral("riskLevel"), QStringList() << QStringLiteral("发票风险等级") << QStringLiteral("风险等级") },
-        { QStringLiteral("issuer"), QStringList() << QStringLiteral("开票人") },
-        { QStringLiteral("remarks"), QStringList() << QStringLiteral("备注") }
-    };
-    for (QMap<QString, QStringList>::const_iterator field = aliases.constBegin(); field != aliases.constEnd(); ++field)
-    {
-        for (const QString& alias : field.value())
-        {
-            if (normalized == NormalizeHeader(alias))
-                return field.key();
-        }
-    }
-    return QString();
+    return InvoiceHeaderPolicy::Canonical(header);
 }
 
 struct LocatedSheet
@@ -105,7 +62,7 @@ LocatedSheet FindInvoiceSheet(const FinancialWorkbook& workbook)
         const FinancialWorksheet* sheet = workbook.SheetAt(sheetIndex);
         if (!sheet)
             continue;
-        const int rowLimit = qMin(sheet->lastRow(), 30);
+        const int rowLimit = qMin(sheet->lastRow(), InvoiceHeaderPolicy::MaximumHeaderRows());
         for (int row = 0; row < rowLimit; ++row)
         {
             QMap<QString, int> columns;
@@ -115,14 +72,8 @@ LocatedSheet FindInvoiceSheet(const FinancialWorkbook& workbook)
                 if (!field.isEmpty() && !columns.contains(field))
                     columns.insert(field, column);
             }
-            int score = columns.count();
-            if (sheet->Name().contains(QStringLiteral("信息汇总")))
-                score += 3;
-            if (columns.contains(QStringLiteral("amount"))
-                    && columns.contains(QStringLiteral("issueDate"))
-                    && (columns.contains(QStringLiteral("invoiceNumber"))
-                        || columns.contains(QStringLiteral("digitalNumber")))
-                    && score > best.score)
+            const int score = InvoiceHeaderPolicy::Score(columns.keys(),sheet->Name());
+            if (score > best.score)
             {
                 best.sheet = sheet;
                 best.headerRow = row;
@@ -156,7 +107,7 @@ bool LoadInvoiceFile(const QString& path,
         return false;
 
     const LocatedSheet located = FindInvoiceSheet(workbook);
-    if (!located.sheet || located.score < 8)
+    if (!located.sheet || located.score < InvoiceHeaderPolicy::MinimumScore())
     {
         errorMessage = QStringLiteral("%1 未找到包含发票号码、开票日期和金额的明细表")
                 .arg(QFileInfo(path).fileName());

@@ -724,12 +724,14 @@ void MainWindow::SetSidebarCollapsed(bool collapsed)
 }
 
 #ifdef CAISHUI_ACCOUNT_CLIENT
-void MainWindow::SetAccountClient(AccountClient* client)
+void MainWindow::SetAccountClient(AccountClient* client, PayslipService* payslipService)
 {
     QScrollArea* scroll = new QScrollArea(m_workspaceStack);
     scroll->setFrameShape(QFrame::NoFrame); scroll->setWidgetResizable(true);
     scroll->setWidget(new AccountWidget(client, scroll));
     m_accountPage = scroll; m_workspaceStack->addWidget(scroll);
+    if (auto* invoices = FindWorkspace("purchase-sales-invoices"))
+        invoices->SetPayslipService(payslipService);
     auto apply = [this]() {
         for (auto it = m_workspacePages.constBegin(); it != m_workspacePages.constEnd(); ++it) {
             const bool allowed = m_authorization && m_authorization->Allows(it.key());

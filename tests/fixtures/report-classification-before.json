@@ -1,0 +1,272 @@
+{
+  "financial-reversed-cells": {
+    "roles": [
+      "balance"
+    ],
+    "sheets": [
+      {
+        "name": "资产负债表",
+        "roles": [
+          "balance"
+        ],
+        "rows": 5,
+        "columns": 0
+      }
+    ],
+    "companies": [
+      "匿名甲企业"
+    ],
+    "companySources": [
+      {
+        "sheet": 0,
+        "company": "匿名甲企业"
+      }
+    ],
+    "issues": [],
+    "invoicePolicyVersion": 1,
+    "period": "2026年9月30日"
+  },
+  "invoice-boundary-dates-formulas": {
+    "roles": [
+      "invoice"
+    ],
+    "sheets": [
+      {
+        "name": "信息汇总表",
+        "roles": [
+          "invoice"
+        ],
+        "rows": 31,
+        "columns": 0
+      }
+    ],
+    "companies": [],
+    "companySources": [],
+    "issues": [
+      "工作表“信息汇总表”有公式缺少已保存的计算结果，请在Excel或WPS计算并保存后重新导入。"
+    ],
+    "invoicePolicyVersion": 1,
+    "period": "2026-09-30 ~ 2026-09-30",
+    "invoice": {
+      "sheet": "信息汇总表",
+      "sheetIndex": 0,
+      "rows": [
+        {
+          "buyerId": "own",
+          "sellerId": "other",
+          "buyerName": "匿名甲企业",
+          "sellerName": "匿名乙企业",
+          "date": "2026-09-30"
+        }
+      ],
+      "fingerprint": "7117cd784456751d885399b8548684f10419e9c2b9ceefd93c8c8a569ece77c5",
+      "score": 11,
+      "identityRows": [
+        {
+          "buyerId": "own",
+          "sellerId": "other",
+          "buyerName": "匿名甲企业",
+          "sellerName": "匿名乙企业",
+          "date": "2026-09-30"
+        }
+      ],
+      "sheetNames": [
+        "信息汇总表"
+      ],
+      "analysisSheetCount": 1,
+      "tables": [
+        {
+          "sheet": "信息汇总表",
+          "sheetIndex": 0,
+          "rows": [
+            {
+              "buyerId": "own",
+              "sellerId": "other",
+              "buyerName": "匿名甲企业",
+              "sellerName": "匿名乙企业",
+              "date": "2026-09-30"
+            }
+          ],
+          "fingerprint": "7117cd784456751d885399b8548684f10419e9c2b9ceefd93c8c8a569ece77c5",
+          "score": 11
+        }
+      ]
+    }
+  },
+  "header-after-boundary": {
+    "roles": [],
+    "sheets": [
+      {
+        "name": "信息汇总表",
+        "roles": [],
+        "rows": 32,
+        "columns": 0
+      }
+    ],
+    "companies": [],
+    "companySources": [],
+    "issues": [],
+    "invoicePolicyVersion": 1,
+    "period": "2026-09-01"
+  },
+  "sparse-physical-rows": {
+    "roles": [
+      "cashflow"
+    ],
+    "sheets": [
+      {
+        "name": "附件",
+        "roles": [
+          "cashflow"
+        ],
+        "rows": 101,
+        "columns": 0
+      }
+    ],
+    "companies": [],
+    "companySources": [],
+    "issues": [],
+    "invoicePolicyVersion": 1
+  },
+  "multi-sheet-company-conflict": {
+    "roles": [
+      "balance",
+      "profit",
+      "invoice"
+    ],
+    "sheets": [
+      {
+        "name": "资产负债表",
+        "roles": [
+          "balance"
+        ],
+        "rows": 5,
+        "columns": 0
+      },
+      {
+        "name": "利润表",
+        "roles": [
+          "profit"
+        ],
+        "rows": 2,
+        "columns": 0
+      },
+      {
+        "name": "信息汇总表",
+        "roles": [
+          "invoice"
+        ],
+        "rows": 31,
+        "columns": 0
+      }
+    ],
+    "companies": [
+      "匿名甲企业",
+      "匿名乙企业"
+    ],
+    "companySources": [
+      {
+        "sheet": 0,
+        "company": "匿名甲企业"
+      },
+      {
+        "sheet": 1,
+        "company": "匿名乙企业"
+      }
+    ],
+    "issues": [
+      "工作表“信息汇总表”有公式缺少已保存的计算结果，请在Excel或WPS计算并保存后重新导入。"
+    ],
+    "invoicePolicyVersion": 1,
+    "period": "2026-09-30 ~ 2026-09-30",
+    "invoice": {
+      "sheet": "信息汇总表",
+      "sheetIndex": 2,
+      "rows": [
+        {
+          "buyerId": "own",
+          "sellerId": "other",
+          "buyerName": "匿名甲企业",
+          "sellerName": "匿名乙企业",
+          "date": "2026-09-30"
+        }
+      ],
+      "fingerprint": "7117cd784456751d885399b8548684f10419e9c2b9ceefd93c8c8a569ece77c5",
+      "score": 11,
+      "identityRows": [
+        {
+          "buyerId": "own",
+          "sellerId": "other",
+          "buyerName": "匿名甲企业",
+          "sellerName": "匿名乙企业",
+          "date": "2026-09-30"
+        }
+      ],
+      "sheetNames": [
+        "信息汇总表"
+      ],
+      "analysisSheetCount": 1,
+      "tables": [
+        {
+          "sheet": "信息汇总表",
+          "sheetIndex": 2,
+          "rows": [
+            {
+              "buyerId": "own",
+              "sellerId": "other",
+              "buyerName": "匿名甲企业",
+              "sellerName": "匿名乙企业",
+              "date": "2026-09-30"
+            }
+          ],
+          "fingerprint": "7117cd784456751d885399b8548684f10419e9c2b9ceefd93c8c8a569ece77c5",
+          "score": 11
+        }
+      ]
+    }
+  },
+  "empty": {
+    "roles": [],
+    "sheets": [
+      {
+        "name": "空表",
+        "roles": [],
+        "rows": 0,
+        "columns": 0
+      }
+    ],
+    "companies": [],
+    "companySources": [],
+    "issues": [],
+    "invoicePolicyVersion": 1
+  },
+  "annual-quarterly": {
+    "roles": [
+      "profit",
+      "ledger"
+    ],
+    "sheets": [
+      {
+        "name": "利润表",
+        "roles": [
+          "profit"
+        ],
+        "rows": 3,
+        "columns": 0
+      },
+      {
+        "name": "科目余额表",
+        "roles": [
+          "ledger"
+        ],
+        "rows": 2,
+        "columns": 0
+      }
+    ],
+    "companies": [],
+    "companySources": [],
+    "issues": [],
+    "invoicePolicyVersion": 1,
+    "period": "2026年7月1日 ~ 2026年9月30日"
+  }
+}
