@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "captureOnly": true,
+  "planSha256": "a2507fcc14bda77835ed92931c08eee91bf49205366994212597e1dd3a65f143",
+  "images": {
+    "ready.png": "5901bfa85dcaeebcead1a8f14c25356d4d2aad2eca8c150d11296c89adb73efd",
+    "unavailable.png": "c24567d9591859b9a0bda8d4f4d7155a6dd0de66bdb0e7cdd13b7c2614327e48"
+  },
+  "source": "24c6274f86e3feda9fea9498421658bca67e0548",
+  "captureHead": "4e3cb413e4ad0dee61bddc6fb6f8c876bab4df96",
+  "authorReview": "pass",
+  "independentPixelReview": "pass",
+  "reviewRole": "inspect_payroll_sample; reused; not fresh; not blind; independent of author",
+  "scope": "1000x680 DPR1 synthetic service states only; no SMTP, no business Spec, no end-to-end",
+  "previousImages": 22,
+  "newImages": 2,
+  "totalImages": 24,
+  "packageBeforeAfter": "fixed 0.4.5.1110 manifest66c15cf;5792;no extra files;both passed",
+  "abortedPreflight": "old0.4.4 read-only verifier stopped before capture; empty evidence directory c18b15be retained"
+}

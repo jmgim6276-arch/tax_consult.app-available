@@ -2,9 +2,11 @@
 
 ## 2026-11-11 工资条发送状态提示候选
 
+最终图证文档检查点 `checkpoint/20261111-payslip-send-state-evidence`，文档base/回退 `4e3cb413e4ad0dee61bddc6fb6f8c876bab4df96`，产品仍24c6274。[PR197](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/197)固定2图已通过作者及复用inspect_payroll_sample的有限像素复核：[原图与哈希](evidence/payslip-send-state-20261111/review.json)。该角色非fresh、非盲审；仅匿名1000×680/DPR1 mock状态，不替代业务Spec或正式SMTP端到端。总截图24，不重拍。无图预检及capture-only的0.4.5全5792/noextra前后通过，外层固定计划SHA a2507fcc14bda77835ed92931c08eee91bf49205366994212597e1dd3a65f143及11输入前后验证通过。旧0.4.4只读预检因长时间未进展终止自建验证器，未截图，失败目录保留，不称通过。head4e3cb413的云run42952265675/job130299072837为failure、steps=null，不声称CI通过。新客户包待协调整合，下一步核新包完整身份和后台正式启用回执。
+
 文档检查点 `checkpoint/20261111-payslip-send-state-record`，产品源码 `24c6274` / `checkpoint/20261111-payslip-send-state`，基线及源码回退 `5608a088efec1c6e998b5d256e3e14ebb424c2ec`，目标 `integration/unified-test-20261110`，依赖 PR195。用户已验收原6封并明确授权常态发送和完整客户包；本私有UI阶段不启后台、不发邮件、不合main。后台由服务负责人独占，新0.4.6.1111完整包由协调构建。
 
-发送按钮旁显示账号、处理中、原任务、服务不可用、待导入和服务可用状态。刷新只查询服务和恢复原任务，不新建发送，不清空工资表、列选择或模板，不显示发件邮箱身份。最终panel39P，证据 `C:/Users/22865/Documents/paseo/artifacts/payslip-send-state-82d77409/qt.txt`；早期38P保留。文档门禁9文档196链接10锚点通过。匿名1000×680无图预检及2张图待核，不预称视觉通过。
+发送按钮旁显示账号、处理中、原任务、服务不可用、待导入和服务可用状态。刷新只查询服务和恢复原任务，不新建发送，不清空工资表、列选择或模板，不显示发件邮箱身份。最终panel39P，证据 `C:/Users/22865/Documents/paseo/artifacts/payslip-send-state-82d77409/qt.txt`；早期38P保留。源码阶段文档门禁9文档196链接10锚点通过，图证阶段另核。匿名1000×680无图预检及2张图已按上段限定范围核验。
 
 Runtime unchanged: `34712edb6584168c0580f47d9e1a4daa96df7d31`，现0.4.5.1110 manifest `66c15cf0df141dd19b35601812c62a7950fe0b7d1354817b47e15c0a9a41d393`。完整包、旧测试和失败凭证保留。源码提交原计划写入本段时替换未命中，文档未进入该提交，本独立文档检查点补记，不改写历史。下一步固定图证、PR核验和协调打包；无新流程规则。
 
