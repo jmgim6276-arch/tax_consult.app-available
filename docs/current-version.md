@@ -1,5 +1,15 @@
 # 当前版本与下次续做
 
+## 2026-11-11 Unified customer handoff candidate 0.4.6.1111
+
+Checkpoint `checkpoint/20261111-unified-daily-source`; base/source rollback `5608a088efec1c6e998b5d256e3e14ebb424c2ec`. Runtime pending this checkpoint. User expanded scope to daily payroll sending and a complete customer Setup/ZIP, relayed by module owner; prepare a reviewable PR, do not merge main or publish an automatic-update channel. Existing 0.4.5.1110 package remains unchanged.
+
+Integrates only panel and panel tests from product `24c6274f86e3feda9fea9498421658bca67e0548`, [PR197](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/197), evidence head `fcd46ed9b3a9ad623a255ce752bc283bfae2d747`. Visible send-state explanation and read-only refresh preserve imported rows, column selection and templates; sending authorization is unchanged. Module panel39 passed. Coordinator's independent Standards and narrowly scoped new-UI Spec reviews found no definite findings; neither replaces historical business Spec limitations. Two fixed anonymous images (cumulative24) passed author/reused-reviewer and coordinator pixel inspection; no new screenshots in integration. Source CI42952265675/job130299072837 failed without steps, not passed.
+
+Backend owner reports [PR142](https://github.com/jmgim6276-arch/caishui-suiyue/pull/142) production `a7bba0c5feacf81c33a47c9ca554cf32dff5367f`, approved/send true, probe false, bounded dispatcher and health timers active. Daily policy: 1000 items, 1MiB/file, 100MiB/batch, expanded4MiB/100entries, upload1800s, content7days, idempotency90days, global interval10s, claim120s. Two empty scheduled ticks and health passed; existing six accepted receipts unchanged. Coordinator read owner `daily-activation-20261111.json` and client `daily-independent-ready-60692681.json` under external payroll-production-20261110 artifacts: normal AccountClient/service status available/canSend true, public GET checks passed, no submission/extra email. This is not production EXE manual end-to-end acceptance. Owner retains exclusive production writes and shutdown/source rollback records. Backend Linux140 passed/2 skipped, stop7 passed; cloud jobs did not execute.
+
+Includes previously integrated desktop/report/payslip; new invoice/OFD remains excluded. Next: rebuild formal HTTPS main executable and launcher, verify new complete payload before/after runtime checks, create versioned ZIP/Setup and disclose actual installer verification. Preserve every previous package, failure and evidence; no new workflow rule.
+
 ## 2026-11-11 工资条邮件发送部分用户验收通过
 
 文档检查点 `checkpoint/20261111-payslip-mail-partial-accepted`，base/文档回退 `a3005f3e0d55b71e8c03206e27e8040251135bf9`，仍属[PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195)/[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。本阶段只登记验收，产品源码仍 `34712edb6584168c0580f47d9e1a4daa96df7d31`，0.4.5.1110包/ZIP/Setup身份沿下条不变，无重编、重测、补发或新截图。
