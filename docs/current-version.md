@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-11 工资条发送状态提示候选
+
+文档检查点 `checkpoint/20261111-payslip-send-state-record`，产品源码 `24c6274` / `checkpoint/20261111-payslip-send-state`，基线及源码回退 `5608a088efec1c6e998b5d256e3e14ebb424c2ec`，目标 `integration/unified-test-20261110`，依赖 PR195。用户已验收原6封并明确授权常态发送和完整客户包；本私有UI阶段不启后台、不发邮件、不合main。后台由服务负责人独占，新0.4.6.1111完整包由协调构建。
+
+发送按钮旁显示账号、处理中、原任务、服务不可用、待导入和服务可用状态。刷新只查询服务和恢复原任务，不新建发送，不清空工资表、列选择或模板，不显示发件邮箱身份。最终panel39P，证据 `C:/Users/22865/Documents/paseo/artifacts/payslip-send-state-82d77409/qt.txt`；早期38P保留。文档门禁9文档196链接10锚点通过。匿名1000×680无图预检及2张图待核，不预称视觉通过。
+
+Runtime unchanged: `34712edb6584168c0580f47d9e1a4daa96df7d31`，现0.4.5.1110 manifest `66c15cf0df141dd19b35601812c62a7950fe0b7d1354817b47e15c0a9a41d393`。完整包、旧测试和失败凭证保留。源码提交原计划写入本段时替换未命中，文档未进入该提交，本独立文档检查点补记，不改写历史。下一步固定图证、PR核验和协调打包；无新流程规则。
+
 ## 2026-11-11 工资条邮件发送部分用户验收通过
 
 文档检查点 `checkpoint/20261111-payslip-mail-partial-accepted`，base/文档回退 `a3005f3e0d55b71e8c03206e27e8040251135bf9`，仍属[PR195](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/195)/[Issue126](https://github.com/jmgim6276-arch/caishui-suiyue/issues/126)。本阶段只登记验收，产品源码仍 `34712edb6584168c0580f47d9e1a4daa96df7d31`，0.4.5.1110包/ZIP/Setup身份沿下条不变，无重编、重测、补发或新截图。
