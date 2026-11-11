@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "windowreadability.h"
 #include "reportcenterpage.h"
 #include "startupappearance.h"
 #include "adaptivewindow.h"
@@ -148,7 +149,7 @@ Dialog* CreateCalculatorDialog(QWidget* parent, WorkAuthorization* authorization
     return dialog;
 }
 
-QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style)
+QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style,qreal readability=1)
 {
     static const QMap<QString, QPair<ushort, QString>> icons = {
         {"smart-tax", {0xf1ec, "#1768B3"}},               // calculator
@@ -171,18 +172,19 @@ QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style
         color = color.lighter(150);
 
     QFont font(families.first());
-    font.setPixelSize(20);
+    font.setPixelSize(qRound(20*readability));
     QIcon result;
     // Keep a 24px logical box and sharp glyphs at common Windows scale factors.
     for (int scale : {1, 2, 3}) {
-        QPixmap pixmap(24 * scale, 24 * scale);
+        const int box=qRound(24*readability);
+        QPixmap pixmap(box * scale, box * scale);
         pixmap.setDevicePixelRatio(scale);
         pixmap.fill(Qt::transparent);
         QPainter painter(&pixmap);
         painter.setRenderHint(QPainter::TextAntialiasing);
         painter.setFont(font);
         painter.setPen(color);
-        painter.drawText(QRect(0, 0, 24, 24), Qt::AlignCenter, QString(QChar(icon->first)));
+        painter.drawText(QRect(0, 0, box, box), Qt::AlignCenter, QString(QChar(icon->first)));
         painter.end();
         // Explicit selected/active pixmaps prevent the style from recoloring them.
         result.addPixmap(pixmap, QIcon::Normal);
@@ -202,7 +204,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     setObjectName("mainWindow");
     setWindowTitle(QStringLiteral("凯旋创智财税专家"));
     setWindowIcon(StartupAppearance::WindowIcon());
-    AdaptiveWindow::Fit(this, QSize(1248, 828));
+    AdaptiveWindow::FitMainWindow(this);
 
     QWidget* centralWidget = new QWidget(this);
     centralWidget->setObjectName("appRoot");
@@ -365,7 +367,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     connect(m_reportCenterButton, &QPushButton::clicked, this, &MainWindow::ShowReportCenterPage);
     connect(m_accountButton, &QPushButton::clicked, this, &MainWindow::ShowAccountPage);
     connect(m_sidebarToggle, &QPushButton::clicked, this, [this]() {
-        SetSidebarCollapsed(m_sidebar->width() > 100);
+        SetSidebarCollapsed(!m_sidebarCollapsed);
     });
 
     if (m_moduleList->count() > 0)
@@ -376,6 +378,30 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
         m_headerSearch->hide();
         m_sidebar->hide();
     }
+    new WindowReadability::Policy(this,[this](qreal factor){ApplyReadabilityScale(factor);});
+}
+
+void MainWindow::ApplyReadabilityScale(qreal factor)
+{
+    m_sidebar->setFixedWidth(qRound((m_sidebarCollapsed?64:190)*factor));
+    m_sidebarToggle->setFixedSize(qRound(36*factor),qRound(36*factor));
+    m_sidebarResources->setFixedHeight(qRound(310*factor));
+    m_moduleList->setFixedHeight(qRound((m_moduleList->count()*54+8)*factor));
+    m_moduleList->setIconSize(QSize(qRound(24*factor),qRound(24*factor)));
+    for(int row=0;row<m_moduleList->count();++row) {
+        auto* item=m_moduleList->item(row);
+        const QString id=item->data(Qt::UserRole).toString();
+        const bool library=id=="tax-library" || id=="contract-library";
+        item->setSizeHint(QSize(0,qRound((library?56:54)*factor)));
+        item->setIcon(ModuleIcon(id,palette(),style(),factor));
+    }
+    for(auto* button:{m_reportCenterButton,m_accountButton}) {
+        button->setIconSize(QSize(qRound(24*factor),qRound(24*factor)));
+        button->setIcon(ModuleIcon(button==m_reportCenterButton?"report-center":"account",palette(),style(),factor));
+    }
+    if(auto* brand=findChild<QLabel*>("workspaceBrandIcon"))brand->setFixedWidth(qRound(36*factor));
+    if(auto* brand=findChild<QLabel*>("workspaceBrand"))brand->setMinimumWidth(qRound(145*factor));
+    if(m_smartTax)m_smartTax->SetDisplayScale(factor);
 }
 
 void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
@@ -519,7 +545,8 @@ void MainWindow::changeEvent(QEvent* event)
     if (event->type() == QEvent::PaletteChange && m_moduleList) {
         for (int row = 0; row < m_moduleList->count(); ++row) {
             QListWidgetItem* item = m_moduleList->item(row);
-            item->setIcon(ModuleIcon(item->data(Qt::UserRole).toString(), palette(), style()));
+            item->setIcon(ModuleIcon(item->data(Qt::UserRole).toString(), palette(), style(),
+                property("windowReadabilityFactor").isValid()?property("windowReadabilityFactor").toDouble():1));
         }
     }
 }
@@ -705,7 +732,9 @@ void MainWindow::UpdateSidebarResources(const QString& scenarioId)
 
 void MainWindow::SetSidebarCollapsed(bool collapsed)
 {
-    m_sidebar->setFixedWidth(collapsed ? 64 : 190);
+    m_sidebarCollapsed=collapsed;
+    const qreal factor=property("windowReadabilityFactor").isValid()?property("windowReadabilityFactor").toDouble():1;
+    m_sidebar->setFixedWidth(qRound((collapsed ? 64 : 190)*factor));
     for (const char* name : {"productName", "productDescription", "sidebarHint"})
         if (QLabel* label = m_sidebar->findChild<QLabel*>(name)) label->hide();
     for (int row = 0; row < m_moduleList->count(); ++row) {

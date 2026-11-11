@@ -201,8 +201,7 @@ public:
         const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
         if (!families.isEmpty()) m_iconFamily = families.first();
         setProperty("iconAvailable", !m_iconFamily.isEmpty());
-        // The reference artwork is 198x74 plus the one-pixel frame. Keep its
-        // native card size when the desktop window grows.
+        // The immutable 200x76 artwork canvas is scaled uniformly by R.
         setFixedSize(200,76);
         setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         setCursor(Qt::PointingHandCursor);
@@ -218,21 +217,27 @@ public:
         m_favorite->hide();
     }
     QToolButton* favoriteButton() const { return m_favorite; }
+    void SetDisplayScale(qreal factor) {
+        m_scale=factor;setFixedSize(qRound(200*factor),qRound(76*factor));
+        m_favorite->setFixedSize(qRound(54*factor),qRound(28*factor));
+        m_favorite->move(width()-qRound(64*factor),height()-qRound(37*factor));update();
+    }
 protected:
     void resizeEvent(QResizeEvent* event) override
     {
         QPushButton::resizeEvent(event);
-        m_favorite->move(width()-64, height()-37);
+        m_favorite->move(width()-qRound(64*m_scale), height()-qRound(37*m_scale));
     }
     void paintEvent(QPaintEvent*) override
     {
         QPainter painter(this);
+        painter.scale(m_scale,m_scale);
         painter.setRenderHint(QPainter::Antialiasing);
         static const QPixmap catalog(QStringLiteral(":/smart-tax/catalog-reference.jpg"));
         static const QPixmap retirement(QStringLiteral(":/smart-tax/retirement-normal.png"));
         if(!catalog.isNull()) {
             painter.setRenderHint(QPainter::SmoothPixmapTransform);
-            const QRect card=rect().adjusted(1,1,-1,-1);
+            const QRect card(1,1,198,74);
             QPainterPath shape;
             shape.addRoundedRect(QRectF(card),8,8);
             painter.setClipPath(shape);
@@ -259,14 +264,14 @@ protected:
         const QColor background = isDown() ? QColor("#DDEBFA") : underMouse() ? QColor("#EEF5FC") : QColor("#FFFFFF");
         painter.setBrush(background);
         painter.setPen(QPen(hasFocus() ? QColor("#1768B3") : QColor("#C7D9EE"), hasFocus() ? 2 : 1));
-        painter.drawRoundedRect(rect().adjusted(2,2,-2,-2), 9, 9);
+        painter.drawRoundedRect(QRect(2,2,196,72), 9, 9);
         QFont titleFont = font(); titleFont.setPixelSize(18); titleFont.setWeight(QFont::DemiBold);
         painter.setFont(titleFont); painter.setPen(QColor("#202127"));
-        painter.drawText(QRect(15,14,width()-29,40), Qt::AlignLeft|Qt::AlignTop|Qt::TextWordWrap, text());
+        painter.drawText(QRect(15,14,171,40), Qt::AlignLeft|Qt::AlignTop|Qt::TextWordWrap, text());
         if (!m_iconFamily.isEmpty()) {
             QFont iconFont(m_iconFamily); iconFont.setPixelSize(29);
             painter.setFont(iconFont); painter.setPen(m_color);
-            painter.drawText(QRect(width()-58,38,40,32), Qt::AlignCenter, QString(QChar(m_glyph)));
+            painter.drawText(QRect(142,38,40,32), Qt::AlignCenter, QString(QChar(m_glyph)));
         }
     }
     void keyPressEvent(QKeyEvent* event) override
@@ -292,6 +297,7 @@ private:
     const QColor m_color;
     const int m_index;
     bool m_keyboardFocus = false;
+    qreal m_scale = 1;
     QString m_iconFamily;
     QToolButton* m_favorite = nullptr;
 };
@@ -1599,6 +1605,14 @@ void SmartTaxWorkspace::ScrollToTop()
     });
 }
 
+void SmartTaxWorkspace::SetDisplayScale(qreal factor)
+{
+    m_displayScale=qBound(qreal(1),factor,qreal(1.5));
+    for(auto* button:m_categoryButtons)static_cast<CategoryButton*>(button)->SetDisplayScale(m_displayScale);
+    m_categoryGrid->setFixedWidth(qRound(872*m_displayScale));
+    FilterCategories();updateGeometry();
+}
+
 void SmartTaxWorkspace::FilterCategories()
 {
     // QGridLayout retains its previous row count after reflow. Recreate it so a
@@ -1606,8 +1620,8 @@ void SmartTaxWorkspace::FilterCategories()
     delete m_grid;
     m_grid=new QGridLayout(m_categoryGrid);
     m_grid->setContentsMargins(0,0,0,0);
-    m_grid->setHorizontalSpacing(24);
-    m_grid->setVerticalSpacing(27);
+    m_grid->setHorizontalSpacing(qRound(24*m_displayScale));
+    m_grid->setVerticalSpacing(qRound(27*m_displayScale));
     // Keep the reference catalog's four columns at every desktop density.
     // A smaller work area scrolls the existing canvas instead of stretching
     // the recorded card artwork across two wide columns.
