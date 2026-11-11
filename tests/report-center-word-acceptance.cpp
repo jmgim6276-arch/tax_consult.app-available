@@ -47,6 +47,7 @@ private slots:
         QVERIFY(!report->findChild<QComboBox*>("integratedFormat"));
         report->findChild<QCheckBox*>("reportInclude_equity")->setChecked(true);auto* owners=report->findChild<QTableWidget*>("integratedShareholders");
         static_cast<QDoubleSpinBox*>(owners->cellWidget(0,1))->setValue(60);static_cast<QDoubleSpinBox*>(owners->cellWidget(1,1))->setValue(40);
+        QTRY_VERIFY_WITH_TIMEOUT(!report->property("reportReadinessBusy").toBool(),60000);QVERIFY(report->findChild<QPushButton*>("integratedGenerate")->isEnabled());
         report->findChild<QPushButton*>("integratedGenerate")->click();QElapsedTimer htmlTimer;htmlTimer.start();
         while(htmlTimer.elapsed()<180000){QTest::qWait(30);
             if(auto* confirmation=window.findChild<QMessageBox*>("integratedPeriodConfirmation"))if(confirmation->isVisible())confirmation->done(QMessageBox::Yes);
@@ -58,7 +59,7 @@ private slots:
         QCOMPARE(chapterCount,9);QVERIFY(htmlBytes.contains(QStringLiteral("购买方名称").toUtf8()));
         QVERIFY(!htmlBytes.contains(QStringLiteral("原行列范围").toUtf8()));
         QString frozenWordHtml;QJsonArray frozenAppendix;
-        report->findChild<QPushButton*>("integratedGenerateWord")->click();QElapsedTimer timer;timer.start();
+        report->findChild<QRadioButton*>("integratedFormatWord")->setChecked(true);report->findChild<QPushButton*>("integratedGenerate")->click();QElapsedTimer timer;timer.start();
         while(timer.elapsed()<180000){
             QTest::qWait(30);
             for(auto* thread:report->findChildren<QThread*>())if(auto* job=dynamic_cast<IntegratedReportTask*>(thread))if(job->publishing&&!job->draft.document.isEmpty()){

@@ -20,6 +20,22 @@ from wsgiref.simple_server import make_server, WSGIRequestHandler
 
 from backend_test_support import protect_directory
 
+PAYROLL_STATUS_PATH = '/api/v2/payroll-mail/status'
+
+
+def request_fields_allowed(path, method, body, has_query, allowed, readonly_paths):
+    if path not in allowed:
+        return False
+    if path in readonly_paths and (method != 'GET' or body or has_query):
+        return False
+    if body:
+        try:
+            data = json.loads(body)
+        except (ValueError, UnicodeError):
+            return False
+        return isinstance(data, dict) and not (set(data) - allowed[path])
+    return True
+
 
 def configure(source, state):
     sys.path.insert(0, str(source / 'account-service'))
@@ -89,7 +105,8 @@ def serve(state, port):
     from django.contrib.auth import get_user_model
     from django.utils import timezone
     observed = {'requests': 0, 'unknown_json_fields': False, 'financial_marker_sent': False,
-                'paths': [], 'refresh_requests': 0, 'dropped_refresh_responses': 0, 'logged_values': False}
+                'paths': [], 'refresh_requests': 0, 'dropped_refresh_responses': 0, 'logged_values': False,
+                'payroll_status_requests': []}
     allowed = {'/api/v2/register': {'phone', 'password'},
                '/api/v2/login': {'phone', 'password', 'installation_id', 'device_secret', 'device_name', 'client_version'},
                '/api/v2/refresh': {'refresh_token'}, '/api/v2/logout': set(), '/api/v2/session': set(),
@@ -99,6 +116,8 @@ def serve(state, port):
     content_paths = {'/api/v2/content/public', '/api/v2/content/manifest'} | {
         '/api/v2/content/versions/' + str(pk) for pk in ContentPublication.objects.values_list('pk', flat=True)}
     allowed.update({path: set() for path in content_paths})
+    allowed[PAYROLL_STATUS_PATH] = set()
+    readonly_paths = content_paths | {PAYROLL_STATUS_PATH}
     drop_refresh = False
     drop_feedback = False
 
@@ -130,11 +149,11 @@ def serve(state, port):
         observed['requests'] += 1
         if path not in observed['paths']:
             observed['paths'].append(path)
-        observed['unknown_json_fields'] |= path not in allowed
-        if path in content_paths:
-            observed['unknown_json_fields'] |= environ.get('REQUEST_METHOD') != 'GET' or bool(body) or bool(environ.get('QUERY_STRING'))
-        if body:
-            observed['unknown_json_fields'] |= bool(set(json.loads(body)) - allowed.get(path, set()))
+        method = environ.get('REQUEST_METHOD')
+        has_query = bool(environ.get('QUERY_STRING'))
+        observed['unknown_json_fields'] |= not request_fields_allowed(path, method, body, has_query, allowed, readonly_paths)
+        if path == PAYROLL_STATUS_PATH:
+            observed['payroll_status_requests'].append({'method': method, 'body_bytes': len(body), 'has_query': has_query})
         observed['financial_marker_sent'] |= b'SYNTHETIC_FINANCE_DO_NOT_SEND' in body
         if path == '/api/v2/refresh':
             observed['refresh_requests'] += 1
@@ -237,6 +256,7 @@ def main():
                 'unknown_json_fields': True, 'financial_marker_sent': False}
             receipt.update(json_field_allowlist_verified=not observed['unknown_json_fields'],
                            no_financial_marker_sent=not observed['financial_marker_sent'],
+                           payroll_status_requests=observed.get('payroll_status_requests', []),
                            capture_count=len(list(state.glob('*.png'))))
             receipt['content_downloads_observed'] = sum(path.startswith('/api/v2/content/versions/') for path in observed.get('paths', []))
             # paths records distinct URLs, not the number of downloads/cache repairs.

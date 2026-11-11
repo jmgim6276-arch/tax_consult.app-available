@@ -201,9 +201,10 @@ public:
         const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
         if (!families.isEmpty()) m_iconFamily = families.first();
         setProperty("iconAvailable", !m_iconFamily.isEmpty());
-        setFixedHeight(76);
-        setMinimumWidth(170);
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        // The reference artwork is 198x74 plus the one-pixel frame. Keep its
+        // native card size when the desktop window grows.
+        setFixedSize(200,76);
+        setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         setCursor(Qt::PointingHandCursor);
         setFocusPolicy(Qt::StrongFocus);
         setAccessibleName(text() + QStringLiteral("，%1 个测算项目").arg(count));
@@ -235,8 +236,12 @@ protected:
             QPainterPath shape;
             shape.addRoundedRect(QRectF(card),8,8);
             painter.setClipPath(shape);
-            if(m_index==1 && !retirement.isNull())
-                painter.drawPixmap(card,retirement,retirement.rect());
+            painter.fillRect(card,Qt::white);
+            if(m_index==1 && !retirement.isNull()) {
+                QRect target(QPoint(),retirement.size().scaled(card.size(),Qt::KeepAspectRatio));
+                target.moveCenter(card.center());
+                painter.drawPixmap(target,retirement,retirement.rect());
+            }
             else {
                 static const int left[]={275,499,724,948};
                 static const int top[]={135,238,341,443,546,649};
@@ -985,6 +990,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_catalogStatus=Label(QStringLiteral("选择业务分类，进入对应测算。"),"smartTaxCatalogStatus",m_home);
     home->addWidget(m_catalogStatus);
     m_categoryGrid=new QWidget(m_home); m_categoryGrid->setObjectName("smartTaxCategoryGrid");
+    m_categoryGrid->setFixedWidth(4*200+3*24);
     m_grid=new QGridLayout(m_categoryGrid); m_grid->setContentsMargins(0,0,0,0); m_grid->setHorizontalSpacing(24); m_grid->setVerticalSpacing(27);
     for(const QString& title:groupNames) m_groupTitles<<Label(title,"smartTaxGroupTitle",m_categoryGrid);
     for(int index=0;index<categoryCount;++index) {
@@ -1008,7 +1014,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
         connect(favorite,&QToolButton::clicked,this,[this,index](){ToggleFavorite(index);});
     }
     home->addStretch(1);
-    home->addWidget(m_categoryGrid);
+    home->addWidget(m_categoryGrid,0,Qt::AlignHCenter);
     home->addStretch(1);
     QFrame* legacyTools=new QFrame(m_home);
     legacyTools->setObjectName("smartTaxLegacyTools");
@@ -1602,8 +1608,10 @@ void SmartTaxWorkspace::FilterCategories()
     m_grid->setContentsMargins(0,0,0,0);
     m_grid->setHorizontalSpacing(24);
     m_grid->setVerticalSpacing(27);
-    const int available=m_home->isVisible()?qMax(m_categoryGrid->width(),m_home->width()-172):872;
-    m_gridColumns=available>=820 ? 4 : available>=620 ? 3 : 2;
+    // Keep the reference catalog's four columns at every desktop density.
+    // A smaller work area scrolls the existing canvas instead of stretching
+    // the recorded card artwork across two wide columns.
+    m_gridColumns=4;
     for(int i=0;i<4;++i) m_grid->setColumnStretch(i,i<m_gridColumns?1:0);
     const QString query=m_search->text().trimmed();
     int shown=0;

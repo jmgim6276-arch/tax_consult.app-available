@@ -2,6 +2,7 @@
 #define REPORTBATCHIMPORT_H
 
 #include "wordrenderjob.h"
+#include "invoiceheaderpolicy.h"
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -21,7 +22,8 @@ public:
     static bool Run(QJsonObject request, const QString& runtime,
                     const std::shared_ptr<QTemporaryDir>& storage,
                     const std::function<bool()>& active,
-                    QJsonObject& result, QString& error) {
+                    QJsonObject& result, QString& error,
+                    const std::function<void(const QJsonObject&)>& progress = {}) {
         result=QJsonObject();error.clear();
         if(!storage||!storage->isValid()||!active()){
             error=QStringLiteral("资料导入已取消或临时目录不可用。");return false;
@@ -38,7 +40,9 @@ public:
             error=QStringLiteral("无法准备资料导入组件。");return false;
         }
         script.close();
+        request["invoicePolicy"]=InvoiceHeaderPolicy::ToJson();
         request["requestId"]=id;request["stagingParent"]=storage->path();request["runtimeRoot"]=runtime;
+        const QString progressPath=storage->filePath("progress-"+id+".json");request["progressPath"]=progressPath;
         const QByteArray input=QJsonDocument(request).toJson(QJsonDocument::Compact)+'\n';
         if(input.size()>1024*1024){error=QStringLiteral("资料选择超过支持范围。");return false;}
         QProcess process;WordRenderJob job(process);
@@ -55,6 +59,7 @@ public:
         QElapsedTimer elapsed;elapsed.start();QByteArray bytes;
         while(process.state()!=QProcess::NotRunning){
             process.waitForFinished(80);bytes+=process.readAllStandardOutput();process.readAllStandardError();
+            if(progress){QFile update(progressPath);if(update.open(QIODevice::ReadOnly)&&update.size()<8192){const auto state=QJsonDocument::fromJson(update.readAll()).object();if(state.value("requestId").toString()==id)progress(state);}}
             if(!active()||elapsed.elapsed()>180000||bytes.size()>4*1024*1024){
                 if(!job.Stop())storage->setAutoRemove(false);
                 error=QStringLiteral("资料导入已取消、超时或超过容量，请缩小导入范围。");return false;
