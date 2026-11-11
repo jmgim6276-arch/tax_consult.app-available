@@ -58,6 +58,16 @@ inline void FitInto(QWidget* window, const QSize& preferred, const QRect& area)
 }
 inline void Fit(QWidget* window, const QSize& preferred) { FitInto(window, preferred, AvailableClient(window)); }
 
+inline QSize MainWindowPreferred(const QSize& available)
+{
+    return QSize(1248,828).boundedTo(available);
+}
+inline void FitMainWindow(QWidget* window)
+{
+    const QRect area=AvailableClient(window);
+    FitInto(window,MainWindowPreferred(area.size()),area);
+}
+
 // Apply to all top-level Qt dialogs as well as the shell. This also covers
 // calculator dialogs that are created lazily after login. Screen coordinates
 // are Qt logical units: no hard-coded monitor resolution or DPI multiplier.

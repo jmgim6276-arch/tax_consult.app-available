@@ -81,12 +81,14 @@ private:
     void OpenReportEntry(const QString& moduleId, const QString& reportId);
     void SetSidebarCollapsed(bool collapsed);
     void UpdateSidebarResources(const QString& scenarioId);
+    void ApplyReadabilityScale(qreal factor);
 
 private:
     QListWidget* m_moduleList;
     QStackedWidget* m_workspaceStack;
     QFrame* m_sidebar = nullptr;
     QWidget* m_sidebarResources = nullptr;
+    bool m_sidebarCollapsed = false;
     QString m_sidebarScenarioId;
     QLabel* m_headerTitle = nullptr;
     QLineEdit* m_headerSearch = nullptr;
