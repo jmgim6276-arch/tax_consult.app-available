@@ -37,3 +37,11 @@
 客户端起点6bbf5f8a957a906555b1c5d0359504edb1b6433a（依赖PR201，运行源7f2d94f8），后台另从main07a7847开发，不借此宣称PR142回归已修复。生产集成必须保留现有a7bba0c工资模块，不能用旧main覆盖生产。测试包括204/新版本/同旧版/撤回/错误清缓存、渠道隔离、权限/CSRF、上传PE/大小/哈希、草稿下载拒绝、发布确认过期/并发及撤回旧链接。
 
 本地客户端44项协议断言通过；包含真实WinHTTP取消路径。第一轮测试运行器误用目标EXE名称，纠正为qmake实际release-protocol-test.exe后通过。第一次构建脚本被PowerShell执行策略阻止，没有编译；通过单次子进程ExecutionPolicy Bypass重跑，未修改机器执行策略。完整编译、后台联调、生产HTTPS和过渡安装包状态随阶段记录更新，不能将本地协议通过称为已上线。
+
+## 2026-11-12 固定源码验证结果
+
+客户端固定`8d0abc931bfc6c64ea3fd5dc95653963f6f01d04`，[PR202](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/202)叠PR201。最终44协议断言、11工作流测试、236文档链接/12锚点通过；正式HTTPS Qt5.9/MinGW account_client/business_engine Release完整构建及最后增量均exit0，EXE SHA256 `9c1510bc73e736f6a74d9352c32e7bd484e8764d6f387e44ac612c4f83ce3959`。仅用于构建验证，没有把同版本号的不同EXE分发成新包。Standards/Spec两轴分别0确定finding，只覆盖该客户端差异。源码CI43142963686失败，不记通过。
+
+后台候选`cc7c10ffca939862542b10176f090b968262e948`在独立数据库生成匿名API响应，协调用实际Qt parser读取`paseo/artifacts/client-updates-20261112/test-latest-fixture.json`通过；同目录`fixture-receipt.json`记录200、no-store/no-cache、撤回feed204、旧download404。该fixture使用合成PE和源码a×40，不是可分发包，也不是生产HTTPS请求。协调读取最终后台日志113项通过；不代替生产或真实下载验收。
+
+后台视觉尚未通过：协调实际检查原desktop图中文乱码，定位为预览导出丢HTTP UTF8 charset；保留原HTML/图。补预览charset后的desktop/mobile图中文恢复，但主题图形尺寸和样式/移动横溢仍异常，不能仅凭源码CSS或HTTP200称视觉正常。后台owner报告自动审批拒绝Start-Process Edge截图操作（blocked by policy），官方cua浏览器工具返回host unavailable；未绕过、未继续盲截。当前仅完成可评审代码和本地协议/业务测试；待恢复受支持的页面验证后再收尾，不请求生产上线批准。旧0.4.7.1111安装及包保持不变。

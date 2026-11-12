@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-12 Update client built and backend protocol integrated; publication not live
+
+Verification/document checkpoint `checkpoint/20261112-desktop-update-client-verified`, base/document rollback `8d0abc931bfc6c64ea3fd5dc95653963f6f01d04`, [PR202](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/202) Draft stacked on accepted PR201. Product remains8d0abc93; runtime still accepted0.4.7.1111/source7f2d94f8/manifestcdcb7f3089ec72623e6960a166f948f83345ae85cf68d22f591ac5b2a1075c25. No feed configured, replacement package, deployment or merge.
+
+Fixed-source44 protocol assertions/workflow11/236links12anchors passed. Complete HTTPS account-client Release build and final incremental exit0, EXE9c1510bc73e736f6a74d9352c32e7bd484e8764d6f387e44ac612c4f83ce3959 build-only. Two-axis client reviews0/0. Actual Qt parser accepts independently generated backend JSON fixture; isolated backend113 tests and204/withdrawn-download404 receipt read by coordinator. Source CI43142963686 failed; not passed. [Evidence and limits](desktop-update-publishing-20261112.md).
+
+Backend page visual acceptance incomplete: first preview lost charset; corrected preview has style/rendering abnormalities. Automatic approval blocked browser screenshot startup; official browser host unavailable. Do not claim deploy-ready or silently bypass. Next: complete backend fixed PR/deployment plan and restore supported visual validation; then review real deployment preserving payroll, verify HTTPS, and create a higher-version transition installer. All prior packages/evidence retained, no new process rule.
+
 ## 2026-11-12 Desktop update publication client contract candidate
 
 [Issue143](https://github.com/jmgim6276-arch/caishui-suiyue/issues/143) tracks user-approved backend upload/draft/manual publish and client notifications; backend [Issue144](https://github.com/jmgim6276-arch/caishui-suiyue/issues/144) is independent from blocked PR142. Source base/rollback6bbf5f8a957a906555b1c5d0359504edb1b6433a, checkpoint `checkpoint/20261112-desktop-update-client-source`, dependent on PR201. [Frozen protocol and transition](desktop-update-publishing-20261112.md). Client accepts204/no publication, clears old offers for withdrawal/errors, rechecks before presenting a cached download offer and requests uncached metadata. Anonymous/browser-download boundary retained; no forced or silent installation.
