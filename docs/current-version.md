@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-12 用户确认后台页面显示验收通过
+
+用户在得知本地只有临时测试留下的静态预览、正式后台尚未部署后，明确表示“可以后台页面显示验收通过”。据此登记为用户对后台页面显示的验收通过；此前截图乱码/样式异常和自动工具验证未完成的记录保留，不改写为工具测试通过，也不推断完成真实后台上传/发布/下载或生产验收。当前验收决定取代下方历史“等待用户显示验收”的状态，技术证据范围仍按原记录。
+
+文档检查点 `checkpoint/20261112-update-admin-user-accepted`，base/文档回退 `a305539f384ebc64c0ca2cc2070b53213f10e7be`；客户端产品8d0abc93/PR202、后台PR145 remote3f7b0274dce3753f58c53ddfa9d8cf1d67769191不变。运行包仍0.4.7.1111/source7f2d94f8，完整包manifestcdcb7f3089ec72623e6960a166f948f83345ae85cf68d22f591ac5b2a1075c25。仅登记，不重新构建、部署、合并、配置更新源或改动旧包。下一步按已准备的部署方案核对集成版本并取得具体上线授权；上线后核验HTTPS，再升版生成一次手动安装的过渡包。无新增流程规则。
+
 ## 2026-11-12 Update client built and backend protocol integrated; publication not live
 
 Verification/document checkpoint `checkpoint/20261112-desktop-update-client-verified`, base/document rollback `8d0abc931bfc6c64ea3fd5dc95653963f6f01d04`, [PR202](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/202) Draft stacked on accepted PR201. Product remains8d0abc93; runtime still accepted0.4.7.1111/source7f2d94f8/manifestcdcb7f3089ec72623e6960a166f948f83345ae85cf68d22f591ac5b2a1075c25. No feed configured, replacement package, deployment or merge.
