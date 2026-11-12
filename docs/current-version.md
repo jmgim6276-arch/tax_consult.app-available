@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-12 Stable installer display-name review correction
+
+Installer-only checkpoint `checkpoint/20261112-stable-installer-name`, base/installer rollback91b231b2a98c0a82715c1572b640dfb146541af3. Spec review found one P2: stable installer window/PE name used AppEdition but Windows uninstall DisplayName still hardcoded test. Now DisplayName uses the same edition; registry ProductId/keys retained for upgrade compatibility. Standards0 definite violations; Spec delta recheck pending. Product/source133ce194 and newly assembled6399-file package `Caishui_20261112_stable_transition_01` unchanged, manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc, pre-runtime verification passed. Setup/ZIP/runtime postcheck pending. Next compile this corrected installer, verify artifacts and record final delivery. Old packages preserved; no new process rule.
+
 ## 2026-11-12 Live update service verified; stable assembly in progress
 
 Backend owner deployed fixed runtime67de7e3b871228a5521d7bda3c9776248d46d253/tree5152ed1a7a4e4b8cc674c6860d431a0db097cef6, preserving payroll source/policy and both timers; current accepted-mail count8 retained, Release0. Source archive fe509fe44b75d6e1e61dfbf1382a1c9885e7110e5866f855bfc77f2d776ff7b0;140 deployed source files match. First CHDIR due new release directory0700 was automatically rolled back before migration, directory corrected0755, fresh backup and successful deployment; original errors retained. Rollback/config/SQLite backup `/root/scm-backup-updates-20261112-67de7e3`; root rollback script `/root/scm-deploy-runtime-67de7e3.py rollback` preserves new audit tables, no old DB overwrite. No Setup upload/publication or test SMTP.
