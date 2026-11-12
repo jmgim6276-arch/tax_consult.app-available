@@ -1,10 +1,19 @@
 #include "manualupdates.h"
 #include "manualupdatefetch.h"
 #include <QCoreApplication>
+#include <QFile>
 #include <cstdio>
 
 int main(int argc,char** argv) {
     QCoreApplication app(argc,argv);
+    if(argc==4) {
+        QFile fixture(QString::fromLocal8Bit(argv[1]));
+        if(!fixture.open(QIODevice::ReadOnly))return 2;
+        ManualUpdates::Release result;
+        const bool ok=ManualUpdates::Parse(fixture.readAll(),QUrl(QString::fromLocal8Bit(argv[2])),
+                                          QString::fromLocal8Bit(argv[3]),&result);
+        std::printf("backend fixture: %s\n",ok?"PASS":"FAIL");return ok?0:3;
+    }
     QJsonObject good{{"schemaVersion",1},{"product","caishui-expert"},{"channel","test"},
         {"version","0.4.10.1105"},{"notes","Release notes"},{"downloadUrl","https://updates.example.test/Setup.exe"},
         {"bytes",320000000},{"sha256",QString(64,'a')},{"sourceCommit",QString(40,'b')}};
@@ -27,6 +36,20 @@ int main(int argc,char** argv) {
     check(!ManualUpdates::Parse("not JSON",feed,"test",&parsed),"invalid JSON");
     check(!ManualUpdates::Parse(QByteArray(131073,' '),feed,"test",&parsed),"size limit");
     check(!ManualUpdates::Parse(QJsonDocument(good).toJson(),QUrl("http://updates.example.test/latest.json"),"test",&parsed),"plain HTTP feed");
+    using Result=ManualUpdates::CheckResult;
+    const auto payload=QJsonDocument(good).toJson();
+    check(ManualUpdates::Evaluate(true,200,payload,feed,"test","0.4.7.1111",&parsed)==Result::Available,"new publication");
+    check(!parsed.version.isEmpty(),"new offer retained");
+    check(ManualUpdates::Evaluate(true,204,{},feed,"test","0.4.7.1111",&parsed)==Result::NoRelease && parsed.version.isEmpty(),"withdraw clears old offer");
+    check(ManualUpdates::Evaluate(true,204,payload,feed,"test","0.4.7.1111",&parsed)==Result::Unavailable,"204 cannot contain offer");
+    for(int status:{302,403,404,500}) {
+        parsed.version="0.4.10.1105";
+        check(ManualUpdates::Evaluate(true,status,payload,feed,"test","0.4.7.1111",&parsed)==Result::Unavailable && parsed.version.isEmpty(),"error clears cached offer");
+    }
+    check(ManualUpdates::Evaluate(false,200,payload,feed,"test","0.4.7.1111",&parsed)==Result::Unavailable,"transport failure");
+    check(ManualUpdates::Evaluate(true,200,payload,feed,"test","0.4.10.1105",&parsed)==Result::Current && parsed.version.isEmpty(),"same version no offer");
+    check(ManualUpdates::Evaluate(true,200,payload,feed,"test","0.5.0.0",&parsed)==Result::Current && parsed.version.isEmpty(),"no downgrade");
+    check(ManualUpdates::Evaluate(true,200,payload,feed,"stable","0.4.7.1111",&parsed)==Result::Unavailable,"channels isolated");
     for(int i=0;i<3;++i){ManualUpdateFetch request(QUrl("https://example.invalid/releases.json"),nullptr);request.start();request.Cancel();check(request.wait(5000),"cancel update request");}
     std::printf("PASS: %d release protocol assertions\n",count);return 0;
 }

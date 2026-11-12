@@ -15,13 +15,21 @@ RequestExecutionLevel user
 !ifndef AppName
   !define AppName "财税专家"
 !endif
+!ifndef AppChannel
+  !define AppChannel "test"
+!endif
+!if "${AppChannel}" == "stable"
+  !define AppEdition ""
+!else
+  !define AppEdition "（测试版）"
+!endif
 !ifndef IncludeDir
   !error "IncludeDir is required"
 !endif
 !ifndef InstallerOutput
   !error "InstallerOutput is required"
 !endif
-Name "${AppName}（测试版）"
+Name "${AppName}${AppEdition}"
 OutFile "${InstallerOutput}"
 InstallDir "$LOCALAPPDATA\Programs\Caishui\Test\${AppVersion}"
 SetCompressor /SOLID lzma
@@ -29,7 +37,7 @@ SetCompressorDictSize 32
 ShowInstDetails show
 ShowUninstDetails show
 VIProductVersion "${AppVersion}"
-VIAddVersionKey /LANG=2052 "ProductName" "${AppName}测试版"
+VIAddVersionKey /LANG=2052 "ProductName" "${AppName}${AppEdition}"
 VIAddVersionKey /LANG=2052 "FileDescription" "完整离线安装程序"
 VIAddVersionKey /LANG=2052 "FileVersion" "${AppVersion}"
 VIAddVersionKey /LANG=2052 "LegalCopyright" "Caishui Analysis 2026"
@@ -50,7 +58,7 @@ Var PreviousVersion
 Function .onInit
   SetShellVarContext current
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "本测试版需要64位Windows 10或Windows 11。" /SD IDOK
+    MessageBox MB_ICONSTOP "本程序需要64位Windows 10或Windows 11。" /SD IDOK
     SetErrorLevel 10
     Quit
   ${EndIf}
@@ -73,7 +81,7 @@ Function .onInit
     ${EndIf}
   ${EndIf}
   ${IfNot} ${AtLeastWin10}
-    MessageBox MB_ICONSTOP "本测试版需要Windows 10或Windows 11。" /SD IDOK
+    MessageBox MB_ICONSTOP "本程序需要Windows 10或Windows 11。" /SD IDOK
     SetErrorLevel 10
     Quit
   ${EndIf}
@@ -128,7 +136,7 @@ Section "统一运行环境" Main
   CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\财税专家.exe"
   CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
   CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
-  WriteRegStr HKCU "${APPKEY}" "DisplayName" "${AppName}（测试版 ${AppVersion}）"
+  WriteRegStr HKCU "${APPKEY}" "DisplayName" "${AppName}${AppEdition} ${AppVersion}"
   WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "${AppVersion}"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${APPKEY}" "UninstallString" '$\"$INSTDIR\卸载测试版.exe$\"'

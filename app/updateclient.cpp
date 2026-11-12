@@ -126,7 +126,10 @@ UpdateClient::~UpdateClient()
 void UpdateClient::CheckManual(bool automatic)
 {
     if(m_fetch)return;
-    if(!m_available.version.isEmpty()){if(!automatic)ShowAvailableRelease();return;}
+    const bool showOffer=!automatic && !m_available.version.isEmpty();
+    m_available=ManualUpdates::Release();
+    m_button->setText(QStringLiteral("检查更新"));
+    if(auto* existing=m_window->findChild<QMessageBox*>("programUpdateDialog"))existing->close();
     QFile configuration(QCoreApplication::applicationDirPath()+"/desktop-update.json");
     if(!configuration.open(QIODevice::ReadOnly)||configuration.size()>65536){
         if(automatic)return;
@@ -141,13 +144,18 @@ void UpdateClient::CheckManual(bool automatic)
     }
     m_button->setEnabled(false);m_label->setText(QStringLiteral("正在检查程序更新，可继续使用…"));
     auto* request=new ManualUpdateFetch(feed,this);m_fetch=request;
-    connect(request,&QThread::finished,this,[this,request,feed,channel] {
-        m_fetch=nullptr;m_button->setEnabled(true);ManualUpdates::Release release;
-        if(!request->succeeded || !ManualUpdates::Parse(request->bytes,feed,channel,&release))
+    connect(request,&QThread::finished,this,[this,request,feed,channel,showOffer] {
+        m_fetch=nullptr;m_button->setEnabled(true);
+        const auto result=ManualUpdates::Evaluate(request->succeeded,request->statusCode,request->bytes,
+            feed,channel,QCoreApplication::applicationVersion(),&m_available);
+        if(result==ManualUpdates::CheckResult::Unavailable)
             m_label->setText(QStringLiteral("暂时无法获取有效的更新信息，可继续使用；稍后重试。"));
-        else if(ManualUpdates::Compare(release.version,QCoreApplication::applicationVersion())>0){
-            m_available=release;m_button->setText(QStringLiteral("下载新版"));
-            m_label->setText(QStringLiteral("发现新版 v%1，点击“下载新版”查看说明。").arg(release.version));
+        else if(result==ManualUpdates::CheckResult::NoRelease)
+            m_label->setText(QStringLiteral("此渠道暂无已发布版本，可继续使用当前版本 v%1。").arg(QCoreApplication::applicationVersion()));
+        else if(result==ManualUpdates::CheckResult::Available){
+            m_button->setText(QStringLiteral("下载新版"));
+            m_label->setText(QStringLiteral("发现新版 v%1，点击“下载新版”查看说明。").arg(m_available.version));
+            if(showOffer)ShowAvailableRelease();
         }else m_label->setText(QStringLiteral("当前版本 v%1；此渠道暂无更高版本。").arg(QCoreApplication::applicationVersion()));
         request->deleteLater();
     });
