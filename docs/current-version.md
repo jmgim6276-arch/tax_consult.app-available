@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-11-12 Live update service verified; stable assembly in progress
+
+Backend owner deployed fixed runtime67de7e3b871228a5521d7bda3c9776248d46d253/tree5152ed1a7a4e4b8cc674c6860d431a0db097cef6, preserving payroll source/policy and both timers; current accepted-mail count8 retained, Release0. Source archive fe509fe44b75d6e1e61dfbf1382a1c9885e7110e5866f855bfc77f2d776ff7b0;140 deployed source files match. First CHDIR due new release directory0700 was automatically rolled back before migration, directory corrected0755, fresh backup and successful deployment; original errors retained. Rollback/config/SQLite backup `/root/scm-backup-updates-20261112-67de7e3`; root rollback script `/root/scm-deploy-runtime-67de7e3.py rollback` preserves new audit tables, no old DB overwrite. No Setup upload/publication or test SMTP.
+
+Independent coordinator Windows direct HTTPS/default TLS test/stable204 and unpublished404/no-store passed, native WinHTTP two feeds204 passed. Actual UpdateClient first reported temporarily unavailable without transport detail; unchanged product with read-only observer then reported204/succeeded/empty body and correct no-publication label. Source logs show only204/no limiter errors but cannot establish first-failure cause; keep failure separately, no invented fix. Evidence `paseo/artifacts/stable-transition-live-1112` and backend `client-updates-20261112/DEPLOYMENT-RESULT.txt`.
+
+Assembly/tooling checkpoint `checkpoint/20261112-stable-transition-assembly`, base/document rollback133ce194645c2f6ecfda2b5c85c5433d593bc432; product source remains133ce194/version0.4.8.1112/channel stable. Main build exit0 SHA128b84cb6a6faa7b79f27b98b4b1834db1a7b3c8b2a8f9167bd5b2b330beaf08; launcher e3b75ec66e3003ad0cdb127e8667bb6d8e6da55444d32ca0ef5412caba1e53a9. Recipe waits for live evidence before writing stable feed, replaces only pinned main/launcher/config/guide in6399-file accepted parent. Installer now receives channel to display stable name; legacy installation identity retained for upgrades. Package verification/Setup/ZIP pending; old0.4.7 unchanged. Next: fixed payload checks/runtime/installer and deliver transition package; no new process rule.
+
 ## 2026-11-12 Authorized update-service deployment and stable transition candidate
 
 After accepting admin display and receiving the concrete next step (deploy update service, verify HTTPS, create transition installer), user replied “确认”. Backend owner alone executes the prepared deployment plan with backups and production/payroll preservation; no real email or installer publication is authorized by this step. Test/stable feeds start empty204. User display acceptance supersedes the prior acceptance wait; historic tool-validation limits remain.

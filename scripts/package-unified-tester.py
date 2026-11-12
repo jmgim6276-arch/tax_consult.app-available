@@ -189,7 +189,7 @@ def installer(args, repo):
     (build / 'payload-files.nsh').write_text('\n'.join(install), encoding='utf-8-sig')
     (build / 'payload-remove.nsh').write_text('\n'.join(delete), encoding='utf-8-sig')
     command = [str(args.compiler), '-V2', '-INPUTCHARSET', 'UTF8',
-               '-DAppVersion=' + VERSION,
+               '-DAppVersion=' + VERSION, '-DAppChannel=' + CHANNEL,
                '-DMaxInstallDirLength=' + str(249 - max_relative), '-DIncludeDir=' + str(build.resolve()),
                '-DInstallerOutput=' + str(target.resolve()), str(repo / 'packaging/unified-tester.nsi')]
     log = build / 'compiler.log'
