@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-12 User accepted complete 0.4.7.1111 on a real computer
+
+User explicitly confirmed “当前版实机验收完成” for delivered0.4.7.1111, then agreed to backend upload/draft/manual publication and client update notification. Register user acceptance without inferring a complete150%/300%/IME/install/uninstall matrix. Source7f2d94f8c2ed3497b58a71f517a51d0a53abc287 and all package/Setup/ZIP hashes below remain unchanged; no rebuild, merge or production publication here. Documentation checkpoint `checkpoint/20261112-complete-display-user-accepted`, base/document rollback `fa5f200e15eda0d48d587901230b9da526bc6b33`, same PR201. Existing CI failure remains separate from acceptance.
+
+New update workflow is a separate task. Read-only audit confirmed this package's program/desktop-update.json has an empty feedUrl; existing ManualUpdates supports anonymous same-origin HTTPS schema1 metadata, startup checking and user-triggered browser download. Backend publication cannot reach these empty-feed installations automatically: users need one manually installed transition version before later notifications. Backend owner confirmed existing content publishing is not EXE publishing. Next: implement/test independent backend draft/publish/withdraw and transition-client configuration; preserve current accepted package and all old artifacts.
+
 ## 2026-11-11 Complete customer display/OFD package delivered 0.4.7.1111
 
 Documentation/recipe checkpoint `checkpoint/20261111-complete-display-delivery`, base/document rollback `7f2d94f8c2ed3497b58a71f517a51d0a53abc287`; product remains that source. [PR201](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/201) Draft to main. New complete package `Caishui_20261111_complete_display_01`,6399files, manifest `cdcb7f3089ec72623e6960a166f948f83345ae85cf68d22f591ac5b2a1075c25`, EXE `411137f98fd13a7d9ae5f7068b895ac19a8c0efb2befd514b893029579241358`. Unlike old1111, this includes accepted new invoice/OFD with607 fixed dependencies, current report/payslip and automatic system DPI/maximized typography. Normal/restore keeps baseline, no manual zoom. Full identities and [delivery evidence](complete-display-delivery-20261111.md).
