@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-12 Authorized update-service deployment and stable transition candidate
+
+After accepting admin display and receiving the concrete next step (deploy update service, verify HTTPS, create transition installer), user replied “确认”. Backend owner alone executes the prepared deployment plan with backups and production/payroll preservation; no real email or installer publication is authorized by this step. Test/stable feeds start empty204. User display acceptance supersedes the prior acceptance wait; historic tool-validation limits remain.
+
+Client checkpoint `checkpoint/20261112-stable-transition-source`, base/source rollback `de11434aa1b5fe0569f2112f7794c2f3ab571234`, PR202. Version0.4.8.1112/channel stable; preserves verified client update product8d0abc93 and complete invoice/OFD/report/payslip/display features. Runtime pending this source; old accepted0.4.7.1111/source7f2d94f8/manifestcdcb7f3089ec72623e6960a166f948f83345ae85cf68d22f591ac5b2a1075c25 remains unchanged. Next: fixed-source main/launcher build, actual HTTPS verification, independently checked new complete package with stable feed, Setup/ZIP. No same-version replacement, old artifacts retained; no new process rule.
+
 ## 2026-11-12 用户确认后台页面显示验收通过
 
 用户在得知本地只有临时测试留下的静态预览、正式后台尚未部署后，明确表示“可以后台页面显示验收通过”。据此登记为用户对后台页面显示的验收通过；此前截图乱码/样式异常和自动工具验证未完成的记录保留，不改写为工具测试通过，也不推断完成真实后台上传/发布/下载或生产验收。当前验收决定取代下方历史“等待用户显示验收”的状态，技术证据范围仍按原记录。
