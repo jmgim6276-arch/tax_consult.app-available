@@ -1,6 +1,7 @@
 #include "updateclient.h"
 #include "manualupdatefetch.h"
 #include "caishui-version.h"
+#include "displaydiagnostics.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -67,15 +68,16 @@ UpdateClient::UpdateClient(QMainWindow* window)
     window->statusBar()->addPermanentWidget(m_button);
     auto* copyVersion=new QPushButton(QStringLiteral("复制版本信息"),window);
     copyVersion->setObjectName("copyVersionInformation");
-    copyVersion->setToolTip(QStringLiteral("复制版本和显示配置，便于向客服反馈问题"));
+    copyVersion->setToolTip(QStringLiteral("复制版本和只读显示诊断，便于向客服反馈；不含账号或财务资料"));
     window->statusBar()->addPermanentWidget(copyVersion);
     connect(copyVersion,&QPushButton::clicked,this,[this,window] {
         auto* screen=window->windowHandle() ? window->windowHandle()->screen() : QApplication::primaryScreen();
         const QRect available=screen ? screen->availableGeometry() : QRect();
-        const QString information=QStringLiteral("财税专家 v%1\nWindows内核 %2\n可用工作区 %3×%4\n窗口 %5×%6\n显示倍率 %7；逻辑DPI %8")
+        QString information=QStringLiteral("财税专家 v%1\nWindows内核 %2\n可用工作区 %3×%4\n窗口 %5×%6\n显示倍率 %7；逻辑DPI %8")
             .arg(QCoreApplication::applicationVersion(),QSysInfo::kernelVersion()).arg(available.width()).arg(available.height())
             .arg(window->width()).arg(window->height()).arg(screen ? screen->devicePixelRatio() : 1)
             .arg(screen ? screen->logicalDotsPerInch() : 96);
+        information+=QStringLiteral("\n只读显示诊断：\n")+QString::fromUtf8(QJsonDocument(DisplayDiagnostics::Snapshot(window)).toJson());
         QApplication::clipboard()->setText(information);
         m_label->setText(QStringLiteral("版本和显示信息已复制，可粘贴给客服；未包含账号或财务资料。"));
     });
