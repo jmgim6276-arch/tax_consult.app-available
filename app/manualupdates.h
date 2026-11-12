@@ -43,5 +43,17 @@ inline bool Parse(const QByteArray& bytes,const QUrl& feed,const QString& channe
        !std::isfinite(size)||size<=0||size>8.0*1024*1024*1024||std::floor(size)!=size)return false;
     release.bytes=qint64(size);*result=release;return true;
 }
+enum class CheckResult { Unavailable, NoRelease, Current, Available };
+inline CheckResult Evaluate(bool succeeded,int status,const QByteArray& bytes,const QUrl& feed,
+                            const QString& channel,const QString& current,Release* result) {
+    // Every check replaces the previous offer, including withdrawal and errors.
+    *result=Release();
+    if(!succeeded || !Https(feed) || !Version(current))return CheckResult::Unavailable;
+    if(status==204 && bytes.isEmpty())return CheckResult::NoRelease;
+    Release candidate;
+    if(status!=200 || !Parse(bytes,feed,channel,&candidate))return CheckResult::Unavailable;
+    if(Compare(candidate.version,current)<=0)return CheckResult::Current;
+    *result=candidate;return CheckResult::Available;
+}
 }
 #endif

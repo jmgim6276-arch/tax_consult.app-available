@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-12 Desktop update publication client contract candidate
+
+[Issue143](https://github.com/jmgim6276-arch/caishui-suiyue/issues/143) tracks user-approved backend upload/draft/manual publish and client notifications; backend [Issue144](https://github.com/jmgim6276-arch/caishui-suiyue/issues/144) is independent from blocked PR142. Source base/rollback6bbf5f8a957a906555b1c5d0359504edb1b6433a, checkpoint `checkpoint/20261112-desktop-update-client-source`, dependent on PR201. [Frozen protocol and transition](desktop-update-publishing-20261112.md). Client accepts204/no publication, clears old offers for withdrawal/errors, rechecks before presenting a cached download offer and requests uncached metadata. Anonymous/browser-download boundary retained; no forced or silent installation.
+
+Protocol44 assertions passed before final no-cache/fixture-driver addition; final rerun/full build and backend fixture compatibility pending. Initial script-policy and incorrect test-target runner errors retained, not product passes. Runtime remains accepted0.4.7.1111/source7f2d94f8c2ed3497b58a71f517a51d0a53abc287, manifestcdcb7f3089ec72623e6960a166f948f83345ae85cf68d22f591ac5b2a1075c25; no new package, version reuse or feed mutation. Empty-feed users need one transition installer after real HTTPS deployment verification. Backend deployment must preserve current production payroll tree; no deployment/mail/main merge here. Next: fixed-source build/test, backend protocol integration, then concrete deployment review. No new workflow rule.
+
 ## 2026-11-12 User accepted complete 0.4.7.1111 on a real computer
 
 User explicitly confirmed “当前版实机验收完成” for delivered0.4.7.1111, then agreed to backend upload/draft/manual publication and client update notification. Register user acceptance without inferring a complete150%/300%/IME/install/uninstall matrix. Source7f2d94f8c2ed3497b58a71f517a51d0a53abc287 and all package/Setup/ZIP hashes below remain unchanged; no rebuild, merge or production publication here. Documentation checkpoint `checkpoint/20261112-complete-display-user-accepted`, base/document rollback `fa5f200e15eda0d48d587901230b9da526bc6b33`, same PR201. Existing CI failure remains separate from acceptance.

@@ -17,6 +17,7 @@ public:
     explicit ManualUpdateFetch(const QUrl& feed,QObject* parent):QThread(parent),m_feed(feed) {}
     QByteArray bytes;
     bool succeeded=false;
+    int statusCode=0;
     void Cancel() {
         requestInterruption();
 #ifdef Q_OS_WIN
@@ -42,11 +43,13 @@ protected:
         if(!WinHttpSetOption(request,WINHTTP_OPTION_REDIRECT_POLICY,&redirect,sizeof(redirect))||
            !WinHttpSetOption(request,WINHTTP_OPTION_DISABLE_FEATURE,&disable,sizeof(disable))||
            !WinHttpSetOption(request,WINHTTP_OPTION_AUTOLOGON_POLICY,&logon,sizeof(logon)))return;
-        if(!WinHttpSendRequest(request,L"Accept: application/json\r\n",DWORD(-1L),WINHTTP_NO_REQUEST_DATA,0,0,0)||
+        if(!WinHttpSendRequest(request,L"Accept: application/json\r\nCache-Control: no-cache\r\n",DWORD(-1L),WINHTTP_NO_REQUEST_DATA,0,0,0)||
            !WinHttpReceiveResponse(request,nullptr))return;
         DWORD status=0,length=sizeof(status);
         if(!WinHttpQueryHeaders(request,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,
-                                &status,&length,WINHTTP_NO_HEADER_INDEX)||status!=200)return;
+                                &status,&length,WINHTTP_NO_HEADER_INDEX))return;
+        statusCode=int(status);
+        if(status!=200 && status!=204)return;
         QElapsedTimer elapsed;elapsed.start();
         while(!isInterruptionRequested()) {
             char block[8192];DWORD count=0;

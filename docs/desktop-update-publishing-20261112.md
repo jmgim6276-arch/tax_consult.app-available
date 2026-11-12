@@ -1,0 +1,39 @@
+# 后台发布桌面更新
+
+总任务[Issue143](https://github.com/jmgim6276-arch/caishui-suiyue/issues/143)，后台实现[Issue144](https://github.com/jmgim6276-arch/caishui-suiyue/issues/144)。用户已接受0.4.7.1111实机效果，并同意管理员上传安装包/更新说明、单独确认发布、用户收到提示后下载安装。首版复用现有浏览器下载流程，不承诺程序内下载安装或代码签名已完成。
+
+## 管理员流程
+
+上传Setup和四段版本、说明、源码身份，选测试或正式渠道，保存草稿。服务端流式写入独立制品目录、计算SHA256/大小并检查PE版本。管理员核对确认页后单独发布；保存草稿不会推给用户。两个渠道独立，不自动给指定账号灰度。已发布制品不覆盖，后续修复发更高版本。
+
+撤回当前发布后，渠道返回无发布；不自动回落历史旧版本。撤回制品的旧下载URL拒绝访问。已被用户下载到电脑的文件无法远程收回。保留历史与审计，现有工资邮件生产模块不随本任务改动。
+
+## 冻结的接口
+
+`GET /api/v2/updates/test/latest.json` 或 `GET /api/v2/updates/stable/latest.json`。匿名HTTPS443，无query/重定向/cookie/账号/设备/财务参数。无发布为204空响应；有发布200 JSON，不超过131072bytes。响应必须禁止缓存，撤回后不能由旧缓存继续推荐。
+
+```json
+{
+  "schemaVersion": 1,
+  "product": "caishui-expert",
+  "channel": "test",
+  "version": "0.4.8.1112",
+  "notes": "公开更新说明",
+  "downloadUrl": "https://updates.example.test/api/v2/updates/releases/1/download",
+  "bytes": 312312224,
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}
+```
+
+上例域名/版本/哈希仅为协议示例，不是真实发布。notes上限4000 UTF16代码单元；非BMP字符占两单位。版本四段整数各0..65535，不接受多余前导零。下载同HTTPS主机/443，无query、fragment或userinfo。后台上传上限512MiB，当前已验收Setup312312224bytes可容纳。sha256为实际文件64位小写hex；sourceCommit40位小写hex。仅暴露已发布制品。
+
+客户端网络失败、错误响应/身份/渠道/元数据不显示“最新版”，可继续业务；204显示此渠道暂无发布。同版和旧版不提示安装。每次点击重新获取发布状态并清除旧offer，已有说明弹窗关闭，防止无限使用缓存。用户点击已知“下载新版”时重新核对后显示最新说明。下载到浏览器，服务端下载URL再次检查撤回；客户端此模式不声称自动验证下载完成的文件。
+
+## 过渡与验证
+
+当前已验收0.4.7.1111的feedUrl为空，无法凭空获知新服务地址。上线并验证真实HTTPS后生成升版过渡包，用户手动安装一次，才有后续通知。不得修改已封存包的配置或沿用已分发版本号。正式源、部署整合树和真实安装升级需单独核验；准备阶段不启用未经验证URL。
+
+客户端起点6bbf5f8a957a906555b1c5d0359504edb1b6433a（依赖PR201，运行源7f2d94f8），后台另从main07a7847开发，不借此宣称PR142回归已修复。生产集成必须保留现有a7bba0c工资模块，不能用旧main覆盖生产。测试包括204/新版本/同旧版/撤回/错误清缓存、渠道隔离、权限/CSRF、上传PE/大小/哈希、草稿下载拒绝、发布确认过期/并发及撤回旧链接。
+
+本地客户端44项协议断言通过；包含真实WinHTTP取消路径。第一轮测试运行器误用目标EXE名称，纠正为qmake实际release-protocol-test.exe后通过。第一次构建脚本被PowerShell执行策略阻止，没有编译；通过单次子进程ExecutionPolicy Bypass重跑，未修改机器执行策略。完整编译、后台联调、生产HTTPS和过渡安装包状态随阶段记录更新，不能将本地协议通过称为已上线。
