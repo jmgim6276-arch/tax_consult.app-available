@@ -125,8 +125,12 @@ bool AccountClient::Save()
     QJsonObject persisted = m_state;
     if (!RememberPassword()) { persisted.remove("refresh_token"); persisted.remove("remembered_phone"); }
     if (m_store.Write(persisted)) return true;
-    InvalidatePayrollContext(); m_authorization->Deny(); m_access.clear();
-    m_message = QStringLiteral("无法安全保存登录凭证。请检查当前 Windows 用户的磁盘和文件权限，再重新打开软件。");
+    InvalidatePayrollContext();
+    if (!m_localWork) m_authorization->Deny();
+    m_access.clear();
+    m_message = m_localWork
+        ? QStringLiteral("无法安全保存联网凭证，请检查磁盘和文件权限。本次本地功能仍可使用，联网操作暂不可用。")
+        : QStringLiteral("无法安全保存登录凭证。请检查当前 Windows 用户的磁盘和文件权限，再重新打开软件。");
     m_started = false;
     emit Changed(); return false;
 }
@@ -140,10 +144,12 @@ void AccountClient::SetRememberPassword(bool remember)
 void AccountClient::Fail(const QString& code, bool clearSession)
 {
     InvalidatePayrollContext();
-    m_authorization->Deny();
+    if (!m_localWork) m_authorization->Deny();
     if (clearSession) {
-        if (!m_runUsername.isEmpty()) m_loggedOut = true;
-        m_access.clear(); m_support.clear(); m_info = QJsonObject(); m_state.remove("refresh_token");
+        if (!m_localWork && !m_runUsername.isEmpty()) m_loggedOut = true;
+        m_access.clear(); m_support.clear();
+        if (!m_localWork) m_info = QJsonObject();
+        m_state.remove("refresh_token");
         if (!Save()) return;
     }
     static const QMap<QString, QString> messages = {
@@ -175,12 +181,17 @@ void AccountClient::Fail(const QString& code, bool clearSession)
         {"invalid_origin", QStringLiteral("账号服务地址未正确配置，请联系服务人员获取正确版本。")}
     };
     m_message = messages.value(code, QStringLiteral("账号操作未完成，请检查输入后重试；仍有问题请联系服务人员。"));
+    if (m_localWork) m_message = QStringLiteral("联网操作未完成，本次本地功能仍可使用；下次登录将重新核验权限。");
     if (code == "rate_limited") m_message += QStringLiteral("请等待 %1 秒。").arg(qMax<qint64>(1, (m_retryDeadline-m_clock.elapsed()+999)/1000));
     emit Changed();
 }
 
 void AccountClient::Login(const QString& username, const QString& password, const QString& deviceName)
 {
+    if (m_localWork && username != m_runUsername) {
+        m_message = QStringLiteral("本次本地会话仍可使用。切换账号请先退出登录。");
+        emit Changed(); return;
+    }
     if (!m_started || Busy() || m_loggedOut) return;
     InvalidatePayrollContext();
     if (!m_runUsername.isEmpty() && m_runUsername != username) {
@@ -194,7 +205,8 @@ void AccountClient::Login(const QString& username, const QString& password, cons
     QJsonObject data {{"phone", username}, {"password", password},
         {"installation_id", m_state.value("installation_id")}, {"device_secret", m_state.value("device_secret")},
         {"device_name", deviceName.trimmed()}, {"client_version", QCoreApplication::applicationVersion()}};
-    m_authorization->Deny(); m_info = QJsonObject(); m_access.clear(); m_support.clear();
+    if (!m_localWork) { m_authorization->Deny(); m_info = QJsonObject(); }
+    m_access.clear(); m_support.clear();
     m_state.remove("refresh_token"); if (!Save()) return;
     m_expectedPhone = username;
     m_pendingPassword = password;
@@ -243,6 +255,7 @@ void AccountClient::Refresh()
 
 void AccountClient::Check()
 {
+    if (m_localWork) return;
     if (!m_started || Busy() || m_loggedOut) return;
     if (!m_support.isEmpty()) {
         if (!HasSupport()) { m_support.clear(); m_info = QJsonObject(); m_message = QStringLiteral("客服会话已到期，请重新登录。"); emit Changed(); }
@@ -256,14 +269,33 @@ void AccountClient::Check()
 
 void AccountClient::Logout()
 {
-    if (Busy() || (!HasSession() && m_support.isEmpty())) return;
+    if (Busy() || (!m_localWork && !HasSession() && m_support.isEmpty())) return;
+    m_localWork = false;
     InvalidatePayrollContext();
     m_authorization->Deny();
+    if (!HasSession() && m_support.isEmpty()) {
+        m_loggedOut=true; m_state.remove("refresh_token");
+        Save(); emit Changed(); return;
+    }
     m_state.remove("refresh_token");
-    if (!Save()) return;
+    if (!Save()) {
+        m_access.clear(); m_support.clear(); m_info = QJsonObject(); m_loggedOut = true;
+        emit Changed(); return;
+    }
     // Local sign-out always completes, even during a server retry window.
     m_retryDeadline = 0;
     Send(HasSession() ? "logout" : "support-logout", HasSession() ? "/api/v2/logout" : "/api/v2/support/logout");
+}
+
+bool AccountClient::BeginLocalWork()
+{
+    if (!m_started || Busy() || m_loggedOut || !HasSession()
+        || !m_info.value("can_start_work").toBool() || !m_authorization->BeginSession()) return false;
+    m_localWork = true;
+    m_timer.stop();
+    m_message = QStringLiteral("本次登录已核验，本地功能可离线使用；下次登录重新核验权限。");
+    emit Changed();
+    return true;
 }
 
 void AccountClient::SubmitFeedback(const QString& submissionId, const QString& content)
@@ -319,13 +351,13 @@ void AccountClient::Finished(const QString& action)
     }
     if (!reply.error.isEmpty() || !document.isObject()) {
         m_pendingPassword.clear();
-        Fail(action == "refresh" ? "refresh_uncertain" : (reply.error.isEmpty() ? "invalid_response" : reply.error), action == "refresh"); return;
+        Fail(action == "refresh" ? "refresh_uncertain" : (reply.error.isEmpty() ? "invalid_response" : reply.error), action == "refresh" || action == "me"); return;
     }
     if (reply.status < 200 || reply.status >= 300) {
         m_pendingPassword.clear();
         if (reply.status == 429) m_retryDeadline = m_clock.elapsed() + qMax(60, reply.retryAfter)*1000;
         Fail(data.value("code").toString(),
-             reply.status == 401 || action == "refresh"); return;
+             reply.status == 401 || action == "refresh" || action == "me"); return;
     }
     if (action == "register") {
         if (data.value("account_id").toString().isEmpty() || data.value("username").toString() != m_registerPhone) { Fail("invalid_response"); return; }
@@ -340,7 +372,7 @@ void AccountClient::Finished(const QString& action)
     if (action == "login" || action == "refresh") {
         if (action == "login" && data.value("status").toString() != "active" && !data.value("can_use").toBool()) {
             const QString status = data.value("status").toString();
-            if ((status == "expired" || status == "pending_review" || status == "pending") && !m_pendingPassword.isEmpty()) {
+            if (!m_localWork && (status == "expired" || status == "pending_review" || status == "pending") && !m_pendingPassword.isEmpty()) {
                 const QString password = m_pendingPassword; m_pendingPassword.clear();
                 Send("support-login", "/api/v2/support/login", {{"phone", m_expectedPhone}, {"password", password}}); return;
             }
@@ -362,13 +394,14 @@ void AccountClient::Finished(const QString& action)
         Send("me", "/api/v2/session", QJsonObject(), true); return;
     }
     if (action == "me") {
-        m_authorization->Deny();
+        if (!m_localWork) m_authorization->Deny();
         const QJsonObject entitlement = data.value("entitlement").toObject();
         const QDateTime server = Date(data.value("server_time"));
         const QDateTime end = Date(entitlement.value("expires_at"));
         const QDateTime start = Date(entitlement.value("starts_at"));
         const QString accountId = data.value("account_id").toString();
         if (accountId.isEmpty() || accountId.size() > 128 || !server.isValid()
+            || (m_localWork && accountId != m_info.value("account_id").toString())
             || data.value("device_limit").toInt() != 2 || !Phone(data.value("username").toString())
             || (!m_expectedPhone.isEmpty() && m_expectedPhone != data.value("username").toString())
             || !data.value("devices").isArray() || data.value("devices").toArray().size() > 2) {
@@ -377,7 +410,7 @@ void AccountClient::Finished(const QString& action)
         if (m_info.value("account_id") != data.value("account_id")
             || m_info.value("authorization_revision") != data.value("authorization_revision")
             || m_info.value("status") != data.value("status")) InvalidatePayrollContext();
-        m_info = data;
+        if (!m_localWork) m_info = data;
         if (!m_runUsername.isEmpty() && m_runUsername != data.value("username").toString()) {
             Fail("invalid_response", true); return;
         }
@@ -387,7 +420,7 @@ void AccountClient::Finished(const QString& action)
             if (!Save()) return;
         }
         const QString status = data.value("status").toString();
-        if (status != "active" || !data.value("can_start_work").toBool()) { Fail(status); return; }
+        if (status != "active" || !data.value("can_start_work").toBool()) { Fail(status, m_localWork); return; }
         if ((!entitlement.value("starts_at").isNull() && !start.isValid())
             || (!entitlement.value("expires_at").isNull() && !end.isValid())
             || (start.isValid() && server < start) || (end.isValid() && server >= end)
@@ -395,12 +428,13 @@ void AccountClient::Finished(const QString& action)
         QSet<QString> modules;
         const QSet<QString> known {"financial-statements", "purchase-sales-invoices", "smart-tax", "tax-library", "contract-library"};
         for (const auto value : entitlement.value("modules").toArray()) if (known.contains(value.toString())) modules.insert(value.toString());
-        // This stage is online-only. A short, monotonic freshness window is
-        // bounded by server entitlement expiry; changing Windows time adds no time.
-        m_authorization->Grant(modules, qMin<qint64>(150000, end.isValid() ? server.msecsTo(end) : 150000) - m_requestClock.elapsed());
+        // Before entering the workspace, require a fresh verified grant.
+        // BeginLocalWork freezes its module scope for this process session.
+        if (!m_localWork) m_authorization->Grant(modules, qMin<qint64>(150000, end.isValid() ? server.msecsTo(end) : 150000) - m_requestClock.elapsed());
         const QString kind = data.value("authorization_kind").toString() == "trial" ? QStringLiteral("试用") : QStringLiteral("使用");
         m_message = end.isValid() ? QStringLiteral("已登录，%1有效至 %2。财务文件与报告保存在本机。").arg(kind, end.toLocalTime().toString("yyyy-MM-dd HH:mm"))
                                  : QStringLiteral("已登录，沿用历史授权，持续联网核验。财务文件与报告保存在本机。");
+        if (m_localWork) m_message = QStringLiteral("联网身份已重新核验，可以继续联网操作；本次本地使用权限保持不变。");
     }
     emit Changed();
 }

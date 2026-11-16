@@ -12,6 +12,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QSignalBlocker>
+#include <QTimer>
 
 namespace {
 QLabel* Label(const QString& text, QWidget* parent, int x, int y, int width, int height)
@@ -237,6 +238,16 @@ void SocialContributionDialog::Confirm()
     QString error;
     if(!SocialContribution::IsCurrent(m_draft,&error)) {Status(error);m_confirm->setEnabled(false);return;}
     accept();
+}
+
+void SocialContributionDialog::changeEvent(QEvent* event)
+{
+    QDialog::changeEvent(event);
+    if (event->type()==QEvent::EnabledChange && !isEnabled()) {
+        // Parent authorization can change while exec() is running. Disabled
+        // buttons cannot cancel the modal; unwind without submitting the draft.
+        QTimer::singleShot(0,this,&QDialog::reject);
+    }
 }
 
 bool SocialContributionDialog::eventFilter(QObject* watched,QEvent* event)

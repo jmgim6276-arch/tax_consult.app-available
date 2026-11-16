@@ -12,15 +12,26 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QEvent>
+#include <QDialog>
+#include <QPointer>
 
 namespace {
+// Reject nested modal loops before destroying their owning workspace. Snapshot
+// guarded pointers because a rejection callback may remove another dialog.
+void RejectWorkspaceDialogs(QWidget& workspace)
+{
+    QList<QPointer<QDialog>> dialogs;
+    for (auto* dialog : workspace.findChildren<QDialog*>())
+        if (dialog->isModal() && dialog->isVisible()) dialogs.prepend(dialog);
+    for (const auto& dialog : dialogs) if (dialog) dialog->reject();
+}
 class WorkspaceCloseObserver : public QObject {
 public:
     WorkspaceCloseObserver(MainWindow& window, QEventLoop& loop) : m_window(window),m_loop(loop) { window.installEventFilter(this); }
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override {
         if (watched==&m_window && event->type()==QEvent::Close)
-            QTimer::singleShot(0,this,[this] { if (!m_window.isVisible()) m_loop.quit(); });
+            QTimer::singleShot(0,this,[this] { if (!m_window.isVisible()) { RejectWorkspaceDialogs(m_window); m_loop.quit(); } });
         return false;
     }
 private:
@@ -52,6 +63,7 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
             }
         }
         if (!client.HasSession() || client.MustReopen()) continue;
+        if (!client.BeginLocalWork()) { result=30; break; }
         QString contentError;
         if (!SyncWorkspaceContent(client,stateDirectory+"/content",&contentError)) {
             QMessageBox::information(nullptr,QStringLiteral("软件资料"),contentError);
@@ -73,7 +85,7 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
             QObject::connect(&client,&AccountClient::Changed,&window,[&] {
                 if (client.MustReopen() && !closing) {
                     closing=true;
-                    QTimer::singleShot(0,&window,[&] { window.close(); session.quit(); });
+                    QTimer::singleShot(0,&window,[&] { RejectWorkspaceDialogs(window); window.close(); session.quit(); });
                 }
             });
             window.show(); session.exec();

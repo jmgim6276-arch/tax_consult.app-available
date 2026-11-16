@@ -20,6 +20,8 @@ public:
                   WorkAuthorization* authorization, QObject* parent = nullptr);
     ~AccountClient();
     bool Start();
+    bool BeginLocalWork();
+    bool HasLocalWork() const { return m_localWork; }
     bool Busy() const { return m_transport != nullptr; }
     bool HasSession() const { return !m_access.isEmpty(); }
     bool HasSupport() const { return !m_support.isEmpty() && m_clock.elapsed() < m_supportDeadline; }
@@ -73,5 +75,6 @@ private:
     AccountTransport* m_transport = nullptr;
     QTimer m_timer;
     bool m_started = false, m_loggedOut = false;
+    bool m_localWork = false;
 };
 #endif

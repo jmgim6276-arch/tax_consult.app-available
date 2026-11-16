@@ -8,6 +8,8 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QMessageBox>
+#include <QInputDialog>
+#include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
@@ -70,6 +72,17 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
     connect(m_feedback,&QPlainTextEdit::textChanged,this,[this] { m_submissionId=QUuid::createUuid().toString().mid(1,36); m_result->clear(); UpdateFeedback(); });
     connect(m_submit,&QPushButton::clicked,this,[this] { m_client->SubmitFeedback(m_submissionId,m_feedback->toPlainText()); });
     connect(client,&AccountClient::FeedbackFinished,this,[this](bool success,const QString& message) { if (success) m_feedback->clear(); m_result->setText(message); UpdateFeedback(); });
+    auto* online=new QPushButton(QStringLiteral("重新验证联网身份"),content);
+    online->setObjectName("accountOnlineLogin"); actions->insertWidget(0,online);
+    const auto updateOnline=[client,online] { online->setVisible(client->HasLocalWork()); online->setEnabled(!client->Busy()); };
+    connect(client,&AccountClient::Changed,this,updateOnline); updateOnline();
+    connect(online,&QPushButton::clicked,this,[this] {
+        bool accepted=false;
+        const QString password=QInputDialog::getText(this,QStringLiteral("重新验证联网身份"),
+            QStringLiteral("为当前账号输入密码，以恢复反馈、邮件等联网操作。本次本地功能仍可使用。"),
+            QLineEdit::Password,QString(),&accepted);
+        if(accepted && !password.isEmpty()) m_client->Login(m_client->Username(),password,QStringLiteral("财税专家桌面客户端"));
+    });
     connect(m_retry,&QPushButton::clicked,client,&AccountClient::Check);
     connect(m_logout,&QPushButton::clicked,this,[this,supportView] {
         if (supportView || QMessageBox::question(this,QStringLiteral("退出登录"),QStringLiteral("请先保存需要保留的结果。退出后将清空本轮未保存的输入和结果，并返回登录窗口；设备登记保留。是否退出？"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes) m_client->Logout();
@@ -104,6 +117,8 @@ void AccountWidget::Update()
     QStringList devices;
     for (const auto item : info.value("devices").toArray()) { const auto device=item.toObject(); devices << device.value("name").toString()+(device.value("id").toString()==m_client->DeviceId() ? QStringLiteral("（本机）") : QString()); }
     m_devices->setText(devices.isEmpty() ? QStringLiteral("一个账号固定登记两台设备，可同时使用。需要换机请联系客服。") : QStringLiteral("已登记 %1 / 2 台：%2。退出不会释放登记，换机请联系客服。").arg(devices.size()).arg(devices.join(QStringLiteral("、"))));
-    m_logout->setEnabled(!m_client->Busy() && (m_client->HasSession() || m_client->HasSupport())); m_retry->setEnabled(!m_client->Busy() && m_client->HasSession());
+    m_logout->setEnabled(!m_client->Busy() && (m_client->HasLocalWork() || m_client->HasSession() || m_client->HasSupport()));
+    m_retry->setVisible(!m_client->HasLocalWork());
+    m_retry->setEnabled(!m_client->Busy() && m_client->HasSession());
     UpdateFeedback();
 }

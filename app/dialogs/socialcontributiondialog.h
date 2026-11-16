@@ -17,6 +17,7 @@ public:
     explicit SocialContributionDialog(const SocialContributionRules& initial, QWidget* parent = nullptr);
     SocialContributionRules Selection() const { return m_draft; }
 protected:
+    void changeEvent(QEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
 private:
     void SelectRegion(QString id, const SocialContributionRules* saved = nullptr);
