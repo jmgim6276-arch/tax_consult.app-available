@@ -54,6 +54,12 @@ bool ParseRegion(const QJsonObject& object, SocialContributionRules* region)
     return region->IsValid();
 }
 
+bool MoneyValue(double value)
+{
+    return std::isfinite(value) && value>=0 && value<=1000000 &&
+        std::abs(value*100-std::round(value*100))<=0.000001;
+}
+
 qint64 Cents(double yuan) { return qRound64(yuan*100); }
 qint64 Amount(qint64 baseCents, double percent)
 {
@@ -67,6 +73,9 @@ bool SocialContributionRules::IsValid() const
     if(regionId.isEmpty() || regionName.isEmpty() || version<1 ||
        socialMin<0 || housingMin<0 || socialMin>socialMax || housingMin>housingMax ||
        (reviewStatus!=QStringLiteral("待核实适用期") && reviewStatus!=QStringLiteral("已复核") && reviewStatus!=QStringLiteral("已停用")))return false;
+    for(double value:{socialMin,socialMax,housingMin,housingMax})
+        if(!MoneyValue(value))return false;
+    if(useActualBases && (!MoneyValue(actualSocialBase) || !MoneyValue(actualHousingBase)))return false;
     for(const SocialContributionRate& rate:rates) {
         if((rate.employeeApplicable && (!std::isfinite(rate.employee) || rate.employee<0 || rate.employee>100 ||
             std::abs(rate.employee*100-std::round(rate.employee*100))>0.000001)) ||
@@ -130,9 +139,17 @@ bool SocialContribution::IsCurrent(const SocialContributionRules& selected, QStr
 SocialContributionResult SocialContribution::Calculate(const SocialContributionRules& rules, double monthlySalaryYuan)
 {
     SocialContributionResult result;
-    const qint64 salary=Cents(qMax(0.0,monthlySalaryYuan));
-    result.socialBaseCents=qBound(Cents(rules.socialMin),salary,Cents(rules.socialMax));
-    result.housingBaseCents=qBound(Cents(rules.housingMin),salary,Cents(rules.housingMax));
+    if(!rules.IsValid())return result;
+    if(rules.useActualBases) {
+        result.socialBaseCents=Cents(rules.actualSocialBase);
+        result.housingBaseCents=Cents(rules.actualHousingBase);
+    } else {
+        if(!std::isfinite(monthlySalaryYuan))return result;
+        // Clamp in yuan before integer conversion: salaries may exceed the reference limits.
+        result.socialBaseCents=Cents(qBound(rules.socialMin,monthlySalaryYuan,rules.socialMax));
+        result.housingBaseCents=Cents(qBound(rules.housingMin,monthlySalaryYuan,rules.housingMax));
+    }
+    result.valid=true;
     for(int i=0;i<7;++i) {
         const qint64 base=i<5?result.socialBaseCents:result.housingBaseCents;
         if(rules.rates[i].employeeApplicable) {
