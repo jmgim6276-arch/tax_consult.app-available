@@ -21,12 +21,16 @@ struct SocialContributionRules
     QString reviewStatus;
     int version = 0;
     double socialMin = 0, socialMax = 0, housingMin = 0, housingMax = 0;
+    // Reference limits remain separate from the values confirmed by the customer.
+    bool useActualBases = false;
+    double actualSocialBase = 0, actualHousingBase = 0;
     SocialContributionRate rates[7];
     bool IsValid() const;
 };
 
 struct SocialContributionResult
 {
+    bool valid = false;
     qint64 socialBaseCents = 0, housingBaseCents = 0;
     qint64 employee[7] = {}, employer[7] = {};
     qint64 employeeSocial = 0, employeeHousing = 0, employerTotal = 0;

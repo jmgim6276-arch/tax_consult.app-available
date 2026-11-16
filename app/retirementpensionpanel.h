@@ -315,8 +315,9 @@ private:
         if(dialog.exec()!=QDialog::Accepted || !Allowed())return;
         const auto rules=dialog.Selection();QString error;
         if(!rules.IsValid() || !SocialContribution::IsCurrent(rules,&error)) {ShowError(error.isEmpty()?QStringLiteral("社保配置无效，请重新选择地区。"):error,"contributionBase");return;}
-        m_social=rules;m_contribution->setText(QString::number(rules.socialMin/(m_unit?10000.0:1.0),'g',15));
-        Changed();m_notice->setText(QStringLiteral("已回填%1最低社保缴费基数 %2 元；可按实际缴费基数手工调整。").arg(rules.regionName).arg(rules.socialMin,0,'f',2));
+        const double actualBase=rules.useActualBases?rules.actualSocialBase:rules.socialMin;
+        m_social=rules;m_contribution->setText(QString::number(actualBase/(m_unit?10000.0:1.0),'g',15));
+        Changed();m_notice->setText(QStringLiteral("已回填%1实际社保缴费基数 %2 元；可按实际缴费基数手工调整。").arg(rules.regionName).arg(actualBase,0,'f',2));
     }
     QMap<QString,QWidget*> m_fields;QList<QLabel*> m_units;
     QPushButton *m_region,*m_age,*m_pension,*m_copy,*m_save;

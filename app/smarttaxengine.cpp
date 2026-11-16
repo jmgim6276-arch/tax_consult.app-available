@@ -345,13 +345,13 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
         r.contributionRegion=socialRules->regionName;
         r.contributionVersion=socialRules->version;
         const SocialContributionResult preview=SocialContribution::Calculate(*socialRules,0);
-        v["socialMin"]=socialRules->socialMin;v["socialMax"]=socialRules->socialMax;
+        v["socialMin"]=(socialRules->useActualBases?socialRules->actualSocialBase:socialRules->socialMin);v["socialMax"]=(socialRules->useActualBases?socialRules->actualSocialBase:socialRules->socialMax);
         v["pensionRate"]=socialRules->rates[0].employee;
         v["medicalRate"]=socialRules->rates[1].employee;
         v["unemploymentRate"]=socialRules->rates[2].employee;
         v["social"]=preview.employeeSocial/100.0;
         if(v.value("linked")==2) {
-            v["fundMin"]=socialRules->housingMin;v["fundMax"]=socialRules->housingMax;
+            v["fundMin"]=(socialRules->useActualBases?socialRules->actualHousingBase:socialRules->housingMin);v["fundMax"]=(socialRules->useActualBases?socialRules->actualHousingBase:socialRules->housingMax);
             v["fundRate"]=socialRules->rates[5].employee;
             v["extraFundRate"]=socialRules->rates[6].employee;
             v["fund"]=preview.employeeHousing/100.0;

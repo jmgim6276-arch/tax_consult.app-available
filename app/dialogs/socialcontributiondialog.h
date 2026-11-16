@@ -22,6 +22,8 @@ protected:
 private:
     void SelectRegion(QString id, const SocialContributionRules* saved = nullptr);
     void Refresh();
+    bool ReadBases();
+    bool AllowReplace();
     void SaveDefault();
     void LoadDefault();
     void Confirm();
@@ -30,7 +32,10 @@ private:
     SocialContributionRules m_draft;
     SocialContributionRules m_initial;
     QList<QPushButton*> m_regionButtons;
-    QLineEdit* m_bases[4] = {};
+    QLineEdit* m_bases[2] = {};
+    QLabel* m_reference = nullptr;
+    bool m_dirty = false;
+    bool m_loading = false;
     QLineEdit* m_amounts[7][2] = {};
     QDoubleSpinBox* m_rates[7][2] = {};
     QLabel* m_percents[7][2] = {};

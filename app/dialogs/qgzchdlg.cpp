@@ -200,10 +200,10 @@ bool QGZCHDlg::ConfigureSocialContribution(int requestedMode)
     m_updating=true;
     if(requestedMode==1 && previousMode!=1)ui->lineEdit_gjj->clear();
     const auto set=[this](const char* id,double value){m_fields[QString::fromLatin1(id)]->setText(QString::number(value,'f',2));};
-    set("socialMin",m_socialRules.socialMin);set("socialMax",m_socialRules.socialMax);
+    set("socialMin",(m_socialRules.useActualBases?m_socialRules.actualSocialBase:m_socialRules.socialMin));set("socialMax",(m_socialRules.useActualBases?m_socialRules.actualSocialBase:m_socialRules.socialMax));
     set("pensionRate",m_socialRules.rates[0].employee);set("medicalRate",m_socialRules.rates[1].employee);
     set("unemploymentRate",m_socialRules.rates[2].employee);
-    set("fundMin",m_socialRules.housingMin);set("fundMax",m_socialRules.housingMax);
+    set("fundMin",(m_socialRules.useActualBases?m_socialRules.actualHousingBase:m_socialRules.housingMin));set("fundMax",(m_socialRules.useActualBases?m_socialRules.actualHousingBase:m_socialRules.housingMax));
     set("fundRate",m_socialRules.rates[5].employee);set("extraFundRate",m_socialRules.rates[6].employee);
     m_updating=false;
     Invalidate();

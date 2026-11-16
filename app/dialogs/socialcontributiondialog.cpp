@@ -1,6 +1,10 @@
 #include "socialcontributiondialog.h"
 #include <QApplication>
 #include <QDoubleSpinBox>
+#include <QDoubleValidator>
+#include <QMessageBox>
+#include <QLocale>
+#include <cmath>
 #include <QEvent>
 #include <QFrame>
 #include <QJsonArray>
@@ -44,7 +48,7 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
     m_header=new QFrame(this);m_header->setObjectName("socialHeader");m_header->setGeometry(0,0,831,27);
     m_header->setStyleSheet(QStringLiteral("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0755c3,stop:0.7 #6c18ba,stop:1 #df0eae);"));
     m_header->installEventFilter(this);
-    auto title=Label(QStringLiteral("选择地区、设置比例，最后点【确定】进行确认"),m_header,8,0,760,27);
+    auto title=Label(QStringLiteral("填写实际缴费基数、设置比例，最后点【确定】确认"),m_header,8,0,760,27);
     title->setStyleSheet(QStringLiteral("color:white;font-size:16px;font-weight:bold;"));
     title->setAttribute(Qt::WA_TransparentForMouseEvents);
     auto close=new QPushButton(QStringLiteral("×"),m_header);close->setObjectName("socialClose");close->setGeometry(803,0,28,27);
@@ -61,7 +65,7 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
         button->setStyleSheet(QStringLiteral("QPushButton{background:white;color:#13284d;border:1px solid #bcbcbc;border-radius:4px;font-size:12px;padding:0;}QPushButton:checked{background:#d9619e;color:white;border-color:#d65b9c;}"));
         button->setCheckable(true);
         m_regionButtons<<button;
-        connect(button,&QPushButton::clicked,this,[this,i](){if(i<m_regions.size())SelectRegion(m_regions[i].regionId);});
+        connect(button,&QPushButton::clicked,this,[this,i](){if(i<m_regions.size() && AllowReplace())SelectRegion(m_regions[i].regionId);else for(int j=0;j<m_regionButtons.size();++j)m_regionButtons[j]->setChecked(j<m_regions.size() && m_regions[j].regionId==m_draft.regionId);});
     }
     auto lookup=new QPushButton(QStringLiteral("⌕ 查社保基数"),this);lookup->setObjectName("socialLookup");lookup->setGeometry(5,156,95,21);
     lookup->setStyleSheet(QStringLiteral("QPushButton{color:#0961d8;border:0;background:transparent;text-align:left;padding:0;}"));
@@ -69,22 +73,26 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
         Status(QStringLiteral("参数来源：录屏转录；适用期%1。")
             .arg(m_draft.effectiveFrom.isEmpty()?QStringLiteral("待核实"):m_draft.effectiveFrom+QStringLiteral(" 至 ")+m_draft.effectiveTo));
     });
-    const QStringList baseLabels={QStringLiteral("当地最低社保基数:"),QStringLiteral("当地最低公积金基数:"),
-        QStringLiteral("当地最高社保基数:"),QStringLiteral("当地最高公积金基数:")};
-    for(int i=0;i<4;++i) {
-        const int column=i%2,row=i/2,x=105+column*276,y=156+row*28;
-        Label(baseLabels[i],this,x,y,130,22);
-        m_bases[i]=Readonly(this,x+130,y,100,22,"socialBase_"+QString::number(i));
-        Label(QStringLiteral("元"),this,x+235,y,24,22);
+    const QStringList baseLabels={QStringLiteral("社保缴费基数:"),QStringLiteral("公积金缴费基数:")};
+    for(int i=0;i<2;++i) {
+        const int x=105+i*330;
+        Label(baseLabels[i],this,x,156,115,25);
+        auto* edit=new QLineEdit(this);m_bases[i]=edit;
+        edit->setObjectName("socialActualBase_"+QString::number(i));
+        edit->setAccessibleName(baseLabels[i]+QStringLiteral("元/月"));
+        edit->setGeometry(x+115,156,120,25);
+        auto* validator=new QDoubleValidator(0,1000000,2,edit);
+        validator->setNotation(QDoubleValidator::StandardNotation);
+        validator->setLocale(QLocale::c());edit->setValidator(validator);
+        edit->setPlaceholderText(QStringLiteral("请填写实际值"));
+        Label(QStringLiteral("元/月"),this,x+240,156,55,25);
+        connect(edit,&QLineEdit::textChanged,this,[this]{if(!m_loading)m_dirty=true;Refresh();});
     }
-    const QStringList notes={QStringLiteral("注意：1）月工资<最低基数，缴费基数将以最低基数为准"),
-        QStringLiteral("        2）最低基数<月工资<最高基数，缴费基数将以月工资为准"),
-        QStringLiteral("        3）月工资>最高基数，缴费基数将以最高基数为准"),
-        QStringLiteral("        下方的测算是以最低基数为参考，各项比例是各地的标准值，可手动调整修改")};
-    for(int i=0;i<4;++i) {
-        auto note=Label(notes[i],this,106,210+i*16,660,16);
-        note->setStyleSheet(QStringLiteral("color:#ff6800;font-size:12px;"));
-    }
+    m_reference=Label(QString(),this,106,188,690,45);
+    m_reference->setWordWrap(true);m_reference->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_reference->setStyleSheet(QStringLiteral("color:#534f37;font-size:12px;"));
+    auto* note=Label(QStringLiteral("按您确认的实际基数计算；超出参考范围会提示，不按月薪重新覆盖。"),this,106,238,690,22);
+    note->setStyleSheet(QStringLiteral("color:#904b00;font-size:12px;"));
     auto card=new QFrame(this);card->setGeometry(106,281,618,366);
     card->setStyleSheet(QStringLiteral("QFrame{background:white;border:0;border-radius:10px;}"));
     auto tableHeader=new QFrame(card);tableHeader->setGeometry(0,0,618,41);
@@ -112,7 +120,7 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
             m_percents[i][side]->setStyleSheet(QStringLiteral("color:#0b4a9e;background:transparent;"));
             connect(rate,QOverload<double>::of(&QDoubleSpinBox::valueChanged),this,[this,i,side](double value){
                 if(side==0)m_draft.rates[i].employee=value;else m_draft.rates[i].employer=value;
-                Refresh();
+                if(!m_loading)m_dirty=true;Refresh();
             });
         }
     }
@@ -156,16 +164,28 @@ void SocialContributionDialog::SelectRegion(QString id,const SocialContributionR
     int index=-1;
     for(int i=0;i<m_regions.size();++i)if(m_regions[i].regionId==id){index=i;break;}
     if(index<0) {Status(QStringLiteral("地区已停用或移除，请重新选择。"));m_confirm->setEnabled(false);return;}
+    m_loading=true;
     m_draft=m_regions[index];
+    m_draft.useActualBases=true;
+    m_draft.actualSocialBase=m_draft.socialMin;
+    m_draft.actualHousingBase=m_draft.housingMin;
     const bool current=saved && saved->regionId==id && saved->version==m_draft.version &&
         saved->sourceFingerprint==m_draft.sourceFingerprint;
-    if(current)for(int i=0;i<7;++i) {
+    if(current && saved->IsValid() && saved->useActualBases) {
+        m_draft.actualSocialBase=saved->actualSocialBase;
+        m_draft.actualHousingBase=saved->actualHousingBase;
+    }
+    if(current && saved->IsValid())for(int i=0;i<7;++i) {
         if(m_draft.rates[i].employeeApplicable)m_draft.rates[i].employee=saved->rates[i].employee;
         if(m_draft.rates[i].employerApplicable)m_draft.rates[i].employer=saved->rates[i].employer;
     }
     for(int i=0;i<m_regionButtons.size();++i)m_regionButtons[i]->setChecked(i==index);
-    const double bases[]={m_draft.socialMin,m_draft.housingMin,m_draft.socialMax,m_draft.housingMax};
-    for(int i=0;i<4;++i)m_bases[i]->setText(QString::number(bases[i],'f',bases[i]==int(bases[i])?0:2));
+    const double bases[]={m_draft.actualSocialBase,m_draft.actualHousingBase};
+    for(int i=0;i<2;++i)m_bases[i]->setText(QString::number(bases[i],'f',2));
+    m_reference->setText(QStringLiteral("参考范围：社保 %1–%2 元/月；公积金 %3–%4 元/月。\n适用期：%5 至 %6；%7（来源详情见查社保基数）。")
+        .arg(m_draft.socialMin).arg(m_draft.socialMax).arg(m_draft.housingMin).arg(m_draft.housingMax)
+        .arg(m_draft.effectiveFrom.isEmpty()?QStringLiteral("待核实"):m_draft.effectiveFrom)
+        .arg(m_draft.effectiveTo.isEmpty()?QStringLiteral("待核实"):m_draft.effectiveTo).arg(m_draft.reviewStatus));
     for(int i=0;i<7;++i)for(int side=0;side<2;++side) {
         QDoubleSpinBox* spin=m_rates[i][side];const QSignalBlocker blocker(spin);
         const bool active=side==0?m_draft.rates[i].employeeApplicable:m_draft.rates[i].employerApplicable;
@@ -173,14 +193,21 @@ void SocialContributionDialog::SelectRegion(QString id,const SocialContributionR
         m_percents[i][side]->setVisible(active);
         spin->setValue(side==0?m_draft.rates[i].employee:m_draft.rates[i].employer);
     }
-    m_confirm->setEnabled(true);Refresh();
+    m_loading=false;m_dirty=false;Refresh();
     Status(saved && !saved->regionId.isEmpty() && !current?
         QStringLiteral("地区参数已更新，旧比例未导入，请重新核对后确认。"):QString());
 }
 
 void SocialContributionDialog::Refresh()
 {
-    if(m_draft.regionId.isEmpty())return;
+    if(m_loading || m_draft.regionId.isEmpty())return;
+    const bool valid=ReadBases();m_confirm->setEnabled(valid);
+    if(!valid) {
+        for(auto& row:m_amounts)for(auto* amount:row)amount->clear();
+        for(auto* total:m_totals)total->clear();
+        Status(QStringLiteral("请填写有效的实际基数：0–1000000元/月，最多两位小数。"));return;
+    }
+    if(m_dirty)Status(QStringLiteral("自定义：将按本窗口确认的基数和比例计算。"));
     const SocialContributionResult result=SocialContribution::Calculate(m_draft,0);
     for(int i=0;i<7;++i)for(int side=0;side<2;++side)if(!m_amounts[i][side]->isHidden())
         m_amounts[i][side]->setText(Money(side==0?result.employee[i]:result.employer[i]));
@@ -189,16 +216,39 @@ void SocialContributionDialog::Refresh()
     m_totals[2]->setText(Money(result.employerTotal));
 }
 
+bool SocialContributionDialog::ReadBases()
+{
+    double values[2];
+    for(int i=0;i<2;++i) {
+        QString text=m_bases[i]->text().trimmed();int position=0;bool ok=false;
+        if(m_bases[i]->validator()->validate(text,position)!=QValidator::Acceptable)return false;
+        values[i]=QLocale::c().toDouble(text,&ok);
+        if(!ok || !std::isfinite(values[i]) || values[i]<0 || values[i]>1000000)return false;
+    }
+    m_draft.useActualBases=true;m_draft.actualSocialBase=values[0];m_draft.actualHousingBase=values[1];
+    return m_draft.IsValid();
+}
+
+bool SocialContributionDialog::AllowReplace()
+{
+    return !m_dirty || QMessageBox::question(this,QStringLiteral("替换当前配置"),
+        QStringLiteral("当前有自定义修改。继续将载入另一份配置，是否替换？"),
+        QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes;
+}
+
 void SocialContributionDialog::Status(const QString& message) {m_status->setText(message);}
 
 void SocialContributionDialog::SaveDefault()
 {
-    if(m_draft.regionId.isEmpty())return;
+    if(!ReadBases()) {Status(QStringLiteral("请先填写有效的实际基数和比例。"));return;}
     QJsonObject json{{"region_id",m_draft.regionId},{"version",m_draft.version},{"fingerprint",m_draft.sourceFingerprint}};
     QJsonArray rates;
     for(const SocialContributionRate& rate:m_draft.rates)
         rates.append(QJsonObject{{"employee",rate.employee},{"employer",rate.employer}});
     json.insert("rates",rates);
+    json.insert("schema_version",2);
+    json.insert("actual_social_base",m_draft.actualSocialBase);
+    json.insert("actual_housing_base",m_draft.actualHousingBase);
     QSettings settings(QStringLiteral("财税岁月"),QStringLiteral("财税分析工具"));
     settings.setValue(QStringLiteral("annual/social-default-v1"),QJsonDocument(json).toJson(QJsonDocument::Compact));
     settings.sync();
@@ -212,31 +262,44 @@ void SocialContributionDialog::LoadDefault()
     const QJsonObject saved=QJsonDocument::fromJson(settings.value(QStringLiteral("annual/social-default-v1")).toByteArray()).object();
     const QString id=saved.value("region_id").toString();
     if(id.isEmpty()) {Status(QStringLiteral("本机没有可导入的默认配置。"));return;}
-    SelectRegion(id);
-    if(m_draft.regionId!=id)return;
-    if(saved.value("version").toInt()!=m_draft.version || saved.value("fingerprint").toString()!=m_draft.sourceFingerprint) {
-        Status(QStringLiteral("后台地区参数已更新，旧默认比例未导入；请重新核对后确认。"));return;
+    SocialContributionRules candidate;
+    for(const auto& region:m_regions)if(region.regionId==id)candidate=region;
+    if(candidate.regionId.isEmpty() || saved.value("version").toInt()!=candidate.version ||
+        saved.value("fingerprint").toString()!=candidate.sourceFingerprint) {
+        Status(QStringLiteral("地区参数已更新或停用，未替换当前配置；请重新核对后保存。"));return;
     }
     const QJsonArray rates=saved.value("rates").toArray();
-    if(rates.size()!=7) {Status(QStringLiteral("默认比例格式无效，请重新保存。"));return;}
+    if(rates.size()!=7) {Status(QStringLiteral("默认配置格式无效，当前修改已保留。"));return;}
     for(int i=0;i<7;++i)for(int side=0;side<2;++side) {
         const QJsonValue value=rates[i].toObject().value(side==0?"employee":"employer");
-        const bool active=side==0?m_draft.rates[i].employeeApplicable:m_draft.rates[i].employerApplicable;
-        if(active && (!value.isDouble() || value.toDouble()<0 || value.toDouble()>100)) {
-            Status(QStringLiteral("默认比例格式无效，请重新保存。"));return;
-        }
+        if(!value.isDouble()) {Status(QStringLiteral("默认比例格式无效，当前修改已保留。"));return;}
+        if(side==0)candidate.rates[i].employee=value.toDouble();else candidate.rates[i].employer=value.toDouble();
     }
-    for(int i=0;i<7;++i)for(int side=0;side<2;++side) {
-        const bool active=side==0?m_draft.rates[i].employeeApplicable:m_draft.rates[i].employerApplicable;
-        if(active)m_rates[i][side]->setValue(rates[i].toObject().value(side==0?"employee":"employer").toDouble());
+    if(saved.value("schema_version").toInt()!=2) {
+        Status(QStringLiteral("旧默认配置没有实际缴费基数，未自动导入；请填写并重新保存。"));return;
     }
-    Refresh();Status(QStringLiteral("已导入本机默认配置。"));
+    if(!saved.value("actual_social_base").isDouble() || !saved.value("actual_housing_base").isDouble()) {
+        Status(QStringLiteral("默认配置缺少实际缴费基数，当前修改已保留。"));return;
+    }
+    candidate.useActualBases=true;
+    candidate.actualSocialBase=saved.value("actual_social_base").toDouble();
+    candidate.actualHousingBase=saved.value("actual_housing_base").toDouble();
+    if(!candidate.IsValid()) {Status(QStringLiteral("默认基数或比例无效，当前修改已保留。"));return;}
+    if(!AllowReplace())return;
+    SelectRegion(id,&candidate);m_dirty=true;
+    Status(QStringLiteral("已导入本机自定义配置，请核对实际缴费基数和比例。"));
 }
 
 void SocialContributionDialog::Confirm()
 {
+    if(!ReadBases()) {Status(QStringLiteral("请先填写有效的实际缴费基数。"));return;}
     QString error;
     if(!SocialContribution::IsCurrent(m_draft,&error)) {Status(error);m_confirm->setEnabled(false);return;}
+    if((m_draft.actualSocialBase<m_draft.socialMin || m_draft.actualSocialBase>m_draft.socialMax ||
+        m_draft.actualHousingBase<m_draft.housingMin || m_draft.actualHousingBase>m_draft.housingMax) &&
+        QMessageBox::question(this,QStringLiteral("确认实际缴费基数"),
+            QStringLiteral("填写值超出当前参考范围。确认这是实际缴费基数并继续计算吗？"),
+            QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;
     accept();
 }
 

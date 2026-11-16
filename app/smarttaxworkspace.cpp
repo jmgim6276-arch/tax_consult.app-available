@@ -6212,11 +6212,11 @@ bool SmartTaxWorkspace::ConfigureSocialContribution(int requestedMode)
                 yuan/10000.0:yuan,'f',money?(m_currentUnit==SmartTaxRequest::Yuan?2:6):2));
         }
     };
-    setValue("socialMin",m_socialRules.socialMin,true);setValue("socialMax",m_socialRules.socialMax,true);
+    setValue("socialMin",(m_socialRules.useActualBases?m_socialRules.actualSocialBase:m_socialRules.socialMin),true);setValue("socialMax",(m_socialRules.useActualBases?m_socialRules.actualSocialBase:m_socialRules.socialMax),true);
     setValue("pensionRate",m_socialRules.rates[0].employee,false);
     setValue("medicalRate",m_socialRules.rates[1].employee,false);
     setValue("unemploymentRate",m_socialRules.rates[2].employee,false);
-    setValue("fundMin",m_socialRules.housingMin,true);setValue("fundMax",m_socialRules.housingMax,true);
+    setValue("fundMin",(m_socialRules.useActualBases?m_socialRules.actualHousingBase:m_socialRules.housingMin),true);setValue("fundMax",(m_socialRules.useActualBases?m_socialRules.actualHousingBase:m_socialRules.housingMax),true);
     setValue("fundRate",m_socialRules.rates[5].employee,false);
     setValue("extraFundRate",m_socialRules.rates[6].employee,false);
     Invalidate();
