@@ -63,12 +63,12 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
             }
         }
         if (!client.HasSession() || client.MustReopen()) continue;
+        if (!client.BeginLocalWork()) { result=30; break; }
         QString contentError;
         if (!SyncWorkspaceContent(client,stateDirectory+"/content",&contentError)) {
             QMessageBox::information(nullptr,QStringLiteral("软件资料"),contentError);
             result=29;break;
         }
-        if (!client.BeginLocalWork()) { result=30; break; }
         // Nothing in the business workspace exists before verified login.
         // Stack destruction waits for the old worker before another login starts.
         {

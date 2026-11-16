@@ -359,6 +359,13 @@ int main(int argc, char** argv) {
         client.Login(item.value("username").toString(),"wrong","Synthetic failed online reauthentication"); Wait(client);
         passed &= Check(!client.HasSession() && client.HasLocalWork() && policy.Allows("smart-tax") && !client.MustReopen(),
                         "failed online reauthentication does not end local work");
+        for (const auto& failure : {QString("fail_session_503"), QString("fail_session_json")}) {
+            Control(config,failure);
+            client.Login(item.value("username").toString(),item.value("password").toString(),"Synthetic unverified online credential"); Wait(client);
+            passed &= Check(!client.HasSession() && !client.PayrollContextCurrent(client.PayrollGeneration())
+                            && client.HasLocalWork() && policy.Allows("smart-tax") && !client.MustReopen(),
+                            "failed session validation denies online context and preserves local grant");
+        }
         client.Login(item.value("username").toString(),item.value("password").toString(),"Synthetic restored online credential"); Wait(client);
         Control(config,"expire",{{"phone",item.value("username")}});
         client.SubmitFeedback(QUuid::createUuid().toString().mid(1,36),"Synthetic session expiry boundary"); Wait(client);
@@ -467,6 +474,7 @@ int main(int argc, char** argv) {
     }
 #ifdef CAISHUI_ACCOUNT_CLIENT
     {
+        Control(config,"lifecycle_network");
         QTemporaryDir directory; const auto item=config.value("flow").toObject();
         int phase=0; bool flowPassed=true; QPointer<MainWindow> previous;
         QTimer driver; driver.setInterval(25);
@@ -529,33 +537,39 @@ int main(int argc, char** argv) {
                 if(auto* value=qobject_cast<MainWindow*>(top)) { ++mains; if(value->isVisible()) main=value; }
             }
             if(forcedPhase==0 && login) {
+                QTextStream(stdout)<<"LOCAL FLOW: initial login\n";
                 login->findChild<QLineEdit*>("accountPhone")->setText(item.value("username").toString());
                 login->findChild<QLineEdit*>("accountPassword")->setText(item.value("password").toString());
                 login->findChild<QStackedWidget*>("accountLoginPages")->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); forcedPhase=1;
             } else if(forcedPhase==1 && main) {
+                QTextStream(stdout)<<"LOCAL FLOW: workspace retained while disabling account\n";
                 revokedWindow=main; forcedPhase=2;
                 Control(config,"disable",{{"phone",item.value("username")}});
                 auto* account=main->findChild<AccountWidget*>();
                 account->findChild<QPlainTextEdit*>("accountFeedback")->setPlainText("Synthetic disabled online request");
                 account->findChild<QPushButton*>("accountPrimary")->click();
             } else if(forcedPhase==2 && main && !main->findChild<QPlainTextEdit*>("accountFeedback")->isReadOnly()) {
+                QTextStream(stdout)<<"LOCAL FLOW: online request returned; explicit logout\n";
                 forcedPassed &= mains==1 && revokedWindow==main;
                 forcedPhase=3;
                 QTimer::singleShot(0,[] { if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) box->button(QMessageBox::Yes)->click(); });
                 main->findChild<QPushButton*>("accountLogout")->click();
             } else if(forcedPhase==3 && login) {
+                QTextStream(stdout)<<"LOCAL FLOW: fresh login after local logout\n";
                 forcedPassed &= mains==0 && revokedWindow.isNull();
                 login->findChild<QLineEdit*>("accountPhone")->setText(item.value("username").toString());
                 login->findChild<QLineEdit*>("accountPassword")->setText(item.value("password").toString());
                 login->findChild<QStackedWidget*>("accountLoginPages")->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); forcedPhase=4;
             } else if(forcedPhase==4 && login && login->findChild<QLineEdit*>("accountPassword")->isEnabled()) {
+                QTextStream(stdout)<<"LOCAL FLOW: next login denied\n";
                 forcedPassed &= mains==0; forcedPhase=5; login->reject();
             }
         });
         QTimer revokeWatchdog; revokeWatchdog.setSingleShot(true);
-        QObject::connect(&revokeWatchdog,&QTimer::timeout,[&] { forcedPassed=false; for(auto* top:QApplication::topLevelWidgets()) top->close(); });
+        QObject::connect(&revokeWatchdog,&QTimer::timeout,[&] { QTextStream(stdout)<<"LOCAL FLOW timeout phase "<<forcedPhase<<"\n"; forcedPassed=false; for(auto* top:QApplication::topLevelWidgets()) top->close(); });
         QTemporaryDir revokedDirectory; revokeDriver.start(); revokeWatchdog.start(60000);
         const int revokedResult=RunAccountApplication(app,origin,revokedDirectory.path(),true); revokeDriver.stop(); revokeWatchdog.stop();
+        QTextStream(stdout)<<"LOCAL FLOW result="<<revokedResult<<" phase="<<forcedPhase<<" invariants="<<forcedPassed<<"\n";
         passed &= Check(forcedPassed && forcedPhase==5 && revokedResult==0,"disabled online request preserves current workspace; explicit logout clears it; next login is denied");
     }
 #endif

@@ -351,13 +351,13 @@ void AccountClient::Finished(const QString& action)
     }
     if (!reply.error.isEmpty() || !document.isObject()) {
         m_pendingPassword.clear();
-        Fail(action == "refresh" ? "refresh_uncertain" : (reply.error.isEmpty() ? "invalid_response" : reply.error), action == "refresh"); return;
+        Fail(action == "refresh" ? "refresh_uncertain" : (reply.error.isEmpty() ? "invalid_response" : reply.error), action == "refresh" || action == "me"); return;
     }
     if (reply.status < 200 || reply.status >= 300) {
         m_pendingPassword.clear();
         if (reply.status == 429) m_retryDeadline = m_clock.elapsed() + qMax(60, reply.retryAfter)*1000;
         Fail(data.value("code").toString(),
-             reply.status == 401 || action == "refresh"); return;
+             reply.status == 401 || action == "refresh" || action == "me"); return;
     }
     if (action == "register") {
         if (data.value("account_id").toString().isEmpty() || data.value("username").toString() != m_registerPhone) { Fail("invalid_response"); return; }

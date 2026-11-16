@@ -120,15 +120,21 @@ def serve(state, port):
     readonly_paths = content_paths | {PAYROLL_STATUS_PATH}
     drop_refresh = False
     drop_feedback = False
+    fail_session = None
+    lifecycle_network = False
 
     def boundary(environ, start_response):
-        nonlocal drop_refresh, drop_feedback
+        nonlocal drop_refresh, drop_feedback, fail_session, lifecycle_network
         control = state / 'control.private.json'
         if control.exists():
             command = json.loads(control.read_text(encoding='utf-8')); control.unlink()
             action = command['action']
-            if action == 'drop_refresh':
+            if action == 'lifecycle_network':
+                lifecycle_network = True
+            elif action == 'drop_refresh':
                 drop_refresh = True
+            elif action in ('fail_session_503', 'fail_session_json'):
+                fail_session = action
             elif action == 'drop_feedback':
                 drop_feedback = True
             else:
@@ -142,6 +148,10 @@ def serve(state, port):
                         args = {'starts_at': timezone.now(), 'expires_at': timezone.now()+timedelta(days=30)}
                     service.operate(actor, access.pk, 'confirm_registration' if action == 'confirm' else action,
                                     uuid.uuid4(), '匿名桌面联调操作', **args)
+        # Independent UI lifecycle suite uses a separate synthetic client network.
+        # Production IP/phone throttles remain enabled and unchanged.
+        if lifecycle_network:
+            environ['REMOTE_ADDR'] = '127.0.0.2'
         path = environ.get('PATH_INFO', '')
         length = int(environ.get('CONTENT_LENGTH') or 0)
         body = environ['wsgi.input'].read(length) if length else b''
@@ -157,7 +167,11 @@ def serve(state, port):
         observed['financial_marker_sent'] |= b'SYNTHETIC_FINANCE_DO_NOT_SEND' in body
         if path == '/api/v2/refresh':
             observed['refresh_requests'] += 1
-        if (path == '/api/v2/refresh' and drop_refresh) or (path == '/api/v2/feedback' and drop_feedback):
+        if path == '/api/v2/session' and fail_session:
+            start_response('503 Service Unavailable' if fail_session == 'fail_session_503' else '200 OK', [('Content-Type', 'application/json')])
+            response = [b'{"code":"retry_later"}' if fail_session == 'fail_session_503' else b'not-json']
+            fail_session = None
+        elif (path == '/api/v2/refresh' and drop_refresh) or (path == '/api/v2/feedback' and drop_feedback):
             if path == '/api/v2/refresh':
                 drop_refresh = False
             else:

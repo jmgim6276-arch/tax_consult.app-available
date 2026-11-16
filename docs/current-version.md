@@ -1,5 +1,10 @@
 # 当前版本与下次续做
 
+## 2026-11-16 Local session review corrections verified
+
+Checkpoint `checkpoint/20261116-local-session-reviewfix`; base/rollback `6cbf91167c50baa2897667758a039804a4c6ed56`. Both independent reviews closed: failed online session validation clears cloud credentials while retaining local work, and the local session freezes before private content synchronization. Native Windows isolated integration98/98 passed (`7a403237fc8d`); workflow239 links/12 anchors passed. [Evidence and retained failures](local-session-modal-stage-20261116.md). Remote submission/check status pending at this commit. Delivered runtime remains0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. No new installer or production deployment. Next: submit this stage against PR202's branch, then implement verified cache fallback. No new workflow rule.
+
+
 ## 2026-11-16 Local session and social modal candidate
 
 Checkpoint `checkpoint/20261116-local-session-modal`; base/source rollback `e5e404e80cf4952a1d7fc1ca9912f517ae01e40a`. [Stage scope and verification](local-session-modal-stage-20261116.md). Full business/account build and native Windows isolated v2 integration96 checks passed; social modal4 passed. Offscreen full lifecycle crashes are retained as failures; 150%/300% visual acceptance pending. Independent review and remote PR/check status pending. Delivered runtime remains0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. No installer or production publication. Next: review this stage, then cached-content fallback, social reference data/custom bases, report upload guidance, activation and complete packaging. No new workflow rule.
