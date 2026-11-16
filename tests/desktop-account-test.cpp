@@ -34,6 +34,7 @@
 #include "mainwindow.h"
 #include "businessanalysiscontroller.h"
 #include "smarttaxworkspace.h"
+#include "reportcenterpage.h"
 #include <QStackedWidget>
 class UpgradeObserver : public QObject {
 public:
@@ -103,6 +104,31 @@ int main(int argc, char** argv) {
     const QUrl origin(config.value("origin").toString());
     QFile qss(":/styles/styles.qss"); if (qss.open(QIODevice::ReadOnly)) app.setStyleSheet(QString::fromUtf8(qss.readAll()));
     bool passed = true;
+#ifdef CAISHUI_ACCOUNT_CLIENT
+    {
+        WorkAuthorization auth;auth.Grant({"financial-statements","purchase-sales-invoices","smart-tax"},60000);
+        ReportCenterPage page(&auth);page.show();
+        auto* financial=page.findChild<QCheckBox*>("reportInclude_financial");
+        auto* invoices=page.findChild<QCheckBox*>("reportInclude_invoices");
+        auto* generate=page.findChild<QPushButton*>("integratedGenerate");
+        passed &= Check(financial->isEnabled(),"report intent and missing-material generation guard");passed &= Check(!financial->isChecked(),"report intent and missing-material generation guard");
+        financial->click();passed &= Check(financial->isChecked(),"report intent and missing-material generation guard");
+        passed &= Check(page.findChild<QLabel*>("reportMaterial_balance")->text().contains(QStringLiteral("必需缺失")),"report intent and missing-material generation guard");
+        passed &= Check(page.findChild<QLabel*>("reportMaterial_profit")->text().contains(QStringLiteral("必需缺失")),"report intent and missing-material generation guard");
+        passed &= Check(!generate->isEnabled(),"report intent and missing-material generation guard");
+        auto* owners=page.findChild<QTableWidget*>("integratedShareholders");
+        static_cast<QDoubleSpinBox*>(owners->cellWidget(0,1))->setValue(60);
+        static_cast<QDoubleSpinBox*>(owners->cellWidget(1,1))->setValue(40);
+        passed &= Check(financial->isChecked(),"report intent and missing-material generation guard");passed &= Check(!generate->isEnabled(),"report intent and missing-material generation guard");
+        financial->click();passed &= Check(generate->isEnabled(),"report intent and missing-material generation guard");
+        passed &= Check(page.findChild<QLabel*>("reportMaterial_balance")->text().contains(QStringLiteral("可选")),"report intent and missing-material generation guard");
+        invoices->click();passed &= Check(invoices->isChecked(),"report intent and missing-material generation guard");passed &= Check(!generate->isEnabled(),"report intent and missing-material generation guard");
+        passed &= Check(page.findChild<QLabel*>("reportMaterial_sales")->text().contains(QStringLiteral("至少一类")),"report intent and missing-material generation guard");
+        invoices->click();passed &= Check(generate->isEnabled(),"report intent and missing-material generation guard");
+        WorkAuthorization denied;denied.Grant({"smart-tax"},60000);ReportCenterPage limited(&denied);
+        passed &= Check(!limited.findChild<QCheckBox*>("reportInclude_financial")->isEnabled(),"report intent and missing-material generation guard");
+        }
+#endif
     passed &= Check(!AccountTransport::ValidOrigin(QUrl("http://example.com"), false)
         && !AccountTransport::ValidOrigin(QUrl("https://user:pass@example.com"), false)
         && !AccountTransport::ValidOrigin(QUrl("https://example.com/?token=x"), false)
