@@ -53,7 +53,7 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
     contactText->addWidget(Text(QStringLiteral("售后联系方式"),"accountSectionTitle",content));
     const auto support=ContentCatalog::Document("support-config");
     QStringList contactLines;
-    if(ContentCatalog::Current().entries.contains("support-config")) {
+    if(ContentCatalog::Managed("support-config")) {
         for(const QString& key:{QString("contactText"),QString("phone"),QString("serviceHours"),QString("notice")})
             if(!support.value(key).toString().isEmpty())contactLines<<support.value(key).toString();
         if(contactLines.isEmpty())contactLines<<QStringLiteral("客服信息暂不可用，请联系软件提供方。");

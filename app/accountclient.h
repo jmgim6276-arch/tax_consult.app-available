@@ -31,6 +31,12 @@ public:
     QString Message() const { return m_message; }
     QString Username() const { return m_info.value("username").toString(); }
     QJsonObject Info() const { return m_info; }
+    QString ContentScope() const { return m_origin.toString()+"|"+m_info.value("account_id").toString(); }
+    QString ContentPermissions() const {
+        QStringList modules;for(const auto value:m_info.value("entitlement").toObject().value("modules").toArray()) modules<<value.toString();
+        modules.sort();
+        return modules.join(",");
+    }
     QString DeviceId() const { return m_state.value("device_id").toString(); }
     void Login(const QString& username, const QString& password, const QString& deviceName);
     void Register(const QString& phone, const QString& password);

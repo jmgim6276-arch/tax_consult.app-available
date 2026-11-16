@@ -116,7 +116,7 @@ bool SocialContribution::IsCurrent(const SocialContributionRules& selected, QStr
             if(error)*error=QStringLiteral("地区参数已更新，请重新打开社保配置窗口并确认。");
             return false;
         }
-        const QDate today=QDate::currentDate();
+        const QDate today=ContentCatalog::Current().selectedOn;
         if((!current.effectiveFrom.isEmpty() && QDate::fromString(current.effectiveFrom,Qt::ISODate)>today) ||
            (!current.effectiveTo.isEmpty() && QDate::fromString(current.effectiveTo,Qt::ISODate)<today)) {
             if(error)*error=QStringLiteral("当前地区参数不在适用期内。");return false;

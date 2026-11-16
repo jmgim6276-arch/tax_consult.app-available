@@ -1,5 +1,10 @@
 # 当前版本与下次续做
 
+## 2026-11-16 Verified content cache stage
+
+Checkpoint `checkpoint/20261116-content-cache`; base/rollback `89dd09009eb1becf18cec2c0e4714a7ed9153369` (PR203 draft, dependent on PR202/201). Account-scoped latest manifest with permission matching, complete hash/schema validation, fixed selection date, withdrawal preservation and visible fallback/unavailable notices implemented. [Stage evidence](content-cache-stage-20261116.md). Native Windows integration100/100 passed (`84e18e1f15ed`), including first-login content failure opening the real workspace; cache QtTest10/10 (8 test methods plus setup/cleanup), both independent reviews closed. PR203 remote head/tag verified89dd090; CI query returned no PR-triggered runs, not passed. This stage remote submission/check status pending at commit. Delivered runtime remains0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. No new package/deployment. Next: submit cache stage then social actual-base configuration and reference provenance. No new workflow rule.
+
+
 ## 2026-11-16 Local session review corrections verified
 
 Checkpoint `checkpoint/20261116-local-session-reviewfix`; base/rollback `6cbf91167c50baa2897667758a039804a4c6ed56`. Both independent reviews closed: failed online session validation clears cloud credentials while retaining local work, and the local session freezes before private content synchronization. Native Windows isolated integration98/98 passed (`7a403237fc8d`); workflow239 links/12 anchors passed. [Evidence and retained failures](local-session-modal-stage-20261116.md). Remote submission/check status pending at this commit. Delivered runtime remains0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. No new installer or production deployment. Next: submit this stage against PR202's branch, then implement verified cache fallback. No new workflow rule.

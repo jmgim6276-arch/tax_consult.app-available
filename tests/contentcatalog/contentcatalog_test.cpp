@@ -8,6 +8,11 @@
 #include "../../app/deductionitems.h"
 #include "../../app/taxparametercatalog.h"
 #include "../../app/contracttemplate.h"
+#ifndef Q_MOC_RUN
+#include "../../app/taxburdenpanel.h"
+#include "../../app/invoiceupliftpanel.h"
+#include "../../app/severancepanel.h"
+#endif
 
 class ContentTests : public QObject {
     Q_OBJECT
@@ -26,6 +31,98 @@ private slots:
         QVERIFY(!ContentCatalog::ParseManifest(manifest({entry}),&parsed));
         entry["url"]="/api/v2/content/versions/1";entry["key"]="../escape";
         QVERIFY(!ContentCatalog::ParseManifest(manifest({entry}),&parsed));
+    }
+    void cacheIsScopedCompleteAndRetainsWithdrawals() {
+        QTemporaryDir directory;QVERIFY(directory.isValid());
+        const QByteArray payload="{\"contactText\":\"cached\"}";
+        const QString hash=QString::fromLatin1(QCryptographicHash::hash(payload,QCryptographicHash::Sha256).toHex());
+        QJsonObject item{{"key","support-config"},{"kind","support"},{"sha256",hash},{"bytes",payload.size()},
+            {"state","published"},{"version",7},{"url","/api/v2/content/versions/7"}};
+        auto manifest=[&]() {return QJsonDocument(QJsonObject{{"schemaVersion",1},{"entries",QJsonArray{item}}}).toJson();};
+        ContentCatalog::Snapshot cached;
+        QVERIFY(ContentCatalog::SaveManifest(directory.path(),"account-A:modules-A",manifest()));
+        QVERIFY(!ContentCatalog::LoadVerifiedCache(directory.path(),"account-A:modules-A",&cached));
+        QVERIFY(ContentCatalog::SavePayload(directory.path(),item,payload));
+        QVERIFY(ContentCatalog::LoadVerifiedCache(directory.path(),"account-A:modules-A",&cached));
+        QVERIFY(!ContentCatalog::LoadVerifiedCache(directory.path(),"account-B:modules-A",&cached));
+        QVERIFY(!ContentCatalog::LoadVerifiedCache(directory.path(),"account-A:modules-B",&cached));
+        ContentCatalog::Current()=cached;QVERIFY(!ContentCatalog::Path("support-config").isEmpty());
+        item["state"]="unavailable";
+        QVERIFY(ContentCatalog::SaveManifest(directory.path(),"account-A:modules-A",manifest()));
+        QVERIFY(ContentCatalog::LoadVerifiedCache(directory.path(),"account-A:modules-A",&cached));
+        ContentCatalog::Current()=cached;QVERIFY(ContentCatalog::Path("support-config","shipped").isEmpty());
+        item["state"]="published";item["version"]=8;item["url"]="/api/v2/content/versions/8";
+        item["sha256"]=QString(64,'a');
+        QVERIFY(ContentCatalog::SaveManifest(directory.path(),"account-A:modules-A",manifest()));
+        QVERIFY(!ContentCatalog::LoadVerifiedCache(directory.path(),"account-A:modules-A",&cached));
+    }
+    void moduleChangesCannotResurrectOlderManifest() {
+        QTemporaryDir directory;const QByteArray payload="{}";
+        const QString hash=QString::fromLatin1(QCryptographicHash::hash(payload,QCryptographicHash::Sha256).toHex());
+        QJsonObject item{{"key","help"},{"kind","help"},{"sha256",hash},{"bytes",2},{"state","published"},{"version",1},{"url","/api/v2/content/versions/1"}};
+        auto manifest=[&]() {return QJsonDocument(QJsonObject{{"schemaVersion",1},{"entries",QJsonArray{item}}}).toJson();};
+        ContentCatalog::Snapshot cached;
+        QVERIFY(ContentCatalog::SavePayload(directory.path(),item,payload));
+        QVERIFY(ContentCatalog::SaveManifest(directory.path(),"account-A",manifest(),"modules-A"));
+        QVERIFY(ContentCatalog::LoadVerifiedCache(directory.path(),"account-A",&cached,"modules-A"));
+        item["state"]="unavailable";
+        QVERIFY(ContentCatalog::SaveManifest(directory.path(),"account-A",manifest(),"modules-B"));
+        QVERIFY(!ContentCatalog::LoadVerifiedCache(directory.path(),"account-A",&cached,"modules-A"));
+        QVERIFY(ContentCatalog::LoadVerifiedCache(directory.path(),"account-A",&cached,"modules-B"));
+        ContentCatalog::Current()=cached;QVERIFY(ContentCatalog::Path("help").isEmpty());
+    }
+    void blockedReferenceConsumersDoNotResurrectBuiltins() {
+        QVERIFY(!TaxBurdenUi::IndustryRates().isEmpty());
+        QVERIFY(!InvoiceUpliftUi::Margins().isEmpty());
+        QVERIFY(!SeveranceUi::Wages().isEmpty());
+        ContentCatalog::Current().allowBundledFallback=false;
+        QVERIFY(TaxBurdenUi::IndustryRates().isEmpty());
+        QVERIFY(InvoiceUpliftUi::Margins().isEmpty());
+        QVERIFY(SeveranceUi::Wages().isEmpty());
+        QVERIFY(SeveranceUi::OriginalNotes().isEmpty());
+    }
+    void socialConsumerUsesSnapshotDate() {
+        QTemporaryDir directory;
+        QJsonObject rates;
+        for(int i=0;i<7;++i)rates[SocialContribution::ItemKey(i)]=QJsonObject{{"employee",0},{"employer",0}};
+        QJsonObject range{{"min",1000},{"max",10000}};
+        QJsonObject region{{"id","synthetic"},{"name","Synthetic"},{"version",1},{"review_status",QStringLiteral("已复核")},
+            {"effective_from","2000-01-01"},{"effective_to","2000-01-31"},
+            {"bases",QJsonObject{{"social",range},{"housing",range}}},{"rates_percent",rates}};
+        QJsonObject document{{"schema_version",1}};
+        document["regions"]=QJsonArray{region};const QByteArray payload=QJsonDocument(document).toJson();
+        QJsonObject item{{"sha256",QString::fromLatin1(QCryptographicHash::hash(payload,QCryptographicHash::Sha256).toHex())},{"bytes",payload.size()},{"state","published"}};
+        QVERIFY(ContentCatalog::SavePayload(directory.path(),item,payload));
+        ContentCatalog::Current().directory=directory.path();ContentCatalog::Current().entries["social-contribution"]=item;
+        ContentCatalog::Current().selectedOn=QDate(2000,1,31);
+        QList<SocialContributionRules> rows;QString error;QVERIFY(SocialContribution::Load(&rows,&error));
+        QVERIFY(SocialContribution::IsCurrent(rows.first(),&error));
+        ContentCatalog::Current().selectedOn=QDate(2000,2,1);
+        QVERIFY(!SocialContribution::IsCurrent(rows.first(),&error));
+    }
+    void corruptManifestAndPayloadAreRejected() {
+        QTemporaryDir directory;const QByteArray payload="{}";
+        const QString hash=QString::fromLatin1(QCryptographicHash::hash(payload,QCryptographicHash::Sha256).toHex());
+        QJsonObject item{{"key","help"},{"kind","help"},{"sha256",hash},{"bytes",2},{"state","published"},{"version",1},{"url","/api/v2/content/versions/1"}};
+        const QByteArray manifest=QJsonDocument(QJsonObject{{"schemaVersion",1},{"entries",QJsonArray{item}}}).toJson();
+        QVERIFY(ContentCatalog::SaveManifest(directory.path(),"scope",manifest));
+        QVERIFY(ContentCatalog::SavePayload(directory.path(),item,payload));
+        ContentCatalog::Snapshot cached;QVERIFY(ContentCatalog::LoadVerifiedCache(directory.path(),"scope",&cached));
+        QFile file(directory.path()+"/"+hash);QVERIFY(file.open(QIODevice::WriteOnly));file.write("xx");file.close();
+        QVERIFY(!ContentCatalog::LoadVerifiedCache(directory.path(),"scope",&cached));
+        QVERIFY(ContentCatalog::SavePayload(directory.path(),item,payload));
+        const QString manifestHash=QString::fromLatin1(QCryptographicHash::hash(manifest,QCryptographicHash::Sha256).toHex());
+        file.setFileName(directory.path()+"/manifest-"+manifestHash+".json");QVERIFY(file.open(QIODevice::WriteOnly));file.write("{}");file.close();
+        QVERIFY(!ContentCatalog::LoadVerifiedCache(directory.path(),"scope",&cached));
+    }
+    void effectiveDateIsFrozenAndMissingDataDoesNotUseBundledValues() {
+        QJsonObject item{{"state","published"},{"effectiveFrom","2026-11-01"},{"effectiveTo","2026-11-16"}};
+        ContentCatalog::Current().selectedOn=QDate(2026,11,16);
+        QVERIFY(ContentCatalog::Available(item));
+        QVERIFY(!ContentCatalog::Available(item,QDate(2026,11,17)));
+        QVERIFY(ContentCatalog::Available(item));
+        ContentCatalog::Current().allowBundledFallback=false;
+        QVERIFY(ContentCatalog::Path("minimum-wage","unverified-shipped-file").isEmpty());
     }
     void immutableSelectionChecksHashAndDoesNotFallbackAfterWithdrawal() {
         QTemporaryDir directory;QVERIFY(directory.isValid());

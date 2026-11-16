@@ -19,7 +19,7 @@ struct Lesson { QString title, sources; QVector<Step> steps; };
 inline Lesson Content(int topic)
 {
     const QString key="loan-interest-lesson-"+QString::number(topic);
-    if(ContentCatalog::Current().entries.contains(key)) {
+    if(ContentCatalog::Managed(key)) {
         const auto doc=ContentCatalog::Document(key);
         Lesson lesson;lesson.title=doc.value("title").toString();lesson.sources=doc.value("sources").toString();
         for(const auto value:doc.value("steps").toArray()) {

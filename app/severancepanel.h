@@ -36,7 +36,7 @@
 namespace SeveranceUi {
 struct WageReference { QString region; double monthly; };
 inline QList<WageReference> Wages() {
-    if(ContentCatalog::Current().entries.contains("average-wage")) {
+    if(ContentCatalog::Managed("average-wage")) {
         QList<WageReference> rows;
         for(const auto value:ContentCatalog::Document("average-wage").value("entries").toArray()) {
             const auto item=value.toObject();rows.append({item.value("name").toString(),item.value("value").toDouble()});
@@ -53,7 +53,7 @@ inline QList<WageReference> Wages() {
 }
 inline QStringList OriginalNotes()
 {
-    if(ContentCatalog::Current().entries.contains("severance-notes")) {
+    if(ContentCatalog::Managed("severance-notes")) {
         QStringList notes;
         for(const auto note:ContentCatalog::Document("severance-notes").value("notes").toArray())notes<<note.toString();
         return notes;
@@ -370,7 +370,7 @@ public:
                 QStringList{QStringLiteral("客观情况发生重大变化"),QStringLiteral("劳动合同无法履行"),
                     QStringLiteral("单位与员工协商"),QStringLiteral("未能就变更内容达成协议"),QStringLiteral("测算 N+1 补偿")};
             const QString lessonKey="severance-lesson-"+QString::number(topic);
-            if(ContentCatalog::Current().entries.contains(lessonKey)) {
+            if(ContentCatalog::Managed(lessonKey)) {
                 steps.clear();for(const auto step:ContentCatalog::Document(lessonKey).value("steps").toArray())steps<<step.toString();
                 if(steps.isEmpty())steps<<QStringLiteral("说明资料暂不可用，请联系客服。");
             }
