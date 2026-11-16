@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-17 Desktop startup and repeat-launch activation
+
+Checkpoint `checkpoint/20261117-desktop-activation`; base/rollback95a10f34f3fcda763cb2e33bcfb49eea6565069c(PR207 draft). [Evidence and limits](desktop-activation-stage-20261117.md). Native multiprocess6/6, production main and full integration builds exit0, isolated115/115(ff8cb13cd38b), both reviews closed. PR207 remote head/tag verified95a10f3; CI43905195700 failure, cause unconfirmed. This stage submission pending at commit. Runtime unchanged0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. Next policy provenance/backend compatibility,14 entry-point acceptance and complete package. No new workflow rule.
+
 ## 2026-11-16 Report upload guidance and local batch notes
 
 Checkpoint `checkpoint/20261116-report-upload-guidance`; base/rollback175cfce1d030c5ec6a9402afea995bab0eed3b61(PR206 draft). [Evidence and scope](report-upload-guidance-stage-20261116.md). Six-category guidance, report intent independent of readiness, missing-material generation guard,500-codepoint optional local notes implemented. Native component6/6 and full isolated115/115(dd98a2981824); both reviews closed. PR206 remote head/tag verified175cfce; no PR CI runs returned, not passed. This stage submission pending at commit. Runtime unchanged0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. Next: submit, then startup activation; policy/backend/14 entries and package remain. No new workflow rule.

@@ -6,7 +6,7 @@ HEADERS += invoiceturnoverpanel.h
 HEADERS += contentcatalog.h contentsync.h
 HEADERS += adaptivewindow.h desktopdisplaypolicy.h
 HEADERS += displaydiagnostics.h nativedisplayprobe.h
-HEADERS += windowreadability.h
+HEADERS += windowreadability.h desktopactivation.h
 HEADERS += manualupdates.h manualupdatefetch.h
 TARGET = caishui-ui-shell
 contains(CONFIG, report_test_entry) {
