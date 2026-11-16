@@ -9,6 +9,7 @@ class QLineEdit;
 class QDoubleSpinBox;
 class QPushButton;
 class QFrame;
+class QComboBox;
 
 class SocialContributionDialog : public QDialog
 {
@@ -37,6 +38,7 @@ private:
     bool m_dirty = false;
     bool m_loading = false;
     QLineEdit* m_amounts[7][2] = {};
+    QComboBox* m_rateStates[7][2] = {};
     QDoubleSpinBox* m_rates[7][2] = {};
     QLabel* m_percents[7][2] = {};
     QLineEdit* m_totals[3] = {};

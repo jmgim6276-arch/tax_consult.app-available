@@ -1,5 +1,10 @@
 # 当前版本与下次续做
 
+## 2026-11-16 Pending social reference state
+
+Checkpoint `checkpoint/20261116-social-reference-state`; base/rollback ff76dcde86686b576fd5865d621e8e816004e8a7(PR205 draft, depends PR204/203/202/201). Unreviewed schema1 values remain evidence but are not prefilled; explicit pending/percentage/not-applicable states and schema3 local defaults implemented. [Evidence and remaining scope](social-reference-state-stage-20261116.md). Native10/10; synthetic150%/300% each10/10; full isolated integration100/100 receipt774f8e13dc78; two reviews no P1/P2. PR205 remote head/tag verified ff76dcd; no PR CI runs returned, not passed. This stage submission pending at commit. Runtime unchanged0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. No new package/deployment/main merge. Next: submit, then schema compatibility/provenance and actual call-site tests. No new workflow rule.
+
+
 
 ## 2026-11-16 Actual social/housing base configuration
 

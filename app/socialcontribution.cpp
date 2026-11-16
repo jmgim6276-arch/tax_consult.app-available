@@ -49,6 +49,17 @@ bool ParseRegion(const QJsonObject& object, SocialContributionRules* region)
         if((region->rates[i].employeeApplicable && !Number(sides.value("employee"),100,&region->rates[i].employee)) ||
            (region->rates[i].employerApplicable && !Number(sides.value("employer"),100,&region->rates[i].employer)))return false;
     }
+    // Historical recordings remain evidence, never current policy defaults.
+    if(region->reviewStatus!=QStringLiteral("已复核")) {
+        region->socialReferenceKnown=false;region->housingReferenceKnown=false;
+        for(auto& rate:region->rates)rate.employeeKnown=rate.employerKnown=false;
+    }
+    region->sourceDescription=QStringLiteral("地区：%1\n复核状态：%2\n适用范围：%3\n来源：%4\n生效：%5 至 %6\n历史或跨适用期测算须另行核对；未提供全年分段计算。")
+        .arg(region->regionName).arg(region->reviewStatus)
+        .arg(object.value("scope").toString(QStringLiteral("待核实，不能推定全省统一")))
+        .arg(object.value("source_title").toString(QStringLiteral("录屏转录，非已核验官方政策")))
+        .arg(region->effectiveFrom.isEmpty()?QStringLiteral("待核实"):region->effectiveFrom)
+        .arg(region->effectiveTo.isEmpty()?QStringLiteral("待核实"):region->effectiveTo);
     region->sourceFingerprint=QString::fromLatin1(QCryptographicHash::hash(
         QJsonDocument(object).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
     return region->IsValid();
@@ -82,6 +93,13 @@ bool SocialContributionRules::IsValid() const
            (rate.employerApplicable && (!std::isfinite(rate.employer) || rate.employer<0 || rate.employer>100 ||
             std::abs(rate.employer*100-std::round(rate.employer*100))>0.000001)))return false;
     }
+    return true;
+}
+
+bool SocialContributionRules::ReadyToCalculate() const
+{
+    if(!IsValid() || (!useActualBases && (!socialReferenceKnown || !housingReferenceKnown)))return false;
+    for(const auto& rate:rates)if(!rate.employeeKnown || !rate.employerKnown)return false;
     return true;
 }
 
@@ -130,7 +148,8 @@ bool SocialContribution::IsCurrent(const SocialContributionRules& selected, QStr
            (!current.effectiveTo.isEmpty() && QDate::fromString(current.effectiveTo,Qt::ISODate)<today)) {
             if(error)*error=QStringLiteral("当前地区参数不在适用期内。");return false;
         }
-        return selected.IsValid();
+        if(!selected.ReadyToCalculate()) {if(error)*error=QStringLiteral("请补齐实际基数及每项缴纳比例，或明确选择不适用。");return false;}
+        return true;
     }
     if(error)*error=QStringLiteral("所选地区已停用或移除，请重新选择。");
     return false;
@@ -139,7 +158,7 @@ bool SocialContribution::IsCurrent(const SocialContributionRules& selected, QStr
 SocialContributionResult SocialContribution::Calculate(const SocialContributionRules& rules, double monthlySalaryYuan)
 {
     SocialContributionResult result;
-    if(!rules.IsValid())return result;
+    if(!rules.ReadyToCalculate())return result;
     if(rules.useActualBases) {
         result.socialBaseCents=Cents(rules.actualSocialBase);
         result.housingBaseCents=Cents(rules.actualHousingBase);
