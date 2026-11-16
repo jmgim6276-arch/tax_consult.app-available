@@ -1,4 +1,5 @@
 #include "accountsessionflow.h"
+#include "desktopactivation.h"
 #include "accountclient.h"
 #include "payslipaccountservice.h"
 #include "contentsync.h"
@@ -57,6 +58,8 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
         SyncWorkspaceContent(client,stateDirectory+"/public-content",&publicError,true);
         {
             AccountLoginDialog login(&client);
+            login.setProperty("desktopActivationRoot",true);
+            QTimer::singleShot(0,&login,[&login]{DesktopActivation::Present(&login);});
             if (login.exec()!=QDialog::Accepted) {
                 if (client.MustReopen()) continue;
                 break;
@@ -86,7 +89,8 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
                     QTimer::singleShot(0,&window,[&] { RejectWorkspaceDialogs(window); window.close(); session.quit(); });
                 }
             });
-            window.show(); session.exec();
+            window.setProperty("desktopActivationRoot",true);
+            window.show(); DesktopActivation::Present(&window); session.exec();
             authorization.Deny(); window.hide();
         }
         if (!client.MustReopen()) break;
