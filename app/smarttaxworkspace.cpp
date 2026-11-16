@@ -6184,8 +6184,10 @@ bool SmartTaxWorkspace::ConfigureSocialContribution(int requestedMode)
        (m_authorization && !m_authorization->Allows("smart-tax")))return false;
     auto mode=qobject_cast<QComboBox*>(m_inputs.value("linked"));
     const int previousMode=mode?mode->currentData().toInt():0;
+    const auto revision=m_authorization?m_authorization->Revision():0;
     SocialContributionDialog dialog(m_socialRules,this);
-    if(dialog.exec()!=QDialog::Accepted) {
+    if(dialog.exec()!=QDialog::Accepted || (m_authorization &&
+       (!m_authorization->Allows("smart-tax") || m_authorization->Revision()!=revision))) {
         if(QWidget* cell=m_fieldCells.value("linked")) {
             auto social=cell->findChild<QCheckBox*>("sampleLinkedSocial");
             auto both=cell->findChild<QCheckBox*>("sampleLinkedBoth");

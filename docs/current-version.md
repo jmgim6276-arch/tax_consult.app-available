@@ -1,5 +1,10 @@
 # 当前版本与下次续做
 
+## 2026-11-16 Local session and social modal candidate
+
+Checkpoint `checkpoint/20261116-local-session-modal`; base/source rollback `e5e404e80cf4952a1d7fc1ca9912f517ae01e40a`. [Stage scope and verification](local-session-modal-stage-20261116.md). Full business/account build and native Windows isolated v2 integration96 checks passed; social modal4 passed. Offscreen full lifecycle crashes are retained as failures; 150%/300% visual acceptance pending. Independent review and remote PR/check status pending. Delivered runtime remains0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. No installer or production publication. Next: review this stage, then cached-content fallback, social reference data/custom bases, report upload guidance, activation and complete packaging. No new workflow rule.
+
+
 ## 2026-11-12 Stable transition complete package and live backend delivered
 
 Checkpoint `checkpoint/20261112-stable-transition-delivery`, base/document rollback `5b9be424670040836586b2ae9cd1d914fb55c7dd`. Runtime verified source `133ce194645c2f6ecfda2b5c85c5433d593bc432`, version0.4.8.1112/channel stable; complete6399-file package `Caishui_20261112_stable_transition_01`, manifest `8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc`. [Delivery identities, verification and rollback](stable-transition-delivery-20261112.md). Desktop Setup 312313800 bytes SHA `18ac4bcf4ace9e1345d01e5103171ebb475542dad0ec98f6eb6af40518846d3b`; ZIP 386665931 bytes SHA `d9ded865fcd82d3840284109f3283d6914f9cc20c19524f208f4d6fdd50a6dc3`. Full builds/NSIS, payload pre/post/no-extras, ZIP6400, health0/wrong21, worker15/reader18, protocol44 passed. Installer review correction rechecked: zero outstanding findings. Old complete0.4.7 unchanged.
