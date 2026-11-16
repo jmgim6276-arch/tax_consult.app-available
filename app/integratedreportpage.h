@@ -183,7 +183,7 @@ private:
             else if(selected.value("balance").toArray().isEmpty())reason=QStringLiteral("缺资产负债表");
             else if(i<2&&selected.value("profit").toArray().isEmpty())reason=QStringLiteral("缺利润表");
             else reason=QStringLiteral("资料待确认");
-            QSignalBlocker block(m_groups[i]);m_groups[i]->setEnabled(enabled);m_groups[i]->setChecked(enabled&&m_groupChoice[i]!=0);
+            QSignalBlocker block(m_groups[i]);m_groups[i]->setEnabled(permission);m_groups[i]->setChecked(permission&&(m_groupChoice[i]==1||(enabled&&m_groupChoice[i]==-1)));
             const QString shortReason=reason.size()>12?QStringLiteral("资料需补充"):reason;
             m_groups[i]->setText(titles[i]+QStringLiteral(" · ")+shortReason);m_groups[i]->setToolTip(reason);m_groups[i]->setAccessibleDescription(reason);
         }
@@ -225,9 +225,10 @@ private:
         double total=0;for(int i=0;i<m_shareholders->rowCount();++i)total+=static_cast<QDoubleSpinBox*>(m_shareholders->cellWidget(i,1))->value();
         return qAbs(total-100)<=0.001;
     }
-    bool OtherReportsSelected()const{for(int i=0;i<4;++i)if(m_groups[i]->isEnabled()&&m_groups[i]->isChecked())return true;return false;}
+    bool OtherReportsSelected()const{for(int i=0;i<4;++i)if(m_groups[i]->isEnabled()&&m_groups[i]->isChecked()&&m_ready[i])return true;return false;}
     bool CanGenerate()const{
         if(m_job||m_readiness||m_batch->Busy()||(m_batch->HasFiles()&&!m_batch->Ready()))return false;
+        for(int i=0;i<4;++i)if(m_groups[i]->isChecked()&&!m_ready[i])return false;
         bool any=false;for(auto* group:m_groups)any=any||group->isChecked();if(!any)return false;
         if(!m_batch->HasFiles()&&!m_groups[4]->isChecked())return false;
         return OtherReportsSelected()||(m_groups[4]->isChecked()&&EquityReady());
@@ -235,12 +236,20 @@ private:
     void UpdateActions(){
         if(!m_generate)return;const bool generating=m_job!=nullptr;
         ApplyAvailability();
+        QStringList required;
+        if(m_groups.size()>=4){
+            if(m_groups[0]->isChecked()||m_groups[1]->isChecked())required<<"balance"<<"profit";
+            else if(m_groups[3]->isChecked())required<<"balance";
+            if(m_groups[2]->isChecked())required<<"invoice";
+        }
+        m_batch->SetRequestedMaterials(required);
         m_generate->setEnabled(!m_reportPath.isEmpty()||CanGenerate());m_generate->setText(!m_reportPath.isEmpty()?QStringLiteral("打开报告"):m_lastFailure?QStringLiteral("重试生成"):QStringLiteral("生成报告"));
         m_inputs->setEnabled(!generating);m_controls->setEnabled(!generating);m_cancel->setVisible(generating);m_retryOutput->setVisible(m_saveFailure&&!generating);
     }
     void Changed(){++m_sequence;m_reportPath.clear();m_lastFailure=false;m_saveFailure=false;if(m_job)m_job->cancelled->store(true);else if(m_message){
         QString message=!m_batch->HasFiles()?(CanGenerate()?QStringLiteral("股权信息已就绪，可以生成报告。"):QStringLiteral("先上传资料，再生成报告。")):!m_batch->Ready()?QStringLiteral("请先处理资料中的待确认项目。"):QStringLiteral("资料已就绪，可以生成报告。");
         if(m_groups[4]->isChecked()&&!EquityReady())message=OtherReportsSelected()?QStringLiteral("其他报告已就绪；股权待填写，可在生成时选择本次不含股权。"):QStringLiteral("股权待填写；请填写持股比例，或上传资料生成其他报告。");
+        for(int i=0;i<4;++i)if(m_groups[i]->isChecked()&&!m_ready[i]){message=QStringLiteral("所选报告资料尚未就绪，请按上方说明补充资料，或取消对应报告。");break;}
         if(m_readiness)message=QStringLiteral("资料已识别，正在核验哪些报告可以生成…");m_message->setText(message);
     }UpdateActions();}
 

@@ -55,7 +55,7 @@ private slots:
     void readinessPreservesUserChoicesAndManualEquity(){
         QTemporaryDir output;QVERIFY(output.isValid());MainWindow window;window.show();center(window)->click();auto* report=page(window);report->SetOutputDirectory(output.path());
         auto* financial=report->findChild<QCheckBox*>("reportInclude_financial");auto* tax=report->findChild<QCheckBox*>("reportInclude_tax");auto* equityBox=report->findChild<QCheckBox*>("reportInclude_equity");
-        QVERIFY(!financial->isEnabled());QVERIFY(!financial->isChecked());QVERIFY(equityBox->isEnabled());QVERIFY(equityBox->isChecked());QVERIFY(equityBox->text().contains(QStringLiteral("待填写")));
+        QVERIFY(financial->isEnabled());QVERIFY(!financial->isChecked());QVERIFY(equityBox->isEnabled());QVERIFY(equityBox->isChecked());QVERIFY(equityBox->text().contains(QStringLiteral("待填写")));
         auto* batch=static_cast<ReportBatchPanel*>(report->findChild<QWidget*>("reportBatchPanel"));const QString input=QString::fromLocal8Bit(qgetenv("SYY_REPORT_TEST_FINANCIAL"));
         auto wait=[&]{QElapsedTimer timer;timer.start();while((batch->Busy()||report->property("reportReadinessBusy").toBool())&&timer.elapsed()<60000)QTest::qWait(30);QVERIFY(!batch->Busy());QVERIFY(!report->property("reportReadinessBusy").toBool());};
         batch->ImportSources({input});QVERIFY(batch->findChild<QLabel*>("reportImportStatus")->text().contains(QStringLiteral("已加入")));wait();QVERIFY2(financial->isEnabled(),qPrintable(financial->toolTip()));QVERIFY(financial->isChecked());QVERIFY(tax->isChecked());QVERIFY(!batch->findChild<QDialog*>("reportReviewDialog"));
