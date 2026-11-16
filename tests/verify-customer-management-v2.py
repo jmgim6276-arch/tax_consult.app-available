@@ -122,9 +122,10 @@ def serve(state, port):
     drop_feedback = False
     fail_session = None
     lifecycle_network = False
+    fail_manifest = False
 
     def boundary(environ, start_response):
-        nonlocal drop_refresh, drop_feedback, fail_session, lifecycle_network
+        nonlocal drop_refresh, drop_feedback, fail_session, lifecycle_network, fail_manifest
         control = state / 'control.private.json'
         if control.exists():
             command = json.loads(control.read_text(encoding='utf-8')); control.unlink()
@@ -133,6 +134,8 @@ def serve(state, port):
                 lifecycle_network = True
             elif action == 'drop_refresh':
                 drop_refresh = True
+            elif action == 'fail_manifest':
+                fail_manifest = True
             elif action in ('fail_session_503', 'fail_session_json'):
                 fail_session = action
             elif action == 'drop_feedback':
@@ -167,7 +170,11 @@ def serve(state, port):
         observed['financial_marker_sent'] |= b'SYNTHETIC_FINANCE_DO_NOT_SEND' in body
         if path == '/api/v2/refresh':
             observed['refresh_requests'] += 1
-        if path == '/api/v2/session' and fail_session:
+        if path == '/api/v2/content/manifest' and fail_manifest:
+            fail_manifest = False
+            start_response('503 Service Unavailable', [('Content-Type', 'application/json')])
+            response = [b'{"code":"retry_later"}']
+        elif path == '/api/v2/session' and fail_session:
             start_response('503 Service Unavailable' if fail_session == 'fail_session_503' else '200 OK', [('Content-Type', 'application/json')])
             response = [b'{"code":"retry_later"}' if fail_session == 'fail_session_503' else b'not-json']
             fail_session = None

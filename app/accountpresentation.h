@@ -75,7 +75,7 @@ public:
         setObjectName(support ? "accountSupportImage" : "accountLogo");
         setAccessibleName(support ? QStringLiteral("售后联系二维码") : QStringLiteral("软件标识"));
         const QString contentKey=support?"support-qr":"support-logo";
-        const bool managed=ContentCatalog::Current().entries.contains(contentKey);
+        const bool managed=ContentCatalog::Managed(contentKey);
         if(managed) {
             QImage image(ContentCatalog::Path(contentKey));
             if(!image.isNull()) {

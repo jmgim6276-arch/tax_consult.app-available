@@ -199,6 +199,15 @@ int main(int argc, char** argv) {
             }
             passed &= Check(SyncWorkspaceContent(client,content.path(),&error) && observer.shown==2,
                 "damaged cache repairs through upgrade activity");
+            const QString cachedVersion=ContentCatalog::VersionId();
+            ContentCatalog::Reset();Control(config,"fail_manifest");
+            passed &= Check(SyncWorkspaceContent(client,content.path(),&error)
+                && ContentCatalog::VersionId()==cachedVersion && !ContentCatalog::Current().notice.isEmpty()
+                && !ContentCatalog::Path("help-fixture").isEmpty(),"offline manifest failure uses fully verified same-account cache with version notice");
+            QTemporaryDir emptyContent;Control(config,"fail_manifest");
+            passed &= Check(!SyncWorkspaceContent(client,emptyContent.path(),&error)
+                && !ContentCatalog::Current().notice.isEmpty() && ContentCatalog::Path("minimum-wage","shipped").isEmpty()
+                && policy.Allows("smart-tax"),"missing content blocks data fallback without revoking workspace authorization");
             app.removeEventFilter(&observer);ContentCatalog::Reset();
         }
 #endif
@@ -494,11 +503,14 @@ int main(int argc, char** argv) {
             } else if (phase==1 && login && login->findChild<QLineEdit*>("accountPassword")->isEnabled()) {
                 QTextStream(stdout) << "FLOW: failed login then retry\n";
                 flowPassed &= mains==0;
+                Control(config,"fail_manifest");
                 login->findChild<QLineEdit*>("accountPassword")->setText(item.value("password").toString());
                 login->findChild<QStackedWidget*>("accountLoginPages")->widget(0)->findChild<QPushButton*>("accountPrimary")->click(); phase=2;
             } else if (phase==2 && main) {
                 QTextStream(stdout) << "FLOW: first workspace\n";
                 phase=3; flowPassed &= mains==1; previous=main;
+                auto* contentNotice=main->findChild<QLabel*>("contentSnapshotNotice");
+                flowPassed &= contentNotice && !contentNotice->text().isEmpty();
                 auto edits=main->findChildren<QLineEdit*>(); if(!edits.isEmpty()) edits.first()->setText("SYNTHETIC_PREVIOUS_INPUT"); else flowPassed=false;
                 auto* logout=main->findChild<AccountWidget*>()->findChild<QPushButton*>("accountLogout");
                 QTimer::singleShot(0,[] { if(auto* box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) box->button(QMessageBox::No)->click(); });

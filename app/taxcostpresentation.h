@@ -51,7 +51,7 @@ inline QString Html(const QStringList& lines,int visible=-1) {
 struct Industry { QString name;double rate; };
 inline QList<Industry> Industries(bool income) {
     const QString key=income?"industry-income":"industry-vat";
-    if(ContentCatalog::Current().entries.contains(key)) {
+    if(ContentCatalog::Managed(key)) {
         QList<Industry> rows;
         for(const auto value:ContentCatalog::Document(key).value("entries").toArray()) {
             const auto item=value.toObject();rows.append({item.value("name").toString(),item.value("value").toDouble()});

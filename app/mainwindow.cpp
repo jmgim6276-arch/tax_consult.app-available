@@ -1,3 +1,4 @@
+#include "contentcatalog.h"
 #include "mainwindow.h"
 #include "windowreadability.h"
 #include "reportcenterpage.h"
@@ -213,6 +214,12 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     QVBoxLayout* windowLayout = new QVBoxLayout(centralWidget);
     windowLayout->setContentsMargins(0, 0, 0, 0);
     windowLayout->setSpacing(0);
+    if(!ContentCatalog::Current().notice.isEmpty()) {
+        auto* notice=new QLabel(ContentCatalog::Current().notice,centralWidget);
+        notice->setObjectName("contentSnapshotNotice");notice->setWordWrap(true);
+        notice->setContentsMargins(16,8,16,8);notice->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        windowLayout->addWidget(notice);
+    }
     QFrame* header = new QFrame(centralWidget);
     header->setObjectName("workspaceHeader");
     QHBoxLayout* headerLayout = new QHBoxLayout(header);

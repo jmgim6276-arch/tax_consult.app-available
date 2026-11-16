@@ -23,7 +23,7 @@ struct IndustryRate {
 
 inline QVector<IndustryRate> IndustryRates()
 {
-    if(ContentCatalog::Current().entries.contains("industry-vat")) {
+    if(ContentCatalog::Managed("industry-vat")) {
         QVector<IndustryRate> rows;
         for(const auto value:ContentCatalog::Document("industry-vat").value("entries").toArray()) {
             const auto item=value.toObject();rows.append({item.value("name").toString(),item.value("value").toDouble()});

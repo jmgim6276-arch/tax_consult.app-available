@@ -30,7 +30,7 @@ struct IndustryMargin {
 
 inline QList<IndustryMargin> Margins()
 {
-    if(ContentCatalog::Current().entries.contains("industry-margin")) {
+    if(ContentCatalog::Managed("industry-margin")) {
         QList<IndustryMargin> rows;
         for(const auto value:ContentCatalog::Document("industry-margin").value("entries").toArray()) {
             const auto item=value.toObject();rows.append({item.value("name").toString(),QString::number(item.value("value").toDouble(),'g',12)});

@@ -41,7 +41,7 @@ qint64 Param(const QJsonObject& parameters,const char* key)
 
 bool DeductionRules::IsValid() const
 {
-    if(year!=QDate::currentDate().year() || version<1 || sourceFingerprint.isEmpty())return false;
+    if(year!=ContentCatalog::Current().selectedOn.year() || version<1 || sourceFingerprint.isEmpty())return false;
     const char* keys[]={"baby_monthly","child_monthly","loan_monthly","elderly_only_monthly","elderly_other_max_monthly",
         "education_monthly","certificate_annual","medical_annual_max","medical_self_pay_threshold",
         "annuity_wage_percent","deferred_wage_percent","deferred_monthly_max","health_monthly_max"};
