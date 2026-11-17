@@ -42,3 +42,9 @@ Nationwide2026 official policy component verification remains incomplete. Schema
 PR210/head614a13c remotely verified; its CI44025295395 and prior runs failed. Source build branch/tag a7c96ec pushed; corresponding draft PR creation/query has intermittent TLS failures and must be reconciled before retry. No CI is counted as passed. Final documentation PR/head/tag/Issue146 registration still pending at this commit.
 
 The old1112 runtime directory had one bytecode-cache drift, retained as evidence. Original1112 ZIP and every archived6399 file verified; new assembly used that immutable archive. Rollback uses the retained whole originalZIP and old installer, not the drifted directory. Test installation directories remain with synthetic user sentinels; no general cleanup. Next: complete remote closeout and policy coverage work under the existing scope. No new workflow rule.
+
+## Remote registration closeout
+
+Draft [PR211](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/211) verified at f94fe184b35e82d754e4d796f55e15065fba92c9, matching remote branch and peeled installer-verification tag. Runtime/source tag independently matches a7c96ecbcb463e053b028aed03e4506ea06f3d96. CI 44027053305,44026160062,44026160533 failed; cause unconfirmed. [Issue146 acceptance receipt](https://github.com/jmgim6276-arch/caishui-suiyue/issues/146#issuecomment-6939997188) records the actual results and remaining project scope without closing the parent issue.
+
+This documentation-only closeout uses checkpoint `checkpoint/20261117-complete-offline-closeout`, base/rollback f94fe184b35e82d754e4d796f55e15065fba92c9. Runtime source, Setup/ZIP and all acceptance evidence remain unchanged. Verify its final remote head/tag after push. Installer-validation milestone is complete locally; remaining policy/display/deployment scope above is not claimed complete.
