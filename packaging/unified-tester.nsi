@@ -136,7 +136,7 @@ Section "统一运行环境" Main
   CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\税参谋2.0.exe"
   CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
   CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
-  WriteRegStr HKCU "${APPKEY}" "DisplayName" "${AppName}${AppEdition} ${AppVersion}"
+  WriteRegStr HKCU "${APPKEY}" "DisplayName" "${AppName}${AppEdition}"
   WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "${AppVersion}"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${APPKEY}" "UninstallString" '$\"$INSTDIR\卸载测试版.exe$\"'

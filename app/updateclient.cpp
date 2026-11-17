@@ -28,6 +28,7 @@
 #endif
 
 namespace {
+QString DisplayVersion(const QString& version) { return version.section('.', 0, 1); }
 class UpdateStatusLabel : public QLabel {
 public:
     explicit UpdateStatusLabel(QWidget* parent):QLabel(parent){setTextFormat(Qt::PlainText);}
@@ -59,8 +60,8 @@ UpdateClient::UpdateClient(QMainWindow* window)
     : QObject(window), m_root(ManagedRoot()), m_process(new QProcess(this)),
       m_label(new UpdateStatusLabel(window)), m_button(new QPushButton(QStringLiteral("检查更新"), window)),m_window(window)
 {
-    window->setWindowTitle(window->windowTitle() + QStringLiteral("  v") + QCoreApplication::applicationVersion());
-    m_label->setText(QStringLiteral("当前版本 v") + QCoreApplication::applicationVersion());
+    window->setWindowTitle(QStringLiteral("税参谋2.0"));
+    m_label->setText(QStringLiteral("当前版本 ") + DisplayVersion(QCoreApplication::applicationVersion()));
     m_label->setMinimumWidth(0);m_label->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
     m_label->setObjectName("programUpdateStatus");
     m_button->setObjectName("checkForUpdates");m_button->setAccessibleName(QStringLiteral("检查程序更新"));
@@ -73,7 +74,7 @@ UpdateClient::UpdateClient(QMainWindow* window)
     connect(copyVersion,&QPushButton::clicked,this,[this,window] {
         auto* screen=window->windowHandle() ? window->windowHandle()->screen() : QApplication::primaryScreen();
         const QRect available=screen ? screen->availableGeometry() : QRect();
-        QString information=QStringLiteral("税参谋2.0 v%1\nWindows内核 %2\n可用工作区 %3×%4\n窗口 %5×%6\n显示倍率 %7；逻辑DPI %8")
+        QString information=QStringLiteral("税参谋2.0（诊断构建 %1）\nWindows内核 %2\n可用工作区 %3×%4\n窗口 %5×%6\n显示倍率 %7；逻辑DPI %8")
             .arg(QCoreApplication::applicationVersion(),QSysInfo::kernelVersion()).arg(available.width()).arg(available.height())
             .arg(window->width()).arg(window->height()).arg(screen ? screen->devicePixelRatio() : 1)
             .arg(screen ? screen->logicalDotsPerInch() : 96);
@@ -90,7 +91,7 @@ UpdateClient::UpdateClient(QMainWindow* window)
         if (code == 0 && status == QProcess::NormalExit && m_status == "staged")
             m_label->setText(QStringLiteral("新版已下载，关闭软件后再次打开即可生效。"));
         else if (code == 0 && m_status == "current")
-            m_label->setText(QStringLiteral("已是当前发布版本 v") + QCoreApplication::applicationVersion());
+            m_label->setText(QStringLiteral("已是当前发布版本 ") + DisplayVersion(QCoreApplication::applicationVersion()));
         else
             m_label->setText(QStringLiteral("本次未能完成更新，可继续使用；稍后点击“检查更新”重试。"));
     });
@@ -103,7 +104,7 @@ UpdateClient::UpdateClient(QMainWindow* window)
         if (state.open(QIODevice::ReadOnly)) {
             const QString notice = QJsonDocument::fromJson(state.readAll()).object().value("notice").toString();
             if (notice.contains("retained") || notice.contains("recovered") || notice == "rolled back")
-                m_label->setText(QStringLiteral("上次更新未完成，已恢复可用版本 v") + QCoreApplication::applicationVersion());
+                m_label->setText(QStringLiteral("上次更新未完成，已恢复可用版本 ") + DisplayVersion(QCoreApplication::applicationVersion()));
         }
         QTimer::singleShot(2500, this, [this]() { Check(); });
         QTimer* timer = new QTimer(this);
@@ -133,14 +134,14 @@ void UpdateClient::CheckManual(bool automatic)
     QFile configuration(QCoreApplication::applicationDirPath()+"/desktop-update.json");
     if(!configuration.open(QIODevice::ReadOnly)||configuration.size()>65536){
         if(automatic)return;
-        m_label->setText(QStringLiteral("当前版本 v%1 · 更新渠道尚未配置，请联系发布方获取新版。").arg(QCoreApplication::applicationVersion()));return;
+        m_label->setText(QStringLiteral("当前版本 %1 · 更新渠道尚未配置，请联系发布方获取新版。").arg(DisplayVersion(QCoreApplication::applicationVersion())));return;
     }
     const auto config=QJsonDocument::fromJson(configuration.readAll()).object();
     const QUrl feed(config.value("feedUrl").toString());const QString channel=config.value("channel").toString();
     if(config.value("schemaVersion").toInt()!=1 || config.value("product").toString()!="caishui-expert" ||
        !ManualUpdates::Https(feed)||channel!=QString::fromLatin1(CAISHUI_CHANNEL)){
         if(automatic)return;
-        m_label->setText(QStringLiteral("当前版本 v%1 · 更新渠道尚未配置或配置无效，请联系发布方。").arg(QCoreApplication::applicationVersion()));return;
+        m_label->setText(QStringLiteral("当前版本 %1 · 更新渠道尚未配置或配置无效，请联系发布方。").arg(DisplayVersion(QCoreApplication::applicationVersion())));return;
     }
     m_button->setEnabled(false);m_label->setText(QStringLiteral("正在检查程序更新，可继续使用…"));
     auto* request=new ManualUpdateFetch(feed,this);m_fetch=request;
@@ -151,12 +152,12 @@ void UpdateClient::CheckManual(bool automatic)
         if(result==ManualUpdates::CheckResult::Unavailable)
             m_label->setText(QStringLiteral("暂时无法获取有效的更新信息，可继续使用；稍后重试。"));
         else if(result==ManualUpdates::CheckResult::NoRelease)
-            m_label->setText(QStringLiteral("此渠道暂无已发布版本，可继续使用当前版本 v%1。").arg(QCoreApplication::applicationVersion()));
+            m_label->setText(QStringLiteral("此渠道暂无已发布版本，可继续使用当前版本 %1。").arg(DisplayVersion(QCoreApplication::applicationVersion())));
         else if(result==ManualUpdates::CheckResult::Available){
             m_button->setText(QStringLiteral("下载新版"));
-            m_label->setText(QStringLiteral("发现新版 v%1，点击“下载新版”查看说明。").arg(m_available.version));
+            m_label->setText(QStringLiteral("发现新版 %1，点击“下载新版”查看说明。").arg(DisplayVersion(m_available.version)));
             if(showOffer)ShowAvailableRelease();
-        }else m_label->setText(QStringLiteral("当前版本 v%1；此渠道暂无更高版本。").arg(QCoreApplication::applicationVersion()));
+        }else m_label->setText(QStringLiteral("当前版本 %1；此渠道暂无更高版本。").arg(DisplayVersion(QCoreApplication::applicationVersion())));
         request->deleteLater();
     });
     request->start();
@@ -166,8 +167,8 @@ void UpdateClient::ShowAvailableRelease()
 {
     if(auto* existing=m_window->findChild<QMessageBox*>("programUpdateDialog")){existing->raise();existing->activateWindow();return;}
     auto* dialog=new QMessageBox(QMessageBox::Information,QStringLiteral("发现程序更新"),
-        QStringLiteral("新版 v%1（当前 v%2）\n\n%3\n\n下载后请关闭软件，再运行安装程序。账号和自行保存的报告会保留。")
-        .arg(m_available.version,QCoreApplication::applicationVersion(),m_available.notes),QMessageBox::NoButton,m_window);
+        QStringLiteral("新版 %1（当前 %2）\n\n%3\n\n下载后请关闭软件，再运行安装程序。账号和自行保存的报告会保留。")
+        .arg(DisplayVersion(m_available.version),DisplayVersion(QCoreApplication::applicationVersion()),m_available.notes),QMessageBox::NoButton,m_window);
     dialog->setObjectName("programUpdateDialog");dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->setTextFormat(Qt::PlainText);
     dialog->setDetailedText(QStringLiteral("发布来源：%1\n安装包：%2 MB\nSHA256：%3\n源码：%4")
         .arg(m_available.download.host()).arg(m_available.bytes/1024.0/1024.0,0,'f',1).arg(m_available.sha256,m_available.source));
