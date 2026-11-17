@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-17 Fourteen social entry regressions
+
+Checkpoint `checkpoint/20261117-social-entry-acceptance`, base/rollback e7c8221e15c548738b1a6082d21075a1244ca5c0(PR209). [Entry matrix and evidence](social-entry-acceptance-20261117.md). Native19/19 covers14 actual entries, original integration, compact controls and drag; nondefault region identity, actual bases/rates, accept/reopen/cancel verified. Test-only; original0.4.8.1112 retained. PR209 and backendPR147 heads/tags verified; both CI failed, not passes. New stage submission pending. Next: policy coverage and complete installer validation. No new workflow rule.
+
 ## 2026-11-17 Social policy schema candidate
 
 Client checkpoint `checkpoint/20261117-social-policy-schema`; base/rollback `46b617fbe7e8711e452202e706163ce9bb07554e`. [Contract and evidence](social-policy-schema-stage-20261117.md). Client schema7/7, joint integration115/115; backend32/32 and independent module7/7 native exit0. Both URL findings closed. No live publication or new package; prior0.4.8.1112 retained. Remote submission/CI pending. Next: coverage,14 entrances, installer validation.
