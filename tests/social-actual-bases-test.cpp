@@ -10,6 +10,7 @@
 #include <QJsonObject>
 #include <QTemporaryDir>
 #include <QLineEdit>
+#include <QLabel>
 #include <QDoubleSpinBox>
 #include <QComboBox>
 #include <QPushButton>
@@ -39,6 +40,35 @@ class SocialActualBasesTest : public QObject
         });
     }
 private slots:
+    void totalLabelsRemainVisible() {
+        const QFont previous=QApplication::font();
+        struct RestoreFont {QFont font;~RestoreFont(){QApplication::setFont(font);}} restore{previous};
+        QApplication::setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
+        const auto oldData=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+        struct RestoreData {QByteArray value;~RestoreData(){qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",value);}} restoreData{oldData};
+        qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(QFINDTESTDATA("../app/assets/social-contribution/regions.json")));
+        QList<SocialContributionRules> rows;QString error;QVERIFY(SocialContribution::Load(&rows,&error));
+        SocialContributionDialog dialog{rows.last()};dialog.show();QTest::qWait(50);
+        QVERIFY(dialog.findChild<QPushButton*>("socialConfirm")->isEnabled());
+        const QStringList texts={QStringLiteral("个人社保合计"),QStringLiteral("个人公积金合计"),QStringLiteral("单位合计")};
+        const auto labels=dialog.findChildren<QLabel*>();
+        for(int i=0;i<texts.size();++i) {
+            QLabel* label=nullptr;for(auto* candidate:labels)if(candidate->text()==texts[i])label=candidate;
+            QVERIFY(label);auto* amount=dialog.findChild<QLineEdit*>("socialTotal_"+QString::number(i));QVERIFY(amount);
+            const int required=label->fontMetrics().boundingRect(label->text()).width();
+            qInfo()<<texts[i]<<"required"<<required<<"available"<<label->contentsRect().width();
+            const QString capture=QString::fromLocal8Bit(qgetenv("SYY_SOCIAL_CAPTURE_DIR"));
+            if(!capture.isEmpty())QVERIFY(dialog.grab().save(capture+"/totals.png"));
+            QVERIFY2(label->contentsRect().width()>=required,qPrintable(texts[i]+" clipped"));
+            const QRect labelRect(label->mapTo(&dialog,QPoint()),label->size());
+            const QRect amountRect(amount->mapTo(&dialog,QPoint()),amount->size());
+            QVERIFY(!amount->text().isEmpty());
+            QVERIFY(label->parentWidget()->contentsRect().contains(label->geometry()));
+            QVERIFY(amount->parentWidget()->contentsRect().contains(amount->geometry()));
+            QVERIFY(!labelRect.intersects(amountRect));
+            QVERIFY(dialog.rect().contains(labelRect));QVERIFY(dialog.rect().contains(amountRect));
+        }
+    }
     void bundledDefaultsAndOriginalRates() {
         const auto old=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
         struct Restore {QByteArray value;~Restore(){qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",value);}} restore{old};
