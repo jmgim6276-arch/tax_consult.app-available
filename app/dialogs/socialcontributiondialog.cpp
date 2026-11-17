@@ -19,6 +19,7 @@
 #include <QTimer>
 #include <QPlainTextEdit>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
 #include <QDialogButtonBox>
 
 namespace {
@@ -141,11 +142,18 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
         }
     }
     const QStringList totals={QStringLiteral("个人社保合计"),QStringLiteral("个人公积金合计"),QStringLiteral("单位合计")};
-    const int totalX[]={11,221,443};
+    auto* totalsRow=new QWidget(card);totalsRow->setGeometry(11,325,596,30);
+    auto* totalsLayout=new QHBoxLayout(totalsRow);totalsLayout->setContentsMargins(0,0,0,0);totalsLayout->setSpacing(3);
     for(int i=0;i<3;++i) {
-        Label(totals[i],card,totalX[i],325,i==2?56:90,30)->setStyleSheet(QStringLiteral("font-weight:bold;"));
-        m_totals[i]=Readonly(card,totalX[i]+(i==2?56:90),330,80,23,"socialTotal_"+QString::number(i));
-        Label(QStringLiteral("元"),card,totalX[i]+(i==2?139:173),330,20,23);
+        auto* label=new QLabel(totals[i],totalsRow);
+        label->setStyleSheet(QStringLiteral("font-weight:bold;"));
+        label->setSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred);
+        totalsLayout->addWidget(label);
+        m_totals[i]=Readonly(totalsRow,0,0,80,23,"socialTotal_"+QString::number(i));
+        m_totals[i]->setFixedSize(80,23);totalsLayout->addWidget(m_totals[i]);
+        auto* unit=new QLabel(QStringLiteral("元"),totalsRow);
+        unit->setSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred);totalsLayout->addWidget(unit);
+        if(i<2)totalsLayout->addStretch();
     }
     auto save=new QPushButton(QStringLiteral("▣ 存为默认配置"),this);save->setObjectName("socialSaveDefault");save->setGeometry(5,658,135,22);
     auto load=new QPushButton(QStringLiteral("☑ 导入默认配置"),this);load->setObjectName("socialLoadDefault");load->setGeometry(5,684,135,22);
