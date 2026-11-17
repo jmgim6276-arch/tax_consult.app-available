@@ -1,5 +1,21 @@
 # 当前版本与下次续做
 
+## 2026-11-17 安装包验收登记完成
+
+0.4.9.1117 本机安装包验证通过；[验收矩阵与限制](complete-offline-install-verified-20261117.md)。运行源码仍为 `a7c96ecbcb463e053b028aed03e4506ea06f3d96`，完整包 manifest SHA256 `36b7215a276a86ceb7e617975b0a52c4e895e00af16cd3e15b49eeb8df63b4f6`，桌面 Setup/ZIP 字节保持不变。
+
+本次仅补登记文档：检查点 `checkpoint/20261117-complete-offline-closeout`；base/rollback `f94fe184b35e82d754e4d796f55e15065fba92c9`。源检查点及安装验收检查点远端已核验；[草稿 PR211](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/211) 登记时 head 为 f94fe184，与本地及远端 tag 一致，本次文档提交后须再次核对 head。CI 44027053305、44026160062、44026160533 均 failure，原因未确认，不能记为通过。[Issue146 验收登记](https://github.com/jmgim6276-arch/caishui-suiyue/issues/146#issuecomment-6939997188) 已提交，整个实施任务未关闭。
+
+全国政策来源覆盖、真实4K/150%/300%显示、干净Windows及真实账户业务验收仍未完成；未合并主线、部署后台或发布生产版本。下一步：核对本次文档远端 head/tag；安装包验证阶段结束后，继续按具体范围处理上述未完成事项。旧包、分支、工作区及失败证据保留。
+
+## 2026-11-17 Installer0.4.9.1117 verified locally
+
+[Exact package, install/uninstall results and limits](complete-offline-install-verified-20261117.md). Runtime sourcea7c96ecbcb463e053b028aed03e4506ea06f3d96, manifest36b7215a276a86ceb7e617975b0a52c4e895e00af16cd3e15b49eeb8df63b4f6. Desktop Caishui-0.4.9.1117-验收 has exact Setup/ZIP.6399 file identities before/after pass; installed login/exit, duplicate/nonempty/busy guards, uninstall and user-file/old-version preservation pass. Internal acceptance, not published. Documentation checkpoint `checkpoint/20261117-complete-offline-install-verified`, base/sourcea7c96ec. PR210 verified614a13c with failedCI; new source/doc remote closeout pending transport recovery. National policy verification/live deployment and physical display acceptance remain explicitly incomplete. Old1112 ZIP preserved.
+
+## 2026-11-17 Complete candidate source0.4.9.1117
+
+Checkpoint `checkpoint/20261117-complete-offline-source`; base/source rollback614a13cab6635232c3e3292ea1cfdd73bc67fb18. [Build identity and delivery gates](complete-offline-source-20261117.md). Main and launcher compiled0, PE0.4.9.1117. Archive1112 all6399 original files verified; retained runtime has one changedpyc, so assemble from originalZIP. Package/installer verification pending. Internal acceptance only, no production publication. New installer identity isolates old shortcuts. Policy coverage remains incomplete; pending references stay pending. Next: pin source then assemble and verify exact Setup.
+
 ## 2026-11-17 Fourteen social entry regressions
 
 Checkpoint `checkpoint/20261117-social-entry-acceptance`, base/rollback e7c8221e15c548738b1a6082d21075a1244ca5c0(PR209). [Entry matrix and evidence](social-entry-acceptance-20261117.md). Native19/19 covers14 actual entries, original integration, compact controls and drag; nondefault region identity, actual bases/rates, accept/reopen/cancel verified. Test-only; original0.4.8.1112 retained. PR209 and backendPR147 heads/tags verified; both CI failed, not passes. New stage submission pending. Next: policy coverage and complete installer validation. No new workflow rule.

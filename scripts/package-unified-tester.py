@@ -143,6 +143,8 @@ def stage(args, repo):
 
 
 def installer(args, repo):
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', args.product_id) or any(c in args.app_name for c in '\\/:*?"<>|$\r\n') or not args.app_name.strip():
+        raise ValueError('Invalid installer identity')
     root = args.package.resolve()
     if sha(root / 'manifest.json') != args.expected_manifest:
         raise ValueError('Unexpected installer manifest')
@@ -190,6 +192,7 @@ def installer(args, repo):
     (build / 'payload-remove.nsh').write_text('\n'.join(delete), encoding='utf-8-sig')
     command = [str(args.compiler), '-V2', '-INPUTCHARSET', 'UTF8',
                '-DAppVersion=' + VERSION, '-DAppChannel=' + CHANNEL,
+               '-DProductId=' + args.product_id, '-DAppName=' + args.app_name,
                '-DMaxInstallDirLength=' + str(249 - max_relative), '-DIncludeDir=' + str(build.resolve()),
                '-DInstallerOutput=' + str(target.resolve()), str(repo / 'packaging/unified-tester.nsi')]
     log = build / 'compiler.log'
@@ -222,6 +225,8 @@ def main():
     for name in ('package', 'output', 'compiler'):
         install_parser.add_argument('--' + name, type=Path, required=True)
     install_parser.add_argument('--expected-manifest', required=True)
+    install_parser.add_argument('--product-id', default='CaishuiExpertTest')
+    install_parser.add_argument('--app-name', default='财税专家')
     args = parser.parse_args()
     expected = args.expected_exe if args.command == 'stage' else args.expected_manifest
     if not re.fullmatch('[0-9a-f]{64}', expected):
