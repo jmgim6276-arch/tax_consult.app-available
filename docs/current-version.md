@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-17 Installer0.4.9.1117 verified locally
+
+[Exact package, install/uninstall results and limits](complete-offline-install-verified-20261117.md). Runtime sourcea7c96ecbcb463e053b028aed03e4506ea06f3d96, manifest36b7215a276a86ceb7e617975b0a52c4e895e00af16cd3e15b49eeb8df63b4f6. Desktop Caishui-0.4.9.1117-验收 has exact Setup/ZIP.6399 file identities before/after pass; installed login/exit, duplicate/nonempty/busy guards, uninstall and user-file/old-version preservation pass. Internal acceptance, not published. Documentation checkpoint `checkpoint/20261117-complete-offline-install-verified`, base/sourcea7c96ec. PR210 verified614a13c with failedCI; new source/doc remote closeout pending transport recovery. National policy verification/live deployment and physical display acceptance remain explicitly incomplete. Old1112 ZIP preserved.
+
 ## 2026-11-17 Complete candidate source0.4.9.1117
 
 Checkpoint `checkpoint/20261117-complete-offline-source`; base/source rollback614a13cab6635232c3e3292ea1cfdd73bc67fb18. [Build identity and delivery gates](complete-offline-source-20261117.md). Main and launcher compiled0, PE0.4.9.1117. Archive1112 all6399 original files verified; retained runtime has one changedpyc, so assemble from originalZIP. Package/installer verification pending. Internal acceptance only, no production publication. New installer identity isolates old shortcuts. Policy coverage remains incomplete; pending references stay pending. Next: pin source then assemble and verify exact Setup.
