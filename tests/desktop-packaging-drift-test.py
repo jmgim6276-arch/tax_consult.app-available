@@ -14,6 +14,8 @@ parser=argparse.ArgumentParser()
 parser.add_argument('--executable',type=Path,required=True)
 parser.add_argument('--launcher',type=Path,required=True)
 parser.add_argument('--evidence',type=Path,required=True)
+parser.add_argument('--source',required=True)
+parser.add_argument('--checkpoint',required=True)
 options,remaining=parser.parse_known_args()
 ROOT=Path(__file__).resolve().parents[1]
 options.evidence=options.evidence.resolve()
@@ -31,8 +33,8 @@ class LauncherDriftTest(unittest.TestCase):
         self.destination=self.root/'candidate'
         self.arguments=SimpleNamespace(base=base,destination=self.destination,executable=options.executable.resolve(),
             expected_exe=package.sha(options.executable),launcher=options.launcher.resolve(),expected_launcher=package.sha(options.launcher),
-            base_manifest=package.sha(manifest),source='cb3cbaac1901463ffe39b80e63569bbde9465236',
-            checkpoint='checkpoint/20261105-desktop-launch-version',samples=None,update_feed='',external_test=False)
+            base_manifest=package.sha(manifest),source=options.source,
+            checkpoint=options.checkpoint,samples=None,update_feed='',external_test=False)
 
     def change_target(self,target):
         data=bytearray(target.read_bytes());data[-1]^=1;target.write_bytes(data)
