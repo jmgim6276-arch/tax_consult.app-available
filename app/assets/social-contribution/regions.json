@@ -89,6 +89,14 @@
           "employee_housing": 188.3,
           "employer_all": 2275.52
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 7546.0,
+        "housing_base": 2740.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 上海；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -174,6 +182,14 @@
           "employee_housing": 193.6,
           "employer_all": 2214.66
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 7270.0,
+        "housing_base": 2540.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 北京；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -259,6 +275,14 @@
           "employee_housing": 184.0,
           "employer_all": 1349.37
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5521,
+        "housing_base": 2680,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "2026城市补查参考",
+        "details": "养老基数下限作为社保测算参考；医保等险种可能另有基数。公积金自2026-09-01起。\n社保来源：https://hrss.gd.gov.cn/zwgk/gsgg/content/post_4957552.html\n公积金来源：https://newspaper.gzdaily.cn/pc/html/2026-08/29/content_869_914015.htm"
       }
     },
     {
@@ -344,6 +368,14 @@
           "employee_housing": 188.8,
           "employer_all": 1501.07
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5521,
+        "housing_base": 2700,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "2026城市补查参考",
+        "details": "养老基数下限作为社保测算参考；医保等险种可能另有基数。公积金2700为2026-09-01起新参加工作及新调入职工口径，存量职工按实际缴存填写。\n社保来源：https://hrss.gd.gov.cn/zwgk/gsgg/content/post_4957552.html\n公积金来源：https://www.sz.gov.cn/hdjl/ywzsk/jsj/zfgjj/content/mpost_12977659.html"
       }
     },
     {
@@ -429,6 +461,14 @@
           "employee_housing": 176.8,
           "employer_all": 1330.1
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4552,
+        "housing_base": 2400,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "2026城市补查参考",
+        "details": "2026社保年度；2026年度住房公积金下限。\n社保来源：https://rst.hubei.gov.cn/zfxxgk/zc/qtzdgkwj/202610/t20261008_6027858.shtml\n公积金来源：https://gjj.wuhan.gov.cn/hdjl/zcwd/zwzx_content_2024.html?metadataid=69283"
       }
     },
     {
@@ -514,6 +554,14 @@
           "employee_housing": 199.2,
           "employer_all": 1505.54
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5025,
+        "housing_base": 2660,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "2026城市补查参考",
+        "details": "江苏2026年度社保；南京2026年度公积金。\n社保来源：https://jshrss.jiangsu.gov.cn/art/2026/10/8/art_77277_11838872.html\n公积金来源：https://gjj.nanjing.gov.cn/zwgk/tzgg/202607/t20260717_5878580.html"
       }
     },
     {
@@ -599,6 +647,14 @@
           "employee_housing": 199.2,
           "employer_all": 1406.5
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5025,
+        "housing_base": 5025,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "2026城市补查参考",
+        "details": "苏州市区一般公积金下限随社保最低基数；低工资经核准可调整但不得低于2660。工业园区另行管理，不适用本默认值，请按实际修改。\n社保来源：https://jshrss.jiangsu.gov.cn/art/2026/10/8/art_77277_11838872.html\n公积金来源：https://www.suzhou.gov.cn/szsrmzf/zwgg/202607/501539493f89439aa33768e34a069914.shtml"
       }
     },
     {
@@ -684,6 +740,14 @@
           "employee_housing": 199.2,
           "employer_all": 1540.03
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5122,
+        "housing_base": 2660,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "2026城市补查参考",
+        "details": "杭州城区默认参考；公积金桐庐、淳安、建德另有2430口径。官方原文直连暂不可读，已核对公开转载；不表示各险种逐项核验。\n社保来源：https://rlsbt.zj.gov.cn/col/col1229101513/art/2026/art_0bd7aa6625104d0ab1216dc323b5b997.html\n公积金来源：https://gjj.hangzhou.gov.cn/col/col1229468386/art/2026/art_09cee14331fb44f2967fca0b8ac2ce27.html"
       }
     },
     {
@@ -769,6 +833,14 @@
           "employee_housing": 185.6,
           "employer_all": 1697.18
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5180.0,
+        "housing_base": 2510.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 天津；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -854,6 +926,14 @@
           "employee_housing": 176.0,
           "employer_all": 1358.07
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4076.0,
+        "housing_base": 2380.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 河北；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -939,6 +1019,14 @@
           "employee_housing": 158.4,
           "employer_all": 1396.81
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4244.0,
+        "housing_base": 2150.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 山西；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1024,6 +1112,14 @@
           "employee_housing": 161.6,
           "employer_all": 1460.49
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4526.0,
+        "housing_base": 2200.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 甘肃；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1109,6 +1205,14 @@
           "employee_housing": 136.0,
           "employer_all": 1631.36
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5246.0,
+        "housing_base": 2070.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 新疆；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1194,6 +1298,14 @@
           "employee_housing": 176.0,
           "employer_all": 1623.57
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5058.0,
+        "housing_base": 2380.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 内蒙古；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1279,6 +1391,14 @@
           "employee_housing": 152.8,
           "employer_all": 1438.71
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4533.0,
+        "housing_base": 2230.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 辽宁；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1364,6 +1484,14 @@
           "employee_housing": 169.6,
           "employer_all": 1465.58
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4488.9,
+        "housing_base": 2230.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 吉林；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1449,6 +1577,14 @@
           "employee_housing": 166.4,
           "employer_all": 1506.29
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4623.0,
+        "housing_base": 2270.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 黑龙江；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1534,6 +1670,14 @@
           "employee_housing": 199.2,
           "employer_all": 1660.04
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5025.0,
+        "housing_base": 2660.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 江苏；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1619,6 +1763,14 @@
           "employee_housing": 199.2,
           "employer_all": 1670.07
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5122.0,
+        "housing_base": 2660.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 浙江；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1704,6 +1856,14 @@
           "employee_housing": 164.8,
           "employer_all": 1436.55
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4354.0,
+        "housing_base": 2320.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 安徽；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1789,6 +1949,14 @@
           "employee_housing": 156.8,
           "employer_all": 1349.48
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4579.0,
+        "housing_base": 2195.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 福建；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1874,6 +2042,14 @@
           "employee_housing": 208.0,
           "employer_all": 1362.93
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 3990.0,
+        "housing_base": 2600.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 江西；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -1959,6 +2135,14 @@
           "employee_housing": 160.8,
           "employer_all": 1489.48
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4573.0,
+        "housing_base": 2400.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 山东；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2044,6 +2228,14 @@
           "employee_housing": 168.0,
           "employer_all": 1298.14
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 3912.0,
+        "housing_base": 2350.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 河南；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2129,6 +2321,14 @@
           "employee_housing": 150.4,
           "employer_all": 1710.84
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5333.0,
+        "housing_base": 2080.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 青海；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2214,6 +2414,14 @@
           "employee_housing": 164.0,
           "employer_all": 1625.73
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5023.0,
+        "housing_base": 2350.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 宁夏；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2299,6 +2507,14 @@
           "employee_housing": 176.8,
           "employer_all": 1445.0
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4552.0,
+        "housing_base": 2400.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 湖北；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2384,6 +2600,14 @@
           "employee_housing": 154.4,
           "employer_all": 1355.64
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4106.0,
+        "housing_base": 2200.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 湖南；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2469,6 +2693,14 @@
           "employee_housing": 184.0,
           "employer_all": 1592.63
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 5521.0,
+        "housing_base": 2680.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 广东；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2554,6 +2786,14 @@
           "employee_housing": 159.2,
           "employer_all": 1381.38
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4204.8,
+        "housing_base": 2200.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 广西；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2639,6 +2879,14 @@
           "employee_housing": 160.8,
           "employer_all": 1610.09
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4952.4,
+        "housing_base": 2250.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 海南；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2724,6 +2972,14 @@
           "employee_housing": 168.0,
           "employer_all": 1467.18
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4553.0,
+        "housing_base": 2330.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 重庆；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2809,6 +3065,14 @@
           "employee_housing": 168.0,
           "employer_all": 1521.46
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4699.0,
+        "housing_base": 2330.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 四川；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2894,6 +3158,14 @@
           "employee_housing": 151.2,
           "employer_all": 1447.64
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4426.05,
+        "housing_base": 2130.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 贵州；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -2979,6 +3251,14 @@
           "employee_housing": 165.6,
           "employer_all": 1450.92
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4403.0,
+        "housing_base": 2270.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 云南；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -3064,6 +3344,14 @@
           "employee_housing": 168.0,
           "employer_all": 2252.52
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 7172.4,
+        "housing_base": 2360.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 西藏；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -3149,6 +3437,14 @@
           "employee_housing": 172.8,
           "employer_all": 1544.55
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4737.0,
+        "housing_base": 2376.0,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户提供表格",
+        "details": "社保公积金数.xlsx / Sheet1 / 陕西；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
       }
     },
     {
@@ -3234,6 +3530,14 @@
           "employee_housing": 160.8,
           "employer_all": 1488.3
         }
+      },
+      "planning_defaults": {
+        "kind": "user_confirmed_reference_20261117",
+        "social_base": 4579,
+        "housing_base": 2270,
+        "rates_basis": "restore_0.4.8.1112",
+        "origin": "用户明确指定",
+        "details": "2026-11-17 用户指定：其他社保4579、公积金2270元/月，可按实际修改。"
       }
     }
   ],
@@ -3246,5 +3550,14 @@
     "social_base_uses_actual_monthly_salary": false,
     "social_and_housing_base_use_actual_monthly_salary": true,
     "result_visible": false
+  },
+  "planning_defaults_source": {
+    "workbook_sha256": "add0a0c1a3e352373608519f0d718425c19266d6d7801cd2b0630c6ce3b87581",
+    "confirmed_on": "2026-11-17",
+    "note": "上方实际基数默认值；原比例保持。非已核验2026全险种法定标准。",
+    "city_reprints": [
+      "https://apiv4.cst123.cn/cst/news/shareDetail?channel_id=cafd14ae5e054545aad885494043f037&id=1265385379872112640",
+      "https://m.cnlg.cn/news/20261012/155589.htm"
+    ]
   }
 }

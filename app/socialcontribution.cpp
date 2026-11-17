@@ -79,6 +79,25 @@ bool MoneyValue(double value)
         std::abs(value*100-std::round(value*100))<=0.000001;
 }
 
+bool ApplyPlanningDefaults(const QJsonObject& object, SocialContributionRules* region)
+{
+    if(!object.contains("planning_defaults"))return true;
+    const auto defaults=object.value("planning_defaults").toObject();
+    double social=0,housing=0;
+    if(defaults.value("kind").toString()!="user_confirmed_reference_20261117" ||
+       defaults.value("rates_basis").toString()!="restore_0.4.8.1112" ||
+       !Number(defaults.value("social_base"),1000000,&social) || !MoneyValue(social) ||
+       !Number(defaults.value("housing_base"),1000000,&housing) || !MoneyValue(housing))return false;
+    region->useActualBases=true;region->hasPlanningDefaults=true;
+    region->actualSocialBase=social;region->actualHousingBase=housing;
+    for(auto& rate:region->rates)rate.employeeKnown=rate.employerKnown=true;
+    region->sourceDescription+=QStringLiteral("\n\n测算默认值（用户确认，非全险种法定标准）：社保 %1、公积金 %2 元/月。\n比例按原版保留，可手动调整。\n%3\n%4")
+        .arg(social).arg(housing).arg(defaults.value("origin").toString()).arg(defaults.value("details").toString());
+    region->sourceFingerprint=QString::fromLatin1(QCryptographicHash::hash(
+        (region->sourceFingerprint+QString::fromUtf8(QJsonDocument(defaults).toJson(QJsonDocument::Compact))).toUtf8(),QCryptographicHash::Sha256).toHex());
+    return region->IsValid();
+}
+
 qint64 Cents(double yuan) { return qRound64(yuan*100); }
 qint64 Amount(qint64 baseCents, double percent)
 {
@@ -132,12 +151,36 @@ bool SocialContribution::Load(QList<SocialContributionRules>* regions, QString* 
         if(error)*error=QStringLiteral("地区参数文件格式或版本无效。");return false;
     }
     QSet<QString> ids,names;
+    // Keep the user's shipped planning defaults when an older policy payload
+    // is selected. The catalog still decides availability/withdrawal first.
+    QMap<QString,QJsonObject> planning;
+    const QString bundled=QCoreApplication::applicationDirPath()+QStringLiteral("/social-contribution/regions.json");
+    if(qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA").isEmpty() && file.fileName()!=bundled) {
+        QFile defaultsFile(bundled);
+        if(defaultsFile.open(QIODevice::ReadOnly)) {
+            const auto defaultsRoot=QJsonDocument::fromJson(defaultsFile.readAll()).object();
+            for(const auto& item:defaultsRoot.value("regions").toArray()) {
+                const auto object=item.toObject();
+                if(object.contains("planning_defaults"))planning.insert(object.value("id").toString(),object);
+            }
+        }
+    }
     for(const QJsonValue& value:root.value("regions").toArray()) {
         SocialContributionRules region;
-        if(!value.isObject() || !ParseRegion(value.toObject(),&region,root.value("schema_version").toInt())) {
+        if(!value.isObject() || !ParseRegion(value.toObject(),&region,root.value("schema_version").toInt()) ||
+           !ApplyPlanningDefaults(value.toObject(),&region)) {
             if(error)*error=QStringLiteral("地区参数包含无效基数、比例、来源或版本；固定附加、合并征收及非分位四舍五入模型须先升级引擎。");return false;
         }
         if(ids.contains(region.regionId)||names.contains(region.regionName)){if(error)*error=QStringLiteral("地区标识或名称重复。");return false;}
+        if(planning.contains(region.regionId) && region.reviewStatus!=QStringLiteral("已停用")) {
+            const auto object=planning.value(region.regionId);SocialContributionRules defaults;
+            if(!ParseRegion(object,&defaults,1) || !ApplyPlanningDefaults(object,&defaults)) {
+                if(error)*error=QStringLiteral("本地测算默认值无效。");return false;
+            }
+            for(int i=0;i<7;++i)region.rates[i]=defaults.rates[i];
+            region.sourceFingerprint+=defaults.sourceFingerprint;
+            if(!ApplyPlanningDefaults(object,&region))return false;
+        }
         ids.insert(region.regionId);names.insert(region.regionName);
         if(region.reviewStatus!=QStringLiteral("已停用"))regions->append(region);
     }
