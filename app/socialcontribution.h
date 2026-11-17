@@ -29,6 +29,7 @@ struct SocialContributionRules
     bool ReadyToCalculate() const;
     // Reference limits remain separate from the values confirmed by the customer.
     bool useActualBases = false;
+    bool hasPlanningDefaults = false;
     double actualSocialBase = 0, actualHousingBase = 0;
     SocialContributionRate rates[7];
     bool IsValid() const;

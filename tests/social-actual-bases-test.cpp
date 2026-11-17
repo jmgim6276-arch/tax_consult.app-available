@@ -1,4 +1,6 @@
 #include "socialcontribution.h"
+#include "contentcatalog.h"
+#include <QDir>
 #include <QtTest>
 #include <limits>
 #include "dialogs/socialcontributiondialog.h"
@@ -37,6 +39,54 @@ class SocialActualBasesTest : public QObject
         });
     }
 private slots:
+    void bundledDefaultsAndOriginalRates() {
+        const auto old=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+        struct Restore {QByteArray value;~Restore(){qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",value);}} restore{old};
+        qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(QFINDTESTDATA("../app/assets/social-contribution/regions.json")));
+        QList<SocialContributionRules> rows;QString error;QVERIFY2(SocialContribution::Load(&rows,&error),qPrintable(error));
+        const double expected[][2]={{7546,2740},{7270,2540},{5521,2680},{5521,2700},{4552,2400},{5025,2660},{5025,5025},{5122,2660},{5180,2510},{4076,2380},{4244,2150},{4526,2200},{5246,2070},{5058,2380},{4533,2230},{4488.9,2230},{4623,2270},{5025,2660},{5122,2660},{4354,2320},{4579,2195},{3990,2600},{4573,2400},{3912,2350},{5333,2080},{5023,2350},{4552,2400},{4106,2200},{5521,2680},{4204.8,2200},{4952.4,2250},{4553,2330},{4699,2330},{4426.05,2130},{4403,2270},{7172.4,2360},{4737,2376},{4579,2270}};
+        QCOMPARE(rows.size(),38);
+        for(int i=0;i<38;++i) {
+            QVERIFY(rows[i].hasPlanningDefaults);QVERIFY(rows[i].ReadyToCalculate());
+            QVERIFY(!rows[i].socialReferenceKnown);QVERIFY(!rows[i].housingReferenceKnown);
+            QCOMPARE(rows[i].actualSocialBase,expected[i][0]);QCOMPARE(rows[i].actualHousingBase,expected[i][1]);
+            SocialContributionDialog dialog{rows[i]};
+            QVERIFY(dialog.findChildren<QComboBox*>().isEmpty());
+            QCOMPARE(dialog.findChild<QLineEdit*>("socialActualBase_0")->text().toDouble(),expected[i][0]);
+            QCOMPARE(dialog.findChild<QLineEdit*>("socialActualBase_1")->text().toDouble(),expected[i][1]);
+            QVERIFY(dialog.findChild<QPushButton*>("socialConfirm")->isEnabled());
+        }
+        auto other=rows.last();const auto result=SocialContribution::Calculate(other,999999);
+        QCOMPARE(result.socialBaseCents,qint64(457900));QCOMPARE(result.housingBaseCents,qint64(227000));
+        const QString capture=QString::fromLocal8Bit(qgetenv("SYY_SOCIAL_CAPTURE_DIR"));
+        if(!capture.isEmpty()) {SocialContributionDialog shown{other};shown.show();QTest::qWait(100);QVERIFY(shown.grab().save(capture+"/other-restored.png"));}
+    }
+    void cachedPolicyKeepsShippedDefaultsAndWithdrawal() {
+        const auto previous=ContentCatalog::Current();const auto old=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+        struct Restore {ContentCatalog::Snapshot state;QByteArray value;~Restore(){ContentCatalog::Current()=state;qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",value);}} restore{previous,old};
+        QFile source(QFINDTESTDATA("../app/assets/social-contribution/regions.json"));QVERIFY(source.open(QIODevice::ReadOnly));const auto bytes=source.readAll();
+        const QString bundled=QCoreApplication::applicationDirPath()+"/social-contribution/regions.json";
+        QVERIFY(!QFile::exists(bundled));QVERIFY(QDir().mkpath(QFileInfo(bundled).absolutePath()));
+        struct Cleanup {QString path;~Cleanup(){QFile::remove(path);}} cleanup{bundled};
+        QFile local(bundled);QVERIFY(local.open(QIODevice::WriteOnly));local.write(bytes);local.close();
+        auto root=QJsonDocument::fromJson(bytes).object();auto rows=root["regions"].toArray();
+        for(int i=0;i<rows.size();++i){auto row=rows[i].toObject();row.remove("planning_defaults");rows[i]=row;}root["regions"]=rows;
+        QTemporaryDir cache;QVERIFY(cache.isValid());const auto payload=QJsonDocument(root).toJson();
+        const auto sha=QString::fromLatin1(QCryptographicHash::hash(payload,QCryptographicHash::Sha256).toHex());
+        QFile cached(cache.filePath(sha));QVERIFY(cached.open(QIODevice::WriteOnly));cached.write(payload);cached.close();
+        ContentCatalog::Reset();auto& state=ContentCatalog::Current();state.directory=cache.path();state.allowBundledFallback=false;
+        state.entries["social-contribution"]=QJsonObject{{"state","published"},{"sha256",sha},{"bytes",payload.size()}};
+        qunsetenv("SYY_SOCIAL_CONTRIBUTION_DATA");QList<SocialContributionRules> loaded;QString error;
+        QVERIFY2(SocialContribution::Load(&loaded,&error),qPrintable(error));QCOMPARE(loaded.last().actualSocialBase,4579.0);QVERIFY(loaded.last().ReadyToCalculate());
+        const auto selected=loaded.last();
+        // Changing the bundled defaults must invalidate an already selected snapshot.
+        auto localRoot=QJsonDocument::fromJson(bytes).object();auto localRows=localRoot["regions"].toArray();auto last=localRows.last().toObject();
+        auto defaults=last["planning_defaults"].toObject();defaults["social_base"]=4580;last["planning_defaults"]=defaults;localRows[37]=last;localRoot["regions"]=localRows;
+        QVERIFY(local.open(QIODevice::WriteOnly|QIODevice::Truncate));local.write(QJsonDocument(localRoot).toJson());local.close();
+        QVERIFY(!SocialContribution::IsCurrent(selected,&error));
+        state.entries["social-contribution"]["state"]="withdrawn";
+        QVERIFY(!SocialContribution::Load(&loaded,&error));QVERIFY(loaded.isEmpty());
+    }
     void dialogRoundTripAndCancellation() {
         QTemporaryDir directory;QVERIFY(directory.isValid());
         QJsonArray regions;
@@ -118,24 +168,62 @@ private slots:
         auto* confirm=dialog.findChild<QPushButton*>("socialConfirm");
         QVERIFY(social->text().isEmpty());QVERIFY(housing->text().isEmpty());QVERIFY(!confirm->isEnabled());
         social->setText("4321.09");housing->setText("0");QVERIFY(!confirm->isEnabled());
+        QVERIFY(dialog.findChildren<QComboBox*>().isEmpty());
         for(int i=0;i<7;++i)for(int side=0;side<2;++side) {
-            auto* state=dialog.findChild<QComboBox*>(QString("socialRateState_%1_%2").arg(i).arg(side));
-            QCOMPARE(state->currentIndex(),0);state->setCurrentIndex(2);
+            auto* rate=dialog.findChild<QDoubleSpinBox*>(QString("socialRate_%1_%2").arg(i).arg(side));
+            QVERIFY(!rate->isHidden());rate->setValue(1);
+            if(side==1)rate->setValue(0);
         }
         QVERIFY(confirm->isEnabled());
-        auto* state=dialog.findChild<QComboBox*>("socialRateState_0_0");state->setCurrentIndex(1);
-        QVERIFY(!confirm->isEnabled());
-        auto* rate=dialog.findChild<QDoubleSpinBox*>("socialRate_0_0");rate->setValue(0);
-        QVERIFY(confirm->isEnabled());QVERIFY(dialog.Selection().rates[0].employeeApplicable);
-        QCOMPARE(dialog.findChild<QLineEdit*>("socialTotal_0")->text(),QString("0.00"));
-        rate->setValue(8);QCOMPARE(dialog.findChild<QLineEdit*>("socialTotal_0")->text(),QString("345.69"));
-        dialog.findChild<QPushButton*>("socialSaveDefault")->click();state->setCurrentIndex(0);
-        QVERIFY(!confirm->isEnabled());QVERIFY(dialog.findChild<QLineEdit*>("socialTotal_0")->text().isEmpty());
-        Answer(QMessageBox::Yes);dialog.findChild<QPushButton*>("socialLoadDefault")->click();
-        QVERIFY(confirm->isEnabled());QCOMPARE(state->currentIndex(),1);QCOMPARE(rate->value(),8.0);
-        confirm->click();QCOMPARE(dialog.result(),int(QDialog::Accepted));
-        const auto result=SocialContribution::Calculate(dialog.Selection(),999999);QVERIFY(result.valid);QCOMPARE(result.employeeSocial,qint64(34569));
+        QVERIFY(dialog.Selection().rates[0].employerApplicable);
+        QCOMPARE(dialog.Selection().rates[0].employer,0.0);
+        // Unknown historical input is still refused. Only the explicitly
+        // confirmed planning defaults may restore the original numeric rates.
+        row["planning_defaults"]=QJsonObject{{"kind","user_confirmed_reference_20261117"},
+            {"rates_basis","restore_0.4.8.1112"},{"social_base",4579},{"housing_base",2270}};
+        QVERIFY(file.open(QIODevice::WriteOnly|QIODevice::Truncate));
+        file.write(QJsonDocument(QJsonObject{{"schema_version",1},{"regions",QJsonArray{row}}}).toJson());file.close();
+        SocialContributionDialog approved{SocialContributionRules()};approved.show();
+        QVERIFY(approved.findChildren<QComboBox*>().isEmpty());
+        QCOMPARE(approved.findChild<QLineEdit*>("socialActualBase_0")->text(),QString("4579.00"));
+        QCOMPARE(approved.findChild<QLineEdit*>("socialActualBase_1")->text(),QString("2270.00"));
+        auto* rate=approved.findChild<QDoubleSpinBox*>("socialRate_0_0");
+        QCOMPARE(rate->minimum(),0.0);QCOMPARE(rate->width(),67);
+        QCOMPARE(approved.findChild<QLineEdit*>("socialAmount_0_0")->width(),100);
+        rate->setValue(8);
+        QCOMPARE(approved.findChild<QLineEdit*>("socialTotal_0")->text(),QString("366.32"));
+        QVERIFY(approved.findChild<QPushButton*>("socialConfirm")->isEnabled());
+        QVERIFY(!approved.findChild<QDoubleSpinBox*>("socialRate_0_1")->isVisible());
         qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",old);
+    }
+    void pendingSchema2RegionCanEnterOriginalNumericRates() {
+        QTemporaryDir directory;QVERIFY(directory.isValid());
+        QJsonObject components;
+        for(const auto& key:{"social_base","housing_base"})components[key]=QJsonObject{{"state","pending"},{"min",QJsonValue()},{"max",QJsonValue()}};
+        for(int i=0;i<7;++i)for(const auto& side:{"employee","employer"})
+            components[SocialContribution::ItemKey(i)+"_"+side]=QJsonObject{{"state","pending"},{"percent",QJsonValue()}};
+        QJsonObject row{{"id","new-schema2-region"},{"name","New synthetic region"},{"version",1},
+            {"review_status",QString::fromUtf8("待核实适用期")},{"scope","Synthetic only"},{"components",components}};
+        QFile file(directory.filePath("regions.json"));QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(QJsonObject{{"schema_version",2},{"regions",QJsonArray{row}}}).toJson());file.close();
+        const auto old=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
+        struct Restore{QByteArray value;~Restore(){qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",value);}} restore{old};
+        qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(file.fileName()));
+        SocialContributionDialog dialog{SocialContributionRules()};dialog.show();
+        dialog.findChild<QLineEdit*>("socialActualBase_0")->setText("5000");
+        dialog.findChild<QLineEdit*>("socialActualBase_1")->setText("2000");
+        auto* confirm=dialog.findChild<QPushButton*>("socialConfirm");QVERIFY(!confirm->isEnabled());
+        for(int i=0;i<7;++i)for(int side=0;side<2;++side) {
+            auto* rate=dialog.findChild<QDoubleSpinBox*>(QString("socialRate_%1_%2").arg(i).arg(side));
+            QVERIFY(!rate->isHidden());QVERIFY(rate->findChild<QLineEdit*>()->text().trimmed().isEmpty());
+            if(i!=0 || side!=0)rate->setValue(1);
+        }
+        QVERIFY(!confirm->isEnabled());
+        auto* zero=dialog.findChild<QDoubleSpinBox*>("socialRate_0_0");
+        zero->findChild<QLineEdit*>()->setText("0.00");QMetaObject::invokeMethod(zero,"editingFinished",Qt::DirectConnection);
+        QVERIFY(confirm->isEnabled());QVERIFY(dialog.Selection().rates[0].employeeKnown);
+        QVERIFY(dialog.Selection().rates[0].employeeApplicable);QCOMPARE(dialog.Selection().rates[0].employee,0.0);
+        confirm->click();QCOMPARE(dialog.result(),int(QDialog::Accepted));
     }
     void legacyReferenceBehavior() {
         const auto r=Rules();

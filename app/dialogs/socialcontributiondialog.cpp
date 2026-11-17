@@ -1,6 +1,5 @@
 #include "socialcontributiondialog.h"
 #include <QApplication>
-#include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QDoubleValidator>
 #include <QMessageBox>
@@ -98,7 +97,7 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
     m_reference=Label(QString(),this,106,188,690,45);
     m_reference->setWordWrap(true);m_reference->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_reference->setStyleSheet(QStringLiteral("color:#534f37;font-size:12px;"));
-    auto* note=Label(QStringLiteral("按实际值填写；每项选择比例或不适用。未知项目填完后才能计算。"),this,106,238,690,22);
+    auto* note=Label(QStringLiteral("上方基数可按实际修改；下方沿用原比例，可手动调整。"),this,106,238,690,22);
     note->setStyleSheet(QStringLiteral("color:#904b00;font-size:12px;"));
     auto card=new QFrame(this);card->setGeometry(106,281,618,366);
     card->setStyleSheet(QStringLiteral("QFrame{background:white;border:0;border-radius:10px;}"));
@@ -116,35 +115,29 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
         name->setStyleSheet(QStringLiteral("font-weight:bold;background:transparent;"));
         for(int side=0;side<2;++side) {
             const int x=side==0?171:401;
-            m_amounts[i][side]=Readonly(stripe,x,8,68,23,
+            m_amounts[i][side]=Readonly(stripe,x,8,100,23,
                 QStringLiteral("socialAmount_%1_%2").arg(i).arg(side));
             auto rate=new QDoubleSpinBox(stripe);rate->setObjectName(QStringLiteral("socialRate_%1_%2").arg(i).arg(side));
-            rate->setGeometry(x+145,8,55,23);rate->setRange(-0.01,100);rate->setSpecialValueText(QStringLiteral("待填"));rate->setDecimals(2);rate->setSingleStep(0.01);
+            rate->setGeometry(x+103,8,67,23);rate->setRange(0,100);rate->setDecimals(2);rate->setSingleStep(0.01);
             rate->setButtonSymbols(QAbstractSpinBox::UpDownArrows);
             rate->setStyleSheet(QStringLiteral("QDoubleSpinBox{background:white;color:#13284d;border:1px solid #c0c0c0;border-radius:2px;padding:0 1px;}"));
             m_rates[i][side]=rate;
-            m_percents[i][side]=Label(QStringLiteral("%"),stripe,x+200,8,18,23);
+            m_percents[i][side]=Label(QStringLiteral("%"),stripe,x+174,8,20,23);
             m_percents[i][side]->setStyleSheet(QStringLiteral("color:#0b4a9e;background:transparent;"));
-            auto* state=new QComboBox(stripe);m_rateStates[i][side]=state;
-            state->setObjectName(QStringLiteral("socialRateState_%1_%2").arg(i).arg(side));
-            state->addItems({QStringLiteral("待填"),QStringLiteral("比例"),QStringLiteral("不适用")});
-            state->setGeometry(x+71,8,72,23);
-            state->setAccessibleName(SocialContribution::ItemName(i)+(side==0?QStringLiteral("个人缴纳状态"):QStringLiteral("单位缴纳状态")));
-            const auto update=[this,i,side]{
+            const auto update=[this,i,side,rate]{
                 if(m_loading)return;
-                const int state=m_rateStates[i][side]->currentIndex();
-                const double value=m_rates[i][side]->value();
+                const double value=rate->value();
                 auto& r=m_draft.rates[i];
-                bool& known=side==0?r.employeeKnown:r.employerKnown;
-                bool& applicable=side==0?r.employeeApplicable:r.employerApplicable;
-                double& percent=side==0?r.employee:r.employer;
-                known=state==2 || (state==1 && value>=0);applicable=state==1;
-                percent=value>=0?value:0;
-                m_rates[i][side]->setEnabled(state==1);
+                if(value<0 || rate->findChild<QLineEdit*>()->text().trimmed().isEmpty()) {
+                    if(side==0)r.employeeKnown=false;else r.employerKnown=false;
+                    m_dirty=true;Refresh();return;
+                }
+                if(side==0){r.employee=value;r.employeeKnown=true;r.employeeApplicable=true;}
+                else {r.employer=value;r.employerKnown=true;r.employerApplicable=true;}
                 m_dirty=true;Refresh();
             };
             connect(rate,QOverload<double>::of(&QDoubleSpinBox::valueChanged),this,[update](double){update();});
-            connect(state,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[update](int){update();});
+            connect(rate,&QDoubleSpinBox::editingFinished,this,update);
         }
     }
     const QStringList totals={QStringLiteral("个人社保合计"),QStringLiteral("个人公积金合计"),QStringLiteral("单位合计")};
@@ -189,9 +182,11 @@ void SocialContributionDialog::SelectRegion(QString id,const SocialContributionR
     if(index<0) {Status(QStringLiteral("地区已停用或移除，请重新选择。"));m_confirm->setEnabled(false);return;}
     m_loading=true;
     m_draft=m_regions[index];
+    if(!m_draft.useActualBases) {
+        m_draft.actualSocialBase=m_draft.socialMin;
+        m_draft.actualHousingBase=m_draft.housingMin;
+    }
     m_draft.useActualBases=true;
-    m_draft.actualSocialBase=m_draft.socialMin;
-    m_draft.actualHousingBase=m_draft.housingMin;
     const bool current=saved && saved->regionId==id && saved->version==m_draft.version &&
         saved->sourceFingerprint==m_draft.sourceFingerprint;
     if(current && saved->IsValid() && saved->useActualBases) {
@@ -201,19 +196,20 @@ void SocialContributionDialog::SelectRegion(QString id,const SocialContributionR
     if(current && saved->ReadyToCalculate())for(int i=0;i<7;++i)m_draft.rates[i]=saved->rates[i];
     for(int i=0;i<m_regionButtons.size();++i)m_regionButtons[i]->setChecked(i==index);
     const double bases[]={m_draft.actualSocialBase,m_draft.actualHousingBase};
-    for(int i=0;i<2;++i)m_bases[i]->setText((current && saved->useActualBases) || (i==0?m_draft.socialReferenceKnown:m_draft.housingReferenceKnown)?QString::number(bases[i],'f',2):QString());
+    for(int i=0;i<2;++i)m_bases[i]->setText(m_draft.hasPlanningDefaults || (current && saved->useActualBases) || (i==0?m_draft.socialReferenceKnown:m_draft.housingReferenceKnown)?QString::number(bases[i],'f',2):QString());
     const auto reference=[](bool known,double low,double high){return known?QStringLiteral("%1–%2 元/月").arg(low).arg(high):QStringLiteral("待核实，请按实际缴费填写");};
     m_reference->setText(QStringLiteral("参考范围：社保 %1；公积金 %2。\n%3；历史或跨适用期测算须另行核对，详情见查社保基数。")
         .arg(reference(m_draft.socialReferenceKnown,m_draft.socialMin,m_draft.socialMax))
         .arg(reference(m_draft.housingReferenceKnown,m_draft.housingMin,m_draft.housingMax)).arg(m_draft.reviewStatus));
+    if(m_draft.hasPlanningDefaults)m_reference->setText(QStringLiteral("默认值仅供测算参考，请按实际缴费修改。比例沿用原版。\n地区适用范围和来源见“查社保基数”。"));
     for(int i=0;i<7;++i)for(int side=0;side<2;++side) {
         QDoubleSpinBox* spin=m_rates[i][side];const QSignalBlocker blocker(spin);
         const auto& r=m_draft.rates[i];
         const bool known=side==0?r.employeeKnown:r.employerKnown;
         const bool active=side==0?r.employeeApplicable:r.employerApplicable;
-        const QSignalBlocker stateBlocker(m_rateStates[i][side]);
-        m_rateStates[i][side]->setCurrentIndex(!known?0:active?1:2);
-        spin->setEnabled(known && active);
+        spin->setVisible(active || !known);m_amounts[i][side]->setVisible(active || !known);m_percents[i][side]->setVisible(active || !known);
+        spin->setMinimum(known?0:-0.01);
+        spin->setSpecialValueText(known?QString():QStringLiteral(" "));
         spin->setValue(known?(side==0?r.employee:r.employer):-0.01);
     }
     m_loading=false;m_dirty=false;Refresh();
@@ -228,7 +224,7 @@ void SocialContributionDialog::Refresh()
     if(!valid) {
         for(auto& row:m_amounts)for(auto* amount:row)amount->clear();
         for(auto* total:m_totals)total->clear();
-        Status(QStringLiteral("请填写实际基数（最多两位小数），并补齐各项比例或明确选择不适用。"));return;
+        Status(QStringLiteral("请填写实际基数（最多两位小数）及有效比例。"));return;
     }
     if(m_dirty)Status(QStringLiteral("自定义：将按本窗口确认的基数和比例计算。"));
     const SocialContributionResult result=SocialContribution::Calculate(m_draft,0);
@@ -241,6 +237,8 @@ void SocialContributionDialog::Refresh()
 
 bool SocialContributionDialog::ReadBases()
 {
+    for(auto& row:m_rates)for(auto* rate:row)
+        if(!rate->isHidden() && !rate->hasAcceptableInput())return false;
     double values[2];
     for(int i=0;i<2;++i) {
         QString text=m_bases[i]->text().trimmed();int position=0;bool ok=false;

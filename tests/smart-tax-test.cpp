@@ -1730,16 +1730,17 @@ void SmartTaxTest::socialContributionIntegration()
     QList<SocialContributionRules> regions;QString error;
     QVERIFY2(SocialContribution::Load(&regions,&error),qPrintable(error));
     QCOMPARE(regions.size(),38);
-    // Historical bundled recordings are pending, never usable official defaults.
-    QVERIFY(!regions.first().ReadyToCalculate());
-    QVERIFY(!SocialContribution::Calculate(regions.first(),0).valid);
+    // Explicit user-confirmed planning defaults are usable without certifying policy.
+    QVERIFY(regions.first().ReadyToCalculate());
+    QCOMPARE(regions.first().actualHousingBase,2740.0);
+    QVERIFY(!regions.first().housingReferenceKnown);
     // Preserve the old numeric characterization using an explicitly synthetic
     // reviewed fixture. This does not certify any regional policy values.
     QFile syntheticFile(data);QVERIFY(syntheticFile.open(QIODevice::ReadOnly));
     QJsonObject syntheticRoot=QJsonDocument::fromJson(syntheticFile.readAll()).object();syntheticFile.close();
     QJsonArray syntheticRegions=syntheticRoot.value("regions").toArray();
     for(int i=0;i<syntheticRegions.size();++i){
-        auto item=syntheticRegions[i].toObject();item["review_status"]=QStringLiteral("已复核");
+        auto item=syntheticRegions[i].toObject();item.remove("planning_defaults");item["review_status"]=QStringLiteral("已复核");
         item["scope"]="Synthetic test only; not verified policy";
         item["source_title"]="Historical numeric characterization fixture";syntheticRegions[i]=item;
     }
