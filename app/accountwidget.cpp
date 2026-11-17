@@ -81,7 +81,7 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
         const QString password=QInputDialog::getText(this,QStringLiteral("重新验证联网身份"),
             QStringLiteral("为当前账号输入密码，以恢复反馈、邮件等联网操作。本次本地功能仍可使用。"),
             QLineEdit::Password,QString(),&accepted);
-        if(accepted && !password.isEmpty()) m_client->Login(m_client->Username(),password,QStringLiteral("财税专家桌面客户端"));
+        if(accepted && !password.isEmpty()) m_client->Login(m_client->Username(),password,QStringLiteral("税参谋2.0桌面客户端"));
     });
     connect(m_retry,&QPushButton::clicked,client,&AccountClient::Check);
     connect(m_logout,&QPushButton::clicked,this,[this,supportView] {

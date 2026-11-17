@@ -154,7 +154,7 @@ win32-g++ {
 }
 
 win32 {
-    QMAKE_TARGET_PRODUCT = 凯旋创智财税专家
+    QMAKE_TARGET_PRODUCT = 税参谋2.0
     QMAKE_TARGET_DESCRIPTION = 财税分析与智能算税桌面应用
     QMAKE_TARGET_COMPANY = Caishui Analysis
     QMAKE_TARGET_COPYRIGHT = Copyright 2026

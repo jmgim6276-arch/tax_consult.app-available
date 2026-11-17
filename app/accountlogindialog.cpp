@@ -28,7 +28,7 @@ QLineEdit* Field(QWidget* parent, QFormLayout* form, const QString& label, const
 
 AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) : QDialog(parent),m_client(client)
 {
-    setObjectName("accountLoginDialog"); setWindowTitle(QStringLiteral("财税分析工具 · 登录"));
+    setObjectName("accountLoginDialog"); setWindowTitle(QStringLiteral("税参谋2.0 · 登录"));
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint); setModal(true); AccountPresentation::Style(this);
     auto* formContent=new QWidget(this); formContent->setObjectName("accountFormContent");
     auto* outer=new QVBoxLayout(formContent); outer->setContentsMargins(32,24,32,20); outer->setSpacing(16);
@@ -38,7 +38,7 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
     m_loginPage=new QWidget(m_pages); m_pages->addWidget(m_loginPage);
     auto* login=new QVBoxLayout(m_loginPage); login->setContentsMargins(0,0,0,0); login->setSpacing(16);
     login->addWidget(new AccountPresentation::Image(false,m_loginPage),0,Qt::AlignHCenter);
-    login->addWidget(AccountPresentation::Text(QStringLiteral("登录财税分析工具"),"accountHeading",m_loginPage),0,Qt::AlignHCenter);
+    login->addWidget(AccountPresentation::Text(QStringLiteral("登录税参谋2.0"),"accountHeading",m_loginPage),0,Qt::AlignHCenter);
     auto* loginForm=new QFormLayout(); loginForm->setRowWrapPolicy(QFormLayout::WrapAllRows); loginForm->setVerticalSpacing(8);
     m_phone=Field(m_loginPage,loginForm,QStringLiteral("手机号（+86）"),"accountPhone",false);
     m_password=Field(m_loginPage,loginForm,QStringLiteral("密码"),"accountPassword",true); login->addLayout(loginForm);
@@ -96,7 +96,7 @@ void AccountLoginDialog::ShowForm(int index)
     m_password->clear(); m_registerPassword->clear(); m_confirm->clear(); m_pages->setCurrentIndex(index);
     m_login->setDefault(index==0); m_register->setDefault(index==1);
     AdaptiveWindow::Fit(this,index==2 ? QSize(620,760) : QSize(460,600));
-    setWindowTitle(index==2 ? QStringLiteral("财税分析工具 · 账号与客服") : index==1 ? QStringLiteral("财税分析工具 · 注册") : QStringLiteral("财税分析工具 · 登录"));
+    setWindowTitle(index==2 ? QStringLiteral("税参谋2.0 · 账号与客服") : index==1 ? QStringLiteral("税参谋2.0 · 注册") : QStringLiteral("税参谋2.0 · 登录"));
 }
 
 void AccountLoginDialog::Update()

@@ -28,7 +28,7 @@ inline QJsonObject Font(const QFont& font, QPaintDevice* device=nullptr)
 {
     const QFontInfo actual(font);
     const QFontMetricsF metrics(font,device);
-    QTextLayout sample(QStringLiteral("财税专家 Ag0123"),font);
+    QTextLayout sample(QStringLiteral("税参谋2.0 Ag0123"),font);
     sample.beginLayout(); auto line=sample.createLine(); if(line.isValid())line.setLineWidth(1200); sample.endLayout();
     QJsonArray glyphFamilies; QStringList unique;
     for(const QGlyphRun& run:sample.glyphRuns()) {

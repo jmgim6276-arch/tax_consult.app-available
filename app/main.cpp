@@ -43,6 +43,7 @@ int main(int argc, char* argv[])
     AdaptiveWindow::Policy displayPolicy(&application);
     qRegisterMetaType<AnalysisParameters>("AnalysisParameters");
     application.setApplicationName(QStringLiteral("财税分析工具"));
+    application.setApplicationDisplayName(QStringLiteral("税参谋2.0"));
     application.setApplicationVersion(QString::fromLatin1(CAISHUI_VERSION));
     application.setOrganizationName(QStringLiteral("Caishui Analysis"));
     application.setStyle("Fusion");
@@ -66,8 +67,8 @@ int main(int argc, char* argv[])
         const auto state=instance.Start();
         if(state==DesktopActivation::Instance::Primary)break;
         if(state==DesktopActivation::Instance::Notified)return 0;
-        QMessageBox prompt(QMessageBox::Information,QStringLiteral("财税专家已在运行"),
-            QStringLiteral("已有窗口尚未响应，或当前系统无法确认窗口状态。请先查看任务栏中的财税专家；若仍无响应，可打开任务管理器检查。结束进程可能丢失未保存内容。"));
+        QMessageBox prompt(QMessageBox::Information,QStringLiteral("税参谋2.0已在运行"),
+            QStringLiteral("已有窗口尚未响应，或当前系统无法确认窗口状态。请先查看任务栏中的税参谋2.0；若仍无响应，可打开任务管理器检查。结束进程可能丢失未保存内容。"));
         auto* retry=prompt.addButton(QStringLiteral("再次唤起"),QMessageBox::AcceptRole);
         auto* manager=prompt.addButton(QStringLiteral("打开任务管理器"),QMessageBox::ActionRole);
         prompt.addButton(QStringLiteral("取消"),QMessageBox::RejectRole);prompt.exec();
@@ -82,7 +83,7 @@ int main(int argc, char* argv[])
     }
     ApplicationUpdateLock updateLock;
     if (!updateLock.Acquire(UpdateClient::ManagedRoot())) {
-        QMessageBox::information(0, QStringLiteral("财税分析工具"), QStringLiteral("软件正在切换版本，请稍后重新打开。"));
+        QMessageBox::information(0, QStringLiteral("税参谋2.0"), QStringLiteral("软件正在切换版本，请稍后重新打开。"));
         return 27;
     }
 #if defined(CAISHUI_BUSINESS_ENGINE) && !defined(CAISHUI_ACCOUNT_CLIENT)
@@ -104,8 +105,8 @@ int main(int argc, char* argv[])
     const QScreen* screen = application.primaryScreen();
     QSplashScreen splash(StartupAppearance::SplashPixmap(screen ? screen->devicePixelRatio() : 1));
     splash.setObjectName("startupSplash");
-    splash.setWindowTitle(QStringLiteral("财税分析工具 · 正在启动"));
-    splash.setAccessibleName(QStringLiteral("财税分析工具启动进度"));
+    splash.setWindowTitle(QStringLiteral("税参谋2.0 · 正在启动"));
+    splash.setAccessibleName(QStringLiteral("税参谋2.0启动进度"));
     splash.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 10));
     QElapsedTimer startupTime;
     startupTime.start();

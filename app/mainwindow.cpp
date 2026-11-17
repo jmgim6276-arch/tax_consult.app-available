@@ -203,7 +203,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
       m_authorization(authorization)
 {
     setObjectName("mainWindow");
-    setWindowTitle(QStringLiteral("凯旋创智财税专家"));
+    setWindowTitle(QStringLiteral("税参谋2.0"));
     setWindowIcon(StartupAppearance::WindowIcon());
     AdaptiveWindow::FitMainWindow(this);
 
@@ -232,7 +232,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     brandIcon->setObjectName("workspaceBrandIcon");
     brandIcon->setFixedWidth(36);
     headerLayout->addWidget(brandIcon);
-    QLabel* brand = new QLabel(QStringLiteral("凯旋创智财税专家"), header);
+    QLabel* brand = new QLabel(QStringLiteral("税参谋2.0"), header);
     brand->setObjectName("workspaceBrand");
     brand->setMinimumWidth(145);
     headerLayout->addWidget(brand);
@@ -269,7 +269,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     m_sidebarToggle->setFixedSize(36, 36);
     sidebarLayout->addWidget(m_sidebarToggle, 0, Qt::AlignRight);
 
-    QLabel* productLabel = new QLabel(QStringLiteral("财税分析工具"), sidebar);
+    QLabel* productLabel = new QLabel(QStringLiteral("税参谋2.0"), sidebar);
     productLabel->setObjectName("productName");
     QLabel* productDescription = new QLabel(QStringLiteral("风险分析与智能算税"), sidebar);
     productDescription->setObjectName("productDescription");

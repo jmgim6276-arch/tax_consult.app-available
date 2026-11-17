@@ -48,7 +48,7 @@ inline QPixmap SplashPixmap(qreal devicePixelRatio)
     painter.setRenderHint(QPainter::TextAntialiasing);
     painter.setPen(Qt::white);
     painter.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 28, QFont::Bold));
-    painter.drawText(QRect(24, 76, 432, 64), Qt::AlignCenter, QStringLiteral("财税分析工具"));
+    painter.drawText(QRect(24, 76, 432, 64), Qt::AlignCenter, QStringLiteral("税参谋2.0"));
     painter.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 13));
     painter.drawText(QRect(24, 154, 432, 32), Qt::AlignCenter, QStringLiteral("风险分析与智能算税"));
     return pixmap;
