@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-17 Complete candidate source0.4.9.1117
+
+Checkpoint `checkpoint/20261117-complete-offline-source`; base/source rollback614a13cab6635232c3e3292ea1cfdd73bc67fb18. [Build identity and delivery gates](complete-offline-source-20261117.md). Main and launcher compiled0, PE0.4.9.1117. Archive1112 all6399 original files verified; retained runtime has one changedpyc, so assemble from originalZIP. Package/installer verification pending. Internal acceptance only, no production publication. New installer identity isolates old shortcuts. Policy coverage remains incomplete; pending references stay pending. Next: pin source then assemble and verify exact Setup.
+
 ## 2026-11-17 Fourteen social entry regressions
 
 Checkpoint `checkpoint/20261117-social-entry-acceptance`, base/rollback e7c8221e15c548738b1a6082d21075a1244ca5c0(PR209). [Entry matrix and evidence](social-entry-acceptance-20261117.md). Native19/19 covers14 actual entries, original integration, compact controls and drag; nondefault region identity, actual bases/rates, accept/reopen/cancel verified. Test-only; original0.4.8.1112 retained. PR209 and backendPR147 heads/tags verified; both CI failed, not passes. New stage submission pending. Next: policy coverage and complete installer validation. No new workflow rule.
