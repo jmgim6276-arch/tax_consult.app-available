@@ -107,8 +107,8 @@ def stage(args, repo):
         if path.is_file() and (path.name.lower().endswith(('.sqlite3', '.dpapi', '.pem', '.key')) or
                                path.name.lower() in ('.env', 'service.private.json', 'synthetic.private.json')):
             raise ValueError('Private state must not be distributed: ' + path.name)
-    shutil.copyfile(args.launcher, dest / '财税专家.exe')
-    if sha(dest / '财税专家.exe') != args.expected_launcher:
+    shutil.copyfile(args.launcher, dest / '税参谋2.0.exe')
+    if sha(dest / '税参谋2.0.exe') != args.expected_launcher:
         raise ValueError('Native launcher changed during copy')
     (dest / 'program/desktop-update.json').write_text(json.dumps(dict(schemaVersion=1,
         product='caishui-expert', channel=CHANNEL, feedUrl=args.update_feed or ''), ensure_ascii=False, indent=2), encoding='utf-8')
@@ -135,7 +135,7 @@ def stage(args, repo):
     # Recheck the replacement against its independently supplied identity before sealing.
     if sha(dest / 'program/caishui-ui-shell.exe') != args.expected_exe:
         raise ValueError('Executable drift before manifest')
-    if sha(dest / '财税专家.exe') != args.expected_launcher:
+    if sha(dest / '税参谋2.0.exe') != args.expected_launcher:
         raise ValueError('Native launcher drift before manifest')
     (dest / 'manifest.json').write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(dict(package=str(dest), count=len(files), manifest=sha(dest / 'manifest.json'),
@@ -161,7 +161,7 @@ def installer(args, repo):
             raise ValueError('Installer payload drift: ' + f['path'])
         paths.append(p)
     paths.append(root / 'manifest.json')
-    if '财税专家.exe'.casefold() not in names or executable_version(root / '财税专家.exe') != VERSION:
+    if '税参谋2.0.exe'.casefold() not in names or executable_version(root / '税参谋2.0.exe') != VERSION:
         raise ValueError('Missing or mismatched native program entry')
     args.output.mkdir(parents=True, exist_ok=True)
     target = args.output / ('Caishui-Test-' + VERSION + '-Setup.exe')
@@ -226,7 +226,7 @@ def main():
         install_parser.add_argument('--' + name, type=Path, required=True)
     install_parser.add_argument('--expected-manifest', required=True)
     install_parser.add_argument('--product-id', default='CaishuiExpertTest')
-    install_parser.add_argument('--app-name', default='财税专家')
+    install_parser.add_argument('--app-name', default='税参谋2.0')
     args = parser.parse_args()
     expected = args.expected_exe if args.command == 'stage' else args.expected_manifest
     if not re.fullmatch('[0-9a-f]{64}', expected):

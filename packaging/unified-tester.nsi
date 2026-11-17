@@ -13,7 +13,7 @@ RequestExecutionLevel user
   !define ProductId "CaishuiExpertTest"
 !endif
 !ifndef AppName
-  !define AppName "财税专家"
+  !define AppName "税参谋2.0"
 !endif
 !ifndef AppChannel
   !define AppChannel "test"
@@ -48,7 +48,7 @@ Var PreviousVersion
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\财税专家.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\税参谋2.0.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "运行${AppName}"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -131,9 +131,9 @@ Section "统一运行环境" Main
   WriteUninstaller "$INSTDIR\卸载测试版.exe"
   ; Shortcut working directory is deliberate, not the last extracted subfolder.
   SetOutPath "$INSTDIR"
-  CreateShortcut "$DESKTOP\${AppName}.lnk" "$INSTDIR\财税专家.exe" "" "$INSTDIR\财税专家.exe"
+  CreateShortcut "$DESKTOP\${AppName}.lnk" "$INSTDIR\税参谋2.0.exe" "" "$INSTDIR\税参谋2.0.exe"
   CreateDirectory "$SMPROGRAMS\${AppName}"
-  CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\财税专家.exe"
+  CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\税参谋2.0.exe"
   CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
   CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
   WriteRegStr HKCU "${APPKEY}" "DisplayName" "${AppName}${AppEdition} ${AppVersion}"

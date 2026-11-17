@@ -21,7 +21,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR arguments, int)
     const std::wstring executable=program+L"\\caishui-ui-shell.exe";
     const DWORD attributes=GetFileAttributesW(executable.c_str());
     if (attributes==INVALID_FILE_ATTRIBUTES || (attributes&FILE_ATTRIBUTE_DIRECTORY)) {
-        if (!check) MessageBoxW(nullptr,L"程序文件不完整。请重新安装，或完整解压运行包后再打开财税专家。",L"财税专家",MB_OK|MB_ICONERROR);
+        if (!check) MessageBoxW(nullptr,L"程序文件不完整。请重新安装，或完整解压运行包后再打开税参谋2.0。",L"税参谋2.0",MB_OK|MB_ICONERROR);
         return 3;
     }
     // Isolate only this child from another Qt application's plugin settings.
@@ -35,7 +35,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR arguments, int)
     PROCESS_INFORMATION child={};
     if (!CreateProcessW(executable.c_str(),mutableCommand.data(),nullptr,nullptr,FALSE,
                         CREATE_UNICODE_ENVIRONMENT,nullptr,program.c_str(),&startup,&child)) {
-        if (!check) MessageBoxW(nullptr,L"未能启动财税专家。请关闭已打开的软件后重试；仍失败时请重新安装完整版本。",L"财税专家",MB_OK|MB_ICONERROR);
+        if (!check) MessageBoxW(nullptr,L"未能启动税参谋2.0。请关闭已打开的软件后重试；仍失败时请重新安装完整版本。",L"税参谋2.0",MB_OK|MB_ICONERROR);
         return 4;
     }
     CloseHandle(child.hThread);

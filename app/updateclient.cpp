@@ -73,7 +73,7 @@ UpdateClient::UpdateClient(QMainWindow* window)
     connect(copyVersion,&QPushButton::clicked,this,[this,window] {
         auto* screen=window->windowHandle() ? window->windowHandle()->screen() : QApplication::primaryScreen();
         const QRect available=screen ? screen->availableGeometry() : QRect();
-        QString information=QStringLiteral("财税专家 v%1\nWindows内核 %2\n可用工作区 %3×%4\n窗口 %5×%6\n显示倍率 %7；逻辑DPI %8")
+        QString information=QStringLiteral("税参谋2.0 v%1\nWindows内核 %2\n可用工作区 %3×%4\n窗口 %5×%6\n显示倍率 %7；逻辑DPI %8")
             .arg(QCoreApplication::applicationVersion(),QSysInfo::kernelVersion()).arg(available.width()).arg(available.height())
             .arg(window->width()).arg(window->height()).arg(screen ? screen->devicePixelRatio() : 1)
             .arg(screen ? screen->logicalDotsPerInch() : 96);

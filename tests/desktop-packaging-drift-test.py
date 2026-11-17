@@ -53,16 +53,16 @@ class LauncherDriftTest(unittest.TestCase):
         entry=package.entry
         def drift(root,path):
             result=entry(root,path)
-            if path.name=='财税专家.exe':self.change_target(path)
+            if path.name=='税参谋2.0.exe':self.change_target(path)
             return result
         with patch.object(package,'entry',side_effect=drift):self.assert_rejected()
 
     def test_pinned_launcher_can_be_sealed(self):
         with contextlib.redirect_stdout(io.StringIO()):package.stage(self.arguments,ROOT)
         manifest=json.loads((self.destination/'manifest.json').read_text(encoding='utf-8'))
-        root_entry=next(row for row in manifest['files'] if row['path']=='财税专家.exe')
+        root_entry=next(row for row in manifest['files'] if row['path']=='税参谋2.0.exe')
         self.assertEqual(self.arguments.expected_launcher,manifest['launcherSha256'])
         self.assertEqual(self.arguments.expected_launcher,root_entry['sha256'])
-        self.assertEqual(self.arguments.expected_launcher,package.sha(self.destination/'财税专家.exe'))
+        self.assertEqual(self.arguments.expected_launcher,package.sha(self.destination/'税参谋2.0.exe'))
 
 if __name__=='__main__':unittest.main(argv=['desktop-packaging-drift-test',*remaining])

@@ -38,7 +38,7 @@ def compile_fixture(version,fail=False):
     folder=root/('build-'+version);folder.mkdir()
     payload=folder/'payload';payload.mkdir()
     entries={'program/caishui-ui-shell.exe':b'Synthetic owned program file',
-             '财税专家.exe':b'Synthetic owned entry', '测试说明.txt':b'Synthetic guide'}
+             '税参谋2.0.exe':b'Synthetic owned entry', '测试说明.txt':b'Synthetic guide'}
     install=[];remove=[]
     for name,content in entries.items():
         source=payload/name;source.parent.mkdir(exist_ok=True);source.write_bytes(content)
