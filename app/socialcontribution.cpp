@@ -1,4 +1,5 @@
 #include "socialcontribution.h"
+#include "socialpolicyprovenance.h"
 #include "contentcatalog.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -7,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 #include <QtGlobal>
 #include <cmath>
 
@@ -20,7 +22,7 @@ bool Number(const QJsonValue& value, double maximum, double* output)
     *output=value.toDouble();return true;
 }
 
-bool ParseRegion(const QJsonObject& object, SocialContributionRules* region)
+bool ParseRegion(const QJsonObject& object, SocialContributionRules* region, int schema)
 {
     region->regionId=object.value("id").toString();
     region->regionName=object.value("name").toString();
@@ -31,6 +33,12 @@ bool ParseRegion(const QJsonObject& object, SocialContributionRules* region)
        (!region->effectiveTo.isEmpty() && !QDate::fromString(region->effectiveTo,Qt::ISODate).isValid()) ||
        (!region->effectiveFrom.isEmpty() && !region->effectiveTo.isEmpty() && region->effectiveFrom>region->effectiveTo))return false;
     region->version=object.value("version").toInt(1);
+    if(schema==2 && (!object.value("version").isDouble() || object.value("version").toDouble()!=region->version))return false;
+    if(schema==2){
+        if(object.value("scope").toString().trimmed().isEmpty()||!SocialPolicyProvenance::Apply(object,region))return false;
+        region->sourceFingerprint=QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(object).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
+        return true;
+    }
     const QJsonObject bases=object.value("bases").toObject();
     const QJsonObject social=bases.value("social").toObject();
     const QJsonObject housing=bases.value("housing").toObject();
@@ -120,14 +128,17 @@ bool SocialContribution::Load(QList<SocialContributionRules>* regions, QString* 
     QJsonParseError parse;
     const QJsonDocument document=QJsonDocument::fromJson(file.readAll(),&parse);
     const QJsonObject root=document.object();
-    if(parse.error!=QJsonParseError::NoError || root.value("schema_version").toInt()!=1 || !root.value("regions").isArray()) {
+    if(parse.error!=QJsonParseError::NoError || root.value("schema_version").toDouble()!=root.value("schema_version").toInt() || (root.value("schema_version").toInt()!=1 && root.value("schema_version").toInt()!=2) || !root.value("regions").isArray()) {
         if(error)*error=QStringLiteral("地区参数文件格式或版本无效。");return false;
     }
+    QSet<QString> ids,names;
     for(const QJsonValue& value:root.value("regions").toArray()) {
         SocialContributionRules region;
-        if(!value.isObject() || !ParseRegion(value.toObject(),&region)) {
-            if(error)*error=QStringLiteral("地区参数包含无效基数、比例或版本。");return false;
+        if(!value.isObject() || !ParseRegion(value.toObject(),&region,root.value("schema_version").toInt())) {
+            if(error)*error=QStringLiteral("地区参数包含无效基数、比例、来源或版本；固定附加、合并征收及非分位四舍五入模型须先升级引擎。");return false;
         }
+        if(ids.contains(region.regionId)||names.contains(region.regionName)){if(error)*error=QStringLiteral("地区标识或名称重复。");return false;}
+        ids.insert(region.regionId);names.insert(region.regionName);
         if(region.reviewStatus!=QStringLiteral("已停用"))regions->append(region);
     }
     if(regions->isEmpty()) {if(error)*error=QStringLiteral("没有可用的地区参数。");return false;}

@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-17 Social policy schema candidate
+
+Client checkpoint `checkpoint/20261117-social-policy-schema`; base/rollback `46b617fbe7e8711e452202e706163ce9bb07554e`. [Contract and evidence](social-policy-schema-stage-20261117.md). Client schema7/7, joint integration115/115; backend32/32 and independent module7/7 native exit0. Both URL findings closed. No live publication or new package; prior0.4.8.1112 retained. Remote submission/CI pending. Next: coverage,14 entrances, installer validation.
+
 ## 2026-11-17 Desktop startup and repeat-launch activation
 
 Checkpoint `checkpoint/20261117-desktop-activation`; base/rollback95a10f34f3fcda763cb2e33bcfb49eea6565069c(PR207 draft). [Evidence and limits](desktop-activation-stage-20261117.md). Native multiprocess6/6, production main and full integration builds exit0, isolated115/115(ff8cb13cd38b), both reviews closed. PR207 remote head/tag verified95a10f3; CI43905195700 failure, cause unconfirmed. This stage submission pending at commit. Runtime unchanged0.4.8.1112/source133ce194645c2f6ecfda2b5c85c5433d593bc432/manifest8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc. Next policy provenance/backend compatibility,14 entry-point acceptance and complete package. No new workflow rule.

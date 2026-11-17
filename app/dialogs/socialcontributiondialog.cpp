@@ -18,6 +18,9 @@
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QTimer>
+#include <QPlainTextEdit>
+#include <QVBoxLayout>
+#include <QDialogButtonBox>
 
 namespace {
 QLabel* Label(const QString& text, QWidget* parent, int x, int y, int width, int height)
@@ -71,7 +74,11 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
     auto lookup=new QPushButton(QStringLiteral("⌕ 查社保基数"),this);lookup->setObjectName("socialLookup");lookup->setGeometry(5,156,95,21);
     lookup->setStyleSheet(QStringLiteral("QPushButton{color:#0961d8;border:0;background:transparent;text-align:left;padding:0;}"));
     connect(lookup,&QPushButton::clicked,this,[this](){
-        QMessageBox::information(this,QStringLiteral("参考来源与适用范围"),m_draft.sourceDescription);
+        auto* details=new QDialog(this);details->setObjectName("socialPolicySources");
+        details->setAttribute(Qt::WA_DeleteOnClose);details->setWindowTitle(QStringLiteral("参考来源与适用范围"));
+        auto* layout=new QVBoxLayout(details);auto* text=new QPlainTextEdit(details);text->setReadOnly(true);text->setPlainText(m_draft.sourceDescription);layout->addWidget(text);
+        auto* close=new QDialogButtonBox(QDialogButtonBox::Close,details);layout->addWidget(close);connect(close,&QDialogButtonBox::rejected,details,&QDialog::reject);
+        details->resize(760,540);details->open();
     });
     const QStringList baseLabels={QStringLiteral("社保缴费基数:"),QStringLiteral("公积金缴费基数:")};
     for(int i=0;i<2;++i) {

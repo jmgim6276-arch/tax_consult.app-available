@@ -50,6 +50,7 @@ void AccountTransport::run()
         || !WinHttpSetOption(request.value, WINHTTP_OPTION_DISABLE_FEATURE, &disable, sizeof(disable))
         || !WinHttpSetOption(request.value, WINHTTP_OPTION_AUTOLOGON_POLICY, &autoLogon, sizeof(autoLogon))) return;
     QString headers = QStringLiteral("Accept: application/json\r\nContent-Type: application/json\r\n");
+    if(m_path.startsWith("/api/v2/content/"))headers+=QStringLiteral("X-Caishui-Social-Schema: 2\r\n");
     if (!m_access.isEmpty()) headers += QStringLiteral("Authorization: Bearer ") + QString::fromLatin1(m_access) + "\r\n";
     if (!WinHttpSendRequest(request.value, reinterpret_cast<LPCWSTR>(headers.utf16()), DWORD(headers.size()),
             m_body.isEmpty() ? WINHTTP_NO_REQUEST_DATA : m_body.data(), DWORD(m_body.size()), DWORD(m_body.size()), 0)
