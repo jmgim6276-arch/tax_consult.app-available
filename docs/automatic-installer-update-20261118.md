@@ -22,6 +22,22 @@
 - build/auto-recovery-2/result.json：12项恢复通过；build/auto-upgrade/result.json：8项升级卸载通过。首次恢复重跑遇快捷方式失败退出20，证据保留于automatic-installer-recovery；重试独立fixture通过，具体瞬态原因未证明。
 - 两轴审查无剩余P1/P2；UI哈希阻塞、缺ACK、退出码及迟到ACK锁占用已修正并补测。早期Qt兼容性及执行清单失败日志保留。
 
+## 完整包交付
+
+2026-11-18最终EXE已完成精确安装验收。桌面入口 `税参谋2.0-自动更新版/税参谋2.0-完整安装包.exe`；完整运行目录 `C:/Users/22865/Documents/CaishuiDev/packages/Shuicanmou_2_20261118_Auto`。资料基线仍为固定原1112归档，保留业务依赖；正式account_client/business_engine构建增加独立执行器，共6400文件。
+
+后台上传填写：
+
+- 版本：`2.0.0.1120`，界面显示2.0。
+- 源码提交：`33067fb9790d4fcfadae549705c76918f221966d`，不是后续文档提交。
+- EXE SHA256：`f5e8bd105c982066ab94ccb37a890b0ac67e2ecac790e70d4f307079a5d29b38`。
+- 大小：312966454字节。
+- manifest SHA256：`9cbc78fed7bc06b3852324f1d5c2248e6fb0ff534c272f925ea2c64e114d7bfb`。
+
+证据目录 `C:/Users/22865/Documents/paseo/artifacts/automatic-update-1120`：assembly/assembly.json记录固定构建身份；before-runtime.json与after-runtime.json各6400文件通过；runtime.json记录启动器/主程序健康、错版拒绝及执行器启动检查。exact-install.json记录最终EXE的/AUTOUPDATE静默安装健康门禁、6400安装文件、启动器、执行器、同版不替换、卸载保留用户报告及旧快捷方式六项通过。真实旧1112应用未关闭或替换。
+
+源码检查点远端已固定33067fb；[PR216](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/216) draft/open依赖PR215，源码CI44263187243 failure，原因未确认。本次交付文档检查点checkpoint/20261118-automatic-installer-delivery，base/rollback33067fb，运行源码不变；远端提交后再次核对head/tag/CI。程序可回退保留的1119安装修复包，无数据迁移。
+
 ## 待验与下一步
 
-固定源码后组装新6400文件完整包（增加执行器），再运行固定身份前后校验、精确EXE安装与健康检查。真实客户自动升级、关机/断电现场、慢网和干净Windows待验；生产后台未由本会话部署/发布，旧包和所有证据保留。后台上传须使用最终候选安装器源码、实际PE版本与文件哈希，不能沿用1119或文档提交。
+源码、完整包及隔离安装阶段完成。真实客户自动升级、生产完整升级链路、关机/断电现场、慢网和干净Windows待验；真实网络下载测试与隔离安装测试不能冒充生产端到端验收。生产后台未由本会话部署/发布，旧包和所有证据保留。旧用户先安装1120过渡版，之后后台发布更高版本才触发自动更新；1120不会下载1119或同版。下一步客户验收，发布按具体授权执行。
