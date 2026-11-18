@@ -169,6 +169,9 @@ def installer(args, repo):
         raise ValueError('Do not overwrite an existing installer')
     build = args.output / 'installer-build'
     build.mkdir()
+    verifier_spec=importlib.util.spec_from_file_location('installer_verifier', repo/'scripts/installer_verifier.py')
+    verifier_module=importlib.util.module_from_spec(verifier_spec);verifier_spec.loader.exec_module(verifier_module)
+    verifier_module.build_verifier(repo,root,paths,build,args.verifier_compiler)
     install, delete = [], []
     directories = set()
     max_relative = max(len(str(p.relative_to(root)).encode('utf-16-le')) // 2 for p in paths)
@@ -225,6 +228,7 @@ def main():
     for name in ('package', 'output', 'compiler'):
         install_parser.add_argument('--' + name, type=Path, required=True)
     install_parser.add_argument('--expected-manifest', required=True)
+    install_parser.add_argument('--verifier-compiler',default='g++.exe')
     install_parser.add_argument('--product-id', default='CaishuiExpertTest')
     install_parser.add_argument('--app-name', default='税参谋2.0')
     args = parser.parse_args()
