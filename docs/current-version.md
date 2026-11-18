@@ -2,9 +2,15 @@
 
 ## 2026-11-18 安装记录异常恢复完整包
 
-用户确认缺入口自动补建、缺失/损坏程序重新安装，保留旧目录与用户资料。[实现及证据](installer-recovery-20261118.md)。12项NSIS恢复、8项升级卸载及GUI启动失败后继续修复通过；两轴审查问题关闭。检查点 `checkpoint/20261118-installer-recovery`，base/rollback4095bedfba3a8e920ffbcf04b693362e8ea4d8f9，分支fix/installer-recovery-20261118依赖PR214。
+唯一当前交付为安装修复包，[身份、后台填写值及验收边界](installer-recovery-20261118.md)。安装器源码a2c3e0d2ce10017436c5ba467300479a2aa75931，检查点 `checkpoint/20261118-installer-recovery`。12项恢复、8项升级卸载、GUI失败恢复及完整EXE6项验收通过。PR215 draft/open依赖PR214，a2c3e0d远端head/tag已核验，三项CI failure，非通过。
 
-业务程序不变：税参谋2.0/内部2.0.0.1119，运行源码d9983ef65418b899dbfcac402a6bbb3352024be9，manifestac07540679f5da40f7932642431c7f558e94bcc4e15f120bf54ca3b3b4c2235d，6399文件前校验通过。当前入口：桌面 `税参谋2.0-安装修复版/税参谋2.0-完整安装修复包.exe`；SHA2568601f9a724666a8b8e1dace2a6d98651d2ace756f4761fbd66cfe8d9d652cf0d。完整EXE实际安装/恢复/卸载6项与6399文件前后校验通过，安装器源码单独固定。旧社保显示修正版保留；未发布自动更新或合并主线。下一步远端PR/head/tag/CI登记及客户故障机复测；客户故障机与干净Windows仍待验。
+业务程序不变：税参谋2.0/内部2.0.0.1119，运行源码d9983ef65418b899dbfcac402a6bbb3352024be9，manifestac07540679f5da40f7932642431c7f558e94bcc4e15f120bf54ca3b3b4c2235d。当前入口：桌面 `税参谋2.0-安装修复版/税参谋2.0-完整安装包.exe`（已改名）；SHA2568601f9a724666a8b8e1dace2a6d98651d2ace756f4761fbd66cfe8d9d652cf0d已再次核对。6399文件前后校验沿用该包验收证据。旧包保留；本会话未发布自动更新或合并主线，用户后台实际上传/发布状态pending。同版客户端不会收到升级提示。
+
+本次文档检查点 `checkpoint/20261118-installer-recovery-closeout`，base/rollback a2c3e0d2ce10017436c5ba467300479a2aa75931；不改变安装器或运行包源码。下一步核对本次文档远端head/tag/CI，并在客户故障机复测、确认后台渠道已发布版本；干净Windows与物理4K验收仍pending。
+
+## 历史记录边界
+
+下列均为当时的阶段快照和回退证据。其中“当前”“待封包”“待登记”等文字仅描述对应日期，不代表今天仍有效；今天的入口、状态与下一步只以上文为准。
 
 ## 2026-11-17 社保显示修正版完整包
 
