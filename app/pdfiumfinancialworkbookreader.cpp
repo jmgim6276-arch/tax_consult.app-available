@@ -329,7 +329,46 @@ bool IsAmountHeader(const QString& text)
 FinancialWorksheet BuildWorksheet(const QString& pageText, int pageNumber,
                                   const QVector<PdfSegment>& segments)
 {
-    const QVector<PdfRow> originalRows = ClusterRows(segments);
+    QVector<PdfSegment> layoutSegments = segments;
+    bool splitAmounts = false;
+    // Tax filing forms can center the period above “余额” in the same cell.
+    // Reconstruct only a header band that also contains a subject heading.
+    const auto bands = ClusterRows(segments, false);
+    for (int row = 0; row < bands.size(); ++row)
+    {
+        const PdfRow& band = bands[row];
+        bool hasSubject = false;
+        for (const auto& s : band.segments) hasSubject |= IsSubjectHeader(HeaderText(s.text));
+        if (!hasSubject) continue;
+        QVector<PdfSegment> joined, used;
+        for (int a = qMax(0, row-2); a <= qMin(row+2, bands.size()-1); ++a)
+        for (const auto& prefix : bands[a].segments)
+        {
+            if (!IsAmountHeader(HeaderText(prefix.text) + QStringLiteral("余额"))) continue;
+            for (int b = a+1; b <= qMin(row+2, bands.size()-1); ++b)
+            for (const auto& suffix : bands[b].segments)
+            {
+                if (HeaderText(suffix.text) != QStringLiteral("余额")
+                    || qAbs(prefix.left+prefix.right-suffix.left-suffix.right) > band.height
+                    || prefix.bottom-suffix.top > band.height
+                    || qAbs(band.middle-(prefix.top+suffix.bottom)/2) > band.height) continue;
+                PdfSegment header = prefix;
+                header.text = HeaderText(prefix.text) + QStringLiteral("余额");
+                header.top = band.middle + band.height/2;
+                header.bottom = band.middle - band.height/2;
+                joined.append(header); used.append(prefix); used.append(suffix);
+            }
+        }
+        if (joined.size() < 2) continue;
+        for (const auto& part : used)
+            layoutSegments.erase(std::remove_if(layoutSegments.begin(), layoutSegments.end(),
+                [&](const PdfSegment& s){return s.left == part.left && s.bottom == part.bottom && s.text == part.text;}),
+                layoutSegments.end());
+        layoutSegments += joined;
+        splitAmounts = true;
+        break;
+    }
+    const QVector<PdfRow> originalRows = ClusterRows(layoutSegments);
     QVector<PdfSegment> headers;
     double headerMiddle = 0;
     for (const PdfRow& row : originalRows)
@@ -379,11 +418,11 @@ FinancialWorksheet BuildWorksheet(const QString& pageText, int pageNumber,
             headers = candidate; headerMiddle = row.middle; break;
         }
     }
-    FinancialWorksheet generic = BuildGenericWorksheet(pageText, pageNumber, segments);
+    FinancialWorksheet generic = BuildGenericWorksheet(pageText, pageNumber, layoutSegments);
     if (headers.isEmpty()) return generic;
 
     QVector<PdfSegment> expanded;
-    for (const PdfSegment& s : segments)
+    for (const PdfSegment& s : layoutSegments)
     {
         bool consumedHeader = false;
         if (HeaderText(s.text) == QStringLiteral("行") || HeaderText(s.text) == QStringLiteral("次"))
@@ -404,7 +443,7 @@ FinancialWorksheet BuildWorksheet(const QString& pageText, int pageNumber,
             }
         }
     }
-    QVector<PdfRow> rows = ClusterRows(expanded, false);
+    QVector<PdfRow> rows = ClusterRows(expanded, splitAmounts);
     QVector<bool> numericRows;
     for (const PdfRow& row : rows)
     {

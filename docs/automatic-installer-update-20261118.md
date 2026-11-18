@@ -13,8 +13,8 @@
 ## 固定基线与验证
 
 - base/rollback：9c4767eeaaac65407c6822fc7bb3c4314ed2068c，依赖PR215；分支feat/automatic-installer-update-20261118。
-- 源码检查点：`checkpoint/20261118-automatic-installer-source`；候选内部2.0.0.1120，界面2.0。
-- 当前已交付包仍1119：业务源d9983ef65418b899dbfcac402a6bbb3352024be9，manifestac07540679f5da40f7932642431c7f558e94bcc4e15f120bf54ca3b3b4c2235d；本阶段新完整包待封装，不把源码测试当成已交付。
+- 源码检查点：`checkpoint/20261118-automatic-installer-source`；完整过渡包内部2.0.0.1120，界面2.0，固定身份见下节。
+- 1119安装修复包保留作回退；1120已完成封装及本机隔离验收，不代表生产发布或客户已安装。
 - 正式Qt5.9/MinGW5.3 account_client/business_engine及独立执行器编译通过；build/automatic-production-final-build.log、automatic-helper-final-build.log。
 - 协议及取消48断言通过；build/protocol-test。下载取消保留原缓存。
 - 真实生产stable下载HTTP200，313MB/312951788字节自动下载、SHA256与PE校验通过；build/live-download-1119.exe，未执行该下载文件或更改后台发布。
@@ -36,7 +36,26 @@
 
 证据目录 `C:/Users/22865/Documents/paseo/artifacts/automatic-update-1120`：assembly/assembly.json记录固定构建身份；before-runtime.json与after-runtime.json各6400文件通过；runtime.json记录启动器/主程序健康、错版拒绝及执行器启动检查。exact-install.json记录最终EXE的/AUTOUPDATE静默安装健康门禁、6400安装文件、启动器、执行器、同版不替换、卸载保留用户报告及旧快捷方式六项通过。真实旧1112应用未关闭或替换。
 
-源码检查点远端已固定33067fb；[PR216](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/216) draft/open依赖PR215，源码CI44263187243 failure，原因未确认。本次交付文档检查点checkpoint/20261118-automatic-installer-delivery，base/rollback33067fb，运行源码不变；远端提交后再次核对head/tag/CI。程序可回退保留的1119安装修复包，无数据迁移。
+源码检查点远端已固定33067fb；[PR216](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/216) draft/open依赖PR215，源码CI44263187243 failure，原因未确认。交付文档78791e9ecf52ff3b82f5783dd1fe3d40d34ec482及checkpoint/20261118-automatic-installer-delivery远端已核验，CI44267711926 failure；运行源码不变。程序可回退保留的1119安装修复包，无数据迁移。后续文档检查点以[当前版本](current-version.md)为准。
+
+## 知识收尾状态（2026-11-18）
+
+本轮为当前更新模块知识收尾，不是整个工作区审计或生产发布。
+
+| 事实面 | 状态 | 证据及处理 |
+|---|---|---|
+| 代码 | verified-current | 源33067fb的定时检查、正常退出标记/退出码、静默安装健康门禁与交付说明一致；本轮不改程序 |
+| 运行态 | verified-current / pending | 桌面EXE大小/hash复核一致；canonical stable API实时仍1119/source a2c3e0d；本机进程仍D:/0.4.8.1112。客户安装1120及生产完整升级链路pending |
+| 文档 | changed-and-verified | 修正待封装/远端待核验说法；README与后台说明指向本文件及版本入口，链接门禁通过 |
+| 规则 | verified-current | 本项目AGENTS.md普通文件；范围内未发现CLAUDE/override同源声明，规则不需新增。构建/证据保持ignore，沿用checkpoint/PR/Issue合同 |
+| 记忆 | out-of-scope | 未获机器生成记忆写入控制面授权，按generated-read-only处理；只维护项目文档 |
+| 工作区 | verified-current / out-of-scope | 本轮机械枚举287篇Markdown及全部tracked文件、worktree清单；只审当前更新模块，其他lane内容不在范围内，无删除 |
+
+盘点文件位于本worktree的build/neat-markdown.txt、neat-tracked.txt、neat-worktrees.txt。受影响文档为本说明、current-version、README及desktop-update-publishing；AGENTS、app/README、codebase-overview、ignore无需为本次更新改动。业务历史记录与其他模块验收不在本次审计范围，不能据此宣布全部产品文档已同步。
+
+残留预览：build/live-download-1119.exe是下载验证副本；build/automatic-lifecycle-01、02、03、final及automatic-installer-recovery保留失败/中间证据；verify_and_package.py、test_exact_installer.py保留本次复现步骤。可在后续验收归档后评估清理，当前均保留。最终完整包、旧回退包、未合并分支/worktree及最终测试凭证不是本轮删除对象。复核现场仍保留，等待用户确认后清场；本次没有清场授权或清场动作。
+
+未消除warning：GitHub CI failure；首次恢复测试快捷方式失败的瞬态原因未证明。发布状态为implemented、locally verified、pushed、draft/open；未merged/deployed/live verified。知识收尾不等于发布完成，没有新流程规则或长期记忆写入。
 
 ## 待验与下一步
 
