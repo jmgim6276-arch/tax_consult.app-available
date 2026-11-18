@@ -17,7 +17,7 @@ QJsonObject Segment(QString text, double left, double right, double y)
                        {"bottom", y}, {"top", y + 8}};
 }
 
-QJsonObject Fixture(bool reverse, bool annual, bool missingIncome, bool vertical = false)
+QJsonObject Fixture(bool reverse, bool annual, bool missingIncome, bool vertical = false, bool splitAmounts = false)
 {
     QJsonArray segments;
     segments.append(Segment("资产负债表", 240, 310, 800));
@@ -39,6 +39,14 @@ QJsonObject Fixture(bool reverse, bool annual, bool missingIncome, bool vertical
             segments.append(Segment("次", 165 + x, 175 + x, 754));
         }
         else segments.append(Segment("行次", 165 + x, 175 + x, 760));
+        if (splitAmounts)
+        {
+            segments.append(Segment("期末", 205+x, 221+x, 764));
+            segments.append(Segment("余额", 205+x, 221+x, 755));
+            segments.append(Segment("上年年末", 256+x, 288+x, 764));
+            segments.append(Segment("余额", 264+x, 280+x, 755));
+            continue;
+        }
         segments.append(Segment(reverse ? "年初余额" : "期末余额", 197 + x, 229 + x, 760));
         segments.append(Segment(reverse ? "期末余额" : "年初余额", 256 + x, 288 + x, 760));
     }
@@ -195,7 +203,7 @@ int main(int argc, char** argv)
         const auto request = QJsonDocument::fromJson(input.readAll()).object();
         const QString path = request.value("path").toString();
         const QJsonObject response{{"schemaVersion", 1}, {"requestId", request.value("requestId")},
-            {"status", "ok"}, {"document", Fixture(path.contains("reverse"), path.contains("annual"), path.contains("missing"), path.contains("vertical"))}};
+            {"status", "ok"}, {"document", Fixture(path.contains("reverse"), path.contains("annual"), path.contains("missing"), path.contains("vertical"), path.contains("split-amounts"))}};
         QFile output; output.open(stdout, QIODevice::WriteOnly);
         output.write(QJsonDocument(response).toJson(QJsonDocument::Compact));
         return 0;
@@ -204,7 +212,7 @@ int main(int argc, char** argv)
     qputenv("SYY_PDF_PARSER_PATH", app.applicationFilePath().toLocal8Bit());
     BusinessWorkbookReader reader;
     for (const QString mode : {QString("quarter"), QString("annual-reverse"), QString("missing"),
-            QString("vertical"), QString("composite-alias"), QString("alias-only"), QString("composite-alias-negative"), QString("composite-alias-zero"), QString("composite-alias-similar"), QString("composite-alias-numeric-heading"),
+            QString("split-amounts"), QString("vertical"), QString("composite-alias"), QString("alias-only"), QString("composite-alias-negative"), QString("composite-alias-zero"), QString("composite-alias-similar"), QString("composite-alias-numeric-heading"),
             QString("invalid-date"), QString("missing-date"), QString("conflict-date"), QString("broken")})
     {
         if (argc > 2 && mode != QString::fromLocal8Bit(argv[2])) continue;
@@ -257,6 +265,15 @@ int main(int argc, char** argv)
         }
         vector<ZCFZB_Item> debt, equity;
         b.Get_xm(debt, ezcfz_fz); b.Get_xm(equity, ezcfz_syzqy);
+        if (mode == "split-amounts")
+        {
+            vector<ZCFZB_Item> assets;
+            b.Get_xm(assets, ezcfz_zc);
+            for (const QString& subject : QStringList{"货币资金", "应收账款", "固定资产"})
+                if (std::count_if(assets.begin(), assets.end(), [&](const ZCFZB_Item& item) {
+                        return item.strName == subject;
+                    }) != 1) return 15;
+        }
         if (b.GetValue("负债合计", true) != 3500 || b.GetValue("负债合计", false) != 3700
                 || b.GetValue("资产总计", true) != 5000 || b.GetValue("资产总计", false) != 3000
                 || b.GetValue("所有者权益(或股东权益)合计", false) != -700
@@ -283,6 +300,6 @@ int main(int argc, char** argv)
             << "," << reports[0].lrb.dcwfy_bq << "," << reports[0].lrb.djlr_bq
             << "," << b.bNB << "," << b.strDW << endl; return 6; }
     }
-    QTextStream(stdout) << "PASS: 14 layouts/metadata/aliases/equity-heading variants, periods, units, negative/zero amounts and fail-closed diagnostics" << endl;
+    QTextStream(stdout) << "PASS: 15 layouts/metadata/aliases/equity-heading variants, periods, units, negative/zero amounts and fail-closed diagnostics" << endl;
     return 0;
 }
