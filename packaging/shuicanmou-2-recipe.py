@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 ARCHIVE = Path("C:/Users/22865/Desktop/Caishui-0.4.8.1112/Caishui-0.4.8.1112.zip")
 ZIP_SHA = "d9ded865fcd82d3840284109f3283d6914f9cc20c19524f208f4d6fdd50a6dc3"
 BASE_SHA = "8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc"
-VERSION = "2.0.0.1119"
+VERSION = "2.0.0.1120"
 
 def sha(path):
     with Path(path).open("rb") as stream:
@@ -19,9 +19,9 @@ def sha(path):
 
 def main():
     parser = argparse.ArgumentParser()
-    for key in ("source", "checkpoint", "exe_sha", "launcher_sha"):
+    for key in ("source", "checkpoint", "exe_sha", "launcher_sha", "updater_sha"):
         parser.add_argument("--" + key.replace("_", "-"), required=True)
-    for key in ("destination", "evidence", "executable", "launcher"):
+    for key in ("destination", "evidence", "executable", "launcher", "updater"):
         parser.add_argument("--" + key, required=True, type=Path)
     args = parser.parse_args()
     spec = importlib.util.spec_from_file_location("packager", REPO / "scripts/package-unified-tester.py")
@@ -32,6 +32,8 @@ def main():
     assert helper.VERSION == VERSION and helper.CHANNEL == "stable"
     assert sha(ARCHIVE) == ZIP_SHA
     assert sha(args.executable) == args.exe_sha and sha(args.launcher) == args.launcher_sha
+    assert sha(args.updater)==args.updater_sha
+    assert b'CAISHUI_AUTOMATIC_TEST_CACHE' not in args.updater.read_bytes(), 'Never package the fixture helper'
     assert helper.executable_version(args.executable) == helper.executable_version(args.launcher) == VERSION
     assert subprocess.check_output(["git", "rev-parse", args.checkpoint + "^{commit}"], cwd=REPO, text=True).strip() == args.source
     assert not subprocess.check_output(["git", "diff", "--name-only", args.source, "--", "app", "packaging/desktop-launcher.cpp"], cwd=REPO, text=True).strip()
@@ -57,12 +59,16 @@ def main():
             target = helper.checked_path(args.destination.resolve(), output_name)
             target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(payload)
             expected.append(dict(path=output_name, bytes=len(payload), sha256=hashlib.sha256(payload).hexdigest()))
+    updater_name="program/automatic-update.exe"
+    updater_payload=args.updater.read_bytes();(args.destination/updater_name).write_bytes(updater_payload)
+    expected.append(dict(path=updater_name,bytes=len(updater_payload),sha256=args.updater_sha));names.add(updater_name)
     expected.sort(key=lambda e: e["path"])
     names.remove("财税专家.exe"); names.add("税参谋2.0.exe")
     manifest = dict(parent, productName="税参谋2.0", launcherPath="税参谋2.0.exe", version=VERSION, sourceCommit=args.source, executableSourceCommit=args.source,
         sourceCheckpoint=args.checkpoint, baseManifestSha256=BASE_SHA, baseArchiveSha256=ZIP_SHA,
         launcherSha256=args.launcher_sha, internalOnly=True,
-        distributionScope="Issue146 internal installer acceptance candidate; no production publication authorized",
+        distributionScope="Issue148 automatic update transition acceptance; no production publication authorized",
+        updateMode="automatic-download-install-on-normal-exit", updaterSha256=args.updater_sha,
         serviceIdentityScope="Retained deployed backend67de7e3; schema2 backend2260c67 is undeployed; source review is not live acceptance",
         policyCoverage="User-confirmed actual-base defaults from workbook and scoped city references; legacy rates restored; no nationwide verified policy claim",
         recipeSha256=sha(Path(__file__)), files=expected)
