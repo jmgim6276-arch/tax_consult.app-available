@@ -8,6 +8,8 @@ HEADERS += adaptivewindow.h desktopdisplaypolicy.h
 HEADERS += displaydiagnostics.h nativedisplayprobe.h
 HEADERS += windowreadability.h desktopactivation.h
 HEADERS += manualupdates.h manualupdatefetch.h
+HEADERS += automaticupdate.h
+win32:LIBS += -lversion
 TARGET = caishui-ui-shell
 contains(CONFIG, report_test_entry) {
     !contains(CONFIG, business_engine): error(Report test entry requires business_engine)

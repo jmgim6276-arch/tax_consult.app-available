@@ -26,7 +26,8 @@ private:
     void Check();
     void ReadProgress();
     void CheckManual(bool automatic=false);
-    void ShowAvailableRelease();
+    void DownloadAutomaticRelease(const QUrl& feed,const QString& channel);
+    void ApplyOnNormalExit();
     QString m_root;
     QProcess* m_process;
     QLabel* m_label;
@@ -34,6 +35,8 @@ private:
     QByteArray m_output;
     QString m_status;
     ManualUpdateFetch* m_fetch=nullptr;
+    ManualUpdateFetch* m_download=nullptr;
+    QString m_readyRequest;
     ManualUpdates::Release m_available;
     QMainWindow* m_window;
 };

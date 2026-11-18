@@ -1,5 +1,11 @@
 #include "updateclient.h"
 #include "manualupdatefetch.h"
+#include "automaticupdate.h"
+#include <QSaveFile>
+#include <QSettings>
+#include <QDateTime>
+#include <QUuid>
+#include <QSharedPointer>
 #include "caishui-version.h"
 #include "displaydiagnostics.h"
 #include <QCoreApplication>
@@ -14,7 +20,6 @@
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTimer>
-#include <QDesktopServices>
 #include <QMessageBox>
 #include <QApplication>
 #include <QClipboard>
@@ -112,12 +117,18 @@ UpdateClient::UpdateClient(QMainWindow* window)
         // Spread repeat checks across devices. Server-side jitter and rollout
         // assignment will be integrated with the account service in phase B.
         timer->start(6 * 60 * 60 * 1000 + (QCoreApplication::applicationPid() % 600) * 1000);
-    } else QTimer::singleShot(2500,this,[this] { CheckManual(true); });
+    } else {
+        QTimer::singleShot(2500,this,[this] { CheckManual(true); });
+        auto* timer=new QTimer(this);connect(timer,&QTimer::timeout,this,[this]{CheckManual(true);});
+        timer->start(6*60*60*1000);
+        connect(qApp,&QCoreApplication::aboutToQuit,this,&UpdateClient::ApplyOnNormalExit);
+    }
 }
 
 UpdateClient::~UpdateClient()
 {
     if(m_fetch){m_fetch->Cancel();m_fetch->wait();}
+    if(m_download){m_download->Cancel();m_download->wait();}
     if (m_process->state() != QProcess::NotRunning) {
         m_process->kill();
         m_process->waitForFinished(5000);
@@ -126,8 +137,7 @@ UpdateClient::~UpdateClient()
 
 void UpdateClient::CheckManual(bool automatic)
 {
-    if(m_fetch)return;
-    const bool showOffer=!automatic && !m_available.version.isEmpty();
+    if(m_fetch||m_download||!m_readyRequest.isEmpty())return;
     m_available=ManualUpdates::Release();
     m_button->setText(QStringLiteral("检查更新"));
     if(auto* existing=m_window->findChild<QMessageBox*>("programUpdateDialog"))existing->close();
@@ -145,7 +155,7 @@ void UpdateClient::CheckManual(bool automatic)
     }
     m_button->setEnabled(false);m_label->setText(QStringLiteral("正在检查程序更新，可继续使用…"));
     auto* request=new ManualUpdateFetch(feed,this);m_fetch=request;
-    connect(request,&QThread::finished,this,[this,request,feed,channel,showOffer] {
+    connect(request,&QThread::finished,this,[this,request,feed,channel] {
         m_fetch=nullptr;m_button->setEnabled(true);
         const auto result=ManualUpdates::Evaluate(request->succeeded,request->statusCode,request->bytes,
             feed,channel,QCoreApplication::applicationVersion(),&m_available);
@@ -154,31 +164,65 @@ void UpdateClient::CheckManual(bool automatic)
         else if(result==ManualUpdates::CheckResult::NoRelease)
             m_label->setText(QStringLiteral("此渠道暂无已发布版本，可继续使用当前版本 %1。").arg(DisplayVersion(QCoreApplication::applicationVersion())));
         else if(result==ManualUpdates::CheckResult::Available){
-            m_button->setText(QStringLiteral("下载新版"));
-            m_label->setText(QStringLiteral("发现新版 %1，点击“下载新版”查看说明。").arg(DisplayVersion(m_available.version)));
-            if(showOffer)ShowAvailableRelease();
+            DownloadAutomaticRelease(feed,channel);
         }else m_label->setText(QStringLiteral("当前版本 %1；此渠道暂无更高版本。").arg(DisplayVersion(QCoreApplication::applicationVersion())));
         request->deleteLater();
     });
     request->start();
 }
 
-void UpdateClient::ShowAvailableRelease()
+void UpdateClient::DownloadAutomaticRelease(const QUrl& feed,const QString& channel)
 {
-    if(auto* existing=m_window->findChild<QMessageBox*>("programUpdateDialog")){existing->raise();existing->activateWindow();return;}
-    auto* dialog=new QMessageBox(QMessageBox::Information,QStringLiteral("发现程序更新"),
-        QStringLiteral("新版 %1（当前 %2）\n\n%3\n\n下载后请关闭软件，再运行安装程序。账号和自行保存的报告会保留。")
-        .arg(DisplayVersion(m_available.version),DisplayVersion(QCoreApplication::applicationVersion()),m_available.notes),QMessageBox::NoButton,m_window);
-    dialog->setObjectName("programUpdateDialog");dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->setTextFormat(Qt::PlainText);
-    dialog->setDetailedText(QStringLiteral("发布来源：%1\n安装包：%2 MB\nSHA256：%3\n源码：%4")
-        .arg(m_available.download.host()).arg(m_available.bytes/1024.0/1024.0,0,'f',1).arg(m_available.sha256,m_available.source));
-    auto* download=dialog->addButton(QStringLiteral("前往下载"),QMessageBox::AcceptRole);
-    dialog->addButton(QStringLiteral("稍后"),QMessageBox::RejectRole);
-    const QUrl url=m_available.download;
-    connect(download,&QPushButton::clicked,this,[this,url] {
-        if(!QDesktopServices::openUrl(url))m_label->setText(QStringLiteral("浏览器未能打开下载页，请检查默认浏览器后重试。"));
+    const QString cache=AutomaticUpdate::Cache();if(cache.isEmpty())return;
+    QSettings state(cache+"/status.ini",QSettings::IniFormat);
+    if(state.value("failedHash").toString()==m_available.sha256 &&
+       QDateTime::currentSecsSinceEpoch()-state.value("failedAt").toLongLong()<24*60*60) {
+        m_label->setText(QStringLiteral("上次更新未完成，旧版仍可使用，稍后自动重试。"));return;
+    }
+    const auto release=m_available;const QString file=cache+"/"+release.sha256+".exe";
+    m_readyRequest.clear();m_button->setEnabled(false);
+    m_label->setText(QStringLiteral("正在后台下载新版，可继续使用；正常退出后自动更新。"));
+    auto* download=new ManualUpdateFetch(release.download,this);m_download=download;
+    download->SetDownload(file,release.bytes,release.sha256,release.version);
+    connect(download,&QThread::finished,this,[this,download,release,file,cache,feed,channel] {
+        m_download=nullptr;m_button->setEnabled(true);
+        if(download->succeeded) {
+            QJsonObject published{{"schemaVersion",1},{"product","caishui-expert"},{"channel",channel},
+                {"version",release.version},{"notes",release.notes},{"downloadUrl",release.download.toString()},
+                {"bytes",double(release.bytes)},{"sha256",release.sha256},{"sourceCommit",release.source}};
+            QSaveFile request(cache+"/"+QUuid::createUuid().toString().mid(1,36)+".json");
+            const QByteArray bytes=QJsonDocument(QJsonObject{{"feed",feed.toString()},{"channel",channel},{"release",published}}).toJson();
+            if(request.open(QIODevice::WriteOnly)&&request.write(bytes)==bytes.size()&&request.commit()) {
+                const QString program=QCoreApplication::applicationDirPath();QDir root(program);root.cdUp();
+                if(QProcess::startDetached(program+"/automatic-update.exe",{"--apply",QString::number(QCoreApplication::applicationPid()),
+                    request.fileName(),root.absolutePath()},program)) {
+                    m_button->setEnabled(false);const QString pending=request.fileName();
+                    auto* poll=new QTimer(this);auto elapsed=QSharedPointer<QElapsedTimer>::create();elapsed->start();
+                    connect(poll,&QTimer::timeout,this,[this,poll,elapsed,pending] {
+                        if(QFileInfo::exists(pending+".ready")) {
+                            m_readyRequest=pending;m_label->setText(QStringLiteral("新版已准备好，将在正常退出后自动安装并重新打开。"));
+                        } else if(elapsed->elapsed()<10000)return;
+                        else {
+                            QSaveFile cancel(pending+".cancel");
+                            if(cancel.open(QIODevice::WriteOnly)&&cancel.write("cancel")==6)cancel.commit();
+                            m_label->setText(QStringLiteral("自动安装服务未准备好，旧版仍可正常使用。"));
+                        }
+                        m_button->setEnabled(true);poll->stop();poll->deleteLater();
+                    });
+                    poll->start(200);
+                } else m_label->setText(QStringLiteral("自动安装服务未能启动，旧版仍可正常使用。"));
+            } else m_label->setText(QStringLiteral("新版暂未准备完成，可继续使用，稍后自动重试。"));
+        } else m_label->setText(QStringLiteral("新版下载或校验未完成，可继续使用，稍后自动重试。"));
+        download->deleteLater();
     });
-    dialog->show();
+    download->start();
+}
+
+void UpdateClient::ApplyOnNormalExit()
+{
+    if(m_readyRequest.isEmpty()||qApp->isSavingSession())return;
+    QSaveFile consent(m_readyRequest+".exit");
+    if(consent.open(QIODevice::WriteOnly)&&consent.write("normal-exit")==11)consent.commit();
 }
 
 void UpdateClient::Check()

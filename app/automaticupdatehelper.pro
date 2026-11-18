@@ -1,0 +1,11 @@
+QT = core
+CONFIG += c++11
+CONFIG -= console
+CONFIG -= app_bundle
+TEMPLATE = app
+TARGET = automatic-update
+RC_FILE = automaticupdatehelper.rc
+SOURCES += automaticupdatehelper.cpp
+HEADERS += automaticupdate.h manualupdates.h manualupdatefetch.h
+win32:LIBS += -lwinhttp -lversion
+contains(CONFIG, automatic_update_test):DEFINES += CAISHUI_AUTOMATIC_UPDATE_TEST

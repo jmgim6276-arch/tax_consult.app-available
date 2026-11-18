@@ -2,6 +2,7 @@
 #include "manualupdatefetch.h"
 #include <QCoreApplication>
 #include <QFile>
+#include <QTemporaryDir>
 #include <cstdio>
 
 int main(int argc,char** argv) {
@@ -51,5 +52,11 @@ int main(int argc,char** argv) {
     check(ManualUpdates::Evaluate(true,200,payload,feed,"test","0.5.0.0",&parsed)==Result::Current && parsed.version.isEmpty(),"no downgrade");
     check(ManualUpdates::Evaluate(true,200,payload,feed,"stable","0.4.7.1111",&parsed)==Result::Unavailable,"channels isolated");
     for(int i=0;i<3;++i){ManualUpdateFetch request(QUrl("https://example.invalid/releases.json"),nullptr);request.start();request.Cancel();check(request.wait(5000),"cancel update request");}
+    QTemporaryDir temporary;check(temporary.isValid(),"download test directory");
+    const QString target=temporary.path()+"/setup.exe";{QFile f(target);check(f.open(QIODevice::WriteOnly)&&f.write("retained")==8,"existing cache fixture");}
+    ManualUpdateFetch download(QUrl("https://example.invalid/setup.exe"),nullptr);
+    download.SetDownload(target,128,QString(64,'a'),"2.0.0.1121");download.start();download.Cancel();
+    check(download.wait(5000)&&!download.succeeded,"cancel streamed installer download");
+    {QFile f(target);check(f.open(QIODevice::ReadOnly)&&f.readAll()=="retained","cancel does not replace existing cache");}
     std::printf("PASS: %d release protocol assertions\n",count);return 0;
 }

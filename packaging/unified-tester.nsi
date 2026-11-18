@@ -56,6 +56,7 @@ Var RepairRequested
 Var RecoveryRecord
 Var RecoveryDialog
 Var RecoveryOpen
+Var AutomaticUpdate
 !insertmacro MUI_PAGE_WELCOME
 Page custom RecoveryPage
 !insertmacro MUI_PAGE_DIRECTORY
@@ -105,6 +106,12 @@ Function .onInit
   StrCpy $RecoveryRecord "0"
   StrCpy $RepairRequested "0"
   ${GetParameters} $0
+  StrCpy $AutomaticUpdate "0"
+  ClearErrors
+  ${GetOptions} $0 "/AUTOUPDATE" $1
+  ${IfNot} ${Errors}
+    StrCpy $AutomaticUpdate "1"
+  ${EndIf}
   ClearErrors
   ${GetOptions} $0 "/REPAIR" $1
   ${IfNot} ${Errors}
@@ -258,6 +265,15 @@ Section "统一运行环境" Main
     MessageBox MB_ICONSTOP "安装文件校验未通过，可能被拦截或写入不完整。原版本保留，请选择新的空目录重试。" /SD IDOK
     SetErrorLevel 21
     Abort
+  ${EndIf}
+  ${If} $AutomaticUpdate == "1"
+    nsExec::ExecToStack /TIMEOUT=90000 '"$INSTDIR\税参谋2.0.exe" --launcher-health-check'
+    Pop $0
+    Pop $1
+    ${If} $0 != "0"
+      SetErrorLevel 24
+      Abort
+    ${EndIf}
   ${EndIf}
   ClearErrors
   WriteUninstaller "$INSTDIR\卸载测试版.exe"
