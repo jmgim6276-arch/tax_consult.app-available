@@ -56,6 +56,7 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
         }
         QString publicError;
         SyncWorkspaceContent(client,stateDirectory+"/public-content",&publicError,true);
+        if(application.property("desktopHandoffRequested").toBool())break;
         {
             AccountLoginDialog login(&client);
             login.setProperty("desktopActivationRoot",true);
@@ -69,6 +70,7 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
         if (!client.BeginLocalWork()) { result=30; break; }
         QString contentError;
         SyncWorkspaceContent(client,stateDirectory+"/content",&contentError);
+        if(application.property("desktopHandoffRequested").toBool())break;
         if(client.MustReopen())continue;
         // Nothing in the business workspace exists before verified login.
         // Stack destruction waits for the old worker before another login starts.

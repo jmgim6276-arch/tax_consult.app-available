@@ -63,23 +63,30 @@ int main(int argc, char* argv[])
         return UpdateClient::HealthCheck(application.arguments());
 #endif
     DesktopActivation::Instance instance;
-    for(;;){
-        const auto state=instance.Start();
-        if(state==DesktopActivation::Instance::Primary)break;
-        if(state==DesktopActivation::Instance::Notified)return 0;
-        QMessageBox prompt(QMessageBox::Information,QStringLiteral("税参谋2.0已在运行"),
-            QStringLiteral("已有窗口尚未响应，或当前系统无法确认窗口状态。请先查看任务栏中的税参谋2.0；若仍无响应，可打开任务管理器检查。结束进程可能丢失未保存内容。"));
-        auto* retry=prompt.addButton(QStringLiteral("再次唤起"),QMessageBox::AcceptRole);
-        auto* manager=prompt.addButton(QStringLiteral("打开任务管理器"),QMessageBox::ActionRole);
-        prompt.addButton(QStringLiteral("取消"),QMessageBox::RejectRole);prompt.exec();
-        if(prompt.clickedButton()==retry)continue;
-#ifdef Q_OS_WIN
-        if(prompt.clickedButton()==manager){
-            wchar_t system[MAX_PATH];const UINT length=GetSystemDirectoryW(system,MAX_PATH);
-            if(length&&length<MAX_PATH)QProcess::startDetached(QString::fromWCharArray(system)+"/Taskmgr.exe",QStringList());
+    int attempts = 0;
+    for (;;) {
+        const auto state = instance.Start();
+        if (state == DesktopActivation::Instance::Primary) break;
+        if (state == DesktopActivation::Instance::Notified) return 0;
+        if (++attempts < 5) {
+            if (state == DesktopActivation::Instance::NoWindow && attempts == 3)
+                instance.requestHandoff();
+            QThread::msleep(450);
+            continue;
         }
-#endif
-        return 28;
+        QMessageBox prompt(QMessageBox::Warning, QStringLiteral("税参谋2.0"),
+            QStringLiteral("暂时无法显示已有窗口。强制重新打开会关闭旧进程，未保存的内容可能丢失。"));
+        auto* reopen = prompt.addButton(QStringLiteral("强制重新打开"), QMessageBox::DestructiveRole);
+        auto* cancel = prompt.addButton(QMessageBox::Cancel);
+        cancel->setText(QStringLiteral("取消"));
+        prompt.setDefaultButton(cancel);
+        prompt.exec();
+        if (prompt.clickedButton() != reopen) return 28;
+        if (!instance.forceReopen()) {
+            QMessageBox::warning(nullptr, QStringLiteral("税参谋2.0"), QStringLiteral("未能安全关闭旧进程，请重新启动电脑后打开软件。"));
+            return 28;
+        }
+        attempts = 0;
     }
     ApplicationUpdateLock updateLock;
     if (!updateLock.Acquire(UpdateClient::ManagedRoot())) {

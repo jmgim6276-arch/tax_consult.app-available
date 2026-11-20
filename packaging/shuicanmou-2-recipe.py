@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 ARCHIVE = Path("C:/Users/22865/Desktop/Caishui-0.4.8.1112/Caishui-0.4.8.1112.zip")
 ZIP_SHA = "d9ded865fcd82d3840284109f3283d6914f9cc20c19524f208f4d6fdd50a6dc3"
 BASE_SHA = "8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc"
-VERSION = "2.0.0.1120"
+VERSION = "2.0.0.1121"
 
 def sha(path):
     with Path(path).open("rb") as stream:

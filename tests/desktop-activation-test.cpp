@@ -23,6 +23,19 @@ private slots:
     void init(){for(const auto& name:{"ready","activated","stop","waiting","retry"})QFile::remove(dir.filePath(name));}
     void cleanup(){QFile stop(dir.filePath("stop"));stop.open(QIODevice::WriteOnly);stop.write("stop");stop.close();if(owner.state()!=QProcess::NotRunning)QVERIFY(owner.waitForFinished(7000));}
     void restoresMinimizedOwner(){start("minimized");QCOMPARE(repeat(),0);QTRY_COMPARE(read("activated"),QByteArray("root-restored"));}
+    void hiddenWindowRestored(){start("hidden");QCOMPARE(repeat(),0);QTRY_COMPARE(read("activated"),QByteArray("root-restored"));}
+    void responsiveWindowlessOwnerHandsOff(){
+        start("windowless");DesktopActivation::Instance second(identity);
+        QCOMPARE(second.Start(),DesktopActivation::Instance::NoWindow);
+        QVERIFY(second.requestHandoff());QVERIFY(owner.waitForFinished(5000));
+        QCOMPARE(second.Start(),DesktopActivation::Instance::Primary);
+    }
+    void explicitForceReplacesHungFixture(){
+        start("hung");DesktopActivation::Instance second(identity);
+        QCOMPARE(second.Start(),DesktopActivation::Instance::Unresponsive);
+        QVERIFY(second.forceReopen());QVERIFY(owner.waitForFinished(3000)||owner.state()==QProcess::NotRunning);
+        QCOMPARE(second.Start(),DesktopActivation::Instance::Primary);
+    }
     void activeModalHasPriority(){start("modal");QCOMPARE(repeat(),0);QTRY_COMPARE(read("activated"),QByteArray("modal"));}
     void sameWaitingInstanceCanRecoverAfterOwnerExits(){
         start("hung");QProcess waiting;waiting.start(QCoreApplication::applicationFilePath(),{"--retry",identity,dir.path()});
@@ -48,14 +61,17 @@ int main(int argc,char** argv){
         QWidget root;root.setProperty("desktopActivationRoot",true);root.resize(480,300);root.show();
         QDialog modal(&root);modal.setWindowModality(Qt::ApplicationModal);
         const QString mode=args[4];if(mode=="modal")modal.show();else if(mode=="minimized")root.showMinimized();
+        if(mode=="hidden"||mode=="windowless")root.hide();
+        if(mode=="windowless")root.setProperty("desktopActivationRoot",false);
         QTimer::singleShot(200,&root,[&]{
             write("ready","ready");
             if(mode=="hung")QThread::msleep(4500);
         });
         QTimer poll;QObject::connect(&poll,&QTimer::timeout,&root,[&]{
+            if(app.property("desktopHandoffRequested").toBool()){app.quit();return;}
             if(QFile::exists(args[3]+"/stop")){app.quit();return;}
             if(mode=="modal"&&modal.property("desktopActivationAttention").isValid()&&DesktopActivation::Target()==&modal)write("activated","modal");
-            if(mode=="minimized"&&root.property("desktopActivationAttention").isValid()&&!root.isMinimized())write("activated","root-restored");
+            if((mode=="minimized"||mode=="hidden")&&root.property("desktopActivationAttention").isValid()&&root.isVisible()&&!root.isMinimized())write("activated","root-restored");
         });poll.start(30);return app.exec();
     }
     DesktopActivationTest test;return QTest::qExec(&test,argc,argv);
