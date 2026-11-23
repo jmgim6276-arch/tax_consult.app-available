@@ -45,6 +45,7 @@ private slots:
     void readableArticleNavigation();
     void pdfArticleOpenAndCopy();
     void browseSearchAndOpen();
+    void otherMaterialPreviews();
 };
 
 class LibraryPathOverride
@@ -131,11 +132,11 @@ void LibraryTest::deferredListingLoadsOnFirstShow()
     LibraryWorkspace contracts("contracts", nullptr, true);
     QCOMPARE(contracts.VisibleEntryCount(), 0);
     contracts.show();
-    QCOMPARE(contracts.VisibleEntryCount(), 1506);
-    contracts.ShowCategory(QStringLiteral("原版合同与报表模板"));
-    QCOMPARE(contracts.VisibleEntryCount(), 64);
+    QCOMPARE(contracts.VisibleEntryCount(), 1358);
+    contracts.ShowCategory(QStringLiteral("【资料其他】相关资料"));
+    QCOMPARE(contracts.VisibleEntryCount(), 102);
     contracts.hide(); contracts.show();
-    QCOMPARE(contracts.VisibleEntryCount(), 64);
+    QCOMPARE(contracts.VisibleEntryCount(), 102);
 
     LibraryWorkspace articles("articles", nullptr, true);
     QCOMPARE(articles.VisibleEntryCount(), 0);
@@ -143,10 +144,10 @@ void LibraryTest::deferredListingLoadsOnFirstShow()
     QCOMPARE(articles.VisibleEntryCount(), 149);
 
     LibraryWorkspace related("contracts", nullptr, true);
-    related.ShowCategory(QStringLiteral("原版合同与报表模板"));
-    QCOMPARE(related.VisibleEntryCount(), 64);
+    related.ShowCategory(QStringLiteral("【资料其他】相关资料"));
+    QCOMPARE(related.VisibleEntryCount(), 102);
     related.show();
-    QCOMPARE(related.VisibleEntryCount(), 64);
+    QCOMPARE(related.VisibleEntryCount(), 102);
 }
 
 void LibraryTest::missingAndInvalidCatalog()
@@ -286,12 +287,48 @@ void LibraryTest::pdfArticleOpenAndCopy()
     QFile copy(destination); QVERIFY(copy.open(QIODevice::ReadOnly)); QCOMPARE(copy.readAll(), bytes);
 }
 
+void LibraryTest::otherMaterialPreviews()
+{
+    LibraryCatalog catalog;
+    QVERIFY(catalog.Load());
+    LibraryWorkspace workspace("contracts");
+    workspace.show();
+    workspace.ShowCategory(QStringLiteral("【资料其他】相关资料"));
+    auto grid = workspace.findChild<QListWidget*>("libraryContractGrid");
+    auto next = workspace.findChild<QPushButton*>("libraryNextPage");
+    QVERIFY(grid && next);
+    QList<QString> originals, generated;
+    for (const auto& entry : catalog.Entries()) {
+        if (entry.group != QStringLiteral("资料其他")) continue;
+        (entry.preview.isEmpty() ? generated : originals).append(entry.id);
+    }
+    QCOMPARE(originals.size(), 58);
+    QCOMPARE(generated.size(), 44);
+    const auto order = originals + generated;
+    int index = 0;
+    do {
+        for (int row = 0; row < grid->count(); ++row) {
+            const auto item = grid->item(row);
+            QVERIFY(index < order.size());
+            QCOMPARE(item->data(Qt::UserRole).toString(), order.at(index));
+            const auto entry = catalog.Find(order.at(index++));
+            const QString relative = entry->preview.isEmpty() ? "first-pages/"+entry->id+".png" : entry->preview;
+            const QPixmap expected(catalog.FilePath(relative));
+            QVERIFY2(!expected.isNull(), qPrintable(relative));
+            QCOMPARE(item->data(Qt::UserRole+1).value<QPixmap>().toImage(), expected.toImage());
+        }
+        if (!next->isEnabled()) break;
+        next->click();
+    } while (true);
+    QCOMPARE(index, order.size());
+}
+
 void LibraryTest::browseSearchAndOpen()
 {
     const bool captureImages = !qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
     if (captureImages) QDir().mkpath("capture");
     LibraryWorkspace contracts("contracts"); contracts.resize(1112, 860); contracts.show(); QTest::qWait(150);
-    QCOMPARE(contracts.VisibleEntryCount(), 1506);
+    QCOMPARE(contracts.VisibleEntryCount(), 1358);
     QListWidget* grid = contracts.findChild<QListWidget*>("libraryContractGrid"); QVERIFY(grid);
     QCOMPARE(grid->count(), 10);
     const QString firstId = grid->item(0)->data(Qt::UserRole).toString();
@@ -320,10 +357,15 @@ void LibraryTest::browseSearchAndOpen()
     QTest::qWait(100);
     QVERIFY(!contracts.findChild<QPushButton*>("primaryButton")->isEnabled());
     if (captureImages) QVERIFY(contracts.grab().save("capture/contracts-empty-1120.png"));
-    contracts.ShowCategory(QStringLiteral("原版合同与报表模板")); QCOMPARE(contracts.VisibleEntryCount(), 64);
+    search->setText(QStringLiteral("原版合同与报表模板")); QCOMPARE(contracts.VisibleEntryCount(), 0);
+    auto categoriesTree = contracts.findChild<QTreeWidget*>("libraryCategories");
+    QVERIFY(categoriesTree);
+    for (const auto& group : {QStringLiteral("补充资料"), QStringLiteral("原版模板")})
+        QVERIFY(categoriesTree->findItems(group, Qt::MatchContains | Qt::MatchRecursive).isEmpty());
+    contracts.ShowCategory(QStringLiteral("【资料其他】相关资料")); QCOMPARE(contracts.VisibleEntryCount(), 102);
     QCOMPARE(grid->count(), 10);
     QTest::qWait(100);
-    if (captureImages) QVERIFY(contracts.grab().save("capture/templates-1120.png"));
+    if (captureImages) QVERIFY(contracts.grab().save("capture/other-materials-1120.png"));
 
     LibraryWorkspace articles("articles"); articles.resize(872, 720); articles.show(); QTest::qWait(120);
     QCOMPARE(articles.VisibleEntryCount(), 149);

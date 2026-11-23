@@ -1181,14 +1181,14 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
         }
         if(!menu.isEmpty()) menu.exec(m_materialMenuButton->mapToGlobal(QPoint(0,m_materialMenuButton->height())));
     });
-    m_sourceInfoRow = new QWidget(m_supportRow); m_sourceInfoRow->setObjectName("smartTaxSourceInfoRow");
+    m_sourceInfoRow = new QWidget(m_detail); m_sourceInfoRow->setObjectName("smartTaxSourceInfoRow");
     auto sourceInfoLayout = new QHBoxLayout(m_sourceInfoRow);
     sourceInfoLayout->setContentsMargins(0,0,0,0); sourceInfoLayout->setSpacing(8);
     const QMap<QString,QString> infoTitles = {
         {"qgthcbdlg", QStringLiteral("个体户成本说明")},
         {"qgzvslwbcdlg", QStringLiteral("工资与劳务差异")},
         {"qgzzcdlg", QStringLiteral("工资组成")},
-        {"djzlcdlg", QStringLiteral("减资流程")},
+        {"djzlcdlg", QStringLiteral("减资流程动图")},
         {"qgqfhzrjsdlg", QStringLiteral("混合持股分红汇总")}
     };
     for (auto it=infoTitles.constBegin();it!=infoTitles.constEnd();++it) {
@@ -1203,7 +1203,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
             SourceInfoDialog dialog(id,this);dialog.exec();
         });
     }
-    sourceInfoLayout->addStretch(); supportLayout->addWidget(m_sourceInfoRow,1);
+    sourceInfoLayout->addStretch(); root->addWidget(m_sourceInfoRow);
     auto parameters=new QPushButton(QStringLiteral("查询扣除标准与地区参数"),m_supportRow);
     parameters->setObjectName("smartTaxParameters"); supportLayout->addWidget(parameters);
     inputLayout->addWidget(m_supportRow);
@@ -2436,6 +2436,15 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     m_bonusPanel=nullptr;
     const SmartTaxScenario scenario=CurrentScenario();
+    const bool incomeHelp = scenario.id=="salary" || scenario.id=="labor" || scenario.id=="labor-settlement";
+    const bool costHelp = !IndividualTaxPanel::Handles(scenario.id) &&
+        (scenario.id.startsWith("individual-") || scenario.id=="business-income");
+    m_sourceInfoButtons.value("qgzvslwbcdlg")->setVisible(incomeHelp);
+    m_sourceInfoButtons.value("qgzzcdlg")->setVisible(incomeHelp);
+    m_sourceInfoButtons.value("qgthcbdlg")->setVisible(costHelp);
+    m_sourceInfoButtons.value("djzlcdlg")->setVisible(scenario.id=="capital-reduction");
+    m_sourceInfoButtons.value("qgqfhzrjsdlg")->setVisible(scenario.id=="equity-structure");
+    m_sourceInfoRow->setVisible(incomeHelp || costHelp || scenario.id=="capital-reduction" || scenario.id=="equity-structure");
     if(scenario.id=="business-entity") {
         m_formScenarioId=scenario.id;ShowBusinessEntityPanel();return;
     }
@@ -2496,17 +2505,6 @@ void SmartTaxWorkspace::ChangeScenario()
     UpdateMaterialLinks();
     m_description->setText(Presentation(scenario.id).value("description").toString(scenario.description));
     m_sourceHelp->setVisible(true);
-    for(auto it=m_sourceInfoButtons.constBegin();it!=m_sourceInfoButtons.constEnd();++it)it.value()->setVisible(false);
-    if(scenario.id.startsWith("individual-") || scenario.id=="business-income")m_sourceInfoButtons.value("qgthcbdlg")->setVisible(true);
-    if(scenario.id=="salary" || scenario.id=="labor" || scenario.id=="labor-settlement"){
-        m_sourceInfoButtons.value("qgzvslwbcdlg")->setVisible(true);
-        m_sourceInfoButtons.value("qgzzcdlg")->setVisible(true);
-    }
-    if(scenario.id=="capital-reduction")m_sourceInfoButtons.value("djzlcdlg")->setVisible(true);
-    if(scenario.id=="equity-structure")m_sourceInfoButtons.value("qgqfhzrjsdlg")->setVisible(true);
-    m_sourceInfoRow->setVisible(scenario.id.startsWith("individual-") || scenario.id=="business-income" ||
-        scenario.id=="salary" || scenario.id=="labor" || scenario.id=="labor-settlement" ||
-        scenario.id=="capital-reduction" || scenario.id=="equity-structure");
     m_basis->setText(QStringLiteral("计税口径\n")+scenario.basis);
     m_sourceHelp->setToolTip(scenario.basis);
     const bool sample=IsSampleScenario(scenario.id);
@@ -2650,7 +2648,6 @@ void SmartTaxWorkspace::ChangeScenario()
     m_materialMenuButton->setVisible(!sample && m_materialGrid->count()>1);
     m_sourceHelp->setVisible(!sample);
     m_supportRow->setVisible(!sample && !salaryCategory && !sixModes && !propertySale && !dualVat && !equity && scenario.id!="internet-labor");
-    if(sample)m_sourceInfoRow->hide();
     findChild<QPushButton*>("smartTaxParameters")->setVisible(!sample);
     findChild<QPushButton*>("smartTaxReset")->hide();
     m_copy->setVisible(!sample && !comparison && !batch);m_export->setVisible(!sample && !comparison);
@@ -2767,7 +2764,7 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     if(scenario.id=="salary") {
         setMinimumHeight(0);m_detail->setMinimumHeight(0);
-        m_description->hide();m_sourceInfoRow->hide();m_supportRow->hide();m_status->hide();
+        m_description->hide();m_supportRow->hide();m_status->hide();
         m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
         m_salaryPanel->ChangeUnit(m_currentUnit==SmartTaxRequest::TenThousandYuan);
         m_inputs=m_salaryPanel->Inputs();m_formScenarioId=scenario.id;
@@ -4094,7 +4091,7 @@ void SmartTaxWorkspace::ShowCapitalReductionPanel()
     m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();
     findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
     m_scenario->hide();m_moreScenarios->hide();m_introSpacer->hide();m_description->hide();
-    m_materialLinks->hide();m_materialMenuButton->hide();m_basis->hide();m_sourceInfoRow->hide();m_supportRow->hide();
+    m_materialLinks->hide();m_materialMenuButton->hide();m_basis->hide();m_supportRow->hide();
     m_sourceHelp->hide();m_recordingCategory->hide();
     m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
     m_capitalReductionPanel->show();m_capitalReductionPanel->SetActive(true);
