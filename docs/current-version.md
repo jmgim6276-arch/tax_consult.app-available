@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-23 智能算税首页 24 项高清图标（模块候选）
+
+[需求 #153](https://github.com/jmgim6276-arch/caishui-suiyue/issues/153)。分支 `feat/smart-tax-icons-1123`，检查点 `checkpoint/20261123-smart-tax-icons`，起点与源码回退均为 `c76ab12f7438454584ea7c2d1ea39e7fc996ac15`。智能算税四列入口以原生文字和 SVG 绘制，工资个税规划使用橙黄钱包。Qt 5.9 / MinGW 5.3 Release（business_engine、account_client）已编译。使用产品对象的 Windows 界面验证覆盖 24 项键盘进入与返回、4 列 6 行、200×76 和 300×114 逻辑尺寸及不同像素密度。实测记录与预览在本机 `paseo/artifacts/smart-tax-icons-1123`。
+
+下一步由协调整合本候选并在新完整包复验。当前安装包仍为 2.0.0.1123，源码 `1c51a5cc0571f00b017103be498d6fe94866103b`，完整目录清单 SHA256 `9be5f169f47f9cb219273bb0e1e708cc837522033e25ac86bc9f3f0f3b98c642`。本阶段尚待安装版和客户机验收。
+
 ## 2026-11-23 协调入口与后续小改动基线
 
 本轮继续由当前协调 Agent 对接，宿主会话投递地址为 `01a1f33a-b477-7e53-94a1-417fada019a9`（已与本地会话元数据核对）。模块交接请注明模块、起点提交、改动及验收结果。[协调任务 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95) · [本轮验收 #149](https://github.com/jmgim6276-arch/caishui-suiyue/issues/149)
