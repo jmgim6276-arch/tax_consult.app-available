@@ -12,6 +12,7 @@
 #include <QHeaderView>
 #include <QHBoxLayout>
 #include <QImage>
+#include <QImageReader>
 #include <QLabel>
 #include <QLineEdit>
 #include <QLibrary>
@@ -37,6 +38,39 @@
 #include <QVBoxLayout>
 
 namespace {
+QList<LibraryEntry> DownloadListing(const LibraryCatalog& catalog, const QString& collection)
+{
+    QList<LibraryEntry> listing, withPreview, withoutPreview;
+    QList<int> otherPositions;
+    for (const LibraryEntry& entry : catalog.Entries()) {
+        if (entry.collection != collection) continue;
+        if (collection == "contracts" && (entry.group == QStringLiteral("补充资料")
+                || entry.group == QStringLiteral("原版模板") || entry.group == QStringLiteral("模板原版"))) continue;
+        if (collection == "contracts" && entry.group == QStringLiteral("资料其他")) {
+            otherPositions.append(listing.size());
+            const QString path = catalog.FilePath(entry.preview);
+            if (!path.isEmpty() && QImageReader(path).canRead()) withPreview.append(entry);
+            else withoutPreview.append(entry);
+        }
+        listing.append(entry);
+    }
+    withPreview.append(withoutPreview);
+    for (int i = 0; i < otherPositions.size(); ++i) listing[otherPositions.at(i)] = withPreview.at(i);
+    return listing;
+}
+
+QPixmap ContractPicture(const LibraryCatalog& catalog, const LibraryEntry& entry)
+{
+    const QString original = catalog.FilePath(entry.preview);
+    QPixmap picture;
+    if (!original.isEmpty()) picture.load(original);
+    if (picture.isNull() && entry.group == QStringLiteral("资料其他")) {
+        const QString page = catalog.FilePath("first-pages/" + entry.id + ".png");
+        if (!page.isEmpty()) picture.load(page);
+    }
+    return picture;
+}
+
 QString CategoryLabel(QString value)
 {
     if (value.startsWith(QStringLiteral("【")) && value.contains(QStringLiteral("】")))
@@ -161,6 +195,7 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     QVBoxLayout* root = new QVBoxLayout(this); root->setContentsMargins(14, 10, 14, 10); root->setSpacing(7);
     const bool articles = collection == "articles";
     m_catalog.Load(&m_loadError);
+    m_listing = DownloadListing(m_catalog, collection);
     bool hasReadableArticle = false;
     if (articles) for (const LibraryEntry& entry : m_catalog.Entries())
         if (entry.collection == "articles" && m_catalog.IsAvailable(entry)) { hasReadableArticle = true; break; }
@@ -195,8 +230,7 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     QMap<QString, QTreeWidgetItem*> groups, categories;
     QMap<QString, int> categoryCounts, groupCounts;
     int total = 0;
-    for (const LibraryEntry& entry : m_catalog.Entries()) {
-        if (entry.collection != collection) continue;
+    for (const LibraryEntry& entry : m_listing) {
         ++total; ++categoryCounts[entry.category]; ++groupCounts[entry.group];
         QTreeWidgetItem* group = 0;
         if (!articles) {
@@ -439,8 +473,8 @@ void LibraryWorkspace::Filter()
     if (m_pdfPage) m_files->setVisible(!query.isEmpty());
     int ready = 0;
     QList<LibraryEntry> matches;
-    for (const LibraryEntry& entry : m_catalog.Entries()) {
-        if (entry.collection != m_collection || (mode == "category" && entry.category != selected) ||
+    for (const LibraryEntry& entry : m_listing) {
+        if ((mode == "category" && entry.category != selected) ||
             (mode == "group" && entry.group != selected) || (mode == "article" && entry.id != selected)) continue;
         if (!query.isEmpty() && !(entry.title + " " + entry.category).contains(query, Qt::CaseInsensitive)) continue;
         matches.append(entry);
@@ -475,7 +509,7 @@ void LibraryWorkspace::ShowContractPage()
     const int first = m_contractPage * pageSize;
     for (int index = first; index < qMin(first + pageSize, m_contractMatches.size()); ++index) {
         const LibraryEntry& entry = m_contractMatches.at(index);
-        QPixmap picture(m_catalog.FilePath(entry.preview));
+        QPixmap picture = ContractPicture(m_catalog, entry);
         if (picture.isNull()) {
             picture = QPixmap(132, 188);
             picture.fill(QColor("#F3F7FC"));
@@ -540,11 +574,8 @@ void LibraryWorkspace::SelectEntry()
             m_pdfPrevious->setEnabled(false); m_pdfNext->setEnabled(false);
         } else RenderSelectedPdf();
     }
-    const QString preview = m_catalog.FilePath(entry->preview);
-    if (!preview.isEmpty()) {
-        const QPixmap picture(preview);
-        if (!picture.isNull()) { m_preview->setPixmap(picture.scaled(m_preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation)); m_preview->show(); }
-    }
+    const QPixmap picture = ContractPicture(m_catalog, *entry);
+    if (!picture.isNull()) { m_preview->setPixmap(picture.scaled(m_preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation)); m_preview->show(); }
 }
 
 void LibraryWorkspace::RenderSelectedPdf()

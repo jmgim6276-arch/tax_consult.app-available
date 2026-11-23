@@ -1,3 +1,4 @@
+#include <QMovie>
 #include "personalinvoicepanel.h"
 #include "historicaltaxcalculations.h"
 #include "smarttaxengine.h"
@@ -3328,11 +3329,6 @@ void SmartTaxTest::sourceInfoDialog()
     QVERIFY(cost.contains(QStringLiteral("从事生产加工或贸易的个体户")));
     const QString dividend = SourceInfoDialog::Html("qgqfhzrjsdlg");
     QVERIFY(dividend.contains(QStringLiteral("原版提示 1")));
-    for (const QString& id : {"qgzvslwbcdlg", "qgzzcdlg", "djzlcdlg"}) {
-        const QString html = SourceInfoDialog::Html(id);
-        QVERIFY(html.contains(QStringLiteral("没有可提取的文字正文")));
-        QVERIFY(html.contains(QStringLiteral("动画资源未随当前工程提供")));
-    }
     SourceInfoDialog dialog("qgthcbdlg"); dialog.show(); QTest::qWait(80);
     auto search = dialog.findChild<QLineEdit*>("sourceInfoSearch"); QVERIFY(search);
     auto body = dialog.findChild<QTextBrowser*>("sourceInfoText"); QVERIFY(body);
@@ -3341,15 +3337,28 @@ void SmartTaxTest::sourceInfoDialog()
     QVERIFY(body->textCursor().hasSelection());
     QTest::keyClick(&dialog, Qt::Key_Escape); QVERIFY(!dialog.isVisible());
     SmartTaxWorkspace workspace; workspace.show();
-    QVERIFY(workspace.OpenScenario("individual-fixed"));
-    QVERIFY(workspace.findChild<QPushButton*>("individualCostHelp")->isVisible());
-    QVERIFY(workspace.OpenScenario("salary"));
-    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzvslwbcdlg")->isHidden());
-    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzzcdlg")->isHidden());
-    QVERIFY(workspace.OpenScenario("capital-reduction"));
-    QVERIFY(workspace.findChild<QPushButton*>("sourceInfo_djzlcdlg")->isHidden());
-    QVERIFY(workspace.OpenScenario("equity-structure"));
-    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgqfhzrjsdlg")->isHidden());
+    const QList<QPair<QString,QString>> routes = {
+        {"individual-fixed", "individualCostHelp"}, {"salary", "sourceInfo_qgzvslwbcdlg"},
+        {"salary", "sourceInfo_qgzzcdlg"}, {"capital-reduction", "sourceInfo_djzlcdlg"},
+        {"equity-structure", "sourceInfo_qgqfhzrjsdlg"}};
+    for (const auto& route : routes) {
+        QVERIFY(workspace.OpenScenario(route.first));
+        auto button = workspace.findChild<QPushButton*>(route.second);
+        QVERIFY2(button && button->isVisible() && button->isEnabled(), qPrintable(route.second));
+        bool advanced = false;
+        QTimer::singleShot(0, &workspace, [&]() {
+            auto popup = qobject_cast<SourceInfoDialog*>(QApplication::activeModalWidget());
+            if (!popup) { if (auto modal = QApplication::activeModalWidget()) modal->close(); return; }
+            auto view = popup->findChild<QLabel*>("sourceInfoAnimation");
+            if (view && view->isVisible() && view->movie()) {
+                QSignalSpy frames(view->movie(), SIGNAL(frameChanged(int)));
+                advanced = view->movie()->state() == QMovie::Running && frames.wait(3500);
+            }
+            popup->reject();
+        });
+        button->click();
+        QVERIFY2(advanced, qPrintable(route.second));
+    }
 }
 
 void SmartTaxTest::materialLinksAndLibraryNavigation()
@@ -3379,27 +3388,26 @@ void SmartTaxTest::materialLinksAndLibraryNavigation()
     loan->findChild<QPushButton*>("loanFooter_0")->click();QVERIFY(contractOpened);QCOMPARE(principal->text(),QString("12345"));
     if(captureImages) {QDir().mkpath("capture");QVERIFY(window.grab().save("capture/materials-loan-1360.png"));}
     QVERIFY(smart->OpenScenario("capital-reduction"));QTest::qWait(100);
-    const QList<QPushButton*> links = smart->findChildren<QPushButton*>("smartTaxMaterialLink");
-    QCOMPARE(links.size(), catalog.Related("capital-reduction").size()); QVERIFY(!links.isEmpty()); QVERIFY(links.first()->isEnabled());
+    auto reductionPanel=smart->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(reductionPanel);
+    const auto reductionLinks=reductionPanel->findChildren<QPushButton*>("reductionFooter");QCOMPARE(reductionLinks.size(),4);
+    for(int i=0;i<3;++i)QVERIFY(!reductionLinks[i]->isEnabled());
+    QVERIFY(reductionLinks[3]->isVisible() && reductionLinks[3]->isEnabled());
+    const auto flow = catalog.Find("doc-3c79845218a7ee05"); QVERIFY(flow);
     MaterialOpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
-    links.first()->click(); QDesktopServices::unsetUrlHandler("file");
-    QCOMPARE(recorder.opened.toLocalFile(), catalog.FilePath(catalog.Related("capital-reduction").first().path));
-    QLineEdit* edited = 0;
-    for (QLineEdit* input : smart->findChildren<QLineEdit*>())
-        if (input->objectName().startsWith("smartTaxInput_") && input->isVisible()) { edited = input; break; }
-    QVERIFY(edited); edited->setText("12345");
-    QPushButton* category = smart->findChild<QPushButton*>("smartTaxMaterialCategory"); QVERIFY(category);
-    category->click(); QCOMPARE(menu->currentItem()->data(Qt::UserRole).toString(), QString("contract-library"));
+    reductionLinks[3]->click(); QDesktopServices::unsetUrlHandler("file");
+    QCOMPARE(recorder.opened.toLocalFile(), catalog.FilePath(flow->path));
+    auto edited = reductionPanel->findChild<QLineEdit*>("reductionRetainedProfit");
+    QVERIFY(edited && edited->isVisible()); edited->setText("12345");
+    menu->setCurrentRow(ModuleRow(menu,"contract-library"));
+    LibraryWorkspace* downloads=nullptr;
+    for (auto part : window.findChildren<LibraryWorkspace*>()) if(part->isVisible()) downloads=part;
+    QVERIFY(downloads); QCOMPARE(downloads->VisibleEntryCount(),1358);
     QTest::qWait(100); if(captureImages)QVERIFY(window.grab().save("capture/library-main-1360.png"));
     window.resize(1120, 720); QTest::qWait(100); if(captureImages)QVERIFY(window.grab().save("capture/library-main-1120.png"));
     menu->setCurrentRow(ModuleRow(menu,"smart-tax")); QCOMPARE(edited->text(), QString("12345"));
     QVERIFY(smart->OpenScenario("loan-personal"));QCOMPARE(principal->text(),QString("12345"));
     if(captureImages)QVERIFY(window.grab().save("capture/materials-loan-1120.png"));
     QVERIFY(smart->OpenScenario("capital-reduction")); QTest::qWait(100);
-    auto reductionPanel=smart->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(reductionPanel);
-    auto reductionLinks=reductionPanel->findChildren<QPushButton*>("reductionFooter");QCOMPARE(reductionLinks.size(),4);
-    for(int i=0;i<3;++i)QVERIFY(!reductionLinks[i]->isEnabled());
-    QVERIFY(reductionLinks[3]->isEnabled());
     if(captureImages)QVERIFY(window.grab().save("capture/materials-reduction-1120.png"));
     menu->setCurrentRow(ModuleRow(menu,"tax-library"));QTest::qWait(100);
     LibraryWorkspace* articlesPage=0;

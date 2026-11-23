@@ -1,0 +1,65 @@
+{
+  "source": "Desktop/岁月代码 original C++ references; original installation seps media, restored GIF89a signature only",
+  "files": [
+    {
+      "file": "gthcb.gif",
+      "dialog": "qgthcbdlg",
+      "sourceSha256": "e1dab029d9df71d284193502b30a9a1ad9ef79cd0b1fe448edbcbd92938aa581",
+      "originalSha256": "32ad9810352a5cfb8a905f6a2be8edf2bbc813d64b68ef0477cd94e0ab0d31ab",
+      "sha256": "132026b8af425909f15bf7efe40156396fd27ccef5f8d6492306dd6727b19c0f",
+      "frames": 112,
+      "size": [
+        708,
+        404
+      ]
+    },
+    {
+      "file": "gzvslwbc.gif",
+      "dialog": "qgzvslwbcdlg",
+      "sourceSha256": "274f766e8be55d333eb5dae82611986bf61db4dbd06e5ea89361e51d1e253d59",
+      "originalSha256": "d9d69ed8a2769e735299664508b24246993fffc57f233746836e592cfbbc6c75",
+      "sha256": "2538bd5f492418e107ac38d24d6ad2d9f46247e7fde596eee2c70a374b6788d5",
+      "frames": 91,
+      "size": [
+        612,
+        402
+      ]
+    },
+    {
+      "file": "gzzc.gif",
+      "dialog": "qgzzcdlg",
+      "sourceSha256": "cb69789eb5190295127c77b8991e1504e3abf99b898e391faec25ef0fa212590",
+      "originalSha256": "b123eec93d97fdf2402f21b8f1598dcc12ce61d59351bbc248ab9ae963e3e163",
+      "sha256": "c594e81e7af964d5e0f1f8ef317cc404ccbf18259d64d584e2356ae34df6648e",
+      "frames": 342,
+      "size": [
+        800,
+        619
+      ]
+    },
+    {
+      "file": "jzlc.gif",
+      "dialog": "djzlcdlg",
+      "sourceSha256": "19ff1ee2b978b71f0a4da455cff87b777e547fd434ed284e488b15eb18933df6",
+      "originalSha256": "2e7889f73c57654504e63cbf52e116495a387fb690b8a6f8d3159f2c42a37568",
+      "sha256": "3df13cbc50cc95cc022cca284d04c05a0eac223f05fc32f7b21c6fe61774470c",
+      "frames": 138,
+      "size": [
+        595,
+        455
+      ]
+    },
+    {
+      "file": "gqfhjs.gif",
+      "dialog": "qgqfhzrjsdlg",
+      "sourceSha256": "d76005dca8a04b496b204bbc673a4e9fbac58bafbac7a5706cf23be52b73f2e6",
+      "originalSha256": "d2e0971710495f2b23233d57708d3ca9080b18215cbf0789dd0b8f61d4a0a56f",
+      "sha256": "33d71e83add0b4b7ea43c004ab1028199e4549a5aaa5669a4010cd7a89d7bb1a",
+      "frames": 100,
+      "size": [
+        554,
+        242
+      ]
+    }
+  ]
+}
