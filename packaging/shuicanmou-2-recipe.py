@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 ARCHIVE = Path("C:/Users/22865/Desktop/Caishui-0.4.8.1112/Caishui-0.4.8.1112.zip")
 ZIP_SHA = "d9ded865fcd82d3840284109f3283d6914f9cc20c19524f208f4d6fdd50a6dc3"
 BASE_SHA = "8b23fcc8bb923c660887cbb2f5a573d95c8840e62a7061198c805d17b09c4bbc"
-VERSION = "2.0.0.1121"
+VERSION = "2.0.0.1123"
 
 def sha(path):
     with Path(path).open("rb") as stream:
@@ -67,9 +67,9 @@ def main():
     manifest = dict(parent, productName="税参谋2.0", launcherPath="税参谋2.0.exe", version=VERSION, sourceCommit=args.source, executableSourceCommit=args.source,
         sourceCheckpoint=args.checkpoint, baseManifestSha256=BASE_SHA, baseArchiveSha256=ZIP_SHA,
         launcherSha256=args.launcher_sha, internalOnly=True,
-        distributionScope="Issue148 automatic update transition acceptance; no production publication authorized",
+        distributionScope="Issue149 isolated concurrent workspaces; backend rollout pending",
         updateMode="automatic-download-install-on-normal-exit", updaterSha256=args.updater_sha,
-        serviceIdentityScope="Retained deployed backend67de7e3; schema2 backend2260c67 is undeployed; source review is not live acceptance",
+        serviceIdentityScope="Requires 1ef1f43250ebfd859c6aa8538f8d6dec2a359655 and accounts 0007; tested in isolation only",
         policyCoverage="User-confirmed actual-base defaults from workbook and scoped city references; legacy rates restored; no nationwide verified policy claim",
         recipeSha256=sha(Path(__file__)), files=expected)
     manifest.pop("liveEvidence", None); manifest.pop("expectedFilesSha256", None)

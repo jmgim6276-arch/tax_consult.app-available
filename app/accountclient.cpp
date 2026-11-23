@@ -96,7 +96,10 @@ bool AccountClient::Start()
 {
     if (m_started) return true;
     if (!AccountTransport::ValidOrigin(m_origin, m_allowLoopback)) { Fail("invalid_origin"); return false; }
-    if (!m_lock.tryLock(0)) { Fail("already_running"); return false; }
+    if (!m_lock.tryLock(0)) {
+        Fail(m_lock.error() == QLockFile::LockFailedError ? "already_running" : "storage_error");
+        return false;
+    }
     if (!m_store.Read(&m_state)) { Fail("storage_error"); return false; }
     if (m_state.isEmpty()) {
         m_state.insert("installation_id", QUuid::createUuid().toString().mid(1, 36));
@@ -207,6 +210,7 @@ void AccountClient::Login(const QString& username, const QString& password, cons
         {"device_name", deviceName.trimmed()}, {"client_version", QCoreApplication::applicationVersion()}};
     if (!m_localWork) { m_authorization->Deny(); m_info = QJsonObject(); }
     m_access.clear(); m_support.clear();
+    if (m_windowSlot) data.insert("window_slot", m_windowSlot);
     m_state.remove("refresh_token"); if (!Save()) return;
     m_expectedPhone = username;
     m_pendingPassword = password;

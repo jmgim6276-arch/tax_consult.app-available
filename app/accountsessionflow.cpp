@@ -10,6 +10,9 @@
 #include "updateclient.h"
 #include <QApplication>
 #include <QEventLoop>
+#include <QDir>
+#include <QUuid>
+#include <QRegularExpression>
 #include <QMessageBox>
 #include <QTimer>
 #include <QEvent>
@@ -41,8 +44,9 @@ private:
 };
 }
 
-int RunAccountApplication(QApplication& application, const QUrl& origin,
-                          const QString& stateDirectory, bool allowLoopback)
+static int RunSession(QApplication& application, const QUrl& origin,
+                      const QString& stateDirectory, const QString& deviceDirectory,
+                      bool allowLoopback, int slot)
 {
     const bool oldQuit = application.quitOnLastWindowClosed();
     application.setQuitOnLastWindowClosed(false);
@@ -51,6 +55,7 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
         ContentCatalog::Reset();
         WorkAuthorization authorization;
         AccountClient client(origin,stateDirectory,allowLoopback,&authorization);
+        client.SetWindowSlot(slot);
         if (!client.Start()) {
             QMessageBox::information(nullptr,QStringLiteral("账号服务"),client.Message()); result=28; break;
         }
@@ -75,7 +80,7 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
         // Nothing in the business workspace exists before verified login.
         // Stack destruction waits for the old worker before another login starts.
         {
-            PayslipAccountService payslipService(&client,origin,stateDirectory+"/payroll-mail");
+            PayslipAccountService payslipService(&client,origin,deviceDirectory+"/payroll-mail");
             MainWindow window(nullptr,&authorization);
             window.SetAccountClient(&client,&payslipService);
             UpdateClient updateClient(&window);
@@ -99,4 +104,68 @@ int RunAccountApplication(QApplication& application, const QUrl& origin,
     }
     application.setQuitOnLastWindowClosed(oldQuit);
     return result;
+}
+
+int RunAccountApplication(QApplication& app, const QUrl& origin, const QString& directory, bool loopback)
+{
+    return RunSession(app, origin, directory, directory, loopback, 0);
+}
+
+// Older clients read the device identity from the original DPAPI session file.
+// Seed it under their lock on first use, then copy only the two device fields.
+static bool ReadDeviceIdentity(const QString& directory, const QUrl& origin, QJsonObject& identity)
+{
+    AccountStore store(directory);
+    QJsonObject state;
+    if (!store.Read(&state)) return false;
+    if (state.isEmpty()) {
+        QLockFile guard(directory + "/account.lock");
+        guard.setStaleLockTime(0);
+        if (!guard.tryLock(1500)) {
+            // A legacy client can hold the lock after publishing its identity.
+            if (!store.Read(&state) || state.isEmpty()) return false;
+        } else {
+            if (!store.Read(&state)) return false;
+            if (state.isEmpty()) {
+                state.insert("origin", origin.toString());
+                state.insert("installation_id", QUuid::createUuid().toString().mid(1,36));
+                state.insert("device_secret", AccountStore::RandomSecret());
+                state.insert("protocol_version", 2);
+                if (state["device_secret"].toString().isEmpty() || !store.Write(state)) return false;
+            }
+        }
+    }
+    if (state["origin"].toString() != origin.toString() || QUuid(state["installation_id"].toString()).isNull()
+        || !QRegularExpression("^[A-Za-z0-9_-]{43,128}$").match(state["device_secret"].toString()).hasMatch()) return false;
+    for (const auto key : {"origin","installation_id","device_secret"}) identity.insert(key,state.value(key));
+    identity.insert("protocol_version",2);
+    return true;
+}
+
+int RunAccountWindows(QApplication& app, const QUrl& origin, const QString& directory, bool loopback)
+{
+    QJsonObject identity;
+    if (QDir().mkpath(directory) && ReadDeviceIdentity(directory, origin, identity)) {
+        for (int slot = 1; slot <= 32767; ++slot) {
+            const QString profile = directory + "/windows/" + QString::number(slot);
+            if (!QDir().mkpath(profile)) break;
+            QLockFile lease(profile + "/window.lock");
+            lease.setStaleLockTime(0);
+            if (!lease.tryLock(0)) {
+                if (lease.error() != QLockFile::LockFailedError) break;
+                continue;
+            }
+            AccountStore store(profile);
+            QJsonObject state;
+            if (!store.Read(&state)) break;
+            if (state.isEmpty()) {
+                if (!store.Write(identity)) break;
+            } else if (state["installation_id"] != identity["installation_id"]
+                       || state["device_secret"] != identity["device_secret"]
+                       || state["origin"] != identity["origin"]) break;
+            return RunSession(app, origin, profile, directory, loopback, slot);
+        }
+    }
+    QMessageBox::warning(nullptr,QStringLiteral("税参谋2.0"),QStringLiteral("无法读取或写入本机账号资料，请检查当前 Windows 用户的资料目录权限。"));
+    return 28;
 }

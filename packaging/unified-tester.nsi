@@ -50,15 +50,11 @@ VIAddVersionKey /LANG=2052 "LegalCopyright" "Caishui Analysis 2026"
 !define APPSTATE "Software\CaishuiAnalysis\Desktop\${ProductId}"
 Var PreviousLocation
 Var PreviousVersion
-Var ExistingLocation
-Var ExistingHealthy
-Var RepairRequested
-Var RecoveryRecord
-Var RecoveryDialog
-Var RecoveryOpen
+Var CopyIndex
+Var CopyKey
+Var CopyLabel
 Var AutomaticUpdate
 !insertmacro MUI_PAGE_WELCOME
-Page custom RecoveryPage
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\税参谋2.0.exe"
@@ -85,16 +81,6 @@ Function .onInit
       ${EndIf}
     ${EndIf}
   !endif
-  ${If} $PreviousVersion != ""
-    ${VersionCompare} "$PreviousVersion" "${AppVersion}" $0
-    ${If} $0 == 1
-      IfFileExists "$PreviousLocation\program\caishui-ui-shell.exe" 0 stale_higher_record
-      MessageBox MB_ICONSTOP "已安装更高版本 $PreviousVersion。旧安装包未修改现有版本。" /SD IDOK
-      SetErrorLevel 18
-      Quit
-      stale_higher_record:
-    ${EndIf}
-  ${EndIf}
   ${IfNot} ${AtLeastWin10}
     MessageBox MB_ICONSTOP "本程序需要Windows 10或Windows 11。" /SD IDOK
     SetErrorLevel 10
@@ -102,110 +88,53 @@ Function .onInit
   ${EndIf}
   InitPluginsDir
   File /oname=$PLUGINSDIR\installer-verify.exe "${IncludeDir}\installer-verify.exe"
-  StrCpy $ExistingHealthy "1"
-  StrCpy $RecoveryRecord "0"
-  StrCpy $RepairRequested "0"
+  ; Serialize manual and automatic installs so directory and registry allocation agree.
+  System::Call 'kernel32::CreateMutexW(p 0,i 0,w "Local\Install-${ProductId}") p.r1 ?e'
+  Pop $0
+  ${If} $1 == 0
+  ${OrIf} $0 == 183
+    MessageBox MB_ICONSTOP "已有安装程序正在运行，请在完成后再安装。" /SD IDOK
+    SetErrorLevel 19
+    Quit
+  ${EndIf}
   ${GetParameters} $0
   StrCpy $AutomaticUpdate "0"
   ClearErrors
   ${GetOptions} $0 "/AUTOUPDATE" $1
   ${IfNot} ${Errors}
     StrCpy $AutomaticUpdate "1"
-  ${EndIf}
-  ClearErrors
-  ${GetOptions} $0 "/REPAIR" $1
-  ${IfNot} ${Errors}
-    StrCpy $RepairRequested "1"
-  ${EndIf}
-  ReadRegStr $ExistingLocation HKCU "${APPKEY}" "InstallLocation"
-  ReadRegStr $0 HKCU "${APPKEY}" "UninstallString"
-  ${If} $ExistingLocation != ""
-  ${OrIf} $0 != ""
-    StrCpy $RecoveryRecord "1"
-  ${ElseIf} $PreviousVersion == "${AppVersion}"
-    StrCpy $ExistingLocation $PreviousLocation
-    StrCpy $RecoveryRecord "1"
-  ${EndIf}
-  ${If} $ExistingLocation != ""
-    nsExec::ExecToStack '"$PLUGINSDIR\installer-verify.exe" "$ExistingLocation"'
-    Pop $ExistingHealthy
-    Pop $0
-  ${EndIf}
-  ${If} $ExistingHealthy == "0"
-    IfFileExists "$ExistingLocation\卸载测试版.exe" existing_uninstaller_present
-    StrCpy $ExistingHealthy "1"
-    existing_uninstaller_present:
-  ${EndIf}
-  ${If} $ExistingHealthy == "0"
-  ${AndIf} $RepairRequested == "0"
-    IfSilent 0 prepare_repair
-    StrCpy $INSTDIR $ExistingLocation
-    Call CreateShortcuts
-    SetErrorLevel 0
-    Quit
-  ${EndIf}
-  prepare_repair:
-  ; Never overwrite a retained installation or user reports. Find an empty sibling.
-  ${If} $RecoveryRecord == "1"
-  ${OrIf} $INSTDIR == "${DefaultInstallDir}"
-    ${If} $INSTDIR == "${DefaultInstallDir}"
-    ${OrIf} $INSTDIR == $ExistingLocation
-      IfFileExists "$INSTDIR\*.*" 0 repair_directory_ready
-      StrCpy $2 "${DefaultInstallDir}"
-      StrCpy $3 0
-      repair_directory:
-      IntOp $3 $3 + 1
-      StrCpy $INSTDIR "$2-repair-$3"
-      IfFileExists "$INSTDIR\*.*" repair_directory
-      repair_directory_ready:
+    ${VersionCompare} "$PreviousVersion" "${AppVersion}" $0
+    ${If} $PreviousVersion != ""
+    ${AndIf} $0 != 2
+      IfFileExists "$PreviousLocation\税参谋2.0.exe" 0 +3
+      SetErrorLevel 0
+      Quit
     ${EndIf}
   ${EndIf}
+  StrCpy $CopyIndex 1
+  StrCpy $CopyKey "${APPKEY}"
+  StrCpy $CopyLabel "${AppVersion}"
+  allocate_key:
+    ClearErrors
+    ReadRegStr $0 HKCU "$CopyKey" "InstallLocation"
+    IfErrors key_ready
+    IntOp $CopyIndex $CopyIndex + 1
+    StrCpy $CopyKey "${APPKEY}-copy-$CopyIndex"
+    StrCpy $CopyLabel "${AppVersion} 副本 $CopyIndex"
+    Goto allocate_key
+  key_ready:
+  Call ChooseEmptyDirectory
 FunctionEnd
 
-Function RecoveryPage
-  ${If} $RecoveryRecord != "1"
-    Abort
-  ${EndIf}
-  !insertmacro MUI_HEADER_TEXT "恢复程序与桌面入口" "修复将安装到新目录，原目录和用户报告保留。"
-  nsDialogs::Create 1018
-  Pop $RecoveryDialog
-  ${If} $RecoveryDialog == error
-    Abort
-  ${EndIf}
-  ${If} $ExistingHealthy == "0"
-    ${NSD_CreateLabel} 0 0 100% 36u "已核验当前版本的程序文件。点击“立即打开”可恢复桌面入口并启动；点击“下一步”可重新安装修复。"
-    Pop $0
-    ${NSD_CreateButton} 0 45u 90u 22u "立即打开"
-    Pop $RecoveryOpen
-    ${NSD_OnClick} $RecoveryOpen OpenExisting
-  ${Else}
-    ${NSD_CreateLabel} 0 0 100% 45u "检测到安装记录，但程序文件已缺失或不完整。点击“下一步”重新安装即可恢复，无需手动删除安装记录。"
-    Pop $0
-  ${EndIf}
-  nsDialogs::Show
-FunctionEnd
-
-Function OpenExisting
-  ; Recheck before executing; never launch an unchecked registered binary.
-  nsExec::ExecToStack '"$PLUGINSDIR\installer-verify.exe" "$ExistingLocation"'
-  Pop $0
-  Pop $1
-  ${If} $0 != "0"
-    MessageBox MB_ICONEXCLAMATION "程序文件已发生变化，请选择下一步修复安装。"
-    Return
-  ${EndIf}
-  StrCpy $2 $INSTDIR
-  StrCpy $INSTDIR $ExistingLocation
-  Call CreateShortcuts
-  StrCpy $INSTDIR $2
-  ClearErrors
-  Exec '"$ExistingLocation\税参谋2.0.exe"'
-  ${If} ${Errors}
-    MessageBox MB_ICONEXCLAMATION "程序未能启动，可能受到系统权限或应用控制限制。请检查系统提示，或选择下一步修复安装。程序位置：$ExistingLocation"
-    Return
-  ${EndIf}
-  SetErrorLevel 0
-  Quit
+Function ChooseEmptyDirectory
+  StrCpy $1 "$INSTDIR"
+  StrCpy $2 1
+  directory_check:
+    IfFileExists "$INSTDIR\*.*" 0 directory_ready
+    IntOp $2 $2 + 1
+    StrCpy $INSTDIR "$1-copy-$2"
+    Goto directory_check
+  directory_ready:
 FunctionEnd
 
 Function CreateShortcuts
@@ -213,6 +142,9 @@ Function CreateShortcuts
   ClearErrors
   CreateShortcut "$DESKTOP\${AppName}.lnk" "$INSTDIR\税参谋2.0.exe" "" "$INSTDIR\税参谋2.0.exe"
   CreateDirectory "$SMPROGRAMS\${AppName}"
+  CreateDirectory "$SMPROGRAMS\${AppName}\$CopyLabel"
+  CreateShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\启动.lnk" "$INSTDIR\税参谋2.0.exe"
+  CreateShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\卸载.lnk" "$INSTDIR\卸载测试版.exe"
   CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\税参谋2.0.exe"
   CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
   CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
@@ -225,7 +157,20 @@ FunctionEnd
 
 Function un.onInit
   SetShellVarContext current
-  ReadRegStr $0 HKCU "${APPKEY}" "InstallLocation"
+  ReadINIStr $CopyIndex "$INSTDIR\installation.ini" "copy" "index"
+  IntOp $1 $CopyIndex + 0
+  ${If} $1 != $CopyIndex
+  ${OrIf} $1 < 1
+    SetErrorLevel 13
+    Quit
+  ${EndIf}
+  StrCpy $CopyKey "${APPKEY}"
+  StrCpy $CopyLabel "${AppVersion}"
+  ${If} $1 > 1
+    StrCpy $CopyKey "${APPKEY}-copy-$1"
+    StrCpy $CopyLabel "${AppVersion} 副本 $1"
+  ${EndIf}
+  ReadRegStr $0 HKCU "$CopyKey" "InstallLocation"
   ${If} $0 != $INSTDIR
     MessageBox MB_ICONSTOP "卸载位置与本版本登记不一致，未删除文件。" /SD IDOK
     SetErrorLevel 13
@@ -244,6 +189,7 @@ Function un.onInit
 FunctionEnd
 
 Section "统一运行环境" Main
+  Call ChooseEmptyDirectory
   StrLen $0 $INSTDIR
   ${If} $0 > ${MaxInstallDirLength}
     MessageBox MB_ICONSTOP "安装路径过长，请选择较短的目录，例如 D:\CaishuiTest。未修改该目录。" /SD IDOK
@@ -262,7 +208,7 @@ Section "统一运行环境" Main
   Pop $0
   Pop $1
   ${If} $0 != "0"
-    MessageBox MB_ICONSTOP "安装文件校验未通过，可能被拦截或写入不完整。原版本保留，请选择新的空目录重试。" /SD IDOK
+    MessageBox MB_ICONSTOP "安装文件校验失败（$0）。$1$\r$\n安装位置：$INSTDIR" /SD IDOK
     SetErrorLevel 21
     Abort
   ${EndIf}
@@ -276,18 +222,21 @@ Section "统一运行环境" Main
     ${EndIf}
   ${EndIf}
   ClearErrors
+  WriteINIStr "$INSTDIR\installation.ini" "copy" "index" "$CopyIndex"
   WriteUninstaller "$INSTDIR\卸载测试版.exe"
   ${If} ${Errors}
     SetErrorLevel 22
     Abort
   ${EndIf}
   ClearErrors
-  WriteRegStr HKCU "${APPKEY}" "DisplayName" "${AppName}${AppEdition}"
-  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "${AppVersion}"
-  WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${APPKEY}" "UninstallString" '$\"$INSTDIR\卸载测试版.exe$\"'
-  WriteRegDWORD HKCU "${APPKEY}" "NoModify" 1
-  WriteRegDWORD HKCU "${APPKEY}" "NoRepair" 1
+  WriteRegStr HKCU "$CopyKey" "DisplayName" "${AppName}${AppEdition} $CopyLabel"
+  WriteRegStr HKCU "$CopyKey" "DisplayVersion" "${AppVersion}"
+  WriteRegStr HKCU "$CopyKey" "PreviousInstallLocation" "$PreviousLocation"
+  WriteRegStr HKCU "$CopyKey" "PreviousVersion" "$PreviousVersion"
+  WriteRegStr HKCU "$CopyKey" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "$CopyKey" "UninstallString" '$\"$INSTDIR\卸载测试版.exe$\"'
+  WriteRegDWORD HKCU "$CopyKey" "NoModify" 1
+  WriteRegDWORD HKCU "$CopyKey" "NoRepair" 1
   WriteRegStr HKCU "${APPSTATE}" "PreviousInstallLocation" "$PreviousLocation"
   WriteRegStr HKCU "${APPSTATE}" "PreviousVersion" "$PreviousVersion"
   WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$INSTDIR"
@@ -309,6 +258,10 @@ Section "Uninstall"
     SetErrorLevel 15
     Abort
   ${EndIf}
+  Delete "$INSTDIR\installation.ini"
+  Delete "$SMPROGRAMS\${AppName}\$CopyLabel\启动.lnk"
+  Delete "$SMPROGRAMS\${AppName}\$CopyLabel\卸载.lnk"
+  RMDir "$SMPROGRAMS\${AppName}\$CopyLabel"
   Delete "$INSTDIR\卸载测试版.exe"
   RMDir "$INSTDIR"
   ; Removing a retained old version must never remove the active new shortcuts.
@@ -319,7 +272,28 @@ Section "Uninstall"
     Delete "$SMPROGRAMS\${AppName}\测试说明.lnk"
     Delete "$SMPROGRAMS\${AppName}\卸载.lnk"
     RMDir "$SMPROGRAMS\${AppName}"
+    ReadRegStr $1 HKCU "$CopyKey" "PreviousInstallLocation"
+    ReadRegStr $2 HKCU "$CopyKey" "PreviousVersion"
     DeleteRegKey HKCU "${APPSTATE}"
+    IfFileExists "$1\税参谋2.0.exe" restore_previous 0
+    ; The immediate predecessor may also have been uninstalled.
+    StrCpy $3 0
+    StrLen $4 "${ProductId}-"
+    scan_registered:
+      EnumRegKey $5 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall" $3
+      StrCmp $5 "" no_previous
+      IntOp $3 $3 + 1
+      StrCpy $6 $5 $4
+      StrCmp $6 "${ProductId}-" 0 scan_registered
+      ReadRegStr $1 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "InstallLocation"
+      StrCmp $1 $INSTDIR scan_registered
+      IfFileExists "$1\税参谋2.0.exe" 0 scan_registered
+      ReadRegStr $2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "DisplayVersion"
+    restore_previous:
+      WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$1"
+      WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "$2"
+      CreateShortcut "$DESKTOP\${AppName}.lnk" "$1\税参谋2.0.exe"
+    no_previous:
   ${EndIf}
-  DeleteRegKey HKCU "${APPKEY}"
+  DeleteRegKey HKCU "$CopyKey"
 SectionEnd
