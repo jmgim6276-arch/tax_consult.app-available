@@ -5,13 +5,18 @@
 #define _UNICODE
 #endif
 #include <windows.h>
+#include <shellapi.h>
 #include <string>
 #include <vector>
 #include "launcher-version.h"
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR arguments, int)
 {
-    const bool check = arguments && std::wstring(arguments) == L"--launcher-health-check";
+    int count = 0;
+    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &count);
+    if (!argv) return 2;
+    const bool check = count == 2 && std::wstring(argv[1]) == L"--launcher-health-check";
+    LocalFree(argv);
     std::vector<wchar_t> path(32768);
     const DWORD length=GetModuleFileNameW(nullptr,path.data(),DWORD(path.size()));
     if (!length || length>=path.size()) return 2;

@@ -62,6 +62,7 @@ int main(int argc, char* argv[])
     if (application.arguments().contains("--update-health-check"))
         return UpdateClient::HealthCheck(application.arguments());
 #endif
+#ifndef CAISHUI_ACCOUNT_CLIENT
     DesktopActivation::Instance instance;
     int attempts = 0;
     for (;;) {
@@ -88,6 +89,7 @@ int main(int argc, char* argv[])
         }
         attempts = 0;
     }
+#endif
     ApplicationUpdateLock updateLock;
     if (!updateLock.Acquire(UpdateClient::ManagedRoot())) {
         QMessageBox::information(0, QStringLiteral("税参谋2.0"), QStringLiteral("软件正在切换版本，请稍后重新打开。"));
@@ -107,7 +109,7 @@ int main(int argc, char* argv[])
     const bool allowLoopback = false;
     const QString accountDirectory=AccountClient::StateDirectory(accountOrigin);
 #endif
-    return RunAccountApplication(application,accountOrigin,accountDirectory,allowLoopback);
+    return RunAccountWindows(application,accountOrigin,accountDirectory,allowLoopback);
 #else
     const QScreen* screen = application.primaryScreen();
     QSplashScreen splash(StartupAppearance::SplashPixmap(screen ? screen->devicePixelRatio() : 1));

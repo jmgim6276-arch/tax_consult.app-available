@@ -20,6 +20,7 @@ public:
                   WorkAuthorization* authorization, QObject* parent = nullptr);
     ~AccountClient();
     bool Start();
+    void SetWindowSlot(int slot) { m_windowSlot = slot; }
     bool BeginLocalWork();
     bool HasLocalWork() const { return m_localWork; }
     bool Busy() const { return m_transport != nullptr; }
@@ -64,6 +65,7 @@ private:
     QSet<PayslipMailTransport*> m_payrollRequests;
     QUrl m_origin;
     const bool m_allowLoopback;
+    int m_windowSlot = 0;
     AccountStore m_store;
     QLockFile m_lock;
     WorkAuthorization* m_authorization;

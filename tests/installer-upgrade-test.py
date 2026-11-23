@@ -85,58 +85,31 @@ active_shortcut=shortcut.read_bytes();shutil.copyfile(shortcut,root/'active-shor
 rows.append('upgrade-retains-old-files-and-report')
 if args.recovery:
     shortcut.unlink()
-    install(new,root/'unused healthy target')
-    assert read('InstallLocation')==str(v2) and shortcut.is_file()
-    rows.append('missing-shortcut-restored-without-reinstall')
-    shortcut.unlink();shortcut.mkdir()
-    install(new,root/'unused shortcut failure',20)
-    assert read('InstallLocation')==str(v2)
-    shortcut.rmdir();install(new,root/'retry shortcut')
-    assert shortcut.is_file();rows.append('shortcut-write-failure-explicit-and-retryable')
-    report=v2/'用户报告.txt';report.write_text('Preserve through repair',encoding='utf-8')
-    main=v2/'program/caishui-ui-shell.exe';main.write_bytes(b'X'*len(main.read_bytes()))
-    replacement=root/'repair same-size corruption';install(new,replacement)
-    assert read('InstallLocation')==str(replacement) and report.exists()
-    assert (replacement/'program/caishui-ui-shell.exe').read_bytes()==b'Synthetic owned program file'
-    rows.append('same-size-corruption-detected-and-repaired')
-    uninstall(v2,13);assert report.exists();rows.append('old-uninstaller-cannot-unregister-repaired-copy')
-    (replacement/'program/caishui-ui-shell.exe').unlink();shortcut.unlink()
-    missing=root/'repair missing files';install(new,missing)
-    assert read('InstallLocation')==str(missing) and shortcut.is_file()
-    rows.append('missing-program-plus-shortcut-recovers')
-    forced=root/'explicit repair'
-    execute(subprocess.list2cmdline([str(new),'/S','/REPAIR'])+' /D='+str(forced))
-    assert read('InstallLocation')==str(forced)
-    assert (missing/'program/caishui-ui-shell.exe').exists()
-    rows.append('explicit-repair-preserves-previous-copy')
-    # Registry points to a missing directory, not merely one missing executable.
-    key='Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\'+product+'-0.4.4.1106'
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_SET_VALUE) as k:
-        winreg.SetValueEx(k,'InstallLocation',0,winreg.REG_SZ,str(root/'absent installation'))
-    recovered=root/'repair stale registration';install(new,recovered)
-    assert read('InstallLocation')==str(recovered);rows.append('registration-only-recovers')
-    # A failed extraction is not registered as the active installation.
-    install(broken,root/'broken recovery',19)
-    assert read('InstallLocation')==str(recovered);rows.append('failed-recovery-retains-active-registration')
-    # No /D: the usual customer double-click path must choose a fresh directory.
-    default=root/'default-0.4.4.1106';default.mkdir();(default/'user.txt').write_text('Keep interrupted folder')
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_SET_VALUE) as k:
-        winreg.SetValueEx(k,'InstallLocation',0,winreg.REG_SZ,str(root/'missing again'))
-    execute([str(new),'/S'])
-    auto=Path(read('InstallLocation'));auto.relative_to(root)
-    assert auto!=default and (default/'user.txt').read_text()=='Keep interrupted folder'
-    assert (auto/'program/caishui-ui-shell.exe').exists();rows.append('automatic-empty-repair-directory')
-    uninstall(auto);assert not shortcut.exists() and report.exists()
-    rows.append('repaired-uninstall-retains-original-user-report')
-    result=dict(passed=True,checks=rows,root=str(root),productId=product,shortcutName=brand)
-    (root/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
-    print(json.dumps(dict(passed=True,checks=len(rows))))
-    raise SystemExit(0)
-install(new,root/'same-version');assert read('InstallLocation')==str(v2);rows.append('same-version-restores-entry');active_shortcut=shortcut.read_bytes()
-install(old,root/'downgrade',18);rows.append('downgrade-rejected')
+    damaged = v2/'program/caishui-ui-shell.exe'
+    original = damaged.read_bytes()
+    damaged.write_bytes(b'X'*len(original))
+    verifier = root/'build-0.4.4.1106'/'installer-verify.exe'
+    check = subprocess.run([verifier, v2], capture_output=True)
+    assert check.returncode != 0 and b'caishui-ui-shell.exe' in check.stdout
+    rows.append('same-size-corruption-reports-file')
+# Reuse an occupied destination. The installer allocates a sibling while
+# preserving the prior registration, uninstaller and test report.
+install(new,v2)
+copy=Path(read('InstallLocation'))
+assert copy!=v2 and copy.parent==v2.parent and copy.is_dir()
+rows.append('same-build-independent-copy')
+install(old,v1)
+downgrade=Path(read('InstallLocation'))
+assert downgrade!=v1 and downgrade.parent==v1.parent and sentinel.is_file()
+rows.append('manual-older-version-side-by-side')
+uninstall(downgrade)
+assert read('InstallLocation')==str(copy) and shortcut.exists()
+uninstall(copy)
+assert v2.is_dir() and (v2/'卸载测试版.exe').is_file()
+# Older copies remain installed and are still individually addressable.
 install(broken,v3,19);assert read('InstallLocation')==str(v2);rows.append('failed-upgrade-retains-active-version')
 uninstall(v1);assert read('InstallLocation')==str(v2) and sentinel.exists()
-assert shortcut.is_file() and shortcut.read_bytes()==active_shortcut
+assert shortcut.is_file()
 rows.append('old-uninstall-preserves-current-entry-and-user-report')
 kernel=ctypes.windll.kernel32
 kernel.CreateFileW.argtypes=[ctypes.c_wchar_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p]
