@@ -86,9 +86,8 @@
 #include <QRegularExpression>
 #include <QGridLayout>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPixmap>
-#include <QFontDatabase>
+#include <QSvgRenderer>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QDrag>
@@ -138,36 +137,34 @@ struct TaxCategory
     const char* id;
     const char* title;
     const char* scenarios;
-    ushort glyph;
-    const char* color;
 };
 
 // Presentation grouping only: each engine scenario belongs to exactly one card.
 const TaxCategory categories[] = {
-    {"salary", "工资个税规划", "annual-planning|batch-planning|salary|bonus-planning|salary-raise|boss-income|multi-source-income|people-planning|income-forms|severance|monthly-payroll|bonus|salary-bonus|allocation", 0xf0d6, "#C8750D"},
-    {"retirement", "退休年龄/养老金", "retirement-age|pension", 0xf017, "#D45D57"},
-    {"personal-invoice", "个人代开发票算税", "labor|labor-payments|labor-settlement|labor-net|personal-business|personal-business-net", 0xf15c, "#397ACC"},
-    {"internet-labor", "劳务报酬算税（互联网）", "internet-labor", 0xf0ac, "#6B61C9"},
-    {"individual", "个体户算税", "individual-fixed|individual-profit|individual-levy|individual-books|business-income", 0xf007, "#448C64"},
-    {"business-comparison", "个体/公司缴税对比", "individual-company", 0xf24e, "#318BA2"},
-    {"equity-structure", "合伙创业股权评估", "equity-structure", 0xf0c0, "#6257BE"},
-    {"equity-income", "股权分红转让算税", "equity-income|dividend", 0xf200, "#7662C7"},
-    {"business-entity", "开公司类型选择", "business-entity", 0xf1ad, "#C8750D"},
-    {"capital", "出资方式评估", "capital-assessment", 0xf157, "#397ACC"},
-    {"reduction", "企业减资算税", "capital-reduction", 0xf1c0, "#C8750D"},
-    {"closure", "企业注销算税", "company-closure", 0xf235, "#D45D57"},
-    {"intermediary", "居间费算税", "intermediary", 0xf0e8, "#6B61C9"},
-    {"invoice-uplift", "开票加点测算", "invoice-uplift", 0xf0fe, "#318BA2"},
-    {"tax-burden", "税负率控制测算", "vat-sales|vat-credit", 0xf295, "#C8750D"},
-    {"tax-cost", "税负率倒算成本", "vat-cost|income-cost", 0xf1ec, "#397ACC"},
-    {"invoice-tax", "开票缴税测算", "invoice-general|invoice-small|corporate-income", 0xf022, "#C8750D"},
-    {"procurement", "采购比价", "procurement", 0xf07a, "#448C64"},
-    {"loan", "借款利息算税", "loan-personal|loan-corporate", 0xf09d, "#397ACC"},
-    {"construction", "建筑业挂靠算税", "affiliation", 0xf0f7, "#318BA2"},
-    {"property-sale", "个人卖房算税", "property-sale", 0xf015, "#D45D57"},
-    {"property-rental", "房屋出租算税", "property-rental", 0xf084, "#7662C7"},
-    {"vehicle-rental", "租车租金算税", "vehicle-rental", 0xf1b9, "#C8750D"},
-    {"vehicle-trade", "买车/卖车算税", "vehicle-purchase|vehicle-sale", 0xf0ec, "#6B61C9"}
+    {"salary", "工资个税规划", "annual-planning|batch-planning|salary|bonus-planning|salary-raise|boss-income|multi-source-income|people-planning|income-forms|severance|monthly-payroll|bonus|salary-bonus|allocation"},
+    {"retirement", "退休年龄/养老金", "retirement-age|pension"},
+    {"personal-invoice", "个人代开发票算税", "labor|labor-payments|labor-settlement|labor-net|personal-business|personal-business-net"},
+    {"internet-labor", "劳务报酬算税（互联网）", "internet-labor"},
+    {"individual", "个体户算税", "individual-fixed|individual-profit|individual-levy|individual-books|business-income"},
+    {"business-comparison", "个体/公司缴税对比", "individual-company"},
+    {"equity-structure", "合伙创业股权评估", "equity-structure"},
+    {"equity-income", "股权分红转让算税", "equity-income|dividend"},
+    {"business-entity", "开公司类型选择", "business-entity"},
+    {"capital", "出资方式评估", "capital-assessment"},
+    {"reduction", "企业减资算税", "capital-reduction"},
+    {"closure", "企业注销算税", "company-closure"},
+    {"intermediary", "居间费算税", "intermediary"},
+    {"invoice-uplift", "开票加点测算", "invoice-uplift"},
+    {"tax-burden", "税负率控制测算", "vat-sales|vat-credit"},
+    {"tax-cost", "税负率倒算成本", "vat-cost|income-cost"},
+    {"invoice-tax", "开票缴税测算", "invoice-general|invoice-small|corporate-income"},
+    {"procurement", "采购比价", "procurement"},
+    {"loan", "借款利息算税", "loan-personal|loan-corporate"},
+    {"construction", "建筑业挂靠算税", "affiliation"},
+    {"property-sale", "个人卖房算税", "property-sale"},
+    {"property-rental", "房屋出租算税", "property-rental"},
+    {"vehicle-rental", "租车租金算税", "vehicle-rental"},
+    {"vehicle-trade", "买车/卖车算税", "vehicle-purchase|vehicle-sale"}
 };
 const int categoryCount = sizeof(categories) / sizeof(categories[0]);
 const QStringList groupNames = {QStringLiteral("个人与薪酬"), QStringLiteral("经营与主体"),
@@ -190,17 +187,20 @@ QJsonObject Presentation(const QString& id)
     return plans.value(id).toObject();
 }
 
+QSvgRenderer& CategoryIcons()
+{
+    static QSvgRenderer icons(QStringLiteral(":/smart-tax/category-icons.svg"));
+    return icons;
+}
+
 class CategoryButton : public QPushButton
 {
 public:
-    CategoryButton(const TaxCategory& category, int count, int index, QWidget* parent)
-        : QPushButton(QString::fromUtf8(category.title), parent), m_count(count),
-          m_glyph(category.glyph), m_color(category.color), m_index(index)
+    CategoryButton(const TaxCategory& category, int count, QWidget* parent)
+        : QPushButton(QString::fromUtf8(category.title), parent),
+          m_iconId(QString::fromLatin1(category.id))
     {
-        static const int fontId = QFontDatabase::addApplicationFont(":/historical/fontawesome4/fonts/fontawesome-webfont.ttf");
-        const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
-        if (!families.isEmpty()) m_iconFamily = families.first();
-        setProperty("iconAvailable", !m_iconFamily.isEmpty());
+        setProperty("iconAvailable", CategoryIcons().elementExists(m_iconId));
         // The immutable 200x76 artwork canvas is scaled uniformly by R.
         setFixedSize(200,76);
         setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
@@ -233,46 +233,23 @@ protected:
         QPainter painter(this);
         painter.scale(m_scale,m_scale);
         painter.setRenderHint(QPainter::Antialiasing);
-        static const QPixmap catalog(QStringLiteral(":/smart-tax/catalog-reference.jpg"));
-        static const QPixmap retirement(QStringLiteral(":/smart-tax/retirement-normal.png"));
-        if(!catalog.isNull()) {
-            painter.setRenderHint(QPainter::SmoothPixmapTransform);
-            const QRect card(1,1,198,74);
-            QPainterPath shape;
-            shape.addRoundedRect(QRectF(card),8,8);
-            painter.setClipPath(shape);
-            painter.fillRect(card,Qt::white);
-            if(m_index==1 && !retirement.isNull()) {
-                QRect target(QPoint(),retirement.size().scaled(card.size(),Qt::KeepAspectRatio));
-                target.moveCenter(card.center());
-                painter.drawPixmap(target,retirement,retirement.rect());
-            }
-            else {
-                static const int left[]={275,499,724,948};
-                static const int top[]={135,238,341,443,546,649};
-                // Crop the recording's dark surround while retaining its card art.
-                painter.drawPixmap(card,catalog,QRect(left[m_index%4]+3,top[m_index/4]+3,198,74));
-            }
-            painter.setClipping(false);
-            if(underMouse() || isDown()) painter.fillPath(shape,QColor(221,235,250,isDown()?110:60));
-            painter.setPen(QPen(QColor(m_keyboardFocus || underMouse() || isDown()?"#1768B3":"#C7D9EE"),
-                m_keyboardFocus?2:1));
-            painter.setBrush(Qt::NoBrush);
-            painter.drawPath(shape);
-            return;
-        }
-        const QColor background = isDown() ? QColor("#DDEBFA") : underMouse() ? QColor("#EEF5FC") : QColor("#FFFFFF");
+        painter.setRenderHint(QPainter::TextAntialiasing);
+        const bool active = underMouse() || isDown();
+        const QColor border(m_keyboardFocus || active ? "#1768B3" : "#C7D9EE");
+        const QColor background(isDown() ? "#DDEBFA" : underMouse() ? "#F2F7FD" : "#FFFFFF");
+        painter.setPen(QPen(border, m_keyboardFocus ? 2 : 1));
         painter.setBrush(background);
-        painter.setPen(QPen(hasFocus() ? QColor("#1768B3") : QColor("#C7D9EE"), hasFocus() ? 2 : 1));
-        painter.drawRoundedRect(QRect(2,2,196,72), 9, 9);
-        QFont titleFont = font(); titleFont.setPixelSize(18); titleFont.setWeight(QFont::DemiBold);
-        painter.setFont(titleFont); painter.setPen(QColor("#202127"));
-        painter.drawText(QRect(15,14,171,40), Qt::AlignLeft|Qt::AlignTop|Qt::TextWordWrap, text());
-        if (!m_iconFamily.isEmpty()) {
-            QFont iconFont(m_iconFamily); iconFont.setPixelSize(29);
-            painter.setFont(iconFont); painter.setPen(m_color);
-            painter.drawText(QRect(142,38,40,32), Qt::AlignCenter, QString(QChar(m_glyph)));
-        }
+        painter.drawRoundedRect(QRectF(1, 1, 198, 74), 8, 8);
+
+        QFont titleFont = font();
+        titleFont.setPixelSize(16);
+        titleFont.setWeight(QFont::DemiBold);
+        painter.setFont(titleFont);
+        painter.setPen(QColor("#202733"));
+        QString title = text();
+        title.replace(QChar(0xff08), QStringLiteral("\n（"));
+        painter.drawText(QRect(12, 4, 138, 68), Qt::AlignLeft | Qt::AlignVCenter | Qt::TextWordWrap, title);
+        CategoryIcons().render(&painter, m_iconId, QRectF(154, 20, 36, 36));
     }
     void keyPressEvent(QKeyEvent* event) override
     {
@@ -292,13 +269,9 @@ protected:
         update();
     }
 private:
-    const int m_count;
-    const ushort m_glyph;
-    const QColor m_color;
-    const int m_index;
+    const QString m_iconId;
     bool m_keyboardFocus = false;
     qreal m_scale = 1;
-    QString m_iconFamily;
     QToolButton* m_favorite = nullptr;
 };
 
@@ -1001,7 +974,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     for(const QString& title:groupNames) m_groupTitles<<Label(title,"smartTaxGroupTitle",m_categoryGrid);
     for(int index=0;index<categoryCount;++index) {
         const QStringList ids=CategoryScenarios(index);
-        CategoryButton* button=new CategoryButton(categories[index],ids.size(),index,m_categoryGrid);
+        CategoryButton* button=new CategoryButton(categories[index],ids.size(),m_categoryGrid);
         button->setObjectName("smartTaxCategory_"+QString::fromLatin1(categories[index].id));
         button->setProperty("scenarioIds",ids);
         QStringList titles;
