@@ -1,4 +1,5 @@
 #include "smarttaxworkspace.h"
+#include "sourcehover.h"
 #include "affiliationpanel.h"
 #include "loaninterestpanel.h"
 #include "businessentitypanel.h"
@@ -1047,6 +1048,8 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_catalogStatus->hide(); legacyTools->hide();
     pages->addWidget(m_home,1);
     m_detail=new QWidget(this); m_detail->setObjectName("smartTaxDetail");
+    auto sourceHover = new SourceHover(m_detail);
+    connect(this, &SmartTaxWorkspace::ScenarioChanged, sourceHover, &SourceHover::setScenario);
     pages->addWidget(m_detail,1);
     m_annualFrameOuter=new QFrame(m_detail);
     m_annualFrameOuter->setObjectName("annualFrameOuter");
@@ -4271,6 +4274,8 @@ void SmartTaxWorkspace::ArrangeFields()
             m_form->addWidget(asOfCell); // Keep the automatic request field within this page's rebuild lifetime.
         }
         m_extraFields=new PropertySaleUi::ExtrasDialog(m_inputs,m_fieldCells,m_fieldLabels,this);
+        auto extrasHover = new SourceHover(m_extraFields);
+        extrasHover->setScenario(scenario.id);
         m_form->addWidget(new PropertySaleUi::Panel(m_inputs,m_fieldCells,m_fieldLabels,m_result,m_unit,
             static_cast<PropertySaleUi::ExtrasDialog*>(m_extraFields),m_inputForm));
         return;

@@ -1,4 +1,5 @@
 #include "cwtjbase.h"
+#include "app/sourcehovertext.h"
 #include <QLocale>
 #include <QFileInfo>
 #include <QDir>
@@ -1365,6 +1366,8 @@ vector<QString> CWTJ_Base::GetTableHtml(QString strCaption, vector<QStringList> 
         for (int j=0; j<vecContent.at(i).count(); ++j)
         {
             QString str = vecContent.at(i).at(j);
+            if (j==0 && (strCaption=="关键财务指标" || strCaption=="指标数据说明"))
+                str+=SourceHoverText::financialMetricIcon(str);
             if (setHighLight.find(j+1) == setHighLight.end())
                 vecReturn.push_back("                        <td>" + str + "</td>");
             else

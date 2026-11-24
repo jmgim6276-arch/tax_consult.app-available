@@ -11,6 +11,7 @@ SOURCES += smart-tax-test.cpp \
     ../app/historicaltaxcalculations.cpp \
     ../app/smarttaxengine.cpp \
     ../app/smarttaxworkspace.cpp \
+    ../app/sourcehover.cpp \
     ../app/mainwindow.cpp \
     ../app/modulecatalog.cpp \
     ../app/analysisparameters.cpp \

@@ -42,6 +42,7 @@ SOURCES += \
     smarttaxengine.cpp \
     historicaltaxcalculations.cpp \
     smarttaxworkspace.cpp \
+    sourcehover.cpp \
     analysisworkspace.cpp \
     inlinepreviewwidget.cpp \
     analysisresultwidget.cpp \

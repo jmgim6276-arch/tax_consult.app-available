@@ -1,4 +1,5 @@
 #pragma once
+#include "sourcehovertext.h"
 
 #include "dialogs/socialcontributiondialog.h"
 #include "dialogs/deductionitemsdialog.h"
@@ -229,6 +230,7 @@ public:
         m_fitting=false;
     }
     static QString PreviewHtml(QString detail) {
+        if (!detail.isEmpty()) detail += "<p>"+SourceHoverText::definition(QStringLiteral("工资部分应纳税所得额"),QStringLiteral("工资部分应纳税所得额，注意有可能出现负数"))+"</p>";
         detail.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>.*?</h3>"),
             QRegularExpression::DotMatchesEverythingOption|QRegularExpression::CaseInsensitiveOption));
         detail.replace(QRegularExpression(QStringLiteral("<div\\s+style=['\"][^'\"]*['\"]>")),QStringLiteral("<div>"));

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "bonusplanningstate.h"
+#include "sourcehovertext.h"
 #include "minimumwagedialog.h"
 #include "smarttaxengine.h"
 #include "dialogs/socialcontributiondialog.h"
@@ -256,6 +257,8 @@ public:
     static QString Preview(QString html)
     {
         html.remove(QRegularExpression(QStringLiteral("<h3[^>]*>.*?</h3>"),QRegularExpression::DotMatchesEverythingOption));
+        if (!html.isEmpty()) html += "<p>"+SourceHoverText::definition(QStringLiteral("工资部分应纳税所得额"),QStringLiteral("工资部分应纳税所得额，注意有可能出现负数"))
+            +"　"+SourceHoverText::definition(QStringLiteral("年终奖应纳税所得额"),QStringLiteral("年终奖应纳税所得额，不可能为负数"))+"</p>";
         html.replace(QStringLiteral("<div style='background-color:#050f28;color:#F0F0F0;padding:18px;line-height:1.8'>"),
                      QStringLiteral("<div style='color:#163A5F'>"));
         html.remove(QStringLiteral("结果(注意税后年收入是扣掉社保/公积金/个税后到手的部分)："));
