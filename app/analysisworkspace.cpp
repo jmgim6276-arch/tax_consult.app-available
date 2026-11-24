@@ -1,3 +1,4 @@
+#include "originalreportbutton.h"
 #include "analysisworkspace.h"
 #include "invoiceprocessingpanel.h"
 #include "invoiceprocessingpdfpanel.h"
@@ -244,7 +245,10 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     m_statusAnimation->setDuration(180);
     m_statusAnimation->setEasingCurve(QEasingCurve::OutCubic);
 
-    m_generateButton = new QPushButton(QStringLiteral("生成报告"), this);
+    if (financialWorkflow)
+        m_generateButton = new OriginalReportButton(QStringLiteral("出具财税分析报告"), "report", this);
+    else
+        m_generateButton = new QPushButton(QStringLiteral("生成报告"), this);
     m_generateButton->setObjectName("primaryButton");
     m_generateButton->setIcon(style()->standardIcon(QStyle::SP_DialogSaveButton));
     m_generateButton->setMinimumSize(168, 46);

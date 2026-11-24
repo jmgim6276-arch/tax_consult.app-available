@@ -97,9 +97,41 @@ SourceInfoDialog::SourceInfoDialog(const QString& sourceId, QWidget* parent) : Q
         if (!path.isEmpty() && movie->isValid() && movie->jumpToFrame(0)) {
             view->originalSize = movie->currentPixmap().size();
             view->setMovie(movie);
+            layout->addWidget(view, hasText ? 2 : 4);
+            const int lastFrame = movie->frameCount()-1;
+            if (sourceId != "djzlcdlg") {
+                auto replay=new QPushButton(this);
+                replay->setIcon(QIcon(":/original-help/replay.png"));
+                replay->setIconSize(QSize(24,24));
+                replay->setFixedSize(30,30);
+                replay->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;}");
+                replay->setAccessibleName(QStringLiteral("重新播放"));
+                replay->setObjectName("sourceInfoReplay");
+                replay->setToolTip(QStringLiteral("点击刷新以下示意动画"));
+                replay->hide();
+                layout->addWidget(replay,0,Qt::AlignHCenter);
+                connect(movie,&QMovie::frameChanged,replay,[movie,replay,lastFrame](int frame) {
+                    if (frame == lastFrame) {
+                        movie->setPaused(true);
+                        replay->show();
+                    }
+                });
+                connect(replay,&QPushButton::clicked,movie,[movie,replay] {
+                    movie->stop();
+                    replay->hide();
+                    movie->start();
+                });
+            }
+            if (sourceId == "djzlcdlg") {
+                connect(movie,&QMovie::frameChanged,movie,[movie,lastFrame](int frame) {
+                    if (frame==lastFrame) movie->setPaused(true);
+                });
+            }
             movie->start();
-        } else view->setText(QStringLiteral("此说明的动画暂不可用。"));
-        layout->addWidget(view, hasText ? 2 : 4);
+        } else {
+            view->setText(QStringLiteral("此说明的动画暂不可用。"));
+            layout->addWidget(view, hasText ? 2 : 4);
+        }
     }
     auto searchRow = new QHBoxLayout;
     auto label = new QLabel(QStringLiteral("查找说明"), this);

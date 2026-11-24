@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dialogs/originalhelp.h"
 #include "bonusplanningstate.h"
 #include "minimumwagedialog.h"
 #include "smarttaxengine.h"
@@ -42,7 +43,6 @@ public:
     std::function<bool()> allowed;
     std::function<void()> invalidated;
     std::function<void(const SmartTaxResult&)> completed;
-    std::function<void(const QString&)> articleRequested;
 
     explicit BonusPlanningPanel(BonusPlanningState& state,SmartTaxRequest::Unit unit,QWidget* parent=nullptr,
                                 QPushButton* calculate=nullptr,QScrollArea* formScroll=nullptr)
@@ -159,15 +159,15 @@ public:
         QFont font=m_result->font();font.setPixelSize(14);m_result->setFont(font);m_result->setMinimumHeight(200);
         layout->addWidget(m_result);
         auto links=new QHBoxLayout;links->setSpacing(12);
-        const QList<QPair<QString,QString>> articles={{QStringLiteral("年终奖发放5点注意事项"),QStringLiteral("article-1-8")},
-            {QStringLiteral("年终奖合并与单独计税的区别"),QStringLiteral("article-1-7")},
-            {QStringLiteral("年终奖何时应合并计税？"),QStringLiteral("article-1-7")},
-            {QStringLiteral("工资发放波动太大有问题吗？"),QStringLiteral("article-1-13")}};
+        const QList<QPair<QString,QString>> articles={{QStringLiteral("年终奖发放5点注意事项"),QStringLiteral("nzjzysx")},
+            {QStringLiteral("年终奖合并与单独计税的区别"),QStringLiteral("nzjdlhbjs")},
+            {QStringLiteral("年终奖何时应合并计税？"),QStringLiteral("nzjhbjs")},
+            {QStringLiteral("工资发放波动太大有问题吗？"),QStringLiteral("gzbdd")}};
         for(const auto& article:articles) {
             auto link=new QPushButton(article.first,this);link->setObjectName("bonusArticleLink");link->setProperty("resourceId",article.second);
             link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;font-size:12px;padding:0;min-height:24px;text-decoration:underline;}"
                 "QPushButton:disabled{color:#526D88;text-decoration:none;}QPushButton:focus{border:1px solid #1768B3;}"));
-            links->addWidget(link);connect(link,&QPushButton::clicked,this,[this,article](){if(articleRequested)articleRequested(article.second);});
+            links->addWidget(link);OriginalHelp::Bind(link,article.second);
         }
         layout->addLayout(links);layout->addStretch();
         SyncMode();Invalidate();

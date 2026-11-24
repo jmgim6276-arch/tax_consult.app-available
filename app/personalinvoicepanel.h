@@ -149,7 +149,8 @@ public:
             m_paymentDraft[0][it.key()]=m_paymentDraft[1][it.key()]=it.value()->text();
         m_building=false;
     }
-    void SetReferenceLink(const QString& id,const QString& title,bool available,const std::function<void()>& open)
+    void SetReferenceLink(const QString& id,const QString& title,bool available,const std::function<void()>& open,
+                          const QString& originalId=QString())
     {
         auto link=m_referenceLinks->findChild<QPushButton*>("personalInvoiceReference_"+id);
         if(!link) {
@@ -159,6 +160,7 @@ public:
             m_referenceLayout->addWidget(link);
             connect(link,&QPushButton::clicked,this,[this,open](){if(m_active && Allowed())open();});
         }
+        if (!originalId.isEmpty()) link->setProperty("originalHelpId",originalId);
         link->setEnabled(available);link->setToolTip(available?title:QStringLiteral("资料文件缺失，请检查完整资料包。"));
     }
     // Forward the host's existing actions, retaining its availability and permission checks.

@@ -1,4 +1,6 @@
 #include <QMovie>
+#include <QSlider>
+#include "dialogs/originalhelp.h"
 #include "personalinvoicepanel.h"
 #include "historicaltaxcalculations.h"
 #include "smarttaxengine.h"
@@ -90,6 +92,7 @@
 #include <QTextDocumentFragment>
 #include <QAbstractTextDocumentLayout>
 #include <QTemporaryDir>
+#include <QFileDialog>
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QMimeData>
@@ -279,6 +282,9 @@ private slots:
     void recordingIntermediaryOriginalDefaults();
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
+    void originalHelpEntrances();
+    void originalHelpResources();
+    void originalHelpScenarioLinks();
     void annualInlineResult();
     void annualAdjustedDeductions();
     void socialContributionIntegration();
@@ -1524,6 +1530,184 @@ void SmartTaxTest::recordingIntermediaryOriginalDefaults()
     QCOMPARE(exempt->text(),QStringLiteral("0.00"));
 }
 
+void SmartTaxTest::originalHelpScenarioLinks()
+{
+    SmartTaxWorkspace workspace;
+    workspace.resize(1220,800);
+    workspace.show();
+    QFile catalog(":/original-help/catalog.json");
+    QVERIFY(catalog.open(QIODevice::ReadOnly));
+    QSet<QString> pages;
+    for (auto row:QJsonDocument::fromJson(catalog.readAll()).array())
+        for (auto page:row.toObject().value("pages").toArray()) pages.insert(page.toString());
+    QJsonObject audit;
+    int links=0;
+    for (const auto& page:pages) {
+        if (!workspace.OpenScenario(page)) continue;
+        QCoreApplication::processEvents();
+        QJsonArray controls;
+        for (auto button:workspace.findChildren<QPushButton*>()) {
+            if (!button->isVisible() || button->text().isEmpty()) continue;
+            const QString id=button->property("originalHelpId").toString();
+            controls.append(QJsonObject{{"name",button->objectName()},{"text",button->text()},{"id",id}});
+            if (id.isEmpty()) continue;
+            QVERIFY2(button->isEnabled(),qPrintable(page+"/"+id));
+            button->click();
+            auto dialog=workspace.findChild<QDialog*>("originalHelp_"+id);
+            QVERIFY2(dialog && dialog->isVisible(),qPrintable(page+"/"+id));
+            dialog->close();
+            QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+            ++links;
+        }
+        audit.insert(page,controls);
+    }
+    const auto output=qgetenv("SYY_ORIGINAL_LINK_AUDIT");
+    if (!output.isEmpty()) {
+        QFile file(QString::fromLocal8Bit(output));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(audit).toJson());
+    }
+    qInfo()<<"Original help links exercised"<<links<<"across"<<audit.size()<<"pages";
+    QVERIFY(links>=60);
+}
+
+void SmartTaxTest::originalHelpResources()
+{
+    QFile catalog(":/original-help/catalog.json");
+    QVERIFY(catalog.open(QIODevice::ReadOnly));
+    int gifs=0, staticGifs=0, illustrations=0, notes=0, documents=0;
+    const auto rows=QJsonDocument::fromJson(catalog.readAll()).array();
+    for (const auto item : rows) {
+        const auto row=item.toObject();
+        const QString id=row.value("id").toString();
+        if (row.value("omitted").toBool()) { QCOMPARE(id,QString("hbdy")); QVERIFY(!OriginalHelp::Available(id)); continue; }
+        QVERIFY2(OriginalHelp::Available(id),qPrintable(id));
+        const QString path=row.value("resource").toString(":/original-help/"+id+".gif");
+        QFile data(path);
+        QVERIFY2(data.open(QIODevice::ReadOnly),qPrintable(id));
+        if (path.endsWith(".gif")) {
+            QMovie movie(path,"gif");
+            QVERIFY2(movie.isValid(),qPrintable(path));
+            QCOMPARE(movie.frameCount(),row.value("frames").toInt());
+            QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(data.readAll(),QCryptographicHash::Sha256).toHex()),row.value("sha256").toString());
+            ++gifs;
+            if (movie.frameCount()==1) ++staticGifs;
+        } else { QVERIFY(!QImage(path).isNull()); ++illustrations; }
+        for (const auto spot:row.value("spots").toArray()) {
+            if (spot.toObject().contains("document")) ++documents;
+            else { QVERIFY(!spot.toObject().value("tip").toString().isEmpty()); ++notes; }
+        }
+    }
+    QCOMPARE(gifs,126); QCOMPARE(staticGifs,4); QCOMPARE(illustrations,3);
+    QVERIFY(notes>40); QVERIFY(documents>=20);
+}
+
+void SmartTaxTest::originalHelpEntrances()
+{
+    SmartTaxWorkspace workspace;
+    workspace.resize(1220,800);
+    workspace.show();
+    const QList<QPair<QString,QString>> scenarios={
+        {"annual-planning","rzlc gzff gzss nzjss gzhg"},
+        {"salary","gzss nzjss nzjlq nzjdlhbjs nzjhbjs ddjs hsqjtgs hsqjbgs"},
+        {"bonus-planning","nzjzysx nzjdlhbjs nzjhbjs gzbdd"},
+        {"boss-income","gslrfp xwqyzqfp ybqyzqfp lblgz"},
+        {"multi-source-income","lwbczjl gzvslwbc gzandlwbc lwbckp"},
+        {"people-planning","gzzjl"},{"income-forms","gzlwbclower gzlwbcjsdb gzvslwbc gzandgth"},
+        {"severance","bsrgz kgbh"}};
+    int opened=0;
+    for (const auto& scenario:scenarios) {
+        QVERIFY(workspace.OpenScenario(scenario.first));
+        QCoreApplication::processEvents();
+        for (const QString& id:scenario.second.split(' ')) {
+            QPushButton* entry=nullptr;
+            for (auto button:workspace.findChildren<QPushButton*>()) {
+                if (button->isVisible() && button->property("originalHelpId").toString()==id) { entry=button; break; }
+            }
+            QVERIFY2(entry && entry->isEnabled(),qPrintable(scenario.first+"/"+id));
+            entry->click();
+            auto dialog=workspace.findChild<QDialog*>("originalHelp_"+id);
+            QVERIFY2(dialog && dialog->isVisible(),qPrintable(id));
+            auto movie=dialog->findChild<QMovie*>("originalHelpMovie");
+            if (movie) {
+                QVERIFY(movie->isValid()); QCOMPARE(movie->speed(),100);
+                if (id=="gzff") QTRY_VERIFY(movie->currentFrameNumber()>0);
+                if (id=="gzvslwbc") {
+                    movie->setPaused(true);
+                    const int last=movie->frameCount()-1;
+                    while (movie->currentFrameNumber()<last) QVERIFY(movie->jumpToNextFrame());
+                    auto replay=dialog->findChild<QPushButton*>("originalHelpReplay");
+                    QVERIFY(replay && replay->isVisible() && !replay->icon().isNull());
+                    replay->click();
+                    QCOMPARE(movie->state(),QMovie::Running);
+                    QCOMPARE(movie->currentFrameNumber(),0);
+                    QVERIFY(!replay->isVisible());
+                }
+                if (id=="lwbckp") {
+                    auto pause=dialog->findChild<QPushButton*>("originalHelpPause"); QVERIFY(pause);
+                    pause->click(); QCOMPARE(movie->state(),QMovie::Paused);
+                    auto seek=dialog->findChild<QSlider*>("originalHelpSeek"); QVERIFY(seek);
+                    seek->setSliderPosition(12); seek->triggerAction(QAbstractSlider::SliderMove);
+                    QCOMPARE(movie->currentFrameNumber(),12);
+                }
+            } else {
+                QVERIFY(id=="ddjs" || id=="bsrgz" || id=="kgbh");
+                if (id!="ddjs") {
+                    auto spot=dialog->findChild<QPushButton*>("originalSpot_0"); QVERIFY(spot);
+                    QVERIFY(spot->isVisible());
+                }
+            }
+            dialog->close(); QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+            ++opened;
+        }
+    }
+    QCOMPARE(opened,32);
+    QWidget isolated;
+    bool allowed=false; QString saved;
+    OriginalHelp::Install(&isolated,[&]{return allowed;},[&](const QString& id,QWidget*){saved=id;});
+    OriginalHelp::Open("bsrgz",&isolated);
+    QVERIFY(!isolated.findChild<QDialog*>());
+    allowed=true;
+    OriginalHelp::Open("bsrgz",&isolated);
+    auto dialog=isolated.findChild<QDialog*>(); QVERIFY(dialog);
+    for (auto button:dialog->findChildren<QPushButton*>()) {
+        if (button->property("documentId").toString()=="doc-8477a2b047f7627d") button->click();
+    }
+    QCOMPARE(saved,QString("doc-8477a2b047f7627d"));
+    dialog->close();
+    if (!qgetenv("SYY_LIBRARY_PATH").isEmpty()) {
+        QTemporaryDir temporary;
+        QVERIFY(temporary.isValid());
+        const QString target=temporary.filePath("transfer.docx");
+        const bool nativeWasDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);
+        OriginalHelp::Open("bsrgz",&workspace);
+        auto workflow=workspace.findChild<QDialog*>("originalHelp_bsrgz"); QVERIFY(workflow);
+        bool chosen=false, clicked=false;
+        for (auto button:workflow->findChildren<QPushButton*>()) {
+            if (button->property("documentId").toString()!=saved) continue;
+            clicked=true;
+            QTimer::singleShot(100,workflow,[target,&chosen] {
+                if (auto picker=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())) {
+                    picker->setDirectory(QFileInfo(target).absolutePath());
+                    if (auto field=picker->findChild<QLineEdit*>("fileNameEdit"))
+                        field->setText(QFileInfo(target).fileName());
+                    chosen=picker->selectedFiles().value(0)==target;
+                    QMetaObject::invokeMethod(picker,"accept",Qt::DirectConnection);
+                }
+            });
+            button->click();
+        }
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,nativeWasDisabled);
+        QVERIFY(clicked); QVERIFY(chosen);
+        LibraryCatalog library; QVERIFY(library.Load());
+        auto entry=library.Find(saved); QVERIFY(entry);
+        QFile original(library.FilePath(entry->path)), copy(target);
+        QVERIFY(original.open(QIODevice::ReadOnly)); QVERIFY(copy.open(QIODevice::ReadOnly));
+        QCOMPARE(copy.readAll(),original.readAll());
+    }
+}
+
 void SmartTaxTest::annualRecordingLinks()
 {
     MainWindow window;window.show();window.resize(1248,828);
@@ -1538,17 +1722,17 @@ void SmartTaxTest::annualRecordingLinks()
     QCOMPARE(links.size(),names.size());
     for(int i=0;i<links.size();++i) {
         QCOMPARE(links[i]->text(),names[i]);
-        QCOMPARE(links[i]->isEnabled(),i==0 || i==3 || i==4);
+        QVERIFY(links[i]->isEnabled());
         QVERIFY(links[i]->isVisible());
     }
     const int stripTop=strip->mapTo(&window,QPoint()).y();
     qInfo().noquote()<<"ANNUAL_LINKS top="<<stripTop<<"bottom="<<stripTop+strip->height();
     QVERIFY(stripTop>=640 && stripTop+strip->height()<=window.height());
-    MaterialOpenRecorder recorder;
-    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
     links[3]->click();
-    QDesktopServices::unsetUrlHandler("file");
-    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/1-5/index.pdf"));
+    auto diagram=workspace->findChild<QDialog*>("originalHelp_gzss");
+    QVERIFY(diagram);
+    QVERIFY(diagram->findChild<QMovie*>("originalHelpMovie")->isValid());
+    diagram->close();
     QVERIFY(workspace->OpenScenario("salary"));
     QVERIFY(!strip->isVisible());
     QVERIFY(workspace->OpenScenario("annual-planning"));
@@ -2656,7 +2840,7 @@ void SmartTaxTest::sidebarRecordingArticles()
     auto peopleFooter=workspace->findChildren<QPushButton*>("smartTaxFooterLink");
     QCOMPARE(peopleFooter.size(),1);
     QCOMPARE(peopleFooter[0]->text(),QStringLiteral("发工资的8个证据链"));
-    QCOMPARE(peopleFooter[0]->property("resourceId").toString(),QStringLiteral("article-1-9"));
+    QCOMPARE(peopleFooter[0]->property("originalHelpId").toString(),QStringLiteral("gzzjl"));
     QCoreApplication::processEvents();
     qInfo()<<"PEOPLE_FOOTER"<<peopleFooter[0]->isEnabled()<<peopleFooter[0]->isVisible()
         <<peopleFooter[0]->geometry()<<peopleFooter[0]->parentWidget()->isVisible()
@@ -2705,18 +2889,17 @@ void SmartTaxTest::recordingFooterLinks()
         QStringLiteral("个体户老板又在其他公司上班，个税如何缴?")};
     for(int i=0;i<links.size();++i) {
         QCOMPARE(links[i]->text(),titles[i]);
-        QCOMPARE(links[i]->isEnabled(),i==0 || i==2);
+        QVERIFY(links[i]->isEnabled());
         QVERIFY(links[i]->isVisible());
         QVERIFY2(links[i]->fontMetrics().width(links[i]->text())<=links[i]->width()-2,
             qPrintable(QStringLiteral("底部文章标题被截断：")+links[i]->text()));
         QVERIFY(links[i]->mapTo(&window,QPoint(0,links[i]->height())).y()<=window.height());
     }
     QVERIFY(!report->isVisible());
-    MaterialOpenRecorder recorder;
-    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
     links[0]->click();
-    QDesktopServices::unsetUrlHandler("file");
-    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/1-17/index.pdf"));
+    auto gzlwbclower=workspace->findChild<QDialog*>("originalHelp_gzlwbclower");
+    QVERIFY(gzlwbclower && gzlwbclower->isVisible()); gzlwbclower->close();
+
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(!report->isVisible() && report->isEnabled());
@@ -2731,17 +2914,17 @@ void SmartTaxTest::recordingFooterLinks()
     links=footer->findChildren<QPushButton*>("smartTaxFooterLink",Qt::FindDirectChildrenOnly);
     QCOMPARE(links.size(),3);
     QCOMPARE(links[2]->text(),QStringLiteral("股权9条生命线"));
-    QVERIFY(!links[0]->isEnabled() && !links[1]->isEnabled() && links[2]->isEnabled());
+    QVERIFY(links[0]->isEnabled() && links[1]->isEnabled() && links[2]->isEnabled());
     for(auto* link:links) {
         QVERIFY(link->isVisible());
         QVERIFY2(link->fontMetrics().width(link->text())<=link->width()-2,
             qPrintable(QStringLiteral("底部文章标题被截断：")+link->text()));
     }
     QVERIFY(footer->mapTo(&window,QPoint(0,footer->height())).y()<=window.height());
-    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
     links[2]->click();
-    QDesktopServices::unsetUrlHandler("file");
-    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/5-1/index.pdf"));
+    auto gqsmx=workspace->findChild<QDialog*>("originalHelp_gqsmx");
+    QVERIFY(gqsmx && gqsmx->isVisible()); gqsmx->close();
+
     auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
     QCOMPARE(outer->verticalScrollBar()->maximum(),0);
     auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(formScroll);
@@ -3390,12 +3573,12 @@ void SmartTaxTest::materialLinksAndLibraryNavigation()
     QVERIFY(smart->OpenScenario("capital-reduction"));QTest::qWait(100);
     auto reductionPanel=smart->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(reductionPanel);
     const auto reductionLinks=reductionPanel->findChildren<QPushButton*>("reductionFooter");QCOMPARE(reductionLinks.size(),4);
-    for(int i=0;i<3;++i)QVERIFY(!reductionLinks[i]->isEnabled());
+    for(int i=0;i<3;++i)QVERIFY(reductionLinks[i]->isEnabled());
     QVERIFY(reductionLinks[3]->isVisible() && reductionLinks[3]->isEnabled());
-    const auto flow = catalog.Find("doc-3c79845218a7ee05"); QVERIFY(flow);
-    MaterialOpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
-    reductionLinks[3]->click(); QDesktopServices::unsetUrlHandler("file");
-    QCOMPARE(recorder.opened.toLocalFile(), catalog.FilePath(flow->path));
+    reductionLinks[3]->click();
+    auto flow=smart->findChild<QDialog*>("originalHelp_jzlc"); QVERIFY(flow && flow->isVisible());
+    QVERIFY(!flow->findChild<QPushButton*>("originalHelpReplay")); flow->close();
+    MaterialOpenRecorder recorder;
     auto edited = reductionPanel->findChild<QLineEdit*>("reductionRetainedProfit");
     QVERIFY(edited && edited->isVisible()); edited->setText("12345");
     menu->setCurrentRow(ModuleRow(menu,"contract-library"));
@@ -5126,10 +5309,8 @@ void SmartTaxTest::bossIncomeEmptyLifecycle()
             QCOMPARE(page->horizontalScrollBar()->maximum(),0);
             QCOMPARE(form->verticalScrollBar()->maximum(),0);
             QCOMPARE(form->horizontalScrollBar()->maximum(),0);
-            auto missing=workspace->findChild<QLabel*>("bossIncomeMissingNote");QVERIFY(missing && missing->isVisible());
-            QVERIFY(page->viewport()->rect().contains(QRect(missing->mapTo(page->viewport(),QPoint()),missing->size())));
             for(int index=0;index<4;++index) {
-                auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+                auto link=workspace->findChild<QPushButton*>("bossIncomeArticle_"+QString::number(index));
                 QVERIFY(link && link->isVisible());
                 QVERIFY(page->viewport()->rect().contains(QRect(link->mapTo(page->viewport(),QPoint()),link->size())));
             }
@@ -5175,8 +5356,6 @@ void SmartTaxTest::bossIncomeWorkflow()
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
     auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);
     auto elapsed=workspace->findChild<QLabel*>("bossIncomeElapsed");QVERIFY(elapsed);
-    auto missing=workspace->findChild<QLabel*>("bossIncomeMissingNote");QVERIFY(missing && missing->isVisible());
-    QVERIFY(missing->text().contains(QStringLiteral("缺少正文")));
     auto input=[workspace](const char* id){return workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));};
     QScrollArea* page=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());QVERIFY(page);
     const bool capture=qEnvironmentVariableIntValue("SYY_BOSS_CAPTURE");
@@ -5198,7 +5377,6 @@ void SmartTaxTest::bossIncomeWorkflow()
         QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
         QVERIFY(result->toPlainText().isEmpty());
         QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
-        QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
         if(capture)QVERIFY(window.grab().save(QString("capture/boss-single-screen-empty-%1.png").arg(size.width())));
     }
     const QStringList ids={"article-1-32","article-1-37","article-1-9","article-1-5","article-1-6"};
@@ -5213,8 +5391,8 @@ void SmartTaxTest::bossIncomeWorkflow()
         QVERIFY(QFile::exists(recorder.opened.toLocalFile()));
     }
     for(int index=0;index<4;++index) {
-        auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
-        QVERIFY(link && link->isVisible() && !link->isEnabled());QVERIFY(link->toolTip().contains(QStringLiteral("尚缺")));
+        auto link=workspace->findChild<QPushButton*>("bossIncomeArticle_"+QString::number(index));
+        QVERIFY(link && link->isVisible() && link->isEnabled());QVERIFY(!link->property("originalHelpId").toString().isEmpty());
     }
     auto type=workspace->findChild<QComboBox*>("smartTaxInput_incomeRate");QVERIFY(type && type->isHidden());
     for(int rate:{25,15,5}) {
@@ -5257,9 +5435,8 @@ void SmartTaxTest::bossIncomeWorkflow()
         QCOMPARE(normalize(result->toPlainText()),normalize(expectedNarrative));
         QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
         QVERIFY(result->mapTo(page->viewport(),QPoint(0,result->height())).y()<=page->viewport()->height());
-        QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
         for(int index=0;index<4;++index) {
-            auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+            auto link=workspace->findChild<QPushButton*>("bossIncomeArticle_"+QString::number(index));
             QVERIFY(link->mapTo(page->viewport(),QPoint(0,link->height())).y()<=page->viewport()->height());
         }
         if(capture)QVERIFY(window.grab().save(QString("capture/boss-single-screen-filled-%1.png").arg(size.width())));
@@ -5324,9 +5501,8 @@ void SmartTaxTest::bossIncomeWorkflow()
             QTRY_VERIFY(result->document()->size().height()<=result->viewport()->height());
             QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
             QCOMPARE(result->property("revealProgress").toInt(),100);
-            QVERIFY(page->viewport()->rect().contains(QRect(missing->mapTo(page->viewport(),QPoint()),missing->size())));
             for(int index=0;index<4;++index) {
-                auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+                auto link=workspace->findChild<QPushButton*>("bossIncomeArticle_"+QString::number(index));
                 QVERIFY(page->viewport()->rect().contains(QRect(link->mapTo(page->viewport(),QPoint()),link->size())));
             }
             qInfo().noquote()<<"BOSS_SINGLE_SCREEN"<<size<<"rate="<<rate<<"people="<<sample.values["people"]<<"page="<<page->viewport()->size()
@@ -5465,7 +5641,7 @@ void SmartTaxTest::severanceHelpPlayback()
     MainWindow window;window.resize(1248,828);window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("severance"));
     const QString captures=QString::fromLocal8Bit(qgetenv("SYY_CAPTURE_SEVERANCE"));
-    for(int topic=0;topic<6;++topic) {
+    for(int topic=0;topic<4;++topic) {
         auto link=workspace->findChild<QPushButton*>("severanceHelp_"+QString::number(topic));QVERIFY(link);QVERIFY(link->isEnabled());link->click();
         QTest::qWait(20);auto dialog=workspace->findChild<QDialog*>("severanceHelpDialog");QVERIFY(dialog);QVERIFY(dialog->property("animationReady").toBool());
         auto play=dialog->findChild<QPushButton*>("severanceHelpPlay");QVERIFY(play);play->click();
@@ -5492,8 +5668,8 @@ void SmartTaxTest::severanceHelpPlayback()
         QVERIFY(!workspace->findChild<QDialog*>("severanceHelpDialog"));
     }
     qputenv("SYY_SEVERANCE_HELP_PATH","C:/missing-severance-test-assets");
-    auto missing=new SeveranceUi::HelpDialog(0,workspace);QVERIFY(!missing->property("animationReady").toBool());
-    QVERIFY(!missing->findChild<QPushButton*>("severanceHelpPlay")->isEnabled());delete missing;
+    auto missing=new SeveranceUi::HelpDialog(0,workspace);QVERIFY(missing->property("animationReady").toBool());
+    QVERIFY(missing->findChild<QPushButton*>("severanceHelpPlay")->isEnabled());delete missing;
     qunsetenv("SYY_SEVERANCE_HELP_PATH");
 }
 

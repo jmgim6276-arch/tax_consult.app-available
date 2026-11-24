@@ -1,3 +1,4 @@
+#include "dialogs/originalhelp.h"
 #include "contentcatalog.h"
 #include "capitalreductionpanel.h"
 #include "smarttaxtabulario.h"
@@ -115,8 +116,9 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
     for(auto b:{m_calculate,m_export,clear})b->setFixedWidth(150);bottom->addStretch();root->addLayout(bottom);
     auto links=new QHBoxLayout;const QStringList titles={QStringLiteral("个人股东减资要缴哪些税"),QStringLiteral("法人股东减资要缴哪些税"),QStringLiteral("不能减资的6种情况"),QStringLiteral("查看减资流程")};
     for(int i=0;i<titles.size();++i){if(i)links->addStretch();auto link=button(titles[i],"reductionFooter",links);link->setProperty("reductionLink",i);
-        if(i<3){link->setEnabled(false);link->setToolTip(QStringLiteral("尚未提供该入口的原版资料"));}
-        else connect(link,&QPushButton::clicked,this,[this](){if(Authorized())emit FlowRequested();});}
+        const QStringList assets={"grjzjs","qyjzjs","bnjz","jzlc"};
+        OriginalHelp::Bind(link,assets.at(i));}
+
     root->addLayout(links);m_status=new QLabel(this);m_status->setObjectName("reductionStatus");m_status->setWordWrap(true);root->addWidget(m_status);
     connect(m_equal,&QRadioButton::toggled,this,[this](bool selected){m_rate->setEnabled(selected);Invalidate();Refresh();});
     connect(m_rate,&QLineEdit::textChanged,this,[this](){Invalidate();Refresh();});connect(m_profit,&QLineEdit::textChanged,this,[this](){Invalidate();Refresh();});

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dialogs/originalhelp.h"
 #include "smarttaxengine.h"
 #include "smarttaxtabulario.h"
 #include "dialogs/calculatorcontroller.h"
@@ -213,10 +214,13 @@ public:
         const QStringList titles={QStringLiteral("经营主体类型有哪些？"),QStringLiteral("公司的3大税种"),QStringLiteral("个体户的2大税种"),QStringLiteral("一般纳税人增值税税率"),QStringLiteral("小规模增值税税率")};
         for(int i=0;i<titles.size();++i) {
             auto link=new QPushButton(titles[i],this);link->setObjectName("entityReference_"+QString::number(i));link->setProperty("entityLink",true);
-            link->setEnabled(false);link->setToolTip(QStringLiteral("当前资料包缺少此入口的原版讲解或动画素材。"));links->addWidget(link,1);
+            const QStringList assets={"jyztlx","qy3dsz","gth2dsz","ybrzzssl"};
+            if(i<assets.size()) OriginalHelp::Bind(link,assets.at(i));
+            else {link->setEnabled(false);link->setToolTip(QStringLiteral("当前资料包缺少此入口的原版讲解。"));}
+            links->addWidget(link,1);
         }
         root->addLayout(links);
-        auto unavailable=new QLabel(QStringLiteral("底部五项原版讲解/动画素材未随当前资料包提供，暂不可用。"),this);
+        auto unavailable=new QLabel(QStringLiteral("小规模增值税税率讲解暂未提供。"),this);
         unavailable->setObjectName("entityReferenceStatus");unavailable->setWordWrap(true);unavailable->setStyleSheet("font-size:12px;color:#596572;");root->addWidget(unavailable);
 
         m_effect=new QGraphicsOpacityEffect(m_browser);m_effect->setOpacity(1);m_browser->setGraphicsEffect(m_effect);

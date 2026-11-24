@@ -48,7 +48,9 @@ public:
         setObjectName("intermediaryHelpDialog");setAttribute(Qt::WA_DeleteOnClose);setWindowTitle(title);
         auto root=new QVBoxLayout(this);
         auto image=new QLabel(this);image->setObjectName("intermediaryHelpImage");image->setAlignment(Qt::AlignCenter);
-        auto movie=new QMovie(ContentCatalog::Path("animation-intermediary-"+topic,QDir(IntermediaryReport::AssetDirectory()).filePath(topic+".gif")),QByteArray(),this);
+        const QString legacy = QDir(IntermediaryReport::AssetDirectory()).filePath(topic+".gif");
+        const QString bundled = QFile::exists(legacy) ? legacy : ":/original-help/"+topic+".gif";
+        auto movie=new QMovie(ContentCatalog::Path("animation-intermediary-"+topic,bundled),QByteArray(),this);
         movie->setObjectName("intermediaryHelpMovie");
         const bool ready=movie->isValid();setProperty("animationReady",ready);
         if(ready) {
