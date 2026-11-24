@@ -2436,6 +2436,11 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     m_bonusPanel=nullptr;
     const SmartTaxScenario scenario=CurrentScenario();
+    // Salary raise stacks the complete form, actions and result in the first pane.
+    // Both the pane and the splitter must pass its minimum height to the page scroll area.
+    const auto verticalPolicy = scenario.id == "salary-raise" ? QSizePolicy::Preferred : QSizePolicy::Ignored;
+    m_body->setSizePolicy(QSizePolicy::Expanding, verticalPolicy);
+    m_body->widget(0)->setSizePolicy(QSizePolicy::Expanding, verticalPolicy);
     if(scenario.id=="business-entity") {
         m_formScenarioId=scenario.id;ShowBusinessEntityPanel();return;
     }

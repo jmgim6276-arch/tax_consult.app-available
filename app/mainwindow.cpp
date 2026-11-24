@@ -302,12 +302,14 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     sidebarLayout->addWidget(m_moduleList);
     m_reportCenterButton = new QPushButton(QStringLiteral("报告中心"), sidebar);
     m_reportCenterButton->setObjectName("secondaryNavigation");
+    m_reportCenterButton->setIconSize(m_moduleList->iconSize());
     m_reportCenterButton->setIcon(ModuleIcon("report-center",m_reportCenterButton->palette(),style()));
     m_reportCenterButton->setCheckable(true);
     m_reportCenterButton->setAccessibleName(QStringLiteral("报告中心"));
     sidebarLayout->addWidget(m_reportCenterButton);
     m_accountButton = new QPushButton(QStringLiteral("我的"), sidebar);
     m_accountButton->setObjectName("secondaryNavigation");
+    m_accountButton->setIconSize(m_moduleList->iconSize());
     m_accountButton->setIcon(ModuleIcon("account",m_accountButton->palette(),style()));
     m_accountButton->setCheckable(true);
     sidebarLayout->addWidget(m_accountButton);

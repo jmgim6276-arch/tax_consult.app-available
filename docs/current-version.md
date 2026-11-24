@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-24 侧栏字体与涨薪规划滚动（模块修复）
+
+[第四轮桌面修复 #155](https://github.com/jmgim6276-arch/caishui-suiyue/issues/155)。检查点 `checkpoint/20261124-sidebar-salary-raise`，基线及源码回退 `c76ab12f7438454584ea7c2d1ea39e7fc996ac15`，目标分支 `feat/desktop-windows-1123`。桌面 1123 安装包仍对应 `1c51a5cc0571f00b017103be498d6fe94866103b`，身份与入口见下节。
+
+侧栏两类入口共用字号、字重和选中颜色。报告中心、我的、智能算税与财税体检对应说明文字在普通窗口为 13px。涨薪规划将表单和结果需要的高度传给外层滚动区。Windows 生产配置编译成功，涨薪专用测试 17 项通过。Qt 125% 下，1248×720、760、828 三档均能点击测算与清空、滚到结果末尾并切页返回；650 高另有回归。旧版 720 高按钮可见区域为空，修复后为 145×32。前后对照图和日志在本机 paseo 的 `evidence/ui-font-salary-raise-1124/fix`。下一步由协调方整合并从新安装包复验。
+
 ## 2026-11-23 协调入口与后续小改动基线
 
 本轮继续由当前协调 Agent 对接，宿主会话投递地址为 `01a1f33a-b477-7e53-94a1-417fada019a9`（已与本地会话元数据核对）。模块交接请注明模块、起点提交、改动及验收结果。[协调任务 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95) · [本轮验收 #149](https://github.com/jmgim6276-arch/caishui-suiyue/issues/149)

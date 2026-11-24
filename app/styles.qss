@@ -17,12 +17,9 @@ QPushButton#sidebarToggle:hover, QPushButton#sidebarToggle:focus {
     background: #E8F1FF; border-color: #75AFFF;
 }
 QPushButton#secondaryNavigation {
-    min-height: 48px; padding: 0 16px; text-align: left;
+    min-height: 48px; padding: 0 18px; text-align: left;
     color: #344D64; background: transparent; border: 1px solid transparent;
-    border-radius: 8px; font-size: 15px;
-}
-QPushButton#secondaryNavigation:hover, QPushButton#secondaryNavigation:checked {
-    color: #164B82; background: #DDEBFA; border-color: #DDEBFA;
+    border-radius: 8px;
 }
 QFrame#workspaceHeader {
     min-height: 40px; max-height: 40px; background: #164B82;
@@ -56,7 +53,11 @@ QListWidget#moduleList {
     border: none;
     outline: none;
     color: #344D64;
+}
+
+QListWidget#moduleList, QPushButton#secondaryNavigation {
     font-size: 15px;
+    font-weight: 400;
 }
 
 QListWidget#moduleList::item {
@@ -66,19 +67,18 @@ QListWidget#moduleList::item {
     padding: 0 14px;
 }
 
-QListWidget#moduleList::item:hover {
+QListWidget#moduleList::item:hover, QPushButton#secondaryNavigation:hover {
     background: #EEF5FC;
     color: #164B82;
 }
 
-QListWidget#moduleList::item:selected {
+QListWidget#moduleList::item:selected, QPushButton#secondaryNavigation:checked {
     background: #DDEBFA;
     border-color: #DDEBFA;
     color: #164B82;
-    font-weight: 600;
 }
 
-QListWidget#moduleList::item:selected:focus {
+QListWidget#moduleList::item:selected:focus, QPushButton#secondaryNavigation:focus {
     border-color: #1768B3;
 }
 
@@ -710,7 +710,7 @@ QFrame#financialParameterGroup { background: #FFFFFF; border: 1px solid #C6D9ED;
 QLabel#financialParameterTitle { color: #185FAF; font-size: 13px; font-weight: 700; }
 QLabel#financialParameterNotice { color: #185FAF; font-size: 13px; font-weight: 600; }
 QRadioButton#financialParameterChoice { color: #284966; font-size: 13px; spacing: 5px; padding-top: 1px; padding-bottom: 1px; }
-QLabel#financialParameterDescription { color: #32404E; font-size: 12px; }
+QLabel#financialParameterDescription { color: #32404E; }
 QRadioButton#financialParameterChoice::indicator { width: 12px; height: 12px; }
 QLabel#financialOverviewCompany, QLabel#financialOverviewPeriod { color: #174A7A; font-size: 13px; font-weight: 600; }
 QFrame#financialOverviewCard { background: transparent; border: none; }
@@ -721,7 +721,7 @@ QLabel#financialOverviewValue[ratio="true"] { background: transparent; font-size
 QPushButton#financialImportButton { color: white; background: #0074C9; border: none; border-radius: 4px; padding: 4px 14px; font-size: 14px; }
 QPushButton#financialImportButton:hover { background: #0064AF; }
 QPushButton#financialImportButton:focus { border: 2px solid #164C8C; }
-QLabel#financialImportInstructions, QLabel#financialImportedFiles { color: #32404E; font-size: 12px; }
+QLabel#financialImportInstructions, QLabel#financialImportedFiles { color: #32404E; }
 QGroupBox#reportThemeChoices { border: 1px solid #129AFF; border-radius: 4px; margin-top: 7px; color: #006BE6; }
 QGroupBox#reportThemeChoices::title { subcontrol-origin: margin; subcontrol-position: top center; padding: 0 8px; }
 QToolButton#reportThemeTile { background: white; color: #8D1525; border: 1px solid #DDDDDD; border-radius: 2px; padding: 3px; font-size: 12px; font-weight: 600; }
@@ -808,7 +808,17 @@ QTextBrowser#analysisSummaryBrowser { background: #FFFFFF; color: #24313E; borde
 QFrame#reportExportPanel { background: #F5F8FC; border: 1px solid #D6DCE3; border-radius: 8px; }
 /* Account entry inherits the desktop operating palette (Issue #10). */
 QWidget#accountWorkspace { background: #FFFFFF; }
-QLabel#accountDescription { color: #596572; font-size: 14px; }
+QLabel#accountDescription { color: #596572; }
+QLabel[workspaceTextRole="hint"], QLabel#financialParameterDescription,
+QLabel#financialImportInstructions, QLabel#financialImportedFiles, QLabel#integratedParameterSummary,
+QLabel#accountDescription, QLabel#accountFactLabel, QLabel#accountCounter {
+    font-size: 13px;
+}
+QLabel[workspaceTextRole="sectionTitle"],
+QWidget#accountWorkspace QLabel#accountSectionTitle {
+    font-size: 17px;
+    font-weight: 600;
+}
 QLabel#accountStatus { background: #F3F7FC; color: #17212B; border: 1px solid #CEDDEC; border-radius: 7px; padding: 14px 18px; font-size: 14px; }
 QLabel#accountSummary { color: #1F2933; font-size: 15px; }
 QLabel#accountSectionTitle { color: #17212B; font-size: 16px; font-weight: 600; }
