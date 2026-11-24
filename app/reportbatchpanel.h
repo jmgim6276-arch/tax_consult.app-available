@@ -380,7 +380,7 @@ public:
         setObjectName("reportBatchPanel");auto* layout=new QVBoxLayout(this);layout->setContentsMargins(14,10,14,10);layout->setSpacing(6);layout->setAlignment(Qt::AlignTop);
         folder=new QPushButton(QStringLiteral("选择文件夹"),this);zip=new QPushButton(QStringLiteral("导入ZIP"),this);add=new QPushButton(QStringLiteral("添加文件"),this);folder->hide();zip->hide();add->hide();
         folder->setObjectName("reportImportFolder");zip->setObjectName("reportImportZip");add->setObjectName("reportImportFiles");
-        auto* top=new QHBoxLayout;heading=new QLabel(QStringLiteral("先上传企业资料"),this);heading->setStyleSheet("font-size:17px;font-weight:600;color:#163a5f");top->addWidget(heading);top->addStretch();
+        auto* top=new QHBoxLayout;heading=new QLabel(QStringLiteral("先上传企业资料"),this);heading->setProperty("workspaceTextRole","sectionTitle");heading->setStyleSheet("color:#163a5f");top->addWidget(heading);top->addStretch();
         upload=ImportMenu(this);upload->setText(QStringLiteral("上传资料"));upload->setObjectName("reportImportUpload");upload->setAccessibleName(QStringLiteral("上传资料；右侧菜单可选择文件夹或ZIP"));
         review=new QPushButton(QStringLiteral("查看资料"),this);review->setObjectName("reportReviewFiles");clear=new QPushButton(QStringLiteral("清空"),this);clear->setObjectName("reportClearFiles");cancel=new QPushButton(QStringLiteral("取消读取"),this);cancel->setObjectName("reportImportCancel");
         notesButton=new QPushButton(QStringLiteral("文件备注"),this);notesButton->setObjectName("reportEditFileNotes");top->addWidget(notesButton);connect(notesButton,&QPushButton::clicked,this,[this]{EditNotes();});
@@ -392,7 +392,7 @@ public:
         for(int i=0;i<roles.size();++i){
             auto* cell=new QWidget(materialBody);auto* column=new QVBoxLayout(cell);column->setContentsMargins(0,4,0,4);column->setSpacing(2);
             auto* title=new QLabel(titles[i],cell);title->setStyleSheet("font-weight:600");column->addWidget(title);
-            auto* description=new QLabel(purposes[i]+QStringLiteral("\nXLS／XLSX／文本PDF；同一企业、对应报告期间"),cell);description->setObjectName("reportMaterialHelp_"+roles[i]);description->setWordWrap(true);column->addWidget(description);
+            auto* description=new QLabel(purposes[i]+QStringLiteral("\nXLS／XLSX／文本PDF；同一企业、对应报告期间"),cell);description->setObjectName("reportMaterialHelp_"+roles[i]);description->setProperty("workspaceTextRole","hint");description->setWordWrap(true);column->addWidget(description);
             auto* state=new QLabel(cell);state->setObjectName("reportMaterial_"+roles[i]);state->setWordWrap(true);materialStatus<<state;column->addWidget(state);
             grid->addWidget(cell,i/3,i%3);grid->setColumnStretch(i%3,1);
         }layout->addWidget(materialBody);

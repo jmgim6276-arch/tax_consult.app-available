@@ -7,6 +7,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QTabBar>
 #include <QTimer>
 #include "salaryraisepanel.h"
 #include "mainwindow.h"
@@ -49,6 +50,8 @@ private slots:
     void sharedDocumentStyleRestored();
     void budgetAndInvalidInputs();
     void workspaceResultAndDraft();
+    void workspaceActionsAtShortHeights_data();
+    void workspaceActionsAtShortHeights();
     void workspacePopupsAndStaleReply();
     void workspaceConsumersRestore();
     void captureForReview();
@@ -229,6 +232,76 @@ void SalaryRaiseTest::workspaceResultAndDraft()
     QCOMPARE(browser->toPlainText(),Text(SalaryRaisePanel::PreviewHtml(SmartTaxEngine::Calculate(request).detailHtml)));
     set("salary",-1);calculate->click();QTRY_VERIFY(calculate->isEnabled());QVERIFY(workspace->ResultHtml().isEmpty());
     QVERIFY(workspace->findChild<QLineEdit*>("smartTaxInput_salary")->property("inputError").toBool());
+}
+
+void SalaryRaiseTest::workspaceActionsAtShortHeights_data()
+{
+    QTest::addColumn<int>("height");
+    for (int height : {650, 720, 760, 828})
+        QTest::newRow(qPrintable(QString::number(height))) << height;
+}
+
+void SalaryRaiseTest::workspaceActionsAtShortHeights()
+{
+    QFETCH(int, height);
+    MainWindow window;
+    window.setAttribute(Qt::WA_DontShowOnScreen);
+    window.resize(1248, height);
+    window.show();
+    auto* workspace = window.findChild<SmartTaxWorkspace*>();
+    auto* category = window.findChild<QPushButton*>("smartTaxCategory_salary");
+    QVERIFY(category && category->isVisible());
+    QTest::mouseClick(category, Qt::LeftButton);
+    auto* tabs = workspace->findChild<QTabBar*>("smartTaxScenario");
+    QVERIFY(tabs);
+    int raiseTab = 0;
+    while (raiseTab < tabs->count() && tabs->tabData(raiseTab) != "salary-raise")
+        ++raiseTab;
+    QVERIFY(raiseTab < tabs->count());
+    auto openTab = [&](int index) {
+        QTest::mouseClick(tabs, Qt::LeftButton, Qt::NoModifier, tabs->tabRect(index).center());
+    };
+    openTab(raiseTab);
+    QTRY_VERIFY(workspace->findChild<QWidget*>("salaryRaisePanel"));
+    auto* panel = workspace->findChild<QWidget*>("salaryRaisePanel");
+    auto* scroll = window.findChild<QScrollArea*>("smartTaxScrollArea");
+    auto* calculate = panel->findChild<QPushButton*>("primaryButton");
+    auto* clear = panel->findChild<QPushButton*>("smartTaxClearResult");
+    auto* result = panel->findChild<QTextBrowser*>("smartTaxResult");
+    QVERIFY(scroll && calculate && clear && result);
+    const QMap<QString, QString> sample{{"raise", "2000"}, {"salary", "30000"}, {"bonus", "6000"}};
+    for (auto it = sample.constBegin(); it != sample.constEnd(); ++it) {
+        auto* input = panel->findChild<QLineEdit*>("smartTaxInput_" + it.key());
+        QVERIFY(input);
+        input->setText(it.value());
+    }
+    auto clickExposedButton = [&](QPushButton* button) {
+        QVERIFY(button);
+        scroll->ensureWidgetVisible(button, 0, 4);
+        QTRY_COMPARE(button->visibleRegion().boundingRect(), button->rect());
+        auto* hit = window.childAt(button->mapTo(&window, button->rect().center()));
+        QCOMPARE(hit, static_cast<QWidget*>(button));
+        QTest::mouseClick(hit, Qt::LeftButton);
+    };
+    clickExposedButton(calculate);
+    QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
+    auto* bar = scroll->verticalScrollBar();
+    bar->setValue(bar->maximum());
+    QTRY_VERIFY(result->visibleRegion().contains(result->rect().bottomLeft() + QPoint(2, -2)));
+    QVERIFY(result->document()->size().height() <= result->viewport()->height());
+    clickExposedButton(clear);
+    QTRY_VERIFY(workspace->ResultHtml().isEmpty());
+    bar->setValue(0);
+    openTab(0);
+    QTRY_VERIFY(!workspace->findChild<QWidget*>("salaryRaisePanel"));
+    openTab(raiseTab);
+    QTRY_VERIFY(workspace->findChild<QWidget*>("salaryRaisePanel"));
+    auto* restored = workspace->findChild<QWidget*>("salaryRaisePanel");
+    auto* restoredSalary = restored->findChild<QLineEdit*>("smartTaxInput_salary");
+    QVERIFY(restoredSalary);
+    QCOMPARE(restoredSalary->text().toDouble(), 30000.0);
+    clickExposedButton(restored->findChild<QPushButton*>("primaryButton"));
+    QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
 }
 
 void SalaryRaiseTest::workspacePopupsAndStaleReply()

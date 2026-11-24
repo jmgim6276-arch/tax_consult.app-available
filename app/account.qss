@@ -1,8 +1,10 @@
 QDialog#accountLoginDialog, QWidget#accountWorkspace, QWidget#accountHelpWorkspace { background: #ffffff; color: #1e293b; }
 QLabel { background: transparent; color: #334155; }
 QLabel#accountHeading { font-size: 24px; font-weight: 600; color: #123b67; }
-QLabel#accountSectionTitle { font-size: 17px; font-weight: 600; color: #1e293b; }
-QLabel#accountDescription, QLabel#accountCounter, QLabel#accountFactLabel { font-size: 13px; color: #526477; }
+QLabel#accountSectionTitle { font-weight: 600; color: #1e293b; }
+QDialog QLabel#accountSectionTitle { font-size: 17px; }
+QLabel#accountDescription, QLabel#accountCounter, QLabel#accountFactLabel { color: #526477; }
+QDialog QLabel#accountDescription, QDialog QLabel#accountCounter, QDialog QLabel#accountFactLabel { font-size: 13px; }
 QLabel#accountFactValue { font-size: 18px; font-weight: 600; color: #123b67; }
 QLabel#accountStatus { font-size: 13px; color: #334155; }
 QLabel#accountFeedbackResult { font-size: 13px; color: #235b45; }
