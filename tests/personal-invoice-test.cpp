@@ -66,7 +66,14 @@ private slots:
                 QVERIFY(panel->AreaHtml(Area(id)).contains(originalText));
                 QTextDocument expected;expected.setHtml(originalText);
                 auto compact=panel->findChild<QTextBrowser*>(QStringLiteral("personalInvoiceResult_%1").arg(int(Area(id))));
-                QCOMPARE(compact->toPlainText().simplified(),expected.toPlainText().simplified());
+                QString preview=compact->toPlainText();
+                if(id=="labor" || id=="labor-payments") {
+                    const double count=id=="labor"?1:request.values.value("payments");
+                    double vat=0;for(const auto& row:result.rows)if(row.id=="vat")vat=row.value;
+                    const QString extra=QStringLiteral("单次不含税金额 ⓘ：%1 元").arg((request.values.value("gross")-vat)/count,0,'f',2);
+                    QVERIFY(preview.endsWith(extra));preview.chop(extra.size());
+                }
+                QCOMPARE(preview.simplified(),expected.toPlainText().simplified());
                 QTemporaryDir directory;QString error;const QString path=directory.filePath("result.html");
                 QVERIFY2(panel->SaveResult(Area(id),path,&error),qPrintable(error));QFile saved(path);QVERIFY(saved.open(QIODevice::ReadOnly));
                 QCOMPARE(saved.readAll(),panel->AreaHtml(Area(id)).toUtf8());++checked;

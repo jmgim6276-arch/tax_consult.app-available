@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-24 算税字段源码原文悬停
+
+模块检查点 `checkpoint/20261124-source-hover`，源码起点与回退 `3fae9e72d3a2f70ceae6729e695d777104a93a91`（桌面 PR #221）。Windows 正式业务配置已编译，54 个算税场景、二级弹窗、显示原文和计算结果通过定向验收。473 处中有 10 处冲突或停用条件待确认，4 个重播动作随媒体模块 #154 集成。完整安装包沿用下方 1123 记录。下次在合入 #154 和本模块后运行 `source-hover-test --with-media` 并核对整包。[原文核对与暂缓明细](source-hover-1124.md) · [模块 #156](https://github.com/jmgim6276-arch/caishui-suiyue/issues/156)
+
 ## 2026-11-23 协调入口与后续小改动基线
 
 本轮继续由当前协调 Agent 对接，宿主会话投递地址为 `01a1f33a-b477-7e53-94a1-417fada019a9`（已与本地会话元数据核对）。模块交接请注明模块、起点提交、改动及验收结果。[协调任务 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95) · [本轮验收 #149](https://github.com/jmgim6276-arch/caishui-suiyue/issues/149)
