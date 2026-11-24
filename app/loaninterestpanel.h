@@ -1,7 +1,7 @@
 #pragma once
 
+#include "dialogs/originalhelp.h"
 #include "smarttaxengine.h"
-#include "loaninterestanimation.h"
 #include "dialogs/calculatorcontroller.h"
 #include "dialogs/scenariohelpdialog.h"
 #include <QApplication>
@@ -89,10 +89,9 @@ public:
         for(int i=0;i<titles.size();++i) {
             auto link=new QPushButton(titles[i],this);link->setObjectName("loanFooter_"+QString::number(i));link->setProperty("loanLink",true);
             links->addWidget(link);if(i<titles.size()-1)links->addStretch();
-            connect(link,&QPushButton::clicked,this,[this,i](){
-                if(i==0) {if(openContract)openContract();}
-                else ShowAnimation(i+1);
-            });
+            const QStringList assets={"","wsjjk","gsjktolb","lbjkgqy"};
+            if (i) OriginalHelp::Bind(link,assets.at(i));
+            else connect(link,&QPushButton::clicked,this,[this](){if(openContract)openContract();});
         }
         m_root->addLayout(links);UpdateConditions();
     }
@@ -229,7 +228,7 @@ private:
         rate->addWidget(Field(side==0?"personalRate":"corporateRate",QStringLiteral("借款利息约定的年利率"),"%","4"),1);
         if(side==1)rate->addWidget(Options("vatRate",QStringLiteral("出借方企业类型"),{QStringLiteral("一般纳税人"),QStringLiteral("小规模纳税人")},{6,1},6));
         auto advice=new QPushButton(QStringLiteral("年利率定多少合适？"),section);advice->setObjectName("loanRateHelp_"+QString::number(side));
-        connect(advice,&QPushButton::clicked,this,[this,side](){ShowAnimation(side);});rate->addWidget(advice);layout->addWidget(rateHost);
+        OriginalHelp::Bind(advice,side?"gsjkggs":"grjkggs");rate->addWidget(advice);layout->addWidget(rateHost);
         auto actions=new QHBoxLayout;actions->addStretch(2);
         m_calculate[side]=new QPushButton(QStringLiteral("计算"),section);m_calculate[side]->setObjectName("loanCalculate_"+QString::number(side));m_calculate[side]->setProperty("loanPrimary",true);m_calculate[side]->setFixedWidth(120);
         actions->addWidget(m_calculate[side]);actions->addStretch(2);
@@ -296,9 +295,6 @@ private:
             }
         });
     }
-    void ShowAnimation(int topic)
-    {
-        LoanInterestAnimation::Dialog dialog(topic,this);dialog.exec();
-    }
+
 
 };

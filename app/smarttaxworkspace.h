@@ -329,7 +329,6 @@ private:
     QString m_resultHtml;
     int m_annualResultWidth = 0;
     QLabel* m_bossElapsed = nullptr;
-    QLabel* m_bossMissingNote = nullptr;
     QElapsedTimer m_bossTimer;
     Qt::ScrollBarPolicy m_peopleResultVerticalPolicy = Qt::ScrollBarAsNeeded;
     Qt::ScrollBarPolicy m_peopleFormVerticalPolicy = Qt::ScrollBarAsNeeded;

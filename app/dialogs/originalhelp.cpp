@@ -1,0 +1,290 @@
+#include "originalhelp.h"
+#include "../contentcatalog.h"
+#include <QApplication>
+#include <QDesktopWidget>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QTextDocument>
+#include <QSlider>
+#include <QMovie>
+#include <QPainter>
+#include <QPushButton>
+#include <QTimer>
+#include <QToolButton>
+#include <QVBoxLayout>
+
+namespace {
+const QMap<QString, QJsonObject>& Catalog()
+{
+    static const QMap<QString, QJsonObject> catalog = [] {
+        QMap<QString, QJsonObject> rows;
+        QFile file(":/original-help/catalog.json");
+        if (file.open(QIODevice::ReadOnly)) {
+            for (const auto value : QJsonDocument::fromJson(file.readAll()).array()) {
+                const auto row = value.toObject();
+                rows.insert(row.value("id").toString(), row);
+            }
+        }
+        return rows;
+    }();
+    return catalog;
+}
+
+class Context : public QObject
+{
+public:
+    Context(QWidget* scope, OriginalHelp::Permission allowed, OriginalHelp::Document save)
+        : QObject(scope), permission(allowed), document(save) { setObjectName("originalHelpContext"); }
+    OriginalHelp::Permission permission;
+    OriginalHelp::Document document;
+};
+
+Context* ContextFor(QWidget* widget)
+{
+    for (; widget; widget=widget->parentWidget()) {
+        auto item=widget->findChild<QObject*>("originalHelpContext",Qt::FindDirectChildrenOnly);
+        if (auto context=dynamic_cast<Context*>(item)) return context;
+    }
+    return nullptr;
+}
+
+QString Resource(const QJsonObject& row)
+{
+    const QString id = row.value("id").toString();
+    if (id.isEmpty() || row.value("omitted").toBool()) return {};
+    const QString fallback = row.value("resource").toString(":/original-help/" + id + ".gif");
+    QString key = "animation-source-" + id;
+    key.replace('_', '-');
+    return ContentCatalog::Path(key, fallback);
+}
+
+// Positions are fractions of the original image, including its whitespace.
+class Canvas : public QWidget
+{
+public:
+    Canvas(const QJsonObject& row, const QString& path, const OriginalHelp::Document& openDocument,
+           QWidget* parent) : QWidget(parent)
+    {
+        setObjectName("originalHelpCanvas");
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        if (row.value("resource").toString().endsWith(".png")) {
+            still.load(path);
+        } else {
+            movie = new QMovie(path, "gif", this);
+            movie->setObjectName("originalHelpMovie");
+            frames = movie->frameCount();
+            if (movie->jumpToFrame(0)) {
+                connect(movie, &QMovie::frameChanged, this, [this](int) { update(); });
+            }
+        }
+        for (const auto value : row.value("spots").toArray()) {
+            const auto spot = value.toObject();
+            const auto rect = spot.value("rect").toArray();
+            if (rect.size() != 4) continue;
+            auto button = new QPushButton(spot.value("label").toString(), this);
+            button->setAutoDefault(false);
+            button->setObjectName("originalSpot_" + QString::number(spots.size()));
+            button->setToolTip(Qt::convertFromPlainText(spot.value("tip").toString()));
+            button->setAccessibleName(spot.value("tip").toString());
+            const QString doc = spot.value("document").toString();
+            if (!doc.isEmpty()) {
+                button->setProperty("documentId",doc);
+                button->setAccessibleName(spot.value("label").toString());
+                button->setCursor(Qt::PointingHandCursor);
+                button->setStyleSheet("QPushButton{color:#2446a4;border:0;background:transparent;text-decoration:underline;text-align:left;padding:0;}");
+                connect(button, &QPushButton::clicked, this, [openDocument,doc,button] { if (openDocument) openDocument(doc,button->window()); });
+            } else {
+                const bool question = spot.value("label").toString() == "?";
+                button->setIcon(QIcon(question ? ":/original-help/question.png" : ":/original-help/note.png"));
+                button->setText(QString());
+                button->setStyleSheet("QPushButton{padding:0;border:0;background:transparent;} QPushButton:focus{border:1px solid #2a5cb5;}");
+            }
+            if (movie) {
+                button->hide();
+                connect(movie,&QMovie::frameChanged,button,[button,this](int frame) {
+                    button->setVisible(frame+1 == frames);
+                });
+            }
+            spots.append({button, QRectF(rect[0].toDouble(),rect[1].toDouble(),rect[2].toDouble(),rect[3].toDouble())});
+        }
+        if (movie && row.value("replay").toString()=="corner") {
+            cornerReplay = new QPushButton(this);
+            cornerReplay->setObjectName("originalHelpReplay");
+            cornerReplay->setAutoDefault(false);
+            cornerReplay->setIcon(QIcon(":/original-help/replay.png"));
+            cornerReplay->setCursor(Qt::PointingHandCursor);
+            cornerReplay->setAccessibleName(QStringLiteral("重新播放"));
+            cornerReplay->setToolTip(QStringLiteral("点击刷新以下示意动画"));
+            cornerReplay->setStyleSheet("QPushButton{border:0;background:transparent;padding:0;} QPushButton:focus{border:1px solid #2a5cb5;}");
+            cornerReplay->hide();
+            connect(movie,&QMovie::frameChanged,cornerReplay,[this](int frame) {
+                cornerReplay->setVisible(frame+1 == frames);
+            });
+            connect(cornerReplay,&QPushButton::clicked,movie,[this] { movie->stop(); movie->start(); });
+        }
+        marks = row.value("marks").toArray();
+        if (!marks.isEmpty()) {
+            auto steps = new QTimer(this);
+            connect(steps, &QTimer::timeout, this, [this,steps] {
+                if (++visibleMarks >= marks.size()) steps->stop();
+                update();
+            });
+            steps->start(500);
+        }
+    }
+    QSize imageSize() const { return movie ? movie->currentPixmap().size() : still.size(); }
+    int frames = 0;
+    QMovie* movie = nullptr;
+    void seekTo(int frame) {
+        if (!movie || frame<0 || frame>=frames) return;
+        if (frame < movie->currentFrameNumber()) {
+            movie->stop();
+            movie->start();
+        }
+        movie->setPaused(true);
+        while (movie->currentFrameNumber()<frame && movie->jumpToNextFrame()) {}
+    }
+protected:
+    QRect picture() const {
+        const QSize size = imageSize().scaled(contentsRect().size(), Qt::KeepAspectRatio);
+        return QRect(QPoint((width()-size.width())/2,(height()-size.height())/2),size);
+    }
+    QRectF OnPicture(const QRectF& fraction) const {
+        const QRect img = picture();
+        return QRectF(img.x()+fraction.x()*img.width(), img.y()+fraction.y()*img.height(),
+                      fraction.width()*img.width(), fraction.height()*img.height());
+    }
+    void resizeEvent(QResizeEvent*) override {
+        if (cornerReplay) {
+            const int side = qBound(18,qRound(24.0*picture().width()/imageSize().width()),30);
+            cornerReplay->setGeometry(picture().right()-side-2,picture().top()+2,side,side);
+            cornerReplay->setIconSize(QSize(side,side));
+        }
+        for (const auto& spot : spots) {
+            const QRect area = OnPicture(spot.second).toAlignedRect();
+            spot.first->setGeometry(area);
+            if (!spot.first->icon().isNull()) spot.first->setIconSize(area.size());
+            QFont font = spot.first->font();
+            font.setPixelSize(qMax(8, int(area.height()*0.77)));
+            spot.first->setFont(font);
+        }
+    }
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        p.fillRect(rect(), Qt::white);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        p.drawPixmap(picture(), movie ? movie->currentPixmap() : still);
+        p.setPen(QPen(QColor("#e83a34"), 2));
+        p.setRenderHint(QPainter::Antialiasing);
+        for (int i=0; i<visibleMarks && i<marks.size(); ++i) {
+            const auto r = marks.at(i).toArray();
+            p.drawRoundedRect(OnPicture(QRectF(r[0].toDouble(),r[1].toDouble(),r[2].toDouble(),r[3].toDouble())),3,3);
+        }
+    }
+private:
+    QPushButton* cornerReplay = nullptr;
+    QPixmap still;
+    QList<QPair<QPushButton*, QRectF>> spots;
+    QJsonArray marks;
+    int visibleMarks = 0;
+};
+}
+
+void OriginalHelp::Install(QWidget* scope, const Permission& allowed, const Document& document)
+{
+    new Context(scope,allowed,document);
+}
+
+bool OriginalHelp::Available(const QString& id)
+{
+    const QString path = Resource(Catalog().value(id));
+    return !path.isEmpty() && QFile::exists(path);
+}
+
+void OriginalHelp::Bind(QPushButton* button, const QString& id)
+{
+    button->setProperty("originalHelpId",id);
+    button->setEnabled(Available(id));
+    button->setToolTip(Catalog().value(id).value("title").toString());
+    button->setAccessibleDescription(button->toolTip());
+    button->setCursor(Qt::PointingHandCursor);
+    button->setStyleSheet(button->styleSheet()+QStringLiteral(" QPushButton:enabled{color:#1768B3;text-decoration:underline;}"));
+    QObject::connect(button,&QPushButton::clicked,button,[button,id] { Open(id,button); });
+}
+
+void OriginalHelp::Open(const QString& id, QWidget* parent)
+{
+    auto context=ContextFor(parent);
+    if (!context || !context->permission || !context->permission()) return;
+    const Document document=context->document;
+    const auto row = Catalog().value(id);
+    if (row.isEmpty() || row.value("omitted").toBool()) return;
+    auto dialog = new QDialog(parent);
+    dialog->setObjectName("originalHelp_" + id);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(row.value("title").toString());
+    auto layout = new QVBoxLayout(dialog);
+    auto canvas = new Canvas(row, Resource(row), document, dialog);
+    QSize size = canvas->imageSize();
+    if (size.isEmpty()) {
+        layout->addWidget(new QLabel(QStringLiteral("原版素材暂不可用。"), dialog));
+        canvas->hide();
+    } else {
+        layout->addWidget(canvas,1);
+        const auto screen = QApplication::desktop()->availableGeometry(parent);
+        size.scale(size.boundedTo(screen.size()-QSize(80,120)),Qt::KeepAspectRatio);
+        dialog->resize(size + QSize(28,65));
+    }
+    auto actions = new QDialogButtonBox(QDialogButtonBox::Close,dialog);
+    actions->button(QDialogButtonBox::Close)->setText(QStringLiteral("关闭"));
+    if (canvas->movie && canvas->movie->isValid()) {
+        auto movie = canvas->movie;
+        if (id == "lwbckp" || id == "xzbb") {
+            auto seek = new QSlider(Qt::Horizontal,dialog);
+            seek->setObjectName("originalHelpSeek");
+            seek->setAccessibleName(QStringLiteral("播放进度"));
+            seek->setRange(0,canvas->frames-1);
+            layout->addWidget(seek);
+            auto pause = actions->addButton(QStringLiteral("暂停"),QDialogButtonBox::ActionRole);
+            pause->setObjectName("originalHelpPause");
+            QObject::connect(movie,&QMovie::frameChanged,seek,[seek](int frame) {
+                if (!seek->isSliderDown()) seek->setValue(frame);
+            });
+            QObject::connect(seek,&QSlider::sliderPressed,movie,[movie] { movie->setPaused(true); });
+            QObject::connect(seek,&QSlider::actionTriggered,canvas,[canvas,seek](int) {
+                if (!seek->isSliderDown()) canvas->seekTo(seek->sliderPosition());
+            });
+            QObject::connect(seek,&QSlider::sliderReleased,canvas,[canvas,seek] {
+                canvas->seekTo(seek->sliderPosition());
+            });
+            QObject::connect(pause,&QPushButton::clicked,movie,[movie] {
+                movie->setPaused(movie->state() == QMovie::Running);
+            });
+            QObject::connect(movie,&QMovie::stateChanged,pause,[pause](QMovie::MovieState state) {
+                pause->setText(state == QMovie::Running ? QStringLiteral("暂停") : QStringLiteral("继续"));
+            });
+        }
+        QPushButton* replay = nullptr;
+        if (row.value("replay").toString()=="transport") {
+            replay = actions->addButton(QStringLiteral("重新播放"),QDialogButtonBox::ActionRole);
+            replay->setObjectName("originalHelpReplay");
+            replay->setToolTip(QStringLiteral("点击刷新以下示意动画"));
+            QObject::connect(replay,&QPushButton::clicked,movie,[movie] { movie->stop(); movie->start(); });
+        }
+        const int lastFrame = canvas->frames-1;
+        if (row.contains("replay") || !row.value("spots").toArray().isEmpty()) {
+            QObject::connect(movie,&QMovie::frameChanged,movie,[movie,lastFrame](int frame) {
+                if (frame == lastFrame) movie->setPaused(true);
+            });
+        }
+        movie->start();
+    }
+    layout->addWidget(actions);
+    QObject::connect(actions,&QDialogButtonBox::rejected,dialog,&QDialog::reject);
+    dialog->open();
+}

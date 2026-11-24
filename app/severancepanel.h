@@ -356,7 +356,9 @@ public:
         if(topic<4) {
             QString directory=QString::fromLocal8Bit(qgetenv("SYY_SEVERANCE_HELP_PATH"));
             if(directory.isEmpty())directory=QCoreApplication::applicationDirPath()+QStringLiteral("/severance-help");
-            m_movie=new QMovie(ContentCatalog::Path("animation-severance-"+QString::number(topic),directory+"/"+files.value(topic)),QByteArray(),this);m_movie->setObjectName("severanceOriginalMovie");
+            const QString legacy=directory+"/"+files.value(topic);
+            const QString bundled=QFile::exists(legacy)?legacy:":/original-help/"+files.value(topic);
+            m_movie=new QMovie(ContentCatalog::Path("animation-severance-"+QString::number(topic),bundled),QByteArray(),this);m_movie->setObjectName("severanceOriginalMovie");
             if(m_movie->isValid()) {
                 m_movie->jumpToFrame(0);QSize size=m_movie->currentImage().size();size.scale(QSize(964,580),Qt::KeepAspectRatio);
                 m_movie->setScaledSize(size);display->setFixedSize(size);display->setMovie(m_movie);
