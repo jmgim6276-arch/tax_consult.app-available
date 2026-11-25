@@ -319,8 +319,6 @@ private:
     QPushButton* m_sourceHelp = nullptr;
     QPushButton* m_materialMenuButton = nullptr;
     QWidget* m_supportRow = nullptr;
-    QWidget* m_sourceInfoRow = nullptr;
-    QMap<QString,QPushButton*> m_sourceInfoButtons;
     quint64 m_revision, m_runningRevision;
     WorkAuthorization* m_closureAuthorization=nullptr;
     quint64 m_closureAuthorizationRevision=0;

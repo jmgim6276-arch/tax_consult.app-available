@@ -285,6 +285,7 @@ private slots:
     void originalHelpEntrances();
     void originalHelpResources();
     void originalHelpScenarioLinks();
+    void closureTutorialAndImport();
     void annualInlineResult();
     void annualAdjustedDeductions();
     void socialContributionIntegration();
@@ -1528,6 +1529,48 @@ void SmartTaxTest::recordingIntermediaryOriginalDefaults()
     QCOMPARE(gross->text(),QStringLiteral("100000.00"));
     QCOMPARE(socialMode->currentData().toInt(),0);
     QCOMPARE(exempt->text(),QStringLiteral("0.00"));
+}
+
+void SmartTaxTest::closureTutorialAndImport()
+{
+    SmartTaxWorkspace workspace;
+    workspace.resize(1248,828);
+    workspace.show();
+    QVERIFY(workspace.OpenScenario("company-closure"));
+    auto tutorial=workspace.findChild<QPushButton*>("closureDownloadTutorial");
+    auto import=workspace.findChild<QPushButton*>("closureImportBalances");
+    auto instruction=workspace.findChild<QLabel*>("companyClosureInstruction");
+    QVERIFY(instruction && tutorial && import);
+    QVERIFY(tutorial->isFlat());
+    QTRY_VERIFY(tutorial->isVisible());
+    QTRY_VERIFY(import->isVisible());
+    QCOMPARE(tutorial->text(),QStringLiteral("如何在电子税局下载财务报表"));
+    QVERIFY(tutorial->mapTo(&workspace,QPoint()).y() >=
+            instruction->mapTo(&workspace,QPoint(0,instruction->height())).y());
+    QTest::mouseClick(tutorial,Qt::LeftButton);
+    auto dialog=workspace.findChild<QDialog*>("originalHelp_xzbb");
+    QVERIFY(dialog && dialog->isVisible());
+    auto movie=dialog->findChild<QMovie*>("originalHelpMovie");
+    QVERIFY(movie && movie->isValid()); QCOMPARE(movie->frameCount(),197);
+    QTRY_VERIFY(movie->currentFrameNumber()>0);
+    QTest::keyClick(dialog,Qt::Key_Escape);
+    QTRY_VERIFY(!workspace.findChild<QDialog*>("originalHelp_xzbb"));
+
+    bool opened=false;
+    const bool alreadyDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);
+    QTimer::singleShot(100,&workspace,[&opened] {
+        auto modal=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        if (auto picker=qobject_cast<QFileDialog*>(modal))
+            opened=picker->acceptMode()==QFileDialog::AcceptOpen &&
+                   picker->windowTitle()==QStringLiteral("选择注销时点的财报");
+        if (modal) modal->reject();
+    });
+    QTest::mouseClick(import,Qt::LeftButton);
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,alreadyDisabled);
+    QVERIFY(opened);
+    QVERIFY(import->isEnabled() && tutorial->isVisible());
+    QVERIFY(!workspace.findChild<QDialog*>("originalHelp_xzbb"));
 }
 
 void SmartTaxTest::originalHelpScenarioLinks()
@@ -3520,28 +3563,33 @@ void SmartTaxTest::sourceInfoDialog()
     QVERIFY(body->textCursor().hasSelection());
     QTest::keyClick(&dialog, Qt::Key_Escape); QVERIFY(!dialog.isVisible());
     SmartTaxWorkspace workspace; workspace.show();
-    const QList<QPair<QString,QString>> routes = {
-        {"individual-fixed", "individualCostHelp"}, {"salary", "sourceInfo_qgzvslwbcdlg"},
-        {"salary", "sourceInfo_qgzzcdlg"}, {"capital-reduction", "sourceInfo_djzlcdlg"},
-        {"equity-structure", "sourceInfo_qgqfhzrjsdlg"}};
-    for (const auto& route : routes) {
-        QVERIFY(workspace.OpenScenario(route.first));
-        auto button = workspace.findChild<QPushButton*>(route.second);
-        QVERIFY2(button && button->isVisible() && button->isEnabled(), qPrintable(route.second));
-        bool advanced = false;
-        QTimer::singleShot(0, &workspace, [&]() {
-            auto popup = qobject_cast<SourceInfoDialog*>(QApplication::activeModalWidget());
-            if (!popup) { if (auto modal = QApplication::activeModalWidget()) modal->close(); return; }
-            auto view = popup->findChild<QLabel*>("sourceInfoAnimation");
-            if (view && view->isVisible() && view->movie()) {
-                QSignalSpy frames(view->movie(), SIGNAL(frameChanged(int)));
-                advanced = view->movie()->state() == QMovie::Running && frames.wait(3500);
+    for (const QString& page:QStringList{"salary","labor","labor-settlement","individual-company",
+                                         "business-income","capital-reduction","equity-structure"}) {
+        QVERIFY(workspace.OpenScenario(page));
+        QCoreApplication::processEvents();
+        QVERIFY2(!workspace.findChild<QWidget*>("smartTaxSourceInfoRow"),qPrintable(page));
+        for (auto button:workspace.findChildren<QPushButton*>())
+            QVERIFY2(!button->objectName().startsWith("sourceInfo_"),qPrintable(page+"/"+button->text()));
+    }
+    QVERIFY(workspace.OpenScenario("individual-fixed"));
+    auto costs=workspace.findChild<QPushButton*>("individualCostHelp");
+    QVERIFY(costs && costs->isVisible() && costs->isEnabled());
+    bool advanced=false;
+    QTimer::singleShot(0,&workspace,[&advanced] {
+        auto popup=qobject_cast<SourceInfoDialog*>(QApplication::activeModalWidget());
+        if (popup) {
+            auto view=popup->findChild<QLabel*>("sourceInfoAnimation");
+            if (view && view->movie()) {
+                QSignalSpy frames(view->movie(),SIGNAL(frameChanged(int)));
+                advanced=frames.wait(3500);
             }
             popup->reject();
-        });
-        button->click();
-        QVERIFY2(advanced, qPrintable(route.second));
-    }
+        } else if (auto modal=QApplication::activeModalWidget()) {
+            modal->close();
+        }
+    });
+    costs->click();
+    QVERIFY(advanced);
 }
 
 void SmartTaxTest::materialLinksAndLibraryNavigation()
