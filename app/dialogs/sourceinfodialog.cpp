@@ -1,5 +1,6 @@
 #include "../contentcatalog.h"
 #include "sourceinfodialog.h"
+#include "../sourcehovertext.h"
 
 #include <QDialogButtonBox>
 #include <QFile>
@@ -68,12 +69,23 @@ QString SourceInfoDialog::Html(const QString& sourceId)
     QString html = QStringLiteral("<h2>%1</h2><p>来源：原版 %2。</p>"
         "<p>以下为原版历史说明，尚未逐条核对现行政策；不参与本页计算。</p>")
         .arg(Title(sourceId).toHtmlEscaped(), source.value("source").toString().toHtmlEscaped());
+    QFile labelsFile(QStringLiteral(":/smart-tax/source-hover.json"));
+    QHash<QString,QString> labels;
+    if (labelsFile.open(QIODevice::ReadOnly)) {
+        const auto items=QJsonDocument::fromJson(labelsFile.readAll()).object()[sourceId].toObject().value("bindings").toArray();
+        for (const auto &item:items) {
+            const auto row=item.toObject();
+            labels.insert(row["field"].toString(),row["label"].toString());
+        }
+    }
     const QJsonArray entries = source.value("entries").toArray();
     for (int i = 0; i < entries.size(); ++i) {
         const QJsonValue value = entries.at(i);
         const QJsonObject entry = value.toObject();
-        html += QStringLiteral("<h3>原版提示 %1</h3><p>%2</p>")
-            .arg(i + 1).arg(entry.value("text").toString().toHtmlEscaped().replace('\n', "<br>"));
+        const QString original=entry.value("text").toString();
+        const QString title=labels.value(entry["field"].toString(),QStringLiteral("原版提示 %1").arg(i+1));
+        html += QStringLiteral("<h3>%1</h3><p>%2</p>")
+            .arg(SourceHoverText::definition(title,original), original.toHtmlEscaped().replace('\n', "<br>"));
     }
     return html;
 }

@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="/smart-tax">
     <file alias="source-info.json">../assets/smart-tax/source-info.json</file>
+    <file alias="source-hover.json">../assets/smart-tax/source-hover.json</file>
     <file alias="info/gthcb.gif">../assets/source-info/gthcb.gif</file>
     <file alias="info/gzvslwbc.gif">../assets/source-info/gzvslwbc.gif</file>
     <file alias="info/gzzc.gif">../assets/source-info/gzzc.gif</file>

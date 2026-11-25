@@ -1,4 +1,5 @@
 #include "nativereportrenderer.h"
+#include "sourcehovertext.h"
 #include "historicaltaxpresentation.h"
 #include <QCoreApplication>
 #include "historicalfinancialrenderer.h"
@@ -113,7 +114,7 @@ QString MetricTable(const QVector<ReportMetric>& metrics)
                 : (ratioMetric ? FormatPercent(metric.value)
                                : QString::number(metric.value, 'f', 2));
         html += QStringLiteral("<tr><td>%1</td><td>%2</td><td>%3</td><td>%4</td></tr>")
-                .arg(Escape(metric.label), Escape(metric.formula), value, Escape(metric.assessment));
+                .arg(Escape(metric.label)+SourceHoverText::financialMetricIcon(metric.label), Escape(metric.formula), value, Escape(metric.assessment));
     }
     return html + QStringLiteral("</tbody></table>");
 }

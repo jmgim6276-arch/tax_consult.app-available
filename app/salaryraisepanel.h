@@ -1,4 +1,5 @@
 #pragma once
+#include "sourcehovertext.h"
 
 #include "dialogs/socialcontributiondialog.h"
 #include "dialogs/deductionitemsdialog.h"
@@ -50,7 +51,8 @@ public:
         setStyleSheet(QStringLiteral(
             "QWidget#salaryRaisePanel{background:#FFFFFF;color:#164B82;}"
             "QWidget#salaryRaisePanel QWidget#salaryRaiseFields{background:#FFFFFF;}"
-            "QWidget#salaryRaisePanel QLabel{background:transparent;border:0;color:#164B82;font-size:14px;}"
+            "QWidget#salaryRaisePanel QLabel{background:transparent;border:0;color:#164B82;}"
+            "QLabel[raiseFieldText=true]{font-size:14px;}"
             "QWidget#salaryRaisePanel QLineEdit,QWidget#salaryRaisePanel QComboBox{"
             "background:#FFFFFF;color:#173B63;border:1px solid #B8CEE5;border-radius:3px;"
             "padding:2px 7px;min-height:0;font-size:14px;}"
@@ -66,13 +68,15 @@ public:
         fieldsLayout->setContentsMargins(0,0,0,0);fieldsLayout->setSpacing(8);layout->addWidget(m_fieldsHost);
         auto title=new QLabel(QStringLiteral("年中计划涨薪，并且年终奖还未发放的情况下，涨薪调薪方案设计"),this);
         title->setObjectName("salaryRaiseTitle");title->setWordWrap(true);title->setAlignment(Qt::AlignCenter);
-        title->setStyleSheet(QStringLiteral("font-size:17px;font-weight:600;color:#164B82;"));
+        title->setProperty("workspaceTextRole","sectionTitle");
         fieldsLayout->addWidget(title);
         auto description=new QLabel(QStringLiteral("选择具体涨薪月份以及涨薪金额，填写工资和年终奖发放金额，测算相应的合理涨薪额度"),this);
         description->setWordWrap(true);description->setAlignment(Qt::AlignCenter);
-        description->setStyleSheet(QStringLiteral("font-size:13px;color:#1768B3;"));fieldsLayout->addWidget(description);
+        description->setProperty("workspaceTextRole","hint");
+        description->setStyleSheet(QStringLiteral("color:#1768B3;"));fieldsLayout->addWidget(description);
         auto note=new QLabel(QStringLiteral("注意：此测算仅考虑社保、公积金个人每月承担金额不变的情况，暂不考虑随工资浮动变化的情形"),this);
-        note->setWordWrap(true);note->setStyleSheet(QStringLiteral("font-size:12px;color:#526D88;"));fieldsLayout->addWidget(note);
+        note->setWordWrap(true);note->setProperty("workspaceTextRole","hint");
+        note->setStyleSheet(QStringLiteral("color:#526D88;"));fieldsLayout->addWidget(note);
 
         const QStringList ids={"raiseMonth","raise","salary","bonus","social","fund","special"};
         const QStringList labels={QStringLiteral("计划从哪个月开始涨薪"),QStringLiteral("计划涨薪幅度"),
@@ -95,13 +99,13 @@ public:
         for(int i=0;i<ids.size();++i) {
             const QString id=ids[i];QWidget* input=m_fields.value(id);
             auto label=new QLabel((i>=1 && i<=3?QStringLiteral("<span style='color:#B4233F'>* </span>"):QString())+labels[i],this);
-            label->setObjectName("salaryRaiseLabel_"+id);label->setBuddy(input);
+            label->setProperty("raiseFieldText",true);label->setObjectName("salaryRaiseLabel_"+id);label->setBuddy(input);
             m_labels[id]=label;grid->addWidget(label,i,0);
             input->setParent(this);input->setMinimumWidth(180);input->setMaximumWidth(QWIDGETSIZE_MAX);
             input->setFixedHeight(30);input->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
             input->setAccessibleName(labels[i]);input->show();grid->addWidget(input,i,1);
             auto unit=new QLabel(i==0?QString():i==1?QStringLiteral("元/月"):QStringLiteral("元"),this);
-            unit->setObjectName("salaryRaiseUnit_"+id);m_units[id]=unit;grid->addWidget(unit,i,2);
+            unit->setProperty("raiseFieldText",true);unit->setObjectName("salaryRaiseUnit_"+id);m_units[id]=unit;grid->addWidget(unit,i,2);
             if(id=="social" || id=="special") {
                 auto edit=new QToolButton(this);edit->setObjectName("smartTaxFieldHelp_"+id);
                 edit->setIcon(EditIcon());edit->setIconSize(QSize(18,18));edit->setFixedSize(24,24);
@@ -114,7 +118,7 @@ public:
         fieldsLayout->addLayout(grid);
         actions->setParent(this);layout->addWidget(actions);actions->show();
         auto heading=new QLabel(QStringLiteral("结果（税后年收入是扣掉社保、公积金、个税后到手的部分）："),this);
-        heading->setObjectName("salaryRaiseResultHeading");heading->setWordWrap(true);layout->addWidget(heading);
+        heading->setProperty("raiseFieldText",true);heading->setObjectName("salaryRaiseResultHeading");heading->setWordWrap(true);layout->addWidget(heading);
         result->setParent(this);result->setMinimumWidth(0);result->setMaximumWidth(QWIDGETSIZE_MAX);
         result->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
         result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -229,6 +233,7 @@ public:
         m_fitting=false;
     }
     static QString PreviewHtml(QString detail) {
+        if (!detail.isEmpty()) detail += "<p>"+SourceHoverText::definition(QStringLiteral("工资部分应纳税所得额"),QStringLiteral("工资部分应纳税所得额，注意有可能出现负数"))+"</p>";
         detail.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>.*?</h3>"),
             QRegularExpression::DotMatchesEverythingOption|QRegularExpression::CaseInsensitiveOption));
         detail.replace(QRegularExpression(QStringLiteral("<div\\s+style=['\"][^'\"]*['\"]>")),QStringLiteral("<div>"));

@@ -1,4 +1,5 @@
 #pragma once
+#include "sourcehovertext.h"
 
 #include "smarttaxengine.h"
 #include "historicaltaxcalculations.h"
@@ -342,6 +343,17 @@ private:
                     .arg(money("vat"),money("surcharge"),money("incomeTax")).arg(rate);
                 html+=QStringLiteral("<p>合计缴税：%1 元，综合税率：%2%</p><p>最终到手：%3 元</p>")
                     .arg(money("tax"),amount(gross>0?rows.value("tax")/gross*100:0),money("net"));
+
+            }
+        }
+        if (request.scenarioId=="labor" || request.scenarioId=="labor-payments") {
+            const double payments=request.scenarioId=="labor"?1:request.values.value("payments");
+            for (const auto &row : result.rows) {
+                if (row.id!="vat" || payments<=0) continue;
+                const double perPayment=(request.values.value("gross")-row.value)/payments;
+                html+="<p>"+SourceHoverText::definition(QStringLiteral("单次不含税金额"),QStringLiteral("单次不含税金额"))
+                    +QStringLiteral("：%1 元</p>").arg(perPayment,0,'f',2);
+                break;
             }
         }
         // Adapt historical dark-theme colors to the existing blue/white surface.
