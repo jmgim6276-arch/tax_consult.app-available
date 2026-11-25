@@ -3746,10 +3746,10 @@ void SmartTaxTest::sourceInfoDialog()
 {
     const QString cost = SourceInfoDialog::Html("qgthcbdlg");
     QVERIFY(cost.contains(QStringLiteral("原版历史说明")));
-    QVERIFY(cost.contains(QStringLiteral("原版提示 1")));
+    QVERIFY(cost.contains(QStringLiteral("<h3>原材料成本 ")));
     QVERIFY(cost.contains(QStringLiteral("从事生产加工或贸易的个体户")));
     const QString dividend = SourceInfoDialog::Html("qgqfhzrjsdlg");
-    QVERIFY(dividend.contains(QStringLiteral("原版提示 1")));
+    QVERIFY(dividend.contains(QStringLiteral("<h3>个人股东取得有限公司分红 ")));
     SourceInfoDialog dialog("qgthcbdlg"); dialog.show(); QTest::qWait(80);
     auto search = dialog.findChild<QLineEdit*>("sourceInfoSearch"); QVERIFY(search);
     auto body = dialog.findChild<QTextBrowser*>("sourceInfoText"); QVERIFY(body);

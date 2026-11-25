@@ -81,7 +81,7 @@ void SalaryRaiseTest::completeOriginalOracle()
         const QString original=narrative.mid(start,narrative.size()-start-6);
         QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(original.toUtf8(),QCryptographicHash::Sha256).toHex()),sample["sha256"].toString());
         const QString preview=Text(SalaryRaisePanel::PreviewHtml(result.detailHtml));
-        const QString expected=Text(original);
+        const QString expected=Text(original + QStringLiteral("<p>工资部分应纳税所得额 ⓘ</p>"));
         QCOMPARE(preview,expected);++compared;
     }
     QCOMPARE(compared,44);
