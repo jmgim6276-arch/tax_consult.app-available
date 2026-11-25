@@ -1,5 +1,5 @@
 #pragma once
-#include <QString>
+#include <QTextBrowser>
 #include <functional>
 class QPushButton;
 class QWidget;
@@ -10,5 +10,20 @@ using Document = std::function<void(const QString&, QWidget*)>;
 void Install(QWidget* scope, const Permission& allowed, const Document& document = {});
 bool Available(const QString& id);
 void Bind(QPushButton* button, const QString& id);
+class Footer : public QTextBrowser
+{
+public:
+    explicit Footer(QWidget* parent);
+    void SetScenario(const QString& scenario);
+protected:
+    void showEvent(QShowEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
+private:
+    void FitViewport();
+    void ArrangeTitles();
+    QList<QPair<QString,QString>> m_topics;
+    int m_contentWidth = -1;
+};
 void Open(const QString& id, QWidget* parent);
 }

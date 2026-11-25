@@ -1,6 +1,7 @@
 #include "qgqdlg.h"
 #include "ui_qgqdlg.h"
 #include "calculatordialogsession.h"
+#include "originalhelp.h"
 #include <QButtonGroup>
 #include <QComboBox>
 #include <QDoubleValidator>
@@ -125,6 +126,10 @@ QGQDlg::QGQDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGQDlg)
     m_mode = findChild<QComboBox*>("calculatorInput_equity-income_mode");
     m_gross = findChild<QLineEdit*>("calculatorInput_equity-income_gross");
     BuildReferenceLayout();
+    OriginalHelp::Install(this, [this] { return m_session->AllowsSmartTax(); });
+    auto originalHelp = new OriginalHelp::Footer(this);
+    ui->verticalLayout->addWidget(originalHelp);
+    originalHelp->SetScenario("equity-income");
     auto validator = new QDoubleValidator(0, 1000000000000.0, 2, m_gross);
     validator->setLocale(QLocale::c()); validator->setNotation(QDoubleValidator::StandardNotation);
     m_gross->setValidator(validator); m_gross->setMaxLength(18);
