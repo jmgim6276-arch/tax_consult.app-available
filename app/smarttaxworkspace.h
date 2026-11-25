@@ -24,6 +24,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 class QTextBrowser;
+namespace OriginalHelp { class Footer; }
 class SmartTaxCalculationThread;
 class SmartTaxRecordImportThread;
 class QTableWidget;
@@ -203,6 +204,7 @@ private:
     void UpdateInternetLaborResultGeometry();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
+    OriginalHelp::Footer* m_originalHelpFooter;
     QFrame* m_annualFrameOuter = nullptr;
     QFrame* m_annualFrameInner = nullptr;
     QLineEdit* m_search;

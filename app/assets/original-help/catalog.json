@@ -149,6 +149,7 @@
   },
   {
     "id": "0yzg",
+    "footerLink": true,
     "title": "可以0元转股的 7 种情况",
     "frames": 150,
     "sha256": "087cb4210220abc0b0c6b50d936b864645c9d08f7b1e343b7da9b419a044c3b2",
@@ -167,6 +168,7 @@
   },
   {
     "id": "bfgzzjsb",
+    "footerLink": true,
     "title": "可以给员工不发工资、只交社保吗？",
     "frames": 119,
     "sha256": "6d06025ca6267c62f16c3a928cd4d25e5e602f86edf7c525e6bea1454ccac077",
@@ -212,6 +214,7 @@
   },
   {
     "id": "bsjhg",
+    "footerLink": true,
     "title": "公司不按时完成实缴的后果是什么？",
     "frames": 106,
     "sha256": "3a3b37b75d019341c0139d2bb1bc5cb9e1f1e9d86251db6959b075542b2656eb",
@@ -230,6 +233,7 @@
   },
   {
     "id": "cygthorgs",
+    "footerLink": true,
     "title": "创业到底用个体户还是公司？",
     "frames": 141,
     "sha256": "5f21173ba150798c73d984421fd3915cc251ef522b7f1c4530480064ce6e5b4a",
@@ -248,6 +252,7 @@
   },
   {
     "id": "fhzysx",
+    "footerLink": true,
     "title": "分红的 12 个注意事项",
     "frames": 74,
     "sha256": "3f703c16f5fd24696e29499ee8a43edb3ed22db51dfe5300388850598f73fe51",
@@ -257,6 +262,7 @@
   },
   {
     "id": "gjjqzjn",
+    "footerLink": true,
     "title": "公积金是强制缴纳的吗？",
     "frames": 135,
     "sha256": "9180c16875f8bace154550d3d5bc6f213237e40ff58f54c98991cc402f28b35d",
@@ -305,6 +311,7 @@
   },
   {
     "id": "gqzrjs",
+    "footerLink": true,
     "title": "混合持股 “股权转让” 缴税情况汇总",
     "frames": 126,
     "sha256": "a42bacae680209a7594e96853911b06d22a5633e06c9527ed4be76bdf1fb7c62",
@@ -393,6 +400,7 @@
   },
   {
     "id": "gthgsjs",
+    "footerLink": true,
     "title": "查账个体户 vs 小规模公司 缴税对比",
     "frames": 264,
     "sha256": "ebb66cdd0cc7f84e8c792f3220bc9aaa738df68779e10b33a7481615fa9a035d",
@@ -402,6 +410,7 @@
   },
   {
     "id": "gthjscgs",
+    "footerLink": true,
     "title": "个体户缴税比公司还多？",
     "frames": 209,
     "sha256": "48a8beeee0241e3864011157fa7f9f8cc512149020bf1ce39a4bd3fbb7a3673d",
@@ -840,6 +849,7 @@
   },
   {
     "id": "jdsbjs",
+    "footerLink": true,
     "title": "合规降低社保基数的方法",
     "frames": 215,
     "sha256": "c71a47de8d03baa7aac955585e0f7657380c5123a06eba7c3cbf67019e1a35a9",
@@ -944,6 +954,7 @@
   },
   {
     "id": "lwbchlw",
+    "footerLink": true,
     "title": "哪些属于互联网从业人员从互联网平台取得的收入",
     "frames": 103,
     "sha256": "ff87a9b2899867a6c4c25f6c05956c95f2f9a03a7aa0f25d585174dc3da33b3b",
@@ -953,6 +964,7 @@
   },
   {
     "id": "lwbchlwss",
+    "footerLink": true,
     "title": "从互联网平台取得的收入如何预缴算税？",
     "frames": 92,
     "sha256": "593d743f655d55370ef95844a3376da7cdbbdf96f93f558d25d4d4d8d94e1337",
@@ -978,6 +990,7 @@
   },
   {
     "id": "lwbcyjqt2",
+    "footerLink": true,
     "title": "互联网从业人员取得劳务报酬计算个税的 2 个前提",
     "frames": 124,
     "sha256": "e9983f5c3c47e4c0d77602c38e05dea9fe7d3bdbbd73e3038a6d2fe9a12ac6b6",
@@ -1030,6 +1043,7 @@
   },
   {
     "id": "nxgssj",
+    "footerLink": true,
     "title": "哪些公司要完成实缴？",
     "frames": 203,
     "sha256": "1541a9cc0bcde273dbd224e9f0047777c9239df4d024b5de22fd78c7a6016c2c",
@@ -1459,6 +1473,7 @@
   },
   {
     "id": "sbbl",
+    "footerLink": true,
     "title": "社保缴纳比例",
     "frames": 155,
     "sha256": "5cec3fdbd77fa0894120c8565d37f5686345bdeb628baec5e4b0c9b63081b6ce",
@@ -1469,6 +1484,7 @@
   },
   {
     "id": "sbdj",
+    "footerLink": true,
     "title": "社保断缴的影响有哪些",
     "frames": 242,
     "sha256": "ff5a8ca4f7f51990163f50c8d584e5a33ee9e6b9a31371afd8228b8922470f0e",
@@ -1479,6 +1495,7 @@
   },
   {
     "id": "sbjs",
+    "footerLink": true,
     "title": "如何确定社保基数？社保基数一定要以实际工资为准吗？",
     "frames": 241,
     "sha256": "17c1dd6e0d2dd24e0a9c37473ff258532db2b508af52e527eb1a9f456bcde771",
@@ -1489,6 +1506,7 @@
   },
   {
     "id": "sbjshave",
+    "footerLink": true,
     "title": "哪些收入要计入社保基数",
     "frames": 278,
     "sha256": "4e336b60d6d1318ff34ff4c851bca07ec3661063dbc1536ab269ab04d3ac33da",
@@ -1499,6 +1517,7 @@
   },
   {
     "id": "sbjsnothave",
+    "footerLink": true,
     "title": "哪些收入不计入社保基数？",
     "frames": 265,
     "sha256": "311f8688abc4deaed371378bc84166b73f75c757eeb5a2ad21204e61fb0d32ad",
@@ -1509,6 +1528,7 @@
   },
   {
     "id": "sbqzjn",
+    "footerLink": true,
     "title": "社保是强制缴纳的吗？",
     "frames": 143,
     "sha256": "538f0fb5dbfffe1a14aa7c58c462c46f6aa1e920f1107dc027447bdb1325c2bf",
@@ -1528,6 +1548,7 @@
   },
   {
     "id": "scjy5dsl",
+    "footerLink": true,
     "title": "生产经营所得 5 档税率",
     "frames": 46,
     "sha256": "b9ae0d8e866586423ab9ce607a79861b8f8c7b6121ae4a018d3fa49054303c18",
@@ -1537,6 +1558,7 @@
   },
   {
     "id": "sds3dsl",
+    "footerLink": true,
     "title": "企业所得税 3 档税率",
     "frames": 126,
     "sha256": "a7adf1571d2539039b67f08bd534cab4b29d1169d769759ff9697ea7cb7c8f5a",
@@ -1556,6 +1578,7 @@
   },
   {
     "id": "sjsj",
+    "footerLink": true,
     "title": "公司注册多长时间内要完成实缴？",
     "frames": 140,
     "sha256": "f0f2b409e3a1c2dbdd1306f8dfa09bdba9fca651891b58461d8490f537fc70a3",
@@ -1634,6 +1657,7 @@
   },
   {
     "id": "zczbje",
+    "footerLink": true,
     "title": "注册资本写多少合适？",
     "frames": 133,
     "sha256": "cb43326046e5f6dd662dc6a61efc71778afbd95a8f517b8372a313cdd484d365",
@@ -1643,6 +1667,7 @@
   },
   {
     "id": "zfgzbjsb",
+    "footerLink": true,
     "title": "可以给员工只发工资、不交社保吗？",
     "frames": 123,
     "sha256": "1e28256e2040932d4b2c621a19176d92eb88bf812dff08749d66205ccc8bff99",
@@ -1671,6 +1696,7 @@
   },
   {
     "id": "zgsbvslhjysb",
+    "footerLink": true,
     "title": "职工社保和灵活就业社保的区别有哪些",
     "frames": 194,
     "sha256": "1afa79276babdda62d4846ff8d1dc0f954124a4132362b2e35fc6cd275e032b8",
@@ -1681,6 +1707,7 @@
   },
   {
     "id": "zrzysx",
+    "footerLink": true,
     "title": "股权转让的 10 个注意事项",
     "frames": 60,
     "sha256": "06a7b1d8185ddfae11e5503c723e2bd67a6903c6b2a01ba2f3fe1a376b057152",

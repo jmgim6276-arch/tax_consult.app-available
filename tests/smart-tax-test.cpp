@@ -16,6 +16,7 @@
 #include "monthlypayrollpanel.h"
 #include "capitalreductionpanel.h"
 #include "mainwindow.h"
+#include "adaptivewindow.h"
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
 #include "fileslotwidget.h"
@@ -285,6 +286,8 @@ private slots:
     void originalHelpEntrances();
     void originalHelpResources();
     void originalHelpScenarioLinks();
+    void originalHelpFooters();
+    void originalHelpTemplateColors();
     void closureTutorialAndImport();
     void annualInlineResult();
     void annualAdjustedDeductions();
@@ -1573,6 +1576,195 @@ void SmartTaxTest::closureTutorialAndImport()
     QVERIFY(!workspace.findChild<QDialog*>("originalHelp_xzbb"));
 }
 
+static bool RendersLinkBlue(QWidget* widget, const QRect& area = QRect())
+{
+    if (qobject_cast<QPushButton*>(widget) &&
+        widget->palette().color(QPalette::Active, QPalette::ButtonText) != QColor("#1768B3")) return false;
+    const QRect textArea = area.isValid() ? area : widget->rect().adjusted(3, 2, -3, -2);
+    const auto image = widget->grab(textArea).toImage().convertToFormat(QImage::Format_RGB32);
+    for (int y = 0; y < image.height(); ++y) {
+        const auto row = reinterpret_cast<const QRgb*>(image.constScanLine(y));
+        for (int x = 0; x < image.width(); ++x)
+            if (row[x] == qRgb(23, 104, 179)) return true;
+    }
+    return false;
+}
+
+void SmartTaxTest::originalHelpTemplateColors()
+{
+    QWidget scope;
+    OriginalHelp::Install(&scope, [] { return true; });
+    QFile file(":/original-help/catalog.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    int documents = 0;
+    for (const auto& item : QJsonDocument::fromJson(file.readAll()).array()) {
+        const auto row = item.toObject();
+        bool hasDocuments = false;
+        for (const auto& spot : row.value("spots").toArray())
+            if (spot.toObject().contains("document")) hasDocuments = true;
+        if (!hasDocuments) continue;
+        const auto id = row.value("id").toString();
+        OriginalHelp::Open(id, &scope);
+        auto dialog = scope.findChild<QDialog*>("originalHelp_" + id);
+        QVERIFY(dialog);
+        if (auto movie = dialog->findChild<QMovie*>("originalHelpMovie")) {
+            movie->setPaused(true);
+            while (movie->currentFrameNumber() < movie->frameCount() - 1) QVERIFY(movie->jumpToNextFrame());
+        }
+        QCoreApplication::processEvents();
+        for (auto button : dialog->findChildren<QPushButton*>()) {
+            if (button->property("documentId").toString().isEmpty()) continue;
+            QVERIFY2(button->isVisible() && RendersLinkBlue(button), qPrintable(id + "/" + button->text()));
+            ++documents;
+        }
+        dialog->close();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    }
+    QCOMPARE(documents, 22);
+}
+
+static void ScrollToPoint(QWidget* target, const QPoint& point)
+{
+    for (auto ancestor = target->parentWidget(); ancestor; ancestor = ancestor->parentWidget()) {
+        if (auto area = qobject_cast<QScrollArea*>(ancestor)) {
+            const auto relative = target->mapTo(area->widget(), point);
+            area->ensureVisible(relative.x(), relative.y(), 8, 8);
+        }
+    }
+}
+
+void SmartTaxTest::originalHelpFooters()
+{
+    const QMap<QString, QString> expected = {
+        {"equity-income", "0yzg fhzysx gqzrjs scjy5dsl sds3dsl zrzysx"},
+        {"retirement-age", "bfgzzjsb gjjqzjn jdsbjs sbbl sbdj sbjs sbjshave sbjsnothave sbqzjn zfgzbjsb zgsbvslhjysb"},
+        {"capital-assessment", "bsjhg nxgssj sjsj zczbje"},
+        {"individual-company", "cygthorgs gthgsjs gthjscgs"},
+        {"internet-labor", "lwbchlw lwbchlwss lwbcyjqt2"}
+    };
+    AdaptiveWindow::Policy displayPolicy(qApp);
+    MainWindow window;
+    window.resize(1248, 828);
+    window.show();
+    auto menu = window.findChild<QListWidget*>("moduleList");
+    menu->setCurrentRow(ModuleRow(menu,"smart-tax"));
+    auto workspace = window.findChild<SmartTaxWorkspace*>();
+    auto scroll = qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());
+    QVERIFY(scroll);
+    const QString capture = QString::fromLocal8Bit(qgetenv("SYY_ORIGINAL_FOOTER_CAPTURE"));
+    QSet<QString> opened;
+    const QStringList routes = {"retirement-age","pension","capital-assessment","individual-company",
+                                "internet-labor","equity-income","equity-card","dividend"};
+    for (const auto& route : routes) {
+        QWidget* page = workspace;
+        QString group = route;
+        if (route == "equity-card" || route == "dividend") {
+            if (route == "dividend") QVERIFY(workspace->OpenScenario("dividend"));
+            workspace->ShowHome();
+            auto grid = workspace->findChild<QWidget*>("smartTaxCategoryGrid");
+            QPushButton* card = nullptr;
+            for (auto item : grid->findChildren<QPushButton*>())
+                if (item->property("scenarioIds").toStringList().contains("equity-income")) card = item;
+            QVERIFY(card);
+            scroll->ensureWidgetVisible(card);
+            QTest::mouseClick(card, Qt::LeftButton);
+            page = window.findChild<QDialog*>("qgqDialog");
+            QVERIFY(page && page->isVisible());
+            group = "equity-income";
+        } else {
+            QVERIFY(workspace->OpenScenario(route));
+            if (route == "pension") group = "retirement-age";
+        }
+        QTest::qWait(120);
+        auto footer = page->findChild<QTextBrowser*>("originalHelpFooter");
+        QVERIFY(footer && footer->isVisible());
+        if (page == workspace)
+            QVERIFY(workspace->findChild<QWidget*>("smartTaxDetail")->geometry().bottom() < footer->y());
+        else
+            QVERIFY(page->findChild<QTabWidget*>()->geometry().bottom() < footer->y());
+        const auto doc = footer->document();
+        const auto ids = expected.value(group).split(' ');
+        QStringList clicked;
+        for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+            for (auto it = block.begin(); !it.atEnd(); ++it) {
+                const auto fragment = it.fragment();
+                const auto id = fragment.charFormat().anchorHref();
+                if (id.isEmpty()) continue;
+                QCOMPARE(fragment.charFormat().foreground().color(), QColor("#1768B3"));
+                QVERIFY(fragment.charFormat().fontUnderline());
+                QTextCursor cursor(doc);
+                cursor.setPosition(fragment.position());
+                const QRect start = footer->cursorRect(cursor);
+                QPoint point = start.center() + QPoint(2,0);
+                cursor.setPosition(fragment.position() + fragment.length() - 1);
+                const auto end = footer->cursorRect(cursor).center() + QPoint(2,0);
+                QVERIFY2(footer->viewport()->rect().contains(end), qPrintable(route + "/" + id));
+                if (QFontMetricsF(doc->defaultFont()).width(fragment.text()) + 2 * doc->documentMargin()
+                    <= footer->viewport()->width())
+                    QCOMPARE(start.center().y(), end.y());
+                QCOMPARE(footer->anchorAt(end), id);
+                QTRY_VERIFY_WITH_TIMEOUT(([&] {
+                    ScrollToPoint(footer->viewport(), point);
+                    return window.childAt(window.mapFromGlobal(footer->viewport()->mapToGlobal(point))) == footer->viewport();
+                })(), 2000);
+                for (auto ancestor = footer->parentWidget(); ancestor; ancestor = ancestor->parentWidget())
+                    if (auto area = qobject_cast<QScrollArea*>(ancestor))
+                        QVERIFY(footer->width() <= area->viewport()->width());
+                QCOMPARE(footer->anchorAt(point), id);
+                QVERIFY2(RendersLinkBlue(footer->viewport(), QRect(start.topLeft(), QSize(18,start.height()))),
+                         qPrintable(route + "/" + id));
+                if (clicked.isEmpty() && !capture.isEmpty()) {
+                    ScrollToPoint(footer->viewport(), footer->viewport()->rect().bottomLeft());
+                    ScrollToPoint(footer->viewport(), point);
+                    QVERIFY(window.grab().save(capture + "/" + route + ".png"));
+                    QVERIFY(footer->grab().save(capture + "/" + route + "-links.png"));
+                }
+                QTest::mouseClick(footer->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+                auto dialog = page->findChild<QDialog*>("originalHelp_" + id);
+                QVERIFY2(dialog && dialog->isVisible(), qPrintable(route + "/" + id));
+                QCOMPARE(dialog->windowTitle(), fragment.text());
+                auto movie = dialog->findChild<QMovie*>("originalHelpMovie");
+                QVERIFY(movie && movie->isValid());
+                QCOMPARE(QFileInfo(movie->fileName()).baseName(), id);
+                QCOMPARE(movie->speed(), 100);
+                QTRY_VERIFY(movie->currentFrameNumber() > 0);
+                if (clicked.isEmpty() && !capture.isEmpty())
+                    QVERIFY(dialog->grab().save(capture + "/" + route + "-playing.png"));
+                dialog->close();
+                QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+                clicked.append(id);
+                opened.insert(id);
+            }
+        }
+        QCOMPARE(clicked, ids);
+        const QMap<QString,QString> actions = {
+            {"retirement-age","retirementCalculateAge"},{"pension","retirementCalculatePension"},
+            {"capital-assessment","capitalAssessmentCalculate"},{"individual-company","primaryButton"},
+            {"internet-labor","internetLaborCalculateMonthly"},{"equity-income","primaryButton"},
+            {"equity-card","calculatorCalculate_equity-income"},{"dividend","calculatorCalculate_equity-income"}};
+        QPushButton* action = nullptr;
+        for (auto button : page->findChildren<QPushButton*>(actions.value(route)))
+            if (button->isVisible() && button->isEnabled()) { action = button; break; }
+        QVERIFY2(action, qPrintable(route));
+        const auto center = action->rect().center();
+        ScrollToPoint(action, center);
+        QCOMPARE(window.childAt(window.mapFromGlobal(action->mapToGlobal(center))), action);
+        QSignalSpy pressed(action, &QPushButton::pressed);
+        QTest::mousePress(action, Qt::LeftButton, Qt::NoModifier, center);
+        QTest::mouseRelease(action, Qt::LeftButton, Qt::NoModifier, QPoint(-5,-5));
+        QCOMPARE(pressed.count(), 1);
+        qInfo() << "Footer links played" << route << clicked << "viewport" << footer->viewport()->size()
+                << "DPR" << footer->devicePixelRatioF();
+        if (route == "equity-card" || route == "dividend") static_cast<QDialog*>(page)->reject();
+        if (route == "retirement-age") window.resize(980, 700);
+    }
+    QCOMPARE(opened.size(), 27);
+    workspace->ShowHome();
+    QVERIFY(workspace->findChild<QTextBrowser*>("originalHelpFooter")->isHidden());
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->findChild<QTextBrowser*>("originalHelpFooter")->isHidden());
+}
+
 void SmartTaxTest::originalHelpScenarioLinks()
 {
     SmartTaxWorkspace workspace;
@@ -1585,6 +1777,7 @@ void SmartTaxTest::originalHelpScenarioLinks()
         for (auto page:row.toObject().value("pages").toArray()) pages.insert(page.toString());
     QJsonObject audit;
     int links=0;
+    QStringList unexpectedColors;
     for (const auto& page:pages) {
         if (!workspace.OpenScenario(page)) continue;
         QCoreApplication::processEvents();
@@ -1595,6 +1788,7 @@ void SmartTaxTest::originalHelpScenarioLinks()
             controls.append(QJsonObject{{"name",button->objectName()},{"text",button->text()},{"id",id}});
             if (id.isEmpty()) continue;
             QVERIFY2(button->isEnabled(),qPrintable(page+"/"+id));
+            if (!RendersLinkBlue(button)) unexpectedColors << page+"/"+id+"/"+button->objectName();
             button->click();
             auto dialog=workspace.findChild<QDialog*>("originalHelp_"+id);
             QVERIFY2(dialog && dialog->isVisible(),qPrintable(page+"/"+id));
@@ -1611,6 +1805,7 @@ void SmartTaxTest::originalHelpScenarioLinks()
         file.write(QJsonDocument(audit).toJson());
     }
     qInfo()<<"Original help links exercised"<<links<<"across"<<audit.size()<<"pages";
+    QVERIFY2(unexpectedColors.isEmpty(),qPrintable(unexpectedColors.join(", ")));
     QVERIFY(links>=60);
 }
 

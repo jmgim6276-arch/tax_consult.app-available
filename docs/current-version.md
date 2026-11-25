@@ -27,6 +27,12 @@
 
 候选使用 1123 Qt 5.9 / MinGW Release 业务版及 #224 全部资料，存放于 `CaishuiDev/evidence/original-help-buttons-1125/candidate`。可复跑测试为 `closureTutorialAndImport`、`sourceInfoDialog` 和 `originalHelpScenarioLinks`。下一步由协调方复验注销页双入口及说明栏移除，再与其他模块整合。运行回退可用 #224 独立候选。
 
+### 算税页面底部原版动图（11 月 25 日续）
+
+检查点 `checkpoint/20261125-original-help-links`，源码起点与回退为 `45b01040a61861b92c36c521c4c2c60b14de8a55`（#225）。股权所得、退休与养老金、股东出资、个体户与公司缴税对比、互联网平台劳务报酬五组业务资料共 27 项。页面底部按原题显示可换行的蓝色文字，企业注销教程继续位于导入提示下方。[28 项入口清单](original-help-missing-1125.md)
+
+模块候选与缩放验收记录位于 `CaishuiDev/evidence/original-help-links-1125`。可复跑 `originalHelpFooters`、`originalHelpScenarioLinks`、`originalHelpTemplateColors` 和 `closureTutorialAndImport`。下一步由协调方复验整合包。
+
 ## 2026-11-20 窗口恢复测试版 2.0.0.1121
 
 基于报表修复源码 9e1042f57172c3ecfce412ed637abe4af667c675，回退使用桌面 1120 报表修复包。检查点 `checkpoint/20261120-window-recovery-1121`。[Issue149](https://github.com/jmgim6276-arch/caishui-suiyue/issues/149) 跟踪窗口找回和卡死恢复。本机独立进程测试覆盖隐藏、最小化、模态、无窗口移交、卡死及手动强制重开。1120 进程沿用旧通信协议，无法正常交接时需用户点击强制重开。客户故障机复测待验。

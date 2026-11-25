@@ -10,7 +10,10 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QTextDocument>
+#include <QAbstractTextDocumentLayout>
+#include <QtMath>
 #include <QSlider>
+#include <QScrollArea>
 #include <QMovie>
 #include <QPainter>
 #include <QPushButton>
@@ -96,7 +99,7 @@ public:
                 button->setProperty("documentId",doc);
                 button->setAccessibleName(spot.value("label").toString());
                 button->setCursor(Qt::PointingHandCursor);
-                button->setStyleSheet("QPushButton{color:#2446a4;border:0;background:transparent;text-decoration:underline;text-align:left;padding:0;}");
+                button->setStyleSheet("QPushButton{color:#1768B3;border:0;background:transparent;text-decoration:underline;text-align:left;padding:0;}");
                 connect(button, &QPushButton::clicked, this, [openDocument,doc,button] { if (openDocument) openDocument(doc,button->window()); });
             } else {
                 const bool question = spot.value("label").toString() == "?";
@@ -213,8 +216,110 @@ void OriginalHelp::Bind(QPushButton* button, const QString& id)
     button->setToolTip(Catalog().value(id).value("title").toString());
     button->setAccessibleDescription(button->toolTip());
     button->setCursor(Qt::PointingHandCursor);
-    button->setStyleSheet(button->styleSheet()+QStringLiteral(" QPushButton:enabled{color:#1768B3;text-decoration:underline;}"));
+    QString style = button->styleSheet();
+    if (!style.isEmpty() && !style.contains('{')) style = "QPushButton{" + style + "}";
+    button->setStyleSheet(style + QStringLiteral(" QPushButton:enabled{color:#1768B3;text-decoration:underline;}"));
     QObject::connect(button,&QPushButton::clicked,button,[button,id] { Open(id,button); });
+}
+
+OriginalHelp::Footer::Footer(QWidget* parent) : QTextBrowser(parent)
+{
+    setObjectName("originalHelpFooter");
+    setAccessibleName(QStringLiteral("原版动图"));
+    setStyleSheet("QTextBrowser#originalHelpFooter{background:transparent;border:0;padding:0;}");
+    setFrameShape(QFrame::NoFrame);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    setOpenLinks(false);
+    setFocusPolicy(Qt::StrongFocus);
+    setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+    QFont linkFont(QStringLiteral("Microsoft YaHei UI"));
+    linkFont.setPixelSize(13);
+    setFont(linkFont);
+    document()->setDocumentMargin(5);
+    connect(document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged,
+            this, [this](const QSizeF& size) { setFixedHeight(qCeil(size.height())); });
+    connect(this, &QTextBrowser::anchorClicked, this, [this](const QUrl& url) { Open(url.toString(), this); });
+    hide();
+}
+
+void OriginalHelp::Footer::SetScenario(const QString& scenario)
+{
+    const QString page = scenario == "dividend" ? QStringLiteral("equity-income") : scenario;
+    m_topics.clear();
+    for (const auto& row : Catalog()) {
+        if (!row.value("footerLink").toBool() || !row.value("pages").toArray().contains(page)) continue;
+        const QString id = row.value("id").toString();
+        if (Available(id)) m_topics.append(qMakePair(id, row.value("title").toString()));
+    }
+    m_contentWidth = -1;
+    ArrangeTitles();
+    setVisible(!m_topics.isEmpty());
+}
+
+void OriginalHelp::Footer::ArrangeTitles()
+{
+    const int width = qMax(1, viewport()->width() - qCeil(2 * document()->documentMargin()));
+    if (width == m_contentWidth) return;
+    m_contentWidth = width;
+    clear();
+    QTextCursor cursor(document());
+    QTextCharFormat link;
+    link.setAnchor(true);
+    link.setFontUnderline(true);
+    link.setForeground(QColor("#1768B3"));
+    const QFontMetricsF metrics(document()->defaultFont());
+    const QString space(2, QChar(0x3000));
+    const qreal gap = metrics.width(space);
+    qreal used = 0;
+    for (const auto& topic : m_topics) {
+        const qreal titleWidth = metrics.width(topic.second);
+        if (used > 0) {
+            if (used + gap + titleWidth > width) {
+                cursor.insertBlock();
+                used = 0;
+            } else {
+                cursor.insertText(space, QTextCharFormat());
+                used += gap;
+            }
+        }
+        link.setAnchorHref(topic.first);
+        cursor.insertText(topic.second, link);
+        used += titleWidth;
+    }
+}
+
+void OriginalHelp::Footer::resizeEvent(QResizeEvent* event)
+{
+    QTextBrowser::resizeEvent(event);
+    ArrangeTitles();
+}
+
+void OriginalHelp::Footer::showEvent(QShowEvent* event)
+{
+    QTextBrowser::showEvent(event);
+    for (auto ancestor = parentWidget(); ancestor; ancestor = ancestor->parentWidget())
+        if (auto scroll = qobject_cast<QScrollArea*>(ancestor)) scroll->viewport()->installEventFilter(this);
+    FitViewport();
+}
+
+bool OriginalHelp::Footer::eventFilter(QObject* watched, QEvent* event)
+{
+    if (event->type() == QEvent::Resize && watched != viewport()) FitViewport();
+    return QTextBrowser::eventFilter(watched, event);
+}
+
+void OriginalHelp::Footer::FitViewport()
+{
+    // The recording-based form may span multiple horizontal scroll areas.
+    int available = QWIDGETSIZE_MAX;
+    for (auto ancestor = parentWidget(); ancestor; ancestor = ancestor->parentWidget())
+        if (auto scroll = qobject_cast<QScrollArea*>(ancestor))
+            available = qMin(available, scroll->viewport()->width());
+    if (available == QWIDGETSIZE_MAX || !parentWidget()->layout()) return;
+    const auto margins = parentWidget()->layout()->contentsMargins();
+    setMaximumWidth(qMax(1, available - margins.left() - margins.right()));
 }
 
 void OriginalHelp::Open(const QString& id, QWidget* parent)

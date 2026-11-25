@@ -11,6 +11,7 @@ public:
     CalculatorDialogSession(QTabWidget* tabs,const QStringList& scenarios,QObject* parent);
     ~CalculatorDialogSession();
     void SetAuthorization(WorkAuthorization* authorization);
+    bool AllowsSmartTax() const;
     void CancelPending();
     bool Activate(const QString& scenario);
     void SetValues(const QString& scenario,const QMap<QString,double>& values);

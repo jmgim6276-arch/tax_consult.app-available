@@ -1072,6 +1072,8 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
         });
     m_detail=new QWidget(this); m_detail->setObjectName("smartTaxDetail");
     pages->addWidget(m_detail,1);
+    m_originalHelpFooter=new OriginalHelp::Footer(this);
+    pages->addWidget(m_originalHelpFooter);
     m_annualFrameOuter=new QFrame(m_detail);
     m_annualFrameOuter->setObjectName("annualFrameOuter");
     m_annualFrameOuter->setStyleSheet(QStringLiteral("QFrame#annualFrameOuter{background:transparent;border:1px solid #C7D9EE;}"));
@@ -1504,6 +1506,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     else if(id=="capital-reduction" && m_capitalReductionPanel)ShowCapitalReductionPanel();
     else if(id=="annual-planning" && !m_resultHtml.isEmpty())
         setMinimumHeight(m_detail->minimumHeight()+20);
+    m_originalHelpFooter->SetScenario(id);
     RecordRecent(id);
     if(id=="capital-assessment" && m_capitalPanel)m_capitalPanel->Amount()->setFocus(Qt::OtherFocusReason);
     else if(id=="procurement" && m_procurementPanel)m_procurementPanel->findChild<QTableWidget*>("procurementNoSaleTable")->setFocus(Qt::OtherFocusReason);
@@ -1589,6 +1592,7 @@ void SmartTaxWorkspace::ShowCategories()
     if(m_monthlyPanel)m_monthlyPanel->SetActive(false);
     if(m_capitalReductionPanel)m_capitalReductionPanel->SetActive(false);
     setMinimumHeight(0);
+    m_originalHelpFooter->hide();
     m_detail->hide(); m_home->show(); FilterCategories();
     emit ScenarioChanged(QString());
     QWidget* target=m_categoryIndex>=0 && !m_categoryButtons[m_categoryIndex]->isHidden()
