@@ -5,11 +5,13 @@
 ## 交互与验收
 
 - 第一批 32 个现有入口复用 24 个 GIF 与 3 张 PNG。单独计税保留三处红框。两种解除劳动合同流程提供悬停注释和原模板下载。六张有标注的图共 51 处注释和 22 个保存模板链接，模板按文档内容和合同库 ID 匹配。
-- 43 个算税场景共实点 124 处本轮标记的可见入口（65 种素材，含 3 张 PNG）。数据由 Qt 测试 originalHelpScenarioLinks 从真实按钮采集。已有的专用算税播放器另列。
+- 11 月 25 日在 43 个算税场景实点 125 处已标记的可见入口（66 种素材，含 3 张 PNG）。其中新增企业注销教程 1 处。数据由 Qt 测试 originalHelpScenarioLinks 从真实按钮采集。已撤下的五个白色说明按钮分别为「工资与劳务差异」「工资组成」「个体户成本说明」「减资流程动图」「混合持股分红汇总」。已有的专用算税播放器另列。
 - “多地领收入 → 劳务报酬8项证据链”沿用原 dcsb 按钮指向 lwbczjl。查账征收保留已知文字和五档税率弹窗。智能排版依约跳过。
 - 已知带重播图标的对话框播一次后停在末帧，按原图标重新播放。录屏可暂停或定位。其余未实证的通用动画按文件循环字段播放。逐帧时长源于原 GIF；实际绘制还受系统计时影响。
 - 四个补偿金动画此前已由专用播放器加载。入职与工资合规等下载图已恢复原始悬停文字，当前选择另存为即可保留模板副本。
 - 财务指标与报告按钮采用原 GIF，指标数值、说明、禁用态和生成动作沿用现有业务控件。已有配置优先于登录页的 kxcz 后备图。账号版没有已核实的独立加载窗口，其余品牌的启动条件待核对。
+
+[上轮 28 个原版动图及本轮处理结果](original-help-missing-1125.md)
 
 ## 逐份媒体与入口
 
@@ -53,7 +55,7 @@
 | `dejjf` · 超大额居间费如何处理？ | qjjfdlg.cpp · dejjf (L2131) | 既有专用播放器 · 超大居间费如何处理 | 262 / 30 / 0 |
 | `fhzysx` · 分红的 12 个注意事项 | qgqdlg.cpp · fhzysx (L1464) | equity-income · 股权所得当前页及独立股权计算表单只展示测算选项、结果与通用帮助。 此项无对应独立按钮。 | 74 / 30 / 0 |
 | `gjjqzjn` · 公积金是强制缴纳的吗？ | qyljdlg.cpp · gjjqzjn (L1079) | retirement-age、pension · 当前退休与养老金界面显示地区选择、测算和导出。 此项无对应独立按钮。 | 135 / 30 / 0 |
-| `gqfhjs` · 混合持股 “分红” 缴税情况汇总 | qgqdlg.cpp · fhzrjs (L1409) | 既有专用播放器 · 混合持股分红说明 | 100 / 30 / 0 |
+| `gqfhjs` · 混合持股 “分红” 缴税情况汇总 | qgqdlg.cpp · fhzrjs (L1409) | 11 月 25 日按用户要求撤下白色「混合持股分红汇总」按钮，原素材随包保留 | 100 / 30 / 0 |
 | `gqgg` · 什么叫股权杠杆 | qgqsjdlg.cpp · gqgg (L704) | equity-structure → 股权杠杆指什么? | 311 / 30 / 0 |
 | `gqsjywt` · 有问题的 6 类股权设计 | qgqsjdlg.cpp · 5wt (L709) | equity-structure → 存在问题的6种股权设计模式 | 121 / 30 / 0 |
 | `gqsmx` · 股权的 9 条生命线 | qgqsjdlg.cpp · gqbl (L699) | equity-structure → 股权9条生命线 | 95 / 30 / 0 |
@@ -81,7 +83,7 @@
 | `gzlwbclower` · 工资和劳务报酬，哪个更省个税？为什么说劳务报酬相当于打 8 折？ | qgsdbcsdlg.cpp · gzlwbclower (L775)、qlwbcdlg.cpp · gzlwbclower (L1313) | income-forms → 工资和劳务报酬哪个更省税?；labor → 工资和劳务报酬哪个更省税；labor-net → 工资和劳务报酬哪个更省税；labor-payments → 工资和劳务报酬哪个更省税；labor-settlement → 工资和劳务报酬哪个更省税；personal-business → 工资和劳务报酬哪个更省税；personal-business-net → 工资和劳务报酬哪个更省税 | 263 / 30 / 0 |
 | `gzss` · 工资个税计算方式 | qgscsdlg.cpp · gzjs (L892)、qgzchdlg.cpp · gz (L1088) | annual-planning → 工资个税如何计算；salary → 工资个税如何计算 | 155 / 30 / 0 |
 | `gzvslwbc` · “工资”对比“劳务报酬”的 6 大差异 | qgsdbcsdlg.cpp · gzvslwbc (L781)、qgzchmultidlg.cpp · gzvslwbc (L581)、qlwbcdlg.cpp · gzvslwbc (L1307) | income-forms → 工资和劳务报酬6大差异；labor → 工资和劳务报酬6大差异；labor-net → 工资和劳务报酬6大差异；labor-payments → 工资和劳务报酬6大差异；labor-settlement → 工资和劳务报酬6大差异；multi-source-income → 工资和劳务报酬6大差异；personal-business → 工资和劳务报酬6大差异；personal-business-net → 工资和劳务报酬6大差异 | 91 / 30 / 0 |
-| `gzzc` · 工资收入的 6 个部分 | qgscsdlg.cpp · srzc (L944)、qgzchdlg.cpp · sr (L1107) | 既有专用播放器 · 工资组成说明 | 342 / 30 / 0 |
+| `gzzc` · 工资收入的 6 个部分 | qgscsdlg.cpp · srzc (L944)、qgzchdlg.cpp · sr (L1107) | 11 月 25 日按用户要求撤下白色「工资组成」按钮，原素材随包保留 | 342 / 30 / 0 |
 | `gzzjl` · 发工资的 8 个证据链 | qgzchdrdlg.cpp · gzzjl (L1176) | people-planning → 发工资的8个证据链 | 160 / 30 / 0 |
 | `hdvscz` · 个体户 核定和查账的 4 大差异 | qgthdlg.cpp · hdvscz (L1619) | individual-books → 核定与查账差异；individual-fixed → 核定与查账差异；individual-levy → 核定与查账差异；individual-profit → 核定与查账差异 | 174 / 30 / 0 |
 | `hdzcz` · 个体户核定转查账的 5 个坑 | qgthdlg.cpp · hdzcz (L1624) | individual-books → 核定转查账；individual-fixed → 核定转查账；individual-levy → 核定转查账；individual-profit → 核定转查账 | 97 / 30 / 0 |
@@ -129,7 +131,7 @@
 | `sjsj` · 公司注册多长时间内要完成实缴？ | qczdlg.cpp · sjsj (L558) | capital-assessment · 出资测算现有一项综合资料“注册资金出资方式以及实缴、认缴的风险”。 此项无对应独立按钮。 | 140 / 30 / 0 |
 | `wsjjk` · 企业未实缴，对借款利息支出税前扣除的影响 | qjklxdlg.cpp · wsjyx (L1024) | loan-corporate → 企业未实缴对利息支出税前扣除的影响；loan-personal → 企业未实缴对利息支出税前扣除的影响 | 151 / 30 / 0 |
 | `xwqyzqfp` · 小微企业（企业所得税税率5%）赚的钱，如何在老板收入和利润之间分配 | qlblgzdlg.cpp · xwqyzqfp (L387) | boss-income → 小微企业赚的钱如何分配? | 74 / 30 / 0 |
-| `xzbb` · 如何在电子税局下载财务报表 | qzxnewdlg.cpp · down (L1114) | company-closure · 现有导入资产负债表、注销流程、财务指标及清偿顺序控件。 此项无对应独立按钮。 | 197 / 70 / 0 |
+| `xzbb` · 如何在电子税局下载财务报表 | qzxnewdlg.cpp · down (L1114) | company-closure → 资产负债表导入提示下方「如何在电子税局下载财务报表」（11 月 25 日恢复）。 | 197 / 70 / 0 |
 | `ybqyzqfp` · 一般企业（企业所得税税率25%）赚的钱，如何在老板收入和利润之间分配 | qlblgzdlg.cpp · ybqyzqfp (L392) | boss-income → 一般企业赚的钱如何分配? | 70 / 30 / 0 |
 | `ybrvsxgm` · 一般纳税人(一般人) 和 小规模纳税人的 6 大区别 | qkpjddlg.cpp · ybrvsxgm (L886)、qkpjsdlg.cpp · ybrvsxgm (L776) | invoice-general → 一般纳税人和小规模的区别；invoice-small → 一般纳税人和小规模的区别；invoice-uplift → 一般纳税人和小规模的区别 | 70 / 30 / 0 |
 | `ybrzzssl` · 一般纳税人增值税税率 | qkgsdlg.cpp · ybrzzssl (L1438) | business-entity → 一般纳税人增值税税率 | 461 / 30 / 0 |
