@@ -1,6 +1,7 @@
 #include "dialogs/originalhelp.h"
 #include "smarttaxworkspace.h"
 #include "dialogs/businesscontractdialog.h"
+#include "fieldicons.h"
 #include "sourcehover.h"
 #include "affiliationpanel.h"
 #include "loaninterestpanel.h"
@@ -687,47 +688,6 @@ QString Amount(double value)
     return QLocale(QLocale::English).toString(std::abs(value)<0.0005 ? 0 : value,'f',2);
 }
 
-QIcon PeopleFieldIcon()
-{
-    QPixmap pixmap(40,40);
-    pixmap.setDevicePixelRatio(2);
-    pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing);
-    // The painter already accounts for the pixmap's device pixel ratio.
-    painter.setPen(QPen(QColor("#37668F"),1.5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
-    painter.setBrush(Qt::NoBrush);
-    painter.drawRoundedRect(QRectF(2.5,2.5,11,14),1.5,1.5);
-    painter.drawLine(QPointF(5,6),QPointF(10,6));
-    painter.drawLine(QPointF(5,9),QPointF(8,9));
-    painter.drawLine(QPointF(10,15),QPointF(17,8));
-    painter.drawLine(QPointF(11.5,16.5),QPointF(18.5,9.5));
-    painter.drawLine(QPointF(10,15),QPointF(11.5,16.5));
-    return QIcon(pixmap);
-}
-QIcon AnnualFieldIcon(bool edit)
-{
-    QPixmap pixmap(40,40);
-    pixmap.setDevicePixelRatio(2);
-    pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(QPen(QColor("#37668F"),1.5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
-    painter.setBrush(Qt::NoBrush);
-    if(edit) {
-        painter.drawRoundedRect(QRectF(2.5,2.5,11,14),1.5,1.5);
-        painter.drawLine(QPointF(5,6),QPointF(10,6));
-        painter.drawLine(QPointF(5,9),QPointF(8,9));
-        painter.drawLine(QPointF(10,15),QPointF(17,8));
-        painter.drawLine(QPointF(11.5,16.5),QPointF(18.5,9.5));
-        painter.drawLine(QPointF(10,15),QPointF(11.5,16.5));
-    } else {
-        painter.drawEllipse(QRectF(2.5,2.5,15,15));
-        QFont font=painter.font();font.setPixelSize(13);font.setBold(true);painter.setFont(font);
-        painter.drawText(QRectF(2.5,2,15,16),Qt::AlignCenter,QStringLiteral("?"));
-    }
-    return QIcon(pixmap);
-}
 QString SampleFieldLabel(const QString& scenarioId,const SmartTaxField& field)
 {
     if(scenarioId=="invoice-uplift") {
@@ -1291,7 +1251,6 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     bodyLine->addWidget(m_bodyLead); bodyLine->addWidget(body,1); bodyLine->addWidget(m_bodyTrail);
     m_salaryPanel=new SalaryMeasurementPanel(m_detail);
     m_salaryPanel->authorized=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
-    m_salaryPanel->openArticle=[this](const QString& id){OpenLibraryArticle(id);};
     m_salaryPanel->resultChanged=[this](const QString& html){
         if(CurrentScenario().id!="salary")return;
         m_resultHtml=html;m_result->setHtml(html);
@@ -2907,14 +2866,14 @@ void SmartTaxWorkspace::ChangeScenario()
             (f.id=="social" || f.id=="special");
         const bool intermediaryDeduction=scenario.id=="intermediary" && f.id=="special";
         const bool intermediarySocial=scenario.id=="intermediary" && f.id=="social";
-        if(!companyClosure && scenario.id!="invoice-uplift" && !dualVat && scenario.id!="property-sale" && (scenario.id!="intermediary" || intermediaryDeduction || intermediarySocial) &&
+        if(!companyClosure && scenario.id!="boss-income" && scenario.id!="invoice-uplift" && !dualVat && scenario.id!="property-sale" && (scenario.id!="intermediary" || intermediaryDeduction || intermediarySocial) &&
             (scenario.id!="annual-planning" || annualFieldAction) &&
             (scenario.id!="income-forms" || incomeFormsFieldAction) &&
             (scenario.id!="people-planning" || peopleFieldAction) &&
             (scenario.id!="internet-labor" || internetLaborFieldAction)) {
             auto help=new QToolButton(cell);help->setText("?");help->setObjectName("smartTaxFieldHelp_"+f.id);
             if(intermediaryDeduction || intermediarySocial) {
-                help->setText(QString());help->setIcon(AnnualFieldIcon(true));
+                help->setText(QString());help->setIcon(FieldIcons::edit());
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
                 help->setAccessibleName(intermediarySocial?QStringLiteral("编辑每月社保公积金"):QStringLiteral("编辑月度专项附加扣除"));
@@ -2923,7 +2882,7 @@ void SmartTaxWorkspace::ChangeScenario()
                     &SmartTaxWorkspace::OpenIntermediarySocialContribution:&SmartTaxWorkspace::OpenIntermediaryDeductionItems);
                 if(intermediaryDeduction)connect(qobject_cast<QLineEdit*>(input),&QLineEdit::textEdited,this,[this](){m_intermediaryDeductions=DeductionSnapshot();});
             } else if(internetLaborFieldAction) {
-                help->setText(QString());help->setIcon(AnnualFieldIcon(true));
+                help->setText(QString());help->setIcon(FieldIcons::edit());
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
                 help->setAccessibleName(QStringLiteral("编辑")+f.label);
@@ -2938,7 +2897,7 @@ void SmartTaxWorkspace::ChangeScenario()
                     m_internetLaborDeductions=DeductionSnapshot();
                 });
             } else if(incomeFormsFieldAction) {
-                help->setText(QString());help->setIcon(AnnualFieldIcon(true));
+                help->setText(QString());help->setIcon(FieldIcons::edit());
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
                 help->setAccessibleName(QStringLiteral("编辑")+f.label);
@@ -2953,7 +2912,7 @@ void SmartTaxWorkspace::ChangeScenario()
                 });
             } else if(annualFieldAction || peopleFieldAction) {
                 const bool edit=f.id!="gross";
-                help->setText(QString());help->setIcon(peopleFieldAction?PeopleFieldIcon():AnnualFieldIcon(edit));
+                help->setText(QString());help->setIcon(edit?FieldIcons::edit():FieldIcons::help());
                 help->setIconSize(peopleFieldAction?QSize(18,18):QSize(20,20));
                 help->setFixedSize(peopleFieldAction?QSize(20,20):QSize(24,28));
                 help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
@@ -2961,10 +2920,10 @@ void SmartTaxWorkspace::ChangeScenario()
                 const bool socialAction=f.id=="social";
                 const bool deductionAction=f.id=="special";
                 help->setAccessibleDescription(socialAction?QStringLiteral("打开社保公积金配置窗口"):deductionAction?QStringLiteral("打开扣除项配置窗口"):
-                    QStringLiteral("原版窗口或资料待恢复"));
+                    QStringLiteral("播放工资收入的6个部分"));
                 help->setToolTip(socialAction?QStringLiteral("配置地区社保与公积金"):deductionAction?QStringLiteral("配置扣除项明细"):
-                    help->accessibleName()+QStringLiteral("（原版资源待恢复）"));
-                help->setEnabled(socialAction || deductionAction);
+                    help->accessibleName());
+                if (!edit) OriginalHelp::BindIcon(help,"gzzc");
                 inputRow->addWidget(help);
                 if(socialAction)connect(help,&QToolButton::clicked,this,&SmartTaxWorkspace::OpenSocialContribution);
                 if(deductionAction) {
@@ -4214,7 +4173,7 @@ void SmartTaxWorkspace::ArrangeFields()
         m_invoiceResultVertical=m_result->verticalScrollBarPolicy();
         m_invoiceResultHorizontal=m_result->horizontalScrollBarPolicy();
         m_form->addWidget(InvoiceUpliftUi::Fields(m_inputForm,m_fieldCells,m_inputs,m_fieldLabels,
-            AnnualFieldIcon(true),[this](){OpenInvoiceUpliftMargin();},[this](){OpenInvoiceUpliftVat();}));
+            FieldIcons::edit(),[this](){OpenInvoiceUpliftMargin();},[this](){OpenInvoiceUpliftVat();}));
         if(auto input=qobject_cast<QLineEdit*>(m_inputs.value("burden"))) {
             input->setProperty("invoiceVatIndustry",-1);
             connect(input,&QLineEdit::textChanged,input,[input](){input->setProperty("invoiceVatIndustry",-1);});
@@ -4262,7 +4221,7 @@ void SmartTaxWorkspace::ArrangeFields()
         m_inputTitle->setText(QStringLiteral("直接输入从多处取得的年收入总额，点击【测算】按钮，获取工资和劳务报酬发放方案"));
         m_inputTitle->setAlignment(Qt::AlignHCenter);
         const auto oldCells=m_fieldCells.values();
-        m_multiSourcePanel=new MultiSourceIncomePanel(m_inputs,m_multiSourceState,AnnualFieldIcon(true),m_inputForm);
+        m_multiSourcePanel=new MultiSourceIncomePanel(m_inputs,m_multiSourceState,FieldIcons::edit(),m_inputForm);
         m_multiSourcePanel->SetUnit(m_currentUnit);
         m_multiSourcePanel->changed=[this](){Invalidate();};
         m_multiSourcePanel->canEdit=[this](){return CurrentScenario().id=="multi-source-income" &&
@@ -4411,7 +4370,7 @@ void SmartTaxWorkspace::ArrangeFields()
         auto burdenRow=qobject_cast<QHBoxLayout*>(m_fieldCells.value("burden")->layout()->itemAt(0)->layout());
         // The optional table is a historical VAT reference, separate from invoice-uplift margin data.
         auto reference=new QToolButton(shared);reference->setObjectName("taxBurdenIndustryReference");
-        reference->setIcon(AnnualFieldIcon(true));reference->setIconSize(QSize(18,18));
+        reference->setIcon(FieldIcons::edit());reference->setIconSize(QSize(18,18));
         reference->setAccessibleName(QStringLiteral("行业增值税税负率参考"));
         reference->setToolTip(QStringLiteral("选择行业增值税税负率历史参考值"));
         auto burdenInput=qobject_cast<QLineEdit*>(m_inputs.value("burden"));
@@ -4975,12 +4934,7 @@ void SmartTaxWorkspace::ArrangeBossIncomeFields()
         QWidget* cell=m_fieldCells.value(id);QLabel* label=m_fieldLabels.value(id);
         label->setText(labels.value(id));label->setWordWrap(false);label->setFixedWidth(252);
         QHBoxLayout* row=qobject_cast<QHBoxLayout*>(cell->layout()->itemAt(0)->layout());
-        QToolButton* help=cell->findChild<QToolButton*>("smartTaxFieldHelp_"+id);
-        help->setIcon(QIcon());help->setText(QStringLiteral("?"));help->setFixedSize(20,20);
-        help->setStyleSheet(QStringLiteral("QToolButton{background:#1768B3;color:white;border:0;"
-            "border-radius:10px;font-size:12px;font-weight:bold;padding:0;}"
-            "QToolButton:focus{border:2px solid #164B82;}"));
-        row->insertWidget(1,help);row->setSpacing(6);
+        row->setSpacing(6);
         QWidget* input=m_inputs.value(id);input->setMinimumHeight(28);
         if(id=="incomeRate") {
             QComboBox* combo=qobject_cast<QComboBox*>(input);combo->setParent(cell);combo->hide();
@@ -5288,7 +5242,7 @@ void SmartTaxWorkspace::BuildSalaryRaisePanel()
 void SmartTaxWorkspace::BuildIndividualCompanyPanel()
 {
     for(int i=0;i<m_form->count();++i)if(QWidget* section=m_form->itemAt(i)->widget())section->hide();
-    auto panel=new IndividualCompanyPanel(m_inputs,m_individualCompanyState,AnnualFieldIcon(true),m_body->widget(0));
+    auto panel=new IndividualCompanyPanel(m_inputs,m_individualCompanyState,FieldIcons::edit(),m_body->widget(0));
     m_individualCompanyPanel=panel;m_fieldLabels=panel->Labels();
     m_fieldCells.clear();m_fieldGrids.clear();m_fieldErrors.clear();
     panel->changed=[this](){Invalidate();};panel->revision=[this](){return m_revision;};

@@ -11,7 +11,7 @@
 #include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QPainter>
+#include "fieldicons.h"
 #include <QPushButton>
 #include <QRadioButton>
 #include <QRegularExpression>
@@ -276,10 +276,7 @@ private:
     QToolButton* Action(const QString& name,const QString& title)
     {
         auto button=new QToolButton(this);button->setObjectName(name);button->setAccessibleName(title);button->setToolTip(title);
-        QPixmap image(20,20);image.fill(Qt::transparent);QPainter painter(&image);painter.setRenderHint(QPainter::Antialiasing);
-        painter.setPen(QPen(QColor("#1768B3"),1.5));painter.drawRoundedRect(QRectF(2,5,12,12),1,1);
-        painter.drawLine(QPointF(7,13),QPointF(16,4));painter.drawLine(QPointF(14,3),QPointF(18,7));painter.end();
-        button->setIcon(QIcon(image));button->setIconSize(QSize(20,20));button->setFixedSize(28,28);return button;
+        button->setIcon(FieldIcons::edit());button->setIconSize(QSize(20,20));button->setFixedSize(28,28);return button;
     }
     bool Authorized()
     {if(!allowed || allowed())return true;Error(QStringLiteral("智能算税权限已失效，请重新连接账号。"));return false;}

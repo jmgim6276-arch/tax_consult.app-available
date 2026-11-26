@@ -2686,10 +2686,10 @@ void SmartTaxTest::annualFieldIcons()
     for(const QString& id:ids) {
         auto button=workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+id);QVERIFY(button);
         QVERIFY(!button->icon().isNull());
-        QCOMPARE(button->isEnabled(),id!=QStringLiteral("gross"));
+        QVERIFY(button->isEnabled());
         QVERIFY(button->accessibleDescription().contains(id==QStringLiteral("social")?
             QStringLiteral("社保公积金配置"):id==QStringLiteral("special")?
-            QStringLiteral("扣除项配置"):QStringLiteral("待恢复")));
+            QStringLiteral("扣除项配置"):QStringLiteral("工资收入的6个部分")));
         QVERIFY(button->accessibleName().startsWith(id=="gross"?QStringLiteral("查看"):QStringLiteral("编辑")));
         QVERIFY(button->mapTo(form->viewport(),QPoint(button->width(),0)).x()<=form->viewport()->width());
     }
@@ -5861,7 +5861,7 @@ void SmartTaxTest::bossIncomeWorkflow()
         for(const char* id:{"people","social","fund","special"}) {
             QLineEdit* edit=input(id);QVERIFY(edit);
             auto help=workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+QString::fromLatin1(id));
-            QVERIFY(help && help->text()=="?");
+            QVERIFY(!help);
             QCOMPARE(edit->mapTo(workspace,QPoint()).x(),x);
             QVERIFY(edit->width()>400);
             const int top=edit->mapTo(workspace,QPoint()).y();QVERIFY(top>previous);previous=top;

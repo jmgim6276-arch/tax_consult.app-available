@@ -30,7 +30,7 @@
 #include <QSignalBlocker>
 #include <QTextBrowser>
 #include <QToolButton>
-#include <QPainter>
+#include "fieldicons.h"
 #include <functional>
 #include <limits>
 
@@ -429,11 +429,7 @@ private:
     QToolButton* EditButton(const QString& title)
     {
         auto button=new QToolButton(this);button->setToolTip(title);button->setAccessibleName(title);button->setFixedSize(24,28);
-        QPixmap pixmap(40,40);pixmap.setDevicePixelRatio(2);pixmap.fill(Qt::transparent);
-        QPainter painter(&pixmap);painter.setRenderHint(QPainter::Antialiasing);painter.setPen(QPen(QColor("#37668F"),1.5));
-        painter.drawRoundedRect(QRectF(2.5,2.5,11,14),1.5,1.5);painter.drawLine(QPointF(5,6),QPointF(10,6));
-        painter.drawLine(QPointF(10,15),QPointF(17,8));painter.drawLine(QPointF(11.5,16.5),QPointF(18.5,9.5));
-        button->setIcon(QIcon(pixmap));return button;
+        button->setIcon(FieldIcons::edit());button->setIconSize(QSize(20,20));return button;
     }
     void UpdateBusiness()
     {

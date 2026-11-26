@@ -15,6 +15,8 @@
 #include <QFile>
 #include <QDebug>
 #include <QHelpEvent>
+#include <QDir>
+#include <QButtonGroup>
 #include <QJsonDocument>
 #include <QMovie>
 #include <QMessageBox>
@@ -46,6 +48,7 @@ template<class T> T *control(QWidget *page, const QString &name)
 
 struct Entry {
     QString key, target, caption, when, original;
+    bool omitted, existingIcon;
 };
 
 QStringList richTips(QTextDocument *document)
@@ -85,7 +88,14 @@ void observe(QWidget *page, const QList<Entry> &entries, QSet<QString> &seen)
                 if (auto *button=qobject_cast<QAbstractButton *>(widget)) caption=button->text();
                 if (caption!=entry.caption) continue;
             }
-            if (widget->toolTip().contains(original) && glyphs.contains(widget->toolTip())) {
+            auto *label=qobject_cast<QLabel *>(widget);
+            if (entry.omitted || qobject_cast<QComboBox *>(widget) ||
+                    (label && qobject_cast<QComboBox *>(label->buddy()))) {
+                require(!widget->toolTip().contains(original), entry.key+" suppressed tooltip on "+widget->objectName());
+                seen.insert(entry.key);
+                break;
+            }
+            if (widget->toolTip().contains(original) && (entry.existingIcon || glyphs.contains(widget->toolTip()))) {
                 seen.insert(entry.key);
                 break;
             }
@@ -119,6 +129,30 @@ void change(QWidget *page, const QString &condition)
     }
 }
 
+void fillSocial()
+{
+    auto *picker=qobject_cast<SocialContributionDialog *>(qApp->activeModalWidget());
+    require(picker,"social dialog");
+    for (const auto *name : {"socialActualBase_0","socialActualBase_1"})
+        control<QLineEdit>(picker,name)->setText("10000");
+    control<QPushButton>(picker,"socialConfirm")->click();
+    require(!picker->isVisible(),"social confirmation");
+}
+
+void fillDeductions()
+{
+    auto *picker=qobject_cast<DeductionItemsDialog *>(qApp->activeModalWidget());
+    require(picker,"deduction dialog");
+    control<QCheckBox>(picker,"deduction_housing_loan.selected")->setChecked(true);
+    QTimer::singleShot(0,[]{
+        auto *review=qobject_cast<QMessageBox *>(qApp->activeModalWidget());
+        require(review,"deduction eligibility prompt");
+        review->button(QMessageBox::Yes)->click();
+    });
+    control<QPushButton>(picker,"deductionConfirm")->click();
+    require(!picker->isVisible(),"deduction confirmation");
+}
+
 void checkWages(QWidget *page, const QList<Entry> &entries, QSet<QString> &seen)
 {
     change(page,"vehicleRental_employee:checked");
@@ -136,30 +170,12 @@ void checkWages(QWidget *page, const QList<Entry> &entries, QSet<QString> &seen)
             auto *special=control<QLineEdit>(wage,"vehicleRentalWage_special");
             require(social && fund && special && special->text().toDouble()==0,"outer cancel discarded draft");
             control<QLineEdit>(wage,"vehicleRentalWage_salary")->setText("10000");
-            QTimer::singleShot(0,[]{
-                auto *picker=qobject_cast<SocialContributionDialog *>(qApp->activeModalWidget());
-                require(picker,"social dialog");
-                for (const auto *name : {"socialActualBase_0","socialActualBase_1"})
-                    control<QLineEdit>(picker,name)->setText("10000");
-                control<QPushButton>(picker,"socialConfirm")->click();
-                require(!picker->isVisible(),"social confirmation");
-            });
+            QTimer::singleShot(0,fillSocial);
             auto *socialAction=control<QPushButton>(wage,"vehicleRentalSocialEstimate");
             require(socialAction,"social button"); socialAction->click();
 
             require(social->text().toDouble()>0 && fund->text().toDouble()>0,"monthly contribution writeback");
-            QTimer::singleShot(0,[]{
-                auto *picker=qobject_cast<DeductionItemsDialog *>(qApp->activeModalWidget());
-                require(picker,"deduction dialog");
-                control<QCheckBox>(picker,"deduction_housing_loan.selected")->setChecked(true);
-                QTimer::singleShot(0,[]{
-                    auto *review=qobject_cast<QMessageBox *>(qApp->activeModalWidget());
-                    require(review,"deduction eligibility prompt");
-                    review->button(QMessageBox::Yes)->click();
-                });
-                control<QPushButton>(picker,"deductionConfirm")->click();
-                require(!picker->isVisible(),"deduction confirmation");
-            });
+            QTimer::singleShot(0,fillDeductions);
             auto *deductionAction=control<QPushButton>(wage,"vehicleRentalDeductionEstimate");
             require(deductionAction,"deduction button"); deductionAction->click();
 
@@ -178,6 +194,112 @@ void checkWages(QWidget *page, const QList<Entry> &entries, QSet<QString> &seen)
         wage->reject();
     });
     open->click();
+}
+
+QList<QWidget *> marksFor(QWidget *page,QWidget *field)
+{
+    QList<QWidget *> matches;
+    for (auto *mark : page->findChildren<QWidget *>("sourceHoverMark"))
+        if (mark->isVisible() && !field->toolTip().isEmpty() && mark->toolTip()==field->toolTip())
+            matches.append(mark);
+    return matches;
+}
+
+void checkAdjacent(QWidget *page,QAbstractButton *option)
+{
+    require(option && option->isVisible(),"missing option");
+    const auto marks=marksFor(page,option);
+    require(marks.size()==1,option->text()+" needs one note");
+    const int right=option->mapToGlobal(QPoint(option->sizeHint().width(),0)).x();
+    const int gap=marks.first()->mapToGlobal(QPoint()).x()-right;
+    require(gap>=0 && gap<=6,option->text()+" note gap "+QString::number(gap));
+}
+
+void checkRemarks(SmartTaxWorkspace *page,const QString &id)
+{
+    if (id=="annual-planning" || id=="salary") {
+        const QString prefix=id=="salary"?"salaryFieldHelp_":"smartTaxFieldHelp_";
+        auto *income=control<QToolButton>(page,prefix+(id=="salary"?"salary":"gross"));
+        const QString tip=QStringLiteral("点击查看收入的6种组成");
+        require(income && income->isEnabled() && income->toolTip()==tip &&
+                income->property("originalHelpId")=="gzzc" && marksFor(page,income).isEmpty(),id+" income help");
+        QHelpEvent hover(QEvent::ToolTip,income->rect().center(),income->mapToGlobal(income->rect().center()));
+        qApp->sendEvent(income,&hover);
+        require(QToolTip::text()==tip,id+" income hover"); QToolTip::hideText();
+        income->click(); settle();
+        auto *dialog=control<QDialog>(page,"originalHelp_gzzc");
+        auto *movie=dialog?dialog->findChild<QMovie *>("originalHelpMovie"):nullptr;
+        require(movie && movie->fileName().endsWith("/gzzc.gif") && movie->frameCount()==342,id+" income GIF");
+        const int frame=movie->currentFrameNumber();
+        QElapsedTimer timer; timer.start();
+        while (movie->currentFrameNumber()==frame && timer.elapsed()<1500) QTest::qWait(10);
+        require(movie->currentFrameNumber()!=frame,id+" income GIF playback"); dialog->close(); settle();
+        if (id=="salary") {
+            auto *social=control<QToolButton>(page,prefix+"social");
+            auto *deductions=control<QToolButton>(page,prefix+"special");
+            auto *socialValue=control<QLineEdit>(page,"smartTaxInput_social");
+            auto *fundValue=control<QLineEdit>(page,"smartTaxInput_fund");
+            auto *specialValue=control<QLineEdit>(page,"smartTaxInput_special");
+            require(social && deductions && socialValue && fundValue && specialValue,"salary edit controls");
+            socialValue->clear();fundValue->clear();specialValue->clear();
+            QTimer::singleShot(0,fillSocial);social->click();
+            require(socialValue->text().toDouble()>0 && fundValue->text().toDouble()>0,"paper-pencil social and fund writeback");
+            QTimer::singleShot(0,fillDeductions);deductions->click();
+            require(specialValue->text().toDouble()>0,"paper-pencil deduction writeback");
+        }
+    }
+    if (id=="procurement") {
+        for (const auto *name : {"procurementEnterprise","procurementTaxpayer"}) {
+            auto *group=page->findChild<QButtonGroup *>(name);
+            require(group,name);
+            for (auto *option : group->buttons()) checkAdjacent(page,option);
+        }
+    }
+    if (id=="loan-personal" || id=="loan-corporate") {
+        checkAdjacent(page,control<QAbstractButton>(page,"loanChoice_vatRate_6"));
+        checkAdjacent(page,control<QAbstractButton>(page,"loanChoice_vatRate_1"));
+        for (const auto *name : {"loanOverviewHelp","loanSectionHelp_0","loanSectionHelp_1"}) {
+            auto *info=control<QToolButton>(page,name);
+            require(info && !info->toolTip().isEmpty() && marksFor(page,info).isEmpty(),name);
+            bool opened=false;
+            QTimer::singleShot(0,[&opened] {
+                auto *dialog=qobject_cast<QDialog *>(qApp->activeModalWidget());
+                require(dialog && dialog->objectName().startsWith("scenarioHelp_"),"loan title help");
+                opened=true; dialog->accept();
+            });
+            info->click(); require(opened,name);
+        }
+    }
+    if (id=="procurement" || id.startsWith("loan-")) {
+        auto *region=control<QComboBox>(page,id=="procurement"?"procurementRegion":"loanInput_region");
+        require(region && region->findChildren<QWidget *>("sourceHoverMark").isEmpty(),"region arrow");
+        const int original=region->currentIndex();
+        settle();
+        QTest::mouseClick(region,Qt::LeftButton,Qt::NoModifier,QPoint(region->width()-6,region->height()/2));
+        QElapsedTimer popup; popup.start();
+        while (!region->view()->isVisible() && popup.elapsed()<1000) QTest::qWait(10);
+        require(region->view()->isVisible(),id+" open region");
+        QTest::keyClick(region->view(), original==0?Qt::Key_Down:Qt::Key_Up);
+        QTest::keyClick(region->view(),Qt::Key_Return);
+        require(region->currentIndex()!=original,"select region");
+        region->setCurrentIndex(original);
+    }
+    if (id=="income-forms" || id=="intermediary") {
+        int checked=0;
+        for (auto *label : page->findChildren<QLabel *>()) {
+            if (!label->isVisible() || label->wordWrap() || label->text().isEmpty() ||
+                    label->findChildren<QWidget *>("sourceHoverMark",Qt::FindDirectChildrenOnly).isEmpty()) continue;
+            auto *mark=label->findChild<QWidget *>("sourceHoverMark",Qt::FindDirectChildrenOnly);
+            const int textWidth=label->fontMetrics().width(label->text());
+            require(label->contentsRect().width()>=textWidth && mark->x()>=textWidth,
+                    label->text()+" clipped: text="+QString::number(textWidth)+" contents="+
+                    QString::number(label->contentsRect().width())+" note="+QString::number(mark->x()));
+            QWidget *cell=label->parentWidget();
+            require(cell->childAt(mark->mapTo(cell,mark->rect().center()))==mark,label->text()+" note covered by neighbor");
+            ++checked;
+        }
+        require(checked>0,id+" annotated labels");
+    }
 }
 
 void checkIllustrations(const QString &id, const QJsonArray &entries)
@@ -213,6 +335,11 @@ int main(int argc,char **argv)
 {
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc,argv);
+    app.setStyle("Fusion");
+    app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
+    QFile style(":/styles/styles.qss");
+    require(style.open(QIODevice::ReadOnly),"client stylesheet");
+    app.setStyleSheet(QString::fromUtf8(style.readAll()));
     app.setOrganizationName("SourceHoverTest");
     app.setApplicationName("SourceHoverTest");
     qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(QFINDTESTDATA("../app/assets/social-contribution/regions.json")));
@@ -233,7 +360,8 @@ int main(int argc,char **argv)
             if (row.contains("hold")) { ++held; continue; }
             if (row["dialog"].toBool()) { ++illustrations; continue; }
             const QString key=group.key()+":"+QString::number(row["line"].toInt());
-            const Entry entry{key,row["object"].toString(),row["caption"].toString(),row["when"].toString(),row["text"].toString()};
+            const Entry entry{key,row["object"].toString(),row["caption"].toString(),row["when"].toString(),row["text"].toString(),
+                source["omittedFields"].toArray().contains(row["field"]),source["existingHelpIcons"].toArray().contains(row["field"])};
             expected.insert(key);
             const auto scenarios = row.contains("scenarios") ? row["scenarios"] : source["scenarios"];
             for (const auto &id : scenarios.toArray()) pages[id.toString()].append(entry);
@@ -242,12 +370,19 @@ int main(int argc,char **argv)
     require(archived==465 && illustrations==31,"original call inventory");
     SmartTaxWorkspace workspace;
     workspace.resize(1360,860);
-    workspace.show();
+    if (qgetenv("SYY_REMARKS_WINDOW")=="maximized") workspace.showMaximized(); else workspace.show();
     for (const auto &scenario : SmartTaxEngine::Scenarios()) {
         if (qEnvironmentVariableIsSet("HOVER_TRACE")) fprintf(stderr,"%s\n",scenario.id.toUtf8().constData());
         require(workspace.OpenScenario(scenario.id),scenario.id);
         const auto entries=pages.value(scenario.id);
         observe(&workspace,entries,seen);
+        checkRemarks(&workspace,scenario.id);
+        const auto capture=QString::fromLocal8Bit(qgetenv("SYY_REMARKS_CAPTURE"));
+        if (!capture.isEmpty() && QStringList{"annual-planning","salary","boss-income","bonus-planning","multi-source-income",
+                "people-planning","income-forms","intermediary","retirement-age","pension","vat-cost","procurement",
+                "loan-corporate","individual-company","invoice-uplift","internet-labor"}.contains(scenario.id)) {
+            require(QDir().mkpath(capture) && workspace.grab().save(capture+"/"+scenario.id+".png"),"capture "+scenario.id);
+        }
         if (scenario.id=="labor-payments") {
             auto *gross=control<QLineEdit>(&workspace,"personalInvoiceInput_1_gross");
             auto *count=control<QLineEdit>(&workspace,"personalInvoiceInput_1_payments");
@@ -290,18 +425,15 @@ int main(int argc,char **argv)
             auto social=control<QLineEdit>(&workspace,"smartTaxInput_social");
             require(people && social,"boss-income inputs");
             people->setText("3"); settle();
-            const auto plural=social->toolTip();
-            require(plural.contains("3") && !plural.contains("%d"),"formatted count");
-            people->setText("1"); settle();
-            require(social->toolTip()!=plural,"singular mode restores tooltip");
-            QWidget *target=nullptr;
-            for (auto *mark : workspace.findChildren<QWidget *>("sourceHoverMark"))
-                if (mark->isVisible() && mark->toolTip()==social->toolTip()) target=mark;
-            require(target,"hover target");
-            QHelpEvent hover(QEvent::ToolTip,target->rect().center(),target->mapToGlobal(target->rect().center()));
-            qApp->sendEvent(target,&hover);
-            require(QToolTip::text()==social->toolTip(),"native icon hover event");
-            QToolTip::hideText();
+            for (const int n : {3,1}) {
+                people->setText(QString::number(n)); settle();
+                for (const auto *id : {"profit","incomeRate","people","social","fund","special"}) {
+                    const QString field=QString::fromLatin1(id);
+                    require(!control<QToolButton>(&workspace,"smartTaxFieldHelp_"+field),"boss question "+field);
+                    auto *cell=workspace.findChild<QWidget *>("smartTaxField_"+field);
+                    require(cell && cell->isVisible() && !control<QWidget>(cell,"sourceHoverMark"),"boss field marker "+field);
+                }
+            }
         }
     }
     const auto missing=expected-seen;

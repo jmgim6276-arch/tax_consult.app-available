@@ -200,7 +200,11 @@ private:
         row->addWidget(new QLabel(title,host));auto group=new QButtonGroup(host);m_choices.insert(key,group);
         for(int i=0;i<names.size();++i) {
             auto radio=new QRadioButton(names[i],host);radio->setObjectName("loanChoice_"+key+"_"+QString::number(values[i]));
-            group->addButton(radio,values[i]);row->addWidget(radio);radio->setChecked(values[i]==initial);
+            auto option=new QHBoxLayout;
+            option->setSpacing(3);
+            option->addWidget(radio);
+            row->addLayout(option);
+            group->addButton(radio,values[i]);radio->setChecked(values[i]==initial);
             connect(radio,&QRadioButton::toggled,this,[this,key](bool checked){
                 if(!checked || !m_controller[1])return;
                 if(key=="vatRate")Clear(1);else {UpdateConditions();InvalidateBoth();}

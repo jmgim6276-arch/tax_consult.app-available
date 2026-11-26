@@ -2,7 +2,15 @@
 
 ## 2026-11-26 · 1126 整合进行中
 
-用户已批准 [合同与动图 #157](https://github.com/jmgim6276-arch/caishui-suiyue/issues/157) 和 [字段备注 #158](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)。开发与联合验收按[本轮授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7183559796)执行。公共播放器已固定到 `50b45956e5b34f2c603e3a8387d168f27c479007`。下一步由备注组接线，合同组继续完成表单。此阶段完整包仍见 1125 交付记录，整合源码检查点为 `checkpoint/20261126-integrate-157-help`。
+用户已批准 [合同与动图 #157](https://github.com/jmgim6276-arch/caishui-suiyue/issues/157) 和 [字段备注 #158](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)。已按[本轮授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7183559796)先整合公共播放器 `50b4595` 和合同 `84fa0b9`，再整合备注 `eee103d`。整合检查点为 `checkpoint/20261126-integrate-157-158`。下一步为 Windows 联合验收及 1126 完整包核验；此前交付的完整包为 1125。
+
+## 2026-11-26 · #158 算税字段备注
+
+模块检查点 `checkpoint/20261126-158-field-notes`，依赖及单模块回退点 `50b4595`（#157 公共播放器）。年薪规划和个税测算的收入问号播放原版 `gzzc.gif`。编辑纸笔保留编辑动作，老板领收入六行撤下旧问号和附加标记。采购两行五个选项、借款三个标题与地区及纳税人选项已逐项复验。[模块任务与验收记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)
+
+Windows 150% 和 300% 的普通、最大化窗口均跑过 54 个场景，15 张原反馈图各有四种窗口条件的对照。两处收入问号都从实际按钮打开 342 帧 GIF 并推进帧号。附加旧用例的老板页 23 像素横向滚动余量、采购切到借款后的全局单位框可见性断言，在 1125 基线同样复现。下一步由协调方按 #157 → #158 统一整合并验收安装包。
+
+[模块 PR #229](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/229) 的业务提交为 `346c830`，文档与整合分支对齐后的检查点为 `checkpoint/20261126-158-integration-ready`。
 
 ## 新 Agent 恢复入口
 
@@ -14,7 +22,7 @@
 
 协调会话为 `01a1f33a-b477-7e53-94a1-417fada019a9`，已通过宿主会话 ID 和线程读取核实。[子 Agent 启动说明](module-agent-start-20261126.md)列明直投方法、共享文件认领及回执格式。[协调 Issue #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95) 留存交接记录。下一步由用户指定模块任务，子 Agent 按具体任务接入。
 
-合同阶段已固定到 `84fa0b9c71be12cf164eef830f364eb1c7ef12b0`，整合检查点 `checkpoint/20261126-integrate-157-contracts`。接下来合入 #158 并复验共用入口。
+合同阶段已固定到 `84fa0b9c71be12cf164eef830f364eb1c7ef12b0`，整合检查点 `checkpoint/20261126-integrate-157-contracts`。
 
 ## 2026-11-26 · #157 业务合同、收据与测算带数
 

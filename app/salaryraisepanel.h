@@ -13,7 +13,7 @@
 #include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QPainter>
+#include "fieldicons.h"
 #include <QRegularExpression>
 #include <QSignalBlocker>
 #include <QTextBrowser>
@@ -108,7 +108,7 @@ public:
             unit->setProperty("raiseFieldText",true);unit->setObjectName("salaryRaiseUnit_"+id);m_units[id]=unit;grid->addWidget(unit,i,2);
             if(id=="social" || id=="special") {
                 auto edit=new QToolButton(this);edit->setObjectName("smartTaxFieldHelp_"+id);
-                edit->setIcon(EditIcon());edit->setIconSize(QSize(18,18));edit->setFixedSize(24,24);
+                edit->setIcon(FieldIcons::edit());edit->setIconSize(QSize(18,18));edit->setFixedSize(24,24);
                 edit->setAccessibleName(id=="social"?QStringLiteral("编辑社保和公积金"):QStringLiteral("编辑专项附加扣除"));
                 edit->setToolTip(edit->accessibleName());grid->addWidget(edit,i,3);
                 if(id=="social")connect(edit,&QToolButton::clicked,this,[this](){OpenSocial();});
@@ -270,15 +270,6 @@ private:
         const int width=qMax(100,m_fieldsScroll->viewport()->width());auto fields=m_fieldsHost->layout();
         const int height=fields->hasHeightForWidth()?fields->heightForWidth(width):fields->sizeHint().height();
         m_fieldsScroll->setFixedHeight(height+2*m_fieldsScroll->frameWidth());
-    }
-    static QIcon EditIcon() {
-        QPixmap pixmap(18,18);pixmap.fill(Qt::transparent);
-        QPainter painter(&pixmap);painter.setRenderHint(QPainter::Antialiasing);
-        painter.setPen(QPen(QColor("#1768B3"),1.4));
-        painter.drawLine(3,5,3,15);painter.drawLine(3,15,14,15);
-        QPolygonF outline;outline<<QPointF(6,12)<<QPointF(7,8)<<QPointF(13,2)<<QPointF(16,5)<<QPointF(10,11)<<QPointF(6,12);
-        painter.drawPolyline(outline);
-        painter.drawLine(12,3,15,6);return QIcon(pixmap);
     }
     bool Allowed() const {return !m_allowed || m_allowed();}
     void Changed() {if(m_invalidate)m_invalidate();}

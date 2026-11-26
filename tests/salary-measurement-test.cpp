@@ -237,7 +237,7 @@ void SalaryMeasurementTest::fieldsAndIcons()
     for(const char* key:{"social","fund","special","bonus"})
         QCOMPARE(Input(panel,key)->mapTo(&panel,QPoint(Input(panel,key)->width(),0)).x(),right);
     for(bool edit:{false,true}) {
-        const auto image=SalaryMeasurementFieldIcon(edit).pixmap(20,20).toImage();
+        const auto image=(edit?FieldIcons::edit():FieldIcons::help()).pixmap(20,20).toImage();
         QVERIFY(!image.isNull());
         int left=0,rightHalf=0;
         for(int y=0;y<image.height();++y)for(int x=0;x<image.width();++x)if(qAlpha(image.pixel(x,y))>0)

@@ -23,6 +23,7 @@
 namespace {
 struct Tip {
     QString source, target, caption, when, text;
+    bool existingIcon;
 };
 const QHash<QString, QList<Tip>> &catalog()
 {
@@ -35,8 +36,10 @@ const QHash<QString, QList<Tip>> &catalog()
             const auto group = it.value().toObject();
             for (const auto &entry : group.value("bindings").toArray()) {
                 const auto row = entry.toObject();
-                if (row.contains("hold") || row["dialog"].toBool()) continue;
-                Tip tip{it.key(), row["object"].toString(), row["caption"].toString(), row["when"].toString(), row["text"].toString()};
+                if (row.contains("hold") || row["dialog"].toBool() ||
+                    group["omittedFields"].toArray().contains(row["field"])) continue;
+                Tip tip{it.key(), row["object"].toString(), row["caption"].toString(), row["when"].toString(), row["text"].toString(),
+                        group["existingHelpIcons"].toArray().contains(row["field"])};
                 const auto ids = row.contains("scenarios") ? row["scenarios"].toArray() : group["scenarios"].toArray();
                 for (const auto &id : ids) result[id.toString()].append(tip);
             }
@@ -87,13 +90,23 @@ public:
             auto margins = m_original;
             margins.setRight(margins.right() + width() + 2);
             field->setContentsMargins(margins);
+            if (auto *label=qobject_cast<QLabel *>(field)) {
+                if (label->minimumWidth()==label->maximumWidth()) {
+                    m_originalWidth=label->width();
+                    // Compact form labels often have exactly enough width for the text.
+                    label->setFixedWidth(qMax(m_originalWidth, label->sizeHint().width()));
+                }
+            }
             field->installEventFilter(this);
             position();
         }
         show();
     }
     void detach() {
-        if (m_inset && m_field) m_field->setContentsMargins(m_original);
+        if (m_inset && m_field) {
+            m_field->setContentsMargins(m_original);
+            if (m_originalWidth>=0) m_field->setFixedWidth(m_originalWidth);
+        }
         delete this;
     }
 protected:
@@ -127,6 +140,7 @@ private:
     }
     QPointer<QWidget> m_field;
     QMargins m_original;
+    int m_originalWidth = -1;
     bool m_inset = false;
 };
 
@@ -252,6 +266,11 @@ void SourceHover::refresh()
             if (!w->isVisibleTo(m_page) || (!tip.caption.isEmpty() && textOf(w)!=tip.caption)) continue;
             auto *label=labels.value(w);
             if (!label) label=qobject_cast<QLabel *>(w);
+            if (qobject_cast<QComboBox *>(w) || (label && qobject_cast<QComboBox *>(label->buddy()))) continue;
+            if (tip.existingIcon) {
+                add(w,text);
+                continue;
+            }
             QWidget *anchor=label?static_cast<QWidget *>(label):w;
             add(w,text); add(anchor,text);
             if (label && label->buddy()) add(label->buddy(),text);
