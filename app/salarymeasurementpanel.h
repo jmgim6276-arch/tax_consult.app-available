@@ -14,7 +14,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMap>
-#include <QPainter>
+#include "fieldicons.h"
 #include <QPointer>
 #include <QPushButton>
 #include <QRadioButton>
@@ -25,26 +25,6 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <functional>
-
-inline QIcon SalaryMeasurementFieldIcon(bool edit)
-{
-    QPixmap pixmap(40,40);pixmap.setDevicePixelRatio(2);pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);painter.setRenderHint(QPainter::Antialiasing);
-    // QPainter already applies the pixmap's device pixel ratio.
-    painter.setPen(QPen(QColor("#37668F"),1.5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
-    if(edit) {
-        painter.drawRoundedRect(QRectF(2.5,2.5,11,14),1.5,1.5);
-        painter.drawLine(QPointF(5,6),QPointF(10,6));painter.drawLine(QPointF(5,9),QPointF(8,9));
-        painter.drawLine(QPointF(10,15),QPointF(17,8));
-        painter.drawLine(QPointF(11.5,16.5),QPointF(18.5,9.5));
-        painter.drawLine(QPointF(10,15),QPointF(11.5,16.5));
-    } else {
-        painter.drawEllipse(QRectF(2.5,2.5,15,15));
-        QFont font=painter.font();font.setPixelSize(13);font.setBold(true);painter.setFont(font);
-        painter.drawText(QRectF(2.5,2,15,16),Qt::AlignCenter,QStringLiteral("?"));
-    }
-    return QIcon(pixmap);
-}
 
 // One persistent, module-private page. It owns its drafts, confirmations and
 // independent results; the application shell only supplies authorization/articles.
@@ -183,7 +163,6 @@ public:
     }
 
     std::function<bool()> authorized;
-    std::function<void(const QString&)> openArticle;
     std::function<void(const QString&)> resultChanged;
     QMap<QString,QWidget*> Inputs() const { return m_inputs; }
     void RefreshArticleAvailability()
@@ -287,14 +266,15 @@ private:
         auto actionLayout=new QHBoxLayout(actionSlot);actionLayout->setContentsMargins(0,0,0,0);actionLayout->setSpacing(0);
         if(edit || key=="salary") {
             auto action=new QToolButton(actionSlot);action->setObjectName("salaryFieldHelp_"+key);
-            action->setIcon(SalaryMeasurementFieldIcon(edit));action->setIconSize(QSize(20,20));action->setFixedSize(24,28);
+            action->setIcon(edit?FieldIcons::edit():FieldIcons::help());action->setIconSize(QSize(20,20));action->setFixedSize(24,28);
             action->setAccessibleName(key=="social"?QStringLiteral("编辑社保公积金缴纳设置"):
                 key=="special"?QStringLiteral("编辑扣除项"):QStringLiteral("查看工资收入口径"));
             action->setToolTip(action->accessibleName());actionLayout->addWidget(action);
-            connect(action,&QToolButton::clicked,this,[this,key](){
-                if(key=="social")ConfigureSocial(m_linked);else if(key=="special")ConfigureDeductions();
-                else if(Allowed() && openArticle)openArticle("article-1-5");
-            });
+            if (edit) {
+                connect(action,&QToolButton::clicked,this,[this,key](){
+                    if(key=="social")ConfigureSocial(m_linked);else ConfigureDeductions();
+                });
+            } else OriginalHelp::BindIcon(action,"gzzc");
         }
         grid->addWidget(actionSlot,row,3);
     }

@@ -1,5 +1,6 @@
 #pragma once
 #include "dialogs/originalhelp.h"
+#include "fieldicons.h"
 #include "taxcostpresentation.h"
 #include <QtWidgets>
 #include <functional>
@@ -72,7 +73,9 @@ public:
             auto row=new QHBoxLayout;
             row->addWidget(new QLabel(s?QStringLiteral("企业所得税税负率"):QStringLiteral("增值税税负率"),this));
             m_burden[s]=Edit(s?"taxCostIncomeBurden":"taxCostVatBurden");m_burden[s]->setText(s?"1":"3");m_burden[s]->setMaximumWidth(210);row->addWidget(m_burden[s]);
-            row->addWidget(new QLabel("%",this));auto reference=new QPushButton(QString::fromUtf8("✎"),this);reference->setObjectName(QString("taxCostReference_%1").arg(s));
+            row->addWidget(new QLabel("%",this));auto reference=new QPushButton(this);reference->setObjectName(QString("taxCostReference_%1").arg(s));
+            reference->setIcon(FieldIcons::edit());reference->setIconSize(QSize(20,20));
+            reference->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;} QPushButton:focus{border:1px dotted #37668F;}");
             reference->setAccessibleName(s?QStringLiteral("选择所得税行业参考税负率"):QStringLiteral("选择增值税行业参考税负率"));reference->setToolTip(reference->accessibleName());reference->setFixedWidth(36);row->addWidget(reference);row->addStretch();root->addLayout(row);
             connect(reference,&QPushButton::clicked,this,[this,s](){IndustryDialog dialog(s,m_selected[s],this);m_dialog=&dialog;if(dialog.exec()==QDialog::Accepted && m_active){const int selected=dialog.Selected();m_burden[s]->setText(QString::number(Industries(s)[selected].rate));m_selected[s]=selected;}m_dialog=nullptr;});
             auto actions=new QHBoxLayout;

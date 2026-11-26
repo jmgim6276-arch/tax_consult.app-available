@@ -77,12 +77,24 @@ public:
         m_enterprise=new QButtonGroup(this);m_enterprise->setObjectName("procurementEnterprise");
         const QStringList labels={QStringLiteral("一般企业(企业所得税25%)"),QStringLiteral("高新企业(企业所得税15%)"),QStringLiteral("小微企业(企业所得税5%)")};
         const QList<int> rates={25,15,5};
-        for(int i=0;i<rates.size();++i){auto radio=new QRadioButton(labels[i],this);m_enterprise->addButton(radio,rates[i]);attributes->addWidget(radio,1);radio->setChecked(m_defaults.value("incomeRate")==rates[i]);}
+        auto addOption=[this](QHBoxLayout* row,QButtonGroup* choices,const QString& text,int value,int selected) {
+            auto option=new QHBoxLayout;
+            option->setSpacing(3);
+            auto radio=new QRadioButton(text,this);
+            choices->addButton(radio,value);
+            radio->setChecked(value==selected);
+            option->addWidget(radio);
+            row->addLayout(option);
+            row->addStretch();
+        };
+        for(int i=0;i<rates.size();++i)
+            addOption(attributes,m_enterprise,labels[i],rates[i],int(m_defaults.value("incomeRate")));
         root->addLayout(attributes);
         auto types=new QHBoxLayout;types->setSpacing(12);
         types->addWidget(new QLabel(QStringLiteral("采购方企业类型"),this));
         m_general=new QButtonGroup(this);m_general->setObjectName("procurementTaxpayer");
-        for(int i=1;i>=0;--i){auto radio=new QRadioButton(i?QStringLiteral("一般纳税人"):QStringLiteral("小规模纳税人"),this);m_general->addButton(radio,i);types->addWidget(radio,1);radio->setChecked(m_defaults.value("general")==i);}
+        for(int i=1;i>=0;--i)
+            addOption(types,m_general,i?QStringLiteral("一般纳税人"):QStringLiteral("小规模纳税人"),i,int(m_defaults.value("general")));
         types->addWidget(new QLabel(QStringLiteral("所在地区"),this));
         m_region=new QComboBox(this);m_region->setObjectName("procurementRegion");
         m_region->addItems({QStringLiteral("市区"),QStringLiteral("县城、镇"),QStringLiteral("其他地区")});

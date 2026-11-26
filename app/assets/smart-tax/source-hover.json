@@ -91,6 +91,7 @@
     ]
   },
   "qgkdlg": {
+    "existingHelpIcons": ["label_whatgkf_tip", "label_whatbgkf_tip"],
     "scenarios": [
       "affiliation"
     ],
@@ -100,21 +101,21 @@
         "field": "label_titletip",
         "label": "工程费用测算范围",
         "text": "小型建筑公司或者施工队伍，\n可能自身资质不足、或者资质种类不符，\n需要选择挂靠具有对应资质的企业\n\n借用有资质的建筑企业的名义进行施工，\n并且需要向其支付相应的挂靠费\n\n本场景主要用于对挂靠费用进行测算",
-        "object": "affiliationHelp_0"
+        "hold": "#157 已按用户要求移除场景说明入口"
       },
       {
         "line": 62,
         "field": "label_whatgkf_tip",
         "label": "挂靠方",
         "text": "指个人或不具备相应资质的企业，\n为了能够承接工程项目，\n在没有取得建筑工程施工所需资质的情况下，\n通过与有资质的建筑企业达成协议，\n借用该企业的资质来参与工程招投标、签订合同和开展施工的一方\n\n例如，一些小型施工队或个体包工头，\n他们有一定的施工能力和资源，\n但缺乏相应的资质证书，\n无法直接参与工程项目的投标和承接，\n就会选择挂靠有资质的企业",
-        "object": "affiliationHelp_1"
+        "object": "affiliationNote_1"
       },
       {
         "line": 72,
         "field": "label_whatbgkf_tip",
         "label": "被挂靠方",
         "text": "指允许他人在一定期间内使用自己企业名义对外承接工程的具备资质的建筑企业\n\n被挂靠企业通常具有较高的资质等级和良好的信誉，\n能够满足工程项目对资质的要求\n\n比如，一些大型建筑工程公司，\n拥有各类建筑资质，\n会被那些没有资质的单位或个人所挂靠，\n以获取一定的挂靠费用作为收益",
-        "object": "affiliationHelp_2"
+        "object": "affiliationNote_2"
       },
       {
         "line": 79,
@@ -485,6 +486,8 @@
     ]
   },
   "qgscsdlg": {
+    "omittedFields": ["pushButton_sbgjj", "pushButton_zxfjkc"],
+    "existingHelpIcons": ["pushButton_srzc"],
     "scenarios": [
       "salary",
       "salary-bonus"
@@ -1156,6 +1159,7 @@
     ]
   },
   "qgthvsgsdlg": {
+    "omittedFields": ["pushButton_sb", "pushButton_zxfjkc"],
     "scenarios": [
       "individual-company"
     ],
@@ -1321,6 +1325,8 @@
     ]
   },
   "qgzchdlg": {
+    "omittedFields": ["pushButton_zxfjkc", "pushButton_sb", "pushButton_gjj"],
+    "existingHelpIcons": ["pushButton_sr"],
     "scenarios": [
       "annual-planning"
     ],
@@ -1558,6 +1564,7 @@
     ]
   },
   "qgzchmultidlg": {
+    "omittedFields": ["pushButton_zxfjkc", "pushButton_sb", "pushButton_zdgz"],
     "scenarios": [
       "multi-source-income"
     ],
@@ -1673,6 +1680,7 @@
     ]
   },
   "qjjfdlg": {
+    "omittedFields": ["pushButton_sb", "pushButton_zxfjkc"],
     "scenarios": [
       "intermediary"
     ],
@@ -1892,6 +1900,7 @@
     ]
   },
   "qjklxdlg": {
+    "existingHelpIcons": ["label_titletip", "label_cj1_tip", "label_cj2_tip"],
     "scenarios": [
       "loan-corporate",
       "loan-personal"
@@ -2062,6 +2071,7 @@
     ]
   },
   "qkpjddlg": {
+    "omittedFields": ["pushButton_sfl"],
     "scenarios": [
       "invoice-uplift"
     ],
@@ -2379,6 +2389,7 @@
     ]
   },
   "qlblgzdlg": {
+    "omittedFields": ["label_lr_tip", "label_qysx_tip", "label_rs_tip", "label_sb_tip", "label_gjj_tip", "label_zxfjkc_tip"],
     "scenarios": [
       "boss-income"
     ],
@@ -3058,6 +3069,7 @@
     ]
   },
   "qnzjchdlg": {
+    "omittedFields": ["pushButton_sbgjj", "pushButton_zxfjkc", "pushButton_zdgz"],
     "scenarios": [
       "bonus-planning"
     ],
@@ -3158,6 +3170,7 @@
     ]
   },
   "qsfldsdlg": {
+    "omittedFields": ["pushButton_zzssfl", "pushButton_sdssfl"],
     "scenarios": [
       "income-cost",
       "vat-cost"
@@ -3265,6 +3278,7 @@
     ]
   },
   "qsflkzdlg": {
+    "omittedFields": ["pushButton_sfl"],
     "scenarios": [
       "vat-credit",
       "vat-sales"
@@ -3322,6 +3336,7 @@
     ]
   },
   "qyljdlg": {
+    "omittedFields": ["pushButton_sb"],
     "scenarios": [
       "pension",
       "retirement-age"
