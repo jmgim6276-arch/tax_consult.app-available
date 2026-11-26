@@ -1,6 +1,6 @@
 # 模块Agent启动说明（九模块主线整合后）
 
-当前版本身份及状态以 [当前版本](current-version.md)、模块Issue和Git核对为准。以下整段可直接发给模块Agent，并附具体任务Issue。
+当前版本身份及状态以 [当前版本](current-version.md)、模块Issue和Git核对为准。以下为 10 月批次记录。新任务使用[当前协调入口](current-version.md#直接协调与本轮队列核对)。
 
 ```text
 你负责所附模块Issue。先核对事实后继续已明确范围，不重复等待历史认领确认。

@@ -1,10 +1,26 @@
 # 当前版本与下次续做
 
+## 2026-11-26 · 1126 整合进行中
+
+用户已批准 [合同与动图 #157](https://github.com/jmgim6276-arch/caishui-suiyue/issues/157) 和 [字段备注 #158](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)。开发与联合验收按[本轮授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7183559796)执行。公共播放器已固定到 `50b45956e5b34f2c603e3a8387d168f27c479007`。下一步由备注组接线，合同组继续完成表单。此阶段完整包仍见 1125 交付记录，整合源码检查点为 `checkpoint/20261126-integrate-157-help`。
+
 ## 2026-11-26 · #158 算税字段备注
 
 模块检查点 `checkpoint/20261126-158-field-notes`，依赖及单模块回退点 `50b4595`（#157 公共播放器）。年薪规划和个税测算的收入问号播放原版 `gzzc.gif`。编辑纸笔保留编辑动作，老板领收入六行撤下旧问号和附加标记。采购两行五个选项、借款三个标题与地区及纳税人选项已逐项复验。[模块任务与验收记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)
 
 Windows 150% 和 300% 的普通、最大化窗口均跑过 54 个场景，15 张原反馈图各有四种窗口条件的对照。两处收入问号都从实际按钮打开 342 帧 GIF 并推进帧号。附加旧用例的老板页 23 像素横向滚动余量、采购切到借款后的全局单位框可见性断言，在 1125 基线同样复现。下一步由协调方按 #157 → #158 统一整合并验收安装包。
+
+[模块 PR #229](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/229) 的业务提交为 `346c830`，文档与整合分支对齐后的检查点为 `checkpoint/20261126-158-integration-ready`。
+
+## 新 Agent 恢复入口
+
+2026-11-26 后续桌面任务使用 [子 Agent 启动说明](module-agent-start-20261126.md)。共同开发起点为 `checkpoint/20261125-four-sessions-delivery`（`1c61134beaa4bd51e35361ab6fa642c85e55b17d`）。任务 PR 发往 `integrate/four-sessions-1125`。安装包的构建源码及包身份见下节交付记录；本次文档检查点为 `checkpoint/20261126-module-agent-start`，文档回退到上述共同起点。
+
+11 月 26 日复核，当前 Windows 用户安装登记和桌面快捷方式指向 `D:\Drivers\2.0.0.1125`，安装清单、主程序和桌面安装包的 SHA256 均与交付记录吻合。正式渠道仍返回 2.0.0.1119，客户侧升级待发布后验收。受影响的 1123 客户需一次手动过渡。
+
+## 直接协调与本轮队列核对
+
+协调会话为 `01a1f33a-b477-7e53-94a1-417fada019a9`，已通过宿主会话 ID 和线程读取核实。[子 Agent 启动说明](module-agent-start-20261126.md)列明直投方法、共享文件认领及回执格式。[协调 Issue #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95) 留存交接记录。下一步由用户指定模块任务，子 Agent 按具体任务接入。
 
 ## 2026-11-26 · #157 公共播放器与资料入口
 
@@ -12,7 +28,7 @@ Windows 150% 和 300% 的普通、最大化窗口均跑过 54 个场景，15 张
 
 ## 2026-11-25 当前交付 · 税参谋2.0 / 2.0.0.1125
 
-桌面交付目录为“税参谋2.0-1125四会话整合版”，内含“税参谋2.0-完整安装包.exe”和“后台填写与更新验收.txt”。管理员上传选正式渠道 stable，填写版本 2.0.0.1125 及源码提交 `1b0f2e6aa94a64ef4b3e150f61ca8266bca58611`。EXE 共 423053388 字节，SHA256 为 `694d3949649b57ab90711f02a83918db73875e6199470a18312ed0975265a314`。该源码检查点为 `checkpoint/20261125-workspace-update-exit`，整合在 [PR #227](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/227)，1123 原包与本机登记保留。
+桌面交付目录为“税参谋2.0-1125四会话整合版”，内含“税参谋2.0-完整安装包.exe”和“后台填写与更新验收.txt”。管理员上传选正式渠道 stable，填写版本 2.0.0.1125 及源码提交 `1b0f2e6aa94a64ef4b3e150f61ca8266bca58611`。EXE 共 423053388 字节，SHA256 为 `694d3949649b57ab90711f02a83918db73875e6199470a18312ed0975265a314`。该源码检查点为 `checkpoint/20261125-workspace-update-exit`，整合在 [PR #227](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/227)。1123 原安装包保留用于回退。
 
 Qt 5.9 / MinGW 5.3 Release 完整业务版，含 1123 依赖与 44 张合同首页。运行清单 SHA256 为 `58528fa1dcee9f6aa2ec3f0400091b427ba45cf2f5f00de6f1502ccbd5415bec`，主程序 SHA256 为 `86b23aa270c3913c263bf43b5b4092d02736766bc3a03f33a3b357ab944f18cc`。启动前后与从最终 EXE 解包后三次校验各 6444 项通过；解包后启动器健康检查通过。150%/300% 首页和动图、加薪 17 项、合同首页及悬停回归通过。真实后端代码在隔离库完成上传、草稿 204、发布 200 和匿名 HTTPS 下载，下载字节与桌面包一致。1123 原生版本比较及 PE/哈希校验通过。明细位于 CaishuiDev/evidence/integrated-release-1125/final。
 
@@ -935,15 +951,15 @@ Runtime pending:`checkpoint/20261027-report-center-word-feedback`，新完整候
 
 模块原验收结论不自动成为整合验收。云端CI实际failure，不记通过；新整合运行包、干净Windows、全部格式与原报告严格等价仍待验。
 
-## 新 Agent 恢复入口
+## 历史批次恢复说明
 
 1. 读取本页、[模块工作流](module-development-workflow.md)及Issue99最新回执，核对远端main、整合PR与检查点。新任务以合后已核验main固定SHA为起点；尚未取得合后回执时保留2030657历史基线，不猜测新SHA。
 2. 源码与运行包分别核对。报告、票据、注销独立模块包仍保留作证据/回退，不当作三模块组合包。
 3. 开工/交接执行文档门禁和流程测试；完整包首次/最后运行用独立固定source/manifest/EXE校验，不改清单消除漂移。
 
-## 直接协调与本轮队列核对
+## 历史批次联系方式
 
-当前协调真实threadId：`01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，已由环境及read_thread核实，登记于Issue95/PR150。旧协调`01a14461-d238-7520-8213-166ec1adb15f`仅追溯。本次整合同时把已验证新地址纳入版本入口，不再标接管待登记。
+该历史批次协调 threadId：`01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，已由环境及read_thread核实，登记于Issue95/PR150。旧协调`01a14461-d238-7520-8213-166ec1adb15f`仅追溯。本次整合同时把已验证新地址纳入版本入口，不再标接管待登记。
 
 任务Issue96（注销）、97（进销项）、98（报告）与99（整合）保存最新状态。共享修改先按模块工作流协调；已确认范围连续执行，不重复索批。通知用真实会话ID，GitHub评论本身不保证唤醒。
 
@@ -1498,15 +1514,15 @@ Runtime pending:`checkpoint/20261027-report-center-word-feedback`，新完整候
 
 模块原验收结论不自动成为整合验收。云端CI实际failure，不记通过；新整合运行包、干净Windows、全部格式与原报告严格等价仍待验。
 
-## 新 Agent 恢复入口
+## 历史批次恢复说明
 
 1. 读取本页、[模块工作流](module-development-workflow.md)及Issue99最新回执，核对远端main、整合PR与检查点。新任务以合后已核验main固定SHA为起点；尚未取得合后回执时保留2030657历史基线，不猜测新SHA。
 2. 源码与运行包分别核对。报告、票据、注销独立模块包仍保留作证据/回退，不当作三模块组合包。
 3. 开工/交接执行文档门禁和流程测试；完整包首次/最后运行用独立固定source/manifest/EXE校验，不改清单消除漂移。
 
-## 直接协调与本轮队列核对
+## 历史批次联系方式
 
-当前协调真实threadId：`01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，已由环境及read_thread核实，登记于Issue95/PR150。旧协调`01a14461-d238-7520-8213-166ec1adb15f`仅追溯。本次整合同时把已验证新地址纳入版本入口，不再标接管待登记。
+该历史批次协调 threadId：`01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，已由环境及read_thread核实，登记于Issue95/PR150。旧协调`01a14461-d238-7520-8213-166ec1adb15f`仅追溯。本次整合同时把已验证新地址纳入版本入口，不再标接管待登记。
 
 任务Issue96（注销）、97（进销项）、98（报告）与99（整合）保存最新状态。共享修改先按模块工作流协调；已确认范围连续执行，不重复索批。通知用真实会话ID，GitHub评论本身不保证唤醒。
 
