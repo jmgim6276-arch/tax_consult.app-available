@@ -2,6 +2,8 @@
 
 ## 2026-11-26 · 1126 整合进行中
 
+完整客户端候选版本为 `2.0.0.1126`，构建源码检查点 `checkpoint/20261126-contracts-remarks-1126-source`。使用 Qt 5.9 / MinGW 5.3 Release，启用完整业务和账号模块，继续复用已固定的 1123 依赖及 44 张合同首页。候选需完成同构建的 150%/300% 验收、完整文件核验及最终 EXE 解包验证。交付及回退依据为下方 1125 完整包。
+
 用户已批准 [合同与动图 #157](https://github.com/jmgim6276-arch/caishui-suiyue/issues/157) 和 [字段备注 #158](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)。已按[本轮授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7183559796)先整合公共播放器 `50b4595` 和合同 `84fa0b9`，再整合备注 `eee103d`。整合检查点为 `checkpoint/20261126-integrate-157-158`。下一步为 Windows 联合验收及 1126 完整包核验；此前交付的完整包为 1125。
 
 ## 2026-11-26 · #158 算税字段备注

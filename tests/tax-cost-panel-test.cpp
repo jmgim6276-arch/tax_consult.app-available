@@ -13,6 +13,7 @@ private slots:
     void animations();
     void hostAndGeometry();
     void visualEvidence();
+    void workspaceAnimations();
 };
 void TaxCostTest::originalOracle(){
     QFile file(QFINDTESTDATA("smart-tax/dialog-oracle.json"));QVERIFY(file.open(QIODevice::ReadOnly));int count=0;
@@ -59,6 +60,9 @@ void TaxCostTest::references(){
     QCOMPARE(TaxCost::Industries(false).size(),20);QCOMPARE(TaxCost::Industries(true).size(),45);
     for(int kind=0;kind<2;++kind){
         TaxCost::Panel panel;panel.SetActive(true);panel.show();auto field=panel.findChild<QLineEdit*>(kind?"taxCostIncomeBurden":"taxCostVatBurden");field->setText("2");auto button=panel.findChild<QPushButton*>(QString("taxCostReference_%1").arg(kind));
+        QVERIFY(button);
+        QVERIFY(!button->icon().isNull());
+        QVERIFY(!button->accessibleName().isEmpty());
         QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<QDialog*>("taxCostIndustryDialog");QVERIFY(dialog);auto buttons=dialog->findChild<QDialogButtonBox*>();QVERIFY(!buttons->button(QDialogButtonBox::Ok)->isEnabled());dialog->findChild<QPushButton*>("taxCostIndustry_17")->click();buttons->button(QDialogButtonBox::Cancel)->click();});button->click();QCOMPARE(field->text(),QString("2"));
         QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<QDialog*>("taxCostIndustryDialog");dialog->findChild<QPushButton*>("taxCostIndustry_17")->click();dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();});button->click();const QString selected=kind?"1":"0.9";QCOMPARE(field->text(),selected);
         QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<QDialog*>("taxCostIndustryDialog");QVERIFY(dialog->findChild<QPushButton*>("taxCostIndustry_17")->isChecked());dialog->reject();});button->click();QCOMPARE(field->text(),selected);
@@ -102,5 +106,33 @@ void TaxCostTest::visualEvidence(){
     for(const QSize size:{QSize(1248,828),QSize(1360,860)}){window.resize(size);QTest::qWait(100);QVERIFY(window.grab().save(path+QString("/result-%1.png").arg(size.width())));}
     for(int s=0;s<2;++s){QTimer::singleShot(80,&window,[&,s](){auto dialog=panel->findChild<QDialog*>("taxCostIndustryDialog");QVERIFY(dialog);dialog->findChild<QPushButton*>("taxCostIndustry_0")->click();QVERIFY(dialog->grab().save(path+QString("/industry-%1.png").arg(s)));dialog->reject();});panel->findChild<QPushButton*>(QString("taxCostReference_%1").arg(s))->click();}
 }
+void TaxCostTest::workspaceAnimations()
+{
+    SmartTaxWorkspace workspace;
+    workspace.resize(1100, 760);
+    QVERIFY(workspace.OpenScenario("vat-cost"));
+    for (const bool maximized : {false, true}) {
+        if (maximized) workspace.showMaximized();
+        else workspace.showNormal();
+        QCoreApplication::processEvents();
+        for (int kind = 0; kind < 2; ++kind) {
+            const QString topic = kind ? QStringLiteral("sdssfl") : QStringLiteral("zzssfl");
+            auto link = workspace.findChild<QPushButton*>(QString("taxCostMovie_%1").arg(kind));
+            QVERIFY(link && link->isVisible() && link->isEnabled());
+            QCOMPARE(link->property("originalHelpId").toString(), topic);
+            QTest::mouseClick(link, Qt::LeftButton);
+            QPointer<QDialog> dialog = workspace.findChild<QDialog*>("originalHelp_" + topic);
+            QVERIFY(dialog && dialog->isVisible());
+            auto movie = dialog->findChild<QMovie*>("originalHelpMovie");
+            QVERIFY(movie && movie->isValid());
+            QCOMPARE(movie->frameCount(), kind ? 108 : 112);
+            const int initialFrame = movie->currentFrameNumber();
+            QTRY_VERIFY(movie->currentFrameNumber() != initialFrame);
+            dialog->close();
+            QTRY_VERIFY(dialog.isNull());
+        }
+    }
+}
+
 int main(int argc,char** argv){QApplication app(argc,argv);app.setStyle("Fusion");app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));QFile style(":/styles/styles.qss");if(style.open(QIODevice::ReadOnly))app.setStyleSheet(QString::fromUtf8(style.readAll()));TaxCostTest test;return QTest::qExec(&test,argc,argv);}
 #include "tax-cost-panel-test.moc"

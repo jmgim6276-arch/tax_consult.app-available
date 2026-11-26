@@ -1,4 +1,4 @@
-"""Assemble the complete 1125 client from the verified 1123 runtime and contract pages."""
+"""Assemble the complete 1126 client from the verified 1123 runtime and contract pages."""
 import argparse
 import hashlib
 import importlib.util
@@ -38,7 +38,7 @@ def main():
     if subprocess.check_output(["git", "rev-parse", args.checkpoint + "^{commit}"], cwd=REPO, text=True).strip() != args.source:
         raise ValueError("Checkpoint does not identify the supplied source")
     subprocess.run(["git", "diff", "--exit-code", args.source, "--", "app", "packaging", "scripts"], cwd=REPO, check=True)
-    if helper.VERSION != "2.0.0.1125" or helper.CHANNEL != "stable":
+    if helper.VERSION != "2.0.0.1126" or helper.CHANNEL != "stable":
         raise ValueError("Unexpected release configuration")
     for binary, expected in ((args.executable, args.exe_sha), (args.launcher, args.launcher_sha)):
         if helper.sha(binary) != expected or helper.executable_version(binary) != helper.VERSION:
