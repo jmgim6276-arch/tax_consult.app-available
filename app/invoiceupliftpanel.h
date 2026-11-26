@@ -1,3 +1,4 @@
+#include "dialogs/originalhelp.h"
 #include "contentcatalog.h"
 #pragma once
 
@@ -206,13 +207,11 @@ inline void ShowOriginalNotes(const QString& title,const QList<int>& indices,QWi
     layout->addWidget(close);dialog.exec();
 }
 
-inline QList<QPushButton*> FooterLinks(QWidget* parent,QPushButton* contractAction,
-    const std::function<bool()>& canRead)
+inline QList<QPushButton*> FooterLinks(QWidget* parent)
 {
     const QStringList titles={QStringLiteral("生成开票加点合同"),QStringLiteral("3种企业属性的不同"),
         QStringLiteral("增值税税负率计算方法"),QStringLiteral("毛利率计算方法"),
         QStringLiteral("一般纳税人和小规模的区别")};
-    const QList<QList<int>> notes={{},{0,1,2},{},{16},{3,4,7}};
     QList<QPushButton*> links;
     for(int index=0;index<titles.size();++index) {
         auto link=new QPushButton(titles.at(index),parent);
@@ -223,21 +222,9 @@ inline QList<QPushButton*> FooterLinks(QWidget* parent,QPushButton* contractActi
             "font-size:14px;font-weight:600;padding:0;min-height:0;min-width:0;}"
             "QPushButton:disabled{color:#526D88;text-decoration:none;}"
             "QPushButton:focus{border:1px solid #1768B3;}"));
-        if(index==0) {
-            link->setEnabled(contractAction && contractAction->isEnabled());
-            link->setToolTip(link->isEnabled()?QStringLiteral("填写现有开票加点销售合同"):
-                QStringLiteral("当前资料包缺少开票加点合同模板"));
-            if(contractAction)QObject::connect(link,&QPushButton::clicked,contractAction,&QPushButton::click);
-        } else if(index==2) {
-            link->setEnabled(false);
-            link->setToolTip(QStringLiteral("原版计算方法说明缺少原始内容，暂不可打开"));
-        } else {
-            const auto selected=notes.at(index);const auto title=titles.at(index);
-            link->setEnabled(!OriginalNotes(selected).isEmpty());
-            link->setToolTip(QStringLiteral("查看原版字段说明；原版动画未接入"));
-            QObject::connect(link,&QPushButton::clicked,parent,[parent,canRead,title,selected](){
-                if(canRead())ShowOriginalNotes(title,selected,parent);
-            });
+        if(index!=0) {
+            const QStringList assets={"qysx","zzssfl","mlljs","ybrvsxgm"};
+            OriginalHelp::Bind(link,assets.at(index-1));
         }
         links<<link;
     }

@@ -1,5 +1,6 @@
 #ifndef VEHICLETRADEPANEL_H
 #define VEHICLETRADEPANEL_H
+#include "dialogs/originalhelp.h"
 #include "vehicletradetext.h"
 #include <QButtonGroup>
 #include <QCheckBox>
@@ -88,8 +89,9 @@ public:
         auto notices=new QPushButton(QStringLiteral("公司买车的注意事项"),this);
         auto invoice=new QPushButton(QStringLiteral("查看买车发票"),this);invoice->setObjectName("vehicleInvoicePreview");
         auto personal=new QPushButton(QStringLiteral("个人将车辆卖给公司的注意事项"),this);
-        for(auto button:{notices,invoice,personal}){button->setFlat(true);button->setStyleSheet("color:#1768B3;text-decoration:underline;");links->addWidget(button,1);}
-        for(auto button:{notices,personal}){button->setEnabled(false);button->setToolTip(QStringLiteral("原入口的动画正文尚缺，待补原素材后接入。"));}
+        for(auto button:{notices,invoice,personal}){button->setFlat(true);button->setStyleSheet("color:#1768B3;font-weight:600;text-decoration:underline;");links->addWidget(button,1);}
+        notices->setEnabled(false);notices->setToolTip(QStringLiteral("当前资料包缺少此入口的原版讲解。"));
+        OriginalHelp::Bind(personal,"grmcggs");
         connect(invoice,&QPushButton::clicked,this,[this](){ShowInvoice();});root->addLayout(links);
         m_ready=true;UpdateConditions();
     }

@@ -24,6 +24,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 class QTextBrowser;
+namespace OriginalHelp { class Footer; }
 class SmartTaxCalculationThread;
 class SmartTaxRecordImportThread;
 class QTableWidget;
@@ -161,6 +162,7 @@ private:
     QMargins m_capitalMargins;
     int m_capitalSpacing = 0;
     void UpdateInvoiceUpliftGeometry();
+    void FitDocumentPageHeight();
     void OpenInvoiceUpliftMargin();
     void OpenInvoiceUpliftVat();
     Qt::ScrollBarPolicy m_invoiceResultVertical = Qt::ScrollBarAsNeeded;
@@ -196,13 +198,13 @@ private:
     void UpdateIncomeFormsResultGeometry();
     void UpdateIntermediaryResultGeometry();
     void OpenIntermediaryDeductionItems();
-    void OpenIntermediaryHelp(const QString& topic,const QString& title);
     DeductionSnapshot m_intermediaryDeductions;
     SocialContributionRules m_intermediarySocialRules;
     bool m_intermediaryReportReady = false;
     void UpdateInternetLaborResultGeometry();
 
     QWidget *m_home, *m_detail, *m_categoryGrid;
+    OriginalHelp::Footer* m_originalHelpFooter;
     QFrame* m_annualFrameOuter = nullptr;
     QFrame* m_annualFrameInner = nullptr;
     QLineEdit* m_search;
@@ -319,17 +321,22 @@ private:
     QPushButton* m_sourceHelp = nullptr;
     QPushButton* m_materialMenuButton = nullptr;
     QWidget* m_supportRow = nullptr;
-    QWidget* m_sourceInfoRow = nullptr;
-    QMap<QString,QPushButton*> m_sourceInfoButtons;
     quint64 m_revision, m_runningRevision;
     WorkAuthorization* m_closureAuthorization=nullptr;
     quint64 m_closureAuthorizationRevision=0;
     QString m_runningScenarioId;
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
+    QVariantMap m_documentResult;
+    QString m_documentScenario;
+    quint64 m_documentRevision=0;
+    void BindBusinessDocument(QPushButton* button,const QString& kind);
+    void RefreshBusinessDocuments();
+    void OpenBusinessDocument(const QString& kind);
+    void SetBusinessResult(const SmartTaxResult& result);
+
     int m_annualResultWidth = 0;
     QLabel* m_bossElapsed = nullptr;
-    QLabel* m_bossMissingNote = nullptr;
     QElapsedTimer m_bossTimer;
     Qt::ScrollBarPolicy m_peopleResultVerticalPolicy = Qt::ScrollBarAsNeeded;
     Qt::ScrollBarPolicy m_peopleFormVerticalPolicy = Qt::ScrollBarAsNeeded;

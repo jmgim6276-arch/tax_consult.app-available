@@ -98,7 +98,7 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
         connect(page->controller,&CalculatorController::BusyChanged,this,[page](bool busy){page->calculate->setEnabled(!busy);});
         connect(page->controller,&CalculatorController::Completed,this,[this,page](const SmartTaxResult& result){Show(page,result);});
         connect(page->save,&QPushButton::clicked,this,[this,page,widget](){
-            if(page->html.isEmpty() || (m_authorization && !m_authorization->Allows("smart-tax")))return;
+            if(page->html.isEmpty() || !AllowsSmartTax())return;
             const QString path=QFileDialog::getSaveFileName(widget,QStringLiteral("另存测算结果"),page->scenario.id+".html","HTML (*.html)");if(path.isEmpty())return;
             QString error;
             if(!SaveResult(page->scenario.id,path,error))page->status->setText(QStringLiteral("保存失败：")+error);
@@ -110,7 +110,7 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
     // QLineEdit owns Return-to-calculate. A dialog auto-default Close button must not also run.
     if(auto root=qobject_cast<QWidget*>(parent))for(auto button:root->findChildren<QPushButton*>()){button->setAutoDefault(false);button->setDefault(false);}
     auto authorizationTimer=new QTimer(this);authorizationTimer->setInterval(100);
-    connect(authorizationTimer,&QTimer::timeout,this,[this](){if(m_authorization && !m_authorization->Allows("smart-tax")){
+    connect(authorizationTimer,&QTimer::timeout,this,[this](){if(!AllowsSmartTax()){
       for(auto page:m_pages){
         Invalidate(page);for(auto field:page->fields)if(auto edit=qobject_cast<QLineEdit*>(field))edit->clear();
         page->status->setText(QStringLiteral("当前账号无算税权限，请重新登录。"));
@@ -120,10 +120,15 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
 }
 CalculatorDialogSession::~CalculatorDialogSession(){for(auto page:m_pages){delete page->help;delete page->timer;delete page->controller;delete page;}}
 void CalculatorDialogSession::OpenHelp(Page* page,const QString& anchor){
-    if(m_authorization && !m_authorization->Allows("smart-tax"))return;
+    if(!AllowsSmartTax())return;
     if(!page->help)page->help=new ScenarioHelpDialog(page->scenario,m_tabs);
     page->help->Open(anchor);
 }
+bool CalculatorDialogSession::AllowsSmartTax() const
+{
+    return !m_authorization || m_authorization->Allows("smart-tax");
+}
+
 void CalculatorDialogSession::SetAuthorization(WorkAuthorization* authorization){m_authorization=authorization;for(auto page:m_pages)page->controller->SetAuthorization(authorization);}
 void CalculatorDialogSession::CancelPending(){for(auto page:m_pages){if(page->controller->IsBusy())Invalidate(page);page->timer->stop();}}
 bool CalculatorDialogSession::Activate(const QString& scenario){for(int i=0;i<m_pages.size();++i)if(m_pages[i]->scenario.id==scenario){m_tabs->setCurrentIndex(i);return true;}return false;}
@@ -138,7 +143,7 @@ QMap<QString,double> CalculatorDialogSession::Values(const QString& id) const{QM
 QString CalculatorDialogSession::ResultHtml(const QString& id) const{for(auto page:m_pages)if(page->scenario.id==id)return page->html;return QString();}
 bool CalculatorDialogSession::SaveResult(const QString& id,const QString& path,QString& error) const {
     error.clear();const auto html=ResultHtml(id);
-    if(html.isEmpty() || (m_authorization && !m_authorization->Allows("smart-tax"))){error=QStringLiteral("结果已失效或当前账号无权限。");return false;}
+    if(html.isEmpty() || !AllowsSmartTax()){error=QStringLiteral("结果已失效或当前账号无权限。");return false;}
     QSaveFile file(path);const auto bytes=html.toUtf8();
     if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){error=file.errorString();return false;}return true;
 }

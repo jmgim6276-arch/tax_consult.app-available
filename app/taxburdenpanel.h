@@ -102,7 +102,10 @@ public:
         display->setAlignment(Qt::AlignCenter);layout->addWidget(display);
         QString directory=QString::fromLocal8Bit(qgetenv("SYY_TAX_BURDEN_HELP_PATH"));
         if(directory.isEmpty())directory=QCoreApplication::applicationDirPath()+"/tax-burden-help";
-        auto movie=new QMovie(ContentCatalog::Path(abnormal?"animation-vat-abnormal":"animation-vat-burden",directory+(abnormal?"/zzssflyc.gif":"/zzssfl.gif")),QByteArray(),this);
+        const QString filename = abnormal ? "/zzssflyc.gif" : "/zzssfl.gif";
+        const QString legacy = directory+filename;
+        const QString bundled = QFile::exists(legacy) ? legacy : ":/original-help"+filename;
+        auto movie=new QMovie(ContentCatalog::Path(abnormal?"animation-vat-abnormal":"animation-vat-burden",bundled),QByteArray(),this);
         movie->setObjectName("taxBurdenHelpMovie");
         setProperty("animationReady",movie->isValid());
         if(movie->isValid()) {

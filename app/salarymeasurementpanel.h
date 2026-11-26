@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dialogs/originalhelp.h"
 #include "salarymeasurement.h"
 #include "computedfieldstyle.h"
 #include "dialogs/deductionitemsdialog.h"
@@ -13,7 +14,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMap>
-#include <QPainter>
+#include "fieldicons.h"
 #include <QPointer>
 #include <QPushButton>
 #include <QRadioButton>
@@ -24,26 +25,6 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <functional>
-
-inline QIcon SalaryMeasurementFieldIcon(bool edit)
-{
-    QPixmap pixmap(40,40);pixmap.setDevicePixelRatio(2);pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);painter.setRenderHint(QPainter::Antialiasing);
-    // QPainter already applies the pixmap's device pixel ratio.
-    painter.setPen(QPen(QColor("#37668F"),1.5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
-    if(edit) {
-        painter.drawRoundedRect(QRectF(2.5,2.5,11,14),1.5,1.5);
-        painter.drawLine(QPointF(5,6),QPointF(10,6));painter.drawLine(QPointF(5,9),QPointF(8,9));
-        painter.drawLine(QPointF(10,15),QPointF(17,8));
-        painter.drawLine(QPointF(11.5,16.5),QPointF(18.5,9.5));
-        painter.drawLine(QPointF(10,15),QPointF(11.5,16.5));
-    } else {
-        painter.drawEllipse(QRectF(2.5,2.5,15,15));
-        QFont font=painter.font();font.setPixelSize(13);font.setBold(true);painter.setFont(font);
-        painter.drawText(QRectF(2.5,2,15,16),Qt::AlignCenter,QStringLiteral("?"));
-    }
-    return QIcon(pixmap);
-}
 
 // One persistent, module-private page. It owns its drafts, confirmations and
 // independent results; the application shell only supplies authorization/articles.
@@ -65,7 +46,7 @@ public:
             "QPushButton:focus{border:2px solid #4C8DD9;}"
             "QPushButton#salaryClearResults{background:white;color:#1768B3;border:1px solid #C7D9EE;}"
             "QPushButton#salaryArticle{background:transparent;color:#1768B3;border:0;"
-            "text-decoration:underline;padding:0;font-size:13px;}"
+            "font-weight:600;text-decoration:underline;padding:0;font-size:13px;}"
             "QPushButton:disabled{background:#EAF0F6;color:#596572;border-color:#D3DDE7;}"
             "QPushButton#salaryArticle:disabled{background:transparent;color:#596572;}"
             "QToolButton{background:transparent;border:0;padding:0;}"));
@@ -124,9 +105,9 @@ public:
         auto wageActions=new QWidget(this);wageActions->setFixedWidth(270);
         auto wageActionLayout=new QVBoxLayout(wageActions);wageActionLayout->setContentsMargins(18,2,18,2);wageActionLayout->setSpacing(4);
         auto wageButton=new QPushButton(QStringLiteral("工资单独计税个税测算"),wageActions);wageButton->setObjectName("salaryCalculateWage");
-        wageActionLayout->addWidget(wageButton);wageActionLayout->addWidget(Article(QStringLiteral("工资个税如何计算"),"article-1-5",wageActions));
+        wageActionLayout->addWidget(wageButton);wageActionLayout->addWidget(Article(QStringLiteral("工资个税如何计算"),"gzss",wageActions));
         m_monthTable=new QPushButton(QStringLiteral("查看逐月缴税情况"),wageActions);m_monthTable->setObjectName("salaryMonthlyDetails");
-        m_monthTable->setStyleSheet(QStringLiteral("background:transparent;color:#1768B3;border:0;text-decoration:underline;padding:0;font-size:13px;"));
+        m_monthTable->setStyleSheet(QStringLiteral("background:transparent;color:#1768B3;border:0;font-weight:600;text-decoration:underline;padding:0;font-size:13px;"));
         m_monthTable->setEnabled(false);wageActionLayout->addWidget(m_monthTable);wageArea->addWidget(wageActions);
         m_wageBrowser=Result("salaryWageResult",92);wageArea->addWidget(m_wageBrowser,1);root->addLayout(wageArea);
         root->addWidget(Divider());
@@ -139,8 +120,8 @@ public:
         auto bonusActions=new QWidget(this);bonusActions->setFixedWidth(270);
         auto bonusActionLayout=new QVBoxLayout(bonusActions);bonusActionLayout->setContentsMargins(18,2,18,2);bonusActionLayout->setSpacing(4);
         auto bonusButton=new QPushButton(QStringLiteral("年终奖单独计税个税测算"),bonusActions);bonusButton->setObjectName("salaryCalculateBonus");
-        bonusActionLayout->addWidget(bonusButton);bonusActionLayout->addWidget(Article(QStringLiteral("年终奖个税如何计算"),"article-1-6",bonusActions));
-        bonusActionLayout->addWidget(Article(QStringLiteral("年终奖“雷区”是什么"),"article-1-8",bonusActions));bonusArea->addWidget(bonusActions);
+        bonusActionLayout->addWidget(bonusButton);bonusActionLayout->addWidget(Article(QStringLiteral("年终奖个税如何计算"),"nzjss",bonusActions));
+        bonusActionLayout->addWidget(Article(QStringLiteral("年终奖“雷区”是什么"),"nzjlq",bonusActions));bonusArea->addWidget(bonusActions);
         m_bonusBrowser=Result("salaryBonusResult",92);bonusArea->addWidget(m_bonusBrowser,1);root->addLayout(bonusArea);
         root->addWidget(Divider());
         auto comparisonButton=new QPushButton(QStringLiteral("以上工资＋年终奖采取合并计税测算"),this);
@@ -148,11 +129,11 @@ public:
         m_comparisonBrowser=Result("salaryCombinedResult",102);root->addWidget(m_comparisonBrowser,1);
         auto footer=new QHBoxLayout;footer->setSpacing(10);
         for(const auto& article:QList<QPair<QString,QString>>{
-                {QStringLiteral("年终奖合并与单独计税的区别"),"article-1-7"},
-                {QStringLiteral("年终奖何时应“合并计税”？"),"article-1-7"},
-                {QStringLiteral("年终奖如何单独计税？"),"article-1-6"},
-                {QStringLiteral("汇算清缴退个税？"),"article-1-4"},
-                {QStringLiteral("汇算清缴补个税？"),"article-1-3"}})
+                {QStringLiteral("年终奖合并与单独计税的区别"),"nzjdlhbjs"},
+                {QStringLiteral("年终奖何时应“合并计税”？"),"nzjhbjs"},
+                {QStringLiteral("年终奖如何单独计税？"),"ddjs"},
+                {QStringLiteral("汇算清缴退个税？"),"hsqjtgs"},
+                {QStringLiteral("汇算清缴补个税？"),"hsqjbgs"}})
             footer->addWidget(Article(article.first,article.second,this),1);
         root->addLayout(footer);
         m_error=new QLabel(this);m_error->setObjectName("salaryMeasurementError");m_error->setWordWrap(true);
@@ -182,15 +163,12 @@ public:
     }
 
     std::function<bool()> authorized;
-    std::function<void(const QString&)> openArticle;
-    std::function<bool(const QString&)> hasArticle;
     std::function<void(const QString&)> resultChanged;
     QMap<QString,QWidget*> Inputs() const { return m_inputs; }
     void RefreshArticleAvailability()
     {
         for(auto item=m_articles.constBegin();item!=m_articles.constEnd();++item) {
-            const bool available=hasArticle && hasArticle(item.value());item.key()->setEnabled(available);
-            item.key()->setToolTip(available?QStringLiteral("打开文库中的对应文章"):QStringLiteral("当前资料包未提供此文章。"));
+            item.key()->setEnabled(OriginalHelp::Available(item.value()));
         }
     }
     void ClearResults()
@@ -288,22 +266,25 @@ private:
         auto actionLayout=new QHBoxLayout(actionSlot);actionLayout->setContentsMargins(0,0,0,0);actionLayout->setSpacing(0);
         if(edit || key=="salary") {
             auto action=new QToolButton(actionSlot);action->setObjectName("salaryFieldHelp_"+key);
-            action->setIcon(SalaryMeasurementFieldIcon(edit));action->setIconSize(QSize(20,20));action->setFixedSize(24,28);
+            action->setIcon(edit?FieldIcons::edit():FieldIcons::help());action->setIconSize(QSize(20,20));action->setFixedSize(24,28);
             action->setAccessibleName(key=="social"?QStringLiteral("编辑社保公积金缴纳设置"):
                 key=="special"?QStringLiteral("编辑扣除项"):QStringLiteral("查看工资收入口径"));
             action->setToolTip(action->accessibleName());actionLayout->addWidget(action);
-            connect(action,&QToolButton::clicked,this,[this,key](){
-                if(key=="social")ConfigureSocial(m_linked);else if(key=="special")ConfigureDeductions();
-                else if(Allowed() && openArticle)openArticle("article-1-5");
-            });
+            if (edit) {
+                connect(action,&QToolButton::clicked,this,[this,key](){
+                    if(key=="social")ConfigureSocial(m_linked);else ConfigureDeductions();
+                });
+            } else OriginalHelp::BindIcon(action,"gzzc");
         }
         grid->addWidget(actionSlot,row,3);
     }
     QPushButton* Article(const QString& title,const QString& id,QWidget* parent)
     {
         auto button=new QPushButton(title,parent);button->setObjectName("salaryArticle");button->setProperty("resourceId",id);
-        button->setCursor(Qt::PointingHandCursor);button->setFixedHeight(22);button->setEnabled(false);m_articles[button]=id;
-        connect(button,&QPushButton::clicked,this,[this,id](){if(Allowed() && openArticle)openArticle(id);});return button;
+        button->setFixedHeight(22);
+        OriginalHelp::Bind(button,id);
+        m_articles[button]=id;
+        return button;
     }
     QTextBrowser* Result(const QString& name,int height)
     {

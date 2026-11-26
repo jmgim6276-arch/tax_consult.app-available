@@ -3,7 +3,7 @@
 #include <QStringList>
 namespace HistoricalSmartTaxDialogs {
 void Equity(const QMap<QString,double>& v, QStringList& m_strList, QString& error);
-void InvoiceUplift(const QMap<QString,double>& v, QStringList& m_strList, QString& error);
+void InvoiceUplift(const QMap<QString,double>& v, QStringList& m_strList, QString& error, double* contractRate=nullptr);
 void PersonalLoan(const QMap<QString,double>& v, QStringList& m_strList, QString& error);
 void CorporateLoan(const QMap<QString,double>& v, QStringList& m_strList, QString& error);
 void VehicleRental(const QMap<QString,double>& v, QStringList& m_strList, QString& error);

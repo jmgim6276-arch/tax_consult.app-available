@@ -95,6 +95,10 @@ public:
             const QRect region = support ? QRect(663,475,207,207) : QRect(96,0,86,80);
             if (!image.isNull() && image.rect().contains(region)) { m_image=image; m_source=region; break; }
         }
+        if (!support && !managed && m_image.isNull()) {
+            m_image.load(":/original-help/kxczlogin.gif");
+            m_source = m_image.rect();
+        }
         setFixedSize(support ? QSize(207,207) : QSize(86,80));
     }
 protected:

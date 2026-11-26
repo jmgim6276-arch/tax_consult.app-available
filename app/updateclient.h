@@ -18,7 +18,9 @@ class UpdateClient : public QObject
 {
     Q_OBJECT
 public:
-    explicit UpdateClient(QMainWindow* window);
+    enum class Lifetime { Application, AccountWorkspace };
+    explicit UpdateClient(QMainWindow* window, Lifetime lifetime = Lifetime::Application);
+    void ApplyOnNormalExit();
     ~UpdateClient();
     static QString ManagedRoot();
     static int HealthCheck(const QStringList& arguments);
@@ -27,7 +29,6 @@ private:
     void ReadProgress();
     void CheckManual(bool automatic=false);
     void DownloadAutomaticRelease(const QUrl& feed,const QString& channel);
-    void ApplyOnNormalExit();
     QString m_root;
     QProcess* m_process;
     QLabel* m_label;
@@ -36,7 +37,9 @@ private:
     QString m_status;
     ManualUpdateFetch* m_fetch=nullptr;
     ManualUpdateFetch* m_download=nullptr;
+    QString m_pendingRequest;
     QString m_readyRequest;
+    bool m_sessionEnding = false;
     ManualUpdates::Release m_available;
     QMainWindow* m_window;
 };

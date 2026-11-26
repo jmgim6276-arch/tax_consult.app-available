@@ -32,13 +32,17 @@ void RejectWorkspaceDialogs(QWidget& workspace)
 class WorkspaceCloseObserver : public QObject {
 public:
     WorkspaceCloseObserver(MainWindow& window, QEventLoop& loop) : m_window(window),m_loop(loop) { window.installEventFilter(this); }
+    bool receivedClose() const { return m_receivedClose; }
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override {
-        if (watched==&m_window && event->type()==QEvent::Close)
+        if (watched==&m_window && event->type()==QEvent::Close) {
+            m_receivedClose = true;
             QTimer::singleShot(0,this,[this] { if (!m_window.isVisible()) { RejectWorkspaceDialogs(m_window); m_loop.quit(); } });
+        }
         return false;
     }
 private:
+    bool m_receivedClose = false;
     MainWindow& m_window;
     QEventLoop& m_loop;
 };
@@ -83,7 +87,7 @@ static int RunSession(QApplication& application, const QUrl& origin,
             PayslipAccountService payslipService(&client,origin,deviceDirectory+"/payroll-mail");
             MainWindow window(nullptr,&authorization);
             window.SetAccountClient(&client,&payslipService);
-            UpdateClient updateClient(&window);
+            UpdateClient updateClient(&window, UpdateClient::Lifetime::AccountWorkspace);
             BusinessAnalysisController analysisController(&window,CreateBusinessAnalysisAdapter());
             QEventLoop session;
             WorkspaceCloseObserver closeObserver(window,session);
@@ -98,6 +102,11 @@ static int RunSession(QApplication& application, const QUrl& origin,
             });
             window.setProperty("desktopActivationRoot",true);
             window.show(); DesktopActivation::Present(&window); session.exec();
+            // The account client uses a nested event loop, so application aboutToQuit
+            // does not mark an ordinary workspace close. Logout creates another login.
+            if (closeObserver.receivedClose() && !window.isVisible() && !closing && !client.MustReopen()
+                    && !application.property("desktopHandoffRequested").toBool())
+                updateClient.ApplyOnNormalExit();
             authorization.Deny(); window.hide();
         }
         if (!client.MustReopen()) break;

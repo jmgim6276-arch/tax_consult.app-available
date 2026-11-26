@@ -2,6 +2,8 @@
 #pragma once
 
 #include "smarttaxengine.h"
+#include <QToolButton>
+#include <QToolTip>
 #include <QApplication>
 #include <QClipboard>
 #include <QCheckBox>
@@ -63,8 +65,7 @@ public:
             "QPushButton:hover{background:#E8F1FF;}QPushButton:focus{border:1px solid #1F6FEB;}"
             "QPushButton#affiliationCalculate{background:#1F6FEB;color:white;border-color:#1F6FEB;}"
             "QPushButton#affiliationCalculate:hover{background:#195FC9;}"
-            "QPushButton:disabled{background:#EEF2F6;color:#596572;border-color:#D3DDE7;}"
-            "QPushButton[helpLink=true]{border:0;text-decoration:underline;padding:0 8px;}"));
+            "QPushButton:disabled{background:#EEF2F6;color:#596572;border-color:#D3DDE7;}"));
         for(const auto& scenario:SmartTaxEngine::Scenarios())if(scenario.id=="affiliation")m_scenario=scenario;
         auto root=new QVBoxLayout(this);root->setContentsMargins(16,8,16,8);root->setSpacing(8);
         auto title=new QLabel(QStringLiteral("建筑业挂靠算税"),this);
@@ -73,11 +74,29 @@ public:
         auto description=new QLabel(QStringLiteral("填写合同金额，以及相关其他信息，测算建筑行业挂靠费用"),this);
         description->setAlignment(Qt::AlignCenter);root->addWidget(description);
         auto links=new QHBoxLayout;links->addStretch();
-        const QStringList helpTitles={QStringLiteral("场景说明"),QStringLiteral("什么叫“挂靠方”"),QStringLiteral("什么叫“被挂靠方”")};
-        for(int i=0;i<helpTitles.size();++i) {
-            auto button=new QPushButton(helpTitles[i],this);button->setObjectName("affiliationHelp_"+QString::number(i));
-            button->setProperty("helpLink",true);links->addWidget(button);
-            connect(button,&QPushButton::clicked,this,[this,i,helpTitles](){OpenHelp(i,helpTitles[i]);});
+        QFile file(ContentCatalog::Path("source-help",":/smart-tax/source-help.json"));
+        QJsonArray notes;
+        if (file.open(QIODevice::ReadOnly))
+            notes=QJsonDocument::fromJson(file.readAll()).object().value("qgkdlg").toArray();
+        const QStringList titles={QStringLiteral("什么叫“挂靠方”"),QStringLiteral("什么叫“被挂靠方”")};
+        for (int i=0;i<titles.size();++i) {
+            const QString note=notes.at(i+1).toString();
+            auto label=new QLabel(titles[i],this);
+            label->setToolTip(note);
+            links->addWidget(label);
+            auto info=new QToolButton(this);
+            info->setObjectName("affiliationNote_"+QString::number(i+1));
+            info->setText(QStringLiteral("ⓘ"));
+            info->setToolTip(note);
+            info->setAccessibleName(titles[i]);
+            info->setAccessibleDescription(note);
+            info->setAutoRaise(true);
+            info->setFocusPolicy(Qt::StrongFocus);
+            info->installEventFilter(this);
+            links->addWidget(info);
+            connect(info,&QToolButton::clicked,info,[info](){
+                QToolTip::showText(info->mapToGlobal(QPoint(0,info->height())),info->toolTip(),info);
+            });
         }
         links->addStretch();root->addLayout(links);
         for(const auto& field:m_scenario.fields) {
@@ -273,34 +292,10 @@ private:
         }
         m_fields["gross"]->setFocus();
     }
-    void OpenHelp(int index,const QString& title) {
-        QFile file(ContentCatalog::Path("source-help",":/smart-tax/source-help.json"));QString source;
-        if(file.open(QIODevice::ReadOnly)) {
-            const auto notes=QJsonDocument::fromJson(file.readAll()).object().value("qgkdlg").toArray();
-            if(index>=0 && index<notes.size())source=notes.at(index).toString();
-        }
-        auto dialog=new QDialog(this);dialog->setObjectName("affiliationHelpDialog");dialog->setAttribute(Qt::WA_DeleteOnClose);
-        dialog->setWindowTitle(title);dialog->setWindowModality(Qt::WindowModal);
-        auto layout=new QVBoxLayout(dialog);layout->setContentsMargins(20,16,20,16);layout->setSpacing(12);
-        const QStringList paragraphs=source.split("\n\n",QString::SkipEmptyParts);
-        QList<QLabel*> steps;
-        for(const auto& paragraph:paragraphs) {
-            auto label=new QLabel(paragraph,dialog);label->setWordWrap(true);label->setTextInteractionFlags(Qt::TextSelectableByMouse);
-            label->setObjectName("affiliationHelpParagraph");layout->addWidget(label);steps<<label;
-        }
-        if(source.isEmpty())layout->addWidget(new QLabel(QStringLiteral("原版说明缺失，暂不可演示。"),dialog));
-        auto controls=new QHBoxLayout;auto play=new QPushButton(QStringLiteral("播放说明"),dialog);
-        play->setObjectName("affiliationHelpPlay");play->setEnabled(!steps.isEmpty()&&!m_reduceMotion);controls->addWidget(play);controls->addStretch();
-        auto close=new QPushButton(QStringLiteral("关闭"),dialog);close->setObjectName("affiliationHelpClose");controls->addWidget(close);layout->addLayout(controls);
-        auto timer=new QTimer(dialog);timer->setInterval(1000);dialog->setProperty("currentStep",-1);
-        connect(timer,&QTimer::timeout,dialog,[dialog,steps](){
-            const int current=(dialog->property("currentStep").toInt()+1)%steps.size();dialog->setProperty("currentStep",current);
-            for(int i=0;i<steps.size();++i)steps[i]->setStyleSheet(i==current?"background:#E8F1FF;color:#164B82;font-size:14px;padding:6px;":"color:#164B82;font-size:14px;padding:6px;");
-        });
-        connect(play,&QPushButton::clicked,dialog,[timer,play](){if(timer->isActive()){timer->stop();play->setText(QStringLiteral("播放说明"));}
-            else{timer->start();play->setText(QStringLiteral("暂停"));}});
-        connect(close,&QPushButton::clicked,dialog,&QDialog::close);
-        dialog->setFixedWidth(560);dialog->adjustSize();dialog->show();
+    bool eventFilter(QObject* watched,QEvent* event) override {
+        if(event->type()==QEvent::FocusIn) if(auto info=qobject_cast<QToolButton*>(watched))
+            QToolTip::showText(info->mapToGlobal(QPoint(0,info->height())),info->toolTip(),info);
+        return QWidget::eventFilter(watched,event);
     }
     SmartTaxScenario m_scenario;
     QMap<QString,QWidget*> m_fields;

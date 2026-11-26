@@ -42,6 +42,7 @@ private:
     const LibraryEntry* SelectedEntry() const;
     void UpdateContractGridGeometry();
     LibraryCatalog m_catalog;
+    QList<LibraryEntry> m_listing;
     QString m_collection;
     QString m_loadError;
     bool m_listingPending;

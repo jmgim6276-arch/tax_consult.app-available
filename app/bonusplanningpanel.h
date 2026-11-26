@@ -1,6 +1,8 @@
 #pragma once
 
+#include "dialogs/originalhelp.h"
 #include "bonusplanningstate.h"
+#include "sourcehovertext.h"
 #include "minimumwagedialog.h"
 #include "smarttaxengine.h"
 #include "dialogs/socialcontributiondialog.h"
@@ -9,7 +11,7 @@
 #include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QPainter>
+#include "fieldicons.h"
 #include <QPushButton>
 #include <QRadioButton>
 #include <QRegularExpression>
@@ -42,7 +44,6 @@ public:
     std::function<bool()> allowed;
     std::function<void()> invalidated;
     std::function<void(const SmartTaxResult&)> completed;
-    std::function<void(const QString&)> articleRequested;
 
     explicit BonusPlanningPanel(BonusPlanningState& state,SmartTaxRequest::Unit unit,QWidget* parent=nullptr,
                                 QPushButton* calculate=nullptr,QScrollArea* formScroll=nullptr)
@@ -159,15 +160,15 @@ public:
         QFont font=m_result->font();font.setPixelSize(14);m_result->setFont(font);m_result->setMinimumHeight(200);
         layout->addWidget(m_result);
         auto links=new QHBoxLayout;links->setSpacing(12);
-        const QList<QPair<QString,QString>> articles={{QStringLiteral("年终奖发放5点注意事项"),QStringLiteral("article-1-8")},
-            {QStringLiteral("年终奖合并与单独计税的区别"),QStringLiteral("article-1-7")},
-            {QStringLiteral("年终奖何时应合并计税？"),QStringLiteral("article-1-7")},
-            {QStringLiteral("工资发放波动太大有问题吗？"),QStringLiteral("article-1-13")}};
+        const QList<QPair<QString,QString>> articles={{QStringLiteral("年终奖发放5点注意事项"),QStringLiteral("nzjzysx")},
+            {QStringLiteral("年终奖合并与单独计税的区别"),QStringLiteral("nzjdlhbjs")},
+            {QStringLiteral("年终奖何时应合并计税？"),QStringLiteral("nzjhbjs")},
+            {QStringLiteral("工资发放波动太大有问题吗？"),QStringLiteral("gzbdd")}};
         for(const auto& article:articles) {
             auto link=new QPushButton(article.first,this);link->setObjectName("bonusArticleLink");link->setProperty("resourceId",article.second);
-            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;font-size:12px;padding:0;min-height:24px;text-decoration:underline;}"
+            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;font-size:12px;padding:0;min-height:24px;font-weight:600;text-decoration:underline;}"
                 "QPushButton:disabled{color:#526D88;text-decoration:none;}QPushButton:focus{border:1px solid #1768B3;}"));
-            links->addWidget(link);connect(link,&QPushButton::clicked,this,[this,article](){if(articleRequested)articleRequested(article.second);});
+            links->addWidget(link);OriginalHelp::Bind(link,article.second);
         }
         layout->addLayout(links);layout->addStretch();
         SyncMode();Invalidate();
@@ -256,6 +257,8 @@ public:
     static QString Preview(QString html)
     {
         html.remove(QRegularExpression(QStringLiteral("<h3[^>]*>.*?</h3>"),QRegularExpression::DotMatchesEverythingOption));
+        if (!html.isEmpty()) html += "<p>"+SourceHoverText::definition(QStringLiteral("工资部分应纳税所得额"),QStringLiteral("工资部分应纳税所得额，注意有可能出现负数"))
+            +"　"+SourceHoverText::definition(QStringLiteral("年终奖应纳税所得额"),QStringLiteral("年终奖应纳税所得额，不可能为负数"))+"</p>";
         html.replace(QStringLiteral("<div style='background-color:#050f28;color:#F0F0F0;padding:18px;line-height:1.8'>"),
                      QStringLiteral("<div style='color:#163A5F'>"));
         html.remove(QStringLiteral("结果(注意税后年收入是扣掉社保/公积金/个税后到手的部分)："));
@@ -273,10 +276,7 @@ private:
     QToolButton* Action(const QString& name,const QString& title)
     {
         auto button=new QToolButton(this);button->setObjectName(name);button->setAccessibleName(title);button->setToolTip(title);
-        QPixmap image(20,20);image.fill(Qt::transparent);QPainter painter(&image);painter.setRenderHint(QPainter::Antialiasing);
-        painter.setPen(QPen(QColor("#1768B3"),1.5));painter.drawRoundedRect(QRectF(2,5,12,12),1,1);
-        painter.drawLine(QPointF(7,13),QPointF(16,4));painter.drawLine(QPointF(14,3),QPointF(18,7));painter.end();
-        button->setIcon(QIcon(image));button->setIconSize(QSize(20,20));button->setFixedSize(28,28);return button;
+        button->setIcon(FieldIcons::edit());button->setIconSize(QSize(20,20));button->setFixedSize(28,28);return button;
     }
     bool Authorized()
     {if(!allowed || allowed())return true;Error(QStringLiteral("智能算税权限已失效，请重新连接账号。"));return false;}

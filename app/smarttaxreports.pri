@@ -1,4 +1,5 @@
 # Shared by the UI-only shell, full business build and Smart Tax tests.
+QT += svg
 HEADERS += $$PWD/vehiclerentalpanel.h
 INCLUDEPATH += $$PWD $$PWD/..
 SOURCES += $$PWD/monthlypayroll.cpp $$PWD/monthlypayrolladapter.cpp

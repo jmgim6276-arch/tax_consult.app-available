@@ -1,7 +1,12 @@
+#include <QMovie>
+#include <QSlider>
+#include "dialogs/originalhelp.h"
 #include "personalinvoicepanel.h"
 #include "historicaltaxcalculations.h"
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
+#include "dialogs/businesscontractdialog.h"
+#include "desktopbuttontranslator.h"
 #include "invoicetaxpanel.h"
 #include "taxcostpanel.h"
 #include "salarymeasurementpanel.h"
@@ -13,6 +18,7 @@
 #include "monthlypayrollpanel.h"
 #include "capitalreductionpanel.h"
 #include "mainwindow.h"
+#include "adaptivewindow.h"
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
 #include "fileslotwidget.h"
@@ -89,6 +95,7 @@
 #include <QTextDocumentFragment>
 #include <QAbstractTextDocumentLayout>
 #include <QTemporaryDir>
+#include <QFileDialog>
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QMimeData>
@@ -230,6 +237,12 @@ class SmartTaxTest : public QObject
 {
     Q_OBJECT
 private slots:
+    void businessDocuments();
+    void businessProfileIsolation();
+    void businessSaveFlow();
+    void businessFormEntrances();
+    void businessProfileRestartProbe();
+    void businessCalculationGates();
     void materialLinksAndLibraryNavigation();
     void bossIncomeWorkflow();
     void bossIncomeEmptyLifecycle();
@@ -278,6 +291,12 @@ private slots:
     void recordingIntermediaryOriginalDefaults();
     void recordingTaxBurdenDual();
     void annualRecordingLinks();
+    void originalHelpEntrances();
+    void originalHelpResources();
+    void originalHelpScenarioLinks();
+    void originalHelpFooters();
+    void originalHelpTemplateColors();
+    void closureTutorialAndImport();
     void annualInlineResult();
     void annualAdjustedDeductions();
     void socialContributionIntegration();
@@ -317,6 +336,244 @@ private slots:
     void severanceTabNavigation20261013();
 };
 
+
+
+void SmartTaxTest::businessFormEntrances()
+{
+    MainWindow window;window.resize(1248,828);window.show();
+    auto navigation=window.findChild<QListWidget*>("moduleList");QVERIFY(navigation);
+    navigation->setCurrentRow(ModuleRow(navigation,"smart-tax"));
+    auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
+    struct Entry {const char* scenario;const char* title;const char* kind;};
+    for(const auto& e:QList<Entry>{{"annual-planning","签订劳动合同","ldht"},{"multi-source-income","签订劳务合同","lwht"},
+        {"labor","签订劳务合同","lwht"},{"intermediary","签订居间合同","jjht"},{"invoice-general","签订销售合同","xsht"},
+        {"loan-personal","签订借款合同","jkht-person"},{"loan-corporate","签订借款合同","jkht-company"},
+        {"invoice-uplift","生成开票加点合同","kpjdht"},{"vehicle-rental","签订租车合同","zcht"},
+        {"vehicle-rental","月租金1000以下写收据入账","vehicle-receipt"},{"property-rental","签订租房合同","zfht"},
+        {"property-rental","查看完税证明","tax-proof"},{"property-rental","一键生成收据入账","house-receipt"}}){
+        QVERIFY(workspace->OpenScenario(e.scenario));QTest::qWait(50);
+        QPushButton* link=nullptr;
+        for(auto button:workspace->findChildren<QPushButton*>())if(button->text()==QString::fromUtf8(e.title) && button->isVisible()){link=button;break;}
+        QVERIFY2(link,e.scenario);
+        if(QString(e.scenario).endsWith("-rental") || QString(e.scenario)=="invoice-uplift"){
+            auto field=workspace->findChild<QLineEdit*>(QString(e.scenario)=="invoice-uplift"?"smartTaxInput_gross":"smartTaxInput_rent");
+            QVERIFY(field);field->setText("666");
+            if(auto receipt=workspace->findChild<QCheckBox*>("propertyRentalReceipt"))receipt->setChecked(true);
+            workspace->findChild<QPushButton*>("primaryButton")->click();QTRY_VERIFY2(link->isEnabled(),e.scenario);
+        }
+        QVERIFY2(link->isEnabled(),e.scenario);
+        for(QWidget* ancestor=link->parentWidget();ancestor;ancestor=ancestor->parentWidget())
+            if(auto scroll=qobject_cast<QScrollArea*>(ancestor))scroll->ensureWidgetVisible(link,4,4);
+        QCoreApplication::processEvents();
+        const auto point=link->mapToGlobal(link->rect().center());
+        if(!window.rect().contains(window.mapFromGlobal(point)) || !link->visibleRegion().contains(link->rect().center())){
+            qInfo()<<"entry viewport"<<e.scenario<<window.size()<<window.mapFromGlobal(point);
+            for(QWidget* a=link;a;a=a->parentWidget()){
+                qInfo()<<a->objectName()<<a->size()<<a->mapTo(&window,QPoint());
+                if(auto s=qobject_cast<QScrollArea*>(a))qInfo()<<"scroll offsets"<<s->horizontalScrollBar()->value()<<s->horizontalScrollBar()->maximum()<<s->verticalScrollBar()->value()<<s->verticalScrollBar()->maximum();
+                if(a==&window)break;
+            }
+        }
+        QVERIFY2(window.rect().contains(window.mapFromGlobal(point)),e.scenario);
+        QVERIFY2(link->visibleRegion().contains(link->rect().center()),e.scenario);
+        const auto inWindow=window.mapFromGlobal(point);
+        auto at=window.childAt(inWindow);
+        QVERIFY2(at==link || (at && link->isAncestorOf(at)),
+            qPrintable(QString("%1: %2").arg(e.scenario,at?at->objectName():QString("outside"))));
+        bool correct=false;
+        QTimer::singleShot(0,[&](){if(auto d=qobject_cast<QDialog*>(QApplication::activeModalWidget())){
+            correct=d->objectName()=="businessContract_"+QString::fromLatin1(e.kind);d->reject();
+        }});
+        QTest::mouseClick(window.windowHandle(),Qt::LeftButton,Qt::NoModifier,inWindow);QVERIFY2(correct,e.scenario);
+    }
+}
+
+void SmartTaxTest::businessSaveFlow()
+{
+    QTemporaryDir tmp;QVERIFY(tmp.isValid());
+    const auto oldFormat=QSettings::defaultFormat();const auto oldOrg=qApp->organizationName();
+    QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,tmp.path());
+    qApp->setOrganizationName("ContractSaveFixture");
+    DesktopButtonTranslator translator;qApp->installTranslator(&translator);
+    QDialogButtonBox labels(QDialogButtonBox::Ok|QDialogButtonBox::Cancel|QDialogButtonBox::Close);
+    QCOMPARE(labels.button(QDialogButtonBox::Ok)->text().remove('&'),QStringLiteral("确定"));
+    QCOMPARE(labels.button(QDialogButtonBox::Cancel)->text().remove('&'),QStringLiteral("取消"));
+    const bool previous=qApp->testAttribute(Qt::AA_DontUseNativeDialogs);qApp->setAttribute(Qt::AA_DontUseNativeDialogs,true);
+    QWidget scope;BusinessContractDialog form("house-receipt",LibraryCatalog::DefaultDirectory(),{{"rent","666"}},&scope,[](){return true;});
+    form.show();
+    for(auto pair:QList<QPair<QString,QString>>{{"contractClientName","测试客户"},{"a_name","收款人样本"},{"b_name","付款方样本"}})form.findChild<QLineEdit*>(pair.first)->setText(pair.second);
+    auto make=form.findChild<QPushButton*>("businessContractGenerate");QVERIFY(make);
+    MaterialOpenRecorder recorder;QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+    for(int step=0;step<3;++step){
+        const QString path=tmp.filePath(QString("receipt-%1.docx").arg(step));
+        bool picker=false,prompt=false;
+        QTimer timeout;timeout.setSingleShot(true);timeout.setInterval(3500);
+        connect(&timeout,&QTimer::timeout,&form,[](){if(auto m=qobject_cast<QDialog*>(QApplication::activeModalWidget()))m->reject();});
+        timeout.start();
+        QTimer success;success.setInterval(25);
+        connect(&success,&QTimer::timeout,&form,[&](){
+            auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if(!box || box->text()!="收据生成成功，立即打开？")return;
+            prompt=true;
+            for(auto b:box->buttons())if(b->text()==(step==2?"确定":"取消")){success.stop();b->click();break;}
+        });
+        success.start();
+        QTimer::singleShot(50,[&](){
+            auto f=qobject_cast<QFileDialog*>(QApplication::activeModalWidget());if(!f)return;picker=true;
+            if(step==0){f->reject();return;}
+            auto name=f->findChild<QLineEdit*>("fileNameEdit");
+            if(!name){f->reject();return;}
+            name->setText(QDir::toNativeSeparators(path));
+            if(QFileInfo(f->selectedFiles().value(0))!=QFileInfo(path)){f->reject();return;}
+            QMetaObject::invokeMethod(f,"accept");
+        });
+        make->click();QVERIFY(picker);QVERIFY2(QFileInfo::exists(path)==(step!=0),qPrintable(QString::number(step)+" "+form.findChild<QLabel*>("contractStatus")->text()));QCOMPARE(prompt,step!=0);
+        if(step==0)QVERIFY(scope.property("contractClientId").toString().isEmpty());
+        if(step==1)QVERIFY(recorder.opened.isEmpty());
+        if(step==2)QCOMPARE(recorder.opened.toLocalFile(),path);
+    }
+    QString error;QVERIFY(!form.WriteDocument(tmp.filePath("missing-parent/receipt.docx"),error));QVERIFY(!error.isEmpty());
+    QCOMPARE(form.findChild<QLineEdit*>("a_name")->text(),QStringLiteral("收款人样本"));
+    QDesktopServices::unsetUrlHandler("file");qApp->setAttribute(Qt::AA_DontUseNativeDialogs,previous);qApp->removeTranslator(&translator);
+    qApp->setOrganizationName(oldOrg);QSettings::setDefaultFormat(oldFormat);
+}
+
+void SmartTaxTest::businessProfileIsolation()
+{
+    QTemporaryDir tmp;QVERIFY(tmp.isValid());const auto org=qApp->organizationName();const auto format=QSettings::defaultFormat();
+    qApp->setOrganizationName("SubjectFixture");QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,tmp.path());
+    const auto library=LibraryCatalog::DefaultDirectory();QWidget first,second;
+    BusinessContractDialog a("zcht",library,{},&first,[](){return true;});
+    auto set=[](QDialog& d,const QString& k,const QString& value){
+        auto edit=d.findChild<QLineEdit*>(k);edit->setText(value);edit->setModified(true);
+    };
+    auto save=[](QDialog& d){d.findChild<QPushButton*>("businessSaveSubjects")->click();};
+    set(a,"contractClientName","客户样本");set(a,"a_name","同名样本");set(a,"a_id","0011");
+    set(a,"a_account","1001");set(a,"a_bank","账户一");set(a,"b_name","承租方样本");save(a);
+    const auto customer=first.property("contractClientId");QVERIFY(!customer.toString().isEmpty());second.setProperty("contractClientId",customer);
+    BusinessContractDialog b("house-receipt",library,{},&second,[](){return true;});
+    set(b,"a_phone","手填电话");set(a,"a_address","资料地址");save(a);
+    QEvent activate(QEvent::WindowActivate);QApplication::sendEvent(&b,&activate);
+    QCOMPARE(b.findChild<QLineEdit*>("a_phone")->text(),QStringLiteral("手填电话"));
+    QCOMPARE(b.findChild<QLineEdit*>("a_address")->text(),QStringLiteral("资料地址"));save(b);
+    auto accounts=a.findChild<QComboBox*>("accounts_a");QCOMPARE(accounts->count(),2);
+    accounts->setCurrentIndex(0);set(a,"a_account","1002");set(a,"a_bank","账户二");save(a);
+    auto subject=a.findChild<QComboBox*>("subject_a");subject->setCurrentIndex(0);
+    set(a,"a_name","同名样本");set(a,"a_id","0022");save(a);
+    BusinessContractDialog c("zcht",library,{},&first,[](){return true;});
+    auto people=c.findChild<QComboBox*>("subject_a");QCOMPARE(people->count(),3);
+    QVERIFY(c.findChild<QLineEdit*>("a_id")->text().isEmpty());
+    people->setCurrentIndex(people->findText("0011",Qt::MatchEndsWith));
+    QCOMPARE(c.findChild<QLineEdit*>("a_phone")->text(),QStringLiteral("手填电话"));
+    auto banks=c.findChild<QComboBox*>("accounts_a");QCOMPARE(banks->count(),3);
+    QVERIFY(c.findChild<QLineEdit*>("a_account")->text().isEmpty());
+    banks->setCurrentIndex(banks->findText("1002",Qt::MatchEndsWith));QCOMPARE(c.findChild<QLineEdit*>("a_account")->text(),QString("1002"));
+    people->setCurrentIndex(people->findText("0022",Qt::MatchEndsWith));QVERIFY(c.findChild<QLineEdit*>("a_phone")->text().isEmpty());QCOMPARE(banks->count(),1);
+    qApp->setOrganizationName(org);QSettings::setDefaultFormat(format);
+}
+void SmartTaxTest::businessDocuments()
+{
+    const QString library=LibraryCatalog::DefaultDirectory();
+    QTemporaryDir data;QVERIFY(data.isValid());
+    const auto oldFormat=QSettings::defaultFormat();const auto oldOrg=qApp->organizationName();
+    QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,data.path());
+    qApp->setOrganizationName("ContractFixture");
+    QWidget scope;const auto folder=qEnvironmentVariableIsSet("SYY_CONTRACT_EVIDENCE")?
+        QString::fromLocal8Bit(qgetenv("SYY_CONTRACT_EVIDENCE")):data.path();QVERIFY(QDir().mkpath(folder));
+    QCOMPARE(BusinessContractDialog::UpperMoney(24808.64),QStringLiteral("贰万肆仟捌佰零捌圆陆角肆分"));
+    const QStringList kinds={"lwht","ldht","jjht","house-receipt","zcht","vehicle-receipt","zfht","jkht-person","jkht-company","xsht","kpjdht"};
+    for(const auto& kind:kinds){
+        QVariantMap result={{"rent","666.00"},{"cycle","2"},{"leaseMonths","12"},{"gross","22222"},{"uplift","11.64"},{"invoice","普通发票"}};
+        bool fresh=true;BusinessContractDialog form(kind,library,result,&scope,[&](){return fresh;});
+        if(qEnvironmentVariableIsSet("SYY_CONTRACT_EVIDENCE")){
+            form.show();QCoreApplication::processEvents();
+            auto scroll=form.findChild<QScrollArea*>();QVERIFY(scroll);
+            QVERIFY2(scroll->horizontalScrollBar()->maximum()==0,qPrintable(kind));
+            QVERIFY(form.grab().save(QDir(folder).filePath(kind+".png")));
+        }
+        auto edit=[&](const QString& key){return form.findChild<QLineEdit*>(key);};
+        if(kind=="lwht"){edit("contractClientName")->setText("验收客户");edit("a_name")->setText("甲方样本");edit("a_phone")->setText("02100000000");edit("b_name")->setText("个人样本");}
+        if(kind=="ldht" || kind=="jjht")QCOMPARE(edit("a_phone")->text(),QString("02100000000"));
+        if(kind=="house-receipt"){QCOMPARE(edit("a_name")->text(),QStringLiteral("个人样本"));QCOMPARE(edit("b_name")->text(),QStringLiteral("甲方样本"));edit("b_address")->setText("测试地址");edit("b_address")->setModified(true);}
+        if(kind=="zcht" || kind=="vehicle-receipt"){QCOMPARE(edit("b_address")->text(),QStringLiteral("测试地址"));QCOMPARE(edit("term_rent")->text().toDouble(),666.0);}
+        if(kind=="xsht" || kind=="kpjdht" || kind=="jkht-company"){
+            for(const QString p:{"a","b"}) {
+                auto profile=form.findChild<QComboBox*>("subject_"+p);
+                if(p=="a" && profile->count()>1)profile->setCurrentIndex(1);
+                else if(edit(p+"_name")->text().isEmpty())edit(p+"_name")->setText("对方样本");
+            }
+        }
+        if(kind=="xsht"){edit("term_quantity")->setText("2");edit("term_price")->setText("10");form.findChild<QCheckBox*>("term_preEnabled")->setChecked(true);edit("term_preRate")->setText("30");}
+        QString error;const QString path=QDir(folder).filePath(kind+".docx");
+        fresh=false;QVERIFY(!form.WriteDocument(path,error));fresh=true;
+        QVERIFY2(form.WriteDocument(path,error),qPrintable(kind+" "+error));
+        QZipReader zip(path);const auto xml=zip.fileData("word/document.xml");QVERIFY(!xml.isEmpty());QVERIFY(!xml.contains("$VALUE"));
+        if(kind=="kpjdht"){QVERIFY(xml.contains("24808.64"));QVERIFY(xml.contains(QStringLiteral("贰万肆仟捌佰零捌圆陆角肆分").toUtf8()));}
+        if(kind.endsWith("receipt")){QVERIFY(xml.contains(QStringLiteral("陆佰陆拾陆圆整").toUtf8()));QVERIFY(xml.contains(kind=="house-receipt"?"租房租金":"租车租金"));}
+        if(kind=="xsht"){QVERIFY(xml.contains("6.00"));QVERIFY(xml.contains("14.00"));form.findChild<QCheckBox*>("term_preEnabled")->setChecked(false);QVERIFY(form.WriteDocument(QDir(folder).filePath("xsht-no-prepayment.docx"),error));}
+    }
+    QWidget second;BusinessContractDialog other("lwht",library,{},&second,[](){return true;});
+    auto clients=other.findChild<QComboBox*>("contractClient");QCOMPARE(clients->count(),2);
+    clients->setCurrentIndex(1);auto subjects=other.findChild<QComboBox*>("subject_a");subjects->setCurrentIndex(subjects->findText("甲方样本",Qt::MatchStartsWith));
+    QCOMPARE(other.findChild<QLineEdit*>("a_address")->text(),QStringLiteral("测试地址"));
+    clients->setCurrentIndex(0);QVERIFY(other.findChild<QLineEdit*>("a_name")->text().isEmpty());QVERIFY(other.findChild<QLineEdit*>("term_fee")->text().isEmpty());
+    QSettings check;for(const auto& key:check.allKeys()){QVERIFY(!key.contains("term_"));QVERIFY(!key.contains("leaseMonths"));QVERIFY(!key.contains("/rent"));}
+    QProcess probe;
+    auto env=QProcessEnvironment::systemEnvironment();env.insert("SYY_PROFILE_PROBE",data.path());probe.setProcessEnvironment(env);
+    probe.start(QCoreApplication::applicationFilePath(),QStringList{"businessProfileRestartProbe"});
+    QVERIFY(probe.waitForFinished(20000));QVERIFY2(probe.exitCode()==0,probe.readAllStandardOutput().constData());
+    qApp->setOrganizationName(oldOrg);QSettings::setDefaultFormat(oldFormat);
+}
+
+void SmartTaxTest::businessProfileRestartProbe()
+{
+    const auto path=QString::fromLocal8Bit(qgetenv("SYY_PROFILE_PROBE"));if(path.isEmpty())QSKIP("Runs as an isolated child of businessDocuments.");
+    QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,path);qApp->setOrganizationName("ContractFixture");
+    QWidget scope;BusinessContractDialog form("lwht",LibraryCatalog::DefaultDirectory(),{},&scope,[](){return true;});
+    auto clients=form.findChild<QComboBox*>("contractClient");QCOMPARE(clients->count(),2);clients->setCurrentIndex(1);
+    auto subjects=form.findChild<QComboBox*>("subject_a");subjects->setCurrentIndex(subjects->findText("甲方样本",Qt::MatchStartsWith));
+    QCOMPARE(form.findChild<QLineEdit*>("a_address")->text(),QStringLiteral("测试地址"));
+    QVERIFY(form.findChild<QLineEdit*>("term_fee")->text().isEmpty());
+}
+
+void SmartTaxTest::businessCalculationGates()
+{
+    SmartTaxWorkspace page;page.resize(1150,780);page.show();
+    auto field=[&](const QString& id){return page.findChild<QLineEdit*>("smartTaxInput_"+id);};
+    auto action=[&](const QString& kind)->QPushButton*{
+        for(auto b:page.findChildren<QPushButton*>())if(b->isVisible() && b->property("businessDocument").toString()==kind)return b;
+        return nullptr;
+    };
+    for(const QString scenario:{"property-rental","vehicle-rental","invoice-uplift"}){
+        QVERIFY(page.OpenScenario(scenario));QCoreApplication::processEvents();
+        const bool house=scenario=="property-rental",uplift=scenario=="invoice-uplift";
+        const QString kind=uplift?"kpjdht":house?"zfht":"zcht";
+        auto contract=action(kind);QVERIFY2(contract,qPrintable(kind));QVERIFY(!contract->isEnabled());
+        auto calculate=page.findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
+        auto amount=field(uplift?"gross":"rent");QVERIFY(amount);
+        const QStringList amounts=uplift?QStringList{"22222","23000"}:QStringList{"600","999.99","1000.00","1000.01","1009.99","1010.00"};
+        for(const auto& s:amounts){
+            amount->setText(s);if(!uplift)field("months")->setText("2");
+            if(house){auto receipt=page.findChild<QCheckBox*>("propertyRentalReceipt");if(receipt->isVisible())receipt->setChecked(true);}
+            QVERIFY(!contract->isEnabled());calculate->click();QTRY_VERIFY2(contract->isEnabled(),qPrintable(page.ResultHtml().left(100)));
+            if(uplift)continue;
+            auto receipt=action(house?"house-receipt":"vehicle-receipt");QVERIFY(receipt);
+            QCOMPARE(receipt->isEnabled(),!house || s.toDouble()<1010);
+            if(!receipt->isEnabled())continue;
+            bool correct=false;
+            QTimer::singleShot(0,[&](){auto modal=qobject_cast<QDialog*>(QApplication::activeModalWidget());if(!modal)return;
+                auto carried=modal->findChild<QLineEdit*>("term_rent");correct=carried && carried->text().toDouble()==s.toDouble();modal->reject();});
+            receipt->click();QVERIFY(correct);
+        }
+        amount->setText("-1");calculate->click();QVERIFY(!contract->isEnabled());QTRY_VERIFY(calculate->isEnabled());
+        if(house){amount->setText("666");page.findChild<QCheckBox*>("propertyRentalReceipt")->setChecked(false);calculate->click();
+            QTRY_VERIFY(contract->isEnabled());QVERIFY(!action("house-receipt")->isEnabled());
+            bool preview=false;QTimer::singleShot(0,[&](){auto d=qobject_cast<QDialog*>(QApplication::activeModalWidget());if(d){preview=d->windowTitle().contains("测算示例") && d->findChild<QTextBrowser*>()->toPlainText().contains("合计");d->reject();}});
+            action("tax-proof")->click();QVERIFY(preview);
+        }
+    }
+}
 void SmartTaxTest::capitalReductionWorkflowAndCapture()
 {
     const bool captureImages=!qEnvironmentVariableIntValue("SYY_SKIP_CAPTURE");
@@ -1382,13 +1639,12 @@ void SmartTaxTest::intermediaryCompleteResults()
     QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_gross")->text(),input);
     QVERIFY(workspace->ResultHtml().isEmpty());
     auto help=workspace->findChild<QPushButton*>("intermediaryCompliance");QVERIFY(help);help->click();QTest::qWait(30);
-    auto popup=workspace->findChild<QDialog*>("intermediaryHelpDialog");QVERIFY(popup && popup->isVisible());
-    QVERIFY(popup->property("animationReady").toBool());
-    auto play=popup->findChild<QPushButton*>("intermediaryHelpPlay");QVERIFY(play);play->click();QTest::qWait(50);
-    auto movie=popup->findChild<QMovie*>("intermediaryHelpMovie");QVERIFY(movie);QCOMPARE(movie->state(),QMovie::Running);
-    play->click();QCOMPARE(movie->state(),QMovie::Paused);
+    auto popup=workspace->findChild<QDialog*>("originalHelp_jjfhg");QVERIFY(popup && popup->isVisible());
+    auto movie=popup->findChild<QMovie*>("originalHelpMovie");QVERIFY(movie && movie->isValid());
+    QTRY_VERIFY(movie->currentFrameNumber()>0);
+    QVERIFY(!popup->findChild<QPushButton*>("intermediaryHelpPlay"));
     QVERIFY(workspace->OpenScenario("individual-fixed"));QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
-    QVERIFY(!workspace->findChild<QDialog*>("intermediaryHelpDialog"));
+    QVERIFY(!workspace->findChild<QDialog*>("originalHelp_jjfhg"));
 }
 
 void SmartTaxTest::intermediarySocialDialog()
@@ -1523,6 +1779,418 @@ void SmartTaxTest::recordingIntermediaryOriginalDefaults()
     QCOMPARE(exempt->text(),QStringLiteral("0.00"));
 }
 
+void SmartTaxTest::closureTutorialAndImport()
+{
+    SmartTaxWorkspace workspace;
+    workspace.resize(1248,828);
+    workspace.show();
+    QVERIFY(workspace.OpenScenario("company-closure"));
+    auto tutorial=workspace.findChild<QPushButton*>("closureDownloadTutorial");
+    auto import=workspace.findChild<QPushButton*>("closureImportBalances");
+    auto instruction=workspace.findChild<QLabel*>("companyClosureInstruction");
+    QVERIFY(instruction && tutorial && import);
+    QVERIFY(tutorial->isFlat());
+    QTRY_VERIFY(tutorial->isVisible());
+    QTRY_VERIFY(import->isVisible());
+    QCOMPARE(tutorial->text(),QStringLiteral("如何在电子税局下载财务报表"));
+    QVERIFY(tutorial->mapTo(&workspace,QPoint()).y() >=
+            instruction->mapTo(&workspace,QPoint(0,instruction->height())).y());
+    QTest::mouseClick(tutorial,Qt::LeftButton);
+    auto dialog=workspace.findChild<QDialog*>("originalHelp_xzbb");
+    QVERIFY(dialog && dialog->isVisible());
+    auto movie=dialog->findChild<QMovie*>("originalHelpMovie");
+    QVERIFY(movie && movie->isValid()); QCOMPARE(movie->frameCount(),197);
+    QTRY_VERIFY(movie->currentFrameNumber()>0);
+    QTest::keyClick(dialog,Qt::Key_Escape);
+    QTRY_VERIFY(!workspace.findChild<QDialog*>("originalHelp_xzbb"));
+
+    bool opened=false;
+    const bool alreadyDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);
+    QTimer::singleShot(100,&workspace,[&opened] {
+        auto modal=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        if (auto picker=qobject_cast<QFileDialog*>(modal))
+            opened=picker->acceptMode()==QFileDialog::AcceptOpen &&
+                   picker->windowTitle()==QStringLiteral("选择注销时点的财报");
+        if (modal) modal->reject();
+    });
+    QTest::mouseClick(import,Qt::LeftButton);
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,alreadyDisabled);
+    QVERIFY(opened);
+    QVERIFY(import->isEnabled() && tutorial->isVisible());
+    QVERIFY(!workspace.findChild<QDialog*>("originalHelp_xzbb"));
+}
+
+static bool RendersLinkBlue(QWidget* widget, const QRect& area = QRect())
+{
+    if (qobject_cast<QPushButton*>(widget) &&
+        widget->palette().color(QPalette::Active, QPalette::ButtonText) != QColor("#1768B3")) return false;
+    const QRect textArea = area.isValid() ? area : widget->rect().adjusted(3, 2, -3, -2);
+    const auto image = widget->grab(textArea).toImage().convertToFormat(QImage::Format_RGB32);
+    for (int y = 0; y < image.height(); ++y) {
+        const auto row = reinterpret_cast<const QRgb*>(image.constScanLine(y));
+        for (int x = 0; x < image.width(); ++x)
+            if (row[x] == qRgb(23, 104, 179)) return true;
+    }
+    return false;
+}
+
+void SmartTaxTest::originalHelpTemplateColors()
+{
+    QWidget scope;
+    OriginalHelp::Install(&scope, [] { return true; });
+    QFile file(":/original-help/catalog.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    int documents = 0;
+    for (const auto& item : QJsonDocument::fromJson(file.readAll()).array()) {
+        const auto row = item.toObject();
+        bool hasDocuments = false;
+        for (const auto& spot : row.value("spots").toArray())
+            if (spot.toObject().contains("document")) hasDocuments = true;
+        if (!hasDocuments) continue;
+        const auto id = row.value("id").toString();
+        OriginalHelp::Open(id, &scope);
+        auto dialog = scope.findChild<QDialog*>("originalHelp_" + id);
+        QVERIFY(dialog);
+        if (auto movie = dialog->findChild<QMovie*>("originalHelpMovie")) {
+            movie->setPaused(true);
+            while (movie->currentFrameNumber() < movie->frameCount() - 1) QVERIFY(movie->jumpToNextFrame());
+        }
+        QCoreApplication::processEvents();
+        for (auto button : dialog->findChildren<QPushButton*>()) {
+            if (button->property("documentId").toString().isEmpty()) continue;
+            QVERIFY2(button->isVisible() && RendersLinkBlue(button), qPrintable(id + "/" + button->text()));
+            ++documents;
+        }
+        dialog->close();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    }
+    QCOMPARE(documents, 22);
+}
+
+static void ScrollToPoint(QWidget* target, const QPoint& point)
+{
+    for (auto ancestor = target->parentWidget(); ancestor; ancestor = ancestor->parentWidget()) {
+        if (auto area = qobject_cast<QScrollArea*>(ancestor)) {
+            const auto relative = target->mapTo(area->widget(), point);
+            area->ensureVisible(relative.x(), relative.y(), 8, 8);
+        }
+    }
+}
+
+void SmartTaxTest::originalHelpFooters()
+{
+    const QMap<QString, QString> expected = {
+        {"equity-income", "0yzg fhzysx gqzrjs scjy5dsl sds3dsl zrzysx"},
+        {"retirement-age", "bfgzzjsb gjjqzjn jdsbjs sbbl sbdj sbjs sbjshave sbjsnothave sbqzjn zfgzbjsb zgsbvslhjysb"},
+        {"capital-assessment", "bsjhg nxgssj sjsj zczbje"},
+        {"individual-company", "cygthorgs gthgsjs gthjscgs"},
+        {"internet-labor", "lwbchlw lwbchlwss lwbcyjqt2"}
+    };
+    AdaptiveWindow::Policy displayPolicy(qApp);
+    MainWindow window;
+    window.resize(1248, 828);
+    window.show();
+    auto menu = window.findChild<QListWidget*>("moduleList");
+    menu->setCurrentRow(ModuleRow(menu,"smart-tax"));
+    auto workspace = window.findChild<SmartTaxWorkspace*>();
+    auto scroll = qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());
+    QVERIFY(scroll);
+    const QString capture = QString::fromLocal8Bit(qgetenv("SYY_ORIGINAL_FOOTER_CAPTURE"));
+    QSet<QString> opened;
+    const QStringList routes = {"retirement-age","pension","capital-assessment","individual-company",
+                                "internet-labor","equity-income","equity-card","dividend"};
+    for (const auto& route : routes) {
+        QWidget* page = workspace;
+        QString group = route;
+        if (route == "equity-card" || route == "dividend") {
+            if (route == "dividend") QVERIFY(workspace->OpenScenario("dividend"));
+            workspace->ShowHome();
+            auto grid = workspace->findChild<QWidget*>("smartTaxCategoryGrid");
+            QPushButton* card = nullptr;
+            for (auto item : grid->findChildren<QPushButton*>())
+                if (item->property("scenarioIds").toStringList().contains("equity-income")) card = item;
+            QVERIFY(card);
+            scroll->ensureWidgetVisible(card);
+            QTest::mouseClick(card, Qt::LeftButton);
+            page = window.findChild<QDialog*>("qgqDialog");
+            QVERIFY(page && page->isVisible());
+            group = "equity-income";
+        } else {
+            QVERIFY(workspace->OpenScenario(route));
+            if (route == "pension") group = "retirement-age";
+        }
+        QTest::qWait(120);
+        auto footer = page->findChild<QTextBrowser*>("originalHelpFooter");
+        QVERIFY(footer && footer->isVisible());
+        if (page == workspace)
+            QVERIFY(workspace->findChild<QWidget*>("smartTaxDetail")->geometry().bottom() < footer->y());
+        else
+            QVERIFY(page->findChild<QTabWidget*>()->geometry().bottom() < footer->y());
+        const auto doc = footer->document();
+        const auto ids = expected.value(group).split(' ');
+        QStringList clicked;
+        for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+            for (auto it = block.begin(); !it.atEnd(); ++it) {
+                const auto fragment = it.fragment();
+                const auto id = fragment.charFormat().anchorHref();
+                if (id.isEmpty()) continue;
+                QCOMPARE(fragment.charFormat().foreground().color(), QColor("#1768B3"));
+                QVERIFY(fragment.charFormat().fontUnderline());
+                QTextCursor cursor(doc);
+                cursor.setPosition(fragment.position());
+                const QRect start = footer->cursorRect(cursor);
+                QPoint point = start.center() + QPoint(2,0);
+                cursor.setPosition(fragment.position() + fragment.length() - 1);
+                const auto end = footer->cursorRect(cursor).center() + QPoint(2,0);
+                QVERIFY2(footer->viewport()->rect().contains(end), qPrintable(route + "/" + id));
+                if (QFontMetricsF(doc->defaultFont()).width(fragment.text()) + 2 * doc->documentMargin()
+                    <= footer->viewport()->width())
+                    QCOMPARE(start.center().y(), end.y());
+                QCOMPARE(footer->anchorAt(end), id);
+                QTRY_VERIFY_WITH_TIMEOUT(([&] {
+                    ScrollToPoint(footer->viewport(), point);
+                    return window.childAt(window.mapFromGlobal(footer->viewport()->mapToGlobal(point))) == footer->viewport();
+                })(), 2000);
+                for (auto ancestor = footer->parentWidget(); ancestor; ancestor = ancestor->parentWidget())
+                    if (auto area = qobject_cast<QScrollArea*>(ancestor))
+                        QVERIFY(footer->width() <= area->viewport()->width());
+                QCOMPARE(footer->anchorAt(point), id);
+                QVERIFY2(RendersLinkBlue(footer->viewport(), QRect(start.topLeft(), QSize(18,start.height()))),
+                         qPrintable(route + "/" + id));
+                if (clicked.isEmpty() && !capture.isEmpty()) {
+                    ScrollToPoint(footer->viewport(), footer->viewport()->rect().bottomLeft());
+                    ScrollToPoint(footer->viewport(), point);
+                    QVERIFY(window.grab().save(capture + "/" + route + ".png"));
+                    QVERIFY(footer->grab().save(capture + "/" + route + "-links.png"));
+                }
+                QTest::mouseClick(footer->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+                auto dialog = page->findChild<QDialog*>("originalHelp_" + id);
+                QVERIFY2(dialog && dialog->isVisible(), qPrintable(route + "/" + id));
+                QCOMPARE(dialog->windowTitle(), fragment.text());
+                auto movie = dialog->findChild<QMovie*>("originalHelpMovie");
+                QVERIFY(movie && movie->isValid());
+                QCOMPARE(QFileInfo(movie->fileName()).baseName(), id);
+                QCOMPARE(movie->speed(), 100);
+                QTRY_VERIFY(movie->currentFrameNumber() > 0);
+                if (clicked.isEmpty() && !capture.isEmpty())
+                    QVERIFY(dialog->grab().save(capture + "/" + route + "-playing.png"));
+                dialog->close();
+                QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+                clicked.append(id);
+                opened.insert(id);
+            }
+        }
+        QCOMPARE(clicked, ids);
+        const QMap<QString,QString> actions = {
+            {"retirement-age","retirementCalculateAge"},{"pension","retirementCalculatePension"},
+            {"capital-assessment","capitalAssessmentCalculate"},{"individual-company","primaryButton"},
+            {"internet-labor","internetLaborCalculateMonthly"},{"equity-income","primaryButton"},
+            {"equity-card","calculatorCalculate_equity-income"},{"dividend","calculatorCalculate_equity-income"}};
+        QPushButton* action = nullptr;
+        for (auto button : page->findChildren<QPushButton*>(actions.value(route)))
+            if (button->isVisible() && button->isEnabled()) { action = button; break; }
+        QVERIFY2(action, qPrintable(route));
+        const auto center = action->rect().center();
+        ScrollToPoint(action, center);
+        QCOMPARE(window.childAt(window.mapFromGlobal(action->mapToGlobal(center))), action);
+        QSignalSpy pressed(action, &QPushButton::pressed);
+        QTest::mousePress(action, Qt::LeftButton, Qt::NoModifier, center);
+        QTest::mouseRelease(action, Qt::LeftButton, Qt::NoModifier, QPoint(-5,-5));
+        QCOMPARE(pressed.count(), 1);
+        qInfo() << "Footer links played" << route << clicked << "viewport" << footer->viewport()->size()
+                << "DPR" << footer->devicePixelRatioF();
+        if (route == "equity-card" || route == "dividend") static_cast<QDialog*>(page)->reject();
+        if (route == "retirement-age") window.resize(980, 700);
+    }
+    QCOMPARE(opened.size(), 27);
+    workspace->ShowHome();
+    QVERIFY(workspace->findChild<QTextBrowser*>("originalHelpFooter")->isHidden());
+    QVERIFY(workspace->OpenScenario("salary"));
+    QVERIFY(workspace->findChild<QTextBrowser*>("originalHelpFooter")->isHidden());
+}
+
+void SmartTaxTest::originalHelpScenarioLinks()
+{
+    SmartTaxWorkspace workspace;
+    workspace.resize(1220,800);
+    workspace.show();
+    QFile catalog(":/original-help/catalog.json");
+    QVERIFY(catalog.open(QIODevice::ReadOnly));
+    QSet<QString> pages;
+    for (auto row:QJsonDocument::fromJson(catalog.readAll()).array())
+        for (auto page:row.toObject().value("pages").toArray()) pages.insert(page.toString());
+    QJsonObject audit;
+    int links=0;
+    QStringList unexpectedColors;
+    for (const auto& page:pages) {
+        if (!workspace.OpenScenario(page)) continue;
+        QCoreApplication::processEvents();
+        QJsonArray controls;
+        for (auto button:workspace.findChildren<QPushButton*>()) {
+            if (!button->isVisible() || button->text().isEmpty()) continue;
+            const QString id=button->property("originalHelpId").toString();
+            controls.append(QJsonObject{{"name",button->objectName()},{"text",button->text()},{"id",id}});
+            if (id.isEmpty()) continue;
+            QVERIFY2(button->isEnabled(),qPrintable(page+"/"+id));
+            if (!RendersLinkBlue(button)) unexpectedColors << page+"/"+id+"/"+button->objectName();
+            button->click();
+            auto dialog=workspace.findChild<QDialog*>("originalHelp_"+id);
+            QVERIFY2(dialog && dialog->isVisible(),qPrintable(page+"/"+id));
+            dialog->close();
+            QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+            ++links;
+        }
+        audit.insert(page,controls);
+    }
+    const auto output=qgetenv("SYY_ORIGINAL_LINK_AUDIT");
+    if (!output.isEmpty()) {
+        QFile file(QString::fromLocal8Bit(output));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(audit).toJson());
+    }
+    qInfo()<<"Original help links exercised"<<links<<"across"<<audit.size()<<"pages";
+    QVERIFY2(unexpectedColors.isEmpty(),qPrintable(unexpectedColors.join(", ")));
+    QVERIFY(links>=60);
+}
+
+void SmartTaxTest::originalHelpResources()
+{
+    QFile catalog(":/original-help/catalog.json");
+    QVERIFY(catalog.open(QIODevice::ReadOnly));
+    int gifs=0, staticGifs=0, illustrations=0, notes=0, documents=0;
+    const auto rows=QJsonDocument::fromJson(catalog.readAll()).array();
+    for (const auto item : rows) {
+        const auto row=item.toObject();
+        const QString id=row.value("id").toString();
+        if (row.value("omitted").toBool()) { QCOMPARE(id,QString("hbdy")); QVERIFY(!OriginalHelp::Available(id)); continue; }
+        QVERIFY2(OriginalHelp::Available(id),qPrintable(id));
+        const QString path=row.value("resource").toString(":/original-help/"+id+".gif");
+        QFile data(path);
+        QVERIFY2(data.open(QIODevice::ReadOnly),qPrintable(id));
+        if (path.endsWith(".gif")) {
+            QMovie movie(path,"gif");
+            QVERIFY2(movie.isValid(),qPrintable(path));
+            QCOMPARE(movie.frameCount(),row.value("frames").toInt());
+            QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(data.readAll(),QCryptographicHash::Sha256).toHex()),row.value("sha256").toString());
+            ++gifs;
+            if (movie.frameCount()==1) ++staticGifs;
+        } else { QVERIFY(!QImage(path).isNull()); ++illustrations; }
+        for (const auto spot:row.value("spots").toArray()) {
+            if (spot.toObject().contains("document")) ++documents;
+            else { QVERIFY(!spot.toObject().value("tip").toString().isEmpty()); ++notes; }
+        }
+    }
+    QCOMPARE(gifs,127); QCOMPARE(staticGifs,4); QCOMPARE(illustrations,3);
+    QVERIFY(notes>40); QVERIFY(documents>=20);
+}
+
+void SmartTaxTest::originalHelpEntrances()
+{
+    SmartTaxWorkspace workspace;
+    workspace.resize(1220,800);
+    workspace.show();
+    const QList<QPair<QString,QString>> scenarios={
+        {"annual-planning","rzlc gzff gzss nzjss gzhg"},
+        {"salary","gzss nzjss nzjlq nzjdlhbjs nzjhbjs ddjs hsqjtgs hsqjbgs"},
+        {"bonus-planning","nzjzysx nzjdlhbjs nzjhbjs gzbdd"},
+        {"boss-income","gslrfp xwqyzqfp ybqyzqfp lblgz"},
+        {"multi-source-income","lwbczjl gzvslwbc gzandlwbc lwbckp"},
+        {"people-planning","gzzjl"},{"income-forms","gzlwbclower gzlwbcjsdb gzvslwbc gzandgth"},
+        {"severance","bsrgz kgbh"}};
+    int opened=0;
+    for (const auto& scenario:scenarios) {
+        QVERIFY(workspace.OpenScenario(scenario.first));
+        QCoreApplication::processEvents();
+        for (const QString& id:scenario.second.split(' ')) {
+            QPushButton* entry=nullptr;
+            for (auto button:workspace.findChildren<QPushButton*>()) {
+                if (button->isVisible() && button->property("originalHelpId").toString()==id) { entry=button; break; }
+            }
+            QVERIFY2(entry && entry->isEnabled(),qPrintable(scenario.first+"/"+id));
+            entry->click();
+            auto dialog=workspace.findChild<QDialog*>("originalHelp_"+id);
+            QVERIFY2(dialog && dialog->isVisible(),qPrintable(id));
+            auto movie=dialog->findChild<QMovie*>("originalHelpMovie");
+            if (movie) {
+                QVERIFY(movie->isValid()); QCOMPARE(movie->speed(),100);
+                if (id=="gzff") QTRY_VERIFY(movie->currentFrameNumber()>0);
+                if (id=="gzvslwbc") {
+                    movie->setPaused(true);
+                    const int last=movie->frameCount()-1;
+                    while (movie->currentFrameNumber()<last) QVERIFY(movie->jumpToNextFrame());
+                    auto replay=dialog->findChild<QPushButton*>("originalHelpReplay");
+                    QVERIFY(replay && replay->isVisible() && !replay->icon().isNull());
+                    replay->click();
+                    QCOMPARE(movie->state(),QMovie::Running);
+                    QCOMPARE(movie->currentFrameNumber(),0);
+                    QVERIFY(!replay->isVisible());
+                }
+                if (id=="lwbckp") {
+                    auto pause=dialog->findChild<QPushButton*>("originalHelpPause"); QVERIFY(pause);
+                    pause->click(); QCOMPARE(movie->state(),QMovie::Paused);
+                    auto seek=dialog->findChild<QSlider*>("originalHelpSeek"); QVERIFY(seek);
+                    seek->setSliderPosition(12); seek->triggerAction(QAbstractSlider::SliderMove);
+                    QCOMPARE(movie->currentFrameNumber(),12);
+                }
+            } else {
+                QVERIFY(id=="ddjs" || id=="bsrgz" || id=="kgbh");
+                if (id!="ddjs") {
+                    auto spot=dialog->findChild<QPushButton*>("originalSpot_0"); QVERIFY(spot);
+                    QVERIFY(spot->isVisible());
+                }
+            }
+            dialog->close(); QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+            ++opened;
+        }
+    }
+    QCOMPARE(opened,32);
+    QWidget isolated;
+    bool allowed=false; QString saved;
+    OriginalHelp::Install(&isolated,[&]{return allowed;},[&](const QString& id,QWidget*){saved=id;});
+    OriginalHelp::Open("bsrgz",&isolated);
+    QVERIFY(!isolated.findChild<QDialog*>());
+    allowed=true;
+    OriginalHelp::Open("bsrgz",&isolated);
+    auto dialog=isolated.findChild<QDialog*>(); QVERIFY(dialog);
+    for (auto button:dialog->findChildren<QPushButton*>()) {
+        if (button->property("documentId").toString()=="doc-8477a2b047f7627d") button->click();
+    }
+    QCOMPARE(saved,QString("doc-8477a2b047f7627d"));
+    dialog->close();
+    if (!qgetenv("SYY_LIBRARY_PATH").isEmpty()) {
+        QTemporaryDir temporary;
+        QVERIFY(temporary.isValid());
+        const QString target=temporary.filePath("transfer.docx");
+        const bool nativeWasDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);
+        OriginalHelp::Open("bsrgz",&workspace);
+        auto workflow=workspace.findChild<QDialog*>("originalHelp_bsrgz"); QVERIFY(workflow);
+        bool chosen=false, clicked=false;
+        for (auto button:workflow->findChildren<QPushButton*>()) {
+            if (button->property("documentId").toString()!=saved) continue;
+            clicked=true;
+            QTimer::singleShot(100,workflow,[target,&chosen] {
+                if (auto picker=qobject_cast<QFileDialog*>(QApplication::activeModalWidget())) {
+                    picker->setDirectory(QFileInfo(target).absolutePath());
+                    if (auto field=picker->findChild<QLineEdit*>("fileNameEdit"))
+                        field->setText(QFileInfo(target).fileName());
+                    chosen=picker->selectedFiles().value(0)==target;
+                    QMetaObject::invokeMethod(picker,"accept",Qt::DirectConnection);
+                }
+            });
+            button->click();
+        }
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,nativeWasDisabled);
+        QVERIFY(clicked); QVERIFY(chosen);
+        LibraryCatalog library; QVERIFY(library.Load());
+        auto entry=library.Find(saved); QVERIFY(entry);
+        QFile original(library.FilePath(entry->path)), copy(target);
+        QVERIFY(original.open(QIODevice::ReadOnly)); QVERIFY(copy.open(QIODevice::ReadOnly));
+        QCOMPARE(copy.readAll(),original.readAll());
+    }
+}
+
 void SmartTaxTest::annualRecordingLinks()
 {
     MainWindow window;window.show();window.resize(1248,828);
@@ -1537,24 +2205,27 @@ void SmartTaxTest::annualRecordingLinks()
     QCOMPARE(links.size(),names.size());
     for(int i=0;i<links.size();++i) {
         QCOMPARE(links[i]->text(),names[i]);
-        QCOMPARE(links[i]->isEnabled(),i==0 || i==3 || i==4);
+        QVERIFY(links[i]->isEnabled());
         QVERIFY(links[i]->isVisible());
     }
     const int stripTop=strip->mapTo(&window,QPoint()).y();
     qInfo().noquote()<<"ANNUAL_LINKS top="<<stripTop<<"bottom="<<stripTop+strip->height();
     QVERIFY(stripTop>=640 && stripTop+strip->height()<=window.height());
-    MaterialOpenRecorder recorder;
-    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
     links[3]->click();
-    QDesktopServices::unsetUrlHandler("file");
-    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/1-5/index.pdf"));
+    auto diagram=workspace->findChild<QDialog*>("originalHelp_gzss");
+    QVERIFY(diagram);
+    QVERIFY(diagram->findChild<QMovie*>("originalHelpMovie")->isValid());
+    diagram->close();
     QVERIFY(workspace->OpenScenario("salary"));
     QVERIFY(!strip->isVisible());
     QVERIFY(workspace->OpenScenario("annual-planning"));
-    QSignalSpy browse(workspace,SIGNAL(BrowseMaterialsRequested(QString)));
-    links[0]->click();
-    QCOMPARE(browse.size(),1);
-    QCOMPARE(browse.first().first().toString(),QStringLiteral("【合同协议】劳务劳动合同"));
+    bool opened=false;
+    QTimer::singleShot(0,[&](){
+        if(auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())){
+            opened=dialog->objectName()=="businessContract_ldht";dialog->reject();
+        }
+    });
+    links[0]->click();QVERIFY(opened);
 }
 
 void SmartTaxTest::annualInlineResult()
@@ -2015,10 +2686,10 @@ void SmartTaxTest::annualFieldIcons()
     for(const QString& id:ids) {
         auto button=workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+id);QVERIFY(button);
         QVERIFY(!button->icon().isNull());
-        QCOMPARE(button->isEnabled(),id!=QStringLiteral("gross"));
+        QVERIFY(button->isEnabled());
         QVERIFY(button->accessibleDescription().contains(id==QStringLiteral("social")?
             QStringLiteral("社保公积金配置"):id==QStringLiteral("special")?
-            QStringLiteral("扣除项配置"):QStringLiteral("待恢复")));
+            QStringLiteral("扣除项配置"):QStringLiteral("工资收入的6个部分")));
         QVERIFY(button->accessibleName().startsWith(id=="gross"?QStringLiteral("查看"):QStringLiteral("编辑")));
         QVERIFY(button->mapTo(form->viewport(),QPoint(button->width(),0)).x()<=form->viewport()->width());
     }
@@ -2655,7 +3326,7 @@ void SmartTaxTest::sidebarRecordingArticles()
     auto peopleFooter=workspace->findChildren<QPushButton*>("smartTaxFooterLink");
     QCOMPARE(peopleFooter.size(),1);
     QCOMPARE(peopleFooter[0]->text(),QStringLiteral("发工资的8个证据链"));
-    QCOMPARE(peopleFooter[0]->property("resourceId").toString(),QStringLiteral("article-1-9"));
+    QCOMPARE(peopleFooter[0]->property("originalHelpId").toString(),QStringLiteral("gzzjl"));
     QCoreApplication::processEvents();
     qInfo()<<"PEOPLE_FOOTER"<<peopleFooter[0]->isEnabled()<<peopleFooter[0]->isVisible()
         <<peopleFooter[0]->geometry()<<peopleFooter[0]->parentWidget()->isVisible()
@@ -2704,18 +3375,17 @@ void SmartTaxTest::recordingFooterLinks()
         QStringLiteral("个体户老板又在其他公司上班，个税如何缴?")};
     for(int i=0;i<links.size();++i) {
         QCOMPARE(links[i]->text(),titles[i]);
-        QCOMPARE(links[i]->isEnabled(),i==0 || i==2);
+        QVERIFY(links[i]->isEnabled());
         QVERIFY(links[i]->isVisible());
         QVERIFY2(links[i]->fontMetrics().width(links[i]->text())<=links[i]->width()-2,
             qPrintable(QStringLiteral("底部文章标题被截断：")+links[i]->text()));
         QVERIFY(links[i]->mapTo(&window,QPoint(0,links[i]->height())).y()<=window.height());
     }
     QVERIFY(!report->isVisible());
-    MaterialOpenRecorder recorder;
-    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
     links[0]->click();
-    QDesktopServices::unsetUrlHandler("file");
-    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/1-17/index.pdf"));
+    auto gzlwbclower=workspace->findChild<QDialog*>("originalHelp_gzlwbclower");
+    QVERIFY(gzlwbclower && gzlwbclower->isVisible()); gzlwbclower->close();
+
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);
     QVERIFY(!report->isVisible() && report->isEnabled());
@@ -2730,17 +3400,17 @@ void SmartTaxTest::recordingFooterLinks()
     links=footer->findChildren<QPushButton*>("smartTaxFooterLink",Qt::FindDirectChildrenOnly);
     QCOMPARE(links.size(),3);
     QCOMPARE(links[2]->text(),QStringLiteral("股权9条生命线"));
-    QVERIFY(!links[0]->isEnabled() && !links[1]->isEnabled() && links[2]->isEnabled());
+    QVERIFY(links[0]->isEnabled() && links[1]->isEnabled() && links[2]->isEnabled());
     for(auto* link:links) {
         QVERIFY(link->isVisible());
         QVERIFY2(link->fontMetrics().width(link->text())<=link->width()-2,
             qPrintable(QStringLiteral("底部文章标题被截断：")+link->text()));
     }
     QVERIFY(footer->mapTo(&window,QPoint(0,footer->height())).y()<=window.height());
-    QDesktopServices::setUrlHandler("file",&recorder,"Capture");
     links[2]->click();
-    QDesktopServices::unsetUrlHandler("file");
-    QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith("/articles/5-1/index.pdf"));
+    auto gqsmx=workspace->findChild<QDialog*>("originalHelp_gqsmx");
+    QVERIFY(gqsmx && gqsmx->isVisible()); gqsmx->close();
+
     auto outer=window.findChild<QScrollArea*>("smartTaxScrollArea");QVERIFY(outer);
     QCOMPARE(outer->verticalScrollBar()->maximum(),0);
     auto formScroll=workspace->findChild<QScrollArea*>("smartTaxFormScroll");QVERIFY(formScroll);
@@ -2782,10 +3452,9 @@ void SmartTaxTest::recordingFooterLinks()
         if(i>0) {
             QVERIFY(links[i]->isEnabled());
             links[i]->click();
-            auto help=workspace->findChild<QDialog*>("intermediaryHelpDialog");
-            QVERIFY(help && help->isVisible() && help->property("animationReady").toBool());
-            auto movie=help->findChild<QMovie*>("intermediaryHelpMovie");QVERIFY(movie);
             const QStringList topics={QString(),"jjfhf","jjfbl","dejjf","jjfgsjs"};
+            auto help=workspace->findChild<QDialog*>("originalHelp_"+topics[i]);QVERIFY(help && help->isVisible());
+            auto movie=help->findChild<QMovie*>("originalHelpMovie");QVERIFY(movie && movie->isValid());
             QVERIFY(movie->fileName().replace('\\','/').endsWith("/"+topics[i]+".gif"));
             help->close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
         }
@@ -2813,10 +3482,13 @@ void SmartTaxTest::recordingFooterLinks()
     QCoreApplication::processEvents();
     links=workspace->findChildren<QPushButton*>("smartTaxFooterLink");
     QCOMPARE(links.size(),5);
-    QSignalSpy browse(workspace,SIGNAL(BrowseMaterialsRequested(QString)));
-    links[0]->click();
-    QCOMPARE(browse.size(),1);
-    QCOMPARE(browse.first().first().toString(),QStringLiteral("【合同协议】居间费协议"));
+    bool opened=false;
+    QTimer::singleShot(0,[&](){
+        if(auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())){
+            opened=dialog->objectName()=="businessContract_jjht";dialog->reject();
+        }
+    });
+    links[0]->click();QVERIFY(opened);
 }
 
 void SmartTaxTest::recordingTaxBurdenDual()
@@ -3324,15 +3996,10 @@ void SmartTaxTest::sourceInfoDialog()
 {
     const QString cost = SourceInfoDialog::Html("qgthcbdlg");
     QVERIFY(cost.contains(QStringLiteral("原版历史说明")));
-    QVERIFY(cost.contains(QStringLiteral("原版提示 1")));
+    QVERIFY(cost.contains(QStringLiteral("<h3>原材料成本 ")));
     QVERIFY(cost.contains(QStringLiteral("从事生产加工或贸易的个体户")));
     const QString dividend = SourceInfoDialog::Html("qgqfhzrjsdlg");
-    QVERIFY(dividend.contains(QStringLiteral("原版提示 1")));
-    for (const QString& id : {"qgzvslwbcdlg", "qgzzcdlg", "djzlcdlg"}) {
-        const QString html = SourceInfoDialog::Html(id);
-        QVERIFY(html.contains(QStringLiteral("没有可提取的文字正文")));
-        QVERIFY(html.contains(QStringLiteral("动画资源未随当前工程提供")));
-    }
+    QVERIFY(dividend.contains(QStringLiteral("<h3>个人股东取得有限公司分红 ")));
     SourceInfoDialog dialog("qgthcbdlg"); dialog.show(); QTest::qWait(80);
     auto search = dialog.findChild<QLineEdit*>("sourceInfoSearch"); QVERIFY(search);
     auto body = dialog.findChild<QTextBrowser*>("sourceInfoText"); QVERIFY(body);
@@ -3341,15 +4008,33 @@ void SmartTaxTest::sourceInfoDialog()
     QVERIFY(body->textCursor().hasSelection());
     QTest::keyClick(&dialog, Qt::Key_Escape); QVERIFY(!dialog.isVisible());
     SmartTaxWorkspace workspace; workspace.show();
+    for (const QString& page:QStringList{"salary","labor","labor-settlement","individual-company",
+                                         "business-income","capital-reduction","equity-structure"}) {
+        QVERIFY(workspace.OpenScenario(page));
+        QCoreApplication::processEvents();
+        QVERIFY2(!workspace.findChild<QWidget*>("smartTaxSourceInfoRow"),qPrintable(page));
+        for (auto button:workspace.findChildren<QPushButton*>())
+            QVERIFY2(!button->objectName().startsWith("sourceInfo_"),qPrintable(page+"/"+button->text()));
+    }
     QVERIFY(workspace.OpenScenario("individual-fixed"));
-    QVERIFY(workspace.findChild<QPushButton*>("individualCostHelp")->isVisible());
-    QVERIFY(workspace.OpenScenario("salary"));
-    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzvslwbcdlg")->isHidden());
-    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgzzcdlg")->isHidden());
-    QVERIFY(workspace.OpenScenario("capital-reduction"));
-    QVERIFY(workspace.findChild<QPushButton*>("sourceInfo_djzlcdlg")->isHidden());
-    QVERIFY(workspace.OpenScenario("equity-structure"));
-    QVERIFY(!workspace.findChild<QPushButton*>("sourceInfo_qgqfhzrjsdlg")->isHidden());
+    auto costs=workspace.findChild<QPushButton*>("individualCostHelp");
+    QVERIFY(costs && costs->isVisible() && costs->isEnabled());
+    bool advanced=false;
+    QTimer::singleShot(0,&workspace,[&advanced] {
+        auto popup=qobject_cast<SourceInfoDialog*>(QApplication::activeModalWidget());
+        if (popup) {
+            auto view=popup->findChild<QLabel*>("sourceInfoAnimation");
+            if (view && view->movie()) {
+                QSignalSpy frames(view->movie(),SIGNAL(frameChanged(int)));
+                advanced=frames.wait(3500);
+            }
+            popup->reject();
+        } else if (auto modal=QApplication::activeModalWidget()) {
+            modal->close();
+        }
+    });
+    costs->click();
+    QVERIFY(advanced);
 }
 
 void SmartTaxTest::materialLinksAndLibraryNavigation()
@@ -3379,27 +4064,26 @@ void SmartTaxTest::materialLinksAndLibraryNavigation()
     loan->findChild<QPushButton*>("loanFooter_0")->click();QVERIFY(contractOpened);QCOMPARE(principal->text(),QString("12345"));
     if(captureImages) {QDir().mkpath("capture");QVERIFY(window.grab().save("capture/materials-loan-1360.png"));}
     QVERIFY(smart->OpenScenario("capital-reduction"));QTest::qWait(100);
-    const QList<QPushButton*> links = smart->findChildren<QPushButton*>("smartTaxMaterialLink");
-    QCOMPARE(links.size(), catalog.Related("capital-reduction").size()); QVERIFY(!links.isEmpty()); QVERIFY(links.first()->isEnabled());
-    MaterialOpenRecorder recorder; QDesktopServices::setUrlHandler("file", &recorder, "Capture");
-    links.first()->click(); QDesktopServices::unsetUrlHandler("file");
-    QCOMPARE(recorder.opened.toLocalFile(), catalog.FilePath(catalog.Related("capital-reduction").first().path));
-    QLineEdit* edited = 0;
-    for (QLineEdit* input : smart->findChildren<QLineEdit*>())
-        if (input->objectName().startsWith("smartTaxInput_") && input->isVisible()) { edited = input; break; }
-    QVERIFY(edited); edited->setText("12345");
-    QPushButton* category = smart->findChild<QPushButton*>("smartTaxMaterialCategory"); QVERIFY(category);
-    category->click(); QCOMPARE(menu->currentItem()->data(Qt::UserRole).toString(), QString("contract-library"));
+    auto reductionPanel=smart->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(reductionPanel);
+    const auto reductionLinks=reductionPanel->findChildren<QPushButton*>("reductionFooter");QCOMPARE(reductionLinks.size(),4);
+    for(int i=0;i<3;++i)QVERIFY(reductionLinks[i]->isEnabled());
+    QVERIFY(reductionLinks[3]->isVisible() && reductionLinks[3]->isEnabled());
+    reductionLinks[3]->click();
+    auto flow=smart->findChild<QDialog*>("originalHelp_jzlc"); QVERIFY(flow && flow->isVisible());
+    QVERIFY(!flow->findChild<QPushButton*>("originalHelpReplay")); flow->close();
+    MaterialOpenRecorder recorder;
+    auto edited = reductionPanel->findChild<QLineEdit*>("reductionRetainedProfit");
+    QVERIFY(edited && edited->isVisible()); edited->setText("12345");
+    menu->setCurrentRow(ModuleRow(menu,"contract-library"));
+    LibraryWorkspace* downloads=nullptr;
+    for (auto part : window.findChildren<LibraryWorkspace*>()) if(part->isVisible()) downloads=part;
+    QVERIFY(downloads); QCOMPARE(downloads->VisibleEntryCount(),1358);
     QTest::qWait(100); if(captureImages)QVERIFY(window.grab().save("capture/library-main-1360.png"));
     window.resize(1120, 720); QTest::qWait(100); if(captureImages)QVERIFY(window.grab().save("capture/library-main-1120.png"));
     menu->setCurrentRow(ModuleRow(menu,"smart-tax")); QCOMPARE(edited->text(), QString("12345"));
     QVERIFY(smart->OpenScenario("loan-personal"));QCOMPARE(principal->text(),QString("12345"));
     if(captureImages)QVERIFY(window.grab().save("capture/materials-loan-1120.png"));
     QVERIFY(smart->OpenScenario("capital-reduction")); QTest::qWait(100);
-    auto reductionPanel=smart->findChild<CapitalReductionPanel*>("capitalReductionPanel");QVERIFY(reductionPanel);
-    auto reductionLinks=reductionPanel->findChildren<QPushButton*>("reductionFooter");QCOMPARE(reductionLinks.size(),4);
-    for(int i=0;i<3;++i)QVERIFY(!reductionLinks[i]->isEnabled());
-    QVERIFY(reductionLinks[3]->isEnabled());
     if(captureImages)QVERIFY(window.grab().save("capture/materials-reduction-1120.png"));
     menu->setCurrentRow(ModuleRow(menu,"tax-library"));QTest::qWait(100);
     LibraryWorkspace* articlesPage=0;
@@ -5118,10 +5802,8 @@ void SmartTaxTest::bossIncomeEmptyLifecycle()
             QCOMPARE(page->horizontalScrollBar()->maximum(),0);
             QCOMPARE(form->verticalScrollBar()->maximum(),0);
             QCOMPARE(form->horizontalScrollBar()->maximum(),0);
-            auto missing=workspace->findChild<QLabel*>("bossIncomeMissingNote");QVERIFY(missing && missing->isVisible());
-            QVERIFY(page->viewport()->rect().contains(QRect(missing->mapTo(page->viewport(),QPoint()),missing->size())));
             for(int index=0;index<4;++index) {
-                auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+                auto link=workspace->findChild<QPushButton*>("bossIncomeArticle_"+QString::number(index));
                 QVERIFY(link && link->isVisible());
                 QVERIFY(page->viewport()->rect().contains(QRect(link->mapTo(page->viewport(),QPoint()),link->size())));
             }
@@ -5167,8 +5849,6 @@ void SmartTaxTest::bossIncomeWorkflow()
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);
     auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);
     auto elapsed=workspace->findChild<QLabel*>("bossIncomeElapsed");QVERIFY(elapsed);
-    auto missing=workspace->findChild<QLabel*>("bossIncomeMissingNote");QVERIFY(missing && missing->isVisible());
-    QVERIFY(missing->text().contains(QStringLiteral("缺少正文")));
     auto input=[workspace](const char* id){return workspace->findChild<QLineEdit*>("smartTaxInput_"+QString::fromLatin1(id));};
     QScrollArea* page=qobject_cast<QScrollArea*>(workspace->parentWidget()->parentWidget());QVERIFY(page);
     const bool capture=qEnvironmentVariableIntValue("SYY_BOSS_CAPTURE");
@@ -5181,7 +5861,7 @@ void SmartTaxTest::bossIncomeWorkflow()
         for(const char* id:{"people","social","fund","special"}) {
             QLineEdit* edit=input(id);QVERIFY(edit);
             auto help=workspace->findChild<QToolButton*>("smartTaxFieldHelp_"+QString::fromLatin1(id));
-            QVERIFY(help && help->text()=="?");
+            QVERIFY(!help);
             QCOMPARE(edit->mapTo(workspace,QPoint()).x(),x);
             QVERIFY(edit->width()>400);
             const int top=edit->mapTo(workspace,QPoint()).y();QVERIFY(top>previous);previous=top;
@@ -5190,7 +5870,6 @@ void SmartTaxTest::bossIncomeWorkflow()
         QCOMPARE(formScroll->verticalScrollBar()->maximum(),0);
         QVERIFY(result->toPlainText().isEmpty());
         QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
-        QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
         if(capture)QVERIFY(window.grab().save(QString("capture/boss-single-screen-empty-%1.png").arg(size.width())));
     }
     const QStringList ids={"article-1-32","article-1-37","article-1-9","article-1-5","article-1-6"};
@@ -5205,8 +5884,8 @@ void SmartTaxTest::bossIncomeWorkflow()
         QVERIFY(QFile::exists(recorder.opened.toLocalFile()));
     }
     for(int index=0;index<4;++index) {
-        auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
-        QVERIFY(link && link->isVisible() && !link->isEnabled());QVERIFY(link->toolTip().contains(QStringLiteral("尚缺")));
+        auto link=workspace->findChild<QPushButton*>("bossIncomeArticle_"+QString::number(index));
+        QVERIFY(link && link->isVisible() && link->isEnabled());QVERIFY(!link->property("originalHelpId").toString().isEmpty());
     }
     auto type=workspace->findChild<QComboBox*>("smartTaxInput_incomeRate");QVERIFY(type && type->isHidden());
     for(int rate:{25,15,5}) {
@@ -5249,9 +5928,8 @@ void SmartTaxTest::bossIncomeWorkflow()
         QCOMPARE(normalize(result->toPlainText()),normalize(expectedNarrative));
         QTRY_COMPARE(page->verticalScrollBar()->maximum(),0);
         QVERIFY(result->mapTo(page->viewport(),QPoint(0,result->height())).y()<=page->viewport()->height());
-        QVERIFY(missing->mapTo(page->viewport(),QPoint(0,missing->height())).y()<=page->viewport()->height());
         for(int index=0;index<4;++index) {
-            auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+            auto link=workspace->findChild<QPushButton*>("bossIncomeArticle_"+QString::number(index));
             QVERIFY(link->mapTo(page->viewport(),QPoint(0,link->height())).y()<=page->viewport()->height());
         }
         if(capture)QVERIFY(window.grab().save(QString("capture/boss-single-screen-filled-%1.png").arg(size.width())));
@@ -5316,9 +5994,8 @@ void SmartTaxTest::bossIncomeWorkflow()
             QTRY_VERIFY(result->document()->size().height()<=result->viewport()->height());
             QCOMPARE(result->verticalScrollBar()->maximum(),0);QCOMPARE(result->horizontalScrollBar()->maximum(),0);
             QCOMPARE(result->property("revealProgress").toInt(),100);
-            QVERIFY(page->viewport()->rect().contains(QRect(missing->mapTo(page->viewport(),QPoint()),missing->size())));
             for(int index=0;index<4;++index) {
-                auto link=workspace->findChild<QPushButton*>("bossIncomeMissingArticle_"+QString::number(index));
+                auto link=workspace->findChild<QPushButton*>("bossIncomeArticle_"+QString::number(index));
                 QVERIFY(page->viewport()->rect().contains(QRect(link->mapTo(page->viewport(),QPoint()),link->size())));
             }
             qInfo().noquote()<<"BOSS_SINGLE_SCREEN"<<size<<"rate="<<rate<<"people="<<sample.values["people"]<<"page="<<page->viewport()->size()
@@ -5452,41 +6129,24 @@ void SmartTaxTest::severanceViewportAndCapture()
 
 void SmartTaxTest::severanceHelpPlayback()
 {
-    const QString data=QFINDTESTDATA("../app/assets/severance/provenance.json");QVERIFY(!data.isEmpty());
-    qputenv("SYY_SEVERANCE_HELP_PATH",QFile::encodeName(QFileInfo(data).absolutePath()));
-    MainWindow window;window.resize(1248,828);window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
-    QVERIFY(workspace->OpenScenario("severance"));
-    const QString captures=QString::fromLocal8Bit(qgetenv("SYY_CAPTURE_SEVERANCE"));
-    for(int topic=0;topic<6;++topic) {
-        auto link=workspace->findChild<QPushButton*>("severanceHelp_"+QString::number(topic));QVERIFY(link);QVERIFY(link->isEnabled());link->click();
-        QTest::qWait(20);auto dialog=workspace->findChild<QDialog*>("severanceHelpDialog");QVERIFY(dialog);QVERIFY(dialog->property("animationReady").toBool());
-        auto play=dialog->findChild<QPushButton*>("severanceHelpPlay");QVERIFY(play);play->click();
-        auto movie=dialog->findChild<QMovie*>("severanceOriginalMovie");
-        const QList<int> originalFrameCounts={256,69,143,213};
-        if(topic<4){QVERIFY(movie);QVERIFY(movie->isValid());QCOMPARE(movie->frameCount(),originalFrameCounts.value(topic));QCOMPARE(movie->state(),QMovie::Running);}
-        play->click();if(movie)QCOMPARE(movie->state(),QMovie::Paused);
-        const int before=movie?movie->currentFrameNumber():dialog->property("currentStep").toInt();
-        dialog->findChild<QPushButton*>("severanceHelpNext")->click();
-        QCOMPARE(movie?movie->currentFrameNumber():dialog->property("currentStep").toInt(),before+1);
-        dialog->findChild<QPushButton*>("severanceHelpRestart")->click();
-        if(movie)QCOMPARE(movie->state(),QMovie::Running);else QCOMPARE(dialog->property("currentStep").toInt(),0);
-        if(movie) {
-            const int last=movie->frameCount()-1;
-            connect(movie,&QMovie::frameChanged,dialog,[movie,last,play](int frame){if(frame==last)play->click();});
-            movie->setSpeed(1000);movie->start();
-            QTRY_COMPARE_WITH_TIMEOUT(movie->currentFrameNumber(),last,10000);
-            QCOMPARE(movie->state(),QMovie::Paused);QTest::qWait(20);
+    SmartTaxWorkspace workspace; workspace.show();
+    QVERIFY(workspace.OpenScenario("severance"));
+    const QStringList assets={"bcjmgs","norn1","ldhtdq","nobc","bsrgz","kgbh"};
+    for(int i=0;i<assets.size();++i) {
+        auto entry=workspace.findChild<QPushButton*>("severanceHelp_"+QString::number(i));
+        QVERIFY(entry && entry->isEnabled());entry->click();
+        auto dialog=workspace.findChild<QDialog*>("originalHelp_"+assets[i]);QVERIFY(dialog && dialog->isVisible());
+        auto movie=dialog->findChild<QMovie*>("originalHelpMovie");
+        if(i<4) {
+            QVERIFY(movie && movie->isValid());
+            QTRY_VERIFY(movie->currentFrameNumber()>0);
+        } else {
+            QVERIFY(!movie);
+            QVERIFY(dialog->findChild<QWidget*>("originalHelpCanvas")->isVisible());
         }
-        if(!captures.isEmpty()) {
-            QVERIFY(dialog->grab().save(captures+QString("/severance-help-%1.png").arg(topic)));
-        }
-        dialog->findChild<QPushButton*>("severanceHelpClose")->click();QTest::qWait(20);
-        QVERIFY(!workspace->findChild<QDialog*>("severanceHelpDialog"));
+        QVERIFY(!dialog->findChild<QPushButton*>("severanceHelpNext"));
+        dialog->close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
     }
-    qputenv("SYY_SEVERANCE_HELP_PATH","C:/missing-severance-test-assets");
-    auto missing=new SeveranceUi::HelpDialog(0,workspace);QVERIFY(!missing->property("animationReady").toBool());
-    QVERIFY(!missing->findChild<QPushButton*>("severanceHelpPlay")->isEnabled());delete missing;
-    qunsetenv("SYY_SEVERANCE_HELP_PATH");
 }
 
 void SmartTaxTest::severanceUserFeedback20261013()

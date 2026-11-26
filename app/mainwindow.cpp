@@ -302,12 +302,14 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     sidebarLayout->addWidget(m_moduleList);
     m_reportCenterButton = new QPushButton(QStringLiteral("报告中心"), sidebar);
     m_reportCenterButton->setObjectName("secondaryNavigation");
+    m_reportCenterButton->setIconSize(m_moduleList->iconSize());
     m_reportCenterButton->setIcon(ModuleIcon("report-center",m_reportCenterButton->palette(),style()));
     m_reportCenterButton->setCheckable(true);
     m_reportCenterButton->setAccessibleName(QStringLiteral("报告中心"));
     sidebarLayout->addWidget(m_reportCenterButton);
     m_accountButton = new QPushButton(QStringLiteral("我的"), sidebar);
     m_accountButton->setObjectName("secondaryNavigation");
+    m_accountButton->setIconSize(m_moduleList->iconSize());
     m_accountButton->setIcon(ModuleIcon("account",m_accountButton->palette(),style()));
     m_accountButton->setCheckable(true);
     sidebarLayout->addWidget(m_accountButton);
@@ -723,7 +725,7 @@ void MainWindow::UpdateSidebarResources(const QString& scenarioId)
         link->setFocusPolicy(Qt::StrongFocus);
         link->setToolTip(article.first);
         link->setStyleSheet(QStringLiteral("QPushButton#sidebarResourceLink{background:transparent;border:0;"
-            "color:#17569C;text-align:left;text-decoration:underline;font-size:%1px;padding:0 3px;}"
+            "color:#1768B3;text-align:left;font-weight:600;text-decoration:underline;font-size:%1px;padding:0 3px;}"
             "QPushButton#sidebarResourceLink:disabled{color:#667B91;text-decoration:none;}"
             "QPushButton#sidebarResourceLink:focus{border:1px solid #1768B3;}")
             .arg(article.first.size()>=14?11:12));

@@ -1,7 +1,7 @@
 #pragma once
 
+#include "dialogs/originalhelp.h"
 #include "smarttaxengine.h"
-#include "loaninterestanimation.h"
 #include "dialogs/calculatorcontroller.h"
 #include "dialogs/scenariohelpdialog.h"
 #include <QApplication>
@@ -50,7 +50,7 @@ public:
             "QPushButton{background:#FFFFFF;color:#1768B3;border:1px solid #8CB8ED;border-radius:4px;padding:4px 14px;font-size:14px;}"
             "QPushButton:disabled{color:#7B8590;border-color:#D6DCE3;}"
             "QPushButton[loanPrimary=\"true\"]{background:#1F6FEB;color:#FFFFFF;border-color:#1F6FEB;}"
-            "QPushButton[loanLink=\"true\"]{background:transparent;border:0;text-decoration:underline;padding:0;font-size:13px;}"
+            "QPushButton[loanLink=\"true\"]{background:transparent;border:0;font-weight:600;text-decoration:underline;padding:0;font-size:13px;}"
             "QTextBrowser{background:#F7FBFF;color:#164B82;border:1px solid #B8D3F2;padding:0;font-size:14px;}"
             "QToolButton{border:0;background:transparent;color:#1768B3;}"));
         m_root=new QVBoxLayout(this);m_root->setContentsMargins(0,0,0,0);m_root->setSpacing(5);
@@ -89,10 +89,9 @@ public:
         for(int i=0;i<titles.size();++i) {
             auto link=new QPushButton(titles[i],this);link->setObjectName("loanFooter_"+QString::number(i));link->setProperty("loanLink",true);
             links->addWidget(link);if(i<titles.size()-1)links->addStretch();
-            connect(link,&QPushButton::clicked,this,[this,i](){
-                if(i==0) {if(openContract)openContract();}
-                else ShowAnimation(i+1);
-            });
+            const QStringList assets={"","wsjjk","gsjktolb","lbjkgqy"};
+            if (i) OriginalHelp::Bind(link,assets.at(i));
+            else connect(link,&QPushButton::clicked,this,[this](){if(openContract)openContract();});
         }
         m_root->addLayout(links);UpdateConditions();
     }
@@ -142,6 +141,7 @@ public:
         }
         return true;
     }
+    int SelectedSide() const {return m_selected;}
     void SelectSide(int side) { m_selected=side; }
     void Calculate(int side)
     {
@@ -200,7 +200,11 @@ private:
         row->addWidget(new QLabel(title,host));auto group=new QButtonGroup(host);m_choices.insert(key,group);
         for(int i=0;i<names.size();++i) {
             auto radio=new QRadioButton(names[i],host);radio->setObjectName("loanChoice_"+key+"_"+QString::number(values[i]));
-            group->addButton(radio,values[i]);row->addWidget(radio);radio->setChecked(values[i]==initial);
+            auto option=new QHBoxLayout;
+            option->setSpacing(3);
+            option->addWidget(radio);
+            row->addLayout(option);
+            group->addButton(radio,values[i]);radio->setChecked(values[i]==initial);
             connect(radio,&QRadioButton::toggled,this,[this,key](bool checked){
                 if(!checked || !m_controller[1])return;
                 if(key=="vatRate")Clear(1);else {UpdateConditions();InvalidateBoth();}
@@ -229,7 +233,7 @@ private:
         rate->addWidget(Field(side==0?"personalRate":"corporateRate",QStringLiteral("借款利息约定的年利率"),"%","4"),1);
         if(side==1)rate->addWidget(Options("vatRate",QStringLiteral("出借方企业类型"),{QStringLiteral("一般纳税人"),QStringLiteral("小规模纳税人")},{6,1},6));
         auto advice=new QPushButton(QStringLiteral("年利率定多少合适？"),section);advice->setObjectName("loanRateHelp_"+QString::number(side));
-        connect(advice,&QPushButton::clicked,this,[this,side](){ShowAnimation(side);});rate->addWidget(advice);layout->addWidget(rateHost);
+        OriginalHelp::Bind(advice,side?"gsjkggs":"grjkggs");rate->addWidget(advice);layout->addWidget(rateHost);
         auto actions=new QHBoxLayout;actions->addStretch(2);
         m_calculate[side]=new QPushButton(QStringLiteral("计算"),section);m_calculate[side]->setObjectName("loanCalculate_"+QString::number(side));m_calculate[side]->setProperty("loanPrimary",true);m_calculate[side]->setFixedWidth(120);
         actions->addWidget(m_calculate[side]);actions->addStretch(2);
@@ -296,9 +300,6 @@ private:
             }
         });
     }
-    void ShowAnimation(int topic)
-    {
-        LoanInterestAnimation::Dialog dialog(topic,this);dialog.exec();
-    }
+
 
 };

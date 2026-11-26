@@ -1,0 +1,2041 @@
+[
+  {
+    "id": "czzsss",
+    "title": "查账征收个体户如何算税",
+    "frames": 147,
+    "sha256": "427e33bb6743cbe2e0ec8d8fdc709b18181266962be613dc0a2ae7219fd252e8",
+    "pages": [
+      "individual-books"
+    ]
+  },
+  {
+    "id": "gz_dj",
+    "title": "1个人在多家公司上班的 4 点注意事项",
+    "frames": 231,
+    "sha256": "36367d6e4e455418accdda45ed7e2ffadab075cb9555d73983b291c4b3d0090d"
+  },
+  {
+    "id": "hbdy",
+    "title": "智能排版指什么？",
+    "frames": 331,
+    "sha256": "3a9fcf842e3a6c1e2af5f37aa4043f0b914ccb82d43afb3e0aa6637fdf79ca93",
+    "omitted": true
+  },
+  {
+    "id": "login",
+    "title": "登录标志（无前缀款）",
+    "frames": 103,
+    "sha256": "786e07bd67707297cdc0bddd31b182abe0c04ee3be853d1fbc97f007f9ea17cb"
+  },
+  {
+    "id": "load",
+    "title": "加载画面（无前缀款）",
+    "frames": 90,
+    "sha256": "6c787d16bc7ff0a39c8111ac1c4d60b2b40e59941b657846247d026c61e5c47d"
+  },
+  {
+    "id": "kxczlogin",
+    "title": "登录标志（kxcz款）",
+    "frames": 1,
+    "sha256": "178189a692feaf2ab0981e4562703f6cb7b3abca6d0599feb55f9efda7b67743"
+  },
+  {
+    "id": "kxczload",
+    "title": "加载画面（kxcz款）",
+    "frames": 90,
+    "sha256": "2a531425f2147ca7e161d17b67b0b18e875381b6930fccf3c6193d7e2b16a6a4"
+  },
+  {
+    "id": "bwlogin",
+    "title": "登录标志（bw款）",
+    "frames": 95,
+    "sha256": "7fd008ad3f937455754ffe842237baaf85e730c021989f8b2dc7e3b5ca293f07"
+  },
+  {
+    "id": "bwload",
+    "title": "加载画面（bw款）",
+    "frames": 90,
+    "sha256": "747cded5bdfa660a04fa2e6f14cc57938acf326cbe114f98a6f2bc4fb030cc46"
+  },
+  {
+    "id": "tflogin",
+    "title": "登录标志（tf款）",
+    "frames": 1,
+    "sha256": "fc0958e3591404bee0712b0e99e5522372e7adab69049615034999287df98958"
+  },
+  {
+    "id": "tfload",
+    "title": "加载画面（tf款）",
+    "frames": 90,
+    "sha256": "7d30926213aa0b4d427dc389325f4c8b74a4b999e48cd81b510968011862b910"
+  },
+  {
+    "id": "xyylogin",
+    "title": "登录标志（xyy款）",
+    "frames": 1,
+    "sha256": "2b39ea9774ad932a0f4663eb2efe7675072ca8df675ae21826ef3bd8b562f06b"
+  },
+  {
+    "id": "xyyload",
+    "title": "加载画面（xyy款）",
+    "frames": 90,
+    "sha256": "b8fd5889469e03890af16ff0081ae0d1ba8a990f08963046c564cda289851d2c"
+  },
+  {
+    "id": "zclogin",
+    "title": "登录标志（zc款）",
+    "frames": 1,
+    "sha256": "e3db3c467c31f5c1c04e3e0be3f7446d5be70f6b9d2e46c841a63a5cbdbc0c4c"
+  },
+  {
+    "id": "zcload",
+    "title": "加载画面（zc款）",
+    "frames": 90,
+    "sha256": "90a198a1f3f5c5de91116179e74c67bc880cb818187d626da28a3bf256913d45"
+  },
+  {
+    "id": "cwtj",
+    "title": "财务指标 · 收入、成本、税金、费用四项金额",
+    "frames": 50,
+    "sha256": "4edf9448a54369780d669263c4018ce2d0ce75fb4a590715e781adaefdba9f1f"
+  },
+  {
+    "id": "lrje",
+    "title": "财务指标 · 利润额",
+    "frames": 60,
+    "sha256": "036ce0580600775baba769d8fc6700c8fa3973f901f0324a974b63f165279a7d"
+  },
+  {
+    "id": "bfbgreen",
+    "title": "财务指标 · 利润率",
+    "frames": 60,
+    "sha256": "88de1477291839cfe3cde7cd17fb585057cacc360d326c6172876737890d5f4f"
+  },
+  {
+    "id": "bfbyellow",
+    "title": "财务指标 · 毛利率",
+    "frames": 60,
+    "sha256": "17e7b4ba6f6908470b3f401764653d7658e85a463255ddbc68c6504dff2627af"
+  },
+  {
+    "id": "bfbblue",
+    "title": "财务指标 · 净利率",
+    "frames": 60,
+    "sha256": "b40ab1ba00eb86280fb3b024450b13f04a1ee7515b4972d9b23170e003e8aa48"
+  },
+  {
+    "id": "report",
+    "title": "出具财税分析报告",
+    "frames": 117,
+    "sha256": "7624dfb154d5375466cf055d85e79f7a185647e72a78a752b0cc3453dd6802a3"
+  },
+  {
+    "id": "dccwtj",
+    "title": "生成财务状况分析报告",
+    "frames": 117,
+    "sha256": "9101edf8d319faf38cfb23c50e1dabbf8fb9615bdfaff7f09b3c86f0bf1f63dd"
+  },
+  {
+    "id": "dcswtj",
+    "title": "生成税务风险评估报告",
+    "frames": 117,
+    "sha256": "b03ac033c67756bb94397f16fbdb30019b15f5aa24e243a77d4616d46e884f4f"
+  },
+  {
+    "id": "return",
+    "title": "返回",
+    "frames": 153,
+    "sha256": "de2cd54f155cecf4ce285d04b08ca1eee453d7a29044eaa5b1f64db2eaca1b3c"
+  },
+  {
+    "id": "0yzg",
+    "footerLink": true,
+    "title": "可以0元转股的 7 种情况",
+    "frames": 150,
+    "sha256": "087cb4210220abc0b0c6b50d936b864645c9d08f7b1e343b7da9b419a044c3b2",
+    "pages": [
+      "equity-income"
+    ]
+  },
+  {
+    "id": "bcjmgs",
+    "title": "补偿金免个税？",
+    "frames": 256,
+    "sha256": "1eaa6a166509fcff9a787f7df2aa734df84e706ed67ba8d8d93196a6ec84bddd",
+    "pages": [
+      "severance"
+    ]
+  },
+  {
+    "id": "bfgzzjsb",
+    "footerLink": true,
+    "title": "可以给员工不发工资、只交社保吗？",
+    "frames": 119,
+    "sha256": "6d06025ca6267c62f16c3a928cd4d25e5e602f86edf7c525e6bea1454ccac077",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "bnjz",
+    "title": "不能减资的 6 种情况",
+    "frames": 49,
+    "sha256": "edc11faf45e3cdb330fb344cdb103f63fc95ba7e729af540ae94f8a60eaf2628",
+    "pages": [
+      "capital-reduction"
+    ]
+  },
+  {
+    "id": "bnzcgth",
+    "title": "不能注册个体户的 50 大行业",
+    "frames": 44,
+    "sha256": "1598f45dcf814763891a0d076878881ef8868c8744eaa448e42b80b2c4b669a2",
+    "pages": [
+      "individual-fixed",
+      "individual-profit",
+      "individual-levy",
+      "individual-books",
+      "business-income"
+    ]
+  },
+  {
+    "id": "bnzcgthdr",
+    "title": "不能注册个体户的 8 类人",
+    "frames": 195,
+    "sha256": "1492dfcc2b13c34e79679e07e324067548b4c66094cc59be6f20cee99185acde",
+    "pages": [
+      "individual-fixed",
+      "individual-profit",
+      "individual-levy",
+      "individual-books",
+      "business-income"
+    ]
+  },
+  {
+    "id": "bsjhg",
+    "footerLink": true,
+    "title": "公司不按时完成实缴的后果是什么？",
+    "frames": 106,
+    "sha256": "3a3b37b75d019341c0139d2bb1bc5cb9e1f1e9d86251db6959b075542b2656eb",
+    "pages": [
+      "capital-assessment"
+    ]
+  },
+  {
+    "id": "chsx",
+    "title": "企业注销债务偿还顺序",
+    "frames": 153,
+    "sha256": "e753ac6577a435584f1e4f0ff08b3377f08aab0ec0ab64c3166864d5a2473689",
+    "pages": [
+      "company-closure"
+    ]
+  },
+  {
+    "id": "cygthorgs",
+    "footerLink": true,
+    "title": "创业到底用个体户还是公司？",
+    "frames": 141,
+    "sha256": "5f21173ba150798c73d984421fd3915cc251ef522b7f1c4530480064ce6e5b4a",
+    "pages": [
+      "individual-company"
+    ]
+  },
+  {
+    "id": "dejjf",
+    "title": "超大额居间费如何处理？",
+    "frames": 262,
+    "sha256": "90852dfcc3274da62ca11d42b2f8b2ef34103db8b31efc6e1c4234c38081fcb5",
+    "pages": [
+      "intermediary"
+    ]
+  },
+  {
+    "id": "fhzysx",
+    "footerLink": true,
+    "title": "分红的 12 个注意事项",
+    "frames": 74,
+    "sha256": "3f703c16f5fd24696e29499ee8a43edb3ed22db51dfe5300388850598f73fe51",
+    "pages": [
+      "equity-income"
+    ]
+  },
+  {
+    "id": "gjjqzjn",
+    "footerLink": true,
+    "title": "公积金是强制缴纳的吗？",
+    "frames": 135,
+    "sha256": "9180c16875f8bace154550d3d5bc6f213237e40ff58f54c98991cc402f28b35d",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "gqfhjs",
+    "title": "混合持股 “分红” 缴税情况汇总",
+    "frames": 100,
+    "sha256": "33d71e83add0b4b7ea43c004ab1028199e4549a5aaa5669a4010cd7a89d7bb1a",
+    "pages": [
+      "equity-income"
+    ],
+    "resource": ":/smart-tax/info/gqfhjs.gif",
+    "replay": "corner"
+  },
+  {
+    "id": "gqgg",
+    "title": "什么叫股权杠杆",
+    "frames": 311,
+    "sha256": "0ed42f10b2f2bb2952801c7f4485c2b9ddd3e65ab7fd72c5039200979b719b29",
+    "pages": [
+      "equity-structure"
+    ]
+  },
+  {
+    "id": "gqsjywt",
+    "title": "有问题的 6 类股权设计",
+    "frames": 121,
+    "sha256": "899c383320b3983510f8492cc79a8bd808fe3dc90fad3add500034a54175f049",
+    "pages": [
+      "equity-structure"
+    ]
+  },
+  {
+    "id": "gqsmx",
+    "title": "股权的 9 条生命线",
+    "frames": 95,
+    "sha256": "41d1da6cdf7ef6185bca3c5ef3bc56ded76529c0d120e4af726fb0642d244a15",
+    "pages": [
+      "equity-structure"
+    ]
+  },
+  {
+    "id": "gqzrjs",
+    "footerLink": true,
+    "title": "混合持股 “股权转让” 缴税情况汇总",
+    "frames": 126,
+    "sha256": "a42bacae680209a7594e96853911b06d22a5633e06c9527ed4be76bdf1fb7c62",
+    "pages": [
+      "equity-income"
+    ]
+  },
+  {
+    "id": "grjkggs",
+    "title": "个人借款给公司，年利率定多少合适？",
+    "frames": 117,
+    "sha256": "bd494f4fe6e0a5e5f254bda4f1613c72c34d1318db82291a05469fdb0d160fb6",
+    "pages": [
+      "loan-personal",
+      "loan-corporate"
+    ]
+  },
+  {
+    "id": "grjzjs",
+    "title": "个人股东减资要交哪些税",
+    "frames": 128,
+    "sha256": "d74d789730f4d0cb4be5eaa696d934a1e225c56408fac6381e551043394406e3",
+    "pages": [
+      "capital-reduction"
+    ]
+  },
+  {
+    "id": "grmcggs",
+    "title": "个人卖车给公司的注意事项",
+    "frames": 163,
+    "sha256": "79d687a83ebadc3f4f24c1091e059550cdc6a910b535b961f91855157cb1fbb5",
+    "pages": [
+      "vehicle-purchase",
+      "vehicle-sale"
+    ]
+  },
+  {
+    "id": "gsjkggs",
+    "title": "公司借款给公司，年利率定多少合适？",
+    "frames": 50,
+    "sha256": "f1325b42fc89527adbf961b1ca4e0165fead6757b3cce9376f4fde9e4bdaae23",
+    "pages": [
+      "loan-personal",
+      "loan-corporate"
+    ]
+  },
+  {
+    "id": "gsjktolb",
+    "title": "企业借款给老板的风险有哪些",
+    "frames": 83,
+    "sha256": "b2e88e1e508f9184f11141e56262ccb6e5f31ac55159124bc309a7aa846ae176",
+    "pages": [
+      "loan-personal",
+      "loan-corporate"
+    ]
+  },
+  {
+    "id": "gslrfp",
+    "title": "公司赚的钱，如何进行分配？",
+    "frames": 141,
+    "sha256": "7a3fc8ef8a5ac2d254b47d74c4e7556d09b2d4404e542d1f46f87ac194ce8f69",
+    "pages": [
+      "boss-income"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "gth2dsz",
+    "title": "个体户 2 大税种：增值税 + 经营所得个税",
+    "frames": 79,
+    "sha256": "c06cd0174e0d853135d4a859896216702d32449c6e528d7db5a2f7f6355f398f",
+    "pages": [
+      "business-entity"
+    ]
+  },
+  {
+    "id": "gthcb",
+    "title": "个体户成本包含哪些？",
+    "frames": 112,
+    "sha256": "132026b8af425909f15bf7efe40156396fd27ccef5f8d6492306dd6727b19c0f",
+    "pages": [
+      "individual-company"
+    ],
+    "resource": ":/smart-tax/info/gthcb.gif",
+    "replay": "corner"
+  },
+  {
+    "id": "gthgsjs",
+    "footerLink": true,
+    "title": "查账个体户 vs 小规模公司 缴税对比",
+    "frames": 264,
+    "sha256": "ebb66cdd0cc7f84e8c792f3220bc9aaa738df68779e10b33a7481615fa9a035d",
+    "pages": [
+      "individual-company"
+    ]
+  },
+  {
+    "id": "gthjscgs",
+    "footerLink": true,
+    "title": "个体户缴税比公司还多？",
+    "frames": 209,
+    "sha256": "48a8beeee0241e3864011157fa7f9f8cc512149020bf1ce39a4bd3fbb7a3673d",
+    "pages": [
+      "individual-company"
+    ]
+  },
+  {
+    "id": "gthjyfx",
+    "title": "个体户交易 10 大风险",
+    "frames": 190,
+    "sha256": "b5fb5197cafdb2c2fd8a149dc6ca3ca957bb13c198fa5755b62d7c8e40d05b82",
+    "pages": [
+      "individual-fixed",
+      "individual-profit",
+      "individual-levy",
+      "individual-books",
+      "business-income"
+    ]
+  },
+  {
+    "id": "gthlbfgz",
+    "title": "个体户能否给老板发工资",
+    "frames": 127,
+    "sha256": "32d0dda77f0d3e98abe9ffbb0208301298311d33b041928b83bbb4772cf34a52",
+    "pages": [
+      "individual-company"
+    ]
+  },
+  {
+    "id": "gthvsgs",
+    "title": "个体户和公司的 6 大差异",
+    "frames": 168,
+    "sha256": "abd66ac88012d62afd5d7c4ee411de8d2a8c878cbd13bdb278086ddeb9e6d766",
+    "pages": [
+      "individual-company"
+    ]
+  },
+  {
+    "id": "gthyls",
+    "title": "个体户优劣势汇总",
+    "frames": 46,
+    "sha256": "b91bbbd73f0b8cdb0c19edf05aad6ff0c7f95798112e264cc846b008ac107243",
+    "pages": [
+      "individual-fixed",
+      "individual-profit",
+      "individual-levy",
+      "individual-books",
+      "business-income"
+    ]
+  },
+  {
+    "id": "gzandgth",
+    "title": "个人既是个体户老板，又在其他单位上班领工资，个税如何缴？",
+    "frames": 201,
+    "sha256": "dea23fc4917d93c1c11c1f9447f04edc2ea969df493b3a4ac86b015f9830c497",
+    "pages": [
+      "income-forms"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "gzandlwbc",
+    "title": "在同一家公司，同时领取“工资”+“劳务报酬”的风险",
+    "frames": 271,
+    "sha256": "c5c52aedb8ebb0870eb29cd8730937ccfe35aa7163240259e48122cf09a56b4b",
+    "pages": [
+      "multi-source-income"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "gzbdd",
+    "title": "工资发放波动过大有风险吗？",
+    "frames": 65,
+    "sha256": "0628c0257671dcb2f72c5aedf44e1c726dc55d1a3b8b60a50a1c287d164720f1",
+    "pages": [
+      "bonus-planning"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "gzff",
+    "title": "工资必须通过对公发放吗？",
+    "frames": 221,
+    "sha256": "7a6f8356ca05eae6e01e74c675bfb71423a1162ef502a56dc812702e66339ae6",
+    "pages": [
+      "annual-planning"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "gzhg",
+    "title": "合规发放工资的 5 大要点",
+    "frames": 76,
+    "sha256": "074299ee52257e9271f0f2ac64e32426bf9720924f62a6dcd3f22c4d1cfae7cd",
+    "pages": [
+      "annual-planning"
+    ],
+    "spots": [
+      {
+        "rect": [
+          0.252664,
+          0.887755,
+          0.023135,
+          0.02585
+        ],
+        "label": "?",
+        "tip": "应在员工入职的当天签订《劳动合同》"
+      },
+      {
+        "rect": [
+          0.47793,
+          0.887755,
+          0.023135,
+          0.02585
+        ],
+        "label": "?",
+        "tip": "需要有明确的岗位职责说明，\n可以体现在劳动合同、岗位职责说明书、绩效考核内容中"
+      },
+      {
+        "rect": [
+          0.708067,
+          0.887755,
+          0.023135,
+          0.02585
+        ],
+        "label": "?",
+        "tip": "需要有每天上下班的考勤记录，\n可以是考勤机打卡，\n或使用飞书、钉钉、企业微信等App打卡"
+      },
+      {
+        "rect": [
+          0.935769,
+          0.887755,
+          0.023135,
+          0.02585
+        ],
+        "label": "?",
+        "tip": "应该有员工每个考核周期的绩效考评记录"
+      },
+      {
+        "rect": [
+          0.179604,
+          0.936735,
+          0.023135,
+          0.02585
+        ],
+        "label": "?",
+        "tip": "应该有员工的工资单统计发放记录，\n工资单可打印出来让员工签字，\n或者有邮件发送给员工的记录"
+      },
+      {
+        "rect": [
+          0.47793,
+          0.936735,
+          0.023135,
+          0.02585
+        ],
+        "label": "?",
+        "tip": "通过对公账户给员工发放工资的，\n需要有发放工资记录的银行流水回单"
+      },
+      {
+        "rect": [
+          0.708067,
+          0.936735,
+          0.023135,
+          0.02585
+        ],
+        "label": "?",
+        "tip": "应该有给员工代扣代缴个税的申报记录"
+      },
+      {
+        "rect": [
+          0.935769,
+          0.936735,
+          0.023135,
+          0.02585
+        ],
+        "label": "?",
+        "tip": "应该有给员工申报社保的完税证明，\n注意如果员工有在多家上班的，\n社保只需要在其中一家缴纳即可"
+      },
+      {
+        "rect": [
+          0.073059,
+          0.103401,
+          0.219178,
+          0.027211
+        ],
+        "label": "《薪资制度及薪资标准》",
+        "tip": "《薪资制度及薪资标准》",
+        "document": "doc-e99397c054d54534"
+      },
+      {
+        "rect": [
+          0.33242,
+          0.103401,
+          0.208219,
+          0.027211
+        ],
+        "label": "《岗位级别薪资方案》",
+        "tip": "《岗位级别薪资方案》",
+        "document": "doc-cdb14a623ac8a909"
+      },
+      {
+        "rect": [
+          0.579604,
+          0.103401,
+          0.239878,
+          0.027211
+        ],
+        "label": "《销售人员薪资管理办法》",
+        "tip": "《销售人员薪资管理办法》",
+        "document": "doc-44ab3e3409330788"
+      },
+      {
+        "rect": [
+          0.080365,
+          0.189116,
+          0.202131,
+          0.027211
+        ],
+        "label": "《绩效考核管理办法》",
+        "tip": "《绩效考核管理办法》",
+        "document": "doc-0e2f4305cd6ca29e"
+      },
+      {
+        "rect": [
+          0.09376,
+          0.25034,
+          0.166819,
+          0.027211
+        ],
+        "label": "《管理人员绩效考核》",
+        "tip": "《管理人员绩效考核》",
+        "document": "doc-78d10062c47fa157"
+      },
+      {
+        "rect": [
+          0.333638,
+          0.25034,
+          0.166819,
+          0.027211
+        ],
+        "label": "《技术人员绩效考核》",
+        "tip": "《技术人员绩效考核》",
+        "document": "doc-e45d00172e08dee4"
+      },
+      {
+        "rect": [
+          0.572298,
+          0.25034,
+          0.166819,
+          0.027211
+        ],
+        "label": "《销售人员绩效考核》",
+        "tip": "《销售人员绩效考核》",
+        "document": "doc-2a82adf924541255"
+      },
+      {
+        "rect": [
+          0.801218,
+          0.25034,
+          0.169254,
+          0.027211
+        ],
+        "label": "《行政人员绩效考核》",
+        "tip": "《行政人员绩效考核》",
+        "document": "doc-ec69d869f5c8abb3"
+      }
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "gzlwbcjsdb",
+    "title": "领取工资和劳务报酬，到手金额对比图",
+    "frames": 108,
+    "sha256": "e2562b1d2db782712d7c87f9b0280c5bdc52f450ee5e2579c71757e462654dff",
+    "pages": [
+      "income-forms"
+    ],
+    "replay": "corner"
+  },
+  {
+    "id": "gzlwbclower",
+    "title": "工资和劳务报酬，哪个更省个税？为什么说劳务报酬相当于打 8 折？",
+    "frames": 263,
+    "sha256": "538fae1f522dde0ea4c13f47df8933721e070cca1a227457b02fd326424d52ec",
+    "pages": [
+      "income-forms",
+      "labor",
+      "labor-payments",
+      "labor-settlement",
+      "labor-net",
+      "personal-business",
+      "personal-business-net"
+    ],
+    "replay": "corner"
+  },
+  {
+    "id": "gzss",
+    "title": "工资个税计算方式",
+    "frames": 155,
+    "sha256": "3e69d52626b102c5199dc7545c9c0d1041bfc06a0c222bf267ffb592b7c7a800",
+    "pages": [
+      "salary",
+      "annual-planning"
+    ],
+    "spots": [
+      {
+        "rect": [
+          0.432224,
+          0.097046,
+          0.02662,
+          0.032068
+        ],
+        "label": "?",
+        "tip": "总收入包含工资、提成以及其他一些非发票报销的福利，\n如餐补、油补等\n\n如果年终奖是单独计税的话，不需要并入进来；\n但如果年终奖是和工资合并计税，年终奖也需要并入进来"
+      },
+      {
+        "rect": [
+          0.404203,
+          0.221941,
+          0.02662,
+          0.032068
+        ],
+        "label": "?",
+        "tip": "每个月5000元的扣除费用\n\n例如上次是5月份缴税，现在是8月份，\n又过去了3个月，假设每个月个人缴纳的社保公积金是2000元，\n那就可以扣除（2000+5000）×3=21000元，\n这个值也要计算出来，和其他费用相加一起填写这里"
+      },
+      {
+        "rect": [
+          0.582137,
+          0.221941,
+          0.02662,
+          0.032068
+        ],
+        "label": "?",
+        "tip": "上班交职工社保的话，\n社保是由公司和个人双方共同承担，\n此时这里填写的是每个月个人承担的部分\n\n如果没有上班，交的是灵活就业社保，\n这里请填写每月缴纳的灵活就业社保全部费用"
+      },
+      {
+        "rect": [
+          0.751664,
+          0.221941,
+          0.02662,
+          0.032068
+        ],
+        "label": "?",
+        "tip": "公积金也是个人和单位双方共同承担，\n个人和单位缴纳的比例相同"
+      }
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "gzvslwbc",
+    "title": "“工资”对比“劳务报酬”的 6 大差异",
+    "frames": 91,
+    "sha256": "2538bd5f492418e107ac38d24d6ad2d9f46247e7fde596eee2c70a374b6788d5",
+    "pages": [
+      "income-forms",
+      "multi-source-income",
+      "labor",
+      "labor-payments",
+      "labor-settlement",
+      "labor-net",
+      "personal-business",
+      "personal-business-net"
+    ],
+    "resource": ":/smart-tax/info/gzvslwbc.gif",
+    "replay": "corner"
+  },
+  {
+    "id": "gzzc",
+    "title": "工资收入的 6 个部分",
+    "frames": 342,
+    "sha256": "c594e81e7af964d5e0f1f8ef317cc404ccbf18259d64d584e2356ae34df6648e",
+    "pages": [
+      "salary",
+      "annual-planning"
+    ],
+    "resource": ":/smart-tax/info/gzzc.gif",
+    "replay": "corner"
+  },
+  {
+    "id": "gzzjl",
+    "title": "发工资的 8 个证据链",
+    "frames": 160,
+    "sha256": "e4d1d0ba47f7759da890168bd9d2bfd0c3ccbe37614edd6466bf6d262612d586",
+    "pages": [
+      "people-planning"
+    ],
+    "replay": "corner"
+  },
+  {
+    "id": "hdvscz",
+    "title": "个体户 核定和查账的 4 大差异",
+    "frames": 174,
+    "sha256": "9c3042cff01961ee63eaca8aa2d4272998abc4191208cfdeeff77de6f942ef1d",
+    "pages": [
+      "individual-fixed",
+      "individual-profit",
+      "individual-levy",
+      "individual-books",
+      "business-income"
+    ]
+  },
+  {
+    "id": "hdzcz",
+    "title": "个体户核定转查账的 5 个坑",
+    "frames": 97,
+    "sha256": "061df42fc88a403245d8d9a99747c98fbb2f37ff166d0dc8339684da8962aec5",
+    "pages": [
+      "individual-fixed",
+      "individual-profit",
+      "individual-levy",
+      "individual-books",
+      "business-income"
+    ]
+  },
+  {
+    "id": "hsqjbgs",
+    "title": "个税汇算清缴，补个税的 4 种情况",
+    "frames": 136,
+    "sha256": "bcfc73e39b12193ec0901f823a42bf09523efeaf71e945149ca565802515bcf8",
+    "pages": [
+      "salary"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "hsqjtgs",
+    "title": "个税汇算清缴，退个税的 4 种情况",
+    "frames": 133,
+    "sha256": "fd3696f0943b919917d99984782d8f1effb5199cf40ff98cd62ee78193d1950c",
+    "pages": [
+      "salary"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "jdsbjs",
+    "footerLink": true,
+    "title": "合规降低社保基数的方法",
+    "frames": 215,
+    "sha256": "c71a47de8d03baa7aac955585e0f7657380c5123a06eba7c3cbf67019e1a35a9",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "jjfbl",
+    "title": "居间费有 5% 的比例限制吗？",
+    "frames": 120,
+    "sha256": "863e7d0cd6b27eb810c1a1593bad57408662b67c8e11ec5f3136130d02af3041",
+    "pages": [
+      "intermediary"
+    ]
+  },
+  {
+    "id": "jjfgsjs",
+    "title": "公司接收居间费该如何分配？",
+    "frames": 140,
+    "sha256": "2e77491584f53545e3fcc1b9881202db117ef3766e63849fc64e5c383181ba1f",
+    "pages": [
+      "intermediary"
+    ]
+  },
+  {
+    "id": "jjfhf",
+    "title": "居间费合法吗？",
+    "frames": 193,
+    "sha256": "b6e26ea3539e7586a153a9f7f3acc5e163e2457eafd471fde702cce7ad574b45",
+    "pages": [
+      "intermediary"
+    ]
+  },
+  {
+    "id": "jjfhg",
+    "title": "居间费合规要点",
+    "frames": 45,
+    "sha256": "c7b32854bd5a5b394b4064c5d52b3cbbee703872d9e0213a26b78738963c158c",
+    "pages": [
+      "intermediary"
+    ]
+  },
+  {
+    "id": "jyztlx",
+    "title": "经营主体类型有哪些？",
+    "frames": 206,
+    "sha256": "109e5e98a0317969172876e6514541712cd3bb16f4c96f88824758bf12cdaab1",
+    "pages": [
+      "business-entity"
+    ]
+  },
+  {
+    "id": "jzlc",
+    "title": "减资流程",
+    "frames": 138,
+    "sha256": "3df13cbc50cc95cc022cca284d04c05a0eac223f05fc32f7b21c6fe61774470c",
+    "pages": [
+      "capital-reduction"
+    ],
+    "resource": ":/smart-tax/info/jzlc.gif",
+    "replay": "none"
+  },
+  {
+    "id": "lbjkgqy",
+    "title": "老板借款给企业的风险有哪些",
+    "frames": 136,
+    "sha256": "b7fe2cf5626c45e7c9bce5540a77abda93b63d8e1cdac93813d20853a5262eff",
+    "pages": [
+      "loan-personal",
+      "loan-corporate"
+    ]
+  },
+  {
+    "id": "lblgz",
+    "title": "老板领工资的6个注意事项",
+    "frames": 109,
+    "sha256": "47a0e27b7ac40e315644081d52fd7197e82f30195bddce397e4a1470d6ac498e",
+    "pages": [
+      "boss-income"
+    ],
+    "replay": "corner"
+  },
+  {
+    "id": "lbwczf",
+    "title": "老板无偿租房给企业使用的注意事项",
+    "frames": 128,
+    "sha256": "e75b0da3586693496bca9b7de78c32f83d0868027ea768eb0256f4be5dcd4a78",
+    "pages": [
+      "property-rental"
+    ]
+  },
+  {
+    "id": "ldhtdq",
+    "title": "劳动合同到期辞退要给补偿吗？",
+    "frames": 143,
+    "sha256": "9c8462416713a0e63ea60178a14a795816e982f64cd6ef75bc3a97d8d73ed91f",
+    "pages": [
+      "severance"
+    ]
+  },
+  {
+    "id": "lwbchlw",
+    "footerLink": true,
+    "title": "哪些属于互联网从业人员从互联网平台取得的收入",
+    "frames": 103,
+    "sha256": "ff87a9b2899867a6c4c25f6c05956c95f2f9a03a7aa0f25d585174dc3da33b3b",
+    "pages": [
+      "internet-labor"
+    ]
+  },
+  {
+    "id": "lwbchlwss",
+    "footerLink": true,
+    "title": "从互联网平台取得的收入如何预缴算税？",
+    "frames": 92,
+    "sha256": "593d743f655d55370ef95844a3376da7cdbbdf96f93f558d25d4d4d8d94e1337",
+    "pages": [
+      "internet-labor"
+    ]
+  },
+  {
+    "id": "lwbckp",
+    "title": "劳务报酬发票如何开具",
+    "frames": 473,
+    "sha256": "1945872c20405e4139829ef9881b568c528e89f7325ae4e93dfbbcc81de42312",
+    "pages": [
+      "multi-source-income",
+      "labor",
+      "labor-payments",
+      "labor-settlement",
+      "labor-net",
+      "personal-business",
+      "personal-business-net"
+    ],
+    "replay": "transport"
+  },
+  {
+    "id": "lwbcyjqt2",
+    "footerLink": true,
+    "title": "互联网从业人员取得劳务报酬计算个税的 2 个前提",
+    "frames": 124,
+    "sha256": "e9983f5c3c47e4c0d77602c38e05dea9fe7d3bdbbd73e3038a6d2fe9a12ac6b6",
+    "pages": [
+      "internet-labor"
+    ]
+  },
+  {
+    "id": "lwbczjl",
+    "title": "发劳务报酬的 8 个证据链",
+    "frames": 117,
+    "sha256": "c9e2c64c8988ebfef0cad1b52d5d0f6e98c88cb3bc848225b89dd510808772fd",
+    "pages": [
+      "multi-source-income",
+      "labor",
+      "labor-payments",
+      "labor-settlement",
+      "labor-net",
+      "personal-business",
+      "personal-business-net"
+    ],
+    "replay": "corner"
+  },
+  {
+    "id": "mlljs",
+    "title": "毛利率如何计算",
+    "frames": 117,
+    "sha256": "5ef0ff007c4ecaacd8bbcece855ae815e1a362478714b532deb45541adee4dd0",
+    "pages": [
+      "invoice-uplift"
+    ]
+  },
+  {
+    "id": "nobc",
+    "title": "要想辞退员工不给补偿，需遵循以下 7 步流程",
+    "frames": 213,
+    "sha256": "dfb9e4afade8820db72cb06fb7d384db2aa422047a26cfab5d6492387d6aa0b8",
+    "pages": [
+      "severance"
+    ]
+  },
+  {
+    "id": "norn1",
+    "title": "“N” 和 “N+1” 分别指什么？",
+    "frames": 69,
+    "sha256": "5ca5f8f52048a1995a9c3e7da22755748abe4b50e2c12b98db39ce76b9c966d3",
+    "pages": [
+      "severance"
+    ]
+  },
+  {
+    "id": "nxgssj",
+    "footerLink": true,
+    "title": "哪些公司要完成实缴？",
+    "frames": 203,
+    "sha256": "1541a9cc0bcde273dbd224e9f0047777c9239df4d024b5de22fd78c7a6016c2c",
+    "pages": [
+      "capital-assessment"
+    ]
+  },
+  {
+    "id": "nzjdlhbjs",
+    "title": "年终奖的“单独计税”、“合并计税”分别指什么？",
+    "frames": 177,
+    "sha256": "13ddc60a0370aedd5a03ad644e9d98e8e33315be6238a0437e2cc6e332ce46af",
+    "pages": [
+      "salary",
+      "bonus-planning"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "nzjhbjs",
+    "title": "年终奖什么情况下，应该“合并计税”？",
+    "frames": 331,
+    "sha256": "91595fc4bf08c826a740845a8ce943edfb060eb00cc4d6ca5ef93d49bb90290c",
+    "pages": [
+      "salary",
+      "bonus-planning"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "nzjlq",
+    "title": "年终奖的 6 大雷区",
+    "frames": 195,
+    "sha256": "23c71b0d58ca9187ab666b40ce1072120d0860c331a5843a963a25108cfe67b1",
+    "pages": [
+      "salary"
+    ],
+    "replay": "corner"
+  },
+  {
+    "id": "nzjss",
+    "title": "年终奖个税计算方式",
+    "frames": 109,
+    "sha256": "f1e4676942fb555fb7e2cf3ad5db776553994e592aa940f8fd3629656891fe33",
+    "pages": [
+      "salary",
+      "annual-planning"
+    ],
+    "spots": [
+      {
+        "rect": [
+          0.912785,
+          0.125161,
+          0.032224,
+          0.059355
+        ],
+        "label": "!",
+        "tip": "注意年终奖的扣除数，需要在工资扣除数的基础上，除以12，\n即下表中，最右侧的红色部分"
+      }
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "nzjzysx",
+    "title": "发放年终奖的 5 大注意事项",
+    "frames": 108,
+    "sha256": "121421408e8931eeb9c50ecfd529a2f2101d84a3b1ec3828023c0de322e2ed1c",
+    "pages": [
+      "bonus-planning"
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "qy3dsz",
+    "title": "公司 3 大税种：增值税 + 企业所得税 + 个税",
+    "frames": 212,
+    "sha256": "40f94e6444c6877c58bd4c0579194757011c8e3974bc4096d627efcf7a38aaba",
+    "pages": [
+      "business-entity",
+      "invoice-general",
+      "invoice-small"
+    ]
+  },
+  {
+    "id": "qyjzjs",
+    "title": "法人股东(有限公司)减资要交哪些税",
+    "frames": 245,
+    "sha256": "6941b3d49637497ff29457f28fd4f49d9fd621dfdc1bbd2274c8ba30f4db5331",
+    "pages": [
+      "capital-reduction"
+    ]
+  },
+  {
+    "id": "qysx",
+    "title": "小微企业、高新企业、一般企业分别指什么？",
+    "frames": 181,
+    "sha256": "daa07d6ff32a0dde1e27286e36030cff0930176711baf51f6fc72b2a61aa9192",
+    "pages": [
+      "annual-planning",
+      "invoice-uplift",
+      "invoice-general",
+      "invoice-small"
+    ]
+  },
+  {
+    "id": "rzlc",
+    "title": "入职流程图，可查看各环节操作要点及风险，以及下载相应的模板资料",
+    "frames": 127,
+    "sha256": "05ea13f13ee16d5eeee66698eb4e8f428254ff7d8f9228f9abd70536a5a35ebd",
+    "pages": [
+      "annual-planning"
+    ],
+    "spots": [
+      {
+        "rect": [
+          0.243478,
+          0.145833,
+          0.024552,
+          0.05
+        ],
+        "label": "!",
+        "tip": "招聘广告中可包含以下信息：\n1）企业基本情况介绍\n2）录用条件及岗位职责要求\n3）列明基本福利待遇，例如提供有6险1金、13薪、午餐等，有就写上，没有就不写\n4）避免含有违法及就业歧视：如“只限男性”、“男性优先”属于违法；\n只限“985/211”、“985/211”优先也违法\n\n小技巧：\n可在录用条件中明确需在具体某个领域具备**年的工作经验，\n后面如果发现员工涉及工作经历造假，\n招聘广告中的录用条件可作为试用期的解除依据"
+      },
+      {
+        "rect": [
+          0.220972,
+          0.33125,
+          0.024552,
+          0.05
+        ],
+        "label": "!",
+        "tip": "求职者到公司参加笔试、面试之前，\n应该先填写《应聘登记表》，\n面试结束之后，公司方面应该将面试情况记录在《面试记录表》中，进行存档保存"
+      },
+      {
+        "rect": [
+          0.523785,
+          0.147917,
+          0.024552,
+          0.05
+        ],
+        "label": "!",
+        "tip": "面试通过发放offer前，\n建议先查看求职者有没有劳动仲裁或其他诉讼记录，\n特别是如果有在其他公司发起过劳动仲裁，建议要慎用"
+      },
+      {
+        "rect": [
+          0.585166,
+          0.216667,
+          0.018414,
+          0.0375
+        ],
+        "label": "?",
+        "tip": "登录“中国裁判文书网”，没账号可以自行注册一个，\n该网址无需付费，可查询全国范围的裁判文书，\n登录后输入“劳动争议  求职者姓名”进行查询，\n查看该求职者是否有存在历史劳动争议案件记录，\n如果查询到有相关记录，建议慎重录用该求职者"
+      },
+      {
+        "rect": [
+          0.544246,
+          0.333333,
+          0.024552,
+          0.05
+        ],
+        "label": "!",
+        "tip": "一些特定行业，如食品行业需要某些体检指标合格，\n但一般行业不能以体检不达标而禁止录用\n\n注意：\n1）体检建议放在发放offer之前，单位可以基于自身因素考量，\n根据体检指标，决定是否发放offer\n2）一旦发放了offer，再检查体检指标，然后因为体检不达标而禁止录用的话，\n按法律规定，需要给求职者支付相应的赔偿，\n具体如何赔偿，请查看“发Offer”处的提示"
+      },
+      {
+        "rect": [
+          0.448082,
+          0.683333,
+          0.018414,
+          0.0375
+        ],
+        "label": "?",
+        "tip": "一些对体检指标有特定要求的行业，可以以指标不合格禁止录用，如：\n1）食品餐饮：如乙肝表面抗原阳性可能影响入职，且不能有痢疾、伤寒等消化道传染病\n2）医疗行业：色盲色弱无法从事影像检验工作，有传染病禁止从事接触性医疗服务\n3）幼教保育行业：乙肝影响入职\n4）化工行业：肝肾功能、血常规、肺功能等指标异常影响入职\n5）金融行业：要求无器质性心脏病、癫痫等疾病\n6）交通运输行业：要求视力、听力良好，无色盲色弱\n\n其他一般行业，在offer发出之前，企业可根据自身因素考量，决定是否录用\n但需注意在与求职者沟通过程中，不能留下是因为体检不达标而不录用的痕迹\n不能在电话或者聊天中明确提及体检不合格而禁止录用，\n否则会涉及就业歧视而导致不必要的麻烦"
+      },
+      {
+        "rect": [
+          0.88798,
+          0.147917,
+          0.024552,
+          0.05
+        ],
+        "label": "!",
+        "tip": "offer一旦发出，再取消就很麻烦，\n所以可以在offer中备注，哪些情况下，offer可以撤回，\n如：\n1）求职者提供的工作经历、学历等涉及造假；\n2）求职者提供的入职资料不完整"
+      },
+      {
+        "rect": [
+          0.960614,
+          0.216667,
+          0.018414,
+          0.0375
+        ],
+        "label": "?",
+        "tip": "如果offer发出以后，单位又因为其他原因，不再录用该求职者，\n单位方面会面临到以下赔偿：\n1）工资损失：若求职者因接受offer辞去原工作，\n单位需赔偿求职者从上家单位离职后至新工作前本应获得的工资收入\n2）额外支出赔偿：求职者为准备入职而产生的体检费、交通费、\n邮寄费等合理额外支出，单位应予以赔偿\n3）机会成本损失：求职者因接受该offer而错过其他就业机会所造成的潜在经济损失，\n单位也需要赔偿，但求职者需举证证明该机会的存在及可能获得的收益\n\n赔偿数额综合考虑求职者薪资标准、失业时间、社保缴纳情况等因素决定，\n通常为1-3个月工资，具体依实际情况由法院酌情判决，\n若offer中明确约定了不录用的赔偿条款，单位应按此约定进行赔偿"
+      },
+      {
+        "rect": [
+          0.883887,
+          0.333333,
+          0.024552,
+          0.05
+        ],
+        "label": "!",
+        "tip": "建议在员工入职当天，就将相应的资料签订完毕，\n入职超1个月还未签订《劳动合同》的，需要支付双倍工资"
+      },
+      {
+        "rect": [
+          0.901279,
+          0.408333,
+          0.018414,
+          0.0375
+        ],
+        "label": "?",
+        "tip": "注意：\n1）员工提供的材料，需校验复印件是否和原件一致\n2）复印件需要附员工手写签名(防止员工不承认是自己提交的)\n3）离职证明需盖有上家单位公章或人力资源部章"
+      },
+      {
+        "rect": [
+          0.881841,
+          0.80625,
+          0.024552,
+          0.05
+        ],
+        "label": "!",
+        "tip": "一定要先签订劳动合同再上岗工作，\n入职超1个月还未签订劳动合同，需要支付双倍工资\n\n一定要拿到离职证明再签劳动合同办入职，\n直接先上岗，让员工领到离职证明再补签劳动合同，\n会构成事实上的劳动关系，超1个月依旧需要支付双倍工资，\n此种情况下，应先签《个人承诺书》，\n然后待拿到离职证明，再签劳动合同\n\n不能先签劳务合同，再签劳动合同，\n签订劳务合同，但如果在固定地点固定时间上下班工作，\n依旧构成事实上的劳动关系，\n再签订劳动合同，就相当于签订了2次劳动合同，\n签订2次劳动合同之后，员工可以要求签订无固定期限合同，\n此时单位如果要求终止合同，需支付2N赔偿"
+      },
+      {
+        "rect": [
+          0.726343,
+          0.48125,
+          0.018414,
+          0.0375
+        ],
+        "label": "▲",
+        "tip": "签订保密协议能从法律层面约束员工泄露公司商业机密，\n维护企业竞争优势，同时增强员工责任感"
+      },
+      {
+        "rect": [
+          0.754987,
+          0.520833,
+          0.018414,
+          0.0375
+        ],
+        "label": "▲",
+        "tip": "竞业限制协议能从法律层面约束员工离职后，\n加入竞争对手公司并使用原公司的技术，\n对原企业造成严重损害\n\n该协议不是必须签订的，\n企业可结合自身情况考虑，是否需要与员工签订《竞业限制协议》"
+      },
+      {
+        "rect": [
+          0.741688,
+          0.560417,
+          0.018414,
+          0.0375
+        ],
+        "label": "▲",
+        "tip": "入职登记表填写要点：\n1）需填写新员工的联系方式，包括电话、QQ、邮箱、住址、紧急联系人等，\n后续涉及到解除劳动关系时，确保解除通知书能送达\n2）员工需承诺提交的信息真实无误，如存在弄虚作假，公司可无条件解聘\n3）员工需承诺与原公司已解除劳动关系，不存在任何劳资纠纷"
+      },
+      {
+        "rect": [
+          0.729412,
+          0.59375,
+          0.018414,
+          0.0375
+        ],
+        "label": "▲",
+        "tip": "员工手册中特别要注明哪些行为属于严重违纪，\n在员工严重违纪的情况下，\n公司方面能够以过错性辞退开除员工，\n而不用支付任何赔偿\n\n这些规章制度应该在《员工手册》中明确，\n在员工入职当天就应该告知员工，\n同时员工应该签署《规章制度确认表》"
+      },
+      {
+        "rect": [
+          0.767263,
+          0.63125,
+          0.018414,
+          0.0375
+        ],
+        "label": "▲",
+        "tip": "《员工手册》中描述的相关制度，\n确保制度告知已做到位"
+      },
+      {
+        "rect": [
+          0.767263,
+          0.666667,
+          0.018414,
+          0.0375
+        ],
+        "label": "▲",
+        "tip": "明确告知员工试用期转正录用标准，\n如果员工试用期工作表现不达标，\n将以此文件中约束的条件作为解除劳动关系的依据，\n转正录用标准应尽量客观和可量化，\n以防止试用期结束时，员工不认可转正条件，从而导致相应的纠纷"
+      },
+      {
+        "rect": [
+          0.740665,
+          0.702083,
+          0.018414,
+          0.0375
+        ],
+        "label": "▲",
+        "tip": "如果求职者不能提供《离职证明》，\n原则上是不能办理入职手续、签订劳动合同的\n\n因为《劳动合同法》第九十一条明确规定，\n用人单位招用与其他用人单位尚未解除或者终止劳动合同的劳动者，\n给原用人单位造成经济损失的，\n新用人单位要承担连带赔偿责任\n\n此时可先由员工签署《个人承诺书》，\n先让员工参加工作，待拿到离职证明再签合同，\n但由此产生的不良后果，需由员工个人承担责任"
+      },
+      {
+        "rect": [
+          0.951407,
+          0.6,
+          0.018414,
+          0.0375
+        ],
+        "label": "▲",
+        "tip": "离职证明一定要加盖上家单位公章或人力资源章，\n未盖章或提供不了离职证明，\n建议不要签订劳动合同，\n\n如果一定要先签合同的，\n让入职者填写《个人承诺书》，\n在承诺书中明确，如因未提供离职证明造成的如社保、公积金转移等相关问题，\n后果都由入职者个人承担"
+      },
+      {
+        "rect": [
+          0.045013,
+          0.402083,
+          0.102302,
+          0.035417
+        ],
+        "label": "《应聘登记表》",
+        "tip": "《应聘登记表》",
+        "document": "doc-ceb73c2f06d25e78"
+      },
+      {
+        "rect": [
+          0.045013,
+          0.439583,
+          0.102302,
+          0.035417
+        ],
+        "label": "《面试记录表》",
+        "tip": "《面试记录表》",
+        "document": "doc-75868b8f5f36d169"
+      },
+      {
+        "rect": [
+          0.659847,
+          0.216667,
+          0.149361,
+          0.035417
+        ],
+        "label": "《新员工录取通知书》",
+        "tip": "《新员工录取通知书》",
+        "document": "doc-1bfcdc46e79d26fe"
+      },
+      {
+        "rect": [
+          0.644501,
+          0.445833,
+          0.086957,
+          0.035417
+        ],
+        "label": "《劳动合同》",
+        "tip": "《劳动合同》",
+        "document": "doc-ed857291a5293a35"
+      },
+      {
+        "rect": [
+          0.644501,
+          0.483333,
+          0.086957,
+          0.035417
+        ],
+        "label": "《保密协议》",
+        "tip": "《保密协议》",
+        "document": "doc-da80643f3bd7598a"
+      },
+      {
+        "rect": [
+          0.644501,
+          0.51875,
+          0.110486,
+          0.035417
+        ],
+        "label": "《竞业限制协议》",
+        "tip": "《竞业限制协议》",
+        "document": "doc-0a1667524dd16ad9"
+      },
+      {
+        "rect": [
+          0.644501,
+          0.554167,
+          0.097187,
+          0.035417
+        ],
+        "label": "《入职登记表》",
+        "tip": "《入职登记表》",
+        "document": "doc-d6b8d4ba6d12f28f"
+      },
+      {
+        "rect": [
+          0.644501,
+          0.59375,
+          0.083887,
+          0.035417
+        ],
+        "label": "《员工手册》",
+        "tip": "《员工手册》",
+        "document": "doc-6ef92e862bcca2ac"
+      },
+      {
+        "rect": [
+          0.644501,
+          0.627083,
+          0.122762,
+          0.035417
+        ],
+        "label": "《规章制度确认表》",
+        "tip": "《规章制度确认表》",
+        "document": "doc-362cde4a30c024b6"
+      },
+      {
+        "rect": [
+          0.644501,
+          0.664583,
+          0.122762,
+          0.035417
+        ],
+        "label": "《转正条件告知书》",
+        "tip": "《转正条件告知书》",
+        "document": "doc-25dbaa5aab0d28c6"
+      },
+      {
+        "rect": [
+          0.644501,
+          0.7,
+          0.09821,
+          0.035417
+        ],
+        "label": "《个人承诺书》",
+        "tip": "《个人承诺书》",
+        "document": "doc-622237e535c4f4fd"
+      }
+    ],
+    "replay": "none"
+  },
+  {
+    "id": "sbbl",
+    "footerLink": true,
+    "title": "社保缴纳比例",
+    "frames": 155,
+    "sha256": "5cec3fdbd77fa0894120c8565d37f5686345bdeb628baec5e4b0c9b63081b6ce",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "sbdj",
+    "footerLink": true,
+    "title": "社保断缴的影响有哪些",
+    "frames": 242,
+    "sha256": "ff5a8ca4f7f51990163f50c8d584e5a33ee9e6b9a31371afd8228b8922470f0e",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "sbjs",
+    "footerLink": true,
+    "title": "如何确定社保基数？社保基数一定要以实际工资为准吗？",
+    "frames": 241,
+    "sha256": "17c1dd6e0d2dd24e0a9c37473ff258532db2b508af52e527eb1a9f456bcde771",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "sbjshave",
+    "footerLink": true,
+    "title": "哪些收入要计入社保基数",
+    "frames": 278,
+    "sha256": "4e336b60d6d1318ff34ff4c851bca07ec3661063dbc1536ab269ab04d3ac33da",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "sbjsnothave",
+    "footerLink": true,
+    "title": "哪些收入不计入社保基数？",
+    "frames": 265,
+    "sha256": "311f8688abc4deaed371378bc84166b73f75c757eeb5a2ad21204e61fb0d32ad",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "sbqzjn",
+    "footerLink": true,
+    "title": "社保是强制缴纳的吗？",
+    "frames": 143,
+    "sha256": "538f0fb5dbfffe1a14aa7c58c462c46f6aa1e920f1107dc027447bdb1325c2bf",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "scgyhz",
+    "title": "私车公用的 4 种方法对比",
+    "frames": 95,
+    "sha256": "365ed3361cc4ff10753c1acb5d1fe7a51d2858b7354a7d08a794b8f56a0d3fb3",
+    "pages": [
+      "vehicle-rental"
+    ]
+  },
+  {
+    "id": "scjy5dsl",
+    "footerLink": true,
+    "title": "生产经营所得 5 档税率",
+    "frames": 46,
+    "sha256": "b9ae0d8e866586423ab9ce607a79861b8f8c7b6121ae4a018d3fa49054303c18",
+    "pages": [
+      "equity-income"
+    ]
+  },
+  {
+    "id": "sds3dsl",
+    "footerLink": true,
+    "title": "企业所得税 3 档税率",
+    "frames": 126,
+    "sha256": "a7adf1571d2539039b67f08bd534cab4b29d1169d769759ff9697ea7cb7c8f5a",
+    "pages": [
+      "equity-income"
+    ]
+  },
+  {
+    "id": "sdssfl",
+    "title": "企业所得税税负率如何计算",
+    "frames": 108,
+    "sha256": "3baa14db54eab78a06fde2548180d7483fdabed16312cea2500b1043b7f82cd3",
+    "pages": [
+      "vat-cost",
+      "income-cost"
+    ]
+  },
+  {
+    "id": "sjsj",
+    "footerLink": true,
+    "title": "公司注册多长时间内要完成实缴？",
+    "frames": 140,
+    "sha256": "f0f2b409e3a1c2dbdd1306f8dfa09bdba9fca651891b58461d8490f537fc70a3",
+    "pages": [
+      "capital-assessment"
+    ]
+  },
+  {
+    "id": "wsjjk",
+    "title": "企业未实缴，对借款利息支出税前扣除的影响",
+    "frames": 151,
+    "sha256": "94b289194bf7edbe4d652a80ec116ada5d5378b6b90aacebbcbff3a2f899081c",
+    "pages": [
+      "loan-personal",
+      "loan-corporate"
+    ]
+  },
+  {
+    "id": "xwqyzqfp",
+    "title": "小微企业（企业所得税税率5%）赚的钱，如何在老板收入和利润之间分配",
+    "frames": 74,
+    "sha256": "79d900cd140a6c0562fe35adfbfa8115ad3c2fc6b8efb8c96cdff412cb225fe2",
+    "pages": [
+      "boss-income"
+    ],
+    "replay": "corner"
+  },
+  {
+    "id": "xzbb",
+    "title": "如何在电子税局下载财务报表",
+    "frames": 197,
+    "sha256": "b41a784d61c20f8f0293882356eea2c756b327629c4d784d014b2a18d08b2fef",
+    "pages": [
+      "company-closure"
+    ],
+    "replay": "transport"
+  },
+  {
+    "id": "ybqyzqfp",
+    "title": "一般企业（企业所得税税率25%）赚的钱，如何在老板收入和利润之间分配",
+    "frames": 70,
+    "sha256": "eca5c22252c86eec065b71b32f7be1db020c19ef2bc48d07c0f1a7b49bbab059",
+    "pages": [
+      "boss-income"
+    ],
+    "replay": "corner"
+  },
+  {
+    "id": "ybrvsxgm",
+    "title": "一般纳税人(一般人) 和 小规模纳税人的 6 大区别",
+    "frames": 70,
+    "sha256": "bcde29d1d20703126bfbe50933ea8aa5821a80cc29b17c5d14ad4c0403ca0a65",
+    "pages": [
+      "invoice-uplift",
+      "invoice-general",
+      "invoice-small"
+    ]
+  },
+  {
+    "id": "ybrzzssl",
+    "title": "一般纳税人增值税税率",
+    "frames": 461,
+    "sha256": "acc0b68ce997dd036b79eb5e497e6771c2c060ebc35af2ae0fd2195c37d4685d",
+    "pages": [
+      "business-entity"
+    ]
+  },
+  {
+    "id": "zcbx",
+    "title": "私车公用时，哪些费用能在公司报销",
+    "frames": 101,
+    "sha256": "54c6a8a4eb2b2d0c6276beb6349126da335ca748156aaa2310e1e8c3b4218bc8",
+    "pages": [
+      "vehicle-rental"
+    ]
+  },
+  {
+    "id": "zczbje",
+    "footerLink": true,
+    "title": "注册资本写多少合适？",
+    "frames": 133,
+    "sha256": "cb43326046e5f6dd662dc6a61efc71778afbd95a8f517b8372a313cdd484d365",
+    "pages": [
+      "capital-assessment"
+    ]
+  },
+  {
+    "id": "zfgzbjsb",
+    "footerLink": true,
+    "title": "可以给员工只发工资、不交社保吗？",
+    "frames": 123,
+    "sha256": "1e28256e2040932d4b2c621a19176d92eb88bf812dff08749d66205ccc8bff99",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "zflc",
+    "title": "租房流程",
+    "frames": 80,
+    "sha256": "b9cd6a7f74672eabd7393bc3d04abec437f9fa285ef06061ba822adfaae12615",
+    "pages": [
+      "property-rental"
+    ]
+  },
+  {
+    "id": "zfnofp",
+    "title": "租房拿不到发票的应对办法",
+    "frames": 209,
+    "sha256": "811f7d28997014b501850807c59bd0629225b3e001c93be88952fe3800bef3af",
+    "pages": [
+      "property-rental"
+    ]
+  },
+  {
+    "id": "zgsbvslhjysb",
+    "footerLink": true,
+    "title": "职工社保和灵活就业社保的区别有哪些",
+    "frames": 194,
+    "sha256": "1afa79276babdda62d4846ff8d1dc0f954124a4132362b2e35fc6cd275e032b8",
+    "pages": [
+      "retirement-age",
+      "pension"
+    ]
+  },
+  {
+    "id": "zrzysx",
+    "footerLink": true,
+    "title": "股权转让的 10 个注意事项",
+    "frames": 60,
+    "sha256": "06a7b1d8185ddfae11e5503c723e2bd67a6903c6b2a01ba2f3fe1a376b057152",
+    "pages": [
+      "equity-income"
+    ]
+  },
+  {
+    "id": "zxlc",
+    "title": "企业注销流程",
+    "frames": 47,
+    "sha256": "b81e80fc335469bb3e18390669da574362a3c4e4ac81208bd0edb11d1e08e609",
+    "pages": [
+      "company-closure"
+    ]
+  },
+  {
+    "id": "zxzb",
+    "title": "企业注销时，需要关注的财务指标",
+    "frames": 88,
+    "sha256": "22013ec610d7c0d739e0bf47fe1d5f75abf61a169e634d1d6c7185e365b30488",
+    "pages": [
+      "company-closure"
+    ]
+  },
+  {
+    "id": "zzssfl",
+    "title": "增值税税负率如何计算",
+    "frames": 112,
+    "sha256": "e6750e89afa0128c3eb927889e5c499d12ae224de4e5ffdb970d46658a60f581",
+    "pages": [
+      "invoice-uplift",
+      "vat-cost",
+      "income-cost",
+      "vat-sales",
+      "vat-credit"
+    ]
+  },
+  {
+    "id": "zzssflyc",
+    "title": "增值税税负率 2 大异常",
+    "frames": 124,
+    "sha256": "d4d0c5298f661c82d669ce1fd624e538d3b3855807912e4582b5fc8a7567329e",
+    "pages": [
+      "vat-sales",
+      "vat-credit"
+    ]
+  },
+  {
+    "id": "ddjs",
+    "title": "年终奖如何单独计税？",
+    "pages": [
+      "salary"
+    ],
+    "resource": ":/original-help/ddjs.png",
+    "marks": [
+      [
+        0.158798,
+        0.654354,
+        0.105579,
+        0.059103
+      ],
+      [
+        0.514163,
+        0.686016,
+        0.213734,
+        0.054881
+      ],
+      [
+        0.765665,
+        0.692348,
+        0.212017,
+        0.088654
+      ]
+    ]
+  },
+  {
+    "id": "bsrgz",
+    "title": "不胜任工作解除流程",
+    "pages": [
+      "severance"
+    ],
+    "resource": ":/original-help/bsrgz.png",
+    "spots": [
+      {
+        "rect": [
+          0.216828,
+          0.076021,
+          0.029773,
+          0.032682
+        ],
+        "label": "!",
+        "tip": "一定要有明确的工作量指标：\n例如要完成多少的销售额、回款额；\n客户投诉率控制在多少比例以内；\n不能带有主观，比如沟通能力不强，\n而应转化为客观的，如360度评价得分过低\n\n工作量指标在制度中要有明确的奖惩：\n完成了对应什么样的奖励，\n没完成对应什么样的惩罚\n\n工作量的标准要向员工告知：\n特别是面向多个员工的考核办法，\n考核制度需要走民主程序，\n即要给员工提意见的机会，\n并且最终要确保制度告知，最好有员工的接收确认记录\n\n考核的结果，需要员工的确认：\n可以是员工的签字、邮件回复、面谈录音录像等；\n如果员工不同意考核结果，拒不签字的，\n可以给员工发通知，告知考核结果，\n并要求多少天之内提供异议申请材料，\n逾期不提供的，视同没有异议"
+      },
+      {
+        "rect": [
+          0.908091,
+          0.053286,
+          0.029773,
+          0.032682
+        ],
+        "label": "!",
+        "tip": "第一次不胜任工作协商劝退，\n如果员工同意N+1或者更少的补偿，\n那么可以直接解除合同，支付补偿金；\n\n如果员工此时不同意劝退，而单位单方面强行开除的话，\n是要支付2N的赔偿金"
+      },
+      {
+        "rect": [
+          0.905502,
+          0.220959,
+          0.029773,
+          0.032682
+        ],
+        "label": "!",
+        "tip": "内部或者外部培训都可以，培训要有痕迹：\n1）过程材料：培训通知、培训签到表等；\n2）结果材料：比如安排有考试等\n\n要体现是不胜任工作开展的培训，而不是普通的技能培训，\n可以在培训通知中注明：鉴于考核不达标，特安排培训\n\n也可以让员工自行安排学习，\n但涉及到仲裁或诉讼时，有可能会增加取证难度"
+      },
+      {
+        "rect": [
+          0.597411,
+          0.382948,
+          0.029773,
+          0.032682
+        ],
+        "label": "!",
+        "tip": "员工不胜任工作，\n公司有权单方面对员工进行调岗调薪，\n但需注意调岗的合理性，不能带有侮辱性，\n例如不能说原来做销售岗，现在被安排做清洁、做保安"
+      },
+      {
+        "rect": [
+          0.581877,
+          0.718295,
+          0.029773,
+          0.032682
+        ],
+        "label": "!",
+        "tip": "员工拒绝调岗，依旧在原岗位工作的，\n也可以发新岗位的到岗通知书，\n拒绝到新岗位上班的，视为新岗位的旷工"
+      },
+      {
+        "rect": [
+          0.259547,
+          0.701243,
+          0.029773,
+          0.032682
+        ],
+        "label": "!",
+        "tip": "调岗后拒绝到岗的，或者继续在原岗位上班的，\n一定要发“返岗通知书”，留好员工拒绝服从工作安排或旷工的记录，\n发通知书后员工依旧坚持不到岗的，\n可以按不服从工作安排、或旷工，走严重违纪解除，\n公司方面不用承担任何补偿"
+      },
+      {
+        "rect": [
+          0.93657,
+          0.704085,
+          0.029773,
+          0.032682
+        ],
+        "label": "!",
+        "tip": "提前30天通知解除的，支付的补偿金是N，\n如果是直接解除，不提前通知的，补偿金是N+1"
+      },
+      {
+        "rect": [
+          0.508738,
+          0.449023,
+          0.235599,
+          0.031261
+        ],
+        "label": "下载《员工调动审批单》",
+        "tip": "下载《员工调动审批单》",
+        "document": "doc-8477a2b047f7627d"
+      },
+      {
+        "rect": [
+          0.305502,
+          0.848313,
+          0.38835,
+          0.02984
+        ],
+        "label": "下载《解除劳动合同通知书》,含离职证明",
+        "tip": "下载《解除劳动合同通知书》,含离职证明",
+        "document": "doc-846284d9f2a43e5e"
+      }
+    ]
+  },
+  {
+    "id": "kgbh",
+    "title": "客观情况变化解除流程",
+    "pages": [
+      "severance"
+    ],
+    "resource": ":/original-help/kgbh.png",
+    "spots": [
+      {
+        "rect": [
+          0.205601,
+          0.086444,
+          0.031631,
+          0.037721
+        ],
+        "label": "!",
+        "tip": "指的是企业整体迁移，而不是少部分人的搬迁；\n而且要跨行政区域，例如从北京搬到上海；\n如果在同一个城市，例如从北京的海淀区搬到朝阳区，那也不能认为是“重大变化”\n\n此种情况需要具备的相关材料(至少能提供1项)：\n1）搬迁的董事会或股东会的决定；\n2）政府通知；\n3）登记备案资料等"
+      },
+      {
+        "rect": [
+          0.441516,
+          0.086444,
+          0.031631,
+          0.037721
+        ],
+        "label": "!",
+        "tip": "指的是企业被兼并收购了\n\n此种情况需要具备的相关材料(至少能提供1项)：\n1）兼并收购相关的决议；\n2）合同；\n3）通知；\n4）工商登记备案资料"
+      },
+      {
+        "rect": [
+          0.681384,
+          0.086444,
+          0.031631,
+          0.037721
+        ],
+        "label": "!",
+        "tip": "指的企业资产被转移，相关职能不存在了\n\n此种情况需要具备的相关材料(至少能提供1项)：\n1）资产转移相关决议；\n2）合同；\n3）通知；\n4）工商登记备案材料"
+      },
+      {
+        "rect": [
+          0.921252,
+          0.086444,
+          0.031631,
+          0.037721
+        ],
+        "label": "!",
+        "tip": "指的是涉及人数较多的部门裁撤\n\n此种情况需要具备的相关材料(至少能提供1项)：\n1）公司的红头文件；\n2）裁撤前后的组织架构图；\n3）内部通知；\n4）外部的决定或通知"
+      },
+      {
+        "rect": [
+          0.205601,
+          0.166601,
+          0.031631,
+          0.037721
+        ],
+        "label": "!",
+        "tip": "指的是地震、火灾、水灾等自然灾害形成的不可抗力"
+      },
+      {
+        "rect": [
+          0.441516,
+          0.166601,
+          0.031631,
+          0.037721
+        ],
+        "label": "!",
+        "tip": "指的是法律、法规、政策变化导致企业迁移、资产转移、\n停产、转产、改制等；\n需要有相关法律法规或政策规定文件"
+      },
+      {
+        "rect": [
+          0.921252,
+          0.166601,
+          0.031631,
+          0.037721
+        ],
+        "label": "!",
+        "tip": "指的是拿到特许经营的单位，\n经营范围发生重大变化，\n原来特许经营的业务不复存在了"
+      },
+      {
+        "rect": [
+          0.56145,
+          0.364637,
+          0.031631,
+          0.037721
+        ],
+        "label": "!",
+        "tip": "客观条件发生重大变化一定要告知所涉及的员工，\n可以通过以下方式：\n1）召开员工大会，要求参会人员签到，形成会议记录；\n2）张贴公告并且拍照留存；\n3）有工会的单位，可以通知工会，留下通知的痕迹；\n4）内部群发邮件；\n5）内部刊物上发表文章；\n6）上市公司证监会公告；\n7）国家机关登记备案告示"
+      },
+      {
+        "rect": [
+          0.360461,
+          0.649902,
+          0.025041,
+          0.029862
+        ],
+        "label": "▲",
+        "tip": "协商不一致的情况下，\n像有些单位的员工，要求给2N的赔偿，\n这种情况下，企业可以直接发出《解除劳动合同通知书》\n前提条件：\n1）要有协商的过程，\n2）要有员工不同意协商结果的证明材料"
+      },
+      {
+        "rect": [
+          0.663591,
+          0.649902,
+          0.025041,
+          0.029862
+        ],
+        "label": "▲",
+        "tip": "协商一致，原岗位或原工作地点不存在了，\n员工同意到新的岗位、或新的地点上班，\n劳动合同继续，员工继续正常上班"
+      },
+      {
+        "rect": [
+          0.537068,
+          0.75835,
+          0.025041,
+          0.029862
+        ],
+        "label": "▲",
+        "tip": "原工作岗位不存在了，也无法给员工提供新的岗位，\n员工同意解除劳动合同，\n双方协商的补偿金为≤N+1的情况下，\n可以直接解除"
+      },
+      {
+        "rect": [
+          0.558155,
+          0.682908,
+          0.025041,
+          0.029862
+        ],
+        "label": "?",
+        "tip": "注意一定要有和员工协商的过程和记录：\n1）如果是提供新的岗位，岗位不能有侮辱性；\n2）如果是新的地点，是否有因为导致额外的出行及租房成本，给员工在工资福利上予以体现；\n\n如果员工不同意新的岗位或新的办公地点，\n要能体现出员工不同意的意愿：\n1）给员工发出接受劳动合同变更的通知书；\n2）要求员工在收到通知书的几日内回复；\n3）没有回复视为不同意变更"
+      },
+      {
+        "rect": [
+          0.027677,
+          0.60668,
+          0.395387,
+          0.033006
+        ],
+        "label": "下载《解除劳动合同通知书》,含离职证明",
+        "tip": "下载《解除劳动合同通知书》,含离职证明",
+        "document": "doc-846284d9f2a43e5e"
+      }
+    ]
+  },
+  {
+    "id": "xgmzzssl-reference",
+    "title": "小规模纳税人增值税税率",
+    "frames": 2,
+    "sha256": "82cb887fb1fc59d1f0c19daf4ef011b789e60dffc221a7c0f9465fcad5a289b8",
+    "replay": "corner",
+    "reconstruction": "按截图 105016 分段重制",
+    "pages": [
+      "business-entity"
+    ]
+  }
+]

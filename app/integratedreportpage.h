@@ -113,11 +113,11 @@ public:
         m_batch=new ReportBatchPanel(m_inputs);m_batch->SetAuthorization(m_authorization);inputs->addWidget(m_batch);
         QString runtime=QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT"));if(runtime.isEmpty())runtime=QCoreApplication::applicationDirPath();m_batch->SetRuntime(runtime);
         auto* groupsPanel=new QWidget(m_inputs);auto* groupLayout=new QVBoxLayout(groupsPanel);groupLayout->setContentsMargins(0,0,0,0);groupLayout->setSpacing(4);
-        auto* groupTitle=new QHBoxLayout;auto* groupLabel=new QLabel(QStringLiteral("报告内容"),groupsPanel);groupLabel->setStyleSheet("font-weight:600");groupTitle->addWidget(groupLabel);groupTitle->addStretch();auto* fixed=new QLabel(QStringLiteral("附件、客户交流固定保留"),groupsPanel);fixed->setStyleSheet("color:#596572;font-size:12px");groupTitle->addWidget(fixed);groupLayout->addLayout(groupTitle);
+        auto* groupTitle=new QHBoxLayout;auto* groupLabel=new QLabel(QStringLiteral("报告内容"),groupsPanel);groupLabel->setProperty("workspaceTextRole","sectionTitle");groupTitle->addWidget(groupLabel);groupTitle->addStretch();auto* fixed=new QLabel(QStringLiteral("附件、客户交流固定保留"),groupsPanel);fixed->setProperty("workspaceTextRole","hint");fixed->setStyleSheet("color:#596572");groupTitle->addWidget(fixed);groupLayout->addLayout(groupTitle);
         auto* groups=new QHBoxLayout;const QStringList keys{"financial","tax","invoices","closure","equity"},labels{QStringLiteral("财务分析"),QStringLiteral("税务分析"),QStringLiteral("进销项分析"),QStringLiteral("企业科目建议"),QStringLiteral("股权结构")};
         for(int i=0;i<keys.size();++i){auto* box=new QCheckBox(labels[i],groupsPanel);box->setObjectName("reportInclude_"+keys[i]);box->setChecked(i==4);m_groups<<box;groups->addWidget(box);}groups->addStretch();groupLayout->addLayout(groups);inputs->addWidget(groupsPanel);
-        auto* attachmentHint=new QLabel(QStringLiteral("取消勾选只影响正文，上传资料仍放入附件。"),groupsPanel);attachmentHint->setStyleSheet("color:#596572;font-size:12px");attachmentHint->setWordWrap(true);groupLayout->addWidget(attachmentHint);
-        auto* parameterRow=new QHBoxLayout;auto* parameterTitle=new QLabel(QStringLiteral("分析参数"),m_inputs);parameterTitle->setStyleSheet("font-weight:600");parameterRow->addWidget(parameterTitle);
+        auto* attachmentHint=new QLabel(QStringLiteral("取消勾选只影响正文，上传资料仍放入附件。"),groupsPanel);attachmentHint->setProperty("workspaceTextRole","hint");attachmentHint->setStyleSheet("color:#596572");attachmentHint->setWordWrap(true);groupLayout->addWidget(attachmentHint);
+        auto* parameterRow=new QHBoxLayout;auto* parameterTitle=new QLabel(QStringLiteral("分析参数"),m_inputs);parameterTitle->setProperty("workspaceTextRole","sectionTitle");parameterRow->addWidget(parameterTitle);
         m_parameterSummary=new QLabel(m_inputs);m_parameterSummary->setObjectName("integratedParameterSummary");m_parameterSummary->setWordWrap(true);parameterRow->addWidget(m_parameterSummary,1);
         inputs->addLayout(parameterRow);
         m_parameters=new AnalysisParametersWidget(m_inputs);m_parameters->setObjectName("integratedParameters");AnalysisParameters defaults;defaults.industry="software-internet";defaults.taxpayerType="small-scale";defaults.enterpriseSize="small-micro";defaults.region="town";m_parameters->SetParameters(defaults);
@@ -128,7 +128,7 @@ public:
         auto* ownerActions=new QHBoxLayout;ownerActions->addWidget(new QLabel(QStringLiteral("企业类型"),m_equity));ownerActions->addWidget(m_target);ownerActions->addStretch();ownerActions->addWidget(m_total);equityLayout->addLayout(ownerActions);
         m_shareholders=new QTableWidget(0,3,m_equity);m_shareholders->setObjectName("integratedShareholders");m_shareholders->setHorizontalHeaderLabels({QStringLiteral("股东身份"),QStringLiteral("持股比例（%）"),QStringLiteral("GP 普通合伙人")});
         m_shareholders->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);m_shareholders->horizontalHeader()->setFixedHeight(26);m_shareholders->verticalHeader()->setDefaultSectionSize(30);m_shareholders->setMinimumHeight(90);m_shareholders->setMaximumHeight(126);m_shareholders->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);equityLayout->addWidget(m_shareholders);
-        auto* ownerButtons=new QHBoxLayout;auto* add=new QPushButton(QStringLiteral("添加股东"),m_equity);add->setObjectName("integratedAddOwner");auto* remove=new QPushButton(QStringLiteral("删除所选股东"),m_equity);remove->setObjectName("integratedRemoveOwner");ownerButtons->addWidget(add);ownerButtons->addWidget(remove);ownerButtons->addStretch();auto* shareHint=new QLabel(QStringLiteral("1–10位，持股比例合计须为100%"),m_equity);shareHint->setStyleSheet("color:#596572;font-size:12px");ownerButtons->addWidget(shareHint);equityLayout->addLayout(ownerButtons);
+        auto* ownerButtons=new QHBoxLayout;auto* add=new QPushButton(QStringLiteral("添加股东"),m_equity);add->setObjectName("integratedAddOwner");auto* remove=new QPushButton(QStringLiteral("删除所选股东"),m_equity);remove->setObjectName("integratedRemoveOwner");ownerButtons->addWidget(add);ownerButtons->addWidget(remove);ownerButtons->addStretch();auto* shareHint=new QLabel(QStringLiteral("1–10位，持股比例合计须为100%"),m_equity);shareHint->setProperty("workspaceTextRole","hint");shareHint->setStyleSheet("color:#596572");ownerButtons->addWidget(shareHint);equityLayout->addLayout(ownerButtons);
         AddOwner();AddOwner();inputs->addWidget(m_equity);layout->addStretch(1);
         m_message=new QLabel(QStringLiteral("先上传资料，再生成报告。"),this);m_message->setObjectName("integratedReportStatus");m_message->setWordWrap(true);m_message->setTextInteractionFlags(Qt::TextSelectableByMouse);layout->addWidget(m_message);
         auto* actions=new QHBoxLayout;m_controls=new QWidget(this);auto* controlLayout=new QHBoxLayout(m_controls);controlLayout->setContentsMargins(0,0,0,0);
@@ -218,7 +218,7 @@ private:
     }
     void UpdateParameterSummary(){
         m_parameterSummary->setText(m_parametersEdited?QStringLiteral("已修改参数"):QStringLiteral("当前为默认值，请按企业情况选择"));
-        m_parameterSummary->setStyleSheet("color:#596572;font-size:12px");
+        m_parameterSummary->setStyleSheet("color:#596572");
     }
     bool EquityReady()const{
         if(!m_authorization->Allows("smart-tax")||m_shareholders->rowCount()<1)return false;

@@ -35,7 +35,6 @@ public:
     void EditShareholder(int row=-1);
 signals:
     void ResultChanged();
-    void FlowRequested();
 protected:
     void resizeEvent(QResizeEvent* event) override;
     void hideEvent(QHideEvent* event) override;

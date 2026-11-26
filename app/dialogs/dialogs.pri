@@ -28,3 +28,8 @@ HEADERS += $$PWD/sourceinfodialog.h
 RESOURCES += $$PWD/sourceinfo.qrc
 SOURCES += $$PWD/closurebalanceimportdialog.cpp $$PWD/../closurebalanceimport.cpp $$PWD/../businessworkbookreader.cpp $$PWD/../pdfiumfinancialworkbookreader.cpp
 HEADERS += $$PWD/closurebalanceimportdialog.h $$PWD/../closurebalanceimport.h $$PWD/../businessworkbookreader.h $$PWD/../pdfiumfinancialworkbookreader.h
+
+SOURCES += $$PWD/originalhelp.cpp
+HEADERS += $$PWD/originalhelp.h
+win32-g++: CONFIG += resources_big
+RESOURCES += $$PWD/../assets/original-help/originalhelp.qrc

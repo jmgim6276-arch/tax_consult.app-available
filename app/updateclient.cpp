@@ -61,7 +61,7 @@ QString UpdateClient::ManagedRoot()
     return directory.absolutePath();
 }
 
-UpdateClient::UpdateClient(QMainWindow* window)
+UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
     : QObject(window), m_root(ManagedRoot()), m_process(new QProcess(this)),
       m_label(new UpdateStatusLabel(window)), m_button(new QPushButton(QStringLiteral("检查更新"), window)),m_window(window)
 {
@@ -121,12 +121,19 @@ UpdateClient::UpdateClient(QMainWindow* window)
         QTimer::singleShot(2500,this,[this] { CheckManual(true); });
         auto* timer=new QTimer(this);connect(timer,&QTimer::timeout,this,[this]{CheckManual(true);});
         timer->start(6*60*60*1000);
-        connect(qApp,&QCoreApplication::aboutToQuit,this,&UpdateClient::ApplyOnNormalExit);
+        connect(qApp, &QGuiApplication::commitDataRequest, this, [this] { m_sessionEnding = true; });
+        if (lifetime == Lifetime::Application)
+            connect(qApp,&QCoreApplication::aboutToQuit,this,&UpdateClient::ApplyOnNormalExit);
     }
 }
 
 UpdateClient::~UpdateClient()
 {
+    // A logout may keep this process alive. Release its pending helper for the next login.
+    if (!m_pendingRequest.isEmpty()) {
+        QSaveFile cancel(m_pendingRequest + ".cancel");
+        if (cancel.open(QIODevice::WriteOnly) && cancel.write("cancel") == 6) cancel.commit();
+    }
     if(m_fetch){m_fetch->Cancel();m_fetch->wait();}
     if(m_download){m_download->Cancel();m_download->wait();}
     if (m_process->state() != QProcess::NotRunning) {
@@ -196,7 +203,8 @@ void UpdateClient::DownloadAutomaticRelease(const QUrl& feed,const QString& chan
                 const QString program=QCoreApplication::applicationDirPath();QDir root(program);root.cdUp();
                 if(QProcess::startDetached(program+"/automatic-update.exe",{"--apply",QString::number(QCoreApplication::applicationPid()),
                     request.fileName(),root.absolutePath()},program)) {
-                    m_button->setEnabled(false);const QString pending=request.fileName();
+                    m_pendingRequest = request.fileName();
+                    m_button->setEnabled(false);const QString pending=m_pendingRequest;
                     auto* poll=new QTimer(this);auto elapsed=QSharedPointer<QElapsedTimer>::create();elapsed->start();
                     connect(poll,&QTimer::timeout,this,[this,poll,elapsed,pending] {
                         if(QFileInfo::exists(pending+".ready")) {
@@ -220,9 +228,12 @@ void UpdateClient::DownloadAutomaticRelease(const QUrl& feed,const QString& chan
 
 void UpdateClient::ApplyOnNormalExit()
 {
-    if(m_readyRequest.isEmpty()||qApp->isSavingSession())return;
+    if(m_readyRequest.isEmpty() || m_sessionEnding || qApp->isSavingSession())return;
     QSaveFile consent(m_readyRequest+".exit");
-    if(consent.open(QIODevice::WriteOnly)&&consent.write("normal-exit")==11)consent.commit();
+    if(consent.open(QIODevice::WriteOnly) && consent.write("normal-exit")==11 && consent.commit()) {
+        m_pendingRequest.clear();
+        m_readyRequest.clear();
+    }
 }
 
 void UpdateClient::Check()

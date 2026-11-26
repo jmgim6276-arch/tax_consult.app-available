@@ -83,7 +83,7 @@ public:
         m_material->setObjectName("capitalAssessmentMaterial");
         m_material->setStyleSheet(QStringLiteral("background:transparent;color:#1768B3;text-decoration:underline;"
             "border:0;font-size:13px;padding:0;"));
-        m_material->setCursor(Qt::PointingHandCursor);root->addWidget(m_material,0,Qt::AlignLeft);
+        m_material->setCursor(Qt::PointingHandCursor);m_material->hide();
         ClearResult();
     }
 

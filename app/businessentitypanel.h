@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dialogs/originalhelp.h"
 #include "smarttaxengine.h"
 #include "smarttaxtabulario.h"
 #include "dialogs/calculatorcontroller.h"
@@ -155,7 +156,7 @@ public:
             "QPushButton:disabled{color:#7B8590;border-color:#D6DCE3;}"
             "QPushButton#entityCalculate{color:white;background:#1F6FEB;border-color:#1F6FEB;font-weight:600;}"
             "QPushButton#entityCalculate:disabled{background:#E1E5EA;color:#7B8590;border-color:#D6DCE3;}"
-            "QPushButton[entityLink=\"true\"]{background:transparent;border:0;padding:2px;font-size:13px;text-decoration:underline;}"
+            "QPushButton[entityLink=\"true\"]{background:transparent;border:0;padding:2px;font-size:13px;font-weight:600;text-decoration:underline;}"
             "QTextBrowser{color:#163A5F;background:white;border:1px solid #C7D9EE;}"));
         auto root=new QVBoxLayout(this);root->setContentsMargins(0,0,0,0);root->setSpacing(10);
         auto title=new QLabel(QStringLiteral("个人创业应该选择哪种经营主体类型？以及相应的优劣势分析"),this);
@@ -213,12 +214,11 @@ public:
         const QStringList titles={QStringLiteral("经营主体类型有哪些？"),QStringLiteral("公司的3大税种"),QStringLiteral("个体户的2大税种"),QStringLiteral("一般纳税人增值税税率"),QStringLiteral("小规模增值税税率")};
         for(int i=0;i<titles.size();++i) {
             auto link=new QPushButton(titles[i],this);link->setObjectName("entityReference_"+QString::number(i));link->setProperty("entityLink",true);
-            link->setEnabled(false);link->setToolTip(QStringLiteral("当前资料包缺少此入口的原版讲解或动画素材。"));links->addWidget(link,1);
+            const QStringList assets={"jyztlx","qy3dsz","gth2dsz","ybrzzssl","xgmzzssl-reference"};
+            OriginalHelp::Bind(link,assets.at(i));
+            links->addWidget(link,1);
         }
         root->addLayout(links);
-        auto unavailable=new QLabel(QStringLiteral("底部五项原版讲解/动画素材未随当前资料包提供，暂不可用。"),this);
-        unavailable->setObjectName("entityReferenceStatus");unavailable->setWordWrap(true);unavailable->setStyleSheet("font-size:12px;color:#596572;");root->addWidget(unavailable);
-
         m_effect=new QGraphicsOpacityEffect(m_browser);m_effect->setOpacity(1);m_browser->setGraphicsEffect(m_effect);
         m_animation=new QPropertyAnimation(m_effect,"opacity",this);m_animation->setObjectName("entityResultFeedback");
         m_animation->setDuration(180);m_animation->setStartValue(0.8);m_animation->setEndValue(1.0);m_animation->setEasingCurve(QEasingCurve::OutCubic);

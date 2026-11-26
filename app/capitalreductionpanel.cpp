@@ -1,3 +1,4 @@
+#include "dialogs/originalhelp.h"
 #include "contentcatalog.h"
 #include "capitalreductionpanel.h"
 #include "smarttaxtabulario.h"
@@ -76,7 +77,7 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
         "QPushButton:disabled{background:#F3F5F7;color:#7B8590;border-color:#D6DCE3;}"
         "QPushButton#reductionCalculate,QPushButton#reductionExport{background:#1F6FEB;color:white;border-color:#1F6FEB;}"
         "QPushButton#reductionCalculate:disabled,QPushButton#reductionExport:disabled{background:#E1E5EA;color:#596572;border-color:#D6DCE3;}"
-        "QPushButton#reductionFooter{border:0;background:transparent;text-decoration:underline;padding:2px;font-size:13px;}"
+        "QPushButton#reductionFooter{border:0;background:transparent;font-weight:600;text-decoration:underline;padding:2px;font-size:13px;}"
         "QPushButton#reductionFooter:disabled{color:#65717F;}"
         "QTableWidget{background:#F7FBFF;alternate-background-color:#EDF4FB;color:#163A5F;border:1px solid #C7D9EE;gridline-color:#C7D9EE;selection-background-color:#DDEBFA;selection-color:#163A5F;font-size:13px;}"
         "QHeaderView::section{background:#164B82;color:white;border:0;border-right:1px solid #C7D9EE;padding:4px 2px;font-size:13px;font-weight:600;}"
@@ -115,8 +116,9 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
     for(auto b:{m_calculate,m_export,clear})b->setFixedWidth(150);bottom->addStretch();root->addLayout(bottom);
     auto links=new QHBoxLayout;const QStringList titles={QStringLiteral("个人股东减资要缴哪些税"),QStringLiteral("法人股东减资要缴哪些税"),QStringLiteral("不能减资的6种情况"),QStringLiteral("查看减资流程")};
     for(int i=0;i<titles.size();++i){if(i)links->addStretch();auto link=button(titles[i],"reductionFooter",links);link->setProperty("reductionLink",i);
-        if(i<3){link->setEnabled(false);link->setToolTip(QStringLiteral("尚未提供该入口的原版资料"));}
-        else connect(link,&QPushButton::clicked,this,[this](){if(Authorized())emit FlowRequested();});}
+        const QStringList assets={"grjzjs","qyjzjs","bnjz","jzlc"};
+        OriginalHelp::Bind(link,assets.at(i));}
+
     root->addLayout(links);m_status=new QLabel(this);m_status->setObjectName("reductionStatus");m_status->setWordWrap(true);root->addWidget(m_status);
     connect(m_equal,&QRadioButton::toggled,this,[this](bool selected){m_rate->setEnabled(selected);Invalidate();Refresh();});
     connect(m_rate,&QLineEdit::textChanged,this,[this](){Invalidate();Refresh();});connect(m_profit,&QLineEdit::textChanged,this,[this](){Invalidate();Refresh();});
@@ -141,7 +143,7 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
         if(path.isEmpty())return;if(QFileInfo(path).suffix().isEmpty())path+=selected.startsWith("CSV")?".csv":".html";QString error;
         m_status->setText(SaveResult(path,&error)?QStringLiteral("测算结果已完整导出。"):QStringLiteral("导出失败：")+error);
     });
-    Invalidate(QStringLiteral("请录入所有股东信息后测算。底部三项说明资料尚未提供。"));Refresh();
+    Invalidate(QString());Refresh();
 }
 
 CapitalReductionPanel::~CapitalReductionPanel() {if(m_calculation)m_calculation->wait();if(m_import)m_import->wait();}

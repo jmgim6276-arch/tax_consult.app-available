@@ -4,6 +4,7 @@
 #include <QFrame>
 #include <QFontMetrics>
 #include <QLabel>
+#include <QMovie>
 #include <QPainter>
 #include <QPainterPath>
 #include <QResizeEvent>
@@ -22,6 +23,13 @@ public:
         const QStringList colors = {QStringLiteral("#1689D1"), QStringLiteral("#B69B00"),
             QStringLiteral("#65B500"), QStringLiteral("#D4169A"), QStringLiteral("#FFFFFF"),
             QStringLiteral("#14CA08"), QStringLiteral("#F49B00"), QStringLiteral("#147AFF")};
+        const QStringList ids = {"cwtj","cwtj","cwtj","cwtj","lrje","bfbgreen","bfbyellow","bfbblue"};
+        m_original = new QMovie(":/original-help/" + ids.at(index) + ".gif","gif",this);
+        m_original->setObjectName("financialMovie_" + ids.at(index));
+        connect(m_original,&QMovie::frameChanged,this,[this](int frame) {
+            if (m_index >= 5 && frame >= RatioFrame()) m_original->setPaused(true);
+            update();
+        });
         m_color = QColor(colors.at(index));
         const QStringList textColors = {QStringLiteral("#087ABD"), QStringLiteral("#8B7200"),
             QStringLiteral("#3D8600"), QStringLiteral("#C4148D"), QStringLiteral("#FFFFFF"),
@@ -69,6 +77,7 @@ public:
         m_progress = 0.0;
         m_value->setText(QStringLiteral("—"));
         m_unit->clear();
+        if (m_index >= 5 && m_original->isValid()) { m_original->stop(); m_original->jumpToFrame(0); }
         m_value->setToolTip(QString());
         setProperty("hasValue", false);
         setProperty("targetValue", QVariant());
@@ -90,9 +99,21 @@ public:
         m_animation.setStartValue(0.0);
         m_animation.setEndValue(1.0);
         m_animation.start();
+        if (isVisible() && m_index >= 5 && m_original->isValid()) {
+            m_original->stop();
+            m_original->start();
+        }
     }
 
 protected:
+    void showEvent(QShowEvent* event) override {
+        QFrame::showEvent(event);
+        if (m_original->isValid() && (m_index < 5 || m_hasValue)) m_original->start();
+    }
+    void hideEvent(QHideEvent* event) override {
+        m_original->setPaused(true);
+        QFrame::hideEvent(event);
+    }
     void resizeEvent(QResizeEvent* event) override
     {
         QFrame::resizeEvent(event);
@@ -106,8 +127,14 @@ protected:
         m_name->setStyleSheet(QStringLiteral("background:transparent;color:%1;font-size:14px;")
                              .arg(m_index == 4 ? QStringLiteral("white") : QStringLiteral("#363636")));
         const int labelWidth = QFontMetrics(m_name->font()).width(m_title) + 2;
-        const int labelLeft = centered ? (width() - labelWidth - 20) / 2 : 16;
-        const int labelTop = ratio ? height() / 2 + 20 : m_index == 4 ? height() - 32 : 9;
+        int labelLeft = centered ? (width() - labelWidth - 20) / 2 : 16;
+        int labelTop = ratio ? height() / 2 + 20 : m_index == 4 ? height() - 32 : 9;
+        if (m_original->isValid()) {
+            labelTop = ratio ? qRound(height()*0.60)-12 : m_index == 4 ? qRound(height()*0.89)-12 : qRound(height()*0.11)-12;
+            labelLeft = centered ? (width()-labelWidth)/2 : qRound(width()*0.065);
+            m_name->setStyleSheet(m_index == 4 ? "background:#46bfc2;color:white;font-size:14px;" :
+                "background:white;color:#363636;font-size:14px;");
+        }
         m_name->setGeometry(labelLeft, labelTop, labelWidth, 25);
         m_name->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         if (ratio)
@@ -129,6 +156,17 @@ protected:
     void paintEvent(QPaintEvent*) override
     {
         QPainter painter(this);
+        if (!m_original->currentPixmap().isNull()) {
+            const QPixmap frame = m_original->currentPixmap();
+            QRect crop = frame.rect();
+            if (m_index < 4) {
+                const int start = qRound(m_index * frame.width()/4.0);
+                crop = QRect(start,0,qRound((m_index+1)*frame.width()/4.0)-start,frame.height());
+            }
+            painter.setRenderHint(QPainter::SmoothPixmapTransform);
+            painter.drawPixmap(rect(),frame,crop);
+            return;
+        }
         painter.setRenderHint(QPainter::Antialiasing);
         painter.setPen(QPen(QColor("#DDDDDD"), 1));
         painter.setBrush(m_index == 4 ? QColor("#198287") : QColor(Qt::white));
@@ -236,6 +274,11 @@ protected:
     }
 
 private:
+    int RatioFrame() const {
+        // The source ring fills in the first 30 frames, then empties again.
+        return m_hasValue ? qRound(qBound(0.0,m_amount,100.0)*0.30) : 0;
+    }
+    QMovie* m_original;
     int m_index;
     QString m_title;
     QColor m_color;

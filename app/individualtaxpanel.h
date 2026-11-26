@@ -1,3 +1,4 @@
+#include "dialogs/originalhelp.h"
 #include "contentcatalog.h"
 #pragma once
 
@@ -48,7 +49,7 @@ public:
             "border-radius:3px;padding:3px 7px;font-size:14px;}"
             "QPushButton:hover{background:#125DA6;}QPushButton:focus{border:2px solid #4C8DD9;}"
             "QPushButton[article=\"true\"]{background:transparent;color:#1768B3;border:0;"
-            "text-decoration:underline;padding:0;font-size:12px;}"
+            "font-weight:600;text-decoration:underline;padding:0;font-size:12px;}"
             "QPushButton:disabled{background:#EAF0F6;color:#596572;border-color:#D3DDE7;}"
             "QPushButton[article=\"true\"]:disabled{background:transparent;color:#596572;}"
             "QPushButton[help=\"true\"]{background:white;color:#1768B3;padding:0;border:0;}"
@@ -156,10 +157,10 @@ public:
         }
         auto footer=new QHBoxLayout;footer->setSpacing(9);
         const QList<QPair<QString,QString>> links={
-            {QStringLiteral("个体户类型哪里查"),"article-2-3"},{QStringLiteral("哪些行业不能注册个体户"),"article-2-16"},
-            {QStringLiteral("哪些人不能注册个体户"),"article-2-17"},{QStringLiteral("个体户的优势"),"article-2-7"},
-            {QStringLiteral("个体户经营风险"),"article-2-31"},{QStringLiteral("核定与查账差异"),"article-2-4"},
-            {QStringLiteral("核定转查账"),"article-2-6"}};
+            {QStringLiteral("个体户类型哪里查"),"article-2-3"},{QStringLiteral("哪些行业不能注册个体户"),"original:bnzcgth"},
+            {QStringLiteral("哪些人不能注册个体户"),"original:bnzcgthdr"},{QStringLiteral("个体户的优势"),"original:gthyls"},
+            {QStringLiteral("个体户经营风险"),"original:gthjyfx"},{QStringLiteral("核定与查账差异"),"original:hdvscz"},
+            {QStringLiteral("核定转查账"),"original:hdzcz"}};
         for(const auto& link:links)footer->addWidget(Article(link.first,link.second));footer->addStretch();root->addLayout(footer);
         auto bottom=new QHBoxLayout;bottom->setSpacing(8);
         auto help=new QPushButton(QStringLiteral("计税口径与帮助"),this);help->setProperty("article",true);help->setObjectName("individualHelp");bottom->addWidget(help);
@@ -273,7 +274,9 @@ private:
     }
     QLabel* UnitLabel(bool monthly){auto label=new QLabel(QStringLiteral("元")+(monthly?QStringLiteral("/月"):QString()),this);label->setProperty("monthly",monthly);m_units<<label;return label;}
     QPushButton* Article(const QString& title,const QString& id){auto button=new QPushButton(title,this);button->setProperty("article",true);button->setProperty("articleId",id);
-        button->setObjectName("individualArticle");m_articles<<button;connect(button,&QPushButton::clicked,this,[this,id](){if(Allowed() && openArticle)openArticle(id);});return button;}
+        button->setObjectName("individualArticle");
+        if(id.startsWith("original:")) {OriginalHelp::Bind(button,id.mid(9));return button;}
+        m_articles<<button;connect(button,&QPushButton::clicked,this,[this,id](){if(Allowed() && openArticle)openArticle(id);});return button;}
     bool ConfigurationCurrent(int i,QString* error) const{
         if(i!=3 || !m_deduct->isChecked())return true;
         if(m_social.IsValid() && !SocialContribution::IsCurrent(m_social,error))return false;

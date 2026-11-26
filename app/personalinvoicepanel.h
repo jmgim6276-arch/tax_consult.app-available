@@ -1,4 +1,5 @@
 #pragma once
+#include "sourcehovertext.h"
 
 #include "smarttaxengine.h"
 #include "historicaltaxcalculations.h"
@@ -29,7 +30,7 @@
 #include <QSignalBlocker>
 #include <QTextBrowser>
 #include <QToolButton>
-#include <QPainter>
+#include "fieldicons.h"
 #include <functional>
 #include <limits>
 
@@ -149,16 +150,18 @@ public:
             m_paymentDraft[0][it.key()]=m_paymentDraft[1][it.key()]=it.value()->text();
         m_building=false;
     }
-    void SetReferenceLink(const QString& id,const QString& title,bool available,const std::function<void()>& open)
+    void SetReferenceLink(const QString& id,const QString& title,bool available,const std::function<void()>& open,
+                          const QString& originalId=QString())
     {
         auto link=m_referenceLinks->findChild<QPushButton*>("personalInvoiceReference_"+id);
         if(!link) {
             link=new QPushButton(title,m_referenceLinks);link->setObjectName("personalInvoiceReference_"+id);
             link->setProperty("resourceId",id);link->setCursor(Qt::PointingHandCursor);
-            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;padding:2px 0;font-size:12px;} QPushButton:disabled{color:#596572;text-decoration:none;} QPushButton:focus{border:1px solid #1768B3;}"));
+            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-weight:600;padding:2px 0;font-size:12px;} QPushButton:disabled{color:#596572;text-decoration:none;} QPushButton:focus{border:1px solid #1768B3;}"));
             m_referenceLayout->addWidget(link);
             connect(link,&QPushButton::clicked,this,[this,open](){if(m_active && Allowed())open();});
         }
+        if (!originalId.isEmpty()) link->setProperty("originalHelpId",originalId);
         link->setEnabled(available);link->setToolTip(available?title:QStringLiteral("资料文件缺失，请检查完整资料包。"));
     }
     // Forward the host's existing actions, retaining its availability and permission checks.
@@ -340,6 +343,17 @@ private:
                     .arg(money("vat"),money("surcharge"),money("incomeTax")).arg(rate);
                 html+=QStringLiteral("<p>合计缴税：%1 元，综合税率：%2%</p><p>最终到手：%3 元</p>")
                     .arg(money("tax"),amount(gross>0?rows.value("tax")/gross*100:0),money("net"));
+
+            }
+        }
+        if (request.scenarioId=="labor" || request.scenarioId=="labor-payments") {
+            const double payments=request.scenarioId=="labor"?1:request.values.value("payments");
+            for (const auto &row : result.rows) {
+                if (row.id!="vat" || payments<=0) continue;
+                const double perPayment=(request.values.value("gross")-row.value)/payments;
+                html+="<p>"+SourceHoverText::definition(QStringLiteral("单次不含税金额"),QStringLiteral("单次不含税金额"))
+                    +QStringLiteral("：%1 元</p>").arg(perPayment,0,'f',2);
+                break;
             }
         }
         // Adapt historical dark-theme colors to the existing blue/white surface.
@@ -415,11 +429,7 @@ private:
     QToolButton* EditButton(const QString& title)
     {
         auto button=new QToolButton(this);button->setToolTip(title);button->setAccessibleName(title);button->setFixedSize(24,28);
-        QPixmap pixmap(40,40);pixmap.setDevicePixelRatio(2);pixmap.fill(Qt::transparent);
-        QPainter painter(&pixmap);painter.setRenderHint(QPainter::Antialiasing);painter.setPen(QPen(QColor("#37668F"),1.5));
-        painter.drawRoundedRect(QRectF(2.5,2.5,11,14),1.5,1.5);painter.drawLine(QPointF(5,6),QPointF(10,6));
-        painter.drawLine(QPointF(10,15),QPointF(17,8));painter.drawLine(QPointF(11.5,16.5),QPointF(18.5,9.5));
-        button->setIcon(QIcon(pixmap));return button;
+        button->setIcon(FieldIcons::edit());button->setIconSize(QSize(20,20));return button;
     }
     void UpdateBusiness()
     {

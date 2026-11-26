@@ -12,7 +12,7 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
-#include <QPainter>
+#include "fieldicons.h"
 #include <QRadioButton>
 #include <QRegularExpression>
 #include <QScrollBar>
@@ -97,9 +97,7 @@ public:
         m_contribution=Money("contributionBase",QStringLiteral("6000"));first->addWidget(m_contribution,1);first->addWidget(UnitLabel());
         auto social=new QToolButton(this);social->setObjectName("retirementSocialEdit");social->setFixedSize(25,27);
         social->setAccessibleName(QStringLiteral("编辑社保缴费基数"));social->setToolTip(QStringLiteral("打开社保设置，确认后回填所选地区最低社保基数"));
-        QPixmap icon(24,24);icon.fill(Qt::transparent);QPainter painter(&icon);painter.setRenderHint(QPainter::Antialiasing);
-        painter.setPen(QPen(QColor("#1768B3"),2));painter.drawLine(6,17,17,6);painter.drawLine(6,17,5,20);painter.drawLine(5,20,8,19);painter.drawLine(15,5,19,9);painter.end();
-        social->setIcon(QIcon(icon));social->setIconSize(QSize(22,22));social->setStyleSheet("QToolButton{background:transparent;border:0;}");first->addWidget(social);root->addLayout(first);
+        social->setIcon(FieldIcons::edit());social->setIconSize(QSize(20,20));social->setStyleSheet("QToolButton{background:transparent;border:0;}");first->addWidget(social);root->addLayout(first);
         auto second=new QHBoxLayout;second->setSpacing(8);second->addWidget(new QLabel(QStringLiteral("退休身份"),this));
         m_type=new QComboBox(this);m_type->setObjectName("smartTaxInput_retirementType");m_type->hide();m_fields.insert("retirementType",m_type);
         const QStringList names={QStringLiteral("男同志"),QStringLiteral("女干部"),QStringLiteral("女工人")};

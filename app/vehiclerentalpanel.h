@@ -1,5 +1,8 @@
 #pragma once
 
+#include "dialogs/socialcontributiondialog.h"
+#include "sourcehover.h"
+#include "dialogs/deductionitemsdialog.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
@@ -89,6 +92,28 @@ public:
             auto edit=new QLineEdit(qobject_cast<QLineEdit*>(m_fields.value(ids[i]))->text(),&dialog);
             edit->setObjectName("vehicleRentalWage_"+ids[i]);edits.insert(ids[i],edit);form->addRow(labels[i],edit);
         }
+        auto tools=new QHBoxLayout;
+        auto social=new QPushButton(QStringLiteral("测算社保和公积金"),&dialog);
+        auto deductions=new QPushButton(QStringLiteral("测算专项附加扣除"),&dialog);
+        social->setObjectName("vehicleRentalSocialEstimate"); deductions->setObjectName("vehicleRentalDeductionEstimate");
+        tools->addWidget(social); tools->addWidget(deductions); layout->addLayout(tools);
+        auto socialDraft=m_socialRules; auto deductionDraft=m_deduction;
+        connect(social,&QPushButton::clicked,&dialog,[&] {
+            if (!alive || (allowed && !allowed())) return;
+            SocialContributionDialog picker(socialDraft,&dialog);
+            if (picker.exec()!=QDialog::Accepted || !alive || (allowed && !allowed())) return;
+            socialDraft=picker.Selection();
+            const auto amount=SocialContribution::Calculate(socialDraft,0);
+            edits["social"]->setText(QString::number(amount.employeeSocial/100.0,'f',2));
+            edits["fund"]->setText(QString::number(amount.employeeHousing/100.0,'f',2));
+        });
+        connect(deductions,&QPushButton::clicked,&dialog,[&] {
+            if (!alive || (allowed && !allowed())) return;
+            DeductionItemsDialog picker(deductionDraft,&dialog);
+            if (picker.exec()!=QDialog::Accepted || !alive || (allowed && !allowed())) return;
+            deductionDraft=picker.Selection();
+            edits["special"]->setText(QString::number(deductionDraft.result.monthlySpecialCents/100.0,'f',2));
+        });
         auto error=new QLabel(&dialog);error->setObjectName("vehicleRentalWageError");error->setWordWrap(true);
         error->setStyleSheet(QStringLiteral("color:#B4233F;"));layout->addWidget(error);
         auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);
@@ -104,8 +129,11 @@ public:
             }
             dialog.accept();
         });
+        SourceHover tips(&dialog);
+        tips.setScenario("vehicle-rental");
         const int answer=dialog.exec();
         if(!alive || answer!=QDialog::Accepted || (allowed && !allowed()))return;
+        m_socialRules=socialDraft; m_deduction=deductionDraft;
         // Nothing mutates the live request until the complete modal is accepted.
         for(const QString& id:ids)qobject_cast<QLineEdit*>(m_fields.value(id))->setText(edits[id]->text().trimmed());
     }
@@ -134,5 +162,7 @@ private:
         });
     }
     QMap<QString,QWidget*> m_fields;
+    SocialContributionRules m_socialRules;
+    DeductionSnapshot m_deduction;
     QPushButton* m_wages=nullptr;
 };

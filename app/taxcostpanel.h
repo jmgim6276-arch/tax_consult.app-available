@@ -1,4 +1,6 @@
 #pragma once
+#include "dialogs/originalhelp.h"
+#include "fieldicons.h"
 #include "taxcostpresentation.h"
 #include <QtWidgets>
 #include <functional>
@@ -71,7 +73,9 @@ public:
             auto row=new QHBoxLayout;
             row->addWidget(new QLabel(s?QStringLiteral("企业所得税税负率"):QStringLiteral("增值税税负率"),this));
             m_burden[s]=Edit(s?"taxCostIncomeBurden":"taxCostVatBurden");m_burden[s]->setText(s?"1":"3");m_burden[s]->setMaximumWidth(210);row->addWidget(m_burden[s]);
-            row->addWidget(new QLabel("%",this));auto reference=new QPushButton(QString::fromUtf8("✎"),this);reference->setObjectName(QString("taxCostReference_%1").arg(s));
+            row->addWidget(new QLabel("%",this));auto reference=new QPushButton(this);reference->setObjectName(QString("taxCostReference_%1").arg(s));
+            reference->setIcon(FieldIcons::edit());reference->setIconSize(QSize(20,20));
+            reference->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;} QPushButton:focus{border:1px dotted #37668F;}");
             reference->setAccessibleName(s?QStringLiteral("选择所得税行业参考税负率"):QStringLiteral("选择增值税行业参考税负率"));reference->setToolTip(reference->accessibleName());reference->setFixedWidth(36);row->addWidget(reference);row->addStretch();root->addLayout(row);
             connect(reference,&QPushButton::clicked,this,[this,s](){IndustryDialog dialog(s,m_selected[s],this);m_dialog=&dialog;if(dialog.exec()==QDialog::Accepted && m_active){const int selected=dialog.Selected();m_burden[s]->setText(QString::number(Industries(s)[selected].rate));m_selected[s]=selected;}m_dialog=nullptr;});
             auto actions=new QHBoxLayout;
@@ -90,7 +94,7 @@ public:
             connect(m_burden[s],&QLineEdit::textChanged,this,[this,s](){m_selected[s]=-1;Invalidate(s);});
         }
         auto footer=new QHBoxLayout;
-        for(int s=0;s<2;++s){auto help=new QPushButton(s?QStringLiteral("企业所得税税负率计算方式"):QStringLiteral("增值税税负率计算方式"),this);help->setObjectName(QString("taxCostMovie_%1").arg(s));footer->addWidget(help);connect(help,&QPushButton::clicked,this,[this,s](){ShowMovie(s);});}
+        for(int s=0;s<2;++s){auto help=new QPushButton(s?QStringLiteral("企业所得税税负率计算方式"):QStringLiteral("增值税税负率计算方式"),this);help->setObjectName(QString("taxCostMovie_%1").arg(s));footer->addWidget(help);OriginalHelp::Bind(help,s?"sdssfl":"zzssfl");}
         root->addLayout(footer);
         connect(m_gross,&QLineEdit::textChanged,this,[this](){Invalidate(0);Invalidate(1);});
         for(auto combo:{m_output,m_input})connect(combo,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this](){Invalidate(0);Invalidate(1);});
@@ -125,14 +129,6 @@ protected:
 private:
     QLineEdit* Edit(const QString& name){auto field=new QLineEdit(this);field->setObjectName(name);field->setAccessibleName(name);return field;}
     QComboBox* Rate(const QString& name){auto combo=new QComboBox(this);combo->setObjectName(name);for(int rate:{13,9,6})combo->addItem(QString::number(rate)+"%",rate);return combo;}
-    void ShowMovie(int s){
-        QDialog dialog(this);dialog.setObjectName("taxCostMovieDialog");dialog.setWindowTitle(s?QStringLiteral("企业所得税税负率计算方式"):QStringLiteral("增值税税负率计算方式"));
-        auto root=new QVBoxLayout(&dialog);auto image=new QLabel(&dialog);QMovie movie(ContentCatalog::Path(s?"animation-income-cost":"animation-vat-cost",s?":/tax-cost/sdssfl.gif":":/tax-cost/zzssfl.gif"));
-        image->setMovie(&movie);root->addWidget(image);auto controls=new QDialogButtonBox(QDialogButtonBox::Close,&dialog);auto pause=controls->addButton(QStringLiteral("暂停"),QDialogButtonBox::ActionRole);
-        controls->button(QDialogButtonBox::Close)->setText(QStringLiteral("关闭"));root->addWidget(controls);connect(controls,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
-        connect(pause,&QPushButton::clicked,&dialog,[&](){bool paused=movie.state()!=QMovie::Paused;movie.setPaused(paused);pause->setText(paused?QStringLiteral("继续"):QStringLiteral("暂停"));});
-        m_dialog=&dialog;if(movie.isValid())movie.start();else image->setText(QStringLiteral("原版动画资源无法读取。"));dialog.exec();movie.stop();m_dialog=nullptr;
-    }
     QLineEdit *m_gross=nullptr,*m_burden[2]={nullptr,nullptr};QComboBox *m_output=nullptr,*m_input=nullptr;QButtonGroup* m_company=nullptr;
     QTextBrowser* m_result[2]={nullptr,nullptr};QPushButton* m_finish[2]={nullptr,nullptr};QTimer* m_timer[2]={nullptr,nullptr};
     QStringList m_lines[2];QString m_html[2];quint64 m_generation[2]={0,0};int m_shown[2]={0,0},m_selected[2]={-1,-1},m_last=0;bool m_active=false;QPointer<QDialog> m_dialog;

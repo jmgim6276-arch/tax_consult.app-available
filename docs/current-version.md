@@ -1,5 +1,99 @@
 # 当前版本与下次续做
 
+## 2026-11-26 · 当前交付为税参谋2.0 完整版 2.0.0.1126
+
+桌面目录为“税参谋2.0-1126合同与备注整合版”，内有“税参谋2.0-完整安装包.exe”和“后台填写与测试说明.txt”。正式渠道标识为 `stable`，生产发布由管理员决定。交付时本机安装登记仍为 2.0.0.1125，可用于后续从旧版实测更新。
+
+| 身份 | 核对值 |
+| --- | --- |
+| 后台源码提交 | `8e7a1e3a43e631239e35caae94db861eb3d02b57` |
+| 构建源码检查点 | `checkpoint/20261126-contracts-remarks-1126-source` |
+| 安装包 | 423169181 字节，SHA256 `71ad7957376b9b59a3e1a6bee6bb96ed132f282fa9177c1f8785a11811288e3f` |
+| 运行清单 | 6444 项，SHA256 `f6f3b725f482b17313d224feaa1b7779ef702d84dd964a6c13e1fb4f457106c5` |
+| 主程序 | SHA256 `400fd5b838bee96d29c64196ef6e69ea64f3a72d46f528f31197d3804cda3c29` |
+
+[公共播放器 #228](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/228) 交接后，依次合入[合同和收据 #230](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/230)（`84fa0b9`）和[备注 #229](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/229)（`eee103d`）。完整包使用 Qt 5.9 / MinGW 5.3 Release，启用了业务引擎与账号客户端，沿用已固定的 1123 依赖和 44 张合同首页。[整合 PR #231](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/231) · [本轮授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7183559796)
+
+- Windows 150% 和 300% 均从业务入口验证合同填写、改参后重新测算、房租收据 1,010 元边界、车租实际月租、客户间隔离和主体跨重启复用。两档各导出 12 份 DOCX，11 种表单的表格结构与样本相符，Microsoft Word 16.0 实际打开了其中一套全部 12 份。
+- 备注在两档缩放下分别核对普通和最大化窗口，每组 54 个场景。年薪规划和个税测算真实问号都能播放收入组成 GIF，编辑与纯文字说明的行为符合审阅稿。税负率页纸笔与两处动画在整合后另行复验。
+- 完整运行目录与最终 EXE 的解包目录均在启动器健康检查前后逐项比对 6444 个文件，四轮通过。桌面分发副本 SHA256 与检查过的安装器一致。当前用户配置下的覆盖安装和从生产渠道下载升级留给用户实测。
+- 附加旧用例涉及老板页横向余量、切换场景的单位控件、车租结果框滚动及窗口边界。这些断言在 1125 对照中也失败。居间报告的补充测试补入安装包自带的图片目录后通过。固定像素位置的旧用例及其日志保留。GitHub 对构建源码的检查因付款或额度未启动，记录为 failure。
+- 证据目录为 `CaishuiDev/evidence/integrated-contracts-remarks-1126`。联合验收见 `final-joint-ui`、`final-feature-extra`、`final-docs-structure-*.json` 与 `final-word-verified.json`。完整包见 `sealed/artifact-identity.json` 及该目录的四份校验报告。旧版对照见 `baseline-legacy-extra`、`boss-before.txt` 和 `procurement-before.txt`。
+
+交付文档检查点为 `checkpoint/20261126-contracts-remarks-1126-delivery`，本条文档基于上述构建源码。源码回退点为 `checkpoint/20261125-four-sessions-delivery`，程序回退包为保留的 1125 完整安装包。下一步由用户试用桌面安装包，决定发布后核验 1125 客户端自动更新。
+
+## 2026-11-26 · #158 算税字段备注
+
+模块检查点 `checkpoint/20261126-158-field-notes`，依赖及单模块回退点 `50b4595`（#157 公共播放器）。年薪规划和个税测算的收入问号播放原版 `gzzc.gif`。编辑纸笔保留编辑动作，老板领收入六行撤下旧问号和附加标记。采购两行五个选项、借款三个标题与地区及纳税人选项已逐项复验。[模块任务与验收记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)
+
+Windows 150% 和 300% 的普通、最大化窗口均跑过 54 个场景，15 张原反馈图各有四种窗口条件的对照。两处收入问号都从实际按钮打开 342 帧 GIF 并推进帧号。附加旧用例的老板页 23 像素横向滚动余量、采购切到借款后的全局单位框可见性断言，在 1125 基线同样复现。本阶段交回后，协调方按 #157 → #158 完成整合，安装包结果见页首。
+
+[模块 PR #229](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/229) 的业务提交为 `346c830`，文档与整合分支对齐后的检查点为 `checkpoint/20261126-158-integration-ready`。
+
+## 新 Agent 恢复入口
+
+新任务从交付检查点 `checkpoint/20261126-contracts-remarks-1126-delivery` 创建独立工作区，任务 PR 提交到 `integrate/four-sessions-1125`。程序源码、运行包和本机已安装版本见页首。[子 Agent 启动说明](module-agent-start-20261126.md)
+
+1125 交付时核对过本机登记、桌面快捷方式、清单及安装包。当时正式渠道返回 2.0.0.1119。受退出更新问题影响的 1123 客户需一次手动过渡。
+
+## 直接协调与本轮队列核对
+
+协调会话为 `01a1f33a-b477-7e53-94a1-417fada019a9`，已通过宿主会话 ID 和线程读取核实。[子 Agent 启动说明](module-agent-start-20261126.md)列明直投方法、共享文件认领及回执格式。[协调 Issue #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95) 留存交接记录。下一步由用户指定模块任务，子 Agent 按具体任务接入。
+
+合同阶段已固定到 `84fa0b9c71be12cf164eef830f364eb1c7ef12b0`，整合检查点 `checkpoint/20261126-integrate-157-contracts`。
+
+## 2026-11-26 · #157 业务合同、收据与测算带数
+
+合同阶段检查点 `checkpoint/20261126-157-contracts`，接续 `50b45956e5b34f2c603e3a8387d168f27c479007`。年薪、多地领收入、个人代开、居间、购销、借款、开票加点和房车出租的业务文字直接打开专用表单。双方主体按客户和主体编号保存到当前 Windows 用户的本机设置，账户另行选择。期限、合同条款和测算金额只在本笔表单使用。DOCX 复用 1125 九类受校验的 Word 模板。
+
+开票加点、房车租赁文书从本次有效测算取数。一般纳税人测算只选销项税率时，表单显示普通发票并可按实际约定选择专票。房租收据要求勾选收据模式且输入月租小于 1,010 元，车租收据不作金额拦截。旧版 `qzcdlg.cpp` 的车租倒算赋值位于第 398–514 行停用的条件编译块，启用的实现用本次月租与付款月数。三处劳动合同备注和车辆型号备注已从原安装程序的中文资源核对。完税证明预览标明“测算示例”。
+
+独立 Qt 5.9 / MinGW 5.3 Release 业务主程序 SHA256 为 `e6f18f2f1972fc2e81de94dba193c8e33943ff94d906edf709e5ce3b77f93d85`。Windows 150%/300% 模块验证覆盖可滚动到的业务入口、跨进程主体复用、房租金额边界及车租付款周期。脱敏 Word 样本、原生选址按钮读数和模块日志位于 `CaishuiDev/evidence/contracts-gifs-157`。安装器、更新渠道及整合包验收由协调组接续。
+
+## 2026-11-26 · #157 公共播放器与资料入口
+
+模块检查点 `checkpoint/20261126-157-help`，基线及回退 `1c61134`。字段备注按钮在创建时调用一次 `OriginalHelp::BindIcon(button, "gzzc")`，保留按钮现有样式和提示；已有点击回调可调用 `OpenLibraryArticle("original:gzzc")`。小规模增值税说明依据截图 105016 分两段呈现，随 Qt 资源编译。合同表单继续在 #157 分支实施。安装包由协调组整合。
+
+## 2026-11-25 当前交付 · 税参谋2.0 / 2.0.0.1125
+
+桌面交付目录为“税参谋2.0-1125四会话整合版”，内含“税参谋2.0-完整安装包.exe”和“后台填写与更新验收.txt”。管理员上传选正式渠道 stable，填写版本 2.0.0.1125 及源码提交 `1b0f2e6aa94a64ef4b3e150f61ca8266bca58611`。EXE 共 423053388 字节，SHA256 为 `694d3949649b57ab90711f02a83918db73875e6199470a18312ed0975265a314`。该源码检查点为 `checkpoint/20261125-workspace-update-exit`，整合在 [PR #227](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/227)。1123 原安装包保留用于回退。
+
+Qt 5.9 / MinGW 5.3 Release 完整业务版，含 1123 依赖与 44 张合同首页。运行清单 SHA256 为 `58528fa1dcee9f6aa2ec3f0400091b427ba45cf2f5f00de6f1502ccbd5415bec`，主程序 SHA256 为 `86b23aa270c3913c263bf43b5b4092d02736766bc3a03f33a3b357ab944f18cc`。启动前后与从最终 EXE 解包后三次校验各 6444 项通过；解包后启动器健康检查通过。150%/300% 首页和动图、加薪 17 项、合同首页及悬停回归通过。真实后端代码在隔离库完成上传、草稿 204、发布 200 和匿名 HTTPS 下载，下载字节与桌面包一致。1123 原生版本比较及 PE/哈希校验通过。明细位于 CaishuiDev/evidence/integrated-release-1125/final。
+
+已确认 1123 在账号工作窗口的正常关闭路径不能发出安装标记，需要手动过渡一次。修正后的 1125 使用真实登录窗口、已准备好的本地缓存、隔离执行器和合成 1126 安装包，正常退出、静默安装、新入口启动和原测试报告保留全部通过。公网 stable 实测仍为 2.0.0.1119；本轮未发布，生产更新由用户亲测。源码 [CI 45568173710](https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/45568173710) 因付款／额度未启动，记录 failure。
+
+文档检查点 `checkpoint/20261125-four-sessions-delivery`，源码与程序回退见下节。下一步由用户在后台上传并决定发布；1123 的失败路径与 1125 后续升级分别验收。[协调任务 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95)
+
+## 2026-11-25 四会话整合版及账号窗口退出更新修正
+
+当前候选为税参谋2.0，stable 构建 2.0.0.1125，检查点 `checkpoint/20261125-workspace-update-exit`。四个模块的多父提交是 `f4a15eed930f6cf7062b0e5a584e1af2b7fba417`。运行和源码回退分别使用 1123 完整包及上一整合提交。四会话内容沿用下节；本次纠正账号工作窗口正常关闭时未通知更新执行器的问题。注销、系统结束会话和未完成下载仍不安装。
+
+隔离账号登录及实际 Qt 窗口关闭对照：已准备好的 1123 没有生成退出标记，1125 已生成。客户从受影响的 1123 需一次手动过渡；上传新包无法修改旧进程。用户保留本机登记的 1123 自行验收。可收到有效更新的客户端在状态栏看到“新版已准备好”后，正常退出会安装并重启。公网发布属管理员操作。[整合 PR #227](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/227) · [协调任务](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95)
+
+下一步校验最终 EXE 及隔离后台的草稿、发布、下载。构建配置 Qt 5.9 / MinGW 5.3 Release，business_engine 与 account_client，依赖清单及 44 张首页见下节。证据目录 CaishuiDev/evidence/integrated-release-1125/final。
+
+## 2026-11-25 四会话整合候选 2.0.0.1125
+
+整合检查点 `checkpoint/20261125-four-sessions`。共同起点 `c76ab12f7438454584ea7c2d1ea39e7fc996ac15`，回退使用 1123 完整包及其源码 `1c51a5cc0571f00b017103be498d6fe94866103b`。本轮合入 #220 高清图标、#221/#224/#225/#226 合同和动图、#222 侧栏和加薪页面、#223 字段说明。共用的资料对话框同时保留动图和说明。44 张合同首页随包分发。
+
+界面名称税参谋2.0，stable 构建 2.0.0.1125。依赖固定 1123 完整清单 9be5f169f47f9cb219273bb0e1e708cc837522033e25ac86bc9f3f0f3b98c642。采用 Qt 5.9 / MinGW 5.3 Release，business_engine 与 account_client。候选使用原自动更新执行器；线上发布由管理员操作。源码阶段待校验新完整包、最终安装文件和旧版更新链路。证据目录 CaishuiDev/evidence/integrated-release-1125。跟踪 [协调任务 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95)。
+
+## 2026-11-23 智能算税首页 24 项高清图标（模块候选）
+
+[需求 #153](https://github.com/jmgim6276-arch/caishui-suiyue/issues/153)。分支 `feat/smart-tax-icons-1123`，检查点 `checkpoint/20261123-smart-tax-icons`，起点与源码回退均为 `c76ab12f7438454584ea7c2d1ea39e7fc996ac15`。智能算税四列入口以原生文字和 SVG 绘制，工资个税规划使用橙黄钱包。Qt 5.9 / MinGW 5.3 Release（business_engine、account_client）已编译。使用产品对象的 Windows 界面验证覆盖 24 项键盘进入与返回、4 列 6 行、200×76 和 300×114 逻辑尺寸及不同像素密度。实测记录与预览在本机 `paseo/artifacts/smart-tax-icons-1123`。
+
+下一步由协调整合本候选并在新完整包复验。当前安装包仍为 2.0.0.1123，源码 `1c51a5cc0571f00b017103be498d6fe94866103b`，完整目录清单 SHA256 `9be5f169f47f9cb219273bb0e1e708cc837522033e25ac86bc9f3f0f3b98c642`。本阶段尚待安装版和客户机验收。
+
+## 2026-11-24 侧栏字体与涨薪规划滚动（模块修复）
+
+[第四轮桌面修复 #155](https://github.com/jmgim6276-arch/caishui-suiyue/issues/155)。检查点 `checkpoint/20261124-sidebar-salary-raise`，基线及源码回退 `c76ab12f7438454584ea7c2d1ea39e7fc996ac15`，目标分支 `feat/desktop-windows-1123`。桌面 1123 安装包仍对应 `1c51a5cc0571f00b017103be498d6fe94866103b`，身份与入口见下节。
+
+侧栏两类入口共用字号、字重和选中颜色。报告中心、我的、智能算税与财税体检对应说明文字在普通窗口为 13px。涨薪规划将表单和结果需要的高度传给外层滚动区。Windows 生产配置编译成功，涨薪专用测试 17 项通过。Qt 125% 下，1248×720、760、828 三档均能点击测算与清空、滚到结果末尾并切页返回；650 高另有回归。旧版 720 高按钮可见区域为空，修复后为 145×32。前后对照图和日志在本机 paseo 的 `evidence/ui-font-salary-raise-1124/fix`。下一步由协调方整合并从新安装包复验。
+
+## 2026-11-24 算税字段源码原文悬停
+
+模块检查点 `checkpoint/20261124-source-hover`，源码起点与回退 `3fae9e72d3a2f70ceae6729e695d777104a93a91`（桌面 PR #221）。Windows 正式业务配置已编译，54 个算税场景、二级弹窗、显示原文和计算结果通过定向验收。473 处中有 10 处冲突或停用条件待确认，4 个重播动作随媒体模块 #154 集成。完整安装包沿用下方 1123 记录。下次在合入 #154 和本模块后运行 `source-hover-test --with-media` 并核对整包。[原文核对与暂缓明细](source-hover-1124.md) · [模块 #156](https://github.com/jmgim6276-arch/caishui-suiyue/issues/156)
+
 ## 2026-11-23 协调入口与后续小改动基线
 
 本轮继续由当前协调 Agent 对接，宿主会话投递地址为 `01a1f33a-b477-7e53-94a1-417fada019a9`（已与本地会话元数据核对）。模块交接请注明模块、起点提交、改动及验收结果。[协调任务 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95) · [本轮验收 #149](https://github.com/jmgim6276-arch/caishui-suiyue/issues/149)
@@ -12,6 +106,26 @@
 | 客户自动更新 | 11 月 23 日公网 stable 接口返回 2.0.0.1119。1123 完整包已交付本地，向客户发布更新仍待单独授权。 |
 
 **验收与未决项。** 已核对安装包哈希，打包时 6400 个文件及启动器健康检查通过。隔离环境的双窗口三种启动顺序通过；重新绑定本地账号测试 67 项通过，生产主机隔离库另验证两项。生产 Web、下载服务已启动，线上登录源码哈希与 `68099e7` 一致。客户真实账号释放后的再次登录、三个以上实际工作窗口仍待验收。桌面 #219、服务 #150 和 #151 在核对时均为开放草稿，交付代码提交对应的远端 CI 均记录为 failure。业务或发布变更另行授权。
+
+### 合同下载及智能算税说明动图模块
+
+模块检查点 `checkpoint/20261123-contract-previews-help-gifs`，起点及源码回退 `c76ab12f7438454584ea7c2d1ea39e7fc996ac15`。本机 1123 完整安装包继续采用上表的 `1c51a5c`。模块候选已编译，合同下载的 102 项展示图、五项说明动画、合同填写与另存已在 Qt 定向验收中通过。下一步由协调方将模块及外置首页包纳入下一轮安装包，复测安装后的相同入口。[模块交付及组装方法](contract-previews-help-gifs-1123.md)
+
+### 原版 GIF 与合同资料续做（11 月 24 日）
+
+检查点 `checkpoint/20261124-original-help`。模块基于合同与首页检查点 `3fae9e72d3a2f70ceae6729e695d777104a93a91`，源码回退同该提交，运行回退为 1123 完整包。Qt 5.9 / MinGW Release 业务版采用该基线的 6,444 文件候选和 44 张外置首页。独立验收目录为 `CaishuiDev/evidence/original-gifs-1124/candidate`，身份及运行前后凭证与其同级。第一批 32 处和全场景已接入口按控件复测。下一步由协调方与 #156 一起核对 28 个目前缺少独立入口的旧版业务素材，并复验整合版。[逐项原版对照、帧延时及入口](original-help-1124.md)
+
+### 算税说明栏与注销教程（11 月 25 日）
+
+模块检查点 `checkpoint/20261125-help-buttons`，源码起点及回退为 `394343107e31e0851c6fd177efc1a35ba16a1ecf`（#224）。按用户确认移除业务页额外的五个白色说明按钮。企业注销页在导入提示下方提供电子税局下载财务报表教程，原导入操作仍可选取本地文件。上轮 28 项中恢复 1 项，其余 27 项待确认。[动图逐项清单](original-help-missing-1125.md)
+
+候选使用 1123 Qt 5.9 / MinGW Release 业务版及 #224 全部资料，存放于 `CaishuiDev/evidence/original-help-buttons-1125/candidate`。可复跑测试为 `closureTutorialAndImport`、`sourceInfoDialog` 和 `originalHelpScenarioLinks`。下一步由协调方复验注销页双入口及说明栏移除，再与其他模块整合。运行回退可用 #224 独立候选。
+
+### 算税页面底部原版动图（11 月 25 日续）
+
+检查点 `checkpoint/20261125-original-help-links`，源码起点与回退为 `45b01040a61861b92c36c521c4c2c60b14de8a55`（#225）。股权所得、退休与养老金、股东出资、个体户与公司缴税对比、互联网平台劳务报酬五组业务资料共 27 项。页面底部按原题显示可换行的蓝色文字，企业注销教程继续位于导入提示下方。[28 项入口清单](original-help-missing-1125.md)
+
+模块候选与缩放验收记录位于 `CaishuiDev/evidence/original-help-links-1125`。可复跑 `originalHelpFooters`、`originalHelpScenarioLinks`、`originalHelpTemplateColors` 和 `closureTutorialAndImport`。下一步由协调方复验整合包。
 
 ## 2026-11-20 窗口恢复测试版 2.0.0.1121
 
@@ -865,15 +979,15 @@ Runtime pending:`checkpoint/20261027-report-center-word-feedback`，新完整候
 
 模块原验收结论不自动成为整合验收。云端CI实际failure，不记通过；新整合运行包、干净Windows、全部格式与原报告严格等价仍待验。
 
-## 新 Agent 恢复入口
+## 历史批次恢复说明
 
 1. 读取本页、[模块工作流](module-development-workflow.md)及Issue99最新回执，核对远端main、整合PR与检查点。新任务以合后已核验main固定SHA为起点；尚未取得合后回执时保留2030657历史基线，不猜测新SHA。
 2. 源码与运行包分别核对。报告、票据、注销独立模块包仍保留作证据/回退，不当作三模块组合包。
 3. 开工/交接执行文档门禁和流程测试；完整包首次/最后运行用独立固定source/manifest/EXE校验，不改清单消除漂移。
 
-## 直接协调与本轮队列核对
+## 历史批次联系方式
 
-当前协调真实threadId：`01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，已由环境及read_thread核实，登记于Issue95/PR150。旧协调`01a14461-d238-7520-8213-166ec1adb15f`仅追溯。本次整合同时把已验证新地址纳入版本入口，不再标接管待登记。
+该历史批次协调 threadId：`01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，已由环境及read_thread核实，登记于Issue95/PR150。旧协调`01a14461-d238-7520-8213-166ec1adb15f`仅追溯。本次整合同时把已验证新地址纳入版本入口，不再标接管待登记。
 
 任务Issue96（注销）、97（进销项）、98（报告）与99（整合）保存最新状态。共享修改先按模块工作流协调；已确认范围连续执行，不重复索批。通知用真实会话ID，GitHub评论本身不保证唤醒。
 
@@ -1428,15 +1542,15 @@ Runtime pending:`checkpoint/20261027-report-center-word-feedback`，新完整候
 
 模块原验收结论不自动成为整合验收。云端CI实际failure，不记通过；新整合运行包、干净Windows、全部格式与原报告严格等价仍待验。
 
-## 新 Agent 恢复入口
+## 历史批次恢复说明
 
 1. 读取本页、[模块工作流](module-development-workflow.md)及Issue99最新回执，核对远端main、整合PR与检查点。新任务以合后已核验main固定SHA为起点；尚未取得合后回执时保留2030657历史基线，不猜测新SHA。
 2. 源码与运行包分别核对。报告、票据、注销独立模块包仍保留作证据/回退，不当作三模块组合包。
 3. 开工/交接执行文档门禁和流程测试；完整包首次/最后运行用独立固定source/manifest/EXE校验，不改清单消除漂移。
 
-## 直接协调与本轮队列核对
+## 历史批次联系方式
 
-当前协调真实threadId：`01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，已由环境及read_thread核实，登记于Issue95/PR150。旧协调`01a14461-d238-7520-8213-166ec1adb15f`仅追溯。本次整合同时把已验证新地址纳入版本入口，不再标接管待登记。
+该历史批次协调 threadId：`01a157d5-3dae-77d0-a7fa-9a2c58db1c86`，已由环境及read_thread核实，登记于Issue95/PR150。旧协调`01a14461-d238-7520-8213-166ec1adb15f`仅追溯。本次整合同时把已验证新地址纳入版本入口，不再标接管待登记。
 
 任务Issue96（注销）、97（进销项）、98（报告）与99（整合）保存最新状态。共享修改先按模块工作流协调；已确认范围连续执行，不重复索批。通知用真实会话ID，GitHub评论本身不保证唤醒。
 

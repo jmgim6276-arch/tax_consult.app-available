@@ -12,6 +12,7 @@
         <file alias="check-off.svg">assets/deduction-items/check-off.svg</file>
     </qresource>
     <qresource prefix="/smart-tax">
+        <file alias="category-icons.svg">assets/smart-tax/category-icons.svg</file>
         <file alias="catalog-reference.jpg">assets/original-tax-cards/catalog-reference.jpg</file>
         <file alias="retirement-normal.png">assets/original-tax-cards/retirement-normal.png</file>
         <file alias="hover-salary.png">assets/original-tax-cards/hover-salary.png</file>
