@@ -1,4 +1,4 @@
-# 税参谋2.0 · 子 Agent 启动说明（1125 后续任务）
+# 税参谋2.0 · 子 Agent 启动说明（1126 交付后）
 
 你是本次任务的模块 Agent。我负责跨模块协调、统一验收和打包。先看用户随本文发来的任务；若只收到本文，发接入回执，等具体业务目标再改代码。
 
@@ -10,8 +10,8 @@ Codex 协调会话 threadId 为 `01a1f33a-b477-7e53-94a1-417fada019a9`。支持�
 
 ## 开工
 
-1. 桌面模块共用固定 Git 标签 `checkpoint/20261125-four-sessions-delivery`。1125 完整安装包的业务源码为 `1b0f2e6aa94a64ef4b3e150f61ca8266bca58611`，后续交接提交仅更新文档。服务端任务先核对对应服务仓库和 Issue 指定的基线。
-2. 本机协调工作区为 `C:\Users\22865\Documents\CaishuiDev\worktrees\integrated-release-1125`。在此只读核对。执行 `git fetch origin tag checkpoint/20261125-four-sessions-delivery`，再执行 `git rev-parse "checkpoint/20261125-four-sessions-delivery^{commit}"`，结果应为 1c61134beaa4bd51e35361ab6fa642c85e55b17d。从该标签为自己的任务创建独立分支和 worktree。已有未交付改动先保留，并向协调 Agent 报告。
+1. 桌面模块从固定交付标签 `checkpoint/20261126-contracts-remarks-1126-delivery` 起步，1126 完整安装包的业务源码为 `8e7a1e3a43e631239e35caae94db861eb3d02b57`。服务端任务在对应仓库核对 Issue 指定的基线。
+2. 协调工作区为 `C:\Users\22865\Documents\CaishuiDev\worktrees\integrated-release-1125`，供只读核对。执行 `git fetch origin tag checkpoint/20261126-contracts-remarks-1126-delivery`，再用 `git rev-parse "checkpoint/20261126-contracts-remarks-1126-delivery^{commit}"` 取得交付提交并写入开工回执。从该标签创建任务分支和独立 worktree，已有未交付改动保留，并向协调 Agent 报告。
 3. 在自己的 worktree 先读 `AGENTS.md`、`docs/current-version.md` 顶部、`docs/module-development-workflow.md` 及模块 Issue 最新要求。运行 `python scripts/check-development-workflow.py`。本机项目 Python 为 `C:\Users\22865\Documents\CaishuiDev\toolchains\Python311\python.exe`。
 4. **发开工回执**：“模块／Issue｜我的会话 ID｜起点 SHA、分支和 worktree｜本次要实现的用户行为｜拟改文件、共享依赖｜怎样验收”。改到主窗口、全局样式、构建或资源清单、公共接口前，在模块 Issue 写清具体位置和受影响模块，直投协调 Agent 确认归属。已确认的模块内工作可继续。
 

@@ -1,24 +1,40 @@
 # 当前版本与下次续做
 
-## 2026-11-26 · 1126 整合进行中
+## 2026-11-26 · 当前交付为税参谋2.0 完整版 2.0.0.1126
 
-完整客户端候选版本为 `2.0.0.1126`，构建源码检查点 `checkpoint/20261126-contracts-remarks-1126-source`。使用 Qt 5.9 / MinGW 5.3 Release，启用完整业务和账号模块，继续复用已固定的 1123 依赖及 44 张合同首页。候选需完成同构建的 150%/300% 验收、完整文件核验及最终 EXE 解包验证。交付及回退依据为下方 1125 完整包。
+桌面目录为“税参谋2.0-1126合同与备注整合版”，内有“税参谋2.0-完整安装包.exe”和“后台填写与测试说明.txt”。正式渠道标识为 `stable`，生产发布由管理员决定。交付时本机安装登记仍为 2.0.0.1125，可用于后续从旧版实测更新。
 
-用户已批准 [合同与动图 #157](https://github.com/jmgim6276-arch/caishui-suiyue/issues/157) 和 [字段备注 #158](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)。已按[本轮授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7183559796)先整合公共播放器 `50b4595` 和合同 `84fa0b9`，再整合备注 `eee103d`。整合检查点为 `checkpoint/20261126-integrate-157-158`。下一步为 Windows 联合验收及 1126 完整包核验；此前交付的完整包为 1125。
+| 身份 | 核对值 |
+| --- | --- |
+| 后台源码提交 | `8e7a1e3a43e631239e35caae94db861eb3d02b57` |
+| 构建源码检查点 | `checkpoint/20261126-contracts-remarks-1126-source` |
+| 安装包 | 423169181 字节，SHA256 `71ad7957376b9b59a3e1a6bee6bb96ed132f282fa9177c1f8785a11811288e3f` |
+| 运行清单 | 6444 项，SHA256 `f6f3b725f482b17313d224feaa1b7779ef702d84dd964a6c13e1fb4f457106c5` |
+| 主程序 | SHA256 `400fd5b838bee96d29c64196ef6e69ea64f3a72d46f528f31197d3804cda3c29` |
+
+[公共播放器 #228](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/228) 交接后，依次合入[合同和收据 #230](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/230)（`84fa0b9`）和[备注 #229](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/229)（`eee103d`）。完整包使用 Qt 5.9 / MinGW 5.3 Release，启用了业务引擎与账号客户端，沿用已固定的 1123 依赖和 44 张合同首页。[整合 PR #231](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/231) · [本轮授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7183559796)
+
+- Windows 150% 和 300% 均从业务入口验证合同填写、改参后重新测算、房租收据 1,010 元边界、车租实际月租、客户间隔离和主体跨重启复用。两档各导出 12 份 DOCX，11 种表单的表格结构与样本相符，Microsoft Word 16.0 实际打开了其中一套全部 12 份。
+- 备注在两档缩放下分别核对普通和最大化窗口，每组 54 个场景。年薪规划和个税测算真实问号都能播放收入组成 GIF，编辑与纯文字说明的行为符合审阅稿。税负率页纸笔与两处动画在整合后另行复验。
+- 完整运行目录与最终 EXE 的解包目录均在启动器健康检查前后逐项比对 6444 个文件，四轮通过。桌面分发副本 SHA256 与检查过的安装器一致。当前用户配置下的覆盖安装和从生产渠道下载升级留给用户实测。
+- 附加旧用例涉及老板页横向余量、切换场景的单位控件、车租结果框滚动及窗口边界。这些断言在 1125 对照中也失败。居间报告的补充测试补入安装包自带的图片目录后通过。固定像素位置的旧用例及其日志保留。GitHub 对构建源码的检查因付款或额度未启动，记录为 failure。
+- 证据目录为 `CaishuiDev/evidence/integrated-contracts-remarks-1126`。联合验收见 `final-joint-ui`、`final-feature-extra`、`final-docs-structure-*.json` 与 `final-word-verified.json`。完整包见 `sealed/artifact-identity.json` 及该目录的四份校验报告。旧版对照见 `baseline-legacy-extra`、`boss-before.txt` 和 `procurement-before.txt`。
+
+交付文档检查点为 `checkpoint/20261126-contracts-remarks-1126-delivery`，本条文档基于上述构建源码。源码回退点为 `checkpoint/20261125-four-sessions-delivery`，程序回退包为保留的 1125 完整安装包。下一步由用户试用桌面安装包，决定发布后核验 1125 客户端自动更新。
 
 ## 2026-11-26 · #158 算税字段备注
 
 模块检查点 `checkpoint/20261126-158-field-notes`，依赖及单模块回退点 `50b4595`（#157 公共播放器）。年薪规划和个税测算的收入问号播放原版 `gzzc.gif`。编辑纸笔保留编辑动作，老板领收入六行撤下旧问号和附加标记。采购两行五个选项、借款三个标题与地区及纳税人选项已逐项复验。[模块任务与验收记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)
 
-Windows 150% 和 300% 的普通、最大化窗口均跑过 54 个场景，15 张原反馈图各有四种窗口条件的对照。两处收入问号都从实际按钮打开 342 帧 GIF 并推进帧号。附加旧用例的老板页 23 像素横向滚动余量、采购切到借款后的全局单位框可见性断言，在 1125 基线同样复现。下一步由协调方按 #157 → #158 统一整合并验收安装包。
+Windows 150% 和 300% 的普通、最大化窗口均跑过 54 个场景，15 张原反馈图各有四种窗口条件的对照。两处收入问号都从实际按钮打开 342 帧 GIF 并推进帧号。附加旧用例的老板页 23 像素横向滚动余量、采购切到借款后的全局单位框可见性断言，在 1125 基线同样复现。本阶段交回后，协调方按 #157 → #158 完成整合，安装包结果见页首。
 
 [模块 PR #229](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/229) 的业务提交为 `346c830`，文档与整合分支对齐后的检查点为 `checkpoint/20261126-158-integration-ready`。
 
 ## 新 Agent 恢复入口
 
-2026-11-26 后续桌面任务使用 [子 Agent 启动说明](module-agent-start-20261126.md)。共同开发起点为 `checkpoint/20261125-four-sessions-delivery`（`1c61134beaa4bd51e35361ab6fa642c85e55b17d`）。任务 PR 发往 `integrate/four-sessions-1125`。安装包的构建源码及包身份见下节交付记录；本次文档检查点为 `checkpoint/20261126-module-agent-start`，文档回退到上述共同起点。
+新任务从交付检查点 `checkpoint/20261126-contracts-remarks-1126-delivery` 创建独立工作区，任务 PR 提交到 `integrate/four-sessions-1125`。程序源码、运行包和本机已安装版本见页首。[子 Agent 启动说明](module-agent-start-20261126.md)
 
-11 月 26 日复核，当前 Windows 用户安装登记和桌面快捷方式指向 `D:\Drivers\2.0.0.1125`，安装清单、主程序和桌面安装包的 SHA256 均与交付记录吻合。正式渠道仍返回 2.0.0.1119，客户侧升级待发布后验收。受影响的 1123 客户需一次手动过渡。
+1125 交付时核对过本机登记、桌面快捷方式、清单及安装包。当时正式渠道返回 2.0.0.1119。受退出更新问题影响的 1123 客户需一次手动过渡。
 
 ## 直接协调与本轮队列核对
 
