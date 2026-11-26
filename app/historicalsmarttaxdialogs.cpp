@@ -1117,7 +1117,7 @@ void Equity(const QMap<QString,double>& v, QStringList& m_strList, QString& erro
 }
 
 // qkpjddlg.cpp::Calc
-void InvoiceUplift(const QMap<QString,double>& v, QStringList& m_strList, QString& error)
+void InvoiceUplift(const QMap<QString,double>& v, QStringList& m_strList, QString& error, double* contractRate)
 {
 QString m_strAddSD;
 
@@ -1512,6 +1512,7 @@ QString m_strAddSD;
 
 
 
+    if(contractRate)*contractRate=m_strAddSD.toDouble();
 }
 
 // qjklxdlg.cpp::on_pushButton_calc_gr_clicked

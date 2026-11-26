@@ -50,7 +50,7 @@ public:
             "QPushButton{background:#FFFFFF;color:#1768B3;border:1px solid #8CB8ED;border-radius:4px;padding:4px 14px;font-size:14px;}"
             "QPushButton:disabled{color:#7B8590;border-color:#D6DCE3;}"
             "QPushButton[loanPrimary=\"true\"]{background:#1F6FEB;color:#FFFFFF;border-color:#1F6FEB;}"
-            "QPushButton[loanLink=\"true\"]{background:transparent;border:0;text-decoration:underline;padding:0;font-size:13px;}"
+            "QPushButton[loanLink=\"true\"]{background:transparent;border:0;font-weight:600;text-decoration:underline;padding:0;font-size:13px;}"
             "QTextBrowser{background:#F7FBFF;color:#164B82;border:1px solid #B8D3F2;padding:0;font-size:14px;}"
             "QToolButton{border:0;background:transparent;color:#1768B3;}"));
         m_root=new QVBoxLayout(this);m_root->setContentsMargins(0,0,0,0);m_root->setSpacing(5);
@@ -141,6 +141,7 @@ public:
         }
         return true;
     }
+    int SelectedSide() const {return m_selected;}
     void SelectSide(int side) { m_selected=side; }
     void Calculate(int side)
     {

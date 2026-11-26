@@ -77,7 +77,7 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
         "QPushButton:disabled{background:#F3F5F7;color:#7B8590;border-color:#D6DCE3;}"
         "QPushButton#reductionCalculate,QPushButton#reductionExport{background:#1F6FEB;color:white;border-color:#1F6FEB;}"
         "QPushButton#reductionCalculate:disabled,QPushButton#reductionExport:disabled{background:#E1E5EA;color:#596572;border-color:#D6DCE3;}"
-        "QPushButton#reductionFooter{border:0;background:transparent;text-decoration:underline;padding:2px;font-size:13px;}"
+        "QPushButton#reductionFooter{border:0;background:transparent;font-weight:600;text-decoration:underline;padding:2px;font-size:13px;}"
         "QPushButton#reductionFooter:disabled{color:#65717F;}"
         "QTableWidget{background:#F7FBFF;alternate-background-color:#EDF4FB;color:#163A5F;border:1px solid #C7D9EE;gridline-color:#C7D9EE;selection-background-color:#DDEBFA;selection-color:#163A5F;font-size:13px;}"
         "QHeaderView::section{background:#164B82;color:white;border:0;border-right:1px solid #C7D9EE;padding:4px 2px;font-size:13px;font-weight:600;}"

@@ -69,7 +69,12 @@ void TaxCostTest::references(){
 void TaxCostTest::animations(){
     for(int s=0;s<2;++s){QMovie movie(s?":/tax-cost/sdssfl.gif":":/tax-cost/zzssfl.gif");QVERIFY(movie.isValid());QCOMPARE(movie.frameCount(),s?108:112);for(int i=0;i<movie.frameCount();++i)QVERIFY(movie.jumpToFrame(i));}
     TaxCost::Panel panel;panel.SetActive(true);
-    for(int s=0;s<2;++s)for(int repeat=0;repeat<2;++repeat){QTimer::singleShot(20,&panel,[&](){auto dialog=panel.findChild<QDialog*>("taxCostMovieDialog");QVERIFY(dialog);dialog->reject();});panel.findChild<QPushButton*>(QString("taxCostMovie_%1").arg(s))->click();}
+    OriginalHelp::Install(&panel,[](){return true;});
+    for(int s=0;s<2;++s) {
+        panel.findChild<QPushButton*>(QString("taxCostMovie_%1").arg(s))->click();
+        auto dialog=panel.findChild<QDialog*>(s?"originalHelp_sdssfl":"originalHelp_zzssfl");
+        QVERIFY(dialog && dialog->isVisible());dialog->close();
+    }
 }
 void TaxCostTest::hostAndGeometry(){
     MainWindow window;auto nav=window.findChild<QListWidget*>("moduleList");QVERIFY(nav);int row=-1;for(int i=0;i<nav->count();++i)if(nav->item(i)->data(Qt::UserRole).toString()=="smart-tax")row=i;QVERIFY(row>=0);nav->setCurrentRow(row);

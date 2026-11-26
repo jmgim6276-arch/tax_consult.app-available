@@ -157,7 +157,7 @@ public:
         if(!link) {
             link=new QPushButton(title,m_referenceLinks);link->setObjectName("personalInvoiceReference_"+id);
             link->setProperty("resourceId",id);link->setCursor(Qt::PointingHandCursor);
-            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;padding:2px 0;font-size:12px;} QPushButton:disabled{color:#596572;text-decoration:none;} QPushButton:focus{border:1px solid #1768B3;}"));
+            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-weight:600;padding:2px 0;font-size:12px;} QPushButton:disabled{color:#596572;text-decoration:none;} QPushButton:focus{border:1px solid #1768B3;}"));
             m_referenceLayout->addWidget(link);
             connect(link,&QPushButton::clicked,this,[this,open](){if(m_active && Allowed())open();});
         }

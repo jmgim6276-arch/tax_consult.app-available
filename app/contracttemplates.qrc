@@ -1,1 +1,1 @@
-<RCC><qresource prefix="/contracts"><file alias="templates.json">contract-templates.json</file></qresource></RCC>
+<RCC><qresource prefix="/contracts"><file alias="templates.json">contract-templates.json</file><file alias="business.json">business-contracts.json</file></qresource></RCC>

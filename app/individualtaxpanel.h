@@ -49,7 +49,7 @@ public:
             "border-radius:3px;padding:3px 7px;font-size:14px;}"
             "QPushButton:hover{background:#125DA6;}QPushButton:focus{border:2px solid #4C8DD9;}"
             "QPushButton[article=\"true\"]{background:transparent;color:#1768B3;border:0;"
-            "text-decoration:underline;padding:0;font-size:12px;}"
+            "font-weight:600;text-decoration:underline;padding:0;font-size:12px;}"
             "QPushButton:disabled{background:#EAF0F6;color:#596572;border-color:#D3DDE7;}"
             "QPushButton[article=\"true\"]:disabled{background:transparent;color:#596572;}"
             "QPushButton[help=\"true\"]{background:white;color:#1768B3;padding:0;border:0;}"

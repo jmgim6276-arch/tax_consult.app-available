@@ -231,7 +231,7 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
     else if(id=="invoice-uplift") {
         if(v["general"]==1 && v["invoiceType"]>2) { r.error=QStringLiteral("一般纳税人请选择前三项 13%、9% 或 6% 发票。"); return true; }
         if(v["burden"]>=100 || v["supplierUplift"]>=100) { r.error=QStringLiteral("本模型的税负率、毛利率及采购加点须低于 100%。"); return true; }
-        InvoiceUplift(v,paragraphs,error);
+        InvoiceUplift(v,paragraphs,error,&r.invoiceUpliftPercent);
     } else if(id=="labor-net") LaborNet(v,paragraphs,error);
     else if(id=="personal-business") {
         if(v["assessed"]==1) v["costOrProfitRate"]=v["profitRate"];
