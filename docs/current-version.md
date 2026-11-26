@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-11-26 · 1126 整合进行中
+
+用户已批准 [合同与动图 #157](https://github.com/jmgim6276-arch/caishui-suiyue/issues/157) 和 [字段备注 #158](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)。开发与联合验收按[本轮授权](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7183559796)执行。公共播放器已固定到 `50b45956e5b34f2c603e3a8387d168f27c479007`。下一步由备注组接线，合同组继续完成表单。此阶段完整包仍见 1125 交付记录，整合源码检查点为 `checkpoint/20261126-integrate-157-help`。
+
 ## 新 Agent 恢复入口
 
 2026-11-26 后续桌面任务使用 [子 Agent 启动说明](module-agent-start-20261126.md)。共同开发起点为 `checkpoint/20261125-four-sessions-delivery`（`1c61134beaa4bd51e35361ab6fa642c85e55b17d`）。任务 PR 发往 `integrate/four-sessions-1125`。安装包的构建源码及包身份见下节交付记录；本次文档检查点为 `checkpoint/20261126-module-agent-start`，文档回退到上述共同起点。
@@ -9,6 +13,10 @@
 ## 直接协调与本轮队列核对
 
 协调会话为 `01a1f33a-b477-7e53-94a1-417fada019a9`，已通过宿主会话 ID 和线程读取核实。[子 Agent 启动说明](module-agent-start-20261126.md)列明直投方法、共享文件认领及回执格式。[协调 Issue #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95) 留存交接记录。下一步由用户指定模块任务，子 Agent 按具体任务接入。
+
+## 2026-11-26 · #157 公共播放器与资料入口
+
+模块检查点 `checkpoint/20261126-157-help`，基线及回退 `1c61134`。字段备注按钮在创建时调用一次 `OriginalHelp::BindIcon(button, "gzzc")`，保留按钮现有样式和提示；已有点击回调可调用 `OpenLibraryArticle("original:gzzc")`。小规模增值税说明依据截图 105016 分两段呈现，随 Qt 资源编译。合同表单继续在 #157 分支实施。安装包由协调组整合。
 
 ## 2026-11-25 当前交付 · 税参谋2.0 / 2.0.0.1125
 

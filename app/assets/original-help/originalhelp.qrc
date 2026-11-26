@@ -128,5 +128,6 @@
     <file>note.png</file>
     <file>question.png</file>
     <file>catalog.json</file>
+    <file alias="xgmzzssl-reference.gif">xgmzzssl-reference.gif</file>
   </qresource>
 </RCC>

@@ -2,6 +2,7 @@
 #include <QTextBrowser>
 #include <functional>
 class QPushButton;
+class QAbstractButton;
 class QWidget;
 
 namespace OriginalHelp {
@@ -10,6 +11,9 @@ using Document = std::function<void(const QString&, QWidget*)>;
 void Install(QWidget* scope, const Permission& allowed, const Document& document = {});
 bool Available(const QString& id);
 void Bind(QPushButton* button, const QString& id);
+// Attach an existing field icon without changing its label, colour or tooltip.
+void BindIcon(QAbstractButton* button, const QString& id);
+void StyleLink(QPushButton* button);
 class Footer : public QTextBrowser
 {
 public:

@@ -143,7 +143,7 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
         if(path.isEmpty())return;if(QFileInfo(path).suffix().isEmpty())path+=selected.startsWith("CSV")?".csv":".html";QString error;
         m_status->setText(SaveResult(path,&error)?QStringLiteral("测算结果已完整导出。"):QStringLiteral("导出失败：")+error);
     });
-    Invalidate(QStringLiteral("请录入所有股东信息后测算。底部三项说明资料尚未提供。"));Refresh();
+    Invalidate(QString());Refresh();
 }
 
 CapitalReductionPanel::~CapitalReductionPanel() {if(m_calculation)m_calculation->wait();if(m_import)m_import->wait();}

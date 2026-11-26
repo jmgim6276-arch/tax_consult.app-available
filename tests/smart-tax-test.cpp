@@ -1393,13 +1393,12 @@ void SmartTaxTest::intermediaryCompleteResults()
     QCOMPARE(workspace->findChild<QLineEdit*>("smartTaxInput_gross")->text(),input);
     QVERIFY(workspace->ResultHtml().isEmpty());
     auto help=workspace->findChild<QPushButton*>("intermediaryCompliance");QVERIFY(help);help->click();QTest::qWait(30);
-    auto popup=workspace->findChild<QDialog*>("intermediaryHelpDialog");QVERIFY(popup && popup->isVisible());
-    QVERIFY(popup->property("animationReady").toBool());
-    auto play=popup->findChild<QPushButton*>("intermediaryHelpPlay");QVERIFY(play);play->click();QTest::qWait(50);
-    auto movie=popup->findChild<QMovie*>("intermediaryHelpMovie");QVERIFY(movie);QCOMPARE(movie->state(),QMovie::Running);
-    play->click();QCOMPARE(movie->state(),QMovie::Paused);
+    auto popup=workspace->findChild<QDialog*>("originalHelp_jjfhg");QVERIFY(popup && popup->isVisible());
+    auto movie=popup->findChild<QMovie*>("originalHelpMovie");QVERIFY(movie && movie->isValid());
+    QTRY_VERIFY(movie->currentFrameNumber()>0);
+    QVERIFY(!popup->findChild<QPushButton*>("intermediaryHelpPlay"));
     QVERIFY(workspace->OpenScenario("individual-fixed"));QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
-    QVERIFY(!workspace->findChild<QDialog*>("intermediaryHelpDialog"));
+    QVERIFY(!workspace->findChild<QDialog*>("originalHelp_jjfhg"));
 }
 
 void SmartTaxTest::intermediarySocialDialog()
@@ -1836,7 +1835,7 @@ void SmartTaxTest::originalHelpResources()
             else { QVERIFY(!spot.toObject().value("tip").toString().isEmpty()); ++notes; }
         }
     }
-    QCOMPARE(gifs,126); QCOMPARE(staticGifs,4); QCOMPARE(illustrations,3);
+    QCOMPARE(gifs,127); QCOMPARE(staticGifs,4); QCOMPARE(illustrations,3);
     QVERIFY(notes>40); QVERIFY(documents>=20);
 }
 
@@ -3204,10 +3203,9 @@ void SmartTaxTest::recordingFooterLinks()
         if(i>0) {
             QVERIFY(links[i]->isEnabled());
             links[i]->click();
-            auto help=workspace->findChild<QDialog*>("intermediaryHelpDialog");
-            QVERIFY(help && help->isVisible() && help->property("animationReady").toBool());
-            auto movie=help->findChild<QMovie*>("intermediaryHelpMovie");QVERIFY(movie);
             const QStringList topics={QString(),"jjfhf","jjfbl","dejjf","jjfgsjs"};
+            auto help=workspace->findChild<QDialog*>("originalHelp_"+topics[i]);QVERIFY(help && help->isVisible());
+            auto movie=help->findChild<QMovie*>("originalHelpMovie");QVERIFY(movie && movie->isValid());
             QVERIFY(movie->fileName().replace('\\','/').endsWith("/"+topics[i]+".gif"));
             help->close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
         }
@@ -5879,41 +5877,24 @@ void SmartTaxTest::severanceViewportAndCapture()
 
 void SmartTaxTest::severanceHelpPlayback()
 {
-    const QString data=QFINDTESTDATA("../app/assets/severance/provenance.json");QVERIFY(!data.isEmpty());
-    qputenv("SYY_SEVERANCE_HELP_PATH",QFile::encodeName(QFileInfo(data).absolutePath()));
-    MainWindow window;window.resize(1248,828);window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
-    QVERIFY(workspace->OpenScenario("severance"));
-    const QString captures=QString::fromLocal8Bit(qgetenv("SYY_CAPTURE_SEVERANCE"));
-    for(int topic=0;topic<4;++topic) {
-        auto link=workspace->findChild<QPushButton*>("severanceHelp_"+QString::number(topic));QVERIFY(link);QVERIFY(link->isEnabled());link->click();
-        QTest::qWait(20);auto dialog=workspace->findChild<QDialog*>("severanceHelpDialog");QVERIFY(dialog);QVERIFY(dialog->property("animationReady").toBool());
-        auto play=dialog->findChild<QPushButton*>("severanceHelpPlay");QVERIFY(play);play->click();
-        auto movie=dialog->findChild<QMovie*>("severanceOriginalMovie");
-        const QList<int> originalFrameCounts={256,69,143,213};
-        if(topic<4){QVERIFY(movie);QVERIFY(movie->isValid());QCOMPARE(movie->frameCount(),originalFrameCounts.value(topic));QCOMPARE(movie->state(),QMovie::Running);}
-        play->click();if(movie)QCOMPARE(movie->state(),QMovie::Paused);
-        const int before=movie?movie->currentFrameNumber():dialog->property("currentStep").toInt();
-        dialog->findChild<QPushButton*>("severanceHelpNext")->click();
-        QCOMPARE(movie?movie->currentFrameNumber():dialog->property("currentStep").toInt(),before+1);
-        dialog->findChild<QPushButton*>("severanceHelpRestart")->click();
-        if(movie)QCOMPARE(movie->state(),QMovie::Running);else QCOMPARE(dialog->property("currentStep").toInt(),0);
-        if(movie) {
-            const int last=movie->frameCount()-1;
-            connect(movie,&QMovie::frameChanged,dialog,[movie,last,play](int frame){if(frame==last)play->click();});
-            movie->setSpeed(1000);movie->start();
-            QTRY_COMPARE_WITH_TIMEOUT(movie->currentFrameNumber(),last,10000);
-            QCOMPARE(movie->state(),QMovie::Paused);QTest::qWait(20);
+    SmartTaxWorkspace workspace; workspace.show();
+    QVERIFY(workspace.OpenScenario("severance"));
+    const QStringList assets={"bcjmgs","norn1","ldhtdq","nobc","bsrgz","kgbh"};
+    for(int i=0;i<assets.size();++i) {
+        auto entry=workspace.findChild<QPushButton*>("severanceHelp_"+QString::number(i));
+        QVERIFY(entry && entry->isEnabled());entry->click();
+        auto dialog=workspace.findChild<QDialog*>("originalHelp_"+assets[i]);QVERIFY(dialog && dialog->isVisible());
+        auto movie=dialog->findChild<QMovie*>("originalHelpMovie");
+        if(i<4) {
+            QVERIFY(movie && movie->isValid());
+            QTRY_VERIFY(movie->currentFrameNumber()>0);
+        } else {
+            QVERIFY(!movie);
+            QVERIFY(dialog->findChild<QWidget*>("originalHelpCanvas")->isVisible());
         }
-        if(!captures.isEmpty()) {
-            QVERIFY(dialog->grab().save(captures+QString("/severance-help-%1.png").arg(topic)));
-        }
-        dialog->findChild<QPushButton*>("severanceHelpClose")->click();QTest::qWait(20);
-        QVERIFY(!workspace->findChild<QDialog*>("severanceHelpDialog"));
+        QVERIFY(!dialog->findChild<QPushButton*>("severanceHelpNext"));
+        dialog->close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
     }
-    qputenv("SYY_SEVERANCE_HELP_PATH","C:/missing-severance-test-assets");
-    auto missing=new SeveranceUi::HelpDialog(0,workspace);QVERIFY(missing->property("animationReady").toBool());
-    QVERIFY(missing->findChild<QPushButton*>("severanceHelpPlay")->isEnabled());delete missing;
-    qunsetenv("SYY_SEVERANCE_HELP_PATH");
 }
 
 void SmartTaxTest::severanceUserFeedback20261013()

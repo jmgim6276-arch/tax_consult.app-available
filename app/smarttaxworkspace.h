@@ -197,7 +197,6 @@ private:
     void UpdateIncomeFormsResultGeometry();
     void UpdateIntermediaryResultGeometry();
     void OpenIntermediaryDeductionItems();
-    void OpenIntermediaryHelp(const QString& topic,const QString& title);
     DeductionSnapshot m_intermediaryDeductions;
     SocialContributionRules m_intermediarySocialRules;
     bool m_intermediaryReportReady = false;
