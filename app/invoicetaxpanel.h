@@ -55,7 +55,7 @@ public:
             "QPushButton:hover{background:#125DA6;}QPushButton:focus{border:2px solid #4C8DD9;}"
             "QPushButton:disabled{background:#EAF0F6;color:#596572;border-color:#D3DDE7;}"
             "QPushButton[invoiceLink=\"true\"]{background:transparent;color:#1768B3;border:0;"
-            "padding:0;text-decoration:underline;font-size:13px;}"
+            "padding:0;font-weight:600;text-decoration:underline;font-size:13px;}"
             "QPushButton#invoiceTaxClear{background:#EEF5FC;color:#1768B3;border-color:#C7D9EE;}"
             "QPushButton[invoiceHelp=\"true\"]{background:transparent;color:#1768B3;"
             "border:1px solid #C7D9EE;border-radius:9px;padding:0;min-height:17px;max-height:17px;"

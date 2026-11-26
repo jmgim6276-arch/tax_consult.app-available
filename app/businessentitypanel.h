@@ -156,7 +156,7 @@ public:
             "QPushButton:disabled{color:#7B8590;border-color:#D6DCE3;}"
             "QPushButton#entityCalculate{color:white;background:#1F6FEB;border-color:#1F6FEB;font-weight:600;}"
             "QPushButton#entityCalculate:disabled{background:#E1E5EA;color:#7B8590;border-color:#D6DCE3;}"
-            "QPushButton[entityLink=\"true\"]{background:transparent;border:0;padding:2px;font-size:13px;text-decoration:underline;}"
+            "QPushButton[entityLink=\"true\"]{background:transparent;border:0;padding:2px;font-size:13px;font-weight:600;text-decoration:underline;}"
             "QTextBrowser{color:#163A5F;background:white;border:1px solid #C7D9EE;}"));
         auto root=new QVBoxLayout(this);root->setContentsMargins(0,0,0,0);root->setSpacing(10);
         auto title=new QLabel(QStringLiteral("个人创业应该选择哪种经营主体类型？以及相应的优劣势分析"),this);

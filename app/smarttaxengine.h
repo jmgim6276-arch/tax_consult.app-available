@@ -76,6 +76,7 @@ struct SmartTaxResult
     QStringList recordNames;
     QString reportHtml; // Full historical report; empty for numerical scenarios.
     QString detailHtml; // Original active calculation explanation, including all branches.
+    double invoiceUpliftPercent = 0; // Same rounded rate shown by the historical calculator.
     QString contributionRegion;
     int contributionVersion = 0;
     int deductionVersion = 0;

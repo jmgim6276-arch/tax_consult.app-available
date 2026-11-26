@@ -166,7 +166,7 @@ public:
             {QStringLiteral("工资发放波动太大有问题吗？"),QStringLiteral("gzbdd")}};
         for(const auto& article:articles) {
             auto link=new QPushButton(article.first,this);link->setObjectName("bonusArticleLink");link->setProperty("resourceId",article.second);
-            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;font-size:12px;padding:0;min-height:24px;text-decoration:underline;}"
+            link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;font-size:12px;padding:0;min-height:24px;font-weight:600;text-decoration:underline;}"
                 "QPushButton:disabled{color:#526D88;text-decoration:none;}QPushButton:focus{border:1px solid #1768B3;}"));
             links->addWidget(link);OriginalHelp::Bind(link,article.second);
         }

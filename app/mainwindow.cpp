@@ -725,7 +725,7 @@ void MainWindow::UpdateSidebarResources(const QString& scenarioId)
         link->setFocusPolicy(Qt::StrongFocus);
         link->setToolTip(article.first);
         link->setStyleSheet(QStringLiteral("QPushButton#sidebarResourceLink{background:transparent;border:0;"
-            "color:#17569C;text-align:left;text-decoration:underline;font-size:%1px;padding:0 3px;}"
+            "color:#1768B3;text-align:left;font-weight:600;text-decoration:underline;font-size:%1px;padding:0 3px;}"
             "QPushButton#sidebarResourceLink:disabled{color:#667B91;text-decoration:none;}"
             "QPushButton#sidebarResourceLink:focus{border:1px solid #1768B3;}")
             .arg(article.first.size()>=14?11:12));

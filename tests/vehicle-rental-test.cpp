@@ -62,13 +62,18 @@ void VehicleRentalTest::contractEntry()
     MainWindow window;window.resize(1248,828);window.show();
     auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace->OpenScenario("vehicle-rental"));
     const auto links=workspace->findChildren<QPushButton*>("vehicleRentalLink");QCOMPARE(links.size(),5);
-    QPushButton* contract=nullptr;int enabled=0;
-    for(auto link:links){if(link->isEnabled())++enabled;if(link->property("resourceId").toString()=="doc-22fa5d5d8e1b6bb6")contract=link;}
-    QCOMPARE(enabled,3);QVERIFY(contract);QVERIFY(contract->isEnabled());
-    VehicleRentalUrlRecorder recorder;QDesktopServices::setUrlHandler("file",&recorder,"Capture");
-    contract->click();QDesktopServices::unsetUrlHandler("file");
-    QVERIFY(recorder.opened.isLocalFile());QVERIFY(QFileInfo::exists(recorder.opened.toLocalFile()));
-    QVERIFY(recorder.opened.toLocalFile().endsWith(QStringLiteral("/templates/租车协议.docx")));
+    QPushButton* contract=nullptr;
+    for(auto link:links)if(link->property("businessDocument").toString()=="zcht")contract=link;
+    QVERIFY(contract);QVERIFY(!contract->isEnabled());
+    workspace->findChild<QLineEdit*>("smartTaxInput_rent")->setText("600");
+    workspace->findChild<QLineEdit*>("smartTaxInput_months")->setText("2");
+    workspace->findChild<QPushButton*>("primaryButton")->click();QTRY_VERIFY(contract->isEnabled());
+    bool opened=false;QTimer::singleShot(0,[&](){
+        if(auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget())){
+            opened=dialog->objectName()=="businessContract_zcht";dialog->reject();
+        }
+    });contract->click();QVERIFY(opened);
+
 }
 
 void VehicleRentalTest::modalTransaction()

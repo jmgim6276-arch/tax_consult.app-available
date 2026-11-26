@@ -143,7 +143,7 @@ public:
             if (entry.second.startsWith("original:")) button->setProperty("originalHelpId",entry.second.mid(9));
             button->setProperty("resourceId",entry.second);button->setEnabled(available(entry.second));
             button->setStyleSheet(QStringLiteral("QPushButton{color:#1768B3;background:transparent;border:0;padding:2px 0;"
-                "min-height:0;font-size:13px;text-decoration:underline;}QPushButton:disabled{color:#526D88;}"));
+                "min-height:0;font-size:13px;font-weight:600;text-decoration:underline;}QPushButton:disabled{color:#526D88;}"));
             button->setCursor(Qt::PointingHandCursor);
             connect(button,&QPushButton::clicked,this,[open,entry](){open(entry.second);});links->addWidget(button);
         }

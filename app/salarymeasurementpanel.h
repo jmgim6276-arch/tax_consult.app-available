@@ -66,7 +66,7 @@ public:
             "QPushButton:focus{border:2px solid #4C8DD9;}"
             "QPushButton#salaryClearResults{background:white;color:#1768B3;border:1px solid #C7D9EE;}"
             "QPushButton#salaryArticle{background:transparent;color:#1768B3;border:0;"
-            "text-decoration:underline;padding:0;font-size:13px;}"
+            "font-weight:600;text-decoration:underline;padding:0;font-size:13px;}"
             "QPushButton:disabled{background:#EAF0F6;color:#596572;border-color:#D3DDE7;}"
             "QPushButton#salaryArticle:disabled{background:transparent;color:#596572;}"
             "QToolButton{background:transparent;border:0;padding:0;}"));
@@ -127,7 +127,7 @@ public:
         auto wageButton=new QPushButton(QStringLiteral("工资单独计税个税测算"),wageActions);wageButton->setObjectName("salaryCalculateWage");
         wageActionLayout->addWidget(wageButton);wageActionLayout->addWidget(Article(QStringLiteral("工资个税如何计算"),"gzss",wageActions));
         m_monthTable=new QPushButton(QStringLiteral("查看逐月缴税情况"),wageActions);m_monthTable->setObjectName("salaryMonthlyDetails");
-        m_monthTable->setStyleSheet(QStringLiteral("background:transparent;color:#1768B3;border:0;text-decoration:underline;padding:0;font-size:13px;"));
+        m_monthTable->setStyleSheet(QStringLiteral("background:transparent;color:#1768B3;border:0;font-weight:600;text-decoration:underline;padding:0;font-size:13px;"));
         m_monthTable->setEnabled(false);wageActionLayout->addWidget(m_monthTable);wageArea->addWidget(wageActions);
         m_wageBrowser=Result("salaryWageResult",92);wageArea->addWidget(m_wageBrowser,1);root->addLayout(wageArea);
         root->addWidget(Divider());

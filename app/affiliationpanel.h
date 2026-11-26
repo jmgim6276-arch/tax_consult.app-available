@@ -65,8 +65,7 @@ public:
             "QPushButton:hover{background:#E8F1FF;}QPushButton:focus{border:1px solid #1F6FEB;}"
             "QPushButton#affiliationCalculate{background:#1F6FEB;color:white;border-color:#1F6FEB;}"
             "QPushButton#affiliationCalculate:hover{background:#195FC9;}"
-            "QPushButton:disabled{background:#EEF2F6;color:#596572;border-color:#D3DDE7;}"
-            "QPushButton[helpLink=true]{border:0;text-decoration:underline;padding:0 8px;}"));
+            "QPushButton:disabled{background:#EEF2F6;color:#596572;border-color:#D3DDE7;}"));
         for(const auto& scenario:SmartTaxEngine::Scenarios())if(scenario.id=="affiliation")m_scenario=scenario;
         auto root=new QVBoxLayout(this);root->setContentsMargins(16,8,16,8);root->setSpacing(8);
         auto title=new QLabel(QStringLiteral("建筑业挂靠算税"),this);

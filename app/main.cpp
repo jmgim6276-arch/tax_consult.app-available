@@ -21,6 +21,11 @@
 #endif
 
 #include <QApplication>
+#include "desktopbuttontranslator.h"
+#include <QLocale>
+
+
+
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFont>
@@ -37,7 +42,10 @@ int main(int argc, char* argv[])
 {
     DesktopDisplayPolicy::Initialize();
 
+    if(!QLocale::system().uiLanguages().value(0).startsWith("zh",Qt::CaseInsensitive))QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication application(argc, argv);
+    DesktopButtonTranslator buttonTranslator;
+    application.installTranslator(&buttonTranslator);
     DesktopDisplayPolicy::AfterApplication();
     DesktopDisplayPolicy::MonitorChanges monitorChanges(&application);
     AdaptiveWindow::Policy displayPolicy(&application);

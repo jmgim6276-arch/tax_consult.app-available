@@ -162,6 +162,7 @@ private:
     QMargins m_capitalMargins;
     int m_capitalSpacing = 0;
     void UpdateInvoiceUpliftGeometry();
+    void FitDocumentPageHeight();
     void OpenInvoiceUpliftMargin();
     void OpenInvoiceUpliftVat();
     Qt::ScrollBarPolicy m_invoiceResultVertical = Qt::ScrollBarAsNeeded;
@@ -326,6 +327,14 @@ private:
     QString m_runningScenarioId;
     SmartTaxRequest::Unit m_currentUnit;
     QString m_resultHtml;
+    QVariantMap m_documentResult;
+    QString m_documentScenario;
+    quint64 m_documentRevision=0;
+    void BindBusinessDocument(QPushButton* button,const QString& kind);
+    void RefreshBusinessDocuments();
+    void OpenBusinessDocument(const QString& kind);
+    void SetBusinessResult(const SmartTaxResult& result);
+
     int m_annualResultWidth = 0;
     QLabel* m_bossElapsed = nullptr;
     QElapsedTimer m_bossTimer;

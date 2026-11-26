@@ -207,8 +207,7 @@ inline void ShowOriginalNotes(const QString& title,const QList<int>& indices,QWi
     layout->addWidget(close);dialog.exec();
 }
 
-inline QList<QPushButton*> FooterLinks(QWidget* parent,QPushButton* contractAction,
-    const std::function<bool()>& canRead)
+inline QList<QPushButton*> FooterLinks(QWidget* parent)
 {
     const QStringList titles={QStringLiteral("生成开票加点合同"),QStringLiteral("3种企业属性的不同"),
         QStringLiteral("增值税税负率计算方法"),QStringLiteral("毛利率计算方法"),
@@ -223,12 +222,7 @@ inline QList<QPushButton*> FooterLinks(QWidget* parent,QPushButton* contractActi
             "font-size:14px;font-weight:600;padding:0;min-height:0;min-width:0;}"
             "QPushButton:disabled{color:#526D88;text-decoration:none;}"
             "QPushButton:focus{border:1px solid #1768B3;}"));
-        if(index==0) {
-            link->setEnabled(contractAction && contractAction->isEnabled());
-            link->setToolTip(link->isEnabled()?QStringLiteral("填写现有开票加点销售合同"):
-                QStringLiteral("当前资料包缺少开票加点合同模板"));
-            if(contractAction)QObject::connect(link,&QPushButton::clicked,contractAction,&QPushButton::click);
-        } else {
+        if(index!=0) {
             const QStringList assets={"qysx","zzssfl","mlljs","ybrvsxgm"};
             OriginalHelp::Bind(link,assets.at(index-1));
         }
