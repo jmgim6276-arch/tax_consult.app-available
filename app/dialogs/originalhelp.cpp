@@ -99,7 +99,7 @@ public:
                 button->setProperty("documentId",doc);
                 button->setAccessibleName(spot.value("label").toString());
                 button->setCursor(Qt::PointingHandCursor);
-                button->setStyleSheet("QPushButton{color:#1768B3;border:0;background:transparent;text-decoration:underline;text-align:left;padding:0;}");
+                button->setStyleSheet("QPushButton{color:#1768B3;border:0;background:transparent;text-decoration:underline;font-weight:600;text-align:left;padding:0;}");
                 connect(button, &QPushButton::clicked, this, [openDocument,doc,button] { if (openDocument) openDocument(doc,button->window()); });
             } else {
                 const bool question = spot.value("label").toString() == "?";
@@ -115,7 +115,7 @@ public:
             }
             spots.append({button, QRectF(rect[0].toDouble(),rect[1].toDouble(),rect[2].toDouble(),rect[3].toDouble())});
         }
-        if (movie && row.value("replay").toString()=="corner") {
+        if (movie && row.contains("replay")) {
             cornerReplay = new QPushButton(this);
             cornerReplay->setObjectName("originalHelpReplay");
             cornerReplay->setAutoDefault(false);
@@ -209,17 +209,28 @@ bool OriginalHelp::Available(const QString& id)
     return !path.isEmpty() && QFile::exists(path);
 }
 
-void OriginalHelp::Bind(QPushButton* button, const QString& id)
+void OriginalHelp::BindIcon(QAbstractButton* button, const QString& id)
 {
-    button->setProperty("originalHelpId",id);
+    button->setProperty("originalHelpId", id);
     button->setEnabled(Available(id));
-    button->setToolTip(Catalog().value(id).value("title").toString());
-    button->setAccessibleDescription(button->toolTip());
-    button->setCursor(Qt::PointingHandCursor);
+    QObject::connect(button, &QAbstractButton::clicked, button, [button,id] { Open(id,button); });
+}
+
+void OriginalHelp::StyleLink(QPushButton* button)
+{
     QString style = button->styleSheet();
     if (!style.isEmpty() && !style.contains('{')) style = "QPushButton{" + style + "}";
-    button->setStyleSheet(style + QStringLiteral(" QPushButton:enabled{color:#1768B3;text-decoration:underline;}"));
-    QObject::connect(button,&QPushButton::clicked,button,[button,id] { Open(id,button); });
+    button->setCursor(Qt::PointingHandCursor);
+    button->setStyleSheet(style + QStringLiteral(" QPushButton:enabled{background:transparent;border:0;color:#1768B3;"
+                                                 "font-weight:600;text-decoration:underline;}"));
+}
+
+void OriginalHelp::Bind(QPushButton* button, const QString& id)
+{
+    BindIcon(button,id);
+    button->setToolTip(Catalog().value(id).value("title").toString());
+    button->setAccessibleDescription(button->toolTip());
+    StyleLink(button);
 }
 
 OriginalHelp::Footer::Footer(QWidget* parent) : QTextBrowser(parent)
@@ -236,6 +247,7 @@ OriginalHelp::Footer::Footer(QWidget* parent) : QTextBrowser(parent)
     setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
     QFont linkFont(QStringLiteral("Microsoft YaHei UI"));
     linkFont.setPixelSize(13);
+    linkFont.setWeight(QFont::DemiBold);
     setFont(linkFont);
     document()->setDocumentMargin(5);
     connect(document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged,
@@ -268,8 +280,11 @@ void OriginalHelp::Footer::ArrangeTitles()
     QTextCharFormat link;
     link.setAnchor(true);
     link.setFontUnderline(true);
+    link.setFontWeight(QFont::DemiBold);
     link.setForeground(QColor("#1768B3"));
-    const QFontMetricsF metrics(document()->defaultFont());
+    QFont measured=document()->defaultFont();
+    measured.setWeight(QFont::DemiBold);
+    const QFontMetricsF metrics(measured);
     const QString space(2, QChar(0x3000));
     const qreal gap = metrics.width(space);
     qreal used = 0;
@@ -373,13 +388,6 @@ void OriginalHelp::Open(const QString& id, QWidget* parent)
             QObject::connect(movie,&QMovie::stateChanged,pause,[pause](QMovie::MovieState state) {
                 pause->setText(state == QMovie::Running ? QStringLiteral("暂停") : QStringLiteral("继续"));
             });
-        }
-        QPushButton* replay = nullptr;
-        if (row.value("replay").toString()=="transport") {
-            replay = actions->addButton(QStringLiteral("重新播放"),QDialogButtonBox::ActionRole);
-            replay->setObjectName("originalHelpReplay");
-            replay->setToolTip(QStringLiteral("点击刷新以下示意动画"));
-            QObject::connect(replay,&QPushButton::clicked,movie,[movie] { movie->stop(); movie->start(); });
         }
         const int lastFrame = canvas->frames-1;
         if (row.contains("replay") || !row.value("spots").toArray().isEmpty()) {

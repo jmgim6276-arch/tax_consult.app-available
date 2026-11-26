@@ -41,41 +41,6 @@ inline bool FitResult(QTextBrowser* browser,QString original)
     return fits;
 }
 
-class HelpDialog : public QDialog {
-public:
-    HelpDialog(const QString& topic,const QString& title,QWidget* parent):QDialog(parent)
-    {
-        setObjectName("intermediaryHelpDialog");setAttribute(Qt::WA_DeleteOnClose);setWindowTitle(title);
-        auto root=new QVBoxLayout(this);
-        auto image=new QLabel(this);image->setObjectName("intermediaryHelpImage");image->setAlignment(Qt::AlignCenter);
-        const QString legacy = QDir(IntermediaryReport::AssetDirectory()).filePath(topic+".gif");
-        const QString bundled = QFile::exists(legacy) ? legacy : ":/original-help/"+topic+".gif";
-        auto movie=new QMovie(ContentCatalog::Path("animation-intermediary-"+topic,bundled),QByteArray(),this);
-        movie->setObjectName("intermediaryHelpMovie");
-        const bool ready=movie->isValid();setProperty("animationReady",ready);
-        if(ready) {
-            movie->jumpToFrame(0);QSize size=movie->currentImage().size();size.scale(QSize(950,560),Qt::KeepAspectRatio);
-            movie->setScaledSize(size);image->setFixedSize(size);image->setMovie(movie);
-        } else image->setText(QStringLiteral("原版说明资源缺失，请使用完整运行包。"));
-        root->addWidget(image);
-        auto controls=new QHBoxLayout;
-        auto play=new QPushButton(QStringLiteral("播放"),this);play->setObjectName("intermediaryHelpPlay");
-        auto restart=new QPushButton(QStringLiteral("从头播放"),this);restart->setObjectName("intermediaryHelpRestart");
-        auto next=new QPushButton(QStringLiteral("下一帧"),this);next->setObjectName("intermediaryHelpNext");
-        auto close=new QPushButton(QStringLiteral("关闭"),this);
-        for(auto button:{play,restart,next}) {button->setEnabled(ready);controls->addWidget(button);}
-        controls->addStretch();controls->addWidget(close);root->addLayout(controls);
-        connect(play,&QPushButton::clicked,this,[movie,play](){
-            if(movie->state()==QMovie::Running){movie->setPaused(true);play->setText(QStringLiteral("播放"));}
-            else {movie->start();movie->setPaused(false);play->setText(QStringLiteral("暂停"));}
-        });
-        connect(restart,&QPushButton::clicked,this,[movie,play](){movie->stop();movie->start();play->setText(QStringLiteral("暂停"));});
-        connect(next,&QPushButton::clicked,this,[movie,play](){movie->setPaused(true);movie->jumpToFrame((movie->currentFrameNumber()+1)%qMax(1,movie->frameCount()));play->setText(QStringLiteral("播放"));});
-        connect(close,&QPushButton::clicked,this,&QDialog::close);
-        adjustSize();setFixedSize(sizeHint());
-    }
-};
-
 class ReportDialog : public QDialog {
 public:
     explicit ReportDialog(QString html,QWidget* parent):QDialog(parent),m_html(std::move(html))

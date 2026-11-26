@@ -2356,8 +2356,8 @@ void SmartTaxWorkspace::ChangeScenario()
         if(auto saved=findChild<QWidget*>("severanceBorrowedState")) {
             static_cast<SeveranceUi::BorrowedState*>(saved)->Restore();delete saved;
         }
-    if(m_formScenarioId=="intermediary")
-        for(QDialog* dialog:findChildren<QDialog*>("intermediaryHelpDialog"))dialog->close();
+    for (auto dialog : findChildren<QDialog*>())
+        if (dialog->objectName().startsWith("originalHelp_")) dialog->close();
     if(m_formScenarioId=="intermediary")
         for(QDialog* dialog:findChildren<QDialog*>("intermediaryReportDialog"))dialog->close();
     for(QPushButton* link:m_footerLinks)delete link;
@@ -4653,11 +4653,11 @@ void SmartTaxWorkspace::ArrangeFields()
         compliance->setObjectName("intermediaryCompliance");
         compliance->setStyleSheet(m_clearResult->styleSheet());
         actions->insertWidget(actions->indexOf(m_openReport)+1,compliance);m_footerLinks<<compliance;
-        connect(compliance,&QPushButton::clicked,this,[this](){OpenIntermediaryHelp("jjfhg",QStringLiteral("居间费合规要点"));});
+        OriginalHelp::Bind(compliance,"jjfhg");
         const QStringList topics={QString(),"jjfhf","jjfbl","dejjf","jjfgsjs"};
         for(int index=1;index<topics.size() && index<m_footerLinks.size();++index) {
             auto link=m_footerLinks[index];link->setEnabled(true);link->setToolTip(QString());
-            connect(link,&QPushButton::clicked,this,[this,link,topics,index](){OpenIntermediaryHelp(topics[index],link->text());});
+            OriginalHelp::Bind(link,topics[index]);
         }
         // Keep result-affecting conditions beside the comparison instead of hiding them in a modal.
         m_form->setSpacing(0);
@@ -5334,13 +5334,8 @@ void SmartTaxWorkspace::BuildSeverancePanel()
     for(int index=0;index<helpTitles.size();++index) {
         const QString title=helpTitles[index];auto link=new QPushButton(title,m_body->widget(1));link->setObjectName("severanceHelp_"+QString::number(index));
         link->setFixedHeight(24);
-        link->setToolTip(index<4?QStringLiteral("查看原版讲解动画"):QStringLiteral("根据原版说明分步演示"));
-        link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-size:12px;padding:0;}"));
-        if(index>=4) OriginalHelp::Bind(link,index==4?"bsrgz":"kgbh");
-        else connect(link,&QPushButton::clicked,this,[this,index](){
-            if(m_authorization && !m_authorization->Allows("smart-tax"))return;
-            auto dialog=new SeveranceUi::HelpDialog(index,this);dialog->show();
-        });
+        static const QStringList media = {"bcjmgs","norn1","ldhtdq","nobc","bsrgz","kgbh"};
+        OriginalHelp::Bind(link,media.at(index));
         m_resultActionsLayout->insertWidget(m_resultActionsLayout->count()-1,link);m_footerLinks<<link;
     }
     m_result->setContextMenuPolicy(Qt::PreventContextMenu);
@@ -6368,13 +6363,6 @@ void SmartTaxWorkspace::OpenIntermediaryDeductionItems()
             (m_currentUnit==SmartTaxRequest::Yuan?1:10000),'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));
     }
     Invalidate();
-}
-
-void SmartTaxWorkspace::OpenIntermediaryHelp(const QString& topic,const QString& title)
-{
-    if(CurrentScenario().id!="intermediary" || (m_authorization && !m_authorization->Allows("smart-tax")))return;
-    for(QDialog* dialog:findChildren<QDialog*>("intermediaryHelpDialog"))dialog->close();
-    (new IntermediaryUi::HelpDialog(topic,title,this))->show();
 }
 
 void SmartTaxWorkspace::UpdateIntermediaryResultGeometry()

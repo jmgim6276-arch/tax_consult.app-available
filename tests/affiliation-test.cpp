@@ -135,18 +135,15 @@ private slots:
         gross->setText("0");panel->Calculate();QTRY_VERIFY(calculate->isEnabled());QVERIFY(!panel->ResultHtml().isEmpty());
         QCOMPARE(panel->findChild<QLineEdit*>("affiliationOutput_feeRatio")->text(),QStringLiteral("不适用"));
     }
-    void helpOriginalAndAnimation() {
+    void definitionNotes() {
         MainWindow window;window.show();auto panel=Panel(window);QVERIFY(panel);
-        QFile file(":/smart-tax/source-help.json");QVERIFY(file.open(QIODevice::ReadOnly));const auto original=QJsonDocument::fromJson(file.readAll()).object()["qgkdlg"].toArray();
-        for(int index=0;index<3;++index) {
-            QTest::mouseClick(panel->findChild<QPushButton*>("affiliationHelp_"+QString::number(index)),Qt::LeftButton);
-            auto dialog=panel->findChild<QDialog*>("affiliationHelpDialog");QVERIFY(dialog);
-            QStringList text;for(auto label:dialog->findChildren<QLabel*>("affiliationHelpParagraph"))text<<label->text();
-            QCOMPARE(text.join("\n\n"),original[index].toString());
-            auto play=dialog->findChild<QPushButton*>("affiliationHelpPlay");QTest::mouseClick(play,Qt::LeftButton);
-            QTRY_VERIFY(dialog->property("currentStep").toInt()>=0);QTest::mouseClick(play,Qt::LeftButton);
-            const auto step=dialog->property("currentStep");QTest::qWait(1100);QCOMPARE(dialog->property("currentStep"),step);
-            QPointer<QDialog> guard=dialog;QTest::mouseClick(dialog->findChild<QPushButton*>("affiliationHelpClose"),Qt::LeftButton);QTRY_VERIFY(guard.isNull());
+        QFile file(":/smart-tax/source-help.json");QVERIFY(file.open(QIODevice::ReadOnly));
+        const auto notes=QJsonDocument::fromJson(file.readAll()).object()["qgkdlg"].toArray();
+        for(int i=1;i<=2;++i) {
+            auto info=panel->findChild<QToolButton*>("affiliationNote_"+QString::number(i));
+            QVERIFY(info);QCOMPARE(info->toolTip(),notes[i].toString());
+            info->setFocus();info->click();
+            QVERIFY(!panel->findChild<QDialog*>("affiliationHelpDialog"));
         }
     }
     void crossScenarioAndModule() {
@@ -176,10 +173,8 @@ private slots:
         allowed=true;panel->findChild<QCheckBox*>("affiliationReduceMotion")->setChecked(true);
         panel->Calculate();QTRY_VERIFY(!panel->ResultHtml().isEmpty());QVERIFY(panel->property("animationFinished").toBool());
         for(auto edit:panel->findChildren<QLineEdit*>(QRegularExpression("^affiliationOutput_")))QVERIFY(!edit->property("reveal").toBool());
-        panel->findChild<QPushButton*>("affiliationHelp_2")->click();
-        QPointer<QDialog> help=panel->findChild<QDialog*>("affiliationHelpDialog");QVERIFY(help);
-        QVERIFY(!help->findChild<QPushButton*>("affiliationHelpPlay")->isEnabled());
-        QVERIFY(window.findChild<SmartTaxWorkspace*>()->OpenScenario("annual-planning"));QTRY_VERIFY(help.isNull());
+        QVERIFY(panel->findChild<QToolButton*>("affiliationNote_2")->isEnabled());
+        QVERIFY(window.findChild<SmartTaxWorkspace*>()->OpenScenario("annual-planning"));
         panel->authorized=std::function<bool()>();
     }
     void captureForReview() {
@@ -199,8 +194,8 @@ private slots:
             QTRY_VERIFY(panel->findChild<QPushButton*>("affiliationCalculate")->isEnabled());
             QVERIFY(window.grab().save(path+QString("/error-%1.png").arg(size.width())));
         }
-        panel->findChild<QPushButton*>("affiliationHelp_1")->click();auto dialog=panel->findChild<QDialog*>("affiliationHelpDialog");QVERIFY(dialog);QTest::qWait(100);
-        QVERIFY(dialog->grab().save(path+"/help-affiliating.png"));dialog->close();
+        panel->findChild<QToolButton*>("affiliationNote_1")->setFocus();QTest::qWait(100);
+        QVERIFY(panel->grab().save(path+"/affiliation-notes.png"));
     }
 };
 QTEST_MAIN(AffiliationTest)

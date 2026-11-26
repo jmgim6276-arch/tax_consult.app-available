@@ -2026,5 +2026,16 @@
         "document": "doc-846284d9f2a43e5e"
       }
     ]
+  },
+  {
+    "id": "xgmzzssl-reference",
+    "title": "小规模纳税人增值税税率",
+    "frames": 2,
+    "sha256": "82cb887fb1fc59d1f0c19daf4ef011b789e60dffc221a7c0f9465fcad5a289b8",
+    "replay": "corner",
+    "reconstruction": "按截图 105016 分段重制",
+    "pages": [
+      "business-entity"
+    ]
   }
 ]
