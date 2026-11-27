@@ -67,6 +67,7 @@ impl Fixture {
             release_id: "r1".into(),
             version: "1".into(),
             min_updater: 1,
+            source_commit: String::new(),
             expires_at: now() + 600,
             files: vec![asset],
         };
@@ -310,4 +311,114 @@ fn uninstall_removes_only_authenticated_unchanged_assets() {
         .join("versions/r2/customer-report.txt")
         .exists());
     assert!(f.updater.root.join("reports/customer.txt").exists());
+}
+
+// The child is this integration-test binary installed as the signed application.
+// The driver controls only files inside its unique disposable installation.
+#[test]
+fn window_fixture() {
+    let Ok(name) = std::env::var("SYY_TEST_WINDOW_NAME") else {
+        return;
+    };
+    fs::write(format!("{name}.started"), b"running").unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while !Path::new("close-windows").exists() {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "fixture release timed out"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
+}
+
+#[test]
+fn restart_helper_exits_quietly_when_user_defers_or_candidate_changes() {
+    let f = Fixture::new();
+    let digest = "a".repeat(64);
+    let marker = |intent: &str, identity: &str| {
+        let body = serde_json::json!({"schemaVersion":1,"product":f.updater.config.product,
+            "channel":f.updater.config.channel,"intent":intent,"manifestSha256":identity});
+        atomic(
+            &f.updater.path("state/staged-ready.json").unwrap(),
+            &serde_json::to_vec(&body).unwrap(),
+        )
+        .unwrap();
+    };
+    assert!(f.updater.restart_ready("../anything").is_err());
+    marker("deferred", &digest);
+    assert_eq!(f.updater.restart_ready(&digest).unwrap(), 0);
+    marker("restart-now", &"b".repeat(64));
+    assert_eq!(f.updater.restart_ready(&digest).unwrap(), 0);
+    // Hold a live window lease, then withdraw the request while the helper waits.
+    marker("restart-now", &digest);
+    let lease = f.updater.lock("running", true).unwrap();
+    std::thread::scope(|scope| {
+        let helper = scope.spawn(|| f.updater.restart_ready(&digest));
+        std::thread::sleep(std::time::Duration::from_millis(320));
+        assert!(!helper.is_finished());
+        marker("deferred", &digest);
+        assert_eq!(helper.join().unwrap().unwrap(), 0);
+    });
+    drop(lease);
+}
+
+#[test]
+#[cfg(windows)]
+fn two_real_launcher_processes_remain_usable_and_exclude_activation() {
+    use std::{
+        process::Command,
+        thread,
+        time::{Duration, Instant},
+    };
+    let mut f = Fixture::new();
+    let version_dir = f.updater.root.join("versions/r1");
+    let exe = version_dir.join(APP);
+    fs::copy(std::env::current_exe().unwrap(), &exe).unwrap();
+    f.old.files[0].size = fs::metadata(&exe).unwrap().len();
+    f.old.files[0].sha256 = hash(&exe).unwrap();
+    write(
+        &f.updater.root,
+        "manifests/r1.json",
+        &signed(&f.key, &f.old),
+    );
+
+    let start = |name: &str| {
+        Command::new(env!("CARGO_BIN_EXE_Launcher"))
+            .arg("--root")
+            .arg(&f.updater.root)
+            .args(["launch", "--exact", "window_fixture"])
+            .env("SYY_TEST_WINDOW_NAME", name)
+            .spawn()
+            .unwrap()
+    };
+    let wait_started = |name: &str| {
+        let mark = version_dir.join(format!("{name}.started"));
+        let limit = Instant::now() + Duration::from_secs(7);
+        while !mark.exists() && Instant::now() < limit {
+            thread::sleep(Duration::from_millis(25));
+        }
+        mark.exists()
+    };
+    let mut first = start("first");
+    assert!(wait_started("first"));
+    f.feed(b"malformed candidate");
+    assert_eq!(f.updater.stage().unwrap(), "staged");
+    let mut second = start("second");
+    let both_open = wait_started("second") && first.try_wait().unwrap().is_none();
+    let activation_blocked = f.updater.apply().is_err();
+    fs::write(version_dir.join("close-windows"), b"close").unwrap();
+    assert!(first.wait().unwrap().success());
+    let second_ok = second.wait().unwrap().success();
+    assert!(
+        both_open && second_ok,
+        "the second launcher did not open its window"
+    );
+    assert!(activation_blocked);
+    assert_eq!(f.updater.state().unwrap().active.id, "r1");
+    assert_eq!(f.updater.state().unwrap().staged.unwrap().id, "r2");
+    assert!(
+        f.updater.apply().is_err(),
+        "bad candidate must fail its probe"
+    );
+    assert_eq!(f.updater.state().unwrap().active.id, "r1");
 }

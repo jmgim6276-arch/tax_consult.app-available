@@ -1,0 +1,145 @@
+"""Assemble P0.1 from a pinned clean runtime and explicitly identified Qt build outputs."""
+import argparse
+import base64
+import hashlib
+import json
+import re
+import shutil
+import stat
+import subprocess
+import tempfile
+from pathlib import Path
+from contextlib import contextmanager
+
+BASE_SHA = "f6f3b725f482b17313d224feaa1b7779ef702d84dd964a6c13e1fb4f457106c5"
+BOOT = "税参谋2.0.exe"
+APP = "program/caishui-ui-shell.exe"
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def member(root, name):
+    parts = name.split("/")
+    if "\\" in name or any(part in ("", ".", "..") or part.endswith((".", " ")) or
+           re.search(r'[\\:<>"|?*\x00-\x1f]', part) for part in parts):
+        raise ValueError(f"Invalid relative path: {name}")
+    path = root.absolute().joinpath(*parts)
+    for item in (*reversed(path.parents), path):
+        if item.exists() or item.is_symlink():
+            meta = item.lstat()
+            if item.is_symlink() or getattr(meta, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                raise ValueError(f"Reparse point: {item}")
+    return path
+
+
+def copy_verified(src, dst, size, sha):
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        raise ValueError(f"Duplicate member: {dst}")
+    shutil.copyfile(src, dst)
+    if dst.stat().st_size != size or digest(dst) != sha:
+        raise ValueError(f"Payload identity changed: {src}")
+
+
+def dump(path, obj):
+    path.write_bytes(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode())
+
+
+@contextmanager
+def new_tree(out):
+    if out.exists():
+        raise FileExistsError(out)
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        work = Path(tmp) / "new"
+        work.mkdir()
+        yield work
+        work.rename(out)
+
+
+def stage(args):
+    if not re.fullmatch(r"[0-9a-f]{40}", args.source) or not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", args.release_id):
+        raise ValueError("Invalid release identity")
+    base_manifest = member(args.base, "manifest.json")
+    if digest(base_manifest) != BASE_SHA or digest(args.inventory) != args.inventory_sha:
+        raise ValueError("Unpinned runtime or media inventory")
+    base = json.loads(base_manifest.read_bytes())
+    media = json.loads(args.inventory.read_bytes())
+    prefixes = {"program/assets/original-help/": 129, "program/assets/smart-tax/": 7}
+    if len(media) != sum(prefixes.values()) or any(sum(r["path"].startswith(p) for r in media) != n for p,n in prefixes.items()):
+        raise ValueError("Incomplete Qt resource inventory")
+    rows = []
+    with new_tree(args.output) as out:
+        for old in base["files"]:
+            name = old["path"]
+            if name == BOOT:
+                continue
+            source = member(args.base, name)
+            size, sha = old["bytes"], old["sha256"]
+            if name == APP:
+                source = member(args.program, "caishui-ui-shell.exe")
+                size, sha = source.stat().st_size, args.exe_sha
+            copy_verified(source, member(out / "payload", name), size, sha)
+            rows.append(dict(path=name, size=size, sha256=sha))
+        for item in media:
+            name = item["path"]
+            copy_verified(member(args.program, name.removeprefix("program/")),
+                          member(out / "payload", name), item["size"], item["sha256"])
+            rows.append(item)
+        rows.sort(key=lambda r: r["path"].encode())
+        manifest = dict(schema=2, product="caishui-expert", channel=args.channel, platform="windows-x64",
+                        sequence=args.sequence, release_id=args.release_id, version=args.version, min_updater=2,
+                        source_commit=args.source, expires_at=args.expires_at, files=rows)
+        dump(out / "candidate.json", manifest)
+
+
+def seal(args):
+    # Verify the exact bytes we consume. No rediscovery of files from a checkout,
+    # user profile, installation root or file pool is used to build the installer.
+    with new_tree(args.output) as out:
+        manifest_path = out / ".envelope"
+        shutil.copyfile(args.envelope, manifest_path)
+        config = out / "update-config.json"
+        shutil.copyfile(args.config, config)
+        subprocess.run([args.publisher, "verify", "manifest", manifest_path, config], check=True)
+        env = json.loads(manifest_path.read_bytes())
+        m = json.loads(base64.b64decode(env["payload"], validate=True))
+        if m["schema"] != 2:
+            raise ValueError("Expected managed manifest")
+        rid = m["release_id"]
+        entries = []
+        for asset in m["files"]:
+            name = asset["path"]
+            full = f"versions/{rid}/{name}"
+            copy_verified(member(args.payload, name), member(out, full), asset["size"], asset["sha256"])
+            entries.append(dict(path=full, bytes=asset["size"], sha256=asset["sha256"]))
+        signed = f"manifests/{rid}.json"
+        (out / "manifests").mkdir()
+        manifest_path.rename(out / signed)
+        copy_verified(args.bootstrap, out / BOOT, args.bootstrap.stat().st_size, args.bootstrap_sha)
+        for name in (signed, "update-config.json", BOOT):
+            path = out / name
+            entries.append(dict(path=name, bytes=path.stat().st_size, sha256=digest(path)))
+        dump(out / "manifest.json", dict(version=m["version"], channel=m["channel"], sourceCommit=m["source_commit"],
+             managedReleaseId=rid, launcherPath=BOOT, files=sorted(entries, key=lambda r:r["path"].encode())))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="cmd", required=True)
+    a = commands.add_parser("stage-managed")
+    for n in ("base", "program", "inventory", "output"):
+        a.add_argument("--"+n, type=Path, required=True)
+    for n in ("inventory-sha", "exe-sha", "source", "release-id", "version"):
+        a.add_argument("--"+n, required=True)
+    for n in ("sequence", "expires-at"):
+        a.add_argument("--"+n, type=int, required=True)
+    a.add_argument("--channel", choices=("test","stable"), required=True)
+    b = commands.add_parser("seal-managed")
+    for n in ("payload","envelope","config","bootstrap","publisher","output"):
+        b.add_argument("--"+n, type=Path, required=True)
+    b.add_argument("--bootstrap-sha", required=True)
+    args = parser.parse_args()
+    (stage if args.cmd == "stage-managed" else seal)(args)

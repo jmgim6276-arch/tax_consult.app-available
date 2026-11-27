@@ -22,6 +22,11 @@ fn run() -> Result<i32> {
         args.remove(0)
     };
     match command.as_str() {
+        "init-install" => {
+            anyhow::ensure!(args.len() == 1, "missing initial release");
+            updater.init_install(&args[0])?;
+        }
+        "--launcher-health-check" => updater.launcher_health()?,
         "stage" | "check" => println!("{}", serde_json::json!({"status":updater.stage()?})),
         "apply" => {
             updater.apply()?;
@@ -36,8 +41,13 @@ fn run() -> Result<i32> {
         "can-uninstall" => {
             let _operation = updater.lock("operation", false)?;
             let _running = updater.lock("running", false)?;
+            updater.ensure_workers_idle()?;
         }
         "launch" => return updater.launch(&args),
+        "restart-ready" => {
+            anyhow::ensure!(args.len() == 1, "missing restart identity");
+            return updater.restart_ready(&args[0]);
+        }
         _ => anyhow::bail!("unknown updater command"),
     }
     Ok(0)

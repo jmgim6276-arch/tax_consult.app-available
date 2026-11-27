@@ -25,11 +25,20 @@ SOURCES += $$PWD/scenariohelpdialog.cpp
 HEADERS += $$PWD/scenariohelpdialog.h
 SOURCES += $$PWD/sourceinfodialog.cpp
 HEADERS += $$PWD/sourceinfodialog.h
-RESOURCES += $$PWD/sourceinfo.qrc
 SOURCES += $$PWD/closurebalanceimportdialog.cpp $$PWD/../closurebalanceimport.cpp $$PWD/../businessworkbookreader.cpp $$PWD/../pdfiumfinancialworkbookreader.cpp
 HEADERS += $$PWD/closurebalanceimportdialog.h $$PWD/../closurebalanceimport.h $$PWD/../businessworkbookreader.h $$PWD/../pdfiumfinancialworkbookreader.h
 
 SOURCES += $$PWD/originalhelp.cpp
 HEADERS += $$PWD/originalhelp.h
 win32-g++: CONFIG += resources_big
-RESOURCES += $$PWD/../assets/original-help/originalhelp.qrc
+HEADERS += $$PWD/../externalhelpassets.h
+# Keep media beside the executable for shadow builds and packaged installs.
+isEmpty(HELP_ASSET_PYTHON): HELP_ASSET_PYTHON = python
+help_program_dir = $$OUT_PWD
+win32:CONFIG(debug, debug|release): help_program_dir = $$OUT_PWD/debug
+win32:CONFIG(release, debug|release): help_program_dir = $$OUT_PWD/release
+stage_help.target = stage-help-assets
+stage_help.commands = $$shell_quote($$HELP_ASSET_PYTHON) $$shell_quote($$PWD/../../packaging/stage_help_assets.py) $$shell_quote($$PWD/..) $$shell_quote($$help_program_dir) --inventory $$shell_quote($$OUT_PWD/help-assets.json)
+help_first.target = first
+help_first.depends = stage-help-assets
+QMAKE_EXTRA_TARGETS += stage_help help_first

@@ -1,3 +1,4 @@
+#include "externalhelpassets.h"
 #include "../contentcatalog.h"
 #include "sourceinfodialog.h"
 #include "../sourcehovertext.h"
@@ -56,7 +57,7 @@ protected:
 
 QJsonObject Source(const QString& id)
 {
-    QFile file(ContentCatalog::Path("source-info",":/smart-tax/source-info.json"));
+    QFile file(ContentCatalog::Path("source-info",ExternalHelpAssets::path(":/smart-tax/source-info.json")));
     if (!file.open(QIODevice::ReadOnly)) return {};
     return QJsonDocument::fromJson(file.readAll()).object().value(id).toObject();
 }
@@ -69,7 +70,7 @@ QString SourceInfoDialog::Html(const QString& sourceId)
     QString html = QStringLiteral("<h2>%1</h2><p>来源：原版 %2。</p>"
         "<p>以下为原版历史说明，尚未逐条核对现行政策；不参与本页计算。</p>")
         .arg(Title(sourceId).toHtmlEscaped(), source.value("source").toString().toHtmlEscaped());
-    QFile labelsFile(QStringLiteral(":/smart-tax/source-hover.json"));
+    QFile labelsFile(ExternalHelpAssets::path(":/smart-tax/source-hover.json"));
     QHash<QString,QString> labels;
     if (labelsFile.open(QIODevice::ReadOnly)) {
         const auto items=QJsonDocument::fromJson(labelsFile.readAll()).object()[sourceId].toObject().value("bindings").toArray();
@@ -104,7 +105,7 @@ SourceInfoDialog::SourceInfoDialog(const QString& sourceId, QWidget* parent) : Q
         auto view = new AnimationView(this);
         view->setObjectName("sourceInfoAnimation");
         view->setAccessibleName(windowTitle());
-        const QString path = ContentCatalog::Path("animation-source-" + name, ":/smart-tax/info/" + name + ".gif");
+        const QString path = ContentCatalog::Path("animation-source-" + name, ExternalHelpAssets::path(":/smart-tax/info/" + name + ".gif"));
         auto movie = new QMovie(path, "gif", view);
         if (!path.isEmpty() && movie->isValid() && movie->jumpToFrame(0)) {
             view->originalSize = movie->currentPixmap().size();
@@ -113,7 +114,7 @@ SourceInfoDialog::SourceInfoDialog(const QString& sourceId, QWidget* parent) : Q
             const int lastFrame = movie->frameCount()-1;
             if (sourceId != "djzlcdlg") {
                 auto replay=new QPushButton(this);
-                replay->setIcon(QIcon(":/original-help/replay.png"));
+                replay->setIcon(QIcon(ExternalHelpAssets::path(":/original-help/replay.png")));
                 replay->setIconSize(QSize(24,24));
                 replay->setFixedSize(30,30);
                 replay->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;}");

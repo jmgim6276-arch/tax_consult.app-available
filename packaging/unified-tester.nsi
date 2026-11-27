@@ -186,6 +186,16 @@ Function un.onInit
   ${EndIf}
   System::Call 'kernel32::CloseHandle(p r0)'
   unlocked:
+  !ifdef ManagedReleaseId
+    nsExec::ExecToStack '"$INSTDIR\税参谋2.0.exe" can-uninstall'
+    Pop $0
+    Pop $1
+    ${If} $0 != "0"
+      MessageBox MB_ICONSTOP "请先关闭本安装的所有窗口，再运行卸载。" /SD IDOK
+      SetErrorLevel 14
+      Quit
+    ${EndIf}
+  !endif
 FunctionEnd
 
 Section "统一运行环境" Main
@@ -212,6 +222,16 @@ Section "统一运行环境" Main
     SetErrorLevel 21
     Abort
   ${EndIf}
+  !ifdef ManagedReleaseId
+    nsExec::ExecToStack '"$INSTDIR\税参谋2.0.exe" init-install "${ManagedReleaseId}"'
+    Pop $0
+    Pop $1
+    ${If} $0 != "0"
+      MessageBox MB_ICONSTOP "安装文件签名、完整性或启动测试未通过。请保留原版本并联系服务人员。$\r$\n$1" /SD IDOK
+      SetErrorLevel 24
+      Abort
+    ${EndIf}
+  !endif
   ${If} $AutomaticUpdate == "1"
     nsExec::ExecToStack /TIMEOUT=90000 '"$INSTDIR\税参谋2.0.exe" --launcher-health-check'
     Pop $0
@@ -252,6 +272,20 @@ SectionEnd
 Section "Uninstall"
   SetShellVarContext current
   StrCpy $R9 "0"
+  !ifdef ManagedReleaseId
+    nsExec::ExecToStack '"$INSTDIR\税参谋2.0.exe" uninstall'
+    Pop $0
+    Pop $1
+    ${If} $0 != "0"
+      MessageBox MB_ICONSTOP "请关闭本安装的窗口后重试卸载。$\r$\n$1" /SD IDOK
+      SetErrorLevel 15
+      Abort
+    ${EndIf}
+    Delete "$INSTDIR\state\current.json"
+    Delete "$INSTDIR\state\operation.lock"
+    Delete "$INSTDIR\state\running.lock"
+    RMDir "$INSTDIR\state"
+  !endif
   !include "${IncludeDir}\payload-remove.nsh"
   ${If} $R9 != "0"
     MessageBox MB_ICONSTOP "部分文件仍被占用或无法删除。卸载入口已保留，请关闭相关程序后重试。" /SD IDOK

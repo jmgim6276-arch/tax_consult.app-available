@@ -2,6 +2,7 @@
 #include "businessanalysiscontroller.h"
 #include "mainwindow.h"
 #include "updateclient.h"
+#include "winupdatelifecycle.h"
 #include "caishui-version.h"
 #include "startupappearance.h"
 #include "adaptivewindow.h"
@@ -99,10 +100,12 @@ int main(int argc, char* argv[])
     }
 #endif
     ApplicationUpdateLock updateLock;
-    if (!updateLock.Acquire(UpdateClient::ManagedRoot())) {
+    const QString managedRoot = UpdateClient::ManagedRoot();
+    if (!updateLock.Acquire(managedRoot)) {
         QMessageBox::information(0, QStringLiteral("税参谋2.0"), QStringLiteral("软件正在切换版本，请稍后重新打开。"));
         return 27;
     }
+    WinUpdateLifecycle::Install(managedRoot);
 #if defined(CAISHUI_BUSINESS_ENGINE) && !defined(CAISHUI_ACCOUNT_CLIENT)
     if (application.arguments().contains("--verify-install"))
         return RunInstallVerification(application.arguments());

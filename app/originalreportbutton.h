@@ -1,4 +1,5 @@
 #pragma once
+#include "externalhelpassets.h"
 #include <QMovie>
 #include <QPainter>
 #include <QPushButton>
@@ -10,7 +11,7 @@ class OriginalReportButton : public QPushButton {
 public:
     OriginalReportButton(const QString& caption, const QString& id, QWidget* parent)
         : QPushButton(caption,parent), normalCaption(caption),
-          movie(":/original-help/" + id + ".gif","gif",this) {
+          movie(ExternalHelpAssets::path(":/original-help/" + id + ".gif"),"gif",this) {
         movie.setObjectName("reportMovie_" + id);
         connect(&movie,&QMovie::frameChanged,this,[this](int) { update(); });
     }
