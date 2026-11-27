@@ -1,3 +1,4 @@
+#include "externalhelpassets.h"
 #include "originalhelp.h"
 #include "../contentcatalog.h"
 #include <QApplication>
@@ -26,7 +27,7 @@ const QMap<QString, QJsonObject>& Catalog()
 {
     static const QMap<QString, QJsonObject> catalog = [] {
         QMap<QString, QJsonObject> rows;
-        QFile file(":/original-help/catalog.json");
+        QFile file(ExternalHelpAssets::path(":/original-help/catalog.json"));
         if (file.open(QIODevice::ReadOnly)) {
             for (const auto value : QJsonDocument::fromJson(file.readAll()).array()) {
                 const auto row = value.toObject();
@@ -63,7 +64,7 @@ QString Resource(const QJsonObject& row)
     const QString fallback = row.value("resource").toString(":/original-help/" + id + ".gif");
     QString key = "animation-source-" + id;
     key.replace('_', '-');
-    return ContentCatalog::Path(key, fallback);
+    return ContentCatalog::Path(key, ExternalHelpAssets::path(fallback));
 }
 
 // Positions are fractions of the original image, including its whitespace.
@@ -103,7 +104,7 @@ public:
                 connect(button, &QPushButton::clicked, this, [openDocument,doc,button] { if (openDocument) openDocument(doc,button->window()); });
             } else {
                 const bool question = spot.value("label").toString() == "?";
-                button->setIcon(QIcon(question ? ":/original-help/question.png" : ":/original-help/note.png"));
+                button->setIcon(QIcon(ExternalHelpAssets::path(question ? ":/original-help/question.png" : ":/original-help/note.png")));
                 button->setText(QString());
                 button->setStyleSheet("QPushButton{padding:0;border:0;background:transparent;} QPushButton:focus{border:1px solid #2a5cb5;}");
             }
@@ -119,7 +120,7 @@ public:
             cornerReplay = new QPushButton(this);
             cornerReplay->setObjectName("originalHelpReplay");
             cornerReplay->setAutoDefault(false);
-            cornerReplay->setIcon(QIcon(":/original-help/replay.png"));
+            cornerReplay->setIcon(QIcon(ExternalHelpAssets::path(":/original-help/replay.png")));
             cornerReplay->setCursor(Qt::PointingHandCursor);
             cornerReplay->setAccessibleName(QStringLiteral("重新播放"));
             cornerReplay->setToolTip(QStringLiteral("点击刷新以下示意动画"));

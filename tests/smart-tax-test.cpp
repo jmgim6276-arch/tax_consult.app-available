@@ -1,3 +1,4 @@
+#include "externalhelpassets.h"
 #include <QMovie>
 #include <QSlider>
 #include "dialogs/originalhelp.h"
@@ -1839,7 +1840,7 @@ void SmartTaxTest::originalHelpTemplateColors()
 {
     QWidget scope;
     OriginalHelp::Install(&scope, [] { return true; });
-    QFile file(":/original-help/catalog.json");
+    QFile file(ExternalHelpAssets::path(":/original-help/catalog.json"));
     QVERIFY(file.open(QIODevice::ReadOnly));
     int documents = 0;
     for (const auto& item : QJsonDocument::fromJson(file.readAll()).array()) {
@@ -2015,7 +2016,7 @@ void SmartTaxTest::originalHelpScenarioLinks()
     SmartTaxWorkspace workspace;
     workspace.resize(1220,800);
     workspace.show();
-    QFile catalog(":/original-help/catalog.json");
+    QFile catalog(ExternalHelpAssets::path(":/original-help/catalog.json"));
     QVERIFY(catalog.open(QIODevice::ReadOnly));
     QSet<QString> pages;
     for (auto row:QJsonDocument::fromJson(catalog.readAll()).array())
@@ -2056,7 +2057,7 @@ void SmartTaxTest::originalHelpScenarioLinks()
 
 void SmartTaxTest::originalHelpResources()
 {
-    QFile catalog(":/original-help/catalog.json");
+    QFile catalog(ExternalHelpAssets::path(":/original-help/catalog.json"));
     QVERIFY(catalog.open(QIODevice::ReadOnly));
     int gifs=0, staticGifs=0, illustrations=0, notes=0, documents=0;
     const auto rows=QJsonDocument::fromJson(catalog.readAll()).array();
@@ -2065,7 +2066,7 @@ void SmartTaxTest::originalHelpResources()
         const QString id=row.value("id").toString();
         if (row.value("omitted").toBool()) { QCOMPARE(id,QString("hbdy")); QVERIFY(!OriginalHelp::Available(id)); continue; }
         QVERIFY2(OriginalHelp::Available(id),qPrintable(id));
-        const QString path=row.value("resource").toString(":/original-help/"+id+".gif");
+        const QString path=ExternalHelpAssets::path(row.value("resource").toString(":/original-help/"+id+".gif"));
         QFile data(path);
         QVERIFY2(data.open(QIODevice::ReadOnly),qPrintable(id));
         if (path.endsWith(".gif")) {

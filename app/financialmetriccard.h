@@ -1,6 +1,7 @@
 #ifndef FINANCIALMETRICCARD_H
 #define FINANCIALMETRICCARD_H
 
+#include "externalhelpassets.h"
 #include <QFrame>
 #include <QFontMetrics>
 #include <QLabel>
@@ -24,7 +25,7 @@ public:
             QStringLiteral("#65B500"), QStringLiteral("#D4169A"), QStringLiteral("#FFFFFF"),
             QStringLiteral("#14CA08"), QStringLiteral("#F49B00"), QStringLiteral("#147AFF")};
         const QStringList ids = {"cwtj","cwtj","cwtj","cwtj","lrje","bfbgreen","bfbyellow","bfbblue"};
-        m_original = new QMovie(":/original-help/" + ids.at(index) + ".gif","gif",this);
+        m_original = new QMovie(ExternalHelpAssets::path(":/original-help/" + ids.at(index) + ".gif"),"gif",this);
         m_original->setObjectName("financialMovie_" + ids.at(index));
         connect(m_original,&QMovie::frameChanged,this,[this](int frame) {
             if (m_index >= 5 && frame >= RatioFrame()) m_original->setPaused(true);
