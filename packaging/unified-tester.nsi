@@ -54,6 +54,9 @@ Var CopyIndex
 Var CopyKey
 Var CopyLabel
 Var AutomaticUpdate
+!ifdef ManagedGuideFile
+  Var OwnsManagedGuide
+!endif
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -146,7 +149,13 @@ Function CreateShortcuts
   CreateShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\启动.lnk" "$INSTDIR\税参谋2.0.exe"
   CreateShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\卸载.lnk" "$INSTDIR\卸载测试版.exe"
   CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\税参谋2.0.exe"
-  CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
+  !ifdef ManagedReleaseId
+    ${If} ${FileExists} "$INSTDIR\测试说明.txt"
+      CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
+    ${EndIf}
+  !else
+    CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
+  !endif
   CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
   ${If} ${Errors}
     MessageBox MB_ICONEXCLAMATION "程序文件位于 $INSTDIR，但无法创建快捷方式。请检查桌面写入权限后重新运行本安装包恢复入口。" /SD IDOK
@@ -232,6 +241,19 @@ Section "统一运行环境" Main
       Abort
     ${EndIf}
   !endif
+  !ifdef ManagedGuideFile
+    ; Use the signed version's instructions for a stable shortcut after retirement.
+    StrCpy $OwnsManagedGuide 0
+    IfFileExists "$INSTDIR\测试说明.txt" managed_guide_ready
+    ClearErrors
+    CopyFiles /SILENT /FILESONLY "$INSTDIR\versions\${ManagedReleaseId}\测试说明.txt" "$INSTDIR\测试说明.txt"
+    ${If} ${Errors}
+      SetErrorLevel 22
+      Abort
+    ${EndIf}
+    StrCpy $OwnsManagedGuide 1
+    managed_guide_ready:
+  !endif
   ${If} $AutomaticUpdate == "1"
     nsExec::ExecToStack /TIMEOUT=90000 '"$INSTDIR\税参谋2.0.exe" --launcher-health-check'
     Pop $0
@@ -243,6 +265,9 @@ Section "统一运行环境" Main
   ${EndIf}
   ClearErrors
   WriteINIStr "$INSTDIR\installation.ini" "copy" "index" "$CopyIndex"
+  !ifdef ManagedGuideFile
+    WriteINIStr "$INSTDIR\installation.ini" "installer" "ownsManagedGuide" "$OwnsManagedGuide"
+  !endif
   WriteUninstaller "$INSTDIR\卸载测试版.exe"
   ${If} ${Errors}
     SetErrorLevel 22
@@ -292,6 +317,19 @@ Section "Uninstall"
     SetErrorLevel 15
     Abort
   ${EndIf}
+  !ifdef ManagedGuideFile
+    ReadINIStr $0 "$INSTDIR\installation.ini" "installer" "ownsManagedGuide"
+    ${If} $0 == "1"
+    ${AndIf} ${FileExists} "$INSTDIR\测试说明.txt"
+      InitPluginsDir
+      File "/oname=$PLUGINSDIR\original-guide.txt" "${ManagedGuideFile}"
+      nsExec::Exec /TIMEOUT=5000 '"$SYSDIR\fc.exe" /B "$INSTDIR\测试说明.txt" "$PLUGINSDIR\original-guide.txt"'
+      Pop $0
+      ${If} $0 == "0"
+        Delete "$INSTDIR\测试说明.txt"
+      ${EndIf}
+    ${EndIf}
+  !endif
   Delete "$INSTDIR\installation.ini"
   Delete "$SMPROGRAMS\${AppName}\$CopyLabel\启动.lnk"
   Delete "$SMPROGRAMS\${AppName}\$CopyLabel\卸载.lnk"
@@ -327,6 +365,12 @@ Section "Uninstall"
       WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$1"
       WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "$2"
       CreateShortcut "$DESKTOP\${AppName}.lnk" "$1\税参谋2.0.exe"
+      !ifdef ManagedReleaseId
+        ${If} ${FileExists} "$1\测试说明.txt"
+          CreateDirectory "$SMPROGRAMS\${AppName}"
+          CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$1\测试说明.txt"
+        ${EndIf}
+      !endif
     no_previous:
   ${EndIf}
   DeleteRegKey HKCU "$CopyKey"
