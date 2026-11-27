@@ -13,7 +13,9 @@ use std::{
 };
 
 pub const MAX_FEED: u64 = 8 * 1024 * 1024;
-pub const UPDATER_PROTOCOL: u32 = 1;
+pub const UPDATER_PROTOCOL: u32 = 2;
+pub const PRODUCT: &str = "caishui-expert";
+pub const VERSIONED_APP: &str = "program/caishui-ui-shell.exe";
 pub const APP: &str = "caishui-ui-shell.exe";
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -28,8 +30,8 @@ pub struct Config {
 #[serde(deny_unknown_fields)]
 pub struct Asset {
     pub path: String,
-    pub sha256: String,
     pub size: u64,
+    pub sha256: String,
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
@@ -42,6 +44,8 @@ pub struct Manifest {
     pub release_id: String,
     pub version: String,
     pub min_updater: u32,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub source_commit: String,
     pub expires_at: u64,
     pub files: Vec<Asset>,
 }
@@ -51,6 +55,43 @@ pub struct Envelope {
     pub key_id: String,
     pub payload: String,
     pub signature: String,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct ReleaseReceipt {
+    pub schema: u32,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub product: String,
+    pub channel: String,
+    pub platform: String,
+    pub version: String,
+    pub release_id: String,
+    pub sequence: u64,
+    pub source_commit: String,
+    pub manifest_sha256: String,
+    pub installer_sha256: String,
+    pub installer_bytes: u64,
+    pub bootstrap_sha256: String,
+}
+
+fn lower_hex(value: &str, length: usize) -> bool {
+    value.len() == length && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn valid_id(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 48 && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+}
+
+fn validate_identity(config: &Config, product: &str, channel: &str, platform: &str,
+                     version: &str, release_id: &str, sequence: u64, commit: &str) -> Result<()> {
+    ensure!(product == PRODUCT && product == config.product && channel == config.channel
+        && matches!(channel, "test" | "stable") && platform == "windows-x64", "wrong release target");
+    ensure!(valid_id(release_id) && sequence > 0 && lower_hex(commit, 40), "invalid release identity");
+    let parts: Vec<_> = version.split('.').collect();
+    ensure!(parts.len() == 4 && parts.iter().all(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()) && v.parse::<u16>().is_ok()), "invalid four-part version");
+    Ok(())
 }
 
 pub fn now() -> u64 {
@@ -102,7 +143,7 @@ pub fn safe_path(path: &str) -> Result<()> {
                 .any(|c| c < ' ' || "\\:<>\"|?*".contains(c)),
             "invalid path character"
         );
-        let stem = component.split('.').next().unwrap().to_uppercase();
+        let stem = component.split('.').next().unwrap().trim_end_matches(' ').to_uppercase();
         ensure!(
             !["CON", "PRN", "AUX", "NUL", "CLOCK$", "CONIN$", "CONOUT$"].contains(&stem.as_str()),
             "reserved Windows filename"
@@ -120,26 +161,19 @@ pub fn safe_path(path: &str) -> Result<()> {
     Ok(())
 }
 pub fn validate(m: &Manifest, config: &Config, check_expiry: bool) -> Result<()> {
-    ensure!(
-        m.schema == 1 && m.min_updater <= UPDATER_PROTOCOL,
-        "updater protocol unsupported"
-    );
-    ensure!(
-        m.product == config.product && m.channel == config.channel && m.platform == "windows-x64",
-        "release target mismatch"
-    );
-    ensure!(
-        m.sequence > 0 && !m.version.is_empty() && m.version.len() <= 50,
-        "invalid release version"
-    );
-    ensure!(
-        !m.release_id.is_empty()
-            && m.release_id.len() <= 48
-            && m.release_id
-                .bytes()
-                .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_'),
-        "invalid release id"
-    );
+    match m.schema {
+        2 => {
+            ensure!((1..=UPDATER_PROTOCOL).contains(&m.min_updater), "updater protocol unsupported");
+            validate_identity(config, &m.product, &m.channel, &m.platform, &m.version, &m.release_id, m.sequence, &m.source_commit)?;
+            ensure!(m.files.windows(2).all(|w| w[0].path.as_bytes() < w[1].path.as_bytes()), "unsorted paths");
+        }
+        1 if config.product != PRODUCT => {
+            ensure!(m.min_updater <= 1 && m.source_commit.is_empty() && valid_id(&m.release_id)
+                && m.product == config.product && m.channel == config.channel && m.platform == "windows-x64"
+                && m.sequence > 0 && !m.version.is_empty() && m.version.len() <= 50, "invalid legacy release");
+        }
+        _ => bail!("unsupported release schema"),
+    }
     if check_expiry {
         ensure!(m.expires_at > now(), "release manifest expired");
     }
@@ -148,10 +182,24 @@ pub fn validate(m: &Manifest, config: &Config, check_expiry: bool) -> Result<()>
         "invalid file count"
     );
     let mut paths = HashSet::new();
+    let mut directories = BTreeMap::new();
     let mut total = 0u64;
     for f in &m.files {
         safe_path(&f.path)?;
-        ensure!(paths.insert(f.path.to_lowercase()), "duplicate file path");
+        let folded = f.path.to_uppercase();
+        ensure!(paths.insert(folded), "duplicate file path");
+        if m.schema == 2 {
+            let top = f.path.split('/').next().unwrap().to_lowercase();
+            ensure!(!matches!(top.as_str(), "state" | "manifests" | "versions" | "税参谋2.0.exe" |
+                "卸载测试版.exe" | "uninstall.exe" | "update-config.json" | "manifest.json" | "receipt.json"), "reserved release path");
+        }
+        let mut parent = f.path.as_str();
+        while let Some((p, _)) = parent.rsplit_once('/') {
+            if let Some(previous) = directories.insert(p.to_uppercase(), p) {
+                ensure!(p == previous, "directory spelling collision");
+            }
+            parent = p;
+        }
         ensure!(
             f.sha256.len() == 64
                 && f.sha256
@@ -169,10 +217,10 @@ pub fn validate(m: &Manifest, config: &Config, check_expiry: bool) -> Result<()>
             parent = p;
         }
     }
-    ensure!(paths.contains(APP), "missing application");
+    ensure!(m.files.iter().any(|f| f.path == if m.schema == 2 {VERSIONED_APP} else {APP}), "missing application");
     Ok(())
 }
-pub fn verify(bytes: &[u8], config: &Config, check_expiry: bool) -> Result<Manifest> {
+fn verified_payload(bytes: &[u8], config: &Config) -> Result<Vec<u8>> {
     ensure!(bytes.len() as u64 <= MAX_FEED, "manifest too large");
     let envelope: Envelope = serde_json::from_slice(bytes).context("invalid signed envelope")?;
     let key = config
@@ -188,9 +236,19 @@ pub fn verify(bytes: &[u8], config: &Config, check_expiry: bool) -> Result<Manif
     VerifyingKey::from_bytes(&key)?
         .verify_strict(&payload, &signature)
         .context("release signature rejected")?;
-    let manifest: Manifest = serde_json::from_slice(&payload)?;
+    Ok(payload)
+}
+pub fn verify(bytes: &[u8], config: &Config, check_expiry: bool) -> Result<Manifest> {
+    let manifest: Manifest = serde_json::from_slice(&verified_payload(bytes, config)?)?;
     validate(&manifest, config, check_expiry)?;
     Ok(manifest)
+}
+pub fn verify_receipt(bytes: &[u8], config: &Config) -> Result<ReleaseReceipt> {
+    let r: ReleaseReceipt = serde_json::from_slice(&verified_payload(bytes, config)?)?;
+    validate_identity(config, &r.product, &r.channel, &r.platform, &r.version, &r.release_id, r.sequence, &r.source_commit)?;
+    ensure!(r.schema == 1 && r.kind == "release-receipt" && r.installer_bytes > 0
+        && [&r.manifest_sha256, &r.installer_sha256, &r.bootstrap_sha256].iter().all(|h| lower_hex(h, 64)), "invalid release receipt");
+    Ok(r)
 }
 pub fn matches(path: &Path, asset: &Asset) -> Result<bool> {
     if !regular(path)? {

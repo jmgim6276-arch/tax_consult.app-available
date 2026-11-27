@@ -67,6 +67,7 @@ impl Fixture {
             release_id: "r1".into(),
             version: "1".into(),
             min_updater: 1,
+            source_commit: String::new(),
             expires_at: now() + 600,
             files: vec![asset],
         };
