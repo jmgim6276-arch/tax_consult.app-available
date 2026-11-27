@@ -14,6 +14,20 @@ from contextlib import contextmanager
 BASE_SHA = "f6f3b725f482b17313d224feaa1b7779ef702d84dd964a6c13e1fb4f457106c5"
 BOOT = "税参谋2.0.exe"
 APP = "program/caishui-ui-shell.exe"
+GUIDE = "测试说明.txt"
+# The stable bootstrap owns managed updates. These files implement the old
+# whole-installer exit workflow if the program is launched outside that layout.
+LEGACY_INSTALLER_FILES = {BOOT, "program/desktop-update.json", "program/automatic-update.exe"}
+MANAGED_GUIDE = """税参谋2.0 使用说明
+
+双击安装目录中的“税参谋2.0.exe”启动。软件包含报告、客户管理、工资条、发票/OFD 及离线运行组件。
+在智能算税业务页可直接填写合同和收据，并选择 Word 文档的保存位置。同一客户的单位、个人资料确认保存后，可在其他合同和收据中复用，退出后仍可使用。租车、房屋出租和开票加点等依赖测算结果的入口，请先完成本次测算。修改相关参数后请重新测算。
+年薪规划和个税测算的收入组成问号可以播放动图。社保、公积金等纸笔图标用于编辑。采购方选项及借款页的备注紧邻对应文字。
+同一台电脑可以打开多个工作窗口，同一账号分别登录后共用一个设备名额。首次登录或重新登录需要联网。
+
+新版下载并通过校验后，可点击“检查更新”查看选项。选择“立即重启”时，请按各个工作窗口的提示保存工作。选择“稍后”可继续使用当前版本，下次从安装入口打开软件时处理更新。
+要核实当前运行的构建号，请点击状态栏的“复制版本信息”。
+""".replace("\n", "\r\n").encode("utf-8-sig")
 
 
 def digest(path):
@@ -72,9 +86,14 @@ def stage(args):
         raise ValueError("Incomplete Qt resource inventory")
     rows = []
     with new_tree(args.output) as out:
+        (out / "payload").mkdir()
         for old in base["files"]:
             name = old["path"]
-            if name == BOOT:
+            if name in LEGACY_INSTALLER_FILES:
+                continue
+            if name == GUIDE:
+                member(out / "payload", name).write_bytes(MANAGED_GUIDE)
+                rows.append(dict(path=name, size=len(MANAGED_GUIDE), sha256=hashlib.sha256(MANAGED_GUIDE).hexdigest()))
                 continue
             source = member(args.base, name)
             size, sha = old["bytes"], old["sha256"]
