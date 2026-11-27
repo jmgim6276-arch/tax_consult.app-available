@@ -1,3 +1,4 @@
+#include "externalhelpassets.h"
 #include "smarttaxworkspace.h"
 #ifdef CAISHUI_BUSINESS_ENGINE
 #include "../cwtjbase.h"
@@ -345,7 +346,7 @@ int main(int argc,char **argv)
     qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(QFINDTESTDATA("../app/assets/social-contribution/regions.json")));
     qputenv("SYY_DEDUCTION_RULES_DATA",QFile::encodeName(QFINDTESTDATA("../app/deduction-items/rules.json")));
     qputenv("SYY_MINIMUM_WAGE_DATA",QFile::encodeName(QFINDTESTDATA("../app/minimum-wage/regions.json")));
-    QFile file(":/smart-tax/source-hover.json");
+    QFile file(ExternalHelpAssets::path(":/smart-tax/source-hover.json"));
     require(file.open(QIODevice::ReadOnly),"source-hover resource");
     const auto groups=QJsonDocument::fromJson(file.readAll()).object();
     QMap<QString,QList<Entry>> pages;

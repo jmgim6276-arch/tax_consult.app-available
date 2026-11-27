@@ -1,5 +1,6 @@
 #ifndef ACCOUNTPRESENTATION_H
 #define ACCOUNTPRESENTATION_H
+#include "externalhelpassets.h"
 #include "contentcatalog.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -96,7 +97,7 @@ public:
             if (!image.isNull() && image.rect().contains(region)) { m_image=image; m_source=region; break; }
         }
         if (!support && !managed && m_image.isNull()) {
-            m_image.load(":/original-help/kxczlogin.gif");
+            m_image.load(ExternalHelpAssets::path(":/original-help/kxczlogin.gif"));
             m_source = m_image.rect();
         }
         setFixedSize(support ? QSize(207,207) : QSize(86,80));

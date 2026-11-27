@@ -93,4 +93,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:2] in (["stage-managed"], ["seal-managed"]):
+        from managed_release import main as managed_main
+        managed_main()
+    else:
+        main()
