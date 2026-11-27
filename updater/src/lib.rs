@@ -1,6 +1,10 @@
 mod handoff;
+#[cfg(any(windows, test))]
+mod guide;
 pub mod manifest;
 mod progress;
+#[cfg(windows)]
+mod registration;
 mod source;
 mod workers;
 use anyhow::{bail, ensure, Context, Result};
@@ -211,6 +215,26 @@ impl Updater {
             &self.path("state/current.json")?,
             &serde_json::to_vec_pretty(state)?,
         )
+    }
+    pub fn installed_release(&self) -> Result<Release> {
+        let release = self.state()?.active;
+        self.release_manifest(&release, false)?;
+        Ok(release)
+    }
+    pub fn healthy_installed_release(&self) -> Result<Release> {
+        let _running = self.lock("running", true)?;
+        let release = self.state()?.active;
+        self.verify_release(&release, false)?;
+        self.health(&release)?;
+        Ok(release)
+    }
+    fn refresh_install_registration(&self) {
+        // The durable activation record is authoritative. A subsequent launch
+        // retries an interrupted HKCU write without blocking access to reports.
+        #[cfg(windows)]
+        if let Err(e) = registration::sync(self) {
+            eprintln!("Cannot refresh installation registration: {e}");
+        }
     }
     fn release_manifest(&self, release: &Release, expiry: bool) -> Result<Manifest> {
         let m = verify(
@@ -554,7 +578,9 @@ impl Updater {
         state.previous = None;
         state.staged = None;
         state.notice = "rolled back".into();
-        self.save(&state)
+        self.save(&state)?;
+        self.refresh_install_registration();
+        Ok(())
     }
     pub fn launch(&self, args: &[String]) -> Result<i32> {
         self.launch_with_recovery(args, true)
@@ -601,6 +627,7 @@ impl Updater {
         }
         let state = self.state()?;
         let spawn = || -> Result<std::process::Child> {
+            self.refresh_install_registration();
             let manifest = self.release_manifest(&state.active, false)?;
             let entry = entry_path(&manifest);
             let exe = self.version_file(&state.active.id, entry)?;
@@ -703,6 +730,8 @@ impl Updater {
         let _operation = self.lock("operation", false)?;
         let _running = self.lock("running", false)?;
         self.ensure_workers_idle()?;
+        #[cfg(windows)]
+        registration::remove_owned_guide(self)?;
         let manifests = self.path("manifests")?;
         // Delete only files authenticated by an installed manifest, and only if
         // they still match. Unknown/customer files and changed files are retained.

@@ -1,13 +1,46 @@
 // Read-only verification against a manifest compiled into this installer helper.
+#define _WIN32_WINNT 0x0601
 #include <windows.h>
 #include <wincrypt.h>
+#include <shobjidl.h>
 #include <string>
 #include <cstdio>
 #include <clocale>
 struct Entry { const wchar_t* path; unsigned long long bytes; const char* sha; };
 #include "installer-files.h"
+// Resolve the stored target only. Never launch the shortcut or ask Shell to repair it.
+static bool samePath(const std::wstring& a, const std::wstring& b) {
+    return CompareStringOrdinal(a.c_str(), -1, b.c_str(), -1, TRUE) == CSTR_EQUAL;
+}
+static bool ownedGuide(const std::wstring& path, const std::wstring& root) {
+    const std::wstring name = L"\\测试说明.txt";
+    if (samePath(path, root + name)) return true;
+    const std::wstring prefix = root + L"\\versions\\";
+    if (path.size() <= prefix.size() + name.size() || !samePath(path.substr(0, prefix.size()), prefix)
+            || !samePath(path.substr(path.size() - name.size()), name)) return false;
+    const auto id = path.substr(prefix.size(), path.size() - prefix.size() - name.size());
+    return id.size() <= 48 && id.find_first_not_of(L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") == std::wstring::npos;
+}
+static int shortcutPointsTo(const wchar_t* linkPath, const wchar_t* expected, bool guide) {
+    HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    if (FAILED(hr)) return 1;
+    IShellLinkW* link = nullptr;
+    IPersistFile* file = nullptr;
+    hr = CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&link));
+    if (SUCCEEDED(hr)) hr = link->QueryInterface(IID_PPV_ARGS(&file));
+    if (SUCCEEDED(hr)) hr = file->Load(linkPath, STGM_READ);
+    wchar_t target[32768] = {};
+    if (SUCCEEDED(hr)) hr = link->GetPath(target, 32768, nullptr, SLGP_RAWPATH);
+    bool matches = SUCCEEDED(hr) && (guide ? ownedGuide(target, expected) : samePath(target, expected));
+    if (file) file->Release();
+    if (link) link->Release();
+    CoUninitialize();
+    return matches ? 0 : 1;
+}
 int wmain(int argc, wchar_t** argv) {
     std::setlocale(LC_CTYPE, "");
+    if (argc == 4 && std::wstring(argv[1]) == L"--shortcut-points") return shortcutPointsTo(argv[2], argv[3], false);
+    if (argc == 4 && std::wstring(argv[1]) == L"--guide-in-root") return shortcutPointsTo(argv[2], argv[3], true);
     if(argc!=2 || !argv[1][0]) return 2;
     HCRYPTPROV provider=0;
     if(!CryptAcquireContextW(&provider,nullptr,nullptr,PROV_RSA_AES,CRYPT_VERIFYCONTEXT)) return 3;

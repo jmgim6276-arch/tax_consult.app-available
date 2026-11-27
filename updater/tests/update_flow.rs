@@ -25,6 +25,16 @@ fn signed(key: &SigningKey, manifest: &Manifest) -> Vec<u8> {
     })
     .unwrap()
 }
+#[test]
+fn installer_reader_uses_authenticated_active_release() {
+    let fixture = Fixture::new();
+    let original = fixture.updater.installed_release().unwrap();
+    assert_eq!(original, Release::from(&fixture.old));
+    let mut state = fixture.updater.state().unwrap();
+    state.active.version = "99.0.0.0".into();
+    fixture.updater.save(&state).unwrap();
+    assert!(fixture.updater.installed_release().is_err());
+}
 impl Fixture {
     fn new() -> Self {
         let temp = tempfile::tempdir().unwrap();
