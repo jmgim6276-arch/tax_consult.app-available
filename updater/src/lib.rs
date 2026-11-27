@@ -1,6 +1,8 @@
+mod handoff;
 pub mod manifest;
 mod progress;
 mod source;
+mod workers;
 use anyhow::{bail, ensure, Context, Result};
 use fs2::FileExt;
 use manifest::*;
@@ -55,6 +57,9 @@ pub fn atomic(path: &Path, data: &[u8]) -> Result<()> {
     file.write_all(data)?;
     file.sync_all()?;
     drop(file);
+    durable_replace(&temporary, path)
+}
+fn durable_replace(temporary: &Path, path: &Path) -> Result<()> {
     #[cfg(windows)]
     {
         use std::os::windows::ffi::OsStrExt;
@@ -63,15 +68,26 @@ pub fn atomic(path: &Path, data: &[u8]) -> Result<()> {
         };
         let from: Vec<u16> = temporary.as_os_str().encode_wide().chain(Some(0)).collect();
         let to: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
-        if unsafe {
-            MoveFileExW(
-                from.as_ptr(),
-                to.as_ptr(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
-            )
-        } == 0
-        {
-            return Err(std::io::Error::last_os_error().into());
+        let mut delays = [45, 125, 320, 650].into_iter();
+        loop {
+            if unsafe {
+                MoveFileExW(
+                    from.as_ptr(),
+                    to.as_ptr(),
+                    MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+                )
+            } != 0
+            {
+                break;
+            }
+            let error = std::io::Error::last_os_error();
+            if matches!(error.raw_os_error(), Some(5 | 32 | 33)) {
+                if let Some(delay) = delays.next() {
+                    std::thread::sleep(Duration::from_millis(delay));
+                    continue;
+                }
+            }
+            return Err(error.into());
         }
     }
     #[cfg(not(windows))]
@@ -98,6 +114,7 @@ fn entry_path(manifest: &Manifest) -> &'static str {
 }
 impl Updater {
     pub fn open(root: &Path) -> Result<Self> {
+        ensure_no_links(root, "update-config.json")?;
         let root = root.canonicalize()?;
         let config_path = ensure_no_links(&root, "update-config.json")?;
         ensure!(
@@ -141,6 +158,17 @@ impl Updater {
     }
     pub fn path(&self, relative: &str) -> Result<PathBuf> {
         ensure_no_links(&self.root, relative)
+    }
+    fn version_file(&self, id: &str, relative: &str) -> Result<PathBuf> {
+        ensure!(release_id_ok(id), "invalid version folder");
+        ensure_no_links(&self.path(&format!("versions/{id}"))?, relative)
+    }
+    pub fn ensure_workers_idle(&self) -> Result<()> {
+        ensure!(
+            !workers::under(&self.path("versions")?)?,
+            "installed work is still running"
+        );
+        Ok(())
     }
     fn lock_file(&self, name: &str) -> Result<File> {
         let path = self.path(&format!("state/{name}.lock"))?;
@@ -249,10 +277,7 @@ impl Updater {
         let mut last = 0;
         for (index, asset) in m.files.iter().enumerate() {
             ensure!(
-                matches(
-                    &self.path(&format!("versions/{}/{}", release.id, asset.path))?,
-                    asset
-                )?,
+                matches(&self.version_file(&release.id, &asset.path)?, asset)?,
                 "installed file verification failed: {}",
                 asset.path
             );
@@ -305,6 +330,9 @@ impl Updater {
         self.health(&active)
     }
     pub fn stage(&self) -> Result<&'static str> {
+        if self.config.feed.ends_with("/latest.json") {
+            return source::stage_v3(self);
+        }
         let _operation = self.lock("operation", false)?;
         let mut state = self.state()?;
         ensure!(
@@ -314,6 +342,10 @@ impl Updater {
         let source = Source::new(&self.root, &self.config.feed)?;
         let bytes = source.manifest()?;
         let m = verify(&bytes, &self.config, true)?;
+        ensure!(
+            m.schema == 1,
+            "signed managed release requires a download handoff"
+        );
         if m.sequence <= state.highest_sequence {
             if state
                 .staged
@@ -361,12 +393,12 @@ impl Updater {
         let mut reused = 0;
         let mut fetched = 0;
         for (index, asset) in m.files.iter().enumerate() {
-            let target = self.path(&format!("versions/{}/{}", m.release_id, asset.path))?;
+            let target = self.version_file(&m.release_id, &asset.path)?;
             if matches(&target, asset)? {
                 continue;
             }
             fs::create_dir_all(target.parent().unwrap())?;
-            let old_file = self.path(&format!("versions/{}/{}", state.active.id, asset.path))?;
+            let old_file = self.version_file(&state.active.id, &asset.path)?;
             let copy_from =
                 if old.files.iter().any(|f| {
                     f.path == asset.path && f.sha256 == asset.sha256 && f.size == asset.size
@@ -427,11 +459,7 @@ impl Updater {
     }
     fn health(&self, release: &Release) -> Result<()> {
         let manifest = self.release_manifest(release, false)?;
-        let exe = self.path(&format!(
-            "versions/{}/{}",
-            release.id,
-            entry_path(&manifest)
-        ))?;
+        let exe = self.version_file(&release.id, entry_path(&manifest))?;
         let mut cmd = Command::new(&exe);
         cmd.current_dir(exe.parent().unwrap())
             .arg("--update-health-check")
@@ -458,6 +486,10 @@ impl Updater {
         let Some(candidate) = state.staged.clone() else {
             return Ok(());
         };
+        ensure!(
+            self.release_manifest(&candidate, true)?.schema == 1,
+            "managed activation requires a verified release handoff"
+        );
         state.pending = Some(candidate.clone());
         self.save(state)?;
         let checked = self
@@ -499,6 +531,7 @@ impl Updater {
     pub fn apply(&self) -> Result<()> {
         let _operation = self.lock("operation", false)?;
         let _running = self.lock("running", false)?;
+        self.ensure_workers_idle()?;
         self.activate(&mut self.state()?, None)
     }
     pub fn rollback(&self) -> Result<()> {
@@ -507,6 +540,7 @@ impl Updater {
     fn rollback_if_active(&self, failed: Option<&Release>) -> Result<()> {
         let _operation = self.lock("operation", false)?;
         let _running = self.lock("running", false)?;
+        self.ensure_workers_idle()?;
         let mut state = self.state()?;
         self.recover(&mut state)?;
         if failed.is_some_and(|release| release != &state.active) {
@@ -531,17 +565,34 @@ impl Updater {
         let running = self.lock_file("running")?;
         FileExt::lock_shared(&running)?;
         let snapshot = self.state()?;
-        if snapshot.pending.is_some() || snapshot.staged.is_some() {
+        if snapshot.pending.is_some() || snapshot.staged.is_some() || self.ready_is_new(&snapshot) {
             FileExt::unlock(&running)?;
             if let Ok(_operation) = self.lock("operation", false) {
                 if let Ok(_exclusive) = self.lock("running", false) {
                     let mut current = self.state()?;
-                    let progress = current
-                        .staged
-                        .as_ref()
-                        .map(|_| progress::ProgressWindow::open());
-                    if let Err(error) = self.activate(&mut current, progress.as_ref()) {
+                    let new_ready = self.ready_is_new(&current);
+                    let progress = (current.staged.is_some() || new_ready)
+                        .then(progress::ProgressWindow::open);
+                    let previous_notice = current.notice.clone();
+                    let mut activate = || -> Result<()> {
+                        self.ensure_workers_idle()?;
+                        if current.pending.is_some() {
+                            self.recover(&mut current)?;
+                        }
+                        if self.ready_is_new(&current) {
+                            if let Some(ready) = self.ready()? {
+                                return self.activate_ready(&mut current, ready, progress.as_ref());
+                            }
+                        }
+                        self.activate(&mut current, progress.as_ref())
+                    };
+                    if let Err(error) = (activate)() {
                         eprintln!("Update deferred: {error}");
+                        if current.notice == previous_notice && current.pending.is_none() {
+                            current.notice =
+                                "update verification incomplete; previous version retained".into();
+                            let _ = self.save(&current);
+                        }
                     }
                 }
             }
@@ -552,7 +603,7 @@ impl Updater {
         let spawn = || -> Result<std::process::Child> {
             let manifest = self.release_manifest(&state.active, false)?;
             let entry = entry_path(&manifest);
-            let exe = self.path(&format!("versions/{}/{}", state.active.id, entry))?;
+            let exe = self.version_file(&state.active.id, entry)?;
             let asset = manifest
                 .files
                 .iter()
@@ -651,6 +702,7 @@ impl Updater {
     pub fn uninstall(&self) -> Result<()> {
         let _operation = self.lock("operation", false)?;
         let _running = self.lock("running", false)?;
+        self.ensure_workers_idle()?;
         let manifests = self.path("manifests")?;
         // Delete only files authenticated by an installed manifest, and only if
         // they still match. Unknown/customer files and changed files are retained.

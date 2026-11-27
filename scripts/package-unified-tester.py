@@ -215,6 +215,9 @@ def installer(args, repo):
     log = build / 'compiler.log'
     if managed is not None:
         command.insert(-1, '-DManagedReleaseId=' + managed)
+        guide = 'versions/' + managed + '/测试说明.txt'
+        if guide.casefold() in names:
+            command.insert(-1, '-DManagedGuideFile=' + str(checked_path(root, guide)))
     with log.open('wb') as stream:
         subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT)
     if sha(root / 'manifest.json') != args.expected_manifest:

@@ -36,6 +36,16 @@ E2 基于 E1 `c523e0c80c9447f8d4a1f52a233e7c07df939e98`，检查点 `checkpoint/
 
 E3 源码回退为 `bd63559a349e864b82339886f41b7d206dacbdae`，检查点 `checkpoint/20261127-update-e-bootstrap`。新安装布局使用独立 PE 版本 2.0.0.1、Windows asInvoker 的根启动器与嵌入的配置 SHA256。安装器收到受管负载时，先校验文件、调用 `init-install <releaseId>`，成功后才生成登记和快捷方式。保留 `--launcher-health-check` 供旧客户端过渡。NSIS 3.11 真实负例在隔离目录退出 24，未产生 current、卸载器或安装登记。已用两个签名原生测试程序验证新版损坏或启动崩溃可自动重开旧版，账号业务退出 28 保留当前版。额外证据为 `bootstrap-package-neg/rejection-result.json`、`rollback-real.json`。P0.1 完整首装、线上候选确认与 D/C 联调后另验。
 
+### E4 签名交接候选
+
+E4 接线基于 `ff1deb294836835063a60f89705a2c3561cccf52`，单独固定 `checkpoint/20261127-update-e-handoff-candidate`。E 按 P0.1 读取显式意愿，核对签名绑定、引导器、序号和目录完整性，复用本版本已验证文件或下载池内容，执行健康检查后更新指针。隔离适配器用临时 Ed25519 密钥与真实 Windows PE 验证了正常切换、离线后重试、撤回、回执篡改、引导变更和意外 DLL 六种情况。日志在 `e-tooling/handoff-adapter.json`。远端 PR #233 先固定独立验过的 E3。E4 直接编译还需要 C 的 `verify_receipt`、清单 source_commit 和 D 的 `confirm_current`；真实 C/D 与真实过渡包验收待完成。
+
+E5 进一步覆盖安装专属的后台工作进程、文件短暂占用与长路径，检查点 `checkpoint/20261127-update-e-worker-locks`。D 的 v3 stage 在旧协议加锁前分派。两个不同安装的工作进程各自独立，同安装 PDF/解析器进程退出前继续可开旧窗。原子写入遇 Windows 共享冲突时短暂重试。新增三项实测后协议适配器共 9 项通过，原 Rust 集成 13 项通过。证据 `e-tooling/handoff-workers-adapter.json`、`e-tooling/p01-adapter-suite.log`。
+
+### E6 开始菜单的测试说明
+
+检查点 `checkpoint/20261127-update-e-managed-guide`，回退到 `ff339bdc92f62e44955bd87ec2da09659ec3e583`。完整包首装通过签名和健康检查后，从本次版本目录复制通用《测试说明》至安装根，开始菜单指向该固定位置。通用文本由 C 的版本化文件提供。卸载核对归属标记和原始字节，保留用户修改过的说明。隔离 Windows 上用实际 NSIS、开始菜单快捷方式、1127→1128 增量和回滚验证，移走旧版本目录后仍可读取，卸载当前副本后可恢复前一安装的说明链接。证据位于 `e-tooling/guide-ownership-1795761699511/results.json` 和 `rollback.json`。
+
 ## 2026-11-26 · #158 算税字段备注
 
 模块检查点 `checkpoint/20261126-158-field-notes`，依赖及单模块回退点 `50b4595`（#157 公共播放器）。年薪规划和个税测算的收入问号播放原版 `gzzc.gif`。编辑纸笔保留编辑动作，老板领收入六行撤下旧问号和附加标记。采购两行五个选项、借款三个标题与地区及纳税人选项已逐项复验。[模块任务与验收记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)

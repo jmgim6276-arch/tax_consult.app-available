@@ -41,6 +41,7 @@ fn run() -> Result<i32> {
         "can-uninstall" => {
             let _operation = updater.lock("operation", false)?;
             let _running = updater.lock("running", false)?;
+            updater.ensure_workers_idle()?;
         }
         "launch" => return updater.launch(&args),
         "restart-ready" => {
