@@ -24,7 +24,7 @@ def build_verifier(repo, root, paths, output, compiler='g++.exe'):
     windres=Path(shutil.which(str(compiler)) or compiler).resolve().parent/'windres.exe'
     resource_object=output/'verifier-resource.o'
     subprocess.run([str(windres),str(resource),'-O','coff','-o',str(resource_object)],check=True)
-    command=[str(compiler),'-O2','-std=gnu++11','-municode','-static','-finput-charset=UTF-8','-fexec-charset=UTF-8','-I'+str(output),str(repo/'packaging/installer-verifier.cpp'),str(resource_object),'-ladvapi32','-o',str(target)]
+    command=[str(compiler),'-O2','-std=gnu++11','-municode','-static','-finput-charset=UTF-8','-fexec-charset=UTF-8','-I'+str(output),str(repo/'packaging/installer-verifier.cpp'),str(resource_object),'-ladvapi32','-lole32','-luuid','-o',str(target)]
     with (output/'verifier-build.log').open('wb') as log:
         subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,check=True)
     return target

@@ -266,6 +266,7 @@ impl Updater {
             ui.report(95, "正在切换到新版");
         }
         self.save(state)?;
+        self.refresh_install_registration();
         if let Some(ui) = progress {
             ui.report(100, "升级完成，准备启动");
         }

@@ -1,13 +1,33 @@
 // Read-only verification against a manifest compiled into this installer helper.
+#define _WIN32_WINNT 0x0601
 #include <windows.h>
 #include <wincrypt.h>
+#include <shobjidl.h>
 #include <string>
 #include <cstdio>
 #include <clocale>
 struct Entry { const wchar_t* path; unsigned long long bytes; const char* sha; };
 #include "installer-files.h"
+// Resolve the stored target only. Never launch the shortcut or ask Shell to repair it.
+static int shortcutPointsTo(const wchar_t* linkPath, const wchar_t* expected) {
+    HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    if (FAILED(hr)) return 1;
+    IShellLinkW* link = nullptr;
+    IPersistFile* file = nullptr;
+    hr = CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&link));
+    if (SUCCEEDED(hr)) hr = link->QueryInterface(IID_PPV_ARGS(&file));
+    if (SUCCEEDED(hr)) hr = file->Load(linkPath, STGM_READ);
+    wchar_t target[32768] = {};
+    if (SUCCEEDED(hr)) hr = link->GetPath(target, 32768, nullptr, SLGP_RAWPATH);
+    bool matches = SUCCEEDED(hr) && CompareStringOrdinal(target, -1, expected, -1, TRUE) == CSTR_EQUAL;
+    if (file) file->Release();
+    if (link) link->Release();
+    CoUninitialize();
+    return matches ? 0 : 1;
+}
 int wmain(int argc, wchar_t** argv) {
     std::setlocale(LC_CTYPE, "");
+    if (argc == 4 && std::wstring(argv[1]) == L"--shortcut-points") return shortcutPointsTo(argv[2], argv[3]);
     if(argc!=2 || !argv[1][0]) return 2;
     HCRYPTPROV provider=0;
     if(!CryptAcquireContextW(&provider,nullptr,nullptr,PROV_RSA_AES,CRYPT_VERIFYCONTEXT)) return 3;

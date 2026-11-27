@@ -171,8 +171,10 @@ def installer(args, repo):
             raise ValueError('Missing or mismatched signed application layout')
         if any(name.startswith('state/') for name in names):
             raise ValueError('Managed install state must be created locally')
-    launcher_version = '2.0.0.1' if managed is not None else VERSION
-    if '税参谋2.0.exe'.casefold() not in names or executable_version(root / '税参谋2.0.exe') != launcher_version:
+    launcher = root / '税参谋2.0.exe'
+    launcher_version = executable_version(launcher) if launcher.name.casefold() in names else None
+    allowed_versions = {'2.0.0.1', '2.0.0.2'} if managed is not None else {VERSION}
+    if launcher_version not in allowed_versions:
         raise ValueError('Missing or mismatched native program entry')
     args.output.mkdir(parents=True, exist_ok=True)
     target = args.output / ('Caishui-Test-' + VERSION + '-Setup.exe')
@@ -215,6 +217,8 @@ def installer(args, repo):
     log = build / 'compiler.log'
     if managed is not None:
         command.insert(-1, '-DManagedReleaseId=' + managed)
+        if launcher_version == '2.0.0.2':
+            command.insert(-1, '-DManagedBootstrapFile=' + str(launcher))
         guide = 'versions/' + managed + '/测试说明.txt'
         if guide.casefold() in names:
             command.insert(-1, '-DManagedGuideFile=' + str(checked_path(root, guide)))

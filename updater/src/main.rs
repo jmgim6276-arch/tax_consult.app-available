@@ -27,6 +27,8 @@ fn run() -> Result<i32> {
             updater.init_install(&args[0])?;
         }
         "--launcher-health-check" => updater.launcher_health()?,
+        "installed-version" => print!("{}", updater.installed_release()?.version),
+        "installed-release-id" => print!("{}", updater.installed_release()?.id),
         "stage" | "check" => println!("{}", serde_json::json!({"status":updater.stage()?})),
         "apply" => {
             updater.apply()?;
