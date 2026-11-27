@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"packaging"))
 from stage_help_assets import mappings
+from managed_release import GUIDE, LEGACY_INSTALLER_FILES, MANAGED_GUIDE
 
 
 def main():
@@ -19,6 +20,11 @@ def main():
     envelope=json.loads(args.manifest.read_bytes())
     manifest=json.loads(base64.b64decode(envelope["payload"],validate=True))
     entries={f["path"]:f for f in manifest["files"]}
+    assert not LEGACY_INSTALLER_FILES.intersection(entries)
+    assert all(not (args.payload/path).exists() for path in LEGACY_INSTALLER_FILES)
+    guide=(args.payload/GUIDE).read_bytes()
+    assert guide == MANAGED_GUIDE and entries[GUIDE]["sha256"] == hashlib.sha256(guide).hexdigest()
+    assert "稍后" in guide.decode("utf-8-sig") and b"2.0.0.1126" not in guide
     aliases=list(mappings(args.app))
     assert len(aliases)==136
     for alias,source in aliases:
