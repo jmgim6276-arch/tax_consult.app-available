@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-11-27 · 更新系统协议与并行开工
+
+当前交付及安装器身份仍见下方 1126。已批准的新一轮从交付提交 `0696cd6a289aa4d645b0d8d16af5203adc0697b6` 开始；账号服务从 `054a0b6a7eeeca5365d74304a30ceb2f3d3ce5e2` 开始。正式需求指纹及四项交接见[更新系统 P0.1](update-system-contract-1127.md)和[协调 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7209022167)。A [#159](https://github.com/jmgim6276-arch/caishui-suiyue/issues/159) 优先隔离压测，B [#160](https://github.com/jmgim6276-arch/caishui-suiyue/issues/160) 独立验收上传与存储，桌面 C [#161](https://github.com/jmgim6276-arch/caishui-suiyue/issues/161)、D [#162](https://github.com/jmgim6276-arch/caishui-suiyue/issues/162)、E [#163](https://github.com/jmgim6276-arch/caishui-suiyue/issues/163) 按协议并行。
+
+检查点 `checkpoint/20261127-update-protocol-p01`。可互操作样本在 `tests/fixtures/update-protocol-p01/`，含两份 Ed25519 签名、公开测试钥、中文与零字节项。安装器与启动器示意字节不能用于实装。下次续做先核对 A 隔离下载压力结果及各组交接回执；生产 Nginx、服务和 stable 渠道均按用户单独授权执行。回退为上述桌面交付基线。
+
 ## 2026-11-26 · 当前交付为税参谋2.0 完整版 2.0.0.1126
 
 桌面目录为“税参谋2.0-1126合同与备注整合版”，内有“税参谋2.0-完整安装包.exe”和“后台填写与测试说明.txt”。正式渠道标识为 `stable`，生产发布由管理员决定。交付时本机安装登记仍为 2.0.0.1125，可用于后续从旧版实测更新。
