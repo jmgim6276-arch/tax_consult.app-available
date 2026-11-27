@@ -1,5 +1,6 @@
 #ifndef TAXBURDENPANEL_H
 #define TAXBURDENPANEL_H
+#include "externalhelpassets.h"
 #include "contentcatalog.h"
 
 #include "smarttaxengine.h"
@@ -101,10 +102,10 @@ public:
         auto display=new QLabel(this);display->setObjectName("taxBurdenOriginalHelp");
         display->setAlignment(Qt::AlignCenter);layout->addWidget(display);
         QString directory=QString::fromLocal8Bit(qgetenv("SYY_TAX_BURDEN_HELP_PATH"));
-        if(directory.isEmpty())directory=QCoreApplication::applicationDirPath()+"/tax-burden-help";
         const QString filename = abnormal ? "/zzssflyc.gif" : "/zzssfl.gif";
         const QString legacy = directory+filename;
-        const QString bundled = QFile::exists(legacy) ? legacy : ":/original-help"+filename;
+        const QString bundled = !directory.isEmpty() && QFile::exists(legacy) ? legacy
+            : ExternalHelpAssets::path(":/original-help"+filename);
         auto movie=new QMovie(ContentCatalog::Path(abnormal?"animation-vat-abnormal":"animation-vat-burden",bundled),QByteArray(),this);
         movie->setObjectName("taxBurdenHelpMovie");
         setProperty("animationReady",movie->isValid());

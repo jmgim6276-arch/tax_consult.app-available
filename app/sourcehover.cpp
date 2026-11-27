@@ -1,3 +1,4 @@
+#include "externalhelpassets.h"
 #include "sourcehover.h"
 #include "contentcatalog.h"
 
@@ -29,7 +30,7 @@ const QHash<QString, QList<Tip>> &catalog()
 {
     static const auto records = [] {
         QHash<QString, QList<Tip>> result;
-        QFile file(QStringLiteral(":/smart-tax/source-hover.json"));
+        QFile file(ExternalHelpAssets::path(":/smart-tax/source-hover.json"));
         if (!file.open(QIODevice::ReadOnly)) return result;
         const auto groups = QJsonDocument::fromJson(file.readAll()).object();
         for (auto it = groups.begin(); it != groups.end(); ++it) {

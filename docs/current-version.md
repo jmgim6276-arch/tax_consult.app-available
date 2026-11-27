@@ -1,5 +1,24 @@
 # 当前版本与下次续做
 
+## 2026-11-27 · C/D/E 开发整合与过渡包
+
+开发整合目标为 `integrate/update-desktop-1127`。用户已将 A 的生产切换暂缓，要求 C/D/E 完成过渡包实机验收后统一报验。发布以用户后续决定为准。[协调决定与验收记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7212446081) · [更新协议及兼容边界](update-system-contract-1127.md)
+
+| 隔离运行包 | 构建源码 | 安装器 SHA256 |
+| --- | --- | --- |
+| 2.0.0.1129/test | `0f3f7c158dc70c7770da0c94b89405956c872814` | `00b58f96da6176a09dd4f61142f7ed12cd66f4c7185f2baa7722acef0f00da14` |
+| 2.0.0.1127/stable 旧客户端过渡验收 | `38a31e8ea9355a6b9ed5c27108268f1f3312eb35` | `ce9a116c12b477157927e312d7f5b55554ac041978df81098a2c4fb8a44f2da2` |
+
+两包使用隔离 HTTPS 服务与对应 QA 公钥。每包从安装器解出的 6,577 项与受管清单一致，篡改文件会阻止初始化，恢复后引导健康检查通过。后台对 1128→1129 复用 6,236 个对象，新增的两个对象共 23,173,282 字节。过渡及增量整机验收还需独立 Windows 环境，覆盖真实 1125 和 1126、全新首装、同机多窗口、联网下载、两种重启意图及失败回滚。保留日常 1125 安装及其快捷方式。[实包与后台记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7212015888)
+
+检查点 `checkpoint/20261127-update-cde-dev-integration`。开发起点及源码回退 `0696cd6a289aa4d645b0d8d16af5203adc0697b6`，程序回退包见下方已交付 1126。协议测试向量见 `tests/fixtures/update-protocol-p01/`。下一步将隔离 Windows 验收分别回填 #161、#162、#163，再由 #95 统一报验。
+
+## 2026-11-27 · 联合构建测试身份
+
+联合首装和第一份真实测试发行使用 `2.0.0.1127/test`，第二份真实增量发行预留 `2.0.0.1128/test`。每次从包含 C/D/E 的干净提交重新构建，Qt、NSIS、运行清单和签名回执分别核对版本与渠道。签名中的 sourceCommit 取各次实际联合构建 HEAD。根引导具有独立 PE 版本，回执记录其实际 SHA256。
+
+本配置检查点为 `checkpoint/20261127-update-test-identity`，开发起点及回退为 `0696cd6a289aa4d645b0d8d16af5203adc0697b6`。现有运行包见下方 1126。下一步整合各组固定提交并构建测试版；真实 1125/1126 客户端另在隔离 stable 服务使用匹配渠道的过渡包验收。[协调版本分配](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7210220172)
+
 ## 2026-11-26 · 当前交付为税参谋2.0 完整版 2.0.0.1126
 
 桌面目录为“税参谋2.0-1126合同与备注整合版”，内有“税参谋2.0-完整安装包.exe”和“后台填写与测试说明.txt”。正式渠道标识为 `stable`，生产发布由管理员决定。交付时本机安装登记仍为 2.0.0.1125，可用于后续从旧版实测更新。
@@ -21,6 +40,30 @@
 - 证据目录为 `CaishuiDev/evidence/integrated-contracts-remarks-1126`。联合验收见 `final-joint-ui`、`final-feature-extra`、`final-docs-structure-*.json` 与 `final-word-verified.json`。完整包见 `sealed/artifact-identity.json` 及该目录的四份校验报告。旧版对照见 `baseline-legacy-extra`、`boss-before.txt` 和 `procurement-before.txt`。
 
 交付文档检查点为 `checkpoint/20261126-contracts-remarks-1126-delivery`，本条文档基于上述构建源码。源码回退点为 `checkpoint/20261125-four-sessions-delivery`，程序回退包为保留的 1125 完整安装包。下一步由用户试用桌面安装包，决定发布后核验 1125 客户端自动更新。
+
+## 2026-11-27 · 更新器 E1 多窗口阶段
+
+[任务 #163](https://github.com/jmgim6276-arch/caishui-suiyue/issues/163)。基线与源码回退均为 `0696cd6a289aa4d645b0d8d16af5203adc0697b6`，阶段检查点 `checkpoint/20261127-update-e-multiwindow`。独立 Rust 启动器在正常运行期间对同一安装持共享锁，只有候选切换才争取独占锁。切换进度窗使用 Windows 原生控件，逐项验证后再登记当前版本。迟到的旧进程失败不会回退已经变更的其它活动版本。
+
+在隔离 Windows 目录使用两份独立编译和同一签名测试程序对照。基线双开失败，修订版两份启动器、两个业务测试进程同时保持运行，运行期间禁止切换，正常关闭后测试故意破坏的候选被拒、旧版保留。阶段测试使用原更新器清单格式；生产的 1126 完整包、源码与哈希均沿用本页交付记录。证据位于 `CaishuiDev/evidence/update-system-1127/e-tooling`。下一步整合 P0.1 签名交接、根启动器与安装布局，实测正常退出/关机、150%/300% 进度显示及真实安装升级。
+
+### E2 显式重启与多窗口同意
+
+E2 基于 E1 `c523e0c80c9447f8d4a1f52a233e7c07df939e98`，检查点 `checkpoint/20261127-update-e-restart`。Qt 接口 `WinUpdateLifecycle::Install(root)` 登记本安装的窗口，`RequestRestart(root)` 消费显式立即重启意愿。同一安装的其他窗口须同意，业务弹窗、拒绝关闭和系统关机均可中止。Rust 引导器只在对应候选仍为立即重启且所有运行租约已释放时重新打开。Qt 5.9 双进程测试共 5 项通过，Rust 集成测试共 13 项通过，日志为 `qt-restart-votes.log` 与 `restart-helper-suite.log`。正式包、1125/1126 升级与整合后的双按钮交互另验。
+
+### E3 稳定引导与首装登记
+
+E3 源码回退为 `bd63559a349e864b82339886f41b7d206dacbdae`，检查点 `checkpoint/20261127-update-e-bootstrap`。新安装布局使用独立 PE 版本 2.0.0.1、Windows asInvoker 的根启动器与嵌入的配置 SHA256。安装器收到受管负载时，先校验文件、调用 `init-install <releaseId>`，成功后才生成登记和快捷方式。保留 `--launcher-health-check` 供旧客户端过渡。NSIS 3.11 真实负例在隔离目录退出 24，未产生 current、卸载器或安装登记。已用两个签名原生测试程序验证新版损坏或启动崩溃可自动重开旧版，账号业务退出 28 保留当前版。额外证据为 `bootstrap-package-neg/rejection-result.json`、`rollback-real.json`。P0.1 完整首装、线上候选确认与 D/C 联调后另验。
+
+### E4 签名交接候选
+
+E4 接线基于 `ff1deb294836835063a60f89705a2c3561cccf52`，单独固定 `checkpoint/20261127-update-e-handoff-candidate`。E 按 P0.1 读取显式意愿，核对签名绑定、引导器、序号和目录完整性，复用本版本已验证文件或下载池内容，执行健康检查后更新指针。隔离适配器用临时 Ed25519 密钥与真实 Windows PE 验证了正常切换、离线后重试、撤回、回执篡改、引导变更和意外 DLL 六种情况。日志在 `e-tooling/handoff-adapter.json`。远端 PR #233 先固定独立验过的 E3。E4 直接编译还需要 C 的 `verify_receipt`、清单 source_commit 和 D 的 `confirm_current`；真实 C/D 与真实过渡包验收待完成。
+
+E5 进一步覆盖安装专属的后台工作进程、文件短暂占用与长路径，检查点 `checkpoint/20261127-update-e-worker-locks`。D 的 v3 stage 在旧协议加锁前分派。两个不同安装的工作进程各自独立，同安装 PDF/解析器进程退出前继续可开旧窗。原子写入遇 Windows 共享冲突时短暂重试。新增三项实测后协议适配器共 9 项通过，原 Rust 集成 13 项通过。证据 `e-tooling/handoff-workers-adapter.json`、`e-tooling/p01-adapter-suite.log`。
+
+### E6 开始菜单的测试说明
+
+检查点 `checkpoint/20261127-update-e-managed-guide`，回退到 `ff339bdc92f62e44955bd87ec2da09659ec3e583`。完整包首装通过签名和健康检查后，从本次版本目录复制通用《测试说明》至安装根，开始菜单指向该固定位置。通用文本由 C 的版本化文件提供。卸载核对归属标记和原始字节，保留用户修改过的说明。隔离 Windows 上用实际 NSIS、开始菜单快捷方式、1127→1128 增量和回滚验证，移走旧版本目录后仍可读取，卸载当前副本后可恢复前一安装的说明链接。证据位于 `e-tooling/guide-ownership-1795761699511/results.json` 和 `rollback.json`。
 
 ## 2026-11-26 · #158 算税字段备注
 
