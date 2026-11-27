@@ -1,4 +1,6 @@
 mod handoff;
+#[cfg(any(windows, test))]
+mod guide;
 pub mod manifest;
 mod progress;
 #[cfg(windows)]
@@ -217,6 +219,13 @@ impl Updater {
     pub fn installed_release(&self) -> Result<Release> {
         let release = self.state()?.active;
         self.release_manifest(&release, false)?;
+        Ok(release)
+    }
+    pub fn healthy_installed_release(&self) -> Result<Release> {
+        let _running = self.lock("running", true)?;
+        let release = self.state()?.active;
+        self.verify_release(&release, false)?;
+        self.health(&release)?;
         Ok(release)
     }
     fn refresh_install_registration(&self) {
@@ -721,6 +730,8 @@ impl Updater {
         let _operation = self.lock("operation", false)?;
         let _running = self.lock("running", false)?;
         self.ensure_workers_idle()?;
+        #[cfg(windows)]
+        registration::remove_owned_guide(self)?;
         let manifests = self.path("manifests")?;
         // Delete only files authenticated by an installed manifest, and only if
         // they still match. Unknown/customer files and changed files are retained.

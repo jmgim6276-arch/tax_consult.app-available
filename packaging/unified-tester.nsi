@@ -54,7 +54,21 @@ Var CopyIndex
 Var CopyKey
 Var CopyLabel
 Var AutomaticUpdate
-Var RestoreShortcuts
+Var PreviousOperation
+!macro HoldPreviousOperation Root
+  ; Lock the same byte range as fs2::try_lock_exclusive. The handle stays
+  ; open until the default install decision and shortcut writes are complete.
+  System::Call 'kernel32::CreateFileW(w "${Root}\state\operation.lock",i 0xC0000000,i 7,p 0,i 3,i 0x80,p 0)p.R0'
+  StrCpy $PreviousOperation 0
+  ${If} $R0 != -1
+    System::Call 'kernel32::LockFile(p R0,i 0,i 0,i -1,i -1)i.R1'
+    ${If} $R1 != 0
+      StrCpy $PreviousOperation $R0
+    ${Else}
+      System::Call 'kernel32::CloseHandle(p R0)'
+    ${EndIf}
+  ${EndIf}
+!macroend
 !macro DeleteOwnedShortcut Link Target
   ${If} ${FileExists} "${Link}"
     nsExec::ExecToStack /TIMEOUT=10000 '"$PLUGINSDIR\shortcut-reader.exe" --shortcut-points "${Link}" "${Target}"'
@@ -120,6 +134,11 @@ Function .onInit
     !ifdef ManagedBootstrapFile
       ${If} $PreviousLocation != ""
       ${AndIf} ${FileExists} "$PreviousLocation\state\current.json"
+        !insertmacro HoldPreviousOperation "$PreviousLocation"
+        ${If} $PreviousOperation == 0
+          SetErrorLevel 19
+          Quit
+        ${EndIf}
         ; A frozen pre-bridge install may still advertise its installer version in HKCU.
         ; Read its signed active release using the reader shipped in this installer.
         File "/oname=$PLUGINSDIR\release-reader.exe" "${ManagedBootstrapFile}"
@@ -305,6 +324,9 @@ Section "统一运行环境" Main
   !ifdef ManagedBootstrapFile
     WriteINIStr "$INSTDIR\installation.ini" "managed" "product" "${ProductId}"
     WriteINIStr "$INSTDIR\installation.ini" "managed" "installerVersion" "${AppVersion}"
+    !ifdef ManagedGuideSha256
+      WriteINIStr "$INSTDIR\installation.ini" "managed" "initialGuideSha256" "${ManagedGuideSha256}"
+    !endif
   !endif
   !ifdef ManagedGuideFile
     WriteINIStr "$INSTDIR\installation.ini" "installer" "ownsManagedGuide" "$OwnsManagedGuide"
@@ -363,6 +385,7 @@ Section "Uninstall"
     Abort
   ${EndIf}
   !ifdef ManagedGuideFile
+  !ifndef ManagedGuideSha256
     ReadINIStr $0 "$INSTDIR\installation.ini" "installer" "ownsManagedGuide"
     ${If} $0 == "1"
     ${AndIf} ${FileExists} "$INSTDIR\测试说明.txt"
@@ -375,6 +398,7 @@ Section "Uninstall"
       ${EndIf}
     ${EndIf}
   !endif
+  !endif
   Delete "$INSTDIR\installation.ini"
   !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\启动.lnk" "$INSTDIR\税参谋2.0.exe"
   !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\卸载.lnk" "$INSTDIR\卸载测试版.exe"
@@ -386,16 +410,15 @@ Section "Uninstall"
   ${If} $0 == $INSTDIR
     !insertmacro DeleteOwnedShortcut "$DESKTOP\${AppName}.lnk" "$INSTDIR\税参谋2.0.exe"
     !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\税参谋2.0.exe"
-    !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
-    !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
-    StrCpy $RestoreShortcuts "1"
-    ${If} ${FileExists} "$DESKTOP\${AppName}.lnk"
-    ${OrIf} ${FileExists} "$SMPROGRAMS\${AppName}\启动.lnk"
-    ${OrIf} ${FileExists} "$SMPROGRAMS\${AppName}\测试说明.lnk"
-    ${OrIf} ${FileExists} "$SMPROGRAMS\${AppName}\卸载.lnk"
-      ; Another channel or a user-owned shortcut still owns the common entry.
-      StrCpy $RestoreShortcuts "0"
+    ${If} ${FileExists} "$SMPROGRAMS\${AppName}\测试说明.lnk"
+      nsExec::ExecToStack /TIMEOUT=10000 '"$PLUGINSDIR\shortcut-reader.exe" --guide-in-root "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR"'
+      Pop $R5
+      Pop $R6
+      ${If} $R5 == "0"
+        Delete "$SMPROGRAMS\${AppName}\测试说明.lnk"
+      ${EndIf}
     ${EndIf}
+    !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
     RMDir "$SMPROGRAMS\${AppName}"
     ReadRegStr $1 HKCU "$CopyKey" "PreviousInstallLocation"
     StrCpy $8 $1
@@ -428,32 +451,48 @@ Section "Uninstall"
       StrCpy $7 ""
       !ifdef ManagedBootstrapFile
         ${If} ${FileExists} "$1\state\current.json"
+          !insertmacro HoldPreviousOperation "$1"
+          ${If} $PreviousOperation == 0
+            Goto scan_registered
+          ${EndIf}
           InitPluginsDir
           File "/oname=$PLUGINSDIR\release-reader.exe" "${ManagedBootstrapFile}"
-          nsExec::ExecToStack /TIMEOUT=30000 '"$PLUGINSDIR\release-reader.exe" --root "$1" installed-version'
-          Pop $3
-          Pop $4
-          ${If} $3 != "0"
-          ${OrIf} $4 == ""
-            Goto no_previous
+          nsExec::ExecToStack /TIMEOUT=240000 '"$PLUGINSDIR\release-reader.exe" --root "$1" installed-identity'
+          Pop $R2
+          Pop $R3
+          ${If} $R2 != "0"
+          ${OrIf} $R3 == ""
+            StrCpy $R0 $PreviousOperation
+            System::Call 'kernel32::CloseHandle(p R0)'
+            Goto scan_registered
           ${EndIf}
-          StrCpy $2 $4
-          nsExec::ExecToStack /TIMEOUT=30000 '"$PLUGINSDIR\release-reader.exe" --root "$1" installed-release-id'
-          Pop $3
-          Pop $4
-          ${If} $3 == "0"
-          ${AndIf} ${FileExists} "$1\versions\$4\测试说明.txt"
-            StrCpy $7 "$1\versions\$4\测试说明.txt"
+          ${WordFind} "$R3" "|" "+1" $2
+          ${WordFind} "$R3" "|" "+2" $R4
+          ${If} $R4 != ""
+          ${AndIf} ${FileExists} "$1\versions\$R4\测试说明.txt"
+            StrCpy $7 "$1\versions\$R4\测试说明.txt"
           ${EndIf}
+        ${ElseIf} ${FileExists} "$1\versions\*.*"
+          ; A managed copy missing current.json is damaged, not a flat predecessor.
+          Goto scan_registered
+        ${Else}
+          nsExec::ExecToStack /TIMEOUT=120000 '"$1\税参谋2.0.exe" --launcher-health-check'
+          Pop $R2
+          Pop $R3
+          StrCmp $R2 "0" 0 scan_registered
         ${EndIf}
       !endif
       WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$1"
       WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "$2"
-      StrCmp $RestoreShortcuts "1" 0 no_previous
-      CreateShortcut "$DESKTOP\${AppName}.lnk" "$1\税参谋2.0.exe"
+      ${IfNot} ${FileExists} "$DESKTOP\${AppName}.lnk"
+        CreateShortcut "$DESKTOP\${AppName}.lnk" "$1\税参谋2.0.exe"
+      ${EndIf}
       CreateDirectory "$SMPROGRAMS\${AppName}"
-      CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$1\税参谋2.0.exe"
+      ${IfNot} ${FileExists} "$SMPROGRAMS\${AppName}\启动.lnk"
+        CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$1\税参谋2.0.exe"
+      ${EndIf}
       ${If} ${FileExists} "$1\卸载测试版.exe"
+      ${AndIfNot} ${FileExists} "$SMPROGRAMS\${AppName}\卸载.lnk"
         CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$1\卸载测试版.exe"
       ${EndIf}
       !ifdef ManagedReleaseId
@@ -461,6 +500,7 @@ Section "Uninstall"
           StrCpy $7 "$1\测试说明.txt"
         ${EndIf}
         ${If} $7 != ""
+        ${AndIfNot} ${FileExists} "$SMPROGRAMS\${AppName}\测试说明.lnk"
           CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$7"
         ${EndIf}
       !endif

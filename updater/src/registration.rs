@@ -173,5 +173,27 @@ pub(crate) fn sync(updater: &Updater) -> Result<()> {
             global.set_version(&release.version)?;
         }
     }
+    synchronize_guide(updater, &manifest, false)?;
     Ok(())
+}
+
+fn synchronize_guide(updater: &Updater, manifest: &super::Manifest, remove: bool) -> Result<()> {
+    let file = updater.path("installation.ini")?;
+    if !file.try_exists()? || ini(&file, "installer", "ownsManagedGuide")? != "1" {
+        return Ok(());
+    }
+    let initial = ini(&file, "managed", "initialGuideSha256")?;
+    if !initial.is_empty() {
+        super::guide::synchronize(updater, manifest, &initial, remove)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn remove_owned_guide(updater: &Updater) -> Result<()> {
+    let file = updater.path("installation.ini")?;
+    if !file.try_exists()? || ini(&file, "managed", "initialGuideSha256")?.is_empty() {
+        return Ok(());
+    }
+    let manifest = updater.release_manifest(&updater.state()?.active, false)?;
+    synchronize_guide(updater, &manifest, true)
 }
