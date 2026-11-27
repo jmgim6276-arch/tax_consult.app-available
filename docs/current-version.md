@@ -1,10 +1,26 @@
 # 当前版本与下次续做
 
+## 2026-11-27 · 更新系统 Windows 联合报验
+
+文档检查点为 `checkpoint/20261127-update-windows-acceptance`。本次登记的起点及文档回退提交为 `59a95cdbc131d94db470139bea5f6ec5f4e24307`，运行包沿用下表实测产物。下阶段由用户决定是否进入生产切换及正式签名核对。
+
+C/D/E 和安装登记修复已合入 `integrate/update-desktop-1127`，代码集成提交 `59a95cdbc131d94db470139bea5f6ec5f4e24307`。本轮使用独立 Windows 普通用户及回环 HTTPS。线上 Nginx、账号服务与正式发布渠道继续冻结，生产切换待用户单独授权。[协调总表](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7216847386) · [代码集成](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/242)
+
+| 隔离包用途 | 实际业务源码 | 完整 EXE SHA256 |
+| --- | --- | --- |
+| stable QA 1130，原始 1125、1126 自动整包过渡 | `5fc62e958b23e0ebe8a90a20a0170c294b5322f1` | `d404a6f52d03362bc7ec31ea835bef4247fb2233ee9c5ddb90ac33d6f8d96a18` |
+| test 1130，增量起点 | `3f754d0eb9db06fa6838ff5fffe788667d73b438` | `6b2d9e0c149175d79ec479896062dff696c798c3a69c6f3fa489bea361214a34` |
+| test 1133，全新、整包升级与增量升级对照 | `13d910aad44d7d63073ac84a9c70ebfff7ca735c` | `9d3a5dc2cf2a339fec6d562c5c4175ff371b7848d3f206e00f8267938dd31335` |
+
+两条旧版路径均使用原始安装器、旧 UpdateClient 和原版自动更新助手。登录后的更新由隔离测试窗触发，原版公网登录未实测。普通用户实测了立即重启、稍后关窗并在下次打开时升级，以及多副本回滚、卸载、防降级和客户自改说明保留。三条路径到达 1133 后，6,577 个受管文件、668,888,532 字节逐项一致。修复线单次增量实传 23,173,384 字节。资源试验的 GIF 与新增文件两次实传分别为 23,507,152 和 23,312,678 字节，各含一份随版本号变化的业务 PE。[C 构建核对](https://github.com/jmgim6276-arch/caishui-suiyue/issues/161#issuecomment-7215547830) · [D 实机任务](https://github.com/jmgim6276-arch/caishui-suiyue/issues/162) · [E 实机矩阵](https://github.com/jmgim6276-arch/caishui-suiyue/issues/163#issuecomment-7216383183)
+
+上述安装器使用 localhost 与本机 QA 公钥。客户放行需另核生产域名、签名、ECS 参数及回退步骤。三套本机验收服务均已停止，保留测试账号和历史证据。GitHub CI 运行 45976818691 显示失败且没有作业步骤；物理断电、手工取消 UAC 和公网客户体验均未计入本地通过项。[CI 记录](https://github.com/jmgim6276-arch/tax_consult.app-available/actions/runs/45976818691)
+
 ## 2026-11-27 · Windows 安装登记和完整包桥接（#163）
 
 开发起点为 `64b7f91bed60744c3905694af3ee71f7a733f31e`。1129 隔离实机的全新安装、从 1128 完整安装器升级、从 1128 增量升级分别核对同一签名清单，三者均为 6577 个文件。旧 1128 增量安装保留了失效的开始菜单说明入口和原始安装版本登记。
 
-引导器 PE 版本 `2.0.0.2` 经完整安装器交接。后续增量激活和回滚按签名活动版本同步对应安装目录的卸载项，默认产品登记只可由当前默认安装更新。卸载恢复前一份仍已登记的安装和它的可用说明入口。旧引导器收到不同引导哈希时需要完整包。1130 和 1133 的隔离验收、正式渠道评估由协调继续登记。[交接任务](https://github.com/jmgim6276-arch/caishui-suiyue/issues/163)
+引导器 PE 版本 `2.0.0.2` 经完整安装器交接。后续增量激活和回滚按签名活动版本同步对应安装目录的卸载项，默认产品登记只可由当前默认安装更新。卸载恢复前一份仍已登记的安装和它的可用说明入口。旧引导器收到不同引导哈希时需要完整包。1130 和 1133 已完成隔离验收，结果见页首。[交接任务](https://github.com/jmgim6276-arch/caishui-suiyue/issues/163)
 
 完整包自动更新持有前任安装的版本切换锁。卸载使用同一个健康快照取得前任的版本和发布标识，跳过忙碌或损坏的副本，逐项恢复可用的快捷方式。受管根目录中的说明文件随签名版本更新和回滚；已经由用户修改的说明继续保留。
 
@@ -17,9 +33,9 @@
 | 2.0.0.1129/test | `0f3f7c158dc70c7770da0c94b89405956c872814` | `00b58f96da6176a09dd4f61142f7ed12cd66f4c7185f2baa7722acef0f00da14` |
 | 2.0.0.1127/stable 旧客户端过渡验收 | `38a31e8ea9355a6b9ed5c27108268f1f3312eb35` | `ce9a116c12b477157927e312d7f5b55554ac041978df81098a2c4fb8a44f2da2` |
 
-两包使用隔离 HTTPS 服务与对应 QA 公钥。每包从安装器解出的 6,577 项与受管清单一致，篡改文件会阻止初始化，恢复后引导健康检查通过。后台对 1128→1129 复用 6,236 个对象，新增的两个对象共 23,173,282 字节。过渡及增量整机验收还需独立 Windows 环境，覆盖真实 1125 和 1126、全新首装、同机多窗口、联网下载、两种重启意图及失败回滚。保留日常 1125 安装及其快捷方式。[实包与后台记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7212015888)
+两包使用隔离 HTTPS 服务与对应 QA 公钥。每包从安装器解出的 6,577 项与受管清单一致，篡改文件会阻止初始化，恢复后引导健康检查通过。后台对 1128→1129 复用 6,236 个对象，新增的两个对象共 23,173,282 字节。后续使用独立 Windows 普通用户复核了旧版过渡、整机升级及回滚，结果见页首。日常 1125 安装及其快捷方式保留。[实包与后台记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95#issuecomment-7212015888)
 
-检查点 `checkpoint/20261127-update-cde-dev-integration`。开发起点及源码回退 `0696cd6a289aa4d645b0d8d16af5203adc0697b6`，程序回退包见下方已交付 1126。协议测试向量见 `tests/fixtures/update-protocol-p01/`。下一步将隔离 Windows 验收分别回填 #161、#162、#163，再由 #95 统一报验。
+检查点 `checkpoint/20261127-update-cde-dev-integration`。开发起点及源码回退 `0696cd6a289aa4d645b0d8d16af5203adc0697b6`，程序回退包见下方已交付 1126。协议测试向量见 `tests/fixtures/update-protocol-p01/`。协调报验已登记于 #95。
 
 ## 2026-11-27 · 联合构建测试身份
 
