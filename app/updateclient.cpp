@@ -1,4 +1,7 @@
 #include "updateclient.h"
+#include "desktopdeltaui.h"
+#include "winupdatelifecycle.h"
+#include <QPointer>
 #include "manualupdatefetch.h"
 #include "automaticupdate.h"
 #include <QSaveFile>
@@ -52,13 +55,7 @@ protected:
 
 QString UpdateClient::ManagedRoot()
 {
-    QDir directory(QCoreApplication::applicationDirPath());
-    if (!directory.cdUp() || directory.dirName() != QStringLiteral("versions") || !directory.cdUp())
-        return QString();
-    if (!QFileInfo::exists(directory.filePath("Launcher.exe"))
-            || !QFileInfo::exists(directory.filePath("update-config.json")))
-        return QString();
-    return directory.absolutePath();
+    return DesktopDelta::ManagedRoot(QCoreApplication::applicationDirPath());
 }
 
 UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
@@ -93,12 +90,23 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
             this, [this](int code, QProcess::ExitStatus status) {
         ReadProgress();
         m_button->setEnabled(true);
-        if (code == 0 && status == QProcess::NormalExit && m_status == "staged")
+        if (code != 0 || status != QProcess::NormalExit) {
+            m_label->setText(DesktopDelta::Failure(m_failureReason));
+        } else if (m_status == "staged" && !m_candidateDigest.isEmpty()) {
+            OfferRestart(m_candidateDigest);
+        } else if (m_status == "staged") {
             m_label->setText(QStringLiteral("新版已下载，关闭软件后再次打开即可生效。"));
-        else if (code == 0 && m_status == "current")
+        } else if (m_status == "restart-pending") {
+            m_label->setText(QStringLiteral("另一个窗口正在确认重启，请稍候。"));
+        } else if (m_status == "full-required") {
+            m_label->setText(QStringLiteral("此更新需要新版启动器，请使用完整安装包更新。"));
+        } else if (m_status == "no-release") {
+            m_label->setText(QStringLiteral("此渠道暂无已发布版本，可继续使用当前版本。"));
+        } else if (m_status == "current") {
             m_label->setText(QStringLiteral("已是当前发布版本 ") + DisplayVersion(QCoreApplication::applicationVersion()));
-        else
-            m_label->setText(QStringLiteral("本次未能完成更新，可继续使用；稍后点击“检查更新”重试。"));
+        } else {
+            m_label->setText(DesktopDelta::Failure(m_failureReason));
+        }
     });
     connect(m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError) {
         m_button->setEnabled(true);
@@ -144,6 +152,9 @@ UpdateClient::~UpdateClient()
 
 void UpdateClient::CheckManual(bool automatic)
 {
+    if(!DesktopDelta::VersionedRoot(QCoreApplication::applicationDirPath()).isEmpty()){
+        m_label->setText(QStringLiteral("此安装的更新配置不完整，请先修复安装。"));return;
+    }
     if(m_fetch||m_download||!m_readyRequest.isEmpty())return;
     m_available=ManualUpdates::Release();
     m_button->setText(QStringLiteral("检查更新"));
@@ -239,10 +250,12 @@ void UpdateClient::ApplyOnNormalExit()
 void UpdateClient::Check()
 {
     if (m_root.isEmpty() || m_process->state() != QProcess::NotRunning) return;
+    if (m_window->findChild<QMessageBox*>("desktopDeltaChoice")) return;
+    m_candidateDigest.clear(); m_failureReason.clear();
     m_output.clear(); m_status.clear(); m_button->setEnabled(false);
     m_label->setText(QStringLiteral("正在检查并准备更新，可继续分析和导出报告…"));
     m_process->setWorkingDirectory(m_root);
-    m_process->start(QDir(m_root).filePath("Launcher.exe"), QStringList() << "stage");
+    m_process->start(DesktopDelta::Launcher(m_root), QStringList() << "stage");
 }
 
 void UpdateClient::ReadProgress()
@@ -253,12 +266,58 @@ void UpdateClient::ReadProgress()
     while ((newline = m_output.indexOf('\n')) >= 0) {
         const QJsonObject message = QJsonDocument::fromJson(m_output.left(newline)).object();
         m_output.remove(0, newline + 1);
+        if (!message.value("status").isString()) continue;
         m_status = message.value("status").toString();
-        if (m_status == "downloading")
+        if (m_status == "retrying")
+            m_label->setText(QStringLiteral("更新服务器繁忙，将在 %1 秒后重试。").arg(message.value("retryAfter").toInt()));
+        if (m_status == "ready" && DesktopDelta::ValidDigest(message.value("manifestSha256").toString()))
+            m_candidateDigest = message.value("manifestSha256").toString();
+        if (m_status == "error") m_failureReason = message.value("reason").toString();
+        if (m_status == "downloading" && message.contains("doneBytes"))
+            m_label->setText(DesktopDelta::Progress(message));
+        else if (m_status == "downloading")
             m_label->setText(QStringLiteral("正在准备更新（%1/%2），可继续使用…")
                              .arg(message.value("done").toInt()).arg(message.value("total").toInt()));
     }
     if (m_output.size() > 16384) m_output.clear();
+}
+
+void UpdateClient::OfferRestart(const QString& digest)
+{
+    if (qApp->isSavingSession() || !m_window->isVisible()) return;
+    const QString root=m_root;
+    // One offer per installation, so a second update prompt cannot block the peer save vote.
+    auto choice=QSharedPointer<DesktopDelta::FileLease>::create();
+    if (choice->Acquire(QDir(root).filePath("state/update-choice.lock"))!=DesktopDelta::Change::Written || QApplication::activeModalWidget()) {
+        m_label->setText(QStringLiteral("新版已准备好，可稍后点击“检查更新”。"));
+        return;
+    }
+    auto* box=new QMessageBox(QMessageBox::Information,QStringLiteral("更新已准备好"),
+        QStringLiteral("新版已下载并通过校验。立即重启将先请各窗口保存工作；选择稍后，将在下次打开时处理。"),
+        QMessageBox::NoButton,m_window);
+    box->setObjectName("desktopDeltaChoice");
+    auto* now=box->addButton(QStringLiteral("立即重启"),QMessageBox::AcceptRole);
+    auto* later=box->addButton(QStringLiteral("稍后"),QMessageBox::RejectRole);
+    box->setEscapeButton(later);box->setDefaultButton(later);
+    m_label->setText(QStringLiteral("新版已准备好，可选择立即重启或稍后。"));
+    connect(box,&QDialog::finished,this,[this,box,now,digest,root,choice](int){
+        const bool restart=box->clickedButton()==now;
+        box->hide();box->deleteLater();
+        m_label->setText(QStringLiteral("新版已准备好，下次打开时处理。点击“检查更新”可再次选择。"));
+        if (!restart || qApp->isSavingSession()) return;
+        const auto changed=DesktopDelta::ChangeIntent(root,digest,"deferred","restart-now");
+        if(changed!=DesktopDelta::Change::Written) {
+            m_label->setText(QStringLiteral("更新状态已变更或正在使用，请重新检查更新。"));
+            return;
+        }
+        // Closing approved windows can destroy this client during the broker call.
+        QPointer<UpdateClient> self(this);
+        if (!WinUpdateLifecycle::RequestRestart(root)) {
+            DesktopDelta::RestoreDeferred(root,digest);
+            if (self) self->m_label->setText(QStringLiteral("已取消重启，可继续工作。点击“检查更新”可再次选择。"));
+        }
+    });
+    box->open();
 }
 
 int UpdateClient::HealthCheck(const QStringList& arguments)

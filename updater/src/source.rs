@@ -1,3 +1,8 @@
+#[path = "desktopdelta.rs"]
+mod desktopdelta;
+#[path = "desktopdelta_http.rs"]
+mod desktopdelta_http;
+pub(crate) use desktopdelta::{confirm_current, stage_v3};
 use crate::manifest::{ensure_no_links, matches, Asset, MAX_FEED};
 use anyhow::{ensure, Context, Result};
 use reqwest::{blocking::Client, redirect::Policy, Url};

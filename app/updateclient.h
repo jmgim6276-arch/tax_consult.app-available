@@ -27,6 +27,8 @@ public:
 private:
     void Check();
     void ReadProgress();
+    void OfferRestart(const QString& digest);
+    QString m_candidateDigest, m_failureReason;
     void CheckManual(bool automatic=false);
     void DownloadAutomaticRelease(const QUrl& feed,const QString& channel);
     QString m_root;
