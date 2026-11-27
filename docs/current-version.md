@@ -22,6 +22,20 @@
 
 交付文档检查点为 `checkpoint/20261126-contracts-remarks-1126-delivery`，本条文档基于上述构建源码。源码回退点为 `checkpoint/20261125-four-sessions-delivery`，程序回退包为保留的 1125 完整安装包。下一步由用户试用桌面安装包，决定发布后核验 1125 客户端自动更新。
 
+## 2026-11-27 · 更新器 E1 多窗口阶段
+
+[任务 #163](https://github.com/jmgim6276-arch/caishui-suiyue/issues/163)。基线与源码回退均为 `0696cd6a289aa4d645b0d8d16af5203adc0697b6`，阶段检查点 `checkpoint/20261127-update-e-multiwindow`。独立 Rust 启动器在正常运行期间对同一安装持共享锁，只有候选切换才争取独占锁。切换进度窗使用 Windows 原生控件，逐项验证后再登记当前版本。迟到的旧进程失败不会回退已经变更的其它活动版本。
+
+在隔离 Windows 目录使用两份独立编译和同一签名测试程序对照。基线双开失败，修订版两份启动器、两个业务测试进程同时保持运行，运行期间禁止切换，正常关闭后测试故意破坏的候选被拒、旧版保留。阶段测试使用原更新器清单格式；生产的 1126 完整包、源码与哈希均沿用本页交付记录。证据位于 `CaishuiDev/evidence/update-system-1127/e-tooling`。下一步整合 P0.1 签名交接、根启动器与安装布局，实测正常退出/关机、150%/300% 进度显示及真实安装升级。
+
+### E2 显式重启与多窗口同意
+
+E2 基于 E1 `c523e0c80c9447f8d4a1f52a233e7c07df939e98`，检查点 `checkpoint/20261127-update-e-restart`。Qt 接口 `WinUpdateLifecycle::Install(root)` 登记本安装的窗口，`RequestRestart(root)` 消费显式立即重启意愿。同一安装的其他窗口须同意，业务弹窗、拒绝关闭和系统关机均可中止。Rust 引导器只在对应候选仍为立即重启且所有运行租约已释放时重新打开。Qt 5.9 双进程测试共 5 项通过，Rust 集成测试共 13 项通过，日志为 `qt-restart-votes.log` 与 `restart-helper-suite.log`。正式包、1125/1126 升级与整合后的双按钮交互另验。
+
+### E3 稳定引导与首装登记
+
+E3 源码回退为 `bd63559a349e864b82339886f41b7d206dacbdae`，检查点 `checkpoint/20261127-update-e-bootstrap`。新安装布局使用独立 PE 版本 2.0.0.1、Windows asInvoker 的根启动器与嵌入的配置 SHA256。安装器收到受管负载时，先校验文件、调用 `init-install <releaseId>`，成功后才生成登记和快捷方式。保留 `--launcher-health-check` 供旧客户端过渡。NSIS 3.11 真实负例在隔离目录退出 24，未产生 current、卸载器或安装登记。已用两个签名原生测试程序验证新版损坏或启动崩溃可自动重开旧版，账号业务退出 28 保留当前版。额外证据为 `bootstrap-package-neg/rejection-result.json`、`rollback-real.json`。P0.1 完整首装、线上候选确认与 D/C 联调后另验。
+
 ## 2026-11-26 · #158 算税字段备注
 
 模块检查点 `checkpoint/20261126-158-field-notes`，依赖及单模块回退点 `50b4595`（#157 公共播放器）。年薪规划和个税测算的收入问号播放原版 `gzzc.gif`。编辑纸笔保留编辑动作，老板领收入六行撤下旧问号和附加标记。采购两行五个选项、借款三个标题与地区及纳税人选项已逐项复验。[模块任务与验收记录](https://github.com/jmgim6276-arch/caishui-suiyue/issues/158)

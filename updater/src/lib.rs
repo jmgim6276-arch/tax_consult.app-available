@@ -1,4 +1,5 @@
 pub mod manifest;
+mod progress;
 mod source;
 use anyhow::{bail, ensure, Context, Result};
 use fs2::FileExt;
@@ -6,6 +7,7 @@ use manifest::*;
 use serde::{Deserialize, Serialize};
 use source::Source;
 use std::{
+    collections::HashSet,
     fs::{self, File, OpenOptions},
     io::Write,
     path::{Path, PathBuf},
@@ -80,27 +82,78 @@ pub struct Updater {
     pub root: PathBuf,
     pub config: Config,
 }
+fn release_id_ok(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 48
+        && id
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+}
+fn entry_path(manifest: &Manifest) -> &'static str {
+    if manifest.schema >= 2 {
+        "program/caishui-ui-shell.exe"
+    } else {
+        APP
+    }
+}
 impl Updater {
     pub fn open(root: &Path) -> Result<Self> {
         let root = root.canonicalize()?;
-        let config: Config =
-            serde_json::from_slice(&fs::read(ensure_no_links(&root, "update-config.json")?)?)?;
+        let config_path = ensure_no_links(&root, "update-config.json")?;
+        ensure!(
+            regular(&config_path)? && fs::metadata(&config_path)?.len() <= 65536,
+            "invalid launcher configuration"
+        );
+        let bytes = fs::read(config_path)?;
+        let pinned = option_env!("SHUICANMOU_UPDATE_CONFIG_SHA256");
+        if let Some(expected) = pinned {
+            use sha2::{Digest, Sha256};
+            ensure!(
+                format!("{:x}", Sha256::digest(&bytes)) == expected,
+                "launcher trust configuration changed"
+            );
+        }
+        let config: Config = serde_json::from_slice(&bytes)?;
         // Production binaries refuse local/plain HTTP even before downloading.
-        let _ = Source::new(&root, &config.feed)?;
+        if config.feed.ends_with("/latest.json") {
+            ensure!(
+                pinned.is_some() || cfg!(feature = "local-source"),
+                "managed bootstrap trust not configured"
+            );
+            let feed = reqwest::Url::parse(&config.feed)?;
+            ensure!(
+                feed.scheme() == "https"
+                    && feed.host_str().is_some()
+                    && feed.port_or_known_default() == Some(443)
+                    && feed.username().is_empty()
+                    && feed.password().is_none()
+                    && feed.query().is_none()
+                    && feed.fragment().is_none()
+                    && config.product == "caishui-expert"
+                    && matches!(config.channel.as_str(), "stable" | "test")
+                    && feed.path() == format!("/api/v3/updates/{}/latest.json", config.channel),
+                "invalid managed update endpoint"
+            );
+        } else {
+            let _ = Source::new(&root, &config.feed)?;
+        }
         Ok(Self { root, config })
     }
     pub fn path(&self, relative: &str) -> Result<PathBuf> {
         ensure_no_links(&self.root, relative)
     }
-    pub fn lock(&self, name: &str, shared: bool) -> Result<File> {
+    fn lock_file(&self, name: &str) -> Result<File> {
         let path = self.path(&format!("state/{name}.lock"))?;
         fs::create_dir_all(path.parent().unwrap())?;
-        let file = OpenOptions::new()
+        Ok(OpenOptions::new()
             .read(true)
             .write(true)
             .create(true)
             .truncate(false)
-            .open(path)?;
+            .open(path)?)
+    }
+    pub fn lock(&self, name: &str, shared: bool) -> Result<File> {
+        let file = self.lock_file(name)?;
         if shared {
             FileExt::try_lock_shared(&file)
         } else {
@@ -117,14 +170,7 @@ impl Updater {
             .chain(state.staged.iter())
             .chain(state.pending.iter())
         {
-            ensure!(
-                !r.id.is_empty()
-                    && r.id.len() <= 48
-                    && r.id
-                        .bytes()
-                        .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_'),
-                "invalid state release id"
-            );
+            ensure!(release_id_ok(&r.id), "invalid state release id");
         }
         ensure!(
             state.highest_sequence >= state.active.sequence,
@@ -144,6 +190,13 @@ impl Updater {
             &self.config,
             expiry,
         )?;
+        if m.schema >= 2 {
+            ensure!(
+                option_env!("SHUICANMOU_UPDATE_CONFIG_SHA256").is_some()
+                    || cfg!(feature = "local-source"),
+                "managed bootstrap trust not configured"
+            );
+        }
         ensure!(
             Release::from(&m) == *release,
             "installed manifest/state mismatch"
@@ -151,8 +204,50 @@ impl Updater {
         Ok(m)
     }
     fn verify_release(&self, release: &Release, expiry: bool) -> Result<()> {
+        self.verify_release_progress(release, expiry, |_| {})
+    }
+    fn reject_unlisted_files(&self, manifest: &Manifest) -> Result<()> {
+        let base = self.path(&format!("versions/{}", manifest.release_id))?;
+        let expected: HashSet<_> = manifest
+            .files
+            .iter()
+            .map(|f| f.path.to_lowercase())
+            .collect();
+        let mut dirs = vec![base.clone()];
+        while let Some(directory) = dirs.pop() {
+            for entry in fs::read_dir(&directory)? {
+                let path = entry?.path();
+                let relative = path
+                    .strip_prefix(&base)?
+                    .to_str()
+                    .context("invalid installed path")?
+                    .replace('\\', "/");
+                safe_path(&relative)?;
+                if regular(&path)? {
+                    ensure!(
+                        expected.contains(&relative.to_lowercase()),
+                        "unexpected file in signed program"
+                    );
+                } else {
+                    ensure!(path.is_dir(), "unexpected object in signed program");
+                    dirs.push(path);
+                }
+            }
+        }
+        Ok(())
+    }
+    fn verify_release_progress(
+        &self,
+        release: &Release,
+        expiry: bool,
+        mut verified: impl FnMut(u32),
+    ) -> Result<()> {
         let m = self.release_manifest(release, expiry)?;
-        for asset in &m.files {
+        if m.schema >= 2 {
+            self.reject_unlisted_files(&m)?;
+        }
+        let mut last = 0;
+        for (index, asset) in m.files.iter().enumerate() {
             ensure!(
                 matches(
                     &self.path(&format!("versions/{}/{}", release.id, asset.path))?,
@@ -161,8 +256,53 @@ impl Updater {
                 "installed file verification failed: {}",
                 asset.path
             );
+            let percent = (80 * (index + 1) / m.files.len()) as u32;
+            if percent != last {
+                verified(percent);
+                last = percent;
+            }
         }
         Ok(())
+    }
+    pub fn init_install(&self, id: &str) -> Result<()> {
+        ensure!(release_id_ok(id), "invalid initial release");
+        let _operation = self.lock("operation", false)?;
+        let _running = self.lock("running", false)?;
+        let path = self.path(&format!("manifests/{id}.json"))?;
+        ensure!(
+            regular(&path)? && fs::metadata(&path)?.len() <= MAX_FEED,
+            "invalid initial inventory"
+        );
+        let manifest = verify(&fs::read(path)?, &self.config, true)?;
+        ensure!(
+            id == manifest.release_id && manifest.schema == 2,
+            "unexpected initial inventory"
+        );
+        let release = Release::from(&manifest);
+        self.verify_release(&release, true)?;
+        self.health(&release)?;
+        if self.path("state/current.json")?.exists() {
+            ensure!(
+                self.state()?.active == release,
+                "installation already points to another version"
+            );
+            return Ok(());
+        }
+        self.save(&State {
+            active: release,
+            previous: None,
+            staged: None,
+            pending: None,
+            highest_sequence: manifest.sequence,
+            rejected: Vec::new(),
+            notice: "installed".into(),
+        })
+    }
+    pub fn launcher_health(&self) -> Result<()> {
+        let _running = self.lock("running", true)?;
+        let active = self.state()?.active;
+        self.verify_release(&active, false)?;
+        self.health(&active)
     }
     pub fn stage(&self) -> Result<&'static str> {
         let _operation = self.lock("operation", false)?;
@@ -286,7 +426,12 @@ impl Updater {
         Ok(())
     }
     fn health(&self, release: &Release) -> Result<()> {
-        let exe = self.path(&format!("versions/{}/{}", release.id, APP))?;
+        let manifest = self.release_manifest(release, false)?;
+        let exe = self.path(&format!(
+            "versions/{}/{}",
+            release.id,
+            entry_path(&manifest)
+        ))?;
         let mut cmd = Command::new(&exe);
         cmd.current_dir(exe.parent().unwrap())
             .arg("--update-health-check")
@@ -304,7 +449,11 @@ impl Updater {
         }
         Ok(())
     }
-    fn activate(&self, state: &mut State) -> Result<()> {
+    fn activate(
+        &self,
+        state: &mut State,
+        progress: Option<&progress::ProgressWindow>,
+    ) -> Result<()> {
         self.recover(state)?;
         let Some(candidate) = state.staged.clone() else {
             return Ok(());
@@ -312,8 +461,17 @@ impl Updater {
         state.pending = Some(candidate.clone());
         self.save(state)?;
         let checked = self
-            .verify_release(&candidate, true)
-            .and_then(|_| self.health(&candidate));
+            .verify_release_progress(&candidate, true, |percent| {
+                if let Some(progress) = progress {
+                    progress.report(percent, "正在核对新版文件");
+                }
+            })
+            .and_then(|()| {
+                if let Some(progress) = progress {
+                    progress.report(85, "正在检查新版能否启动");
+                }
+                self.health(&candidate)
+            });
         state.pending = None;
         state.staged = None;
         match checked {
@@ -321,7 +479,14 @@ impl Updater {
                 state.previous = Some(state.active.clone());
                 state.active = candidate;
                 state.notice = "updated".into();
-                self.save(state)
+                if let Some(progress) = progress {
+                    progress.report(95, "正在登记新版");
+                }
+                self.save(state)?;
+                if let Some(progress) = progress {
+                    progress.report(100, "升级完成，准备启动");
+                }
+                Ok(())
             }
             Err(error) => {
                 state.rejected.push(candidate.id);
@@ -334,13 +499,19 @@ impl Updater {
     pub fn apply(&self) -> Result<()> {
         let _operation = self.lock("operation", false)?;
         let _running = self.lock("running", false)?;
-        self.activate(&mut self.state()?)
+        self.activate(&mut self.state()?, None)
     }
     pub fn rollback(&self) -> Result<()> {
+        self.rollback_if_active(None)
+    }
+    fn rollback_if_active(&self, failed: Option<&Release>) -> Result<()> {
         let _operation = self.lock("operation", false)?;
         let _running = self.lock("running", false)?;
         let mut state = self.state()?;
         self.recover(&mut state)?;
+        if failed.is_some_and(|release| release != &state.active) {
+            return Ok(());
+        }
         let previous = state.previous.clone().context("no previous release")?;
         self.verify_release(&previous, false)?;
         self.health(&previous)?;
@@ -352,55 +523,130 @@ impl Updater {
         self.save(&state)
     }
     pub fn launch(&self, args: &[String]) -> Result<i32> {
-        let _instance = self.lock("launcher", false)?;
-        let operation = self.lock("operation", false)?;
-        let running = self.lock("running", false)?;
-        let mut state = self.state()?;
-        if let Err(error) = self.activate(&mut state) {
-            eprintln!("Update deferred: {error:#}");
-            // A failed durable commit must never make the launcher use only its
-            // in-memory candidate. Re-read the last committed pointer first.
-            state = self.state()?;
-            self.recover(&mut state)?;
+        self.launch_with_recovery(args, true)
+    }
+    fn launch_with_recovery(&self, args: &[String], allow_recovery: bool) -> Result<i32> {
+        // A running lease protects the chosen version throughout the child lifetime.
+        // Taking it shared lets ordinary launches proceed while another window is open.
+        let running = self.lock_file("running")?;
+        FileExt::lock_shared(&running)?;
+        let snapshot = self.state()?;
+        if snapshot.pending.is_some() || snapshot.staged.is_some() {
+            FileExt::unlock(&running)?;
+            if let Ok(_operation) = self.lock("operation", false) {
+                if let Ok(_exclusive) = self.lock("running", false) {
+                    let mut current = self.state()?;
+                    let progress = current
+                        .staged
+                        .as_ref()
+                        .map(|_| progress::ProgressWindow::open());
+                    if let Err(error) = self.activate(&mut current, progress.as_ref()) {
+                        eprintln!("Update deferred: {error}");
+                    }
+                }
+            }
+            // Another launcher may have activated or rolled back while unlocked.
+            FileExt::lock_shared(&running)?;
         }
-        drop(running);
-        let _running = self.lock("running", true)?;
-        let manifest = self.release_manifest(&state.active, false)?;
-        let exe = self.path(&format!("versions/{}/{}", state.active.id, APP))?;
-        let asset = manifest
-            .files
-            .iter()
-            .find(|f| f.path == APP)
-            .context("missing application")?;
-        ensure!(
-            matches(&exe, asset)?,
-            "active application damaged; use rollback or reinstall"
-        );
-        let mut cmd = Command::new(&exe);
-        cmd.current_dir(exe.parent().unwrap()).args(args);
-        let mut child = match cmd.spawn() {
+        let state = self.state()?;
+        let spawn = || -> Result<std::process::Child> {
+            let manifest = self.release_manifest(&state.active, false)?;
+            let entry = entry_path(&manifest);
+            let exe = self.path(&format!("versions/{}/{}", state.active.id, entry))?;
+            let asset = manifest
+                .files
+                .iter()
+                .find(|f| f.path == entry)
+                .context("missing application")?;
+            ensure!(matches(&exe, asset)?, "active application damaged");
+            Ok(Command::new(&exe)
+                .current_dir(exe.parent().unwrap())
+                .args(args)
+                .spawn()?)
+        };
+        let mut child = match spawn() {
             Ok(child) => child,
             Err(error) => {
-                drop(operation);
-                drop(_running);
-                if state.previous.is_some() {
-                    let _ = self.rollback();
+                drop(running);
+                if allow_recovery
+                    && state.previous.is_some()
+                    && self.rollback_if_active(Some(&state.active)).is_ok()
+                {
+                    return self.launch_with_recovery(args, false);
                 }
                 return Err(error).context("application cannot start; recovery attempted");
             }
         };
-        drop(operation);
         let started = Instant::now();
         let status = child.wait()?;
-        drop(_running);
-        if !status.success()
+        drop(running);
+        // Business exits 27/28/30 (busy, account/session or local work denied)
+        // do not imply a bad software release.
+        let startup_fault = status.code().is_none_or(|code| code < 0 || code == 1);
+        if allow_recovery
+            && startup_fault
             && started.elapsed() < Duration::from_secs(60)
             && state.previous.is_some()
+            && self.rollback_if_active(Some(&state.active)).is_ok()
         {
-            // Keep a failed launch reviewable; the next click starts the retained version.
-            let _ = self.rollback();
+            return self.launch_with_recovery(args, false);
         }
         Ok(status.code().unwrap_or(1))
+    }
+    /// Only the explicit restart choice starts this mode. Normal exit and
+    /// Windows session shutdown must never start the application again.
+    pub fn restart_ready(&self, manifest_sha256: &str) -> Result<i32> {
+        ensure!(
+            manifest_sha256.len() == 64
+                && manifest_sha256
+                    .bytes()
+                    .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)),
+            "invalid restart identity"
+        );
+        let started = Instant::now();
+        loop {
+            #[cfg(windows)]
+            if unsafe {
+                windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(
+                    windows_sys::Win32::UI::WindowsAndMessaging::SM_SHUTTINGDOWN,
+                )
+            } != 0
+            {
+                return Ok(0);
+            }
+            let marker = self.path("state/staged-ready.json")?;
+            if !regular(&marker)? {
+                return Ok(0);
+            }
+            ensure!(
+                fs::metadata(&marker)?.len() <= 4096,
+                "invalid restart marker"
+            );
+            let intent: serde_json::Value = serde_json::from_slice(&fs::read(&marker)?)?;
+            if intent["intent"] != "restart-now"
+                || intent["manifestSha256"] != manifest_sha256
+                || intent["channel"] != self.config.channel
+                || intent["product"] != self.config.product
+                || intent["schemaVersion"] != 1
+            {
+                return Ok(0);
+            }
+            let running = self.lock_file("running")?;
+            match FileExt::try_lock_exclusive(&running) {
+                Ok(()) => {
+                    drop(running);
+                    break;
+                }
+                Err(error)
+                    if error.raw_os_error() == fs2::lock_contended_error().raw_os_error() => {}
+                Err(error) => return Err(error.into()),
+            }
+            if started.elapsed() > Duration::from_secs(90) {
+                return Ok(0);
+            }
+            std::thread::sleep(Duration::from_millis(150));
+        }
+        self.launch(&[])
     }
     pub fn uninstall(&self) -> Result<()> {
         let _operation = self.lock("operation", false)?;

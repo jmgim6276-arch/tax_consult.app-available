@@ -161,7 +161,18 @@ def installer(args, repo):
             raise ValueError('Installer payload drift: ' + f['path'])
         paths.append(p)
     paths.append(root / 'manifest.json')
-    if '税参谋2.0.exe'.casefold() not in names or executable_version(root / '税参谋2.0.exe') != VERSION:
+    managed = manifest.get('managedReleaseId')
+    if managed is not None:
+        if not isinstance(managed, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,48}', managed):
+            raise ValueError('Invalid managed install release id')
+        app_path = 'versions/' + managed + '/program/caishui-ui-shell.exe'
+        required = {'update-config.json', ('manifests/' + managed + '.json').casefold(), app_path.casefold()}
+        if not required <= names or executable_version(root / app_path) != VERSION:
+            raise ValueError('Missing or mismatched signed application layout')
+        if any(name.startswith('state/') for name in names):
+            raise ValueError('Managed install state must be created locally')
+    launcher_version = '2.0.0.1' if managed is not None else VERSION
+    if '税参谋2.0.exe'.casefold() not in names or executable_version(root / '税参谋2.0.exe') != launcher_version:
         raise ValueError('Missing or mismatched native program entry')
     args.output.mkdir(parents=True, exist_ok=True)
     target = args.output / ('Caishui-Test-' + VERSION + '-Setup.exe')
@@ -184,6 +195,9 @@ def installer(args, repo):
         install.extend(['${If} ${Errors}',
                         'MessageBox MB_ICONSTOP "文件解压失败，请选择较短的空目录后重试。未登记为安装成功。" /SD IDOK',
                         'SetErrorLevel 16', 'Abort', '${EndIf}'])
+        if managed is not None and relative.parts[0].casefold() in {'versions', 'manifests'}:
+            # The managed uninstaller verifies retained bytes before removal.
+            continue
         delete.extend(['IfFileExists "$INSTDIR\\' + nsis(relative) + '" 0 +5',
                        'ClearErrors', 'Delete "$INSTDIR\\' + nsis(relative) + '"',
                        'IfErrors 0 +2', 'StrCpy $R9 "1"'])
@@ -199,6 +213,8 @@ def installer(args, repo):
                '-DMaxInstallDirLength=' + str(249 - max_relative), '-DIncludeDir=' + str(build.resolve()),
                '-DInstallerOutput=' + str(target.resolve()), str(repo / 'packaging/unified-tester.nsi')]
     log = build / 'compiler.log'
+    if managed is not None:
+        command.insert(-1, '-DManagedReleaseId=' + managed)
     with log.open('wb') as stream:
         subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT)
     if sha(root / 'manifest.json') != args.expected_manifest:
