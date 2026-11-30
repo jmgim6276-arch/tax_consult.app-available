@@ -40,7 +40,8 @@ static int shortcutPointsTo(const wchar_t* linkPath, const wchar_t* expected, bo
 #include "installer-shell-links.h"
 int wmain(int argc, wchar_t** argv) {
     std::setlocale(LC_CTYPE, "");
-    if (argc > 1 && (std::wstring(argv[1]) == L"--install-links" || std::wstring(argv[1]) == L"--remove-links")) {
+    if (argc > 1 && (std::wstring(argv[1]) == L"--install-links" ||
+                     std::wstring(argv[1]) == L"--remove-links" || std::wstring(argv[1]) == L"--repair-links")) {
         if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return 1;
         int rc=1;
         try {rc=shell_entries::process(argc,argv);}

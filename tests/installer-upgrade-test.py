@@ -1,6 +1,9 @@
 """Exercise real NSIS upgrade/uninstall with tiny synthetic files and isolated keys."""
 import argparse
-import importlib.util
+import sys
+import os
+sys.dont_write_bytecode=True
+from installer_fixture import InstallerSandbox
 import ctypes
 import json
 from pathlib import Path
@@ -13,23 +16,27 @@ parser=argparse.ArgumentParser()
 parser.add_argument('--compiler',type=Path,required=True)
 parser.add_argument('--evidence',type=Path,required=True)
 parser.add_argument('--recovery',action='store_true')
+parser.add_argument('--gxx',type=Path,help='MinGW g++ executable, defaults to g++ on PATH')
+parser.add_argument('--candidate-ref',help='Test an exact commit instead of the current worktree')
 args=parser.parse_args()
-root=args.evidence.resolve()
-if root.exists():raise ValueError('Use a new evidence directory; failed runs are retained')
-root.mkdir(parents=True)
-repo=Path(__file__).resolve().parents[1]
+sandbox=InstallerSandbox(args.evidence,args.candidate_ref)
+root=sandbox.root
+source_tree=sandbox.source()
+compiler=args.gxx or shutil.which('g++.exe')
+if not compiler:
+    raise ValueError('Supply MinGW g++ via --gxx or PATH')
+compiler=Path(compiler).resolve()
+os.environ['PATH']=str(compiler.parent)+';'+os.environ['PATH']
 product='CaishuiVerification'+uuid.uuid4().hex[:10]
 brand='Caishui Verification '+uuid.uuid4().hex[:8]
-state='Software\\CaishuiAnalysis\\Desktop\\'+product
+state=sandbox.state+'\\'+product
 rows=[]
-desktop=ctypes.create_unicode_buffer(32768)
-assert ctypes.windll.shell32.SHGetFolderPathW(None,0x10,None,0,desktop)==0
-shortcut=Path(desktop.value)/(brand+'.lnk')
+shortcut=sandbox.desktop/(brand+'.lnk')
 (root/'fixture-identity.json').write_text(json.dumps(dict(productId=product,shortcutName=brand),indent=2),encoding='utf-8')
 
 def read(name):
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,state) as key:return winreg.QueryValueEx(key,name)[0]
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,state,0,winreg.KEY_READ|winreg.KEY_WOW64_32KEY) as key:return winreg.QueryValueEx(key,name)[0]
     except FileNotFoundError:return ''
 
 def execute(command,expected=0):
@@ -51,13 +58,11 @@ def compile_fixture(version,fail=False):
     if fail:install+=['SetErrorLevel 19','Abort']
     (folder/'payload-files.nsh').write_text('\n'.join(install),encoding='utf-8-sig')
     (folder/'payload-remove.nsh').write_text('\n'.join(remove),encoding='utf-8-sig')
-    spec=importlib.util.spec_from_file_location('verifier',repo/'scripts/installer_verifier.py')
-    verifier=importlib.util.module_from_spec(spec);spec.loader.exec_module(verifier)
-    verifier.build_verifier(repo,payload,[payload/name for name in entries],folder)
+    sandbox.build_verifier(source_tree,payload,[payload/name for name in entries],folder,compiler)
     output=folder/'fixture-setup.exe'
     command=[str(args.compiler.resolve()),'-V2','-INPUTCHARSET','UTF8','-DAppVersion='+version,
         '-DProductId='+product,'-DAppName='+brand,'-DDefaultInstallDir='+str(root/('default-'+version)),'-DIncludeDir='+str(folder),
-        '-DMaxInstallDirLength=200','-DInstallerOutput='+str(output),str(repo/'packaging/unified-tester.nsi')]
+        '-DMaxInstallDirLength=200','-DInstallerOutput='+str(output),str(source_tree/'packaging/unified-tester.nsi')]
     result=subprocess.run(command,capture_output=True)
     (folder/'compiler.log').write_bytes(result.stdout+result.stderr)
     assert result.returncode==0, result.stdout+result.stderr
@@ -71,6 +76,18 @@ def uninstall(folder,expected=0):
     # _?= makes this owned synthetic uninstaller run in place, so the awaited
     # process covers registry/shortcut removal rather than only the temp copier.
     execute(subprocess.list2cmdline([str(folder/'卸载测试版.exe'),'/S'])+' _?='+str(folder),expected)
+
+
+def repair(folder,expected):
+    execute(subprocess.list2cmdline([str(folder/'卸载测试版.exe'),'/S','/REPAIRSHORTCUTS'])+' _?='+str(folder),expected)
+
+def target_of(file):
+    script=root/'inspect-shortcut.ps1'
+    script.write_text("param($path)\n[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
+        "$s=New-Object -ComObject WScript.Shell;[Console]::Write($s.CreateShortcut($path).TargetPath)",encoding='utf-8-sig')
+    result=subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass',
+                                    '-File',str(script),str(file)])
+    return Path(result.decode('utf-8'))
 
 old=compile_fixture('0.4.3.1105');new=compile_fixture('0.4.4.1106');broken=compile_fixture('0.4.5.1107',True)
 v1=root/'installed old';v2=root/'installed new';v3=root/'failed new'
@@ -109,7 +126,29 @@ assert v2.is_dir() and (v2/'卸载测试版.exe').is_file()
 # Older copies remain installed and are still individually addressable.
 install(broken,v3,19);assert read('InstallLocation')==str(v2);rows.append('failed-upgrade-retains-active-version')
 uninstall(v1);assert read('InstallLocation')==str(v2) and sentinel.exists()
-assert shortcut.is_file()
+if args.recovery:
+    assert not shortcut.exists(), 'ordinary uninstall must preserve the original missing desktop slot'
+    rows.append('ordinary-uninstall-preserves-original-absence')
+    repair(v2,21)
+    assert not shortcut.exists(), 'unhealthy current root must not acquire a new desktop entry'
+    rows.append('repair-refuses-unhealthy-root')
+    damaged.write_bytes(original)
+    menu=sandbox.programs/brand
+    external=menu/'启动.lnk'
+    # A user replaced the start item with a valid shortcut to a different target.
+    shutil.copyfile(menu/'卸载.lnk',external)
+    custom_bytes=external.read_bytes()
+    current_registry=read('InstallLocation')
+    copy_row=sandbox.arp+'\\'+product+'-0.4.4.1106'
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,copy_row,0,winreg.KEY_READ|winreg.KEY_WOW64_32KEY) as key:
+        modify=winreg.QueryValueEx(key,'ModifyPath')[0]
+    assert '/REPAIRSHORTCUTS' in modify.upper() and str(v2/'卸载测试版.exe').lower() in modify.lower()
+    repair(v2,0)
+    assert shortcut.is_file() and target_of(shortcut)==v2/'税参谋2.0.exe'
+    assert external.read_bytes()==custom_bytes and read('InstallLocation')==current_registry
+    rows.append('explicit-repair-restores-healthy-desktop-preserves-custom-slot-and-registration')
+else:
+    assert shortcut.is_file()
 rows.append('old-uninstall-preserves-current-entry-and-user-report')
 kernel=ctypes.windll.kernel32
 kernel.CreateFileW.argtypes=[ctypes.c_wchar_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p]
@@ -122,6 +161,7 @@ finally:kernel.CloseHandle(handle)
 assert read('InstallLocation')==str(v2);rows.append('busy-file-refuses-uninstall')
 report=v2/'用户报告.txt';report.write_text('Keep this report too',encoding='utf-8')
 uninstall(v2);assert not read('InstallLocation') and report.exists() and not shortcut.exists();rows.append('current-uninstall-preserves-user-report')
-result=dict(passed=True,scope='Synthetic fixture installers only; isolated registry and shortcuts',checks=rows,productId=product,shortcutName=brand,root=str(root))
+sandbox.verify_receipts()
+result=dict(passed=True,hive=str(sandbox.hive),scope='Synthetic fixture installers only; isolated registry and shortcuts',checks=rows,productId=product,shortcutName=brand,root=str(root))
 (root/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps(dict(passed=True,checks=len(rows),result=str(root/'result.json'))))

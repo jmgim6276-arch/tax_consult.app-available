@@ -52,6 +52,7 @@ Var PreviousLocation
 Var PreviousVersion
 Var CopyIndex
 Var CopyKey
+Var PendingKey
 Var CopyLabel
 Var AutomaticUpdate
 Var PreviousOperation
@@ -177,9 +178,14 @@ Function .onInit
   StrCpy $CopyKey "${APPKEY}"
   StrCpy $CopyLabel "${AppVersion}"
   allocate_key:
+    ${GetFileName} "$CopyKey" $R2
+    StrCpy $PendingKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\PendingShell-$R2"
     ClearErrors
     ReadRegStr $0 HKCU "$CopyKey" "InstallLocation"
+    IfErrors 0 key_taken
+    ReadRegStr $0 HKCU "$PendingKey" "InstallLocation"
     IfErrors key_ready
+    key_taken:
     IntOp $CopyIndex $CopyIndex + 1
     StrCpy $CopyKey "${APPKEY}-copy-$CopyIndex"
     StrCpy $CopyLabel "${AppVersion} 副本 $CopyIndex"
@@ -226,8 +232,20 @@ Function un.onInit
   ${EndIf}
   ReadRegStr $0 HKCU "$CopyKey" "InstallLocation"
   ${If} $0 != $INSTDIR
-    MessageBox MB_ICONSTOP "卸载位置与本版本登记不一致，未删除文件。" /SD IDOK
-    SetErrorLevel 13
+    ${GetFileName} "$CopyKey" $R2
+    StrCpy $CopyKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\PendingShell-$R2"
+    ReadRegStr $0 HKCU "$CopyKey" "InstallLocation"
+    ${If} $0 != $INSTDIR
+      MessageBox MB_ICONSTOP "卸载位置与本版本登记不一致，未删除文件。" /SD IDOK
+      SetErrorLevel 13
+      Quit
+    ${EndIf}
+  ${EndIf}
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/REPAIRSHORTCUTS" $1
+  ${IfNot} ${Errors}
+    Call un.RepairShortcuts
     Quit
   ${EndIf}
   ; Opening for write without writing detects a running image before any deletion.
@@ -255,6 +273,47 @@ Function un.onInit
       Quit
     ${EndIf}
   !endif
+FunctionEnd
+
+Function un.RepairShortcuts
+  ReadRegStr $0 HKCU "${APPSTATE}" "InstallLocation"
+  ReadRegStr $1 HKCU "$CopyKey" "ShellInstallState"
+  ${If} $0 != $INSTDIR
+  ${OrIf} $1 != "complete"
+    MessageBox MB_ICONINFORMATION "请在 Windows 应用列表中选择当前正在使用的安装副本进行修复。" /SD IDOK
+    SetErrorLevel 13
+    Return
+  ${EndIf}
+  !ifdef ManagedBootstrapFile
+    !insertmacro HoldPreviousOperation "$INSTDIR"
+    ${If} $PreviousOperation == 0
+      MessageBox MB_ICONINFORMATION "更新正在进行，请稍后重试。" /SD IDOK
+      SetErrorLevel 19
+      Return
+    ${EndIf}
+    File "/oname=$PLUGINSDIR\release-reader.exe" "${ManagedBootstrapFile}"
+    nsExec::ExecToStack '"$PLUGINSDIR\release-reader.exe" --root "$INSTDIR" installed-identity'
+  !else
+    nsExec::ExecToStack '"$PLUGINSDIR\shortcut-reader.exe" "$INSTDIR"'
+  !endif
+  Pop $0
+  Pop $1
+  ${If} $0 != "0"
+    MessageBox MB_ICONSTOP "安装文件校验失败，请重新运行完整安装包。" /SD IDOK
+    SetErrorLevel 21
+    Return
+  ${EndIf}
+  ${GetFileName} "$CopyKey" $R2
+  nsExec::ExecToStack '"$PLUGINSDIR\shortcut-reader.exe" --repair-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel"'
+  Pop $0
+  Pop $1
+  ${If} $0 != "0"
+    MessageBox MB_ICONSTOP "未能修复快捷方式。$\r$\n$1" /SD IDOK
+    SetErrorLevel 20
+    Return
+  ${EndIf}
+  MessageBox MB_ICONINFORMATION "已核对当前副本的快捷方式，并补回缺失的入口。" /SD IDOK
+  SetErrorLevel 0
 FunctionEnd
 
 Section "统一运行环境" Main
@@ -331,6 +390,10 @@ Section "统一运行环境" Main
     Abort
   ${EndIf}
   ClearErrors
+  ; Historic uninstallers enumerate every <ProductId>-... entry. Keep the copy
+  ; outside that namespace until its links and its default record are complete.
+  StrCpy $CopyKey $PendingKey
+  WriteRegStr HKCU "$CopyKey" "ShellInstallState" "pending"
   !ifdef ManagedBootstrapFile
     WriteRegStr HKCU "$CopyKey" "DisplayName" "${AppName}${AppEdition}（初装 $CopyLabel）"
   !else
@@ -342,8 +405,13 @@ Section "统一运行环境" Main
   WriteRegStr HKCU "$CopyKey" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "$CopyKey" "ShortcutFamily" "${AppName}"
   WriteRegStr HKCU "$CopyKey" "UninstallString" '$\"$INSTDIR\卸载测试版.exe$\"'
-  WriteRegDWORD HKCU "$CopyKey" "NoModify" 1
+  WriteRegStr HKCU "$CopyKey" "ModifyPath" '$\"$INSTDIR\卸载测试版.exe$\" /REPAIRSHORTCUTS'
+  WriteRegDWORD HKCU "$CopyKey" "NoModify" 0
   WriteRegDWORD HKCU "$CopyKey" "NoRepair" 1
+  ${If} ${Errors}
+    SetErrorLevel 23
+    Abort
+  ${EndIf}
   ; Preserve absence and exact data of any prior default-chain fields.
   ClearErrors
   ReadRegStr $R3 HKCU "${APPSTATE}" "PreviousInstallLocation"
@@ -355,33 +423,17 @@ Section "统一运行环境" Main
   ${IfNot} ${Errors}
     WriteRegStr HKCU "$CopyKey" "ShellEarlier-PreviousVersion" "$R3"
   ${EndIf}
-  ClearErrors
-  WriteRegStr HKCU "${APPSTATE}" "PreviousInstallLocation" "$PreviousLocation"
-  WriteRegStr HKCU "${APPSTATE}" "PreviousVersion" "$PreviousVersion"
-  WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "${AppVersion}"
-  ${If} ${Errors}
-    MessageBox MB_ICONSTOP "无法写入安装记录，请检查当前Windows账号的权限后重试。" /SD IDOK
-    SetErrorLevel 23
-    Abort
-  ${EndIf}
   ; The verifier journals each real, per-user Shell link before taking ownership.
   ${GetFileName} "$CopyKey" $R2
   nsExec::ExecToStack '"$PLUGINSDIR\installer-verify.exe" --install-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel"'
   Pop $R4
   Pop $R5
   ${If} $R4 != "0"
-    !insertmacro RestorePrior PreviousInstallLocation
-    !insertmacro RestorePrior PreviousVersion
-    ${If} $PreviousLocation != ""
-      WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$PreviousLocation"
-      WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "$PreviousVersion"
-    ${Else}
-      DeleteRegValue HKCU "${APPSTATE}" "InstallLocation"
-      DeleteRegValue HKCU "${APPSTATE}" "DisplayVersion"
-      DeleteRegKey /ifempty HKCU "${APPSTATE}"
-    ${EndIf}
-    MessageBox MB_ICONSTOP "无法创建本次安装的快捷方式。原有入口已保留。$\r$\n$R5" /SD IDOK
+    WriteRegStr HKCU "$CopyKey" "DisplayName" "${AppName}${AppEdition}（安装未完成，可卸载）"
+    DeleteRegValue HKCU "$CopyKey" "ModifyPath"
+    WriteRegDWORD HKCU "$CopyKey" "NoModify" 1
+    DeleteRegKey /ifempty HKCU "${APPSTATE}"
+    MessageBox MB_ICONSTOP "本次安装未完成。可从 Windows 应用列表卸载该副本后重试。$\r$\n$R5" /SD IDOK
     SetErrorLevel 20
     Quit
   ${EndIf}
