@@ -55,6 +55,8 @@ Var CopyKey
 Var CopyLabel
 Var AutomaticUpdate
 Var PreviousOperation
+Var RecoveredRoot
+Var OriginalPrevious
 !macro HoldPreviousOperation Root
   ; Lock the same byte range as fs2::try_lock_exclusive. The handle stays
   ; open until the default install decision and shortcut writes are complete.
@@ -69,14 +71,23 @@ Var PreviousOperation
     ${EndIf}
   ${EndIf}
 !macroend
-!macro DeleteOwnedShortcut Link Target
-  ${If} ${FileExists} "${Link}"
-    nsExec::ExecToStack /TIMEOUT=10000 '"$PLUGINSDIR\shortcut-reader.exe" --shortcut-points "${Link}" "${Target}"'
-    Pop $R5
-    Pop $R6
-    ${If} $R5 == "0"
-      Delete "${Link}"
-    ${EndIf}
+!macro ShellFamilyGate
+  System::Call 'kernel32::CreateMutexW(p 0,i 0,w "Local\CaishuiShell-${AppName}") p.r1 ?e'
+  Pop $0
+  ${If} $1 == 0
+  ${OrIf} $0 == 183
+    SetErrorLevel 19
+    Quit
+  ${EndIf}
+!macroend
+
+!macro RestorePrior Field
+  ClearErrors
+  ReadRegStr $R3 HKCU "$CopyKey" "ShellEarlier-${Field}"
+  ${If} ${Errors}
+    DeleteRegValue HKCU "${APPSTATE}" "${Field}"
+  ${Else}
+    WriteRegStr HKCU "${APPSTATE}" "${Field}" "$R3"
   ${EndIf}
 !macroend
 !ifdef ManagedGuideFile
@@ -115,6 +126,7 @@ Function .onInit
     SetErrorLevel 19
     Quit
   ${EndIf}
+  !insertmacro ShellFamilyGate
   ${GetParameters} $0
   ReadRegStr $PreviousLocation HKCU "${APPSTATE}" "InstallLocation"
   ReadRegStr $PreviousVersion HKCU "${APPSTATE}" "DisplayVersion"
@@ -187,30 +199,6 @@ Function ChooseEmptyDirectory
   directory_ready:
 FunctionEnd
 
-Function CreateShortcuts
-  SetOutPath "$INSTDIR"
-  ClearErrors
-  CreateShortcut "$DESKTOP\${AppName}.lnk" "$INSTDIR\税参谋2.0.exe" "" "$INSTDIR\税参谋2.0.exe"
-  CreateDirectory "$SMPROGRAMS\${AppName}"
-  CreateDirectory "$SMPROGRAMS\${AppName}\$CopyLabel"
-  CreateShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\启动.lnk" "$INSTDIR\税参谋2.0.exe"
-  CreateShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\卸载.lnk" "$INSTDIR\卸载测试版.exe"
-  CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\税参谋2.0.exe"
-  !ifdef ManagedReleaseId
-    ${If} ${FileExists} "$INSTDIR\测试说明.txt"
-      CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
-    ${EndIf}
-  !else
-    CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR\测试说明.txt"
-  !endif
-  CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
-  ${If} ${Errors}
-    MessageBox MB_ICONEXCLAMATION "程序文件位于 $INSTDIR，但无法创建快捷方式。请检查桌面写入权限后重新运行本安装包恢复入口。" /SD IDOK
-    SetErrorLevel 20
-    Quit
-  ${EndIf}
-FunctionEnd
-
 Function un.onInit
   SetShellVarContext current
   InitPluginsDir
@@ -222,6 +210,7 @@ Function un.onInit
     SetErrorLevel 19
     Quit
   ${EndIf}
+  !insertmacro ShellFamilyGate
   ReadINIStr $CopyIndex "$INSTDIR\installation.ini" "copy" "index"
   IntOp $1 $CopyIndex + 0
   ${If} $1 != $CopyIndex
@@ -252,6 +241,11 @@ Function un.onInit
   System::Call 'kernel32::CloseHandle(p r0)'
   unlocked:
   !ifdef ManagedReleaseId
+    ReadINIStr $R3 "$INSTDIR\installation.ini" "shell" "cleanupPending"
+    ${If} $R3 == "1"
+    ${AndIfNot} ${FileExists} "$INSTDIR\税参谋2.0.exe"
+      Return
+    ${EndIf}
     nsExec::ExecToStack '"$INSTDIR\税参谋2.0.exe" can-uninstall'
     Pop $0
     Pop $1
@@ -346,9 +340,22 @@ Section "统一运行环境" Main
   WriteRegStr HKCU "$CopyKey" "PreviousInstallLocation" "$PreviousLocation"
   WriteRegStr HKCU "$CopyKey" "PreviousVersion" "$PreviousVersion"
   WriteRegStr HKCU "$CopyKey" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "$CopyKey" "ShortcutFamily" "${AppName}"
   WriteRegStr HKCU "$CopyKey" "UninstallString" '$\"$INSTDIR\卸载测试版.exe$\"'
   WriteRegDWORD HKCU "$CopyKey" "NoModify" 1
   WriteRegDWORD HKCU "$CopyKey" "NoRepair" 1
+  ; Preserve absence and exact data of any prior default-chain fields.
+  ClearErrors
+  ReadRegStr $R3 HKCU "${APPSTATE}" "PreviousInstallLocation"
+  ${IfNot} ${Errors}
+    WriteRegStr HKCU "$CopyKey" "ShellEarlier-PreviousInstallLocation" "$R3"
+  ${EndIf}
+  ClearErrors
+  ReadRegStr $R3 HKCU "${APPSTATE}" "PreviousVersion"
+  ${IfNot} ${Errors}
+    WriteRegStr HKCU "$CopyKey" "ShellEarlier-PreviousVersion" "$R3"
+  ${EndIf}
+  ClearErrors
   WriteRegStr HKCU "${APPSTATE}" "PreviousInstallLocation" "$PreviousLocation"
   WriteRegStr HKCU "${APPSTATE}" "PreviousVersion" "$PreviousVersion"
   WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$INSTDIR"
@@ -358,11 +365,35 @@ Section "统一运行环境" Main
     SetErrorLevel 23
     Abort
   ${EndIf}
-  Call CreateShortcuts
+  ; The verifier journals each real, per-user Shell link before taking ownership.
+  ${GetFileName} "$CopyKey" $R2
+  nsExec::ExecToStack '"$PLUGINSDIR\installer-verify.exe" --install-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel"'
+  Pop $R4
+  Pop $R5
+  ${If} $R4 != "0"
+    !insertmacro RestorePrior PreviousInstallLocation
+    !insertmacro RestorePrior PreviousVersion
+    ${If} $PreviousLocation != ""
+      WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$PreviousLocation"
+      WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "$PreviousVersion"
+    ${Else}
+      DeleteRegValue HKCU "${APPSTATE}" "InstallLocation"
+      DeleteRegValue HKCU "${APPSTATE}" "DisplayVersion"
+      DeleteRegKey /ifempty HKCU "${APPSTATE}"
+    ${EndIf}
+    MessageBox MB_ICONSTOP "无法创建本次安装的快捷方式。原有入口已保留。$\r$\n$R5" /SD IDOK
+    SetErrorLevel 20
+    Quit
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"
   SetShellVarContext current
+  ReadINIStr $R3 "$INSTDIR\installation.ini" "shell" "cleanupPending"
+  ${If} $R3 == "1"
+  ${AndIfNot} ${FileExists} "$INSTDIR\税参谋2.0.exe"
+    Goto recover_shell
+  ${EndIf}
   StrCpy $R9 "0"
   !ifdef ManagedReleaseId
     nsExec::ExecToStack '"$INSTDIR\税参谋2.0.exe" uninstall'
@@ -399,30 +430,20 @@ Section "Uninstall"
     ${EndIf}
   !endif
   !endif
-  Delete "$INSTDIR\installation.ini"
-  !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\启动.lnk" "$INSTDIR\税参谋2.0.exe"
-  !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\$CopyLabel\卸载.lnk" "$INSTDIR\卸载测试版.exe"
-  RMDir "$SMPROGRAMS\${AppName}\$CopyLabel"
-  Delete "$INSTDIR\卸载测试版.exe"
-  RMDir "$INSTDIR"
+  ; Retain the real uninstaller and its registration until shell recovery succeeds.
+  WriteINIStr "$INSTDIR\installation.ini" "shell" "cleanupPending" "1"
+  recover_shell:
   ; Removing a retained old version must never remove the active new shortcuts.
   ReadRegStr $0 HKCU "${APPSTATE}" "InstallLocation"
   ${If} $0 == $INSTDIR
-    !insertmacro DeleteOwnedShortcut "$DESKTOP\${AppName}.lnk" "$INSTDIR\税参谋2.0.exe"
-    !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$INSTDIR\税参谋2.0.exe"
-    ${If} ${FileExists} "$SMPROGRAMS\${AppName}\测试说明.lnk"
-      nsExec::ExecToStack /TIMEOUT=10000 '"$PLUGINSDIR\shortcut-reader.exe" --guide-in-root "$SMPROGRAMS\${AppName}\测试说明.lnk" "$INSTDIR"'
-      Pop $R5
-      Pop $R6
-      ${If} $R5 == "0"
-        Delete "$SMPROGRAMS\${AppName}\测试说明.lnk"
-      ${EndIf}
-    ${EndIf}
-    !insertmacro DeleteOwnedShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$INSTDIR\卸载测试版.exe"
-    RMDir "$SMPROGRAMS\${AppName}"
     ReadRegStr $1 HKCU "$CopyKey" "PreviousInstallLocation"
     StrCpy $8 $1
-    DeleteRegKey HKCU "${APPSTATE}"
+    StrCpy $OriginalPrevious $1
+    DeleteRegValue HKCU "${APPSTATE}" "InstallLocation"
+    DeleteRegValue HKCU "${APPSTATE}" "DisplayVersion"
+    DeleteRegValue HKCU "${APPSTATE}" "PreviousInstallLocation"
+    DeleteRegValue HKCU "${APPSTATE}" "PreviousVersion"
+    DeleteRegKey /ifempty HKCU "${APPSTATE}"
     ; Prefer the immediate predecessor only while it still owns an uninstall entry.
     ; If removed, use another surviving registered copy.
     StrCpy $3 0
@@ -444,7 +465,7 @@ Section "Uninstall"
       ${AndIf} $8 != $1
         Goto scan_registered
       ${EndIf}
-      IfFileExists "$1\税参谋2.0.exe" 0 scan_registered
+      IfFileExists "$1\税参谋2.0.exe" 0 skip_unavailable
       ReadRegStr $2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "DisplayVersion"
       ; Compare the actual predecessor, which may have activated or rolled back
       ; after this copy was installed. Its signed id is ASCII by contract.
@@ -453,7 +474,7 @@ Section "Uninstall"
         ${If} ${FileExists} "$1\state\current.json"
           !insertmacro HoldPreviousOperation "$1"
           ${If} $PreviousOperation == 0
-            Goto scan_registered
+            Goto skip_unavailable
           ${EndIf}
           InitPluginsDir
           File "/oname=$PLUGINSDIR\release-reader.exe" "${ManagedBootstrapFile}"
@@ -464,7 +485,7 @@ Section "Uninstall"
           ${OrIf} $R3 == ""
             StrCpy $R0 $PreviousOperation
             System::Call 'kernel32::CloseHandle(p R0)'
-            Goto scan_registered
+            Goto skip_unavailable
           ${EndIf}
           ${WordFind} "$R3" "|" "+1" $2
           ${WordFind} "$R3" "|" "+2" $R4
@@ -474,37 +495,43 @@ Section "Uninstall"
           ${EndIf}
         ${ElseIf} ${FileExists} "$1\versions\*.*"
           ; A managed copy missing current.json is damaged, not a flat predecessor.
-          Goto scan_registered
+          Goto skip_unavailable
         ${Else}
           nsExec::ExecToStack /TIMEOUT=120000 '"$1\税参谋2.0.exe" --launcher-health-check'
           Pop $R2
           Pop $R3
-          StrCmp $R2 "0" 0 scan_registered
+          StrCmp $R2 "0" 0 skip_unavailable
         ${EndIf}
       !endif
       WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$1"
       WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "$2"
-      ${IfNot} ${FileExists} "$DESKTOP\${AppName}.lnk"
-        CreateShortcut "$DESKTOP\${AppName}.lnk" "$1\税参谋2.0.exe"
+      StrCpy $RecoveredRoot $1
+      ${If} $1 == $OriginalPrevious
+        !insertmacro RestorePrior PreviousInstallLocation
+        !insertmacro RestorePrior PreviousVersion
+      ${Else}
+        ReadRegStr $R3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "PreviousInstallLocation"
+        WriteRegStr HKCU "${APPSTATE}" "PreviousInstallLocation" "$R3"
+        ReadRegStr $R3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "PreviousVersion"
+        WriteRegStr HKCU "${APPSTATE}" "PreviousVersion" "$R3"
       ${EndIf}
-      CreateDirectory "$SMPROGRAMS\${AppName}"
-      ${IfNot} ${FileExists} "$SMPROGRAMS\${AppName}\启动.lnk"
-        CreateShortcut "$SMPROGRAMS\${AppName}\启动.lnk" "$1\税参谋2.0.exe"
-      ${EndIf}
-      ${If} ${FileExists} "$1\卸载测试版.exe"
-      ${AndIfNot} ${FileExists} "$SMPROGRAMS\${AppName}\卸载.lnk"
-        CreateShortcut "$SMPROGRAMS\${AppName}\卸载.lnk" "$1\卸载测试版.exe"
-      ${EndIf}
-      !ifdef ManagedReleaseId
-        ${If} ${FileExists} "$1\测试说明.txt"
-          StrCpy $7 "$1\测试说明.txt"
-        ${EndIf}
-        ${If} $7 != ""
-        ${AndIfNot} ${FileExists} "$SMPROGRAMS\${AppName}\测试说明.lnk"
-          CreateShortcut "$SMPROGRAMS\${AppName}\测试说明.lnk" "$7"
-        ${EndIf}
-      !endif
+      Goto no_previous
+    skip_unavailable:
+      WriteINIStr "$PLUGINSDIR\unavailable.ini" "roots" "$1" "1"
+      Goto scan_registered
     no_previous:
   ${EndIf}
+  ${GetFileName} "$CopyKey" $R2
+  nsExec::ExecToStack '"$PLUGINSDIR\shortcut-reader.exe" --remove-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel" "$PLUGINSDIR\unavailable.ini" "$RecoveredRoot" "$7"'
+  Pop $R4
+  Pop $R5
+  ${If} $R4 != "0"
+    MessageBox MB_ICONSTOP "未能恢复安装前的快捷方式。$\r$\n$R5" /SD IDOK
+    SetErrorLevel 20
+    Abort
+  ${EndIf}
   DeleteRegKey HKCU "$CopyKey"
+  Delete "$INSTDIR\installation.ini"
+  Delete "$INSTDIR\卸载测试版.exe"
+  RMDir "$INSTDIR"
 SectionEnd
