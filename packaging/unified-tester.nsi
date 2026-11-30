@@ -57,6 +57,7 @@ Var CopyLabel
 Var AutomaticUpdate
 Var PreviousOperation
 Var RecoveredRoot
+Var DeferredClassic
 Var OriginalPrevious
 !macro HoldPreviousOperation Root
   ; Lock the same byte range as fs2::try_lock_exclusive. The handle stays
@@ -82,9 +83,9 @@ Var OriginalPrevious
   ${EndIf}
 !macroend
 
-!macro RestorePrior Field
+!macro RestorePrior Source Prefix Field
   ClearErrors
-  ReadRegStr $R3 HKCU "$CopyKey" "ShellEarlier-${Field}"
+  ReadRegStr $R3 HKCU "${Source}" "${Prefix}${Field}"
   ${If} ${Errors}
     DeleteRegValue HKCU "${APPSTATE}" "${Field}"
   ${Else}
@@ -491,11 +492,8 @@ Section "Uninstall"
     ReadRegStr $1 HKCU "$CopyKey" "PreviousInstallLocation"
     StrCpy $8 $1
     StrCpy $OriginalPrevious $1
-    DeleteRegValue HKCU "${APPSTATE}" "InstallLocation"
-    DeleteRegValue HKCU "${APPSTATE}" "DisplayVersion"
-    DeleteRegValue HKCU "${APPSTATE}" "PreviousInstallLocation"
-    DeleteRegValue HKCU "${APPSTATE}" "PreviousVersion"
-    DeleteRegKey /ifempty HKCU "${APPSTATE}"
+    StrCpy $DeferredClassic ""
+    StrCpy $RecoveredRoot ""
     ; Prefer the immediate predecessor only while it still owns an uninstall entry.
     ; If removed, use another surviving registered copy.
     StrCpy $3 0
@@ -503,6 +501,15 @@ Section "Uninstall"
     scan_registered:
       EnumRegKey $5 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall" $3
       ${If} $5 == ""
+        ; The nominated alternate may have disappeared or failed its health check.
+        ; In that case restore the classic using the normal eligibility checks.
+        ${If} $DeferredClassic != ""
+        ${AndIf} $8 != ""
+        ${AndIf} $8 != $DeferredClassic
+          StrCpy $8 $DeferredClassic
+          StrCpy $3 0
+          Goto scan_registered
+        ${EndIf}
         StrCmp $8 "" no_previous
         StrCpy $8 ""
         StrCpy $3 0
@@ -519,6 +526,37 @@ Section "Uninstall"
       ${EndIf}
       IfFileExists "$1\税参谋2.0.exe" 0 skip_unavailable
       ReadRegStr $2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "DisplayVersion"
+      !if "${ProductId}" == "Shuicanmou2Acceptance"
+        ; Frozen 1125/1126 destroy shared shortcuts and erase the product's entire
+        ; default key on uninstall if promoted. Prefer their own recorded predecessor
+        ; only if the ordinary registered-copy/payload/health checks below succeed.
+        ${If} $2 == "2.0.0.1125"
+        ${OrIf} $2 == "2.0.0.1126"
+          ReadRegStr $R3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "ShortcutFamily"
+          ReadRegStr $R4 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "UninstallString"
+          ${If} $R3 == ""
+          ${AndIf} $R4 == '$\"$1\卸载测试版.exe$\"'
+            ${If} $DeferredClassic != ""
+            ${AndIf} $8 != ""
+            ${AndIf} $1 != $DeferredClassic
+              Goto scan_registered
+            ${EndIf}
+            ${If} $DeferredClassic == ""
+            ${AndIf} $1 == $OriginalPrevious
+            ${AndIf} $8 == $1
+              ReadRegStr $R3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "PreviousInstallLocation"
+              ${If} $R3 != ""
+              ${AndIf} $R3 != $1
+              ${AndIf} $R3 != $INSTDIR
+                StrCpy $DeferredClassic $1
+                StrCpy $8 $R3
+                StrCpy $3 0
+                Goto scan_registered
+              ${EndIf}
+            ${EndIf}
+          ${EndIf}
+        ${EndIf}
+      !endif
       ; Compare the actual predecessor, which may have activated or rolled back
       ; after this copy was installed. Its signed id is ASCII by contract.
       StrCpy $7 ""
@@ -555,24 +593,64 @@ Section "Uninstall"
           StrCmp $R2 "0" 0 skip_unavailable
         ${EndIf}
       !endif
+      ${If} $DeferredClassic != ""
+      ${AndIf} $DeferredClassic != $1
+        ; This copy retains its registration until every independent link has
+        ; been processed. A retry gets a new PLUGINSDIR, so journal the elected
+        ; successor before committing the new default.
+        ClearErrors
+        WriteRegStr HKCU "$CopyKey" "ShellHandoffSuccessor" "$5"
+        ${If} ${Errors}
+          SetErrorLevel 20
+          Abort
+        ${EndIf}
+      ${EndIf}
       WriteRegStr HKCU "${APPSTATE}" "InstallLocation" "$1"
       WriteRegStr HKCU "${APPSTATE}" "DisplayVersion" "$2"
       StrCpy $RecoveredRoot $1
       ${If} $1 == $OriginalPrevious
-        !insertmacro RestorePrior PreviousInstallLocation
-        !insertmacro RestorePrior PreviousVersion
+        !insertmacro RestorePrior "$CopyKey" "ShellEarlier-" PreviousInstallLocation
+        !insertmacro RestorePrior "$CopyKey" "ShellEarlier-" PreviousVersion
       ${Else}
-        ReadRegStr $R3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "PreviousInstallLocation"
-        WriteRegStr HKCU "${APPSTATE}" "PreviousInstallLocation" "$R3"
-        ReadRegStr $R3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "PreviousVersion"
-        WriteRegStr HKCU "${APPSTATE}" "PreviousVersion" "$R3"
+        !insertmacro RestorePrior "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "" PreviousInstallLocation
+        !insertmacro RestorePrior "Software\Microsoft\Windows\CurrentVersion\Uninstall\$5" "" PreviousVersion
       ${EndIf}
       Goto no_previous
     skip_unavailable:
       WriteINIStr "$PLUGINSDIR\unavailable.ini" "roots" "$1" "1"
       Goto scan_registered
     no_previous:
+    ${If} $RecoveredRoot == ""
+      DeleteRegValue HKCU "${APPSTATE}" "InstallLocation"
+      DeleteRegValue HKCU "${APPSTATE}" "DisplayVersion"
+      DeleteRegValue HKCU "${APPSTATE}" "PreviousInstallLocation"
+      DeleteRegValue HKCU "${APPSTATE}" "PreviousVersion"
+      DeleteRegKey /ifempty HKCU "${APPSTATE}"
+    ${EndIf}
   ${EndIf}
+  ; Honor the journal only while its registered successor remains the healthy
+  ; current default. It authorizes exclusion of the recorded predecessor only.
+  !if "${ProductId}" == "Shuicanmou2Acceptance"
+    ReadRegStr $R3 HKCU "$CopyKey" "ShellHandoffSuccessor"
+    ${If} $R3 != ""
+      ReadRegStr $R4 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$R3" "InstallLocation"
+      ReadRegStr $R5 HKCU "${APPSTATE}" "InstallLocation"
+      ${If} $R4 != ""
+      ${AndIf} $R4 == $R5
+      ${AndIf} ${FileExists} "$R4\税参谋2.0.exe"
+      ${AndIf} ${FileExists} "$R4\卸载测试版.exe"
+        ReadRegStr $R6 HKCU "$CopyKey" "PreviousInstallLocation"
+        ${If} $R6 != ""
+          ClearErrors
+          WriteINIStr "$PLUGINSDIR\unavailable.ini" "roots" "$R6" "1"
+          ${If} ${Errors}
+            SetErrorLevel 20
+            Abort
+          ${EndIf}
+        ${EndIf}
+      ${EndIf}
+    ${EndIf}
+  !endif
   ${GetFileName} "$CopyKey" $R2
   nsExec::ExecToStack '"$PLUGINSDIR\shortcut-reader.exe" --remove-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel" "$PLUGINSDIR\unavailable.ini" "$RecoveredRoot" "$7"'
   Pop $R4

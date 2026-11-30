@@ -355,6 +355,39 @@ static const Copy *inheritHistory(Reg &out, const Reg &earlier, const Slot &slot
     throw Failure("shortcut history capacity reached");
 }
 
+// Frozen installers have no journal. A co-installed product may still hold the
+// exact image it observed for this bound row and this slot before the classic
+// replaced it. Use it only when observations agree and its Shell metadata still
+// belongs to the registered, live target.
+static Bytes observedLegacyImage(const Copy &expected, const Slot &slot, const std::vector<Copy> &all) {
+    Bytes found;
+    for (const auto &peer : all) {
+        if (peer.legacy)
+            continue;
+        Reg record(journal(peer.key, slot.id));
+        for (unsigned i = 0; i < historyLimit; ++i) {
+            const auto index = std::to_wstring(i);
+            const auto key = record.str(L"PriorKey" + index);
+            if (key.empty())
+                break;
+            if (!samePath(key, expected.key))
+                continue;
+            auto image = record.get(L"Prior" + index, REG_BINARY);
+            if (image.empty() || (!found.empty() && image != found))
+                return {};
+            found = std::move(image);
+        }
+    }
+    if (!found.empty()) {
+        Temp tmp(parent(slot.file));
+        write(tmp.file, found);
+        Text target;
+        if (owner(tmp.file, slot, all, target) != &expected || !usable(expected, target))
+            return {};
+    }
+    return found;
+}
+
 // Old installers recorded a product predecessor, not four old link images.
 // Traverse only that observed, same-product chain while its rows still exist.
 static void recordHistory(Reg &destination, const Copy &first, const Slot &slot,
@@ -388,10 +421,13 @@ static void recordHistory(Reg &destination, const Copy &first, const Slot &slot,
         if (image.empty()) {
             if (!copy->legacy)
                 return;
-            Temp generated(parent(slot.file));
-            Link link;
-            link.save(target, copy->root, generated.file, slot.desktop);
-            image = read(generated.file);
+            image = observedLegacyImage(*copy, slot, all);
+            if (image.empty()) {
+                Temp generated(parent(slot.file));
+                Link link;
+                link.save(target, copy->root, generated.file, slot.desktop);
+                image = read(generated.file);
+            }
         }
         savePrior(destination, index++, image, copy->key);
     }

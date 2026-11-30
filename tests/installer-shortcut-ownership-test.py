@@ -18,7 +18,7 @@ parser.add_argument('--evidence', type=Path, required=True)
 parser.add_argument('--legacy-template', type=Path, help='Optional copy of one of the two pinned historical templates')
 parser.add_argument('--candidate-ref', help='Test an exact Git revision instead of the current worktree')
 cases = ('basic', 'old-first', 'new-first', 'occupied-protection', 'legacy-chain', 'missing-launcher', 'missing-guide', 'missing-custom',
-         'failed-install', 'concurrent', 'settings')
+         'failed-install', 'concurrent', 'settings', 'mixed-seven', 'mixed-seven-custom', 'classic-fallback')
 parser.add_argument('--case', choices=cases, help='Run one scenario; the default runs and records all')
 args = parser.parse_args()
 if args.legacy_template:
@@ -106,6 +106,13 @@ def target(path):
 candidate = sandbox.source()
 payload = root/'payload'; payload.mkdir()
 parts={launch:b'test only, no executable content',guide:b'fixture guide','program/caishui-ui-shell.exe':b'fixture business file'}
+if args.case in ('mixed-seven','mixed-seven-custom'):
+    probe = root/'health-fixture.cpp'
+    probe.write_text('#include <cstring>\nint main(int n,char** a){return n==2 && '
+                     'std::strcmp(a[1],"--launcher-health-check")==0 ? 0 : 91;}\n',encoding='ascii')
+    binary = root/'fixture-health.exe'
+    run([str(args.gxx.resolve()),'-s','-static',str(probe),'-o',str(binary)])
+    parts[launch] = binary.read_bytes()
 inc=root/'include';inc.mkdir()
 files,removes=[],[]
 for f, data in parts.items():
@@ -198,6 +205,7 @@ def basic():
     ensure(snapshot(common)==prior and blocker.read_text()=='mine' and not default('ProductC'),'collision with user-owned path has no partial default/shortcut takeover')
 
 
+RELEASE_1125 = '1b0f2e6aa94a64ef4b3e150f61ca8266bca58611'
 legacy_product = 'Shuicanmou2Acceptance'
 current_product = 'CaishuiUpdateC161Test'
 
@@ -362,7 +370,218 @@ def user_settings():
            and default('ProductB')['UserPreference'][0]=='keep', 'customer files and unrelated preferences survive')
 
 
-if args.case == 'basic':
+def classic_fallback():
+    """An installed frozen version remains the default if no safer predecessor is eligible."""
+    old = sandbox.source(RELEASE_1125)
+    compile_setup(legacy_product,old,'2.0.0.1125','stable')
+    classic_exe = setups[legacy_product]
+    compile_setup(legacy_product,version_tag='2.0.0.1134',channel='stable')
+    bridge_exe = setups[legacy_product]
+    for prefix,revision,tag in (('single',None,None),('both',RELEASE_1126,'2.0.0.1126'),
+                                ('damaged',PRE_JOURNAL,'2.0.0.1130')):
+        ancestor,classic,bridge = [root/(prefix+'-'+label) for label in ('ancestor','classic','bridge')]
+        if revision:
+            compile_setup(legacy_product,sandbox.source(revision),tag,'stable')
+            install(legacy_product,ancestor)
+        setups[legacy_product]=classic_exe
+        install(legacy_product,classic)
+        expected_default, expected_links = default(legacy_product), snapshot(common)
+        setups[legacy_product]=bridge_exe
+        install(legacy_product,bridge)
+        if prefix=='damaged':
+            (ancestor/launch).rename(ancestor/'saved-fixture-launcher')
+        uninstall(bridge)
+        ensure(default(legacy_product)==expected_default,prefix+' restores complete direct-classic typed default')
+        ensure(snapshot(common)==expected_links,prefix+' restores direct-classic bytes in all four slots')
+        if prefix=='damaged':
+            (ancestor/'saved-fixture-launcher').rename(ancestor/launch)
+        uninstall(classic)
+        if revision:
+            uninstall(ancestor)
+
+
+def mixed_seven(custom=False):
+    """Recorded November 30 order; every state is written even if the final assertion fails."""
+    import hashlib
+    import time
+    # NSIS copies each native uninstaller to a temporary executable. Give independently
+    # running matrices separate temp namespaces as well as separate hives and Shells.
+    uninstall_temp = root/'native-tmp'
+    uninstall_temp.mkdir()
+    native_env = dict(environment,TEMP=str(uninstall_temp),TMP=str(uninstall_temp),TMPDIR=str(uninstall_temp))
+    roots = {k: root/k for k in ('test-prev','test-start','stable-prev','stable-start',
+                                 'A','B','C','old1125','full1125','old1126','full1126')}
+    test33 = '13d910aad44d7d63073ac84a9c70ebfff7ca735c'
+    stable30 = '5fc62e958b23e0ebe8a90a20a0170c294b5322f1'
+    products = [legacy_product, current_product]
+    built = {}
+    def setup(product, sha, release):
+        key = product,sha,release
+        if key not in built:
+            compile_setup(product, sandbox.source(sha) if sha else candidate, '2.0.0.'+release,
+                          'stable' if product == legacy_product else 'test')
+            built[key] = setups[product]
+        return built[key]
+
+    def put(label, prod, sha, ver, auto=False):
+        executable = setup(prod,sha,ver)
+        command = subprocess.list2cmdline([str(executable),'/S'] + (['/AUTOUPDATE'] if auto else []))
+        run(command+' /D='+str(roots[label]))
+
+    def rows():
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,arp,0,winreg.KEY_READ|winreg.KEY_WOW64_32KEY) as parent:
+            count = winreg.QueryInfoKey(parent)[0]
+            keys = [winreg.EnumKey(parent,i) for i in range(count)]
+        return {k:regvals(arp+'\\'+k) for k in keys}
+    def registration_digest(path):
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,path,0,winreg.KEY_READ|winreg.KEY_WOW64_32KEY) as h:
+            children=[winreg.EnumKey(h,i) for i in range(winreg.QueryInfoKey(h)[0])]
+        values={}
+        for field,(data,kind) in regvals(path).items():
+            values[field] = (kind, data.hex() if isinstance(data,bytes) else data)
+        image={'values':values,'children':{n:registration_digest(path+'\\'+n) for n in children}}
+        return hashlib.sha256(json.dumps(image,sort_keys=True,ensure_ascii=False).encode('utf8')).hexdigest()
+    inspector = root/'inspect-four.ps1'
+    inspector.write_text(
+        "param([string]$paths)\n$s=New-Object -ComObject WScript.Shell\n"
+        "$data=foreach($p in (Get-Content -Raw -Encoding UTF8 -LiteralPath $paths|ConvertFrom-Json)){"
+        "if(Test-Path -LiteralPath $p){$l=$s.CreateShortcut($p);[pscustomobject]@{"
+        "target=$l.TargetPath;workingDirectory=$l.WorkingDirectory;arguments=$l.Arguments;description=$l.Description;"
+        "targetExists=(Test-Path -LiteralPath $l.TargetPath);workingDirectoryExists=(Test-Path -LiteralPath $l.WorkingDirectory)}}"
+        "else{[pscustomobject]@{missing=$true}}};[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
+        "[Console]::Write((ConvertTo-Json -InputObject @($data) -Compress))\n",encoding='utf-8-sig')
+    input_file=root/'inspect-four.json'
+    input_file.write_text(json.dumps([str(p) for p in common]),encoding='utf8')
+    states = []
+    def observe(label):
+        images = snapshot(common)
+        observed = json.loads(run(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy',
+                                   'RemoteSigned','-File',str(inspector),str(input_file)]).decode('utf8'))
+        for entry, image in zip(observed,images):
+            entry['rawSha256'] = hashlib.sha256(image).hexdigest() if image is not None else None
+        state = dict(step=label,links=observed,default={p:default(p) for p in products},registrations=rows())
+        state['registrationDigests']={k:registration_digest(arp+'\\'+k) for k in state['registrations']}
+        states.append(state)
+        (root/'mixed-seven-states.json').write_text(json.dumps(states,ensure_ascii=False,indent=2),encoding='utf8')
+        return state
+
+    put('test-prev',current_product,stable30,'1130')
+    put('test-start',current_product,test33,'1133')
+    put('stable-prev',legacy_product,RELEASE_1126,'1126')
+    put('stable-start',legacy_product,stable30,'1130')
+    if custom:
+        # Registry values can exist with empty data or be altogether absent.
+        # Preserve both forms and a non-ownership setting through the handoff.
+        previous_key = next(k for k,v in rows().items() if v['InstallLocation'][0] == str(roots['stable-start']))
+        for key in (arp+'\\'+previous_key,state+'\\'+legacy_product):
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_SET_VALUE|winreg.KEY_WOW64_32KEY) as h:
+                winreg.DeleteValue(h,'PreviousInstallLocation')
+                winreg.SetValueEx(h,'PreviousVersion',0,winreg.REG_SZ,'')
+        for prod in products:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,state+'\\'+prod,0,winreg.KEY_SET_VALUE|winreg.KEY_WOW64_32KEY) as h:
+                winreg.SetValueEx(h,'FixtureUserPreference',0,winreg.REG_MULTI_SZ,['customer','preference'])
+    prior = observe('baseline')
+    original = snapshot(common)
+    ensure(all(original),'retained official history populated all four shell slots')
+    for i,image in enumerate(original): (root/f'baseline-{i}.lnk').write_bytes(image)
+    sequence = [('A',current_product,None,'1134'),('B',current_product,None,'1134'),
+                ('C',current_product,None,'1134'),('old1125',legacy_product,RELEASE_1125,'1125'),
+                ('full1125',legacy_product,None,'1134'),('old1126',legacy_product,RELEASE_1126,'1126'),
+                ('full1126',legacy_product,None,'1134')]
+    for label,prod,sha,ver in sequence:
+        put(label,prod,sha,ver,label.startswith('full'))
+        observe('install-'+label)
+    custom_image = None
+    if custom:
+        user_target = root/'user-guide.txt'
+        user_target.write_bytes(b'customer resource')
+        link(common[2],user_target,'--user','customer changed this link')
+        custom_image = common[2].read_bytes()
+        observe('user-changed-guide')
+    for label,_,_,_ in reversed(sequence):
+        folder = roots[label]
+        ensure(folder.parent == root and (folder/remove).is_file(), 'owned native uninstall '+label)
+        if custom and label=='full1125':
+            # A normal open Windows file handle permits reads but prevents atomic
+            # replacement. Exercise a real, partially applied Shell handoff.
+            with common[1].open('rb'):
+                uninstall(folder,20)
+                partial=observe('interrupted-'+label)
+            ensure(partial['links'][0]['rawSha256'] == prior['links'][0]['rawSha256'] and
+                   partial['links'][1]['rawSha256'] != prior['links'][1]['rawSha256'] and
+                   partial['default'][legacy_product] == prior['default'][legacy_product],
+                   'first attempt committed the default and desktop but retained the locked menu slot')
+        command = subprocess.run([str(folder/remove),'/S'],cwd=folder,env=native_env,timeout=150)
+        ensure(command.returncode == 0,f'native uninstaller {label}, exit {command.returncode}')
+        deadline = time.monotonic()+150
+        while any(v.get('InstallLocation',('',))[0] == str(folder) for v in rows().values()):
+            if time.monotonic() > deadline:
+                raise AssertionError('timed out waiting for native copy uninstaller '+label)
+            time.sleep(.1)
+        observe('uninstall-'+label)
+    final = states[-1]
+    checks = {
+        'exactOriginalLinks':snapshot(common) == [original[0],original[1],custom_image or original[2],original[3]],
+        'completeTypedDefaults':final['default'] == prior['default'],
+        'originalRegisteredCopies':final['registrationDigests'] == prior['registrationDigests'],
+        'workingDirectoryRestored':final['links'][0]['workingDirectory'] == prior['links'][0]['workingDirectory'],
+        'allTargetsUsableAfterEachSuccessfulAction':all(all(e.get('targetExists') and
+                 (e.get('workingDirectoryExists') or not e.get('workingDirectory')) for e in s['links'])
+                 for s in states if not s['step'].startswith('interrupted-')),
+        'customBytesUntouched':not custom or all(s['links'][2]['rawSha256'] == hashlib.sha256(custom_image).hexdigest()
+                                for s in states[8:]),
+    }
+    if custom:
+        pairs=final['default'][legacy_product]
+        checks['absentPredecessorValueStillAbsent'] = 'PreviousInstallLocation' not in pairs
+        checks['presentEmptyPredecessorStillPresent'] = pairs.get('PreviousVersion') == ('',winreg.REG_SZ)
+        checks['unrelatedTypedUserPreferencesKept'] = all(
+            final['default'][p].get('FixtureUserPreference') == (['customer','preference'],winreg.REG_MULTI_SZ) for p in products)
+    sandbox.verify_receipts()
+    by_step = {s['step']:s for s in states}
+    for index,(label,product,_,_) in enumerate(sequence):
+        at_install = by_step['install-'+label]
+        installed = {v['InstallLocation'][0] for v in at_install['registrations'].values()}
+        expected = {str(roots[n]) for n in ('stable-start','stable-prev','test-start','test-prev')}
+        expected.update(str(roots[n]) for n,_,_,_ in sequence[:index+1])
+        checks['install-'+label+'-complete-registration-set'] = expected == installed
+        checks['install-'+label+'-current-default'] = at_install['default'][product]['InstallLocation'][0] == str(roots[label])
+        previous = states[states.index(at_install)-1]['default']
+        other = next(p for p in products if p!=product)
+        values=at_install['default'][product]
+        checks['install-'+label+'-both-defaults-and-previous'] = (
+            values.get('PreviousInstallLocation') == previous[product]['InstallLocation'] and
+            values.get('PreviousVersion') == previous[product]['DisplayVersion'] and
+            at_install['default'][other] == previous[other])
+        checks['install-'+label+'-four-target-paths'] = all(
+            e.get('target') == str(roots[label]/n) for e,n in zip(at_install['links'],(launch,launch,guide,remove)))
+        checks['install-'+label+'-four-working-directories'] = all(
+            e.get('workingDirectory') == str(roots[label]) for e in at_install['links'])
+    for index,(label,_,_,_) in enumerate(reversed(sequence)):
+        at_remove = by_step['uninstall-'+label]
+        keep = sequence[:len(sequence)-1-index]
+        installed = {v['InstallLocation'][0] for v in at_remove['registrations'].values()}
+        expected = {str(roots[n]) for n in ('stable-start','stable-prev','test-start','test-prev')}
+        expected.update(str(roots[n]) for n,_,_,_ in keep)
+        checks['remove-'+label+'-complete-registration-set'] = expected == installed
+        reference = by_step['install-full1125'] if label in ('full1126','old1126') else prior
+        checks['remove-'+label+'-exact-shell-and-working-directory'] = all(
+            entry == (by_step['user-changed-guide']['links'][i] if custom and i==2 else reference['links'][i])
+            for i,entry in enumerate(at_remove['links']))
+        latest_test = next((n for n,p,_,_ in reversed(keep) if p==current_product),None)
+        expect_test = by_step['install-'+latest_test] if latest_test else prior
+        checks['remove-'+label+'-full-product-defaults'] = (
+            at_remove['default'][legacy_product] == reference['default'][legacy_product] and
+            at_remove['default'][current_product] == expect_test['default'][current_product])
+    (root/'mixed-checks.json').write_text(json.dumps(checks,indent=2),encoding='utf8')
+    for k,v in checks.items(): ensure(v,k)
+
+
+if args.case in ('mixed-seven','mixed-seven-custom'):
+    mixed_seven(args.case=='mixed-seven-custom')
+elif args.case=='classic-fallback':
+    classic_fallback()
+elif args.case == 'basic':
     basic()
 elif args.case in ('old-first','new-first','occupied-protection'):
     mixed_1126(args.case)
