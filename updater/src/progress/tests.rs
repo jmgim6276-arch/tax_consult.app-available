@@ -72,8 +72,8 @@ unsafe fn root_at(point: POINT) -> HWND {
 
 #[test]
 #[ignore = "requires an unlocked interactive Windows desktop for the short occlusion check"]
-fn progress_starts_exposed_and_yields_to_other_windows() {
-    // A small, non-activating window models an obstructed launch. Only this fixture is moved.
+fn progress_stays_exposed_without_activating_or_repeatedly_raising() {
+    // Only move our own non-activating fixture. Never activate or move another program.
     unsafe {
         let center_x = GetSystemMetrics(SM_CXSCREEN) / 2;
         let center_y = GetSystemMetrics(SM_CYSCREEN) / 2;
@@ -126,7 +126,6 @@ fn progress_starts_exposed_and_yields_to_other_windows() {
             "progress stole keyboard focus"
         );
 
-        let opened = Instant::now();
         progress.report(12, "正在准备新版文件");
         wait_for(Duration::from_millis(800), || {
             (text(label) == "正在准备新版文件　12%" && SendMessageW(bar, PBM_GETPOS, 0, 0) == 12)
@@ -138,30 +137,34 @@ fn progress_starts_exposed_and_yields_to_other_windows() {
             "first numerical progress was covered"
         );
         println!("visible label=正在准备新版文件　12%, value=12");
-        wait_for(Duration::from_secs(3), || {
-            (GetWindowLongW(window, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST == 0
-                && root_at(point) == cover.0)
-                .then_some(())
-        });
-        println!(
-            "returned to normal window order after {} ms",
-            opened.elapsed().as_millis()
-        );
-        for percent in [28, 76, 100] {
+        // Let the old 1.2-second first-frame hint expire, then raise an ordinary window.
+        thread::sleep(Duration::from_millis(1450));
+        let flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE;
+        assert_ne!(SetWindowPos(cover.0, HWND_NOTOPMOST, 0, 0, 0, 0, flags), 0);
+        for percent in [28, 76] {
+            assert_ne!(SetWindowPos(cover.0, HWND_TOP, 0, 0, 0, 0, flags), 0);
             progress.report(percent, "正在核对新版文件");
             let expected = format!("正在核对新版文件　{percent}%");
             wait_for(Duration::from_secs(1), || {
                 (text(label) == expected && SendMessageW(bar, PBM_GETPOS, 0, 0) == percent as isize)
                     .then_some(())
             });
-            assert_eq!(
-                root_at(point),
-                cover.0,
-                "progress updates raised the window again"
-            );
+            assert_eq!(root_at(point), window, "ordinary window covered active progress");
             assert_ne!(GetForegroundWindow(), window);
-            println!("updated label={expected}, underlying fixture remains exposed");
         }
+        let styles = GetWindowLongW(window, GWL_EXSTYLE) as u32;
+        assert_ne!(styles & WS_EX_NOACTIVATE, 0, "clicking a status window must not take focus");
+
+        // A different topmost tool may legitimately cover progress. Reporting again
+        // must not reorder the two topmost windows or repeatedly raise our window.
+        assert_ne!(SetWindowPos(cover.0, HWND_TOPMOST, 0, 0, 0, 0, flags), 0);
+        progress.report(100, "升级完成");
+        wait_for(Duration::from_secs(1), || {
+            (text(label) == "升级完成　100%" && SendMessageW(bar, PBM_GETPOS, 0, 0) == 100)
+                .then_some(())
+        });
+        assert_eq!(root_at(point), cover.0);
+        assert_ne!(GetForegroundWindow(), window);
         drop(progress);
         assert_eq!(IsWindow(window), 0);
     }
