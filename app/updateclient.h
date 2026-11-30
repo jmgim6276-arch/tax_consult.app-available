@@ -2,11 +2,13 @@
 #define UPDATECLIENT_H
 
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QByteArray>
 #include "manualupdates.h"
 
 class QMainWindow;
+class QMessageBox;
 class QLabel;
 class QPushButton;
 class QProcess;
@@ -28,6 +30,7 @@ private:
     void Check();
     void ReadProgress();
     void OfferRestart(const QString& digest);
+    void Restart(const QString& digest);
     QString m_candidateDigest, m_failureReason;
     void CheckManual(bool automatic=false);
     void DownloadAutomaticRelease(const QUrl& feed,const QString& channel);
@@ -44,6 +47,7 @@ private:
     bool m_sessionEnding = false;
     ManualUpdates::Release m_available;
     QMainWindow* m_window;
+    QPointer<QMessageBox> m_restartChoice;
 };
 
 // Windows shared byte-range lock also used by the Rust launcher. A directly

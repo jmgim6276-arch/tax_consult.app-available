@@ -250,7 +250,7 @@ void UpdateClient::ApplyOnNormalExit()
 void UpdateClient::Check()
 {
     if (m_root.isEmpty() || m_process->state() != QProcess::NotRunning) return;
-    if (m_window->findChild<QMessageBox*>("desktopDeltaChoice")) return;
+    if (m_restartChoice) return;
     m_candidateDigest.clear(); m_failureReason.clear();
     m_output.clear(); m_status.clear(); m_button->setEnabled(false);
     m_label->setText(QStringLiteral("正在检查并准备更新，可继续分析和导出报告…"));
@@ -296,28 +296,40 @@ void UpdateClient::OfferRestart(const QString& digest)
         QStringLiteral("新版已下载并通过校验。立即重启将先请各窗口保存工作；选择稍后，将在下次打开时处理。"),
         QMessageBox::NoButton,m_window);
     box->setObjectName("desktopDeltaChoice");
+    m_restartChoice = box;
     auto* now=box->addButton(QStringLiteral("立即重启"),QMessageBox::AcceptRole);
     auto* later=box->addButton(QStringLiteral("稍后"),QMessageBox::RejectRole);
     box->setEscapeButton(later);box->setDefaultButton(later);
     m_label->setText(QStringLiteral("新版已准备好，可选择立即重启或稍后。"));
-    connect(box,&QDialog::finished,this,[this,box,now,digest,root,choice](int){
+    connect(box,&QDialog::finished,this,[this,box,now,digest,choice](int) mutable {
         const bool restart=box->clickedButton()==now;
-        box->hide();box->deleteLater();
+        m_restartChoice.clear();
+        box->deleteLater();
         m_label->setText(QStringLiteral("新版已准备好，下次打开时处理。点击“检查更新”可再次选择。"));
-        if (!restart || qApp->isSavingSession()) return;
-        const auto changed=DesktopDelta::ChangeIntent(root,digest,"deferred","restart-now");
-        if(changed!=DesktopDelta::Change::Written) {
-            m_label->setText(QStringLiteral("更新状态已变更或正在使用，请重新检查更新。"));
-            return;
+        if (restart && !qApp->isSavingSession()) {
+            // Peer voting runs a nested event loop. Let Qt finish dismissing the
+            // message box before entering it, retaining the choice lease meanwhile.
+            QTimer::singleShot(0, this, [this,digest,choice] { Restart(digest); });
         }
-        // Closing approved windows can destroy this client during the broker call.
-        QPointer<UpdateClient> self(this);
-        if (!WinUpdateLifecycle::RequestRestart(root)) {
-            DesktopDelta::RestoreDeferred(root,digest);
-            if (self) self->m_label->setText(QStringLiteral("已取消重启，可继续工作。点击“检查更新”可再次选择。"));
-        }
+        choice.clear();
     });
     box->open();
+}
+
+void UpdateClient::Restart(const QString& digest)
+{
+    if (qApp->isSavingSession()) return;
+    const QString root = m_root;
+    if (DesktopDelta::ChangeIntent(root,digest,"deferred","restart-now") != DesktopDelta::Change::Written) {
+        m_label->setText(QStringLiteral("更新状态已变更或正在使用，请重新检查更新。"));
+        return;
+    }
+    // Closing approved windows can destroy this client during the broker call.
+    QPointer<UpdateClient> self(this);
+    if (!WinUpdateLifecycle::RequestRestart(root)) {
+        DesktopDelta::RestoreDeferred(root,digest);
+        if (self) self->m_label->setText(QStringLiteral("已取消重启，可继续工作。点击“检查更新”可再次选择。"));
+    }
 }
 
 int UpdateClient::HealthCheck(const QStringList& arguments)
