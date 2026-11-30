@@ -1,4 +1,17 @@
 # 当前版本与下次续做
+## 2026-11-30 · 2.0.0.1134 候选签名与实机验收
+
+| 交付 | 当前记录 |
+| --- | --- |
+| 已签完整候选 | stable-bridge-1134，420,310,296 字节，EXE SHA-256 `447c004e10c0de98ec6277f4e845d4eb486f1c227af4cbe7ab0bf152204340bb` |
+| 实际运行源码 | `99ef843b9f3cbf8e770d8e5c0de2385936e607e1`，带注解标签 `checkpoint/20261130-fix3-integration` |
+| 安装清单与回执 | 原密钥 `scm-prod-stable-20261130-01` 双签，文件清单 SHA-256 `4b24e60925a0c5714020adc9cb66c993a38408b4ffd1014e65d9e3dfc4eac390`，发版回执 SHA-256 `cad5db84b86b7e7557bee0921c9606e423b26c8b32121551ce2fe567bccde763` |
+| 公网状态 | v2 stable 仍为 2.0.0.1126，运行源码 `8e7a1e3a43e631239e35caae94db861eb3d02b57`。v2 test 和两个 v3 渠道均为 HTTP 204。正式发布待用户确认。 |
+
+七份实包原生卸载后，四个公共入口的原始字节与工作目录、两个产品的前任登记均恢复。同一业务进程连续三次选择“稍后”后可以重新检查。实际 125% 缩放下，三条升级路径合计 248 次有效采样均为九点可见，键盘焦点保留在原应用。1134→1135 增量只下载一个 23,172,608 字节的对象，两种升级交互和自动回滚通过。正式 EXE 已分别解包两次，逐项核对 6,577 个业务文件和 6,238 个对象。[集成 PR #245](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/245) · [协调 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95)
+
+实测边界与现场遗留包括旧 1125/1126 原厂登录及生产自动下载全链待验、三个实际增量副本卸载后各留下约 24.7 MB 更新缓存，以及测试用户根证书的 Windows 确认超时。本机受保护文件和登记最终差异均为零，测试 HTTPS 已停止。远端源码构建的 Source checks 显示失败且未列执行步骤，本机同配置 14 条检查命令全部成功。验收文档检查点 `checkpoint/20261130-fix3-acceptance` 只追加本次回执。
+
 ## 2026-11-30 · 1134 候选重做与 Windows 三项修复
 
 源码起点与本轮整体回退为 `e016001f9ec659f5a568d15c19165cab43c4d62c`，集成检查点为 `checkpoint/20261130-fix3-integration`。正式渠道继续提供 2.0.0.1126，运行源码为 `8e7a1e3a43e631239e35caae94db861eb3d02b57`，完整 EXE 的 SHA-256 为 `71ad7957376b9b59a3e1a6bee6bb96ed132f282fa9177c1f8785a11811288e3f`。新固定构建的实测记录及候选两份签名回执另行登记到集成 PR。[集成 PR #245](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/245) · [协调 #95](https://github.com/jmgim6276-arch/caishui-suiyue/issues/95)
