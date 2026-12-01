@@ -143,6 +143,22 @@ public:
         }
     }
     QSize imageSize() const { return movie ? movie->currentPixmap().size() : still.size(); }
+    QSize minimumDocumentCanvas() const {
+        const QSize original=imageSize();
+        if (original.isEmpty()) return {};
+        qreal scale=0;
+        for (const auto& spot : spots) {
+            auto* button=spot.first;
+            if (button->property("documentId").toString().isEmpty()) continue;
+            const auto& box=spot.second;
+            if (box.width()<=0 || box.height()<=0) continue;
+            const QFontMetrics metrics(FooterReading::font(FooterReading::factor(button)),button);
+            const qreal width=(metrics.width(button->text())+6)/(box.width()*original.width());
+            const qreal height=(metrics.height()+4)/(box.height()*original.height());
+            scale=qMax(scale,qMax(width,height));
+        }
+        return scale>0 ? QSize(qCeil(original.width()*scale),qCeil(original.height()*scale)) : QSize();
+    }
     int frames = 0;
     QMovie* movie = nullptr;
     void seekTo(int frame) {
@@ -348,7 +364,21 @@ void OriginalHelp::Open(const QString& id, QWidget* parent)
         layout->addWidget(new QLabel(QStringLiteral("原版素材暂不可用。"), dialog));
         canvas->hide();
     } else {
-        layout->addWidget(canvas,1);
+        const QSize minimum = canvas->minimumDocumentCanvas();
+        if (minimum.isValid()) {
+            // The registered rectangles follow the diagram at every size. Keep the
+            // labels legible and scroll the image when the available window is smaller.
+            canvas->setMinimumSize(minimum);
+            size = size.expandedTo(minimum);
+            auto* scroll = new QScrollArea(dialog);
+            scroll->setObjectName("originalHelpDocumentViewport");
+            scroll->setFrameShape(QFrame::NoFrame);
+            scroll->setWidgetResizable(true);
+            scroll->setWidget(canvas);
+            layout->addWidget(scroll,1);
+        } else {
+            layout->addWidget(canvas,1);
+        }
         const auto screen = QApplication::desktop()->availableGeometry(parent);
         size.scale(size.boundedTo(screen.size()-QSize(80,120)),Qt::KeepAspectRatio);
         dialog->resize(size + QSize(28,65));
