@@ -4774,15 +4774,6 @@ void SmartTaxWorkspace::ArrangeFields()
             modeTitle->setWordWrap(false);
             modeTitle->setFixedWidth(modeTitle->fontMetrics().width(modeTitles[index])+5);
             heading->addWidget(modeTitle);
-            if(index==1) {
-                auto invoice=new QPushButton(QStringLiteral("查看代开发票"),card);
-                invoice->setObjectName("intermediaryInvoice");invoice->setEnabled(false);
-                invoice->setStyleSheet(QStringLiteral("QPushButton#intermediaryInvoice{min-height:0;max-height:20px;padding:0 3px;"
-                    "background:transparent;border:0;color:#526D88;font-size:12px;}"));
-                invoice->setFixedHeight(20);
-                invoice->setToolTip(QStringLiteral("原版代开发票窗口源码及模板尚缺，不能生成示意票据。"));
-                heading->addStretch();heading->addWidget(invoice);
-            }
             if(!modeFields[index].isEmpty()) heading->addStretch();
             for(const QString& id:modeFields[index]) {
                 const QMap<QString,QString> labels={

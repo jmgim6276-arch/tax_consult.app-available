@@ -3342,11 +3342,20 @@ void SmartTaxTest::sidebarRecordingArticles()
     QVERIFY(peopleFooter[0]->fontMetrics().width(peopleFooter[0]->text())<=peopleFooter[0]->width()-2);
     QVERIFY(workspace->OpenScenario("income-forms"));
     links=sidebar->findChildren<QPushButton*>("sidebarResourceLink",Qt::FindDirectChildrenOnly);
-    QCOMPARE(links.size(),6);
+    QCOMPARE(links.size(),8);
     QCOMPARE(links[2]->property("resourceId").toString(),QStringLiteral("article-1-15-1"));
     QVERIFY(links[2]->isEnabled());
-    QCOMPARE(links[4]->text(),QStringLiteral("核定个体户如何计算个税?"));
-    QVERIFY(!links[4]->isEnabled());
+    for(int i=0;i<3;++i) {
+        QCOMPARE(links[4+i]->property("resourceId").toString(),QStringLiteral("article-2-%1").arg(12+i));
+        auto link=links[4+i];
+        QTRY_VERIFY(link->isEnabled() && link->isVisible());
+        QVERIFY(link->fontMetrics().width(link->text())<=link->width()-6);
+        QDesktopServices::setUrlHandler("file",&recorder,"Capture");
+        link->click();
+        QDesktopServices::unsetUrlHandler("file");
+        const QString expected=QStringLiteral("/articles/2-%1/index.pdf").arg(12+i);
+        QVERIFY(recorder.opened.toLocalFile().replace('\\','/').endsWith(expected));
+    }
     QVERIFY(workspace->OpenScenario("equity-structure"));
     links=sidebar->findChildren<QPushButton*>("sidebarResourceLink",Qt::FindDirectChildrenOnly);
     QCOMPARE(links.size(),2);

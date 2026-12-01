@@ -2041,10 +2041,9 @@
   {
     "id": "xgmzzssl-reference",
     "title": "小规模纳税人增值税税率",
-    "frames": 2,
-    "sha256": "82cb887fb1fc59d1f0c19daf4ef011b789e60dffc221a7c0f9465fcad5a289b8",
+    "frames": 61,
+    "sha256": "a784c2e4254af98d724423be342eb735ad07e1336997b98f9c7f095f057bb165",
     "replay": "corner",
-    "reconstruction": "按截图 105016 分段重制",
     "pages": [
       "business-entity"
     ]
