@@ -18,7 +18,7 @@ parser.add_argument('--evidence', type=Path, required=True)
 parser.add_argument('--legacy-template', type=Path, help='Optional copy of one of the two pinned historical templates')
 parser.add_argument('--candidate-ref', help='Test an exact Git revision instead of the current worktree')
 cases = ('basic', 'old-first', 'new-first', 'occupied-protection', 'legacy-chain', 'missing-launcher', 'missing-guide', 'missing-custom',
-         'failed-install', 'concurrent', 'settings', 'mixed-seven', 'mixed-seven-custom', 'classic-fallback', 'branded', 'branded-transition')
+         'failed-install', 'concurrent', 'settings', 'mixed-seven', 'mixed-seven-custom', 'classic-fallback', 'branded', 'branded-transition', 'branded-seven', 'branded-seven-custom')
 parser.add_argument('--case', choices=cases, help='Run one scenario; the default runs and records all')
 args = parser.parse_args()
 if args.legacy_template:
@@ -106,9 +106,9 @@ def target(path):
 candidate = sandbox.source()
 payload = root/'payload'; payload.mkdir()
 parts={launch:b'test only, no executable content',guide:b'fixture guide','program/caishui-ui-shell.exe':b'fixture business file'}
-if args.case in ('branded', 'branded-transition'):
+if args.case.startswith('branded'):
     parts['使用说明.txt'] = b'customer guide'
-if args.case in ('mixed-seven','mixed-seven-custom'):
+if args.case in ('mixed-seven','mixed-seven-custom','branded-seven','branded-seven-custom'):
     probe = root/'health-fixture.cpp'
     probe.write_text('#include <cstring>\nint main(int n,char** a){return n==2 && '
                      'std::strcmp(a[1],"--launcher-health-check")==0 ? 0 : 91;}\n',encoding='ascii')
@@ -611,6 +611,7 @@ def branded_shell():
         baseline = snapshot(common)
         install(current_product,a)
         only(protected,a,'old+new exposes one protected entry: '+first)
+        ensure(not any(snapshot(common[2:])), 'proven legacy menu captions retire while current is installed')
         install(current_product,b)
         only(protected,b,'same-version copies share the protected desktop: '+first)
         if first == 'old':
@@ -678,7 +679,71 @@ def branded_transition():
             uninstall(new)
         ensure(not list(desk.glob('*.lnk')), 'last uninstaller leaves no product desktop entries: '+order)
 
-if args.case == 'branded-transition':
+def branded_seven(custom):
+    """Cross-channel legacy installs can republish either obsolete menu name between modern copies."""
+    import hashlib
+    builds, observations = {}, []
+    stable30 = '5fc62e958b23e0ebe8a90a20a0170c294b5322f1'
+    test33 = '13d910aad44d7d63073ac84a9c70ebfff7ca735c'
+    retained = [('test-prev',current_product,stable30,'1130'), ('test-start',current_product,test33,'1133'),
+                ('stable-prev',legacy_product,RELEASE_1126,'1126'), ('stable-start',legacy_product,stable30,'1130')]
+    added = [('A',current_product,None,'1201'), ('B',current_product,None,'1201'), ('C',current_product,None,'1201'),
+             ('old1125',legacy_product,RELEASE_1125,'1125'), ('full1125',legacy_product,None,'1201'),
+             ('old1126',legacy_product,RELEASE_1126,'1126'), ('full1126',legacy_product,None,'1201')]
+
+    def put(label, product, revision, number):
+        identity = (product, revision, number)
+        if identity not in builds:
+            compile_setup(product, sandbox.source(revision) if revision else candidate, '2.0.0.'+number,
+                          'stable' if product == legacy_product else 'test', branded=revision is None)
+            builds[identity] = setups[product]
+        args = [str(builds[identity]), '/S'] + (['/AUTOUPDATE'] if label.startswith('full') else [])
+        run(subprocess.list2cmdline(args)+' /D='+str(root/label))
+
+    def observe(label):
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,arp,0,winreg.KEY_READ|winreg.KEY_WOW64_32KEY) as h:
+            keys = [winreg.EnumKey(h,i) for i in range(winreg.QueryInfoKey(h)[0])]
+        record = {'step':label,
+                  'entries':{str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest()
+                             for folder in (desk, programs) for p in folder.rglob('*.lnk')},
+                  'defaults':{p:default(p) for p in (current_product, legacy_product)},
+                  'copies':{key:regvals(arp+'\\\\'+key)['InstallLocation'][0] for key in keys}}
+        observations.append(record)
+        (root/'branded-seven-steps.json').write_text(json.dumps(observations,ensure_ascii=False,indent=2),encoding='utf8')
+        return record
+
+    for item in retained:
+        put(*item)
+    baseline = observe('baseline')
+    for label,product,revision,number in added:
+        put(label,product,revision,number)
+        row = observe('install-'+label)
+        ensure(row['defaults'][product]['InstallLocation'][0]==str(root/label), 'active product default '+label)
+        if revision is None:
+            owned = list(desk.glob('*.lnk'))
+            ensure(len(owned)==1 and target(owned[0])==root/label/launch, 'one protected current desktop '+label)
+    expected = dict(baseline['entries'])
+    if custom:
+        owned = menu/'使用说明.lnk'
+        document = root/'customer-guide.txt'
+        document.write_bytes(b'customer')
+        link(owned,document,'--user','my guide')
+        expected[str(owned.relative_to(root))] = hashlib.sha256(owned.read_bytes()).hexdigest()
+        observe('customer-edited-guide')
+    for label,_,_,_ in reversed(added):
+        uninstall(root/label)
+        row = observe('uninstall-'+label)
+        ensure(str(root/label) not in row['copies'].values(), 'removed registered copy '+label)
+        if custom:
+            key = str(owned.relative_to(root))
+            ensure(row['entries'].get(key)==expected[key], 'customer guide survives '+label)
+    ensure(row['defaults']==baseline['defaults'], 'both product defaults and typed predecessors restored')
+    ensure(row['copies']==baseline['copies'], 'four retained registrations restored')
+    ensure(row['entries']==expected, 'all shared, protected and private links returned with exact owned bytes')
+
+if args.case in ('branded-seven','branded-seven-custom'):
+    branded_seven(args.case=='branded-seven-custom')
+elif args.case == 'branded-transition':
     branded_transition()
 elif args.case == 'branded':
     branded_shell()
