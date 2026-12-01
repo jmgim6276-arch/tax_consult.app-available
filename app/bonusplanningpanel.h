@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 
 #include "dialogs/originalhelp.h"
@@ -159,7 +160,7 @@ public:
         m_result->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
         QFont font=m_result->font();font.setPixelSize(14);m_result->setFont(font);m_result->setMinimumHeight(200);
         layout->addWidget(m_result);
-        auto links=new QHBoxLayout;links->setSpacing(12);
+        auto links=new FooterReading::Row;links->setSpacing(12);
         const QList<QPair<QString,QString>> articles={{QStringLiteral("年终奖发放5点注意事项"),QStringLiteral("nzjzysx")},
             {QStringLiteral("年终奖合并与单独计税的区别"),QStringLiteral("nzjdlhbjs")},
             {QStringLiteral("年终奖何时应合并计税？"),QStringLiteral("nzjhbjs")},

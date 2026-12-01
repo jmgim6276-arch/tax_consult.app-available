@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #include "dialogs/originalhelp.h"
 #include "contentcatalog.h"
 #pragma once
@@ -215,7 +216,7 @@ inline QList<QPushButton*> FooterLinks(QWidget* parent)
     QList<QPushButton*> links;
     for(int index=0;index<titles.size();++index) {
         auto link=new QPushButton(titles.at(index),parent);
-        link->setObjectName(QStringLiteral("invoiceUpliftFooter_%1").arg(index));
+        link->setObjectName(QStringLiteral("invoiceUpliftFooter_%1").arg(index));FooterReading::styleLink(link);
         link->setFixedHeight(24);link->setCursor(Qt::PointingHandCursor);
         link->setStyleSheet(QStringLiteral(
             "QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;"

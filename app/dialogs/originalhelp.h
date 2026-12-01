@@ -18,6 +18,7 @@ class Footer : public QTextBrowser
 {
 public:
     explicit Footer(QWidget* parent);
+    void RefreshReadingSize() { m_contentWidth = -1; ArrangeTitles(); }
     void SetScenario(const QString& scenario);
 protected:
     void showEvent(QShowEvent* event) override;

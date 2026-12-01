@@ -1,3 +1,4 @@
+#include "../footerreading.h"
 #include "externalhelpassets.h"
 #include "originalhelp.h"
 #include "../contentcatalog.h"
@@ -100,7 +101,7 @@ public:
                 button->setProperty("documentId",doc);
                 button->setAccessibleName(spot.value("label").toString());
                 button->setCursor(Qt::PointingHandCursor);
-                button->setStyleSheet("QPushButton{color:#1768B3;border:0;background:transparent;text-decoration:underline;font-weight:600;text-align:left;padding:0;}");
+                FooterReading::styleLink(button, FooterReading::Alignment::Diagram);
                 connect(button, &QPushButton::clicked, this, [openDocument,doc,button] { if (openDocument) openDocument(doc,button->window()); });
             } else {
                 const bool question = spot.value("label").toString() == "?";
@@ -173,9 +174,7 @@ protected:
             const QRect area = OnPicture(spot.second).toAlignedRect();
             spot.first->setGeometry(area);
             if (!spot.first->icon().isNull()) spot.first->setIconSize(area.size());
-            QFont font = spot.first->font();
-            font.setPixelSize(qMax(8, int(area.height()*0.77)));
-            spot.first->setFont(font);
+
         }
     }
     void paintEvent(QPaintEvent*) override {
@@ -219,11 +218,7 @@ void OriginalHelp::BindIcon(QAbstractButton* button, const QString& id)
 
 void OriginalHelp::StyleLink(QPushButton* button)
 {
-    QString style = button->styleSheet();
-    if (!style.isEmpty() && !style.contains('{')) style = "QPushButton{" + style + "}";
-    button->setCursor(Qt::PointingHandCursor);
-    button->setStyleSheet(style + QStringLiteral(" QPushButton:enabled{background:transparent;border:0;color:#1768B3;"
-                                                 "font-weight:600;text-decoration:underline;}"));
+    FooterReading::styleLink(button);
 }
 
 void OriginalHelp::Bind(QPushButton* button, const QString& id)
@@ -246,10 +241,6 @@ OriginalHelp::Footer::Footer(QWidget* parent) : QTextBrowser(parent)
     setOpenLinks(false);
     setFocusPolicy(Qt::StrongFocus);
     setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
-    QFont linkFont(QStringLiteral("Microsoft YaHei UI"));
-    linkFont.setPixelSize(13);
-    linkFont.setWeight(QFont::DemiBold);
-    setFont(linkFont);
     document()->setDocumentMargin(5);
     connect(document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged,
             this, [this](const QSizeF& size) { setFixedHeight(qCeil(size.height())); });
@@ -274,17 +265,18 @@ void OriginalHelp::Footer::SetScenario(const QString& scenario)
 void OriginalHelp::Footer::ArrangeTitles()
 {
     const int width = qMax(1, viewport()->width() - qCeil(2 * document()->documentMargin()));
-    if (width == m_contentWidth) return;
+    const QFont measured = FooterReading::font(FooterReading::factor(this));
+    if (width == m_contentWidth && document()->defaultFont() == measured) return;
+    document()->setDefaultFont(measured);
     m_contentWidth = width;
     clear();
     QTextCursor cursor(document());
     QTextCharFormat link;
+    link.setFont(measured);
     link.setAnchor(true);
     link.setFontUnderline(true);
     link.setFontWeight(QFont::DemiBold);
-    link.setForeground(QColor("#1768B3"));
-    QFont measured=document()->defaultFont();
-    measured.setWeight(QFont::DemiBold);
+    link.setForeground(QColor(FooterReading::color()));
     const QFontMetricsF metrics(measured);
     const QString space(2, QChar(0x3000));
     const qreal gap = metrics.width(space);

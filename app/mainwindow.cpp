@@ -1,3 +1,5 @@
+#include "dialogs/originalhelp.h"
+#include "footerreading.h"
 #include "contentcatalog.h"
 #include "mainwindow.h"
 #include "windowreadability.h"
@@ -413,6 +415,9 @@ void MainWindow::ApplyReadabilityScale(qreal factor)
     if(auto* brand=findChild<QLabel*>("workspaceBrandIcon"))brand->setFixedWidth(qRound(36*factor));
     if(auto* brand=findChild<QLabel*>("workspaceBrand"))brand->setMinimumWidth(qRound(145*factor));
     if(m_smartTax)m_smartTax->SetDisplayScale(factor);
+    FooterReading::refreshLinks(this);
+    for (auto* browser : findChildren<QTextBrowser*>())
+        if (auto* footer = dynamic_cast<OriginalHelp::Footer*>(browser)) footer->RefreshReadingSize();
 }
 
 void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)

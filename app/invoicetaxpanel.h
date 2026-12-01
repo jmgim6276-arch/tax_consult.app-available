@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 
 #include "dialogs/originalhelp.h"
@@ -148,12 +149,12 @@ public:
         m_result->setMinimumSize(0,180);m_result->setOpenLinks(false);m_result->setOpenExternalLinks(false);
         m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);m_result->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         m_result->document()->setDocumentMargin(8);root->addWidget(m_result,1);
-        auto links=new QHBoxLayout;links->setSpacing(12);
+        auto links=new FooterReading::Row;links->setSpacing(12);
         const QStringList titles={QStringLiteral("签订销售合同"),QStringLiteral("3种企业属性的不同"),QStringLiteral("一般纳税人和小规模的区别"),QStringLiteral("一般纳税人计算抵扣汇总"),QStringLiteral("公司3大税种")};
         const QStringList assets={"","qysx","ybrvsxgm","","qy3dsz"};
         for(int i=0;i<titles.size();++i) {
             const QString title=titles.at(i);
-            auto link=Button(title,"invoiceTaxMaterial");link->setProperty("invoiceLink",true);links->addWidget(link);
+            auto link=Button(title,"invoiceTaxMaterial");link->setProperty("invoiceLink",true);FooterReading::styleLink(link);links->addWidget(link);
             if(!assets.at(i).isEmpty()) OriginalHelp::Bind(link,assets.at(i));
             else connect(link,&QPushButton::clicked,this,[this,title](){if(materialRequested)materialRequested(title);});
         }

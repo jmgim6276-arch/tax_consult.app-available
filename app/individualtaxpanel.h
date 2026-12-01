@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #include "dialogs/originalhelp.h"
 #include "contentcatalog.h"
 #pragma once
@@ -155,7 +156,7 @@ public:
                 if(path.isEmpty())return;QString error;if(!SaveResult(path,&error,i))Fail(error);
             });
         }
-        auto footer=new QHBoxLayout;footer->setSpacing(9);
+        auto footer=new FooterReading::Row;footer->setSpacing(9);
         const QList<QPair<QString,QString>> links={
             {QStringLiteral("个体户类型哪里查"),"article-2-3"},{QStringLiteral("哪些行业不能注册个体户"),"original:bnzcgth"},
             {QStringLiteral("哪些人不能注册个体户"),"original:bnzcgthdr"},{QStringLiteral("个体户的优势"),"original:gthyls"},
@@ -163,11 +164,11 @@ public:
             {QStringLiteral("核定转查账"),"original:hdzcz"}};
         for(const auto& link:links)footer->addWidget(Article(link.first,link.second));footer->addStretch();root->addLayout(footer);
         auto bottom=new QHBoxLayout;bottom->setSpacing(8);
-        auto help=new QPushButton(QStringLiteral("计税口径与帮助"),this);help->setProperty("article",true);help->setObjectName("individualHelp");bottom->addWidget(help);
+        auto help=new QPushButton(QStringLiteral("计税口径与帮助"),this);help->setProperty("article",true);help->setObjectName("individualHelp");FooterReading::styleLink(help);bottom->addWidget(help);
         connect(help,&QPushButton::clicked,this,[this](){if(!Allowed())return;ScenarioHelpDialog dialog(Scenario(0),this);dialog.exec();});
-        auto costs=new QPushButton(QStringLiteral("成本费用原文"),this);costs->setProperty("article",true);costs->setObjectName("individualCostHelp");bottom->addWidget(costs);
+        auto costs=new QPushButton(QStringLiteral("成本费用原文"),this);costs->setProperty("article",true);costs->setObjectName("individualCostHelp");FooterReading::styleLink(costs);bottom->addWidget(costs);
         connect(costs,&QPushButton::clicked,this,[this](){if(!Allowed())return;SourceInfoDialog dialog("qgthcbdlg",this);dialog.exec();});
-        auto business=new QPushButton(QStringLiteral("经营所得单项测算"),this);business->setProperty("article",true);business->setObjectName("individualBusinessIncome");bottom->addWidget(business);
+        auto business=new QPushButton(QStringLiteral("经营所得单项测算"),this);business->setProperty("article",true);business->setObjectName("individualBusinessIncome");FooterReading::styleLink(business);bottom->addWidget(business);
         connect(business,&QPushButton::clicked,this,[this](){if(Allowed() && openBusinessIncome)openBusinessIncome();});
         m_status=new QLabel(this);m_status->setObjectName("individualStatus");m_status->setWordWrap(true);m_status->setStyleSheet("font-size:12px;color:#A32920;");bottom->addWidget(m_status,1);
         auto clear=new QPushButton(QStringLiteral("清空结果"),this);clear->setObjectName("individualClearResults");bottom->addWidget(clear);
@@ -274,7 +275,7 @@ private:
     }
     QLabel* UnitLabel(bool monthly){auto label=new QLabel(QStringLiteral("元")+(monthly?QStringLiteral("/月"):QString()),this);label->setProperty("monthly",monthly);m_units<<label;return label;}
     QPushButton* Article(const QString& title,const QString& id){auto button=new QPushButton(title,this);button->setProperty("article",true);button->setProperty("articleId",id);
-        button->setObjectName("individualArticle");
+        button->setObjectName("individualArticle");FooterReading::styleLink(button);
         if(id.startsWith("original:")) {OriginalHelp::Bind(button,id.mid(9));return button;}
         m_articles<<button;connect(button,&QPushButton::clicked,this,[this,id](){if(Allowed() && openArticle)openArticle(id);});return button;}
     bool ConfigurationCurrent(int i,QString* error) const{

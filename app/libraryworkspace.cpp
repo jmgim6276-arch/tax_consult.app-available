@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #include "libraryworkspace.h"
 #include "dialogs/contracttemplatedialog.h"
 
@@ -336,6 +337,7 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
         m_nextPage = new QPushButton(QStringLiteral("下一页"), listPage);
         m_nextPage->setObjectName("libraryNextPage");
         m_pageInfo = Text(QString(), "libraryPageInfo", listPage);
+        m_pageInfo->setStyleSheet(FooterReading::secondaryCss());
         pageControls->addWidget(m_previousPage);
         pageControls->addWidget(m_pageInfo);
         pageControls->addWidget(m_nextPage);

@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 
 #include "dialogs/originalhelp.h"
@@ -127,7 +128,7 @@ public:
         auto comparisonButton=new QPushButton(QStringLiteral("以上工资＋年终奖采取合并计税测算"),this);
         comparisonButton->setObjectName("salaryCalculateCombined");comparisonButton->setFixedHeight(30);root->addWidget(comparisonButton);
         m_comparisonBrowser=Result("salaryCombinedResult",102);root->addWidget(m_comparisonBrowser,1);
-        auto footer=new QHBoxLayout;footer->setSpacing(10);
+        auto footer=new FooterReading::Row;footer->setSpacing(10);
         for(const auto& article:QList<QPair<QString,QString>>{
                 {QStringLiteral("年终奖合并与单独计税的区别"),"nzjdlhbjs"},
                 {QStringLiteral("年终奖何时应“合并计税”？"),"nzjhbjs"},
@@ -280,7 +281,7 @@ private:
     }
     QPushButton* Article(const QString& title,const QString& id,QWidget* parent)
     {
-        auto button=new QPushButton(title,parent);button->setObjectName("salaryArticle");button->setProperty("resourceId",id);
+        auto button=new QPushButton(title,parent);button->setObjectName("salaryArticle");FooterReading::styleLink(button);button->setProperty("resourceId",id);
         button->setFixedHeight(22);
         OriginalHelp::Bind(button,id);
         m_articles[button]=id;

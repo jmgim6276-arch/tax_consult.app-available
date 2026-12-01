@@ -170,9 +170,21 @@ private slots:
             AdaptiveWindow::Policy policy(qApp,[area](QWidget*){return area;});
             SocialContributionDialog fitted{accepted};fitted.show();QTest::qWait(20);
             QVERIFY(fitted.width()<=area.width());QVERIFY(fitted.height()<=area.height());
-            auto* scroll=fitted.findChild<QScrollArea*>("adaptiveDialogViewport");
-            if(scroll)scroll->ensureWidgetVisible(fitted.findChild<QPushButton*>("socialConfirm"));
-            QVERIFY(fitted.findChild<QPushButton*>("socialConfirm")->isVisible());
+            auto* scroll=fitted.findChild<QScrollArea*>("socialTableViewport");
+            QVERIFY(scroll);
+            for (bool atEnd : {false,true}) {
+                if (atEnd) {
+                    scroll->verticalScrollBar()->setValue(scroll->verticalScrollBar()->maximum());
+                    scroll->horizontalScrollBar()->setValue(scroll->horizontalScrollBar()->maximum());
+                }
+                for (const auto name : {"socialSaveDefault","socialLoadDefault","socialConfirm","socialCancel"}) {
+                    auto* action=fitted.findChild<QPushButton*>(name);
+                    QVERIFY(action && action->isVisible());
+                    const QRect bounds(action->mapTo(&fitted,QPoint()),action->size());
+                    QVERIFY(fitted.rect().contains(bounds));
+                    QCOMPARE(fitted.childAt(bounds.center()),static_cast<QWidget*>(action));
+                }
+            }
             const QString output=QString::fromLocal8Bit(qgetenv("SYY_SOCIAL_CAPTURE_DIR"));
             if(!output.isEmpty())QVERIFY(fitted.grab().save(output+QString("/social-%1.png").arg(scale)));
         }
