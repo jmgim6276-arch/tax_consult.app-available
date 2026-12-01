@@ -2082,7 +2082,7 @@ void SmartTaxTest::originalHelpResources()
             else { QVERIFY(!spot.toObject().value("tip").toString().isEmpty()); ++notes; }
         }
     }
-    QCOMPARE(gifs,127); QCOMPARE(staticGifs,4); QCOMPARE(illustrations,3);
+    QCOMPARE(gifs,128); QCOMPARE(staticGifs,4); QCOMPARE(illustrations,3);
     QVERIFY(notes>40); QVERIFY(documents>=20);
 }
 

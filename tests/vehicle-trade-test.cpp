@@ -1,4 +1,6 @@
 #include <QtTest>
+#include <QMovie>
+#include <QPointer>
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -20,6 +22,57 @@ static SmartTaxRequest Example(int side) {
 class VehicleTradeTest:public QObject {
     Q_OBJECT
 private slots:
+    void companyCarGuide_data()
+    {
+        QTest::addColumn<QString>("scenario");
+        QTest::newRow("purchase") << QStringLiteral("vehicle-purchase");
+        QTest::newRow("sale") << QStringLiteral("vehicle-sale");
+    }
+
+    void companyCarGuide()
+    {
+        QFETCH(QString, scenario);
+        SmartTaxWorkspace workspace;
+        workspace.resize(1058, 788);
+        workspace.show();
+        QVERIFY(workspace.OpenScenario(scenario));
+
+        QPushButton* entry = nullptr;
+        for (auto* button : workspace.findChildren<QPushButton*>()) {
+            if (button->isVisibleTo(&workspace)
+                && button->text() == QStringLiteral("公司买车的注意事项")) {
+                entry = button;
+                break;
+            }
+        }
+        QVERIFY(entry);
+        QVERIFY2(entry->isEnabled(), "The installed company-car guide must be available on each route.");
+        QCOMPARE(entry->property("originalHelpId").toString(), QString("company-car-notes"));
+        QTest::mouseClick(entry, Qt::LeftButton);
+        auto* dialog = workspace.findChild<QDialog*>("originalHelp_company-car-notes");
+        QVERIFY(dialog);
+        QTRY_VERIFY(dialog->isVisible());
+        QCOMPARE(dialog->windowTitle(), QStringLiteral("公司买车的 3 个注意事项"));
+
+        QPointer<QMovie> movie = dialog->findChild<QMovie*>("originalHelpMovie");
+        QVERIFY(movie && movie->isValid());
+        QCOMPARE(movie->frameCount(), 67);
+        auto* replay = dialog->findChild<QPushButton*>("originalHelpReplay");
+        QVERIFY(replay);
+        QVERIFY(!replay->isVisible());
+        QCOMPARE(movie->state(), QMovie::Running);
+        for (int frame = movie->currentFrameNumber() + 1; frame < movie->frameCount(); ++frame)
+            QVERIFY(movie->jumpToNextFrame());
+        QCOMPARE(movie->state(), QMovie::Paused);
+        QTRY_VERIFY(replay->isVisible());
+        QTest::mouseClick(replay, Qt::LeftButton);
+        QCOMPARE(movie->state(), QMovie::Running);
+        QCOMPARE(movie->currentFrameNumber(), 0);
+        QVERIFY(!replay->isVisible());
+        dialog->close();
+        QTRY_VERIFY(movie.isNull());
+    }
+
     void originalOracle() {
         QFile texts(QFINDTESTDATA("vehicle-trade-text-oracle.json"));QVERIFY(texts.open(QIODevice::ReadOnly));
         const auto textCases=QJsonDocument::fromJson(texts.readAll()).array();int textIndex=0;
