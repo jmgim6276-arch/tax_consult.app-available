@@ -7,7 +7,8 @@ use super::{
 use anyhow::{ensure, Context, Result};
 use std::{fs, path::Path};
 
-const GUIDE: &str = "测试说明.txt";
+const LEGACY_GUIDE: &str = "测试说明.txt";
+const CUSTOMER_GUIDE: &str = "使用说明.txt";
 const MAX_GUIDE: u64 = 1024 * 1024;
 
 // This code never replaces a name another writer created in the meantime.
@@ -43,9 +44,16 @@ fn valid_sha(s: &str) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-pub(crate) fn synchronize(u: &Updater, m: &Manifest, initial: &str, remove: bool) -> Result<()> {
+pub(crate) fn synchronize(
+    u: &Updater,
+    m: &Manifest,
+    initial: &str,
+    remove: bool,
+    branded: bool,
+) -> Result<()> {
     ensure!(valid_sha(initial), "invalid installer guide identity");
-    let root = u.path(GUIDE)?;
+    let name = if branded { CUSTOMER_GUIDE } else { LEGACY_GUIDE };
+    let root = u.path(name)?;
     let owner = u.path("state/guide-owner.json")?;
     let backup = u.path("state/guide-prior.txt")?;
     let staged = u.path("state/guide-next.txt")?;
@@ -92,12 +100,12 @@ pub(crate) fn synchronize(u: &Updater, m: &Manifest, initial: &str, remove: bool
     let asset = m
         .files
         .iter()
-        .find(|f| f.path == GUIDE)
+        .find(|f| f.path == name)
         .context("signed guide missing")?;
     if actual.as_deref() == Some(asset.sha256.as_str()) {
         return Ok(());
     }
-    let source = u.version_file(&m.release_id, GUIDE)?;
+    let source = u.version_file(&m.release_id, name)?;
     ensure!(
         asset.size <= MAX_GUIDE && regular(&source)? && fs::metadata(&source)?.len() == asset.size,
         "invalid signed guide size"
@@ -141,6 +149,12 @@ mod tests {
 
     #[test]
     fn differing_guide_bytes_follow_active_release_and_custom_edits_survive() {
+        for (name, branded) in [(LEGACY_GUIDE, false), (CUSTOMER_GUIDE, true)] {
+            exercise(name, branded);
+        }
+    }
+
+    fn exercise(name: &str, branded: bool) {
         let workspace = TempDir::new().unwrap();
         let root = workspace.path();
         fs::create_dir(root.join("state")).unwrap();
@@ -156,7 +170,7 @@ mod tests {
         let version = |id: &str, bytes: &[u8]| {
             let dir = root.join("versions").join(id);
             fs::create_dir_all(&dir).unwrap();
-            let guide = dir.join(GUIDE);
+            let guide = dir.join(name);
             fs::write(&guide, bytes).unwrap();
             Manifest {
                 schema: 2,
@@ -170,7 +184,7 @@ mod tests {
                 source_commit: "a".repeat(40),
                 expires_at: 1,
                 files: vec![Asset {
-                    path: GUIDE.into(),
+                    path: name.into(),
                     size: bytes.len() as u64,
                     sha256: hash(&guide).unwrap(),
                 }],
@@ -179,18 +193,18 @@ mod tests {
         let old = version("base", b"First guide");
         let new = version("next", b"Actually changed guide");
         let first = &old.files[0].sha256;
-        let alias = root.join(GUIDE);
+        let alias = root.join(name);
         fs::write(&alias, b"First guide").unwrap();
-        synchronize(&u, &new, first, false).unwrap();
+        synchronize(&u, &new, first, false, branded).unwrap();
         assert_eq!(fs::read(&alias).unwrap(), b"Actually changed guide");
-        synchronize(&u, &old, first, false).unwrap();
+        synchronize(&u, &old, first, false, branded).unwrap();
         assert_eq!(fs::read(&alias).unwrap(), b"First guide");
-        synchronize(&u, &new, first, false).unwrap();
-        synchronize(&u, &new, first, true).unwrap();
+        synchronize(&u, &new, first, false, branded).unwrap();
+        synchronize(&u, &new, first, true, branded).unwrap();
         assert!(!alias.exists());
         fs::write(&alias, b"customer annotations").unwrap();
-        synchronize(&u, &old, first, false).unwrap();
-        synchronize(&u, &old, first, true).unwrap();
+        synchronize(&u, &old, first, false, branded).unwrap();
+        synchronize(&u, &old, first, true, branded).unwrap();
         assert_eq!(fs::read(&alias).unwrap(), b"customer annotations");
     }
 }

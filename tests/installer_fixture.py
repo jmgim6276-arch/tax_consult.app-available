@@ -103,6 +103,12 @@ class InstallerSandbox:
             elif rel.endswith('/installer-verifier.cpp'):
                 text = inject_verifier(text, self.hive)
             dest.write_text(text, encoding='utf-8-sig' if rel.endswith('.nsi') else 'utf-8')
+        if 'caishui.ico' in (pkg/'unified-tester.nsi').read_text(encoding='utf-8-sig'):
+            icon = base/'app/assets/caishui.ico'
+            icon.parent.mkdir(parents=True)
+            data = self.read_source('app/assets/caishui.ico', rev)
+            icon.write_bytes(data)
+            digests['app/assets/caishui.ico'] = hashlib.sha256(data).hexdigest()
         (base/'source.json').write_text(json.dumps({'revision': key, 'originalSha256': digests}, indent=2), encoding='utf8')
         self._sources[key] = base
         return base

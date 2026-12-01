@@ -51,6 +51,7 @@ fn run(messages: Receiver<(u32, String)>) {
     use windows_sys::core::w;
     use windows_sys::Win32::{
         Graphics::Gdi::{GetStockObject, DEFAULT_GUI_FONT},
+        System::LibraryLoader::GetModuleHandleW,
         UI::{
             Controls::{
                 InitCommonControlsEx, ICC_PROGRESS_CLASS, INITCOMMONCONTROLSEX, PBM_SETPOS,
@@ -73,10 +74,10 @@ fn run(messages: Receiver<(u32, String)>) {
         let width = 420;
         let height = 142;
         let window = CreateWindowExW(
-            WS_EX_APPWINDOW | WS_EX_DLGMODALFRAME | WS_EX_TOPMOST | WS_EX_NOACTIVATE,
+            WS_EX_APPWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE,
             w!("STATIC"),
             w!("税参谋2.0 · 正在升级"),
-            WS_POPUP | WS_CAPTION,
+            WS_POPUP | WS_CAPTION | WS_SYSMENU,
             (GetSystemMetrics(SM_CXSCREEN) - width) / 2,
             (GetSystemMetrics(SM_CYSCREEN) - height) / 2,
             width,
@@ -88,6 +89,28 @@ fn run(messages: Receiver<(u32, String)>) {
         );
         if window.is_null() {
             return;
+        }
+        // Use the launcher icon at the system icon sizes without changing keyboard focus.
+        let instance = GetModuleHandleW(ptr::null());
+        for (kind, cx, cy) in [
+            (ICON_SMALL, SM_CXSMICON, SM_CYSMICON),
+            (ICON_BIG, SM_CXICON, SM_CYICON),
+        ] {
+            let icon = LoadImageW(
+                instance,
+                1usize as *const u16,
+                IMAGE_ICON,
+                GetSystemMetrics(cx),
+                GetSystemMetrics(cy),
+                LR_SHARED,
+            );
+            if !icon.is_null() {
+                SendMessageW(window, WM_SETICON, kind as usize, icon as isize);
+            }
+        }
+        let menu = GetSystemMenu(window, 0);
+        if !menu.is_null() {
+            EnableMenuItem(menu, SC_CLOSE, MF_BYCOMMAND | MF_GRAYED);
         }
         let label = CreateWindowExW(
             0,

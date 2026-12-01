@@ -162,6 +162,7 @@ win32 {
     QMAKE_TARGET_COMPANY = Caishui Analysis
     QMAKE_TARGET_COPYRIGHT = Copyright 2026
     RC_ICONS = assets/caishui.ico
+    win32-g++: QMAKE_RC += --codepage=65001
 }
 
 # Test-only executable: the customer entry has no verification command or

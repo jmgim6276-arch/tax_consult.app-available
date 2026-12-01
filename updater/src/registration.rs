@@ -184,7 +184,8 @@ fn synchronize_guide(updater: &Updater, manifest: &super::Manifest, remove: bool
     }
     let initial = ini(&file, "managed", "initialGuideSha256")?;
     if !initial.is_empty() {
-        super::guide::synchronize(updater, manifest, &initial, remove)?;
+        let branded = ini(&file, "managed", "guideName")? == "使用说明.txt";
+        super::guide::synchronize(updater, manifest, &initial, remove, branded)?;
     }
     Ok(())
 }

@@ -191,7 +191,7 @@ pub fn validate(m: &Manifest, config: &Config, check_expiry: bool) -> Result<()>
         if m.schema == 2 {
             let top = f.path.split('/').next().unwrap().to_lowercase();
             ensure!(!matches!(top.as_str(), "state" | "manifests" | "versions" | "税参谋2.0.exe" |
-                "卸载测试版.exe" | "uninstall.exe" | "update-config.json" | "manifest.json" | "receipt.json"), "reserved release path");
+                "卸载测试版.exe" | "卸载税参谋2.0.exe" | "uninstall.exe" | "update-config.json" | "manifest.json" | "receipt.json"), "reserved release path");
         }
         let mut parent = f.path.as_str();
         while let Some((p, _)) = parent.rsplit_once('/') {

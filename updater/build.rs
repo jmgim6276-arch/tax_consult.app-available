@@ -8,6 +8,7 @@ fn main() {
         println!("cargo:rustc-env=SHUICANMOU_UPDATE_CONFIG_SHA256={digest}");
     }
     println!("cargo:rerun-if-changed=launcher.rc");
+    println!("cargo:rerun-if-changed=../app/assets/caishui.ico");
     println!("cargo:rerun-if-changed=launcher.manifest");
     println!("cargo:rerun-if-env-changed=SYY_WINDRES");
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
@@ -17,6 +18,7 @@ fn main() {
     let compiler = env::var_os("SYY_WINDRES").unwrap_or_else(|| "windres".into());
     let status = Command::new(compiler)
         .args([
+            "--codepage=65001",
             "--target",
             "pe-x86-64",
             "--input",

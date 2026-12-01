@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QFontDatabase>
 #include <QIcon>
 #include <QPainter>
 #include <QPixmap>
@@ -9,32 +8,7 @@ namespace StartupAppearance {
 
 inline QIcon WindowIcon()
 {
-    static const QIcon icon = [] {
-        const int fontId = QFontDatabase::addApplicationFont(
-            ":/historical/fontawesome4/fonts/fontawesome-webfont.ttf");
-        const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
-        QIcon result;
-        for (int size : {32, 64}) {
-            QPixmap pixmap(size, size);
-            pixmap.fill(Qt::transparent);
-            QPainter painter(&pixmap);
-            painter.setRenderHint(QPainter::Antialiasing);
-            painter.setRenderHint(QPainter::TextAntialiasing);
-            painter.setPen(Qt::NoPen);
-            painter.setBrush(QColor("#1F6FEB"));
-            const qreal margin = size / 32.0;
-            painter.drawEllipse(QRectF(margin, margin, size - 2 * margin, size - 2 * margin));
-            QFont font(families.isEmpty() ? QStringLiteral("Microsoft YaHei UI") : families.first());
-            font.setPixelSize(qRound(size * (families.isEmpty() ? 0.34 : 0.60)));
-            painter.setFont(font);
-            painter.setPen(Qt::white);
-            painter.drawText(pixmap.rect(), Qt::AlignCenter,
-                families.isEmpty() ? QStringLiteral("财税") : QString(QChar(0xf080)));
-            painter.end();
-            result.addPixmap(pixmap);
-        }
-        return result;
-    }();
+    static const QIcon icon(QStringLiteral(":/branding/caishui.ico"));
     return icon;
 }
 
