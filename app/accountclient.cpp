@@ -5,6 +5,7 @@
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QJsonDocument>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -15,7 +16,8 @@ AccountTransport* AccountClient::ContentRequest(const QString& path,QObject* par
 {
     if (path!="/api/v2/content/public" && path!="/api/v2/content/manifest" &&
         !QRegularExpression("^/api/v2/content/versions/[1-9][0-9]*$").match(path).hasMatch()) return nullptr;
-    return new AccountTransport(m_origin,path,QByteArray(),m_access,true,parent,16*1024*1024);
+    if (m_verificationPending && path!="/api/v2/content/public") return nullptr;
+    return new AccountTransport(m_origin,path,QByteArray(),path=="/api/v2/content/public" ? QByteArray() : m_access,true,parent,16*1024*1024);
 }
 
 namespace {
@@ -36,6 +38,9 @@ AccountClient::AccountClient(const QUrl& origin, const QString& directory, bool 
       m_lock(QDir(directory).filePath("account.lock")), m_authorization(authorization)
 {
     QDir().mkpath(directory);
+    m_diagnosticPath = QDir(directory).filePath("account-requests.jsonl");
+    m_verificationRetry.setSingleShot(true);
+    connect(&m_verificationRetry, &QTimer::timeout, this, &AccountClient::RetryVerification);
     m_clock.start();
     m_lock.setStaleLockTime(0);
     m_message = QStringLiteral("已有账号请登录，首次使用请先注册。");
@@ -57,7 +62,7 @@ AccountClient::~AccountClient() {
 
 bool AccountClient::PayrollContextCurrent(quint64 generation) const
 {
-    return generation == m_payrollGeneration && m_started && !m_loggedOut
+    return generation == m_payrollGeneration && m_started && !m_loggedOut && !m_verificationPending
         && !m_access.isEmpty() && m_support.isEmpty() && m_clock.elapsed() < m_accessDeadline
         && !m_info.value("account_id").toString().isEmpty();
 }
@@ -144,11 +149,13 @@ void AccountClient::SetRememberPassword(bool remember)
     Save();
 }
 
-void AccountClient::Fail(const QString& code, bool clearSession)
+void AccountClient::Fail(const QString& code, bool clearSession, const QString& detail)
 {
     InvalidatePayrollContext();
     if (!m_localWork) m_authorization->Deny();
     if (clearSession) {
+        m_verificationRetry.stop();
+        m_verificationPending = false;
         if (!m_localWork && !m_runUsername.isEmpty()) m_loggedOut = true;
         m_access.clear(); m_support.clear();
         if (!m_localWork) m_info = QJsonObject();
@@ -177,7 +184,15 @@ void AccountClient::Fail(const QString& code, bool clearSession)
         {"rate_limited", QStringLiteral("操作过于频繁，请按页面提示稍后重试。")},
         {"retry_later", QStringLiteral("账号服务正在处理其他请求，请稍后重新连接或登录。")},
         {"upgrade_required", QStringLiteral("账号服务要求升级，请联系管理员获取新版软件。")},
-        {"network_unavailable", QStringLiteral("暂时无法连接账号服务，请检查网络后点击“重新连接”。当前不能开始新任务，已导出的本地文件仍可打开。")},
+        {"network_unavailable", QStringLiteral("未能连接账号服务，请检查网络后重试。")},
+        {"network_timeout", QStringLiteral("账号服务响应超时，请稍后重试。")},
+        {"name_resolution", QStringLiteral("无法解析账号服务地址，请检查网络或 DNS 设置。")},
+        {"proxy_error", QStringLiteral("无法连接网络代理，请检查 Windows 代理设置。")},
+        {"tls_error", QStringLiteral("账号服务的安全连接未通过验证，请核对系统日期、时间和网络证书。")},
+        {"incomplete_response", QStringLiteral("账号服务响应中断，请稍后重试。")},
+        {"service_busy", QStringLiteral("账号服务暂时繁忙，请稍后重试。")},
+        {"access_denied", QStringLiteral("当前账号或设备未获准执行此操作，请联系客服核实。")},
+        {"invalid_response", QStringLiteral("账号服务返回了无法识别的响应，请稍后重试或联系服务人员。")},
         {"refresh_uncertain", QStringLiteral("登录续期未完成，请重新登录。为保护账号，本次不会重复使用旧凭证。")},
         {"storage_error", QStringLiteral("本机登录凭证无法读取，请检查 Windows 用户和文件权限，或联系服务人员。")},
         {"already_running", QStringLiteral("当前 Windows 用户已打开此账号客户端，请回到已打开的窗口。")},
@@ -186,6 +201,7 @@ void AccountClient::Fail(const QString& code, bool clearSession)
     m_message = messages.value(code, QStringLiteral("账号操作未完成，请检查输入后重试；仍有问题请联系服务人员。"));
     if (m_localWork) m_message = QStringLiteral("联网操作未完成，本次本地功能仍可使用；下次登录将重新核验权限。");
     if (code == "rate_limited") m_message += QStringLiteral("请等待 %1 秒。").arg(qMax<qint64>(1, (m_retryDeadline-m_clock.elapsed()+999)/1000));
+    m_message += detail;
     emit Changed();
 }
 
@@ -196,6 +212,8 @@ void AccountClient::Login(const QString& username, const QString& password, cons
         emit Changed(); return;
     }
     if (!m_started || Busy() || m_loggedOut) return;
+    if (m_verificationPending) { RetryVerification(); return; }
+    if (!CanRetryNow()) { Fail("rate_limited"); return; }
     InvalidatePayrollContext();
     if (!m_runUsername.isEmpty() && m_runUsername != username) {
         m_message = QStringLiteral("切换账号前请关闭并重新打开软件，以清空上一账号的本轮输入和结果。"); emit Changed(); return;
@@ -257,16 +275,56 @@ void AccountClient::Refresh()
     Send("refresh", "/api/v2/refresh", {{"refresh_token", refresh}});
 }
 
+void AccountClient::ApplyRetryAfter(int seconds)
+{
+    const int wait = seconds > 0 ? seconds : 60;
+    m_retryDeadline = m_clock.elapsed() + wait * 1000;
+    QTimer::singleShot(wait * 1000 + 1, this, [this] { emit Changed(); });
+}
+
+void AccountClient::StartVerification()
+{
+    m_verificationPending = true;
+    m_autoRetryAvailable = true;
+    RetryVerification();
+}
+
+void AccountClient::RetryVerification()
+{
+    if (!m_started || m_loggedOut || Busy() || !m_verificationPending) return;
+    if (m_access.isEmpty() || m_clock.elapsed() >= m_accessDeadline) { Fail("invalid_session", true); return; }
+    Send("me", "/api/v2/session", QJsonObject(), true);
+}
+
+void AccountClient::RecordRequest(const QString& action, const AccountReply& reply)
+{
+    // The per-window account directory already holds this user's protected session.
+    // Never include remote text, URLs, credentials, phone, device, or response bodies here.
+    QFile file(m_diagnosticPath);
+    if (file.size() >= 64 * 1024) {
+        const QString previous = m_diagnosticPath + ".1";
+        if (QFile::exists(previous) && !QFile::remove(previous)) return;
+        if (!file.rename(previous)) return;
+        file.setFileName(m_diagnosticPath);
+    }
+    if (!file.open(QIODevice::Append)) return;
+    const QJsonObject record{{"utc", QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)},
+        {"operation", action}, {"request_id", reply.requestId}, {"stage", reply.stage},
+        {"http", reply.status}, {"win32", qint64(reply.systemError)}, {"elapsed_ms", m_requestClock.elapsed()}};
+    file.write(QJsonDocument(record).toJson(QJsonDocument::Compact) + '\n');
+}
+
 void AccountClient::Check()
 {
     if (m_localWork) return;
     if (!m_started || Busy() || m_loggedOut) return;
+    if (m_verificationPending) return;
     if (!m_support.isEmpty()) {
         if (!HasSupport()) { m_support.clear(); m_info = QJsonObject(); m_message = QStringLiteral("客服会话已到期，请重新登录。"); emit Changed(); }
         return;
     }
     if (!m_access.isEmpty() && m_clock.elapsed() + 180000 < m_accessDeadline)
-        Send("me", "/api/v2/session", QJsonObject(), true);
+        StartVerification();
     else if (!m_state.value("refresh_token").toString().isEmpty()) Refresh();
     else Fail("invalid_session", true);
 }
@@ -293,7 +351,7 @@ void AccountClient::Logout()
 
 bool AccountClient::BeginLocalWork()
 {
-    if (!m_started || Busy() || m_loggedOut || !HasSession()
+    if (!m_started || Busy() || m_loggedOut || !HasSession() || m_verificationPending
         || !m_info.value("can_start_work").toBool() || !m_authorization->BeginSession()) return false;
     m_localWork = true;
     m_timer.stop();
@@ -305,6 +363,7 @@ bool AccountClient::BeginLocalWork()
 void AccountClient::SubmitFeedback(const QString& submissionId, const QString& content)
 {
     if (Busy() || !m_started || m_loggedOut) return;
+    if (m_verificationPending) { emit FeedbackFinished(false, QStringLiteral("请先完成联网身份验证，再提交反馈。")); return; }
     if (!HasSession() && !HasSupport()) { emit FeedbackFinished(false, QStringLiteral("请重新登录后提交反馈。")); return; }
     if (QUuid(submissionId).isNull() || content.trimmed().isEmpty() || content.toUcs4().size() > 200) {
         emit FeedbackFinished(false, QStringLiteral("请填写1至200字的意见或建议。")); return;
@@ -317,6 +376,7 @@ void AccountClient::Finished(const QString& action)
 {
     const AccountReply reply = m_transport->reply;
     m_transport->deleteLater(); m_transport = nullptr;
+    RecordRequest(action, reply);
     const QJsonDocument document = QJsonDocument::fromJson(reply.body);
     const QJsonObject data = document.object();
     if (action == "logout" || action == "support-logout") {
@@ -346,22 +406,44 @@ void AccountClient::Finished(const QString& action)
             || account.value("username").toString() != m_expectedPhone || account.value("account_id").toString().isEmpty()
             || (status != "expired" && status != "pending_review" && status != "pending")
             || account.value("can_start_work").toBool()) {
-            if (reply.status == 429) m_retryDeadline = m_clock.elapsed() + qMax(60, reply.retryAfter)*1000;
+            if (reply.status == 429) ApplyRetryAfter(reply.retryAfter);
             Fail(reply.status == 429 ? "rate_limited" : (reply.error.isEmpty() ? "invalid_session" : reply.error), true); return;
         }
         m_support = data.value("support_token").toString().toLatin1();
         m_supportDeadline = m_clock.elapsed() + 900000 - m_requestClock.elapsed();
         m_info = account; Fail(status); return;
     }
-    if (!reply.error.isEmpty() || !document.isObject()) {
+    if (!reply.error.isEmpty() || !document.isObject() || reply.status < 200 || reply.status >= 300) {
         m_pendingPassword.clear();
-        Fail(action == "refresh" ? "refresh_uncertain" : (reply.error.isEmpty() ? "invalid_response" : reply.error), action == "refresh" || action == "me"); return;
-    }
-    if (reply.status < 200 || reply.status >= 300) {
-        m_pendingPassword.clear();
-        if (reply.status == 429) m_retryDeadline = m_clock.elapsed() + qMax(60, reply.retryAfter)*1000;
-        Fail(data.value("code").toString(),
-             reply.status == 401 || action == "refresh" || action == "me"); return;
+        QString cause = reply.error;
+        if (reply.status == 429) { ApplyRetryAfter(reply.retryAfter); cause = "rate_limited"; }
+        else if (reply.status == 401) cause = action == "login" ? "invalid_credentials" : "invalid_session";
+        else if (reply.status == 403) {
+            cause = data.value("code").toString("access_denied");
+            if (cause == "forbidden") cause = "access_denied";
+        }
+        else if (reply.status >= 500 && reply.status < 600) cause = "service_busy";
+        else if (reply.status == 407) cause = "proxy_error";
+        else if (cause.isEmpty()) cause = data.value("code").toString("invalid_response");
+        const bool transient = cause == "service_busy" || cause == "network_timeout" || cause == "network_unavailable"
+                            || cause == "name_resolution" || cause == "incomplete_response";
+        const bool retryVerification = action == "me" && (transient || cause == "tls_error" || cause == "proxy_error" || cause == "rate_limited")
+                                && m_clock.elapsed() < m_accessDeadline;
+        if (retryVerification && transient && m_autoRetryAvailable && m_requestClock.elapsed() < 2500) {
+            m_autoRetryAvailable = false;
+            m_verificationRetry.start(650);
+            m_message = QStringLiteral("登录后的权限核验暂未完成，正在重新验证…");
+            emit Changed(); return;
+        }
+        m_autoRetryAvailable = false;
+        QString detail;
+        if (retryVerification) detail = QStringLiteral("登录后的权限核验尚未完成，可点击“重试验证”。");
+        else if (action == "refresh" && cause != "invalid_session") detail = QStringLiteral("本次续期凭证已使用，请重新登录。");
+        else if (action == "login" && !reply.error.isEmpty() && (reply.stage == "headers" || reply.stage == "body"))
+            detail = QStringLiteral("尚未收到完整登录结果，需要时请手动登录。");
+        detail += QStringLiteral(" 请求号 %1").arg(reply.requestId);
+        Fail(cause, action == "refresh" || (action == "me" && !retryVerification) || reply.status == 401, detail);
+        return;
     }
     if (action == "register") {
         if (data.value("account_id").toString().isEmpty() || data.value("username").toString() != m_registerPhone) { Fail("invalid_response"); return; }
@@ -395,9 +477,10 @@ void AccountClient::Finished(const QString& action)
         InvalidatePayrollContext();
         m_access = data.value("access_token").toString().toLatin1();
         m_accessDeadline = m_clock.elapsed() + data.value("expires_in").toInt()*1000 - m_requestClock.elapsed();
-        Send("me", "/api/v2/session", QJsonObject(), true); return;
+        StartVerification(); return;
     }
     if (action == "me") {
+        m_verificationPending = false;
         if (!m_localWork) m_authorization->Deny();
         const QJsonObject entitlement = data.value("entitlement").toObject();
         const QDateTime server = Date(data.value("server_time"));

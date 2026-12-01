@@ -10,6 +10,8 @@ struct AccountReply {
     int retryAfter = 0;
     QByteArray body;
     QString error;
+    QString requestId, stage;
+    quint32 systemError = 0;
 };
 
 class AccountTransport : public QThread

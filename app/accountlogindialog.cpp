@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #include "accountlogindialog.h"
 #include "accountclient.h"
 #include "accountpresentation.h"
@@ -73,11 +74,15 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
     m_back=new QPushButton(QStringLiteral("返回登录"),m_registerPage); m_back->setObjectName("accountLink"); registration->addWidget(m_back); registration->addStretch();
     m_helpPage=new AccountWidget(client,m_pages,true); m_pages->addWidget(m_helpPage);
     m_status=AccountPresentation::Text(client->Message(),"accountStatus",this); m_status->setAccessibleName(QStringLiteral("登录操作结果")); outer->addWidget(m_status);
+    for (auto* link : {m_registerLink, contact, m_back}) FooterReading::styleLink(link);
     connect(cancel,&QPushButton::clicked,this,&QDialog::reject);
     connect(m_registerLink,&QPushButton::clicked,this,[this] { m_registerPhone->setText(m_phone->text()); ShowForm(1); });
     connect(m_back,&QPushButton::clicked,this,[this] { ShowForm(0); });
     connect(m_remember,&QCheckBox::toggled,client,&AccountClient::SetRememberPassword);
-    connect(m_login,&QPushButton::clicked,this,[this] { const QString password=m_password->text(); m_password->clear(); m_client->Login(m_phone->text().trimmed(),password,QStringLiteral("我的电脑")); });
+    connect(m_login,&QPushButton::clicked,this,[this] {
+        if (m_client->NeedsVerification()) m_client->RetryVerification();
+        else m_client->Login(m_phone->text().trimmed(),m_password->text(),QStringLiteral("我的电脑"));
+    });
     connect(m_password,&QLineEdit::returnPressed,m_login,&QPushButton::click);
     connect(m_register,&QPushButton::clicked,this,[this] {
         if (m_registerPassword->text()!=m_confirm->text()) { m_status->setText(QStringLiteral("两次密码不一致，请重新确认。")); m_confirm->setFocus(); return; }
@@ -103,11 +108,20 @@ void AccountLoginDialog::Update()
 {
     m_status->setText(m_client->Message());
     const bool busy=m_client->Busy(); m_loginPage->setEnabled(!busy); m_registerPage->setEnabled(!busy);
+    const bool verifying=m_client->NeedsVerification();
+    m_login->setText(verifying ? QStringLiteral("重试验证") : QStringLiteral("登录"));
+    m_login->setEnabled(m_client->CanRetryNow());
+    m_phone->setReadOnly(verifying); m_password->setReadOnly(verifying);
+    m_registerLink->setEnabled(!verifying);
     if (m_client->MustReopen()) { QTimer::singleShot(0,this,&QDialog::reject); return; }
-    const bool help=m_client->HasSupport() || (!busy && m_client->HasSession() && !m_client->Info().isEmpty() && !m_client->Info().value("can_start_work").toBool());
+    const bool help=m_client->HasSupport() || (!busy && !verifying && m_client->HasSession() && !m_client->Info().isEmpty() && !m_client->Info().value("can_start_work").toBool());
     if (help) { if (m_pages->currentIndex()!=2) ShowForm(2); }
     else if (m_pages->currentIndex()==2) ShowForm(0);
-    if (!busy && m_client->HasSession() && m_client->Info().value("status").toString()=="active" && m_client->Info().value("can_start_work").toBool() && !m_acceptQueued) {
-        m_acceptQueued=true; QTimer::singleShot(0,this,[this] { if (m_client->HasSession() && !m_client->Busy() && !m_client->MustReopen()) accept(); else m_acceptQueued=false; });
+    if (!busy && !verifying && m_client->HasSession() && m_client->Info().value("status").toString()=="active" && m_client->Info().value("can_start_work").toBool() && !m_acceptQueued) {
+        m_acceptQueued=true; QTimer::singleShot(0,this,[this] {
+            if (m_client->HasSession() && !m_client->NeedsVerification() && !m_client->Busy() && !m_client->MustReopen()) {
+                m_password->clear(); accept();
+            } else m_acceptQueued=false;
+        });
     }
 }

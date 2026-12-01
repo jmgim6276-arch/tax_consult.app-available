@@ -74,16 +74,24 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
     connect(client,&AccountClient::FeedbackFinished,this,[this](bool success,const QString& message) { if (success) m_feedback->clear(); m_result->setText(message); UpdateFeedback(); });
     auto* online=new QPushButton(QStringLiteral("重新验证联网身份"),content);
     online->setObjectName("accountOnlineLogin"); actions->insertWidget(0,online);
-    const auto updateOnline=[client,online] { online->setVisible(client->HasLocalWork()); online->setEnabled(!client->Busy()); };
+    const auto updateOnline=[client,online] {
+        online->setVisible(client->HasLocalWork());
+        online->setEnabled(!client->Busy() && client->CanRetryNow());
+        online->setText(client->NeedsVerification() ? QStringLiteral("重试验证") : QStringLiteral("重新验证联网身份"));
+    };
     connect(client,&AccountClient::Changed,this,updateOnline); updateOnline();
     connect(online,&QPushButton::clicked,this,[this] {
+        if (m_client->NeedsVerification()) { m_client->RetryVerification(); return; }
         bool accepted=false;
         const QString password=QInputDialog::getText(this,QStringLiteral("重新验证联网身份"),
             QStringLiteral("为当前账号输入密码，以恢复反馈、邮件等联网操作。本次本地功能仍可使用。"),
             QLineEdit::Password,QString(),&accepted);
         if(accepted && !password.isEmpty()) m_client->Login(m_client->Username(),password,QStringLiteral("税参谋2.0桌面客户端"));
     });
-    connect(m_retry,&QPushButton::clicked,client,&AccountClient::Check);
+    connect(m_retry,&QPushButton::clicked,this,[client] {
+        if (client->NeedsVerification()) client->RetryVerification();
+        else client->Check();
+    });
     connect(m_logout,&QPushButton::clicked,this,[this,supportView] {
         if (supportView || QMessageBox::question(this,QStringLiteral("退出登录"),QStringLiteral("请先保存需要保留的结果。退出后将清空本轮未保存的输入和结果，并返回登录窗口；设备登记保留。是否退出？"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes) m_client->Logout();
     });
@@ -99,7 +107,7 @@ void AccountWidget::UpdateFeedback()
     const int count=m_feedback->toPlainText().toUcs4().size();
     m_counter->setText(QStringLiteral("%1 / 200字").arg(count)); m_counter->setProperty("overLimit",count>200);
     m_counter->style()->unpolish(m_counter); m_counter->style()->polish(m_counter);
-    m_submit->setEnabled(!m_client->Busy() && (m_client->HasSession() || m_client->HasSupport()) && count<=200 && !m_feedback->toPlainText().trimmed().isEmpty());
+    m_submit->setEnabled(!m_client->Busy() && !m_client->NeedsVerification() && (m_client->HasSession() || m_client->HasSupport()) && count<=200 && !m_feedback->toPlainText().trimmed().isEmpty());
     m_feedback->setReadOnly(m_client->Busy());
 }
 
@@ -119,6 +127,6 @@ void AccountWidget::Update()
     m_devices->setText(devices.isEmpty() ? QStringLiteral("一个账号固定登记两台设备，可同时使用。需要换机请联系客服。") : QStringLiteral("已登记 %1 / 2 台：%2。退出不会释放登记，换机请联系客服。").arg(devices.size()).arg(devices.join(QStringLiteral("、"))));
     m_logout->setEnabled(!m_client->Busy() && (m_client->HasLocalWork() || m_client->HasSession() || m_client->HasSupport()));
     m_retry->setVisible(!m_client->HasLocalWork());
-    m_retry->setEnabled(!m_client->Busy() && m_client->HasSession());
+    m_retry->setEnabled(!m_client->Busy() && m_client->CanRetryNow() && m_client->HasSession());
     UpdateFeedback();
 }
