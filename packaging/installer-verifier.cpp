@@ -37,8 +37,17 @@ static int shortcutPointsTo(const wchar_t* linkPath, const wchar_t* expected, bo
     CoUninitialize();
     return matches ? 0 : 1;
 }
+#include "installer-shell-links.h"
 int wmain(int argc, wchar_t** argv) {
     std::setlocale(LC_CTYPE, "");
+    if (argc > 1 && (std::wstring(argv[1]) == L"--install-links" ||
+                     std::wstring(argv[1]) == L"--remove-links" || std::wstring(argv[1]) == L"--repair-links")) {
+        if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return 1;
+        int rc=1;
+        try {rc=shell_entries::process(argc,argv);}
+        catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());}
+        CoUninitialize();return rc;
+    }
     if (argc == 4 && std::wstring(argv[1]) == L"--shortcut-points") return shortcutPointsTo(argv[2], argv[3], false);
     if (argc == 4 && std::wstring(argv[1]) == L"--guide-in-root") return shortcutPointsTo(argv[2], argv[3], true);
     if(argc!=2 || !argv[1][0]) return 2;

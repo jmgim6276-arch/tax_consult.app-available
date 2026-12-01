@@ -339,6 +339,17 @@
     ]
   },
   {
+    "id": "company-car-notes",
+    "title": "公司买车的 3 个注意事项",
+    "frames": 67,
+    "sha256": "53a01d202fcb14c950b6f4cdd8b81222707f9b32d7a9063565ac2174dfe9272f",
+    "replay": "corner",
+    "pages": [
+      "vehicle-purchase",
+      "vehicle-sale"
+    ]
+  },
+  {
     "id": "grmcggs",
     "title": "个人卖车给公司的注意事项",
     "frames": 163,

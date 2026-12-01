@@ -3,6 +3,7 @@
 #include "updateclient.h"
 #include "desktopdeltaui.h"
 #include "winupdatelifecycle.h"
+#include <QAccessible>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QElapsedTimer>
@@ -51,10 +52,68 @@ class Window:public QMainWindow{
 public:bool veto=false;
 protected:void closeEvent(QCloseEvent* e) override{if(veto)e->ignore();else QMainWindow::closeEvent(e);}
 };
+// Exercise the same nested application loop and quit policy as a signed-in workspace.
+int recheckAccountWindow(Window& window, const QString& root, const QString& mode) {
+    qApp->setQuitOnLastWindowClosed(false);
+    UpdateClient client(&window, UpdateClient::Lifetime::AccountWorkspace);
+    auto* check = window.findChild<QPushButton*>("checkForUpdates");
+    auto* status = window.findChild<QLabel*>("programUpdateStatus");
+    require(check && status, "update controls missing");
+    QEventLoop session;
+    QObject::connect(qApp, &QApplication::lastWindowClosed, &session, &QEventLoop::quit);
+    const auto pid = QCoreApplication::applicationPid();
+    const QByteArray initialMarker = get(root + "/state/staged-ready.json");
+    int offers = 0;
+    bool completed = false;
+    QTimer observer;
+    QObject::connect(&observer, &QTimer::timeout, [&] {
+        auto* box = window.findChild<QMessageBox*>("desktopDeltaChoice");
+        if (!box || !box->isVisible()) return;
+        ++offers;
+        require(QCoreApplication::applicationPid() == pid && window.isVisible(), "workspace disappeared");
+        require(get(root + "/state/staged-ready.json") == initialMarker, "deferred state changed");
+        QAbstractButton* later = nullptr;
+        for (auto* item : box->buttons()) {
+            if (item->text() == QStringLiteral("稍后")) later = item;
+        }
+        require(later && box->defaultButton() == later, "unexpected default choice");
+        later->click();
+        require(!box->isVisible() && !qApp->activeModalWidget(), "deferred prompt still visible");
+        require(status->text().contains(QStringLiteral("再次选择")), "missing recheck guidance");
+        require(check->isEnabled(), "check button still disabled");
+        if (offers == 5) {
+            completed = true;
+            session.quit();
+            return;
+        }
+        // The first manual check follows the automatic offer. Later cycles include
+        // a new input immediately after the prior prompt has been dismissed.
+        if (mode == "recheck-immediate" && offers > 1)
+            check->click();
+        else {
+            QTimer::singleShot(offers == 1 ? 2800 : 50, check, [check] {
+                auto* control = QAccessible::queryAccessibleInterface(check);
+                auto* actions = control ? control->actionInterface() : nullptr;
+                require(actions && control->text(QAccessible::Name) == QStringLiteral("检查程序更新"),
+                        "check action not accessible");
+                actions->doAction(QAccessibleActionInterface::pressAction());
+            });
+        }
+    });
+    observer.start(15);
+    QTimer::singleShot(13000, &session, &QEventLoop::quit);
+    session.exec();
+    std::fprintf(stderr, "recheck offers=%d visible=%d status=%s\n", offers, window.isVisible(),
+                 status->text().toUtf8().constData());
+    require(completed && offers == 5 && window.isVisible(), "manual recheck lost its prompt or workspace");
+    require(!QFile::exists(root + "/restart-called"), "Later started a new process");
+    return 0;
+}
 int child(const QString& mode,const QString& root){
     Window window;window.setProperty("desktopActivationRoot",true);window.veto=(mode=="veto" || mode=="remind");
     window.resize(760,240);window.show();WinUpdateLifecycle::Install(root);
     ApplicationUpdateLock lock;require(lock.Acquire(root),"shared running lock");
+    if(mode.startsWith("recheck-"))return recheckAccountWindow(window,root,mode);
     if(mode=="peer" || mode=="peer-swap-worker"){
         put(root+"/peer-ready","ready");
         QTimer voter;QObject::connect(&voter,&QTimer::timeout,[&]{
@@ -113,7 +172,7 @@ int main(int argc,char** argv){
         if(mode=="restart-ready"){put(root+"/restart-called",args.value(2).toUtf8());return 0;}
         return child(mode,root);
     }
-    QStringList cases={"later","session-end","error","veto","changed","remind","peer-no","peer-swap","accept"};
+    QStringList cases={"recheck-delayed","recheck-immediate","later","session-end","error","veto","changed","remind","peer-no","peer-swap","accept"};
     if(!qgetenv("SYY_DELTA_RUST_TEST").isEmpty())cases<<"wire";
     for(const QString& mode:cases){
         std::fprintf(stderr,"RUN %s\n",mode.toLatin1().constData());
