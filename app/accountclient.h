@@ -10,6 +10,7 @@
 #include <QSet>
 
 class AccountTransport;
+struct AccountReply;
 class PayslipMailTransport;
 struct PayslipWireRequest;
 class AccountClient : public QObject
@@ -23,7 +24,9 @@ public:
     void SetWindowSlot(int slot) { m_windowSlot = slot; }
     bool BeginLocalWork();
     bool HasLocalWork() const { return m_localWork; }
-    bool Busy() const { return m_transport != nullptr; }
+    bool Busy() const { return m_transport != nullptr || m_verificationRetry.isActive(); }
+    bool NeedsVerification() const { return m_verificationPending; }
+    bool CanRetryNow() const { return m_clock.elapsed() >= m_retryDeadline; }
     bool HasSession() const { return !m_access.isEmpty(); }
     bool HasSupport() const { return !m_support.isEmpty() && m_clock.elapsed() < m_supportDeadline; }
     bool RememberPassword() const { return m_state.value("remember_password").toBool(true); }
@@ -42,6 +45,7 @@ public:
     void Login(const QString& username, const QString& password, const QString& deviceName);
     void Register(const QString& phone, const QString& password);
     void Check();
+    void RetryVerification();
     void Logout();
     void SetRememberPassword(bool remember);
     void SubmitFeedback(const QString& submissionId, const QString& content);
@@ -57,9 +61,12 @@ signals:
 private:
     void Send(const QString& action, const QString& path, const QJsonObject& data = QJsonObject(), bool get = false);
     void Finished(const QString& action);
-    void Fail(const QString& code, bool clearSession = false);
+    void Fail(const QString& code, bool clearSession = false, const QString& detail = QString());
     bool Save();
     void Refresh();
+    void StartVerification();
+    void RecordRequest(const QString& action, const AccountReply& reply);
+    void ApplyRetryAfter(int seconds);
     void InvalidatePayrollContext();
     quint64 m_payrollGeneration = 1;
     QSet<PayslipMailTransport*> m_payrollRequests;
@@ -76,12 +83,16 @@ private:
     qint64 m_accessDeadline = 0, m_retryDeadline = 0;
     qint64 m_supportDeadline = 0;
     QString m_message;
+    QString m_diagnosticPath;
     QString m_runUsername;
     QString m_registerPhone;
     QString m_expectedPhone;
     QString m_pendingPassword;
     AccountTransport* m_transport = nullptr;
     QTimer m_timer;
+    QTimer m_verificationRetry;
+    bool m_verificationPending = false;
+    bool m_autoRetryAvailable = false;
     bool m_started = false, m_loggedOut = false;
     bool m_localWork = false;
 };

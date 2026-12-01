@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #ifndef VEHICLETRADEPANEL_H
 #define VEHICLETRADEPANEL_H
 #include "dialogs/originalhelp.h"
@@ -85,9 +86,9 @@ public:
         saleInvoice->addWidget(Choice("invoiceType",QStringList{QStringLiteral("3%普通发票"),QStringLiteral("1%普通发票"),QStringLiteral("3%专用发票"),QStringLiteral("1%专用发票")},{0,1,2,3},0,1),1);root->addWidget(m_saleInvoice);
         root->addLayout(Actions(1,QStringLiteral("计算要缴多少税")));
         root->addWidget(Result(1),2);Divider(root);
-        auto links=new QHBoxLayout;
+        auto links=new FooterReading::Row;
         auto notices=new QPushButton(QStringLiteral("公司买车的注意事项"),this);
-        auto invoice=new QPushButton(QStringLiteral("查看买车发票"),this);invoice->setObjectName("vehicleInvoicePreview");
+        auto invoice=new QPushButton(QStringLiteral("查看买车发票"),this);invoice->setObjectName("vehicleInvoicePreview");FooterReading::styleLink(invoice);
         auto personal=new QPushButton(QStringLiteral("个人将车辆卖给公司的注意事项"),this);
         for(auto button:{notices,invoice,personal}){button->setFlat(true);button->setStyleSheet("color:#1768B3;font-weight:600;text-decoration:underline;");links->addWidget(button,1);}
         OriginalHelp::Bind(notices,"company-car-notes");

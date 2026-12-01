@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 #include "contentcatalog.h"
 
@@ -87,7 +88,12 @@ public:
         m_heading=new QLabel(this);m_heading->setObjectName("loanAnimationStep");m_heading->setStyleSheet("font-size:17px;font-weight:600;");root->addWidget(m_heading);
         m_diagram=new Diagram(this);root->addWidget(m_diagram,1);
         m_text=new QLabel(this);m_text->setObjectName("loanAnimationText");m_text->setWordWrap(true);m_text->setMinimumHeight(100);m_text->setTextInteractionFlags(Qt::TextSelectableByMouse);root->addWidget(m_text);
-        auto sources=new QLabel(QStringLiteral("依据：")+m_lesson.sources,this);sources->setObjectName("loanAnimationSources");sources->setWordWrap(true);sources->setOpenExternalLinks(true);sources->setStyleSheet("font-size:12px;color:#5A7188;");root->addWidget(sources);
+        auto sources=new QLabel(QStringLiteral("依据：")+m_lesson.sources,this);sources->setObjectName("loanAnimationSources");sources->setWordWrap(true);sources->setOpenExternalLinks(true);sources->setStyleSheet(FooterReading::secondaryCss());
+        sources->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+        sources->setFocusPolicy(Qt::StrongFocus);
+        QString citations=m_lesson.sources;
+        citations.replace("<a ",QStringLiteral("<a style=\"%1\" ").arg(FooterReading::linkCss(1)));
+        sources->setText(QStringLiteral("依据：")+citations);root->addWidget(sources);
         m_progress=new QProgressBar(this);m_progress->setRange(0,1000);m_progress->setTextVisible(false);root->addWidget(m_progress);
         auto actions=new QHBoxLayout;root->addLayout(actions);
         const auto button=[&](const QString& text,const char* name){auto b=new QPushButton(text,this);b->setObjectName(name);actions->addWidget(b);return b;};

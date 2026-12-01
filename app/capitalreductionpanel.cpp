@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #include "dialogs/originalhelp.h"
 #include "contentcatalog.h"
 #include "capitalreductionpanel.h"
@@ -114,7 +115,7 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
     auto bottom=new QHBoxLayout;bottom->setSpacing(48);bottom->addStretch();m_calculate=button(QStringLiteral("开始测算"),"reductionCalculate",bottom);
     m_export=button(QStringLiteral("导出测算结果"),"reductionExport",bottom);auto clear=button(QStringLiteral("清空测算结果"),"reductionClearResult",bottom);
     for(auto b:{m_calculate,m_export,clear})b->setFixedWidth(150);bottom->addStretch();root->addLayout(bottom);
-    auto links=new QHBoxLayout;const QStringList titles={QStringLiteral("个人股东减资要缴哪些税"),QStringLiteral("法人股东减资要缴哪些税"),QStringLiteral("不能减资的6种情况"),QStringLiteral("查看减资流程")};
+    auto links=new FooterReading::Row;const QStringList titles={QStringLiteral("个人股东减资要缴哪些税"),QStringLiteral("法人股东减资要缴哪些税"),QStringLiteral("不能减资的6种情况"),QStringLiteral("查看减资流程")};
     for(int i=0;i<titles.size();++i){if(i)links->addStretch();auto link=button(titles[i],"reductionFooter",links);link->setProperty("reductionLink",i);
         const QStringList assets={"grjzjs","qyjzjs","bnjz","jzlc"};
         OriginalHelp::Bind(link,assets.at(i));}

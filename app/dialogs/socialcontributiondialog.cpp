@@ -1,4 +1,6 @@
 #include "socialcontributiondialog.h"
+#include "../adaptivewindow.h"
+#include "../footerreading.h"
 #include <QApplication>
 #include <QDoubleSpinBox>
 #include <QDoubleValidator>
@@ -45,21 +47,34 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
 {
     setObjectName("socialContributionDialog");
     setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
-    setFixedSize(831,719);
+    setProperty("adaptiveDialog", true);
+    resize(831,719);
+    auto root = new QVBoxLayout(this);
+    root->setContentsMargins(0,0,0,0);
+    root->setSpacing(0);
     setStyleSheet(QStringLiteral("QDialog#socialContributionDialog{background:#f8f8f8;color:#13284d;font-family:'Microsoft YaHei UI';font-size:13px;}"
         "QDialog#socialContributionDialog QPushButton{min-height:0px;padding:0px;}"
         "QDialog#socialContributionDialog QLineEdit{min-height:0px;}"));
-    m_header=new QFrame(this);m_header->setObjectName("socialHeader");m_header->setGeometry(0,0,831,27);
+    m_header=new QFrame(this);m_header->setObjectName("socialHeader");m_header->setFixedHeight(27);
+    auto headerRow = new QHBoxLayout(m_header);
+    headerRow->setContentsMargins(8,0,0,0);
+    root->addWidget(m_header);
     m_header->setStyleSheet(QStringLiteral("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0755c3,stop:0.7 #6c18ba,stop:1 #df0eae);"));
     m_header->installEventFilter(this);
     auto title=Label(QStringLiteral("填写实际缴费基数、设置比例，最后点【确定】确认"),m_header,8,0,760,27);
     title->setStyleSheet(QStringLiteral("color:white;font-size:16px;font-weight:bold;"));
     title->setAttribute(Qt::WA_TransparentForMouseEvents);
-    auto close=new QPushButton(QStringLiteral("×"),m_header);close->setObjectName("socialClose");close->setGeometry(803,0,28,27);
+    title->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    headerRow->addWidget(title,1);
+    auto close=new QPushButton(QStringLiteral("×"),m_header);close->setObjectName("socialClose");close->setFixedSize(28,27);headerRow->addWidget(close);
     close->setStyleSheet(QStringLiteral("QPushButton{color:white;background:transparent;border:0;font-size:24px;}QPushButton:hover{background:#ffffff33;}"));
     connect(close,&QPushButton::clicked,this,&QDialog::reject);
 
-    auto regionFrame=new QFrame(this);regionFrame->setGeometry(18,32,799,110);
+    auto body = new QWidget;
+    body->setFixedSize(831,628);
+    auto scroll = AdaptiveWindow::Viewport(body,this,"socialTableViewport");
+    root->addWidget(scroll,1);
+    auto regionFrame=new QFrame(body);regionFrame->setGeometry(18,32,799,110);
     regionFrame->setStyleSheet(QStringLiteral("QFrame{background:white;border:0;border-radius:11px;}"));
     for(int i=0;i<38;++i) {
         auto button=new QPushButton(regionFrame);
@@ -71,7 +86,7 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
         m_regionButtons<<button;
         connect(button,&QPushButton::clicked,this,[this,i](){if(i<m_regions.size() && AllowReplace())SelectRegion(m_regions[i].regionId);else for(int j=0;j<m_regionButtons.size();++j)m_regionButtons[j]->setChecked(j<m_regions.size() && m_regions[j].regionId==m_draft.regionId);});
     }
-    auto lookup=new QPushButton(QStringLiteral("⌕ 查社保基数"),this);lookup->setObjectName("socialLookup");lookup->setGeometry(5,156,95,21);
+    auto lookup=new QPushButton(QStringLiteral("⌕ 查社保基数"),body);lookup->setObjectName("socialLookup");lookup->setGeometry(5,156,95,21);
     lookup->setStyleSheet(QStringLiteral("QPushButton{color:#0961d8;border:0;background:transparent;text-align:left;padding:0;}"));
     connect(lookup,&QPushButton::clicked,this,[this](){
         auto* details=new QDialog(this);details->setObjectName("socialPolicySources");
@@ -83,8 +98,8 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
     const QStringList baseLabels={QStringLiteral("社保缴费基数:"),QStringLiteral("公积金缴费基数:")};
     for(int i=0;i<2;++i) {
         const int x=105+i*330;
-        Label(baseLabels[i],this,x,156,115,25);
-        auto* edit=new QLineEdit(this);m_bases[i]=edit;
+        Label(baseLabels[i],body,x,156,115,25);
+        auto* edit=new QLineEdit(body);m_bases[i]=edit;
         edit->setObjectName("socialActualBase_"+QString::number(i));
         edit->setAccessibleName(baseLabels[i]+QStringLiteral("元/月"));
         edit->setGeometry(x+115,156,120,25);
@@ -92,15 +107,15 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
         validator->setNotation(QDoubleValidator::StandardNotation);
         validator->setLocale(QLocale::c());edit->setValidator(validator);
         edit->setPlaceholderText(QStringLiteral("请填写实际值"));
-        Label(QStringLiteral("元/月"),this,x+240,156,55,25);
+        Label(QStringLiteral("元/月"),body,x+240,156,55,25);
         connect(edit,&QLineEdit::textChanged,this,[this]{if(!m_loading)m_dirty=true;Refresh();});
     }
-    m_reference=Label(QString(),this,106,188,690,45);
+    m_reference=Label(QString(),body,106,188,690,45);
     m_reference->setWordWrap(true);m_reference->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_reference->setStyleSheet(QStringLiteral("color:#534f37;font-size:12px;"));
-    auto* note=Label(QStringLiteral("上方基数可按实际修改；下方沿用原比例，可手动调整。"),this,106,238,690,22);
+    auto* note=Label(QStringLiteral("上方基数可按实际修改；下方沿用原比例，可手动调整。"),body,106,238,690,22);
     note->setStyleSheet(QStringLiteral("color:#904b00;font-size:12px;"));
-    auto card=new QFrame(this);card->setGeometry(106,281,618,366);
+    auto card=new QFrame(body);card->setGeometry(106,281,618,366);
     card->setStyleSheet(QStringLiteral("QFrame{background:white;border:0;border-radius:10px;}"));
     auto tableHeader=new QFrame(card);tableHeader->setGeometry(0,0,618,41);
     tableHeader->setStyleSheet(QStringLiteral("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #4f80fc,stop:1 #75cce1);border:0;"));
@@ -147,6 +162,8 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
     for(int i=0;i<3;++i) {
         auto* label=new QLabel(totals[i],totalsRow);
         label->setStyleSheet(QStringLiteral("font-weight:bold;"));
+        label->ensurePolished();
+        label->setMinimumWidth(label->fontMetrics().boundingRect(totals[i]).width()+2);
         label->setSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred);
         totalsLayout->addWidget(label);
         m_totals[i]=Readonly(totalsRow,0,0,80,23,"socialTotal_"+QString::number(i));
@@ -155,18 +172,52 @@ SocialContributionDialog::SocialContributionDialog(const SocialContributionRules
         unit->setSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred);totalsLayout->addWidget(unit);
         if(i<2)totalsLayout->addStretch();
     }
-    auto save=new QPushButton(QStringLiteral("▣ 存为默认配置"),this);save->setObjectName("socialSaveDefault");save->setGeometry(5,658,135,22);
-    auto load=new QPushButton(QStringLiteral("☑ 导入默认配置"),this);load->setObjectName("socialLoadDefault");load->setGeometry(5,684,135,22);
-    for(QPushButton* button:{save,load})button->setStyleSheet(QStringLiteral("QPushButton{color:#0d61d5;border:0;background:transparent;text-align:left;padding:0;}"));
+    const int totalsWidth = qMax(totalsRow->width(),totalsLayout->minimumSize().width());
+    if (totalsWidth > totalsRow->width()) {
+        totalsRow->resize(totalsWidth,totalsRow->height());
+        card->resize(totalsWidth+22,card->height());
+        body->setFixedWidth(qMax(body->width(),card->geometry().right()+1));
+    }
+    // The fixed source table uses original dialog coordinates beneath its 27px title.
+    for (auto* child : body->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly))
+        child->move(child->x(), child->y()-27);
+    auto actions = new QWidget(this);
+    auto actionRows = new QGridLayout(actions);
+    actionRows->setContentsMargins(8,3,8,3);
+    actionRows->setHorizontalSpacing(8);
+    actionRows->setVerticalSpacing(2);
+    root->addWidget(actions);
+    auto save=new QPushButton(QStringLiteral("▣ 存为默认配置"),actions);save->setObjectName("socialSaveDefault");
+    auto load=new QPushButton(QStringLiteral("☑ 导入默认配置"),actions);load->setObjectName("socialLoadDefault");
+    for (auto* link : {save,load}) FooterReading::styleLink(link, FooterReading::Alignment::Left);
     connect(save,&QPushButton::clicked,this,&SocialContributionDialog::SaveDefault);
     connect(load,&QPushButton::clicked,this,&SocialContributionDialog::LoadDefault);
-    m_confirm=new QPushButton(QStringLiteral("确定"),this);m_confirm->setObjectName("socialConfirm");m_confirm->setGeometry(243,668,141,31);
+    m_confirm=new QPushButton(QStringLiteral("确定"),actions);m_confirm->setObjectName("socialConfirm");
     m_confirm->setStyleSheet(QStringLiteral("QPushButton{color:white;background:#1297ef;border:0;border-radius:4px;}"));
-    auto cancel=new QPushButton(QStringLiteral("取消"),this);cancel->setObjectName("socialCancel");cancel->setGeometry(447,668,141,31);
+    auto cancel=new QPushButton(QStringLiteral("取消"),actions);cancel->setObjectName("socialCancel");
     cancel->setStyleSheet(QStringLiteral("QPushButton{color:white;background:#df0000;border:0;border-radius:4px;}"));
     connect(m_confirm,&QPushButton::clicked,this,&SocialContributionDialog::Confirm);
     connect(cancel,&QPushButton::clicked,this,&QDialog::reject);
-    m_status=Label(QString(),this,140,699,680,18);m_status->setObjectName("socialStatus");
+    actionRows->addWidget(save,0,0);
+    actionRows->addWidget(load,1,0);
+    actionRows->setColumnStretch(1,1);
+    for (auto* button : {m_confirm,cancel}) {
+        button->setMinimumSize(66,31);
+        button->setMaximumWidth(141);
+        button->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
+    }
+    actionRows->addWidget(m_confirm,0,2,2,1);
+    actionRows->addWidget(cancel,0,3,2,1);
+    setTabOrder(m_bases[0],m_bases[1]);
+    setTabOrder(m_bases[1],save);
+    setTabOrder(save,load);
+    setTabOrder(load,m_confirm);
+    setTabOrder(m_confirm,cancel);
+    m_bases[0]->setFocus(Qt::OtherFocusReason);
+    m_status=new QLabel(actions);
+    m_status->setWordWrap(true);
+    actionRows->addWidget(m_status,2,0,1,4);
+    m_status->setObjectName("socialStatus");
     m_status->setStyleSheet(QStringLiteral("color:#904b00;font-size:11px;"));
     QString error;
     if(!SocialContribution::Load(&m_regions,&error)) {Status(error);m_confirm->setEnabled(false);return;}

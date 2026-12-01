@@ -14,7 +14,8 @@ from contextlib import contextmanager
 BASE_SHA = "f6f3b725f482b17313d224feaa1b7779ef702d84dd964a6c13e1fb4f457106c5"
 BOOT = "税参谋2.0.exe"
 APP = "program/caishui-ui-shell.exe"
-GUIDE = "测试说明.txt"
+GUIDE = "使用说明.txt"
+LEGACY_GUIDE = "测试说明.txt"
 # The stable bootstrap owns managed updates. These files implement the old
 # whole-installer exit workflow if the program is launched outside that layout.
 LEGACY_INSTALLER_FILES = {BOOT, "program/desktop-update.json", "program/automatic-update.exe"}
@@ -81,9 +82,26 @@ def stage(args):
         raise ValueError("Unpinned runtime or media inventory")
     base = json.loads(base_manifest.read_bytes())
     media = json.loads(args.inventory.read_bytes())
-    prefixes = {"program/assets/original-help/": 129, "program/assets/smart-tax/": 7}
-    if len(media) != sum(prefixes.values()) or any(sum(r["path"].startswith(p) for r in media) != n for p,n in prefixes.items()):
-        raise ValueError("Incomplete Qt resource inventory")
+    from library_template import DOCUMENT, ORIGINAL, repair_document
+    from stage_help_assets import mappings
+
+    app = Path(__file__).resolve().parents[1] / "app"
+    expected = {"program/" + alias.as_posix(): digest(src) for alias, src in mappings(app)}
+    if len(media) != len(expected) or {row["path"]: row["sha256"] for row in media} != expected:
+        raise ValueError("Qt resource inventory differs from the source QRC collections")
+
+    doc_name = "program/library/" + DOCUMENT
+    updated_doc = repair_document(member(args.base, doc_name).read_bytes())
+    index_name = "program/library/index.json"
+    index_data = member(args.base, index_name).read_bytes()
+    expected_hash = ORIGINAL.encode("ascii")
+    if (json.loads(index_data)["files"][DOCUMENT] != ORIGINAL or index_data.count(expected_hash) != 1):
+        raise ValueError("Unexpected salary template index")
+    overrides = {
+        doc_name: updated_doc,
+        index_name: index_data.replace(expected_hash, hashlib.sha256(updated_doc).hexdigest().encode("ascii")),
+        "program/deduction-items/rules.json": (app / "deduction-items/rules.json").read_bytes(),
+    }
     rows = []
     with new_tree(args.output) as out:
         (out / "payload").mkdir()
@@ -91,17 +109,28 @@ def stage(args):
             name = old["path"]
             if name in LEGACY_INSTALLER_FILES:
                 continue
-            if name == GUIDE:
-                member(out / "payload", name).write_bytes(MANAGED_GUIDE)
-                rows.append(dict(path=name, size=len(MANAGED_GUIDE), sha256=hashlib.sha256(MANAGED_GUIDE).hexdigest()))
-                continue
             source = member(args.base, name)
             size, sha = old["bytes"], old["sha256"]
+            if name == LEGACY_GUIDE or name in overrides:
+                if source.stat().st_size != size or digest(source) != sha:
+                    raise ValueError(f"Original input changed: {name}")
+                if name == LEGACY_GUIDE:
+                    name, data = GUIDE, MANAGED_GUIDE
+                else:
+                    data = overrides.pop(name)
+                target = member(out / "payload", name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open("xb") as dest:
+                    dest.write(data)
+                rows.append(dict(path=name, size=len(data), sha256=hashlib.sha256(data).hexdigest()))
+                continue
             if name == APP:
                 source = member(args.program, "caishui-ui-shell.exe")
                 size, sha = source.stat().st_size, args.exe_sha
             copy_verified(source, member(out / "payload", name), size, sha)
             rows.append(dict(path=name, size=size, sha256=sha))
+        if overrides:
+            raise ValueError(f"Overrides absent from original inventory: {sorted(overrides)}")
         for item in media:
             name = item["path"]
             copy_verified(member(args.program, name.removeprefix("program/")),

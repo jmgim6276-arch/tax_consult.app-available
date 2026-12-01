@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #include "dialogs/originalhelp.h"
 #include "smarttaxworkspace.h"
 #include "dialogs/businesscontractdialog.h"
@@ -1196,8 +1197,8 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     resultLayout->addLayout(resultActions);
     m_annualLinks=new QWidget(resultPanel);
     m_annualLinks->setObjectName("smartTaxAnnualLinks");
-    m_annualLinks->setFixedHeight(28);
-    auto annualLinksLayout=new QHBoxLayout(m_annualLinks);
+    m_annualLinks->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Minimum);
+    auto annualLinksLayout=new FooterReading::Row(m_annualLinks);
     annualLinksLayout->setContentsMargins(0,2,0,0);
     annualLinksLayout->setSpacing(5);
     const QList<QPair<QString,QString>> annualLinks={
@@ -1210,7 +1211,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     };
     for(const auto& item:annualLinks) {
         auto link=new QPushButton(item.first,m_annualLinks);
-        link->setObjectName("smartTaxAnnualLink");
+        link->setObjectName("smartTaxAnnualLink");FooterReading::styleLink(link);
         link->setProperty("resourceId",item.second);
         link->setCursor(Qt::PointingHandCursor);
         link->setFocusPolicy(Qt::StrongFocus);
@@ -2468,7 +2469,7 @@ void SmartTaxWorkspace::ChangeScenario()
     const bool comparison=sixModes || fourForms;
     const auto footerLink=[this](const QString& title,const QString& resourceId,QWidget* parent) {
         QPushButton* link=new QPushButton(title,parent);
-        link->setObjectName("smartTaxFooterLink");
+        link->setObjectName("smartTaxFooterLink");FooterReading::styleLink(link);
         link->setProperty("resourceId",resourceId);
         link->setFixedHeight(24);
         link->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
@@ -3045,7 +3046,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_result->setFixedHeight(282);
         m_form->addWidget(m_result);
         auto footer=new QWidget(m_inputForm);footer->setObjectName("multiSourceFooter");
-        auto footerLayout=new QHBoxLayout(footer);
+        auto footerLayout=new FooterReading::Row(footer);
         footerLayout->setContentsMargins(0,0,0,0);footerLayout->setSpacing(6);
         const QList<QPair<QString,QString>> links={
             {QStringLiteral("签订劳务合同"),QStringLiteral("labor-contract-category")},
@@ -3098,7 +3099,7 @@ void SmartTaxWorkspace::ChangeScenario()
         actions->setStretch(0,1);actions->setStretch(actions->count()-1,1);
         m_calculate->setFixedWidth(180);m_clearResult->setFixedWidth(180);
         auto* footer=new QWidget(m_inputForm);footer->setObjectName("companyClosureFooter");
-        auto* links=new QHBoxLayout(footer);links->setContentsMargins(0,12,0,0);
+        auto* links=new FooterReading::Row(footer);links->setContentsMargins(0,12,0,0);
         const QList<QPair<QString,QString>> topics = {{QStringLiteral("企业注销流程"),"original:zxlc"},
             {QStringLiteral("注销要关注哪些财务指标？"),"original:zxzb"},{QStringLiteral("注销债务偿还顺序"),"original:chsx"}};
         for (const auto& topic : topics) links->addWidget(footerLink(topic.first,topic.second,footer));
@@ -4498,12 +4499,12 @@ void SmartTaxWorkspace::ArrangeFields()
         separator();
         m_openReport->hide();
         auto helpLinksWidget=new QWidget(m_inputForm);
-        auto helpLinks=new QHBoxLayout(helpLinksWidget);
+        auto helpLinks=new FooterReading::Row(helpLinksWidget);
         helpLinks->setContentsMargins(0,0,0,0);
         for(bool abnormal:{false,true}) {
             auto help=new QPushButton(abnormal?QStringLiteral("税负率异常指什么"):
                 QStringLiteral("增值税税负率计算方式"),helpLinksWidget);
-            help->setObjectName(abnormal?"taxBurdenAbnormalHelp":"taxBurdenCalculationHelp");
+            help->setObjectName(abnormal?"taxBurdenAbnormalHelp":"taxBurdenCalculationHelp");FooterReading::styleLink(help);
             help->setFlat(true);help->setStyleSheet("color:#1768B3;border:0;text-decoration:underline;font-weight:600;");
             helpLinks->addWidget(help);helpLinks->addStretch();
             connect(help,&QPushButton::clicked,this,[this,abnormal](){TaxBurdenUi::HelpDialog dialog(abnormal,this);dialog.exec();});
@@ -4774,15 +4775,6 @@ void SmartTaxWorkspace::ArrangeFields()
             modeTitle->setWordWrap(false);
             modeTitle->setFixedWidth(modeTitle->fontMetrics().width(modeTitles[index])+5);
             heading->addWidget(modeTitle);
-            if(index==1) {
-                auto invoice=new QPushButton(QStringLiteral("查看代开发票"),card);
-                invoice->setObjectName("intermediaryInvoice");invoice->setEnabled(false);
-                invoice->setStyleSheet(QStringLiteral("QPushButton#intermediaryInvoice{min-height:0;max-height:20px;padding:0 3px;"
-                    "background:transparent;border:0;color:#526D88;font-size:12px;}"));
-                invoice->setFixedHeight(20);
-                invoice->setToolTip(QStringLiteral("原版代开发票窗口源码及模板尚缺，不能生成示意票据。"));
-                heading->addStretch();heading->addWidget(invoice);
-            }
             if(!modeFields[index].isEmpty()) heading->addStretch();
             for(const QString& id:modeFields[index]) {
                 const QMap<QString,QString> labels={
@@ -4968,7 +4960,7 @@ void SmartTaxWorkspace::ArrangeBossIncomeFields()
         QStringLiteral("一般企业赚的钱如何分配?"),QStringLiteral("老板领工资的6个注意事项")};
     for(int index=0;index<titles.size();++index) {
         auto link=new QPushButton(titles[index],m_body->widget(1));
-        link->setObjectName("bossIncomeArticle_"+QString::number(index));
+        link->setObjectName("bossIncomeArticle_"+QString::number(index));FooterReading::styleLink(link);
         link->setFixedHeight(24);
         link->setStyleSheet(QStringLiteral("QPushButton{border:0;background:transparent;font-size:13px;padding:0;}"));
         const QStringList assets={"gslrfp","xwqyzqfp","ybqyzqfp","lblgz"};
@@ -5183,7 +5175,7 @@ void SmartTaxWorkspace::BuildVehicleRentalPanel()
         {QStringLiteral("4种私车公用方式的对比"),"original:scgyhz"},
         {QStringLiteral("私车公用时哪些费用能在公司报销"),"original:zcbx"}};
     for(const auto& entry:links) {
-        auto link=new QPushButton(entry.first,m_body->widget(1));link->setObjectName("vehicleRentalLink");
+        auto link=new QPushButton(entry.first,m_body->widget(1));link->setObjectName("vehicleRentalLink");FooterReading::styleLink(link);
         link->setProperty("resourceId",entry.second);
         link->setStyleSheet(QStringLiteral("QPushButton{border:0;background:transparent;color:#1768B3;font-size:12px;padding:0;text-decoration:underline;font-weight:600;}QPushButton:disabled{color:#526D88;text-decoration:none;}"));
         bool available=false;
@@ -5314,7 +5306,7 @@ void SmartTaxWorkspace::BuildPropertyRentalPanel()
     const QStringList titles={QStringLiteral("签订租房合同"),QStringLiteral("查看完税证明"),QStringLiteral("一键生成收据入账"),
         QStringLiteral("查看租房流程"),QStringLiteral("租房没有发票怎么办"),QStringLiteral("老板能无偿租房给企业吗"),QStringLiteral("查看《住房租赁条例》")};
     for(int index=0;index<titles.size();++index) {
-        auto link=new QPushButton(titles[index],m_body->widget(1));link->setObjectName("propertyRentalFooter_"+QString::number(index));
+        auto link=new QPushButton(titles[index],m_body->widget(1));link->setObjectName("propertyRentalFooter_"+QString::number(index));FooterReading::styleLink(link);
         link->setFixedHeight(24);link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-weight:600;font-size:12px;padding:0;}QPushButton:disabled{color:#65778A;}"));
         m_resultActionsLayout->insertWidget(m_resultActionsLayout->count()-1,link);m_footerLinks<<link;
         if(index<3){

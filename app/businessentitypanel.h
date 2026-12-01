@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 
 #include "dialogs/originalhelp.h"
@@ -210,7 +211,7 @@ public:
         m_browser->document()->setDocumentMargin(14);
         m_browser->document()->setDefaultStyleSheet("p{margin-top:0;margin-bottom:12px;line-height:150%;}");
         root->addWidget(m_browser,1);
-        auto links=new QHBoxLayout;links->setSpacing(10);
+        auto links=new FooterReading::Row;links->setSpacing(10);
         const QStringList titles={QStringLiteral("经营主体类型有哪些？"),QStringLiteral("公司的3大税种"),QStringLiteral("个体户的2大税种"),QStringLiteral("一般纳税人增值税税率"),QStringLiteral("小规模增值税税率")};
         for(int i=0;i<titles.size();++i) {
             auto link=new QPushButton(titles[i],this);link->setObjectName("entityReference_"+QString::number(i));link->setProperty("entityLink",true);

@@ -18,7 +18,7 @@ parser.add_argument('--evidence', type=Path, required=True)
 parser.add_argument('--legacy-template', type=Path, help='Optional copy of one of the two pinned historical templates')
 parser.add_argument('--candidate-ref', help='Test an exact Git revision instead of the current worktree')
 cases = ('basic', 'old-first', 'new-first', 'occupied-protection', 'legacy-chain', 'missing-launcher', 'missing-guide', 'missing-custom',
-         'failed-install', 'concurrent', 'settings', 'mixed-seven', 'mixed-seven-custom', 'classic-fallback')
+         'failed-install', 'concurrent', 'settings', 'mixed-seven', 'mixed-seven-custom', 'classic-fallback', 'branded', 'branded-transition', 'branded-seven', 'branded-seven-custom')
 parser.add_argument('--case', choices=cases, help='Run one scenario; the default runs and records all')
 args = parser.parse_args()
 if args.legacy_template:
@@ -106,7 +106,9 @@ def target(path):
 candidate = sandbox.source()
 payload = root/'payload'; payload.mkdir()
 parts={launch:b'test only, no executable content',guide:b'fixture guide','program/caishui-ui-shell.exe':b'fixture business file'}
-if args.case in ('mixed-seven','mixed-seven-custom'):
+if args.case.startswith('branded'):
+    parts['使用说明.txt'] = b'customer guide'
+if args.case in ('mixed-seven','mixed-seven-custom','branded-seven','branded-seven-custom'):
     probe = root/'health-fixture.cpp'
     probe.write_text('#include <cstring>\nint main(int n,char** a){return n==2 && '
                      'std::strcmp(a[1],"--launcher-health-check")==0 ? 0 : 91;}\n',encoding='ascii')
@@ -125,7 +127,7 @@ for f, data in parts.items():
 os.environ['PATH']=environment['PATH']
 sandbox.build_verifier(candidate,payload,[payload/f for f in parts],inc,args.gxx)
 setups={}
-def compile_setup(prod, source=None, version_tag=version, channel='test'):
+def compile_setup(prod, source=None, version_tag=version, channel='test', branded=False):
     base = source or candidate
     includes = inc
     if base != candidate:
@@ -137,6 +139,7 @@ def compile_setup(prod, source=None, version_tag=version, channel='test'):
     exe=root/(prod+'-'+version_tag+'-setup.exe')
     run([str(args.makensis.resolve()),'-V2','-INPUTCHARSET','UTF8','-DAppVersion='+version_tag,
          '-DProductId='+prod,'-DAppName='+name,'-DAppChannel='+channel,
+         *(['-DModernShellNames'] if branded else []),
          '-DDefaultInstallDir='+str(root/('default-'+prod)), '-DIncludeDir='+str(includes),
          '-DMaxInstallDirLength=240','-DInstallerOutput='+str(exe),str(base/'packaging/unified-tester.nsi')])
     setups[prod]=exe
@@ -145,7 +148,9 @@ def install(prod, folder, rc=0):
     run(subprocess.list2cmdline([str(setups[prod]),'/S'])+' /D='+str(folder),rc)
 
 def uninstall(folder, rc=0):
-    exe=folder/remove
+    exe=folder/'卸载税参谋2.0.exe'
+    if not exe.is_file():
+        exe=folder/remove
     ensure(exe.is_file() and folder.parent==root,'owned fixture uninstall '+folder.name)
     # NSIS uninstaller normally copies itself into temp; _? controls only the
     # test process lifetime. The real GUI test exercises its normal self-copy.
@@ -577,7 +582,172 @@ def mixed_seven(custom=False):
     for k,v in checks.items(): ensure(v,k)
 
 
-if args.case in ('mixed-seven','mixed-seven-custom'):
+def branded_shell():
+    """Real modern NSIS and the frozen 1126 uninstaller operate on a file-backed test HKCU."""
+    official_guide, official_remove = '使用说明.txt', '卸载税参谋2.0.exe'
+    old = root/'1126'
+    a, b = root/'new-1', root/'new-2'
+    protected = desk/(name+'（新版）.lnk')
+    compile_setup(legacy_product, sandbox.source(RELEASE_1126), '2.0.0.1126', 'stable')
+    compile_setup(current_product, version_tag='2.0.0.1201', channel='stable', branded=True)
+
+    def only(shortcut, owner, message):
+        ensure([p for p in desk.glob('*.lnk')] == [shortcut] and target(shortcut) == owner/launch, message)
+
+    install(current_product, a)
+    only(common[0], a, 'first install creates one standard brand entry')
+    ensure(target(menu/'使用说明.lnk') == a/official_guide and target(menu/'卸载税参谋2.0.lnk') == a/official_remove,
+           'customer menu opens the actual guide and named uninstaller')
+    row = regvals(arp+'\\\\'+current_product+'-2.0.0.1201')
+    ensure(row['DisplayIcon'] == ('"'+str(a/launch)+'",0',winreg.REG_SZ)
+           and row['UninstallString'] == ('"'+str(a/official_remove)+'"',winreg.REG_SZ),
+           'ARP icon and uninstaller point to this install')
+    uninstall(a)
+    ensure(not list(desk.glob('*.lnk')), 'last clean copy removes only its entry')
+
+    for first in ('new','old','middle'):
+        old, a, b = (root/(first+'-'+part) for part in ('1126', 'a', 'b'))
+        install(legacy_product,old)
+        baseline = snapshot(common)
+        install(current_product,a)
+        only(protected,a,'old+new exposes one protected entry: '+first)
+        ensure(not any(snapshot(common[2:])), 'proven legacy menu captions retire while current is installed')
+        install(current_product,b)
+        only(protected,b,'same-version copies share the protected desktop: '+first)
+        if first == 'old':
+            uninstall(old)
+            only(protected,b,'old-first uninstallation leaves the current launcher usable')
+            uninstall(b)
+            only(protected,a,'uninstalling second current copy restores first')
+            uninstall(a)
+        elif first == 'middle':
+            uninstall(a)
+            only(protected,b,'removing intermediate modern owner leaves latest visible')
+            uninstall(b)
+            ensure(snapshot(common)==baseline,'last modern removal restores four exact old entries after middle removal')
+            uninstall(old)
+        else:
+            uninstall(b)
+            only(protected,a,'new-first restores remaining protected owner without recreating duplicate')
+            uninstall(a)
+            ensure(snapshot(common)==baseline,'old four entries return with their exact byte identities')
+            uninstall(old)
+        ensure(not list(desk.glob('*.lnk')), 'cycle ends without product desktop links: '+first)
+
+    old, a = root/'custom-old', root/'custom-new'
+    install(legacy_product,old)
+    link(common[0],old/launch,'--user','customer customization')
+    edited = common[0].read_bytes()
+    install(current_product,a)
+    ensure(common[0].read_bytes()==edited and target(protected)==a/launch,'custom old desktop is preserved alongside the protected current entry')
+    uninstall(a)
+    ensure(common[0].read_bytes()==edited and not protected.exists(),'modern uninstall preserves customization')
+    uninstall(old)
+
+def branded_transition():
+    # A deployed 1134 used both desktop slots when an earlier classic was installed.
+    frozen = '99ef843b9f3cbf8e770d8e5c0de2385936e607e1'
+    compile_setup(legacy_product, sandbox.source(RELEASE_1126), '2.0.0.1126', 'stable')
+    compile_setup(current_product, sandbox.source(frozen), '2.0.0.1134', 'test')
+    earlier = setups[current_product]
+    compile_setup(current_product, version_tag='2.0.0.1201', channel='test', branded=True)
+    current = setups[current_product]
+    protected = desk/(name+'（新版）.lnk')
+    for order in ('current-first','classic-first'):
+        classic, dual, new = [root/(order+'-'+x) for x in ('1126','1134','1201')]
+        install(legacy_product,classic)
+        classic_links=snapshot(common)
+        setups[current_product]=earlier
+        install(current_product,dual)
+        ensure(points_to([common[0],protected],dual,[launch,launch]), 'frozen 1134 really wrote two desktop links')
+        both=snapshot([common[0],protected])
+        setups[current_product]=current
+        install(current_product,new)
+        ensure(not common[0].exists() and list(desk.glob('*.lnk'))==[protected] and target(protected)==new/launch,
+               'new installation collapses both proven 1134 desktop slots into one')
+        if order=='current-first':
+            uninstall(new)
+            ensure(snapshot([common[0],protected])==both,'removing new copy restores exactly the original 1134 pair')
+            uninstall(dual)
+            ensure(snapshot(common)==classic_links,'removing 1134 restores its four original classic entries')
+            uninstall(classic)
+        else:
+            uninstall(classic)
+            uninstall(dual)
+            ensure(not common[0].exists() and protected.is_file() and target(protected)==new/launch,
+                   'removing classic and dual copies leaves current protected launcher')
+            uninstall(new)
+        ensure(not list(desk.glob('*.lnk')), 'last uninstaller leaves no product desktop entries: '+order)
+
+def branded_seven(custom):
+    """Cross-channel legacy installs can republish either obsolete menu name between modern copies."""
+    import hashlib
+    builds, observations = {}, []
+    stable30 = '5fc62e958b23e0ebe8a90a20a0170c294b5322f1'
+    test33 = '13d910aad44d7d63073ac84a9c70ebfff7ca735c'
+    retained = [('test-prev',current_product,stable30,'1130'), ('test-start',current_product,test33,'1133'),
+                ('stable-prev',legacy_product,RELEASE_1126,'1126'), ('stable-start',legacy_product,stable30,'1130')]
+    added = [('A',current_product,None,'1201'), ('B',current_product,None,'1201'), ('C',current_product,None,'1201'),
+             ('old1125',legacy_product,RELEASE_1125,'1125'), ('full1125',legacy_product,None,'1201'),
+             ('old1126',legacy_product,RELEASE_1126,'1126'), ('full1126',legacy_product,None,'1201')]
+
+    def put(label, product, revision, number):
+        identity = (product, revision, number)
+        if identity not in builds:
+            compile_setup(product, sandbox.source(revision) if revision else candidate, '2.0.0.'+number,
+                          'stable' if product == legacy_product else 'test', branded=revision is None)
+            builds[identity] = setups[product]
+        args = [str(builds[identity]), '/S'] + (['/AUTOUPDATE'] if label.startswith('full') else [])
+        run(subprocess.list2cmdline(args)+' /D='+str(root/label))
+
+    def observe(label):
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,arp,0,winreg.KEY_READ|winreg.KEY_WOW64_32KEY) as h:
+            keys = [winreg.EnumKey(h,i) for i in range(winreg.QueryInfoKey(h)[0])]
+        record = {'step':label,
+                  'entries':{str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest()
+                             for folder in (desk, programs) for p in folder.rglob('*.lnk')},
+                  'defaults':{p:default(p) for p in (current_product, legacy_product)},
+                  'copies':{key:regvals(arp+'\\\\'+key)['InstallLocation'][0] for key in keys}}
+        observations.append(record)
+        (root/'branded-seven-steps.json').write_text(json.dumps(observations,ensure_ascii=False,indent=2),encoding='utf8')
+        return record
+
+    for item in retained:
+        put(*item)
+    baseline = observe('baseline')
+    for label,product,revision,number in added:
+        put(label,product,revision,number)
+        row = observe('install-'+label)
+        ensure(row['defaults'][product]['InstallLocation'][0]==str(root/label), 'active product default '+label)
+        if revision is None:
+            owned = list(desk.glob('*.lnk'))
+            ensure(len(owned)==1 and target(owned[0])==root/label/launch, 'one protected current desktop '+label)
+    expected = dict(baseline['entries'])
+    if custom:
+        owned = menu/'使用说明.lnk'
+        document = root/'customer-guide.txt'
+        document.write_bytes(b'customer')
+        link(owned,document,'--user','my guide')
+        expected[str(owned.relative_to(root))] = hashlib.sha256(owned.read_bytes()).hexdigest()
+        observe('customer-edited-guide')
+    for label,_,_,_ in reversed(added):
+        uninstall(root/label)
+        row = observe('uninstall-'+label)
+        ensure(str(root/label) not in row['copies'].values(), 'removed registered copy '+label)
+        if custom:
+            key = str(owned.relative_to(root))
+            ensure(row['entries'].get(key)==expected[key], 'customer guide survives '+label)
+    ensure(row['defaults']==baseline['defaults'], 'both product defaults and typed predecessors restored')
+    ensure(row['copies']==baseline['copies'], 'four retained registrations restored')
+    ensure(row['entries']==expected, 'all shared, protected and private links returned with exact owned bytes')
+
+if args.case in ('branded-seven','branded-seven-custom'):
+    branded_seven(args.case=='branded-seven-custom')
+elif args.case == 'branded-transition':
+    branded_transition()
+elif args.case == 'branded':
+    branded_shell()
+elif args.case in ('mixed-seven','mixed-seven-custom'):
     mixed_seven(args.case=='mixed-seven-custom')
 elif args.case=='classic-fallback':
     classic_fallback()

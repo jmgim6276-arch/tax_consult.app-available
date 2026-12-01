@@ -173,11 +173,12 @@ def installer(args, repo):
             raise ValueError('Managed install state must be created locally')
     launcher = root / '税参谋2.0.exe'
     launcher_version = executable_version(launcher) if launcher.name.casefold() in names else None
-    allowed_versions = {'2.0.0.1', '2.0.0.2'} if managed is not None else {VERSION}
+    allowed_versions = {'2.0.0.1', '2.0.0.2', '2.0.0.3'} if managed is not None else {VERSION}
     if launcher_version not in allowed_versions:
         raise ValueError('Missing or mismatched native program entry')
     args.output.mkdir(parents=True, exist_ok=True)
-    target = args.output / ('Caishui-Test-' + VERSION + '-Setup.exe')
+    filename = f'税参谋2.0-{VERSION}-完整安装包.exe' if CHANNEL == 'stable' else f'Caishui-Test-{VERSION}-Setup.exe'
+    target = args.output / filename
     if target.exists():
         raise ValueError('Do not overwrite an existing installer')
     build = args.output / 'installer-build'
@@ -217,12 +218,19 @@ def installer(args, repo):
     log = build / 'compiler.log'
     if managed is not None:
         command.insert(-1, '-DManagedReleaseId=' + managed)
-        if launcher_version == '2.0.0.2':
+        supports_guide = launcher_version in {'2.0.0.2', '2.0.0.3'}
+        if supports_guide:
             command.insert(-1, '-DManagedBootstrapFile=' + str(launcher))
-        guide = 'versions/' + managed + '/测试说明.txt'
+        branded = launcher_version == '2.0.0.3'
+        guide_name = '使用说明.txt' if branded else '测试说明.txt'
+        guide = f'versions/{managed}/{guide_name}'
+        if branded:
+            if guide.casefold() not in names:
+                raise ValueError('Missing signed customer guide for branded launcher')
+            command.insert(-1, '-DModernShellNames')
         if guide.casefold() in names:
             command.insert(-1, '-DManagedGuideFile=' + str(checked_path(root, guide)))
-            if launcher_version == '2.0.0.2':
+            if supports_guide:
                 command.insert(-1, '-DManagedGuideSha256=' + sha(checked_path(root, guide)))
     with log.open('wb') as stream:
         subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT)

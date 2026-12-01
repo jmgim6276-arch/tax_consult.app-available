@@ -1,25 +1,26 @@
 // Bootstrap identity changes only for an explicit full-installer transition.
+1 ICON "../app/assets/caishui.ico"
 1 24 "launcher.manifest"
 1 VERSIONINFO
- FILEVERSION 2,0,0,2
- PRODUCTVERSION 2,0,0,2
+ FILEVERSION 2,0,0,3
+ PRODUCTVERSION 2,0,0,3
  FILEFLAGSMASK 0x3f
  FILEOS 0x40004
  FILETYPE 1
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN
-  BLOCK "040904b0"
+  BLOCK "080404b0"
   BEGIN
     VALUE "CompanyName", "Caishui Analysis\0"
-    VALUE "FileDescription", "Shuicanmou Desktop Launcher\0"
-    VALUE "FileVersion", "2.0.0.2\0"
-    VALUE "ProductName", "Shuicanmou Desktop Launcher\0"
-    VALUE "ProductVersion", "2.0.0.2\0"
+    VALUE "FileDescription", "税参谋2.0 启动器\0"
+    VALUE "FileVersion", "2.0.0.3\0"
+    VALUE "ProductName", "税参谋2.0\0"
+    VALUE "ProductVersion", "2.0.0.3\0"
   END
  END
  BLOCK "VarFileInfo"
  BEGIN
-   VALUE "Translation", 0x0409, 1200
+   VALUE "Translation", 0x0804, 1200
  END
 END

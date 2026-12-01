@@ -737,7 +737,6 @@ QPushButton#exportTaxReportButton:hover { background: #A14E00; }
 QPushButton#exportReportButton:disabled, QPushButton#exportTaxReportButton:disabled { background: #DEE3E8; color: #66727D; }
 QLabel#summaryCompany, QLabel#summaryPeriod { color: #174A7A; font-size: 13px; font-weight: 600; }
 QLabel#financialExportStatus { color: #596572; font-size: 11px; }
-QPushButton#shareFinancialReport { background: transparent; border: none; font-size: 12px; padding: 0; color: #66727D; }
 QFrame#analysisDashboardCard { background: #F7FBFF; border: 1px solid #C9D9EB; border-radius: 6px; }
 QLabel#analysisDashboardLabel { color: #52687D; font-size: 12px; }
 QLabel#analysisDashboardValue { color: #173B60; font-size: 20px; font-weight: 700; }

@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 #include "sourcehovertext.h"
 
@@ -123,7 +124,7 @@ public:
         m_materialLayout=new QGridLayout(m_materials);m_materialLayout->setContentsMargins(0,0,0,0);
         m_materials->hide();
         m_referenceLinks=new QWidget(this);m_referenceLinks->setObjectName("personalInvoiceReferenceLinks");
-        m_referenceLayout=new QHBoxLayout(m_referenceLinks);m_referenceLayout->setContentsMargins(0,0,0,0);m_referenceLayout->setSpacing(8);
+        m_referenceLayout=new FooterReading::Row(m_referenceLinks);m_referenceLayout->setContentsMargins(0,0,0,0);m_referenceLayout->setSpacing(8);
         root->addWidget(m_referenceLinks);m_referenceLayout->addWidget(m_materials);
         for(int i=0;i<AreaCount;++i) {
             const Area area=Area(i);m_jobs[i]=new CalculatorController(this);
@@ -155,7 +156,7 @@ public:
     {
         auto link=m_referenceLinks->findChild<QPushButton*>("personalInvoiceReference_"+id);
         if(!link) {
-            link=new QPushButton(title,m_referenceLinks);link->setObjectName("personalInvoiceReference_"+id);
+            link=new QPushButton(title,m_referenceLinks);link->setObjectName("personalInvoiceReference_"+id);FooterReading::styleLink(link);
             link->setProperty("resourceId",id);link->setCursor(Qt::PointingHandCursor);
             link->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-weight:600;padding:2px 0;font-size:12px;} QPushButton:disabled{color:#596572;text-decoration:none;} QPushButton:focus{border:1px solid #1768B3;}"));
             m_referenceLayout->addWidget(link);

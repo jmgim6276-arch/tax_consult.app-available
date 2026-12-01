@@ -12,6 +12,7 @@ using Text = std::wstring;
 using Bytes = std::vector<unsigned char>;
 const Text arp = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\";
 const Text start = L"税参谋2.0.exe", remove = L"卸载测试版.exe", guide = L"测试说明.txt";
+const Text customerRemove = L"卸载税参谋2.0.exe", customerGuide = L"使用说明.txt";
 struct Failure : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
@@ -191,6 +192,7 @@ struct Link {
 struct Copy {
     Text key, root, product, previousRoot;
     bool legacy;
+    Text uninstaller;
 };
 
 static bool numericPart(const Text &text) {
@@ -255,8 +257,11 @@ static std::vector<Copy> copies(const Text &app, const Text &product) {
         } else if (!samePath(family, app)) {
             continue;
         }
-        if (samePath(k.str(L"UninstallString"), L"\"" + path(root, remove) + L"\""))
-            out.push_back({key, root, id, k.str(L"PreviousInstallLocation"), legacy});
+        const Text uninstall = k.str(L"UninstallString");
+        for (const auto& filename : {remove, customerRemove}) {
+            if (samePath(uninstall, L"\"" + path(root, filename) + L"\""))
+                out.push_back({key, root, id, k.str(L"PreviousInstallLocation"), legacy, filename});
+        }
     }
     return out;
 }
@@ -264,6 +269,13 @@ struct Slot {
     Text id, file, target;
     bool isGuide, desktop;
 };
+static Text targetFor(const Copy& copy, const Slot& slot) {
+    if (slot.target == remove || slot.target == customerRemove)
+        return path(copy.root, copy.uninstaller);
+    if (slot.isGuide)
+        return path(copy.root, copy.uninstaller == customerRemove ? customerGuide : guide);
+    return path(copy.root, slot.target);
+}
 // The parsed target and the ARP row identify a candidate. Its bytes and runtime
 // usability are checked separately: a missing target does not erase a receipt.
 static const Copy *owner(const Text &file, const Slot &slot, const std::vector<Copy> &all,
@@ -278,7 +290,7 @@ static const Copy *owner(const Text &file, const Slot &slot, const std::vector<C
         if (samePath(copy.root, exclude) ||
             (!workingDirectory.empty() && !samePath(workingDirectory, copy.root)))
             continue;
-        if (slot.isGuide ? !ownedGuide(target, copy.root) : !samePath(target, path(copy.root, slot.target)))
+        if (slot.isGuide ? !ownedGuide(target, copy.root) : !samePath(target, targetFor(copy, slot)))
             continue;
         if (matched)
             return nullptr; // Two registration rows cannot prove who owns the same target.
@@ -289,7 +301,7 @@ static const Copy *owner(const Text &file, const Slot &slot, const std::vector<C
 
 static bool usable(const Copy &copy, const Text &target) {
     // This runs only after the target has matched its registered local installation.
-    return regular(path(copy.root, start)) && regular(path(copy.root, remove)) && regular(target);
+    return regular(path(copy.root, start)) && regular(path(copy.root, copy.uninstaller)) && regular(target);
 }
 static Text journal(const Text &key, const Text &slot) { return arp + key + L"\\ShellEntries\\" + slot; }
 static bool replaceIf(const Text &dest, const Bytes &before, const Bytes &after) {
@@ -412,7 +424,7 @@ static void recordHistory(Reg &destination, const Copy &first, const Slot &slot,
         copy = registeredPredecessor(*copy, all);
         if (!copy || std::find(visited.begin(), visited.end(), copy) != visited.end())
             return;
-        const Text target = path(copy->root, slot.target);
+        const Text target = targetFor(*copy, slot);
         image.clear();
         if (!usable(*copy, target))
             continue; // A damaged intermediate row can still identify its proven predecessor.
@@ -432,21 +444,25 @@ static void recordHistory(Reg &destination, const Copy &first, const Slot &slot,
         savePrior(destination, index++, image, copy->key);
     }
 }
+// Accept only the exact bytes this slot wrote, or the original, usable shortcut of a frozen installer.
+static const Copy* previousOwner(const Slot& slot, const std::vector<Copy>& all, Bytes& image) {
+    if (!regular(slot.file))
+        return nullptr;
+    Text target;
+    const Copy* previous = owner(slot.file, slot, all, target);
+    if (!previous)
+        return nullptr;
+    image = read(slot.file);
+    const Bytes written = Reg(journal(previous->key, slot.id)).get(L"Written", REG_BINARY);
+    return (written.empty() ? previous->legacy && usable(*previous, target) : written == image)
+               ? previous : nullptr;
+}
+
 static void installSlot(const Slot &s, const Text &key, const Text &root, const std::vector<Copy> &all) {
     Bytes former;
-    const Copy *previous = nullptr;
-    if (present(s.file)) {
-        Text target;
-        if (!regular(s.file) || (previous = owner(s.file, s, all, target)) == nullptr)
-            return;
-        former = read(s.file);
-        Reg earlier(journal(previous->key, s.id));
-        const auto written = earlier.get(L"Written", REG_BINARY);
-        // Broken targets may be taken over only with this exact slot's written bytes.
-        // A working frozen installer has no journal and can be recognized by its standard link.
-        if (written.empty() ? (!previous->legacy || !usable(*previous, target)) : written != former)
-            return;
-    }
+    const Copy* previous = previousOwner(s, all, former);
+    if (present(s.file) && !previous)
+        return;
     Temp generated(parent(s.file));
     Link link;
     link.save(path(root, s.target), root, generated.file, s.desktop);
@@ -467,13 +483,8 @@ static void rollbackSlot(const Slot &s, const Text &key) {
         check(replaceIf(s.file, written, record.get(L"Prior0", REG_BINARY)), "cannot roll back shortcut");
 }
 
-static void removeSlot(const Slot &s, const Text &key, const Text &root, const std::vector<Copy> &all,
-                       const Text &denied = L"", const Text &fallback = L"",
-                       const Text &fallbackGuide = L"") {
-    Reg record(journal(key, s.id));
-    auto written = record.get(L"Written", REG_BINARY);
-    if (written.empty() || !present(s.file) || !regular(s.file) || read(s.file) != written)
-        return;
+static Bytes survivingPrior(const Slot& s, Reg& record, const Text& root, const std::vector<Copy>& all,
+                            const Text& denied, const Text& fallback, const Text& fallbackGuide) {
     Bytes restore;
     for (unsigned i = 0; i < historyLimit; ++i) {
         const Text number = std::to_wstring(i);
@@ -504,7 +515,62 @@ static void removeSlot(const Slot &s, const Text &key, const Text &root, const s
             break;
         }
     }
+    return restore;
+}
+
+static void removeSlot(const Slot &s, const Text &key, const Text &root, const std::vector<Copy> &all,
+                       const Text &denied = L"", const Text &fallback = L"",
+                       const Text &fallbackGuide = L"") {
+    Reg record(journal(key, s.id));
+    auto written = record.get(L"Written", REG_BINARY);
+    if (written.empty() || !present(s.file) || !regular(s.file) || read(s.file) != written)
+        return;
+    const Bytes restore = survivingPrior(s, record, root, all, denied, fallback, fallbackGuide);
     check(replaceIf(s.file, written, restore), "shortcut changed while uninstalling");
+}
+// Older installers may recreate or delete the old display names. A replacement slot keeps
+// the current entry usable; an exact history restores the old path on the final uninstall.
+static void suppressSlot(const Slot& standard, const Slot& replacement, const Text& key,
+                            const std::vector<Copy>& all) {
+    Bytes before;
+    const Copy* former = previousOwner(standard, all, before);
+    if (present(standard.file) && !former)
+        return; // A customer's shortcut or other file retains its name and bytes.
+    Reg row(journal(key, standard.id), true);
+    if (former) {
+        recordHistory(row, *former, standard, all, before);
+        row.put(L"BeforeHide", before);
+    } else {
+        Bytes protectedImage;
+        const Copy* previous = previousOwner(replacement, all, protectedImage);
+        if (previous) {
+            Reg earlier(journal(previous->key, standard.id));
+            if (earlier.str(L"Suppressed") == L"1") {
+                unsigned n = 0;
+                inheritHistory(row, earlier, standard, all, n);
+            }
+        }
+    }
+    row.string(L"Suppressed", L"1");
+    if (former)
+        check(replaceIf(standard.file, before, {}), "shortcut changed while closing its duplicate");
+}
+
+static void restoreSuppressedSlot(const Slot& standard, const Text& key, const Text& root,
+                                     const std::vector<Copy>& all, const Text& denied, const Text& fallback,
+                                  const Text& fallbackGuide, bool failed) {
+    Reg row(journal(key, standard.id));
+    if (row.str(L"Suppressed") != L"1" || present(standard.file))
+        return;
+    if (!failed && std::any_of(all.begin(), all.end(), [&](const Copy& copy) {
+            return !samePath(copy.key, key) && Reg(journal(copy.key, standard.id)).str(L"Suppressed") == L"1"
+                   && usable(copy, path(copy.root, start));
+        }))
+        return; // Another surviving copy still owns the replacement slot.
+    const Bytes restore = failed ? row.get(L"BeforeHide", REG_BINARY)
+                                 : survivingPrior(standard, row, root, all, denied, fallback, fallbackGuide);
+    if (!restore.empty())
+        check(replaceIf(standard.file, {}, restore), "shortcut changed while restoring its predecessor");
 }
 #include "installer-shell-repair.h"
 
@@ -518,12 +584,12 @@ static unsigned compatibilityIndex(const Text &key) {
 static Text compatibilityName(const Text &app, unsigned index) {
     return app + L"（新版）" + (index == 1 ? Text() : L" (" + std::to_wstring(index) + L")");
 }
-static std::vector<Slot> compatibilitySlots(const Text &desktop, const Text &menu, const Text &name) {
+static std::vector<Slot> compatibilitySlots(const Text &desktop, const Text &menu, const Text &name, bool branded = false) {
     const Text group = path(menu, name);
     return {{L"compatDesktop", path(desktop, name + L".lnk"), start, false, true},
             {L"compatStart", path(group, L"启动.lnk"), start, false, false},
-            {L"compatGuide", path(group, L"测试说明.lnk"), guide, true, false},
-            {L"compatRemove", path(group, L"卸载.lnk"), remove, false, false}};
+            {branded ? L"compatUserGuide" : L"compatGuide", path(group, branded ? L"使用说明.lnk" : L"测试说明.lnk"), branded ? customerGuide : guide, true, false},
+            {branded ? L"compatUninstall" : L"compatRemove", path(group, branded ? L"卸载税参谋2.0.lnk" : L"卸载.lnk"), branded ? customerRemove : remove, false, false}};
 }
 static std::vector<Copy> compatibilityCopies(unsigned index, const std::vector<Copy> &all) {
     std::vector<Copy> result;
@@ -586,7 +652,7 @@ static bool reusableCompatibilityGroup(const Text &group, const std::vector<Slot
     return true;
 }
 static unsigned allocateCompatibilityGroup(const Text &desktop, const Text &menu, const Text &app,
-                                           const std::vector<Copy> &all, bool &created) {
+                                           const std::vector<Copy> &all, bool branded, bool &created) {
     // Packages predating the per-link journal may delete the four original
     // paths without checking their targets. Retain the protected namespace
     // across newer copies even after the last such legacy package is removed.
@@ -601,7 +667,7 @@ static unsigned allocateCompatibilityGroup(const Text &desktop, const Text &menu
     }
     for (unsigned index : groups) {
         const Text name = compatibilityName(app, index);
-        if (reusableCompatibilityGroup(path(menu, name), compatibilitySlots(desktop, menu, name),
+        if (reusableCompatibilityGroup(path(menu, name), compatibilitySlots(desktop, menu, name, branded),
                                        compatibilityCopies(index, all)))
             return index;
     }
@@ -664,18 +730,22 @@ static int process(int argc, wchar_t **argv) {
     check(leaf(actual) && (actual == label || actual.find(label + L" (") == 0),
           "invalid private folder record");
     const Text copyFolder = path(productFolder, actual);
+    const bool branded = samePath(row.str(L"UninstallString"), L"\"" + path(root, customerRemove) + L"\"");
+    const Text guideName = branded ? customerGuide : guide, uninstallName = branded ? customerRemove : remove;
+    const Text guideLink = branded ? L"使用说明.lnk" : L"测试说明.lnk";
+    const Text uninstallLink = branded ? L"卸载税参谋2.0.lnk" : L"卸载.lnk";
     std::vector<Slot> slots = {{L"desktop", path(desktop, app + L".lnk"), start, false, true},
                                {L"start", path(group, L"启动.lnk"), start, false, false},
-                               {L"guide", path(group, L"测试说明.lnk"), guide, true, false},
-                               {L"remove", path(group, L"卸载.lnk"), remove, false, false},
+                               {branded ? L"userGuide" : L"guide", path(group, guideLink), guideName, true, false},
+                               {branded ? L"uninstall" : L"remove", path(group, uninstallLink), uninstallName, false, false},
                                {L"copyStart", path(copyFolder, L"启动.lnk"), start, false, false},
-                               {L"copyRemove", path(copyFolder, L"卸载.lnk"), remove, false, false}};
+                               {branded ? L"copyUninstall" : L"copyRemove", path(copyFolder, uninstallLink), uninstallName, false, false}};
     const size_t standardCount = slots.size();
     std::vector<Copy> all;
     if (!repair)
         all = copies(app, product);
     bool createdCompatGroup = false;
-    const unsigned index = install ? allocateCompatibilityGroup(desktop, menu, app, all, createdCompatGroup)
+    const unsigned index = install ? allocateCompatibilityGroup(desktop, menu, app, all, branded, createdCompatGroup)
                                    : compatibilityIndex(key);
     Text compatGroup;
     bool ownsCompatFolder = false;
@@ -690,11 +760,31 @@ static int process(int argc, wchar_t **argv) {
             folders.string(L"CompatibilityFolderId", folderId);
         }
         ownsCompatFolder = !folderId.empty() && folders.str(L"CompatibilityFolderId") == folderId;
-        auto extra = compatibilitySlots(desktop, menu, name);
+        auto extra = compatibilitySlots(desktop, menu, name, branded);
         for (const auto &s : extra)
             if (s.desktop || ownsCompatFolder)
                 slots.push_back(s);
         peers = compatibilityCopies(index, all);
+    }
+    struct Replaced {
+        Slot oldSlot, replacement;
+        bool group;
+    };
+    std::vector<Replaced> replaced;
+    if (branded) {
+        // Keep each old filename separate from the new menu slot: a classic installed later
+        // can republish just the old name. Record it again before restoring the new default.
+        replaced.push_back({{L"guide", path(group, L"测试说明.lnk"), guide, true, false}, slots[2], false});
+        replaced.push_back({{L"remove", path(group, L"卸载.lnk"), remove, false, false}, slots[3], false});
+        if (index) {
+            const auto previous = compatibilitySlots(desktop, menu, compatibilityName(app, index));
+            const auto current = compatibilitySlots(desktop, menu, compatibilityName(app, index), true);
+            replaced.push_back({slots[0], current[0], false});
+            if (ownsCompatFolder) {
+                replaced.push_back({previous[2], current[2], true});
+                replaced.push_back({previous[3], current[3], true});
+            }
+        }
     }
     if (repair) {
         for (const auto &s : slots)
@@ -703,10 +793,16 @@ static int process(int argc, wchar_t **argv) {
     }
     if (install) {
         try {
+            for (const auto& entry : replaced) {
+                if (regular(path(root, entry.replacement.target)))
+                    suppressSlot(entry.oldSlot, entry.replacement, key, entry.group ? peers : all);
+            }
             for (size_t i = 0; i < slots.size(); ++i) {
                 const auto &s = slots[i];
-                if (s.isGuide && !regular(path(root, guide)))
+                if (s.isGuide && !regular(path(root, s.target)))
                     continue;
+                if (i == 0 && branded && index)
+                    continue; // Only the protected desktop slot is visible in a mixed installation.
                 installSlot(s, key, root, i < standardCount ? all : peers);
                 if (i >= standardCount)
                     check(!Reg(journal(key, s.id)).get(L"Written", REG_BINARY).empty(),
@@ -716,6 +812,8 @@ static int process(int argc, wchar_t **argv) {
         } catch (...) {
             for (const auto &s : slots)
                 rollbackSlot(s, key);
+            for (const auto& entry : replaced)
+                restoreSuppressedSlot(entry.oldSlot, key, root, entry.group ? peers : all, {}, {}, {}, true);
             if (createdCompatGroup && ownsCompatFolder)
                 RemoveDirectoryW(compatGroup.c_str());
             throw;
@@ -730,6 +828,9 @@ static int process(int argc, wchar_t **argv) {
             removeSlot(slots[i], key, root, compat ? peers : all, argv[9],
                        !compat || fallbackInGroup ? fallback : Text(), argv[11]);
         }
+        for (const auto& entry : replaced)
+            restoreSuppressedSlot(entry.oldSlot, key, root, entry.group ? peers : all, argv[9],
+                                  !entry.group || fallbackInGroup ? fallback : Text(), argv[11], false);
         if (ownsCompatFolder && std::none_of(peers.begin(), peers.end(), [&](const Copy &c) {
                 return !samePath(c.key, key);
             }))

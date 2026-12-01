@@ -1,3 +1,5 @@
+#include "dialogs/originalhelp.h"
+#include "footerreading.h"
 #include "contentcatalog.h"
 #include "mainwindow.h"
 #include "windowreadability.h"
@@ -128,7 +130,9 @@ QList<QPair<QString,QString>> SidebarArticlesForScenario(const QString& id)
         {QStringLiteral("年终奖个税如何计算?"),QStringLiteral("article-1-6")},
         {QStringLiteral("劳务报酬个税如何计算?"),QStringLiteral("article-1-15-1")},
         {QStringLiteral("工资和劳务报酬哪个更省税?"),QStringLiteral("article-1-17")},
-        {QStringLiteral("核定个体户如何计算个税?"),QString()},
+        {QStringLiteral("定期定额个税怎么算？"),QStringLiteral("article-2-12")},
+        {QStringLiteral("核定利润率（所得率）个税"),QStringLiteral("article-2-13")},
+        {QStringLiteral("核定附征率个税怎么算？"),QStringLiteral("article-2-14")},
         {QStringLiteral("查账个体户如何计算个税?"),QStringLiteral("article-2-9")}
     };
     if(id=="equity-structure") return {
@@ -411,6 +415,9 @@ void MainWindow::ApplyReadabilityScale(qreal factor)
     if(auto* brand=findChild<QLabel*>("workspaceBrandIcon"))brand->setFixedWidth(qRound(36*factor));
     if(auto* brand=findChild<QLabel*>("workspaceBrand"))brand->setMinimumWidth(qRound(145*factor));
     if(m_smartTax)m_smartTax->SetDisplayScale(factor);
+    FooterReading::refreshLinks(this);
+    for (auto* browser : findChildren<QTextBrowser*>())
+        if (auto* footer = dynamic_cast<OriginalHelp::Footer*>(browser)) footer->RefreshReadingSize();
 }
 
 void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)

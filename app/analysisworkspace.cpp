@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #include "originalreportbutton.h"
 #include "analysisworkspace.h"
 #include "invoiceprocessingpanel.h"
@@ -495,6 +496,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         QLabel* parameterNotice = new QLabel(
             QStringLiteral("以下为预设分析参数，请核对；调整参数不改变上方财务指标"), m_uploadPage);
         parameterNotice->setObjectName("financialParameterNotice");
+        parameterNotice->setStyleSheet(FooterReading::secondaryCss());
         parameterNotice->setFixedHeight(24);
         parameterNotice->setAlignment(Qt::AlignCenter);
         workflowLayout->addWidget(parameterNotice);

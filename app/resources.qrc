@@ -1,4 +1,7 @@
 <RCC>
+    <qresource prefix="/branding">
+        <file alias="caishui.ico">assets/caishui.ico</file>
+    </qresource>
     <qresource prefix="/tax-cost">
         <file alias="zzssfl.gif">assets/tax-cost/zzssfl.gif</file>
         <file alias="sdssfl.gif">assets/tax-cost/sdssfl.gif</file>

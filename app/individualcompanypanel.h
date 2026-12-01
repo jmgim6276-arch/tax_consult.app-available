@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 
 #include "dialogs/socialcontributiondialog.h"
@@ -137,9 +138,9 @@ public:
     QMap<QString,QLabel*> Labels() const {return m_labels;}
     void AddMaterials(const QList<QPair<QString,QString>>& entries,
         std::function<bool(const QString&)> available,std::function<void(const QString&)> open) {
-        auto links=new QHBoxLayout;links->setSpacing(12);
+        auto links=new FooterReading::Row;links->setSpacing(12);
         for(const auto& entry:entries) {
-            auto button=new QPushButton(entry.first,this);button->setObjectName("individualCompanyMaterial");
+            auto button=new QPushButton(entry.first,this);button->setObjectName("individualCompanyMaterial");FooterReading::styleLink(button);
             if (entry.second.startsWith("original:")) button->setProperty("originalHelpId",entry.second.mid(9));
             button->setProperty("resourceId",entry.second);button->setEnabled(available(entry.second));
             button->setStyleSheet(QStringLiteral("QPushButton{color:#1768B3;background:transparent;border:0;padding:2px 0;"

@@ -12,14 +12,16 @@ struct Entry { const wchar_t* path; unsigned long long bytes; const char* sha; }
 static bool samePath(const std::wstring& a, const std::wstring& b) {
     return CompareStringOrdinal(a.c_str(), -1, b.c_str(), -1, TRUE) == CSTR_EQUAL;
 }
-static bool ownedGuide(const std::wstring& path, const std::wstring& root) {
-    const std::wstring name = L"\\测试说明.txt";
+static bool ownedGuideName(const std::wstring& path, const std::wstring& root, const std::wstring& name) {
     if (samePath(path, root + name)) return true;
     const std::wstring prefix = root + L"\\versions\\";
     if (path.size() <= prefix.size() + name.size() || !samePath(path.substr(0, prefix.size()), prefix)
             || !samePath(path.substr(path.size() - name.size()), name)) return false;
     const auto id = path.substr(prefix.size(), path.size() - prefix.size() - name.size());
     return id.size() <= 48 && id.find_first_not_of(L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") == std::wstring::npos;
+}
+static bool ownedGuide(const std::wstring& path, const std::wstring& root) {
+    return ownedGuideName(path, root, L"\\测试说明.txt") || ownedGuideName(path, root, L"\\使用说明.txt");
 }
 static int shortcutPointsTo(const wchar_t* linkPath, const wchar_t* expected, bool guide) {
     HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);

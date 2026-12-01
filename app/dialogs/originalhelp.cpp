@@ -1,3 +1,4 @@
+#include "../footerreading.h"
 #include "externalhelpassets.h"
 #include "originalhelp.h"
 #include "../contentcatalog.h"
@@ -100,7 +101,7 @@ public:
                 button->setProperty("documentId",doc);
                 button->setAccessibleName(spot.value("label").toString());
                 button->setCursor(Qt::PointingHandCursor);
-                button->setStyleSheet("QPushButton{color:#1768B3;border:0;background:transparent;text-decoration:underline;font-weight:600;text-align:left;padding:0;}");
+                FooterReading::styleLink(button, FooterReading::Alignment::Diagram);
                 connect(button, &QPushButton::clicked, this, [openDocument,doc,button] { if (openDocument) openDocument(doc,button->window()); });
             } else {
                 const bool question = spot.value("label").toString() == "?";
@@ -142,6 +143,22 @@ public:
         }
     }
     QSize imageSize() const { return movie ? movie->currentPixmap().size() : still.size(); }
+    QSize minimumDocumentCanvas() const {
+        const QSize original=imageSize();
+        if (original.isEmpty()) return {};
+        qreal scale=0;
+        for (const auto& spot : spots) {
+            auto* button=spot.first;
+            if (button->property("documentId").toString().isEmpty()) continue;
+            const auto& box=spot.second;
+            if (box.width()<=0 || box.height()<=0) continue;
+            const QFontMetrics metrics(FooterReading::font(FooterReading::factor(button)),button);
+            const qreal width=(metrics.width(button->text())+6)/(box.width()*original.width());
+            const qreal height=(metrics.height()+4)/(box.height()*original.height());
+            scale=qMax(scale,qMax(width,height));
+        }
+        return scale>0 ? QSize(qCeil(original.width()*scale),qCeil(original.height()*scale)) : QSize();
+    }
     int frames = 0;
     QMovie* movie = nullptr;
     void seekTo(int frame) {
@@ -173,9 +190,7 @@ protected:
             const QRect area = OnPicture(spot.second).toAlignedRect();
             spot.first->setGeometry(area);
             if (!spot.first->icon().isNull()) spot.first->setIconSize(area.size());
-            QFont font = spot.first->font();
-            font.setPixelSize(qMax(8, int(area.height()*0.77)));
-            spot.first->setFont(font);
+
         }
     }
     void paintEvent(QPaintEvent*) override {
@@ -219,11 +234,7 @@ void OriginalHelp::BindIcon(QAbstractButton* button, const QString& id)
 
 void OriginalHelp::StyleLink(QPushButton* button)
 {
-    QString style = button->styleSheet();
-    if (!style.isEmpty() && !style.contains('{')) style = "QPushButton{" + style + "}";
-    button->setCursor(Qt::PointingHandCursor);
-    button->setStyleSheet(style + QStringLiteral(" QPushButton:enabled{background:transparent;border:0;color:#1768B3;"
-                                                 "font-weight:600;text-decoration:underline;}"));
+    FooterReading::styleLink(button);
 }
 
 void OriginalHelp::Bind(QPushButton* button, const QString& id)
@@ -246,10 +257,6 @@ OriginalHelp::Footer::Footer(QWidget* parent) : QTextBrowser(parent)
     setOpenLinks(false);
     setFocusPolicy(Qt::StrongFocus);
     setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
-    QFont linkFont(QStringLiteral("Microsoft YaHei UI"));
-    linkFont.setPixelSize(13);
-    linkFont.setWeight(QFont::DemiBold);
-    setFont(linkFont);
     document()->setDocumentMargin(5);
     connect(document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged,
             this, [this](const QSizeF& size) { setFixedHeight(qCeil(size.height())); });
@@ -274,17 +281,18 @@ void OriginalHelp::Footer::SetScenario(const QString& scenario)
 void OriginalHelp::Footer::ArrangeTitles()
 {
     const int width = qMax(1, viewport()->width() - qCeil(2 * document()->documentMargin()));
-    if (width == m_contentWidth) return;
+    const QFont measured = FooterReading::font(FooterReading::factor(this));
+    if (width == m_contentWidth && document()->defaultFont() == measured) return;
+    document()->setDefaultFont(measured);
     m_contentWidth = width;
     clear();
     QTextCursor cursor(document());
     QTextCharFormat link;
+    link.setFont(measured);
     link.setAnchor(true);
     link.setFontUnderline(true);
     link.setFontWeight(QFont::DemiBold);
-    link.setForeground(QColor("#1768B3"));
-    QFont measured=document()->defaultFont();
-    measured.setWeight(QFont::DemiBold);
+    link.setForeground(QColor(FooterReading::color()));
     const QFontMetricsF metrics(measured);
     const QString space(2, QChar(0x3000));
     const qreal gap = metrics.width(space);
@@ -356,7 +364,21 @@ void OriginalHelp::Open(const QString& id, QWidget* parent)
         layout->addWidget(new QLabel(QStringLiteral("原版素材暂不可用。"), dialog));
         canvas->hide();
     } else {
-        layout->addWidget(canvas,1);
+        const QSize minimum = canvas->minimumDocumentCanvas();
+        if (minimum.isValid()) {
+            // The registered rectangles follow the diagram at every size. Keep the
+            // labels legible and scroll the image when the available window is smaller.
+            canvas->setMinimumSize(minimum);
+            size = size.expandedTo(minimum);
+            auto* scroll = new QScrollArea(dialog);
+            scroll->setObjectName("originalHelpDocumentViewport");
+            scroll->setFrameShape(QFrame::NoFrame);
+            scroll->setWidgetResizable(true);
+            scroll->setWidget(canvas);
+            layout->addWidget(scroll,1);
+        } else {
+            layout->addWidget(canvas,1);
+        }
         const auto screen = QApplication::desktop()->availableGeometry(parent);
         size.scale(size.boundedTo(screen.size()-QSize(80,120)),Qt::KeepAspectRatio);
         dialog->resize(size + QSize(28,65));

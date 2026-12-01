@@ -1,3 +1,4 @@
+#include "../footerreading.h"
 #include "deductionitemsdialog.h"
 #include <QCheckBox>
 #include <QComboBox>
@@ -142,6 +143,7 @@ void DeductionItemsDialog::Build()
         Group(QLatin1String(ids[i]),QString::fromUtf8(titles[i]),row);
         auto description=Text(Description(i,m_rules),row,145,2,407,heights[i]-4,
             i%2==0?QStringLiteral("#2545e7"):QStringLiteral("#169b8a"));
+        if (QLatin1String(ids[i]) == "medical") description->setStyleSheet(FooterReading::secondaryCss());
         description->setWordWrap(true);description->setAlignment(Qt::AlignLeft|Qt::AlignVCenter);
         y+=heights[i];
     }
@@ -175,7 +177,7 @@ void DeductionItemsDialog::Build()
     Check("education.certificate",QStringLiteral("职业资格教育"),education,560,46,117);
     Amount("certificate_display",education,681,46,89,true);Text(QStringLiteral("元/年"),education,775,46,55,23,"#e50018");
     QWidget* medical=m_rows["medical"];
-    Text(QStringLiteral("请根据左侧描述填写全年扣除金额"),medical,560,8,264,25,"#2545e7");
+    Text(QStringLiteral("请根据左侧描述填写全年扣除金额"),medical,560,8,264,25,"#596572")->setStyleSheet(FooterReading::secondaryCss());
     Amount("medical.annual_amount",medical,681,36,89,false);
     Text(QStringLiteral("元/年"),medical,775,36,55,23,"#e50018");
     QWidget* supplements=m_rows["supplements"];

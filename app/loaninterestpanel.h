@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 
 #include "dialogs/originalhelp.h"
@@ -83,11 +84,11 @@ public:
         m_period=Field("months",QStringLiteral("利息支付周期"),QStringLiteral("月"),QStringLiteral("12"));common->addWidget(m_period,2,1);
         common->setColumnStretch(0,1);common->setColumnStretch(1,1);m_root->addLayout(common);
         for(int i=0;i<2;++i)BuildSection(i);
-        auto links=new QHBoxLayout;links->setContentsMargins(0,2,0,0);
+        auto links=new FooterReading::Row;links->setContentsMargins(0,2,0,0);
         const QStringList titles={QStringLiteral("签订借款合同"),QStringLiteral("企业未实缴对利息支出税前扣除的影响"),
             QStringLiteral("老板从公司借款出来的风险"),QStringLiteral("老板借钱给公司的风险")};
         for(int i=0;i<titles.size();++i) {
-            auto link=new QPushButton(titles[i],this);link->setObjectName("loanFooter_"+QString::number(i));link->setProperty("loanLink",true);
+            auto link=new QPushButton(titles[i],this);link->setObjectName("loanFooter_"+QString::number(i));FooterReading::styleLink(link);link->setProperty("loanLink",true);
             links->addWidget(link);if(i<titles.size()-1)links->addStretch();
             const QStringList assets={"","wsjjk","gsjktolb","lbjkgqy"};
             if (i) OriginalHelp::Bind(link,assets.at(i));

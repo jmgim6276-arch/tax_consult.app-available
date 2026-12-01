@@ -26,7 +26,9 @@ def main():
     assert guide == MANAGED_GUIDE and entries[GUIDE]["sha256"] == hashlib.sha256(guide).hexdigest()
     assert "稍后" in guide.decode("utf-8-sig") and b"2.0.0.1126" not in guide
     aliases=list(mappings(args.app))
-    assert len(aliases)==136
+    expected_aliases={"program/"+alias.as_posix() for alias,_ in aliases}
+    actual_aliases={name for name in entries if name.startswith(("program/assets/smart-tax/", "program/assets/original-help/"))}
+    assert expected_aliases==actual_aliases and "program/assets/original-help/company-car-notes.gif" in actual_aliases
     for alias,source in aliases:
         name="program/"+alias.as_posix()
         data=(args.payload/name).read_bytes()

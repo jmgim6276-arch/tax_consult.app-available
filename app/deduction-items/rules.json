@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "version": 1,
+  "version": 2,
   "review_status": "部分资格须人工复核",
   "rent_tiers": [1500, 1100, 800],
   "parameters": {
@@ -20,7 +20,7 @@
   },
   "sources": {
     "family": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5213594/content.html",
-    "medical": "https://fgk.chinatax.gov.cn/zcfgk/c100024/c5237602/content.html",
+    "medical": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5209858/content.html",
     "categories": "https://fgk.chinatax.gov.cn/zcfgk/c100010/c5194444/content.html",
     "prototype": "read-only deduction-panel/rules.py, 2026-10-09"
   },
@@ -31,7 +31,7 @@
     "housing_rent": {"effective_from": "2019-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5209858/content.html"},
     "elderly": {"effective_from": "2023-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5213594/content.html"},
     "education": {"effective_from": "2019-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5209858/content.html"},
-    "medical": {"effective_from": "2019-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c100024/c5237602/content.html"},
+    "medical": {"effective_from": "2019-01-01", "url": "https://fgk.chinatax.gov.cn/zcfgk/c102440/c5209858/content.html"},
     "supplements": {"effective_from": "须按产品及地区复核", "url": "https://fgk.chinatax.gov.cn/zcfgk/c100010/c5194444/content.html"}
   }
 }

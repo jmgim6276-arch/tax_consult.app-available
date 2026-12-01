@@ -31,6 +31,15 @@ RequestExecutionLevel user
 !ifndef InstallerOutput
   !error "InstallerOutput is required"
 !endif
+!ifdef ModernShellNames
+  !define GuideName "使用说明.txt"
+  !define UninstallerName "卸载税参谋2.0.exe"
+!else
+  !define GuideName "测试说明.txt"
+  !define UninstallerName "卸载测试版.exe"
+!endif
+!define MUI_ICON "${__FILEDIR__}\..\app\assets\caishui.ico"
+!define MUI_UNICON "${__FILEDIR__}\..\app\assets\caishui.ico"
 Name "${AppName}${AppEdition}"
 OutFile "${InstallerOutput}"
 !ifndef DefaultInstallDir
@@ -43,7 +52,7 @@ ShowInstDetails show
 ShowUninstDetails show
 VIProductVersion "${AppVersion}"
 VIAddVersionKey /LANG=2052 "ProductName" "${AppName}${AppEdition}"
-VIAddVersionKey /LANG=2052 "FileDescription" "完整离线安装程序"
+VIAddVersionKey /LANG=2052 "FileDescription" "${AppName} 安装与卸载程序"
 VIAddVersionKey /LANG=2052 "FileVersion" "${AppVersion}"
 VIAddVersionKey /LANG=2052 "LegalCopyright" "Caishui Analysis 2026"
 !define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${ProductId}-${AppVersion}"
@@ -354,9 +363,9 @@ Section "统一运行环境" Main
   !ifdef ManagedGuideFile
     ; Use the signed version's instructions for a stable shortcut after retirement.
     StrCpy $OwnsManagedGuide 0
-    IfFileExists "$INSTDIR\测试说明.txt" managed_guide_ready
+    IfFileExists "$INSTDIR\${GuideName}" managed_guide_ready
     ClearErrors
-    CopyFiles /SILENT /FILESONLY "$INSTDIR\versions\${ManagedReleaseId}\测试说明.txt" "$INSTDIR\测试说明.txt"
+    CopyFiles /SILENT /FILESONLY "$INSTDIR\versions\${ManagedReleaseId}\${GuideName}" "$INSTDIR\${GuideName}"
     ${If} ${Errors}
       SetErrorLevel 22
       Abort
@@ -377,6 +386,7 @@ Section "统一运行环境" Main
   WriteINIStr "$INSTDIR\installation.ini" "copy" "index" "$CopyIndex"
   !ifdef ManagedBootstrapFile
     WriteINIStr "$INSTDIR\installation.ini" "managed" "product" "${ProductId}"
+    WriteINIStr "$INSTDIR\installation.ini" "managed" "guideName" "${GuideName}"
     WriteINIStr "$INSTDIR\installation.ini" "managed" "installerVersion" "${AppVersion}"
     !ifdef ManagedGuideSha256
       WriteINIStr "$INSTDIR\installation.ini" "managed" "initialGuideSha256" "${ManagedGuideSha256}"
@@ -385,7 +395,7 @@ Section "统一运行环境" Main
   !ifdef ManagedGuideFile
     WriteINIStr "$INSTDIR\installation.ini" "installer" "ownsManagedGuide" "$OwnsManagedGuide"
   !endif
-  WriteUninstaller "$INSTDIR\卸载测试版.exe"
+  WriteUninstaller "$INSTDIR\${UninstallerName}"
   ${If} ${Errors}
     SetErrorLevel 22
     Abort
@@ -400,13 +410,14 @@ Section "统一运行环境" Main
   !else
     WriteRegStr HKCU "$CopyKey" "DisplayName" "${AppName}${AppEdition} $CopyLabel"
   !endif
+  WriteRegStr HKCU "$CopyKey" "DisplayIcon" '$\"$INSTDIR\税参谋2.0.exe$\",0'
   WriteRegStr HKCU "$CopyKey" "DisplayVersion" "${AppVersion}"
   WriteRegStr HKCU "$CopyKey" "PreviousInstallLocation" "$PreviousLocation"
   WriteRegStr HKCU "$CopyKey" "PreviousVersion" "$PreviousVersion"
   WriteRegStr HKCU "$CopyKey" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "$CopyKey" "ShortcutFamily" "${AppName}"
-  WriteRegStr HKCU "$CopyKey" "UninstallString" '$\"$INSTDIR\卸载测试版.exe$\"'
-  WriteRegStr HKCU "$CopyKey" "ModifyPath" '$\"$INSTDIR\卸载测试版.exe$\" /REPAIRSHORTCUTS'
+  WriteRegStr HKCU "$CopyKey" "UninstallString" '$\"$INSTDIR\${UninstallerName}$\"'
+  WriteRegStr HKCU "$CopyKey" "ModifyPath" '$\"$INSTDIR\${UninstallerName}$\" /REPAIRSHORTCUTS'
   WriteRegDWORD HKCU "$CopyKey" "NoModify" 0
   WriteRegDWORD HKCU "$CopyKey" "NoRepair" 1
   ${If} ${Errors}
@@ -472,13 +483,13 @@ Section "Uninstall"
   !ifndef ManagedGuideSha256
     ReadINIStr $0 "$INSTDIR\installation.ini" "installer" "ownsManagedGuide"
     ${If} $0 == "1"
-    ${AndIf} ${FileExists} "$INSTDIR\测试说明.txt"
+    ${AndIf} ${FileExists} "$INSTDIR\${GuideName}"
       InitPluginsDir
       File "/oname=$PLUGINSDIR\original-guide.txt" "${ManagedGuideFile}"
-      nsExec::Exec /TIMEOUT=5000 '"$SYSDIR\fc.exe" /B "$INSTDIR\测试说明.txt" "$PLUGINSDIR\original-guide.txt"'
+      nsExec::Exec /TIMEOUT=5000 '"$SYSDIR\fc.exe" /B "$INSTDIR\${GuideName}" "$PLUGINSDIR\original-guide.txt"'
       Pop $0
       ${If} $0 == "0"
-        Delete "$INSTDIR\测试说明.txt"
+        Delete "$INSTDIR\${GuideName}"
       ${EndIf}
     ${EndIf}
   !endif
@@ -580,7 +591,9 @@ Section "Uninstall"
           ${WordFind} "$R3" "|" "+1" $2
           ${WordFind} "$R3" "|" "+2" $R4
           ${If} $R4 != ""
-          ${AndIf} ${FileExists} "$1\versions\$R4\测试说明.txt"
+          ${AndIf} ${FileExists} "$1\versions\$R4\使用说明.txt"
+            StrCpy $7 "$1\versions\$R4\使用说明.txt"
+          ${ElseIf} ${FileExists} "$1\versions\$R4\测试说明.txt"
             StrCpy $7 "$1\versions\$R4\测试说明.txt"
           ${EndIf}
         ${ElseIf} ${FileExists} "$1\versions\*.*"
@@ -638,14 +651,16 @@ Section "Uninstall"
       ${If} $R4 != ""
       ${AndIf} $R4 == $R5
       ${AndIf} ${FileExists} "$R4\税参谋2.0.exe"
-      ${AndIf} ${FileExists} "$R4\卸载测试版.exe"
-        ReadRegStr $R6 HKCU "$CopyKey" "PreviousInstallLocation"
-        ${If} $R6 != ""
-          ClearErrors
-          WriteINIStr "$PLUGINSDIR\unavailable.ini" "roots" "$R6" "1"
-          ${If} ${Errors}
-            SetErrorLevel 20
-            Abort
+        ${If} ${FileExists} "$R4\卸载测试版.exe"
+        ${OrIf} ${FileExists} "$R4\卸载税参谋2.0.exe"
+          ReadRegStr $R6 HKCU "$CopyKey" "PreviousInstallLocation"
+          ${If} $R6 != ""
+            ClearErrors
+            WriteINIStr "$PLUGINSDIR\unavailable.ini" "roots" "$R6" "1"
+            ${If} ${Errors}
+              SetErrorLevel 20
+              Abort
+            ${EndIf}
           ${EndIf}
         ${EndIf}
       ${EndIf}
@@ -662,6 +677,6 @@ Section "Uninstall"
   ${EndIf}
   DeleteRegKey HKCU "$CopyKey"
   Delete "$INSTDIR\installation.ini"
-  Delete "$INSTDIR\卸载测试版.exe"
+  Delete "$INSTDIR\${UninstallerName}"
   RMDir "$INSTDIR"
 SectionEnd

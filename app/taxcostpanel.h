@@ -1,3 +1,4 @@
+#include "footerreading.h"
 #pragma once
 #include "dialogs/originalhelp.h"
 #include "fieldicons.h"
@@ -93,7 +94,7 @@ public:
             connect(m_finish[s],&QPushButton::clicked,this,[this,s](){Finish(s);});
             connect(m_burden[s],&QLineEdit::textChanged,this,[this,s](){m_selected[s]=-1;Invalidate(s);});
         }
-        auto footer=new QHBoxLayout;
+        auto footer=new FooterReading::Row;
         for(int s=0;s<2;++s){auto help=new QPushButton(s?QStringLiteral("企业所得税税负率计算方式"):QStringLiteral("增值税税负率计算方式"),this);help->setObjectName(QString("taxCostMovie_%1").arg(s));footer->addWidget(help);OriginalHelp::Bind(help,s?"sdssfl":"zzssfl");}
         root->addLayout(footer);
         connect(m_gross,&QLineEdit::textChanged,this,[this](){Invalidate(0);Invalidate(1);});

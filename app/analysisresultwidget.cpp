@@ -423,11 +423,6 @@ void AnalysisResultWidget::BuildFinancialPage()
     statusRow->addWidget(m_exportStatus, 1);
     statusRow->addWidget(m_open);
     layout->addLayout(statusRow);
-    QPushButton* share = new QPushButton(QStringLiteral("分享该报告（尚未接入）"), this);
-    share->setObjectName("shareFinancialReport");
-    share->setToolTip(QStringLiteral("尚未接入报告分享服务；不会上传企业资料。"));
-    share->setEnabled(false);
-    layout->addWidget(share, 0, Qt::AlignCenter);
     connect(m_generate, &QPushButton::clicked, this, [this] {
         m_reportType->setCurrentIndex(0);
         emit ExportClicked();

@@ -162,6 +162,7 @@ win32 {
     QMAKE_TARGET_COMPANY = Caishui Analysis
     QMAKE_TARGET_COPYRIGHT = Copyright 2026
     RC_ICONS = assets/caishui.ico
+    win32-g++: QMAKE_RC += --codepage=65001
 }
 
 # Test-only executable: the customer entry has no verification command or
@@ -193,3 +194,10 @@ HEADERS += integratedreportblocks.h historicalreportblocks.h
 # Issue118: private invoice batch processing resources.
 HEADERS += invoicebatchcompletion.h invoicebatchtasks.h invoicebatchdialogs.h
 RESOURCES += invoicebatch.qrc
+
+# qmake's generated .rc rule tracks the text file, but windres also reads the referenced ICO.
+win32-g++ {
+    application_icon_resource.target = $(OBJECTS_DIR)/$${TARGET}_resource_res.o
+    application_icon_resource.depends = $$PWD/assets/caishui.ico
+    QMAKE_EXTRA_TARGETS += application_icon_resource
+}
