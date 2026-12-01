@@ -528,9 +528,9 @@ static void removeSlot(const Slot &s, const Text &key, const Text &root, const s
     const Bytes restore = survivingPrior(s, record, root, all, denied, fallback, fallbackGuide);
     check(replaceIf(s.file, written, restore), "shortcut changed while uninstalling");
 }
-// Frozen uninstallers can erase the standard desktop path. While they coexist, publish the
-// protected desktop entry alone. Its journal authorizes taking over the shared history.
-static void suppressDesktop(const Slot& standard, const Slot& protectedEntry, const Text& key,
+// Older installers may recreate or delete the old display names. A replacement slot keeps
+// the current entry usable; an exact history restores the old path on the final uninstall.
+static void suppressSlot(const Slot& standard, const Slot& replacement, const Text& key,
                             const std::vector<Copy>& all) {
     Bytes before;
     const Copy* former = previousOwner(standard, all, before);
@@ -542,7 +542,7 @@ static void suppressDesktop(const Slot& standard, const Slot& protectedEntry, co
         row.put(L"BeforeHide", before);
     } else {
         Bytes protectedImage;
-        const Copy* previous = previousOwner(protectedEntry, all, protectedImage);
+        const Copy* previous = previousOwner(replacement, all, protectedImage);
         if (previous) {
             Reg earlier(journal(previous->key, standard.id));
             if (earlier.str(L"Suppressed") == L"1") {
@@ -553,11 +553,12 @@ static void suppressDesktop(const Slot& standard, const Slot& protectedEntry, co
     }
     row.string(L"Suppressed", L"1");
     if (former)
-        check(replaceIf(standard.file, before, {}), "desktop shortcut changed while closing its duplicate");
+        check(replaceIf(standard.file, before, {}), "shortcut changed while closing its duplicate");
 }
 
-static void restoreSuppressedDesktop(const Slot& standard, const Text& key, const Text& root,
-                                     const std::vector<Copy>& all, const Text& denied, bool failed) {
+static void restoreSuppressedSlot(const Slot& standard, const Text& key, const Text& root,
+                                     const std::vector<Copy>& all, const Text& denied, const Text& fallback,
+                                  const Text& fallbackGuide, bool failed) {
     Reg row(journal(key, standard.id));
     if (row.str(L"Suppressed") != L"1" || present(standard.file))
         return;
@@ -565,11 +566,11 @@ static void restoreSuppressedDesktop(const Slot& standard, const Text& key, cons
             return !samePath(copy.key, key) && Reg(journal(copy.key, standard.id)).str(L"Suppressed") == L"1"
                    && usable(copy, path(copy.root, start));
         }))
-        return; // A surviving modern copy still owns the protected desktop.
+        return; // Another surviving copy still owns the replacement slot.
     const Bytes restore = failed ? row.get(L"BeforeHide", REG_BINARY)
-                                 : survivingPrior(standard, row, root, all, denied, {}, {});
+                                 : survivingPrior(standard, row, root, all, denied, fallback, fallbackGuide);
     if (!restore.empty())
-        check(replaceIf(standard.file, {}, restore), "desktop shortcut changed while restoring its predecessor");
+        check(replaceIf(standard.file, {}, restore), "shortcut changed while restoring its predecessor");
 }
 #include "installer-shell-repair.h"
 
@@ -765,6 +766,26 @@ static int process(int argc, wchar_t **argv) {
                 slots.push_back(s);
         peers = compatibilityCopies(index, all);
     }
+    struct Replaced {
+        Slot oldSlot, replacement;
+        bool group;
+    };
+    std::vector<Replaced> replaced;
+    if (branded) {
+        // Keep each old filename separate from the new menu slot: a classic installed later
+        // can republish just the old name. Record it again before restoring the new default.
+        replaced.push_back({{L"guide", path(group, L"测试说明.lnk"), guide, true, false}, slots[2], false});
+        replaced.push_back({{L"remove", path(group, L"卸载.lnk"), remove, false, false}, slots[3], false});
+        if (index) {
+            const auto previous = compatibilitySlots(desktop, menu, compatibilityName(app, index));
+            const auto current = compatibilitySlots(desktop, menu, compatibilityName(app, index), true);
+            replaced.push_back({slots[0], current[0], false});
+            if (ownsCompatFolder) {
+                replaced.push_back({previous[2], current[2], true});
+                replaced.push_back({previous[3], current[3], true});
+            }
+        }
+    }
     if (repair) {
         for (const auto &s : slots)
             repairMissingSlot(s, key, root);
@@ -772,14 +793,16 @@ static int process(int argc, wchar_t **argv) {
     }
     if (install) {
         try {
+            for (const auto& entry : replaced) {
+                if (regular(path(root, entry.replacement.target)))
+                    suppressSlot(entry.oldSlot, entry.replacement, key, entry.group ? peers : all);
+            }
             for (size_t i = 0; i < slots.size(); ++i) {
                 const auto &s = slots[i];
                 if (s.isGuide && !regular(path(root, s.target)))
                     continue;
-                if (i == 0 && branded && index) {
-                    suppressDesktop(s, slots[standardCount], key, all);
-                    continue;
-                }
+                if (i == 0 && branded && index)
+                    continue; // Only the protected desktop slot is visible in a mixed installation.
                 installSlot(s, key, root, i < standardCount ? all : peers);
                 if (i >= standardCount)
                     check(!Reg(journal(key, s.id)).get(L"Written", REG_BINARY).empty(),
@@ -789,7 +812,8 @@ static int process(int argc, wchar_t **argv) {
         } catch (...) {
             for (const auto &s : slots)
                 rollbackSlot(s, key);
-            restoreSuppressedDesktop(slots.front(), key, root, all, {}, true);
+            for (const auto& entry : replaced)
+                restoreSuppressedSlot(entry.oldSlot, key, root, entry.group ? peers : all, {}, {}, {}, true);
             if (createdCompatGroup && ownsCompatFolder)
                 RemoveDirectoryW(compatGroup.c_str());
             throw;
@@ -804,7 +828,9 @@ static int process(int argc, wchar_t **argv) {
             removeSlot(slots[i], key, root, compat ? peers : all, argv[9],
                        !compat || fallbackInGroup ? fallback : Text(), argv[11]);
         }
-        restoreSuppressedDesktop(slots.front(), key, root, all, argv[9], false);
+        for (const auto& entry : replaced)
+            restoreSuppressedSlot(entry.oldSlot, key, root, entry.group ? peers : all, argv[9],
+                                  !entry.group || fallbackInGroup ? fallback : Text(), argv[11], false);
         if (ownsCompatFolder && std::none_of(peers.begin(), peers.end(), [&](const Copy &c) {
                 return !samePath(c.key, key);
             }))
