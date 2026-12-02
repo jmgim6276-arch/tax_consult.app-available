@@ -9,9 +9,15 @@ import stat
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 from contextlib import contextmanager
 
 BASE_SHA = "f6f3b725f482b17313d224feaa1b7779ef702d84dd964a6c13e1fb4f457106c5"
+# Installed 1201 launchers pin the configuration bytes and require their own
+# binary hash in each delta receipt. Preserve these two shipped byte streams.
+STABLE_1201_CONFIG_SHA = "0914a52a7c7a22aa85b15141a9bc87c71fc56f01af0bc6325ff7da59f22345b1"
+STABLE_1201_BOOT_SHA = "ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76"
+STABLE_1201_KEY_ID = "scm-prod-stable-20261130-01"
 BOOT = "税参谋2.0.exe"
 APP = "program/caishui-ui-shell.exe"
 GUIDE = "使用说明.txt"
@@ -143,6 +149,26 @@ def stage(args):
         dump(out / "candidate.json", manifest)
 
 
+def check_stable_1201(config, signer, manifest, bootstrap_sha):
+    settings = json.loads(config.read_bytes())
+    host = urlsplit(settings["feed"]).hostname
+    production_key = signer == STABLE_1201_KEY_ID or STABLE_1201_KEY_ID in settings["public_keys"]
+    production_stable = manifest["channel"] == "stable" and host == "scm.uf-tree.com"
+    if not (production_key or production_stable):
+        return
+    version = tuple(int(part) for part in manifest["version"].split("."))
+    if version < (2, 0, 0, 1201):
+        return  # Retain the original packaging path for archived releases.
+    if signer != STABLE_1201_KEY_ID or digest(config) != STABLE_1201_CONFIG_SHA:
+        raise ValueError("Production updates must retain the signing key and configuration trusted by 1201")
+    if bootstrap_sha != STABLE_1201_BOOT_SHA:
+        raise ValueError("Reuse the released 1201 launcher for in-app updates")
+    if manifest["schema"] != 2 or not 1 <= manifest["min_updater"] <= 2:
+        raise ValueError("Update format exceeds the capabilities of the 1201 launcher")
+    if version > (2, 0, 0, 1201) and manifest["sequence"] <= 1201:
+        raise ValueError("The release sequence must advance beyond the 1201 baseline")
+
+
 def seal(args):
     # Verify the exact bytes we consume. No rediscovery of files from a checkout,
     # user profile, installation root or file pool is used to build the installer.
@@ -156,6 +182,7 @@ def seal(args):
         m = json.loads(base64.b64decode(env["payload"], validate=True))
         if m["schema"] != 2:
             raise ValueError("Expected managed manifest")
+        check_stable_1201(config, env["key_id"], m, args.bootstrap_sha)
         rid = m["release_id"]
         entries = []
         for asset in m["files"]:

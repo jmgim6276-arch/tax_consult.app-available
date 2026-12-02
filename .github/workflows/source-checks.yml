@@ -28,6 +28,10 @@ jobs:
         shell: pwsh
         run: python -m unittest discover -s tests -p development_workflow_test.py -v
 
+      - name: Check compatibility with installed 1201 clients
+        shell: pwsh
+        run: python -m unittest discover -s tests -p update_continuity_test.py -v
+
       - name: Check include syntax
         shell: pwsh
         run: ./tests/header-syntax-regression.ps1
