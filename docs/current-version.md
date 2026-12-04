@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-04 · 2.0.0.1204「我的」页面更新
+
+[任务 #249](https://github.com/jmgim6276-arch/tax_consult.app-available/issues/249)。仅在主窗口「我的」中隐藏设备登记提示，登录页客服视图继续显示。基础提交 7b6c267f7102e9ee70d027c32c2ac52354580c5c。当前已发布基线及回退包为 stable-bridge-1201，源码 fde64bcd6d0a6ec1dc1b5563d85fdf0b32a2c7be。候选检查点为 checkpoint/20261204-my-device-hint，固定 1201 启动器与正式信任配置。下一步用该检查点构建 1204，验证两种视图、旧版完整包与受管增量更新并记录签发结果。
+
 ## 2026-12-02 · 1201 起的跨版本更新验收
 
 正式候选仍为 `stable-bridge-1201`，固定业务源码 `fde64bcd6d0a6ec1dc1b5563d85fdf0b32a2c7be`，完整 EXE SHA-256 为 `cca9654bc2b4d00a14c02cadb15761a672fb645fda85f4187d106bfd8ba00978`。本次修改正式包封包检查和发版验收要求，检查点为 `checkpoint/20261202-update-continuity`，回退到上述固定源码。
