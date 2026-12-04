@@ -59,7 +59,7 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
         if(contactLines.isEmpty())contactLines<<QStringLiteral("客服信息暂不可用，请联系软件提供方。");
     } else contactLines<<QStringLiteral("扫码联系客服\n开通、续期、换机及账号问题均可咨询。");
     contactText->addWidget(Text(contactLines.join("\n"),"accountDescription",content));
-    m_devices=Text(QString(),"accountDescription",content); contactText->addWidget(m_devices); contactText->addStretch();
+    m_devices=Text(QString(),"accountDescription",content); m_devices->setVisible(supportView); contactText->addWidget(m_devices); contactText->addStretch();
     contact->addLayout(contactText,1); contact->addWidget(new AccountPresentation::Image(true,content)); contact->addStretch(); layout->addLayout(contact);
     auto* actions=new QHBoxLayout();
     m_retry=new QPushButton(QStringLiteral("刷新账号状态"),content); m_retry->setObjectName("accountSecondary"); m_retry->setVisible(!supportView); actions->addWidget(m_retry);
