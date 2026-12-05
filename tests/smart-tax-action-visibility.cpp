@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QElapsedTimer>
 #include <QFontInfo>
+#include <QtMath>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QListWidget>
@@ -90,6 +91,51 @@ int glyphPixels(QPushButton* button,QSize size)
         for(int x=0;x<size.width();++x)
             if(blank.pixel(x,y)!=labeled.pixel(x,y))++count;
     return count;
+}
+
+// These two production buttons paint their own labels. Read the title or slot
+// number from the rendered widget; QPushButton's default label is not displayed.
+QPair<int,int> equityLabelInk(QPushButton* button,bool target) {
+    const auto image=button->grab().toImage().convertToFormat(QImage::Format_RGB32);
+    const qreal scale=image.devicePixelRatio();
+    const QRect area=target?QRect(3,3,button->width()-6,27):QRect(5,4,button->width()-10,24);
+    const QRect pixels(QPoint(qCeil(area.x()*scale),qCeil(area.y()*scale)),
+                       QSize(qFloor(area.width()*scale),qFloor(area.height()*scale)));
+    const auto region=pixels.intersected(image.rect());int count=0,top=image.height(),bottom=-1;
+    for(int y=region.top();y<=region.bottom();++y)
+        for(int x=region.left();x<=region.right();++x) {
+            const QRgb color=image.pixel(x,y);
+            const bool title=qRed(color)>180 && qGreen(color)>190 && qBlue(color)>210;
+            const bool index=qRed(color)<160 && qGreen(color)<185 && qBlue(color)>qRed(color)+30;
+            if(target?title:index){++count;top=qMin(top,y);bottom=qMax(bottom,y);}
+        }
+    return qMakePair(qRound(count/(scale*scale)),qRound(qMax(0,bottom-top+1)/scale));
+}
+
+// Use a 96-logical-DPI device as the independent point-to-pixel reference.
+// Responsive CSS has already chosen the intended size for this actual window.
+void recordActionFonts(const QString& page,const QString& state,SmartTaxWorkspace* space,
+                       QJsonArray& samples)
+{
+    QImage reference(1,1,QImage::Format_RGB32);
+    reference.setDotsPerMeterX(qRound(96.0/0.0254));
+    reference.setDotsPerMeterY(qRound(96.0/0.0254));
+    for(auto button:space->findChildren<QPushButton*>()) {
+        if(!button->isVisible() || button->text().trimmed().isEmpty())continue;
+        const QFont font=button->font();
+        const QFontInfo intended(QFont(font,&reference));
+        const int size=QFontInfo(font).pixelSize();
+        const QRect label=button->fontMetrics().boundingRect(QRect(0,0,2000,800),
+                                                              Qt::AlignCenter,button->text());
+        const bool target=button->objectName()=="smartTaxEquityTargetChoice";
+        const bool custom=target || button->objectName()=="smartTaxEquitySlot";
+        const auto ink=custom?equityLabelInk(button,target):
+                              qMakePair(glyphPixels(button,label.size()+QSize(64,44)),0);
+        samples.append(QJsonObject{{"custom",custom},{"inkHeight",ink.second},{"scenario",page},{"state",state},{"action",button->objectName()},
+            {"text",button->text()},{"enabled",button->isEnabled()},{"font",size},
+            {"intended96",intended.pixelSize()},{"weight",font.weight()},
+            {"glyphs",ink.first}});
+    }
 }
 
 QStringList actions(const QString& id)
@@ -367,7 +413,7 @@ int main(int argc,char** argv)
     auto space=window.findChild<SmartTaxWorkspace*>();
     const QStringList scenarios={"capital-assessment","allocation","bonus","salary-bonus","business-income",
         "company-closure","corporate-income","equity-structure","internet-labor","vat-credit","vat-sales"};
-    QJsonArray receipts;
+    QJsonArray receipts,actionFonts,quickApply;
     bool passed=true;
     QTest::qWait(100);
     QSize preferred;
@@ -407,7 +453,10 @@ int main(int argc,char** argv)
                 space->findChild<QLineEdit*>("capitalAssessmentValue")->setText("100000");
                 if(!window.grab().save(output.filePath("capital-"+state+".png")))return 12;
             }
-            for(const QString& name:actions(id)) {
+            recordActionFonts(id,state,space,actionFonts);
+            QStringList names=actions(id);
+            if(id=="internet-labor")names.append("internetLaborQuickApply");
+            for(const QString& name:names) {
                 auto button=space->findChild<QPushButton*>(name);
                 if(!button || !button->isVisible())return 7;
                 const bool vat=id=="vat-credit" || id=="vat-sales";
@@ -488,7 +537,8 @@ int main(int argc,char** argv)
                     }
                     auto center=window.childAt(point);if(center)clip.append("hit:"+center->objectName());
                 }
-                receipts.append(QJsonObject{{"scenario",id},{"state",state},{"action",name},{"enabled",enabled},
+                auto& actionsReceipt=name=="internetLaborQuickApply"?quickApply:receipts;
+                actionsReceipt.append(QJsonObject{{"scenario",id},{"state",state},{"action",name},{"enabled",enabled},
                     {"windowWidth",window.width()},{"windowHeight",window.height()},{"width",button->width()},{"height",button->height()},
                     {"x",point.x()},{"y",point.y()},{"desktopWindowHit",onDesktop},{"panPhysicalX",int(pan.x)},{"panPhysicalY",int(pan.y)},{"screenX",int(screen.x)},{"screenY",int(screen.y)},{"nativeWidth",int(physicalRect.right)},{"nativeHeight",int(physicalRect.bottom)},{"physicalX",int(client.x)},{"physicalY",int(client.y)},{"visible",visible},{"glyphPixels",ink},{"referenceGlyphPixels",whole},
                     {"mousePressed",pressed},{"releaseX",visible && enabled?QJsonValue(int(client.x)):QJsonValue()},
@@ -500,5 +550,5 @@ int main(int argc,char** argv)
     const QJsonArray vatResize=verifyVatResize(window,*space,passed);
     QFile file(output.absoluteFilePath("action-visibility.json"));
     if(file.exists() || !file.open(QIODevice::WriteOnly))return 8;
-    return file.write(QJsonDocument(QJsonObject{{"dpi",dpi},{"controlled4KWorkArea",fourK},{"host",host},{"passed",passed},{"observations",receipts},{"vatResize",vatResize}}).toJson())>0 && passed?0:1;
+    return file.write(QJsonDocument(QJsonObject{{"dpi",dpi},{"controlled4KWorkArea",fourK},{"host",host},{"passed",passed},{"observations",receipts},{"actionFonts",actionFonts},{"quickApply",quickApply},{"vatResize",vatResize}}).toJson())>0 && passed?0:1;
 }

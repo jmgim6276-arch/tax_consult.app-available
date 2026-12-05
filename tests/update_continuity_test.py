@@ -90,7 +90,7 @@ class WindowsActionGate(unittest.TestCase):
                                       first=copy.deepcopy(frame),next=copy.deepcopy(frame),
                                       settled=copy.deepcopy(frame),fullRectAndGlyph=True))
 
-    def test_when_both_glyph_reference_and_text_shrink_gate_still_rejects(self):
+    def configure_1208(self):
         self.manifest["sequence"] = 1208
         cases = self.record["cases"]
         cases["96-host"] = copy.deepcopy(cases["144-host"])
@@ -101,6 +101,25 @@ class WindowsActionGate(unittest.TestCase):
                 for stage in ("first", "next", "settled"):
                     for control in item[stage]["controls"]:
                         control["resolvedFontPixels"] = pixels
+            case["quickApply"] = [dict(r, action="internetLaborQuickApply") for r in case["observations"]
+                                  if r["action"] == "internetLaborClearIncome"]
+            case["actionFonts"] = [dict(scenario=r["scenario"], state=r["state"], action=r["action"],
+                                        text=r["action"], custom=False, inkHeight=0, font=13,
+                                        intended96=13, glyphs=200)
+                                   for r in case["observations"] + case["quickApply"]]
+            from managed_release import ACTION_LABEL_MINIMUMS
+            for page, minimum in ACTION_LABEL_MINIMUMS.items():
+                for state in ("initial","maximized","restored","narrow","short"):
+                    rows = [r for r in case["actionFonts"] if r["scenario"] == page and r["state"] == state]
+                    extra = {"business-income":"smartTaxParameters","corporate-income":"smartTaxParameters",
+                             "company-closure":"closureImportBalances","equity-structure":"smartTaxEquityTargetChoice"}.get(page)
+                    for index in range(minimum-len(rows)):
+                        name = extra if extra and index==0 else "aux-"+str(index)
+                        case["actionFonts"].append(dict(rows[0],action=name,text=name))
+        return cases
+
+    def test_when_both_glyph_reference_and_text_shrink_gate_still_rejects(self):
+        cases = self.configure_1208()
         self.check()
         rows = next(r for r in cases["288-host"]["vatResize"] if r["state"] == "open")
         clear = next(c for c in rows["settled"]["controls"] if c["id"]=="smartTaxDualClear")
@@ -108,6 +127,17 @@ class WindowsActionGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "too small"):self.check()
         clear.update(resolvedFontPixels=13,fontHeight=16)
         with self.assertRaisesRegex(ValueError, "across DPI"):self.check()
+
+    def test_auxiliary_font_shrink_and_missing_or_dead_quick_apply_are_rejected(self):
+        case = self.configure_1208()["288-host"]
+        action = next(r for r in case["actionFonts"] if r["action"] == "internetLaborClearIncome")
+        action.update(font=4,glyphs=32)
+        with self.assertRaisesRegex(ValueError,"font differs"): self.check()
+        action.update(font=13)
+        with self.assertRaisesRegex(ValueError,"ink changed"): self.check()
+        action.update(glyphs=200)
+        case["quickApply"][0]["clickCount"] = 0
+        with self.assertRaisesRegex(ValueError,"quick-apply"): self.check()
 
     def test_earlier_release_dpi_receipts_remain_valid(self):
         self.manifest["sequence"] = 1206
