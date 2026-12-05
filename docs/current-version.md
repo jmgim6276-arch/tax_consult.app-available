@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-05 · 1205 候选完整点击追加验收
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。测试检查点 `checkpoint/20261205-full-click-qa`，起点和回退为已签发候选源码 `071f573dfe7bafeb3cf00927f019536ddc92301e`。复用这次候选的完整 Qt Release 对象，Windows 四组门禁验证 460 次同坐标按下、释放与唯一 clicked，包括出资页 20 组真实计算/清空。十个横查页面保留真实控件和原生事件派发，拦截点击后的业务槽。下一步由协调人将本次测试回执登记到 1205 交付记录，并在未来封包中使用补强门禁。
+
 ## 2026-12-05 · 2.0.0.1205 联合候选
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点与回退为 1204 源码 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。公网 v2/v3 正式渠道在本轮开始时均为 2.0.0.1204。整合检查点 `checkpoint/20261205-desktop-1205-candidate`，封包身份 `stable-bridge-1205`。正式 1201 启动器 SHA-256 为 `ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76`。下一步从本检查点构建 Windows 完整候选、复核缩放和 Word/GIF、受控升级及回滚，双签后将验收及摘要登记到任务。公网发布另等用户确认。

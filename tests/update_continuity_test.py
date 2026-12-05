@@ -58,7 +58,7 @@ class ContinuityTests(unittest.TestCase):
 
 class WindowsActionGate(unittest.TestCase):
     def setUp(self):
-        from managed_release import ACTION_GATE_CASES, ACTION_GATE_PAGES
+        from managed_release import ACTION_GATE_CASES, ACTION_GATE_BUTTONS
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "gate.json"
@@ -66,13 +66,13 @@ class WindowsActionGate(unittest.TestCase):
         self.record = {"source":"a"*40,"programSha256":"b"*64,"cases":{}}
         for case in ACTION_GATE_CASES:
             rows = []
-            for page in ACTION_GATE_PAGES:
-                actions = ("capitalAssessmentCalculate","capitalAssessmentClear") if page == "capital-assessment" else ("calculate",)
+            for page, actions in ACTION_GATE_BUTTONS.items():
                 for action in actions:
                     for state in ("initial","maximized","restored","narrow","short"):
                         rows.append(dict(action=action,scenario=page,state=state,passed=True,enabled=True,
                                          effect=True,mousePressed=True,glyphPixels=10,referenceGlyphPixels=10,
-                                         desktopWindowHit=True,visible=True))
+                                         desktopWindowHit=True,visible=True,physicalX=80,physicalY=30,
+                                         clickCount=1,releaseX=80,releaseY=30))
             self.record["cases"][case] = dict(dpi=int(case.split("-")[0]), controlled4KWorkArea=case.endswith("-4k"),
                                               passed=True, observations=rows)
     def check(self):
@@ -95,3 +95,35 @@ class WindowsActionGate(unittest.TestCase):
         with self.assertRaises(ValueError):self.check()
         button.update(glyphPixels=10,effect=False)
         with self.assertRaises(ValueError):self.check()
+
+    def test_non_capital_press_alone_is_rejected(self):
+        button = next(r for r in self.record["cases"]["288-host"]["observations"] if r["scenario"] == "internet-labor")
+        for count in (0, 2, None):
+            with self.subTest(clickCount=count):
+                button["clickCount"] = count
+                with self.assertRaises(ValueError):
+                    self.check()
+        del button["clickCount"]
+        with self.assertRaises(ValueError):
+            self.check()
+        button.update(clickCount=1, releaseX=81)
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_disabled_action_must_receive_zero_clicks(self):
+        button = next(r for r in self.record["cases"]["144-host"]["observations"] if r["scenario"] == "bonus")
+        button.update(enabled=False, mousePressed=False, releaseX=None, releaseY=None)
+        with self.assertRaises(ValueError):
+            self.check()
+        button["clickCount"] = 0
+        self.check()
+
+    def test_single_missing_or_duplicate_button_is_rejected(self):
+        rows = self.record["cases"]["288-4k"]["observations"]
+        index = next(i for i, row in enumerate(rows) if row["action"] == "internetLaborExport")
+        original = rows.pop(index)
+        with self.assertRaises(ValueError):
+            self.check()
+        rows.extend((original, original))
+        with self.assertRaises(ValueError):
+            self.check()

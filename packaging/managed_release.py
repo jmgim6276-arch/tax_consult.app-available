@@ -170,10 +170,17 @@ def check_stable_1201(config, signer, manifest, bootstrap_sha):
 
 
 ACTION_GATE_CASES = ("144-host", "288-host", "144-4k", "288-4k")
-ACTION_GATE_PAGES = {
-    "capital-assessment", "allocation", "bonus", "business-income", "company-closure",
-    "corporate-income", "equity-structure", "internet-labor", "salary-bonus", "vat-credit", "vat-sales",
-}
+ACTION_GATE_BUTTONS = dict.fromkeys(
+    ("allocation", "bonus", "business-income", "company-closure", "corporate-income", "equity-structure", "salary-bonus"),
+    ("primaryButton", "smartTaxClearResult"),
+)
+for vat_page in ("vat-credit", "vat-sales"):
+    ACTION_GATE_BUTTONS[vat_page] = ("primaryButton", "smartTaxClearResult", "smartTaxDualCalculate", "smartTaxDualClear")
+ACTION_GATE_BUTTONS["capital-assessment"] = ("capitalAssessmentCalculate", "capitalAssessmentClear")
+ACTION_GATE_BUTTONS["internet-labor"] = (
+    "internetLaborClearIncome", "internetLaborCalculateMonthly", "internetLaborClearMonthly",
+    "internetLaborExport", "internetLaborCalculateAnnual", "internetLaborClearAnnual",
+)
 
 
 def check_action_visibility(receipt, manifest):
@@ -185,20 +192,27 @@ def check_action_visibility(receipt, manifest):
     if data["source"] != manifest["source_commit"] or data["programSha256"] != shell["sha256"]:
         raise ValueError("DPI gate was run against a different desktop build")
     states = {"initial", "maximized", "restored", "narrow", "short"}
-    required = {(page, state) for page in ACTION_GATE_PAGES for state in states}
+    required = {(page, state, button) for page, buttons in ACTION_GATE_BUTTONS.items() for state in states for button in buttons}
     for name in ACTION_GATE_CASES:
         case = data["cases"][name]
         observations = case["observations"]
         if (case["passed"] is not True or case["controlled4KWorkArea"] != name.endswith("-4k")
                 or case["dpi"] != int(name.split("-")[0])):
             raise ValueError("DPI gate failed: " + name)
-        if not required <= {(x["scenario"], x["state"]) for x in observations}:
-            raise ValueError("Incomplete page/state matrix: " + name)
+        observed = {(x["scenario"], x["state"], x["action"]) for x in observations}
+        if observed != required or len(observations) != len(required):
+            raise ValueError("Incomplete or duplicate page/state/action matrix: " + name)
         capital = {(x["action"], x["state"]) for x in observations if x["scenario"] == "capital-assessment"
                    and x["enabled"] and x["effect"] and x["mousePressed"]}
         if not {(a, s) for a in ("capitalAssessmentCalculate", "capitalAssessmentClear") for s in states} <= capital:
             raise ValueError("Capital assessment did not complete a compute/clear cycle: " + name)
         for item in observations:
+            if item["enabled"]:
+                if (item.get("clickCount") != 1 or item.get("releaseX") is None or item.get("releaseY") is None
+                        or (item["releaseX"], item["releaseY"]) != (item["physicalX"], item["physicalY"])):
+                    raise ValueError("An enabled action did not receive exactly one in-place click: " + name)
+            elif item.get("clickCount") != 0:
+                raise ValueError("Unexpected activation for a disabled action: " + name)
             if (not item["passed"] or not item["visible"] or not item["desktopWindowHit"]
                     or item["glyphPixels"] <= 0 or item["glyphPixels"] != item["referenceGlyphPixels"]
                     or (item["enabled"] and not item["mousePressed"])):

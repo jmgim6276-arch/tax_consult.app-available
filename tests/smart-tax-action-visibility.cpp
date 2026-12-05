@@ -13,6 +13,7 @@
 #include <QPainter>
 #include <QScrollArea>
 #include <QSettings>
+#include <QSignalSpy>
 #include <QStyleOptionButton>
 #include <QtTest>
 #include <windows.h>
@@ -220,6 +221,13 @@ int main(int argc,char** argv)
                 const bool onDesktop=top==hwnd || IsChild(hwnd,top);
                 RECT physicalRect;
                 GetClientRect(hwnd,&physicalRect);
+                // On the ten other pages exercise the real button, not its export,
+                // modal or calculation receivers. This disconnect is local to the
+                // disposable test instance; its pressed/released handling stays intact.
+                if(!capital && enabled)
+                    QObject::disconnect(button,SIGNAL(clicked(bool)),nullptr,nullptr);
+                QSignalSpy clicks(button,SIGNAL(clicked(bool)));
+                if(!clicks.isValid())return 14;
                 if(visible && enabled) {
                     // Send physical client coordinates to the test HWND. Windows Qt
                     // routes these to the widget. The desktop cursor never moves.
@@ -227,9 +235,7 @@ int main(int argc,char** argv)
                     SendMessageW(hwnd,WM_LBUTTONDOWN,MK_LBUTTON,pos);
                     QApplication::processEvents();
                     pressed=button->isDown();
-                    const LPARAM release=capital?pos:MAKELPARAM(1,1);
-                    if(!capital)SendMessageW(hwnd,WM_MOUSEMOVE,MK_LBUTTON,release);
-                    SendMessageW(hwnd,WM_LBUTTONUP,0,release);
+                    SendMessageW(hwnd,WM_LBUTTONUP,0,pos);
                     QApplication::processEvents();
                 }
                 bool effect=true;
@@ -241,7 +247,8 @@ int main(int argc,char** argv)
                         effect=clear->isEnabled() && !result->toPlainText().isEmpty();
                     } else effect=!clear->isEnabled() && result->toPlainText().isEmpty();
                 }
-                const bool ok=visible && onDesktop && ink>0 && ink==whole && (!enabled || pressed) && effect && (!capital || button->height()>=36);
+                const bool activated=clicks.count()==(enabled?1:0) && !button->isDown();
+                const bool ok=activated && visible && onDesktop && ink>0 && ink==whole && (!enabled || pressed) && effect && (!capital || button->height()>=36);
                 passed &= ok;
                 QJsonArray clip;
                 if(!visible) {
@@ -255,7 +262,9 @@ int main(int argc,char** argv)
                 receipts.append(QJsonObject{{"scenario",id},{"state",state},{"action",name},{"enabled",enabled},
                     {"windowWidth",window.width()},{"windowHeight",window.height()},{"width",button->width()},{"height",button->height()},
                     {"x",point.x()},{"y",point.y()},{"desktopWindowHit",onDesktop},{"panPhysicalX",int(pan.x)},{"panPhysicalY",int(pan.y)},{"screenX",int(screen.x)},{"screenY",int(screen.y)},{"nativeWidth",int(physicalRect.right)},{"nativeHeight",int(physicalRect.bottom)},{"physicalX",int(client.x)},{"physicalY",int(client.y)},{"visible",visible},{"glyphPixels",ink},{"referenceGlyphPixels",whole},
-                    {"mousePressed",pressed},{"effect",effect},{"clip",clip},{"passed",ok}});
+                    {"mousePressed",pressed},{"releaseX",visible && enabled?QJsonValue(int(client.x)):QJsonValue()},
+                    {"releaseY",visible && enabled?QJsonValue(int(client.y)):QJsonValue()},
+                    {"clickCount",clicks.count()},{"businessReceivers",capital?"connected":"intercepted-when-enabled"},{"effect",effect},{"clip",clip},{"passed",ok}});
             }
         }
     }
