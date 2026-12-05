@@ -5,3 +5,4 @@ win32: LIBS += -lversion
 HEADERS += $$PWD/reportwordarchive.h
 LIBS += -lz
 HEADERS += $$PWD/wordexportdiagnostics.h $$PWD/wordexporthandoff.h $$PWD/wordrendersource.h
+HEADERS += $$PWD/wordexportworkspace.h $$PWD/wordexportlease.h $$PWD/wordexportwindowspath.h

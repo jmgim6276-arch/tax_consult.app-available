@@ -2,6 +2,7 @@
 #include "reportwordwriter.h"
 #include "wordrenderjob.h"
 #include "wordexporthandoff.h"
+#include "wordexportworkspace.h"
 #include "wordrendersource.h"
 #include <QTemporaryFile>
 #include <cstdio>
@@ -89,6 +90,8 @@ bool Convert(const QString& html,QByteArray* package,const QString& target,QStri
     QFile resource(":/report-center/word.js"),visuals(":/report-center/word-visuals.js");
     if(!resource.open(QIODevice::ReadOnly)||!visuals.open(QIODevice::ReadOnly)){error=QStringLiteral("Word内容采集组件缺失。");return false;}
     QTemporaryDir staging(QDir(temporaryRoot).filePath("caishui-word-XXXXXX"));
+    // The isolated parent cleans the full job after both its worker and Edge are gone.
+    if(!target.isEmpty()&&WordExportWorkspace::IsManaged(QDir(temporaryRoot)))staging.setAutoRemove(false);
     if(!staging.isValid()||html.isEmpty()||!WordExportHandoff::HtmlFits(html)){error=QStringLiteral("无法准备Word报告内容。");return false;}
     const QString source=staging.filePath("source.html");
     if(!PrepareSource(source,html,nativeAppendix!=nullptr,resource.readAll(),visuals.readAll(),error))return false;
@@ -167,7 +170,7 @@ int IntegratedWordRenderer::RunWorker() {
         if(!input.open(stdin,QIODevice::ReadOnly))return D::Input;
         const auto received=input.readLine(128);
         const auto token=QString::fromLatin1(received.trimmed());
-        if(!QRegularExpression("^caishui-export-[A-Za-z0-9]{6}$").match(token).hasMatch())return D::Input;
+        if(!QRegularExpression("^caishui-export-(?:[0-9a-f]{32}-)?[A-Za-z0-9]{6}$").match(token).hasMatch())return D::Input;
         const QDir temp(QFileInfo(QDir::tempPath()).canonicalFilePath());
         const QFileInfo jobDirectory(temp.filePath(token));
         if(jobDirectory.canonicalFilePath()!=jobDirectory.absoluteFilePath()||!jobDirectory.isDir())return D::Input;
@@ -193,7 +196,7 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
     auto fail=[&](D::Error code){D::Record(stage,elapsed.elapsed(),code);return false;};
     auto advance=[&](D::Stage next){if(next>stage){D::Record(stage,elapsed.restart(),D::Ok);stage=next;}};
     try{
-        QTemporaryDir workspace(QDir::temp().filePath("caishui-export-XXXXXX"));
+        WordExportWorkspace workspace;
         if(!workspace.isValid())return fail(D::Storage);
         QDir job(workspace.path());
         if(!WordExportHandoff::Save(job,html,appendix,active))return fail(active()?D::Storage:D::Cancelled);
