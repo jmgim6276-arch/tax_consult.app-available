@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 1206 第三次固定 · Word 源附录完整性
+
+二次候选 a63bef19aacde37879a4dafe7aabbbcdba1b82d7 未签发。对 236 字符临时根目录做完整客户操作实测时，部分原始附录在转换前已变为错误提示，即使 Office 能正常打开，仍不足以交付。三次固定修订把 Word 前置附件解析也纳入工作目录适配。预期附录依同一输入和生成参数核对，并单独验证原表及正文；同一报告不同排版模式可能改变表和卡片的数量。
+
+[附录修复 PR #262](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/262) 固定在 7f16ba8766444ac553cdcc6df3a5c1d5f37e3970。[整合 PR #260](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/260) 的检查点为 checkpoint/20261206-desktop-1206-candidate-r3。产品版本 2.0.0.1206、更新标识 stable-bridge-1206，沿用 1201 正式启动器。正式交付及实测回执在 D 盘 CaishuiDev/batch-1206-r3，前两轮对照均保留。
+
 ## 1206 模块复测 · Word 草稿原表
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。开发与回退基线为 `a63bef19aacde37879a4dafe7aabbbcdba1b82d7`，检查点为 `checkpoint/20261206-batch-word-appendix-root`。Word 点击后在有租约的当前用户临时目录内准备原表，再冻结本次报告。附件助手启动、退出、协议或存储故障使本次 Word 生成失败，前端只提示“请重新尝试”。原始文件本来缺失、确实不受支持及无附件的原有展示规则继续生效。
