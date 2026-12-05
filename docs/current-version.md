@@ -1,5 +1,10 @@
 # 当前版本与下次续做
 
+## 2026-12-05 · Word 文档分段封装
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点和回退提交为 1204 的 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。本阶段检查点 `checkpoint/20261205-batch-word-archive`。Word 按片段生成正文，逐个写入压缩包并校验后原子保存。真实 Windows x86 写入器在受控 400 MiB 可用地址目标下完成十万格。34 幅图、792 格样件的 42 个包内部件与 1204 解压内容逐字节一致。25 项 Qt 测试均通过。下一步把独立导出进程的文件接口接入并验证整链与候选包，运行基线仍为 1204。
+
+
 ## 2026-12-04 · 2.0.0.1204「我的」页面更新
 
 [任务 #249](https://github.com/jmgim6276-arch/tax_consult.app-available/issues/249)。仅在主窗口「我的」中隐藏设备登记提示，登录页客服视图继续显示。基础提交 7b6c267f7102e9ee70d027c32c2ac52354580c5c。当前已发布基线及回退包为 stable-bridge-1201，源码 fde64bcd6d0a6ec1dc1b5563d85fdf0b32a2c7be。候选检查点为 checkpoint/20261204-my-device-hint，固定 1201 启动器与正式信任配置。下一步用该检查点构建 1204，验证两种视图、旧版完整包与受管增量更新并记录签发结果。

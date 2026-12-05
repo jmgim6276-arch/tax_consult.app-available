@@ -5,6 +5,7 @@
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QXmlStreamReader>
+#include <QTemporaryDir>
 #include <QtGui/private/qzipreader_p.h>
 #include "reportwordwriter.h"
 #include "integratedwordrenderer.h"
@@ -18,6 +19,34 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void fileWriterPublishesCompleteLargeTableAndPreservesItOnFailure(){
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path=dir.filePath(QStringLiteral("合成 报告.docx"));
+        QJsonArray row, rows;
+        for(int col=0;col<10;++col)row.append(QJsonObject{{"text",QString::number(col)}});
+        for(int i=0;i<10000;++i)rows.append(row);
+        auto snapshot=Snapshot({QJsonObject{{"kind","table"},{"rows",rows}}});
+        QString error;
+        QVERIFY2(ReportWordWriter::WriteFile(snapshot,path,error),qPrintable(error));
+        QFile saved(path);
+        QVERIFY(saved.open(QIODevice::ReadOnly));
+        const QByteArray valid=saved.readAll();
+        saved.close();
+        QBuffer buffer;
+        buffer.setData(valid);
+        QVERIFY(buffer.open(QIODevice::ReadOnly));
+        QZipReader reader(&buffer);
+        const QByteArray xml=reader.fileData("word/document.xml");
+        QCOMPARE(xml.count("<w:tc>"),100000);
+        QCOMPARE(xml.count("</w:tr>"),10000);
+        QVERIFY(xml.endsWith("</w:document>"));
+        snapshot["globalContext"]=QString(QChar(0));
+        QVERIFY(!ReportWordWriter::WriteFile(snapshot,path,error));
+        QVERIFY(saved.open(QIODevice::ReadOnly));
+        QCOMPARE(saved.readAll(),valid);
+        QCOMPARE(QDir(dir.path()).entryList(QDir::Files|QDir::Hidden),QStringList{QFileInfo(path).fileName()});
+    }
     void nineChaptersAndEditableEmptyWritingAreas(){
         auto snapshot=Snapshot({QJsonObject{{"kind","table"},{"writingArea",true},{"rows",QJsonArray{QJsonArray{QJsonObject{{"text",""}}}}}}});
         QJsonArray sections;for(int i=0;i<9;++i)sections.append(snapshot.value("sections").toArray().first());snapshot["sections"]=sections;

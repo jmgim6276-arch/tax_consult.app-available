@@ -2,3 +2,5 @@ QT += gui-private
 SOURCES += $$PWD/reportwordwriter.cpp $$PWD/integratedwordrenderer.cpp
 HEADERS += $$PWD/reportwordwriter.h $$PWD/integratedwordrenderer.h $$PWD/wordrenderjob.h $$PWD/reportappendixlayout.h
 win32: LIBS += -lversion
+HEADERS += $$PWD/reportwordarchive.h
+LIBS += -lz
