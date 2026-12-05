@@ -15,6 +15,7 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStyleOptionButton>
+#include <QTimer>
 #include <QtTest>
 #include <windows.h>
 
@@ -43,9 +44,9 @@ private:
     bool virtualWorkArea;
 };
 
-bool fullyVisible(QPushButton* button, QWidget& window)
+bool fullyVisible(QPushButton* button, QWidget& window, int inset=3)
 {
-    const QRect box=button->rect().adjusted(3,3,-3,-3);
+    const QRect box=button->rect().adjusted(inset,inset,-inset,-inset);
     if(box.isEmpty())return false;
     for(int x:{box.left(),box.center().x(),box.right()})
         for(int y:{box.top(),box.center().y(),box.bottom()})
@@ -96,6 +97,76 @@ QStringList actions(const QString& id)
     if(id=="capital-assessment")return {"capitalAssessmentCalculate","capitalAssessmentClear"};
     return {"primaryButton","smartTaxClearResult"};
 }
+}
+
+// Record the first native Qt paint after a resize, before any later queued refit.
+class VatPaintObserver : public QObject {
+public:
+    explicit VatPaintObserver(QWidget* view, const QList<QPushButton*>& buttons)
+        : viewport(view), actions(buttons) {}
+    QJsonObject first;
+    QJsonObject next;
+    QJsonObject dimensions() const {
+        QJsonArray widths;
+        for (auto* button : actions) widths.append(button->width());
+        return {{"viewportWidth",viewport->width()},{"buttonWidths",widths}};
+    }
+protected:
+    bool eventFilter(QObject*, QEvent* event) override {
+        if (first.isEmpty() && event->type()==QEvent::Paint) {
+            first=dimensions();
+            QTimer::singleShot(0,this,[this] { next=dimensions(); });
+        }
+        return false;
+    }
+private:
+    QWidget* viewport;
+    QList<QPushButton*> actions;
+};
+
+QJsonArray verifyVatResize(MainWindow& window, SmartTaxWorkspace& space, bool& passed)
+{
+    QJsonArray cases;
+    const QSize before=window.size();
+    for (const QString& id : {QString("vat-credit"),QString("vat-sales")}) {
+        space.ShowHome();
+        if (!space.OpenScenario(id)) { passed=false; return cases; }
+        auto form=space.findChild<QScrollArea*>("smartTaxFormScroll");
+        QList<QPushButton*> buttons;
+        for (const auto& name : actions(id)) {
+            auto* b=space.findChild<QPushButton*>(name);
+            if (!b) { passed=false; return cases; }
+            buttons.append(b);
+        }
+        QTest::qWait(75);
+        for (const QString& state : {QString("wide"),QString("small"),QString("back")}) {
+            VatPaintObserver observer(form->viewport(),buttons);
+            window.installEventFilter(&observer);
+            window.resize(state=="small"?QSize(565,360):QSize(1080,720));
+            window.update();
+            QTest::qWait(120);
+            window.removeEventFilter(&observer);
+            auto settled=observer.dimensions();
+            bool ok=true;
+            for (const auto& sample : {observer.first,observer.next,settled}) {
+                const int available=sample["viewportWidth"].toInt();
+                const auto widths=sample["buttonWidths"].toArray();
+                ok &= available>0 && widths.size()==buttons.size();
+                for(const auto w:widths) ok &= w.toInt()>0 && w.toInt()<=available;
+            }
+            for(auto* button:buttons) {
+                reveal(button);
+                const int painted=glyphPixels(button,button->size());
+                ok &= fullyVisible(button,window,0) && painted>0 &&
+                    painted==glyphPixels(button, button->size()+QSize(64,32));
+            }
+            cases.append(QJsonObject{{"scenario",id},{"state",state},{"first",observer.first},{"next",observer.next},{"settled",settled},
+                    {"width",window.width()},{"height",window.height()},{"fullRectAndGlyph",ok}});
+            passed &= ok;
+        }
+    }
+    window.resize(before);
+    return cases;
 }
 
 int main(int argc,char** argv)
@@ -188,7 +259,8 @@ int main(int argc,char** argv)
                 auto button=space->findChild<QPushButton*>(name);
                 if(!button || !button->isVisible())return 7;
                 if(!capital)reveal(button);
-                const bool visible=fullyVisible(button,window);
+                const bool vat=id=="vat-credit" || id=="vat-sales";
+                const bool visible=fullyVisible(button,window,vat?0:3);
                 const int ink=glyphPixels(button,button->size());
                 const int whole=glyphPixels(button,button->size()+QSize(64,32));
                 const bool enabled=button->isEnabled();
@@ -268,7 +340,8 @@ int main(int argc,char** argv)
             }
         }
     }
+    const QJsonArray vatResize=verifyVatResize(window,*space,passed);
     QFile file(output.absoluteFilePath("action-visibility.json"));
     if(file.exists() || !file.open(QIODevice::WriteOnly))return 8;
-    return file.write(QJsonDocument(QJsonObject{{"dpi",dpi},{"controlled4KWorkArea",fourK},{"host",host},{"passed",passed},{"observations",receipts}}).toJson())>0 && passed?0:1;
+    return file.write(QJsonDocument(QJsonObject{{"dpi",dpi},{"controlled4KWorkArea",fourK},{"host",host},{"passed",passed},{"observations",receipts},{"vatResize",vatResize}}).toJson())>0 && passed?0:1;
 }
