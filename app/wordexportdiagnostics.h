@@ -7,6 +7,7 @@
 #include <QStandardPaths>
 #include <QProcessEnvironment>
 #ifdef Q_OS_WIN
+#include "wordexportwindowspath.h"
 #include <qt_windows.h>
 #endif
 
@@ -33,7 +34,7 @@ inline void WriteRecord(Stage stage, qint64 elapsed, Error code) {
 #ifdef Q_OS_WIN
     // Each business window is a different process. Let Windows place this
     // entire short record at EOF in one write, without a user-space seek.
-    const QString native=QDir::toNativeSeparators(filename);
+    const QString native=WordExportWindowsPath(filename);
     HANDLE file=CreateFileW(reinterpret_cast<LPCWSTR>(native.utf16()),FILE_APPEND_DATA,
         FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
     if(file==INVALID_HANDLE_VALUE)return;

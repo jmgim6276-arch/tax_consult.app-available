@@ -120,6 +120,42 @@ private slots:
         QVERIFY(registration.acquire(QDir(reserved).filePath("late-registration.job"), true));
         registration.retire();
     }
+    void windowsLongPathsSupportJobLeasesAndDiagnostics() {
+#ifndef Q_OS_WIN
+        QSKIP("Windows extended-length paths");
+#else
+        QTemporaryDir sandbox;
+        QVERIFY(sandbox.isValid());
+        const QDir parent(sandbox.path());
+        const QString padding(qMax(1, 237 - parent.absolutePath().size()), 'p');
+        QVERIFY(parent.mkdir(padding));
+        const QString root = parent.filePath(padding);
+        QString work;
+        {
+            WordExportWorkspace owner(root);
+            QVERIFY(owner.isValid());
+            work = owner.path();
+            QVERIFY(work.size() > MAX_PATH);
+            QFile scratch(QDir(work).filePath("anonymous.tmp"));
+            QVERIFY(scratch.open(QIODevice::WriteOnly));
+        }
+        QVERIFY(!QFileInfo::exists(work));
+        QProcess writer;
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.insert("LOCALAPPDATA", root);
+        writer.setProcessEnvironment(environment);
+        writer.start(QCoreApplication::applicationFilePath(), {"--test-write-word-log", "0"});
+        QVERIFY(writer.waitForFinished(15000));
+        QCOMPARE(writer.exitCode(), 0);
+        QDir folder(QDir(root).filePath(QStringLiteral("税参谋2.0/日志/Word导出")));
+        const auto logs = folder.entryList({"*.log"}, QDir::Files);
+        QCOMPARE(logs.size(), 1);
+        QFile log(folder.filePath(logs.first()));
+        QVERIFY(log.fileName().size() > MAX_PATH);
+        QVERIFY(log.open(QIODevice::ReadOnly));
+        QCOMPARE(log.readAll().trimmed().split('\n').size(), 1200);
+#endif
+    }
     void failedRemovalRestoresOnlyTheOriginalDirectory() {
         QTemporaryDir root;
         const QString name = "caishui-export-00000000000000000000000000000000-foobar";

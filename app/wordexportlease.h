@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QFileInfo>
 #ifdef Q_OS_WIN
+#include "wordexportwindowspath.h"
 #include <windows.h>
 #else
 #include <fcntl.h>
@@ -36,7 +37,7 @@ public:
     }
     bool acquire(const QString& path, bool create) {
 #ifdef Q_OS_WIN
-        const QString native = QDir::toNativeSeparators(path);
+        const QString native = WordExportWindowsPath(path);
         handle = CreateFileW(reinterpret_cast<LPCWSTR>(native.utf16()),
                 GENERIC_READ | GENERIC_WRITE | DELETE, 0, nullptr, create ? CREATE_NEW : OPEN_EXISTING,
                 FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);

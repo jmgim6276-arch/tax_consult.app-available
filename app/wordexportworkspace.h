@@ -31,14 +31,7 @@ class WordExportWorkspace {
     static QString markerName(){return QStringLiteral(".scm-word-owner");}
     static QString ledgerName(){return QStringLiteral(".scm-word-finished-v1");}
     static QString prefix(){return QStringLiteral("caishui-export-");}
-#ifdef Q_OS_WIN
-    static QString nativePath(const QString& path){
-        const QString native=QDir::toNativeSeparators(QFileInfo(path).absoluteFilePath());
-        if(native.startsWith("\\\\?\\"))return native;
-        if(native.startsWith("\\\\"))return QStringLiteral("\\\\?\\UNC\\")+native.mid(2);
-        return QStringLiteral("\\\\?\\")+native;
-    }
-#endif
+
     // Holding the original directory open prevents its file ID from being recycled.
     // During restoration a second handle also blocks renames on Windows.
     class DirectoryIdentity {
@@ -54,7 +47,7 @@ class WordExportWorkspace {
         bool valid = false;
         DirectoryIdentity(const QString& path, bool allowRename) {
 #ifdef Q_OS_WIN
-            const QString native = nativePath(path);
+            const QString native = WordExportWindowsPath(path);
             const DWORD sharing = FILE_SHARE_READ | FILE_SHARE_WRITE | (allowRename ? FILE_SHARE_DELETE : 0);
             handle = CreateFileW(reinterpret_cast<LPCWSTR>(native.utf16()), FILE_READ_ATTRIBUTES,
                     sharing, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
@@ -127,7 +120,7 @@ class WordExportWorkspace {
     }
     static bool link(const QString& path){
 #ifdef Q_OS_WIN
-        const DWORD attrs=GetFileAttributesW(reinterpret_cast<LPCWSTR>(nativePath(path).utf16()));
+        const DWORD attrs=GetFileAttributesW(reinterpret_cast<LPCWSTR>(WordExportWindowsPath(path).utf16()));
         if(attrs!=INVALID_FILE_ATTRIBUTES)return attrs&FILE_ATTRIBUTE_REPARSE_POINT;
         const DWORD error=GetLastError();
         return error!=ERROR_FILE_NOT_FOUND && error!=ERROR_PATH_NOT_FOUND;
@@ -157,7 +150,7 @@ class WordExportWorkspace {
         if(link(path)){
 #ifdef Q_OS_WIN
             // Remove a junction/symlink itself. Never enumerate its destination.
-            const QString native=nativePath(path);
+            const QString native=WordExportWindowsPath(path);
             const auto p=reinterpret_cast<LPCWSTR>(native.utf16());
             const DWORD attributes=GetFileAttributesW(p);
             return attributes!=INVALID_FILE_ATTRIBUTES && ((attributes&FILE_ATTRIBUTE_DIRECTORY)?RemoveDirectoryW(p):DeleteFileW(p));
@@ -173,7 +166,7 @@ class WordExportWorkspace {
             return all&&QDir().rmdir(path);
         }
 #ifdef Q_OS_WIN
-        const QString native=nativePath(path);
+        const QString native=WordExportWindowsPath(path);
         const auto p=reinterpret_cast<LPCWSTR>(native.utf16());
         if (DeleteFileW(p))
             return true;
