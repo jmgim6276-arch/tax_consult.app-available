@@ -1,9 +1,30 @@
 # 当前版本与下次续做
 
+## 2026-12-05 · 2.0.0.1205 联合候选
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点与回退为 1204 源码 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。公网 v2/v3 正式渠道在本轮开始时均为 2.0.0.1204。整合检查点 `checkpoint/20261205-desktop-1205-candidate`，封包身份 `stable-bridge-1205`。正式 1201 启动器 SHA-256 为 `ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76`。下一步从本检查点构建 Windows 完整候选、复核缩放和 Word/GIF、受控升级及回滚，双签后将验收及摘要登记到任务。公网发布另等用户确认。
+
+## 2026-12-05 · GIF 播完保留画面
+
+[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。模块检查点 `checkpoint/20261205-batch-gif`。基线和回退源码均为正式 1204 的 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。通用帮助、两类说明专窗、报告按钮和财务卡片共用一次播放规则。圆环按当次百分比停帧。保留原素材、重播按钮、模板热点与教程进度条。
+
+使用 Qt 5.9 对 [GIF 回归目标](../tests/gif-playback-test.pro) 执行 qmake 和编译。将候选包的 `program/assets` 放在测试程序旁，或用 [资源暂存脚本](../packaging/stage_help_assets.py) 从对应源码准备素材。运行测试程序逐份核对原图摘要、首帧、末帧、关闭重开和交互。模块验收记录位于 D 盘本轮证据目录的 `gif/verification.xml`。完整候选待三项整合，下一步在同一集成版本复跑并校验签发清单。
+
+## 2026-12-05 · 报告中心 Word 导出独立进程
+
+[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。基于 1204 源码 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`，检查点 `checkpoint/20261205-batch-word-worker`，依赖流式 DOCX 写入及成品校验提交 `27becc5f7603fd170fdb4472e37796c7c1dbce45`。报告中心在原授权检查后交付冻结内容，由独立子进程转换、分段写包及校验。主程序检查任务和资料后在目标卷原子提交并打开成品。失败提示为「请重新尝试」。客服可从 `%LOCALAPPDATA%\税参谋2.0\日志\Word导出\YYYY-MM-DD.log` 获取阶段、耗时和错误码。
+
+本机以 32 位 Qt、实际 Edge 和匿名样件验证完整报告的 9 章、图表和原表，在受限地址空间复核 Word、HTML 及再次生成 Word。专项验证覆盖十万格、并发、工作进程异常、取消/关闭、授权变化、目录冲突及默认打开失败。证据目录为 `D:\CaishuiDev\batch-1205\evidence\word`。现行运行包为 `stable-bridge-1204`，回退源码为上述 1204 提交。下一步将本检查点与写包、DPI 和 GIF 检查点集成，对同一候选运行升级、签名及整包验收。
+
+报告中心后续检查点 `checkpoint/20261205-batch-word-transport` 基于 `97f28e62ef087febfed52de8bc0f759b2a11fa33`。Word 图表采集结果改用浏览器的 Base64 编码，早期 Edge 按三字节对齐分段编码。用同一份含 34 幅图、792 格的报告在同机交替生成六次，1204 和本实现的中位耗时分别为 15.343 秒和 14.138 秒，六份均通过 ZIP 和主文档校验。结果见 `D:\CaishuiDev\batch-1205\evidence\word-final\timing.json`。下一步用两项 Word 提交和其余模块的共同候选验收。
+
+## 2026-12-05 · 智能算税高 DPI 操作按钮
+
+[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。以已发布 1204 的 4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922 为起点和回退，模块检查点为 `checkpoint/20261205-batch-dpi`。修复出资方式评估与另外十页的按钮遮挡和文字裁切。Windows 受控 150%/300% 在宿主及模拟 4K 工作区各跑五种窗口状态，共 600 个按钮观测和 20 次出资计算/清空。其余十页验证滚动后可操作。下一步将此提交并入本批整合，在完整候选 Release 对象上重跑[发版检查](module-development-workflow.md#智能算税操作按钮的-windows-发版检查)。
+
 ## 2026-12-05 · Word 文档分段封装
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点和回退提交为 1204 的 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。本阶段检查点 `checkpoint/20261205-batch-word-archive`。Word 按片段生成正文，逐个写入压缩包并校验后原子保存。真实 Windows x86 写入器在受控 400 MiB 可用地址目标下完成十万格。34 幅图、792 格样件的 42 个包内部件与 1204 解压内容逐字节一致。25 项 Qt 测试均通过。下一步把独立导出进程的文件接口接入并验证整链与候选包，运行基线仍为 1204。
-
 
 ## 2026-12-04 · 2.0.0.1204「我的」页面更新
 

@@ -2,6 +2,7 @@
 #define TAXBURDENPANEL_H
 #include "externalhelpassets.h"
 #include "contentcatalog.h"
+#include "oncegifmovie.h"
 
 #include "smarttaxengine.h"
 #include <QCoreApplication>
@@ -10,7 +11,6 @@
 #include <QButtonGroup>
 #include <QGridLayout>
 #include <QLabel>
-#include <QMovie>
 #include <QPushButton>
 #include <QVBoxLayout>
 
@@ -106,13 +106,12 @@ public:
         const QString legacy = directory+filename;
         const QString bundled = !directory.isEmpty() && QFile::exists(legacy) ? legacy
             : ExternalHelpAssets::path(":/original-help"+filename);
-        auto movie=new QMovie(ContentCatalog::Path(abnormal?"animation-vat-abnormal":"animation-vat-burden",bundled),QByteArray(),this);
+        auto movie=new OnceGifMovie(ContentCatalog::Path(abnormal?"animation-vat-abnormal":"animation-vat-burden",bundled),this);
         movie->setObjectName("taxBurdenHelpMovie");
         setProperty("animationReady",movie->isValid());
         if(movie->isValid()) {
-            movie->jumpToFrame(0);
-            QSize size=movie->currentImage().size();size.scale(QSize(960,580),Qt::KeepAspectRatio);
-            movie->setScaledSize(size);display->setFixedSize(size);display->setMovie(movie);movie->start();
+            QSize size=movie->imageSize();size.scale(QSize(960,580),Qt::KeepAspectRatio);
+            movie->setScaledSize(size);display->setFixedSize(size);display->setMovie(movie);movie->playOrResume();
         } else display->setText(QStringLiteral("原版说明资源缺失，请使用完整运行包。"));
         auto close=new QPushButton(QStringLiteral("关闭"),this);layout->addWidget(close);
         connect(close,&QPushButton::clicked,this,&QDialog::accept);

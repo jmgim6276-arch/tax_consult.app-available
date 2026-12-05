@@ -5,12 +5,18 @@
 #include <QJsonArray>
 #include <QString>
 #include <functional>
+#include "wordexportdiagnostics.h"
 
 class IntegratedWordRenderer {
 public:
     // Discovery is explicit: Word needs a supported installed Microsoft Edge.
     // HTML never calls this path. The run owns a new profile and process tree.
     static bool Browser(QString& path, QJsonObject& identity, QString& error);
+    // The isolated worker consumes only a frozen presentation snapshot.
+    static bool IsWorker(int argc,char** argv);
+    static int RunWorker();
+    static bool Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
+                        const std::function<bool()>& active,const std::function<bool()>& mayCommit);
     static bool Build(const QString& html, QByteArray& package, QString& error,
                       const std::function<bool()>& active, QJsonObject* evidence=nullptr,
                       QJsonObject* collectedSnapshot=nullptr,const QJsonArray* nativeAppendix=nullptr);

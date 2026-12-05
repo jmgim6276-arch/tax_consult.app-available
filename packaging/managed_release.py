@@ -169,6 +169,42 @@ def check_stable_1201(config, signer, manifest, bootstrap_sha):
         raise ValueError("The release sequence must advance beyond the 1201 baseline")
 
 
+ACTION_GATE_CASES = ("144-host", "288-host", "144-4k", "288-4k")
+ACTION_GATE_PAGES = {
+    "capital-assessment", "allocation", "bonus", "business-income", "company-closure",
+    "corporate-income", "equity-structure", "internet-labor", "salary-bonus", "vat-credit", "vat-sales",
+}
+
+
+def check_action_visibility(receipt, manifest):
+    """Bind the desktop observations to the exact tested binary and source."""
+    if receipt is None:
+        raise ValueError("A stable desktop release requires its Windows action-visibility receipt")
+    data = json.loads(receipt.read_bytes())
+    shell = next(f for f in manifest["files"] if f["path"] == "program/caishui-ui-shell.exe")
+    if data["source"] != manifest["source_commit"] or data["programSha256"] != shell["sha256"]:
+        raise ValueError("DPI gate was run against a different desktop build")
+    states = {"initial", "maximized", "restored", "narrow", "short"}
+    required = {(page, state) for page in ACTION_GATE_PAGES for state in states}
+    for name in ACTION_GATE_CASES:
+        case = data["cases"][name]
+        observations = case["observations"]
+        if (case["passed"] is not True or case["controlled4KWorkArea"] != name.endswith("-4k")
+                or case["dpi"] != int(name.split("-")[0])):
+            raise ValueError("DPI gate failed: " + name)
+        if not required <= {(x["scenario"], x["state"]) for x in observations}:
+            raise ValueError("Incomplete page/state matrix: " + name)
+        capital = {(x["action"], x["state"]) for x in observations if x["scenario"] == "capital-assessment"
+                   and x["enabled"] and x["effect"] and x["mousePressed"]}
+        if not {(a, s) for a in ("capitalAssessmentCalculate", "capitalAssessmentClear") for s in states} <= capital:
+            raise ValueError("Capital assessment did not complete a compute/clear cycle: " + name)
+        for item in observations:
+            if (not item["passed"] or not item["visible"] or not item["desktopWindowHit"]
+                    or item["glyphPixels"] <= 0 or item["glyphPixels"] != item["referenceGlyphPixels"]
+                    or (item["enabled"] and not item["mousePressed"])):
+                raise ValueError("A visible action failed hit or glyph testing: " + name)
+
+
 def seal(args):
     # Verify the exact bytes we consume. No rediscovery of files from a checkout,
     # user profile, installation root or file pool is used to build the installer.
@@ -183,6 +219,8 @@ def seal(args):
         if m["schema"] != 2:
             raise ValueError("Expected managed manifest")
         check_stable_1201(config, env["key_id"], m, args.bootstrap_sha)
+        if env["key_id"] == STABLE_1201_KEY_ID and tuple(map(int, m["version"].split("."))) >= (2, 0, 0, 1205):
+            check_action_visibility(args.dpi_receipt, m)
         rid = m["release_id"]
         entries = []
         for asset in m["files"]:
@@ -215,6 +253,7 @@ def main():
     b = commands.add_parser("seal-managed")
     for n in ("payload","envelope","config","bootstrap","publisher","output"):
         b.add_argument("--"+n, type=Path, required=True)
+    b.add_argument("--dpi-receipt", type=Path, help="Windows action-visibility acceptance for this stable desktop")
     b.add_argument("--bootstrap-sha", required=True)
     args = parser.parse_args()
     (stage if args.cmd == "stage-managed" else seal)(args)

@@ -54,3 +54,44 @@ class ContinuityTests(unittest.TestCase):
         self.check(boot="a" * 64, version="2.0.0.1134", sequence=1134)
         self.write_config("https://localhost/api/v3/updates/stable/latest.json", "qa-stable")
         self.check(boot="b" * 64, signer="qa-stable")
+
+
+class WindowsActionGate(unittest.TestCase):
+    def setUp(self):
+        from managed_release import ACTION_GATE_CASES, ACTION_GATE_PAGES
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "gate.json"
+        self.manifest = {"source_commit": "a"*40, "files": [{"path":"program/caishui-ui-shell.exe","sha256":"b"*64}]}
+        self.record = {"source":"a"*40,"programSha256":"b"*64,"cases":{}}
+        for case in ACTION_GATE_CASES:
+            rows = []
+            for page in ACTION_GATE_PAGES:
+                actions = ("capitalAssessmentCalculate","capitalAssessmentClear") if page == "capital-assessment" else ("calculate",)
+                for action in actions:
+                    for state in ("initial","maximized","restored","narrow","short"):
+                        rows.append(dict(action=action,scenario=page,state=state,passed=True,enabled=True,
+                                         effect=True,mousePressed=True,glyphPixels=10,referenceGlyphPixels=10,
+                                         desktopWindowHit=True,visible=True))
+            self.record["cases"][case] = dict(dpi=int(case.split("-")[0]), controlled4KWorkArea=case.endswith("-4k"),
+                                              passed=True, observations=rows)
+    def check(self):
+        from managed_release import check_action_visibility
+        self.path.write_text(json.dumps(self.record), encoding="utf-8")
+        check_action_visibility(self.path,self.manifest)
+    def test_bound_matrix_passes(self):
+        self.check()
+    def test_previous_binary_is_rejected(self):
+        self.record["programSha256"]="c"*64
+        with self.assertRaises(ValueError):self.check()
+    def test_missing_window_state_is_rejected(self):
+        rows=self.record["cases"]["288-4k"]["observations"]
+        rows[:]=[r for r in rows if not (r["scenario"]=="allocation" and r["state"]=="restored")]
+        with self.assertRaises(ValueError):self.check()
+    def test_glyph_and_capital_click_are_required(self):
+        rows=self.record["cases"]["144-host"]["observations"]
+        button=next(r for r in rows if r["action"]=="capitalAssessmentClear")
+        button["glyphPixels"]=0
+        with self.assertRaises(ValueError):self.check()
+        button.update(glyphPixels=10,effect=False)
+        with self.assertRaises(ValueError):self.check()

@@ -1,5 +1,6 @@
 #include "externalhelpassets.h"
 #include "../contentcatalog.h"
+#include "../oncegifmovie.h"
 #include "sourceinfodialog.h"
 #include "../sourcehovertext.h"
 
@@ -11,7 +12,6 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
-#include <QMovie>
 #include <QResizeEvent>
 #include <QPushButton>
 #include <QShortcut>
@@ -106,12 +106,11 @@ SourceInfoDialog::SourceInfoDialog(const QString& sourceId, QWidget* parent) : Q
         view->setObjectName("sourceInfoAnimation");
         view->setAccessibleName(windowTitle());
         const QString path = ContentCatalog::Path("animation-source-" + name, ExternalHelpAssets::path(":/smart-tax/info/" + name + ".gif"));
-        auto movie = new QMovie(path, "gif", view);
-        if (!path.isEmpty() && movie->isValid() && movie->jumpToFrame(0)) {
-            view->originalSize = movie->currentPixmap().size();
+        auto movie = new OnceGifMovie(path, view);
+        if (!path.isEmpty() && movie->isValid()) {
+            view->originalSize = movie->imageSize();
             view->setMovie(movie);
             layout->addWidget(view, hasText ? 2 : 4);
-            const int lastFrame = movie->frameCount()-1;
             if (sourceId != "djzlcdlg") {
                 auto replay=new QPushButton(this);
                 replay->setIcon(QIcon(ExternalHelpAssets::path(":/original-help/replay.png")));
@@ -123,24 +122,12 @@ SourceInfoDialog::SourceInfoDialog(const QString& sourceId, QWidget* parent) : Q
                 replay->setToolTip(QStringLiteral("点击刷新以下示意动画"));
                 replay->hide();
                 layout->addWidget(replay,0,Qt::AlignHCenter);
-                connect(movie,&QMovie::frameChanged,replay,[movie,replay,lastFrame](int frame) {
-                    if (frame == lastFrame) {
-                        movie->setPaused(true);
-                        replay->show();
-                    }
+                connect(movie,&QMovie::frameChanged,replay,[movie,replay](int) {
+                    replay->setVisible(movie->atEnd());
                 });
-                connect(replay,&QPushButton::clicked,movie,[movie,replay] {
-                    movie->stop();
-                    replay->hide();
-                    movie->start();
-                });
+                connect(replay,&QPushButton::clicked,movie,&OnceGifMovie::replay);
             }
-            if (sourceId == "djzlcdlg") {
-                connect(movie,&QMovie::frameChanged,movie,[movie,lastFrame](int frame) {
-                    if (frame==lastFrame) movie->setPaused(true);
-                });
-            }
-            movie->start();
+            movie->playOrResume();
         } else {
             view->setText(QStringLiteral("此说明的动画暂不可用。"));
             layout->addWidget(view, hasText ? 2 : 4);

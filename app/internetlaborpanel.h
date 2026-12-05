@@ -99,7 +99,10 @@ public:
         };
         auto button = [page](const QString& name,const QString& text) {
             auto control = new QPushButton(text,page); control->setObjectName(name);
-            control->setFixedHeight(28); return control;
+            control->ensurePolished();
+            control->setMinimumWidth(control->fontMetrics().width(text)+28);
+            control->setFixedHeight(qMax(28,control->fontMetrics().height()+6));
+            return control;
         };
         for(auto it=inputs.begin();it!=inputs.end();++it) {
             it.value()->setMinimumWidth(58); it.value()->setFixedHeight(26);

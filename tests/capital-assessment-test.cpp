@@ -144,13 +144,13 @@ void CapitalAssessmentTest::errorsDraftsAndStaleReplies()
     panel->ClearButton()->click();QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(result->toPlainText().isEmpty());
     QCOMPARE(panel->Amount()->text(),QString("123456.79"));QCOMPARE(panel->Kinds()->checkedId(),8);
     auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");unit->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),0);
-    panel->CalculateButton()->click();QVERIFY(workspace->OpenScenario("loan-corporate"));
+    panel->CalculateButton()->click();QVERIFY(workspace->OpenScenario("corporate-income"));
     auto calculate=workspace->findChild<QPushButton*>("primaryButton");QVERIFY(calculate);QTRY_VERIFY(calculate->isEnabled());QVERIFY(workspace->ResultHtml().isEmpty());
     QVERIFY(!Panel(workspace));QVERIFY(unit->isVisible());QVERIFY(workspace->findChild<QPushButton*>("smartTaxBack")->isVisible());
     unit->setCurrentIndex(1);QCOMPARE(unit->currentIndex(),1);
     QVERIFY(workspace->OpenScenario("capital-assessment"));panel=Panel(workspace);QVERIFY(panel);
     QCOMPARE(unit->currentIndex(),0);QCOMPARE(panel->Amount()->text(),QString("123456.79"));QCOMPARE(panel->Kinds()->checkedId(),8);
-    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(workspace->OpenScenario("loan-corporate"));QCOMPARE(unit->currentIndex(),1);
+    QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(workspace->OpenScenario("corporate-income"));QCOMPARE(unit->currentIndex(),1);
     QVERIFY(workspace->OpenScenario("capital-assessment"));workspace->ShowHome();QVERIFY(workspace->OpenScenario("capital-assessment"));
     QCOMPARE(Panel(workspace)->Amount()->text(),QString("123456.79"));
     for(const QString other:{QString("equity-structure"),QString("annual-planning")}) {
