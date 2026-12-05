@@ -1,3 +1,4 @@
+import copy
 """Guard the public 1201 update contract without loading a signing secret."""
 import json
 import sys
@@ -75,11 +76,19 @@ class WindowsActionGate(unittest.TestCase):
                                          clickCount=1,releaseX=80,releaseY=30))
             self.record["cases"][case] = dict(dpi=int(case.split("-")[0]), controlled4KWorkArea=case.endswith("-4k"),
                                               passed=True, observations=rows)
-            frame = {"viewportWidth":282,"buttonWidths":[278,100,278,100]}
-            self.record["cases"][case]["vatResize"] = [
-                dict(scenario=page,state=state,first=dict(frame),next=dict(frame),settled=dict(frame),fullRectAndGlyph=True)
-                for page in ("vat-sales","vat-credit") for state in ("wide","small","back")
-            ]
+            states = ["open", "wide", "small", "back"] + [
+                f"viewport-{w}-font-{f}" for w in (260,282,302,320,360) for f in (0,26)]
+            self.record["cases"][case]["vatResize"] = items = []
+            for page in ("vat-sales", "vat-credit"):
+                for state in states:
+                    target, font = map(int,state.split("-")[1::2]) if state.startswith("viewport-") else (360 if state=="back" else 282,0)
+                    controls = [dict(id=action,left=0,right=w-1,originX=0,glyphPixels=30,referenceGlyphPixels=30,
+                                     visibleAreaHit=True,fontHeight=max(16,font)) for w,action in
+                                zip([target-4,100,target-4,100],ACTION_GATE_BUTTONS[page])]
+                    frame = dict(viewportWidth=target,buttonWidths=[c["right"]+1 for c in controls],controls=controls)
+                    items.append(dict(scenario=page,state=state,width=900 if state in ("wide","back") else 565,
+                                      first=copy.deepcopy(frame),next=copy.deepcopy(frame),
+                                      settled=copy.deepcopy(frame),fullRectAndGlyph=True))
 
     def test_earlier_release_dpi_receipts_remain_valid(self):
         self.manifest["sequence"] = 1206
@@ -96,6 +105,18 @@ class WindowsActionGate(unittest.TestCase):
             transition[which]["buttonWidths"] = [278, 100, 278, 100]
         transition["fullRectAndGlyph"] = False
         with self.assertRaisesRegex(ValueError, "clipped"):
+            self.check()
+
+    def test_navigating_before_layout_or_clipping_large_text_is_rejected(self):
+        items = self.record["cases"]["288-host"]["vatResize"]
+        first = next(i for i in items if i["state"] == "open")["first"]["controls"][0]
+        first.update(left=8,right=285)
+        with self.assertRaisesRegex(ValueError,"position"):
+            self.check()
+        first.update(left=0,right=277)
+        large = next(i for i in items if i["state"] == "viewport-260-font-26")["next"]["controls"][-1]
+        large["glyphPixels"] -= 1
+        with self.assertRaisesRegex(ValueError,"glyph"):
             self.check()
 
     def check(self):

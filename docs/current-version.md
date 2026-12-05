@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-06 · 增值税操作栏首开与大字显示
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。基线与回退为 `dd3c6da97b2ae6de6ef96b353dbdad5fd6564951`；模块标签 `checkpoint/20261206-vat-first-paint-1207`。正式程序包等 1207 第三轮固定和签后验收。R2 的两个增值税页首开仍有横向偏移，26px 文字在 282 视口可截断；一版布局调整在字体增高时又出现一帧重叠。紧凑空间改为左齐分行操作，长标签换行并为每行提供真实文字高度。两轮布局更新结束后才显示。Windows 四组 600 条常规检查，最高 300% 的 100 种增值税状态逐帧验证四个按钮，按下/释放门禁保留。原始失败、真实先开观察器和发版单测在 `D:\CaishuiDev\batch-1207-r3\evidence\vat-first`。下一步从 1207 新集成固定 SHA 复验整包及登录后的全部业务对象。
+
 ## 1207 二次候选 · 最后一次复制与高缩放按钮边缘
 
 首个 1207 检查点 18187413ff2057d7af81ffd2cb570a1c63fc914d 在签发前退回。Word 导出的故障注入在父进程复制途中把源文件缩到恰比已读数据多 17 字节，旧构建把不完整的 DOCX 视为成功。300% 下窄窗口也曾出现计算按钮比所在视口宽 2 个逻辑像素，文字可读、中心可点，右侧外缘依然被裁。本次补齐两处修复与针对性的验收。[PR #264](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/264)、[PR #265](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/265)。

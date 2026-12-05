@@ -183,18 +183,46 @@ ACTION_GATE_BUTTONS["internet-labor"] = (
 )
 
 
+VAT_THRESHOLDS = (260, 282, 302, 320, 360)
+VAT_CONTROLS = {"primaryButton", "smartTaxClearResult", "smartTaxDualCalculate", "smartTaxDualClear"}
+
+
 def check_vat_resize(case, name):
-    vat_items = case.get("vatResize", [])
-    required_vat = {(page, state) for page in ("vat-sales", "vat-credit") for state in ("wide", "small", "back")}
-    if len(vat_items) != len(required_vat) or {(v["scenario"], v["state"]) for v in vat_items} != required_vat:
+    items = case.get("vatResize", [])
+    required = set()
+    for page in ("vat-sales", "vat-credit"):
+        required.update((page, state) for state in ("open", "wide", "small", "back"))
+        widest = next((item["settled"]["viewportWidth"] for item in items
+                       if item["scenario"] == page and item["state"] == "back"), 0)
+        for width in VAT_THRESHOLDS:
+            if name != "288-host" or width <= widest:
+                required.update((page, f"viewport-{width}-font-{font}") for font in (0, 26))
+    if len(items) != len(required) or {(item["scenario"], item["state"]) for item in items} != required:
         raise ValueError("Missing VAT resize coverage: " + name)
-    for transition in vat_items:
-        if transition.get("fullRectAndGlyph") is not True:
+    for item in items:
+        if item.get("fullRectAndGlyph") is not True:
             raise ValueError("VAT button rectangle or text was clipped: " + name)
-        for sample in (transition["first"], transition["next"], transition["settled"]):
-            widths = sample["buttonWidths"]
-            if len(widths) != 4 or not all(0 < w <= sample["viewportWidth"] for w in widths):
+        for stage in ("first", "next", "settled"):
+            frame = item[stage]
+            widths, controls = frame["buttonWidths"], frame["controls"]
+            if (len(widths) != 4 or len(controls) != 4 or {c["id"] for c in controls} != VAT_CONTROLS
+                    or not all(0 < w <= frame["viewportWidth"] for w in widths)):
                 raise ValueError("VAT button exceeded the painted viewport: " + name)
+            for width, control in zip(widths, controls):
+                left, right, origin = control["left"], control["right"], control["originX"]
+                if (right-left+1 != width or left+origin < 0 or right+origin >= frame["viewportWidth"]
+                        or control["visibleAreaHit"] is not True or control["glyphPixels"] <= 0
+                        or control["glyphPixels"] != control["referenceGlyphPixels"]):
+                    raise ValueError("VAT first-paint position, hit or glyph was clipped: " + name)
+        if item["state"].startswith("viewport-"):
+            target, font = map(int, item["state"].split("-")[1::2])
+            last = item["settled"]
+            if last["viewportWidth"] != target or any(c["fontHeight"] < font for c in last["controls"]):
+                raise ValueError("VAT threshold or large font was not exercised: " + name)
+    for page in ("vat-sales", "vat-credit"):
+        actual = {v["state"]: v["width"] for v in items if v["scenario"] == page}
+        if name != "288-host" and min(actual["wide"], actual["back"]) <= actual["small"]:
+            raise ValueError("VAT window width transition was not exercised: " + name)
 
 
 def check_action_visibility(receipt, manifest):

@@ -17,6 +17,7 @@
 #include <QStyleOptionButton>
 #include <QTimer>
 #include <QtTest>
+#include <functional>
 #include <windows.h>
 
 namespace {
@@ -99,71 +100,148 @@ QStringList actions(const QString& id)
 }
 }
 
-// Record the first native Qt paint after a resize, before any later queued refit.
+// Observe the viewport's first actual paint, including the first navigation into
+// a VAT scenario. Rows can lie below the vertical fold. Visible portions must
+// be unobstructed and each entire button must fit the unpanned horizontal view.
 class VatPaintObserver : public QObject {
 public:
-    explicit VatPaintObserver(QWidget* view, const QList<QPushButton*>& buttons)
-        : viewport(view), actions(buttons) {}
-    QJsonObject first;
-    QJsonObject next;
+    VatPaintObserver(QWidget& window, SmartTaxWorkspace& space, QScrollArea& form, const QString& page)
+        : window(window), space(space), form(form), page(page) {}
+    QJsonObject first, next;
+
     QJsonObject dimensions() const {
-        QJsonArray widths;
-        for (auto* button : actions) widths.append(button->width());
-        return {{"viewportWidth",viewport->width()},{"buttonWidths",widths}};
+        auto viewport=form.viewport();
+        QJsonArray widths, controls;
+        bool valid=true;
+        for(const auto& name:actions(page)) {
+            auto button=space.findChild<QPushButton*>(name);
+            if(!button || !button->isVisibleTo(&window)) {valid=false; continue;}
+            const QRect rect(button->mapTo(viewport,QPoint()),button->size());
+            QRect exposed=viewport->rect();
+            // The form can itself be below the fold of the application's outer
+            // scroll area. Exclude only outer scroll folds, never sibling overlays.
+            for(auto parent=viewport->parentWidget();parent;parent=parent->parentWidget()) {
+                if(auto outer=qobject_cast<QAbstractScrollArea*>(parent)) {
+                    if(outer->viewport()!=viewport)
+                        exposed &= QRect(viewport->mapFromGlobal(outer->viewport()->mapToGlobal(QPoint())),outer->viewport()->size());
+                }
+                if(parent==&window)break;
+            }
+            const QRect visible=rect.intersected(exposed);
+            bool hit=true;
+            QJsonObject firstMiss;
+            if(!visible.isEmpty()) {
+                for(int x:{visible.left(),visible.center().x(),visible.right()})
+                    for(int y:{visible.top(),visible.center().y(),visible.bottom()})
+                    {
+                        const auto point=viewport->mapTo(&window,QPoint(x,y));
+                        auto target=window.childAt(point);
+                        if(target!=button) {
+                            hit=false;
+                            if(firstMiss.isEmpty()) {
+                                QStringList clip;
+                                for(auto a=button->parentWidget();a;a=a->parentWidget()) {
+                                    if(!a->rect().contains(a->mapFrom(&window,point)))
+                                        clip.append(QString(a->metaObject()->className())+"/"+a->objectName());
+                                    if(a==&window)break;
+                                }
+                                firstMiss={{"hit",target?QString(target->metaObject()->className())+"/"+target->objectName():"no window"},
+                                           {"windowX",point.x()},{"windowY",point.y()},{"clippedAncestors",clip.join(";")}};
+                            }
+                        }
+                    }
+            }
+            const auto ink=glyphPixels(button,button->size());
+            const auto whole=glyphPixels(button,button->size()+QSize(300,100));
+            const int origin=form.horizontalScrollBar()->value();
+            const bool fits=rect.left()+origin>=0 && rect.right()+origin<viewport->width();
+            valid &= fits && hit && ink>0 && ink==whole;
+            widths.append(rect.width());
+            controls.append(QJsonObject{{"id",name},{"left",rect.left()},{"right",rect.right()},{"top",rect.top()},
+                {"bottom",rect.bottom()},{"verticalFold",rect.bottom()<0 || rect.top()>=viewport->height()},
+                {"firstMiss",firstMiss},{"testedVisibleArea",!visible.isEmpty()},{"visibleAreaHit",hit},{"glyphPixels",ink},
+                {"referenceGlyphPixels",whole},{"fontHeight",button->fontMetrics().height()},{"originX",origin}});
+        }
+        return {{"viewportWidth",viewport->width()},{"viewportHeight",viewport->height()},
+            {"buttonWidths",widths},{"controls",controls},{"passed",valid && controls.size()==4}};
     }
 protected:
-    bool eventFilter(QObject*, QEvent* event) override {
-        if (first.isEmpty() && event->type()==QEvent::Paint) {
+    bool eventFilter(QObject*,QEvent* event) override {
+        if(first.isEmpty() && event->type()==QEvent::Paint) {
             first=dimensions();
             QTimer::singleShot(0,this,[this] { next=dimensions(); });
         }
         return false;
     }
 private:
-    QWidget* viewport;
-    QList<QPushButton*> actions;
+    QWidget& window;
+    SmartTaxWorkspace& space;
+    QScrollArea& form;
+    QString page;
 };
 
 QJsonArray verifyVatResize(MainWindow& window, SmartTaxWorkspace& space, bool& passed)
 {
     QJsonArray cases;
+    auto form=space.findChild<QScrollArea*>("smartTaxFormScroll");
     const QSize before=window.size();
-    for (const QString& id : {QString("vat-credit"),QString("vat-sales")}) {
+    for(const QString& page:{QString("vat-credit"),QString("vat-sales")}) {
         space.ShowHome();
-        if (!space.OpenScenario(id)) { passed=false; return cases; }
-        auto form=space.findChild<QScrollArea*>("smartTaxFormScroll");
-        QList<QPushButton*> buttons;
-        for (const auto& name : actions(id)) {
-            auto* b=space.findChild<QPushButton*>(name);
-            if (!b) { passed=false; return cases; }
-            buttons.append(b);
-        }
-        QTest::qWait(75);
-        for (const QString& state : {QString("wide"),QString("small"),QString("back")}) {
-            VatPaintObserver observer(form->viewport(),buttons);
-            window.installEventFilter(&observer);
-            window.resize(state=="small"?QSize(565,360):QSize(1080,720));
-            window.update();
-            QTest::qWait(120);
-            window.removeEventFilter(&observer);
-            auto settled=observer.dimensions();
-            bool ok=true;
-            for (const auto& sample : {observer.first,observer.next,settled}) {
-                const int available=sample["viewportWidth"].toInt();
-                const auto widths=sample["buttonWidths"].toArray();
-                ok &= available>0 && widths.size()==buttons.size();
-                for(const auto w:widths) ok &= w.toInt()>0 && w.toInt()<=available;
-            }
-            for(auto* button:buttons) {
+        window.resize(565,360);
+        QTest::qWait(100);
+        const auto measure=[&](const QString& state,const std::function<void()>& change,int target=0,int font=0) {
+            form->horizontalScrollBar()->setValue(0);
+            form->verticalScrollBar()->setValue(0);
+            VatPaintObserver observer(window,space,*form,page);
+            form->viewport()->installEventFilter(&observer);
+            change();
+            form->viewport()->update();
+            QTest::qWait(100);
+            form->viewport()->removeEventFilter(&observer);
+            const auto settled=observer.dimensions();
+            bool ok=observer.first["passed"].toBool() && observer.next["passed"].toBool() && settled["passed"].toBool();
+            if(target) ok &= settled["viewportWidth"].toInt()==target;
+            if(font) for(const auto& control:settled["controls"].toArray())
+                ok &= control.toObject()["fontHeight"].toInt()>=font;
+            for(const auto& name:actions(page)) {
+                auto button=space.findChild<QPushButton*>(name);
+                if(!button){ok=false;continue;}
                 reveal(button);
-                const int painted=glyphPixels(button,button->size());
+                const auto painted=glyphPixels(button,button->size());
                 ok &= fullyVisible(button,window,0) && painted>0 &&
-                    painted==glyphPixels(button, button->size()+QSize(64,32));
+                      painted==glyphPixels(button,button->size()+QSize(300,100));
             }
-            cases.append(QJsonObject{{"scenario",id},{"state",state},{"first",observer.first},{"next",observer.next},{"settled",settled},
-                    {"width",window.width()},{"height",window.height()},{"fullRectAndGlyph",ok}});
+            cases.append(QJsonObject{{"scenario",page},{"state",state},{"first",observer.first},{"next",observer.next},
+                {"settled",settled},{"targetViewport",target},{"textSize",font},{"width",window.width()},
+                {"height",window.height()},{"fullRectAndGlyph",ok}});
             passed &= ok;
+        };
+        measure("open",[&] { if(!space.OpenScenario(page))passed=false; });
+        measure("wide",[&] { window.resize(1080,720); });
+        measure("small",[&] { window.resize(565,360); });
+        measure("back",[&] { window.resize(1080,720); });
+        // A form-only constraint exercises exact thresholds even when Windows
+        // caps the native top-level width on the physical 300% host.
+        const auto minimum=form->minimumWidth(),maximum=form->maximumWidth();
+        const int largestReachable=form->viewport()->width();
+        QMap<QPushButton*,QString> original;
+        for(const auto& name:actions(page)){
+            auto button=space.findChild<QPushButton*>(name);
+            if(button)original.insert(button,button->styleSheet());
         }
+        for(int text:{0,26})for(int target:{260,282,302,320,360}) {
+            if(target>largestReachable)continue;
+            measure(QString("viewport-%1-font-%2").arg(target).arg(text),[&] {
+                if(text && target==260)for(auto it=original.begin();it!=original.end();++it){
+                    const auto css=it.value();
+                    it.key()->setStyleSheet(css.contains('{')?css+"\nQPushButton{font-size:26px;}":css+";font-size:26px;");
+                }
+                form->setFixedWidth(target+form->width()-form->viewport()->width());
+            },target,text);
+        }
+        for(auto it=original.begin();it!=original.end();++it)it.key()->setStyleSheet(it.value());
+        form->setMinimumWidth(minimum);
+        form->setMaximumWidth(maximum);
     }
     window.resize(before);
     return cases;
