@@ -6,6 +6,9 @@
 #include <QFile>
 #include <QStandardPaths>
 #include <QProcessEnvironment>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
 
 // Enumerated fields are intentional. Never pass paths, renderer messages or report data.
 namespace WordExportDiagnostics {
@@ -24,12 +27,22 @@ inline void WriteRecord(Stage stage, qint64 elapsed, Error code) {
     if(root.isEmpty())return;
     QDir dir(QDir(root).filePath(QStringLiteral("税参谋2.0/日志/Word导出")));
     if(!dir.mkpath("."))return;
-    QFile file(dir.filePath(QDate::currentDate().toString("yyyy-MM-dd")+".log"));
-    if(file.open(QIODevice::WriteOnly|QIODevice::Append)){
-        const QByteArray line=QByteArray("{\"stage\":\"")+stages[stage]+"\",\"elapsed_ms\":"
-                +QByteArray::number(qMax<qint64>(0,elapsed))+",\"error_code\":\""+codes[code]+"\"}\n";
-        file.write(line);
-    }
+    const QString filename=dir.filePath(QDate::currentDate().toString("yyyy-MM-dd")+".log");
+    const QByteArray line=QByteArray("{\"stage\":\"")+stages[stage]+"\",\"elapsed_ms\":"
+            +QByteArray::number(qMax<qint64>(0,elapsed))+",\"error_code\":\""+codes[code]+"\"}\n";
+#ifdef Q_OS_WIN
+    // Each business window is a different process. Let Windows place this
+    // entire short record at EOF in one write, without a user-space seek.
+    const QString native=QDir::toNativeSeparators(filename);
+    HANDLE file=CreateFileW(reinterpret_cast<LPCWSTR>(native.utf16()),FILE_APPEND_DATA,
+        FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+    if(file==INVALID_HANDLE_VALUE)return;
+    DWORD written=0;WriteFile(file,line.constData(),DWORD(line.size()),&written,nullptr);
+    CloseHandle(file);
+#else
+    QFile file(filename);
+    if(file.open(QIODevice::WriteOnly|QIODevice::Append))file.write(line);
+#endif
 }
 inline void Record(Stage stage,qint64 elapsed,Error code) noexcept {
     try{WriteRecord(stage,elapsed,code);}catch(...){ /* A logging failure must not close a business window. */ }

@@ -12,6 +12,8 @@
 
 ## 2026-12-05 · 报告中心 Word 导出独立进程
 
+联合复审在 1205 候选源码 `071f573dfe7bafeb3cf00927f019536ddc92301e` 发现两项问题。Edge 异常退出后有一次遗留 17 个暂存文件，多窗口同时写客服日志也会丢行。后续模块检查点 `checkpoint/20261205-batch-word-cleanup` 基于该源码，按任务确认私有目录归属、在子进程树停止后重试清理，并在下次导出补清仍被外部占用的已结束任务。Windows 各业务窗口按整行追加原有三字段诊断记录。验收使用短时锁、跨导出的持续锁、正在运行的另一任务、目录联接和多进程日志。证据位于 `D:\CaishuiDev\batch-1205\review-night\office-native`。下一步将此检查点合入 `integrate/batch-1206-review` 并用最终业务 EXE 复测，回退源码为上述 1205 提交。[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)
+
 [需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。基于 1204 源码 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`，检查点 `checkpoint/20261205-batch-word-worker`，依赖流式 DOCX 写入及成品校验提交 `27becc5f7603fd170fdb4472e37796c7c1dbce45`。报告中心在原授权检查后交付冻结内容，由独立子进程转换、分段写包及校验。主程序检查任务和资料后在目标卷原子提交并打开成品。失败提示为「请重新尝试」。客服可从 `%LOCALAPPDATA%\税参谋2.0\日志\Word导出\YYYY-MM-DD.log` 获取阶段、耗时和错误码。
 
 本机以 32 位 Qt、实际 Edge 和匿名样件验证完整报告的 9 章、图表和原表，在受限地址空间复核 Word、HTML 及再次生成 Word。专项验证覆盖十万格、并发、工作进程异常、取消/关闭、授权变化、目录冲突及默认打开失败。证据目录为 `D:\CaishuiDev\batch-1205\evidence\word`。现行运行包为 `stable-bridge-1204`，回退源码为上述 1204 提交。下一步将本检查点与写包、DPI 和 GIF 检查点集成，对同一候选运行升级、签名及整包验收。
