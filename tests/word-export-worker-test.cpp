@@ -7,6 +7,7 @@
 #include "wordexporthandoff.h"
 #include "wordexportworkspace.h"
 #include <QProcess>
+#include <cstdio>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
@@ -98,16 +99,78 @@ private slots:
         }
         const QDir temp(root.path());
         const QDir ledger(temp.filePath(".scm-word-finished-v1"));
-        QVERIFY(ledger.exists(QDir(retired).dirName()+".done"));
+          QVERIFY(ledger.exists(QDir(retired).dirName()+".job"));
         WordExportWorkspace::Reap(temp);QVERIFY(QFileInfo::exists(retired));QVERIFY(QFileInfo::exists(active.path()));
         const QString fakeName="caishui-export-00000000000000000000000000000000-foobar";
         QVERIFY(temp.mkdir(fakeName));
-        QFile misleading(ledger.filePath(fakeName+".done"));QVERIFY(misleading.open(QIODevice::WriteOnly));
+        QFile misleading(ledger.filePath(fakeName+".job"));QVERIFY(misleading.open(QIODevice::WriteOnly));
         misleading.write(fakeName.toLatin1());misleading.close();
         CloseHandle(handle);
         { WordExportWorkspace next(root.path());QVERIFY(next.isValid());QVERIFY(!QFileInfo::exists(retired)); }
         QVERIFY(temp.exists(fakeName));QVERIFY(QFileInfo::exists(active.path()));
 #endif
+    }
+    void emptyLedgerSurvivesAnOverlappingRegistration() {
+        QTemporaryDir temp;
+        const QDir root(temp.path());
+        const QString reserved = WordExportWorkspace::safeLedger(root, true);
+        QVERIFY(!reserved.isEmpty());
+        WordExportWorkspace::Reap(root);
+        WordExportLease registration;
+        QVERIFY(registration.acquire(QDir(reserved).filePath("late-registration.job"), true));
+        registration.retire();
+    }
+    void failedRemovalRestoresOnlyTheOriginalDirectory() {
+        QTemporaryDir root;
+        const QString name = "caishui-export-00000000000000000000000000000000-foobar";
+        QDir temp(root.path());
+        QVERIFY(temp.mkdir(name));
+        QDir directory(temp.filePath(name));
+        const QString marker = directory.filePath(".scm-word-owner");
+        WordExportWorkspace::DirectoryIdentity original(directory.path(), true);
+        QVERIFY(original.valid);
+        // The first rmdir lost a race to a late file after removing the old marker.
+        QFile late(directory.filePath("late.tmp"));
+        QVERIFY(late.open(QIODevice::WriteOnly));
+        late.close();
+        QVERIFY(WordExportWorkspace::restoreOwner(directory, name, original));
+        QVERIFY(WordExportWorkspace::IsManaged(directory));
+        QVERIFY(temp.rename(name, "first-incarnation"));
+        QVERIFY(temp.mkdir(name));
+        QVERIFY(!WordExportWorkspace::restoreOwner(directory, name, original));
+        QVERIFY(!QFileInfo::exists(marker));
+    }
+    void killedOwnerIsReclaimedAndAnotherLiveProcessIsPreserved() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QDir temp(root.path());
+        QProcess killed, alive;
+        auto start = [&](QProcess& process) {
+            process.start(QCoreApplication::applicationFilePath(), {"--test-own-word-dir", root.path()});
+            if (!process.waitForStarted() || !process.waitForReadyRead()) return QString();
+            return QString::fromLatin1(process.readLine().trimmed());
+        };
+        const QString firstName = start(killed);
+        const QString secondName = start(alive);
+        QVERIFY(!firstName.isEmpty() && !secondName.isEmpty() && firstName != secondName);
+        const QString first = temp.filePath(firstName);
+        const QString second = temp.filePath(secondName);
+        const auto holdsInput = [](const QString& path) { return QFileInfo::exists(QDir(path).filePath("input.u16")); };
+        QVERIFY(holdsInput(first) && holdsInput(second));
+        WordExportWorkspace::Reap(temp);
+        QVERIFY(holdsInput(first) && holdsInput(second));
+        killed.kill();
+        QVERIFY(killed.waitForFinished(5000));
+        QVERIFY(holdsInput(first));
+        { WordExportWorkspace next(root.path()); QVERIFY(next.isValid()); }
+        QVERIFY(!QFileInfo::exists(first));
+        QVERIFY(holdsInput(second));
+        QCOMPARE(alive.state(), QProcess::Running);
+        alive.write("\n");
+        alive.closeWriteChannel();
+        QVERIFY(alive.waitForFinished(5000));
+        QCOMPARE(alive.exitCode(), 0);
+        QVERIFY(!QFileInfo::exists(second));
     }
     void cleanupDoesNotTraverseWindowsJunctions(){
 #ifndef Q_OS_WIN
@@ -232,6 +295,18 @@ private slots:
 
 int main(int argc,char** argv){
     QCoreApplication app(argc,argv);
+    if (argc == 3 && app.arguments().at(1) == "--test-own-word-dir") {
+        WordExportWorkspace owner(app.arguments().at(2));
+        if (!owner.isValid()) return 1;
+        QFile input(QDir(owner.path()).filePath("input.u16"));
+        if (!input.open(QIODevice::WriteOnly) || input.write("anonymous fixture") <= 0) return 2;
+        input.close();
+        const QByteArray name = QDir(owner.path()).dirName().toLatin1();
+        std::puts(name.constData());
+        std::fflush(stdout);
+        std::getchar();
+        return 0;
+    }
     if(argc==3&&app.arguments().at(1)=="--test-write-word-log"){
         struct LogThread : QThread {
             int first=0;
