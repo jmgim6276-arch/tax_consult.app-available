@@ -6,6 +6,8 @@
 
 本机以 32 位 Qt、实际 Edge 和匿名样件验证完整报告的 9 章、图表和原表，在受限地址空间复核 Word、HTML 及再次生成 Word。专项验证覆盖十万格、并发、工作进程异常、取消/关闭、授权变化、目录冲突及默认打开失败。证据目录为 `D:\CaishuiDev\batch-1205\evidence\word`。现行运行包为 `stable-bridge-1204`，回退源码为上述 1204 提交。下一步将本检查点与写包、DPI 和 GIF 检查点集成，对同一候选运行升级、签名及整包验收。
 
+报告中心后续检查点 `checkpoint/20261205-batch-word-transport` 基于 `97f28e62ef087febfed52de8bc0f759b2a11fa33`。Word 图表采集结果改用浏览器的 Base64 编码，早期 Edge 按三字节对齐分段编码。用同一份含 34 幅图、792 格的报告在同机交替生成六次，1204 和本实现的中位耗时分别为 15.343 秒和 14.138 秒，六份均通过 ZIP 和主文档校验。结果见 `D:\CaishuiDev\batch-1205\evidence\word-final\timing.json`。下一步用两项 Word 提交和其余模块的共同候选验收。
+
 ## 2026-12-04 · 2.0.0.1204「我的」页面更新
 
 [任务 #249](https://github.com/jmgim6276-arch/tax_consult.app-available/issues/249)。仅在主窗口「我的」中隐藏设备登记提示，登录页客服视图继续显示。基础提交 7b6c267f7102e9ee70d027c32c2ac52354580c5c。当前已发布基线及回退包为 stable-bridge-1201，源码 fde64bcd6d0a6ec1dc1b5563d85fdf0b32a2c7be。候选检查点为 checkpoint/20261204-my-device-hint，固定 1201 启动器与正式信任配置。下一步用该检查点构建 1204，验证两种视图、旧版完整包与受管增量更新并记录签发结果。

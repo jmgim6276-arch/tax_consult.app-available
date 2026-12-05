@@ -64,6 +64,15 @@ private slots:
         QCOMPARE(lastLog()["stage"].toString(),QString("publish"));
         QCOMPARE(lastLog()["error_code"].toString(),QString("ok"));
     }
+    void olderEdgeBase64PreservesUnicodeAcrossChunks(){
+        QString source=html();
+        source.replace("<head>","<head><script>Object.defineProperty(Uint8Array.prototype,'toBase64',{value:undefined});</script>");
+        const QString payload=QStringLiteral("财务数据🌳").repeated(7000)+QStringLiteral("分段结束");
+        source.replace("PRIVATE-AMOUNT",payload);
+        QVERIFY(IntegratedWordRenderer::Publish(source,nullptr,destination,[]{return true;},[]{return true;}));
+        QZipReader zip(destination);
+        QVERIFY(zip.fileData("word/document.xml").contains(payload.toUtf8()));
+    }
     void twoExportsRemainIndependent(){
         struct Export : QThread {
             QString input,path;bool ok=false;
@@ -117,4 +126,3 @@ int main(int argc,char** argv){
     WordExportWorkerTest test;return QTest::qExec(&test,argc,argv);
 }
 #include "word-export-worker-test.moc"
-

@@ -2,7 +2,20 @@
     'use strict';
     const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     const finish = value => {
-        const encoded = btoa(Array.from(new TextEncoder().encode(JSON.stringify(value)), c => String.fromCharCode(c)).join(''));
+        const bytes = new TextEncoder().encode(JSON.stringify(value));
+        let encoded;
+        if (typeof bytes.toBase64 === 'function') {
+            encoded = bytes.toBase64();
+        } else {
+            // Edge 120 supports typed arrays and btoa. Multiples of three keep
+            // padding in the last chunk only and bound the argument list.
+            const chunk = 3 * 8192;
+            const parts = [];
+            for (let i = 0; i < bytes.length; i += chunk) {
+                parts.push(btoa(String.fromCharCode(...bytes.subarray(i, i + chunk))));
+            }
+            encoded = parts.join('');
+        }
         document.open();document.write('<!doctype html><html><head><meta charset="utf-8"></head><body><pre id="report-word-result">'+encoded+'</pre></body></html>');document.close();
     };
     try {
