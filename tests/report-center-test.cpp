@@ -357,8 +357,10 @@ private slots:
     void cancellationAndParameterEditDiscardResult(){
         QTemporaryDir output;MainWindow window;window.show();center(window)->click();auto* report=page(window);report->SetOutputDirectory(output.path());equity(report);
         report->findChild<QPushButton*>("integratedGenerate")->click();report->findChild<QPushButton*>("integratedCancel")->click();finish(report);
+        QCOMPARE(report->findChild<QLabel*>("integratedReportStatus")->text(),QStringLiteral("已取消生成"));
         QVERIFY(QDir(output.path()).entryList({"*.html"},QDir::Files).isEmpty());QVERIFY(opened.isEmpty());
         report->findChild<QPushButton*>("integratedGenerate")->click();report->findChild<QComboBox*>("integratedTheme")->setCurrentIndex(0);finish(report);
+        QCOMPARE(report->findChild<QLabel*>("integratedReportStatus")->text(),QStringLiteral("输入或授权已改变，本次结果作废，请重新生成。"));
         QVERIFY(QDir(output.path()).entryList({"*.html"},QDir::Files).isEmpty());QVERIFY(opened.isEmpty());
     }
     void nativeLayout(){

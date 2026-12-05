@@ -298,7 +298,7 @@ public:
     }
 };
 
-bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QString& tempDirectory, QString& error)
+bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QString& tempDirectory, qint64& expectedBytes, QString& error)
 {
     error.clear();
     if (!package.open()) { error=QStringLiteral("无法创建Word输出。"); return false; }
@@ -306,7 +306,9 @@ bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QS
     Writer writer(archive, tempDirectory);
     if (!writer.Build(snapshot, error)) return false;
     QFile check(package.fileName());
-    if (!package.flush() || !check.open(QIODevice::ReadOnly) || !archive.verify(check) || !package.seek(0)) {
+    expectedBytes=package.pos(); // Archive finish left the cursor after the central directory and its end record.
+    if (expectedBytes<=0 || !package.flush() || !check.open(QIODevice::ReadOnly) || check.size()!=expectedBytes
+            || !archive.verify(check) || !package.seek(0)) {
         error=QStringLiteral("Word文件校验失败。"); return false;
     }
     return true;
@@ -317,15 +319,29 @@ bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& pat
 {
     const QDir parent = QFileInfo(path).absoluteDir();
     QTemporaryFile package(parent.filePath(".word-zip-XXXXXX"));
-    if (!buildArchive(snapshot, package, parent.absolutePath(), error)) return false;
+    qint64 expectedBytes=0;
+    if (!buildArchive(snapshot, package, parent.absolutePath(), expectedBytes, error)) return false;
+    return SaveVerifiedPackage(package,expectedBytes,path,error);
+}
+
+bool ReportWordWriter::SaveVerifiedPackage(QIODevice& package, qint64 expectedBytes, const QString& path, QString& error)
+{
+    if (expectedBytes<=0 || package.pos()!=0 || package.size()!=expectedBytes) {
+        error=QStringLiteral("Word文件长度校验失败。");return false;
+    }
     QSaveFile result(path);
     if (!result.open(QIODevice::WriteOnly)) { error=QStringLiteral("无法保存Word文件。"); return false; }
     QByteArray buffer(65536, '\0');
-    while (!package.atEnd()) {
-        const qint64 n = package.read(buffer.data(), buffer.size());
+    qint64 copied=0;
+    while (copied<expectedBytes) {
+        const qint64 n = package.read(buffer.data(), qMin<qint64>(buffer.size(),expectedBytes-copied));
         if (n <= 0 || result.write(buffer.constData(), n) != n) {
             error=QStringLiteral("Word文件写入失败。"); return false;
         }
+        copied+=n;
+    }
+    if (package.pos()!=expectedBytes || package.size()!=expectedBytes || !package.atEnd() || result.pos()!=copied) {
+        error=QStringLiteral("Word文件长度校验失败。");return false;
     }
     if (!result.commit()) { error=QStringLiteral("Word文件保存失败。"); return false; }
     return true;
@@ -335,9 +351,10 @@ bool ReportWordWriter::Build(const QJsonObject& snapshot, QByteArray& bytes, QSt
 {
     bytes.clear();
     QTemporaryFile package;
-    if (!buildArchive(snapshot, package, QDir::tempPath(), error)) return false;
+    qint64 expectedBytes=0;
+    if (!buildArchive(snapshot, package, QDir::tempPath(), expectedBytes, error)) return false;
     bytes = package.readAll();
-    if (bytes.size() != package.size()) {
+    if (bytes.size()!=expectedBytes || package.pos()!=expectedBytes || package.size()!=expectedBytes) {
         bytes.clear(); error=QStringLiteral("Word文件读取失败。"); return false;
     }
     return true;

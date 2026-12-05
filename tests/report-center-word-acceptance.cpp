@@ -115,6 +115,8 @@ private slots:
         QDesktopServices::setUrlHandler("file",this,"missingReportHandler");
         report->findChild<QPushButton*>("integratedGenerate")->click();
         QCOMPARE(report->findChild<QLabel*>("integratedReportStatus")->text(),QStringLiteral("请重新尝试"));
+        QVERIFY(report->findChild<QPushButton*>("integratedRetryLocation")->isVisible());
+        QVERIFY(QFileInfo(path).size()>0);
         QCOMPARE(opened.size(),2);
         QDesktopServices::setUrlHandler("file",this,"capture");
         report->findChild<QPushButton*>("integratedGenerate")->click();
