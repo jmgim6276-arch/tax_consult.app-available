@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 1208 候选 · 增值税清空按钮字号与实测
+
+1207 三次候选源码为 38fe3dd00d5123591439ae335a771bebe5f209e5，签后独立复核证实两个增值税页的次级“清空结果”沿用了应用默认 10pt。在受控 Windows 150%/300% 下，主按钮的实际文字增至 20/38 屏幕像素，次级按钮仍为 12 屏幕像素。已签 1207 安装包 SHA-256 为 f9af71210bfdee4d3296b22cb53872333507202361698f6fc97c9fa6b8b8c6fb，已停止发布。历史签名和全部原始证据保留在 D:/CaishuiDev/batch-1207-r3。
+
+本次修复及验收见 [PR #269](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/269)、[PR #270](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/270)、[PR #271](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/271)、[PR #272](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/272)。新候选使用独立标识 stable-bridge-1208，版本 2.0.0.1208，检查点 checkpoint/20261206-desktop-1208-candidate。沿用正式 1201 启动器和既有公司密钥，候选工作区为 D:/CaishuiDev/batch-1208。公网此前正式版本为 1204，回退源码 4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922。验证仍须核对独立真实字号、Word 目标目录锁、实际完整及增量更新和独立复核。
+
 ## 2026-12-06 · 11 页带字按钮跨缩放复核
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点和回退为 `3f9007ccb525cf22b3db9cdc4608a1c47a1955b9`，模块检查点为 `checkpoint/20261206-action-fonts-1208`。互联网劳务的应用、两组计算/清空、月收入清空和导出共七项，经营所得与企业所得税页的查询参数、注销页的导入资产负债表共三项，均在受控 300% 下继承到了过小的字体。修订保留普通桌面的 13 像素字号。股权架构的自绘标题实测随比例绘为 18/27/52 个物理像素，保留现有实现。五组门禁逐一核对 75 个带字按钮在五种窗口状态下的实际字号及字形，并附快速应用的原生点击。正负证据在 D 盘 `CaishuiDev/batch-1208/evidence/labor-font`。下一步用完整候选的固定源码与安装文件重新核验。
