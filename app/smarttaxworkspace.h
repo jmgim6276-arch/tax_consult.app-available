@@ -154,6 +154,7 @@ private:
     void ShowCapitalReductionPanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
+    void FitVatActions(int viewportWidth);
     void BuildCapitalAssessmentPanel();
     void RestoreCapitalAssessmentPage();
     CapitalAssessmentPanel* m_capitalPanel = nullptr;

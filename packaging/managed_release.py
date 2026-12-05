@@ -183,6 +183,20 @@ ACTION_GATE_BUTTONS["internet-labor"] = (
 )
 
 
+def check_vat_resize(case, name):
+    vat_items = case.get("vatResize", [])
+    required_vat = {(page, state) for page in ("vat-sales", "vat-credit") for state in ("wide", "small", "back")}
+    if len(vat_items) != len(required_vat) or {(v["scenario"], v["state"]) for v in vat_items} != required_vat:
+        raise ValueError("Missing VAT resize coverage: " + name)
+    for transition in vat_items:
+        if transition.get("fullRectAndGlyph") is not True:
+            raise ValueError("VAT button rectangle or text was clipped: " + name)
+        for sample in (transition["first"], transition["next"], transition["settled"]):
+            widths = sample["buttonWidths"]
+            if len(widths) != 4 or not all(0 < w <= sample["viewportWidth"] for w in widths):
+                raise ValueError("VAT button exceeded the painted viewport: " + name)
+
+
 def check_action_visibility(receipt, manifest):
     """Bind the desktop observations to the exact tested binary and source."""
     if receipt is None:
@@ -199,6 +213,8 @@ def check_action_visibility(receipt, manifest):
         if (case["passed"] is not True or case["controlled4KWorkArea"] != name.endswith("-4k")
                 or case["dpi"] != int(name.split("-")[0])):
             raise ValueError("DPI gate failed: " + name)
+        if manifest["sequence"] >= 1207:
+            check_vat_resize(case, name)
         observed = {(x["scenario"], x["state"], x["action"]) for x in observations}
         if observed != required or len(observations) != len(required):
             raise ValueError("Incomplete or duplicate page/state/action matrix: " + name)

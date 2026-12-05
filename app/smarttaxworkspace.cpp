@@ -1102,6 +1102,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_formScroll->setWidgetResizable(true);
     m_formScroll->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Ignored);
     m_formScroll->setWidget(formContents);
+    m_formScroll->viewport()->installEventFilter(this);
     inputLayout->addWidget(m_formScroll,1);
     m_actionRowHost=new QWidget(inputPanel);
     m_actionRowHost->setObjectName("smartTaxActionHost");
@@ -1965,6 +1966,16 @@ static int ActionTextWidth(QPushButton* button)
     return qMax(button->sizeHint().width(),button->fontMetrics().width(button->text())+padding+4);
 }
 
+void SmartTaxWorkspace::FitVatActions(int viewportWidth)
+{
+    // The viewport already excludes the real scrollbars, including at fractional DPI.
+    // Keep the whole button inside it when reached, without counting the scrollbar twice.
+    const int available = qMax(1, viewportWidth - 4);
+    for (auto* button : {m_calculate, m_dualCalculate}) {
+        if (button) button->setFixedWidth(qMin(available, qMax(302, ActionTextWidth(button))));
+    }
+}
+
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel)return;
@@ -2115,13 +2126,7 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         // Keep both invoice sections reachable inside the available viewport.
         const int margin=qBound(0,(m_detail->width()-820)/2,99);
         m_bodyLead->setFixedWidth(margin);m_bodyTrail->setFixedWidth(margin);
-        const int scrollbarExtent=m_formScroll->style()->pixelMetric(QStyle::PM_ScrollBarExtent,nullptr,m_formScroll);
-        const int available=m_formScroll->contentsRect().width()-scrollbarExtent-4;
-        for(auto button:{m_calculate,m_dualCalculate}) {
-            if(!button)continue;
-            const int textWidth=ActionTextWidth(button);
-            button->setFixedWidth(qBound(textWidth,available,qMax(302,textWidth)));
-        }
+        FitVatActions(m_formScroll->viewport()->width());
         m_clearResult->setFixedWidth(qMax(100,ActionTextWidth(m_clearResult)));
         m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
@@ -2208,6 +2213,11 @@ void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
 
 bool SmartTaxWorkspace::eventFilter(QObject* watched, QEvent* event)
 {
+    if (event->type() == QEvent::Resize && m_formScroll && watched == m_formScroll->viewport()) {
+        const auto id = CurrentScenario().id;
+        if (id == "vat-credit" || id == "vat-sales")
+            FitVatActions(static_cast<QResizeEvent*>(event)->size().width());
+    }
     if(watched==m_result && event->type()==QEvent::Resize && CurrentScenario().id=="people-planning")
         QTimer::singleShot(0,this,[this](){UpdatePeopleResultGeometry();});
     if(watched==m_detail && event->type()==QEvent::Resize) {

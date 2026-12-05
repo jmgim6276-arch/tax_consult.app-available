@@ -62,7 +62,7 @@ class WindowsActionGate(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "gate.json"
-        self.manifest = {"source_commit": "a"*40, "files": [{"path":"program/caishui-ui-shell.exe","sha256":"b"*64}]}
+        self.manifest = {"sequence":1207,"source_commit": "a"*40, "files": [{"path":"program/caishui-ui-shell.exe","sha256":"b"*64}]}
         self.record = {"source":"a"*40,"programSha256":"b"*64,"cases":{}}
         for case in ACTION_GATE_CASES:
             rows = []
@@ -75,6 +75,29 @@ class WindowsActionGate(unittest.TestCase):
                                          clickCount=1,releaseX=80,releaseY=30))
             self.record["cases"][case] = dict(dpi=int(case.split("-")[0]), controlled4KWorkArea=case.endswith("-4k"),
                                               passed=True, observations=rows)
+            frame = {"viewportWidth":282,"buttonWidths":[278,100,278,100]}
+            self.record["cases"][case]["vatResize"] = [
+                dict(scenario=page,state=state,first=dict(frame),next=dict(frame),settled=dict(frame),fullRectAndGlyph=True)
+                for page in ("vat-sales","vat-credit") for state in ("wide","small","back")
+            ]
+
+    def test_earlier_release_dpi_receipts_remain_valid(self):
+        self.manifest["sequence"] = 1206
+        for case in self.record["cases"].values():
+            del case["vatResize"]
+        self.check()
+
+    def test_vat_first_frame_or_outer_edge_clipping_is_rejected(self):
+        transition = self.record["cases"]["288-host"]["vatResize"][1]
+        for which in ("first", "next", "settled"):
+            transition[which]["buttonWidths"] = [284, 100, 284, 100]
+            with self.assertRaisesRegex(ValueError, "exceeded"):
+                self.check()
+            transition[which]["buttonWidths"] = [278, 100, 278, 100]
+        transition["fullRectAndGlyph"] = False
+        with self.assertRaisesRegex(ValueError, "clipped"):
+            self.check()
+
     def check(self):
         from managed_release import check_action_visibility
         self.path.write_text(json.dumps(self.record), encoding="utf-8")
