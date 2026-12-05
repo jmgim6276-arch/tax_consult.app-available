@@ -8,6 +8,9 @@
 #include "analysisreview.h"
 #include "integratedwordrenderer.h"
 #include "wordexporthandoff.h"
+#include "wordexportworkspace.h"
+#include "wordrenderjob.h"
+#include "wordrenderlocation.h"
 #include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -22,6 +25,7 @@
 #ifdef CAISHUI_BUSINESS_ENGINE
 #include "legacybusinessanalysisadapter.h"
 #include "businessworkbookreader.h"
+#include "pdfiumfinancialworkbookreader.h"
 #include "closurebalanceimport.h"
 #include "historicalinvoicerenderer.h"
 #include "invoiceimportcontroller.h"
@@ -116,11 +120,20 @@ class IntegratedReportGenerator {
         process.kill(); process.waitForFinished(1000);
     }
     static bool ReadAppendix(const IntegratedReportRequest& request, const IntegratedReportDraft& draft,
-                         const std::shared_ptr<std::atomic<bool>>& cancelled, const QString& path, const QString& company, QString& html, QJsonArray& nativeBlocks, QString& error) {
-        QTemporaryDir staging;
-        QFile resource(":/report-center/appendix.py"), script(staging.filePath("appendix.py"));
-        if (!staging.isValid() || !resource.open(QIODevice::ReadOnly) || !script.open(QIODevice::WriteOnly)
-                || script.write(resource.readAll()) <= 0) { error = QStringLiteral("综合报告附件组件缺失。"); return false; }
+                         const std::shared_ptr<std::atomic<bool>>& cancelled, const QString& path, const QString& company,
+                         const QProcessEnvironment& environment, QString& html, QJsonArray& nativeBlocks,
+                         QString& error, bool& infrastructureFailure) {
+        const bool word = request.format == "docx";
+        infrastructureFailure = word;
+        // Word uses a leased directory even while building the source draft. The packaged
+        // Python cannot open a long script path, irrespective of its own TEMP setting.
+        std::unique_ptr<QTemporaryDir> htmlStage;
+        if (!word) htmlStage.reset(new QTemporaryDir);
+        const QString root = word ? environment.value("TEMP") : htmlStage->path();
+        QFile resource(":/report-center/appendix.py"), script(QDir(root).filePath("appendix.py"));
+        if (root.isEmpty() || (!word && !htmlStage->isValid()) || !resource.open(QIODevice::ReadOnly)
+                || !script.open(QIODevice::WriteOnly) || script.write(resource.readAll()) != resource.size()
+                || !script.flush()) { error = QStringLiteral("综合报告附件组件缺失。"); return false; }
         script.close();
         const QDir runtime(request.runtimeRoot);
         const QString python = runtime.filePath("runtime/python/python.exe");
@@ -134,26 +147,39 @@ class IntegratedReportGenerator {
         const QJsonObject input{{"requestId",id},{"parser",parser},{"path",path},{"invoiceProjection",invoice},
             {"company",company},{"hideCompany",request.hideCompany},{"includeNative",request.format=="docx"}};
         QProcess process;
+        std::unique_ptr<WordRenderJob> tree;
+        if (word) {
+            process.setProcessEnvironment(environment);
+            process.setWorkingDirectory(root);
+            tree.reset(new WordRenderJob(process));
+            if (!tree->Prepare(error)) return false;
+        }
         process.start(python,{"-I","-B","-S",script.fileName()});
         if (!process.waitForStarted(5000)) { error = QStringLiteral("无法启动附件组件。"); return false; }
+        if (tree && !tree->AttachAndResume(error)) return false;
         process.write(QJsonDocument(input).toJson(QJsonDocument::Compact) + '\n'); process.closeWriteChannel();
         QElapsedTimer timer; timer.start(); QByteArray bytes;
         while (process.state() != QProcess::NotRunning) {
             process.waitForFinished(100); bytes += process.readAllStandardOutput(); process.readAllStandardError();
             if (!Active(request,draft,cancelled) || timer.elapsed()>90000 || bytes.size()>128*1024*1024) {
-                StopProcess(process); error = QStringLiteral("附件已取消、超时或输出超过上限。"); return false;
+                if (tree) tree->Stop(); else StopProcess(process);
+                error = QStringLiteral("附件已取消、超时或输出超过上限。"); return false;
             }
         }
         bytes += process.readAllStandardOutput();
         const QJsonObject result = QJsonDocument::fromJson(bytes).object();
         if (process.exitStatus()!=QProcess::NormalExit || process.exitCode()!=0 || result.value("status").toString()!="ok" || result.value("requestId").toString()!=id) {
+            if (process.exitStatus()==QProcess::NormalExit && process.exitCode()==1 &&
+                    result.value("requestId").toString()==id && result.value("failureKind").toString()=="source")
+                infrastructureFailure=false;
             error = result.value("message").toString(QStringLiteral("附件生成失败。")); return false;
         }
         html = result.value("html").toString();
         if(request.format=="docx"){
-            if(!result.value("nativeBlocks").isArray()){error=QStringLiteral("附件原表模型缺失，未使用HTML转写替代。");return false;}
+            if(result.value("nativeBlocks").toArray().isEmpty()){error=QStringLiteral("附件原表模型缺失，未使用HTML转写替代。");return false;}
             nativeBlocks=result.value("nativeBlocks").toArray();
         }
+        if (!html.isEmpty()) infrastructureFailure=false;
         return !html.isEmpty();
     }
 #ifdef CAISHUI_BUSINESS_ENGINE
@@ -223,7 +249,8 @@ public:
             && !invoice.contains(QStringLiteral("未识别"));
     }
     static IntegratedReportDraft Build(const IntegratedReportRequest& request,
-            const std::shared_ptr<std::atomic<bool>>& cancelled = {}, const std::function<void(int)>& progress = {}) {
+            const std::shared_ptr<std::atomic<bool>>& cancelled = {}, const std::function<void(int)>& progress = {},
+            WordExportDiagnostics::Error* prepareError=nullptr) {
         IntegratedReportDraft draft; draft.authorizationRevision = request.authorizationRevision;
         draft.authorizationIdentity=request.authorization;draft.inputToken=RequestToken(request);
         draft.hideCompany=request.hideCompany;
@@ -455,6 +482,9 @@ public:
         if(request.attachments.isEmpty()){for(const QString& path:request.financialFiles+request.invoiceFiles)if(!path.isEmpty()&&!allFiles.contains(path))allFiles<<path;}
         else for(const auto& item:request.attachments)if(!item.path.isEmpty()&&!allFiles.contains(item.path))allFiles<<item.path;
         int goodFiles=0,failedFiles=0;
+        std::unique_ptr<WordRenderLocation> wordLocation;
+        std::unique_ptr<WordExportWorkspace> wordWorkspace;
+        QProcessEnvironment wordEnvironment;
         for(int fileIndex=0;fileIndex<allFiles.size();++fileIndex){
             if(!Active(request,draft,cancelled)){draft.error=QStringLiteral("附件读取已取消或授权失效。");return draft;}
             const QString path=allFiles[fileIndex];
@@ -466,13 +496,28 @@ public:
                 appendix.nativeWordBlocks.append(QJsonObject{{"kind","heading"},{"level",2},{"text",name},{"anchor",""}});
                 appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",role}});
             }
-            QString content,error;QJsonArray nativeContent;bool ok=false;
+            if (request.format=="docx" && !wordWorkspace && draft.checkedFiles.contains(path) && !unavailable.contains(path)) {
+                wordLocation.reset(new WordRenderLocation);
+                if (!wordLocation->path().isEmpty()) {
+                    for (const auto& previous : wordLocation->alternateCleanupRoots()) WordExportWorkspace::Reap(QDir(previous));
+                    wordWorkspace.reset(new WordExportWorkspace(wordLocation->path()));
+                }
+                if (!wordWorkspace || !wordWorkspace->isValid()) {
+                    if (prepareError) *prepareError=WordExportDiagnostics::Storage;
+                    draft.error=WordExportDiagnostics::RetryMessage();
+                    return draft;
+                }
+                wordEnvironment=QProcessEnvironment::systemEnvironment();
+                wordEnvironment.insert("TEMP",wordWorkspace->path());
+                wordEnvironment.insert("TMP",wordWorkspace->path());
+            }
+            QString content,error;QJsonArray nativeContent;bool ok=false,infrastructureFailure=false;
             if(!draft.checkedFiles.contains(path))error=QStringLiteral("未获资料所属模块授权，未读取此文件。");
             else if(unavailable.contains(path))error=unavailable.value(path);
             else if(QFileInfo(path).suffix().compare("pdf",Qt::CaseInsensitive)==0){
 #ifdef CAISHUI_BUSINESS_ENGINE
-                BusinessWorkbookReader reader;FinancialWorkbook workbook;
-                if(reader.Read(path,workbook,error)){
+                PdfiumFinancialWorkbookReader reader;FinancialWorkbook workbook;
+                if(reader.Read(path,workbook,error,wordEnvironment,infrastructureFailure)){
                     content.clear();
                     for(int sheetIndex=0;sheetIndex<workbook.SheetCount();++sheetIndex){
                         const auto* sheet=workbook.SheetAt(sheetIndex);
@@ -506,7 +551,12 @@ public:
 #else
                 error=QStringLiteral("当前UI壳未启用PDF资料读取。");
 #endif
-            }else ok=ReadAppendix(request,draft,cancelled,path,company,content,nativeContent,error);
+            }else ok=ReadAppendix(request,draft,cancelled,path,company,wordEnvironment,content,nativeContent,error,infrastructureFailure);
+            if (request.format=="docx" && infrastructureFailure) {
+                if (prepareError) *prepareError=WordExportDiagnostics::Conversion;
+                draft.error=WordExportDiagnostics::RetryMessage();
+                return draft;
+            }
             if(ok){attachment+=content;++goodFiles;if(request.format=="docx")for(const auto& block:nativeContent)appendix.nativeWordBlocks.append(block);}
             else{attachment+="<p class='source-error'>"+error.toHtmlEscaped()+"</p>";++failedFiles;if(request.format=="docx")appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",error}});}
             attachment+="</section>";

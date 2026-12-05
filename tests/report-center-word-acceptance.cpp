@@ -59,6 +59,9 @@ private slots:
         QCOMPARE(chapterCount,9);QVERIFY(htmlBytes.contains(QStringLiteral("购买方名称").toUtf8()));
         QVERIFY(!htmlBytes.contains(QStringLiteral("原行列范围").toUtf8()));
         QString frozenWordHtml;QJsonArray frozenAppendix;
+        // Limit the stress condition to this isolated acceptance process and the actual Word click.
+        const auto originalTemp=qgetenv("TEMP"), originalTmp=qgetenv("TMP"), wordTemp=qgetenv("SYY_ACCEPTANCE_WORD_TEMP");
+        if (!wordTemp.isEmpty()) {qputenv("TEMP",wordTemp);qputenv("TMP",wordTemp);}
         report->findChild<QRadioButton*>("integratedFormatWord")->setChecked(true);report->findChild<QPushButton*>("integratedGenerate")->click();QElapsedTimer timer;timer.start();
         while(timer.elapsed()<180000){
             QTest::qWait(30);
@@ -69,6 +72,7 @@ private slots:
             if(!report->property("reportCenterBusy").toBool()&&!window.findChild<QMessageBox*>("integratedPeriodConfirmation"))break;
         }
         QVERIFY2(!report->property("reportCenterBusy").toBool(),"UI worker timeout");
+        if (!wordTemp.isEmpty()) {qputenv("TEMP",originalTemp);qputenv("TMP",originalTmp);}
         const QString status=report->findChild<QLabel*>("integratedReportStatus")->text();QVERIFY2(opened.size()==2,qPrintable(status));
         const QString path=opened.last().toLocalFile();QVERIFY(path.endsWith(".docx"));QZipReader zip(path);const QByteArray xml=zip.fileData("word/document.xml");
         QVERIFY(xml.contains(" TOC "));QCOMPARE(xml.count("w:pStyle w:val=\"Heading1\""),9);
@@ -94,7 +98,10 @@ private slots:
         const int appendixStart=xml.lastIndexOf("<w:pStyle w:val=\"Heading1\"",exchangeStart-1);QVERIFY(appendixStart>=0);
         QCOMPARE(xml.mid(appendixStart,exchangeStart-appendixStart).count("<w:tbl>"),expectedSourceTables); // No horizontal duplication.
         QCOMPARE(xml.mid(exchangeStart).count("<w:tbl>"),2);QVERIFY(xml.contains(QStringLiteral("交流内容留存").toUtf8()));
-        if(!pdfInput&&customInput.isEmpty())QCOMPARE(expectedSourceTables,4);
+        if(customInput.isEmpty()){
+            for (const auto& block:frozenAppendix) QVERIFY(block.toObject().value("text").toString()!=QStringLiteral("附件生成失败。"));
+            if (!pdfInput) {QCOMPARE(frozenAppendix.size(),14);QCOMPARE(expectedSourceTables,4);}
+        }
         QList<int> tableColumns;QXmlStreamReader reader(xml);int columns=0;
         while(!reader.atEnd()){reader.readNext();if(reader.isStartElement()&&reader.name()=="tbl")columns=0;
             if(reader.isStartElement()&&reader.name()=="gridCol")++columns;

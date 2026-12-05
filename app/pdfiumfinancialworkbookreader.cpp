@@ -7,6 +7,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include "wordrenderjob.h"
+#include <memory>
 #include <QRegExp>
 #include <QUuid>
 #include <QVector>
@@ -555,6 +557,15 @@ bool PdfiumFinancialWorkbookReader::Read(const QString& filePath,
                                          FinancialWorkbook& workbook,
                                          QString& errorMessage)
 {
+    bool infrastructureFailure=false;
+    return Read(filePath,workbook,errorMessage,QProcessEnvironment(),infrastructureFailure);
+}
+
+bool PdfiumFinancialWorkbookReader::Read(const QString& filePath, FinancialWorkbook& workbook,
+                                         QString& errorMessage, const QProcessEnvironment& environment,
+                                         bool& infrastructureFailure)
+{
+    infrastructureFailure=true;
     workbook = FinancialWorkbook();
     errorMessage.clear();
 
@@ -575,6 +586,13 @@ bool PdfiumFinancialWorkbookReader::Read(const QString& filePath,
     const QByteArray requestBytes = QJsonDocument(request).toJson(QJsonDocument::Compact) + '\n';
 
     QProcess process;
+    std::unique_ptr<WordRenderJob> tree;
+    if (!environment.isEmpty()) {
+        process.setProcessEnvironment(environment);
+        process.setWorkingDirectory(environment.value("TEMP"));
+        tree.reset(new WordRenderJob(process));
+        if (!tree->Prepare(errorMessage)) return false;
+    }
     process.setProgram(parserPath);
     process.setProcessChannelMode(QProcess::SeparateChannels);
     process.start(QIODevice::ReadWrite);
@@ -583,6 +601,7 @@ bool PdfiumFinancialWorkbookReader::Read(const QString& filePath,
         errorMessage = QStringLiteral("PDF 解析组件无法启动");
         return false;
     }
+    if (tree && !tree->AttachAndResume(errorMessage)) return false;
     process.write(requestBytes);
     process.closeWriteChannel();
 
@@ -633,10 +652,12 @@ bool PdfiumFinancialWorkbookReader::Read(const QString& filePath,
     }
     if (response.value(QStringLiteral("status")).toString() != QStringLiteral("ok"))
     {
+        infrastructureFailure=response.value(QStringLiteral("status")).toString()!=QStringLiteral("error");
         errorMessage = SafeParserError(response, QStringLiteral("PDF 解析失败"));
         return false;
     }
 
+    infrastructureFailure=false;
     const QJsonArray pages = response.value(QStringLiteral("document"))
         .toObject().value(QStringLiteral("pages")).toArray();
     if (pages.isEmpty() || pages.count() > kMaximumPages)

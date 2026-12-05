@@ -80,6 +80,7 @@ public:
     std::atomic<int> phase{0};
     bool publishing=false, published=false, confirmed=false;
     bool savePreflightFailure=false;
+    WordExportDiagnostics::Error prepareError=WordExportDiagnostics::Input;
     explicit IntegratedReportTask(QObject* parent) : QThread(parent) {}
 protected:
     void run() override {
@@ -88,7 +89,7 @@ protected:
         try{
             RunTask();
             if(!publishing&&!draft.error.isEmpty())
-                WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),savePreflightFailure?WordExportDiagnostics::Storage:WordExportDiagnostics::Input);
+                WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),savePreflightFailure?WordExportDiagnostics::Storage:prepareError);
         }catch(const std::bad_alloc&){
             WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),WordExportDiagnostics::Memory);
             draft.error=error=WordExportDiagnostics::RetryMessage();
@@ -106,7 +107,7 @@ protected:
                     savePreflightFailure=true;draft.error=QStringLiteral("报告保存位置不可写，请更换保存位置后重试。");return;
                 }
             }
-            draft=IntegratedReportGenerator::Build(request,cancelled,[this](int value){phase.store(value);});
+            draft=IntegratedReportGenerator::Build(request,cancelled,[this](int value){phase.store(value);},&prepareError);
         }
     }
 };

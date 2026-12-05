@@ -106,6 +106,36 @@ private slots:
             QVERIFY(!IntegratedReportGenerator::Publish(changed,draft,output.filePath("stale.html"),{},error,true));
         }
     }
+    void wordDistinguishesUnavailableSourceFromBrokenComponent(){
+        QTemporaryDir files;
+        QVERIFY(files.isValid());
+        auto request=Request(false);
+        request.format="docx";
+        request.includeFinancial=request.includeTax=request.includeInvoices=request.includeClosure=false;
+        const auto noSource=Build(request);
+        QVERIFY2(noSource.error.isEmpty(),qPrintable(noSource.error));
+        for (const auto& section:noSource.sections) QVERIFY(section.id!="appendix");
+        IntegratedReportAttachment attachment;
+        attachment.path=files.filePath("original.xlsx");
+        attachment.name="original.xlsx";
+        attachment.module="financial-statements";
+        request.attachments.append(attachment);
+        const auto missing=Build(request);
+        QVERIFY2(missing.error.isEmpty(),qPrintable(missing.error));
+        QCOMPARE(Section(missing,"appendix").status,QString("error"));
+        QFile invalid(attachment.path);
+        QVERIFY(invalid.open(QIODevice::WriteOnly));
+        QCOMPARE(invalid.write("invalid workbook"),qint64(16));invalid.close();
+        const auto badSource=Build(request);
+        QVERIFY2(badSource.error.isEmpty(),qPrintable(badSource.error));
+        QCOMPARE(Section(badSource,"appendix").status,QString("error"));
+        request.runtimeRoot=files.path(); // The packaged Python is missing.
+        auto error=WordExportDiagnostics::Ok;
+        const auto badComponent=IntegratedReportGenerator::Build(request,{},Seed,&error);
+        QCOMPARE(badComponent.error,WordExportDiagnostics::RetryMessage());
+        QVERIFY(badComponent.document.isEmpty());
+        QCOMPARE(error,WordExportDiagnostics::Conversion);
+    }
     void attachmentsSurviveAllGroupsDisabled(){
         auto request=Request(false);request.includeFinancial=request.includeTax=request.includeInvoices=request.includeClosure=request.includeEquity=false;
         IntegratedReportAttachment item;item.path=Path(QStringLiteral("财报.xlsx"));item.module="financial-statements";request.attachments<<item;
