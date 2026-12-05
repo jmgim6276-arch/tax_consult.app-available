@@ -1,3 +1,3 @@
 # Single display/build/installer version. Increase for every distributed build.
-CAISHUI_RELEASE_VERSION = 2.0.0.1206
+CAISHUI_RELEASE_VERSION = 2.0.0.1207
 CAISHUI_RELEASE_CHANNEL = test

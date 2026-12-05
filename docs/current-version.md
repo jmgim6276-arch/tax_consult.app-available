@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 1207 候选 · 主动取消 Word 导出
+
+2.0.0.1206 的签名安装包已归档，源码为 `c2a5ee607169ea92a8fc9c0fa3e5ed5fc480c693`，没有向正式客户发布。验收从报告中心实际点击取消时发现，任务虽已退出，界面却把用户的操作误报为输入或授权变更。[修订 PR #263](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/263) 区分主动取消与失效任务，核验 Word 文件复制完整性。此前复核的 GIF 跳帧、界面缩放与 Word 长路径均需在本次固定构建上重新验证。
+
+本次产品版本为 `2.0.0.1207`，更新标识为 `stable-bridge-1207`，沿用 1201 正式启动器与既有公司 Ed25519 签发身份。候选检查点为 `checkpoint/20261206-desktop-1207-candidate`，回退来源为当前发布的 1204（`4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`）。构建、实测和交付记录在 D 盘 CaishuiDev/batch-1207。放行后记录公网 v2/v3 及两条真实增量结果。
+
 ## 1207 模块复测 · Word 取消、保存与打开
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点及源码回退均为 `c2a5ee607169ea92a8fc9c0fa3e5ed5fc480c693`，带注解检查点为 `checkpoint/20261206-word-cancel-and-copy`。主动取消生成后只显示“已取消生成”。参数或授权变化仍使结果失效，实际 Word 故障仅提示“请重新尝试”。若保存已原子提交，稍后到达的取消点击不会把已生成的报告标作取消。
