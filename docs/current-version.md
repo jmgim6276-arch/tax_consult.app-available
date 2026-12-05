@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 1206 二次固定 · Word 渲染临时路径
+
+首轮 1206 源码 5735777ccc451641a294c2ac3deaba018bb399c6 进入实机验收后退回，未签发。Word 在同一份有效样件、200 或 236 字符的 Windows 临时根目录上曾无法生成。首轮解决了长路径下任务登记和客服日志写入；二次修订同时处理 Edge 的页面和私有配置路径。此前线上基线为 2.0.0.1204。首轮证据、候选和检查点分别保留。
+
+[修订 PR #261](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/261) 固定在 937cba3d21df415dcae85abae5bfe07cb63b4585。[整合 PR #260](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/260) 使用注解检查点 checkpoint/20261205-desktop-1206-candidate-r2。候选产品版本 2.0.0.1206、更新标识 stable-bridge-1206，沿用 1201 正式启动器。整套构建、实机、签名、复审及交付回执分别归档在 D 盘 CaishuiDev/batch-1206-r2。客户可见版本以发布后独立核对的公网接口为准。
+
 ## 2026-12-05 · 1206 整合候选
 
 [复核任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。1205 候选的正式发布已退回。客户当前在 1204 时，回退源码为 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。新候选检查点为 `checkpoint/20261205-desktop-1206-candidate`，更新标识 `stable-bridge-1206`。继续使用已经分发的正式 1201 启动器及其 Ed25519 信任配置。
