@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFile>
 #include <QElapsedTimer>
+#include <QFontInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QListWidget>
@@ -157,12 +158,13 @@ public:
             const auto whole=glyphPixels(button,button->size()+QSize(300,100));
             const int origin=form.horizontalScrollBar()->value();
             const bool fits=rect.left()+origin>=0 && rect.right()+origin<viewport->width();
-            valid &= fits && hit && ink>0 && ink==whole;
+            const int fontPixels=QFontInfo(button->font()).pixelSize();
+            valid &= fits && hit && ink>0 && ink==whole && fontPixels>=13 && button->fontMetrics().height()>=13;
             widths.append(rect.width());
             controls.append(QJsonObject{{"id",name},{"left",rect.left()},{"right",rect.right()},{"top",rect.top()},
                 {"bottom",rect.bottom()},{"verticalFold",rect.bottom()<0 || rect.top()>=viewport->height()},
                 {"firstMiss",firstMiss},{"testedVisibleArea",!visible.isEmpty()},{"visibleAreaHit",hit},{"glyphPixels",ink},
-                {"referenceGlyphPixels",whole},{"fontHeight",button->fontMetrics().height()},{"originX",origin}});
+                {"referenceGlyphPixels",whole},{"fontHeight",button->fontMetrics().height()},{"resolvedFontPixels",fontPixels},{"originX",origin}});
         }
         return {{"viewportWidth",viewport->width()},{"viewportHeight",viewport->height()},
             {"buttonWidths",widths},{"controls",controls},{"passed",valid && controls.size()==4}};
@@ -329,7 +331,7 @@ int main(int argc,char** argv)
     HDESK desktop=CreateDesktopW(deskName.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
     if(!desktop || !SetThreadDesktop(desktop))return 10;
     const int dpi=QByteArray(argv[1]).toInt();
-    if(dpi!=144 && dpi!=288)return 2;
+    if(dpi!=96 && dpi!=144 && dpi!=288)return 2;
     auto monitor=NativeDisplayProbe::Read();
     const auto host=NativeDisplayProbe::ToJson(monitor);
     for(auto& screen:monitor.monitors)screen.effectiveDpi=dpi;
@@ -408,8 +410,13 @@ int main(int argc,char** argv)
             for(const QString& name:actions(id)) {
                 auto button=space->findChild<QPushButton*>(name);
                 if(!button || !button->isVisible())return 7;
-                if(!capital)reveal(button);
                 const bool vat=id=="vat-credit" || id=="vat-sales";
+                if(vat) {
+                    auto form=space->findChild<QScrollArea*>("smartTaxFormScroll");
+                    ViewportPaintTurn painted(form->viewport());
+                    reveal(button);
+                    if(!painted.complete())return 13;
+                } else if(!capital)reveal(button);
                 const bool visible=fullyVisible(button,window,vat?0:3);
                 const int ink=glyphPixels(button,button->size());
                 const int whole=glyphPixels(button,button->size()+QSize(64,32));
