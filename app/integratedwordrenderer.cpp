@@ -3,6 +3,7 @@
 #include "wordrenderjob.h"
 #include "wordexporthandoff.h"
 #include "wordexportworkspace.h"
+#include "wordrenderlocation.h"
 #include "wordrendersource.h"
 #include <QTemporaryFile>
 #include <cstdio>
@@ -196,11 +197,21 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
     auto fail=[&](D::Error code){D::Record(stage,elapsed.elapsed(),code);return false;};
     auto advance=[&](D::Stage next){if(next>stage){D::Record(stage,elapsed.restart(),D::Ok);stage=next;}};
     try{
-        WordExportWorkspace workspace;
+        WordRenderLocation location;
+        if (location.path().isEmpty()) return fail(D::Storage);
+        for (const auto& previous : location.alternateCleanupRoots())
+            WordExportWorkspace::Reap(QDir(previous));
+        WordExportWorkspace workspace(location.path());
         if(!workspace.isValid())return fail(D::Storage);
         QDir job(workspace.path());
         if(!WordExportHandoff::Save(job,html,appendix,active))return fail(active()?D::Storage:D::Cancelled);
         QProcess worker;worker.setWorkingDirectory(QCoreApplication::applicationDirPath());
+        if (location.usesPrivateFallback()) {
+            auto environment = QProcessEnvironment::systemEnvironment();
+            environment.insert("TEMP", location.path());
+            environment.insert("TMP", location.path());
+            worker.setProcessEnvironment(environment);
+        }
         worker.setStandardErrorFile(QProcess::nullDevice());
         WordRenderJob tree(worker);QString ignored;
         if(!tree.Prepare(ignored))return fail(D::WorkerStart);
@@ -241,8 +252,10 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         output.close();
         if(!mayCommit()||!active())return fail(D::Cancelled);
 #ifdef Q_OS_WIN
-        if(!MoveFileExW(reinterpret_cast<LPCWSTR>(output.fileName().utf16()),
-                        reinterpret_cast<LPCWSTR>(destination.utf16()),MOVEFILE_WRITE_THROUGH))return fail(D::Storage);
+        const QString nativeOutput = WordExportWindowsPath(output.fileName());
+        const QString nativeDestination = WordExportWindowsPath(destination);
+        if(!MoveFileExW(reinterpret_cast<LPCWSTR>(nativeOutput.utf16()),
+                        reinterpret_cast<LPCWSTR>(nativeDestination.utf16()),MOVEFILE_WRITE_THROUGH))return fail(D::Storage);
 #else
         if(!output.rename(destination))return fail(D::Storage);
 #endif

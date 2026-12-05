@@ -32,6 +32,8 @@
 
 ## 2026-12-05 · 报告中心 Word 导出独立进程
 
+Edge 长临时路径检查点 `checkpoint/20261205-batch-word-private-root` 以首轮 1206 源码 `5735777ccc451641a294c2ac3deaba018bb399c6` 为起点和回退。Word 在已验证长度的本地临时根工作；遇到过深路径时，在当前用户的本地应用数据或配置目录创建专属短目录，核验所有者与受保护的访问权限后交给独立导出进程。其他窗口继续使用自己的任务，报告保存到原目标。可供客服读取的固定日志和「请重新尝试」提示沿用既有规则。验收包括 152、165、175、200、236 字符路径、已有不安全目录及双窗口，证据登记在 `D:\CaishuiDev\batch-1206\evidence\word-shortroot`。下一步在 R2 最终业务 EXE 上复验证据并重封候选。[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)
+
 Windows 长路径检查点 `checkpoint/20261205-batch-word-longpath` 以 `a3ecb5a7d988fdea211387545702addb020877e2` 为起点和回退。Word 任务凭据、目录身份和客服日志的原生文件调用共用绝对长路径处理。152、200、236 字符的测试临时根目录均可生成、收回私有任务；270 字符的诊断文件保留 1,200 条记录。模块 Windows 专测 19/19，下一步合入 1206 并复验最终运行包。[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)
 
 同轮复审检查点 `checkpoint/20261205-batch-word-lease` 以 `1baed1614a10fe81358252afc3ed8bda4dee8887` 为起点和回退。每次生成在写入报告前独占内核文件句柄，并记录任务目录的卷与文件标识。强关主程序后，用户下次导出会清回本次遗留的 HTML 等文件。其他窗口继续生成、同名替换的目录或缺少归属证据的旧目录会保留。空台账保留以供并行窗口登记，目录删除遇阻时仅可在原文件系统标识对应的目录补回归属标记。下一步在 1206 最终业务 EXE 上再验强关、失败、原生 Word 打开及速度对照。[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)
