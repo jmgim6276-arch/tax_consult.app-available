@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-12-05 · 报告中心 Word 导出独立进程
+
+[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。基于 1204 源码 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`，检查点 `checkpoint/20261205-batch-word-worker`，依赖流式 DOCX 写入及成品校验提交 `27becc5f7603fd170fdb4472e37796c7c1dbce45`。报告中心在原授权检查后交付冻结内容，由独立子进程转换、分段写包及校验。主程序检查任务和资料后在目标卷原子提交并打开成品。失败提示为「请重新尝试」。客服可从 `%LOCALAPPDATA%\税参谋2.0\日志\Word导出\YYYY-MM-DD.log` 获取阶段、耗时和错误码。
+
+本机以 32 位 Qt、实际 Edge 和匿名样件验证完整报告的 9 章、图表和原表，在受限地址空间复核 Word、HTML 及再次生成 Word。专项验证覆盖十万格、并发、工作进程异常、取消/关闭、授权变化、目录冲突及默认打开失败。证据目录为 `D:\CaishuiDev\batch-1205\evidence\word`。现行运行包为 `stable-bridge-1204`，回退源码为上述 1204 提交。下一步将本检查点与写包、DPI 和 GIF 检查点集成，对同一候选运行升级、签名及整包验收。
+
 ## 2026-12-04 · 2.0.0.1204「我的」页面更新
 
 [任务 #249](https://github.com/jmgim6276-arch/tax_consult.app-available/issues/249)。仅在主窗口「我的」中隐藏设备登记提示，登录页客服视图继续显示。基础提交 7b6c267f7102e9ee70d027c32c2ac52354580c5c。当前已发布基线及回退包为 stable-bridge-1201，源码 fde64bcd6d0a6ec1dc1b5563d85fdf0b32a2c7be。候选检查点为 checkpoint/20261204-my-device-hint，固定 1201 启动器与正式信任配置。下一步用该检查点构建 1204，验证两种视图、旧版完整包与受管增量更新并记录签发结果。

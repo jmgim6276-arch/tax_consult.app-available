@@ -83,6 +83,21 @@ public:
     explicit IntegratedReportTask(QObject* parent) : QThread(parent) {}
 protected:
     void run() override {
+        if(request.format!="docx"){RunTask();return;}
+        QElapsedTimer time;time.start();
+        try{
+            RunTask();
+            if(!publishing&&!draft.error.isEmpty())
+                WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),savePreflightFailure?WordExportDiagnostics::Storage:WordExportDiagnostics::Input);
+        }catch(const std::bad_alloc&){
+            WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),WordExportDiagnostics::Memory);
+            draft.error=error=WordExportDiagnostics::RetryMessage();
+        }catch(...){
+            WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),WordExportDiagnostics::Conversion);
+            draft.error=error=WordExportDiagnostics::RetryMessage();
+        }
+    }
+    void RunTask() {
         if(publishing)published=IntegratedReportGenerator::Publish(request,draft,destination,cancelled,error,confirmed);
         else {
             if(!preflightRoot.isEmpty()){
@@ -90,11 +105,6 @@ protected:
                 if(!QDir().mkpath(preflightRoot)||!probe.open()||probe.write("check")!=5||!probe.flush()){
                     savePreflightFailure=true;draft.error=QStringLiteral("报告保存位置不可写，请更换保存位置后重试。");return;
                 }
-            }
-            if(request.format=="docx"){
-                QString browser;QJsonObject identity;
-                if(!IntegratedWordRenderer::Browser(browser,identity,draft.error))return;
-                if(!QFile::exists(":/report-center/word.js")||!QFile::exists(":/report-center/word-visuals.js")){draft.error=QStringLiteral("Word内容组件缺失，请使用完整程序；也可以生成HTML。");return;}
             }
             draft=IntegratedReportGenerator::Build(request,cancelled,[this](int value){phase.store(value);});
         }
@@ -304,8 +314,8 @@ private:
         connect(task,&QThread::finished,this,[this,task,sequence]{
             m_job=nullptr;UpdateActions();setProperty("reportCenterBusy",false);task->deleteLater();
             if(sequence!=m_sequence||task->cancelled->load()||m_authorization->Revision()!=task->request.authorizationRevision){m_message->setText(QStringLiteral("输入或授权已改变，本次结果作废，请重新生成。"));return;}
-            if(task->publishing){if(!task->published){m_lastFailure=true;m_saveFailure=true;m_message->setText(task->error);UpdateActions();return;}m_reportPath=task->destination;UpdateActions();int analysisCount=0;for(const auto& section:task->draft.sections)if(section.status!="template")++analysisCount;m_message->setText(QStringLiteral("已生成 %1 / %2 个资料板块，交流模板已附于末尾；未就绪章节已标注原因。\n%3").arg(task->draft.ReadyCount()).arg(analysisCount).arg(m_reportPath));OpenReport();return;}
-            if(!task->draft.error.isEmpty()){m_lastFailure=true;m_saveFailure=task->savePreflightFailure;m_message->setText(task->draft.error);UpdateActions();return;}
+            if(task->publishing){if(!task->published){m_lastFailure=true;m_saveFailure=true;m_message->setText(task->request.format=="docx"?WordExportDiagnostics::RetryMessage():task->error);UpdateActions();return;}m_reportPath=task->destination;UpdateActions();int analysisCount=0;for(const auto& section:task->draft.sections)if(section.status!="template")++analysisCount;m_message->setText(QStringLiteral("已生成 %1 / %2 个资料板块，交流模板已附于末尾；未就绪章节已标注原因。\n%3").arg(task->draft.ReadyCount()).arg(analysisCount).arg(m_reportPath));OpenReport();return;}
+            if(!task->draft.error.isEmpty()){m_lastFailure=true;m_saveFailure=task->savePreflightFailure;m_message->setText(task->request.format=="docx"?WordExportDiagnostics::RetryMessage():task->draft.error);UpdateActions();return;}
             if(!task->draft.confirmationReasons.isEmpty()){
                 const auto request=task->request;const auto draft=task->draft;
                 auto* confirmation=new QMessageBox(QMessageBox::Question,QStringLiteral("核对企业与资料期间"),draft.confirmationReasons.join("\n\n")+QStringLiteral("\n\n确认用于同一份综合报告吗？"),QMessageBox::Yes|QMessageBox::Cancel,this);
@@ -324,7 +334,14 @@ private:
         const QString root=m_outputDirectory.isEmpty()?QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("财税分析报告")):m_outputDirectory;
         save->destination=QDir(root).filePath(QStringLiteral("企业综合分析报告_%1_%2.%3").arg(QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss"),QUuid::createUuid().toString().mid(1,8),request.format));Run(save,sequence);
     }
-    void OpenReport(){if(!QDesktopServices::openUrl(QUrl::fromLocalFile(m_reportPath)))m_message->setText(QStringLiteral("报告已保存，默认应用未能打开，请从此位置打开：\n%1").arg(m_reportPath));}
+    void OpenReport(){
+        QElapsedTimer elapsed;elapsed.start();
+        const bool opened=QDesktopServices::openUrl(QUrl::fromLocalFile(m_reportPath));
+        if(m_reportPath.endsWith(".docx",Qt::CaseInsensitive)){
+            WordExportDiagnostics::Record(WordExportDiagnostics::Open,elapsed.elapsed(),opened?WordExportDiagnostics::Ok:WordExportDiagnostics::OpenFailed);
+            if(!opened)m_message->setText(WordExportDiagnostics::RetryMessage());
+        }else if(!opened)m_message->setText(QStringLiteral("报告已保存，默认应用未能打开，请从此位置打开：\\n%1").arg(m_reportPath));
+    }
     WorkAuthorization m_developmentAuthorization{false};WorkAuthorization* m_authorization;
     ReportBatchPanel* m_batch;AnalysisParametersWidget* m_parameters;QComboBox *m_theme,*m_target;QCheckBox* m_hideCompany;QString m_requestedFormat="html";
     QList<QCheckBox*> m_groups;QGroupBox* m_equity;QTableWidget* m_shareholders;QLabel *m_total=nullptr,*m_message=nullptr;

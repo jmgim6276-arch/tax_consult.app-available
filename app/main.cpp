@@ -1,3 +1,4 @@
+#include "integratedwordrenderer.h"
 #include "businessanalysisadapter.h"
 #include "businessanalysiscontroller.h"
 #include "mainwindow.h"
@@ -41,6 +42,10 @@
 
 int main(int argc, char* argv[])
 {
+    if(IntegratedWordRenderer::IsWorker(argc,argv)){
+        QCoreApplication worker(argc,argv);
+        return IntegratedWordRenderer::RunWorker();
+    }
     DesktopDisplayPolicy::Initialize();
 
     if(!QLocale::system().uiLanguages().value(0).startsWith("zh",Qt::CaseInsensitive))QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
